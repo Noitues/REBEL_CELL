@@ -21099,3 +21099,23 @@ led by over 8 points. Fixed on the page: last pause's pick showed as TAKEN at th
 
 ### 2026-12-18: Loop round 14 scored 6.67 (best by 0.17); calls for round 15
 Critics 7 / 6.5 / 6.5. Calls (Claude, under the designer's loop mandate): burned streets become wrecks you block or clear, gunners shoot held units first, the exit ladder covers the last three pauses with a rising climax and a choice of two prizes, waves 2-3 fight for an outpost, one offer can be kept, capstone pairs that ask for different boards, a fully burned raid ends clean. Reasons and rejected proposals: docs/design/raid_breach/CRITICS_P14.md. To flag at the end: two critics in two rounds asked that one arrival should not end the raid.
+
+### 2026-12-18: Mock P round 15 built; agent choices
+Wrecks, held-first gunners, last-three exit ladder, opening outpost fights, one kept offer, WIDE / TALL capstones, and a rebalance. Rules:
+`tools/proto_web/raid_mock_class/README.md`; numbers: `HISTORY.md`. Where the spec left a choice (all levers, all open to the designer):
+- **Wrecks.** The cap is 24, 12 a rout, so two waves on one street make one. CLEAR also removes a block; a wreck stays a wreck and can
+  fill up again. BLOCK adds 60 to the route length, never a seal.
+- **Opening.** Waves 2 and 3 each march on the one outpost the map rings. Once it has fallen, that wave's other units that reach it
+  leave the raid and its unit total, so they neither burn nor count against you.
+- **Exit prizes** come in pairs of equal value for the bots: SALVAGE or INTEL, CARD PICK or BIG SALVAGE, RARE CARD or REPAIR. "Last three
+  pauses" replaces "from the halfway pause". An arrival after a clean LEAVE adds 0.25 of the bar (ELITES).
+- **Kept offer.** Not offered at the last pause; a reroll leaves it alone.
+- **Held.** A unit counts as held for 2 ticks after the hold ends (`HELD_LINGER`, new). The held share is measured over AIM shots fired while
+  a holder class with an upgrade is on the board.
+- **Capstones.** Effect 1 is WIDE, effect 2 TALL, for every family. AIM's +1 reach now comes only with WIDE. BLAST TALL is a faster re-arm plus
+  morale on the one frozen unit.
+- **Balance.** Difficulty 0.255 -> 0.215 with steeper late waves, traps re-arm in 5 ticks (was 6), LOCKDOWN unit morale x0.75, doctrines halved again.
+- **Not met on deals the tuning never saw:** swapping a capstone changes the ending in 30%+ of paired raids for 6 of 12 families (AIM, VIRUS, SIGNAL,
+  JAM, HAYWIRE, CHILL), BLAST only 13%; Trapper beats a scatter by 4 points (wanted 5+); a kept offer is worth something to greedy (+3 points)
+  but not to the archetypes (-1). LEAVE is the better choice at 26% of open pauses, the low edge of 25-45%, and the judging bot's own
+  loss in the final push stays level with the wave before (17%) because it leaves the worst ones.
