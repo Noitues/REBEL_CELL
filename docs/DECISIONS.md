@@ -21139,3 +21139,9 @@ The choice of wave at each exit, six fusions, one barricade, a two-beat final pu
 - **Not met on deals the tuning never saw:** LEAVE is the best choice at 18% of exit pauses (wanted 20%+; PLAIN 35%, HARD 47%); the barricade is worth 4.5 (1.0 on the tuning deals)
   points to greedy (wanted 5+); WIDE leads TALL by more than 8 points for JAM (11) and HAYWIRE (9). Reported, not a target of this round: keeping an offer
   is worth nothing to the bots (-0.5 points to the archetypes, -4.9 to greedy).
+
+### 2026-12-19: Mock P round 16 accepted for critics (Claude, loop mandate)
+Merged and browser-checked (two-wave exit, barricade, fusion offer and pick). Accepted with four narrow misses on unseen
+deals: LEAVE best at 18% of exit pauses (target 20%), the barricade worth 4.5 points to greedy (target 5), and WIDE ahead of
+TALL by 11 for JAM and 9 for HAYWIRE (target 8). `OWN_TILT` rose to 4.5 (round 14 had cut it to 1.5) so that fusion pairs
+are reached; COVER FIRE's balance is unmeasured because no archetype owns its pair.
