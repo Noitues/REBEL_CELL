@@ -28,8 +28,9 @@
     DISC_ARMOR: 0.81,    // DISCIPLINED: share of morale damage it ignores
     DISC_HELD: 0.5,      // a DISCIPLINED another class is holding ignores only this share of that
     DISC_BACK: 0.5,      // a walk-back (HAYWIRE) lasts this share as long on a DISCIPLINED
-    SHAKE: { at: 0.5, ground: 6, run: 1.5 }, // TWO STAGES: a unit whose morale falls to `at` of its full morale is SHAKEN, once. It runs (`run` x its speed) for the next junction and goes to ground there for `ground` ticks, or until another shaken unit joins it; then it comes on. Nothing touches it from the moment it is shaken until it comes on. On the last street it runs back to the junction behind. at 0 = off
+    SHAKE: { at: 0.5, ground: 6, run: 1.5, heldGround: 0.5 }, // TWO STAGES: a unit whose morale falls to `at` of its full morale is SHAKEN, once. It runs (`run` x its speed) for the next junction and goes to ground there for `ground` ticks, or until another shaken unit joins it; then it comes on. Nothing touches it from the moment it is shaken until it comes on. It never runs onto the site or an outpost: it runs back to the junction behind. heldGround: the share of that time when another class held it as it was shaken. at 0 = off
     HIT_CAP: 0.5,        // one hit never takes more than this share of a unit's full morale; the rest goes to the next unit on the street. Morale per tick is not a hit. 0 = off
+    HELD_CAP: 0.75,      // ... this share while another class is holding the unit
     SETUP_FAMS: 4,       // families shown at setup, one per class; step 1 of the one you pick is installed. 0 = off
     FORENSICS_CUT: 0.6,  // each FORENSICS not routed (on the map, or gone unrouted) trims the upgrade cuts to the burn needed by this share
     FORENSICS_MIN: 0.1,  // never below this share of them
@@ -84,11 +85,11 @@
       plain: { name: 'PLAIN', morale: 1, entries: 1, lead: 0.25, other: 0, hunter: false, burn: 1 },
       hard: { name: 'HARD', morale: 2.1, entries: 2, lead: 0.6, other: 0.25, hunter: true, burn: 1.5 } },
     PUSH: { at: 14, min: 2 }, // the final push's second beat enters `at` ticks after the first: every outpost veteran, topped up from the squad to at least `min` units
-    EXIT_LAST: 3, ARRIVE_STEP: 0.25, ARRIVE_CLEAN: 0.25, LEAVE_STEP: 0.25, LEAVE_HALF: 0.5, // the exit ladder covers the last EXIT_LAST pauses. LEAVE ends the raid one tier milder than you stand (the share still to go - LEAVE_STEP; in the mildest tier the share x LEAVE_HALF). A unit at the site in a held wave ends it one tier worse than you stood (the share + ARRIVE_STEP), or at ELITES (ARRIVE_CLEAN) when you stood clean
+    EXIT_LAST: 3, ARRIVE_STEP: 0.25, ARRIVE_CLEAN: 0.25, ARRIVE_MET: 0.1, LEAVE_STEP: 0.25, LEAVE_HALF: 0.5, // the exit ladder covers the last EXIT_LAST pauses. LEAVE ends the raid one tier milder than you stand (the share still to go - LEAVE_STEP; in the mildest tier the share x LEAVE_HALF). A unit at the site in a held wave ends it one tier worse than the burn at that moment (the share + ARRIVE_STEP); at ELITES (ARRIVE_CLEAN) when you stood clean as you held; at INTEGRITY LOSS (ARRIVE_MET) when the need was met during that wave
     VALUE: { integrity: 1, tier: { CLEAN: 0, INTEGRITY: 3, ELITES: 5, HEALTH: 7, OPERATIVE: 12 } }, // what an ending is worth to the bots and the bench (never shown): minus `integrity` per point lost, minus the tier's cost, plus the kept prizes' values
     SHIELD_COST: 1,      // LOCKDOWN: relocations one SHIELD costs (one installation of the locked class stays on for the next wave; one a wave)
     HELD_LINGER: 2,      // a unit still counts as held this many ticks after the hold ends
-    HELD_NEEDS_STEP: 1,  // a class's hold (stop, freeze, slow, sign) counts for the GUNNERs only when it has at least this many upgrade picks (0 = the base kits count)
+    HELD_NEEDS_STEP: 0,  // a class's hold (stop, freeze, slow, sign) counts only when it has at least this many upgrade picks (0 = the base kits count)
     OUTPOST_MORALE: 1.2, // a veteran in the second beat, or a unit that enters at a taken outpost has this multiple of its morale
     PRIZES: [            // the prize of each held wave [PLAIN, HARD], by the waves after it (0 = the final push)
       [{ key: 'REPAIR', text: 'HQ gets 3 integrity back', value: 3 }, { key: 'RARE CARD', text: 'a rare card for an operative', value: 5 }],
@@ -680,16 +681,16 @@
   /** The share LEAVE ends at: one tier milder than you stand; the mildest tier stays, at half the share. */
   function leaveShare(s) { return leaveOf(standShare(s)); }
   function leaveOf(v) { return v <= 1e-9 ? 0 : v < L.TIERS[L.TIERS.length - 2].at ? v * L.LEAVE_HALF : Math.max(0.01, v - L.LEAVE_STEP); }
-  /** The share an arrival in a held wave counts as: one tier worse than you stood (share `ls`). */
-  function arriveShare(ls) { return ls <= 1e-9 ? L.ARRIVE_CLEAN : Math.min(1, ls + L.ARRIVE_STEP); }
+  /** The share an arrival in a held wave ends at: base = the share still to go when you held, now = at the arrival (left out: the same). */
+  function arriveEnd(base, now) { if (now === undefined) now = base; return base <= 1e-9 ? L.ARRIVE_CLEAN : now <= 1e-9 ? L.ARRIVE_MET : Math.min(1, now + L.ARRIVE_STEP); }
   /** The held wave is through: its chosen prize is banked. */
   function bankPrize(s, i) { var pz = prizeOf(i, varOf(s, i)); s.banked.push(pz); s.heldWaves.push(i + 1); s.holding = false; return pz; }
   function exitName(sh) { var t = tierOf(sh); return t.name + (sh > 0 ? ' (' + lostOf(sh) + ' integrity)' : ''); }
   /** The two choices of the ladder, one plain line each: the rules' outcome of each button, no forecast. */
   function leaveText(s) { var st = standShare(s); return 'LEAVE: ' + exitName(leaveShare(s)) + (st > 1e-9 ? ' (you stand at ' + exitName(st) + ')' : '') + (s.banked.length ? ', keep ' + s.banked.map(function (p) { return p.key; }).join(', ') : '') + '.'; }
-  function holdText(s, k) { var i = s.squadNext, v = k || varOf(s, i), ls = s.holding ? s.holdBase : standShare(s); return 'HOLD the ' + choiceOf(v).name + ' wave ' + (i + 1) + (isFinalPush(i) ? ' (the final push)' : '') + ' for ' + prizeOf(i, v).key + (choiceOf(v).burn !== 1 ? '; each rout burns ' + choiceOf(v).burn : '') + '; a unit at the site = ' + worseText(ls) + ', ' + exitName(arriveShare(ls)) + (s.banked.length ? ', prizes lost' : ', no prize') + '.'; }
-  /** What an arrival in a held wave costs, against where you stood (share `ls` still to go). */
-  function worseText(ls) { return ls <= 1e-9 ? 'two tiers worse than you stand' : tierOf(ls).key === 'OPERATIVE' ? 'the tier you stand at' : 'one tier worse than you stand'; }
+  function holdText(s, k) { var i = s.squadNext, v = k || varOf(s, i), ls = s.holding ? s.holdBase : standShare(s); return 'HOLD the ' + choiceOf(v).name + ' wave ' + (i + 1) + (isFinalPush(i) ? ' (the final push)' : '') + ' for ' + prizeOf(i, v).key + (choiceOf(v).burn !== 1 ? '; each rout burns ' + choiceOf(v).burn : '') + '; a unit at the site = ' + exitName(arriveEnd(ls)) + ' now, ' + worseText(ls) + (s.banked.length ? ', prizes lost' : ', no prize') + '.'; }
+  /** What an arrival in a held wave costs, in words: `ls` = the share still to go when you held, `met` = the need was met during the wave. */
+  function worseText(ls, met) { return ls <= 1e-9 ? 'two tiers worse than you stand' : met ? 'the need was met in that wave' : 'one tier worse than the burn at that moment'; }
   /** The ladder is open and this pause has no choice yet. */
   function mustChoose(s) { return s.phase === 'plan' && s.exitOpen && !s.holding; }
   var CHOOSE = 'LEAVE or HOLD first (the exit is open at the last ' + L.EXIT_LAST + ' pauses).';
@@ -939,20 +940,20 @@
     }
     return path;
   }
-  /** The routes drawn on the map: every unit on the map from where it is (ghosts look exactly the same; a routed unit walking home is not drawn), plus the coming wave's from its spawn junctions, DECOY ghost entries included. A HUNTER's route leads to its target's rooftop. {squad, kind, from, nodes, uid}. No ETA, no outcome. */
+  /** The routes drawn on the map: every unit on the map from where it is (ghosts look exactly the same; a routed unit walking home is not drawn), plus the coming wave's from its spawn junctions, DECOY ghost entries included. A HUNTER's route leads to its target's rooftop. {squad, kind, from, nodes, uid, takes}; takes = the first standing outpost on the way, which the first unit there takes, or null. No ETA, no outcome. */
   function squadRoutes(s) {
-    ensure(s); var out = [], seen = {}, i; if (s.phase === 'done') return out;
-    liveUnits(s).forEach(function (u) { if (u.routed) return; var from = u.seg !== null ? (u.rev > 0 ? u.node : u.to) : u.node, came = u.seg !== null && u.rev <= 0 ? u.seg : u.came, p = planPath(s, from, viewOf(s, u), goalOf(s, u, from), came, u.signed); if (!p) return; var key = u.squad + ':' + p.join('-'); if (seen[key]) return; seen[key] = 1; out.push({ squad: u.squad, kind: u.type, from: 'unit', nodes: p, uid: u.id }); });
+    ensure(s); var ops = s.outpostsOn ? outpostNodes(s).filter(function (n) { return !s.outposts[n]; }) : [], takes = function (w, ns) { if (w < L.OUTPOST.from) return null; for (var k = 1; k < ns.length; k++) if (ops.indexOf(ns[k]) >= 0) return ns[k]; return null; }, out = [], seen = {}, i; if (s.phase === 'done') return out;
+    liveUnits(s).forEach(function (u) { if (u.routed) return; var from = u.seg !== null ? (u.rev > 0 ? u.node : u.to) : u.node, came = u.seg !== null && u.rev <= 0 ? u.seg : u.came, p = planPath(s, from, viewOf(s, u), goalOf(s, u, from), came, u.signed); if (!p) return; var key = u.squad + ':' + p.join('-'); if (seen[key]) return; seen[key] = 1; out.push({ squad: u.squad, kind: u.type, from: 'unit', nodes: p, uid: u.id, takes: takes(u.squad - 1, p) }); });
     var first = s.squadNext, last = s.phase === 'setup' || s.phase === 'plan' ? s.squadNext : -1;
     for (i = first; i <= last && i < nWaves(); i++) {
       var ks = waveKinds(s, i), tr = entriesOf(s, i), gh = s.cmd === 'DECOY' ? decoyOf(s, i) : [], plan = spawnPlan(s, i), ents = tr.concat(gh).sort(function (a, b) { return a - b; });
       // one drawn route per spawn junction for its plain units, and one for a NAV there (only the NAV itself ignores signs)
-      var draw = function (e, from, kinds) { ['PATROL', 'NAV', 'HUNTER'].forEach(function (kd) { if (!kinds.some(function (k) { return kd === 'PATROL' ? k !== 'NAV' && k !== 'HUNTER' : k === kd; })) return; var p = planPath(s, e, { kind: kd, nav: kd === 'NAV' }, goalOf(s, { type: kd, squad: i + 1 }, e), null, null); if (p) out.push({ squad: i + 1, kind: kd, from: from, nodes: p }); }); };
+      var draw = function (e, from, kinds) { ['PATROL', 'NAV', 'HUNTER'].forEach(function (kd) { if (!kinds.some(function (k) { return kd === 'PATROL' ? k !== 'NAV' && k !== 'HUNTER' : k === kd; })) return; var p = planPath(s, e, { kind: kd, nav: kd === 'NAV' }, goalOf(s, { type: kd, squad: i + 1 }, e), null, null); if (p) out.push({ squad: i + 1, kind: kd, from: from, nodes: p, takes: takes(i, p) }); }); };
       ents.forEach(function (e) { var ti = tr.indexOf(e), gi = gh.indexOf(e), kinds = ti >= 0 ? plan.filter(function (q) { return !q.outpost && !q.late && q.node === e; }).map(function (q) { return q.kind; }) : ks.filter(function (t, k) { return k % tr.length === gi % tr.length; }); if (kinds.length) draw(e, 'entry', kinds); });
       plan.filter(function (q) { return q.outpost; }).map(function (q) { return q.node; }).filter(function (x, k, a) { return a.indexOf(x) === k; }).forEach(function (e) { draw(e, 'outpost', plan.filter(function (q) { return q.outpost && q.node === e; }).map(function (q) { return q.kind; })); });
       var late = plan.filter(function (q) { return q.late; }); if (late.length) draw(late[0].node, 'beat2', late.map(function (q) { return q.kind; }));
     }
-    if (s.beat) { var bu = s.beat.units, pb = planPath(s, bu[0].node, { kind: 'PATROL', nav: false }, CACHES[0], null, null); if (pb) out.push({ squad: s.squadNext, kind: 'PATROL', from: 'beat2', nodes: pb }); }
+    if (s.beat) { var bu = s.beat.units, pb = planPath(s, bu[0].node, { kind: 'PATROL', nav: false }, CACHES[0], null, null); if (pb) out.push({ squad: s.squadNext, kind: 'PATROL', from: 'beat2', nodes: pb, takes: takes(s.squadNext - 1, pb) }); }
     return out;
   }
   /** A unit's distance to the site along its drawn route: streets and length ("2 streets, 18 long"). */
@@ -1019,27 +1020,29 @@
   function hitMorale(s, u, op, amt, kind) {
     if (u.atSite || u.out || u.routed || u.hide || amt <= 0) return 0; return takeHit(s, u, op, (amt + doc(s, 'BREAK')) * vulnMult(s, u) * ampOf(s, op), kind || 'morale');
   }
-  /** One hit lands: at most HIT_CAP of the unit's full morale; what is left over goes to the next unit on the street. */
+  /** The share of a unit's full morale one hit may take: HIT_CAP, HELD_CAP while another class than the hitter's is holding it. */
+  function hitCap(s, u, cls) { return L.HELD_CAP > L.HIT_CAP && heldByOther(s, u, cls) ? L.HELD_CAP : L.HIT_CAP; }
+  /** One hit lands: at most hitCap of the unit's full morale; what is left over goes to the next unit on the street. */
   function takeHit(s, u, op, amt, kind) {
     amt = Math.max(0, amt - u.armor) * (1 - discRes(s, u, s.cls[op])); if (amt <= 0) return 0;
-    var left = 0, nx = null; if (L.HIT_CAP > 0 && !PER_TICK[kind]) { var take = Math.min(amt, L.HIT_CAP * u.mmax, u.morale); left = amt - take; amt = take; if (left > 1e-9) nx = nextOnStreet(s, u); }
+    var left = 0, nx = null; if (L.HIT_CAP > 0 && !PER_TICK[kind]) { var take = Math.min(amt, hitCap(s, u, s.cls[op]) * u.mmax, u.morale); left = amt - take; amt = take; if (left > 1e-9) nx = nextOnStreet(s, u); }
     bump(s, s.cls[op], 'morale', amt); recHit(s, op, u, kind, amt); lose(s, u, amt, op); if (nx && !nx.routed && !nx.hide) takeHit(s, nx, op, left, kind); return amt;
   }
   /** A unit loses morale: at 0 it routs; the first time it falls to SHAKE.at of its full morale it is shaken. */
-  function lose(s, u, amt, op, by) { u.morale = Math.max(0, u.morale - amt); if (u.morale <= 1e-9) { u.morale = 0; rout(s, u, op, by); } else if (L.SHAKE.at > 0 && !u.shaken && u.morale <= L.SHAKE.at * u.mmax + 1e-9) shake(s, u); }
+  function lose(s, u, amt, op, by) { u.morale = Math.max(0, u.morale - amt); if (u.morale <= 1e-9) { u.morale = 0; rout(s, u, op, by); } else if (L.SHAKE.at > 0 && !u.shaken && u.morale <= L.SHAKE.at * u.mmax + 1e-9) shake(s, u, op ? s.cls[op] : null); }
   /** Units an effect can touch: on the map, and not shaken and running or gone to ground. */
   function foes(s) { return liveUnits(s).filter(function (u) { return !u.hide; }); }
-  /** SHAKEN: everything on the unit falls away and it runs for the next junction (on the last street, the one behind it). Once per unit. */
-  function shake(s, u) {
-    panicJumps(s, u); u.shaken = true; u.shookAt = u.seg !== null ? u.seg : u.came; u.stop = 0; u.hop = 0; u.rev = 0; u.revDir = false; u.panic = null; u.dose = null; u.linger = null; u.drag = null; u.hide = 'run';
-    if (u.seg !== null && u.to === CACHES[0]) { var t = u.node; u.node = u.to; u.to = t; u.prog = Math.max(0, segLen(s, u.seg) - u.prog); }
+  /** SHAKEN: everything on the unit falls away and it runs for the next junction (the one behind it when the next is the site or an outpost). Once per unit. A unit another class than `cls` was holding lies there SHAKE.heldGround as long. */
+  function shake(s, u, cls) {
+    u.shortGround = heldByOther(s, u, cls || null); panicJumps(s, u); u.shaken = true; u.shookAt = u.seg !== null ? u.seg : u.came; u.stop = 0; u.hop = 0; u.rev = 0; u.revDir = false; u.panic = null; u.dose = null; u.linger = null; u.drag = null; u.hide = 'run';
+    if (u.seg !== null && (u.to === CACHES[0] || (s.outpostsOn && outpostNodes(s).indexOf(u.to) >= 0))) { var t = u.node; u.node = u.to; u.to = t; u.prog = Math.max(0, segLen(s, u.seg) - u.prog); }
     if (!u.ghost) s.shakes++; log(s, 'break', 'SHAKEN: ' + u.type + ' #' + u.id + ' is down to ' + r2(u.morale) + ' of ' + u.mmax + ' morale and runs for junction ' + (u.seg === null ? u.node : u.to) + '.'); if (u.seg === null) toGround(s, u);
   }
   /** HOT's TALL capstone: the panic on a unit that is shaken or routs jumps to the next unit on its street. */
   function panicJumps(s, u) { var pn = u.panic, nx = pn && pn.t > 0 && !u.ghost ? nextOnStreet(s, u) : null; if (nx) nx.panic = { a: pn.a, t: L.CAP2.HOT_T, op: pn.op }; }
   /** A shaken unit goes to ground at its junction; if another one lies there, they come on together at the next tick. */
   function toGround(s, u) {
-    u.hide = 'ground'; u.groundTil = s.tick + L.SHAKE.ground; var m = u.ghost ? [] : s.units.filter(function (v) { return v !== u && v.hide === 'ground' && !v.out && !v.ghost && v.node === u.node; }); s.groundAt[u.node] = { tick: s.tick, n: ((s.groundAt[u.node] || {}).n || 0) + 1 };
+    u.hide = 'ground'; u.groundTil = s.tick + Math.round(L.SHAKE.ground * (u.shortGround ? L.SHAKE.heldGround : 1)); var m = u.ghost ? [] : s.units.filter(function (v) { return v !== u && v.hide === 'ground' && !v.out && !v.ghost && v.node === u.node; }); s.groundAt[u.node] = { tick: s.tick, n: ((s.groundAt[u.node] || {}).n || 0) + 1 };
     if (m.length) { m.concat([u]).forEach(function (v) { v.groundTil = s.tick + 1; }); s.regroups++; log(s, 'break', 'REGROUP: ' + m.concat([u]).map(function (v) { return v.type + ' #' + v.id; }).join(' and ') + ' come on together from junction ' + u.node + '.'); }
   }
   /** One tick of a shaken unit: it runs to its junction, then lies there until its time is up. */
@@ -1207,7 +1210,7 @@
   }
   /** The raid ends. kind: 'burn' (the burned share reached the share needed), 'arrive' (a unit reached the site), 'held' (the last wave played out short of it), 'timeout'. */
   function finish(s, kind) {
-    var a = kind === 'arrive' ? s.cacheArr[CACHES[0]] : null, hl = (kind === 'arrive' || kind === 'timeout') && s.holding, sh = kind === 'burn' ? 0 : hl ? arriveShare(s.holdBase) : kind === 'leave' ? leaveShare(s) : s.barMet ? 0 : (a ? a.short : shortShare(s)) /* a held wave lost sets one tier worse than you stood (arriveShare); the bar met by a rout in this very wave leaves clean */, nd = a ? a.needed : neededShare(s), needU = neededUnits(s), tr = tierOf(sh);
+    var a = kind === 'arrive' ? s.cacheArr[CACHES[0]] : null, hl = (kind === 'arrive' || kind === 'timeout') && s.holding, sh = kind === 'burn' ? 0 : hl ? arriveEnd(s.holdBase, s.barMet ? 0 : a ? a.short : shortShare(s)) : kind === 'leave' ? leaveShare(s) : s.barMet ? 0 : (a ? a.short : shortShare(s)) /* a held wave lost: arriveEnd; the bar met by a rout in this very wave leaves clean */, nd = a ? a.needed : neededShare(s), needU = neededUnits(s), tr = tierOf(sh);
     var res = { kind: tr.key === 'CLEAN' ? 'burn' : kind, clean: tr.key === 'CLEAN', tier: tr.key, tierName: tr.name, penalties: tr.penalties, short: r2(sh), unburned: r2(sh), needed: r2(nd), neededUnits: needU, burned: r2(burnShare(s)), routed: s.burned, total: s.unitsTotal, tick: s.tick, lost: tr.key === 'CLEAN' ? 0 : lostOf(sh) };
     res.wave = res.clean ? null : (s.arriverSquad || s.squadNext); res.wavesHeld = s.waveEnds.length; res.heldLoss = !!hl; res.left = kind === 'leave' || (kind === 'burn' && s.phase === 'plan'); res.exitLog = s.exitLog.slice(); res.heldWaves = s.heldWaves.slice(); if (hl) { s.prizesLost = s.banked; s.banked = []; } res.prizes = s.banked.map(function (p) { return p.key; }); res.prizesLost = s.prizesLost.map(function (p) { return p.key; }); res.prizeValue = s.banked.reduce(function (x, p) { return x + p.value; }, 0);
     res.value = r2(res.prizeValue - L.VALUE.integrity * res.lost - L.VALUE.tier[tr.key]); // bench only
@@ -1216,7 +1219,7 @@
     s.result = res; s.phase = 'done'; if (s.waveOpen) { closeSegment(s); s.waveLen.push(s.tick - s.roundT0); } s.waveOpen = false;
     var nums = s.burned + ' of ' + needU + ' units needed burned (' + s.unitsTotal + ' in the raid)';
     log(s, 'end', res.clean ? 'CLEAN EXIT at tick ' + res.tick + ': ' + nums + (res.midWave ? ', in the middle of wave ' + s.squadNext : ', after wave ' + s.squadNext) + (res.prizes.length ? ', with ' + res.prizes.join(', ') : '') + (res.early ? ' (before the last wave wrapped up)' : '') + '. The evidence is burned; the cell leaves clean and the site is the corp\'s.'
-      : (kind === 'arrive' ? 'The ' + s.arriver + ' reaches the site at tick ' + res.tick : kind === 'leave' ? 'The cell LEAVES after wave ' + s.squadNext : kind === 'held' ? 'Every wave has played out' : 'Time ran out') + ': ' + (hl ? 'a HELD wave is lost, ' + worseText(s.holdBase) + (res.prizesLost.length ? ' (' + res.prizesLost.join(', ') + ' lost)' : '') + ': ' : nums + ', ' + Math.round(100 * sh) + '% of the needed share still to go: ') + res.tierName + '. Penalties: ' + res.penalties.join('; ') + ' (' + res.lost + ' integrity).' + (res.prizes.length ? ' Prizes kept: ' + res.prizes.join(', ') + '.' : ''));
+      : (kind === 'arrive' ? 'The ' + s.arriver + ' reaches the site at tick ' + res.tick : kind === 'leave' ? 'The cell LEAVES after wave ' + s.squadNext : kind === 'held' ? 'Every wave has played out' : 'Time ran out') + ': ' + (hl ? 'a HELD wave is lost, ' + worseText(s.holdBase, s.barMet) + (res.prizesLost.length ? ' (' + res.prizesLost.join(', ') + ' lost)' : '') + ': ' : nums + ', ' + Math.round(100 * sh) + '% of the needed share still to go: ') + res.tierName + '. Penalties: ' + res.penalties.join('; ') + ' (' + res.lost + ' integrity).' + (res.prizes.length ? ' Prizes kept: ' + res.prizes.join(', ') + '.' : ''));
   }
 
   // ---- one tick ----
@@ -1279,11 +1282,11 @@
   function arriveNode(s, u) {
     u.came = u.seg; u.node = u.to; u.seg = null; u.to = null; if (!u.ghost && !u.routed && u.type !== 'HUNTER') { var hp = siteHops()[u.node], cw = u.squad - 1; if (s.closest[cw] === undefined || s.closest[cw] === null || hp < s.closest[cw]) s.closest[cw] = hp; }
     if (u.ghost) { u.out = s.tick; s.ghostsSeen++; noteOnce(s, 'GH' + u.squad + ':' + u.entry, 'out', 'A contact from node ' + u.entry + ' vanishes at junction ' + u.node + ': it was a DECOY ghost.'); return; }
-    if (s.outpostsOn && !u.routed && u.squad - 1 >= L.OUTPOST.from && !s.outposts[u.node] && outpostNodes(s).indexOf(u.node) >= 0) { s.outposts[u.node] = { tick: s.tick, by: u.type + ' #' + u.id, squad: u.squad }; s.ver = ++VERSEQ;
+    if (s.outpostsOn && !u.routed && !u.hide && u.squad - 1 >= L.OUTPOST.from && !s.outposts[u.node] && outpostNodes(s).indexOf(u.node) >= 0) { s.outposts[u.node] = { tick: s.tick, by: u.type + ' #' + u.id, squad: u.squad }; s.ver = ++VERSEQ;
       // the taker leaves and comes back in the FINAL PUSH's second beat (it stays one of the raid's units: routed there, it burns). In the final push itself there is no later wave, so it takes the outpost and walks on.
       if (isFinalPush(u.squad - 1)) { log(s, 'outpost', 'OUTPOST TAKEN: ' + u.type + ' #' + u.id + ' takes the outpost at junction ' + u.node + ' and walks on (the final push).'); }
       else { u.out = s.tick; u.tookOutpost = true; s.outpostLeft++; s.rejoin.push({ kind: u.type, node: u.node, uid: u.id, rider: !!u.rider }); log(s, 'outpost', 'OUTPOST TAKEN: ' + u.type + ' #' + u.id + ' takes the outpost at junction ' + u.node + ' and leaves; it comes back in the FINAL PUSH, with the second beat (+' + s.rejoin.length + '), and from the next wave some corp units enter there.'); return; } }
-    if (s.openAt !== null && u.node === s.openAt && !u.routed && u.type !== 'HUNTER' && u.squad === s.squadNext) { u.out = s.tick; u.stood = true; s.stoodDown++; log(s, 'outpost', u.type + ' #' + u.id + ' reaches the fallen outpost at junction ' + u.node + ': its wave\'s work is done and it leaves the map unrouted (it still counts in the raid\'s ' + s.unitsTotal + ' units).'); return; }
+    if (s.openAt !== null && u.node === s.openAt && !u.routed && !u.hide && u.type !== 'HUNTER' && u.squad === s.squadNext) { u.out = s.tick; u.stood = true; s.stoodDown++; log(s, 'outpost', u.type + ' #' + u.id + ' reaches the fallen outpost at junction ' + u.node + ': its wave\'s work is done and it leaves the map unrouted (it still counts in the raid\'s ' + s.unitsTotal + ' units).'); return; }
     if (u.type === 'HUNTER') { var ht = hunterTarget(s, u.node); if (ht && ht.d === 0) { hunt(s, u, ht.inst); return; } }
     if (u.node === CACHES[0]) { u.atSite = true; u.arrT = s.tick; if (s.firstArrival === null) s.firstArrival = s.tick; if (s.arrival === null) { s.arrival = s.tick; s.arriver = u.type + ' #' + u.id; s.arriverSquad = u.squad; s.arriverOutpost = !!u.fromOutpost; } if (!s.cacheArr[u.node]) s.cacheArr[u.node] = { tick: s.tick, short: shortShare(s), needed: neededShare(s), burned: burnShare(s), by: u.type + ' #' + u.id }; }
   }
@@ -1404,7 +1407,7 @@
     route: route, routeTicks: routeTicks, liveUnits: liveUnits, foes: foes, shake: shake, lose: lose, chooseFamily: chooseFamily, setupCard: setupCard, offerNote: offerNote, standShare: standShare, leaveOf: leaveOf, fusionFull: fusionFull, routBurn: routBurn, riderMorale: riderMorale, discRes: discRes, realUnits: realUnits, segBetween: segBetween, adjacentSegs: adjacentSegs, otherEnd: otherEnd, nid: nid, nrc: nrc, segInfo: segInfo, evPer: evPer, segLen: segLen,
     unitStatus: unitStatus, unconfirmed: unconfirmed, stopSpent: stopSpent, navOf: navOf, shielded: shielded, unitStreets: unitStreets, heldFams: heldFams, onStreets: onStreets, siteHops: siteHops, speedMult: speedMult, forensicsMult: forensicsMult, squadNav: squadNav, newDraft: newDraft, draftTake: draftTake, draftRemove: draftRemove, odds: odds, hrand: hrand, closeSegment: closeSegment, genDistrict: genDistrict,
     stopUnit: stopUnit, hitMorale: hitMorale, reverseUnit: reverseUnit, slowUnit: slowUnit, rout: rout,
-    movesCap: movesCap, movesLeft: movesLeft, signsEarned: signsEarned, stripSign: stripSign, cascade: cascade, passing: passing, heldByOther: heldByOther, burnedLen: burnedLen, drawnSpawns: drawnSpawns, burnStreets: burnStreets, routStreet: routStreet, ridersAt: ridersAt, waveKinds: waveKinds, riderFor: riderFor, prizesOf: prizesOf, marchOn: marchOn, workOn: workOn, workMoves: workMoves, streetWork: streetWork, nearestEntries: nearestEntries, roads: roads, heldFirst: heldFirst, streetsRound: streetsRound, worseText: worseText, leaveText: leaveText, holdText: holdText, exitFrom: exitFrom, leaveShare: leaveShare, arriveShare: arriveShare, shieldable: shieldable, shieldInst: shieldInst, shielding: shielding, CAPSTONE2: CAPSTONE2, capText: capText, capA: capA, capB: capB, stepped: stepped, mustChoose: mustChoose, leave: leave, hold: hold, lockPlan: lockPlan, edgeCost: edgeCost, synOK: synOK, SYN_TEXT: SYN_TEXT };
+    movesCap: movesCap, movesLeft: movesLeft, signsEarned: signsEarned, stripSign: stripSign, cascade: cascade, passing: passing, heldByOther: heldByOther, burnedLen: burnedLen, drawnSpawns: drawnSpawns, burnStreets: burnStreets, routStreet: routStreet, ridersAt: ridersAt, waveKinds: waveKinds, riderFor: riderFor, prizesOf: prizesOf, marchOn: marchOn, workOn: workOn, workMoves: workMoves, streetWork: streetWork, nearestEntries: nearestEntries, roads: roads, heldFirst: heldFirst, streetsRound: streetsRound, worseText: worseText, leaveText: leaveText, holdText: holdText, exitFrom: exitFrom, leaveShare: leaveShare, arriveEnd: arriveEnd, hitCap: hitCap, shieldable: shieldable, shieldInst: shieldInst, shielding: shielding, CAPSTONE2: CAPSTONE2, capText: capText, capA: capA, capB: capB, stepped: stepped, mustChoose: mustChoose, leave: leave, hold: hold, lockPlan: lockPlan, edgeCost: edgeCost, synOK: synOK, SYN_TEXT: SYN_TEXT };
   ['R', 'SITE', 'NB', 'NBC', 'RIVER_ROW'].forEach(function (k) { Object.defineProperty(API, k, { enumerable: true, get: function () { return ({ R: R, SITE: SITE, NB: NB, NBC: NBC, RIVER_ROW: RIVER_ROW })[k]; } }); });
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.RG = API;
 })(typeof window !== 'undefined' ? window : this);

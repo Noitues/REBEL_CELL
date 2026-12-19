@@ -165,10 +165,10 @@ function riskFeatures(s, i) {
   return { morale: pl.reduce((a, x) => a + S.unitMorale(s, x.kind, i) * (x.outpost ? L.OUTPOST_MORALE : 1) * (x.kind === 'DISCIPLINED' ? 3 : 1), 0) / 10, cover: cover.length ? Math.min.apply(null, cover) / 10 : 0, counter: pl.reduce((a, x) => a + (ax[S.KIND_AXIS[x.kind]] || 0) / Math.max(1, tot), 0), far: c === undefined || c === null ? 9 : c, hunter: pl.filter(x => x.kind === 'HUNTER').length, power: power / 10, late: i / S.nWaves(), push: S.isFinalPush(i) ? 1 : 0, hard: S.varOf(s, i) === 2 ? 1 : 0 };
 }
 const RISK = { base: -1.22, morale: -0.016, cover: -0.149, counter: 1.19, far: -0.222, hunter: 0.147, power: -0.499, late: 1.6, push: 0.425, hard: 1.523 };
-/** The worth a bot gives each choice at an open pause: [LEAVE, hold the PLAIN wave, hold the HARD wave]. A held wave is worth the odds it feels times what it then leaves with, with the best choice again at every later pause (it assumes a held wave burns all its units). */
+/** The worth a bot gives each choice at an open pause: [LEAVE, hold the PLAIN wave, hold the HARD wave]. A held wave is worth the odds it feels times what it then leaves with, with the best choice again at every later pause (it assumes a held wave burns all its units, and half of them before an arrival). */
 function choiceValues(s) {
   const nd = S.neededShare(s) * s.unitsTotal, size = [], risk = []; for (let i = s.squadNext; i < S.nWaves(); i++) { risk[i] = [0, waveRisk(s, i, 1), waveRisk(s, i, 2)]; size[i] = [1, 2].map(v => S.spawnPlan(s, i).reduce((a, x) => a + (x.rider ? L.RIDER.burn : L.CHOICE[v === 2 ? 'hard' : 'plain'].burn), 0)); }
-  const sh = nb => (s.barMet ? 0 : Math.max(0, nd - nb) / nd), at = (i, nb, bank) => { return i >= S.nWaves() ? [worth(sh(nb), bank)] : [worth(S.leaveOf(sh(nb)), bank)].concat([1, 2].map(v => risk[i][v] * worth(S.arriveShare(sh(nb)), 0) + (1 - risk[i][v]) * Math.max(...at(i + 1, nb + size[i][v - 1], bank + S.prizeOf(i, v).value)))); };
+  const sh = nb => (s.barMet ? 0 : Math.max(0, nd - nb) / nd), at = (i, nb, bank) => { return i >= S.nWaves() ? [worth(sh(nb), bank)] : [worth(S.leaveOf(sh(nb)), bank)].concat([1, 2].map(v => risk[i][v] * worth(S.arriveEnd(sh(nb), sh(nb + size[i][v - 1] / 2)), 0) + (1 - risk[i][v]) * Math.max(...at(i + 1, nb + size[i][v - 1], bank + S.prizeOf(i, v).value)))); };
   return at(s.squadNext, s.burned, s.banked.reduce((a, p) => a + p.value, 0));
 }
 function holdValue(s) { const q = choiceValues(s); return Math.max(q[1], q[2]); }
