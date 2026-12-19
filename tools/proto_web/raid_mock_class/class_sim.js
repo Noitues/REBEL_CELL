@@ -11,9 +11,9 @@
     BURN_MIN: 0.5,       // the share needed never drops under this
     RATE: 6.5,           // street length a unit walks per tick at speed 1
     LAYOUTS: {           // per wave: units per squad (n), morale multiplier (morale), flat morale armor per hit (armor), speed multiplier (speed). Waves per layout = the curves' length. Late waves rise in danger; the final push is the hardest
-      RIVER: { n: [1, 1, 2, 2, 2, 4, 5, 5, 4, 4], morale: [0.3, 0.34, 0.38, 0.43, 0.55, 1.1, 1.02, 1.08, 1.25, 1.3], armor: [0, 0, 0, 0, 0.1, 0.25, 0.3, 0.35, 0.4, 0.45], speed: [0.45, 0.5, 0.52, 0.55, 0.6, 0.86, 0.86, 0.87, 0.88, 0.9] },
-      GRID: { n: [1, 1, 2, 2, 4, 5, 4, 4], morale: [0.3, 0.35, 0.4, 0.5, 1.0, 0.97, 1.12, 1.2], armor: [0, 0, 0, 0.1, 0.25, 0.3, 0.35, 0.45], speed: [0.45, 0.5, 0.53, 0.6, 0.82, 0.84, 0.86, 0.88] },
-      PLAZA: { n: [1, 1, 2, 2, 4, 5, 3], morale: [0.3, 0.36, 0.43, 0.55, 0.9, 0.92, 1.05], armor: [0, 0, 0.1, 0.2, 0.3, 0.35, 0.45], speed: [0.45, 0.5, 0.56, 0.64, 0.8, 0.82, 0.86] }
+      RIVER: { n: [1, 1, 2, 2, 2, 4, 5, 5, 4, 4], morale: [0.3, 0.34, 0.38, 0.43, 0.55, 1.1, 1.25, 1.42, 1.95, 2.05], armor: [0, 0, 0, 0, 0.1, 0.25, 0.3, 0.35, 0.4, 0.45], speed: [0.45, 0.5, 0.52, 0.55, 0.6, 0.86, 0.86, 0.87, 0.88, 0.9] },
+      GRID: { n: [1, 1, 2, 2, 4, 5, 4, 4], morale: [0.3, 0.35, 0.4, 0.5, 1.0, 1.0, 1.4, 1.45], armor: [0, 0, 0, 0.1, 0.25, 0.3, 0.35, 0.45], speed: [0.45, 0.5, 0.53, 0.6, 0.82, 0.84, 0.86, 0.88] },
+      PLAZA: { n: [1, 1, 2, 2, 4, 5, 3], morale: [0.3, 0.36, 0.43, 0.55, 1.08, 1.0, 1.15], armor: [0, 0, 0.1, 0.2, 0.3, 0.35, 0.45], speed: [0.45, 0.5, 0.56, 0.64, 0.8, 0.82, 0.86] }
     },
     ROUT_SPEED: 1.5,     // a routed unit walks home to its entry at this multiple of its speed (slows do not hold it), then leaves the map for good
     HUNTER: { from: 2, every: 2, n: 1, waves: 2 }, // from squad `from` (0-based), every `every` squads, n units of the squad (never its majority) are HUNTERs: a hunter walks to the nearest working installation, switches it off for the rest of the wave and `waves` more, then leaves
@@ -22,7 +22,7 @@
     OPENING: { waves: [1, 2] }, // these waves (0-based) march on one untaken outpost (seeded, the one drawn) instead of the site; once it falls, the rest of the wave that reach it leave the raid (and its unit total)
     HEAT: 2, HEAT_X: { n: [0.75, 1, 1.25, 1.5], morale: [0.85, 1, 1.15, 1.3], speed: [0.95, 1, 1.05, 1.1] }, // the corp curve by raid heat 1-4
     TIERS: [{ at: 0.75, key: 'OPERATIVE', text: 'an operative is lost' }, { at: 0.5, key: 'HEALTH', text: 'the next netrun starts at 75% health' }, { at: 0.25, key: 'ELITES', text: 'the next netrun has more elites' }, { at: 0, key: 'INTEGRITY', text: 'HQ integrity loss' }], // the share still needed when the raid ends sets the tier; penalties stack downward
-    WAVE: { heat: 1, difficulty: 0.255, minTypes: 2, fromSquad: 2, counterFrom: 1, majShare: 0.4, otherShare: 0.1, majority: null, forcedShare: 0.6 }, // squad mix: from squad fromSquad at least minTypes kinds; one counter kind leads (majShare), others fill in (otherShare). majority / forcedShare force a leader (bench only)
+    WAVE: { heat: 1, difficulty: 0.245, minTypes: 2, fromSquad: 2, counterFrom: 1, majShare: 0.4, otherShare: 0.1, majority: null, forcedShare: 0.6 }, // squad mix: from squad fromSquad at least minTypes kinds; one counter kind leads (majShare), others fill in (otherShare). majority / forcedShare force a leader (bench only)
     UNIT: { PATROL: 10, NAV: 28, SPRINTER: 24, SWEEPER: 21, HARDENED: 18.5, DISCIPLINED: 12, FORENSICS: 9, HUNTER: 8 }, // base morale per unit kind (times the layout's and commander's morale multipliers)
     SPRINT_RES: 0.05,    // SPRINTER: slows (and the morale CHILL / VIRUS take with them) bite this share as hard
     HARD_IMMUNE: 24,     // HARDENED: immune to stops for this many ticks from the start of each stop it takes
@@ -43,35 +43,35 @@
     STR: { C: 1, U: 2, R: 3 },
     // ---- the classes' base actions (before any upgrade)
     GUN_PIN: 1, GUN_MORALE: 3, GUN_CD: 3, // GUNNER: every GUN_CD ticks one shot on its streets (held units first, then the nearest the site): a pin of GUN_PIN ticks and GUN_MORALE morale
-    TRAP_N: 2, TRAP_FREEZE: 3, TRAP_CD: 6, TRAP_AT: 0.5, FREEZE_MAX: 16, // SAPPER: TRAP_N traps on streets round its rooftop; the first unit to cross the middle (TRAP_AT) is FROZEN TRAP_FREEZE ticks; re-armed after TRAP_CD ticks and at every pause
+    TRAP_N: 2, TRAP_FREEZE: 3, TRAP_CD: 5, TRAP_AT: 0.5, FREEZE_MAX: 16, // SAPPER: TRAP_N traps on streets round its rooftop; the first unit to cross the middle (TRAP_AT) is FROZEN TRAP_FREEZE ticks; re-armed after TRAP_CD ticks and at every pause
     TRAP_MORALE: 2, HACK_MORALE: 1.5, // the morale a trap freeze and a base jam take
     SWEEP: true,         // SWEEPER: it sets traps off without being frozen
     HACK_JAM: 3, HACK_CD: 6, SIGN_N: 0, SIGN_REACH: 1, SIGN_ADD_MAX: 8, SIGN_SITE_GAP: 0, // HACKER: jams the unit nearest the site on its streets HACK_JAM ticks every HACK_CD; signs come from SIGNAL picks, within SIGN_REACH streets of its rooftop, SIGN_SITE_GAP streets or more from the site
     FIX_SLOW: 0.2,       // FIXER: slows units on its streets by this share
     // ---- upgrade families as pieces: amount at effective strength x = a + b * x (+ c * x * x); integer pieces CHAIN, COUNT, SIGN, AREA are floored, at least 1 from strength 1; cd = cooldown in ticks. Step 1 already does what the family does, at a weak size; steps 2 and 3 scale it; the capstone effects carry the rest of step 3
     FAM: {
-      'FOLLOW-UP': { STOP: [0.6, 0.15], CHAIN: [0, 0.35], MORALE: [0.35, 0.17], cd: 2 },
+      'FOLLOW-UP': { STOP: [0.6, 0.15], CHAIN: [0, 0.2], MORALE: [0.35, 0.17], cd: 2 },
       HOT: { OVER: [0.3, 0.13] },
       AIM: { MORALE: [0.25, 0.22], HELD: [0.3, 0.3], CRIT: [0, 0.8], AREA: [1, 0], cd: 2 }, // HELD = more morale on a unit another class is holding
-      DELAY: { COUNT: [2, 1.4] },
-      BLAST: { FREEZE: [0, 2.5], COUNT: [0, 1.1], MORALE: [0, 1] },
-      VIRUS: { SLOW: [0.7, 1.15, 0.03], LINGER: [0, 2.2], AREA: [1, 0], OVER: [0, 0.125] }, // OVER = morale per tick on the units its field slows
-      SIGNAL: { SIGN: [2, 0.5], AREA: [1, 0.3], STOP: [1, 1], MORALE: [4, 1.3] }, // SIGN is per pick (signs build up); STOP and MORALE = on a unit that takes one of its signs
-      JAM: { STOP: [0.6, 0.15], CHAIN: [0, 0.35], MORALE: [0.35, 0.17], cd: 2 },
-      HAYWIRE: { REVERSE: [0.9, 0.6], MORALE: [0.6, 0.3], CHAIN: [0, 0.35], cd: 4 }, // MORALE = on each unit it walks back
+      DELAY: { COUNT: [2, 0.8] },
+      BLAST: { FREEZE: [0.6, 1.6], COUNT: [0, 0.8], MORALE: [0.3, 0.6] },
+      VIRUS: { SLOW: [0.7, 0.8, 0], LINGER: [0, 2.2], AREA: [1, 0], OVER: [0, 0.07] }, // OVER = morale per tick on the units its field slows
+      SIGNAL: { SIGN: [2, 0.5], AREA: [1, 0.3], STOP: [1, 0.7], MORALE: [3, 0.9] }, // SIGN is per pick (signs build up); STOP and MORALE = on a unit that takes one of its signs
+      JAM: { STOP: [0.6, 0.15], CHAIN: [0, 0.2], MORALE: [0.35, 0.17], cd: 2 },
+      HAYWIRE: { REVERSE: [0.9, 0.6], MORALE: [0.6, 0.3], CHAIN: [0, 0.2], cd: 4 }, // MORALE = on each unit it walks back
       CHILL: { SLOW: [0.7, 1.15, 0.03], AREA: [1, 0.1], LINGER: [0, 1.6], OVER: [0, 0.125] },
       MARK: { VULN: [0.9, 0.55], AREA: [0, 0.15] },
       REWIRE: { RATE: [1, 1.3], AREA: [0, 0.15] }
     },
     // ---- capstones: the CAP_AT-th pick of a family takes one of two effects, WIDE (CAP: reach, more units, more streets) or TALL (CAP2: one street or one unit, much harder)
-    CAP: { HOT_AREA: 1, AIM_SHOTS: 2, AIM_AREA: 1, BLAST_AREA: 1, VIRUS_AREA: 1, SIGNAL_SIGNS: 3, JAM_UNITS: 3, HAY_UNITS: 2, CHILL_AREA: 1, MARK_AREA: 1, REWIRE_AREA: 2 },
-    CAP2: { FU_PIN: 3, HOT_OVER: 2, HOT_T: 3, AIM_CRIT: 3, DELAY_MORALE: 6, BLAST_AIM: 8, VIRUS_OVER: 3, SIGNAL_MORALE: 10, JAM_MORALE: 6, HAY_MORALE: 3, CHILL_OVER: 3, MARK_VULN: 6, REWIRE_RATE: 6 },
+    CAP: { HOT_AREA: 1, AIM_SHOTS: 2, AIM_AREA: 1, FU_AREA: 1, DELAY_TRAPS: 2, BLAST_AREA: 1, BLAST_TRAPS: 3, VIRUS_AREA: 2, SIGNAL_SIGNS: 6, JAM_UNITS: 3, JAM_AREA: 2, HAY_UNITS: 3, HAY_AREA: 1, CHILL_AREA: 2, MARK_AREA: 1, REWIRE_AREA: 2 },
+    CAP2: { FU_PIN: 5, HOT_OVER: 8, HOT_T: 4, AIM_CRIT: 6, DELAY_MORALE: 18, DELAY_REARM: 3, BLAST_MORALE: 40, BLAST_REARM: 3, VIRUS_OVER: 10, SIGNAL_MORALE: 45, JAM_MORALE: 36, HAY_MORALE: 30, CHILL_OVER: 10, MARK_VULN: 15, REWIRE_RATE: 10 },
     DEPTH_CUT: { step2: 0.06, cap: 0.09 }, // every family's step 2 lowers the burn needed by step2, its capstone by cap more; FORENSICS trims these
     CMD_MIX: { LOCKDOWN: ['HARDENED', 'DISCIPLINED'], DECOY: ['NAV', 'FORENSICS'], OVERWATCH: ['SPRINTER', 'NAV'], SIEGE: ['SWEEPER', 'SPRINTER'], NONE: [] }, CMD_LEAN: 0.85, CMD_SHARE: 0.6, // a squad's leading kind is one of its commander's two with chance CMD_LEAN, and then fills CMD_SHARE of it
     HELD_MORALE: 0.05,   // a unit stopped or slowed loses this much morale per tick held (no armor, no doctrine)
     SYNERGY_CAPS: ['AIM', 'HOT'], // these gunner families' TALL effects work only on a unit another class is holding
     MOVES_PER_PAUSE: 2,  // relocations a pause (setup is free)
-    EARLY: { waves: 3, n: [3, 3, 3], morale: [0.12, 0.3, 0.36], hunters: false, lock: false }, // waves 1-3: squad size and morale in place of the layout's curve; no hunter and no LOCKDOWN lock in them
+    EARLY: { waves: 3, n: [3, 3, 3], morale: [0.12, 0.95, 1.05], hunters: false, lock: false }, // waves 1-3: squad size and morale in place of the layout's curve; no hunter and no LOCKDOWN lock in them
     SIGN_CAP: 6,         // signs stay between pauses and build up: each SIGNAL pick adds its SIGN piece to every HACKER's signs, at most this many (the capstone's are on top)
     CASCADE_MORALE: 1.5, // ROUT CASCADE: a routed unit walking home takes this morale from each corp unit it passes (once per pair; no armor; DISCIPLINED immune)
     BURNED: { len: 12, cap: 24, fade: 0 }, // each unit that routs on a street adds `len` to the length the corp's routing counts for it from the next wave, at most `cap`; a street nobody routed on in a wave loses `fade`. Walking speed is unchanged
@@ -79,6 +79,7 @@
     EXIT_LAST: 3, ARRIVE_STEP: 0.25, ARRIVE_CLEAN: 0.25, // the exit ladder covers the last EXIT_LAST pauses. A unit at the site in a held wave ends the raid one tier worse than LEAVE at that pause would have (its share + ARRIVE_STEP), or at ELITES (ARRIVE_CLEAN) when LEAVE was clean
     VALUE: { integrity: 1, tier: { CLEAN: 0, INTEGRITY: 3, ELITES: 5, HEALTH: 7, OPERATIVE: 12 } }, // what an ending is worth to the bots and the bench (never shown): minus `integrity` per point lost, minus the tier's cost, plus the kept prizes' values
     SHIELD_COST: 1,      // LOCKDOWN: relocations one SHIELD costs (one installation of the locked class stays on for the next wave; one a wave)
+    HELD_LINGER: 2,      // a unit still counts as held this many ticks after the hold ends
     HELD_NEEDS_STEP: 1,  // a class's hold (stop, freeze, slow, sign) counts for the GUNNERs only when it has at least this many upgrade picks (0 = the base kits count)
     OUTPOST_MORALE: 1.2, // a unit that enters at a taken outpost has this multiple of its morale
     PRIZES: [            // the two prizes of a held wave (HOLD takes one), by the waves after it (0 = the final push)
@@ -91,7 +92,7 @@
     PRICE: { STOP: 5.14, CHAIN: 2, MORALE: 7.89, HELD: 2, OVER: 50.91, CRIT: 2, REVERSE: 21.26, SLOW: 0.12, LINGER: 0.13, AREA: 3, FREEZE: 1.34, COUNT: 3, SIGN: 17.59, VULN: 0.92, RATE: 0.17 }, // hidden price of one unit of each piece
     PRICE_REF: { C: 1, U: 2, R: 3 }, // reference strength per rarity for the price table
     COMBO_X: 2, KILL_X: 1.5, COVER_MULT: 1.5, CHAIN_PIN: 3, REGROW: 2, // combos (live when the two installations' rooftops share a junction)
-    CMD_MORALE: { LOCKDOWN: 0.85, DECOY: 1, OVERWATCH: 0.94, SIEGE: 1, NONE: 1 },
+    CMD_MORALE: { LOCKDOWN: 0.75, DECOY: 1, OVERWATCH: 0.94, SIEGE: 1, NONE: 1 },
     BONUS_AMP: 0.2, BONUS_SPEED: 0.2, BONUS_N: [2, 3],
     LOCK_FIRST: 1, SIEGE_X: 0.5, OW_HALF: 0.5, OW_SIZE: 2, // SIEGE: trap freezes last x SIEGE_X; OVERWATCH: inside its square effects count OW_HALF
     DECOY_GHOSTS: 2,     // DECOY: ghost groups per pause, drawn exactly like the real squad's; a ghost vanishes at its first junction
@@ -148,18 +149,18 @@
   var FAMILY_ORDER = ['FOLLOW-UP', 'HOT', 'AIM', 'DELAY', 'BLAST', 'VIRUS', 'SIGNAL', 'JAM', 'HAYWIRE', 'CHILL', 'MARK', 'REWIRE'];
   var BURN_FAMS = [];
   /** The synergy capstones' condition, in the offer and capstone text. */
-  var SYN_TEXT = ', only on a unit another class is holding (slowed, frozen, stopped, or it took a false sign this wave' + (L.HELD_NEEDS_STEP > 0 ? '; that class needs an upgrade of its own' : '') + ')';
+  var SYN_TEXT = ', only on a unit another class is holding (slowed, frozen, stopped, or it took a false sign this wave; the hold counts ' + L.HELD_LINGER + ' ticks more' + (L.HELD_NEEDS_STEP > 0 ? '; that class needs an upgrade of its own' : '') + ')';
   /** One line per capstone, each adds one effect or multiplies one number. */
   var CAPSTONE = {
-    'FOLLOW-UP': 'adds: the base pin hits every unit on its streets', HOT: 'adds: its morale loss reaches +' + L.CAP.HOT_AREA + ' street', AIM: 'adds: the base shot hits +' + L.CAP.AIM_SHOTS + ' units, and the AIM shot reaches +' + L.CAP.AIM_AREA + ' street',
-    DELAY: 'adds: every trap of this class also turns the frozen unit back (a detour)', BLAST: 'adds: a trap freezes every unit on its street and on the streets next to it', VIRUS: 'adds: its field reaches +' + L.CAP.VIRUS_AREA + ' street',
-    SIGNAL: 'adds: +' + L.CAP.SIGNAL_SIGNS + ' signs for every HACKER', JAM: 'adds: the base jam hits +' + L.CAP.JAM_UNITS + ' units', HAYWIRE: 'adds: it walks back +' + L.CAP.HAY_UNITS + ' units per use',
-    CHILL: 'adds: its field and the base slow reach +' + L.CAP.CHILL_AREA + ' street', MARK: 'adds: the marks reach +' + L.CAP.MARK_AREA + ' street', REWIRE: 'adds: its reach grows by ' + L.CAP.REWIRE_AREA + ' streets'
+    'FOLLOW-UP': 'adds: the base pin hits every unit on its streets and reaches +' + L.CAP.FU_AREA + ' street', HOT: 'adds: its morale loss reaches +' + L.CAP.HOT_AREA + ' street', AIM: 'adds: the base shot hits +' + L.CAP.AIM_SHOTS + ' units, and the AIM shot reaches +' + L.CAP.AIM_AREA + ' street',
+    DELAY: 'adds: +' + L.CAP.DELAY_TRAPS + ' traps, and every trap of this class also turns the frozen unit back (a detour)', BLAST: 'adds: +' + L.CAP.BLAST_TRAPS + ' traps, and a trap freezes every unit on its street and on the streets next to it', VIRUS: 'adds: its field reaches +' + L.CAP.VIRUS_AREA + ' streets',
+    SIGNAL: 'adds: +' + L.CAP.SIGNAL_SIGNS + ' signs for every HACKER', JAM: 'adds: the base jam hits +' + L.CAP.JAM_UNITS + ' units and reaches +' + L.CAP.JAM_AREA + ' streets', HAYWIRE: 'adds: it walks back +' + L.CAP.HAY_UNITS + ' units per use and reaches +' + L.CAP.HAY_AREA + ' street',
+    CHILL: 'adds: its field and the base slow reach +' + L.CAP.CHILL_AREA + ' streets', MARK: 'adds: the marks reach +' + L.CAP.MARK_AREA + ' street', REWIRE: 'adds: its reach grows by ' + L.CAP.REWIRE_AREA + ' streets'
   };
   /** The TALL effect of each capstone: one street or one unit, much harder. */
   var CAPSTONE2 = {
     'FOLLOW-UP': 'adds: the base pin (one unit) holds +' + L.CAP2.FU_PIN + ' ticks', HOT: 'adds: the base shot leaves PANIC (' + L.CAP2.HOT_OVER + ' morale per tick for ' + L.CAP2.HOT_T + ' ticks)' + (L.SYNERGY_CAPS.indexOf('HOT') >= 0 ? SYN_TEXT : ''), AIM: 'x' + L.CAP2.AIM_CRIT + ': the base shot always crits for ' + L.CAP2.AIM_CRIT + ' times the morale' + (L.SYNERGY_CAPS.indexOf('AIM') >= 0 ? SYN_TEXT : ''),
-    DELAY: 'adds: a unit its traps turn back also loses ' + L.CAP2.DELAY_MORALE + ' morale', BLAST: 'adds: the trap each SAPPER aims (its first) takes ' + L.CAP2.BLAST_AIM + ' more morale', VIRUS: 'x' + L.CAP2.VIRUS_OVER + ': on the trapped streets themselves its field takes ' + L.CAP2.VIRUS_OVER + ' times the morale per tick',
+    DELAY: 'x' + L.CAP2.DELAY_REARM + ': its traps re-arm ' + L.CAP2.DELAY_REARM + ' times as fast, and the unit a trap turns back loses ' + L.CAP2.DELAY_MORALE + ' morale', BLAST: 'x' + L.CAP2.BLAST_REARM + ': its traps re-arm ' + L.CAP2.BLAST_REARM + ' times as fast, and the one unit a trap freezes loses ' + L.CAP2.BLAST_MORALE + ' more morale', VIRUS: 'x' + L.CAP2.VIRUS_OVER + ': on the trapped streets themselves its field takes ' + L.CAP2.VIRUS_OVER + ' times the morale per tick',
     SIGNAL: 'adds: a unit that takes a false sign loses ' + L.CAP2.SIGNAL_MORALE + ' more morale', JAM: 'adds: the base jam (one unit) takes ' + L.CAP2.JAM_MORALE + ' more morale', HAYWIRE: 'adds: a unit it walks back loses ' + L.CAP2.HAY_MORALE + ' more morale',
     CHILL: 'x' + L.CAP2.CHILL_OVER + ': on the streets round its own rooftop its field takes ' + L.CAP2.CHILL_OVER + ' times the morale per tick', MARK: 'adds: +' + Math.round(10 * L.CAP2.MARK_VULN) + '% vulnerability on the one marked unit nearest the site', REWIRE: 'adds: +' + Math.round(10 * L.CAP2.REWIRE_RATE) + '% action rate for the allies whose rooftop shares a junction with it'
   };
@@ -283,7 +284,7 @@
   var OPR = ['GUNNER', 'SAPPER', 'HACKER', 'FIXER'];
   var OPS = { GUNNER: { cls: 'GUNNER', tag: 'G' }, SAPPER: { cls: 'SAPPER', tag: 'S' }, HACKER: { cls: 'HACKER', tag: 'H' }, FIXER: { cls: 'FIXER', tag: 'F' } };
   var CLASS_TYPE = { GUNNER: 'A', SAPPER: 'D', HACKER: 'S', FIXER: 'H' }, TYPE_CLASS = { A: 'GUNNER', D: 'SAPPER', S: 'HACKER', H: 'FIXER' }, TYPE_LETTERS = ['A', 'D', 'H', 'S'];
-  var BASE_BLURB = { GUNNER: 'every ' + L.GUN_CD + ' ticks: a pin (' + L.GUN_PIN + ' ticks) and a morale shot (' + L.GUN_MORALE + ') at the unit nearest the site on its streets', SAPPER: L.TRAP_N + ' trap' + (L.TRAP_N === 1 ? '' : 's') + ' on streets round its rooftop: the first unit to cross is frozen ' + L.TRAP_FREEZE + ' ticks and loses ' + L.TRAP_MORALE + ' morale, then it re-arms after ' + L.TRAP_CD,
+  var BASE_BLURB = { GUNNER: 'every ' + L.GUN_CD + ' ticks: a pin (' + L.GUN_PIN + ' ticks) and a morale shot (' + L.GUN_MORALE + ') at a unit another class is holding, else the one nearest the site, on its streets', SAPPER: L.TRAP_N + ' trap' + (L.TRAP_N === 1 ? '' : 's') + ' on streets round its rooftop: the first unit to cross is frozen ' + L.TRAP_FREEZE + ' ticks and loses ' + L.TRAP_MORALE + ' morale, then it re-arms after ' + L.TRAP_CD,
     HACKER: 'jams the unit nearest the site on its streets (' + L.HACK_JAM + ' ticks and ' + L.HACK_MORALE + ' morale, every ' + L.HACK_CD + '); its false signs come from SIGNAL picks (on junctions within ' + L.SIGN_REACH + ' street of its rooftop, more with reach)', FIXER: 'slows units on its streets (' + Math.round(L.FIX_SLOW * 100) + '%)' };
   var END_KINDS = { burn: 'CLEAN EXIT' };
   function useLayout(name) { if (!LAYOUT_DEFS[name]) name = 'RIVER'; if (CURNAME === name) return; CURNAME = name; buildGraph(LAYOUT_DEFS[name]); }
@@ -556,7 +557,7 @@
       offers: [], decided: false, pickedId: null, rerolls: 0, owned: { A: [], D: [], H: [], S: [] }, puid: 0, ver: 0, spins: [], layout: lay, noPicks: !!opts.noPicks, noCombos: !!opts.noCombos, cmd: opts.commander || commanderOf(seed),
       bonus: null, lock: null, ow: null, shield: false, hits: [], rep: freshRep(), segRep: freshRep(), snaps: [], arrival: null, arriver: null, burned: 0, burn0: 0, unitsTotal: 0, cacheArr: {}, fired: [], acts: [], burnSeg: {}, noted: {},
       comboAt: {}, comboSeen: {}, comboFired: {}, result: null, log: [], recaps: [], stack: { A: [], D: [], H: [], S: [] }, roundT0: 0, entries: [], boost: opts.boost || null, measure: !!opts.measure, firstArrival: null, burnDone: null, pushAt: null, routs: 0, outposts: {}, outpostsOn: opts.outposts === undefined ? !!L.OUTPOST.on : !!opts.outposts, outpostSpawns: 0, trapsFired: 0, signTakes: 0, ghostsSeen: 0, pausesRun: 0, comboPauses: 0, vulnNow: {}, slowNow: {}, rateNow: {},
-      burnedSt: {}, burnedNew: {}, barMet: 0, exitOpen: false, holding: false, holdBase: 0, exitLog: [], shieldOn: null, shieldsUsed: 0, wrecks: {}, wreckUses: { block: 0, clear: 0 }, openAt: null, stoodDown: 0, kept: null, keeps: 0, keptTaken: 0, holdPrize: 0, aimShots: 0, aimHeld: 0, heldWaves: [], banked: [], prizesLost: [], riders: [], closest: [], hunted: {}, hunts: 0, huntEscapes: 0, movesPer: opts.moves === undefined ? null : opts.moves, movesLeft: 0, movesMade: 0, cascadeRouts: 0, cascadeHits: 0, cascadeAt: {}, signLost: {}, signsStripped: 0, stripAt: {}, synHits: 0, synMiss: 0, routsByWave: [], slowPrev: {}, offTally: { lock: 0, hunt: 0 }, waveOpen: false, waveEnds: [], routedHome: 0, outpostLeft: 0, guaranteed: 0, rejoin: [], rejoined: 0, heldLoss: 0 };
+      burnedSt: {}, burnedNew: {}, barMet: 0, exitOpen: false, holding: false, holdBase: 0, exitLog: [], shieldOn: null, shieldsUsed: 0, wrecks: {}, wreckUses: { block: 0, clear: 0 }, openAt: null, stoodDown: 0, kept: null, keeps: 0, keptTaken: 0, holdPrize: 0, aimShots: 0, aimPaired: 0, aimHeld: 0, heldWaves: [], banked: [], prizesLost: [], riders: [], closest: [], hunted: {}, hunts: 0, huntEscapes: 0, movesPer: opts.moves === undefined ? null : opts.moves, movesLeft: 0, movesMade: 0, cascadeRouts: 0, cascadeHits: 0, cascadeAt: {}, signLost: {}, signsStripped: 0, stripAt: {}, synHits: 0, synMiss: 0, routsByWave: [], slowPrev: {}, offTally: { lock: 0, hunt: 0 }, waveOpen: false, waveEnds: [], routedHome: 0, outpostLeft: 0, guaranteed: 0, rejoin: [], rejoined: 0, heldLoss: 0 };
     s.unitsTotal = unitsTotal(s); // known at raid start from the fixed wave rules
     OPR.forEach(function (c) { ids.filter(function (i) { return i.charAt(0) === OPS[c].tag; }).forEach(function (i) { s.cls[i] = c; s.itype[i] = CLASS_TYPE[c]; s.ops[i] = null; s.cd[i] = {}; }); });
     s.bonus = opts.bonus ? (Array.isArray(opts.bonus) ? opts.bonus.reduce(function (a, x) { a[x.block] = x.kind; return a; }, {}) : opts.bonus) : bonusRooftops(seed);
@@ -789,7 +790,7 @@
   /** What one SAPPER lays: TRAP_N traps (the aimed street first, then the busiest of its zone), BLAST's extra traps and DELAY's detour traps on its zone and the streets next to it; the freeze in ticks. */
   function trapSpec(s) {
     var bl = famOf(s, 'SAPPER', 'BLAST'), de = famOf(s, 'SAPPER', 'DELAY');
-    return { n: L.TRAP_N + (bl ? famAmt(s, 'BLAST', 'COUNT', bl.str) : 0) + doc(s, 'TRAP'), detour: de ? famAmt(s, 'DELAY', 'COUNT', de.str) : 0, freeze: L.TRAP_FREEZE + (bl ? famAmt(s, 'BLAST', 'FREEZE', bl.str) : 0), allDetour: capA(de), all: capA(bl), back: capB(de) ? L.CAP2.DELAY_MORALE : 0, aimed: capB(bl) ? L.CAP2.BLAST_AIM : 0 };
+    return { n: L.TRAP_N + (capA(bl) ? L.CAP.BLAST_TRAPS : 0) + (bl ? famAmt(s, 'BLAST', 'COUNT', bl.str) : 0) + doc(s, 'TRAP'), detour: (de ? famAmt(s, 'DELAY', 'COUNT', de.str) : 0) + (capA(de) ? L.CAP.DELAY_TRAPS : 0), cd: Math.max(1, Math.round(L.TRAP_CD / Math.max(capB(bl) ? L.CAP2.BLAST_REARM : 1, capB(de) ? L.CAP2.DELAY_REARM : 1))), freeze: L.TRAP_FREEZE + (bl ? famAmt(s, 'BLAST', 'FREEZE', bl.str) : 0), allDetour: capA(de), all: capA(bl), back: capB(de) ? L.CAP2.DELAY_MORALE : 0, hard: capB(bl) ? L.CAP2.BLAST_MORALE : 0 };
   }
   /** Lay every placed SAPPER's traps (setup and pauses), all armed. An offline (LOCKDOWN) SAPPER lays nothing new; its traps stay as they are. */
   function plantTraps(s) {
@@ -931,7 +932,7 @@
   /** HELD MORALE: a unit stopped or slowed this tick loses HELD_MORALE (no armor, no doctrine; MARK and OVERWATCH scale it; a SPRINTER slowed loses SPRINT_RES of it; DISCIPLINED ignores its share). Credited to the stopper, else the strongest slow. */
   function heldMorale(s, u, m) {
     var op = u.stop > 0 ? u.stopBy : null; if (!op) { var sl = ((s.slowNow && s.slowNow[u.id]) || []).slice().sort(function (a, b) { return b.f - a.f || (a.op < b.op ? -1 : 1); })[0]; op = sl ? sl.op : (u.linger ? u.linger.op : null); }
-    var amt = L.HELD_MORALE * vulnMult(s, u) * (u.stop <= 0 && u.type === 'SPRINTER' ? L.SPRINT_RES : 1); if (u.type === 'DISCIPLINED') amt *= (1 - L.DISC_ARMOR); if (amt <= 0) return;
+    if (op && s.cls[op]) markHeld(s, u, s.cls[op]); var amt = L.HELD_MORALE * vulnMult(s, u) * (u.stop <= 0 && u.type === 'SPRINTER' ? L.SPRINT_RES : 1); if (u.type === 'DISCIPLINED') amt *= (1 - L.DISC_ARMOR); if (amt <= 0) return;
     u.morale = Math.max(0, u.morale - amt); s.heldLoss += amt; if (op) bump(s, s.cls[op], 'morale', amt); if (u.morale <= 0) rout(s, u, op);
   }
   /** A unit at 0 morale ROUTS: it turns round and walks home to its entry (ROUT_SPEED x its speed; nothing holds it), then leaves the map for good. No rally. */
@@ -953,6 +954,7 @@
     var by = u.stop > 0 ? (u.stopKind === 'trap' ? 'SAPPER' : s.cls[u.stopBy]) : null; if (by && (by !== cls || u.stopKind === 'trap') && stepped(s, by)) return true;
     var sl = ((s.slowNow && s.slowNow[u.id]) || []).concat((s.slowPrev && s.slowPrev[u.id]) || []); for (var i = 0; i < sl.length; i++) if (s.cls[sl[i].op] !== cls && stepped(s, s.cls[sl[i].op])) return true;
     if (u.linger && u.linger.t > 0 && s.cls[u.linger.op] !== cls && stepped(s, s.cls[u.linger.op])) return true;
+    var ht = u.heldT || {}; for (var c in ht) if (c !== cls && s.tick - ht[c] <= L.HELD_LINGER && stepped(s, c)) return true;
     return stepped(s, 'HACKER') && Object.keys(u.signed || {}).length > 0;
   }
   /** A capstone's bonus applies on this unit: not a synergy capstone, or another class is holding it (counted for the bench). */
@@ -960,8 +962,10 @@
   /** REVERSE piece (HAYWIRE): walk a unit back toward its entry for t ticks without touching its morale. DISCIPLINED cannot be walked back directly. */
   function reverseUnit(s, u, op, t) { if (u.atSite || u.out || u.routed || u.type === 'DISCIPLINED' || u.revImmune > 0) return 0; t = Math.round(t * vulnMult(s, u) * ampOf(s, op)); if (t < 1) return 0; if (u.rev <= 0) turnBack(s, u); u.rev = Math.max(u.rev, t); u.stop = 0; bump(s, s.cls[op], 'rev', t); recHit(s, op, u, 'reverse', t); return t; }
   function turnBack(s, u) { if (u.seg !== null && u.revDir !== true) { var t = u.node; u.node = u.to; u.to = t; u.prog = Math.max(0, segLen(s, u.seg) - u.prog); } u.revDir = true; }
+  /** The tick a class last held this unit (HELD_LINGER reads it). */
+  function markHeld(s, u, cls) { (u.heldT = u.heldT || {})[cls] = s.tick; }
   /** SLOW piece: a slow of share f on the unit this tick (and lingering `linger` ticks after). */
-  function slowUnit(s, u, op, f, linger) { if (u.atSite || u.out) return; f = Math.min(0.9, (f + doc(s, 'SLOW') / 10) * ((s.vulnNow && s.vulnNow[u.id]) || 1) * ampOf(s, op)); if (f <= 0) return; ((s.slowNow = s.slowNow || {})[u.id] = s.slowNow[u.id] || []).push({ f: f, op: op }); if (linger > 0 && (!u.linger || u.linger.f * u.linger.t <= f * linger)) u.linger = { f: f, t: Math.round(linger), op: op }; }
+  function slowUnit(s, u, op, f, linger) { if (u.atSite || u.out) return; f = Math.min(0.9, (f + doc(s, 'SLOW') / 10) * ((s.vulnNow && s.vulnNow[u.id]) || 1) * ampOf(s, op)); if (f <= 0) return; ((s.slowNow = s.slowNow || {})[u.id] = s.slowNow[u.id] || []).push({ f: f, op: op }); markHeld(s, u, s.cls[op]); if (linger > 0 && (!u.linger || u.linger.f * u.linger.t <= f * linger)) u.linger = { f: f, t: Math.round(linger), op: op }; }
   /** The speed share a unit walks at this tick: the strongest slow on it counts in full, every other source adds SLOW_STACK of its depth (slows do not multiply), never under SLOW_FLOOR. */
   function speedMult(s, u) {
     var fs = ((s.slowNow && s.slowNow[u.id]) || []).map(function (x) { return x.f; });
@@ -1003,7 +1007,7 @@
     if (cdReady(s, op, 'BASE')) {
       var shots = heldFirst(s, byDist(s, ctx, us.filter(shootable))).slice(0, 1 + (capA(aim) ? L.CAP.AIM_SHOTS : 0)), t = shots[0]; // the base shot hits a stopped unit too (a stalled unit under fire routs); the pin only lands on a walking one. AIM's second capstone shoots one more
       if (t) {
-        var tg = capA(fu) ? shots.concat(us.filter(function (x) { return shootable(x) && shots.indexOf(x) < 0; })) : shots;
+        var tg = capA(fu) ? shots.concat(onStreets(s, within(s, op, L.CAP.FU_AREA)).filter(function (x) { return shootable(x) && shots.indexOf(x) < 0; })) : shots;
         tg.forEach(function (u) { var gm = gunMult(s, u); if (eligible(u)) stopUnit(s, u, op, (L.GUN_PIN + (capB(fu) ? L.CAP2.FU_PIN : 0)) * gm, 'pin'); if (shots.indexOf(u) < 0) return; /* the FOLLOW-UP capstone spreads the PIN (as its text says), not the shot */ var held = capB(aim) || capB(hot) ? { AIM: capB(aim) && synOK(s, u, 'AIM', op), HOT: capB(hot) && synOK(s, u, 'HOT', op) } : {}; /* synergy capstones read the hold before the shot */ hitMorale(s, u, op, L.GUN_MORALE * gm * (held.AIM ? L.CAP2.AIM_CRIT : 1), 'shot');
           if (held.HOT && !u.routed) u.panic = { a: L.CAP2.HOT_OVER, t: L.CAP2.HOT_T, op: op }; });
         setCd(s, op, 'BASE', L.GUN_CD); s.acts.push({ op: op, fam: 'PIN', segs: [t.seg] });
@@ -1011,7 +1015,7 @@
     }
     if (fu && cdReady(s, op, 'FU')) { var c = byDist(s, ctx, us.filter(eligible)).slice(0, 1 + famAmt(s, 'FOLLOW-UP', 'CHAIN', fu.str)); if (c.length) { c.forEach(function (u) { stopUnit(s, u, op, famAmt(s, 'FOLLOW-UP', 'STOP', fu.str) * ampOf(s, op) * gunMult(s, u), 'pin'); hitMorale(s, u, op, famAmt(s, 'FOLLOW-UP', 'MORALE', fu.str) * gunMult(s, u), 'pin'); }); setCd(s, op, 'FU', famCd('FOLLOW-UP')); s.acts.push({ op: op, fam: 'FOLLOW-UP', segs: c.map(function (u) { return u.seg; }) }); noteOnce(s, op + 'FU' + s.squadNext, 'fire', op + ' FOLLOW-UP: ' + statText('FOLLOW-UP', fu.str, s) + '.'); } }
     if (aim && cdReady(s, op, 'AIM')) { var a = heldFirst(s, byDist(s, ctx, onStreets(s, within(s, op, famAmt(s, 'AIM', 'AREA', aim.str) + (capA(aim) ? L.CAP.AIM_AREA : 0))).filter(shootable)))[0];
-      if (a) { var cc = famAmt(s, 'AIM', 'CRIT', aim.str), hd = heldByOther(s, a, 'GUNNER'), cm = critMult(s, op, a, hd ? cc : Math.min(cc, 10 * L.AIM_FREE_CRIT)) /* at most AIM_FREE_CRIT on a unit nobody else holds */, dmg = hitMorale(s, a, op, (famAmt(s, 'AIM', 'MORALE', aim.str) + (hd ? famAmt(s, 'AIM', 'HELD', aim.str) : 0)) * cm * gunMult(s, a), cm > 1 ? 'crit' : 'shot'); s.aimShots++; if (hd) s.aimHeld++; setCd(s, op, 'AIM', famCd('AIM')); s.acts.push({ op: op, fam: 'AIM', segs: [a.seg] }); if (cm > 1 && dmg > 0) noteOnce(s, op + 'CR' + a.id, 'fire', op + ' AIM crits ' + a.type + ' #' + a.id + ' for ' + r2(dmg) + ' morale.'); } }
+      if (a) { var cc = famAmt(s, 'AIM', 'CRIT', aim.str), hd = heldByOther(s, a, 'GUNNER'), cm = critMult(s, op, a, hd ? cc : Math.min(cc, 10 * L.AIM_FREE_CRIT)) /* at most AIM_FREE_CRIT on a unit nobody else holds */, dmg = hitMorale(s, a, op, (famAmt(s, 'AIM', 'MORALE', aim.str) + (hd ? famAmt(s, 'AIM', 'HELD', aim.str) : 0)) * cm * gunMult(s, a), cm > 1 ? 'crit' : 'shot'); s.aimShots++; if (['SAPPER', 'HACKER', 'FIXER'].some(function (c) { return stepped(s, c); })) s.aimPaired++; if (hd) s.aimHeld++; setCd(s, op, 'AIM', famCd('AIM')); s.acts.push({ op: op, fam: 'AIM', segs: [a.seg] }); if (cm > 1 && dmg > 0) noteOnce(s, op + 'CR' + a.id, 'fire', op + ' AIM crits ' + a.type + ' #' + a.id + ' for ' + r2(dmg) + ' morale.'); } }
     if (hot) (capA(hot) ? onStreets(s, within(s, op, L.CAP.HOT_AREA)) : us).forEach(function (u) { if (u.routed) return; hitMorale(s, u, op, famAmt(s, 'HOT', 'OVER', hot.str) * gunMult(s, u), 'hot'); });
   }
   function actSapper(s, op) {
@@ -1021,10 +1025,10 @@
   }
   function actHacker(s, op, ctx) {
     var us = onStreets(s, mine(s, op)), jm = famOf(s, 'HACKER', 'JAM'), hw = famOf(s, 'HACKER', 'HAYWIRE');
-    if (cdReady(s, op, 'BASE')) { var tg = byDist(s, ctx, us.filter(eligible)).slice(0, 1 + (capA(jm) ? L.CAP.JAM_UNITS : 0));
+    if (cdReady(s, op, 'BASE')) { var tg = byDist(s, ctx, (capA(jm) ? onStreets(s, within(s, op, L.CAP.JAM_AREA)) : us).filter(eligible)).slice(0, 1 + (capA(jm) ? L.CAP.JAM_UNITS : 0));
       if (tg.length) { tg.forEach(function (u) { hitMorale(s, u, op, L.HACK_MORALE + (capB(jm) ? L.CAP2.JAM_MORALE : 0), 'jam'); if (!u.routed) stopUnit(s, u, op, L.HACK_JAM * ampOf(s, op), 'jam'); }); setCd(s, op, 'BASE', L.HACK_CD); s.acts.push({ op: op, fam: 'JAM', segs: tg.map(function (u) { return u.seg; }) }); } }
     if (jm && cdReady(s, op, 'JAM')) { var c = byDist(s, ctx, us.filter(eligible)).slice(0, 1 + famAmt(s, 'JAM', 'CHAIN', jm.str)); if (c.length) { c.forEach(function (u) { stopUnit(s, u, op, famAmt(s, 'JAM', 'STOP', jm.str) * ampOf(s, op), 'jam'); hitMorale(s, u, op, famAmt(s, 'JAM', 'MORALE', jm.str), 'jam'); }); setCd(s, op, 'JAM', famCd('JAM')); s.acts.push({ op: op, fam: 'JAM', segs: c.map(function (u) { return u.seg; }) }); noteOnce(s, op + 'JM' + s.squadNext, 'fire', op + ' JAM: ' + statText('JAM', jm.str, s) + '.'); } }
-    if (hw && cdReady(s, op, 'HAY')) { var h = byDist(s, ctx, us.filter(function (u) { return !u.routed && u.rev <= 0 && u.type !== 'DISCIPLINED'; })).slice(0, 1 + famAmt(s, 'HAYWIRE', 'CHAIN', hw.str) + (capA(hw) ? L.CAP.HAY_UNITS : 0)); if (h.length) { h.forEach(function (u) { var t = reverseUnit(s, u, op, famAmt(s, 'HAYWIRE', 'REVERSE', hw.str)); if (t) noteOnce(s, op + 'HW' + u.id + s.squadNext, 'fire', op + ' HAYWIRE walks ' + u.type + ' #' + u.id + ' back ' + t + ' ticks.'); if (t) hitMorale(s, u, op, famAmt(s, 'HAYWIRE', 'MORALE', hw.str) + (capB(hw) ? L.CAP2.HAY_MORALE : 0), 'jam'); }); setCd(s, op, 'HAY', famCd('HAYWIRE')); s.acts.push({ op: op, fam: 'HAYWIRE', segs: h.map(function (u) { return u.seg; }) }); } }
+    if (hw && cdReady(s, op, 'HAY')) { var h = byDist(s, ctx, (capA(hw) ? onStreets(s, within(s, op, L.CAP.HAY_AREA)) : us).filter(function (u) { return !u.routed && u.rev <= 0 && u.type !== 'DISCIPLINED'; })).slice(0, 1 + famAmt(s, 'HAYWIRE', 'CHAIN', hw.str) + (capA(hw) ? L.CAP.HAY_UNITS : 0)); if (h.length) { h.forEach(function (u) { var t = reverseUnit(s, u, op, famAmt(s, 'HAYWIRE', 'REVERSE', hw.str)); if (t) noteOnce(s, op + 'HW' + u.id + s.squadNext, 'fire', op + ' HAYWIRE walks ' + u.type + ' #' + u.id + ' back ' + t + ' ticks.'); if (t) hitMorale(s, u, op, famAmt(s, 'HAYWIRE', 'MORALE', hw.str) + (capB(hw) ? L.CAP2.HAY_MORALE : 0), 'jam'); }); setCd(s, op, 'HAY', famCd('HAYWIRE')); s.acts.push({ op: op, fam: 'HAYWIRE', segs: h.map(function (u) { return u.seg; }) }); } }
   }
   function actFixer(s, op) {
     var ch = famOf(s, 'FIXER', 'CHILL');
@@ -1123,16 +1127,16 @@
   /** The traps a unit crosses this tick (its walk passed the TRAP_AT middle of a trapped street). The first real unit to cross an armed trap sets it off: a SWEEPER without being frozen; anyone else is frozen (BLAST capstone: every unit on the street); a DETOUR trap (DELAY, or the DELAY capstone, or GHOST TRAP) turns the frozen unit back so it takes another road (a NAV is frozen but never detoured). The trap re-arms after TRAP_CD. */
   function crossTrap(s, u, before) {
     var tr = s.traps[u.seg]; if (!tr || tr.cd > 0 || u.ghost || u.rev > 0 || u.routed) return; var len = segLen(s, u.seg), mid = len * L.TRAP_AT; if (!(before < mid && u.prog >= mid)) return;
-    var sap = tr.inst, spec = trapSpec(s); tr.cd = L.TRAP_CD; s.trapsFired++; s.acts.push({ op: sap, fam: 'TRAP', segs: [u.seg] });
+    var sap = tr.inst, spec = trapSpec(s); tr.cd = spec.cd; s.trapsFired++; s.acts.push({ op: sap, fam: 'TRAP', segs: [u.seg] });
     if (L.SWEEP && u.type === 'SWEEPER') { noteOnce(s, 'SW' + u.id + u.seg + s.tick, 'stall', 'SWEEPER #' + u.id + ' sets off the trap on ' + u.seg + ' without being frozen.'); return; }
     var blast = spec.all ? streetsRound(u.seg, L.CAP.BLAST_AREA) : null, victims = spec.all ? liveUnits(s).filter(function (x) { return blast.indexOf(x.seg) >= 0 && !x.routed && !x.ghost && x.rev <= 0 && x.type !== 'SWEEPER'; }) : [u];
-    var detour = tr.kind === 'DETOUR' || spec.allDetour || comboOn(s, 'GHOST', u.seg), bl = famOf(s, 'SAPPER', 'BLAST'), tm = L.TRAP_MORALE + (bl ? famAmt(s, 'BLAST', 'MORALE', bl.str) : 0) + (s.trapTarget[sap] === u.seg ? spec.aimed : 0);
+    var detour = tr.kind === 'DETOUR' || spec.allDetour || comboOn(s, 'GHOST', u.seg), bl = famOf(s, 'SAPPER', 'BLAST'), tm = L.TRAP_MORALE + (bl ? famAmt(s, 'BLAST', 'MORALE', bl.str) : 0) + spec.hard;
     var gots = [];
     victims.forEach(function (v) {
       var got = stopUnit(s, v, sap, spec.freeze, 'trap'); gots.push(got); hitMorale(s, v, sap, tm + (detour && v.type !== 'NAV' && v.seg !== null ? spec.back : 0), 'trap');
       if (detour && v.type !== 'NAV' && v.seg !== null) { var from = v.node; turnBack(s, v); v.revDir = false; v.noBack = { node: from, seg: v.seg }; if (comboOn(s, 'GHOST', v.seg) && tr.kind !== 'DETOUR' && !spec.allDetour) comboFire(s, 'GHOST', v.seg, 'G' + v.id + s.tick, 'the trap on ' + v.seg + ' turns ' + v.type + ' #' + v.id + ' back.'); }
     });
-    noteOnce(s, 'TR' + u.seg + s.tick, 'stall', 'TRAP on ' + u.seg + ' (' + sap + ') freezes ' + victims.map(function (v, k) { return v.type + ' #' + v.id + ' ' + gots[k] + ' ticks'; }).join(', ') + (s.cmd === 'SIEGE' ? ' (SIEGE: x' + L.SIEGE_X + ')' : '') + (detour ? ' and turns ' + (victims.length > 1 ? 'them' : 'it') + ' back' : '') + '; it re-arms in ' + L.TRAP_CD + '.');
+    noteOnce(s, 'TR' + u.seg + s.tick, 'stall', 'TRAP on ' + u.seg + ' (' + sap + ') freezes ' + victims.map(function (v, k) { return v.type + ' #' + v.id + ' ' + gots[k] + ' ticks'; }).join(', ') + (s.cmd === 'SIEGE' ? ' (SIEGE: x' + L.SIEGE_X + ')' : '') + (detour ? ' and turns ' + (victims.length > 1 ? 'them' : 'it') + ' back' : '') + '; it re-arms in ' + spec.cd + '.');
   }
   function arriveNode(s, u) {
     u.came = u.seg; u.node = u.to; u.seg = null; u.to = null; if (!u.ghost && !u.routed && u.type !== 'HUNTER') { var hp = siteHops()[u.node], cw = u.squad - 1; if (s.closest[cw] === undefined || s.closest[cw] === null || hp < s.closest[cw]) s.closest[cw] = hp; }
