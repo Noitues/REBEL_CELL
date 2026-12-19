@@ -18,11 +18,11 @@
     PATIENCE: 4,                       // turns a squad spends chasing in a raid; then it keeps to its route (it still identifies a hot cell it walks into)
     CAUGHT: 15,                        // evidence when a cell is identified
     REACH: { GUNNER: 2, SAPPER: 2, HACKER: 2, FIXER: 3 }, // how far from the cell a strike lands, streets or alleys
-    LEAVES: { quiet: 2, loud: 6 },     // evidence a strike leaves
-    PIN: { quiet: 2, loud: 4 },        // GUNNER: turns pinned; quiet pins one squad, loud every squad on its junction
-    FIRE: { quiet: 2, loud: 4 },       // SAPPER: turns the street is closed (one closed street at a time)
+    LEAVES: { quiet: 1, loud: 4 },     // evidence a strike leaves
+    PIN: { quiet: 1, loud: 3 },        // GUNNER: turns pinned; quiet pins one squad, loud every squad on its junction
+    FIRE: { quiet: 2, loud: 4 },       // SAPPER: turns the street is closed (one closed street at a time, and each street only once a raid)
     DARK: { quiet: 1, loud: 2 },       // HACKER: turns of blackout; quiet one junction, loud its neighbors too
-    CALL: { quiet: 2, loud: 4 },       // FIXER: how many streets away a call sends; quiet one squad, loud every squad on its junction
+    CALL: { quiet: 1, loud: 3 },       // FIXER: how many streets away a call sends; quiet one squad, loud every squad on its junction
     WARY: 0.5,                         // a squad that has seen a trick before falls for this share of it
     GROUPS: [{ at: 0, n: 2 }, { at: 5, n: 2 }, { at: 10, n: 2 }], // arrival turn and squads of each group
     EVENT_TURNS: [[4, 8], [11, 16]], WARN: 2, // each raid's two events fall in these turn windows, announced WARN turns ahead
@@ -44,7 +44,7 @@
     DECOY: { name: 'Decoy', text: 'A fake hot cell stands at any junction for ' + L.DECOY + ' turns.' },
     RED: { name: 'All red', text: 'Every moving squad stops for ' + L.RED + ' turn.' },
     WIPE: { name: 'Wipe a scene', text: 'Clears one strike scene and up to ' + L.WIPE + ' of its evidence.' },
-    COLD: { name: 'New coats', text: 'Every cell goes cold at once.' },
+    COLD: { name: 'New coats', text: 'No cell is hot this turn, even if it strikes.' },
     CLOSE: { name: 'Spare sign', text: 'One more false closure, now.' },
     RUN: { name: 'Bikes', text: 'One cell moves up to ' + L.RUN + ' streets on top of its order.' },
     FRESH: { name: 'New playbook', text: 'Every squad on one junction forgets your tricks.' }
@@ -56,13 +56,13 @@
   var C = 6, R = 6;
   var MAPDEF = {
     CANAL: { name: 'Canal', river: 2, bridges: [1, 4], xs: [60, 170, 262, 390, 492, 610], ys: [50, 148, 240, 356, 452, 560],
-      cut: 'h0_2 h1_0 h1_3 h2_2 h3_1 h4_3 v0_3 v1_5 v3_0 v4_2', entries: [[0, 4], [1, 4], [2, 5], [1, 5]], side: [12, 17], sites: [31, 33, 34],
+      cut: 'h0_2 h1_0 h1_3 h2_2 h3_1 h4_3 v0_3 v1_5 v3_0 v4_2', entries: [[0, 4], [1, 4], [2, 5], [1, 5]], side: [6, 11], sites: [31, 33, 34],
       alleys: [[8, 15], [19, 26]], yards: [[7, 8, 14], [9, 10, 16], [20, 21, 27], [28, 29, 35], [24, 25, 31]], cells: [9, 22, 14, 27] },
     OLDTOWN: { name: 'Old Town', river: 1, bridges: [0, 3], xs: [56, 150, 272, 366, 498, 612], ys: [50, 136, 254, 346, 460, 560],
-      cut: 'h0_1 h1_3 h2_0 h2_3 h3_1 h3_4 h4_2 v0_4 v2_2 v3_5 v4_1', entries: [[0, 3], [1, 4], [2, 5], [0, 4]], side: [12, 17], sites: [32, 33, 35],
+      cut: 'h0_1 h1_3 h2_0 h2_3 h3_1 h3_4 h4_2 v0_4 v2_2 v3_5 v4_1', entries: [[0, 3], [1, 4], [2, 5], [0, 4]], side: [6, 11], sites: [32, 33, 35],
       alleys: [[13, 20], [22, 29]], yards: [[1, 2, 8], [13, 14, 19], [15, 16, 22], [25, 26, 32], [26, 27, 33]], cells: [9, 18, 15, 27] },
     RAILYARD: { name: 'Rail Yard', river: 3, bridges: [2, 5], xs: [58, 176, 270, 372, 508, 612], ys: [50, 160, 250, 344, 462, 560],
-      cut: 'h0_0 h1_2 h1_4 h2_1 h3_3 h4_1 v0_3 v1_0 v2_2 v2_4 v4_4', entries: [[0, 3], [2, 5], [1, 4], [0, 5]], side: [12, 17], sites: [31, 32, 34],
+      cut: 'h0_0 h1_2 h1_4 h2_1 h3_3 h4_1 v0_3 v1_0 v2_2 v2_4 v4_4', entries: [[0, 3], [2, 5], [1, 4], [0, 5]], side: [6, 11], sites: [31, 32, 34],
       alleys: [[8, 13], [21, 16]], yards: [[7, 8, 14], [9, 10, 15], [19, 20, 14], [27, 28, 33], [24, 25, 30]], cells: [14, 22, 15, 26] }
   };
   var MAP_ORDER = Object.keys(MAPDEF), MAPS = {};
@@ -124,12 +124,12 @@
     for (i = 0; i < 5; i++) rnd(g);
     var pool = ['TRACER', 'DRONE', 'TRUCK', 'ANALYST'], k1 = pool.splice(ri(g, 4), 1)[0], k2 = pool.splice(ri(g, 3), 1)[0], first = ri(g, 2), ent = m.entries[ri(g, m.entries.length)], site = m.sites[ri(g, m.sites.length)], due = [], id = 1;
     L.GROUPS.forEach(function (gr, gi) { for (k = 0; k < gr.n; k++) due.push({ id: id++, kind: gi > 0 && k === 0 ? (gi % 2 ? k1 : k2) : 'PATROL', at: gr.at, entry: ent[(first + gi + k) % 2] }); });
-    if (k1 !== 'TRUCK' && ri(g, 2)) due[1].kind = k1; // the first pair can hold a special, never the truck
+    if (k1 !== 'TRUCK' && ri(g, 2)) { due[1].kind = k1; due[2].kind = 'PATROL'; } // a special can come with the first pair, never the truck; one squad of each special
     var ek = ['BRIDGE', 'COLUMN', 'CURFEW'], events = [];
     L.EVENT_TURNS.forEach(function (w) { var kd = ek.splice(ri(g, ek.length), 1)[0], at = w[0] + ri(g, w[1] - w[0] + 1), x = ri(g, 2); events.push({ kind: kd, at: at, arg: kd === 'BRIDGE' ? m.bridges[x] : kd === 'COLUMN' ? m.side[x] : 0, done: false }); });
-    return { seed: seed, map: key, site: site, entries: ent, phase: 'plan', turn: 0, ev: L.EVIDENCE, played: false,
+    return { seed: seed, map: key, site: site, entries: ent, phase: 'plan', turn: 0, ev: L.EVIDENCE, played: false, coats: false,
       cells: CLASSES.map(function (c, j) { return { cls: c, n: m.cells[j], hot: 0, out: false, acted: false, trail: 0, order: '' }; }),
-      close: [], lights: [], addr: [], fires: [], dark: [], curfew: 0, scenes: [], decoys: [], squads: [], due: due, nextId: id, events: events, plays: [], picks: [], result: null, undo: [], log: [] };
+      close: [], lights: [], addr: [], fires: [], used: [], dark: [], curfew: 0, scenes: [], decoys: [], squads: [], due: due, nextId: id, events: events, plays: [], picks: [], result: null, undo: [], log: [] };
   }
   function cp(a) { var o = {}; for (var k in a) o[k] = a[k]; return o; }
   function cpl(a) { var o = new Array(a.length); for (var i = 0; i < a.length; i++) o[i] = cp(a[i]); return o; }
@@ -138,7 +138,7 @@
   function clone(s) {
     var q = new Array(s.squads.length), c = new Array(s.cells.length), i; for (i = 0; i < q.length; i++) q[i] = cpSquad(s.squads[i]);
     for (i = 0; i < c.length; i++) { var x = s.cells[i]; c[i] = { cls: x.cls, n: x.n, hot: x.hot, out: x.out, acted: x.acted, trail: x.trail, order: x.order }; }
-    return { seed: s.seed, map: s.map, site: s.site, entries: s.entries, phase: s.phase, turn: s.turn, ev: s.ev, played: s.played, cells: c, close: s.close.slice(), lights: s.lights.slice(), addr: s.addr.slice(), fires: cpl(s.fires), dark: cpl(s.dark), curfew: s.curfew, scenes: cpl(s.scenes),
+    return { seed: s.seed, map: s.map, site: s.site, entries: s.entries, phase: s.phase, turn: s.turn, ev: s.ev, played: s.played, coats: s.coats, cells: c, close: s.close.slice(), lights: s.lights.slice(), addr: s.addr.slice(), fires: cpl(s.fires), used: s.used.slice(), dark: cpl(s.dark), curfew: s.curfew, scenes: cpl(s.scenes),
       decoys: cpl(s.decoys), squads: q, due: s.due.slice(), nextId: s.nextId, events: cpl(s.events), plays: s.plays.slice(), picks: s.picks, result: s.result, undo: [], log: [] };
   }
   function say(s, text, kind) { if (s.log) s.log.push({ turn: s.turn + 1, text: text, kind: kind || '' }); }
@@ -211,17 +211,22 @@
   /** A squad arrives on a junction. ghost: a walk with no cells in it (route lengths). */
   function enter(s, q, n, rec, ghost) {
     q.n = n; q.steady = 0; var i, m = MAPS[s.map];
-    if (q.kind === 'ANALYST') for (i = s.scenes.length - 1; i >= 0; i--) if (s.scenes[i].n === n) {
-      var v = s.scenes[i].ev; s.ev += v; s.scenes.splice(i, 1); if (rec) rec.push({ k: 'scene', id: q.id, n: n, ev: v }); say(s, qname(q) + ' studies a scene: +' + v + ' evidence.', 'bad');
+    if (q.kind === 'ANALYST' && s.scenes.length) {
+      var v = 0; for (i = s.scenes.length - 1; i >= 0; i--) if (s.scenes[i].n === n) { v += s.scenes[i].ev; s.scenes.splice(i, 1); }
+      if (v) { s.ev += v; if (rec) rec.push({ k: 'scene', id: q.id, n: n, ev: v }); if (s.log) say(s, qname(q) + ' studies what you left there: +' + v + ' evidence.', 'bad'); }
     }
-    for (i = 0; i < s.cells.length; i++) {
-      var c = s.cells[i]; if (c.out || !c.hot || c.n !== n || isDark(s, n)) continue;
-      c.out = true; c.hot = 0; s.ev += L.CAUGHT; if (rec) rec.push({ k: 'caught', id: q.id, cell: i, n: n, ev: L.CAUGHT }); say(s, qname(q) + ' identifies the ' + cname(c) + ': +' + L.CAUGHT + ' evidence.', 'bad');
-    }
+    identify(s, q, rec);
     if (q.call === n) q.call = -1;
     if ((i = s.addr.indexOf(n)) >= 0) q.seenA |= 1 << i;
     if (n === s.site) { if (rec) rec.push({ k: 'arrive', id: q.id, n: n }); return true; }
     return false;
+  }
+  /** A moving squad identifies every hot cell on its junction, unless the junction is dark. */
+  function identify(s, q, rec) {
+    for (var i = 0; i < s.cells.length; i++) {
+      var c = s.cells[i], n = q.n; if (c.out || !c.hot || c.n !== n || isDark(s, n)) continue;
+      c.out = true; c.hot = 0; s.ev += L.CAUGHT; if (rec) rec.push({ k: 'caught', id: q.id, cell: i, n: n, ev: L.CAUGHT }); say(s, qname(q) + ' identifies the ' + cname(c) + ': +' + L.CAUGHT + ' evidence.', 'bad');
+    }
   }
   function light(s, q, rec) {
     var i = s.lights.indexOf(q.n); if (i < 0 || (q.lit & (1 << i))) return;
@@ -235,6 +240,7 @@
     if (t) {
       var mode = q.kind === 'DRONE' ? 3 : 2, moved = false, fd = field(s, t.n, mode);
       q.mode = 'chase'; q.call = -1; q.led++; if (s.log) say(s, qname(q) + ' chases ' + (t.cell >= 0 ? 'the ' + cname(s.cells[t.cell]) : 'a decoy') + '.', 'chase');
+      if (q.n === t.n) { identify(s, q, rec); return false; }
       for (k = 0; k < L.CHASE && q.n !== t.n; k++) {
         st = nextStep(m, fd, q.n, mode); if (!st || blockedBy(s, st.e, q)) break;
         from = q.n; moved = true; if (rec) rec.push({ k: 'step', id: q.id, from: from, to: st.to, chase: t.cell });
@@ -268,11 +274,12 @@
       if (e.kind === 'COLUMN') { say(s, 'A second column enters from the side.', 'event'); for (k = 0; k < L.COLUMN; k++) s.due.push({ id: s.nextId++, kind: 'PATROL', at: s.turn, entry: e.arg }); }
     }
     for (i = 0; i < s.due.length; i++) if (s.due[i].at <= s.turn) { spawn(s, s.due[i], rec); s.due.splice(i--, 1); }
-    for (i = 0; i < s.cells.length; i++) { s.cells[i].acted = false; s.cells[i].order = ''; } s.played = false;
+    for (i = 0; i < s.cells.length; i++) { s.cells[i].acted = false; s.cells[i].order = ''; } s.played = false; s.coats = false;
   }
-  /** END TURN: the evidence burns, every squad moves in order of its id, timers run, the next turn starts. Returns what happened in order, for the page to play (null when the state has no log: bots). */
+  /** END TURN: cells without an order lie low, the evidence burns, every squad moves in order of its id, timers run, the next turn starts. Returns what happened in order, for the page to play (null when the state has no log: bots). */
   function endTurn(s) {
     if (s.phase !== 'raid') return []; var rec = s.log ? [] : null, i; s.undo = [];
+    for (i = 0; i < s.cells.length; i++) if (!s.cells[i].out && !s.cells[i].acted) lieLow(s, i);
     s.ev -= L.BURN; if (rec) rec.push({ k: 'burn', ev: L.BURN }); if (s.ev <= 0) { s.ev = 0; finish(s, 'clean'); return rec; }
     for (i = 0; i < s.squads.length; i++) if (act(s, s.squads[i], rec, false)) { finish(s, 'arrive', s.squads[i]); return rec; }
     for (i = 0; i < s.cells.length; i++) if (s.cells[i].hot && !--s.cells[i].hot) s.cells[i].trail = 0;
@@ -282,11 +289,11 @@
   /** What every squad will do at END TURN if no more orders are given. Exact: it is the same code on a copy. */
   function intents(s) {
     if (s.phase !== 'raid') return {}; var c = clone(s), out = {}, rec = endTurn(c);
-    s.squads.forEach(function (q) { out[q.id] = { id: q.id, path: [q.n], mode: 'wait', cell: -2, catches: -1, arrives: false, goal: 'site', why: '' }; });
+    s.squads.forEach(function (q) { out[q.id] = { id: q.id, path: [q.n], mode: 'wait', cell: -2, catches: -1, adds: 0, arrives: false, goal: 'site', why: '' }; });
     rec.forEach(function (r) {
       var o = out[r.id]; if (!o) return;
       if (r.k === 'step') { o.path.push(r.to); o.mode = r.chase === -2 ? 'walk' : 'chase'; o.cell = r.chase; if (r.goal) o.goal = r.goal; }
-      else if (r.k === 'stop') { o.mode = 'stopped'; o.why = r.why; } else if (r.k === 'watch') { o.mode = 'chase'; o.cell = r.chase; } else if (r.k === 'caught') o.catches = r.cell; else if (r.k === 'arrive') o.arrives = true;
+      else if (r.k === 'stop') { o.mode = 'stopped'; o.why = r.why; } else if (r.k === 'watch') { o.mode = 'chase'; o.cell = r.chase; } else if (r.k === 'caught') o.catches = r.cell; else if (r.k === 'scene') o.adds += r.ev; else if (r.k === 'arrive') o.arrives = true;
     });
     return out;
   }
@@ -352,18 +359,21 @@
   /** Everything a cell can strike from where it stands: squad ids (GUNNER, FIXER), junctions (HACKER) or street indexes (SAPPER). */
   function targets(s, i, loud) {
     var c = s.cells[i], m = MAPS[s.map], reach = L.REACH[c.cls], h = m.hop[c.n];
-    if (c.cls === 'GUNNER') return s.squads.filter(function (q) { return h[q.n] <= reach; }).map(function (q) { return q.id; });
+    if (c.cls === 'GUNNER') return s.squads.filter(function (q) { return h[q.n] <= reach && s.squads.some(function (x) { return (x === q || loud && x.n === q.n) && holds(x, 'GUNNER', L.PIN[loud ? 'loud' : 'quiet']) > 0; }); }).map(function (q) { return q.id; });
     if (c.cls === 'HACKER') return within(m, c.n, reach).filter(function (n) { if (m.nodes[n].yard) return false; var z = loud ? zone(m, n) : [n]; return s.squads.some(function (q) { return z.indexOf(q.n) >= 0; }) || s.cells.some(function (x) { return x.hot && !x.out && z.indexOf(x.n) >= 0; }); });
-    if (c.cls === 'SAPPER') return m.edges.filter(function (e) { return !e.alley && Math.min(h[e.a], h[e.b]) <= reach - 1 && !s.fires.some(function (f) { return f.e === e.i; }); }).map(function (e) { return e.i; });
+    if (c.cls === 'SAPPER') return m.edges.filter(function (e) { return !e.alley && Math.min(h[e.a], h[e.b]) <= reach - 1 && s.used.indexOf(e.i) < 0 && !s.fires.some(function (f) { return f.e === e.i; }); }).map(function (e) { return e.i; });
     return s.squads.filter(function (q) { return h[q.n] <= reach && callSpots(s, q, loud).length; }).map(function (q) { return q.id; });
   }
   function squad(s, id) { for (var i = 0; i < s.squads.length; i++) if (s.squads[i].id === id) return s.squads[i]; return null; }
-  function stopSquad(q, cls, v) { if (q.stop > 0 || q.steady) return 0; var a = amount(q, cls, v); q.wary |= BIT[cls]; if (a > 0) { q.stop = a; q.why = cls; } return a; }
+  /** Turns a stop would hold a squad: none while it is stopped, or braced (just held, not yet a step further). */
+  function holds(q, cls, v) { return q.stop > 0 || q.steady ? 0 : amount(q, cls, v); }
+  function stopSquad(q, cls, v) { if (q.stop > 0 || q.steady) return 0; var a = holds(q, cls, v); q.wary |= BIT[cls]; if (a > 0) { q.stop = a; q.why = cls; } return a; }
   function doMove(s, i, n) { var w = freeCell(s, i); if (w) return w; if (movesOf(s, i).indexOf(n) < 0) return 'Too far.'; snap(s); s.cells[i].n = n; s.cells[i].acted = true; s.cells[i].order = 'move'; return ''; }
-  /** Whether a squad has a hot cell in sight (or on its trail) right now. */
-  function hunted(s, i) { var c = s.cells[i]; return !!c.hot && !c.out && s.squads.some(function (q) { return q.led < L.PATIENCE && (sees(s, q, c.n) || (q.kind === 'TRACER' && (c.trail & (1 << q.id)))); }); }
-  /** LIE LOW: stay put. A hot cell no squad can see goes cold at once. */
-  function doLow(s, i) { var w = freeCell(s, i); if (w) return w; snap(s); var c = s.cells[i]; if (c.hot && !hunted(s, i)) { c.hot = 0; c.trail = 0; say(s, cname(c) + ' lies low and goes cold.', 'cell'); } c.acted = true; c.order = 'low'; return ''; }
+  /** Whether a squad that can move has a hot cell in sight (or on its trail) right now. */
+  function hunted(s, i) { var c = s.cells[i]; return !!c.hot && !c.out && s.squads.some(function (q) { return !q.stop && q.led < L.PATIENCE && (sees(s, q, c.n) || (q.kind === 'TRACER' && (c.trail & (1 << q.id)))); }); }
+  function lieLow(s, i) { var c = s.cells[i]; if (c.hot && !hunted(s, i)) { c.hot = 0; c.trail = 0; say(s, cname(c) + ' lies low and goes cold.', 'cell'); } c.acted = true; c.order = 'low'; }
+  /** LIE LOW: stay put. A hot cell no squad is after goes cold at once. */
+  function doLow(s, i) { var w = freeCell(s, i); if (w) return w; snap(s); lieLow(s, i); return ''; }
   /** STRIKE: t = target (squad id, junction or street index), fade = the junction the cell ends on, to = where a fake call sends the squad. */
   function doStrike(s, i, t, loud, fade, to) {
     var w = freeCell(s, i), c = s.cells[i], m = MAPS[s.map], v = loud ? 'loud' : 'quiet', hit = [], at, q, ns; if (w) return w;
@@ -372,10 +382,10 @@
     snap(s);
     if (c.cls === 'GUNNER') { q = squad(s, t); at = q.n; s.squads.forEach(function (x) { if ((x === q || loud && x.n === at) && stopSquad(x, 'GUNNER', L.PIN[v])) hit.push(x); }); }
     else if (c.cls === 'HACKER') { at = t; ns = loud ? zone(m, t) : [t]; s.dark.push({ n: t, ns: ns, t: L.DARK[v] }); s.squads.forEach(function (x) { if (ns.indexOf(x.n) >= 0 && stopSquad(x, 'HACKER', L.DARK[v])) hit.push(x); }); }
-    else if (c.cls === 'SAPPER') { at = m.hop[c.n][m.edges[t].a] <= m.hop[c.n][m.edges[t].b] ? m.edges[t].a : m.edges[t].b; s.fires = s.fires.filter(function (f) { return !f.fire; }); s.fires.push({ e: t, t: L.FIRE[v], fire: true }); }
+    else if (c.cls === 'SAPPER') { at = m.hop[c.n][m.edges[t].a] <= m.hop[c.n][m.edges[t].b] ? m.edges[t].a : m.edges[t].b; s.fires = s.fires.filter(function (f) { return !f.fire; }); s.fires.push({ e: t, t: L.FIRE[v], fire: true }); s.used.push(t); }
     else { q = squad(s, t); at = q.n; s.squads.forEach(function (x) { if (x === q || loud && x.n === at && callSpots(s, x, true).indexOf(to) >= 0) hit.push(x); }); hit.forEach(function (x) { x.call = to; x.wary |= BIT.FIXER; }); }
     s.ev += L.LEAVES[v]; s.scenes.push({ n: at, ev: L.LEAVES[v], loud: !!loud });
-    c.n = fade; c.hot = L.HOT; c.trail = 0; s.squads.forEach(function (x) { if (x.kind === 'TRACER' && m.hop[at][x.n] <= L.TRACE) c.trail |= 1 << x.id; }); c.acted = true; c.order = v;
+    c.n = fade; c.hot = s.coats ? 0 : L.HOT; c.trail = 0; if (c.hot) s.squads.forEach(function (x) { if (x.kind === 'TRACER' && m.hop[at][x.n] <= L.TRACE) c.trail |= 1 << x.id; }); c.acted = true; c.order = v;
     if (s.log) say(s, cname(c) + ' strikes ' + v + (hit.length ? ': ' + hit.map(qname).join(', ') : '') + '. +' + L.LEAVES[v] + ' evidence.', 'cell'); return '';
   }
   /** One short sentence for a strike: what it does and the evidence it leaves. */
@@ -404,7 +414,7 @@
     if (p === 'DECOY') s.decoys.push({ n: a, t: L.DECOY });
     if (p === 'RED') s.squads.forEach(function (q) { if (!q.stop) { q.stop = L.RED; q.why = 'red'; } });
     if (p === 'WIPE') { sc = s.scenes.splice(a, 1)[0]; s.ev -= Math.min(L.WIPE, sc.ev); }
-    if (p === 'COLD') cs.forEach(function (c) { c.hot = 0; c.trail = 0; });
+    if (p === 'COLD') s.coats = true; if (p === 'COLD') cs.forEach(function (c) { c.hot = 0; c.trail = 0; });
     if (p === 'CLOSE') s.close.push(a);
     if (p === 'RUN') cs[a].n = b;
     if (p === 'FRESH') s.squads.forEach(function (q) { if (q.n === a) q.wary = 0; });

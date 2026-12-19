@@ -33,9 +33,9 @@ class Game {
     const out = { phase: s.phase, turn: s.turn + 1, evidence: s.ev, burn: L.BURN, map: s.map, site: s.site,
       closures: s.close.map(id), lights: s.lights.slice(), addresses: s.addr.slice(),
       cells: s.cells.map((c, i) => ({ cell: i, cls: c.cls, node: c.n, hot: c.hot, out: c.out, ordered: c.order, hunted: S.hunted(s, i) })),
-      squads: s.squads.map(q => { const t = it[q.id] || {}, r = S.routeOf(s, q); return { id: q.id, kind: q.kind, node: q.n, next: t.path, doing: t.mode, chases: t.cell >= 0 ? S.CLASSES[t.cell] : t.cell === -1 ? 'DECOY' : null, catches: t.catches >= 0 ? S.CLASSES[t.catches] : null, heading: t.goal, stoppedFor: q.stop, patience: Math.max(0, L.PATIENCE - q.led), wary: Object.keys(S.BIT).filter(k => q.wary & S.BIT[k]), turnsToSite: r.turns, route: r.path }; }),
+      squads: s.squads.map(q => { const t = it[q.id] || {}, r = S.routeOf(s, q); return { id: q.id, kind: q.kind, node: q.n, next: t.path, doing: t.mode, chases: t.cell >= 0 ? S.CLASSES[t.cell] : t.cell === -1 ? 'DECOY' : null, catches: t.catches >= 0 ? S.CLASSES[t.catches] : null, addsEvidence: t.adds || 0, heading: t.goal, stoppedFor: q.stop, braced: !!q.steady, patience: Math.max(0, L.PATIENCE - q.led), wary: Object.keys(S.BIT).filter(k => q.wary & S.BIT[k]), turnsToSite: r.turns, route: r.path }; }),
       coming: s.due.map(d => ({ id: d.id, kind: d.kind, turn: d.at + 1, entry: d.entry, turnsToSite: S.routeDue(s, d).turns })),
-      blocked: s.fires.map(f => ({ street: id(f.e), turns: f.t, by: f.fire ? 'car' : 'bridge shut' })), dark: s.dark.map(d => ({ nodes: d.ns, turns: d.t })), curfew: s.curfew,
+      blocked: s.fires.map(f => ({ street: id(f.e), turns: f.t, by: f.fire ? 'car' : 'bridge shut' })), streetsUsed: s.used.map(id), dark: s.dark.map(d => ({ nodes: d.ns, turns: d.t })), curfew: s.curfew,
       scenes: s.scenes.map((c, i) => ({ scene: i, node: c.n, evidence: c.ev })), decoys: s.decoys.map(d => ({ node: d.n, turns: d.t })),
       events: S.warned(s).map(e => ({ text: S.eventText(e), inTurns: e.at - s.turn, where: e.kind === 'BRIDGE' ? id(e.arg) : e.kind === 'COLUMN' ? e.arg : null })),
       plays: s.phase === 'plan' ? s.picks.slice() : s.plays.slice(), playUsed: s.played, result: s.result, log: s.log.slice(this.seen).map(l => l.text) };

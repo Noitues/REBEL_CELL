@@ -34,11 +34,12 @@ function walked(s, q, wait, sig) {
 const sigOf = s => s.map + s.site + '/' + s.close + '/' + s.lights + '/' + s.addr + '/' + s.fires.map(f => f.e + (f.fire ? 'f' : 'b') + f.t) + '/';
 
 // ---- how good a position is: the evidence left if nobody touches the squads again ----
+const V = { wary: 0.5, led: 0.3 }; // a trick a squad still falls for, and a turn it would still chase, are worth keeping
 function value(s) {
   if (s.phase === 'done') return s.result.kind === 'clean' ? 2 : -1.6 * s.result.left - 1;
   let worst = 0, sum = 0, sur = 0, near = 0; const m = S.mapOf(s), paths = [], sig = sigOf(s);
   const one = (q, wait) => { const w = walked(s, q, wait, sig), d = Math.max(0, s.ev + w.ev - L.BURN * w.turns); sum += d; if (d > worst) worst = d; if (!d) sur += Math.min(3, w.turns - s.ev / L.BURN); if (!wait) paths.push(w.path); };
-  for (const q of s.squads) one(q, 0);
+  for (const q of s.squads) { one(q, 0); near += V.wary * ((q.wary & 1) + (q.wary >> 1 & 1) + (q.wary >> 2 & 1)) + V.led * Math.min(q.led, L.PATIENCE); }
   for (const d of s.due) one(S.freshSquad(d), d.at - s.turn);
   for (const c of s.cells) { if (c.out) { near += 8; continue; } let b = 9; for (const p of paths) for (let k = 0; k < 4 && k < p.length; k++) { const h = m.hop[c.n][p[k]]; if (h < b) b = h; } near += 0.25 * Math.max(0, b - 1); }
   return -worst - 0.12 * sum + 0.05 * sur - near;
@@ -105,12 +106,13 @@ function dealPicks(seed) { const P = S.PLAY_ORDER; return [P[seed % 8], P[(seed 
 function setup(seed, map) { const s = S.newRaid(seed, map); planMaze(s); dealPicks(seed).forEach(p => S.pick(s, p)); S.start(s); return s; }
 function raid(bot, seed, map, trace) {
   const s = setup(seed, map), r = rng(seed), st = { bot, seed, map, strikes: { G: 0, S: 0, H: 0, F: 0 }, quiet: 0, loud: 0, led: 0, low: 0, move: 0, plays: [], close: 0, turnsN: 0, multi: 0, idle: 0, longIdle: 0 }; let idleRun = 0;
-  while (s.phase === 'raid') {
+  while (s.phase === 'raid' && s.turn < 90) {
     let set = [];
     if (bot === 'low') set = [0, 1, 2, 3].map(i => ({ i, t: 'low' }));
     else if (bot === 'random') set = s.cells.map((c, i) => { const o = options(s, i, {}); if (!o[0]) return null; const ks = ['low', 'move', 'strike'].filter(k => o.some(x => x.t === k)), k = ks[r(ks.length)], l = o.filter(x => x.t === k); return l[r(l.length)]; });
     else {
       const opt = { only: bot === 'quiet' || bot === 'loud' ? bot : null }, l = bot === 'greedy' ? look(s, opt, 1, 3) : look(s, opt, LOOK.depth, LOOK.width); set = l[0].set;
+      if (s.plays.indexOf('COLD') >= 0 && l[0].v < -3) { const c = S.clone(s); c.log = null; S.play(c, 'COLD'); const l2 = look(c, opt, 1, 1), l1 = look(s, opt, 1, 1); if (l2[0].v - l1[0].v > 4) { S.play(s, 'COLD'); st.plays.push('COLD'); set = l2[0].set; } }
       if (bot === 'look') { st.turnsN++; const alt = l.find(x => x.k !== l[0].k); if (alt && l[0].v - alt.v <= 3) st.close++; }
     }
     set.forEach(o => { if (!o) return; if (give(s, o)) st.low++; else if (o.t === 'strike') { st.strikes[s.cells[o.i].cls[0]]++; st[o.loud ? 'loud' : 'quiet']++; } else st[o.t]++; });
@@ -118,6 +120,7 @@ function raid(bot, seed, map, trace) {
     const ids = s.squads.map(q => q.id); if (trace) trace(s, set); S.endTurn(s); const led = s.squads.filter(q => ids.indexOf(q.id) >= 0 && q.mode === 'chase').length; st.led += led;
     if (!struck && !led) { st.idle++; idleRun++; st.longIdle = Math.max(st.longIdle, idleRun); } else idleRun = 0;
   }
+  if (!s.result) s.result = { kind: 'endless', left: s.ev, burned: Math.max(0, 100 - s.ev), turns: s.turn, caught: 0 };
   st.left = s.result.left; st.burned = s.result.burned; st.clean = s.result.kind === 'clean'; st.turns = s.result.turns; st.caught = s.result.caught; return st;
 }
 

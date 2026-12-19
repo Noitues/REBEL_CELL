@@ -80,6 +80,7 @@ function boardSvg() {
   s.lights.forEach(function (n) { h += '<g' + (plan ? ' class="hit" onmousedown="UI.take(\'light\',' + n + ')"' : '') + '><title>Jammed light: holds each squad ' + plural(L.LIGHT_STOP, 'turn') + ', once</title><rect x="' + (X(m, n) + 11) + '" y="' + (Y(m, n) - 34) + '" width="13" height="24" rx="3" fill="#111" stroke="#8a97b0"/><circle cx="' + (X(m, n) + 17.5) + '" cy="' + (Y(m, n) - 27) + '" r="4" fill="#ff6a5a"/><circle cx="' + (X(m, n) + 17.5) + '" cy="' + (Y(m, n) - 17) + '" r="4" fill="#3a3a3a"/></g>'; });
   s.addr.forEach(function (n) { h += '<g' + (plan ? ' class="hit" onmousedown="UI.take(\'address\',' + n + ')"' : '') + '><title>False address: squads near it check it once</title><path d="M' + (X(m, n) - 18) + ' ' + (Y(m, n) - 10) + 'l-9 -12a9 9 0 1 1 18 0z" fill="#b9a2ff"/>' + text(X(m, n) - 18, Y(m, n) - 19, '?', 'font-size="12" font-weight="700" fill="#221a40"') + '</g>'; });
   s.fires.forEach(function (f) { var p = mid(m, f.e); h += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="13" fill="' + (f.fire ? '#ff7a3c' : '#34507a') + '" stroke="#fff"/>' + text(p[0], p[1] + 5, f.t, 'font-size="14" font-weight="700" fill="#fff"') + text(p[0], p[1] + 26, f.fire ? 'blocked' : 'bridge shut', 'font-size="11" fill="#ffd9a0"'); });
+  s.used.forEach(function (e) { if (s.fires.some(function (f) { return f.e === e; })) return; var p = mid(m, e); h += '<g><title>Already blocked once: the corp watches this street</title><path d="M' + (p[0] - 5) + ' ' + (p[1] - 5) + 'l10 10m0 -10l-10 10" stroke="#ffd84d" stroke-width="2.5" opacity="0.7"/></g>'; });
   s.scenes.forEach(function (c) { h += '<g><title>Strike scene: ' + c.ev + ' evidence</title><path d="M' + (X(m, c.n) - 18) + ' ' + (Y(m, c.n) + 10) + 'l7 12h-14z" fill="#ffe14d" stroke="#5a4a00"/>' + text(X(m, c.n) - 18, Y(m, c.n) + 21, c.ev, 'font-size="9" font-weight="700" fill="#332a00"') + '</g>'; });
   // entries and the site
   s.entries.forEach(function (n) { h += text(X(m, n), Y(m, n) - 22, 'corp enters', 'font-size="12" fill="#c9d3e8"'); });
@@ -89,6 +90,7 @@ function boardSvg() {
   s.squads.forEach(function (q) {
     var t = it[q.id]; if (!t) return; var c = t.mode === 'chase' ? CHASE : '#ffb14a', p = pos[q.id];
     for (var k = 1; k < t.path.length; k++) { var a = k === 1 ? p : [X(m, t.path[k - 1]), Y(m, t.path[k - 1])]; h += arrow(a[0], a[1], X(m, t.path[k]), Y(m, t.path[k]), c, t.mode === 'chase' ? 6 : 4.5); }
+    if (t.adds) { var z = t.path[t.path.length - 1]; h += text(X(m, z), Y(m, z) - 24, '+' + t.adds + ' evidence', 'font-size="13" font-weight="800" fill="#ff8f8f" stroke="#000" stroke-width="3" paint-order="stroke"'); }
     if (t.catches >= 0) { var e = t.path[t.path.length - 1]; h += text(X(m, e), Y(m, e) + 34, 'CATCHES ' + S.CLASSES[t.catches], 'font-size="13" font-weight="800" fill="#ff8f8f" stroke="#000" stroke-width="3" paint-order="stroke"'); }
   });
   // cells, squads
@@ -111,8 +113,8 @@ function marks(s, m) {
   var h = '', i = G.sel, c = s.cells[i];
   if (s.phase === 'plan') {
     if (G.trick === 'post') { m.nodes.forEach(function (n) { if (n.id !== s.site && s.entries.indexOf(n.id) < 0 && !s.cells.some(function (x) { return x.n === n.id; })) h += ring(m, n.id, '#7dffc0', 'UI.post(' + n.id + ')'); }); return h; }
-    if (G.trick === 'closure') m.edges.forEach(function (e) { if (!S.whyTrick(s, 'closure', e.i)) h += bar(m, e.i, '#ffb14a', 'UI.put(' + e.i + ')'); });
-    else if (G.trick) m.nodes.forEach(function (n) { if (!S.whyTrick(s, G.trick, n.id)) h += ring(m, n.id, '#ffb14a', 'UI.put(' + n.id + ')'); }); return h;
+    if (G.trick === 'closure') m.edges.forEach(function (e) { if (!S.whyTrick(s, 'closure', e.i)) h += bar(m, e.i, '#c9d8ff', 'UI.put(' + e.i + ')'); });
+    else if (G.trick) m.nodes.forEach(function (n) { if (!S.whyTrick(s, G.trick, n.id)) h += ring(m, n.id, '#c9d8ff', 'UI.put(' + n.id + ')'); }); return h;
   }
   if (s.phase !== 'raid') return h;
   if (G.playing) {
@@ -156,13 +158,13 @@ function sideHtml() {
     var c = s.cells[G.sel], q = 'quiet', can = !S.freeCell(s, G.sel) && !G.busy;
     h += '<div class="cells">' + s.cells.map(function (x, i) { return '<button class="' + (G.sel === i ? 'on' : '') + '" style="color:' + (x.out ? '#667' : COL[x.cls]) + '" onmousedown="UI.cell(' + i + ')">' + (i + 1) + ' ' + S.cname(x) + '<br><small class="note">' + (x.out ? 'identified' : x.acted ? (x.order === 'low' ? 'lies low' : x.order === 'move' ? 'moved' : 'struck') : x.hot ? 'hot ' + x.hot : 'ready') + '</small></button>'; }).join('') + '</div>';
     var dis = can ? '' : ' disabled'; function ord(md, key, name, ev, txt) { return '<button class="ord' + (G.mode === md && !G.playing && can ? ' on' : '') + '"' + dis + ' onmousedown="UI.mode(\'' + md + '\')"><span class="ev">+' + ev + '</span><b>' + name + ' (' + key + ')</b><br><small>' + txt + '</small></button>'; }
-    h += ord('move', 'M', 'Move', 0, 'Go up to ' + L.MOVE + ' streets or alleys.') + ord('quiet', 'Q', 'Strike quiet', L.LEAVES.quiet, S.strikeText(c.cls, false)) + ord('loud', 'L', 'Strike loud', L.LEAVES.loud, S.strikeText(c.cls, true)) + ord('low', 'W', 'Lie low', 0, 'Stay put. A hot cell nobody is after goes cold.');
+    h += ord('move', 'M', 'Move', 0, 'Go up to ' + L.MOVE + ' streets or alleys.') + ord('quiet', 'Q', 'Strike quiet', L.LEAVES.quiet, S.strikeText(c.cls, false)) + ord('loud', 'L', 'Strike loud', L.LEAVES.loud, S.strikeText(c.cls, true)) + ord('low', 'W', 'Lie low', 0, 'Stay put. A hot cell nobody is after goes cold. Cells with no order do this.');
     h += '<div class="note" style="min-height:20px">' + step() + '</div>';
     h += '<div class="row">' + s.plays.map(function (p) { return '<button class="' + (G.playing === p ? 'on' : '') + '" title="' + S.PLAYS[p].text + '"' + (s.played || G.busy ? ' disabled' : '') + ' onmousedown="UI.play(\'' + p + '\')">' + S.PLAYS[p].name + '</button>'; }).join('') + '<button onmousedown="UI.undo()"' + (s.undo.length && !G.busy ? '' : ' disabled') + '>Undo (Z)</button></div>';
     h += '<button class="go" onmousedown="UI.end()"' + locked + '>END TURN (Space)</button>';
-    h += '<h4>Squads, and turns to the site if left alone</h4>' + s.squads.map(function (x) { var w = Object.keys(S.BIT).filter(function (k) { return x.wary & S.BIT[k]; }).map(function (k) { return LETTER[k]; }); return '<div class="sq' + (G.sq === x.id ? ' on' : '') + '" title="' + S.KINDS[x.kind] + '" onmousedown="UI.squad(' + x.id + ')"><span>' + S.qname(x) + (w.length ? ' <small class="note">wary of ' + w.join(' ') + '</small>' : '') + '</span><span>' + S.routeOf(s, x).turns + '</span></div>'; }).join('') + s.due.map(function (d) { return '<div class="sq note" title="' + S.KINDS[d.kind] + '"><span>' + S.qname(d) + ', arrives turn ' + (d.at + 1) + '</span><span></span></div>'; }).join('');
+    h += '<h4>Squads, and turns to the site if left alone</h4>' + s.squads.map(function (x) { var w = Object.keys(S.BIT).filter(function (k) { return x.wary & S.BIT[k]; }).map(function (k) { return LETTER[k]; }); return '<div class="sq' + (G.sq === x.id ? ' on' : '') + '" title="' + S.KINDS[x.kind] + '" onmousedown="UI.squad(' + x.id + ')"><span>' + S.qname(x) + (w.length ? ' <small class="note">wary of ' + w.join(' ') + '</small>' : '') + (x.steady ? ' <small class="note">braced</small>' : '') + '</span><span>' + S.routeOf(s, x).turns + '</span></div>'; }).join('') + s.due.map(function (d) { return '<div class="sq note" title="' + S.KINDS[d.kind] + '"><span>' + S.qname(d) + ', arrives turn ' + (d.at + 1) + '</span><span></span></div>'; }).join('');
   }
-  var k = S.squad(s, G.sq); if (k) h += '<div class="note">' + S.qname(k) + ': ' + S.KINDS[k.kind] + ' Will still chase for ' + plural(Math.max(0, L.PATIENCE - k.led), 'turn') + ' (pink dots).</div>';
+  var k = S.squad(s, G.sq); if (k) h += '<div class="note">' + S.qname(k) + ': ' + S.KINDS[k.kind] + ' Will still chase for ' + plural(Math.max(0, L.PATIENCE - k.led), 'turn') + ' (pink dots).' + (k.steady ? ' Braced: cannot be stopped until it takes a step.' : '') + '</div>';
   return h + '<h4>Log</h4><div id="log">' + s.log.slice(-40).reverse().map(function (l) { return '<div class="' + l.kind + '">' + l.turn + ': ' + esc(l.text) + '</div>'; }).join('') + '</div>';
 }
 function topHtml() { var s = G.view || G.s; return '<div id="turn">Turn ' + (s.turn + 1) + '</div><div class="bar"><i style="width:' + Math.min(100, s.ev) + '%"></i><b>Evidence ' + s.ev + '</b><span>burns ' + L.BURN + ' a turn</span></div>'; }
