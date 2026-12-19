@@ -21244,3 +21244,8 @@ Plays: Swap, Decoy, All red, Wipe a scene, New coats (no cell is hot this turn),
 Built as Mock R (spec in docs/design/raid_breach/MOCKS.md). Claude's calls: a cover-story rule (the corp hears truths and lies about six
 building traits, and searches whatever fits), a shown rule for which lead it throws out when the story breaks, distance as time, a
 rival to frame and friends to protect. Pacing is checked from the start, because Strike and Fade has about 20 quiet turns of 40.
+
+### 2026-12-19: Designer approved a second and last-chance round of Strike and Fade ("Agreed. your option A")
+After the critics (mean fun 5.8, CRITICS_Q1.md): raids of 12-16 turns, hiding places that work once, evidence as named files burned in the order the
+player chooses, four different jobs for the cells, two maze tricks held back for the raid. **The idea is dropped if being hunted is still no
+danger.** Spec: MOCKS.md "Mock Q round 2".

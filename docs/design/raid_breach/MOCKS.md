@@ -934,6 +934,33 @@ look-ahead player ends clean in 50-70% of raids; random orders do worse than lyi
 mixing by 10+ points; every cell, leading a chase, and both quiet and loud are used in half of good raids; in half of all turns the
 best two order sets are close in value but different in kind.
 
+### Mock Q round 2: short, hunted, files (designer 2026-12-19: "Agreed. your option A"; CRITICS_Q1)
+Same folder. One more round; **dropped if being hunted is still no danger** (check 1 below). Add no system beyond these.
+1. **12-16 turns.** Less evidence, squads on the board from turn 1 and closer, groups arriving by about turn 5. No more than 2 turns in a row with
+   nothing to decide for a good player.
+2. **A place works once.** The junction or courtyard a cell strikes from is burned: the nearest free squad comes and searches it (a turn
+   lost for that squad), and no cell can strike from or hide in it again this raid. So every strike means moving on, and the order in which
+   you use your places is the plan.
+3. **Being hunted is dangerous.** A courtyard protects only a cell nobody saw enter; a squad that saw it goes in after it the next turn. Lying low
+   does not cool a cell inside a squad's sight or beside one. Only breaking the line of sight, a blackout or a Gunner pin shakes a
+   hunter. Leading squads away still buys time, as a risk: two hunters can cut a cell off. A bunch of 3 or more sends only half after it.
+4. **Evidence is 5 named files,** shown as a row. You choose which one burns; change it any turn. What is left when the corp arrives decides
+   the penalty, file by file: ROSTER (an operative is lost), SAFEHOUSES (next netrun at 75% health), SUPPLIERS (more elites), ACCESS KEYS
+   (HQ integrity), PLANS (a smaller loss, named on the file). Any file not fully burned counts. A strike's evidence goes into the file now
+   burning; a caught cell's goes into ROSTER. The corp shows which file it wants: the first one it finds costs extra, and it changes once a raid.
+5. **Four jobs.** GUNNER breaks a hunt (pins hunters). HACKER hides cells (a dark spot cells can cross or cool in). SAPPER changes routes (closes a
+   street). FIXER moves squads (calls them away, at most 2 streets and 3 squads). None is a plain "buy a turn".
+6. **A trick a squad has seen does nothing to it** the second time, shown on the target. Quiet strikes do not make a squad wary. No loop holds a
+   raid for ever.
+7. **The maze in two parts.** 4 tricks in planning, 2 held back and placed during the raid, one a turn. A closure also blocks your own cells.
+8. **Honest numbers.** Turns to the site include a chase and a call in progress; each target prints what the strike does to it; a call that a
+   chase would cancel is marked.
+**Checks (60 deals, then 60 deals not tuned on):** (1) switching the hunt off raises the look-ahead bot's clean rate by 15+ points, and it still leads
+squads away in half of raids; (2) raids take 12-16 turns, under 20% of turns have no strike, chase, move or trick; (3) maze alone burns 45-55%, look-ahead
+clean in 50-70%, greedy 20+ points behind; (4) removing any one cell costs 10+ points, none more than 35; (5) the best file order differs between
+deals, and choosing it beats a fixed order; (6) held-back tricks are worth 8+ points over placing all 6 at the start; (7) two best turns close in value
+but different in kind on 60%+ of turns.
+
 ## Mock R: Wrong Address (`tools/proto_web/raid_mock_wrongaddress/`) (designer picked idea 5b-1, 2026-12-19)
 Hidden movement and deduction turned round: the corp is the detective, the player is the one it looks for. A small mock to judge feel,
 played side by side with Mock Q: about 10 minutes, turn-based, deterministic, no upgrades or draft, no critic loop.
