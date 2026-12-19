@@ -54,14 +54,14 @@
     FIX_SLOW: 0.2,       // FIXER: slows units on its streets by this share
     // ---- upgrade families as pieces: amount at effective strength x = a + b * x (+ c * x * x); integer pieces CHAIN, COUNT, SIGN, AREA are floored, at least 1 from strength 1; cd = cooldown in ticks. Step 1 already does what the family does, at a weak size; steps 2 and 3 scale it; the capstone effects carry the rest of step 3
     FAM: {
-      'FOLLOW-UP': { STOP: [0.6, 0.15], CHAIN: [0, 0.2], MORALE: [0.35, 0.17], cd: 2 },
+      'FOLLOW-UP': { STOP: [0.6, 0.15], CHAIN: [0, 0.2], MORALE: [0.35, 0.13], cd: 2 },
       HOT: { OVER: [0.3, 0.11] },
       AIM: { MORALE: [0.25, 0.22], HELD: [0.3, 0.3], CRIT: [0, 0.8], AREA: [1, 0], cd: 2 }, // HELD = more morale on a unit another class is holding
-      DELAY: { COUNT: [2, 1.1], MORALE: [1, 1.8] }, // MORALE = on a unit its trap turns back
+      DELAY: { COUNT: [2, 1.1], MORALE: [1, 2.6] }, // MORALE = on a unit its trap turns back
       BLAST: { FREEZE: [0.8, 2.6], COUNT: [0.4, 0.8], MORALE: [1.6, 5.4] },
       VIRUS: { SLOW: [0.75, 0.8, 0], LINGER: [0, 2.2], AREA: [1, 0], OVER: [0, 0.07] }, // OVER = morale per tick on the units its field slows
-      SIGNAL: { SIGN: [2, 0.5], AREA: [1, 0.3], STOP: [1.2, 0.9], MORALE: [2, 2.7] }, // SIGN is per pick (signs build up); STOP and MORALE = on a unit that takes one of its signs
-      JAM: { STOP: [0.6, 0.15], CHAIN: [0, 0.2], MORALE: [0.35, 0.17], cd: 2 },
+      SIGNAL: { SIGN: [2, 0.5], AREA: [1, 0.3], STOP: [1.2, 0.9], MORALE: [2, 3.3] }, // SIGN is per pick (signs build up); STOP and MORALE = on a unit that takes one of its signs
+      JAM: { STOP: [0.6, 0.15], CHAIN: [0, 0.2], MORALE: [0.35, 0.13], cd: 2 },
       HAYWIRE: { REVERSE: [1.6, 0.7], MORALE: [1.1, 0.5], CHAIN: [0, 0.2], cd: 4 }, // MORALE = on each unit it walks back
       CHILL: { SLOW: [0.7, 1.15, 0.03], AREA: [1, 0.1], LINGER: [0, 1.6], OVER: [0, 0.18] },
       MARK: { VULN: [2, 0.6], AREA: [0, 0.15] },

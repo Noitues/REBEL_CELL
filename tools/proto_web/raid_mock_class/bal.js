@@ -1,19 +1,15 @@
 // Balance bots and bench for Mock P. Every bot plays through the sim's public API and reads only what the screen shows (except smart, an oracle). Results by round: HISTORY.md.
 // Every human bot decides LEAVE / HOLD by `judge` (the odds it feels from what the screen shows times what the raid would then pay, LEVERS.VALUE), spends relocations on moves, a SHIELD or a WRECK (humanMoves) and aims its traps at the busiest street.
-// Raid options (play opts) that switch one of those off or force it: exit 'leave' | 'hold' | 'judge', riders 'ignore', alt 1 | 2 (every capstone), altFam {FAMILY: 1 | 2}, noShield, noWreck; pairs: true replays LEAVE and HOLD from every open pause of an always-hold raid.
-// Usage: node bal.js [deals=24] [--bots greedy,Labyrinth,...] [--cells RIVER/LOCKDOWN,...] [--smart N] [--no-counter] [--json] [--jobs N] [--from 25] [--lev KEY=JSON ...]   (--from: the first deal, default 1; --jobs: child processes, default 4, at most 4; 1 = this process; the table is the same either way)
+// Raid options (play opts) that switch one of those off or force it: exit 'leave' | 'hold' | 'plain' | 'hard' | 'judge', riders 'refuse' | 'all' | 'ignore', guns 'one' | 'two' (where the GUNNERs stand), moves 0 (a static board), alt 1 | 2 (every capstone), altFam {FAMILY: 1 | 2}, noShield, noWreck, noFusions; pairs: true replays LEAVE, PLAIN and HARD from every open pause of an always-hold raid.
+// Usage: node bal.js [deals=24] [--quick] [--from 25] [--bots greedy,Labyrinth,...] [--cells RIVER/LOCKDOWN,...] [--caps] [--json] [--jobs N] [--lev KEY=JSON ...]   (--quick: no controls; --jobs: child processes, default 4, at most 4; the table is the same either way)
 //        node bal.js --price [seeds=8]   re-measures the hidden piece prices in ticks bought on 3 reference boards and prints measured vs lever (flags > 15% off).
-// Every (layout x commander) cell is played with `deals` deals: 3 layouts x 4 commanders = 12 cells.
+// Every (map x commander) cell is played with `deals` deals: 3 maps x 4 commanders = 12 cells.
 // random: random rooftops, picks, moves and signs.
-// greedy: THE HUMAN PROXY. It uses only what the screen shows (drawn routes, entries, the commander's rule, the offers, its own build). DECOY ghosts look exactly like real units to it. No clone, no outcome. Rules (README "How to win"):
-//   1. SAPPERs stand beside the street the most drawn routes share; GUNNERs cover busy streets; HACKERs stand at junctions where routes split and place false signs that lengthen the drawn routes most (through walls and guns); FIXERs near the site.
-//   2. At each pause idle installations move onto the streets the drawn routes use; signs are placed again.
-//   3. Picks: stack a family it already owns, a combo mate, else the strongest offer.
-// archetypes (one per axis-led build): Labyrinth (MISDIRECT), Glacier (SLOW), Trapper (TRAP), Stasis (STOP), Terror (BREAK), Pyre (BURN). Each plays the greedy rules with its archetype decks (its classes draw only its families: a campaign-built deck)
-//   and picks its axis families first (stacking toward the capstone), then SUPPORT, then the strongest. "vs counter" = the same deals with that axis's counter kind as every squad's majority (WAVE.majority, a bench lever).
-// smart: an ORACLE (a ceiling, not a human): greedy setup, then at each pause it tries every pick / reroll with the sim as its oracle (two alternative futures), and a few moves.
-// Targets (designer 2026-12-16): smart's mean integrity lost per raid under 1.0 (unburned evidence at the first arrival; a clean exit loses 0), with the share of raids losing more than 1 reported for every bot;
-//   the six archetypes' overall clean-exit rates within 20 points of each other (max - min; each build a niche); each loses MORE than 20 points when its counter is the squad majority; random under 10%; no-picks greedy under 10%; the BURN-led bot (Pyre) is not the best archetype.
+// greedy: a player who takes the best offer on the table: the strongest one, better when it stacks a family or pairs with one it owns. It uses only what the screen shows (drawn routes, the commander's rule, the offers, its own build). DECOY ghosts look like real units to it.
+// rarity: the rarest offer. deepen: the deepest family it holds. spread: a family it does not hold.
+// archetypes (one per axis): Labyrinth (MISDIRECT), Glacier (SLOW), Trapper (TRAP), Stasis (STOP), Terror (BREAK). They place and move by the same rules and pick their own families first. Their counter run gives every squad a majority of that axis's counter (WAVE.majority, a bench lever).
+// smart: an ORACLE (a ceiling, not a human): at each pause it tries every pick with the sim on two alternative futures.
+// The targets are in TARGETS.
 'use strict';
 const S = require('./class_sim.js');
 const L = S.LEVERS;
