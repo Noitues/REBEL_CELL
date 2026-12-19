@@ -21171,3 +21171,6 @@ capstone are gone. Rules: `tools/proto_web/raid_mock_class/README.md`; numbers: 
 - **First steps**: DELAY takes morale from a unit its trap turns back; HAYWIRE, MARK, REWIRE and BLAST start stronger; SIGNAL starts weaker and grows more.
 - **Bots.** The wave-risk weights were fitted again on held waves (the fights changed). The rider rule reads the rider's morale against the build. A new control
   puts both GUNNERs on one street or on two streets of the same routes. The old-round bench reports are gone (`--caps` keeps the capstone comparison).
+
+### 2026-12-19: Loop round 17 scored 7.0 (second stall; best 7.17); calls for round 18
+Critics 6.5 / 7 / 7.5. Calls (Claude, under the designer's loop mandate): one street work a pause outside the 2 relocations (BLOCK or BAIT, replacing wreck moves), installations that stay put dig in, a second act of the draft after the first capstone, base holds raise the hit cap, arrivals judged from the burn at that moment, surplus burn raises prizes. Reasons and rejected proposals: docs/design/raid_breach/CRITICS_P17.md. To flag at the end: a single purse of actions a pause, which would replace the two relocations.

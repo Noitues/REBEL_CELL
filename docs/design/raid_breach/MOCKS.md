@@ -868,6 +868,39 @@ beats both refusing all and taking all; each of LEAVE, PLAIN and HARD best at 20
 right at 10%+; INTEGRITY LOSS at 15%+ of endings for archetypes.
 If targets conflict, put the two-stage fight, the early build and the exit first, and report the rest.
 
+### Mock P round 18: own the streets, act two of the draft (loop round 6, 2026-12-19, CRITICS_P17)
+Same folder. Calls and reasons in docs/design/raid_breach/CRITICS_P17.md; loop limits in LOOP.md. Add no system beyond these;
+the rules part of the README should not grow.
+1. **Street work replaces wreck moves.** At setup and at each pause the player does one street work, outside the 2 relocations:
+   BLOCK a street (long for the corp's routes) or BAIT one (short for them: they prefer it). At most 2 works stand at once;
+   a third removes the oldest. Nothing ever seals. Burned streets still count longer, but a BAITED street ignores its burned
+   length, so a kill street can be kept. Wrecks as a separate thing go. Drawn routes redraw at once, with each route's length
+   now and after while placing. The corp's answer is visible: HUNTERs and the HARD wave's entries go for the street that
+   routed the most units in the last wave (it reads the fight, never the build).
+2. **DUG IN.** An installation that has not moved gains +8% to all its numbers per pause, up to +24% (`DUG`), shown on it.
+   Moving resets it. SHIELD and street work do not.
+3. **Act two of the draft.** After the first capstone: a family you do not own is offered at step 2 (both steps in one pick),
+   and one of the four slots always extends something you own (a next step, a fusion, or a partner family of one you own).
+   A fusion also counts as one step of its weaker family, and a fusion's effect changes what happens on the board (who stops,
+   turns, joins or follows) rather than only adding morale.
+4. **Holding matters.** On a unit another class is holding, one hit may take up to 75% of its full morale (`HELD_CAP`) instead
+   of 50%, and a unit shaken while held goes to ground for half as long. This is every class's base hold, upgraded or not.
+5. **Fair arrivals.** A shaken unit never runs onto an outpost or the site: it runs back. The drawn routes mark the first
+   standing outpost a wave will take on its way. An arrival is judged from the burn at that moment: if the burn needed was
+   met earlier in the same wave, the raid ends at INTEGRITY LOSS and the banked prizes are lost.
+6. **Surplus burn.** Every 3 units burned past the need raise the next banked prize one rank (INTEL < SALVAGE < CARD PICK <
+   BIG SALVAGE < REPAIR < RARE CARD, or the order the VALUE table gives).
+7. **Maps and text.** GRID easier and RIVER harder so that no archetype differs by more than 25 points between maps. The rider's
+   morale on an offer equals what arrives, HARD included.
+Keep comments free of round notes and bench numbers; no "round N" on the page.
+Bench time: as in round 17.
+Targets: 55%+ of drawn streets repeat from pause to pause for a bot that uses street work; street work is worth 10+ points and
+BAIT and BLOCK are each used in a third of raids; a board with no relocations but with street work stays under 50% clean;
+removing both installations of any one class costs every plan 10+ points; archetypes within 20 points clean, about 50-75%, and
+level with or above "deepen" (within 5); a late pick is worth 8+ points over a random one; counter drops over 20; random and
+no-picks under 10%; LOCKDOWN at least 45% for every archetype; LEAVE, PLAIN and HARD each best at 20%+ of exit pauses.
+If targets conflict, put street work, the second act and holding first, and report the rest.
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.
