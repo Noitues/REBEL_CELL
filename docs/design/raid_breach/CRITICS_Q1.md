@@ -13,9 +13,9 @@ preview), then bots.
 
 ## Findings
 - **Twice too long (all three):** 27-41 turns, nearly half empty. All propose 12-20 turns.
-- **The hunt carries no weight (c1, c3):** with chases off the look-ahead bot's clean rate does not change (53 and 53%; 40 and 40%).
+- **The hunt is no danger (c1, c3):** with chases off the look-ahead bot's clean rate does not change (53 and 53%; 40 and 40%).
   Courtyards and instant cooling make cells safe turrets; "nobody fades". c2 disagrees in part: baiting squads is the signature verb, but too
-  cheap (one cell pulled four squads).
+  cheap (one cell pulled four squads). c3 measured the same: it leaves 11.8 evidence with chases, 23.2 without, so being hunted helps you.
 - **The four cells do the same job (c2, c3):** all buy squad-turns. c1: the Fixer's loud call is the strongest by far (53% clean with
   it, 6% without); c2's small sample shows less.
 - **The maze works (all three):** it sets up the strikes (evidence left 9 planned, 23 random, 29 none, c2), but nobody touches it after the
