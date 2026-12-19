@@ -58,7 +58,7 @@ function squadSvg(q, p) {
   return h + '</g>';
 }
 /** A short label on the board. */
-function tag(x, y, t, c) { var w = t.length * 4.6; return text(Math.max(w, Math.min(W - w, x)), y, t, 'font-size="12" font-weight="800" fill="' + c + '" stroke="#0b0e14" stroke-width="3" paint-order="stroke"'); }
+function tag(x, y, t, c) { var w = String(t).length * 4.6; return text(Math.max(w, Math.min(W - w, x)), y, t, 'font-size="12" font-weight="800" fill="' + c + '" stroke="#0b0e14" stroke-width="3" paint-order="stroke"'); }
 function boardSvg() {
   var s = G.view || G.s, m = S.mapOf(s), plan = s.phase === 'plan', h = '', i, it = !G.view && s.phase === 'raid' ? S.intents(s) : {}, pos = squadPos(s), proj = G.view || s.phase === 'done' ? {} : S.project(s);
   // river, roofs, streets
