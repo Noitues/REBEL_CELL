@@ -11,9 +11,9 @@
     BURN_MIN: 0.5,       // the share needed never drops under this
     RATE: 6.5,           // street length a unit walks per tick at speed 1
     LAYOUTS: {           // per wave: units per squad (n), morale multiplier (morale), flat morale armor per hit (armor), speed multiplier (speed). Waves per layout = the curves' length. Late waves rise in danger; the final push is the hardest
-      RIVER: { n: [1, 1, 2, 3, 3, 4, 4, 5, 4, 4], morale: [0.3, 0.34, 0.38, 1.35, 2, 3, 4.6, 7.6, 12, 17.5], armor: [0, 0, 0, 0, 0.1, 0.25, 0.3, 0.35, 0.4, 0.45], speed: [0.45, 0.5, 0.54, 0.58, 0.63, 0.68, 0.73, 0.78, 0.83, 0.88] },
-      GRID: { n: [1, 1, 2, 3, 4, 5, 5, 4], morale: [0.3, 0.35, 0.4, 1.35, 2, 3.4, 5.4, 8.2], armor: [0, 0, 0, 0.1, 0.25, 0.3, 0.35, 0.45], speed: [0.45, 0.5, 0.55, 0.62, 0.69, 0.76, 0.82, 0.88] },
-      PLAZA: { n: [1, 1, 2, 3, 4, 4, 3], morale: [0.3, 0.36, 0.43, 1.6, 3.2, 5.7, 9.5], armor: [0, 0, 0.1, 0.2, 0.3, 0.35, 0.45], speed: [0.45, 0.5, 0.56, 0.64, 0.72, 0.79, 0.86] }
+      RIVER: { n: [1, 1, 2, 3, 3, 4, 4, 5, 4, 4], morale: [0.3, 0.34, 0.38, 1.9, 3.15, 5.2, 8.7, 15.6, 26.6, 41.6], armor: [0, 0, 0, 0, 0.1, 0.25, 0.3, 0.35, 0.4, 0.45], speed: [0.45, 0.5, 0.54, 0.58, 0.63, 0.68, 0.73, 0.78, 0.83, 0.88] },
+      GRID: { n: [1, 1, 2, 3, 4, 5, 5, 4], morale: [0.3, 0.35, 0.4, 1.55, 2.75, 5.5, 10, 17], armor: [0, 0, 0, 0.1, 0.25, 0.3, 0.35, 0.45], speed: [0.45, 0.5, 0.55, 0.62, 0.69, 0.76, 0.82, 0.88] },
+      PLAZA: { n: [1, 1, 2, 3, 4, 4, 3], morale: [0.3, 0.36, 0.43, 2, 5.05, 10.9, 21.4], armor: [0, 0, 0.1, 0.2, 0.3, 0.35, 0.45], speed: [0.45, 0.5, 0.56, 0.64, 0.72, 0.79, 0.86] }
     },
     ROUT_SPEED: 1.5,     // a routed unit walks home to its entry at this multiple of its speed (slows do not hold it), then leaves the map for good
     HUNTER: { from: 2, every: 2, n: 1, waves: 2 }, // from squad `from` (0-based), every `every` squads, n units of the squad (never its majority) are HUNTERs: a hunter walks to the working installation nearest the HOT STREET (hotStreet), switches it off for the rest of the wave and `waves` more, then leaves
@@ -25,8 +25,8 @@
     UNIT: { PATROL: 10, NAV: 28, SPRINTER: 25, SWEEPER: 30, HARDENED: 18.5, DISCIPLINED: 12, FORENSICS: 9, HUNTER: 8 }, // base morale per unit kind (times the layout's and commander's morale multipliers)
     SPRINT_RES: 0.05,    // SPRINTER: slows (and the morale CHILL / VIRUS take with them) bite this share as hard
     HARD_IMMUNE: 24,     // HARDENED: immune to stops for this many ticks from the start of each stop it takes
-    DISC_ARMOR: 0.81,    // DISCIPLINED: share of morale damage it ignores
-    DISC_HELD: 0.5,      // a DISCIPLINED another class is holding ignores only this share of that
+    DISC_ARMOR: 0.86,    // DISCIPLINED: share of morale damage it ignores
+    DISC_HELD: 0.8,      // a DISCIPLINED another class is holding ignores only this share of that
     DISC_BACK: 0.5,      // a walk-back (HAYWIRE) lasts this share as long on a DISCIPLINED
     SHAKE: { at: 0.5, ground: 6, run: 1.5, heldGround: 0.5 }, // TWO STAGES: a unit whose morale falls to `at` of its full morale is SHAKEN, once. It runs (`run` x its speed) for the next junction and goes to ground there for `ground` ticks, or until another shaken unit joins it; then it comes on. Nothing touches it from the moment it is shaken until it comes on. It never runs onto the site or an outpost: it runs back to the junction behind. heldGround: the share of that time when another class held it as it was shaken. at 0 = off
     HIT_CAP: 0.5,        // one hit never takes more than this share of a unit's full morale; the rest goes to the next unit on the street. Morale per tick is not a hit. 0 = off
@@ -49,24 +49,24 @@
     // ---- the classes' base actions (before any upgrade)
     GUN_PIN: 1, GUN_MORALE: 3, GUN_CD: 3, // GUNNER: every GUN_CD ticks one shot on its streets (held units first, then the nearest the site): a pin of GUN_PIN ticks and GUN_MORALE morale
     TRAP_N: 2, TRAP_FREEZE: 3, TRAP_CD: 5, TRAP_AT: 0.5, FREEZE_MAX: 16, // SAPPER: TRAP_N traps on streets round its rooftop; the first unit to cross the middle (TRAP_AT) is FROZEN TRAP_FREEZE ticks; re-armed after TRAP_CD ticks and at every pause
-    TRAP_MORALE: 2, HACK_MORALE: 1.5, // the morale a trap freeze and a base jam take
+    TRAP_MORALE: 4, HACK_MORALE: 1.5, // the morale a trap freeze and a base jam take
     SWEEP: true,         // SWEEPER: it sets traps off without being frozen
     HACK_JAM: 3, HACK_CD: 6, SIGN_N: 0, SIGN_REACH: 1, SIGN_ADD_MAX: 8, SIGN_SITE_GAP: 0, // HACKER: jams the unit nearest the site on its streets HACK_JAM ticks every HACK_CD; signs come from SIGNAL picks, within SIGN_REACH streets of its rooftop, SIGN_SITE_GAP streets or more from the site
-    FIX_SLOW: 0.2,       // FIXER: slows units on its streets by this share
+    FIX_SLOW: 0.3,       // FIXER: slows units on its streets by this share
     // ---- upgrade families as pieces: amount at effective strength x = a + b * x (+ c * x * x); integer pieces CHAIN, COUNT, SIGN, AREA are floored, at least 1 from strength 1; cd = cooldown in ticks. Step 1 already does what the family does, at a weak size; steps 2 and 3 scale it; the capstone effects carry the rest of step 3
     FAM: {
       'FOLLOW-UP': { STOP: [0.6, 0.15], CHAIN: [0, 0.2], MORALE: [0.35, 0.13], cd: 2 },
       HOT: { OVER: [0.3, 0.11] },
       AIM: { MORALE: [0.25, 0.22], HELD: [0.3, 0.3], CRIT: [0, 0.8], AREA: [1, 0], cd: 2 }, // HELD = more morale on a unit another class is holding
-      DELAY: { COUNT: [2, 1.1], MORALE: [1, 2.6] }, // MORALE = on a unit its trap turns back
+      DELAY: { COUNT: [2, 1.1], MORALE: [3, 5] }, // MORALE = on a unit its trap turns back
       BLAST: { FREEZE: [0.8, 2.6], COUNT: [0.4, 0.8], MORALE: [1.6, 5.4] },
       VIRUS: { SLOW: [0.75, 0.8, 0], LINGER: [0, 2.2], AREA: [1, 0], OVER: [0, 0.07] }, // OVER = morale per tick on the units its field slows
-      SIGNAL: { SIGN: [2, 0.5], AREA: [1, 0.3], STOP: [1.2, 0.9], MORALE: [2, 3.3] }, // SIGN is per pick (signs build up); STOP and MORALE = on a unit that takes one of its signs
+      SIGNAL: { SIGN: [2, 0.5], AREA: [1, 0.3], STOP: [1.2, 0.9], MORALE: [3, 5.5] }, // SIGN is per pick (signs build up); STOP and MORALE = on a unit that takes one of its signs
       JAM: { STOP: [0.6, 0.15], CHAIN: [0, 0.2], MORALE: [0.35, 0.13], cd: 2 },
       HAYWIRE: { REVERSE: [1.6, 0.7], MORALE: [1.1, 0.5], CHAIN: [0, 0.2], cd: 4 }, // MORALE = on each unit it walks back
-      CHILL: { SLOW: [0.7, 1.15, 0.03], AREA: [1, 0.1], LINGER: [0, 1.6], OVER: [0, 0.18] },
-      MARK: { VULN: [2, 0.6], AREA: [0, 0.15] },
-      REWIRE: { RATE: [3.6, 1.8], AREA: [0, 0.2] }
+      CHILL: { SLOW: [0.7, 1.15, 0.03], AREA: [1, 0.1], LINGER: [0, 1.6], OVER: [0.1, 0.22] },
+      MARK: { VULN: [3, 0.9], AREA: [0, 0.15] },
+      REWIRE: { RATE: [6, 3], AREA: [0, 0.2] }
     },
     // ---- capstones: the CAP_AT-th pick of a family takes one of two effects, WIDE (CAP: reach, more units, more streets) or TALL (CAP2: one street or one unit, much harder)
     CAP: { HOT_AREA: 1, AIM_SHOTS: 1, AIM_AREA: 1, FU_AREA: 1, DELAY_TRAPS: 6, BLAST_AREA: 1, BLAST_TRAPS: 3, VIRUS_AREA: 2, SIGNAL_SIGNS: 8, JAM_UNITS: 3, JAM_AREA: 2, HAY_UNITS: 3, HAY_AREA: 1, CHILL_AREA: 2, MARK_AREA: 2, REWIRE_AREA: 2 },
@@ -79,12 +79,12 @@
     EARLY: { waves: 3, n: [3, 3, 3], morale: [0.12, 1.2, 1.3], hunters: false, lock: false }, // waves 1-3: squad size and morale in place of the layout's curve; no hunter and no LOCKDOWN lock in them
     SIGN_CAP: 6,         // signs stay between pauses and build up: each SIGNAL pick adds its SIGN piece to every HACKER's signs, at most this many (the capstone's are on top)
     CASCADE_MORALE: 1.5, // ROUT CASCADE: a routed unit walking home takes this morale from each corp unit it passes (once per pair; no armor; DISCIPLINED immune)
-    BURNED: { len: 12, cap: 24 }, // each unit that routs on a street adds `len` to the length the corp's routing counts for it from the next wave, at most `cap`. Walking speed is unchanged
+    BURNED: { len: 6, cap: 12 }, // each unit that routs on a street adds `len` to the length the corp's routing counts for it from the next wave, at most `cap`. Walking speed is unchanged
     WORK: { perPause: 1, max: 2, block: 60, bait: 1 }, // STREET WORK: at setup and at each pause `perPause` streets may be worked. BLOCK: the corp's routing counts the street `block` longer. BAIT: it counts the street as `bait` long, burned or not. At most `max` works stand; a newer one removes the oldest
     DUG: { step: 0.08, max: 3 }, // DUG IN: an installation that has not moved gains `step` to all its numbers (morale, stops, slows, walk-backs, marks, rates) at each pause, at most `max` times. Moving it takes it back to 0
     CHOICE: {            // the two waves HOLD offers at an exit pause, same number of units: morale multiplier, entries, the share of the squad its leading counter fills, the share other counters fill, a tower hunter or not, the units one rout burns
       plain: { name: 'PLAIN', morale: 1, entries: 1, lead: 0.25, other: 0, hunter: false, burn: 1 },
-      hard: { name: 'HARD', morale: 2.1, entries: 2, lead: 0.6, other: 0.25, hunter: true, burn: 1.5 } },
+      hard: { name: 'HARD', morale: 2.35, entries: 2, lead: 0.6, other: 0.25, hunter: true, burn: 1.5 } },
     PUSH: { at: 14, min: 2 }, // the final push's second beat enters `at` ticks after the first: every outpost veteran, topped up from the squad to at least `min` units
     EXIT_LAST: 3, ARRIVE_STEP: 0.25, ARRIVE_CLEAN: 0.25, ARRIVE_MET: 0.1, LEAVE_STEP: 0.25, LEAVE_HALF: 0.5, // the exit ladder covers the last EXIT_LAST pauses. LEAVE ends the raid one tier milder than you stand (the share still to go - LEAVE_STEP; in the mildest tier the share x LEAVE_HALF). A unit at the site in a held wave ends it one tier worse than the burn at that moment (the share + ARRIVE_STEP); at ELITES (ARRIVE_CLEAN) when you stood clean as you held; at INTEGRITY LOSS (ARRIVE_MET) when the need was met during that wave
     VALUE: { integrity: 1, tier: { CLEAN: 0, INTEGRITY: 3, ELITES: 5, HEALTH: 7, OPERATIVE: 12 } }, // what an ending is worth to the bots and the bench (never shown): minus `integrity` per point lost, minus the tier's cost, plus the kept prizes' values
@@ -103,8 +103,8 @@
     PRICE: { STOP: 5.14, CHAIN: 2, MORALE: 7.89, HELD: 2, OVER: 50.91, CRIT: 2, REVERSE: 21.26, SLOW: 0.12, LINGER: 0.13, AREA: 3, FREEZE: 1.34, COUNT: 3, SIGN: 17.59, VULN: 0.92, RATE: 0.17 }, // hidden price of one unit of each piece
     PRICE_REF: { C: 1, U: 2, R: 3 }, // reference strength per rarity for the price table
     FUSION: {            // when one family of a pair holds `step` picks and the other `with`, their fusion joins the offers (a slot of its own) at the next pause; at most `max` a raid; a rider with chance `rider`. Taking it also installs one step of the pair's weaker family
-      step: 2, with: 1, max: 2, rider: 0.25, stop: 3, freeze: 3, back: 2, // ticks: TURNCOAT's stop, BLACK ICE's freeze, LOCKJAW's walk back; // each effect: [its amount, its amount on streets where rooftops of the two classes share a junction]
-      DEADEND: [6, 9], BLACKICE: [1, 1.5], LIVEWIRE: [12, 18], LOCKJAW: [5, 8], TURNCOAT: [12, 18], COVERFIRE: [1.5, 2], reach: { DEADEND: 1, LIVEWIRE: 2, TURNCOAT: 1 } }, // reach = how many streets round the one it happens on it works on
+      step: 2, with: 1, max: 2, rider: 0.25, stop: 3, freeze: 3, back: 2, // ticks: TURNCOAT's stop, BLACK ICE's freeze, LOCKJAW's walk back; each effect: [its amount, its amount on streets where rooftops of the two classes share a junction]
+      DEADEND: [14, 21], BLACKICE: [1, 1.5], LIVEWIRE: [18, 27], LOCKJAW: [5, 8], TURNCOAT: [12, 18], COVERFIRE: [1.35, 1.8], reach: { DEADEND: 1, LIVEWIRE: 2, TURNCOAT: 1 } }, // reach = how many streets round the one it happens on it works on
     ACT_TWO: true,       // after the first capstone a family you do not own is offered at step 2 (both steps in one pick), and at least one of the four offers is a next step, or the fusion partner, of a family you own
     CMD_MORALE: { LOCKDOWN: 0.75, DECOY: 1, OVERWATCH: 0.94, SIEGE: 1, NONE: 1 },
     BONUS_AMP: 0.2, BONUS_SPEED: 0.2, BONUS_N: [2, 3],
@@ -317,7 +317,7 @@
   var NOS = { blocks: {}, signs: {}, ban: null, cmd: null, units: [] }; // an empty board: unhindered routes
   function segLen(s, seg) { return SEGBY[seg].len; }
   /** No walls; a street costs its length (a banned street is out). */
-  function edgeCost(s, seg) { var w = workOn(s, seg); return (s.ban === seg ? 100000 : 0) + (w === 'bait' ? L.WORK.bait : segLen(s, seg) + burnedLen(s, seg) + (w === 'block' ? L.WORK.block : 0)); }
+  function edgeCost(s, seg) { var w = workOn(s, seg); return (w === 'bait' ? L.WORK.bait : segLen(s, seg) + burnedLen(s, seg) + (w === 'block' ? L.WORK.block : 0)); }
   /** BURNED STREETS: the length the corp's routing adds to a street where units routed in earlier waves. */
   function burnedLen(s, seg) { return (s.burnedSt && s.burnedSt[seg]) || 0; }
   /** The street a rout burns: the one the unit is on; at a junction the one it came by, else the one it was about to take. */
