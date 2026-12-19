@@ -114,7 +114,7 @@ function playOptions(s, p) {
   const m = S.mapOf(s), st = m.nodes.filter(n => !n.yard && S.live(m, n.id)).map(n => [n.id]);
   if (p === 'SWAP') return [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]]; if (p === 'DECOY') return st; if (p === 'WIPE') return s.burnt.map((x, i) => [i]);
   if (p === 'CLOSE') { const o = {}; s.squads.forEach(q => { if (q.kind !== 'TRUCK') { const pa = S.walk(s, q).path; for (let k = 0; k + 1 < pa.length; k++) { const e = m.adj[pa[k]].find(a => a.to === pa[k + 1]); if (e) o[e.e] = 1; } } }); return Object.keys(o).map(x => [+x]); }
-  if (p === 'RUN') { const o = []; s.cells.forEach((c, i) => { if (!c.out && c.hot) m.nodes.forEach(n => { if (m.hop[c.n][n.id] <= L.RUN && n.id !== c.n) o.push([i, n.id]); }); }); return o; }
+  if (p === 'RUN') { const o = []; s.cells.forEach((c, i) => { if (!c.out && c.hot) m.nodes.forEach(n => { if (m.hop[c.n][n.id] <= L.BIKES && n.id !== c.n) o.push([i, n.id]); }); }); return o; }
   if (p === 'FRESH') return s.squads.filter(q => q.wary).map(q => [q.n]); return [[]];
 }
 /** A play on top of the orders given, when it saves about a turn right now; for less late in the raid. */

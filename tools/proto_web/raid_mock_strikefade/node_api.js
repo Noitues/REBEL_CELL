@@ -30,20 +30,20 @@ class Game {
   }
   /** Everything the screen shows now. */
   state() {
-    const s = this.s, m = S.mapOf(s), id = e => m.edges[e].id, it = S.intents(s);
+    const s = this.s, m = S.mapOf(s), id = e => m.edges[e].id, it = S.intents(s), pr = s.phase === 'plan' ? S.project(s) : {};
     const out = { phase: s.phase, turn: s.turn + 1, burn: L.BURN, burning: S.FILES[S.burning(s)].key, map: s.map, site: s.site,
       files: S.FILES.map((f, i) => ({ file: i, name: f.key, left: s.left[i], of: s.size[i], wanted: s.want === i, ifLeft: s.want === i ? f.more : f.text })),
       tricksLeft: Object.assign({}, s.hand), trickUsed: s.tricked, closures: s.close.map(id), lights: s.lights.slice(), addresses: s.addr.slice(),
       cells: s.cells.map((c, i) => ({ cell: i, cls: c.cls, node: c.n, hot: c.hot, hunted: S.hunted(s, i), out: c.out, ordered: c.order, seenGoingIn: s.squads.filter(q => c.known & (1 << q.id)).map(q => q.id) })),
-      squads: s.squads.map(q => { const t = it[q.id] || {}; return { id: q.id, kind: q.kind, node: q.n, next: t.path, doing: t.mode, chases: t.cell >= 0 ? S.CLASSES[t.cell] : t.cell === -1 ? 'DECOY' : null, catches: t.catches >= 0 ? S.CLASSES[t.catches] : null, addsEvidence: t.adds || 0, heading: t.goal, stoppedFor: q.stop, braced: !!q.steady, patience: Math.max(0, L.PATIENCE - q.led), knowsTrick: Object.keys(S.BIT).filter(k => q.wary & S.BIT[k]), turnsToSite: t.turns, route: t.route }; }),
-      coming: s.due.map(d => ({ id: d.id, kind: d.kind, turn: d.at + 1, entry: d.entry, turnsToSite: S.routeDue(s, d).turns })),
+      squads: s.squads.map(q => { const t = it[q.id] || {}; return { id: q.id, kind: q.kind, node: q.n, next: t.path, doing: t.mode, chases: t.cell >= 0 ? S.CLASSES[t.cell] : t.cell === -1 ? 'DECOY' : null, catches: t.catches >= 0 ? S.CLASSES[t.catches] : null, addsEvidence: t.adds || 0, heading: t.goal, stoppedFor: q.stop, patience: Math.max(0, L.PATIENCE - q.led), knowsTrick: Object.keys(S.BIT).filter(k => q.wary & S.BIT[k]), turnsToSite: t.turns, route: t.route }; }),
+      coming: s.due.map(d => ({ id: d.id, kind: d.kind, turn: d.at + 1, entry: d.entry, turnsToSite: pr[d.id] && pr[d.id].turns })),
       blocked: s.fires.map(f => ({ street: id(f.e), turns: f.t, by: f.fire ? 'car' : 'bridge shut' })), streetsUsed: s.used.map(id), dark: s.dark.map(d => ({ nodes: d.ns, turns: d.t })), curfew: s.curfew,
       burned: s.burnt.map((c, i) => ({ place: i, node: c.n, evidence: c.ev })), decoys: s.decoys.map(d => ({ node: d.n, turns: d.t })),
       events: S.warned(s).map(e => ({ text: S.eventText(e), inTurns: e.at - s.turn, where: e.kind === 'BRIDGE' ? id(e.arg) : e.kind === 'COLUMN' ? e.arg : null })),
       plays: s.phase === 'plan' ? s.picks.slice() : s.plays.slice(), playUsed: s.played, result: s.result, log: s.log.slice(this.seen).map(l => l.text) };
     return out;
   }
-  /** Every legal move now. Strikes list every target with every place to fade to, and does: what the screen prints on the target. */
+  /** Every legal move now. Strikes list every target with every place to fade to, does: what the screen prints on the target; then: what it prints on the ring (what the corp's shown move does to the cell there). */
   legal() {
     const s = this.s, m = S.mapOf(s), o = [], id = e => m.edges[e].id;
     if (s.phase === 'done') return o;
@@ -57,8 +57,8 @@ class Game {
       if (!S.whyStart(s)) o.push({ type: 'start' }); return o;
     }
     s.cells.forEach((c, i) => {
-      if (S.freeCell(s, i)) return; o.push({ type: 'low', cell: i }); S.movesOf(s, i).forEach(n => o.push({ type: 'move', cell: i, node: n }));
-      [false, true].forEach(loud => S.targets(s, i, loud).forEach(at => (c.cls === 'FIXER' ? S.callSpots(s, S.squad(s, at), loud) : [undefined]).forEach(to => { const does = S.effect(s, i, at, loud, to); S.fadesOf(s, i).forEach(fade => { const x = { type: 'strike', cell: i, loud, at: c.cls === 'SAPPER' ? id(at) : at, fade, does }; if (to !== undefined) x.to = to; o.push(x); }); })));
+      if (S.freeCell(s, i)) return; o.push({ type: 'low', cell: i }); S.movesOf(s, i).forEach(n => { const then = c.hot ? S.after(s, i, g => S.doMove(g, i, n)) : ''; o.push(then ? { type: 'move', cell: i, node: n, then } : { type: 'move', cell: i, node: n }); });
+      [false, true].forEach(loud => S.targets(s, i, loud).forEach(at => (c.cls === 'FIXER' ? S.callSpots(s, S.squad(s, at), loud) : [undefined]).forEach(to => { const does = S.effect(s, i, at, loud, to); S.fadesOf(s, i).forEach(fade => { const x = { type: 'strike', cell: i, loud, at: c.cls === 'SAPPER' ? id(at) : at, fade, does, then: S.after(s, i, c => S.doStrike(c, i, at, loud, fade, to)) }; if (to !== undefined) x.to = to; o.push(x); }); })));
     });
     s.plays.forEach(p => {
       const add = (a, b) => { if (!S.whyPlay(s, p, a, b)) { const x = { type: 'play', play: p }; if (a !== undefined) x.a = p === 'CLOSE' ? id(a) : a; if (b !== undefined) x.b = b; o.push(x); } };
