@@ -21119,3 +21119,6 @@ Wrecks, held-first gunners, last-three exit ladder, opening outpost fights, one 
   JAM, HAYWIRE, CHILL), BLAST only 13%; Trapper beats a scatter by 4 points (wanted 5+); a kept offer is worth something to greedy (+3 points)
   but not to the archetypes (-1). LEAVE is the better choice at 26% of open pauses, the low edge of 25-45%, and the judging bot's own
   loss in the final push stays level with the wave before (17%) because it leaves the worst ones.
+
+### 2026-12-18: Loop round 15 scored 7.17 (best by 0.5); calls for round 16
+Critics 7 / 7.5 / 7. Calls (Claude, under the designer's loop mandate): HOLD chooses between two visible waves, fusions as the second act of the draft (not previewed, by the round 8 ruling), one barricade placed at setup, a two-beat final push, TALL capstones with verbs instead of huge numbers, outposts that pay while they stand. Reasons and rejected proposals: docs/design/raid_breach/CRITICS_P15.md.

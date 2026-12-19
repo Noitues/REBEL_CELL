@@ -20,3 +20,4 @@ recorded, never built. The critic brief never tells critics the target, the hist
 | 12b (baseline) | 6 / 5.5 / 6 | 5.83 | 5.83 | 0 |
 | 13 | 6.5 / 7 / 6 | 6.5 | 6.5 | 0 |
 | 14 | 7 / 6.5 / 6.5 | 6.67 | 6.67 | 0 |
+| 15 | 7 / 7.5 / 7 | 7.17 | 7.17 | 0 |

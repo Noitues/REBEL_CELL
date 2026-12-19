@@ -793,6 +793,41 @@ blocking or clearing wrecks is worth 5+ points to greedy; keeping an offer is wo
 from a no-picks board at least 40% of the time.
 If targets conflict, put the rising climax, the live exit choice and the capstone difference first, and report the rest.
 
+### Mock P round 16: choose your wave, fusions, the barricade (loop round 4, 2026-12-18, CRITICS_P15)
+Same folder. Calls and reasons in docs/design/raid_breach/CRITICS_P15.md; loop limits in LOOP.md.
+1. **Choose the wave you hold.** At each exit pause HOLD shows two real waves in place of the two prizes: each with its
+   squads, unit types, entries, drawn routes and prize. Same number of units in the raid's total either way. One is the
+   HARD wave (more morale or a nastier mix, a second entry) with the better prize, the other plainer. Both come from the
+   seed, the map and the commander, never from the build. The final push is a choice too. No odds are shown.
+2. **Fusions.** Six pairs (the current combos, re-paired so that each archetype's own pair is one). When both families of a
+   pair reach step 2, its FUSION joins the pool and is offered within the next two pauses (a slot of its own, beside the
+   four). A raid can take up to two. A fusion is a pick that adds one new effect using both classes (an add, a multiply or
+   an existing effect in a new place), strongest where their streets meet; it replaces today's automatic combo. Nothing on
+   the page says what a pair becomes before it is offered. Fusions carry no bar cut. A fusion may carry a rider.
+3. **Barricade.** One BARRICADE is placed at setup on any street: it adds `BARRICADE` length to it for corp routes. Moving it
+   costs a relocation. It never seals. The drawn routes update at once, and hovering a street while placing it, or a wreck
+   move, shows each route's length now and with it (this is the map's rule, not a forecast of the fight).
+4. **Final push.** Two beats: the squads, then the outpost veterans entering mid-wave from the approach with the fewest
+   routs. On every map it has at least the morale per unit of the wave before it and lasts at least as long.
+5. **TALL.** Flat hits drop to about 10-14 morale, and each TALL has its own verb (for example: the overkill spills to the
+   next unit on the street; the next unit follows the first down the sign; the pinned unit blocks the street behind it).
+   WIDE and TALL within 8 points of each other in clean rate for every family.
+6. **Outposts.** A standing outpost pays at each pause after wave 3 (the simplest payment that matters: an extra reroll, or a
+   rarity step on one offer). Units that stop at a fallen outpost stay in the raid's total. Wave 1 does not take outposts.
+7. **Leaks.** The burn bar and its text count routs in units ("16 of 18 needed"), so equal numbers always mean clean. A kept
+   offer's family is not dealt again beside it. A rider is only offered for a wave every raid plays (before the exit opens)
+   or for the next wave. GRID gets a third approach so that no street carries over 60% of the routes to the site.
+Keep comments free of round notes and bench numbers; no "round N" on the page.
+Tune on deals 1-24, then judge every target on deals 25-48 and do not retune on those; report both.
+Targets: archetypes within 20 points clean, about 50-75%, and within 12 points of "deepen"; counter drops over 20; every
+archetype 5+ over spread; random and no-picks under 10%; LOCKDOWN at least 45% for every archetype; AIM-first leads by under
+8; loss by arrival still rises over the last four waves; each of LEAVE, the plain wave and the HARD wave is the best choice
+(paired replay from the same pause) at 20%+ of exit pauses, and the judging bot beats always-hold clearly; a fusion is
+reached in 50%+ of archetype raids and is worth 8+ points; the pick changes the ending at 45%+ of late pauses; the
+barricade is worth 5+ points to greedy; defending outposts is worth 8+ points; fewer than 1 in 4 clean raids sweep the final
+push in under 20 ticks.
+If targets conflict, put the exit choice, the fusions and the final push first, and report the rest.
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.
