@@ -11,7 +11,7 @@ A small browser mock of the raid. Open `index.html` from disk. Spec: `docs/desig
 5. A cell that strikes is **hot**: 2 turns after a quiet strike, 3 after a loud one. Squads that see it chase it. A hot cell that nobody is after goes cold when it lies low.
 6. **END TURN.** Cells with no order lie low. Evidence burns, then the corp moves.
 
-Keys: 1-4 pick a cell, M move, Q quiet, L loud, W lie low, Z undo, Space end turn (again to skip the corp's walk), Esc cancel. Click a squad to see its route.
+Keys: 1-4 pick a cell, M move, Q quiet, L loud, W lie low, Z undo, Space end turn (again to skip the corp's walk), X wait until something changes, Esc cancel. Click a squad to see its route.
 
 What to look for:
 - Wait for squads to bunch at a light or a false address, then strike the whole junction loud.

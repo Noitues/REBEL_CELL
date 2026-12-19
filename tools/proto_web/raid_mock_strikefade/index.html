@@ -3,7 +3,7 @@
 <style>
   body { margin: 0; background: #0b0e14; color: #d8dee9; font: 14px/1.4 system-ui, sans-serif; }
   #wrap { display: flex; gap: 14px; padding: 10px; align-items: flex-start; }
-  #left { width: 700px; flex: none; } #side { width: 400px; flex: none; }
+  #left { flex: 1 1 420px; min-width: 0; max-width: 820px; } #side { flex: 0 1 400px; min-width: 320px; } @media (max-width: 700px) { #wrap { flex-wrap: wrap; } #side { flex-basis: 100%; } }
   #top { display: flex; align-items: center; gap: 12px; height: 46px; }
   #turn { font-size: 20px; font-weight: 700; width: 86px; }
   .bar { position: relative; flex: 1; height: 26px; background: #1b2332; border-radius: 4px; overflow: hidden; } .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: #d9a13b; transition: width .3s; } .bar b { position: absolute; left: 10px; top: 3px; color: #fff; text-shadow: 0 1px 2px #000; } .bar span { position: absolute; right: 10px; top: 3px; color: #fff; text-shadow: 0 1px 2px #000; }
@@ -12,7 +12,7 @@
   button { background: #1d2636; color: #d8dee9; border: 1px solid #3a4660; border-radius: 5px; padding: 6px 10px; cursor: pointer; font: inherit; text-align: left; } button:hover { background: #2a3650; } button.on { border-color: #fff; background: #2c3b58; } button:disabled { opacity: .4; cursor: default; }
   .cells { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0; } .cells button { text-align: center; padding: 6px 2px; }
   .ord { display: block; width: 100%; margin: 4px 0; } .ord b { display: inline-block; min-width: 92px; } .ord small, .note { color: #a5b0c6; } .ev { float: right; color: #ffc46b; font-weight: 700; }
-  .go { width: 100%; text-align: center; font-size: 17px; font-weight: 700; background: #24503c; border-color: #4c9a73; margin: 8px 0; } .go:hover { background: #2f6a4f; }
+  .go { width: 100%; text-align: center; font-size: 17px; font-weight: 700; background: #24503c; border-color: #4c9a73; margin: 8px 0; } .go.wait { background: #1d2636; border-color: #3a4660; font-size: 14px; margin-top: 0; } .go:hover { background: #2f6a4f; }
   h4 { margin: 10px 0 4px; color: #9db4d8; font-size: 13px; } .row { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0; align-items: center; }
   .sq { display: flex; justify-content: space-between; padding: 2px 6px; border-radius: 4px; cursor: pointer; } .sq:hover, .sq.on { background: #1f2a3e; } .alert { background: #3d3214; border-radius: 4px; padding: 4px 8px; margin: 4px 0; color: #ffdf8e; }
   #log { height: 120px; overflow: auto; background: #0e121a; border-radius: 4px; padding: 4px 8px; font-size: 12.5px; } #log .bad { color: #ff8f8f; } #log .cell { color: #8fe0c0; } #log .event { color: #ffdf8e; } #log .chase { color: #f3a6ff; } #log .good { color: #9cf09c; }
@@ -26,7 +26,7 @@ var S = window.SF, L = S.LEVERS, W = 700, H = 620;
 var COL = { GUNNER: '#ff9a5c', SAPPER: '#ffd84d', HACKER: '#5cc8ff', FIXER: '#7ee08a' }, CORP = '#eef2fa', CHASE = '#f06bff', LETTER = { GUNNER: 'G', SAPPER: 'S', HACKER: 'H', FIXER: 'F' };
 var G = { s: null, sel: 0, mode: 'move', tgt: null, to: null, trick: 'closure', playing: null, pa: null, sq: 0, msg: '', bad: false, busy: false, view: null, timer: null, queue: [], seed: 1, map: S.MAP_ORDER[0] };
 function $(id) { return document.getElementById(id); }
-function fresh(seed, map) { if (G.timer) clearTimeout(G.timer); G.timer = null; G.seed = seed; G.map = map; G.s = S.newRaid(seed, map); G.sel = 0; G.mode = 'move'; G.trick = 'closure'; G.tgt = G.to = G.playing = G.pa = null; G.sq = 0; G.busy = false; G.view = null; G.msg = 'Place your tricks on the streets, pick 3 plays, then start.'; G.bad = false; draw(); }
+function fresh(seed, map) { G.waiting = null; if (G.timer) clearTimeout(G.timer); G.timer = null; G.seed = seed; G.map = map; G.s = S.newRaid(seed, map); G.sel = 0; G.mode = 'move'; G.trick = 'closure'; G.tgt = G.to = G.playing = G.pa = null; G.sq = 0; G.busy = false; G.view = null; G.msg = 'Place your tricks on the streets, pick 3 plays, then start.'; G.bad = false; draw(); }
 function tell(e, good) { G.msg = e || good || ''; G.bad = !!e; }
 function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
 function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
@@ -101,7 +101,7 @@ function boardSvg() {
   });
   s.squads.forEach(function (q) { h += squadSvg(q, pos[q.id]); });
   if (!G.view) h += marks(s, m);
-  return '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">' + h + '</svg>';
+  return '<svg width="100%" viewBox="0 0 ' + W + ' ' + H + '">' + h + '</svg>';
 }
 function ring(m, n, c, fn, label) { return '<g class="hit" onmousedown="' + fn + '"><circle cx="' + X(m, n) + '" cy="' + Y(m, n) + '" r="17" fill="' + c + '" fill-opacity="0.16" stroke="' + c + '" stroke-width="2.5"/>' + (label ? text(X(m, n), Y(m, n) + 31, label, 'font-size="11" font-weight="700" fill="' + c + '" stroke="#0b0e14" stroke-width="3" paint-order="stroke"') : '') + '</g>'; }
 function bar(m, e, c, fn) { var a = m.edges[e], p = mid(m, e); return '<g class="hit" onmousedown="' + fn + '">' + line(m, a.a, a.b, 'stroke="' + c + '" stroke-width="20" opacity="0.18"') + '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="9" fill="' + c + '" fill-opacity="0.35" stroke="' + c + '" stroke-width="2"/></g>'; }
@@ -161,7 +161,7 @@ function sideHtml() {
     h += ord('move', 'M', 'Move', 0, 'Go up to ' + L.MOVE + ' streets or alleys.') + ord('quiet', 'Q', 'Strike quiet', L.LEAVES.quiet, S.strikeText(c.cls, false)) + ord('loud', 'L', 'Strike loud', L.LEAVES.loud, S.strikeText(c.cls, true)) + ord('low', 'W', 'Lie low', 0, 'Stay put. A hot cell nobody is after goes cold. Cells with no order do this.');
     h += '<div class="note" style="min-height:20px">' + step() + '</div>';
     h += '<div class="row">' + s.plays.map(function (p) { return '<button class="' + (G.playing === p ? 'on' : '') + '" title="' + S.PLAYS[p].text + '"' + (s.played || G.busy ? ' disabled' : '') + ' onmousedown="UI.play(\'' + p + '\')">' + S.PLAYS[p].name + '</button>'; }).join('') + '<button onmousedown="UI.undo()"' + (s.undo.length && !G.busy ? '' : ' disabled') + '>Undo (Z)</button></div>';
-    h += '<button class="go" onmousedown="UI.end()">END TURN (Space)</button>';
+    h += '<button class="go" onmousedown="UI.end()">END TURN (Space)</button><button class="go wait" onmousedown="UI.wait()"' + (G.busy ? ' disabled' : '') + '>WAIT until something changes (X)</button>';
     h += '<h4>Squads, and turns to the site if left alone</h4>' + s.squads.map(function (x) { var w = Object.keys(S.BIT).filter(function (k) { return x.wary & S.BIT[k]; }).map(function (k) { return LETTER[k]; }); return '<div class="sq' + (G.sq === x.id ? ' on' : '') + '" title="' + S.KINDS[x.kind] + '" onmousedown="UI.squad(' + x.id + ')"><span>' + S.qname(x) + (w.length ? ' <small class="note">wary of ' + w.join(' ') + '</small>' : '') + (x.steady ? ' <small class="note">braced</small>' : '') + '</span><span>' + S.routeOf(s, x).turns + '</span></div>'; }).join('') + s.due.map(function (d) { return '<div class="sq note" title="' + S.KINDS[d.kind] + '"><span>' + S.qname(d) + ', arrives turn ' + (d.at + 1) + '</span><span></span></div>'; }).join('');
   }
   var k = S.squad(s, G.sq); if (k) h += '<div class="note">' + S.qname(k) + ': ' + S.KINDS[k.kind] + ' Will still chase for ' + plural(Math.max(0, L.PATIENCE - k.led), 'turn') + ' (pink dots).' + (k.steady ? ' Braced: cannot be stopped until it takes a step.' : '') + '</div>';
@@ -172,7 +172,7 @@ function draw() { $('top').innerHTML = topHtml(); $('tick').className = G.bad ? 
 
 // ---- playing the corp's move, one step at a time ----
 function playNext() {
-  G.timer = null; var r = G.queue.shift(), v = G.view, m = S.mapOf(G.s), q, wait = 0; if (!r) { G.view = null; G.busy = false; var l = G.s.log[G.s.log.length - 1]; G.msg = G.s.phase === 'done' && l ? l.text : 'Your orders.'; G.bad = false; nextCell(); draw(); return; }
+  G.timer = null; var r = G.queue.shift(), v = G.view, m = S.mapOf(G.s), q, wait = 0; if (!r) { G.view = null; G.busy = false; var l = G.s.log[G.s.log.length - 1]; G.msg = G.s.phase === 'done' && l ? l.text : 'Your orders.'; G.bad = false; nextCell(); if (G.waiting && --G.waiting.left > 0 && !news(G.s)) { UI.end(); return; } G.waiting = null; draw(); return; }
   q = r.id ? S.squad(v, r.id) : null;
   if (r.k === 'burn') { v.ev = Math.max(0, v.ev - r.ev); G.msg = r.ev + ' evidence burns.'; G.bad = false; $('top').innerHTML = topHtml(); wait = 220; }
   else if (r.k === 'step') { q.n = r.to; var p = squadPos(v)[q.id], el = $('sq' + q.id); if (el) el.setAttribute('style', 'transform:translate(' + p[0] + 'px,' + p[1] + 'px);transition:transform .24s'); G.msg = S.qname(q) + (r.chase >= 0 ? ' chases the ' + S.cname(v.cells[r.chase]) + '.' : r.chase === -1 ? ' chases the decoy.' : r.goal === 'call' ? ' answers the fake call.' : r.goal === 'address' ? ' checks the false address.' : ' walks on.'); G.bad = false; wait = r.chase === -2 ? 250 : 300; }
@@ -186,6 +186,9 @@ function playNext() {
   else if (r.k === 'event') { G.msg = r.kind === 'BRIDGE' ? 'A bridge is shut.' : r.kind === 'CURFEW' ? 'Curfew begins.' : 'A second column enters.'; wait = 600; }
   $('tick').className = G.bad ? 'bad' : ''; $('tick').innerHTML = esc(G.msg); G.timer = setTimeout(playNext, wait);
 }
+/** WAIT stops when a squad newly comes in reach, a cell is hunted, a squad or a warning appears, or a squad is 2 turns from the site. */
+function inReach(s) { var o = []; s.cells.forEach(function (c, i) { if (!c.out && c.cls !== 'SAPPER') S.targets(s, i, false).forEach(function (t) { o.push(i + ':' + t); }); }); return o; }
+function news(s) { var w = G.waiting; return s.phase !== 'raid' || s.cells.some(function (c, i) { return !c.out && S.hunted(s, i); }) || s.squads.length !== w.squads || S.warned(s).length > w.warned || s.squads.some(function (q) { return S.routeOf(s, q).turns <= 2; }) || inReach(s).some(function (t) { return w.reach.indexOf(t) < 0; }); }
 function nextCell() { G.mode = 'move'; G.tgt = G.to = G.playing = G.pa = null; var s = G.s; if (s.phase !== 'raid' || !S.freeCell(s, G.sel)) return; for (var k = 0; k < 4; k++) if (!S.freeCell(s, k)) { G.sel = k; return; } }
 function did(e) { tell(e, ''); if (!e) { var l = G.s.log[G.s.log.length - 1]; if (l && l.kind === 'cell') G.msg = l.text; nextCell(); } draw(); }
 var UI = window.UI = {
@@ -201,13 +204,14 @@ var UI = window.UI = {
   play: function (p) { if (G.busy) return; G.pa = null; if (p === 'RED' || p === 'COLD') { did(S.play(G.s, p)); return; } G.playing = G.playing === p ? null : p; tell('', step()); draw(); },
   playAt: function (a) { var p = G.playing; if ((p === 'SWAP' || p === 'RUN') && G.pa === null) { G.pa = a; tell('', step()); draw(); return; } did(p === 'SWAP' || p === 'RUN' ? S.play(G.s, p, G.pa, a) : S.play(G.s, p, a)); },
   undo: function () { if (G.busy) return; S.undo(G.s); G.mode = 'move'; G.tgt = G.to = G.playing = G.pa = null; tell('', 'Taken back.'); draw(); },
-  end: function () { if (G.busy) { if (G.timer) clearTimeout(G.timer); G.queue = []; playNext(); return; } if (G.s.phase !== 'raid') return; G.view = S.clone(G.s); G.busy = true; G.queue = S.endTurn(G.s).slice(); G.sel = G.sel || 0; draw(); playNext(); },
+  end: function () { if (G.busy) { G.waiting = null; if (G.timer) clearTimeout(G.timer); G.queue = []; playNext(); return; } if (G.s.phase !== 'raid') return; G.view = S.clone(G.s); G.busy = true; G.queue = S.endTurn(G.s).slice(); G.sel = G.sel || 0; draw(); playNext(); },
+  wait: function () { var s = G.s; if (G.busy || s.phase !== 'raid') return; G.waiting = { left: 6, squads: s.squads.length, warned: S.warned(s).length, reach: inReach(s) }; UI.end(); },
   state: function () { return G; }
 };
 document.addEventListener('keydown', function (e) {
   if (e.target && e.target.tagName === 'INPUT') return; var k = e.key.toLowerCase();
   if (k === ' ' || k === 'enter') { e.preventDefault(); if (G.busy || G.s.phase === 'raid') UI.end(); return; }
-  if (G.busy || G.s.phase !== 'raid') return; if (k >= '1' && k <= '4') UI.cell(+k - 1); else if (k === 'm') UI.mode('move'); else if (k === 'q') UI.mode('quiet'); else if (k === 'l') UI.mode('loud'); else if (k === 'w') UI.mode('low'); else if (k === 'z') UI.undo(); else if (k === 'escape') { G.mode = 'move'; G.tgt = G.to = G.playing = null; draw(); }
+  if (G.busy || G.s.phase !== 'raid') return; if (k >= '1' && k <= '4') UI.cell(+k - 1); else if (k === 'm') UI.mode('move'); else if (k === 'q') UI.mode('quiet'); else if (k === 'l') UI.mode('loud'); else if (k === 'w') UI.mode('low'); else if (k === 'x') UI.wait(); else if (k === 'z') UI.undo(); else if (k === 'escape') { G.mode = 'move'; G.tgt = G.to = G.playing = null; draw(); }
 });
 fresh(1, S.MAP_ORDER[0]);
 </script></body></html>
