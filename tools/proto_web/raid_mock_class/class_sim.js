@@ -81,6 +81,7 @@
     CASCADE_MORALE: 1.5, // ROUT CASCADE: a routed unit walking home takes this morale from each corp unit it passes (once per pair; no armor; DISCIPLINED immune)
     BURNED: { len: 12, cap: 24 }, // each unit that routs on a street adds `len` to the length the corp's routing counts for it from the next wave, at most `cap`. Walking speed is unchanged
     WORK: { perPause: 1, max: 2, block: 60, bait: 1 }, // STREET WORK: at setup and at each pause `perPause` streets may be worked. BLOCK: the corp's routing counts the street `block` longer. BAIT: it counts the street as `bait` long, burned or not. At most `max` works stand; a newer one removes the oldest
+    DUG: { step: 0.08, max: 3 }, // DUG IN: an installation that has not moved gains `step` to all its numbers (morale, stops, slows, walk-backs, marks, rates) at each pause, at most `max` times. Moving it takes it back to 0
     CHOICE: {            // the two waves HOLD offers at an exit pause, same number of units: morale multiplier, entries, the share of the squad its leading counter fills, the share other counters fill, a tower hunter or not, the units one rout burns
       plain: { name: 'PLAIN', morale: 1, entries: 1, lead: 0.25, other: 0, hunter: false, burn: 1 },
       hard: { name: 'HARD', morale: 2.1, entries: 2, lead: 0.6, other: 0.25, hunter: true, burn: 1.5 } },
@@ -95,6 +96,7 @@
       [{ key: 'REPAIR', text: 'HQ gets 3 integrity back', value: 3 }, { key: 'RARE CARD', text: 'a rare card for an operative', value: 5 }],
       [{ key: 'SALVAGE', text: 'salvage: 60 credits', value: 1.5 }, { key: 'CARD PICK', text: 'a card pick (1 of 3) for an operative', value: 3 }],
       [{ key: 'INTEL', text: 'intel: the next street shown in full', value: 1 }, { key: 'BIG SALVAGE', text: 'salvage: 120 credits', value: 2 }] ],
+    SURPLUS: { per: 3 }, // SURPLUS BURN: every `per` units burned past the need raise the next banked prize one rank; the ranks are the PRIZES by value (ties by name)
     RIDER: { share: 0.5, burn: 1, morale: 0.5, minStep: 2, rar: 'R', n: 1, capN: 2, capStep: 3, kind: { MISDIRECT: 'NAV', SLOW: 'SPRINTER', TRAP: 'SWEEPER', STOP: 'HARDENED', BREAK: 'DISCIPLINED', SUPPORT: 'FORENSICS' } }, // an offer at step minStep or deeper, or of rarity rar, carries "+n KIND in wave W" with chance share (seeded; W a wave every raid plays: one before the exit opens, else the next wave). KIND is the counter of the offer's own axis; riders are outside the unit total; they come with `morale` x the morale of their kind; each one routed burns `burn` units as a bonus
     LOCK_SHOW: 2,        // LOCKDOWN shows the locked class of this many waves after the coming one
     AIM_FREE_CRIT: 0.5,  // AIM's own crit chance on a unit no other class is holding tops out here
@@ -403,7 +405,7 @@
   function decoyOf(s, i) { return decoyEntriesAt(s.spinSeed, i, entriesOf(s, i)); }
   /** One of the two waves as the exit pause shows it: name, kinds with their morale, entries, spawns, drawn routes, prize. */
   function waveInfo(s, v) {
-    var i = s.squadNext; return withWave(s, i, v, function () { return { v: v, name: choiceOf(v).name, kinds: waveKinds(s, i), morale: waveKinds(s, i).map(function (k) { return unitMorale(s, k, i); }), armor: unitArmor(s, i), speed: speedOf(i), entries: s.cmd === 'DECOY' ? entriesOf(s, i).concat(decoyOf(s, i)).sort(function (a, b) { return a - b; }) : entriesOf(s, i), spawns: drawnSpawns(s, i), routes: squadRoutes(s), prize: prizeOf(i, v) }; });
+    var i = s.squadNext; return withWave(s, i, v, function () { return { v: v, name: choiceOf(v).name, kinds: waveKinds(s, i), morale: waveKinds(s, i).map(function (k, q) { var m = unitMorale(s, k, i); return q < kindsOf(s, i).length ? m : riderMorale(m); }), armor: unitArmor(s, i), speed: speedOf(i), entries: s.cmd === 'DECOY' ? entriesOf(s, i).concat(decoyOf(s, i)).sort(function (a, b) { return a - b; }) : entriesOf(s, i), spawns: drawnSpawns(s, i), routes: squadRoutes(s), prize: prizeFor(s, i, v) }; });
   }
   // ---- the final push's second beat ----
   /** The approach the second beat enters by: the entry with the fewest routs so far (ties: the shortest road to the site, then junction id). */
@@ -583,7 +585,7 @@
     if (s.cmd === 'LOCKDOWN' && p >= lockFirst()) { s.lock = lockClassAt(s.spinSeed, p); s.insts.forEach(function (i) { if (s.ops[i] !== null && s.cls[i] === s.lock && !shielding(s, i)) s.off[i] = 1; }); }
     Object.keys(s.hunted || {}).forEach(function (i) { if (p <= s.hunted[i]) s.off[i] = 1; }); // a hunted installation stays off through wave s.hunted[i]
     if (s.cmd === 'OVERWATCH') s.ow = owSpotAt(s.spinSeed, p);
-    s.doctrine = doctrineOf(s);
+    s.doctrine = doctrineOf(s); (s.offers || []).forEach(function (o) { o.riderText = riderText(o.rider, s); });
     if (s.phase === 'setup' || s.phase === 'plan') { plantTraps(s); trimSigns(s); }
     s.ver = ++VERSEQ;
   }
@@ -612,7 +614,7 @@
       offers: [], decided: false, pickedId: null, rerolls: 0, owned: { A: [], D: [], H: [], S: [] }, puid: 0, ver: 0, spins: [], layout: lay, noPicks: !!opts.noPicks, noFusions: !!opts.noFusions, fusions: [], fuseShown: {}, fuseHits: {}, fuseAt: {}, vars: {}, look: null, setupFams: [], setupFam: null, groundAt: {}, shakes: 0, regroups: 0, twoStreets: 0, riderRouts: 0, unitRouts: 0, entryHops: [], capPause: 0, routsAt: {}, beat: null, waveLen: [], follow: {}, oneMark: {}, tallRate: {}, raisedOffers: 0, cmd: opts.commander || commanderOf(seed),
       bonus: null, lock: null, ow: null, hits: [], rep: freshRep(), segRep: freshRep(), snaps: [], arrival: null, arriver: null, burned: 0, burn0: 0, unitsTotal: 0, cacheArr: {}, fired: [], acts: [], burnSeg: {}, noted: {},
       result: null, log: [], recaps: [], stack: { A: [], D: [], H: [], S: [] }, roundT0: 0, entries: [], boost: opts.boost || null, measure: !!opts.measure, firstArrival: null, burnDone: null, pushAt: null, routs: 0, outposts: {}, outpostsOn: opts.outposts === undefined ? !!L.OUTPOST.on : !!opts.outposts, outpostSpawns: 0, trapsFired: 0, signTakes: 0, ghostsSeen: 0, pausesRun: 0, vulnNow: {}, slowNow: {}, rateNow: {},
-      burnedSt: {}, burnedNew: {}, barMet: 0, metAt: 0, ready: {}, exitOpen: false, holding: false, holdBase: 0, exitLog: [], shieldOn: null, shieldsUsed: 0, works: [], workLeft: L.WORK.perPause, workUses: { block: 0, bait: 0 }, hotStreet: null, openAt: null, stoodDown: 0, aimShots: 0, aimPaired: 0, aimHeld: 0, heldWaves: [], banked: [], prizesLost: [], riders: [], closest: [], hunted: {}, hunts: 0, huntEscapes: 0, movesPer: opts.moves === undefined ? null : opts.moves, movesLeft: 0, movesMade: 0, cascadeRouts: 0, cascadeHits: 0, cascadeAt: {}, signLost: {}, signsStripped: 0, stripAt: {}, synHits: 0, synMiss: 0, routsByWave: [], slowPrev: {}, offTally: { lock: 0, hunt: 0 }, waveOpen: false, waveEnds: [], routedHome: 0, outpostLeft: 0, rejoin: [], rejoined: 0, heldLoss: 0 };
+      burnedSt: {}, burnedNew: {}, barMet: 0, metAt: 0, ready: {}, exitOpen: false, holding: false, holdBase: 0, exitLog: [], shieldOn: null, shieldsUsed: 0, dug: {}, ranksUsed: 0, works: [], workLeft: L.WORK.perPause, workUses: { block: 0, bait: 0 }, hotStreet: null, openAt: null, stoodDown: 0, aimShots: 0, aimPaired: 0, aimHeld: 0, heldWaves: [], banked: [], prizesLost: [], riders: [], closest: [], hunted: {}, hunts: 0, huntEscapes: 0, movesPer: opts.moves === undefined ? null : opts.moves, movesLeft: 0, movesMade: 0, cascadeRouts: 0, cascadeHits: 0, cascadeAt: {}, signLost: {}, signsStripped: 0, stripAt: {}, synHits: 0, synMiss: 0, routsByWave: [], slowPrev: {}, offTally: { lock: 0, hunt: 0 }, waveOpen: false, waveEnds: [], routedHome: 0, outpostLeft: 0, rejoin: [], rejoined: 0, heldLoss: 0 };
     s.unitsTotal = unitsTotal(s); // known at raid start from the fixed wave rules
     OPR.forEach(function (c) { ids.filter(function (i) { return i.charAt(0) === OPS[c].tag; }).forEach(function (i) { s.cls[i] = c; s.itype[i] = CLASS_TYPE[c]; s.ops[i] = null; s.cd[i] = {}; }); });
     s.bonus = opts.bonus ? (Array.isArray(opts.bonus) ? opts.bonus.reduce(function (a, x) { a[x.block] = x.kind; return a; }, {}) : opts.bonus) : bonusRooftops(seed);
@@ -656,6 +658,8 @@
     var b = s.beat; s.beat = null; b.units.forEach(function (p) { var u = spawnUnit(s, p.kind, p.node, s.squadNext, false); u.rider = !!p.rider; if (u.rider) u.morale = u.mmax = riderMorale(u.mmax); u.beat = 2; if (p.rejoin) { u.morale = u.mmax = Math.round(10 * u.mmax * L.OUTPOST_MORALE) / 10; u.fromOutpost = true; u.rejoin = p.uid; s.rejoined++; } }); s.ver = ++VERSEQ;
     log(s, 'outpost', 'SECOND BEAT: ' + b.units.map(function (p) { return p.kind; }).join(', ') + ' enter at junction ' + b.units[0].node + '.');
   }
+  /** DUG IN: the multiplier on an installation's numbers. */
+  function dugOf(s, op) { return 1 + L.DUG.step * (s.dug[op] || 0); }
   /** Every unit of the running wave is resolved: the pause opens (offers), or after the last wave the raid ends CLEAN (every wave held; the cell burns the rest in the quiet). */
   function endWave(s) {
     s.waveOpen = false; s.waveLen.push(s.tick - s.roundT0); s.units.forEach(function (u) { if (u.ghost && !u.out) u.out = s.tick; }); closeSegment(s); s.waveEnds.push(r2(burnShare(s)));
@@ -668,7 +672,7 @@
       if (s.holding) { var pz = bankPrize(s, i); log(s, 'end', 'WAVE ' + (i + 1) + ' HELD for the prize: ' + pz.key + ' banked (' + pz.text + '). Banked so far: ' + s.banked.map(function (p) { return p.key; }).join(', ') + '.'); }
       if (s.squadNext >= nWaves()) return finish(s, s.barMet ? 'burn' : 'held'); s.exitOpen = s.squadNext >= exitFrom();
     }
-    s.snaps = []; s.phase = 'plan'; s.movesLeft = movesCap(s); s.workLeft = L.WORK.perPause; // the relocations of this pause
+    s.snaps = []; s.phase = 'plan'; s.movesLeft = movesCap(s); s.workLeft = L.WORK.perPause; s.insts.forEach(function (id) { if (s.ops[id] !== null) s.dug[id] = Math.min(L.DUG.max, (s.dug[id] || 0) + 1); });
     log(s, 'squad', 'PAUSE ' + s.squadNext + ' of ' + (nWaves() - 1) + ': wave ' + (s.squadNext + 1) + (isFinalPush(s.squadNext) ? ' (the FINAL PUSH)' : '') + ' is next' + (s.squadNext >= exitFrom() ? ' (two waves to choose from)' : ' (' + waveKinds(s, s.squadNext).join(', ') + ')') + '. Pick one offer, relocate up to ' + movesCap(s) + ' installation' + (movesCap(s) === 1 ? '' : 's') + ', work one street, aim traps and place signs, then Run.');
     spin(s, s.squadNext - 1); if (s.exitOpen) log(s, 'end', 'THE EXIT: ' + leaveText(s) + ' ' + holdText(s));
   }
@@ -676,6 +680,15 @@
   function prizesOf(i) { return L.PRIZES[Math.max(0, Math.min(L.PRIZES.length - 1, nWaves() - 1 - i))]; }
   /** The prize of wave i as variant v (1 PLAIN, 2 HARD). */
   function prizeOf(i, v) { return prizesOf(i)[v === 2 ? 1 : 0]; }
+  /** Every prize by rank: value, then name. */
+  function prizeRanks() { return L.PRIZES.reduce(function (a, p) { return a.concat(p); }, []).sort(function (a, b) { return a.value - b.value || (a.key < b.key ? -1 : 1); }); }
+  /** SURPLUS BURN: the units burned past the need (0 until it is met), and the ranks they still have to give. */
+  function surplusOf(s) { return s.barMet ? Math.max(0, r2(s.burned - neededUnits(s))) : 0; }
+  function ranksReady(s) { return Math.max(0, Math.floor(surplusOf(s) / L.SURPLUS.per + 1e-9) - s.ranksUsed); }
+  /** A prize raised by n ranks, at most to the best one. */
+  function raisePrize(pz, n) { var l = prizeRanks(), k = l.map(function (p) { return p.key; }).indexOf(pz.key); return l[Math.min(l.length - 1, k + n)]; }
+  /** The prize wave i would bank now as variant v, raised by the surplus burned so far. */
+  function prizeFor(s, i, v) { return raisePrize(prizeOf(i, v), ranksReady(s)); }
   /** THE EXIT LADDER: the first pause (1-based, = waves played) that offers LEAVE or HOLD. */
   function exitFrom() { return Math.max(1, nWaves() - L.EXIT_LAST); }
   /** The share still to go where you stand (0 = the bar is met). */
@@ -685,12 +698,12 @@
   function leaveOf(v) { return v <= 1e-9 ? 0 : v < L.TIERS[L.TIERS.length - 2].at ? v * L.LEAVE_HALF : Math.max(0.01, v - L.LEAVE_STEP); }
   /** The share an arrival in a held wave ends at: base = the share still to go when you held, now = at the arrival (left out: the same). */
   function arriveEnd(base, now) { if (now === undefined) now = base; return base <= 1e-9 ? L.ARRIVE_CLEAN : now <= 1e-9 ? L.ARRIVE_MET : Math.min(1, now + L.ARRIVE_STEP); }
-  /** The held wave is through: its chosen prize is banked. */
-  function bankPrize(s, i) { var pz = prizeOf(i, varOf(s, i)); s.banked.push(pz); s.heldWaves.push(i + 1); s.holding = false; return pz; }
+  /** The held wave is through: its chosen prize is banked, raised by the surplus burn. */
+  function bankPrize(s, i) { var base = prizeOf(i, varOf(s, i)), n = ranksReady(s), l = prizeRanks().map(function (p) { return p.key; }), pz = raisePrize(base, n); s.ranksUsed += l.indexOf(pz.key) - l.indexOf(base.key); s.banked.push(pz); s.heldWaves.push(i + 1); s.holding = false; return pz; }
   function exitName(sh) { var t = tierOf(sh); return t.name + (sh > 0 ? ' (' + lostOf(sh) + ' integrity)' : ''); }
   /** The two choices of the ladder, one plain line each: the rules' outcome of each button, no forecast. */
   function leaveText(s) { var st = standShare(s); return 'LEAVE: ' + exitName(leaveShare(s)) + (st > 1e-9 ? ' (you stand at ' + exitName(st) + ')' : '') + (s.banked.length ? ', keep ' + s.banked.map(function (p) { return p.key; }).join(', ') : '') + '.'; }
-  function holdText(s, k) { var i = s.squadNext, v = k || varOf(s, i), ls = s.holding ? s.holdBase : standShare(s); return 'HOLD the ' + choiceOf(v).name + ' wave ' + (i + 1) + (isFinalPush(i) ? ' (the final push)' : '') + ' for ' + prizeOf(i, v).key + (choiceOf(v).burn !== 1 ? '; each rout burns ' + choiceOf(v).burn : '') + '; a unit at the site = ' + exitName(arriveEnd(ls)) + ' now, ' + worseText(ls) + (s.banked.length ? ', prizes lost' : ', no prize') + '.'; }
+  function holdText(s, k) { var i = s.squadNext, v = k || varOf(s, i), ls = s.holding ? s.holdBase : standShare(s); return 'HOLD the ' + choiceOf(v).name + ' wave ' + (i + 1) + (isFinalPush(i) ? ' (the final push)' : '') + ' for ' + prizeFor(s, i, v).key + (prizeFor(s, i, v).key !== prizeOf(i, v).key ? ' (raised from ' + prizeOf(i, v).key + ')' : '') + (choiceOf(v).burn !== 1 ? '; each rout burns ' + choiceOf(v).burn : '') + '; a unit at the site = ' + exitName(arriveEnd(ls)) + ' now, ' + worseText(ls) + (s.banked.length ? ', prizes lost' : ', no prize') + '.'; }
   /** What an arrival in a held wave costs, in words: `ls` = the share still to go when you held, `met` = the need was met during the wave. */
   function worseText(ls, met) { return ls <= 1e-9 ? 'two tiers worse than you stand' : met ? 'the need was met in that wave' : 'one tier worse than the burn at that moment'; }
   /** The ladder is open and this pause has no choice yet. */
@@ -796,7 +809,11 @@
   function outpostPay(s) { return s.squadNext < L.OUTPOST.payFrom ? 0 : outpostNodes(s).filter(function (n) { return !s.outposts[n]; }).length; }
   /** A rider comes with less morale than its kind has in that wave. */
   function riderMorale(m) { return Math.max(1, r2(m * L.RIDER.morale)); }
-  function riderText(rd, s) { return rd ? '+' + rd.n + ' ' + rd.kind + ' in wave ' + (rd.wave + 1) + ' (' + riderMorale(unitMorale(s, rd.kind, rd.wave)) + ' morale)' : ''; }
+  /** The rider line of an offer: its morale is what arrives (for both waves until you choose one). */
+  function riderText(rd, s) {
+    if (!rd) return ''; var m = function (v) { return riderMorale(v ? withWave(s, rd.wave, v, function () { return unitMorale(s, rd.kind, rd.wave); }) : unitMorale(s, rd.kind, rd.wave)); }, open = mustChoose(s) && rd.wave === s.squadNext;
+    return '+' + rd.n + ' ' + rd.kind + ' in wave ' + (rd.wave + 1) + ' (' + (open ? m(1) + ' morale in the PLAIN wave, ' + m(2) + ' in the HARD one' : m(0) + ' morale') + ')';
+  }
   /** The present board facts that matter for an offer, in one line: its class is locked or switched off, SIEGE, how many of its counters come next wave, and the morale of the next wave's units when it takes morale. No forecast. */
   function offerNote(s, o) {
     if (s.phase !== 'plan' || s.squadNext >= nWaves()) return ''; var out = [], i = s.squadNext, kinds = waveKinds(s, i), cls = o.cls, fs = o.fusion ? o.fams : [o.fam], cn = {};
@@ -869,7 +886,7 @@
     ensure(s); if (s.phase !== 'plan' && s.phase !== 'setup') return 'Installations move at setup and at a pause.'; if (!s.cls[id] || s.ops[id] === null) return 'Pick a placed installation.'; if (!validBlock(b)) return 'Pick a block rooftop that has streets round it.';
     if (s.ops[id] === b) return 'It already stands there.'; for (var k in s.ops) if (s.ops[k] === b) return 'There is already an installation on that rooftop.';
     if (s.phase === 'plan' && s.movesLeft <= 0) return 'No relocations left this pause (' + movesCap(s) + ' a pause; setup was free): Undo takes one back.'; //
-    var from = s.ops[id], dropped = signsOf(s, id); snap(s); s.ops[id] = b; s.trapTarget[id] = null; removeTraps(s, id); clearSignsOf(s, id); if (s.phase === 'plan') { s.movesLeft--; s.movesMade++; } refresh(s);
+    var from = s.ops[id], dropped = signsOf(s, id); snap(s); s.ops[id] = b; s.trapTarget[id] = null; removeTraps(s, id); clearSignsOf(s, id); if (s.phase === 'plan') { s.movesLeft--; s.movesMade++; s.dug[id] = 0; } refresh(s);
     if (s.phase === 'plan' || dropped.length) log(s, 'land', 'MOVE ' + id + ' (' + s.cls[id] + ') from rooftop ' + from + ' to ' + b + (dropped.length ? '; its sign' + (dropped.length > 1 ? 's' : '') + ' at junction' + (dropped.length > 1 ? 's ' : ' ') + dropped.join(', ') + ' come' + (dropped.length > 1 ? '' : 's') + ' down (moving a HACKER takes its signs down)' : '') + '.'); return '';
   }
 
@@ -1018,7 +1035,7 @@
   /** STOP piece: pin / jam a unit t ticks (HARDENED shrugs it off while immune; piles up to STOP_MAX; at most STOP_STREET stop ticks per unit per street). */
   function stopUnit(s, u, op, t, kind) {
     var trap = kind === 'trap'; if (u.atSite || u.out || u.routed || u.hide || (u.immune > 0 && !trap)) return 0; // a trap freeze is the TRAP axis (its counter is the SWEEPER), so HARDENED immunity does not cover it
-    t = (t + doc(s, 'STOP')) * vulnMult(s, u) * (trap && s.cmd === 'SIEGE' ? L.SIEGE_X : 1); if (trap) t = Math.min(t, L.FREEZE_MAX); if (t < 0.5) return 0; t = Math.round(t);
+    t = (t + doc(s, 'STOP')) * vulnMult(s, u) * dugOf(s, op) * (trap && s.cmd === 'SIEGE' ? L.SIEGE_X : 1); if (trap) t = Math.min(t, L.FREEZE_MAX); if (t < 0.5) return 0; t = Math.round(t);
     if (L.STOP_STREET > 0) { var sk = stopKey(u); if (u.stopSeg !== sk) { u.stopSeg = sk; u.stopUsed = 0; } t = Math.min(t, L.STOP_STREET - u.stopUsed); if (t <= 0) return 0; }
     var before = u.stop; u.stop = Math.min(L.STOP_MAX, u.stop + t); if (L.STOP_STREET > 0) u.stopUsed += u.stop - before; u.stopKind = kind; u.stopBy = op; var got = u.stop - before; if (got > 0 && !trap && u.type === 'HARDENED') u.immune = L.HARD_IMMUNE; /* HARDENED immunity counts from the start of the stop */ bump(s, s.cls[op], trap ? 'freeze' : 'stop', got); recHit(s, op, u, kind, got); return got;
   }
@@ -1028,7 +1045,7 @@
   var PER_TICK = { hot: 1, panic: 1, chill: 1 };
   /** MORALE piece: morale damage (armor per hit, DISCIPLINED's share ignored); at 0 the unit routs. Returns what it took. */
   function hitMorale(s, u, op, amt, kind) {
-    if (u.atSite || u.out || u.routed || u.hide || amt <= 0) return 0; return takeHit(s, u, op, (amt + doc(s, 'BREAK')) * vulnMult(s, u) * ampOf(s, op), kind || 'morale');
+    if (u.atSite || u.out || u.routed || u.hide || amt <= 0) return 0; return takeHit(s, u, op, (amt + doc(s, 'BREAK')) * vulnMult(s, u) * ampOf(s, op) * dugOf(s, op), kind || 'morale');
   }
   /** The share of a unit's full morale one hit may take: HIT_CAP, HELD_CAP while another class than the hitter's is holding it. */
   function hitCap(s, u, cls) { return L.HELD_CAP > L.HIT_CAP && heldByOther(s, u, cls) ? L.HELD_CAP : L.HIT_CAP; }
@@ -1098,12 +1115,12 @@
   /** A capstone's bonus applies on this unit: not a synergy capstone, or another class is holding it (counted for the bench). */
   function synOK(s, u, fam, op) { if (L.SYNERGY_CAPS.indexOf(fam) < 0) return true; var y = heldByOther(s, u, s.cls[op]) || (fam === 'AIM' && u.shaken); if (y) s.synHits++; else s.synMiss++; return y; }
   /** REVERSE piece (HAYWIRE): walk a unit back toward its entry for t ticks without touching its morale. A DISCIPLINED walks back DISC_BACK as long. */
-  function reverseUnit(s, u, op, t) { if (u.atSite || u.out || u.routed || u.hide || u.revImmune > 0) return 0; t = Math.round(t * vulnMult(s, u) * ampOf(s, op) * (u.type === 'DISCIPLINED' ? L.DISC_BACK : 1)); if (t < 1) return 0; if (u.rev <= 0) turnBack(s, u); u.rev = Math.max(u.rev, t); u.stop = 0; bump(s, s.cls[op], 'rev', t); recHit(s, op, u, 'reverse', t); return t; }
+  function reverseUnit(s, u, op, t) { if (u.atSite || u.out || u.routed || u.hide || u.revImmune > 0) return 0; t = Math.round(t * vulnMult(s, u) * ampOf(s, op) * dugOf(s, op) * (u.type === 'DISCIPLINED' ? L.DISC_BACK : 1)); if (t < 1) return 0; if (u.rev <= 0) turnBack(s, u); u.rev = Math.max(u.rev, t); u.stop = 0; bump(s, s.cls[op], 'rev', t); recHit(s, op, u, 'reverse', t); return t; }
   function turnBack(s, u) { if (u.seg !== null && u.revDir !== true) { var t = u.node; u.node = u.to; u.to = t; u.prog = Math.max(0, segLen(s, u.seg) - u.prog); } u.revDir = true; }
   /** The tick a class last held this unit (HELD_LINGER reads it). */
   function markHeld(s, u, cls) { (u.heldT = u.heldT || {})[cls] = s.tick; }
   /** SLOW piece: a slow of share f on the unit this tick (and lingering `linger` ticks after). */
-  function slowUnit(s, u, op, f, linger) { if (u.atSite || u.out || u.hide) return; f = Math.min(0.9, (f + doc(s, 'SLOW') / 10) * ((s.vulnNow && s.vulnNow[u.id]) || 1) * ampOf(s, op)); if (f <= 0) return; ((s.slowNow = s.slowNow || {})[u.id] = s.slowNow[u.id] || []).push({ f: f, op: op }); markHeld(s, u, s.cls[op]); if (linger > 0 && (!u.linger || u.linger.f * u.linger.t <= f * linger)) u.linger = { f: f, t: Math.round(linger), op: op }; }
+  function slowUnit(s, u, op, f, linger) { if (u.atSite || u.out || u.hide) return; f = Math.min(0.9, (f + doc(s, 'SLOW') / 10) * ((s.vulnNow && s.vulnNow[u.id]) || 1) * ampOf(s, op) * dugOf(s, op)); if (f <= 0) return; ((s.slowNow = s.slowNow || {})[u.id] = s.slowNow[u.id] || []).push({ f: f, op: op }); markHeld(s, u, s.cls[op]); if (linger > 0 && (!u.linger || u.linger.f * u.linger.t <= f * linger)) u.linger = { f: f, t: Math.round(linger), op: op }; }
   /** The speed share a unit walks at this tick: the strongest slow on it counts in full, every other source adds SLOW_STACK of its depth (slows do not multiply), never under SLOW_FLOOR. */
   function speedMult(s, u) {
     var fs = ((s.slowNow && s.slowNow[u.id]) || []).map(function (x) { return x.f; });
@@ -1175,8 +1192,8 @@
     s.vulnNow = {}; s.rateNow = {}; s.oneMark = {}; s.tallRate = {};
     s.insts.forEach(function (f) {
       if (s.cls[f] !== 'FIXER' || !acts(s, f)) return; var mk = famOf(s, 'FIXER', 'MARK'), rw = famOf(s, 'FIXER', 'REWIRE');
-      if (mk) { var ms = onStreets(s, within(s, f, famAmt(s, 'MARK', 'AREA', mk.str) + (capA(mk) ? L.CAP.MARK_AREA : 0))), one = capB(mk) ? byDist(s, ctx, ms.filter(shootable))[0] : null; if (one) s.oneMark[f] = one.id; ms.forEach(function (u) { s.vulnNow[u.id] = Math.max(s.vulnNow[u.id] || 1, 1 + (famAmt(s, 'MARK', 'VULN', mk.str) + (u === one ? L.CAP2.MARK_VULN : 0)) / 10); }); }
-      if (rw) { var near = nodesWithin(s.ops[f], famAmt(s, 'REWIRE', 'AREA', rw.str) - 1 + (capA(rw) ? L.CAP.REWIRE_AREA : 0)), next = blockNodes(s.ops[f]); s.insts.forEach(function (j) { if (j === f || !acts(s, j)) return; var bn = blockNodes(s.ops[j]); if (capB(rw) && bn.some(function (n) { return next.indexOf(n) >= 0; })) s.tallRate[j] = 1; if (bn.some(function (n) { return near.indexOf(n) >= 0; })) s.rateNow[j] = Math.max(s.rateNow[j] || 0, (famAmt(s, 'REWIRE', 'RATE', rw.str) + (capB(rw) && bn.some(function (n) { return next.indexOf(n) >= 0; }) ? L.CAP2.REWIRE_RATE : 0)) / 10); }); }
+      if (mk) { var ms = onStreets(s, within(s, f, famAmt(s, 'MARK', 'AREA', mk.str) + (capA(mk) ? L.CAP.MARK_AREA : 0))), one = capB(mk) ? byDist(s, ctx, ms.filter(shootable))[0] : null; if (one) s.oneMark[f] = one.id; ms.forEach(function (u) { s.vulnNow[u.id] = Math.max(s.vulnNow[u.id] || 1, 1 + (famAmt(s, 'MARK', 'VULN', mk.str) + (u === one ? L.CAP2.MARK_VULN : 0)) * dugOf(s, f) / 10); }); }
+      if (rw) { var near = nodesWithin(s.ops[f], famAmt(s, 'REWIRE', 'AREA', rw.str) - 1 + (capA(rw) ? L.CAP.REWIRE_AREA : 0)), next = blockNodes(s.ops[f]); s.insts.forEach(function (j) { if (j === f || !acts(s, j)) return; var bn = blockNodes(s.ops[j]); if (capB(rw) && bn.some(function (n) { return next.indexOf(n) >= 0; })) s.tallRate[j] = 1; if (bn.some(function (n) { return near.indexOf(n) >= 0; })) s.rateNow[j] = Math.max(s.rateNow[j] || 0, (famAmt(s, 'REWIRE', 'RATE', rw.str) + (capB(rw) && bn.some(function (n) { return next.indexOf(n) >= 0; }) ? L.CAP2.REWIRE_RATE : 0)) * dugOf(s, f) / 10); }); }
     });
     if (s.doctrine === 'SUPPORT') s.insts.forEach(function (j) { s.rateNow[j] = (s.rateNow[j] || 0) + L.DOCTRINE.SUPPORT; });
   }
@@ -1427,7 +1444,7 @@
     route: route, routeTicks: routeTicks, liveUnits: liveUnits, foes: foes, shake: shake, lose: lose, chooseFamily: chooseFamily, setupCard: setupCard, deadEnd: deadEnd, liveWire: liveWire, bothFields: bothFields, actTwo: actTwo, extendsBuild: extendsBuild, weakerOf: weakerOf, offerNote: offerNote, standShare: standShare, leaveOf: leaveOf, routBurn: routBurn, riderMorale: riderMorale, discRes: discRes, realUnits: realUnits, segBetween: segBetween, adjacentSegs: adjacentSegs, otherEnd: otherEnd, nid: nid, nrc: nrc, segInfo: segInfo, evPer: evPer, segLen: segLen,
     unitStatus: unitStatus, unconfirmed: unconfirmed, stopSpent: stopSpent, navOf: navOf, shielded: shielded, unitStreets: unitStreets, heldFams: heldFams, onStreets: onStreets, siteHops: siteHops, speedMult: speedMult, forensicsMult: forensicsMult, squadNav: squadNav, newDraft: newDraft, draftTake: draftTake, draftRemove: draftRemove, odds: odds, hrand: hrand, closeSegment: closeSegment, genDistrict: genDistrict,
     stopUnit: stopUnit, hitMorale: hitMorale, reverseUnit: reverseUnit, slowUnit: slowUnit, rout: rout,
-    movesCap: movesCap, movesLeft: movesLeft, signsEarned: signsEarned, stripSign: stripSign, cascade: cascade, passing: passing, heldByOther: heldByOther, burnedLen: burnedLen, drawnSpawns: drawnSpawns, burnStreets: burnStreets, routStreet: routStreet, ridersAt: ridersAt, waveKinds: waveKinds, riderFor: riderFor, prizesOf: prizesOf, marchOn: marchOn, workOn: workOn, workMoves: workMoves, streetWork: streetWork, nearestEntries: nearestEntries, roads: roads, heldFirst: heldFirst, streetsRound: streetsRound, worseText: worseText, leaveText: leaveText, holdText: holdText, exitFrom: exitFrom, leaveShare: leaveShare, arriveEnd: arriveEnd, hitCap: hitCap, shieldable: shieldable, shieldInst: shieldInst, shielding: shielding, CAPSTONE2: CAPSTONE2, capText: capText, capA: capA, capB: capB, stepped: stepped, mustChoose: mustChoose, leave: leave, hold: hold, lockPlan: lockPlan, edgeCost: edgeCost, synOK: synOK, SYN_TEXT: SYN_TEXT };
+    movesCap: movesCap, movesLeft: movesLeft, signsEarned: signsEarned, stripSign: stripSign, cascade: cascade, passing: passing, heldByOther: heldByOther, burnedLen: burnedLen, drawnSpawns: drawnSpawns, burnStreets: burnStreets, routStreet: routStreet, ridersAt: ridersAt, waveKinds: waveKinds, riderFor: riderFor, prizesOf: prizesOf, prizeFor: prizeFor, prizeRanks: prizeRanks, raisePrize: raisePrize, surplusOf: surplusOf, ranksReady: ranksReady, dugOf: dugOf, marchOn: marchOn, workOn: workOn, workMoves: workMoves, streetWork: streetWork, nearestEntries: nearestEntries, roads: roads, heldFirst: heldFirst, streetsRound: streetsRound, worseText: worseText, leaveText: leaveText, holdText: holdText, exitFrom: exitFrom, leaveShare: leaveShare, arriveEnd: arriveEnd, hitCap: hitCap, shieldable: shieldable, shieldInst: shieldInst, shielding: shielding, CAPSTONE2: CAPSTONE2, capText: capText, capA: capA, capB: capB, stepped: stepped, mustChoose: mustChoose, leave: leave, hold: hold, lockPlan: lockPlan, edgeCost: edgeCost, synOK: synOK, SYN_TEXT: SYN_TEXT };
   ['R', 'SITE', 'NB', 'NBC', 'RIVER_ROW'].forEach(function (k) { Object.defineProperty(API, k, { enumerable: true, get: function () { return ({ R: R, SITE: SITE, NB: NB, NBC: NBC, RIVER_ROW: RIVER_ROW })[k]; } }); });
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.RG = API;
 })(typeof window !== 'undefined' ? window : this);
