@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Raid Mock R: Wrong Address</title>
+<style>
+  body { margin: 0; background: #0b0e14; color: #d8dee9; font: 14px/1.35 system-ui, sans-serif; }
+  #wrap { padding: 8px 10px; max-width: 1240px; margin: 0 auto; }
+  #top { display: flex; align-items: center; gap: 12px; height: 34px; } #turn { font-size: 19px; font-weight: 700; width: 82px; }
+  .bar { position: relative; flex: 1; height: 26px; background: #1b2332; border-radius: 4px; overflow: hidden; } .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: #d9a13b; transition: width .3s; } .bar b, .bar span { position: absolute; left: 10px; top: 3px; color: #fff; text-shadow: 0 1px 2px #000; } .bar span { left: auto; right: 10px; }
+  #tick { height: 42px; margin: 4px 0; font-size: 15.5px; line-height: 20px; color: #ffe2ae; overflow: hidden; } #tick.bad { color: #ff9c8f; } #tick.good { color: #9cf0a8; } #tick.cell { color: #d9b8ff; }
+  #story { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 8px; }
+  .card { position: relative; background: #18202f; border: 2px solid #33405a; border-radius: 6px; padding: 4px 6px; height: 82px; overflow: hidden; font-size: 12.5px; } .card .tn { color: #93a2bf; font-size: 11.5px; white-space: nowrap; } .card .v { font-weight: 700; color: #fff; display: flex; align-items: center; gap: 5px; line-height: 1.1; height: 30px; } .card svg { flex: none; } .card small { display: block; line-height: 16px; color: #a5b0c6; white-space: nowrap; }
+  .card.none { border-style: dashed; opacity: .55; } .card.sealed { border-color: #cfd8ea; } .card.dark { opacity: .5; } .card.first { border-color: #ffc46b; } .card.toss { opacity: 1; animation: toss 1.1s ease-out; border-color: #ffc46b; } @keyframes toss { 0% { transform: none; background: #6a4c12; } 60% { transform: rotate(-4deg) translateY(6px); background: #6a4c12; } 100% { transform: none; } }
+  .lie { position: absolute; right: 4px; top: 3px; background: #7a4cc0; color: #fff; border-radius: 3px; font-size: 10.5px; font-weight: 700; padding: 0 4px; }
+  #main { display: flex; gap: 12px; align-items: flex-start; } #left { flex: 1 1 440px; min-width: 0; max-width: 830px; } #side { flex: 0 0 290px; } @media (min-width: 1000px) { #side { flex-basis: 350px; } }
+  #board svg { display: block; background: #1b2434; border-radius: 6px; user-select: none; } svg text { font-family: system-ui, sans-serif; pointer-events: none; } .hit { cursor: pointer; }
+  button { background: #1d2636; color: #d8dee9; border: 1px solid #3a4660; border-radius: 5px; padding: 5px 8px; cursor: pointer; font: inherit; text-align: left; } button:hover { background: #2a3650; } button.on { border-color: #fff; background: #33456a; } button:disabled { opacity: .4; cursor: default; }
+  .ans { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 2px 8px; width: 100%; margin: 4px 0; } .ans b { font-size: 14.5px; } .ans small { grid-column: 2 / 4; color: #a5b0c6; } .ans small b { font-size: inherit; } .ans svg { grid-row: 1 / 3; } .tagT { color: #9cf0a8; font-weight: 700; } .tagL { color: #d0a8ff; font-weight: 700; }
+  .crew { display: grid; grid-template-columns: 1fr 66px 66px; gap: 4px; align-items: center; margin: 3px 0; } .crew button { text-align: center; padding: 4px 2px; } .ev { color: #ffc46b; font-weight: 700; }
+  .go { width: 100%; text-align: center; font-size: 17px; font-weight: 700; background: #24503c; border-color: #4c9a73; margin: 6px 0; } .go:hover { background: #2f6a4f; }
+  h4 { margin: 9px 0 3px; color: #9db4d8; font-size: 13.5px; } .note { color: #a5b0c6; font-size: 12.5px; } small.note { font-size: 11.5px; } .row { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; margin: 3px 0; } .alert { background: #3d3214; border-radius: 4px; padding: 3px 8px; margin: 3px 0; color: #ffdf8e; font-size: 13px; }
+  .pick { background: #16243c; border: 1px solid #5f7fb8; border-radius: 5px; padding: 5px 7px; margin: 4px 0; }
+  #legend { display: flex; flex-wrap: wrap; gap: 3px 12px; margin-top: 6px; font-size: 12px; color: #a5b0c6; } #legend span { display: inline-flex; align-items: center; gap: 3px; }
+  #log { height: 92px; overflow: auto; background: #0e121a; border-radius: 4px; padding: 4px 8px; font-size: 12px; } #log .bad { color: #ff9c8f; } #log .cell { color: #d0a8ff; } #log .event { color: #ffdf8e; } #log .good { color: #9cf0a8; }
+  input { background: #1d2636; color: #d8dee9; border: 1px solid #3a4660; border-radius: 4px; padding: 5px; font: inherit; width: 52px; }
+</style></head><body>
+<div id="wrap"><div id="top"></div><div id="tick"></div><div id="story"></div><div id="main"><div id="left"><div id="board"></div><div id="legend"></div></div><div id="side"></div></div></div>
+<script src="sim.js"></script>
+<script>
+'use strict';
+var S = window.WA, L = S.LEVERS, T = S.TRAITS, W = 760, H = 606;
+var C = { you: '#59e0a0', lit: '#ffe08a', tip: '#8fd0ff', team: '#eef2fa', lie: '#8d5cd8' };
+var G = { s: null, seed: 1, msg: '', kind: '', busy: false, view: null, queue: [], timer: null, hover: null, card: null, act: null, b: -1, team: 0, ch: [], tossed: -1 };
+function $(id) { return document.getElementById(id); }
+function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+function tell(t, kind) { G.msg = t; G.kind = kind || ''; }
+function drop() { G.act = null; G.b = -1; G.team = 0; G.ch = []; G.hover = null; G.card = null; }
+function fresh(seed) {
+  if (G.timer) clearTimeout(G.timer); G.timer = null; G.seed = seed; G.s = S.newRaid(seed); G.busy = false; G.view = null; G.queue = []; G.tossed = -1; drop();
+  tell('The corp knows this district, but not which building is yours. Each turn pick what it hears about you, and keep its teams at the wrong address while the evidence burns.'); draw();
+}
+
+// ---- trait icons, drawn around 0,0 in a 24 by 24 box ----
+function ico(t, v) {
+  var i, h = '';
+  if (t === 0) return '<path d="M0 -12C6 -6 -5 0 1 5S0 12 0 12" stroke="#5aa7d6" stroke-width="4" fill="none"/><rect x="' + (v ? 5 : -12) + '" y="-5" width="7" height="10" fill="#e6ecf8"/>';
+  if (t === 1 || t === 2) v *= 2; // two values: draw them as 1 and 3
+  if (t === 1) { for (i = 0; i < 3; i++) h += '<rect x="-7" y="' + (5 - i * 7) + '" width="14" height="5.5" fill="' + (i <= v ? '#dfe7f5' : 'none') + '" stroke="#6b7a98" stroke-width="' + (i <= v ? 0 : 1) + '"/>'; return h; }
+  if (t === 2) { for (i = 0; i <= v; i++) h += '<path d="M1.5 -9L-4 1.5H-0.5L-2 9L4.5 -2.5H0.8Z" transform="translate(' + ((i - v / 2) * 8) + ' 0)" fill="#ffd84d"/>'; return h; }
+  if (t === 3) return v === 0 ? '<rect x="-11" y="3" width="22" height="5" fill="#8a6a45"/><circle cx="-6" cy="0" r="5" fill="#5fc46a"/><circle cx="1" cy="-3" r="6" fill="#74d97f"/><circle cx="7" cy="0.5" r="4.5" fill="#5fc46a"/>' : v === 1 ? '<rect x="-11" y="5" width="22" height="4" fill="#8d99b3"/><path d="M0 5V-7M-4 5L0 -4L4 5" stroke="#fff" stroke-width="1.8" fill="none"/><path d="M-4 -10a5 5 0 0 0 0 7M4 -10a5 5 0 0 1 0 7M-8 -11.5a8 8 0 0 0 0 10M8 -11.5a8 8 0 0 1 0 10" stroke="#7fd6ff" stroke-width="1.7" fill="none"/>' : '<rect x="-11" y="3" width="22" height="5" fill="#8d99b3"/><rect x="-11" y="-2" width="3" height="5" fill="#8d99b3"/><rect x="8" y="-2" width="3" height="5" fill="#8d99b3"/>';
+  if (t === 4) return v === 0 ? '<path d="M0 -9L10 0H7V9H-7V0H-10Z" fill="#ffb27a"/><rect x="-2.5" y="2" width="5" height="7" fill="#5a3416"/>' : v === 1 ? '<path d="M-8 -3H8L9.5 9H-9.5Z" fill="#ff9ed2"/><path d="M-4 -2V-5a4 4 0 0 1 8 0V-2" stroke="#ff9ed2" stroke-width="2" fill="none"/>' : '<circle r="5.5" fill="none" stroke="#b7c6e2" stroke-width="4"/>' + [0, 60, 120, 180, 240, 300].map(function (a) { return '<rect x="-2" y="-11" width="4" height="5" fill="#b7c6e2" transform="rotate(' + a + ')"/>'; }).join('');
+  return v === 0 ? '<path d="M3 -9A9 9 0 1 0 8 5A7.5 7.5 0 0 1 3 -9Z" fill="#8ea6ff"/>' : '<circle cy="-1" r="6.5" fill="#fff3a0"/><rect x="-3" y="6" width="6" height="4" fill="#b9a24a"/><path d="M0 -12V-9.5M-11 -1H-8.5M8.5 -1H11M-8 -9L-6 -7M8 -9L6 -7" stroke="#fff3a0" stroke-width="1.8"/>';
+}
+function icon(t, v, px) { return '<svg width="' + px + '" height="' + px + '" viewBox="-13 -13 26 26">' + ico(t, v) + '</svg>'; }
+function text(x, y, t, st) { return '<text x="' + x + '" y="' + y + '" text-anchor="middle" ' + (st || '') + '>' + esc(t) + '</text>'; }
+function put(x, y, k, h) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')">' + h + '</g>'; }
+var FLAG = '<path d="M-6 9V-9M-6 -9H8L4 -4.5L8 0H-6" stroke="#fff" stroke-width="2" fill="#8d4fd6"/>', HEART = '<path d="M0 8C-13 -1 -7 -10 0 -4C7 -10 13 -1 0 8Z" fill="#5cc8ff" stroke="#0b2233"/>', STAR = '<path d="M0 -10L9 -1H6V9H-6V-1H-9Z" fill="#59e0a0" stroke="#06261a" stroke-width="1.5"/>';
+
+// ---- the board ----
+function shown() { return G.view || G.s; }
+/** The list to light up: after the answer under the mouse or the chosen one, with a lead left out (its card under the mouse), or as it is. */
+function litList(s) {
+  if (G.view || s.phase !== 'raid') return { list: S.suspects(s) };
+  if (G.card !== null) { var l = s.leads.find(function (x) { return x.t === G.card; }); if (l) return { list: S.suspects(s, l) }; }
+  var v = G.hover !== null ? G.hover : s.ans; if (v === null || !S.lead(s)) return { list: S.suspects(s) }; var p = S.preview(s, v); return { list: p.list, p: p };
+}
+function bx(b) { return S.net(G.s).x[S.door(b)]; } function by(b) { return S.net(G.s).y[S.door(b)] - 64; }
+function guts(b) { return put(0, -30, 1.2, ico(3, b.tr[3])) + '<path d="M-34 -14H34" stroke="#5c6c8c"/>' + put(-18, 3, 1.05, ico(1, b.tr[1])) + put(18, 3, 1.05, ico(2, b.tr[2])) + put(-18, 32, 1.05, ico(4, b.tr[4])) + put(18, 32, 1.05, ico(5, b.tr[5])); }
+function buildingSvg(b, on, act) {
+  var h = '', home = b.kind === 'home', col = home ? C.you : on ? C.lit : '#43506a';
+  h += '<rect x="-39" y="-48" width="78" height="96" rx="5" fill="' + (on ? '#414d6e' : '#1f2839') + '" stroke="' + col + '" stroke-width="' + (home || on ? 3.5 : 1.2) + '"/>';
+  if (b.off) h += '<g opacity="0.15">' + guts(b) + '</g><path d="M-26 -32L26 32M26 -32L-26 32" stroke="#7d8aa5" stroke-width="6" stroke-linecap="round"/>'; else h += '<g opacity="' + (on ? 1 : 0.34) + '">' + guts(b) + '</g>';
+  if (home) h += '<rect x="-24" y="-60" width="48" height="16" rx="3" fill="' + C.you + '"/>' + text(0, -48, 'YOURS', 'font-size="12" font-weight="800" fill="#06261a"');
+  if (b.kind === 'rival') h += put(31, -44, 1.05, FLAG); if (b.kind === 'friend') h += put(30, -44, 1.05, HEART);
+  if (b.dressed.length && !b.off) h += '<circle cx="-31" cy="-42" r="7" fill="' + C.lie + '"/><path d="M-34 -39L-28 -45" stroke="#fff" stroke-width="2.5"/>';
+  if (act) h += '<rect x="-44" y="-53" width="88" height="106" rx="8" fill="none" stroke="' + C.tip + '" stroke-width="2.5" stroke-dasharray="6 4"/>';
+  if (G.b === b.id && !G.view) h += '<rect x="-44" y="-53" width="88" height="106" rx="8" fill="none" stroke="#fff" stroke-width="3"/>';
+  return '<g class="hit" transform="translate(' + bx(b.id) + ' ' + by(b.id) + ')" onmousedown="UI.building(' + b.id + ')"><title>' + esc(words(b)) + '</title>' + h + '</g>';
+}
+function words(b) { return (b.kind === 'home' ? 'Your building: ' : b.kind === 'rival' ? 'A rival corp: ' : b.kind === 'friend' ? 'Friends of the cell: ' : '') + b.tr.map(function (v, t) { return S.said(t, v); }).join(', ') + (b.off ? ' (searched)' : b.dressed.length ? ' (dressed by you)' : ''); }
+function boardSvg() {
+  var s = shown(), n = S.net(s), h = '', r, l, lit = litList(s), mid = (n.x[3] + n.x[4]) / 2;
+  h += '<path d="M' + (mid - 22) + ' 0C' + (mid - 34) + ' 160 ' + (mid - 10) + ' 320 ' + (mid - 24) + ' ' + H + 'H' + (mid + 24) + 'C' + (mid + 36) + ' 320 ' + (mid + 8) + ' 160 ' + (mid + 22) + ' 0Z" fill="#1d4c6e"/>' + text(mid, 30, 'river', 'font-size="13" fill="#7fb6d8"');
+  for (r = 0; r < S.ROWS; r++) {
+    var y = n.y[S.jn(r, 0)]; [[0, 3], [4, 7]].forEach(function (p) { h += '<path d="M' + n.x[p[0]] + ' ' + y + 'H' + n.x[p[1]] + '" stroke="#3a465f" stroke-width="17" stroke-linecap="round"/>'; });
+    if (n.bridges.indexOf(r) >= 0) h += '<path d="M' + n.x[3] + ' ' + y + 'H' + n.x[4] + '" stroke="#6c7a97" stroke-width="20"/><path d="M' + n.x[3] + ' ' + (y - 9) + 'H' + n.x[4] + 'M' + n.x[3] + ' ' + (y + 9) + 'H' + n.x[4] + '" stroke="#a9b7d2" stroke-width="2"/>';
+  }
+  for (l = 0; l < 8; l++) h += '<path d="M' + n.x[l] + ' ' + n.y[S.jn(0, l)] + 'V' + n.y[S.jn(3, l)] + '" stroke="#3a465f" stroke-width="14"/>';
+  var act = {}; if (!G.view && G.act) { if (G.act.type === 'tip' && (G.act.loud || G.team)) S.suspects(s).forEach(function (b) { if (b !== s.home) act[b] = 1; }); if (G.act.type === 'dress') s.b.forEach(function (b) { if (!b.off && b.id !== s.home) act[b.id] = 1; }); }
+  s.b.forEach(function (b) { h += buildingSvg(b, lit.list.indexOf(b.id) >= 0, act[b.id]); });
+  // routes: where each team drives if the turn ends now, with the chosen answer
+  var tm = G.view || s.phase !== 'raid' ? [] : (lit.p || S.preview(s)).teams;
+  tm.forEach(function (q, k) {
+    var o = (k - 0.5) * 5, e = q.path[q.path.length - 1], j; if (q.path.length < 2) return;
+    for (j = 0; j + 1 < q.path.length; j++) { var go = j < S.speed(s) && !q.stop, a = q.path[j], b = q.path[j + 1]; h += '<line x1="' + (n.x[a] + o) + '" y1="' + (n.y[a] + o) + '" x2="' + (n.x[b] + o) + '" y2="' + (n.y[b] + o) + '" stroke="' + (go ? '#ffb14a' : '#c2935a') + '" stroke-width="' + (go ? 5 : 3) + '" stroke-dasharray="' + (go ? 'none' : '2 6') + '" stroke-linecap="round"/>'; }
+    h += '<circle cx="' + (n.x[e] + o) + '" cy="' + (n.y[e] + o) + '" r="6" fill="#ffb14a"/>';
+  });
+  s.teams.forEach(function (q) { h += teamSvg(s, q, n); });
+  return '<svg width="100%" viewBox="0 0 ' + W + ' ' + H + '">' + h + '</svg>';
+}
+function teamPos(s, q, n, node) { var i = node === undefined ? q.n : node, same = s.teams.filter(function (x) { return x.n === i && x.id < q.id; }).length; return [n.x[i] + same * 24, n.y[i] + 2]; }
+function teamSvg(s, q, n) {
+  var p = teamPos(s, q, n), pick = !G.view && G.act && (G.act.type === 'jam' || G.act.type === 'tip' && !G.act.loud && !G.team), at = q.target >= 0 && q.n === S.door(q.target);
+  var h = '<rect x="-15" y="-12" width="30" height="24" rx="5" fill="' + (q.stop ? '#94a1ba' : C.team) + '" stroke="' + (G.team === q.id && !G.view ? '#8fd0ff' : '#0b0e14') + '" stroke-width="' + (G.team === q.id ? 3 : 2) + '"/><circle cx="-6" cy="-1" r="4.5" fill="none" stroke="#26314a" stroke-width="2"/><path d="M-3 2L0 6" stroke="#26314a" stroke-width="2.5"/>' + text(7, 5, q.id, 'font-size="15" font-weight="800" fill="#26314a"');
+  if (q.stop) h += '<circle cx="14" cy="-12" r="8.5" fill="#3b6ea8"/>' + text(14, -8, q.stop, 'font-size="12" font-weight="700" fill="#fff"');
+  if (at) for (var i = 0; i < L.SEARCH; i++) h += '<rect x="' + (i * 14 - L.SEARCH * 7 + 1) + '" y="14" width="12" height="5" rx="2" fill="' + (i < q.search ? '#ffb14a' : '#5a6986') + '"/>';
+  if (pick) h += '<rect x="-20" y="-17" width="40" height="34" rx="8" fill="none" stroke="' + C.tip + '" stroke-width="2.5" stroke-dasharray="5 3"/>';
+  return '<g id="team' + q.id + '" class="hit" style="transform:translate(' + p[0] + 'px,' + p[1] + 'px)" onmousedown="UI.team(' + q.id + ')"><title>' + teamWords(q) + '</title>' + h + '</g>';
+}
+function teamWords(q) { var b = G.s.b[q.target]; return 'Team ' + q.id + (q.stop ? ' stands still for ' + plural(q.stop, 'turn') + '.' : b && b.kind === 'home' ? ' is after your building.' : b ? ' is after a wrong address.' : ' waits until ' + L.SUSPECT_LIMIT + ' suspects or fewer are left.'); }
+
+// ---- the story: what the corp believes ----
+function pips(n) { var h = ''; for (var i = 0; i < L.CHECKED; i++) h += '<i style="display:inline-block;width:7px;height:7px;border-radius:4px;margin-right:2px;background:' + (i < n ? '#cfd8ea' : '#3a4660') + '"></i>'; return h; }
+function storyHtml() {
+  var s = shown(), d = G.view ? null : S.doubt(s), td = G.view ? null : S.lead(s), fade = td && !s.leads.some(function (l) { return l.t === td.t; }) ? S.fading(s) : null;
+  return T.map(function (t, i) {
+    var l = s.leads.find(function (x) { return x.t === i; }), dark = s.dark && s.dark.t === i, burnt = s.burned.indexOf(i) >= 0, toss = G.tossed === i ? ' toss' : '', top = '<div class="tn">' + t.name + '</div>';
+    if (!l) return '<div class="card none' + toss + '">' + top + '<div class="v">' + (toss ? 'Thrown out!' : burnt ? 'Source burned' : s.asked[i] ? 'Forgotten' : 'Not heard') + '</div><small>' + (burnt ? 'tells the truth next' : dark ? 'no power' : '&nbsp;') + '</small><small>' + pips(s.asked[i]) + '</small></div>';
+    var first = d && d.lead.t === i, back = G.view || s.phase !== 'raid' || l.sealed || dark ? -1 : S.suspects(s, l).length - S.suspects(s).length;
+    return '<div class="card' + (l.sealed ? ' sealed' : '') + (dark ? ' dark' : '') + (first ? ' first' : '') + toss + '" onmouseover="UI.card(' + i + ')" onmouseout="UI.card(null)" title="' + (l.sealed ? 'Checked: the corp never doubts or forgets it.' : first ? 'If nothing fits, the corp throws this lead out first: it brings back the most buildings (ties: the newest lead).' : 'Without this lead ' + plural(Math.max(0, back), 'more building') + ' would fit.') + '">' + top + '<div class="v">' + icon(i, l.v, 24) + '<span>' + cap(S.said(i, l.v)) + '</span></div><small>' + (dark ? 'no power: ' + plural(s.dark.left, 'turn') : l.sealed ? '&#128274; checked' : back < 0 ? '' : first ? '<b style="color:#ffc46b">doubted first (+' + back + ')</b>' : '+' + back + ' without it') + '</small><small>' + (l.sealed ? '' : pips(s.asked[i]) + (fade === l ? ' <b style="color:#9db4d8">fades today</b>' : '')) + '</small>' + (l.lie ? '<span class="lie">LIE</span>' : '') + '</div>';
+  }).join('');
+}
+
+// ---- the side panel ----
+function answersHtml(s) {
+  var q = S.lead(s), h = '', tr, old; if (!q) return '<h4>No lead today</h4><div class="note">The corp hears nothing new this turn.</div>'; tr = S.truth(s, q.t); old = s.leads.find(function (l) { return l.t === q.t; });
+  h += '<h4>' + (q.again ? 'The corp asks again: ' : 'The corp asks: ') + T[q.t].name.toLowerCase() + '?</h4>' + (s.asked[q.t] + 1 >= L.CHECKED ? '<div class="note">Third time: it checks. The truth now stands for good.</div>' : '');
+  T[q.t].vals.forEach(function (val, v) {
+    var p = S.preview(s, v), home = p.list.indexOf(s.home) >= 0, lie = v !== tr, n = p.list.length;
+    h += '<button class="ans' + ((s.ans === null ? tr : s.ans) === v ? ' on' : '') + '" onmouseover="UI.hover(' + v + ')" onmouseout="UI.hover(null)" onmousedown="UI.answer(' + v + ')">' + icon(q.t, v, 28) + '<b>' + cap(val) + '</b><span class="' + (lie ? 'tagL">LIE +' + S.lieCost(s, q.t) : 'tagT">TRUTH' + (s.asked[q.t] + 1 >= L.CHECKED ? ', checked' : '')) + '</span><small>' + (old && old.v === v ? 'Same as before. ' : '') +
+      (p.empty ? 'Nothing fits! Throws out ' + p.tossed.map(function (l) { return '"' + S.said(l.t, l.v) + '"' + (l.lie ? ' (lie, +' + L.CAUGHT + ')' : ' (true)'); }).join(', ') + '. ' : '') + plural(n, 'suspect') + (n > L.SUSPECT_LIMIT ? ', teams wait' : '') + (home ? ', <b style="color:#ffb08a">yours too</b>' : ', not yours') + '</small></button>';
+  });
+  return h;
+}
+function crewHtml(s) {
+  var a = G.act, h = '<h4>One crew move (optional)</h4>';
+  S.CREW_ORDER.forEach(function (k, i) {
+    h += '<div class="crew"><span>' + (i + 1) + ' ' + S.CREW[k].name + '<br><small class="note">' + S.CREW[k].hint + '</small></span>' + [false, true].map(function (loud) { var dis = s.crew || k === 'source' && S.whyNot(s, { type: 'source', loud: loud }); return '<button class="' + (a && a.type === k && a.loud === loud ? 'on' : '') + '" title="' + esc(S.crewText(k, loud)) + '"' + (dis ? ' disabled' : '') + ' onmousedown="UI.crew(\'' + k + '\',' + loud + ')">' + (loud ? 'loud' : 'quiet') + ' <span class="ev">+' + S.cost(k, loud) + '</span></button>'; }).join('') + '</div>';
+  });
+  if (s.crew) h += '<div class="note">' + S.CREW[s.crew.type].name + ': done.</div>'; if (!a) return h;
+  h += '<div class="pick"><b>' + S.crewText(a.type, a.loud) + '</b><br>';
+  if (a.type === 'jam') h += 'Click a team on the map.'; else if (a.type === 'tip') h += !a.loud && !G.team ? 'Click the team to send.' : 'Click the suspect to send ' + (a.loud ? 'everyone' : 'team ' + G.team) + ' to.';
+  else if (G.b < 0) h += 'Click a building on the map.';
+  else { T.forEach(function (t, i) { if (t.dress) h += '<div class="row"><span style="width:92px">' + t.name + '</span>' + (S.checked(s, i) ? '<small class="note">checked: too late</small>' : t.vals.map(function (v, k) { return '<button class="' + (G.ch.some(function (x) { return x[0] === i && x[1] === k; }) ? 'on' : '') + '" title="' + v + '"' + (s.b[G.b].tr[i] === k ? ' disabled' : '') + ' onmousedown="UI.change(' + i + ',' + k + ')">' + icon(i, k, 22) + '</button>'; }).join('')) + '</div>'; }); if (a.loud) h += 'Pick 2 changes. '; }
+  return h + ' <button onmousedown="UI.cancel()">Cancel</button></div>';
+}
+function sideHtml() {
+  var s = G.s, h = '';
+  if (s.phase === 'done' && !G.busy) { var r = s.result; h += '<h2 style="margin:8px 0 0">' + (r.kind === 'clean' ? 'You vanish clean' : 'They found you') + '</h2><p>' + (r.kind === 'clean' ? 'All evidence burned on turn ' + r.turns + '. The place is empty when they come.' : r.left + ' evidence left on turn ' + r.turns + '. ' + r.text) + '</p><button class="go" onmousedown="UI.again()">NEW RAID</button>'; }
+  else {
+    S.warned(s).forEach(function (e) { h += '<div class="alert">' + (e.at === s.turn ? 'This turn' : 'In ' + plural(e.at - s.turn, 'turn')) + ': ' + S.eventText(e) + '.</div>'; });
+    s.burned.forEach(function (t) { h += '<div class="alert">This turn a burned source tells the truth: ' + T[t].name.toLowerCase() + '.</div>'; });
+    h += answersHtml(s); if (s.queue.length > 1) h += '<div class="row note">Next it asks: ' + s.queue.slice(1, L.SHOWN).map(function (q) { return T[q.t].name.toLowerCase() + (q.again ? ' (again)' : ''); }).join(', then ') + '</div>';
+    h += crewHtml(s) + '<button class="go" onmousedown="UI.end()">' + (G.busy ? 'SKIP (Space)' : 'END TURN (Space)') + '</button><div class="row"><button onmousedown="UI.undo()"' + (!G.busy && (s.undo || s.ans !== null) ? '' : ' disabled') + '>Undo (Z)</button></div>';
+  }
+  h += '<div id="log">' + s.log.slice(-60).reverse().map(function (l) { return '<div class="' + l.kind + '">' + l.turn + ': ' + esc(l.text) + '</div>'; }).join('') + '</div>';
+  return h + '<div class="row">Seed <input id="seed" value="' + G.seed + '" onchange="UI.seed(this.value)"> <button onmousedown="UI.again()">New raid</button> <button onmousedown="UI.same()">Restart</button></div>';
+}
+function legendHtml() {
+  function own(x, t) { return '<span><svg width="17" height="17" viewBox="-13 -13 26 26">' + x + '</svg>' + t + '</span>'; }
+  return own(FLAG, 'rival corp: searched with ' + L.FEUD_LEADS + '+ leads, all teams stop ' + L.FEUD + ' turns') + own(HEART, 'friends: searched, +' + L.FRIEND + ' evidence') + T.map(function (t, i) { return i ? t.vals.map(function (v, k) { return '<span>' + icon(i, k, 17) + v.replace(/^an? /, '') + '</span>'; }).join('') : ''; }).join('');
+}
+function topHtml() { var s = shown(), n = S.suspects(s).length; return '<div id="turn">Turn ' + (s.turn + 1) + '</div><div class="bar"><i style="width:' + Math.min(100, s.ev) + '%"></i><b>Evidence ' + s.ev + '</b><span>burns ' + L.BURN + ' a turn</span></div><div style="width:215px;font-size:13px">' + plural(n, 'suspect') + (n > L.SUSPECT_LIMIT ? ' (teams wait)' : '') + (S.sure(s) ? ' &middot; <b style="color:#ff9c8f">the corp is sure</b>' : ' &middot; ' + s.leads.filter(function (l) { return l.sealed; }).length + ' of 6 checked') + '</div>'; }
+function tickHtml() { $('tick').className = G.kind; $('tick').innerHTML = esc(G.msg); }
+function drawView() { $('top').innerHTML = topHtml(); tickHtml(); $('story').innerHTML = storyHtml(); $('board').innerHTML = boardSvg(); }
+function draw() { drawView(); $('side').innerHTML = sideHtml(); }
+
+// ---- the corp's turn, one step at a time ----
+var WAIT = { burn: 350, hear: 1200, toss: 2300, event: 1800, stop: 350, search: 500, move: 300, empty: 1200, feud: 2200, found: 1500, clean: 1200 };
+function playNext() {
+  G.timer = null; var r = G.queue.shift(); G.tossed = -1; if (!r) { finishTurn(); return; } tell(r.text, r.kind);
+  if (r.k === 'move') { tickHtml(); drive(r, 1); return; } if (r.k === 'toss') G.tossed = r.t;
+  G.view = r.snap; drawView(); G.timer = setTimeout(playNext, WAIT[r.k]);
+}
+function drive(r, j) {
+  if (j >= r.path.length) { G.view = r.snap; drawView(); G.timer = setTimeout(playNext, WAIT.move); return; }
+  var p = teamPos(G.view, S.team(G.view, r.team), S.net(G.s), r.path[j]), el = $('team' + r.team); if (el) el.setAttribute('style', 'transform:translate(' + p[0] + 'px,' + p[1] + 'px);transition:transform .15s linear'); G.timer = setTimeout(function () { drive(r, j + 1); }, 150);
+}
+function finishTurn() {
+  G.view = null; G.busy = false; G.tossed = -1; drop(); var s = G.s, l = s.log[s.log.length - 1], q = S.lead(s), on = s.teams.filter(function (t) { return t.target === s.home; }).map(function (t) { return t.id; });
+  if (s.phase === 'done') tell(l.text, l.kind); else tell((on.length ? 'Team ' + on.join(' and ') + (on.length > 1 ? ' are' : ' is') + ' after your building! ' : '') + (q ? 'Today the corp asks about ' + T[q.t].name.toLowerCase() + '. What does it hear?' : 'The corp has no lead today.'), on.length ? 'bad' : ''); draw();
+}
+function doCrew(m) { var e = S.crew(G.s, m); if (e) tell(e, 'bad'); else { drop(); tell(G.s.log[G.s.log.length - 1].text, 'cell'); } draw(); }
+function idle() { return !G.busy && G.s.phase === 'raid'; }
+var UI = window.UI = {
+  again: function () { fresh(G.seed + 1); }, same: function () { fresh(G.seed); }, seed: function (v) { fresh(Math.max(1, parseInt(v, 10) || 1)); },
+  hover: function (v) { if (idle()) { G.hover = v; $('board').innerHTML = boardSvg(); } }, card: function (t) { if (idle()) { G.card = t; $('board').innerHTML = boardSvg(); } },
+  answer: function (v) { if (!idle()) return; var e = S.answer(G.s, v); if (e) tell(e, 'bad'); draw(); },
+  crew: function (k, loud) { if (!idle() || G.s.crew) return; var same = G.act && G.act.type === k && G.act.loud === loud; drop(); if (k === 'source') { doCrew({ type: k, loud: loud }); return; } G.act = same ? null : { type: k, loud: loud }; draw(); },
+  team: function (id) { if (!idle()) return; var a = G.act; if (a && a.type === 'jam') { doCrew({ type: 'jam', loud: a.loud, team: id }); return; } if (a && a.type === 'tip' && !a.loud) G.team = id; else tell(teamWords(S.team(G.s, id))); draw(); },
+  building: function (b) {
+    if (!idle()) return; var s = G.s, a = G.act, x = s.b[b], bad;
+    if (a && a.type === 'tip') { if (!a.loud && !G.team) { tell('Click a team first.', 'bad'); draw(); } else doCrew({ type: 'tip', loud: a.loud, team: G.team, b: b }); return; }
+    if (a && a.type === 'dress') { if (b === s.home || x.off) tell(b === s.home ? 'Not your own building: too many eyes on it.' : 'It has been searched already.', 'bad'); else { G.b = b; G.ch = []; } draw(); return; }
+    bad = s.leads.filter(function (l) { return x.tr[l.t] !== l.v; }); tell(cap(words(x)) + '. ' + (x.off ? '' : bad.length ? 'Off the list: not ' + bad.map(function (l) { return S.said(l.t, l.v); }).join(', not ') + '.' : 'On the list.')); draw();
+  },
+  change: function (t, v) { if (!idle() || !G.act || G.b < 0) return; G.ch = G.ch.filter(function (c) { return c[0] !== t; }); G.ch.push([t, v]); if (G.ch.length >= (G.act.loud ? 2 : 1)) doCrew({ type: 'dress', loud: G.act.loud, b: G.b, ch: G.ch }); else draw(); },
+  cancel: function () { drop(); draw(); },
+  undo: function () { if (!idle()) return; if (!S.undo(G.s)) G.s.ans = null; drop(); tell('Taken back.'); draw(); },
+  end: function () { if (G.busy) { if (G.timer) clearTimeout(G.timer); G.queue = []; finishTurn(); return; } if (G.s.phase !== 'raid') return; drop(); G.view = S.clone(G.s); G.busy = true; G.queue = S.endTurn(G.s, true); draw(); playNext(); },
+  state: function () { return G; }
+};
+document.addEventListener('keydown', function (e) {
+  if (e.target && e.target.tagName === 'INPUT') return; var k = e.key.toLowerCase(), s = G.s, q;
+  if (k === ' ' || k === 'enter') { e.preventDefault(); if (G.busy || s.phase === 'raid') UI.end(); return; } if (!idle()) return; q = S.lead(s);
+  if (k === 'z') UI.undo(); else if (k === 'escape') UI.cancel(); else if (k >= '1' && k <= '4') { var c = S.CREW_ORDER[+k - 1]; UI.crew(c, !!(G.act && G.act.type === c && !G.act.loud)); } else { var v = 'qwe'.indexOf(k); if (q && k.length === 1 && v >= 0 && v < T[q.t].vals.length) UI.answer(v); }
+});
+$('legend').innerHTML = legendHtml(); fresh(1);
+</script></body></html>
