@@ -21264,3 +21264,11 @@ Asked after the critics (mean fun 5.8, CRITICS_R1.md) with options A / B / C; re
 leads that fit it build a case, and **a complete frame ends the raid clean**: a second way out besides burning all evidence. The site is still always
 lost, so raids are still not won. The corp remembers: repeating a story strengthens it, contradicting it costs. Raids of 12-16 turns. **Dropped if
 keeping a story still loses to changing it freely.** Spec: MOCKS.md "Mock R round 2".
+### 2026-12-19: Mock Q, Strike and Fade, round 2, built (`tools/proto_web/raid_mock_strikefade/`): calls made while building (Claude; the designer has not ruled on these)
+- **A hunted cell cannot strike.** Spec rules alone left the hunt a help: a chase costs the squads turns. Losing the strike is what makes it a danger.
+- **A squad that was drawn off runs back to its route** (3 streets a turn), after a chase, a search or a fake call. Without it a call was worth 4 turns and the Fixer 55 points.
+- **Each trick fools 2 squads, then is used up,** and no squad falls for the same kind twice.
+- **A search comes only from a squad within 1 street of the burned place, and finds any hot cell within 2 streets.** Searches alone are neutral (7 points for the player on one set, 8 against on the other): they also cost the squad time.
+- **The round 1 "braced" rule is gone;** the second event is always a second column; the corp's wanted file costs double when found.
+- **A strike's label also says when it lets other squads in sooner** (closing a second street opens the first), and the squad list says what the analyst will find on its way.
+- **Feel checks, tuned deals / unseen deals:** turning the hunt off raises look-ahead clean raids by 18 / 20 points (chases alone 23 / 25), and squads are led away in 55% / 47% of raids; look-ahead clean 58% / 48%, greedy 32% / 37%, maze alone burns 64% / 63% (wanted 45-55); raids last 12.4 turns, 27% / 29% of turns have no action (wanted under 20); held-back tricks are worth 10 / 2 points (wanted 8); the Hacker is worth 12 / 7 (wanted 10). Numbers were tuned on the first set only and not touched after the second.

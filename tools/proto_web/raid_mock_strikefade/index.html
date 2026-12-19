@@ -3,10 +3,10 @@
 <style>
   body { margin: 0; background: #0b0e14; color: #d8dee9; font: 14px/1.4 system-ui, sans-serif; }
   #wrap { display: flex; gap: 14px; padding: 10px; align-items: flex-start; }
-  #left { flex: 1 1 420px; min-width: 0; max-width: 820px; } #side { flex: 0 1 400px; min-width: 320px; } @media (max-width: 700px) { #wrap { flex-wrap: wrap; } #side { flex-basis: 100%; } }
-  #top { display: flex; align-items: center; gap: 12px; height: 46px; }
-  #turn { font-size: 20px; font-weight: 700; width: 86px; }
-  .bar { position: relative; flex: 1; height: 26px; background: #1b2332; border-radius: 4px; overflow: hidden; } .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: #d9a13b; transition: width .3s; } .bar b { position: absolute; left: 10px; top: 3px; color: #fff; text-shadow: 0 1px 2px #000; } .bar span { position: absolute; right: 10px; top: 3px; color: #fff; text-shadow: 0 1px 2px #000; }
+  #left { flex: 1 1 420px; min-width: 0; max-width: 820px; } #side { flex: 0 1 400px; min-width: 320px; } @media (max-width: 700px) { #wrap { flex-wrap: wrap; } #side { flex-basis: 100%; } } @media (min-width: 701px) and (max-width: 900px) { #side { flex: 0 0 300px; min-width: 0; } } @media (max-width: 900px) { svg text { font-size: 17px; } }
+  #top { display: flex; align-items: center; gap: 12px; height: 32px; }
+  #turn { font-size: 20px; font-weight: 700; } #top .note { flex: 1; text-align: right; }
+  #files { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 10px 10px 0; } .file { position: relative; overflow: hidden; padding: 5px 8px 6px; line-height: 1.25; } .file i { position: absolute; left: 0; bottom: 0; height: 4px; background: #d9a13b; transition: width .3s; } .file b { font-size: 15px; } .file small { display: block; color: #a5b0c6; } .file em { float: right; font-style: normal; font-weight: 700; font-size: 15px; } .file.on { border-color: #ffb14a; background: #3a2a12; } .file.done { opacity: .45; } .file u { text-decoration: none; color: #0b0e14; background: #eef2fa; border-radius: 3px; padding: 0 4px; font-size: 11px; font-weight: 700; }
   #tick { height: 24px; font-size: 15px; color: #ffd9a0; overflow: hidden; white-space: nowrap; } #tick.bad { color: #ff8f8f; }
   svg { display: block; background: #202a3c; border-radius: 6px; user-select: none; } svg text { font-family: system-ui, sans-serif; pointer-events: none; } .hit { cursor: pointer; }
   button { background: #1d2636; color: #d8dee9; border: 1px solid #3a4660; border-radius: 5px; padding: 6px 10px; cursor: pointer; font: inherit; text-align: left; } button:hover { background: #2a3650; } button.on { border-color: #fff; background: #2c3b58; } button:disabled { opacity: .4; cursor: default; }
@@ -18,6 +18,7 @@
   #log { height: 120px; overflow: auto; background: #0e121a; border-radius: 4px; padding: 4px 8px; font-size: 12.5px; } #log .bad { color: #ff8f8f; } #log .cell { color: #8fe0c0; } #log .event { color: #ffdf8e; } #log .chase { color: #f3a6ff; } #log .good { color: #9cf09c; }
   select, input { background: #1d2636; color: #d8dee9; border: 1px solid #3a4660; border-radius: 4px; padding: 5px; font: inherit; } input { width: 56px; }
 </style></head><body>
+<div id="files"></div>
 <div id="wrap"><div id="left"><div id="top"></div><div id="tick"></div><div id="board"></div></div><div id="side"></div></div>
 <script src="sim.js"></script>
 <script>
@@ -26,10 +27,10 @@ var S = window.SF, L = S.LEVERS, W = 700, H = 620;
 var COL = { GUNNER: '#ff9a5c', SAPPER: '#ffd84d', HACKER: '#5cc8ff', FIXER: '#7ee08a' }, CORP = '#eef2fa', CHASE = '#f06bff', LETTER = { GUNNER: 'G', SAPPER: 'S', HACKER: 'H', FIXER: 'F' };
 var G = { s: null, sel: 0, mode: 'move', tgt: null, to: null, trick: 'closure', playing: null, pa: null, sq: 0, msg: '', bad: false, busy: false, view: null, timer: null, queue: [], seed: 1, map: S.MAP_ORDER[0] };
 function $(id) { return document.getElementById(id); }
-function fresh(seed, map) { G.waiting = null; if (G.timer) clearTimeout(G.timer); G.timer = null; G.seed = seed; G.map = map; G.s = S.newRaid(seed, map); G.sel = 0; G.mode = 'move'; G.trick = 'closure'; G.tgt = G.to = G.playing = G.pa = null; G.sq = 0; G.busy = false; G.view = null; G.msg = 'Place your tricks on the streets, pick 3 plays, then start.'; G.bad = false; draw(); }
+function fresh(seed, map) { G.waiting = null; if (G.timer) clearTimeout(G.timer); G.timer = null; G.seed = seed; G.map = map; G.s = S.newRaid(seed, map); G.sel = 0; G.mode = 'move'; G.trick = 'closure'; G.setting = null; G.tgt = G.to = G.playing = G.pa = null; G.sq = 0; G.busy = false; G.view = null; G.msg = 'Place ' + (S.handLeft(G.s) - L.HELD) + ' tricks on the streets, pick ' + L.PICKS + ' plays, then start.'; G.bad = false; draw(); }
 function tell(e, good) { G.msg = e || good || ''; G.bad = !!e; }
 function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
-function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+var plural = S.plural;
 
 // ---- drawing the board ----
 function X(m, n) { return m.nodes[n].x + 14; } function Y(m, n) { return m.nodes[n].y + 6; }
@@ -56,8 +57,10 @@ function squadSvg(q, p) {
   var left = L.PATIENCE - q.led; for (var i = 0; i < L.PATIENCE; i++) h += '<circle cx="' + (i * 5 - (L.PATIENCE - 1) * 2.5) + '" cy="16" r="2" fill="' + (i < left ? CHASE : '#4a556c') + '"/>';
   return h + '</g>';
 }
+/** A short label on the board. */
+function tag(x, y, t, c) { var w = String(t).length * 4.6; return text(Math.max(w, Math.min(W - w, x)), y, t, 'font-size="12" font-weight="800" fill="' + c + '" stroke="#0b0e14" stroke-width="3" paint-order="stroke"'); }
 function boardSvg() {
-  var s = G.view || G.s, m = S.mapOf(s), plan = s.phase === 'plan', h = '', i, it = !G.view && s.phase === 'raid' ? S.intents(s) : {}, pos = squadPos(s);
+  var s = G.view || G.s, m = S.mapOf(s), plan = s.phase === 'plan', h = '', i, it = !G.view && s.phase === 'raid' ? S.intents(s) : {}, pos = squadPos(s), proj = G.view || s.phase === 'done' ? {} : S.project(s);
   // river, roofs, streets
   var ry = (m.ys[m.river] + m.ys[m.river + 1]) / 2 + 6; h += '<rect x="0" y="' + (ry - 18) + '" width="' + W + '" height="36" fill="#1c4460"/>' + text(W - 34, ry + 5, 'river', 'font-size="12" fill="#6fa3c4"');
   for (i = 0; i < 5; i++) for (var j = 0; j < 5; j++) { if (i === m.river) continue; h += '<rect x="' + (m.xs[j] + 36) + '" y="' + (m.ys[i] + 28) + '" width="' + (m.xs[j + 1] - m.xs[j] - 44) + '" height="' + (m.ys[i + 1] - m.ys[i] - 44) + '" rx="3" fill="#27324a"/>'; }
@@ -73,145 +76,162 @@ function boardSvg() {
   s.dark.forEach(function (d) { d.ns.forEach(function (n) { h += '<circle cx="' + X(m, n) + '" cy="' + Y(m, n) + '" r="27" fill="#05070c" opacity="0.72" stroke="' + COL.HACKER + '" stroke-dasharray="3 4"/>'; }); });
   // routes: every entry while planning, the chosen squad (or the nearest) during the raid
   function route(p, o) { for (var k = 0; k + 1 < p.length; k++) h += line(m, p[k], p[k + 1], 'stroke="#ffb14a" stroke-width="4" stroke-dasharray="2 7" stroke-linecap="round" opacity="' + o + '"'); }
-  if (plan) { var seen = {}; s.due.forEach(function (d) { var k = d.entry + (d.kind === 'TRUCK' ? 'T' : ''); if (seen[k] || (G.sq && G.sq !== d.id)) return; seen[k] = 1; route(S.routeDue(s, d).path, 0.85); }); }
-  else if (!G.view && s.phase === 'raid') { var lead = S.squad(s, G.sq) || s.squads.slice().sort(function (a, b) { return S.routeOf(s, a).turns - S.routeOf(s, b).turns || a.id - b.id; })[0]; if (lead) route(S.routeOf(s, lead).path, 0.7); }
-  // tricks, car fires, shut bridges
-  s.close.forEach(function (e) { var p = mid(m, e); h += '<g' + (plan ? ' class="hit" onmousedown="UI.take(\'closure\',' + e + ')"' : '') + '><title>False closure</title><rect x="' + (p[0] - 16) + '" y="' + (p[1] - 7) + '" width="32" height="14" rx="2" fill="#ffb14a"/><path d="M' + (p[0] - 12) + ' ' + (p[1] + 7) + 'l8 -14h7l-8 14zM' + (p[0] + 3) + ' ' + (p[1] + 7) + 'l8 -14h5v3l-6 11z" fill="#222"/></g>'; });
-  s.lights.forEach(function (n) { h += '<g' + (plan ? ' class="hit" onmousedown="UI.take(\'light\',' + n + ')"' : '') + '><title>Jammed light: holds each squad ' + plural(L.LIGHT_STOP, 'turn') + ', once</title><rect x="' + (X(m, n) + 11) + '" y="' + (Y(m, n) - 34) + '" width="13" height="24" rx="3" fill="#111" stroke="#8a97b0"/><circle cx="' + (X(m, n) + 17.5) + '" cy="' + (Y(m, n) - 27) + '" r="4" fill="#ff6a5a"/><circle cx="' + (X(m, n) + 17.5) + '" cy="' + (Y(m, n) - 17) + '" r="4" fill="#3a3a3a"/></g>'; });
-  s.addr.forEach(function (n) { h += '<g' + (plan ? ' class="hit" onmousedown="UI.take(\'address\',' + n + ')"' : '') + '><title>False address: squads near it check it once</title><path d="M' + (X(m, n) - 18) + ' ' + (Y(m, n) - 10) + 'l-9 -12a9 9 0 1 1 18 0z" fill="#b9a2ff"/>' + text(X(m, n) - 18, Y(m, n) - 19, '?', 'font-size="12" font-weight="700" fill="#221a40"') + '</g>'; });
+  if (plan) { var seen = {}; s.due.forEach(function (d) { var k = d.entry + (d.kind === 'TRUCK' ? 'T' : ''); if (seen[k] || (G.sq && G.sq !== d.id)) return; seen[k] = 1; route(proj[d.id].path, 0.85); }); }
+  else if (!G.view && s.phase === 'raid') { var lead = S.squad(s, G.sq) || s.squads.slice().sort(function (a, b) { return it[a.id].turns - it[b.id].turns || a.id - b.id; })[0]; if (lead) route([lead.n].concat(it[lead.id].path.slice(1), it[lead.id].route.slice(1)), 0.7); }
+  // tricks with the number of squads each still fools, car fires, shut bridges
+  function left(x, y, n) { return tag(x, y, n, '#fff'); }
+  s.close.forEach(function (e) { var p = mid(m, e); h += '<g' + (plan ? ' class="hit" onmousedown="UI.take(\'closure\',' + e + ')"' : '') + '><title>False closure: turns round ' + plural(s.uses['closure' + e], 'more squad') + '</title><rect x="' + (p[0] - 16) + '" y="' + (p[1] - 7) + '" width="32" height="14" rx="2" fill="#ffb14a"/><path d="M' + (p[0] - 12) + ' ' + (p[1] + 7) + 'l8 -14h7l-8 14zM' + (p[0] + 3) + ' ' + (p[1] + 7) + 'l8 -14h5v3l-6 11z" fill="#222"/>' + left(p[0] + 18, p[1] - 8, s.uses['closure' + e]) + '</g>'; });
+  s.lights.forEach(function (n) { h += '<g' + (plan ? ' class="hit" onmousedown="UI.take(\'light\',' + n + ')"' : '') + '><title>Jammed light: holds each squad ' + plural(L.LIGHT_STOP, 'turn') + ', ' + plural(s.uses['light' + n], 'more squad') + '</title><rect x="' + (X(m, n) + 11) + '" y="' + (Y(m, n) - 34) + '" width="13" height="24" rx="3" fill="#111" stroke="#8a97b0"/><circle cx="' + (X(m, n) + 17.5) + '" cy="' + (Y(m, n) - 27) + '" r="4" fill="#ff6a5a"/><circle cx="' + (X(m, n) + 17.5) + '" cy="' + (Y(m, n) - 17) + '" r="4" fill="#3a3a3a"/>' + left(X(m, n) + 29, Y(m, n) - 32, s.uses['light' + n]) + '</g>'; });
+  s.addr.forEach(function (n) { h += '<g' + (plan ? ' class="hit" onmousedown="UI.take(\'address\',' + n + ')"' : '') + '><title>False address: ' + plural(s.uses['address' + n], 'more squad') + ' near it will check it</title><path d="M' + (X(m, n) - 18) + ' ' + (Y(m, n) - 10) + 'l-9 -12a9 9 0 1 1 18 0z" fill="#b9a2ff"/>' + text(X(m, n) - 18, Y(m, n) - 19, '?', 'font-size="12" font-weight="700" fill="#221a40"') + left(X(m, n) - 32, Y(m, n) - 30, s.uses['address' + n]) + '</g>'; });
   s.fires.forEach(function (f) { var p = mid(m, f.e); h += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="13" fill="' + (f.fire ? '#ff7a3c' : '#34507a') + '" stroke="#fff"/>' + text(p[0], p[1] + 5, f.t, 'font-size="14" font-weight="700" fill="#fff"') + text(p[0], p[1] + 26, f.fire ? 'blocked' : 'bridge shut', 'font-size="11" fill="#ffd9a0"'); });
   s.used.forEach(function (e) { if (s.fires.some(function (f) { return f.e === e; })) return; var p = mid(m, e); h += '<g><title>Already blocked once: the corp watches this street</title><path d="M' + (p[0] - 5) + ' ' + (p[1] - 5) + 'l10 10m0 -10l-10 10" stroke="#ffd84d" stroke-width="2.5" opacity="0.7"/></g>'; });
-  s.scenes.forEach(function (c) { h += '<g><title>Strike scene: ' + c.ev + ' evidence</title><path d="M' + (X(m, c.n) - 18) + ' ' + (Y(m, c.n) + 10) + 'l7 12h-14z" fill="#ffe14d" stroke="#5a4a00"/>' + text(X(m, c.n) - 18, Y(m, c.n) + 21, c.ev, 'font-size="9" font-weight="700" fill="#332a00"') + '</g>'; });
+  s.burnt.forEach(function (c) { var x = X(m, c.n), y = Y(m, c.n); h += '<g><title>Burned place: no cell can stop here again. ' + c.ev + ' evidence lies here.</title><circle cx="' + x + '" cy="' + y + '" r="15" fill="#120d0a" stroke="#8a6a4a" stroke-width="3" stroke-dasharray="5 3"/><path d="M' + (x - 6) + ' ' + (y - 6) + 'l12 12m0 -12l-12 12" stroke="#8a6a4a" stroke-width="3"/></g>'; });
   // entries and the site
   s.entries.forEach(function (n) { h += text(X(m, n), Y(m, n) - 22, 'corp enters', 'font-size="12" fill="#c9d3e8"'); });
   h += '<rect x="' + (X(m, s.site) - 17) + '" y="' + (Y(m, s.site) - 17) + '" width="34" height="34" rx="4" transform="rotate(45 ' + X(m, s.site) + ' ' + Y(m, s.site) + ')" fill="#2d7a5c" stroke="#9cf0c8" stroke-width="3"/>' + text(X(m, s.site), Y(m, s.site) + 5, 'SITE', 'font-size="12" font-weight="700" fill="#fff"');
   S.warned(s).forEach(function (e) { var n = 'in ' + (e.at - s.turn), p; if (e.kind === 'BRIDGE') { p = mid(m, e.arg); h += text(p[0], p[1] - 4, 'shuts ' + n, 'font-size="13" font-weight="700" fill="#ffdf8e"'); } if (e.kind === 'COLUMN') h += text(X(m, e.arg) + (e.arg % 6 ? -26 : 26), Y(m, e.arg) - 20, 'column ' + n, 'font-size="13" font-weight="700" fill="#ffdf8e"'); });
   // what each squad does at END TURN
   s.squads.forEach(function (q) {
-    var t = it[q.id]; if (!t) return; var c = t.mode === 'chase' ? CHASE : '#ffb14a', p = pos[q.id];
-    for (var k = 1; k < t.path.length; k++) { var a = k === 1 ? p : [X(m, t.path[k - 1]), Y(m, t.path[k - 1])]; h += arrow(a[0], a[1], X(m, t.path[k]), Y(m, t.path[k]), c, t.mode === 'chase' ? 6 : 4.5); }
-    if (t.adds) { var z = t.path[t.path.length - 1]; h += text(X(m, z), Y(m, z) - 24, '+' + t.adds + ' evidence', 'font-size="13" font-weight="800" fill="#ff8f8f" stroke="#000" stroke-width="3" paint-order="stroke"'); }
-    if (t.catches >= 0) { var e = t.path[t.path.length - 1]; h += text(X(m, e), Y(m, e) + 34, 'CATCHES ' + S.CLASSES[t.catches], 'font-size="13" font-weight="800" fill="#ff8f8f" stroke="#000" stroke-width="3" paint-order="stroke"'); }
+    var t = it[q.id]; if (!t) return; var hunt = t.mode === 'chase' || t.mode === 'search', c = hunt ? CHASE : '#ffb14a', p = pos[q.id];
+    for (var k = 1; k < t.path.length; k++) { var a = k === 1 ? p : [X(m, t.path[k - 1]), Y(m, t.path[k - 1])]; h += arrow(a[0], a[1], X(m, t.path[k]), Y(m, t.path[k]), c, hunt ? 6 : 4.5); }
+    if (t.mode === 'search') { var w = t.path[t.path.length - 1]; h += tag(X(m, w), Y(m, w) - 22, S.qname(q) + ' searches', CHASE); }
+    if (t.adds) { var z = t.path[t.path.length - 1]; h += tag(X(m, z), Y(m, z) - 36, '+' + t.adds + ' evidence', '#ff8f8f'); }
+    if (t.catches >= 0) { var e = t.path[t.path.length - 1]; h += tag(X(m, e), Y(m, e) + 34, 'CATCHES ' + S.CLASSES[t.catches], '#ff8f8f'); }
   });
+  // who saw a cell go into its courtyard, or has its trail
+  s.cells.forEach(function (c) { if (c.out || !c.hot) return; s.squads.forEach(function (q) { if (!((c.known | c.trail) & (1 << q.id)) || q.led >= L.PATIENCE) return; var a = pos[q.id]; h += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + X(m, c.n) + '" y2="' + Y(m, c.n) + '" stroke="' + CHASE + '" stroke-width="2" stroke-dasharray="3 5"/>' + tag((a[0] + X(m, c.n)) / 2, (a[1] + Y(m, c.n)) / 2, c.known & (1 << q.id) ? 'saw it' : 'has its trail', CHASE); }); });
   // cells, squads
   s.decoys.forEach(function (d) { h += '<circle cx="' + X(m, d.n) + '" cy="' + Y(m, d.n) + '" r="13" fill="none" stroke="' + CHASE + '" stroke-width="3" stroke-dasharray="4 3"/>' + text(X(m, d.n), Y(m, d.n) + 4, 'decoy', 'font-size="11" fill="#fff"'); });
   s.cells.forEach(function (c, k) {
     if (c.out) return; var share = s.squads.some(function (q) { return q.n === c.n; }), stack = s.cells.filter(function (x, z) { return z < k && !x.out && x.n === c.n; }).length, x = X(m, c.n) + (share ? 24 : 0) + stack * 9, y = Y(m, c.n) + (share ? 18 : 0) + stack * 9, on = G.sel === k && !G.view;
-    h += '<g class="hit" onmousedown="UI.cell(' + k + ')">' + (c.hot ? '<circle cx="' + x + '" cy="' + y + '" r="18" fill="' + CHASE + '" opacity="0.35"/>' : '') + '<circle cx="' + x + '" cy="' + y + '" r="12" fill="' + (c.acted ? '#1a2233' : COL[c.cls]) + '" stroke="' + (on ? '#fff' : c.hot ? CHASE : COL[c.cls]) + '" stroke-width="' + (on ? 4 : 2.5) + '"/>' + text(x, y + 5, LETTER[c.cls], 'font-size="14" font-weight="800" fill="' + (c.acted ? COL[c.cls] : '#10151f') + '"') + (c.hot ? text(x, y - 21, 'HOT ' + c.hot, 'font-size="11" font-weight="800" fill="' + CHASE + '" stroke="#000" stroke-width="3" paint-order="stroke"') : '') + '</g>';
+    h += '<g class="hit" onmousedown="UI.cell(' + k + ')">' + (c.hot ? '<circle cx="' + x + '" cy="' + y + '" r="18" fill="' + CHASE + '" opacity="0.35"/>' : '') + '<circle cx="' + x + '" cy="' + y + '" r="12" fill="' + (c.acted ? '#1a2233' : COL[c.cls]) + '" stroke="' + (on ? '#fff' : c.hot ? CHASE : COL[c.cls]) + '" stroke-width="' + (on ? 4 : 2.5) + '"/>' + text(x, y + 5, LETTER[c.cls], 'font-size="14" font-weight="800" fill="' + (c.acted ? COL[c.cls] : '#10151f') + '"') + (c.hot ? tag(x, y - 18, S.hunted(s, k) ? 'HUNTED' : 'HOT ' + c.hot, CHASE) : '') + '</g>';
   });
   s.squads.forEach(function (q) { h += squadSvg(q, pos[q.id]); });
   if (!G.view) h += marks(s, m);
   return '<svg width="100%" viewBox="0 0 ' + W + ' ' + H + '">' + h + '</svg>';
 }
 function ring(m, n, c, fn, label) { return '<g class="hit" onmousedown="' + fn + '"><circle cx="' + X(m, n) + '" cy="' + Y(m, n) + '" r="17" fill="' + c + '" fill-opacity="0.16" stroke="' + c + '" stroke-width="2.5"/>' + (label ? text(X(m, n), Y(m, n) + 31, label, 'font-size="11" font-weight="700" fill="' + c + '" stroke="#0b0e14" stroke-width="3" paint-order="stroke"') : '') + '</g>'; }
-function bar(m, e, c, fn) { var a = m.edges[e], p = mid(m, e); return '<g class="hit" onmousedown="' + fn + '">' + line(m, a.a, a.b, 'stroke="' + c + '" stroke-width="20" opacity="0.18"') + '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="9" fill="' + c + '" fill-opacity="0.35" stroke="' + c + '" stroke-width="2"/></g>'; }
-/** What the corp would do to the selected cell if it ended there: the corp's shown next move on a copy. */
-function afterOrder(fn) { var c = S.clone(G.s); if (fn(c)) return ''; var it = S.intents(c), n = 0, got = false; Object.keys(it).forEach(function (k) { if (it[k].catches === G.sel) got = true; if (it[k].mode === 'chase' && it[k].cell === G.sel) n++; }); return got ? 'caught' : n ? n + ' chase' + (n === 1 ? 's' : '') : c.cells[G.sel].hot ? 'unseen' : ''; }
+function bar(m, e, c, fn, label) { var a = m.edges[e], p = mid(m, e); return '<g class="hit" onmousedown="' + fn + '">' + line(m, a.a, a.b, 'stroke="' + c + '" stroke-width="20" opacity="0.18"') + '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="9" fill="' + c + '" fill-opacity="0.35" stroke="' + c + '" stroke-width="2"/>' + (label ? tag(p[0], p[1] - 13, label, c) : '') + '</g>'; }
 function tone(t) { return t === 'caught' ? '#ff7a7a' : t === 'unseen' || !t ? '#7dffc0' : CHASE; }
+/** Where a trick can go. */
+function trickMarks(s, m, kind) { var h = ''; if (kind === 'closure') m.edges.forEach(function (e) { if (!S.whyTrick(s, kind, e.i)) h += bar(m, e.i, '#c9d8ff', 'UI.put(' + e.i + ')'); }); else if (kind) m.nodes.forEach(function (n) { if (!S.whyTrick(s, kind, n.id)) h += ring(m, n.id, '#c9d8ff', 'UI.put(' + n.id + ')'); }); return h; }
 /** The places the player can click now. */
 function marks(s, m) {
   var h = '', i = G.sel, c = s.cells[i];
   if (s.phase === 'plan') {
     if (G.trick === 'post') { m.nodes.forEach(function (n) { if (n.id !== s.site && s.entries.indexOf(n.id) < 0 && !s.cells.some(function (x) { return x.n === n.id; })) h += ring(m, n.id, '#7dffc0', 'UI.post(' + n.id + ')'); }); return h; }
-    if (G.trick === 'closure') m.edges.forEach(function (e) { if (!S.whyTrick(s, 'closure', e.i)) h += bar(m, e.i, '#c9d8ff', 'UI.put(' + e.i + ')'); });
-    else if (G.trick) m.nodes.forEach(function (n) { if (!S.whyTrick(s, G.trick, n.id)) h += ring(m, n.id, '#c9d8ff', 'UI.put(' + n.id + ')'); }); return h;
+    return trickMarks(s, m, G.trick);
   }
   if (s.phase !== 'raid') return h;
+  if (G.setting) return trickMarks(s, m, G.setting);
   if (G.playing) {
     var p = G.playing; if (p === 'SWAP' || p === 'RUN' && G.pa === null) s.cells.forEach(function (x, k) { if (!x.out && k !== G.pa) h += ring(m, x.n, '#fff3a0', 'UI.playAt(' + k + ')', S.cname(x)); });
     else if (p === 'RUN') m.nodes.forEach(function (n) { if (!S.whyPlay(s, p, G.pa, n.id)) h += ring(m, n.id, '#fff3a0', 'UI.playAt(' + n.id + ')'); });
-    else if (p === 'WIPE') s.scenes.forEach(function (x, k) { h += ring(m, x.n, '#fff3a0', 'UI.playAt(' + k + ')', 'wipe ' + Math.min(L.WIPE, x.ev)); });
+    else if (p === 'WIPE') s.burnt.forEach(function (x, k) { h += ring(m, x.n, '#fff3a0', 'UI.playAt(' + k + ')', 'clean up'); });
     else if (p === 'CLOSE') m.edges.forEach(function (e) { if (!S.whyPlay(s, p, e.i)) h += bar(m, e.i, '#fff3a0', 'UI.playAt(' + e.i + ')'); });
     else m.nodes.forEach(function (n) { if (!S.whyPlay(s, p, n.id)) h += ring(m, n.id, '#fff3a0', 'UI.playAt(' + n.id + ')'); }); return h;
   }
   if (S.freeCell(s, i)) return h;
-  if (G.mode === 'move') { S.movesOf(s, i).forEach(function (n) { var t = c.hot ? afterOrder(function (x) { return S.doMove(x, i, n); }) : ''; h += ring(m, n, tone(t), 'UI.go(' + n + ')', t); }); return h; }
+  if (G.mode === 'move') { S.movesOf(s, i).forEach(function (n) { var t = c.hot ? S.after(s, i, function (x) { return S.doMove(x, i, n); }) : ''; h += ring(m, n, tone(t), 'UI.go(' + n + ')', t); }); return h; }
   var loud = G.mode === 'loud';
-  if (G.tgt === null) S.targets(s, i, loud).forEach(function (t) { var fn = 'UI.aim(' + t + ')', sqd = c.cls === 'FIXER' || c.cls === 'GUNNER'; h += c.cls === 'SAPPER' ? bar(m, t, COL.SAPPER, fn) : ring(m, sqd ? S.squad(s, t).n : t, COL[c.cls], fn, sqd ? (loud ? 'all here' : S.qname(S.squad(s, t))) : ''); });
-  else if (c.cls === 'FIXER' && G.to === null) S.callSpots(s, S.squad(s, G.tgt), loud).forEach(function (n) { h += ring(m, n, COL.FIXER, 'UI.call(' + n + ')', 'send here'); });
-  else S.fadesOf(s, i).forEach(function (n) { var t = afterOrder(function (x) { return S.doStrike(x, i, G.tgt, loud, n, G.to === null ? undefined : G.to); }); h += ring(m, n, tone(t), 'UI.fade(' + n + ')', t); });
+  if (G.tgt === null) S.targets(s, i, loud).forEach(function (t) { var fn = 'UI.aim(' + t + ')', sqd = c.cls === 'FIXER' || c.cls === 'GUNNER'; h += sqd ? ring(m, S.squad(s, t).n, COL[c.cls], fn, (loud ? '' : S.qname(S.squad(s, t)) + ': ') + S.effect(s, i, t, loud)) : c.cls === 'HACKER' ? ring(m, t, COL.HACKER, fn, S.effect(s, i, t, loud)) : bar(m, t, COL.SAPPER, fn, S.effect(s, i, t, loud)); });
+  else if (c.cls === 'FIXER' && G.to === null) S.callSpots(s, S.squad(s, G.tgt), loud).forEach(function (n) { h += ring(m, n, COL.FIXER, 'UI.call(' + n + ')', S.effect(s, i, G.tgt, loud, n)); });
+  else S.fadesOf(s, i).forEach(function (n) { var t = S.after(s, i, function (x) { return S.doStrike(x, i, G.tgt, loud, n, G.to === null ? undefined : G.to); }); h += ring(m, n, tone(t), 'UI.fade(' + n + ')', t); });
   return h;
 }
 
 // ---- the side panel ----
+var TRICK = { closure: ['False closure', 'Squads go round it, if that is at most ' + L.CLOSURE_DETOUR + ' streets longer. Your cells cannot pass either.'], light: ['Jammed light', 'Holds a squad ' + plural(L.LIGHT_STOP, 'turn') + '.'], address: ['False address', 'Squads one street away check it first.'] };
 function step() {
   var s = G.s, c = s.cells[G.sel]; if (s.phase !== 'raid') return ''; if (G.playing) return S.PLAYS[G.playing].text + ' ' + (G.playing === 'RUN' && G.pa !== null ? 'Click where it goes.' : 'Click the board.');
-  if (S.freeCell(s, G.sel)) return S.freeCell(s, G.sel); if (G.mode === 'move') return 'Click a ring to move the ' + S.cname(c) + '.';
-  if (G.tgt === null) return S.targets(s, G.sel, G.mode === 'loud').length ? 'Click a target.' : 'No target in reach. Move closer.'; if (c.cls === 'FIXER' && G.to === null) return 'Click where the call sends it.'; return 'Click where the ' + S.cname(c) + ' fades to.';
+  if (G.setting) return 'Click where the trick goes.'; if (S.freeCell(s, G.sel)) return S.freeCell(s, G.sel); if (G.mode === 'move') return 'Click a ring to move the ' + S.cname(c) + '.';
+  if (G.tgt === null) return S.targets(s, G.sel, G.mode === 'loud').length ? 'Click a target.' : S.hunted(s, G.sel) ? 'Hunted: it cannot strike. Run, hide, or get help.' : S.isBurnt(s, c.n) ? 'This place is burned. Move first.' : 'No target in reach. Move closer.'; if (c.cls === 'FIXER' && G.to === null) return 'Click where the call sends it.'; return 'Click where the ' + S.cname(c) + ' fades to.';
 }
 function sideHtml() {
-  var s = G.s, m = S.mapOf(s), h = '';
+  var s = G.s, h = '', pr = s.phase === 'plan' ? S.project(s) : null, it = S.intents(s);
   h += '<div class="row"><select id="map" onchange="UI.map(this.value)">' + S.MAP_ORDER.map(function (k) { return '<option value="' + k + '"' + (k === G.map ? ' selected' : '') + '>' + S.MAPS[k].name + '</option>'; }).join('') + '</select> seed <input id="seed" value="' + G.seed + '" onchange="UI.seed(this.value)"> <button onmousedown="UI.again()">New raid</button> <button onmousedown="UI.same()">Same raid</button></div>';
   if (s.phase === 'plan') {
-    h += '<h4>Quiet tricks: they leave no evidence. Click one on the board to take it back.</h4>';
-    [['closure', 'False closure', 'Squads go round it, if that is at most ' + L.CLOSURE_DETOUR + ' streets longer.', s.close.length], ['light', 'Jammed light', 'Holds each squad ' + plural(L.LIGHT_STOP, 'turn') + ', once.', s.lights.length], ['address', 'False address', 'Squads one street away check it first, once.', s.addr.length]].forEach(function (t) { h += '<button class="ord' + (G.trick === t[0] ? ' on' : '') + '" onmousedown="UI.trick(\'' + t[0] + '\')"><span class="ev">' + (L.TRICKS[t[0]] - t[3]) + ' left</span><b>' + t[1] + '</b><br><small>' + t[2] + '</small></button>'; });
+    h += '<h4>Quiet tricks: place ' + Math.max(0, S.handLeft(s) - L.HELD) + ' now, keep ' + L.HELD + ' for the raid. Click one on the board to take it back.</h4>';
+    Object.keys(TRICK).forEach(function (k) { h += '<button class="ord' + (G.trick === k ? ' on' : '') + '" onmousedown="UI.trick(\'' + k + '\')"><span class="ev">' + s.hand[k] + ' left</span><b>' + TRICK[k][0] + '</b><br><small>' + TRICK[k][1] + '</small></button>'; });
+    h += '<div class="note">Each trick fools ' + L.FOOLS + ' squads (the number on it). No squad falls for the same kind twice.</div>';
     h += '<h4>Where your cells start</h4><div class="cells">' + s.cells.map(function (c, i) { return '<button class="' + (G.trick === 'post' && G.sel === i ? 'on' : '') + '" style="color:' + COL[c.cls] + '" onmousedown="UI.startAt(' + i + ')">' + S.cname(c) + '</button>'; }).join('') + '</div>';
     h += '<h4>Plays: pick ' + L.PICKS + ', each works once (' + s.picks.length + ' picked)</h4><div class="row">' + S.PLAY_ORDER.map(function (p) { return '<button class="' + (s.picks.indexOf(p) >= 0 ? 'on' : '') + '" title="' + S.PLAYS[p].text + '" onmousedown="UI.pick(\'' + p + '\')">' + S.PLAYS[p].name + '</button>'; }).join('') + '</div>';
-    h += '<h4>The corp, and the length of each route</h4>' + s.due.map(function (d) { return '<div class="sq' + (G.sq === d.id ? ' on' : '') + '" title="' + S.KINDS[d.kind] + '" onmousedown="UI.squad(' + d.id + ')"><span>' + S.qname(d) + ', turn ' + (d.at + 1) + '</span><span>' + plural(S.routeDue(s, d).turns, 'turn') + ' to the site</span></div>'; }).join('');
+    h += '<h4>The corp, and the turn each would reach the site</h4>' + s.due.map(function (d) { return '<div class="sq' + (G.sq === d.id ? ' on' : '') + '" title="' + S.KINDS[d.kind] + '" onmousedown="UI.squad(' + d.id + ')"><span>' + S.qname(d) + ', from turn ' + (d.at + 1) + '</span><span>turn ' + pr[d.id].turns + '</span></div>'; }).join('');
     var ks = {}; s.due.forEach(function (d) { ks[d.kind] = 1; }); h += '<div class="note">' + Object.keys(ks).map(function (k) { return S.KN[k] + ': ' + S.KINDS[k]; }).join('<br>') + '</div>';
-    return h + '<button class="go" onmousedown="UI.start()"' + (s.picks.length < L.PICKS ? ' disabled' : '') + '>START THE RAID</button>';
+    return h + '<button class="go" onmousedown="UI.start()"' + (S.whyStart(s) ? ' disabled' : '') + '>' + (S.whyStart(s) ? S.whyStart(s) : 'START THE RAID') + '</button>';
   }
   if (s.phase === 'done' && !G.busy) {
-    var r = s.result; h += '<h2 style="margin:10px 0 0">' + (r.kind === 'clean' ? 'Vanished clean' : 'The site falls') + '</h2><p>' + (r.kind === 'clean' ? 'All evidence burned on turn ' + r.turns + '.' : r.left + ' evidence left on turn ' + r.turns + '. ' + r.text) + (r.caught ? ' ' + plural(r.caught, 'cell') + ' identified.' : '') + '</p><button class="go" onmousedown="UI.again()">NEW RAID</button>';
+    var r = s.result; h += '<h2 style="margin:10px 0 0">' + (r.kind === 'clean' ? 'Vanished clean' : 'The site falls') + '</h2><p>' + (r.kind === 'clean' ? 'All five files burned by turn ' + r.turns + '.' : 'On turn ' + r.turns + ' the corp finds:') + '</p>' + r.penalties.map(function (p) { return '<div class="alert"><b>' + S.FILES[p.file].name + '</b>' + (p.wanted ? ' (wanted)' : '') + ': ' + p.text + '</div>'; }).join('') + '<p>' + (r.caught ? ' ' + plural(r.caught, 'cell') + ' identified.' : '') + '</p><button class="go" onmousedown="UI.again()">NEW RAID</button>';
   } else {
     S.warned(s).forEach(function (e) { h += '<div class="alert">In ' + plural(e.at - s.turn, 'turn') + ': ' + S.eventText(e) + '.</div>'; }); if (s.curfew) h += '<div class="alert">Curfew: squads see twice as far (' + plural(s.curfew, 'turn') + ' left).</div>';
     var c = s.cells[G.sel], q = 'quiet', can = !S.freeCell(s, G.sel) && !G.busy;
-    h += '<div class="cells">' + s.cells.map(function (x, i) { return '<button class="' + (G.sel === i ? 'on' : '') + '" style="color:' + (x.out ? '#667' : COL[x.cls]) + '" onmousedown="UI.cell(' + i + ')">' + (i + 1) + ' ' + S.cname(x) + '<br><small class="note">' + (x.out ? 'identified' : x.acted ? (x.order === 'low' ? 'lies low' : x.order === 'move' ? 'moved' : 'struck') : x.hot ? 'hot ' + x.hot : 'ready') + '</small></button>'; }).join('') + '</div>';
-    var dis = can ? '' : ' disabled'; function ord(md, key, name, ev, txt) { return '<button class="ord' + (G.mode === md && !G.playing && can ? ' on' : '') + '"' + dis + ' onmousedown="UI.mode(\'' + md + '\')"><span class="ev">+' + ev + '</span><b>' + name + ' (' + key + ')</b><br><small>' + txt + '</small></button>'; }
-    h += ord('move', 'M', 'Move', 0, 'Go up to ' + L.MOVE + ' streets or alleys.') + ord('quiet', 'Q', 'Strike quiet', L.LEAVES.quiet, S.strikeText(c.cls, false)) + ord('loud', 'L', 'Strike loud', L.LEAVES.loud, S.strikeText(c.cls, true)) + ord('low', 'W', 'Lie low', 0, 'Stay put. A hot cell nobody is after goes cold. Cells with no order do this.');
+    h += '<div class="cells">' + s.cells.map(function (x, i) { return '<button class="' + (G.sel === i ? 'on' : '') + '" style="color:' + (x.out ? '#667' : COL[x.cls]) + '" onmousedown="UI.cell(' + i + ')">' + (i + 1) + ' ' + S.cname(x) + '<br><small class="note">' + (x.out ? 'identified' : x.acted ? (x.order === 'low' ? 'lies low' : x.order === 'move' ? 'moved' : 'struck') : S.hunted(s, i) ? 'hunted' : x.hot ? 'hot ' + x.hot : 'ready') + '</small></button>'; }).join('') + '</div>';
+    var dis = can ? '' : ' disabled'; function ord(md, key, name, ev, txt) { var off = dis || ((md === 'quiet' || md === 'loud') && (S.hunted(s, G.sel) || S.isBurnt(s, c.n)) ? ' disabled' : ''); return '<button class="ord' + (G.mode === md && !G.playing && !G.setting && can ? ' on' : '') + '"' + off + ' onmousedown="UI.mode(\'' + md + '\')"><span class="ev">' + (ev ? '+' + ev : '') + '</span><b>' + name + ' (' + key + ')</b><br><small>' + txt + '</small></button>'; }
+    h += ord('move', 'M', 'Move', 0, 'Go up to ' + L.MOVE + ' streets or alleys.') + ord('quiet', 'Q', 'Strike quiet', L.LEAVES.quiet, S.strikeText(c.cls, false)) + ord('loud', 'L', 'Strike loud', L.LEAVES.loud, S.strikeText(c.cls, true)) + ord('low', 'W', 'Lie low', 0, 'Stay put. A hot cell goes cold if no squad knows of it or stands beside it.');
     h += '<div class="note" style="min-height:20px">' + step() + '</div>';
+    if (S.handLeft(s)) h += '<div class="row">' + Object.keys(TRICK).filter(function (k) { return s.hand[k]; }).map(function (k) { return '<button class="' + (G.setting === k ? 'on' : '') + '" title="' + TRICK[k][1] + '"' + (s.tricked || G.busy ? ' disabled' : '') + ' onmousedown="UI.set(\'' + k + '\')">' + TRICK[k][0] + ' (' + s.hand[k] + ')</button>'; }).join('') + '<span class="note">one a turn</span></div>';
     h += '<div class="row">' + s.plays.map(function (p) { return '<button class="' + (G.playing === p ? 'on' : '') + '" title="' + S.PLAYS[p].text + '"' + (s.played || G.busy ? ' disabled' : '') + ' onmousedown="UI.play(\'' + p + '\')">' + S.PLAYS[p].name + '</button>'; }).join('') + '<button onmousedown="UI.undo()"' + (s.undo.length && !G.busy ? '' : ' disabled') + '>Undo (Z)</button></div>';
     h += '<button class="go" onmousedown="UI.end()">END TURN (Space)</button><button class="go wait" onmousedown="UI.wait()"' + (G.busy ? ' disabled' : '') + '>WAIT until something changes (X)</button>';
-    h += '<h4>Squads, and turns to the site if left alone</h4>' + s.squads.map(function (x) { var w = Object.keys(S.BIT).filter(function (k) { return x.wary & S.BIT[k]; }).map(function (k) { return LETTER[k]; }); return '<div class="sq' + (G.sq === x.id ? ' on' : '') + '" title="' + S.KINDS[x.kind] + '" onmousedown="UI.squad(' + x.id + ')"><span>' + S.qname(x) + (w.length ? ' <small class="note">wary of ' + w.join(' ') + '</small>' : '') + (x.steady ? ' <small class="note">braced</small>' : '') + '</span><span>' + S.routeOf(s, x).turns + '</span></div>'; }).join('') + s.due.map(function (d) { return '<div class="sq note" title="' + S.KINDS[d.kind] + '"><span>' + S.qname(d) + ', arrives turn ' + (d.at + 1) + '</span><span></span></div>'; }).join('');
+    h += '<h4>Squads, and turns to the site</h4>' + s.squads.map(function (x) { var w = Object.keys(S.BIT).filter(function (k) { return x.wary & S.BIT[k]; }).map(function (k) { return S.cname({ cls: k }); }), t = it[x.id] || {}; return '<div class="sq' + (G.sq === x.id ? ' on' : '') + '" title="' + S.KINDS[x.kind] + '" onmousedown="UI.squad(' + x.id + ')"><span>' + S.qname(x) + (w.length ? ' <small class="note">knows the ' + w.join(' and ') + ' trick</small>' : '') + (t.finds ? ' <small class="note">finds ' + t.finds + ' on its way</small>' : '') + (t.mode === 'chase' || t.mode === 'search' ? ' <small style="color:' + CHASE + '">' + (t.mode === 'chase' ? 'chases' : 'searches') + '</small>' : '') + '</span><span>' + (t.turns || '') + '</span></div>'; }).join('') + s.due.map(function (d) { return '<div class="sq note" title="' + S.KINDS[d.kind] + '"><span>' + S.qname(d) + ', arrives turn ' + (d.at + 1) + '</span><span></span></div>'; }).join('');
   }
-  var k = S.squad(s, G.sq); if (k) h += '<div class="note">' + S.qname(k) + ': ' + S.KINDS[k.kind] + ' Will still chase for ' + plural(Math.max(0, L.PATIENCE - k.led), 'turn') + ' (pink dots).' + (k.steady ? ' Braced: cannot be stopped until it takes a step.' : '') + '</div>';
+  var k = S.squad(s, G.sq); if (k) h += '<div class="note">' + S.qname(k) + ': ' + S.KINDS[k.kind] + ' Will still chase for ' + plural(Math.max(0, L.PATIENCE - k.led), 'turn') + ' (pink dots).' + '</div>';
   return h + '<h4>Log</h4><div id="log">' + s.log.slice(-40).reverse().map(function (l) { return '<div class="' + l.kind + '">' + l.turn + ': ' + esc(l.text) + '</div>'; }).join('') + '</div>';
 }
-function topHtml() { var s = G.view || G.s; return '<div id="turn">Turn ' + (s.turn + 1) + '</div><div class="bar"><i style="width:' + Math.min(100, s.ev) + '%"></i><b>Evidence ' + s.ev + '</b><span>burns ' + L.BURN + ' a turn</span></div>'; }
-function draw() { $('top').innerHTML = topHtml(); $('tick').className = G.bad ? 'bad' : ''; $('tick').innerHTML = esc(G.msg); $('board').innerHTML = boardSvg(); if (!G.view) $('side').innerHTML = sideHtml(); }
+function topHtml() { var s = G.view || G.s; return '<div id="turn">Turn ' + (s.turn + 1) + '</div><div class="note">' + S.total(s) + ' evidence left. ' + L.BURN + ' burns a turn.</div>'; }
+/** The file row: which file burns, which one the corp wants, and what each costs if it is found. */
+function filesHtml() {
+  var s = G.view || G.s, now = S.burning(s); return S.FILES.map(function (f, i) { var v = s.left[i], on = i === now && v > 0; return '<button class="file' + (on ? ' on' : '') + (v ? '' : ' done') + '"' + (v && !G.busy && s.phase !== 'done' ? '' : ' disabled') + ' onmousedown="UI.file(' + i + ')"><em>' + (v || 'burned') + '</em><b>' + f.name + '</b> ' + (s.want === i ? '<u>CORP WANTS</u>' : '') + (on ? '<small style="color:#ffb14a">burning now</small>' : '<small>' + (v ? 'click to burn' : '') + '</small>') + '<small>' + (s.want === i ? f.more : f.text) + '</small><i style="width:' + Math.min(100, 100 * v / s.size[i]) + '%"></i></button>'; }).join('');
+}
+function head() { $('top').innerHTML = topHtml(); $('files').innerHTML = filesHtml(); }
+function draw() { head(); $('tick').className = G.bad ? 'bad' : ''; $('tick').innerHTML = esc(G.msg); $('board').innerHTML = boardSvg(); if (!G.view) $('side').innerHTML = sideHtml(); }
 
 // ---- playing the corp's move, one step at a time ----
 function playNext() {
   G.timer = null; var r = G.queue.shift(), v = G.view, m = S.mapOf(G.s), q, wait = 0; if (!r) { G.view = null; G.busy = false; var l = G.s.log[G.s.log.length - 1]; G.msg = G.s.phase === 'done' && l ? l.text : 'Your orders.'; G.bad = false; nextCell(); if (G.waiting && --G.waiting.left > 0 && !news(G.s)) { UI.end(); return; } G.waiting = null; draw(); return; }
   q = r.id ? S.squad(v, r.id) : null;
-  if (r.k === 'burn') { v.ev = Math.max(0, v.ev - r.ev); G.msg = r.ev + ' evidence burns.'; G.bad = false; $('top').innerHTML = topHtml(); wait = 220; }
-  else if (r.k === 'step') { q.n = r.to; var p = squadPos(v)[q.id], el = $('sq' + q.id); if (el) el.setAttribute('style', 'transform:translate(' + p[0] + 'px,' + p[1] + 'px);transition:transform .24s'); G.msg = S.qname(q) + (r.chase >= 0 ? ' chases the ' + S.cname(v.cells[r.chase]) + '.' : r.chase === -1 ? ' chases the decoy.' : r.goal === 'call' ? ' answers the fake call.' : r.goal === 'address' ? ' checks the false address.' : ' walks on.'); G.bad = false; wait = r.chase === -2 ? 250 : 300; }
+  if (r.k === 'burn') { v.left = r.left; G.msg = 'The ' + S.FILES[S.burning(v)].name + ' file burns.'; G.bad = false; head(); wait = 220; }
+  else if (r.k === 'step') { q.n = r.to; var p = squadPos(v)[q.id], el = $('sq' + q.id); if (el) el.setAttribute('style', 'transform:translate(' + p[0] + 'px,' + p[1] + 'px);transition:transform .24s'); G.msg = S.qname(q) + (r.chase >= 0 ? ' chases the ' + S.cname(v.cells[r.chase]) + '.' : r.chase === -1 ? ' chases the decoy.' : r.goal === 'call' ? ' answers the fake call.' : r.goal === 'address' ? ' checks the false address.' : r.goal === 'search' ? ' runs to the burned place.' : ' walks on.'); G.bad = false; wait = r.chase === -2 ? 250 : 300; }
   else if (r.k === 'stop' || r.k === 'wait') { G.msg = S.qname(q) + (r.k === 'wait' ? ' waits at a blocked street.' : r.why === 'light' ? ' waits at the light.' : ' is held.'); wait = 90; }
   else if (r.k === 'watch') { G.msg = S.qname(q) + ' cannot reach the ' + (r.chase >= 0 ? S.cname(v.cells[r.chase]) : 'decoy') + '.'; wait = 220; }
   else if (r.k === 'light') { G.msg = S.qname(q) + ' is held at a jammed light.'; wait = 200; }
-  else if (r.k === 'caught') { v.cells[r.cell].out = true; v.ev += r.ev; G.msg = S.qname(q) + ' identifies the ' + S.cname(v.cells[r.cell]) + ': +' + r.ev + ' evidence.'; G.bad = true; draw(); wait = 900; }
-  else if (r.k === 'scene') { v.ev += r.ev; v.scenes = v.scenes.filter(function (c) { return c.n !== r.n; }); G.msg = S.qname(q) + ' studies a strike scene: +' + r.ev + ' evidence.'; G.bad = true; draw(); wait = 700; }
+  else if (r.k === 'search') { G.msg = S.qname(q) + ' searches the burned place.'; wait = 260; }
+  else if (r.k === 'worn') { G.msg = TRICK[r.kind][0] + ' is used up.'; wait = 200; }
+  else if (r.k === 'caught') { v.cells[r.cell].out = true; v.left = r.left; G.msg = S.qname(q) + ' identifies the ' + S.cname(v.cells[r.cell]) + ': +' + r.ev + ' evidence in the Roster.'; G.bad = true; draw(); wait = 900; }
+  else if (r.k === 'scene') { v.left = r.left; G.msg = S.qname(q) + ' studies a burned place: +' + r.ev + ' evidence.'; G.bad = true; draw(); wait = 700; }
   else if (r.k === 'arrive') { G.msg = S.qname(q) + ' reaches the site.'; G.bad = true; wait = 700; }
   else if (r.k === 'spawn') { G.msg = S.qname(S.squad(G.s, r.id)) + ' arrives.'; wait = 300; }
-  else if (r.k === 'event') { G.msg = r.kind === 'BRIDGE' ? 'A bridge is shut.' : r.kind === 'CURFEW' ? 'Curfew begins.' : 'A second column enters.'; wait = 600; }
+  else if (r.k === 'event') { G.msg = r.kind === 'BRIDGE' ? 'A bridge is shut.' : r.kind === 'CURFEW' ? 'Curfew begins.' : r.kind === 'WANT' ? 'The corp now wants your ' + S.FILES[r.arg].name + '.' : 'A second column enters.'; wait = 600; }
   $('tick').className = G.bad ? 'bad' : ''; $('tick').innerHTML = esc(G.msg); G.timer = setTimeout(playNext, wait);
 }
 /** WAIT stops when a squad newly comes in reach, a cell is hunted, a squad or a warning appears, or a squad is 2 turns from the site. */
 function inReach(s) { var o = []; s.cells.forEach(function (c, i) { if (!c.out && c.cls !== 'SAPPER') S.targets(s, i, false).forEach(function (t) { o.push(i + ':' + t); }); }); return o; }
-function news(s) { var w = G.waiting; return s.phase !== 'raid' || s.cells.some(function (c, i) { return !c.out && S.hunted(s, i); }) || s.squads.length !== w.squads || S.warned(s).length > w.warned || s.squads.some(function (q) { return S.routeOf(s, q).turns <= 2; }) || inReach(s).some(function (t) { return w.reach.indexOf(t) < 0; }); }
-function nextCell() { G.mode = 'move'; G.tgt = G.to = G.playing = G.pa = null; var s = G.s; if (s.phase !== 'raid' || !S.freeCell(s, G.sel)) return; for (var k = 0; k < 4; k++) if (!S.freeCell(s, k)) { G.sel = k; return; } }
+function news(s) { var w = G.waiting; return s.phase !== 'raid' || s.cells.some(function (c, i) { return !c.out && S.hunted(s, i); }) || s.squads.length !== w.squads || S.warned(s).length > w.warned || s.want !== w.want || s.squads.some(function (q) { return S.project(s)[q.id].turns <= 2; }) || inReach(s).some(function (t) { return w.reach.indexOf(t) < 0; }); }
+function clear() { G.mode = 'move'; G.tgt = G.to = G.playing = G.pa = G.setting = null; }
+function nextCell() { clear(); var s = G.s; if (s.phase !== 'raid' || !S.freeCell(s, G.sel)) return; for (var k = 0; k < 4; k++) if (!S.freeCell(s, k)) { G.sel = k; return; } }
 function did(e) { tell(e, ''); if (!e) { var l = G.s.log[G.s.log.length - 1]; if (l && l.kind === 'cell') G.msg = l.text; nextCell(); } draw(); }
 var UI = window.UI = {
   again: function () { fresh(G.seed + 1, G.map); }, same: function () { fresh(G.seed, G.map); }, map: function (k) { fresh(G.seed, k); }, seed: function (v) { fresh(Math.max(1, parseInt(v, 10) || 1), G.map); },
   trick: function (k) { G.trick = k; draw(); }, startAt: function (i) { G.trick = 'post'; G.sel = i; tell('', 'Click where the ' + S.cname(G.s.cells[i]) + ' starts.'); draw(); },
-  put: function (w) { tell(S.trick(G.s, G.trick, w), 'Placed. The routes are redrawn.'); draw(); }, take: function (k, w) { tell(S.untrick(G.s, k, w), 'Taken back.'); draw(); }, post: function (n) { tell(S.post(G.s, G.sel, n), ''); draw(); },
+  put: function (w) { if (G.s.phase === 'raid') { did(S.trick(G.s, G.setting, w)); return; } tell(S.trick(G.s, G.trick, w), 'Placed. The routes are redrawn.'); draw(); },
+  set: function (k) { if (G.busy || G.s.tricked) return; var on = G.setting === k; clear(); G.setting = on ? null : k; tell('', step()); draw(); },
+  file: function (f) { if (G.busy) return; tell(S.choose(G.s, f), 'Now burning: ' + S.FILES[f].name + '.'); draw(); }, take: function (k, w) { tell(S.untrick(G.s, k, w), 'Taken back.'); draw(); }, post: function (n) { tell(S.post(G.s, G.sel, n), ''); draw(); },
   pick: function (p) { tell(S.pick(G.s, p), S.PLAYS[p].name + ': ' + S.PLAYS[p].text); draw(); }, start: function () { tell(S.start(G.s), 'Arrows show what each squad does next.'); G.sel = 0; G.sq = 0; nextCell(); draw(); },
-  squad: function (id) { if (G.busy) return; var s = G.s, q = S.squad(s, id); if (q && s.phase === 'raid' && !G.playing && G.mode !== 'move' && G.tgt === null) { var c = s.cells[G.sel], t = c.cls === 'HACKER' ? q.n : id; if (c.cls !== 'SAPPER' && S.targets(s, G.sel, G.mode === 'loud').indexOf(t) >= 0) { UI.aim(t); return; } } G.sq = G.sq === id ? 0 : id; draw(); },
-  cell: function (i) { if (G.busy) return; if (G.s.phase === 'plan') { UI.startAt(i); return; } if (G.playing === 'SWAP' || G.playing === 'RUN' && G.pa === null) { UI.playAt(i); return; } G.sel = i; G.mode = 'move'; G.tgt = G.to = G.playing = null; tell('', ''); draw(); },
-  mode: function (md) { if (G.busy || S.freeCell(G.s, G.sel)) return; G.playing = null; G.tgt = G.to = null; if (md === 'low') { did(S.doLow(G.s, G.sel)); return; } G.mode = md; tell('', step()); draw(); },
+  squad: function (id) { if (G.busy) return; var s = G.s, q = S.squad(s, id); if (q && s.phase === 'raid' && !G.playing && !G.setting && G.mode !== 'move' && G.tgt === null) { var c = s.cells[G.sel], t = c.cls === 'HACKER' ? q.n : id; if (c.cls !== 'SAPPER' && S.targets(s, G.sel, G.mode === 'loud').indexOf(t) >= 0) { UI.aim(t); return; } } G.sq = G.sq === id ? 0 : id; draw(); },
+  cell: function (i) { if (G.busy) return; if (G.s.phase === 'plan') { UI.startAt(i); return; } if (G.playing === 'SWAP' || G.playing === 'RUN' && G.pa === null) { UI.playAt(i); return; } G.sel = i; clear(); tell('', ''); draw(); },
+  mode: function (md) { if (G.busy || S.freeCell(G.s, G.sel)) return; clear(); if (md === 'low') { did(S.doLow(G.s, G.sel)); return; } G.mode = md; tell('', step()); draw(); },
   go: function (n) { did(S.doMove(G.s, G.sel, n)); }, aim: function (t) { G.tgt = t; G.to = null; tell('', step()); draw(); }, call: function (n) { G.to = n; tell('', step()); draw(); },
   fade: function (n) { did(S.doStrike(G.s, G.sel, G.tgt, G.mode === 'loud', n, G.to === null ? undefined : G.to)); },
-  play: function (p) { if (G.busy) return; G.pa = null; if (p === 'RED' || p === 'COLD') { did(S.play(G.s, p)); return; } G.playing = G.playing === p ? null : p; tell('', step()); draw(); },
+  play: function (p) { if (G.busy) return; G.pa = null; if (p === 'RED' || p === 'COLD') { did(S.play(G.s, p)); return; } G.setting = null; G.playing = G.playing === p ? null : p; tell('', step()); draw(); },
   playAt: function (a) { var p = G.playing; if ((p === 'SWAP' || p === 'RUN') && G.pa === null) { G.pa = a; tell('', step()); draw(); return; } did(p === 'SWAP' || p === 'RUN' ? S.play(G.s, p, G.pa, a) : S.play(G.s, p, a)); },
-  undo: function () { if (G.busy) return; S.undo(G.s); G.mode = 'move'; G.tgt = G.to = G.playing = G.pa = null; tell('', 'Taken back.'); draw(); },
+  undo: function () { if (G.busy) return; S.undo(G.s); clear(); tell('', 'Taken back.'); draw(); },
   end: function () { if (G.busy) { G.waiting = null; if (G.timer) clearTimeout(G.timer); G.queue = []; playNext(); return; } if (G.s.phase !== 'raid') return; G.view = S.clone(G.s); G.busy = true; G.queue = S.endTurn(G.s).slice(); G.sel = G.sel || 0; draw(); playNext(); },
-  wait: function () { var s = G.s; if (G.busy || s.phase !== 'raid') return; G.waiting = { left: 6, squads: s.squads.length, warned: S.warned(s).length, reach: inReach(s) }; UI.end(); },
+  wait: function () { var s = G.s; if (G.busy || s.phase !== 'raid') return; G.waiting = { left: 6, squads: s.squads.length, warned: S.warned(s).length, want: s.want, reach: inReach(s) }; UI.end(); },
   state: function () { return G; }
 };
 document.addEventListener('keydown', function (e) {
   if (e.target && e.target.tagName === 'INPUT') return; var k = e.key.toLowerCase();
   if (k === ' ' || k === 'enter') { e.preventDefault(); if (G.busy || G.s.phase === 'raid') UI.end(); return; }
-  if (G.busy || G.s.phase !== 'raid') return; if (k >= '1' && k <= '4') UI.cell(+k - 1); else if (k === 'm') UI.mode('move'); else if (k === 'q') UI.mode('quiet'); else if (k === 'l') UI.mode('loud'); else if (k === 'w') UI.mode('low'); else if (k === 'x') UI.wait(); else if (k === 'z') UI.undo(); else if (k === 'escape') { G.mode = 'move'; G.tgt = G.to = G.playing = null; draw(); }
+  if (G.busy || G.s.phase !== 'raid') return; if (k >= '1' && k <= '4') UI.cell(+k - 1); else if (k === 'm') UI.mode('move'); else if (k === 'q') UI.mode('quiet'); else if (k === 'l') UI.mode('loud'); else if (k === 'w') UI.mode('low'); else if (k === 'x') UI.wait(); else if (k === 'z') UI.undo(); else if (k === 'escape') { clear(); draw(); }
 });
 fresh(1, S.MAP_ORDER[0]);
 </script></body></html>
