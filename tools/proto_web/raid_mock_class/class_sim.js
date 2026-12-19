@@ -100,9 +100,10 @@
     AIM_FREE_CRIT: 0.5,  // AIM's own crit chance on a unit no other class is holding tops out here
     PRICE: { STOP: 5.14, CHAIN: 2, MORALE: 7.89, HELD: 2, OVER: 50.91, CRIT: 2, REVERSE: 21.26, SLOW: 0.12, LINGER: 0.13, AREA: 3, FREEZE: 1.34, COUNT: 3, SIGN: 17.59, VULN: 0.92, RATE: 0.17 }, // hidden price of one unit of each piece
     PRICE_REF: { C: 1, U: 2, R: 3 }, // reference strength per rarity for the price table
-    FUSION: {            // when one family of a pair holds `step` picks and the other `with`, their fusion joins the offers (a slot of its own) at the next pause; at most `max` a raid; a rider with chance `rider`. It works at `half` strength until both hold `step`
-      step: 2, with: 1, half: 0.5, max: 2, rider: 0.25, // each effect: [its amount, its amount on streets where rooftops of the two classes share a junction]
-      DEADEND: [12, 18], BLACKICE: [1.5, 2.5], LIVEWIRE: [26, 36], LOCKJAW: [6, 10], TURNCOAT: [26, 36], COVERFIRE: [3, 4], reach: { DEADEND: 1, LIVEWIRE: 2, TURNCOAT: 1 } }, // reach = how many streets round the one it happens on lose the morale
+    FUSION: {            // when one family of a pair holds `step` picks and the other `with`, their fusion joins the offers (a slot of its own) at the next pause; at most `max` a raid; a rider with chance `rider`. Taking it also installs one step of the pair's weaker family
+      step: 2, with: 1, max: 2, rider: 0.25, stop: 3, freeze: 3, back: 2, // ticks: TURNCOAT's stop, BLACK ICE's freeze, LOCKJAW's walk back; // each effect: [its amount, its amount on streets where rooftops of the two classes share a junction]
+      DEADEND: [6, 9], BLACKICE: [1, 1.5], LIVEWIRE: [12, 18], LOCKJAW: [5, 8], TURNCOAT: [12, 18], COVERFIRE: [1.5, 2], reach: { DEADEND: 1, LIVEWIRE: 2, TURNCOAT: 1 } }, // reach = how many streets round the one it happens on it works on
+    ACT_TWO: true,       // after the first capstone a family you do not own is offered at step 2 (both steps in one pick), and at least one of the four offers is a next step, or the fusion partner, of a family you own
     CMD_MORALE: { LOCKDOWN: 0.75, DECOY: 1, OVERWATCH: 0.94, SIEGE: 1, NONE: 1 },
     BONUS_AMP: 0.2, BONUS_SPEED: 0.2, BONUS_N: [2, 3],
     LOCK_FIRST: 1, SIEGE_X: 0.5, OW_HALF: 0.5, OW_SIZE: 2, // SIEGE: trap freezes last x SIEGE_X; OVERWATCH: inside its square effects count OW_HALF
@@ -222,16 +223,15 @@
   };
   var FUSION_ORDER = Object.keys(FUSIONS);
   /** One line per fusion: the effect it adds, and its size where the two classes' streets meet (their rooftops share a junction). */
-  function fusionText(id, half) {
-    var a = L.FUSION[id].map(function (v) { return half ? halfOf(id, v) : v; }), m = ' (' + (id === 'COVERFIRE' ? 'x' : '') + a[1] + ' where a ' + FAMILIES[FUSIONS[id].fams[0]].cls + '\'s and a ' + FAMILIES[FUSIONS[id].fams[1]].cls + '\'s rooftops share a junction)', nr = L.FUSION.reach[id], round = nr > 1 ? ' and the streets up to ' + nr + ' away' : ' and the streets next to it';
-    return { DEADEND: 'adds: when a unit takes a false sign, or a detour trap turns one back, every corp unit on that street' + round + ' loses ' + a[0] + ' morale' + m, BLACKICE: 'adds: a unit slowed by a SAPPER\'s and a FIXER\'s field at once loses ' + a[0] + ' morale per tick' + m,
-      LIVEWIRE: 'adds: a trap that goes off, frozen unit or not, also takes ' + a[0] + ' morale' + m + ' from every unit on its street' + round, LOCKJAW: 'adds: a pin or a jam that ends takes ' + a[0] + ' morale' + m,
-      TURNCOAT: 'adds: when HAYWIRE turns a unit back, every corp unit on its street' + round + ' loses ' + a[0] + ' morale' + m, COVERFIRE: 'x' + a[0] + m + ': gunfire on marked units takes that many times the morale' }[id] + (half ? '. Half strength until both families are at step ' + L.FUSION.step : '');
+  function fusionText(id) {
+    var a = L.FUSION[id], g = FUSIONS[id].fams, m = ' (' + (id === 'COVERFIRE' ? 'x' : '') + a[1] + ' where a ' + FAMILIES[g[0]].cls + '\'s and a ' + FAMILIES[g[1]].cls + '\'s rooftops share a junction)', nr = L.FUSION.reach[id], round = nr > 1 ? ' and the streets up to ' + nr + ' away' : ' and the streets next to it';
+    return { DEADEND: 'adds: when a unit takes a false sign, or a detour trap turns one back, every other unit on that street' + round + ' turns back too and takes another road (once per unit, never a NAV). They all lose ' + a[0] + ' morale' + m,
+      BLACKICE: 'adds: a unit slowed by a SAPPER\'s and a FIXER\'s field at once is frozen ' + L.FUSION.freeze + ' ticks, once on each street, and loses ' + a[0] + ' morale per tick' + m,
+      LIVEWIRE: 'adds: a trap that goes off sets off every armed trap up to ' + nr + ' streets away. Each freezes every unit on its street, and they lose ' + a[0] + ' morale' + m,
+      LOCKJAW: 'adds: when a pin or a jam ends, the unit walks back ' + L.FUSION.back + ' ticks (once on each street) and loses ' + a[0] + ' morale' + m,
+      TURNCOAT: 'adds: when HAYWIRE turns a unit back, every other unit on its street' + round + ' stops ' + L.FUSION.stop + ' ticks. They all lose ' + a[0] + ' morale' + m,
+      COVERFIRE: 'adds: every GUNNER\'s base shot also hits every marked unit, wherever it stands. Gunfire on marked units takes x' + a[0] + ' morale' + m }[id];
   }
-  /** A fusion's amount at half strength (a multiplier keeps its x1). */
-  function halfOf(id, v) { return r2(id === 'COVERFIRE' ? 1 + (v - 1) * L.FUSION.half : v * L.FUSION.half); }
-  /** Both families of the pair hold FUSION.step picks: the fusion works at full strength. */
-  function fusionFull(s, id) { return FUSIONS[id].fams.every(function (f) { return famCount(s, CLASS_TYPE[FAMILIES[f].cls], f) >= L.FUSION.step; }); }
 
   // ---- the district ----
   var SEGS = [], SEGBY = {}, ADJ = [], ALLEYS = [], BLOCKSEGS = [], SEGBLOCKS = {}, AREA_C = {};
@@ -549,7 +549,7 @@
     var o = {}; s.fusions.forEach(function (id) { if (FUSIONS[id].fams.every(function (f) { return s.insts.some(function (i) { return s.cls[i] === FAMILIES[f].cls && acts(s, i); }); })) o[id] = meetStreets(s, id); }); if (MEMO) MEMO.set(s, { key: key, v: o }); return o;
   }
   /** The amount of a fusion's effect on a street (its larger one where its classes meet), or 0 when it is not at work. */
-  function fuseAmt(s, id, seg) { if (!s.fusions.length) return 0; var l = liveFusions(s)[id]; if (!l) return 0; var v = L.FUSION[id][l.indexOf(seg) >= 0 ? 1 : 0]; return fusionFull(s, id) ? v : halfOf(id, v); }
+  function fuseAmt(s, id, seg) { if (!s.fusions.length) return 0; var l = liveFusions(s)[id]; if (!l) return 0; var v = L.FUSION[id][l.indexOf(seg) >= 0 ? 1 : 0]; return v; }
   function fuseNote(s, id, seg) { s.fuseHits[id] = (s.fuseHits[id] || 0) + 1; if (seg) s.fuseAt[seg] = { name: FUSIONS[id].name, tick: s.tick }; }
   /** The fusion a pause offers, or null: one family of its pair holds FUSION.step picks and the other FUSION.with, it is not taken, FUSION.max is not reached. With several ready, the one shown longest ago (never first), then FUSION_ORDER. */
   function fusionReady(s) {
@@ -557,9 +557,11 @@
     return FUSION_ORDER.filter(function (id) { return s.fusions.indexOf(id) < 0 && pairReady(FUSIONS[id].fams.map(function (f) { return famCount(s, CLASS_TYPE[FAMILIES[f].cls], f); })); }).sort(function (a, b) { return (s.fuseShown[a] || 0) - (s.fuseShown[b] || 0) || FUSION_ORDER.indexOf(a) - FUSION_ORDER.indexOf(b); })[0] || null;
   }
   function pairReady(n) { return Math.max(n[0], n[1]) >= L.FUSION.step && Math.min(n[0], n[1]) >= L.FUSION.with; }
+  /** The family of a fusion's pair that holds fewer picks (ties: the first), or null when it is at its capstone: taking the fusion installs its next step too. */
+  function weakerOf(s, id) { var g = FUSIONS[id].fams, n = g.map(function (f) { return famCount(s, CLASS_TYPE[FAMILIES[f].cls], f); }), w = n[1] < n[0] ? 1 : 0; return n[w] >= L.FAM_CAP ? null : g[w]; }
   function fusionOffer(s, pause) {
-    var id = fusionReady(s); if (!id) return []; s.fuseShown[id] = pause + 1; var g = FUSIONS[id].fams, f = FAMILIES[g[0]], rd = riderFor(s, pause, 0, 9 + FUSION_ORDER.indexOf(id), L.RIDER.minStep, 'R', f.axis, L.FUSION.rider);
-    return [{ id: 'F1', fusion: id, fams: g.slice(), op: f.cls, fam: FUSIONS[id].name, axis: 'FUSION', cls: f.cls, rar: 'R', str: L.STR.R, card: id, type: CLASS_TYPE[f.cls], step: 1, capstone: false, capEffects: null, rider: rd, riderText: riderText(rd, s), adds: {}, burnCut: 0, addsText: fusionText(id, !fusionFull(s, id)) }];
+    var id = fusionReady(s); if (!id) return []; s.fuseShown[id] = pause + 1; var g = FUSIONS[id].fams, f = FAMILIES[g[0]], rd = riderFor(s, pause, 0, 9 + FUSION_ORDER.indexOf(id), L.RIDER.minStep, 'R', f.axis, L.FUSION.rider), w = weakerOf(s, id), wc = w && FAMILIES[w].cls, st = w ? makeOffer(s, 'F1', wc, CARDS[famOf(s, wc, w).card], null) : null;
+    return [{ id: 'F1', fusion: id, fams: g.slice(), op: f.cls, fam: FUSIONS[id].name, axis: 'FUSION', cls: f.cls, rar: 'R', str: L.STR.R, card: id, type: CLASS_TYPE[f.cls], stepFam: w, stepType: st && st.type, stepCard: st && st.card, step: st ? st.step : 0, capstone: !!st && st.capstone, capEffects: st && st.capEffects, rider: rd, riderText: riderText(rd, s), adds: {}, burnCut: st ? st.burnCut : 0, addsText: fusionText(id) + (st ? '. Also installs step ' + st.step + ' of ' + w + ', ' + st.addsText : '') }];
   }
   function densest2x2(s) {
     var best = [], r, c; for (r = 0; r < NBC - 1; r++) for (c = 0; c < NBC - 1; c++) { var bl = [r * NBC + c, r * NBC + c + 1, (r + 1) * NBC + c, (r + 1) * NBC + c + 1], m = s.insts.filter(function (i) { return s.ops[i] !== null && bl.indexOf(s.ops[i]) >= 0; }); if (m.length > best.length) best = m; }
@@ -739,12 +741,12 @@
   // ---- the pause: offers and picks ----
   /** The families this raid already holds that can still take a pick (under FAM_CAP), in family order. */
   function heldFams(s) { var out = []; FAMILY_ORDER.forEach(function (f) { var t = CLASS_TYPE[FAMILIES[f].cls], n = famCount(s, t, f); if (n > 0 && n < L.FAM_CAP) out.push(f); }); return out; }
-  /** What one more pick of a family at strength `str` adds, piece by piece: {piece: amount added} (only pieces that grow). */
-  function pickAdds(s, type, fam, str) {
-    var ps = s.owned[type].filter(function (p) { return p.fam === fam; }), sum = 0, n = ps.length; ps.forEach(function (p) { sum += p.str; });
-    var before = n ? famPieces(fam, effStr(sum, n), s) : null, after = famPieces(fam, effStr(sum + str, n + 1), s), out = {};
+  /** What one more pick (or `times` picks) of a family at strength `str` adds, piece by piece: {piece: amount added} (only pieces that grow). */
+  function pickAdds(s, type, fam, str, times) {
+    var k = times || 1, ps = s.owned[type].filter(function (p) { return p.fam === fam; }), sum = 0, n = ps.length; ps.forEach(function (p) { sum += p.str; });
+    var before = n ? famPieces(fam, effStr(sum, n), s) : null, after = famPieces(fam, effStr(sum + k * str, n + k), s), out = {};
     Object.keys(after).forEach(function (p) { var d = r2(after[p] - (before ? before[p] : 0)); if (d > 1e-9) out[p] = d; });
-    if (fam === 'SIGNAL') { var sg = Math.min(L.SIGN_CAP - signsEarned(s), famAmt(s, 'SIGNAL', 'SIGN', str)); if (sg > 0) out.SIGN = sg; else delete out.SIGN; } // each SIGNAL pick adds its own signs (they build up, at most SIGN_CAP)
+    if (fam === 'SIGNAL') { var sg = Math.min(L.SIGN_CAP - signsEarned(s), k * famAmt(s, 'SIGNAL', 'SIGN', str)); if (sg > 0) out.SIGN = sg; else delete out.SIGN; } // each SIGNAL pick adds its own signs (they build up, at most SIGN_CAP)
     return out;
   }
   /** The burn-needed text a pick's depth cut adds ('' when none). */
@@ -754,25 +756,33 @@
     var parts = PIECES.filter(function (p) { return adds[p] !== undefined; }).map(function (p) { var v = adds[p]; return fam === 'SIGNAL' && p === 'AREA' ? 'sign reach +' + v : fam === 'SIGNAL' && p === 'STOP' ? 'a unit that takes a sign is jammed +' + v + ' ticks' : fam === 'BLAST' && p === 'MORALE' ? '+' + v + ' morale per freeze' : (fam === 'FOLLOW-UP' || fam === 'JAM') && p === 'MORALE' ? '+' + v + ' morale per stop' : fam === 'DELAY' && p === 'MORALE' ? '+' + v + ' morale on a unit its trap turns back' : fam === 'HAYWIRE' && p === 'MORALE' ? '+' + v + ' morale on a unit it walks back' : fam === 'SIGNAL' && p === 'MORALE' ? '+' + v + ' morale on a unit that takes a sign' : (fam === 'CHILL' || fam === 'VIRUS') && p === 'OVER' ? '+' + v + ' morale per tick on the units it slows' : fam === 'DELAY' && p === 'COUNT' ? '+' + v + ' detour trap' + (v > 1 ? 's' : '') : fam === 'SIGNAL' && p === 'SIGN' ? '+' + v + ' sign' + (v > 1 ? 's' : '') + ' to place (signs stay up between pauses)' : PIECE_WORD[p](v); }).filter(function (t) { return t; });
     return parts.length ? 'adds: ' + parts.join(', ') : 'adds: its next step';
   }
-  /** OFFER POOL: a class's pool holds each family of its deck once, at its next step (the first step until you take it; taking a step removes it and adds the family's next, stronger step, up to its capstone). A step whose stats are all capped is never in the pool. [{fam, step, cap}] in family order. */
+  /** ACT TWO of the draft: a family is at its capstone. */
+  function actTwo(s) { return L.ACT_TWO && TYPE_LETTERS.some(function (t) { return s.stack[t].some(function (w) { return w.cap; }); }); }
+  /** An offer that builds on what you hold: a family you own, or the fusion partner of one. */
+  function extendsBuild(s, fam) { return famCount(s, CLASS_TYPE[FAMILIES[fam].cls], fam) > 0 || hasMate(s, fam); }
+  /** OFFER POOL: a class's pool holds each family of its deck once, at its next step (the first step until you take it; taking a step removes it and adds the family's next, stronger step, up to its capstone). A step whose stats are all capped is never in the pool. In ACT TWO a family you do not hold comes at step 2: both steps in one pick (`two`). [{fam, step, cap, two}] in family order. */
   function offerPool(s, op) {
     var t = CLASS_TYPE[op], fams = []; (s.decks[op] || []).forEach(function (id) { var f = CARDS[id] && CARDS[id].fam; if (f && FAMILIES[f].cls === op && fams.indexOf(f) < 0) fams.push(f); });
     if (!fams.length) fams = FAMILY_ORDER.filter(function (f) { return FAMILIES[f].cls === op; });
-    return FAMILY_ORDER.filter(function (f) { return fams.indexOf(f) >= 0; }).map(function (f) { var n = famCount(s, t, f); return { fam: f, step: n + 1, cap: n + 1 === L.CAP_AT }; })
+    return FAMILY_ORDER.filter(function (f) { return fams.indexOf(f) >= 0; }).map(function (f) { var n = famCount(s, t, f), two = !n && actTwo(s); return { fam: f, step: n + (two ? 2 : 1), cap: n + 1 === L.CAP_AT, two: two }; })
       .filter(function (o) { return o.step <= L.FAM_CAP && (o.cap || depthAdd(o.step - 1) > 0 || Object.keys(pickAdds(s, t, o.fam, L.STR.C)).length > 0); }); // a step that cuts the burn needed always adds something
   }
-  /** The offers of a pause (rr = reroll count): one per class, each a seeded draw from that class's OFFER POOL (a family you own, or the fusion partner of one, weighs (1 + OWN_TILT)x), its rarity drawn by OFFER_W (never under a deck card of that family). Seeded; never reads the corp side. */
+  /** The offers of a pause (rr = reroll count): one per class, each a seeded draw from that class's OFFER POOL (a family you own, or the fusion partner of one, weighs (1 + OWN_TILT)x), its rarity drawn by OFFER_W (never under a deck card of that family). In ACT TWO, when none of the four builds on what you hold, one of them (seeded) is drawn again from the options that do. Seeded; never reads the corp side. */
   function drawOffers(s, pause, rr) {
     var picks = [], sd = (s.spinSeed + hashId(s.layout + '/' + s.cmd)) | 0, out = [], CUR = ['C', 'U', 'R'];
     function rarity(k, floor) { var tot = 0, acc = 0, rar = 'R', q, x; CUR.forEach(function (c) { tot += L.OFFER_W[c]; }); x = hrand(sd, pause, 30 + k, 13 + 5 * rr) * tot; for (q = 0; q < 3; q++) { acc += L.OFFER_W[CUR[q]]; if (x < acc) { rar = CUR[q]; break; } } return RANK[rar] < RANK[floor] ? floor : rar; }
-    OPR.forEach(function (op, k) {
-      var fam, rar, q, pool, card, step;
-      var opts = offerPool(s, op); if (!opts.length) return; var ws = opts.map(function (o) { return o.step > 1 || hasMate(s, o.fam) ? 1 + L.OWN_TILT : 1; }), tot = ws.reduce(function (a, b) { return a + b; }, 0), x = hrand(sd, pause, 20 + k, 12 + 5 * rr) * tot, i = 0; while (i < opts.length - 1 && x >= ws[i]) { x -= ws[i]; i++; }
+    function draw(op, k, opts) {
+      var fam, rar, q, pool, card, step; if (!opts.length) return null; var ws = opts.map(function (o) { return extendsBuild(s, o.fam) ? 1 + L.OWN_TILT : 1; }), tot = ws.reduce(function (a, b) { return a + b; }, 0), x = hrand(sd, pause, 20 + k, 12 + 5 * rr) * tot, i = 0; while (i < opts.length - 1 && x >= ws[i]) { x -= ws[i]; i++; }
         fam = opts[i].fam; step = opts[i].step; var dk = (s.decks[op] || []).filter(function (id) { return CARDS[id] && CARDS[id].fam === fam; }).sort(), floor = dk.length ? CARDS[dk[Math.floor(hrand(sd, pause, 50 + k, 15 + 5 * rr) * dk.length)]].rar : 'C'; rar = rarity(k, floor);
       for (q = RANK[rar] - 1; q >= 0; q--) { pool = CARD_LIST.filter(function (c) { return c.fam === fam && c.rar === CUR[q]; }).sort(function (a, b) { return a.id < b.id ? -1 : 1; }); if (pool.length) break; }
       card = pool[Math.floor(hrand(sd, pause, 40 + k, 14 + 5 * rr) * pool.length)];
-      picks.push({ op: op, card: card, rider: riderFor(s, pause, rr, k, step, card.rar, FAMILIES[card.fam].axis), k: k, up: 0 });
-    });
+      return { op: op, card: card, rider: riderFor(s, pause, rr, k, step, card.rar, FAMILIES[card.fam].axis), k: k, up: 0 };
+    }
+    OPR.forEach(function (op, k) { var p = draw(op, k, offerPool(s, op)); if (p) picks.push(p); });
+    if (actTwo(s) && !picks.some(function (p) { return extendsBuild(s, p.card.fam); })) { // one slot always builds on what you hold
+      var can = picks.map(function (p, i) { return { i: i, l: offerPool(s, p.op).filter(function (o) { return extendsBuild(s, o.fam); }) }; }).filter(function (x) { return x.l.length; });
+      if (can.length) { var c = can[Math.floor(hrand(sd, pause, 90, 19 + 5 * rr) * can.length)]; picks[c.i] = draw(picks[c.i].op, picks[c.i].k, c.l); }
+    }
     // every standing outpost raises one offer by a rarity step (seeded; the rider is drawn before, from the offer as it was)
     var up = outpostPay(s); if (up) picks.filter(function (p) { return rarityUp(p.card); }).sort(function (a, b) { return hrand(sd, pause, 80 + a.k, 18 + 5 * rr) - hrand(sd, pause, 80 + b.k, 18 + 5 * rr) || a.k - b.k; }).slice(0, up).forEach(function (p) { p.card = rarityUp(p.card); p.up = 1; });
     picks.forEach(function (p) { var o = makeOffer(s, 'O' + (out.length + 1), p.op, p.card, p.rider); o.raised = !!p.up; out.push(o); });
@@ -799,9 +809,9 @@
   }
   /** One offer as the pause shows it: the card, its family's next step for this build, what it adds and its rider. */
   function makeOffer(s, id, op, card, rd) {
-    var t = CLASS_TYPE[op], n = famCount(s, t, card.fam), adds = pickAdds(s, t, card.fam, card.str), cap = n + 1 >= L.CAP_AT, cut = depthCut(n + 1) - depthCut(n);
-    return { id: id, op: op, fam: card.fam, axis: FAMILIES[card.fam].axis, cls: card.cls, rar: card.rar, str: card.str, card: card.id, type: t, step: n + 1, capstone: cap, capEffects: cap ? [capText(card.fam, 1), capText(card.fam, 2)] : null, rider: rd, riderText: riderText(rd, s), adds: adds, burnCut: r2(cut),
-      addsText: addsText(card.fam, adds) + depthText(cut) + (cap ? '; CAPSTONE, choose one: (1) ' + capText(card.fam, 1) + '; (2) ' + capText(card.fam, 2) : '') };
+    var t = CLASS_TYPE[op], n = famCount(s, t, card.fam), two = !n && actTwo(s), k = two ? 2 : 1, adds = pickAdds(s, t, card.fam, card.str, k), cap = n + k >= L.CAP_AT, cut = depthCut(n + k) - depthCut(n);
+    return { id: id, op: op, fam: card.fam, axis: FAMILIES[card.fam].axis, cls: card.cls, rar: card.rar, str: card.str, card: card.id, type: t, step: n + k, two: two, capstone: cap, capEffects: cap ? [capText(card.fam, 1), capText(card.fam, 2)] : null, rider: rd, riderText: riderText(rd, s), adds: adds, burnCut: r2(cut),
+      addsText: (two ? 'steps 1 and 2 at once, ' : '') + addsText(card.fam, adds) + depthText(cut) + (cap ? '; CAPSTONE, choose one: (1) ' + capText(card.fam, 1) + '; (2) ' + capText(card.fam, 2) : '') };
   }
   /** RIDER of a strong offer (step RIDER.minStep or deeper, or rarity RIDER.rar), or null: seeded by the deal, the pause, the reroll and the class; its kind is the counter of the offer's own axis (RIDER.kind), its wave a later one that every raid plays (before the exit opens), else the next wave. It reads the offer only: never the board, the owned families or the commander. */
   function riderFor(s, pause, rr, k, step, rar, axis, share) {
@@ -834,11 +844,11 @@
     if (s.phase !== 'plan') return 'Picks are for the pause.'; if (mustChoose(s)) return CHOOSE; if (s.noPicks) return 'This raid is played with no picks.'; if (s.decided) return 'You already chose this pause (Undo takes it back).';
     var o = s.offers.filter(function (x) { return x.id === id; })[0]; if (!o) return 'That offer is not on the table.';
     if (o.fusion) {
-      snap(s); s.fusions.push(o.fusion); if (o.rider) for (var q = 0; q < o.rider.n; q++) s.riders.push({ kind: o.rider.kind, wave: o.rider.wave, offer: o.fam }); s.decided = true; s.pickedId = id; s.fusePause = s.fusePause || s.squadNext; refresh(s);
+      snap(s); s.fusions.push(o.fusion); if (o.stepFam) { give(s, o.stepType, o.stepCard, null, o.capstone ? (alt === 2 ? 2 : 1) : 0); if (o.capstone) s.capPause = s.capPause || s.squadNext; } if (o.rider) for (var q = 0; q < o.rider.n; q++) s.riders.push({ kind: o.rider.kind, wave: o.rider.wave, offer: o.fam }); s.decided = true; s.pickedId = id; s.fusePause = s.fusePause || s.squadNext; refresh(s); checkBar(s);
       log(s, 'fusion', 'FUSION ' + o.fam + ' (' + o.fams.join(' + ') + '): ' + o.addsText + (o.rider ? '; RIDER ' + o.riderText + ' (extra; each one you rout burns ' + L.RIDER.burn + ' unit)' : '') + '.'); return '';
     }
     if (famCount(s, o.type, o.fam) >= L.FAM_CAP) return o.fam + ' is already stacked ' + L.FAM_CAP + ' deep on ' + TYPE_CLASS[o.type] + ': pick another offer.';
-    snap(s); give(s, o.type, o.card, o.op, o.capstone ? (alt === 2 ? 2 : 1) : 0); if (o.rider) for (var gk = 0; gk < o.rider.n; gk++) { s.riders.push({ kind: o.rider.kind, wave: o.rider.wave, offer: o.fam }); } s.decided = true; s.pickedId = id; if (o.capstone) s.capPause = s.capPause || s.squadNext; checkBar(s);
+    snap(s); if (o.two) give(s, o.type, o.card, o.op, 0); give(s, o.type, o.card, o.op, o.capstone ? (alt === 2 ? 2 : 1) : 0); if (o.rider) for (var gk = 0; gk < o.rider.n; gk++) { s.riders.push({ kind: o.rider.kind, wave: o.rider.wave, offer: o.fam }); } s.decided = true; s.pickedId = id; if (o.capstone) s.capPause = s.capPause || s.squadNext; checkBar(s);
     var w = s.stack[o.type].filter(function (x) { return x.fam === o.fam; })[0];
     log(s, 'land', 'PICK ' + o.card + ' (' + o.fam + ' ' + o.rar + ', ' + o.axis + ') installs on ' + TYPE_CLASS[o.type] + ': ' + w.n + ' of ' + L.FAM_CAP + ' stacked, strength ' + w.str + (w.cap && w.n === L.CAP_AT ? '; CAPSTONE: ' + capText(o.fam, w.alt) : '') + (o.burnCut ? '; -' + Math.round(100 * o.burnCut) + '% burn needed (depth), now ' + neededUnits(s) + ' of ' + s.unitsTotal + ' units' : '') + (o.rider ? '; RIDER ' + o.riderText + ' (extra; each one you rout burns ' + L.RIDER.burn + ' unit)' : '') + (s.doctrine && s.docLogged !== s.doctrine ? (s.docLogged = s.doctrine, '; DOCTRINE ' + s.doctrine + ' unlocked (a family in all 4 classes): ' + DOCTRINE_TEXT[s.doctrine]) : '') + '.'); return '';
   }
@@ -1128,7 +1138,7 @@
   function actGunner(s, op, ctx) {
     var us = onStreets(s, mine(s, op)), fu = famOf(s, 'GUNNER', 'FOLLOW-UP'), aim = famOf(s, 'GUNNER', 'AIM'), hot = famOf(s, 'GUNNER', 'HOT');
     if (cdReady(s, op, 'BASE')) {
-      var shots = heldFirst(s, byDist(s, ctx, us.filter(shootable))).slice(0, 1 + (capA(aim) ? L.CAP.AIM_SHOTS : 0)), t = shots[0]; // the base shot hits a stopped unit too (a stalled unit under fire routs); the pin only lands on a walking one. AIM's second capstone shoots one more
+      var shots = heldFirst(s, byDist(s, ctx, us.filter(shootable))).slice(0, 1 + (capA(aim) ? L.CAP.AIM_SHOTS : 0)), far = s.fusions.length && liveFusions(s).COVERFIRE ? foes(s).filter(function (x) { return shootable(x) && !x.ghost && s.vulnNow[x.id] > 1 && shots.indexOf(x) < 0; }) : [], t = shots[0] || far[0]; shots = shots.concat(far); /* COVER FIRE: every marked unit, wherever it stands */ // the base shot hits a stopped unit too (a stalled unit under fire routs); the pin only lands on a walking one. AIM's second capstone shoots one more
       if (t) {
         var tg = capA(fu) ? shots.concat(onStreets(s, within(s, op, L.CAP.FU_AREA)).filter(function (x) { return shootable(x) && shots.indexOf(x) < 0; })) : shots;
         tg.forEach(function (u) { var gm = gunMult(s, u); if (eligible(u) && stopUnit(s, u, op, L.GUN_PIN + (capB(fu) ? L.CAP2.FU_PIN : 0), 'pin') > 0 && capB(fu)) u.wall = s.tick + u.stop; if (shots.indexOf(u) < 0) return; /* the FOLLOW-UP capstone spreads the PIN (as its text says), not the shot */ var held = capB(aim) || capB(hot) ? { AIM: capB(aim) && synOK(s, u, 'AIM', op), HOT: capB(hot) && synOK(s, u, 'HOT', op) } : {}; /* synergy capstones read the hold before the shot */ var nxt = held.HOT ? nextOnStreet(s, u) : null; hitMorale(s, u, op, L.GUN_MORALE * gm * (held.AIM ? L.CAP2.AIM_CRIT : 1), held.AIM ? 'crit' : 'shot');
@@ -1152,7 +1162,7 @@
     if (cdReady(s, op, 'BASE')) { var tg = byDist(s, ctx, (capA(jm) ? onStreets(s, within(s, op, L.CAP.JAM_AREA)) : us).filter(eligible)).slice(0, 1 + (capA(jm) ? L.CAP.JAM_UNITS : 0));
       if (tg.length) { tg.forEach(function (u) { hitMorale(s, u, op, L.HACK_MORALE + (capB(jm) ? L.CAP2.JAM_MORALE : 0), 'jam'); if (!u.routed && stopUnit(s, u, op, L.HACK_JAM * ampOf(s, op), 'jam') > 0 && capB(jm)) u.hop = L.CAP2.JAM_HOPS; }); setCd(s, op, 'BASE', L.HACK_CD); s.acts.push({ op: op, fam: 'JAM', segs: tg.map(function (u) { return u.seg; }) }); } }
     if (jm && cdReady(s, op, 'JAM')) { var c = byDist(s, ctx, us.filter(eligible)).slice(0, 1 + famAmt(s, 'JAM', 'CHAIN', jm.str)); if (c.length) { c.forEach(function (u) { stopUnit(s, u, op, famAmt(s, 'JAM', 'STOP', jm.str) * ampOf(s, op), 'jam'); hitMorale(s, u, op, famAmt(s, 'JAM', 'MORALE', jm.str), 'jam'); }); setCd(s, op, 'JAM', famCd('JAM')); s.acts.push({ op: op, fam: 'JAM', segs: c.map(function (u) { return u.seg; }) }); noteOnce(s, op + 'JM' + s.squadNext, 'fire', op + ' JAM: ' + statText('JAM', jm.str, s) + '.'); } }
-    if (hw && cdReady(s, op, 'HAY')) { var h = byDist(s, ctx, (capA(hw) ? onStreets(s, within(s, op, L.CAP.HAY_AREA)) : us).filter(function (u) { return !u.routed && u.rev <= 0; })).slice(0, 1 + famAmt(s, 'HAYWIRE', 'CHAIN', hw.str) + (capA(hw) ? L.CAP.HAY_UNITS : 0)); if (h.length) { h.forEach(function (u) { var on = u.seg || u.came || ADJ[u.node][0].seg, t = reverseUnit(s, u, op, famAmt(s, 'HAYWIRE', 'REVERSE', hw.str)); if (t) noteOnce(s, op + 'HW' + u.id + s.squadNext, 'fire', op + ' HAYWIRE walks ' + u.type + ' #' + u.id + ' back ' + t + ' ticks.'); if (t) hitMorale(s, u, op, famAmt(s, 'HAYWIRE', 'MORALE', hw.str) + (capB(hw) ? L.CAP2.HAY_MORALE : 0), 'jam'); if (t && capB(hw)) u.drag = op; var tc = t ? fuseAmt(s, 'TURNCOAT', on) : 0; if (tc) { fuseRound(s, 'TURNCOAT', on, op, tc, 'shot'); } }); setCd(s, op, 'HAY', famCd('HAYWIRE')); s.acts.push({ op: op, fam: 'HAYWIRE', segs: h.map(function (u) { return u.seg; }) }); } }
+    if (hw && cdReady(s, op, 'HAY')) { var h = byDist(s, ctx, (capA(hw) ? onStreets(s, within(s, op, L.CAP.HAY_AREA)) : us).filter(function (u) { return !u.routed && u.rev <= 0; })).slice(0, 1 + famAmt(s, 'HAYWIRE', 'CHAIN', hw.str) + (capA(hw) ? L.CAP.HAY_UNITS : 0)); if (h.length) { h.forEach(function (u) { var on = u.seg || u.came || ADJ[u.node][0].seg, t = reverseUnit(s, u, op, famAmt(s, 'HAYWIRE', 'REVERSE', hw.str)); if (t) noteOnce(s, op + 'HW' + u.id + s.squadNext, 'fire', op + ' HAYWIRE walks ' + u.type + ' #' + u.id + ' back ' + t + ' ticks.'); if (t) hitMorale(s, u, op, famAmt(s, 'HAYWIRE', 'MORALE', hw.str) + (capB(hw) ? L.CAP2.HAY_MORALE : 0), 'jam'); if (t && capB(hw)) u.drag = op; var tc = t ? fuseAmt(s, 'TURNCOAT', on) : 0; if (tc) fuseRound(s, 'TURNCOAT', on, op, tc, 'jam', function (v) { if (v !== u && eligible(v)) stopUnit(s, v, op, L.FUSION.stop, 'jam'); }); }); setCd(s, op, 'HAY', famCd('HAYWIRE')); s.acts.push({ op: op, fam: 'HAYWIRE', segs: h.map(function (u) { return u.seg; }) }); } }
   }
   function actFixer(s, op) {
     var ch = famOf(s, 'FIXER', 'CHILL');
@@ -1259,23 +1269,32 @@
   }
   /** What a false sign does to a unit that took it: SIGNAL's stop and morale, DEAD END; its second capstone sends the next unit to reach that junction after it. */
   function signHit(s, u, op, leads) {
-    var w = famOf(s, 'HACKER', 'SIGNAL'), st = w ? famAmt(s, 'SIGNAL', 'STOP', w.str) : 0, seg = u.seg, fx = u.ghost ? 0 : fuseAmt(s, 'DEADEND', seg); if (leads && capB(w) && !u.ghost) s.follow[u.node] = { seg: seg, op: op };
-    if (st > 0) stopUnit(s, u, op, st, 'jam'); if (w) hitMorale(s, u, op, famAmt(s, 'SIGNAL', 'MORALE', w.str) + (capB(w) ? L.CAP2.SIGNAL_MORALE : 0), 'sign'); if (fx) { fuseRound(s, 'DEADEND', seg, op, fx, 'sign'); }
+    var w = famOf(s, 'HACKER', 'SIGNAL'), st = w ? famAmt(s, 'SIGNAL', 'STOP', w.str) : 0, seg = u.seg; if (leads && capB(w) && !u.ghost) s.follow[u.node] = { seg: seg, op: op };
+    if (st > 0) stopUnit(s, u, op, st, 'jam'); if (w) hitMorale(s, u, op, famAmt(s, 'SIGNAL', 'MORALE', w.str) + (capB(w) ? L.CAP2.SIGNAL_MORALE : 0), 'sign'); deadEnd(s, u, seg, op, 'sign');
+  }
+  /** A unit turns round on its street and takes another road from the junction behind it. */
+  function turnAway(s, v) { var from = v.node; turnBack(s, v); v.revDir = false; v.noBack = { node: from, seg: v.seg }; }
+  /** DEAD END: the other units round this one turn away too (once per unit, never a NAV), and all of them lose the morale. */
+  function deadEnd(s, u, seg, op, kind) { var a = u.ghost ? 0 : fuseAmt(s, 'DEADEND', seg); if (a) fuseRound(s, 'DEADEND', seg, op, a, kind, function (v) { if (v === u || v.seg === null || v.type === 'NAV' || v.rev > 0 || v.deadEnd) return; v.deadEnd = true; turnAway(s, v); }); }
+  /** LIVE WIRE: every other armed trap within reach goes off too; each freezes every unit on its street (a SWEEPER never), and they lose the morale. */
+  function liveWire(s, seg, op, freeze, cd) {
+    var a = fuseAmt(s, 'LIVEWIRE', seg); if (!a) return; var segs = streetsRound(seg, L.FUSION.reach.LIVEWIRE).filter(function (x) { var t = s.traps[x]; if (x === seg) return true; if (!t || t.cd > 0 || !acts(s, t.inst)) return false; t.cd = cd; s.trapsFired++; s.acts.push({ op: t.inst, fam: 'TRAP', segs: [x] }); fuseNote(s, 'LIVEWIRE', x); return true; });
+    fuseNote(s, 'LIVEWIRE', seg); foes(s).filter(function (v) { return segs.indexOf(v.seg) >= 0 && !v.routed && !v.ghost; }).forEach(function (v) { if (v.type !== 'SWEEPER') stopUnit(s, v, op, freeze, 'trap'); hitMorale(s, v, op, a, 'trap'); });
   }
   /** The traps a unit crosses this tick (its walk passed the TRAP_AT middle of a trapped street). The first real unit to cross an armed trap sets it off: a SWEEPER without being frozen; anyone else is frozen (BLAST capstone: every unit on the street); a DETOUR trap (DELAY, or the DELAY capstone) turns the frozen unit back so it takes another road (a NAV is frozen but never detoured). The trap re-arms after TRAP_CD. */
   function crossTrap(s, u, before) {
     var tr = s.traps[u.seg]; if (!tr || tr.cd > 0 || u.ghost || u.rev > 0 || u.routed) return; var len = segLen(s, u.seg), mid = len * L.TRAP_AT; if (!(before < mid && u.prog >= mid)) return;
     var sap = tr.inst, spec = trapSpec(s); tr.cd = spec.cd; s.trapsFired++; s.acts.push({ op: sap, fam: 'TRAP', segs: [u.seg] });
-    if (L.SWEEP && u.type === 'SWEEPER') { noteOnce(s, 'SW' + u.id + u.seg + s.tick, 'stall', 'SWEEPER #' + u.id + ' sets off the trap on ' + u.seg + ' without being frozen.'); var sw = fuseAmt(s, 'LIVEWIRE', u.seg); if (sw) fuseRound(s, 'LIVEWIRE', u.seg, sap, sw, 'trap'); return; }
+    if (L.SWEEP && u.type === 'SWEEPER') { noteOnce(s, 'SW' + u.id + u.seg + s.tick, 'stall', 'SWEEPER #' + u.id + ' sets off the trap on ' + u.seg + ' without being frozen.'); liveWire(s, u.seg, sap, spec.freeze, spec.cd); return; }
     var blast = spec.all ? streetsRound(u.seg, L.CAP.BLAST_AREA) : null, victims = spec.all ? foes(s).filter(function (x) { return blast.indexOf(x.seg) >= 0 && !x.routed && !x.ghost && x.rev <= 0 && x.type !== 'SWEEPER'; }) : [u];
     var detour = tr.kind === 'DETOUR' || spec.allDetour, dl = famOf(s, 'SAPPER', 'DELAY'), street = u.seg, rank = foes(s).filter(function (x) { return x !== u && x.seg === u.seg && x.to === u.to && x.prog < u.prog && !x.routed && !x.ghost && x.rev <= 0 && x.type !== 'NAV' && x.stop <= 0; }), bl = famOf(s, 'SAPPER', 'BLAST'), tm = L.TRAP_MORALE + (bl ? famAmt(s, 'BLAST', 'MORALE', bl.str) : 0) + spec.hard;
     var gots = [], dm = dl ? famAmt(s, 'DELAY', 'MORALE', dl.str) : 0; // DELAY takes morale from a unit its trap turns back
     victims.forEach(function (v) {
       var got = stopUnit(s, v, sap, spec.freeze, 'trap'); gots.push(got); hitMorale(s, v, sap, tm + (detour && v.type !== 'NAV' && v.seg !== null ? spec.back + dm : 0), 'trap');
-      if (detour && v.type !== 'NAV' && v.seg !== null && !v.routed && !v.hide) { var from = v.node; turnBack(s, v); v.revDir = false; v.noBack = { node: from, seg: v.seg }; var de = fuseAmt(s, 'DEADEND', v.seg); if (de) { fuseRound(s, 'DEADEND', v.seg, sap, de, 'trap'); } }
+      if (detour && v.type !== 'NAV' && v.seg !== null && !v.routed && !v.hide) { turnAway(s, v); deadEnd(s, v, v.seg, sap, 'trap'); }
     });
-    if (detour && capB(dl)) rank.forEach(function (v) { if (v.routed || v.hide) return; var from = v.node; turnBack(s, v); v.revDir = false; v.noBack = { node: from, seg: v.seg }; }); // DELAY's second capstone: the units behind turn back too
-    var lw = fuseAmt(s, 'LIVEWIRE', street); if (lw) fuseRound(s, 'LIVEWIRE', street, sap, lw, 'trap');
+    if (detour && capB(dl)) rank.forEach(function (v) { if (!v.routed && !v.hide) turnAway(s, v); }); // DELAY's second capstone: the units behind turn back too
+    liveWire(s, street, sap, spec.freeze, spec.cd);
     if (capB(bl) && u.routed) tr.cd = 0; // BLAST's second capstone: armed again at once
     noteOnce(s, 'TR' + u.seg + s.tick, 'stall', 'TRAP on ' + u.seg + ' (' + sap + ') freezes ' + victims.map(function (v, k) { return v.type + ' #' + v.id + ' ' + gots[k] + ' ticks'; }).join(', ') + (s.cmd === 'SIEGE' ? ' (SIEGE: x' + L.SIEGE_X + ')' : '') + (detour ? ' and turns ' + (victims.length > 1 ? 'them' : 'it') + ' back' : '') + '; it re-arms in ' + spec.cd + '.');
   }
@@ -1309,14 +1328,15 @@
     if (u.seg !== null) { var p = route(s, u.to, viewOf(s, u), goalOf(s, u, u.to)); if (p && p.length > 1 && p[1] === u.node) { var t = u.node; u.node = u.to; u.to = t; u.prog = Math.max(0, segLen(s, u.seg) - u.prog); } }
     u.signed = {}; u.noBack = null;
   }
-  /** A pin, jam or freeze runs out: a moment's immunity, LOCKJAW's morale, and JAM's second capstone jumps on. */
+  /** A pin, jam or freeze runs out: a moment's immunity, LOCKJAW, and JAM's second capstone jumps on. */
   function stopEnds(s, u) {
     if (u.type !== 'HARDENED') u.immune = Math.max(u.immune, L.STOP_GRACE); var op = u.stopBy, jaw = !u.ghost && (u.stopKind === 'jam' || u.stopKind === 'pin') ? fuseAmt(s, 'LOCKJAW', u.seg) : 0, hop = u.stopKind === 'jam' ? u.hop || 0 : 0; u.hop = 0;
     if (hop > 0) { var n = nextOnStreet(s, u); if (n && eligible(n) && stopUnit(s, n, op, L.HACK_JAM * ampOf(s, op), 'jam') > 0) { n.hop = hop - 1; hitMorale(s, n, op, L.HACK_MORALE, 'jam'); } }
-    if (jaw) { fuseNote(s, 'LOCKJAW', u.seg); hitMorale(s, u, op, jaw, u.stopKind); }
+    if (jaw) { fuseNote(s, 'LOCKJAW', u.seg); hitMorale(s, u, op, jaw, u.stopKind); var jk = stopKey(u); u.jaw = u.jaw || {}; if (!u.jaw[jk] && reverseUnit(s, u, op, L.FUSION.back)) u.jaw[jk] = 1; }
   }
-  /** The installation whose field is the stronger when a SAPPER's and a FIXER's field slow this unit at once (this tick, or lingering), else null. */
-  function fuseRound(s, id, seg, op, amt, kind) { if (seg === null) return; fuseNote(s, id, seg); onStreets(s, streetsRound(seg, L.FUSION.reach[id])).forEach(function (v) { hitMorale(s, v, op, amt, kind); }); }
+  /** A fusion goes off on a street: `act` happens to every unit there and round it (FUSION.reach), then they lose the morale. */
+  function fuseRound(s, id, seg, op, amt, kind, act) { if (seg === null) return; fuseNote(s, id, seg); onStreets(s, streetsRound(seg, L.FUSION.reach[id])).filter(function (v) { return !v.routed && !v.ghost; }).forEach(function (v) { if (act) act(v); hitMorale(s, v, op, amt, kind); }); }
+  /** The SAPPER whose field slows this unit while a FIXER's does too (this tick, or lingering), else null. */
   function bothFields(s, u) { var l = ((s.slowNow && s.slowNow[u.id]) || []).map(function (x) { return x.op; }); if (u.linger && u.linger.t > 0) l.push(u.linger.op); var a = l.filter(function (o) { return s.cls[o] === 'SAPPER'; })[0], b = l.some(function (o) { return s.cls[o] === 'FIXER'; }); return a && b ? a : null; }
   /** HAYWIRE's second capstone: a unit walking back drags back every unit it passes, for as long as it still walks. */
   function dragAlong(s, u) { liveUnits(s).forEach(function (v) { if (v === u || v.ghost || v.routed || v.hide || v.rev > 0 || v.revImmune > 0 || !passing(u, v)) return; turnBack(s, v); v.rev = v.type === 'DISCIPLINED' ? Math.ceil(u.rev * L.DISC_BACK) : u.rev; v.stop = 0; bump(s, 'HACKER', 'rev', u.rev); recHit(s, u.drag, v, 'reverse', u.rev); }); }
@@ -1337,7 +1357,7 @@
       if (u.immune > 0) u.immune--; if (u.revImmune > 0 && u.rev <= 0) u.revImmune--; if (u.linger && u.linger.t > 0) u.linger.t--;
       if (u.panic && u.panic.t > 0 && !u.routed) { var pn = u.panic; pn.t--; hitMorale(s, u, pn.op, pn.a, 'panic'); }
       if (u.dose && u.dose.at !== s.tick && !u.routed) { var ds = u.dose; if (ds.t-- > 0) hitMorale(s, u, ds.op, ds.a, 'chill'); else u.dose = null; } // VIRUS's second capstone, after the trapped street
-      if (s.fusions.length && !u.routed && !u.ghost && bothFields(s, u)) { var bi = fuseAmt(s, 'BLACKICE', u.seg), bo = bi && bothFields(s, u); if (bi) { fuseNote(s, 'BLACKICE', u.seg); hitMorale(s, u, bo, bi, 'chill'); } }
+      if (s.fusions.length && !u.routed && !u.ghost && bothFields(s, u)) { var bi = fuseAmt(s, 'BLACKICE', u.seg), bo = bi && bothFields(s, u); if (bi) { fuseNote(s, 'BLACKICE', u.seg); hitMorale(s, u, bo, bi, 'chill'); u.bice = u.bice || {}; if (u.seg !== null && !u.bice[u.seg] && u.type !== 'SPRINTER' && eligible(u) && stopUnit(s, u, bo, L.FUSION.freeze, 'ice') > 0) u.bice[u.seg] = 1; } }
       if (u.hide) return; // shaken this tick: it starts to run on the next
       if (u.routed) { walkHome(s, u); if (!u.out) cascade(s, u); return; }
       var m = speedMult(s, u);
@@ -1404,7 +1424,7 @@
     squadRoutes: squadRoutes, planPath: planPath, leadUnit: leadUnit, unitDist: unitDist, pauseSummary: pauseSummary, isFinalPush: isFinalPush, entryPool: entryPool, entriesAt: entriesAt,
     spin: spin, drawOffers: drawOffers, autoPick: autoPick, pick: pick, skip: skip, reroll: reroll, rerollsLeft: rerollsLeft, rerollCap: rerollCap, outpostNodes: outpostNodes, takenOutposts: takenOutposts, spawnPlan: spawnPlan, give: give, famCount: famCount, hasFam: hasFam, rebuild: rebuild, densest2x2: densest2x2,
     begin: begin, step: step, resume: resume, outcome: outcome, playScript: playScript, refresh: refresh, ringOfType: ringOfType, placed: placed, mine: mine, zoneOf: zoneOf, within: within, shared: shared, sharedNodes: sharedNodes, blockNodes: blockNodes, streetsWithin: streetsWithin, nodesWithin: nodesWithin, acts: acts,
-    route: route, routeTicks: routeTicks, liveUnits: liveUnits, foes: foes, shake: shake, lose: lose, chooseFamily: chooseFamily, setupCard: setupCard, offerNote: offerNote, standShare: standShare, leaveOf: leaveOf, fusionFull: fusionFull, routBurn: routBurn, riderMorale: riderMorale, discRes: discRes, realUnits: realUnits, segBetween: segBetween, adjacentSegs: adjacentSegs, otherEnd: otherEnd, nid: nid, nrc: nrc, segInfo: segInfo, evPer: evPer, segLen: segLen,
+    route: route, routeTicks: routeTicks, liveUnits: liveUnits, foes: foes, shake: shake, lose: lose, chooseFamily: chooseFamily, setupCard: setupCard, deadEnd: deadEnd, liveWire: liveWire, bothFields: bothFields, actTwo: actTwo, extendsBuild: extendsBuild, weakerOf: weakerOf, offerNote: offerNote, standShare: standShare, leaveOf: leaveOf, routBurn: routBurn, riderMorale: riderMorale, discRes: discRes, realUnits: realUnits, segBetween: segBetween, adjacentSegs: adjacentSegs, otherEnd: otherEnd, nid: nid, nrc: nrc, segInfo: segInfo, evPer: evPer, segLen: segLen,
     unitStatus: unitStatus, unconfirmed: unconfirmed, stopSpent: stopSpent, navOf: navOf, shielded: shielded, unitStreets: unitStreets, heldFams: heldFams, onStreets: onStreets, siteHops: siteHops, speedMult: speedMult, forensicsMult: forensicsMult, squadNav: squadNav, newDraft: newDraft, draftTake: draftTake, draftRemove: draftRemove, odds: odds, hrand: hrand, closeSegment: closeSegment, genDistrict: genDistrict,
     stopUnit: stopUnit, hitMorale: hitMorale, reverseUnit: reverseUnit, slowUnit: slowUnit, rout: rout,
     movesCap: movesCap, movesLeft: movesLeft, signsEarned: signsEarned, stripSign: stripSign, cascade: cascade, passing: passing, heldByOther: heldByOther, burnedLen: burnedLen, drawnSpawns: drawnSpawns, burnStreets: burnStreets, routStreet: routStreet, ridersAt: ridersAt, waveKinds: waveKinds, riderFor: riderFor, prizesOf: prizesOf, marchOn: marchOn, workOn: workOn, workMoves: workMoves, streetWork: streetWork, nearestEntries: nearestEntries, roads: roads, heldFirst: heldFirst, streetsRound: streetsRound, worseText: worseText, leaveText: leaveText, holdText: holdText, exitFrom: exitFrom, leaveShare: leaveShare, arriveEnd: arriveEnd, hitCap: hitCap, shieldable: shieldable, shieldInst: shieldInst, shielding: shielding, CAPSTONE2: CAPSTONE2, capText: capText, capA: capA, capB: capB, stepped: stepped, mustChoose: mustChoose, leave: leave, hold: hold, lockPlan: lockPlan, edgeCost: edgeCost, synOK: synOK, SYN_TEXT: SYN_TEXT };

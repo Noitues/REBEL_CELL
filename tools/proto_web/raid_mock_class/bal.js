@@ -130,12 +130,12 @@ function riderCost(s, o, axes) { if (!o.rider || RIDERS === 'ignore') return 0; 
 function topAxis(s) { const n = {}; S.TYPE_LETTERS.forEach(t => s.stack[t].forEach(w => { if (w.axis !== 'SUPPORT') n[w.axis] = (n[w.axis] || 0) + w.n; })); const b = Object.keys(n).sort((x, y) => n[y] - n[x] || (x < y ? -1 : 1))[0]; return b ? [b] : []; }
 function greedyValue(s, o) {
   if (!placedOf(s, o.type) || S.famCount(s, o.type, o.fam) >= L.FAM_CAP) return -1;
-  let v = o.str; const n = S.famCount(s, o.type, o.fam); if (n > 0) v += 4; if (n === 2) v += 3;
+  let v = o.str; const n = S.famCount(s, o.type, o.fam); if (n > 0) v += 4; if (n === 2) v += 3; if (o.two) v += 4;
   S.FUSION_ORDER.forEach(k => { const g = S.FUSIONS[k].fams, mate = g[0] === o.fam ? g[1] : g[1] === o.fam ? g[0] : null; if (mate && S.TYPE_LETTERS.some(t => S.hasFam(s, t, mate))) v += 5; });
   if (s.cmd === 'LOCKDOWN' && s.lock && S.CLASS_TYPE[s.lock] === o.type) v -= 5;
   return Math.max(0, v + 20 - riderCost(s, o, topAxis(s)));
 }
-function archValue(name) { const A = S.ARCHETYPES[name]; return (s, o) => { if (S.famCount(s, o.type, o.fam) >= L.FAM_CAP) return -1; const n = S.famCount(s, o.type, o.fam); if (A.fams.indexOf(o.fam) >= 0) return 100 + n * 10 + o.str + (n < L.FUSION.step && !NO_FUSE && S.FUSION_ORDER.some(k => S.FUSIONS[k].fams.indexOf(o.fam) >= 0 && S.FUSIONS[k].fams.every(x => A.fams.indexOf(x) >= 0)) ? PAIR_W : 0) - riderCost(s, o, [A.axis]); if (S.FAMILIES[o.fam].axis === 'SUPPORT') return 20 + o.str + n * 10 - riderCost(s, o, [A.axis]); return Math.max(0, 12 + o.str + n * 10 - riderCost(s, o, [A.axis])); }; } /* outside its axis a build deepens what it already holds (n x 10, was 2-3): two capped families are worth more than a scatter, and the screen shows it */
+function archValue(name) { const A = S.ARCHETYPES[name]; return (s, o) => { if (S.famCount(s, o.type, o.fam) >= L.FAM_CAP) return -1; const n = S.famCount(s, o.type, o.fam); if (A.fams.indexOf(o.fam) >= 0) return 100 + n * 10 + o.str + (n < L.FUSION.step && !NO_FUSE && S.FUSION_ORDER.some(k => S.FUSIONS[k].fams.indexOf(o.fam) >= 0 && S.FUSIONS[k].fams.every(x => A.fams.indexOf(x) >= 0)) ? PAIR_W : 0) - riderCost(s, o, [A.axis]); if (S.FAMILIES[o.fam].axis === 'SUPPORT') return 20 + o.str + n * 10 - riderCost(s, o, [A.axis]); return Math.max(0, 12 + o.str + (o.two ? 1 : n) * 10 - riderCost(s, o, [A.axis])); }; } /* outside its axis a build deepens what it already holds (n x 10, was 2-3): two capped families are worth more than a scatter, and the screen shows it */
 // a forced burn pick (ARCH_BURN / GREEDY_BURN / BURN_WANT) is gone; the base cut lets a board with no burn picks leave clean.
 /** The simple drafters. rarity-only: the rarest offer (ties: strength, then offer order), nothing else. deepen: a family it holds, the deepest first, else the strongest. spread: a family it does not hold, a class with none first, else the shallowest. */
 function rarityValue(s, o) { if (!placedOf(s, o.type) || S.famCount(s, o.type, o.fam) >= L.FAM_CAP) return -1; return S.RANK[o.rar] * 10 + o.str; }
@@ -144,7 +144,7 @@ function spreadValue(s, o) { if (!placedOf(s, o.type) || S.famCount(s, o.type, o
 /** Which of a capstone's two effects a bot takes: CAP_ALT by family, ARCH_ALT where an archetype wants the other (opts.alt forces 1 or 2: the bench's comparison). */
 const CAP_ALT = { 'FOLLOW-UP': 2, HOT: 1, AIM: 1, DELAY: 2, BLAST: 2, VIRUS: 1, SIGNAL: 2, JAM: 1, HAYWIRE: 1, CHILL: 1, MARK: 2, REWIRE: 2 }, ARCH_ALT = {};
 let ALT_FAM = {}, ALT_FORCE = 0, BOT_NOW = '';
-function capChoice(s, o) { if (!o || !o.capstone) return 0; return ALT_FORCE || ALT_FAM[o.fam] || (ARCH_ALT[BOT_NOW] || {})[o.fam] || CAP_ALT[o.fam]; }
+function capChoice(s, o) { if (!o || !o.capstone) return 0; return ALT_FORCE || ALT_FAM[o.stepFam || o.fam] || (ARCH_ALT[BOT_NOW] || {})[o.stepFam || o.fam] || CAP_ALT[o.stepFam || o.fam]; }
 /** What a bot gives a FUSION on offer: it takes one when it comes, unless its rider counters the axis it builds. */
 let NO_FUSE = false; const PAIR_W = 16, FUSE_V = 500;
 const fused = value => (s, o) => (o.fusion ? FUSE_V - riderCost(s, o, topAxis(s)) : value(s, o));
