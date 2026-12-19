@@ -119,19 +119,19 @@ function coverGun(s) {
   return n;
 }
 function placedOf(s, type) { return s.insts.filter(i => s.itype[i] === type && s.ops[i] !== null).length; }
-/** what a rider costs a drafter that weighs it: RIDER_W, more when it is the counter of the axis it is building. The screen shows the rider on the offer. */
-const RIDER_W = 2, RIDER_COUNTER_W = 8, SHIELD_STEP = 1.5;
+/** What a rider costs a drafter that weighs it: its morale in its wave (the screen shows both) against the strength of the build, more when it counters the axis it is building, minus what its bonus burn is worth. */
+const RIDER_W = 10, RIDER_COUNTER_W = 20, RIDER_GAIN = 20, SHIELD_STEP = 1.5;
 let RIDERS = 'avoid', NO_SHIELD = false; // bench controls (opts.riders 'ignore': the drafter never weighs a rider; 'refuse': it takes one only when nothing else is left; 'all': it takes every one it is shown; opts.noShield: LOCKDOWN's SHIELD is never used)
-function riderCost(o, axes) { if (!o.rider || RIDERS === 'ignore') return 0; if (RIDERS === 'refuse') return 1000; if (RIDERS === 'all') return -1000; return o.rider.n * (axes.indexOf(S.KIND_AXIS[o.rider.kind]) >= 0 ? RIDER_COUNTER_W : RIDER_W); }
+function riderCost(s, o, axes) { if (!o.rider || RIDERS === 'ignore') return 0; if (RIDERS === 'refuse') return 1000; if (RIDERS === 'all') return -1000; const r = o.rider, m = S.riderMorale(S.unitMorale(s, r.kind, r.wave)), power = S.TYPE_LETTERS.reduce((a, t) => a + s.stack[t].reduce((q, w) => q + w.str, 0), 0) + (o.str || 0); return r.n * ((axes.indexOf(S.KIND_AXIS[r.kind]) >= 0 ? RIDER_COUNTER_W : RIDER_W) * Math.min(4, m / (2 + power)) - RIDER_GAIN); }
 function topAxis(s) { const n = {}; S.TYPE_LETTERS.forEach(t => s.stack[t].forEach(w => { if (w.axis !== 'SUPPORT') n[w.axis] = (n[w.axis] || 0) + w.n; })); const b = Object.keys(n).sort((x, y) => n[y] - n[x] || (x < y ? -1 : 1))[0]; return b ? [b] : []; }
 function greedyValue(s, o) {
   if (!placedOf(s, o.type) || S.famCount(s, o.type, o.fam) >= L.FAM_CAP) return -1;
   let v = o.str; const n = S.famCount(s, o.type, o.fam); if (n > 0) v += 4; if (n === 2) v += 3;
   S.FUSION_ORDER.forEach(k => { const g = S.FUSIONS[k].fams, mate = g[0] === o.fam ? g[1] : g[1] === o.fam ? g[0] : null; if (mate && S.TYPE_LETTERS.some(t => S.hasFam(s, t, mate))) v += 5; });
   if (s.cmd === 'LOCKDOWN' && s.lock && S.CLASS_TYPE[s.lock] === o.type) v -= 5;
-  return Math.max(0, v + 20 - riderCost(o, topAxis(s)));
+  return Math.max(0, v + 20 - riderCost(s, o, topAxis(s)));
 }
-function archValue(name) { const A = S.ARCHETYPES[name]; return (s, o) => { if (S.famCount(s, o.type, o.fam) >= L.FAM_CAP) return -1; const n = S.famCount(s, o.type, o.fam); if (A.fams.indexOf(o.fam) >= 0) return 100 + n * 10 + o.str + (n < L.FUSION.step && !NO_FUSE && S.FUSION_ORDER.some(k => S.FUSIONS[k].fams.indexOf(o.fam) >= 0 && S.FUSIONS[k].fams.every(x => A.fams.indexOf(x) >= 0)) ? PAIR_W : 0) - riderCost(o, [A.axis]); if (S.FAMILIES[o.fam].axis === 'SUPPORT') return 20 + o.str + n * 10 - riderCost(o, [A.axis]); return Math.max(0, 12 + o.str + n * 10 - riderCost(o, [A.axis])); }; } /* outside its axis a build deepens what it already holds (n x 10, was 2-3): two capped families are worth more than a scatter, and the screen shows it */
+function archValue(name) { const A = S.ARCHETYPES[name]; return (s, o) => { if (S.famCount(s, o.type, o.fam) >= L.FAM_CAP) return -1; const n = S.famCount(s, o.type, o.fam); if (A.fams.indexOf(o.fam) >= 0) return 100 + n * 10 + o.str + (n < L.FUSION.step && !NO_FUSE && S.FUSION_ORDER.some(k => S.FUSIONS[k].fams.indexOf(o.fam) >= 0 && S.FUSIONS[k].fams.every(x => A.fams.indexOf(x) >= 0)) ? PAIR_W : 0) - riderCost(s, o, [A.axis]); if (S.FAMILIES[o.fam].axis === 'SUPPORT') return 20 + o.str + n * 10 - riderCost(s, o, [A.axis]); return Math.max(0, 12 + o.str + n * 10 - riderCost(s, o, [A.axis])); }; } /* outside its axis a build deepens what it already holds (n x 10, was 2-3): two capped families are worth more than a scatter, and the screen shows it */
 // a forced burn pick (ARCH_BURN / GREEDY_BURN / BURN_WANT) is gone; the base cut lets a board with no burn picks leave clean.
 /** Round 9 bench bots. rarity-only: the rarest offer (ties: strength, then offer order), nothing else. deepen: a family it holds, the deepest first, else the strongest. spread: a family it does not hold, a class with none first, else the shallowest. */
 function rarityValue(s, o) { if (!placedOf(s, o.type) || S.famCount(s, o.type, o.fam) >= L.FAM_CAP) return -1; return S.RANK[o.rar] * 10 + o.str; }
@@ -143,7 +143,7 @@ let ALT_FAM = {}, ALT_FORCE = 0, BOT_NOW = '';
 function capChoice(s, o) { if (!o || !o.capstone) return 0; return ALT_FORCE || ALT_FAM[o.fam] || (ARCH_ALT[BOT_NOW] || {})[o.fam] || CAP_ALT[o.fam]; }
 /** What a bot gives a FUSION on offer: it takes one when it comes, unless its rider counters the axis it builds. */
 let NO_FUSE = false; const PAIR_W = 16, FUSE_V = 500;
-const fused = value => (s, o) => (o.fusion ? FUSE_V - riderCost(o, topAxis(s)) : value(s, o));
+const fused = value => (s, o) => (o.fusion ? FUSE_V - riderCost(s, o, topAxis(s)) : value(s, o));
 /** SETUP: the family shown that the bot values most (as if it were an offer). */
 function chooseSetup(s, value) { let best = null; s.setupFams.forEach(f => { const c = S.setupCard(f), v = value(s, { fam: f, cls: S.FAMILIES[f].cls, type: S.CLASS_TYPE[S.FAMILIES[f].cls], rar: 'C', str: c.str || 1, step: 1, rider: null }); if (!best || v > best.v) best = { f, v }; }); if (best) S.chooseFamily(s, best.f); }
 function pickBy(s, raw) { const value = fused(raw); if (s.noPicks) { S.skip(s); return; } let best = null; s.offers.forEach((o, i) => { const v = value(s, o); if (v >= 0 && (!best || v > best.v)) best = { v, i }; }); if (best) S.pick(s, s.offers[best.i].id, capChoice(s, s.offers[best.i])); else if (S.skip(s)) { const a = S.autoPick(s); if (a) S.pick(s, a.id, capChoice(s, a)); } }
@@ -160,7 +160,7 @@ function riskFeatures(s, i) {
   const cover = shown(s).filter(r => r.kind !== 'HUNTER').map(r => { let v = 0; for (let k = 0; k + 1 < r.nodes.length; k++) { const sg = S.segBetween(r.nodes[k], r.nodes[k + 1]); s.insts.forEach(j => { if (!s.off[j] && S.BLOCKSEGS[s.ops[j]].indexOf(sg) >= 0) v += S.SEGBY[sg].len * (s.cls[j] === 'GUNNER' ? COVER_W : 1); }); } return v; });
   return { morale: pl.reduce((a, x) => a + S.unitMorale(s, x.kind, i) * (x.outpost ? L.OUTPOST_MORALE : 1) * (x.kind === 'DISCIPLINED' ? 3 : 1), 0) / 10, cover: cover.length ? Math.min.apply(null, cover) / 10 : 0, counter: pl.reduce((a, x) => a + (ax[S.KIND_AXIS[x.kind]] || 0) / Math.max(1, tot), 0), far: c === undefined || c === null ? 9 : c, hunter: pl.filter(x => x.kind === 'HUNTER').length, power: power / 10, late: i / S.nWaves(), push: S.isFinalPush(i) ? 1 : 0, hard: S.varOf(s, i) === 2 ? 1 : 0 };
 }
-const RISK = { base: -1.34, morale: 0.017, cover: -0.114, counter: 0.807, far: -0.087, hunter: 0.076, power: -1.027, late: 1.545, push: 0.345, hard: 0.647 };
+const RISK = { base: -1.22, morale: -0.016, cover: -0.149, counter: 1.19, far: -0.222, hunter: 0.147, power: -0.499, late: 1.6, push: 0.425, hard: 1.523 };
 /** The worth a bot gives each choice at an open pause: [LEAVE, hold the PLAIN wave, hold the HARD wave]. A held wave is worth the odds it feels times what it then leaves with, with the best choice again at every later pause (it assumes a held wave burns all its units). */
 function choiceValues(s) {
   const nd = S.neededShare(s) * s.unitsTotal, size = [], risk = []; for (let i = s.squadNext; i < S.nWaves(); i++) { risk[i] = [0, waveRisk(s, i, 1), waveRisk(s, i, 2)]; size[i] = [1, 2].map(v => S.spawnPlan(s, i).reduce((a, x) => a + (x.rider ? L.RIDER.burn : L.CHOICE[v === 2 ? 'hard' : 'plain'].burn), 0)); }
@@ -184,11 +184,11 @@ function drive(s, value, rr, how, exit) {
   }
 }
 function runHuman(s, style, value, rr, how) { how = how || {}; (how.setup || (x => humanSetup(x, style)))(s); chooseSetup(s, value); const mv = how.moves || humanMoves; if (GUNS) { how = Object.assign({}, how, { moves: x => gunMoves(x, mv) }); gunMoves(s, mv); } S.startRaid(s); drive(s, value, rr, how, EXIT || how.exit || judge); }
-/** Bench control (opts.guns): the GUNNERs stand together on the two sides of the drawn street most routes use ('one'), or on rooftops that share no street, each on the drawn routes ('two'). They move first; what is left of the relocations goes to the other classes by the usual rule. */
+/** Bench control (opts.guns): the GUNNERs stand together on the two sides of the drawn street most routes use ('one'), or on rooftops that share no street, so that the most drawn routes cross one and then the other ('two'). They move first; what is left of the relocations goes to the other classes by the usual rule. */
 let GUNS = null, GUN_PIN = false;
 function gunMoves(s, rest) {
-  const g = s.insts.filter(i => s.cls[i] === 'GUNNER' && s.ops[i] !== null), { w } = drawn(s), own = new Set(s.insts.filter(i => s.cls[i] !== 'GUNNER').map(i => s.ops[i])), at = b => S.BLOCKSEGS[b].reduce((a, x) => a + (w[x] || 0), 0), free = Array.from({ length: S.NB }, (_, b) => b).filter(b => !own.has(b) && S.validBlock(b)); let best = null;
-  free.forEach(a => free.forEach(b => { if (b <= a) return; const share = S.BLOCKSEGS[a].filter(x => S.BLOCKSEGS[b].indexOf(x) >= 0); if ((GUNS === 'one') !== (share.length > 0)) return; const stay = g.filter(i => s.ops[i] === a || s.ops[i] === b).length, v = (GUNS === 'one' ? Math.max(...share.map(x => w[x] || 0)) * 10 : 0) + at(a) + at(b) - (at(a) && at(b) ? 0 : 50) + stay * 0.4; if (!best || v > best.v + 1e-9) best = { v, a, b }; }));
+  const g = s.insts.filter(i => s.cls[i] === 'GUNNER' && s.ops[i] !== null), { w, rs } = drawn(s), own = new Set(s.insts.filter(i => s.cls[i] !== 'GUNNER').map(i => s.ops[i])), at = b => S.BLOCKSEGS[b].reduce((a, x) => a + (w[x] || 0), 0), free = Array.from({ length: S.NB }, (_, b) => b).filter(b => !own.has(b) && S.validBlock(b)); let best = null;
+  free.forEach(a => free.forEach(b => { if (b <= a) return; const share = S.BLOCKSEGS[a].filter(x => S.BLOCKSEGS[b].indexOf(x) >= 0); if ((GUNS === 'one') !== (share.length > 0)) return; const stay = g.filter(i => s.ops[i] === a || s.ops[i] === b).length, v = rs.reduce((t, r) => { const on = x => r.some(y => S.BLOCKSEGS[x].indexOf(y) >= 0); return t + (GUNS === 'one' ? (r.some(y => share.indexOf(y) >= 0) ? 30 : on(a) || on(b) ? 10 : 0) : (on(a) && on(b) ? 30 : on(a) || on(b) ? 10 : 0)); }, 0) + at(a) + at(b) + stay * 0.4; if (!best || v > best.v + 1e-9) best = { v, a, b }; }));
   if (best) { let to = [best.a, best.b].filter(b => !g.some(i => s.ops[i] === b)); g.filter(i => s.ops[i] !== best.a && s.ops[i] !== best.b).forEach(i => { if (to.length && (s.phase !== 'plan' || s.movesLeft > 0)) S.move(s, i, to.shift()); }); }
   if (s.phase === 'plan') { GUN_PIN = true; rest(s); GUN_PIN = false; } else { aimTraps(s); placeSigns(s); }
 }
@@ -235,12 +235,12 @@ const BOTS = {
   smart(s, rnd, o) { smart(s, rnd, o || {}); }
 };
 /** Lead plans (first-FAM): the family first, up to its capstone (a reroll when a pause does not offer it), then the deepest offer, riders weighed like every drafter. */
-function leadValue(f) { return (s, o) => { const v = deepenValue(s, o); return v < 0 ? v : Math.max(0.1, (o.fam === f ? v + 200 : v) - riderCost(o, [S.FAMILIES[f].axis])); }; }
+function leadValue(f) { return (s, o) => { const v = deepenValue(s, o); return v < 0 ? v : Math.max(0.1, (o.fam === f ? v + 200 : v) - riderCost(s, o, [S.FAMILIES[f].axis])); }; }
 function leadReroll(f) { return s => { const t = S.CLASS_TYPE[S.FAMILIES[f].cls]; let g = 0; while (s.phase === 'plan' && !s.decided && S.famCount(s, t, f) < L.CAP_AT && S.rerollsLeft(s) > 0 && g++ < 5 && !s.offers.some(o => o.fam === f)) S.reroll(s); }; }
 S.FAMILY_ORDER.forEach(f => { const v = leadValue(f); BOTS['first-' + f] = s => runHuman(s, GREEDY_STYLE, v, leadReroll(f)); });
 S.ARCH_ORDER.forEach(a => { BOTS[a] = s => runHuman(s, ARCH_STYLE[a], archValue(a), archReroll(a)); });
-/** an archetype rerolls a pause whose offers hold none of its families (or only with a rider that counters it) (while rerolls last), as a player chasing a build would. */
-function archReroll(name) { const A = S.ARCHETYPES[name]; return s => { let g = 0; while (s.phase === 'plan' && !s.decided && S.rerollsLeft(s) > 0 && g++ < 5 && !s.offers.some(o => A.fams.indexOf(o.fam) >= 0 && S.famCount(s, o.type, o.fam) < L.FAM_CAP && !(RIDERS !== 'ignore' && o.rider && S.KIND_AXIS[o.rider.kind] === A.axis))) S.reroll(s); }; }
+/** an archetype rerolls a pause whose offers hold none of its families (while rerolls last), as a player chasing a build would. */
+function archReroll(name) { const A = S.ARCHETYPES[name]; return s => { let g = 0; while (s.phase === 'plan' && !s.decided && S.rerollsLeft(s) > 0 && g++ < 5 && !s.offers.some(o => A.fams.indexOf(o.fam) >= 0 && S.famCount(s, o.type, o.fam) < L.FAM_CAP && !(RIDERS === 'refuse' && o.rider))) S.reroll(s); }; }
 
 /** One raid by one bot. opts: layout, commander, bonus, levels, noPicks, noFusions, majority (WAVE.majority for this raid), bot. */
 function play(name, seed, opts) {

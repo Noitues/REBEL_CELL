@@ -7,13 +7,13 @@
   var LEVERS = {
     EVIDENCE: 10,        // integrity scale: integrity lost = the share still needed x EVIDENCE (rounded up)
     BURN_TARGET: 1.0,    // the share of the raid's units to rout before any cut (1.0 = every unit)
-    BURN_BASE_CUT: 0.14,  // every board starts with this cut to the share needed; FORENSICS never trims it
+    BURN_BASE_CUT: 0.2,   // every board starts with this cut to the share needed; FORENSICS never trims it
     BURN_MIN: 0.5,       // the share needed never drops under this
     RATE: 6.5,           // street length a unit walks per tick at speed 1
     LAYOUTS: {           // per wave: units per squad (n), morale multiplier (morale), flat morale armor per hit (armor), speed multiplier (speed). Waves per layout = the curves' length. Late waves rise in danger; the final push is the hardest
-      RIVER: { n: [1, 1, 2, 3, 3, 4, 4, 5, 4, 4], morale: [0.3, 0.34, 0.38, 1.35, 1.45, 1.6, 1.85, 2.3, 3.2, 4.6], armor: [0, 0, 0, 0, 0.1, 0.25, 0.3, 0.35, 0.4, 0.45], speed: [0.45, 0.5, 0.54, 0.58, 0.63, 0.68, 0.73, 0.78, 0.83, 0.88] },
-      GRID: { n: [1, 1, 2, 3, 4, 4, 4, 4], morale: [0.3, 0.35, 0.4, 1, 1.1, 1.25, 1.5, 1.9], armor: [0, 0, 0, 0.1, 0.25, 0.3, 0.35, 0.45], speed: [0.45, 0.5, 0.55, 0.62, 0.69, 0.76, 0.82, 0.88] },
-      PLAZA: { n: [1, 1, 2, 3, 4, 4, 3], morale: [0.3, 0.36, 0.43, 1, 1.2, 1.5, 2.2], armor: [0, 0, 0.1, 0.2, 0.3, 0.35, 0.45], speed: [0.45, 0.5, 0.56, 0.64, 0.72, 0.79, 0.86] }
+      RIVER: { n: [1, 1, 2, 3, 3, 4, 4, 5, 4, 4], morale: [0.3, 0.34, 0.38, 1.35, 2, 3, 4.6, 7.6, 12, 17.5], armor: [0, 0, 0, 0, 0.1, 0.25, 0.3, 0.35, 0.4, 0.45], speed: [0.45, 0.5, 0.54, 0.58, 0.63, 0.68, 0.73, 0.78, 0.83, 0.88] },
+      GRID: { n: [1, 1, 2, 3, 4, 5, 5, 4], morale: [0.3, 0.35, 0.4, 1.35, 2, 3.4, 5.4, 8.2], armor: [0, 0, 0, 0.1, 0.25, 0.3, 0.35, 0.45], speed: [0.45, 0.5, 0.55, 0.62, 0.69, 0.76, 0.82, 0.88] },
+      PLAZA: { n: [1, 1, 2, 3, 4, 4, 3], morale: [0.3, 0.36, 0.43, 1.6, 3.2, 5.7, 9.5], armor: [0, 0, 0.1, 0.2, 0.3, 0.35, 0.45], speed: [0.45, 0.5, 0.56, 0.64, 0.72, 0.79, 0.86] }
     },
     ROUT_SPEED: 1.5,     // a routed unit walks home to its entry at this multiple of its speed (slows do not hold it), then leaves the map for good
     HUNTER: { from: 2, every: 2, n: 1, waves: 2 }, // from squad `from` (0-based), every `every` squads, n units of the squad (never its majority) are HUNTERs: a hunter walks to the nearest working installation, switches it off for the rest of the wave and `waves` more, then leaves
@@ -22,7 +22,7 @@
     HEAT: 2, HEAT_X: { n: [0.75, 1, 1.25, 1.5], morale: [0.85, 1, 1.15, 1.3], speed: [0.95, 1, 1.05, 1.1] }, // the corp curve by raid heat 1-4
     TIERS: [{ at: 0.75, key: 'OPERATIVE', text: 'an operative is lost' }, { at: 0.5, key: 'HEALTH', text: 'the next netrun starts at 75% health' }, { at: 0.25, key: 'ELITES', text: 'the next netrun has more elites' }, { at: 0, key: 'INTEGRITY', text: 'HQ integrity loss' }], // the share still needed when the raid ends sets the tier; penalties stack downward
     WAVE: { heat: 1, difficulty: 0.215, minTypes: 2, fromSquad: 2, counterFrom: 1, majShare: 0.4, otherShare: 0.1, majority: null, forcedShare: 0.6 }, // squad mix: from squad fromSquad at least minTypes kinds; one counter kind leads (majShare), others fill in (otherShare). majority / forcedShare force a leader (bench only)
-    UNIT: { PATROL: 10, NAV: 28, SPRINTER: 25, SWEEPER: 24, HARDENED: 18.5, DISCIPLINED: 12, FORENSICS: 9, HUNTER: 8 }, // base morale per unit kind (times the layout's and commander's morale multipliers)
+    UNIT: { PATROL: 10, NAV: 28, SPRINTER: 25, SWEEPER: 30, HARDENED: 18.5, DISCIPLINED: 12, FORENSICS: 9, HUNTER: 8 }, // base morale per unit kind (times the layout's and commander's morale multipliers)
     SPRINT_RES: 0.05,    // SPRINTER: slows (and the morale CHILL / VIRUS take with them) bite this share as hard
     HARD_IMMUNE: 24,     // HARDENED: immune to stops for this many ticks from the start of each stop it takes
     DISC_ARMOR: 0.81,    // DISCIPLINED: share of morale damage it ignores
@@ -55,21 +55,21 @@
     // ---- upgrade families as pieces: amount at effective strength x = a + b * x (+ c * x * x); integer pieces CHAIN, COUNT, SIGN, AREA are floored, at least 1 from strength 1; cd = cooldown in ticks. Step 1 already does what the family does, at a weak size; steps 2 and 3 scale it; the capstone effects carry the rest of step 3
     FAM: {
       'FOLLOW-UP': { STOP: [0.6, 0.15], CHAIN: [0, 0.2], MORALE: [0.35, 0.17], cd: 2 },
-      HOT: { OVER: [0.3, 0.13] },
+      HOT: { OVER: [0.3, 0.11] },
       AIM: { MORALE: [0.25, 0.22], HELD: [0.3, 0.3], CRIT: [0, 0.8], AREA: [1, 0], cd: 2 }, // HELD = more morale on a unit another class is holding
-      DELAY: { COUNT: [2, 1.1], MORALE: [1, 1] }, // MORALE = on a unit its trap turns back
-      BLAST: { FREEZE: [0.8, 2.6], COUNT: [0.4, 0.8], MORALE: [0.8, 3.6] },
+      DELAY: { COUNT: [2, 1.1], MORALE: [1, 1.8] }, // MORALE = on a unit its trap turns back
+      BLAST: { FREEZE: [0.8, 2.6], COUNT: [0.4, 0.8], MORALE: [1.6, 5.4] },
       VIRUS: { SLOW: [0.75, 0.8, 0], LINGER: [0, 2.2], AREA: [1, 0], OVER: [0, 0.07] }, // OVER = morale per tick on the units its field slows
-      SIGNAL: { SIGN: [2, 0.5], AREA: [1, 0.3], STOP: [1.2, 0.9], MORALE: [3.5, 1.4] }, // SIGN is per pick (signs build up); STOP and MORALE = on a unit that takes one of its signs
+      SIGNAL: { SIGN: [2, 0.5], AREA: [1, 0.3], STOP: [1.2, 0.9], MORALE: [2, 2.7] }, // SIGN is per pick (signs build up); STOP and MORALE = on a unit that takes one of its signs
       JAM: { STOP: [0.6, 0.15], CHAIN: [0, 0.2], MORALE: [0.35, 0.17], cd: 2 },
-      HAYWIRE: { REVERSE: [1.6, 0.7], MORALE: [1.5, 0.5], CHAIN: [0, 0.2], cd: 4 }, // MORALE = on each unit it walks back
+      HAYWIRE: { REVERSE: [1.6, 0.7], MORALE: [1.1, 0.5], CHAIN: [0, 0.2], cd: 4 }, // MORALE = on each unit it walks back
       CHILL: { SLOW: [0.7, 1.15, 0.03], AREA: [1, 0.1], LINGER: [0, 1.6], OVER: [0, 0.18] },
       MARK: { VULN: [2, 0.6], AREA: [0, 0.15] },
-      REWIRE: { RATE: [2.4, 2.1], AREA: [0, 0.2] }
+      REWIRE: { RATE: [3.6, 1.8], AREA: [0, 0.2] }
     },
     // ---- capstones: the CAP_AT-th pick of a family takes one of two effects, WIDE (CAP: reach, more units, more streets) or TALL (CAP2: one street or one unit, much harder)
     CAP: { HOT_AREA: 1, AIM_SHOTS: 1, AIM_AREA: 1, FU_AREA: 1, DELAY_TRAPS: 6, BLAST_AREA: 1, BLAST_TRAPS: 3, VIRUS_AREA: 2, SIGNAL_SIGNS: 8, JAM_UNITS: 3, JAM_AREA: 2, HAY_UNITS: 3, HAY_AREA: 1, CHILL_AREA: 2, MARK_AREA: 2, REWIRE_AREA: 2 },
-    CAP2: { FU_PIN: 5, HOT_OVER: 12, HOT_T: 9, AIM_CRIT: 8, AIM_SOONER: 1, DELAY_MORALE: 10, DELAY_REARM: 2, BLAST_MORALE: 14, BLAST_REARM: 3, VIRUS_OVER: 6, SIGNAL_MORALE: 10, JAM_MORALE: 12, JAM_HOPS: 1, HAY_MORALE: 12, CHILL_OVER: 5, CHILL_FREEZE: 4, MARK_VULN: 8, MARK_MORALE: 10, REWIRE_RATE: 8 },
+    CAP2: { FU_PIN: 5, HOT_OVER: 12, HOT_T: 9, AIM_CRIT: 7, AIM_SOONER: 1, DELAY_MORALE: 10, DELAY_REARM: 2, BLAST_MORALE: 14, BLAST_REARM: 3, VIRUS_OVER: 6, SIGNAL_MORALE: 10, JAM_MORALE: 12, JAM_HOPS: 1, HAY_MORALE: 12, CHILL_OVER: 5, CHILL_FREEZE: 4, MARK_VULN: 8, MARK_MORALE: 10, REWIRE_RATE: 8 },
     DEPTH_CUT: { step2: 0.06, cap: 0.09 }, // every family's step 2 lowers the burn needed by step2, its capstone by cap more; FORENSICS trims these
     CMD_MIX: { LOCKDOWN: ['HARDENED', 'DISCIPLINED'], DECOY: ['NAV', 'FORENSICS'], OVERWATCH: ['SPRINTER', 'NAV'], SIEGE: ['SWEEPER', 'SPRINTER'], NONE: [] }, CMD_LEAN: 0.85, CMD_SHARE: 0.6, // a squad's leading kind is one of its commander's two with chance CMD_LEAN, and then fills CMD_SHARE of it
     HELD_MORALE: 0.05,   // a unit stopped or slowed loses this much morale per tick held (no armor, no doctrine)
@@ -81,8 +81,8 @@
     BURNED: { len: 12, cap: 24 }, // each unit that routs on a street adds `len` to the length the corp's routing counts for it from the next wave, at most `cap`. Walking speed is unchanged
     WRECK: { block: 60, cost: 1 }, // a street at the burned cap is a WRECK for good. At a pause `cost` relocation BLOCKS it (the corp's routing counts it `block` longer still) or CLEARS it (its burned length drops to 0, a block comes off)
     CHOICE: {            // the two waves HOLD offers at an exit pause, same number of units: morale multiplier, entries, the share of the squad its leading counter fills, the share other counters fill, a tower hunter or not, the units one rout burns
-      plain: { name: 'PLAIN', morale: 2, entries: 1, lead: 0.25, other: 0, hunter: false, burn: 1 },
-      hard: { name: 'HARD', morale: 2.8, entries: 2, lead: 0.6, other: 0.25, hunter: true, burn: 1.5 } },
+      plain: { name: 'PLAIN', morale: 1, entries: 1, lead: 0.25, other: 0, hunter: false, burn: 1 },
+      hard: { name: 'HARD', morale: 2.1, entries: 2, lead: 0.6, other: 0.25, hunter: true, burn: 1.5 } },
     PUSH: { at: 14, min: 2 }, // the final push's second beat enters `at` ticks after the first: every outpost veteran, topped up from the squad to at least `min` units
     EXIT_LAST: 3, ARRIVE_STEP: 0.25, ARRIVE_CLEAN: 0.25, LEAVE_STEP: 0.25, LEAVE_HALF: 0.5, // the exit ladder covers the last EXIT_LAST pauses. LEAVE ends the raid one tier milder than you stand (the share still to go - LEAVE_STEP; in the mildest tier the share x LEAVE_HALF). A unit at the site in a held wave ends it one tier worse than you stood (the share + ARRIVE_STEP), or at ELITES (ARRIVE_CLEAN) when you stood clean
     VALUE: { integrity: 1, tier: { CLEAN: 0, INTEGRITY: 3, ELITES: 5, HEALTH: 7, OPERATIVE: 12 } }, // what an ending is worth to the bots and the bench (never shown): minus `integrity` per point lost, minus the tier's cost, plus the kept prizes' values
@@ -94,7 +94,7 @@
       [{ key: 'REPAIR', text: 'HQ gets 3 integrity back', value: 3 }, { key: 'RARE CARD', text: 'a rare card for an operative', value: 5 }],
       [{ key: 'SALVAGE', text: 'salvage: 60 credits', value: 1.5 }, { key: 'CARD PICK', text: 'a card pick (1 of 3) for an operative', value: 3 }],
       [{ key: 'INTEL', text: 'intel: the next street shown in full', value: 1 }, { key: 'BIG SALVAGE', text: 'salvage: 120 credits', value: 2 }] ],
-    RIDER: { share: 0.5, burn: 1, minStep: 2, rar: 'R', n: 2, capN: 3, capStep: 3, kind: { MISDIRECT: 'NAV', SLOW: 'SPRINTER', TRAP: 'SWEEPER', STOP: 'HARDENED', BREAK: 'DISCIPLINED', SUPPORT: 'FORENSICS' } }, // an offer at step minStep or deeper, or of rarity rar, carries "+n KIND in wave W" with chance share (seeded; W a wave every raid plays: one before the exit opens, else the next wave). KIND is the counter of the offer's own axis; riders are outside the unit total; each one routed burns `burn` units as a bonus
+    RIDER: { share: 0.5, burn: 1, morale: 0.5, minStep: 2, rar: 'R', n: 1, capN: 2, capStep: 3, kind: { MISDIRECT: 'NAV', SLOW: 'SPRINTER', TRAP: 'SWEEPER', STOP: 'HARDENED', BREAK: 'DISCIPLINED', SUPPORT: 'FORENSICS' } }, // an offer at step minStep or deeper, or of rarity rar, carries "+n KIND in wave W" with chance share (seeded; W a wave every raid plays: one before the exit opens, else the next wave). KIND is the counter of the offer's own axis; riders are outside the unit total; they come with `morale` x the morale of their kind; each one routed burns `burn` units as a bonus
     LOCK_SHOW: 2,        // LOCKDOWN shows the locked class of this many waves after the coming one
     AIM_FREE_CRIT: 0.5,  // AIM's own crit chance on a unit no other class is holding tops out here
     PRICE: { STOP: 5.14, CHAIN: 2, MORALE: 7.89, HELD: 2, OVER: 50.91, CRIT: 2, REVERSE: 21.26, SLOW: 0.12, LINGER: 0.13, AREA: 3, FREEZE: 1.34, COUNT: 3, SIGN: 17.59, VULN: 0.92, RATE: 0.17 }, // hidden price of one unit of each piece
@@ -107,7 +107,7 @@
     LOCK_FIRST: 1, SIEGE_X: 0.5, OW_HALF: 0.5, OW_SIZE: 2, // SIEGE: trap freezes last x SIEGE_X; OVERWATCH: inside its square effects count OW_HALF
     DECOY_GHOSTS: 2,     // DECOY: ghost groups per pause, drawn exactly like the real squad's; a ghost vanishes at its first junction
     DECK_MIN: 3, DECK_MAX: 12, DRAFT_ACTIONS: 2, DRAFT_W: { C: 6, U: 3, R: 1.5 },
-    LEVEL0: 2, OFFERS: 4, OFFER_W: { C: 6, U: 3, R: 1.5 }, REROLLS: 2, REROLL_PER_WAVE: 0.1, OWN_TILT: 4.5, // rerolls per raid = REROLLS + floor(waves x REROLL_PER_WAVE). An option of a family you own weighs (1 + OWN_TILT)x in its class pool
+    LEVEL0: 2, OFFERS: 4, OFFER_W: { C: 6, U: 3, R: 1.5 }, REROLLS: 2, REROLL_PER_WAVE: 0.1, OWN_TILT: 4.5, // rerolls per raid = REROLLS + floor(waves x REROLL_PER_WAVE). An option of a family you own, or of the fusion partner of one, weighs (1 + OWN_TILT)x in its class pool
     MAX_T: 1500
   };
   var L = LEVERS;
@@ -570,7 +570,7 @@
   function pairReady(n) { return Math.max(n[0], n[1]) >= L.FUSION.step && Math.min(n[0], n[1]) >= L.FUSION.with; }
   function fusionOffer(s, pause) {
     var id = fusionReady(s); if (!id) return []; s.fuseShown[id] = pause + 1; var g = FUSIONS[id].fams, f = FAMILIES[g[0]], rd = riderFor(s, pause, 0, 9 + FUSION_ORDER.indexOf(id), L.RIDER.minStep, 'R', f.axis, L.FUSION.rider);
-    return [{ id: 'F1', fusion: id, fams: g.slice(), op: f.cls, fam: FUSIONS[id].name, axis: 'FUSION', cls: f.cls, rar: 'R', str: L.STR.R, card: id, type: CLASS_TYPE[f.cls], step: 1, capstone: false, capEffects: null, rider: rd, riderText: riderText(rd), adds: {}, burnCut: 0, addsText: fusionText(id, !fusionFull(s, id)) }];
+    return [{ id: 'F1', fusion: id, fams: g.slice(), op: f.cls, fam: FUSIONS[id].name, axis: 'FUSION', cls: f.cls, rar: 'R', str: L.STR.R, card: id, type: CLASS_TYPE[f.cls], step: 1, capstone: false, capEffects: null, rider: rd, riderText: riderText(rd, s), adds: {}, burnCut: 0, addsText: fusionText(id, !fusionFull(s, id)) }];
   }
   function densest2x2(s) {
     var best = [], r, c; for (r = 0; r < NBC - 1; r++) for (c = 0; c < NBC - 1; c++) { var bl = [r * NBC + c, r * NBC + c + 1, (r + 1) * NBC + c, (r + 1) * NBC + c + 1], m = s.insts.filter(function (i) { return s.ops[i] !== null && bl.indexOf(s.ops[i]) >= 0; }); if (m.length > best.length) best = m; }
@@ -654,7 +654,7 @@
     s.openAt = marchOn(s, s.squadNext); var i = s.squadNext++, kinds = waveKinds(s, i), plan = spawnPlan(s, i), late = plan.filter(function (p) { return p.late; }); plan = plan.filter(function (p) { return !p.late; });
     s.phase = 'run'; s.look = null; s.follow = {}; s.groundAt = {}; refresh(s); s.entryHops[i] = Math.min.apply(null, entriesOf(s, i).map(function (e) { return siteHops()[e]; })); s.offTally.lock += Object.keys(s.off).filter(function (x) { return !(s.hunted[x] >= i); }).length; s.offTally.hunt += Object.keys(s.off).filter(function (x) { return s.hunted[x] >= i; }).length;
     s.entries = entriesOf(s, i); var list = waveSpawns(s, i, plan); s.beat = late.length ? { at: s.tick + L.PUSH.at, units: late } : null;
-    list.forEach(function (x) { var p = x.p, u = spawnUnit(s, x.kind, x.node, i + 1, x.ghost); if (x.ghost) return; u.rider = !!p.rider; if (p.outpost) u.morale = u.mmax = Math.round(10 * u.mmax * L.OUTPOST_MORALE) / 10; if (p.outpost) { u.fromOutpost = true; s.outpostSpawns++; } });
+    list.forEach(function (x) { var p = x.p, u = spawnUnit(s, x.kind, x.node, i + 1, x.ghost); if (x.ghost) return; u.rider = !!p.rider; if (u.rider) u.morale = u.mmax = riderMorale(u.mmax); if (p.outpost) u.morale = u.mmax = Math.round(10 * u.mmax * L.OUTPOST_MORALE) / 10; if (p.outpost) { u.fromOutpost = true; s.outpostSpawns++; } });
     if (s.beat) log(s, 'outpost', 'THE SECOND BEAT: ' + late.length + ' more unit' + (late.length > 1 ? 's' : '') + ' (' + late.map(function (p) { return p.kind + (p.rejoin ? ' #' + p.uid + ', an outpost veteran' : ''); }).join(', ') + ') enter at junction ' + late[0].node + ' in ' + L.PUSH.at + ' ticks.');
     var fromOut = plan.filter(function (p) { return p.outpost; }); if (fromOut.length) log(s, 'outpost', 'OUTPOST: ' + fromOut.length + ' unit' + (fromOut.length > 1 ? 's' : '') + ' of wave ' + (i + 1) + ' enter' + (fromOut.length > 1 ? '' : 's') + ' at the taken outpost' + (takenOutposts(s).length > 1 ? 's' : '') + ' (' + fromOut.map(function (p) { return p.kind + ' at ' + p.node; }).join(', ') + ').');
     s.snaps = []; s.phase = 'run'; s.waveOpen = true; s.roundT0 = s.tick; s.burn0 = s.burned;
@@ -662,7 +662,7 @@
   }
   /** The final push's second beat comes on. */
   function spawnBeat(s) {
-    var b = s.beat; s.beat = null; b.units.forEach(function (p) { var u = spawnUnit(s, p.kind, p.node, s.squadNext, false); u.rider = !!p.rider; u.beat = 2; if (p.rejoin) { u.morale = u.mmax = Math.round(10 * u.mmax * L.OUTPOST_MORALE) / 10; u.fromOutpost = true; u.rejoin = p.uid; s.rejoined++; } }); s.ver = ++VERSEQ;
+    var b = s.beat; s.beat = null; b.units.forEach(function (p) { var u = spawnUnit(s, p.kind, p.node, s.squadNext, false); u.rider = !!p.rider; if (u.rider) u.morale = u.mmax = riderMorale(u.mmax); u.beat = 2; if (p.rejoin) { u.morale = u.mmax = Math.round(10 * u.mmax * L.OUTPOST_MORALE) / 10; u.fromOutpost = true; u.rejoin = p.uid; s.rejoined++; } }); s.ver = ++VERSEQ;
     log(s, 'outpost', 'SECOND BEAT: ' + b.units.map(function (p) { return p.kind; }).join(', ') + ' enter at junction ' + b.units[0].node + '.');
   }
   /** Every unit of the running wave is resolved: the pause opens (offers), or after the last wave the raid ends CLEAN (every wave held; the cell burns the rest in the quiet). */
@@ -772,13 +772,13 @@
     return FAMILY_ORDER.filter(function (f) { return fams.indexOf(f) >= 0; }).map(function (f) { var n = famCount(s, t, f); return { fam: f, step: n + 1, cap: n + 1 === L.CAP_AT }; })
       .filter(function (o) { return o.step <= L.FAM_CAP && (o.cap || depthAdd(o.step - 1) > 0 || Object.keys(pickAdds(s, t, o.fam, L.STR.C)).length > 0); }); // a step that cuts the burn needed always adds something
   }
-  /** The offers of a pause (rr = reroll count): one per class, each a seeded draw from that class's OFFER POOL (a held family weighs (1 + OWN_TILT)x more), its rarity drawn by OFFER_W (never under a deck card of that family). Seeded; never reads the corp side. */
+  /** The offers of a pause (rr = reroll count): one per class, each a seeded draw from that class's OFFER POOL (a family you own, or the fusion partner of one, weighs (1 + OWN_TILT)x), its rarity drawn by OFFER_W (never under a deck card of that family). Seeded; never reads the corp side. */
   function drawOffers(s, pause, rr) {
     var picks = [], sd = (s.spinSeed + hashId(s.layout + '/' + s.cmd)) | 0, out = [], CUR = ['C', 'U', 'R'];
     function rarity(k, floor) { var tot = 0, acc = 0, rar = 'R', q, x; CUR.forEach(function (c) { tot += L.OFFER_W[c]; }); x = hrand(sd, pause, 30 + k, 13 + 5 * rr) * tot; for (q = 0; q < 3; q++) { acc += L.OFFER_W[CUR[q]]; if (x < acc) { rar = CUR[q]; break; } } return RANK[rar] < RANK[floor] ? floor : rar; }
     OPR.forEach(function (op, k) {
       var fam, rar, q, pool, card, step;
-      var opts = offerPool(s, op); if (!opts.length) return; var ws = opts.map(function (o) { return o.step > 1 ? 1 + (L.OWN_TILT || 0) : 1; }), /* a family you own weighs (1 + OWN_TILT)x */ tot = ws.reduce(function (a, b) { return a + b; }, 0), x = hrand(sd, pause, 20 + k, 12 + 5 * rr) * tot, i = 0; while (i < opts.length - 1 && x >= ws[i]) { x -= ws[i]; i++; }
+      var opts = offerPool(s, op); if (!opts.length) return; var ws = opts.map(function (o) { return o.step > 1 || hasMate(s, o.fam) ? 1 + L.OWN_TILT : 1; }), tot = ws.reduce(function (a, b) { return a + b; }, 0), x = hrand(sd, pause, 20 + k, 12 + 5 * rr) * tot, i = 0; while (i < opts.length - 1 && x >= ws[i]) { x -= ws[i]; i++; }
         fam = opts[i].fam; step = opts[i].step; var dk = (s.decks[op] || []).filter(function (id) { return CARDS[id] && CARDS[id].fam === fam; }).sort(), floor = dk.length ? CARDS[dk[Math.floor(hrand(sd, pause, 50 + k, 15 + 5 * rr) * dk.length)]].rar : 'C'; rar = rarity(k, floor);
       for (q = RANK[rar] - 1; q >= 0; q--) { pool = CARD_LIST.filter(function (c) { return c.fam === fam && c.rar === CUR[q]; }).sort(function (a, b) { return a.id < b.id ? -1 : 1; }); if (pool.length) break; }
       card = pool[Math.floor(hrand(sd, pause, 40 + k, 14 + 5 * rr) * pool.length)];
@@ -789,11 +789,15 @@
     picks.forEach(function (p) { var o = makeOffer(s, 'O' + (out.length + 1), p.op, p.card, p.rider); o.raised = !!p.up; out.push(o); });
     return out;
   }
+  /** A family you own has a fusion with `fam`. */
+  function hasMate(s, fam) { return FUSION_ORDER.some(function (k) { var g = FUSIONS[k].fams, m = g[0] === fam ? g[1] : g[1] === fam ? g[0] : null; return m && famCount(s, CLASS_TYPE[FAMILIES[m].cls], m) > 0; }); }
   /** The next rarity of a card's family (its first card by id), or null when there is none. */
   function rarityUp(c) { var CUR = ['C', 'U', 'R'], q, p; for (q = RANK[c.rar]; q < 3; q++) { p = CARD_LIST.filter(function (x) { return x.fam === c.fam && x.rar === CUR[q]; }).sort(function (a, b) { return a.id < b.id ? -1 : 1; }); if (p.length) return p[0]; } return null; }
   /** How many offers the standing outposts raise at this pause: one each, from the pause after wave OUTPOST.payFrom. */
   function outpostPay(s) { return s.squadNext < L.OUTPOST.payFrom ? 0 : outpostNodes(s).filter(function (n) { return !s.outposts[n]; }).length; }
-  function riderText(rd) { return rd ? '+' + rd.n + ' ' + rd.kind + ' in wave ' + (rd.wave + 1) : ''; }
+  /** A rider comes with less morale than its kind has in that wave. */
+  function riderMorale(m) { return Math.max(1, r2(m * L.RIDER.morale)); }
+  function riderText(rd, s) { return rd ? '+' + rd.n + ' ' + rd.kind + ' in wave ' + (rd.wave + 1) + ' (' + riderMorale(unitMorale(s, rd.kind, rd.wave)) + ' morale)' : ''; }
   /** The present board facts that matter for an offer, in one line: its class is locked or switched off, SIEGE, how many of its counters come next wave, and the morale of the next wave's units when it takes morale. No forecast. */
   function offerNote(s, o) {
     if (s.phase !== 'plan' || s.squadNext >= nWaves()) return ''; var out = [], i = s.squadNext, kinds = waveKinds(s, i), cls = o.cls, fs = o.fusion ? o.fams : [o.fam], cn = {};
@@ -801,13 +805,13 @@
     s.insts.forEach(function (x) { if (s.cls[x] === cls && s.hunted[x] >= i) out.push(x + ' is switched off next wave'); });
     if (s.cmd === 'SIEGE' && (o.fam === 'BLAST' || o.fam === 'DELAY')) out.push('SIEGE halves freezes');
     kinds.forEach(function (k) { cn[k] = (cn[k] || 0) + 1; }); var ct = COUNTER_OF[FAMILIES[fs[0]].axis]; if (ct && cn[ct]) out.push(cn[ct] + ' ' + ct + ' next wave (' + (cn[ct] > 1 ? 'they counter' : 'it counters') + ' ' + FAMILIES[fs[0]].axis + ')');
-    if (o.fusion || o.capstone || ['MORALE', 'HELD', 'OVER'].some(function (p) { return L.FAM[o.fam][p]; })) { var ks = Object.keys(cn).sort(function (a, b) { return cn[b] - cn[a] || (a < b ? -1 : 1); }).slice(0, 2); out.push('next wave ' + ks.map(function (k) { return 'a ' + k + ' has ' + unitMorale(s, k, i); }).join(', ') + ' morale'); }
+    if (o.fusion || o.capstone || ['MORALE', 'HELD', 'OVER'].some(function (p) { return L.FAM[o.fam][p]; })) { var ks = Object.keys(cn).sort(function (a, b) { return cn[b] - cn[a] || (a < b ? -1 : 1); }).slice(0, 2); out.push('In the next wave a ' + ks.map(function (k, q) { return k + (q ? ' ' : ' has ') + unitMorale(s, k, i) + (q ? '' : ' morale'); }).join(', a ')); }
     return out.join('. ') + (out.length ? '.' : '');
   }
   /** One offer as the pause shows it: the card, its family's next step for this build, what it adds and its rider. */
   function makeOffer(s, id, op, card, rd) {
     var t = CLASS_TYPE[op], n = famCount(s, t, card.fam), adds = pickAdds(s, t, card.fam, card.str), cap = n + 1 >= L.CAP_AT, cut = depthCut(n + 1) - depthCut(n);
-    return { id: id, op: op, fam: card.fam, axis: FAMILIES[card.fam].axis, cls: card.cls, rar: card.rar, str: card.str, card: card.id, type: t, step: n + 1, capstone: cap, capEffects: cap ? [capText(card.fam, 1), capText(card.fam, 2)] : null, rider: rd, riderText: riderText(rd), adds: adds, burnCut: r2(cut),
+    return { id: id, op: op, fam: card.fam, axis: FAMILIES[card.fam].axis, cls: card.cls, rar: card.rar, str: card.str, card: card.id, type: t, step: n + 1, capstone: cap, capEffects: cap ? [capText(card.fam, 1), capText(card.fam, 2)] : null, rider: rd, riderText: riderText(rd, s), adds: adds, burnCut: r2(cut),
       addsText: addsText(card.fam, adds) + depthText(cut) + (cap ? '; CAPSTONE, choose one: (1) ' + capText(card.fam, 1) + '; (2) ' + capText(card.fam, 2) : '') };
   }
   /** RIDER of a strong offer (step RIDER.minStep or deeper, or rarity RIDER.rar), or null: seeded by the deal, the pause, the reroll and the class; its kind is the counter of the offer's own axis (RIDER.kind), its wave a later one that every raid plays (before the exit opens), else the next wave. It reads the offer only: never the board, the owned families or the commander. */
@@ -1411,7 +1415,7 @@
     squadRoutes: squadRoutes, planPath: planPath, leadUnit: leadUnit, unitDist: unitDist, pauseSummary: pauseSummary, isFinalPush: isFinalPush, entryPool: entryPool, entriesAt: entriesAt,
     spin: spin, drawOffers: drawOffers, autoPick: autoPick, pick: pick, skip: skip, reroll: reroll, rerollsLeft: rerollsLeft, rerollCap: rerollCap, outpostNodes: outpostNodes, takenOutposts: takenOutposts, spawnPlan: spawnPlan, give: give, famCount: famCount, hasFam: hasFam, rebuild: rebuild, densest2x2: densest2x2,
     begin: begin, step: step, resume: resume, outcome: outcome, playScript: playScript, refresh: refresh, ringOfType: ringOfType, placed: placed, mine: mine, zoneOf: zoneOf, within: within, shared: shared, sharedNodes: sharedNodes, blockNodes: blockNodes, streetsWithin: streetsWithin, nodesWithin: nodesWithin, acts: acts,
-    route: route, routeTicks: routeTicks, liveUnits: liveUnits, foes: foes, shake: shake, lose: lose, chooseFamily: chooseFamily, setupCard: setupCard, offerNote: offerNote, standShare: standShare, leaveOf: leaveOf, fusionFull: fusionFull, routBurn: routBurn, discRes: discRes, realUnits: realUnits, segBetween: segBetween, adjacentSegs: adjacentSegs, otherEnd: otherEnd, nid: nid, nrc: nrc, segInfo: segInfo, evPer: evPer, segLen: segLen,
+    route: route, routeTicks: routeTicks, liveUnits: liveUnits, foes: foes, shake: shake, lose: lose, chooseFamily: chooseFamily, setupCard: setupCard, offerNote: offerNote, standShare: standShare, leaveOf: leaveOf, fusionFull: fusionFull, routBurn: routBurn, riderMorale: riderMorale, discRes: discRes, realUnits: realUnits, segBetween: segBetween, adjacentSegs: adjacentSegs, otherEnd: otherEnd, nid: nid, nrc: nrc, segInfo: segInfo, evPer: evPer, segLen: segLen,
     unitStatus: unitStatus, unconfirmed: unconfirmed, stopSpent: stopSpent, navOf: navOf, shielded: shielded, unitStreets: unitStreets, heldFams: heldFams, onStreets: onStreets, siteHops: siteHops, speedMult: speedMult, forensicsMult: forensicsMult, squadNav: squadNav, newDraft: newDraft, draftTake: draftTake, draftRemove: draftRemove, odds: odds, hrand: hrand, closeSegment: closeSegment, genDistrict: genDistrict,
     stopUnit: stopUnit, hitMorale: hitMorale, reverseUnit: reverseUnit, slowUnit: slowUnit, rout: rout,
     movesCap: movesCap, movesLeft: movesLeft, signsEarned: signsEarned, stripSign: stripSign, cascade: cascade, passing: passing, heldByOther: heldByOther, burnedLen: burnedLen, drawnSpawns: drawnSpawns, burnStreets: burnStreets, routStreet: routStreet, ridersAt: ridersAt, waveKinds: waveKinds, riderFor: riderFor, prizesOf: prizesOf, marchOn: marchOn, wreckMoves: wreckMoves, wreckMove: wreckMove, heldFirst: heldFirst, streetsRound: streetsRound, worseText: worseText, leaveText: leaveText, holdText: holdText, exitFrom: exitFrom, leaveShare: leaveShare, arriveShare: arriveShare, shieldable: shieldable, shieldInst: shieldInst, shielding: shielding, CAPSTONE2: CAPSTONE2, capText: capText, capA: capA, capB: capB, stepped: stepped, mustChoose: mustChoose, leave: leave, hold: hold, lockPlan: lockPlan, edgeCost: edgeCost, synOK: synOK, SYN_TEXT: SYN_TEXT };
