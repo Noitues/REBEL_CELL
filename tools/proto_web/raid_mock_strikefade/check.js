@@ -85,6 +85,8 @@ S.MAP_ORDER.forEach(k => {
       const r = S.clone(g.s); S.doStrike(r, 1, S.mapOf(r).byId[mv.at].i, mv.loud, mv.fade); S.endTurn(r); if (r.cells[1].out !== (mv.then === 'caught')) rings = false;
     }
   } ok(n > 50 && fit, 'a strike prints the turns it wins, and the turns it gives other squads (' + n + ' strikes)'); ok(rings, 'a ring says caught exactly when the next corp move catches the cell'); }
+// the analyst
+{ const s = rig([[14, 'ANALYST']], [4, 5, 34, 35]), p = S.walk(s, s.squads[0]).path; s.burnt.push({ n: p[1], ev: 2 }, { n: p[2], ev: 1 }); const it = S.intents(s)[1], t0 = S.total(s); ok(it.adds === 2 && it.finds === 3, 'an analyst shows what it finds next and on its whole way'); S.endTurn(s); ok(S.total(s) === t0 - L.BURN + 2, 'and finds it'); }
 // events, plays
 { const s = rig([[14]], [15, 29, 34, 35]); s.events = [{ kind: 'BRIDGE', at: 2, arg: M.bridges[0], done: false }, { kind: 'WANT', at: 3, arg: 4, done: false }]; ok(S.warned(s).length === 1, 'events are announced ' + L.WARN + ' turns ahead, and not before'); S.endTurn(s); S.endTurn(s); ok(s.fires.some(f => f.e === M.bridges[0] && !f.fire), 'a bridge shuts on its turn'); S.endTurn(s); ok(s.want === 4, 'the corp changes the file it wants');
   S.PLAY_ORDER.forEach(p => { const t = rig([[14, 'PATROL', { wary: 7 }]], [15, 29, 34, 35]); t.plays = [p, 'RED']; t.cells[0].hot = 2; t.burnt.push({ n: 8, ev: 3 }); const a = p === 'DECOY' ? 12 : p === 'CLOSE' ? E('h2_0') : p === 'FRESH' ? 14 : 0, b = p === 'SWAP' ? 1 : p === 'RUN' ? 16 : undefined, b4 = key(t), e = S.play(t, p, a, b), ch = key(t) !== b4, again = S.play(t, 'RED'); ok(!e && ch && again !== '' && S.undo(t) && key(t) === b4, 'play ' + S.PLAYS[p].name + ' works, one a turn, and undoes'); }); }

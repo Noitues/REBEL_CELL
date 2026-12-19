@@ -366,11 +366,11 @@
   /** What every squad will do at END TURN if no more orders are given, and turns: how many it needs to the site, with this turn's chase, search or call counted. Exact: it is the same code on a copy. */
   function intents(s) {
     if (s.phase !== 'raid') return {}; var c = clone(s), out = {}, rec = endTurn(c), pr = project(c);
-    s.squads.forEach(function (q) { var w = pr[q.id]; out[q.id] = { id: q.id, path: [q.n], mode: 'wait', cell: -2, catches: -1, adds: 0, arrives: false, goal: 'site', why: '', turns: 1 + w.turns, route: w.path }; });
+    s.squads.forEach(function (q) { var w = pr[q.id]; out[q.id] = { id: q.id, path: [q.n], mode: 'wait', cell: -2, catches: -1, adds: 0, arrives: false, goal: 'site', why: '', turns: 1 + w.turns, route: w.path, finds: q.kind === 'ANALYST' ? w.ev : 0 }; });
     rec.forEach(function (r) {
       var o = out[r.id]; if (!o) return;
       if (r.k === 'step') { o.path.push(r.to); o.mode = r.goal === 'search' ? 'search' : r.chase === -2 ? 'walk' : 'chase'; o.cell = r.chase; if (r.goal) o.goal = r.goal; } else if (r.k === 'search') o.mode = o.goal = 'search';
-      else if (r.k === 'stop') { o.mode = 'stopped'; o.why = r.why; } else if (r.k === 'watch') { o.mode = 'chase'; o.cell = r.chase; } else if (r.k === 'caught') o.catches = r.cell; else if (r.k === 'scene') o.adds += r.ev; else if (r.k === 'arrive') o.arrives = true;
+      else if (r.k === 'stop') { o.mode = 'stopped'; o.why = r.why; } else if (r.k === 'watch') { o.mode = 'chase'; o.cell = r.chase; } else if (r.k === 'caught') o.catches = r.cell; else if (r.k === 'scene') { o.adds += r.ev; o.finds += r.ev; } else if (r.k === 'arrive') o.arrives = true;
     });
     return out;
   }
@@ -545,7 +545,7 @@
   function eventText(e) { return e.kind === 'BRIDGE' ? 'A bridge shuts for ' + L.BRIDGE_SHUT + ' turns' : e.kind === 'COLUMN' ? 'A second column enters from the side' : e.kind === 'WANT' ? 'The corp will want your ' + FILES[e.arg].name + ' instead' : 'Curfew: squads see twice as far for ' + L.CURFEW + ' turns'; }
 
   root.SF = { LEVERS: L, CLASSES: CLASSES, FILES: FILES, KINDS: KINDS, KN: KN, PLAYS: PLAYS, PLAY_ORDER: PLAY_ORDER, MAPS: MAPS, MAP_ORDER: MAP_ORDER, BIT: BIT, newRaid: newRaid, clone: clone, field: field, quarry: quarry, sees: sees, exposed: exposed, hunted: hunted, isDark: isDark, isBurnt: isBurnt, live: live, mapOf: mapOf, plural: plural,
-    total: total, burning: burning, choose: choose, endTurn: endTurn, intents: intents, walk: walk, project: project, freshSquad: freshSquad, whyTrick: whyTrick, whyClose: whyClose, trick: trick, untrick: untrick, handLeft: handLeft, post: post, pick: pick, whyStart: whyStart, start: start, undo: undo, freeCell: freeCell, movesOf: movesOf, fadesOf: fadesOf, zone: zone, pinFor: pinFor, callHits: callHits,
+    total: total, burning: burning, choose: choose, endTurn: endTurn, intents: intents, walk: walk, project: project, freshSquad: freshSquad, whyTrick: whyTrick, trick: trick, untrick: untrick, handLeft: handLeft, post: post, pick: pick, whyStart: whyStart, start: start, undo: undo, freeCell: freeCell, movesOf: movesOf, fadesOf: fadesOf, zone: zone, pinFor: pinFor,
     callSpots: callSpots, targets: targets, squad: squad, doMove: doMove, doLow: doLow, doStrike: doStrike, strikeText: strikeText, effect: effect, after: after, whyPlay: whyPlay, play: play, warned: warned, eventText: eventText, qname: qname, cname: cname };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.SF;
 })(typeof window !== 'undefined' ? window : globalThis);

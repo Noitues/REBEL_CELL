@@ -21258,3 +21258,12 @@ danger.** Spec: MOCKS.md "Mock Q round 2".
 - **A checked trait cannot be dressed, a loud source move means the corp hears nothing today, a jam works once per team per search, tips go only to buildings on the list, teams leave a building that drops off it.**
 - **Friends differ from your building in 2 traits or fewer, rivals in 3 or more,** so cover stories endanger friends and framing a rival takes work.
 - **Feel checks on 60 tuned deals and 60 unseen ones:** met: truth only burns 32%, look-ahead clean 52% on both, random lies worse than truth, every move used, 84% of turns have close choices. Missed: greedy burns 82-85 (wanted about 70), a raid lasts 28 turns (wanted 12-22; burning 5 a turn makes a clean raid at least 20), "lie on the first lead" costs only a few points, one run of 5 dull turns.
+
+### 2026-12-19: Mock Q, Strike and Fade, round 2, built (`tools/proto_web/raid_mock_strikefade/`): calls made while building (Claude; the designer has not ruled on these)
+- **A hunted cell cannot strike.** Spec rules alone left the hunt a help: a chase costs the squads turns. Losing the strike is what makes it a danger.
+- **A squad that was drawn off runs back to its route** (3 streets a turn), after a chase, a search or a fake call. Without it a call was worth 4 turns and the Fixer 55 points.
+- **Each trick fools 2 squads, then is used up,** and no squad falls for the same kind twice.
+- **A search comes only from a squad within 1 street of the burned place, and finds any hot cell within 2 streets.** Searches alone are neutral (7 points for the player on one set, 8 against on the other): they also cost the squad time.
+- **The round 1 "braced" rule is gone;** the second event is always a second column; the corp's wanted file costs double when found.
+- **A strike's label also says when it lets other squads in sooner** (closing a second street opens the first), and the squad list says what the analyst will find on its way.
+- **Feel checks, tuned deals / unseen deals:** turning the hunt off raises look-ahead clean raids by 18 / 20 points (chases alone 23 / 25), and squads are led away in 55% / 47% of raids; look-ahead clean 58% / 48%, greedy 32% / 37%, maze alone burns 64% / 63% (wanted 45-55); raids last 12.4 turns, 27% / 29% of turns have no action (wanted under 20); held-back tricks are worth 10 / 2 points (wanted 8); the Hacker is worth 12 / 7 (wanted 10). Numbers were tuned on the first set only and not touched after the second.
