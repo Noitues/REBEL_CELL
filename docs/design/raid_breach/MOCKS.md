@@ -729,6 +729,38 @@ anything" no longer beats the best named build for that commander; a fixed, neve
 points to the same board with relocations; "gunners on the entrances" falls at least 10 points below greedy; holding is
 sometimes right and sometimes wrong (held-wave loss rate between 10% and 40% for smart).
 
+### Mock P round 14: the exit ladder, fair gunners, priced riders (loop round 2, 2026-12-18, CRITICS_P13)
+Same folder. Calls and reasons in docs/design/raid_breach/CRITICS_P13.md; loop limits in LOOP.md.
+1. **Exit ladder.** From the halfway pause on (`EXIT_FROM`, half the waves, rounded up) every pause offers LEAVE or HOLD.
+   - LEAVE ends the raid at the tier the unburned share gives right now (bar met = CLEAN EXIT) and keeps banked prizes.
+   - HOLD plays the next wave: surviving it banks that wave's named prize, and its routs improve the tier.
+   - A unit reaching the site from then on costs **one tier worse** than LEAVE would have at the last pause, and the banked
+     prizes are lost. Before the halfway pause an arrival works as now (a wave 1 loss sets every penalty).
+   - Finishing the last wave ends the raid at the tier of the share still needed (or clean) with every prize kept.
+   - The buttons state both outcomes in one line each ("LEAVE: WOUNDED, keep SALVAGE" / "HOLD wave 6: play for INTEL; a
+     unit at the site = OPERATIVE LOST, prizes lost"). This states the rules' outcome of each button, not a forecast.
+   - Four prizes, better each held wave, so the middle ones are really offered.
+2. **AIM.** Reach +1 at steps 1-2 (capstone as now), morale slope about 25% lower, and the AIM / HOT bonus counts a unit as
+   held only by a class with at least one upgrade step (`HELD_NEEDS_STEP`).
+3. **LOCKDOWN.** At a pause, one relocation can be spent to SHIELD one installation of the locked class for the next wave
+   (`SHIELD_COST` 1, at most one). No hunter in a wave that locks GUNNERs. Still the hardest commander: gunner-led builds
+   about 50-65% there.
+4. **Riders.** The rider is the counter kind of the offer's own axis (a table by axis: it reads the offer, never the
+   board or the owned families). Rider units are extra: outside the unit total, and their routs burn nothing.
+5. **Draft.** `OWN_TILT` 4 -> about 1.5. Each family's capstone offers a choice of two effects (the current one and a second
+   built only from stats the sim already has: an add, a multiply or an existing effect); both carry the 9% cut. Step 1 of
+   every family changes something a player can see (at least about a 10% change to a base number).
+6. **Outposts.** A unit spawned at a taken outpost has `OUTPOST_MORALE` x1.2.
+7. **README split.** README.md keeps only how to play, the current rules and the levers; every "Round N" history and bench
+   section moves to a new HISTORY.md (the critics read README.md and must not see results).
+Bots: an exit policy (leave when the next wave looks worse than the gain, judged from what the screen shows); capstone
+choice by archetype; shield use. Report how often each pause's LEAVE and HOLD is taken, by burn share.
+Targets (`node bal.js 24`): archetypes within 20 points clean, about 50-75%; counter drops over 20; every archetype beats
+spread by 5+; random and no-picks under 10% clean; AIM-first beats the best plan without AIM by under 8 points; LOCKDOWN
+at least 45% for every archetype; avoiding riders that counter your build beats ignoring them by 5+; held waves are lost
+15-40% of the time; the best of three fixed exit policies (always leave at halfway, always hold, judge) is "judge", by
+mean value (integrity, tier and prizes; write the value table down as levers).
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.

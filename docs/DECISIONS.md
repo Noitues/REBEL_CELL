@@ -21068,3 +21068,6 @@ early operative loss 0.1%, gate 55% vs greedy 71%, fixed board 55% vs 76% reloca
 Open questions for the designer:
 - Q1: the hold choice is rare (0.16 waves a raid): about 60% of clean exits come in the final push, with nothing left to hold.
   Accept, or open the exit earlier (a lower starting bar)?
+
+### 2026-12-18: Loop round 13 scored 6.5 (new best); calls for round 14
+Critics 6.5 / 7 / 6. Calls (Claude, under the designer's loop mandate): exit ladder from the halfway pause, AIM reach and slope cut with a stricter held rule, a LOCKDOWN shield, riders that counter their own offer and burn nothing, weaker tilt with a capstone choice, sturdier outpost spawns. Reasons and rejected proposals: docs/design/raid_breach/CRITICS_P13.md. To flag to the designer at the end: LEAVE before the bar is met is a voluntary exit at a penalty tier, new to the design.

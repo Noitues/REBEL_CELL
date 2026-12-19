@@ -18,3 +18,4 @@ recorded, never built. The critic brief never tells critics the target, the hist
 | round | fun c1 / c2 / c3 | mean | best so far | stalls |
 |---|---|---|---|---|
 | 12b (baseline) | 6 / 5.5 / 6 | 5.83 | 5.83 | 0 |
+| 13 | 6.5 / 7 / 6 | 6.5 | 6.5 | 0 |
