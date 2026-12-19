@@ -3,6 +3,94 @@
 What each round changed and its bench tables, newest first. The rules as they stand are in `README.md`; the rulings are in
 `docs/DECISIONS.md`, the specs in `docs/design/raid_breach/MOCKS.md`, the critics in `docs/design/raid_breach/CRITICS_P*.md`.
 
+## Round 18: own the streets, act two of the draft (loop round 6, 2026-12-19, CRITICS_P17)
+
+1. **Street work** (`WORK`) replaces wreck moves and wrecks: BLOCK (+60) or BAIT (counts 1) one street at setup and at each pause, 2 standing at most. Routes redraw at once with
+   lengths before and after. HUNTERs and HARD entries go for the street that routed most in the last wave.
+2. **Dug in** (`DUG`): +8% to an installation's numbers per pause without moving, up to +24%.
+3. **Act two** (`ACT_TWO`): after the first capstone a new family comes with two steps in one pick, and one offer always builds on the board. Fusions install a step of their weaker
+   family (the half-strength stage is gone) and change who stops, turns or freezes.
+4. **Holding** (`HELD_CAP` 0.75, `SHAKE.heldGround`, `HELD_NEEDS_STEP` 0): every class's base hold counts.
+5. **Arrivals** (`ARRIVE_MET`) judged from the burn at that moment; shaken units run back from the site and outposts.
+6. **Surplus burn** (`SURPLUS`): every 3 units past the need raise the next banked prize one rank.
+7. **Riders** on offers show the morale that arrives.
+8. **Numbers.** Later waves up to 2.4 times the morale, HARD x2.35 (was 2.1), `BURNED` 6 / 12 (was 12 / 24), `DISC_HELD` 0.8 (was 0.5), `DISC_ARMOR` 0.86 (was 0.81), `TRAP_MORALE` 4 (was 2), `FIX_SLOW` 0.3 (was 0.2),
+   stronger DELAY, SIGNAL, MARK, REWIRE, CHILL steps.
+9. **Bots** work a street at setup and at every pause (the route set where the board does most), project surplus ranks at the exit, and skip families of a class with no installation. New
+   controls: no street work, static boards with and without it, each class taken away, random late picks. Cut: one-street boards, the inner-half, short-wave, half-way-fusion and spread targets.
+
+The levers were set on deals 1-8 and not touched after the tables below.
+
+### Tuning deals 1-24
+
+```
+Mock P bench: 24 deals a cell from deal 1, 12 cells (map x commander).
+bot         clean  RIVER GRID PLAZA   LOCKDOWN    DECOYOVERWATCH    SIEGE  clean/integrity/elites/health/operative
+random         3%     7%   2%   0%         1%       4%       4%       3%    3/ 11/ 18/ 43/ 25  value -13.33  caps 0.2 fused 2%  riders 0.8  moves 2.3  leaks 20%
+greedy        72%    70%  78%  67%        61%      74%      75%      76%   72/  4/ 23/  1/  0  value   5.41  caps 2.1 fused 87%  riders 4.1  moves 9.8  leaks 0%
+rarity        51%    41%  63%  51%        61%      60%      36%      49%   51/  7/ 40/  1/  0  value   1.04  caps 1.1 fused 64%  riders 2.9  moves 9.9  leaks 0%
+deepen        57%    47%  63%  61%        65%      64%      51%      47%   57/  6/ 36/  1/  0  value   2.45  caps 2.7 fused 38%  riders 4.2  moves 9.8  leaks 0%
+spread        38%    26%  45%  42%        40%      35%      36%      39%   38/  8/ 44/ 10/  0  value  -2.91  caps 0.0 fused 30%  riders 1.1  moves 9.4  leaks 0%
+Labyrinth     68%    69%  63%  72%        78%      67%      61%      65%   68/  7/ 23/  3/  0  value   3.73  caps 2.1 fused 86%  riders 3.3  moves 9.6  leaks 0%
+Glacier       65%    64%  76%  55%        68%      71%      61%      60%   65/  4/ 30/  2/  0  value   4.07  caps 2.4 fused 88%  riders 3.9  moves 9.5  leaks 0%
+Trapper       57%    57%  64%  51%        58%      60%      60%      51%   57/  4/ 34/  4/  0  value   2.51  caps 2.2 fused 88%  riders 3.6  moves 9.5  leaks 0%
+Stasis        64%    61%  70%  61%        68%      65%      63%      61%   64/  6/ 28/  1/  0  value   3.66  caps 2.4 fused 86%  riders 3.8  moves 9.5  leaks 0%
+Terror        75%    90%  77%  58%        75%      74%      75%      76%   75/  4/ 19/  1/  0  value   6.07  caps 2.5 fused 86%  riders 3.8  moves 9.4  leaks 0%
+no picks       0%     0%   0%   0%         0%       0%       0%       0%    0/  1/ 38/ 60/  1  value -11.99  caps 0.0 fused 0%  riders 0.0  moves 7.7  leaks 0%
+how waves end (human bots): inner half 32%, arrivals 9%, 12 ticks or less 10% (from wave 4 on 6%), mean 46.5 ticks, routed on a second street 54%
+  RIVER  inner half 25%, arrivals 6%, 12 ticks or less 6% (from wave 4 on 3%), mean 60.3 ticks, routed on a second street 54%; loss by arrival, last 5 waves 1% 1% 8% 13% 24%; ticks by wave 23 22 21 26 25 30 38 67 98 171
+  GRID   inner half 30%, arrivals 8%, 12 ticks or less 14% (from wave 4 on 9%), mean 30.8 ticks, routed on a second street 51%; loss by arrival, last 5 waves 7% 5% 7% 11% 12%; ticks by wave 25 18 17 20 24 29 39 51
+  PLAZA  inner half 49%, arrivals 13%, 12 ticks or less 11% (from wave 4 on 6%), mean 38.3 ticks, routed on a second street 55%; loss by arrival, last 5 waves 0% 9% 9% 19% 22%; ticks by wave 24 25 19 25 30 51 60
+archetypes: mean 66%; first capstone in 94% of raids, at 40% of the waves; first fusion in 87%, at 48%; a fusion by half way 61%; endings 66% / 5% / 27% / 2% / 0%; riders that came 3.65 a raid, routed 3.29
+drawn streets that repeat from pause to pause 51% (between waves that march on the site 61%); BLOCK used in 99% of raids, BAIT in 88%; works a raid 6.0; relocations 9.5; dug in at the end 2.3 of 3; prize ranks from surplus 3.43 a raid; fusion triggers a raid that took it BLACKICE 262, COVERFIRE 151, DEADEND 13, LIVEWIRE 152, LOCKJAW 112, TURNCOAT 40
+under its counter: Labyrinth 68% -> 34%, Glacier 65% -> 54%, Trapper 57% -> 46%, Stasis 64% -> 60%, Terror 75% -> 66%
+no street work: greedy 47% (44%/48%/48%), deepen 49% (41%/55%/51%), Labyrinth 51% (47%/47%/59%), Glacier 51% (58%/54%/40%), Trapper 43% (44%/39%/48%), Stasis 53% (51%/58%/49%), Terror 58% (73%/51%/49%); mean 50% against 65% with it
+no relocations, street work: greedy 40% (50%/38%/33%), deepen 34% (27%/33%/43%), Labyrinth 52% (51%/51%/54%), Glacier 42% (47%/42%/39%), Trapper 56% (47%/44%/77%), Stasis 41% (33%/45%/46%), Terror 48% (69%/42%/33%); mean 45%
+no relocations, no street work: greedy 24% (28%/22%/22%), deepen 25% (23%/18%/33%), Labyrinth 43% (45%/33%/52%), Glacier 28% (42%/19%/23%), Trapper 30% (29%/20%/42%), Stasis 30% (31%/32%/25%), Terror 34% (52%/25%/24%); mean 30%
+a random pick at every pause after the first capstone: greedy 65% (57%/75%/63%), deepen 59% (51%/71%/55%), Labyrinth 54% (48%/49%/66%), Glacier 63% (63%/65%/60%), Trapper 56% (54%/66%/49%), Stasis 59% (45%/72%/59%), Terror 70% (79%/77%/55%); mean 61% against 65%
+without both installations of a class (points lost, Labyrinth / Glacier / Trapper / Stasis / Terror): SAPPER 7 / -4 / 1 / 4 / 0, GUNNER 23 / 17 / 22 / 29 / 30, HACKER 25 / 9 / 5 / 19 / 20, FIXER 7 / 16 / 2 / 9 / 3
+riders refused / weighed / all taken (archetypes): clean 62% / 66% / 55%, value 2.96 / 4.01 / 1.76, riders 0.2 / 3.7 / 6.2
+best of LEAVE / PLAIN / HARD at an exit pause (each replayed from the same pause): 12% / 40% / 47% of 3550; by waves to go 3: 14% / 35% / 51% of 1284, 2: 12% / 31% / 57% of 1195, 1: 11% / 57% / 32% of 1071; clean 12% / 39% / 48% of 2929; short 13% / 44% / 43% of 621; LEAVE while short is best at 2% of all exit pauses
+the bots chose: hard 45%, leave clean 5%, leave short 0%, plain 50%; held waves lost 11%
+targets: archetypes within 20 points MET; archetypes about 50-75% MET; archetypes level with or above deepen (within 5) MET; no archetype differs by more than 25 points between maps MISSED; LOCKDOWN at least 45% for every archetype MET; 55%+ of drawn streets repeat from pause to pause MISSED; BLOCK and BAIT each used in a third of raids MET; random under 10% MET; no picks under 10% MET; each archetype drops over 20 under its counter MISSED; street work worth 10+ points MET; no relocations but street work: under 50% clean MISSED; a late pick worth 8+ points over a random one MISSED; losing any class costs every plan 10+ points MISSED; weighing riders beats refusing all and taking all MET; LEAVE, PLAIN and HARD each best at 20%+ of exit pauses MISSED; 526 s
+targets NOT met
+```
+
+### Unseen deals 25-48
+
+```
+Mock P bench: 24 deals a cell from deal 25, 12 cells (map x commander).
+bot         clean  RIVER GRID PLAZA   LOCKDOWN    DECOYOVERWATCH    SIEGE  clean/integrity/elites/health/operative
+random         2%     5%   0%   1%         3%       4%       1%       0%    2/  9/ 16/ 40/ 33  value -14.27  caps 0.2 fused 3%  riders 0.8  moves 1.8  leaks 25%
+greedy        76%    74%  83%  71%        76%      76%      78%      74%   76/  2/ 22/  0/  0  value   6.60  caps 2.2 fused 91%  riders 4.4  moves 10.0  leaks 0%
+rarity        50%    50%  57%  44%        65%      54%      36%      46%   50/  9/ 40/  1/  0  value   1.03  caps 1.1 fused 61%  riders 2.8  moves 9.7  leaks 0%
+deepen        58%    53%  70%  52%        61%      63%      51%      58%   58/  6/ 35/  0/  0  value   3.07  caps 2.8 fused 41%  riders 4.4  moves 9.8  leaks 0%
+spread        45%    39%  54%  44%        50%      47%      39%      46%   45/  8/ 40/  7/  0  value  -1.48  caps 0.0 fused 37%  riders 1.1  moves 9.6  leaks 0%
+Labyrinth     66%    67%  55%  76%        75%      53%      68%      68%   66/  6/ 27/  1/  0  value   3.35  caps 2.2 fused 89%  riders 3.1  moves 9.5  leaks 0%
+Glacier       68%    68%  74%  64%        71%      71%      63%      69%   68/  6/ 25/  1/  0  value   4.61  caps 2.4 fused 92%  riders 3.7  moves 9.2  leaks 0%
+Trapper       61%    57%  59%  67%        60%      64%      56%      65%   61/  5/ 33/  1/  0  value   3.45  caps 2.3 fused 94%  riders 3.6  moves 9.7  leaks 0%
+Stasis        61%    52%  69%  61%        63%      67%      64%      50%   61/  5/ 34/  0/  0  value   2.95  caps 2.4 fused 88%  riders 3.7  moves 9.3  leaks 0%
+Terror        82%    99%  81%  66%        81%      90%      81%      76%   82/  3/ 15/  0/  0  value   7.56  caps 2.6 fused 88%  riders 3.7  moves 9.4  leaks 0%
+no picks       0%     0%   0%   0%         0%       0%       0%       0%    0/  0/ 36/ 64/  0  value -12.09  caps 0.0 fused 0%  riders 0.0  moves 7.7  leaks 0%
+how waves end (human bots): inner half 31%, arrivals 8%, 12 ticks or less 11% (from wave 4 on 7%), mean 45.1 ticks, routed on a second street 55%
+  RIVER  inner half 24%, arrivals 6%, 12 ticks or less 6% (from wave 4 on 4%), mean 57.6 ticks, routed on a second street 55%; loss by arrival, last 5 waves 1% 1% 6% 10% 24%; ticks by wave 22 22 21 23 23 29 36 67 95 153
+  GRID   inner half 31%, arrivals 8%, 12 ticks or less 15% (from wave 4 on 11%), mean 31.9 ticks, routed on a second street 53%; loss by arrival, last 5 waves 3% 7% 8% 9% 15%; ticks by wave 22 19 18 18 22 30 45 57
+  PLAZA  inner half 43%, arrivals 12%, 12 ticks or less 13% (from wave 4 on 7%), mean 36.5 ticks, routed on a second street 56%; loss by arrival, last 5 waves 0% 5% 7% 20% 23%; ticks by wave 23 23 19 23 31 45 58
+archetypes: mean 68%; first capstone in 95% of raids, at 41% of the waves; first fusion in 90%, at 48%; a fusion by half way 62%; endings 68% / 5% / 27% / 1% / 0%; riders that came 3.57 a raid, routed 3.22
+drawn streets that repeat from pause to pause 51% (between waves that march on the site 61%); BLOCK used in 99% of raids, BAIT in 87%; works a raid 6.1; relocations 9.4; dug in at the end 2.3 of 3; prize ranks from surplus 3.53 a raid; fusion triggers a raid that took it BLACKICE 254, COVERFIRE 181, DEADEND 13, LIVEWIRE 143, LOCKJAW 109, TURNCOAT 34
+under its counter: Labyrinth 66% -> 40%, Glacier 68% -> 54%, Trapper 61% -> 55%, Stasis 61% -> 57%, Terror 82% -> 69%
+no street work: greedy 65% (55%/71%/69%), deepen 46% (41%/55%/43%), Labyrinth 52% (54%/39%/63%), Glacier 56% (47%/61%/58%), Trapper 37% (31%/26%/53%), Stasis 49% (45%/50%/51%), Terror 61% (77%/50%/56%); mean 52% against 68% with it
+no relocations, street work: greedy 51% (57%/50%/47%), deepen 35% (43%/40%/24%), Labyrinth 56% (64%/46%/58%), Glacier 44% (48%/46%/39%), Trapper 47% (49%/40%/52%), Stasis 38% (38%/40%/38%), Terror 51% (83%/32%/36%); mean 46%
+no relocations, no street work: greedy 29% (33%/23%/30%), deepen 24% (34%/13%/25%), Labyrinth 41% (47%/30%/47%), Glacier 28% (41%/20%/25%), Trapper 28% (25%/16%/45%), Stasis 22% (28%/19%/20%), Terror 23% (38%/7%/25%); mean 28%
+a random pick at every pause after the first capstone: greedy 69% (66%/74%/67%), deepen 64% (53%/71%/68%), Labyrinth 59% (56%/54%/67%), Glacier 56% (52%/61%/55%), Trapper 56% (48%/50%/71%), Stasis 60% (51%/65%/64%), Terror 75% (79%/79%/66%); mean 63% against 68%
+without both installations of a class (points lost, Labyrinth / Glacier / Trapper / Stasis / Terror): SAPPER 7 / -3 / 0 / 1 / 5, GUNNER 21 / 21 / 21 / 20 / 26, HACKER 22 / 9 / 3 / 12 / 25, FIXER 5 / 7 / 3 / 1 / 8
+riders refused / weighed / all taken (archetypes): clean 64% / 68% / 57%, value 3.63 / 4.38 / 1.99, riders 0.1 / 3.6 / 6.3
+best of LEAVE / PLAIN / HARD at an exit pause (each replayed from the same pause): 15% / 38% / 47% of 3681; by waves to go 3: 15% / 33% / 52% of 1316, 2: 14% / 31% / 55% of 1242, 1: 14% / 53% / 32% of 1123; clean 15% / 38% / 47% of 3034; short 14% / 40% / 46% of 647; LEAVE while short is best at 2% of all exit pauses
+the bots chose: hard 44%, leave clean 6%, leave short 0%, plain 50%; held waves lost 11%
+targets: archetypes within 20 points MISSED; archetypes about 50-75% MISSED; archetypes level with or above deepen (within 5) MET; no archetype differs by more than 25 points between maps MISSED; LOCKDOWN at least 45% for every archetype MET; 55%+ of drawn streets repeat from pause to pause MISSED; BLOCK and BAIT each used in a third of raids MET; random under 10% MET; no picks under 10% MET; each archetype drops over 20 under its counter MISSED; street work worth 10+ points MET; no relocations but street work: under 50% clean MISSED; a late pick worth 8+ points over a random one MISSED; losing any class costs every plan 10+ points MISSED; weighing riders beats refusing all and taking all MET; LEAVE, PLAIN and HARD each best at 20%+ of exit pauses MISSED; 527 s
+targets NOT met
+```
+
 ## Round 17: a fight with a middle, a build from setup (loop round 5, 2026-12-19, CRITICS_P16)
 
 1. **Two-stage fights** (`SHAKE`, `HIT_CAP`). A unit at half morale is shaken, runs to the next junction, goes to ground 6 ticks or until another

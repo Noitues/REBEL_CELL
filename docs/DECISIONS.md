@@ -21174,3 +21174,32 @@ capstone are gone. Rules: `tools/proto_web/raid_mock_class/README.md`; numbers: 
 
 ### 2026-12-19: Loop round 17 scored 7.0 (second stall; best 7.17); calls for round 18
 Critics 6.5 / 7 / 7.5. Calls (Claude, under the designer's loop mandate): one street work a pause outside the 2 relocations (BLOCK or BAIT, replacing wreck moves), installations that stay put dig in, a second act of the draft after the first capstone, base holds raise the hit cap, arrivals judged from the burn at that moment, surplus burn raises prizes. Reasons and rejected proposals: docs/design/raid_breach/CRITICS_P17.md. To flag at the end: a single purse of actions a pause, which would replace the two relocations.
+
+### 2026-12-19: Mock P round 18 built; agent choices
+Street work replaces wreck moves, installations dig in, the draft has a second act, fusions change the board, every class's hold raises the hit
+cap, arrivals are judged at their moment, surplus burn raises prizes. Rules: `tools/proto_web/raid_mock_class/README.md`; numbers: `HISTORY.md`.
+Where the spec left a choice (all levers):
+- **Street work** (`WORK`): one a pause and one at setup, optional; BLOCK adds 60, BAIT counts as 1. A work on a worked street replaces it, Undo
+  returns it. It costs no relocation.
+- **The corp's answer:** the street that routed most in the last wave (ties by street id). HUNTERs walk to the working installation nearest to it; the
+  HARD wave enters at the two entries nearest to it, the PLAIN wave elsewhere.
+- **One meaning of "held"** (`HELD_NEEDS_STEP` 0): every class's base kit holds, for the hit cap and for AIM and HOT alike. Two rules would not read.
+- **Runs back:** a unit shaken on its way to the site or an outpost returns to the junction behind; a hiding unit takes no outpost.
+- **Arrivals** (`ARRIVE_MET` 0.1): INTEGRITY LOSS when the need was met during that held wave. If you stood clean when you held, it stays ELITES; an arrival
+  before the exit opens is judged by the burn alone, as before.
+- **Act two:** a new family's two steps are one pick and one card; the slot that always builds on your board is redrawn only when none of the four does.
+- **A fusion's step** installs a copy of the best card of the weaker family (ties: the first family named), with the capstone choice when it is step 3. The
+  half-strength stage is gone. The six effects turn, stop, freeze or drag units; numbers in `FUSION`.
+- **DUG IN** counts a pause even while a class is locked or switched off. It multiplies amounts (morale, stops, slows, walk-backs, marks, rates), not reach or counts.
+- **Surplus** (`SURPLUS`): the ranks are the prizes by `VALUE`, ties by name: INTEL < SALVAGE < BIG SALVAGE < CARD PICK < REPAIR < RARE CARD. That order
+  differs from the one in the spec's sentence, which allowed the table's. Ranks are spent once; what is left over carries.
+- **Riders:** before you choose a wave the offer names the morale for both, PLAIN and HARD.
+- **Balance:** later waves have up to 2.4 times the morale of round 17 (dug in, street work and the hit cap make boards stronger), HARD x2.35 (was 2.1), burned streets +6 up to
+  +12 (was 12 / 24), held DISCIPLINED resist 69% (was 41%), the weak first steps (DELAY, SIGNAL, MARK, REWIRE, CHILL) and base traps and slows are stronger.
+- **Not met on deals the tuning never saw (25-48):** streets that repeat 51% (wanted 55; 61% between waves that march on the site); losing the SAPPERs costs -3 to 7 points and
+  the FIXERs 1 to 8 (wanted 10+; GUNNER 20 to 26, HACKER 3 to 25); a late pick is worth 5 over a random one (wanted 8+); counters take 4 to 26 points (wanted over 20, only
+  Labyrinth does); LEAVE is best at 15% of exit pauses (wanted 20%); Terror 82% is 21 above Trapper and 33 points apart between RIVER and PLAZA; static boards with street work
+  reach 56% (Labyrinth) and 51% (greedy, Terror; wanted under 50%). Met: street work is worth 16 points, BLOCK 99% and BAIT 87% of raids, archetypes level with or above deepen,
+  LOCKDOWN 60%+ for all.
+- **Conflict seen while tuning:** stronger base kits (traps, jams, slows) did not make a lost SAPPER or FIXER cost more, but took the counters' bite away (drops near 0); steeper late
+  waves brought LEAVE to 21% but put two archetypes under 50% and the RIVER final push at 231 ticks.
