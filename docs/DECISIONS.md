@@ -21145,3 +21145,6 @@ Merged and browser-checked (two-wave exit, barricade, fusion offer and pick). Ac
 deals: LEAVE best at 18% of exit pauses (target 20%), the barricade worth 4.5 points to greedy (target 5), and WIDE ahead of
 TALL by 11 for JAM and 9 for HAYWIRE (target 8). `OWN_TILT` rose to 4.5 (round 14 had cut it to 1.5) so that fusion pairs
 are reached; COVER FIRE's balance is unmeasured because no archetype owns its pair.
+
+### 2026-12-19: Loop round 16 scored 6.83 (first stall; best 7.17); calls for round 17
+Critics 7 / 6.5 / 7. Calls (Claude, under the designer's loop mandate): two-stage fights (units break at half morale, go to ground and regroup; a hit takes at most half), one family step chosen at setup, fusions earlier at half strength, riders that burn when beaten, LEAVE one tier milder, HARD routs burn 1.5; the barricade and the kept offer are cut. Reasons and rejected proposals: docs/design/raid_breach/CRITICS_P16.md.

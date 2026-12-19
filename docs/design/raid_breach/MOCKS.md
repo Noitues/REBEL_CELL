@@ -828,6 +828,46 @@ barricade is worth 5+ points to greedy; defending outposts is worth 8+ points; f
 push in under 20 ticks.
 If targets conflict, put the exit choice, the fusions and the final push first, and report the rest.
 
+### Mock P round 17: a fight with a middle, a build from setup (loop round 5, 2026-12-19, CRITICS_P16)
+Same folder. Calls and reasons in docs/design/raid_breach/CRITICS_P16.md; loop limits in LOOP.md. This round removes as much
+as it adds: the rules part of the README should end shorter than it started.
+1. **Two-stage fights.**
+   - SHAKEN: when a unit's morale falls to half or less it is shaken. It goes to ground at the next junction (it stops there,
+     out of the fight: no effect touches it) for `GROUND` ticks or until another shaken unit joins it, then comes on with
+     what morale it has. Once per unit. Units that regroup walk on together.
+   - One hit never takes more than half of a unit's full morale (`HIT_CAP` 0.5); what is left over spills to the next unit on
+     the street. Damage per tick is not a hit.
+   - So a board wants an OPENER street and a FINISHER street. Effects that work on shaken units or on groups may replace
+     existing capstone or fusion effects where that gives a family a clear role; do not add new numbers on top.
+   - The map marks shaken units and the junctions where they went to ground. Nothing predicts where they will.
+   - The held-unit and cascade rules stay. Rebalance morale down where fights get too long: more middle, not more length.
+2. **The build starts at setup.** Before wave 1, pick 1 of 4 families shown (one per class, from the seed): its step 1 is
+   installed. Fusions: a pair unlocks at step 2 + step 1 at half strength, and reaches full strength when both are at step 2
+   or more (no second pick).
+3. **Riders pay.** Every rider unit routed burns 1 unit as a bonus on top of the raid's total, so a beaten rider moves you
+   ahead. The rider still names its units and wave on the offer.
+4. **Exit.** LEAVE while short costs one tier less than you stand at (ELITES becomes INTEGRITY LOSS; INTEGRITY LOSS keeps its
+   tier at half the integrity). A HARD wave's routs burn 1.5. An arrival costs one tier more than where you stood, as now.
+5. **Cut** the barricade and the kept offer with their levers, page parts, node moves, bots and checks. Cut any bench report
+   or lever nothing uses any more.
+6. **Curve.** Wave 4 (RIVER 4-5) is a real fight; late speed and morale rise in even steps, with no jump just before the exit.
+7. **Weak first picks.** HAYWIRE and TERROR: a unit another class holds loses half of DISCIPLINED's resistance, and HAYWIRE
+   walks DISCIPLINED back at half length. DELAY, REWIRE, MARK and HAYWIRE step 1 each do something worth about the same as
+   CHILL's or AIM's step 1.
+8. **Offer text.** One line of present board facts where it matters ("FIXER is locked next wave", "SIEGE halves freezes"), and
+   each effect that takes morale says how that compares with the next wave's units ("a PATROL has 12").
+Keep comments free of round notes and bench numbers; no "round N" on the page.
+Bench time: probe on deals 1-12 with a few bots; run the full tables once on deals 1-24 and once on 25-48 at the end, in the
+background, and do not retune after the second.
+Targets: 40%+ of waves from wave 4 on reach the inner half of the map without an arrival; under 15% of waves last 12 ticks or
+less; finishing needs two streets: boards with every attacker on one street do 15+ points worse than spread ones;
+archetypes within 20 points clean, about 50-75%, and within 8 points of the best-offer drafter; counter drops over 20;
+every archetype 5+ over spread; random and no-picks under 10%; LOCKDOWN at least 45% for every archetype; no static board
+(never relocating) over 50% clean on any map; a fusion live by 50% of the raid in half of archetype raids; weighing riders
+beats both refusing all and taking all; each of LEAVE, PLAIN and HARD best at 20%+ of exit pauses, and LEAVE while short
+right at 10%+; INTEGRITY LOSS at 15%+ of endings for archetypes.
+If targets conflict, put the two-stage fight, the early build and the exit first, and report the rest.
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.
