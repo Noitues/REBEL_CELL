@@ -304,7 +304,7 @@ function drawBoard() {
   GA.SEGS.forEach(function (sg) { var inf = GA.segInfo(raid, sg.id), m = segMid(sg.id), icons = [], fl = fired[sg.id];
     if (inf.trap) icons.push(inf.trap === 'DETOUR' ? 'detour' : 'trap');
     icons.forEach(function (ic, q) { s += iconOf(ic, m.x + (q - (icons.length - 1) / 2) * 30, m.y + 20); }); s += wallBar(sg.id, m);
-    var parts = []; if (inf.combo) parts.push('COMBO ' + inf.combo); if (raid.cascadeAt && raid.cascadeAt[sg.id] && raid.tick - raid.cascadeAt[sg.id].tick <= 2) parts.push('CASCADE x' + raid.cascadeAt[sg.id].n); // round 12 if (inf.block) parts.push('BARRICADE' + (inf.hidden ? ' (hidden)' : '')); if (fl) fl.forEach(function (f) { parts.push(f.op + ' ' + f.fam); });
+    var parts = []; if (inf.combo) parts.push('COMBO ' + inf.combo); if (raid.cascadeAt && raid.cascadeAt[sg.id] && raid.tick - raid.cascadeAt[sg.id].tick <= 2) parts.push('CASCADE x' + raid.cascadeAt[sg.id].n); if (inf.block) parts.push('BARRICADE' + (inf.hidden ? ' (hidden)' : '')); if (fl) fl.forEach(function (f) { parts.push(f.op + ' ' + f.fam); });
     if (!parts.length) return; var tx = m.vert ? m.x + 34 : m.x, ty = m.vert ? m.y : m.y - 22, h = 4 + parts.length * 11;
     s += '<g pointer-events="none"><rect x="' + (tx - 56) + '" y="' + (ty - 10) + '" width="112" height="' + h + '" rx="3" fill="#0b0e14" fill-opacity="0.88" stroke="#e8c36a"/>' + parts.map(function (t, q) { return '<text x="' + tx + '" y="' + (ty + 1 + q * 11) + '" text-anchor="middle" font-size="9" font-weight="700" fill="' + (/COMBO/.test(t) ? '#ffd23c' : '#8fd0ff') + '">' + esc(t) + '</text>'; }).join('') + '</g>'; });
   var leadU = raid.phase === 'plan' || raid.phase === 'run' ? GA.leadUnit(raid) : null;
