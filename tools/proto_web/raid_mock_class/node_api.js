@@ -1,3 +1,4 @@
+// Round 13: moves leave / hold (the open exit), state.exit, state.burnedStreets, state.riders, offers carry rider, commander.nextLocks; under DECOY entriesNextSquad and nextSquadSpawns list every drawn entry, ghosts unmarked.
 // Node API for Mock P round 12 (state.relocations: the pause's relocations left of MOVES_PER_PAUSE; signsStripped / strippedAt; cascadeRouts; unitsTotal drops when a hunter escapes) and round 11 (state.pause matches the log's PAUSE n; offers clear once picked; commander.favoredMix; finalPush.rejoin; offers carry burnCut) and round 9 (traps, outcome tiers, doctrines, HEAT; round 6 base): a clean way to play a raid with no browser, for critics and bots.
 // new Game({layout, commander, seed}) -> g.legal() lists the legal moves, g.apply(move) takes one, g.state() reads everything the screen shows.
 // Everything is deterministic: the same options and the same moves give the same raid. No DOM, no Math.random. See README "Playing from node".
@@ -15,10 +16,12 @@ const MOVE_HELP = {
   aim: '{type:"aim", inst:"S1", seg:"h2_3"}  (a SAPPER aims its first trap at one of the streets round its rooftop)',
   sign: '{type:"sign", inst:"H1", node:N, seg:"h2_3"}  (setup and every pause: a HACKER puts a false sign at a junction in its reach (never on the site or the final push\'s spawn junctions: its entries and the outposts), pointing down one street there; each unit takes a sign once; only a NAV itself ignores signs)',
   unsign: '{type:"unsign", node:N}  (setup and every pause: take a sign down)',
-  undo: '{type:"undo"}  (takes back the last placement, move, aim, sign, pick or reroll of this pause)',
+  undo: '{type:"undo"}  (takes back the last placement, move, aim, sign, pick or hold of this pause; a reroll is never refunded)',
   start: '{type:"start"}  (setup: needs every installation placed; wave 1 comes on and plays out fully, then the first pause begins (round 10: no pause before wave 1))',
   pick: '{type:"pick", offer:"O1"|...|"O4"}  (a pick is taken at each pause, before run; one offer per class, drawn from that class\'s offer pool: every family\'s next step (a family you take moves on to its next step, up to its capstone at step ' + S.LEVERS.FAM_CAP + '); never a pick whose stat is capped)',
   reroll: '{type:"reroll"}  (REROLLS + floor(waves x REROLL_PER_WAVE) per raid: four new offers)',
+  leave: '{type:"leave"}  (a pause with the exit open, before any hold: the raid ends clean, banked prizes kept)',
+  hold: '{type:"hold"}  (a pause with the exit open: play one more wave for its prize; a unit at the site then sets a fixed tier and loses the banked prizes; then pick and run as usual)',
   skip: '{type:"skip"}  (only when no offer can be taken)',
   run: '{type:"run"}  (leave the pause: the next wave comes on and plays out fully (every unit routs home, takes an outpost or reaches the site), then the next pause, or the raid ends)'
 };
@@ -57,20 +60,22 @@ class Game {
         distance: d ? { streets: d.streets, length: d.len, text: d.streets + ' street' + (d.streets === 1 ? '' : 's') + ', ' + d.len + ' long' } : null }; });
     const atSite = s.units.filter(u => u.atSite && !u.ghost).length;
     const routes = S.squadRoutes(s).map(r => ({ squad: r.squad, from: r.from, kind: r.kind, nodes: r.nodes.slice() }));
-    const offers = s.phase === 'plan' && !s.decided ? s.offers.map(o => ({ id: o.id, family: o.fam, axis: S.FAMILIES[o.fam].axis, forClass: S.TYPE_CLASS[o.type], rarity: o.rar, strength: o.str, stat: o.addsText, burnCut: o.burnCut || 0, step: o.step, guaranteed: !!o.guaranteed, picksOfFamily: S.famCount(s, o.type, o.fam), maxPicks: L.FAM_CAP })) : []; // round 10: what this pick adds (never what the stack becomes)
-    const cmd = { name: s.cmd, rule: S.CMD_INFO[s.cmd].rule, favoredMix: (L.CMD_MIX[s.cmd] || []).slice(), favoredText: S.cmdMixText(s.cmd), now: S.cmdNote(s), offlineClass: s.lock, offlineInstallations: Object.keys(s.off), overwatchSquare: s.ow ? { row: s.ow.r, col: s.ow.c, size: L.OW_SIZE } : null };
+    const offers = s.phase === 'plan' && !s.decided ? s.offers.map(o => ({ id: o.id, family: o.fam, axis: S.FAMILIES[o.fam].axis, forClass: S.TYPE_CLASS[o.type], rarity: o.rar, strength: o.str, stat: o.addsText, burnCut: o.burnCut || 0, rider: o.rider ? { kind: o.rider.kind, wave: o.rider.wave + 1, n: o.rider.n, text: o.riderText } : null, step: o.step, guaranteed: !!o.guaranteed, picksOfFamily: S.famCount(s, o.type, o.fam), maxPicks: L.FAM_CAP })) : []; // round 10: what this pick adds (never what the stack becomes)
+    const cmd = { name: s.cmd, rule: S.CMD_INFO[s.cmd].rule, favoredMix: (L.CMD_MIX[s.cmd] || []).slice(), favoredText: S.cmdMixText(s.cmd), now: S.cmdNote(s), offlineClass: s.lock, nextLocks: S.lockPlan(s).slice(1), offlineInstallations: Object.keys(s.off), overwatchSquare: s.ow ? { row: s.ow.r, col: s.ow.c, size: L.OW_SIZE } : null };
     const bonus = Object.keys(s.bonus).map(b => ({ block: +b, kind: s.bonus[b], blurb: S.BONUS_INFO[s.bonus[b]].blurb }));
-    const br = S.briefing(s.seed, s.cmd).squads.map(q => ({ squad: q.squad, size: q.kinds.length, kinds: q.counts, finalPush: q.finalPush, counters: Object.keys(q.counts).filter(k => S.KIND_AXIS[k]).map(k => k + ' counters ' + S.KIND_AXIS[k] + ' (' + S.KIND_BLURB[k] + ')') }));
+    const br = S.briefing(s.seed, s.cmd).squads.map(q => ({ squad: q.squad, size: q.kinds.length, kinds: q.counts, riders: S.ridersAt(s, q.squad - 1), finalPush: q.finalPush, counters: Object.keys(q.counts).filter(k => S.KIND_AXIS[k]).map(k => k + ' counters ' + S.KIND_AXIS[k] + ' (' + S.KIND_BLURB[k] + ')') }));
     return {
       phase: s.phase, tick: s.tick, seed: s.seed, layout: s.layout, relocations: { left: S.movesLeft(s), perPause: S.movesCap(s) }, signsStripped: s.signsStripped || 0, strippedAt: Object.keys(s.stripAt || {}).map(Number).sort((a, b) => a - b), cascadeRouts: s.cascadeRouts || 0, unitsTotal: s.unitsTotal, /* round 12 */ heat: L.HEAT, waves: S.nWaves(), doctrine: s.doctrine ? { axis: s.doctrine, effect: S.DOCTRINE_TEXT[s.doctrine] } : null, squadsSpawned: s.squadNext, pause: s.phase === 'plan' ? s.squadNext : null, /* round 11 fix: the same number as the log's PAUSE n */
       burn, leadUnit: leadText, pauseSummary: live ? S.pauseSummary(s).map(x => ({ unit: x.uid, kind: x.kind, squad: x.squad, streets: x.streets, length: x.len, morale: x.morale, moraleMax: x.mmax, routed: x.routed, unconfirmed: x.unconfirmed })) : [],
       commander: cmd, installations, upgrades, combosLive: S.combosLive(s).map(c => ({ name: c.name, families: c.fams, streets: c.segs })), traps, signs, noSignJunctions: S.noSignNodes(s), units, unitsAtSite: atSite, routes, offers,
+      exit: { open: s.exitOpen && s.phase === 'plan', barMetInWave: s.barMet || null, mustChoose: S.mustChoose(s), holding: s.holding, heldWaves: s.heldWaves.slice(), banked: s.banked.map(p => p.key), leave: s.phase === 'plan' && s.exitOpen ? S.leaveText(s) : null, hold: s.phase === 'plan' && s.exitOpen ? S.holdText(s) : null, prizeNext: s.squadNext < S.nWaves() ? { key: S.prizeOf(s.squadNext).key, text: S.prizeOf(s.squadNext).text } : null, heldShare: L.HELD_SHARE },
+      burnedStreets: Object.keys(s.burnedSt).sort().map(sg => ({ street: sg, added: s.burnedSt[sg] })), riders: s.riders.map(r => ({ kind: r.kind, wave: r.wave + 1 })),
       picked: s.decided, rerollsLeft: S.rerollsLeft(s), bonusRooftops: bonus, briefing: br,
-      entriesNextSquad: s.phase === 'setup' ? S.entriesAt(s.seed, 0) : (s.squadNext < S.nWaves() ? S.entriesAt(s.seed, s.squadNext) : []),
+      entriesNextSquad: s.squadNext < S.nWaves() ? S.entriesAt(s.seed, s.squadNext).concat(s.cmd === 'DECOY' ? S.decoyEntriesAt(s.spinSeed, s.squadNext) : []).sort((a, b) => a - b) : [],
       outpostShareNextSquad: s.squadNext < S.nWaves() ? +S.outpostShare(s.phase === 'setup' ? 0 : s.squadNext).toFixed(2) : null,
       outposts: S.outpostNodes(s).map(n => ({ node: n, taken: !!s.outposts[n], by: s.outposts[n] ? s.outposts[n].by : null, tick: s.outposts[n] ? s.outposts[n].tick : null })),
-      nextSquadSpawns: s.phase === 'done' ? [] : (n => n < S.nWaves() ? S.spawnPlan(s, n).map(p => ({ kind: p.kind, node: p.node, atOutpost: p.outpost })) : [])(s.phase === 'setup' ? 0 : s.squadNext),
-      finalPush: { size: S.squadKinds(s.seed, S.nWaves() - 1, s.cmd).length, rejoin: (s.rejoin || []).map(r => ({ kind: r.kind, outpost: r.node, unit: r.uid })), text: 'the final push: ' + S.squadKinds(s.seed, S.nWaves() - 1, s.cmd).length + ' units' + ((s.rejoin || []).length ? ' +' + s.rejoin.length + ' that took an outpost' : '') },
+      nextSquadSpawns: s.phase === 'done' ? [] : (n => n < S.nWaves() ? S.drawnSpawns(s, n) : [])(s.squadNext),
+      finalPush: { size: S.waveKinds(s, S.nWaves() - 1).length, rejoin: (s.rejoin || []).map(r => ({ kind: r.kind, outpost: r.node, unit: r.uid })), text: 'the final push: ' + S.waveKinds(s, S.nWaves() - 1).length + ' units' + ((s.rejoin || []).length ? ' +' + s.rejoin.length + ' that took an outpost' : '') },
       waveOpen: !!s.waveOpen, wavesHeld: s.waveEnds.length, hunted: Object.keys(s.hunted).map(i => ({ inst: i, offThroughPause: s.hunted[i] })),
       result: s.result ? Object.assign({}, s.result) : null, log: s.log.slice(-30).map(e => 't' + e.tick + ' ' + e.text)
     };
@@ -89,7 +94,8 @@ class Game {
     if (Object.keys(s.signs).length) out.push({ type: 'unsign', nodes: Object.keys(s.signs).map(Number) });
     if (s.snaps.length) out.push({ type: 'undo' });
     if (s.phase === 'setup' && !s.insts.some(i => s.ops[i] === null)) out.push({ type: 'start' });
-    if (s.phase === 'plan') {
+    if (S.mustChoose(s)) { out.push({ type: 'leave' }); out.push({ type: 'hold' }); }
+    else if (s.phase === 'plan') {
       if (!s.decided) {
         s.offers.forEach(o => { if (!s.noPicks && S.famCount(s, o.type, o.fam) < L.FAM_CAP) out.push({ type: 'pick', offer: o.id, family: o.fam, rarity: o.rar, forClass: S.TYPE_CLASS[o.type] }); });
         if (S.rerollsLeft(s) > 0 && !s.noPicks) out.push({ type: 'reroll' });
@@ -116,15 +122,17 @@ class Game {
       case 'pick': err = S.pick(s, m.offer); break;
       case 'reroll': err = S.reroll(s); break;
       case 'skip': err = S.skip(s); break;
-      case 'run': if (s.phase !== 'plan') err = 'Run is for a pause.'; else if (!s.decided) err = 'Pick one of the offers (or skip when none can be taken) before run.'; else S.resume(this.s); break;
+      case 'leave': err = S.leave(s); break;
+      case 'hold': err = S.hold(s); break;
+      case 'run': if (s.phase !== 'plan') err = 'Run is for a pause.'; else if (S.mustChoose(s)) err = 'The exit is open: leave or hold first.'; else if (!s.decided) err = 'Pick one of the offers (or skip when none can be taken) before run.'; else S.resume(this.s); break;
       default: err = 'Unknown move type: ' + m.type + '. Legal types: ' + Object.keys(MOVE_HELP).join(', ') + '.';
     }
     const cur = this.s, events = cur.log.slice(this.seen).map(e => 't' + e.tick + ' ' + e.text); this.seen = cur.log.length;
     if (!err) this.moves.push(JSON.parse(JSON.stringify(m)));
     return { ok: !err, error: err, events, state: this.state() };
   }
-  /** Run to the end with no further decisions (the default pick each pause), for a quick finish. Returns the result. */
-  finish() { const s = this.s; if (s.phase === 'setup') { const e = S.startRaid(s); if (e) return { ok: false, error: e }; } let g = 0; while (s.phase !== 'done' && g++ < 100) { if (s.phase === 'plan' && !s.decided) { if (s.offers.length) S.pick(s, s.offers[0].id); else S.skip(s); } S.resume(s); } return s.result; }
+  /** Run to the end with no further decisions (the default pick each pause; an open exit is taken), for a quick finish. Returns the result. */
+  finish() { const s = this.s; if (s.phase === 'setup') { const e = S.startRaid(s); if (e) return { ok: false, error: e }; } let g = 0; while (s.phase !== 'done' && g++ < 100) { if (s.phase === 'plan' && !S.mustChoose(s) && !s.decided) { if (s.offers.length) S.pick(s, s.offers[0].id); else S.skip(s); } S.resume(s); } return s.result; }
   get done() { return this.s.phase === 'done'; }
   /** The move list so far (replay it with Game.replay for the same raid). */
   history() { return this.moves.slice(); }
