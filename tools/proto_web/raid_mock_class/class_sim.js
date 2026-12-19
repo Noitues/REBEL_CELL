@@ -11,9 +11,9 @@
     BURN_MIN: 0.5,       // the share needed never drops under this
     RATE: 6.5,           // street length a unit walks per tick at speed 1
     LAYOUTS: {           // per wave: units per squad (n), morale multiplier (morale), flat morale armor per hit (armor), speed multiplier (speed). Waves per layout = the curves' length. Late waves rise in danger; the final push is the hardest
-      RIVER: { n: [1, 1, 2, 2, 2, 4, 5, 5, 4, 4], morale: [0.3, 0.34, 0.38, 0.43, 0.55, 1.1, 1.2, 2.1, 3.0, 4.4], armor: [0, 0, 0, 0, 0.1, 0.25, 0.3, 0.35, 0.4, 0.45], speed: [0.45, 0.5, 0.52, 0.55, 0.6, 0.86, 0.86, 0.87, 0.88, 0.9] },
-      GRID: { n: [1, 1, 2, 2, 4, 5, 4, 4], morale: [0.3, 0.35, 0.4, 0.5, 0.6, 0.8, 1.05, 1.4], armor: [0, 0, 0, 0.1, 0.25, 0.3, 0.35, 0.45], speed: [0.45, 0.5, 0.53, 0.6, 0.82, 0.84, 0.86, 0.88] },
-      PLAZA: { n: [1, 1, 2, 2, 4, 5, 3], morale: [0.3, 0.36, 0.43, 0.6, 1.0, 1.3, 1.9], armor: [0, 0, 0.1, 0.2, 0.3, 0.35, 0.45], speed: [0.45, 0.5, 0.56, 0.64, 0.8, 0.82, 0.86] }
+      RIVER: { n: [1, 1, 2, 2, 2, 4, 5, 5, 4, 4], morale: [0.3, 0.34, 0.38, 0.43, 0.55, 1.1, 1.2, 1.9, 3.1, 5.2], armor: [0, 0, 0, 0, 0.1, 0.25, 0.3, 0.35, 0.4, 0.45], speed: [0.45, 0.5, 0.52, 0.55, 0.6, 0.86, 0.86, 0.87, 0.88, 0.9] },
+      GRID: { n: [1, 1, 2, 2, 4, 5, 4, 4], morale: [0.3, 0.35, 0.4, 0.5, 0.6, 0.75, 1.1, 1.7], armor: [0, 0, 0, 0.1, 0.25, 0.3, 0.35, 0.45], speed: [0.45, 0.5, 0.53, 0.6, 0.82, 0.84, 0.86, 0.88] },
+      PLAZA: { n: [1, 1, 2, 2, 4, 5, 3], morale: [0.3, 0.36, 0.43, 0.6, 0.9, 1.3, 2.2], armor: [0, 0, 0.1, 0.2, 0.3, 0.35, 0.45], speed: [0.45, 0.5, 0.56, 0.64, 0.8, 0.82, 0.86] }
     },
     ROUT_SPEED: 1.5,     // a routed unit walks home to its entry at this multiple of its speed (slows do not hold it), then leaves the map for good
     HUNTER: { from: 2, every: 2, n: 1, waves: 2 }, // from squad `from` (0-based), every `every` squads, n units of the squad (never its majority) are HUNTERs: a hunter walks to the nearest working installation, switches it off for the rest of the wave and `waves` more, then leaves
@@ -39,7 +39,7 @@
     ENTRIES_PER: 2,
     STACK_CURVE: [0.35, 1.7, 4.2, 12.5, 18.5], // same-family stack on one class: effective strength = the picks' average strength x this for 1..5 picks (FAM_CAP reads the first three)
     STR_MAX: 45, FAM_CAP: 3, CAP_AT: 3, // effective strength cap; picks of one family on one class; the CAP_AT-th is the CAPSTONE
-    DOCTRINE: { STOP: 0.25, BREAK: 0.4, SLOW: 0.25, TRAP: 1, MISDIRECT: 1, SUPPORT: 0.05 }, // holding a family in all 4 classes unlocks the doctrine of the axis with the most picks (ties by AXES order)
+    DOCTRINE: { STOP: 0.12, BREAK: 0.2, SLOW: 0.12, TRAP: 1, MISDIRECT: 1, SUPPORT: 0.025 }, // holding a family in all 4 classes unlocks the doctrine of the axis with the most picks (ties by AXES order)
     STR: { C: 1, U: 2, R: 3 },
     // ---- the classes' base actions (before any upgrade)
     GUN_PIN: 1, GUN_MORALE: 3, GUN_CD: 3, // GUNNER: every GUN_CD ticks one shot on its streets (held units first, then the nearest the site): a pin of GUN_PIN ticks and GUN_MORALE morale
