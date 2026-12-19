@@ -21122,3 +21122,20 @@ Wrecks, held-first gunners, last-three exit ladder, opening outpost fights, one 
 
 ### 2026-12-18: Loop round 15 scored 7.17 (best by 0.5); calls for round 16
 Critics 7 / 7.5 / 7. Calls (Claude, under the designer's loop mandate): HOLD chooses between two visible waves, fusions as the second act of the draft (not previewed, by the round 8 ruling), one barricade placed at setup, a two-beat final push, TALL capstones with verbs instead of huge numbers, outposts that pay while they stand. Reasons and rejected proposals: docs/design/raid_breach/CRITICS_P15.md.
+
+### 2026-12-19: Mock P round 16 built; agent choices
+The choice of wave at each exit, six fusions, one barricade, a two-beat final push, TALL verbs, outposts that pay, and the leaks closed. Rules:
+`tools/proto_web/raid_mock_class/README.md`; numbers: `HISTORY.md`. Where the spec left a choice (all levers, all open to the designer):
+- **The two waves.** PLAIN has one entry, few counters and no hunter; HARD has two other entries and the commander's counters. Same number of units.
+  Morale x2 and x2.8 (`CHOICE`). Prizes: INTEL or BIG SALVAGE, SALVAGE or CARD PICK, REPAIR (3 integrity, was 5) or RARE CARD.
+- **Fusion pairs:** DELAY + SIGNAL, VIRUS + CHILL, BLAST + REWIRE, FOLLOW-UP + JAM, AIM + HAYWIRE, HOT + MARK. The offer comes at the very next pause and
+  stays until taken; a reroll leaves it and it cannot be kept. It works everywhere, stronger where rooftops of the two classes share a junction.
+- **Barricade:** 80 length (not 40: at 40 it hardly moved a route), optional, free at setup.
+- **Final push:** the second beat enters 14 ticks later with at least 2 units; the veterans come there instead of at the outpost they took.
+- **Outposts** pay a rarity step on one offer each, from the pause after wave 3.
+- **Burn in units:** the bar is met by whatever makes the numbers equal, a pick included, and stays met (round 14 asked for a rout).
+- **TALL:** flat hits 10-14 morale. AIM (x8, one tick sooner) and HOT (12 a tick for 9 ticks) stay large because they only work on held units.
+- **Balance.** Base cut 10% -> 14%, a held family comes up 5.5 times as often (was 2.5) so that a pair is reached, late waves redrawn, doctrines halved again.
+- **Not met on deals the tuning never saw:** LEAVE is the best choice at 18% of exit pauses (wanted 20%+; PLAIN 35%, HARD 47%); the barricade is worth 4.5 (1.0 on the tuning deals)
+  points to greedy (wanted 5+); WIDE leads TALL by more than 8 points for JAM (11) and HAYWIRE (9). Reported, not a target of this round: keeping an offer
+  is worth nothing to the bots (-0.5 points to the archetypes, -4.9 to greedy).

@@ -3,6 +3,183 @@
 What each round changed and its bench tables, newest first. The rules as they stand are in `README.md`; the rulings are in
 `docs/DECISIONS.md`, the specs in `docs/design/raid_breach/MOCKS.md`, the critics in `docs/design/raid_breach/CRITICS_P*.md`.
 
+## Round 16: choose the wave, fusions, the barricade (loop round 4, 2026-12-18, CRITICS_P15)
+
+1. **The wave you hold.** HOLD offers two real waves (`CHOICE`): PLAIN (one entry, morale x2) and HARD (two other entries, more counters,
+   a hunter, morale x2.8), the same number of units, from the seed, the map and the commander only. `PRIZES` are now [PLAIN, HARD]: INTEL or BIG
+   SALVAGE, SALVAGE or CARD PICK, REPAIR or RARE CARD.
+2. **Fusions** (`FUSION`) replace the automatic combos: DEAD END (DELAY + SIGNAL), BLACK ICE (VIRUS + CHILL), LIVE WIRE (BLAST + REWIRE), LOCKJAW
+   (FOLLOW-UP + JAM), TURNCOAT (AIM + HAYWIRE), COVER FIRE (HOT + MARK). Both families at step 2, a slot of its own at the next pause, up to 2.
+   KILL BOX, CHAIN PIN, GHOST TRAP, REGROW and FIREWALL are gone.
+3. **The barricade** (`BARRICADE` len 80, 1 relocation at a pause). Route lengths now and after for it and for wreck moves.
+4. **The final push** comes in two beats (`PUSH`), the second by the approach with the fewest routs; its morale a unit is never under the wave before it.
+5. **TALL** capstones (`CAP2`): flat hits 10-14, a verb each (wall, jumping panic, overkill spill, whole rank turned back, self-arming trap,
+   carried dose, followers on a sign, hopping jam, dragging, freeze on first step, street shaken by a rout, act again on a rout).
+   WIDE: AIM +1 shot (was 2), DELAY +6 traps (2), SIGNAL +8 signs (6), MARK +2 streets (1).
+6. **Outposts** pay a rarity step each from the pause after wave 3, wave 1 takes none, units that stop at a fallen one stay in the total.
+7. **Leaks.** The burn is counted in units, a pick can meet the bar, a kept family is not dealt twice, riders only come in waves every raid plays or the
+   next one, GRID has three approaches (no street on more than 4 of 9 routes).
+8. **Balance.** Base cut 10% -> 14%, `OWN_TILT` 1.5 -> 4.5, doctrines halved again, late `LAYOUTS` morale redrawn (RIVER 1.2 / 1.9 / 3.1 / 5.2, GRID 0.6 / 0.75 /
+   1.1 / 1.7, PLAZA 0.6 / 0.9 / 1.3 / 2.2, times the PLAIN or HARD factor), DELAY, SIGNAL, BLAST and HAYWIRE a little stronger per step.
+9. **Bots.** They choose between LEAVE, PLAIN and HARD (`choiceValues`), take every fusion, place the barricade first (the street that bunches the map's
+   routes most) and move it only for a clear gain in cover, keep only a rare offer, push a fusion pair to step 2. `RISK` refit on deals 1-8. New in
+   the bench: the three-way paired replay, PLAIN / HARD policies, fusion, barricade, outpost, pick-ending and final-push reports.
+
+### Tuning deals 1-24 (288 raids per bot)
+
+| bot | clean | vs counter | drop | RIVER / GRID / PLAZA | integrity lost | tiers C/I/E/H/O % |
+|---|---|---|---|---|---|---|
+| random | 0% (0/288) | - | - | 0% / 0% / 0% | 7.15 | 0/0/14/49/37 |
+| greedy | 73% (210/288) | - | - | 72% / 67% / 80% | 1.15 | 73/1/22/4/0 |
+| rarity | 57% (163/288) | - | - | 53% / 59% / 57% | 2.10 | 57/1/28/13/2 |
+| deepen | 67% (193/288) | - | - | 68% / 70% / 64% | 1.39 | 67/2/24/7/0 |
+| spread | 47% (134/288) | - | - | 44% / 39% / 57% | 2.47 | 47/8/23/21/1 |
+| Labyrinth | 64% (183/288) | 7% (NAV) | 57 | 70% / 58% / 63% | 1.65 | 64/4/23/10/0 |
+| Glacier | 66% (191/288) | 12% (SPRIN) | 54 | 88% / 58% / 53% | 1.73 | 66/0/19/13/1 |
+| Trapper | 67% (193/288) | 43% (SWEEP) | 24 | 82% / 54% / 65% | 1.60 | 67/1/20/11/0 |
+| Stasis | 62% (178/288) | 15% (HARDE) | 47 | 61% / 58% / 66% | 1.86 | 62/0/24/14/0 |
+| Terror | 59% (170/288) | 4% (DISCI) | 55 | 60% / 58% / 58% | 1.92 | 59/4/22/14/0 |
+| no picks | 0% (1/288) | - | - | 0% / 0% / 1% | 5.73 | 0/6/24/59/11 |
+| signs off | 69% (198/288) | - | - | 68% / 59% / 79% | 1.39 | 69/1/24/6/0 |
+| outposts off | 75% (215/288) | - | - | 74% / 70% / 80% | 1.13 | 75/1/19/4/1 |
+
+```
+build x commander clean rate (favored mixes: LOCKDOWN HARDENED+DISCIPLINED, DECOY NAV+FORENSICS, OVERWATCH SPRINTER+NAV, SIEGE SWEEPER+SPRINTER):
+  build         LOCKDOWN      DECOY  OVERWATCH      SIEGE   counter
+  greedy             64%        78%        69%        81%
+  Labyrinth          69%        56%        57%        72%   NAV
+  Glacier            61%        69%        60%        75%   SPRINTER
+  Trapper            57%        75%        61%        75%   SWEEPER
+  Stasis             60%        63%        53%        72%   HARDENED
+  Terror             60%        63%        54%        60%   DISCIPLINED
+loss by arrival per wave (share of the raids that played it):
+                               5th last       4th last       3rd last       2nd last     final push
+  archetypes, hold all     1% (17/1440)   5% (78/1423) 15% (200/1344) 16% (188/1144)  22% (209/956)
+  archetypes, judge        1% (17/1440)   5% (78/1423) 15% (197/1340) 16% (171/1065)   11% (59/524)
+  greedy, hold all           0% (0/288)    5% (13/288)    5% (14/275)   13% (35/261)   17% (38/226)
+    RIVER, hold all          1% (5/480)    7% (32/475)   12% (53/442)   11% (44/389)   14% (50/345)
+    GRID, hold all          3% (12/480)    9% (43/468)   16% (70/425)   17% (59/355)   25% (74/296)
+    PLAZA, hold all          0% (0/480)     1% (3/480)   16% (77/477)   21% (85/400)   27% (85/315)
+  archetypes, all PLAIN    1% (17/1440)   5% (78/1423) 14% (185/1344) 16% (180/1159)  22% (212/979)
+  archetypes, all HARD     1% (17/1440)   5% (78/1423) 37% (498/1344)  38% (323/846)  40% (207/523)
+best choice, LEAVE / PLAIN / HARD (paired replay from the same open pause, archetypes): 17% / 36% / 47% of 3444; by waves to go 3: 18% / 43% / 39% of 1344, 2: 16% / 39% / 46% of 1144, 1: 18% / 22% / 60% of 956; when LEAVE was clean 16% / 26% / 58% of 1460, not clean 18% / 43% / 39% of 1984
+the judge took LEAVE / PLAIN / HARD: 13% / 65% / 22%
+fixed exit policies, mean value a raid (-1 a point of integrity; tier CLEAN -0, INTEGRITY -3, ELITES -5, HEALTH -7, OPERATIVE -12; prizes PLAIN / HARD by waves to go REPAIR +3 / RARE CARD +5, SALVAGE +1.5 / CARD PICK +3, INTEL +1 / BIG SALVAGE +2):
+  build                   leave first            always PLAIN             always HARD       hold, better look                   judge
+  greedy          -8.25 (1%, 0% lost)    0.92 (69%, 10% lost)   -4.91 (28%, 32% lost)    0.93 (65%, 11% lost)    0.86 (73%, 10% lost)
+  Labyrinth       -7.99 (0%, 0% lost)   -2.27 (48%, 18% lost)   -6.14 (20%, 38% lost)   -1.16 (50%, 17% lost)   -0.48 (64%, 13% lost)
+  Glacier         -7.69 (3%, 0% lost)   -1.82 (53%, 17% lost)   -6.88 (19%, 39% lost)   -1.53 (51%, 18% lost)   -0.71 (66%, 14% lost)
+  Trapper         -7.94 (2%, 0% lost)   -0.41 (63%, 13% lost)   -2.52 (42%, 25% lost)    0.07 (61%, 13% lost)    0.18 (67%, 12% lost)
+  Stasis          -7.81 (2%, 0% lost)   -1.25 (56%, 17% lost)   -7.79 (14%, 45% lost)   -2.18 (48%, 21% lost)   -1.30 (62%, 18% lost)
+  Terror          -7.70 (6%, 0% lost)   -2.60 (47%, 19% lost)   -7.47 (15%, 44% lost)   -1.78 (50%, 18% lost)   -1.52 (59%, 16% lost)
+  archetypes      -7.83 (3%, 0% lost)   -1.67 (53%, 17% lost)   -6.16 (22%, 38% lost)   -1.31 (52%, 17% lost)   -0.77 (64%, 15% lost)
+riders weighed (taken) -> ignored: greedy 73% (1.1) -> 56%, Labyrinth 64% (2.7) -> 57%, Glacier 66% (2.9) -> 63%, Trapper 67% (3.7) -> 63%, Stasis 62% (2.6) -> 60%, Terror 59% (1.8) -> 43%; archetype mean worth 6.3 points, value 0.86; greedy 17.0 points, value 2.58
+wrecks used (wrecks, blocked, cleared a raid) -> left alone: greedy 73% (5.4, 0.2, 1.2) -> 72%, Labyrinth 64% (5.2, 0.2, 1.2) -> 55%, Glacier 66% (5.3, 0.2, 1.1) -> 59%, Trapper 67% (5.5, 0.2, 1.5) -> 55%, Stasis 62% (5.5, 0.1, 1.1) -> 60%, Terror 59% (4.9, 0.2, 0.9) -> 54%; archetype mean worth 7.1 points, value 1.04; greedy 1.0 points, value 0.22
+an offer kept (kept, then taken a raid) -> never: greedy 73% (5.3, 0.7) -> 76%, Labyrinth 64% (5.4, 0.8) -> 65%, Glacier 66% (5.5, 0.6) -> 66%, Trapper 67% (5.6, 0.7) -> 67%, Stasis 62% (5.5, 0.8) -> 63%, Terror 59% (5.4, 0.6) -> 63%; archetype mean worth -1.3 points, value -0.20; greedy -3.5 points, value -0.45
+fusions (raids with one, with their own pair's, with two) -> none offered: greedy 73% (37%, 0%, 0%) -> 72%, Labyrinth 64% (52%, 52%, 0%) -> 55%, Glacier 66% (50%, 50%, 0%) -> 55%, Trapper 67% (56%, 56%, 0%) -> 58%, Stasis 62% (59%, 59%, 0%) -> 49%, Terror 59% (43%, 43%, 0%) -> 57%; archetype mean worth 8.7 points, value 1.04; greedy 0.7 points, value -0.24
+  fusion reach, archetypes 52%; on the same raids that took one: clean 80% with, 60% without (20.2 points, 751 raids); taken after 66% of the waves
+  DEAD END 151, BLACK ICE 143, LIVE WIRE 161, LOCKJAW 170, TURNCOAT 123, COVER FIRE 3 raids
+barricade (moved 0.19 times a raid): greedy 73% -> without it 72% (1.0 points); outposts defended: 73% -> left to fall 43% (29.9 points; taken 1.23 -> 1.86, offers raised 9.7 -> 5.8)
+the pick changes the ending at 59% of 1009 late pauses
+final push in clean raids that played it (1212): 34.4 ticks, the wave before 23.5; swept in under 20 ticks 17%; morale a unit, the wave before -> the final push: RIVER 15.8 -> 26.8 / 30.3 -> 49.8, GRID 5.5 -> 9.0 / 10.9 -> 16.2, PLAZA 6.5 -> 11.8 / 12.8 -> 22.2 (PLAIN / HARD)
+SHIELD under LOCKDOWN (used per raid; clean with it -> never used): greedy 3.00 64% -> 42%, Labyrinth 3.39 69% -> 56%, Glacier 3.18 61% -> 38%, Trapper 3.21 57% -> 43%, Stasis 2.78 60% -> 32%, Terror 2.78 60% -> 32%
+AIM-first 77% clean, value 1.89 (held bonus on 35% of its AIM shots with an upgraded holder); plans without AIM: first-CHILL 74% (1.20), first-SIGNAL 73% (1.50), first-FOLLOW-UP 72% (1.05), first-HOT 69% (0.41), first-VIRUS 68% (0.47), first-JAM 67% (0.19), Glacier-noAim 66% (-0.73), Trapper-noAim 66% (0.05), first-BLAST 65% (0.01), Labyrinth-noAim 63% (-0.48), noAim 63% (-0.22), Stasis-noAim 62% (-1.31), first-DELAY 54% (-2.09), first-HAYWIRE 47% (-2.48), first-MARK 47% (-2.99), first-REWIRE 47% (-2.88), Terror-noAim 45% (-3.47); AIM-first leads the best by 3.1
+capstone swap, the plan that leads with the family (paired raids that took its capstone): the ending's worth changes; mean value WIDE / TALL; clean WIDE / TALL; better WIDE / TALL:
+  FOLLOW-UP   29% of 255      0.37 /   1.39    69% /  73%    11% /  18%
+  HOT         45% of 248      1.08 /  -0.26    72% /  64%    30% /  15%
+  AIM         41% of 239      2.57 /   1.18    79% /  73%    30% /  11%
+  DELAY       31% of 244     -2.58 /  -2.10    50% /  53%    12% /  19%
+  BLAST       25% of 235      0.18 /   0.79    64% /  68%     8% /  17%
+  VIRUS       46% of 244      1.11 /   1.08    71% /  70%    23% /  23%
+  SIGNAL      45% of 247      1.65 /   1.97    72% /  75%    21% /  24%
+  JAM         48% of 248      0.90 /   0.10    70% /  66%    29% /  19%
+  HAYWIRE     34% of 250     -1.94 /  -3.57    50% /  41%    27% /   7%
+  CHILL       42% of 248      1.95 /   1.19    77% /  74%    26% /  16%
+  MARK        40% of 240     -2.19 /  -2.74    50% /  46%    23% /  18%
+  REWIRE      36% of 257     -1.57 /  -2.63    53% /  47%    24% /  12%
+deepen vs the best named build: LOCKDOWN 68% vs Labyrinth 69%, DECOY 65% vs Trapper 75%, OVERWATCH 57% vs Trapper 61%, SIEGE 78% vs Glacier 75%
+archetype mean 64%, spread 8 points; 1500 s
+targets: waves 2-3 take an outpost from a no-picks board in 40%+ of raids MET; archetypes within 20 points MET; each archetype drops more than 20 vs its counter MET; every archetype beats spread by 5+ MET; every archetype within 12 points of deepen MET; random under 10% MET; no-picks greedy under 10% MET; loss by arrival rises over the last four waves MET; LEAVE, the PLAIN wave and the HARD wave are each the best choice at 20%+ of open pauses MISSED; the judge beats every always-hold policy clearly (0.5+ mean value) and leaving at the first chance MET; a fusion in 50%+ of archetype raids MET; fusions are worth 8+ points to the archetypes MET; the barricade is worth 5+ points to greedy MISSED; defending the outposts is worth 8+ points to greedy MET; the pick changes the ending at 45%+ of late pauses MET; under a quarter of clean raids sweep the final push in under 20 ticks MET; the final push lasts at least as long as the wave before it MET; keeping an offer is worth something MISSED; AIM-first beats the best plan without AIM by under 8 points MET; WIDE and TALL within 8 points of each other for every family MISSED; every archetype about 50-75% clean MET; every archetype at least 45% under LOCKDOWN MET
+```
+
+### Unseen deals 25-48 (288 raids per bot; nothing was tuned on them)
+
+| bot | clean | vs counter | drop | RIVER / GRID / PLAZA | integrity lost | tiers C/I/E/H/O % |
+|---|---|---|---|---|---|---|
+| random | 0% (0/288) | - | - | 0% / 0% / 0% | 7.17 | 0/1/14/50/35 |
+| greedy | 73% (209/288) | - | - | 75% / 74% / 69% | 1.28 | 73/1/18/7/1 |
+| rarity | 52% (151/288) | - | - | 56% / 49% / 52% | 2.32 | 52/1/28/16/1 |
+| deepen | 61% (177/288) | - | - | 66% / 56% / 63% | 1.64 | 61/1/29/8/0 |
+| spread | 41% (119/288) | - | - | 47% / 30% / 47% | 2.55 | 41/10/28/19/1 |
+| Labyrinth | 64% (185/288) | 9% (NAV) | 56 | 71% / 55% / 67% | 1.62 | 64/2/25/9/0 |
+| Glacier | 62% (179/288) | 10% (SPRIN) | 52 | 92% / 54% / 41% | 2.02 | 62/1/19/17/1 |
+| Trapper | 65% (188/288) | 33% (SWEEP) | 33 | 78% / 50% / 68% | 1.67 | 65/1/23/10/1 |
+| Stasis | 65% (187/288) | 16% (HARDE) | 49 | 67% / 68% / 60% | 1.60 | 65/0/25/9/1 |
+| Terror | 56% (162/288) | 4% (DISCI) | 52 | 59% / 54% / 55% | 2.05 | 56/2/29/13/0 |
+| no picks | 0% (1/288) | - | - | 0% / 0% / 1% | 5.73 | 0/5/24/60/11 |
+| signs off | 66% (191/288) | - | - | 64% / 69% / 67% | 1.56 | 66/1/22/9/1 |
+| outposts off | 68% (195/288) | - | - | 80% / 51% / 72% | 1.63 | 68/1/18/11/2 |
+
+```
+build x commander clean rate (favored mixes: LOCKDOWN HARDENED+DISCIPLINED, DECOY NAV+FORENSICS, OVERWATCH SPRINTER+NAV, SIEGE SWEEPER+SPRINTER):
+  build         LOCKDOWN      DECOY  OVERWATCH      SIEGE   counter
+  greedy             68%        72%        68%        82%
+  Labyrinth          71%        57%        58%        71%   NAV
+  Glacier            60%        72%        58%        58%   SPRINTER
+  Trapper            60%        67%        78%        57%   SWEEPER
+  Stasis             58%        68%        68%        65%   HARDENED
+  Terror             58%        53%        51%        63%   DISCIPLINED
+loss by arrival per wave (share of the raids that played it):
+                               5th last       4th last       3rd last       2nd last     final push
+  archetypes, hold all      0% (5/1440)  7% (100/1435) 14% (183/1334) 16% (189/1151)  24% (227/962)
+  archetypes, judge         0% (5/1440)  7% (100/1435) 14% (183/1334) 16% (177/1092)   13% (74/549)
+  greedy, hold all           0% (0/288)     3% (9/288)    8% (21/279)   16% (40/258)   15% (33/218)
+    RIVER, hold all          1% (4/480)    5% (25/476)    9% (41/450)   10% (41/409)   15% (56/368)
+    GRID, hold all           0% (1/480)   15% (73/479)   19% (77/406)   10% (34/329)   28% (82/295)
+    PLAZA, hold all          0% (0/480)     0% (2/480)   14% (65/478)  28% (114/413)   30% (89/299)
+  archetypes, all PLAIN     0% (5/1440)  7% (100/1435) 14% (186/1334) 15% (174/1148)  22% (213/974)
+  archetypes, all HARD      0% (5/1440)  7% (100/1435) 34% (448/1334)  39% (346/886)  39% (213/540)
+best choice, LEAVE / PLAIN / HARD (paired replay from the same open pause, archetypes): 18% / 35% / 47% of 3447; by waves to go 3: 18% / 40% / 41% of 1334, 2: 16% / 39% / 45% of 1151, 1: 19% / 23% / 58% of 962; when LEAVE was clean 17% / 27% / 56% of 1439, not clean 19% / 41% / 40% of 2008
+the judge took LEAVE / PLAIN / HARD: 13% / 66% / 21%
+fixed exit policies, mean value a raid (-1 a point of integrity; tier CLEAN -0, INTEGRITY -3, ELITES -5, HEALTH -7, OPERATIVE -12; prizes PLAIN / HARD by waves to go REPAIR +3 / RARE CARD +5, SALVAGE +1.5 / CARD PICK +3, INTEL +1 / BIG SALVAGE +2):
+  build                   leave first            always PLAIN             always HARD       hold, better look                   judge
+  greedy          -8.23 (1%, 0% lost)    0.17 (65%, 12% lost)   -6.05 (23%, 36% lost)    0.59 (64%, 12% lost)    0.59 (73%, 11% lost)
+  Labyrinth       -7.94 (1%, 0% lost)   -2.58 (46%, 19% lost)   -6.97 (16%, 41% lost)   -1.62 (47%, 18% lost)   -0.43 (64%, 13% lost)
+  Glacier         -7.83 (1%, 0% lost)   -1.75 (55%, 16% lost)   -6.29 (23%, 37% lost)   -1.77 (51%, 18% lost)   -1.13 (62%, 16% lost)
+  Trapper         -8.19 (1%, 0% lost)   -0.82 (60%, 12% lost)   -2.53 (41%, 24% lost)   -0.24 (60%, 12% lost)   -0.47 (65%, 11% lost)
+  Stasis          -7.76 (1%, 0% lost)   -0.83 (58%, 15% lost)   -7.38 (14%, 42% lost)   -1.04 (53%, 18% lost)   -0.34 (65%, 15% lost)
+  Terror          -7.76 (3%, 0% lost)   -2.95 (45%, 20% lost)   -6.66 (19%, 40% lost)   -2.69 (44%, 21% lost)   -1.92 (56%, 18% lost)
+  archetypes      -7.90 (2%, 0% lost)   -1.79 (53%, 17% lost)   -5.96 (23%, 36% lost)   -1.47 (51%, 17% lost)   -0.86 (63%, 15% lost)
+riders weighed (taken) -> ignored: greedy 73% (0.9) -> 55%, Labyrinth 64% (2.6) -> 58%, Glacier 62% (2.9) -> 63%, Trapper 65% (3.5) -> 61%, Stasis 65% (2.6) -> 59%, Terror 56% (1.9) -> 43%; archetype mean worth 5.6 points, value 0.73; greedy 17.4 points, value 2.29
+wrecks used (wrecks, blocked, cleared a raid) -> left alone: greedy 73% (5.4, 0.2, 1.3) -> 66%, Labyrinth 64% (5.3, 0.2, 1.2) -> 57%, Glacier 62% (5.2, 0.2, 1.2) -> 59%, Trapper 65% (5.4, 0.2, 1.3) -> 58%, Stasis 65% (5.7, 0.1, 1.1) -> 63%, Terror 56% (5.1, 0.1, 1.0) -> 55%; archetype mean worth 4.4 points, value 0.67; greedy 6.3 points, value 0.88
+an offer kept (kept, then taken a raid) -> never: greedy 73% (5.3, 0.8) -> 77%, Labyrinth 64% (5.4, 0.8) -> 62%, Glacier 62% (5.5, 0.7) -> 63%, Trapper 65% (5.4, 0.7) -> 66%, Stasis 65% (5.6, 0.9) -> 68%, Terror 56% (5.4, 0.7) -> 57%; archetype mean worth -0.5 points, value 0.04; greedy -4.9 points, value -0.62
+fusions (raids with one, with their own pair's, with two) -> none offered: greedy 73% (41%, 0%, 0%) -> 70%, Labyrinth 64% (50%, 50%, 0%) -> 53%, Glacier 62% (54%, 54%, 0%) -> 53%, Trapper 65% (57%, 57%, 0%) -> 59%, Stasis 65% (57%, 57%, 0%) -> 51%, Terror 56% (42%, 41%, 0%) -> 55%; archetype mean worth 8.3 points, value 0.94; greedy 2.1 points, value 0.02
+  fusion reach, archetypes 52%; on the same raids that took one: clean 80% with, 62% without (18.9 points, 746 raids); taken after 65% of the waves
+  DEAD END 144, BLACK ICE 155, LIVE WIRE 164, LOCKJAW 163, TURNCOAT 119, COVER FIRE 1 raids
+barricade (moved 0.27 times a raid): greedy 73% -> without it 68% (4.5 points); outposts defended: 73% -> left to fall 39% (33.7 points; taken 1.22 -> 1.88, offers raised 9.7 -> 5.7)
+the pick changes the ending at 57% of 1056 late pauses
+final push in clean raids that played it (1210): 35.6 ticks, the wave before 23.3; swept in under 20 ticks 14%; morale a unit, the wave before -> the final push: RIVER 15.8 -> 26.8 / 30.3 -> 49.8, GRID 5.5 -> 9.0 / 10.9 -> 16.2, PLAZA 6.5 -> 11.8 / 12.8 -> 22.2 (PLAIN / HARD)
+SHIELD under LOCKDOWN (used per raid; clean with it -> never used): greedy 3.06 68% -> 54%, Labyrinth 3.24 71% -> 49%, Glacier 3.49 60% -> 33%, Trapper 3.00 60% -> 51%, Stasis 2.71 58% -> 29%, Terror 2.64 58% -> 33%
+AIM-first 75% clean, value 1.46 (held bonus on 39% of its AIM shots with an upgraded holder); plans without AIM: first-CHILL 78% (2.00), first-SIGNAL 73% (1.59), first-FOLLOW-UP 72% (1.21), first-HOT 71% (0.85), first-BLAST 70% (0.62), first-JAM 66% (-0.02), first-VIRUS 66% (0.05), Trapper-noAim 65% (-0.51), Labyrinth-noAim 64% (-0.53), Stasis-noAim 63% (-0.55), Glacier-noAim 62% (-1.12), noAim 59% (-0.96), Terror-noAim 51% (-2.72), first-DELAY 51% (-2.82), first-REWIRE 49% (-2.75), first-MARK 48% (-2.71), first-HAYWIRE 46% (-2.99); AIM-first leads the best by -3.1
+capstone swap, the plan that leads with the family (paired raids that took its capstone): the ending's worth changes; mean value WIDE / TALL; clean WIDE / TALL; better WIDE / TALL:
+  FOLLOW-UP   25% of 255      0.70 /   1.86    68% /  75%     7% /  18%
+  HOT         46% of 254      1.10 /  -0.27    72% /  64%    32% /  15%
+  AIM         33% of 248      1.92 /   1.23    77% /  73%    21% /  13%
+  DELAY       33% of 245     -2.73 /  -2.48    50% /  51%    16% /  18%
+  BLAST       25% of 242      0.69 /   1.57    69% /  74%     7% /  17%
+  VIRUS       52% of 244      0.67 /   1.43    68% /  73%    24% /  28%
+  SIGNAL      40% of 241      2.20 /   2.43    75% /  76%    19% /  21%
+  JAM         50% of 250      0.43 /  -1.33    69% /  58%    34% /  16%
+  HAYWIRE     36% of 245     -2.31 /  -3.82    49% /  40%    26% /  10%
+  CHILL       42% of 250      2.92 /   1.99    83% /  78%    25% /  18%
+  MARK        38% of 253     -2.49 /  -2.53    49% /  48%    19% /  19%
+  REWIRE      39% of 242     -2.20 /  -2.42    51% /  50%    21% /  18%
+deepen vs the best named build: LOCKDOWN 49% vs Labyrinth 71%, DECOY 72% vs Glacier 72%, OVERWATCH 54% vs Trapper 78%, SIEGE 71% vs Labyrinth 71%
+archetype mean 63%, spread 9 points; 1506 s
+targets: waves 2-3 take an outpost from a no-picks board in 40%+ of raids MET; archetypes within 20 points MET; each archetype drops more than 20 vs its counter MET; every archetype beats spread by 5+ MET; every archetype within 12 points of deepen MET; random under 10% MET; no-picks greedy under 10% MET; loss by arrival rises over the last four waves MET; LEAVE, the PLAIN wave and the HARD wave are each the best choice at 20%+ of open pauses MISSED; the judge beats every always-hold policy clearly (0.5+ mean value) and leaving at the first chance MET; a fusion in 50%+ of archetype raids MET; fusions are worth 8+ points to the archetypes MET; the barricade is worth 5+ points to greedy MISSED; defending the outposts is worth 8+ points to greedy MET; the pick changes the ending at 45%+ of late pauses MET; under a quarter of clean raids sweep the final push in under 20 ticks MET; the final push lasts at least as long as the wave before it MET; keeping an offer is worth something MISSED; AIM-first beats the best plan without AIM by under 8 points MET; WIDE and TALL within 8 points of each other for every family MISSED; every archetype about 50-75% clean MET; every archetype at least 45% under LOCKDOWN MET
+```
+
+
 ## Round 15: wrecks, held-first gunners, a rising climax (loop round 3, 2026-12-18, CRITICS_P14)
 
 1. **Wrecks.** `BURNED` len 12, cap 24 (was 8 and 24): a street at the cap is a WRECK for good. One relocation BLOCKS it (+60 route length,
