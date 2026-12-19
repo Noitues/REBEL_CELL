@@ -901,6 +901,39 @@ level with or above "deepen" (within 5); a late pick is worth 8+ points over a r
 no-picks under 10%; LOCKDOWN at least 45% for every archetype; LEAVE, PLAIN and HARD each best at 20%+ of exit pauses.
 If targets conflict, put street work, the second act and holding first, and report the rest.
 
+## Mock Q: Strike and Fade (`tools/proto_web/raid_mock_strikefade/`) (designer idea 5a, 2026-12-19)
+Replaces Mock P as the live direction. Designer: P is "set, forget, pick best option, watch it run". The theme is a cell that must stay
+anonymous. This is a small mock to judge feel: about 10 minutes, turn-based, deterministic, no upgrades or draft, no critic loop.
+**One sentence:** your maze buys about half the time the evidence needs to burn; hit-and-run tactics must buy the rest, and every loud
+move leaves more evidence to burn.
+1. **One currency: time.** Evidence starts at 100 and burns at a fixed 4 a turn, never faster. At 0 you vanish clean. The raid ends when
+   the first corp squad reaches the site; what is left sets the penalty (the tiers of Mock P). There is no leaving early, no prize, no win.
+2. **Map.** An irregular district like Mock I's (river with 2 bridges, merged lots, dead ends, alleys), about 35 junctions. Corp
+   squads keep to streets; your cells also use alleys. 3 maps.
+3. **Plan: the maze.** Place 6 quiet tricks (a false closure, a jammed traffic light, a false address) before the raid. They redirect
+   or slow; nothing seals. They leave no evidence. A straight walk is about 7 turns, a good maze 12-13 of the 25 needed.
+4. **Raid: turns.** The corp's next step for every squad is drawn. Then each of your 4 cells takes one order: MOVE (2 streets), STRIKE
+   (then fade 1 street), or LIE LOW. Then the corp moves. 5-6 squads, arriving in staggered groups. Undo within a turn.
+5. **Strike, then be hunted.** A cell that strikes is HOT for 3 turns. A squad that sees a hot cell (in line along a street, up to 3
+   streets) leaves its route and chases. Being chased buys time, so leading squads away is a tactic. Out of sight, the squad
+   rejoins by its shortest route from there. A squad that catches a cell IDENTIFIES it: the cell is out, evidence +15.
+6. **Strikes, quiet or loud.** Loud does about twice as much and leaves about three times the evidence; the button shows how much.
+   GUNNER pins a squad in place. SAPPER sets a car fire that closes a street for some turns. HACKER blacks out the
+   streets round a junction: squads there stop and lose sight. FIXER calls one squad away to a junction of your choice. A squad falls
+   for the same trick once in full, then at half. No demolition: nothing on the scale of a building.
+7. **Squads.** PATROL: plain. TRACER: follows the trail of the last cell that struck near it. DRONE: sees into alleys. RIOT TRUCK:
+   drives through false closures and car fires. ANALYST: each strike scene it walks over adds evidence. Two kinds besides
+   patrols a raid.
+8. **Complications.** Each raid has 2 city events, announced 2 turns ahead (a bridge closes, a second column enters elsewhere, a curfew
+   empties the streets and sight doubles).
+9. **Three plays.** Before the raid pick 3 of 8 one-use plays (for example: swap two cells, a decoy hot cell, freeze every light for a
+   turn, wipe one strike scene). This stands in for campaign growth.
+No forecast of the player's side: no "you will make it". The corp's shown intent, turn count and the evidence an order leaves are facts.
+**Feel checks (bots, 60 deals):** the maze alone burns 45-55% of the evidence; a one-step greedy player about 70%; a 2-3 turn
+look-ahead player ends clean in 50-70% of raids; random orders do worse than lying low; quiet only and loud only are both worse than
+mixing by 10+ points; every cell, leading a chase, and both quiet and loud are used in half of good raids; in half of all turns the
+best two order sets are close in value but different in kind.
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.

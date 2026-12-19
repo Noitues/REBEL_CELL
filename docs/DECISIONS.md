@@ -21209,3 +21209,15 @@ Round 18 scored 8 / 6.5 / 6.5, mean 7.0. Six loop rounds (13-18) all landed betw
 Findings and what caps the idea: docs/design/raid_breach/CRITICS_P18.md. Known fault left in: surplus burn raises the PLAIN
 prize to the HARD one, so the HARD wave is dead. Open for the designer: which direction next (a cost or sacrifice in the core),
 whether one arrival still ends the raid, whether LEAVE before the burn is met stays, and one purse of actions a pause.
+
+### 2026-12-19: Designer rulings after the Mock P loop: P is dropped as the direction, "break the mold"
+- **No sacrifice by explosion.** Blowing up a block brings hell down on the cell. The theme is staying anonymous; effects stay below that.
+- **One unit at the site still ends the raid** (kept).
+- **No leaving before the evidence is burned** (the LEAVE option of rounds 14-18 is out).
+- **No single purse of actions a pause** (question 4, answer A).
+- **Mock P is not converging on fun:** "set, forget, pick best option, watch it run". Stop iterating on it; it stays in the repo.
+- **Try next (5a):** a maze made in planning that buys about 50% of the time, then guerrilla strike-and-fall-back tactics over
+  the raid for the rest, against a fixed burn rate. Map and units complicate it. Bigger effects add evidence to burn.
+- Theme, cohesion and strategic payoff come first. Ideas from other genres were asked for (5b).
+Claude's calls: built as Mock Q, Strike and Fade (spec in docs/design/raid_breach/MOCKS.md): turn-based, small, no critic loop; the
+designer's own play decides. It moves pillar 3 (DRAFT: "plan, then watch it resolve") toward playing during the raid, as 5a asks.
