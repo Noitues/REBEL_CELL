@@ -21044,3 +21044,6 @@ Merged f2d1564e2 plus title. Archetypes 61-74% clean, drops 22-31, all beat spre
 
 ### 2026-12-18: Labyrinth integrity (designer)
 "A": accept 1.20 integrity for Labyrinth in round 12b; run three fresh critics on it.
+
+### 2026-12-18: Critics on Mock P round 12b
+Fun 6 / 5.5 / 6 (highest since round 6b). Convergent: the board is solved once (corp never answers it), the climax is skipped, the draft plays itself (deepen wins). Decision sheet: docs/design/raid_breach/CRITICS_P12.md (5 items, ideas a-d). Awaiting designer answers.
