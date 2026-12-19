@@ -77,15 +77,18 @@ function placeSigns(s) {
     }
   });
 }
-function humanSetup(s, style) { placeAll(s, style || GREEDY_STYLE); S.refresh(s); coverGun(s); S.refresh(s); placeBarricade(s); placeSigns(s); }
+function humanSetup(s, style) { placeBarricade(s); placeAll(s, style || GREEDY_STYLE); S.refresh(s); coverGun(s); S.refresh(s); placeSigns(s); }
 /** The streets the drawn routes use: the only ones where the barricade can change a route. */
 function barSpots(s) { const on = {}; const add = () => shown(s).forEach(r => { for (let k = 0; k + 1 < r.nodes.length; k++) on[S.segBetween(r.nodes[k], r.nodes[k + 1])] = 1; }); add(); if (s.barricade) S.withStreet(s, 'barricade', null, add); return Object.keys(on).filter(x => x !== s.barricade).sort(); }
-/** The cover score of the redrawn routes with the barricade on a street, plus what it adds to their walking length (LEN_W a step): the screen shows both while it is dragged. */
-const LEN_W = 0.12;
-function lenSum(s) { return shown(s).filter(r => r.kind !== 'HUNTER').reduce((a, r) => a + S.routeLen(r.nodes), 0); }
-function barScore(s, sg, len0) { return S.withStreet(s, 'barricade', sg, () => { const { w, rs } = drawn(s); return coverScore(s, w, null, null, rs) + LEN_W * (lenSum(s) - len0); }); }
+const BAR_GAIN = 4, KEEP_RANK = 2; // a pause moves the barricade only for this much more cover; a bot keeps only a rare offer
+/** The cover score of the redrawn routes with the barricade moved to a street. */
+function barScore(s, sg) { return S.withStreet(s, 'barricade', sg, () => { const { w, rs } = drawn(s); return coverScore(s, w, null, null, rs); }); }
 let NO_BAR = false;
-function placeBarricade(s) { if (NO_BAR) return; const { w, rs } = drawn(s), len0 = lenSum(s); let best = null, bv = coverScore(s, w, null, null, rs); barSpots(s).forEach(sg => { const v = barScore(s, sg, len0); if (v > bv + 1e-9) { bv = v; best = sg; } }); if (best) S.setBarricade(s, best); }
+/** At setup, before the installations: the street whose barricade bunches the routes of the map's entries most, so the installations have fewer streets to cover. */
+function placeBarricade(s) {
+  if (NO_BAR) return; const site = S.CACHES[0], pool = S.entryPool(0), funnel = () => { const w = {}; pool.forEach(e => { const p = S.route(s, e, null, site); for (let k = 1; k < p.length; k++) { const g = S.segBetween(p[k - 1], p[k]); w[g] = (w[g] || 0) + 1; } }); return w; }, score = w => Object.keys(w).reduce((a, g) => a + w[g] * w[g], 0);
+  const w0 = funnel(); let best = null, bv = score(w0); Object.keys(w0).sort().forEach(sg => { const v = S.withStreet(s, 'barricade', sg, () => score(funnel())); if (v > bv + 1e-9) { bv = v; best = sg; } }); if (best) S.setBarricade(s, best);
+}
 /** Round 12b: the human bots never move an installation back to the rooftop it left this pause (round 12's cover rules could spend both relocations of a pause on a move and its undo: a GUNNER 16 -> 4 -> 16 left a wave 2 route bare). */
 function botMove(s, i, to) { const k = s.squadNext; if (!s.botLeft || s.botLeft.k !== k) s.botLeft = { k, m: {} }; if (s.phase === 'plan' && s.botLeft.m[i] === to) return 'back'; const from = s.ops[i], e = S.move(s, i, to); if (!e && s.phase === 'plan') s.botLeft.m[i] = from; return e; }
 const FIX_ORDER = ['GUNNER', 'HACKER', 'SAPPER', 'FIXER'], COVER_W = 1.5, MOVE_GAIN = 1.08, BARE_W = 6;
@@ -106,7 +109,7 @@ function humanMoves(s) {
     let best = null, bv = coverScore(s, w, null, null, rs); bv += Math.abs(bv) * (MOVE_GAIN - 1); s.insts.forEach(i => freeBlocks(s).forEach(b => { const v = coverScore(s, w, i, b, rs); if (v > bv + 1e-9) { bv = v; best = { i, b }; } }));
     if (!NO_SHIELD) S.shieldable(s).forEach(i => { delete s.off[i]; const v = coverScore(s, w, null, null, rs) + SHIELD_STEP * s.owned[s.itype[i]].length; s.off[i] = 1; if (v > bv + 1e-9) { bv = v; best = { i, shield: 1 }; } }); // round 14: a SHIELD is weighed against a relocation by the cover it gives back, a little more for a class with upgrades
     if (!NO_WRECK && s.phase === 'plan') { const wm = S.wreckMoves(s); ['block', 'clear'].forEach(how => wm[how].forEach(sg => { const v = wreckScore(s, how, sg); if (v > bv + 1e-9) { bv = v; best = { how, sg }; } })); }
-    if (!NO_BAR && s.phase === 'plan') { const len0 = lenSum(s); barSpots(s).forEach(sg => { const v = barScore(s, sg, len0); if (v > bv + 1e-9) { bv = v; best = { bar: sg }; } }); }
+    if (!NO_BAR && s.phase === 'plan') { barSpots(s).forEach(sg => { const v = barScore(s, sg); if (v - BAR_GAIN > bv + 1e-9) { bv = v - BAR_GAIN; best = { bar: sg }; } }); }
     if (!best || (best.bar ? S.setBarricade(s, best.bar) : best.how ? S.wreckMove(s, best.how, best.sg) : best.shield ? S.shieldInst(s, best.i) : botMove(s, best.i, best.b))) break; n++; left = s.phase === 'plan' ? s.movesLeft : left - 1;
   }
   aimTraps(s); placeSigns(s); return n;
@@ -151,11 +154,11 @@ const CAP_ALT = { 'FOLLOW-UP': 2, HOT: 1, AIM: 1, DELAY: 2, BLAST: 2, VIRUS: 1, 
 let ALT_FAM = {}, ALT_FORCE = 0, BOT_NOW = '';
 function capChoice(s, o) { if (!o || !o.capstone) return 0; return ALT_FORCE || ALT_FAM[o.fam] || (ARCH_ALT[BOT_NOW] || {})[o.fam] || CAP_ALT[o.fam]; }
 /** What a bot gives a FUSION on offer: it takes one when it comes, unless its rider counters the axis it builds. */
-let NO_FUSE = false; const PAIR_W = 25, FUSE_V = 500;
+let NO_FUSE = false; const PAIR_W = 16, FUSE_V = 500;
 const fused = value => (s, o) => (o.fusion ? FUSE_V - riderCost(o, topAxis(s)) : value(s, o));
 function pickBy(s, raw) { const value = fused(raw); if (s.noPicks) { S.skip(s); return; } let best = null; s.offers.forEach((o, i) => { const v = value(s, o); if (v >= 0 && (!best || v > best.v)) best = { v, i }; }); if (best) S.pick(s, s.offers[best.i].id, capChoice(s, s.offers[best.i])); else if (S.skip(s)) { const a = S.autoPick(s); if (a) S.pick(s, a.id, capChoice(s, a)); } keepBest(s, raw); }
 /** KEEP the best of the untaken offers by the bot's own value. */
-function keepBest(s, value) { if (NO_KEEP) return; let best = null; S.keepable(s).forEach(id => { const v = value(s, s.offers.find(o => o.id === id)); if (v > 0 && (!best || v > best.v)) best = { v, id }; }); if (best) S.keep(s, best.id); }
+function keepBest(s, value) { if (NO_KEEP) return; let best = null; S.keepable(s).forEach(id => { const o = s.offers.find(o => o.id === id); if (S.RANK[o.rar] < KEEP_RANK) return; const v = value(s, o); if (v > 0 && (!best || v > best.v)) best = { v, id }; }); if (best) S.keep(s, best.id); }
 // ---- round 14: THE EXIT LADDER's policies ----
 /** leave: LEAVE at the first chance. plain / hard: always hold that wave. hold: never leave, take the wave that looks better. judge: LEAVE, the PLAIN wave or the HARD wave, whichever looks best from what the screen shows. Each returns true when the raid is over. */
 function leaveHalf(s) { if (S.mustChoose(s)) S.leave(s); return s.phase === 'done'; }
@@ -169,7 +172,7 @@ function riskFeatures(s, i) {
   const cover = shown(s).filter(r => r.kind !== 'HUNTER').map(r => { let v = 0; for (let k = 0; k + 1 < r.nodes.length; k++) { const sg = S.segBetween(r.nodes[k], r.nodes[k + 1]); s.insts.forEach(j => { if (!s.off[j] && S.BLOCKSEGS[s.ops[j]].indexOf(sg) >= 0) v += S.SEGBY[sg].len * (s.cls[j] === 'GUNNER' ? COVER_W : 1); }); } return v; });
   return { morale: pl.reduce((a, x) => a + S.unitMorale(s, x.kind, i) * (x.outpost ? L.OUTPOST_MORALE : 1) * (x.kind === 'DISCIPLINED' ? 3 : 1), 0) / 10, cover: cover.length ? Math.min.apply(null, cover) / 10 : 0, counter: pl.reduce((a, x) => a + (ax[S.KIND_AXIS[x.kind]] || 0) / Math.max(1, tot), 0), far: c === undefined || c === null ? 9 : c, hunter: pl.filter(x => x.kind === 'HUNTER').length, power: power / 10, late: i / S.nWaves(), push: S.isFinalPush(i) ? 1 : 0, hard: S.varOf(s, i) === 2 ? 1 : 0 };
 }
-const RISK = { base: -2.75, morale: 0.17, cover: -0.31, counter: 0.67, far: -0.08, hunter: 0.36, power: -1.58, late: 2.96, push: 0, hard: 0 };
+const RISK = { base: -0.57, morale: 0.032, cover: -0.099, counter: 0.727, far: -0.08, hunter: 0.158, power: -0.955, late: 0.183, push: 0.263, hard: 0.636 };
 /** The worth a bot gives each choice at an open pause: [LEAVE, hold the PLAIN wave, hold the HARD wave]. A held wave is worth the odds it feels times what it then leaves with, with the best choice again at every later pause (it assumes a held wave burns all its units). */
 function choiceValues(s) {
   const nd = S.neededShare(s) * s.unitsTotal, size = [], risk = []; for (let i = s.squadNext; i < S.nWaves(); i++) { risk[i] = [0, waveRisk(s, i, 1), waveRisk(s, i, 2)]; size[i] = S.spawnPlan(s, i).filter(x => !x.rider).length; }
