@@ -21347,3 +21347,13 @@ keeping a story still loses to changing it freely.** Spec: MOCKS.md "Mock R roun
 - Fixed at once (faults, not design): RUN now always stops one step before a unit walks out while something could still be used; a trap's "last chance" is told again when the units on it
   change; the commander's text says the effect returns when the hold ends.
 - Open for the designer, nothing built: one unbroken street run instead of three boards, laid live; a cap on picks; a smaller HQ; burning named things from the campaign.
+
+## 2026-12-20: Slow Burn (raid mock S), designer rulings after the version 2 critics
+
+- **One continuous run on the real city.** The raid plays out on the real streets of the procedural city, as one
+  long route. Splitting it into rounds was only ever a way to keep a decent zoom level; rounds are camera framing,
+  not separate boards.
+- **HQ integrity is about 30 for the WHOLE campaign.** Lost raids, lost netruns and other losses all chip away at
+  the same number. A raid must be priced against that shared pool, not given its own (the mock used 60 for raids
+  alone, which the critics found too roomy).
+- Consequence (session's reading, not a ruling): this is option A of the version 3 question, shown in rounds.
