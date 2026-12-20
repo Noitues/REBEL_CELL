@@ -163,18 +163,18 @@
   /** A check in the open: a lie it catches leaves evidence. */
   function inspect(s, t, why, kind) {
     var lie = check(s, t); if (lie) s.ev += LEVERS.CAUGHT;
-    step(s, function () { return why + ' Your building is ' + said(t, truth(s, t)) + (lie ? '. Your lie is caught: +' + LEVERS.CAUGHT + ' evidence.' : '.') + ' ' + fitText(bits(listed(s))); }, lie ? 'bad' : 'event', kind || 'check', { t: t, lie: lie });
+    step(s, function () { return why + ' The truth: ' + said(t, truth(s, t)) + (lie ? '. Your lie is caught: +' + LEVERS.CAUGHT + ' evidence.' : '.') + ' ' + fitText(bits(listed(s))); }, lie ? 'bad' : 'event', kind || 'check', { t: t, lie: lie });
   }
   function hear(s, t, v, p) {
     var lie = v !== truth(s, t); putAway(s, t);
-    if (p.contra) { check(s, t); step(s, function () { return 'A new story about ' + TRAITS[t].name.toLowerCase() + ': +' + LEVERS.CONTRA + ' evidence. The corp checks for itself: your building is ' + said(t, truth(s, t)) + '. ' + fitText(bits(listed(s))); }, 'bad', 'check', { t: t }); return; }
+    if (p.contra) { check(s, t); step(s, function () { return 'A new story about ' + TRAITS[t].name.toLowerCase() + ': +' + LEVERS.CONTRA + ' evidence. The corp checks for itself: ' + said(t, truth(s, t)) + '. ' + fitText(bits(listed(s))); }, 'bad', 'check', { t: t }); return; }
     if (p.same) s.sup[t]++; else believe(s, t, v, 1);
     step(s, function () { return 'The corp hears "' + said(t, v) + '"' + (p.same ? ' again: ' + (backed(s, t) ? 'backed.' : s.sup[t] + ' support.') : (lie ? ' (your lie). ' : '. ') + fitText(bits(listed(s)))); }, lie ? 'cell' : '', 'hear', { t: t });
   }
   /** More evidence than the cell can hide: the corp finds a trace of the truth behind its weakest lead, or of a trait it never heard about. */
   function spill(s) {
     s.ev = LEVERS.FULL; var t = doubt(s)[0], i; for (i = 0; i < T && t === undefined; i++) if (s.says[i] < 0) t = i; if (t === undefined) return; check(s, t);
-    step(s, function () { return 'Too much evidence: the corp finds a trace. Your building is ' + said(t, truth(s, t)) + '.'; }, 'bad', 'trace', { t: t });
+    step(s, function () { return 'Too much evidence: the corp finds a trace. The truth: ' + said(t, truth(s, t)) + '.'; }, 'bad', 'trace', { t: t });
   }
   /** When nothing fits, the corp checks its weakest lead: one a turn at most. */
   function settle(s) { var d = doubt(s); if (s.checked || !d.length || listed(s)) return; s.checked = true; inspect(s, d[0], 'Nothing fits, so the corp checks its weakest lead.'); }

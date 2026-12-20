@@ -21272,3 +21272,16 @@ keeping a story still loses to changing it freely.** Spec: MOCKS.md "Mock R roun
 - **The round 1 "braced" rule is gone;** the second event is always a second column; the corp's wanted file costs double when found.
 - **A strike's label also says when it lets other squads in sooner** (closing a second street opens the first), and the squad list says what the analyst will find on its way.
 - **Feel checks, tuned deals / unseen deals:** turning the hunt off raises look-ahead clean raids by 18 / 20 points (chases alone 23 / 25), and squads are led away in 55% / 47% of raids; look-ahead clean 58% / 48%, greedy 32% / 37%, maze alone burns 64% / 63% (wanted 45-55); raids last 12.4 turns, 27% / 29% of turns have no action (wanted under 20); held-back tricks are worth 10 / 2 points (wanted 8); the Hacker is worth 12 / 7 (wanted 10). Numbers were tuned on the first set only and not touched after the second.
+
+### 2026-12-19: Mock R, Wrong Address, round 2, built (`tools/proto_web/raid_mock_wrongaddress/`): calls made while building (Claude; the designer has not ruled on these)
+- **One rule for doubt: the corp checks.** Nothing fits, a new story, an empty building, an auditor and an informant all end in the same check: the corp learns the truth about that trait for good. It replaces the spec's thrown-out leads and second mark.
+- Backed leads are checked last instead of never: a backed lie in a file that fits nothing would otherwise freeze the raid.
+- A lead is backed at 2 support, not 3. At 3 the raids ran to 16 turns or more.
+- **The frame can be moved any number of times** (10 evidence each), not once. With one move, a raid whose second frame broke had no plan left.
+- When nothing fits, teams go door to door. The spec's "a building beside yours" would have given your address away.
+- When the frame or a rival is searched every team loses 1 turn, flat, instead of scaling with the case.
+- A loud hold lets the player choose the question. "Asks nothing" was a pure stall.
+- Over 100 evidence the corp finds a trace (one truth). Without a ceiling, evidence was a free purse early on.
+- With no answer picked the corp hears the same story as before, or else the truth. Four teams; a search takes 1 turn.
+- Bench (look-ahead 2 turns, 60 unseen deals 201-260): every check of the spec is met. Keeping the story 63% clean, changing it freely 33%, one fixed story 10%. At 3 turns of look-ahead (tuning deals) clean rises to 77% and the case to 78% of clean raids, above the 70% limits.
+- Open: about half the questions are about a trait the corp has heard before, and the answer is then nearly always the same story. The choice in those turns is the crew move.
