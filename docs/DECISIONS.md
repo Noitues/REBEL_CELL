@@ -21325,3 +21325,16 @@ keeping a story still loses to changing it freely.** Spec: MOCKS.md "Mock R roun
 - **Claude's calls for version 2 (not ruled; the designer judges them by playing):** the corp no longer "learns" the most used trap (that is adapting too). Every special enemy changes a
   different decision: ram truck, bike, commander. Power comes from three things the campaign already has: trap ranks (weapons), crew skills (operatives) and gear that links traps
   (implants). A prize is an extra pick. The mock becomes four raids in a row so growth can be felt; the corp grows by raid number only, never with the player's build. Spec: MOCKS.md "Mock S, version 2".
+
+### 2026-12-20: Mock S version 2 built and in the link
+
+- Built to the spec in `docs/design/raid_breach/MOCKS.md` ("Mock S, version 2"): new streets every raid from the campaign number, RUN walks on until
+  something is worth a look, truck / bike / commander with their own tricks, picks between four raids, one card a raid.
+- Calls made in the build (not designer rulings): 3 traps a stage, not 4; the commander is heard at 3 blocks, not 2; FALSE ORDERS II works even on units
+  that hear the commander; evidence 61 / 62 / 64 / 65, LOUD adds 8; FURNACE burns 1 extra for 5 or more caught.
+- Bot checks missed: ignoring the commander costs only 4 to 7 points of clean raids (wanted 8 or more); most trap kinds show up in nearly every clean
+  raid; right-moment springing beats first contact only for the strong bot, not the simple ones; MORE ROADBLOCKS is just over the 60% limit in raid 1.
+  Also seen: three of the five builds are too strong in raid 4 with ideal picks (77 to 88% clean); raid 2 is harder than raid 3 (about 43% against 68%).
+- Fixed after playing it in the browser: the text box no longer covers units, traps, prizes or the exit, and the report says when a caught unit shook the
+  trap off because it heard the commander.
+- Designer asked for critics as soon as it was ready: three fresh critics, different streets, not told any plan or earlier score.

@@ -157,8 +157,15 @@ function prizeBox(i) {
   const w = 148, h = 25, best = spotFor(w, Math.max(1, s.prizes.length) * 29, at(S.mapOf(s).exit), [-72, -36, 0, 36, 72].map(d => { const q = at(S.mapOf(s).exit); return [q[0] + d, q[1] + 22]; }));
   return { x: best.x, y: best.y + i * 29, w, h };
 }
+/** Where a text box stands: near its spot, off the units, their tags, the traps and the exit, and off plain corners where it can. */
+function bubbleSpot(w, h, b) {
+  const m = S.mapOf(s), U = Object.values(places()), z = at(m.exit), must = U.concat(U.map(p => [p[0], p[1] - 26]), s.traps.map(t => at(t.n)), m.features.filter(q => !S.spent(s, q)).map(q => mid(q.edges[0])), [z], [-70, -35, 0, 35, 70].map(d => [Math.max(92, Math.min(view.W - 92, z[0])) + d, z[1] + (z[1] + 26 > view.H - 12 ? -26 : 26)]), s.phase === 'run' && s.stretch ? [].concat(...s.prizes.map((p, i) => { const q = prizeBox(i); return [0, 37, 74, 111, 148].map(d => [q.x + d, q.y + q.h / 2]); })) : []), soft = m.nodes.map(q => at(q.i)); let best = null;
+  const hits = (l, x, y, r) => l.filter(p => p[0] > x - r && p[0] < x + w + r && p[1] > y - r && p[1] < y + h + r).length;
+  for (let y = 4; y <= view.H - h - 4; y += 8) for (let x = 4; x <= view.W - w - 4; x += 8) { const v = hits(must, x, y, 20) * 2000 + hits(soft, x, y, 6) * 30 + Math.hypot(Math.max(x - b.x, 0, b.x - x - w), Math.max(y - b.y, 0, b.y - y - h)); if (!best || v < best.v) best = { v, x, y }; }
+  return best;
+}
 /** One short text in a box at the spot it is about. */
-function speak(c, b) { c.font = '600 14px system-ui, sans-serif'; const rows = []; let r = ''; b.t.split(' ').forEach(w => { if (c.measureText(r + w).width > 225) { rows.push(r.trim()); r = ''; } r += w + ' '; }); rows.push(r.trim()); const w = Math.max.apply(null, rows.map(x => c.measureText(x).width)) + 18, h = rows.length * 18 + 10, x = Math.max(4, Math.min(view.W - w - 4, b.x - w / 2)), y = b.y - h - 40 < 4 ? Math.min(view.H - h - 4, b.y + 40) : b.y - h - 40; c.fillStyle = 'rgba(10,13,19,.94)'; c.fillRect(x, y, w, h); c.lineWidth = 2; c.strokeStyle = b.bad ? '#aab4c8' : '#ffcf7a'; c.strokeRect(x, y, w, h); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = '#f4efe0'; rows.forEach((q, i) => c.fillText(q, x + 9, y + 15 + i * 18)); }
+function speak(c, b) { c.font = '600 14px system-ui, sans-serif'; const rows = []; let r = ''; b.t.split(' ').forEach(w => { if (c.measureText(r + w).width > 225) { rows.push(r.trim()); r = ''; } r += w + ' '; }); rows.push(r.trim()); const w = Math.max.apply(null, rows.map(x => c.measureText(x).width)) + 18, h = rows.length * 18 + 10, { x, y } = bubbleSpot(w, h, b), ex = Math.max(x, Math.min(x + w, b.x)), ey = Math.max(y, Math.min(y + h, b.y)); line(c, [[ex, ey], [b.x, b.y]], 2, b.bad ? '#aab4c8' : '#ffcf7a', [3, 4]); c.fillStyle = 'rgba(10,13,19,.94)'; c.fillRect(x, y, w, h); c.lineWidth = 2; c.strokeStyle = b.bad ? '#aab4c8' : '#ffcf7a'; c.strokeRect(x, y, w, h); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = '#f4efe0'; rows.forEach((q, i) => c.fillText(q, x + 9, y + 15 + i * 18)); }
 
 // ---- words ----
 function words() {

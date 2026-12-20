@@ -305,7 +305,7 @@
     const long = a => { const l = still.map(u => a[u.id]); return l.length ? Math.max(...l) - Math.min(...l) : 0; }, was = long(a0), now = long(a1), bought = e1 - e0, most = Math.max(0, ...still.map(u => lost[u.id])), on = still.filter(u => u.n >= 0), out = us.find(u => u.out), shorter = was - now > 1 && still.length > 1;
     const first = still.filter(u => a1[u.id] === e1).sort((a, b) => lost[a.id] - lost[b.id] || a.id - b.id)[0];
     let line = out ? name + ' took out ' + unitName(out) + (bought > 0 ? ' and bought ' + steps(bought) : '') + '.' : bought > 0 ? name + ' bought ' + steps(bought) + '.' : '';
-    if (first && bought < most && lost[first.id] < most) line += (line ? ' ' : name + ': ') + unitName(first) + (lost[first.id] > 0 ? ' lost only ' + lost[first.id] : first.n < 0 ? ' had not arrived yet' : ' was not caught') + ' and is first now.';
+    if (first && bought < most && lost[first.id] < most) line += (line ? ' ' : name + ': ') + unitName(first) + (lost[first.id] > 0 ? ' lost only ' + lost[first.id] : first.n < 0 ? ' had not arrived yet' : !hit.includes(first.id) ? ' was not caught' : hears(s, first) ? ' heard the commander and shook it off' : ' was stopped already') + ' and is first now.';
     if (shorter && 2 * bought < most) line += (line ? ' The' : name + ': the') + ' rest catch up: column ' + now + ' long, was ' + was + '.'; if (!line) line = name + (hit.length ? ': they were stopped anyway.' : ': they go another way, just as short.');
     return { name, bought, lost, hit, caught: on.filter(u => lost[u.id] > 0).map(u => u.id), missed: on.filter(u => lost[u.id] <= 0).map(u => u.id), out: out ? out.id : -1, first: first ? first.id : -1, shorter, line };
   }
