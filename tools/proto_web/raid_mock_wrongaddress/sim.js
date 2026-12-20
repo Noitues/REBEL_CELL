@@ -3,27 +3,26 @@
 (function (root) {
   'use strict';
   var LEVERS = {
-    EVIDENCE: 100,            // at the start
-    BURN: 8,                  // burned a turn, never faster
-    BACK: 3,                  // support a lead needs to be backed: never doubted again
-    LIE: 2,                   // evidence a new lie leaves (the same lie again is free)
-    CONTRA: 5,                // evidence a contradiction leaves: a different answer about a trait the corp believes
-    MARKS: 2,                 // marks (contradictions, thrown-out leads) before the corp finds out the truth about a trait
-    CAUGHT: 4,                // evidence added when a lie is thrown out
+    EVIDENCE: 85,             // at the start
+    BURN: 9,                  // burned a turn, never faster
+    FULL: 100,                // more evidence than this and the corp finds a trace
+    BACK: 2,                  // support a lead needs to be backed: never doubted again
+    LIE: 8,                   // evidence a new lie leaves (the same lie again is free)
+    CONTRA: 14,               // evidence a new story leaves: a different answer about a trait the corp has heard about
+    CAUGHT: 14,               // evidence added when a check catches a lie
     MOVE: 8,                  // evidence it takes to move the frame (once)
-    SPEED: 4,                 // street steps a team drives a turn (next door on the same street = 2, the next street = 4)
-    SEARCH: 2,                // turns a search takes after the team arrives
+    SPEED: 9,                 // street steps a team drives a turn (next door on the same street = 2, the next street = 4)
+    SEARCH: 1,                // turns a search takes after the team arrives
     SURE: 2,                  // once every lead is backed teams drive this many times as fast and need no search
-    STALL: 0.5,               // turns every team loses for each lead in force when the frame or a rival is searched (rounded up)
-    SHAKE: 1, FRESH: 1, MORE: 0, FULL: 100, ONLY: 0,
-    TEAMS: 2,
-    COST: { dress: [2, 5], plant: [2, 5], jam: [2, 4], hold: [1, 3] }, // evidence: [quiet, loud]
+    STALL: 0.2,               // turns every team loses for each support behind the case when the frame or a rival is searched (rounded up)
+    TEAMS: 4,
+    COST: { dress: [12, 18], plant: [2, 4], jam: [3, 5], hold: [4, 7] }, // evidence: [quiet, loud]
     PLANT: [1, 2],            // support a plant adds: [quiet, loud]
-    JAM: [1, 3],              // turns a team loses: [quiet, loud]
+    JAM: [2, 3],              // turns a team loses: [quiet, loud]
     FRIEND: 8,                // evidence added when a friend's building is searched
     BLACKOUT: 4,              // turns the corp cannot use one trait
     WARN: 2,                  // turns ahead a complication is announced
-    EVENTS: [[3, 5], [7, 10]],// the turn (counted from 0) of each complication: [first, last]
+    EVENTS: [[2, 4], [5, 8]], // the turn (counted from 0) of each complication: [first, last]
     SHOWN: 3,                 // questions the corp has at hand
     NEAR: { one: 2, two: 5 }, // the deal: at least this many buildings differ from yours in 1 trait, and in 1 or 2
     EACH: 4,                  // the deal: at least this many buildings show each value of each trait, so no lie is empty
@@ -92,7 +91,7 @@
       });
       var corners = shuffle([jn(0, 0), jn(0, 7), jn(3, 0), jn(3, 7)], r), teams = []; for (i = 0; i < L.TEAMS; i++) teams.push(newTeam(i + 1, corners[i % 4]));
       s = { seed: seed, turn: 0, ev: L.EVIDENCE, phase: 'pick', bridges: br, tr: tr, dressed: tr.map(function () { return []; }), kind: tr.map(function () { return ''; }), off: 0, home: r(NB), frame: -1, moved: false,
-        says: six(-1), sup: six(0), no: six(0), marks: six(0), last: six(0), heard: 0, shown: [], ask: -1, teams: teams, spare: corners[L.TEAMS % 4], dark: null, events: [], ans: null, crew: null, tossed: false, undo: null, result: null, log: [], rec: null };
+        says: six(-1), sup: six(0), no: six(0), known: six(0), last: six(0), heard: 0, shown: [], ask: -1, teams: teams, spare: corners[L.TEAMS % 4], dark: null, events: [], ans: null, crew: null, checked: false, undo: null, result: null, log: [], rec: null };
       remask(s); s.shown = shuffle([0, 1, 2, 3, 4, 5], r); s.shown.forEach(function (x, k) { s.last[x] = k - T; }); s.shown.length = L.SHOWN;
       var d = tr.map(function (b, k) { return k === s.home ? 99 : apart(b, tr[s.home]); }), one = d.filter(function (x) { return x === 1; }).length, two = d.filter(function (x) { return x <= 2; }).length, twin = d.indexOf(0) >= 0;
       if (tries < 2000 && (twin || TRAITS.some(function (x, k) { return x.vals.some(function (y, v) { return bits(s.m[k * 3 + v]) < L.EACH; }); }) || one < L.NEAR.one || two < L.NEAR.two || teams.some(function (q) { return net(s).dist[s.home][q.n] < L.HOME_AWAY; }))) continue;
@@ -107,7 +106,7 @@
   /** A copy. Looks are shared: dressing a building replaces the arrays it changes. */
   function clone(s) {
     return { seed: s.seed, turn: s.turn, ev: s.ev, phase: s.phase, bridges: s.bridges, tr: s.tr, dressed: s.dressed, kind: s.kind, m: s.m, off: s.off, home: s.home, frame: s.frame, moved: s.moved,
-      says: s.says.slice(), sup: s.sup.slice(), no: s.no.slice(), marks: s.marks.slice(), last: s.last.slice(), heard: s.heard, shown: s.shown.slice(), ask: s.ask, spare: s.spare, ans: s.ans, crew: s.crew, tossed: s.tossed, undo: null, result: s.result, rec: null,
+      says: s.says.slice(), sup: s.sup.slice(), no: s.no.slice(), known: s.known.slice(), last: s.last.slice(), heard: s.heard, shown: s.shown.slice(), ask: s.ask, spare: s.spare, ans: s.ans, crew: s.crew, checked: s.checked, undo: null, result: s.result, rec: null,
       teams: s.teams.map(function (q) { return { id: q.id, n: q.n, target: q.target, search: q.search, stop: q.stop, jammed: q.jammed }; }), dark: s.dark && { t: s.dark.t, left: s.dark.left },
       events: s.events.map(function (e) { return { kind: e.kind, at: e.at, arg: e.arg, done: e.done }; }), log: s.log && s.log.slice() };
   }
@@ -134,7 +133,7 @@
   /** The case against a building (the frame if none is given): the support of the leads that fit it. */
   function caseOf(s, b) { var n = 0; if (b === undefined) b = s.frame; if (b >= 0) for (var t = 0; t < T; t++) if (s.says[t] >= 0 && s.tr[b][t] === s.says[t]) n += Math.min(LEVERS.BACK, s.sup[t]); return n; }
   function caseFull() { return T * LEVERS.BACK; }
-  /** The leads in the order they would fall: least support first, ties: the newest. Backed leads fall only when no weaker one is left; what the corp found out never does. */
+  /** The leads in the order the corp would check them: least support first, ties: the newest. Backed leads come last. */
   function doubt(s) { var o = []; for (var t = 0; t < T; t++) if (s.says[t] >= 0 && !known(s, t) && !(s.dark && s.dark.t === t)) o.push(t); return o.sort(function (a, b) { return s.sup[a] - s.sup[b] || s.no[b] - s.no[a]; }); }
   function said(t, v) { return TRAITS[t].vals[v]; }
   function truth(s, t) { return s.tr[s.home][t]; }
@@ -145,45 +144,40 @@
   // ---- the questions ----
   /** The size of the biggest group a question leaves on the list: smaller splits better. */
   function split(s, t) { var m = listed(s), x = 0; for (var v = 0; v < TRAITS[t].vals.length; v++) x = Math.max(x, bits(m & s.m[t * 3 + v])); return x; }
-  /** The corp asks the shown question that splits its list best; ties: the first shown. */
-  function choose(s) { var best = -1, bx = 99; for (var i = 0; i < s.shown.length; i++) { var x = split(s, s.shown[i]); if (x < bx) { bx = x; best = s.shown[i]; } } return best; }
+  /** The corp asks the shown question that splits its list best; ties: the first shown. What it checked already comes last. */
+  function choose(s) { var best = -1, bx = 99; for (var i = 0; i < s.shown.length; i++) { var x = split(s, s.shown[i]) + (known(s, s.shown[i]) ? 50 : 0); if (x < bx) { bx = x; best = s.shown[i]; } } return best; }
   function askable(s, t) { return !backed(s, t) && !(s.dark && s.dark.t === t); }
   /** Drops what needs no asking, then fills up with the trait asked longest ago. */
   function refill(s) {
-    s.shown = s.shown.filter(function (t) { return askable(s, t); });
+    s.shown = s.shown.filter(function (t) { return askable(s, t); }).slice(0, LEVERS.SHOWN);
     while (s.shown.length < LEVERS.SHOWN) { var best = -1; for (var t = 0; t < T; t++) if (askable(s, t) && s.shown.indexOf(t) < 0 && (best < 0 || s.last[t] < s.last[best])) best = t; if (best < 0) return; s.shown.push(best); }
   }
   function putAway(s, t) { s.shown = s.shown.filter(function (x) { return x !== t; }); s.last[t] = ++s.heard; }
-  /** What an answer costs in evidence, and whether it contradicts what the corp believes. */
-  function price(s, v) { var t = s.ask, old = s.says[t], c = old >= 0 && old !== v; return { contra: c, burns: c && s.marks[t] + 1 >= LEVERS.MARKS, same: old === v, ev: (c ? LEVERS.CONTRA : 0) + (v !== truth(s, t) && old !== v ? LEVERS.LIE : 0) }; }
+  /** The corp checked this trait for itself: it holds the truth and never drops it. */
+  function known(s, t) { return !!s.known[t]; }
+  /** What an answer costs in evidence. `contra`: a new story about something the corp has heard already. */
+  function price(s, v) { var t = s.ask, old = s.says[t], c = old >= 0 && old !== v; return { contra: c, same: old === v, ev: c ? LEVERS.CONTRA : v !== truth(s, t) && old !== v ? LEVERS.LIE : 0 }; }
   function believe(s, t, v, sup) { s.says[t] = v; s.sup[t] = sup; s.no[t] = ++s.heard; }
-  /** From now on this source tells the truth: the corp never drops the lead, but it still needs support to be backed. */
-  function findOut(s, t) { var v = truth(s, t), n = s.says[t] === v ? Math.max(1, s.sup[t]) : 1; s.marks[t] = LEVERS.MARKS; believe(s, t, v, n); }
-  /** A mark against a trait; at MARKS the corp stops asking and finds out the truth for itself. */
-  function mark(s, t) {
-    if (++s.marks[t] < LEVERS.MARKS) return; findOut(s, t);
-    step(s, function () { return 'The second mark on ' + TRAITS[t].name.toLowerCase() + ' burns the source. It tells the truth from now on: ' + said(t, truth(s, t)) + '.'; }, 'bad', 'hear', { t: t });
+  /** The corp checks a trait for itself and learns the truth: a true lead keeps its support, anything else starts at 1. It stays at the top of its questions. Returns whether it caught a lie. */
+  function check(s, t) { var lie = isLie(s, t), v = truth(s, t); if (s.says[t] !== v) believe(s, t, v, 1); s.known[t] = 1; s.shown = [t].concat(s.shown.filter(function (x) { return x !== t; })); return lie; }
+  /** A check in the open: a lie it catches leaves evidence. */
+  function inspect(s, t, why, kind) {
+    var lie = check(s, t); if (lie) s.ev += LEVERS.CAUGHT;
+    step(s, function () { return why + ' Your building is ' + said(t, truth(s, t)) + (lie ? '. Your lie is caught: +' + LEVERS.CAUGHT + ' evidence.' : '.') + ' ' + fitText(bits(listed(s))); }, lie ? 'bad' : 'event', kind || 'check', { t: t, lie: lie });
   }
   function hear(s, t, v, p) {
     var lie = v !== truth(s, t); putAway(s, t);
-    if (p.same) { s.sup[t]++; step(s, function () { return 'The corp hears "' + said(t, v) + '" again: ' + (backed(s, t) ? 'backed, never doubted again.' : s.sup[t] + ' support.'); }, lie ? 'cell' : '', 'hear', { t: t }); return; }
-    believe(s, t, v, p.contra ? 0 : 1);
-    step(s, function () { return 'The corp hears "' + said(t, v) + '"' + (lie ? ' (your lie). ' : '. ') + (p.contra ? 'That is a new story: +' + LEVERS.CONTRA + ' evidence, no support, and a mark. ' : '') + fitText(bits(listed(s))); }, p.contra ? 'bad' : lie ? 'cell' : '', 'hear', { t: t }); if (p.contra) mark(s, t);
+    if (p.contra) { check(s, t); step(s, function () { return 'A new story about ' + TRAITS[t].name.toLowerCase() + ': +' + LEVERS.CONTRA + ' evidence. The corp checks for itself: your building is ' + said(t, truth(s, t)) + '. ' + fitText(bits(listed(s))); }, 'bad', 'check', { t: t }); return; }
+    if (p.same) s.sup[t]++; else believe(s, t, v, 1);
+    step(s, function () { return 'The corp hears "' + said(t, v) + '"' + (p.same ? ' again: ' + (backed(s, t) ? 'backed.' : s.sup[t] + ' support.') : (lie ? ' (your lie). ' : '. ') + fitText(bits(listed(s)))); }, lie ? 'cell' : '', 'hear', { t: t });
   }
-  /** More evidence than the cell can hide: the corp finds a trace, and the source of its weakest lead burns. */
+  /** More evidence than the cell can hide: the corp finds a trace of the truth behind its weakest lead, or of a trait it never heard about. */
   function spill(s) {
-    s.ev = LEVERS.FULL; var t = doubt(s)[0]; if (t === undefined) for (t = 0; t < T && (known(s, t) || s.says[t] >= 0); t++); if (t >= T) return; var lie = isLie(s, t); findOut(s, t);
-    step(s, function () { return 'Too much evidence: the corp finds a trace. Your building is ' + said(t, truth(s, t)) + (lie ? ', and your lie is gone.' : '.'); }, 'bad', 'event');
+    s.ev = LEVERS.FULL; var t = doubt(s)[0], i; for (i = 0; i < T && t === undefined; i++) if (s.says[i] < 0) t = i; if (t === undefined) return; check(s, t);
+    step(s, function () { return 'Too much evidence: the corp finds a trace. Your building is ' + said(t, truth(s, t)) + '.'; }, 'bad', 'trace', { t: t });
   }
-  function toss(s, t, words) {
-    var lie = isLie(s, t), v = s.says[t]; s.says[t] = -1; s.sup[t] = 0; s.tossed = true; if (lie) s.ev += LEVERS.CAUGHT;
-    step(s, function () { return words(said(t, v)) + (lie ? ' Your lie: +' + LEVERS.CAUGHT + ' evidence.' : ' It was true!') + ' ' + fitText(bits(listed(s))); }, lie ? 'bad' : 'event', 'toss', { t: t, lie: lie });
-    s.shown = [t].concat(s.shown.filter(function (x) { return x !== t; })); mark(s, t);
-  }
-  /** When nothing fits, the weakest lead goes: one a turn at most. */
-  function settle(s) { var d = doubt(s); if (!s.tossed && d.length && !listed(s)) toss(s, d[0], function (w) { return 'Nothing fits. The weakest lead goes: "' + w + '".'; }); }
-  /** The source is burned: it tells the truth from now on. */
-  function known(s, t) { return s.marks[t] >= LEVERS.MARKS; }
+  /** When nothing fits, the corp checks its weakest lead: one a turn at most. */
+  function settle(s) { var d = doubt(s); if (s.checked || !d.length || listed(s)) return; s.checked = true; inspect(s, d[0], 'Nothing fits, so the corp checks its weakest lead.'); }
 
   // ---- the player's turn ----
   /** Why a building cannot be framed, or ''. */
@@ -196,7 +190,7 @@
   function save(s, fast) { if (fast) return; var back = clone(s); back.undo = s.undo; s.undo = back; }
   /** What the corp is about to hear today: your pick, or the truth if you say nothing. -1: it asks nothing. */
   function word(s) { return s.ask < 0 ? -1 : s.ans === null ? truth(s, s.ask) : s.ans; }
-  function answer(s, v) { if (s.phase !== 'raid') return s.phase === 'pick' ? 'Pick the building to frame first.' : 'The raid is over.'; if (s.ask < 0) return 'The corp asks nothing today.'; if (!(v >= 0 && v < TRAITS[s.ask].vals.length)) return 'No such answer.'; if (known(s, s.ask) && v !== truth(s, s.ask)) return 'This source is burned: it tells the truth.'; s.ans = v; return ''; }
+  function answer(s, v) { if (s.phase !== 'raid') return s.phase === 'pick' ? 'Pick the building to frame first.' : 'The raid is over.'; if (s.ask < 0) return 'The corp asks nothing today.'; if (!(v >= 0 && v < TRAITS[s.ask].vals.length)) return 'No such answer.'; if (known(s, s.ask) && v !== truth(s, s.ask)) return 'The corp checked this: it knows the truth.'; s.ans = v; return ''; }
   function cost(type, loud) { return LEVERS.COST[type][loud ? 1 : 0]; }
   function crewText(type, loud) { var k = loud ? 1 : 0; return (loud ? CREW[type].loud : CREW[type].quiet).replace('{n}', type === 'plant' ? LEVERS.PLANT[k] : turns(LEVERS.JAM[k])); }
   function team(s, id) { return s.teams.find(function (q) { return q.id === id; }) || null; }
@@ -219,7 +213,7 @@
     else if (m.type === 'plant') { s.sup[m.t] = Math.min(LEVERS.BACK, s.sup[m.t] + LEVERS.PLANT[k]); note(s, 'You plant proof at the frame: "' + said(m.t, s.says[m.t]) + '" has ' + s.sup[m.t] + ' support.'); }
     else if (m.type === 'dress') {
       s.tr = s.tr.slice(); s.dressed = s.dressed.slice(); s.tr[m.b] = s.tr[m.b].slice(); s.dressed[m.b] = s.dressed[m.b].concat(m.ch.map(function (c) { return c[0]; }));
-      m.ch.forEach(function (c) { s.tr[m.b][c[0]] = c[1]; if (m.b === s.frame && s.says[c[0]] === c[1]) s.sup[c[0]] = LEVERS.FRESH ? 1 : s.sup[c[0]] + 1; }); remask(s); note(s, 'You dress ' + (m.b === s.frame ? 'the frame' : 'a building') + ': now ' + m.ch.map(function (c) { return said(c[0], c[1]); }).join(' and ') + '.');
+      m.ch.forEach(function (c) { s.tr[m.b][c[0]] = c[1]; if (m.b === s.frame && s.says[c[0]] === c[1]) s.sup[c[0]]++; }); remask(s); note(s, 'You dress ' + (m.b === s.frame ? 'the frame' : 'a building') + ': now ' + m.ch.map(function (c) { return said(c[0], c[1]); }).join(' and ') + '.');
     } else { s.ans = null; putAway(s, s.ask); s.ask = m.loud ? m.t : choose(s); note(s, 'You hold that question back: the corp asks about ' + TRAITS[s.ask].name.toLowerCase() + '.'); }
     return '';
   }
@@ -228,27 +222,26 @@
   // ---- the corp's turn ----
   function warned(s) { return s.events.filter(function (e) { return !e.done && e.at - s.turn <= LEVERS.WARN; }); }
   function eventText(e) {
-    var n = TRAITS[e.arg].name.toLowerCase(); return e.kind === 'INFORMANT' ? 'An informant tells the truth about ' + n + ', unless that lead is backed' : e.kind === 'AUDITOR' ? 'An auditor checks the weakest lead: a truth stands for good, a lie is thrown out' : e.kind === 'TEAM' ? 'An extra team arrives' : 'A blackout: for ' + LEVERS.BLACKOUT + ' turns the corp cannot use ' + n;
+    var n = TRAITS[e.arg].name.toLowerCase(); return e.kind === 'INFORMANT' ? 'An informant gives away the truth about ' + n + ', unless that lead is backed' : e.kind === 'AUDITOR' ? 'An auditor checks the weakest lead, unless it is backed' : e.kind === 'TEAM' ? 'An extra team arrives' : 'A blackout: for ' + LEVERS.BLACKOUT + ' turns the corp cannot use ' + n;
   }
   function happen(s, e) {
     var t = e.arg; e.done = true;
     if (e.kind === 'INFORMANT') {
       if (backed(s, t)) { step(s, function () { return 'The informant talks about ' + TRAITS[t].name.toLowerCase() + ', but that lead is backed: nobody listens.'; }, 'good', 'event'); return; }
-      var lie = isLie(s, t); if (lie) s.ev += LEVERS.CAUGHT; findOut(s, t); step(s, function () { return 'The informant talks: your building is ' + said(t, truth(s, t)) + '.' + (lie ? ' Your lie is caught: +' + LEVERS.CAUGHT + ' evidence.' : ''); }, 'bad', 'event');
+      inspect(s, t, 'The informant talks.', 'event');
     } else if (e.kind === 'AUDITOR') {
-      var d = doubt(s); if (!d.length || backed(s, d[0])) step(s, function () { return 'The auditor finds nothing left to check.'; }, 'good', 'event');
-      else if (isLie(s, d[0])) toss(s, d[0], function (w) { return 'The auditor throws out "' + w + '".'; });
-      else { findOut(s, d[0]); step(s, function () { return 'The auditor confirms "' + said(d[0], s.says[d[0]]) + '": the corp never drops it now.'; }, '', 'event'); }
+      var d = doubt(s); if (d.length && !backed(s, d[0])) { s.checked = true; inspect(s, d[0], 'The auditor checks the weakest lead.', 'event'); } else step(s, function () { return 'The auditor finds nothing weak enough to check.'; }, 'good', 'event');
     } else if (e.kind === 'TEAM') { s.teams.push(newTeam(s.teams.length + 1, s.spare)); step(s, function () { return 'Team ' + s.teams.length + ' arrives.'; }, 'bad', 'event'); }
     else { s.dark = { t: t, left: LEVERS.BLACKOUT }; step(s, function () { return 'Blackout: the corp cannot use ' + TRAITS[t].name.toLowerCase() + ' for ' + LEVERS.BLACKOUT + ' turns.'; }, 'event', 'event'); }
   }
   /** A team at the door of its target stays with it. */
   function there(q) { return q.target >= 0 && q.n === door(q.target); }
   function speed(s) { return LEVERS.SPEED * (sure(s) ? LEVERS.SURE : 1); }
-  /** Where each team goes next: the nearest suspect no other team has. With no suspect left they go door to door. */
+  /** Where each team goes next: the suspect whose door it stands at, else the nearest one no other team has. With no suspect left they go door to door. */
   function aim(s) {
     var m = listed(s) || ALL & ~s.off, n = net(s), taken = 0, i, b, q;
     for (i = 0; i < s.teams.length; i++) { q = s.teams[i]; if (q.target >= 0 && !(m >> q.target & 1)) { q.target = -1; q.search = 0; } if (there(q)) taken |= 1 << q.target; }
+    for (i = 0; i < s.teams.length; i++) { q = s.teams[i]; b = q.n - door(0); if (!there(q) && b >= 0 && b < NB && m >> b & 1 && !(taken >> b & 1)) { q.target = b; q.search = 0; taken |= 1 << b; } }
     for (i = 0; i < s.teams.length; i++) {
       q = s.teams[i]; if (there(q)) continue; q.target = -1; var best = -1, bd = 1e9;
       for (b = 0; b < NB; b++) if (m >> b & 1) { var d = n.dist[b][q.n] + (taken >> b & 1 ? 100 : 0); if (d < bd) { bd = d; best = b; } } q.target = best; if (best >= 0) taken |= 1 << best;
@@ -267,22 +260,20 @@
     if (b === s.home) { finish(s, 'found'); step(s, function () { return 'Team ' + q.id + ' searches your building. The site falls.'; }, 'bad', 'found', { b: b }); return; }
     s.off |= 1 << b; q.target = -1; if (k === 'friend') s.ev += LEVERS.FRIEND; var n = stall(s, b);
     if (n) s.teams.forEach(function (x) { x.stop += n + (x.id > q.id ? 1 : 0); x.search = 0; });
-    if (framed) { for (var t = 0; t < T; t++) if (fitsFrame(s, t) && !known(s, t)) s.sup[t] = 1; s.frame = -1; }
+    if (framed) { for (var t = 0; t < T; t++) if (fitsFrame(s, t)) s.sup[t] = 1; s.frame = -1; }
     step(s, function () { return 'Team ' + q.id + (framed ? ' searches the frame too early. The case breaks: its leads fall to 1 support, and every team loses ' + turns(n) + '.' : k === 'rival' ? ' broke into the rival corp! Every team loses ' + turns(n) + '.' : ' finds nothing. Wrong address: crossed off.') + (k === 'friend' ? ' Friends of the cell lived there: +' + LEVERS.FRIEND + ' evidence.' : ''); }, framed || k === 'friend' ? 'bad' : 'good', n ? 'feud' : 'empty', { b: b });
-    var d = doubt(s); if (!framed && !s.tossed && d.length && !backed(s, d[0]) && LEVERS.SHAKE) toss(s, d[0], function (w) { return 'An empty building: the corp drops its weakest lead, "' + w + '".'; });
+    var d = doubt(s); if (!framed && !s.checked && d.length && !backed(s, d[0])) { s.checked = true; inspect(s, d[0], 'An empty building: the corp checks its weakest lead.'); }
   }
   /** The case is complete: every lead backed, the frame fits them all and your building does not. */
-  function complete(s) { if (s.frame < 0 || !sure(s)) return false; var m = listed(s); return LEVERS.ONLY ? m === 1 << s.frame : !!(m >> s.frame & 1) && !(m >> s.home & 1); }
-  /** END TURN: evidence burns, the corp hears the answer, doubts its leads if nothing fits, then every team drives or searches. */
+  function complete(s) { if (s.frame < 0 || !sure(s)) return false; var m = listed(s); return !!(m >> s.frame & 1) && !(m >> s.home & 1); }
+  /** END TURN: evidence burns, the corp hears the answer, checks a lead if nothing fits, then every team drives or searches. */
   function endTurn(s, rec) {
-    if (s.phase !== 'raid') return []; s.rec = rec ? [] : null; s.undo = null; s.tossed = false; var w = word(s), p = w < 0 ? null : price(s, w), k;
-    if (p) s.ev += p.ev; s.ev -= LEVERS.BURN;
+    if (s.phase !== 'raid') return []; s.rec = rec ? [] : null; s.undo = null; s.checked = false; var w = word(s), p = w < 0 ? null : price(s, w), k; if (p) s.ev += p.ev; s.ev -= LEVERS.BURN;
     if (s.ev <= 0) { s.ev = 0; finish(s, 'burned'); step(s, function () { return 'The last evidence burns. You vanish clean.'; }, 'good', 'clean'); return done(s); }
     step(s, function () { return LEVERS.BURN + ' evidence burns.'; }, '', 'burn');
     if (s.dark && --s.dark.left <= 0) { s.dark = null; step(s, function () { return 'The power is back: the corp can use every trait again.'; }, 'event', 'event'); }
     if (p) hear(s, s.ask, w, p);
     if (s.ev > LEVERS.FULL) spill(s);
-    if (LEVERS.MORE && s.turn && s.turn % LEVERS.MORE === 0) { s.teams.push(newTeam(s.teams.length + 1, s.spare)); step(s, function () { return 'Team ' + s.teams.length + ' arrives.'; }, 'bad', 'event'); }
     s.events.forEach(function (e) { if (!e.done && e.at === s.turn) happen(s, e); });
     if (complete(s)) { finish(s, 'framed'); step(s, function () { return 'The case is complete. Every team storms the wrong address, and you are gone.'; }, 'good', 'clean', { b: s.frame }); return done(s); }
     settle(s); aim(s); for (k = 0; k < s.teams.length && s.phase === 'raid'; k++) drive(s, s.teams[k]);
@@ -301,7 +292,7 @@
   /** Everything END TURN does with this answer, as facts: the whole turn is played on a copy. */
   function preview(s, v) {
     var c = clone(s); c.log = null; if (v !== undefined && c.ask >= 0) c.ans = v; var p = endTurn(c, true);
-    return { state: c, steps: p, tossed: p.filter(function (x) { return x.k === 'toss'; }).map(function (x) { return { t: x.t, lie: x.lie }; }), list: suspects(c), falls: doubt(c).slice(0, 2), caseNow: caseOf(c), broken: s.frame >= 0 && c.frame < 0, found: c.phase === 'done' && c.result.kind === 'found' };
+    return { state: c, steps: p, checks: p.filter(function (x) { return x.t !== undefined && x.k !== 'hear'; }).map(function (x) { return { t: x.t, lie: !!x.lie, trace: x.k === 'trace' }; }), list: suspects(c), falls: doubt(c).slice(0, 2), caseNow: caseOf(c), broken: s.frame >= 0 && c.frame < 0, found: c.phase === 'done' && c.result.kind === 'found' };
   }
   root.WA = { LEVERS: LEVERS, TRAITS: TRAITS, CREW: CREW, CREW_ORDER: CREW_ORDER, EVENTS: EVENTS, NB: NB, COLS: COLS, ROWS: ROWS, newRaid: newRaid, clone: clone, net: net, door: door, jn: jn, route: route, apart: apart, bits: bits, ids: ids, remask: remask, listed: listed, suspects: suspects, backed: backed, sure: sure, fitsFrame: fitsFrame, caseOf: caseOf, caseFull: caseFull, known: known, doubt: doubt, truth: truth, isLie: isLie, word: word, said: said, split: split, askable: askable, choose: choose, price: price, whyNotFrame: whyNotFrame, frame: frame, answer: answer, cost: cost, whyNot: whyNot, crew: crew, undo: undo, warned: warned, eventText: eventText, aim: aim, endTurn: endTurn, preview: preview, team: team, crewText: crewText, speed: speed, there: there, stall: stall };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.WA;

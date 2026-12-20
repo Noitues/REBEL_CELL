@@ -6,7 +6,7 @@ const S = require('./sim.js'), L = S.LEVERS;
 const SETS = { core: ['look', 'keep', 'free', 'fixed', 'greedy', 'truth', 'random'], picks: ['near', 'away', 'rival'], crew: ['nodress', 'noplant', 'nojam', 'nohold'] };
 SETS.all = SETS.core.concat(SETS.picks, SETS.crew);
 const OPT = { look: {}, keep: { keep: 1 }, free: { free: 1 }, fixed: { keep: 1, fixed: 1 }, greedy: { glance: 1 }, near: { pick: 'near' }, away: { pick: 'away' }, rival: { pick: 'rival' }, nodress: { no: 'dress' }, noplant: { no: 'plant' }, nojam: { no: 'jam' }, nohold: { no: 'hold' } };
-const LOOK = { depth: 3, width: 5 };
+const LOOK = { depth: 2, width: 5 };
 const NV = S.TRAITS.map(t => t.vals.length), range = n => [...Array(n).keys()];
 
 // ---- what a bot may know: only what the screen shows ----
@@ -22,7 +22,7 @@ function cover(s, keep) {
   return best;
 }
 /** Points every answer at the frame; without one it keeps its cover. */
-function story(s) { return s.frame < 0 || S.known(s, s.ask) ? cover(s, true) : s.says[s.ask] >= 0 && s.says[s.ask] !== s.tr[s.frame][s.ask] && s.marks[s.ask] + 1 >= L.MARKS ? s.says[s.ask] : s.tr[s.frame][s.ask]; }
+function story(s) { return s.frame < 0 || S.known(s, s.ask) ? cover(s, true) : s.says[s.ask] >= 0 ? s.says[s.ask] : s.tr[s.frame][s.ask]; }
 const HABITS = { truth: s => S.truth(s, s.ask), flip: s => cover(s, false), cover: s => cover(s, true), story };
 /** The habit's crew move: jam a team about to reach your building (or the frame), else plant under the weakest lead. */
 function helper(s, plan, no) {
@@ -86,7 +86,7 @@ function pickFrame(s, bot, opt) {
 function rng(seed) { let x = (seed * 2654435761 + 99) >>> 0; return n => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return Math.floor(x / 4294967296 * n); }; }
 const COUNTS = ['truth', 'lie', 'same', 'change', 'dress', 'plant', 'jam', 'hold', 'move', 'loud'];
 function raid(bot, seed, trace) {
-  const s = S.newRaid(seed), r = rng(seed), opt = { ...(OPT[bot] || {}) }, st = { bot, seed, close: 0, n: 0, dull: 0, obvious: 0, toss: 0, broke: 0 }; COUNTS.forEach(k => { st[k] = 0; });
+  const s = S.newRaid(seed), r = rng(seed), opt = { ...(OPT[bot] || {}) }, st = { bot, seed, close: 0, n: 0, dull: 0, obvious: 0, checks: 0, broke: 0 }; COUNTS.forEach(k => { st[k] = 0; });
   S.frame(s, bot === 'random' ? (s.home + 1 + r(S.NB - 1)) % S.NB : pickFrame(s, bot, opt)); const f0 = s.frame; opt.tale = s.tr[f0].slice(); st.kind = s.kind[f0]; st.apart = S.apart(s.tr[f0], s.tr[s.home]); st.steps = steps(s, f0);
   while (s.phase === 'raid' && s.turn < 60) {
     const k = seen(s); let m = null, v = s.ask < 0 ? null : S.truth(s, s.ask), l = null;
@@ -96,7 +96,7 @@ function raid(bot, seed, trace) {
     if (trace) trace(s, m, v, l); if (m) { const e = doMove(s, m); if (e) throw Error(e); st[m.type]++; if (m.loud) st.loud++; }
     if (bot === 'random' && s.ask >= 0) v = S.known(s, s.ask) ? S.truth(s, s.ask) : r(NV[s.ask]);
     if (s.ask >= 0) { s.ans = v; const p = S.price(s, v); st[p.contra ? 'change' : p.same ? 'same' : v === S.truth(s, s.ask) ? 'truth' : 'lie']++; }
-    const f = s.frame, t0 = s.log.length; S.endTurn(s); if (f >= 0 && s.frame < 0) st.broke++; st.toss += s.log.slice(t0).filter(x => /goes: "|throws out/.test(x.text)).length;
+    const f = s.frame, t0 = s.log.length; S.endTurn(s); if (f >= 0 && s.frame < 0) st.broke++; st.checks += s.log.slice(t0).filter(x => /checks/.test(x.text)).length;
   }
   const z = s.result || { kind: 'endless', left: s.ev, turns: s.turn }; st.left = z.left; st.end = z.kind; st.turns = z.turns; st.clean = z.kind === 'burned' || z.kind === 'framed'; st.friend = z.kind === 'framed' && s.kind[s.frame] === 'friend'; return st;
 }
@@ -107,7 +107,7 @@ function report(rows, bots, say) {
   const by = b => rows.filter(r => r.bot === b), B = {};
   say('bot      clean burned framed  left turns (min-max) ' + COUNTS.map(k => k.padStart(6)).join('') + ' thrown broke');
   bots.forEach(b => { const l = by(b), av = k => mean(l.map(r => r[k])), t = l.map(r => r.turns), c = l.filter(r => r.clean); B[b] = { clean: 100 * av('clean'), framed: mean(c.map(r => +(r.end === 'framed'))), turns: av('turns') };
-    say(b.padEnd(8) + pct(av('clean')).padStart(6) + pct(mean(l.map(r => +(r.end === 'burned')))).padStart(7) + pct(mean(l.map(r => +(r.end === 'framed')))).padStart(7) + av('left').toFixed(1).padStart(6) + av('turns').toFixed(1).padStart(6) + (' (' + Math.min(...t) + '-' + Math.max(...t) + ')').padEnd(10) + COUNTS.concat(['toss', 'broke']).map(k => av(k).toFixed(1).padStart(6)).join('')); });
+    say(b.padEnd(8) + pct(av('clean')).padStart(6) + pct(mean(l.map(r => +(r.end === 'burned')))).padStart(7) + pct(mean(l.map(r => +(r.end === 'framed')))).padStart(7) + av('left').toFixed(1).padStart(6) + av('turns').toFixed(1).padStart(6) + (' (' + Math.min(...t) + '-' + Math.max(...t) + ')').padEnd(10) + COUNTS.concat(['checks', 'broke']).map(k => av(k).toFixed(1).padStart(6)).join('')); });
   const chk = (ok, t) => say((ok ? 'MET    ' : 'MISSED ') + t), f = x => x.toFixed(0), has = (...a) => a.every(x => B[x]);
   if (has('keep', 'free')) chk(B.keep.clean - B.free.clean >= 15, '1 keeping the story beats changing it freely by 15+ clean points: ' + f(B.keep.clean) + ' vs ' + f(B.free.clean) + (has('look') ? ' (free to change AND sees the case: ' + f(B.look.clean) + ')' : ''));
   if (has('keep', 'free', 'fixed')) chk(B.fixed.clean < Math.min(B.keep.clean, B.free.clean), '1 never adapting is worse than both: ' + f(B.fixed.clean));
