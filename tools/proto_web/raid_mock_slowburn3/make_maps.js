@@ -2,10 +2,10 @@
 // city.json: the generated city's streets and building footprints, in meters. city_A2.json (content/city): the city plan behind it, in half meters and y up;
 // only its river and its motorways are used, because the export draws those as steps along the lots.
 // Streets are thinned, never invented: a street is kept only when it closes a loop of at least LOOP meters (arterials first, then collectors, then the longest
-// local streets; an alley, which is a short cut, may close one of SHORT meters); corners with only two streets become part of one block. Positions stay true.
+// local streets; an alley, which is a short cut, may close one of SHORT meters; a lower LOOP keeps so many parallel streets that roadblocks buy nothing); corners with only two streets become part of one block. Positions stay true.
 'use strict';
 const fs = require('fs'), path = require('path');
-const LOOP = 470, SHORT = 300, STUB = 32, LONG = 185, CLOSE = 48, MIN_AREA = 150, KINDS = ['street', 'avenue', 'alley', 'bridge', 'overpass', 'tunnel'];
+const LOOP = 900, SHORT = 500, STUB = 32, LONG = 185, CLOSE = 48, MIN_AREA = 150, KINDS = ['street', 'avenue', 'alley', 'bridge', 'overpass', 'tunnel'];
 const city = JSON.parse(fs.readFileSync(process.argv[2] || 'D:/rc_tmp/maps_s/city.json', 'utf8')), plan = JSON.parse(fs.readFileSync(process.argv[3] || path.join(__dirname, '../../../content/city/city_A2.json'), 'utf8'));
 const P = city.street_graph.nodes_m, dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]), half = l => l.map(p => [p[0] / 2, -p[1] / 2]);
 const inside = (p, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
@@ -75,7 +75,7 @@ const prune = () => { const q = P.map((_, n) => n); while (q.length) { const n =
 const way = (b, from) => b.a === from ? b.pts : b.pts.slice().reverse();
 /** Two blocks that meet at corner n become one; n stays drawn as a bend. */
 function join(n) { const [x, y] = [...at[n]], a = x.a === n ? x.b : x.a, b = y.a === n ? y.b : y.a; if (a === b) return; drop(x); drop(y); add({ a, b, pts: way(x, a).concat(way(y, n).slice(1)), len: x.len + y.len, alley: x.alley + y.alley, avenue: x.avenue + y.avenue, over: x.over || y.over }); }
-const simple = () => P.forEach((_, n) => { if (at[n].size === 2) { const [x, y] = [...at[n]]; if (x !== y && x.len + y.len <= LONG) join(n); } });
+const simple = () => P.forEach((_, n) => { if (at[n].size === 2) { const [x, y] = [...at[n]]; if (x !== y && (x.len + y.len <= LONG || Math.min(x.len, y.len) < CLOSE)) join(n); } });
 /** Two real corners a few steps apart count as one: the streets of the lesser run on to the other. */
 function merge() { let did = false; blocks.filter(b => !b.gone && b.len < CLOSE && at[b.a].size > 2 && at[b.b].size > 2).sort((x, y) => x.len - y.len).forEach(b => { if (b.gone || at[b.a].size < 3 || at[b.b].size < 3) return; const keep = at[b.a].size > at[b.b].size || at[b.a].size === at[b.b].size && b.a < b.b ? b.a : b.b, go = keep === b.a ? b.b : b.a, link = way(b, go); drop(b); [...at[go]].forEach(q => { const o = q.a === go ? q.b : q.a; drop(q); if (o === keep) return; add({ a: o, b: keep, pts: way(q, o).concat(link.slice(1)), len: q.len + b.len, alley: q.alley, avenue: q.avenue, over: q.over }); }); did = true; }); return did; }
 /** Of two blocks between the same corners only the shorter stays. */

@@ -21366,3 +21366,13 @@ Brief: `docs/design/raid_breach/BRIEF_S3.md`. New folder `tools/proto_web/raid_m
 - Later units join from a side street at a round line, shown from the start.
 - HQ 30 for the campaign: every 2 evidence left costs 1 HQ, at most 10 a raid. Netruns are a stand-in loss of 0 to 3 HQ between raids.
 - At most 5 picks at once. Raid 1 opens on the map, without loans, LOUD or cards.
+
+## 2026-12-20: Slow Burn version 3 built (session calls, open to veto)
+
+- Folder `tools/proto_web/raid_mock_slowburn3/`. One run of 32 to 38 blocks on the exported city, three rounds, nothing resets, HQ 30 for the campaign.
+- **Fewer small streets.** As first built, three roadblocks bought only 1.6 to 2 steps a round: the real grid has too many equal ways. Random street closures did not
+  help. Keeping fewer parallel streets (`LOOP` 470 to 900 in `make_maps.js`) gives 3 steps. Positions stay true; the left-out streets are simply not walkable or drawn.
+- Evidence = length of the way + 8, 9, 14, 24 by raid; LOUD adds 4. Traps are shorter than in version 2 (JAM 2, FOAM 3, BLACKOUT 3).
+- Each raid uses 4 of the 5 trap kinds; a pick can be declined; burning all early packs the pick prizes still to come.
+- Bots on fresh seeds (61 to 120): plain 17.8 HQ lost over four raids, careful 4.2; the one-corridor recipe is best or level in 42% of rounds (60% in round 3).
+- Weak points left open: raids 1 to 3 cost a careful bot almost nothing, raid 4 costs 3.9; the "streets" build is no better than no picks; PACKER and DEAD END hardly matter.
