@@ -21357,3 +21357,12 @@ keeping a story still loses to changing it freely.** Spec: MOCKS.md "Mock R roun
   the same number. A raid must be priced against that shared pool, not given its own (the mock used 60 for raids
   alone, which the critics found too roomy).
 - Consequence (session's reading, not a ruling): this is option A of the version 3 question, shown in rounds.
+
+## 2026-12-20: Slow Burn version 3, session calls (defaults, open to the designer's veto)
+
+Brief: `docs/design/raid_breach/BRIEF_S3.md`. New folder `tools/proto_web/raid_mock_slowburn3/`; version 2 stays playable.
+- One route of 32 to 38 blocks cut from the exported real city, shown in three rounds. Nothing resets between rounds.
+- 3 roadblocks and 3 traps at each round line; what is not placed carries over; place at least 2 blocks ahead of every unit.
+- Later units join from a side street at a round line, shown from the start.
+- HQ 30 for the campaign: every 2 evidence left costs 1 HQ, at most 10 a raid. Netruns are a stand-in loss of 0 to 3 HQ between raids.
+- At most 5 picks at once. Raid 1 opens on the map, without loans, LOUD or cards.
