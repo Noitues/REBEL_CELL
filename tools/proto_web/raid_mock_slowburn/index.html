@@ -15,6 +15,7 @@
   button { display: block; width: 100%; margin: 0 0 6px; padding: 7px 10px; text-align: left; font: inherit; color: #e6ecf8; background: #1c2536; border: 1px solid #3a4862; border-radius: 5px; cursor: pointer; } button:hover { border-color: #ffcf7a; } button b { font-size: 15px; } button small { display: block; font-size: 13px; color: #b3bed2; } button.on { background: #3a2d14; border-color: #ffcf7a; } button:disabled { opacity: .45; cursor: default; border-color: #2a3448; }
   button.go { background: #c8892f; color: #14100a; border-color: #c8892f; font-weight: 700; font-size: 16px; text-align: center; } .row { display: flex; gap: 6px; } .row button { text-align: center; } i.dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
   .unit { display: flex; gap: 7px; font-size: 13px; margin: 3px 0; } .unit b { white-space: nowrap; } .unit.later { opacity: .55; } #foot { display: flex; gap: 6px; align-items: center; margin-top: 8px; font-size: 13px; color: #a5b0c6; } #foot input { width: 62px; font: inherit; background: #1c2536; color: #e6ecf8; border: 1px solid #3a4862; border-radius: 4px; padding: 3px 5px; } #foot button { width: auto; margin: 0; padding: 3px 9px; }
+  #panel button { padding: 5px 10px; margin-bottom: 5px; } #panel button.go { padding: 8px 10px; } #panel h2 { margin-bottom: 4px; } #foot { margin-top: 5px; }
 </style></head>
 <body>
 <div id="top">
@@ -99,7 +100,7 @@ function draw(now) {
   fit(); const c = g, m = S.mapOf(s); c.setTransform(view.r, 0, 0, view.r, 0, 0); c.lineCap = c.lineJoin = 'round'; c.clearRect(0, 0, view.W, view.H); c.drawImage(city, 0, 0, view.W, view.H);
   // the way they will take: chalk for those on foot, dashes for the truck where it goes another way
   const R = routes(); Object.keys(R).forEach(k => { const q = R[k], l = [at(q.a), at(q.b)]; if (q.foot) { line(c, l, 7, 'rgba(244,239,224,.30)'); line(c, l, 4, 'rgba(244,239,224,.92)'); } else line(c, l, 4, '#ffb7a8', [9, 8]); });
-  s.foam.forEach(z => { reachMark(c, z.area, COLOR.FOAM, 0.28); badge(c, at(z.n)[0], at(z.n)[1] + 25, 'FOAM STAYS', COLOR.FOAM); }); if (s.hidden.length) reachMark(c, [...new Set(s.hidden)], '#05070f', 0.35);
+  s.foam.forEach(z => { reachMark(c, z.area, COLOR.FOAM, 0.28); badge(c, at(z.n)[0], Math.min(view.H - 12, at(z.n)[1] + 25), 'FOAM STAYS', COLOR.FOAM); }); if (s.hidden.length) reachMark(c, [...new Set(s.hidden)], '#05070f', 0.35);
   s.dark.forEach(z => { reachMark(c, z.area, '#05070f', 0.72); badge(c, at(z.n)[0], at(z.n)[1] + 25, 'DARK ' + (z.len - z.age), COLOR.DARK); });
   // street features
   m.features.forEach(f => { const p = mid(f.edges[0]), open = s.phase === 'run' ? lit({ feature: f.i }) : false, done = S.spent(s, f), off = done || mode() === 'plan' && !!idle(f); c.globalAlpha = off ? 0.55 : 1; if (f.type === 'BRIDGE') { const shut = s.closedE[f.edges[0]]; if (shut) { f.edges.forEach(e => line(c, [at(m.edges[e].a), at(m.edges[e].b)], 13, '#123a63')); badge(c, p[0], p[1], 'RAISED ' + shut, '#ffcf7a'); } else badge(c, p[0], p[1], done ? 'BRIDGE' : 'RAISE', off ? '#66738c' : open ? '#ffcf7a' : '#9fb0cc'); } else if (s.shut.includes(f.edges[0])) { c.save(); c.translate(p[0], p[1]); c.rotate(p[2] + 1.4); c.fillStyle = '#3f8f8a'; c.fillRect(-17, -8, 34, 16); c.lineWidth = 2; c.strokeStyle = '#0a0d13'; c.strokeRect(-17, -8, 34, 16); c.restore(); } else if (!done) badge(c, p[0], p[1], 'DROP', off ? '#66738c' : open ? '#ffcf7a' : '#9fb0cc'); c.globalAlpha = 1; });
@@ -153,7 +154,7 @@ function spotFor(w, H, z, also) {
 }
 /** Where the prize boxes stand: the spot nearest the exit that hides no corner, bridge or container. */
 function prizeBox(i) {
-  const w = 148, h = 25, best = spotFor(w, Math.max(1, s.prizes.length) * 29, at(S.mapOf(s).exit), []);
+  const w = 148, h = 25, best = spotFor(w, Math.max(1, s.prizes.length) * 29, at(S.mapOf(s).exit), [-72, -36, 0, 36, 72].map(d => { const q = at(S.mapOf(s).exit); return [q[0] + d, q[1] + 22]; }));
   return { x: best.x, y: best.y + i * 29, w, h };
 }
 /** One short text in a box at the spot it is about. */
@@ -169,7 +170,7 @@ function words() {
     fall: 'They are through. Click one trap on the map to take it along, then fall back.', done: s.result ? s.result.clean ? 'Everything burned. They found an empty room.' : 'They reached the site with ' + s.ev + ' evidence left. That hits your HQ.' : ''
   };
   $('do').textContent = what[w]; $('tell').textContent = tell || (w === 'plan' ? 'They walk the quickest way: ' + S.steps(S.eta(s)) + ' for the first as things stand.' + (S.live(s).some(u => u.kind === 'TRUCK') ? ' Dashed: where the truck goes its own way.' : '') : w === 'run' ? 'First one at the end in ' + S.steps(S.eta(s)) + ' if you do nothing.' : '');
-  const on = camp.phase === 'raid' && !menu && w !== 'hack'; $('evidence').textContent = on ? 'EVIDENCE: ' + s.ev + ' left, ' + (s.loot >= 0 ? 'none' : s.fast ? 2 : 1) + ' burns each step' : 'EVIDENCE'; $('fill').style.width = (on && all ? 100 * s.ev / all : 100) + '%'; $('stage').textContent = menu || w === 'end' ? '' : 'RAID ' + (camp.raid + 1) + ' of ' + L.RAIDS + ', STAGE ' + (s.stage + 1) + ' of 3';
+  const on = camp.phase === 'raid' && !menu && w !== 'hack'; $('evidence').textContent = on ? 'EVIDENCE: ' + s.ev + ' left, ' + (s.loot >= 0 ? 'nothing burns while you pack' : (s.fast ? 2 : 1) + ' burns each step') : 'EVIDENCE'; $('fill').style.width = (on && all ? 100 * s.ev / all : 100) + '%'; $('stage').textContent = menu || w === 'end' ? '' : 'RAID ' + (camp.raid + 1) + ' of ' + L.RAIDS + ', STAGE ' + (s.stage + 1) + ' of 3';
   const hq = Math.max(0, camp.hq - (w === 'done' ? s.ev : 0)); $('hqtext').textContent = 'YOUR HQ: ' + hq + ' of ' + L.HQ; $('hqfill').style.width = 100 * hq / L.HQ + '%';
 }
 const btn = (act, html, cls, off) => '<button data-act="' + act + '"' + (cls ? ' class="' + cls + '"' : '') + (off ? ' disabled' : '') + '>' + html + '</button>', dot = k => '<i class="dot" style="background:' + COLOR[k] + '"></i>', cap = t => t.replace(/^./, q => q.toUpperCase());
@@ -182,7 +183,7 @@ function who(list, stage, some) {
     return '<div class="unit' + (later.length === n ? ' later' : '') + '"><span style="color:' + RED + '">' + GLYPH[k] + '</span><span><b>' + (n > 1 ? n + ' ' : '') + S.UNIT[k].name + (n > 1 ? 'S' : '') + '</b> ' + (later.length ? '(' + (later.length < n ? 'one ' : '') + 'from stage ' + (later[0].from + 1) + ') ' : '') + S.UNIT[k].say + '</span></div>';
   }).join('');
 }
-const here = () => s.units.filter(u => !u.out), now = () => here().filter(u => u.from <= s.stage), kitOf = l => l.length ? '<h2 style="margin-top:8px">You bring</h2>' + l.map(k => '<div class="kit"><b>' + S.POWER[k].name + '</b> ' + S.POWER[k].say() + '</div>').join('') : '', kitShort = () => s.power.length ? '<div class="kit">You bring: ' + s.power.map(k => '<b title="' + S.POWER[k].say() + '">' + S.POWER[k].name + '</b>').join(', ') + '.</div>' : '';
+const here = () => s.units.filter(u => !u.out), now = () => here().filter(u => u.from <= s.stage), kitOf = l => l.length ? '<h2 style="margin-top:8px">You bring</h2>' + l.map(k => '<div class="kit"><b>' + S.POWER[k].name + '</b> ' + S.POWER[k].say() + '</div>').join('') : '', shortOf = () => s.power.filter(k => S.POWER[k].kind !== 'TRAP'), kitShort = () => shortOf().length ? '<div class="kit">You bring: ' + shortOf().map(k => '<b title="' + S.POWER[k].say() + '">' + S.POWER[k].name + '</b>').join(', ') + '.</div>' : '';
 /** What stands on the right, by what you are doing. */
 const PANEL = {
   menu: () => btn('new', '<b>NEW CAMPAIGN</b><small>Four raids. You start with nothing but traps and roadblocks.</small>', 'on') + btn('jump', '<b>JUMP TO RAID 3</b><small>With the ' + 2 * L.JUMP_PICKS + ' picks you would have had, chosen now.</small>'),
@@ -195,7 +196,7 @@ const PANEL = {
   loan: () => '<h2>Borrow one thing?</h2>' + s.offer.map(k => { const l = S.LOANS[k]; return btn('loan:' + k, '<b>' + l.name + '</b><small>' + cap(l.say) + (l.stages > 1 ? ', for 2 stages' : ', this stage') + '. Costs ' + l.price + ' more evidence.</small>'); }).join('') + btn('loan:', '<b>NOTHING</b><small>No debt.</small>') + '<h2 style="margin-top:8px">Your traps for this stage</h2><div class="kit">' + S.KINDS.filter(k => s.kit[k] > 0).map(k => dot(k) + trapName(k) + ' x' + s.kit[k]).join('<br>') + '</div>' + who(here(), s.stage, S.SPECIAL) + kitShort(),
   plan: () => '<h2>Your traps: pick one, then click a corner</h2>' + S.KINDS.filter(k => s.kit[k] > 0).map(k => btn('tool:' + k, dot(k) + '<b>' + trapName(k) + '</b> x' + S.left(s, k) + marks(k) + '<small>' + trapSay(k) + '</small>', tool === k ? 'on' : '', S.left(s, k) < 1)).join('') + '<div class="row">' + btn('undo', 'Undo', '', !s.undo.length) + btn('start', 'START', 'go') + '</div>' + who(now(), s.stage, S.SPECIAL) + kitShort(),
   run: () => '<div class="row">' + btn('step', 'STEP (Space)', 'go', running) + btn('run', running ? 'STOP (R)' : 'RUN (R)', 'go') + '</div>' + S.KINDS.filter(k => s.traps.some(t => t.kind === k)).map(k => '<div class="note" style="margin:3px 0">' + dot(k) + '<b>' + SIGN[k] + ' ' + trapName(k) + '</b>' + marks(k) + ' ' + trapSay(k) + '</div>').join('') + (canTinker() ? '<div class="kit"><b>TINKER</b> Click a sprung trap to make it ready again, once.</div>' : '') + (canDrive() && s.blocks.length ? '<div class="kit"><b>DRIVER</b> Click a roadblock, then a street, once.</div>' : '')
-    + (s.sacrificed || !s.cards.length ? '' : '<h2 style="margin-top:8px">Burn one card? It is gone for good</h2>' + s.cards.map(k => btn('card:' + k, '<b>' + S.CARDS[k].name + '</b><small>' + cap(S.CARDS[k].say()) + '.</small>')).join('')) + who(now(), s.stage, ['SCOUT'].concat(S.SPECIAL)) + kitShort(),
+    + (s.sacrificed || !s.cards.length ? '' : '<h2 style="margin-top:8px">Burn one card? It is gone for good</h2>' + s.cards.map(k => btn('card:' + k, '<b>' + S.CARDS[k].name + '</b><small>' + cap(S.CARDS[k].say()) + '.</small>')).join('')) + (s.raid < 2 ? who(now(), s.stage, ['SCOUT'].concat(S.SPECIAL)) : '<div class="kit">Point at a unit on the map for its trick.</div>') + kitShort(),
   fall: () => '<h2>Fall back</h2>' + (s.traps.length ? '' : '<div class="note">You have no trap left to take along.</div>') + btn('fall', 'FALL BACK' + (s.takes !== undefined && s.takes !== null ? ' WITH ' + S.TRAP[s.traps.find(t => t.n === s.takes).kind].name : ''), 'go'),
   done: () => {
     const best = s.acts.slice().sort((a, b) => b.bought - a.bought)[0], more = camp.raid + 1 < L.RAIDS;

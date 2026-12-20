@@ -2,10 +2,10 @@
 (function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(require('./maps.js')); else root.SlowBurn = make(root.SLOW_MAPS); })(typeof self !== 'undefined' ? self : this, function (RAW) {
   'use strict';
   const LEVERS = {
-    EVIDENCE: [62, 64, 66, 68], LOUD: 8, HQ: 60, RAIDS: 4, TROOPERS: [4, 4, 3, 3], ROADBLOCKS: 3, TRAPS: 3, KIT: 6, KIT_MAX: 2, STRETCH: 5, PRIZES: [3, 5], SMASH: 2, CUT: 3, COMMAND: 3, BRIDGE: 2, GAP: [0, 1, 2],
+    EVIDENCE: [61, 62, 64, 65], LOUD: 8, HQ: 60, RAIDS: 4, TROOPERS: [4, 3, 3, 3], ROADBLOCKS: 3, TRAPS: 3, KIT: 6, KIT_MAX: 2, STRETCH: 5, PRIZES: [3, 5], SMASH: 2, CUT: 3, COMMAND: 3, BRIDGE: 2, GAP: [0, 1, 2],
     WAY: [9, 13], LEAD: [2, 4], LEFT: 6, WORKS: [1, 3], OTHER_WAY: 4, SHARED: 0.4,
     LEN: { JAM: 3, FOAM: 4, ORDERS: 3, FIRE: 3, DARK: 4 }, REACH: { JAM: 0, FOAM: 1, ORDERS: 0, FIRE: 0, DARK: 2 }, CARD_HOLD: 3, CARD_BACK: 3, CARD_FAST: 5,
-    ORDERS2: 2, FIRE2: 2, DARK2: 2, TWICE: 2, CROWD: 4, CROWD_LEN: 2, CHAIN: 2, CHAIN_LEN: 1, NOWAY: 2, FURNACE: 3, FURNACE_EV: 3, JUMP_PICKS: 2, BUNCH: 3
+    ORDERS2: 2, FIRE2: 3, DARK2: 2, TWICE: 2, CROWD: 4, CROWD_LEN: 1, CHAIN: 3, CHAIN_LEN: 1, NOWAY: 3, FURNACE: 4, FURNACE_EV: 1, JUMP_PICKS: 2, BUNCH: 3
   };
   const KINDS = ['JAM', 'FOAM', 'ORDERS', 'FIRE', 'DARK'];
   const steps = n => n + (n === 1 ? ' step' : ' steps'), blocksOf = n => n + (n === 1 ? ' block' : ' blocks');
@@ -13,7 +13,7 @@
   const TRAP = {
     JAM: { name: 'JAM', say: (t, two) => (two ? 'Holds everyone on its corner and the corners beside it for ' : 'Holds everyone on its corner for ') + steps(t) + ' and lets nobody in.' },
     FOAM: { name: 'FOAM', say: (t, two) => 'Holds everyone on its corner and the corners beside it for ' + steps(t) + (two ? '. The next to walk in are held too.' : '.') },
-    ORDERS: { name: 'FALSE ORDERS', say: t => 'Everyone on its corner walks back ' + blocksOf(t) + '.' },
+    ORDERS: { name: 'FALSE ORDERS', say: (t, two) => 'Everyone on its corner walks back ' + blocksOf(t) + (two ? ', even if they hear the commander.' : '.') },
     FIRE: { name: 'CAR FIRE', say: (t, two) => 'Shuts its corner for ' + steps(t) + (two ? ' and sends those beside it ' + blocksOf(LEVERS.FIRE2) + ' back.' : '. Spring it before they get there.') },
     DARK: { name: 'BLACKOUT', say: (t, two) => 'Two blocks round: half speed for ' + steps(t) + (two ? '. The scout finds nothing there all stage.' : ', and the scout finds nothing.') }
   };
@@ -30,14 +30,14 @@
     TRAPS: { name: 'SPARE TRAP', say: '1 more trap each stage', price: 4, stages: 2 }, STEEL: { name: 'STEEL BLOCKS', say: 'the truck cannot smash roadblocks', price: 4, stages: 2 }
   };
   const CARDS = {
-    SPIKE: { name: 'SPIKE', say: () => 'everyone on the map is held ' + steps(LEVERS.CARD_HOLD) }, GHOST: { name: 'GHOST', say: () => 'everyone on the map but the truck walks back ' + blocksOf(LEVERS.CARD_BACK) }, OVERCLOCK: { name: 'OVERCLOCK', say: () => 'the next ' + steps(LEVERS.CARD_FAST) + ' burn double' },
+    SPIKE: { name: 'SPIKE', say: () => 'everyone on the map is held ' + steps(LEVERS.CARD_HOLD) + ', on top of any other hold' }, GHOST: { name: 'GHOST', say: () => 'everyone on the map but the truck walks back ' + blocksOf(LEVERS.CARD_BACK) }, OVERCLOCK: { name: 'OVERCLOCK', say: () => 'the next ' + steps(LEVERS.CARD_FAST) + ' burn double' },
     REWIRE: { name: 'REWIRE', say: () => 'every trap and bridge you used is ready again' }, KILL: { name: 'KILL SWITCH', say: () => 'the unit in front is out for good' }
   };
   /** What you bring from the campaign: better traps, crew, and gear that links traps. */
   const POWER = {
     JAM2: { kind: 'TRAP', trap: 'JAM', name: 'JAM II', say: () => 'JAM also covers the corners beside it.' },
     FOAM2: { kind: 'TRAP', trap: 'FOAM', name: 'FOAM II', say: () => 'The next to walk into sprung FOAM are held too.' },
-    ORDERS2: { kind: 'TRAP', trap: 'ORDERS', name: 'FALSE ORDERS II', say: () => 'Sends them ' + (LEVERS.LEN.ORDERS + LEVERS.ORDERS2) + ' blocks back, not ' + LEVERS.LEN.ORDERS + '.' },
+    ORDERS2: { kind: 'TRAP', trap: 'ORDERS', name: 'FALSE ORDERS II', say: () => 'Sends them ' + (LEVERS.LEN.ORDERS + LEVERS.ORDERS2) + ' blocks back, even if they hear the commander.' },
     FIRE2: { kind: 'TRAP', trap: 'FIRE', name: 'CAR FIRE II', say: () => 'Also sends those beside it ' + LEVERS.FIRE2 + ' blocks back.' },
     DARK2: { kind: 'TRAP', trap: 'DARK', name: 'BLACKOUT II', say: () => 'Slows ' + steps(LEVERS.DARK2) + ' longer, and hides traps there all stage.' },
     WELDER: { kind: 'CREW', name: 'WELDER', say: () => 'One more roadblock each stage.' },
@@ -245,11 +245,11 @@
   function ready(s) { return s.traps.map(t => ({ trap: t.n })).concat(mapOf(s).features.filter(f => !spent(s, f)).map(f => ({ feature: f.i }))); }
   /** Holds a unit t steps; a trap that throws it holds it twice as long. Returns whether that changed anything. */
   function hold(s, u, t, kind) { if (kind && UNIT[u.kind].marks[kind] === 2) t *= LEVERS.TWICE; if (t <= u.hold) return false; u.hold = t; return true; }
-  /** Those of list that can be sent back: no truck, and nobody who hears a free commander (one who is sent back too says nothing). */
-  function movable(s, list) { const com = list.filter(u => u.kind === 'COMMANDER' && !hears(s, u, list)); return list.filter(u => u.kind !== 'TRUCK' && !hears(s, u, com)); }
+  /** Those of list that can be sent back: no truck, and nobody who hears a free commander (one who is sent back too says nothing). deaf: they follow better orders, so he does not matter. */
+  function movable(s, list, deaf) { if (deaf) return list.filter(u => u.kind !== 'TRUCK'); const com = list.filter(u => u.kind === 'COMMANDER' && !hears(s, u, list)); return list.filter(u => u.kind !== 'TRUCK' && !hears(s, u, com)); }
   const anyShut = s => Object.keys(s.closedN).length + Object.keys(s.closedE).length > 0;
   /** Sends units back n blocks; whatever they were doing is dropped. */
-  function turn(s, list, n) { const go = movable(s, list); if (has(s, 'NOWAY') && anyShut(s)) n += LEVERS.NOWAY; go.forEach(u => { u.back = Math.max(n, u.back); u.smash = null; if (u.cut) { u.cut = 0; const q = s.traps.find(x => x.n === u.n); if (q) q.found = false; } }); return go; }
+  function turn(s, list, n, deaf) { const go = movable(s, list, deaf); if (has(s, 'NOWAY') && anyShut(s)) n += LEVERS.NOWAY; go.forEach(u => { u.back = Math.max(n, u.back); u.smash = null; if (u.cut) { u.cut = 0; const q = s.traps.find(x => x.n === u.n); if (q) q.found = false; } }); return go; }
   /** The unit under a street the container would fall on: the first one whose next block it is. */
   function crushed(s, f) { const e = f.edges[0], P = plans(s); return onMap(s).find(u => !u.back && !u.cut && (u.smash ? u.smash.e : (P(u).next(u.n, 0) || {}).e) === e); }
   /** Would shutting this for len steps be in anyone's way? Returns '' or why not. off is said when nobody's way leads through it. */
@@ -262,7 +262,7 @@
   /** Where a trap catches units: its reach, or for CAR FIRE II the corners beside it. */
   function grip(s, t) { const a = reach(s, t); return t.kind !== 'FIRE' ? a : has(s, 'FIRE2') ? area(mapOf(s), t.n, 1).filter(n => !a.includes(n)) : []; }
   /** The units a trap would catch now. */
-  function caught(s, t) { const a = grip(s, t), on = onMap(s).filter(u => a.includes(u.n)); return t.kind === 'ORDERS' || t.kind === 'FIRE' ? movable(s, on) : on; }
+  function caught(s, t) { const a = grip(s, t), on = onMap(s).filter(u => a.includes(u.n)); return t.kind === 'ORDERS' || t.kind === 'FIRE' ? movable(s, on, t.kind === 'ORDERS' && has(s, 'ORDERS2')) : on; }
   const seals = (s, f) => { const c = copy(s); c.shut.push(f.edges[0]); return !!sealed(c); };
   /** Why springing x now would do nothing, or ''. */
   function why(s, x) {
@@ -291,7 +291,7 @@
     }
     const i = s.traps.findIndex(q => q.n === x.trap), t = s.traps[i], a = reach(s, t), on = caught(s, t), p = power(s, t), L = p.len; s.traps.splice(i, 1); s.fired.push({ n: t.n, kind: t.kind }); s.last = s.steps; onMap(s).forEach(u => { if (u.n === t.n) u.cut = 0; });
     if (t.kind === 'JAM' || t.kind === 'FIRE') a.forEach(n => { s.closedN[n] = Math.max(L, s.closedN[n] || 0); });
-    if (t.kind === 'JAM' || t.kind === 'FOAM') on.forEach(u => { if (hold(s, u, L, t.kind)) hit.push(u.id); }); if (t.kind === 'ORDERS') turn(s, on, L).forEach(u => hit.push(u.id)); if (t.kind === 'FIRE') turn(s, on, LEVERS.FIRE2).forEach(u => hit.push(u.id));
+    if (t.kind === 'JAM' || t.kind === 'FOAM') on.forEach(u => { if (hold(s, u, L, t.kind)) hit.push(u.id); }); if (t.kind === 'ORDERS') turn(s, on, L, has(s, 'ORDERS2')).forEach(u => hit.push(u.id)); if (t.kind === 'FIRE') turn(s, on, LEVERS.FIRE2).forEach(u => hit.push(u.id));
     if (t.kind === 'FOAM' && has(s, 'FOAM2')) s.foam.push({ n: t.n, area: a, len: L }); if (t.kind === 'DARK') { s.dark.push({ n: t.n, area: a, age: 0, len: L }); if (has(s, 'DARK2')) s.hidden = s.hidden.concat(a); on.forEach(u => hit.push(u.id)); }
     if (p.gear.includes('FURNACE')) { const q = Math.min(s.ev, LEVERS.FURNACE_EV); s.ev -= q; s.extra += q; if (s.ev <= 0) vanish(s); } return hit;
   }
@@ -302,7 +302,7 @@
   /** What an act did: the steps each unit lost, the steps it bought, and one line that says why. */
   function measure(s, act, name) {
     const a0 = arrivals(s), e0 = eta(s), us = live(s), hit = act(), a1 = arrivals(s), e1 = eta(s), lost = {}, still = us.filter(u => !u.out); still.forEach(u => { lost[u.id] = a1[u.id] - a0[u.id]; });
-    const long = a => { const l = still.map(u => a[u.id]); return l.length ? Math.max(...l) - Math.min(...l) : 0; }, was = long(a0), now = long(a1), bought = e1 - e0, most = Math.max(0, ...still.map(u => lost[u.id])), on = still.filter(u => u.n >= 0), out = us.find(u => u.out), shorter = now < was && still.length > 1;
+    const long = a => { const l = still.map(u => a[u.id]); return l.length ? Math.max(...l) - Math.min(...l) : 0; }, was = long(a0), now = long(a1), bought = e1 - e0, most = Math.max(0, ...still.map(u => lost[u.id])), on = still.filter(u => u.n >= 0), out = us.find(u => u.out), shorter = was - now > 1 && still.length > 1;
     const first = still.filter(u => a1[u.id] === e1).sort((a, b) => lost[a.id] - lost[b.id] || a.id - b.id)[0];
     let line = out ? name + ' took out ' + unitName(out) + (bought > 0 ? ' and bought ' + steps(bought) : '') + '.' : bought > 0 ? name + ' bought ' + steps(bought) + '.' : '';
     if (first && bought < most && lost[first.id] < most) line += (line ? ' ' : name + ': ') + unitName(first) + (lost[first.id] > 0 ? ' lost only ' + lost[first.id] : first.n < 0 ? ' had not arrived yet' : ' was not caught') + ' and is first now.';
@@ -318,7 +318,7 @@
   function sacrifice(s, k) {
     if (s.phase !== 'run') return { err: 'Only while they are on the streets.' }; if (s.sacrificed) return { err: 'One card a raid.' }; if (!s.cards.includes(k)) return { err: 'Not in your hand.' }; if (k === 'REWIRE' && !s.fired.length && !s.used.some(f => mapOf(s).features[f].type === 'BRIDGE')) return { err: 'You have sprung nothing yet.' };
     const r = measure(s, () => {
-      const us = onMap(s); if (k === 'SPIKE') return us.filter(u => hold(s, u, LEVERS.CARD_HOLD)).map(u => u.id); if (k === 'GHOST') return turn(s, us, LEVERS.CARD_BACK).map(u => u.id); if (k === 'KILL') { const f = front(s); f.out = true; return [f.id]; }
+      const us = onMap(s); if (k === 'SPIKE') return us.map(u => { u.hold += LEVERS.CARD_HOLD; return u.id; }); if (k === 'GHOST') return turn(s, us, LEVERS.CARD_BACK).map(u => u.id); if (k === 'KILL') { const f = front(s); f.out = true; return [f.id]; }
       if (k === 'OVERCLOCK') s.fast = LEVERS.CARD_FAST; else { s.fired.forEach(t => { if (!s.traps.some(q => q.n === t.n)) s.traps.push(Object.assign({}, t, { found: false })); }); s.fired = []; s.seen = {}; s.traps.sort((a, b) => a.n - b.n); s.used = s.used.filter(f => mapOf(s).features[f].type !== 'BRIDGE'); } return [];
     }, CARDS[k].name);
     if (k === 'OVERCLOCK') r.line = 'OVERCLOCK: the next ' + steps(LEVERS.CARD_FAST) + ' burn double.'; if (k === 'REWIRE') r.line = 'REWIRE: everything you used is ready again.';
