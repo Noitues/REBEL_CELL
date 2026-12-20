@@ -117,7 +117,14 @@ function tags(c) {
   });
   Object.keys(by).forEach(n => { const p = at(+n), up = s.traps.some(t => t.n === +n) ? 46 : S.onMap(s).filter(u => u.n === +n).length > 1 ? 33 : 21; Object.keys(by[n]).forEach((t, i) => { const q = by[n][t]; badge(c, p[0], Math.max(12, p[1] - up - i * 19), (q.n > 1 ? q.n + ' x ' : '') + t, q.color); }); });
 }
-function prizeBox(i) { const z = at(S.mapOf(s).exit), w = 124, h = 25, x = z[0] > view.W / 2 ? z[0] - w - 24 : z[0] + 24, y = Math.max(4, Math.min(view.H - 60, z[1] - 27)); return { x, y: y + i * 29, w, h }; }
+/** Where the prize boxes stand: the spot nearest the exit that hides no corner, bridge or container. */
+function prizeBox(i) {
+  const m = S.mapOf(s), z = at(m.exit), w = 124, h = 25, n = Math.max(1, s.prizes.length), H = n * 29, keep = m.nodes.map(q => at(q.i)).concat(m.features.map(q => mid(q.edges[0]))); let best = null;
+  for (let y = 4; y <= view.H - H - 4; y += 6) for (let x = 4; x <= view.W - w - 4; x += 6) {
+    const hit = keep.filter(p => p[0] > x - 17 && p[0] < x + w + 17 && p[1] > y - 17 && p[1] < y + H + 17).length, far = Math.hypot(Math.max(x - z[0], 0, z[0] - x - w), Math.max(y - z[1], 0, z[1] - y - H)), v = hit * 10000 + far; if (!best || v < best.v) best = { v, x, y };
+  }
+  return { x: best.x, y: best.y + i * 29, w, h };
+}
 /** One short text in a box at the spot it is about. */
 function speak(c, b) { c.font = '600 14px system-ui, sans-serif'; const rows = []; let r = ''; b.t.split(' ').forEach(w => { if (c.measureText(r + w).width > 225) { rows.push(r.trim()); r = ''; } r += w + ' '; }); rows.push(r.trim()); const w = Math.max.apply(null, rows.map(x => c.measureText(x).width)) + 18, h = rows.length * 18 + 10, x = Math.max(4, Math.min(view.W - w - 4, b.x - w / 2)), y = b.y - h - 40 < 4 ? Math.min(view.H - h - 4, b.y + 40) : b.y - h - 40; c.fillStyle = 'rgba(10,13,19,.94)'; c.fillRect(x, y, w, h); c.lineWidth = 2; c.strokeStyle = b.bad ? '#aab4c8' : '#ffcf7a'; c.strokeRect(x, y, w, h); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = '#f4efe0'; rows.forEach((q, i) => c.fillText(q, x + 9, y + 15 + i * 18)); }
 

@@ -21310,3 +21310,9 @@ keeping a story still loses to changing it freely.** Spec: MOCKS.md "Mock R roun
 - Bots, 60 unseen deals, evidence burned: empty streets 42%, roadblocks alone 55%, greedy 80%, first contact 85%, holding fire 92%, look-ahead 97% (50% clean).
 - Missed: holding fire beats first contact by 7 points, not 10; a raid is about 82 steps for good bots against the spec's 45-65 (the spec's own numbers conflict);
   STEEL BLOCKS is in 77% of clean raids. Destroying a card every stage makes every bot raid clean: too strong until a lost card costs something.
+
+### 2026-12-20: Critics on Mock S version 1 (designer asked for them while playtesting)
+- Mean fun 5.9 (6.3 / 6 / 5.5); all three say develop. Report: `docs/design/raid_breach/CRITICS_S1.md`. The designer's own playtest notes outrank it.
+- Fixed now (Claude): loot boxes covered traps beside the exit and took their clicks; they now stand at the nearest spot to the exit that hides no corner, bridge or container.
+- Open question for the designer: version 2 as suggested there (several fires on the map that the player switches between, new entrances and exits each raid, a pile splits,
+  no empty walking, one card a raid). Nothing is built until the playtest notes are in.
