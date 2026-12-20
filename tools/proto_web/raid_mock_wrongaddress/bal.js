@@ -53,7 +53,7 @@ function crewMoves(s, opt) {
   // dress another building onto the list for each answer: the ones farthest from the teams
   const did = {}, vs = s.ask < 0 ? [-1] : range(NV[s.ask]);
   vs.forEach(v => { const c = []; s.tr.forEach((x, b) => { if (b === s.home || b === s.frame || s.off >> b & 1) return; const ch = []; for (let t = 0; t < 6; t++) { const w = t === s.ask ? v : s.says[t]; if (w >= 0 && x[t] !== w) ch.push([t, w]); } if (!ch.length || ch.length > 2 || ch.some(y => !S.TRAITS[y[0]].dress)) return; c.push({ b, ch, x: (ch.length === 1 ? 8 : 0) + Math.min(...s.teams.map(q => n.dist[b][q.n])) + (s.kind[b] === 'rival' ? 6 : s.kind[b] === 'friend' ? -8 : 0) }); }); c.sort((a, b) => b.x - a.x || a.b - b.b).slice(0, 3).forEach(y => { const k = y.b + ':' + y.ch; if (!did[k]) { did[k] = 1; add({ type: 'dress', loud: y.ch.length === 2, b: y.b, ch: y.ch }); } }); });
-  if (!s.moved && !opt.fixed && !opt.free && !opt.pick) carry(s).slice(0, 2).forEach(b => o.push({ type: 'move', b })); return o;
+  if (!opt.fixed && !opt.free && !opt.pick) carry(s).slice(0, 2).forEach(b => o.push({ type: 'move', b })); return o;
 }
 /** The buildings a new frame would carry the most support to. */
 function carry(s) { const x = b => { let n = 0; for (let t = 0; t < 6; t++) if (s.says[t] >= 0) n += s.tr[b][t] === s.says[t] ? s.sup[t] : -2; return n; }; return range(S.NB).filter(b => !S.whyNotFrame(s, b)).sort((a, b) => x(b) - x(a) || a - b); }

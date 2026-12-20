@@ -150,7 +150,7 @@ function crewHtml(s) {
     h += '<div class="crew"><span>' + (i + 1) + ' ' + S.CREW[k].name + '<br><small class="note">' + S.CREW[k].hint + '</small></span>' + [false, true].map(function (loud) { var dis = s.crew || !usable(s, k, loud); return '<button class="' + (a && a.type === k && a.loud === loud ? 'on' : '') + '" title="' + esc(S.crewText(k, loud)) + '"' + (dis ? ' disabled' : '') + ' onmousedown="UI.crew(\'' + k + '\',' + loud + ')">' + (loud ? 'loud' : 'quiet') + ' <span class="ev">+' + S.cost(k, loud) + '</span></button>'; }).join('') + '</div>';
   });
   if (s.crew) h += '<div class="note">' + S.CREW[s.crew.type].name + ': done.</div>';
-  if (!s.moved) h += '<div class="crew"><span>5 Move the frame<br><small class="note">once a raid, besides the crew move</small></span><span></span><button class="' + (a && a.type === 'frame' ? 'on' : '') + '" onmousedown="UI.move()">pick <span class="ev">+' + L.MOVE + '</span></button></div>'; if (!a) return h;
+  h += '<div class="crew"><span>5 Move the frame<br><small class="note">besides the crew move</small></span><span></span><button class="' + (a && a.type === 'frame' ? 'on' : '') + '" onmousedown="UI.move()">pick <span class="ev">+' + L.MOVE + '</span></button></div>'; if (!a) return h;
   h += '<div class="pick">';
   if (a.type === 'frame') h += 'Click the new frame. The numbers are the case it starts with.'; else h += '<b>' + S.crewText(a.type, a.loud) + '</b><br>';
   if (a.type === 'jam') h += 'Click a team on the map.';
@@ -178,7 +178,7 @@ function paneHtml() {
 }
 function legendHtml() {
   function own(x, t) { return '<span><svg width="17" height="17" viewBox="-13 -13 26 26">' + x + '</svg>' + t + '</span>'; }
-  return own(FLAG, 'rival corp: searched, every team loses turns') + own(HEART, 'friends: searched, +' + L.FRIEND + ' evidence') + '<span><i class="pip fit"></i>support that fits the frame</span>' + T.map(function (t, i) { return i ? t.vals.map(function (v, k) { return '<span>' + icon(i, k, 17) + v.replace(/^an? /, '') + '</span>'; }).join('') : ''; }).join('');
+  return own(FLAG, 'rival corp: searched, every team loses ' + plural(L.STALL, 'turn')) + own(HEART, 'friends: searched, +' + L.FRIEND + ' evidence') + '<span><i class="pip fit"></i>support that fits the frame</span>' + T.map(function (t, i) { return i ? t.vals.map(function (v, k) { return '<span>' + icon(i, k, 17) + v.replace(/^an? /, '') + '</span>'; }).join('') : ''; }).join('');
 }
 function topHtml() { var s = shown(), n = S.suspects(s).length, c = S.caseOf(s), f = S.caseFull(); return '<div id="turn">Turn ' + (s.turn + 1) + '</div><div class="bar"><i style="width:' + 100 * Math.min(1, s.ev / L.FULL) + '%"></i><b>Evidence ' + s.ev + '</b><span>' + L.BURN + ' burns a turn, over ' + L.FULL + ' leaves a trace' + '</span></div><div class="bar case"><i style="width:' + 100 * c / f + '%"></i><b>' + (s.frame < 0 && s.phase !== 'pick' ? 'No frame' : 'Case ' + c + ' of ' + f) + '</b><span>' + plural(n, 'suspect') + '</span></div>'; }
 function tickHtml() { $('tick').className = G.kind; $('tick').innerHTML = esc(G.msg); }
@@ -198,7 +198,7 @@ function drive(r, j) {
 }
 function finishTurn() {
   G.view = null; G.busy = false; G.checked = -1; drop(); var s = G.s, l = s.log[s.log.length - 1], on = s.teams.filter(function (t) { return t.target === s.home; }).map(function (t) { return t.id; });
-  if (s.phase === 'done') tell(l.text, l.kind); else tell((on.length ? 'Team ' + on.join(' and ') + (on.length > 1 ? ' are' : ' is') + ' after your building! ' : '') + (s.frame < 0 && !s.moved ? 'The case is broken. You can move the frame once. ' : '') + (s.ask >= 0 ? 'The corp asks about ' + T[s.ask].name.toLowerCase() + '. What does it hear?' : ''), on.length ? 'bad' : ''); draw();
+  if (s.phase === 'done') tell(l.text, l.kind); else tell((on.length ? 'Team ' + on.join(' and ') + (on.length > 1 ? ' are' : ' is') + ' after your building! ' : '') + (s.frame < 0 ? 'The case is broken. Move the frame to start a new one. ' : '') + (s.ask >= 0 ? 'The corp asks about ' + T[s.ask].name.toLowerCase() + '. What does it hear?' : ''), on.length ? 'bad' : ''); draw();
 }
 function made(e) { if (e) tell(e, 'bad'); else { drop(); tell(G.s.log[G.s.log.length - 1].text, 'cell'); } draw(); }
 function doCrew(m) { made(S.crew(G.s, m)); }
@@ -208,7 +208,7 @@ var UI = window.UI = {
   hover: function (v) { if (idle()) { G.hover = v; $('board').innerHTML = boardSvg(); $('story').innerHTML = storyHtml(); } }, card: function (t) { if (idle()) { G.card = t; $('board').innerHTML = boardSvg(); } },
   answer: function (v) { if (!idle()) return; var e = S.answer(G.s, v); if (e) tell(e, 'bad'); draw(); },
   crew: function (k, loud) { if (!idle() || G.s.crew || !usable(G.s, k, loud)) return; var same = G.act && G.act.type === k && G.act.loud === loud; drop(); if (k === 'hold' && !loud) { doCrew({ type: k, loud: loud }); return; } G.act = same ? null : { type: k, loud: loud }; draw(); },
-  move: function () { if (!idle() || G.s.moved) return; var same = G.act && G.act.type === 'frame'; drop(); G.act = same ? null : { type: 'frame' }; draw(); },
+  move: function () { if (!idle()) return; var same = G.act && G.act.type === 'frame'; drop(); G.act = same ? null : { type: 'frame' }; draw(); },
   trait: function (t) { if (idle() && G.act) doCrew({ type: G.act.type, loud: G.act.loud, t: t }); },
   team: function (id) { if (!idle()) return; var a = G.act; if (a && a.type === 'jam') { doCrew({ type: 'jam', loud: a.loud, team: id }); return; } tell(teamWords(S.team(G.s, id))); draw(); },
   building: function (b) {

@@ -4,8 +4,8 @@
 const S = require('./sim.js'); const L = S.LEVERS, T = S.TRAITS;
 
 const HELP = {
-  frame: '{type:"frame", b:B}  (first move of a raid: the building that takes the fall; later once more, for evidence)',
-  say: '{type:"say", value:N}  (what the corp hears today; with no answer it hears the truth; N is the place in the trait\'s list of values)',
+  frame: '{type:"frame", b:B}  (first move of a raid: the building that takes the fall; later ones cost evidence)',
+  say: '{type:"say", value:N}  (what the corp hears today; with no answer it hears what it heard before, or else the truth; N is the place in the trait\'s list of values)',
   dress: '{type:"dress", loud:false, b:B, ch:[[trait,value]]}  (loud: two changes; not your own, not a searched building, not a backed trait)',
   plant: '{type:"plant", loud:true|false, t:trait}  (support for a lead that fits the frame)',
   jam: '{type:"jam", loud:true|false, team:N}',
@@ -23,7 +23,7 @@ class Game {
   /** Everything the screen shows now. */
   state() {
     const s = this.s, q = s.ask, n = S.net(s), falls = S.doubt(s);
-    return { phase: s.phase, turn: s.turn + 1, evidence: s.ev, burn: L.BURN, traceOver: L.FULL, yours: s.home, frame: s.frame, frameMoved: s.moved, case: S.caseOf(s), caseFull: S.caseFull(), backedAt: L.BACK, suspects: S.suspects(s),
+    return { phase: s.phase, turn: s.turn + 1, evidence: s.ev, burn: L.BURN, traceOver: L.FULL, yours: s.home, frame: s.frame, case: S.caseOf(s), caseFull: S.caseFull(), backedAt: L.BACK, suspects: S.suspects(s),
       asks: q < 0 || s.phase !== 'raid' ? null : { trait: q, name: name(q), values: T[q].vals, truth: S.truth(s, q), splitsTo: S.split(s, q), checked: S.known(s, q) }, alsoAtHand: s.shown.filter(t => t !== q).map(t => ({ name: name(t), splitsTo: S.split(s, t) })), answer: s.ans,
       leads: T.map((t, i) => ({ trait: i, name: t.name, says: s.says[i] < 0 ? null : t.vals[s.says[i]], value: s.says[i], lie: S.isLie(s, i), support: s.sup[i], backed: S.backed(s, i), fitsFrame: S.fitsFrame(s, i), checked: S.known(s, i) })), checksFirst: falls.slice(0, 2).map(name), blackout: s.dark && { trait: name(s.dark.t), turns: s.dark.left },
       buildings: s.tr.map((tr, b) => ({ id: b, col: b % S.COLS, row: Math.floor(b / S.COLS), traits: tr.slice(), kind: s.kind[b], searched: !!(s.off >> b & 1), dressed: s.dressed[b].slice() })), bridgesOnStreets: s.bridges.slice(),

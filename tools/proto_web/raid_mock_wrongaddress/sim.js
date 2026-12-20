@@ -3,20 +3,20 @@
 (function (root) {
   'use strict';
   var LEVERS = {
-    EVIDENCE: 85,             // at the start
+    EVIDENCE: 84,             // at the start
     BURN: 9,                  // burned a turn, never faster
     FULL: 100,                // more evidence than this and the corp finds a trace
     BACK: 2,                  // support a lead needs to be backed: never doubted again
-    LIE: 8,                   // evidence a new lie leaves (the same lie again is free)
+    LIE: 6,                   // evidence a new lie leaves (the same lie again is free)
     CONTRA: 14,               // evidence a new story leaves: a different answer about a trait the corp has heard about
     CAUGHT: 14,               // evidence added when a check catches a lie
-    MOVE: 8,                  // evidence it takes to move the frame (once)
-    SPEED: 9,                 // street steps a team drives a turn (next door on the same street = 2, the next street = 4)
+    MOVE: 10,                 // evidence it takes to pick another frame during the raid
+    SPEED: 7,                 // street steps a team drives a turn (next door on the same street = 2, the next street = 4)
     SEARCH: 1,                // turns a search takes after the team arrives
     SURE: 2,                  // once every lead is backed teams drive this many times as fast and need no search
-    STALL: 0.2,               // turns every team loses for each support behind the case when the frame or a rival is searched (rounded up)
+    STALL: 1,                 // turns every team loses when the frame or a rival is searched
     TEAMS: 4,
-    COST: { dress: [12, 18], plant: [2, 4], jam: [3, 5], hold: [4, 7] }, // evidence: [quiet, loud]
+    COST: { dress: [12, 18], plant: [2, 4], jam: [3, 5], hold: [3, 5] }, // evidence: [quiet, loud]
     PLANT: [1, 2],            // support a plant adds: [quiet, loud]
     JAM: [2, 3],              // turns a team loses: [quiet, loud]
     FRIEND: 8,                // evidence added when a friend's building is searched
@@ -90,7 +90,7 @@
         a[0] = id % COLS < 3 ? 0 : 1; tr[id] = a;
       });
       var corners = shuffle([jn(0, 0), jn(0, 7), jn(3, 0), jn(3, 7)], r), teams = []; for (i = 0; i < L.TEAMS; i++) teams.push(newTeam(i + 1, corners[i % 4]));
-      s = { seed: seed, turn: 0, ev: L.EVIDENCE, phase: 'pick', bridges: br, tr: tr, dressed: tr.map(function () { return []; }), kind: tr.map(function () { return ''; }), off: 0, home: r(NB), frame: -1, moved: false,
+      s = { seed: seed, turn: 0, ev: L.EVIDENCE, phase: 'pick', bridges: br, tr: tr, dressed: tr.map(function () { return []; }), kind: tr.map(function () { return ''; }), off: 0, home: r(NB), frame: -1,
         says: six(-1), sup: six(0), no: six(0), known: six(0), last: six(0), heard: 0, shown: [], ask: -1, teams: teams, spare: corners[L.TEAMS % 4], dark: null, events: [], ans: null, crew: null, checked: false, undo: null, result: null, log: [], rec: null };
       remask(s); s.shown = shuffle([0, 1, 2, 3, 4, 5], r); s.shown.forEach(function (x, k) { s.last[x] = k - T; }); s.shown.length = L.SHOWN;
       var d = tr.map(function (b, k) { return k === s.home ? 99 : apart(b, tr[s.home]); }), one = d.filter(function (x) { return x === 1; }).length, two = d.filter(function (x) { return x <= 2; }).length, twin = d.indexOf(0) >= 0;
@@ -105,7 +105,7 @@
   function newTeam(id, n) { return { id: id, n: n, target: -1, search: 0, stop: 0, jammed: false }; }
   /** A copy. Looks are shared: dressing a building replaces the arrays it changes. */
   function clone(s) {
-    return { seed: s.seed, turn: s.turn, ev: s.ev, phase: s.phase, bridges: s.bridges, tr: s.tr, dressed: s.dressed, kind: s.kind, m: s.m, off: s.off, home: s.home, frame: s.frame, moved: s.moved,
+    return { seed: s.seed, turn: s.turn, ev: s.ev, phase: s.phase, bridges: s.bridges, tr: s.tr, dressed: s.dressed, kind: s.kind, m: s.m, off: s.off, home: s.home, frame: s.frame,
       says: s.says.slice(), sup: s.sup.slice(), no: s.no.slice(), known: s.known.slice(), last: s.last.slice(), heard: s.heard, shown: s.shown.slice(), ask: s.ask, spare: s.spare, ans: s.ans, crew: s.crew, checked: s.checked, undo: null, result: s.result, rec: null,
       teams: s.teams.map(function (q) { return { id: q.id, n: q.n, target: q.target, search: q.search, stop: q.stop, jammed: q.jammed }; }), dark: s.dark && { t: s.dark.t, left: s.dark.left },
       events: s.events.map(function (e) { return { kind: e.kind, at: e.at, arg: e.arg, done: e.done }; }), log: s.log && s.log.slice() };
@@ -181,15 +181,15 @@
 
   // ---- the player's turn ----
   /** Why a building cannot be framed, or ''. */
-  function whyNotFrame(s, b) { return s.phase === 'done' ? 'The raid is over.' : !(b >= 0 && b < NB) ? 'No such building.' : b === s.home ? 'That is your own building.' : s.off >> b & 1 ? 'It has been searched already.' : s.phase === 'raid' && s.moved ? 'You have moved the frame once already.' : b === s.frame ? 'It is the frame already.' : ''; }
-  /** Picks the building that takes the fall; during the raid it can be moved once, for evidence. `fast` (bots) keeps no undo. */
+  function whyNotFrame(s, b) { return s.phase === 'done' ? 'The raid is over.' : !(b >= 0 && b < NB) ? 'No such building.' : b === s.home ? 'That is your own building.' : s.off >> b & 1 ? 'It has been searched already.' : b === s.frame ? 'It is the frame already.' : ''; }
+  /** Picks the building that takes the fall; during the raid another pick costs evidence. `fast` (bots) keeps no undo. */
   function frame(s, b, fast) {
     var e = whyNotFrame(s, b); if (e) return e; if (s.phase === 'pick') { s.frame = b; s.phase = 'raid'; note(s, 'You frame a building. Make every lead point at it.'); return ''; }
-    save(s, fast); s.frame = b; s.moved = true; s.ev += LEVERS.MOVE; note(s, 'You move the frame: +' + LEVERS.MOVE + ' evidence. The leads that fit it count at once.'); return '';
+    save(s, fast); s.frame = b; s.ev += LEVERS.MOVE; note(s, 'You move the frame: +' + LEVERS.MOVE + ' evidence. The leads that fit it count at once.'); return '';
   }
   function save(s, fast) { if (fast) return; var back = clone(s); back.undo = s.undo; s.undo = back; }
-  /** What the corp is about to hear today: your pick, or the truth if you say nothing. -1: it asks nothing. */
-  function word(s) { return s.ask < 0 ? -1 : s.ans === null ? truth(s, s.ask) : s.ans; }
+  /** What the corp is about to hear today: your pick; with none, what it heard before, or else the truth. -1: it asks nothing. */
+  function word(s) { return s.ask < 0 ? -1 : s.ans !== null ? s.ans : s.says[s.ask] >= 0 ? s.says[s.ask] : truth(s, s.ask); }
   function answer(s, v) { if (s.phase !== 'raid') return s.phase === 'pick' ? 'Pick the building to frame first.' : 'The raid is over.'; if (s.ask < 0) return 'The corp asks nothing today.'; if (!(v >= 0 && v < TRAITS[s.ask].vals.length)) return 'No such answer.'; if (known(s, s.ask) && v !== truth(s, s.ask)) return 'The corp checked this: it knows the truth.'; s.ans = v; return ''; }
   function cost(type, loud) { return LEVERS.COST[type][loud ? 1 : 0]; }
   function crewText(type, loud) { var k = loud ? 1 : 0; return (loud ? CREW[type].loud : CREW[type].quiet).replace('{n}', type === 'plant' ? LEVERS.PLANT[k] : turns(LEVERS.JAM[k])); }
@@ -253,12 +253,10 @@
     if (kind === 'framed' && s.kind[s.frame] === 'rival') text = 'No penalty, and the rival corp keeps the heat.'; if (kind === 'framed' && s.kind[s.frame] === 'friend') text = 'No penalty, but your friends take the fall: their help is gone.';
     s.phase = 'done'; s.result = { kind: kind, left: left, turns: s.turn + 1, tier: tier, text: text };
   }
-  /** Turns every team loses if this building is searched now: the frame or a rival, by the support that points at it. */
-  function stall(s, b) { return b === s.frame || s.kind[b] === 'rival' ? Math.ceil(caseOf(s, b) * LEVERS.STALL) : 0; }
   function searched(s, q) {
     var b = q.target, k = s.kind[b], framed = b === s.frame; q.search = 0; q.jammed = false;
     if (b === s.home) { finish(s, 'found'); step(s, function () { return 'Team ' + q.id + ' searches your building. The site falls.'; }, 'bad', 'found', { b: b }); return; }
-    s.off |= 1 << b; q.target = -1; if (k === 'friend') s.ev += LEVERS.FRIEND; var n = stall(s, b);
+    s.off |= 1 << b; q.target = -1; if (k === 'friend') s.ev += LEVERS.FRIEND; var n = framed || k === 'rival' ? LEVERS.STALL : 0;
     if (n) s.teams.forEach(function (x) { x.stop += n + (x.id > q.id ? 1 : 0); x.search = 0; });
     if (framed) { for (var t = 0; t < T; t++) if (fitsFrame(s, t)) s.sup[t] = 1; s.frame = -1; }
     step(s, function () { return 'Team ' + q.id + (framed ? ' searches the frame too early. The case breaks: its leads fall to 1 support, and every team loses ' + turns(n) + '.' : k === 'rival' ? ' broke into the rival corp! Every team loses ' + turns(n) + '.' : ' finds nothing. Wrong address: crossed off.') + (k === 'friend' ? ' Friends of the cell lived there: +' + LEVERS.FRIEND + ' evidence.' : ''); }, framed || k === 'friend' ? 'bad' : 'good', n ? 'feud' : 'empty', { b: b });
@@ -273,11 +271,10 @@
     step(s, function () { return LEVERS.BURN + ' evidence burns.'; }, '', 'burn');
     if (s.dark && --s.dark.left <= 0) { s.dark = null; step(s, function () { return 'The power is back: the corp can use every trait again.'; }, 'event', 'event'); }
     if (p) hear(s, s.ask, w, p);
-    if (s.ev > LEVERS.FULL) spill(s);
     s.events.forEach(function (e) { if (!e.done && e.at === s.turn) happen(s, e); });
     if (complete(s)) { finish(s, 'framed'); step(s, function () { return 'The case is complete. Every team storms the wrong address, and you are gone.'; }, 'good', 'clean', { b: s.frame }); return done(s); }
     settle(s); aim(s); for (k = 0; k < s.teams.length && s.phase === 'raid'; k++) drive(s, s.teams[k]);
-    if (s.phase === 'raid') { settle(s); refill(s); s.ask = choose(s); aim(s); s.turn++; s.ans = null; s.crew = null; }
+    if (s.phase === 'raid') { settle(s); if (s.ev > LEVERS.FULL) spill(s); refill(s); s.ask = choose(s); aim(s); s.turn++; s.ans = null; s.crew = null; }
     return done(s);
   }
   function drive(s, q) {
@@ -294,6 +291,6 @@
     var c = clone(s); c.log = null; if (v !== undefined && c.ask >= 0) c.ans = v; var p = endTurn(c, true);
     return { state: c, steps: p, checks: p.filter(function (x) { return x.t !== undefined && x.k !== 'hear'; }).map(function (x) { return { t: x.t, lie: !!x.lie, trace: x.k === 'trace' }; }), list: suspects(c), falls: doubt(c).slice(0, 2), caseNow: caseOf(c), broken: s.frame >= 0 && c.frame < 0, found: c.phase === 'done' && c.result.kind === 'found' };
   }
-  root.WA = { LEVERS: LEVERS, TRAITS: TRAITS, CREW: CREW, CREW_ORDER: CREW_ORDER, EVENTS: EVENTS, NB: NB, COLS: COLS, ROWS: ROWS, newRaid: newRaid, clone: clone, net: net, door: door, jn: jn, route: route, apart: apart, bits: bits, ids: ids, remask: remask, listed: listed, suspects: suspects, backed: backed, sure: sure, fitsFrame: fitsFrame, caseOf: caseOf, caseFull: caseFull, known: known, doubt: doubt, truth: truth, isLie: isLie, word: word, said: said, split: split, askable: askable, choose: choose, price: price, whyNotFrame: whyNotFrame, frame: frame, answer: answer, cost: cost, whyNot: whyNot, crew: crew, undo: undo, warned: warned, eventText: eventText, aim: aim, endTurn: endTurn, preview: preview, team: team, crewText: crewText, speed: speed, there: there, stall: stall };
+  root.WA = { LEVERS: LEVERS, TRAITS: TRAITS, CREW: CREW, CREW_ORDER: CREW_ORDER, EVENTS: EVENTS, NB: NB, COLS: COLS, ROWS: ROWS, newRaid: newRaid, clone: clone, net: net, door: door, jn: jn, route: route, apart: apart, bits: bits, ids: ids, remask: remask, listed: listed, suspects: suspects, backed: backed, sure: sure, fitsFrame: fitsFrame, caseOf: caseOf, caseFull: caseFull, known: known, doubt: doubt, truth: truth, isLie: isLie, word: word, said: said, split: split, askable: askable, choose: choose, price: price, whyNotFrame: whyNotFrame, frame: frame, answer: answer, cost: cost, whyNot: whyNot, crew: crew, undo: undo, warned: warned, eventText: eventText, aim: aim, endTurn: endTurn, preview: preview, team: team, crewText: crewText, speed: speed, there: there };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.WA;
 })(typeof window !== 'undefined' ? window : {});
