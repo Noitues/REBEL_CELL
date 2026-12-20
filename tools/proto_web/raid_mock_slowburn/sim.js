@@ -5,7 +5,7 @@
     EVIDENCE: [61, 62, 64, 65], LOUD: 8, HQ: 60, RAIDS: 4, TROOPERS: [4, 3, 3, 3], ROADBLOCKS: 3, TRAPS: 3, KIT: 6, KIT_MAX: 2, STRETCH: 5, PRIZES: [3, 5], SMASH: 2, CUT: 3, COMMAND: 3, BRIDGE: 2, GAP: [0, 1, 2],
     WAY: [9, 13], LEAD: [2, 4], LEFT: 6, WORKS: [1, 3], OTHER_WAY: 4, SHARED: 0.4,
     LEN: { JAM: 3, FOAM: 4, ORDERS: 3, FIRE: 3, DARK: 4 }, REACH: { JAM: 0, FOAM: 1, ORDERS: 0, FIRE: 0, DARK: 2 }, CARD_HOLD: 3, CARD_BACK: 3, CARD_FAST: 5,
-    ORDERS2: 2, FIRE2: 3, DARK2: 2, TWICE: 2, CROWD: 4, CROWD_LEN: 1, CHAIN: 3, CHAIN_LEN: 1, NOWAY: 3, FURNACE: 4, FURNACE_EV: 1, JUMP_PICKS: 2, BUNCH: 3
+    ORDERS2: 2, FIRE2: 3, DARK2: 2, TWICE: 2, CROWD: 4, CROWD_LEN: 1, CHAIN: 3, CHAIN_LEN: 1, NOWAY: 3, FURNACE: 5, FURNACE_EV: 1, JUMP_PICKS: 2, BUNCH: 3
   };
   const KINDS = ['JAM', 'FOAM', 'ORDERS', 'FIRE', 'DARK'];
   const steps = n => n + (n === 1 ? ' step' : ' steps'), blocksOf = n => n + (n === 1 ? ' block' : ' blocks');
@@ -307,7 +307,7 @@
     let line = out ? name + ' took out ' + unitName(out) + (bought > 0 ? ' and bought ' + steps(bought) : '') + '.' : bought > 0 ? name + ' bought ' + steps(bought) + '.' : '';
     if (first && bought < most && lost[first.id] < most) line += (line ? ' ' : name + ': ') + unitName(first) + (lost[first.id] > 0 ? ' lost only ' + lost[first.id] : first.n < 0 ? ' had not arrived yet' : ' was not caught') + ' and is first now.';
     if (shorter && 2 * bought < most) line += (line ? ' The' : name + ': the') + ' rest catch up: column ' + now + ' long, was ' + was + '.'; if (!line) line = name + (hit.length ? ': they were stopped anyway.' : ': they go another way, just as short.');
-    return { name, bought, lost, caught: on.filter(u => lost[u.id] > 0).map(u => u.id), missed: on.filter(u => lost[u.id] <= 0).map(u => u.id), out: out ? out.id : -1, first: first ? first.id : -1, shorter, line };
+    return { name, bought, lost, hit, caught: on.filter(u => lost[u.id] > 0).map(u => u.id), missed: on.filter(u => lost[u.id] <= 0).map(u => u.id), out: out ? out.id : -1, first: first ? first.id : -1, shorter, line };
   }
   /** Springs a trap or a street feature. Returns {err} or the report; gear names the picks that had a hand in it. */
   function fire(s, x) {
