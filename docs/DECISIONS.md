@@ -21301,3 +21301,12 @@ keeping a story still loses to changing it freely.** Spec: MOCKS.md "Mock R roun
 - Gemini's five ideas as whole raids (reverse wheel, trace routing, triage countdown, dead man's switch, scapegoat) are not built.
 - Calls made in the spec (Claude, not ruled on): the first unit to the exit ends a stage, so a trap buys only as much time as the first unit it misses;
   units share blocks and pass held ones; one step burns one evidence. Spec: MOCKS.md "Mock S".
+
+### 2026-12-19: Mock S, Slow Burn, first version built (`tools/proto_web/raid_mock_slowburn/`): calls made while building (Claude; the designer has not ruled on these)
+- Maps: three windows of the real generated city, traced by hand from its exported street graph (some connecting lanes, the tunnel's place and the plaza's exact spot are ours).
+- A scout needs 3 steps to cut a trap (the spec gave one). 3 roadblocks, not 4. A raised bridge is shut 3 steps, not 5. One container for the whole motorway, and it takes
+  out one unit. Traps sit on corners, roadblocks on streets. 6 traps dealt a stage, 4 placed. A click that would do nothing is refused with the reason.
+- Evidence 74 (quiet) or 82 (loud).
+- Bots, 60 unseen deals, evidence burned: empty streets 42%, roadblocks alone 55%, greedy 80%, first contact 85%, holding fire 92%, look-ahead 97% (50% clean).
+- Missed: holding fire beats first contact by 7 points, not 10; a raid is about 82 steps for good bots against the spec's 45-65 (the spec's own numbers conflict);
+  STEEL BLOCKS is in 77% of clean raids. Destroying a card every stage makes every bot raid clean: too strong until a lost card costs something.
