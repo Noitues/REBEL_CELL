@@ -120,6 +120,8 @@
   }
   const live = s => s.units.filter(u => !u.out && u.from <= s.stage), onMap = s => live(s).filter(u => u.n >= 0);
   const unitName = u => UNIT[u.kind].name + (u.no ? ' ' + u.no : '');
+  /** Several units in words: SCOUT, RAM TRUCK and 3 TROOPERS. */
+  function names(us) { const t = us.filter(u => u.kind === 'TROOPER'), o = us.filter(u => u.kind !== 'TROOPER').map(unitName); if (t.length) o.push(t.length > 1 ? t.length + ' TROOPERS' : unitName(t[0])); return o.join(', ').replace(/, ([^,]*)$/, ' and $1'); }
   const owns = (s, k) => s.loans.some(l => l.k === k && l.left > 0), has = (s, k) => s.power.includes(k);
   function setStage(s) {
     const r = rng(s.seed * 31 + s.stage * 7 + 1), L = LEVERS, lead = mapOf(s).lead; let g = 0, bag = [];
@@ -303,8 +305,8 @@
     const long = a => { const l = still.map(u => a[u.id]); return l.length ? Math.max(...l) - Math.min(...l) : 0; }, was = long(a0), now = long(a1), bought = e1 - e0, most = Math.max(0, ...still.map(u => lost[u.id])), on = still.filter(u => u.n >= 0), out = us.find(u => u.out), shorter = now < was && still.length > 1;
     const first = still.filter(u => a1[u.id] === e1).sort((a, b) => lost[a.id] - lost[b.id] || a.id - b.id)[0];
     let line = out ? name + ' took out ' + unitName(out) + (bought > 0 ? ' and bought ' + steps(bought) : '') + '.' : bought > 0 ? name + ' bought ' + steps(bought) + '.' : '';
-    if (first && bought < most && lost[first.id] < most) line += (line ? ' ' : name + ': ') + unitName(first) + (lost[first.id] > 0 ? ' lost only ' + lost[first.id] : first.n < 0 ? ' had not arrived yet' : ' got past') + ' and is first now.';
-    if (shorter && bought < most) line += (line ? ' The' : name + ': the') + ' rest catch up: column ' + now + ' long, was ' + was + '.'; if (!line) line = name + (hit.length ? ': they were stopped anyway.' : ': they go another way, just as short.');
+    if (first && bought < most && lost[first.id] < most) line += (line ? ' ' : name + ': ') + unitName(first) + (lost[first.id] > 0 ? ' lost only ' + lost[first.id] : first.n < 0 ? ' had not arrived yet' : ' was not caught') + ' and is first now.';
+    if (shorter && 2 * bought < most) line += (line ? ' The' : name + ': the') + ' rest catch up: column ' + now + ' long, was ' + was + '.'; if (!line) line = name + (hit.length ? ': they were stopped anyway.' : ': they go another way, just as short.');
     return { name, bought, lost, caught: on.filter(u => lost[u.id] > 0).map(u => u.id), missed: on.filter(u => lost[u.id] <= 0).map(u => u.id), out: out ? out.id : -1, first: first ? first.id : -1, shorter, line };
   }
   /** Springs a trap or a street feature. Returns {err} or the report; gear names the picks that had a hand in it. */
@@ -343,13 +345,13 @@
   // ---- what RUN stops for ----
   /** What there is to see now: [{key, n, x, last, say}]. Only what would buy time, or would catch a bunch. A key stops RUN once, or again when its n goes up. */
   function watch(s) {
-    if (s.phase !== 'run') return []; const o = [], P = plans(s), c = copy(s), lead = front(s), e0 = eta(s), buys = x => { const q = copy(s); spring(q, x); return eta(q) > e0; }; advance(c); const list = us => us.map(unitName).join(', ').replace(/, ([^,]*)$/, ' and $1'), next = lead && lead.n >= 0 && !lead.back && !lead.hold && !lead.cut ? P(lead).next(lead.n, 0) : null;
+    if (s.phase !== 'run') return []; const o = [], P = plans(s), c = copy(s), lead = front(s), e0 = eta(s), buys = x => { const q = copy(s); spring(q, x); return eta(q) > e0; }; advance(c); const to = lead && lead.n >= 0 && !lead.back && !lead.hold && !lead.cut ? P(lead).next(lead.n, 0) : null, next = to && !s.blocks.includes(to.e) ? to : null; // not while a roadblock still stands before him
     s.traps.forEach(t => {
       const x = { trap: t.n }; if (why(s, x)) return; const now = caught(s, t), T = TRAP[t.kind].name;
       if (onMap(s).some(u => u.n === t.n && u.cut === 1)) { o.push({ key: 'cut' + t.n, n: 1, x, last: true, say: 'Last chance: the scout cuts this ' + T + ' next step.' }); return; }
       if (now.length) {
         if (now.length < LEVERS.BUNCH && !buys(x)) return; // nobody who matters: walk on
-        const after = c.traps.some(q => q.n === t.n) ? caught(c, t).map(u => u.id) : [], leave = now.filter(u => !after.includes(u.id)), say = leave.length ? 'Last chance: ' + list(leave) + (leave.length > 1 ? ' leave ' : ' leaves ') + T + ' next step.' : T + ' would catch ' + list(now) + '.';
+        const after = c.traps.some(q => q.n === t.n) ? caught(c, t).map(u => u.id) : [], leave = now.filter(u => !after.includes(u.id)), say = leave.length ? 'Last chance: ' + names(leave) + (leave.length > 1 ? ' leave ' : ' leaves ') + T + ' next step.' : T + ' would catch ' + names(now) + '.';
         o.push({ key: 'in' + t.n, n: now.length, x, last: leave.length > 0, say }); if (leave.length) o.push({ key: 'last' + t.n, n: 1, x, last: true, say }); now.filter(u => SPECIAL.includes(u.kind)).forEach(u => o.push({ key: 'in' + t.n + '/' + u.id, n: 1, x, last: leave.length > 0, say }));
       } else if ((t.kind === 'FIRE' || t.kind === 'JAM') && next && reach(s, t).includes(next.to) && buys(x)) o.push({ key: 'shut' + t.n, n: 1, x, last: t.kind === 'FIRE', say: unitName(lead) + ' is about to walk into your ' + T + '.' });
     });
@@ -357,10 +359,11 @@
     return o;
   }
   /** Why RUN stops here: what is new since it was last told. tell marks it as told. */
-  const news = s => watch(s).filter(w => !(s.seen[w.key] >= w.n)), tell = (s, l) => l.forEach(w => { s.seen[w.key] = w.n; });
+  const news = (s, w) => (w || watch(s)).filter(w => !(s.seen[w.key] >= w.n)), tell = (s, l) => l.forEach(w => { s.seen[w.key] = w.n; });
   /** After a step: what RUN stops for, told once: [{say, x}]. Empty = walk on. */
   function halt(s, ev) {
-    const l = news(s); tell(s, l); if (s.phase !== 'run') return []; ev.forEach(e => { const T = e.kind && TRAP[e.kind] ? TRAP[e.kind].name : ''; if (e.type === 'gone') l.unshift({ key: 'gone', x: { trap: e.n }, bad: true, say: 'The scout cut your ' + T + '. It is gone.' }); if (e.type === 'found') l.unshift({ key: 'found', x: { trap: e.n }, say: 'The scout stops to cut your ' + T + '. Spring it within ' + steps(LEVERS.CUT) + ', or it is gone.' }); if (e.type === 'stretch') l.push({ key: 'stretch', say: 'Last stretch: click a prize to pack it. While you pack, nothing burns.' }); }); return l;
+    // someone who was held and walks up again is a new thing: what he is about to walk into is told again
+    const w = watch(s); Object.keys(s.seen).forEach(k => { if (/^(shut|street)/.test(k) && !w.some(q => q.key === k)) delete s.seen[k]; }); const l = news(s, w); tell(s, l); if (s.phase !== 'run') return []; ev.forEach(e => { const T = e.kind && TRAP[e.kind] ? TRAP[e.kind].name : ''; if (e.type === 'gone') l.unshift({ key: 'gone', x: { trap: e.n }, bad: true, say: 'The scout cut your ' + T + '. It is gone.' }); if (e.type === 'found') l.unshift({ key: 'found', x: { trap: e.n }, say: 'The scout stops to cut your ' + T + '. Spring it within ' + steps(LEVERS.CUT) + ', or it is gone.' }); if (e.type === 'stretch') l.push({ key: 'stretch', say: 'Last stretch: click a prize to pack it. While you pack, nothing burns.' }); }); return l.filter((w, i) => l.findIndex(q => q.say === w.say) === i);
   }
   /** What can be sprung with something to catch or shut right now. */
   function contact(s) { const o = [], got = {}; watch(s).forEach(w => { const k = JSON.stringify(w.x); if (!got[k]) { got[k] = true; o.push(w.x); } }); return o; }
@@ -379,5 +382,5 @@
   }
   function pick(c, k) { if (c.phase !== 'pick') return 'Not now.'; if (!c.offer.includes(k)) return 'Not on offer.'; c.power.push(k); c.picks--; if (c.picks > 0 && c.power.length < POWERS.length) offerPicks(c); else { c.picks = 0; c.offer = []; c.phase = 'raid'; c.s = newRaid(raidSeed(c.seed, c.raid), { raid: c.raid, power: c.power, gone: c.gone }); } return ''; }
   const coming = c => drawColumn(raidSeed(c.seed, c.raid), c.raid);
-  return { LEVERS, KINDS, TRAP, UNIT, SPECIAL, LOANS, CARDS, POWER, POWERS, KIND_NAME, BASES, drawStreets, drawColumn, readMap, mapOf, area, reach, grip, caught, power, newRaid, live, onMap, unitName, owns, has, limits, trapLen, bridgeLen, cls, route, planner, hears, eta, arrivals, copy, advance, evidence, hack, loan, noBlock, block, trap, left, undo, start, drive, rearm, ready, spent, seals, crushed, detour, why, spring, fire, sacrifice, front, loot, step, fall, watch, news, tell, halt, contact, total, burned, steps, inDark, newCampaign, offerPicks, closeRaid, pick, coming, raidSeed };
+  return { LEVERS, KINDS, TRAP, UNIT, SPECIAL, LOANS, CARDS, POWER, POWERS, KIND_NAME, BASES, drawStreets, drawColumn, readMap, mapOf, area, reach, grip, caught, power, newRaid, live, onMap, unitName, names, owns, has, limits, trapLen, bridgeLen, cls, route, planner, hears, eta, arrivals, copy, advance, evidence, hack, loan, noBlock, block, trap, left, undo, start, drive, rearm, ready, spent, seals, crushed, detour, why, spring, fire, sacrifice, front, loot, step, fall, watch, news, tell, halt, contact, total, burned, steps, inDark, newCampaign, offerPicks, closeRaid, pick, coming, raidSeed };
 });
