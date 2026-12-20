@@ -22,7 +22,7 @@
     SCOUT: { name: 'SCOUT', say: 'Stops at a trap to cut it. Spring it within ' + steps(LEVERS.CUT) + ', or it is gone.', marks: {} }, TROOPER: { name: 'TROOPER', say: 'No tricks.', marks: {} },
     TRUCK: { name: 'RAM TRUCK', say: 'Smashes a roadblock open for all in ' + steps(LEVERS.SMASH) + '. No alleys. Never walks back. FOAM holds it twice as long.', marks: { ORDERS: 0, FOAM: 2 } },
     BIKE: { name: 'BIKE', say: 'Comes last, 2 blocks a step. JAM and FOAM hold it twice as long.', marks: { JAM: 2, FOAM: 2 } },
-    COMMANDER: { name: 'COMMANDER', say: 'Until you hold it, units within ' + LEVERS.COMMAND + ' blocks of it shake off any hold after 1 step and never walk back.', marks: {} }
+    COMMANDER: { name: 'COMMANDER', say: 'While it walks free, units within ' + LEVERS.COMMAND + ' blocks of it shake off any hold after 1 step and never walk back. Hold it first; it is free again when that ends.', marks: {} }
   };
   const SPECIAL = ['TRUCK', 'BIKE', 'COMMANDER'];
   const LOANS = {
@@ -360,10 +360,16 @@
   }
   /** Why RUN stops here: what is new since it was last told. tell marks it as told. */
   const news = (s, w) => (w || watch(s)).filter(w => !(s.seen[w.key] >= w.n)), tell = (s, l) => l.forEach(w => { s.seen[w.key] = w.n; });
+  /** The unit that walks out next step while something could still be used, and what: {u, left}, or null. */
+  function door(s) {
+    if (s.phase !== 'run' || s.loot < 0 && s.ev <= (s.fast > 0 ? 2 : 1)) return null; const m = mapOf(s), c = copy(s), e0 = eta(s), buys = x => { const q = copy(s); spring(q, x); return eta(q) > e0; }; advance(c); const u = onMap(c).find(q => q.n === m.exit); if (!u) return null;
+    const left = s.traps.filter(t => !why(s, { trap: t.n }) && buys({ trap: t.n })).map(t => TRAP[t.kind].name); if (m.features.some(f => !spent(s, f) && !why(s, { feature: f.i }) && buys({ feature: f.i }))) left.push('the street'); if (has(s, 'DRIVER') && !s.moved && s.blocks.length) left.push('DRIVER'); if (has(s, 'TINKER') && !s.rearmed && s.fired.length) left.push('TINKER'); if (!s.sacrificed && s.cards.length) left.push('a card');
+    return left.length ? { u: s.units.find(q => q.id === u.id), left } : null;
+  }
   /** After a step: what RUN stops for, told once: [{say, x}]. Empty = walk on. */
   function halt(s, ev) {
     // someone who was held and walks up again is a new thing: what he is about to walk into is told again
-    const w = watch(s); Object.keys(s.seen).forEach(k => { if (/^(shut|street)/.test(k) && !w.some(q => q.key === k)) delete s.seen[k]; }); const l = news(s, w); tell(s, l); if (s.phase !== 'run') return []; ev.forEach(e => { const T = e.kind && TRAP[e.kind] ? TRAP[e.kind].name : ''; if (e.type === 'gone') l.unshift({ key: 'gone', x: { trap: e.n }, bad: true, say: 'The scout cut your ' + T + '. It is gone.' }); if (e.type === 'found') l.unshift({ key: 'found', x: { trap: e.n }, say: 'The scout stops to cut your ' + T + '. Spring it within ' + steps(LEVERS.CUT) + ', or it is gone.' }); if (e.type === 'stretch') l.push({ key: 'stretch', say: 'Last stretch: click a prize to pack it. While you pack, nothing burns.' }); }); return l.filter((w, i) => l.findIndex(q => q.say === w.say) === i);
+    const w = watch(s); Object.keys(s.seen).forEach(k => { if (/^(shut|street|last)/.test(k) && !w.some(q => q.key === k)) delete s.seen[k]; }); const l = news(s, w); tell(s, l); if (s.phase !== 'run') return []; ev.forEach(e => { const T = e.kind && TRAP[e.kind] ? TRAP[e.kind].name : ''; if (e.type === 'gone') l.unshift({ key: 'gone', x: { trap: e.n }, bad: true, say: 'The scout cut your ' + T + '. It is gone.' }); if (e.type === 'found') l.unshift({ key: 'found', x: { trap: e.n }, say: 'The scout stops to cut your ' + T + '. Spring it within ' + steps(LEVERS.CUT) + ', or it is gone.' }); if (e.type === 'stretch') l.push({ key: 'stretch', say: 'Last stretch: click a prize to pack it. While you pack, nothing burns.' }); }); const d = door(s); if (d && s.told !== s.steps) { s.told = s.steps; l.unshift({ key: 'door', x: { trap: mapOf(s).exit }, say: unitName(d.u) + ' is through next step. Still yours to use: ' + d.left.join(', ') + '.' }); } return l.filter((w, i) => l.findIndex(q => q.say === w.say) === i);
   }
   /** What can be sprung with something to catch or shut right now. */
   function contact(s) { const o = [], got = {}; watch(s).forEach(w => { const k = JSON.stringify(w.x); if (!got[k]) { got[k] = true; o.push(w.x); } }); return o; }
@@ -382,5 +388,5 @@
   }
   function pick(c, k) { if (c.phase !== 'pick') return 'Not now.'; if (!c.offer.includes(k)) return 'Not on offer.'; c.power.push(k); c.picks--; if (c.picks > 0 && c.power.length < POWERS.length) offerPicks(c); else { c.picks = 0; c.offer = []; c.phase = 'raid'; c.s = newRaid(raidSeed(c.seed, c.raid), { raid: c.raid, power: c.power, gone: c.gone }); } return ''; }
   const coming = c => drawColumn(raidSeed(c.seed, c.raid), c.raid);
-  return { LEVERS, KINDS, TRAP, UNIT, SPECIAL, LOANS, CARDS, POWER, POWERS, KIND_NAME, BASES, drawStreets, drawColumn, readMap, mapOf, area, reach, grip, caught, power, newRaid, live, onMap, unitName, names, owns, has, limits, trapLen, bridgeLen, cls, route, planner, hears, eta, arrivals, copy, advance, evidence, hack, loan, noBlock, block, trap, left, undo, start, drive, rearm, ready, spent, seals, crushed, detour, why, spring, fire, sacrifice, front, loot, step, fall, watch, news, tell, halt, contact, total, burned, steps, inDark, newCampaign, offerPicks, closeRaid, pick, coming, raidSeed };
+  return { LEVERS, KINDS, TRAP, UNIT, SPECIAL, LOANS, CARDS, POWER, POWERS, KIND_NAME, BASES, drawStreets, drawColumn, readMap, mapOf, area, reach, grip, caught, power, newRaid, live, onMap, unitName, names, owns, has, limits, trapLen, bridgeLen, cls, route, planner, hears, eta, arrivals, copy, advance, evidence, hack, loan, noBlock, block, trap, left, undo, start, drive, rearm, ready, spent, seals, crushed, detour, why, spring, fire, sacrifice, front, loot, step, fall, watch, door, news, tell, halt, contact, total, burned, steps, inDark, newCampaign, offerPicks, closeRaid, pick, coming, raidSeed };
 });

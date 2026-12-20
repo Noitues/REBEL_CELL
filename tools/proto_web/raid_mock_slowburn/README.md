@@ -23,7 +23,7 @@ They are coming and you can't stop them. Make every block cost them time while t
 | TROOPER | none |
 | RAM TRUCK | smashes a roadblock open for all in 2 steps; no alleys; never walks back; FOAM holds it twice as long |
 | BIKE | comes last, 2 blocks a step; JAM and FOAM hold it twice as long |
-| COMMANDER | until you hold it, units within 3 blocks of it shake off any hold after 1 step and never walk back |
+| COMMANDER | while it walks free, units within 3 blocks of it shake off any hold after 1 step and never walk back; free again when your hold ends |
 
 - **Streets.** Each bridge can be raised once (shut 2 steps). One container can be dropped from the motorway: it shuts the street and takes out the first
   unit about to walk it. A trap in the tunnel covers all of it.

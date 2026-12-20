@@ -21338,3 +21338,12 @@ keeping a story still loses to changing it freely.** Spec: MOCKS.md "Mock R roun
 - Fixed after playing it in the browser: the text box no longer covers units, traps, prizes or the exit, and the report says when a caught unit shook the
   trap off because it heard the commander.
 - Designer asked for critics as soon as it was ready: three fresh critics, different streets, not told any plan or earlier score.
+
+### 2026-12-20: three critics on Mock S version 2 (report: `docs/design/raid_breach/CRITICS_S2.md`)
+
+- Fun 6.5 / 6 / 6, mean 6.2 (version 1: 5.9). All three say develop; they expect 7 to 7.5 after one more round.
+- Enemy identity is now the best score (7). Weakest: tension (5), replay (5), clarity (5.3). Shared causes: nothing hurts (HQ 60 is too roomy), one recipe wins on every street, and picks add
+  strength, not style.
+- Fixed at once (faults, not design): RUN now always stops one step before a unit walks out while something could still be used; a trap's "last chance" is told again when the units on it
+  change; the commander's text says the effect returns when the hold ends.
+- Open for the designer, nothing built: one unbroken street run instead of three boards, laid live; a cap on picks; a smaller HQ; burning named things from the campaign.
