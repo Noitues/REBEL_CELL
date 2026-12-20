@@ -21316,3 +21316,12 @@ keeping a story still loses to changing it freely.** Spec: MOCKS.md "Mock R roun
 - Fixed now (Claude): loot boxes covered traps beside the exit and took their clicks; they now stand at the nearest spot to the exit that hides no corner, bridge or container.
 - Open question for the designer: version 2 as suggested there (several fires on the map that the player switches between, new entrances and exits each raid, a pile splits,
   no empty walking, one card a raid). Nothing is built until the playtest notes are in.
+
+### 2026-12-20: Slow Burn (Mock S) playtested by the designer; version 2 approved with changes
+- **Designer rulings:** no fires on the map (the enemy's goal must stay simple to read); new streets each raid, drawn from the seed, so no fixed solution exists and critics are not told
+  one; the enemy does not adapt; less walking: RUN goes on until something is in range or another stop point; at most one card destroyed a raid (the designer never used one).
+- **Designer comments:** the traps and roadblocks could be worked out by playing. Enemy types other than the scout changed no decision: they need more identity. It is unclear how power
+  scales, and burning cards cannot be the only way.
+- **Claude's calls for version 2 (not ruled; the designer judges them by playing):** the corp no longer "learns" the most used trap (that is adapting too). Every special enemy changes a
+  different decision: ram truck, bike, commander. Power comes from three things the campaign already has: trap ranks (weapons), crew skills (operatives) and gear that links traps
+  (implants). A prize is an extra pick. The mock becomes four raids in a row so growth can be felt; the corp grows by raid number only, never with the player's build. Spec: MOCKS.md "Mock S, version 2".

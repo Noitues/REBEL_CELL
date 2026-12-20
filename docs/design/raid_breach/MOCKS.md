@@ -1065,3 +1065,33 @@ in one short line. No forecast of the player's result. No people; tokens for uni
 70-80%; a look-ahead player ends clean in 50-70%; holding fire to bunch beats firing at first contact by 10+ points; no trap type and no bonus
 in over 60% of good raids; a raid is 45-65 steps, with something to decide on at least half of the stops RUN makes.
 **Order:** the designer plays it before any critic. One sentence that explains it, or it goes.
+
+## Mock S, version 2 (2026-12-20)
+Everything in "Mock S: Slow Burn" stays unless changed here. The sentence and the heart rule are the same. After each change ask: is the goal still plain at a glance?
+**Cut:** the corp learning your most used trap; the plaza exception; the HIDDEN TRAPS loan; a card every stage (now one a raid, any stage).
+1. **New streets each raid.** From the seed: the order of the three windows, entry and exit of each (any good pair), and 1-3 streets closed for works (drawn as such). A drawn stage is
+   kept only if the shortest way is 9-13 blocks, at least two really different ways exist, and at least one street feature can matter. The map may be mirrored or turned on screen.
+2. **Less walking.** The column starts 2-4 blocks in. RUN goes on until one of these, and says which, at the spot: a unit comes into a trap's reach (again when the number caught goes up);
+   the leader stands next to something a car fire, jam, bridge or container could shut; last chance before a unit leaves a trap's reach or the scout cuts it; the last stretch begins.
+   It never stops twice for the same thing. STEP stays.
+3. **Enemies, each changes one decision.** Own shape, own drawn way when it differs, one line of rule, and small marks on the traps that do nothing or extra to it. No hidden exceptions.
+   - SCOUT (a clock): as now.
+   - RAM TRUCK (changes where you block): smashes a roadblock in 2 steps and opens it for all; no alleys. Too heavy for FALSE ORDERS. FOAM holds it twice as long.
+   - BIKE (changes what you save): comes last, moves 2 blocks a step and passes everyone. JAM and FOAM throw it: held twice as long.
+   - COMMANDER (changes the order you spring in): while it is free, units within 2 blocks shake off any hold after 1 step and cannot be sent back. Hold the commander and nobody hears it.
+   - TROOPER: plain.
+   Raid 1 has the truck or the bike, from stage 2. Raid 2 both. Raid 3 adds the commander. Raid 4 doubles one of them. Which and when comes from the seed, and is shown before you plan.
+4. **Power: what you bring.** Three kinds, all from the campaign; every one is visible on the map when it acts.
+   - **Trap ranks** (weapons), II for each trap, a change in what it does: JAM also covers the corners beside it; FOAM stays: the next unit to walk in is held too; FALSE ORDERS sends them 5
+     back; CAR FIRE also sends the one at its edge 2 back; BLACKOUT hides for the whole stage and slows 2 steps longer.
+   - **Crew** (operatives), one skill each: one more roadblock; move one roadblock during the raid, once a stage; one sprung trap is ready again, once a stage; packs loot twice as fast.
+   - **Gear** (implants), links between traps, this is where builds come from: a trap that catches 4 or more holds 2 longer; a trap that catches exactly one holds twice as long; a trap
+     sprung within 2 steps of the last works 1 longer; every unit sent back through a shut or burning corner's edge loses 1 more; 3 extra evidence burns when a trap catches 3 or more.
+   Numbers and wording are the builder's; cut any that cannot be said in one line. Broken combinations are welcome.
+   After each raid pick 1 of 3, plus one more pick for every PRIZE packed (that is what a prize is). Between stages the loans stay, offered with the dealt traps in view.
+5. **Four raids in a row.** More evidence and more enemies by raid number only; never by the player's build. The burn gear keeps raids from growing long. Evidence left hurts the HQ: shown as one
+   HQ bar over the four raids, no game over. Start menu: "New campaign", or "Jump to raid 3" with the picks you would have had, chosen in a row. The end shows your kit and each raid's result.
+**Checks (bots, 60 deals a raid number):** no copied plan is possible (200 seeds, count different openings); steps a raid 45-70 in every raid; RUN stops 12-20, under a quarter with nothing worth doing;
+strong player clean 50-70% in raid 1 and in raid 4 with sensible picks; raid 4 with no picks under 15%; at least three different builds (one per kind of gear) 50%+ in raid 4; a player who treats
+truck, bike or commander as a trooper burns 8+ points less; no trap, pick or loan in over 60% of clean raids; springing at the right moment 10+ points over first contact.
+**Order:** the designer plays it before any critic.
