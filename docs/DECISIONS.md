@@ -21292,3 +21292,12 @@ keeping a story still loses to changing it freely.** Spec: MOCKS.md "Mock R roun
 - **Pivot (designer):** a several-stage Royal Revolt 2. Three back-to-back runs. Each stage the player makes a maze path on the actual city streets from the enemy HQ toward the target and lines it with traps to slow the enemy. The enemy always reaches the stage's exit; the question is how long it takes. The last stage ends at the target site, or at our HQ when that is the target. Taking bonuses adds evidence to burn; they last one or several stages, or give better installations or traps. Maps vary: rivers, overpasses, tunnels, plazas, alleys.
 - Design ideas requested before any build; nothing is built yet.
 - Process note (Claude): the critics scored Strike and Fade 6.7 and the designer found it unreadable, so critic scores did not predict his reaction. From here a mock must pass a one-sentence test, and the designer plays a small version before critics run.
+
+### 2026-12-19: Slow Burn (Mock S) approved: "Build it" (designer)
+- The staged street run, with three additions from a list of ideas Gemini gave: grab loot in a stage's last stretch, evidence that comes from how loudly you
+  hacked, and destroying a card from your deck for one huge effect. Movement is step by step, not real time.
+- My other picks stand as approved: roadblocks bend the shortest route (not a drawn path); the same column carries on through all three stages; one bonus
+  of three, or none, before each stage.
+- Gemini's five ideas as whole raids (reverse wheel, trace routing, triage countdown, dead man's switch, scapegoat) are not built.
+- Calls made in the spec (Claude, not ruled on): the first unit to the exit ends a stage, so a trap buys only as much time as the first unit it misses;
+  units share blocks and pass held ones; one step burns one evidence. Spec: MOCKS.md "Mock S".

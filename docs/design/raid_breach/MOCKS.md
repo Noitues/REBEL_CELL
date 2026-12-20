@@ -1027,3 +1027,41 @@ each; (3) 12-16 turns, under 15% of turns with nothing to decide; (4) look-ahead
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.
+
+## Mock S: Slow Burn (`tools/proto_web/raid_mock_slowburn/`) (designer idea, 2026-12-19; replaces Q and R)
+Designer: a several-stage Royal Revolt 2 on the real city streets: shape the enemy's path, line it with traps, slow it down, fall back, three times.
+It always gets through; the question is how long it takes. "Build it" (2026-12-19) with step-by-step movement, loot, evidence from hacking, and the sacrifice.
+**One sentence (shown on screen, and the test of every rule):** they are coming and you can't stop them; bend their route and spring traps, so every
+block costs them time while the evidence burns.
+1. **One currency: steps.** One step = every unit moves one block = 1 evidence burned. Nothing has health. The raid ends when evidence is 0 (you
+   vanish) or the first unit reaches the last exit (what is left hits your HQ). Raids are never won and the site is always lost.
+2. **Three stages, three maps, one column.** River, then tunnel and overpass, then alleys and plaza; the last exit is the site. A stage ends when the
+   first unit reaches its exit. The column carries on as it is: a unit out of action stays out. The force is 5 units in stage 1 (a scout, four
+   troopers), a ram truck joins in stage 2, a commander in stage 3; the joiners are shown from the start.
+3. **Plan.** Place up to 4 roadblocks and 4 traps by clicking streets. The force takes the shortest way left and its route redraws at once, with its
+   length in steps. A roadblock that would seal the map is refused, with the reason. Foot and truck routes are drawn apart when they differ.
+4. **Run, one step at a time.** STEP moves everyone one block; RUN plays on until a unit is in or beside something you can fire. Between steps you may
+   fire any number of traps or street features by clicking them. Each unit's next block is drawn. Undo within the planning; none after a step.
+5. **The heart: a trap buys only as much time as the first unit it misses.** Units share blocks and pass held ones. So bunch them, then spring.
+   Firing when only the scout is there wastes it; waiting too long lets the front walk out.
+6. **Five traps.** JAM: one block, nobody enters or leaves for 2 steps (bunches the column). FOAM: its block and the blocks beside it, hold 3 steps.
+   FALSE ORDERS: everyone on the block walks back 3 blocks. CAR FIRE: closes a street for 4 steps, they go round. BLACKOUT: 2 blocks round,
+   scouts find nothing and everyone moves every second step, for 4 steps.
+7. **Street features,** free, on the map, once each: BRIDGE raise (shut 5 steps), OVERPASS drop a container (the street below is shut for the stage;
+   a unit right under it is out for good). Passive: TUNNEL: a trap inside covers all of it. PLAZA: a trap covers only its own block. ALLEY: foot only.
+8. **Enemies, one trick each.** SCOUT: walks one or two blocks ahead; a trap it ends a step on is found, and gone at the end of the next step unless you fire it.
+   RAM TRUCK: smashes a roadblock (2 steps), and the way is then open to all; no alleys. COMMANDER: units within 2 blocks shake off a hold 1 step sooner.
+   TROOPER: plain.
+9. **The last stretch: burn or loot.** When the front unit is within 5 blocks of the exit, the crew can switch between BURN and LOOT each step. Two prizes
+   lie there (3 and 5 steps); an unfinished one is lost with the stage. Prizes help the next stage or are kept for the campaign.
+10. **Fall back.** What is left behind is lost, except one unfired trap of your choice.
+11. **The corp learns.** The trap type you fired most holds half as long (rounded up) in the next stage. Shown before you plan.
+12. **Loans.** Before each stage take one of three bonuses, or none. Each prints its evidence price and how many stages it lasts (six in all).
+13. **Sacrifice.** Once a stage, destroy one of three cards drawn from your deck for one huge effect. The card is gone for the campaign; the end screen says so.
+14. **Evidence comes from your hacking.** Before the raid pick how the last netruns went: quiet (less evidence), or loud (more evidence, one more prize in hand).
+**Show on the map, not in text:** every decision is made on the streets and changes what they look like. A rule is explained the first time it matters,
+in one short line. No forecast of the player's result. No people; tokens for units. No killing with traps, nothing on the scale of a building.
+**Checks (bots, 60 deals; light, this is a feel test):** empty street about 10-12 steps a stage; roadblocks alone burn 45-55%; a one-step greedy player
+70-80%; a look-ahead player ends clean in 50-70%; holding fire to bunch beats firing at first contact by 10+ points; no trap type and no bonus
+in over 60% of good raids; a raid is 45-65 steps, with something to decide on at least half of the stops RUN makes.
+**Order:** the designer plays it before any critic. One sentence that explains it, or it goes.
