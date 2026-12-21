@@ -21452,3 +21452,11 @@ at 66 perectn, then 75, then 83, then 92 for instance. 3. A. Just have speedily 
 
 Session calls (brief docs/design/raid_breach/BRIEF_S6.md): thresholds are shares BURNED (66 / 75 / 83 / 92 / all); STAY BEHIND, a last choice when they reach the site: the operative burns a bit more and is lost for good; six kinds of site to start with;
 about ten new upgrades, carry 4; traps by hand or by themselves is a switch in the page so the designer can compare by feel, by hand is the default and is tuned first.
+
+### 2026-12-21: Slow Burn version 6 built, critics started
+- `tools/proto_web/raid_mock_slowburn6/`, https://claude.ai/artifact/1qQsnzKL6pfjNZVWMp2Q23. Version 5 stays playable. Designer: "run the critics on version 6 once it's ready".
+- Calls of the build: HQ starts at 34, not 30 (at 30 the plain bot lost 78% of campaigns); staying behind burns 6 more, never pays anything, and is only asked when it changes the band; two upgrades added (LAST MINUTE, CRANE); RADIO MAST gives a trap only for the DMZ;
+  raid 1's streets are picked so that they teach the pile-up; at most 5 gates; with one operative or none a netrun always offers a recruit.
+- Bots, seeds 1-60 / fresh 61-120: placing nothing loses the campaign 98 / 100%, plain 57 / 38%, careful 2 / 0% (7.0 HQ lost); normal raids clean 69 / 70%, hard 0.67 / 0.50 of that and 3.4 / 3.3 times the HQ; hard raids take an operative from a careful bot in 14.7 / 8.8%.
+  Missed on one seed set each: hard clean rate, always hard against always normal (4.3 HQ apart), staying behind (neutral, rarely rescues), the best kind of site (4.2 HQ a campaign, limit 3).
+- Traps by hand: the plain bot lets 0.65 good moments pass a raid, RUN had not named 0.14 of them; so no need to switch to traps that spring by themselves. The switch is in the page for the designer's own comparison.
