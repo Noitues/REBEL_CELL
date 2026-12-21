@@ -5,7 +5,7 @@
   const { CITY, HOUSES, LOTS, FAR, YOURS, DMZ, CORP, links, far, rng, deal } = G;
   const LEVERS = Object.assign(G.LEVERS, {
     // what a raid is made of
-    EVIDENCE: [14, 23, 30, 34], HARD_EVIDENCE: [0, 4, 5, 5], PER_CORP: 2, TROOPERS: [3, 4, 4, 3], RAIDS: 4, DUE: [9, 3],
+    EVIDENCE: [14, 23, 34, 42], HARD_EVIDENCE: [0, 1, 1, 1], PER_CORP: 2, TROOPERS: [3, 4, 4, 3], RAIDS: 4, DUE: [9, 3],
     // what it costs: the share burned at each band, the HQ below and in each of them (NORMAL, HARD); what all burned pays
     BANDS: [0.66, 0.75, 0.83, 0.92], COST: [[8, 6, 4, 2, 1], [12, 9, 6, 4, 2]], BACK: 2, LAST_PAY: 1, STAY: 6,
     HQ: 34, NETRUN: 3, MAX_PICKS: 4, ROADBLOCKS: 2, HOLD: 3, CREW: 3, CREW_MAX: 4, RECRUIT: 0.5, HOLDER_BLOCKS: 1, OUTSIDE: 2, SCAVENGE: 1, DRIVES: 1, JUMP_PICKS: 2, LESSON: [4, 2], LESSON_TRIES: 24,
@@ -150,7 +150,7 @@
     const S = s.sites; s.drops += S.FREIGHT || 0; s.again = S.POWER || 0; s.radio = S.RADIO || 0; if (S.MARKET) { const mine = new Set([].concat(...held.filter(d => world.districts[d].kind === 'MARKET').map(d => [].concat(...world.districts[d].lots.map(k => LOTS[k].streets))))); s.market = { left: S.MARKET, streets: m.edges.filter(e => mine.has(e.city) && m.lane[e.i] === YOURS).map(e => e.i), free: [] }; }
     // what stands from earlier raids, as long as it leaves them a way through
     o.standing.blocks.forEach(e => { const k = m.edges.findIndex(x => x.city === e); if (k >= 0 && !noBlock(s, k)) s.blocks = s.blocks.concat(k).sort((a, b) => a - b); }); o.standing.traps.forEach(x => { const n = m.nodes.findIndex(y => y.city === x.n); if (n >= 0 && n !== m.exit && ahead(s, n)) s.traps = s.traps.concat({ n, kind: x.kind, found: false, cool: 0 }).sort(byCorner); });
-    s.old = { blocks: s.blocks.slice(), traps: s.traps.map(t => t.n) }; supply(s); s.stock.blocks += L.GARAGE * (S.GARAGE || 0); if (o.who) guard(s, o.who); return s;
+    s.old = { blocks: s.blocks.slice(), traps: s.traps.map(t => t.n) }; supply(s); s.stock.blocks += L.GARAGE * (S.GARAGE || 0); if (o.who) guard(s, o.who); else if (!s.crew.length) s.phase = 'plan'; /* nobody left to hold it */ return s;
   }
   /** The kinds of site among the districts held, SITE_MOST of each at most. */
   function sitesOf(world, held) { const o = {}; held.forEach(d => { const k = world.districts[d].kind; if (k) o[k] = Math.min(LEVERS.SITE_MOST, (o[k] || 0) + 1); }); return o; }
@@ -307,7 +307,7 @@
    */
   function fate(s, left) {
     const band = bandOf(s, left), last = s.raid >= LEVERS.RAIDS - 1, up = band === 5 ? s.hard ? 2 : 1 : band === 4 && s.hard ? 1 : 0;
-    return { band, cost: band === 5 ? 0 : LEVERS.COST[s.hard ? 1 : 0][band], up: last ? 0 : up, back: (s.hard && band === 5 ? LEVERS.BACK : 0) + (last ? up * LEVERS.LAST_PAY : 0), drop: band === 1 && s.hard && !last && s.power.length ? 1 : 0, gone: band === 0 && s.hard };
+    return { band, cost: band === 5 ? 0 : LEVERS.COST[s.hard ? 1 : 0][band], up: last ? 0 : up, back: (s.hard && band === 5 ? LEVERS.BACK : 0) + (last ? up * LEVERS.LAST_PAY : 0), drop: band === 1 && s.hard && !last && s.power.length ? 1 : 0, gone: band === 0 && s.hard && (!!s.who || s.crew.length > 0) };
   }
   /** The evidence bar, from nothing left to everything: [{from, to: how much is left, share: burned, cost, say: what else}], the first for all burned. */
   function zones(s) {
@@ -609,7 +609,7 @@
   function offerRuns(c) {
     const L = LEVERS, r = rng(c.seed * 59 + c.raid * 23 + 11), w = G.worldOf(c.seed); c.base = G.drawBase(w, c.held, c.open, raidSeed(c.seed, c.raid), c.next, true);
     const l = c.base.runs.map(d => { const wins = G.wins(w, c.held, c.open, d), size = n => n.reduce((a, i) => a + w.districts[i].size, 0); return { d, wins, size: size(wins), back: size(wins.slice(1)), kind: w.districts[d].kind, hard: false, power: null, recruit: null }; }), rich = l.slice().sort((a, b) => b.size - a.size || a.d - b.d); rich.forEach((q, i) => { q.hard = i === 0 && l.length > 1 || i > 0 && i < rich.length - 1 && r() < 0.5; });
-    const free = L.CREW_MAX - c.crew.length, some = free > 0 && r() < L.RECRUIT ? l[Math.floor(r() * l.length)] : null; if (some) some.recruit = { sign: signOf(c.seed, c.signs), kind: deal(CLASSES, 1, r)[0] };
+    const free = L.CREW_MAX - c.crew.length, some = free > 0 && (r() < L.RECRUIT || c.crew.length < 2) ? l[Math.floor(r() * l.length)] : null; if (some) some.recruit = { sign: signOf(c.seed, c.signs), kind: deal(CLASSES, 1, r)[0] };
     const ups = deal(POWERS.filter(k => !c.power.includes(k) && useful(k, c.crew, c.power)), l.length, r).sort((a, b) => WORTH.indexOf(a) - WORTH.indexOf(b)); rich.slice().sort((a, b) => b.hard - a.hard).filter(q => !q.recruit).forEach(q => { q.power = ups.shift() || null; }); c.runs = l;
   }
   /** What a netrun changes on the map and in the crew; with power false not its upgrade. */
@@ -633,7 +633,8 @@
     c.results.push(Object.assign({ raid: c.raid, hard: s.hard, net: 0, steps: s.steps, who: s.who, kind: s.skill, took: lost, site: t, brought: siteKind(c, t), held: blocksHeld(c) }, f)); c.gone = s.gone.slice(); c.raid++; c.gains = f.up; c.net = 0; c.base = null;
     if (c.raid >= LEVERS.RAIDS || c.hq <= 0) { c.gains = 0; c.phase = 'end'; return ''; } c.next = targetOf(c); if (c.gains > 0) { c.phase = 'gain'; offerPicks(c); if (c.offer.length) return ''; } toMap(c); return '';
   }
-  function toMap(c) { c.offer = []; c.gains = 0; c.phase = 'map'; offerRuns(c); }
+  /** With no district left that fits a netrun the next raid simply comes. */
+  function toMap(c) { c.offer = []; c.gains = 0; c.phase = 'map'; offerRuns(c); if (!c.runs.length) openRaid(c); }
   /** Adds an upgrade; with MAX_PICKS in hand it replaces drop. Returns why not, or ''. */
   function gain(c, k, drop) { if (c.power.length >= LEVERS.MAX_PICKS) { if (!c.power.includes(drop)) return 'You carry ' + LEVERS.MAX_PICKS + '. Choose the one it replaces.'; c.power = c.power.map(x => x === drop ? k : x); } else c.power = c.power.concat(k); return ''; }
   /** Takes upgrade k, paid by a raid. No k: keep what you have. */

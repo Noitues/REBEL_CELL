@@ -128,7 +128,7 @@
         // three netruns: one whose ground lies on their way, the rest from the seed
         const ok = then.filter(q => q.ground.corners[from] === CORP && lead.every(n => q.ground.corners[n] === CORP)), plus = Math.min(...ok.map(q => own(main.ns, q.ground))), gain = q => own(main.ns, q.ground) - plus, pool = deal(ok, ok.length, r).sort((x, y) => odd(x) - odd(y)), runs = [], add = q => { if (q && !runs.includes(q) && runs.length < L.OFFERS && fits(q.ground)) runs.push(q); };
         const on = pool.filter(q => gain(q) >= L.ON_WAY[0] - Math.max(0, loose - 9) && gain(q) <= L.ON_WAY[1] + loose); if (!on.length && loose < 9) { no('none on the way'); continue; } on.some(q => { add(q); return runs.length; }); if (!runs.length && loose < 9) { no('that one'); continue; }
-        pool.filter(q => gain(q) <= 1).some(q => { const n = runs.length; add(q); return runs.length > n; }); pool.forEach(add); if (runs.length < Math.min(L.OFFERS, near.length) && loose < 30) { no('offers'); continue; }
+        pool.filter(q => gain(q) <= 1).some(q => { const n = runs.length; add(q); return runs.length > n; }); pool.forEach(add); if (runs.length < Math.min(L.OFFERS, near.length) && loose < (runs.length ? 30 : 44)) { no('offers'); continue; }
         return Object.assign(base, { runs: runs.map(q => q.d).sort((a, b) => a - b), tries: why });
       }
       if (loose > 45) throw new Error('no streets: seed ' + seed + ', held ' + held.join() + ', target ' + target + ', ' + JSON.stringify(why));
