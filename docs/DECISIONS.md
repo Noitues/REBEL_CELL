@@ -21382,3 +21382,17 @@ Brief: `docs/design/raid_breach/BRIEF_S3.md`. New folder `tools/proto_web/raid_m
 - Session calls: the log holds the campaign number and every move, also refused ones, with seconds since the start. The rules are
   deterministic, so that is the whole game, and `node log.js <game.json>` reads it back in words. It is saved to the shared page's own
   storage about 3 seconds after a move. A line under the campaign number says whether it saves. No rule of the raid changed.
+
+### 2026-12-20: Designer playtest of Slow Burn version 3, territory direction
+Designer's feedback, played before the game log existed:
+1. Raid 1 was easy; they forgot to place roadblocks at all and it did not matter.
+2. So many streets that roadblocks do not do much. Their aim was one common path to funnel everyone; it did not always work, "which I guess is good".
+3. In later raids the city is too big to see paths, routes and laid traps at once; constant panning. Wants it generally on one screen.
+4. In later raids they ignored the early rounds and stacked roadblocks until the funnel and traps stood. Not sure about pop-up enemies between rounds.
+5. Overall "satisfying, if not a touch overwhelming": no optimal choice, spacing and counter units keep any one trap from leading; the city's size works.
+   **Direction: territory boundaries.** A few traps and roadblocks may go outside our territory, the rest must be inside.
+6. **Direction: territory shifts with the netruns the player chooses**, tracked like ownership in a space 4X game.
+7. Asked which critics' suggestions are still open and what scales on each side.
+
+Session proposal, NOT ruled: version 4 fits one territory on one screen; the streets that cross the border are the gates; later units are announced, never a surprise;
+a netrun win adds its site's blocks, a raid takes blocks away (this would also be the lasting "scars" still owed). Waiting for the designer's answers.
