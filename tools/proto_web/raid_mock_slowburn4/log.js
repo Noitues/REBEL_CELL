@@ -1,8 +1,8 @@
-// The game log of Mock S, version 3. In the page it notes every move and saves each game to the page's own storage (games/<id>).
+// The game log of Mock S, version 4. In the page it notes every move and saves each game to the page's own storage (games/<id>).
 // The sim is deterministic, so seed + moves is the whole game. Read one back: node log.js <game.json> (one stored document, as JSON).
 'use strict';
 (function (root) {
-  const BUILD = '3.1', MOVES = ['hack', 'loan', 'block', 'trap', 'undo', 'start', 'step', 'fire', 'drive', 'rearm', 'sacrifice', 'loot'], WAIT = 3000;
+  const BUILD = '4.0', MOVES = ['stake', 'block', 'trap', 'undo', 'start', 'step', 'fire', 'drive', 'rearm', 'sacrifice'], WHOLE = ['closeRaid', 'pick', 'run'], WAIT = 3000;
   const errOf = r => typeof r === 'string' ? r : r && r.err || '';
 
   /** Wraps the moves of S, so that those of the running game are noted. on(game) is called after each. */
@@ -11,18 +11,18 @@
     const note = (name, args, r) => {
       const q = log.game, last = q.moves[q.moves.length - 1], why = errOf(r), t = Math.round((now() - t0) / 1000);
       if (name === 'step' && last && last.m === 'step') { last.n++; last.t = t; } else { const e = { m: name, t }; if (name === 'step') e.n = 1; if (args.length) e.a = args; if (why) e.no = why; q.moves.push(e); }
-      q.hq = c.hq; q.raid = c.raid + 1; q.phase = c.phase; q.power = c.power.slice(); q.results = c.results.map(x => Object.assign({}, x)); on(q);
+      q.hq = c.hq; q.raid = c.raid + 1; q.phase = c.phase; q.power = c.power.slice(); q.held = S.blocksHeld(c); q.crew = c.crew.slice(); q.results = c.results.map(x => Object.assign({}, x)); on(q);
     };
     const start = S.newCampaign; S.newCampaign = (seed, jump) => { c = start(seed, jump); t0 = now(); log.game = { build: BUILD, seed, jump: !!jump, moves: [] }; return c; };
     MOVES.forEach(name => { const f = S[name]; S[name] = (s, ...a) => { const mine = c && s === c.s && c.phase === 'raid', r = f(s, ...a); if (mine) note(name, a, r); return r; }; });
-    ['closeRaid', 'pick'].forEach(name => { const f = S[name]; S[name] = (q, ...a) => { const r = f(q, ...a); if (q === c) note(name, a.map(x => x === undefined ? null : x), r); return r; }; });
+    WHOLE.forEach(name => { const f = S[name]; S[name] = (q, ...a) => { const r = f(q, ...a); if (q === c) note(name, a.map(x => x === undefined ? null : x), r); return r; }; });
     return log;
   }
 
   /** Plays a logged game again. each(move, campaign, raid state before, result) is called after every move. */
   function replay(S, game, each) {
     const c = S.newCampaign(game.seed, game.jump);
-    game.moves.forEach(e => { for (let i = 0; i < (e.n || 1); i++) { const s = c.s, whole = e.m === 'closeRaid' || e.m === 'pick', r = S[e.m](whole ? c : s, ...(e.a || [])); if (each) each(e, c, s, r, i); } });
+    game.moves.forEach(e => { for (let i = 0; i < (e.n || 1); i++) { const s = c.s, whole = WHOLE.includes(e.m), r = S[e.m](whole ? c : s, ...(e.a || [])); if (each) each(e, c, s, r, i); } });
     return c;
   }
 
@@ -30,12 +30,12 @@
   function tell(S, game) {
     const out = ['Campaign ' + game.seed + (game.jump ? ' from raid 3' : '') + ', build ' + game.build]; let ran = 0, from = 0;
     const id = (s, n) => S.mapOf(s).nodes[n].id, street = (s, e) => { const q = S.mapOf(s).edges[e]; return id(s, q.a) + '-' + id(s, q.b) + ' (' + q.kind + ')'; };
-    const c = replay(S, game, (e, k, s, r, i) => {
+    const where = (s, z) => z === S.DMZ ? ' in the DMZ' : ''; const c = replay(S, game, (e, k, s, r, i) => {
       const a = e.a || [], say = t => out.push('  ' + e.t + 's ' + t + (e.no ? '  REFUSED: ' + e.no : ''));
       if (e.m === 'step') { if (!i) { ran = 0; from = s.ev; } ran++; if (ran === e.n || s.phase === 'done') say('ran ' + ran + ' steps, evidence ' + from + ' to ' + s.ev + (s.phase === 'plan' ? ', round ' + (s.round + 1) : s.phase === 'done' ? ', raid over' : '')); return; }
       if (e.m === 'fire') say('sprang ' + (a[0].trap !== undefined ? 'the trap at ' + id(s, a[0].trap) : S.mapOf(s).features[a[0].feature].type + ' ' + street(s, S.mapOf(s).features[a[0].feature].edges[0])) + (r.line ? ': ' + r.line : ''));
-      else if (e.m === 'block') say('roadblock ' + street(s, a[0])); else if (e.m === 'trap') say(a[1] + ' at ' + id(s, a[0])); else if (e.m === 'drive') say('moved roadblock ' + street(s, a[0]) + ' to ' + street(s, a[1])); else if (e.m === 'rearm') say('rearmed ' + id(s, a[0]));
-      else if (e.m === 'closeRaid') { const q = k.results[k.results.length - 1]; out.push('RAID ' + (q.raid + 1) + ': ' + q.left + ' evidence left, ' + q.cost + ' HQ, netruns ' + q.net + ', prizes ' + q.prizes + ', HQ now ' + k.hq); } else say(e.m + (a.length ? ' ' + a.filter(x => x !== null).join(' for ') : ''));
+      else if (e.m === 'stake') say((a[0] || 'nobody') + ' holds the site' + (a[0] ? ', promise: ' + S.promiseSay(S.LEVERS.PROMISE[a[1]]) : '')); else if (e.m === 'block') say((s.phase === 'run' ? 'held back until now: ' : '') + 'roadblock ' + street(s, a[0]) + where(s, S.mapOf(s).lane[a[0]])); else if (e.m === 'trap') say((s.phase === 'run' ? 'held back until now: ' : '') + a[1] + ' at ' + id(s, a[0]) + where(s, S.mapOf(s).zone[a[0]])); else if (e.m === 'drive') say('moved roadblock ' + street(s, a[0]) + ' to ' + street(s, a[1])); else if (e.m === 'rearm') say('rearmed ' + id(s, a[0]));
+      else if (e.m === 'closeRaid') { const q = k.results[k.results.length - 1]; out.push('RAID ' + (q.raid + 1) + ': ' + q.left + ' evidence left, ' + q.cost + ' HQ, ' + (q.who ? q.who + (q.kept ? ' out' : ' lost') + ', ' : '') + q.held + ' blocks held, HQ now ' + k.hq); } else if (e.m === 'run') say('netrun ' + 'ABC'[a[0]] + ': ' + S.blocksHeld(k) + ' blocks held, cost ' + k.net + ' HQ'); else say(e.m + (a.length ? ' ' + a.filter(x => x !== null).join(' for ') : ''));
     });
     out.push('Now: ' + (c.phase === 'end' ? 'campaign over' : 'raid ' + (c.raid + 1) + ', ' + (c.phase === 'raid' ? c.s.phase : c.phase)) + ', HQ ' + c.hq + ', picks ' + (c.power.join(' ') || 'none')); return out;
   }
@@ -43,7 +43,7 @@
   /** The page: saves the running game a little after each move, one write at a time. show(text) tells the player. */
   function keep(S, show) {
     let db = null, busy = false, timer = 0, failed = 0; const queue = new Map(), ids = new WeakMap();
-    const pack = q => ({ build: q.build, seed: q.seed, jump: q.jump, at: q.at, saved: new Date().toISOString(), raid: q.raid, phase: q.phase, hq: q.hq, power: q.power, results: q.results, count: q.moves.length, moves: JSON.stringify(q.moves) });
+    const pack = q => ({ build: q.build, seed: q.seed, jump: q.jump, at: q.at, saved: new Date().toISOString(), raid: q.raid, phase: q.phase, hq: q.hq, held: q.held, crew: q.crew, power: q.power, results: q.results, count: q.moves.length, moves: JSON.stringify(q.moves) });
     const save = () => {
       timer = 0; if (!db || busy || !queue.size) return; const [id, q] = queue.entries().next().value; queue.delete(id); busy = true;
       db.doc('games/' + id).set(pack(q)).then(() => { failed = 0; show('Game log: saved'); }, () => { failed++; if (!queue.has(id)) queue.set(id, q); show('Game log: not saved, trying again'); }).then(() => { busy = false; if (queue.size) later(); });

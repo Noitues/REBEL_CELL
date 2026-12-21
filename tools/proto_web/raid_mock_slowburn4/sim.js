@@ -4,9 +4,9 @@
   'use strict';
   const { CITY, HOUSES, LOTS, FAR, YOURS, DMZ, CORP, links, far, rng, deal } = G;
   const LEVERS = Object.assign(G.LEVERS, {
-    EVIDENCE: [22, 30, 35, 34], HQ: 30, PER_HQ: 2, MOST_HQ: 7, NETRUN: 3, RAIDS: 4, MAX_PICKS: 5, TROOPERS: [4, 5, 5, 6], ROADBLOCKS: 2, TRAPS: 2, HOLD: 3, KIT: 3, KIT_MAX: 2, KINDS_A_RAID: 4,
+    EVIDENCE: [21, 29, 33, 34], HQ: 30, PER_HQ: 2, MOST_HQ: 7, NETRUN: 3, RAIDS: 4, MAX_PICKS: 5, TROOPERS: [4, 5, 5, 6], ROADBLOCKS: 2, TRAPS: 2, HOLD: 3, KIT: 3, KIT_MAX: 2, KINDS_A_RAID: 4,
     OUTSIDE: 2, SCAVENGE: 1, BRINGS: 1, LAST_PAY: 1, DRIVES: 2, SMASH: 2, CUT: 3, COMMAND: 3, BRIDGE: 2, GAP: [0, 1, 2], AHEAD: 2, LOTS: [10, 28], OFFERS: 3,
-    PROMISE: [{ id: 'SAFE', need: null, pay: 0 }, { id: 'FEW', need: 5, pay: 1 }, { id: 'ALL', need: 0, pay: 2 }],
+    PROMISE: [{ id: 'SAFE', need: null, pay: 0 }, { id: 'FEW', need: 7, pay: 1 }, { id: 'ALL', need: 0, pay: 2 }],
     LEN: { JAM: 2, FOAM: 3, ORDERS: 3, FIRE: 3, DARK: 3 }, REACHES: { JAM: 0, FOAM: 1, ORDERS: 0, FIRE: 0, DARK: 2 }, CARD_HOLD: 3, CARD_BACK: 3, CARD_FAST: 5,
     ORDERS2: 3, FIRE2: 4, DARK2: 1, TWICE: 2, CROWD: 4, CROWD_LEN: 1, CHAIN: 4, CHAIN_LEN: 1, NOWAY: 4, FURNACE: 6, FURNACE_EV: 1, JUMP_PICKS: 2, BUNCH: 3
   });
@@ -267,7 +267,7 @@
   /** DRIVER: puts roadblock e on street to, once a round, while they walk; as far ahead of them as any other. */
   function drive(s, e, to) {
     if (s.phase !== 'run' || !has(s, 'DRIVER')) return 'Roadblocks stay put once they walk.'; if (s.moved >= LEVERS.DRIVES) return 'Your driver has moved ' + LEVERS.DRIVES + ' this round.'; if (!s.blocks.includes(e)) return 'No roadblock here.'; if (s.blocks.includes(to)) return 'There is a roadblock here.';
-    const was = s.blocks, q = mapOf(s).edges[to], late = !q || !ahead(s, q.a) || !ahead(s, q.b); s.blocks = was.filter(x => x !== e); const no = q && late ? LATE : noNewBlock(s, to); if (no) { s.blocks = was; return no; } s.blocks = s.blocks.concat(to).sort((a, b) => a - b); s.units.forEach(u => { if (u.smash && u.smash.e === e) u.smash = null; }); if (mapOf(s).lane[to] !== YOURS) s.outside++; s.moved++; return '';
+    const was = s.blocks, q = mapOf(s).edges[to], late = !q || !ahead(s, q.a) || !ahead(s, q.b); const out = mapOf(s).lane[e] !== YOURS && s.outside > 0 ? 1 : 0; s.blocks = was.filter(x => x !== e); s.outside -= out; const no = q && late ? LATE : noNewBlock(s, to); if (no) { s.blocks = was; s.outside += out; return no; } s.blocks = s.blocks.concat(to).sort((a, b) => a - b); s.units.forEach(u => { if (u.smash && u.smash.e === e) u.smash = null; }); if (mapOf(s).lane[to] !== YOURS) s.outside++; s.moved++; return '';
   }
   /** TINKER: makes the sprung trap on corner n ready again, once a round. */
   function rearm(s, n) {
