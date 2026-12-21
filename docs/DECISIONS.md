@@ -21409,3 +21409,11 @@ a netrun win adds its site's blocks, a raid takes blocks away (this would also b
 Session calls (brief docs/design/raid_breach/BRIEF_S4.md): the whole raid on one screen, 16 to 24 blocks; pieces in lost ground do not come back; three promises
 (out whatever happens / 8 or less left / all burned) paying 0, 1 or 2 upgrades; four operatives with one skill each, lost for the campaign on a failed promise; netrun choices carry
 ground and an upgrade together; loans, prizes and PACKER cut to make it less overwhelming; a cap on held supplies against stacking; pressure rises every raid.
+
+### 2026-12-20: Slow Burn version 4 built, critics started
+- `tools/proto_web/raid_mock_slowburn4/`, https://claude.ai/artifact/642bhcwQ8m4dY1h4WWdMwh. Version 3 stays playable at its own link. Designer: "run the critics on version 4 once it's ready".
+- Calls of the build: a district is the blocks nearest one site and the DMZ every block touching yours; evidence 21 / 29 / 33 / 34 by raid plus the blocks they walk before the border, so own
+  blocks on their way burn for free; 3 of each piece in hand at most; a raid costs 7 HQ at most; the middle promise is 7 or less left; after raid 4 a kept promise gives back 1 HQ per upgrade;
+  pieces on ground you keep stand next raid; DRIVER and SCAVENGER also bring pieces.
+- Bots, fresh seeds 61-120: plain 18.6 HQ, careful 5.0, dearest raid 45% of the loss, raid 1 without roadblocks 3.0, three roadblocks buy 3.6 steps. Missed: most used upgrade 83% (limit 80),
+  promising nothing best in 13.8% (15). Weak: more ground saves a careful bot nothing (3 or 5 sites cost the same); "all burned" is best in over 60% of raids.
