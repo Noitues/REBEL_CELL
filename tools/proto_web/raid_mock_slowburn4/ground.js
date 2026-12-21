@@ -4,7 +4,7 @@
   'use strict';
   const LEVERS = {
     SPACE: [1050, 1250], EDGE: 1500, REACH: 3200, HOME: 3, DMZ: 0, SITE_NEAR: 120, SITE_SIZE: [350, 4000], BIG: 300000,
-    WAY: [16, 24], OUT: [4, 7], LEAD: [1, 3], INSIDE: 10, SLACK: 6, WORKS: [2, 5], OTHER_WAY: 4, SHARED: 0.5, ROUNDS: 3, GATES: [3, 7], GATE_FAR: 3, JOIN_BACK: [0, 6], VIEW: [2750, 2600], MARGIN: 110, APART: 74
+    WAY: [16, 24], OUT: [4, 7], LEAD: [1, 3], DEPTH: [3, 0.15], INSIDE: [7, 16], SLACK: 6, WORKS: [2, 5], OTHER_WAY: 4, SHARED: 0.5, ROUNDS: 3, GATES: [3, 7], MORE_GATES: 20, GATE_FAR: 3, JOIN_BACK: [0, 6], VIEW: [2750, 2600], MARGIN: 110, APART: 74
   };
   const FAR = 999, YOURS = 2, DMZ = 1, CORP = 0;
   const CITY = { nodes: [], edges: RAW.edges.map((e, i) => ({ i, a: e[0], b: e[1], kind: RAW.kinds[e[2]], mark: e[3] || null, via: e.slice(4) })), buildings: RAW.buildings, river: RAW.river, decks: RAW.decks };
@@ -82,22 +82,23 @@
   }
   /** Which held site they raid: any but your HQ, more often one with a long border. */
   function drawSite(world, held, seed) { const g = groundOf(world, held), r = rng(seed * 101 + 19), w = held.map(d => 1 + world.districts[d].lots.filter(k => LOTS[k].next.some(o => g.lots[o] !== YOURS)).length); let v = r() * w.reduce((a, b) => a + b, 0); return held[Math.max(0, w.findIndex(x => (v -= x) < 0))]; }
+  // The more ground you hold, the longer its border and the more gates (one more for every MORE_GATES blocks, at most two), and the more of it lies between their start and your site: the way through it is about DEPTH[0] + DEPTH[1] times your blocks.
   /**
    * The streets of one raid, all numbers in the whole city: {target: district, house, site, entry, lead: corners already walked, way: blocks to walk, out: how many of them lie before your border,
    * lines: how far from the site the rounds end, gates: streets that cross your border in reach, joins: corners outside two other gates, works}. Drawn again until all of it fits; loose counts how often a rule had to give.
    */
   function drawStreets(world, held, seed, aim) {
     const L = LEVERS, A = CITY.adj, target = aim === undefined ? drawSite(world, held, seed) : aim, at = world.districts[target], ground = groundOf(world, held), r = rng(seed * 97 + 13), mine = []; ground.corners.forEach((v, n) => { if (v === YOURS) mine.push(n); });
-    const site = at.site, off = far(A, mine, null, L.OUT[1] + 1), d0 = far(A, site, null, L.WAY[1] + 1), why = {}, no = k => { why[k] = (why[k] || 0) + 1; };
+    const site = at.site, off = far(A, mine, null, L.OUT[1] + 1), d0 = far(A, site, null, L.WAY[1] + 1), deep = Math.max(L.INSIDE[0], Math.min(L.INSIDE[1], Math.round(L.DEPTH[0] + L.DEPTH[1] * ground.count))), wide = Math.max(0, Math.min(2, Math.floor((ground.count - 30) / L.MORE_GATES))), why = {}, no = k => { why[k] = (why[k] || 0) + 1; };
     for (let loose = 0; ; loose++) {
-      const starts = []; d0.forEach((v, n) => { if (ground.corners[n] === CORP && v >= L.WAY[0] - loose && v <= L.WAY[1] && off[n] >= L.OUT[0] - loose && off[n] <= L.OUT[1]) starts.push(n); });
+      const starts = []; d0.forEach((v, n) => { if (ground.corners[n] === CORP && v >= Math.min(L.WAY[0], deep + L.OUT[0]) - loose && v <= L.WAY[1] && off[n] >= L.OUT[0] - loose && off[n] <= L.OUT[1]) starts.push(n); });
       for (const from of deal(starts, starts.length, r)) {
         const near = d0[from], b0 = far(A, from, null, near + L.SLACK + 1), plain = CITY.edges.filter(e => ['street', 'avenue', 'alley'].includes(e.kind) && Math.min(b0[e.a] + d0[e.b], b0[e.b] + d0[e.a]) + 1 <= near + 5).map(e => e.i), works = deal(plain, between(L.WORKS, r), r).sort((x, y) => x - y), shut = new Set(works);
-        const adj = A.map(l => l.filter(q => !shut.has(q.e))), d = far(adj, site), way = d[from]; if (way > L.WAY[1]) { no('works'); continue; } const main = down(adj, d, from, site), inside = main.ns.filter(n => ground.corners[n] === YOURS).length - 1; if (inside < L.INSIDE - loose) { no('inside'); continue; }
+        const adj = A.map(l => l.filter(q => !shut.has(q.e))), d = far(adj, site), way = d[from]; if (way > L.WAY[1]) { no('works'); continue; } const main = down(adj, d, from, site), inside = main.ns.filter(n => ground.corners[n] === YOURS).length - 1; if (Math.abs(inside - deep) > 1 + loose) { no('inside'); continue; }
         if (far(adj, site, e => CITY.edges[e].kind === 'alley')[from] > way + L.OTHER_WAY + loose) { no('truck'); continue; } const back = far(adj, from);
         // the raid plays on one screen: the way in the middle, and every street round it that fits; corners have to be far enough apart to be told from one another
         const box = [0, 1].map(k => { const l = main.ns.map(n => CITY.nodes[n][k]), a = Math.min(...l), b = Math.max(...l), c = (a + b) / 2; return b - a > L.VIEW[k] - 2 * L.MARGIN && loose < 14 ? null : [c - L.VIEW[k] / 2, c + L.VIEW[k] / 2]; }); if (box.includes(null)) { no('view'); continue; } const reach = []; d.forEach((v, n) => { const p = CITY.nodes[n]; if (v + back[n] <= way + L.SLACK && p[0] >= box[0][0] && p[0] <= box[0][1] && p[1] >= box[1][0] && p[1] <= box[1][1]) reach.push(n); }); if (!loose && reach.some((n, i) => reach.slice(0, i).some(o => Math.hypot(CITY.nodes[n][0] - CITY.nodes[o][0], CITY.nodes[n][1] - CITY.nodes[o][1]) < L.APART))) { no('apart'); continue; }
-        const gates = CITY.edges.filter(e => !shut.has(e.i) && (ground.corners[e.a] === YOURS) !== (ground.corners[e.b] === YOURS)).map(e => { const o = ground.corners[e.a] === YOURS ? e.b : e.a; return { e: e.i, out: o, in: o === e.a ? e.b : e.a }; }).filter(q => reach.includes(q.out) && reach.includes(q.in) && back[q.out] + 1 + d[q.in] <= way + L.GATE_FAR); if (gates.length < L.GATES[0] - (loose > 7 ? 1 : 0) || gates.length > L.GATES[1] + Math.max(0, loose - 7)) { no('gates'); continue; }
+        const gates = CITY.edges.filter(e => !shut.has(e.i) && (ground.corners[e.a] === YOURS) !== (ground.corners[e.b] === YOURS)).map(e => { const o = ground.corners[e.a] === YOURS ? e.b : e.a; return { e: e.i, out: o, in: o === e.a ? e.b : e.a }; }).filter(q => reach.includes(q.out) && reach.includes(q.in) && back[q.out] + 1 + d[q.in] <= way + L.GATE_FAR); if (gates.length < Math.max(L.GATES[0], L.GATES[0] + wide - loose) - (loose > 7 ? 1 : 0) || gates.length > Math.min(L.GATES[1], L.GATES[1] - 2 + wide + loose) + Math.max(0, loose - 7)) { no('gates'); continue; }
         const lines = []; for (let k = 1; k < L.ROUNDS; k++) lines.push(Math.round(way * (L.ROUNDS - k) / L.ROUNDS)); const cuts = [way].concat(lines, 0);
         if (!cuts.slice(1).every((c, k) => { const a = main.ns[way - cuts[k]], b = main.ns[way - c], len = cuts[k] - c, q = second(adj, main.es.slice(way - cuts[k], way - c), a, b); return q.len <= len + L.OTHER_WAY + loose && q.same <= (L.SHARED + 0.1 * loose) * len; })) { no('second'); continue; }
         // later units come through a gate the first ones do not use, never the same one twice

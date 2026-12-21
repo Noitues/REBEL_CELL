@@ -4,11 +4,11 @@
   'use strict';
   const { CITY, HOUSES, LOTS, FAR, YOURS, DMZ, CORP, links, far, rng, deal } = G;
   const LEVERS = Object.assign(G.LEVERS, {
-    EVIDENCE: [21, 24, 28, 32], HQ: 30, PER_HQ: 2, MOST_HQ: 10, NETRUN: 3, RAIDS: 4, MAX_PICKS: 5, TROOPERS: [3, 3, 4, 4], ROADBLOCKS: 2, TRAPS: 2, HOLD: 4, KIT: 3, KIT_MAX: 2, KINDS_A_RAID: 4,
-    OUTSIDE: 2, SCAVENGE: 1, SMASH: 2, CUT: 3, COMMAND: 3, BRIDGE: 2, GAP: [0, 1, 2], AHEAD: 2, LOTS: [10, 28], OFFERS: 3,
-    PROMISE: [{ id: 'SAFE', need: null, pay: 0 }, { id: 'FEW', need: 8, pay: 1 }, { id: 'ALL', need: 0, pay: 2 }],
+    EVIDENCE: [22, 30, 35, 34], HQ: 30, PER_HQ: 2, MOST_HQ: 7, NETRUN: 3, RAIDS: 4, MAX_PICKS: 5, TROOPERS: [4, 5, 5, 6], ROADBLOCKS: 2, TRAPS: 2, HOLD: 3, KIT: 3, KIT_MAX: 2, KINDS_A_RAID: 4,
+    OUTSIDE: 2, SCAVENGE: 1, BRINGS: 1, LAST_PAY: 1, DRIVES: 2, SMASH: 2, CUT: 3, COMMAND: 3, BRIDGE: 2, GAP: [0, 1, 2], AHEAD: 2, LOTS: [10, 28], OFFERS: 3,
+    PROMISE: [{ id: 'SAFE', need: null, pay: 0 }, { id: 'FEW', need: 5, pay: 1 }, { id: 'ALL', need: 0, pay: 2 }],
     LEN: { JAM: 2, FOAM: 3, ORDERS: 3, FIRE: 3, DARK: 3 }, REACHES: { JAM: 0, FOAM: 1, ORDERS: 0, FIRE: 0, DARK: 2 }, CARD_HOLD: 3, CARD_BACK: 3, CARD_FAST: 5,
-    ORDERS2: 2, FIRE2: 3, DARK2: 2, TWICE: 2, CROWD: 4, CROWD_LEN: 1, CHAIN: 3, CHAIN_LEN: 1, NOWAY: 3, FURNACE: 5, FURNACE_EV: 1, JUMP_PICKS: 2, BUNCH: 3
+    ORDERS2: 3, FIRE2: 4, DARK2: 1, TWICE: 2, CROWD: 4, CROWD_LEN: 1, CHAIN: 4, CHAIN_LEN: 1, NOWAY: 4, FURNACE: 6, FURNACE_EV: 1, JUMP_PICKS: 2, BUNCH: 3
   });
   const KINDS = ['JAM', 'FOAM', 'ORDERS', 'FIRE', 'DARK'];
   const steps = n => n + (n === 1 ? ' step' : ' steps'), blocksOf = n => n + (n === 1 ? ' block' : ' blocks');
@@ -35,9 +35,9 @@
   /** The four operatives. One of them holds the site; what he can do counts for that raid. */
   const CREW = {
     WELDER: { name: 'WELDER', say: () => 'One more roadblock each round.' },
-    DRIVER: { name: 'DRIVER', say: () => 'Once a round, move a roadblock while they walk, to a street at least ' + LEVERS.AHEAD + ' blocks ahead of them.' },
+    DRIVER: { name: 'DRIVER', say: () => 'Brings 1 more roadblock, once. ' + (LEVERS.DRIVES === 1 ? 'Once' : 'Twice') + ' a round, move a roadblock while they walk, ' + LEVERS.AHEAD + ' blocks ahead of them.' },
     TINKER: { name: 'TINKER', say: () => 'Once a round, make a sprung trap ready again.' },
-    SCAVENGER: { name: 'SCAVENGER', say: () => (LEVERS.SCAVENGE === 1 ? 'One more piece' : LEVERS.SCAVENGE + ' more pieces') + ' may go in the DMZ this raid.' }
+    SCAVENGER: { name: 'SCAVENGER', say: () => 'Brings ' + LEVERS.BRINGS + ' more trap and ' + LEVERS.BRINGS + ' more roadblock, once. ' + (LEVERS.SCAVENGE === 1 ? 'One more piece' : LEVERS.SCAVENGE + ' more pieces') + ' may go in the DMZ.' }
   };
   const CREWS = Object.keys(CREW);
   /** The promise made before a raid: what is left at the end decides whether the operative gets out, and what it pays. */
@@ -97,7 +97,7 @@
    */
   function newRaid(seed, opts) {
     const o = Object.assign({ raid: 0, power: [], gone: [], world: Math.floor(seed / 10) || 1, crew: CREWS, standing: { blocks: [], traps: [] } }, opts), r = rng(seed * 43 + 3), L = LEVERS, world = G.worldOf(o.world), held = o.held || world.start, target = o.target === undefined ? G.drawSite(world, held, seed) : o.target;
-    const s = { seed, raid: o.raid, power: o.power.slice(), streets: Object.assign(G.drawStreets(world, held, seed, target), { world: o.world, tries: null }), crew: o.crew.slice(), who: null, promise: 0, round: 0, phase: 'stake', ev: 0, start: 0, steps: 0, marks: [], extra: 0, units: [], blocks: [], traps: [], stock: { blocks: 0, traps: 0 }, kinds: [], kit: {}, placed: { blocks: [], traps: [] }, outside: 0, live: { block: false, trap: false }, used: [], shut: [], closedN: {}, closedE: {}, dark: [], hidden: [], foam: [], fired: [], last: -9, rearmed: false, moved: false, cards: [], gone: o.gone.slice(), sacrificed: false, fast: 0, seen: {}, ghost: false, result: null, undo: [], acts: [] };
+    const s = { seed, raid: o.raid, power: o.power.slice(), streets: Object.assign(G.drawStreets(world, held, seed, target), { world: o.world, tries: null }), crew: o.crew.slice(), who: null, promise: 0, round: 0, phase: 'stake', ev: 0, start: 0, steps: 0, marks: [], extra: 0, units: [], blocks: [], traps: [], stock: { blocks: 0, traps: 0 }, kinds: [], kit: {}, placed: { blocks: [], traps: [] }, outside: 0, live: { block: false, trap: false }, used: [], shut: [], closedN: {}, closedE: {}, dark: [], hidden: [], foam: [], fired: [], last: -9, rearmed: false, moved: 0, cards: [], gone: o.gone.slice(), sacrificed: false, fast: 0, seen: {}, ghost: false, result: null, undo: [], acts: [] };
     if (o.raid) s.cards = deal(Object.keys(CARDS).filter(k => !s.gone.includes(k)), 3, r); const count = {}, col = drawColumn(seed, o.raid), m = mapOf(s), lead = m.lead, q = rng(seed * 31 + 1); let g = 0, first = true;
     col.forEach((c, i) => {
       count[c[0]] = (count[c[0]] || 0) + 1; const u = { id: i, kind: c[0], no: col.filter(x => x[0] === c[0]).length > 1 ? count[c[0]] : 0, from: c[1], door: c[1] ? m.joins[c[1] - 1] : m.entry, out: false, n: -1, wait: 0, hold: 0, back: 0, trail: null, smash: null, cut: 0 };
@@ -111,7 +111,7 @@
   /** Who holds the site and what he promises (0 to 2); with nobody left, who is null and there is no promise. */
   function stake(s, who, promise) {
     if (s.phase !== 'stake') return 'Not now.'; if (s.crew.length ? !s.crew.includes(who) : who) return 'Choose who holds the site.'; if (!LEVERS.PROMISE[promise] || !who && promise) return 'Choose the promise.';
-    s.who = who || null; s.promise = promise; if (who === 'WELDER') s.stock.blocks = Math.min(LEVERS.HOLD, s.stock.blocks + 1); s.phase = 'plan'; return '';
+    s.who = who || null; s.promise = promise; if (who === 'WELDER' || who === 'DRIVER') s.stock.blocks = Math.min(LEVERS.HOLD, s.stock.blocks + 1); if (who === 'SCAVENGER') { s.stock.blocks = Math.min(LEVERS.HOLD, s.stock.blocks + LEVERS.BRINGS); s.stock.traps = Math.min(LEVERS.HOLD, s.stock.traps + LEVERS.BRINGS); } s.phase = 'plan'; return '';
   }
   /** Still in the raid and on the streets or on their way from the first entry; later units count from the moment their round begins. */
   const live = s => s.units.filter(u => !u.out && u.from <= s.round), onMap = s => s.units.filter(u => !u.out && u.n >= 0);
@@ -125,7 +125,7 @@
   function supply(s) {
     const r = rng(s.seed * 31 + s.round * 7 + 1), L = LEVERS; let bag = []; s.stock = { blocks: Math.min(L.HOLD, s.stock.blocks + L.ROADBLOCKS + (has(s, 'WELDER') ? 1 : 0)), traps: Math.min(L.HOLD, s.stock.traps + L.TRAPS) };
     for (let i = 0; i < L.KIT_MAX; i++) bag = bag.concat(s.kinds); s.kit = Object.assign({}, s.kit); deal(bag, L.KIT, r).forEach(k => { s.kit[k]++; });
-    Object.assign(s, { placed: { blocks: [], traps: [] }, rearmed: false, moved: false, live: { block: false, trap: false }, undo: [] });
+    Object.assign(s, { placed: { blocks: [], traps: [] }, rearmed: false, moved: 0, live: { block: false, trap: false }, undo: [] });
   }
   /** How long (or how far back) a trap works, before gear. */
   function trapLen(s, k) { const L = LEVERS; let t = L.LEN[k]; if (k === 'ORDERS' && has(s, 'ORDERS2')) t += L.ORDERS2; if (k === 'DARK' && has(s, 'DARK2')) t += L.DARK2; return t; }
@@ -266,8 +266,8 @@
   function start(s) { if (s.phase !== 'plan') return 'Not now.'; s.phase = 'run'; s.undo = []; return ''; }
   /** DRIVER: puts roadblock e on street to, once a round, while they walk; as far ahead of them as any other. */
   function drive(s, e, to) {
-    if (s.phase !== 'run' || !has(s, 'DRIVER')) return 'Roadblocks stay put once they walk.'; if (s.moved) return 'Your driver has moved one this round.'; if (!s.blocks.includes(e)) return 'No roadblock here.'; if (s.blocks.includes(to)) return 'There is a roadblock here.';
-    const was = s.blocks, q = mapOf(s).edges[to], late = !q || !ahead(s, q.a) || !ahead(s, q.b); s.blocks = was.filter(x => x !== e); const no = q && late ? LATE : noNewBlock(s, to); if (no) { s.blocks = was; return no; } s.blocks = s.blocks.concat(to).sort((a, b) => a - b); s.units.forEach(u => { if (u.smash && u.smash.e === e) u.smash = null; }); if (mapOf(s).lane[to] !== YOURS) s.outside++; s.moved = true; return '';
+    if (s.phase !== 'run' || !has(s, 'DRIVER')) return 'Roadblocks stay put once they walk.'; if (s.moved >= LEVERS.DRIVES) return 'Your driver has moved ' + LEVERS.DRIVES + ' this round.'; if (!s.blocks.includes(e)) return 'No roadblock here.'; if (s.blocks.includes(to)) return 'There is a roadblock here.';
+    const was = s.blocks, q = mapOf(s).edges[to], late = !q || !ahead(s, q.a) || !ahead(s, q.b); s.blocks = was.filter(x => x !== e); const no = q && late ? LATE : noNewBlock(s, to); if (no) { s.blocks = was; return no; } s.blocks = s.blocks.concat(to).sort((a, b) => a - b); s.units.forEach(u => { if (u.smash && u.smash.e === e) u.smash = null; }); if (mapOf(s).lane[to] !== YOURS) s.outside++; s.moved++; return '';
   }
   /** TINKER: makes the sprung trap on corner n ready again, once a round. */
   function rearm(s, n) {
@@ -438,9 +438,10 @@
     const s = c.s; if (c.phase !== 'raid' || !s || s.phase !== 'done') return 'Not now.'; const cost = hqCost(s.ev), m = mapOf(s); c.hq = Math.max(0, c.hq - cost); c.held = c.held.filter(d => d !== s.streets.target);
     const g = G.groundOf(G.worldOf(c.seed), c.held), here = k => m.edges.some(e => e.city === k), at = k => m.nodes.some(n => n.city === k); c.standing = { blocks: c.standing.blocks.filter(e => !here(e)).concat(s.blocks.map(e => m.edges[e].city)).filter(e => g.streets[e] === YOURS), traps: c.standing.traps.filter(t => !at(t.n)).concat(s.traps.map(t => ({ n: m.nodes[t.n].city, kind: t.kind }))).filter(t => g.corners[t.n] === YOURS) };
     if (s.who && !s.result.kept) c.crew = c.crew.filter(k => k !== s.who); c.results.push({ raid: c.raid, clean: s.result.clean, left: s.ev, cost, net: 0, steps: s.steps, who: s.who, promise: s.promise, kept: s.result.kept, pay: s.result.pay, lost: s.streets.target, held: blocksHeld(c) }); c.gone = s.gone.slice(); c.raid++; c.gains = s.result.pay; c.net = 0;
-    if (c.raid >= LEVERS.RAIDS || c.hq <= 0) { c.gains = 0; c.phase = 'end'; return ''; } c.next = targetOf(c); if (c.gains > 0) { c.phase = 'gain'; offerPicks(c); } else toMap(c); return '';
+    if (c.raid >= LEVERS.RAIDS || c.hq <= 0) { if (c.hq > 0) { const back = Math.min(LEVERS.HQ - c.hq, c.gains * LEVERS.LAST_PAY); c.hq += back; c.results[c.results.length - 1].back = back; } c.gains = 0; c.phase = 'end'; return ''; } c.next = targetOf(c); if (c.gains > 0) { c.phase = 'gain'; offerPicks(c); } else toMap(c); return '';
   }
   function toMap(c) { c.offer = []; c.gains = 0; c.phase = 'map'; offerRuns(c); }
+  // after the last raid there is nothing left to upgrade: a kept promise gives the HQ LAST_PAY back for each upgrade it would have paid
   /** Adds an upgrade; with MAX_PICKS in hand it replaces drop. Returns why not, or ''. */
   function gain(c, k, drop) { if (c.power.length >= LEVERS.MAX_PICKS) { if (!c.power.includes(drop)) return 'You carry ' + LEVERS.MAX_PICKS + '. Choose the one it replaces.'; c.power = c.power.map(x => x === drop ? k : x); } else c.power = c.power.concat(k); return ''; }
   /** Takes upgrade k, paid by a kept promise. No k: keep what you have. */

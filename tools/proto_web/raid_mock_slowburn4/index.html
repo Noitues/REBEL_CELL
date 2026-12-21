@@ -34,7 +34,7 @@ function begin(seed, jump) { camp = S.newCampaign(seed, !!jump); told = {}; $('s
 function onward() { s = camp.s || s; clear(); chosen = null; aim = -1; who = null; vow = 0; if (camp.phase === 'raid') firstTool(); refresh(); }
 function clear() { tell = ''; held = null; report = bubble = anim = hover = null; running = false; lifted = -1; }
 const mode = () => camp.phase === 'raid' ? s.phase : camp.phase, onMap = () => camp.phase === 'map' || camp.phase === 'gain' || camp.phase === 'end', firstTool = () => { if (!tool || !(s.kit[tool] > 0)) tool = S.KINDS.find(k => s.kit[k] > 0) || null; };
-const canDrive = () => s.phase === 'run' && S.has(s, 'DRIVER') && !s.moved, canTinker = () => s.phase === 'run' && S.has(s, 'TINKER') && !s.rearmed;
+const canDrive = () => s.phase === 'run' && S.has(s, 'DRIVER') && s.moved < L.DRIVES, canTinker = () => s.phase === 'run' && S.has(s, 'TINKER') && !s.rearmed;
 
 // ---- the view: the whole raid, or the whole city between raids; nothing scrolls ----
 const box = l => [Math.min(...l.map(p => p.x)), Math.min(...l.map(p => p.y)), Math.max(...l.map(p => p.x)), Math.max(...l.map(p => p.y))];
