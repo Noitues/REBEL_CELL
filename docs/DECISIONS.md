@@ -21437,3 +21437,6 @@ starting trap split by class (SAPPER foam, car fire and a roadblock; GUNNER jams
   mark costs 1; the biggest netrun is always the hard one; clean ground that touches yours comes back with the next netrun beside it; in raid 1 the first operative holds the site; a recruit is offered on about half the maps while there is room.
 - Bots, fresh seeds 61-120, all targets met: plain 18.4 HQ, careful 6.6; normal raids clean 64.5%, hard about half that rate (0.46) and 2.16 times the HQ; losing an operative costs 2.0 HQ; 5 sites against 2 save 1.9 HQ in a raid.
 - Weak: a careful bot almost never loses an operative; past about 10 left the HQ loss stops rising; raid 1 costs a careful player about 0.1 HQ; raids 3 and 4 still crowd 8 to 10 units on a corner.
+
+### 2026-12-21: critics on Slow Burn version 5
+- Mean fun 7.0 (7.5 / 7 / 6.5; version 4 had 6.8). Details: docs/design/raid_breach/CRITICS_S5.md. Nothing ruled yet; four questions went to the designer (HQ price that keeps counting, operative mark at a third, what happens when they are too late, districts as the build).
