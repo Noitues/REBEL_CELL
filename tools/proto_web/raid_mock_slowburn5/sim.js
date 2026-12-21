@@ -4,7 +4,7 @@
   'use strict';
   const { CITY, HOUSES, LOTS, FAR, YOURS, DMZ, CORP, links, far, rng, deal } = G;
   const LEVERS = Object.assign(G.LEVERS, {
-    EVIDENCE: [21, 30, 35, 39], HARD_EVIDENCE: [0, 2, 3, 3], HQ: 30, PER_HQ: 2, MOST_HQ: [5, 6], NETRUN: 3, RAIDS: 4, MAX_PICKS: 5, TROOPERS: [4, 5, 5, 6], HARD_FOOT: 1, ROADBLOCKS: 2, HOLD: 3,
+    EVIDENCE: [12, 23, 29, 34], HARD_EVIDENCE: [0, 3, 4, 4], HQ: 30, PER_HQ: 2, PER_CORP: 2, MOST_HQ: [5, 6], NETRUN: 3, RAIDS: 4, MAX_PICKS: 5, TROOPERS: [4, 5, 5, 6], HARD_FOOT: 1, ROADBLOCKS: 2, HOLD: 3,
     CREW: 3, CREW_MAX: 4, RECRUIT: 0.5, HOLDER_BLOCKS: 1, QUARTER: 4, HALF: 2, BACK: 2,
     OUTSIDE: 2, SCAVENGE: 1, LAST_PAY: 1, DRIVES: 1, SMASH: 2, CUT: 3, COMMAND: 3, BRIDGE: 2, GAP: [0, 1, 2], AHEAD: 2, WORTH_A_STOP: 3,
     LEN: { JAM: 2, FOAM: 3, ORDERS: 3, FIRE: 3, DARK: 3 }, REACHES: { JAM: 0, FOAM: 1, ORDERS: 0, FIRE: 0, DARK: 2 }, CARD_HOLD: 3, CARD_BACK: 3, CARD_FAST: 5,
@@ -236,8 +236,8 @@
   function slowArrivals(s) { const m = mapOf(s), c = copy(s), o = {}; for (let t = 0; t < 250; t++) { let left = 0; c.units.forEach(u => { if (u.out || o[u.id] !== undefined) return; if (u.n === m.exit) o[u.id] = t; else left++; }); if (!left) break; advance(c); } return o; }
 
   // ---- moves; each returns '' when done, or the reason why not ----
-  /** Evidence: more every raid and more in a HARD one, and the blocks they walk before your border. So every block of your own ground on their way burns for free. */
-  const evidence = s => LEVERS.EVIDENCE[s.raid] + (s.hard ? LEVERS.HARD_EVIDENCE[s.raid] : 0) + s.streets.out;
+  /** Evidence: more every raid and more in a HARD one, and PER_CORP for every block they walk before your border. So a block on their way that is yours leaves that much less to burn. */
+  const evidence = s => LEVERS.EVIDENCE[s.raid] + (s.hard ? LEVERS.HARD_EVIDENCE[s.raid] : 0) + LEVERS.PER_CORP * s.streets.out;
   /** What evidence left at the end costs the HQ. */
   const hqCost = (ev, hard) => Math.min(LEVERS.MOST_HQ[hard ? 1 : 0], Math.ceil(ev / LEVERS.PER_HQ));
   /** The marks on the evidence bar: more than half left, more than a quarter. */

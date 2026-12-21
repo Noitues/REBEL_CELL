@@ -52,7 +52,7 @@ After raid 4 an upgrade is worth 1 HQ, and the marks cost 1 HQ each.
 
 **Gear:** CROWD CONTROL, LONE TARGET, CHAIN REACTION, DEAD END, FURNACE. You carry 5 upgrades; a sixth replaces one. None is offered that nobody in the crew can use.
 
-**Evidence** by raid is `EVIDENCE` (a HARD raid adds `HARD_EVIDENCE`) plus the blocks they walk before your border, so every block of your own on their way burns for free. The numbers are in `LEVERS` in `sim.js` (the raid) and `ground.js` (the map).
+**Evidence** by raid is `EVIDENCE` (a HARD raid adds `HARD_EVIDENCE`) plus 2 (`PER_CORP`) for every block they walk before your border, so each block of your own on their way is 2 less to burn. The numbers are in `LEVERS` in `sim.js` (the raid) and `ground.js` (the map).
 
 ## Files
 `ground.js` the city, its blocks, whose ground it is and the streets of a raid; `sim.js` the rules; `maps.js` the thinned city (written by `node make_maps.js [city.json] [city_A2.json]`); `index.html` the page.
