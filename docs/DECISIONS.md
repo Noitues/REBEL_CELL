@@ -21417,3 +21417,6 @@ ground and an upgrade together; loans, prizes and PACKER cut to make it less ove
   pieces on ground you keep stand next raid; DRIVER and SCAVENGER also bring pieces.
 - Bots, fresh seeds 61-120: plain 18.6 HQ, careful 5.0, dearest raid 45% of the loss, raid 1 without roadblocks 3.0, three roadblocks buy 3.6 steps. Missed: most used upgrade 83% (limit 80),
   promising nothing best in 13.8% (15). Weak: more ground saves a careful bot nothing (3 or 5 sites cost the same); "all burned" is best in over 60% of raids.
+
+### 2026-12-20: critics on Slow Burn version 4
+- Mean fun 6.8 (7 / 6.5 / 7; version 2 had 6.2). Details: docs/design/raid_breach/CRITICS_S4.md. Nothing ruled yet; five questions went to the designer (count of their way, side they come from, clean burn leaves DMZ, operative ranks, one big idea).
