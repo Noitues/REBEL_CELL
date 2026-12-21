@@ -21430,3 +21430,10 @@ concept of burn thresholds, and we should just be setting those thresholds at sm
 
 Session calls (brief docs/design/raid_breach/BRIEF_S5.md): the netrun you choose decides whether the next raid is normal or hard, a richer target draws the hard one; raid 1 is normal; an operative can only be lost in a hard raid with more than half left;
 starting trap split by class (SAPPER foam, car fire and a roadblock; GUNNER jams; HACKER false orders and blackout; FIXER a copy of what you have); start with 3 operatives, room for 4, some netruns recruit; one choice before a raid: who holds the site.
+
+### 2026-12-20: Slow Burn version 5 built, critics started
+- `tools/proto_web/raid_mock_slowburn5/`, https://claude.ai/artifact/MFGxKKEtnmFysjdncCRf6U. Version 4 stays playable. Designer: "run the critics on version 5 once it's ready".
+- Calls of the build: each corp or DMZ block they walk before the border adds 2 evidence (was 1), so own ground pays; HQ at most 5 in a normal raid and 6 in a hard one, plus the marks; a hard raid takes the newest upgrade; after raid 4 an upgrade pays 1 HQ and each
+  mark costs 1; the biggest netrun is always the hard one; clean ground that touches yours comes back with the next netrun beside it; in raid 1 the first operative holds the site; a recruit is offered on about half the maps while there is room.
+- Bots, fresh seeds 61-120, all targets met: plain 18.4 HQ, careful 6.6; normal raids clean 64.5%, hard about half that rate (0.46) and 2.16 times the HQ; losing an operative costs 2.0 HQ; 5 sites against 2 save 1.9 HQ in a raid.
+- Weak: a careful bot almost never loses an operative; past about 10 left the HQ loss stops rising; raid 1 costs a careful player about 0.1 HQ; raids 3 and 4 still crowd 8 to 10 units on a corner.
