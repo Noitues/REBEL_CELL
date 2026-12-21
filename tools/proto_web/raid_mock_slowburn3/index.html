@@ -17,8 +17,8 @@
 <body>
 <div id="bars"><div id="bar" class="bar"><div id="fill"></div><div><span id="evidence"></span><span id="stage"></span></div></div><div id="hq" class="bar"><div id="hqfill"></div><div id="hqtext"></div></div></div>
 <div id="do"></div>
-<div id="wrap"><div id="mapbox"><canvas id="map" width="800" height="560"></canvas></div><div id="side"><canvas id="inset" width="310" height="200" title="The whole run. Click to look there."></canvas><div id="panel"></div><div id="foot"><span>Campaign</span><input id="seed" value="1"><button id="again">Start over</button><button id="jump">From raid 3</button></div></div></div>
-<script src="maps.js"></script><script src="sim.js"></script>
+<div id="wrap"><div id="mapbox"><canvas id="map" width="800" height="560"></canvas></div><div id="side"><canvas id="inset" width="310" height="200" title="The whole run. Click to look there."></canvas><div id="panel"></div><div id="foot"><span>Campaign</span><input id="seed" value="1"><button id="again">Start over</button><button id="jump">From raid 3</button></div><div class="note" id="logged"></div></div></div>
+<script src="maps.js"></script><script src="sim.js"></script><script src="log.js"></script>
 <script>
 'use strict';
 const S = window.SlowBurn, L = S.LEVERS, $ = id => document.getElementById(id), cv = $('map'), g = cv.getContext('2d'), ins = $('inset'), ig = ins.getContext('2d'), MOVE_MS = 240;

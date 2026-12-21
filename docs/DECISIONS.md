@@ -21376,3 +21376,9 @@ Brief: `docs/design/raid_breach/BRIEF_S3.md`. New folder `tools/proto_web/raid_m
 - Each raid uses 4 of the 5 trap kinds; a pick can be declined; burning all early packs the pick prizes still to come.
 - Bots on fresh seeds (61 to 120): plain 17.8 HQ lost over four raids, careful 4.2; the one-corridor recipe is best or level in 42% of rounds (60% in round 3).
 - Weak points left open: raids 1 to 3 cost a careful bot almost nothing, raid 4 costs 3.9; the "streets" build is no better than no picks; PACKER and DEAD END hardly matter.
+
+### 2026-12-20: Slow Burn version 3 saves a game log (designer ruling)
+- Designer, after one playthrough of version 3: "Add the game log". The page kept nothing, so that first game is lost.
+- Session calls: the log holds the campaign number and every move, also refused ones, with seconds since the start. The rules are
+  deterministic, so that is the whole game, and `node log.js <game.json>` reads it back in words. It is saved to the shared page's own
+  storage about 3 seconds after a move. A line under the campaign number says whether it saves. No rule of the raid changed.

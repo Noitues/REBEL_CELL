@@ -46,3 +46,7 @@ After a raid you pick 1 of 3, and 1 of 3 more for LOUD and each pick prize: one 
 - `node check.js`: the tests, with the page on a stub DOM (`check_page.js`); about 20 seconds.
 - `node node_api.js moves.json`: play without a browser; `new Game({seed, jump})` or `new Game({seed, raid: 4, power: ['TINKER']})`.
 - `node bal.js campaigns|builds|recipe|driver --deals 60`: bots, each target met or missed (under a minute, 4 processes). `--set '{"LOUD": 6}'` tries other numbers.
+
+## Game log
+`log.js` notes every move, also refused ones, with the seconds since the start, and saves each game to the page's own storage as `games/<id>` (only on the shared page;
+opened from disk it says "off here"). Read a stored game in words: `node log.js <game.json>`. A log only replays on the rules it was played on (`BUILD` in log.js: raise it with every rule change).
