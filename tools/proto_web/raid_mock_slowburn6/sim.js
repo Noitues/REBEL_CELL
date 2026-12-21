@@ -5,16 +5,16 @@
   const { CITY, HOUSES, LOTS, FAR, YOURS, DMZ, CORP, links, far, rng, deal } = G;
   const LEVERS = Object.assign(G.LEVERS, {
     // what a raid is made of
-    EVIDENCE: [14, 24, 30, 34], HARD_EVIDENCE: [0, 4, 5, 5], PER_CORP: 2, TROOPERS: [3, 4, 4, 3], RAIDS: 4, DUE: [9, 3],
+    EVIDENCE: [14, 23, 30, 34], HARD_EVIDENCE: [0, 4, 5, 5], PER_CORP: 2, TROOPERS: [3, 4, 4, 3], RAIDS: 4, DUE: [9, 3],
     // what it costs: the share burned at each band, the HQ below and in each of them (NORMAL, HARD); what all burned pays
     BANDS: [0.66, 0.75, 0.83, 0.92], COST: [[8, 6, 4, 2, 1], [12, 9, 6, 4, 2]], BACK: 2, LAST_PAY: 1, STAY: 6,
-    HQ: 30, NETRUN: 3, MAX_PICKS: 4, ROADBLOCKS: 2, HOLD: 3, CREW: 3, CREW_MAX: 4, RECRUIT: 0.5, HOLDER_BLOCKS: 1, OUTSIDE: 2, SCAVENGE: 1, DRIVES: 1, JUMP_PICKS: 2, LESSON: [4, 2], LESSON_TRIES: 24,
+    HQ: 34, NETRUN: 3, MAX_PICKS: 4, ROADBLOCKS: 2, HOLD: 3, CREW: 3, CREW_MAX: 4, RECRUIT: 0.5, HOLDER_BLOCKS: 1, OUTSIDE: 2, SCAVENGE: 1, DRIVES: 1, JUMP_PICKS: 2, LESSON: [4, 2], LESSON_TRIES: 24,
     // units and traps
     SMASH: 2, CUT: 3, COMMAND: 3, BRIDGE: 2, GAP: [0, 1, 2], AHEAD: 2, TWICE: 2, LEN: { JAM: 2, FOAM: 3, ORDERS: 3, FIRE: 3, DARK: 3 }, REACHES: { JAM: 0, FOAM: 1, ORDERS: 0, FIRE: 0, DARK: 2 }, CARD_HOLD: 3, CARD_BACK: 3, CARD_FAST: 5,
     // what RUN stops for
     WORTH_A_STOP: 3, BUNCH: 2, CROWDED: 3, LONG_HOLD: 2,
     // upgrades
-    NIGHT_REACH: 6, NIGHT_LEN: 6, NIGHT_EVERY: 4, BURN: 4, DOOR: 4, DOOR_BACK: 3, PASS: 1, STICKY: 1, LOOSE: 3, LOOSE_LESS: 1, VOICE: 1, NEAR_SITE: 4, MINUTE: 1,
+    NIGHT_REACH: 6, NIGHT_LEN: 6, NIGHT_EVERY: 4, BURN: 4, DOOR: 5, DOOR_BACK: 4, PASS: 1, STICKY: 1, LOOSE: 3, LOOSE_LESS: 1, VOICE: 1, NEAR_SITE: 2, MINUTE: 2, MINUTE_MORE: 1, NOMAN: 1,
     // sites, two of a kind at most
     SITE_MOST: 2, GARAGE: 1,
     // traps that spring by themselves
@@ -65,7 +65,7 @@
     MARKET: { name: 'MARKET', mark: 'M', say: n => (n > 1 ? n + ' roadblocks' : 'One roadblock') + ' in it cost' + (n > 1 ? '' : 's') + ' nothing, each raid.', where: s => mapOf(s).edges.some(e => s.market.streets.includes(e.i) && nearWay(s, e)) ? '' : 'not on their streets next time' },
     POWER: { name: 'POWER STATION', mark: 'P', say: n => (n > 1 ? 'Twice' : 'Once') + ' a raid, a sprung trap is ready again.', where: () => '' },
     GARAGE: { name: 'GARAGE', mark: 'G', say: n => (n > 1 ? n : 'One') + ' more roadblock' + (n > 1 ? 's' : '') + ' in round 1.', where: () => '' },
-    RADIO: { name: 'RADIO MAST', mark: 'R', say: n => (n > 1 ? n + ' traps' : 'One trap') + ' in the DMZ ' + (n > 1 ? 'do' : 'does') + ' not count, each raid.', where: s => mapOf(s).nodes.some(n => mapOf(s).zone[n.i] === DMZ && nearCorner(s, n.i)) ? '' : 'no DMZ on their streets next time' }
+    RADIO: { name: 'RADIO MAST', mark: 'R', say: n => (n > 1 ? n + ' more traps' : 'One more trap') + ' each raid, only for the DMZ.', where: s => mapOf(s).nodes.some(n => mapOf(s).zone[n.i] === DMZ && nearCorner(s, n.i)) ? '' : 'no DMZ on their streets next time' }
   };
   const SITES = Object.keys(SITE);
   /**
@@ -81,9 +81,9 @@
     STICKY: { name: 'STICKY', say: () => 'Held units also hold whoever walks into them. FOAM holds ' + LEVERS.STICKY + ' step less.', needs: h => h.includes('FOAM') },
     LOOSE: { name: 'LOOSE BARRICADES', say: () => 'Move a roadblock ' + times(LEVERS.LOOSE) + ' a round while they walk. You get ' + LEVERS.LOOSE_LESS + ' fewer each round.', needs: () => true },
     CHAIN: { name: 'FALSE CHAIN OF COMMAND', say: () => 'A held commander holds everyone in his voice. A free one is heard ' + LEVERS.VOICE + ' block further.', needs: (h, p) => h.includes('FOAM') || h.includes('JAM') && !p.includes('DOOR') },
-    NOMAN: { name: "NO MAN'S LAND", say: () => 'Any number of pieces in the DMZ. None within ' + LEVERS.NEAR_SITE + ' blocks of the site.', needs: () => true },
-    MINUTE: { name: 'LAST MINUTE', say: () => 'Place as many held pieces as you like while they walk. Planning allows only one roadblock and one trap.', needs: () => true },
-    CRANE: { name: 'CRANE', say: () => 'Every round the container is lifted and can drop again. It takes nobody out.', needs: () => true }
+    NOMAN: { name: "NO MAN'S LAND", say: () => 'Any number of pieces in the DMZ, and traps there last ' + steps(LEVERS.NOMAN) + ' longer. None within ' + LEVERS.NEAR_SITE + ' blocks of the site.', needs: () => true },
+    MINUTE: { name: 'LAST MINUTE', say: () => 'Any number of held pieces while they walk, and ' + LEVERS.MINUTE_MORE + ' more roadblock each round. Planning allows only ' + LEVERS.MINUTE + '.', needs: () => true },
+    CRANE: { name: 'CRANE', say: () => 'Every round the container is lifted and can drop again; its street opens. Only the first drop takes somebody out.', needs: () => true }
   };
   // by what each saves alone (node bal.js upgrades): the hard raid's netrun carries the better one
   const WORTH = ['DOUBLE', 'STICKY', 'MINUTE', 'CHAIN', 'LOOSE', 'PASS', 'BURN', 'NIGHT', 'CRANE', 'DOOR', 'NOMAN', 'BOOBY'];
@@ -174,11 +174,11 @@
   const known = s => s.units.filter(u => !u.out && u.from <= s.round + 1);
   /** What every planning brings on top of what you still have: roadblocks, up to HOLD in hand. The traps are there from the start, for the whole raid. */
   function supply(s) {
-    const L = LEVERS, had = s.stock.blocks; s.stock = { blocks: Math.max(had, Math.min(L.HOLD, had + L.ROADBLOCKS - (has(s, 'LOOSE') ? L.LOOSE_LESS : 0) + (has(s, 'SAPPER') ? L.HOLDER_BLOCKS : 0))), traps: s.stock.traps };
+    const L = LEVERS, had = s.stock.blocks; s.stock = { blocks: Math.max(had, Math.min(L.HOLD + (has(s, 'MINUTE') ? L.MINUTE_MORE : 0), had + L.ROADBLOCKS + (has(s, 'MINUTE') ? L.MINUTE_MORE : 0) - (has(s, 'LOOSE') ? L.LOOSE_LESS : 0) + (has(s, 'SAPPER') ? L.HOLDER_BLOCKS : 0))), traps: s.stock.traps };
     Object.assign(s, { placed: { blocks: [], traps: [] }, rearmed: false, moved: 0, live: { block: false, trap: false }, undo: [] });
   }
   /** How long (or how far back) a trap works, with your upgrades. */
-  function trapLen(s, k) { const L = LEVERS, p = q => s.power.includes(q); return k === 'JAM' && p('DOOR') ? L.DOOR : k === 'FOAM' && p('STICKY') ? L.LEN.FOAM - L.STICKY : k === 'ORDERS' && p('PASS') ? L.LEN.ORDERS - L.PASS : k === 'DARK' && p('NIGHT') ? L.NIGHT_LEN : L.LEN[k]; }
+  function trapLen(s, k, n) { const L = LEVERS, p = q => s.power.includes(q), more = n >= 0 && p('NOMAN') && mapOf(s).zone[n] === DMZ ? L.NOMAN : 0; return more + (k === 'JAM' && p('DOOR') ? L.DOOR : k === 'FOAM' && p('STICKY') ? L.LEN.FOAM - L.STICKY : k === 'ORDERS' && p('PASS') ? L.LEN.ORDERS - L.PASS : k === 'DARK' && p('NIGHT') ? L.NIGHT_LEN : L.LEN[k]); }
   const trapSay = (s, k) => TRAP[k].say(trapLen(s, k), q => s.power.includes(q));
   const bridgeLen = s => LEVERS.BRIDGE * (1 + (s.sites.HARBOR || 0));
   /** How far a commander is heard. */
@@ -338,7 +338,7 @@
   const LIVE = 'They walk. One held roadblock and one held trap a round can still go up.', late1 = s => s.power.includes('MINUTE');
   /** Why no roadblock may be placed on street e for want of one, or ''. */
   function noneLeft(s, e) {
-    const run = s.phase === 'run'; if (run && s.live.block && !late1(s)) return LIVE; if (!run && late1(s) && s.placed.blocks.length >= LEVERS.MINUTE) return 'LAST MINUTE: one roadblock while you plan. The rest while they walk.';
+    const run = s.phase === 'run'; if (run && s.live.block && !late1(s)) return LIVE; if (!run && late1(s) && s.placed.blocks.length >= LEVERS.MINUTE) return 'LAST MINUTE: only ' + LEVERS.MINUTE + ' roadblocks while you plan. The rest while they walk.';
     return s.stock.blocks > 0 || gift(s, e) ? '' : run ? 'You held no roadblock back.' : 'No roadblock left. Click a new one to take it back.';
   }
   /** What street e says to a new roadblock now: '' when it can go up. */
@@ -361,12 +361,12 @@
   function trap(s, n, kind) {
     const run = s.phase === 'run', m = mapOf(s); if (s.phase !== 'plan' && !run) return 'Not now.'; const here = trapsAt(s, n), out = m.zone[n] !== YOURS;
     if (here.length && !pairs(s, n, kind)) {
-      const old = here.find(t => t.kind === kind) || here.find(t => t.kind === (s.placed.traps.filter(q => q.n === n).pop() || {}).kind) || here[0], i = s.placed.traps.findIndex(x => x.n === n && x.kind === old.kind); if (run || i < 0) return 'This one stays where it is.'; save(s); s.kit[old.kind]++; s.stock.traps++; s.traps = s.traps.filter(t => t !== old);
+      const old = here.find(t => t.kind === kind) || here.find(t => t.kind === (s.placed.traps.filter(q => q.n === n).pop() || {}).kind) || here[0], i = s.placed.traps.findIndex(x => x.n === n && x.kind === old.kind); if (run || i < 0) return 'This one stays where it is.'; save(s); if (!old.free) { s.kit[old.kind]++; s.stock.traps++; } s.traps = s.traps.filter(t => t !== old);
       if (old.free) s.radio++; else if (out) s.outside--; s.placed.traps = s.placed.traps.filter((_, j) => j !== i); return '';
     }
-    if (run && s.live.trap && !late1(s)) return LIVE; if (!run && late1(s) && s.placed.traps.length >= LEVERS.MINUTE) return 'LAST MINUTE: one trap while you plan. The rest while they walk.';
+    if (run && s.live.trap && !late1(s)) return LIVE; 
     if (s.stock.traps < 1) return run ? 'You held no trap back.' : 'No trap left to set. Click a new one to take it back.'; const no = noTrap(s, n); if (no) return no; if (!(s.kit[kind] > 0)) return TRAP[kind] ? 'No ' + TRAP[kind].name + ' left.' : 'Pick a trap first.'; if (run) s.live.trap = true; else save(s);
-    const gifted = out && s.radio > 0; s.traps = s.traps.concat(Object.assign({ n, kind, found: false, cool: 0 }, gifted ? { free: true } : {})).sort(byCorner); s.kit[kind]--; s.stock.traps--; s.placed.traps = s.placed.traps.concat({ n, kind }); if (gifted) s.radio--; else if (out) s.outside++; return '';
+    const gifted = out && s.radio > 0; s.traps = s.traps.concat(Object.assign({ n, kind, found: false, cool: 0 }, gifted ? { free: true } : {})).sort(byCorner); s.placed.traps = s.placed.traps.concat({ n, kind }); if (gifted) s.radio--; else { s.kit[kind]--; s.stock.traps--; if (out) s.outside++; } return '';
   }
   /** They walk again. Notes what the best roadblock of this planning buys, for the report at the end. */
   function start(s) {
@@ -405,7 +405,7 @@
   /** Sends units back n blocks; whatever they were doing is dropped. wave: the order they follow, so that PASS IT ON takes nobody along twice. */
   function turn(s, list, n, wave) { const go = movable(s, list); if (!wave) wave = ++s.wave; go.forEach(u => { u.back = Math.max(n, u.back); u.turn = n; u.wave = wave; u.smash = null; if (u.cut) { u.cut = 0; s.traps = s.traps.map(x => x.n === u.n ? Object.assign({}, x, { found: false }) : x); } }); return go; }
   /** The unit under a street the container would fall on: of those whose next block it is a truck, bike or commander first. */
-  function crushed(s, f) { if (crane(s)) return undefined; const l = under(s, f.edges[0]); return l.find(u => SPECIAL.includes(u.kind)) || l[0]; }
+  function crushed(s, f) { if (crane(s) && s.fell) return undefined; const l = under(s, f.edges[0]); return l.find(u => SPECIAL.includes(u.kind)) || l[0]; }
   /** The units whose next block is street e, held ones too. */
   function under(s, e) { const q = mapOf(s).edges[e], on = onMap(s).filter(u => u.n === q.a || u.n === q.b); if (!on.length) return on; const P = plans(s); return on.filter(u => !u.back && !u.cut && (u.smash ? u.smash.e : (P(u).next(u.n, 0) || {}).e) === e); }
   /** Would shutting this for len steps be in anyone's way? Returns '' or why not. off is said when nobody's way leads through it. only: those it works on. */
@@ -433,23 +433,23 @@
   }
   function whyNot(s, t) {
     const a = reach(s, t), on = onMap(s).filter(u => a.includes(u.n)), get = on.length ? caught(s, t) : on, turns = t.kind === 'JAM' && gateLike(s, t.kind);
-    if (gateLike(s, t.kind) || t.kind === 'JAM' && !on.length) return inWay(s, n => a.includes(n), trapLen(s, t.kind), 'Nobody is heading through here.', turns ? u => u.kind !== 'TRUCK' && !hears(s, u) : null); if (!on.length) return a.length > 1 ? 'Nobody is in reach yet.' : 'Nobody is on this corner yet.';
+    if (gateLike(s, t.kind) || t.kind === 'JAM' && !on.length) return inWay(s, n => a.includes(n), trapLen(s, t.kind, t.n), 'Nobody is heading through here.', turns ? u => u.kind !== 'TRUCK' && !hears(s, u) : null); if (!on.length) return a.length > 1 ? 'Nobody is in reach yet.' : 'Nobody is on this corner yet.';
     if (!get.length) return on.every(u => u.kind === 'TRUCK') ? 'The truck is too heavy to send back.' : 'They hear the commander and will not turn back. Hold it first.';
-    if (t.kind === 'FOAM' && !on.some(u => (UNIT[u.kind].marks.FOAM === 2 ? LEVERS.TWICE : 1) * trapLen(s, 'FOAM') > u.hold)) return 'They are held that long already.';
-    if (t.kind === 'ORDERS' && get.every(u => u.back >= trapLen(s, 'ORDERS'))) return 'They are walking back already.'; return '';
+    if (t.kind === 'FOAM' && !on.some(u => (UNIT[u.kind].marks.FOAM === 2 ? LEVERS.TWICE : 1) * trapLen(s, 'FOAM', t.n) > u.hold)) return 'They are held that long already.';
+    if (t.kind === 'ORDERS' && get.every(u => u.back >= trapLen(s, 'ORDERS', t.n))) return 'They are walking back already.'; return '';
   }
   /** Springs x with no checks and no report (the bots look ahead with this). Returns the ids of the units it touched. */
   function spring(s, x) {
     const m = mapOf(s), hit = [], shutFor = (o, ks, t) => { const c = Object.assign({}, o); ks.forEach(k => { c[k] = Math.max(t, c[k] || 0); }); return c; }, add = u => { if (!hit.includes(u.id)) hit.push(u.id); };
     if (x.feature !== undefined) {
       const f = m.features[x.feature], e0 = f.edges[0]; s.used.push(f.i); if (f.type === 'BRIDGE') { s.closedE = shutFor(s.closedE, f.edges, bridgeLen(s)); return hit; }
-      const u = crushed(s, f); if (u) { u.out = true; hit.push(u.id); } s.dropped++; s.shut = s.shut.concat(e0); s.blocks = s.blocks.filter(e => e !== e0); s.units.forEach(q => { if (q.smash && q.smash.e === e0) q.smash = null; }); return hit;
+      const u = crushed(s, f); if (u) { u.out = true; hit.push(u.id); } s.fell = true; s.dropped++; s.shut = s.shut.concat(e0); s.blocks = s.blocks.filter(e => e !== e0); s.units.forEach(q => { if (q.smash && q.smash.e === e0) q.smash = null; }); return hit;
     }
     const l = s.traps.filter(q => q.n === x.trap && !q.cool).sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind)); if (!l.length) return hit;
     if (s.auto) s.traps = s.traps.map(q => l.includes(q) ? Object.assign({}, q, { cool: LEVERS.COOL, found: false }) : q); else { const at = s.steps + '/' + s.fired.length; s.traps = s.traps.filter(q => !l.includes(q)); l.forEach(t => s.fired.push({ n: t.n, kind: t.kind, at })); }
     s.units.forEach(u => { if (u.n === x.trap) u.cut = 0; });
     l.forEach(t => {
-      const a = reach(s, t), L = trapLen(s, t.kind), on = caught(s, t); if (t.kind === 'JAM' && gateLike(s, 'JAM')) { s.doors = s.doors.concat({ n: t.n, area: a, len: L }); return; }
+      const a = reach(s, t), L = trapLen(s, t.kind, t.n), on = caught(s, t); if (t.kind === 'JAM' && gateLike(s, 'JAM')) { s.doors = s.doors.concat({ n: t.n, area: a, len: L }); return; }
       if (t.kind === 'JAM' || t.kind === 'FIRE') s.closedN = shutFor(s.closedN, a, L); if (t.kind === 'JAM' || t.kind === 'FOAM') on.forEach(u => { if (hold(s, u, L, t.kind)) add(u); }); if (t.kind === 'ORDERS') turn(s, on, L).forEach(add);
       if (t.kind === 'DARK') { s.dark = s.dark.concat({ n: t.n, area: a, age: 0, len: L, every: s.power.includes('NIGHT') ? LEVERS.NIGHT_EVERY : 2 }); on.forEach(add); }
     }); return hit;
@@ -479,7 +479,7 @@
   /** Springs a trap or a street feature. Returns {err} or the report. */
   function fire(s, x) {
     const e = why(s, x); if (e) return { err: e }; const name = named(s, x), kinds = x.trap === undefined ? [] : trapsAt(s, x.trap).map(t => t.kind);
-    const say = kinds.map(k => k === 'FIRE' ? 'Its corner is shut for ' + steps(trapLen(s, k)) + '. ' : gateLike(s, k) ? 'For ' + steps(trapLen(s, k)) + ' it turns back whoever walks in. ' : '').join('') || (name === 'CONTAINER' ? 'The street is shut. ' : name === 'RAISED BRIDGE' ? 'Shut for ' + steps(bridgeLen(s)) + '. ' : '');
+    const say = kinds.map(k => k === 'FIRE' ? 'Its corner is shut for ' + steps(trapLen(s, k, x.trap)) + '. ' : gateLike(s, k) ? 'For ' + steps(trapLen(s, k, x.trap)) + ' it turns back whoever walks in. ' : '').join('') || (name === 'CONTAINER' ? 'The street is shut. ' : name === 'RAISED BRIDGE' ? 'Shut for ' + steps(bridgeLen(s)) + '. ' : '');
     const r = measure(s, () => spring(s, x), name); if (say) r.line = r.line.replace(name + '. ', name + '. ' + say); Object.assign(r, x, { kinds }); s.acts.push({ name, bought: r.bought, round: s.round, step: s.steps }); settle(s); return r;
   }
   /** Destroys one of the three cards for its effect; once a raid. */
