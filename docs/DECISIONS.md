@@ -21420,3 +21420,13 @@ ground and an upgrade together; loans, prizes and PACKER cut to make it less ove
 
 ### 2026-12-20: critics on Slow Burn version 4
 - Mean fun 6.8 (7 / 6.5 / 7; version 2 had 6.2). Details: docs/design/raid_breach/CRITICS_S4.md. Nothing ruled yet; five questions went to the designer (count of their way, side they come from, clean burn leaves DMZ, operative ranks, one big idea).
+
+### 2026-12-20: Slow Burn version 5 (designer rulings on the critics' sheet)
+Designer: "1. B 2. A 3. A 4. B. Operatives represent our netrunners, so losing one is very costly. We also had the concept of raid trap types and counts coming from the operatives on our roster based on class. 5. A. The promise is not great. We have the
+concept of burn thresholds, and we should just be setting those thresholds at small things for normal raid, and big things for hard raids. Then up the payout for a harder raid. Hard raids should be roughly half as successful, or cost twice as much average integrity."
+- 1B: no number for how far the first unit still has to walk. 2A: the next raid's side and their way for each netrun are shown. 3A: a clean burn leaves the lost site's blocks as DMZ.
+- 4B: operatives do not grow through raids; they are the netrunners and losing one is very costly. Trap types and counts come from the roster, by class. 5A: no big new idea this round.
+- The promise is out. Burn thresholds set by the game: small losses in a normal raid, big ones in a hard raid; a hard raid pays more; hard = about half as often clean, or twice the HQ.
+
+Session calls (brief docs/design/raid_breach/BRIEF_S5.md): the netrun you choose decides whether the next raid is normal or hard, a richer target draws the hard one; raid 1 is normal; an operative can only be lost in a hard raid with more than half left;
+starting trap split by class (SAPPER foam, car fire and a roadblock; GUNNER jams; HACKER false orders and blackout; FIXER a copy of what you have); start with 3 operatives, room for 4, some netruns recruit; one choice before a raid: who holds the site.
