@@ -21396,3 +21396,16 @@ Designer's feedback, played before the game log existed:
 
 Session proposal, NOT ruled: version 4 fits one territory on one screen; the streets that cross the border are the gates; later units are announced, never a surprise;
 a netrun win adds its site's blocks, a raid takes blocks away (this would also be the lasting "scars" still owed). Waiting for the designer's answers.
+
+### 2026-12-20: Slow Burn version 4, territory (designer rulings)
+- A lost raid: the site goes, its territory changes hands, any blocks, traps and gates there are lost, and HQ integrity drops by the evidence left unburned.
+- Territory: ours, the corp's, and a contested border strip (DMZ) between them. Pieces go inside our territory; the DMZ is the only place outside it. 2 pieces a raid there.
+- New enemies between rounds come at another gate, shown one round ahead.
+- Between raids: choose 1 of 3 netruns on the map, each showing the blocks it adds; the netrun is not played in the mock.
+- One roadblock and one trap may be held back and placed during the run.
+- The player sets the loss threshold as a choice: risk losing the operative to gain something. This replaces QUIET / LOUD, which did not fit the netrun side.
+- Turned down: naming the evidence, calling a trap's catch, evidence caches (only sensible for a final raid or outpost takes, and not needed with territory).
+
+Session calls (brief docs/design/raid_breach/BRIEF_S4.md): the whole raid on one screen, 16 to 24 blocks; pieces in lost ground do not come back; three promises
+(out whatever happens / 8 or less left / all burned) paying 0, 1 or 2 upgrades; four operatives with one skill each, lost for the campaign on a failed promise; netrun choices carry
+ground and an upgrade together; loans, prizes and PACKER cut to make it less overwhelming; a cap on held supplies against stacking; pressure rises every raid.
