@@ -21440,3 +21440,15 @@ starting trap split by class (SAPPER foam, car fire and a roadblock; GUNNER jams
 
 ### 2026-12-21: critics on Slow Burn version 5
 - Mean fun 7.0 (7.5 / 7 / 6.5; version 4 had 6.8). Details: docs/design/raid_breach/CRITICS_S5.md. Nothing ruled yet; four questions went to the designer (HQ price that keeps counting, operative mark at a third, what happens when they are too late, districts as the build).
+
+### 2026-12-21: Slow Burn version 6 (designer rulings on the critics' sheet)
+Designer: "1. A. Ok if we dont scale the burn amount with HQ loss linearly. Say HQ loss doesnt go down till we hit the 25 percent limit or something. So you take full hit if you play poorly or not at all. 2. A. Same as above, doesnt have to be perfect thresholds [...]
+at 66 perectn, then 75, then 83, then 92 for instance. 3. A. Just have speedily have the corp units run through till they capture the site 4. A. Fun idea. Lets see it."
+- 1A: HQ loss up to about 8 (normal) and 12 (hard), full until most of the evidence is burned, then falling in uneven steps. 2A: the operative is lost in a hard raid with more than about a third left. 3A: too late = the units run to the site and the raid ends.
+- 4A: each site you hold brings its own ability to raids; lose the site, lose the ability.
+- Upgrades must break or change rules, not only make you stronger (examples: two different traps on one corner; blackout range tripled, slow halved).
+- If the active part of the run is missed too often, traps may spring by themselves with a short cooldown (the container stays by hand).
+- A good player should generally not risk an operative; a desperate one will.
+
+Session calls (brief docs/design/raid_breach/BRIEF_S6.md): thresholds are shares BURNED (66 / 75 / 83 / 92 / all); STAY BEHIND, a last choice when they reach the site: the operative burns a bit more and is lost for good; six kinds of site to start with;
+about ten new upgrades, carry 4; traps by hand or by themselves is a switch in the page so the designer can compare by feel, by hand is the default and is tuned first.
