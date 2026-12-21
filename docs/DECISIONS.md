@@ -21460,3 +21460,7 @@ about ten new upgrades, carry 4; traps by hand or by themselves is a switch in t
 - Bots, seeds 1-60 / fresh 61-120: placing nothing loses the campaign 98 / 100%, plain 57 / 38%, careful 2 / 0% (7.0 HQ lost); normal raids clean 69 / 70%, hard 0.67 / 0.50 of that and 3.4 / 3.3 times the HQ; hard raids take an operative from a careful bot in 14.7 / 8.8%.
   Missed on one seed set each: hard clean rate, always hard against always normal (4.3 HQ apart), staying behind (neutral, rarely rescues), the best kind of site (4.2 HQ a campaign, limit 3).
 - Traps by hand: the plain bot lets 0.65 good moments pass a raid, RUN had not named 0.14 of them; so no need to switch to traps that spring by themselves. The switch is in the page for the designer's own comparison.
+
+### 2026-12-21: critics on Slow Burn version 6
+- Mean fun 6.3 (6 / 6.5 / 6.5; version 5 had 7.0). Strategic payoff fell most (6.2 to 4.5): the last raid cannot hurt a good player, and upgrades and site abilities hardly change results. Details: docs/design/raid_breach/CRITICS_S6.md.
+- Nothing ruled yet; three questions went to the designer (what the last raid may cost, rounds that also start on a clock, streets that remember), with the advice to play version 6 by hand before another build.
