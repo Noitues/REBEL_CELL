@@ -455,9 +455,11 @@
     }); return hit;
   }
   /** The raid is over with this much left. stayed: the one who held the site stayed behind and is lost, whatever the band says. */
-  function over(s, stayed) { s.phase = 'done'; s.marks.push(s.steps); s.result = Object.assign({ clean: s.ev <= 0, left: s.ev, late: s.safe, stayed: !!stayed }, fate(s, s.ev), stayed ? { gone: true } : {}); }
+  /** Staying behind only saves the HQ: it pays no upgrade and no HQ. */
+  const STAYED = { gone: true, up: 0, back: 0 };
+  function over(s, stayed) { s.phase = 'done'; s.marks.push(s.steps); s.result = Object.assign({ clean: s.ev <= 0, left: s.ev, late: s.safe, stayed: !!stayed }, fate(s, s.ev), stayed ? STAYED : {}); }
   /** STAY BEHIND: what leaving now and what staying would come to, {leave, stay}: each {left, and what fate says}. */
-  const choice = s => { const left = Math.max(0, s.ev - LEVERS.STAY); return { leave: Object.assign({ left: s.ev }, fate(s, s.ev)), stay: Object.assign({ left }, fate(s, left), { gone: true }) }; };
+  const choice = s => { const left = Math.max(0, s.ev - LEVERS.STAY); return { leave: Object.assign({ left: s.ev }, fate(s, s.ev)), stay: Object.assign({ left }, fate(s, left), STAYED) }; };
   /** Whether there is anything to ask: the operative would get out, staying changes what is lost, and after the last raid only if it saves the HQ. */
   function mayStay(s) { if (!s.who || s.ev <= 0) return false; const c = choice(s); if (c.leave.gone || c.stay.band === c.leave.band) return false; return s.raid < LEVERS.RAIDS - 1 || s.hq <= c.leave.cost && s.hq > c.stay.cost; }
   /** The answer when they stand at the site: yes burns STAY more and loses the operative for good. */
