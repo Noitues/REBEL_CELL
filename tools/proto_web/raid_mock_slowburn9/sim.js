@@ -5,7 +5,7 @@
   const { CITY, HOUSES, LOTS, FAR, YOURS, DMZ, CORP, links, far, rng, deal } = G;
   const LEVERS = Object.assign(G.LEVERS, {
     // what a raid is made of; EXTRA and HARD_EXTRA: trucks and bikes more in a raid and in a HARD one; CLOCK: the most steps before the next group comes, from START and from the second group on
-    EVIDENCE: [28, 38, 49, 73], HARD_EVIDENCE: [0, 1, 4, 0], PER_CORP: 2, TROOPERS: [3, 4, 4, 4], LATE: [[1, 2], [1, 2], [1, 2], [1, 2]], RAIDS: 4, CLOCK: [10, 10], EXTRA: [0, 1, 1, 1], HARD_EXTRA: [0, 2, 2, 1],
+    EVIDENCE: [28, 38, 49, 73], HARD_EVIDENCE: [0, 1, 3, 0], PER_CORP: 2, TROOPERS: [3, 4, 4, 4], LATE: [[1, 2], [1, 2], [1, 2], [1, 2]], RAIDS: 4, CLOCK: [10, 10], EXTRA: [0, 1, 1, 1], HARD_EXTRA: [0, 2, 2, 1],
     // what it costs: the Heat of each raid, the health a failed one takes, the share burned at each step, and the share of the loss below and in each of them; CLEAN_BACK: what a HARD raid with nothing left gives back
     HEAT: [25, 50, 75, 100], FULL: [10, 30, 60, 100], BANDS: [0.66, 0.75, 0.83, 0.92], PART: [1, 0.75, 0.5, 0.25, 0.1, 0], CLEAN_BACK: 5, STAY: 0.08,
     HQ: 100, MAX_PICKS: 4, FIRST_PICKS: 1, ROADBLOCKS: 2, HOLD: 3, CREW: 3, CREW_MAX: 4, RECRUIT: 0.5, HOLDER_BLOCKS: 1, OUTSIDE: 2, SCAVENGE: 1, DRIVES: 1, DRIVE_FAR: 4, JUMP_PICKS: 3, JUMP_WORKS: 2, LESSON: [4, 2], LESSON_HELD: 4, LESSON_TRIES: 16,
@@ -14,15 +14,15 @@
     // what RUN stops for: so many on one street or corner in reach of a FREIGHT YARD; the first unit so many blocks from the site
     BUNCH: 3, NEAR_SITE: 4,
     // upgrades: [rank I, II, III] where a rank counts. STICKY: steps FOAM holds longer; BONFIRE: steps longer; LOOSE_FAR: blocks a roadblock moves; LOOSE_HOLD: steps a moved one holds whoever stands beside it; DOOR: steps it turns, DOOR_BACK: blocks it turns them back; PASS: blocks FALSE ORDERS reach further; NIGHT: they lose every so-manieth step; TWINS: traps doubled a round; MINUTE_MORE: roadblocks more a round; MINUTE_TRAPS: traps more a raid; COOL: steps until the wired trap is set again
-    RANKS: 3, NIGHT_REACH: 6, NIGHT_LEN: 10, NIGHT_EVERY: [4, 3, 2], BONFIRE_LEN: [1, 2, 3], DOOR: 6, DOOR_BACK: [6, 8, 10], PASS: [1, 3, 5], STICKY: [0, 1, 2], BONFIRE: 1, LOOSE: 3, LOOSE_FAR: 6, LOOSE_HOLD: [1, 2, 3], MINUTE: 3, MINUTE_MORE: 1, MINUTE_TRAPS: [2, 4, 6], TWINS: [1, 2, 3], COOL: [10, 8, 6],
+    RANKS: 3, NIGHT_REACH: 6, NIGHT_LEN: 10, NIGHT_EVERY: [4, 3, 2], BONFIRE_LEN: [1, 3, 5], DOOR: 6, DOOR_BACK: [7, 10, 13], PASS: [1, 3, 5], STICKY: [0, 1, 2], BONFIRE: 1, LOOSE: 3, LOOSE_FAR: 6, LOOSE_HOLD: [1, 3, 5], MINUTE: 3, MINUTE_MORE: 1, MINUTE_TRAPS: [2, 4, 6], TWINS: [1, 2, 3], COOL: [10, 8, 6],
     /**
      * The combo upgrades, one row each. A new combo that uses a state and an effect that exist is one more row here; rules, map, report, bots and tests read this table.
      * on: the piece that sets it off when it is used, a kind of trap or BOX (a container). state: what it meets there (STATE). effect: what then happens (EFFECT), with its numbers: times, and more by rank I, II, III.
      * needs: the traps the crew has to bring, one of each list. say: its one line; {more} stands for what the rank adds, not for an upgrade it cannot be carried with.
      */
     COMBO: {
-      PINNED: { name: 'PINNED', on: 'JAM', state: 'SLOWED', effect: 'LONGER', times: 2, more: [0, 2, 4], needs: [['JAM'], ['DARK']], not: 'DOOR', two: 'JAM + BLACKOUT', say: 'JAM holds twice as long{more}, and stays shut as long, when it catches somebody slowed: in BLACKOUT, on a GRIDLOCK corner or in RUBBLE.' },
-      STAMPEDE: { name: 'STAMPEDE', on: 'ORDERS', state: 'BLOCKED', effect: 'FURTHER', times: 2, more: [0, 2, 4], needs: [['ORDERS'], ['FIRE']], two: 'FALSE ORDERS + CAR FIRE', say: 'FALSE ORDERS send whoever is stopped by CAR FIRE back twice as far{more}, and they take along whoever they meet.' },
+      PINNED: { name: 'PINNED', on: 'JAM', state: 'SLOWED', effect: 'LONGER', times: 2, more: [0, 3, 6], needs: [['JAM'], ['DARK']], not: 'DOOR', two: 'JAM + BLACKOUT', say: 'JAM holds twice as long{more}, and stays shut as long, when it catches somebody slowed: in BLACKOUT, on a GRIDLOCK corner or in RUBBLE.' },
+      STAMPEDE: { name: 'STAMPEDE', on: 'ORDERS', state: 'BLOCKED', effect: 'FURTHER', times: 2, more: [0, 3, 6], needs: [['ORDERS'], ['FIRE']], two: 'FALSE ORDERS + CAR FIRE', say: 'FALSE ORDERS send whoever is stopped by CAR FIRE back twice as far{more}, and they take along whoever they meet.' },
       CRUSH: { name: 'CRUSH', on: 'BOX', state: 'STUCK', effect: 'ALL', more: [1, 2, 3], needs: [['FOAM', 'JAM']], two: 'container + FOAM or JAM', say: 'A container takes out everybody held by FOAM or JAM on the street it hits{more}, not only one.' },
       WILDFIRE: { name: 'WILDFIRE', on: 'FIRE', state: 'FOAMED', effect: 'SPREAD', more: [2, 4, 6], needs: [['FOAM'], ['FIRE']], two: 'CAR FIRE + sprung FOAM', say: 'CAR FIRE beside sprung FOAM shuts every corner the FOAM covers and holds those in it as long as it burns{more}.' }
     },

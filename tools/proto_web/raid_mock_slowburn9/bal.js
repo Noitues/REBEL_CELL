@@ -12,7 +12,7 @@
 // plain: places on the way they take, springs whatever catches 2 or more. careful: tries several plans (also some that hold one of each back), springs a trap when waiting would not make it buy more,
 // places what it held when that buys most, burns a card when it pays, leaves works that lengthen their ways, stays behind when that saves the campaign or a big loss. Both lay about a third of their traps each round.
 'use strict';
-const S = require('./sim.js'), { fork } = require('child_process'), L = S.LEVERS, BIG = 999, ROUNDS = 3;
+const S = require('./sim.js'), { fork } = require('child_process'), L = S.LEVERS, BIG = 999, ROUNDS = 3, MOST = 90; // MOST: more evidence than any raid has
 const share3 = s => Math.min(s.stock.traps, Math.ceil(s.stock.traps / (ROUNDS - s.round))); // the traps are for the whole raid: about a third each round
 const hands = s => s.stock.blocks;
 const rand = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -165,7 +165,7 @@ function play(bot, s, seed, opts) {
     if (s.aims && s.combo && s.combo.some(q => q.kind === s.aims)) s.aims = null; /* once a raid is what it aims for */
     const ev = S.step(s), lines = S.halt(s, ev); if (s.phase === 'run') look(lines); ev.forEach(e => { if (e.type === 'sprung') { o.wired = (o.wired || 0) + 1; o.used[e.n] = (o.used[e.n] || 0) + 1; o.pieces++; } }); o.halted = lines.length > 0; if (ev.some(e => e.type === 'line')) { o.stops++; o.lines = (o.lines || 0) + 1; } if (o.halted) { o.stops++; if (!a.quick) { const e = worth(s), c = lines.some(w => !w.us) || S.ready(s).some(x => !S.why(s, x) && worth(tried(s, x)) > e) || !!S.inHand(s); if (!c) o.idle++; } }
   }
-  const burnt = BIG * 10 - s.ev, left = o.before === undefined ? s.ev : o.before, all = v => S.costOf(s.raid, S.bandOf(s, v)) >= L.HQ; o.burnt = burnt; o.twice = Object.values(o.used).filter(n => n > 1).length; o.corners = Object.keys(o.used).length + o.pieces - Object.values(o.used).reduce((x, y) => x + y, 0); o.fatal = all(left) && all(Math.max(0, left - S.stayBurns(s)));
+  const burnt = Math.min(MOST, BIG * 10 - s.ev), /* endless: with nobody left it would burn for ever */ left = o.before === undefined ? s.ev : o.before, all = v => S.costOf(s.raid, S.bandOf(s, v)) >= L.HQ; o.burnt = burnt; o.twice = Object.values(o.used).filter(n => n > 1).length; o.corners = Object.keys(o.used).length + o.pieces - Object.values(o.used).reduce((x, y) => x + y, 0); o.fatal = all(left) && all(Math.max(0, left - S.stayBurns(s)));
   o.combos = {}; (s.combo || []).forEach(q => { o.combos[q.kind] = (o.combos[q.kind] || 0) + 1; });
   return Object.assign(o, { rounds: s.marks.slice(), steps: s.steps, outside: s.outside, who: s.who, skill: s.skill, hard: s.hard, start: s.start, inside: s.streets.way - s.streets.out, gates: s.streets.gates.length, way: s.streets.way, units: s.units.length, sites: s.sites }, s.result);
 }

@@ -49,7 +49,7 @@ Every upgrade has three ranks. You carry four; a rank takes no slot. An offer al
 | STICKY | SAPPER | held units also hold whoever walks into them | FOAM holds 0 / 1 / 2 steps longer |
 | BONFIRE | SAPPER | CAR FIRE shuts the corners beside it too | lasts 1 / 2 / 3 steps longer |
 | LOOSE BARRICADES | GUNNER | move a roadblock three times a round while they walk, 6 blocks at most, also right at them | holds whoever stands beside it 1 / 2 / 3 steps |
-| REVOLVING DOOR | GUNNER | JAM holds nobody; turns back whoever stands there and whoever walks in, 5 blocks | turns for 10 / 13 / 16 steps |
+| REVOLVING DOOR | GUNNER | JAM holds nobody; turns back whoever stands there, and for 6 steps whoever walks in | 6 / 8 / 10 blocks back |
 | PASS IT ON | HACKER | units sent back take along everyone they meet, trucks and commanders too; not those who walk into a REVOLVING DOOR | FALSE ORDERS reach 1 / 3 / 5 blocks further |
 | LONG NIGHT | HACKER | BLACKOUT reaches 6 blocks for 10 steps and drowns out the commander | they lose every fourth / third / second step |
 | DOUBLE UP | FIXER | a trap you place is doubled: twice as long, far or slow; JAM also covers the corners beside it | 1 / 2 / 3 traps a round |
@@ -58,8 +58,8 @@ Every upgrade has three ranks. You carry four; a rank takes no slot. An offer al
 
 | Combo | Pieces | Rank I | II and III |
 |---|---|---|---|
-| PINNED | JAM + BLACKOUT | JAM holds three times as long and 1 step more, and stays shut as long, when it catches somebody slowed: in BLACKOUT, on a GRIDLOCK corner or in RUBBLE. | holds them 2 steps longer. holds them 2 steps longer. |
-| STAMPEDE | FALSE ORDERS + CAR FIRE | FALSE ORDERS send whoever is stopped by CAR FIRE back twice as far and 2 blocks more, and they take along whoever they meet. | back 2 blocks further. back 2 blocks further. |
+| PINNED | JAM + BLACKOUT | JAM holds twice as long, and stays shut as long, when it catches somebody slowed: in BLACKOUT, on a GRIDLOCK corner or in RUBBLE. | holds them 2 steps longer. holds them 2 steps longer. |
+| STAMPEDE | FALSE ORDERS + CAR FIRE | FALSE ORDERS send whoever is stopped by CAR FIRE back twice as far, and they take along whoever they meet. | back 2 blocks further. back 2 blocks further. |
 | CRUSH | container + FOAM or JAM | A container takes out everybody held by FOAM or JAM on the street it hits and within 1 block of it, not only one. | reaches 1 block further. reaches 1 block further. |
 | WILDFIRE | CAR FIRE + sprung FOAM | CAR FIRE beside sprung FOAM shuts every corner the FOAM covers and holds those in it as long as it burns, 2 steps longer. | burns 2 steps longer. burns 2 steps longer. |
 
