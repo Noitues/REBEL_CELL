@@ -21497,3 +21497,18 @@ Designer, on the version 7 critics' three questions:
 
 Session reading of these, to check against the designer's next answer: the FIXER is the one operative; the BY HAND / BY THEMSELVES switch goes, the upgrade replaces it; POWER STATION, RIGGED CORNER, the stay-set bonus for catching 4 and the REWIRE card break the new rule and need another effect.
 Version 8 is not started: it waits for the ideas on sites and upgrades.
+
+### 2026-12-22: Slow Burn version 8, the weak sites, works and upgrades
+Designer:
+- FREIGHT YARD: one container to drop on any street within a radius of the site while the raid runs. If it would block the site, the player must choose a roadblock to remove.
+- POWER STATION: traps last 1 step longer.
+- STEEL GATE: may be opened once and closed once, so that they are forced one way, then turned back through the gate. "tough to say if this will be consistently useful".
+- RIGGED CORNER becomes a permanent slow over several corners: traffic so bad that nobody gets through quickly in either direction. The player does not choose the corners and has to force the column through; the column treats them as freely open.
+- REVOLVING DOOR: try "also turns back those already standing there" first.
+- PASS IT ON: also takes trucks and commanders. If still under its target, drop the FALSE ORDERS penalty.
+- DOUBLE UP: doubles the strength of the trap on that spot: JAM reaches more units, BLACKOUT slows twice as much, FALSE ORDERS turn back further, and so on.
+- LOOSE BARRICADES: no more penalty.
+- No answer on LAST MINUTE: the session's idea stands (held roadblocks may go right in front of a unit).
+
+Session calls (brief docs/design/raid_breach/BRIEF_S8.md): the traffic corners are called GRIDLOCK; the steel gate's one opening and one closing are per raid, with once a round as the lever if it is weak; DOUBLE UP doubles one trap a round, free; one container over the streets a raid, and one more for each FREIGHT YARD;
+the REWIRE card moves two ready traps instead of readying all; the self-springing upgrade is called TRIPWIRES and is open to every class; a clean hard raid also pays a second lasting work; RUN also stops near the site while a roadblock can still be placed or moved.
