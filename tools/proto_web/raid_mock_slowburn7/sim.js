@@ -5,14 +5,14 @@
   const { CITY, HOUSES, LOTS, FAR, YOURS, DMZ, CORP, links, far, rng, deal } = G;
   const LEVERS = Object.assign(G.LEVERS, {
     // what a raid is made of; CLOCK: the most steps before the next group comes, from START and from the second group on
-    EVIDENCE: [26, 35, 47, 53], HARD_EVIDENCE: [0, 1, 2, 0], PER_CORP: 2, TROOPERS: [3, 4, 4, 4], LATE: [[1, 2], [1, 2], [1, 2], [1, 2]], RAIDS: 4, CLOCK: [10, 10],
+    EVIDENCE: [28, 36, 47, 67], HARD_EVIDENCE: [0, 1, 2, 0], PER_CORP: 2, TROOPERS: [3, 4, 4, 4], LATE: [[1, 2], [1, 2], [1, 2], [1, 2]], RAIDS: 4, CLOCK: [10, 10],
     // what it costs: the Heat of each raid, the health a failed one takes, the share burned at each step, and the share of the loss below and in each of them; CLEAN_BACK: what a HARD raid with nothing left gives back
     HEAT: [25, 50, 75, 100], FULL: [10, 30, 60, 100], BANDS: [0.66, 0.75, 0.83, 0.92], PART: [1, 0.75, 0.5, 0.25, 0.1, 0], CLEAN_BACK: 5, STAY: 0.08,
     HQ: 100, MAX_PICKS: 4, FIRST_PICKS: 1, ROADBLOCKS: 2, HOLD: 3, CREW: 3, CREW_MAX: 4, RECRUIT: 0.5, HOLDER_BLOCKS: 1, OUTSIDE: 2, SCAVENGE: 1, DRIVES: 1, DRIVE_FAR: 4, JUMP_PICKS: 3, JUMP_WORKS: 2, LESSON: [4, 2], LESSON_TRIES: 16,
     // units and traps; BIG_CATCH: so many caught by hand and the trap stays set for one more use
     SMASH: 2, CUT: 3, COMMAND: 3, BRIDGE: 2, GAP: [0, 1, 2], AHEAD: 2, TWICE: 2, LEN: { JAM: 2, FOAM: 3, ORDERS: 3, FIRE: 3, DARK: 3 }, REACHES: { JAM: 0, FOAM: 1, ORDERS: 0, FIRE: 0, DARK: 2 }, CARD_HOLD: 3, CARD_BACK: 3, CARD_FAST: 5, BIG_CATCH: 4,
     // what RUN stops for
-    WORTH_A_STOP: 3, BUNCH: 2, CROWDED: 3, LONG_HOLD: 2, LONG_SPAN: 3,
+    NEWS: 2, WORTH_A_STOP: 4, BUNCH: 3, CROWDED: 4, LONG_HOLD: 2, LONG_SPAN: 3,
     // upgrades
     NIGHT_REACH: 6, NIGHT_LEN: 6, NIGHT_EVERY: 4, DOOR: 5, DOOR_BACK: 4, PASS: 1, STICKY: 1, BONFIRE: 1, LOOSE: 3, LOOSE_LESS: 1, MINUTE: 2, MINUTE_MORE: 1,
     // sites, two of a kind at most, each a round: roadblocks, thrown stalls, containers and streets with a crane, evidence a boat takes, traps made ready, traps for the DMZ
@@ -531,7 +531,7 @@
    * A key stops RUN once, or again when its n goes up. Traps that spring by themselves are never news.
    */
   function watch(s) {
-    if (s.phase !== 'run') return []; let was = -1, c = null; const o = [], P = plans(s), lead = front(s), e0 = () => was < 0 ? was = eta(s) : was, buys = x => { const q = copy(s); spring(q, x); return eta(q) > e0(); }, armed = () => !!inHand(s) || !s.sacrificed && s.cards.length > 0 || canAgain(s) && sprungAt(s).length > 0 || ready(s).some(x => !why(s, x)), soon = () => { if (!c) { c = copy(s); advance(c); } return c; };
+    if (s.phase !== 'run') return []; let was = -1, c = null; const o = [], P = plans(s), lead = front(s), e0 = () => was < 0 ? was = eta(s) : was, buys = x => { const q = copy(s); spring(q, x); return eta(q) >= e0() + LEVERS.NEWS; }, armed = () => !!inHand(s) || !s.sacrificed && s.cards.length > 0 || canAgain(s) && sprungAt(s).length > 0 || ready(s).some(x => !why(s, x)), soon = () => { if (!c) { c = copy(s); advance(c); } return c; };
     // the street each unit takes next; none while a roadblock still stands before it
     const m = mapOf(s), on = onMap(s), next = new Map(on.map(u => [u, !u.back && !u.hold && !u.cut && !u.smash ? strides(s, P(u), u) : []])), walks = u => next.get(u).filter(l => !s.blocks.includes(l.e) && !(m.slow.has(l.e) && u.over !== l.e)), at = u => walks(u)[0] || null, first = lead && lead.n >= 0 ? at(lead) : null, special = u => SPECIAL.includes(u.kind), big = l => l.length >= LEVERS.BUNCH || l.some(special), are = l => l.length > 1 ? ' are' : ' is';
     if (!s.auto) [...new Set(s.traps.map(t => t.n))].forEach(n => {
@@ -555,7 +555,7 @@
     const ends = on.filter(u => special(u) && u.hold === 1 && u.span >= LEVERS.LONG_SPAN && !u.back); if (!s.auto && ends.length && armed()) ends.forEach(u => o.push({ key: 'ends' + u.id, n: 1, x: { trap: u.n }, last: true, say: 'The ' + unitName(u) + ' walks free again after the next step.' }));
     // a shut corner, street or bridge opens next step with a crowd before it, and there is something left to use
     if (!s.auto && (anyIn(s.closedN) || anyIn(s.closedE)) && armed()) {
-      const wait = on.filter(u => !u.back && !u.hold && !u.cut && !u.smash && u.n !== m.exit && !next.get(u).length), says = (key, x, us) => { if (us.length >= LEVERS.BUNCH) o.push({ key, n: 1, x, last: true, say: names(us) + ' wait here. It opens next step.' }); };
+      const wait = on.filter(u => !u.back && !u.hold && !u.cut && !u.smash && u.n !== m.exit && !next.get(u).length), says = (key, x, us) => { if (us.length >= LEVERS.CROWDED) o.push({ key, n: 1, x, last: true, say: names(us) + ' wait here. It opens next step.' }); };
       Object.keys(s.closedN).forEach(n => { if (s.closedN[n] === 1) says('open' + n, { trap: +n }, wait.filter(u => m.adj[u.n].some(q => q.to === +n))); }); Object.keys(s.closedE).forEach(e => { if (s.closedE[e] === 1) says('openE' + e, { feature: m.features.findIndex(f => f.edges.includes(+e)) }, wait.filter(u => m.edges[e].a === u.n || m.edges[e].b === u.n)); });
     } return o;
   }
@@ -580,7 +580,7 @@
     if (s.phase !== 'run') return [];
     // someone who was held and walks up again is a new thing: what he is about to walk into is told again
     const w = watch(s); Object.keys(s.seen).forEach(k => { if (/^(shut|street\d|last|open|ends)/.test(k) && !w.some(q => q.key === k)) delete s.seen[k]; }); const l = news(s, w); tell(s, l);
-    if (!s.auto) ev.forEach(e => { const T = e.kinds ? e.kinds.map(k => TRAP[k].name).join(' and ') : ''; if (e.type === 'gone') l.unshift({ key: 'gone', x: { trap: e.n }, bad: true, say: 'The scout cut your ' + T + '. It is gone.' }); if (e.type === 'found') l.unshift({ key: 'found', x: { trap: e.n }, say: 'The scout stops to cut your ' + T + '. Spring it within ' + steps(LEVERS.CUT) + ', or it is gone.' }); });
+    if (!s.auto) ev.forEach(e => { const T = e.kinds ? e.kinds.map(k => TRAP[k].name).join(' and ') : ''; if (e.type === 'gone' && !s.seen['cut' + e.n]) l.unshift({ key: 'gone', x: { trap: e.n }, bad: true, say: 'The scout cut your ' + T + '. It is gone.' }); });
     if (!s.seen['held' + s.round]) { const b = heldBack(s); if (b && b.v >= LEVERS.WORTH_A_STOP) { s.seen['held' + s.round] = 1; l.push({ key: 'held', x: { trap: s.units[b.u].n }, say: 'A roadblock just ahead of ' + unitName(s.units[b.u]) + ' would send it the long way round. You still have one.' }); } }
     const d = door(s); if (d && s.told !== s.steps) { s.told = s.steps; l.unshift({ key: 'door', x: { trap: mapOf(s).exit }, say: unitName(d.u) + ' walks in next step. Still yours to use: ' + d.left.join(', ') + '.' }); } return l.filter((w, i) => l.findIndex(q => q.say === w.say) === i);
   }
