@@ -21537,3 +21537,11 @@ Session calls (brief docs/design/raid_breach/BRIEF_S9.md): three ranks; a pick o
 ### 2026-12-22: dozens of combos later
 - Designer: "I would love to see dozens of combo types instead of just four. So let's start here, but then look to expand that feature. Run the critics on this round to get feedback on those new changes."
 - Version 9 keeps its four combo upgrades. The critics are asked about combos in particular (do they see them, build toward them, want more). The version after it widens the list; the combo rules should be data (pairs and an effect), not one-off code.
+
+### 2026-12-22: Slow Burn version 9 built
+- Link: https://claude.ai/artifact/XrNSLrMyDRc4hrDS4kMo11 (private). In `tools/proto_web/raid_mock_slowburn9/`, all numbers in its README.
+- Three ranks of every upgrade; four combo upgrades kept in one table (`COMBO` in `sim.js`: the piece, the state it meets, the effect, numbers by rank), so a combo of a known state and effect is one more row; TRIPWIRES wires one trap; RUN stops unchanged.
+- Build calls: a roadblock moved by LOOSE BARRICADES holds whoever stands beside it; LAST MINUTE's ranks give traps; REVOLVING DOOR's ranks are blocks back; PINNED is not offered with REVOLVING DOOR; units that walk into a REVOLVING DOOR turn back alone, as DOOR + PASS IT ON was too strong; more trucks and bikes in raids 2 to 4.
+- Bots (seeds 1-60 / 61-120): careful bot lives through Heat 100 66.7 / 58.3% (wanted 45-65), plain bot 0 / 0% (5-25), a player who places nothing is dead by raid 3 100 / 98.3%. Combos over the same bot without them: CRUSH +3.4 / +3.3 evidence, STAMPEDE +1.6 / +2.5, WILDFIRE +2.1 / +0.4, PINNED +0.5 / +0.3 (the last is inside the noise). The numbers were tuned mostly on seeds 1-60, so neither set is a clean check.
+- Open: PINNED is weak; MARKET, POWER STATION, RADIO MAST and STEEL GATE are worth little; whether HARD is harder than NORMAL at Heat 75 is not settled.
+- Three fresh critics started, asked about combos, missing pairs and ranks in particular.
