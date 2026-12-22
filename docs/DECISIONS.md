@@ -21481,3 +21481,7 @@ the HQ is shown in percent; the Heat 100 raid is always hard; taking the site th
   raid 4 is balanced mostly by more evidence (28 / 36 / 47 / 67), although the brief wanted enemy units first.
 - Bots, seeds 1-60 / fresh 61-120: careful lives through Heat 100 in 46.7 / 50.0% (dies there from full health in 30%), plain 0%, placing nothing is dead by raid 3 in 100 / 98.3%. Without site abilities careful drops by 43 / 58 points, without works 22 / 29, without upgrades 15 / 21.
 - Missed: plain never lives (wanted 5-25%); hard raids take an operative in 30.8 / 25.4% (wanted 5-20%); traps by themselves do as well as by hand or better, cause not found; FREIGHT YARD, STEEL GATE and RIGGED CORNER are weak, GARAGE strongest; about four upgrades are worth nothing alone; up to 13 units on the screen.
+
+### 2026-12-21: critics on Slow Burn version 7
+- Mean fun 6.0 (6 / 6 / 6; version 6 had 6.3, version 5 had 7.0). Payoff (4.5 to 6.3) and tension (5.7 to 6.5) rose; enemy identity, pacing and clarity fell. Details: docs/design/raid_breach/CRITICS_S7.md.
+- All three: changing streets is the game, springing traps is routine, RUN misses the deciding moment, containers remove the special enemies. Nothing ruled yet; three questions went to the designer (traps by themselves, one open door as the heart, what a container does).
