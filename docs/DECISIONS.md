@@ -21512,3 +21512,9 @@ Designer:
 
 Session calls (brief docs/design/raid_breach/BRIEF_S8.md): the traffic corners are called GRIDLOCK; the steel gate's one opening and one closing are per raid, with once a round as the lever if it is weak; DOUBLE UP doubles one trap a round, free; one container over the streets a raid, and one more for each FREIGHT YARD;
 the REWIRE card moves two ready traps instead of readying all; the self-springing upgrade is called TRIPWIRES and is open to every class; a clean hard raid also pays a second lasting work; RUN also stops near the site while a roadblock can still be placed or moved.
+
+### 2026-12-22: Slow Burn version 8 built, critics started
+- `tools/proto_web/raid_mock_slowburn8/`, https://claude.ai/artifact/Arnynr2FxmZv1iKfgoweHS. Version 7 stays playable. Designer: "run the critics on version 8 once it's ready".
+- Calls of the build: PASS IT ON lost its FALSE ORDERS downside (the designer's fallback); TRIPWIRES resets after 30 steps and is never offered before raid 1; the freight yard reaches 600 m, hits one unit, special ones first, and a roadblock removed for it is lost; the steel gate's two streets move together; the crew brings 1 more trap in raid 3 and 2 more in raid 4.
+- Bots, seeds 1-60 / 61-120: careful lives through Heat 100 in 61.7 / 60.0%, plain 3.3 / 3.3% (wanted 5-25), placing nothing is dead by raid 3 in 100 / 98.3%. RUN never walked past a piece that would newly do something. Stops a raid 14 / 17 / 20 / 29 by Heat.
+- Missed: TRIPWIRES beats springing by hand by 7.0 / 3.6 evidence, and still by 5.3 when it never resets, so a longer wait cannot fix it; LOOSE BARRICADES (-0.2 / 0.0) and LAST MINUTE (1.3 / -0.8) are worth nothing to the bots; REVOLVING DOOR and LONG NIGHT often go worse than no upgrade.

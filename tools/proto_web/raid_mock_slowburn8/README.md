@@ -45,13 +45,13 @@ A netrun costs no health. **Stay behind:** when they stand at the site and it wo
 | Upgrade (4 at most, the first before raid 1) | Class | Rule it changes |
 |---|---|---|
 | STICKY | SAPPER | held units also hold whoever walks into them; FOAM holds 1 less |
-| BONFIRE | SAPPER | CAR FIRE shuts the corners beside it too |
+| BONFIRE | SAPPER | CAR FIRE shuts the corners beside it too and lasts 1 step longer |
 | LOOSE BARRICADES | GUNNER | move a roadblock three times a round, 4 blocks at most |
-| REVOLVING DOOR | GUNNER | JAM holds nobody; for 5 steps it turns back whoever stands there or walks in, 4 blocks |
-| PASS IT ON | HACKER | units sent back take along everyone they meet, trucks and commanders too; FALSE ORDERS send them 1 less |
-| LONG NIGHT | HACKER | BLACKOUT reaches 6 blocks for 6 steps and drowns out the commander; they lose every fourth step |
+| REVOLVING DOOR | GUNNER | JAM holds nobody; turns back whoever stands there, and for 6 steps whoever walks in, 5 blocks |
+| PASS IT ON | HACKER | units sent back take along everyone they meet, trucks and commanders too |
+| LONG NIGHT | HACKER | BLACKOUT reaches 6 blocks for 9 steps and drowns out the commander; they lose every fourth step |
 | DOUBLE UP | FIXER | once a round, one trap you place is doubled: twice as long, far or slow; JAM also covers the corners beside it |
-| LAST MINUTE | FIXER | any number of held pieces while they walk, 1 more roadblock a round; only 2 while you plan; they may go up right in front of a unit |
+| LAST MINUTE | FIXER | any number of held pieces while they walk, 1 more roadblock a round; only 3 while you plan; they may go up right in front of a unit |
 | TRIPWIRES | any | traps spring by themselves on the first unit they would touch and are set again after 30 steps; you cannot spring them; not offered before raid 1 |
 
 The four classes, who holds the site, the DMZ and the cards are as in version 7.
