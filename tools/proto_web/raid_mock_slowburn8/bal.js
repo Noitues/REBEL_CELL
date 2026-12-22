@@ -104,6 +104,11 @@ function bestPlan(s, r, tries) {
   if (s.twin && s.placed.traps.length) { let b = null; for (const q of s.placed.traps.slice()) { S.twin(s, q.n); const v = rollout(s, hold); if (!b || v > b.v) b = { n: q.n, v }; S.undo(s); } S.twin(s, b.n); } return { v: best.v, style: best.style };
 }
 // ---- a raid ----
+/** The plain bot does what RUN tells it: a piece at its last chance is used, and near the site a roadblock still in hand goes up on the next street that takes it. */
+function heeds(s, tally) {
+  for (const w of S.watch(s)) { if (s.phase !== 'run') return; if (!w.us || !w.less || S.why(s, w.x)) continue; const e = worth(s), b = worth(tried(s, w.x)) - e; tally(w.x, b); S.fire(s, w.x); }
+  if (s.phase !== 'run' || !S.handBlock(s) || !S.nearSite(s).length) return; const m = S.mapOf(s), r = S.route(s, leader(s)); for (let i = 1; i < r.length; i++) { const e = street(m, r[i - 1], r[i]); if (!S.canBlock(s, e)) { S.block(s, e); return; } }
+}
 /** What a quick look says will be left: the raid played by the plain bot. */
 function guess(s, who) { const c = S.copy(s); S.guard(c, who); play('plain', c, 1); return c.ev; }
 /** The street or corner a thing to spring belongs to, as RUN names it. */
@@ -124,7 +129,7 @@ function play(bot, s, seed, opts) {
     if (careful) {
       late(s, tally); hold(s, tally); if (s.phase !== 'run') continue; crew(s, o); if (s.phase !== 'run') continue;
       if (!s.sacrificed && s.cards.length && s.round === ROUNDS - 1 && S.eta(s) <= 2 && s.ev > S.eta(s)) { const e = S.eta(s), q = s.cards.map(k => { const c = S.copy(s); if (S.sacrifice(c, k).err) return { k, v: -1 }; return { k, v: k === 'OVERCLOCK' ? Math.min(L.CARD_FAST, S.eta(c)) : k === 'REWIRE' ? (useRewire(c), rollout(c, hold) - rollout(s, hold)) : S.eta(c) - e }; }).sort((x, y) => y.v - x.v)[0]; if (q.v > 0) { S.sacrifice(s, q.k); if (q.k === 'REWIRE') useRewire(s); o.card = q.k; } }
-    } else if (bot === 'plain' && o.halted) catches(2)(s, tally, o);
+    } else if (bot === 'plain' && o.halted) { catches(2)(s, tally, o); heeds(s, tally); }
     if (s.phase !== 'run') continue; { const n = S.news(s); if (n.length) { S.tell(s, n); o.stops++; look(n); } } /* what you did changed what there is to see: RUN says so before the first step */
     const ev = S.step(s), lines = S.halt(s, ev); if (s.phase === 'run') look(lines); if (S.auto(s)) ev.forEach(e => { if (e.type === 'sprung') { o.used[e.n] = (o.used[e.n] || 0) + 1; o.pieces++; } }); o.halted = lines.length > 0; if (ev.some(e => e.type === 'line')) { o.stops++; o.lines = (o.lines || 0) + 1; } if (o.halted) { o.stops++; if (!a.quick) { const e = worth(s), c = lines.some(w => !w.us) || S.ready(s).some(x => !S.why(s, x) && worth(tried(s, x)) > e) || !!S.inHand(s); if (!c) o.idle++; } }
   }

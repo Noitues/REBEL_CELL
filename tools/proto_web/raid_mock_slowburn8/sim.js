@@ -5,7 +5,7 @@
   const { CITY, HOUSES, LOTS, FAR, YOURS, DMZ, CORP, links, far, rng, deal } = G;
   const LEVERS = Object.assign(G.LEVERS, {
     // what a raid is made of; CLOCK: the most steps before the next group comes, from START and from the second group on
-    EVIDENCE: [28, 36, 47, 67], HARD_EVIDENCE: [0, 1, 2, 0], PER_CORP: 2, TROOPERS: [3, 4, 4, 4], LATE: [[1, 2], [1, 2], [1, 2], [1, 2]], RAIDS: 4, CLOCK: [10, 10],
+    EVIDENCE: [28, 35, 45, 71], HARD_EVIDENCE: [0, 1, 2, 0], PER_CORP: 2, TROOPERS: [3, 4, 4, 4], LATE: [[1, 2], [1, 2], [1, 2], [1, 2]], RAIDS: 4, CLOCK: [10, 10],
     // what it costs: the Heat of each raid, the health a failed one takes, the share burned at each step, and the share of the loss below and in each of them; CLEAN_BACK: what a HARD raid with nothing left gives back
     HEAT: [25, 50, 75, 100], FULL: [10, 30, 60, 100], BANDS: [0.66, 0.75, 0.83, 0.92], PART: [1, 0.75, 0.5, 0.25, 0.1, 0], CLEAN_BACK: 5, STAY: 0.08,
     HQ: 100, MAX_PICKS: 4, FIRST_PICKS: 1, ROADBLOCKS: 2, HOLD: 3, CREW: 3, CREW_MAX: 4, RECRUIT: 0.5, HOLDER_BLOCKS: 1, OUTSIDE: 2, SCAVENGE: 1, DRIVES: 1, DRIVE_FAR: 4, JUMP_PICKS: 3, JUMP_WORKS: 2, LESSON: [4, 2], LESSON_HELD: 4, LESSON_TRIES: 16,
@@ -14,7 +14,7 @@
     // what RUN stops for: so many on one street or corner in reach of a FREIGHT YARD; the first unit so many blocks from the site
     BUNCH: 3, NEAR_SITE: 4,
     // upgrades; COOL: steps until a trap that sprang by itself is set again
-    NIGHT_REACH: 6, NIGHT_LEN: 6, NIGHT_EVERY: 4, DOOR: 5, DOOR_BACK: 4, PASS: 1, STICKY: 1, BONFIRE: 1, LOOSE: 3, MINUTE: 2, MINUTE_MORE: 1, COOL: 30,
+    NIGHT_REACH: 6, NIGHT_LEN: 9, NIGHT_EVERY: 4, BONFIRE_LEN: 1, DOOR: 6, DOOR_BACK: 5, PASS: 0, STICKY: 1, BONFIRE: 1, LOOSE: 3, MINUTE: 3, MINUTE_MORE: 1, COOL: 30,
     // sites, two of a kind at most: a round: roadblocks, thrown stalls, evidence a boat takes, traps for the DMZ; a raid: containers a FREIGHT YARD drops, within so many meters of the site; POWER: steps a trap lasts longer
     SITE_MOST: 2, GARAGE: 1, PARKED: 2, MARKET: 1, THROWN: 3, FREIGHT: 1, YARD: 600, BOAT: 2, POWER: 1, RADIO: 2,
     // a STEEL GATE: how often it opens and shuts, a raid or (GATE_ROUND) a round
@@ -25,12 +25,13 @@
   const KINDS = ['JAM', 'FOAM', 'ORDERS', 'FIRE', 'DARK'], ORDER = ['FIRE', 'JAM', 'FOAM', 'DARK', 'ORDERS'];
   const steps = n => n + (n === 1 ? ' step' : ' steps'), blocksOf = n => n + (n === 1 ? ' block' : ' blocks'), times = n => n === 1 ? 'once' : n === 2 ? 'twice' : n + ' times';
   /** What each trap does: t = how long or how far; has(k): whether you carry upgrade k; x2: doubled by DOUBLE UP, which counts in t already where it makes a trap longer. */
+  const TH = { 2: 'second', 3: 'third', 4: 'fourth' };
   const TRAP = {
     JAM: { name: 'JAM', say: (t, has, x2) => { const on = 'its corner' + (x2 ? ' and the corners beside it' : ''); return has('DOOR') ? 'Turns back whoever stands on ' + on + ', and for ' + steps(t) + ' whoever walks in, ' + blocksOf(LEVERS.DOOR_BACK) + '. Holds nobody.' : 'Holds everyone on ' + on + ' for ' + steps(t) + ' and lets nobody in.'; } },
     FOAM: { name: 'FOAM', say: t => 'Holds everyone on its corner and the corners beside it for ' + steps(t) + '.' },
     ORDERS: { name: 'FALSE ORDERS', say: (t, has) => 'Everyone on its corner walks back ' + blocksOf(t) + (has('PASS') ? ' and takes along whoever they meet.' : '.') },
     FIRE: { name: 'CAR FIRE', say: (t, has) => 'Shuts its corner' + (has('BONFIRE') ? ' and the corners beside it' : '') + ' for ' + steps(t) + '. Spring it before they get there.' },
-    DARK: { name: 'BLACKOUT', say: (t, has, x2) => has('NIGHT') ? blocksOf(LEVERS.NIGHT_REACH) + ' round for ' + steps(t) + ': they lose every ' + (x2 ? 'second' : 'fourth') + ' step, nobody hears the commander, and the scout finds nothing.' : 'Two blocks round for ' + steps(t) + ': ' + (x2 ? 'quarter' : 'half') + ' speed, and the scout finds nothing.' }
+    DARK: { name: 'BLACKOUT', say: (t, has, x2) => has('NIGHT') ? blocksOf(LEVERS.NIGHT_REACH) + ' round for ' + steps(t) + ': they lose every ' + (x2 ? 'second' : TH[LEVERS.NIGHT_EVERY]) + ' step, nobody hears the commander, and the scout finds nothing.' : 'Two blocks round for ' + steps(t) + ': ' + (x2 ? 'quarter' : 'half') + ' speed, and the scout finds nothing.' }
   };
   // one line each; marks: the traps that do nothing (0) or double (2) to it
   const UNIT = {
@@ -74,11 +75,11 @@
   /** Upgrades: two for each class, offered only while that class is in your crew, and one for any crew. Each changes a rule, and the two of a class work together. */
   const POWER = {
     STICKY: { name: 'STICKY', cls: 'SAPPER', say: () => 'Held units also hold whoever walks into them. FOAM holds ' + LEVERS.STICKY + ' step less.' },
-    BONFIRE: { name: 'BONFIRE', cls: 'SAPPER', say: () => 'CAR FIRE shuts the corners beside it too.' },
+    BONFIRE: { name: 'BONFIRE', cls: 'SAPPER', say: () => 'CAR FIRE shuts the corners beside it too' + (LEVERS.BONFIRE_LEN ? ', ' + steps(LEVERS.BONFIRE_LEN) + ' longer' : '') + '.' },
     LOOSE: { name: 'LOOSE BARRICADES', cls: 'GUNNER', say: () => 'Move a roadblock ' + times(LEVERS.LOOSE) + ' a round while they walk, ' + LEVERS.DRIVE_FAR + ' blocks at most.' },
     DOOR: { name: 'REVOLVING DOOR', cls: 'GUNNER', say: () => 'JAM holds nobody. It turns back whoever stands there, and for ' + steps(LEVERS.DOOR) + ' whoever walks in, ' + blocksOf(LEVERS.DOOR_BACK) + '.' },
     PASS: { name: 'PASS IT ON', cls: 'HACKER', say: () => 'Units sent back take along everyone they meet, trucks and commanders too.' + (LEVERS.PASS ? ' FALSE ORDERS send them ' + LEVERS.PASS + ' block less.' : '') },
-    NIGHT: { name: 'LONG NIGHT', cls: 'HACKER', say: () => 'BLACKOUT reaches ' + LEVERS.NIGHT_REACH + ' blocks for ' + steps(LEVERS.NIGHT_LEN) + ' and drowns out the commander. They lose only every fourth step.' },
+    NIGHT: { name: 'LONG NIGHT', cls: 'HACKER', say: () => 'BLACKOUT reaches ' + LEVERS.NIGHT_REACH + ' blocks for ' + steps(LEVERS.NIGHT_LEN) + ' and drowns out the commander. They lose only every ' + TH[LEVERS.NIGHT_EVERY] + ' step.' },
     DOUBLE: { name: 'DOUBLE UP', cls: 'FIXER', say: () => 'Once a round, one trap you place is doubled: twice as long, as far or as slow. A JAM also covers the corners beside it.' },
     MINUTE: { name: 'LAST MINUTE', cls: 'FIXER', say: () => 'Any number of held pieces while they walk, roadblocks right in front of them too, and ' + LEVERS.MINUTE_MORE + ' more roadblock each round. Planning allows only ' + LEVERS.MINUTE + '.' },
     WIRES: { name: 'TRIPWIRES', cls: null, say: () => 'Your traps spring by themselves on the first unit they would touch and are set again after ' + steps(LEVERS.COOL) + '. You can no longer spring them.' }
@@ -184,7 +185,7 @@
   /** Whether your traps spring by themselves (TRIPWIRES). */
   const auto = s => s.power.includes('WIRES');
   /** How long (or how far back) a trap works, with your upgrades and POWER STATIONS. twin: doubled. */
-  function trapLen(s, k, twin) { const L = LEVERS, p = q => s.power.includes(q), t = (k === 'JAM' && p('DOOR') ? L.DOOR : k === 'FOAM' && p('STICKY') ? L.LEN.FOAM - L.STICKY : k === 'ORDERS' && p('PASS') ? L.LEN.ORDERS - L.PASS : k === 'DARK' && p('NIGHT') ? L.NIGHT_LEN : L.LEN[k]) + L.POWER * (s.sites.POWER || 0); return twin && k !== 'JAM' && k !== 'DARK' ? 2 * t : t; }
+  function trapLen(s, k, twin) { const L = LEVERS, p = q => s.power.includes(q), t = (k === 'JAM' && p('DOOR') ? L.DOOR : k === 'FOAM' && p('STICKY') ? L.LEN.FOAM - L.STICKY : k === 'ORDERS' && p('PASS') ? L.LEN.ORDERS - L.PASS : k === 'DARK' && p('NIGHT') ? L.NIGHT_LEN : k === 'FIRE' && p('BONFIRE') ? L.LEN.FIRE + L.BONFIRE_LEN : L.LEN[k]) + L.POWER * (s.sites.POWER || 0); return twin && k !== 'JAM' && k !== 'DARK' ? 2 * t : t; }
   const trapSay = (s, k, twin) => TRAP[k].say(trapLen(s, k, twin), q => s.power.includes(q), twin);
   const bridgeLen = () => LEVERS.BRIDGE;
 
