@@ -21533,3 +21533,7 @@ Designer, on the version 8 critics' four questions:
 - **To look at after this round's scores:** several operatives in one raid; and/or the final raid as an incursion on several sites at once, with operatives stationed at the sites and the rest at the HQ.
 
 Session calls (brief docs/design/raid_breach/BRIEF_S9.md): three ranks; a pick of an upgrade you hold raises its rank and takes no slot; what a hard raid takes is the newest rank; four combo upgrades (PINNED, STAMPEDE, CRUSH, WILDFIRE), offered when the crew has both traps; one wired spot a raid. Critics run on version 9 once it is ready, to see how the score changes.
+
+### 2026-12-22: dozens of combos later
+- Designer: "I would love to see dozens of combo types instead of just four. So let's start here, but then look to expand that feature. Run the critics on this round to get feedback on those new changes."
+- Version 9 keeps its four combo upgrades. The critics are asked about combos in particular (do they see them, build toward them, want more). The version after it widens the list; the combo rules should be data (pairs and an effect), not one-off code.
