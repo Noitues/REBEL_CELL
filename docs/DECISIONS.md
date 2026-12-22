@@ -21464,3 +21464,13 @@ about ten new upgrades, carry 4; traps by hand or by themselves is a switch in t
 ### 2026-12-21: critics on Slow Burn version 6
 - Mean fun 6.3 (6 / 6.5 / 6.5; version 5 had 7.0). Strategic payoff fell most (6.2 to 4.5): the last raid cannot hurt a good player, and upgrades and site abilities hardly change results. Details: docs/design/raid_breach/CRITICS_S6.md.
 - Nothing ruled yet; three questions went to the designer (what the last raid may cost, rounds that also start on a clock, streets that remember), with the advice to play version 6 by hand before another build.
+
+### 2026-12-21: Slow Burn version 7 (designer rulings on the critics' sheet)
+Designer: "1. Make final raid very very punishing in HQ damage.  Heat 25 is 10% health, Heat 50 is 30% health, Heat 75 is 60% health, and Heat 100 is 100% health.  So 3 perfect runs can still fail on the last one.  If you survive the last, you are basically doomed to one final netrun to win or you don't survive the Heat 100 raid again.  3 failed raids will kill you too.
+2. I think we should have raids start at one of the enemy sites nearest to the border.  Reduce the distance somewhat.  Or do you think your default will be better?  3. Interesting idea, good with A.  Let's not drop the site abilities though, I like that strategy of it.  Can we actually just make the strength of those things better.  If we start being too strong, then adjust the enemy waves till we are rebalanced"
+- 1: the full HQ loss is 10 / 30 / 60 / 100% of health at Heat 25 / 50 / 75 / 100. Surviving Heat 100 leaves one final netrun to win.
+- 2: raids start at a corp site near the border, and the walk gets shorter.
+- 3: after each raid one lasting change to your streets, on ground you keep. Site abilities stay and get stronger; the enemy waves are the lever that balances it.
+
+Session calls (brief docs/design/raid_breach/BRIEF_S7.md): both starts are built, the corp site AND a step count for later groups, because a nearer start alone does not bring round 2 while the first group is stalled; the loss is the same in normal and hard raids and still falls in the 66 / 75 / 83 / 92 steps;
+the HQ is shown in percent; the Heat 100 raid is always hard; taking the site they start from sends them to the next one; about six kinds of lasting work, lost with the ground they stand on; about eight upgrades, two for each class, the first before raid 1.
