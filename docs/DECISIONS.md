@@ -21545,3 +21545,9 @@ Session calls (brief docs/design/raid_breach/BRIEF_S9.md): three ranks; a pick o
 - Bots (seeds 1-60 / 61-120): careful bot lives through Heat 100 66.7 / 58.3% (wanted 45-65), plain bot 0 / 0% (5-25), a player who places nothing is dead by raid 3 100 / 98.3%. Combos over the same bot without them: CRUSH +3.4 / +3.3 evidence, STAMPEDE +1.6 / +2.5, WILDFIRE +2.1 / +0.4, PINNED +0.5 / +0.3 (the last is inside the noise). The numbers were tuned mostly on seeds 1-60, so neither set is a clean check.
 - Open: PINNED is weak; MARKET, POWER STATION, RADIO MAST and STEEL GATE are worth little; whether HARD is harder than NORMAL at Heat 75 is not settled.
 - Three fresh critics started, asked about combos, missing pairs and ranks in particular.
+
+### 2026-12-22: critics on Slow Burn version 9
+- Mean fun 6.7 (6.5 / 6.5 / 7); version 8 had 7.2, version 7 6.0. No score rose. All three say develop. Summary: `docs/design/raid_breach/CRITICS_S9.md`, with a draft list of 30 combos.
+- CRUSH and STAMPEDE are the best moments; PINNED is not worth a pick; ranks read as bigger numbers. All three want more combos as rules of the street that anyone can find, not as more cards.
+- All three: a bike rides straight over a trap corner, because only the corner where it stops counts. To be fixed in the next version (a rule bug, not a design question).
+- Open questions for the designer: do combos work from the start with upgrades making them stronger, or only with the upgrade; changes to the combo list; may RUN also stop when a combo or wired trap goes off and when a truck starts on a wall; several operatives or sites in the last raid now or after the combo round.
