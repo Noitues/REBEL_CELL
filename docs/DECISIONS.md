@@ -21485,3 +21485,15 @@ the HQ is shown in percent; the Heat 100 raid is always hard; taking the site th
 ### 2026-12-21: critics on Slow Burn version 7
 - Mean fun 6.0 (6 / 6 / 6; version 6 had 6.3, version 5 had 7.0). Payoff (4.5 to 6.3) and tension (5.7 to 6.5) rose; enemy identity, pacing and clarity fell. Details: docs/design/raid_breach/CRITICS_S7.md.
 - All three: changing streets is the game, springing traps is routine, RUN misses the deciding moment, containers remove the special enemies. Nothing ruled yet; three questions went to the designer (traps by themselves, one open door as the heart, what a container does).
+
+### 2026-12-22: rulings for Slow Burn version 8
+Designer, on the version 7 critics' three questions:
+- **Traps: all by hand, far fewer second uses.** "only the one operative can do it, and only once the whole raid on one trap, not every trap. Containers stay a one time drop thing. Only upgrades can alter these restrictions."
+- **No new heart for the raid** (no open door, moving fire or drawn detour). "Heart of the raid is here already. Create a meandering maze, setup a network of traps, then trigger them as they go. We just need our run rules to be better. Run should stop anytime any trap or drop could trigger and affect a unit."
+- **Containers keep removing whoever they hit, with fewer of them** (option B).
+- **New upgrade that breaks the game's rule:** traps spring and reset by themselves, but can no longer be controlled; the reset takes longer, so that it stays roughly in line with springing by hand.
+- **Crowds are fine:** "just turns the raid into a parade line, which is satisfying to destroy." Needed: a better way to show the numbers in the column, and a panel with the quantity and type of each unit in it.
+- The designer will suggest changes for the weak sites and upgrades (list sent), and asked for the critics' praise of the last rounds to find the core of the fun: docs/design/raid_breach/CRITICS_KEEP_S4_S7.md.
+
+Session reading of these, to check against the designer's next answer: the FIXER is the one operative; the BY HAND / BY THEMSELVES switch goes, the upgrade replaces it; POWER STATION, RIGGED CORNER, the stay-set bonus for catching 4 and the REWIRE card break the new rule and need another effect.
+Version 8 is not started: it waits for the ideas on sites and upgrades.
