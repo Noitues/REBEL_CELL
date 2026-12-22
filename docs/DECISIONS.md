@@ -21474,3 +21474,10 @@ Designer: "1. Make final raid very very punishing in HQ damage.  Heat 25 is 10% 
 
 Session calls (brief docs/design/raid_breach/BRIEF_S7.md): both starts are built, the corp site AND a step count for later groups, because a nearer start alone does not bring round 2 while the first group is stalled; the loss is the same in normal and hard raids and still falls in the 66 / 75 / 83 / 92 steps;
 the HQ is shown in percent; the Heat 100 raid is always hard; taking the site they start from sends them to the next one; about six kinds of lasting work, lost with the ground they stand on; about eight upgrades, two for each class, the first before raid 1.
+
+### 2026-12-21: Slow Burn version 7 built, critics started
+- `tools/proto_web/raid_mock_slowburn7/`, https://claude.ai/artifact/CTQWb33t8aqwCDxWXvSAn7. Version 6 stays playable. Designer: "run the critics on version 7 once it's ready".
+- Calls of the build: RUBBLE replaces the cut footbridge; a rigged corner comes back every round; staying behind burns 8%; netruns cost no health; a fully burned hard raid heals 5%; RUN stops for groups of 3 and crowds of 4;
+  raid 4 is balanced mostly by more evidence (28 / 36 / 47 / 67), although the brief wanted enemy units first.
+- Bots, seeds 1-60 / fresh 61-120: careful lives through Heat 100 in 46.7 / 50.0% (dies there from full health in 30%), plain 0%, placing nothing is dead by raid 3 in 100 / 98.3%. Without site abilities careful drops by 43 / 58 points, without works 22 / 29, without upgrades 15 / 21.
+- Missed: plain never lives (wanted 5-25%); hard raids take an operative in 30.8 / 25.4% (wanted 5-20%); traps by themselves do as well as by hand or better, cause not found; FREIGHT YARD, STEEL GATE and RIGGED CORNER are weak, GARAGE strongest; about four upgrades are worth nothing alone; up to 13 units on the screen.
