@@ -60,7 +60,41 @@ All numbers are in `LEVERS` in `sim.js` (the raid) and `ground.js` (the streets,
 ## Bots
 All bots see only what the page shows. Every number is from the levers as they are in the files. Campaigns: seeds 1-60, then fresh ones 61-120. The slower jobs ran on fewer seeds, as noted. In bold: missed.
 
-@@BOTS@@
+All bots see only what the page shows; numbers are from the levers as they are in the files. New against version 7: the plain bot does what RUN tells it (a piece at its last chance, a held roadblock near the site). In bold: missed.
+
+| Target | Seeds 1-60 | Seeds 61-120 |
+|---|---|---|
+| placing nothing is dead by raid 3 (95% or more) | 100% | 98.3% |
+| plain bot lives through Heat 100 (5-25%) | **3.3%** | **3.3%** |
+| careful bot lives through Heat 100 (45-65%) | 61.7% | 60.0% |
+| careful without sites / works / upgrades, points less (12 or more) | 47 / 20 / 32 | not run |
+| NORMAL clean, careful (50-75%) | 68.3% | 69.1% |
+| HARD clean, as often as NORMAL (0.4-0.7) | 0.55 | 0.57 |
+| RUN walked on past a piece that would newly do something (0) | 0 | 0 |
+| stops with nothing to click (0); false reports (0) | 0; 0 | 0; 0 |
+| stops a raid, at Heat 25 / 50 / 75 / 100 (report) | 13.8 / 17.2 / 20.1 / 28.7 | 15.0 / 15.7 / 21.1 / 28.5 |
+| pieces set off a raid at Heat 75 and 100; on different corners or streets (report) | 6.3; 6.1 | 6.9; 6.5 |
+| corners used twice in the worst raid (1 at most) | **2** | **2** |
+| TRIPWIRES against the same build by hand, evidence (within 2) | **7.0 better** | **3.6 better** |
+
+**Upgrades alone at Heat 100**: evidence saved (1 or more) and raids that go worse than with none (25% or less).
+
+| | WIRES | DOUBLE | BONFIRE | NIGHT | STICKY | PASS | DOOR | MINUTE | LOOSE |
+|---|---|---|---|---|---|---|---|---|---|
+| seeds 1-60 | 4.7; 22% | 2.2; 15% | 1.9; **27%** | **0.6; 38%** | 1.4; **28%** | **0.7**; 7% | **0.6; 47%** | 1.3; **45%** | **-0.2**; 18% |
+| seeds 61-120 | 4.9; 17% | 2.3; 10% | 3.6; 13% | 2.5; **35%** | **0.7; 27%** | 1.2; 7% | 1.7; **37%** | **-0.8; 48%** | **0.0**; 17% |
+
+**Worth of a site or a work** in the raids of Heat 75 and 100, evidence (2 or more, none over twice the average), seeds 1-30, 60 raids each. All met. Measured before the last changes to five upgrades and to the evidence, not run again.
+
+| FREIGHT | HARBOR | MARKET | POWER | GARAGE | RADIO | DEAD END | STEEL GATE | ONE WAY | RUBBLE | GRIDLOCK | BURN ROOM |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 9.2 | 4.2 | 3.4 | 10.7 | 5.7 | 7.7 | 5.1 | 4.3 | 3.5 | 4.1 | 3.0 | 3.1 |
+
+Why some are missed. TRIPWIRES: a set that never springs twice is already 5.3 better than the careful bot by hand (seeds 1-24), so a longer wait cannot close the gap; the bot springs worse than "the first unit it touches". LOOSE BARRICADES and LAST MINUTE: the bot finds little to do with more moves and more held pieces; a player may find more. The plain bot reaches Heat 100 with about 43% health and needs a nearly clean raid there.
+
+A corner twice: in 6 of 56 raids checked, three times the FIXER, three times a new trap set on a corner whose trap had sprung. The rule allows that.
+
+**Words**, mean over the screens of four campaigns (`panel and bars` + `map`): planning 130 + 20, version 7 had 184 + 29; walking 122 + 17, version 7 had 148 + 28. Texts drawn on the map: 15.6 and 14.2, version 7 had 22.3 and 22.3.
 
 ## Files
 `ground.js` the city and the streets of a raid; `sim.js` the rules; `maps.js` the thinned city (written by `make_maps.js`); `index.html` the page.
