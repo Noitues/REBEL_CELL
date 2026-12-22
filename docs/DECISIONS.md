@@ -21523,3 +21523,13 @@ the REWIRE card moves two ready traps instead of readying all; the self-springin
 - Mean fun 7.2 (7 / 7.5 / 7; version 7 had 6.0, version 5 had 7.0), the highest of any Slow Burn version; every other score rose too. Details: docs/design/raid_breach/CRITICS_S8.md.
 - All three: TRIPWIRES removes the game and is the strongest upgrade; RUN stops too often for the same trap; reports undersell a good catch. Rewards run dry after raid 2.
 - Nothing ruled yet; four questions went to the designer (TRIPWIRES, RUN, chains of traps, what late rewards offer).
+
+### 2026-12-22: rulings for Slow Burn version 9
+Designer, on the version 8 critics' four questions:
+- **TRIPWIRES** becomes "a buff you apply to a singular trap spot. like the double buff we did. that way we only automate a single spot".
+- **RUN stops stay as they are for now.** "a few extra clicks is not that much of an issue". (So RUN also gets no new stop for roadblock moves.)
+- **Trap combos exist, but as upgrades**, not as a rule for everyone: "we upgrade toward those combos and synergies. Jam works twice as well on a slowed target (blackout or traffic jam areas), etc."
+- **Every upgrade gets several ranks** "to incrementally improve it". With the new combo upgrades that should give enough to offer late.
+- **To look at after this round's scores:** several operatives in one raid; and/or the final raid as an incursion on several sites at once, with operatives stationed at the sites and the rest at the HQ.
+
+Session calls (brief docs/design/raid_breach/BRIEF_S9.md): three ranks; a pick of an upgrade you hold raises its rank and takes no slot; what a hard raid takes is the newest rank; four combo upgrades (PINNED, STAMPEDE, CRUSH, WILDFIRE), offered when the crew has both traps; one wired spot a raid. Critics run on version 9 once it is ready, to see how the score changes.
