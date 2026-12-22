@@ -21518,3 +21518,8 @@ the REWIRE card moves two ready traps instead of readying all; the self-springin
 - Calls of the build: PASS IT ON lost its FALSE ORDERS downside (the designer's fallback); TRIPWIRES resets after 30 steps and is never offered before raid 1; the freight yard reaches 600 m, hits one unit, special ones first, and a roadblock removed for it is lost; the steel gate's two streets move together; the crew brings 1 more trap in raid 3 and 2 more in raid 4.
 - Bots, seeds 1-60 / 61-120: careful lives through Heat 100 in 61.7 / 60.0%, plain 3.3 / 3.3% (wanted 5-25), placing nothing is dead by raid 3 in 100 / 98.3%. RUN never walked past a piece that would newly do something. Stops a raid 14 / 17 / 20 / 29 by Heat.
 - Missed: TRIPWIRES beats springing by hand by 7.0 / 3.6 evidence, and still by 5.3 when it never resets, so a longer wait cannot fix it; LOOSE BARRICADES (-0.2 / 0.0) and LAST MINUTE (1.3 / -0.8) are worth nothing to the bots; REVOLVING DOOR and LONG NIGHT often go worse than no upgrade.
+
+### 2026-12-22: critics on Slow Burn version 8
+- Mean fun 7.2 (7 / 7.5 / 7; version 7 had 6.0, version 5 had 7.0), the highest of any Slow Burn version; every other score rose too. Details: docs/design/raid_breach/CRITICS_S8.md.
+- All three: TRIPWIRES removes the game and is the strongest upgrade; RUN stops too often for the same trap; reports undersell a good catch. Rewards run dry after raid 2.
+- Nothing ruled yet; four questions went to the designer (TRIPWIRES, RUN, chains of traps, what late rewards offer).
