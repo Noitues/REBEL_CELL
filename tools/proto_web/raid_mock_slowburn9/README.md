@@ -58,10 +58,10 @@ Every upgrade has three ranks. You carry four; a rank takes no slot. An offer al
 
 | Combo | Pieces | Rank I | II and III |
 |---|---|---|---|
-| PINNED | JAM + BLACKOUT | JAM holds twice as long, and stays shut as long, when it catches somebody slowed: in BLACKOUT, on a GRIDLOCK corner or in RUBBLE. | holds them 3 steps longer. holds them 3 steps longer. |
-| STAMPEDE | FALSE ORDERS + CAR FIRE | FALSE ORDERS send whoever is stopped by CAR FIRE back twice as far, and they take along whoever they meet. | back 3 blocks further. back 3 blocks further. |
-| CRUSH | container + FOAM or JAM | A container takes out everybody held by FOAM or JAM on the street it hits and within 1 block of it, not only one. | reaches 1 block further. reaches 1 block further. |
-| WILDFIRE | CAR FIRE + sprung FOAM | CAR FIRE beside sprung FOAM shuts every corner the FOAM covers and holds those in it as long as it burns, 2 steps longer. | burns 2 steps longer. burns 2 steps longer. |
+| PINNED | JAM + BLACKOUT | JAM holds twice as long, and stays shut as long, when it catches somebody slowed: in BLACKOUT, on a GRIDLOCK corner or in RUBBLE. | holds them 3 steps longer, once more at each rank |
+| STAMPEDE | FALSE ORDERS + CAR FIRE | FALSE ORDERS send whoever is stopped by CAR FIRE back twice as far, and they take along whoever they meet. | back 3 blocks further, once more at each rank |
+| CRUSH | container + FOAM or JAM | A container takes out everybody held by FOAM or JAM on the street it hits and within 1 block of it, not only one. | reaches 1 block further, once more at each rank |
+| WILDFIRE | CAR FIRE + sprung FOAM | CAR FIRE beside sprung FOAM shuts every corner the FOAM covers and holds those in it as long as it burns, 2 steps longer. | burns 2 steps longer, once more at each rank |
 
 The combos are one table, `COMBO` in `sim.js`: a row names the piece that sets it off (`on`), the state it meets (`state`: SLOWED, BLOCKED, STUCK, FOAMED), the effect (`effect`), its numbers by rank and its line. Effects: `LONGER` holds longer and keeps the corner shut as long, `FURTHER` sends back further and takes others along, `ALL` hits everybody in that state there, `SPREAD` spreads over the places it touches. Rules, map, report, partner marks, bots and tests read the table; a combo of a known state and effect is one more row.
 
