@@ -5,9 +5,9 @@
   const { CITY, HOUSES, LOTS, FAR, YOURS, DMZ, CORP, links, far, rng, deal } = G;
   const LEVERS = Object.assign(G.LEVERS, {
     // what a raid is made of; CLOCK: the most steps before the next group comes, from START and from the second group on
-    EVIDENCE: [22, 28, 34, 40], HARD_EVIDENCE: [0, 1, 2, 0], PER_CORP: 2, TROOPERS: [3, 4, 4, 4], LATE: [[1, 2], [1, 2], [1, 2], [1, 2]], RAIDS: 4, CLOCK: [10, 10],
+    EVIDENCE: [26, 35, 47, 53], HARD_EVIDENCE: [0, 1, 2, 0], PER_CORP: 2, TROOPERS: [3, 4, 4, 4], LATE: [[1, 2], [1, 2], [1, 2], [1, 2]], RAIDS: 4, CLOCK: [10, 10],
     // what it costs: the Heat of each raid, the health a failed one takes, the share burned at each step, and the share of the loss below and in each of them; CLEAN_BACK: what a HARD raid with nothing left gives back
-    HEAT: [25, 50, 75, 100], FULL: [10, 30, 60, 100], BANDS: [0.66, 0.75, 0.83, 0.92], PART: [1, 0.75, 0.5, 0.25, 0.1, 0], CLEAN_BACK: 5, STAY: 0.1,
+    HEAT: [25, 50, 75, 100], FULL: [10, 30, 60, 100], BANDS: [0.66, 0.75, 0.83, 0.92], PART: [1, 0.75, 0.5, 0.25, 0.1, 0], CLEAN_BACK: 5, STAY: 0.08,
     HQ: 100, MAX_PICKS: 4, FIRST_PICKS: 1, ROADBLOCKS: 2, HOLD: 3, CREW: 3, CREW_MAX: 4, RECRUIT: 0.5, HOLDER_BLOCKS: 1, OUTSIDE: 2, SCAVENGE: 1, DRIVES: 1, DRIVE_FAR: 4, JUMP_PICKS: 3, JUMP_WORKS: 2, LESSON: [4, 2], LESSON_TRIES: 16,
     // units and traps; BIG_CATCH: so many caught by hand and the trap stays set for one more use
     SMASH: 2, CUT: 3, COMMAND: 3, BRIDGE: 2, GAP: [0, 1, 2], AHEAD: 2, TWICE: 2, LEN: { JAM: 2, FOAM: 3, ORDERS: 3, FIRE: 3, DARK: 3 }, REACHES: { JAM: 0, FOAM: 1, ORDERS: 0, FIRE: 0, DARK: 2 }, CARD_HOLD: 3, CARD_BACK: 3, CARD_FAST: 5, BIG_CATCH: 4,
@@ -16,9 +16,9 @@
     // upgrades
     NIGHT_REACH: 6, NIGHT_LEN: 6, NIGHT_EVERY: 4, DOOR: 5, DOOR_BACK: 4, PASS: 1, STICKY: 1, BONFIRE: 1, LOOSE: 3, LOOSE_LESS: 1, MINUTE: 2, MINUTE_MORE: 1,
     // sites, two of a kind at most, each a round: roadblocks, thrown stalls, containers and streets with a crane, evidence a boat takes, traps made ready, traps for the DMZ
-    SITE_MOST: 2, GARAGE: 1, MARKET: 1, FREIGHT: 1, CRANES: 3, BOAT: 2, POWER: 1, RADIO: 1,
+    SITE_MOST: 2, GARAGE: 1, PARKED: 2, MARKET: 1, THROWN: 3, FREIGHT: 2, CRANES: 3, BOAT: 2, POWER: 2, RADIO: 2,
     // lasting works: how many kinds you choose from; BURN ROOM: so many steps with a unit so near the site burn one more
-    WORK_OFFERS: 3, ROOM: 3, ROOM_NEAR: 3,
+    WORK_OFFERS: 3, ONE_RUN: 4, ROOM: 3, ROOM_NEAR: 3,
     // traps that spring by themselves
     COOL: 5, AUTO_FEWER: 0
   });
@@ -62,9 +62,9 @@
   const SITE = {
     FREIGHT: { name: 'FREIGHT YARD', mark: 'F', say: n => n * LEVERS.FREIGHT + ' more container' + (n * LEVERS.FREIGHT > 1 ? 's' : '') + ' each round, and a crane over ' + LEVERS.CRANES + ' streets on their way.' },
     HARBOR: { name: 'HARBOR', mark: 'H', say: n => 'A boat takes ' + n * LEVERS.BOAT + ' evidence away each time a new group comes. Bridges can be raised every round.' },
-    MARKET: { name: 'MARKET', mark: 'M', say: n => (n * LEVERS.MARKET > 1 ? n * LEVERS.MARKET + ' free roadblocks' : 'A free roadblock') + ' each round, thrown up while they walk.' },
+    MARKET: { name: 'MARKET', mark: 'M', say: n => (n * LEVERS.MARKET > 1 ? n * LEVERS.MARKET + ' free roadblocks' : 'A free roadblock') + ' each round, thrown up right at them while they walk. Whoever stands beside it is held ' + steps(LEVERS.THROWN) + '.' },
     POWER: { name: 'POWER STATION', mark: 'P', say: n => times(n * LEVERS.POWER).replace(/^./, x => x.toUpperCase()) + ' a round, a sprung trap is ready again.' },
-    GARAGE: { name: 'GARAGE', mark: 'G', say: n => n * LEVERS.GARAGE + ' more roadblock' + (n * LEVERS.GARAGE > 1 ? 's' : '') + ' each round.' },
+    GARAGE: { name: 'GARAGE', mark: 'G', say: n => n * LEVERS.GARAGE + ' more roadblock' + (n * LEVERS.GARAGE > 1 ? 's' : '') + ' each round, ' + n * LEVERS.GARAGE + ' may move while they walk, and a truck needs ' + steps(n * LEVERS.PARKED) + ' longer for any.' },
     RADIO: { name: 'RADIO MAST', mark: 'R', say: n => n * LEVERS.RADIO + ' more trap' + (n * LEVERS.RADIO > 1 ? 's' : '') + ' each round for the DMZ. Traps there never count.' }
   };
   const SITES = Object.keys(SITE);
@@ -83,11 +83,11 @@
   const WORTH = ['LOOSE', 'DOUBLE', 'MINUTE', 'STICKY', 'BONFIRE', 'PASS', 'NIGHT', 'DOOR'];
   /** Lasting works: what you leave in the streets between raids. on: what you click. */
   const WORK = {
-    DEAD: { name: 'DEAD END', on: 'street', say: () => 'A street inside your ground is gone for good, for trucks too.' },
-    STEEL: { name: 'STEEL GATE', on: 'street', say: () => 'A street over your border stays shut. Only a truck gets it open, in ' + steps(LEVERS.STEEL) + ', every raid anew.' },
-    ONEWAY: { name: 'ONE WAY', on: 'street', say: () => 'Nobody but a bike can enter a street from the end you click.' },
-    RUBBLE: { name: 'RUBBLE', on: 'street', say: () => 'A street takes everybody ' + steps(LEVERS.RUBBLE) + ' longer.' },
-    RIGGED: { name: 'RIGGED CORNER', on: 'corner', say: () => 'A trap of your choice stands there at the start of every raid.' },
+    DEAD: { name: 'DEAD END', on: 'street', say: () => 'A street inside your ground and the nearest one beside it are walled up for good, for trucks too.' },
+    STEEL: { name: 'STEEL GATE', on: 'street', say: () => 'A street over your border and the one nearest to it stay shut. Only a truck gets it open, in ' + steps(LEVERS.STEEL) + ', every raid anew.' },
+    ONEWAY: { name: 'ONE WAY', on: 'street', say: () => 'Up to ' + LEVERS.ONE_RUN + ' streets in a row can no longer be walked in the direction away from the end you click.' },
+    RUBBLE: { name: 'RUBBLE', on: 'corner', say: () => 'Every street at a corner takes everybody ' + steps(LEVERS.RUBBLE) + ' longer.' },
+    RIGGED: { name: 'RIGGED CORNER', on: 'corner', say: () => 'A trap of your choice stands there anew at the start of every round, good for two uses, in every raid.' },
     ROOM: { name: 'BURN ROOM', on: 'site', say: () => 'While you hold that site, every raid burns 1 more in each of the last ' + steps(LEVERS.ROOM) + ' before they are in.' }
   };
   const WORKS = Object.keys(WORK);
@@ -154,11 +154,13 @@
     });
     s.ev = s.start = evidence(s); KINDS.forEach(k => { s.kit[k] = 0; }); s.packs.forEach(p => { p.traps.slice(0, s.auto && p.traps.length > 1 ? p.traps.length - L.AUTO_FEWER : undefined).forEach(k => { s.kit[k]++; s.stock.traps++; }); s.stock.blocks += p.blocks; });
     // your lasting works: gates of steel, corners that are rigged every raid, burn rooms
-    s.rooms = L.ROOM * o.lasting.filter(q => q.kind === 'ROOM' && held.includes(q.d)).length; s.blocks = [...m.steel]; o.lasting.filter(q => q.kind === 'RIGGED').forEach(x => { const n = m.nodes.findIndex(y => y.city === x.n); if (n >= 0 && n !== m.exit && m.zone[n] === YOURS && !s.traps.some(y => y.n === n)) s.traps = s.traps.concat({ n, kind: x.trap, found: false, cool: 0, rigged: true }).sort(byCorner); });
+    s.rooms = L.ROOM * o.lasting.filter(q => q.kind === 'ROOM' && held.includes(q.d)).length; s.blocks = [...m.steel]; s.rig = o.lasting.filter(q => q.kind === 'RIGGED').map(x => ({ n: m.nodes.findIndex(y => y.city === x.n), kind: x.trap })).filter(x => x.n >= 0 && x.n !== m.exit && m.zone[x.n] === YOURS); rigUp(s);
     // what stands from earlier raids, as long as it leaves them a way through
     o.standing.blocks.forEach(e => { const k = m.edges.findIndex(x => x.city === e); if (k >= 0 && !noBlock(s, k)) s.blocks = s.blocks.concat(k).sort((a, b) => a - b); }); o.standing.traps.forEach(x => { const n = m.nodes.findIndex(y => y.city === x.n); if (n >= 0 && n !== m.exit && ahead(s, n) && !s.traps.some(y => y.n === n && y.rigged)) s.traps = s.traps.concat({ n, kind: x.kind, found: false, cool: 0 }).sort(byCorner); });
     s.old = { blocks: s.blocks.slice(), traps: s.traps.map(t => t.n) }; supply(s); if (o.who) guard(s, o.who); else if (!s.crew.length) s.phase = 'plan'; /* nobody left to hold it */ return s;
   }
+  /** The traps of your rigged corners stand there anew, wherever nothing stands and nobody has passed. */
+  function rigUp(s) { s.rig.forEach(x => { if (ahead(s, x.n) && !s.traps.some(y => y.n === x.n)) s.traps = s.traps.concat({ n: x.n, kind: x.kind, found: false, cool: 0, rigged: true }).sort(byCorner); }); }
   /** The kinds of site among the districts held, SITE_MOST of each at most. */
   function sitesOf(world, held) { const o = {}; held.forEach(d => { const k = world.districts[d].kind; if (k) o[k] = Math.min(LEVERS.SITE_MOST, (o[k] || 0) + 1); }); return o; }
   const byCorner = (a, b) => a.n - b.n || KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind);
@@ -177,6 +179,7 @@
   const known = s => s.units.filter(u => !u.out && u.from <= s.round + 1);
   /** What every planning brings on top of what you still have: roadblocks, up to HOLD in hand, and what your sites give each round. The traps are there from the start, for the whole raid. */
   function supply(s) {
+    if (s.round) rigUp(s);
     const L = LEVERS, S = s.sites, had = s.stock.blocks, extra = (has(s, 'MINUTE') ? L.MINUTE_MORE : 0) + L.GARAGE * (S.GARAGE || 0); s.stock = { blocks: Math.max(had, Math.min(L.HOLD + extra, had + L.ROADBLOCKS + extra - (has(s, 'LOOSE') ? L.LOOSE_LESS : 0) + (has(s, 'SAPPER') ? L.HOLDER_BLOCKS : 0))), traps: s.stock.traps };
     s.drops += L.FREIGHT * (S.FREIGHT || 0); s.again = L.POWER * (S.POWER || 0); s.radio += L.RADIO * (S.RADIO || 0); s.market = L.MARKET * (S.MARKET || 0); if (S.HARBOR) s.used = s.used.filter(f => mapOf(s).features[f].type !== 'BRIDGE');
     Object.assign(s, { placed: { blocks: [], traps: [] }, rearmed: false, moved: 0, live: { block: false, trap: false }, undo: [] });
@@ -190,15 +193,15 @@
   const cls = u => u.kind === 'TRUCK' ? 'T' : u.kind === 'BIKE' ? 'B' : 'F', speed = c => c === 'B' ? 2 : 1;
   /** Blocks to the site from every corner, with nothing shut for a while; what each street costs (0 = closed to them); next[n]: the usual street from there. */
   function field(s, c) {
-    const L = LEVERS, m = mapOf(s), truck = c === 'T', bike = c === 'B' && m.odd, key = (truck ? 'T' : bike ? 'B' : 'F') + s.blocks.join() + '/' + s.shut.join(), seen = m.memo.get(key); if (seen) return seen;
-    const cost = new Uint8Array(m.edges.length), d = new Int16Array(m.nodes.length).fill(FAR), one = m.one.size > 0 && c !== 'B'; m.edges.forEach((e, i) => { cost[i] = e.kind === 'works' || e.kind === 'dead' || truck && e.kind === 'alley' ? 0 : 1 + (m.slow.has(i) ? L.RUBBLE * (bike ? 2 : 1) : 0); }); s.blocks.forEach(e => { if (cost[e]) cost[e] = truck ? cost[e] + smashLen(m, e) : 0; }); s.shut.forEach(e => { cost[e] = 0; });
+    const L = LEVERS, m = mapOf(s), truck = c === 'T', bike = c === 'B' && m.odd, key = (truck ? 'T' + (s.sites.GARAGE || 0) : bike ? 'B' : 'F') + s.blocks.join() + '/' + s.shut.join(), seen = m.memo.get(key); if (seen) return seen;
+    const cost = new Uint8Array(m.edges.length), d = new Int16Array(m.nodes.length).fill(FAR), one = m.one.size > 0; m.edges.forEach((e, i) => { cost[i] = e.kind === 'works' || e.kind === 'dead' || truck && e.kind === 'alley' ? 0 : 1 + (m.slow.has(i) ? L.RUBBLE * (bike ? 2 : 1) : 0); }); s.blocks.forEach(e => { if (cost[e]) cost[e] = truck ? cost[e] + smashLen(s, e) : 0; }); s.shut.forEach(e => { cost[e] = 0; });
     // adj: the streets out of each corner that this kind of unit may enter there
     const adj = one ? m.adj.map((l, n) => l.some(q => m.one.get(q.e) === n) ? l.filter(q => m.one.get(q.e) !== n) : l) : m.adj;
     d[m.exit] = 0; let cur = [m.exit]; while (cur.length) { const nx = []; for (const a of cur) for (const l of m.adj[a]) { const q = cost[l.e]; if (q && d[a] + q < d[l.to] && !(one && m.one.get(l.e) === l.to)) { d[l.to] = d[a] + q; nx.push(l.to); } } cur = nx; }
     const out = { d, cost, adj, next: new Array(m.nodes.length), ways: new Map() }; if (m.memo.size > 3000) m.memo.clear(); m.memo.set(key, out); return out;
   }
   /** Steps a truck needs to open the roadblock on street e: longer when it is a gate of steel. */
-  const smashLen = (m, e) => m.steel.has(e) ? LEVERS.STEEL : LEVERS.SMASH;
+  const smashLen = (s, e) => mapOf(s).steel.has(e) ? LEVERS.STEEL : LEVERS.SMASH + LEVERS.PARKED * (s.sites.GARAGE || 0);
   const flatNext = (m, F, n) => { let b = F.next[n]; if (b !== undefined) return b; b = null; let v = FAR; if (n !== m.exit) for (const l of F.adj[n]) { const q = F.cost[l.e]; if (q && F.d[l.to] + q < v) { v = F.d[l.to] + q; b = l; } } F.next[n] = b; return b; };
   /** next(n, t): the street taken from corner n, t blocks of walking from now (a bike walks 2 a step), or null to wait. at(n, t): the blocks left, waits counted. */
   function planner(s, c) {
@@ -238,7 +241,7 @@
       if (u.smash) { const w = Object.assign({}, u.smash, { left: u.smash.left - 1 }); u.smash = w; if (w.left <= 0) through(u); continue; }
       if (u.cut > 0) { if (--u.cut === 0) { const q = s.traps.filter(x => x.n === u.n); if (q.length) { if (ev) ev.push({ type: 'gone', n: u.n, kinds: q.map(x => x.kind) }); s.traps = s.traps.filter(x => !q.includes(x)); } } continue; }
       let n = u.n, tr = null;
-      for (let k = 0; k < pace && n !== m.exit; k++) { const l = P(u).next(n, k); if (!l) continue; if (bl.includes(l.e)) { u.smash = { e: l.e, left: smashLen(m, l.e) - 1 }; if (ev) ev.push({ type: 'smash', e: l.e, u: u.id }); if (!u.smash.left) through(u); break; } if (m.slow.has(l.e) && u.over !== l.e) { u.smash = { e: l.e, left: LEVERS.RUBBLE - 1, climb: true }; if (!u.smash.left) through(u); break; } u.over = -1; n = l.to; tr = { n, p: tr || u.trail }; }
+      for (let k = 0; k < pace && n !== m.exit; k++) { const l = P(u).next(n, k); if (!l) continue; if (bl.includes(l.e)) { u.smash = { e: l.e, left: smashLen(s, l.e) - 1 }; if (ev) ev.push({ type: 'smash', e: l.e, u: u.id }); if (!u.smash.left) through(u); break; } if (m.slow.has(l.e) && u.over !== l.e) { u.smash = { e: l.e, left: LEVERS.RUBBLE - 1, climb: true }; if (!u.smash.left) through(u); break; } u.over = -1; n = l.to; tr = { n, p: tr || u.trail }; }
       if (tr) go.push([u, tr, was, false]);
     }
     for (const g of go) { g[0].trail = g[1]; g[0].n = g[1].n; }
@@ -329,7 +332,7 @@
   const noGround = (s, z, extra) => z === YOURS ? '' : z === CORP ? 'Corp ground. Pieces go on your own blocks or in the DMZ.' : room(s) < 1 && !extra ? 'No more in the DMZ: ' + (s.outside === 1 ? '1 piece' : s.outside + ' pieces') + ' a raid.' : '';
   /** Why a roadblock cannot stand on street e, whoever's ground it is, or ''. */
   function noBlock(s, e) {
-    const q = mapOf(s).edges[e]; if (!q) return 'No such street.'; if (q.kind === 'works') return 'This street is closed: nobody gets through.'; if (q.kind === 'dead') return 'Your DEAD END: this street is gone.'; if (s.shut.includes(e)) return 'The container shuts this street.'; if (s.blocks.includes(e)) return mapOf(s).steel.has(e) ? 'Your STEEL GATE stands here.' : 'There is a roadblock here.'; { const w = walkFrom(s), d = Math.min(w[q.a], w[q.b]); if (d < LEVERS.AHEAD) return late(d); }
+    const q = mapOf(s).edges[e]; if (!q) return 'No such street.'; if (q.kind === 'works') return 'This street is closed: nobody gets through.'; if (q.kind === 'dead') return 'Your DEAD END: this street is gone.'; if (s.shut.includes(e)) return 'The container shuts this street.'; if (s.blocks.includes(e)) return mapOf(s).steel.has(e) ? 'Your STEEL GATE stands here.' : 'There is a roadblock here.'; { const w = walkFrom(s), d = Math.min(w[q.a], w[q.b]); if (d < (s.phase === 'run' && s.market > 0 ? 0 : LEVERS.AHEAD)) return late(d); }
     const was = s.blocks; s.blocks = was.concat(e).sort((a, b) => a - b); const u = sealed(s); s.blocks = was; return u ? u.kind === 'TRUCK' ? 'The truck would have no way through.' : 'That seals the map. They need one way through.' : '';
   }
   /** Why a new roadblock cannot go up on street e, whose ground it is counted in, or ''. */
@@ -346,7 +349,7 @@
   function block(s, e) {
     const run = s.phase === 'run', m = mapOf(s); if (s.phase !== 'plan' && !run) return 'Not now.'; const out = m.lane[e] !== YOURS;
     if (s.blocks.includes(e)) { if (run || !s.placed.blocks.includes(e)) return 'This one stays where it is.'; save(s); s.blocks = s.blocks.filter(x => x !== e); s.placed.blocks = s.placed.blocks.filter(x => x !== e); s.stock.blocks++; if (out) s.outside--; return ''; }
-    const no = canBlock(s, e); if (no) return no; const e0 = run && !s.ghost ? eta(s) : 0, stall = run && s.market > 0; if (stall) s.thrown = s.thrown.concat(e); else if (run) s.live.block = true; else save(s);
+    const no = canBlock(s, e); if (no) return no; const e0 = run && !s.ghost ? eta(s) : 0, stall = run && s.market > 0; if (stall) { s.thrown = s.thrown.concat(e); const q = mapOf(s).edges[e]; onMap(s).forEach(u => { if ((u.n === q.a || u.n === q.b) && !u.back) { u.hold = Math.max(u.hold, LEVERS.THROWN); u.span = Math.max(u.span, u.hold); } }); } else if (run) s.live.block = true; else save(s);
     s.blocks = s.blocks.concat(e).sort((a, b) => a - b); s.placed.blocks = s.placed.blocks.concat(e); if (stall) s.market--; else s.stock.blocks--; if (out) s.outside++;
     if (run && !s.ghost) { s.acts.push({ name: stall ? 'the MARKET' : 'a held ROADBLOCK', bought: eta(s) - e0, round: s.round, step: s.steps }); settle(s); } return '';
   }
@@ -378,7 +381,7 @@
   const burnTime = s => Math.max(Math.ceil(s.ev / 2), s.ev - s.fast);
   /** They are too late: nobody can be there in time any more even if nothing more is done. All burns, and the raid is over at once; the page shows them running in. */
   function settle(s) { if (s.ghost || s.phase !== 'run' || eta(s) < burnTime(s)) return false; s.safe = true; s.steps += burnTime(s); s.ev = 0; over(s); return true; }
-  const drives = s => (has(s, 'GUNNER') ? LEVERS.DRIVES : 0) + (s.power.includes('LOOSE') ? LEVERS.LOOSE : 0);
+  const drives = s => LEVERS.GARAGE * (s.sites.GARAGE || 0) + (has(s, 'GUNNER') ? LEVERS.DRIVES : 0) + (s.power.includes('LOOSE') ? LEVERS.LOOSE : 0);
   /** How many blocks street b is from street a: 1 when they meet. */
   const apart = (s, a, b) => { const m = mapOf(s), p = m.edges[a], q = m.edges[b], h = m.hop(p.a), k = m.hop(p.b); return 1 + Math.min(h[q.a], h[q.b], k[q.a], k[q.b]); };
   /** GUNNER or LOOSE BARRICADES: puts roadblock e on street to, while they walk; as far from them as any other. */
@@ -461,7 +464,7 @@
       if (t.kind === 'DARK') { s.dark = s.dark.concat({ n: t.n, area: a, age: 0, len: L, every: s.power.includes('NIGHT') ? LEVERS.NIGHT_EVERY : 2 }); on.forEach(add); } 
     });
     // by hand on a big catch: the trap stays set for one more use, once a raid each
-    if (!s.auto && l.some(t => t.kind !== 'DARK') && hit.length >= LEVERS.BIG_CATCH) { const more = l.filter(q => !q.twice); if (more.length) { s.traps = s.traps.concat(more.map(q => Object.assign({}, q, { found: false, twice: true }))).sort(byCorner); s.fired = s.fired.filter(q => !(q.n === x.trap && q.at === s.steps + '/' + mark && more.some(z => z.kind === q.kind))); forget(s, x.trap); } } return hit;
+    const solid = l.filter(t => (t.rigged || l.some(q => q.kind !== 'DARK') && hit.length >= LEVERS.BIG_CATCH) && !t.twice); if (!s.auto && solid.length) { const more = solid; if (more.length) { s.traps = s.traps.concat(more.map(q => Object.assign({}, q, { found: false, twice: true }))).sort(byCorner); s.fired = s.fired.filter(q => !(q.n === x.trap && q.at === s.steps + '/' + mark && more.some(z => z.kind === q.kind))); forget(s, x.trap); } } return hit;
   }
   /** The raid is over with this much left. stayed: the one who held the site stayed behind and is lost, whatever the band says. */
   /** Staying behind only saves the HQ: it pays no upgrade and no HQ. */
@@ -492,9 +495,9 @@
   }
   /** Springs a trap or a street feature. Returns {err} or the report. */
   function fire(s, x) {
-    const e = why(s, x); if (e) return { err: e }; const name = named(s, x), kinds = x.trap === undefined ? [] : trapsAt(s, x.trap).map(t => t.kind), spare = x.trap === undefined || s.auto ? 0 : trapsAt(s, x.trap).filter(t => t.twice).length;
+    const e = why(s, x); if (e) return { err: e }; const name = named(s, x), kinds = x.trap === undefined ? [] : trapsAt(s, x.trap).map(t => t.kind);
     const say = kinds.map(k => k === 'FIRE' ? (s.power.includes('BONFIRE') ? 'Its corner and those beside it are shut for ' : 'Its corner is shut for ') + steps(trapLen(s, k)) + '. ' : gateLike(s, k) ? 'For ' + steps(trapLen(s, k)) + ' it turns back whoever walks in. ' : '').join('') || (name === 'CONTAINER' ? 'The street is shut. ' : name === 'RAISED BRIDGE' ? 'Shut for ' + steps(bridgeLen()) + '. ' : '');
-    const r = measure(s, () => spring(s, x), name); r.kept = x.trap !== undefined && !s.auto && kinds.some(k => k !== 'DARK') && r.hit.length >= LEVERS.BIG_CATCH && spare < kinds.length; if (say) r.line += ' ' + say.trim(); if (r.kept) r.line += ' ' + r.hit.length + ' at once: it stays set for one more use.'; Object.assign(r, x, { kinds }); s.acts.push({ name, bought: r.bought, round: s.round, step: s.steps }); settle(s); return r;
+    const r = measure(s, () => spring(s, x), name); r.kept = x.trap !== undefined && !s.auto && trapsAt(s, x.trap).length > 0; if (say) r.line += ' ' + say.trim(); if (r.kept) r.line += ' ' + (r.hit.length >= LEVERS.BIG_CATCH ? r.hit.length + ' at once: it' : 'It') + ' stays set for one more use.'; Object.assign(r, x, { kinds }); s.acts.push({ name, bought: r.bought, round: s.round, step: s.steps }); settle(s); return r;
   }
   /** Destroys one of the three cards for its effect; once a raid. */
   function sacrifice(s, k) {
@@ -583,6 +586,8 @@
   }
   /** What can be sprung with something to catch or shut right now. */
   function contact(s) { const o = [], got = {}; watch(s).forEach(w => { const k = JSON.stringify(w.x); if (!got[k] && !why(s, w.x)) { got[k] = true; o.push(w.x); } }); return o; }
+  /** The corners of your traps they would walk into as things stand, and no longer after change q: {street: a roadblock there, from: moved from this street} or {feature: a container or bridge there}. */
+  function missed(s, q) { const c = copy(s); if (q.street !== undefined) c.blocks = s.blocks.filter(e => e !== q.from).concat(q.street).sort((a, b) => a - b); else c.shut = c.shut.concat(mapOf(s).features[q.feature].edges); const on = x => new Set([].concat(...live(x).filter(u => field(x, cls(u)).d[spotOf(x, u)] < FAR).map(u => route(x, u)))), was = on(s), now = on(c); return [...new Set(s.traps.map(t => t.n))].filter(n => was.has(n) && !now.has(n)); }
   const total = s => s.start, burned = s => total(s) - s.ev;
 
   // ---- raid 1 teaches the trick ----
@@ -613,8 +618,9 @@
   }
   /** The streets of raid 1: drawn again until the trick it teaches works on them and one roadblock costs them a real way round; else the best draw. */
   const FIRST = new Map();
+  const w0 = () => G.LEVERS.WAY[0];
   function firstStreets(c) {
-    const had = FIRST.get(c.seed); if (had) { c.base = had; c.start = had.start; return; } const L = LEVERS, w = G.worldOf(c.seed); let best = null, top = -1; for (let k = 0; k < L.LESSON_TRIES; k++) { c.base = G.drawBase(w, c.held, c.open, raidSeed(c.seed, 0) + k * 100003, c.next); const inside = c.base.way - c.base.out; const s = raidOf(c), b = bestStreet(s), l = b && b.v >= L.LESSON[1] - 1 ? lesson(s) : null, v = Math.min(L.LESSON[0], l ? l.bought : 0) + Math.min(L.LESSON[1], b ? b.v : 0) - (inside > c.base.lines[0] ? 0 : 99); if (v > top) { top = v; best = c.base; } if (v >= L.LESSON[0] + L.LESSON[1]) break; } c.base = best; c.start = best.start; FIRST.set(c.seed, best);
+    const had = FIRST.get(c.seed); if (had) { c.base = had; c.start = had.start; return; } const L = LEVERS, w = G.worldOf(c.seed); let best = null, top = -1e9; for (let k = 0; k < L.LESSON_TRIES; k++) { c.base = G.drawBase(w, c.held, c.open, raidSeed(c.seed, 0) + k * 100003, c.next); const inside = c.base.way - c.base.out; const s = raidOf(c), b = bestStreet(s), l = b && b.v >= L.LESSON[1] - 1 ? (s.blocks = [b.e], lesson(s)) : null, v = Math.min(L.LESSON[0], l ? l.bought : 0) + Math.min(L.LESSON[1], b ? b.v : 0) - (inside > c.base.lines[0] ? 0 : 99) - 2 * Math.max(0, w0() - c.base.way); if (v > top) { top = v; best = c.base; } if (v >= L.LESSON[0] + L.LESSON[1]) break; } c.base = best; c.start = best.start; FIRST.set(c.seed, best);
   }
   const signOf = (seed, i) => deal(SIGNS, SIGNS.length, rng(seed * 47 + 23))[i % SIGNS.length];
   /** Three operatives: a HACKER to send them back, one who can shut a corner, and one more. So raid 1 can teach the trick. */
@@ -639,25 +645,32 @@
   // ---- lasting works ----
   /** What a work q stands on, in words for sameness: a street, a corner or a district. */
   const spotOfWork = q => q.e !== undefined ? 'e' + q.e : q.n !== undefined ? 'n' + q.n : 'd' + q.d, groundNow = c => G.groundOf(G.worldOf(c.seed), c.held, c.open);
+  /** The streets a work takes, from the one you click: q.all, [street] or for ONE WAY [street, the corner they cannot enter from]. A DEAD END has the nearest street running beside it, a STEEL GATE the nearest one over your border, ONE WAY runs on straight from the end you click, RUBBLE lies in every street of its corner. */
+  function whole(c, q, ground) {
+    if (q.all || q.e === undefined && q.kind !== 'RUBBLE') return q; const g = ground || groundNow(c), E = CITY.edges, N = CITY.nodes, own = e => g.streets[e] === YOURS, inside = e => own(e) && g.corners[E[e].a] === YOURS && g.corners[E[e].b] === YOURS && E[e].kind !== 'tunnel'; if (q.kind === 'RUBBLE') return N[q.n] ? Object.assign({}, q, { all: CITY.adj[q.n].map(l => l.e).filter(e => own(e) && E[e].kind !== 'tunnel').sort((a, b) => a - b) }) : q; if (!E[q.e]) return q;
+    const on = (e, n) => { const far = E[e].a === n ? E[e].b : E[e].a, dx = N[far][0] - N[n][0], dy = N[far][1] - N[n][1]; let b = null, top = 0.6; CITY.adj[far].forEach(l => { if (l.e === e || !inside(l.e)) return; const x = N[l.to][0] - N[far][0], y = N[l.to][1] - N[far][1], v = (x * dx + y * dy) / (Math.hypot(x, y) * Math.hypot(dx, dy) || 1); if (v > top) { top = v; b = l.e; } }); return b === null ? null : [b, far]; };
+    const line = (n, k) => { const l = [[q.e, n]]; while (l.length < k) { const x = on(...l[l.length - 1]); if (!x || l.some(y => y[0] === x[0])) break; l.push(x); } return l; };
+    if (q.kind === 'ONEWAY') return Object.assign({}, q, { all: line(q.from, LEVERS.ONE_RUN) }); const mid = e => [(N[E[e].a][0] + N[E[e].b][0]) / 2, (N[E[e].a][1] + N[E[e].b][1]) / 2], m = mid(q.e), dir = e => { const a = N[E[e].a], b = N[E[e].b], h = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / h, (b[1] - a[1]) / h]; }, d0 = dir(q.e), beside = e => { const d = dir(e), p = mid(e), x = p[0] - m[0], y = p[1] - m[1]; return Math.abs(d[0] * d0[0] + d[1] * d0[1]) > 0.8 && Math.abs(x * d0[0] + y * d0[1]) < 60 && Math.abs(x * d0[1] - y * d0[0]) > 25; }, took = new Set([].concat(...c.lasting.filter(x => x.kind === q.kind).map(x => x.all || [x.e]))); let b = -1, near = 1e9; E.forEach(e => { if (e.i === q.e || !own(e.i) || took.has(e.i) || q.kind === 'STEEL' && e.kind === 'alley' || e.kind === 'tunnel' || q.kind === 'STEEL' && (g.corners[e.a] === YOURS) === (g.corners[e.b] === YOURS) || q.kind === 'DEAD' && (!inside(e.i) || !beside(e.i))) return; const p = mid(e.i), v = Math.hypot(p[0] - m[0], p[1] - m[1]); if (v < near) { near = v; b = e.i; } }); return Object.assign({}, q, { all: b < 0 ? [q.e] : [q.e, b] });
+  }
   /** Why work q cannot be built, or ''. q: {kind, e: street} (ONE WAY also from: the corner they cannot enter from), {kind: RIGGED, n: corner, trap} or {kind: ROOM, d: district}, all in city numbers. ground: whose blocks they are, when known. */
   function noWork(c, q, ground) {
     const w = WORK[q.kind]; if (!w) return 'No such work.'; if (c.lasting.some(x => spotOfWork(x) === spotOfWork(q))) return 'One of your works is there already.'; const g = ground || groundNow(c);
-    if (w.on === 'site') return c.held.includes(q.d) ? '' : 'Choose a site you hold.'; if (w.on === 'corner') return !CITY.nodes[q.n] || g.corners[q.n] !== YOURS ? 'Only on your own ground.' : c.held.some(d => G.worldOf(c.seed).districts[d].site === q.n) ? 'This is the site itself.' : TRAP[q.trap] ? '' : 'Choose a trap.';
+    if (w.on === 'site') return c.held.includes(q.d) ? '' : 'Choose a site you hold.'; if (w.on === 'corner') { const no = !CITY.nodes[q.n] || g.corners[q.n] !== YOURS ? 'Only on your own ground.' : c.held.some(d => G.worldOf(c.seed).districts[d].site === q.n) ? 'This is the site itself.' : q.kind === 'RUBBLE' || TRAP[q.trap] ? '' : 'Choose a trap.'; if (no || q.kind !== 'RUBBLE') return no; return ''; }
     const e = CITY.edges[q.e]; if (!e || g.streets[q.e] !== YOURS) return 'Only on your own ground.'; if (e.kind === 'tunnel') return 'Not in a tunnel.'; const gate = (g.corners[e.a] === YOURS) !== (g.corners[e.b] === YOURS); if (q.kind === 'STEEL' && !gate) return 'A STEEL GATE goes over your border.'; if (q.kind === 'DEAD' && gate) return 'A DEAD END goes inside your ground, not on the border.'; if (q.kind === 'STEEL' && e.kind === 'alley') return 'No truck gets into this alley: a gate here would never open.'; if (q.kind === 'ONEWAY' && q.from !== e.a && q.from !== e.b) return 'Choose the end they cannot enter from.';
-    const next = c.lasting.concat(q), bases = c.runs.length ? c.runs.map(x => x.base) : c.base ? [c.base] : []; if (bases.some(b => b.works.includes(q.e))) return 'This street is closed already.'; return bases.every(b => G.cornersOf(b, next)) ? '' : 'That would leave them no way at all.';
+    const next = c.lasting.concat(whole(c, q, g)), bases = c.runs.length ? c.runs.map(x => x.base) : c.base ? [c.base] : []; if (bases.some(b => b.works.includes(q.e))) return 'This street is closed already.'; return bases.every(b => G.cornersOf(b, next)) ? '' : 'That would leave them no way at all.';
   }
   /** Three kinds of work to choose from. */
   function offerWorks(c) { c.build = deal(WORKS, LEVERS.WORK_OFFERS, rng(c.seed * 107 + c.raid * 13 + c.lasting.length * 5 + 3)); }
   /** Leaves work q in the streets; nothing: leaves nothing. */
-  function leave(c, q) { if (c.phase !== 'work') return 'Not now.'; if (q) { if (!c.build.includes(q.kind)) return 'Not on offer.'; const no = noWork(c, q); if (no) return no; c.lasting = c.lasting.concat(Object.assign({}, q)); } c.builds--; if (c.builds > 0) offerWorks(c); else { c.build = []; if (c.runs.length) c.phase = 'map'; else openRaid(c); } return ''; }
+  function leave(c, q) { if (c.phase !== 'work') return 'Not now.'; if (q) { if (!c.build.includes(q.kind)) return 'Not on offer.'; const no = noWork(c, q); if (no) return no; c.lasting = c.lasting.concat(whole(c, Object.assign({}, q))); } c.builds--; if (c.builds > 0) offerWorks(c); else { c.build = []; if (c.runs.length) c.phase = 'map'; else openRaid(c); } return ''; }
   /** Your works on the ground held: what stays when the rest is lost. */
-  function standOn(c, held, open) { const g = G.groundOf(G.worldOf(c.seed), held, open); return c.lasting.filter(q => q.d !== undefined ? held.includes(q.d) : q.n !== undefined ? g.corners[q.n] === YOURS : g.streets[q.e] === YOURS); }
+  function standOn(c, held, open) { const g = G.groundOf(G.worldOf(c.seed), held, open); return c.lasting.filter(q => q.d !== undefined ? held.includes(q.d) : q.n !== undefined ? g.corners[q.n] === YOURS : g.streets[q.e] === YOURS).map(q => { if (!q.all) return q; const l = q.all.filter(x => g.streets[Array.isArray(x) ? x[0] : x] === YOURS); return l.length === q.all.length ? q : Object.assign({}, q, { all: l }); }); }
   /** The works that go with the site they come for. */
-  const goesWith = c => { const l = standOn(c, c.held.filter(d => d !== c.next), c.open); return c.lasting.filter(q => !l.includes(q)); };
+  const goesWith = c => { const l = standOn(c, c.held.filter(d => d !== c.next), c.open).map(spotOfWork); return c.lasting.filter(q => !l.includes(spotOfWork(q))); };
   /** What a netrun changes on the map and in the crew; with power false not its upgrade. */
   function take(c, q, power) { const g = G.after(G.worldOf(c.seed), c.held, c.open, q.d); c.held = g.held; c.open = g.open; c.hard = q.hard; c.base = q.base; c.start = q.start; if (q.recruit) { c.crew = c.crew.concat(q.recruit); c.signs++; } if (power !== false && q.power) c.power = c.power.concat(q.power); }
   /** The way the first units would take in the raid after netrun i: {way: corners, streets: both in city numbers, own: how many blocks of it are yours, start: the corp district they come from}. Read from the very raid that would follow. work: also with this one built. */
-  function preview(c, i, work) { const z = Object.assign({}, c, work ? { lasting: c.lasting.concat(work) } : {}); take(z, c.runs[i], false); return Object.assign(wayOf(raidOf(z)), { start: c.runs[i].start }); }
+  function preview(c, i, work) { const z = Object.assign({}, c, work ? { lasting: c.lasting.concat(whole(c, work)) } : {}); take(z, c.runs[i], false); return Object.assign(wayOf(raidOf(z)), { start: c.runs[i].start }); }
   function wayOf(s) { const m = mapOf(s), ns = route(s, { kind: 'TROOPER', n: m.entry, door: m.entry }), es = ns.slice(1).map((n, i) => m.adj[ns[i]].find(l => l.to === n).e); return { way: ns.map(n => m.nodes[n].city), streets: es.map(e => m.edges[e].city), own: ns.filter(n => m.zone[n] === YOURS).length - 1 }; }
   /** How many blocks you hold, your HQ's included. */
   const blocksHeld = c => { const w = G.worldOf(c.seed); return [w.home].concat(c.held).reduce((n, d) => n + w.districts[d].size, 0); }, siteKind = (c, d) => G.worldOf(c.seed).districts[d].kind;
@@ -687,7 +700,7 @@
   return {
     G, YOURS, DMZ, CORP, LEVERS, KINDS, TRAP, UNIT, SPECIAL, CARDS, CLASS, CLASSES, SIGNS, SITE, SITES, POWER, POWERS, WORTH, WORK, WORKS, CITY, HOUSES, LOTS, crewOf, kindsOf, packs, useful, drawColumn, readMap, build, mapOf, roundOf, area, sitesOf, siteKind,
     newRaid, guard, live, known, onMap, unitName, names, has, trapLen, trapSay, bridgeLen, cls, spotOf, field, route, planner, hears, eta, arrivals, slowArrivals, copy, advance, evidence, costOf, fate, zones, bandsOf, bandOf, ahead, walkFrom, room, noBlock, noNewBlock, noneLeft, canBlock, noTrap, gifted, canSet, trapsAt, pairs, block, trap, undo, start, settle, drives, drive, apart, canAgain, sprungAt, rearm,
-    ready, spent, seals, crushed, under, strides, reach, gateLike, caught, catchAt, why, spring, fire, choice, mayStay, stayBurns, stay, roomOn, burnNow, boat, sacrifice, front, step, watch, heldBack, door, news, tell, halt, contact, inHand, handBlock, handTrap, bestStreet, lesson, total, burned, steps, blocksOf, times,
-    newCampaign, offerPicks, offerRuns, toWork, noWork, leave, goesWith, standOn, groundNow, preview, wayOf, closeRaid, raidOf, pick, run, blocksHeld, raidSeed
+    ready, spent, seals, crushed, under, strides, reach, gateLike, caught, catchAt, why, spring, fire, choice, mayStay, stayBurns, stay, roomOn, burnNow, boat, sacrifice, front, step, watch, heldBack, door, news, tell, halt, contact, missed, inHand, handBlock, handTrap, bestStreet, lesson, total, burned, steps, blocksOf, times,
+    newCampaign, offerPicks, offerRuns, toWork, noWork, whole, leave, goesWith, standOn, groundNow, preview, wayOf, closeRaid, raidOf, pick, run, blocksHeld, raidSeed
   };
 });

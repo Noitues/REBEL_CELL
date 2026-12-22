@@ -7,7 +7,7 @@
     // the way of the first group: from a corp site to yours, in blocks; NEAREST: one of so many corp sites nearest to the site they attack; OUT, INSIDE: blocks before and behind your border at least
     WAY: [12, 18], NEAREST: 3, OUT: 2, INSIDE: 5, SLACK: 6, WORKS: [2, 4], OTHER_WAY: 4, SHARED: 0.5, GATES: [3, 5], GATE_FAR: 5, WATER: 150, JOIN_BACK: 6, INTO: 1, ON_WAY: 2, LOTS: [8, 28], OFFERS: 3, VIEW: [2750, 2600], MARGIN: 110, APART: 74,
     // lasting works: extra steps in RUBBLE, steps a truck spends on a STEEL GATE
-    RUBBLE: 2, STEEL: 4
+    RUBBLE: 3, STEEL: 6
   };
   const FAR = 999, YOURS = 2, DMZ = 1, CORP = 0;
   const CITY = { nodes: [], edges: RAW.edges.map((e, i) => ({ i, a: e[0], b: e[1], kind: RAW.kinds[e[2]], mark: e[3] || null, via: e.slice(4) })), buildings: RAW.buildings, river: RAW.river, decks: RAW.decks };
@@ -107,8 +107,8 @@
   /** Your ground after that netrun: {held, open}. */
   const after = (world, held, open, d) => { const w = wins(world, held, open, d); return { held: held.concat(w), open: open.filter(o => !w.includes(o)) }; };
   // ---- lasting works: what you leave in the streets between raids ----
-  /** The works in a form the streets can use: dead: closed for good; steel: shut to all but a truck; slow: RUBBLE steps longer; one: {street: the corner it cannot be walked from}, for all but bikes. */
-  function worksOf(lasting) { const w = { dead: new Set(), steel: new Set(), slow: new Set(), one: new Map() }; (lasting || []).forEach(q => { if (q.kind === 'DEAD') w.dead.add(q.e); if (q.kind === 'STEEL') w.steel.add(q.e); if (q.kind === 'RUBBLE') w.slow.add(q.e); if (q.kind === 'ONEWAY') w.one.set(q.e, q.from); }); return w; }
+  /** The works in a form the streets can use: dead: closed for good; steel: shut to all but a truck; slow: RUBBLE steps longer; one: {street: the corner it cannot be walked from}. */
+  function worksOf(lasting) { const w = { dead: new Set(), steel: new Set(), slow: new Set(), one: new Map() }; (lasting || []).forEach(q => { const all = q.all || (q.kind === 'ONEWAY' ? [[q.e, q.from]] : q.e === undefined ? [] : [q.e]); if (q.kind === 'DEAD') all.forEach(e => w.dead.add(e)); if (q.kind === 'STEEL') all.forEach(e => w.steel.add(e)); if (q.kind === 'RUBBLE') all.forEach(e => w.slow.add(e)); if (q.kind === 'ONEWAY') all.forEach(x => w.one.set(x[0], x[1])); }); return w; }
   const without = shut => CITY.adj.map(l => l.some(q => shut.has(q.e)) ? l.filter(q => !shut.has(q.e)) : l);
   /** Steps to corner to from every corner inside (null: the whole city) for a unit on foot or a truck, the works counted. */
   function stepsTo(adj, W, to, truck, inside) {
@@ -137,10 +137,10 @@
     const L = LEVERS, o = opts || {}, W = worksOf(o.lasting), target = aim === undefined ? drawSite(world, held, seed) : aim, at = world.districts[target], ground = groundOf(world, held, open), r = rng(seed * 97 + 13), site = at.site, why = {}, no = k => { why[k] = (why[k] || 0) + 1; }, A = without(W.dead), d0 = far(A, site), all = startsOf(world, held, open, target, o.lasting, o.not);
     const mine = [world.home].concat(held), near = o.offer ? world.districts.filter(d => !mine.includes(d.i) && !open.includes(d.i) && d.size >= 4 && d.next.some(i => mine.includes(i))).map(d => { const g = after(world, held, open, d.i); return { d: d.i, g, ground: groundOf(world, g.held, g.open) }; }) : [], odd = q => { const n = world.districts[q.d].size; return n < L.LOTS[0] || n > L.LOTS[1] ? 1 : 0; };
     for (let loose = 0; ; loose++) {
-      const wide = Math.floor(loose / 3), list = all.filter(q => q.d >= L.WAY[0] - wide && q.d <= L.WAY[1] + wide).slice(0, L.NEAREST + wide);
+      const wide = Math.max(0, Math.floor((loose - 6) / 3)), list = all.filter(q => q.d >= L.WAY[0] - wide && q.d <= L.WAY[1] + wide).slice(0, L.NEAREST + wide);
       for (const s of deal(list, list.length, r)) {
         const from = s.n, b0 = far(A, from), plain = CITY.edges.filter(e => ['street', 'avenue', 'alley'].includes(e.kind) && !W.dead.has(e.i) && !W.steel.has(e.i) && !W.one.has(e.i) && !W.slow.has(e.i) && Math.min(b0[e.a] + d0[e.b], b0[e.b] + d0[e.a]) + 1 <= s.d + 5).map(e => e.i), works = loose > 24 ? [] : deal(plain, between(L.WORKS, r), r).sort((x, y) => x - y), adj = without(new Set(works.concat([...W.dead]))), d = stepsTo(adj, W, site, false), main = d[from] < FAR && wayTo(adj, W, d, from, site); if (!main) { no('no way'); continue; }
-        const way = main.es.length; if (way > L.WAY[1] + 4 + loose) { no('long'); continue; } const box = [0, 1].map(k => { const l = main.ns.map(n => CITY.nodes[n][k]), a = Math.min(...l), b = Math.max(...l), c = (a + b) / 2, half = Math.max(L.VIEW[k], loose > 14 ? b - a + 2 * L.MARGIN : 0) / 2; return b - a > 2 * half - 2 * L.MARGIN ? null : [c - half, c + half]; }); if (box.includes(null)) { no('view'); continue; }
+        const way = main.es.length; if (way > L.WAY[1] + wide) { no('long'); continue; } const box = [0, 1].map(k => { const l = main.ns.map(n => CITY.nodes[n][k]), a = Math.min(...l), b = Math.max(...l), c = (a + b) / 2, half = Math.max(L.VIEW[k], loose > 14 ? b - a + 2 * L.MARGIN : 0) / 2; return b - a > 2 * half - 2 * L.MARGIN ? null : [c - half, c + half]; }); if (box.includes(null)) { no('view'); continue; }
         const base = { seed, start: s.i, target, house: at.house, site, from, way, works, box, loose }, fit = g => { const w = layOut(world, base, g, o.lasting, main, adj, all); if (typeof w === 'string') { no(w); return null; } return w; };
         if (!o.offer) { const b = fit(ground); if (b) return Object.assign(b, { tries: why }); continue; }
         // three netruns: the site they start from, if it touches your ground; one whose ground lies on their way; the rest from the seed
@@ -156,19 +156,19 @@
   /** What depends on whose ground it is: how many blocks lie before your border, the gates, the round lines, where later groups come in and from which corp site. A word that says what does not fit, when something does not. */
   function layOut(world, b, ground, lasting, main, adj, starts) {
     const L = LEVERS, loose = b.loose, W = worksOf(lasting), d = far(adj, b.site), back = far(adj, b.from), reach = new Set(reachOf(b.box, d, back, b.way)), r = rng(b.seed * 83 + 7), mine = n => ground.corners[n] === YOURS, inside = main.ns.filter(mine).length - 1, way = b.way; if (main.ns.some(n => !reach.has(n))) return 'view';
-    if (mine(b.from)) return 'start'; if (way - inside < L.OUT - (loose > 12 ? 1 : 0)) return 'too near'; if (inside < L.INSIDE - Math.floor(loose / 6)) return 'inside';
+    if (mine(b.from)) return 'start'; if (way - inside < L.OUT - (loose > 12 ? 1 : 0)) return 'too near'; if (inside < Math.max(4, L.INSIDE - Math.floor(loose / 6))) return 'inside';
     if (!loose) { const l = [...reach]; if (l.some((n, i) => l.slice(0, i).some(o => Math.hypot(CITY.nodes[n][0] - CITY.nodes[o][0], CITY.nodes[n][1] - CITY.nodes[o][1]) < L.APART))) return 'apart'; }
     const gates = CITY.edges.filter(e => adj[e.a].some(l => l.e === e.i) && mine(e.a) !== mine(e.b)).map(e => { const o = mine(e.a) ? e.b : e.a; return { e: e.i, out: o, in: o === e.a ? e.b : e.a }; }).filter(q => reach.has(q.out) && reach.has(q.in) && back[q.out] + 1 + d[q.in] <= way + Math.min(L.SLACK, L.GATE_FAR + Math.floor(loose / 4))).sort((x, y) => back[x.out] + d[x.in] - back[y.out] - d[y.in] || x.e - y.e); if (gates.length < L.GATES[0] - (loose > 24 ? 1 : 0)) return 'few gates';
     // more gates than anybody can watch: the ones furthest off their way are closed; never one of yours
     const extra = gates.filter(q => !W.steel.has(q.e) && !W.one.has(q.e) && !W.slow.has(q.e) && !main.es.includes(q.e)).slice(L.GATES[1] - gates.length).map(q => q.e).slice(0, Math.max(0, gates.length - L.GATES[1])), left = gates.filter(q => !extra.includes(q.e)), works = b.works.concat(extra).sort((x, y) => x - y), open = extra.length ? without(new Set(works.concat([...W.dead]))) : adj, rest = extra.length ? far(open, b.site) : d, start = extra.length ? far(open, b.from) : back;
     if (left.some(q => rest[q.out] + start[q.out] > way + L.SLACK + 2)) return 'closed gates';
     // the first round ends INTO blocks inside your ground, so that the DMZ and the border belong to it; the rest is halved
-    const first = main.ns.findIndex(mine), lines = [Math.max(4, Math.min(Math.round(way * 2 / 3), rest[main.ns[first]] - L.INTO))]; lines.push(Math.max(2, Math.round(lines[0] / 2)));
+    const first = main.ns.findIndex(mine), lines = [Math.max(4, Math.min(Math.round(way * 2 / 3), rest[main.ns[first]] - L.INTO, inside))]; lines.push(Math.max(2, Math.round(lines[0] / 2)));
     if (loose < 30) { const cuts = [0].concat(lines.map(q => { const i = main.ns.findIndex(n => rest[n] <= q); return i < 0 ? main.ns.length - 1 : i; }), main.ns.length - 1); if (!cuts.slice(1).every((c, k) => { const a = cuts[k], len = c - a; if (len < 1) return true; const q = second(open, main.es.slice(a, c), main.ns[a], main.ns[c]); return q.len <= len + L.OTHER_WAY + loose && q.same <= (L.SHARED + 0.1 * loose) * len; })) return 'second'; }
     // later groups come through a gate the first ones do not use, never the same one twice, and never closer to the site than the line their round begins at
     const free = left.filter(q => (loose > 24 || !main.es.includes(q.e) && !main.ns.includes(q.out)) && !W.steel.has(q.e) && !W.one.has(q.e) && CITY.edges[q.e].kind !== 'alley'), last = free.filter(q => rest[q.out] >= lines[1] + 2).sort((x, y) => rest[x.out] - rest[y.out] || x.e - y.e)[0]; if (!last || rest[last.out] > lines[1] + L.JOIN_BACK + 2 + loose) return 'joins';
     const l = free.filter(q => (q.out !== last.out || loose > 24) && rest[q.out] >= lines[0] && rest[q.out] <= lines[0] + L.JOIN_BACK + loose); if (!l.length) return 'joins'; const joins = [l[Math.floor(r() * l.length)].out, last.out];
-    const comes = joins.map(n => { const v = far(CITY.adj, n), c = starts.slice().sort((x, y) => v[x.n] - v[y.n] || x.i - y.i)[0]; return c ? c.i : b.start; });
+    const comes = joins.map(n => { const v = far(CITY.adj, n), c = starts.filter(x => !mine(x.n)).sort((x, y) => v[x.n] - v[y.n] || x.i - y.i)[0]; return c ? c.i : b.start; });
     const o = Object.assign({}, b, { works, out: way - inside, lines, gates: left.map(q => q.e).sort((x, y) => x - y), joins, comes }); return cornersOf(o, lasting) ? o : 'sealed';
   }
   /** The streets of one raid, all numbers in the whole city: the base, your works as they stand, whose ground it is, and corners: where it is played. null when a unit could not get through. */
