@@ -8,13 +8,13 @@
     EVIDENCE: [28, 36, 47, 67], HARD_EVIDENCE: [0, 1, 2, 0], PER_CORP: 2, TROOPERS: [3, 4, 4, 4], LATE: [[1, 2], [1, 2], [1, 2], [1, 2]], RAIDS: 4, CLOCK: [10, 10],
     // what it costs: the Heat of each raid, the health a failed one takes, the share burned at each step, and the share of the loss below and in each of them; CLEAN_BACK: what a HARD raid with nothing left gives back
     HEAT: [25, 50, 75, 100], FULL: [10, 30, 60, 100], BANDS: [0.66, 0.75, 0.83, 0.92], PART: [1, 0.75, 0.5, 0.25, 0.1, 0], CLEAN_BACK: 5, STAY: 0.08,
-    HQ: 100, MAX_PICKS: 4, FIRST_PICKS: 1, ROADBLOCKS: 2, HOLD: 3, CREW: 3, CREW_MAX: 4, RECRUIT: 0.5, HOLDER_BLOCKS: 1, OUTSIDE: 2, SCAVENGE: 1, DRIVES: 1, DRIVE_FAR: 4, JUMP_PICKS: 3, JUMP_WORKS: 2, LESSON: [4, 2], LESSON_TRIES: 16,
+    HQ: 100, MAX_PICKS: 4, FIRST_PICKS: 1, ROADBLOCKS: 2, HOLD: 3, CREW: 3, CREW_MAX: 4, RECRUIT: 0.5, HOLDER_BLOCKS: 1, OUTSIDE: 2, SCAVENGE: 1, DRIVES: 1, DRIVE_FAR: 4, JUMP_PICKS: 3, JUMP_WORKS: 2, LESSON: [4, 2], LESSON_HELD: 4, LESSON_TRIES: 16,
     // units and traps; MORE: how many of your crew bring one more trap of their own, by raid
     SMASH: 2, CUT: 3, COMMAND: 3, BRIDGE: 2, GAP: [0, 1, 2], AHEAD: 2, TWICE: 2, LEN: { JAM: 2, FOAM: 3, ORDERS: 3, FIRE: 3, DARK: 3 }, REACHES: { JAM: 0, FOAM: 1, ORDERS: 0, FIRE: 0, DARK: 2 }, CARD_HOLD: 3, CARD_BACK: 3, CARD_FAST: 5, REWIRE: 2, MORE: [0, 0, 1, 2],
     // what RUN stops for: so many on one street or corner in reach of a FREIGHT YARD; the first unit so many blocks from the site
     BUNCH: 3, NEAR_SITE: 4,
     // upgrades; COOL: steps until a trap that sprang by itself is set again
-    NIGHT_REACH: 6, NIGHT_LEN: 6, NIGHT_EVERY: 4, DOOR: 5, DOOR_BACK: 4, PASS: 1, STICKY: 1, BONFIRE: 1, LOOSE: 3, MINUTE: 2, MINUTE_MORE: 1, COOL: 8,
+    NIGHT_REACH: 6, NIGHT_LEN: 6, NIGHT_EVERY: 4, DOOR: 5, DOOR_BACK: 4, PASS: 1, STICKY: 1, BONFIRE: 1, LOOSE: 3, MINUTE: 2, MINUTE_MORE: 1, COOL: 30,
     // sites, two of a kind at most: a round: roadblocks, thrown stalls, evidence a boat takes, traps for the DMZ; a raid: containers a FREIGHT YARD drops, within so many meters of the site; POWER: steps a trap lasts longer
     SITE_MOST: 2, GARAGE: 1, PARKED: 2, MARKET: 1, THROWN: 3, FREIGHT: 1, YARD: 600, BOAT: 2, POWER: 1, RADIO: 2,
     // a STEEL GATE: how often it opens and shuts, a raid or (GATE_ROUND) a round
@@ -589,6 +589,11 @@
   }
   /** Whether line w of the watch is new: more units than told, a special it did not name, or, once each time, some of them about to get away. */
   function fresh(s, w) { const t = s.seen[w.key]; if (!t) return true; const special = i => SPECIAL.includes(s.units[i].kind), lead = w.bye.length ? front(s) : null; return w.us.length > t.n || w.us.some(i => special(i) && !t.sp.includes(i)) || w.less && !t.less || w.bye.some(i => (special(i) || lead && lead.id === i) && !t.bye.includes(i)); }
+  /** Raid 1's lesson: what a roadblock held back would cost the first unit now, at the best street of the next ones on its way: {e, v, u}, or null. */
+  function heldBack(s) {
+    const u = front(s); if (!handBlock(s) || !u || u.n < 0 || u.back || u.hold) return null; const m = mapOf(s), r = route(s, u).slice(0, 8), e0 = eta(s); let b = null;
+    for (let i = 1; i < r.length; i++) { const e = m.adj[r[i - 1]].find(l => l.to === r[i]).e; if (canBlock(s, e)) continue; const c = copy(s); c.ghost = true; c.blocks = c.blocks.concat(e).sort((x, y) => x - y); const v = eta(c) - e0; if (!b || v > b.v) b = { e, v, u: u.id }; } return b;
+  }
   /** Why RUN stops here: what is new since it was last told. tell marks it as told. */
   const news = (s, w) => (w || watch(s)).filter(q => fresh(s, q));
   const tell = (s, l) => l.forEach(w => { if (!w.us) return; const t = s.seen[w.key] || { n: 0, sp: [], bye: [], less: false }, more = w.us.length > t.n; s.seen[w.key] = { n: Math.max(t.n, w.us.length), sp: t.sp.concat(w.us.filter(i => !t.sp.includes(i))), bye: t.bye.concat(w.bye), less: w.less || !more && t.less }; });
@@ -658,7 +663,7 @@
   const raidOf = (c, but) => newRaid(raidSeed(c.seed, c.raid), Object.assign({ raid: c.raid, hard: c.hard, power: c.power, gone: c.gone, world: c.seed, held: c.held, open: c.open, lasting: c.lasting, target: c.next, base: c.base, crew: c.crew, who: c.raid ? null : c.crew[0].sign, standing: c.standing, hq: c.hq }, but));
   function openRaid(c) { c.phase = 'raid'; c.runs = []; c.offer = []; c.s = raidOf(c); }
   /** Three upgrades you do not have, of the classes in your crew. */
-  function offerPicks(c) { c.offer = deal(POWERS.filter(k => !c.power.includes(k) && useful(k, c.crew)), 3, rng(c.seed * 53 + c.raid * 11 + c.dealt++ * 3 + 7)); }
+  function offerPicks(c) { const first = !c.raid && !c.results.length; /* raid 1 teaches springing by hand: no TRIPWIRES before it */ c.offer = deal(POWERS.filter(k => !(first && k === 'WIRES') && !c.power.includes(k) && useful(k, c.crew)), 3, rng(c.seed * 53 + c.raid * 11 + c.dealt++ * 3 + 7)); }
   /**
    * Where they start next, and three corp districts beside your ground: [{d, wins: districts it adds, size: blocks, back: how many of those you left clean, kind: what site it is, hard, power, recruit, base: the raid that would follow, start: the corp district that one starts from}]. Drawn as soon as a raid is over, so that the site they start from stays what the map says until a netrun changes it.
    * One of them is the site they start from, when it touches your ground: take it and they start from another. The richest draws the HARD raid and carries the better upgrade, the poorest a NORMAL one; the last raid is HARD whatever you take. With a free place in the crew one of them may bring a recruit instead of an upgrade.
@@ -753,7 +758,7 @@
   return {
     G, YOURS, DMZ, CORP, LEVERS, KINDS, TRAP, UNIT, SPECIAL, CARDS, CLASS, CLASSES, SIGNS, SITE, SITES, POWER, POWERS, WORTH, WORK, WORKS, CITY, HOUSES, LOTS, crewOf, kindsOf, packs, useful, drawColumn, readMap, build, mapOf, roundOf, area, sitesOf, siteKind,
     newRaid, guard, live, known, onMap, unitName, names, has, trapLen, trapSay, bridgeLen, cls, spotOf, field, route, planner, hears, eta, arrivals, slowArrivals, copy, advance, evidence, costOf, fate, zones, bandsOf, bandOf, ahead, walkFrom, room, noBlock, noNewBlock, noneLeft, canBlock, noTrap, gifted, canSet, trapsAt, block, trap, twin, gateAt, noGate, gate, rewire, auto, lasts, undo, start, settle, drives, drive, apart, canAgain, sprungAt, rearm,
-    ready, spent, seals, openers, inYard, crushed, under, strides, reach, gateLike, affected, named, caught, catchAt, why, spring, fire, choice, mayStay, stayBurns, stay, roomOn, burnNow, boat, sacrifice, front, step, watch, nearSite, door, news, tell, halt, contact, missed, inHand, handBlock, handTrap, bestStreet, lesson, total, burned, steps, blocksOf, times,
+    ready, spent, seals, openers, inYard, crushed, under, strides, reach, gateLike, affected, named, caught, catchAt, why, spring, fire, choice, mayStay, stayBurns, stay, roomOn, burnNow, boat, sacrifice, front, step, watch, heldBack, nearSite, door, news, tell, halt, contact, missed, inHand, handBlock, handTrap, bestStreet, lesson, total, burned, steps, blocksOf, times,
     newCampaign, offerPicks, offerRuns, payRuns, toWork, noWork, whole, gridSpot, losesWay, leave, goesWith, standOn, groundNow, preview, wayOf, closeRaid, raidOf, pick, run, blocksHeld, raidSeed
   };
 });
