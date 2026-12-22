@@ -63,22 +63,22 @@ function options(s) {
 function late(s, tally) { const n = s.power.includes('MINUTE') ? 4 : 1; for (let i = 0; i < n; i++) { const was = s.placed.blocks.length + s.placed.traps.length; late1(s, tally); if (s.phase !== 'run' || s.placed.blocks.length + s.placed.traps.length === was) return; } }
 function late1(s, tally) {
   if (s.phase !== 'run') return; const m = S.mapOf(s), u = leader(s); if (!u || u.n < 0) return; const last = s.round === ROUNDS - 1;
-  if (S.handBlock(s) && !u.back && !u.hold) { const r = S.route(s, u).slice(0, 9), e0 = S.eta(s); let b = null; for (let i = 1; i < r.length; i++) { const e = street(m, r[i - 1], r[i]); if (S.canBlock(s, e)) continue; let v; if (s.market > 0) { const c = S.copy(s); c.ghost = true; S.block(c, e); v = S.eta(c) - e0; } else { const was = s.blocks; s.blocks = was.concat(e).sort((x, y) => x - y); v = S.eta(s) - e0; s.blocks = was; } if (!b || v > b.v) b = { e, v, i }; } if (b && (b.v >= 3 || s.market > 0 && b.v > 0 && s.due[s.round] - s.t <= 4 || b.v > 0 && last && b.i <= 3)) { S.block(s, b.e); if (tally) tally('LATE BLOCK', b.v); } }
-  if (s.phase === 'run' && S.handTrap(s)) { const r = S.route(s, u), on = S.onMap(s).filter(q => !q.back), i = r.findIndex((n, j) => j > 1 && !S.noTrap(s, n) && !S.trapsAt(s, n).length); if (i > 0 && i <= 4) { const n = r[i], near = on.filter(q => { const w = S.route(s, q).indexOf(n); return w >= 0 && w <= i + 2; }).length; if (near >= Math.min(3, on.length) || last && m.rest[u.n] <= 4) { const k = ['FOAM', 'ORDERS', 'JAM', 'FIRE', 'DARK'].find(q => s.kit[q] > 0); if (k && !S.trap(s, n, k) && tally) tally('LATE TRAP', 0); } } }
+  if (S.handBlock(s) && !u.back && !u.hold) { const r = S.route(s, u).slice(0, 9), e0 = S.eta(s); let b = null; for (let i = 1; i < r.length; i++) { const e = street(m, r[i - 1], r[i]); if (S.canBlock(s, e)) continue; let v; if (s.market > 0) { const c = S.copy(s); c.ghost = true; S.block(c, e); v = S.eta(c) - e0; } else { const was = s.blocks; s.blocks = was.concat(e).sort((x, y) => x - y); v = S.eta(s) - e0; s.blocks = was; } if (!b || v > b.v) b = { e, v, i }; } if (b && (b.v >= (s.stock.blocks > 1 ? 2 : 3) || s.market > 0 && b.v > 0 && s.due[s.round] - s.t <= 4 || b.v > 0 && last && b.i <= 3)) { S.block(s, b.e); if (tally) tally('LATE BLOCK', b.v); } }
+  if (s.phase === 'run' && S.handTrap(s) && (last || !s.live.trap)) { const r = S.route(s, u), on = S.onMap(s).filter(q => !q.back), i = r.findIndex((n, j) => j > 1 && !S.noTrap(s, n) && !S.trapsAt(s, n).length); if (i > 0 && i <= 4) { const n = r[i], near = on.filter(q => { const w = S.route(s, q).indexOf(n); return w >= 0 && w <= i + 2; }).length; if (near >= Math.min(3, on.length) || last && m.rest[u.n] <= 4) { const k = ['FOAM', 'ORDERS', 'JAM', 'FIRE', 'DARK'].find(q => s.kit[q] > 0); if (k && !S.trap(s, n, k) && tally) tally('LATE TRAP', 0); } } }
 }
 /** What a piece is to the table of combos: a kind of trap, BOX for a container, or BRIDGE. */
 const pieceOf = (s, x) => x.trap !== undefined ? S.trapsAt(s, x.trap)[0].kind : x.feature !== undefined && S.mapOf(s).features[x.feature].type === 'BRIDGE' ? 'BRIDGE' : 'BOX';
 /** Two pieces one after the other in the same step, for the combos you have: {x: what brings the state about, y: what sets the combo off, now}. */
 function pairs(s, e) {
-  const mine = S.COMBOS.filter(k => s.power.includes(k) && S.STATE[S.COMBO[k].state].unit); if (!mine.length) return []; const o = [], all = S.ready(s), can = options(s);
+  const mine = S.COMBOS.filter(k => s.power.includes(k)); if (!mine.length) return []; const o = [], all = S.ready(s), can = options(s);
   for (const k of mine) for (const x of can) { const C = S.COMBO[k]; if (!S.STATE[C.state].traps.includes(pieceOf(s, x))) continue; const c = tried(s, x), ys = all.filter(q => pieceOf(s, q) === C.on && !(q.trap === x.trap && q.trap !== undefined)).concat(C.on === 'BOX' ? yardOptions(c) : []); for (const y of ys) { if (S.why(c, y)) continue; const d = S.copy(c); d.combo = []; S.spring(d, y); if (d.combo.some(q => q.kind === k)) o.push({ x, y, now: worth(d) - e + fan(s, { combo: k }), combo: k }); } } return o;
 }
 /** Whether a bot that aims for a combo keeps piece x for it: the piece that sets it off waits until that does something, unless they are nearly in, or the other one is not there any more. */
 function saves(s, x) {
-  const k = s.aims; if (!k || s.round === ROUNDS - 1 && S.eta(s) <= 3) return false; const C = S.COMBO[k], Z = S.STATE[C.state]; if (pieceOf(s, x) !== C.on) return false;
+  const k = s.aims; if (!k || s.soft || s.round === ROUNDS - 1 && S.eta(s) <= 3) return false; const C = S.COMBO[k], Z = S.STATE[C.state]; if (pieceOf(s, x) !== C.on) return false;
   if (!(s.traps.some(t => Z.traps.includes(t.kind)) || Z.traps.some(q => s.kit[q] > 0) || Z.unit && S.onMap(s).some(u => Z.unit(s, u)) || Z.lies && Z.lies(s).length)) return false; const c = S.copy(s); c.combo = []; S.spring(c, x); return !c.combo.some(q => q.kind === k);
 }
-const fan = (s, x) => s.aims === x.combo ? 3 : 0;
+const fan = (s, x) => s.aims === x.combo ? s.soft ? 1 : 3 : 0;
 /** Springs a trap only when waiting up to four more steps would not make that same trap buy more; two for a combo when that buys more than one by itself and more than waiting. */
 function hold(s, tally) {
   for (let g = 0; g < 6 && s.phase === 'run'; g++) {
@@ -94,7 +94,7 @@ function greedy(s) { for (let g = 0; g < 6 && s.phase === 'run'; g++) { const e 
 /** Springs whatever catches n or more, and shuts what the first unit is about to walk into. */
 const catches = n => (s, tally, o) => { for (const x of S.contact(s)) { if (s.phase !== 'run' || S.why(s, x)) continue; const now = x.trap === undefined ? BIG : S.catchAt(s, x.trap).length, shuts = x.trap !== undefined && S.trapsAt(s, x.trap).some(t => S.gateLike(s, t.kind)); if (now < n && !(shuts && now)) continue; if (x.yard !== undefined && x.off === undefined && S.why(s, x)) continue; if (tally) tally(x, worth(tried(s, x)) - worth(s)); const e = S.eta(s), q = S.fire(s, x); if (o && s.phase === 'run' && S.eta(s) !== e + q.bought) o.wrong++; } };
 /** Plays on with a policy to the next round line (or the end) and says how long the raid would last then: steps from now. */
-function rollout(s, policy, span) { const c = S.copy(s); c.combo = []; c.ev = BIG; c.ghost = true; if (c.phase === 'plan') S.start(c); const t0 = c.steps, r0 = c.round; let past = 0; for (let g = 0; g < 90 && c.phase === 'run'; g++) { if (c.round > r0 && ++past > (span || 3)) break; late(c); if (S.drives(c) || c.gates.length) crew(c, { fires: {} }); policy(c); S.step(c); } return c.steps - t0 + (c.phase === 'run' ? S.eta(c) : 0) + (s.aims ? 6 * Math.min(1, c.combo.filter(q => q.kind === s.aims).length) : 0); }
+function rollout(s, policy, span) { const c = S.copy(s); c.combo = []; c.ev = BIG; c.ghost = true; if (c.phase === 'plan') S.start(c); const t0 = c.steps, r0 = c.round; let past = 0; for (let g = 0; g < 90 && c.phase === 'run'; g++) { if (c.round > r0 && ++past > (span || 3)) break; late(c); if (S.drives(c) || c.gates.length) crew(c, { fires: {} }); policy(c); S.step(c); } return c.steps - t0 + (c.phase === 'run' ? S.eta(c) : 0) + (s.aims ? (s.soft ? 2 : 6) * Math.min(1, c.combo.filter(q => q.kind === s.aims).length) : 0); }
 
 // ---- whole plans ----
 const PLANS = {
@@ -128,7 +128,7 @@ const PLANS = {
 const saved = s => ({ blocks: s.placed.blocks.slice(), traps: s.placed.traps.slice(), gates: s.gates.filter(q => q.open && !s.wasOpen.includes(q.es[0])).map(q => q.es[0]) }), again = (s, p) => { p.gates.forEach(e => S.gate(s, e)); p.blocks.forEach(e => S.block(s, e)); p.traps.forEach(t => S.trap(s, t.n, t.kind)); };
 /** The best of some plans by playing this round out. Leaves it on the streets and returns {v, style}. */
 function bestPlan(s, r, tries) {
-  let best = null; s.wasOpen = s.gates.filter(q => q.open).map(q => q.es[0]); for (const style of Object.keys(PLANS)) { if (style === 'gate' && !s.gates.some(q => !q.open && !S.noGate(s, q.es[0])) || style === 'combo' && !s.aims && !S.COMBOS.some(k => s.power.includes(k))) continue; for (let i = 0; i < (style === 'combo' && s.aims ? 2 * tries : tries); i++) { PLANS[style](s, r); const v = rollout(s, hold); if (!best || v > best.v) best = { v, style, plan: saved(s) }; wipe(s); } } again(s, best.plan);
+  let best = null; const deal = Math.floor(r() * 1e9); /* every plan has its own dice, so that an upgrade adds plans and changes none */ s.wasOpen = s.gates.filter(q => q.open).map(q => q.es[0]); for (const style of Object.keys(PLANS)) { if (style === 'gate' && !s.gates.some(q => !q.open && !S.noGate(s, q.es[0])) || style === 'combo' && !s.aims && !S.COMBOS.some(k => s.power.includes(k))) continue; for (let i = 0; i < (style === 'combo' && s.aims ? 2 * tries : tries); i++) { PLANS[style](s, rand(deal + 7919 * i + 104729 * Object.keys(PLANS).indexOf(style))); const v = rollout(s, hold); if (!best || v > best.v) best = { v, style, plan: saved(s) }; wipe(s); } } again(s, best.plan);
   // DOUBLE UP goes on the trap where it helps most
   for (const done = []; s.twin > 0 && done.length < s.placed.traps.length;) { let b = null; for (const q of s.placed.traps.slice()) { if (done.includes(q.n)) continue; S.twin(s, q.n); const v = rollout(s, hold); if (!b || v > b.v) b = { n: q.n, v }; S.undo(s); } S.twin(s, b.n); done.push(b.n); }
   // TRIPWIRES on the trap that does most by itself, early in the raid if it does enough
@@ -149,7 +149,7 @@ const idOf = x => x.trap !== undefined ? 't' + x.trap : 'f' + x.feature;
  * passed: a piece that would do something to somebody and that RUN never named while it could; blind: stops for something that cannot be clicked. used: {corner: times a trap was sprung there}.
  */
 function play(bot, s, seed, opts) {
-  if (bot === 'careful' && !s.aims) s.aims = aimOf(s.power); const r = rand(seed * 977 + 5), a = opts || {}; if (a.endless) { s.ev = BIG * 10; s.start = s.ev; } const o = { stops: 0, idle: 0, passed: 0, blind: 0, wrong: 0, fires: {}, bought: {}, caught: {}, used: {}, pieces: 0, twice: 0, outside: 0, played: [0, 0, 0] }, careful = bot === 'careful', kindOf = x => typeof x === 'string' ? x : x.yard !== undefined ? 'YARD' : x.trap !== undefined ? S.trapsAt(s, x.trap).map(t => t.kind).join('+') : S.mapOf(s).features[x.feature].type;
+  if (bot === 'careful' && !s.aims) { s.aims = aimOf(s.power); s.soft = !!s.aims; } const r = rand(seed * 977 + 5), a = opts || {}; if (a.endless) { s.ev = BIG * 10; s.start = s.ev; } const o = { real: true, stops: 0, idle: 0, passed: 0, blind: 0, wrong: 0, fires: {}, bought: {}, caught: {}, used: {}, pieces: 0, twice: 0, outside: 0, played: [0, 0, 0] }, careful = bot === 'careful', kindOf = x => typeof x === 'string' ? x : x.yard !== undefined ? 'YARD' : x.trap !== undefined ? S.trapsAt(s, x.trap).map(t => t.kind).join('+') : S.mapOf(s).features[x.feature].type;
   const tally = (x, b) => { const k = kindOf(x); o.fires[k] = (o.fires[k] || 0) + 1; o.bought[k] = (o.bought[k] || 0) + b; if (x.trap !== undefined) { o.used[x.trap] = (o.used[x.trap] || 0) + 1; o.caught[k] = (o.caught[k] || 0) + S.catchAt(s, x.trap).length; } if (typeof x !== 'string') { o.pieces++; o.played[s.round]++; } };
   /** RUN's lines: each has something to click, and nothing that would work is missing. */
   const look = l => { l.forEach(w => { if (w.x && w.us && S.why(s, w.x) && !/^Choose/.test(S.why(s, w.x))) o.blind++; }); if (a.quick) return; S.ready(s).forEach(x => { if (S.why(s, x) || !S.affected(s, x).length) return; const t = s.seen[x.trap !== undefined ? 't' + x.trap : 'f' + x.feature]; if (!t || S.affected(s, x).length > t.n) o.passed++; }); };
@@ -162,6 +162,7 @@ function play(bot, s, seed, opts) {
       if (!s.sacrificed && s.cards.length && s.round === ROUNDS - 1 && S.eta(s) <= 2 && s.ev > S.eta(s)) { const e = S.eta(s), q = s.cards.map(k => { const c = S.copy(s); if (S.sacrifice(c, k).err) return { k, v: -1 }; return { k, v: k === 'OVERCLOCK' ? Math.min(L.CARD_FAST, S.eta(c)) : k === 'REWIRE' ? (useRewire(c), rollout(c, hold) - rollout(s, hold)) : S.eta(c) - e }; }).sort((x, y) => y.v - x.v)[0]; if (q.v > 0) { S.sacrifice(s, q.k); if (q.k === 'REWIRE') useRewire(s); o.card = q.k; } }
     } else if (bot === 'plain' && o.halted) { catches(2)(s, tally, o); heeds(s, tally); }
     if (s.phase !== 'run') continue; { const n = S.news(s); if (n.length) { S.tell(s, n); o.stops++; look(n); } } /* what you did changed what there is to see: RUN says so before the first step */
+    if (s.aims && s.combo && s.combo.some(q => q.kind === s.aims)) s.aims = null; /* once a raid is what it aims for */
     const ev = S.step(s), lines = S.halt(s, ev); if (s.phase === 'run') look(lines); ev.forEach(e => { if (e.type === 'sprung') { o.wired = (o.wired || 0) + 1; o.used[e.n] = (o.used[e.n] || 0) + 1; o.pieces++; } }); o.halted = lines.length > 0; if (ev.some(e => e.type === 'line')) { o.stops++; o.lines = (o.lines || 0) + 1; } if (o.halted) { o.stops++; if (!a.quick) { const e = worth(s), c = lines.some(w => !w.us) || S.ready(s).some(x => !S.why(s, x) && worth(tried(s, x)) > e) || !!S.inHand(s); if (!c) o.idle++; } }
   }
   const burnt = BIG * 10 - s.ev, left = o.before === undefined ? s.ev : o.before, all = v => S.costOf(s.raid, S.bandOf(s, v)) >= L.HQ; o.burnt = burnt; o.twice = Object.values(o.used).filter(n => n > 1).length; o.corners = Object.keys(o.used).length + o.pieces - Object.values(o.used).reduce((x, y) => x + y, 0); o.fatal = all(left) && all(Math.max(0, left - S.stayBurns(s)));
@@ -177,7 +178,11 @@ function crew(s, o) {
     // open it, and shut their way with a roadblock held back or moved, so that they turn round and come through it
     if (!S.handBlock(s) && s.moved >= S.drives(s)) continue; const u = leader(s); if (!u || u.n < 0) continue; const r = S.route(s, u).slice(0, 9), m = S.mapOf(s); S.gate(c, g.es[0]); let b = null; for (let i = 1; i < r.length; i++) { const to = street(m, r[i - 1], r[i]); [-1].concat(s.moved < S.drives(s) ? s.blocks.filter(x => !m.steel.has(x)) : []).forEach(x => { const d = S.copy(c); d.ghost = true; if (x < 0 ? S.handBlock(s) ? S.block(d, to) : true : S.drive(d, x, to)) return; const v = S.eta(d) - e; if (!b || v > b.v) b = { v, x, to }; }); }
     if (b && b.v >= 4) { S.gate(s, g.es[0]); if (s.phase === 'run') { if (b.x < 0) S.block(s, b.to); else S.drive(s, b.x, b.to); } o.fires.GATE = (o.fires.GATE || 0) + 1; break; } }
-  for (let k = 0; k < 3 && s.phase === 'run' && s.moved < S.drives(s) && s.blocks.length; k++) { const b = bestDrive(s); if (!b || b.v < 2 || S.drive(s, b.e, b.to)) break; o.fires.MOVE = (o.fires.MOVE || 0) + 1; }
+  // a roadblock swung like a door: the street behind them opens, the one ahead shuts; at once when that is 6 steps or more, else when waiting would not make it more
+  for (let k = 0; k < 3 && s.phase === 'run' && s.moved < S.drives(s) && s.blocks.length; k++) {
+    const b = bestDrive(s); if (!b || b.v < 2) break; if (b.v < 6 && o.real) { const c = S.copy(s); c.ghost = true; let more = 0; for (let i = 0; i < 3; i++) { S.step(c); if (c.phase !== 'run' || c.round !== s.round) break; const q = bestDrive(c); if (q) more = Math.max(more, q.v); } if (more > b.v) break; }
+    if (S.drive(s, b.e, b.to)) break; o.fires.MOVE = (o.fires.MOVE || 0) + 1; if (o.bought) o.bought.MOVE = (o.bought.MOVE || 0) + b.v;
+  }
 }
 /** What c buys against s: for the first unit, and a third of the mean over all of them. */
 function gainAll(s, c) { const a = S.arrivals(s), b = S.arrivals(c), l = S.live(s); return S.eta(c) - S.eta(s) + l.reduce((v, u) => v + ((b[u.id] || 0) - (a[u.id] || 0)), 0) / Math.max(1, l.length) / 3; }
@@ -185,10 +190,10 @@ function gainAll(s, c) { const a = S.arrivals(s), b = S.arrivals(c), l = S.live(
 function bestDrive(s) { const m = S.mapOf(s), u = leader(s); if (!u) return null; const r = S.route(s, u), e0 = S.eta(s); let b = null; for (let i = 1; i < Math.min(r.length, 14); i++) { const to = street(m, r[i - 1], r[i]); for (const e of s.blocks) { const c = S.copy(s); c.ghost = true; if (S.drive(c, e, to)) continue; const v = S.eta(c) - e0; if (!b || v > b.v) b = { e, to, v }; } } return b; }
 
 // ---- four raids in a row ----
-/** The combo the careful bot plays for: the one it holds that is worth most. */
-const aimOf = power => S.COMBOS.filter(k => power.includes(k)).sort((a, b) => S.WORTH.indexOf(a) - S.WORTH.indexOf(b))[0];
+/** The combo the careful bot plays for: of those it holds the one worth most to it. */
+const aimOf = power => S.COMBOS.filter(k => power.includes(k)).sort((a, b) => VALUE[b][0] - VALUE[a][0] || S.COMBOS.indexOf(a) - S.COMBOS.indexOf(b))[0];
 /** What an upgrade is worth to the bot, in evidence: at rank I, and what each rank adds (node bal.js upgrades). */
-const VALUE = {}; S.WORTH.forEach((k, i) => { const v = 5 - 0.3 * i; VALUE[k] = [v, v * 0.4, v * 0.4]; });
+const VALUE = {}; Object.entries({ CRUSH: [3, 0.8], WIRES: [2.6, 0.7], BONFIRE: [2.6, 0.6], NIGHT: [2.5, 0.5], STAMPEDE: [2.2, 0.6], LOOSE: [2.2, 0.5], DOUBLE: [2, 0.4], STICKY: [1.8, 0.7], DOOR: [1.5, 0.5], PASS: [1.4, 0.6], WILDFIRE: [1.2, 0.7], MINUTE: [1.2, 0.6], PINNED: [1, 0.4] }).forEach(([k, [v, more]]) => { VALUE[k] = [v, more, more]; }); S.POWERS.forEach(k => { VALUE[k] = VALUE[k] || [1.5, 0.5, 0.5]; }); /* a new upgrade: something in the middle until it is measured */
 const wish = (c, k) => VALUE[k][Math.min(2, S.rankIn(c.power, k))], held = (c, k) => VALUE[k].slice(0, S.rankIn(c.power, k)).reduce((a, b) => a + b, 0);
 /** With four in hand a new one replaces the one worth least, or is left. */
 const swapFor = (c, k) => { if (!S.mustDrop(c, k)) return undefined; const worst = S.distinct(c.power).sort((a, b) => held(c, a) - held(c, b))[0]; return wish(c, k) > held(c, worst) ? worst : 'none'; };
