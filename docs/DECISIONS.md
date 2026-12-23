@@ -21551,3 +21551,12 @@ Session calls (brief docs/design/raid_breach/BRIEF_S9.md): three ranks; a pick o
 - CRUSH and STAMPEDE are the best moments; PINNED is not worth a pick; ranks read as bigger numbers. All three want more combos as rules of the street that anyone can find, not as more cards.
 - All three: a bike rides straight over a trap corner, because only the corner where it stops counts. To be fixed in the next version (a rule bug, not a design question).
 - Open questions for the designer: do combos work from the start with upgrades making them stronger, or only with the upgrade; changes to the combo list; may RUN also stop when a combo or wired trap goes off and when a truck starts on a wall; several operatives or sites in the last raid now or after the combo round.
+
+### 2026-12-22: rulings for Slow Burn version 10
+Designer, on the version 9 critics' four questions:
+- **Combos work from the start** in a basic form; upgrades make the ones you favor much stronger. This replaces the version 9 ruling that a combo needs its upgrade.
+- **All 30 combos of the draft list are built** (`docs/design/raid_breach/CRITICS_S9.md`); weak ones are dropped after the round.
+- **RUN also stops** when a combo or a wired trap goes off and when a truck starts on a roadblock; **repeat stops are cut back** in return. This replaces "leave the RUN stops as is".
+- **Several operatives in a raid, or a last raid on several sites, come right after this combo round.**
+
+Session calls (brief docs/design/raid_breach/BRIEF_S10.md): no card per combo; six family upgrades (container, FALSE ORDERS, FOAM and JAM, CAR FIRE, BLACKOUT, roadblocks and gates) replace the four combo upgrades, three ranks each, the third bending a rule; a folded combo book shows the pieces of all 30, and the name and effect once it has happened; a trap catches units that ride through its corner, not only those that stop on it.
