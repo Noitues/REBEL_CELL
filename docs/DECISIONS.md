@@ -21560,3 +21560,12 @@ Designer, on the version 9 critics' four questions:
 - **Several operatives in a raid, or a last raid on several sites, come right after this combo round.**
 
 Session calls (brief docs/design/raid_breach/BRIEF_S10.md): no card per combo; six family upgrades (container, FALSE ORDERS, FOAM and JAM, CAR FIRE, BLACKOUT, roadblocks and gates) replace the four combo upgrades, three ranks each, the third bending a rule; a folded combo book shows the pieces of all 30, and the name and effect once it has happened; a trap catches units that ride through its corner, not only those that stop on it.
+
+### 2026-12-22: Slow Burn version 10 built
+- Link: https://claude.ai/artifact/LYtPJG4EtoKQbyuEVciPZS (private). In `tools/proto_web/raid_mock_slowburn10/`, all numbers and the 30 combos in its README.
+- All 30 combos work from the first raid; six family upgrades strengthen them; a folded COMBOS book fills as they happen; the end sheets name them; bikes and units sent back stop at a trap they ride into; RUN stops for combos, wired traps and trucks at a roadblock, and stops less often in all (19.5 a raid, version 9: 21.0).
+- Bots (seeds 1-60 / 121-180): careful bot lives through Heat 100 61.7 / 58.3% (wanted 45-65), plain bot 1.7 / 0% (5-25, missed), placing nothing is dead by raid 3 100 / 100%. About 13 different combos a campaign.
+- Combos that gain a bot nothing: DEAD SIGNALS, LOADING TIME, CITY BLACKOUT, PINBALL, BACKFIRE, MARKET DAY, BURNING BARRICADE. Hardly ever happen: WRONG WAY, CUT OFF, DEEP MUD, FLYTRAP, GATE JAM. Small samples, single numbers swing by several evidence.
+- **Differs from a ruling, for the designer to confirm:** STEEL GATE opens once and shuts once a ROUND; the version 8 ruling was once a raid. It went from worth nothing to 5.1 evidence. One number (`GATE_ROUND`) puts it back.
+- Build calls: SMOOTH TALKER and GASOLINE also bring one more trap; rank III of a family gives the piece of its first combo in a raid back; shutting the last street on three or more units deep in is called THE LONG WAY ROUND.
+- Three fresh critics started.
