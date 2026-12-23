@@ -21569,3 +21569,9 @@ Session calls (brief docs/design/raid_breach/BRIEF_S10.md): no card per combo; s
 - **Differs from a ruling, for the designer to confirm:** STEEL GATE opens once and shuts once a ROUND; the version 8 ruling was once a raid. It went from worth nothing to 5.1 evidence. One number (`GATE_ROUND`) puts it back.
 - Build calls: SMOOTH TALKER and GASOLINE also bring one more trap; rank III of a family gives the piece of its first combo in a raid back; shutting the last street on three or more units deep in is called THE LONG WAY ROUND.
 - Three fresh critics started.
+
+### 2026-12-22: critics on Slow Burn version 10
+- Mean fun 6.5 (6.5 / 6.8 / 6.3); version 9 had 6.7, version 8 7.2. Strategic payoff rose to 7.3 (6.3); counterplay fell to 5.8 (6.7); clarity 5.0. All say develop. Summary: `docs/design/raid_breach/CRITICS_S10.md`.
+- All three: no more combos; cut the list to those with a cause you can see that take units out or turn a crowd. CRUSH and BACKFIRE are the favorites.
+- Bugs to fix next, no ruling needed: RUN walks past a held piece that has become clearly better; STAY BEHIND is missing at Heat 100 when it would save the campaign; exceptions (trucks, commander) are not told.
+- Open questions for the designer: cut the named combos to about 12; an answer to trucks for every class; units taken out burn extra evidence; a trick of your own; clean-up before or together with several operatives; STEEL GATE once a round or once a raid.
