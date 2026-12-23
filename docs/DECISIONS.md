@@ -21610,3 +21610,17 @@ Session calls (brief docs/design/raid_breach/BRIEF_S10.md): no card per combo; s
 - The last raid: the corp comes for two of your sites, then your HQ (settles the open point above; the answers on traps, abilities and attackers apply there).
 - Measured on version 11, plain bot, seeds 1-45: more other sites than free people in 0 / 47 / 60 / 73% of raids 1 / 2 / 3 / 4, so posts are a choice from raid 2 on.
 - My calls, to confirm in play: one evidence bar, every place that still stands burns 1 a step; one group for each place, one round after the other; a fallen site's operative gets out to the HQ; roadblocks go anywhere; a fourth operative takes another post or the HQ. Brief: `docs/design/raid_breach/BRIEF_S12.md`.
+
+### 2026-12-23: Slow Burn version 12 built (raid mock, browser only)
+Posts, the last raid on two sites and the HQ, one roadblock move a round for everybody, and the nine fixes from the version 11 critics. Folder `tools/proto_web/raid_mock_slowburn12/`; numbers in its README.
+
+Calls made during the build, open for the designer to overrule in play:
+- Last raid: 178 evidence (more or less with the length of their walk, 187 on average), 5 troopers in the first group, 5 more trucks or bikes, 7 steps between groups. HARD adds no units there. Part of the balance is evidence, not only waves.
+- HARD raid 3 burns 8 more evidence instead of 12.
+- Whoever FALSE ORDERS throws back goes at most 10 blocks (a bike 14). REVOLVING DOOR turns back 7 / 8 / 10 blocks by rank.
+- SUPERGLUE also brings one more FOAM or JAM; HEAVY LIFT also brings 2 more containers over the streets.
+- A fourth operative at the HQ shares its streets. RUN skips one or two stragglers who change nothing.
+- The last netrun can change where the corp starts; its card says so.
+
+Bots (seeds 1-60 / 121-180): careful play survives 65 / 70% (wanted 45-65), plain play 0 / 1.7% (wanted 5-25), a HARD raid takes an operative in 25.5 / 18.3% (wanted 5-20), named combos 15.9 / 16.0 a campaign (wanted 8-15). The best choice of posts is worth about 15 evidence more than the worst; no kind of site stands out. In the last raid the first site falls in 65 / 58% and the second in 70 / 75%.
+Two old bugs fixed: an open REVOLVING DOOR ignored units that appear on its corner; a second truck kept smashing a roadblock already opened.
