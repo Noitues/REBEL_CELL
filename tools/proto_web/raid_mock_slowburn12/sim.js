@@ -5,9 +5,9 @@
   const { CITY, HOUSES, LOTS, FAR, YOURS, DMZ, CORP, links, far, rng, deal } = G;
   const LEVERS = Object.assign(G.LEVERS, {
     // what a raid is made of; EXTRA and HARD_EXTRA: trucks and bikes more in a raid and in a HARD one; CLOCK: the most steps before the next group comes, from START and from the second group on
-    EVIDENCE: [29, 44, 60, 85], HARD_EVIDENCE: [0, 5, 12, 0], PER_CORP: 2, TROOPERS: [3, 4, 4, 4], LATE: [[1, 2], [1, 2], [1, 2], [1, 2]], RAIDS: 4, CLOCK: [10, 10], EXTRA: [0, 3, 3, 3], HARD_EXTRA: [0, 2, 2, 1],
+    EVIDENCE: [29, 44, 60, 85], HARD_EVIDENCE: [0, 5, 8, 0], PER_CORP: 2, TROOPERS: [3, 4, 4, 4], LATE: [[1, 2], [1, 2], [1, 2], [1, 2]], RAIDS: 4, CLOCK: [10, 10], EXTRA: [0, 3, 3, 3], HARD_EXTRA: [0, 2, 2, 1],
     // the last raid, on two sites and the HQ: its evidence (every place that stands burns 1 a step), troopers in the first group, more [at least, at most] in the second and third, trucks and bikes more, steps before the next group at most
-    LAST: { EVIDENCE: 130, TROOPERS: 4, LATE: [[2, 3], [2, 3]], EXTRA: 3, CLOCK: [10, 10] },
+    LAST: { EVIDENCE: 178, TROOPERS: 5, LATE: [[2, 3], [2, 3]], EXTRA: 5, CLOCK: [7, 7] },
     // what it costs: the Heat of each raid, the health a failed one takes, the share burned at each step, and the share of the loss below and in each of them; CLEAN_BACK: what a HARD raid with nothing left gives back
     HEAT: [25, 50, 75, 100], FULL: [10, 30, 60, 100], BANDS: [0.66, 0.75, 0.83, 0.92], PART: [1, 0.75, 0.5, 0.25, 0.1, 0], CLEAN_BACK: 5, STAY: 0.08,
     HQ: 100, MAX_PICKS: 4, FIRST_PICKS: 1, ROADBLOCKS: 2, HOLD: 3, CREW: 3, CREW_MAX: 4, RECRUIT: 0.5, HOLDER_BLOCKS: 1, OUTSIDE: 2, SCAVENGE: 1, DRIVES: 1, GUNNER_DRIVES: 1, DRIVE_FAR: 4, JUMP_HQ: 75, JUMP_PICKS: 3, JUMP_WORKS: 2, LESSON: [4, 2], LESSON_HELD: 4, LESSON_TRIES: 16,
@@ -67,7 +67,7 @@
     },
     // so many blocks before a late roadblock count as about to pass; so many of them make it SLAMMED SHUT, so many at the ends of a STEEL GATE a GATE JAM; FLYTRAP: steps STICKY adds
     // LIFT_DROPS: containers more over the streets with HEAVY LIFT
-    LIFT_DROPS: 1, SOON: 4, SLAM: 3, CROWD: 2, STICKY_FLY: 2,
+    LIFT_DROPS: 2, SOON: 4, SLAM: 3, CROWD: 2, STICKY_FLY: 2,
     /** The family upgrades: one for all combos a piece sets off. needs: the crew brings one of these. gives: one more of these traps a raid, for the pieces the crew brings fewest of. III: the first of these combos in a raid gives its piece back. */
     FAMILY: {
       LIFT: { name: 'HEAVY LIFT', two: 'container', needs: null, piece: 'a container' }, TALK: { name: 'SMOOTH TALKER', two: 'FALSE ORDERS', needs: ['ORDERS'], piece: 'FALSE ORDERS', gives: 'ORDERS' }, GLUE: { name: 'SUPERGLUE', two: 'FOAM and JAM', needs: ['FOAM', 'JAM'], piece: 'FOAM or JAM', gives: ['FOAM', 'JAM'] },
@@ -176,7 +176,7 @@
   const EFFECTS = Object.keys(EFFECT);
   /** The named combos a family makes stronger, in words. */
   const famNames = f => NAMED.filter(k => COMBO[k].fam === f).map(k => COMBO[k].name).join(', ').replace(/, ([^,]*)$/, ' and $1');
-  FAMILIES.forEach(k => { const f = FAMILY[k], l = famNames(k), what = l ? 'Combos with ' + f.piece + ' (' + l + ')' : 'What ' + f.piece + ' does together with another BLACKOUT, a commander or a GRIDLOCK', be = l ? ' are ' : ' is '; POWER[k] = { name: f.name, cls: null, family: true, needs: f.needs ? [f.needs] : null, two: f.two, say: n => what + be + ['', 'about twice as strong.', 'more than twice as strong.', 'more than twice as strong, and the first in a raid gives its piece back.'][n || 1] + (k === 'LIFT' ? ' One more container a raid over the streets.' : f.gives ? ' You bring one more' + (Array.isArray(f.gives) ? ', FOAM if you have any.' : '.') : ''), more: n => n === 2 ? 'they last longer or reach further still' : 'the first in a raid gives its piece back' }; });
+  FAMILIES.forEach(k => { const f = FAMILY[k], l = famNames(k), what = l ? 'Combos with ' + f.piece + ' (' + l + ')' : 'What ' + f.piece + ' does together with another BLACKOUT, a commander or a GRIDLOCK', be = l ? ' are ' : ' is '; POWER[k] = { name: f.name, cls: null, family: true, needs: f.needs ? [f.needs] : null, two: f.two, say: n => what + be + ['', 'about twice as strong.', 'more than twice as strong.', 'more than twice as strong, and the first in a raid gives its piece back.'][n || 1] + (k === 'LIFT' ? ' ' + (LEVERS.LIFT_DROPS === 1 ? 'One more container' : LEVERS.LIFT_DROPS + ' more containers') + ' a raid over the streets.' : f.gives ? ' You bring one more' + (Array.isArray(f.gives) ? ', FOAM if you have any.' : '.') : ''), more: n => n === 2 ? 'they last longer or reach further still' : 'the first in a raid gives its piece back' }; });
   /** What rank n of a lever adds to the one before, in words. */
   function gain1(list, n, word) { return word(Math.abs(atRank(list, n) - atRank(list, n - 1))); }
   /** What a card for upgrade k shows when you would then have rank n: at I the rule, later only what the rank adds. */
