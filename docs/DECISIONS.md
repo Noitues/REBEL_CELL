@@ -21624,3 +21624,8 @@ Calls made during the build, open for the designer to overrule in play:
 
 Bots (seeds 1-60 / 121-180): careful play survives 65 / 70% (wanted 45-65), plain play 0 / 1.7% (wanted 5-25), a HARD raid takes an operative in 25.5 / 18.3% (wanted 5-20), named combos 15.9 / 16.0 a campaign (wanted 8-15). The best choice of posts is worth about 15 evidence more than the worst; no kind of site stands out. In the last raid the first site falls in 65 / 58% and the second in 70 / 75%.
 Two old bugs fixed: an open REVOLVING DOOR ignored units that appear on its corner; a second truck kept smashing a roadblock already opened.
+
+### 2026-12-23: Slow Burn version 12, critics' results
+Three fresh critics: fun 6.8 (6.5 / 7 / 7; version 11: 7.0), tension 7.7, decisions 7.3, clarity 5.2 (from 6.2), theme 6.7. All say develop. Fun has stayed between 6.5 and 7.2 for five versions, so more rounds of fixes are not expected to raise it. Shared by all three: one loose unit decides while hits on the crowd do not count; posts are hardly a choice; lasting works seldom matter; the first upgrade is picked blind. Summary: `docs/design/raid_breach/CRITICS_S12.md`.
+
+**Open questions for the designer (version 13):** units go in together; a fallen place's unused traps come back at the HQ; a raid's best play stays on the street in place of the menu of works; the stay-behind question at every fallen place; first upgrade after raid 1; whether version 13 is the last critic round before the designer's own play decides.
