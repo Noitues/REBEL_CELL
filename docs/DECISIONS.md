@@ -21629,3 +21629,16 @@ Two old bugs fixed: an open REVOLVING DOOR ignored units that appear on its corn
 Three fresh critics: fun 6.8 (6.5 / 7 / 7; version 11: 7.0), tension 7.7, decisions 7.3, clarity 5.2 (from 6.2), theme 6.7. All say develop. Fun has stayed between 6.5 and 7.2 for five versions, so more rounds of fixes are not expected to raise it. Shared by all three: one loose unit decides while hits on the crowd do not count; posts are hardly a choice; lasting works seldom matter; the first upgrade is picked blind. Summary: `docs/design/raid_breach/CRITICS_S12.md`.
 
 **Open questions for the designer (version 13):** units go in together; a fallen place's unused traps come back at the HQ; a raid's best play stays on the street in place of the menu of works; the stay-behind question at every fallen place; first upgrade after raid 1; whether version 13 is the last critic round before the designer's own play decides.
+
+### 2026-12-23: Slow Burn version 13, designer rulings
+Answers on the version 12 sheet (settles the open questions above):
+1. Units do NOT go in together: nobody waits for the next one. One loose unit may decide a raid.
+2. When a place falls in the last raid, its operative's unused traps are LOST (version 12 let them go around the HQ).
+3. The menu of lasting works goes: after a raid you keep one of that raid's own best plays and place it on ground you still hold or near the HQ.
+4. In the last raid the game asks whether an operative stays behind every time a place falls: more evidence burns, and they are lost for good.
+5. The first upgrade stays BEFORE raid 1. "Players should learn what they do, just because your agents don't yet is not a negative." Do not raise it again; critics are told it is fixed.
+6. After version 13 the designer plays, and that verdict decides whether the raid design is locked. No critic round before it.
+
+Announced to the designer and not objected to: RUN stops before a scout cuts a trap and when a ready trap could hit different units; before a roadblock is placed you see if it shortens somebody's way or takes units off your own traps; traps and reports show whose they are; HEAVY LIFT gets weaker.
+
+My calls, to confirm in play: the kept play uses the works that exist already (container or BACKFIRE: DEAD END; FALSE ORDERS: ONE WAY; FOAM or JAM: RUBBLE; BLACKOUT: GRIDLOCK; a late or moved roadblock: STEEL GATE), BURN ROOM goes; up to three of the raid's best plays are offered; whoever does not stay behind still gets out to the HQ, and their class ability works there. Brief: `docs/design/raid_breach/BRIEF_S13.md`.
