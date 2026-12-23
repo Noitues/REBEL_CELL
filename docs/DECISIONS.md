@@ -21575,3 +21575,12 @@ Session calls (brief docs/design/raid_breach/BRIEF_S10.md): no card per combo; s
 - All three: no more combos; cut the list to those with a cause you can see that take units out or turn a crowd. CRUSH and BACKFIRE are the favorites.
 - Bugs to fix next, no ruling needed: RUN walks past a held piece that has become clearly better; STAY BEHIND is missing at Heat 100 when it would save the campaign; exceptions (trucks, commander) are not told.
 - Open questions for the designer: cut the named combos to about 12; an answer to trucks for every class; units taken out burn extra evidence; a trick of your own; clean-up before or together with several operatives; STEEL GATE once a round or once a raid.
+
+### 2026-12-22: designer rulings for Slow Burn version 11
+- Cut the named combos to 12 (CRUSH, ROADBLOCK FOR GOOD, BACKFIRE, WIPEOUT, STAMPEDE, BOOMERANG, BLIND PANIC, MARKET DAY, SPILL, WILDFIRE, BUSY HANDS, MUTINY). The other 18 still work, without a name or pop-up.
+- Every class gets an answer to trucks: FALSE ORDERS make a truck turn and ram the nearest roadblock behind it; BLACKOUT makes it miss its turn.
+- Units taken out by a combo burn NO extra evidence.
+- NO "your own trick" (linking, naming and keeping your own chain).
+- Version 11 is a clean-up first; several operatives or a multi-site last raid follow in version 12.
+- STEEL GATE opens once and shuts once a round (replaces the version 8 ruling of once a raid).
+- The designer asked for the clarity complaints in detail. The fixes for them are my call for now, in `docs/design/raid_breach/BRIEF_S11.md` sections 3 and 4.
