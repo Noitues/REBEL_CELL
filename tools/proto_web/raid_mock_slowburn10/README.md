@@ -113,64 +113,64 @@ You carry four; a rank takes no slot. An offer has three choices.
 All numbers are in `LEVERS` in `sim.js` (the raid) and `ground.js` (the streets, the walk).
 
 ## Bots
-All bots see only what the page shows. Tuned on seeds 1-60; seeds 121-180 were run once, after the last change. Bold is missed.
+All bots see only what the page shows. Tuned on seeds 1-60; seeds 121-180 were never tuned on and are given after the last change. Bold is missed.
 
 | Target | Seeds 1-60 | Seeds 121-180 |
 |---|---|---|
-| placing nothing is dead by raid 3 (95% or more) | **?%** | 100.0% |
-| plain bot lives through Heat 100 (5-25%) | **?%** | **0.0%** |
-| careful bot lives through Heat 100 (45-65%) | **?%** | 60.0% |
-| careful bot's health before raid 4, on average (70-85%) | **?%** | 81.3% |
-| HARD clean, as often as NORMAL, Heat 50 and 75 together (0.4-0.7) | **?** | **?** |
-| ... at Heat 50 | **?** | 0.68 |
-| ... at Heat 75 | **?** | **0.75** |
-| different combos a campaign (8 or more) | **?** | 13.3 |
-| most common combo, of all that happen (40% or less) | **?%** | 15.8% |
-| RUN walked on past a piece that would newly do something (0) | **?** | 0.0 |
-| stops with nothing to click (0) | **?** | 0.0 |
-| reports that were not what happened (0) | **?** | 0.0 |
-| units at once, at most (16) | **?** | 16 |
-| corners used twice in the worst raid without TRIPWIRES (1, from version 8) | **?** | **2.0** |
-| HARD raids that take an operative (5-20%, from version 8) | **?%** | **25.2%** |
-| stops a raid, at Heat 25 / 50 / 75 / 100 | ? | 11.4 / 18.3 / 21.4 / 24.7 |
+| placing nothing is dead by raid 3 (95% or more) | 100.0% | 100.0% |
+| plain bot lives through Heat 100 (5-25%) | **1.7%** | **0.0%** |
+| careful bot lives through Heat 100 (45-65%) | 61.7% | 58.3% |
+| careful bot's health before raid 4, on average (70-85%) | 78.0% | 77.6% |
+| HARD clean, as often as NORMAL, Heat 50 and 75 together (0.4-0.7) | 0.66 | 0.60 |
+| ... at Heat 50 | 0.47 | 0.61 |
+| ... at Heat 75 | **0.92** | 0.57 |
+| different combos a campaign (8 or more) | 13.9 | 13.2 |
+| most common combo, of all that happen (40% or less) | 17.0% | 15.6% |
+| RUN walked on past a piece that would newly do something (0) | 0.0 | 0.0 |
+| stops with nothing to click (0) | 0.0 | 0.0 |
+| reports that were not what happened (0) | 0.0 | 0.0 |
+| units at once, at most (16) | 16 | 16 |
+| corners used twice in the worst raid without TRIPWIRES (1, from version 8) | **2.0** | **2.0** |
+| HARD raids that take an operative (5-20%, from version 8) | **26.9%** | **29.9%** |
+| stops a raid, at Heat 25 / 50 / 75 / 100 | 10.9 / 18.9 / 22.8 / 25.5 | 11.4 / 18.4 / 21.8 / 24.2 |
 | in version 9 | 13.8 / 18.9 / 24.2 / 27.2 | not run |
-| all raids, version 10; version 9 | ?; 21.0 | 18.9 |
-| wrecks of ROADBLOCK FOR GOOD still there next raid (report) | ?% | 56.8% |
+| all raids, version 10; version 9 | 19.5; 21.0 | 19.0 |
+| wrecks of ROADBLOCK FOR GOOD still there next raid (report) | 57.6% | 56.8% |
 
-**Each combo.** Times a campaign: the careful bot, not aiming for any. Then raids at Heat 75 and 100 with its pieces there: how often a bot that aims for it brings it about (50% or more); evidence it gains over the same bot blind to that combo by knowing of it; by aiming for it. 12 raids at most a half, so one number swings by several evidence.
+**Each combo.** Times a campaign: the careful bot, not aiming for any. Then raids at Heat 75 and 100 with its pieces there: how often a bot that aims for it brings it about (50% or more); evidence it gains over the same bot blind to that combo by knowing of it; by aiming for it. 12 raids at most a half, so one number swings by several evidence. The evidence there never runs out, so how much evidence a raid has does not touch these numbers.
 
 | Combo | A campaign, 1-60 | 121-180 | Aiming, from seed 1 | Aiming, from seed 121 |
 |---|---|---|---|---|
-| CRUSH | 0.00 | 0.98 | 100% of 12; +0.3; +4.8 | 100% of 12; +1.0; +2.5 |
-| ROADBLOCK FOR GOOD | 0.00 | 1.08 | 100% of 12; 0.0; +2.8 | 83% of 12; 0.0; +0.1 |
-| BOXED IN | 0.00 | 1.32 | 83% of 12; -2.8; +0.2 | 75% of 12; +0.3; +4.3 |
-| HIJACK | 0.00 | 0.20 | 83% of 12; 0.0; -0.1 | 83% of 12; 0.0; +1.2 |
-| STAMPEDE | 0.00 | 0.47 | 100% of 12; +0.1; +6.9 | 92% of 12; -0.4; -1.0 |
-| BLIND PANIC | 0.00 | 1.57 | 100% of 12; +0.8; +3.6 | 92% of 12; +0.2; +1.7 |
-| MUTINY | 0.00 | 0.20 | 75% of 12; 0.0; +2.8 | 75% of 12; +0.2; +2.2 |
-| CROSSED LINES | 0.00 | 1.52 | 83% of 12; +3.8; +0.3 | 100% of 12; +2.1; +1.7 |
-| BOOMERANG | 0.00 | 1.20 | 100% of 12; +0.8; +3.7 | 75% of 12; +0.1; -0.9 |
-| HEAD-ON | 0.00 | 2.83 | 100% of 12; -0.1; +2.2 | 100% of 12; +0.3; +1.2 |
-| WRONG WAY | 0.00 | 0.02 | 75% of 12; +0.2; +2.1 | **42%** of 12; +0.8; +3.8 |
-| CUT OFF | 0.00 | 0.03 | 50% of 4; +1.5; +7.8 | 50% of 2; 0.0; +3.5 |
-| BUSY HANDS | 0.00 | 0.95 | 100% of 12; -0.6; +6.2 | 100% of 12; +0.7; -0.3 |
-| PINNED | 0.00 | 1.95 | 100% of 12; +2.0; +5.9 | 92% of 12; -0.2; -3.3 |
-| MARKET DAY | 0.00 | 1.57 | 100% of 12; -9.7; -1.3 | 92% of 12; +0.4; -0.7 |
-| WIPEOUT | 0.00 | 1.28 | 92% of 12; -1.3; +7.5 | 92% of 12; -1.3; -0.8 |
-| TAILBACK | 0.00 | 2.02 | 100% of 12; +1.8; +6.1 | 92% of 12; +3.3; +3.5 |
-| DEEP MUD | 0.00 | 0.03 | 64% of 11; -0.2; +6.7 | 55% of 11; 0.0; -1.6 |
-| FLYTRAP | 0.00 | 0.07 | 92% of 12; -0.1; +1.8 | 75% of 12; 0.0; -1.3 |
-| BACKFIRE | 0.00 | 0.17 | 67% of 12; 0.0; -1.4 | **42%** of 12; 0.0; -1.8 |
-| WILDFIRE | 0.00 | 0.75 | 83% of 12; +0.5; -1.4 | 83% of 12; +1.3; +1.8 |
-| BURNING BARRICADE | 0.00 | 0.28 | 67% of 12; +0.3; +1.8 | 58% of 12; 0.0; -3.1 |
-| PINBALL | 0.00 | 0.18 | **33%** of 12; 0.0; -0.1 | 50% of 12; 0.0; -3.3 |
-| DEAD SIGNALS | 0.00 | 0.73 | 88% of 8; -1.4; -0.8 | 100% of 4; -3.5; -10.3 |
-| RADIO SILENCE | 0.00 | 3.68 | 100% of 12; 0.0; +6.8 | 100% of 12; +0.1; -0.9 |
-| CITY BLACKOUT | 0.00 | 3.03 | 100% of 12; -0.8; -3.0 | 92% of 12; -0.5; -0.5 |
-| SPILL | 0.00 | 4.50 | 100% of 12; +1.9; +4.4 | 100% of 12; +0.8; +5.8 |
-| SLAMMED SHUT | 0.00 | 6.37 | 100% of 12; -0.8; -0.9 | 100% of 12; +1.0; +4.4 |
-| GATE JAM | 0.00 | 0.05 | 60% of 10; 0.0; +1.3 | 55% of 11; 0.0; -0.4 |
-| LOADING TIME | 0.00 | 1.15 | 100% of 4; -2.0; -4.8 | 50% of 2; +2.0; -1.5 |
+| CRUSH | 1.10 | 0.97 | 100% of 12; +0.3; +4.8 | 100% of 12; +1.0; +2.5 |
+| ROADBLOCK FOR GOOD | 1.10 | 1.08 | 100% of 12; 0.0; +2.8 | 83% of 12; 0.0; +0.1 |
+| BOXED IN | 1.78 | 1.37 | 83% of 12; -2.8; +0.2 | 75% of 12; +0.3; +4.3 |
+| HIJACK | 0.33 | 0.17 | 83% of 12; 0.0; -0.1 | 83% of 12; 0.0; +1.2 |
+| STAMPEDE | 0.50 | 0.43 | 100% of 12; +0.1; +6.9 | 92% of 12; -0.4; -1.0 |
+| BLIND PANIC | 1.60 | 1.55 | 100% of 12; +0.8; +3.6 | 92% of 12; +0.2; +1.7 |
+| MUTINY | 0.32 | 0.22 | 75% of 12; 0.0; +2.8 | 75% of 12; +0.2; +2.2 |
+| CROSSED LINES | 1.23 | 1.52 | 83% of 12; +3.8; +0.3 | 100% of 12; +2.1; +1.7 |
+| BOOMERANG | 1.02 | 1.10 | 100% of 12; +0.8; +3.7 | 75% of 12; +0.1; -0.9 |
+| HEAD-ON | 2.23 | 2.80 | 100% of 12; -0.1; +2.2 | 100% of 12; +0.3; +1.2 |
+| WRONG WAY | 0.08 | 0.02 | 75% of 12; +0.2; +2.1 | **42%** of 12; +0.8; +3.8 |
+| CUT OFF | 0.07 | 0.05 | 50% of 4; +1.5; +7.8 | 50% of 2; 0.0; +3.5 |
+| BUSY HANDS | 1.10 | 0.85 | 100% of 12; -0.6; +6.2 | 100% of 12; +0.7; -0.3 |
+| PINNED | 1.77 | 1.98 | 100% of 12; +2.0; +5.9 | 92% of 12; -0.2; -3.3 |
+| MARKET DAY | 1.52 | 1.55 | 100% of 12; -9.7; -1.3 | 92% of 12; +0.4; -0.7 |
+| WIPEOUT | 1.72 | 1.25 | 92% of 12; -1.3; +7.5 | 92% of 12; -1.3; -0.8 |
+| TAILBACK | 2.17 | 1.90 | 100% of 12; +1.8; +6.1 | 92% of 12; +3.3; +3.5 |
+| DEEP MUD | 0.07 | 0.03 | 64% of 11; -0.2; +6.7 | 55% of 11; 0.0; -1.6 |
+| FLYTRAP | 0.02 | 0.07 | 92% of 12; -0.1; +1.8 | 75% of 12; 0.0; -1.3 |
+| BACKFIRE | 0.12 | 0.13 | 67% of 12; 0.0; -1.4 | **42%** of 12; 0.0; -1.8 |
+| WILDFIRE | 0.95 | 0.73 | 83% of 12; +0.5; -1.4 | 83% of 12; +1.3; +1.8 |
+| BURNING BARRICADE | 0.22 | 0.28 | 67% of 12; +0.3; +1.8 | 58% of 12; 0.0; -3.1 |
+| PINBALL | 0.32 | 0.23 | **33%** of 12; 0.0; -0.1 | 50% of 12; 0.0; -3.3 |
+| DEAD SIGNALS | 0.60 | 0.80 | 88% of 8; -1.4; -0.8 | 100% of 4; -3.5; -10.3 |
+| RADIO SILENCE | 3.42 | 3.80 | 100% of 12; 0.0; +6.8 | 100% of 12; +0.1; -0.9 |
+| CITY BLACKOUT | 2.62 | 3.22 | 100% of 12; -0.8; -3.0 | 92% of 12; -0.5; -0.5 |
+| SPILL | 4.68 | 4.48 | 100% of 12; +1.9; +4.4 | 100% of 12; +0.8; +5.8 |
+| SLAMMED SHUT | 6.93 | 6.27 | 100% of 12; -0.8; -0.9 | 100% of 12; +1.0; +4.4 |
+| GATE JAM | 0.02 | 0.05 | 60% of 10; 0.0; +1.3 | 55% of 11; 0.0; -0.4 |
+| LOADING TIME | 1.22 | 1.18 | 100% of 4; -2.0; -4.8 | 50% of 2; +2.0; -1.5 |
 
 **Upgrades alone at Heat 100**, evidence saved at rank I (1 or more), at rank III, and III against I (1.5 or more, asked of the families):
 
@@ -192,7 +192,7 @@ All bots see only what the page shows. Tuned on seeds 1-60; seeds 121-180 were r
 | LAST MINUTE | 6.1 | 8.4 | **1.4** | 7.9 | 12.4 | 1.6 |
 | TRIPWIRES | 4.5 | 8.9 | 2.0 | 4.5 | 4.4 | **1.0** |
 
-**Worth little so far**, both halves together: DEAD SIGNALS, LOADING TIME, CITY BLACKOUT, PINBALL, BACKFIRE, MARKET DAY and BURNING BARRICADE gain the bot nothing by aiming for them; WILDFIRE, FLYTRAP, GATE JAM and HIJACK less than 1 evidence. Best: CUT OFF, SPILL, TAILBACK, CRUSH. The bot aims stubbornly, so a player who waits for the right moment gets more.
+**Worth little so far**, both halves together: DEAD SIGNALS, LOADING TIME, CITY BLACKOUT, PINBALL, BACKFIRE, MARKET DAY and BURNING BARRICADE gain the bot nothing by aiming for them; WILDFIRE, FLYTRAP, GATE JAM and HIJACK less than 1 evidence. Best: CUT OFF, SPILL, TAILBACK, CRUSH. The bot aims stubbornly, even when it costs steps.
 
 **Best builds**, 12 random builds of four a raid, seeds 1-12: most common TRIPWIRES 50% (60% at most); rarest ROAD CREW **8.3%** (10% or more).
 
