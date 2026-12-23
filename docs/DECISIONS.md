@@ -21597,3 +21597,10 @@ Session calls (brief docs/design/raid_breach/BRIEF_S10.md): no card per combo; s
 - Mean fun 7.0 (7.5 / 6.5 / 7); version 10 had 6.5, version 9 6.7, version 8 7.2. Counterplay 7.3 (5.8), clarity 6.2 (5.0), tension 7.7 (6.8), strategic payoff down to 6.2 (7.3). All say develop. Summary: `docs/design/raid_breach/CRITICS_S11.md`.
 - To fix next, no ruling needed: reports show what the whole crowd lost, not only the first unit; RUN stops when a truck breaks through and offers the container swap, and stops less for stragglers; REVOLVING DOOR for units that appear on it; trucks smashing an opened roadblock; crew shown before the first upgrade; netrun cards say which lasting works the next raid would pass; far throws of FALSE ORDERS capped, weak rank I families lifted.
 - Open questions for the designer: the shape of several operatives / a multi-site last raid; what a column does after its site is done; what a stationed operative does; one roadblock moved a round for everybody; more to play in round 3.
+
+### 2026-12-23: designer answers on Slow Burn version 12
+- Several operatives: OPEN. The designer recalls the original concept (operatives stationed in the city give passive bonuses during a raid; the theme is that all of them work to preserve the rebel cell) and asked for ideas that bring the theme and keep the fun. No build of version 12 before this is settled.
+- When a site is finished in a raid on several sites, its attackers move on to our HQ.
+- A stationed operative's traps go only in the streets around their own site, and their class ability works only there; whoever stays at the HQ covers the HQ's streets. Given for the multi-site last raid; may shift with the open point.
+- Everyone may move one standing roadblock a round while units walk; GARAGE and LOOSE BARRICADES add more moves.
+- Round 3 stays as it is: one trap held back, nothing given back.
