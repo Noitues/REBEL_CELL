@@ -21584,3 +21584,11 @@ Session calls (brief docs/design/raid_breach/BRIEF_S10.md): no card per combo; s
 - Version 11 is a clean-up first; several operatives or a multi-site last raid follow in version 12.
 - STEEL GATE opens once and shuts once a round (replaces the version 8 ruling of once a raid).
 - The designer asked for the clarity complaints in detail. The fixes for them are my call for now, in `docs/design/raid_breach/BRIEF_S11.md` sections 3 and 4.
+
+### 2026-12-23: Slow Burn version 11 built (the clean-up)
+- Link: https://claude.ai/artifact/SN263CD2zzinqfkikYxDYB (private). In `tools/proto_web/raid_mock_slowburn11/`, numbers in its README. 666 checks passed; three scripted campaigns in the browser with no errors (none reached raid 4 there; a whole campaign through raid 4 is played by the checks).
+- Walking screen in raids 3 and 4, same 111 moments: texts on the map in full light 17 to 9, buttons for sites and upgrades 9 to 0 (behind one button), words 152 to 99.
+- Bots (seeds 1-60 / 121-180): careful bot lives through Heat 100 61.7 / 63.3% (wanted 45-65), crews without a SAPPER burn clean as often as crews with one (1.10 / 1.02; wanted 0.6 or more), trucks are first in in 30 / 36% of truck raids not burned clean. RUN stops 19.6 / 19.2 a raid (version 10: 19.5 / 19.0).
+- Missed: plain bot 0 / 1.7% (wanted 5-25); HARD raids take an operative 29 / 30% (5-20); named combos 16.9 / 16.5 a campaign (8-15), SPILL alone 5.3.
+- Build calls: a truck under FALSE ORDERS rams the nearest roadblock behind it, only within the distance others run, never a STEEL GATE; under BLACKOUT it stands still 2 more steps, once (driving straight on was impossible at 4 of 10 turns); RUN repeats a held piece at 4 steps more, not 5; a round's line needs a usable piece in every round; LIGHTS OUT strengthens none of the 12 named combos and says so.
+- Three fresh critics started.
