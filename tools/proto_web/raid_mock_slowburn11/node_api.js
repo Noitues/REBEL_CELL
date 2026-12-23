@@ -15,8 +15,8 @@ class Game {
   constructor(opts) { const o = opts || {}, seed = o.seed || 1; this.c = S.newCampaign(seed, !!o.jump); if (o.raid) { this.c.raid = o.raid - 1; this.c.power = o.power || []; this.c.phase = 'raid'; this.c.hard = !!o.hard; this.c.s = S.newRaid(S.raidSeed(seed, o.raid - 1), { raid: o.raid - 1, hard: !!o.hard, power: this.c.power, world: seed, crew: this.c.crew }); } this.moves = []; }
   get s() { return this.c.s; }
   help() { return HELP; }
-  /** The book: every combo by its pieces; its name and what it does once it has happened in this campaign. */
-  book() { const seen = new Set(this.c.combos.concat(this.s.combo || []).map(q => q.kind)); return S.COMBOS.map(k => S.COMBO[k].two + (seen.has(k) ? ': ' + S.COMBO[k].name + '. ' + S.comboLine(k, S.rankIn(this.c.power, S.COMBO[k].fam)) : '')); }
+  /** The book: the twelve combos by their pieces and order; the name and what it does once it has happened in this campaign. */
+  book() { const seen = new Set(this.c.combos.concat(this.s.combo || []).map(q => q.kind)); return S.NAMED.map(k => S.COMBO[k].two + '. ' + S.TWELVE[k] + (seen.has(k) ? ' ' + S.COMBO[k].name + '. ' + S.comboLine(k, S.rankIn(this.c.power, S.COMBO[k].fam)) : '')); }
   id(n) { return n < 0 ? null : S.mapOf(this.s).nodes[n].id; }
   street(e) { const q = S.mapOf(this.s).edges[e]; return this.id(q.a) + '-' + this.id(q.b); }
   corner(id) { const n = S.mapOf(this.s).nodes.find(q => q.id === id); return n ? n.i : -1; }

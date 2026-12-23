@@ -5,7 +5,7 @@
   const { CITY, HOUSES, LOTS, FAR, YOURS, DMZ, CORP, links, far, rng, deal } = G;
   const LEVERS = Object.assign(G.LEVERS, {
     // what a raid is made of; EXTRA and HARD_EXTRA: trucks and bikes more in a raid and in a HARD one; CLOCK: the most steps before the next group comes, from START and from the second group on
-    EVIDENCE: [29, 43, 58, 81], HARD_EVIDENCE: [0, 3, 8, 0], PER_CORP: 2, TROOPERS: [3, 4, 4, 4], LATE: [[1, 2], [1, 2], [1, 2], [1, 2]], RAIDS: 4, CLOCK: [10, 10], EXTRA: [0, 3, 3, 3], HARD_EXTRA: [0, 2, 2, 1],
+    EVIDENCE: [29, 44, 60, 85], HARD_EVIDENCE: [0, 5, 12, 0], PER_CORP: 2, TROOPERS: [3, 4, 4, 4], LATE: [[1, 2], [1, 2], [1, 2], [1, 2]], RAIDS: 4, CLOCK: [10, 10], EXTRA: [0, 3, 3, 3], HARD_EXTRA: [0, 2, 2, 1],
     // what it costs: the Heat of each raid, the health a failed one takes, the share burned at each step, and the share of the loss below and in each of them; CLEAN_BACK: what a HARD raid with nothing left gives back
     HEAT: [25, 50, 75, 100], FULL: [10, 30, 60, 100], BANDS: [0.66, 0.75, 0.83, 0.92], PART: [1, 0.75, 0.5, 0.25, 0.1, 0], CLEAN_BACK: 5, STAY: 0.08,
     HQ: 100, MAX_PICKS: 4, FIRST_PICKS: 1, ROADBLOCKS: 2, HOLD: 3, CREW: 3, CREW_MAX: 4, RECRUIT: 0.5, HOLDER_BLOCKS: 1, OUTSIDE: 2, SCAVENGE: 1, DRIVES: 1, DRIVE_FAR: 4, JUMP_PICKS: 3, JUMP_WORKS: 2, LESSON: [4, 2], LESSON_HELD: 4, LESSON_TRIES: 16,
@@ -13,7 +13,7 @@
     SMASH: 2, CUT: 3, COMMAND: 3, BRIDGE: 2, GAP: [0, 1, 2], AHEAD: 2, TWICE: 2, LEN: { JAM: 2, FOAM: 3, ORDERS: 3, FIRE: 3, DARK: 3 }, REACHES: { JAM: 0, FOAM: 1, ORDERS: 0, FIRE: 0, DARK: 2 }, CARD_HOLD: 3, CARD_BACK: 3, CARD_FAST: 5, REWIRE: 2, MORE: [0, 0, 1, 2],
     // what RUN stops for: so many on one street or corner in reach of a FREIGHT YARD; the first unit so many blocks from the site
     // BETTER: a piece named before is named again when it has come to cost them so many steps more; NEAR_AGAIN: the second warning before the site
-    BUNCH: 3, NEAR_SITE: 4, MORE_US: 2, BETTER: 4, NEAR_AGAIN: 3,
+    BUNCH: 3, NEAR_SITE: 4, MORE_US: 3, BETTER: 4, NEAR_AGAIN: 3,
     // trucks: FALSE ORDERS send one back 1 / HALF as far, unless it passes a roadblock to ram; a BLACKOUT costs it BLIND steps more, once
     HALF: 2, BLIND: 2,
     // so many streets in a row on their way where no roadblock could go: said before a work is built
@@ -788,7 +788,7 @@
   function notSay(s, kind) { const k = known(s).map(u => u.kind), l = notFor(s, kind).filter(q => q.id === 'ON' || k.includes(q.id === 'TRUCK' ? 'TRUCK' : 'COMMANDER')).map(q => q.say); return l.length ? 'Not ' + l.join(', nor ') + '.' : ''; }
   /** Who stands in reach of trap t and would not be caught if it sprang now, and why: [{u, say}]. */
   function spares(s, t) {
-    const a = reach(s, t), got = cast(s, t).list.map(q => q.u), door = doorLike(s, t.kind); return onMap(s).filter(u => a.includes(u.n) && u.n !== mapOf(s).exit && !got.includes(u)).map(u => ({ u, say: door && u.kind === 'TRUCK' ? 'too heavy' : t.kind === 'FIRE' ? 'stands there already' : t.kind === 'DARK' ? 'in the dark already' : t.kind !== 'ORDERS' && !door ? 'held as long already' : u.back || u.ram ? 'walking back already' : 'hears the COMMANDER' }));
+    const a = reach(s, t), got = cast(s, t).list.map(q => q.u), door = doorLike(s, t.kind); return onMap(s).filter(u => a.includes(u.n) && u.n !== mapOf(s).exit && !got.includes(u)).map(u => ({ u, say: door && u.kind === 'TRUCK' ? 'too heavy' : t.kind === 'FIRE' ? 'there before the fire' : t.kind === 'DARK' ? 'in the dark already' : t.kind !== 'ORDERS' && !door ? 'held as long already' : u.back || u.ram ? 'walking back already' : 'a COMMANDER keeps them going' }));
   }
   const sparedSay = l => { const by = {}; l.forEach(q => { (by[q.say] = by[q.say] || []).push(q.u); }); const o = Object.keys(by).map(k => names(by[k]) + ' (' + k + ')'); return o.length ? 'Not caught: ' + o.join(', ') + '.' : ''; };
   /** A near miss of one of the twelve: the right pieces, but the wrong order or state: {k, say}, or null. x as for why, or {wall: street, pass: who is about to go through}. Asked before the piece goes off; each is told once a raid. */
