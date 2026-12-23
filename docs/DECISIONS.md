@@ -21604,3 +21604,9 @@ Session calls (brief docs/design/raid_breach/BRIEF_S10.md): no card per combo; s
 - A stationed operative's traps go only in the streets around their own site, and their class ability works only there; whoever stays at the HQ covers the HQ's streets. Given for the multi-site last raid; may shift with the open point.
 - Everyone may move one standing roadblock a round while units walk; GARAGE and LOOSE BARRICADES add more moves.
 - Round 3 stays as it is: one trap held back, nothing given back.
+
+### 2026-12-23: Slow Burn version 12: posts only
+- Designer: "Posts only." In every raid one operative holds the site under attack; each of the others takes a post at another site you hold, and a site's ability works only while somebody is there. NOT now: "lie low" (a post goes quiet while units pass), home streets (class bonus near a post), burning a post for one big effect.
+- The last raid: the corp comes for two of your sites, then your HQ (settles the open point above; the answers on traps, abilities and attackers apply there).
+- Measured on version 11, plain bot, seeds 1-45: more other sites than free people in 0 / 47 / 60 / 73% of raids 1 / 2 / 3 / 4, so posts are a choice from raid 2 on.
+- My calls, to confirm in play: one evidence bar, every place that still stands burns 1 a step; one group for each place, one round after the other; a fallen site's operative gets out to the HQ; roadblocks go anywhere; a fourth operative takes another post or the HQ. Brief: `docs/design/raid_breach/BRIEF_S12.md`.
