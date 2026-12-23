@@ -21592,3 +21592,8 @@ Session calls (brief docs/design/raid_breach/BRIEF_S10.md): no card per combo; s
 - Missed: plain bot 0 / 1.7% (wanted 5-25); HARD raids take an operative 29 / 30% (5-20); named combos 16.9 / 16.5 a campaign (8-15), SPILL alone 5.3.
 - Build calls: a truck under FALSE ORDERS rams the nearest roadblock behind it, only within the distance others run, never a STEEL GATE; under BLACKOUT it stands still 2 more steps, once (driving straight on was impossible at 4 of 10 turns); RUN repeats a held piece at 4 steps more, not 5; a round's line needs a usable piece in every round; LIGHTS OUT strengthens none of the 12 named combos and says so.
 - Three fresh critics started.
+
+### 2026-12-23: critics on Slow Burn version 11
+- Mean fun 7.0 (7.5 / 6.5 / 7); version 10 had 6.5, version 9 6.7, version 8 7.2. Counterplay 7.3 (5.8), clarity 6.2 (5.0), tension 7.7 (6.8), strategic payoff down to 6.2 (7.3). All say develop. Summary: `docs/design/raid_breach/CRITICS_S11.md`.
+- To fix next, no ruling needed: reports show what the whole crowd lost, not only the first unit; RUN stops when a truck breaks through and offers the container swap, and stops less for stragglers; REVOLVING DOOR for units that appear on it; trucks smashing an opened roadblock; crew shown before the first upgrade; netrun cards say which lasting works the next raid would pass; far throws of FALSE ORDERS capped, weak rank I families lifted.
+- Open questions for the designer: the shape of several operatives / a multi-site last raid; what a column does after its site is done; what a stationed operative does; one roadblock moved a round for everybody; more to play in round 3.
