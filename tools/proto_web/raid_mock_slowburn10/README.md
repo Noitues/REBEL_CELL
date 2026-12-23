@@ -1,17 +1,17 @@
-# Mock S: Slow Burn (version 9, ranks and combos)
+# Mock S: Slow Burn (version 10, thirty combos)
 
-Corp squads leave their nearest site and push into your territory to reach one of yours. You hold them in streets you have been rebuilding all campaign while the evidence burns.
-Open `index.html`. Version 8 is in `../raid_mock_slowburn8/`.
+Build a meandering maze, lay a network of traps in it, trigger each one at the right moment, and find out which pieces set each other off.
+Open `index.html`. Version 9 is in `../raid_mock_slowburn9/`.
 
 1. **Heat.** Four raids, at Heat 25, 50, 75 and 100. A failed one costs 10, 30, 60 and 100% of the HQ's health. The strip at the top right shows all four from the start. HQ at 0% ends the campaign. The raid at Heat 100 is always HARD. Live through it and one netrun is left: win it, or Heat 100 comes again.
 2. **Where they come from.** The first group starts at a real corp site, one of the three nearest in reach, in red on both maps, 12-18 blocks from the site they want. Take that site with your netrun and they start from the next one: the map shows it before you choose. Later groups join at another gate, shown one round ahead.
 3. **Rounds.** A round begins when the first unit reaches its line, or when the countdown at the gate runs out, whichever comes first.
 4. **Lasting works.** After each raid you leave one work on ground you keep, one of three kinds offered. It is there in every raid after that. A work goes with its ground. No work can shut them out for good.
-   A HARD raid with nothing left pays a second one. The page warns when a work would lead them off another one.
-5. **Every trap springs once**, but the one wired by TRIPWIRES. The FIXER, while holding the site, makes one sprung trap ready again, once a raid. The card REWIRE moves up to two ready traps while they walk. Containers over the streets: one a raid.
-6. **RUN** goes on until a ready piece would do something to a unit, and stops again when it would touch one more, a special one, or for the last time. With the first unit 4 blocks from the site it says which roadblock tool is left. **Too late:** when nobody can be there in time they run in, nothing to click.
+5. **Every trap springs once** by hand, a raid. What bends that: the FIXER holding the site (one sprung trap ready again), TRIPWIRES (one trap, by itself), BOOMERANG (each trap once), and a family upgrade at rank III (its first combo of a raid gives the piece back). One container a raid. The card REWIRE moves up to two ready traps while they walk.
+6. **RUN** goes on until something is worth a click, and says why in one line: a ready piece would do something to somebody; the same piece again only for 2 units more, the first special one, or the last chance; a combo or a wired trap went off; a truck starts on a roadblock. One stop a step at most.
 7. **The column** is one mark a corner with its number, and a list on the right: how many of each kind, how many held or walking back. Point at a line to light them.
-8. The same seed always gives the same streets.
+8. **On the move.** Bikes, and everybody sent back, stop at a corner they ride into when a trap is ready there, when it is shut, or at a REVOLVING DOOR.
+9. The same seed always gives the same streets.
 
 | Burned | Loses | At Heat 25 / 50 / 75 / 100 | HARD raid, besides |
 |---|---|---|---|
@@ -36,104 +36,180 @@ A netrun costs no health. **Stay behind:** when they stand at the site and it wo
 | Lasting work | What it does |
 |---|---|
 | DEAD END | a street inside your ground and the nearest beside it are gone |
-| STEEL GATE | a street over your border and the one nearest to it start every raid shut; you open them once and shut them once; a truck breaks them open in 6 steps |
+| STEEL GATE | A street over your border and the one nearest to it start every raid shut. You may open it once and shut it once a round. You may shut it right at them. A truck breaks it open in 6 steps. |
 | ONE WAY | up to 4 streets in a row cannot be walked in one direction |
 | RUBBLE | every street at a corner takes 3 steps longer |
 | GRIDLOCK | up to 4 corners in a row, shown before you choose, hold everyone 2 steps each; their way does not take it into account |
 | BURN ROOM | a site you hold burns 1 more in each of the last 3 steps before they are in; while the first one is held it waits |
 
-Every upgrade has three ranks. You carry four; a rank takes no slot. An offer always has three choices, new ones and ranks mixed.
+## Combos
+Everybody has all thirty from the first raid on. The COMBOS book at the bottom of the panel lists them as pieces; name and effect appear once one has happened. **Stuck** is held by anything, **stopped** is waiting at something shut.
 
-| Upgrade | Class | What it does | Rank I / II / III |
-|---|---|---|---|
-| STICKY | SAPPER | held units also hold whoever walks into them | FOAM holds 0 / 1 / 2 steps longer |
-| BONFIRE | SAPPER | CAR FIRE shuts the corners beside it too | lasts 1 / 3 / 5 steps longer |
-| LOOSE BARRICADES | GUNNER | move a roadblock three times a round while they walk, 6 blocks at most, also right at them | holds whoever stands beside it 1 / 3 / 5 steps |
-| REVOLVING DOOR | GUNNER | JAM holds nobody; turns back whoever stands there, and for 6 steps whoever walks in | 7 / 10 / 13 blocks back |
-| PASS IT ON | HACKER | units sent back take along everyone they meet, trucks and commanders too; not those who walk into a REVOLVING DOOR | FALSE ORDERS reach 1 / 3 / 5 blocks further |
-| LONG NIGHT | HACKER | BLACKOUT reaches 6 blocks for 10 steps and drowns out the commander | they lose every fourth / third / second step |
-| DOUBLE UP | FIXER | a trap you place is doubled: twice as long, far or slow; JAM also covers the corners beside it | 1 / 2 / 3 traps a round |
-| LAST MINUTE | FIXER | any number of held pieces while they walk, even right at them; 1 more roadblock a round; only 3 roadblocks while you plan | 2 / 4 / 6 more traps a raid |
-| TRIPWIRES | any | once a raid you wire one trap: it springs by itself on the first unit it would touch, you cannot spring it; it may be doubled too | ready again after 10 / 8 / 6 steps |
+When several fit the same unit at the same moment, the first in this order counts, once a spring. PINNED, MARKET DAY, MUTINY and CROSSED LINES only bring more units in, so they come on top. One combo may set off the next, never itself.
 
-| Combo | Pieces | Rank I | II and III |
-|---|---|---|---|
-| PINNED | JAM + BLACKOUT | JAM holds twice as long, and stays shut as long, when it catches somebody slowed: in BLACKOUT, on a GRIDLOCK corner or in RUBBLE. | holds them 3 steps longer, once more at each rank |
-| STAMPEDE | FALSE ORDERS + CAR FIRE | FALSE ORDERS send whoever is stopped by CAR FIRE back twice as far, and they take along whoever they meet. | back 3 blocks further, once more at each rank |
-| CRUSH | container + FOAM or JAM | A container takes out everybody held by FOAM or JAM on the street it hits and within 1 block of it, not only one. | reaches 1 block further, once more at each rank |
-| WILDFIRE | CAR FIRE + sprung FOAM | CAR FIRE beside sprung FOAM shuts every corner the FOAM covers and holds those in it as long as it burns, 2 steps longer. | burns 2 steps longer, once more at each rank |
+| | Combo | Pieces | Family | At once, without an upgrade | At rank III |
+|---|---|---|---|---|---|
+| 1 | CRUSH | container + stuck units | HEAVY LIFT | Everybody stuck on the street it hits is out. | Everybody stuck on the street it hits, and within 2 blocks of it, is out. |
+| 2 | ROADBLOCK FOR GOOD | container + truck | HEAVY LIFT | The wreck shuts the street for good. | The wreck shuts the street for good, and the 2 streets nearest to it. |
+| 3 | BOXED IN | container behind + roadblock ahead | HEAVY LIFT | Everyone between them, 3 blocks apart at most, is stuck 2 steps. | Everyone between them, 4 blocks apart at most, is stuck 5 steps. |
+| 4 | HIJACK | FALSE ORDERS + truck stuck in FOAM | SMOOTH TALKER | The truck drives back, whoever it rams is stuck 2 steps, and it parks as a roadblock. | The truck drives back, whoever it rams is stuck 7 steps, and it parks as a roadblock. |
+| 5 | STAMPEDE | FALSE ORDERS + stopped units | SMOOTH TALKER | They run twice as far, and take along whoever they meet. | They run 5 times as far, and take along whoever they meet. |
+| 6 | BLIND PANIC | FALSE ORDERS + BLACKOUT | SMOOTH TALKER | Whoever stands in the dark runs 2 blocks further. | Whoever stands in the dark runs 8 blocks further. |
+| 7 | MUTINY | FALSE ORDERS + commander in the dark | SMOOTH TALKER | Everyone within 3 blocks of the commander goes back too. | Everyone within 5 blocks of the commander goes back too, 5 blocks further. |
+| 8 | CROSSED LINES | RADIO MAST + FALSE ORDERS in the DMZ | SMOOTH TALKER | It reaches every unit in the DMZ. | It reaches every unit in the DMZ, 7 blocks further. |
+| 9 | BOOMERANG | FALSE ORDERS + ready trap behind them | SMOOTH TALKER | The trap catches them on the run and stays ready, once a raid. | The trap catches them on the run, 4 times as long, and stays ready, once a raid. |
+| 10 | HEAD-ON | FALSE ORDERS + units coming the other way | SMOOTH TALKER | Both groups are stuck 1 step where they meet. | Both groups are stuck 5 steps where they meet. |
+| 11 | WRONG WAY | FALSE ORDERS + ONE WAY street | SMOOTH TALKER | The street they run down beside it shuts behind them for 6 steps. | The street they run down beside it shuts behind them for 16 steps. |
+| 12 | CUT OFF | FALSE ORDERS + raised bridge | SMOOTH TALKER | Raised behind them, it stays up 4 steps longer. | Raised behind them, it stays up 9 steps longer. |
+| 13 | BUSY HANDS | scout cutting a trap + any other trap | SUPERGLUE | Within 1 block of the other trap the scout is out. | Within 3 blocks of the other trap the scout is out, and those beside it are stuck 3 steps. |
+| 14 | PINNED | JAM + BLACKOUT | SUPERGLUE | It holds everyone in the dark within 2 blocks. | It holds everyone in the dark within 4 blocks, 4 steps longer. |
+| 15 | MARKET DAY | MARKET roadblock + JAM or FOAM | SUPERGLUE | It holds everyone 1 block further round. | It holds everyone 3 blocks further round, 2 steps longer. |
+| 16 | WIPEOUT | FOAM + bike | SUPERGLUE | The bike is out. | The bike is out, and those within 1 block are stuck 5 steps longer. |
+| 17 | TAILBACK | FOAM + truck | SUPERGLUE | As long as the truck is stuck nobody gets past it. | As long as the truck is stuck nobody gets past it, 5 steps longer. |
+| 18 | DEEP MUD | FOAM + RUBBLE | SUPERGLUE | It holds them twice as long. | It holds them 4 times as long. |
+| 19 | FLYTRAP | FOAM + JAM on neighboring corners | SUPERGLUE | Whoever bumps into the stuck is stuck as long as they are, and 1 step more. | Whoever bumps into the stuck is stuck as long as they are, and 4 steps more. |
+| 20 | BACKFIRE | CAR FIRE + truck smashing | GASOLINE | The truck is out. | The truck is out, and those within 1 block are stuck 8 steps. |
+| 21 | WILDFIRE | CAR FIRE + sprung FOAM | GASOLINE | The fire takes every corner the FOAM covers and holds those in it. | The fire takes every corner the FOAM covers, burns 7 steps longer and holds those in it. |
+| 22 | BURNING BARRICADE | CAR FIRE + roadblock | GASOLINE | No truck can smash it while it burns. | No truck can smash it while it burns, 10 steps longer than the fire. |
+| 23 | PINBALL | FALSE ORDERS or REVOLVING DOOR + CAR FIRE | GASOLINE | Whoever was turned back before and comes up to the fire is turned back again, 3 blocks. | Whoever was turned back before and comes up to the fire is turned back again, 14 blocks. |
+| 24 | DEAD SIGNALS | BLACKOUT + GRIDLOCK | LIGHTS OUT | While it is dark every gridlocked corner holds twice as long. | While it is dark every gridlocked corner holds 4 times as long. |
+| 25 | RADIO SILENCE | BLACKOUT + commander | LIGHTS OUT | Nobody hears the commander while it stands in the dark. | Nobody hears the commander while it stands in the dark, which lasts 5 steps longer. |
+| 26 | CITY BLACKOUT | BLACKOUT + BLACKOUT, touching | LIGHTS OUT | They join and last as long as the longer one. | They join and last as long as the longer one, and 5 steps more. |
+| 27 | SPILL | roadblock + bike about to ride into it | ROAD CREW | The bike is stuck 3 steps, and those behind it stop. | The bike is stuck 7 steps, and those behind it stop. |
+| 28 | SLAMMED SHUT | late roadblock + three or more about to pass | ROAD CREW | They lose 2 steps turning round. | They lose 5 steps turning round. |
+| 29 | GATE JAM | STEEL GATE shut on a crowd | ROAD CREW | Everyone within 1 block of the gate is stuck 4 steps. | Everyone within 2 blocks of the gate is stuck 11 steps. |
+| 30 | LOADING TIME | HARBOR + raised bridge | ROAD CREW | The boat takes 1 more evidence a step while the bridge is up. | The boat takes 3 more evidence a step while the bridge is up. |
 
-The combos are one table, `COMBO` in `sim.js`: a row names the piece that sets it off (`on`), the state it meets (`state`: SLOWED, BLOCKED, STUCK, FOAMED), the effect (`effect`), its numbers by rank and its line. Effects: `LONGER` holds longer and keeps the corner shut as long, `FURTHER` sends back further and takes others along, `ALL` hits everybody in that state there, `SPREAD` spreads over the places it touches. Rules, map, report, partner marks, bots and tests read the table; a combo of a known state and effect is one more row.
+| Family upgrade | Strengthens what you set off with | I | II | III |
+|---|---|---|---|---|
+| HEAVY LIFT | container | Combos you set off with a container are about twice as strong. | they last longer or reach further still | the first in a raid gives its piece back |
+| SMOOTH TALKER | FALSE ORDERS | Combos you set off with FALSE ORDERS are about twice as strong. You bring one more. | they last longer or reach further still | the first in a raid gives its piece back |
+| SUPERGLUE | FOAM and JAM | Combos you set off with FOAM or JAM are about twice as strong. | they last longer or reach further still | the first in a raid gives its piece back |
+| GASOLINE | CAR FIRE | Combos you set off with CAR FIRE are about twice as strong. You bring one more. | they last longer or reach further still | the first in a raid gives its piece back |
+| LIGHTS OUT | BLACKOUT | Combos you set off with BLACKOUT are about twice as strong. | they last longer or reach further still | the first in a raid gives its piece back |
+| ROAD CREW | roadblocks and gates | Combos you set off with a late roadblock, a gate or a bridge are about twice as strong. | they last longer or reach further still | the first in a raid gives its piece back |
 
-The four classes, who holds the site, the DMZ and the cards are as in version 8.
-All numbers are in `LEVERS` in `sim.js` (the raid) and `ground.js` (the streets, the walk, RUBBLE and STEEL GATE).
+A family is offered only when somebody in the crew brings its piece.
+
+A wreck left by ROADBLOCK FOR GOOD goes with its ground. If it would leave them no way at all, it is gone after the raid and the report says so. Shutting the last street on 3 or more units deep in your ground, for 8 steps or more, is called THE LONG WAY ROUND; it is not one of the thirty.
+
+The table is `COMBO` in `sim.js`: the pieces (`on`, `with`), the family, the state it meets, its effect, its numbers without the family and at ranks I to III, and its line. Rules, map, report, book, bots and tests read it.
+
+## Other upgrades
+You carry four; a rank takes no slot. An offer has three choices.
+
+| Upgrade | Class | Rank I | II | III |
+|---|---|---|---|---|
+| STICKY | SAPPER | Whoever walks into somebody held is held as long, whatever holds them; a FLYTRAP 2 steps longer. | FOAM holds 1 step longer | FOAM holds 1 step longer |
+| BONFIRE | SAPPER | CAR FIRE shuts the corners beside it too, 1 step longer. | burns 2 steps longer | burns 2 steps longer |
+| LOOSE BARRICADES | GUNNER | Move a roadblock 3 times a round while they walk, 6 blocks at most. It goes up right at them and holds whoever stands beside it 1 step. | it holds them 2 steps longer | it holds them 2 steps longer |
+| REVOLVING DOOR | GUNNER | JAM holds nobody. It turns back whoever stands there, and for 6 steps whoever walks in, 7 blocks. | turns them back 3 blocks further | turns them back 3 blocks further |
+| PASS IT ON | HACKER | Every FALSE ORDERS takes others along like a STAMPEDE, trucks and commanders too. FALSE ORDERS: 1 block further. | FALSE ORDERS send 2 blocks further | FALSE ORDERS send 2 blocks further |
+| LONG NIGHT | HACKER | BLACKOUT reaches 6 blocks for 10 steps and nobody in it hears a commander. They lose only every fourth step. | they lose every third step | they lose every second step |
+| DOUBLE UP | FIXER | Each round, one trap you place is doubled: twice as long, as far or as slow. A JAM also covers the corners beside it. | doubles 2 traps a round | doubles 3 traps a round |
+| LAST MINUTE | FIXER | Any number of held pieces while they walk, even right at them. 1 more roadblock a round, 2 more traps a raid. Planning allows only 3 roadblocks. | 2 more traps a raid | 2 more traps a raid |
+| TRIPWIRES | any | Once a raid, wire one trap: it springs by itself on the first unit it would touch and is set again after 10 steps. You cannot spring that one. | set again after 8 steps | set again after 6 steps |
+
+All numbers are in `LEVERS` in `sim.js` (the raid) and `ground.js` (the streets, the walk).
 
 ## Bots
-All bots see only what the page shows; numbers are from the levers as they are in the files. In bold: missed.
+All bots see only what the page shows. Tuned on seeds 1-60; seeds 121-180 were run once, after the last change. Bold is missed.
 
-| Target | Seeds 1-60 | Seeds 61-120 |
+| Target | Seeds 1-60 | Seeds 121-180 |
 |---|---|---|
-| placing nothing is dead by raid 3 (95% or more) | 100% | 98.3% |
-| plain bot lives through Heat 100 (5-25%) | **0%** | **0%** |
-| careful bot lives through Heat 100 (45-65%) | **66.7%** | 58.3% |
-| careful bot's health before raid 4, on average (70-85%) | 81.5% | 78.8% |
-| HARD clean, as often as NORMAL, Heat 50 (0.4-0.7) | 0.68 | **0.80** |
-| HARD clean, as often as NORMAL, Heat 75 (0.4-0.7) | 0.40 | **1.17** |
-| offers of three choices after raids (95% or more) | 100% | 100% |
-| RUN walked on past a piece that would newly do something (0) | 0 | 0 |
-| stops with nothing to click (0); false reports (0) | 0; 0 | 0; 0 |
-| stops a raid, at Heat 25 / 50 / 75 / 100 (report) | 13.8 / 18.9 / 24.2 / 27.2 | 15.1 / 19.5 / 23.7 / 27.4 |
-| corners used twice in the worst raid (1 at most, from version 8) | **3** | 1 |
-| HARD raids that take an operative (5-20%, from version 8) | **21.2%** | **27.0%** |
-| TRIPWIRES against the average of the other upgrades, rank I and III (within 2) | +0.3; +0.8 | +0.6; -0.3 |
-| most common upgrade in the best builds (60% at most) | 46.3%, TRIPWIRES (seeds 1-40) | not run |
-| rarest (10% or more) | 12.5%, PINNED (seeds 1-40) | not run |
+| placing nothing is dead by raid 3 (95% or more) | **?%** | 100.0% |
+| plain bot lives through Heat 100 (5-25%) | **?%** | **0.0%** |
+| careful bot lives through Heat 100 (45-65%) | **?%** | 60.0% |
+| careful bot's health before raid 4, on average (70-85%) | **?%** | 81.3% |
+| HARD clean, as often as NORMAL, Heat 50 and 75 together (0.4-0.7) | **?** | **?** |
+| ... at Heat 50 | **?** | 0.68 |
+| ... at Heat 75 | **?** | **0.75** |
+| different combos a campaign (8 or more) | **?** | 13.3 |
+| most common combo, of all that happen (40% or less) | **?%** | 15.8% |
+| RUN walked on past a piece that would newly do something (0) | **?** | 0.0 |
+| stops with nothing to click (0) | **?** | 0.0 |
+| reports that were not what happened (0) | **?** | 0.0 |
+| units at once, at most (16) | **?** | 16 |
+| corners used twice in the worst raid without TRIPWIRES (1, from version 8) | **?** | **2.0** |
+| HARD raids that take an operative (5-20%, from version 8) | **?%** | **25.2%** |
+| stops a raid, at Heat 25 / 50 / 75 / 100 | ? | 11.4 / 18.3 / 21.4 / 24.7 |
+| in version 9 | 13.8 / 18.9 / 24.2 / 27.2 | not run |
+| all raids, version 10; version 9 | ?; 21.0 | 18.9 |
+| wrecks of ROADBLOCK FOR GOOD still there next raid (report) | ?% | 56.8% |
 
-The two halves of the seeds disagree on HARD against NORMAL at Heat 75 (about 30 raids of each kind in a half), so that ratio is not settled.
+**Each combo.** Times a campaign: the careful bot, not aiming for any. Then raids at Heat 75 and 100 with its pieces there: how often a bot that aims for it brings it about (50% or more); evidence it gains over the same bot blind to that combo by knowing of it; by aiming for it. 12 raids at most a half, so one number swings by several evidence.
 
-**Upgrades alone at Heat 100, HARD**: evidence saved (1 or more); raids that go worse than with none (25% or less); rank III against rank I (1.5 times or more). Bold is missed. The numbers swing by about 1 between seeds.
+| Combo | A campaign, 1-60 | 121-180 | Aiming, from seed 1 | Aiming, from seed 121 |
+|---|---|---|---|---|
+| CRUSH | 0.00 | 0.98 | 100% of 12; +0.3; +4.8 | 100% of 12; +1.0; +2.5 |
+| ROADBLOCK FOR GOOD | 0.00 | 1.08 | 100% of 12; 0.0; +2.8 | 83% of 12; 0.0; +0.1 |
+| BOXED IN | 0.00 | 1.32 | 83% of 12; -2.8; +0.2 | 75% of 12; +0.3; +4.3 |
+| HIJACK | 0.00 | 0.20 | 83% of 12; 0.0; -0.1 | 83% of 12; 0.0; +1.2 |
+| STAMPEDE | 0.00 | 0.47 | 100% of 12; +0.1; +6.9 | 92% of 12; -0.4; -1.0 |
+| BLIND PANIC | 0.00 | 1.57 | 100% of 12; +0.8; +3.6 | 92% of 12; +0.2; +1.7 |
+| MUTINY | 0.00 | 0.20 | 75% of 12; 0.0; +2.8 | 75% of 12; +0.2; +2.2 |
+| CROSSED LINES | 0.00 | 1.52 | 83% of 12; +3.8; +0.3 | 100% of 12; +2.1; +1.7 |
+| BOOMERANG | 0.00 | 1.20 | 100% of 12; +0.8; +3.7 | 75% of 12; +0.1; -0.9 |
+| HEAD-ON | 0.00 | 2.83 | 100% of 12; -0.1; +2.2 | 100% of 12; +0.3; +1.2 |
+| WRONG WAY | 0.00 | 0.02 | 75% of 12; +0.2; +2.1 | **42%** of 12; +0.8; +3.8 |
+| CUT OFF | 0.00 | 0.03 | 50% of 4; +1.5; +7.8 | 50% of 2; 0.0; +3.5 |
+| BUSY HANDS | 0.00 | 0.95 | 100% of 12; -0.6; +6.2 | 100% of 12; +0.7; -0.3 |
+| PINNED | 0.00 | 1.95 | 100% of 12; +2.0; +5.9 | 92% of 12; -0.2; -3.3 |
+| MARKET DAY | 0.00 | 1.57 | 100% of 12; -9.7; -1.3 | 92% of 12; +0.4; -0.7 |
+| WIPEOUT | 0.00 | 1.28 | 92% of 12; -1.3; +7.5 | 92% of 12; -1.3; -0.8 |
+| TAILBACK | 0.00 | 2.02 | 100% of 12; +1.8; +6.1 | 92% of 12; +3.3; +3.5 |
+| DEEP MUD | 0.00 | 0.03 | 64% of 11; -0.2; +6.7 | 55% of 11; 0.0; -1.6 |
+| FLYTRAP | 0.00 | 0.07 | 92% of 12; -0.1; +1.8 | 75% of 12; 0.0; -1.3 |
+| BACKFIRE | 0.00 | 0.17 | 67% of 12; 0.0; -1.4 | **42%** of 12; 0.0; -1.8 |
+| WILDFIRE | 0.00 | 0.75 | 83% of 12; +0.5; -1.4 | 83% of 12; +1.3; +1.8 |
+| BURNING BARRICADE | 0.00 | 0.28 | 67% of 12; +0.3; +1.8 | 58% of 12; 0.0; -3.1 |
+| PINBALL | 0.00 | 0.18 | **33%** of 12; 0.0; -0.1 | 50% of 12; 0.0; -3.3 |
+| DEAD SIGNALS | 0.00 | 0.73 | 88% of 8; -1.4; -0.8 | 100% of 4; -3.5; -10.3 |
+| RADIO SILENCE | 0.00 | 3.68 | 100% of 12; 0.0; +6.8 | 100% of 12; +0.1; -0.9 |
+| CITY BLACKOUT | 0.00 | 3.03 | 100% of 12; -0.8; -3.0 | 92% of 12; -0.5; -0.5 |
+| SPILL | 0.00 | 4.50 | 100% of 12; +1.9; +4.4 | 100% of 12; +0.8; +5.8 |
+| SLAMMED SHUT | 0.00 | 6.37 | 100% of 12; -0.8; -0.9 | 100% of 12; +1.0; +4.4 |
+| GATE JAM | 0.00 | 0.05 | 60% of 10; 0.0; +1.3 | 55% of 11; 0.0; -0.4 |
+| LOADING TIME | 0.00 | 1.15 | 100% of 4; -2.0; -4.8 | 50% of 2; +2.0; -1.5 |
 
-| | I, 1-60 | III, 1-60 | III/I | I, 61-100 | III, 61-100 | III/I |
+**Upgrades alone at Heat 100**, evidence saved at rank I (1 or more), at rank III, and III against I (1.5 or more, asked of the families):
+
+| | I, from 1 | III | III/I | I, from 121 | III | III/I |
 |---|---|---|---|---|---|---|
-| BONFIRE | 2.7; 20% | 4.4; 17% | 1.6 | 2.1; **28%** | 6.0; 18% | 2.9 |
-| MINUTE | 2.3; **28%** | 4.3; 22% | 1.9 | **0.5**; **40%** | 3.5; **28%** | 7.0 |
-| NIGHT | 3.0; 22% | 4.3; 25% | **1.4** | 1.6; **33%** | 3.8; **35%** | 2.4 |
-| CRUSH | 3.5; 17% | 4.3; 23% | **1.2** | 2.9; 23% | 4.7; 20% | 1.6 |
-| WIRES | 2.3; 17% | 3.6; 13% | 1.6 | 1.8; 18% | 2.5; 25% | **1.4** |
-| STICKY | 1.9; 18% | 2.9; 25% | 1.5 | 1.3; 18% | 2.4; 23% | 1.8 |
-| DOOR | 2.0; **37%** | 2.6; **30%** | **1.3** | 1.1; **35%** | 2.0; **33%** | 1.8 |
-| PASS | 1.1; 10% | 2.5; 7% | 2.3 | 1.3; 15% | 2.2; 10% | 1.7 |
-| LOOSE | 1.9; 17% | 2.4; 25% | **1.3** | **0.1**; **28%** | **0.6**; **33%** | 6.0 |
-| WILDFIRE | 1.1; **33%** | 1.9; **32%** | 1.7 | 1.2; **33%** | 2.1; **28%** | 1.8 |
-| DOUBLE | 1.6; 15% | 1.8; **27%** | **1.1** | 1.1; **33%** | 2.8; 18% | 2.5 |
-| STAMPEDE | 1.4; 17% | 1.8; 10% | **1.3** | 1.6; 15% | 2.6; 13% | 1.6 |
-| PINNED | 1.0; **27%** | **0.9**; **28%** | **0.9** | **-0.7**; **43%** | **0.7**; **40%** | **none** |
+| HEAVY LIFT | **0.9** | 5.3 | 5.9 | 3.0 | 4.9 | 1.6 |
+| SMOOTH TALKER | 2.6 | 4.6 | 1.8 | 1.7 | **0.9** | **0.5** |
+| SUPERGLUE | 2.4 | 7.0 | 2.9 | **0.6** | 10.6 | 17.7 |
+| GASOLINE | 4.8 | 8.0 | 1.7 | **-1.9** | 1.5 | - |
+| LIGHTS OUT | 1.7 | 5.6 | 3.3 | **-0.3** | 5.2 | - |
+| ROAD CREW | 3.1 | 2.5 | **0.8** | 3.8 | 8.0 | 2.1 |
+| STICKY | **0.6** | 3.5 | 5.8 | 3.8 | 3.8 | **1.0** |
+| BONFIRE | 3.6 | 4.1 | **1.1** | **0.8** | 3.8 | 4.7 |
+| LOOSE BARRICADES | 3.6 | 1.9 | **0.5** | 1.8 | 6.9 | 3.8 |
+| REVOLVING DOOR | 2.6 | 3.6 | **1.4** | 1.3 | 1.7 | **1.3** |
+| PASS IT ON | 1.6 | 2.9 | 1.8 | 2.5 | 5.1 | 2.0 |
+| LONG NIGHT | **-0.4** | 4.9 | - | 1.9 | 2.7 | **1.4** |
+| DOUBLE UP | 4.9 | 3.6 | **0.7** | 2.4 | 2.1 | **0.9** |
+| LAST MINUTE | 6.1 | 8.4 | **1.4** | 7.9 | 12.4 | 1.6 |
+| TRIPWIRES | 4.5 | 8.9 | 2.0 | 4.5 | 4.4 | **1.0** |
 
-**Combos**, a bot that has the upgrade and aims for it, HARD at Heat 100: raids in which it happens (70% or more), evidence more than the same bot without it (above 0), raids better and worse.
+**Worth little so far**, both halves together: DEAD SIGNALS, LOADING TIME, CITY BLACKOUT, PINBALL, BACKFIRE, MARKET DAY and BURNING BARRICADE gain the bot nothing by aiming for them; WILDFIRE, FLYTRAP, GATE JAM and HIJACK less than 1 evidence. Best: CUT OFF, SPILL, TAILBACK, CRUSH. The bot aims stubbornly, so a player who waits for the right moment gets more.
 
-| | seeds 1-60 | seeds 61-120 |
-|---|---|---|
-| PINNED | 100.0%; +0.5; 46.7% better, 45.0% worse | 100.0%; +0.3; 45.0% better, 48.3% worse |
-| STAMPEDE | 81.7%; +1.6; 51.7% better, 35.0% worse | 88.3%; +2.5; 58.3% better, 25.0% worse |
-| CRUSH | 90.0%; +3.4; 55.0% better, 31.7% worse | 98.3%; +3.3; 48.3% better, 43.3% worse |
-| WILDFIRE | 100.0%; +2.1; 58.3% better, 33.3% worse | 100.0%; +0.4; 48.3% better, 45.0% worse |
+**Best builds**, 12 random builds of four a raid, seeds 1-12: most common TRIPWIRES 50% (60% at most); rarest ROAD CREW **8.3%** (10% or more).
 
-PINNED's and, on seeds 61-120, WILDFIRE's gain is smaller than the swing between seeds: "better with it" is not shown for them. In campaigns the careful bot never took PINNED and seldom WILDFIRE or LAST MINUTE, so campaign numbers say nothing about those.
-
-**Two upgrades together**, evidence saved, seeds 1-48: REVOLVING DOOR + PASS IT ON 6.5 (1.3 each alone); BONFIRE + DOUBLE UP 5.5; REVOLVING DOOR + LONG NIGHT 3.7; BONFIRE + PASS IT ON 3.3.
-
-**Worth of a site or a work** at Heat 75 and 100, evidence (2 or more, none over twice the average), seeds 1-24, 48 raids each (STEEL GATE 35).
+**Worth of a site or a work** at Heat 75 and 100, evidence (2 or more), seeds 1-14, 28 raids each (STEEL GATE 19), measured before the last change of the waves:
 
 | FREIGHT | HARBOR | MARKET | POWER | GARAGE | RADIO | DEAD END | STEEL GATE | ONE WAY | RUBBLE | GRIDLOCK | BURN ROOM |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 4.1 | 3.8 | **1.0** | **0.2** | **5.3** (4.8 at most) | **0.2** | 3.2 | **-1.1** | 3.0 | 3.8 | 3.3 | 2.8 |
+| **1.4** | 3.1 | 2.2 | **-0.6** | **1.9** | 3.2 | 3.8 | 5.1 | 2.5 | 5.3 | 5.2 | 2.3 |
 
-**Words**, mean over the screens of four campaigns (`panel and bars` + `map`): planning 130 + 21, version 8 had 130 + 20; walking 117 + 18, version 8 had 122 + 17. Texts drawn on the map: 16.9 and 15.4, version 8 had 15.6 and 14.2.
+In version 9 MARKET was worth 1.0, RADIO MAST 0.2 and STEEL GATE -1.1.
+
+**Words** on a screen, mean over four campaigns, panel and bars + map, without the folded book: planning 128 + 22 (version 9: 130 + 21), walking 115 + 18 (version 9: 117 + 18). Texts drawn on the map: 18.8 and 15.7 (version 9: 16.9 and 15.4).
 
 ## Files
 `ground.js` the city and the streets of a raid; `sim.js` the rules; `maps.js` the thinned city (written by `make_maps.js`); `index.html` the page.
 
 - `node check.js`: the tests, four parts at once, the page on a stub DOM at 1000x768 (`check_page.js`); about a minute. `node check.js works` runs one part.
 - `node node_api.js moves.json`: play without a browser; `new Game({seed, jump})`, `.help()` lists the moves, `.state()` is what the screen shows.
-- `node bal.js campaigns|without|worth|starts|builds|upgrades|combos|pair|crew|choice --deals 60 [--from 61]`: bots (4 processes). `--set '{"HOLD": 4, "COMBO.CRUSH.more": [1, 1, 2]}'` tries other numbers.
+- `node bal.js campaigns|without|worth|starts|builds|upgrades|combos|pair|crew|choice --deals 60 [--from 121]`: bots (4 processes). `--set '{"HOLD": 4, "COMBO.CRUSH.r": [0, 1, 1, 2]}'` tries other numbers.
 - `log.js` notes every move and saves each game to the page's own storage as `games/<id>` (only on the shared page). Read one in words: `node log.js <game.json>`. A log only replays on the rules it was played on: raise `BUILD` with every rule change.
