@@ -9,7 +9,7 @@
     // the last raid, on two sites and the HQ: its evidence (every place that stands burns 1 a step), troopers in the first group, more [at least, at most] in the second and third, trucks and bikes more, steps before the next group at most
     LAST: { EVIDENCE: 172, TROOPERS: 5, LATE: [[2, 3], [2, 3]], EXTRA: 4, CLOCK: [7, 7] },
     // what it costs: the Heat of each raid, the health a failed one takes, the share burned at each step, and the share of the loss below and in each of them; CLEAN_BACK: what a HARD raid with nothing left gives back; STAY, STAY_LAST: the share of all evidence that burns when somebody stays behind, in the last raid at each place that falls and at the HQ
-    HEAT: [25, 50, 75, 100], FULL: [10, 30, 60, 100], BANDS: [0.66, 0.75, 0.83, 0.92], PART: [1, 0.75, 0.5, 0.25, 0.1, 0], CLEAN_BACK: 5, STAY: 0.08, STAY_LAST: 0.045,
+    HEAT: [25, 50, 75, 100], FULL: [10, 30, 60, 100], BANDS: [0.66, 0.75, 0.83, 0.92], PART: [1, 0.75, 0.5, 0.25, 0.1, 0], CLEAN_BACK: 5, STAY: 0.08, STAY_LAST: 0.04,
     HQ: 100, MAX_PICKS: 4, FIRST_PICKS: 1, ROADBLOCKS: 2, HOLD: 3, CREW: 3, CREW_MAX: 4, RECRUIT: 0.5, HOLDER_BLOCKS: 1, OUTSIDE: 2, SCAVENGE: 1, DRIVES: 1, GUNNER_DRIVES: 1, DRIVE_FAR: 4, JUMP_HQ: 75, JUMP_PICKS: 3, JUMP_WORKS: 2, LESSON: [4, 2], LESSON_HELD: 4, LESSON_TRIES: 16,
     // units and traps; MORE: how many of your crew bring one more trap of their own, by raid
     SMASH: 2, CUT: 3, COMMAND: 3, BRIDGE: 2, GAP: [0, 1, 2], AHEAD: 2, TWICE: 2, LEN: { JAM: 2, FOAM: 3, ORDERS: 3, FIRE: 3, DARK: 3 }, REACHES: { JAM: 0, FOAM: 1, ORDERS: 0, FIRE: 0, DARK: 2 }, CARD_HOLD: 3, CARD_BACK: 3, CARD_FAST: 5, REWIRE: 2, MORE: [0, 0, 1, 2],
@@ -20,8 +20,8 @@
     HALF: 2, BLIND: 2,
     // the farthest FALSE ORDERS throw anybody, whatever adds up: on foot or in a truck, and a bike
     THROW: 10, THROW_BIKE: 14,
-    // RUN: one or two units a piece would do nothing for are no stop (FEW); a moved roadblock is named when it makes ROUND_US units or more lose ROUND_STEPS each, or the first one MOVE_FIRST; a container for a roadblock when it buys the first one SWAP steps
-    FEW: 2, MOVE_FIRST: 6, SWAP: 6,
+    // RUN: up to FEW units a piece would do nothing for are no stop; a moved roadblock is named when it makes ROUND_US units or more lose ROUND_STEPS each, or the first one MOVE_FIRST; a container for a roadblock when it buys the first one SWAP steps
+    FEW: 3, MOVE_FIRST: 6, SWAP: 6,
     // so many streets in a row on their way where no roadblock could go: said before a work is built
     TIGHT: 3,
     // shutting the last street on a column that has walked deep: so many units lose so many steps or more, all of them past the first round line
@@ -1072,14 +1072,14 @@
   }
   /** Whether piece x would do something to one of these units at some later step, from raid c on, if nothing is done. */
   function comesBack(c, x, us) { c = copy(c); c.ghost = true; for (let k = 0; k < 40 && c.phase === 'run'; k++) { if (x.trap !== undefined && !c.traps.some(t => t.n === x.trap)) return false; if (affected(c, x).some(u => us.includes(u.id))) return true; if (onMap(c).some(u => inPlace(mapOf(c), u))) return false; advance(c); } return false; }
-  /** Whether line w of the watch is new: the scout is about to cut it, a truck or commander is in its reach for the last time, somebody is in reach who was not when it was told last, or it is the last time it would do anything at all. */
+  /** Whether line w of the watch is new: the scout is about to cut it, a truck or commander is in its reach for the last time, somebody is in reach who was not when it was told last, or it is the last time it would do anything to more than FEW. */
   function fresh(s, w) {
     const t = s.seen[w.key]; const say = () => !t || !dull(s, w); if (w.cut) return !(t && t.cutAt === s.steps); if (w.near === false) return w.less && !(t && t.less) && w.last() && say(); if (leaving(s, w).length) return true; if (!t) return say();
-    if (w.x.yard !== undefined ? w.us.length >= t.n + LEVERS.MORE_US || !t.sp.length && w.us.some(i => SPECIAL.includes(s.units[i].kind)) : w.us.some(i => !t.sp.includes(i))) return say(); return w.less && !t.less && w.last() && say() || better(s, w, t);
+    if (w.x.yard !== undefined ? w.us.length >= t.n + LEVERS.MORE_US || !t.sp.length && w.us.some(i => SPECIAL.includes(s.units[i].kind)) : w.us.some(i => !t.sp.includes(i))) return say(); return w.less && !t.less && w.us.length > LEVERS.FEW && w.last() && say() || better(s, w, t);
   }
   /** The trucks and commanders that piece w reaches now and never again, not told before: their ids. */
   function leaving(s, w) { if (!w.less) return NONE; const t = s.seen[w.key], l = w.bye.filter(i => ['TRUCK', 'COMMANDER'].includes(s.units[i].kind) && !(t && t.off && t.off.includes(i))); return l.length ? l.filter(i => !comesBack(w.next, w.x, [i])) : l; }
-  /** Stragglers: one or two units, and nothing would change: nobody out, nobody much later, the first one as soon as before. */
+  /** Stragglers: FEW units at most, and nothing would change: nobody out, nobody much later, the first one as soon as before. */
   function dull(s, w) { if (w.us.length > LEVERS.FEW || w.x.yard !== undefined) return false; const v = worthNow(s, w.x); return v.first <= 0 && v.two < LEVERS.BETTER && v.one < LEVERS.ROUND_STEPS; }
   /**
    * The move of a standing roadblock worth stopping for, or null: {v: steps the crowd loses, us: how many turn round, first}. It turns a crowd that is deep in (ROUND_US units lose ROUND_STEPS or more), or costs the first one MOVE_FIRST.

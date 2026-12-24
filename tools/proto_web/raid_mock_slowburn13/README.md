@@ -4,7 +4,7 @@ The best play of a raid stays in your streets for the raids to come, and in the 
 
 ## New in version 13
 1. **The best play stays.** After raids 1 to 3 you are offered up to 3 of that raid's own best plays and keep one of them, on any ground that stays yours. A play counts when it cost the crowd 3 steps or more or took a unit out; the list is by steps the whole crowd lost, a unit out counts 10. No kind twice. The spot where it happened is offered first, when you keep that ground. It replaces the menu of lasting works; BURN ROOM is gone.
-2. **Who stays behind.** In the last raid, when a site falls and somebody is there, the raid stops and asks: get out to the HQ, where their class ability works, or stay: 4.5% of the evidence burns at once and they are lost for good. Their traps that were not laid are lost either way. At the HQ the question comes whenever something is left.
+2. **Who stays behind.** In the last raid, when a site falls and somebody is there, the raid stops and asks: get out to the HQ, where their class ability works, or stay: 4% of the evidence burns at once and they are lost for good. Their traps that were not laid are lost either way. At the HQ the question comes whenever something is left.
 3. **The crew.** Reports, trap marks and the list of traps say whose a trap is. The post panel says whose traps stay home.
 4. **RUN** stops before a scout cuts a trap, tells a piece again when other units stand in it, and plays to the end when nothing of yours can change anything.
 5. **Before a roadblock** goes down or is moved, the street says whose way gets shorter and which of your traps nobody would pass any more.
