@@ -1,4 +1,4 @@
-// Mock S, Slow Burn (version 12): the city, who holds which blocks, and the streets of one raid. Pure and seeded.
+// Mock S, Slow Burn (version 13): the city, who holds which blocks, and the streets of one raid. Pure and seeded.
 // A block is what real streets enclose. Every block belongs to one district, the ground round one site. You hold districts; the blocks next to yours are the DMZ, and so is a site you left with nothing in it; the rest is the corp's.
 (function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(require('./maps.js')); else root.SlowGround = make(root.SLOW_MAPS); })(typeof self !== 'undefined' ? self : this, function (RAW) {
   'use strict';

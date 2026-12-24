@@ -99,7 +99,67 @@ Without a name:
 All numbers are in `LEVERS` in `sim.js` and in `ground.js`.
 
 ## Bots
-RESULTS
+All bots see only what the page shows. Seeds 1-60 were used to set the levers; 121-180 were run once afterwards and nothing was changed.
+
+| | Wanted | Seeds 1-60 | Seeds 121-180 | |
+|---|---|---|---|---|
+| nothing placed: dead by raid 3 | 95% or more | 100% | 100% | met |
+| careful bot lives through the last raid | 45-65% | 55.0% | 51.7% | met |
+| plain bot lives through the last raid | as high as that allows | 0% | 0% | see below |
+| careful bot's health before raid 4 | 70-85% | 74.4% | 77.8% | met |
+| a HARD raid takes an operative | 5-20% | 31.5% | 27.4% | missed |
+| named combos a campaign | 8-16 | 16.0 | 16.0 | a hair over |
+| last raids with somebody who stays | 10-35% | 31.7% | 20.0% | met |
+| stops a raid, careful bot | 20.2 or fewer | 20.3 | 21.0 | missed |
+| stops by Heat | v12: 9.6 / 17.6 / 22.5 / 24.0 | 11.8 / 20.1 / 24.8 / 24.4 | 11.3 / 21.7 / 25.0 / 25.9 | |
+
+- **A HARD raid takes an operative.** The last raid is always HARD and takes the holder of the HQ in the worst band, 40.0% and 45.0% of the time. Half the careful bot's campaigns should die there, so this target and the survival target cannot both be met. Raids 2 and 3 alone: 20.8% and 9.4%.
+- **The plain bot** comes to the last raid with 31% and 24% health and leaves about 100 of 183 evidence, which costs 100% in all but one of 120. Even at full health it would die there. It sends its people at random, springs whatever catches two units without waiting for a better step, and nobody ever stays behind.
+- **What the careful bot cannot tell.** It looks at every step, whether RUN stops or not. Fewer stops therefore cost it next to nothing; what they cost a player is not measured by its survival. The silent steps below are the only number for that.
+
+### Is staying worth it?
+The same 40 last raids, played three times:
+
+| Somebody stays | Lives | The raid costs | Evidence left | Stay behind a raid |
+|---|---|---|---|---|
+| when it changes the step on the bar | 52.5% | 69.9% | 56.4 | 0.3 |
+| never | 35.0% | 78.1% | 59.2 | 0 |
+| always | 60.0% | 55.9% | 43.5 | 2.0 |
+
+**The price is too low inside the raid.** Whoever leaves everybody behind lives more often and keeps more health. All they pay is two people fewer for the last netrun, which this mock does not play.
+
+### Kept plays
+| On their first way | in the next raid | in the last raid |
+|---|---|---|
+| v12, lasting works, seeds 1-24 | 18.9% of 90 | 17.3% of 75 |
+| v13, best plays, seeds 1-24 | 22.2% of 81 | 4.9% of 61 |
+| v13, seeds 1-60 | 26.0% of 204 | 8.7% of 161 |
+| v13, seeds 121-180 | 25.8% of 217 | 13.1% of 175 |
+
+A kept play is met about as often in the next raid as a v12 work, and less often in the last one. The bot counts the ways to its other places and the HQ half, and only for a play that outlives the next raid.
+
+### What RUN does not say
+Steps of RUN where a piece of yours would hit somebody and RUN goes on (careful bot, seeds 1-8):
+
+| Of all steps | v12 | v13 |
+|---|---|---|
+| RUN goes on | 32.9% | 21.6% |
+| and these units were never told | 21.8% | 4.9% |
+| and that piece would do something for them | 16.9% | 1.3% |
+
+Wanted was a third of v12 or less. Counted as "never told" that is met; counted as every step RUN goes on it is not: most of those steps repeat what the player was told a step before.
+
+### Families at rank III
+Evidence saved in one raid at Heat 100 with evidence that never runs out, careful bot, 40 seeds; the best should not pass twice the median:
+
+| SUPERGLUE | HEAVY LIFT | LIGHTS | TALK | GASOLINE | ROADS |
+|---|---|---|---|---|---|
+| 8.8 | 7.4 | 5.8 | 3.8 | 3.5 | 3.3 |
+
+Median 4.8, so 1.8 times: met. SUPERGLUE was 13.3 before it was weakened.
+
+### The last raid's screen
+Texts in full light with 8 or more units walking: 11.7 (v12: 12.9; wanted 11 or fewer, missed).
 
 ## Files
 `ground.js` the city and the streets of a raid; `sim.js` the rules; `maps.js` the thinned city (written by `make_maps.js`); `index.html` the page.
