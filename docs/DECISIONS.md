@@ -21642,3 +21642,29 @@ Answers on the version 12 sheet (settles the open questions above):
 Announced to the designer and not objected to: RUN stops before a scout cuts a trap and when a ready trap could hit different units; before a roadblock is placed you see if it shortens somebody's way or takes units off your own traps; traps and reports show whose they are; HEAVY LIFT gets weaker.
 
 My calls, to confirm in play: the kept play uses the works that exist already (container or BACKFIRE: DEAD END; FALSE ORDERS: ONE WAY; FOAM or JAM: RUBBLE; BLACKOUT: GRIDLOCK; a late or moved roadblock: STEEL GATE), BURN ROOM goes; up to three of the raid's best plays are offered; whoever does not stay behind still gets out to the HQ, and their class ability works there. Brief: `docs/design/raid_breach/BRIEF_S13.md`.
+
+### Raid mock S (Slow Burn) version 13 built (2026-12-23)
+Built from the version 13 rulings and `docs/design/raid_breach/BRIEF_S13.md`: `tools/proto_web/raid_mock_slowburn13/`.
+The best play of raids 1 to 3 stays, and in the last raid every place that falls asks who stays behind. Goes to the
+designer's own playtest first; no critic round before it. That verdict decides whether the raid design is locked.
+
+Calls made while building (open to the designer):
+- Up to 3 best plays are offered; a play counts from 3 steps lost or a unit out. The spot where it happened is offered
+  first if that ground stays ours. BURN ROOM is gone.
+- Staying behind burns 4% of the evidence at once. Last raid: 172 evidence, 4 extra trucks or bikes. HARD raids 2 and 3:
+  4 and 6 more evidence.
+- SUPERGLUE weaker; HEAVY LIFT one more container; CRUSH takes out 4 units at most.
+- RUN: after an own action it stops only for a cut or a shrinking catch; up to 3 stragglers are told once.
+- Whoever gets out of a fallen site goes to the HQ and their class ability works there.
+
+Bots, seeds 1-60 | 121-180: careful bot survives 55 | 52%, nothing placed 0%, plain bot 0%. Somebody stays in 32 | 20%
+of last raids. Named combos 16 a campaign.
+Missed: a HARD raid takes an operative in 31.5 | 27.4% (wanted 5-20; raids 2 and 3 alone 20.8 | 9.4%); texts in full
+light in the last raid 11.7 (wanted 11); RUN passes a usable piece in 21.6% of steps (wanted a third of version 12's
+32.9%; units never told about: 4.9%).
+
+Open question for the designer: staying behind is cheap inside the raid. In 40 last raids the bot that always leaves
+people behind lives 60%, one that never does 35%. The price is people missing in the last netrun, which the mock does
+not play.
+
+Playable: https://claude.ai/artifact/ChRwWA6eBk2nnsKmqxagg9 (private).
