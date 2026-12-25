@@ -172,9 +172,23 @@ const send = (s, list) => list.forEach(([sign, d]) => { if (s.at[sign] !== d) S.
 function guessLast(s, list) { const c = S.copy(s); c.ghost = true; send(c, list); play('plain', c, 1, Q); return c.ev; }
 /** Every choice of posts still open: lists of districts, one for each free person. */
 function postings(s) { const n = Math.min(S.unposted(s).length, S.openPlaces(s).length), l = S.openPlaces(s).map(p => p.d), o = []; const go = (i, k) => { if (k.length === n) { o.push(k); return; } for (let j = i; j < l.length; j++) go(j + 1, k.concat(l[j])); }; go(0, []); return o; }
+/** What a raid line is worth to the bot where it works on the whole way, in evidence; a guess, nothing here is measured yet. */
+const LINE = { CQB: 1, SHRAPNEL: 1, W_WRECK: 2, RANGEFINDER: 0.7, W_DEADSHOT: 1, VETHANDS: 2.5, SWARMTAC: 1, STATIC: 0.7, W_GHOST: 0.5, W_FOREMAN: 1.5, OVERSEER: 2.5, QUICK: 2, SCOPE: 2, COMBO: 0.5, EXEC: 0.5, OVERRIDE: 0.7, PIERCE: 1, AP: 0.5, RESON: 0.7, FORT: 1, HEAD: 0.5, HOLSTER: 2.5 };
+/** How much of their usual way lies where lines of somebody at district d would work, 0 to 1. */
+function covers(s, d) { const m = S.mapOf(s), r = s.way8 || (s.way8 = S.route(s, S.leadOf(m))), a = S.areaOf(s, d); return Math.min(1, r.filter(n => a[n]).length / 8); }
+/** What somebody at district d adds: their raid lines on that ground, and the site there. */
+const postWorth = (s, q, d) => (s.talents && s.talents[q.sign] || []).reduce((v, id) => v + (LINE[id] || 0), 0) * covers(s, d) + 0.3 * (KIND[(s.places.find(p => p.d === d) || {}).kind] || 0);
+/** The rest of the crew at the open places, whoever adds most first: with raid lines it matters who, and with many sites there are too many ways to try them all. */
+function sendBest(s) { for (let g = 0; g < 12 && s.phase === 'crew'; g++) { const free = S.unposted(s), open = S.openPlaces(s); if (!free.length || !open.length) return; let b = null; free.forEach(q => open.forEach(p => { const v = postWorth(s, q, p.d); if (!b || v > b.v) b = { v, d: p.d, sign: q.sign }; })); if (S.post(s, b.d, b.sign)) return; } }
+/** Whether posts are given that way: with raid lines, or with more sites than the first version had. */
+const wide8 = s => !!s.talents || s.places.length > 7;
+/** The traps raid lines add, on their way where their owner is: they are nobody else's to lay. */
+function gifts(s) {
+  for (const g of s.gifts.filter(x => x.what !== 'WALL')) { const u = leader(s); if (!u) return; const l = S.route(s, u).filter(n => S.inArea(s, g.who, n) && !S.noTrap(s, n) && !S.trapsAt(s, n).length); if (!l.length) continue; const kinds = g.what === 'ANY' ? ['ORDERS', 'FOAM', 'JAM', 'FIRE', 'DARK'] : [g.what], n = l[Math.floor(l.length / 2)]; for (const k of kinds) if (S.giftTrap(s, n, k) >= 0 && !S.trap(s, n, k)) break; }
+}
 const staff = (s, list) => list.forEach(d => S.post(s, d));
 /** What a quick look says will be left: the raid played by the plain bot, with these posts, else the first that are open. */
-function guess(s, who, list) { const c = S.copy(s); c.ghost = true; S.guard(c, who); if (c.phase === 'crew') staff(c, list || postings(c)[0]); c.phase = c.phase === 'crew' ? 'plan' : c.phase; play('plain', c, 1, Q); return c.ev; }
+function guess(s, who, list) { const c = S.copy(s); c.ghost = true; S.guard(c, who); if (c.phase === 'crew') { if (wide8(c)) sendBest(c); else staff(c, list || postings(c)[0]); } c.phase = c.phase === 'crew' ? 'plan' : c.phase; play('plain', c, 1, Q); return c.ev; }
 /** The street or corner a thing to spring belongs to, as RUN names it. */
 const idOf = x => x.trap !== undefined ? 't' + x.trap : 'f' + x.feature;
 /**
@@ -187,12 +201,12 @@ function play(bot, s, seed, opts) {
   /** RUN's lines: each has something to click, and nothing that would work is missing. */
   const look = l => { l.forEach(w => { if (w.x && w.us && S.why(s, w.x) && !/^Choose/.test(S.why(s, w.x))) o.blind++; }); };
   for (let g = 0; g < 400 && s.phase !== 'done'; g++) {
-    if (s.phase === 'crew' && s.goals) { const l = shuffle(rosters(s), r); send(s, a.roster ? a.roster : !careful ? l[0] : l.slice(0, 12).map(k => ({ k, v: guessLast(s, k) })).sort((x, y) => x.v - y.v)[0].k); if (s.phase === 'crew') throw new Error('roster: ' + s.seed); continue; }
-    if (s.phase === 'crew') { let who = s.crew[seed % s.crew.length].sign; /* the plain bot never uses these two skills; what they are worth is known by now */ if (careful && s.crew.length > 1) who = s.crew.map(q => ({ k: q.sign, v: guess(s, q.sign) - ({ FIXER: 2, GUNNER: 0.5 }[q.kind] || 0) })).sort((x, y) => x.v - y.v)[0].k; S.guard(s, who); if (s.phase !== 'crew') continue;
+    if (s.phase === 'crew' && s.goals) { const l = shuffle(rosters(s), r); if (careful && wide8(s)) { const w = l.map(k => ({ k, v: k.reduce((v, [sign, d]) => v + postWorth(s, s.crew.find(q => q.sign === sign), d), 0) })).sort((x, y) => y.v - x.v).map(q => q.k); l.splice(0, l.length, ...w.slice(0, 6), ...l.filter(k => !w.slice(0, 6).includes(k)).slice(0, 6)); } send(s, a.roster ? a.roster : !careful ? l[0] : l.slice(0, 12).map(k => ({ k, v: guessLast(s, k) })).sort((x, y) => x.v - y.v)[0].k); if (s.phase === 'crew') throw new Error('roster: ' + s.seed); continue; }
+    if (s.phase === 'crew') { let who = s.crew[seed % s.crew.length].sign; /* the plain bot never uses these two skills; what they are worth is known by now */ if (careful && s.crew.length > 1) who = s.crew.map(q => ({ k: q.sign, v: guess(s, q.sign) - ({ FIXER: 2, GUNNER: 0.5 }[q.kind] || 0) })).sort((x, y) => x.v - y.v)[0].k; S.guard(s, who); if (s.phase !== 'crew') continue; if (careful && wide8(s)) { sendBest(s); if (s.phase === 'crew') throw new Error('posts: ' + s.seed); continue; }
       const l = postings(s); staff(s, a.posts ? a.posts : l.length < 2 ? l[0] : careful ? l.map(k => ({ k, v: guess(s, who, k) - k.reduce((v, d) => v + 0.3 * KIND[s.places.find(p => p.d === d).kind], 0) })).sort((x, y) => x.v - y.v)[0].k : l[Math.floor(r() * l.length)]); if (s.phase === 'crew') throw new Error('posts: ' + s.seed); continue; }
     if (s.phase === 'stay' && s.asks.length) { const v = a.stay === 'always' || a.stay !== 'never' && careful && pays4(s); o.places = (o.places || 0) + 1; if (v) o.behind = (o.behind || 0) + 1; S.stay(s, v); o.halted = true; continue; }
     if (s.phase === 'stay') { const c = S.choice(s), pays = c.leave.cost - c.stay.cost; o.asked = true; o.before = s.ev; S.stay(s, a.stay === 'never' || bot === 'nothing' ? false : a.stay === 'always' && s.goals ? true : pays > 0 && s.hq > c.stay.cost && (s.hq <= c.leave.cost || pays >= 15 && s.crew.length > 2)); continue; }
-    if (s.phase === 'plan') { if (careful) bestPlan(s, r, a.tries || 3); else if (bot === 'plain') { lay(s); s.placed.traps.slice(0, s.twin).forEach(q => S.twin(s, q.n)); if (s.wires && s.placed.traps.length) S.wire(s, s.placed.traps[0].n); } S.start(s); if (s.phase !== 'run') continue; if (deaf) continue; const n = S.news(s); S.tell(s, n); if (n.length) o.stops++; look(n); o.halted = n.length > 0; continue; }
+    if (s.phase === 'plan') { if (careful) bestPlan(s, r, a.tries || 3); else if (bot === 'plain') { lay(s); s.placed.traps.slice(0, s.twin).forEach(q => S.twin(s, q.n)); if (s.wires && s.placed.traps.length) S.wire(s, s.placed.traps[0].n); } if (s.gifts.length) gifts(s); S.start(s); if (s.phase !== 'run') continue; if (deaf) continue; const n = S.news(s); S.tell(s, n); if (n.length) o.stops++; look(n); o.halted = n.length > 0; continue; }
     if (careful) {
       late(s, tally); hold(s, tally); if (s.phase !== 'run') continue; crew(s, o); if (s.phase !== 'run') continue;
       if (!s.sacrificed && s.cards.length && s.round === ROUNDS - 1 && soon(s) <= 2 && s.ev > soon(s)) { const e = eta(s), q = s.cards.map(k => { const c = S.copy(s); if (S.sacrifice(c, k).err) return { k, v: -1 }; return { k, v: k === 'OVERCLOCK' ? Math.min(L.CARD_FAST, eta(c)) : k === 'REWIRE' ? (useRewire(c), rollout(c, hold) - rollout(s, hold)) : eta(c) - e }; }).sort((x, y) => y.v - x.v)[0]; if (q.v > 0) { S.sacrifice(s, q.k); if (q.k === 'REWIRE') useRewire(s); o.card = q.k; } }
@@ -226,7 +240,7 @@ function crew(s, o) {
 /** What c buys against s: for the first unit, and a third of the mean over all of them. */
 function gainAll(s, c) { const a = S.arrivals(s), b = S.arrivals(c), l = S.live(s); return eta(c) - eta(s) + l.reduce((v, u) => v + ((b[u.id] || 0) - (a[u.id] || 0)), 0) / Math.max(1, l.length) / 3; }
 /** The move of a roadblock that buys most now: {e, to, v}, or null. */
-function bestDrive(s) { const m = S.mapOf(s), u = leader(s); if (!u) return null; const r = S.route(s, u), e0 = eta(s); let b = null; for (let i = 1; i < Math.min(r.length, 10); i++) { const to = street(m, r[i - 1], r[i]); if (s.blocks.includes(to)) continue; for (const e of s.blocks.filter(x => !m.steel.has(x)).map(x => ({ x, d: S.apart(s, x, to) })).filter(q => q.d <= S.driveFar(s)).sort((p, q) => p.d - q.d || p.x - q.x).slice(0, 4).map(q => q.x)) { const c = S.copy(s); c.ghost = true; if (S.drive(c, e, to)) continue; const v = eta(c) - e0; if (!b || v > b.v) b = { e, to, v }; } } return b; }
+function bestDrive(s) { const m = S.mapOf(s), u = leader(s); if (!u) return null; const r = S.route(s, u), e0 = eta(s); let b = null; for (let i = 1; i < Math.min(r.length, 10); i++) { const to = street(m, r[i - 1], r[i]); if (s.blocks.includes(to)) continue; for (const e of s.blocks.filter(x => !m.steel.has(x)).map(x => ({ x, d: S.apart(s, x, to) })).filter(q => q.d <= S.driveFar(s, q.x)).sort((p, q) => p.d - q.d || p.x - q.x).slice(0, 4).map(q => q.x)) { const c = S.copy(s); c.ghost = true; if (S.drive(c, e, to)) continue; const v = eta(c) - e0; if (!b || v > b.v) b = { e, to, v }; } } return b; }
 
 // ---- four raids in a row ----
 /** What an upgrade is worth to the bot, in evidence: at rank I, and what each rank adds (node bal.js upgrades). */
@@ -258,4 +272,4 @@ function bestWork(c) {
 }
 /** The best play of the raid where it would go first, for the plain bot. */
 function anyWork(c) { const { own, ...q } = c.plays[0].at; return q; }
-module.exports = { rosters, send, postings, staff, guess, there, makes, play, bestWork, anyWork, swapFor, wish, held, adds, worthRun, PLANS, lay, late, stretchOf, planBlocks, setTraps, evenly, rollout, hold, greedy, catches, bestPlan, bestDrive, rand };
+module.exports = { LINE, postWorth, sendBest, gifts, rosters, send, postings, staff, guess, there, makes, play, bestWork, anyWork, swapFor, wish, held, adds, worthRun, PLANS, lay, late, stretchOf, planBlocks, setTraps, evenly, rollout, hold, greedy, catches, bestPlan, bestDrive, rand };

@@ -1,6 +1,6 @@
 // The raid rules of the joined campaign: a copy of ../raid_mock_slowburn13/sim.js (version 13), which stays as it is, with the raid lines of talents and the levers of growth.js added; all of them are off unless a raid is given them. With nothing given a raid is the very raid of version 13 (check.js, part raids). Pure and seeded: same seed and moves = same raid.
 // The corp's column pushes through the DMZ into your ground to one of your sites. ground.js says who holds which blocks, what each site is, and which streets a raid plays on.
-(function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(require('../raid_mock_slowburn13/ground.js')); else root.SlowBurn = make(root.SlowGround); })(typeof self !== 'undefined' ? self : this, function (G) {
+(function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(require('../raid_mock_slowburn13/ground.js'), require('./growth.js')); else root.SlowBurn = make(root.SlowGround, root.Growth); })(typeof self !== 'undefined' ? self : this, function (G, GROW) {
   'use strict';
   const { CITY, HOUSES, LOTS, FAR, YOURS, DMZ, CORP, links, far, rng, deal } = G;
   const LEVERS = Object.assign(G.LEVERS, {
@@ -207,6 +207,7 @@
     const r = rng(seed * 61 + raid * 17 + 5), list = [], two = deal(['TRUCK', 'BIKE'], 2, r), late = last ? LEVERS.LAST.LATE : LEVERS.LATE[raid], extra = last ? LEVERS.LAST.EXTRA : LEVERS.EXTRA[raid]; if (raid === 0) list.push([two[0], 1]); if (raid === 1) list.push([two[0], 0], [two[1], 1 + Math.floor(r() * 2)]);
     if (raid >= 2) { deal(SPECIAL, 3, r).forEach((k, i) => list.push([k, raid === 2 ? i : Math.max(0, i - 1)])); if (raid === 3) list.push([deal(SPECIAL, 1, r)[0], 2]); } const more = (n, q) => { for (let i = 0; i < n; i++) list.push([deal(['TRUCK', 'BIKE'], 1, q)[0], 1 + i % 2]); }; more(extra, rng(seed * 71 + 13)); if (hard && !last) { const n = LEVERS.HARD_EXTRA[raid], q = rng(seed * 67 + 9); if (raid === 1 && n) list.push(['COMMANDER', 1]); more(raid === 1 ? n - 1 : n, q); }
     const of = k => list.filter(x => x[0] === k), foot = Array.from({ length: last ? LEVERS.LAST.TROOPERS : LEVERS.TROOPERS[raid] }, () => ['TROOPER', 0]), group = k => Array.from({ length: last ? late[k - 1][0] + Math.floor(r() * (late[k - 1][1] - late[k - 1][0] + 1)) : late[k - 1] }, () => ['TROOPER', k]);
+    { const w = GROW.WAVE, q = rng(seed * 89 + 3); for (let k = 0; k < 3; k++) for (let i = 0; i < w.TROOPERS[raid]; i++) foot.push(['TROOPER', k]); more(w.SPECIALS[raid], q); }
     return [['SCOUT', 0]].concat(foot.slice(0, 1), of('TRUCK'), foot.slice(1, 2), of('COMMANDER'), foot.slice(2), group(1), group(2), of('BIKE'));
   }
 
@@ -257,6 +258,31 @@
   const kitIn = (s, p, k) => s.own ? spare(s, k) + s.own.reduce((v, o, i) => v + (now8(s, i) === p ? o[k] : 0), 0) : s.kit[k], kitAt = (s, n, k) => s.own ? kitIn(s, placeAt(s, n), k) : s.kit[k];
   /** The corners something on corner n reaches; a tunnel is covered whole. */
   function area(m, n, r) { const N = m.nodes[n]; if (N.tunnel >= 0) return m.tunnels[N.tunnel].nodes; if (!r) return [n]; const o = [n]; let at = 0; for (let k = 0; k < r; k++) { const end = o.length; for (; at < end; at++) m.adj[o[at]].forEach(l => { if (!o.includes(l.to)) o.push(l.to); }); } return o.sort((a, b) => a - b); }
+  // ---- raid lines: what somebody's signature and majors do in a raid, only round their post (growth.js says what each is) ----
+  const LN = GROW.LINE;
+  /** The corners where the lines of somebody posted at district d work: those of the district, and the DMZ beside it. One byte a corner. */
+  function areaOf(s, d) {
+    const m = mapOf(s); if (!m.areas) m.areas = {}; if (m.areas[d]) return m.areas[d]; const lots = new Set(G.worldOf(s.world).districts[d].lots), edge = new Set(); lots.forEach(k => LOTS[k].corners.forEach(n => edge.add(n))); const near = far(CITY.adj, [...edge], null, G.LEVERS.DMZ + 1);
+    return m.areas[d] = Uint8Array.from(m.nodes, q => m.zone[q.i] === YOURS ? G.lotsAt[q.city].some(k => lots.has(k)) ? 1 : 0 : m.zone[q.i] === DMZ && near[q.city] <= G.LEVERS.DMZ ? 1 : 0);
+  }
+  /** The district where somebody's lines work now: their post, and the HQ once the place they held in the last raid has fallen; undefined without a post. */
+  const postOf = (s, q) => { const d = s.at[q.sign]; return d !== undefined && s.goals && s.goals.some(g => g.d === d && g.fell) ? s.places[s.goals.length].d : d; };
+  /** Puts together where each line works, from who is posted where: {line: corners}, and in s.lk what changes how long a truck takes. Without talents nothing at all. */
+  function relines(s) {
+    if (!s.talents) return; const o = {}, key = []; let any = false; s.crew.forEach(q => { const d = postOf(s, q); if (d === undefined) return; new Set(s.talents[q.sign] || []).forEach(id => { if (!GROW.LINES_OF[id] || GROW.LINES_OF[id].at !== 'area') return; const a = areaOf(s, d); any = true; o[id] = o[id] ? o[id].map((v, i) => v | a[i]) : a; if (id === 'W_FOREMAN' || id === 'FORT') key.push(id + d); }); }); s.lines = any ? o : null; s.lk = key.sort().join();
+  }
+  /** Whether line id works at corner n, or on street e, one end of which is enough. */
+  const lineAt = (s, id, n) => !!s.lines && !!s.lines[id] && s.lines[id][n] === 1, lineOn = (s, id, e) => { if (!s.lines || !s.lines[id]) return false; const q = mapOf(s).edges[e], a = s.lines[id]; return a[q.a] === 1 || a[q.b] === 1; };
+  /** The pieces that lines add, [{id, what: WALL or a kind of trap or ANY, who}]: they go only where their owner is. */
+  function giftsOf(s) {
+    const l = []; if (s.talents) s.crew.forEach(q => { if (s.at[q.sign] === undefined) return; [...new Set(s.talents[q.sign] || [])].forEach(id => { const w = GROW.LINES_OF[id] && GROW.LINES_OF[id].gift; if (!w) return; const have = kindsOf(s.crew), what = w === 'COPY' ? deal(have.length ? have : ['JAM'], 1, rng(s.seed * 83 + SIGNS.indexOf(q.sign)))[0] : w; for (let i = 0; i < LN[id]; i++) l.push({ id, what, who: q.sign }); }); }); return l;
+  }
+  const inArea = (s, who, n) => { const q = s.crew.find(x => x.sign === who), d = q && postOf(s, q); return d !== undefined && !!q && areaOf(s, d)[n] === 1; };
+  /** The number of a given piece that can go there, or -1: a roadblock on street e, a trap of this kind on corner n. */
+  const giftWall = (s, e) => !s.gifts.length ? -1 : s.gifts.findIndex(g => g.what === 'WALL' && (q => inArea(s, g.who, q.a) || inArea(s, g.who, q.b))(mapOf(s).edges[e])), giftTrap = (s, n, kind) => { if (!s.gifts.length) return -1; const i = s.gifts.findIndex(g => g.what === kind && inArea(s, g.who, n)); return i >= 0 ? i : s.gifts.findIndex(g => g.what === 'ANY' && kindsOf(s.crew).includes(kind) && inArea(s, g.who, n)); };
+  const walls8 = s => s.gifts.filter(g => g.what === 'WALL').length, traps8 = s => s.gifts.length - walls8(s);
+  /** Every line that works in this raid now: [{who, kind, id, name, say, d: the district, on: false without a post or for one that works everywhere}], in the order of the crew. */
+  const linesNow = s => [].concat(...s.crew.map(q => [...new Set(s.talents && s.talents[q.sign] || [])].filter(id => GROW.LINES_OF[id] && id !== 'CROSS').map(id => { const w = GROW.LINES_OF[id], d = postOf(s, q); return { who: q.sign, kind: q.kind, id, name: w.name, say: w.say, d, cell: w.at === 'cell', on: w.at === 'cell' || d !== undefined }; })));
   /** The round a corner lies in by its distance to the site: 0 to 2. */
   const roundOf = (m, n) => { let k = 0; while (k < m.lines.length && m.rest[n] <= m.lines[k]) k++; return k; };
 
@@ -270,16 +296,17 @@
     const o = Object.assign({ raid: 0, hard: false, power: [], gone: [], world: Math.floor(seed / 10) || 1, crew: ONE_EACH, open: [], lasting: [], standing: { blocks: [], traps: [] }, hq: LEVERS.HQ }, opts), r = rng(seed * 43 + 3), L = LEVERS, world = G.worldOf(o.world), held = o.held || world.start, target = o.target === undefined ? G.drawSite(world, held, seed) : o.target;
     const sites = o.sites || {}, pair = o.base && o.base.last ? o.base.pair : null, streets = G.drawStreets(world, held, o.open, o.base || G.drawBase(world, held, o.open, seed, target, { lasting: o.lasting }), o.lasting); if (!streets) throw new Error('nobody gets through: seed ' + seed);
     const s = {
-      seed, raid: o.raid, hard: !!o.hard, hq: o.hq, power: o.power.slice(), sites, streets, crew: o.crew.slice(), packs: packs(o.crew, seed, o.raid), who: null, skill: null,
+      seed, world: o.world, talents: o.talents && Object.values(o.talents).some(l => l.length) ? o.talents : null, lines: null, lk: '', gifts: [], foamed: false, early: !!o.early, more: o.more || 0,
+      raid: o.raid, hard: !!o.hard, hq: o.hq, power: o.power.slice(), sites, streets, crew: o.crew.slice(), packs: packs(o.crew, seed, o.raid), who: null, skill: null,
       // places: where somebody can be posted, the site under attack first: [{d: district, kind, must}]; at: {call sign: district}; given: the sites were given with the raid, no posts
       places: o.sites && !pair ? [] : (pair ? pair.concat(world.home) : [target]).map(d => ({ d, kind: world.districts[d].kind || null, must: true })).concat(held.filter(d => d !== target && !(pair && pair.includes(d))).map(d => ({ d, kind: world.districts[d].kind }))), at: {}, given: !!o.sites && !pair,
       // the last raid: goals: its sites [{n: corner, d: district, kind, fell: the step it fell, or 0}]; own: each place's own traps, bricks: roadblocks a SAPPER adds in their streets only, by place; asks: places that have fallen where somebody may stay behind [{i, who, lost: their traps not laid}]; left: who did [{sign, kind, i}]; mended, gunned: the FIXERS and GUNNERS (this round) who have used their ability
       // bag: whose the traps in hand are: [{kind, who: call sign, from: their place in the last raid}]; what upgrades add is nobody's and not in it
-      goals: null, asks: [], left: [], own: null, bag: [], bricks: [], brickAt: {}, mended: [], gunned: [],
+      goals: null, asks: [], left: [], own: null, bag: [], bricks: [], brickAt: {}, giftAt: {}, mended: [], gunned: [],
       round: 0, phase: 'crew', ev: 0, start: 0, steps: 0, t: 0, due: [L.CLOCK[0], FAR], marks: [], units: [], blocks: [], traps: [], stock: { blocks: 0, traps: 0 }, kit: {}, placed: { blocks: [], traps: [] }, outside: 0, live: { block: false, trap: false },
       used: [], shut: [], drops: 1, dropped: 0, closedN: {}, closedE: {}, dark: [], doors: [], fires: [], foams: [], jams: [], sticky: [], tails: [], wrecks: [], load: 0, off: null, blind: null, wrong: null, springs: 0, did: [], paid: [], fired: [], wave: 0, rearmed: false, wires: o.power.includes('WIRES') ? 1 : 0, yard: 0, gates: [], twin: 0, rewire: 0, moved: 0, radio: 0, market: 0, thrown: [], cards: [], combo: [], gone: o.gone.slice(), sacrificed: false, fast: 0, could: false, seen: {}, ghost: false, safe: false, result: null, undo: [], acts: []
     };
-    if (o.raid) s.cards = deal(Object.keys(CARDS).filter(k => !s.gone.includes(k)), 3, r); const count = {}, col = drawColumn(seed, o.raid, o.hard, !!pair), m = mapOf(s), lead = m.lead, q = rng(seed * 31 + 1); if (pair) { s.goals = pair.map((d, i) => ({ n: m.goals[i], d, kind: world.districts[d].kind, fell: 0 })); s.due = [L.LAST.CLOCK[0], FAR]; } let g = 0, first = true;
+    if (o.raid) s.cards = deal(Object.keys(CARDS).filter(k => !s.gone.includes(k)), 3 + (o.dealt || 0), r); const count = {}, col = drawColumn(seed, o.raid, o.hard, !!pair), m = mapOf(s), lead = m.lead, q = rng(seed * 31 + 1); if (pair) { s.goals = pair.map((d, i) => ({ n: m.goals[i], d, kind: world.districts[d].kind, fell: 0 })); s.due = [L.LAST.CLOCK[0], FAR]; } let g = 0, first = true;
     col.forEach((c, i) => {
       count[c[0]] = (count[c[0]] || 0) + 1; const u = { id: i, kind: c[0], no: col.filter(x => x[0] === c[0]).length > 1 ? count[c[0]] : 0, from: c[1], door: c[1] ? m.joins[c[1] - 1] : m.entry, out: false, n: -1, wait: 0, hold: 0, by: '', herd: false, lone: false, run: 0, ram: 0, turned: false, got: [], ran: [], back: 0, jam: 0, turn: 0, wave: 0, trail: null, smash: null, cut: 0, over: -1, span: 0, aim: null, to: m.aims ? m.aims[c[1]] : undefined };
       if (!c[1]) { if (!first) g += L.GAP[Math.floor(q() * L.GAP.length)]; first = false; const at = lead.length - 1 - g; if (at >= 0) { u.n = lead[at]; for (let k = 0; k <= at; k++) u.trail = { n: lead[k], p: u.trail }; } else u.wait = -at; } s.units.push(u);
@@ -293,7 +320,7 @@
   }
   /** What the raid begins with, from who is where: the traps and roadblocks of the packs, what upgrades add, the sites that are staffed. Done again whenever a post changes, before anything is placed. */
   function outfit(s) {
-    const L = LEVERS, add = k => { s.kit[k]++; s.stock.traps++; }; s.kit = {}; KINDS.forEach(k => { s.kit[k] = 0; }); s.stock = { blocks: 0, traps: 0 }; s.skill = null; if (!s.given) { s.sites = {}; s.sites = staffedSites(s); }
+    const L = LEVERS, add = k => { s.kit[k]++; s.stock.traps++; }; s.kit = {}; KINDS.forEach(k => { s.kit[k] = 0; }); s.stock = { blocks: 0, traps: 0 }; s.skill = null; relines(s); s.gifts = giftsOf(s); if (!s.given) { s.sites = {}; s.sites = staffedSites(s); }
     const last = s.goals && s.goals.length; if (last) { s.own = Array.from({ length: last + 1 }, () => Object.fromEntries(KINDS.map(k => [k, 0]))); s.bricks = s.own.map(() => 0); s.brickAt = {}; s.mended = []; }
     s.bag = []; s.packs.forEach(p => { const i = last ? placeOf(s, p) : 0; if (i >= 0 || s.phase === 'crew') { p.traps.forEach(k => { add(k); s.bag.push(Object.assign({ kind: k, who: p.sign }, last && i >= 0 ? { from: i } : {})); if (last && i >= 0) s.own[i][k]++; }); s.stock.blocks += p.blocks; } }); FAMILIES.forEach(k => { const g = FAMILY[k].gives; if (g && rank(s, k)) add(givenBy(s, k)); }); if (late1(s)) { const have = kindsOf(s.crew), l = have.length ? have : ['JAM']; deal(l.concat(l, l), atRank(L.MINUTE_TRAPS, rank(s, 'MINUTE')), rng(s.seed * 47 + 5)).forEach(add); }
     s.drops = 1 + (rank(s, 'LIFT') ? L.LIFT_DROPS : 0); s.yard = L.FREIGHT * (s.sites.FREIGHT || 0); s.radio = 0; supply(s); const q = s.who && s.crew.find(x => x.sign === s.who); if (last) s.crew.forEach(x => { const i = placeOf(s, x); if (i >= 0 && x.kind === 'HACKER') { add('ORDERS'); s.bag.push({ kind: 'ORDERS', who: x.sign, from: i }); s.own[i].ORDERS++; } }); else if (q) { s.skill = q.kind; if (q.kind === 'SAPPER') s.stock.blocks += L.HOLDER_BLOCKS; if (q.kind === 'HACKER') { add('ORDERS'); s.bag.push({ kind: 'ORDERS', who: q.sign }); } }
@@ -338,7 +365,7 @@
   /** Whether you have upgrade k, or whoever holds the site is of class k; in the last raid classes are looked at by place (onDuty). */
   const has = (s, k) => s.power.includes(k) || s.skill === k;
   /** The units the player knows of: those of this round and the next. Who comes after that is shown when the next round begins. */
-  const known = s => s.units.filter(u => !u.out && u.from <= s.round + 1);
+  const known = s => s.units.filter(u => !u.out && (s.early || u.from <= s.round + 1));
   /** What every planning brings on top of what you still have: roadblocks, up to HOLD in hand, and what your sites give each round. The traps are there from the start, for the whole raid. */
   function supply(s) {
     const L = LEVERS, S = s.sites, had = s.stock.blocks, extra = (late1(s) ? L.MINUTE_MORE : 0) + L.GARAGE * (S.GARAGE || 0); s.stock = { blocks: Math.max(had, Math.min(L.HOLD + extra, had + L.ROADBLOCKS + extra + (has(s, 'SAPPER') ? L.HOLDER_BLOCKS : 0))), traps: s.stock.traps };
@@ -364,12 +391,12 @@
   /** A list as text, made once: lists of roadblocks are replaced, never changed. */
   const texts = new WeakMap(), textOf = l => { let t = texts.get(l); if (t === undefined) { t = l.join(); texts.set(l, t); } return t; };
   /** c: a kind of unit (T, B, F) with the corner it goes to behind it, none for the site or HQ. Blocks to there from every corner, with nothing shut for a while; what each street costs (0 = closed to them); next[n]: the usual street from there. */
-  let atBlocks = null, atShut = null, atMap = null, atPark = -1, atHand = null; // the fields of the streets asked for last: nearly every question is about the same ones
+  let atBlocks = null, atShut = null, atMap = null, atPark = -1, atLk = '', atHand = null; // the fields of the streets asked for last: nearly every question is about the same ones
   function field(s, c) {
-    const park = s.sites.GARAGE || 0; if (s.blocks !== atBlocks || s.shut !== atShut || park !== atPark || s.streets !== lastS || lastM !== atMap) { atMap = mapOf(s); atBlocks = s.blocks; atShut = s.shut; atPark = park; atHand = new Map(); } let f = atHand.get(c); if (f === undefined) { f = fieldOf(s, c); atHand.set(c, f); } return f;
+    const park = s.sites.GARAGE || 0; if (s.blocks !== atBlocks || s.shut !== atShut || park !== atPark || s.lk !== atLk || s.streets !== lastS || lastM !== atMap) { atMap = mapOf(s); atBlocks = s.blocks; atShut = s.shut; atPark = park; atLk = s.lk; atHand = new Map(); } let f = atHand.get(c); if (f === undefined) { f = fieldOf(s, c); atHand.set(c, f); } return f;
   }
   function fieldOf(s, c) {
-    const L = LEVERS, m = mapOf(s), truck = c[0] === 'T', bike = c[0] === 'B' && m.odd, goal = c.length > 1 ? +c.slice(1) : m.exit, key = (truck ? 'T' + (s.sites.GARAGE || 0) : bike ? 'B' : 'F') + (goal === m.exit ? '' : '>' + goal + ':') + textOf(s.blocks) + '/' + textOf(s.shut), seen = m.fields.get(key); if (seen) return seen;
+    const L = LEVERS, m = mapOf(s), truck = c[0] === 'T', bike = c[0] === 'B' && m.odd, goal = c.length > 1 ? +c.slice(1) : m.exit, key = (truck ? 'T' + (s.sites.GARAGE || 0) + (s.lk ? '~' + s.lk + '~' : '') : bike ? 'B' : 'F') + (goal === m.exit ? '' : '>' + goal + ':') + textOf(s.blocks) + '/' + textOf(s.shut), seen = m.fields.get(key); if (seen) return seen;
     const kind = truck ? 'T' : bike ? 'B' : 'F'; if (!m.costs[kind]) m.costs[kind] = Uint8Array.from(m.edges, (e, i) => e.kind === 'works' || e.kind === 'dead' || truck && e.kind === 'alley' ? 0 : 1 + (m.slow.has(i) ? L.RUBBLE * (bike ? 2 : 1) : 0));
     const cost = m.costs[kind].slice(), d = new Int16Array(m.nodes.length).fill(FAR), one = m.one.size > 0; s.blocks.forEach(e => { if (cost[e]) cost[e] = truck ? cost[e] + smashLen(s, e) : 0; }); s.shut.forEach(e => { cost[e] = 0; });
     // adj: the streets out of each corner that this kind of unit may enter there
@@ -378,14 +405,14 @@
     const out = { d, cost, adj, goal, next: new Array(m.nodes.length), ways: new Map() }; if (m.fields.size > 20000) m.fields.clear(); m.fields.set(key, out); return out;
   }
   /** Steps a truck needs to open the roadblock on street e: longer when it is a gate of steel. */
-  const smashLen = (s, e) => mapOf(s).steel.has(e) ? LEVERS.STEEL : LEVERS.SMASH + LEVERS.PARKED * (s.sites.GARAGE || 0);
+  const smashLen = (s, e) => mapOf(s).steel.has(e) ? LEVERS.STEEL : LEVERS.SMASH + LEVERS.PARKED * (s.sites.GARAGE || 0) + (s.lk ? (lineOn(s, 'W_FOREMAN', e) ? LN.W_FOREMAN : 0) + (lineOn(s, 'FORT', e) ? LN.FORT : 0) : 0);
   const flatNext = (m, F, n) => { let b = F.next[n]; if (b !== undefined) return b; b = null; let v = FAR; if (n !== F.goal) for (const l of F.adj[n]) { const q = F.cost[l.e]; if (q && F.d[l.to] + q < v) { v = F.d[l.to] + q; b = l; } } F.next[n] = b; return b; };
   /** next(n, t): the street taken from corner n, t blocks of walking from now (a bike walks 2 a step), or null to wait. at(n, t): the blocks left, waits counted. */
   function planner(s, c) {
     const m = mapOf(s), F = field(s, c), d = F.d, cost = F.cost, cn = s.closedN, ce = s.closedE, v2 = speed(c); let T = 0; for (const k in cn) if (cn[k] > T) T = cn[k]; for (const k in ce) if (ce[k] > T) T = ce[k]; T *= v2;
     if (!T) return { at: n => d[n], next: n => flatNext(m, F, n) };
     const memo = new Int32Array(m.nodes.length * (T + 1)), open = (l, t) => { if (!cost[l.e]) return false; const k = v2 === 2 ? t >> 1 : t; return !((ce[l.e] || 0) > k) && !((cn[l.to] || 0) > k); };
-    const look = (n, t) => { if (t >= T || n === F.goal) return d[n]; const k = n * T + t, seen = memo[k]; if (seen) return seen - 1; let v = look(n, t + 1) + 1; for (const l of F.adj[n]) if (open(l, t)) { const q = cost[l.e], w = q + look(l.to, t + q); if (w < v) v = w; } memo[k] = v + 1; return v; };
+    const look = (n, t) => { if (t >= T || n === F.goal) return d[n]; const k = n * T + t, seen = memo[k]; if (seen) return seen - 1; let v = FAR + T; const f = flatNext(m, F, n), dn = d[n]; if (f && open(f, t)) v = cost[f.e] + look(f.to, t + cost[f.e]); if (v > dn) { for (const l of F.adj[n]) if (l !== f && cost[l.e] + d[l.to] < v && open(l, t)) { const q = cost[l.e], w = q + look(l.to, t + q); if (w < v) v = w; } if (dn + 1 < v) v = Math.min(v, look(n, t + 1) + 1); } memo[k] = v + 1; return v; }; // nobody is quicker than with nothing shut, d: a way that cannot beat the best so far is not looked at
     return {
       at: (n, t) => look(n, t || 0),
       // of equally quick ways: walk on along the usual one, then wait, then go round
@@ -448,7 +475,7 @@
     for (const g of go) { const u = g[0]; if (g[3] || u.back || u.hold || u.n === g[2] || inDark(s, u.n)) continue; const q = s.traps.filter(x => x.n === u.n && !x.cool); if (!q.length) continue; if (u.kind === 'SCOUT') { if (!q[0].found) { s.traps = s.traps.map(x => q.includes(x) ? Object.assign({}, x, { found: true }) : x); u.cut = LEVERS.CUT; if (ev) ev.push({ type: 'found', n: u.n, kinds: q.map(x => x.kind) }); } } }
     if (broken.length) { s.blocks = s.blocks.filter(x => !broken.includes(x)); /* open for all: whoever else was at it walks on */ s.units.forEach(u => { if (u.smash && !u.smash.climb && broken.includes(u.smash.e)) u.smash = null; }); if (ev) broken.forEach(e => ev.push({ type: 'smashed', e })); }
     if (anyIn(s.closedN)) s.closedN = tick(s.closedN); if (anyIn(s.closedE)) s.closedE = tick(s.closedE);
-    if (s.dark.length) s.dark = s.dark.map(z => Object.assign({}, z, { age: z.age + 1 })).filter(z => z.age < z.len); const less = l => l.map(z => Object.assign({}, z, { len: z.len - 1 })).filter(z => z.len > 0); if (s.doors.length) s.doors = less(s.doors); if (s.fires.length) s.fires = less(s.fires); if (s.jams.length) s.jams = less(s.jams); if (s.sticky.length) s.sticky = less(s.sticky);
+    if (s.dark.length) { const all = s.dark.map(z => Object.assign({}, z, { age: z.age + 1 })); s.dark = all.filter(z => z.age < z.len); if (s.lines && s.lines.OVERRIDE && s.dark.length < all.length) s.units.forEach(u => { if (!u.out && u.n >= 0 && !u.back && !inPlace(m, u) && lineAt(s, 'OVERRIDE', u.n) && !inDark(s, u.n) && all.some(z => z.age >= z.len && z.area.includes(u.n))) stick(s, u, LN.OVERRIDE, ''); }); } const less = l => l.map(z => Object.assign({}, z, { len: z.len - 1 })).filter(z => z.len > 0); if (s.doors.length) s.doors = less(s.doors); if (s.fires.length) s.fires = less(s.fires); if (s.jams.length) s.jams = less(s.jams); if (s.sticky.length) s.sticky = less(s.sticky);
     if (s.foams.some(z => z.len)) s.foams = s.foams.map(z => z.len ? Object.assign({}, z, { len: z.len - 1 }) : z); if (s.load > 0) s.load--;
     if (cooling(s)) s.traps = s.traps.map(x => x.cool ? Object.assign({}, x, { cool: x.cool - 1 }) : x);
     boom.forEach(b => { const t = s.traps.find(x => x.n === b.n && !x.cool && !x.wired && !x.boom); if (!t || !cast(s, t, num(s, 'BOOMERANG', 'x')).list.length) return; s.traps = s.traps.map(x => x === t ? Object.assign({}, x, { boom: true }) : x); const hit = spring(s, { trap: b.n }, { keep: true, x: num(s, 'BOOMERANG', 'x') }); happened(s, 'BOOMERANG', b.run, { n: b.n }, hit.map(i => s.units[i]), { trap: t.kind }); });
@@ -470,7 +497,7 @@
     s.goals.forEach((g, i) => {
       if (g.fell || !s.units.some(u => !u.out && u.n === g.n && !u.back)) return; s.goals = s.goals.map(q => q === g ? Object.assign({}, g, { fell: s.t }) : q); const us = s.units.filter(u => !u.out && u.to === g.n); us.forEach(u => { u.to = undefined; if (u.smash) u.smash = null; u.over = -1; });
       const was = s.sites, now = s.sites = staffedSites(s), less = k => (was[k] || 0) > (now[k] || 0), L = LEVERS; if (less('FREIGHT')) s.yard = Math.min(s.yard, L.FREIGHT * (now.FREIGHT || 0)); if (less('MARKET')) s.market = Math.min(s.market, L.MARKET * (now.MARKET || 0)); if (less('RADIO')) s.radio = now.RADIO ? Math.min(s.radio, L.RADIO * now.RADIO * (s.round + 1)) : 0;
-      const lost = unlaid(s, i), who = staffed(s, g.d); if (KINDS.some(k => lost[k])) { s.kit = Object.assign({}, s.kit); KINDS.forEach(k => { s.kit[k] -= lost[k] || 0; }); s.stock = Object.assign({}, s.stock, { traps: s.stock.traps - KINDS.reduce((v, k) => v + (lost[k] || 0), 0) }); s.own = s.own.map((o, j) => j === i ? Object.fromEntries(KINDS.map(k => [k, 0])) : o); s.bag = s.bag.filter(q => q.from !== i); }
+      const lost = unlaid(s, i), who = staffed(s, g.d); if (KINDS.some(k => lost[k])) { s.kit = Object.assign({}, s.kit); KINDS.forEach(k => { s.kit[k] -= lost[k] || 0; }); s.stock = Object.assign({}, s.stock, { traps: s.stock.traps - KINDS.reduce((v, k) => v + (lost[k] || 0), 0) }); s.own = s.own.map((o, j) => j === i ? Object.fromEntries(KINDS.map(k => [k, 0])) : o); s.bag = s.bag.filter(q => q.from !== i); } if (s.talents) { s.gifts = s.gifts.filter(x => s.at[x.who] !== g.d); relines(s); }
       if (!s.who) s.who = who; if (ev) ev.push({ type: 'fell', i, n: g.n, us: us.filter(u => u.n >= 0).map(u => u.id), who, lost });
     });
   }
@@ -542,7 +569,7 @@
 
   // ---- moves; each returns '' when done, or the reason why not ----
   /** Evidence: more every raid and more in a HARD one, and PER_CORP for every block they walk before your border. So a block on their way that is yours leaves that much less to burn. */
-  const evidence = s => s.goals ? LEVERS.LAST.EVIDENCE + LEVERS.PER_CORP * s.streets.out : LEVERS.EVIDENCE[s.raid] + (s.hard ? LEVERS.HARD_EVIDENCE[s.raid] : 0) + LEVERS.PER_CORP * s.streets.out;
+  const evidence = s => s.goals ? LEVERS.LAST.EVIDENCE + LEVERS.PER_CORP * s.streets.out + s.more : s.more + LEVERS.EVIDENCE[s.raid] + (s.hard ? LEVERS.HARD_EVIDENCE[s.raid] : 0) + LEVERS.PER_CORP * s.streets.out;
   /** The most that may be left for each band, worst band first: [66%, 75%, 83%, 92% burned]. */
   const bandsOf = s => LEVERS.BANDS.map(b => Math.floor(s.start * (1 - b) + 1e-6));
   /** The band this much left falls in: 0 under 66% burned, 1 to 4, 5 all burned. */
@@ -562,7 +589,7 @@
     const ups = n => '+' + n + (n === 1 ? ' UPGRADE' : ' UPGRADES'), most = [0].concat(bandsOf(s).reverse(), s.start);
     return [{ from: 0, to: 0, share: 1 }].concat(most.slice(1).map((to, i) => ({ from: most[i], to, share: i < 4 ? LEVERS.BANDS[3 - i] : 0 }))).map(z => { const f = fate(s, z.to); return Object.assign(z, { cost: f.cost, band: f.band, say: [f.up ? ups(f.up) : '', f.leaves > 1 ? '+1 LASTING WORK' : '', f.back ? '+' + f.back + '% HEALTH' : '', f.drop ? 'UPGRADE LOST' : '', f.gone ? (s.who || 'HOLDER') + ' LOST' : ''].filter(x => x).join(', ') }); });
   }
-  const save = s => { s.undo.push({ own: s.own, bag: s.bag, bricks: s.bricks, brickAt: s.brickAt, blocks: s.blocks, traps: s.traps, stock: Object.assign({}, s.stock), kit: Object.assign({}, s.kit), placed: Object.assign({}, s.placed), outside: s.outside, radio: s.radio, gates: s.gates, twin: s.twin, wires: s.wires }); };
+  const save = s => { s.undo.push({ own: s.own, bag: s.bag, bricks: s.bricks, brickAt: s.brickAt, giftAt: s.giftAt, blocks: s.blocks, traps: s.traps, stock: Object.assign({}, s.stock), kit: Object.assign({}, s.kit), placed: Object.assign({}, s.placed), outside: s.outside, radio: s.radio, gifts: s.gifts, gates: s.gates, twin: s.twin, wires: s.wires }); };
   function undo(s) { const u = s.phase === 'plan' && s.undo.pop(); if (!u) return 'Nothing to take back.'; Object.assign(s, u); return ''; }
   /** Blocks of walking from the nearest unit on the map to every corner, as the streets stand: behind a roadblock is further away. */
   function walkFrom(s) {
@@ -571,59 +598,61 @@
   }
   const ahead = (s, n) => walkFrom(s)[n] >= LEVERS.AHEAD, late = d => (d < 1 ? 'A unit stands here' : 'A unit is 1 block away') + '. Pieces go at least ' + LEVERS.AHEAD + ' blocks of walking from every unit.';
   /** How many more pieces may go in the DMZ; a HACKER's extra one in the last raid only in the streets of these places. */
-  const room = (s, places) => LEVERS.OUTSIDE + (s.skill === 'HACKER' || s.goals && onDuty(s, 'HACKER', places).length ? LEVERS.SCAVENGE : 0) - s.outside;
+  const room = (s, places, ghost) => LEVERS.OUTSIDE + (ghost ? LN.W_GHOST : 0) + (s.skill === 'HACKER' || s.goals && onDuty(s, 'HACKER', places).length ? LEVERS.SCAVENGE : 0) - s.outside;
   /** Why nothing may go on ground of this kind, or ''. extra: places there that do not count. */
-  const noGround = (s, z, extra, places) => z === YOURS ? '' : z === CORP ? 'Corp ground. Pieces go on your own blocks or in the DMZ.' : room(s, places) < 1 && !extra ? 'No more in the DMZ: ' + (s.outside === 1 ? '1 piece' : s.outside + ' pieces') + ' a raid.' : '';
+  const noGround = (s, z, extra, places, ghost) => z === YOURS ? '' : z === CORP ? 'Corp ground. Pieces go on your own blocks or in the DMZ.' : room(s, places, ghost) < 1 && !extra ? 'No more in the DMZ: ' + (s.outside === 1 ? '1 piece' : s.outside + ' pieces') + ' a raid.' : '';
   /** How near to a unit a roadblock may go up: right at them when the MARKET throws it or with LAST MINUTE, while they walk. */
-  const nearest = s => s.phase === 'run' && (s.market > 0 || late1(s)) ? 0 : LEVERS.AHEAD;
+  const nearest = (s, e) => s.phase === 'run' && (s.market > 0 || late1(s) || lineOn(s, 'CQB', e)) ? 0 : LEVERS.AHEAD;
   /** Why a roadblock cannot stand on street e, whoever's ground it is, or ''. */
   function noBlock(s, e, near) {
-    const q = mapOf(s).edges[e]; if (!q) return 'No such street.'; if (q.kind === 'works') return 'This street is closed: nobody gets through.'; if (q.kind === 'dead') return 'This street is gone for good.'; if (s.shut.includes(e)) return 'The container shuts this street.'; if (mapOf(s).steel.has(e)) return 'Your STEEL GATE stands here.'; if (s.blocks.includes(e)) return 'There is a roadblock here.'; { const w = walkFrom(s), d = Math.min(w[q.a], w[q.b]); if (d < (near === undefined ? nearest(s) : near)) return late(d); }
+    const q = mapOf(s).edges[e]; if (!q) return 'No such street.'; if (q.kind === 'works') return 'This street is closed: nobody gets through.'; if (q.kind === 'dead') return 'This street is gone for good.'; if (s.shut.includes(e)) return 'The container shuts this street.'; if (mapOf(s).steel.has(e)) return 'Your STEEL GATE stands here.'; if (s.blocks.includes(e)) return 'There is a roadblock here.'; { const w = walkFrom(s), d = Math.min(w[q.a], w[q.b]); if (d < (near === undefined ? nearest(s, e) : near)) return late(d); }
     const was = s.blocks; s.blocks = was.concat(e).sort((a, b) => a - b); const u = sealed(s); s.blocks = was; return u ? u.kind === 'TRUCK' ? 'The truck would have no way through.' : 'That seals the map. They need one way through.' : '';
   }
   /** Why a new roadblock cannot go up on street e, whose ground it is counted in, or ''. */
-  const noNewBlock = (s, e, near) => { const m = mapOf(s); return noBlock(s, e, near) || (m.lane[e] === YOURS ? '' : noGround(s, m.lane[e], 0, s.goals ? placesAt(s, e) : null)); };
+  const noNewBlock = (s, e, near) => { const m = mapOf(s); return noBlock(s, e, near) || (m.lane[e] === YOURS ? '' : noGround(s, m.lane[e], 0, s.goals ? placesAt(s, e) : null, lineOn(s, 'W_GHOST', e))); };
   const LIVE = 'They walk. One held roadblock and one held trap a round can still go up.', late1 = s => s.power.includes('MINUTE');
   /** A SAPPER's own roadblock for street e in the last raid: the place whose it is, or -1. */
   function brickFor(s, e) { if (!s.goals || !s.bricks.some(n => n > 0)) return -1; const l = placesAt(s, e); return s.bricks.findIndex((n, i) => n > 0 && l.includes(now8(s, i))); }
   /** All roadblocks in hand, a SAPPER's own ones too. */
-  const blocksLeft = s => s.stock.blocks + s.bricks.reduce((a, b) => a + b, 0);
+  const blocksLeft = s => s.stock.blocks + s.bricks.reduce((a, b) => a + b, 0) + walls8(s);
+  /** QUICK DRAW and LONG SHOT: whether one more held piece may still go up this round, there. */
+  const quick8 = (s, e) => (s.live.quick || 0) < LN.QUICK && (e === undefined ? !!s.lines && !!s.lines.QUICK : lineOn(s, 'QUICK', e)), shot8 = (s, n) => (s.live.scope || 0) < LN.SCOPE && (n === undefined ? !!s.lines && !!s.lines.SCOPE : lineAt(s, 'SCOPE', n));
   /** Why no roadblock may be placed on street e for want of one, or ''. */
   function noneLeft(s, e) {
-    const run = s.phase === 'run'; if (run && s.market > 0) return ''; if (run && s.live.block && !late1(s)) return LIVE; if (!run && late1(s) && s.placed.blocks.length >= LEVERS.MINUTE) return 'LAST MINUTE: only ' + LEVERS.MINUTE + ' roadblocks while you plan. The rest while they walk.';
-    if (s.stock.blocks > 0 || e !== undefined && brickFor(s, e) >= 0) return ''; if (blocksLeft(s) > 0) return 'Only the SAPPER has a roadblock left, for the streets of the ' + placeName(s, now8(s, s.bricks.findIndex(n => n > 0))) + '.'; return run ? 'You held no roadblock back.' : 'No roadblock left. Click a new one to take it back.';
+    const run = s.phase === 'run'; if (run && s.market > 0) return ''; if (run && s.live.block && !late1(s) && !quick8(s, e)) return LIVE; if (!run && late1(s) && s.placed.blocks.length >= LEVERS.MINUTE) return 'LAST MINUTE: only ' + LEVERS.MINUTE + ' roadblocks while you plan. The rest while they walk.';
+    if (s.stock.blocks > 0 || e !== undefined && (brickFor(s, e) >= 0 || giftWall(s, e) >= 0)) return ''; if (walls8(s) > 0) return s.gifts.find(g => g.what === 'WALL').who + ' has a roadblock left, only for the streets round their post.'; if (blocksLeft(s) > 0) return 'Only the SAPPER has a roadblock left, for the streets of the ' + placeName(s, now8(s, s.bricks.findIndex(n => n > 0))) + '.'; return run ? 'You held no roadblock back.' : 'No roadblock left. Click a new one to take it back.';
   }
   /** What street e says to a new roadblock now: '' when it can go up. */
   const canBlock = (s, e) => noneLeft(s, e) || noNewBlock(s, e);
   /** A roadblock on street e: while you plan, or, once a round, one you held back while they walk. Again on a new one: take it back (planning only). */
   function block(s, e) {
     const run = s.phase === 'run', m = mapOf(s); if (s.phase !== 'plan' && !run) return 'Not now.'; const out = m.lane[e] !== YOURS;
-    if (s.blocks.includes(e) && !m.steel.has(e)) { if (run || !s.placed.blocks.includes(e)) return 'This one stays where it is.'; save(s); s.blocks = s.blocks.filter(x => x !== e); s.placed.blocks = s.placed.blocks.filter(x => x !== e); if (s.brickAt[e] !== undefined) { const i = s.brickAt[e]; s.bricks = s.bricks.map((n, j) => j === i ? n + 1 : n); s.brickAt = Object.assign({}, s.brickAt); delete s.brickAt[e]; } else s.stock.blocks++; if (out) s.outside--; return ''; }
-    const no = canBlock(s, e); if (no) return no; const stall = run && s.market > 0, name = stall ? 'the MARKET' : 'a held ROADBLOCK', told = opening(s, name, { piece: 'WALL', e }), pass = run ? passing(s, e) : null, close = run && !s.ghost ? almost(s, { wall: e, pass }) : null; if (stall) { s.thrown = s.thrown.concat(e); heldAt(s, e, LEVERS.THROWN); } else if (run) s.live.block = true; else save(s);
-    s.blocks = s.blocks.concat(e).sort((a, b) => a - b); s.placed.blocks = s.placed.blocks.concat(e); { const i = stall ? -1 : brickFor(s, e); if (stall) s.market--; else if (i >= 0) { s.bricks = s.bricks.map((n, j) => j === i ? n - 1 : n); s.brickAt = Object.assign({}, s.brickAt, { [e]: i }); } else s.stock.blocks--; } if (out) s.outside++;
-    if (run) { slam(s, e, pass, { wall: stall ? 'market' : 'held' }); told(close && close.say); } return '';
+    if (s.blocks.includes(e) && !m.steel.has(e)) { if (run || !s.placed.blocks.includes(e)) return 'This one stays where it is.'; save(s); s.blocks = s.blocks.filter(x => x !== e); s.placed.blocks = s.placed.blocks.filter(x => x !== e); if (s.brickAt[e] !== undefined) { const i = s.brickAt[e]; s.bricks = s.bricks.map((n, j) => j === i ? n + 1 : n); s.brickAt = Object.assign({}, s.brickAt); delete s.brickAt[e]; } else if (s.giftAt[e]) { s.gifts = s.gifts.concat(s.giftAt[e]); s.giftAt = Object.assign({}, s.giftAt); delete s.giftAt[e]; } else s.stock.blocks++; if (out) s.outside--; return ''; }
+    const no = canBlock(s, e); if (no) return no; const stall = run && s.market > 0, name = stall ? 'the MARKET' : 'a held ROADBLOCK', told = opening(s, name, { piece: 'WALL', e }), pass = run ? passing(s, e) : null, close = run && !s.ghost ? almost(s, { wall: e, pass }) : null; if (stall) { s.thrown = s.thrown.concat(e); heldAt(s, e, LEVERS.THROWN); } else if (run) { if (s.live.block && !late1(s)) s.live.quick = (s.live.quick || 0) + 1; s.live.block = true; } else save(s);
+    s.blocks = s.blocks.concat(e).sort((a, b) => a - b); s.placed.blocks = s.placed.blocks.concat(e); { const i = stall ? -1 : brickFor(s, e), g = stall ? -1 : giftWall(s, e); if (stall) s.market--; else if (g >= 0) { s.giftAt = Object.assign({}, s.giftAt, { [e]: s.gifts[g] }); s.gifts = s.gifts.filter((_, j) => j !== g); } else if (i >= 0) { s.bricks = s.bricks.map((n, j) => j === i ? n - 1 : n); s.brickAt = Object.assign({}, s.brickAt, { [e]: i }); } else s.stock.blocks--; } if (out) s.outside++;
+    if (run) { if (lineOn(s, 'CQB', e)) heldAt(s, e, LN.CQB); slam(s, e, pass, { wall: stall ? 'market' : 'held' }); told(close && close.say); } return '';
   }
   /** Whose trap t is and to which place of the last raid it belongs, as far as that is known. */
   const ownerOf = t => Object.assign({}, t.who ? { who: t.who } : {}, t.from !== undefined ? { from: t.from } : {});
   /** The trap on corner n, as a list. */
   const trapsAt = (s, n) => s.traps.filter(t => t.n === n);
   /** Why a new trap cannot go on corner n, whatever else stands there, or ''. */
-  const noTrap = (s, n) => { const m = mapOf(s); return !m.nodes[n] ? 'No such corner.' : n === m.exit && m.goals ? 'This is your HQ itself.' : isPlace(m, n) ? 'This is the site itself.' : !ahead(s, n) ? late(walkFrom(s)[n]) : m.zone[n] === YOURS ? '' : noGround(s, m.zone[n], s.sites.RADIO, s.goals ? [placeAt(s, n)] : null); };
+  const noTrap = (s, n) => { const m = mapOf(s); return !m.nodes[n] ? 'No such corner.' : n === m.exit && m.goals ? 'This is your HQ itself.' : isPlace(m, n) ? 'This is the site itself.' : !ahead(s, n) ? late(walkFrom(s)[n]) : m.zone[n] === YOURS ? '' : noGround(s, m.zone[n], s.sites.RADIO, s.goals ? [placeAt(s, n)] : null, lineAt(s, 'W_GHOST', n)); };
   /** Whether a trap of this kind on corner n would be one the RADIO MAST gives: in the DMZ, any kind your crew brings. */
-  const gifted = (s, n, kind) => s.radio > 0 && mapOf(s).zone[n] === DMZ && (s.kit[kind] > 0 || kindsOf(s.crew).includes(kind)), canSet = (s, n, kind) => kitAt(s, n, kind) > 0 || gifted(s, n, kind);
+  const gifted = (s, n, kind) => s.radio > 0 && mapOf(s).zone[n] === DMZ && (s.kit[kind] > 0 || kindsOf(s.crew).includes(kind)), canSet = (s, n, kind) => kitAt(s, n, kind) > 0 || giftTrap(s, n, kind) >= 0 || gifted(s, n, kind);
   /** Why no trap of this kind is left for corner n: in the last raid whose streets these are. */
   function noKit(s, n, kind) { if (!s.own || !(s.kit[kind] > 0)) return 'No ' + TRAP[kind].name + ' left.'; const i = placeAt(s, n), l = coverOf(s, i), at = i >= s.goals.length ? 'the HQ' : 'the ' + placeName(s, i); return l.length ? 'These are ' + l.join(' and ') + '\'s streets, round ' + at + ': no ' + TRAP[kind].name + ' left there.' : 'Nobody is at ' + at + ': no traps in its streets.'; }
   /** A trap of this kind on corner n: while you plan, or once a round one you held back. Again on a new one: take it back (planning only). */
   function trap(s, n, kind) {
     const run = s.phase === 'run', m = mapOf(s); if (s.phase !== 'plan' && !run) return 'Not now.'; const here = trapsAt(s, n), out = m.zone[n] !== YOURS;
     if (here.length) {
-      const old = here[0], i = s.placed.traps.findIndex(x => x.n === n); if (run || i < 0) return 'This one stays where it is.'; save(s); if (!old.free) { s.kit[old.kind]++; s.stock.traps++; if (old.who) s.bag = s.bag.concat(Object.assign({ kind: old.kind, who: old.who }, old.from !== undefined ? { from: old.from } : {})); if (old.from !== undefined) s.own = s.own.map((o, i) => i === old.from ? Object.assign({}, o, { [old.kind]: o[old.kind] + 1 }) : o); } s.traps = s.traps.filter(t => t !== old); if (old.twin) s.twin++; if (old.wired) s.wires++;
+      const old = here[0], i = s.placed.traps.findIndex(x => x.n === n); if (run || i < 0) return 'This one stays where it is.'; save(s); if (old.gift) s.gifts = s.gifts.concat(old.gift); if (!old.free && !old.gift) { s.kit[old.kind]++; s.stock.traps++; if (old.who) s.bag = s.bag.concat(Object.assign({ kind: old.kind, who: old.who }, old.from !== undefined ? { from: old.from } : {})); if (old.from !== undefined) s.own = s.own.map((o, i) => i === old.from ? Object.assign({}, o, { [old.kind]: o[old.kind] + 1 }) : o); } s.traps = s.traps.filter(t => t !== old); if (old.twin) s.twin++; if (old.wired) s.wires++;
       if (old.free) s.radio++; else if (out && !s.sites.RADIO) s.outside--; s.placed.traps = s.placed.traps.filter((_, j) => j !== i); return '';
     }
-    if (run && s.live.trap && !late1(s)) return LIVE; const free = gifted(s, n, kind);
-    if (s.stock.traps < 1 && !free) return run ? 'You held no trap back.' : 'No trap left to set. Click a new one to take it back.'; const no = noTrap(s, n); if (no) return no; if (!canSet(s, n, kind)) return TRAP[kind] ? noKit(s, n, kind) : 'Pick a trap first.'; if (run) s.live.trap = true; else save(s); const from = !free && s.own ? s.own.findIndex((o, i) => o[kind] > 0 && now8(s, i) === placeAt(s, n)) : -1;
-    const mine = free ? undefined : s.bag.find(q => q.kind === kind && (from < 0 ? q.from === undefined : q.from === from)); if (mine) s.bag = s.bag.filter(q => q !== mine);
-    s.traps = s.traps.concat(Object.assign({ n, kind, found: false, cool: 0 }, free ? { free: true } : {}, from >= 0 ? { from } : {}, mine ? { who: mine.who } : {})).sort(byCorner); if (from >= 0) s.own = s.own.map((o, i) => i === from ? Object.assign({}, o, { [kind]: o[kind] - 1 }) : o); s.placed.traps = s.placed.traps.concat({ n, kind }); if (free) s.radio--; else { s.kit[kind]--; s.stock.traps--; if (out && !s.sites.RADIO) s.outside++; } return '';
+    if (run && s.live.trap && !late1(s) && !shot8(s, n)) return LIVE; const free = gifted(s, n, kind), gi = free ? -1 : giftTrap(s, n, kind), gift = gi >= 0 ? s.gifts[gi] : null;
+    if (s.stock.traps < 1 && !free && !gift) return run ? 'You held no trap back.' : 'No trap left to set. Click a new one to take it back.'; const no = noTrap(s, n); if (no) return no; if (!canSet(s, n, kind)) return TRAP[kind] ? noKit(s, n, kind) : 'Pick a trap first.'; if (run) { if (s.live.trap && !late1(s)) s.live.scope = (s.live.scope || 0) + 1; s.live.trap = true; } else save(s); if (gift) s.gifts = s.gifts.filter(g => g !== gift); const from = !free && !gift && s.own ? s.own.findIndex((o, i) => o[kind] > 0 && now8(s, i) === placeAt(s, n)) : -1;
+    const mine = free || gift ? undefined : s.bag.find(q => q.kind === kind && (from < 0 ? q.from === undefined : q.from === from)); if (mine) s.bag = s.bag.filter(q => q !== mine);
+    s.traps = s.traps.concat(Object.assign({ n, kind, found: false, cool: 0 }, free ? { free: true } : {}, gift ? { gift, who: gift.who } : {}, from >= 0 ? { from } : {}, mine ? { who: mine.who } : {})).sort(byCorner); if (from >= 0) s.own = s.own.map((o, i) => i === from ? Object.assign({}, o, { [kind]: o[kind] - 1 }) : o); s.placed.traps = s.placed.traps.concat({ n, kind }); if (free) s.radio--; else { if (!gift) { s.kit[kind]--; s.stock.traps--; } if (out && !s.sites.RADIO) s.outside++; } return '';
   }
   /** DOUBLE UP: doubles the trap you placed on corner n this round, or takes that back while you plan. */
   function twin(s, n) {
@@ -667,15 +696,15 @@
   /** Why roadblock e cannot be moved now, wherever to, or ''. */
   function noMove(s, e) { if (s.phase !== 'run') return 'Roadblocks move only while they walk.'; if (!s.blocks.includes(e)) return 'No roadblock here.'; if (mapOf(s).steel.has(e)) return 'The STEEL GATE stays where it is.'; const l = movesLeft(s); if (l.free > 0 || l.own.some(q => placesAt(s, e).includes(q.i))) return ''; return l.own.length ? 'Only ' + l.own.map(q => q.who).join(' and ') + ' may move one more, in the streets of the ' + l.own.map(q => placeName(s, q.i)).join(' and ') + '.' : 'You have moved ' + s.moved + ' this round.'; }
   /** How many blocks a roadblock moves at most. */
-  const driveFar = s => s.power.includes('LOOSE') ? LEVERS.LOOSE_FAR : LEVERS.DRIVE_FAR;
+  const driveFar = (s, e) => (s.power.includes('LOOSE') ? LEVERS.LOOSE_FAR : LEVERS.DRIVE_FAR) + (e !== undefined && lineOn(s, 'RANGEFINDER', e) ? LN.RANGEFINDER : 0);
   /** How many blocks street b is from street a: 1 when they meet. */
   const apart = (s, a, b) => { const m = mapOf(s), p = m.edges[a], q = m.edges[b], h = m.hop(p.a), k = m.hop(p.b); return 1 + Math.min(h[q.a], h[q.b], k[q.a], k[q.b]); };
   /** Whoever stands at an end of street e is held n steps. */
   function heldAt(s, e, n) { const q = mapOf(s).edges[e]; onMap(s).forEach(u => { if ((u.n === q.a || u.n === q.b) && !u.back) stick(s, u, n, ''); }); }
   /** Puts roadblock e on street to, while they walk; as far from them as any other. */
   function drive(s, e, to) {
-    const most = drives(s); if (s.phase !== 'run' || !most) return 'Roadblocks move only while they walk.'; if (s.moved >= most) return 'You have moved ' + most + ' this round.'; const own = gunnerFor(s, e, to); if (s.goals && !own && s.moved - s.gunned.length >= most - LEVERS.GUNNER_DRIVES * onDuty(s, 'GUNNER').length) return movesLeft(s).own.length ? 'Only ' + movesLeft(s).own.map(q => q.who).join(' and ') + ' may move one more, in the streets of the ' + movesLeft(s).own.map(q => placeName(s, q.i)).join(' and ') + '.' : 'You have moved ' + s.moved + ' this round.'; if (!s.blocks.includes(e)) return 'No roadblock here.'; if (mapOf(s).steel.has(e)) return 'The STEEL GATE stays where it is.'; if (s.blocks.includes(to)) return 'There is a roadblock here.'; if (!mapOf(s).edges[to]) return 'No such street.'; if (apart(s, e, to) > driveFar(s)) return 'Too far: a roadblock moves ' + driveFar(s) + ' blocks at most.';
-    const was = s.blocks, out = mapOf(s).lane[e] !== YOURS && s.outside > 0 ? 1 : 0, told = opening(s, 'a moved ROADBLOCK', { piece: 'WALL', e: to }); s.blocks = was.filter(x => x !== e); s.outside -= out; const H = s.power.includes('LOOSE') ? atRank(LEVERS.LOOSE_HOLD, rank(s, 'LOOSE')) : 0, no = noNewBlock(s, to, H ? 0 : undefined); if (no) { s.blocks = was; s.outside += out; return no; } const pass = passing(s, to); s.blocks = s.blocks.concat(to).sort((a, b) => a - b); s.units.forEach(u => { if (u.smash && u.smash.e === e) u.smash = null; }); if (mapOf(s).lane[to] !== YOURS) s.outside++; s.moved++; if (own) s.gunned = s.gunned.concat(own); if (H) heldAt(s, to, H);
+    const most = drives(s); if (s.phase !== 'run' || !most) return 'Roadblocks move only while they walk.'; if (s.moved >= most) return 'You have moved ' + most + ' this round.'; const own = gunnerFor(s, e, to); if (s.goals && !own && s.moved - s.gunned.length >= most - LEVERS.GUNNER_DRIVES * onDuty(s, 'GUNNER').length) return movesLeft(s).own.length ? 'Only ' + movesLeft(s).own.map(q => q.who).join(' and ') + ' may move one more, in the streets of the ' + movesLeft(s).own.map(q => placeName(s, q.i)).join(' and ') + '.' : 'You have moved ' + s.moved + ' this round.'; if (!s.blocks.includes(e)) return 'No roadblock here.'; if (mapOf(s).steel.has(e)) return 'The STEEL GATE stays where it is.'; if (s.blocks.includes(to)) return 'There is a roadblock here.'; if (!mapOf(s).edges[to]) return 'No such street.'; if (apart(s, e, to) > driveFar(s, e)) return 'Too far: a roadblock moves ' + driveFar(s, e) + ' blocks at most.';
+    const was = s.blocks, out = mapOf(s).lane[e] !== YOURS && s.outside > 0 ? 1 : 0, told = opening(s, 'a moved ROADBLOCK', { piece: 'WALL', e: to }); s.blocks = was.filter(x => x !== e); s.outside -= out; const H = s.power.includes('LOOSE') ? atRank(LEVERS.LOOSE_HOLD, rank(s, 'LOOSE')) : 0, no = noNewBlock(s, to, H ? 0 : undefined); if (no) { s.blocks = was; s.outside += out; return no; } const pass = passing(s, to); s.blocks = s.blocks.concat(to).sort((a, b) => a - b); s.units.forEach(u => { if (u.smash && u.smash.e === e) u.smash = null; }); if (mapOf(s).lane[to] !== YOURS) s.outside++; s.moved++; if (own) s.gunned = s.gunned.concat(own); if (H) heldAt(s, to, H); if (lineOn(s, 'CQB', to)) heldAt(s, to, LN.CQB);
     slam(s, to, pass, { wall: 'moved' }); told(); return '';
   }
   /** Whether a sprung trap could be made ready again now: a FIXER who holds the site, once a raid. */
@@ -713,6 +742,7 @@
     if (barred(s, kind)) return;
     us.forEach(u => { u.got = (u.got || NONE).concat(kind + id); });
     if (s.combo) { const i = s.combo.findIndex(c => c.kind === kind && c.id === id), ids = us.map(u => u.id); if (i < 0) s.combo = s.combo.concat(Object.assign({ kind, id, step: s.steps, round: s.round, us: ids }, where, more)); else { const c = s.combo[i]; s.combo = s.combo.map((q, j) => j === i ? Object.assign({}, c, { us: c.us.concat(ids.filter(x => !c.us.includes(x))) }, more && more.len ? { len: Math.max(c.len || 0, more.len) } : {}) : q); } }
+    if (s.lines && COMBO[kind].effect === 'OUT' && us.some(u => lineAt(s, 'COMBO', u.n))) { s.stock = Object.assign({}, s.stock, { blocks: s.stock.blocks + LN.COMBO }); }
     const f = COMBO[kind].fam; if (rank(s, f) >= LEVERS.RANKS && !s.paid.includes(f)) giveBack(s, f, id);
   }
   /** A trap comes back to the hand, to whoever brought it. */
@@ -750,8 +780,11 @@
   /**
    * What trap t would do to whom if it sprang now, the one place that says it: {a: its corners, L: its length, list: [{u, v: held or back so long, out, k: the combo that changes it, via: the combo that reaches it}], b: a fire, d: a blackout}. Only those it changes something for. times: how much longer (BOOMERANG).
    */
-  function cast(s, t, more) {
-    const a = reach(s, t), L = lasts(s, t) * (more || 1), kind = t.kind, m = mapOf(s), o = { a, L, list: [], b: null, d: null }, all = onMap(s), put = (u, v, k, via, out) => o.list.push({ u, v, k: k && barred(s, k) ? null : k, via, out: !!out }); if (!all.length && kind !== 'FIRE' && kind !== 'DARK') return o; const W = kind === 'DARK' || kind === 'FIRE' ? NONE : wider(s, t, a), by = u => a.includes(u.n) ? null : W.find(w => w.at.includes(u.n)), scout = all.find(u => busy(s, t, u));
+  function cast(s, t, more) { const o = cast8(s, t, more); if (s.lines && (t.kind === 'JAM' && !doorLike(s, 'JAM') || t.kind === 'FOAM' || t.kind === 'FIRE') && lineAt(s, 'RESON', t.n)) { const l = o.list.filter(q => !q.out && q.v); if (l.length >= LN.RESON_US) l.forEach(q => { q.v += LN.RESON; }); } return o; }
+  /** What lines add for unit u alone: EXECUTIONER on what a named combo holds, AP ROUNDS on a truck in a JAM. */
+  const longer = (s, t, u, k, via) => t.kind === 'ORDERS' || t.kind === 'DARK' || t.kind === 'JAM' && doorLike(s, 'JAM') ? 0 : ((k && !barred(s, k) && isNamed(k) || via && isNamed(via)) && lineAt(s, 'EXEC', u.n) ? LN.EXEC : 0) + (t.kind === 'JAM' && u.kind === 'TRUCK' && lineAt(s, 'AP', u.n) ? LN.AP : 0);
+  function cast8(s, t, more) {
+    const a = reach(s, t), L = lasts(s, t) * (more || 1), kind = t.kind, m = mapOf(s), o = { a, L, list: [], b: null, d: null }, all = onMap(s), put = (u, v, k, via, out) => o.list.push({ u, v: v && s.lines ? v + longer(s, t, u, k, via) : v, k: k && barred(s, k) ? null : k, via, out: !!out }); if (!all.length && kind !== 'FIRE' && kind !== 'DARK') return o; const W = kind === 'DARK' || kind === 'FIRE' ? NONE : wider(s, t, a), by = u => a.includes(u.n) ? null : W.find(w => w.at.includes(u.n)), scout = all.find(u => busy(s, t, u));
     if (kind === 'FIRE') { const b = o.b = burns(s, t, a, L), walls = b.walls; all.forEach(u => { if (u === scout) return put(u, 0, 'BUSY', null, true); if (u.kind === 'TRUCK' && u.smash && !u.smash.climb && !barred(s, 'BACKFIRE') && walls.includes(u.smash.e)) return put(u, 0, 'BACKFIRE', null, true); if (b.pools.length && b.area.includes(u.n) && u.hold < b.len) put(u, b.len, 'WILDFIRE', null); }); return o; }
     if (kind === 'DARK') { const d = o.d = darkness(s, t, a, L), grid = m.jam.size && a.some(n => m.jam.has(n)) && !s.dark.some(z => z.area.some(n => m.jam.has(n))); all.forEach(u => { if (u === scout) put(u, 0, 'BUSY', null, true); else if (grid && u.jam > 0) put(u, u.jam + G.LEVERS.GRID_SLOW * (num(s, 'SIGNALS', 'x') - 1), 'SIGNALS', null); else if (d.area.includes(u.n) && (u.kind === 'TRUCK' || darker(s, u.n, d, d.len))) put(u, 0, null, null); }); return o; }
     const on = all.filter(u => a.includes(u.n) || W.length > 0 && by(u)), goes = kind === 'ORDERS' || doorLike(s, kind) ? movable(s, on, kind === 'ORDERS') : null;
@@ -782,14 +815,15 @@
   /** A roadblock has gone up on street e while they walk; pass: who was about to go through. SPILL first, then SLAMMED SHUT for the rest; and BOXED IN behind a container. */
   function slam(s, e, pass, x) {
     const id = began(s, x), bikes = pass.filter(q => q.u.kind === 'BIKE').map(q => q.u), done = [];
-    if (bikes.length) { const n = num(s, 'SPILL', 'n'), b = num(s, 'SPILL', 'b'), hit = bikes.filter(u => stick(s, u, n, '')), rest = pass.filter(q => !bikes.includes(q.u) && bikes.some(k => q.r.slice(0, 3).includes(k.n))).map(q => q.u).filter(u => stick(s, u, b, '')); done.push(...bikes, ...rest); if (hit.length) happened(s, 'SPILL', id, { e }, hit.concat(rest), { len: n }); }
+    if (bikes.length) { const n = num(s, 'SPILL', 'n'), b = num(s, 'SPILL', 'b'), hit = bikes.filter(u => stick(s, u, n + execAt(s, u), '')), rest = pass.filter(q => !bikes.includes(q.u) && bikes.some(k => q.r.slice(0, 3).includes(k.n))).map(q => q.u).filter(u => stick(s, u, b + execAt(s, u), '')); done.push(...bikes, ...rest); if (hit.length) happened(s, 'SPILL', id, { e }, hit.concat(rest), { len: n }); }
     if (pass.length >= LEVERS.SLAM) { const n = num(s, 'SLAMMED', 'n'), us = pass.map(q => q.u).filter(u => !done.includes(u) && stick(s, u, n, '')); if (us.length) happened(s, 'SLAMMED', id, { e }, us, { len: n }); }
     s.shut.forEach(c => boxIn(s, c, e, id));
   }
   /** RADIO SILENCE: a free commander stands in the dark and somebody near would have heard it. Once for each BLACKOUT. */
   function silence(s) { if (barred(s, 'SILENCE')) return; s.dark.forEach(z => { if (z.mute) return; const c = s.units.find(u => u.kind === 'COMMANDER' && free(u) && z.area.includes(u.n)); if (!c) return; const h = mapOf(s).hop(c.n); if (!s.units.some(u => u !== c && !u.out && u.n >= 0 && h[u.n] <= LEVERS.COMMAND)) return; s.dark = s.dark.map(q => q === z || q.id === z.id ? Object.assign({}, q, { mute: true, len: q.len + num(s, 'SILENCE', 'n') }) : q); happened(s, 'SILENCE', z.id, { n: c.n }, [c], { len: z.len - z.age }); }); }
   /** Those beside somebody taken out by combo k are stuck, at the ranks where it says so. */
-  function splash(s, k, outs) { const n = num(s, k, 'n'); if (!n || !outs.length) return; const h = outs.map(u => mapOf(s).hop(u.n)); onMap(s).forEach(u => { if (!u.back && h.some(d => d[u.n] <= 1)) stick(s, u, n + (k === 'WIPEOUT' ? u.hold : 0), 'FOAM'); }); }
+  function splash(s, k, outs) { const n = num(s, k, 'n'); if (!n || !outs.length) return; const h = outs.map(u => mapOf(s).hop(u.n)); onMap(s).forEach(u => { if (!u.back && h.some(d => d[u.n] <= 1)) stick(s, u, n + (k === 'WIPEOUT' ? u.hold : 0) + (isNamed(k) ? execAt(s, u) : 0), 'FOAM'); }); }
+  const execAt = (s, u) => lineAt(s, 'EXEC', u.n) ? LN.EXEC : 0;
   /** Before a roadblock or gate moves while they walk: returns what to call when it has, which notes what that bought, in s.said for the page. */
   function opening(s, name, piece) {
     if (s.phase !== 'run' || s.ghost) return () => {}; const n9 = s.springs; const n0 = s.combo ? s.combo.length : 0, a0 = arrivals(s), p0 = prospect(s), us = live(s); return close => {
@@ -824,7 +858,9 @@
     const c = copy(s), got = new Set(), hit = (from, to) => street === undefined ? at.includes(to) : ends.includes(from) && ends.includes(to) && from !== to;
     for (let k = 0; k < len; k++) { const was = c.units.map(u => ({ tr: u.trail, back: u.back > 0 })); advance(c); near.forEach(u => { const q = c.units[u.id], w = was[u.id]; if (got.has(u.id) || q.out || q.trail === w.tr) return; if (stand) { if (at.includes(q.n) && !inPlace(m, q)) got.add(u.id); return; } if (w.back) { for (let t = w.tr; t && t !== q.trail; t = t.p) if (t.p && hit(t.n, t.p.n)) got.add(u.id); } else for (let t = q.trail; t && t !== w.tr; t = t.p) if (hit(t.p ? t.p.n : -1, t.n)) got.add(u.id); }); } return near.filter(u => got.has(u.id));
   }
-  const reach = (s, t) => area(mapOf(s), t.n, t.kind === 'DARK' && s.power.includes('NIGHT') ? LEVERS.NIGHT_REACH : t.kind === 'FIRE' && s.power.includes('BONFIRE') ? LEVERS.BONFIRE : LEVERS.REACHES[t.kind] + (t.twin && t.kind === 'JAM' ? 1 : 0)), lasts = (s, t) => trapLen(s, t.kind, t.twin);
+  const reach = (s, t) => area(mapOf(s), t.n, t.kind === 'DARK' && s.power.includes('NIGHT') ? LEVERS.NIGHT_REACH : t.kind === 'FIRE' && s.power.includes('BONFIRE') ? LEVERS.BONFIRE : LEVERS.REACHES[t.kind] + (t.twin && t.kind === 'JAM' ? 1 : 0) + (t.kind === 'FOAM' && !s.foamed && lineAt(s, 'PIERCE', t.n) ? LN.PIERCE : 0)), lasts = (s, t) => { const v = trapLen(s, t.kind, t.twin); return s.lines ? t.kind === 'ORDERS' ? Math.min(LEVERS.THROW, v + lineLen(s, t)) : v + lineLen(s, t) : v; };
+  /** What lines add to how long, or how far back, a trap works. */
+  const lineLen = (s, t) => t.kind === 'FIRE' ? lineAt(s, 'SHRAPNEL', t.n) ? LN.SHRAPNEL : 0 : t.kind === 'JAM' ? lineAt(s, 'W_DEADSHOT', t.n) ? LN.W_DEADSHOT : 0 : t.kind === 'ORDERS' ? lineAt(s, 'SWARMTAC', t.n) ? LN.SWARMTAC : 0 : t.kind === 'DARK' && lineAt(s, 'STATIC', t.n) ? LN.STATIC : 0;
   /** Whether a JAM turns people back (REVOLVING DOOR). */
   const doorLike = (s, kind) => kind === 'JAM' && s.power.includes('DOOR');
   /** Whether a trap works on those who walk in later. */
@@ -887,7 +923,7 @@
       const f = m.features[x.feature], e = f.edges[0]; s.could = true; s.used.push(f.i); if (f.type !== 'BRIDGE') { s.dropped++; return dropOn(s, e, undefined, began(s, { box: true })); }
       const id = began(s, { bridge: f.i }), b = raising(s, e); s.closedE = shutFor(s.closedE, f.edges, b.len); if (b.ran.length) { happened(s, 'CUTOFF', id, { e }, b.ran, { len: b.len, bridge: true }); b.ran.forEach(u => { u.ran = u.ran.filter(q => q !== e); }); } if (s.sites.HARBOR) { s.load = Math.max(s.load, b.len); happened(s, 'LOADING', id, { e }, [], { len: num(s, 'LOADING', 'n'), up: b.len }); } return hit;
     }
-    const t = s.traps.find(q => q.n === x.trap && !q.cool); if (!t) return hit; s.could = true; const o = how || {}, c = cast(s, t, o.x), a = c.a, L = c.L, id = began(s, Object.assign({ trap: t.n, kind: t.kind }, t.twin ? { twin: true } : {}, ownerOf(t))), door = doorLike(s, t.kind);
+    const t = s.traps.find(q => q.n === x.trap && !q.cool); if (!t) return hit; s.could = true; const o = how || {}, c = cast(s, t, o.x); if (t.kind === 'FOAM') s.foamed = true; const a = c.a, L = c.L, id = began(s, Object.assign({ trap: t.n, kind: t.kind }, t.twin ? { twin: true } : {}, ownerOf(t))), door = doorLike(s, t.kind);
     if (t.wired) s.traps = s.traps.map(q => q === t ? Object.assign({}, q, { cool: atRank(LEVERS.COOL, rank(s, 'WIRES')), found: false, sprung: true }) : q); else if (!o.keep) { s.traps = s.traps.filter(q => q !== t); s.fired.push(Object.assign({ n: t.n, kind: t.kind, id }, t.twin ? { twin: true } : {}, ownerOf(t))); }
     s.units.forEach(u => { if (u.n === x.trap) u.cut = 0; }); const by = {}, via = {}; c.list.forEach(q => { add(q.u); if (q.k) (by[q.k] = by[q.k] || []).push(q); if (q.via) (via[q.via] = via[q.via] || []).push(q); }); const at = { n: t.n }, us = l => l.map(q => q.u), most = l => Math.max(...l.map(q => q.v)), back = t.kind === 'ORDERS' || door;
     // what happens to each of them
@@ -918,7 +954,7 @@
   /** The answer when they stand at the site: yes burns more at once and loses the operative for good. At a place of the last raid that has fallen the raid goes on after it; what that brings is in s.late. */
   function stay(s, yes) {
     if (s.phase !== 'stay') return 'Not now.'; if (s.asks.length) {
-      const a = s.asks[0], q = s.crew.find(x => x.sign === a.who); s.asks = s.asks.slice(1); s.late = []; if (yes && q) { s.left = s.left.concat({ sign: q.sign, kind: q.kind, i: a.i }); s.bricks = s.bricks.map((n, i) => i === a.i ? 0 : n); s.crew = s.crew.filter(x => x !== q); if (s.who === q.sign) s.who = coverOf(s, s.goals.length)[0] || null; s.ev = Math.max(0, s.ev - stayBurns(s)); if (!s.ev) { s.asks = []; over(s); return ''; } }
+      const a = s.asks[0], q = s.crew.find(x => x.sign === a.who); s.asks = s.asks.slice(1); s.late = []; if (yes && q) { s.left = s.left.concat({ sign: q.sign, kind: q.kind, i: a.i }); s.bricks = s.bricks.map((n, i) => i === a.i ? 0 : n); s.crew = s.crew.filter(x => x !== q); if (s.who === q.sign) s.who = coverOf(s, s.goals.length)[0] || null; if (s.talents) { s.gifts = s.gifts.filter(x => x.who !== q.sign); relines(s); } s.ev = Math.max(0, s.ev - stayBurns(s)); if (!s.ev) { s.asks = []; over(s); return ''; } }
       if (!s.asks.length) { s.phase = 'run'; onwards(s, s.late, s.was); } return '';
     } if (yes) s.ev = Math.max(0, s.ev - stayBurns(s)); over(s, !!yes); return ''; }
   const named = (s, x) => x.yard !== undefined ? 'FREIGHT YARD CONTAINER' : x.feature !== undefined ? mapOf(s).features[x.feature].type === 'BRIDGE' ? 'RAISED BRIDGE' : 'CONTAINER' : trapsAt(s, x.trap).map(t => TRAP[t.kind].name).join(' and ');
@@ -1134,7 +1170,7 @@
     const left = watch(s).filter(w => { if (why(s, w.x)) return false; const q = copy(s); spring(q, w.x); return lasts4(q) > e0; }).map(w => named(s, w.x)); if (!s.sacrificed && s.cards.some(k => { const q = copy(s); q.ghost = true; return k === 'OVERCLOCK' || !sacrifice(q, k).err && lasts4(q) > e0; })) left.push('a card');
     return left.length ? { u: s.units.find(q => q.id === u.id), left } : null;
   }
-  const handBlock = s => s.market > 0 || blocksLeft(s) > 0 && (!s.live.block || late1(s)), handTrap = s => s.stock.traps > 0 && (!s.live.trap || late1(s));
+  const handBlock = s => s.market > 0 || blocksLeft(s) > 0 && (!s.live.block || late1(s) || quick8(s)), handTrap = s => s.stock.traps + traps8(s) > 0 && (!s.live.trap || late1(s) || shot8(s));
   /** What you held back and can still place this round, in words. */
   const inHand = s => [handBlock(s) ? 'a roadblock' : '', handTrap(s) ? 'a trap' : ''].filter(x => x).join(' and ');
   /** The traps a scout has cut after the next step. */
@@ -1193,9 +1229,11 @@
    * A campaign: {held: districts you hold, open: sites lost clean, contested ground now, crew: operatives [{sign, kind}], standing: pieces on ground you kept, lasting: your works [{kind, e | n, from, all, tale: {raid, name: the play it was}}], next: the district raided next, hard: what the netrun drew,
    * base: the streets of the next raid, start: the corp district they come from, runs: the netruns on offer, best: the plays of the raid just played, plays: those on offer now, each with at: a place for it, build: the kinds of work they leave}. It opens with a first upgrade. jump: start at raid 3, as if two raids and two netruns were behind you; 'last': at the map before the last raid (toLast). The same seed always gives the same streets.
    */
+  /** The joined campaign goes on differently after a raid, a pick and a play kept: it sets c.shape and these. c.shape: {choice: upgrades to choose from, builds: best plays more, scorch: lost ground stays DMZ}. */
+  const HOOK = { next: null, picked: null, left: null };
   function newCampaign(seed, jump) {
     const c = { seed, raid: 0, power: [], gone: [], hq: LEVERS.HQ, held: G.worldOf(seed).start.slice(), open: [], crew: drawCrew(seed), signs: LEVERS.CREW, hard: false, base: null, start: -1, standing: { blocks: [], traps: [] }, lasting: [], results: [], pair: null, gains: LEVERS.FIRST_PICKS, best: [], plays: [], build: [], noPlay: false, made: !!jump, builds: 0, worksPaid: 0, dealt: 0, offer: [], runs: [], next: -1, hit: [], combos: [], met: [], phase: 'gain', s: null }; c.next = targetOf(c);
-    if (jump && jump !== 'last') { for (let k = 0; k < 2; k++) { c.hit.push(c.next); c.held = c.held.filter(d => d !== c.next); c.raid++; c.next = targetOf(c); offerRuns(c); if (k < 1) { payRuns(c); take(c, c.runs.find(q => q.power) || c.runs[0], false); } } c.base = null; c.gains = LEVERS.JUMP_PICKS; c.worksPaid = LEVERS.JUMP_WORKS; } else firstStreets(c); offerPicks(c); return jump === 'last' ? toLast(c) : c;
+    if (jump && jump !== 'last') { for (let k = 0; k < 2; k++) { c.hit.push(c.next); c.held = c.held.filter(d => d !== c.next); c.raid++; c.next = targetOf(c); offerRuns(c); if (k < 1) { payRuns(c); take(c, c.runs.find(q => q.power) || c.runs[0], false); } } c.base = null; c.gains = LEVERS.JUMP_PICKS; c.worksPaid = LEVERS.JUMP_WORKS; } else if (jump !== null) firstStreets(c); offerPicks(c); return jump === 'last' ? toLast(c) : c;
   }
   /** The way straight to the last raid: a campaign at the map before the last netrun, as if three raids, two netruns, their picks and works were behind it, all settled by the seed. */
   function toLast(c) {
@@ -1243,7 +1281,7 @@
   /** n upgrades to choose from, new ones and ranks of those you have mixed: at least one of each where both exist. */
   function mixed(c, n, r) { const { fresh, more } = canGet(c), a = deal(fresh, fresh.length, r), b = deal(more, more.length, r), l = n > 1 ? a.splice(0, 1).concat(b.splice(0, 1)) : []; return deal(l.concat(deal(a.concat(b), n - l.length, r)), n, r); }
   /** Three to choose from: new upgrades and ranks. */
-  function offerPicks(c) { c.offer = mixed(c, 3, rng(c.seed * 53 + c.raid * 11 + c.dealt++ * 3 + 7)); }
+  function offerPicks(c) { c.offer = mixed(c, 3 + (c.shape ? c.shape.choice : 0), rng(c.seed * 53 + c.raid * 11 + c.dealt++ * 3 + 7)); }
   /** The rank you would have of upgrade k after taking it. */
   const nextRank = (c, k) => rankIn(c.power, k) + 1;
   /**
@@ -1314,7 +1352,7 @@
     runs.forEach(i => { const a = preview(c, i), b = preview(c, i, q); c.lasting.forEach((x, k) => { if (on(x, a) && !on(x, b)) out.add(k); }); }); return [...out].sort((a, b) => a - b);
   }
   /** Keeps a play of the raid: q is the work it leaves, where it goes; nothing: keeps no more of them. */
-  function leave(c, q) { if (c.phase !== 'work') return 'Not now.'; if (q) { const p = c.plays.find(x => x.kind === q.kind); if (!p) return 'Not on offer.'; const no = noWork(c, q); if (no) return no; const { own, ...z } = q; c.lasting = c.lasting.concat(whole(c, Object.assign({}, z, { tale: { raid: c.raid, name: playName(p) } }))); c.best = c.best.filter(x => x.kind !== q.kind); c.builds--; offerPlays(c); } else c.builds = 0; if (c.builds < 1 || !c.build.length) { c.builds = 0; c.build = []; c.plays = []; if (c.runs.length) c.phase = 'map'; else openRaid(c); } return ''; }
+  function leave(c, q) { if (c.phase !== 'work') return 'Not now.'; if (q) { const p = c.plays.find(x => x.kind === q.kind); if (!p) return 'Not on offer.'; const no = noWork(c, q); if (no) return no; const { own, ...z } = q; c.lasting = c.lasting.concat(whole(c, Object.assign({}, z, { tale: { raid: c.raid, name: playName(p) } }))); c.best = c.best.filter(x => x.kind !== q.kind); c.builds--; offerPlays(c); } else c.builds = 0; if (c.builds < 1 || !c.build.length) { c.builds = 0; c.build = []; c.plays = []; if (c.shape) HOOK.left(c); else if (c.runs.length) c.phase = 'map'; else openRaid(c); } return ''; }
   /** Your works on the ground held: what stays when the rest is lost. */
   function standOn(c, held, open) { const g = G.groundOf(G.worldOf(c.seed), held, open); return c.lasting.filter(q => q.kind === 'GRID' ? q.all.some(n => g.corners[n] === YOURS) : q.n !== undefined ? g.corners[q.n] === YOURS : g.streets[q.e] === YOURS).map(q => { if (!q.all) return q; const l = q.all.filter(x => q.kind === 'GRID' ? g.corners[x] === YOURS : g.streets[Array.isArray(x) ? x[0] : x] === YOURS); return l.length === q.all.length ? q : Object.assign({}, q, { all: l }); }); }
   /** The works that go with the site they come for. */
@@ -1334,7 +1372,7 @@
    * What is left decides the rest, by the steps on the evidence bar (fate). Health 0 ends the campaign; so does living through Heat 100: then one netrun is left to win it.
    */
   function closeRaid(c) {
-    const s = c.s, f = s && s.result; if (c.phase !== 'raid' || !s || s.phase !== 'done') return 'Not now.'; const m = mapOf(s), t = s.streets.target; c.hq = Math.max(0, c.hq - f.cost); if (c.hq > 0) c.hq = Math.min(LEVERS.HQ, c.hq + f.back); c.held = c.held.filter(d => d !== t); c.hit = c.hit.concat(t); if (f.clean) c.open = c.open.concat(t);
+    const s = c.s, f = s && s.result; if (c.phase !== 'raid' || !s || s.phase !== 'done') return 'Not now.'; const m = mapOf(s), t = s.streets.target; c.hq = Math.max(0, c.hq - f.cost); if (c.hq > 0) c.hq = Math.min(LEVERS.HQ, c.hq + f.back); c.held = c.held.filter(d => d !== t); c.hit = c.hit.concat(t); const goes = s.goals ? s.goals.filter(g => g.fell).map(g => g.d) : []; if (c.shape) { const lost = (s.goals ? goes : [t]).filter(d => d !== G.worldOf(c.seed).home); c.held = c.held.filter(d => !lost.includes(d)); if (f.clean || c.shape.scorch) c.open = c.open.concat(lost.filter(d => !c.open.includes(d))); c.hit = c.hit.concat(goes); } else if (f.clean) c.open = c.open.concat(t);
     const g = groundNow(c), here = k => m.edges.some(e => e.city === k), at = k => m.nodes.some(n => n.city === k), had = c.lasting; c.lasting = standOn(c, c.held, c.open);
     c.standing = { blocks: c.standing.blocks.filter(e => !here(e)).concat(s.blocks.filter(e => !m.steel.has(e)).map(e => m.edges[e].city)).filter(e => g.streets[e] === YOURS), traps: c.standing.traps.filter(q => !at(q.n)).concat(s.traps.filter(q => !q.sprung).map(q => Object.assign({ n: m.nodes[q.n].city, kind: q.kind }, q.twin ? { twin: true } : {}, q.who ? { who: q.who } : {}))).filter(q => g.corners[q.n] === YOURS), since: {} };
     // since: the raid each piece was placed in
@@ -1342,6 +1380,7 @@
     // drop takes the newest rank; at rank I that is the upgrade itself
     const lost = f.drop ? c.power[c.power.length - 1] : null, lostRank = lost ? rankIn(c.power, lost) : 0; if (lost) c.power = c.power.slice(0, -1); if (f.gone) c.crew = c.crew.filter(q => q.sign !== s.who); c.crew = c.crew.filter(q => !s.left.some(x => x.sign === q.sign));
     c.results.push(Object.assign({ raid: c.raid, heat: LEVERS.HEAT[c.raid], hard: s.hard, steps: s.steps, who: s.who, kind: s.skill, took: lost, tookRank: lostRank, site: t, brought: siteKind(c, t) || null, fell: s.goals ? s.goals.filter(g => g.fell).map(g => g.kind) : [], pair: s.goals ? s.goals.map(g => g.kind) : null, behind: s.left.map(x => Object.assign({}, x)), held: blocksHeld(c), works: had.length - c.lasting.length, wrecks: 0, wreckGone: '' }, f)); c.combos = c.combos.concat((s.combo || []).map(q => Object.assign({ raid: c.raid }, q))); c.gone = s.gone.slice(); c.best = playsOf(s); c.raid++; c.gains = f.up; c.worksPaid = f.leaves || 1; c.base = null; c.runs = [];
+    if (c.shape && c.hq > 0) { HOOK.next(c); keepWrecks(c, s.wrecks.map(e => m.edges[e].city)); if (c.gains > 0) { offerPicks(c); if (c.offer.length) { c.phase = 'gain'; return ''; } } toWork(c); return ''; }
     if (c.raid >= LEVERS.RAIDS || c.hq <= 0) { c.gains = 0; c.phase = 'end'; c.won = c.hq > 0; return ''; } c.next = targetOf(c); offerRuns(c); keepWrecks(c, s.wrecks.map(e => m.edges[e].city)); if (c.gains > 0) { offerPicks(c); if (c.offer.length) { c.phase = 'gain'; return ''; } } toWork(c); return '';
   }
   /** ROADBLOCK FOR GOOD: the wrecks of a raid stay in the streets like a work, on ground you kept, and only while they leave a way to every site of the next raid. What became of them goes into the results. */
@@ -1351,22 +1390,23 @@
     });
   }
   /** After what the raid paid in upgrades: what each netrun pays is drawn, and you keep one of its best plays in the streets or, after a HARD raid with nothing left, two. A raid without one offers none (noPlay). With no district left that fits a netrun the raid simply comes after that. */
-  function toWork(c) { c.offer = []; c.gains = 0; payRuns(c); if (c.made) { c.best = madeUp(c); c.made = false; } offerPlays(c); c.noPlay = !c.plays.length; c.builds = c.noPlay ? 0 : c.worksPaid || 1; if (!c.noPlay) c.phase = 'work'; else if (c.runs.length) c.phase = 'map'; else openRaid(c); }
+  function toWork(c) { c.offer = []; c.gains = 0; if (!c.shape) payRuns(c); if (c.made) { c.best = madeUp(c); c.made = false; } offerPlays(c); c.noPlay = !c.plays.length; c.builds = c.noPlay ? 0 : (c.worksPaid || 1) + (c.shape ? c.shape.builds : 0); if (!c.noPlay) c.phase = 'work'; else if (c.shape) HOOK.left(c); else if (c.runs.length) c.phase = 'map'; else openRaid(c); }
   /** Whether taking upgrade k asks which one to give up: a new one with MAX_PICKS in hand. */
   const mustDrop = (c, k) => !c.power.includes(k) && distinct(c.power).length >= LEVERS.MAX_PICKS;
   /** Adds an upgrade, or a rank to one you have; a new one with MAX_PICKS in hand replaces drop and all its ranks. Returns why not, or ''. */
   function gain(c, k, drop) { if (rankIn(c.power, k) >= LEVERS.RANKS) return 'It is at rank III already.'; if (mustDrop(c, k)) { if (!c.power.includes(drop)) return 'You carry ' + LEVERS.MAX_PICKS + '. Choose the one it replaces.'; c.power = c.power.filter(x => x !== drop); } c.power = c.power.concat(k); return ''; }
   /** Takes upgrade k, paid by a raid. No k: keep what you have. */
-  function pick(c, k, drop) { if (c.phase !== 'gain') return 'Not now.'; if (k) { if (!c.offer.includes(k)) return 'Not on offer.'; const no = gain(c, k, drop); if (no) return no; } c.gains--; if (c.gains > 0) offerPicks(c); if (c.gains < 1 || !c.offer.length) { if (c.raid) toWork(c); else { c.gains = 0; openRaid(c); } } return ''; }
+  function pick(c, k, drop) { if (c.phase !== 'gain') return 'Not now.'; if (k) { if (!c.offer.includes(k)) return 'Not on offer.'; const no = gain(c, k, drop); if (no) return no; } c.gains--; if (c.gains > 0) offerPicks(c); if (c.gains < 1 || !c.offer.length) { if (c.shape) HOOK.picked(c); else if (c.raid) toWork(c); else { c.gains = 0; openRaid(c); } } return ''; }
   /** Takes netrun i of the three: its blocks and its upgrade or recruit are yours, and the raid it drew begins. drop: the upgrade that makes room; 'none' leaves the new one. */
   function run(c, i, drop) {
     if (c.phase !== 'map') return 'Not now.'; const q = c.runs[i]; if (!q) return 'Not on offer.'; if (q.power && drop !== 'none') { const no = gain(c, q.power, drop); if (no) return no; } take(c, q, false);
     Object.assign(c.results[c.results.length - 1] || {}, { won: q.d, heldThen: blocksHeld(c) }); openRaid(c); return '';
   }
   return {
+    GROW, areaOf, postOf, lineAt, lineOn, linesNow, giftWall, giftTrap, inArea,
     G, YOURS, DMZ, CORP, LEVERS, KINDS, COMBO, COMBOS, STATE, STATES, EFFECT, EFFECTS, FAMILY, FAMILIES, numAt, num, TWELVE, NAMED, isNamed, endedBy, comboLine, comboWorth, tally, whereOf, cast, notFor, notSay, spares, almost, twinSay, stillStand, ramming, arrived, worthNow, voice, freed, intro, trucksSeen, tight, workEffect, stays, bestAct, actSay, crowdLoss, bigMove, bigSwap, dull, thrown, worksOn, canPost, staffed, unposted, openPlaces, post, postSay, burns, victims, stopped, stuck, passing, between, TRAP, UNIT, SPECIAL, CARDS, CLASS, CLASSES, SIGNS, SITE, SITES, POWER, POWERS, WORTH, WORK, WORKS, CITY, HOUSES, LOTS, crewOf, kindsOf, packs, useful, drawColumn, readMap, build, mapOf, roundOf, area, sitesOf, siteKind,
     newRaid, guard, live, known, onMap, unitName, names, has, trapLen, trapSay, bridgeLen, raising, cap1, cls, spotOf, field, route, planner, hears, eta, arrivals, slowArrivals, copy, advance, evidence, costOf, fate, zones, bandsOf, bandOf, ahead, walkFrom, room, noBlock, noNewBlock, noneLeft, canBlock, noTrap, gifted, canSet, trapsAt, block, trap, twin, wire, wired, rank, rankIn, distinct, atRank, ROMAN, cardOf, nextRank, mustDrop, canGet, gateAt, noGate, gate, rewire, lasts, undo, start, settle, drives, movesLeft, noMove, drive, apart, canAgain, sprungAt, rearm,
     ready, spent, seals, openers, inYard, crushed, under, strides, reach, gateLike, affected, named, caught, catchAt, why, spring, fire, burnTime, comboSay, partners, silenced, comesBack, driveFar, choice, asked, unlaid, mayStay, stayBurns, stay, burnNow, boat, sacrifice, front, step, outlook, prospect, lasts4, burnsIn, placeAt, placesAt, placeOf, placeName, coverOf, onDuty, now8, spare, kitIn, kitAt, blocksLeft, noKit, standing, placesUp, isPlace, goalOf, inPlace, fellSay, leadOf, sealed, watch, heldBack, nearSite, door, news, urgent, tell, halt, contact, missed, shorter, powerless, cutting, cutSay, whose, theirs, ownerOf, inHand, handBlock, handTrap, bestStreet, lesson, total, burned, steps, blocksOf, times,
-    newCampaign, offerPicks, offerRuns, payRuns, toWork, noWork, whole, losesWay, playsOf, playSay, playName, leavesOf, suggest, workSay, nearHome, onWay, leave, goesWith, standOn, groundNow, preview, wayOf, closeRaid, raidOf, pick, run, blocksHeld, raidSeed
+    HOOK, signOf, newCampaign, offerPicks, offerRuns, payRuns, toWork, noWork, whole, losesWay, playsOf, playSay, playName, leavesOf, suggest, workSay, nearHome, onWay, leave, goesWith, standOn, groundNow, preview, wayOf, closeRaid, raidOf, pick, run, blocksHeld, raidSeed
   };
 });
