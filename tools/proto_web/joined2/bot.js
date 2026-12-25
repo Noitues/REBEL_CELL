@@ -5,8 +5,17 @@
   const WORTH = typeof require === 'function' ? require('./worth.json') : {}, SPINS = [-2, -1, 1, 2, 3];
   function bots(N) {
     const { FW, SG, RULES } = N;
-    /** A copy of a fight, faster than FW.clone and the same. */
-    const cp = s => Object.assign({}, s, { w: s.w.map(w => Object.assign({}, w, { st: Object.assign({}, w.st), res: Object.assign({}, w.res), b: w.b.slice(), sto: w.sto.slice() })), hand: s.hand.slice(), draw: s.draw.slice(), discard: s.discard.slice(), late: [], q: [], pw: Object.assign({}, s.pw), done: {}, fuI: {}, tk: Object.assign({}, s.tk), fk: Object.assign({}, s.fk), as: Object.assign({}, s.as), bz: s.bz ? JSON.parse(JSON.stringify(s.bz)) : null, lite: true });
+    /**
+     * A copy of a fight, faster than FW.clone and the same. Every field is written out: the bot spends most of its time here, and a copy made field by field is several times as quick. check.js holds the lists against the engine's own.
+     */
+    const cpSt = q => ({ VIRUS: q.VIRUS, JAM: q.JAM, MARK: q.MARK, HAYWIRE: q.HAYWIRE, WEAKENED: q.WEAKENED, TOXIN: q.TOXIN, EXPOSED: q.EXPOSED, CORRODE: q.CORRODE, THORNS: q.THORNS });
+    const few = q => { for (const k in q) return Object.assign({}, q); return {}; };
+    const cpW = w => ({ o: w.o, t: w.t, hp: w.hp, max: w.max, blk: w.blk, kb: w.kb, st: cpSt(w.st), res: few(w.res), b: w.b.length ? w.b.slice() : [], fl: w.fl, rf: w.rf, cm: w.cm, mir: w.mir, hw: w.hw, sto: w.sto.length ? w.sto.slice() : [], core: w.core, sd: w.sd, fu: w.fu, dr: w.dr, sr: w.sr, sl: w.sl, ch: w.ch });
+    const cpBz = z => z && { ph: z.ph, p3: z.p3, cur: z.cur, out: z.out.slice(), off: Object.assign({}, z.off) };
+    function cp(s) {
+      const w = new Array(s.w.length); for (let i = 0; i < w.length; i++) w[i] = cpW(s.w[i]);
+      return { eid: s.eid, fam: s.fam, seed: s.seed, rng: s.rng, turn: s.turn, rot: s.rot, en: s.en, enr: s.enr, outcome: s.outcome, w, hand: s.hand.slice(), draw: s.draw.slice(), discard: s.discard.slice(), pw: few(s.pw), late: [], q: [], done: {}, spoil: s.spoil, kl: s.kl, belt: s.belt, bonus: s.bonus, reveal: s.reveal, show: s.show, rec: s.rec, anchor: s.anchor, lite: true, mode: s.mode, integ: s.integ, ib: s.ib, down: s.down, life: s.life, fuI: {}, pk: s.pk, tk: few(s.tk), fk: few(s.fk), cred: s.cred, disc: s.disc, sn: s.sn, chb: s.chb, ens: s.ens, gd: s.gd, gi: s.gi, as: few(s.as), bz: cpBz(s.bz), predT: s.predT };
+    }
     const rngOf = seed => ({ rng: seed | 0 });
     /** The fight as a player knows it: the draw pile in an order of the bot's own. */
     function masked(s, salt) { const c = cp(s), r = rngOf(Math.imul(s.seed ^ 0x3C6EF372, 31 + s.turn) ^ Math.imul(salt || 0, 0x9E3779B1)); c.draw = SG.shuffle(r, c.draw.sort()); c.rng = Math.floor(SG.rnd(r) * 0x7FFFFFFF); return c; }
