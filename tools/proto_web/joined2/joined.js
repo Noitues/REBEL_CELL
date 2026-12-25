@@ -2,7 +2,7 @@
 // What a campaign grows by is in growth.js (GR). Pure rules, no page: joined(S, N, GR) -> {begin, replay, digest, ...}. The same seed and moves give the same campaign, so seed + moves is the whole save.
 'use strict';
 (function (root) {
-  const BUILD = 'J2.1', STAY = 0.1 /* staying behind burns this share of the evidence a raid began with, in every raid (designer 2026-12-25) */, MOVES = ['guard', 'post', 'block', 'trap', 'undo', 'start', 'step', 'fire', 'spring', 'settle', 'drive', 'rearm', 'twin', 'wire', 'gate', 'rewire', 'sacrifice', 'stay'], WHOLE = ['closeRaid', 'pick', 'leave'], OWN = ['run', 'hq', 'back', 'runner', 'net', 'skip', 'on', 'level', 'stick', 'shift', 'repair', 'recruit'];
+  const BUILD = 'J2.2', STAY = 0.1 /* staying behind burns this share of the evidence a raid began with, in every raid (designer 2026-12-25) */, MOVES = ['guard', 'post', 'block', 'trap', 'undo', 'start', 'step', 'fire', 'spring', 'settle', 'drive', 'rearm', 'twin', 'wire', 'gate', 'rewire', 'sacrifice', 'stay'], WHOLE = ['closeRaid', 'pick', 'leave'], OWN = ['run', 'hq', 'back', 'runner', 'net', 'skip', 'on', 'level', 'stick', 'shift', 'repair', 'recruit'];
   const errOf = r => typeof r === 'string' ? r : r && r.err || '', NOT = 'Not now.', POOR = 'Not enough credits.';
 
   function joined(S, N, GR) {
@@ -127,7 +127,7 @@
     function flow() { const c = J.c; if (J.end || J.hand || J.earn.length || c.phase !== 'wait') return; if (J.pays > 0) { J.pays--; c.gains = 1; S.offerPicks(c); if (c.offer.length) { J.netPick = true; c.phase = 'gain'; return; } } if (J.due) openRaid(); else toMap(); }
 
     // ---- netruns ----
-    const lv = t => GR.STREET[t], street = q => ({ name: siteName(q.d), tier: q.tier, seed: q.d * 16 + Math.min(15, J.tried[q.d] || 0), d: q.d, lv: lv(q.tier), more: has('OPEN') ? GR.STICK.OPEN : 0, first: has('SUPPLY') });
+    const lv = t => GR.STREET[t], street = q => ({ name: siteName(q.d), tier: q.tier, seed: q.d * 16 + Math.min(15, J.tried[q.d] || 0), d: q.d, lv: lv(q.tier), teach: q.tier === 2 && !q.retake && wonOf(2) === GR.HQ - 1, more: has('OPEN') ? GR.STICK.OPEN : 0, first: has('SUPPLY') });
     const lastStreet = () => ({ hq: true, name: 'CORP HQ', seed: 4099, tier: 4, lv: lv(4), off: bossOff(), more: has('OPEN') ? GR.STICK.OPEN : 0, first: has('SUPPLY') }); // the same street and boss at every try, and never stronger for it
     const target = () => !J.pend ? null : J.pend.hq ? lastStreet() : street(J.c.runs[J.pend.i]);
     /** Which enemies wait there: only with the sticker LEAK. */

@@ -13,8 +13,8 @@
     MARKET: [8, 5], CRATE: [3, 9], CRATE_W: [7, 3, 1], FINDS: [['MARKET', 4], ['CRATE', 4], ['STASH', 10]], SKIP_ENERGY: 2, // market: a look at three cards, what a sold card pays; crate: price, credits in it, odds of credits, a card, an implant
     MAJORS: 3, MINORS: 6
   };
-  /** Which fight stands behind the wheel type Campaign B draws for a node (the port's table). */
-  const ARCH = {}; [['strike', 'berserk breach mimic shatter tracer warden piledriver'], ['purge', 'bunker citadel immune mirror purge vault'], ['firebreak', 'defuse firebreak firewall'], ['sepsis', 'drain landfill phoenix quar sepsis swarm tsunami'], ['intake', 'failover gyro gyrolock noise null throttle']].forEach(([e, l]) => l.split(' ').forEach(a => { ARCH[a] = e; }));
+  /** The six normal enemies of each tier; the corp HQ (4) has those of tier 3. MIX: how often names change places when a street is filled. SELDOM: percent of streets on which one of a lower tier turns up too, at the strength of the street. TEACH: the rack that is the small lesson for a boss. */
+  const NORMALS = { 1: ['intake', 'sepsis', 'firebreak', 'waiting', 'belt', 'night'], 2: ['purge', 'strike', 'transfusion', 'pill', 'door', 'graft'], 3: ['dish', 'trial', 'blood', 'centrifuge', 'codeblue', 'billing'] }, SELDOM = 25, MIX = 300, TEACH = { autoclave: 'isolation', bloom: 'culture', triage: 'overflow', helix: 'gene', consent: 'consent' };
   const NODE = { fight: 'ROUTER', elite: 'ELITE', event: 'TERMINAL', shop: 'MAINFRAME', rack: 'SERVER RACK', boss: 'CORP HQ' }, RARITY = ['C', 'U', 'R'];
 
   function Street(FW, SG, GROW) {
@@ -28,10 +28,10 @@
 
     // ---- the cell and its people ----
     /**
-     * {crew: [operative], lost: [those gone], credits: the cell's, rng, run, S: the fight, offer, screen, jn: how the street ended, street: how many streets were begun, fights: [records]}; ups, jobs: HQ upgrades and side jobs, empty until they are designed.
+     * {crew: [operative], lost: [those gone], credits: the cell's, rng, run, S: the fight, offer, screen, jn: how the street ended, street: how many streets were begun, met: {enemy: how often it was fought}, fights: [records]}; ups, jobs: HQ upgrades and side jobs, empty until they are designed.
      * An operative: {id, cs, cls, level, first: the signature whose card is in the starter deck, cross: the one CROSS-TRAINED added, wheel: {core: the signature, from level 2, majors, minors}, deck: [cards], imps: [implants, in the order they came], use: what rising prices count}.
      */
-    function cell(seed, crew) { const C = { seed, rng: (Math.imul(seed, 0x9E3779B1) ^ 0x51F15E) | 0, oid: 1, crew: [], lost: [], credits: 0, ups: [], jobs: [], street: 0, screen: 'idle', run: null, S: null, offer: null, jn: null, fights: [] }; crew.forEach(q => join(C, q)); return C; }
+    function cell(seed, crew) { const C = { seed, rng: (Math.imul(seed, 0x9E3779B1) ^ 0x51F15E) | 0, oid: 1, crew: [], lost: [], credits: 0, ups: [], jobs: [], street: 0, screen: 'idle', run: null, S: null, offer: null, jn: null, fights: [], met: {} }; crew.forEach(q => join(C, q)); return C; }
     /** The signature somebody is drafted with: one of their class's three, by campaign and call sign. */
     const draft = (seed, q) => { const l = SIGS[q.kind], r = { rng: (Math.imul(seed, 40503) ^ str('signature_' + q.kind + '_' + q.sign)) | 0 }; return l[Math.floor(rnd(r) * l.length)]; };
     /** The family of their fights: that of the signature on their wheel, until they have one that of the card in their starter deck. */
@@ -59,15 +59,29 @@
     const node = (C, id) => SG.streetNode(C.run.sg, id), here = C => C.run.pos === null ? null : node(C, C.run.pos), next = C => { const n = here(C); return n ? n.links.map(id => node(C, id)) : C.run.sg.layers[0]; };
     const isHard = n => n.type === 'elite' || n.type === 'rack', isEnd = (C, n) => n.layer === C.run.sg.depth;
     const fightSeed = (C, n) => (Math.imul(C.seed, 7919) + C.run.st * 7907 + (C.run.seed | 0) * 613 + n.id * 104729 + 13) | 0, seedOf = v => Math.max(1, v & 0x7FFFFFFF);
-    /** The enemy of a node: AUTOCLAVE at the corp HQ, one of the five racks at the end of a street, an elite (racks on the way too), else by the wheel type. */
-    function enemy(C, n) { if (n.type === 'boss') return 'autoclave'; if (n.type === 'rack' && isEnd(C, n)) return FW.rackOf(C.seed, C.run.no); if (isHard(n)) { const l = FW.ELITES.slice().sort(sortId), r = { rng: fightSeed(C, n) ^ 0x2F6E2B1 }; return l[Math.floor(rnd(r) * l.length)]; } return ARCH[n.arch] || 'intake'; }
-    const PLAIN = { health: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null };
+    /** The enemy of a node, settled when the street was entered. */
+    const enemy = (C, n) => C.run.foes[n.id], metOf = (C, k) => C.met[k] || 0;
+    /** Who waits where on a street. The boss at the corp HQ; a rack at the end, none again before every other was fought (q.teach: this one, if it was not fought yet); elites at the hard fights on the way; else the normal enemies of the tier. The ones fought least in this campaign come first, equal ones by the seed, and no way through the street has the same one twice. */
+    function foesOf(C, teach) {
+      const R = C.run, all = R.sg.layers.flat(), foes = {}, r = { rng: (Math.imul(C.seed, 7919) + R.st * 7907 + R.seed * 613 + 0x2F6E2B1) | 0 }, kind = n => !SG.isFightNode(n) || n.type === 'boss' || isEnd(C, n) ? '' : isHard(n) ? 'hard' : 'plain', least = (l, more) => SG.shuffle(r, l.slice().sort(sortId)).map(k => [k, metOf(C, k) + (more ? more(k) : 0)]).sort((a, b) => a[1] - b[1]).map(q => q[0]);
+      const place = (what, pool, extra) => {
+        const l = all.filter(n => kind(n) === what), above = {}, deep = {}; for (const n of all) { above[n.id] = above[n.id] || new Set(); deep[n.id] = deep[n.id] || 0; const mine = kind(n) === what; n.links.forEach(id => { above[id] = new Set([...(above[id] || []), ...above[n.id], ...(mine ? [n.id] : [])]); deep[id] = Math.max(deep[id] || 0, deep[n.id] + (mine ? 1 : 0)); }); }
+        const longest = Math.max(0, ...l.map(n => deep[n.id] + 1)), names = pool.concat(least(extra(longest)).slice(0, Math.max(0, longest - pool.length) + (what === 'plain' && R.st > 1 && rnd(r) * 100 < SELDOM ? 1 : 0))), late = k => pool.includes(k) ? 0 : 1;
+        const by = least(names, late), got = {}, kin = {}; l.forEach(n => { got[n.id] = by[deep[n.id]]; kin[n.id] = l.filter(m => above[n.id].has(m.id) || above[m.id].has(n.id)).map(m => m.id); }); // as many names as fights on the longest way: nobody twice on any way, but the same one all over a step
+        // then names change places, always along everything they touch, so that it stays true: least fought first, different ones side by side
+        const cost = g => { let c = 0; const side = {}; l.forEach(n => { const k = g[n.id], q = n.layer + k; c += (metOf(C, k) + late(k)) * 2 + (side[q] || 0); side[q] = (side[q] || 0) + 1; }); return c; }; let was = cost(got);
+        for (let t = 0; t < MIX && l.length; t++) { const n = l[Math.floor(rnd(r) * l.length)].id, from = got[n], to = names[Math.floor(rnd(r) * names.length)]; if (to === from) continue; const next = Object.assign({}, got), todo = [n], done = {}; while (todo.length) { const x = todo.pop(); if (done[x]) continue; done[x] = 1; next[x] = got[x] === from ? to : from; kin[x].forEach(y => { if (got[y] === next[x]) todo.push(y); }); } const c = cost(next); if (c <= was) { Object.assign(got, next); was = c; } } Object.assign(foes, got);
+      };
+      place('hard', FW.ELITES, () => []); place('plain', NORMALS[Math.min(3, R.st)], () => R.st === 1 ? NORMALS[2] : [1, 2, 3].filter(k => k < R.st && k < 3).flatMap(k => NORMALS[k]));
+      const boss = 'autoclave', lesson = TEACH[boss], end = teach && !metOf(C, lesson) ? lesson : least(FW.RACKS, k => k === lesson && !metOf(C, k) ? 0.5 : 0)[0]; all.forEach(n => { if (n.type === 'boss') foes[n.id] = boss; else if (n.type === 'rack' && isEnd(C, n)) foes[n.id] = end; }); return foes;
+    }
+    const PLAIN = { health: 0, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null };
     /** Which enemies wait on a street, before anybody goes: {name: how many}, those of the hard fights and the last one apart: [{eid, n, hard, end}]. */
     function peek(C, q) { const z = Object.assign({}, C, { run: null, crew: C.crew.slice() }), o = z.crew[0]; if (!o) return []; start(z, o.cs, Object.assign({}, q, { first: false })); const m = new Map(); z.run.sg.layers.forEach(l => l.forEach(n => { if (!SG.isFightNode(n)) return; const eid = enemy(z, n), k = eid + (isEnd(z, n) ? '!' : isHard(n) ? '+' : ''), e = m.get(k) || { eid, n: 0, hard: isHard(n), end: isEnd(z, n) }; e.n++; m.set(k, e); })); return [...m.keys()].sort(sortId).map(k => m.get(k)); }
-    /** Enters a street: q = {name, tier 1 to 3, seed} or {hq: true, name, seed}; lv: the balance levers of its tier; off: what the boss can no longer do; more: cards more at every reward; first: a card to pick before the first step. */
+    /** Enters a street: q = {name, tier 1 to 3, seed} or {hq: true, name, seed}; lv: the balance levers of its tier; off: what the boss can no longer do; more: cards more at every reward; first: a card to pick before the first step; teach: its rack is the one that teaches the boss. */
     function start(C, cs, q) {
       const o = C.crew.find(x => x.cs === cs); if (!o || C.run) return false; const lv = q.lv || PLAIN, was = SG.CL.elitePct; if (lv.elite !== null) SG.CL.elitePct = lv.elite; const st = q.hq ? 4 : q.tier, sg = SG.streetGen((Math.imul(C.seed, 40503) + (q.seed | 0) * 977) | 0, st, { depth: q.hq ? SG.CL.hqDepth : SG.CL.streetDepth, boss: !!q.hq }); SG.CL.elitePct = was;
-      C.run = { op: o.id, st, hq: !!q.hq, name: q.name, seed: q.seed | 0, no: C.street, sg, pos: null, path: [], hp: Math.max(1, Math.round(maxHp(o) * lv.start)), max: maxHp(o), lv, off: q.off || [], more: q.more || 0, loose: 0, energy: 0, fights: 0, find: false, up: false, ask: false }; if (!q.hq) C.street++; Object.assign(C, { screen: 'street', S: null, offer: null, jn: null }); C.undo = []; if (q.first) cards(C); return true;
+      C.run = { op: o.id, st, hq: !!q.hq, name: q.name, seed: q.seed | 0, no: C.street, sg, pos: null, path: [], hp: Math.max(1, Math.round(maxHp(o) * lv.start)), max: maxHp(o), lv, off: q.off || [], more: q.more || 0, loose: 0, energy: 0, fights: 0, find: false, up: false, ask: false }; C.run.foes = foesOf(C, q.teach); if (!q.hq) C.street++; Object.assign(C, { screen: 'street', S: null, offer: null, jn: null }); C.undo = []; if (q.first) cards(C); return true;
     }
     function over(C, won) { const R = C.run, o = runner(C), n = here(C); if (won) bank(C); C.jn = { won, sign: o.cs, layer: n ? n.layer : 0 }; Object.assign(C, { run: null, S: null, offer: null, screen: 'idle', undo: [] }); if (!won) gone(C, o.cs); }
     /** What was won on the street is safe with the cell from here on. */
@@ -83,8 +97,8 @@
     function perksOf(o) { const l = []; o.wheel.majors.concat(o.wheel.minors).filter(k => k).sort(sortId).concat(o.imps).forEach(k => { if (FW.PERKS[k] && FW.PERKS[k].st === 'FIGHT' && !l.includes(k)) l.push(k); }); return l; }
     /** What the crew that stays home does: one free help in a fight each, by class. */
     const bench = (C, o) => C.crew.filter(x => x !== o).sort((a, b) => a.id - b.id).map(x => x.cls);
-    function setup(C, n) { const o = runner(C), R = C.run; return { eid: enemy(C, n), seed: seedOf(fightSeed(C, n)), fam: familyOf(o), deck: o.deck.slice(), opt: { mode: 'block', integ: integ(R), perks: perksOf(o), holster: o.wheel.majors.includes('HOLSTER') ? FW.FAMILIES[familyOf(o)].sig : '', enBonus: (o.imps.includes('I_DEEPWELL') ? R.energy : 0) + R.lv.energy, corpHpBonus: R.lv.health, enrageShift: R.lv.faster, held: R.off, bench: bench(C, o) } }; }
-    function fight(C, n) { const q = setup(C, n); C.S = FW.newFight(q.eid, q.seed, q.fam, q.deck, q.opt); C.run.energy = 0; C.run.fights++; C.undo = []; C.screen = 'fight'; }
+    function setup(C, n) { const o = runner(C), R = C.run; return { eid: enemy(C, n), seed: seedOf(fightSeed(C, n)), fam: familyOf(o), deck: o.deck.slice(), opt: { mode: 'block', integ: integ(R), perks: perksOf(o), holster: o.wheel.majors.includes('HOLSTER') ? FW.FAMILIES[familyOf(o)].sig : '', enBonus: (o.imps.includes('I_DEEPWELL') ? R.energy : 0) + R.lv.energy, corpHpBonus: R.lv.health, corpDamage: R.lv.damage, enrageShift: R.lv.faster, held: R.off, bench: bench(C, o) } }; }
+    function fight(C, n) { const q = setup(C, n); C.S = FW.newFight(q.eid, q.seed, q.fam, q.deck, q.opt); C.run.energy = 0; C.run.fights++; C.met = Object.assign({}, C.met, { [q.eid]: metOf(C, q.eid) + 1 }); C.undo = []; C.screen = 'fight'; }
     function endFight(C) {
       const s = C.S, R = C.run, n = here(C), o = runner(C), won = s.outcome === 'win', was = R.hp; R.hp = won ? healthAfter(R, s.down ? 0 : s.integ) : 0; C.fights.push({ st: R.st, type: n.type, enemy: s.eid, layer: n.layer, cls: o.cls, fam: s.fam, won, turns: s.turn, from: was, to: R.hp, deck: o.deck.length });
       if (!won || R.hp <= 0) { over(C, false); return; } if (n.type === 'boss') { over(C, true); return; } const hard = isHard(n), cred = RULES.CREDITS[hard ? 'hard' : 'fight'] + (s.cred || 0); R.loose += cred; const safe = n.type === 'rack'; if (safe) { if (!isEnd(C, n)) heal(C, RULES.RACK_HEAL); bank(C); }
@@ -130,6 +144,7 @@
         if (a === 'end') { if (quiet) s.lite = true; last = FW.endTurn(s); s.lite = false; C.undo = []; return ''; }
         if (a === 'undo') { if (!C.undo.length) return 'Nothing to take back.'; C.S = C.undo.pop(); return ''; }
         if (a === 'play') { const [h, i] = b.split('@'), k = s.hand[+h], w = i === undefined ? -1 : +i; if (!/^\d+$/.test(h) || i !== undefined && !/^\d+$/.test(i) || !FW.canPlay(s, +h, w)) return 'That card cannot be played there.'; const snap = FW.clone(s); FW.play(s, +h, w); if (k === 'BOOTSTRAP' || drew(s, snap)) C.undo = []; else C.undo.push(snap); return ''; }
+        if (id === 'deal') { if (!FW.canDeal(s)) return LATER; const snap = FW.clone(s); FW.deal(s); C.undo.push(snap); return ''; }
         if (a === 'assist') { const [c, i] = b.split('@'); if (!/^\d+$/.test(i || '') || !FW.canAssist(s, c, +i)) return 'They cannot help there.'; const snap = FW.clone(s); FW.assist(s, c, +i); if (drew(s, snap)) C.undo = []; else C.undo.push(snap); return ''; } return LATER;
       }
       if (C.screen === 'reward') {
@@ -156,20 +171,20 @@
     function moves(C) {
       const R = C.run, l = [], add = (id, tx) => l.push({ id, tx }); if (!R) return l; const o = runner(C), f = C.offer, P = prices(C), rich = p => purse(C) >= p;
       if (C.screen === 'street') { next(C).forEach(n => add('go:' + n.id, about(C, n))); if (R.ask) { add('abandon:confirm', 'Yes, give up: ' + o.cs + ' is lost'); add('abandon:cancel', 'No, keep running'); } else add('abandon', 'Give up this netrun (asks again: ' + o.cs + ' is lost)'); }
-      else if (C.screen === 'fight') { const s = C.S; if (s.outcome) { add('continue', s.outcome === 'win' ? 'Go on' : 'Go on: ' + o.cs + ' is lost'); return l; } FW.moves(s).forEach(m => add('play:' + m.h + (m.i < 0 ? '' : '@' + m.i), FW.cname(s.hand[m.h]) + (m.i < 0 ? '' : ' on wedge ' + m.i))); FW.assists(s).forEach(m => add('assist:' + m.a + '@' + m.i, m.a + ' helps: wedge ' + m.i)); if (C.undo.length) add('undo', 'Take back the last card'); add('end', 'SEND IT'); }
+      else if (C.screen === 'fight') { const s = C.S; if (s.outcome) { add('continue', s.outcome === 'win' ? 'Go on' : 'Go on: ' + o.cs + ' is lost'); return l; } FW.moves(s).forEach(m => add('play:' + m.h + (m.i < 0 ? '' : '@' + m.i), FW.cname(s.hand[m.h]) + (m.i < 0 ? '' : ' on wedge ' + m.i))); FW.assists(s).forEach(m => add('assist:' + m.a + '@' + m.i, m.a + ' helps: wedge ' + m.i)); if (FW.canDeal(s)) add('deal', 'Take the offer: COPAY ends, all its wedges get ' + FW.ENEMIES[s.eid].pay + ' health'); if (C.undo.length) add('undo', 'Take back the last card'); add('end', 'SEND IT'); }
       else if (C.screen === 'reward') { if (!f.taken) { f.cards.forEach(k => add('card:' + k, FW.cname(k))); add('card:skip', 'No card'); if (rich(P.reroll)) add('reroll', 'Three others, ' + P.reroll + ' credits'); } if (!f.impTaken) { add('imp:' + f.imp, chipName(f.imp) + ': ' + FW.PERKS[f.imp].line); add('imp:skip', 'No implant'); } }
       else if (C.screen === 'shop') { f.buy.filter(k => rich(cardPrice(k))).forEach(k => add('buy:' + k, 'Buy ' + FW.cname(k) + ', ' + cardPrice(k))); if (f.chip && rich(chipPrice(f.chip))) add('buyimp:' + f.chip, 'Buy ' + chipName(f.chip) + ', ' + chipPrice(f.chip)); if (o.deck.length > RULES.DECK_MIN && rich(P.remove)) distinct(o.deck).forEach(k => add('remove:' + k, 'Remove ' + FW.cname(k) + ', ' + P.remove)); if (rich(P.swap)) distinct(o.deck).filter(k => swapPool(k).length).forEach(k => add('swap:' + k, 'Swap ' + FW.cname(k) + ' for another of its kind, ' + P.swap)); if (R.hp < R.max && rich(P.patch)) add('patch', 'Patch up ' + RULES.PATCH[0] + ', ' + P.patch); add('leave', 'Move on'); }
       else if (C.screen === 'find') { if (f.what === 'MARKET') { if (rich(RULES.MARKET[0])) add('buy', 'Look at three cards and take one, ' + RULES.MARKET[0] + ' credits'); if (o.deck.length > RULES.DECK_MIN) distinct(o.deck).forEach(k => add('sell:' + k, 'Sell ' + FW.cname(k) + ' for ' + RULES.MARKET[1])); } else if (f.what === 'CRATE') { if (rich(RULES.CRATE[0])) add('pry', 'Pry it open, ' + RULES.CRATE[0] + ' credits'); } else if (f.what === 'STASH') { if (R.hp < R.max) add('heal', 'Patch up ' + RULES.FIND_HEAL); if (f.chip) add('implant', 'Take the implant: ' + chipName(f.chip)); add('card', 'Take one of three cards'); } add('leave', 'Move on'); } return l;
     }
     /** A node in words. */
-    const about = (C, n) => NODE[n.type] + ': ' + (SG.isFightNode(n) ? FW.ENEMIES[enemy(C, n)].nm + ', ' : '') + (n.type === 'rack' ? isEnd(C, n) ? 'the last one: win it and the netrun is won' : 'a hard fight; what you won is safe after it, and it heals ' + RULES.RACK_HEAL : NAMES[n.type]) + ' (step ' + n.layer + ', ' + n.place + ')';
+    const about = (C, n) => NODE[n.type] + ': ' + (SG.isFightNode(n) ? FW.ENEMIES[enemy(C, n)].nm + '. ' + FW.ENEMIES[enemy(C, n)].say + ' ' : '') + (n.type === 'rack' ? isEnd(C, n) ? 'the last one: win it and the netrun is won' : 'a hard fight; what you won is safe after it, and it heals ' + RULES.RACK_HEAL : NAMES[n.type]) + ' (step ' + n.layer + ', ' + n.place + ')';
 
     /** What a won street brings on average, for the test buttons only: measured with the strong bot (node bal.js streets). */
     const HAUL = { cards: 7, imps: 3, credits: 50 };
     function haul(C, cs) { const o = C.crew.find(x => x.cs === cs); if (!o || C.run) return; C.street++; for (let i = 0; i < HAUL.cards; i++) o.deck.push(loot(C, false, 1)[0]); for (let i = 0; i < HAUL.imps; i++) { const k = chip(C, o); if (k) o.imps.push(k); } C.credits += HAUL.credits; }
     /** What is the same after the same moves. */
     const digest = C => { const { undo, ...z } = C; return hash([z, (undo || []).length]); };
-    return { FW, SG, GROW, offers, raise, talents, peek, RULES, NODE, LOOT, CHIPS, SIGS, HAUL, cell, join, gone, start, move, moves, digest, hash, haul, draft, familyOf, runner, node, here, next, enemy, setup, perksOf, fightSeed, about, purse, prices, cardPrice, chipPrice, chipName, swapPool, isEnd, isHard, maxHp, integ, lastTurn: () => last, listen: f => { told = f; }, quiet: v => { quiet = v; } };
+    return { NORMALS, TEACH, metOf, FW, SG, GROW, offers, raise, talents, peek, RULES, NODE, LOOT, CHIPS, SIGS, HAUL, cell, join, gone, start, move, moves, digest, hash, haul, draft, familyOf, runner, node, here, next, enemy, setup, perksOf, fightSeed, about, purse, prices, cardPrice, chipPrice, chipName, swapPool, isEnd, isHard, maxHp, integ, lastTurn: () => last, listen: f => { told = f; }, quiet: v => { quiet = v; } };
   }
   if (typeof module === 'object' && module.exports) module.exports = Street; else root.Street = Street;
 })(typeof self !== 'undefined' ? self : this);
