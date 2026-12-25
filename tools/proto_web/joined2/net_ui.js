@@ -5,7 +5,7 @@
   const CSS = `
 .body{padding-block:8px}
 #app{max-width:1400px;grid-template-columns:236px minmax(0,1fr) 236px}
-#app .panel{max-height:calc(100vh - 66px);overflow:auto;gap:6px}
+#app .panel{box-sizing:border-box;max-height:calc(100vh - 66px);overflow:auto;gap:6px}
 #mid{gap:6px}
 #wheel{max-width:min(720px,calc(100vh - 318px));min-width:0}
 #hand{flex-wrap:nowrap;min-height:158px}

@@ -37,18 +37,18 @@
     }
     const bonus = (s0, s) => (Object.keys(s.pw).length - Object.keys(s0.pw).length) * W.power * Math.max(0.2, 1.6 - s0.turn * 0.2) - Object.keys(s0.as).reduce((a, k) => a + (s0.as[k] - s.as[k]), 0) * W.assist;
     const DRAWS = new Set(['BOOTSTRAP']), FREE = new Set(['BATTERY', 'OVERDRIVE']);
-    /** The moves for the rest of this turn, by a beam search over what can be played: [ids], the last one 'end' unless a card that draws comes first. */
+    /** The moves for the rest of this turn, by a beam search over what can be played: [ids], the last one 'end' unless something is drawn on the way: then it stops there and looks again. */
     function plan(s) {
       const first = s.hand.findIndex((k, h) => DRAWS.has(k) && FW.canPlay(s, h, -1)); if (first >= 0) return ['play:' + first]; const gift = s.hand.findIndex((k, h) => k === 'BATTERY' && FW.canPlay(s, h, -1)); if (gift >= 0 && s.hand.length > 1) return ['play:' + gift];
       const wide = s.bz ? W.bossBeam : W.beam, tips = s.bz ? W.bossBeam : W.ends, from = s.integ, base = masked(s), q0 = quick(base, from), ends = [{ s: base, l: [], q: q0, v: q0.v }], seen = new Set(); let beam = ends.slice();
       for (let depth = 0; depth < 14 && beam.length; depth++) {
         const out = []; for (const b of beam) {
           const l = FW.moves(b.s).map(m => ({ id: 'play:' + m.h + (m.i < 0 ? '' : '@' + m.i), m })).concat(FW.assists(b.s).map(m => ({ id: 'assist:' + m.a + '@' + m.i, a: m })));
-          for (const x of l) { const c = cp(b.s); if (x.a) FW.assist(c, x.a.a, x.a.i); else FW.play(c, x.m.h, x.m.i); const key = keyOf(c); if (seen.has(key)) continue; seen.add(key); if (c.outcome === 'win') return b.l.concat(x.id, 'continue'); const q = quick(c, from); out.push({ s: c, l: b.l.concat(x.id), q, v: q.v + bonus(base, c) + (c.en > 0 ? c.hand.length * 0.05 : 0) }); }
+          for (const x of l) { const c = cp(b.s); if (x.a) FW.assist(c, x.a.a, x.a.i); else FW.play(c, x.m.h, x.m.i); const key = keyOf(c); if (seen.has(key)) continue; seen.add(key); const drew = b.drew || (c.rng !== b.s.rng || c.draw.length !== b.s.draw.length ? b.l.length + 1 : 0); if (c.outcome === 'win') return drew && drew <= b.l.length ? b.l.slice(0, drew) : b.l.concat(x.id, 'continue'); const q = quick(c, from); out.push({ s: c, l: b.l.concat(x.id), drew, q, v: q.v + bonus(base, c) + (c.en > 0 ? c.hand.length * 0.05 : 0) }); }
         }
         out.sort((a, b) => b.v - a.v); beam = out.slice(0, wide); ends.push(...out.slice(0, tips));
       }
-      ends.sort((a, b) => b.v - a.v); let best = null, top = -1e9; for (const e of ends.slice(0, tips * 2)) { const v = deep(e.q, e.s, from) + bonus(base, e.s); if (v > top) { top = v; best = e; } } return best.l.concat('end');
+      ends.sort((a, b) => b.v - a.v); let best = null, top = -1e9; for (const e of ends.slice(0, tips * 2)) { const v = deep(e.q, e.s, from) + bonus(base, e.s); if (v > top) { top = v; best = e; } } return best.drew ? best.l.slice(0, best.drew) : best.l.concat('end');
     }
     const keyOf = s => s.rot + '|' + s.en + '|' + s.hand.slice().sort().join() + '|' + Object.keys(s.pw).join() + '|' + s.w.map(w => w.o + w.hp + w.t[0] + w.blk + w.b.slice().sort().join('.') + (w.sd || '') + (w.hw ? 'h' : '') + (w.ch || '') + Object.values(w.st).join('')).join('/') + Object.values(s.as).join('');
 

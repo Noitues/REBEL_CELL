@@ -98,6 +98,8 @@
     const chipName = k => FW.PERKS[k].nm, distinct = l => [...new Set(l)];
     /** Plays one move. Returns why not, or ''. */
     function move(C, id) { const no = act(C, String(id)); if (!no && told) told(id); return no; }
+    /** Whether a move showed something nobody could know (a card drawn, a die thrown): it cannot be taken back then. */
+    const drew = (s, was) => s.rng !== was.rng || s.draw.length !== was.draw.length;
     function act(C, id) {
       const R = C.run; if (!R) return LATER; const o = runner(C), at = id.indexOf(':'), a = at < 0 ? id : id.slice(0, at), b = at < 0 ? '' : id.slice(at + 1), f = C.offer, P = prices(C);
       if (C.screen === 'street') {
@@ -108,8 +110,8 @@
         const s = C.S; if (s.outcome) { if (a !== 'continue') return 'The fight is over.'; endFight(C); return ''; }
         if (a === 'end') { if (quiet) s.lite = true; last = FW.endTurn(s); s.lite = false; C.undo = []; return ''; }
         if (a === 'undo') { if (!C.undo.length) return 'Nothing to take back.'; C.S = C.undo.pop(); return ''; }
-        if (a === 'play') { const [h, i] = b.split('@'), k = s.hand[+h], w = i === undefined ? -1 : +i; if (!/^\d+$/.test(h) || i !== undefined && !/^\d+$/.test(i) || !FW.canPlay(s, +h, w)) return 'That card cannot be played there.'; const snap = FW.clone(s); FW.play(s, +h, w); if (k === 'BOOTSTRAP') C.undo = []; else C.undo.push(snap); return ''; }
-        if (a === 'assist') { const [c, i] = b.split('@'); if (!/^\d+$/.test(i || '') || !FW.canAssist(s, c, +i)) return 'They cannot help there.'; C.undo.push(FW.clone(s)); FW.assist(s, c, +i); return ''; } return LATER;
+        if (a === 'play') { const [h, i] = b.split('@'), k = s.hand[+h], w = i === undefined ? -1 : +i; if (!/^\d+$/.test(h) || i !== undefined && !/^\d+$/.test(i) || !FW.canPlay(s, +h, w)) return 'That card cannot be played there.'; const snap = FW.clone(s); FW.play(s, +h, w); if (k === 'BOOTSTRAP' || drew(s, snap)) C.undo = []; else C.undo.push(snap); return ''; }
+        if (a === 'assist') { const [c, i] = b.split('@'); if (!/^\d+$/.test(i || '') || !FW.canAssist(s, c, +i)) return 'They cannot help there.'; const snap = FW.clone(s); FW.assist(s, c, +i); if (drew(s, snap)) C.undo = []; else C.undo.push(snap); return ''; } return LATER;
       }
       if (C.screen === 'reward') {
         if (a === 'card' && !f.taken) { if (b === 'skip') { if (o.imps.includes('I_DEEPWELL')) R.energy += RULES.SKIP_ENERGY; } else if (f.cards.includes(b)) o.deck.push(b); else return NOT; if (f.more) { f.more--; f.cards = loot(C, f.hard); } else f.taken = true; if (f.impTaken && f.taken) onward(C); return ''; }
