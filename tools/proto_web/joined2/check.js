@@ -3,9 +3,11 @@
 'use strict';
 const fs = require('fs'), path = require('path'), { fork } = require('child_process'), SIM = path.join(__dirname, '../raid_mock_slowburn13/sim.js'), BAL = path.join(__dirname, '../raid_mock_slowburn13/bal.js');
 let bad = 0, n = 0; const ok = (v, t) => { n++; if (!v) { bad++; console.log('  FAILED ' + t); } }, same = (a, b, t) => ok(a === b, t + ' (' + String(a).slice(0, 80) + ' / ' + String(b).slice(0, 80) + ')'), js = v => JSON.stringify(v);
-const kit = () => { const A = require('./node_api.js'), G = A.core(); return { A, G, S: G.S, N: G.N, B: require(BAL) }; };
+const kit = () => { const A = require('./node_api.js'), G = A.core(); return { A, G, S: G.S, N: G.N, B: require('./raid_bot.js') }; };
 /** Slow Burn 13 as it is, in a second copy that nothing here has touched. */
 function alone() { const keep = {}; Object.keys(require.cache).filter(k => /raid_mock_slowburn13/.test(k)).forEach(k => { keep[k] = require.cache[k]; delete require.cache[k]; }); const S = require(SIM); Object.keys(require.cache).filter(k => /raid_mock_slowburn13/.test(k)).forEach(k => delete require.cache[k]); Object.assign(require.cache, keep); return S; }
+/** The bot of Slow Burn 13 on that copy. */
+function botOf(S) { const id = require.resolve(SIM), was = require.cache[id]; require.cache[id] = { id, filename: id, loaded: true, exports: S }; delete require.cache[require.resolve(BAL)]; const B = require(BAL); delete require.cache[require.resolve(BAL)]; if (was) require.cache[id] = was; else delete require.cache[id]; return B; }
 /** One step of a campaign on the raid side, by a bot; true when it was the raid side's turn. */
 function raidStep(K, bot, want) {
   const { G, S, B } = K, c = G.game.c, p = G.phase(); if (p === 'gain') { const k = c.offer[(c.seed + c.raid) % c.offer.length]; same(S.pick(c, k, S.mustDrop(c, k) ? c.power[0] : undefined), '', 'pick'); } else if (p === 'work') same(S.leave(c, c.plays.length && c.seed % 3 ? B.anyWork(c) : null), '', 'work');
@@ -50,6 +52,11 @@ const PARTS = {
   stay() {
     const K = kit(), { G, S } = K; let n1 = 0, n4 = 0; const real = S.stay; S.stay = (s, yes) => { const ev = s.ev, start = s.start, r = real(s, true); if (!r) { const burn = Math.ceil(start * 0.1); same(s.ev, Math.max(0, ev - burn), 'raid ' + (s.raid + 1) + ': ' + burn + ' of ' + start + ' burn'); if (s.goals) n4++; else n1++; } return r; };
     for (let seed = 1; seed <= 24 && (n1 < 4 || n4 < 4); seed++) { const j = G.begin(seed, seed % 2 ? 'raid4' : false); let g = 0; while (G.phase() !== 'end' && !G.isLast() && g++ < 60 && (raidStep(K) || G.move('skip') === '' || G.move('on') === '')); } S.stay = real; ok(n1 >= 2, n1 + ' stayed in raids 1 to 3'); ok(n4 >= 2, n4 + ' stayed in the last raid'); console.log('  stayed ' + n1 + ' times in raids 1 to 3, ' + n4 + ' in the last');
+  },
+  /** The quicker raid bot makes the very moves of the careful bot of Slow Burn 13, and the quicker copy of a fight is the engine's own copy, field by field. */
+  speed() {
+    const old = alone(), O = botOf(old), S = require('./raid_rules.js'), B = require('./raid_bot.js'), end = s => js([s.t, s.steps, s.ev, s.blocks, s.traps, s.units.map(u => [u.id, u.n, u.kind]), s.crew, s.left, s.at, s.acts.map(q => [q.name, q.step, q.lost]), s.result]); let n9 = 0, was = 0, now = 0; for (const [seed, raid] of [[3, 0], [5, 1], [2, 3]]) { const o = { raid, hard: raid === 3, power: ['GLUE', 'LIFT', 'NIGHT', 'WIRES'].slice(0, raid), world: seed }, a = old.newRaid(old.raidSeed(seed, raid), o), b = S.newRaid(S.raidSeed(seed, raid), o); let t = Date.now(); O.play('careful', a, seed, { quick: true }); was += Date.now() - t; t = Date.now(); B.play('careful', b, seed, { quick: true }); now += Date.now() - t; same(end(b), end(a), 'raid ' + seed + '/' + raid + ': the same moves'); n9++; }
+    const N = kit().N, FW = N.FW, cp = kit().A.bots().cp; Object.keys(FW.FAMILIES).forEach((f, i) => Object.keys(FW.ENEMIES).forEach((e, k) => { const F = FW.FAMILIES[f], s = FW.newFight(e, 7 + i, f, FW.STARTER(F.sig).concat(F.grow), { mode: 'block', integ: 15, perks: Object.keys(FW.PERKS).filter((q, j) => j % 4 === (i + k) % 4), bench: ['GUNNER', 'SAPPER'] }); s.lite = true; for (let t = 0; t < 3 && !s.outcome; t++) { const l = FW.moves(s); if (l.length) FW.play(s, l[t % l.length].h, l[t % l.length].i); const c = cp(s), z = FW.clone(s); Object.assign(z, { late: [], q: [], done: {}, fuI: {} }); if (js(c) !== js(z)) same(js(c), js(z), 'a copy of ' + e + ' by ' + f); n9++; FW.endTurn(s); } })); ok(n9 > 300, n9 + ' compared'); console.log('  three raids: ' + (was / 1000).toFixed(1) + ' s before, ' + (now / 1000).toFixed(1) + ' s now');
   },
   /** What a netrun changes, won and lost: ground, crew, cards, implants, wheels, credits; and what a raid changes in the netruns. */
   joins() {

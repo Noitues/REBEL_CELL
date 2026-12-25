@@ -1,4 +1,4 @@
-/* Made by make_net.js from ../raid_mock_slowburn13/ (maps.js, ground.js, sim.js, word for word). Do not edit. */
+/* Made by make_net.js from ../raid_mock_slowburn13/ (maps.js, ground.js, word for word) and raid_rules.js. Do not edit. */
 // ---- maps.js ----
 // Written by make_maps.js from the generated city: do not edit by hand.
 (function (r, f) { if (typeof module === 'object' && module.exports) module.exports = f(); else r.SLOW_MAPS = f(); })(typeof self !== 'undefined' ? self : this, function () {
@@ -233,10 +233,10 @@
   return { KINDS, LEVERS, FAR, YOURS, DMZ, CORP, CITY, LOTS, lotsAt, HOUSES, PLACES, BOX, links, far, course, rng, deal, between, drawWorld, worldOf, groundOf, down, second, drawSite, wins, after, worksOf, stepsTo, cornersOf, drawLast, lastPairs, offerLast, startsOf, drawBase, drawStreets };
 });
 
-// ---- sim.js ----
-// Mock S, Slow Burn (version 13): the rules. Pure and seeded: same seed and moves = same raid. The page, the bots and the tests all use this file.
+// ---- raid_rules.js ----
+// The raid rules of the joined campaign: a copy of ../raid_mock_slowburn13/sim.js (version 13), which stays as it is, with the raid lines of talents and the levers of growth.js added; all of them are off unless a raid is given them. With nothing given a raid is the very raid of version 13 (check.js, part raids). Pure and seeded: same seed and moves = same raid.
 // The corp's column pushes through the DMZ into your ground to one of your sites. ground.js says who holds which blocks, what each site is, and which streets a raid plays on.
-(function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(require('./ground.js')); else root.SlowBurn = make(root.SlowGround); })(typeof self !== 'undefined' ? self : this, function (G) {
+(function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(require('../raid_mock_slowburn13/ground.js')); else root.SlowBurn = make(root.SlowGround); })(typeof self !== 'undefined' ? self : this, function (G) {
   'use strict';
   const { CITY, HOUSES, LOTS, FAR, YOURS, DMZ, CORP, links, far, rng, deal } = G;
   const LEVERS = Object.assign(G.LEVERS, {
@@ -461,7 +461,7 @@
     };
     const tunnels = runs('tunnel'); tunnels.forEach((t, i) => t.nodes.forEach(n => { nodes[n].tunnel = i; })); const features = []; edges.forEach(e => { if (e.kind === 'bridge' || e.kind === 'overpass') features.push({ i: features.length, type: e.kind === 'bridge' ? 'BRIDGE' : 'OVERPASS', edges: [e.i] }); });
     const hops = new Map(), hop = n => { let h = hops.get(n); if (!h) { h = far(adj, n); hops.set(n, h); } return h; };
-    const m = Object.assign({ nodes, edges, adj, tunnels, features, rest: far(adj, o.exit), memo: new Map(), hop, zone: nodes.map(() => YOURS), lane: edges.map(() => YOURS), gates: [], steel: new Set(), slow: new Set(), one: new Map(), jam: new Set(), leaves: [] }, o); m.odd = m.steel.size + m.slow.size + m.one.size > 0; return m;
+    const m = Object.assign({ nodes, edges, adj, tunnels, features, rest: far(adj, o.exit), memo: new Map(), fields: new Map(), costs: {}, hop, zone: nodes.map(() => YOURS), lane: edges.map(() => YOURS), gates: [], steel: new Set(), slow: new Set(), one: new Map(), jam: new Set(), leaves: [] }, o); m.odd = m.steel.size + m.slow.size + m.one.size > 0; return m;
   }
   const made = new Map(); let lastS = null, lastM = null;
   function mapFor(d) { if (d.map) return d.map; const k = JSON.stringify(d); let m = made.get(k); if (!m) { if (made.size > 40) made.clear(); m = readMap(d); made.set(k, m); } return m; }
@@ -600,13 +600,18 @@
   /** A list as text, made once: lists of roadblocks are replaced, never changed. */
   const texts = new WeakMap(), textOf = l => { let t = texts.get(l); if (t === undefined) { t = l.join(); texts.set(l, t); } return t; };
   /** c: a kind of unit (T, B, F) with the corner it goes to behind it, none for the site or HQ. Blocks to there from every corner, with nothing shut for a while; what each street costs (0 = closed to them); next[n]: the usual street from there. */
+  let atBlocks = null, atShut = null, atMap = null, atPark = -1, atHand = null; // the fields of the streets asked for last: nearly every question is about the same ones
   function field(s, c) {
-    const L = LEVERS, m = mapOf(s), truck = c[0] === 'T', bike = c[0] === 'B' && m.odd, goal = c.length > 1 ? +c.slice(1) : m.exit, key = (truck ? 'T' + (s.sites.GARAGE || 0) : bike ? 'B' : 'F') + (goal === m.exit ? '' : '>' + goal + ':') + textOf(s.blocks) + '/' + textOf(s.shut), seen = m.memo.get(key); if (seen) return seen;
-    const cost = new Uint8Array(m.edges.length), d = new Int16Array(m.nodes.length).fill(FAR), one = m.one.size > 0; m.edges.forEach((e, i) => { cost[i] = e.kind === 'works' || e.kind === 'dead' || truck && e.kind === 'alley' ? 0 : 1 + (m.slow.has(i) ? L.RUBBLE * (bike ? 2 : 1) : 0); }); s.blocks.forEach(e => { if (cost[e]) cost[e] = truck ? cost[e] + smashLen(s, e) : 0; }); s.shut.forEach(e => { cost[e] = 0; });
+    const park = s.sites.GARAGE || 0; if (s.blocks !== atBlocks || s.shut !== atShut || park !== atPark || s.streets !== lastS || lastM !== atMap) { atMap = mapOf(s); atBlocks = s.blocks; atShut = s.shut; atPark = park; atHand = new Map(); } let f = atHand.get(c); if (f === undefined) { f = fieldOf(s, c); atHand.set(c, f); } return f;
+  }
+  function fieldOf(s, c) {
+    const L = LEVERS, m = mapOf(s), truck = c[0] === 'T', bike = c[0] === 'B' && m.odd, goal = c.length > 1 ? +c.slice(1) : m.exit, key = (truck ? 'T' + (s.sites.GARAGE || 0) : bike ? 'B' : 'F') + (goal === m.exit ? '' : '>' + goal + ':') + textOf(s.blocks) + '/' + textOf(s.shut), seen = m.fields.get(key); if (seen) return seen;
+    const kind = truck ? 'T' : bike ? 'B' : 'F'; if (!m.costs[kind]) m.costs[kind] = Uint8Array.from(m.edges, (e, i) => e.kind === 'works' || e.kind === 'dead' || truck && e.kind === 'alley' ? 0 : 1 + (m.slow.has(i) ? L.RUBBLE * (bike ? 2 : 1) : 0));
+    const cost = m.costs[kind].slice(), d = new Int16Array(m.nodes.length).fill(FAR), one = m.one.size > 0; s.blocks.forEach(e => { if (cost[e]) cost[e] = truck ? cost[e] + smashLen(s, e) : 0; }); s.shut.forEach(e => { cost[e] = 0; });
     // adj: the streets out of each corner that this kind of unit may enter there
     const adj = one ? m.adj.map((l, n) => l.some(q => m.one.get(q.e) === n) ? l.filter(q => m.one.get(q.e) !== n) : l) : m.adj;
-    d[goal] = 0; let cur = [goal]; while (cur.length) { const nx = []; for (const a of cur) for (const l of m.adj[a]) { const q = cost[l.e]; if (q && d[a] + q < d[l.to] && !(one && m.one.get(l.e) === l.to)) { d[l.to] = d[a] + q; nx.push(l.to); } } cur = nx; }
-    const out = { d, cost, adj, goal, next: new Array(m.nodes.length), ways: new Map() }; if (m.memo.size > 3000) m.memo.clear(); m.memo.set(key, out); return out;
+    d[goal] = 0; const todo = [goal]; for (let k = 0; k < todo.length; k++) { const a = todo[k], da = d[a], out = m.adj[a]; for (let i = 0; i < out.length; i++) { const l = out[i], v = da + cost[l.e]; if (v > da && v < d[l.to] && !(one && m.one.get(l.e) === l.to)) { d[l.to] = v; todo.push(l.to); } } }
+    const out = { d, cost, adj, goal, next: new Array(m.nodes.length), ways: new Map() }; if (m.fields.size > 20000) m.fields.clear(); m.fields.set(key, out); return out;
   }
   /** Steps a truck needs to open the roadblock on street e: longer when it is a gate of steel. */
   const smashLen = (s, e) => mapOf(s).steel.has(e) ? LEVERS.STEEL : LEVERS.SMASH + LEVERS.PARKED * (s.sites.GARAGE || 0);
@@ -615,8 +620,8 @@
   function planner(s, c) {
     const m = mapOf(s), F = field(s, c), d = F.d, cost = F.cost, cn = s.closedN, ce = s.closedE, v2 = speed(c); let T = 0; for (const k in cn) if (cn[k] > T) T = cn[k]; for (const k in ce) if (ce[k] > T) T = ce[k]; T *= v2;
     if (!T) return { at: n => d[n], next: n => flatNext(m, F, n) };
-    const memo = new Map(), open = (l, t) => { if (!cost[l.e]) return false; const k = v2 === 2 ? t >> 1 : t; return !((ce[l.e] || 0) > k) && !((cn[l.to] || 0) > k); };
-    const look = (n, t) => { if (t >= T || n === F.goal) return d[n]; const k = n * 64 + t, seen = memo.get(k); if (seen !== undefined) return seen; let v = look(n, t + 1) + 1; for (const l of F.adj[n]) if (open(l, t)) { const q = cost[l.e], w = q + look(l.to, t + q); if (w < v) v = w; } memo.set(k, v); return v; };
+    const memo = new Int32Array(m.nodes.length * (T + 1)), open = (l, t) => { if (!cost[l.e]) return false; const k = v2 === 2 ? t >> 1 : t; return !((ce[l.e] || 0) > k) && !((cn[l.to] || 0) > k); };
+    const look = (n, t) => { if (t >= T || n === F.goal) return d[n]; const k = n * T + t, seen = memo[k]; if (seen) return seen - 1; let v = look(n, t + 1) + 1; for (const l of F.adj[n]) if (open(l, t)) { const q = cost[l.e], w = q + look(l.to, t + q); if (w < v) v = w; } memo[k] = v + 1; return v; };
     return {
       at: (n, t) => look(n, t || 0),
       // of equally quick ways: walk on along the usual one, then wait, then go round
@@ -638,24 +643,24 @@
   /** Those of a new round come in at their gate one after the other; a corner that is shut keeps them out, a REVOLVING DOOR on it turns them back: with no way behind them they stand there as long. */
   function enter(s, ev) { for (const u of s.units) { if (u.out || u.n >= 0 || u.from > s.round || u.wait > 0 || u.from && s.closedN[u.door]) continue; u.n = u.door; u.trail = { n: u.door, p: null }; if (s.doors.length && s.doors.some(z => z.area.includes(u.n)) && turn(s, [u], doorBack(s)).length) { u.lone = true; if (ev) ev.push({ type: 'door', n: u.n, u: u.id }); } } }
   function advance(s, ev) {
-    const m = mapOf(s), P = plans(s), bl = s.blocks, sh = s.shut, go = [], broken = [], up = k => s.power.includes(k), pins = [], ways = [], boom = []; let loose = null; s.t++;
+    const m = mapOf(s), P = plans(s); let stops = null; const set0 = s.traps, halts = n => (stops || (stops = halting(s, m, set0)))(n) /* only a bike goes on in the same step, so only it asks */; const bl = s.blocks, sh = s.shut, go = [], broken = [], up = k => s.power.includes(k), pins = [], ways = [], boom = []; let loose = null; s.t++;
     for (const u of s.units) if (!u.out && u.hold > 0 && u.n >= 0 && hears(s, u)) (loose = loose || []).push(u);
     // TAILBACK: the corner opens when its truck is free, gone or driving
     if (s.tails.length) s.tails = s.tails.filter(z => { const u = s.units[z.u]; if (!u.out && u.n === z.n && u.hold > 0 && !u.ram && !(loose && loose.includes(u))) return true; if (s.closedN[z.n]) { s.closedN = Object.assign({}, s.closedN); delete s.closedN[z.n]; } return false; });
     // through a roadblock, or over the RUBBLE: the next step walks on
-    const through = u => { const w = u.smash; u.smash = null; if (w.climb) u.over = w.e; else broken.push(w.e); }, halts = halting(s, m), grid = s.dark.length && m.jam.size ? s.dark.find(z => z.area.some(n => m.jam.has(n))) : null;
+    const through = u => { const w = u.smash; u.smash = null; if (w.climb) u.over = w.e; else broken.push(w.e); }, grid = s.dark.length && m.jam.size ? s.dark.find(z => z.area.some(n => m.jam.has(n))) : null;
     for (const u of s.units) {
       if (u.out || u.from > s.round) continue; if (u.n < 0) { if (u.wait > 0) u.wait--; continue; } if (inPlace(m, u) || s.dark.length && slowed(s, u.n)) continue;
       if (u.hold > 0) { const l = !!loose && loose.includes(u); if (l && u.hold > 1 && ev) ev.push({ type: 'loose', u: u.id, by: hears(s, u).id }); u.hold = l ? 0 : u.hold - 1; if (!u.hold) u.by = ''; continue; }
       if (u.jam > 0) { u.jam--; continue; } // stuck in a GRIDLOCK
       const pace = speed(cls(u)), was = u.n;
-      if (u.back > 0) { let tr = u.trail; for (let k = 0; k < pace && u.back > 0; k++) { u.back--; const at = tr.n, to = tr.p ? tr.p.n : -1, l = to >= 0 && !s.closedN[to] ? m.adj[at].find(x => x.to === to && !sh.includes(x.e) && (!s.closedE[x.e] || s.wrong && s.wrong.run === u.run && s.wrong.e === x.e)) : null; if (l) { tr = tr.p; if (u.ram) u.last = l.e; else if (u.run) { if (m.one.size && !barred(s, 'WRONGWAY') && !(s.wrong && s.wrong.run === u.run && s.wrong.e !== l.e) && [at, to].some(n => m.adj[n].some(q => m.one.has(q.e)))) { if (!s.wrong || s.wrong.run !== u.run) s.wrong = { run: u.run, e: l.e }; ways.push([u, l.e]); } if (m.edges[l.e].kind === 'bridge' && !u.ran.includes(l.e)) u.ran = u.ran.concat(l.e); } if (halts(tr.n)) break; } } go.push([u, tr, was, true]); continue; }
+      if (u.back > 0) { let tr = u.trail; for (let k = 0; k < pace && u.back > 0; k++) { u.back--; const at = tr.n, to = tr.p ? tr.p.n : -1, l = to >= 0 && !s.closedN[to] ? m.adj[at].find(x => x.to === to && !sh.includes(x.e) && (!s.closedE[x.e] || s.wrong && s.wrong.run === u.run && s.wrong.e === x.e)) : null; if (l) { tr = tr.p; if (u.ram) u.last = l.e; else if (u.run) { if (m.one.size && !barred(s, 'WRONGWAY') && !(s.wrong && s.wrong.run === u.run && s.wrong.e !== l.e) && [at, to].some(n => m.adj[n].some(q => m.one.has(q.e)))) { if (!s.wrong || s.wrong.run !== u.run) s.wrong = { run: u.run, e: l.e }; ways.push([u, l.e]); } if (m.edges[l.e].kind === 'bridge' && !u.ran.includes(l.e)) u.ran = u.ran.concat(l.e); } if (pace > 1 && halts(tr.n)) break; } } go.push([u, tr, was, true]); continue; }
       if (u.smash) { const w = Object.assign({}, u.smash, { left: u.smash.left - 1 }); u.smash = w; if (w.left <= 0) through(u); continue; }
       if (u.cut > 0) { if (--u.cut === 0) { const q = s.traps.filter(x => x.n === u.n); if (q.length) { if (ev) ev.push({ type: 'gone', n: u.n, u: u.id, kinds: q.map(x => x.kind), who: q[0].who }); s.traps = s.traps.filter(x => !q.includes(x)); } } continue; }
       // PINBALL: turned back before, and now up against a fire
       if (u.turned && s.fires.length && !barred(s, 'PINBALL')) { const z = blaze(s, u); if (z && !tagged(u, 'PINBALL', z.id) && movable(s, [u]).length) { pins.push([u, z]); continue; } }
       let n = u.n, tr = null; const goal = goalOf(m, u);
-      for (let k = 0; k < pace && n !== goal && n !== m.exit; k++) { const l = P(u).next(n, k); if (!l) continue; if (bl.includes(l.e)) { u.smash = { e: l.e, left: smashLen(s, l.e) - 1 }; if (ev) ev.push({ type: 'smash', e: l.e, u: u.id }); if (!u.smash.left) through(u); break; } if (m.slow.has(l.e) && u.over !== l.e) { u.smash = { e: l.e, left: LEVERS.RUBBLE - 1, climb: true }; if (!u.smash.left) through(u); break; } u.over = -1; n = l.to; if (u.ran.length && u.ran.includes(l.e)) u.ran = u.ran.filter(x => x !== l.e); tr = { n, p: tr || u.trail }; if (halts(n)) break; }
+      for (let k = 0; k < pace && n !== goal && n !== m.exit; k++) { const l = P(u).next(n, k); if (!l) continue; if (bl.includes(l.e)) { u.smash = { e: l.e, left: smashLen(s, l.e) - 1 }; if (ev) ev.push({ type: 'smash', e: l.e, u: u.id }); if (!u.smash.left) through(u); break; } if (m.slow.has(l.e) && u.over !== l.e) { u.smash = { e: l.e, left: LEVERS.RUBBLE - 1, climb: true }; if (!u.smash.left) through(u); break; } u.over = -1; n = l.to; if (u.ran.length && u.ran.includes(l.e)) u.ran = u.ran.filter(x => x !== l.e); tr = { n, p: tr || u.trail }; if (pace > 1 && halts(n)) break; }
       if (tr) go.push([u, tr, was, false]);
     }
     for (const g of go) { g[0].trail = g[1]; g[0].n = g[1].n; if (g[0].aim && !g[0].back) { const q = g[0].aim; g[0].aim = null; if (g[0].n === q.n && s.blocks.includes(q.e)) g[0].smash = { e: q.e, left: smashLen(s, q.e) }; } if (s.dark.length && g[0].kind === 'TRUCK' && g[0].n !== g[2]) blinded(s, g[0]); if (g[0].n !== g[2] && m.jam.has(g[0].n)) { g[0].jam += G.LEVERS.GRID_SLOW * (grid ? num(s, 'SIGNALS', 'x') : 1); if (grid && !tagged(g[0], 'SIGNALS', grid.id)) happened(s, 'SIGNALS', grid.id, { n: grid.n }, [g[0]], { len: g[0].jam }); } }
@@ -714,7 +719,7 @@
   /** How much later unit i gets there: a0, a1 as from arrivals; one who no longer gets there at all counts 0 here. */
   const later = (a0, a1, i) => a0[i] === undefined || a1[i] === undefined ? 0 : a1[i] - a0[i];
   /** Where a unit that could go on in the same step stops: at a ready trap, in a GRIDLOCK, at a REVOLVING DOOR. Returns a test for a corner. */
-  function halting(s, m) { const at = new Set(s.traps.filter(t => !t.cool).map(t => t.n)); s.doors.forEach(z => z.area.forEach(n => at.add(n))); return n => at.has(n) || m.jam.has(n); }
+  function halting(s, m, traps) { const at = new Set((traps || s.traps).filter(t => !t.cool).map(t => t.n)); s.doors.forEach(z => z.area.forEach(n => at.add(n))); return n => at.has(n) || m.jam.has(n); }
   /** The fire unit u stands before: the next corner of its usual way burns. */
   function blaze(s, u) { if (u.back || u.n < 0) return null; const m = mapOf(s), l = flatNext(m, field(s, cls(u)), u.n); return l && s.fires.find(z => z.area.includes(l.to)) || null; }
   /** The end of a HIJACK: the truck is out and stands as a roadblock in the last street it drove, unless that would shut them out. broken: roadblocks smashed in this step. */
@@ -754,7 +759,7 @@
     for (let t = 0; t < 250; t++) { const q = calm(c); if (q) { for (const k in q) if (o[k] === undefined) o[k] = t + q[k]; return o; } if (c === s) { c = copy(s); c.stone = true; } let left = 0; c.units.forEach(u => { if (u.out || o[u.id] !== undefined) return; if (inPlace(m, u)) o[u.id] = t; else left++; }); if (!left) break; advance(c); } return o;
   }
   /** Steps until the first unit reaches the site if nothing more is done. */
-  function eta(s) { if (s.goals) return outlook(s).eta; const m = mapOf(s); let c = s; for (let t = 0; t < 250; t++) { if (c.units.some(u => arrived(m, u))) return t; const q = calm(c); if (q) { let v = 250; for (const k in q) if (q[k] < v) v = q[k]; return t + v; } if (c === s) c = copy(s); advance(c); } return 250; }
+  function eta(s) { if (s.goals) return outlook(s).eta; const m = mapOf(s); let c = s; const inside = c => { for (const u of c.units) if (u.n === m.exit && !u.out && !u.back) return true; return false; }; for (let t = 0; t < 250; t++) { if (inside(c)) return t; const q = calm(c); if (q) { let v = 250; for (const k in q) if (q[k] < v) v = q[k]; return t + v; } if (c === s) c = copy(s); advance(c); } return 250; }
   /** The same as arrivals, one step at a time (the tests hold the short cut against this). */
   function slowArrivals(s) { const m = mapOf(s), c = copy(s), o = {}; c.stone = true; for (let t = 0; t < 250; t++) { let left = 0; c.units.forEach(u => { if (u.out || o[u.id] !== undefined) return; if (inPlace(m, u)) o[u.id] = t; else left++; }); if (!left) break; advance(c); } return o; }
   /** The last raid played on with nothing more done: {eta: steps until somebody stands in the HQ, falls: the step each site falls in, undefined when it does not before that}. */

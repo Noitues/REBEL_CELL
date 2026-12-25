@@ -4,7 +4,8 @@
      fight_ui.js   the drawing, styles and controls of that page, made to play the fight of the joined game
      goldens.gz    its golden fights, packed (../export_fourwedge/golden of the same commit)
      streetgen.js  from ../campaign_auto.html (Campaign B): how a street is drawn
-     raid.js       from ../raid_mock_slowburn13/: maps.js, ground.js, sim.js word for word
+     raid.js       maps.js and ground.js from ../raid_mock_slowburn13/ word for word, and raid_rules.js from here
+     raid_api.js   from ../raid_mock_slowburn13/node_api.js: the raid moves by name, on the rules here
      raid_ui.js    from ../raid_mock_slowburn13/index.html: its page script inside one function, its styles and its body
    node tools/proto_web/joined2/make_net.js [--check]     --check writes nothing and says whether the files are up to date */
 'use strict';
@@ -56,8 +57,9 @@ function goldens() {
   names.forEach(f => { o[f.slice(dir.length)] = JSON.parse(show('export_fourwedge/golden/' + f.slice(dir.length))); }); return JSON.stringify(o);
 }
 function raid() {
-  return '/* Made by make_net.js from ../raid_mock_slowburn13/ (maps.js, ground.js, sim.js, word for word). Do not edit. */\n' + ['maps.js', 'ground.js', 'sim.js'].map(f => '// ---- ' + f + ' ----\n' + read(path.join(RAID, f))).join('\n');
+  return '/* Made by make_net.js from ../raid_mock_slowburn13/ (maps.js, ground.js, word for word) and raid_rules.js. Do not edit. */\n' + [path.join(RAID, 'maps.js'), path.join(RAID, 'ground.js'), path.join(HERE, 'raid_rules.js')].map(f => '// ---- ' + path.basename(f) + ' ----\n' + read(f)).join('\n');
 }
+const raidApi = () => '/* Made by make_net.js from ../raid_mock_slowburn13/node_api.js, on the rules of this folder. Do not edit. */\n' + swap(read(path.join(RAID, 'node_api.js')), "require('./sim.js')", "require('./raid_rules.js')");
 /** The page of Slow Burn 13 as a function (env): the script it had, on the fake document and window it is given. joined_page.js starts it. */
 function raidUi() {
   const html = read(path.join(RAID, 'index.html')), css = html.match(/<style>([\s\S]*?)<\/style>/)[1], body = html.slice(html.indexOf('</style>') + 8, html.indexOf('<script src=')); let code = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>'));
@@ -75,7 +77,7 @@ const RAID_EDITS = [
   ["window.addEventListener('resize', () => frame());", "window.addEventListener('resize', () => { if (camp) frame(); });"]
 ];
 const pack = t => zlib.gzipSync(t, { level: 9 }), GZ = 'goldens.gz';
-const FILES = { 'fw.js': fw, 'fight_ui.js': fightUi, 'streetgen.js': streetgen, 'raid.js': raid, 'raid_ui.js': raidUi, [GZ]: goldens };
+const FILES = { 'fw.js': fw, 'fight_ui.js': fightUi, 'streetgen.js': streetgen, 'raid.js': raid, 'raid_api.js': raidApi, 'raid_ui.js': raidUi, [GZ]: goldens };
 /** Whether a made file holds what it would hold now; the packed one is compared unpacked. */
 function fresh(f) { const at = path.join(HERE, f); if (!fs.existsSync(at)) return false; return (f === GZ ? zlib.gunzipSync(fs.readFileSync(at)).toString() : read(at)) === FILES[f](); }
 module.exports = { SOURCE, read, swap, cut, scoped, engine, FILES, fresh, HERE, RAID, WEB, goldens: () => JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(HERE, GZ)))) };

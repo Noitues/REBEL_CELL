@@ -3,7 +3,7 @@
 // jump: 'raid4' or 'last' (the last netrun). The state holds only what the screen shows. The same seed and moves give the same campaign.
 // By hand: node node_api.js <game.json> prints the state after the moves in the file: {"seed": 1, "moves": [{"type": ...}, ...]}
 'use strict';
-const path = require('path'), S = require('../raid_mock_slowburn13/sim.js'), Raid = require('../raid_mock_slowburn13/node_api.js'), FW = require('./fw.js'), Street = require('./street.js'), joined = require('./joined.js');
+const path = require('path'), S = require('./raid_rules.js'), Raid = require('./raid_api.js'), FW = require('./fw.js'), Street = require('./street.js'), joined = require('./joined.js');
 let CORE = null;
 /** The rules, joined once: they take the place of the moves in sim.js for the running game only. */
 const core = () => CORE || (CORE = joined(S, Street(FW, require('./streetgen.js'))));

@@ -11,7 +11,7 @@ const fs = require('fs'), path = require('path'), { fork } = require('child_proc
 /** Who runs: whoever has the most cards and implants (the first of the crew when they are alike). */
 const pickRunner = C => C.crew.slice().sort((a, b) => b.deck.length + 2 * b.imps.length - a.deck.length - 2 * a.imps.length)[0];
 function campaign(seed, jump, bot) {
-  const A = require('./node_api.js'), G = A.core(), S = G.S, B = require('../raid_mock_slowburn13/bal.js'), t0 = Date.now(), j = G.begin(seed, jump || false), c = j.c, C = j.C, lost = [], nets = [], raids = []; let guard = 0, streetMs = 0;
+  const A = require('./node_api.js'), G = A.core(), S = G.S, B = require('./raid_bot.js'), t0 = Date.now(), j = G.begin(seed, jump || false), c = j.c, C = j.C, lost = [], nets = [], raids = []; let guard = 0, streetMs = 0;
   while (G.phase() !== 'end' && guard++ < 80) {
     const p = G.phase(), adds = k => { const d = B.swapFor(c, k); return d === 'none' ? -1 : 0; };
     if (p === 'gain') { const k = c.offer.slice().sort((x, y) => adds(y) - adds(x))[0], d = B.swapFor(c, k); S.pick(c, d === 'none' ? null : k, d === 'none' ? undefined : d); }
