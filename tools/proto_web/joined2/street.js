@@ -1,0 +1,156 @@
+// The netrun half of the joined campaign: a street as Campaign B draws it (streetgen.js), its fights the four-wedge fight (fw.js), and between them the rewards, the MAINFRAMEs, the finds.
+// Pure rules, no page: Street(FW, SG) -> {cell, join, gone, start, moves, move, digest, ...}. The cell is one plain object; the same seed and moves give the same street.
+// The seam between street and fight is the one of the Godot port (fw_street_adapter.gd, fw_loot.gd, fw_signature_draft.gd, fw_campaign_map.tres).
+'use strict';
+(function (root) {
+  /** The numbers of the street around its fights. From Campaign B's levers and the port's loot table; nothing here is tuned for the joined game. */
+  const RULES = {
+    HP: { GUNNER: 30, SAPPER: 30, HACKER: 27, FIXER: 33 }, SCALE: 15, // run health by class; the fight counts it as integrity 0 to 15
+    PATCH: [6, 6, 3], RACK_HEAL: 6, FIND_HEAL: 5, // a patch-up: health, price, more each time in the same MAINFRAME; a rack on the way; a dead drop
+    CREDITS: { fight: 6, hard: 10 }, RAR: { fight: { C: 60, U: 30, R: 10 }, hard: { C: 30, U: 45, R: 25 } }, OFFER: 3, // hard: an elite or a rack
+    CARD: { C: 8, U: 12, R: 18 }, REMOVE: [10, 5], SWAP: [9, 3], REROLL: [3, 2], DECK_MIN: 6, IMPLANT: 16, // [price, more each time]
+    IMPLANTS: { BACKDOOR: 10, VIRALLOAD: 10, LIVEWIRE: 9, LONGNUDGE: 9, SNAPNUDGE: 9, DEADMAN: 9, OVERCHARGE: 9, PRIMED: 9, DEEPWELL: 10, OVERSEER: 10, ETCHING: 10, GYROSTAB: 10, SNARE: 10, MARKSMAN: 10, HOLLOWPOINT: 10, CHAINRX: 16, GHOSTPTR: 16, FAILSAFE: 18, ANTIBODY: 14, FILTER: 12, PLATED: 15, CORTEX: 17, LENS: 15, EMITTER: 15, THORNCOAT: 14, TRACKER: 15, HOTSTREAK: 17, DEMOLITIONS: 16, BLASTDOORS: 18, PLAGUE: 17, PARALLAX: 16, ROOTACCESS: 16, SHAPED: 17, NEURAL: 20, AUTOLOADER: 18, HAIRTRIGGER: 16, DOSSIERCHIP: 15, BUFFERED: 15, PYRE: 16, FUSEWIRE: 15, CLUSTERPACK: 16, LEDGERCHIP: 14, MOMCELL: 17, AUTODOC: 16, ACIDTIP: 16, HEATSINK: 24, SLEEPER: 26, CAPACITOR: 28, ZERODAY: 30, POWERCELL: 26, IRONHIDE: 22, OVERVOLT: 24, PILOTLIGHT: 16 },
+    MARKET: [8, 5], CRATE: [3, 9], CRATE_W: [7, 3, 1], FINDS: [['MARKET', 4], ['CRATE', 4], ['STASH', 10]], SKIP_ENERGY: 2, // market: a look at three cards, what a sold card pays; crate: price, credits in it, odds of credits, a card, an implant
+    MAJORS: 3, MINORS: 6
+  };
+  /** Which fight stands behind the wheel type Campaign B draws for a node (the port's table). */
+  const ARCH = {}; [['strike', 'berserk breach mimic shatter tracer warden piledriver'], ['purge', 'bunker citadel immune mirror purge vault'], ['firebreak', 'defuse firebreak firewall'], ['sepsis', 'drain landfill phoenix quar sepsis swarm tsunami'], ['intake', 'failover gyro gyrolock noise null throttle']].forEach(([e, l]) => l.split(' ').forEach(a => { ARCH[a] = e; }));
+  const NODE = { fight: 'ROUTER', elite: 'ELITE', event: 'TERMINAL', shop: 'MAINFRAME', rack: 'SERVER RACK', boss: 'CORP HQ' }, RARITY = ['C', 'U', 'R'];
+
+  function Street(FW, SG) {
+    const rnd = SG.rnd, pickOf = (C, l) => l[Math.floor(rnd(C) * l.length)], sortId = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+    const LOOT = Object.keys(FW.CARDS).filter(k => RARITY.includes(FW.CARDS[k].r)).sort(sortId), CHIPS = Object.keys(FW.PERKS).filter(k => FW.PERKS[k].kind === 'IMPLANT' && ['FIGHT', 'INPUT'].includes(FW.PERKS[k].st)).sort(sortId);
+    const CLASSES = Object.keys(RULES.HP), SIGS = Object.fromEntries(CLASSES.map(c => [c, Object.keys(FW.SIGNATURES).filter(k => FW.FAMILIES[FW.SIGNATURES[k]].cls === c).sort(sortId)]));
+    let last = null, told = null, quiet = false;
+    function hash(v) { const s = JSON.stringify(v); let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(16); }
+    const str = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return h | 0; };
+
+    // ---- the cell and its people ----
+    /**
+     * {crew: [operative], lost: [those gone], credits: the cell's, rng, run, S: the fight, offer, screen, jn: how the street ended, street: how many streets were begun, fights: [records]}; ups, jobs: HQ upgrades and side jobs, empty until they are designed.
+     * An operative: {id, cs, cls, level, wheel: {core: the signature, majors, minors}, deck: [cards], imps: [implants, in the order they came], use: what rising prices count}.
+     */
+    function cell(seed, crew) { const C = { seed, rng: (Math.imul(seed, 0x9E3779B1) ^ 0x51F15E) | 0, oid: 1, crew: [], lost: [], credits: 0, ups: [], jobs: [], street: 0, screen: 'idle', run: null, S: null, offer: null, jn: null, fights: [] }; crew.forEach(q => join(C, q)); return C; }
+    /** The signature somebody is drafted with: one of their class's three, by campaign and call sign. */
+    const draft = (seed, q) => { const l = SIGS[q.kind], r = { rng: (Math.imul(seed, 40503) ^ str('signature_' + q.kind + '_' + q.sign)) | 0 }; return l[Math.floor(rnd(r) * l.length)]; };
+    const familyOf = o => FW.SIGNATURES[o.wheel.core];
+    function join(C, q) { const core = draft(C.seed, q), o = { id: C.oid++, cs: q.sign, cls: q.kind, level: 1, wheel: { core, majors: Array(RULES.MAJORS).fill(null), minors: Array(RULES.MINORS).fill(null) }, deck: [], imps: [], use: { remove: 0, swap: 0 } }; o.deck = FW.STARTER(FW.FAMILIES[familyOf(o)].sig); C.crew.push(o); return o; }
+    /** Somebody lost: gone with their deck, their implants and their wheel. */
+    function gone(C, cs) { const i = C.crew.findIndex(o => o.cs === cs); if (i < 0) return; const o = C.crew.splice(i, 1)[0]; C.lost.push({ cs: o.cs, cls: o.cls, deck: o.deck.length, imps: o.imps.length }); }
+    const maxHp = o => RULES.HP[o.cls], runner = C => C.run ? C.crew.find(o => o.id === C.run.op) : null;
+
+    // ---- a street ----
+    const node = (C, id) => SG.streetNode(C.run.sg, id), here = C => C.run.pos === null ? null : node(C, C.run.pos), next = C => { const n = here(C); return n ? n.links.map(id => node(C, id)) : C.run.sg.layers[0]; };
+    const isHard = n => n.type === 'elite' || n.type === 'rack', isEnd = (C, n) => n.layer === C.run.sg.depth;
+    const fightSeed = (C, n) => (Math.imul(C.seed, 7919) + C.run.st * 7907 + (C.run.seed | 0) * 613 + n.id * 104729 + 13) | 0, seedOf = v => Math.max(1, v & 0x7FFFFFFF);
+    /** The enemy of a node: AUTOCLAVE at the corp HQ, one of the five racks at the end of a street, an elite (racks on the way too), else by the wheel type. */
+    function enemy(C, n) { if (n.type === 'boss') return 'autoclave'; if (n.type === 'rack' && isEnd(C, n)) return FW.rackOf(C.seed, C.run.no); if (isHard(n)) { const l = FW.ELITES.slice().sort(sortId), r = { rng: fightSeed(C, n) ^ 0x2F6E2B1 }; return l[Math.floor(rnd(r) * l.length)]; } return ARCH[n.arch] || 'intake'; }
+    /** Enters a street: q = {name, tier 1 to 3, seed} or {hq: true, name, seed}. */
+    function start(C, cs, q) {
+      const o = C.crew.find(x => x.cs === cs); if (!o || C.run) return false; const st = q.hq ? 4 : q.tier, sg = SG.streetGen((Math.imul(C.seed, 40503) + (q.seed | 0) * 977) | 0, st, { depth: q.hq ? SG.CL.hqDepth : SG.CL.streetDepth, boss: !!q.hq });
+      C.run = { op: o.id, st, hq: !!q.hq, name: q.name, seed: q.seed | 0, no: C.street, sg, pos: null, path: [], hp: maxHp(o), max: maxHp(o), loose: 0, energy: 0, fights: 0, find: false, up: false, ask: false }; if (!q.hq) C.street++; Object.assign(C, { screen: 'street', S: null, offer: null, jn: null }); C.undo = []; return true;
+    }
+    function over(C, won) { const R = C.run, o = runner(C), n = here(C); if (won) bank(C); C.jn = { won, sign: o.cs, layer: n ? n.layer : 0 }; Object.assign(C, { run: null, S: null, offer: null, screen: 'idle', undo: [] }); if (!won) gone(C, o.cs); }
+    /** What was won on the street is safe with the cell from here on. */
+    function bank(C) { C.credits += C.run.loose; C.run.loose = 0; }
+    const purse = C => C.credits + C.run.loose, pay = (C, c) => { const t = Math.min(C.run.loose, c); C.run.loose -= t; C.credits -= c - t; };
+    const heal = (C, n) => { C.run.hp = Math.min(C.run.max, C.run.hp + n); };
+    /** On to the next step, or, after the last one, out of the street. */
+    function onward(C) { C.offer = null; C.S = null; const n = here(C); if (n && isEnd(C, n)) { over(C, true); return; } C.screen = 'street'; }
+
+    // ---- fights ----
+    const integ = R => R.hp <= 0 ? 0 : Math.min(RULES.SCALE, Math.ceil(R.hp * RULES.SCALE / R.max)), healthAfter = (R, i) => i <= 0 ? 0 : Math.min(R.hp, Math.floor(i * R.max / RULES.SCALE));
+    /** What a fight gets from who runs: the talents on their wheel, sorted, then their implants in the order they came. */
+    function perksOf(o) { const l = []; o.wheel.majors.concat(o.wheel.minors).filter(k => k).sort(sortId).concat(o.imps).forEach(k => { if (FW.PERKS[k] && FW.PERKS[k].st === 'FIGHT' && !l.includes(k)) l.push(k); }); return l; }
+    /** What the crew that stays home does: one free help in a fight each, by class. */
+    const bench = (C, o) => C.crew.filter(x => x !== o).sort((a, b) => a.id - b.id).map(x => x.cls);
+    function setup(C, n) { const o = runner(C), R = C.run; return { eid: enemy(C, n), seed: seedOf(fightSeed(C, n)), fam: familyOf(o), deck: o.deck.slice(), opt: { mode: 'block', integ: integ(R), perks: perksOf(o), holster: o.wheel.majors.includes('HOLSTER') ? FW.FAMILIES[familyOf(o)].sig : '', enBonus: o.imps.includes('I_DEEPWELL') ? R.energy : 0, held: [], bench: bench(C, o) } }; }
+    function fight(C, n) { const q = setup(C, n); C.S = FW.newFight(q.eid, q.seed, q.fam, q.deck, q.opt); C.run.energy = 0; C.run.fights++; C.undo = []; C.screen = 'fight'; }
+    function endFight(C) {
+      const s = C.S, R = C.run, n = here(C), o = runner(C), won = s.outcome === 'win', was = R.hp; R.hp = won ? healthAfter(R, s.down ? 0 : s.integ) : 0; C.fights.push({ st: R.st, type: n.type, enemy: s.eid, layer: n.layer, cls: o.cls, fam: s.fam, won, turns: s.turn, from: was, to: R.hp, deck: o.deck.length });
+      if (!won || R.hp <= 0) { over(C, false); return; } if (n.type === 'boss') { over(C, true); return; } const hard = isHard(n), cred = RULES.CREDITS[hard ? 'hard' : 'fight'] + (s.cred || 0); R.loose += cred; const safe = n.type === 'rack'; if (safe) { if (!isEnd(C, n)) heal(C, RULES.RACK_HEAL); bank(C); }
+      C.S = null; C.undo = []; C.offer = { cards: loot(C, hard), hard, rerolls: 0, taken: false, imp: hard ? chip(C, o) : null, impTaken: !hard, more: !hard && perkOn(o, 'PACK') ? 1 : 0, cred, turns: s.turn, safe }; if (!C.offer.imp) C.offer.impTaken = true; C.screen = 'reward';
+    }
+    const perkOn = (o, k) => o.wheel.majors.concat(o.wheel.minors).includes(k);
+
+    // ---- what is offered ----
+    /** Three cards: for each one draw for the rarity, one for the card of that rarity; a rarity with none left gives the next lower one, then the next higher. */
+    function loot(C, hard, n) {
+      const bd = RULES.RAR[hard ? 'hard' : 'fight'], out = []; while (out.length < (n || RULES.OFFER)) { let a = rnd(C) * 100, i = RARITY.findIndex(r => (a -= bd[r]) < 0); if (i < 0) i = 2; const x = rnd(C), order = [0, 1, 2].filter(q => q <= i).reverse().concat([0, 1, 2].filter(q => q > i)), l = order.map(q => LOOT.filter(k => FW.CARDS[k].r === RARITY[q] && !out.includes(k))).find(q => q.length); if (!l) break; out.push(l[Math.floor(x * l.length)]); } return out;
+    }
+    const chipPool = o => CHIPS.filter(k => !o.imps.includes(k) && !(k === 'I_SNAPNUDGE' && o.imps.includes('I_LONGNUDGE')) && !(k === 'I_LONGNUDGE' && o.imps.includes('I_SNAPNUDGE')));
+    /** One implant the runner does not have. */
+    function chip(C, o) { const l = chipPool(o), x = rnd(C); return l[Math.floor(x * l.length)] || null; }
+    /** At most one free implant a netrun from what is found on the way. */
+    function foundChip(C) { const k = chip(C, runner(C)); if (!k || C.run.find) return null; C.run.find = true; return k; }
+    const cardPrice = k => RULES.CARD[FW.CARDS[k].r] || RULES.CARD.C, chipPrice = k => RULES.IMPLANTS[k.slice(2)] || RULES.IMPLANT, rising = ([p, more], n) => p + more * n;
+    const swapPool = k => LOOT.filter(x => x !== k && FW.CARDS[x].r === FW.CARDS[k].r);
+    function enter(C, n) {
+      const R = C.run, o = runner(C); R.path.push(n.id); R.pos = n.id; R.ask = false; if (SG.isFightNode(n)) { fight(C, n); return; } if (n.type === 'shop') { C.offer = { buy: loot(C, false), chip: chip(C, o), patches: 0, swapped: [] }; C.screen = 'shop'; return; }
+      const all = RULES.FINDS.reduce((a, q) => a + q[1], 0); let x = rnd(C) * all; const what = RULES.FINDS.find(q => (x -= q[1]) < 0) || RULES.FINDS[2]; C.offer = { what: what[0] }; if (what[0] === 'STASH') C.offer.chip = foundChip(C); C.screen = 'find';
+    }
+    /** Three cards to take one of, outside of a fight. */
+    function cards(C) { C.offer = { cards: loot(C, false), hard: false, rerolls: 0, taken: false, imp: null, impTaken: true, more: 0, plain: true }; C.screen = 'reward'; }
+
+    // ---- moves ----
+    const prices = C => { const o = runner(C); return { remove: rising(RULES.REMOVE, o.use.remove), swap: rising(RULES.SWAP, o.use.swap), patch: rising([RULES.PATCH[1], RULES.PATCH[2]], C.offer && C.offer.patches || 0), reroll: rising(RULES.REROLL, C.offer && C.offer.rerolls || 0) }; };
+    const POOR = 'Not enough credits.', NOT = 'Not on offer.', LATER = 'That is not possible now.', NAMES = { fight: 'a fight', elite: 'a hard fight that pays an implant too', rack: 'a hard fight', shop: 'cards, an implant, a patch-up, for credits', event: 'something to find', boss: 'the boss of the corp HQ' };
+    const chipName = k => FW.PERKS[k].nm, distinct = l => [...new Set(l)];
+    /** Plays one move. Returns why not, or ''. */
+    function move(C, id) { const no = act(C, String(id)); if (!no && told) told(id); return no; }
+    /** Whether a move showed something nobody could know (a card drawn, a die thrown): it cannot be taken back then. */
+    const drew = (s, was) => s.rng !== was.rng || s.draw.length !== was.draw.length;
+    function act(C, id) {
+      const R = C.run; if (!R) return LATER; const o = runner(C), at = id.indexOf(':'), a = at < 0 ? id : id.slice(0, at), b = at < 0 ? '' : id.slice(at + 1), f = C.offer, P = prices(C);
+      if (C.screen === 'street') {
+        if (a === 'go') { const n = next(C).find(q => String(q.id) === b); if (!n) return 'That step is not next.'; enter(C, n); return ''; }
+        if (id === 'abandon') { R.ask = true; return ''; } if (id === 'abandon:cancel') { R.ask = false; return ''; } if (id === 'abandon:confirm' && R.ask) { over(C, false); return ''; } return LATER;
+      }
+      if (C.screen === 'fight') {
+        const s = C.S; if (s.outcome) { if (a !== 'continue') return 'The fight is over.'; endFight(C); return ''; }
+        if (a === 'end') { if (quiet) s.lite = true; last = FW.endTurn(s); s.lite = false; C.undo = []; return ''; }
+        if (a === 'undo') { if (!C.undo.length) return 'Nothing to take back.'; C.S = C.undo.pop(); return ''; }
+        if (a === 'play') { const [h, i] = b.split('@'), k = s.hand[+h], w = i === undefined ? -1 : +i; if (!/^\d+$/.test(h) || i !== undefined && !/^\d+$/.test(i) || !FW.canPlay(s, +h, w)) return 'That card cannot be played there.'; const snap = FW.clone(s); FW.play(s, +h, w); if (k === 'BOOTSTRAP' || drew(s, snap)) C.undo = []; else C.undo.push(snap); return ''; }
+        if (a === 'assist') { const [c, i] = b.split('@'); if (!/^\d+$/.test(i || '') || !FW.canAssist(s, c, +i)) return 'They cannot help there.'; const snap = FW.clone(s); FW.assist(s, c, +i); if (drew(s, snap)) C.undo = []; else C.undo.push(snap); return ''; } return LATER;
+      }
+      if (C.screen === 'reward') {
+        if (a === 'card' && !f.taken) { if (b === 'skip') { if (o.imps.includes('I_DEEPWELL')) R.energy += RULES.SKIP_ENERGY; } else if (f.cards.includes(b)) o.deck.push(b); else return NOT; if (f.more) { f.more--; f.cards = loot(C, f.hard); } else f.taken = true; if (f.impTaken && f.taken) onward(C); return ''; }
+        if (a === 'imp' && !f.impTaken) { if (b === f.imp) o.imps.push(b); else if (b !== 'skip') return NOT; f.impTaken = true; if (f.taken) onward(C); return ''; }
+        if (id === 'reroll' && !f.taken) { if (purse(C) < P.reroll) return POOR; pay(C, P.reroll); f.rerolls++; f.cards = loot(C, f.hard); return ''; } return LATER;
+      }
+      if (C.screen === 'shop') {
+        if (a === 'leave') { onward(C); return ''; }
+        if (a === 'buy') { if (!f.buy.includes(b)) return NOT; if (purse(C) < cardPrice(b)) return POOR; pay(C, cardPrice(b)); o.deck.push(b); f.buy = f.buy.filter(k => k !== b); return ''; }
+        if (a === 'buyimp') { if (!f.chip || f.chip !== b) return NOT; if (purse(C) < chipPrice(b)) return POOR; pay(C, chipPrice(b)); o.imps.push(b); f.chip = null; return ''; }
+        if (a === 'remove') { if (!o.deck.includes(b)) return 'No such card in the deck.'; if (o.deck.length <= RULES.DECK_MIN) return 'A deck keeps ' + RULES.DECK_MIN + ' cards.'; if (purse(C) < P.remove) return POOR; pay(C, P.remove); o.use.remove++; o.deck.splice(o.deck.indexOf(b), 1); return ''; }
+        if (a === 'swap') { const i = o.deck.indexOf(b), l = i < 0 ? [] : swapPool(b); if (!l.length) return 'No such card in the deck.'; if (purse(C) < P.swap) return POOR; pay(C, P.swap); o.use.swap++; o.deck[i] = pickOf(C, l); f.swapped.push([b, o.deck[i]]); return ''; }
+        if (a === 'patch') { if (R.hp >= R.max) return 'Health is full.'; if (purse(C) < P.patch) return POOR; pay(C, P.patch); f.patches++; heal(C, RULES.PATCH[0]); return ''; } return LATER;
+      }
+      if (C.screen === 'find') {
+        if (a === 'leave') { onward(C); return ''; }
+        if (f.what === 'MARKET') { if (id === 'buy') { if (purse(C) < RULES.MARKET[0]) return POOR; pay(C, RULES.MARKET[0]); cards(C); return ''; } if (a === 'sell') { if (!o.deck.includes(b)) return 'No such card in the deck.'; if (o.deck.length <= RULES.DECK_MIN) return 'A deck keeps ' + RULES.DECK_MIN + ' cards.'; o.deck.splice(o.deck.indexOf(b), 1); R.loose += RULES.MARKET[1]; onward(C); return ''; } }
+        if (f.what === 'CRATE' && id === 'pry') { if (purse(C) < RULES.CRATE[0]) return POOR; pay(C, RULES.CRATE[0]); let x = rnd(C) * RULES.CRATE_W.reduce((p, q) => p + q, 0); const i = RULES.CRATE_W.findIndex(q => (x -= q) < 0), k = i === 2 ? foundChip(C) : null; if (i === 1) { cards(C); return ''; } if (k) { o.imps.push(k); C.offer = { what: 'OPEN', got: k }; return ''; } R.loose += RULES.CRATE[1]; C.offer = { what: 'OPEN', got: '' }; return ''; }
+        if (f.what === 'STASH') { if (id === 'heal') { if (R.hp >= R.max) return 'Health is full.'; heal(C, RULES.FIND_HEAL); onward(C); return ''; } if (id === 'implant') { if (!f.chip) return NOT; o.imps.push(f.chip); onward(C); return ''; } if (id === 'card') { cards(C); return ''; } }
+      } return LATER;
+    }
+    /** What can be done now: [{id, tx}]. All of it is accepted by move. */
+    function moves(C) {
+      const R = C.run, l = [], add = (id, tx) => l.push({ id, tx }); if (!R) return l; const o = runner(C), f = C.offer, P = prices(C), rich = p => purse(C) >= p;
+      if (C.screen === 'street') { next(C).forEach(n => add('go:' + n.id, about(C, n))); if (R.ask) { add('abandon:confirm', 'Yes, give up: ' + o.cs + ' is lost'); add('abandon:cancel', 'No, keep running'); } else add('abandon', 'Give up this netrun (asks again: ' + o.cs + ' is lost)'); }
+      else if (C.screen === 'fight') { const s = C.S; if (s.outcome) { add('continue', s.outcome === 'win' ? 'Go on' : 'Go on: ' + o.cs + ' is lost'); return l; } FW.moves(s).forEach(m => add('play:' + m.h + (m.i < 0 ? '' : '@' + m.i), FW.cname(s.hand[m.h]) + (m.i < 0 ? '' : ' on wedge ' + m.i))); FW.assists(s).forEach(m => add('assist:' + m.a + '@' + m.i, m.a + ' helps: wedge ' + m.i)); if (C.undo.length) add('undo', 'Take back the last card'); add('end', 'SEND IT'); }
+      else if (C.screen === 'reward') { if (!f.taken) { f.cards.forEach(k => add('card:' + k, FW.cname(k))); add('card:skip', 'No card'); if (rich(P.reroll)) add('reroll', 'Three others, ' + P.reroll + ' credits'); } if (!f.impTaken) { add('imp:' + f.imp, chipName(f.imp) + ': ' + FW.PERKS[f.imp].line); add('imp:skip', 'No implant'); } }
+      else if (C.screen === 'shop') { f.buy.filter(k => rich(cardPrice(k))).forEach(k => add('buy:' + k, 'Buy ' + FW.cname(k) + ', ' + cardPrice(k))); if (f.chip && rich(chipPrice(f.chip))) add('buyimp:' + f.chip, 'Buy ' + chipName(f.chip) + ', ' + chipPrice(f.chip)); if (o.deck.length > RULES.DECK_MIN && rich(P.remove)) distinct(o.deck).forEach(k => add('remove:' + k, 'Remove ' + FW.cname(k) + ', ' + P.remove)); if (rich(P.swap)) distinct(o.deck).filter(k => swapPool(k).length).forEach(k => add('swap:' + k, 'Swap ' + FW.cname(k) + ' for another of its kind, ' + P.swap)); if (R.hp < R.max && rich(P.patch)) add('patch', 'Patch up ' + RULES.PATCH[0] + ', ' + P.patch); add('leave', 'Move on'); }
+      else if (C.screen === 'find') { if (f.what === 'MARKET') { if (rich(RULES.MARKET[0])) add('buy', 'Look at three cards and take one, ' + RULES.MARKET[0] + ' credits'); if (o.deck.length > RULES.DECK_MIN) distinct(o.deck).forEach(k => add('sell:' + k, 'Sell ' + FW.cname(k) + ' for ' + RULES.MARKET[1])); } else if (f.what === 'CRATE') { if (rich(RULES.CRATE[0])) add('pry', 'Pry it open, ' + RULES.CRATE[0] + ' credits'); } else if (f.what === 'STASH') { if (R.hp < R.max) add('heal', 'Patch up ' + RULES.FIND_HEAL); if (f.chip) add('implant', 'Take the implant: ' + chipName(f.chip)); add('card', 'Take one of three cards'); } add('leave', 'Move on'); } return l;
+    }
+    /** A node in words. */
+    const about = (C, n) => NODE[n.type] + ': ' + (SG.isFightNode(n) ? FW.ENEMIES[enemy(C, n)].nm + ', ' : '') + (n.type === 'rack' ? isEnd(C, n) ? 'the last one: win it and the netrun is won' : 'a hard fight; what you won is safe after it, and it heals ' + RULES.RACK_HEAL : NAMES[n.type]) + ' (step ' + n.layer + ', ' + n.place + ')';
+
+    /** What a won street brings on average, for the test buttons only: measured with the strong bot (node bal.js streets). */
+    const HAUL = { cards: 7, imps: 3, credits: 50 };
+    function haul(C, cs) { const o = C.crew.find(x => x.cs === cs); if (!o || C.run) return; C.street++; for (let i = 0; i < HAUL.cards; i++) o.deck.push(loot(C, false)[0]); for (let i = 0; i < HAUL.imps; i++) { const k = chip(C, o); if (k) o.imps.push(k); } C.credits += HAUL.credits; }
+    /** What is the same after the same moves. */
+    const digest = C => { const { undo, ...z } = C; return hash([z, (undo || []).length]); };
+    return { FW, SG, RULES, NODE, LOOT, CHIPS, SIGS, HAUL, cell, join, gone, start, move, moves, digest, hash, haul, draft, familyOf, runner, node, here, next, enemy, setup, perksOf, fightSeed, about, purse, prices, cardPrice, chipPrice, chipName, swapPool, isEnd, isHard, maxHp, integ, lastTurn: () => last, listen: f => { told = f; }, quiet: v => { quiet = v; } };
+  }
+  if (typeof module === 'object' && module.exports) module.exports = Street; else root.Street = Street;
+})(typeof self !== 'undefined' ? self : this);

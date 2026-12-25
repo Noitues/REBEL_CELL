@@ -1,0 +1,75 @@
+// The screens of a netrun beside its fight: the street, a reward, the MAINFRAME, a find. The fight itself is fight_ui.js; both live in the same shadow root.
+// NetUI(N, face) -> {CSS, html(C), key(e, k, C)}; face(card, number, attributes, note) is the card of the fight page. Every button carries data-move: a move id of street.js.
+'use strict';
+(function (root) {
+  const CSS = `
+.body{padding-block:8px}
+#app{max-width:1400px;grid-template-columns:236px minmax(0,1fr) 236px}
+#app .panel{box-sizing:border-box;max-height:calc(100vh - 66px);overflow:auto;gap:6px}
+#mid{gap:6px}
+#wheel{max-width:min(720px,calc(100vh - 318px));min-width:0}
+#hand{flex-wrap:nowrap;min-height:158px}
+#hand .card{flex:0 1 148px;min-width:0}
+#screen:empty{display:none}
+#screen{max-width:1320px;margin:0 auto;padding-top:8px}
+#screen h1{font-size:24px;margin:0 0 4px}
+#screen p{margin:4px 0 10px;font-size:15px;color:var(--dim)}
+#screen .bad{color:var(--bad)}#screen .good{color:var(--good)}#screen .you{color:var(--you)}
+#screen .life{display:flex;gap:22px;align-items:center;margin:0 0 10px;font-size:15px}
+#screen .hp{width:260px;height:12px;background:#0e151f;border:1px solid var(--line)}#screen .hp i{display:block;height:100%;background:var(--good)}
+#screen .cards{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0 14px}
+#screen .cards .card{width:196px;min-height:150px;padding:10px 12px}#screen .cards .card .nm{font-size:16px;padding-right:14px;letter-spacing:.01em}#screen .cards .card .txt{font-size:13px}#screen .cards .card .fx{font-size:11.5px}
+#screen .card:disabled{opacity:.45;cursor:not-allowed}
+.card .note{font:700 13px var(--mono);color:var(--you);margin-top:auto}
+#screen .imp{border:1px solid var(--jam);background:#141627;color:var(--ink);padding:12px 14px;width:300px;min-height:104px;text-align:left;cursor:pointer;font:400 14px/1.35 var(--disp)}
+#screen .imp b{display:block;font-size:18px;color:var(--jam);letter-spacing:.03em;margin-bottom:4px}#screen .imp:hover{border-color:var(--ink)}#screen .imp:disabled{opacity:.45;cursor:not-allowed}
+#screen h3{font-size:12px;letter-spacing:.16em;color:var(--dim);margin:12px 0 4px}
+#screen .two{display:flex;gap:40px;flex-wrap:wrap}
+#screen .chips{display:flex;flex-wrap:wrap;gap:6px}#screen .chips button{font:600 13px var(--disp);padding:6px 10px;background:#0e151f;color:var(--ink);border:1px solid var(--line);cursor:pointer}#screen .chips button:hover{border-color:var(--you)}#screen .chips button:disabled{opacity:.45;cursor:not-allowed}
+#screen .bar{display:flex;gap:10px;margin-top:14px;align-items:center}
+#street{width:100%;height:calc(100vh - 262px);min-height:380px;display:block}
+#street .go{cursor:pointer}#street .go:hover rect{stroke-width:4}
+#screen .foot{display:flex;gap:26px;color:var(--dim);font-size:13px;align-items:flex-start}#screen .foot>div{flex:1 1 0}#screen .foot b{color:var(--ink)}
+`;
+  const COLOR = { fight: '#ff5fa2', elite: '#ff8a4a', rack: '#ffb433', shop: '#9cc0ff', event: '#b594ff', boss: '#ff5fa2' };
+  function NetUI(N, face) {
+    const FW = N.FW, SG = N.SG, esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const count = l => { const m = {}; l.forEach(k => { m[k] = (m[k] || 0) + 1; }); return Object.keys(m).sort((a, b) => FW.cname(a) < FW.cname(b) ? -1 : 1).map(k => ({ k, n: m[k] })); };
+    const deck = o => count(o.deck).map(q => esc(FW.cname(q.k)) + (q.n > 1 ? ' ×' + q.n : '')).join(', '), imps = o => o.imps.map(k => '<span title="' + esc(FW.PERKS[k].line) + '">' + esc(FW.PERKS[k].nm) + '</span>').join(', ') || 'none';
+    const go = (id, t, cls, off) => '<button class="b ' + (cls || '') + '" data-move="' + esc(id) + '"' + (off ? ' disabled' : '') + '>' + t + '</button>', attr = (id, off) => 'data-move="' + esc(id) + '"' + (off ? ' disabled' : '');
+    const cards = (l, id, price, have) => '<div class="cards">' + l.map((k, i) => face(k, i, attr(id + k, price && price(k) > have), price ? price(k) + ' credits' : '')).join('') + '</div>';
+    const implant = (k, id, note, off) => '<button class="imp" ' + attr(id, off) + '><b>' + esc(FW.PERKS[k].nm) + '</b>' + esc(FW.PERKS[k].line) + (note ? '<br><span class="you">' + note + '</span>' : '') + '</button>';
+    /** Who runs, how they are, what they carry: the same line on every screen. */
+    function life(C) { const R = C.run, o = N.runner(C); return '<div class="life"><b class="you">' + o.cs + '</b><span>' + o.cls + '</span><span class="hp"><i style="width:' + Math.round(100 * R.hp / R.max) + '%"></i></span><span>health <b>' + R.hp + '</b> of ' + R.max + '</span><span>credits <b>' + N.purse(C) + '</b>' + (R.loose ? ' <span class="bad">(' + R.loose + ' not safe yet)</span>' : '') + '</span></div>'; }
+    const foot = C => { const o = N.runner(C); return '<div class="foot"><div>Deck of <b>' + o.deck.length + '</b>: ' + deck(o) + '</div><div>Implants of ' + o.cs + ': <b>' + imps(o) + '</b></div></div>'; };
+
+    function street(C) {
+      const R = C.run, sg = R.sg, next = N.next(C).map(n => n.id), W = 1320, H = 540, x = n => 85 + (n.layer - 1) * (W - 170) / (sg.depth - 1), y = n => sg.layers[n.layer - 1].length === 1 ? H / 2 : 62 + n.row * (H - 124) / 3, h = [];
+      sg.layers.flat().forEach(n => n.links.forEach(id => { const m = N.node(C, id), i = R.path.indexOf(n.id), on = i >= 0 && R.path[i + 1] === id, can = R.pos === n.id; h.push('<line x1="' + x(n) + '" y1="' + y(n) + '" x2="' + x(m) + '" y2="' + y(m) + '" stroke="' + (on || can ? '#ffb433' : '#2b3a50') + '" stroke-width="' + (on ? 6 : can ? 4 : 2) + '"' + (can ? ' stroke-dasharray="9 6"' : '') + '/>'); }));
+      sg.layers.flat().forEach(n => { const can = next.includes(n.id), was = R.path.includes(n.id), here = R.pos === n.id, c = COLOR[n.type], fight = SG.isFightNode(n), w = 142; h.push('<g ' + (can ? 'class="go" data-move="go:' + n.id + '"' : '') + '><title>' + esc(N.about(C, n)) + '</title><rect x="' + (x(n) - w / 2) + '" y="' + (y(n) - 27) + '" width="' + w + '" height="54" fill="' + (here ? '#2b2414' : '#111924') + '" stroke="' + (here ? '#ffb433' : can ? c : '#33445e') + '" stroke-width="' + (can || here ? 2.5 : 1.5) + '"/><g opacity="' + (can || here ? 1 : was ? 0.8 : 0.6) + '"><text x="' + x(n) + '" y="' + (y(n) - (fight ? 5 : -6)) + '" text-anchor="middle" font-size="15" font-weight="800" fill="' + c + '">' + N.NODE[n.type] + '</text>' + (fight ? '<text x="' + x(n) + '" y="' + (y(n) + 15) + '" text-anchor="middle" font-size="13" fill="#e9eff6">' + esc(FW.ENEMIES[N.enemy(C, n)].nm) + '</text>' : '') + '</g></g>'); });
+      return '<h1>' + esc(R.name) + (R.hq ? '' : ', tier ' + R.st) + '</h1>' + life(C) + '<svg id="street" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet">' + h.join('') + '</svg><div class="bar">' + (R.ask ? '<span class="bad">Give up? ' + N.runner(C).cs + ' is lost for good.</span>' + go('abandon:confirm', 'YES, GIVE UP') + go('abandon:cancel', 'NO', 'go') : '<span>Pick the next step. ' + (R.hq ? 'Beat AUTOCLAVE at the end.' : 'Win the last SERVER RACK to win the netrun.') + '</span>' + go('abandon', 'GIVE UP')) + '</div>' + foot(C);
+    }
+    function reward(C) {
+      const f = C.offer, P = N.prices(C), o = N.runner(C); return '<h1>' + (f.plain ? 'TAKE ONE CARD' : 'WHEEL TAKEN') + '</h1>' + life(C) + (f.plain ? '' : '<p><b class="good">+' + f.cred + ' credits</b>' + (f.safe ? '. A SERVER RACK is yours: your credits are safe.' : '') + '</p>') +
+        (f.impTaken ? '' : '<h3>AN IMPLANT FOR ' + o.cs + '</h3><div class="cards">' + implant(f.imp, 'imp:' + f.imp) + '</div>' + go('imp:skip', 'NO IMPLANT')) + (f.taken ? '' : '<h3>ONE CARD FOR ' + o.cs + (f.more ? ', THEN ONE MORE' : '') + '</h3>' + cards(f.cards, 'card:') + '<div class="bar">' + go('card:skip', 'NO CARD') + go('reroll', 'THREE OTHERS, ' + P.reroll + ' CREDITS', '', N.purse(C) < P.reroll) + '</div>') + '<div style="height:18px"></div>' + foot(C);
+    }
+    function shop(C) {
+      const f = C.offer, P = N.prices(C), o = N.runner(C), have = N.purse(C), R = C.run, small = o.deck.length <= N.RULES.DECK_MIN, chips = (id, off) => '<div class="chips">' + count(o.deck).map(q => '<button ' + attr(id + q.k, off || id === 'swap:' && !N.swapPool(q.k).length) + '>' + esc(FW.cname(q.k)) + (q.n > 1 ? ' ×' + q.n : '') + '</button>').join('') + '</div>';
+      return '<h1>MAINFRAME</h1>' + life(C) + '<div class="two"><div><h3>CARDS</h3>' + (f.buy.length ? cards(f.buy, 'buy:', N.cardPrice, have) : '<p>All bought.</p>') + '</div><div><h3>IMPLANT</h3><div class="cards">' + (f.chip ? implant(f.chip, 'buyimp:' + f.chip, N.chipPrice(f.chip) + ' credits', N.chipPrice(f.chip) > have) : '<p>None left.</p>') + '</div></div></div>' +
+        '<h3>REMOVE A CARD, ' + P.remove + ' CREDITS</h3>' + chips('remove:', small || P.remove > have) + '<h3>SWAP A CARD FOR ANOTHER OF ITS RARITY, ' + P.swap + ' CREDITS' + (f.swapped.length ? ' <span class="good">' + f.swapped.map(q => esc(FW.cname(q[0]) + ' → ' + FW.cname(q[1]))).join(', ') + '</span>' : '') + '</h3>' + chips('swap:', P.swap > have) +
+        '<div class="bar">' + go('patch', 'PATCH UP ' + N.RULES.PATCH[0] + ', ' + P.patch + ' CREDITS', '', R.hp >= R.max || P.patch > have) + go('leave', 'MOVE ON', 'go') + '</div><div style="height:12px"></div>' + foot(C);
+    }
+    function find(C) {
+      const f = C.offer, o = N.runner(C), R = C.run, have = N.purse(C), Q = N.RULES, box = (h, p, l) => '<h1>' + h + '</h1>' + life(C) + '<p>' + p + '</p>' + l + '<div style="height:18px"></div>' + foot(C);
+      if (f.what === 'MARKET') return box('BLACK MARKET', 'One deal.', '<div class="bar">' + go('buy', 'ONE OF THREE CARDS, ' + Q.MARKET[0] + ' CREDITS', '', have < Q.MARKET[0]) + go('leave', 'MOVE ON', 'go') + '</div><h3>OR SELL A CARD FOR ' + Q.MARKET[1] + ' CREDITS</h3><div class="chips">' + count(o.deck).map(q => '<button ' + attr('sell:' + q.k, o.deck.length <= Q.DECK_MIN) + '>' + esc(FW.cname(q.k)) + (q.n > 1 ? ' ×' + q.n : '') + '</button>').join('') + '</div>');
+      if (f.what === 'CRATE') return box('LOCKED CRATE', 'Credits, a card or an implant inside.', '<div class="bar">' + go('pry', 'PRY IT OPEN, ' + Q.CRATE[0] + ' CREDITS', '', have < Q.CRATE[0]) + go('leave', 'MOVE ON', 'go') + '</div>');
+      if (f.what === 'OPEN') return box('CRATE OPEN', f.got ? '<b class="good">' + esc(FW.PERKS[f.got].nm) + '</b>: ' + esc(FW.PERKS[f.got].line) : '<b class="good">+' + Q.CRATE[1] + ' credits</b>', '<div class="bar">' + go('leave', 'MOVE ON', 'go') + '</div>');
+      return box('DEAD DROP', 'Take one thing.', (f.chip ? '<div class="cards">' + implant(f.chip, 'implant') + '</div>' : '') + '<div class="bar">' + go('heal', 'PATCH UP ' + Q.FIND_HEAL, '', R.hp >= R.max) + go('card', 'ONE OF THREE CARDS') + go('leave', 'MOVE ON', 'go') + '</div>');
+    }
+    const html = C => ({ street, reward, shop, find }[C.screen] || (() => ''))(C);
+    /** The move behind a key: 1 to 9 the choices in the order they stand on the screen, Space the way on. '' = none. */
+    function key(k, C) { const l = N.moves(C), n = +k - 1; if (C.screen === 'street') { const g = l.filter(m => /^go:/.test(m.id)); return k === ' ' || k === 'enter' ? g.length === 1 ? g[0].id : '' : g[n] ? g[n].id : ''; } if (k === ' ' || k === 'enter') return l.some(m => m.id === 'leave') ? 'leave' : ''; if (C.screen === 'reward' && !C.offer.taken && C.offer.cards[n]) return 'card:' + C.offer.cards[n]; return ''; }
+    return { CSS, html, key, deck, imps };
+  }
+  NetUI.CSS = CSS; if (typeof module === 'object' && module.exports) module.exports = NetUI; else root.NetUI = NetUI;
+})(typeof self !== 'undefined' ? self : this);
