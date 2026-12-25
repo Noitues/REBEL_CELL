@@ -22,7 +22,7 @@ const CARDTXT={OVERCLOCK:"The wedge acts once more.",DELAY:"Acts again after the
   PAYLOAD:"All virus on corp wedges ticks now.",DETONATE:"Your wedges holding DELAY act now.",BATTERY:"+1 energy.",BOOTSTRAP:"Draw 2.",FORTIFY:"3 block on one wedge. Holds through their turn.",
   INCUBATE:"Virus on corp wedges does not fade.",CARRIER:"A corp wedge that breaks passes its virus to its neighbors.",DEADLINE:"Late actions +1.",BULWARK:"Your block no longer clears.",
   BREACH:"Wedges you take act at once.",SPOILS:"+1 energy next turn per wedge you take.",AMPLIFIER:"Statuses you apply are +1.",HARDWIRE:"Buffs on one wedge are not used up.",
-  ALL:"Reaches its whole side.",HOT:"If the wedge acts more than once this turn (needle, OVERCLOCK, DELAY): 2nd action +2, 3rd +3, 4th +4.",MOMENTUM:"FOLLOW-UP gives two more actions instead of one.",PILL:"Throws the pill out. Still in your hand at SEND IT: the marked wedge is weakened by 2.",SPIKE:"2 damage to a corp wedge now.",SALVO:"One more action per other buff on the wedge.",FIRENOW:"One of your wedges does its base action now.",BELT:"The first OVERCLOCK each turn costs 0.",
+  ALL:"Reaches its whole side.",HOT:"If the wedge acts more than once this turn (needle, OVERCLOCK, DELAY): 2nd action +2, 3rd +3, 4th +4.",MOMENTUM:"FOLLOW-UP gives two more actions instead of one.",PILL:"Throws the pill out. Still in your hand at SEND IT: the marked wedge is weakened by 2.",TURNAWAY:"The patient coming to this wedge now does not land, and the corp HQ loses 5. Nobody lands: twice that.",SPIKE:"2 damage to a corp wedge now.",SALVO:"One more action per other buff on the wedge.",FIRENOW:"One of your wedges does its base action now.",BELT:"The first OVERCLOCK each turn costs 0.",
   BLAST:"+1 for each wedge it reaches beyond the first (max +3). Loves RANGE.",FIRESTORM:"1 damage to every corp wedge now.",WIDEBAND:"All your wedges reach 1 farther.",
   KILLLIST:"The first hit each turn does not use up a mark.",PAINT:"2 marks on a corp wedge now.",EXECUTE:"Take a corp wedge that has less than 3 health. Block does not stop it.",
   BLACKOUT:"A THREAT wedge loses one action.",SCRAMBLE:"A corp wedge's jam also lands on the corp wedge on each side of it.",SHORTCIRCUIT:"A jammed wedge takes +1.",
@@ -35,7 +35,7 @@ const CARDTXT={OVERCLOCK:"The wedge acts once more.",DELAY:"Acts again after the
   OVERDRAW:"The wedge pays 2 of its own health now. Its action is +2.",
   WEAKENED:"A wedge's next n actions are 1 smaller.",TOXIN:"The next n heals on a wedge are damage instead.",EXPOSED:"A wedge takes +1 from everything. Fades by 1 each turn.",
   EXPLOIT:"+1 for each different status on the wedge it lands on.",SIDEEFFECT:"Each status you put on a corp wedge also deals 1 to it.",RAMPAGE:"On an ATTACK: acts again for each wedge it breaks."};
-const PICKTIP={C:"pick a corp wedge",T:"pick a THREAT wedge",N:"pick a wedge one step from a needle",H:"pick a haywire corp wedge"};
+const PICKTIP={B:"pick a marked wedge",C:"pick a corp wedge",T:"pick a THREAT wedge",N:"pick a wedge one step from a needle",H:"pick a haywire corp wedge"};
 const KCOL={buff:"var(--you)",now:"var(--good)",power:"var(--block)"};
 const C=360,R1=262,R0=120;
 const pol=(r,deg)=>{const a=deg*Math.PI/180;return[C+r*Math.cos(a),C+r*Math.sin(a)]};
@@ -110,7 +110,7 @@ function drawWheel(V,opt){opt=opt||{};const rot=opt.rot!=null?opt.rot:V.rot;cons
   h+=`<text x="${C}" y="${C-27}" text-anchor="middle" font-size="17" font-weight="800" fill="var(--corp)">${E.nm}</text>`;
   if(V.outcome)h+=`<text x="${C}" y="${C+16}" text-anchor="middle" font-size="26" font-weight="800" fill="${V.outcome==="win"?"var(--good)":"var(--bad)"}">${V.outcome==="win"?"WHEEL TAKEN":V.down?"OPERATIVE DOWN":"LOCKED OUT"}</text>`;
   else{const ne=Math.max(FW.CFG.energy,V.en);for(let n=0;n<ne;n++)h+=`<rect x="${C-8-(ne-1)*13+n*26}" y="${C-12}" width="14" height="14" transform="rotate(45 ${C-1-(ne-1)*13+n*26} ${C-5})" fill="${n<V.en?"var(--you)":"none"}" stroke="var(--you)" stroke-width="1.5"/>`;
-    h+=`<text x="${C}" y="${C+30}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)"><tspan fill="var(--you)">${FW.owned(V,"P")}</tspan> : <tspan fill="var(--corp)">${FW.owned(V,"C")}</tspan></text>`;
+    h+=`<text x="${C}" y="${C+30}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)"><tspan fill="var(--you)">${FW.owned(V,"P")}</tspan> : <tspan fill="var(--corp)">${FW.owned(V,"C")}</tspan>${FW.poolSay(V,fc)}</text>`;
     if(V.enr>0)h+=`<text x="${C}" y="${C+52}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--bad)">ENRAGE +${V.enr}</text>`;
     /* the next spin is hidden unless a card earned it (PROBE on a STATUS wedge, DEEP SCAN) or ANCHOR holds the wheel */
     if(V.show||V.pw.DEEPSCAN||V.anchor||FW.openWheel(V)){const sp=V.anchor?0:FW.spinOf(V);h+=`<text x="${C}" y="${C+70}" text-anchor="middle" font-size="14" font-weight="800" letter-spacing="1.5" fill="var(--block)">${sp?"NEXT SPIN "+(sp>0?"↻":"↺")+" "+Math.abs(sp):"WHEEL HOLDS"}</text>`}}
@@ -140,7 +140,7 @@ function cardHtml(k,h,attr){const c=FW.CARDS[k];const col=c.st?COL[k]:KCOL[c.k];
     <span class="cost">${k==="SURGE"?"X":(q=>q?"◆".repeat(q):"0")(!attr&&fighting()?FW.costOf(S,k):c.cost)}</span><span class="nm" style="color:${col}">${FW.cname(k)}</span>
     ${CARDTXT[k]?`<span class="txt">${CARDTXT[k]}</span>`:""}
     ${fx?`<span class="fx">${["ATTACK","DEFEND","HEAL","STATUS"].map((t,n)=>`<div>${ico(t,13,"var(--dim)")}${fx[n]}</div>`).join("")}</span>`:""}
-    <span class="key">${c.k.toUpperCase()} · ${{C:"common",U:"uncommon",R:"rare",Q:"unique",J:"junk"}[c.r]}${c.k!=="buff"&&!c.tg?" · plays at once":""} · ${h+1}</span></button>`}
+    <span class="key">${c.k.toUpperCase()} · ${{C:"common",U:"uncommon",R:"rare",Q:"unique",J:"junk",B:"this fight only"}[c.r]}${c.k!=="buff"&&!c.tg?" · plays at once":""} · ${h+1}</span></button>`}
 function bossHtml(){const B=FW.BOSS[FW.ENEMIES[S.eid].boss];const z=S.bz;const left=S.w.filter(w=>w.o==="C").length;
   return `<h2>AUTOCLAVE · phase ${z.ph} of 3</h2><span style="color:var(--dim);font-size:13px">${z.ph===1?"phase 2 at "+B.ph2+" corp wedges left":z.ph===2?"phase 3 at "+B.ph3+" corp wedges left":"final phase"} · ${left} left. A wedge that crosses a BARRIER is cleansed (statuses and block, either side). Outlined wedges are SEALED when the turn ends.</span>`
     +B.abilities.map(a=>`<div class="row"><b style="color:${z.off[a]?"var(--dim)":"var(--bad)"}">${B.names[a]}</b><span>${z.off[a]?"OFF · site held":"ON"}</span></div><span style="color:var(--dim);font-size:12px">${B.lines[a]}</span>`).join("")}

@@ -26,7 +26,7 @@ let page = null; const wedge = () => page || (page = show('four_wedge.html'));
 /** Where the rules of the new enemies (fw_rules.js) are called in the engine. Each hook does nothing in a fight without such a rule and without more enemy damage. */
 const FW_EDITS = [
   // one more card: PILL, never offered, gone from the fight when it is played
-  ['GLITCH:{cost:1,k:"now",junk:1}};', 'GLITCH:{cost:1,k:"now",junk:1},PILL:{cost:1,k:"now",junk:1,x:1}};'],
+  ['GLITCH:{cost:1,k:"now",junk:1}};', 'GLITCH:{cost:1,k:"now",junk:1},PILL:{cost:1,k:"now",junk:1,x:1},TURNAWAY:{nm:"TURN AWAY",cost:1,k:"now",bs:1,tg:"B"}};'],
   // cards of a boss fight only (bs): never offered, the rule says where they may go
   ['CARDS[k].junk?"J":', 'CARDS[k].junk?"J":CARDS[k].bs?"B":'], ['if(costOf(s,k)>s.en)return false;const w=s.w[i];', 'if(costOf(s,k)>s.en)return false;const w=s.w[i];if(c.bs)return xCan(s,k,i);'],
   // the state: x = of the enemy's rule, dmg = the lever for enemy damage
@@ -51,7 +51,7 @@ const FW_EDITS = [
   ['for(const o of ["P","C"]){s.done={};', 'for(const o of ["P","C"]){s.done={};if(s.x)xPhase(s,o);'], ['  s.predT=-2;s.sn=null;thaw(s,FZ);', '  if(s.x)xEnd(s,ev);xLate(s,ev);s.predT=-2;s.sn=null;thaw(s,FZ);'], ['s.outcome=s.down?"lose":!owned(s,"C")?"win":', 's.outcome=s.down?"lose":(s.x?xBeaten(s):!owned(s,"C"))?"win":'],
   // the state is in what two fights are compared by
   ['w.sr,w.sl||0,w.ch||0])]);', 'w.sr,w.sl||0,w.ch||0])].concat(s.x?[s.x,s.hand]:[]));'], ['.sort().join(".")].join("/"):"",board(s)]);', '.sort().join(".")].join("/"):"",board(s)].concat(s.x?[s.x]:[],s.dmg?[s.dmg]:[]));'],
-  ['return{UNIQUES,PERKS,', 'Object.assign(BOSS,MORE);return{LATE,whyShut,needles,share,offerSay,look,idle,spinsOf,openWheel,canDeal,deal,xShut,UNIQUES,PERKS,']
+  ['return{UNIQUES,PERKS,', 'Object.assign(BOSS,MORE);return{LATE,whyShut,apart,poolSay,needles,share,offerSay,look,idle,spinsOf,openWheel,canDeal,deal,xShut,UNIQUES,PERKS,']
 ];
 /** The place after which fw_rules.js stands: right after the engine's own enemies. */
 const FW_MARK = '/* v26 HQ boss AUTOCLAVE. bars = ';
@@ -79,9 +79,9 @@ const FIGHT_EDITS = [
   ['if(mode==="pick"||mode==="done")t="";else if(mode==="reward")t="<i>Pick two cards to add to your deck.</i>";else if(anim&&anim.txt)', 'if(!S)t="";else if(anim&&anim.txt)'],
   ['function render(){if(anim){tip();drawBar();drawHand();drawGuide();return}const {V}=viewState();drawWheel(V);drawHand();drawBar();tip();drawGuide()}', 'function render(){if(!S)return;if(anim){tip();drawBar();drawHand();return}const {V}=viewState();drawWheel(V);drawHand();drawBar();tip()}'],
   // the rules of the new enemies: fight_glue.js draws them
-  ['  $("wheel").innerHTML=h}', '  h+=ruleSvg(V,rot,settled,fc,!opt.noFc);$("wheel").innerHTML=h}'], ['if(V.show||V.pw.DEEPSCAN||V.anchor){const sp=', 'if(V.show||V.pw.DEEPSCAN||V.anchor||FW.openWheel(V)){const sp='], ['quiet?"JAMMED":"THREAT"', 'quiet?I.off?"QUIET":"JAMMED":"THREAT"'],
+  ['${FW.owned(V,"C")}</tspan></text>`;', '${FW.owned(V,"C")}</tspan>${FW.poolSay(V,fc)}</text>`;'], ['Q:"unique",J:"junk"}', 'Q:"unique",J:"junk",B:"this fight only"}'], ['  $("wheel").innerHTML=h}', '  h+=ruleSvg(V,rot,settled,fc,!opt.noFc);$("wheel").innerHTML=h}'], ['if(V.show||V.pw.DEEPSCAN||V.anchor){const sp=', 'if(V.show||V.pw.DEEPSCAN||V.anchor||FW.openWheel(V)){const sp='], ['quiet?"JAMMED":"THREAT"', 'quiet?I.off?"QUIET":"JAMMED":"THREAT"'],
   ['else if(!I.acts)t+="jammed: skips this turn"', 'else if(I.off)t+=FW.idle(V,i);else if(!I.acts)t+="jammed: skips this turn"'], ['if(w.o==="P"&&w.sd)t+=', 'if(FW.xShut(V,i))t+="<b>"+FW.whyShut(V,i)+": nothing of yours can target or hurt it this turn</b> · ";if(w.o==="P"&&w.sd)t+='],
-  ['function evText(pre,e){', 'function evText(pre,e){if(e.k==="rule")return`<b>${FW.ENEMIES[pre.eid].nm}</b> <i>· its rule, as the turn ends</i>`;if(e.k==="late")return`<b>TOO LATE</b> <i>· from turn ${FW.LATE.from} on every turn costs ${FW.LATE.cost} health</i>`;'], ['SPIKE:"2 damage to a corp wedge now."', 'PILL:"Throws the pill out. Still in your hand at SEND IT: the marked wedge is weakened by 2.",SPIKE:"2 damage to a corp wedge now."'],
+  ['function evText(pre,e){', 'function evText(pre,e){if(e.k==="rule")return`<b>${FW.ENEMIES[pre.eid].nm}</b> <i>· its rule, as the turn ends</i>`;if(e.k==="late")return`<b>TOO LATE</b> <i>· from turn ${FW.LATE.from} on every turn costs ${FW.LATE.cost} health</i>`;'], ['SPIKE:"2 damage to a corp wedge now."', 'PILL:"Throws the pill out. Still in your hand at SEND IT: the marked wedge is weakened by 2.",TURNAWAY:"The patient coming to this wedge now does not land, and the corp HQ loses 5. Nobody lands: twice that.",SPIKE:"2 damage to a corp wedge now."'], ['const PICKTIP={', 'const PICKTIP={B:"pick a marked wedge",'],
   ['function cardKey(h){selA="";', 'function cardKey(h){hello=false;selA="";'],
   ['function full(){$("wheel").style.display=mode==="pick"?"none":"block";drawSide();render()}', 'function full(){drawSide();render()}']
 ];

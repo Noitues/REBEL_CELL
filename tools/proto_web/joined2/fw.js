@@ -89,7 +89,7 @@ const CARDS={AMP:{cost:1,k:"buff"},RANGE:{cost:1,k:"buff"},OVERCLOCK:{cost:2,k:"
   KWALL:{cost:1,k:"power",nm:"KINETIC WALL",uq:"U_BLOCK"},ULINE:{cost:1,k:"power",nm:"UNBROKEN LINE",uq:"U_CHAIN"},DEADHAND:{cost:1,k:"power",nm:"DEAD HAND",uq:"U_DEAD"},DEADAIR:{cost:1,k:"power",nm:"DEAD AIR",uq:"U_DISABLE"},
   DOUBLETAP:{cost:1,k:"power",nm:"DOUBLE TAP",uq:"U_DOUBLE"},ECHO:{cost:1,k:"power",nm:"ECHO CHAMBER",uq:"U_ECHO"},FIRSTSTRIKE:{cost:1,k:"power",nm:"FIRST STRIKE",uq:"U_ENERGY"},NEXUS:{cost:1,k:"power",nm:"CROSSFIRE NEXUS",uq:"U_FIRE"},
   MASTERKEY:{cost:1,k:"now",tg:"T",x:1,nm:"MASTER KEY",uq:"U_KEY"},BRAND:{cost:1,k:"power",nm:"SPREADING BRAND",uq:"U_MARK"},PLAGUEHEART:{cost:1,k:"power",nm:"PLAGUE HEART",uq:"U_PLAGUE"},TSUITE:{cost:1,k:"power",nm:"TARGETING SUITE",uq:"U_PTR"},
-  WILDFIRE:{cost:1,k:"power",nm:"WILDFIRE",uq:"U_SPLASH"},TWINSOUL:{cost:1,k:"power",nm:"TWIN SOUL",uq:"U_TWICE"},GLITCH:{cost:1,k:"now",junk:1},PILL:{cost:1,k:"now",junk:1,x:1}};
+  WILDFIRE:{cost:1,k:"power",nm:"WILDFIRE",uq:"U_SPLASH"},TWINSOUL:{cost:1,k:"power",nm:"TWIN SOUL",uq:"U_TWICE"},GLITCH:{cost:1,k:"now",junk:1},PILL:{cost:1,k:"now",junk:1,x:1},TURNAWAY:{nm:"TURN AWAY",cost:1,k:"now",bs:1,tg:"B"}};
 /* REWIRE: the type a conversion card makes its wedge act as */
 const CONV={TURRET:"ATTACK",MEDIC:"HEAL",WALLMODE:"DEFEND",SIGMODE:"STATUS"};
 /* a mode card on a CORP wedge sets w.sd for one turn: true = DEFEND (WALL MODE), 2 = HEAL, 3 = ATTACK, 4 = STATUS */
@@ -523,6 +523,10 @@ const xHeld=s=>xr(s).held?xr(s).held(s):0;
 const xSts=(s,i,k)=>!!xr(s).sts&&xr(s).sts(s,i,k);
 const xCan=(s,k,i)=>!!s.x&&!!xr(s).can&&xr(s).can(s,k,i);
 const needles=s=>s.x&&s.x.nd&&s.x.nd.length?NEEDLES.concat(s.x.nd):NEEDLES;
+/* health of the corp that is not on any wedge */
+const apart=s=>s.x&&xr(s).beaten?s.x.hp:0;
+/* the health of a pool for the middle of the wheel, now and after SEND IT */
+const poolSay=(s,fc)=>!s.x||!xr(s).pool?"":" · "+xr(s).pool+" "+s.x.hp+(fc&&fc.x.hp!==s.x.hp?" ›"+fc.x.hp:"");
 /* what a corp wedge counts for when health is added up: its own, or its part of a pool it shares */
 const share=(s,j)=>s.x&&xr(s).share?xr(s).share(s,j):s.w[j].hp;
 /* health the corp still has against what it began with, in thirds: the phase of a boss with a pool (a phase never goes back). Returns true when a new one begins */
@@ -555,7 +559,7 @@ function reaches(s){const E=ENEMIES[s.eid];const l=[];for(let q=0;q<N&&l.length<
 function consume(s,j){const w=s.w[j];const h=w.hp;if(w.o!=="P"||h+w.blk>=s.x.need||!seize(s,j))return false;const E=ENEMIES[s.eid];s.x.hp+=h-CFG.flipHp;feed(s,can(s,"FEED")?s.x.top:s.x.ph>1?E.feed:0);return true}
 /* the mass is dead: all of it is yours, and what budded off dies with it */
 function wither(s){if(s.x.hp>0||!mass(s).length&&!s.x.b.length&&!owned(s,"C"))return;s.w.forEach((w,j)=>{if(w.o==="C")turnOver(s,j,"P",CFG.flipHp)});s.x.b=[]}
-RULE.bloom={
+RULE.bloom={pool:"MASS",
   start(s,E){s.x.ph=1;s.x.cur=0;s.x.at=0;s.x.b=[];s.x.k=s.w.map(w=>w.hp);s.x.hp=s.x.top=Math.round(E.dense*s.w.reduce((a,w)=>a+(w.o==="C"?w.hp:0),0));level(s);reaches(s)},
   share:(s,j)=>massy(s,j)?s.x.hp/mass(s).length:s.w[j].hp,
   /* damage to any wedge of the mass comes off the pool, twice as much while it rests; what several wedges lost before anybody looked is added up */
@@ -579,6 +583,39 @@ RULE.bloom={
     for(const q of x.b){const u=q[1]?"BANG "+(E.bang+s.dmg)+(q[1]>1?" IN "+(q[1]-1):" NOW"):can(s,"SHIELD")&&q[2]===s.turn?"NEW BUD, SHIELDED":"BUD";marks.push([q[0],u,"virus",0])}
     if(k==="D")for(const j of budPlaces(s,budCount(s),x.ph>2))marks.push([j,"BUDS","virus",1]);if(k!=="R")for(const j of x.re)marks.push([j,"NEEDS "+x.need+(k==="C"?" NOW":" NEXT TURN"),"bad",k==="C"?0:1]);
     return LOOK(["MASS "+x.hp+" OF "+x.top+n,"NOW IT "+STEP[k]+(k==="R"?": DAMAGE ×"+E.rest:""),"THEN "+STEP[stepAt(s,s.turn+1)]+", "+STEP[stepAt(s,s.turn+2)]],marks,{shade:x.b.map(q=>[q[0],"virus"]).concat(k==="R"?mass(s).map(j=>[j,"jam"]):[])})}
+};
+
+/* ---- TRIAGE: the wheel is yours but for a few patients; the corp HQ has its health beside it (x.hp of x.top) and 0 of that wins. x.q = the patients on their way [wedge, the turn whose end they land, 1 if readmitted], x.to = the last turn planned, x.cur = the wedge the last one was sent to.
+   x.away = the wedges a TURN AWAY was played on this turn; x.old = wedges with a patient who was here before. A new phase begins behind what is already on its way, so nothing shown ever changes. */
+Object.assign(ENEMIES,{triage:{nm:"TRIAGE",tier:"BOSS",hp:8,sig:"TOXIN",rule:"triage",hq:78,cards:6,hit:5,step:5,ahead:2,trickle:1,rush:3,every:3,quiet:1,mass:2,seal:8,virus:1,
+  say:"Its patients land on your wedges. TURN AWAY those on their way: that hurts the corp HQ, twice as much if nobody lands. Heal the wheel of the rest.",
+  layout:"PA PD PH CA PS PA PA PD PH CS PA PA",spins:[1,2,-1,3,-2],opening:[[],[["N","AMP"]]],loop:[[["N","AMP"]],[["N","AMP"]],[["N","RANGE"]]],enrageFrom:10}});
+MORE.triage={abilities:["WAVE","CONTACT","SHORTAGE","SEALED","RETURN"],sites:{A3:"WAVE",B3:"CONTACT",C3:"SHORTAGE",D3:"SEALED",E3:"RETURN"},
+  names:{WAVE:"FULL WARDS",CONTACT:"CONTAGION",SHORTAGE:"SHORTAGE",SEALED:"SEALED IN",RETURN:"READMITTED"},
+  lines:{WAVE:"one patient more in every wave",CONTACT:"patients spread virus two wedges far",SHORTAGE:"one TURN AWAY less in your deck",SEALED:"patients land with block",RETURN:"a patient you got rid of comes back once"}};
+/* how many patients turn t ends with, as the phase is now */
+function patients(s,t){const E=ENEMIES[s.eid],x=s.x,m=can(s,"WAVE")?1:0;return x.ph===1?E.trickle:x.ph===2?(t-x.from)%E.every?0:E.rush+m:E.mass+m}
+/* sends patients out for the turns not planned yet: each to the next wedge of yours in steps of 5 nobody is on the way to */
+function admit(s){const E=ENEMIES[s.eid],x=s.x;while(x.to<s.turn+(x.ph>2?1:E.ahead)){x.to++;for(let n=patients(s,x.to);n>0;n--)sendTo(s,x.to,0)}}
+function sendTo(s,t,old){const E=ENEMIES[s.eid],x=s.x,busy=x.q.filter(q=>q[1]>=s.turn);if(owned(s,"P")-busy.length<2)return;for(let k=1;k<=N;k++){const j=mod(x.cur+k*E.step);if(s.w[j].o!=="P"||s.w[j].core||busy.some(q=>q[0]===j))continue;x.cur=j;x.q.push([j,t,old]);return}}
+const due=s=>s.x.q.filter(q=>q[1]===s.turn);
+/* what becomes of the patient due at wedge j: 0 turned away, else the health it lands with. Block on the wedge holds off as much of it */
+const landing=(s,q)=>{const E=ENEMIES[s.eid],w=s.w[q[0]];return s.x.away.includes(q[0])?0:Math.max(0,cHp(s)-(w.o==="P"?w.blk:0))};
+RULE.triage={pool:"HQ",
+  start(s,E){const x=s.x;x.ph=1;x.from=0;x.q=[];x.to=0;x.cur=0;x.away=[];x.old=[];x.hp=x.top=Math.round(E.hq*cHp(s)/E.hp);admit(s)},
+  beaten:s=>s.x.hp<=0,
+  deck:(s,d,E)=>d.concat(Array(E.cards-(can(s,"SHORTAGE")?1:0)).fill("TURNAWAY")),
+  can:(s,k,i)=>k==="TURNAWAY"&&!!s.w[i]&&!s.x.away.includes(i)&&due(s).some(q=>q[0]===i),
+  card(s,k,np,at,E,i){if(k==="TURNAWAY")s.x.away.push(i)},
+  turn(s){s.x.away=[];s.x.q=s.x.q.filter(q=>q[1]>=s.turn);admit(s)},
+  taken(s,t,j,was){const x=s.x,had=x.old.includes(j);x.old=x.old.filter(i=>i!==j);if(was==="C"&&!had&&can(s,"RETURN"))sendTo(s,s.turn+ENEMIES[s.eid].ahead,1)},
+  end(s,E){const x=s.x,l=due(s);let in0=0;
+    if(x.ph>1){const far=can(s,"CONTACT")?2:1,sick=s.w.map((w,j)=>j).filter(j=>s.w[j].o==="C");s.w.forEach((w,j)=>{if(w.o!=="P"||w.res.VIRUS)return;const n=sick.filter(i=>Math.min(mod(i-j),mod(j-i))<=far).length;if(n)w.st.VIRUS=Math.min(CFG.stMax,Math.max(w.st.VIRUS,E.virus+(n>1?1:0)))})}
+    for(const q of l){const j=q[0],w=s.w[j],h=landing(s,q);if(!h)continue;in0++;if(w.o==="C"){grow(w,h);continue}if(s.down||!seize(s,j))continue;w.hp=w.max=h;if(can(s,"SEALED"))w.blk=w.kb=E.seal;if(q[2])x.old.push(j)}
+    x.hp=Math.max(0,x.hp-x.away.length*(E.hit)*(in0?1:2));if(phaseOf(s,x.hp,x.top)&&x.ph===2)x.from=x.to+E.quiet+1},
+  look(s,E,fc){const x=s.x,l=due(s),stay=l.filter(q=>landing(s,q)).length,n=x.away.length*E.hit*(stay?1:2),marks=[];
+    for(const q of x.q){if(q[1]<s.turn)continue;const d=q[1]-s.turn,h=landing(s,q);marks.push(d?[q[0],(q[2]?"BACK ":"")+(d>1?"IN "+d+" TURNS":"NEXT TURN"),"drain",1]:h?[q[0],"PATIENT NOW, "+h,"bad",0]:[q[0],"TURNED AWAY","good",0])}
+    return LOOK(["CORP HQ "+x.hp+" OF "+x.top+(n?" ›"+Math.max(0,x.hp-n):""),l.length?stay?stay+" LAND"+(stay>1?"":"S")+" NOW":"NOBODY LANDS: DAMAGE ×2":"QUIET THIS TURN"].concat(x.ph>1?["PATIENTS SPREAD VIRUS "+(can(s,"CONTACT")?"2 FAR":"TO THEIR NEIGHBORS")]:[]),marks,{shade:x.old.map(j=>[j,"jam"])})}
 };
 /* v26 HQ boss AUTOCLAVE. bars = the barrier boundaries as needle positions (3 = between the 2 and 3 o'clock wedges, then 9, then 12 o'clock): a wedge that crosses one when the wheel turns is cleansed.
    Quarantine: the outlined wedges are sealed when the turn ends (sl = turns left). A SEALED wedge does not act; nothing targets, damages, heals, takes or changes it.
@@ -1033,7 +1070,7 @@ function runFight(run){return newFight(runEnemies(run.fam,run.elite,run.rack)[ru
 /* integrity carries from fight to fight */
 function bank(run,s){if(run.mode)run.integ=s.integ;return run}
 function take(run,cards){run.deck=run.deck.concat(cards);run.idx++;return run}
-Object.assign(BOSS,MORE);return{LATE,whyShut,needles,share,offerSay,look,idle,spinsOf,openWheel,canDeal,deal,xShut,UNIQUES,PERKS,SIGNATURES,SIG_NUMBER,SIG_REACH,N,NEEDLES,CFG,STAT,STATUSES,KEYW,STATE_NAMES,tagsOf,states,kinds,CARDS,FAMILIES,POOL,RUN,STARTER,ENEMIES,ELITES,RACKS,rackOrder,rackOf,GUIDE,guideStep,BOSS,ASSIST,QORD,bars,bossPlan,canAssist,assist,assists,cname,mod,clone,pos,pointed,order,spinOf,script,newFight,reachOf,info,resolve,advance,board,digest,canPlay,play,moves,needsWedge,costOf,nudge,preview,endTurn,owned,newRun,offer,rewardPool,runFight,runEnemies,COUNTER,take,bank}
+Object.assign(BOSS,MORE);return{LATE,whyShut,apart,poolSay,needles,share,offerSay,look,idle,spinsOf,openWheel,canDeal,deal,xShut,UNIQUES,PERKS,SIGNATURES,SIG_NUMBER,SIG_REACH,N,NEEDLES,CFG,STAT,STATUSES,KEYW,STATE_NAMES,tagsOf,states,kinds,CARDS,FAMILIES,POOL,RUN,STARTER,ENEMIES,ELITES,RACKS,rackOrder,rackOf,GUIDE,guideStep,BOSS,ASSIST,QORD,bars,bossPlan,canAssist,assist,assists,cname,mod,clone,pos,pointed,order,spinOf,script,newFight,reachOf,info,resolve,advance,board,digest,canPlay,play,moves,needsWedge,costOf,nudge,preview,endTurn,owned,newRun,offer,rewardPool,runFight,runEnemies,COUNTER,take,bank}
 })();
 /*ENGINE-END*/
 if (typeof module === "object" && module.exports) module.exports = FW;
