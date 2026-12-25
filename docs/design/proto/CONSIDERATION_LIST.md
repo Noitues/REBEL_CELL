@@ -266,3 +266,8 @@ Idea: six rooms, two ranks each, so that "repair or grow" is a choice for the ce
 | ANTENNA | the map shows who you will fight | one more netrun to choose from |
 | SCRAP YARD | 1 more roadblock in round 1 of a raid | and 1 more trap a raid |
 | PANIC ROOM | the HQ loses a tenth less in a raid | a fifth less |
+
+## 2026-12-25: side jobs (paused, designer: "Not sure we need it")
+
+After a netrun somebody else may do one short street (4 steps) for cards, credits and a level, no ground; the next raid gets HARD.
+Why paused: with about three netruns between raids there is already room to grow a second and a third operative.

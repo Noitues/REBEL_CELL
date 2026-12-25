@@ -1,4 +1,4 @@
-# Campaign growth plan (draft 2, 2026-12-25)
+# Campaign growth plan (draft 3, 2026-12-25)
 
 Ordered by the designer 2026-12-25: all campaign-level design now (talents, levels, HQ upgrades), then build, then balance.
 Browser prototype only. **Status: ruled 2026-12-25 ("1A 2A, 3 doctrine stickers only, 4 A: levels buy talents, and talents help in raids"). The single lines and numbers in sections 3 and 5 are this session's and are placeholders for the balance.**
@@ -31,12 +31,13 @@ The talent wheel as designed (2026-12-01 and four-wedge v20 to v24):
 | 2 | the core: 1 of the 3 signatures of the class |
 | 3, 4, 5 | 1 major (changes a rule) + 2 minors (raise numbers), from 3 offers |
 
-The **cell** earns levels, you spend them on anybody, and they are gone with that person. A won netrun pays 1 (tier 1),
-2 (tier 2), 2 (tier 3), a side job 1: one full wheel, or two halves, or a little more with side jobs. A level does nothing by itself: it buys talents.
+The **cell** earns levels, you spend them on anybody, and they are gone with that person. **Every netrun won pays 1 level, whatever its tier.**
+Four levels fill a wheel, so 8 to 15 netruns make two full operatives, three, or nearly four. A level does nothing by itself: it buys talents.
 
-**Talents help in raids.** Signatures and majors have a raid line; minors work in netruns only, so a raid never has more than four
-lines a person to remember. A raid line works while its owner is in the crew, wherever they are posted, like the traps they bring.
-The same line twice counts once. CROSS-TRAINED adds the other signature's raid line.
+**Talents help in raids, in the area where that person is posted.** An area is the district of the site they are posted at (or of the HQ) and the DMZ beside it.
+Only pieces standing there and units walking there are changed, and an extra piece a talent brings can only go there. So where you post somebody is a choice about their talents too.
+Lines marked *cell* work everywhere. Signatures and majors have a raid line; minors work in netruns only, so nobody has more than four
+raid lines to remember. The same line twice in one area counts once. CROSS-TRAINED adds the other signature's raid line.
 
 | Signature | Class | In a raid |
 |---|---|---|
@@ -51,7 +52,7 @@ The same line twice counts once. CROSS-TRAINED adds the other signature's raid l
 | GHOST | HACKER | 1 more piece in the DMZ |
 | FOREMAN | FIXER | a truck needs 2 steps longer for a roadblock |
 | OVERSEER | FIXER | brings 1 more copied trap |
-| HAGGLER | FIXER | 3 credits after each raid |
+| HAGGLER | FIXER | *cell:* 3 credits after each raid |
 
 | Major | In a raid |
 |---|---|
@@ -65,25 +66,42 @@ The same line twice counts once. CROSS-TRAINED adds the other signature's raid l
 | RESONANCE | a trap that catches 3 or more holds them 1 step longer |
 | FORTIFIER | a truck needs 1 step longer for a roadblock |
 | HEADHUNTER | the first unit taken out in a raid pays 3 credits |
-| SECOND HOLSTER | brings 1 more trap of a kind you choose before the raid |
-| PACK RAT | 1 more card is dealt (still at most one is burned) |
-| TRAINER | 1 more upgrade to choose from |
-| MENDER | when somebody else ran: 2% HQ health after the raid |
-| BANKER | when somebody else ran: 4 credits |
-| FAST LEARNER | when somebody else ran the side job: it pays 1 more level |
+| SECOND HOLSTER | 1 more trap of a kind you choose before the raid |
+| PACK RAT | *cell:* 1 more card is dealt (still at most one is burned) |
+| TRAINER | *cell:* 1 more upgrade to choose from |
+| MENDER | *cell:* when somebody else ran: 2% HQ health after the raid |
+| BANKER | *cell:* when somebody else ran: 4 credits |
+| FAST LEARNER | not offered: it has no use while every netrun pays exactly 1 level |
 
 ## 4. Shape of the campaign
 
-Raid 1, netrun, raid 2, netrun, raid 3, netrun, raid 4, corp HQ. After each netrun, won or lost, **somebody else** may do one **side job**: a short street
-(4 steps, the tier of that netrun) for cards, credits and 1 level, no ground. The price: the next raid is HARD (if it is HARD already, it brings the evidence and
-the units one step up, so the job is never free). Lost: the runner is gone, as in any netrun.
+**8 to 15 netruns, about three between two raids.** You choose freely among the netruns next to your ground; Heat decides when they come.
+
+| Tier | Pays | Heat |
+|---|---|---|
+| 1 | 1 level, ground and site, cards, credits; sometimes a recruit | 7 |
+| 2 | the same and a raid upgrade; **three of them open the corp HQ** | 8 |
+| 3 | the same and a raid upgrade; **each one switches off one of the five abilities of the boss, for good** | 10 |
+
+- Tier 1 is there for levels and does nothing toward the corp HQ. Two tier 1 open tier 2. Three tier 2 open tier 3 and the corp HQ.
+- So the shortest campaign is 2 + 3 + 2 + the corp HQ = 8. The two tier 3 are not forced: the boss at full strength is meant to be out of reach.
+- A won tier 3 counts for good, even when its site falls later (a raided site is always lost).
+- A site you lost can be won back as a tier 1 netrun, so there is always one to level on.
+- Heat is added by every netrun, won or lost. The netrun that takes it over 25, 50, 75 or 100 draws that raid, as the map shows before you choose.
+- The corp HQ can be tried as soon as it is open. A lost try draws a raid at the present Heat; survive it and somebody may try again.
+- **After the raid at Heat 100 every further netrun draws a raid of that kind, each with more evidence than the one before.** This is the upper end: about 15 netruns.
+- The first upgrade still comes before the first netrun. Raid 1 now comes after about three netruns, not before the first.
+
+The city has room: 10 to 17 districts besides the HQ, 14 on average (40 seeds), 3 of them yours at the start, and lost sites can be won back.
+
+Side jobs are paused (designer: "Not sure we need it"); see the maybe list.
 
 ## 5. The cell: doctrine stickers
 
 Won at milestones, 1 of 3 offered each time, stuck on /root, the wheel of the HQ. Five wedges. Every fifth of HQ health lost cracks one wedge;
 a sticker on a cracked wedge does nothing until the HQ is healed above that line again. You choose which wedge a sticker goes on, so you choose what you lose first.
 
-Milestones: the first netrun won; the first raid with all evidence burned; the first side job done; 5 levels spent; a tier 3 netrun won.
+Milestones: the first netrun won; the first raid with all evidence burned; three tier 2 won; 5 levels spent; the first tier 3 won.
 
 | Sticker | What it does here | Was |
 |---|---|---|
@@ -98,7 +116,7 @@ Milestones: the first netrun won; the first raid with all evidence burned; the f
 | SAFEHOUSE | the crew may be 5 | one more active |
 | SCORCHED EARTH | a lost site's ground stays DMZ even if evidence is left | start a netrun from a lost site |
 | ENTRENCH | keep 1 more best play after each raid | free stationing |
-| GHOST PROTOCOL | a side job does not make the next raid harder | first netrun adds no Heat |
+| GHOST PROTOCOL | the first netrun after a raid adds no Heat | same |
 
 Credits stay with the cell. At the HQ, between raids: **repair** (5% HQ health) and **recruit** (an empty place in the crew), each dearer every time.
 HQ rooms are on the maybe list (`docs/design/proto/CONSIDERATION_LIST.md`): there is no picture of an HQ room yet.
@@ -122,6 +140,7 @@ The enemy is the lever (enemy waves in raids; health and enrage in fights), neve
 ## 8. Answers (designer, 2026-12-25)
 
 1. Who earns levels: A, the cell, spent on anybody.
-2. More netruns: A, one plus an optional side job that makes the next raid HARD.
+2. More netruns: first A (one plus a side job), then changed the same day: about three between raids, 8 to 15 in all, 1 level each; side jobs paused.
 3. HQ upgrades: "We don't have a visual for an HQ room...yet. Let's just do the doctrine stickers, and keep this idea on the maybe list."
-4. Levels in raids: "A. Levels buy talents, and talents help in raids."
+4. Levels in raids: "A. Levels buy talents, and talents help in raids." Then: they work "in the area that operative is posted only, unless its a global cell-wide buff."
+5. Three tier 2 at least open the boss, each tier 3 weakens it.

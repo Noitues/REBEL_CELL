@@ -21750,3 +21750,18 @@ Defaults taken by the raid design session, designer to confirm when playing (all
 - Credits still buy repairs and recruits at the HQ.
 - With a next raid that is HARD already, a side job raises it one more step.
 Brief for the build: `docs/design/raid_breach/BRIEF_JOINED2_GROWTH.md` (starts when J2.0 is in).
+
+### Campaign shape: 8 to 15 netruns, tiers open and weaken the boss; talents work where people are posted (designer, 2026-12-25)
+
+- **Talents in raids:** "They work in the area that operative is posted only, unless its a global cell-wide buff." Replaces "wherever they are posted".
+- **Netruns:** about 3 between raids, 8 to 15 in a campaign. Each complete netrun pays 1 level, whatever its tier (3 full operatives, maybe a 4th).
+- **Tiers:** tier 1 is great for levels, poor for progress. At least three tier 2 unlock the corp HQ boss. Each tier 3 weakens the boss. This sets the minimum of 8; 15 is a guess at the upper limit, before raids become too powerful through Heat.
+- **Side jobs:** paused ("Not sure we need it").
+
+Defaults taken by the raid design session, designer to confirm:
+- Heat 7 / 8 / 10 for tier 1 / 2 / 3; a raid at 25, 50, 75 and 100. Two tier 1 open tier 2; three tier 2 open tier 3 and the corp HQ (2 + 3 + 2 + HQ = 8).
+- A tier 3 won weakens the boss for good, even when its site falls later. It switches off one of AUTOCLAVE's five abilities.
+- The corp HQ can be tried before Heat 100. After the raid at Heat 100 every netrun draws a raid, each worse than the last. This replaces "surviving Heat 100 leaves one final netrun".
+- An area is the district of the post and the DMZ beside it. Extra pieces from talents can only go there.
+- Tier 2 and 3 pay a raid upgrade, tier 1 does not.
+Plan and brief updated: `CAMPAIGN_GROWTH_PLAN.md` sections 3 to 5, `BRIEF_JOINED2_GROWTH.md`.
