@@ -71,6 +71,9 @@
   G.NOT_OFFERED = { LEARN: 'levels are given, not earned by running' };
   /** Minors that can be offered; the engine says what they do. LONG ARM only with a signature that has a reach. */
   G.MINOR = ['SHOT', 'REACH', 'W_ACID', 'W_TRACER', 'W_SPIKE', 'STAR', 'DMG', 'W_EDGE', 'W_FUSE', 'W_PATCH', 'SIGNAL', 'W_SANDBAG', 'W_RIG', 'TANK', 'SKEET', 'W_RELAY', 'W_TRIGGER', 'W_TILL', 'FRESH', 'FAR', 'REDLINE', 'STEADY', 'DEEP', 'RETOOL', 'SHORTF'];
+  /** The engine's own words for these speak to whoever builds with it; the page says this instead. */
+  const BENCH = 'Nothing there: it works from your HQ.';
+  G.STREET_SAY = { TRAINER: BENCH, MENDER: BENCH, BANK: BENCH, HOLSTER: 'Your signature card always starts in your opening hand.', CROSS: 'One copy of another signature card joins your deck.', HEAD: 'The first wedge you take in each fight pays 3 credits.', W_TILL: '+1 credit for each fight won.', SHOT: 'The number on your signature card is +1.', REACH: 'Your signature card reaches 1 wedge further.', I_DEEPWELL: 'Skip a card reward: your next fight starts with +2 energy.' };
   const T = G.STICK;
   /** The stickers for /root. */
   G.STICKER = {

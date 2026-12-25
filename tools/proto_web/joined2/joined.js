@@ -54,7 +54,7 @@
     /** After every move: the crew, what the raid half has to know, and whether the campaign is over. */
     function after() { sync(); const c = J.c; c.shape = { choice: cell('TRAINER') ? GR.LINE.TRAINER : 0, builds: has('ENTRENCH') ? GR.STICK.ENTRENCH : 0, scorch: has('SCORCHED') }; if (J.end) return; if (c.hq <= 0) J.end = { won: false, why: 'hq' }; else if (!c.crew.length && c.phase !== 'raid') J.end = { won: false, why: 'nobody' }; }
     /** Who could join next: {sign, kind}. */
-    function candidate(n) { const c = J.c; let k = c.signs, sign = S.signOf(c.seed, k); while (c.crew.some(q => q.sign === sign) && k < c.signs + S.SIGNS.length) sign = S.signOf(c.seed, ++k); return { sign, kind: W.deal(S.CLASSES, 1, rngOf(5 + (n || 0), c.signs))[0] }; }
+    function candidate() { const c = J.c; let k = c.signs, sign = S.signOf(c.seed, k); while (c.crew.some(q => q.sign === sign) && k < c.signs + S.SIGNS.length) sign = S.signOf(c.seed, ++k); return { sign, kind: W.deal(S.CLASSES, 1, rngOf(5, c.signs))[0] }; }
     function joins(q) { J.c.crew = J.c.crew.concat(q); J.c.signs++; sync(); if (has('BENCH')) J.free[q.sign] = (J.free[q.sign] || 0) + 1; }
 
     // ---- levels ----
@@ -93,7 +93,7 @@
       const c = J.c, w = world(), T = J.city.tier, mine = [w.home].concat(c.held), near = w.districts.filter(q => !mine.includes(q.i) && q.size >= GR.CITY.SIZE && q.next.some(i => mine.includes(i))), size = l => l.reduce((a, i) => a + w.districts[i].size, 0);
       const make = q => { const wins = W.wins(w, c.held, c.open, q.i), retake = J.had.includes(q.i) || !T[q.i]; return { d: q.i, tier: retake ? 1 : T[q.i], retake, kind: q.kind, wins, size: size(wins), back: size(wins.slice(1)), hard: false, power: null, recruit: null, ability: !retake && J.city.off[q.i] || null }; };
       const all = near.map(make); c.runs = all.filter(q => !c.open.includes(q.d) && openTier(q.tier)); J.shut = all.filter(q => !c.open.includes(q.d) && !openTier(q.tier)); if (!c.runs.length) c.runs = all.filter(q => c.open.includes(q.d)); if (!c.runs.length && !hqOpen()) { c.runs = J.shut; J.shut = []; }
-      const r = rngOf(11, J.nets.length), roll = r(), at = Math.floor(r() * c.runs.length); if (c.runs.length && c.crew.length < crewMax() && roll < GR.RECRUIT) c.runs[at].recruit = candidate(1);
+      const r = rngOf(11, J.nets.length), roll = r(), at = Math.floor(r() * c.runs.length); if (c.runs.length && c.crew.length < crewMax() && roll < GR.RECRUIT) c.runs[at].recruit = candidate(); // the one who could be hired at the HQ: it is one person
       c.phase = 'map'; c.base = null; c.pair = null; c.offer = []; c.plays = []; c.builds = 0; c.next = aim(c.held);
     }
 

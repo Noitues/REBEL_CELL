@@ -60,13 +60,35 @@ function raid() {
   return '/* Made by make_net.js from ../raid_mock_slowburn13/ (maps.js, ground.js, word for word) and raid_rules.js. Do not edit. */\n' + [path.join(RAID, 'maps.js'), path.join(RAID, 'ground.js'), path.join(HERE, 'raid_rules.js')].map(f => '// ---- ' + path.basename(f) + ' ----\n' + read(f)).join('\n');
 }
 const raidApi = () => '/* Made by make_net.js from ../raid_mock_slowburn13/node_api.js, on the rules of this folder. Do not edit. */\n' + swap(read(path.join(RAID, 'node_api.js')), "require('./sim.js')", "require('./raid_rules.js')");
+const LINES_CSS = '\n  #mapbox { position: relative; } #lines8 { position: absolute; left: 0; top: 0; pointer-events: none; } .chip8 { position: absolute; background: rgba(10,13,19,.86); border-left: 4px solid; padding: 2px 6px; font: 600 12px/16px system-ui, sans-serif; color: #e8edf7; border-radius: 3px; } .ln { text-decoration: underline dotted; text-underline-offset: 2px; cursor: help; pointer-events: auto; }\n';
 /** The page of Slow Burn 13 as a function (env): the script it had, on the fake document and window it is given. joined_page.js starts it. */
 function raidUi() {
   const html = read(path.join(RAID, 'index.html')), css = html.match(/<style>([\s\S]*?)<\/style>/)[1], body = html.slice(html.indexOf('</style>') + 8, html.indexOf('<script src=')); let code = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>'));
   RAID_EDITS.forEach(([from, to]) => { code = swap(code, from, to); });
-  return '/* Made by make_net.js from ../raid_mock_slowburn13/index.html. Do not edit. */\nself.JoinedRaid = { css: ' + JSON.stringify(scoped(css)) + ',\n body: ' + JSON.stringify(body) + ',\n run: function (env) {\n' +
+  return '/* Made by make_net.js from ../raid_mock_slowburn13/index.html. Do not edit. */\nself.JoinedRaid = { css: ' + JSON.stringify(scoped(css) + LINES_CSS) + ',\n body: ' + JSON.stringify(body) + ',\n run: function (env) {\n' +
     'const window = env.window, document = env.document, localStorage = env.localStorage, location = env.location, addEventListener = env.window.addEventListener, SlowBurn = env.S;\n' + code + '\nreturn { frame, begin, act, onward, help, busy: () => running || !!rush, ui: window.UI };\n} };\n';
 }
+/** The raid lines on the page of the raids. */
+const LINES_UI = String.raw`const PERSON = ['#ff8fd0', '#6fd0ff', '#c8e64a', '#b592ff', '#ff9d5c', '#9fb0ff'], colorOf = sign => PERSON[Math.max(0, camp.crew.findIndex(q => q.sign === sign)) % PERSON.length], all8 = () => camp.phase === 'raid' && s ? S.linesNow(s) : [];
+const giftsOf8 = k => s && s.gifts ? s.gifts.filter(g => g.what === k || g.what === 'ANY' && S.kindsOf(s.crew).includes(k)).length : 0, near8 = g => S.GROW.LINES_OF[g.id].name + ' of ' + g.who;
+const giftSay = k => { const l = s.gifts.filter(g => g.what === k || g.what === 'ANY' && S.kindsOf(s.crew).includes(k)); return l.length ? '<small style="color:#9df0a8">+' + l.length + ' only on their ground: ' + l.map(near8).join(', ') + '</small>' : ''; };
+/** Names of raid lines; what each does is said when it is pointed at. */
+const lineNames = l => l.map(q => '<u class="ln" title="' + q.say.replace(/"/g, '&quot;') + '"' + (q.on ? '' : ' style="opacity:.45"') + '>' + q.name + '</u>').join(', ');
+const linesOf8 = sign => { const l = all8().filter(q => q.who === sign); return l.length ? '<br><b style="color:' + colorOf(sign) + '">Raid lines:</b> ' + lineNames(l) : ''; };
+const linesNow8 = () => { const l = all8(), who8 = [...new Set(l.map(q => q.who))]; return !l.length ? '' : '<h2>Raid lines</h2>' + who8.map(k => '<div class="kit"><b style="color:' + colorOf(k) + '">' + k + '</b> ' + lineNames(l.filter(q => q.who === k)) + '</div>').join('') + (s.gifts.some(g => g.what === 'WALL') ? '<div class="kit">In hand: ' + count(s.gifts.filter(g => g.what === 'WALL').length, 'roadblock') + ' only for the ground of ' + [...new Set(s.gifts.filter(g => g.what === 'WALL').map(g => g.who))].join(', ') + '.</div>' : ''); };
+/** Who has lines that work on some ground, and where: {sign: district}. */
+const grounds = () => { const o = {}; all8().filter(q => !q.cell && q.d !== undefined).forEach(q => { o[q.who] = q.d; }); return o; };
+/** The raid map: the streets where somebody's lines work, in their color; dashed over each other where two overlap. */
+function lineTint(c) { if (s.phase === 'done') return; const m = S.mapOf(s), o = grounds(), l = Object.keys(o); l.forEach((k, i) => { const a = S.areaOf(s, o[k]); c.globalAlpha = walking() ? 0.22 : 0.34; m.edges.forEach(e => { if (e.kind === 'works' || e.kind === 'dead' || !a[e.a] || !a[e.b]) return; line(c, course(e.i).map(px), 13, colorOf(k), l.length > 1 ? [14, 14 * (l.length - 1)] : undefined); if (l.length > 1) line(c, course(e.i, e.b).map(px), 5, colorOf(k)); }); c.globalAlpha = 1; }); }
+/** The city while you choose the posts: the ground of whoever stands there. */
+function cityTint(c) { const w = world(), o = grounds(); Object.keys(o).forEach(k => { w.districts[o[k]].lots.forEach(i => { poly(c, S.LOTS[i].pts.map(px)); c.globalAlpha = 0.33; c.fillStyle = colorOf(k); c.fill(); c.globalAlpha = 1; }); }); }
+/** On the raid map, beside each ground: who, and the names of their lines. They lie over the map as words of their own, so that pointing at one says what it does. */
+function chips() {
+  let box = $('lines8'); if (!box) { box = document.createElement('div'); box.id = 'lines8'; $('mapbox').appendChild(box); } box.innerHTML = ''; if (camp.phase !== 'raid' || onMap() || rush || !['plan', 'run'].includes(s.phase)) return; fit(); const m = S.mapOf(s), o = grounds(), I = info(), busy = m.nodes.filter(n => I.free.near.has(n.i)).map(n => at(n.i)).concat(s.traps.map(t => at(t.n)), [at(m.exit)], posts8().map(q => q.p)), used = [[m.entry, 125], [m.exit, 72]].map(([n, h]) => { const p = at(n); return [p[0] - 120, p[1] - 24, 240, h]; });
+  Object.keys(o).forEach(k => { const l = all8().filter(q => q.who === k && !q.cell), a = S.areaOf(s, o[k]), mine = m.nodes.filter(n => a[n.i]).map(n => at(n.i)).filter(p => onScreen(p)); if (!mine.length) return; const w = Math.min(250, Math.max(90, l.reduce((v, q) => v + q.name.length * 7 + 12, 0))), h = 20 + 16 * Math.ceil(l.reduce((v, q) => v + q.name.length * 7 + 12, 0) / w); let b = null;
+    for (let y = 30; y < view.H - h - 70; y += 22) for (let x = 6; x < view.W - w - 6; x += 30) { const cx = x + w / 2, cy = y + h / 2, d = Math.min(...mine.map(p => Math.hypot(p[0] - cx, p[1] - cy))), over = busy.filter(p => p[0] > x - 14 && p[0] < x + w + 14 && p[1] > y - 14 && p[1] < y + h + 14).length, lap = used.some(q => x < q[0] + q[2] + 6 && x + w + 6 > q[0] && y < q[1] + q[3] + 6 && y + h + 6 > q[1]) ? 1e5 : 0, v = d + over * 60 + lap; if (!b || v < b.v) b = { v, x, y }; }
+    used.push([b.x, b.y, w, h]); const e = document.createElement('div'); e.className = 'chip8'; e.style.cssText = 'left:' + b.x + 'px;top:' + b.y + 'px;width:' + w + 'px;border-color:' + colorOf(k); e.innerHTML = '<b style="color:' + colorOf(k) + '">' + k + '</b> ' + lineNames(l); box.appendChild(e); });
+}`;
 /** What the page of the raids does differently here: the joined page starts it, starts over for it, and says how many would be left for the last netrun. */
 const RAID_EDITS = [
   ["camp = S.newCampaign(seed, jump || false);", "camp = env.camp();"],
@@ -74,7 +96,32 @@ const RAID_EDITS = [
   ["const crew = '<div class=\"note\">Crew: '", "const crew = env.leftSay(s) + '<div class=\"note\">Crew: '"],
   ["{ const q = window.location && window.location.search ? new URLSearchParams(window.location.search) : null; begin(q && parseInt(q.get('seed'), 10) || 1, q && q.get('last') ? 'last' : q && q.get('raid') === '3'); }", ""],
   ["(i ? 'THEN HERE' : 'RAID ' + (camp.raid + 1) + ' COMES HERE') : 'RAID ' + (camp.raid + 1) +", "(i ? 'THEN HERE' : env.raidName() + ' COMES HERE') : env.raidName() +"],
-  ["window.addEventListener('resize', () => frame());", "window.addEventListener('resize', () => { if (camp) frame(); });"]
+  // J2.1: no netruns while you keep a play, so their way is that of the next raid as things stand; what an upgrade is paid for; raids are counted, not four
+  ["ways = camp.phase === 'map' || camp.phase === 'work' ? camp.runs.map((q, i) => S.preview(camp, i)) : [];", "ways = camp.phase === 'work' && camp.base ? [S.wayOf(S.raidOf(camp))] : [];"],
+  ["afters.set(k, S.preview(camp, i, q));", "afters.set(k, S.wayOf(S.raidOf(Object.assign({}, camp, { lasting: camp.lasting.concat(S.whole(camp, q)) }))));"],
+  ["h = camp.results.length ? toll(camp.results[camp.results.length - 1]) : ''; if (chosen) return h + swap('drop:'); return (camp.results.length || camp.raid ? h :", "h = env.netPaid() ? '<div class=\"note\">The netrun paid an upgrade.</div>' : camp.results.length ? toll(camp.results[camp.results.length - 1]) : ''; if (chosen) return h + swap('drop:'); return (camp.results.length || env.netPaid() ? h :"],
+  ["return !camp.results.length && !camp.raid ? 'Pick your first upgrade.' : 'The raid paid. Pick 1 of '", "return env.first() ? 'Pick your first upgrade.' : (env.netPaid() ? 'The netrun paid. Pick 1 of ' : 'The raid paid. Pick 1 of ')"],
+  ["const toll = r => '<div class=\"note\">Heat ' + L.HEAT[r.raid] + ': ' +", "const toll = r => '<div class=\"note\">' + (r.cell && r.cell.length ? r.cell.join(' ') + '<br>' : '') + 'Raid at Heat ' + (r.heat || L.HEAT[r.raid]) + ': ' +"],
+  ["d === w.home ? 'YOUR HQ: THE LAST RAID COMES HERE' : d === camp.next ? 'RAID ' + (camp.raid + 1) + ' COMES HERE'", "d === camp.next ? env.raidName() + ' COMES HERE' : d === w.home ? 'YOUR HQ'"],
+  ["Red streets: the last raid comes to your HQ, whatever you hold.", "Red streets: the raid at Heat 100 comes to your HQ, whatever you hold."],
+  ["more = camp.raid + 1 < L.RAIDS && camp.hq > q.cost;", "more = camp.hq > q.cost;"],
+  ["The site is lost, with all that stands there' + (camp.raid + 1 < L.RAIDS ?", "The site is lost, with all that stands there' + (S.siteKind(camp, camp.next) ?"],
+  ["(q.up ? 'ON TO YOUR UPGRADES' : 'ON TO YOUR STREETS')", "'GO ON'"], ["btn('posts', camp.raid ? 'Change posts' :", "btn('posts', !s.who || camp.crew.length ? 'Change posts' :"],
+  // the HQ, a sticker and the street have screens of their own
+  ["function onward() { s = camp.s || s;", "function onward() { if (!env.here()) return; s = camp.s || s;"],
+  // raid lines: each person's ground tinted in a color of their own, their name and lines on it, their pieces in the hand
+  ["const PANEL = {", LINES_UI + "\nconst PANEL = {"],
+  ["if (all && s.goals && inHand8()) streetsOf(c);", "lineTint(c); if (all && s.goals && inHand8()) streetsOf(c);"],
+  ["  const crewed = mode() === 'crew', who8 =", "  if (mode() === 'crew') cityTint(c); const crewed = mode() === 'crew', who8 ="],
+  ["function refresh() { meet(); paintBook(); facts = null; bubble = onMap() ? null : bubble; words(); $('panel').innerHTML = PANEL[mode()](); frame(); }", "function refresh() { meet(); paintBook(); facts = null; bubble = onMap() ? null : bubble; words(); $('panel').innerHTML = PANEL[mode()](); frame(); chips(); }"],
+  ["usable = k => s.kit[k] > 0 ||", "usable = k => s.kit[k] > 0 || giftsOf8(k) > 0 ||"],
+  ["plan && (s.stock.traps > 0 || s.radio > 0) || piece", "plan && (s.stock.traps > 0 || s.radio > 0 || giftsOf8(tool) > 0) || piece"],
+  ["'</b> x' + s.kit[k] + marks(k) +", "'</b> x' + s.kit[k] + (giftsOf8(k) ? ' +' + giftsOf8(k) : '') + marks(k) +"],
+  ["(s.kit[k] && s.bag.some(q => q.kind === k) ? '<small>' + bagSay(k) + '</small>' : '')", "(s.kit[k] && s.bag.some(q => q.kind === k) ? '<small>' + bagSay(k) + '</small>' : '') + giftSay(k)"],
+  ["+ column() + kitShort(),\n  rush:", "+ linesNow8() + column() + kitShort(),\n  rush:"],
+  ["'</div>')(S.movesLeft(s)) : '')\n    + reserve()", "'</div>')(S.movesLeft(s)) : '')\n    + reserve() + linesNow8()"],
+  ["S.CLASS[q.kind].hold() : '') + '</small>', who === q.sign ? 'on' : '')", "S.CLASS[q.kind].hold() : '') + linesOf8(q.sign) + '</small>', who === q.sign ? 'on' : '')"],
+  ["window.addEventListener('resize', () => frame());", "window.addEventListener('resize', () => { if (!camp) return; frame(); if (s) chips(); });"]
 ];
 const pack = t => zlib.gzipSync(t, { level: 9 }), GZ = 'goldens.gz';
 const FILES = { 'fw.js': fw, 'fight_ui.js': fightUi, 'streetgen.js': streetgen, 'raid.js': raid, 'raid_api.js': raidApi, 'raid_ui.js': raidUi, [GZ]: goldens };

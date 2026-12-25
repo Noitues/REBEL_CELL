@@ -18,6 +18,7 @@
   const NODE = { fight: 'ROUTER', elite: 'ELITE', event: 'TERMINAL', shop: 'MAINFRAME', rack: 'SERVER RACK', boss: 'CORP HQ' }, RARITY = ['C', 'U', 'R'];
 
   function Street(FW, SG, GROW) {
+    if (GROW.STREET_SAY) Object.keys(GROW.STREET_SAY).forEach(k => { FW.PERKS[k].line = GROW.STREET_SAY[k]; }); // words only
     const rnd = SG.rnd, pickOf = (C, l) => l[Math.floor(rnd(C) * l.length)], sortId = (a, b) => a < b ? -1 : a > b ? 1 : 0;
     const LOOT = Object.keys(FW.CARDS).filter(k => RARITY.includes(FW.CARDS[k].r)).sort(sortId), CHIPS = Object.keys(FW.PERKS).filter(k => FW.PERKS[k].kind === 'IMPLANT' && ['FIGHT', 'INPUT'].includes(FW.PERKS[k].st)).sort(sortId);
     const CLASSES = Object.keys(RULES.HP), SIGS = Object.fromEntries(CLASSES.map(c => [c, Object.keys(FW.SIGNATURES).filter(k => FW.FAMILIES[FW.SIGNATURES[k]].cls === c).sort(sortId)]));
