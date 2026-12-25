@@ -1,7 +1,7 @@
 # Netrun content plan: more enemies and bosses (2026-12-25)
 
 Designer: "I don't think we have a ton of content for the netruns in terms of enemy variety and boss variety. Likely we could improve that area as well."
-Status: **the list of new enemies in section 3 waits for the designer.** The bosses in section 2 were approved on 2026-11-30.
+Status: **all 20 new enemies approved by the designer on 2026-12-25 ("All 20").** The bosses in section 2 were approved on 2026-11-30.
 
 ## 1. What a long campaign shows today
 200 simulated campaigns of 12 netruns (5 tier 1, 4 tier 2, 3 tier 3), a random way through each street: 81 fights before the corp HQ.
@@ -30,7 +30,7 @@ Designs of record: `docs/design/campaign_b/HQ_BOSSES.md`. Three were prototyped 
 
 The boss is drawn by the seed when the campaign starts and named on the map from the first day, with its five abilities on the tier 3 sites.
 
-## 3. New enemies (waits for the designer)
+## 3. New enemies (approved)
 Every enemy asks one question. Fixed script, exact forecast, nothing random, nothing that reads your deck, no damage you cannot avoid. All of them are Solace.
 
 **Normal, 13 new (18 in all, 6 for each tier)**

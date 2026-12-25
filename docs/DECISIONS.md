@@ -21787,3 +21787,8 @@ Plan and brief updated: `CAMPAIGN_GROWTH_PLAN.md` sections 3 to 5, `BRIEF_JOINED
 - Measured (200 campaigns of 12 netruns): 81 fights before the corp HQ; 5 normal enemies fill 52 of them, each met 7 to 14 times; 6 elites about 3 times each; 5 racks 2 to 3 times; one boss. The tier changes nothing about who is met.
 - Plan: `docs/design/raid_breach/NETRUN_CONTENT_PLAN.md`. The four other bosses approved on 2026-11-30 (THE BLOOM, TRIAGE, INFORMED CONSENT, HELIX) are to be made for the four-wedge wheel. 13 normal enemies, 3 elites and 4 racks are pitched and wait for the designer.
 - Call by the design session: content is built before the balance pass, because new enemies would undo it. Order: growth build, enemies, bosses, balance, browser check, critics.
+
+
+### 2026-12-25 — All 20 new netrun enemies approved (designer)
+
+- Designer: "All 20". Built as pitched in `docs/design/raid_breach/NETRUN_CONTENT_PLAN.md` section 3: 13 normal enemies (six for each tier with the five there are), 3 elites, 4 racks. Brief: `BRIEF_JOINED2_ENEMIES.md`. The four approved bosses follow, then the balance pass, then the critics.
