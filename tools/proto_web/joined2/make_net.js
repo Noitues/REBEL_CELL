@@ -1,0 +1,86 @@
+#!/usr/bin/env node
+/* Takes the parts of the joined game from their own prototypes, none of which is changed:
+     fw.js         the engine block of ../four_wedge.html (v28), word for word, from the commit in SOURCE: the four-wedge page lives on another branch
+     fight_ui.js   the drawing, styles and controls of that page, made to play the fight of the joined game
+     goldens.gz    its golden fights, packed (../export_fourwedge/golden of the same commit)
+     streetgen.js  from ../campaign_auto.html (Campaign B): how a street is drawn
+     raid.js       from ../raid_mock_slowburn13/: maps.js, ground.js, sim.js word for word
+     raid_ui.js    from ../raid_mock_slowburn13/index.html: its page script inside one function, its styles and its body
+   node tools/proto_web/joined2/make_net.js [--check]     --check writes nothing and says whether the files are up to date */
+'use strict';
+const fs = require('fs'), path = require('path'), zlib = require('zlib'), { execFileSync } = require('child_process'), HERE = __dirname, WEB = path.join(HERE, '..'), RAID = path.join(WEB, 'raid_mock_slowburn13');
+/** The commit the four-wedge fight is taken from (branch claude/four-wedge-proto-abf076). */
+const SOURCE = '1b797efda';
+const lf = t => t.replace(/\r\n/g, '\n'), read = f => lf(fs.readFileSync(f, 'utf8')), show = f => lf(execFileSync('git', ['show', SOURCE + ':tools/proto_web/' + f], { cwd: HERE, encoding: 'utf8', maxBuffer: 1 << 28 }));
+/** Replaces one piece of source, which has to be there exactly once: a changed prototype then fails here and not in the game. */
+function swap(text, from, to) { const n = text.split(from).length - 1; if (n !== 1) throw new Error('found ' + n + ' times, not once: ' + from.slice(0, 90)); return text.replace(from, () => to); }
+/** The text from one mark up to another, each there exactly once. */
+function cut(text, from, to) { [from, to].forEach(q => { const n = text.split(q).length - 1; if (n !== 1) throw new Error('found ' + n + ' times, not once: ' + q.slice(0, 90)); }); const a = text.indexOf(from), b = text.indexOf(to); if (b < a) throw new Error('in the wrong order: ' + from.slice(0, 60)); return text.slice(a, b); }
+/** The whole line that starts with this. */
+function line(text, from) { const l = text.split('\n').filter(x => x.startsWith(from)); if (l.length < 1) throw new Error('no line starts with ' + from); return l[0]; }
+/** Styles for a shadow root: the variables on the host, what was meant for the page's body on an element of the class body. */
+const scoped = css => css.replace(/:root\b/g, ':host').replace(/(^|[\s,}>])html\s*,\s*body\b/g, '$1.body').replace(/(^|[\s,}])body(?=[\s,{.:\[])/g, '$1.body');
+let page = null; const wedge = () => page || (page = show('four_wedge.html'));
+
+/** The engine block of the four-wedge page, untouched. */
+const engine = () => cut(wedge(), '/*ENGINE-BEGIN*/', '/*ENGINE-END*/');
+function fw() { return '/* Made by make_net.js from four_wedge.html of ' + SOURCE + ', the block between ENGINE-BEGIN and ENGINE-END word for word. Do not edit. */\n' + engine() + '/*ENGINE-END*/\nif (typeof module === "object" && module.exports) module.exports = FW;\n'; }
+
+function fightUi() {
+  const html = wedge(), css = html.match(/<style>([\s\S]*?)<\/style>/)[1]; let code = cut(html, 'const COL={P:', 'RUNS=FW.newRun("virus",1);');
+  const gone = (from, to) => { code = code.replace(cut(code, from, to), () => ''); };
+  gone('/* the loadout picked on the operative screen', 'let bossMode=false'); gone('let bossMode=false', 'const pol='); gone('function famHtml(', 'function drawHand('); gone('function drawHand(', 'function bossHtml('); gone('function drawSide(', 'function tip('); gone('function gline(', 'function render('); gone('function fight(){', 'function assistDo('); gone('function assistDo(', '/* a card with no target'); gone('function endTurn(){', 'function step('); code = code.slice(0, code.indexOf('/* input */'));
+  FIGHT_EDITS.forEach(([from, to]) => { code = swap(code, from, to); });
+  return '/* Made by make_net.js from the page part of four_wedge.html of ' + SOURCE + ' and fight_glue.js. Do not edit. */\nself.FightPage = { css: ' + JSON.stringify(scoped(css)) + ',\n run: function (env) {\n"use strict";const FW=env.FW,document=env.document,window=env.window;const $=id=>document.getElementById(id);\n' + code + '\n' + read(path.join(HERE, 'fight_glue.js')) + '\n} };\n';
+}
+/** What the page of the fight does differently here: no run, no guide, no loadout of its own; every move goes to the joined game. */
+const FIGHT_EDITS = [
+  ['const fighting=()=>mode==="fight";', 'const fighting=()=>!!S;'],
+  ['CARDTXT[k]||utxt(k)?`<span class="txt">${CARDTXT[k]||utxt(k)}</span>`:""', 'CARDTXT[k]?`<span class="txt">${CARDTXT[k]}</span>`:""'],
+  ['if(mode==="pick"||mode==="done")t="";else if(mode==="reward")t="<i>Pick two cards to add to your deck.</i>";else if(anim&&anim.txt)', 'if(!S)t="";else if(anim&&anim.txt)'],
+  ['function render(){if(anim){tip();drawBar();drawHand();drawGuide();return}const {V}=viewState();drawWheel(V);drawHand();drawBar();tip();drawGuide()}', 'function render(){if(!S)return;if(anim){tip();drawBar();drawHand();return}const {V}=viewState();drawWheel(V);drawHand();drawBar();tip()}'],
+  ['function full(){$("wheel").style.display=mode==="pick"?"none":"block";drawSide();render()}', 'function full(){drawSide();render()}']
+];
+
+/** How Campaign B draws a street: its generator and the names it uses, with the values of its levers. */
+function streetgen() {
+  const h = read(path.join(WEB, 'campaign_auto.html')), rnd = line(h, 'function rnd(s)'), LV = STREET_LEVERS;
+  return '/* Made by make_net.js from ../campaign_auto.html: the street generator of Campaign B, word for word, with the values its levers had there. Do not edit. */\n(function (root) {\n"use strict";\nconst CL=' + JSON.stringify(LV) + ';\nconst TK=(function(){\n' + swap(rnd, 'if(__XP.rng)__XP.rng(s);', '') + '\n' + line(h, 'function shuffle(s,a)') + '\n' + line(h, 'const pick=(s,a)') + '\n' + line(h, 'const COUNTERK=') + '\n' + line(h, 'const NEWK=') +
+    '\nreturn{rnd,shuffle,pick,COUNTERK,NEWK,ARCHS:{},LV:{cnt3Pct:CL.cnt3Pct}}})();\n' + line(h, 'const ARCHK=') + '\n' + line(h, 'const STORY_LBL=') + '\n' + line(h, 'const PLACES_MID=') + '\n' + cut(h, 'const isFightNode=n=>', '/** Distinct routes from layer 1') + 'const StreetGen={CL,rnd:TK.rnd,shuffle:TK.shuffle,pick:TK.pick,ARCHK,COUNTERK:TK.COUNTERK,NEWK:TK.NEWK,STORY_LBL,isFightNode,isEliteNode,routeAround,streetGen,streetNodes,streetNode};\nif (typeof module === "object" && module.exports) module.exports = StreetGen; else root.StreetGen = StreetGen;\n})(typeof self !== "undefined" ? self : this);\n';
+}
+const STREET_LEVERS = { streetDepth: 8, hqDepth: 10, streetMin: 2, streetMax: 4, streetStarts: 3, streetMaxLinks: 2, streetBranch: 1, linkExtraPct: 45, rackMid: 4, eliteFrom: 3, eliteTo: 6, elitePct: 85, mfFrom: 3, mfTo: 5, mfExtraPct: 10, terminalPct: 25, archMax: 2, counterPct: 35, counterAimPct: 0, gap1130: 1, cnt3Pct: 20, purgeBossPct: 0, blastBossPct: 0, streetSeedMul: 7919, stTier1a: 1, stTier1b: 3, stTier1c: 3, stTier2a: 2, stTier2b: 4, stTier2c: 4, stTier3a: 5, stTier3b: 6, stTier3c: 6, stTier4a: 5, stTier4b: 6, stTier4c: 6 };
+
+/** The golden fights and offers of the four-wedge page as one packed file: {name: content}. */
+function goldens() {
+  const dir = 'tools/proto_web/export_fourwedge/golden/', top = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: HERE, encoding: 'utf8' }).trim(), names = execFileSync('git', ['ls-tree', '--name-only', SOURCE, dir], { cwd: top, encoding: 'utf8' }).split('\n').filter(x => x.endsWith('.json') && !x.endsWith('index.json')), o = {};
+  names.forEach(f => { o[f.slice(dir.length)] = JSON.parse(show('export_fourwedge/golden/' + f.slice(dir.length))); }); return JSON.stringify(o);
+}
+function raid() {
+  return '/* Made by make_net.js from ../raid_mock_slowburn13/ (maps.js, ground.js, sim.js, word for word). Do not edit. */\n' + ['maps.js', 'ground.js', 'sim.js'].map(f => '// ---- ' + f + ' ----\n' + read(path.join(RAID, f))).join('\n');
+}
+/** The page of Slow Burn 13 as a function (env): the script it had, on the fake document and window it is given. joined_page.js starts it. */
+function raidUi() {
+  const html = read(path.join(RAID, 'index.html')), css = html.match(/<style>([\s\S]*?)<\/style>/)[1], body = html.slice(html.indexOf('</style>') + 8, html.indexOf('<script src=')); let code = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>'));
+  RAID_EDITS.forEach(([from, to]) => { code = swap(code, from, to); });
+  return '/* Made by make_net.js from ../raid_mock_slowburn13/index.html. Do not edit. */\nself.JoinedRaid = { css: ' + JSON.stringify(scoped(css)) + ',\n body: ' + JSON.stringify(body) + ',\n run: function (env) {\n' +
+    'const window = env.window, document = env.document, localStorage = env.localStorage, location = env.location, addEventListener = env.window.addEventListener, SlowBurn = env.S;\n' + code + '\nreturn { frame, begin, act, onward, help, busy: () => running || !!rush, ui: window.UI };\n} };\n';
+}
+/** What the page of the raids does differently here: the joined page starts it, starts over for it, and says how many would be left for the last netrun. */
+const RAID_EDITS = [
+  ["camp = S.newCampaign(seed, jump || false);", "camp = env.camp();"],
+  ["if (k === 'over') { begin(camp.seed + 1); return; }", "if (k === 'over') return;"],
+  ["const crew = '<div class=\"note\">Crew: '", "const crew = env.leftSay(s) + '<div class=\"note\">Crew: '"],
+  ["{ const q = window.location && window.location.search ? new URLSearchParams(window.location.search) : null; begin(q && parseInt(q.get('seed'), 10) || 1, q && q.get('last') ? 'last' : q && q.get('raid') === '3'); }", ""],
+  ["window.addEventListener('resize', () => frame());", "window.addEventListener('resize', () => { if (camp) frame(); });"]
+];
+const pack = t => zlib.gzipSync(t, { level: 9 }), GZ = 'goldens.gz';
+const FILES = { 'fw.js': fw, 'fight_ui.js': fightUi, 'streetgen.js': streetgen, 'raid.js': raid, 'raid_ui.js': raidUi, [GZ]: goldens };
+/** Whether a made file holds what it would hold now; the packed one is compared unpacked. */
+function fresh(f) { const at = path.join(HERE, f); if (!fs.existsSync(at)) return false; return (f === GZ ? zlib.gunzipSync(fs.readFileSync(at)).toString() : read(at)) === FILES[f](); }
+module.exports = { SOURCE, read, swap, cut, scoped, engine, FILES, fresh, HERE, RAID, WEB, goldens: () => JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(HERE, GZ)))) };
+function main() {
+  const check = process.argv.includes('--check'); let bad = 0;
+  Object.keys(FILES).forEach(f => { if (check) { const same = fresh(f); if (!same) bad++; console.log((same ? 'up to date  ' : 'OLD         ') + f); return; } const now = f === GZ ? pack(FILES[f]()) : FILES[f](); fs.writeFileSync(path.join(HERE, f), now); console.log(f + ' ' + Math.round(now.length / 1024) + ' KB'); });
+  process.exitCode = bad ? 1 : 0;
+}
+if (require.main === module) main();

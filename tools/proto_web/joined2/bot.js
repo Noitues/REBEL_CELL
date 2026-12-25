@@ -1,0 +1,60 @@
+// The bots of the netruns. simple: the bot of the four-wedge checks with the plainest street around it. strong: a search over the cards of a turn and a plan for the street; it knows only what a player can see.
+// What a player cannot see and the strong bot does not use: how far the wheel turns next (it counts all five turns as equally likely, unless a card showed it), the order of the draw pile (it shuffles a copy), what a node will offer.
+'use strict';
+(function (root) {
+  const SPINS = [-2, -1, 1, 2, 3];
+  function bots(N) {
+    const { FW, SG, RULES } = N;
+    /** A copy of a fight, faster than FW.clone and the same. */
+    const cp = s => Object.assign({}, s, { w: s.w.map(w => Object.assign({}, w, { st: Object.assign({}, w.st), res: Object.assign({}, w.res), b: w.b.slice(), sto: w.sto.slice() })), hand: s.hand.slice(), draw: s.draw.slice(), discard: s.discard.slice(), late: [], q: [], pw: Object.assign({}, s.pw), done: {}, fuI: {}, tk: Object.assign({}, s.tk), fk: Object.assign({}, s.fk), as: Object.assign({}, s.as), bz: s.bz ? JSON.parse(JSON.stringify(s.bz)) : null, lite: true });
+    const rngOf = seed => ({ rng: seed | 0 });
+    /** The fight as a player knows it: the draw pile in an order of the bot's own. */
+    function masked(s, salt) { const c = cp(s), r = rngOf(Math.imul(s.seed ^ 0x3C6EF372, 31 + s.turn) ^ Math.imul(salt || 0, 0x9E3779B1)); c.draw = SG.shuffle(r, c.draw.sort()); c.rng = Math.floor(SG.rnd(r) * 0x7FFFFFFF); return c; }
+    /** The next turn starts, the wheel having turned by k. */
+    function advance(c, k) { const E = FW.ENEMIES[c.eid], keep = E.spins; E.spins = [k]; try { FW.advance(c); } finally { E.spins = keep; } }
+    const shown = s => s.anchor ? [0] : s.show || s.pw.DEEPSCAN ? [FW.spinOf(s)] : SPINS;
+
+    // ---- simple ----
+    function simpleScore(s) { let v = 0; for (const w of s.w) { const k = w.o === 'P' ? 1 : -1; v += k * (w.hp + 4 - w.st.VIRUS * 1.5 - w.st.JAM - w.st.MARK); } return v + (s.outcome === 'win' ? 100 : s.outcome === 'lose' ? -100 : 0); }
+    function simpleRoll(s) { const c = FW.clone(s); c.lite = true; for (let t = 0; t < 3 && !c.outcome; t++) FW.endTurn(c); return simpleScore(c); }
+    /** One move of the four-wedge checks' bot: a free card, else the card whose position three turns on (played out without cards, with the real turns of the wheel) is best, else SEND IT. */
+    function simpleMove(s) {
+      const l = FW.moves(s), id = m => 'play:' + m.h + (m.i < 0 ? '' : '@' + m.i), free = l.find(m => m.i === -1 && FW.costOf(s, s.hand[m.h]) === 0); if (free) return id(free);
+      let best = simpleRoll(s), bm = null; for (const m of l) { const c = FW.clone(s); FW.play(c, m.h, m.i); const v = (c.outcome ? simpleScore(c) : simpleRoll(c)) + (FW.CARDS[s.hand[m.h]].k === 'power' ? 1 : 0); if (v > best + 1e-9) { best = v; bm = m; } } return bm ? id(bm) : 'end';
+    }
+
+    // ---- strong ----
+    const W = { own: 6, hp: 0.6, corp: 6, chp: 0.9, virus: 1.4, jam: 1, mark: 0.9, weak: 0.5, toxin: 0.4, exposed: 0.9, corrode: 0.4, haywire: 1, health: 14, power: 2.5, assist: 5, beam: 5, ends: 6, next: 0.65, far: 0.4, win: 1000 };
+    const bad = w => w.st.VIRUS * W.virus + w.st.JAM * W.jam + w.st.MARK * W.mark + w.st.WEAKENED * W.weak + w.st.TOXIN * W.toxin + w.st.EXPOSED * W.exposed + w.st.CORRODE * W.corrode + w.st.HAYWIRE * W.haywire;
+    function value(s, from) {
+      const lost = (from - s.integ) * W.health; if (s.outcome === 'win') return W.win - lost - s.turn * 2; let v = 0, own = 0; for (const w of s.w) { if (w.o === 'P') { own++; v += W.own + w.hp * W.hp - Math.min(4, bad(w)) * 0.7 + Math.min(3, w.blk) * 0.2; } else v -= W.corp + Math.max(0, w.hp) * W.chp + Math.min(4, w.blk) * 0.3 - Math.min(w.hp, bad(w)); }
+      if (s.outcome === 'lose') return -W.win + own; if (s.bz) v -= 6 * (3 - Math.min(3, s.bz.ph)); return v - lost;
+    }
+    /** What the board comes to if the turn ends here: this SEND IT as it is, then the next one without cards after each way the wheel may turn. */
+    function quick(s, from) { const c = cp(s); FW.resolve(c); return { c, v: value(c, from) }; }
+    function deep(q, s, from) {
+      if (q.c.outcome) return q.v; const l = shown(q.c); let sum = 0; for (const k of l) { const d = cp(q.c); advance(d, k); FW.resolve(d); let v = value(d, from); if (!d.outcome && W.far) { const e = cp(d); advance(e, 1); FW.resolve(e); v = v * (1 - W.far) + value(e, from) * W.far; } sum += v; } return q.v * (1 - W.next) + sum / l.length * W.next;
+    }
+    const bonus = (s0, s) => (Object.keys(s.pw).length - Object.keys(s0.pw).length) * W.power * Math.max(0.2, 1.6 - s0.turn * 0.2) - Object.keys(s0.as).reduce((a, k) => a + (s0.as[k] - s.as[k]), 0) * W.assist;
+    const DRAWS = new Set(['BOOTSTRAP']), FREE = new Set(['BATTERY', 'OVERDRIVE']);
+    /** The moves for the rest of this turn, by a beam search over what can be played: [ids], the last one 'end' unless a card that draws comes first. */
+    function plan(s) {
+      const first = s.hand.findIndex((k, h) => DRAWS.has(k) && FW.canPlay(s, h, -1)); if (first >= 0) return ['play:' + first]; const gift = s.hand.findIndex((k, h) => k === 'BATTERY' && FW.canPlay(s, h, -1)); if (gift >= 0 && s.hand.length > 1) return ['play:' + gift];
+      const from = s.integ, base = masked(s), q0 = quick(base, from), ends = [{ s: base, l: [], q: q0, v: q0.v }], seen = new Set(); let beam = ends.slice();
+      for (let depth = 0; depth < 14 && beam.length; depth++) {
+        const out = []; for (const b of beam) {
+          const l = FW.moves(b.s).map(m => ({ id: 'play:' + m.h + (m.i < 0 ? '' : '@' + m.i), m })).concat(FW.assists(b.s).map(m => ({ id: 'assist:' + m.a + '@' + m.i, a: m })));
+          for (const x of l) { const c = cp(b.s); if (x.a) FW.assist(c, x.a.a, x.a.i); else FW.play(c, x.m.h, x.m.i); const key = keyOf(c); if (seen.has(key)) continue; seen.add(key); if (c.outcome === 'win') return b.l.concat(x.id, 'continue'); const q = quick(c, from); out.push({ s: c, l: b.l.concat(x.id), q, v: q.v + bonus(base, c) + (c.en > 0 ? c.hand.length * 0.05 : 0) }); }
+        }
+        out.sort((a, b) => b.v - a.v); beam = out.slice(0, W.beam); ends.push(...out.slice(0, W.ends));
+      }
+      ends.sort((a, b) => b.v - a.v); let best = null, top = -1e9; for (const e of ends.slice(0, W.ends * 2)) { const v = deep(e.q, e.s, from) + bonus(base, e.s); if (v > top) { top = v; best = e; } } return best.l.concat('end');
+    }
+    const keyOf = s => s.rot + '|' + s.en + '|' + s.hand.slice().sort().join() + '|' + Object.keys(s.pw).join() + '|' + s.w.map(w => w.o + w.hp + w.t[0] + w.blk + w.b.slice().sort().join('.') + (w.sd || '') + (w.hw ? 'h' : '') + (w.ch || '') + Object.values(w.st).join('')).join('/') + Object.values(s.as).join('');
+
+    /** Plays a fight alone (for measurements): opt.bot 'simple' or 'strong'. Returns the fight. */
+    function duel(q, bot, stop) { let s = FW.newFight(q.eid, q.seed, q.fam, q.deck, q.opt), g = 0; s.lite = true; while (!s.outcome && g++ < 4000 && s.turn <= (stop || 60)) { const l = bot === 'strong' ? plan(s) : [simpleMove(s)]; for (const id of l) { if (id === 'end') FW.endTurn(s); else { const [a, b] = id.split(':'); if (a === 'continue') break; const [h, i] = b.split('@'); if (a === 'assist') FW.assist(s, h, +i); else FW.play(s, +h, i === undefined ? -1 : +i); } } } return s; }
+    return { W, plan, simpleMove, duel, value, masked, cp };
+  }
+  if (typeof module === 'object' && module.exports) module.exports = bots; else root.Bots = bots;
+})(typeof self !== 'undefined' ? self : this);
