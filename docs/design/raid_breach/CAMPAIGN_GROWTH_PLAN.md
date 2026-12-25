@@ -1,9 +1,9 @@
-# Campaign growth plan (draft 1, 2026-12-25)
+# Campaign growth plan (draft 2, 2026-12-25)
 
 Ordered by the designer 2026-12-25: all campaign-level design now (talents, levels, HQ upgrades), then build, then balance.
-Browser prototype only. **Status: draft. Section 2 is ruled, section 1 is a correction, sections 3 to 6 wait for the sheet (section 8).**
+Browser prototype only. **Status: ruled 2026-12-25 ("1A 2A, 3 doctrine stickers only, 4 A: levels buy talents, and talents help in raids"). The single lines and numbers in sections 3 and 5 are this session's and are placeholders for the balance.**
 
-**One sentence:** netruns make one person strong, credits make the HQ strong, and every raid and every netrun can take one of them from you.
+**One sentence:** netruns earn levels and stickers, levels make one person strong, stickers make the whole cell strong, and every raid and every netrun can take some of it away.
 
 ## 1. Correction first: the fight
 
@@ -23,7 +23,7 @@ is the one the port uses (`fw_street_adapter.gd`, `fw_loot.gd` on `port-campaign
 
 ## 3. Operative levels and talents
 
-The talent wheel as designed (2026-12-01 and four-wedge v20 to v24), unchanged:
+The talent wheel as designed (2026-12-01 and four-wedge v20 to v24):
 
 | Level | Gives |
 |---|---|
@@ -31,38 +31,84 @@ The talent wheel as designed (2026-12-01 and four-wedge v20 to v24), unchanged:
 | 2 | the core: 1 of the 3 signatures of the class |
 | 3, 4, 5 | 1 major (changes a rule) + 2 minors (raise numbers), from 3 offers |
 
-How levels are earned: question 1. Default: the **cell** earns levels, you spend them on anybody, and they are gone with that
-person. A won netrun pays 1 (tier 1), 2 (tier 2), 2 (tier 3): one full wheel, or two halves. This is the designer's
-idea of 2026-12-11 (sheet 8) and it gives a replacement a chance after a loss.
+The **cell** earns levels, you spend them on anybody, and they are gone with that person. A won netrun pays 1 (tier 1),
+2 (tier 2), 2 (tier 3), a side job 1: one full wheel, or two halves, or a little more with side jobs. A level does nothing by itself: it buys talents.
+
+**Talents help in raids.** Signatures and majors have a raid line; minors work in netruns only, so a raid never has more than four
+lines a person to remember. A raid line works while its owner is in the crew, wherever they are posted, like the traps they bring.
+The same line twice counts once. CROSS-TRAINED adds the other signature's raid line.
+
+| Signature | Class | In a raid |
+|---|---|---|
+| CLOSE QUARTERS | SAPPER | a roadblock put up beside a unit holds it 1 step |
+| SHRAPNEL | SAPPER | CAR FIRE burns 2 steps longer |
+| WRECKER | SAPPER | 1 more roadblock in round 1 |
+| RANGE FINDER | GUNNER | a standing roadblock moves 2 blocks further |
+| DEADSHOT | GUNNER | JAM holds 1 step longer |
+| VETERAN HANDS | GUNNER | brings 1 more JAM |
+| SWARM TACTICS | HACKER | FALSE ORDERS send 1 block further |
+| STATIC BURST | HACKER | BLACKOUT lasts 2 steps longer |
+| GHOST | HACKER | 1 more piece in the DMZ |
+| FOREMAN | FIXER | a truck needs 2 steps longer for a roadblock |
+| OVERSEER | FIXER | brings 1 more copied trap |
+| HAGGLER | FIXER | 3 credits after each raid |
+
+| Major | In a raid |
+|---|---|
+| QUICK DRAW | place 1 more roadblock a round while they walk |
+| LONG SHOT | place 1 more trap a round while they walk |
+| CHAIN RUNNER | whenever a combo takes a unit out, 1 roadblock comes back to your hand |
+| EXECUTIONER | the holds of named combos last 1 step longer |
+| OVERRIDE | whoever leaves a BLACKOUT that ends is held 1 step |
+| OVERPENETRATION | your first FOAM of a raid reaches 1 block further |
+| AP ROUNDS | JAM holds a truck 2 steps longer |
+| RESONANCE | a trap that catches 3 or more holds them 1 step longer |
+| FORTIFIER | a truck needs 1 step longer for a roadblock |
+| HEADHUNTER | the first unit taken out in a raid pays 3 credits |
+| SECOND HOLSTER | brings 1 more trap of a kind you choose before the raid |
+| PACK RAT | 1 more card is dealt (still at most one is burned) |
+| TRAINER | 1 more upgrade to choose from |
+| MENDER | when somebody else ran: 2% HQ health after the raid |
+| BANKER | when somebody else ran: 4 credits |
+| FAST LEARNER | when somebody else ran the side job: it pays 1 more level |
 
 ## 4. Shape of the campaign
 
-Today: raid 1, netrun, raid 2, netrun, raid 3, netrun, raid 4, corp HQ. Three netruns are few to grow in: 5 levels at most and one deck.
-Question 2. Default: after the netrun you may send **somebody else** on one **side job**: a short street (4 steps) for cards, credits
-and 1 level, no ground. The price: the next raid is HARD.
+Raid 1, netrun, raid 2, netrun, raid 3, netrun, raid 4, corp HQ. After each netrun, won or lost, **somebody else** may do one **side job**: a short street
+(4 steps, the tier of that netrun) for cards, credits and 1 level, no ground. The price: the next raid is HARD (if it is HARD already, it brings the evidence and
+the units one step up, so the job is never free). Lost: the runner is gone, as in any netrun.
 
-## 5. HQ upgrades
+## 5. The cell: doctrine stickers
 
-Two old concepts exist: twelve doctrine stickers won at milestones, and an HQ workshop paid with credits. Question 3. Default: **rooms bought with credits**,
-because credits have no other home for the cell and it makes "repair or grow" a choice. Two ranks each; numbers are placeholders for the balance.
+Won at milestones, 1 of 3 offered each time, stuck on /root, the wheel of the HQ. Five wedges. Every fifth of HQ health lost cracks one wedge;
+a sticker on a cracked wedge does nothing until the HQ is healed above that line again. You choose which wedge a sticker goes on, so you choose what you lose first.
 
-| Room | Rank I | Rank II | Helps |
-|---|---|---|---|
-| WORKBENCH | before each netrun, upgrade 1 card of the runner | and remove 1 | netruns |
-| BUNK ROOM | recruits arrive at level 2 | at level 3 | after a loss |
-| STASH | 1 implant of a lost runner comes home | 2 | after a loss |
-| ANTENNA | the map shows who you will fight | one more netrun to choose from | choices |
-| SCRAP YARD | 1 more roadblock in round 1 of a raid | and 1 more trap a raid | raids |
-| PANIC ROOM | the HQ loses a tenth less in a raid | a fifth less | raids |
+Milestones: the first netrun won; the first raid with all evidence burned; the first side job done; 5 levels spent; a tier 3 netrun won.
 
-Also for credits at the HQ: **repair** (5% HQ health, dearer each time) and **recruit** (when a place in the crew is empty, dearer each time).
+| Sticker | What it does here | Was |
+|---|---|---|
+| OPEN SOURCE | 1 more card to choose from at every reward | same |
+| SUPPLY LINES | every runner picks a card before the street | same |
+| BLACK BUDGET | everything at the HQ costs 2 credits less (at least 1) | same |
+| HARDLINE | HQ repairs cost half | same |
+| EARLY WARNING | a raid shows all its groups from the start | one round further ahead |
+| LEAK | the map shows which enemies wait in each netrun | where the raid comes from (now always shown) |
+| CELL DISCIPLINE | the first level you give a person at level 1 counts as two | bench experience |
+| DEEP BENCH | recruits arrive at level 2 | one more on the bench |
+| SAFEHOUSE | the crew may be 5 | one more active |
+| SCORCHED EARTH | a lost site's ground stays DMZ even if evidence is left | start a netrun from a lost site |
+| ENTRENCH | keep 1 more best play after each raid | free stationing |
+| GHOST PROTOCOL | a side job does not make the next raid harder | first netrun adds no Heat |
+
+Credits stay with the cell. At the HQ, between raids: **repair** (5% HQ health) and **recruit** (an empty place in the crew), each dearer every time.
+HQ rooms are on the maybe list (`docs/design/proto/CONSIDERATION_LIST.md`): there is no picture of an HQ room yet.
 
 ## 6. What crosses between the halves
 
-- Netrun to raid: ground, site, raid upgrade, people (as today), credits for rooms.
+- Netrun to raid: ground, site, raid upgrade, people (as today), levels and their talents, stickers.
 - Raid to netrun: people lost, HQ health, credits only through what you did not have to repair.
-- Talents and levels do not act in raids (question 4), so the raid rules stay as in version 13 while the designer decides on the lock.
-
+- Losing somebody costs both halves: their deck, implants and talents in netruns, their traps and raid lines in raids.
+- With no talents and no stickers a raid plays exactly as version 13 (tested), so the designer's verdict on version 13 still counts.
 ## 7. Balance
 
 1. **Fights:** win rate and health lost per tier, for hand-made reference decks with the levels a campaign gives by then.
@@ -73,9 +119,9 @@ Also for credits at the HQ: **repair** (5% HQ health, dearer each time) and **re
 The bots must be strong before anything is tuned to them: the four-wedge bot plays a position out three turns; the raid bot is the best of version 13.
 The enemy is the lever (enemy waves in raids; health and enrage in fights), never the player's build. Every class must be able to win a campaign.
 
-## 8. Questions
+## 8. Answers (designer, 2026-12-25)
 
-1. **Who earns levels?** A. The cell, spent on anybody (default). B. The runner who won the netrun.
-2. **More netruns?** A. One, plus an optional side job that makes the next raid HARD (default). B. One, as today. C. Always two.
-3. **HQ upgrades?** A. Rooms for credits (default). B. Doctrine stickers at milestones. C. Both.
-4. **Do levels help in raids?** A. No (default). B. Yes, one small bonus per signature.
+1. Who earns levels: A, the cell, spent on anybody.
+2. More netruns: A, one plus an optional side job that makes the next raid HARD.
+3. HQ upgrades: "We don't have a visual for an HQ room...yet. Let's just do the doctrine stickers, and keep this idea on the maybe list."
+4. Levels in raids: "A. Levels buy talents, and talents help in raids."

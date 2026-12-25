@@ -252,3 +252,17 @@ the raid was an entrance camp; credits were dead; Heat punished slow wins. Passe
 Open after v7 (bot only, exact forecast; designer feel decides): campaigns won 10 / 20, every loss at the boss; TAR,
 SHOCK FENCE and DECOY are still barely used; barricades are rarely reached; district 1 (one lane) is still the old
 damage race; partial forecast has not been played by a person; class passives change numbers, not choices.
+
+## 2026-12-25: HQ rooms bought with credits (on hold, designer: "keep this idea on the maybe list")
+
+Why on hold: there is no picture of an HQ room yet. The doctrine stickers are the cell-wide growth for now.
+Idea: six rooms, two ranks each, so that "repair or grow" is a choice for the cell's credits.
+
+| Room | Rank I | Rank II |
+|---|---|---|
+| WORKBENCH | before each netrun, upgrade 1 card of the runner | and remove 1 |
+| BUNK ROOM | recruits arrive at level 2 | at level 3 |
+| STASH | 1 implant of a lost runner comes home | 2 |
+| ANTENNA | the map shows who you will fight | one more netrun to choose from |
+| SCRAP YARD | 1 more roadblock in round 1 of a raid | and 1 more trap a raid |
+| PANIC ROOM | the HQ loses a tenth less in a raid | a fifth less |

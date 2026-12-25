@@ -21735,3 +21735,18 @@ implement, then balance. **Target: a strong netrun bot plus a strong raid bot wi
 - **Read by the raid design session, to confirm:** the 10% for staying behind counts in every raid (it was 8% in raids 1
   to 3 and 4% in the last). The raid after a lost corp HQ try follows the rules of the last raid: places still held (two at
   most), then the HQ; with none left, the HQ alone. There is no limit on tries.
+
+### Campaign growth: designer answers (2026-12-25)
+
+1. **Levels: A.** The cell earns levels and spends them on anybody; they are lost with that person.
+2. **Netruns: A.** One between raids, plus an optional side job by somebody else (cards, credits, 1 level, no ground) that makes the next raid HARD.
+3. **HQ upgrades:** "We don't have a visual for an HQ room...yet. Let's just do the doctrine stickers, and keep this idea on the maybe list."
+4. **Raids: A.** "Levels buy talents, and talents help in raids." A level gives nothing by itself; talents work in both halves.
+
+Defaults taken by the raid design session, designer to confirm when playing (all in `CAMPAIGN_GROWTH_PLAN.md`):
+- Signatures and majors have a raid line, minors work in netruns only. Raid lines work wherever the person is posted.
+- The twelve stickers of 2026-12-01 stay; seven got a new effect because Heat, stationing and the bench do not exist in this campaign.
+- /root has five wedges; every fifth of HQ health lost cracks one and switches its sticker off until the HQ is healed.
+- Credits still buy repairs and recruits at the HQ.
+- With a next raid that is HARD already, a side job raises it one more step.
+Brief for the build: `docs/design/raid_breach/BRIEF_JOINED2_GROWTH.md` (starts when J2.0 is in).
