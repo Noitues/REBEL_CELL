@@ -21710,3 +21710,28 @@ Found, not tuned (12 bot campaigns): tier 1 won 11 of 12, tier 2 won 0 of 12, ti
 the last netrun, and 45 tries at it from the test button were all lost. Campaign B gives a cell more streets, levels and
 talents before the harder ones; here there is one street per tier. Losing one costs a person, the ground and the
 upgrade, and then the raid takes more. Whether tier 2 is also a wall for a person is not known.
+
+## Campaign level: designer rulings on the joined campaign (2026-12-25)
+
+Answers to the four overnight defaults of J1.0:
+1. **Staying behind burns 10%** of the evidence (was 4%). Losing the netrunner is very costly.
+2. **Losing a netrun is very costly**: confirmed (the runner and what they carry are gone for good, the raid still comes).
+3. **Cards AND implants belong to the runner** (implants were the cell's in J1.0). **Talents and levels belong to the
+   runner** as well. **Credits belong to the cell.** There will also be **cell-wide growth / upgrades** (HQ upgrades);
+   old concepts exist but are not refined.
+4. **The boss netrun can be tried again** if the cell survives the raid that follows the failed try. The boss gets **no
+   extra strength** for empty crew places (J1.0's +3 per missing person is removed).
+
+New work ordered: do all campaign-level design now (talents, operative levels, HQ upgrades and so on): plan, then
+implement, then balance. **Target: a strong netrun bot plus a strong raid bot wins a campaign about 25% of the time.**
+
+### Campaign growth plan drafted; the joined campaign moves to the four-wedge fight (2026-12-25)
+
+- **Correction:** J1.0 was built on the old 12-segment Takeover fight, but four-wedge has been the game's street fight
+  since 2026-12-10 (port branch). J1.0's netrun win rates do not describe the real game. J2.0 (`tools/proto_web/joined2/`,
+  brief `docs/design/raid_breach/BRIEF_JOINED2_FIGHT.md`) switches the fight and applies today's rulings.
+- **Plan:** `docs/design/raid_breach/CAMPAIGN_GROWTH_PLAN.md`: levels and the talent wheel, HQ upgrades, side jobs, the
+  balance steps. Four questions are with the designer.
+- **Read by the raid design session, to confirm:** the 10% for staying behind counts in every raid (it was 8% in raids 1
+  to 3 and 4% in the last). The raid after a lost corp HQ try follows the rules of the last raid: places still held (two at
+  most), then the HQ; with none left, the HQ alone. There is no limit on tries.
