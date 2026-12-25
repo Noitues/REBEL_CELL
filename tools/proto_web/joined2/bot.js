@@ -1,5 +1,5 @@
 // The bots of the netruns. simple: the bot of the four-wedge checks with the plainest street around it. strong: a search over the cards of a turn and a plan for the street; it knows only what a player can see.
-// What a player cannot see and the strong bot does not use: how far the wheel turns next (it counts all five turns as equally likely, unless a card showed it), the order of the draw pile (it shuffles a copy), what a node will offer.
+// What a player cannot see and the strong bot does not use: how far the wheel turns next (it counts all five turns as equally likely, unless a card or the enemy's own rule shows it), the order of the draw pile (it shuffles a copy), what a node will offer.
 'use strict';
 (function (root) {
   const WORTH = typeof require === 'function' ? require('./worth.json') : {}, SPINS = [-2, -1, 1, 2, 3];
@@ -12,16 +12,20 @@
     const few = q => { for (const k in q) return Object.assign({}, q); return {}; };
     const cpW = w => ({ o: w.o, t: w.t, hp: w.hp, max: w.max, blk: w.blk, kb: w.kb, st: cpSt(w.st), res: few(w.res), b: w.b.length ? w.b.slice() : [], fl: w.fl, rf: w.rf, cm: w.cm, mir: w.mir, hw: w.hw, sto: w.sto.length ? w.sto.slice() : [], core: w.core, sd: w.sd, fu: w.fu, dr: w.dr, sr: w.sr, sl: w.sl, ch: w.ch });
     const cpBz = z => z && { ph: z.ph, p3: z.p3, cur: z.cur, out: z.out.slice(), off: Object.assign({}, z.off) };
+    /** The state of an enemy's rule: numbers, and lists of numbers or of short lists. */
+    const cpX = x => { if (!x) return null; const c = {}; for (const k in x) { const v = x[k]; c[k] = Array.isArray(v) ? v.length && Array.isArray(v[0]) ? v.map(q => q.slice()) : v.slice() : v; } return c; };
     function cp(s) {
       const w = new Array(s.w.length); for (let i = 0; i < w.length; i++) w[i] = cpW(s.w[i]);
-      return { eid: s.eid, fam: s.fam, seed: s.seed, rng: s.rng, turn: s.turn, rot: s.rot, en: s.en, enr: s.enr, outcome: s.outcome, w, hand: s.hand.slice(), draw: s.draw.slice(), discard: s.discard.slice(), pw: few(s.pw), late: [], q: [], done: {}, spoil: s.spoil, kl: s.kl, belt: s.belt, bonus: s.bonus, reveal: s.reveal, show: s.show, rec: s.rec, anchor: s.anchor, lite: true, mode: s.mode, integ: s.integ, ib: s.ib, down: s.down, life: s.life, fuI: {}, pk: s.pk, tk: few(s.tk), fk: few(s.fk), cred: s.cred, disc: s.disc, sn: s.sn, chb: s.chb, ens: s.ens, gd: s.gd, gi: s.gi, as: few(s.as), bz: cpBz(s.bz), predT: s.predT };
+      return { eid: s.eid, fam: s.fam, seed: s.seed, rng: s.rng, turn: s.turn, rot: s.rot, en: s.en, enr: s.enr, outcome: s.outcome, w, hand: s.hand.slice(), draw: s.draw.slice(), discard: s.discard.slice(), pw: few(s.pw), late: [], q: [], done: {}, spoil: s.spoil, kl: s.kl, belt: s.belt, bonus: s.bonus, reveal: s.reveal, show: s.show, rec: s.rec, anchor: s.anchor, lite: true, mode: s.mode, integ: s.integ, ib: s.ib, down: s.down, life: s.life, fuI: {}, pk: s.pk, tk: few(s.tk), fk: few(s.fk), cred: s.cred, disc: s.disc, sn: s.sn, chb: s.chb, ens: s.ens, gd: s.gd, gi: s.gi, as: few(s.as), bz: cpBz(s.bz), x: cpX(s.x), dmg: s.dmg, predT: s.predT };
     }
     const rngOf = seed => ({ rng: seed | 0 });
     /** The fight as a player knows it: the draw pile in an order of the bot's own. */
     function masked(s, salt) { const c = cp(s), r = rngOf(Math.imul(s.seed ^ 0x3C6EF372, 31 + s.turn) ^ Math.imul(salt || 0, 0x9E3779B1)); c.draw = SG.shuffle(r, c.draw.sort()); c.rng = Math.floor(SG.rnd(r) * 0x7FFFFFFF); return c; }
     /** The next turn starts, the wheel having turned by k. */
     function advance(c, k) { const E = FW.ENEMIES[c.eid], keep = E.spins; E.spins = [k]; try { FW.advance(c); } finally { E.spins = keep; } }
-    const shown = s => s.anchor ? [0] : s.show || s.pw.DEEPSCAN ? [FW.spinOf(s)] : SPINS;
+    const shown = s => s.anchor ? [0] : s.show || s.pw.DEEPSCAN || FW.openWheel(s) ? [FW.spinOf(s)] : SPINS;
+    /** The turn after the next one: the real one where the wheel is open, else a middling one. */
+    const later = s => s.anchor ? 0 : FW.openWheel(s) ? FW.spinOf(s) : 1;
 
     // ---- simple ----
     function simpleScore(s) { let v = 0; for (const w of s.w) { const k = w.o === 'P' ? 1 : -1; v += k * (w.hp + 4 - w.st.VIRUS * 1.5 - w.st.JAM - w.st.MARK); } return v + (s.outcome === 'win' ? 100 : s.outcome === 'lose' ? -100 : 0); }
@@ -29,7 +33,7 @@
     /** One move of the four-wedge checks' bot: a free card, else the card whose position three turns on (played out without cards, with the real turns of the wheel) is best, else SEND IT. */
     function simpleMove(s) {
       const l = FW.moves(s), id = m => 'play:' + m.h + (m.i < 0 ? '' : '@' + m.i), free = l.find(m => m.i === -1 && FW.costOf(s, s.hand[m.h]) === 0); if (free) return id(free);
-      let best = simpleRoll(s), bm = null; for (const m of l) { const c = FW.clone(s); FW.play(c, m.h, m.i); const v = (c.outcome ? simpleScore(c) : simpleRoll(c)) + (FW.CARDS[s.hand[m.h]].k === 'power' ? 1 : 0); if (v > best + 1e-9) { best = v; bm = m; } } return bm ? id(bm) : 'end';
+      let best = simpleRoll(s), bm = null; if (FW.canDeal(s)) { const c = FW.clone(s); FW.deal(c); const v = simpleRoll(c); if (v > best + 1e-9) return 'deal'; } for (const m of l) { const c = FW.clone(s); FW.play(c, m.h, m.i); const v = (c.outcome ? simpleScore(c) : simpleRoll(c)) + (FW.CARDS[s.hand[m.h]].k === 'power' ? 1 : 0); if (v > best + 1e-9) { best = v; bm = m; } } return bm ? id(bm) : 'end';
     }
 
     // ---- strong ----
@@ -37,12 +41,20 @@
     const bad = w => w.st.VIRUS * W.virus + w.st.JAM * W.jam + w.st.MARK * W.mark + w.st.WEAKENED * W.weak + w.st.TOXIN * W.toxin + w.st.EXPOSED * W.exposed + w.st.CORRODE * W.corrode + w.st.HAYWIRE * W.haywire;
     function value(s, from) {
       const lost = (from - s.integ) * W.health; if (s.outcome === 'win') return W.win - lost - s.turn * 2; let v = 0, own = 0; for (const w of s.w) { if (w.o === 'P') { own++; v += W.own + w.hp * W.hp - Math.min(4, bad(w)) * 0.7 + Math.min(3, w.blk) * 0.2; } else v -= W.corp + Math.max(0, w.hp) * W.chp + Math.min(4, w.blk) * 0.3 - Math.min(w.hp, bad(w)); }
-      if (s.outcome === 'lose') return -W.win + own; if (s.bz) v -= 6 * (3 - Math.min(3, s.bz.ph)); return v - lost;
+      if (s.outcome === 'lose') return -W.win + own; if (s.bz) v -= 6 * (3 - Math.min(3, s.bz.ph)); if (s.x) v -= threat(s); return v - lost;
+    }
+    /** What an enemy's rule holds in store beyond what the wedges show and the next turns play out. All of it is on screen. */
+    function threat(s) {
+      const x = s.x, w = s.w; switch (FW.ENEMIES[s.eid].rule) {
+        case 'codeblue': return x.r.reduce((a, [j]) => a + (w[j].o === 'P' && w[(j + 1) % 12].o !== 'P' && w[(j + 11) % 12].o !== 'P' ? 7 : 0), 0);
+        case 'nerve': return x.on ? 8 : 0; case 'blood': return x.bag * 1.2; case 'consent': return x.on ? 4 : 0;
+        case 'gene': { let n = 0; for (let i = 0; i < 6; i++) if (w[i].o === 'C' && w[i + 6].o === 'C') n++; return n * 1.5; } default: return 0;
+      }
     }
     /** What the board comes to if the turn ends here: this SEND IT as it is, then the next one without cards after each way the wheel may turn. */
     function quick(s, from) { const c = cp(s); FW.resolve(c); return { c, v: value(c, from) }; }
     function deep(q, s, from) {
-      if (q.c.outcome) return q.v; const l = shown(q.c); let sum = 0; for (const k of l) { const d = cp(q.c); advance(d, k); FW.resolve(d); let v = value(d, from); if (!d.outcome && W.far) { const e = cp(d); advance(e, 1); FW.resolve(e); v = v * (1 - W.far) + value(e, from) * W.far; } sum += v; } return q.v * (1 - W.next) + sum / l.length * W.next;
+      if (q.c.outcome) return q.v; const l = shown(q.c); let sum = 0; for (const k of l) { const d = cp(q.c); advance(d, k); FW.resolve(d); let v = value(d, from); if (!d.outcome && W.far) { const e = cp(d); advance(e, later(e)); FW.resolve(e); v = v * (1 - W.far) + value(e, from) * W.far; } sum += v; } return q.v * (1 - W.next) + sum / l.length * W.next;
     }
     const bonus = (s0, s) => (Object.keys(s.pw).length - Object.keys(s0.pw).length) * W.power * Math.max(0.2, 1.6 - s0.turn * 0.2) - Object.keys(s0.as).reduce((a, k) => a + (s0.as[k] - s.as[k]), 0) * W.assist;
     const DRAWS = new Set(['BOOTSTRAP']), FREE = new Set(['BATTERY', 'OVERDRIVE']);
@@ -52,17 +64,17 @@
       const wide = s.bz ? W.bossBeam : W.beam, tips = s.bz ? W.bossBeam : W.ends, from = s.integ, base = masked(s), q0 = quick(base, from), ends = [{ s: base, l: [], q: q0, v: q0.v }], seen = new Set(); let beam = ends.slice();
       for (let depth = 0; depth < 14 && beam.length; depth++) {
         const out = []; for (const b of beam) {
-          const l = FW.moves(b.s).map(m => ({ id: 'play:' + m.h + (m.i < 0 ? '' : '@' + m.i), m })).concat(FW.assists(b.s).map(m => ({ id: 'assist:' + m.a + '@' + m.i, a: m })));
-          for (const x of l) { const c = cp(b.s); if (x.a) FW.assist(c, x.a.a, x.a.i); else FW.play(c, x.m.h, x.m.i); const key = keyOf(c); if (seen.has(key)) continue; seen.add(key); const drew = b.drew || (c.rng !== b.s.rng || c.draw.length !== b.s.draw.length ? b.l.length + 1 : 0); if (c.outcome === 'win') return drew && drew <= b.l.length ? b.l.slice(0, drew) : b.l.concat(x.id, 'continue'); const q = quick(c, from); out.push({ s: c, l: b.l.concat(x.id), drew, q, v: q.v + bonus(base, c) + (c.en > 0 ? c.hand.length * 0.05 : 0) }); }
+          const l = FW.moves(b.s).map(m => ({ id: 'play:' + m.h + (m.i < 0 ? '' : '@' + m.i), m })).concat(FW.assists(b.s).map(m => ({ id: 'assist:' + m.a + '@' + m.i, a: m })), FW.canDeal(b.s) ? { id: 'deal', deal: true } : []);
+          for (const x of l) { const c = cp(b.s); if (x.deal) FW.deal(c); else if (x.a) FW.assist(c, x.a.a, x.a.i); else FW.play(c, x.m.h, x.m.i); const key = keyOf(c); if (seen.has(key)) continue; seen.add(key); const drew = b.drew || (c.rng !== b.s.rng || c.draw.length !== b.s.draw.length ? b.l.length + 1 : 0); if (c.outcome === 'win') return drew && drew <= b.l.length ? b.l.slice(0, drew) : b.l.concat(x.id, 'continue'); const q = quick(c, from); out.push({ s: c, l: b.l.concat(x.id), drew, q, v: q.v + bonus(base, c) + (c.en > 0 ? c.hand.length * 0.05 : 0) }); }
         }
         out.sort((a, b) => b.v - a.v); beam = out.slice(0, wide); ends.push(...out.slice(0, tips));
       }
       ends.sort((a, b) => b.v - a.v); let best = null, top = -1e9; for (const e of ends.slice(0, tips * 2)) { const v = deep(e.q, e.s, from) + bonus(base, e.s); if (v > top) { top = v; best = e; } } return best.drew ? best.l.slice(0, best.drew) : best.l.concat('end');
     }
-    const keyOf = s => s.rot + '|' + s.en + '|' + s.hand.slice().sort().join() + '|' + Object.keys(s.pw).join() + '|' + s.w.map(w => w.o + w.hp + w.t[0] + w.blk + w.b.slice().sort().join('.') + (w.sd || '') + (w.hw ? 'h' : '') + (w.ch || '') + Object.values(w.st).join('')).join('/') + Object.values(s.as).join('');
+    const keyOf = s => s.rot + '|' + s.en + '|' + s.hand.slice().sort().join() + '|' + Object.keys(s.pw).join() + '|' + s.w.map(w => w.o + w.hp + w.t[0] + w.blk + w.b.slice().sort().join('.') + (w.sd || '') + (w.hw ? 'h' : '') + (w.ch || '') + Object.values(w.st).join('')).join('/') + Object.values(s.as).join('') + (s.x ? JSON.stringify(s.x) + (s.tk.plays || 0) : '');
 
-    /** Plays a fight alone (for measurements): opt.bot 'simple' or 'strong'. Returns the fight. */
-    function duel(q, bot, stop) { let s = FW.newFight(q.eid, q.seed, q.fam, q.deck, q.opt), g = 0; s.lite = true; while (!s.outcome && g++ < 4000 && s.turn <= (stop || 60)) { const l = bot === 'strong' ? plan(s) : [simpleMove(s)]; for (const id of l) { if (id === 'end') FW.endTurn(s); else { const [a, b] = id.split(':'); if (a === 'continue') break; const [h, i] = b.split('@'); if (a === 'assist') FW.assist(s, h, +i); else FW.play(s, +h, i === undefined ? -1 : +i); } } } return s; }
+    /** Plays a fight alone (for measurements): bot 'simple' or 'strong'; note(id, fight) before every move. Returns the fight. */
+    function duel(q, bot, stop, note) { let s = FW.newFight(q.eid, q.seed, q.fam, q.deck, q.opt), g = 0; s.lite = true; while (!s.outcome && g++ < 4000 && s.turn <= (stop || 60)) { const l = bot === 'strong' ? plan(s) : [simpleMove(s)]; for (const id of l) { if (note) note(id, s); if (id === 'end') FW.endTurn(s); else if (id === 'deal') FW.deal(s); else { const [a, b] = id.split(':'); if (a === 'continue') break; const [h, i] = b.split('@'); if (a === 'assist') FW.assist(s, h, +i); else FW.play(s, +h, i === undefined ? -1 : +i); } } } return s; }
 
     // ---- the street ----
     const T = { min: 1.5, chip: 0, buy: 6, buyChip: 6, hurt: 0.55 };

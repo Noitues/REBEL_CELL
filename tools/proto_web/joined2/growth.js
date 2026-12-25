@@ -30,7 +30,7 @@
      * start: share of their health somebody starts the street with; heal: more health from everything that heals on the way; elite: the chance of an elite, in percent, null = as the street has it.
      * There is no lever for the damage an enemy does: fw.js has no opening for it.
      */
-    STREET: { 1: { health: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 2: { health: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 3: { health: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 4: { health: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null } },
+    STREET: { 1: { health: 0, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 2: { health: 0, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 3: { health: 0, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 4: { health: 0, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null } },
     /** By kind of raid, first to last: troopers more in every group, trucks and bikes more. PRICE: on everything credits buy, on the street and at the HQ. */
     WAVE: { TROOPERS: [0, 0, 0, 0], SPECIALS: [0, 0, 0, 0] }, PRICE: 1
   };

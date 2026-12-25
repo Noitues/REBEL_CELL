@@ -15,7 +15,7 @@
   const N = window.Street(FW, window.StreetGen, window.Growth), S = window.SlowBurn, G = window.Joined(S, N, window.Growth);
   const netHalf = half($('net'), window.FightPage.css + window.NetUI.CSS, '<div id="app"><div class="panel" id="side"></div><div id="mid"><svg id="wheel" viewBox="0 0 720 720"></svg><div id="tip"></div><div id="bar"></div><div id="hand"></div></div><div class="panel" id="legend"></div></div><div id="screen"></div>');
   const F = window.FightPage.run({ FW: FW, document: netHalf.doc, window: netHalf.win, state: () => G.game.C.S, move: net, last: N.lastTurn, canUndo: () => G.game.C.undo.length > 0,
-    about: () => { const C = G.game.C, o = N.runner(C), n = N.here(C); return { step: N.NODE[n.type] + ', STEP ' + n.layer + ' OF ' + C.run.sg.depth, cs: o.cs, cls: o.cls, deck: o.deck, scale: N.RULES.SCALE }; } });
+    about: () => { const C = G.game.C, o = N.runner(C), n = N.here(C); return { step: N.NODE[n.type] + ', STEP ' + n.layer + ' OF ' + C.run.sg.depth, cs: o.cs, cls: o.cls, deck: o.deck, scale: N.RULES.SCALE, first: N.metOf(C, C.S.eid) === 1 }; } });
   const U = window.NetUI(N, F.face);
   const raidHalf = half($('raid'), window.JoinedRaid.css + '\n#foot{display:none!important}', window.JoinedRaid.body);
   /** Under the question who stays behind in a raid at Heat 100: how many are left after it. */
