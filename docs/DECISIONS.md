@@ -21779,3 +21779,11 @@ Plan and brief updated: `CAMPAIGN_GROWTH_PLAN.md` sections 3 to 5, `BRIEF_JOINED
 - Measured, nothing tuned: the strong netrun bot wins every street of tiers 1 to 3 (36 of 36, one 35) and 24 to 31 of 36 at the corp HQ; the simple bot 42 to 64% and 3 to 11%. 6 of 12 campaigns won, all losses in raid 4. About 145 credits unspent a campaign.
 - Finding: four-wedge enemies have no strength by tier. J2.1 adds levers for it (health, damage, enrage, starting health, healing, elites, by tier), neutral until the balance pass. Call by the design session, within "the enemy is the lever".
 - Calls taken by the build (README, 15): dead drop and crate give one of three cards instead of an upgrade (the four-wedge fight has no upgraded cards); card offers not limited to a class, as in the port; credits safe only after a server rack is won; places that fell in a last raid are not held in the next one; no undo past a drawn card.
+
+
+### 2026-12-25 — Critics after the balance; more enemies and bosses wanted (designer)
+
+- Designer: "run the critics on the campaign once it's balanced. Also, I don't think we have a ton of content for the netruns in terms of enemy vareity and boss vareity. Likely we could improve that area as well."
+- Measured (200 campaigns of 12 netruns): 81 fights before the corp HQ; 5 normal enemies fill 52 of them, each met 7 to 14 times; 6 elites about 3 times each; 5 racks 2 to 3 times; one boss. The tier changes nothing about who is met.
+- Plan: `docs/design/raid_breach/NETRUN_CONTENT_PLAN.md`. The four other bosses approved on 2026-11-30 (THE BLOOM, TRIAGE, INFORMED CONSENT, HELIX) are to be made for the four-wedge wheel. 13 normal enemies, 3 elites and 4 racks are pitched and wait for the designer.
+- Call by the design session: content is built before the balance pass, because new enemies would undo it. Order: growth build, enemies, bosses, balance, browser check, critics.
