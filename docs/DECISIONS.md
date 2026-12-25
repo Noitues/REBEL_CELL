@@ -21688,3 +21688,25 @@ real choice inside the raid; it mostly makes staying matter less. 40 raids, so d
 
 OVERNIGHT default, designer to confirm: keep 4%, no health price. The price is the people missing in the last netrun.
 The joined campaign is where that can be judged.
+
+### Joined campaign J1.0 built: netruns and Slow Burn raids in one browser game (2026-12-25)
+`tools/proto_web/joined1/`, brief `docs/design/raid_breach/BRIEF_JOINED1.md`. In one sentence: you play the netrun you
+choose, and what it wins you, and who you lose in it, is what you have in the next raid. Version 13 leads the campaign;
+Campaign B's street and wheel fights decide the netruns. Whole and playable, not balanced.
+Playable: https://claude.ai/artifact/L9S74BbP2xTHd25q6wZCfD (private).
+
+Checked: 14,487 tests pass; played in the browser through every kind of screen (raid, map, street, fight, netrun won and
+lost, reload and continue, raid 4, last netrun lost and won with the test button), no errors.
+
+OVERNIGHT defaults, designer to confirm:
+- A netrun's site, ground, upgrade or recruit counts only once its street is won. Losing or giving up loses the runner
+  and their deck for good; the raid comes all the same.
+- Cards belong to the runner, implants and credits to the cell. No talents, no levels, no safety net.
+- The corp HQ is tried again by the next person, from the start of the same street; every empty place in the crew makes
+  each boss segment 3 stronger. If a raid takes the last person, the campaign is lost.
+- After a lost netrun the raid keeps the HARD or NORMAL that was chosen. No reward after the boss.
+
+Found, not tuned (12 bot campaigns): tier 1 won 11 of 12, tier 2 won 0 of 12, tier 3 won 0 of 11, no campaign reached
+the last netrun, and 45 tries at it from the test button were all lost. Campaign B gives a cell more streets, levels and
+talents before the harder ones; here there is one street per tier. Losing one costs a person, the ground and the
+upgrade, and then the raid takes more. Whether tier 2 is also a wall for a person is not known.
