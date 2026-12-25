@@ -14,6 +14,9 @@ Every number goes into one table of levers (`growth.js`), so the balance can tur
 5. **HQ between raids.** Repair and recruit for credits.
 6. **Bots.** The bots spend levels, pick talents and stickers, choose netruns by tier and Heat, post people by their raid lines, decide when to try the corp HQ, repair and recruit sensibly. Every choice is made on what a player can see. The raid bot uses the raid lines.
 
+7. **Levers for the balance pass, all neutral for now.** J2.0 showed that a strong player wins every street and that tier 3 is no harder than tier 1, because four-wedge enemies have no strength by tier. Add to `growth.js`, by tier 1, 2, 3 and corp HQ: enemy health, enemy damage, the turn the enemy speeds up, health at the start of a street, healing on the way, and how often elites come. Add the raid levers too: size and mix of the waves by raid number. Use the engine's own openings (`corpHpBonus`, `enBonus`, `enrageShift`) and change nothing inside `fw.js`; the golden fights stay equal. Add a price lever for everything credits buy (145 were left unspent a campaign).
+8. **Speed.** One campaign took 111 s, 80 of them the raid bot, and the new campaign has two to four times the netruns. The balance needs 100 campaigns several times over. Profile first, then make the raid bot and the street bot faster without changing one decision they make (prove it: same moves on the same seeds as J2.0). Goal: 60 s or less for a long campaign on one process. If that cannot be done with equal decisions, offer a cheaper bot beside the strong one and measure how much weaker it is. `bal.js` can also play streets alone and raids alone, so each half can be balanced by itself, and it never uses more than four processes.
+
 ## Rules that must hold
 - Without talents and stickers every raid equals J2.0 (same seed, same moves, same digest).
 - Only the FIXER makes a sprung trap ready again, one a raid. At most one card burned a raid.

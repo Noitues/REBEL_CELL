@@ -21771,3 +21771,11 @@ Plan and brief updated: `CAMPAIGN_GROWTH_PLAN.md` sections 3 to 5, `BRIEF_JOINED
 - "Go ahead, run the balance pass once it's built." The shape and its defaults (entry above) are approved for the build.
 - "I want the campaign long." Streets are not shortened and netruns are not cut to save time.
 - Retaking a captured site is a tier 1 netrun but costs more Heat, "so it's not like a free level". Number taken: 12, more than a tier 3 (10); the balance may move it, but it stays the dearest.
+
+
+### 2026-12-25 — Joined campaign J2.0 built and merged (raid design session)
+
+- `tools/proto_web/joined2/`: Slow Burn 13 raids with the four-wedge fight (engine v28, 97 golden fights equal) on every netrun. Staying behind burns 10% in every raid; cards and implants go with the runner, credits stay with the cell; a lost try at the corp HQ brings a raid by last-raid rules, then another try if the cell stands.
+- Measured, nothing tuned: the strong netrun bot wins every street of tiers 1 to 3 (36 of 36, one 35) and 24 to 31 of 36 at the corp HQ; the simple bot 42 to 64% and 3 to 11%. 6 of 12 campaigns won, all losses in raid 4. About 145 credits unspent a campaign.
+- Finding: four-wedge enemies have no strength by tier. J2.1 adds levers for it (health, damage, enrage, starting health, healing, elites, by tier), neutral until the balance pass. Call by the design session, within "the enemy is the lever".
+- Calls taken by the build (README, 15): dead drop and crate give one of three cards instead of an upgrade (the four-wedge fight has no upgraded cards); card offers not limited to a class, as in the port; credits safe only after a server rack is won; places that fell in a last raid are not held in the next one; no undo past a drawn card.
