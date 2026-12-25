@@ -11,6 +11,8 @@ Builds on J2.1 in `tools/proto_web/joined2/`. The list and the one-sentence rule
 4. **What the player sees.** The rule in one short line on the fight screen and on the street map's hover; what it will do next is drawn on the wheel, as far ahead as the plan says. The forecast shows the exact result with the rule in it. The first time an enemy is met its line is shown larger, once.
 5. **Bots.** Both netrun bots and the forecast understand every new rule. The strong bot uses only what a player sees.
 
+6. **A lever for enemy damage**, by tier, neutral today, beside the others in `growth.js`. The engine has no opening for it; add one named hook. The wheel, the forecast and the bots show and use the changed number. The balance pass needs it: today the simple bot wins 46% of tier 1, 65% of tier 2 and 100% of tier 3, so difficulty runs backwards.
+
 ## Rules that must hold
 - Forecast equals result. Nothing random in a fight but the draw, and nothing that reads the deck. CLINICAL TRIAL and BILLING ENGINE react to cards played this turn, which the player sees before sending.
 - No damage a player cannot avoid. The core operative is never put to sleep or taken by a rule.

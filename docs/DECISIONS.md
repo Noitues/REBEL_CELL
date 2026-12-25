@@ -21792,3 +21792,10 @@ Plan and brief updated: `CAMPAIGN_GROWTH_PLAN.md` sections 3 to 5, `BRIEF_JOINED
 ### 2026-12-25 — All 20 new netrun enemies approved (designer)
 
 - Designer: "All 20". Built as pitched in `docs/design/raid_breach/NETRUN_CONTENT_PLAN.md` section 3: 13 normal enemies (six for each tier with the five there are), 3 elites, 4 racks. Brief: `BRIEF_JOINED2_ENEMIES.md`. The four approved bosses follow, then the balance pass, then the critics.
+
+### 2026-12-25 · Joined campaign J2.1: levels, talents, stickers and the free map are built (not balanced)
+- **Built:** `tools/proto_web/joined2/`: three tiers of netruns on a free map, Heat raids at 25/50/75/100, a level per netrun, talents with raid lines, five-wedge /root with stickers, HQ repair and recruits.
+- **Measured, nothing tuned:** strong netrun bot + careful raid bot win 40 of 40 campaigns in 8.2 netruns, at Heat 57, after 2 raids. Weaker pair 7 of 12.
+- **For the balance pass:** tiers 2 and 3 must get harder than tier 1 (today it runs backwards); a strong player must have a reason to stay past Heat 57 (campaign should be long); repairs must not undo a whole lost raid; credits need a use.
+- **Calls taken by the build, designer to confirm or change after playing** (all 18 in the README): raid lines also reach the DMZ beside the post; you choose who holds the site in raid 1 too; with no site left a raid comes for the HQ; the wedge at 80% health cracks first; FAST LEARNER is not offered (levels are given, one per netrun); each tier 3 site shows which boss ability it removes; if no street can be found for a raid even after every fallback, no raid comes and the map says so.
+- **J2.2 also adds** a lever for enemy damage: the fight engine had none and the balance pass needs it.
