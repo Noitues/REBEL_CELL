@@ -1,4 +1,4 @@
-# The joined campaign (J2.1)
+# The joined campaign (J2.2)
 
 A campaign map you choose netruns on freely, Heat that draws raids, and the corp HQ at the end. A netrun is a street of Campaign B with the four-wedge fight on every fighting step; a raid is Slow Burn 13. Whole and error free, **not balanced**: nothing here is tuned, every new lever is neutral.
 
@@ -16,6 +16,59 @@ Open `index.html` (no server needed). `?seed=3` starts campaign 3, `&jump=raid2`
 8. **The corp HQ:** win it and the campaign is won. Lost: who ran is lost, and a raid comes at the present Heat. No limit on tries.
 9. Lost: the HQ is gone, or nobody is left.
 
+## Enemies
+
+20 new ones in J2.2, 37 in all: six normal enemies a tier, nine elites, nine racks and AUTOCLAVE (and a training wheel). Each new one has one rule. Its line is on the fight screen, on the street map when you point at a step, and large in the middle of the wheel the first time it is met. What it does next is drawn at the rim, and the forecast has the rule in it.
+
+**Who is met where** (`foesOf` in `street.js`, settled when the street is entered). No way through a street has the same enemy twice. The ones fought least in this campaign come first, equal ones by the seed. On one street in four an enemy of a lower tier turns up too, with the levers of the street's tier. No rack comes again before every other was fought. The rack at the end of the street that can open the corp HQ (the third tier 2 win) is the one that teaches the boss, ISOLATION UNIT for AUTOCLAVE; `TEACH` names the ones of the four bosses to come. Over 200 campaigns of 12 netruns (5, 4, 3 of tier 1, 2, 3; random ways) nobody is fought more than 3.6 times on average, 5 at most (`node bal.js meet --deals 200`).
+
+**Every enemy alone** (`node bal.js enemies --deals 30`): 120 fights a bot, 30 a class, against the reference deck of its tier; elites and racks with that of tier 2; full health, two of the crew at home. "tier" is a number for normal enemies.
+
+| enemy | tier | strong: won | turns | health lost | cards played | simple: won | turns | health lost | strong, by class: GUNNER, SAPPER, HACKER, FIXER |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| AUTOCLAVE | boss | 47 of 120 (39%) | 28.8 | 7.0 | 75.5 | 8 of 120 (7%) | 10.4 | 3.0 | 63 / 17 / 30 / 47 |
+| INTAKE DAEMON | 1 | 120 of 120 (100%) | 2.8 | 0.0 | 7.0 | 119 of 120 (99%) | 4.9 | 0.4 | 100 / 100 / 100 / 100 |
+| SEPSIS CLUSTER | 1 | 120 of 120 (100%) | 3.0 | 0.0 | 7.6 | 110 of 120 (92%) | 5.4 | 1.4 | 100 / 100 / 100 / 100 |
+| QUARANTINE WARDEN | elite | 120 of 120 (100%) | 3.5 | 0.0 | 10.7 | 101 of 120 (84%) | 5.8 | 0.8 | 100 / 100 / 100 / 100 |
+| PURGE WARD | 2 | 120 of 120 (100%) | 3.9 | 0.0 | 12.0 | 120 of 120 (100%) | 6.5 | 0.3 | 100 / 100 / 100 / 100 |
+| PREVENTATIVE CARE | 2 | 120 of 120 (100%) | 2.6 | 0.0 | 7.5 | 120 of 120 (100%) | 4.0 | 0.0 | 100 / 100 / 100 / 100 |
+| FIREBREAK | 1 | 120 of 120 (100%) | 5.6 | 1.0 | 15.2 | 98 of 120 (82%) | 7.8 | 3.5 | 100 / 100 / 100 / 100 |
+| CONTRAINDICATION | elite | 120 of 120 (100%) | 3.3 | 0.0 | 9.8 | 99 of 120 (83%) | 5.7 | 1.2 | 100 / 100 / 100 / 100 |
+| SCAR TISSUE | elite | 120 of 120 (100%) | 3.0 | 0.0 | 8.8 | 111 of 120 (93%) | 5.1 | 0.6 | 100 / 100 / 100 / 100 |
+| CRASH CART | elite | 120 of 120 (100%) | 3.7 | 0.0 | 11.3 | 88 of 120 (73%) | 5.5 | 2.0 | 100 / 100 / 100 / 100 |
+| SEDATION WARD | elite | 120 of 120 (100%) | 2.9 | 0.0 | 8.7 | 110 of 120 (92%) | 5.0 | 0.4 | 100 / 100 / 100 / 100 |
+| LIFE SUPPORT | elite | 120 of 120 (100%) | 4.4 | 0.0 | 13.8 | 80 of 120 (67%) | 6.3 | 1.6 | 100 / 100 / 100 / 100 |
+| ISOLATION UNIT | rack | 116 of 120 (97%) | 5.3 | 0.3 | 17.0 | 79 of 120 (66%) | 7.0 | 1.8 | 100 / 87 / 100 / 100 |
+| SURGICAL SUITE | rack | 117 of 120 (98%) | 4.2 | 0.2 | 13.0 | 66 of 120 (55%) | 5.0 | 1.9 | 100 / 90 / 100 / 100 |
+| DIALYSIS LOOP | rack | 119 of 120 (99%) | 4.0 | 0.1 | 12.4 | 81 of 120 (68%) | 6.3 | 1.9 | 100 / 97 / 100 / 100 |
+| DEFIB BANK | rack | 120 of 120 (100%) | 4.1 | 0.0 | 12.7 | 63 of 120 (53%) | 5.5 | 2.2 | 100 / 100 / 100 / 100 |
+| STERILE FIELD | rack | 108 of 120 (90%) | 5.5 | 0.8 | 17.6 | 69 of 120 (58%) | 7.0 | 2.3 | 97 / 87 / 90 / 87 |
+| WAITING ROOM | 1 | 120 of 120 (100%) | 3.7 | 0.0 | 9.7 | 109 of 120 (91%) | 5.9 | 0.6 | 100 / 100 / 100 / 100 |
+| SPECIMEN BELT | 1 | 120 of 120 (100%) | 3.9 | 0.0 | 10.1 | 108 of 120 (90%) | 6.0 | 1.2 | 100 / 100 / 100 / 100 |
+| NIGHT SHIFT | 1 | 120 of 120 (100%) | 3.4 | 0.0 | 8.8 | 120 of 120 (100%) | 5.7 | 0.1 | 100 / 100 / 100 / 100 |
+| TRANSFUSION LINE | 2 | 115 of 120 (96%) | 3.6 | 0.3 | 11.2 | 49 of 120 (41%) | 4.5 | 2.1 | 100 / 87 / 97 / 100 |
+| PILL DISPENSER | 2 | 120 of 120 (100%) | 4.6 | 0.0 | 15.1 | 76 of 120 (63%) | 7.6 | 1.9 | 100 / 100 / 100 / 100 |
+| ISOLATION DOOR | 2 | 120 of 120 (100%) | 4.3 | 0.0 | 13.1 | 120 of 120 (100%) | 5.8 | 0.0 | 100 / 100 / 100 / 100 |
+| GRAFT LAB | 2 | 115 of 120 (96%) | 4.8 | 0.6 | 15.2 | 86 of 120 (72%) | 6.0 | 1.4 | 97 / 97 / 90 / 100 |
+| CULTURE DISH | 3 | 112 of 120 (93%) | 4.3 | 0.7 | 13.9 | 50 of 120 (42%) | 4.8 | 2.4 | 97 / 87 / 100 / 90 |
+| CLINICAL TRIAL | 3 | 120 of 120 (100%) | 3.9 | 0.0 | 12.5 | 119 of 120 (99%) | 6.1 | 0.2 | 100 / 100 / 100 / 100 |
+| BLOOD BANK | 3 | 119 of 120 (99%) | 3.3 | 0.1 | 10.5 | 25 of 120 (21%) | 4.4 | 2.6 | 100 / 97 / 100 / 100 |
+| CENTRIFUGE | 3 | 120 of 120 (100%) | 3.2 | 0.2 | 10.3 | 61 of 120 (51%) | 4.0 | 1.9 | 100 / 100 / 100 / 100 |
+| CODE BLUE | 3 | 120 of 120 (100%) | 4.3 | 0.0 | 13.7 | 118 of 120 (98%) | 6.9 | 0.1 | 100 / 100 / 100 / 100 |
+| BILLING ENGINE | 3 | 120 of 120 (100%) | 4.1 | 0.0 | 12.4 | 93 of 120 (78%) | 5.9 | 1.0 | 100 / 100 / 100 / 100 |
+| IRON LUNG | elite | 120 of 120 (100%) | 4.0 | 0.0 | 12.2 | 84 of 120 (70%) | 5.2 | 1.3 | 100 / 100 / 100 / 100 |
+| RAPID RESPONSE | elite | 120 of 120 (100%) | 4.5 | 0.0 | 14.3 | 110 of 120 (92%) | 6.5 | 1.4 | 100 / 100 / 100 / 100 |
+| NERVE CENTER | elite | 119 of 120 (99%) | 3.6 | 0.1 | 11.2 | 60 of 120 (50%) | 4.7 | 2.0 | 97 / 100 / 100 / 100 |
+| CULTURE TANK | rack | 119 of 120 (99%) | 4.2 | 0.2 | 13.4 | 64 of 120 (53%) | 5.9 | 3.0 | 100 / 100 / 100 / 97 |
+| OVERFLOW WARD | rack | 120 of 120 (100%) | 4.3 | 0.0 | 13.2 | 113 of 120 (94%) | 5.8 | 0.4 | 100 / 100 / 100 / 100 |
+| GENE VAULT | rack | 116 of 120 (97%) | 3.3 | 0.4 | 9.9 | 60 of 120 (50%) | 4.0 | 2.0 | 93 / 93 / 100 / 100 |
+| CONSENT DESK | rack | 116 of 120 (97%) | 3.9 | 0.4 | 9.4 | 54 of 120 (45%) | 5.1 | 2.0 | 97 / 93 / 97 / 100 |
+
+- Every class beats every enemy. Weakest: SAPPER against AUTOCLAVE (17%).
+- Two old ones play like INTAKE DAEMON (within half a turn, half a health, one and a half cards): SEPSIS CLUSTER and PREVENTATIVE CARE. None of the new ones does.
+- The longest fight with a new enemy took 12 turns (PILL DISPENSER, simple bot). Against AUTOCLAVE 3 of 240 fights were not over after 60 turns.
+- The strong bot loses hardly any health to anybody but AUTOCLAVE: these enemies differ in how they are played, not in how dangerous they are. That is for the tuning to come.
+
 ## Files
 
 | file | what |
@@ -23,14 +76,16 @@ Open `index.html` (no server needed). `?seed=3` starts campaign 3, `&jump=raid2`
 | `growth.js` | every number and every line of tiers, Heat, levels, raid lines, stickers and HQ prices, and the balance levers |
 | `joined.js` | the shape of the campaign, the moves, the save |
 | `raid_rules.js` | the raid rules, begun as those of Slow Burn 13, with the raid lines in them; without talents and stickers every raid is equal to version 13 (`check.js raids`). `raid_bot.js`: its bot, the same moves in about 60% of the time |
+| `fw_rules.js` | the 20 new enemies and their rules, one entry a rule. `make_net.js` puts it into `fw.js` |
 | `street.js` | the netrun: crew, levels, street, the seam to a fight, rewards, MAINFRAME, finds. Its own numbers are in `RULES` |
 | `hq_ui.js` | the HQ: map, Heat, wheels, /root, repair, recruit; the sticker screen |
 | `net_ui.js`, `joined_page.js`, `index.html` | the other screens |
-| `make_net.js` | writes the made files; `--check` compares. `fw.js`: the engine block of `four_wedge.html` (v28, commit `1b797efda`), word for word. `goldens.gz`: its golden fights. `fight_ui.js`: its drawing, with `fight_glue.js` around it. `streetgen.js`: the streets of Campaign B. `raid.js`: `raid_rules.js` for the page. `raid_ui.js`: the page of Slow Burn 13 with the changes listed in `RAID_EDITS` |
+| `make_net.js` | writes the made files; `--check` compares. `fw.js`: the engine block of `four_wedge.html` (v28, commit `1b797efda`), word for word but for the hooks listed in `FW_EDITS`; each does nothing in a fight without a new rule, and `check.js files` takes them out again and compares. `goldens.gz`: its golden fights. `fight_ui.js`: its drawing, with `fight_glue.js` around it. `streetgen.js`: the streets of Campaign B. `raid.js`: `raid_rules.js` for the page. `raid_ui.js`: the page of Slow Burn 13 with the changes listed in `RAID_EDITS` |
 | `node_api.js`, `log.js` | the whole campaign without a page; the game log |
 | `bot.js`, `worth.json`, `camp_bot.js` | the netrun bots; the bot between raids: levels, stickers, repairs, which netrun, who runs |
+| `check_foes.js`, `goldens_new.json` | the tests of the new enemies and 80 recorded fights with them; `node check_foes.js record` writes them again after a wanted change |
 | `check.js` | the tests, about two minutes on four processes; `node check.js shape` plays one part |
-| `bal.js` | `campaigns`, `raids` (raids alone), `streets` (streets alone), `runner`, `table file.json` |
+| `bal.js` | `campaigns`, `raids` (raids alone), `streets` (streets alone), `enemies` (every enemy alone), `meet` (how often each is met), `runner`, `table file.json` |
 
 A save is the seed and the moves, played again when loaded. A save of another build is not loaded.
 
@@ -54,6 +109,25 @@ Raids of every kind with the upgrades and raid lines somebody has by then. caref
 | Heat 100 (12) | 33.2 of 95.8, -77.1% | 35.9 of 95.8, -83.3% | 52.3 of 95.8, -95.8% | 4.7 / 2.8 / 0.3 |
 
 ## Whole campaigns (nothing tuned)
+
+With the enemies of J2.2, seeds 1-12:
+
+| what | strong netrun bot, careful raid bot | simple netrun bot, quick raid bot |
+| --- | --- | --- |
+| campaigns won | 12 of 12 | 7 of 12 |
+| netruns won, tier 1 | 24 of 24 | 22 of 46 (48%) |
+| netruns won, tier 2 | 36 of 36 | 24 of 53 (45%) |
+| netruns won, tier 3 | 24 of 24 | 13 of 21 (62%) |
+| corp HQ, tries won | 12 of 12 | 7 of 9 |
+| netruns a campaign, with the corp HQ | 8.0 | 10.8 |
+| fights a campaign, turns a fight | 54.4, 2.2 | 54.8, 5.4 |
+| people lost a campaign | 0.1 | 5.7 |
+| lost to, most first (tiers 1 to 3) | nobody | PILL DISPENSER 8, TRANSFUSION LINE 8, FIREBREAK 7, GRAFT LAB 5, IRON LUNG 5 |
+| crashes, dead ends; replayed the same | 0; 12 of 12 | 0; 12 of 12 |
+
+For the strong bot nothing changed. The simple one no longer wins every tier 3 netrun (14 of 14 before), so difficulty runs backwards less than it did.
+
+The tables below are those of J2.1, with the 16 enemies of then.
 
 The bot between raids, the careful raid bot, the strong netrun bot.
 
@@ -184,5 +258,22 @@ What the plan left open or could not be done as written.
 14. **A netrun on offer may bring a recruit:** one chance in two with a free place. It is the same person you could hire at the HQ.
 15. **CELL DISCIPLINE and DEEP BENCH** give a level bound to that person.
 16. **Repair and recruit** have no limit but credits. Each use makes the next one dearer for the rest of the campaign.
-17. **There is no lever for the damage an enemy does.** The fight has no opening for it; the levers are more health for its wedges, energy, an earlier speed-up, starting health, healing, and the chance of an elite.
+17. **Enemy damage has a lever** by tier (`damage` in `STREET`, 0 everywhere): so much more for every hit of a corp ATTACK. Wheel, forecast and bots use the changed number. The others are health, energy, an earlier speed-up, starting health, healing, and the chance of an elite.
 18. **Kept from J2.0:** streets have no upgraded cards; offers are not limited to a class; credits are safe only from a SERVER RACK on; an implant without a price costs 16; a rack on the way holds an elite; the corp HQ is the same street at every try and never gets stronger; health carries over a street (27 to 33 by class); undo stops at any draw or die; "Win this netrun" (a test button) gives 7 cards, 3 implants and 50 credits.
+
+J2.2, the new enemies:
+
+19. **Every corp wedge is jammed in turn 1** (an old rule), so rules that act begin in turn 2: WAITING ROOM's first sleeper wakes in turn 3, RAPID RESPONSE claims from turn 2 on.
+20. **"Defended" is block:** RAPID RESPONSE and OVERFLOW WARD are turned away by any block the marked wedge holds once your side has acted. A wedge they take costs 1 health like any other lost wedge; the last wedge is never taken by a rule.
+21. **ISOLATION DOOR:** the wedge behind the door still acts. The corp's last wedge has no door, so the fight can always be won.
+22. **CLINICAL TRIAL** copies only cards that sit on a wedge. A first card that plays at once is copied nowhere.
+23. **CULTURE DISH** stops growing 8 above a wedge's full health, or a neglected fight would never end. Wedges taken this turn do not grow.
+24. **BLOOD BANK:** six hits that hurt fill the bag; it heals 3 on every corp wedge at the end of that turn.
+25. **CODE BLUE** revives a wedge at the end of the next turn with 5 health, so you have one whole turn to take one beside it.
+26. **GRAFT LAB:** the 3 health go to every corp neighbor of a taken wedge. The sum is the same in any order; the order decides who gets it.
+27. **CULTURE TANK** puts its bud on a wedge of yours beside one of its own (costs 1 health). Taken back in time the wedge has its old health again. It stops at your last two wedges.
+28. **CONSENT DESK** always has the same handicap, COPAY: the first card each turn costs 1 more. Its offer is a button that stays until you take it.
+29. **PILL DISPENSER:** the pill weakens your strongest ATTACK wedge by 2; the wheel marks it. The pill does not count against your hand.
+30. **IRON LUNG** halves rounded up, per hit, after block.
+31. **A tier 1 street can hold seven normal fights** on one way, and tier 1 has six normal enemies: the seventh is then one of tier 2.
+32. **Two names are close to old ones:** the enemy BLOOD BANK and the implant BLOOD BANK, TRANSFUSION LINE and the talent TRANSFUSION.
