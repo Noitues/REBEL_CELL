@@ -146,7 +146,7 @@
     const about = (C, n) => NODE[n.type] + ': ' + (SG.isFightNode(n) ? FW.ENEMIES[enemy(C, n)].nm + ', ' : '') + (n.type === 'rack' ? isEnd(C, n) ? 'the last one: win it and the netrun is won' : 'a hard fight; what you won is safe after it, and it heals ' + RULES.RACK_HEAL : NAMES[n.type]) + ' (step ' + n.layer + ', ' + n.place + ')';
 
     /** What a won street brings on average, for the test buttons only: measured with the strong bot (node bal.js streets). */
-    const HAUL = { cards: 5, imps: 2, credits: 40 };
+    const HAUL = { cards: 7, imps: 3, credits: 50 };
     function haul(C, cs) { const o = C.crew.find(x => x.cs === cs); if (!o || C.run) return; C.street++; for (let i = 0; i < HAUL.cards; i++) o.deck.push(loot(C, false)[0]); for (let i = 0; i < HAUL.imps; i++) { const k = chip(C, o); if (k) o.imps.push(k); } C.credits += HAUL.credits; }
     /** What is the same after the same moves. */
     const digest = C => { const { undo, ...z } = C; return hash([z, (undo || []).length]); };
