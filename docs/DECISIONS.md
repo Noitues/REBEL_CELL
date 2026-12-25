@@ -21668,3 +21668,23 @@ people behind lives 60%, one that never does 35%. The price is people missing in
 not play.
 
 Playable: https://claude.ai/artifact/ChRwWA6eBk2nnsKmqxagg9 (private).
+
+### Raid mock S (Slow Burn): the price of staying behind, measured (2026-12-24)
+The same 40 last raids of the careful bot's campaigns (seeds 1-40), replayed at four sizes of the burn. Version 13 itself is unchanged.
+Never staying lives 35% and costs 78 HQ health on average.
+
+| Evidence burned per person | Always stays: lives | costs | Stays only when it pays: lives | how often somebody stays |
+|---|---|---|---|---|
+| 4% (version 13) | 60% | 56 | 52.5% | 35% |
+| 3% | 57.5% | 64 | 52.5% | 27.5% |
+| 2% | 55% | 67 | 50% | 20% |
+| 1% | 50% | 71 | 42.5% | 10% |
+
+A health price instead, worked out afterwards from the 4% rows (nothing replayed): 1, 2 or 3 HQ health per person leaves
+"always" at 57.5%, 4 health at 52.5%.
+
+Reading: always staying beats never staying at every size tried, so making the burn smaller does not turn it into a
+real choice inside the raid; it mostly makes staying matter less. 40 raids, so differences of a few points mean little.
+
+OVERNIGHT default, designer to confirm: keep 4%, no health price. The price is the people missing in the last netrun.
+The joined campaign is where that can be judged.

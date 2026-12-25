@@ -11,3 +11,4 @@ Decisions: simplest option, logged in DECISIONS as "OVERNIGHT default, designer 
 ## Heartbeat
 - 22:20 plan written.
 - 22:50 rules document written and read through; price runs started.
+- 23:59 price runs finished and logged (keep 4%); joined campaign still being built by the agent.
