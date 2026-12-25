@@ -119,7 +119,7 @@
     S.HOOK.next = c => {
       const s = c.s, r = c.results[c.results.length - 1], hunted = u => u.out && u.n >= 0 && S.lineAt(s, 'HEAD', u.n); J.raids++; r.no = J.raids; r.heat = J.heat; if (s.raid === LAST_KIND) J.late++; else if (J.after) J.extra++; J.after = false; J.cool = true; const say = [], pay = (n, id) => { J.C.credits += n; J.earnt += n; say.push(GR.LINES_OF[id].name + ': ' + n + ' credits.'); };
       if (cell('HAGGLE')) pay(GR.LINE.HAGGLE, 'HAGGLE'); if (s.units.some(hunted)) pay(GR.LINE.HEAD, 'HEAD'); const other = id => J.runner && J.C.crew.some(o => N.talents(o).includes(id) && o.cs !== J.runner); if (other('BANK')) pay(GR.LINE.BANK, 'BANK'); if (other('MENDER')) { const n = Math.min(L.HQ - c.hq, GR.LINE.MENDER); c.hq += n; if (n) say.push('MENDER: ' + n + '% HQ health.'); }
-      r.cell = say; if (r.clean) earned('clean'); c.next = aim(c.held); c.pair = null; c.raid = Math.min(LAST_KIND, crossed(J.heat)); c.runs = []; const q = streets(c.held, c.open, c.raid, turnOf(c.raid)); if (q) c.base = q.base;
+      r.cell = say; if (r.clean) earned('clean'); c.next = aim(c.held); c.pair = null; c.raid = Math.min(LAST_KIND, crossed(J.heat)); c.runs = []; const q = streets(c.held, c.open, c.raid, turnOf(c.raid)); if (q) { c.base = q.base; c.start = q.base.start; }
     };
     S.HOOK.left = () => { toMap(); };
     S.HOOK.picked = c => { if (J.netPick) { J.netPick = false; c.phase = 'wait'; c.offer = []; flow(); } else S.toWork(c); };

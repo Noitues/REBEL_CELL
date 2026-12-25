@@ -51,7 +51,7 @@
     /** What somebody brings to a raid: their signature, their majors, and the signature CROSS-TRAINED gave them. */
     const talents = o => [o.wheel.core].concat(o.wheel.majors, o.cross).filter(k => k);
     /** Somebody lost: gone with their deck, their implants and their wheel. */
-    function gone(C, cs) { const i = C.crew.findIndex(o => o.cs === cs); if (i < 0) return; const o = C.crew.splice(i, 1)[0]; C.lost.push({ cs: o.cs, cls: o.cls, deck: o.deck.length, imps: o.imps.length }); }
+    function gone(C, cs) { const i = C.crew.findIndex(o => o.cs === cs); if (i < 0) return; const o = C.crew.splice(i, 1)[0]; C.lost.push({ cs: o.cs, cls: o.cls, deck: o.deck.length, imps: o.imps.length, level: o.level }); }
     const maxHp = o => RULES.HP[o.cls], runner = C => C.run ? C.crew.find(o => o.id === C.run.op) : null;
 
     // ---- a street ----

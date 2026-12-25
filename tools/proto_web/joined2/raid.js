@@ -498,8 +498,8 @@
   const LN = GROW.LINE;
   /** The corners where the lines of somebody posted at district d work: those of the district, and the DMZ beside it. One byte a corner. */
   function areaOf(s, d) {
-    const m = mapOf(s); if (!m.areas) m.areas = {}; if (m.areas[d]) return m.areas[d]; const lots = new Set(G.worldOf(s.world).districts[d].lots), edge = new Set(); lots.forEach(k => LOTS[k].corners.forEach(n => edge.add(n))); const near = far(CITY.adj, [...edge], null, G.LEVERS.DMZ + 1);
-    return m.areas[d] = Uint8Array.from(m.nodes, q => m.zone[q.i] === YOURS ? G.lotsAt[q.city].some(k => lots.has(k)) ? 1 : 0 : m.zone[q.i] === DMZ && near[q.city] <= G.LEVERS.DMZ ? 1 : 0);
+    const m = mapOf(s); if (!m.areas) m.areas = {}; if (m.areas[d]) return m.areas[d]; const lots = new Set(G.worldOf(s.world).districts[d].lots), edge = new Set(); lots.forEach(k => LOTS[k].corners.forEach(n => edge.add(n))); const near = far(CITY.adj, [...edge], null, G.LEVERS.DMZ + 1), beside = G.lotsAt.map(l => l.some(k => LOTS[k].corners.some(n => near[n] <= G.LEVERS.DMZ))); // a block of the DMZ is one that touches your ground
+    return m.areas[d] = Uint8Array.from(m.nodes, q => m.zone[q.i] === YOURS ? G.lotsAt[q.city].some(k => lots.has(k)) ? 1 : 0 : m.zone[q.i] === DMZ && beside[q.city] ? 1 : 0);
   }
   /** The district where somebody's lines work now: their post, and the HQ once the place they held in the last raid has fallen; undefined without a post. */
   const postOf = (s, q) => { const d = s.at[q.sign]; return d !== undefined && s.goals && s.goals.some(g => g.d === d && g.fell) ? s.places[s.goals.length].d : d; };
