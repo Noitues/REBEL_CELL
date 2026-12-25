@@ -12,19 +12,20 @@
     const win = new Proxy(own, { get: (o, k) => { if (k in o) return o[k]; if (k === 'innerHeight') return window.innerHeight - BAR; const v = window[k]; return typeof v === 'function' && !/^[A-Z]/.test(String(k)) ? v.bind(window) : v; }, set: (o, k, v) => { o[k] = v; return true; } });
     return { host, root, doc, win, keys, sizes, key: e => keys.forEach(f => f(e)) };
   }
-  const N = window.Street(FW, window.StreetGen), S = window.SlowBurn, G = window.Joined(S, N);
+  const N = window.Street(FW, window.StreetGen, window.Growth), S = window.SlowBurn, G = window.Joined(S, N, window.Growth);
   const netHalf = half($('net'), window.FightPage.css + window.NetUI.CSS, '<div id="app"><div class="panel" id="side"></div><div id="mid"><svg id="wheel" viewBox="0 0 720 720"></svg><div id="tip"></div><div id="bar"></div><div id="hand"></div></div><div class="panel" id="legend"></div></div><div id="screen"></div>');
   const F = window.FightPage.run({ FW: FW, document: netHalf.doc, window: netHalf.win, state: () => G.game.C.S, move: net, last: N.lastTurn, canUndo: () => G.game.C.undo.length > 0,
     about: () => { const C = G.game.C, o = N.runner(C), n = N.here(C); return { step: N.NODE[n.type] + ', STEP ' + n.layer + ' OF ' + C.run.sg.depth, cs: o.cs, cls: o.cls, deck: o.deck, scale: N.RULES.SCALE }; } });
   const U = window.NetUI(N, F.face);
   const raidHalf = half($('raid'), window.JoinedRaid.css + '\n#foot{display:none!important}', window.JoinedRaid.body);
-  /** Under the question who stays behind in the last raid: what it means for the last netrun. */
-  function leftSay(s) { const l = G.leftFor(s); if (!l) return ''; const w = k => k < 0 ? 'no last netrun' : (k ? k : 'nobody') + (k === 1 ? ' person' : k ? ' people' : '') + ' left for the last netrun'; return '<div class="cost">Stay: ' + w(l.stay) + '. Get out: ' + w(l.out) + '.</div>'; }
-  const R = window.JoinedRaid.run({ document: raidHalf.doc, window: raidHalf.win, localStorage: raidHalf.win.localStorage, location: raidHalf.win.location, S, camp: () => G.game.c, raidName: () => 'RAID ' + (G.game.c.raid + 1 + G.game.again), leftSay });
+  /** Under the question who stays behind in a raid at Heat 100: how many are left after it. */
+  function leftSay(s) { const l = G.leftFor(s); if (!l) return ''; const w = k => k < 0 ? 'the HQ falls' : (k ? k : 'nobody') + (k === 1 ? ' person' : k ? ' people' : '') + ' left to run'; return '<div class="cost">Stay: ' + w(l.stay) + '. Get out: ' + w(l.out) + '.</div>'; }
+  const R = window.JoinedRaid.run({ document: raidHalf.doc, window: raidHalf.win, localStorage: raidHalf.win.localStorage, location: raidHalf.win.location, S, camp: () => G.game.c, here: () => RAIDS.includes(G.phase()), raidName: G.raidName, netPaid: () => !!G.game.netPick && G.game.nets.length > 0, first: () => !G.game.nets.length && !G.game.c.results.length, leftSay });
+  const H = window.HqUI(G, U); { const css = document.createElement('style'); css.textContent = window.HqCSS; document.head.appendChild(css); }
 
   // ---- one half at a time ----
   let shown = '', drawn = null, asking = false, note = () => {}, resume = null, restart = false;
-  const RAIDS = ['gain', 'raid', 'work', 'map'];
+  const RAIDS = ['gain', 'raid', 'work'], FRESH = () => ({ run: -1, who: '', wedge: -1, sticker: '' }); let at = FRESH(); // at: what is pointed at or opened at the HQ
   /** Shows what the game stands at. A half that was away is drawn anew. */
   function show(fresh) {
     const p = resume ? 'start' : G.phase(), now = RAIDS.includes(p) ? 'raid' : p === 'net' ? 'net' : 'own', change = fresh || now !== shown || drawn !== G.game; shown = now; drawn = G.game; ['raid', 'net', 'own'].forEach(k => { $(k).style.display = k === now ? 'block' : 'none'; }); strip();
@@ -33,9 +34,9 @@
   const save = () => { store.set(G.saved()); note(); };
   /** After any move, whoever made it. The raid page paints itself; it is left only when the game has gone on to something else. */
   function told() { save(); strip(); if (asking) return; asking = true; window.setTimeout(() => { asking = false; const p = G.phase(); if (!RAIDS.includes(p) && shown === 'raid' || p !== 'net' && shown === 'net') show(); }, 0); }
-  function take(j) { j.told = told; resume = null; save(); show(true); }
+  function take(j) { at = FRESH(); j.told = told; resume = null; save(); show(true); }
   const begin = (seed, jump) => take(G.begin(Math.max(1, Math.floor(+seed) || 1), jump));
-  function move(...a) { const no = G.move(...a); if (no) return no; if (shown !== 'raid') show(); return ''; }
+  function move(...a) { const no = G.move(...a); if (no) return no; if (['run', 'hq', 'runner', 'repair', 'recruit'].includes(a[0])) at = Object.assign(FRESH(), a[0] === 'repair' || a[0] === 'recruit' ? { run: at.run } : {}); if (shown !== 'raid') show(); return ''; }
   let inFight = false;
   /** Draws the netrun: the fight page while there is a fight, else the screen the street stands at. The fight page paints its own moves. */
   function netPage() { const C = G.game.C, f = C.screen === 'fight'; netHalf.root.getElementById('app').style.display = f ? '' : 'none'; netHalf.root.getElementById('screen').innerHTML = f ? '' : U.html(C); if (f && !inFight) F.show(); if (!f && inFight) F.leave(); inFight = f; }
@@ -44,29 +45,34 @@
   // ---- the bar ----
   const word = (k, t) => '<span class="k">' + k + '</span>' + t;
   function strip() {
-    const j = G.game; if (!j) { $('where').textContent = 'REBEL CELL'; return; } const c = j.c, l = S.distinct(c.power); $('where').textContent = resume ? 'REBEL CELL' : G.where(); $('hq').innerHTML = word('HQ', '<b>' + c.hq + '%</b>'); $('crew').innerHTML = word('CREW', c.crew.map(q => '<b title="' + q.kind + '">' + q.sign + '</b>').concat(j.C.lost.map(o => '<s title="lost">' + o.cs + '</s>')).join(' '));
+    const j = G.game; if (!j) { $('where').textContent = 'REBEL CELL'; return; } const c = j.c, l = S.distinct(c.power); $('where').textContent = resume ? 'REBEL CELL' : G.where(); $('hot').innerHTML = word('HEAT', '<b>' + j.heat + '</b>'); $('hq').innerHTML = word('HQ', '<b>' + c.hq + '%</b>'); $('crew').innerHTML = word('CREW', c.crew.map(q => '<b title="' + q.kind + '">' + q.sign + '</b>').concat(j.C.lost.map(o => '<s title="lost">' + o.cs + '</s>')).join(' '));
     const ups = l.map(k => S.POWER[k].name + (S.rankIn(c.power, k) > 1 ? ' ' + S.ROMAN[S.rankIn(c.power, k)] : '')); $('ups').innerHTML = word('UPGRADES', esc(ups.join(', ') || 'none')); $('ups').title = ups.join(', '); $('credits').innerHTML = word('CREDITS', '<b>' + j.C.credits + '</b>');
-    const p = G.phase(); $('test').innerHTML = 'TEST ' + (p === 'net' || p === 'runner' ? '<button data-t="skip">Win this netrun</button>' : '') + '<button data-t="raid4">Raid 4</button><button data-t="last">Last netrun</button><input id="seed" title="campaign number" value="' + j.seed + '"><button data-t="new">' + (restart ? 'Sure?' : 'New') + '</button>';
+    const p = G.phase(); $('test').innerHTML = 'TEST ' + (p === 'net' || p === 'runner' ? '<button data-t="skip">Win this netrun</button>' : '') + '<button data-t="raid2">After raid 2</button><button data-t="last">Corp HQ</button><input id="seed" title="campaign number" value="' + j.seed + '"><button data-t="new">' + (restart ? 'Sure?' : 'New') + '</button>';
   }
   $('strip').addEventListener('click', e => { const t = e.target.getAttribute && e.target.getAttribute('data-t'); if (!t) return; if (R.busy()) return; const seed = $('seed').value; if (t === 'new' && !restart && !G.game.end) { restart = true; strip(); $('seed').value = seed; window.setTimeout(() => { restart = false; const v = $('seed').value; strip(); $('seed').value = v; }, 2500); return; } restart = false; if (t === 'skip') { resume = null; move('skip'); } else begin(seed, t === 'new' ? false : t); });
 
   // ---- the screens between the halves ----
-  const btn = (a, t, cls) => '<button data-a="' + esc(a) + '" class="' + (cls || '') + '">' + t + '</button>', NETSAY = q => (q.last ? 'Last netrun' : 'Tier ' + q.tier + ', ' + S.SITE[q.kind].name);
+  const btn = (a, t, cls) => '<button data-a="' + esc(a) + '" class="' + (cls || '') + '">' + t + '</button>', NETSAY = q => (q.last ? 'Corp HQ' : (q.retake ? 'Taken back, ' : 'Tier ' + q.tier + ', ') + S.SITE[q.kind].name);
+  /** The kind of raid 0 to 3 in words, with who they come for. */
+  const comes = a => !a ? '' : a.none ? 'It would draw a raid, but they find no way through your ground.' : 'It draws ' + G.raidName() + (a.hard ? ', HARD' : '') + ': they come for ' + (a.pair ? 'the ' + a.pair.map(G.siteName).join(' and the ') + ', then your HQ' : a.target === S.G.worldOf(G.game.c.seed).home ? 'your HQ' : 'the ' + G.siteName(a.target)) + '.';
   function own(p) {
-    const j = G.game, c = j.c, C = j.C; let h = '';
+    const j = G.game, c = j.c, C = j.C; let h = '', cls = '', top = own.was !== p + at.who; own.was = p + at.who;
     if (p === 'start') h = '<h1>A campaign is waiting</h1><p>Campaign ' + j.seed + ', ' + G.where() + ', HQ ' + c.hq + '%, crew: ' + (c.crew.map(q => q.sign).join(', ') || 'nobody') + '.</p><p>' + btn('continue', 'Continue', 'main') + ' ' + btn('fresh', 'New campaign') + '</p>';
+    else if (p === 'map') { const q = H.html(at); h = q.h; cls = q.cls; } else if (p === 'stick') h = H.stick(at);
     else if (p === 'runner') {
-      const last = G.isLast(), t = G.target(), q = j.pend && c.runs[j.pend.i], pay = q ? ['the ' + S.SITE[q.kind].name + ' and ' + q.size + ' blocks'].concat(q.power && j.pend.drop !== 'none' ? S.POWER[q.power].name : [], q.recruit ? q.recruit.sign + ' (' + q.recruit.kind + ')' : []) : [];
-      h = '<h1>' + (last ? 'The last netrun: the corp HQ. Who goes?' : 'Netrun: ' + esc(t.name) + ', tier ' + t.tier + '. Who goes?') + '</h1>' + (last ? '<p>Win it and the campaign is won. </p><p class="bad">Lost: whoever runs is lost for good, and a raid follows. Hold it, and somebody else may try.</p>' : '<p class="good">Won: ' + esc(pay.join(', ')) + '. Cards and implants stay with who runs, credits with the cell.</p><p class="bad">Lost: whoever runs is lost for good, with their deck and implants. No new ground.</p>') +
-        '<div class="people">' + C.crew.map(o => '<button class="person" data-a="runner:' + o.cs + '"><b>' + o.cs + '</b><i>' + o.cls + '</i> <small><b style="font-size:14px">' + FW.FAMILIES[N.familyOf(o)].nm + '</b>' + esc(FW.FAMILIES[N.familyOf(o)].idea || '') + '</small><small>Deck of ' + o.deck.length + ': ' + U.deck(o) + '</small><small>Implants: ' + U.imps(o) + '</small></button>').join('') + '</div><p class="dim">Credits of the cell: ' + C.credits + '. Level and talents: nobody has any yet.</p>' + (last ? '' : '<p>' + btn('back', 'Back to the map') + '</p>');
-    } else if (p === 'hand') h = '<h1>' + esc(j.hand.net) + (j.hand.won ? ': WON' : ': LOST') + '</h1><div class="news ' + (j.hand.won ? 'good' : 'bad') + '">' + j.hand.say.map(esc).join('<br>') + '</div><p>Raid ' + (c.raid + 1 + j.again) + ' comes, Heat ' + S.LEVERS.HEAT[c.raid] + '.</p><p>' + btn('on', 'To raid ' + (c.raid + 1 + j.again), 'main') + '</p>';
+      const last = G.isLast(), t = G.target(), q = !last && c.runs[j.pend.i], pay = q ? ['the ' + S.SITE[q.kind].name + ' and ' + q.size + ' blocks', '1 level'].concat(q.retake || !G.GR.UPGRADES[q.tier] ? [] : 'a raid upgrade', q.recruit ? q.recruit.sign + ' (' + q.recruit.kind + ')' : [], q.ability ? 'the boss loses ' + FW.BOSS.autoclave.names[q.ability] : []) : [];
+      h = '<h1>' + (last ? 'The corp HQ. Who goes?' : 'Netrun: ' + esc(t.name) + (q.retake ? ', yours once' : ', tier ' + t.tier) + '. Who goes?') + '</h1>' + (last ? '<p>Win it and the campaign is won. </p><p class="bad">Lost: whoever runs is lost for good, and a raid follows. Hold it, and somebody else may try.</p>' : '<p class="good">Won: ' + esc(pay.join(', ')) + '. Cards and implants stay with who runs, credits with the cell.</p><p class="bad">Lost: whoever runs is lost for good, with their level, deck and implants. No new ground.</p><p>Won or lost: Heat +' + G.heatOf(q) + '. ' + comes(G.ahead(j.pend.i)) + '</p>') +
+        '<div class="people">' + C.crew.map(o => '<button class="person" data-a="runner:' + o.cs + '"><span style="display:flex;gap:12px;align-items:center">' + H.wheel(o, 92, true) + '<span><b>' + o.cs + '</b><i>' + o.cls + ', level ' + o.level + '</i></span></span><small>' + N.talents(o).filter(k => k !== 'CROSS').map(k => G.GR.LINES_OF[k].name).join(', ') + '</small><small><b style="font-size:14px">' + FW.FAMILIES[N.familyOf(o)].nm + '</b>' + esc(FW.FAMILIES[N.familyOf(o)].idea || '') + '</small><small>Deck of ' + o.deck.length + ': ' + U.deck(o) + '</small><small>Implants: ' + U.imps(o) + '</small></button>').join('') + '</div><p class="dim">Credits of the cell: ' + C.credits + '.</p><p>' + btn('back', 'Back to the map') + '</p>';
+    } else if (p === 'hand') h = '<h1>' + esc(j.hand.net) + (j.hand.won ? ': WON' : ': LOST') + '</h1><div class="news ' + (j.hand.won ? 'good' : 'bad') + '">' + j.hand.say.map(esc).join('<br>') + '</div><p>' + btn('on', j.earn.length ? 'A sticker for /root' : j.pays > 0 ? 'To your upgrade' : j.due ? 'To raid ' + (j.raids + 1) : 'To your HQ', 'main') + '</p>';
     else if (p === 'end') {
-      const e = j.end, why = e.won ? e.sign + ' broke the corp HQ. Your cell won the war.' : e.why === 'hq' ? 'Your HQ is gone.' : 'Nobody is left to run.', rows = []; c.results.forEach((r, i) => { rows.push('<tr><td>Raid ' + (i + 1) + ', Heat ' + r.heat + '</td><td>' + (r.clean ? 'all burned' : r.left + ' evidence left, HQ -' + r.cost + '%') + '</td><td>' + [r.gone ? r.who : ''].concat(r.behind.map(x => x.sign)).filter(x => x).map(x => x + ' lost').join(', ') + '</td></tr>'); const q = j.nets[i]; if (q) rows.push('<tr><td>' + NETSAY(q) + '</td><td>' + (q.won ? 'won by ' + q.sign : 'lost' + (q.layer ? ' on step ' + q.layer : '')) + '</td><td>' + (q.won ? '' : q.sign + ' lost') + '</td></tr>'); });
+      const e = j.end, why = e.won ? e.sign + ' broke the corp HQ. Your cell won the war.' : e.why === 'hq' ? 'Your HQ is gone.' : 'Nobody is left to run.', rows = [], raids = c.results.slice(), raidRow = r => { rows.push('<tr><td>Raid ' + r.no + ', Heat ' + r.heat + '</td><td>' + (r.clean ? 'all burned' : r.left + ' evidence left, HQ -' + r.cost + '%') + '</td><td>' + [r.gone ? r.who : ''].concat(r.behind.map(x => x.sign)).filter(x => x).map(x => x + ' lost').join(', ') + '</td></tr>'); }; j.nets.forEach(q => { rows.push('<tr><td>' + NETSAY(q) + '</td><td>' + (q.won ? 'won by ' + q.sign : 'lost' + (q.layer ? ' on step ' + q.layer : '')) + '</td><td>' + (q.won ? '' : q.sign + ' lost') + '</td></tr>'); if (raids.length && (q.raid || q.last && !q.won)) raidRow(raids.shift()); }); raids.forEach(raidRow);
       h = '<h1 class="' + (e.won ? 'good' : 'bad') + '">' + (e.won ? 'CAMPAIGN WON' : 'CAMPAIGN LOST') + '</h1><p>' + esc(why) + '</p><table>' + rows.join('') + '</table><p>' + btn('next', 'New campaign', 'main') + ' ' + btn('again', 'This campaign again') + '</p>';
-    } $('own').innerHTML = h + '<p id="logged"></p>'; $('logged').textContent = log8; window.scrollTo(0, 0);
+    } $('own').className = cls; $('own').innerHTML = h + (cls ? '' : '<p id="logged"></p>'); if ($('logged')) $('logged').textContent = log8; if (top) window.scrollTo(0, 0);
   }
   let log8 = ''; $('own').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; act(b.getAttribute('data-a')); });
-  function act(a) { const [k, v] = a.split(':'), seed = G.game.seed; if (k === 'continue') take(G.game); else if (k === 'fresh' || k === 'next') begin(seed + 1); else if (k === 'again') begin(seed); else if (k === 'runner') move('runner', v); else move(k); }
+  function act(a) { const [k, v, w] = a.split(':'), seed = G.game.seed; if (k === 'continue') take(G.game); else if (k === 'fresh' || k === 'next') begin(seed + 1); else if (k === 'again') begin(seed); else if (k === 'runner') move('runner', v);
+    else if (k === 'see') { const i = v === 'hq' ? v : +v; at.run = i; at.wedge = -1; show(); } else if (k === 'go') { if (at.run === 'hq') move('hq'); else if (at.run >= 0) move('run', at.run); } else if (k === 'who') { at.who = v; at.wedge = -1; show(); } else if (k === 'level') { move('level', v, +w); }
+    else if (k === 'sticker') { at.sticker = v; show(); } else if (k === 'wedge') { const i = +v; if (G.phase() === 'stick') { const s = at.sticker; at.sticker = ''; if (move('stick', s, i)) at.sticker = s; } else if (at.wedge < 0) { at.wedge = i; show(); } else if (at.wedge === i) { at.wedge = -1; show(); } else { const from = at.wedge; at.wedge = -1; move('shift', from, i); } } else move(k); }
   netHalf.root.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-move]'); if (b && !b.disabled) net(b.getAttribute('data-move')); });
   document.addEventListener('keydown', e => {
     const at = e.composedPath ? e.composedPath()[0] : e.target; if (at && /^(INPUT|SELECT|TEXTAREA)$/.test(at.tagName || '') || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase();
@@ -77,8 +83,8 @@
 
   // ---- the start ----
   note = window.JoinedLog.keep(G, t => { log8 = t; if ($('logged')) $('logged').textContent = t; });
-  window.J2 = { G, N, S, R, F, U, act, net, move, begin, show, half: () => shown, save, raidRoot: raidHalf.root, netRoot: netHalf.root };
+  window.J2 = { G, N, S, R, F, U, H, look: q => { Object.assign(at, q); show(); }, act, net, move, begin, show, half: () => shown, save, raidRoot: raidHalf.root, netRoot: netHalf.root };
   const q = new URLSearchParams(window.location.search), had = window.J2_GAME || (q.get('seed') ? null : store.get()); let ok = false;
-  if (had && had.moves) try { const j = G.replay(had); j.told = told; ok = true; if (window.J2_GAME || !j.moves.length) take(j); else { resume = true; show(true); } } catch (e) { ok = false; /* a save of another build: start over */ }
+  if (had && had.moves && (window.J2_GAME || had.build === G.BUILD)) try { const j = G.replay(had); j.told = told; ok = true; if (window.J2_GAME || !j.moves.length) take(j); else { resume = true; show(true); } } catch (e) { ok = false; /* a save of another build: start over */ }
   if (!ok) begin(q.get('seed') || 1, q.get('jump') || false);
 })();

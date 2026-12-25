@@ -1,0 +1,96 @@
+// What a campaign grows by (J2.1): every number and every line of the netrun tiers, Heat, levels, raid lines, stickers and the HQ, in one table. No rules here: joined.js and raid_rules.js read it.
+'use strict';
+(function (root) {
+  const G = {
+    // ---- the shape ----
+    /** Heat a netrun adds, won or lost, by tier; retake: a site you had and lost, a tier 1 netrun. */
+    HEAT: { 1: 7, 2: 8, 3: 10, retake: 12 },
+    /** The netrun that takes Heat over one of these draws that raid. Past the last one every netrun draws a raid of the last kind. */
+    LINES: [25, 50, 75, 100],
+    /** Netruns won that open the next tier; HQ: tier 2 netruns won that open the corp HQ. */
+    OPEN2: 2, OPEN3: 3, HQ: 3,
+    /** What every city has to offer, or another is drawn: districts by tier (tier 3 exactly so many), and so many of tier 1 and 2 that can be reached in that order. SIZE: the smallest district a netrun goes to. JITTER: blocks by which the way to your HQ may be off when tiers are given out. */
+    CITY: { T1: 2, T2: 3, T3: 5, REACH1: 2, REACH2: 3, SIZE: 4, JITTER: 3, STEP: 1000, TRIES: 60 },
+    /** Upgrades a won netrun pays, by tier; a raid is HARD when a netrun of this tier or higher draws it (the last kind always is); evidence more in each raid after the first of the last kind. */
+    UPGRADES: { 1: 0, 2: 1, 3: 1 }, HARD_FROM: 2, MORE_EVIDENCE: 12,
+    /** The chance that one of the netruns on offer brings a recruit, with a place free. */
+    RECRUIT: 0.5,
+    // ---- levels ----
+    MAX_LEVEL: 5, OFFERS: 3, MINORS: 2, LEVELS_WON: 1,
+    // ---- raid lines: their numbers ----
+    LINE: { CQB: 1, SHRAPNEL: 2, W_WRECK: 1, RANGEFINDER: 2, W_DEADSHOT: 1, VETHANDS: 1, SWARMTAC: 1, STATIC: 2, W_GHOST: 1, W_FOREMAN: 2, OVERSEER: 1, HAGGLE: 3, QUICK: 1, SCOPE: 1, COMBO: 1, EXEC: 1, OVERRIDE: 1, PIERCE: 1, AP: 2, RESON: 1, RESON_US: 3, FORT: 1, HEAD: 3, HOLSTER: 1, PACK: 1, TRAINER: 1, MENDER: 2, BANK: 4 },
+    // ---- the HQ between raids ----
+    /** [price, more each time]; health one repair gives; health of the HQ behind each wedge of /root. */
+    REPAIR: [8, 4], RECRUITING: [12, 6], HEAL: 5, WEDGES: 5, STICKERS: 3,
+    /** The sticker numbers. */
+    STICK: { OPEN: 1, BUDGET: 2, HARDLINE: 0.5, SAFEHOUSE: 5, ENTRENCH: 1 },
+    // ---- balance levers, all neutral: nothing is tuned yet ----
+    /**
+     * By tier of a netrun, 4 is the corp HQ. health: more health for every corp wedge; energy: more energy for you in the first turn of each fight; faster: turns the enemy speeds up earlier;
+     * start: share of their health somebody starts the street with; heal: more health from everything that heals on the way; elite: the chance of an elite, in percent, null = as the street has it.
+     * There is no lever for the damage an enemy does: fw.js has no opening for it.
+     */
+    STREET: { 1: { health: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 2: { health: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 3: { health: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 4: { health: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null } },
+    /** By kind of raid, first to last: troopers more in every group, trucks and bikes more. PRICE: on everything credits buy, on the street and at the HQ. */
+    WAVE: { TROOPERS: [0, 0, 0, 0], SPECIALS: [0, 0, 0, 0] }, PRICE: 1
+  };
+  const L = G.LINE, steps = n => n + (n === 1 ? ' step' : ' steps'), blocks = n => n + (n === 1 ? ' block' : ' blocks');
+  /** The signatures and majors in a raid. at: 'area' (only where its owner is posted, and in the DMZ beside it) or 'cell' (everywhere, as long as its owner is in the crew). gift: an extra piece that goes only there. */
+  G.LINES_OF = {
+    CQB: { name: 'CLOSE QUARTERS', cls: 'SAPPER', at: 'area', say: 'While they walk, roadblocks may go up right at them here, and hold whoever stands beside them ' + steps(L.CQB) + '.' },
+    SHRAPNEL: { name: 'SHRAPNEL', cls: 'SAPPER', at: 'area', say: 'CAR FIRE burns ' + steps(L.SHRAPNEL) + ' longer here.' },
+    W_WRECK: { name: 'WRECKER', cls: 'SAPPER', at: 'area', gift: 'WALL', say: L.W_WRECK + ' more roadblock from the start, only here.' },
+    RANGEFINDER: { name: 'RANGE FINDER', cls: 'GUNNER', at: 'area', say: 'A roadblock that stands here moves ' + blocks(L.RANGEFINDER) + ' further.' },
+    W_DEADSHOT: { name: 'DEADSHOT', cls: 'GUNNER', at: 'area', say: 'JAM holds ' + steps(L.W_DEADSHOT) + ' longer here.' },
+    VETHANDS: { name: 'VETERAN HANDS', cls: 'GUNNER', at: 'area', gift: 'JAM', say: L.VETHANDS + ' more JAM, only here.' },
+    SWARMTAC: { name: 'SWARM TACTICS', cls: 'HACKER', at: 'area', say: 'FALSE ORDERS send them ' + blocks(L.SWARMTAC) + ' further here.' },
+    STATIC: { name: 'STATIC BURST', cls: 'HACKER', at: 'area', say: 'BLACKOUT lasts ' + steps(L.STATIC) + ' longer here.' },
+    W_GHOST: { name: 'GHOST', cls: 'HACKER', at: 'area', say: L.W_GHOST + ' more piece may go in the DMZ here.' },
+    W_FOREMAN: { name: 'FOREMAN', cls: 'FIXER', at: 'area', say: 'A truck needs ' + steps(L.W_FOREMAN) + ' longer for a roadblock here.' },
+    OVERSEER: { name: 'OVERSEER', cls: 'FIXER', at: 'area', gift: 'COPY', say: L.OVERSEER + ' more copied trap, only here.' },
+    HAGGLE: { name: 'HAGGLER', cls: 'FIXER', at: 'cell', say: L.HAGGLE + ' credits after each raid.' },
+    QUICK: { name: 'QUICK DRAW', at: 'area', say: L.QUICK + ' more held roadblock a round may go up here while they walk.' },
+    SCOPE: { name: 'LONG SHOT', at: 'area', say: L.SCOPE + ' more held trap a round may go up here while they walk.' },
+    COMBO: { name: 'CHAIN RUNNER', at: 'area', say: 'Whenever a combo takes a unit out here, ' + L.COMBO + ' roadblock comes back to your hand.' },
+    EXEC: { name: 'EXECUTIONER', at: 'area', say: 'What the named combos hold here is held ' + steps(L.EXEC) + ' longer.' },
+    OVERRIDE: { name: 'OVERRIDE', at: 'area', say: 'When a BLACKOUT ends, whoever stands in it here is held ' + steps(L.OVERRIDE) + '.' },
+    PIERCE: { name: 'OVERPENETRATION', at: 'area', say: 'The first FOAM of a raid reaches ' + blocks(L.PIERCE) + ' further, if it goes off here.' },
+    AP: { name: 'AP ROUNDS', at: 'area', say: 'JAM holds a truck ' + steps(L.AP) + ' longer here.' },
+    RESON: { name: 'RESONANCE', at: 'area', say: 'A trap here that catches ' + L.RESON_US + ' or more holds them ' + steps(L.RESON) + ' longer.' },
+    FORT: { name: 'FORTIFIER', at: 'area', say: 'A truck needs ' + steps(L.FORT) + ' longer for a roadblock here.' },
+    HEAD: { name: 'HEADHUNTER', at: 'area', say: 'The first unit that is taken out here in a raid pays ' + L.HEAD + ' credits.' },
+    HOLSTER: { name: 'SECOND HOLSTER', at: 'area', gift: 'ANY', say: L.HOLSTER + ' more trap, only here, of any kind your crew brings.' },
+    CROSS: { name: 'CROSS-TRAINED', at: 'area', say: 'The raid line of another signature too.' },
+    PACK: { name: 'PACK RAT', at: 'cell', say: L.PACK + ' more card is dealt for each raid. Still one a raid at most.' },
+    TRAINER: { name: 'TRAINER', at: 'cell', say: L.TRAINER + ' more upgrade to choose from.' },
+    MENDER: { name: 'MENDER', at: 'cell', say: 'When somebody else ran the netrun before a raid: ' + L.MENDER + '% HQ health after it.' },
+    BANK: { name: 'BANKER', at: 'cell', say: 'When somebody else ran the netrun before a raid: ' + L.BANK + ' credits after it.' }
+  };
+  G.SIGS = Object.keys(G.LINES_OF).filter(k => G.LINES_OF[k].cls); G.MAJORS = Object.keys(G.LINES_OF).filter(k => !G.LINES_OF[k].cls);
+  /** Majors that are never offered, and why. */
+  G.NOT_OFFERED = { LEARN: 'levels are given, not earned by running' };
+  /** Minors that can be offered; the engine says what they do. LONG ARM only with a signature that has a reach. */
+  G.MINOR = ['SHOT', 'REACH', 'W_ACID', 'W_TRACER', 'W_SPIKE', 'STAR', 'DMG', 'W_EDGE', 'W_FUSE', 'W_PATCH', 'SIGNAL', 'W_SANDBAG', 'W_RIG', 'TANK', 'SKEET', 'W_RELAY', 'W_TRIGGER', 'W_TILL', 'FRESH', 'FAR', 'REDLINE', 'STEADY', 'DEEP', 'RETOOL', 'SHORTF'];
+  /** The engine's own words for these speak to whoever builds with it; the page says this instead. */
+  const BENCH = 'Nothing there: it works from your HQ.';
+  G.STREET_SAY = { TRAINER: BENCH, MENDER: BENCH, BANK: BENCH, HOLSTER: 'Your signature card always starts in your opening hand.', CROSS: 'One copy of another signature card joins your deck.', HEAD: 'The first wedge you take in each fight pays 3 credits.', W_TILL: '+1 credit for each fight won.', SHOT: 'The number on your signature card is +1.', REACH: 'Your signature card reaches 1 wedge further.', I_DEEPWELL: 'Skip a card reward: your next fight starts with +2 energy.' };
+  const T = G.STICK;
+  /** The stickers for /root. */
+  G.STICKER = {
+    OPEN: { name: 'OPEN SOURCE', say: T.OPEN + ' more card to choose from at every reward on the street.' },
+    SUPPLY: { name: 'SUPPLY LINES', say: 'Whoever goes on a netrun first picks 1 of 3 cards for their deck.' },
+    BUDGET: { name: 'BLACK BUDGET', say: 'Everything at the HQ costs ' + T.BUDGET + ' credits less, at least 1.' },
+    HARDLINE: { name: 'HARDLINE', say: 'HQ repairs cost half.' },
+    EARLY: { name: 'EARLY WARNING', say: 'A raid shows all its groups from the start.' },
+    LEAK: { name: 'LEAK', say: 'The map shows which enemies wait in each netrun.' },
+    DISCIPLINE: { name: 'CELL DISCIPLINE', say: 'The first level you give somebody counts as two.' },
+    BENCH: { name: 'DEEP BENCH', say: 'Recruits arrive with a level to spend.' },
+    SAFEHOUSE: { name: 'SAFEHOUSE', say: 'Your crew may be ' + T.SAFEHOUSE + '.' },
+    SCORCHED: { name: 'SCORCHED EARTH', say: 'A lost site always turns into DMZ, even with evidence left.' },
+    ENTRENCH: { name: 'ENTRENCH', say: 'Keep ' + T.ENTRENCH + ' more best play after each raid.' },
+    GHOST: { name: 'GHOST PROTOCOL', say: 'The first netrun after a raid adds no Heat, up to Heat ' + G.LINES[G.LINES.length - 1] + '.' }
+  };
+  /** What earns a sticker, once each. */
+  G.MILESTONE = { first: 'the first netrun won', clean: 'the first raid with all evidence burned', tier2: 'three tier 2 netruns won', five: '5 levels given out', tier3: 'the first tier 3 netrun won' };
+  if (typeof module === 'object' && module.exports) module.exports = G; else root.Growth = G;
+})(typeof self !== 'undefined' ? self : this);
