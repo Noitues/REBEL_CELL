@@ -21799,3 +21799,11 @@ Plan and brief updated: `CAMPAIGN_GROWTH_PLAN.md` sections 3 to 5, `BRIEF_JOINED
 - **For the balance pass:** tiers 2 and 3 must get harder than tier 1 (today it runs backwards); a strong player must have a reason to stay past Heat 57 (campaign should be long); repairs must not undo a whole lost raid; credits need a use.
 - **Calls taken by the build, designer to confirm or change after playing** (all 18 in the README): raid lines also reach the DMZ beside the post; you choose who holds the site in raid 1 too; with no site left a raid comes for the HQ; the wedge at 80% health cracks first; FAST LEARNER is not offered (levels are given, one per netrun); each tier 3 site shows which boss ability it removes; if no street can be found for a raid even after every fallback, no raid comes and the map says so.
 - **J2.2 also adds** a lever for enemy damage: the fight engine had none and the balance pass needs it.
+
+### 2026-12-25 · Joined campaign J2.2: the 20 new enemies are built
+- **Built:** 13 normal enemies, 3 elites, 4 racks in `tools/proto_web/joined2/`, each tier with its own six normals. Repeats over 200 campaigns of 12 netruns: nobody more than 3.6 times on average (before: 7 to 14). Every class beats every enemy.
+- **Measured at the strength before balancing:** strong bot wins 93-100% against each of them, simple bot 21-100%. They differ in how they play, not yet in danger. Closest to INTAKE DAEMON: the old SEPSIS CLUSTER and PREVENTATIVE CARE, then NIGHT SHIFT.
+- **Rules narrower than their sentence:** CULTURE DISH stops growing at +8 health a wedge (else a neglected fight never ends); CLINICAL TRIAL copies only cards that sit on a wedge; ISOLATION DOOR never covers the last wedge; CODE BLUE's wedge comes back at the end of the next turn with 5 health.
+- **Lever:** enemy damage by tier now exists (`damage` in `growth.js`), neutral.
+- **Open for the designer, not urgent:** two names read alike: the enemy BLOOD BANK and the implant BLOOD BANK; the enemy TRANSFUSION LINE and the talent TRANSFUSION. Kept as approved until ruled.
+- **J2.3 also settles** the AUTOCLAVE fights that do not end (3 of 240 not over after 60 turns).

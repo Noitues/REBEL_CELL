@@ -11,6 +11,7 @@ Build them one at a time, in this order, each finished and measured before the n
 - Five abilities; every tier 3 site won switches one off for good. The map, the hover of the site and the boss's step name them in one line each.
 - Fixed script, exact forecast, nothing reads the deck, no health loss that cannot be avoided. The player's last wedge is never taken by a boss rule.
 - What the boss does next is drawn on the wheel as far ahead as its design says.
+- Every boss fight ends. Against AUTOCLAVE 3 of 240 bot fights were not over after 60 turns: find out why the enrage does not end them (rule, or the bot stalling) and give all five the smallest common fix; no old golden fight that ends may change.
 - It never gets stronger after a failed try; the same fight again.
 - The rack before the HQ teaches it: CULTURE TANK for THE BLOOM, OVERFLOW WARD for TRIAGE, CONSENT DESK for INFORMED CONSENT, GENE VAULT for HELIX.
 
