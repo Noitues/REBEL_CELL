@@ -28,7 +28,7 @@
     const later = s => s.anchor ? 0 : FW.openWheel(s) ? FW.spinOf(s) : 1;
 
     // ---- simple ----
-    function simpleScore(s) { let v = 0; for (const w of s.w) { const k = w.o === 'P' ? 1 : -1; v += k * (w.hp + 4 - w.st.VIRUS * 1.5 - w.st.JAM - w.st.MARK); } return v + (s.outcome === 'win' ? 100 : s.outcome === 'lose' ? -100 : 0); }
+    function simpleScore(s) { let v = 0; for (let i = 0; i < 12; i++) { const w = s.w[i], k = w.o === 'P' ? 1 : -1; v += k * ((k > 0 ? w.hp : FW.share(s, i)) + 4 - w.st.VIRUS * 1.5 - w.st.JAM - w.st.MARK); } return v + (s.outcome === 'win' ? 100 : s.outcome === 'lose' ? -100 : 0); }
     function simpleRoll(s) { const c = FW.clone(s); c.lite = true; for (let t = 0; t < 3 && !c.outcome; t++) FW.endTurn(c); return simpleScore(c); }
     /** One move of the four-wedge checks' bot: a free card, else the card whose position three turns on (played out without cards, with the real turns of the wheel) is best, else SEND IT. */
     function simpleMove(s) {
@@ -40,7 +40,7 @@
     const W = { own: 6, hp: 0.6, corp: 6, chp: 0.9, virus: 1.4, jam: 1, mark: 0.9, weak: 0.5, toxin: 0.4, exposed: 0.9, corrode: 0.4, haywire: 1, health: 14, power: 2.5, assist: 5, beam: 6, ends: 6, bossBeam: 10, next: 0.65, far: 0.4, win: 1000 };
     const bad = w => w.st.VIRUS * W.virus + w.st.JAM * W.jam + w.st.MARK * W.mark + w.st.WEAKENED * W.weak + w.st.TOXIN * W.toxin + w.st.EXPOSED * W.exposed + w.st.CORRODE * W.corrode + w.st.HAYWIRE * W.haywire;
     function value(s, from) {
-      const lost = (from - s.integ) * W.health; if (s.outcome === 'win') return W.win - lost - s.turn * 2; let v = 0, own = 0; for (const w of s.w) { if (w.o === 'P') { own++; v += W.own + w.hp * W.hp - Math.min(4, bad(w)) * 0.7 + Math.min(3, w.blk) * 0.2; } else v -= W.corp + Math.max(0, w.hp) * W.chp + Math.min(4, w.blk) * 0.3 - Math.min(w.hp, bad(w)); }
+      const lost = (from - s.integ) * W.health; if (s.outcome === 'win') return W.win - lost - s.turn * 2; let v = 0, own = 0; for (let i = 0; i < 12; i++) { const w = s.w[i]; if (w.o === 'P') { own++; v += W.own + w.hp * W.hp - Math.min(4, bad(w)) * 0.7 + Math.min(3, w.blk) * 0.2; } else v -= W.corp + Math.max(0, FW.share(s, i)) * W.chp + Math.min(4, w.blk) * 0.3 - Math.min(w.hp, bad(w)); }
       if (s.outcome === 'lose') return -W.win + own; if (s.bz) v -= 6 * (3 - Math.min(3, s.bz.ph)); if (s.x) v -= threat(s); return v - lost;
     }
     /** What an enemy's rule holds in store beyond what the wedges show and the next turns play out. All of it is on screen. */
@@ -61,7 +61,7 @@
     /** The moves for the rest of this turn, by a beam search over what can be played: [ids], the last one 'end' unless something is drawn on the way: then it stops there and looks again. */
     function plan(s) {
       const first = s.hand.findIndex((k, h) => DRAWS.has(k) && FW.canPlay(s, h, -1)); if (first >= 0) return ['play:' + first]; const gift = s.hand.findIndex((k, h) => k === 'BATTERY' && FW.canPlay(s, h, -1)); if (gift >= 0 && s.hand.length > 1) return ['play:' + gift];
-      const wide = s.bz ? W.bossBeam : W.beam, tips = s.bz ? W.bossBeam : W.ends, from = s.integ, base = masked(s), q0 = quick(base, from), ends = [{ s: base, l: [], q: q0, v: q0.v }], seen = new Set(); let beam = ends.slice();
+      const boss = FW.ENEMIES[s.eid].tier === 'BOSS', wide = boss ? W.bossBeam : W.beam, tips = boss ? W.bossBeam : W.ends, from = s.integ, base = masked(s), q0 = quick(base, from), ends = [{ s: base, l: [], q: q0, v: q0.v }], seen = new Set(); let beam = ends.slice();
       for (let depth = 0; depth < 14 && beam.length; depth++) {
         const out = []; for (const b of beam) {
           const l = FW.moves(b.s).map(m => ({ id: 'play:' + m.h + (m.i < 0 ? '' : '@' + m.i), m })).concat(FW.assists(b.s).map(m => ({ id: 'assist:' + m.a + '@' + m.i, a: m })), FW.canDeal(b.s) ? { id: 'deal', deal: true } : []);

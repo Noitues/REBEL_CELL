@@ -70,7 +70,7 @@ const strongest=s=>{let best=-1,v=-1;for(const i of topFirst(s)){const w=s.w[i];
 /* the turns of an open wheel: [this turn's, the next one's, ...] */
 const spinsOf=(s,k)=>{const sp=ENEMIES[s.eid].spins;return Array.from({length:k},(_,q)=>q===0&&s.anchor?0:sp[(s.turn-1+q)%sp.length])};
 /* the health of a corp wedge as last looked at: what is missing since then is damage */
-const know=(s,t,j)=>{if(s.x.k)s.x.k[j]=t.hp};
+const know=(s,t,j)=>{if(!s.x.k)return;if(xr(s).know)xr(s).know(s,t,j);else s.x.k[j]=t.hp};
 /* what the end of a turn did to the wheel, for the replay on the screen */
 const tellEnd=(s,ev,was)=>{const fx=[];s.w.forEach((w,j)=>{if(w.hp!==was[j][0]||w.o!==was[j][1]){const f={j,d:0,b:0,h:w.hp-was[j][0]};if(w.o!==was[j][1])f.flip=w.o;fx.push(f)}});if(fx.length)ev.push({k:"rule",i:-1,fx,snap:s.lite?null:clone(s.w)})};
 /* one entry per rule. start: the fight begins; turn: a turn begins; hand: your hand was drawn; phase: a side starts to act; end: SEND IT is over (both sides still own a wedge); taken: a wedge changed sides (was = whose it was);
@@ -107,7 +107,7 @@ const RULE={
   overflow:{start(s){s.x.cur=0;s.x.at=-1;s.x.ok=0;nextPlace(s)},turn(s){nextPlace(s)},phase(s,o){if(o==="C"&&s.x.at>=0)s.x.ok=s.w[s.x.at].blk>0?1:0},end(s,E){const j=s.x.at;if(j<0||s.x.ok)return;const w=s.w[j];if(w.o!=="P"||w.core||owned(s,"P")<2)return;turnOver(s,j,"C",E.patient)},
     look:(s,E)=>LOOK(["A PATIENT EACH TURN"],route(s,E.ahead).map((j,q)=>[j,q?"PATIENT +"+q:"PATIENT","drain",q?1:0]))},
   gene:{amp:(s,i,ty,E)=>s.w[mod(i+N/2)].o==="C"&&ty!=="STATUS"?E.boost:0,look:(s,E)=>{const l=[];for(let i=0;i<N/2;i++)if(s.w[i].o==="C"&&s.w[i+N/2].o==="C")l.push([i,i+N/2]);return LOOK([l.length?l.length+(l.length===1?" BOND":" BONDS")+": +"+E.boost+" EACH":"ALL BONDS BROKEN"],l.flatMap((p,q)=>p.map(i=>[i,"BOND "+"ABCDEF"[q],"mark",1])),{links:l})}},
-  consent:{start(s){s.x.on=1;s.x.open=0},turn(s,E){if(owned(s,"C")<=E.half)s.x.open=1},cost:(s,k)=>s.x.on&&!s.tk.plays&&k!=="SURGE"?1:0,look:s=>LOOK([s.x.on?"COPAY: FIRST CARD +1":"COPAY LIFTED",s.x.on&&canDeal(s)?"IT OFFERS TO LIFT IT":""].filter(t=>t))}
+  consent:{offers:(s,E)=>!!s.x.on&&(!!s.x.open||owned(s,"C")<=E.half),deal(s,E){s.x.on=0;for(const w of s.w)if(w.o==="C")grow(w,E.pay)},offerSay:(s,E)=>"LIFT COPAY: ITS WEDGES +"+E.pay,start(s){s.x.on=1;s.x.open=0},turn(s,E){if(owned(s,"C")<=E.half)s.x.open=1},cost:(s,k)=>s.x.on&&!s.tk.plays&&k!=="SURGE"?1:0,look:s=>LOOK([s.x.on?"COPAY: FIRST CARD +1":"COPAY LIFTED",s.x.on&&canDeal(s)?"IT OFFERS TO LIFT IT":""].filter(t=>t))}
 };
 const turnTo=n=>n?(n>0?"↻":"↺")+Math.abs(n):"HOLDS";
 /* where the needles land in the next k turns of an open wheel */
@@ -120,30 +120,33 @@ function nextCorp(s,c){if(owned(s,"C")<2)return -1;for(let q=0;q<N;q++){const j=
 /* the hooks: each one is called from one or a few places of the engine */
 const xr=s=>RULE[ENEMIES[s.eid].rule];
 /* the fight begins (the corp wedges are jammed already: one that would not act on turn 1 anyway keeps no JAM) */
-function xStart(s){const E=ENEMIES[s.eid];if(!E.rule)return;s.x={};const R=xr(s);if(R.start)R.start(s,E);s.w.forEach((w,i)=>{if(w.o==="C"&&xOff(s,i,w.t))w.st.JAM=0})}
+function xStart(s,opt){const E=ENEMIES[s.eid];if(!E.rule)return;s.x={};if(MORE[s.eid])s.x.off=offBits(s.eid,opt&&opt.held);const R=xr(s);if(R.start)R.start(s,E);s.w.forEach((w,i)=>{if(w.o==="C"&&xOff(s,i,w.t))w.st.JAM=0})}
 function xHand(s){if(s.x&&xr(s).hand&&!s.outcome)xr(s).hand(s)}
-function xTurn(s){if(s.x&&xr(s).turn)xr(s).turn(s,ENEMIES[s.eid])}
+/* turned = the wheel did turn (not held by ANCHOR) */
+function xTurn(s,turned){if(s.x&&xr(s).turn)xr(s).turn(s,ENEMIES[s.eid],turned)}
 const xOff=(s,i,ty)=>!!xr(s).off&&xr(s).off(s,i,ty);
 /* more for each action of corp wedge i: its rule, and the lever for enemy damage (ATTACKs and HEALs turned into damage) */
 function xAmp(s,i,ty,ofs){let n=ofs&&ty!=="STATUS"?s.dmg:0;if(s.x&&xr(s).amp)n+=xr(s).amp(s,i,ty,ENEMIES[s.eid]);return n}
 const xMul=(s,i,ty)=>xr(s).mul?xr(s).mul(s,i,ty):1;
 const xShut=(s,j)=>!!s.x&&!!xr(s).shut&&xr(s).shut(s,j);
 /* a corp wedge may have lost health since it was last looked at: the rule sees it, and may change how much */
-function xFelt(s,t,j,fx){if(!s.x.k)return;if(t.o==="C"&&t.hp<s.x.k[j]&&xr(s).hurt){const n=s.x.k[j]-t.hp,m=xr(s).hurt(s,j,n);t.hp=s.x.k[j]-m;if(fx&&fx.d===n)fx.d=m}s.x.k[j]=t.hp}
+function xFelt(s,t,j,fx){if(!s.x.k)return;if(xr(s).soak){xr(s).soak(s,t,j,fx);return}if(t.o==="C"&&t.hp<s.x.k[j]&&xr(s).hurt){const n=s.x.k[j]-t.hp,m=xr(s).hurt(s,j,n);t.hp=s.x.k[j]-m;if(fx&&fx.d===n)fx.d=m}s.x.k[j]=t.hp}
 const xAll=s=>{if(s.x.k)s.w.forEach((w,j)=>xFelt(s,w,j))};
 function xHit(s,t,j,own,n){xFelt(s,t,j);if(xr(s).hit)xr(s).hit(s,t,own,n,ENEMIES[s.eid])}
-function xTaken(s,t,j,was){know(s,t,j);if(xr(s).taken)xr(s).taken(s,t,j,was,ENEMIES[s.eid])}
+function xTaken(s,t,j,was){if(!xr(s).know)know(s,t,j);if(xr(s).taken)xr(s).taken(s,t,j,was,ENEMIES[s.eid])}
 const xFirst=s=>xr(s).first&&!s.tk.plays?xr(s).first(s):-1;
-function xCard(s,k,np,at){if(xr(s).card)xr(s).card(s,k,np,at,ENEMIES[s.eid])}
+function xCard(s,k,np,at,i){if(xr(s).card)xr(s).card(s,k,np,at,ENEMIES[s.eid],i)}
 const xCost=(s,k)=>xr(s).cost?xr(s).cost(s,k):0;
 function xPhase(s,o){xAll(s);if(xr(s).phase)xr(s).phase(s,o)}
-function xEnd(s,ev){xAll(s);if(s.down||!owned(s,"C")||!owned(s,"P")||!xr(s).end)return;const was=s.w.map(w=>[w.hp,w.o]);xr(s).end(s,ENEMIES[s.eid]);s.q=[];tellEnd(s,ev,was)}
-/* the wedge behind the door: whatever happened, its health is what it was */
-const xFreeze=s=>{const j=s.w.findIndex((w,i)=>xShut(s,i));return j<0?null:[j,s.w[j].hp]};
-const xThaw=(s,F)=>{s.w[F[0]].hp=Math.max(s.w[F[0]].hp,F[1])};
-/* CONSENT DESK's offer: once its wedges are down to half it stands until you take it; no energy, no card */
-const canDeal=s=>!!s.x&&!s.outcome&&ENEMIES[s.eid].rule==="consent"&&!!s.x.on&&(!!s.x.open||owned(s,"C")<=ENEMIES[s.eid].half);
-function deal(s){if(!canDeal(s))return false;s.x.on=0;for(const w of s.w)if(w.o==="C")grow(w,ENEMIES[s.eid].pay);return true}
+function xEnd(s,ev){xAll(s);if(s.down||xBeaten(s)||!owned(s,"P")||!xr(s).end)return;const was=s.w.map(w=>[w.hp,w.o]);xr(s).end(s,ENEMIES[s.eid]);s.q=[];tellEnd(s,ev,was)}
+/* a wedge nothing of yours reaches: whatever happened, its health is what it was */
+const xFreeze=s=>{const l=[];s.w.forEach((w,i)=>{if(xShut(s,i))l.push([i,w.hp])});return l.length?l:null};
+const xThaw=(s,F)=>{for(const [j,hp] of F)s.w[j].hp=Math.max(s.w[j].hp,hp)};
+/* an offer you can take now, for no energy and no card. CONSENT DESK: once its wedges are down to half it stands until you take it */
+const canDeal=s=>!!s.x&&!s.outcome&&!!xr(s).offers&&xr(s).offers(s,ENEMIES[s.eid]);
+function deal(s){if(!canDeal(s))return false;xr(s).deal(s,ENEMIES[s.eid]);return true}
+/* the offer in words: what you get and what it costs */
+const offerSay=s=>canDeal(s)?xr(s).offerSay(s,ENEMIES[s.eid]):"";
 /* what the screen shows of the rule: {hub: lines, marks: [[wedge, words, color, 0 filled | 1 dashed]], links: [[wedge, wedge]], shade: [[wedge, color]]}; fc = the forecast */
 const look=(s,fc)=>s.x&&!s.outcome&&xr(s).look?xr(s).look(s,ENEMIES[s.eid],fc):null;
 /* why wedge i does nothing, in words */

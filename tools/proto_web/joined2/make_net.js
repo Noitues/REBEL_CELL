@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Takes the parts of the joined game from their own prototypes, none of which is changed:
-     fw.js         the engine block of ../four_wedge.html (v28) from the commit in SOURCE (the four-wedge page lives on another branch), word for word but for FW_EDITS: the hooks of the new enemies, whose rules are in fw_rules.js
+     fw.js         the engine block of ../four_wedge.html (v28) from the commit in SOURCE (the four-wedge page lives on another branch), word for word but for FW_EDITS: the hooks of the new enemies, whose rules are in fw_rules.js, and of the bosses, whose rules are in fw_bosses.js
      fight_ui.js   the drawing, styles and controls of that page, made to play the fight of the joined game
      goldens.gz    its golden fights, packed (../export_fourwedge/golden of the same commit)
      streetgen.js  from ../campaign_auto.html (Campaign B): how a street is drawn
@@ -27,12 +27,17 @@ let page = null; const wedge = () => page || (page = show('four_wedge.html'));
 const FW_EDITS = [
   // one more card: PILL, never offered, gone from the fight when it is played
   ['GLITCH:{cost:1,k:"now",junk:1}};', 'GLITCH:{cost:1,k:"now",junk:1},PILL:{cost:1,k:"now",junk:1,x:1}};'],
+  // cards of a boss fight only (bs): never offered, the rule says where they may go
+  ['CARDS[k].junk?"J":', 'CARDS[k].junk?"J":CARDS[k].bs?"B":'], ['if(costOf(s,k)>s.en)return false;const w=s.w[i];', 'if(costOf(s,k)>s.en)return false;const w=s.w[i];if(c.bs)return xCan(s,k,i);'],
   // the state: x = of the enemy's rule, dmg = the lever for enemy damage
   ['as:{},bz:null};', 'as:{},bz:null,x:null,dmg:Math.trunc(+opt.corpDamage)||0};'],
-  ['  s.draw=s.gd?', '  xStart(s);s.draw=s.gd?'], ['+(opt.enBonus||0);dossier(s);', '+(opt.enBonus||0);xHand(s);dossier(s);'], ['s.tk={};dossier(s);', 's.tk={};xHand(s);dossier(s);'], ['thaw(s,F0);bossTurn(s);', 'thaw(s,F0);bossTurn(s);xTurn(s);'],
+  ['  s.draw=s.gd?', '  xStart(s,opt);s.draw=s.gd?'], ['shuffle(s,(deck||STARTER(FAMILIES[fam].sig)).slice())', 'shuffle(s,xDeck(s,(deck||STARTER(FAMILIES[fam].sig)).slice()))'], ['-(s.pw.TWINSOUL?CFG.twinHand:0);', '-(s.pw.TWINSOUL?CFG.twinHand:0)-(s.x?xLess(s):0);'], ['+(opt.enBonus||0);dossier(s);', '+(opt.enBonus||0);xHand(s);dossier(s);'], ['s.tk={};dossier(s);', 's.tk={};xHand(s);dossier(s);'], ['thaw(s,F0);bossTurn(s);', 'thaw(s,F0);bossTurn(s);xTurn(s,turned);'],
   // what a corp wedge does: more, twice as much, nothing
-  ['i===(s.sn?s.sn.c:firstAtk(s))?CFG.nexusCost:0);', 'i===(s.sn?s.sn.c:firstAtk(s))?CFG.nexusCost:0)+(corp&&(s.x||s.dmg)?xAmp(s,i,ty,ofs):0);'],
-  ['const acts=w.fl||bomb||w.sl>0||ty==="NULL"?0:', 'const off=corp&&!!s.x&&xOff(s,i,ty);const acts=w.fl||bomb||w.sl>0||off||ty==="NULL"?0:'], ['return{t:ty,drain,hay,', 'return{t:ty,off,drain,hay,'], ['*(armed?2:1),tg,sg,', '*(armed?2:1)*(corp&&s.x?xMul(s,i,ty):1),tg,sg,'],
+  ['i===(s.sn?s.sn.c:firstAtk(s))?CFG.nexusCost:0);', 'i===(s.sn?s.sn.c:firstAtk(s))?CFG.nexusCost:0)+(corp?s.x||s.dmg?xAmp(s,i,ty,ofs):0:s.x?xOwn(s,i,ty):0);'], ['(!corp&&s.pw.FOCUS?CFG.focus:1)', '(!corp&&s.pw.FOCUS?CFG.focus:1)-(!corp&&s.x?xHeld(s):0)'], ['(corp&&pt&&E.sig===k));', '(corp&&pt&&E.sig===k)||(corp&&!!s.x&&xSts(s,i,k)));'],
+  // where the needles are: a boss may add some
+  ['NEEDLES.includes(pos(s,i))||(!!s.pk.I_GHOSTPTR', 'needles(s).includes(pos(s,i))||(!!s.pk.I_GHOSTPTR'], ['NEEDLES.some(nd=>', 'needles(s).some(nd=>'], ['w.o==="C"&&NEEDLES.includes(pos(s,j))', 'w.o==="C"&&needles(s).includes(pos(s,j))'],
+  ['const nudge=(s,i)=>NEEDLES.includes(mod(i+s.rot+1))?1:NEEDLES.includes(mod(i+s.rot-1))?-1:!s.pk.I_LONGNUDGE?0:NEEDLES.includes(mod(i+s.rot+2))?2:NEEDLES.includes(mod(i+s.rot-2))?-2:0;', 'const nudge=(s,i)=>{const L=needles(s),at=k=>L.includes(mod(i+s.rot+k));return at(1)?1:at(-1)?-1:!s.pk.I_LONGNUDGE?0:at(2)?2:at(-2)?-2:0};'],
+  ['const acts=w.fl||bomb||w.sl>0||ty==="NULL"?0:', 'const off=!!s.x&&(corp?xOff(s,i,ty):xSleeps(s,i));const acts=w.fl||bomb||w.sl>0||off||ty==="NULL"?0:'], ['return{t:ty,drain,hay,', 'return{t:ty,off,drain,hay,'], ['*(armed?2:1),tg,sg,', '*(armed?2:1)*(corp&&s.x?xMul(s,i,ty):1),tg,sg,'],
   ['if(I.t==="NULL")return;/* v28', 'if(I.t==="NULL"||I.off)return;/* v28'], ['if(!SDV[k])w.b.push(k)}', 'if(!SDV[k]&&!(s.x&&xOff(s,i,w.t)))w.b.push(k)}'],
   // what nothing of yours reaches
   ['(w.o===me)===ally&&!w.sl)out.push(j)', '(w.o===me)===ally&&!w.sl&&!(me==="P"&&xShut(s,j)))out.push(j)'], ['!==ally||s.w[j].sl>0)continue;', '!==ally||s.w[j].sl>0||(me==="P"&&xShut(s,j)))continue;'], ['===!ofs&&!s.w[j].sl)}', '===!ofs&&!s.w[j].sl&&!(me==="P"&&xShut(s,j)))}'], ['w.st.VIRUS>0&&!w.sl&&!out.includes(j)', 'w.st.VIRUS>0&&!w.sl&&!xShut(s,j)&&!out.includes(j)'],
@@ -42,21 +47,23 @@ const FW_EDITS = [
   ['if(t.hp>0||t.sl>0)return false;', 'if(s.x)xFelt(s,t,j,fx);if(t.hp>0||t.sl>0||xShut(s,j))return false;'], ['t.hp-=d-b;dealt+=Math.min(hp0,d-b);', 't.hp-=d-b;if(s.x)xHit(s,t,j,own,d-b);dealt+=Math.min(hp0,hp0-t.hp);'], ['const f={j,d:d-b,b};fx.push(f);', 'const f={j,d:hp0-t.hp,b};fx.push(f);'], ['PERKS.EXEC.n2:0))t.hp=0;', 'PERKS.EXEC.n2:0)){t.hp=0;if(s.x)know(s,t,j)}'],
   ['{if(!c.off){w.hp=0;brk(', '{if(!c.off){w.hp=0;if(s.x)know(s,w,i);brk('], ['k==="EXECUTE"){w.hp=0;', 'k==="EXECUTE"){w.hp=0;if(s.x)know(s,w,i);'], ['const hl=Math.min(t.max-t.hp,n);t.hp+=hl;', 'if(s.x)xFelt(s,t,s.w.indexOf(t));const hl=Math.min(t.max-t.hp,n);t.hp+=hl;if(s.x)know(s,t,s.w.indexOf(t));'], ['if(fx)fx.flip=t.o;', 'if(fx)fx.flip=t.o;if(s.x)xTaken(s,t,j,was);'],
   // a card, its price; each side's part of SEND IT, and its end
-  ['play0(s,h,i);if(du)s.disc--;const np=s.tk.plays=(s.tk.plays||0)+1;', 'const xa=s.x?xFirst(s):-1;play0(s,h,i);if(du)s.disc--;const np=s.tk.plays=(s.tk.plays||0)+1;if(s.x)xCard(s,k,np,xa);'], ['return k==="SURGE"||c<=0?c:Math.max(0,c-perkCut(s,k)-(discUsed(s,k)?1:0))};', 'return (k==="SURGE"||c<=0?c:Math.max(0,c-perkCut(s,k)-(discUsed(s,k)?1:0)))+(s.x?xCost(s,k):0)};'],
-  ['for(const o of ["P","C"]){s.done={};', 'for(const o of ["P","C"]){s.done={};if(s.x)xPhase(s,o);'], ['  s.predT=-2;s.sn=null;thaw(s,FZ);', '  if(s.x)xEnd(s,ev);s.predT=-2;s.sn=null;thaw(s,FZ);'],
+  ['play0(s,h,i);if(du)s.disc--;const np=s.tk.plays=(s.tk.plays||0)+1;', 'const xa=s.x?xFirst(s):-1;play0(s,h,i);if(du)s.disc--;const np=s.tk.plays=(s.tk.plays||0)+1;if(s.x)xCard(s,k,np,xa,i);'], ['return k==="SURGE"||c<=0?c:Math.max(0,c-perkCut(s,k)-(discUsed(s,k)?1:0))};', 'return (k==="SURGE"||c<=0?c:Math.max(0,c-perkCut(s,k)-(discUsed(s,k)?1:0)))+(s.x?xCost(s,k):0)};'],
+  ['for(const o of ["P","C"]){s.done={};', 'for(const o of ["P","C"]){s.done={};if(s.x)xPhase(s,o);'], ['  s.predT=-2;s.sn=null;thaw(s,FZ);', '  if(s.x)xEnd(s,ev);xLate(s,ev);s.predT=-2;s.sn=null;thaw(s,FZ);'], ['s.outcome=s.down?"lose":!owned(s,"C")?"win":', 's.outcome=s.down?"lose":(s.x?xBeaten(s):!owned(s,"C"))?"win":'],
   // the state is in what two fights are compared by
   ['w.sr,w.sl||0,w.ch||0])]);', 'w.sr,w.sl||0,w.ch||0])].concat(s.x?[s.x,s.hand]:[]));'], ['.sort().join(".")].join("/"):"",board(s)]);', '.sort().join(".")].join("/"):"",board(s)].concat(s.x?[s.x]:[],s.dmg?[s.dmg]:[]));'],
-  ['return{UNIQUES,PERKS,', 'return{look,idle,spinsOf,openWheel,canDeal,deal,xShut,UNIQUES,PERKS,']
+  ['return{UNIQUES,PERKS,', 'Object.assign(BOSS,MORE);return{LATE,whyShut,needles,share,offerSay,look,idle,spinsOf,openWheel,canDeal,deal,xShut,UNIQUES,PERKS,']
 ];
 /** The place after which fw_rules.js stands: right after the engine's own enemies. */
 const FW_MARK = '/* v26 HQ boss AUTOCLAVE. bars = ';
+/** The rules of the new enemies and of the bosses. */
+const ruleText = () => read(path.join(HERE, 'fw_rules.js')) + read(path.join(HERE, 'fw_bosses.js'));
 /** The engine block of the four-wedge page, untouched. */
 const engine = () => cut(wedge(), '/*ENGINE-BEGIN*/', '/*ENGINE-END*/');
 /** The engine with the hooks and the new enemies. */
-function hooked() { let t = engine(); FW_EDITS.forEach(([from, to]) => { t = swap(t, from, to); }); return swap(t, FW_MARK, read(path.join(HERE, 'fw_rules.js')) + FW_MARK); }
+function hooked() { let t = engine(); FW_EDITS.forEach(([from, to]) => { t = swap(t, from, to); }); return swap(t, FW_MARK, ruleText() + FW_MARK); }
 /** The engine block out of a made fw.js, with the new enemies and every hook taken out again. */
-function unhooked(text) { let t = swap(text, read(path.join(HERE, 'fw_rules.js')), ''); FW_EDITS.slice().reverse().forEach(([from, to]) => { t = swap(t, to, from); }); return t; }
-function fw() { return '/* Made by make_net.js from four_wedge.html of ' + SOURCE + ', the block between ENGINE-BEGIN and ENGINE-END word for word but for the hooks of fw_rules.js, which is in it too. Do not edit. */\n' + hooked() + '/*ENGINE-END*/\nif (typeof module === "object" && module.exports) module.exports = FW;\n'; }
+function unhooked(text) { let t = swap(text, ruleText(), ''); FW_EDITS.slice().reverse().forEach(([from, to]) => { t = swap(t, to, from); }); return t; }
+function fw() { return '/* Made by make_net.js from four_wedge.html of ' + SOURCE + ', the block between ENGINE-BEGIN and ENGINE-END word for word but for the hooks of fw_rules.js and fw_bosses.js, which are in it too. Do not edit. */\n' + hooked() + '/*ENGINE-END*/\nif (typeof module === "object" && module.exports) module.exports = FW;\n'; }
 
 function fightUi() {
   const html = wedge(), css = html.match(/<style>([\s\S]*?)<\/style>/)[1]; let code = cut(html, 'const COL={P:', 'RUNS=FW.newRun("virus",1);');
@@ -73,8 +80,8 @@ const FIGHT_EDITS = [
   ['function render(){if(anim){tip();drawBar();drawHand();drawGuide();return}const {V}=viewState();drawWheel(V);drawHand();drawBar();tip();drawGuide()}', 'function render(){if(!S)return;if(anim){tip();drawBar();drawHand();return}const {V}=viewState();drawWheel(V);drawHand();drawBar();tip()}'],
   // the rules of the new enemies: fight_glue.js draws them
   ['  $("wheel").innerHTML=h}', '  h+=ruleSvg(V,rot,settled,fc,!opt.noFc);$("wheel").innerHTML=h}'], ['if(V.show||V.pw.DEEPSCAN||V.anchor){const sp=', 'if(V.show||V.pw.DEEPSCAN||V.anchor||FW.openWheel(V)){const sp='], ['quiet?"JAMMED":"THREAT"', 'quiet?I.off?"QUIET":"JAMMED":"THREAT"'],
-  ['else if(!I.acts)t+="jammed: skips this turn"', 'else if(I.off)t+=FW.idle(V,i);else if(!I.acts)t+="jammed: skips this turn"'], ['if(w.o==="P"&&w.sd)t+=', 'if(FW.xShut(V,i))t+="<b>behind the door: nothing of yours can target or hurt it this turn</b> · ";if(w.o==="P"&&w.sd)t+='],
-  ['function evText(pre,e){', 'function evText(pre,e){if(e.k==="rule")return`<b>${FW.ENEMIES[pre.eid].nm}</b> <i>· its rule, as the turn ends</i>`;'], ['SPIKE:"2 damage to a corp wedge now."', 'PILL:"Throws the pill out. Still in your hand at SEND IT: the marked wedge is weakened by 2.",SPIKE:"2 damage to a corp wedge now."'],
+  ['else if(!I.acts)t+="jammed: skips this turn"', 'else if(I.off)t+=FW.idle(V,i);else if(!I.acts)t+="jammed: skips this turn"'], ['if(w.o==="P"&&w.sd)t+=', 'if(FW.xShut(V,i))t+="<b>"+FW.whyShut(V,i)+": nothing of yours can target or hurt it this turn</b> · ";if(w.o==="P"&&w.sd)t+='],
+  ['function evText(pre,e){', 'function evText(pre,e){if(e.k==="rule")return`<b>${FW.ENEMIES[pre.eid].nm}</b> <i>· its rule, as the turn ends</i>`;if(e.k==="late")return`<b>TOO LATE</b> <i>· from turn ${FW.LATE.from} on every turn costs ${FW.LATE.cost} health</i>`;'], ['SPIKE:"2 damage to a corp wedge now."', 'PILL:"Throws the pill out. Still in your hand at SEND IT: the marked wedge is weakened by 2.",SPIKE:"2 damage to a corp wedge now."'],
   ['function cardKey(h){selA="";', 'function cardKey(h){hello=false;selA="";'],
   ['function full(){$("wheel").style.display=mode==="pick"?"none":"block";drawSide();render()}', 'function full(){drawSide();render()}']
 ];

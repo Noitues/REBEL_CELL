@@ -1,0 +1,78 @@
+/* ===== joined2: the bosses of the corp HQ beside AUTOCLAVE (J2.3). make_net.js puts this file into the copied fight engine, right after fw_rules.js. Each is an enemy with a rule of that kind (its state in s.x) and, in MORE, what BOSS.autoclave has: five abilities, each on unless its tier 3 site was won.
+   s.x.ph = its phase, which never goes back; s.x.off = the abilities switched off, one bit each in the order of the list. */
+const MORE={};
+const offBits=(id,held)=>(held||[]).reduce((b,x)=>{const k=MORE[id].abilities.indexOf(MORE[id].sites[x]||x);return k<0?b:b|1<<k},0);
+/* whether the boss still has ability k */
+const can=(s,k)=>!(s.x.off>>MORE[s.eid].abilities.indexOf(k)&1);
+/* LATE: every boss fight ends. From turn "from" on the operative loses 1 health whenever a turn ends, shields do not help. Enrage alone does not end a fight in which the corp has no attacker left or all of them are sealed. */
+const LATE={from:40,cost:1};
+function xLate(s,ev){if(ENEMIES[s.eid].tier!=="BOSS"||s.turn<LATE.from||s.down||s.mode!=="block"||(s.x?xBeaten(s):!owned(s,"C"))||!owned(s,"P"))return;s.integ-=LATE.cost;if(s.integ<=0){s.integ=0;s.down=true}ev.push({k:"late",i:-1,fx:[],snap:s.lite?null:clone(s.w)})}
+/* why nothing of yours reaches wedge j */
+const whyShut=(s,j)=>xr(s).shutSay||"behind the door";
+/* the hooks only bosses use */
+const xBeaten=s=>xr(s).beaten?xr(s).beaten(s):!owned(s,"C");
+const xDeck=(s,d)=>s.x&&xr(s).deck?xr(s).deck(s,d,ENEMIES[s.eid]):d;
+const xLess=s=>xr(s).less?xr(s).less(s):0;
+const xSleeps=(s,i)=>!!xr(s).sleeps&&xr(s).sleeps(s,i);
+const xOwn=(s,i,ty)=>xr(s).own?xr(s).own(s,i,ty,ENEMIES[s.eid]):0;
+const xHeld=s=>xr(s).held?xr(s).held(s):0;
+const xSts=(s,i,k)=>!!xr(s).sts&&xr(s).sts(s,i,k);
+const xCan=(s,k,i)=>!!s.x&&!!xr(s).can&&xr(s).can(s,k,i);
+const needles=s=>s.x&&s.x.nd&&s.x.nd.length?NEEDLES.concat(s.x.nd):NEEDLES;
+/* what a corp wedge counts for when health is added up: its own, or its part of a pool it shares */
+const share=(s,j)=>s.x&&xr(s).share?xr(s).share(s,j):s.w[j].hp;
+/* health the corp still has against what it began with, in thirds: the phase of a boss with a pool (a phase never goes back). Returns true when a new one begins */
+function phaseOf(s,left,top){const p=left*3<=top?3:left*3<=top*2?2:1;if(p<=s.x.ph)return false;s.x.ph=p;return true}
+/* a wedge of yours the rule takes: it costs 1 health like every lost wedge. Never the last one, never the operative's. Returns whether it was taken */
+function seize(s,j){const w=s.w[j];if(w.o!=="P"||w.core||owned(s,"P")<2)return false;w.hp=0;brk(s,w,j,null);return w.o==="C"}
+
+/* ---- THE BLOOM: one mass with one pool of health (x.hp of x.top) over all its wedges; every wedge of it shows the pool. x.b = its buds [wedge, turns to the bang (0: none), the turn it came]; they have health of their own.
+   x.re = the wedges of yours it reaches for next, x.need = what each of them needs. x.k = the health as last looked at (see xFelt). */
+Object.assign(ENEMIES,{bloom:{nm:"THE BLOOM",tier:"BOSS",hp:9,sig:"VIRUS",rule:"bloom",dense:2,bud:5,grow:1,cap:9,buds:[1,2,2],reach:[1,2,2],need:[8,10,12],feed:6,fuse:3,bang:10,rest:2,
+  say:"One mass, one health. It divides, consumes, rests. Take its buds for ground, hold what it reaches for, hit it hard while it rests.",
+  layout:"PD PA CS CA CD CH CA CS CD PH PA PA",spins:[1,2,-1,3,-2],opening:[[],[["N","AMP"]]],loop:[[["N","AMP"]],[[7,"VIRUS"]],[[3,"AMP"]]],enrageFrom:10}});
+MORE.bloom={abilities:["MORE","FEED","SHORT","SHIELD","DEEP"],sites:{A3:"MORE",B3:"FEED",C3:"SHORT",D3:"SHIELD",E3:"DEEP"},
+  names:{MORE:"ONE MORE BUD",FEED:"FULL MEAL",SHORT:"SHORT REST",SHIELD:"SHIELDED BUDS",DEEP:"DEEP REACH"},
+  lines:{MORE:"each time it divides it makes one more bud",FEED:"a wedge it consumes heals it to full",SHORT:"it rests only every second time",SHIELD:"nothing can hurt a bud on the turn it appears",DEEP:"it also reaches for the wedge behind one it consumed"}};
+const STEP={D:"DIVIDES",C:"CONSUMES",R:"RESTS"};
+/* what it does when turn t ends (it rests all through its turn): D divide, C consume, R rest */
+const stepAt=(s,t)=>can(s,"SHORT")?"DCDCR"[(t-1)%5]:"DCR"[(t-1)%3];
+const bud=(s,j)=>s.x.b.find(q=>q[0]===j);
+const massy=(s,j)=>s.w[j].o==="C"&&!bud(s,j);
+const mass=s=>s.w.map((w,j)=>j).filter(j=>massy(s,j));
+const level=s=>{for(const j of mass(s)){const w=s.w[j];w.hp=s.x.k[j]=s.x.hp;w.max=s.x.top}};
+/* a wedge becomes part of the mass, or goes on being it */
+const feed=(s,n)=>{s.x.hp=Math.min(s.x.top,s.x.hp+n);level(s)};
+/* the wedges of the mass nearest to your ground, clockwise from the last bud; far = the farthest first */
+function budPlaces(s,n,far){const mine=s.w.map((w,j)=>j).filter(j=>s.w[j].o==="P"),d=j=>Math.min(...mine.map(m=>Math.min(mod(m-j),mod(j-m))));const l=mass(s),by=l.slice().sort((a,b)=>d(a)-d(b)||mod(a-s.x.cur)-mod(b-s.x.cur));n=Math.max(0,Math.min(n,l.length-1));const out=by.slice(0,n);if(far&&n>1)out[n-1]=by[by.length-1];return out}
+const budCount=s=>ENEMIES[s.eid].buds[s.x.ph-1]+(can(s,"MORE")?1:0);
+/* the wedges of yours beside it (its buds count: they would wall it in) that it reaches for when it consumes next, clockwise from the last one */
+function reaches(s){const E=ENEMIES[s.eid];const l=[];for(let q=0;q<N&&l.length<E.reach[s.x.ph-1];q++){const j=mod(s.x.at+q);if(s.w[j].o==="P"&&!s.w[j].core&&beside(j).some(x=>s.w[x].o==="C"))l.push(j)}s.x.re=l;s.x.need=E.need[s.x.ph-1]+s.dmg;if(l.length)s.x.at=mod(l[l.length-1]+1)}
+function consume(s,j){const w=s.w[j];const h=w.hp;if(w.o!=="P"||h+w.blk>=s.x.need||!seize(s,j))return false;const E=ENEMIES[s.eid];s.x.hp+=h-CFG.flipHp;feed(s,can(s,"FEED")?s.x.top:s.x.ph>1?E.feed:0);return true}
+/* the mass is dead: all of it is yours, and what budded off dies with it */
+function wither(s){if(s.x.hp>0||!mass(s).length&&!s.x.b.length&&!owned(s,"C"))return;s.w.forEach((w,j)=>{if(w.o==="C")turnOver(s,j,"P",CFG.flipHp)});s.x.b=[]}
+RULE.bloom={
+  start(s,E){s.x.ph=1;s.x.cur=0;s.x.at=0;s.x.b=[];s.x.k=s.w.map(w=>w.hp);s.x.hp=s.x.top=Math.round(E.dense*s.w.reduce((a,w)=>a+(w.o==="C"?w.hp:0),0));level(s);reaches(s)},
+  share:(s,j)=>massy(s,j)?s.x.hp/mass(s).length:s.w[j].hp,
+  /* damage to any wedge of the mass comes off the pool, twice as much while it rests; what several wedges lost before anybody looked is added up */
+  soak(s,t,j,fx){const E=ENEMIES[s.eid],R=stepAt(s,s.turn)==="R"?E.rest:1;let lost=0;for(const i of mass(s)){const n=s.x.k[i]-s.w[i].hp;if(n===0||s.x.k[i]===0&&s.x.hp>0)continue;lost+=n>0?n*R:n;if(i===j&&fx&&fx.d===n)fx.d=n*R}for(const q of s.x.b)s.x.k[q[0]]=s.w[q[0]].hp;if(lost){s.x.hp=Math.max(0,Math.min(s.x.top,s.x.hp-lost));level(s)}},
+  /* a heal counts for the pool; what takes a wedge outright (health set to 0) takes that wedge and leaves the pool, unless the pool is down to 3 */
+  know(s,t,j){if(!massy(s,j)){s.x.k[j]=t.hp;return}if(t.hp===0){if(s.x.hp<=CFG.execHp){s.x.hp=0;level(s)}s.x.k[j]=0}else if(t.hp>s.x.k[j])feed(s,t.hp-s.x.k[j]);else s.x.k[j]=t.hp},
+  taken(s,t,j,was){if(was==="C"){s.x.b=s.x.b.filter(q=>q[0]!==j);if(s.x.hp<=0)wither(s)}else feed(s,CFG.flipHp)},
+  phase(s){wither(s)},
+  off:(s,i)=>stepAt(s,s.turn)==="R"&&massy(s,i),idle:()=>"rests: does nothing this turn, and takes double damage",
+  shut:(s,j)=>can(s,"SHIELD")&&s.w[j].o==="C"&&s.x.b.some(q=>q[0]===j&&q[2]===s.turn),shutSay:"a bud on its first turn",
+  turn(s){if(stepAt(s,s.turn)==="D")reaches(s)},
+  end(s,E){const x=s.x;wither(s);if(!owned(s,"C"))return;
+    for(const q of x.b.slice()){const w=s.w[q[0]];if(!q[1]){if(q[2]<=s.turn&&w.hp<E.cap+(cHp(s)-E.hp)){grow(w,E.grow);x.k[q[0]]=w.hp}continue}
+      if(q[1]>1){q[1]--;continue}const j=[mod(q[0]+1),mod(q[0]-1)].find(i=>s.w[i].o==="P"&&!s.w[i].core);if(j===undefined)continue;
+      const u=s.w[j],v=E.bang+s.dmg;if(v<=u.hp+u.blk||!seize(s,j)){u.hp=Math.max(1,u.hp-Math.max(0,v-u.blk))}const h=w.hp;x.b=x.b.filter(z=>z!==q);feed(s,h)}
+    const k=stepAt(s,s.turn);
+    if(k==="D"){const l=budPlaces(s,budCount(s),x.ph>2);for(const j of l){const w=s.w[j];const h=Math.min(E.bud+cHp(s)-E.hp,x.hp-1);if(h<1)break;x.b.push([j,x.ph>2?E.fuse:0,s.turn+1]);w.hp=w.max=x.k[j]=h;x.hp-=h;x.cur=mod(j+1)}level(s)}
+    if(k==="C"){for(const j of x.re){const from=beside(j).find(i=>s.w[i].o==="C");if(from===undefined||!consume(s,j)||!can(s,"DEEP"))continue;const d=mod(j-from)===1?1:-1;const b=mod(j+d);if(s.w[b].o==="P"&&!s.w[b].core)consume(s,b)}x.re=[]}
+    phaseOf(s,x.hp+x.b.reduce((a,q)=>a+s.w[q[0]].hp,0),x.top)},
+  look(s,E,fc){const x=s.x,k=stepAt(s,s.turn),marks=[],n=fc&&fc.x&&fc.x.hp!==x.hp?" ›"+(fc.outcome==="win"?0:fc.x.hp):"";
+    for(const q of x.b){const u=q[1]?"BANG "+(E.bang+s.dmg)+(q[1]>1?" IN "+(q[1]-1):" NOW"):can(s,"SHIELD")&&q[2]===s.turn?"NEW BUD, SHIELDED":"BUD";marks.push([q[0],u,"virus",0])}
+    if(k==="D")for(const j of budPlaces(s,budCount(s),x.ph>2))marks.push([j,"BUDS","virus",1]);if(k!=="R")for(const j of x.re)marks.push([j,"NEEDS "+x.need+(k==="C"?" NOW":" NEXT TURN"),"bad",k==="C"?0:1]);
+    return LOOK(["MASS "+x.hp+" OF "+x.top+n,"NOW IT "+STEP[k]+(k==="R"?": DAMAGE ×"+E.rest:""),"THEN "+STEP[stepAt(s,s.turn+1)]+", "+STEP[stepAt(s,s.turn+2)]],marks,{shade:x.b.map(q=>[q[0],"virus"]).concat(k==="R"?mass(s).map(j=>[j,"jam"]):[])})}
+};
