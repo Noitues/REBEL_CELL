@@ -82,11 +82,13 @@ raid lines to remember. The same line twice in one area counts once. CROSS-TRAIN
 | 1 | 1 level, ground and site, cards, credits; sometimes a recruit | 7 |
 | 2 | the same and a raid upgrade; **three of them open the corp HQ** | 8 |
 | 3 | the same and a raid upgrade; **each one switches off one of the five abilities of the boss, for good** | 10 |
+| retaking a lost site | as tier 1 | 12 |
 
 - Tier 1 is there for levels and does nothing toward the corp HQ. Two tier 1 open tier 2. Three tier 2 open tier 3 and the corp HQ.
 - So the shortest campaign is 2 + 3 + 2 + the corp HQ = 8. The two tier 3 are not forced: the boss at full strength is meant to be out of reach.
 - A won tier 3 counts for good, even when its site falls later (a raided site is always lost).
-- A site you lost can be won back as a tier 1 netrun, so there is always one to level on.
+- A site you lost can be won back: a tier 1 netrun that costs more Heat than any other, so it is never a free level (designer).
+- The campaign is meant to be long (designer): streets keep their 8 steps, netruns are not cut to save time.
 - Heat is added by every netrun, won or lost. The netrun that takes it over 25, 50, 75 or 100 draws that raid, as the map shows before you choose.
 - The corp HQ can be tried as soon as it is open. A lost try draws a raid at the present Heat; survive it and somebody may try again.
 - **After the raid at Heat 100 every further netrun draws a raid of that kind, each with more evidence than the one before.** This is the upper end: about 15 netruns.

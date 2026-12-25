@@ -21765,3 +21765,9 @@ Defaults taken by the raid design session, designer to confirm:
 - An area is the district of the post and the DMZ beside it. Extra pieces from talents can only go there.
 - Tier 2 and 3 pay a raid upgrade, tier 1 does not.
 Plan and brief updated: `CAMPAIGN_GROWTH_PLAN.md` sections 3 to 5, `BRIEF_JOINED2_GROWTH.md`.
+
+### Campaign shape approved; retaking a lost site costs more Heat; long campaign wanted (designer, 2026-12-25)
+
+- "Go ahead, run the balance pass once it's built." The shape and its defaults (entry above) are approved for the build.
+- "I want the campaign long." Streets are not shortened and netruns are not cut to save time.
+- Retaking a captured site is a tier 1 netrun but costs more Heat, "so it's not like a free level". Number taken: 12, more than a tier 3 (10); the balance may move it, but it stays the dearest.
