@@ -71,6 +71,7 @@ const RAID_EDITS = [
   ["if (k === 'over') { begin(camp.seed + 1); return; }", "if (k === 'over') return;"],
   ["const crew = '<div class=\"note\">Crew: '", "const crew = env.leftSay(s) + '<div class=\"note\">Crew: '"],
   ["{ const q = window.location && window.location.search ? new URLSearchParams(window.location.search) : null; begin(q && parseInt(q.get('seed'), 10) || 1, q && q.get('last') ? 'last' : q && q.get('raid') === '3'); }", ""],
+  ["(i ? 'THEN HERE' : 'RAID ' + (camp.raid + 1) + ' COMES HERE') : 'RAID ' + (camp.raid + 1) +", "(i ? 'THEN HERE' : env.raidName() + ' COMES HERE') : env.raidName() +"],
   ["window.addEventListener('resize', () => frame());", "window.addEventListener('resize', () => { if (camp) frame(); });"]
 ];
 const pack = t => zlib.gzipSync(t, { level: 9 }), GZ = 'goldens.gz';
