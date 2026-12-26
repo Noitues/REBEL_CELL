@@ -1,4 +1,4 @@
-# The joined campaign (J2.2)
+# The joined campaign (J2.3)
 
 A campaign map you choose netruns on freely, Heat that draws raids, and the corp HQ at the end. A netrun is a street of Campaign B with the four-wedge fight on every fighting step; a raid is Slow Burn 13. Whole and error free, **not balanced**: nothing here is tuned, every new lever is neutral.
 
@@ -8,19 +8,19 @@ Open `index.html` (no server needed). `?seed=3` starts campaign 3, `&jump=raid2`
 
 1. An upgrade for the raids, then your HQ.
 2. **The map:** every district beside your ground is a netrun. Tier 1 is open from the start, tier 2 after 2 won of tier 1, tier 3 and the corp HQ after 3 won of tier 2. The map names what each one pays, its Heat, and the raid it draws, with their way.
-3. **Won:** the ground, a level to give, cards and implants for who ran, credits for the cell. Tier 2 and 3 also pay a raid upgrade (one of three), tier 3 also takes one ability from AUTOCLAVE for good. **Lost:** who ran is gone with level, deck and implants.
+3. **Won:** the ground, a level to give, cards and implants for who ran, credits for the cell. Tier 2 and 3 also pay a raid upgrade (one of three), tier 3 also takes one ability from the boss of the corp HQ for good. **Lost:** who ran is gone with level, deck and implants.
 4. **Heat** rises by 7, 8 or 10 a netrun, won or lost, 12 for a site you had and lost. The netrun that takes it over 25, 50, 75 or 100 draws that raid; past 100 every netrun draws one.
 5. **A level** is a choice of three. Level 2: a signature. Levels 3 to 5: a major and two minors. A signature or a major counts on the street and has a **raid line**: it works on the ground its owner is posted at, and in the DMZ beside it, or for the whole cell.
 6. **/root** has five wedges. Five firsts bring a sticker each (one of three). Every fifth of its health the HQ loses cracks a wedge; its sticker does nothing until the HQ is healed.
 7. **Between raids** credits repair the HQ (+5%) and hire people, dearer each time.
-8. **The corp HQ:** win it and the campaign is won. Lost: who ran is lost, and a raid comes at the present Heat. No limit on tries.
+8. **The corp HQ** holds one of five bosses. The seed draws it, the map names it and its five abilities from the first day. Win it and the campaign is won. Lost: who ran is lost, and a raid comes at the present Heat. No limit on tries.
 9. Lost: the HQ is gone, or nobody is left.
 
 ## Enemies
 
-20 new ones in J2.2, 37 in all: six normal enemies a tier, nine elites, nine racks and AUTOCLAVE (and a training wheel). Each new one has one rule. Its line is on the fight screen, on the street map when you point at a step, and large in the middle of the wheel the first time it is met. What it does next is drawn at the rim, and the forecast has the rule in it.
+20 new ones in J2.2, 37 in all but the four new bosses (next chapter): six normal enemies a tier, nine elites, nine racks and AUTOCLAVE (and a training wheel). Each new one has one rule. Its line is on the fight screen, on the street map when you point at a step, and large in the middle of the wheel the first time it is met. What it does next is drawn at the rim, and the forecast has the rule in it.
 
-**Who is met where** (`foesOf` in `street.js`, settled when the street is entered). No way through a street has the same enemy twice. The ones fought least in this campaign come first, equal ones by the seed. On one street in four an enemy of a lower tier turns up too, with the levers of the street's tier. No rack comes again before every other was fought. The rack at the end of the street that can open the corp HQ (the third tier 2 win) is the one that teaches the boss, ISOLATION UNIT for AUTOCLAVE; `TEACH` names the ones of the four bosses to come. Over 200 campaigns of 12 netruns (5, 4, 3 of tier 1, 2, 3; random ways) nobody is fought more than 3.6 times on average, 5 at most (`node bal.js meet --deals 200`).
+**Who is met where** (`foesOf` in `street.js`, settled when the street is entered). No way through a street has the same enemy twice. The ones fought least in this campaign come first, equal ones by the seed. On one street in four an enemy of a lower tier turns up too, with the levers of the street's tier. No rack comes again before every other was fought. The rack at the end of the street that can open the corp HQ (the third tier 2 win) is the one that teaches the boss (`TEACH`): ISOLATION UNIT for AUTOCLAVE, CULTURE TANK for THE BLOOM, OVERFLOW WARD for TRIAGE, CONSENT DESK for INFORMED CONSENT, GENE VAULT for HELIX. Over 200 campaigns of 12 netruns (5, 4, 3 of tier 1, 2, 3; random ways) nobody is fought more than 3.6 times on average, 5 at most (`node bal.js meet --deals 200`).
 
 **Every enemy alone** (`node bal.js enemies --deals 30`): 120 fights a bot, 30 a class, against the reference deck of its tier; elites and racks with that of tier 2; full health, two of the crew at home. "tier" is a number for normal enemies.
 
@@ -66,8 +66,58 @@ Open `index.html` (no server needed). `?seed=3` starts campaign 3, `&jump=raid2`
 
 - Every class beats every enemy. Weakest: SAPPER against AUTOCLAVE (17%).
 - Two old ones play like INTAKE DAEMON (within half a turn, half a health, one and a half cards): SEPSIS CLUSTER and PREVENTATIVE CARE. None of the new ones does.
-- The longest fight with a new enemy took 12 turns (PILL DISPENSER, simple bot). Against AUTOCLAVE 3 of 240 fights were not over after 60 turns.
+- The longest fight with a new enemy took 12 turns (PILL DISPENSER, simple bot). This table is from J2.2; then 3 of 240 fights against AUTOCLAVE were not over after 60 turns, now all are (next chapter).
 - The strong bot loses hardly any health to anybody but AUTOCLAVE: these enemies differ in how they are played, not in how dangerous they are. That is for the tuning to come.
+
+## The five bosses
+
+`bossOf` in `joined.js`: the seed of the city modulo five. All five share one frame: three phases by what is left of the corp, five abilities (each tier 3 site won switches one off for good), a fixed script, a forecast that has every rule in it, your last wedge never taken by a rule, a wedge taken by a rule costs 1 health like any other. The side of the fight lists the abilities: ON, OFF (site held), LIFTED (INFORMED CONSENT). `BOSS` in `growth.js` has one lever for the health of all bosses and one for their damage, both 0.
+
+- **AUTOCLAVE** (seals your wedges): unchanged but for turn 40.
+- **THE BLOOM**: its wedges are one mass with one health. It divides (buds in your ground, small and weak), consumes (takes a wedge you do not hold with enough health and block, and heals), rests (does nothing, takes double damage). In phase 3 buds blow up if left.
+- **TRIAGE**: the wheel is nearly all yours. Patients land on your wedges, shown up to two turns ahead. TURN AWAY, a card for this fight only, stops one and hurts the corp HQ; if nobody lands at all, twice as much. The corp HQ has a health of its own: at 0 you have won. From phase 2 patients spread virus.
+- **INFORMED CONSENT**: six conditions lie on you from turn 1. Three times it offers to lift one; every one you accept is a wedge billed at the end, which dies last.
+- **HELIX**: wedges straight across are a pair, ATTACK fits STATUS, HEAL fits DEFEND. A fitting pair of one side acts stronger, yours too. More needles from phase 2, MUTATE cards change a letter for the rest of the fight, from phase 3 it rewrites letters, shown a turn ahead. While it has no fitting pair it takes double damage.
+
+**Every boss fight ends.** Some AUTOCLAVE fights did not, because enrage only makes attacks and statuses stronger: when the corp was down to DEFEND and HEAL wedges, or its attackers mostly sealed, nobody could finish the other. The fix (`LATE`), for all five: from turn 40 on every turn costs 1 health, past shields. The fight says so from turn 1. No recorded old fight changed.
+
+**Strength** (`node bal.js bosses`): each boss alone against the reference decks, 30 fights a class and bot, another choice of abilities off for every seed.
+
+| boss | abilities off | strong: won | by class: GUNNER / SAPPER / HACKER / FIXER | turns | health lost | longest | simple: won | turns | health lost | longest |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| AUTOCLAVE | 0 | 38% | 63 / 17 / 30 / 43 | 28.1 | 7.7 | 51 | 7% | 10.3 | 3.2 | 52 |
+| AUTOCLAVE | 3 | 83% | 97 / 73 / 83 / 77 | 13.5 | 2.8 | 48 | 23% | 9.2 | 2.9 | 49 |
+| AUTOCLAVE | 5 | 99% | 100 / 97 / 100 / 100 | 7.3 | 1.0 | 26 | 28% | 5.9 | 2.0 | 14 |
+| THE BLOOM | 0 | 47% | 77 / 60 / 27 / 23 | 8.2 | 4.1 | 14 | 19% | 6.6 | 3.0 | 12 |
+| THE BLOOM | 3 | 78% | 77 / 77 / 87 / 70 | 6.3 | 1.3 | 11 | 53% | 6.9 | 2.7 | 13 |
+| THE BLOOM | 5 | 96% | 97 / 100 / 100 / 87 | 5.7 | 0.9 | 11 | 83% | 6.8 | 2.1 | 10 |
+| TRIAGE | 0 | 37% | 23 / 40 / 30 / 53 | 13.3 | 11.4 | 18 | 11% | 12.6 | 11.5 | 18 |
+| TRIAGE | 3 | 87% | 87 / 87 / 83 / 90 | 14.2 | 5.6 | 20 | 70% | 12.9 | 6.3 | 16 |
+| TRIAGE | 5 | 100% | 100 / 100 / 100 / 100 | 13.1 | 0.6 | 16 | 100% | 13.3 | 0.7 | 16 |
+| INFORMED CONSENT | 0 | 34% | 7 / 37 / 50 / 43 | 10.0 | 3.9 | 16 | 4% | 7.6 | 3.5 | 20 |
+| INFORMED CONSENT | 3 | 93% | 87 / 100 / 97 / 87 | 7.9 | 0.7 | 17 | 67% | 9.1 | 2.1 | 16 |
+| INFORMED CONSENT | 5 | 100% | 100 / 100 / 100 / 100 | 5.2 | 0.0 | 7 | 98% | 7.2 | 0.1 | 13 |
+| HELIX | 0 | 43% | 50 / 60 / 47 / 17 | 4.4 | 3.4 | 10 | 5% | 2.3 | 1.4 | 8 |
+| HELIX | 3 | 74% | 77 / 83 / 77 / 60 | 4.7 | 2.2 | 10 | 18% | 3.6 | 2.6 | 8 |
+| HELIX | 5 | 93% | 90 / 100 / 93 / 87 | 4.8 | 1.6 | 8 | 24% | 4.7 | 4.0 | 8 |
+
+- Each boss is within 10 points of AUTOCLAVE for the strong bot in each row. Every class beats every boss with 3 off, at least 60 in 100. Weakest with none off: GUNNER against INFORMED CONSENT (7%), SAPPER against AUTOCLAVE (17%), FIXER against HELIX (17%) and THE BLOOM (23%), GUNNER against TRIAGE (23%).
+- AUTOCLAVE is the slow one (28 turns with none off), HELIX the fast one (4 to 5, and a weak player can be gone in 2 or 3). Three in four fights it wins, it wins in phase 1, before its first pair is broken; from phase 3 on it never won. With 3 off a MUTATE card was played in 34 of 60 fights.
+- The simple bot does far better against THE BLOOM, TRIAGE and INFORMED CONSENT than against AUTOCLAVE once abilities are off (53 to 70% against 23% with 3 off); HELIX is as hard for it as AUTOCLAVE.
+- **Taking an offer of INFORMED CONSENT** was the better line for 9 of 12 decks with none off (in 64 of 180 single fights better than refusing all) and for 8 of 12 with 3 off (42 of 180).
+- **The size of the deck.** A strong bot comes to the corp HQ with about 60 cards, the reference decks have 16. With 40 plain cards more and 2 abilities off, 36 fights each: AUTOCLAVE 33 to 13 wins, THE BLOOM 22 to 13, TRIAGE 22 to 12, INFORMED CONSENT 27 to 17, HELIX 22 to 18. Before call 35 TRIAGE went from 23 to 0.
+
+**Whole campaigns**, seeds 1 to 40, 8 with each boss, quick raid bot:
+
+| boss | strong netrun bot: campaigns won | tries at the corp HQ won | simple bot: campaigns won | tries at the corp HQ won |
+| --- | --- | --- | --- | --- |
+| AUTOCLAVE | 8 of 8 | 8 of 8 | 5 of 8 | 5 of 5 |
+| THE BLOOM | 8 of 8 | 8 of 8 | 3 of 8 | 3 of 3 |
+| TRIAGE | 8 of 8 | 8 of 11 | 3 of 8 | 3 of 15 |
+| INFORMED CONSENT | 8 of 8 | 8 of 8 | 3 of 8 | 3 of 9 |
+| HELIX | 8 of 8 | 8 of 8 | 4 of 8 | 4 of 4 |
+
+No crash, no dead end, all 80 replayed the same from the save. A try is the whole street before the boss. What people find on the way flattens four of the five; TRIAGE stands out, because its health falls only by TURN AWAY and a strong deck does not shorten it.
 
 ## Files
 
@@ -77,6 +127,7 @@ Open `index.html` (no server needed). `?seed=3` starts campaign 3, `&jump=raid2`
 | `joined.js` | the shape of the campaign, the moves, the save |
 | `raid_rules.js` | the raid rules, begun as those of Slow Burn 13, with the raid lines in them; without talents and stickers every raid is equal to version 13 (`check.js raids`). `raid_bot.js`: its bot, the same moves in about 60% of the time |
 | `fw_rules.js` | the 20 new enemies and their rules, one entry a rule. `make_net.js` puts it into `fw.js` |
+| `fw_bosses.js` | the four new bosses, numbers, words and rules, the same way; and `LATE` |
 | `street.js` | the netrun: crew, levels, street, the seam to a fight, rewards, MAINFRAME, finds. Its own numbers are in `RULES` |
 | `hq_ui.js` | the HQ: map, Heat, wheels, /root, repair, recruit; the sticker screen |
 | `net_ui.js`, `joined_page.js`, `index.html` | the other screens |
@@ -84,8 +135,9 @@ Open `index.html` (no server needed). `?seed=3` starts campaign 3, `&jump=raid2`
 | `node_api.js`, `log.js` | the whole campaign without a page; the game log |
 | `bot.js`, `worth.json`, `camp_bot.js` | the netrun bots; the bot between raids: levels, stickers, repairs, which netrun, who runs |
 | `check_foes.js`, `goldens_new.json` | the tests of the new enemies and 80 recorded fights with them; `node check_foes.js record` writes them again after a wanted change |
+| `check_bosses.js`, `goldens_boss.json` | the tests of the bosses: every phase, every ability on and off, forecast equal to result, the cases of the calls below, 32 recorded fights; `node check_bosses.js record` |
 | `check.js` | the tests, about two minutes on four processes; `node check.js shape` plays one part |
-| `bal.js` | `campaigns`, `raids` (raids alone), `streets` (streets alone), `enemies` (every enemy alone), `meet` (how often each is met), `runner`, `table file.json` |
+| `bal.js` | `campaigns`, `raids` (raids alone), `streets` (streets alone), `enemies` (every enemy alone), `bosses` (the bosses with abilities off; `--offers never` or `always` for INFORMED CONSENT), `meet` (how often each is met), `runner`, `table file.json` |
 
 A save is the seed and the moves, played again when loaded. A save of another build is not loaded.
 
@@ -127,7 +179,7 @@ With the enemies of J2.2, seeds 1-12:
 
 For the strong bot nothing changed. The simple one no longer wins every tier 3 netrun (14 of 14 before), so difficulty runs backwards less than it did.
 
-The tables below are those of J2.1, with the 16 enemies of then.
+This table is from before the four new bosses; for those see The five bosses. The tables below are those of J2.1, with the 16 enemies of then.
 
 The bot between raids, the careful raid bot, the strong netrun bot.
 
@@ -277,3 +329,17 @@ J2.2, the new enemies:
 30. **IRON LUNG** halves rounded up, per hit, after block.
 31. **A tier 1 street can hold seven normal fights** on one way, and tier 1 has six normal enemies: the seventh is then one of tier 2.
 32. **Two names are close to old ones:** the enemy BLOOD BANK and the implant BLOOD BANK, TRANSFUSION LINE and the talent TRANSFUSION.
+
+J2.3, the bosses. Where a rule is not the one of `HQ_BOSSES.md`, the reason is given.
+
+33. **All:** the turn 40 rule is new. The phases of THE BLOOM and TRIAGE come at two thirds and one third of their health; INFORMED CONSENT's at 6 and 3 corp wedges left, HELIX's at 7 and 5. The names of the abilities are mine.
+34. **THE BLOOM:** one health for the whole mass (the first prototype had one for each wedge). It also reaches from its buds, else its own buds walled it in and it hardly ever consumed. Holding takes 8, 10, 12 health and block by phase, without more for each bud, so the number can be read off the rim. A consumed wedge costs 1 health, like every other lost wedge. Resting doubles the damage (old: half as much again) and it does nothing, or nobody waited for it. When the mass is dead its buds are too. What takes a wedge outright (EXECUTE, MASTER KEY) takes that wedge only and leaves the health of the mass alone.
+35. **TRIAGE:** the cards are shuffled into the deck as decided, but **a new hand without a TURN AWAY gets the next one out of the deck on top**. Six cards in the 60 a runner brings were hardly ever drawn, and the boss was lost to in 10 of 18 tries: the better the street went, the worse the odds. The card is called TURN AWAY because a card TRIAGE exists.
+36. **TRIAGE, landing:** costs 1 health. Block on the wedge comes off the patient's health; enough block and nobody lands (no damage to the corp HQ for that, but the turn can count as nobody landed). One landing on a corp wedge adds its health to it. SEALED IN is 8 block, not a seal, so it can be played against. One sent back comes again two turns later (old: one), to be seen in time. In phase 3 only one turn ahead is shown.
+37. **INFORMED CONSENT:** RESTRAINT makes your wedges under a needle act once less; the design's hold on moving the wheel has nothing to hold here, this deck hardly moves it. An offer comes every second turn from phase 2 on and is declined by SEND IT. The bill takes your weakest wedges, 6 health each, without a cost in health, and nothing of yours reaches them while others stand. RINSE washes every turn. Each accepted offer also brings enrage a turn sooner.
+38. **HELIX, the start:** all six pairs fit, but two of them are yours (ATTACK with STATUS): with all six the corp's you would have no ground to begin on.
+39. **HELIX, the bond:** ATTACK +1, HEAL and DEFEND +2, for both sides; STRONG BONDS and THIRD BOND add 5 each on its side only, 10 in phase 2 and 20 in phase 3. The bonus grows because a boss of pairs gets weaker with each one broken; with the same bonus all the way nobody ever lost to it after the first. Enrage from turn 6 is there for the same reason. A STATUS wedge in a pair carries VIRUS by itself, yours too.
+40. **HELIX, the cards:** three MUTATE cards at each new phase, a different set. One comes to hand with the next turn and the others go to the discard pile (design: all of them there): fights are over before the pile is shuffled again, and nobody ever saw one. A card is used up. A mode card (TURRET MODE and the like) changes what a wedge does this turn, not its letter.
+41. **HELIX, rewriting:** its own misfits first; with none to mend, a letter of one of your fitting pairs. It fails if one end has changed hands by then. Double damage is settled at each hit, so breaking its last pair counts at once.
+42. **HELIX, needles:** one more at phase 2 and then every second turn (every turn with FAST SPLICING), three at most.
+43. **Boss cards** are in the deck for that fight only; they are never offered or kept.

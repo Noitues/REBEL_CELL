@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Checks of the joined campaign J2.2: node check.js [part ...]. The parts run side by side, at most 4 processes.
+// Checks of the joined campaign J2.3: node check.js [part ...]. The parts run side by side, at most 4 processes.
 'use strict';
 const fs = require('fs'), path = require('path'), { fork } = require('child_process'), SIM = path.join(__dirname, '../raid_mock_slowburn13/sim.js'), BAL = path.join(__dirname, '../raid_mock_slowburn13/bal.js');
 let bad = 0, n = 0; const ok = (v, t) => { n++; if (!v) { bad++; console.log('  FAILED ' + t); } }, same = (a, b, t) => ok(a === b, t + ' (' + String(a).slice(0, 80) + ' / ' + String(b).slice(0, 80) + ')'), js = v => JSON.stringify(v);
@@ -116,7 +116,7 @@ const PARTS = {
   },
   /** The shape: what every city offers, tiers and Heat, unlocks, what is lost and won again, the boss, and that a campaign can always go on. */
   shape() {
-    const K = kit(), { G, S, N } = K, GR = G.GR, C9 = GR.CITY; let other = 0; for (let seed = 1; seed <= 120; seed++) { const q = G.cityOf(seed), n = [1, 2, 3].map(t => Object.values(q.tier).filter(x => x === t).length); ok(n[0] >= C9.T1 && n[1] >= C9.T2 && n[2] === C9.T3, 'city ' + seed + ': ' + n.join()); same(Object.values(q.off).sort().join(), N.FW.BOSS.autoclave.abilities.slice().sort().join(), 'each tier 3 district switches one thing off'); if (q.seed !== seed) other++; } console.log('  ' + other + ' of 120 cities drawn again');
+    const K = kit(), { G, S, N } = K, GR = G.GR, C9 = GR.CITY; let other = 0; const met = {}; for (let seed = 1; seed <= 120; seed++) { const q = G.cityOf(seed), n = [1, 2, 3].map(t => Object.values(q.tier).filter(x => x === t).length); ok(n[0] >= C9.T1 && n[1] >= C9.T2 && n[2] === C9.T3, 'city ' + seed + ': ' + n.join()); met[q.boss] = 1; same(Object.values(q.off).sort().join(), N.FW.BOSS[q.boss].abilities.slice().sort().join(), 'each tier 3 district switches one thing off'); if (q.seed !== seed) other++; } same(Object.keys(met).sort().join(), N.BOSSES.slice().sort().join(), 'every boss is drawn'); console.log('  ' + other + ' of 120 cities drawn again');
     let retakes = 0, none = 0, draws = 0, late = 0; const mix = {}; for (let seed = 1; seed <= 12; seed++) {
       const j = G.begin(seed), c = j.c; let g = 0; if (seed % 4 === 0) j.heat = 100; const soft = { see: s => { if (seed % 4 === 0) s.result.cost = Math.min(50, s.result.cost); } }; while (G.phase() !== 'end' && g++ < 200 && j.raids < 6) {
         if (c.hq < 60) c.hq = 100; if (G.phase() !== 'map' || G.game.C.crew.some(o => !G.levelOf(o.cs).no)) { if (!raidStep(K, 'plain', null, soft)) G.move('skip'); continue; }
@@ -217,7 +217,7 @@ const PARTS = {
     same(st().phase, 'end', 'played to the end without a page'); const h = A.Game.load(g.save()); same(h.digest(), g.digest(), 'and again from its save'); const t = require('./log.js').tell(g.G, g.save()); ok(t.length > 10 && !t.some(x => /undefined|NaN/.test(x)), 'the log can be told');
   }
 };
-Object.assign(PARTS, require('./check_foes.js')(ok, same));
+Object.assign(PARTS, require('./check_foes.js')(ok, same), require('./check_bosses.js')(ok, same));
 module.exports = { raidStep, kit, alone, lose };
 if (require.main === module) {
   const a = process.argv.slice(2); if (a[0] === 'part') { Promise.resolve(PARTS[a[1]]()).then(() => { process.send({ n, bad }); process.disconnect(); }); }

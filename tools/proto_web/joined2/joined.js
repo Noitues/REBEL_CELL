@@ -2,7 +2,7 @@
 // What a campaign grows by is in growth.js (GR). Pure rules, no page: joined(S, N, GR) -> {begin, replay, digest, ...}. The same seed and moves give the same campaign, so seed + moves is the whole save.
 'use strict';
 (function (root) {
-  const BUILD = 'J2.2', STAY = 0.1 /* staying behind burns this share of the evidence a raid began with, in every raid (designer 2026-12-25) */, MOVES = ['guard', 'post', 'block', 'trap', 'undo', 'start', 'step', 'fire', 'spring', 'settle', 'drive', 'rearm', 'twin', 'wire', 'gate', 'rewire', 'sacrifice', 'stay'], WHOLE = ['closeRaid', 'pick', 'leave'], OWN = ['run', 'hq', 'back', 'runner', 'net', 'skip', 'on', 'level', 'stick', 'shift', 'repair', 'recruit'];
+  const BUILD = 'J2.3', STAY = 0.1 /* staying behind burns this share of the evidence a raid began with, in every raid (designer 2026-12-25) */, MOVES = ['guard', 'post', 'block', 'trap', 'undo', 'start', 'step', 'fire', 'spring', 'settle', 'drive', 'rearm', 'twin', 'wire', 'gate', 'rewire', 'sacrifice', 'stay'], WHOLE = ['closeRaid', 'pick', 'leave'], OWN = ['run', 'hq', 'back', 'runner', 'net', 'skip', 'on', 'level', 'stick', 'shift', 'repair', 'recruit'];
   const errOf = r => typeof r === 'string' ? r : r && r.err || '', NOT = 'Not now.', POOR = 'Not enough credits.';
 
   function joined(S, N, GR) {
@@ -12,13 +12,15 @@
     const world = () => W.worldOf(J.c.seed), cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
     // ---- the city: which district is of which tier ----
-    const CITIES = new Map(), ABILITIES = () => N.FW.BOSS.autoclave.abilities;
+    const CITIES = new Map(), bossOf = seed => N.BOSSES[(seed % N.BOSSES.length + N.BOSSES.length) % N.BOSSES.length];
+    /** The boss of this campaign: {id, nm, say, abilities, names, lines}. */
+    const boss = () => { const id = J.city.boss, E = N.FW.ENEMIES[id]; return Object.assign({ id, nm: E.nm, say: E.say }, N.FW.BOSS[id]); };
     /** The tiers of a city: {district: 1 to 3}, {district of tier 3: what of the boss it switches off}; null when it does not offer enough. By the way to your HQ, with some luck: the farthest are tier 3. Your first sites and districts too small for a netrun have none. */
     function tiersOf(seed) {
       const w = W.worldOf(seed), C = GR.CITY, r = W.rng(seed * 151 + 9), d = W.far(S.CITY.adj, w.districts[w.home].site), l = w.districts.filter(q => q.i !== w.home && !w.start.includes(q.i) && q.size >= C.SIZE).map(q => ({ i: q.i, v: d[q.site] + r() * C.JITTER })).sort((a, b) => a.v - b.v || a.i - b.i), n = l.length - C.T3; if (n < C.T1 + C.T2) return null;
       const one = Math.max(C.T1, Math.min(n - C.T2, Math.round(n / 2))), tier = {}, off = {}; l.forEach((q, k) => { tier[q.i] = k < one ? 1 : k < n ? 2 : 3; });
       const get = (most, had) => { const own = had.slice(); for (let i = 0; i < own.length; i++) w.districts[own[i]].next.forEach(x => { if (tier[x] <= most && !own.includes(x)) own.push(x); }); return own; }, a = get(1, [w.home].concat(w.start)), b = get(2, a), z = get(3, b), count = (o, t) => o.filter(x => tier[x] === t).length; if (count(a, 1) < C.REACH1 || count(b, 2) < C.REACH2 || count(z, 3) < C.T3) return null;
-      W.deal(ABILITIES(), ABILITIES().length, r).forEach((k, i) => { const q = l.filter(x => tier[x.i] === 3)[i]; if (q) off[q.i] = k; }); return { seed, tier, off };
+      const boss = bossOf(seed), abilities = N.FW.BOSS[boss].abilities; W.deal(abilities, abilities.length, r).forEach((k, i) => { const q = l.filter(x => tier[x.i] === 3)[i]; if (q) off[q.i] = k; }); return { seed, tier, off, boss };
     }
     /** The city of a campaign: the first from its seed on that offers enough. */
     function cityOf(seed) { if (CITIES.has(seed)) return CITIES.get(seed); let q = null; for (let k = 0; k < GR.CITY.TRIES && !q; k++) q = tiersOf(seed + k * GR.CITY.STEP); if (!q) throw new Error('no city offers enough: seed ' + seed); CITIES.set(seed, q); return q; }
@@ -151,7 +153,7 @@
       const q = c.runs[i], heat = heatOf(q), kind = drawsOf(q), say = [], name = 'NETRUN ' + (J.nets.length + 1); J.nets.push({ tier: q.tier, retake: q.retake, sign, won, layer, d: q.d, kind: q.kind, heat, raid: kind !== null }); J.tried[q.d] = (J.tried[q.d] || 0) + 1; J.heat += heat; J.cool = false; if (kind !== null) J.due = { kind, hard: hardOf(q, kind) };
       if (won) {
         const g = W.after(world(), c.held, c.open, q.d), t = q.tier; c.held = g.held; c.open = g.open; J.levels += GR.LEVELS_WON; J.gained += GR.LEVELS_WON; J.pays += GR.UPGRADES[t]; if (!q.retake) J.won[t]++; q.wins.forEach(d => { if (!J.had.includes(d)) J.had.push(d); }); if (q.recruit && c.crew.length < crewMax()) joins(q.recruit); sync();
-        say.push(sign + ' is back.', 'You hold the ' + siteName(q.d) + '.', 'New: 1 level to give.'); if (q.recruit) say.push('New in the crew: ' + q.recruit.sign + ' (' + q.recruit.kind + ').'); if (q.ability) { J.off.push(q.ability); say.push('AUTOCLAVE loses ' + N.FW.BOSS.autoclave.names[q.ability] + ' for good.'); }
+        say.push(sign + ' is back.', 'You hold the ' + siteName(q.d) + '.', 'New: 1 level to give.'); if (q.recruit) say.push('New in the crew: ' + q.recruit.sign + ' (' + q.recruit.kind + ').'); if (q.ability) { J.off.push(q.ability); say.push(boss().nm + ' loses ' + boss().names[q.ability] + ' for good.'); }
         if (!q.retake && t === 1 && J.won[1] === GR.OPEN2) say.push('Tier 2 netruns are open.'); if (!q.retake && t === 2 && J.won[2] === GR.OPEN3) say.push('Tier 3 netruns and the corp HQ are open.'); earned('first'); if (J.won[2] >= 3) earned('tier2'); if (J.won[3] >= 1) earned('tier3');
       } else { c.crew = c.crew.filter(x => x.sign !== sign); sync(); say.push(sign + ' is lost.', 'No new ground.'); if (!c.crew.length) { J.end = { won: false, why: 'nobody', sign }; return; } }
       say.push(heat ? 'Heat ' + J.heat + ', ' + heat + ' more.' : 'GHOST PROTOCOL: no Heat.'); if (J.due) say.push('That draws a raid.'); c.phase = 'wait'; J.hand = { won, sign, net: name, say };
@@ -178,7 +180,7 @@
     /** jump: false, 'raid2' (the map after two raids) or 'last' (the corp HQ is open, one tier 3 netrun won): as if everything before was played, settled by the seed. */
     function begin(seed, jump) {
       const city = cityOf(seed), c = plain.newCampaign(city.seed, null); c.shape = { choice: 0, builds: 0, scorch: false }; c.base = null; c.next = -1;
-      J = { seed, jump: jump || false, city, c, C: N.cell(city.seed, c.crew), heat: 0, cool: false, won: { 1: 0, 2: 0, 3: 0 }, had: c.held.slice(), off: [], shut: [], tried: {}, levels: 0, gained: 0, spent: 0, free: {}, root: Array(GR.WEDGES).fill(null), got: [], earn: [], repairs: 0, recruits: 0, paid: 0, earnt: 0, purse: 0, pays: 0, netPick: true, due: null, raids: 0, late: 0, extra: 0, after: false, runner: null, pend: null, who: null, hand: null, end: null, nets: [], tries: 0, moves: [], ways: {}, now: () => Date.now(), t0: Date.now(), told: null };
+      J = { seed, jump: jump || false, city, c, C: N.cell(city.seed, c.crew, city.boss), heat: 0, cool: false, won: { 1: 0, 2: 0, 3: 0 }, had: c.held.slice(), off: [], shut: [], tried: {}, levels: 0, gained: 0, spent: 0, free: {}, root: Array(GR.WEDGES).fill(null), got: [], earn: [], repairs: 0, recruits: 0, paid: 0, earnt: 0, purse: 0, pays: 0, netPick: true, due: null, raids: 0, late: 0, extra: 0, after: false, runner: null, pend: null, who: null, hand: null, end: null, nets: [], tries: 0, moves: [], ways: {}, now: () => Date.now(), t0: Date.now(), told: null };
       c.next = aim(c.held); after(); if (jump) hurry(jump); return J;
     }
     /** Everything up to a place in the campaign, not played but settled by the seed: netruns won, raids that leave a little, levels and stickers given out. */
@@ -196,7 +198,7 @@
     /** What is the same after the same moves: of the raids alone, and of everything. */
     const digestRaid = c => N.hash([c.raid, c.hq, c.held, c.open, c.crew, c.power, c.gone, c.lasting, c.standing, c.results, c.phase, c.offer, c.next, c.start, c.runs.map(q => [q.d, q.tier, q.retake, q.recruit]), c.s && [c.s.t, c.s.round, c.s.ev, c.s.steps, c.s.phase, c.s.who, c.s.blocks, c.s.traps, c.s.gifts, c.s.lines, c.s.units.map(u => [u.id, u.n, u.kind]), c.s.crew, c.s.left]]);
     const digest = () => N.hash([digestRaid(J.c), N.digest(J.C), phase(), J.heat, J.cool, J.won, J.had, J.off, J.levels, J.spent, J.free, J.root, J.got, J.earn, J.repairs, J.recruits, J.pays, J.due, J.raids, J.late, J.extra, J.pend, J.hand, J.end, J.nets, J.tries]);
-    return { BUILD, STAY, GR, leftFor, MOVES, WHOLE, OWN, S, N, plain, begin, replay, move, phase, where, raidName, isLast, target, street, lastStreet, saved, digest, digestRaid, sync, siteName, cap, cityOf, tiersOf, cracked, has, crewMax, stickers, levelOf, candidate, repairPrice, recruitPrice, noRepair, noRecruit, heatOf, drawsOf, hardOf, crossed, hqOpen, openTier, bossOff, ahead, streets, leak, talents, cell, after, toMap, get game() { return J; }, set game(j) { J = j; } };
+    return { BUILD, STAY, GR, leftFor, MOVES, WHOLE, OWN, S, N, plain, begin, replay, move, phase, where, raidName, isLast, target, street, lastStreet, saved, digest, digestRaid, sync, siteName, cap, cityOf, tiersOf, cracked, has, crewMax, stickers, levelOf, candidate, repairPrice, recruitPrice, noRepair, noRecruit, heatOf, drawsOf, hardOf, crossed, hqOpen, openTier, boss, bossOff, ahead, streets, leak, talents, cell, after, toMap, get game() { return J; }, set game(j) { J = j; } };
   }
   if (typeof module === 'object' && module.exports) module.exports = joined; else root.Joined = joined;
 })(typeof self !== 'undefined' ? self : this);
