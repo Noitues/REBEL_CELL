@@ -99,7 +99,7 @@
   note = window.JoinedLog.keep(G, t => { log8 = t; if ($('logged')) $('logged').textContent = t; });
   window.J2 = { G, N, S, R, F, U, H, look: q => { Object.assign(at, q); show(); }, act, net, move, begin, show, half: () => shown, save, raidRoot: raidHalf.root, netRoot: netHalf.root };
   const q = new URLSearchParams(window.location.search), had = window.J2_GAME || (q.get('seed') ? null : store.get()); let ok = false;
-  if (had && had.moves && (window.J2_GAME || had.build === G.BUILD)) try { const j = G.replay(had); j.told = told; ok = true; if (window.J2_GAME || !j.moves.length) take(j); else { resume = true; show(true); } } catch (e) { ok = false; /* a save of another build: start over */ }
+  if (had && had.moves && !G.tooOld(had)) try { const j = G.replay(had); j.told = told; ok = true; if (window.J2_GAME || !j.moves.length) take(j); else { resume = true; show(true); } } catch (e) { ok = false; /* a save of another build: start over */ }
   if (!ok && had && had.moves && had.moves.length) old = G.tooOld(had);
   if (!ok) begin(q.get('seed') || 1, q.get('jump') || false);
 })();

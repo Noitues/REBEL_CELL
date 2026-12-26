@@ -21,9 +21,9 @@
     LINE: { CQB: 1, SHRAPNEL: 2, W_WRECK: 1, RANGEFINDER: 2, W_DEADSHOT: 1, VETHANDS: 1, SWARMTAC: 1, STATIC: 2, W_GHOST: 1, W_FOREMAN: 2, OVERSEER: 1, HAGGLE: 3, QUICK: 1, SCOPE: 1, COMBO: 1, EXEC: 1, OVERRIDE: 1, PIERCE: 1, AP: 2, RESON: 1, RESON_US: 3, FORT: 1, HEAD: 3, HOLSTER: 1, PACK: 1, TRAINER: 1, MENDER: 2, BANK: 4 },
     // ---- the site lock and the help at the runner's back (J2.6) ----
     /** Heat for pulling somebody out of the site they are locked at. */
-    PULL_OUT: 5,
+    PULL_OUT: 8,
     /** What somebody who does not run does for the runner, by class and level 1 to 5: GUNNER damage, SAPPER a charge, HACKER JAM, FIXER block. TIMES: how often in a fight, by level. */
-    HELP: { GUNNER: [4, 6, 9, 12, 16], SAPPER: [6, 9, 13, 17, 22], HACKER: [2, 2, 3, 3, 4], FIXER: [4, 7, 10, 14, 18], TIMES: [1, 1, 1, 2, 2] },
+    HELP: { GUNNER: [4, 8, 12, 15, 18], SAPPER: [6, 11, 17, 21, 25], HACKER: [2, 3, 3, 4, 4], FIXER: [4, 9, 14, 18, 22], TIMES: [1, 2, 2, 2, 2] },
     // ---- the HQ between raids ----
     /** [price, more each time]; health one repair gives; health of the HQ behind each wedge of /root. */
     REPAIR: [15, 6], RECRUITING: [40, 25], HEAL: 5, WEDGES: 5, STICKERS: 3,
@@ -34,11 +34,11 @@
      * By tier of a netrun, 4 is the corp HQ. health: more health for every corp wedge; damage: more damage for every attack of the enemy; energy: more energy for you in the first turn of each fight; faster: turns the enemy speeds up earlier;
      * start: share of their health somebody starts the street with; heal: more health from everything that heals on the way; elite: the chance of an elite, in percent, null = as the street has it.
      */
-    STREET: { 1: { health: 3, damage: -1, energy: 1, faster: 0, start: 1, heal: 0, elite: null }, 2: { health: 10, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 3: { health: 24, damage: 1, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 4: { health: 22, damage: 2, energy: 0, faster: 0, start: 1, heal: 0, elite: null } },
+    STREET: { 1: { health: 3, damage: -1, energy: 1, faster: 0, start: 1, heal: 0, elite: null }, 2: { health: 10, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 3: { health: 14, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 4: { health: 8, damage: 1, energy: 0, faster: 0, start: 1, heal: 0, elite: null } },
     /** The boss of the corp HQ, all five alike: percent more health for everything of it, damage: more for each of its hits and for what its rule does. The numbers of tier 4 above are for the street before it only. */
-    BOSS: { health: 0, damage: 4 },
+    BOSS: { health: 0, damage: 2 },
     /** Single enemies, on top of the two above: {enemy: {health, damage, faster}}; for a boss health is percent, as above. */
-    FOE: { autoclave: { health: 860, damage: 4 }, bloom: { health: 900, damage: 1 }, triage: { health: 104, damage: -1, hit: 11, rush: 4, mass: 4 }, informed: { health: 1350, damage: 3 }, helix: { health: 880, damage: 2 }, nerve: { health: -2 }, transfusion: { health: -2, damage: -1 }, graft: { health: -2, damage: -1 }, pill: { health: -2 } },
+    FOE: { autoclave: { health: 172, damage: 1 }, bloom: { health: 180, damage: 0 }, triage: { health: 21, damage: -1, hit: 11, rush: 4, mass: 4 }, informed: { health: 270, damage: 1 }, helix: { health: 176, damage: 0 }, nerve: { health: -2 }, transfusion: { health: -2, damage: -1 }, graft: { health: -2, damage: -1 }, pill: { health: -2 } },
     /** By kind of raid, first to last: troopers more in every group, trucks and bikes more, evidence more. PRICE: on everything credits buy, on the street and at the HQ. */
     WAVE: { TROOPERS: [0, 1, 2, 1], SPECIALS: [0, 2, 2, 2], EVIDENCE: [4, 26, 42, 32] }, PRICE: 1
   };
