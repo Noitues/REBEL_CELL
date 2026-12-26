@@ -11,3 +11,4 @@ Decisions: default taken, logged as "OVERNIGHT default, designer to confirm" in 
 
 ## Log
 - Evening: J2.1 to J2.3 merged (30d976645), balance running.
+- 07:00: J2.4 merged (26 of 100), played by hand at the key moments, end screen bug fixed, link updated, three critics playing.

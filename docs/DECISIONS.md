@@ -21818,3 +21818,11 @@ Plan and brief updated: `CAMPAIGN_GROWTH_PLAN.md` sections 3 to 5, `BRIEF_JOINED
 
 ### 2026-12-25 · Overnight run of the raid design session approved ("Yes add them")
 - After balance, browser check and critics: ONE fix round for bugs, unclear text and confusing screens only, a recheck of the 25%, the link updated, a morning report with at most 7 questions. Rule changes and new content wait for the designer. Plan: `docs/handoff/OVERNIGHT_2026-12-25_raid.md`.
+
+### 2026-12-26 · Joined campaign J2.4: balanced to 26 of 100 campaigns for the strong pair
+- **Result on 100 fresh seeds:** strong netrun bot + careful raid bot win 26% (chance error about 9 points); won campaigns take 12.3 netruns and 3.1 raids. Simple bots: 0 of 40. Only enemies, evidence, repair and recruit prices changed; none of the designer's rules.
+- **Netruns lost by tier, strong bot:** 0.3 / 8 / 33%. HQ lost in raids at Heat 25/50/75/100: 0 / 12 / 32 / 75%. 81% of credits spent.
+- **Missed:** 58% of losses end one way (HQ gone at Heat 100, mostly after the strongest runner was lost); tier 1 costs the strong bot nothing; tier 2 is a cliff for a weak player (86% lost).
+- **For the morning sheet (rule questions, nothing changed):** one runner carries the campaign (won ones end with 26 to 31 implants and 60 to 90 cards on one person), and a cell hardly recovers from losing that person; bosses need about ten times their health because of it.
+- **Bug against a ruling, goes into the fix round:** with every district held, a failed corp HQ try draws no raid (ruled 2026-12-25: the boss can be tried again if the cell survives the raid after the failed try).
+- Played by hand in the browser at the key moments (netrun, levels, stickers, raid 1, boss, both endings); link updated. Seen for the fix round: health 30 on the street but 15 in the fight; no enemy rule on hover on the street map; FIELD MEDIC's text runs out of its card; "QUIET" at a needle is explained nowhere; the raid's list of posts is longer than the window; TRIAGE takes about 37 turns.
