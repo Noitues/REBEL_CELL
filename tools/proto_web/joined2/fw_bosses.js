@@ -83,7 +83,7 @@ RULE.bloom={pool:"MASS",
 
 /* ---- TRIAGE: the wheel is yours but for a few patients; the corp HQ has its health beside it (x.hp of x.top) and 0 of that wins. x.q = the patients on their way [wedge, the turn whose end they land, 1 if readmitted], x.to = the last turn planned, x.cur = the wedge the last one was sent to.
    x.away = the wedges a TURN AWAY was played on this turn; x.old = wedges with a patient who was here before. A new phase begins behind what is already on its way, so nothing shown ever changes. */
-Object.assign(ENEMIES,{triage:{nm:"TRIAGE",tier:"BOSS",hp:8,sig:"TOXIN",rule:"triage",hq:78,cards:6,hit:5,step:5,ahead:2,trickle:1,rush:3,every:3,quiet:1,mass:2,seal:8,virus:1,
+Object.assign(ENEMIES,{triage:{nm:"TRIAGE",tier:"BOSS",hp:8,sig:"TOXIN",rule:"triage",hq:97,cards:6,least:1,hit:5,step:5,ahead:2,trickle:1,rush:3,every:3,quiet:1,mass:2,seal:8,virus:1,
   say:"Its patients land on your wedges. TURN AWAY those on their way: that hurts the corp HQ, twice as much if nobody lands. Heal the wheel of the rest.",
   layout:"PA PD PH CA PS PA PA PD PH CS PA PA",spins:[1,2,-1,3,-2],opening:[[],[["N","AMP"]]],loop:[[["N","AMP"]],[["N","AMP"]],[["N","RANGE"]]],enrageFrom:10}});
 MORE.triage={abilities:["WAVE","CONTACT","SHORTAGE","SEALED","RETURN"],sites:{A3:"WAVE",B3:"CONTACT",C3:"SHORTAGE",D3:"SEALED",E3:"RETURN"},
@@ -101,6 +101,8 @@ RULE.triage={pool:"HQ",
   start(s,E){const x=s.x;x.ph=1;x.from=0;x.q=[];x.to=0;x.cur=0;x.away=[];x.old=[];x.hp=x.top=Math.round(E.hq*cHp(s)/E.hp);admit(s)},
   beaten:s=>s.x.hp<=0,
   deck:(s,d,E)=>d.concat(Array(E.cards-(can(s,"SHORTAGE")?1:0)).fill("TURNAWAY")),
+  /* a big deck must not bury them: fewer than E.least in a new hand, and the next ones come out of the draw pile, else the discard pile, on top of the hand */
+  hand(s,E=ENEMIES[s.eid]){let n=s.hand.filter(k=>k==="TURNAWAY").length;for(const [l,at] of [[s.draw,l=>l.lastIndexOf("TURNAWAY")],[s.discard,l=>l.indexOf("TURNAWAY")]])for(let i=at(l);n<E.least&&i>=0;i=at(l)){s.hand.push(...l.splice(i,1));n++}},
   can:(s,k,i)=>k==="TURNAWAY"&&!!s.w[i]&&!s.x.away.includes(i)&&due(s).some(q=>q[0]===i),
   card(s,k,np,at,E,i){if(k==="TURNAWAY")s.x.away.push(i)},
   turn(s){s.x.away=[];s.x.q=s.x.q.filter(q=>q[1]>=s.turn);admit(s)},
@@ -153,14 +155,14 @@ RULE.informed={
 };
 
 /* ---- HELIX: twelve wedges are six pairs, each wedge with the one straight across. A letter is what the wedge does: ATTACK fits STATUS, HEAL fits DEFEND. A fitting pair one side owns acts stronger, yours too; its STATUS wedges carry the boss's status by themselves. The letter is the wedge's own (w.t): a mode card for one turn changes the action, not the letter.
-   x.nd = the needles more than three, x.nx = the turn the next one comes, x.rw = the letters it rewrites when this turn ends [wedge, letter, whose it was], x.cur = where it looks first, x.gv = the MUTATE cards that come with the next hand (one of each phase; the others are in the discard pile). x.k: see xFelt. */
+   plus = what an ability adds, by phase. x.nd = the needles more than three, x.nx = the turn the next one comes, x.rw = the letters it rewrites when this turn ends [wedge, letter, whose it was], x.cur = where it looks first, x.gv = the MUTATE cards that come with the next hand (one of each phase; the others are in the discard pile). x.k: see xFelt. */
 const LETTER=["ATTACK","STATUS","HEAL","DEFEND"],FIT={ATTACK:"STATUS",STATUS:"ATTACK",HEAL:"DEFEND",DEFEND:"HEAL"};
-Object.assign(ENEMIES,{helix:{nm:"HELIX",tier:"BOSS",hp:25,sig:"VIRUS",rule:"helix",ph2:5,ph3:3,two:1,three:2,plus:5,slots:[2,6,10],gap:3,soon:2,muts:[["MUTA","MUTG","MUTC"],["MUTA","MUTT","MUTG"]],bare:2,
+Object.assign(ENEMIES,{helix:{nm:"HELIX",tier:"BOSS",hp:17,sig:"VIRUS",rule:"helix",ph2:7,ph3:5,two:1,three:2,plus:[5,10,20],slots:[2,6,10],gap:2,soon:1,muts:[["MUTA","MUTG","MUTC"],["MUTT","MUTA","MUTG"]],bare:2,
   say:"Wedges straight across pair up: ATTACK fits STATUS, HEAL fits DEFEND. A fitting pair of one side acts stronger. None left: it takes double damage.",
-  layout:"PA PA CD PH CA CA PS PS CH PD CS CS",spins:[1,2,-1,3,-2],opening:[[],[["N","AMP"]]],loop:[[["N","AMP"]],[["N","AMP"],[7,"AMP"]],[["N","RANGE"]]],enrageFrom:10}});
+  layout:"PA PA CD CA CA CH PS PS CH CS CS CD",spins:[1,2,-1,3,-2],opening:[[],[["N","AMP"]]],loop:[[["N","AMP"]],[["N","AMP"],[7,"AMP"]],[["N","RANGE"]]],enrageFrom:6}});
 MORE.helix={abilities:["TRIPLE","EARLY","TWICE","WIDE","SCARCE"],sites:{A3:"TRIPLE",B3:"EARLY",C3:"TWICE",D3:"WIDE",E3:"SCARCE"},
   names:{TRIPLE:"THIRD BOND",EARLY:"FAST SPLICING",TWICE:"DOUBLE EDIT",WIDE:"STRONG BONDS",SCARCE:"SCARCE SAMPLES"},
-  lines:{TRIPLE:"its HEAL and DEFEND pairs act for 5 more",EARLY:"new needles come sooner",TWICE:"it rewrites two letters a turn",WIDE:"all its pairs act for 5 more",SCARCE:"you get one MUTATE card less each time"}};
+  lines:{TRIPLE:"its HEAL and DEFEND pairs act for 5 more, 10 and 20 in later phases",EARLY:"new needles come sooner",TWICE:"it rewrites two letters a turn",WIDE:"all its pairs act for 5 more, 10 and 20 in later phases",SCARCE:"you get one MUTATE card less each time"}};
 const across=i=>mod(i+N/2);
 /* wedge i is half of a fitting pair of side o */
 const bonded=(s,i,o)=>s.w[i].o===o&&s.w[across(i)].o===o&&FIT[s.w[i].t]===s.w[across(i)].t;
@@ -173,7 +175,7 @@ function rewrites(s){const E=ENEMIES[s.eid],x=s.x;x.rw=[];if(x.ph<3)return;const
 RULE.helix={
   start(s,E){const x=s.x;x.ph=1;x.nd=[];x.nx=0;x.rw=[];x.gv=[];x.cur=0;x.k=s.w.map(w=>w.hp)},
   hand(s){s.hand.push(...s.x.gv);s.x.gv=[]},
-  amp:(s,i,ty,E)=>!bonded(s,i,"C")||ty==="STATUS"?0:bondOf(s,i)+(can(s,"WIDE")?E.plus:0)+(can(s,"TRIPLE")&&bondOf(s,i)===E.three?E.plus:0),
+  amp:(s,i,ty,E)=>!bonded(s,i,"C")||ty==="STATUS"?0:bondOf(s,i)+(can(s,"WIDE")?E.plus[s.x.ph-1]:0)+(can(s,"TRIPLE")&&bondOf(s,i)===E.three?E.plus[s.x.ph-1]:0),
   own:(s,i,ty)=>bonded(s,i,"P")&&ty!=="STATUS"?bondOf(s,i):0,
   sts:(s,i,k)=>k===ENEMIES[s.eid].sig&&s.w[i].t==="STATUS"&&bonded(s,i,s.w[i].o),
   hurt:(s,j,n)=>pairsOf(s,"C")?n:n*ENEMIES[s.eid].bare,
@@ -183,7 +185,7 @@ RULE.helix={
   end(s,E){const x=s.x;for(const [i,l,o] of x.rw)if(s.w[i].o===(o?"P":"C")&&s.w[across(i)].o===s.w[i].o)s.w[i].t=LETTER[l];
     const n=owned(s,"C"),p=n<=E.ph3?3:n<=E.ph2?2:1;while(x.ph<p){x.ph++;const l=E.muts[x.ph-2];const g=l.slice(0,l.length-(can(s,"SCARCE")?1:0));x.gv.push(g[0]);s.discard.push(...g.slice(1));if(!x.nx)x.nx=s.turn+1}
     rewrites(s)},
-  look(s,E){const x=s.x,links=[],marks=[],shade=[];for(let i=0;i<N/2;i++)for(const o of ["P","C"])if(bonded(s,i,o)){links.push([i,i+N/2]);for(const j of [i,i+N/2]){const n=o==="C"?RULE.helix.amp(s,j,s.w[j].t,E):RULE.helix.own(s,j,s.w[j].t);marks.push([j,n?"PAIR +"+n:"PAIR "+E.sig,o==="C"?"corp":"you",1])}}
+  look(s,E){const x=s.x,links=[],marks=[],shade=[];for(let i=0;i<N/2;i++)for(const o of ["P","C"])if(bonded(s,i,o)){links.push([i,i+N/2]);for(const j of [i,i+N/2]){if(x.rw.some(q=>q[0]===j))continue;const n=o==="C"?RULE.helix.amp(s,j,s.w[j].t,E):RULE.helix.own(s,j,s.w[j].t);marks.push([j,n?"PAIR +"+n:"PAIR "+E.sig,o==="C"?"corp":"you",1])}}
     for(const [i,l,o] of x.rw)if(s.w[i].o===(o?"P":"C"))marks.push([i,"BECOMES "+LETTER[l],"bad",0]);
     const n=pairsOf(s,"C"),d=x.nx-s.turn;return LOOK([n?"ITS FITTING PAIRS: "+n:"NO FITTING PAIR: DAMAGE TO IT ×"+E.bare].concat(x.nx&&x.nd.length<E.slots.length?["ONE MORE NEEDLE "+(d>1?"IN "+d+" TURNS":"NEXT TURN")]:x.ph<2?["MORE NEEDLES FROM PHASE 2 ON"]:[],x.ph<3?["REWRITES LETTERS FROM PHASE 3 ON"]:[]),marks,{links,shade})}
 };
