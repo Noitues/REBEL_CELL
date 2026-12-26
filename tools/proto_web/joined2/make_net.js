@@ -163,7 +163,8 @@ const RAID_EDITS = [
   ["(q.up ? 'ON TO YOUR UPGRADES' : 'ON TO YOUR STREETS')", "'GO ON'"], ["btn('posts', camp.raid ? 'Change posts' :", "btn('posts', !s.who || camp.crew.length ? 'Change posts' :"],
   // the HQ, a sticker and the street have screens of their own
   ["function onward() { s = camp.s || s;", "function onward() { if (!env.here()) return; s = camp.s || s;"],
-  // J2.5: twelve sites fit
+  // J2.5: they may start at the corp HQ, which has a number below 0; twelve sites fit
+  ["if (from >= 0) full.push(round(", "if (w.districts[from]) full.push(round("], ["if (from >= 0) { const taken", "if (w.districts[from]) { const taken"],
   [`+ '<h2>' + (s.goals ? 'They come for these ' + must + ', in this order' : 'Posts') + '</h2>' + s.places.map((q, i) => (i === must && s.goals ? '<h2>Not under attack</h2>' : '') + btn('post:' + q.d, (l => '<span class="at' + (l.length ? '' : ' no') + '">' + (l.join(' + ') || 'nobody') + '</span>')(there(q)) + '<b>' + place(q) + '</b>' + (q.must && !s.goals ? ' <span class="hard">they come here</span>' : '') + '<small>' + (q.kind ? S.SITE[q.kind].say(1) : 'When it falls the raid is over.') + '</small>')).join('')`, "+ postList8()"],
   // raid lines: each person's ground tinted in a color of their own, their name and lines on it, their pieces in the hand
   ["const PANEL = {", LINES_UI + "\nconst PANEL = {"],

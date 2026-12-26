@@ -1,4 +1,4 @@
-# The joined campaign (J2.4)
+# The joined campaign (J2.5)
 
 A campaign map you choose netruns on freely, Heat that draws raids, and the corp HQ at the end. A netrun is a street of Campaign B with the four-wedge fight on every fighting step; a raid is Slow Burn 13. Whole, error free and **balanced for two bots** (J2.4, chapter Balance): a strong netrun bot with a strong raid bot wins about one campaign in four. No person has played these numbers yet.
 
@@ -215,6 +215,7 @@ Everything here is measured with bots. The rules stayed as they were; only numbe
 | `FOE` autoclave: health in percent, damage | - | 860, 4 | each boss about as likely to be beaten by the same runners (see The bosses) |
 | `FOE` bloom | - | 900, 1 | |
 | `FOE` triage | - | 104, -1 | its one pool falls only by TURN AWAY: every percent counts far more than elsewhere |
+| `FOE` triage: hit, rush, mass (J2.5; at rest in `TRIAGE`) | 5, 3, 2 | 11, 4, 4 | what one TURN AWAY takes, patients in a wave of phase 2, patients a turn in phase 3: the fight was twice as long as any other |
 | `FOE` informed | - | 1350, 3 | |
 | `FOE` helix | - | 880, 2 | |
 | `FOE` nerve: health | - | -2 | NERVE CENTER won half of its first tier 1 fights with more health |
@@ -268,6 +269,8 @@ The bosses:
 | HELIX | 45% (9 of 20) | 50% (9 of 18) | 5.3 | 0 of 8 |
 
 Which boss somebody gets decides less than this table looks like: 20 campaigns each, and only 7 to 15 of them came to the corp HQ. From the same 24 starts, each a runner of strength 8 and more with all five abilities off, with the street before the boss: AUTOCLAVE 12 won, THE BLOOM 14, TRIAGE 15, INFORMED CONSENT 13, HELIX 12 (50 to 63%). HACKER is strong against TRIAGE (7 of 7) and weak against THE BLOOM (1 of 7).
+
+**TRIAGE is half as long since J2.5** (the tables above are from before). The same strong runners before and after, 214 starts with 3, 4 or 5 abilities off: 93 won before (43%), 86 after (40%); about 33 turns before, about 16 after. With all five off: 44 of 63 before, 34 of 63 after; with 3 or 4 off 49 of 151 before, 52 after. A TURN AWAY that takes more makes the fight short but nearly free (24 of 24 won), and more health for the corp HQ only makes it long again; so in phases 2 and 3 more patients come at once.
 
 Every enemy on the street, "lost of fights, health lost a fight", most dangerous for the strong bot first:
 
@@ -456,3 +459,9 @@ J2.4, the balance:
 47. **Tier 1 hits 1 less and gives 1 more energy in the first turn of a fight,** but its wedges have 3 more health: a weak player takes the hits, a strong one blocks them. So the first netruns are the easiest for the one and still not free for the other.
 48. **Nothing about the player changes any of it.** All numbers go by tier, kind of raid, or name of the enemy.
 49. **The corp HQ stands first in the list of netruns** as soon as it is open. The list scrolls by itself; the button under it stays free.
+50. **A raid may start at the corp HQ** when no other start works (J2.5). It is on the map with its own red mark, and the map says THEY START HERE, CORP HQ.
+51. **Health is what the fight counts:** 15 at the start, everywhere, never percent. The street keeps its finer count inside, so no fight changed; a patch says the health it gives, rounded as the fight would.
+52. **BLOOD BANK (ENEMY) and BLOOD BANK (IMPLANT)** instead of a new name for one of them. The card TRIAGE and the boss TRIAGE still share a name.
+53. **Posts are listed by kind of site,** the raided one always alone on top. Pressing a kind takes its next free site; a certain one is taken on the map.
+54. **TRIAGE: more patients in phases 2 and 3,** beside the bigger TURN AWAY. The two numbers asked for could not do it alone. Its ability FULL WARDS adds one on top as before.
+55. **Who waits is shown at every step of the street,** also far ahead, since the fights were settled when the street was entered.

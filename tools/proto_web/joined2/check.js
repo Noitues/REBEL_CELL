@@ -229,7 +229,7 @@ const PARTS = {
 };
 Object.assign(PARTS, require('./check_foes.js')(ok, same), require('./check_bosses.js')(ok, same), require('./check_fixes.js')(ok, same, { kit, raidStep, lose }));
 /** The parts that run with the numbers of the game. */
-const TUNED = ['numbers', 'save', 'api', 'words', 'joins', 'undo'];
+const TUNED = ['numbers', 'save', 'api', 'words', 'joins', 'undo', 'away'];
 module.exports = { raidStep, kit, alone, lose };
 if (require.main === module) {
   const a = process.argv.slice(2); if (a[0] === 'part') { if (!TUNED.includes(a[1])) require('./growth.js').set(require('./growth.js').NEUTRAL); Promise.resolve(PARTS[a[1]]()).then(() => { process.send({ n, bad }); process.disconnect(); }); }

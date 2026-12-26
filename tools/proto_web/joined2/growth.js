@@ -33,7 +33,7 @@
     /** The boss of the corp HQ, all five alike: percent more health for everything of it, damage: more for each of its hits and for what its rule does. The numbers of tier 4 above are for the street before it only. */
     BOSS: { health: 0, damage: 4 },
     /** Single enemies, on top of the two above: {enemy: {health, damage, faster}}; for a boss health is percent, as above. */
-    FOE: { autoclave: { health: 860, damage: 4 }, bloom: { health: 900, damage: 1 }, triage: { health: 104, damage: -1 }, informed: { health: 1350, damage: 3 }, helix: { health: 880, damage: 2 }, nerve: { health: -2 }, transfusion: { health: -2, damage: -1 }, graft: { health: -2, damage: -1 }, pill: { health: -2 } },
+    FOE: { autoclave: { health: 860, damage: 4 }, bloom: { health: 900, damage: 1 }, triage: { health: 104, damage: -1, hit: 11, rush: 4, mass: 4 }, informed: { health: 1350, damage: 3 }, helix: { health: 880, damage: 2 }, nerve: { health: -2 }, transfusion: { health: -2, damage: -1 }, graft: { health: -2, damage: -1 }, pill: { health: -2 } },
     /** By kind of raid, first to last: troopers more in every group, trucks and bikes more, evidence more. PRICE: on everything credits buy, on the street and at the HQ. */
     WAVE: { TROOPERS: [0, 1, 2, 1], SPECIALS: [0, 2, 2, 2], EVIDENCE: [4, 26, 42, 32] }, PRICE: 1
   };

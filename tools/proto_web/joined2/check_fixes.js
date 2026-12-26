@@ -1,4 +1,4 @@
-// Checks of the fix round J2.5, parts of check.js: require('./check_fixes.js')(ok, same, tools) -> {ways1..ways4, tries, health, faces, wheel, posts, told}.
+// Checks of the fix round J2.5, parts of check.js: require('./check_fixes.js')(ok, same, tools) -> {ways1..ways4, tries, away, health, faces, wheel, posts, told}.
 'use strict';
 const path = require('path'), fs = require('fs');
 module.exports = (ok, same, T) => {
@@ -33,6 +33,14 @@ module.exports = (ok, same, T) => {
     },
 
     /** One number for health: what a fight starts with is what the street shows, after it, at every price and in every text, for every class and every value; and the fight itself is what it was. */
+    /** TRIAGE's own numbers reach its fight and its card, and at rest the fight is the old one. */
+    away() {
+      const K = T.kit(), { G, N } = K, GR = G.GR, FW = N.FW, own = GR.FOE.triage; ok(own.hit > 0, 'the game has a number for TURN AWAY');
+      const fight = foe => { GR.set({ FOE: foe }); const C = N.cell(3, [{ sign: 'MOTH', kind: 'HACKER' }]); N.start(C, 'MOTH', { hq: true, name: 'HQ', seed: 4099, boss: 'triage' }); const n = C.run.sg.layers.flat().find(x => x && x.type === 'boss'); C.run.foes[n.id] = 'triage'; const q = N.setup(C, n), E = FW.ENEMIES.triage; return { hit: E.hit, trickle: E.trickle, rush: E.rush, mass: E.mass, s: FW.newFight(q.eid, q.seed, q.fam, q.deck, q.opt) }; };
+      const four = z => [z.hit, z.trickle, z.rush, z.mass].join(), rest = Object.values(GR.TRIAGE).join(), a = fight({ triage: own }), b = fight({}), c = fight({ triage: own }); same(four(b), rest, 'at rest'); same(four(a), Object.keys(GR.TRIAGE).map(k => own[k] || GR.TRIAGE[k]).join(), 'its own'); same(four(c), four(a), 'and again after a fight at rest');
+      for (const z of [{ triage: own }, {}]) { const f = fight(z), s = f.s, due = s.x.q.filter(q => q[1] === s.turn), j = due[0][0], h = s.x.hp; s.hand = ['TURNAWAY']; s.en = 9; FW.play(s, 0, j); FW.endTurn(s); same(h - s.x.hp, f.hit * (due.length === 1 ? 2 : 1), 'one TURN AWAY takes that much, twice if nobody lands'); }
+      GR.set({ FOE: { triage: own } });
+    },
     health() {
       const K = T.kit(), { N } = K, U = require('./net_ui.js')(N, () => ''), SCALE = N.RULES.SCALE; for (const kind of ['GUNNER', 'SAPPER', 'HACKER', 'FIXER']) {
         const C = N.cell(3, [{ sign: 'MOTH', kind }]); N.start(C, 'MOTH', { name: 'A', tier: 1, seed: 5 }); const R = C.run, n = C.run.sg.layers[1] ? C.run.sg.layers.flat().find(q => q && q.type === 'fight') : null; same(N.health(R), SCALE, kind + ' starts whole'); for (let hp = 1; hp <= R.max; hp++) {
