@@ -1,4 +1,4 @@
-// What a campaign grows by (J2.1): every number and every line of the netrun tiers, Heat, levels, raid lines, stickers and the HQ, in one table. No rules here: joined.js and raid_rules.js read it.
+// What a campaign grows by (J2.6): every number and every line of the netrun tiers, Heat, levels, raid lines, stickers and the HQ, in one table. No rules here: joined.js and raid_rules.js read it.
 'use strict';
 (function (root) {
   const G = {
@@ -19,6 +19,11 @@
     MAX_LEVEL: 5, OFFERS: 3, MINORS: 2, LEVELS_WON: 1,
     // ---- raid lines: their numbers ----
     LINE: { CQB: 1, SHRAPNEL: 2, W_WRECK: 1, RANGEFINDER: 2, W_DEADSHOT: 1, VETHANDS: 1, SWARMTAC: 1, STATIC: 2, W_GHOST: 1, W_FOREMAN: 2, OVERSEER: 1, HAGGLE: 3, QUICK: 1, SCOPE: 1, COMBO: 1, EXEC: 1, OVERRIDE: 1, PIERCE: 1, AP: 2, RESON: 1, RESON_US: 3, FORT: 1, HEAD: 3, HOLSTER: 1, PACK: 1, TRAINER: 1, MENDER: 2, BANK: 4 },
+    // ---- the site lock and the help at the runner's back (J2.6) ----
+    /** Heat for pulling somebody out of the site they are locked at. */
+    PULL_OUT: 5,
+    /** What somebody who does not run does for the runner, by class and level 1 to 5: GUNNER damage, SAPPER a charge, HACKER JAM, FIXER block. TIMES: how often in a fight, by level. */
+    HELP: { GUNNER: [4, 6, 9, 12, 16], SAPPER: [6, 9, 13, 17, 22], HACKER: [2, 2, 3, 3, 4], FIXER: [4, 7, 10, 14, 18], TIMES: [1, 1, 1, 2, 2] },
     // ---- the HQ between raids ----
     /** [price, more each time]; health one repair gives; health of the HQ behind each wedge of /root. */
     REPAIR: [15, 6], RECRUITING: [40, 25], HEAL: 5, WEDGES: 5, STICKERS: 3,
@@ -42,7 +47,8 @@
   const PLAIN = { health: 0, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null };
   /** Every balance lever at rest: the raids are then those of Slow Burn 13 and the fights those of the four-wedge page. For G.set in the tests. */
   G.TRIAGE = { hit: 5, trickle: 1, rush: 3, mass: 2 }; // TRIAGE with the levers at rest: what one TURN AWAY takes, patients a turn in phase 1, in a wave of phase 2, a turn in phase 3 (FOE.triage has the ones in play)
-  G.NEUTRAL = { STREET: { 1: PLAIN, 2: PLAIN, 3: PLAIN, 4: PLAIN }, BOSS: { health: 0, damage: 0 }, FOE: {}, WAVE: { TROOPERS: [0, 0, 0, 0], SPECIALS: [0, 0, 0, 0], EVIDENCE: [0, 0, 0, 0] }, PRICE: 1 };
+  const FLAT = v => [v, v, v, v, v];
+  G.NEUTRAL = { HELP: { GUNNER: FLAT(4), SAPPER: FLAT(6), HACKER: FLAT(2), FIXER: FLAT(4), TIMES: FLAT(1) }, STREET: { 1: PLAIN, 2: PLAIN, 3: PLAIN, 4: PLAIN }, BOSS: { health: 0, damage: 0 }, FOE: {}, WAVE: { TROOPERS: [0, 0, 0, 0], SPECIALS: [0, 0, 0, 0], EVIDENCE: [0, 0, 0, 0] }, PRICE: 1 };
   const L = G.LINE, steps = n => n + (n === 1 ? ' step' : ' steps'), blocks = n => n + (n === 1 ? ' block' : ' blocks');
   /** The signatures and majors in a raid. at: 'area' (only where its owner is posted, and in the DMZ beside it) or 'cell' (everywhere, as long as its owner is in the crew). gift: an extra piece that goes only there. */
   G.LINES_OF = {

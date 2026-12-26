@@ -752,12 +752,13 @@ const order=s=>s.w.map((w,i)=>i).sort((a,b)=>TRANK[s.w[a].t]-TRANK[s.w[b].t]||po
 const spinOf=s=>{const sp=ENEMIES[s.eid].spins;return sp[(s.turn-1)%sp.length]};
 function script(s){const E=ENEMIES[s.eid];const t=s.turn;return t<=E.opening.length?E.opening[t-1]:E.loop[(t-1-E.opening.length)%E.loop.length]}
 function corpBuffs(s){for(const [tg,k] of script(s)){const is=tg==="N"?s.w.map((w,i)=>i).filter(i=>pointed(s,i)):[tg];for(const i of is){const w=s.w[i];if(w.o==="C"){if(!SDV[k]&&!(s.x&&xOff(s,i,w.t)))w.b.push(k)}else if(SDV[k]&&tg!=="N"&&!w.sl){w.sd=SDV[k];w.sr=0}}}}
-function canAssist(s,c,i){const w=s.w[i];return !!ASSIST[c]&&!s.outcome&&!guideStep(s)&&(s.as[c]||0)>0&&!!w&&!w.sl&&!xShut(s,i)&&!(s.x&&xSleeps(s,i))&&w.o===ASSIST[c].tg&&!(c==="SAPPER"&&w.ch>0)&&!(c==="HACKER"&&!!w.res.JAM)}
-function assist(s,c,i){if(!canAssist(s,c,i))return false;const w=s.w[i];s.as[c]--;
-  if(c==="GUNNER"){const d=CFG.asGun+ex(w);const b=Math.min(w.blk,d);w.blk-=b;w.hp-=d-b;brk(s,w,i,null)}
-  else if(c==="SAPPER")w.ch=CFG.asCharge;
-  else if(c==="HACKER")w.st.JAM=Math.min(CFG.stMax,w.st.JAM+CFG.asJam);
-  else{const g=gb(w,CFG.asBlock);w.blk+=g;w.kb+=g}
+const helperOf=(s,id)=>s.hlp&&s.hlp[id]||{c:id,n:{GUNNER:CFG.asGun,SAPPER:CFG.asCharge,HACKER:CFG.asJam,FIXER:CFG.asBlock}[id]};
+function canAssist(s,id,i){const c=helperOf(s,id).c,w=s.w[i];return !!ASSIST[c]&&!s.outcome&&!guideStep(s)&&(s.as[id]||0)>0&&!!w&&!w.sl&&!xShut(s,i)&&!(s.x&&xSleeps(s,i))&&w.o===ASSIST[c].tg&&!(c==="SAPPER"&&w.ch>0)&&!(c==="HACKER"&&!!w.res.JAM)}
+function assist(s,id,i){if(!canAssist(s,id,i))return false;const w=s.w[i],H=helperOf(s,id),c=H.c;s.as[id]--;
+  if(c==="GUNNER"){const d=H.n+ex(w);const b=Math.min(w.blk,d);w.blk-=b;w.hp-=d-b;brk(s,w,i,null)}
+  else if(c==="SAPPER")w.ch=H.n;
+  else if(c==="HACKER")w.st.JAM=Math.min(CFG.stMax,w.st.JAM+H.n);
+  else{const g=gb(w,H.n);w.blk+=g;w.kb+=g}
   s.q=[];for(const u of s.w)if(u.o==="P")u.fl=false;settle(s);return true}
 const assists=s=>{const m=[];for(const c of Object.keys(s.as).sort())s.w.forEach((w,i)=>{if(canAssist(s,c,i))m.push({a:c,i})});return m};
 function drawN(s,n){for(;n>0;n--){if(!s.draw.length){if(!s.discard.length)return;s.draw=shuffle(s,s.discard);s.discard=[]}const k=s.draw.pop();
@@ -773,7 +774,7 @@ function newFight(eid,seed,fam,deck,opt){opt=opt||{};const E=ENEMIES[eid];seed=M
     /* the guided fight: gd = on, gi = forced steps done */
     gd:E.guide&&opt.guide!==false?1:0,gi:0,
     /* v26: as = bench assists left by class; bz = the boss's state (ph phase, p3 the turn phase 3 began, cur the quarantine cursor, out the outlined slots, off the abilities switched off) */
-    as:{},bz:null,x:null,dmg:Math.trunc(+opt.corpDamage)||0};
+    as:{},bz:null,x:null,dmg:Math.trunc(+opt.corpDamage)||0,hlp:null};
   if(s.gd){deck=GUIDE.deck.concat(FAMILIES[fam].sig);opt=Object.assign({},opt,{perks:[],holster:"",enBonus:0})}
   /* the uniques in the deck: their "deck" costs are on for this fight (a pk entry UQ_<card>) */
   for(const k of deck||[])if(CARDS[k]&&CARDS[k].uq)s.pk["UQ_"+k]=1;
@@ -788,7 +789,7 @@ function newFight(eid,seed,fam,deck,opt){opt=opt||{};const E=ENEMIES[eid];seed=M
   {const b0=pn(s,"W_RIG")+pn(s,"I_IRONHIDE");if(b0)for(const w of s.w)if(w.o==="P")w.blk=w.kb=b0}
   s.ib+=pn(s,"I_BALLAST");
   if(E.boss){const B=BOSS[E.boss];const off={};for(const x of opt.held||[]){const id=B.sites[x]||x;if(B.abilities.includes(id))off[id]=1}s.bz={ph:1,p3:0,cur:0,out:[],off};s.bz.out=outline(s)}
-  if(!s.gd)for(const c of opt.bench||[])if(ASSIST[c])s.as[c]=(s.as[c]||0)+1;
+  if(!s.gd)for(const c of opt.bench||[])if(c.c){if(!s.hlp)s.hlp={};s.hlp[c.id]={c:c.c,n:c.n};s.as[c.id]=c.times}else if(ASSIST[c])s.as[c]=(s.as[c]||0)+1;
   /* the corp boots on turn 1: every corp wedge is jammed for each activation it would make (no health loss on turn 1) */
   s.w.forEach((w,i)=>{if(w.o==="C")w.st.JAM=pointed(s,i)?CFG.bootJamNeedle:CFG.bootJam});
   xStart(s,opt);s.draw=s.gd?deck.slice().reverse():shuffle(s,xDeck(s,(deck||STARTER(FAMILIES[fam].sig)).slice()));corpBuffs(s);
@@ -1146,7 +1147,7 @@ function runFight(run){return newFight(runEnemies(run.fam,run.elite,run.rack)[ru
 /* integrity carries from fight to fight */
 function bank(run,s){if(run.mode)run.integ=s.integ;return run}
 function take(run,cards){run.deck=run.deck.concat(cards);run.idx++;return run}
-Object.assign(BOSS,MORE);return{LATE,whyShut,fits:(a,b)=>FIT[a]===b,apart,poolSay,needles,share,offerSay,look,idle,spinsOf,openWheel,canDeal,deal,xShut,UNIQUES,PERKS,SIGNATURES,SIG_NUMBER,SIG_REACH,N,NEEDLES,CFG,STAT,STATUSES,KEYW,STATE_NAMES,tagsOf,states,kinds,CARDS,FAMILIES,POOL,RUN,STARTER,ENEMIES,ELITES,RACKS,rackOrder,rackOf,GUIDE,guideStep,BOSS,ASSIST,QORD,bars,bossPlan,canAssist,assist,assists,cname,mod,clone,pos,pointed,order,spinOf,script,newFight,reachOf,info,resolve,advance,board,digest,canPlay,play,moves,needsWedge,costOf,nudge,preview,endTurn,owned,newRun,offer,rewardPool,runFight,runEnemies,COUNTER,take,bank}
+Object.assign(BOSS,MORE);return{helperOf,LATE,whyShut,fits:(a,b)=>FIT[a]===b,apart,poolSay,needles,share,offerSay,look,idle,spinsOf,openWheel,canDeal,deal,xShut,UNIQUES,PERKS,SIGNATURES,SIG_NUMBER,SIG_REACH,N,NEEDLES,CFG,STAT,STATUSES,KEYW,STATE_NAMES,tagsOf,states,kinds,CARDS,FAMILIES,POOL,RUN,STARTER,ENEMIES,ELITES,RACKS,rackOrder,rackOf,GUIDE,guideStep,BOSS,ASSIST,QORD,bars,bossPlan,canAssist,assist,assists,cname,mod,clone,pos,pointed,order,spinOf,script,newFight,reachOf,info,resolve,advance,board,digest,canPlay,play,moves,needsWedge,costOf,nudge,preview,endTurn,owned,newRun,offer,rewardPool,runFight,runEnemies,COUNTER,take,bank}
 })();
 /*ENGINE-END*/
 if (typeof module === "object" && module.exports) module.exports = FW;
