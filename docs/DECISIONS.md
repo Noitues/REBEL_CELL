@@ -21841,3 +21841,4 @@ Plan and brief updated: `CAMPAIGN_GROWTH_PLAN.md` sections 3 to 5, `BRIEF_JOINED
 - **Open: a card of each boss in the runner's hand** (as TURN AWAY in the TRIAGE fight). The designer asked what is meant; waits for the answer.
 - **Calls of the session, designer may overrule:** locked people still help in fights; pulling out starts at Heat +5 and the site stays held with nobody there; a pull-out can draw the raid; the lock counts for a retaken site too; helpers of level 4 and 5 help twice a fight.
 - **Ruled (2026-12-26, closes the open point above): no cards for the other bosses.** Only TRIAGE has its own card (TURN AWAY), "as its part of its fight identity".
+- **Approved (2026-12-26): fresh critics once it is rebalanced** (after the crew build J2.6, talents J2.7 and the fine balance).
