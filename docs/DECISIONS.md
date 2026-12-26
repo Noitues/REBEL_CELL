@@ -21807,3 +21807,11 @@ Plan and brief updated: `CAMPAIGN_GROWTH_PLAN.md` sections 3 to 5, `BRIEF_JOINED
 - **Lever:** enemy damage by tier now exists (`damage` in `growth.js`), neutral.
 - **Open for the designer, not urgent:** two names read alike: the enemy BLOOD BANK and the implant BLOOD BANK; the enemy TRANSFUSION LINE and the talent TRANSFUSION. Kept as approved until ruled.
 - **J2.3 also settles** the AUTOCLAVE fights that do not end (3 of 240 not over after 60 turns).
+
+### 2026-12-25 · Joined campaign J2.3: THE BLOOM, TRIAGE, INFORMED CONSENT, HELIX are built for the four-wedge wheel
+- **Built:** all five bosses in `tools/proto_web/joined2/`, drawn by the seed and named on the map from the first day, each with five abilities that tier 3 wins switch off.
+- **Measured, strong bot, reference decks, 0 / 3 / 5 abilities off:** AUTOCLAVE 38/83/99%, THE BLOOM 47/78/96, TRIAGE 37/87/100, INFORMED CONSENT 34/93/100, HELIX 43/74/93. No class shut out. In whole campaigns (not balanced) the strong bot still won 40 of 40.
+- **INFORMED CONSENT's offers are a real choice now:** taking one was better for 9 of 12 decks with all abilities on.
+- **New rule for every boss (call, designer to confirm after playing):** from turn 40 on every turn costs 1 health, past shields, announced from turn 1. Reason: AUTOCLAVE could end in a state where neither side can win.
+- **Other calls a player feels** (README, design calls 33 to 43): a swallowed wedge costs 1 health; there is always a TURN AWAY card in hand against TRIAGE; HELIX gives you two of its six opening pairs and is short and brutal.
+- **Next:** balance to 25% (`BRIEF_JOINED2_BALANCE.md`).
