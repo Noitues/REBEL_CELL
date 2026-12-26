@@ -30,11 +30,15 @@
      * start: share of their health somebody starts the street with; heal: more health from everything that heals on the way; elite: the chance of an elite, in percent, null = as the street has it.
      */
     STREET: { 1: { health: 0, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 2: { health: 0, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 3: { health: 0, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 4: { health: 0, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null } },
-    /** The boss of the corp HQ, all five alike: percent more health for everything of it, damage: more for each of its hits and for what its rule does. */
+    /** The boss of the corp HQ, all five alike: percent more health for everything of it, damage: more for each of its hits and for what its rule does. The numbers of tier 4 above are for the street before it only. */
     BOSS: { health: 0, damage: 0 },
-    /** By kind of raid, first to last: troopers more in every group, trucks and bikes more. PRICE: on everything credits buy, on the street and at the HQ. */
-    WAVE: { TROOPERS: [0, 0, 0, 0], SPECIALS: [0, 0, 0, 0] }, PRICE: 1
+    /** Single enemies, on top of the two above: {enemy: {health, damage, faster}}; for a boss health is percent, as above. */
+    FOE: {},
+    /** By kind of raid, first to last: troopers more in every group, trucks and bikes more, evidence more. PRICE: on everything credits buy, on the street and at the HQ. */
+    WAVE: { TROOPERS: [0, 0, 0, 0], SPECIALS: [0, 0, 0, 0], EVIDENCE: [0, 0, 0, 0] }, PRICE: 1
   };
+  /** Changes numbers for a measurement or a test: {'STREET.1.health': 2, 'WAVE.EVIDENCE': [0, 4, 0, 0]}. Before a campaign begins, never in the game. */
+  G.set = o => { Object.keys(o || {}).forEach(k => { const l = k.split('.'), z = l.pop(); let at = G; l.forEach(x => { at = at[x] = at[x] || {}; }); at[z] = o[k]; }); return G; };
   const L = G.LINE, steps = n => n + (n === 1 ? ' step' : ' steps'), blocks = n => n + (n === 1 ? ' block' : ' blocks');
   /** The signatures and majors in a raid. at: 'area' (only where its owner is posted, and in the DMZ beside it) or 'cell' (everywhere, as long as its owner is in the crew). gift: an extra piece that goes only there. */
   G.LINES_OF = {
