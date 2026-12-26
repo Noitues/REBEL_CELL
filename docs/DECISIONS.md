@@ -21815,3 +21815,6 @@ Plan and brief updated: `CAMPAIGN_GROWTH_PLAN.md` sections 3 to 5, `BRIEF_JOINED
 - **New rule for every boss (call, designer to confirm after playing):** from turn 40 on every turn costs 1 health, past shields, announced from turn 1. Reason: AUTOCLAVE could end in a state where neither side can win.
 - **Other calls a player feels** (README, design calls 33 to 43): a swallowed wedge costs 1 health; there is always a TURN AWAY card in hand against TRIAGE; HELIX gives you two of its six opening pairs and is short and brutal.
 - **Next:** balance to 25% (`BRIEF_JOINED2_BALANCE.md`).
+
+### 2026-12-25 · Overnight run of the raid design session approved ("Yes add them")
+- After balance, browser check and critics: ONE fix round for bugs, unclear text and confusing screens only, a recheck of the 25%, the link updated, a morning report with at most 7 questions. Rule changes and new content wait for the designer. Plan: `docs/handoff/OVERNIGHT_2026-12-25_raid.md`.
