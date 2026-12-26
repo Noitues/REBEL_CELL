@@ -33,7 +33,7 @@
     /** The boss of the corp HQ, all five alike: percent more health for everything of it, damage: more for each of its hits and for what its rule does. The numbers of tier 4 above are for the street before it only. */
     BOSS: { health: 0, damage: 4 },
     /** Single enemies, on top of the two above: {enemy: {health, damage, faster}}; for a boss health is percent, as above. */
-    FOE: { autoclave: { health: 860, damage: 4 }, bloom: { health: 900, damage: 1 }, triage: { health: 104, damage: -1 }, informed: { health: 1350, damage: 3 }, helix: { health: 880, damage: 2 }, nerve: { health: -2 }, transfusion: { health: -2, damage: -1 }, graft: { health: -2, damage: -1 }, pill: { health: -2 } },
+    FOE: { autoclave: { health: 860, damage: 4 }, bloom: { health: 900, damage: 1 }, triage: { health: 104, damage: -1, hit: 11, rush: 4, mass: 4 }, informed: { health: 1350, damage: 3 }, helix: { health: 880, damage: 2 }, nerve: { health: -2 }, transfusion: { health: -2, damage: -1 }, graft: { health: -2, damage: -1 }, pill: { health: -2 } },
     /** By kind of raid, first to last: troopers more in every group, trucks and bikes more, evidence more. PRICE: on everything credits buy, on the street and at the HQ. */
     WAVE: { TROOPERS: [0, 1, 2, 1], SPECIALS: [0, 2, 2, 2], EVIDENCE: [4, 26, 42, 32] }, PRICE: 1
   };
@@ -41,6 +41,7 @@
   G.set = o => { Object.keys(o || {}).forEach(k => { const l = k.split('.'), z = l.pop(); let at = G; l.forEach(x => { at = at[x] = at[x] || {}; }); at[z] = o[k] && typeof o[k] === 'object' ? JSON.parse(JSON.stringify(o[k])) : o[k]; }); return G; };
   const PLAIN = { health: 0, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null };
   /** Every balance lever at rest: the raids are then those of Slow Burn 13 and the fights those of the four-wedge page. For G.set in the tests. */
+  G.TRIAGE = { hit: 5, trickle: 1, rush: 3, mass: 2 }; // TRIAGE with the levers at rest: what one TURN AWAY takes, patients a turn in phase 1, in a wave of phase 2, a turn in phase 3 (FOE.triage has the ones in play)
   G.NEUTRAL = { STREET: { 1: PLAIN, 2: PLAIN, 3: PLAIN, 4: PLAIN }, BOSS: { health: 0, damage: 0 }, FOE: {}, WAVE: { TROOPERS: [0, 0, 0, 0], SPECIALS: [0, 0, 0, 0], EVIDENCE: [0, 0, 0, 0] }, PRICE: 1 };
   const L = G.LINE, steps = n => n + (n === 1 ? ' step' : ' steps'), blocks = n => n + (n === 1 ? ' block' : ' blocks');
   /** The signatures and majors in a raid. at: 'area' (only where its owner is posted, and in the DMZ beside it) or 'cell' (everywhere, as long as its owner is in the crew). gift: an extra piece that goes only there. */
@@ -80,8 +81,10 @@
   /** Minors that can be offered; the engine says what they do. LONG ARM only with a signature that has a reach. */
   G.MINOR = ['SHOT', 'REACH', 'W_ACID', 'W_TRACER', 'W_SPIKE', 'STAR', 'DMG', 'W_EDGE', 'W_FUSE', 'W_PATCH', 'SIGNAL', 'W_SANDBAG', 'W_RIG', 'TANK', 'SKEET', 'W_RELAY', 'W_TRIGGER', 'W_TILL', 'FRESH', 'FAR', 'REDLINE', 'STEADY', 'DEEP', 'RETOOL', 'SHORTF'];
   /** The engine's own words for these speak to whoever builds with it; the page says this instead. */
-  const BENCH = 'Nothing there: it works from your HQ.';
-  G.STREET_SAY = { TRAINER: BENCH, MENDER: BENCH, BANK: BENCH, HOLSTER: 'Your signature card always starts in your opening hand.', CROSS: 'One copy of another signature card joins your deck.', HEAD: 'The first wedge you take in each fight pays 3 credits.', W_TILL: '+1 credit for each fight won.', SHOT: 'The number on your signature card is +1.', REACH: 'Your signature card reaches 1 wedge further.', I_DEEPWELL: 'Skip a card reward: your next fight starts with +2 energy.' };
+  const BENCH = 'No effect on the street: it works from your HQ.';
+  G.STREET_SAY = { AFTER: 'What your DELAY wedges do again after the corp ignores block.', W_FUSE: 'What your DELAY wedges do again after the corp is +1.', I_FUSEWIRE: 'Your DELAY wedges act again before the corp\'s ATTACK wedges, not after them.', I_DEMOLITIONS: 'JAM does not stop what your DELAY wedges do again after the corp (the JAM stays on the wedge).', I_QUICKCHANGE: 'The first TURRET MODE, WALL MODE, SIGNAL MODE or FIELD MEDIC you play each turn draws 1.', TRAINER: BENCH, MENDER: BENCH, BANK: BENCH, HOLSTER: 'Your signature card always starts in your opening hand.', CROSS: 'One copy of another signature card joins your deck.', HEAD: 'The first wedge you take in each fight pays 3 credits.', W_TILL: '+1 credit for each fight won.', SHOT: 'The number on your signature card is +1.', REACH: 'Your signature card reaches 1 wedge further.', I_DEEPWELL: 'Skip a card reward: your next fight starts with +2 energy.', I_HAIRTRIGGER: '+1 energy on turn 1 of every fight; the first wedge you lose costs 2 health.', I_RECLAIM: 'Retaking a wedge the corp took from you gives one shield (▮) back, once a fight.', I_BALLAST: 'One more shield (▮) in every fight.', I_LASTLINE: 'When your last shield (▮) is lost, every wedge of yours gains 2 block, kept through the corp\'s next turn.' };
+  /** Two things of one name: what each is called wherever it is shown. */
+  G.NAMES = { perks: { I_BLOODBANK: 'BLOOD BANK (IMPLANT)', I_CAPACITOR: 'CAPACITOR (IMPLANT)', W_SPIKE: 'SPIKE (TALENT)' }, enemies: { blood: 'BLOOD BANK (ENEMY)', triage: 'TRIAGE (BOSS)' }, cards: { TRIAGE: 'TRIAGE (CARD)' } };
   const T = G.STICK;
   /** The stickers for /root. */
   G.STICKER = {

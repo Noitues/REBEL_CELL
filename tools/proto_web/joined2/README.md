@@ -1,4 +1,4 @@
-# The joined campaign (J2.4)
+# The joined campaign (J2.5)
 
 A campaign map you choose netruns on freely, Heat that draws raids, and the corp HQ at the end. A netrun is a street of Campaign B with the four-wedge fight on every fighting step; a raid is Slow Burn 13. Whole, error free and **balanced for two bots** (J2.4, chapter Balance): a strong netrun bot with a strong raid bot wins about one campaign in four. No person has played these numbers yet.
 
@@ -13,7 +13,7 @@ Open `index.html` (no server needed). `?seed=3` starts campaign 3, `&jump=raid2`
 5. **A level** is a choice of three. Level 2: a signature. Levels 3 to 5: a major and two minors. A signature or a major counts on the street and has a **raid line**: it works on the ground its owner is posted at, and in the DMZ beside it, or for the whole cell.
 6. **/root** has five wedges. Five firsts bring a sticker each (one of three). Every fifth of its health the HQ loses cracks a wedge; its sticker does nothing until the HQ is healed.
 7. **Between raids** credits repair the HQ (+5%) and hire people, dearer each time.
-8. **The corp HQ** holds one of five bosses. The seed draws it, the map names it and its five abilities from the first day. Win it and the campaign is won. Lost: who ran is lost, and a raid comes at the present Heat. No limit on tries.
+8. **The corp HQ** holds one of five bosses. The seed draws it, the map names it and its five abilities from the first day. Win it and the campaign is won. Lost: who ran is lost, and a raid comes at the present Heat. No limit on tries, but a raid after each, whatever you hold.
 9. Lost: the HQ is gone, or nobody is left.
 
 ## Enemies
@@ -126,14 +126,30 @@ Whole campaigns with the bosses as strong as they are now: chapter Balance.
 | `bot.js`, `worth.json`, `camp_bot.js` | the netrun bots; the bot between raids: levels, stickers, repairs, which netrun, who runs |
 | `check_foes.js`, `goldens_new.json` | the tests of the new enemies and 80 recorded fights with them; `node check_foes.js record` writes them again after a wanted change |
 | `check_bosses.js`, `goldens_boss.json` | the tests of the bosses: every phase, every ability on and off, forecast equal to result, the cases of the calls below, 32 recorded fights; `node check_bosses.js record` |
-| `check.js` | the tests, about two minutes on four processes; `node check.js shape` plays one part. All parts but those in `TUNED` run with the levers at rest, so rules and golden fights do not move with the balance; `numbers` checks that the balance numbers reach every fight and raid and that the map says beforehand what comes |
+| `check_fixes.js` | the tests of J2.5: a way for every raid, a raid after every failed try, one health, cards, wheel words, posts, what is told |
+| `check.js` | the tests, about three minutes on four processes (`JOBS=2` for fewer); `node check.js shape` plays one part. All parts but those in `TUNED` run with the levers at rest, so rules and golden fights do not move with the balance; `numbers` checks that the balance numbers reach every fight and raid and that the map says beforehand what comes |
 | `bal.js` | `campaigns` (`--set file.json` other numbers, `--plan hqAt=3,who=best` another plan of the bot, `--snaps dir/` keeps every street and raid as it began), `raids` (raids alone), `streets` (streets alone), `enemies` (every enemy alone), `bosses` (the bosses with abilities off; `--offers never` or `always` for INFORMED CONSENT), `meet` (how often each is met), `runner`, `table file.json` |
 
 A save is the seed and the moves, played again when loaded. A save of another build is not loaded.
 
 ## Streets when you hold a lot (measured first)
 
-A city has 10 to 17 districts besides the HQ. Over 40 seeds, raids of every kind found streets with up to 11 districts held. From 12 on some did not: 4 of 36 tries at 12, 4 of 27 at 13, 3 of 19 at 14, 1 of 11 at 15, 1 of 2 at 16. The smallest fix keeps the raid rules and only looks further: another of your sites, then your HQ, then a second draw, then without the plays you kept on the streets (they are gone then), then the DMZ as if it was theirs. If all of that fails they find no way: no raid comes, and the map says so beforehand.
+A city has 10 to 17 districts besides the HQ. Over 40 seeds, raids of every kind found streets with up to 11 districts held. From 12 on some did not: 4 of 36 tries at 12, 4 of 27 at 13, 3 of 19 at 14, 1 of 11 at 15, 1 of 2 at 16. The smallest fix keeps the raid rules and only looks further: another of your sites, then your HQ, then a second draw, then without the plays you kept on the streets (they are gone then), then the DMZ as if it was theirs. **When all of that fails they start at the corp HQ** (J2.5): it is a place on the map, its ground is never yours, and it stands within reach of several of your sites in every city. There is no city and no number of sites any more where they find no way (`node check.js ways1 ways2 ways3 ways4`: 200 cities, from the first three sites to every one there is, all four kinds of raid, with and without a DMZ). About three in ten raids with 12 and more sites held come from there; with fewer it hardly ever happens, and all other raids are what they were. The search can take 2 seconds when nearly everything is held; it is done once a raid.
+
+## What the player is told (J2.5)
+
+- **Health is one number, 0 to 15,** on the street, in the fight, in rewards, shops and finds (`health` in `street.js`). The street still keeps the finer number (27 to 33 by class) under it, so no fight and no price changed; a patch-up says what it adds to the number shown, and is closed when it would add nothing.
+- **The street:** pointing at a step says who waits there with their rule, what a rack pays and heals, and what a TERMINAL and a MAINFRAME are for.
+- **The wheel:** the legend has a part ON THE WHEEL NOW that lists every word on the wheel as it stands (`WORDS` and `MARKS` in `fight_glue.js`). `node check.js wheel` draws thousands of wheels of every enemy and fails on a word without a line.
+- **The fight is as high as the window.** The wheel gets what the hand leaves. More than six cards go under the side panels too. Every card keeps its text inside at 1400 x 860 in hands of up to twelve (the marks go into one column from eleven on).
+- **Posts before a raid:** the site under attack for itself, the others once a kind with how many. Each press on a kind takes its next free site; the map still takes any site.
+- **Before SEND IT** the page plays the turn out: the line under the wheel names the wedges the corp takes, those that come back in the same turn too, and what they cost. When the runner is lost, SEND IT is red and says NO WEDGE LEFT or HEALTH 0, and the middle of the wheel says LOST (`doomOf`, `lostIn`, `planSay` in `fight_glue.js`). `node check.js sent` compares all of it with the real turn.
+- **A loss** names the fight, the step, the cause and what went with the runner.
+- **Every site has its own name** (`siteName` in `raid_rules.js`), read from the city; saves hold nothing of it.
+- **Whatever has a dotted line or a title says what it does as soon as it is pointed at** (`hinting` in `joined_page.js`): talents, implants, named combos, abilities.
+- **Names used twice** carry what they are (`NAMES` in `growth.js`): BLOOD BANK, TRIAGE, CAPACITOR, SPIKE (TALENT); the raid cards are OVERCLOCK (RAID) and SPIKE (RAID).
+- **COMBOS** counts the campaign and, during a raid, this raid.
+- **The end** says in two lines what decided it (`verdict` in `joined.js`), from the netruns and raids that were.
 
 ## Speed
 
@@ -160,6 +176,30 @@ Everything here is measured with bots. The rules stayed as they were; only numbe
 | a whole lost raid | not repaired in one go | 360 credits for 60% | 576 credits, 636 earned in a whole campaign | met |
 | health lost in most won tier 2 and 3 streets | most | hardly any | see the table | missed |
 | no street enemy wins over a third of its fights | - | - | at most 17% in tier 3 | met |
+
+### Measured again after J2.5: 36%, too easy, numbers left as they are
+
+Strong pair, new seeds each time, no crash, every campaign replayed the same. "Kinds" are the four raid kinds in order of Heat.
+
+| what | J2.4 numbers, 6001-6100 | tier 3 health 26, 6101-6200 | bosses up, whole step, 6201-6260 | bosses up, half step, 6301-6340 (39: one cut by the time limit) |
+| --- | --- | --- | --- | --- |
+| won | 36 of 100 (6001-6060: 21 of 60) | 36 of 100 | 8 of 60 (13%) | 18 of 39 (46%) |
+| netruns: won ones, all | 12.3, 14.3 | 12.0, 13.9 | 12.0, 13.7 | 12.3, 13.6 |
+| raids: won ones, all | 3.1, 4.8 | 3.1, 4.6 | 3.1, 4.6 | 3.2, 4.2 |
+| lost, tier 1 | 0 of 329 | 1 of 321 | 2 of 201 | 0 of 132 |
+| lost, tier 2 | 23 of 344 (7%) | 14 of 322 (4%) | 27 of 213 (13%) | 7 of 128 (5%) |
+| lost, tier 3 | 87 of 448 (19%) | 96 of 461 (21%) | 73 of 244 (30%) | 35 of 181 (19%) |
+| corp HQ tries lost | 107 of 143 | 97 of 133 | 44 of 52 | 27 of 45 |
+| campaigns that came to the corp HQ | 69 | 67 | 34 | 28 |
+| HQ lost a raid, by kind | 0.3, 10.9, 26.1, 60.4% | 0.2, 10.9, 29.8, 64.9% | 0.2, 12.9, 35.0, 65.4% | 0.1, 12.7, 33.4, 69.3% |
+| lost by: HQ gone, nobody left | 57, 7 | 54, 10 | 41, 11 | 17, 4 |
+| won: BLOOM, TRIAGE, INFORMED, HELIX, AUTOCLAVE | 7, 8, 4, 9, 8 of 20 each | 9, 7, 6, 8, 6 of 20 each | 3, 2, 2, 1, 0 of 12 each | 6 of 8, 3 of 8, 1 of 7, 5 of 8, 3 of 8 |
+
+Boss health in percent: whole step autoclave 950, bloom 1120, triage 132, informed 1700, helix 980; half step 905, 1010, 118, 1520, 930.
+
+- The win rate is above the target of 20 to 30%. J2.4 measured 26 of 100 with the same numbers before the corp HQ, so some of the difference may be chance; together that is 62 of 200 (31%), but the failed-try raids of J2.5 are only in the second hundred.
+- No step tried is good enough to keep. Tier 3 health did nothing. The whole boss step went under the target. The half step came out above the unchanged numbers, which harder bosses cannot cause: blocks of 40 to 60 campaigns on different seeds differ by more than these steps do.
+- The next measurement should therefore play the same seeds under both numbers (6001-6100 again with the half and the whole step), not new seeds each time.
 
 ### The same campaigns, a strong and a weak player
 
@@ -205,6 +245,7 @@ Everything here is measured with bots. The rules stayed as they were; only numbe
 | `FOE` autoclave: health in percent, damage | - | 860, 4 | each boss about as likely to be beaten by the same runners (see The bosses) |
 | `FOE` bloom | - | 900, 1 | |
 | `FOE` triage | - | 104, -1 | its one pool falls only by TURN AWAY: every percent counts far more than elsewhere |
+| `FOE` triage: hit, rush, mass (J2.5; at rest in `TRIAGE`) | 5, 3, 2 | 11, 4, 4 | what one TURN AWAY takes, patients in a wave of phase 2, patients a turn in phase 3: the fight was twice as long as any other |
 | `FOE` informed | - | 1350, 3 | |
 | `FOE` helix | - | 880, 2 | |
 | `FOE` nerve: health | - | -2 | NERVE CENTER won half of its first tier 1 fights with more health |
@@ -258,6 +299,8 @@ The bosses:
 | HELIX | 45% (9 of 20) | 50% (9 of 18) | 5.3 | 0 of 8 |
 
 Which boss somebody gets decides less than this table looks like: 20 campaigns each, and only 7 to 15 of them came to the corp HQ. From the same 24 starts, each a runner of strength 8 and more with all five abilities off, with the street before the boss: AUTOCLAVE 12 won, THE BLOOM 14, TRIAGE 15, INFORMED CONSENT 13, HELIX 12 (50 to 63%). HACKER is strong against TRIAGE (7 of 7) and weak against THE BLOOM (1 of 7).
+
+**TRIAGE is half as long since J2.5** (the tables above are from before). The same strong runners before and after, 214 starts with 3, 4 or 5 abilities off: 93 won before (43%), 86 after (40%); about 33 turns before, about 16 after. With all five off: 44 of 63 before, 34 of 63 after; with 3 or 4 off 49 of 151 before, 52 after. A TURN AWAY that takes more makes the fight short but nearly free (24 of 24 won), and more health for the corp HQ only makes it long again; so in phases 2 and 3 more patients come at once.
 
 Every enemy on the street, "lost of fights, health lost a fight", most dangerous for the strong bot first:
 
@@ -348,7 +391,7 @@ Six of the test campaigns, told by `node D:/rc_tmp/j24/story.js <seed>` from the
 - **Tier 1 cannot be right for both bots.** What costs the strong one 2 to 5% there loses the simple one more than half. The easier side was taken.
 - **Tier 2 is a cliff for a weak player** (86% lost): the deck of one or two streets is not enough for it.
 - **Health is hardly touched on a won street** by the strong bot: a fight is either won clean or lost. More damage does not change that, it only loses the weak ones sooner.
-- **With every district held the corp HQ can be tried again and again without a raid,** because they find no way to come (known since J2.1). 18 campaigns ended with three tries or more by people with hardly a chance; it costs people and nothing else. A rule to decide on, not a number.
+- **With every district held the corp HQ could be tried again and again without a raid** (18 of the campaigns above ended with three tries or more). Since J2.5 a raid follows every failed try, so those campaigns would go another way now; the numbers of this chapter are from before.
 
 ## The netrun bots
 
@@ -446,3 +489,15 @@ J2.4, the balance:
 47. **Tier 1 hits 1 less and gives 1 more energy in the first turn of a fight,** but its wedges have 3 more health: a weak player takes the hits, a strong one blocks them. So the first netruns are the easiest for the one and still not free for the other.
 48. **Nothing about the player changes any of it.** All numbers go by tier, kind of raid, or name of the enemy.
 49. **The corp HQ stands first in the list of netruns** as soon as it is open. The list scrolls by itself; the button under it stays free.
+50. **A raid may start at the corp HQ** when no other start works (J2.5). It is on the map with its own red mark, and the map says THEY START HERE, CORP HQ.
+51. **Health is what the fight counts:** 15 at the start, everywhere, never percent. The street keeps its finer count inside, so no fight changed; a patch says the health it gives, rounded as the fight would.
+52. **BLOOD BANK (ENEMY) and BLOOD BANK (IMPLANT)** instead of a new name for one of them. The card and the boss TRIAGE are told apart the same way.
+53. **Posts are listed by kind of site,** the raided one always alone on top. Pressing a kind takes its next free site; a certain one is taken on the map.
+54. **TRIAGE: more patients in phases 2 and 3,** beside the bigger TURN AWAY. The two numbers asked for could not do it alone. Its ability FULL WARDS adds one on top as before.
+55. **Who waits is shown at every step of the street,** also far ahead, since the fights were settled when the street was entered.
+56. **Staying behind pays nothing** but the HQ: no upgrade, no health back, one play kept (`STAYED` in `raid_rules.js`, with that reason beside it). The bar and the button now say so; the result was right.
+57. **5% health at a whole HQ** is worth nothing; the bar says so. The rule is as before.
+58. **The fight card OVERCLOCK keeps its bare name:** it is in every starter deck and on every list. Only the raid card got (RAID), which is enough to tell them apart.
+59. **A kept play that makes no way longer** may still be placed; the page says why it can help (another way is as short, they do not come through there, or GRIDLOCK slows them on it).
+60. **Site names** are two words, the second always the kind. The lists have eight first words a kind; a ninth of a kind would get a number (never seen in 400 cities).
+61. **An ability of a boss that is switched off** shows its name only; what it did is there on pointing. So the health and the rest stay in view.
