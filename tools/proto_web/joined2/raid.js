@@ -535,7 +535,7 @@
   // ---- a raid ----
   /**
    * raid: 0 to 3; hard: a HARD raid; power: your upgrades; gone: cards already burned; world, held, open: whose ground it is; target: the raided district; base: where they start, when that was drawn before;
-   * crew: your roster; who: the one who holds the site, when that is settled; standing: what still stands from earlier raids, in city numbers; hq: what your HQ has left;
+   * crew: your roster; locks: who is fixed at a site for this raid, {call sign: district} (J2.6); who: the one who holds the site, when that is settled; standing: what still stands from earlier raids, in city numbers; hq: what your HQ has left;
    * sites: {kind: how many}, else counted from the ground you hold. It opens with who holds the site. No cards in the first raid.
    */
   function newRaid(seed, opts) {
@@ -548,7 +548,7 @@
       places: o.sites && !pair ? [] : (pair ? pair.concat(world.home) : [target]).map(d => ({ d, kind: world.districts[d].kind || null, must: true })).concat(held.filter(d => d !== target && !(pair && pair.includes(d))).map(d => ({ d, kind: world.districts[d].kind }))), at: {}, given: !!o.sites && !pair,
       // the last raid: goals: its sites [{n: corner, d: district, kind, fell: the step it fell, or 0}]; own: each place's own traps, bricks: roadblocks a SAPPER adds in their streets only, by place; asks: places that have fallen where somebody may stay behind [{i, who, lost: their traps not laid}]; left: who did [{sign, kind, i}]; mended, gunned: the FIXERS and GUNNERS (this round) who have used their ability
       // bag: whose the traps in hand are: [{kind, who: call sign, from: their place in the last raid}]; what upgrades add is nobody's and not in it
-      goals: null, asks: [], left: [], own: null, bag: [], bricks: [], brickAt: {}, giftAt: {}, mended: [], gunned: [],
+      goals: null, locks: {}, asks: [], left: [], own: null, bag: [], bricks: [], brickAt: {}, giftAt: {}, mended: [], gunned: [],
       round: 0, phase: 'crew', ev: 0, start: 0, steps: 0, t: 0, due: [L.CLOCK[0], FAR], marks: [], units: [], blocks: [], traps: [], stock: { blocks: 0, traps: 0 }, kit: {}, placed: { blocks: [], traps: [] }, outside: 0, live: { block: false, trap: false },
       used: [], shut: [], drops: 1, dropped: 0, closedN: {}, closedE: {}, dark: [], doors: [], fires: [], foams: [], jams: [], sticky: [], tails: [], wrecks: [], load: 0, off: null, blind: null, wrong: null, springs: 0, did: [], paid: [], fired: [], wave: 0, rearmed: false, wires: o.power.includes('WIRES') ? 1 : 0, yard: 0, gates: [], twin: 0, rewire: 0, moved: 0, radio: 0, market: 0, thrown: [], cards: [], combo: [], gone: o.gone.slice(), sacrificed: false, fast: 0, could: false, seen: {}, ghost: false, safe: false, result: null, undo: [], acts: []
     };
@@ -562,7 +562,10 @@
     s.blocks = [...m.steel]; s.gates = m.leaves.map(es => ({ es, open: false, opens: L.GATE_OPENS, shuts: L.GATE_SHUTS }));
     // what stands from earlier raids, as long as it leaves them a way through
     o.standing.blocks.forEach(e => { const k = m.edges.findIndex(x => x.city === e); if (k >= 0 && !noBlock(s, k)) s.blocks = s.blocks.concat(k).sort((a, b) => a - b); }); o.standing.traps.forEach(x => { const n = m.nodes.findIndex(y => y.city === x.n); if (n >= 0 && !isPlace(m, n) && ahead(s, n)) s.traps = s.traps.concat(Object.assign({ n, kind: x.kind, found: false, cool: 0 }, x.twin ? { twin: true } : {}, x.who ? { who: x.who } : {})).sort(byCorner); });
-    s.old = { blocks: s.blocks.slice(), traps: s.traps.map(t => t.n), since: o.standing.since || {} }; outfit(s); if (o.who) guard(s, o.who); else if (!s.crew.length) s.phase = 'plan'; /* nobody left to hold it */ return s;
+    s.old = { blocks: s.blocks.slice(), traps: s.traps.map(t => t.n), since: o.standing.since || {} };
+    // J2.6: whoever is locked at a site stands there from the start and stays there
+    if (o.locks) s.crew.forEach(q => { const d = o.locks[q.sign]; if (d !== undefined && s.places.some(p => p.d === d) && !staffed(s, d)) { s.locks[q.sign] = d; s.at[q.sign] = d; } });
+    outfit(s); if (o.who) guard(s, o.who); else if (Object.keys(s.locks).length) fill(s); else if (!s.crew.length) s.phase = 'plan'; /* nobody left to hold it */ return s;
   }
   /** What the raid begins with, from who is where: the traps and roadblocks of the packs, what upgrades add, the sites that are staffed. Done again whenever a post changes, before anything is placed. */
   function outfit(s) {
@@ -583,23 +586,25 @@
   const staffed = (s, d) => { const q = s.crew.find(x => s.at[x.sign] === d); return q ? q.sign : null; };
   /** Those without a post yet, and the places without anybody. */
   const unposted = s => s.crew.filter(q => s.at[q.sign] === undefined), openPlaces = s => s.places.filter(p => !staffed(s, p.d));
+  const lockedAt = (s, d) => s.crew.some(q => s.locks[q.sign] === d);
   /** Whether posts can still change: until the first piece of the first planning is placed. */
-  const canPost = s => s.phase === 'crew' && !s.steps || s.phase === 'plan' && !s.given && !s.round && !s.steps && !s.undo.length && s.crew.length > 0;
-  /** After every change of a post. With enough people for every other site they are filled by themselves; the raid can be planned once nobody who could take a post is without one. */
+  const canPost = s => !(s.crew.length && s.crew.every(q => s.locks[q.sign] !== undefined)) && (s.phase === 'crew' && !s.steps || s.phase === 'plan' && !s.given && !s.round && !s.steps && !s.undo.length && s.crew.length > 0);
+  /** After every change of a post. With everybody locked elsewhere nobody holds the raided site, and the raid is planned like that. With enough people for every other site they are filled by themselves; the raid can be planned once nobody who could take a post is without one. */
   function fill(s) {
     if (s.goals) { // three places first, then posts; the last one left goes to the last place by itself
       const free = unposted(s), must = s.places.filter(p => p.must && !staffed(s, p.d)); if (free.length === 1 && must.length === 1 && s.crew.length >= s.goals.length + 1) s.at = Object.assign({}, s.at, { [free[0].sign]: must[0].d }); s.who = staffed(s, s.places[s.goals.length].d); s.phase = unposted(s).length ? 'crew' : 'plan'; outfit(s); return '';
     }
     const first = s.places[0]; s.who = s.given ? s.who : staffed(s, first.d); if (!s.given && s.who) { const free = unposted(s), open = openPlaces(s); if (free.length >= open.length) open.forEach((p, i) => { s.at = Object.assign({}, s.at, { [free[i].sign]: p.d }); }); }
-    s.phase = s.who && (s.given || !unposted(s).length || !openPlaces(s).length) ? 'plan' : 'crew'; outfit(s); return '';
+    s.phase = (s.who || s.crew.every(q => s.locks[q.sign] !== undefined)) && (s.given || !unposted(s).length || !openPlaces(s).length) ? 'plan' : 'crew'; outfit(s); return '';
   }
   /** Who holds the site under attack, by call sign. Whoever held it takes over the post that leaves empty. */
   function guard(s, sign) { if (!canPost(s)) return 'Not now.'; if (!s.crew.some(x => x.sign === sign)) return 'Choose who holds the site.'; if (s.given) { s.who = sign; return fill(s); } return post(s, s.places[s.goals ? s.goals.length : 0].d, sign); }
   /** Posts somebody at district d; no sign: the first one without a post, or, where somebody is already, takes that one away again. Two change places. */
   function post(s, d, sign) {
     if (!canPost(s) || s.given) return 'Not now.'; const p = s.places.find(q => q.d === d), hq = s.goals && p && p === s.places[s.goals.length], one = staffed(s, d), was = hq && sign && one !== sign && s.crew.length > s.goals.length + 1 && s.places.every(q => !q.must || staffed(s, q.d)) ? null : one; if (!p) return 'No site of yours.'; if (sign && !s.crew.some(q => q.sign === sign)) return 'Nobody of that name.'; const at = Object.assign({}, s.at);
+    if (sign && s.locks[sign] !== undefined && s.locks[sign] !== d) return sign + ' stays at the ' + siteName(s.world, s.locks[sign]) + ' until this raid is over.'; if (lockedAt(s, d) && sign !== one) return one + ' holds this post until the raid is over.';
     if (!sign) { if (was) { delete at[was]; s.at = at; s.who = staffed(s, s.places[s.goals ? s.goals.length : 0].d); s.phase = 'crew'; outfit(s); return ''; } const q = unposted(s); if (!q.length) return 'Nobody is free. Click a post to take somebody away from it.'; sign = q[0].sign; }
-    const from = at[sign]; if (was && was !== sign) { if (from === undefined) delete at[was]; else at[was] = from; } at[sign] = d; if (s.goals) { const by = Object.values(at), must = s.places.filter(q => q.must); if (by.length > new Set(by.filter(x => must.some(q => q.d === x))).size && must.some(q => !by.includes(q.d))) return 'First somebody for each place they come for.'; } s.at = at; return fill(s);
+    const from = at[sign]; if (was && was !== sign) { if (from === undefined) delete at[was]; else at[was] = from; } at[sign] = d; if (s.goals) { const by = Object.values(at), mine = Object.keys(at).filter(k => s.locks[k] === undefined).map(k => at[k]), must = s.places.filter(q => q.must); if (mine.length > new Set(mine.filter(x => must.some(q => q.d === x))).size && must.some(q => !by.includes(q.d))) return 'First somebody for each place they come for.'; } s.at = at; return fill(s);
   }
   /** What a site does, or why it does nothing now. */
   const postSay = s => { const n = s.places.length, k = s.crew.length; return n + (n === 1 ? ' site, ' : ' sites, ') + k + (k === 1 ? ' person' : ' people'); };
@@ -828,7 +833,7 @@
    */
   function fate(s, left) {
     const band = bandOf(s, left), last = s.raid >= LEVERS.RAIDS - 1, up = band === 5 ? s.hard ? 2 : 1 : band === 4 && s.hard ? 1 : 0;
-    return { band, cost: costOf(s.raid, band), up: last ? 0 : up, leaves: last ? 0 : s.hard && band === 5 ? 2 : 1, back: s.hard && band === 5 ? LEVERS.CLEAN_BACK : 0, drop: band === 1 && s.hard && !last && s.power.length ? 1 : 0, gone: band === 0 && s.hard && (!!s.who || (!s.goals || s.phase === 'crew') && s.crew.length > 0) };
+    return { band, cost: costOf(s.raid, band), up: last ? 0 : up, leaves: last ? 0 : s.hard && band === 5 ? 2 : 1, back: s.hard && band === 5 ? LEVERS.CLEAN_BACK : 0, drop: band === 1 && s.hard && !last && s.power.length ? 1 : 0, gone: band === 0 && s.hard && (!!s.who || (!s.goals || s.phase === 'crew') && s.crew.some(q => s.locks[q.sign] === undefined)) };
   }
   /** The evidence bar, from nothing left to everything: [{from, to: how much is left, share: burned, cost, say: what else}], the first for all burned. */
   function zones(s) {

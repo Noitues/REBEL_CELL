@@ -1,6 +1,6 @@
-# The joined campaign (J2.5)
+# The joined campaign (J2.6)
 
-A campaign map you choose netruns on freely, Heat that draws raids, and the corp HQ at the end. A netrun is a street of Campaign B with the four-wedge fight on every fighting step; a raid is Slow Burn 13. Whole, error free and **balanced for two bots** (J2.4, chapter Balance): a strong netrun bot with a strong raid bot wins about one campaign in four. No person has played these numbers yet.
+A campaign map you choose netruns on freely, Heat that draws raids, and the corp HQ at the end. A netrun is a street of Campaign B with the four-wedge fight on every fighting step; a raid is Slow Burn 13. Whole, error free and **roughly balanced for a crew** (J2.6, chapter Balance with the crew): a crew that shares the netruns beats a single star, but the campaign is far too easy for the bots now. No person has played these numbers yet.
 
 Open `index.html` (no server needed). `?seed=3` starts campaign 3, `&jump=raid2` starts after two raids, `&jump=last` with the corp HQ open.
 
@@ -8,13 +8,96 @@ Open `index.html` (no server needed). `?seed=3` starts campaign 3, `&jump=raid2`
 
 1. An upgrade for the raids, then your HQ.
 2. **The map:** every district beside your ground is a netrun. Tier 1 is open from the start, tier 2 after 2 won of tier 1, tier 3 and the corp HQ after 3 won of tier 2. The map names what each one pays, its Heat, and the raid it draws, with their way.
-3. **Won:** the ground, a level to give, cards and implants for who ran, credits for the cell. Tier 2 and 3 also pay a raid upgrade (one of three), tier 3 also takes one ability from the boss of the corp HQ for good. **Lost:** who ran is gone with level, deck and implants.
+3. **Won:** the ground, a level to give, cards and implants for who ran, credits for the cell. Tier 2 and 3 also pay a raid upgrade (one of three), tier 3 also takes one ability from the boss of the corp HQ for good. **Lost:** who ran is gone with level, deck and implants. The winner stays at the site until the next raid is over (next chapter).
 4. **Heat** rises by 7, 8 or 10 a netrun, won or lost, 12 for a site you had and lost. The netrun that takes it over 25, 50, 75 or 100 draws that raid; past 100 every netrun draws one.
 5. **A level** is a choice of three. Level 2: a signature. Levels 3 to 5: a major and two minors. A signature or a major counts on the street and has a **raid line**: it works on the ground its owner is posted at, and in the DMZ beside it, or for the whole cell.
 6. **/root** has five wedges. Five firsts bring a sticker each (one of three). Every fifth of its health the HQ loses cracks a wedge; its sticker does nothing until the HQ is healed.
 7. **Between raids** credits repair the HQ (+5%) and hire people, dearer each time.
 8. **The corp HQ** holds one of five bosses. The seed draws it, the map names it and its five abilities from the first day. Win it and the campaign is won. Lost: who ran is lost, and a raid comes at the present Heat. No limit on tries, but a raid after each, whatever you hold.
 9. Lost: the HQ is gone, or nobody is left.
+
+## Site lock, pull out, helpers (J2.6)
+
+Whoever takes a site stays there until the next raid is over, so everybody runs; and everybody at the runner's back makes the runner stronger.
+
+- **Lock.** The winner of a netrun, also of one that takes a site back, stays at that site until the next raid is over; then everybody is free. Locked people cannot run a netrun or try the corp HQ. In the raid they stand at their site: that post is filled and cannot be changed, and if the raid comes for it they hold it with every risk of a holder. A lost netrun or a lost try at the corp HQ locks nobody. Past Heat 100 nothing is different: every netrun draws a raid, so a lock lasts one raid.
+- **PULL OUT** (`PULL_OUT` in `growth.js`) frees somebody at once, for Heat. The site stays yours with nobody there. If the Heat crosses a line, that raid comes at once, as hard as the tier of the site they left makes it; the button says so ("Heat +8, RAID"). No other price, no limit, so nobody is ever stuck.
+- **Help** (`HELP` in `growth.js`). Everybody who does not run helps in every fight, locked or free, once, from level 2 on twice:
+
+| class | what | level 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- | --- |
+| GUNNER | damage | 4 | 8, twice | 12, twice | 15, twice | 18, twice |
+| SAPPER | a charge | 6 | 11, twice | 17, twice | 21, twice | 25, twice |
+| HACKER | JAM | 2 | 3, twice | 3, twice | 4, twice | 4, twice |
+| FIXER | block | 4 | 9, twice | 14, twice | 18, twice | 22, twice |
+
+Two of one class are two helps, each with its own number. The brief began with 4/6/9/12/16, 6/9/13/17/22, 2/2/3/3/4, 4/7/10/14/18, twice from level 4 on, and PULL OUT at 5; both were raised so that a crew beats a star (below). Level 1 is the help of J2.5, so with every lever at rest a fight is what it was.
+
+**HACKER keeps JAM.** One helper behind the strong bot, the same 144 fights against tier 3 enemies each time, once with the numbers the brief began with (enemy health 6 above plain, 30 won without help) and once with the present ones (health 14 above, 9 won without help):
+
+| helper | first numbers, level 3: won, health lost | level 5 | present numbers, level 3 | level 5 |
+| --- | --- | --- | --- | --- |
+| GUNNER | 66, 8.8 | 139, 0.8 | 33, 12.2 | 52, 10.2 |
+| SAPPER | 75, 7.9 | 110, 4.1 | 52, 10.1 | 74, 7.9 |
+| HACKER | 42, 10.9 | 68, 8.1 | 25, 12.7 | 27, 12.6 |
+| FIXER | 40, 11.2 | 47, 10.4 | 25, 12.7 | 24, 12.7 |
+
+JAM is worth less than damage and as much as block or more, so it was not widened to the neighbor wedges. HACKER and FIXER gain next to nothing from level 3 to 5 against stronger enemies: the first thing to look at if help is tuned again.
+
+**Where the player sees it:** the name of whoever is locked under their site on the map; "until raid 2 is over", the price and PULL OUT on their card; "Who goes?" lists free people first and says who stands behind each; the raid marks locked posts; a line after the raid says who is free again; the log has locks and pull-outs. The first lock is explained in one sentence.
+
+## Balance with the crew (J2.6)
+
+Strong netrun bot, quick raid bot (`--tries 1`), seeds 8001-8060 for every column. They were used for nothing else; the numbers were set on 7001-7030. J2.5 is the old build with its best plan. **star:** the strongest runs everything, is pulled out every time and gets every level first. **crew:** nobody is pulled out while anybody is free, levels to whoever has the fewest. **mixed:** free choice, planned up to the next raid; everybody to level 2, then the strongest.
+
+| what | star | crew | mixed | J2.5 |
+| --- | --- | --- | --- | --- |
+| won | **44 of 60 (73%)** | **51 of 60 (85%)** | **54 of 60 (90%)** | **17 of 60 (28%)** |
+| netruns, raids a campaign | 8.4, 3.6 | 10.4, 2.9 | 10.2, 2.7 | 13.5, 4.6 |
+| netruns lost, tier 1 | 1 of 145 (1%) | 1 of 144 (1%) | 1 of 145 (1%) | 1 of 279 (0%) |
+| tier 2 | 3 of 182 (2%) | 34 of 215 (16%) | 35 of 216 (16%) | 22 of 206 (11%) |
+| tier 3 | 0 of 131 (0%) | 22 of 203 (11%) | 19 of 190 (10%) | 69 of 266 (26%) |
+| tries at the corp HQ lost | 2 of 46 (4%) | 11 of 62 (18%) | 5 of 59 (8%) | 44 of 61 (72%) |
+| people lost a campaign | 2.1 | 2.0 | 1.8 | 4.3 |
+| netruns of whoever ran most: all, won campaigns | 95%, 98% | 36%, 37% | 34%, 34% | 67%, 92% |
+| won campaigns where one ran more than half | 44 of 44 (100%) | 0 of 51 (0%) | 0 of 54 (0%) | 17 of 17 (100%) |
+| won after the strongest was lost before Heat 50 | 3 of 4 (75%) | 2 of 4 (50%) | 2 of 4 (50%) | 2 of 18 (11%) |
+| from Heat 50 on | 1 of 10 (10%) | 10 of 15 (67%) | 7 of 11 (64%) | 0 of 40 (0%) |
+| pulled out a campaign; drew a raid | 5.6; 97 of 335 (29%) | 0.7; 19 of 40 (48%) | 0.3; 13 of 20 (65%) | - |
+| everybody locked with 10 Heat or more to the next raid, in all campaigns | 0 (locked at all: 0) | 1 (locked at all: 2) | 1 (locked at all: 3) | - |
+| the same with the careful raid bot: won | 40 of 60 (67%) | 52 of 60 (87%) | 52 of 60 (87%) | not run |
+
+- **A crew beats a star.** With the careful raid bot 15 campaigns were won only by the crew and 3 only by the star; with the quick one 12 and 5, which alone could be chance. Mixed against star: 15 to 3 and 13 to 3. Mixed plays like a crew: nobody runs more than 44%.
+- **Losing the strongest is no longer the end:** see the two rows; in J2.5 hardly any such campaign was won. Part of that is the weaker enemy: with bosses in between (step 4 below) 7 of 20 such crew campaigns were won.
+- **Too easy: 90% where 15 to 40% was asked for.** With the levers of this step both cannot be had. The corp HQ is a job for one runner, so every bit of boss health hits a crew harder than a star:
+
+| step (tuning seeds, each on the same 21 or 30) | crew | star |
+| --- | --- | --- |
+| 1. J2.4 enemies, PULL OUT 5, first help numbers | 0 of 3 (stopped) | 8 of 21 |
+| 2. bosses a quarter, tier 3 health 8; PULL OUT 5 | 16 of 21 | 19 of 21 |
+| 2b. the same, PULL OUT 8 | - | 13 of 21 |
+| 3. bosses 45%, tier 3 health 14, PULL OUT 8, first help numbers | 8 of 21 | 11 of 21 |
+| 3b. the same, more help from level 2, twice from level 3 | 13 of 21 | 10 of 21 |
+| 4. the same, twice from level 2 | 17 of 30 | 15 of 30 |
+| 5. bosses 75%, tier 3 health 10, help as in 3b | 7 of 30 | 9 of 30 |
+| 6. bosses 60%, tier 3 health 18, help stronger still | 9 of 30 | 14 of 30 |
+| **7. bosses 20%, tier 3 health 14, help as in 4: kept** | **28 of 30** | **20 of 30** |
+| 8. as 7 with half as much more evidence in raids, at Heat 100 nearly double the extra (a try outside the brief, not kept) | 26 of 30 | 18 of 30 |
+
+  The bot between raids was improved after steps 2 and 3b, so compare inside a step, not down a column. Percent of bosses: of the extra health of J2.4.
+- What would make the game harder without helping the star has to come from outside these levers: a boss fight in which the crew counts for more, or Heat (a star needs only 8.4 netruns, a crew 10).
+
+| number in `growth.js` | J2.4, J2.5 | J2.6 |
+| --- | --- | --- |
+| `STREET` tier 3: health, damage | 24, 1 | 14, 0 |
+| `STREET` tier 4 (the street before the boss) | 22, 2 | 8, 1 |
+| `BOSS` damage | 4 | 2 |
+| `FOE` autoclave: extra health in percent, damage | 860, 4 | 172, 1 |
+| `FOE` bloom | 900, 1 | 180, 0 |
+| `FOE` triage | 104, -1 | 21, -1 |
+| `FOE` informed | 1350, 3 | 270, 1 |
+| `FOE` helix | 880, 2 | 176, 0 |
+| `PULL_OUT` | - | 8 |
 
 ## Enemies
 
@@ -126,11 +209,12 @@ Whole campaigns with the bosses as strong as they are now: chapter Balance.
 | `bot.js`, `worth.json`, `camp_bot.js` | the netrun bots; the bot between raids: levels, stickers, repairs, which netrun, who runs |
 | `check_foes.js`, `goldens_new.json` | the tests of the new enemies and 80 recorded fights with them; `node check_foes.js record` writes them again after a wanted change |
 | `check_bosses.js`, `goldens_boss.json` | the tests of the bosses: every phase, every ability on and off, forecast equal to result, the cases of the calls below, 32 recorded fights; `node check_bosses.js record` |
+| `check_crew.js` | the tests of J2.6: the lock (A1 to A6), the pull-out (B1 to B3), help by level (C1 to C4), old saves |
 | `check_fixes.js` | the tests of J2.5: a way for every raid, a raid after every failed try, one health, cards, wheel words, posts, what is told |
 | `check.js` | the tests, about three minutes on four processes (`JOBS=2` for fewer); `node check.js shape` plays one part. All parts but those in `TUNED` run with the levers at rest, so rules and golden fights do not move with the balance; `numbers` checks that the balance numbers reach every fight and raid and that the map says beforehand what comes |
-| `bal.js` | `campaigns` (`--set file.json` other numbers, `--plan hqAt=3,who=best` another plan of the bot, `--snaps dir/` keeps every street and raid as it began), `raids` (raids alone), `streets` (streets alone), `enemies` (every enemy alone), `bosses` (the bosses with abilities off; `--offers never` or `always` for INFORMED CONSENT), `meet` (how often each is met), `runner`, `table file.json` |
+| `bal.js` | `campaigns` (`--set file.json` other numbers, `--plan hqAt=3,who=best` another plan of the bot, `--plan plan=star`, `crew` or `mixed`; `--tries 1` a quicker raid bot, `--snaps dir/` keeps every street and raid as it began), `raids` (raids alone), `streets` (streets alone), `enemies` (every enemy alone), `bosses` (the bosses with abilities off; `--offers never` or `always` for INFORMED CONSENT), `meet` (how often each is met), `runner`, `table file.json` |
 
-A save is the seed and the moves, played again when loaded. A save of another build is not loaded.
+A save is the seed and the moves, played again when loaded. A save of another build is not loaded; the page, the node API and the log say why.
 
 ## Streets when you hold a lot (measured first)
 
@@ -155,7 +239,9 @@ A city has 10 to 17 districts besides the HQ. Over 40 seeds, raids of every kind
 
 One process: four long campaigns took 56, 62, 70 and 32 s before and 38, 42, 44 and 29 s after, move for move the same. The table below is measured with four side by side on a busy PC.
 
-## Balance (J2.4)
+## Balance (J2.4, before the site lock)
+
+The numbers of tier 3, tier 4 and the bosses below are those of J2.4; J2.6 changed them (Balance with the crew).
 
 Everything here is measured with bots. The rules stayed as they were; only numbers in `growth.js` changed.
 
@@ -501,3 +587,15 @@ J2.4, the balance:
 59. **A kept play that makes no way longer** may still be placed; the page says why it can help (another way is as short, they do not come through there, or GRIDLOCK slows them on it).
 60. **Site names** are two words, the second always the kind. The lists have eight first words a kind; a ninth of a kind would get a number (never seen in 400 cities).
 61. **An ability of a boss that is switched off** shows its name only; what it did is there on pointing. So the health and the rest stay in view.
+
+J2.6, the crew:
+
+62. **PULL OUT is also offered on "Who goes?".** A raid it draws comes at once and the netrun chosen there is not begun.
+63. **GHOST PROTOCOL does not make a pull-out free,** and a pull-out does not use it up.
+64. **Past Heat 100 a pull-out draws no raid** (no line is left to cross); the next netrun does.
+65. **The site they come for next was fixed before the lock,** when the raid before was over, and that rule was kept. So a site just taken is raided only by the raid of Heat 100, which comes for several sites at once, or when they cannot reach the one they wanted. In most raids the locked are elsewhere, and somebody free has to hold the raided site.
+66. **Nobody free and nobody at the raided site:** the raid is played with nobody there, and nobody is lost for it.
+67. **The raid of Heat 100 asks for somebody at each place** only as far as people are free.
+68. **Locked people get levels and help** like everybody else.
+69. **The test buttons "After raid 2" and "Corp HQ"** start with nobody locked.
+70. **HACKER keeps JAM** (see above).

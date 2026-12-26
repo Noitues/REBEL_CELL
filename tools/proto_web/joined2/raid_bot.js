@@ -162,9 +162,11 @@ function heeds(s, tally) {
   for (const w of S.watch(s)) { if (s.phase !== 'run') return; if (!w.us || !w.less || S.why(s, w.x)) continue; const e = worth(s), b = worth(tried(s, w.x)) - e; tally(w.x, b); S.fire(s, w.x); }
   if (s.phase !== 'run' || !S.handBlock(s) || !S.nearSite(s).length) return; const m = S.mapOf(s), r = S.route(s, leader(s)); for (let i = 1; i < r.length; i++) { const e = street(m, r[i - 1], r[i]); if (!S.canBlock(s, e)) { S.block(s, e); return; } }
 }
+/** Whether somebody is locked at district d for this raid. */
+const lockedPost = (s, d) => s.crew.some(q => s.locks[q.sign] === d);
 /** The last raid: who goes where, as lists of [sign, district]: every order of the crew over the three places, a fourth at each post off the map or at the HQ. */
 function rosters(s) {
-  const must = s.places.filter(p => p.must).map(p => p.d), more = s.places.filter(p => !p.must).map(p => p.d).concat(must[must.length - 1]), signs = s.crew.map(q => q.sign), o = []; const go = (left, at) => { if (!left.length) { o.push(at); return; } if (at.length < must.length) { left.forEach(x => go(left.filter(y => y !== x), at.concat([[x, must[at.length]]]))); return; } more.filter(d => d === must[must.length - 1] || !at.some(q => q[1] === d)).forEach(d => go(left.slice(1), at.concat([[left[0], d]]))); };
+  const open = s.places.filter(p => !lockedPost(s, p.d)) /* whoever is locked stays where they are */, must = open.filter(p => p.must).map(p => p.d), more = open.filter(p => !p.must).map(p => p.d).concat(must[must.length - 1]), signs = s.crew.filter(q => s.locks[q.sign] === undefined).map(q => q.sign), o = []; const go = (left, at) => { if (!left.length) { o.push(at); return; } if (at.length < must.length) { left.forEach(x => go(left.filter(y => y !== x), at.concat([[x, must[at.length]]]))); return; } more.filter(d => d === must[must.length - 1] || !at.some(q => q[1] === d)).forEach(d => go(left.slice(1), at.concat([[left[0], d]]))); };
   if (signs.length >= must.length) go(signs, []); else must.map((_, i) => i).forEach(skip => { const l = must.filter((_, i) => i !== skip).slice(-signs.length); const perm = (left, at) => { if (!left.length) { o.push(at); return; } left.forEach(x => perm(left.filter(y => y !== x), at.concat([[x, l[at.length]]]))); }; perm(signs, []); }); return o;
 }
 const send = (s, list) => list.forEach(([sign, d]) => { if (s.at[sign] !== d) S.post(s, d, sign); });
@@ -188,7 +190,7 @@ function gifts(s) {
 }
 const staff = (s, list) => list.forEach(d => S.post(s, d));
 /** What a quick look says will be left: the raid played by the plain bot, with these posts, else the first that are open. */
-function guess(s, who, list) { const c = S.copy(s); c.ghost = true; S.guard(c, who); if (c.phase === 'crew') { if (wide8(c)) sendBest(c); else staff(c, list || postings(c)[0]); } c.phase = c.phase === 'crew' ? 'plan' : c.phase; play('plain', c, 1, Q); return c.ev; }
+function guess(s, who, list) { const c = S.copy(s); c.ghost = true; if (c.who !== who) S.guard(c, who); if (c.phase === 'crew') { if (wide8(c)) sendBest(c); else staff(c, list || postings(c)[0]); } c.phase = c.phase === 'crew' ? 'plan' : c.phase; play('plain', c, 1, Q); return c.ev; }
 /** The street or corner a thing to spring belongs to, as RUN names it. */
 const idOf = x => x.trap !== undefined ? 't' + x.trap : 'f' + x.feature;
 /**
@@ -202,7 +204,7 @@ function play(bot, s, seed, opts) {
   const look = l => { l.forEach(w => { if (w.x && w.us && S.why(s, w.x) && !/^Choose/.test(S.why(s, w.x))) o.blind++; }); };
   for (let g = 0; g < 400 && s.phase !== 'done'; g++) {
     if (s.phase === 'crew' && s.goals) { const l = shuffle(rosters(s), r); if (careful && wide8(s)) { const w = l.map(k => ({ k, v: k.reduce((v, [sign, d]) => v + postWorth(s, s.crew.find(q => q.sign === sign), d), 0) })).sort((x, y) => y.v - x.v).map(q => q.k); l.splice(0, l.length, ...w.slice(0, 6), ...l.filter(k => !w.slice(0, 6).includes(k)).slice(0, 6)); } send(s, a.roster ? a.roster : !careful ? l[0] : l.slice(0, 12).map(k => ({ k, v: guessLast(s, k) })).sort((x, y) => x.v - y.v)[0].k); if (s.phase === 'crew') throw new Error('roster: ' + s.seed); continue; }
-    if (s.phase === 'crew') { let who = s.crew[seed % s.crew.length].sign; /* the plain bot never uses these two skills; what they are worth is known by now */ if (careful && s.crew.length > 1) who = s.crew.map(q => ({ k: q.sign, v: guess(s, q.sign) - ({ FIXER: 2, GUNNER: 0.5 }[q.kind] || 0) })).sort((x, y) => x.v - y.v)[0].k; S.guard(s, who); if (s.phase !== 'crew') continue; if (careful && wide8(s)) { sendBest(s); if (s.phase === 'crew') throw new Error('posts: ' + s.seed); continue; }
+    if (s.phase === 'crew') { const can = s.crew.filter(q => s.locks[q.sign] === undefined); let who = s.who || can[seed % can.length].sign; /* the plain bot never uses these two skills; what they are worth is known by now */ if (!s.who && careful && can.length > 1) who = can.map(q => ({ k: q.sign, v: guess(s, q.sign) - ({ FIXER: 2, GUNNER: 0.5 }[q.kind] || 0) })).sort((x, y) => x.v - y.v)[0].k; if (!s.who) S.guard(s, who); if (s.phase !== 'crew') continue; if (careful && wide8(s)) { sendBest(s); if (s.phase === 'crew') throw new Error('posts: ' + s.seed); continue; }
       const l = postings(s); staff(s, a.posts ? a.posts : l.length < 2 ? l[0] : careful ? l.map(k => ({ k, v: guess(s, who, k) - k.reduce((v, d) => v + 0.3 * KIND[s.places.find(p => p.d === d).kind], 0) })).sort((x, y) => x.v - y.v)[0].k : l[Math.floor(r() * l.length)]); if (s.phase === 'crew') throw new Error('posts: ' + s.seed); continue; }
     if (s.phase === 'stay' && s.asks.length) { const v = a.stay === 'always' || a.stay !== 'never' && careful && pays4(s); o.places = (o.places || 0) + 1; if (v) o.behind = (o.behind || 0) + 1; S.stay(s, v); o.halted = true; continue; }
     if (s.phase === 'stay') { const c = S.choice(s), pays = c.leave.cost - c.stay.cost; o.asked = true; o.before = s.ev; S.stay(s, a.stay === 'never' || bot === 'nothing' ? false : a.stay === 'always' && s.goals ? true : pays > 0 && s.hq > c.stay.cost && (s.hq <= c.leave.cost || pays >= 15 && s.crew.length > 2)); continue; }

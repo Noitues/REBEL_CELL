@@ -30,7 +30,7 @@ const FW_EDITS = [
   // cards of a boss fight only (bs): never offered, the rule says where they may go
   ['CARDS[k].junk?"J":', 'CARDS[k].junk?"J":CARDS[k].bs?"B":'], ['if(costOf(s,k)>s.en)return false;const w=s.w[i];', 'if(costOf(s,k)>s.en)return false;const w=s.w[i];if(c.bs)return xCan(s,k,i);'],
   // the state: x = of the enemy's rule, dmg = the lever for enemy damage
-  ['as:{},bz:null};', 'as:{},bz:null,x:null,dmg:Math.trunc(+opt.corpDamage)||0};'],
+  ['as:{},bz:null};', 'as:{},bz:null,x:null,dmg:Math.trunc(+opt.corpDamage)||0,hlp:null};'],
   ['  s.draw=s.gd?', '  xStart(s,opt);s.draw=s.gd?'], ['shuffle(s,(deck||STARTER(FAMILIES[fam].sig)).slice())', 'shuffle(s,xDeck(s,(deck||STARTER(FAMILIES[fam].sig)).slice()))'], ['-(s.pw.TWINSOUL?CFG.twinHand:0);', '-(s.pw.TWINSOUL?CFG.twinHand:0)-(s.x?xLess(s):0);'], ['+(opt.enBonus||0);dossier(s);', '+(opt.enBonus||0);xHand(s);dossier(s);'], ['s.tk={};dossier(s);', 's.tk={};xHand(s);dossier(s);'], ['thaw(s,F0);bossTurn(s);', 'thaw(s,F0);bossTurn(s);xTurn(s,turned);'],
   // what a corp wedge does: more, twice as much, nothing
   ['i===(s.sn?s.sn.c:firstAtk(s))?CFG.nexusCost:0);', 'i===(s.sn?s.sn.c:firstAtk(s))?CFG.nexusCost:0)+(corp?s.x||s.dmg?xAmp(s,i,ty,ofs):0:s.x?xOwn(s,i,ty):0);'], ['(!corp&&s.pw.FOCUS?CFG.focus:1)', '(!corp&&s.pw.FOCUS?CFG.focus:1)-(!corp&&s.x?xHeld(s):0)'], ['(corp&&pt&&E.sig===k));', '(corp&&pt&&E.sig===k)||(!!s.x&&xSts(s,i,k)));'],
@@ -49,9 +49,14 @@ const FW_EDITS = [
   // a card, its price; each side's part of SEND IT, and its end
   ['play0(s,h,i);if(du)s.disc--;const np=s.tk.plays=(s.tk.plays||0)+1;', 'const xa=s.x?xFirst(s):-1;play0(s,h,i);if(du)s.disc--;const np=s.tk.plays=(s.tk.plays||0)+1;if(s.x)xCard(s,k,np,xa,i);'], ['return k==="SURGE"||c<=0?c:Math.max(0,c-perkCut(s,k)-(discUsed(s,k)?1:0))};', 'return (k==="SURGE"||c<=0?c:Math.max(0,c-perkCut(s,k)-(discUsed(s,k)?1:0)))+(s.x?xCost(s,k):0)};'],
   ['for(const o of ["P","C"]){s.done={};', 'for(const o of ["P","C"]){s.done={};if(s.x)xPhase(s,o);'], ['  s.predT=-2;s.sn=null;thaw(s,FZ);', '  if(s.x)xEnd(s,ev);xLate(s,ev);s.predT=-2;s.sn=null;thaw(s,FZ);'], ['s.outcome=s.down?"lose":!owned(s,"C")?"win":', 's.outcome=s.down?"lose":(s.x?xBeaten(s):!owned(s,"C"))?"win":'],
+  // J2.6: the crew at the runner's back: each helps by name, with a number of their own (opt.bench: [{id, c: class, n: how much, times}]); a class alone is the old help
+  ['function canAssist(s,c,i){const w=s.w[i];return !!ASSIST[c]&&', 'const helperOf=(s,id)=>s.hlp&&s.hlp[id]||{c:id,n:{GUNNER:CFG.asGun,SAPPER:CFG.asCharge,HACKER:CFG.asJam,FIXER:CFG.asBlock}[id]};\nfunction canAssist(s,id,i){const c=helperOf(s,id).c,w=s.w[i];return !!ASSIST[c]&&'], ['(s.as[c]||0)>0&&', '(s.as[id]||0)>0&&'],
+  ['function assist(s,c,i){if(!canAssist(s,c,i))return false;const w=s.w[i];s.as[c]--;', 'function assist(s,id,i){if(!canAssist(s,id,i))return false;const w=s.w[i],H=helperOf(s,id),c=H.c;s.as[id]--;'],
+  ['const d=CFG.asGun+ex(w);', 'const d=H.n+ex(w);'], ['w.ch=CFG.asCharge;', 'w.ch=H.n;'], ['w.st.JAM+CFG.asJam);', 'w.st.JAM+H.n);'], ['gb(w,CFG.asBlock);', 'gb(w,H.n);'],
+  ['for(const c of opt.bench||[])if(ASSIST[c])', 'for(const c of opt.bench||[])if(c.c){if(!s.hlp)s.hlp={};s.hlp[c.id]={c:c.c,n:c.n};s.as[c.id]=c.times}else if(ASSIST[c])'],
   // the state is in what two fights are compared by
   ['w.sr,w.sl||0,w.ch||0])]);', 'w.sr,w.sl||0,w.ch||0])].concat(s.x?[s.x,s.hand]:[]));'], ['.sort().join(".")].join("/"):"",board(s)]);', '.sort().join(".")].join("/"):"",board(s)].concat(s.x?[s.x]:[],s.dmg?[s.dmg]:[]));'],
-  ['return{UNIQUES,PERKS,', 'Object.assign(BOSS,MORE);return{LATE,whyShut,fits:(a,b)=>FIT[a]===b,apart,poolSay,needles,share,offerSay,look,idle,spinsOf,openWheel,canDeal,deal,xShut,UNIQUES,PERKS,']
+  ['return{UNIQUES,PERKS,', 'Object.assign(BOSS,MORE);return{helperOf,LATE,whyShut,fits:(a,b)=>FIT[a]===b,apart,poolSay,needles,share,offerSay,look,idle,spinsOf,openWheel,canDeal,deal,xShut,UNIQUES,PERKS,']
 ];
 /** The place after which fw_rules.js stands: right after the engine's own enemies. */
 const FW_MARK = '/* v26 HQ boss AUTOCLAVE. bars = ';
@@ -91,6 +96,7 @@ const FIGHT_EDITS = [
   // J2.5, second part: how a runner is lost, wedges lost and taken back, no part of a wedge over another, words for everything
   ['nf<V.integ?`<tspan fill="var(--bad)"> ›${nf}</tspan>`:""}', 'nf<V.integ||doomOf(fc)?`<tspan fill="var(--bad)"> ›${doomOf(fc)?"LOST":nf}</tspan>`:""}'],
   ['V.down?"OPERATIVE DOWN":"LOCKED OUT"', 'doomOf(V)'],
+  ['`<b>${selA} ASSIST</b> <i>· ${FW.ASSIST[selA].line} · pick a wedge</i>`', '`<b>${helpName8(selA)}</b> <i>· ${helpLong8(FW.helperOf(S,selA))} · pick a wedge</i>`'],
   ['else if(!S.outcome)t="<i>Pick a card', 'else if(!S.outcome)t=planSay()||"<i>Pick a card'],
   ['  const rank={};', '  const lost8=lostIn(V,fc);const rank={};'],
   ['    {const [x,y]=pol(196,a);const nl=I.t==="NULL";h+=`<path ${g} d="${ICON[I.t]}" transform="translate(${x},${y}) scale(1.35)" fill="${nl?"#c9bfe8":I.idle||!I.acts?"none":col}" stroke="${nl?"#c9bfe8":col}" stroke-width="${nl?0:1.2}" fill-rule="evenodd"/>`}\n', '    const seat=seats(a);seat.fix(249,-10.5,14,12);seat.fix(249,10.5,14,12);\n'],
@@ -139,7 +145,7 @@ const LINES_UI = String.raw`/** The list of posts: a site under attack for itsel
 function postList8() {
   const must = s.places.filter(q => q.must), on = d => s.crew.filter(x => s.at[x.sign] === d).map(x => x.sign), name = q => !q.kind ? 'YOUR HQ' : q.must ? S.siteName(camp.seed, q.d) : S.SITE[q.kind].name, say = q => q.kind ? S.SITE[q.kind].say(1) : 'When it falls the raid is over.', free = who || s.crew.some(x => !s.places.some(q => q.d === s.at[x.sign])), kinds = [...new Set(s.places.filter(q => !q.must).map(q => q.kind))];
   const row = l => { const here = [].concat(...l.map(q => on(q.d))), empty = l.find(q => !on(q.d).length), full = l.find(q => on(q.d).length), q = (free ? empty || full : full || empty);
-    return btn('post:' + q.d, '<span class="at' + (here.length ? '' : ' no') + '">' + (here.join(' + ') || (q.must ? 'nobody' : '')) + '</span><b>' + name(q) + '</b>' + (l.length > 1 ? ' x' + l.length : '') + (q.must && !s.goals ? ' <span class="hard">they come here</span>' : '') + (q.must ? '<small>' + say(q) + '</small>' : '')).replace('<button ', '<button data-tip="' + (name(q) + ': ' + say(q)).replace(/"/g, '&quot;') + '" '); };
+    return btn('post:' + q.d, '<span class="at' + (here.length ? '' : ' no') + '">' + (here.map(k => k + (s.locks[k] !== undefined ? ', LOCKED' : '')).join(' + ') || (q.must ? 'nobody' : '')) + '</span><b>' + name(q) + '</b>' + (l.length > 1 ? ' x' + l.length : '') + (q.must && !s.goals ? ' <span class="hard">they come here</span>' : '') + (q.must ? '<small>' + say(q) + '</small>' : '')).replace('<button ', '<button data-tip="' + (name(q) + ': ' + say(q)).replace(/"/g, '&quot;') + '" '); };
   return '<h2>' + (s.goals ? 'They come for these ' + must.length + ', in this order' : 'Posts') + '</h2>' + must.map(q => row([q])).join('') + (s.goals && kinds.length ? '<h2>Not under attack</h2>' : '') + (kinds.length ? '<div class="kinds8">' + kinds.map(k => row(s.places.filter(q => !q.must && q.kind === k))).join('') + '</div></div><div class="note" id="tip" style="min-height:38px">Point at a site: what it does with somebody there. Any one of a kind does the same.</div><div class="tight">' : '');
 }
 const PERSON = ['#ff8fd0', '#6fd0ff', '#c8e64a', '#b592ff', '#ff9d5c', '#9fb0ff'], colorOf = sign => PERSON[Math.max(0, camp.crew.findIndex(q => q.sign === sign)) % PERSON.length], all8 = () => camp.phase === 'raid' && s ? S.linesNow(s) : [];
@@ -179,6 +185,10 @@ const RAID_EDITS = [
   ["Red streets: the last raid comes to your HQ, whatever you hold.", "Red streets: the raid at Heat 100 comes to your HQ, whatever you hold."],
   ["more = camp.raid + 1 < L.RAIDS && camp.hq > q.cost;", "more = camp.hq > q.cost;"],
   ["The site is lost, with all that stands there' + (camp.raid + 1 < L.RAIDS ?", "The site is lost, with all that stands there' + (S.siteKind(camp, camp.next) ?"],
+  // J2.6: whoever is locked at a site stands there, for the whole raid
+  ["btn('who:' + q.sign, at_(q) + '<b>'", "btn('who:' + q.sign, at_(q) + (s.locks[q.sign] !== undefined ? '<b style=\"color:#ffcf7a\">LOCKED</b> ' : '') + '<b>'"],
+  ["btn('start', 'START', 'go') + '</div>' + (S.canPost(s)", "btn('start', 'START', 'go') + '</div>' + (s.round ? '' : locks8()) + (S.canPost(s)"],
+  ["function toPost(d) {", "/** Who is locked where in this raid, in a line, or ''. */\nconst locks8 = () => { const l = s.crew.filter(q => s.locks[q.sign] !== undefined); return l.length ? '<div class=\"kit\"><b style=\"color:#ffcf7a\">Locked until this raid is over:</b> ' + l.map(q => q.sign + ' at the ' + S.siteName(camp.seed, s.locks[q.sign])).join(', ') + '.' + (!s.who && !s.goals ? ' <b class=\"hard\">Nobody holds the site they come for.</b>' : '') + '</div>' : ''; };\nfunction toPost(d) {"],
   ["(q.up ? 'ON TO YOUR UPGRADES' : 'ON TO YOUR STREETS')", "'GO ON'"], ["btn('posts', camp.raid ? 'Change posts' :", "btn('posts', !s.who || camp.crew.length ? 'Change posts' :"],
   // the HQ, a sticker and the street have screens of their own
   ["function onward() { s = camp.s || s;", "function onward() { if (!env.here()) return; s = camp.s || s;"],
