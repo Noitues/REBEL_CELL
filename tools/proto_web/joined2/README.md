@@ -141,8 +141,14 @@ A city has 10 to 17 districts besides the HQ. Over 40 seeds, raids of every kind
 - **Health is one number, 0 to 15,** on the street, in the fight, in rewards, shops and finds (`health` in `street.js`). The street still keeps the finer number (27 to 33 by class) under it, so no fight and no price changed; a patch-up says what it adds to the number shown, and is closed when it would add nothing.
 - **The street:** pointing at a step says who waits there with their rule, what a rack pays and heals, and what a TERMINAL and a MAINFRAME are for.
 - **The wheel:** the legend has a part ON THE WHEEL NOW that lists every word on the wheel as it stands (`WORDS` and `MARKS` in `fight_glue.js`). `node check.js wheel` draws thousands of wheels of every enemy and fails on a word without a line.
-- **The fight is as high as the window.** The wheel gets what the hand leaves. More than six cards go under the side panels too. Up to ten cards keep their text inside at 1400 x 860; with eleven or more a few long ones are cut by some pixels.
+- **The fight is as high as the window.** The wheel gets what the hand leaves. More than six cards go under the side panels too. Every card keeps its text inside at 1400 x 860 in hands of up to twelve (the marks go into one column from eleven on).
 - **Posts before a raid:** the site under attack for itself, the others once a kind with how many. Each press on a kind takes its next free site; the map still takes any site.
+- **Before SEND IT** the page plays the turn out: the line under the wheel names the wedges the corp takes, those that come back in the same turn too, and what they cost. When the runner is lost, SEND IT is red and says NO WEDGE LEFT or HEALTH 0, and the middle of the wheel says LOST (`doomOf`, `lostIn`, `planSay` in `fight_glue.js`). `node check.js sent` compares all of it with the real turn.
+- **A loss** names the fight, the step, the cause and what went with the runner.
+- **Every site has its own name** (`siteName` in `raid_rules.js`), read from the city; saves hold nothing of it.
+- **Whatever has a dotted line or a title says what it does as soon as it is pointed at** (`hinting` in `joined_page.js`): talents, implants, named combos, abilities.
+- **Names used twice** carry what they are (`NAMES` in `growth.js`): BLOOD BANK, TRIAGE, CAPACITOR, SPIKE (TALENT); the raid cards are OVERCLOCK (RAID) and SPIKE (RAID).
+- **COMBOS** counts the campaign and, during a raid, this raid.
 - **The end** says in two lines what decided it (`verdict` in `joined.js`), from the netruns and raids that were.
 
 ## Speed
@@ -461,7 +467,13 @@ J2.4, the balance:
 49. **The corp HQ stands first in the list of netruns** as soon as it is open. The list scrolls by itself; the button under it stays free.
 50. **A raid may start at the corp HQ** when no other start works (J2.5). It is on the map with its own red mark, and the map says THEY START HERE, CORP HQ.
 51. **Health is what the fight counts:** 15 at the start, everywhere, never percent. The street keeps its finer count inside, so no fight changed; a patch says the health it gives, rounded as the fight would.
-52. **BLOOD BANK (ENEMY) and BLOOD BANK (IMPLANT)** instead of a new name for one of them. The card TRIAGE and the boss TRIAGE still share a name.
+52. **BLOOD BANK (ENEMY) and BLOOD BANK (IMPLANT)** instead of a new name for one of them. The card and the boss TRIAGE are told apart the same way.
 53. **Posts are listed by kind of site,** the raided one always alone on top. Pressing a kind takes its next free site; a certain one is taken on the map.
 54. **TRIAGE: more patients in phases 2 and 3,** beside the bigger TURN AWAY. The two numbers asked for could not do it alone. Its ability FULL WARDS adds one on top as before.
 55. **Who waits is shown at every step of the street,** also far ahead, since the fights were settled when the street was entered.
+56. **Staying behind pays nothing** but the HQ: no upgrade, no health back, one play kept (`STAYED` in `raid_rules.js`, with that reason beside it). The bar and the button now say so; the result was right.
+57. **5% health at a whole HQ** is worth nothing; the bar says so. The rule is as before.
+58. **The fight card OVERCLOCK keeps its bare name:** it is in every starter deck and on every list. Only the raid card got (RAID), which is enough to tell them apart.
+59. **A kept play that makes no way longer** may still be placed; the page says why it can help (another way is as short, they do not come through there, or GRIDLOCK slows them on it).
+60. **Site names** are two words, the second always the kind. The lists have eight first words a kind; a ninth of a kind would get a number (never seen in 400 cities).
+61. **An ability of a boss that is switched off** shows its name only; what it did is there on pointing. So the health and the rest stay in view.

@@ -104,12 +104,12 @@
   const UNIT = {
     SCOUT: { name: 'SCOUT', say: 'Stops at a trap to cut it. Spring it within ' + steps(LEVERS.CUT) + ', or it is gone.', marks: {} }, TROOPER: { name: 'TROOPER', say: 'No tricks.', marks: {} },
     TRUCK: { name: 'RAM TRUCK', say: 'Smashes a roadblock open for all in ' + steps(LEVERS.SMASH) + '. No alleys. FALSE ORDERS: it rams the first roadblock on its way back, or goes half as far. FOAM holds it twice as long.', marks: { FOAM: 2 } },
-    BIKE: { name: 'BIKE', say: '2 blocks a step, but it stops at a trap. JAM holds it twice as long.', marks: { JAM: 2 } },
+    BIKE: { name: 'BIKE', say: 'Walks 2 blocks a step, all others 1. It stops at a trap. JAM holds it twice as long.', marks: { JAM: 2 } },
     COMMANDER: { name: 'COMMANDER', say: 'While it walks free, units within ' + LEVERS.COMMAND + ' blocks of it shake off any hold after 1 step and never walk back. Hold it first; it is free again when that ends.', marks: {} }
   };
   const SPECIAL = ['TRUCK', 'BIKE', 'COMMANDER'];
   const CARDS = {
-    SPIKE: { name: 'SPIKE', say: () => 'everyone on the map is held ' + steps(LEVERS.CARD_HOLD) + ', on top of any other hold' }, GHOST: { name: 'GHOST', say: () => 'everyone on the map but the truck walks back ' + blocksOf(LEVERS.CARD_BACK) }, OVERCLOCK: { name: 'OVERCLOCK', say: () => 'the next ' + steps(LEVERS.CARD_FAST) + ' burn double' },
+    SPIKE: { name: 'SPIKE (RAID)', say: () => 'everyone on the map is held ' + steps(LEVERS.CARD_HOLD) + ', on top of any other hold' }, GHOST: { name: 'GHOST', say: () => 'everyone on the map but the truck walks back ' + blocksOf(LEVERS.CARD_BACK) }, OVERCLOCK: { name: 'OVERCLOCK (RAID)', say: () => 'the next ' + steps(LEVERS.CARD_FAST) + ' burn double' },
     REWIRE: { name: 'REWIRE', say: () => 'move up to ' + LEVERS.REWIRE + ' of your ready traps to other corners' }, KILL: { name: 'KILL SWITCH', say: () => 'the unit in front is out for good' }
   };
   /** The four classes of netrunner. brings: the traps each adds to the raid; blocks: roadblocks, once; copies: more of a kind the others bring. hold: what one can do while holding the site. */
@@ -138,20 +138,30 @@
     GARAGE: { name: 'GARAGE', mark: 'G', say: n => n * LEVERS.GARAGE + ' more roadblock' + (n * LEVERS.GARAGE > 1 ? 's' : '') + ' each round, ' + n * LEVERS.GARAGE + ' more may move while they walk, and a truck needs ' + steps(n * LEVERS.PARKED) + ' longer for any.' },
     RADIO: { name: 'RADIO MAST', mark: 'R', say: n => n * LEVERS.RADIO + ' more trap' + (n * LEVERS.RADIO > 1 ? 's' : '') + ' each round for the DMZ. Traps there never count.' }
   };
+  /** The first word of a site's own name, by kind, so that no two sites of a city are called the same; the second word stays that of its kind. */
+  const CALLED = {
+    FREIGHT: ['RUST', 'IRON', 'CRANE', 'GRAVEL', 'SMOKE', 'COPPER', 'AXLE', 'SLATE'], HARBOR: ['GULL', 'ANCHOR', 'FOG', 'SHELL', 'HERON', 'TAR', 'PEARL', 'STORM'], MARKET: ['LANTERN', 'PEPPER', 'SILK', 'PLUM', 'TIN', 'GINGER', 'SPARROW', 'MIDNIGHT'],
+    POWER: ['EMBER', 'DYNAMO', 'COIL', 'BOLT', 'COMET', 'TURBINE', 'FURNACE', 'ARC'], GARAGE: ['DUNE', 'PISTON', 'CHROME', 'DIESEL', 'CLUTCH', 'RUBBER', 'GREASE', 'MAPLE'], RADIO: ['OWL', 'NORTH', 'RAVEN', 'CLOUD', 'FALCON', 'HILLTOP', 'MOON', 'STAR']
+  }, called = new Map();
+  /** What a site is called: LANTERN MARKET. seed: the city, d: its district. Read from the city itself, so a save holds nothing of it. */
+  function siteName(seed, d) {
+    let l = called.get(seed); if (!l) { const w = G.worldOf(seed), n = {}; l = w.districts.map(q => { const k = q.kind, own = CALLED[k]; if (q.i === w.home) return 'HQ'; if (!own) return SITE[k] ? SITE[k].name : ''; const i = n[k] = (n[k] === undefined ? -1 : n[k]) + 1; return own[(i + seed) % own.length] + ' ' + SITE[k].name.split(' ').pop() + (i < own.length ? '' : ' ' + (Math.floor(i / own.length) + 1)); }); called.set(seed, l); }
+    return l[d] !== undefined ? l[d] : SITE[G.worldOf(seed).districts[d].kind].name;
+  }
   const SITES = Object.keys(SITE);
   /**
    * Upgrades: two for each class, offered only while that class is in your crew, and some for any crew. say(n): the whole rule at rank n (I when left out); more(n): what rank II or III adds.
    * Rank I changes a rule, II and III move one number of it.
    */
   const POWER = {
-    STICKY: { name: 'STICKY', cls: 'SAPPER', say: n => 'Whoever walks into somebody held is held as long, whatever holds them; a FLYTRAP ' + steps(LEVERS.STICKY_FLY) + ' longer.' + (atRank(LEVERS.STICKY, n || 1) ? ' FOAM holds ' + steps(atRank(LEVERS.STICKY, n || 1)) + ' longer.' : ''), more: n => 'FOAM holds ' + gain1(LEVERS.STICKY, n, steps) + ' longer' },
-    BONFIRE: { name: 'BONFIRE', cls: 'SAPPER', say: n => 'CAR FIRE shuts the corners beside it too, ' + steps(atRank(LEVERS.BONFIRE_LEN, n || 1)) + ' longer.', more: n => 'burns ' + gain1(LEVERS.BONFIRE_LEN, n, steps) + ' longer' },
-    LOOSE: { name: 'LOOSE BARRICADES', cls: 'GUNNER', say: n => 'Move ' + LEVERS.LOOSE + ' more roadblocks a round while they walk, ' + LEVERS.LOOSE_FAR + ' blocks at most.' + ' They go up right at them and hold whoever stands beside them ' + steps(atRank(LEVERS.LOOSE_HOLD, n || 1)) + '.', more: n => 'they hold them ' + gain1(LEVERS.LOOSE_HOLD, n, steps) + ' longer' },
-    DOOR: { name: 'REVOLVING DOOR', cls: 'GUNNER', say: n => 'JAM holds nobody. It turns back whoever stands there, and for ' + steps(LEVERS.DOOR) + ' whoever walks in, ' + blocksOf(atRank(LEVERS.DOOR_BACK, n || 1)) + '. Not trucks.', more: n => 'turns them back ' + gain1(LEVERS.DOOR_BACK, n, blocksOf) + ' further' },
-    PASS: { name: 'PASS IT ON', cls: 'HACKER', say: n => 'Every FALSE ORDERS takes others along like a STAMPEDE, trucks and commanders too.' + (atRank(LEVERS.PASS, n || 1) ? ' FALSE ORDERS: ' + blocksOf(atRank(LEVERS.PASS, n || 1)) + ' further.' : ''), more: n => 'FALSE ORDERS send ' + gain1(LEVERS.PASS, n, blocksOf) + ' further' },
+    STICKY: { name: 'STICKY', cls: 'SAPPER', say: n => 'Whoever walks into somebody held is held as long, whatever holds them; a FLYTRAP ' + steps(LEVERS.STICKY_FLY) + ' longer.' + (atRank(LEVERS.STICKY, n || 1) ? ' FOAM holds ' + steps(atRank(LEVERS.STICKY, n || 1)) + ' longer.' : ''), more: n => 'FOAM holds longer by ' + gain1(LEVERS.STICKY, n, steps) },
+    BONFIRE: { name: 'BONFIRE', cls: 'SAPPER', say: n => 'CAR FIRE shuts the corners beside it too, ' + steps(atRank(LEVERS.BONFIRE_LEN, n || 1)) + ' longer.', more: n => 'burns longer by ' + gain1(LEVERS.BONFIRE_LEN, n, steps) },
+    LOOSE: { name: 'LOOSE BARRICADES', cls: 'GUNNER', say: n => 'Move ' + LEVERS.LOOSE + ' more roadblocks a round while they walk, ' + LEVERS.LOOSE_FAR + ' blocks at most.' + ' They go up right at them and hold whoever stands beside them ' + steps(atRank(LEVERS.LOOSE_HOLD, n || 1)) + '.', more: n => 'they hold them for ' + gain1(LEVERS.LOOSE_HOLD, n, steps) },
+    DOOR: { name: 'REVOLVING DOOR', cls: 'GUNNER', say: n => 'JAM holds nobody. It turns back whoever stands there, and for ' + steps(LEVERS.DOOR) + ' whoever walks in, ' + blocksOf(atRank(LEVERS.DOOR_BACK, n || 1)) + '. Not trucks.', more: n => 'turns them back ' + gain1(LEVERS.DOOR_BACK, n, blocksOf) },
+    PASS: { name: 'PASS IT ON', cls: 'HACKER', say: n => 'Every FALSE ORDERS takes others along like a STAMPEDE, trucks and commanders too.' + (atRank(LEVERS.PASS, n || 1) ? ' FALSE ORDERS: ' + blocksOf(atRank(LEVERS.PASS, n || 1)) + ' further.' : ''), more: n => 'FALSE ORDERS send them further by ' + gain1(LEVERS.PASS, n, blocksOf) },
     NIGHT: { name: 'LONG NIGHT', cls: 'HACKER', say: n => 'BLACKOUT reaches ' + LEVERS.NIGHT_REACH + ' blocks for ' + steps(LEVERS.NIGHT_LEN) + ' and nobody in it hears a commander. They lose only every ' + TH[atRank(LEVERS.NIGHT_EVERY, n || 1)] + ' step.', more: n => 'they lose every ' + TH[atRank(LEVERS.NIGHT_EVERY, n)] + ' step' },
     DOUBLE: { name: 'DOUBLE UP', cls: 'FIXER', say: n => 'Each round, ' + (atRank(LEVERS.TWINS, n || 1) > 1 ? atRank(LEVERS.TWINS, n) + ' traps' : 'one trap') + ' you place ' + (atRank(LEVERS.TWINS, n || 1) > 1 ? 'are' : 'is') + ' doubled: twice as long, as far or as slow. A JAM also covers the corners beside it.', more: n => 'doubles ' + atRank(LEVERS.TWINS, n) + ' traps a round' },
-    MINUTE: { name: 'LAST MINUTE', cls: 'FIXER', say: n => 'Any number of held pieces while they walk. Roadblocks go up even right at them, traps still ' + LEVERS.AHEAD + ' blocks away. ' + LEVERS.MINUTE_MORE + ' more roadblock a round, ' + atRank(LEVERS.MINUTE_TRAPS, n || 1) + ' more trap' + (atRank(LEVERS.MINUTE_TRAPS, n || 1) > 1 ? 's' : '') + ' a raid. Planning allows only ' + LEVERS.MINUTE + ' roadblocks.', more: n => gain1(LEVERS.MINUTE_TRAPS, n, String) + ' more traps a raid' },
+    MINUTE: { name: 'LAST MINUTE', cls: 'FIXER', say: n => 'Planning allows only ' + LEVERS.MINUTE + ' roadblocks. But any number of held pieces go up while they walk. Roadblocks go up even right at them, traps still ' + LEVERS.AHEAD + ' blocks away. ' + LEVERS.MINUTE_MORE + ' more roadblock a round, ' + atRank(LEVERS.MINUTE_TRAPS, n || 1) + ' more trap' + (atRank(LEVERS.MINUTE_TRAPS, n || 1) > 1 ? 's' : '') + ' a raid.', more: n => 'more traps a raid: ' + gain1(LEVERS.MINUTE_TRAPS, n, String) },
     WIRES: { name: 'TRIPWIRES', cls: null, say: n => 'Once a raid, wire one trap: it springs by itself on the first unit it would touch and is set again after ' + steps(atRank(LEVERS.COOL, n || 1)) + '. You cannot spring that one.', more: n => 'set again after ' + steps(atRank(LEVERS.COOL, n)) }
   };
   /** The twelve combos that have a name for the player: in the book, the count, the marks and the report. first: the order, or what they have to be doing. The rest work as well, told in ordinary words. */
@@ -181,8 +191,8 @@
   /** The named combos a family makes stronger, in words. */
   const famNames = f => NAMED.filter(k => COMBO[k].fam === f).map(k => COMBO[k].name).join(', ').replace(/, ([^,]*)$/, ' and $1');
   FAMILIES.forEach(k => { const f = FAMILY[k], l = famNames(k), what = l ? 'Combos with ' + f.piece + ' (' + l + ')' : 'What ' + f.piece + ' does together with another BLACKOUT, a commander or a GRIDLOCK', be = l ? ' are ' : ' is '; POWER[k] = { name: f.name, cls: null, family: true, needs: f.needs ? [f.needs] : null, two: f.two, say: n => what + be + ['', 'about twice as strong.', 'more than twice as strong.', 'more than twice as strong, and the first in a raid gives its piece back.'][n || 1] + (k === 'LIFT' ? ' ' + (LEVERS.LIFT_DROPS === 1 ? 'One more container' : LEVERS.LIFT_DROPS + ' more containers') + ' a raid over the streets.' : f.gives ? ' You bring one more' + (Array.isArray(f.gives) ? ', FOAM if you have any.' : '.') : ''), more: n => n === 2 ? 'they last longer or reach further still' : 'the first in a raid gives its piece back' }; });
-  /** What rank n of a lever adds to the one before, in words. */
-  function gain1(list, n, word) { return word(Math.abs(atRank(list, n) - atRank(list, n - 1))); }
+  /** What a lever is at rank n and what it was at the one before, in words: 5 blocks, not 3. */
+  function gain1(list, n, word) { const was = atRank(list, n - 1); return word(atRank(list, n)) + (was ? ', not ' + was : ''); }
   /** What a card for upgrade k shows when you would then have rank n: at I the rule, later only what the rank adds. */
   const cardOf = (k, n) => n > 1 ? ROMAN[n] + ': ' + POWER[k].more(n) + '.' : POWER[k].say(1);
   // by what each saves alone (node bal.js upgrades): the hard raid's netrun carries the better one
@@ -249,7 +259,7 @@
   /** Those of this class whose ability works in the streets of these places; all of them without places. */
   const onDuty = (s, kind, places) => s.crew.filter(q => q.kind === kind && (p => p >= 0 && (!places || places.includes(p)))(placeOf(s, q)));
   /** The name of place i: the HQ or the kind of site. */
-  const placeName = (s, i) => i >= s.goals.length ? 'HQ' : SITE[s.goals[i].kind].name;
+  const placeName = (s, i) => i >= s.goals.length ? 'HQ' : siteName(s.world, s.goals[i].d);
   /** Who covers place i now, by call sign. */
   const coverOf = (s, i) => s.crew.filter(q => placeOf(s, q) === i).map(q => q.sign);
   /** Traps of a kind nobody's streets bind: what upgrades add. */
@@ -1313,10 +1323,10 @@
   }
   /** Why work q cannot be built, or ''. q: {kind, e: street} (ONE WAY also from: the corner they cannot enter from) or {kind, n: corner}, all in city numbers. ground: whose blocks they are, when known. */
   function noWork(c, q, ground) {
-    const w = WORK[q.kind]; if (!w) return 'No such work.'; if (c.lasting.some(x => spotOfWork(x) === spotOfWork(q))) return 'One of your works is there already.'; const g = ground || groundNow(c);
-    if (w.on === 'corner') return !CITY.nodes[q.n] || g.corners[q.n] !== YOURS ? 'Only on your own ground.' : G.worldOf(c.seed).districts[G.worldOf(c.seed).home].site === q.n ? 'This is your HQ itself.' : c.held.some(d => G.worldOf(c.seed).districts[d].site === q.n) ? 'This is the site itself.' : q.kind === 'GRID' && G.worksOf(c.lasting).jam.has(q.n) ? 'This corner is gridlocked already.' : '';
-    const e = CITY.edges[q.e]; if (!e || g.streets[q.e] !== YOURS) return 'Only on your own ground.'; if (e.kind === 'tunnel') return 'Not in a tunnel.'; const gate = (g.corners[e.a] === YOURS) !== (g.corners[e.b] === YOURS); if (q.kind === 'STEEL' && !gate) return 'A STEEL GATE goes over your border.'; if (q.kind === 'DEAD' && gate) return 'A DEAD END goes inside your ground, not on the border.'; if (q.kind === 'STEEL' && e.kind === 'alley') return 'No truck gets into this alley: a gate here would never open.'; if (q.kind === 'ONEWAY' && q.from !== e.a && q.from !== e.b) return 'Choose the end they cannot enter from.';
-    const next = c.lasting.concat(whole(c, q, g)), bases = c.runs.length ? c.runs.map(x => x.base) : c.base ? [c.base] : []; if (bases.some(b => b.works.includes(q.e))) return 'This street is closed already.'; return bases.every(b => G.cornersOf(b, next)) ? '' : 'That would leave them no way at all.';
+    const w = WORK[q.kind]; if (!w) return 'No such work.'; const there = c.lasting.find(x => spotOfWork(x) === spotOfWork(q)); if (there) return 'Your ' + WORK[there.kind].name + ' is there already. Choose another ' + w.on + '.'; const g = ground || groundNow(c);
+    if (w.on === 'corner') return !CITY.nodes[q.n] || g.corners[q.n] !== YOURS ? 'That corner is not yours. Choose another.' : G.worldOf(c.seed).districts[G.worldOf(c.seed).home].site === q.n ? 'This is your HQ itself.' : c.held.some(d => G.worldOf(c.seed).districts[d].site === q.n) ? 'This is the site itself.' : q.kind === 'GRID' && G.worksOf(c.lasting).jam.has(q.n) ? 'This corner is gridlocked already.' : '';
+    const e = CITY.edges[q.e]; if (!e || g.streets[q.e] !== YOURS) return 'That street is not yours. Choose another.'; if (e.kind === 'tunnel') return 'Not in a tunnel.'; const gate = (g.corners[e.a] === YOURS) !== (g.corners[e.b] === YOURS); if (q.kind === 'STEEL' && !gate) return 'A STEEL GATE goes over your border.'; if (q.kind === 'DEAD' && gate) return 'A DEAD END goes inside your ground, not on the border.'; if (q.kind === 'STEEL' && e.kind === 'alley') return 'No truck gets into this alley: a gate here would never open.'; if (q.kind === 'ONEWAY' && q.from !== e.a && q.from !== e.b) return 'Choose the end they cannot enter from.';
+    const next = c.lasting.concat(whole(c, q, g)), bases = c.runs.length ? c.runs.map(x => x.base) : c.base ? [c.base] : []; if (bases.some(b => b.works.includes(q.e))) { const by = c.lasting.find(x => (x.all || [x.e]).includes(q.e)); return by ? 'Your ' + WORK[by.kind].name + ' closes this street already. Choose another.' : 'This street is closed already. Choose another.'; } if (bases.every(b => G.cornersOf(b, next))) return ''; const with1 = [...new Set(c.lasting.filter(x => bases.every(b => G.cornersOf(b, next.filter(y => y !== x)))).map(x => WORK[x.kind].name))]; return 'That would leave them no way at all' + (with1.length ? ': your ' + with1.join(' and your ') + (with1.length > 1 ? ' are' : ' is') + ' in the way' : '') + '. Choose another.';
   }
   // ---- the best play stays: what a raid leaves for the next ones ----
   /** What a play leaves, by the piece that made it: {piece, door: a JAM as REVOLVING DOOR}. */
@@ -1403,7 +1413,7 @@
     Object.assign(c.results[c.results.length - 1] || {}, { won: q.d, heldThen: blocksHeld(c) }); openRaid(c); return '';
   }
   return {
-    GROW, areaOf, postOf, lineAt, lineOn, linesNow, giftWall, giftTrap, inArea,
+    siteName, speed, cls, GROW, areaOf, postOf, lineAt, lineOn, linesNow, giftWall, giftTrap, inArea,
     G, YOURS, DMZ, CORP, LEVERS, KINDS, COMBO, COMBOS, STATE, STATES, EFFECT, EFFECTS, FAMILY, FAMILIES, numAt, num, TWELVE, NAMED, isNamed, endedBy, comboLine, comboWorth, tally, whereOf, cast, notFor, notSay, spares, almost, twinSay, stillStand, ramming, arrived, worthNow, voice, freed, intro, trucksSeen, tight, workEffect, stays, bestAct, actSay, crowdLoss, bigMove, bigSwap, dull, thrown, worksOn, canPost, staffed, unposted, openPlaces, post, postSay, burns, victims, stopped, stuck, passing, between, TRAP, UNIT, SPECIAL, CARDS, CLASS, CLASSES, SIGNS, SITE, SITES, POWER, POWERS, WORTH, WORK, WORKS, CITY, HOUSES, LOTS, crewOf, kindsOf, packs, useful, drawColumn, readMap, build, mapOf, roundOf, area, sitesOf, siteKind,
     newRaid, guard, live, known, onMap, unitName, names, has, trapLen, trapSay, bridgeLen, raising, cap1, cls, spotOf, field, route, planner, hears, eta, arrivals, slowArrivals, copy, advance, evidence, costOf, fate, zones, bandsOf, bandOf, ahead, walkFrom, room, noBlock, noNewBlock, noneLeft, canBlock, noTrap, gifted, canSet, trapsAt, block, trap, twin, wire, wired, rank, rankIn, distinct, atRank, ROMAN, cardOf, nextRank, mustDrop, canGet, gateAt, noGate, gate, rewire, lasts, undo, start, settle, drives, movesLeft, noMove, drive, apart, canAgain, sprungAt, rearm,
     ready, spent, seals, openers, inYard, crushed, under, strides, reach, gateLike, affected, named, caught, catchAt, why, spring, fire, burnTime, comboSay, partners, silenced, comesBack, driveFar, choice, asked, unlaid, mayStay, stayBurns, stay, burnNow, boat, sacrifice, front, step, outlook, prospect, lasts4, burnsIn, placeAt, placesAt, placeOf, placeName, coverOf, onDuty, now8, spare, kitIn, kitAt, blocksLeft, noKit, standing, placesUp, isPlace, goalOf, inPlace, fellSay, leadOf, sealed, watch, heldBack, nearSite, door, news, urgent, tell, halt, contact, missed, shorter, powerless, cutting, cutSay, whose, theirs, ownerOf, inHand, handBlock, handTrap, bestStreet, lesson, total, burned, steps, blocksOf, times,

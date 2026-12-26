@@ -21,7 +21,7 @@
 
   function Street(FW, SG, GROW) {
     if (GROW.STREET_SAY) Object.keys(GROW.STREET_SAY).forEach(k => { FW.PERKS[k].line = GROW.STREET_SAY[k]; }); // words only
-    if (GROW.NAMES) { Object.keys(GROW.NAMES.perks).forEach(k => { FW.PERKS[k].nm = GROW.NAMES.perks[k]; }); Object.keys(GROW.NAMES.enemies).forEach(k => { FW.ENEMIES[k].nm = GROW.NAMES.enemies[k]; }); }
+    if (GROW.NAMES) { Object.keys(GROW.NAMES.perks).forEach(k => { FW.PERKS[k].nm = GROW.NAMES.perks[k]; }); Object.keys(GROW.NAMES.enemies).forEach(k => { FW.ENEMIES[k].nm = GROW.NAMES.enemies[k]; }); Object.keys(GROW.NAMES.cards).forEach(k => { FW.CARDS[k].nm = GROW.NAMES.cards[k]; }); }
     const rnd = SG.rnd, pickOf = (C, l) => l[Math.floor(rnd(C) * l.length)], sortId = (a, b) => a < b ? -1 : a > b ? 1 : 0;
     const LOOT = Object.keys(FW.CARDS).filter(k => RARITY.includes(FW.CARDS[k].r)).sort(sortId), CHIPS = Object.keys(FW.PERKS).filter(k => FW.PERKS[k].kind === 'IMPLANT' && ['FIGHT', 'INPUT'].includes(FW.PERKS[k].st)).sort(sortId);
     const CLASSES = Object.keys(RULES.HP), SIGS = Object.fromEntries(CLASSES.map(c => [c, Object.keys(FW.SIGNATURES).filter(k => FW.FAMILIES[FW.SIGNATURES[k]].cls === c).sort(sortId)]));
@@ -86,7 +86,7 @@
       const o = C.crew.find(x => x.cs === cs); if (!o || C.run) return false; const lv = q.lv || PLAIN, was = SG.CL.elitePct; if (lv.elite !== null) SG.CL.elitePct = lv.elite; const st = q.hq ? 4 : q.tier, sg = SG.streetGen((Math.imul(C.seed, 40503) + (q.seed | 0) * 977) | 0, st, { depth: q.hq ? SG.CL.hqDepth : SG.CL.streetDepth, boss: !!q.hq }); SG.CL.elitePct = was;
       C.run = { op: o.id, st, hq: !!q.hq, name: q.name, seed: q.seed | 0, no: C.street, sg, pos: null, path: [], hp: Math.max(1, Math.round(maxHp(o) * lv.start)), max: maxHp(o), lv, off: q.off || [], more: q.more || 0, loose: 0, energy: 0, fights: 0, find: false, up: false, ask: false }; C.run.foes = foesOf(C, q.teach); if (!q.hq) C.street++; Object.assign(C, { screen: 'street', S: null, offer: null, jn: null }); C.undo = []; if (q.first) cards(C); return true;
     }
-    function over(C, won) { const R = C.run, o = runner(C), n = here(C); if (won) bank(C); C.jn = { won, sign: o.cs, layer: n ? n.layer : 0 }; Object.assign(C, { run: null, S: null, offer: null, screen: 'idle', undo: [] }); if (!won) gone(C, o.cs); }
+    function over(C, won) { const R = C.run, o = runner(C), n = here(C); if (won) bank(C); C.jn = { won, sign: o.cs, layer: n ? n.layer : 0, how: won || !C.S ? '' : C.S.down ? 'health 0' : 'no wedge left', at: won || !n ? '' : (C.S ? 'against ' + FW.ENEMIES[C.S.eid].nm : 'gave up') + ' on step ' + n.layer + ' of ' + R.sg.depth, had: won ? '' : 'level ' + o.level + ', ' + o.deck.length + ' cards, ' + (o.imps.length === 1 ? '1 implant' : o.imps.length + ' implants') }; Object.assign(C, { run: null, S: null, offer: null, screen: 'idle', undo: [] }); if (!won) gone(C, o.cs); }
     /** What was won on the street is safe with the cell from here on. */
     function bank(C) { C.credits += C.run.loose; C.run.loose = 0; }
     const purse = C => C.credits + C.run.loose, pay = (C, c) => { const t = Math.min(C.run.loose, c); C.run.loose -= t; C.credits -= c - t; };
@@ -153,7 +153,7 @@
         if (a === 'undo') { if (!C.undo.length) return 'Nothing to take back.'; C.S = C.undo.pop(); return ''; }
         if (a === 'play') { const [h, i] = b.split('@'), k = s.hand[+h], w = i === undefined ? -1 : +i; if (!/^\d+$/.test(h) || i !== undefined && !/^\d+$/.test(i) || !FW.canPlay(s, +h, w)) return 'That card cannot be played there.'; const snap = FW.clone(s); FW.play(s, +h, w); if (k === 'BOOTSTRAP' || drew(s, snap)) C.undo = []; else C.undo.push(snap); return ''; }
         if (id === 'deal') { if (!FW.canDeal(s)) return LATER; const snap = FW.clone(s); FW.deal(s); C.undo.push(snap); return ''; }
-        if (a === 'assist') { const [c, i] = b.split('@'); if (!/^\d+$/.test(i || '') || !FW.canAssist(s, c, +i)) return 'They cannot help there.'; const snap = FW.clone(s); FW.assist(s, c, +i); if (drew(s, snap)) C.undo = []; else C.undo.push(snap); return ''; } return LATER;
+        if (a === 'assist') { const [c, i] = b.split('@'); if (!/^\d+$/.test(i || '') || !FW.canAssist(s, c, +i)) return FW.ASSIST[c] && c in s.as && !s.as[c] ? c + ' has helped: once each in a fight.' : 'They cannot help there.'; const snap = FW.clone(s); FW.assist(s, c, +i); if (drew(s, snap)) C.undo = []; else C.undo.push(snap); return ''; } return LATER;
       }
       if (C.screen === 'reward') {
         if (a === 'card' && !f.taken) { if (b === 'skip') { if (o.imps.includes('I_DEEPWELL')) R.energy += RULES.SKIP_ENERGY; } else if (f.cards.includes(b)) o.deck.push(b); else return NOT; if (f.more) { f.more--; f.cards = loot(C, f.hard); } else f.taken = true; if (f.impTaken && f.taken) onward(C); return ''; }

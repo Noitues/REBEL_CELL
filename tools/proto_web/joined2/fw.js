@@ -624,7 +624,7 @@ RULE.triage={pool:"HQ",
    x.took = offers taken, x.owe = wedges still to be billed for them, x.bill = the billed wedges. */
 const COND=["HANDS","COPAY","SEDATE","RINSE","RESTRAIN","PAPER"];
 Object.assign(ENEMIES,{informed:{nm:"INFORMED CONSENT",tier:"BOSS",hp:14,sig:"WEAKENED",rule:"informed",ph2:6,ph3:3,offers:3,gap:2,bill:6,step:5,
-  say:"It opens with conditions on you. Three times it offers to lift one; each you accept takes a wedge of yours at the end, and that one dies last.",
+  say:"It opens with conditions on you. Three times it offers to lift one. Each you accept gives the corp your weakest wedge when phase 3 starts.",
   layout:"PA CA PD PS CH CA PD CS CA PH CD PA",spins:[1,2,-1,3,-2],opening:[[],[["N","AMP"]]],loop:[[["N","AMP"],[5,"RANGE"]],[["N","AMP"],[7,"WEAKENED"]],[["N","AMP"],[1,"AMP"]]],enrageFrom:14}});
 MORE.informed={abilities:COND.slice(0,5),sites:{A3:"HANDS",B3:"COPAY",C3:"SEDATE",D3:"RINSE",E3:"RESTRAIN"},
   names:{HANDS:"SHORT HAND",COPAY:"COPAY",SEDATE:"SEDATION",RINSE:"RINSE",RESTRAIN:"RESTRAINT",PAPER:"PAPERWORK"},
@@ -644,7 +644,7 @@ RULE.informed={
   held:s=>has(s,"RESTRAIN")?1:0,
   idle:()=>"asleep: does nothing this turn, no card and no help goes there",
   offers:s=>s.x.open>0,deal(s){const x=s.x;x.on&=~(1<<x.open-1);if(x.open-1===COND.indexOf("SEDATE"))x.sl=-1;if(x.open-1===COND.indexOf("PAPER"))s.hand=s.hand.filter(k=>k!=="FORM");x.open=0;x.took++;x.owe++;s.ens++},
-  offerSay:s=>"LIFT "+MORE.informed.names[COND[s.x.open-1]]+", FOR A BILL",
+  offerSay:s=>"LIFT "+MORE.informed.names[COND[s.x.open-1]]+": COSTS A WEDGE IN PHASE 3",
   shut:(s,j)=>s.x.bill.includes(j)&&others(s),shutSay:"billed, it dies last",
   taken(s,t,j){s.x.bill=s.x.bill.filter(i=>i!==j)},
   turn(s,E){const x=s.x;sedate(s);if(x.nx<x.of.length&&x.ph>1&&(x.ph>2||s.turn>=x.next)){x.open=x.of[x.nx++]+1;x.next=s.turn+E.gap}},
@@ -655,7 +655,7 @@ RULE.informed={
   look(s,E){const x=s.x,M=MORE.informed,marks=[],l=COND.filter(k=>has(s,k)).map(k=>M.names[k]);if(x.sl>=0)marks.push([x.sl,"ASLEEP","jam",1]);for(const j of x.bill)marks.push([j,others(s)?"BILLED: DIES LAST":"BILLED","bad",0]);
     if(x.owe&&owned(s,"C")<=E.ph3){const g=[];for(let k=0;k<x.owe;k++){const j=billed(s,g);if(j<0||owned(s,"P")-g.length<2)break;g.push(j);marks.push([j,"THE BILL","bad",1])}}
     const left=x.of.length-x.nx;
-    return LOOK(["ON YOU: "+(l.join(", ")||"NOTHING"),x.open?"IT OFFERS TO LIFT "+M.names[COND[x.open-1]]+": ONE WEDGE BILLED AT THE END, ENRAGE A TURN SOONER. SEND IT DECLINES.":left?left+(left>1?" OFFERS":" OFFER")+" TO COME":"NO MORE OFFERS"].concat(x.owe?["YOU OWE "+x.owe+(x.owe>1?" WEDGES":" WEDGE")+(x.ph<3?" WHEN "+E.ph3+" OF ITS WEDGES ARE LEFT":"")]:[]),marks,{shade:x.sl>=0?[[x.sl,"jam"]]:[]})}
+    return LOOK(["ON YOU: "+(l.join(", ")||"NOTHING"),x.open?"IT OFFERS TO LIFT "+M.names[COND[x.open-1]]+". PRICE: YOUR WEDGE WITH THE LEAST HEALTH GOES TO THE CORP WHEN PHASE 3 STARTS ("+E.ph3+" CORP WEDGES LEFT), AND ENRAGE COMES A TURN SOONER. SEND IT DECLINES.":left?left+(left>1?" OFFERS":" OFFER")+" TO COME":"NO MORE OFFERS"].concat(x.owe?["YOU OWE "+x.owe+(x.owe>1?" WEDGES":" WEDGE")+(x.ph<3?" WHEN "+E.ph3+" OF ITS WEDGES ARE LEFT":"")]:[]),marks,{shade:x.sl>=0?[[x.sl,"jam"]]:[]})}
 };
 
 /* ---- HELIX: twelve wedges are six pairs, each wedge with the one straight across. A letter is what the wedge does: ATTACK fits STATUS, HEAL fits DEFEND. A fitting pair one side owns acts stronger, yours too; its STATUS wedges carry the boss's status by themselves. The letter is the wedge's own (w.t): a mode card for one turn changes the action, not the letter.
@@ -666,7 +666,7 @@ Object.assign(ENEMIES,{helix:{nm:"HELIX",tier:"BOSS",hp:17,sig:"VIRUS",rule:"hel
   layout:"PA PA CD CA CA CH PS PS CH CS CS CD",spins:[1,2,-1,3,-2],opening:[[],[["N","AMP"]]],loop:[[["N","AMP"]],[["N","AMP"],[7,"AMP"]],[["N","RANGE"]]],enrageFrom:6}});
 MORE.helix={abilities:["TRIPLE","EARLY","TWICE","WIDE","SCARCE"],sites:{A3:"TRIPLE",B3:"EARLY",C3:"TWICE",D3:"WIDE",E3:"SCARCE"},
   names:{TRIPLE:"THIRD BOND",EARLY:"FAST SPLICING",TWICE:"DOUBLE EDIT",WIDE:"STRONG BONDS",SCARCE:"SCARCE SAMPLES"},
-  lines:{TRIPLE:"its HEAL and DEFEND pairs act for 5 more, 10 and 20 in later phases",EARLY:"new needles come sooner",TWICE:"it rewrites two letters a turn",WIDE:"all its pairs act for 5 more, 10 and 20 in later phases",SCARCE:"you get one MUTATE card less each time"}};
+  lines:{TRIPLE:"its HEAL and DEFEND pairs act for 5 more, 10 and 20 in later phases",EARLY:"new needles come sooner",TWICE:"it changes the type of two wedges a turn",WIDE:"all its pairs act for 5 more, 10 and 20 in later phases",SCARCE:"you get one MUTATE card less each time"}};
 const across=i=>mod(i+N/2);
 /* wedge i is half of a fitting pair of side o */
 const bonded=(s,i,o)=>s.w[i].o===o&&s.w[across(i)].o===o&&FIT[s.w[i].t]===s.w[across(i)].t;
@@ -691,7 +691,7 @@ RULE.helix={
     rewrites(s)},
   look(s,E){const x=s.x,links=[],marks=[],shade=[];for(let i=0;i<N/2;i++)for(const o of ["P","C"])if(bonded(s,i,o)){links.push([i,i+N/2]);for(const j of [i,i+N/2]){if(x.rw.some(q=>q[0]===j))continue;const n=o==="C"?RULE.helix.amp(s,j,s.w[j].t,E):RULE.helix.own(s,j,s.w[j].t);marks.push([j,n?"PAIR +"+n:"PAIR "+E.sig,o==="C"?"corp":"you",1])}}
     for(const [i,l,o] of x.rw)if(s.w[i].o===(o?"P":"C"))marks.push([i,"BECOMES "+LETTER[l],"bad",0]);
-    const n=pairsOf(s,"C"),d=x.nx-s.turn;return LOOK([n?"ITS FITTING PAIRS: "+n:"NO FITTING PAIR: DAMAGE TO IT ×"+E.bare].concat(x.nx&&x.nd.length<E.slots.length?["ONE MORE NEEDLE "+(d>1?"IN "+d+" TURNS":"NEXT TURN")]:x.ph<2?["MORE NEEDLES FROM PHASE 2 ON"]:[],x.ph<3?["REWRITES LETTERS FROM PHASE 3 ON"]:[]),marks,{links,shade})}
+    const n=pairsOf(s,"C"),d=x.nx-s.turn;return LOOK([n?"ITS FITTING PAIRS: "+n:"NO FITTING PAIR: DAMAGE TO IT ×"+E.bare].concat(x.nx&&x.nd.length<E.slots.length?["ONE MORE NEEDLE "+(d>1?"IN "+d+" TURNS":"NEXT TURN")]:x.ph<2?["MORE NEEDLES FROM PHASE 2 ON"]:[],x.ph<3?["CHANGES WEDGE TYPES FROM PHASE 3 ON"]:[]),marks,{links,shade})}
 };
 /* v26 HQ boss AUTOCLAVE. bars = the barrier boundaries as needle positions (3 = between the 2 and 3 o'clock wedges, then 9, then 12 o'clock): a wedge that crosses one when the wheel turns is cleansed.
    Quarantine: the outlined wedges are sealed when the turn ends (sl = turns left). A SEALED wedge does not act; nothing targets, damages, heals, takes or changes it.

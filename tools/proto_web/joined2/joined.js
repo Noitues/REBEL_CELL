@@ -8,7 +8,7 @@
   function joined(S, N, GR) {
     const L = S.LEVERS, W = S.G, LAST_KIND = L.RAIDS - 1, TOP = GR.LINES[GR.LINES.length - 1], plain = { newCampaign: S.newCampaign, run: S.run }; L.STAY = STAY; L.STAY_LAST = STAY; MOVES.concat(WHOLE).forEach(k => { plain[k] = S[k]; });
     let J = null; // the running game; only its moves are noted
-    const rngOf = (k, n) => W.rng(J.c.seed * 113 + k * 7 + n * 1009), siteKind = d => world().districts[d].kind, siteName = d => d === world().home ? 'HQ' : S.SITE[siteKind(d)].name;
+    const rngOf = (k, n) => W.rng(J.c.seed * 113 + k * 7 + n * 1009), siteKind = d => world().districts[d].kind, siteName = d => S.siteName(J.c.seed, d);
     const world = () => W.worldOf(J.c.seed), cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
     // ---- where the corp HQ stands ----
@@ -81,7 +81,7 @@
 
     // ---- the HQ between raids ----
     const priced = ([p, more], n, half) => Math.max(1, Math.ceil(Math.max(1, Math.round((p + more * n) * GR.PRICE)) * (half ? GR.STICK.HARDLINE : 1)) - (has('BUDGET') ? GR.STICK.BUDGET : 0));
-    const repairPrice = () => priced(GR.REPAIR, J.repairs, has('HARDLINE')), recruitPrice = () => priced(GR.RECRUITING, J.recruits, false);
+    const repairPrice = more => priced(GR.REPAIR, J.repairs + (more || 0), has('HARDLINE')), recruitPrice = () => priced(GR.RECRUITING, J.recruits, false);
     const noRepair = () => phase() !== 'map' ? NOT : J.c.hq >= L.HQ ? 'The HQ is whole.' : J.C.credits < repairPrice() ? POOR : '', noRecruit = () => phase() !== 'map' ? NOT : J.c.crew.length >= crewMax() ? 'Your crew is full.' : J.C.credits < recruitPrice() ? POOR : '';
     function repair() { const no = noRepair(); if (no) return no; J.C.credits -= repairPrice(); J.paid += repairPrice(); J.repairs++; J.c.hq = Math.min(L.HQ, J.c.hq + GR.HEAL); toMap(); return ''; }
     function recruit() { const no = noRecruit(); if (no) return no; J.C.credits -= recruitPrice(); J.paid += recruitPrice(); J.recruits++; joins(candidate()); toMap(); return ''; }
@@ -156,29 +156,30 @@
     function runner(sign) { if (phase() !== 'runner') return NOT; if (!J.c.crew.some(q => q.sign === sign)) return 'Nobody of that name.'; J.who = sign; J.tries += isLast() ? 1 : 0; J.purse = J.C.credits; return N.start(J.C, sign, target()) ? '' : NOT; }
     function net(id) { if (phase() !== 'net') return NOT; const no = N.move(J.C, id); if (!no) landed(); return no; }
     /** The street is over: what it means for the rest. */
-    function landed() { const r = J.C.jn; if (!r || J.C.run) return; J.C.jn = null; done(r.won, r.sign, r.layer); }
+    function landed() { const r = J.C.jn; if (!r || J.C.run) return; J.C.jn = null; done(r.won, r.sign, r.layer, r.how, r.at, r.had); }
     /** What decided a campaign that is over, in two lines from what happened: who fell when and at the boss, and the raid that cost most. */
     function verdict() {
       const e = J.end; if (!e) return []; const R = J.c.results, lost = [], out = [], runs = J.nets, and = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0] || '', raidOf = r => 'raid ' + (r.no || R.indexOf(r) + 1);
       const left = R.slice(), hit = r => [...new Set([r.gone ? r.who : ''].concat((r.behind || []).map(x => x.sign)))].filter(x => x).forEach(sign => { lost.push({ sign, at: 'in ' + raidOf(r) }); }); runs.forEach((q, i) => { if (!q.won) lost.push({ sign: q.sign, last: q.last, at: q.last ? 'at the corp HQ' + (q.layer ? q.layer >= N.HQ_DEPTH ? ', by the boss' : ', on step ' + q.layer : '') : 'in netrun ' + (i + 1) }); if (left.length && (q.raid || q.last && !q.won)) hit(left.shift()); }); left.forEach(hit);
       const last = R[R.length - 1], fell = !e.won && e.why === 'hq', worst = R.reduce((a, r) => r.cost > 0 && !(fell && r === last) && (!a || r.cost > a.cost) ? r : a, null), tries = lost.filter(q => q.last);
-      if (e.won) out.push(e.sign + ' beat ' + boss().nm + ' at the corp HQ' + (tries.length ? ', after ' + and(tries.map(q => q.sign)) + ' fell there' : ' at the first try') + '.'); else if (e.why === 'hq') out.push('Your HQ fell in ' + (last ? raidOf(last) : 'the raid') + (last ? ': ' + last.left + ' evidence was left to burn, and that cost it ' + last.cost + '%' : '') + '.'); else { const q = lost.find(x => x.sign === e.sign) || lost[lost.length - 1]; out.push('Nobody is left to run' + (q ? ': ' + q.sign + ' was the last, lost ' + q.at : '') + '.'); }
+      if (e.won) out.push(e.sign + ' beat ' + boss().nm + ' at the corp HQ' + (tries.length ? ', after ' + and(tries.map(q => q.sign)) + ' fell there' : ' at the first try') + '.'); else if (e.why === 'hq') out.push('Your HQ fell in ' + (last ? raidOf(last) : 'the raid') + (last ? ': ' + last.left + ' evidence was left to burn, and that cost it ' + last.cost + '%' : '') + '.'); else { const q = lost.find(x => x.sign === e.sign) || lost[lost.length - 1]; out.push('Nobody is left to run' + (q ? ': ' + q.sign + ' was the last, lost ' + q.at + (e.at ? ', ' + e.at + (e.how ? ' (' + e.how + ')' : '') : '') : '') + '.'); }
       const rest = e.won || e.why === 'hq' ? lost : lost.filter(q => q.sign !== (e.sign || (lost[lost.length - 1] || {}).sign)); out.push([rest.length ? (e.won || e.why === 'hq' ? 'Lost: ' : 'Before that: ') + and(rest.map(q => q.sign + ' ' + q.at)) + '.' : e.won || e.why === 'hq' ? 'Nobody was lost.' : '', worst ? (fell ? 'The raid that cost most before it: ' : 'The raid that cost most: ') + raidOf(worst) + ', HQ -' + worst.cost + '%.' : ''].filter(x => x).join(' ')); return out.filter(x => x);
     }
     /** Test only: the netrun counts as won, with what the bot brings home on average. */
     function skip() { const p = phase(); if (p !== 'net' && p !== 'runner') return NOT; const sign = p === 'net' ? J.who : J.c.crew[0].sign; if (p === 'net') { if (!J.C.run.hq) J.C.street--; Object.assign(J.C, { run: null, S: null, offer: null, undo: [], screen: 'idle' }); } else { J.who = sign; J.tries += isLast() ? 1 : 0; } N.haul(J.C, sign); done(true, sign, 0); return ''; }
-    function done(won, sign, layer) {
+    function done(won, sign, layer, how, at, had) {
+      const fell = place => [sign + ' is lost' + place + (at ? (place ? ', ' : ' ') + at : '') + (how ? ': ' + how : '') + '.'].concat(had ? 'Gone with ' + sign + ': ' + had + '.' : []);
       const c = J.c, last = isLast(), i = J.pend.i; J.who = null; J.pend = null; J.runner = sign; J.earnt += Math.max(0, J.C.credits - J.purse);
       if (last) {
-        J.nets.push({ last: true, tier: 4, sign, won, layer, heat: J.heat, off: J.off.length }); if (won) { J.end = { won: true, why: 'boss', sign }; return; } c.crew = c.crew.filter(q => q.sign !== sign); sync(); if (!c.crew.length) { J.end = { won: false, why: 'nobody', sign }; return; }
-        const kind = Math.max(0, crossed(J.heat) - 1); J.due = { kind, hard: kind > 0 }; J.after = true; c.phase = 'wait'; J.hand = { won, sign, last: true, net: 'THE CORP HQ', say: [sign + ' is lost at the corp HQ.', 'They hit back: a raid comes at Heat ' + J.heat + '.', c.crew.length + (c.crew.length === 1 ? ' person' : ' people') + ' left. Hold your HQ, and somebody may try again.'] }; return;
+        J.nets.push({ last: true, tier: 4, sign, won, layer, heat: J.heat, off: J.off.length }); if (won) { J.end = { won: true, why: 'boss', sign }; return; } c.crew = c.crew.filter(q => q.sign !== sign); sync(); if (!c.crew.length) { J.end = { won: false, why: 'nobody', sign, at: at || '', how: how || '' }; return; }
+        const kind = Math.max(0, crossed(J.heat) - 1); J.due = { kind, hard: kind > 0 }; J.after = true; c.phase = 'wait'; J.hand = { won, sign, last: true, net: 'THE CORP HQ', say: [...fell(' at the corp HQ'), 'They hit back: a raid as hard as the one at Heat ' + L.HEAT[kind] + ' comes now. It costs your HQ up to ' + L.FULL[kind] + '%.', c.crew.length + (c.crew.length === 1 ? ' person' : ' people') + ' left. Hold your HQ, and somebody may try again.'] }; return;
       }
       const q = c.runs[i], heat = heatOf(q), kind = drawsOf(q), say = [], name = 'NETRUN ' + (J.nets.length + 1); J.nets.push({ tier: q.tier, retake: q.retake, sign, won, layer, d: q.d, kind: q.kind, heat, raid: kind !== null }); J.tried[q.d] = (J.tried[q.d] || 0) + 1; J.heat += heat; J.cool = false; if (kind !== null) J.due = { kind, hard: hardOf(q, kind) };
       if (won) {
         const g = W.after(world(), c.held, c.open, q.d), t = q.tier; c.held = g.held; c.open = g.open; J.levels += GR.LEVELS_WON; J.gained += GR.LEVELS_WON; J.pays += GR.UPGRADES[t]; if (!q.retake) J.won[t]++; q.wins.forEach(d => { if (!J.had.includes(d)) J.had.push(d); }); if (q.recruit && c.crew.length < crewMax()) joins(q.recruit); sync();
         say.push(sign + ' is back.', 'You hold the ' + siteName(q.d) + '.', 'New: 1 level to give.'); if (q.recruit) say.push('New in the crew: ' + q.recruit.sign + ' (' + q.recruit.kind + ').'); if (q.ability) { J.off.push(q.ability); say.push(boss().nm + ' loses ' + boss().names[q.ability] + ' for good.'); }
         if (!q.retake && t === 1 && J.won[1] === GR.OPEN2) say.push('Tier 2 netruns are open.'); if (!q.retake && t === 2 && J.won[2] === GR.OPEN3) say.push('Tier 3 netruns and the corp HQ are open.'); earned('first'); if (J.won[2] >= 3) earned('tier2'); if (J.won[3] >= 1) earned('tier3');
-      } else { c.crew = c.crew.filter(x => x.sign !== sign); sync(); say.push(sign + ' is lost.', 'No new ground.'); if (!c.crew.length) { J.end = { won: false, why: 'nobody', sign }; return; } }
+      } else { c.crew = c.crew.filter(x => x.sign !== sign); sync(); say.push(...fell(''), 'No new ground.'); if (!c.crew.length) { J.end = { won: false, why: 'nobody', sign, at: at || '', how: how || '' }; return; } }
       say.push(heat ? 'Heat ' + J.heat + ', ' + heat + ' more.' : 'GHOST PROTOCOL: no Heat.'); if (J.due) say.push('That draws a raid.'); c.phase = 'wait'; J.hand = { won, sign, net: name, say };
     }
     function on() { if (phase() !== 'hand') return NOT; J.hand = null; flow(); return ''; }
