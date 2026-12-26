@@ -21842,3 +21842,17 @@ Plan and brief updated: `CAMPAIGN_GROWTH_PLAN.md` sections 3 to 5, `BRIEF_JOINED
 - **Calls of the session, designer may overrule:** locked people still help in fights; pulling out starts at Heat +5 and the site stays held with nobody there; a pull-out can draw the raid; the lock counts for a retaken site too; helpers of level 4 and 5 help twice a fight.
 - **Ruled (2026-12-26, closes the open point above): no cards for the other bosses.** Only TRIAGE has its own card (TURN AWAY), "as its part of its fight identity".
 - **Approved (2026-12-26): fresh critics once it is rebalanced** (after the crew build J2.6, talents J2.7 and the fine balance).
+
+### 2026-12-26: joined campaign J2.6 built (site lock, pull-out, helpers that grow)
+
+- Built as ruled. Strong netrun bot, careful raid bot, seeds 8001-8060: crew 52 of 60, mixed 52 of 60, star (one runner) 40 of 60. In won campaigns the busiest runner makes about a third of the netruns (J2.5: 92%). After losing the strongest person from Heat 50 on a crew still won 10 of 15 (quick raid bot; J2.5: 0 of 40; part of that is weaker enemies).
+- Numbers that moved from the brief: pull-out +8 Heat (was 5), help twice a fight from level 2 (was 4), GUNNER 4/8/12/15/18, SAPPER 6/11/17/21/25, HACKER 2/3/3/4/4, FIXER 4/9/14/18/22.
+- **Far too easy** (target about 25%): enemies were cut a lot so that a crew could win at all. Boss health hurts a crew more than a star, because the corp HQ is a job for one runner. Repaired in J2.7.
+- Kept: the next raid's target is fixed when the raid before is over, so a site just taken is normally raided only by the raid of Heat 100. Locked people therefore mostly stand elsewhere, and a free person holds the raided site.
+- Designer calls to confirm (defaults): PULL OUT is also offered at "Who goes?"; GHOST PROTOCOL does not make it free; past Heat 100 it draws no raid; a raided site that nobody can hold loses nobody.
+
+### 2026-12-26: J2.7 begun (talents equal in both halves, then the balance)
+
+- Brief: `docs/design/raid_breach/BRIEF_JOINED2_TALENTS.md`. "Equal" is measured by switching off all raid lines or all street effects: both must cost about as many campaigns.
+- Default, designer to confirm: each further pull-out between two raids costs more (8, 14, 20), to hold a single star back without hurting a crew.
+- Default, designer to confirm: minor talents get small raid effects; TRAINER, MENDER and BANKER get street effects.
