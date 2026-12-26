@@ -37,7 +37,7 @@
     }
 
     // ---- strong ----
-    const W = { own: 6, hp: 0.6, corp: 6, chp: 0.9, apart: 0.9, virus: 1.4, jam: 1, mark: 0.9, weak: 0.5, toxin: 0.4, exposed: 0.9, corrode: 0.4, haywire: 1, health: 14, power: 2.5, assist: 5, beam: 6, ends: 6, bossBeam: 10, next: 0.65, far: 0.4, win: 1000 };
+    const W = { own: 6, hp: 0.6, corp: 6, chp: 0.9, apart: 0.9, cond: 5, owe: 6, virus: 1.4, jam: 1, mark: 0.9, weak: 0.5, toxin: 0.4, exposed: 0.9, corrode: 0.4, haywire: 1, health: 14, power: 2.5, assist: 5, beam: 6, ends: 6, bossBeam: 10, next: 0.65, far: 0.4, win: 1000 };
     const bad = w => w.st.VIRUS * W.virus + w.st.JAM * W.jam + w.st.MARK * W.mark + w.st.WEAKENED * W.weak + w.st.TOXIN * W.toxin + w.st.EXPOSED * W.exposed + w.st.CORRODE * W.corrode + w.st.HAYWIRE * W.haywire;
     function value(s, from) {
       const lost = (from - s.integ) * W.health; if (s.outcome === 'win') return W.win - lost - s.turn * 2; let v = 0, own = 0; for (let i = 0; i < 12; i++) { const w = s.w[i]; if (w.o === 'P') { own++; v += W.own + w.hp * W.hp - Math.min(4, bad(w)) * 0.7 + Math.min(3, w.blk) * 0.2; } else v -= W.corp + Math.max(0, FW.share(s, i)) * W.chp + Math.min(4, w.blk) * 0.3 - Math.min(w.hp, bad(w)); }
@@ -47,7 +47,7 @@
     function threat(s) {
       const x = s.x, w = s.w; switch (FW.ENEMIES[s.eid].rule) {
         case 'codeblue': return x.r.reduce((a, [j]) => a + (w[j].o === 'P' && w[(j + 1) % 12].o !== 'P' && w[(j + 11) % 12].o !== 'P' ? 7 : 0), 0);
-        case 'nerve': return x.on ? 8 : 0; case 'blood': return x.bag * 1.2; case 'consent': return x.on ? 4 : 0;
+        case 'informed': return [0, 1, 2, 3, 4, 5].reduce((a, i) => a + (x.on >> i & 1), 0) * W.cond + x.owe * W.owe; case 'nerve': return x.on ? 8 : 0; case 'blood': return x.bag * 1.2; case 'consent': return x.on ? 4 : 0;
         case 'gene': { let n = 0; for (let i = 0; i < 6; i++) if (w[i].o === 'C' && w[i + 6].o === 'C') n++; return n * 1.5; } default: return 0;
       }
     }
@@ -74,7 +74,7 @@
     const keyOf = s => s.rot + '|' + s.en + '|' + s.hand.slice().sort().join() + '|' + Object.keys(s.pw).join() + '|' + s.w.map(w => w.o + w.hp + w.t[0] + w.blk + w.b.slice().sort().join('.') + (w.sd || '') + (w.hw ? 'h' : '') + (w.ch || '') + Object.values(w.st).join('')).join('/') + Object.values(s.as).join('') + (s.x ? JSON.stringify(s.x) + (s.tk.plays || 0) : '');
 
     /** Plays a fight alone (for measurements): bot 'simple' or 'strong'; note(id, fight) before every move. Returns the fight. */
-    function duel(q, bot, stop, note) { let s = FW.newFight(q.eid, q.seed, q.fam, q.deck, q.opt), g = 0; s.lite = true; while (!s.outcome && g++ < 4000 && s.turn <= (stop || 60)) { const l = bot === 'strong' ? plan(s) : [simpleMove(s)]; for (const id of l) { if (note) note(id, s); if (id === 'end') FW.endTurn(s); else if (id === 'deal') FW.deal(s); else { const [a, b] = id.split(':'); if (a === 'continue') break; const [h, i] = b.split('@'); if (a === 'assist') FW.assist(s, h, +i); else FW.play(s, +h, i === undefined ? -1 : +i); } } } return s; }
+    function duel(q, bot, stop, note) { /* q.offer: 'never' or 'always' takes what a boss offers; else as the bot thinks best */ let s = FW.newFight(q.eid, q.seed, q.fam, q.deck, q.opt), g = 0; s.lite = true; while (!s.outcome && g++ < 4000 && s.turn <= (stop || 60)) { if (q.offer === 'never' && s.x && s.x.open) s.x.open = 0; const l = q.offer === 'always' && FW.canDeal(s) ? ['deal'] : bot === 'strong' ? plan(s) : [simpleMove(s)]; for (const id of l) { if (note) note(id, s); if (id === 'end') FW.endTurn(s); else if (id === 'deal') FW.deal(s); else { const [a, b] = id.split(':'); if (a === 'continue') break; const [h, i] = b.split('@'); if (a === 'assist') FW.assist(s, h, +i); else FW.play(s, +h, i === undefined ? -1 : +i); } } } return s; }
 
     // ---- the street ----
     const T = { min: 1.5, chip: 0, buy: 6, buyChip: 6, hurt: 0.55 };

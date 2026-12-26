@@ -16,7 +16,7 @@
   /** The six normal enemies of each tier; the corp HQ (4) has those of tier 3. MIX: how often names change places when a street is filled. SELDOM: percent of streets on which one of a lower tier turns up too, at the strength of the street. TEACH: the rack that is the small lesson for a boss. */
   const NORMALS = { 1: ['intake', 'sepsis', 'firebreak', 'waiting', 'belt', 'night'], 2: ['purge', 'strike', 'transfusion', 'pill', 'door', 'graft'], 3: ['dish', 'trial', 'blood', 'centrifuge', 'codeblue', 'billing'] }, SELDOM = 25, MIX = 300, TEACH = { autoclave: 'isolation', bloom: 'culture', triage: 'overflow', helix: 'gene', informed: 'consent' };
   /** Who may hold the corp HQ: the finished bosses. A campaign has one from its first day, by its seed. */
-  const BOSSES = ['autoclave', 'bloom', 'triage'];
+  const BOSSES = ['autoclave', 'bloom', 'triage', 'informed'];
   const NODE = { fight: 'ROUTER', elite: 'ELITE', event: 'TERMINAL', shop: 'MAINFRAME', rack: 'SERVER RACK', boss: 'CORP HQ' }, RARITY = ['C', 'U', 'R'];
 
   function Street(FW, SG, GROW) {

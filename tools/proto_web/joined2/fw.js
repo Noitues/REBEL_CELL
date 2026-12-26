@@ -89,7 +89,7 @@ const CARDS={AMP:{cost:1,k:"buff"},RANGE:{cost:1,k:"buff"},OVERCLOCK:{cost:2,k:"
   KWALL:{cost:1,k:"power",nm:"KINETIC WALL",uq:"U_BLOCK"},ULINE:{cost:1,k:"power",nm:"UNBROKEN LINE",uq:"U_CHAIN"},DEADHAND:{cost:1,k:"power",nm:"DEAD HAND",uq:"U_DEAD"},DEADAIR:{cost:1,k:"power",nm:"DEAD AIR",uq:"U_DISABLE"},
   DOUBLETAP:{cost:1,k:"power",nm:"DOUBLE TAP",uq:"U_DOUBLE"},ECHO:{cost:1,k:"power",nm:"ECHO CHAMBER",uq:"U_ECHO"},FIRSTSTRIKE:{cost:1,k:"power",nm:"FIRST STRIKE",uq:"U_ENERGY"},NEXUS:{cost:1,k:"power",nm:"CROSSFIRE NEXUS",uq:"U_FIRE"},
   MASTERKEY:{cost:1,k:"now",tg:"T",x:1,nm:"MASTER KEY",uq:"U_KEY"},BRAND:{cost:1,k:"power",nm:"SPREADING BRAND",uq:"U_MARK"},PLAGUEHEART:{cost:1,k:"power",nm:"PLAGUE HEART",uq:"U_PLAGUE"},TSUITE:{cost:1,k:"power",nm:"TARGETING SUITE",uq:"U_PTR"},
-  WILDFIRE:{cost:1,k:"power",nm:"WILDFIRE",uq:"U_SPLASH"},TWINSOUL:{cost:1,k:"power",nm:"TWIN SOUL",uq:"U_TWICE"},GLITCH:{cost:1,k:"now",junk:1},PILL:{cost:1,k:"now",junk:1,x:1},TURNAWAY:{nm:"TURN AWAY",cost:1,k:"now",bs:1,tg:"B"}};
+  WILDFIRE:{cost:1,k:"power",nm:"WILDFIRE",uq:"U_SPLASH"},TWINSOUL:{cost:1,k:"power",nm:"TWIN SOUL",uq:"U_TWICE"},GLITCH:{cost:1,k:"now",junk:1},PILL:{cost:1,k:"now",junk:1,x:1},TURNAWAY:{nm:"TURN AWAY",cost:1,k:"now",bs:1,tg:"B"},FORM:{cost:0,k:"now",bs:1,tg:"B"}};
 /* REWIRE: the type a conversion card makes its wedge act as */
 const CONV={TURRET:"ATTACK",MEDIC:"HEAL",WALLMODE:"DEFEND",SIGMODE:"STATUS"};
 /* a mode card on a CORP wedge sets w.sd for one turn: true = DEFEND (WALL MODE), 2 = HEAL, 3 = ATTACK, 4 = STATUS */
@@ -617,6 +617,44 @@ RULE.triage={pool:"HQ",
     for(const q of x.q){if(q[1]<s.turn)continue;const d=q[1]-s.turn,h=landing(s,q);marks.push(d?[q[0],(q[2]?"BACK ":"")+(d>1?"IN "+d+" TURNS":"NEXT TURN"),"drain",1]:h?[q[0],"PATIENT NOW, "+h,"bad",0]:[q[0],"TURNED AWAY","good",0])}
     return LOOK(["CORP HQ "+x.hp+" OF "+x.top+(n?" ›"+Math.max(0,x.hp-n):""),l.length?stay?stay+" LAND"+(stay>1?"":"S")+" NOW":"NOBODY LANDS: DAMAGE ×2":"QUIET THIS TURN"].concat(x.ph>1?["PATIENTS SPREAD VIRUS "+(can(s,"CONTACT")?"2 FAR":"TO THEIR NEIGHBORS")]:[]),marks,{shade:x.old.map(j=>[j,"jam"])})}
 };
+
+/* ---- INFORMED CONSENT: the fight opens with conditions on you, x.on, one bit each in the order of COND (the first five are its abilities; PAPERWORK no site takes away). x.of = the ones it will offer to lift, drawn at the start from those still on; x.nx = how many offers were made, x.next = the turn of the next, x.open = the condition on offer + 1.
+   x.took = offers taken, x.owe = wedges still to be billed for them, x.bill = the billed wedges. */
+const COND=["HANDS","COPAY","SEDATE","RINSE","RESTRAIN","PAPER"];
+Object.assign(ENEMIES,{informed:{nm:"INFORMED CONSENT",tier:"BOSS",hp:14,sig:"WEAKENED",rule:"informed",ph2:6,ph3:3,offers:3,gap:2,bill:6,step:5,
+  say:"It opens with conditions on you. Three times it offers to lift one; each you accept takes a wedge of yours at the end, and that one dies last.",
+  layout:"PA CA PD PS CH CA PD CS CA PH CD PA",spins:[1,2,-1,3,-2],opening:[[],[["N","AMP"]]],loop:[[["N","AMP"],[5,"RANGE"]],[["N","AMP"],[7,"WEAKENED"]],[["N","AMP"],[1,"AMP"]]],enrageFrom:14}});
+MORE.informed={abilities:COND.slice(0,5),sites:{A3:"HANDS",B3:"COPAY",C3:"SEDATE",D3:"RINSE",E3:"RESTRAIN"},
+  names:{HANDS:"SHORT HAND",COPAY:"COPAY",SEDATE:"SEDATION",RINSE:"RINSE",RESTRAIN:"RESTRAINT",PAPER:"PAPERWORK"},
+  lines:{HANDS:"you draw one card less each turn",COPAY:"your first card each turn costs 1 more",SEDATE:"one of your wedges sleeps each turn",RINSE:"every turn ends with your statuses washed off the corp",RESTRAIN:"your wedges under a needle act once less",PAPER:"a FORM that does nothing takes a place in your hand"}};
+const has=(s,k)=>!!(s.x.on>>COND.indexOf(k)&1);
+/* the wedge that sleeps this turn; the last one never does */
+function sedate(s){const x=s.x;x.sl=-1;if(!has(s,"SEDATE")||owned(s,"P")<2)return;for(let q=0;q<N;q++){const j=mod(x.cur+q*ENEMIES[s.eid].step);if(s.w[j].o==="P"&&!s.w[j].core){x.sl=j;x.cur=mod(j+ENEMIES[s.eid].step);return}}}
+/* the wedge the next bill takes: yours with the least health, the first of equal ones; -1: none, it is your last */
+function billed(s,but){let b=-1;if(owned(s,"P")<2)return-1;s.w.forEach((w,j)=>{if(w.o==="P"&&!w.core&&!(but||[]).includes(j)&&(b<0||w.hp<s.w[b].hp))b=j});return b}
+const others=s=>s.w.some((w,j)=>w.o==="C"&&!s.x.bill.includes(j));
+RULE.informed={
+  start(s,E){const x=s.x,r={rng:Math.imul(s.seed,1597334677)|0},l=COND.map((k,i)=>i).filter(i=>!(x.off>>i&1));x.ph=1;x.on=l.reduce((b,i)=>b|1<<i,0);x.of=[];while(l.length&&x.of.length<E.offers)x.of.push(l.splice(Math.floor(rnd(r)*l.length),1)[0]);x.nx=0;x.next=0;x.open=0;x.took=0;x.owe=0;x.bill=[];x.cur=0;sedate(s)},
+  less:s=>(has(s,"HANDS")?1:0)+(has(s,"PAPER")?1:0),
+  hand(s){if(has(s,"PAPER"))s.hand.push("FORM")},can:()=>false,
+  cost:(s,k)=>has(s,"COPAY")&&!s.tk.plays&&k!=="SURGE"&&k!=="FORM"?1:0,
+  sleeps:(s,i)=>s.x.sl===i,
+  held:s=>has(s,"RESTRAIN")?1:0,
+  idle:()=>"asleep: does nothing this turn, no card and no help goes there",
+  offers:s=>s.x.open>0,deal(s){const x=s.x;x.on&=~(1<<x.open-1);if(x.open-1===COND.indexOf("SEDATE"))x.sl=-1;if(x.open-1===COND.indexOf("PAPER"))s.hand=s.hand.filter(k=>k!=="FORM");x.open=0;x.took++;x.owe++;s.ens++},
+  offerSay:s=>"LIFT "+MORE.informed.names[COND[s.x.open-1]]+", FOR A BILL",
+  shut:(s,j)=>s.x.bill.includes(j)&&others(s),shutSay:"billed, it dies last",
+  taken(s,t,j){s.x.bill=s.x.bill.filter(i=>i!==j)},
+  turn(s,E){const x=s.x;sedate(s);if(x.nx<x.of.length&&x.ph>1&&(x.ph>2||s.turn>=x.next)){x.open=x.of[x.nx++]+1;x.next=s.turn+E.gap}},
+  end(s,E){const x=s.x;x.open=0;s.hand=s.hand.filter(k=>k!=="FORM");
+    if(has(s,"RINSE"))for(const w of s.w)if(w.o==="C")for(const k in STATUSES)if(!STATUSES[k].helps)w.st[k]=0;
+    const n=owned(s,"C"),p=n<=E.ph3?3:n<=E.ph2?2:1;if(p>x.ph)x.ph=p;
+    if(x.ph>2)while(x.owe>0){const j=billed(s);if(j<0)break;turnOver(s,j,"C",E.bill+cHp(s)-E.hp);x.bill.push(j);x.owe--}},
+  look(s,E){const x=s.x,M=MORE.informed,marks=[],l=COND.filter(k=>has(s,k)).map(k=>M.names[k]);if(x.sl>=0)marks.push([x.sl,"ASLEEP","jam",1]);for(const j of x.bill)marks.push([j,others(s)?"BILLED: DIES LAST":"BILLED","bad",0]);
+    if(x.owe&&owned(s,"C")<=E.ph3){const g=[];for(let k=0;k<x.owe;k++){const j=billed(s,g);if(j<0||owned(s,"P")-g.length<2)break;g.push(j);marks.push([j,"THE BILL","bad",1])}}
+    const left=x.of.length-x.nx;
+    return LOOK(["ON YOU: "+(l.join(", ")||"NOTHING"),x.open?"IT OFFERS TO LIFT "+M.names[COND[x.open-1]]+": ONE WEDGE BILLED AT THE END, ENRAGE A TURN SOONER. SEND IT DECLINES.":left?left+(left>1?" OFFERS":" OFFER")+" TO COME":"NO MORE OFFERS"].concat(x.owe?["YOU OWE "+x.owe+(x.owe>1?" WEDGES":" WEDGE")+(x.ph<3?" WHEN "+E.ph3+" OF ITS WEDGES ARE LEFT":"")]:[]),marks,{shade:x.sl>=0?[[x.sl,"jam"]]:[]})}
+};
 /* v26 HQ boss AUTOCLAVE. bars = the barrier boundaries as needle positions (3 = between the 2 and 3 o'clock wedges, then 9, then 12 o'clock): a wedge that crosses one when the wheel turns is cleansed.
    Quarantine: the outlined wedges are sealed when the turn ends (sl = turns left). A SEALED wedge does not act; nothing targets, damages, heals, takes or changes it.
    ph2 / ph3 = corp wedges left at which the phase starts (a phase never goes back). quar = wedges outlined a turn by phase (quar3b from "late" turns into phase 3, when the third barrier also arrives);
@@ -676,7 +714,7 @@ const order=s=>s.w.map((w,i)=>i).sort((a,b)=>TRANK[s.w[a].t]-TRANK[s.w[b].t]||po
 const spinOf=s=>{const sp=ENEMIES[s.eid].spins;return sp[(s.turn-1)%sp.length]};
 function script(s){const E=ENEMIES[s.eid];const t=s.turn;return t<=E.opening.length?E.opening[t-1]:E.loop[(t-1-E.opening.length)%E.loop.length]}
 function corpBuffs(s){for(const [tg,k] of script(s)){const is=tg==="N"?s.w.map((w,i)=>i).filter(i=>pointed(s,i)):[tg];for(const i of is){const w=s.w[i];if(w.o==="C"){if(!SDV[k]&&!(s.x&&xOff(s,i,w.t)))w.b.push(k)}else if(SDV[k]&&tg!=="N"&&!w.sl){w.sd=SDV[k];w.sr=0}}}}
-function canAssist(s,c,i){const w=s.w[i];return !!ASSIST[c]&&!s.outcome&&!guideStep(s)&&(s.as[c]||0)>0&&!!w&&!w.sl&&!xShut(s,i)&&w.o===ASSIST[c].tg&&!(c==="SAPPER"&&w.ch>0)&&!(c==="HACKER"&&!!w.res.JAM)}
+function canAssist(s,c,i){const w=s.w[i];return !!ASSIST[c]&&!s.outcome&&!guideStep(s)&&(s.as[c]||0)>0&&!!w&&!w.sl&&!xShut(s,i)&&!(s.x&&xSleeps(s,i))&&w.o===ASSIST[c].tg&&!(c==="SAPPER"&&w.ch>0)&&!(c==="HACKER"&&!!w.res.JAM)}
 function assist(s,c,i){if(!canAssist(s,c,i))return false;const w=s.w[i];s.as[c]--;
   if(c==="GUNNER"){const d=CFG.asGun+ex(w);const b=Math.min(w.blk,d);w.blk-=b;w.hp-=d-b;brk(s,w,i,null)}
   else if(c==="SAPPER")w.ch=CFG.asCharge;
@@ -983,7 +1021,7 @@ const costOf=(s,k)=>{const c=baseCost(s,k);return (k==="SURGE"||c<=0?c:Math.max(
 /* NUDGE: the one-step turn that puts wedge i under a needle (0 = none) */
 const nudge=(s,i)=>{const L=needles(s),at=k=>L.includes(mod(i+s.rot+k));return at(1)?1:at(-1)?-1:!s.pk.I_LONGNUDGE?0:at(2)?2:at(-2)?-2:0};
 /* i = one of your wedges for a buff or a targeted card, -1 for a card with no target */
-function canPlay(s,h,i){const k=s.hand[h];if(s.outcome||!k)return false;{const g=guideStep(s);if(g&&!(g.do==="play"&&k===g.k&&i===g.i))return false}if(s.w[i]&&(s.w[i].sl>0||xShut(s,i)))return false;const c=CARDS[k];if(costOf(s,k)>s.en)return false;const w=s.w[i];if(c.bs)return xCan(s,k,i);
+function canPlay(s,h,i){const k=s.hand[h];if(s.outcome||!k)return false;{const g=guideStep(s);if(g&&!(g.do==="play"&&k===g.k&&i===g.i))return false}if(s.w[i]&&(s.w[i].sl>0||xShut(s,i)||(s.x&&xSleeps(s,i))))return false;const c=CARDS[k];if(costOf(s,k)>s.en)return false;const w=s.w[i];if(c.bs)return xCan(s,k,i);
   if(CONV[k]&&w&&w.o==="C")return !w.sd&&w.t!==CONV[k];
   if(c.k==="buff"||c.tg===1)return !!w&&w.o==="P"&&!(CONV[k]&&CONV[k]===w.t&&!w.sd)&&!(k==="TRIAGE"&&(w.core||w.hp>=w.max))&&(!c.only||w.t===c.only)&&!(k==="HARDWIRE"&&w.hw)&&!(k==="FIRENOW"&&w.fl)&&!(k==="OVERDRAW"&&(w.core||w.hp<=CFG.overdraw-pn(s,"I_BLOODBANK")));
   if(c.tg==="C")return !!w&&w.o==="C";if(c.tg==="X")return !!w&&w.o==="C"&&w.hp<CFG.execHp;if(c.tg==="H")return !!w&&w.o==="C"&&w.st.HAYWIRE>0;if(c.tg==="T")return !!w&&w.o==="C"&&pointed(s,i);if(c.tg==="N")return !!w&&nudge(s,i)!==0;

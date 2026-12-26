@@ -59,7 +59,7 @@ const offOf = (FW, q) => { const l = FW.BOSS[q.eid] ? FW.BOSS[q.eid].abilities :
 /** One fight: {eid, cls, seed, bot, off}: a class's three families in turn, full health, two of the crew at home. */
 function enemyOf(q) {
   const A = require('./node_api.js'), N = A.core().N, FW = N.FW, tier = tierOf(N, q.eid), fams = Object.keys(FW.FAMILIES).filter(f => FW.FAMILIES[f].cls === q.cls), fam = fams[q.seed % fams.length], F = FW.FAMILIES[fam], r = REF[tier], deck = FW.STARTER(F.sig).concat(F.grow.slice(0, r.grow), r.more.map(k => k === 'SIG' ? F.sig : k)); let cards = 0; const t0 = Date.now();
-  const s = A.bots().duel({ eid: q.eid, seed: q.seed * 7919 + 13, fam, deck, opt: { mode: 'block', integ: N.RULES.SCALE, perks: r.imps, bench: CLS.filter(c => c !== q.cls).slice(0, 2), corpDamage: +q.damage || 0, corpHpBonus: +q.health || 0, held: offOf(FW, q) } }, q.bot, 60, id => { if (id.startsWith('play')) cards++; });
+  const s = A.bots().duel({ eid: q.eid, seed: q.seed * 7919 + 13, fam, deck, offer: q.offer, opt: { mode: 'block', integ: N.RULES.SCALE, perks: r.imps, bench: CLS.filter(c => c !== q.cls).slice(0, 2), corpDamage: +q.damage || 0, corpHpBonus: +q.health || 0, held: offOf(FW, q) } }, q.bot, 60, id => { if (id.startsWith('play')) cards++; });
   return Object.assign({}, q, { kind: 'enemy', tier, fam, won: s.outcome === 'win' && !s.down, open: !s.outcome, turns: s.turn, hurt: N.RULES.SCALE - Math.max(0, s.integ), cards, s: (Date.now() - t0) / 1000 });
 }
 function enemyTable(rows) {
