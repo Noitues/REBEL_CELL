@@ -21,20 +21,27 @@
     LINE: { CQB: 1, SHRAPNEL: 2, W_WRECK: 1, RANGEFINDER: 2, W_DEADSHOT: 1, VETHANDS: 1, SWARMTAC: 1, STATIC: 2, W_GHOST: 1, W_FOREMAN: 2, OVERSEER: 1, HAGGLE: 3, QUICK: 1, SCOPE: 1, COMBO: 1, EXEC: 1, OVERRIDE: 1, PIERCE: 1, AP: 2, RESON: 1, RESON_US: 3, FORT: 1, HEAD: 3, HOLSTER: 1, PACK: 1, TRAINER: 1, MENDER: 2, BANK: 4 },
     // ---- the HQ between raids ----
     /** [price, more each time]; health one repair gives; health of the HQ behind each wedge of /root. */
-    REPAIR: [8, 4], RECRUITING: [12, 6], HEAL: 5, WEDGES: 5, STICKERS: 3,
+    REPAIR: [15, 6], RECRUITING: [40, 25], HEAL: 5, WEDGES: 5, STICKERS: 3,
     /** The sticker numbers. */
     STICK: { OPEN: 1, BUDGET: 2, HARDLINE: 0.5, SAFEHOUSE: 5, ENTRENCH: 1 },
-    // ---- balance levers, all neutral: nothing is tuned yet ----
+    // ---- balance levers, tuned in J2.4 (README, Balance); NEUTRAL below puts them all to rest ----
     /**
      * By tier of a netrun, 4 is the corp HQ. health: more health for every corp wedge; damage: more damage for every attack of the enemy; energy: more energy for you in the first turn of each fight; faster: turns the enemy speeds up earlier;
      * start: share of their health somebody starts the street with; heal: more health from everything that heals on the way; elite: the chance of an elite, in percent, null = as the street has it.
      */
-    STREET: { 1: { health: 0, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 2: { health: 0, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 3: { health: 0, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 4: { health: 0, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null } },
-    /** The boss of the corp HQ, all five alike: percent more health for everything of it, damage: more for each of its hits and for what its rule does. */
-    BOSS: { health: 0, damage: 0 },
-    /** By kind of raid, first to last: troopers more in every group, trucks and bikes more. PRICE: on everything credits buy, on the street and at the HQ. */
-    WAVE: { TROOPERS: [0, 0, 0, 0], SPECIALS: [0, 0, 0, 0] }, PRICE: 1
+    STREET: { 1: { health: 3, damage: -1, energy: 1, faster: 0, start: 1, heal: 0, elite: null }, 2: { health: 10, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 3: { health: 24, damage: 1, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 4: { health: 22, damage: 2, energy: 0, faster: 0, start: 1, heal: 0, elite: null } },
+    /** The boss of the corp HQ, all five alike: percent more health for everything of it, damage: more for each of its hits and for what its rule does. The numbers of tier 4 above are for the street before it only. */
+    BOSS: { health: 0, damage: 4 },
+    /** Single enemies, on top of the two above: {enemy: {health, damage, faster}}; for a boss health is percent, as above. */
+    FOE: { autoclave: { health: 860, damage: 4 }, bloom: { health: 900, damage: 1 }, triage: { health: 104, damage: -1 }, informed: { health: 1350, damage: 3 }, helix: { health: 880, damage: 2 }, nerve: { health: -2 }, transfusion: { health: -2, damage: -1 }, graft: { health: -2, damage: -1 }, pill: { health: -2 } },
+    /** By kind of raid, first to last: troopers more in every group, trucks and bikes more, evidence more. PRICE: on everything credits buy, on the street and at the HQ. */
+    WAVE: { TROOPERS: [0, 1, 2, 1], SPECIALS: [0, 2, 2, 2], EVIDENCE: [4, 26, 42, 32] }, PRICE: 1
   };
+  /** Changes numbers for a measurement or a test: {'STREET.1.health': 2, 'WAVE.EVIDENCE': [0, 4, 0, 0]}. Before a campaign begins, never in the game. */
+  G.set = o => { Object.keys(o || {}).forEach(k => { const l = k.split('.'), z = l.pop(); let at = G; l.forEach(x => { at = at[x] = at[x] || {}; }); at[z] = o[k] && typeof o[k] === 'object' ? JSON.parse(JSON.stringify(o[k])) : o[k]; }); return G; };
+  const PLAIN = { health: 0, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null };
+  /** Every balance lever at rest: the raids are then those of Slow Burn 13 and the fights those of the four-wedge page. For G.set in the tests. */
+  G.NEUTRAL = { STREET: { 1: PLAIN, 2: PLAIN, 3: PLAIN, 4: PLAIN }, BOSS: { health: 0, damage: 0 }, FOE: {}, WAVE: { TROOPERS: [0, 0, 0, 0], SPECIALS: [0, 0, 0, 0], EVIDENCE: [0, 0, 0, 0] }, PRICE: 1 };
   const L = G.LINE, steps = n => n + (n === 1 ? ' step' : ' steps'), blocks = n => n + (n === 1 ? ' block' : ' blocks');
   /** The signatures and majors in a raid. at: 'area' (only where its owner is posted, and in the DMZ beside it) or 'cell' (everywhere, as long as its owner is in the crew). gift: an extra piece that goes only there. */
   G.LINES_OF = {

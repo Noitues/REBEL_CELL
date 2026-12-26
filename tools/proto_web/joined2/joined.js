@@ -2,7 +2,7 @@
 // What a campaign grows by is in growth.js (GR). Pure rules, no page: joined(S, N, GR) -> {begin, replay, digest, ...}. The same seed and moves give the same campaign, so seed + moves is the whole save.
 'use strict';
 (function (root) {
-  const BUILD = 'J2.3', STAY = 0.1 /* staying behind burns this share of the evidence a raid began with, in every raid (designer 2026-12-25) */, MOVES = ['guard', 'post', 'block', 'trap', 'undo', 'start', 'step', 'fire', 'spring', 'settle', 'drive', 'rearm', 'twin', 'wire', 'gate', 'rewire', 'sacrifice', 'stay'], WHOLE = ['closeRaid', 'pick', 'leave'], OWN = ['run', 'hq', 'back', 'runner', 'net', 'skip', 'on', 'level', 'stick', 'shift', 'repair', 'recruit'];
+  const BUILD = 'J2.4', STAY = 0.1 /* staying behind burns this share of the evidence a raid began with, in every raid (designer 2026-12-25) */, MOVES = ['guard', 'post', 'block', 'trap', 'undo', 'start', 'step', 'fire', 'spring', 'settle', 'drive', 'rearm', 'twin', 'wire', 'gate', 'rewire', 'sacrifice', 'stay'], WHOLE = ['closeRaid', 'pick', 'leave'], OWN = ['run', 'hq', 'back', 'runner', 'net', 'skip', 'on', 'level', 'stick', 'shift', 'repair', 'recruit'];
   const errOf = r => typeof r === 'string' ? r : r && r.err || '', NOT = 'Not now.', POOR = 'Not enough credits.';
 
   function joined(S, N, GR) {
@@ -113,9 +113,11 @@
     }
     const turnOf = kind => J.extra + (kind === LAST_KIND ? J.late : 0);
     /** What newRaid is given: this kind of raid on this ground with this crew. */
-    function orders(kind, hard, held, open, crew) { const c = J.c, q = streets(held, open, kind, turnOf(kind)); if (!q) return null; return { q, seed: S.raidSeed(c.seed, kind) + turnOf(kind) * 100003, opts: { raid: kind, hard, power: c.power, gone: c.gone, world: c.seed, held, open: q.open, lasting: q.dropped ? c.lasting.slice(0, c.lasting.length - q.dropped) : c.lasting, target: q.next, base: q.base, crew, who: null, standing: c.standing, hq: c.hq, talents: talents(), dealt: cell('PACK') ? GR.LINE.PACK : 0, early: has('EARLY'), more: kind === LAST_KIND ? J.late * GR.MORE_EVIDENCE : 0 } }; }
+    function orders(kind, hard, held, open, crew) { const c = J.c, q = streets(held, open, kind, turnOf(kind)); if (!q) return null; return { q, seed: S.raidSeed(c.seed, kind) + turnOf(kind) * 100003, opts: { raid: kind, hard, power: c.power, gone: c.gone, world: c.seed, held, open: q.open, lasting: q.dropped ? c.lasting.slice(0, c.lasting.length - q.dropped) : c.lasting, target: q.next, base: q.base, crew, who: null, standing: c.standing, hq: c.hq, talents: talents(), dealt: cell('PACK') ? GR.LINE.PACK : 0, early: has('EARLY'), more: GR.WAVE.EVIDENCE[kind] + (kind === LAST_KIND ? J.late * GR.MORE_EVIDENCE : 0) } }; }
     /** The raid a netrun on the map would draw, won or lost: {kind, hard, none: they would find no way, from: the district they start from, target, pair, way, streets, s}, or null. It is the very raid that follows, but for what the crew changes until then. */
     function ahead(i, lost) { const c = J.c, q = c.runs[i], kind = q && drawsOf(q); if (!q || kind === null) return null; const g = lost ? c : W.after(world(), c.held, c.open, q.d), hard = hardOf(q, kind), o = orders(kind, hard, g.held, g.open, c.crew); if (!o) return { kind, hard, none: true }; const s = S.newRaid(o.seed, o.opts); return Object.assign({ kind, hard, from: o.q.base.start, target: o.q.next, pair: o.q.pair, s }, S.wayOf(s)); }
+    /** The raid that has just begun once more, for measurements. */
+    const again = () => { const c = J.c, o = orders(c.raid, c.hard, c.held, c.open, c.crew); return S.newRaid(o.seed, o.opts); };
     function openRaid() { const c = J.c, { kind, hard } = J.due, o = orders(kind, hard, c.held, c.open, c.crew); J.due = null; if (!o) { J.after = false; return toMap(); } c.raid = kind; c.hard = hard; c.pair = o.q.pair; c.next = o.q.next; c.base = o.q.base; c.start = c.base.start; c.lasting = o.opts.lasting; c.runs = []; c.offer = []; c.plays = []; c.phase = 'raid'; c.s = S.newRaid(o.seed, o.opts); c.met = S.KINDS.filter(k => c.met.includes(k) || c.s.kit[k] > 0); }
     /** After a raid, before what it leaves is chosen. */
     S.HOOK.next = c => {
@@ -198,7 +200,7 @@
     /** What is the same after the same moves: of the raids alone, and of everything. */
     const digestRaid = c => N.hash([c.raid, c.hq, c.held, c.open, c.crew, c.power, c.gone, c.lasting, c.standing, c.results, c.phase, c.offer, c.next, c.start, c.runs.map(q => [q.d, q.tier, q.retake, q.recruit]), c.s && [c.s.t, c.s.round, c.s.ev, c.s.steps, c.s.phase, c.s.who, c.s.blocks, c.s.traps, c.s.gifts, c.s.lines, c.s.units.map(u => [u.id, u.n, u.kind]), c.s.crew, c.s.left]]);
     const digest = () => N.hash([digestRaid(J.c), N.digest(J.C), phase(), J.heat, J.cool, J.won, J.had, J.off, J.levels, J.spent, J.free, J.root, J.got, J.earn, J.repairs, J.recruits, J.pays, J.due, J.raids, J.late, J.extra, J.pend, J.hand, J.end, J.nets, J.tries]);
-    return { BUILD, STAY, GR, leftFor, MOVES, WHOLE, OWN, S, N, plain, begin, replay, move, phase, where, raidName, isLast, target, street, lastStreet, saved, digest, digestRaid, sync, siteName, cap, cityOf, tiersOf, cracked, has, crewMax, stickers, levelOf, candidate, repairPrice, recruitPrice, noRepair, noRecruit, heatOf, drawsOf, hardOf, crossed, hqOpen, openTier, boss, bossOff, ahead, streets, leak, talents, cell, after, toMap, get game() { return J; }, set game(j) { J = j; } };
+    return { BUILD, STAY, GR, leftFor, MOVES, WHOLE, OWN, S, N, plain, begin, replay, move, phase, where, raidName, isLast, target, street, lastStreet, saved, digest, digestRaid, sync, siteName, cap, cityOf, tiersOf, cracked, has, crewMax, stickers, levelOf, candidate, repairPrice, recruitPrice, noRepair, noRecruit, heatOf, drawsOf, hardOf, crossed, hqOpen, openTier, boss, bossOff, ahead, again, streets, leak, talents, cell, after, toMap, get game() { return J; }, set game(j) { J = j; } };
   }
   if (typeof module === 'object' && module.exports) module.exports = joined; else root.Joined = joined;
 })(typeof self !== 'undefined' ? self : this);
