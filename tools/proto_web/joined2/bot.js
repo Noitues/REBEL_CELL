@@ -47,7 +47,7 @@
     function threat(s) {
       const x = s.x, w = s.w; switch (FW.ENEMIES[s.eid].rule) {
         case 'codeblue': return x.r.reduce((a, [j]) => a + (w[j].o === 'P' && w[(j + 1) % 12].o !== 'P' && w[(j + 11) % 12].o !== 'P' ? 7 : 0), 0);
-        case 'informed': return [0, 1, 2, 3, 4, 5].reduce((a, i) => a + (x.on >> i & 1), 0) * W.cond + x.owe * W.owe; case 'nerve': return x.on ? 8 : 0; case 'blood': return x.bag * 1.2; case 'consent': return x.on ? 4 : 0;
+        case 'informed': return [0, 1, 2, 3, 4, 5].reduce((a, i) => a + (x.on >> i & 1), 0) * W.cond + x.owe * W.owe; case 'helix': { let n = 0; for (let i = 0; i < 6; i++) { const a = w[i], b = w[i + 6]; if (a.o === b.o && FW.fits(a.t, b.t)) n += a.o === 'C' ? 2.5 : -2; } return n + (n > 0 ? 0 : -2); } case 'nerve': return x.on ? 8 : 0; case 'blood': return x.bag * 1.2; case 'consent': return x.on ? 4 : 0;
         case 'gene': { let n = 0; for (let i = 0; i < 6; i++) if (w[i].o === 'C' && w[i + 6].o === 'C') n++; return n * 1.5; } default: return 0;
       }
     }

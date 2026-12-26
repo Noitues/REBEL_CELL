@@ -22,7 +22,7 @@ const CARDTXT={OVERCLOCK:"The wedge acts once more.",DELAY:"Acts again after the
   PAYLOAD:"All virus on corp wedges ticks now.",DETONATE:"Your wedges holding DELAY act now.",BATTERY:"+1 energy.",BOOTSTRAP:"Draw 2.",FORTIFY:"3 block on one wedge. Holds through their turn.",
   INCUBATE:"Virus on corp wedges does not fade.",CARRIER:"A corp wedge that breaks passes its virus to its neighbors.",DEADLINE:"Late actions +1.",BULWARK:"Your block no longer clears.",
   BREACH:"Wedges you take act at once.",SPOILS:"+1 energy next turn per wedge you take.",AMPLIFIER:"Statuses you apply are +1.",HARDWIRE:"Buffs on one wedge are not used up.",
-  ALL:"Reaches its whole side.",HOT:"If the wedge acts more than once this turn (needle, OVERCLOCK, DELAY): 2nd action +2, 3rd +3, 4th +4.",MOMENTUM:"FOLLOW-UP gives two more actions instead of one.",PILL:"Throws the pill out. Still in your hand at SEND IT: the marked wedge is weakened by 2.",TURNAWAY:"The patient coming to this wedge now does not land, and the corp HQ loses 5. Nobody lands: twice that.",FORM:"Paperwork. It does nothing but take a place in your hand.",SPIKE:"2 damage to a corp wedge now.",SALVO:"One more action per other buff on the wedge.",FIRENOW:"One of your wedges does its base action now.",BELT:"The first OVERCLOCK each turn costs 0.",
+  ALL:"Reaches its whole side.",HOT:"If the wedge acts more than once this turn (needle, OVERCLOCK, DELAY): 2nd action +2, 3rd +3, 4th +4.",MOMENTUM:"FOLLOW-UP gives two more actions instead of one.",PILL:"Throws the pill out. Still in your hand at SEND IT: the marked wedge is weakened by 2.",TURNAWAY:"The patient coming to this wedge now does not land, and the corp HQ loses 5. Nobody lands: twice that.",FORM:"Paperwork. It does nothing but take a place in your hand.",MUTA:"Any wedge, yours or theirs, is an ATTACK for the rest of the fight. Used up.",MUTT:"Any wedge, yours or theirs, is a STATUS for the rest of the fight. Used up.",MUTC:"Any wedge, yours or theirs, is a HEAL for the rest of the fight. Used up.",MUTG:"Any wedge, yours or theirs, is a DEFEND for the rest of the fight. Used up.",SPIKE:"2 damage to a corp wedge now.",SALVO:"One more action per other buff on the wedge.",FIRENOW:"One of your wedges does its base action now.",BELT:"The first OVERCLOCK each turn costs 0.",
   BLAST:"+1 for each wedge it reaches beyond the first (max +3). Loves RANGE.",FIRESTORM:"1 damage to every corp wedge now.",WIDEBAND:"All your wedges reach 1 farther.",
   KILLLIST:"The first hit each turn does not use up a mark.",PAINT:"2 marks on a corp wedge now.",EXECUTE:"Take a corp wedge that has less than 3 health. Block does not stop it.",
   BLACKOUT:"A THREAT wedge loses one action.",SCRAMBLE:"A corp wedge's jam also lands on the corp wedge on each side of it.",SHORTCIRCUIT:"A jammed wedge takes +1.",
@@ -35,7 +35,7 @@ const CARDTXT={OVERCLOCK:"The wedge acts once more.",DELAY:"Acts again after the
   OVERDRAW:"The wedge pays 2 of its own health now. Its action is +2.",
   WEAKENED:"A wedge's next n actions are 1 smaller.",TOXIN:"The next n heals on a wedge are damage instead.",EXPOSED:"A wedge takes +1 from everything. Fades by 1 each turn.",
   EXPLOIT:"+1 for each different status on the wedge it lands on.",SIDEEFFECT:"Each status you put on a corp wedge also deals 1 to it.",RAMPAGE:"On an ATTACK: acts again for each wedge it breaks."};
-const PICKTIP={B:"pick a marked wedge",C:"pick a corp wedge",T:"pick a THREAT wedge",N:"pick a wedge one step from a needle",H:"pick a haywire corp wedge"};
+const PICKTIP={B:"pick a marked wedge",W:"pick a wedge of another type, yours or theirs",C:"pick a corp wedge",T:"pick a THREAT wedge",N:"pick a wedge one step from a needle",H:"pick a haywire corp wedge"};
 const KCOL={buff:"var(--you)",now:"var(--good)",power:"var(--block)"};
 const C=360,R1=262,R0=120;
 const pol=(r,deg)=>{const a=deg*Math.PI/180;return[C+r*Math.cos(a),C+r*Math.sin(a)]};
@@ -91,9 +91,9 @@ function drawWheel(V,opt){opt=opt||{};const rot=opt.rot!=null?opt.rot:V.rot;cons
   /* needles: yours = x2, corp = THREAT with the exact damage; where the wheel turns next is NOT shown */
   const settled=Math.abs(rot-Math.round(rot))<.01;
   /* earned knowledge (DEEP SCAN, PROBE on a STATUS wedge): dashed blue marks where the needles land next turn */
-  if(settled&&live&&!V.outcome&&(V.show||V.pw.DEEPSCAN)&&!V.anchor){const r=FW.mod(V.rot+FW.spinOf(V));for(const p of FW.NEEDLES){const a=angOf(FW.mod(p-r),rot);const [x,y]=pol(R1+31,a),[xa,ya]=pol(R1+52,a-3.4),[xb,yb]=pol(R1+52,a+3.4);
+  if(settled&&live&&!V.outcome&&(V.show||V.pw.DEEPSCAN)&&!V.anchor){const r=FW.mod(V.rot+FW.spinOf(V));for(const p of FW.needles(V)){const a=angOf(FW.mod(p-r),rot);const [x,y]=pol(R1+31,a),[xa,ya]=pol(R1+52,a-3.4),[xb,yb]=pol(R1+52,a+3.4);
     h+=`<path d="M${x},${y} L${xa},${ya} L${xb},${yb} Z" fill="none" stroke="var(--block)" stroke-width="2.2" stroke-dasharray="4 2"/>`}}
-  for(const p of FW.NEEDLES){const a=-90+p*30;const i=V.w.findIndex((w,k)=>FW.mod(k+Math.round(rot))===p);const I=settled&&i>=0?FW.info(V,i):null;const corp=I&&V.w[i].o==="C";
+  for(const p of FW.needles(V)){const a=-90+p*30;const i=V.w.findIndex((w,k)=>FW.mod(k+Math.round(rot))===p);const I=settled&&i>=0?FW.info(V,i):null;const corp=I&&V.w[i].o==="C";
     const [x,y]=pol(R1+30,a),[xa,ya]=pol(R1+62,a-4.2),[xb,yb]=pol(R1+62,a+4.2);
     h+=`<path d="M${x},${y} L${xa},${ya} L${xb},${yb} Z" fill="${corp&&I.acts>0?"var(--bad)":"var(--ink)"}"/>`;
     if(I){let [tx,ty]=pol(R1+80,a);tx=Math.max(84,Math.min(636,tx));const bot=Math.sin(a*Math.PI/180)>.3;
@@ -173,7 +173,7 @@ function face(k,n,attr,note){const s0=S;S=null;let h=cardHtml(k,n,{a:attr||"",on
 function ruleSvg(V,rot,settled,fc,quiet){const L=settled?FW.look(V,fc):null;let h="";const col=c=>c==="ink"?"#dfe9f5":`var(--${c})`;
   if(L){for(const [i,c] of L.shade){const a=angOf(i,rot);h+=`<path d="${sector(a-14.2,a+14.2,R0,R1)}" fill="${col(c)}" opacity="${c==="ink"?.5:.2}" pointer-events="none"/>`}
     for(const [i,j] of L.links){const a=angOf(i,rot),b=angOf(j,rot),[x0,y0]=pol(R0-2,a),[x1,y1]=pol(R0-2,b);const d=((b-a)%360+540)%360-180,[mx,my]=pol(Math.abs(d)>170?86:40,a+d/2);h+=`<path d="M${x0},${y0} Q${mx},${my} ${x1},${y1}" fill="none" stroke="var(--mark)" stroke-width="3" stroke-dasharray="2 5" opacity=".7" pointer-events="none"/>`}
-    const at={};for(const [i,t,c,s] of L.marks){const n=at[i]=(at[i]||0)+1,a=angOf(i,rot),needle=FW.NEEDLES.includes(FW.mod(i+Math.round(rot))),w=t.length*7.4+8,b=a+(needle?(w>60?13:10):0),cs=Math.abs(Math.cos(b*Math.PI/180)),sn=Math.sqrt(1-cs*cs);let [x,y]=pol(R1+34+cs*w/2+sn*8+(n-1)*(cs*(w+3)+sn*20),b);x=Math.max(w/2+2,Math.min(718-w/2,x));h+=chip(x,y,t,col(c),s)}}
+    const at={};for(const [i,t,c,s] of L.marks){const n=at[i]=(at[i]||0)+1,a=angOf(i,rot),needle=FW.needles(V).includes(FW.mod(i+Math.round(rot))),w=t.length*7.4+8,b=a+(needle?(w>60?13:10):0),cs=Math.abs(Math.cos(b*Math.PI/180)),sn=Math.sqrt(1-cs*cs);let [x,y]=pol(R1+34+cs*w/2+sn*8+(n-1)*(cs*(w+3)+sn*20),b);x=Math.max(w/2+2,Math.min(718-w/2,x));h+=chip(x,y,t,col(c),s)}}
   if(hello&&!V.outcome&&quiet){const E=FW.ENEMIES[V.eid],l=[""];for(const w of E.say.split(" "))if((l[l.length-1]+" "+w).length>40)l.push(w);else l[l.length-1]=(l[l.length-1]+" "+w).trim();const y=C-40-l.length*15,H=74+l.length*30;
     h+=`<g id="hello" pointer-events="none"><rect x="${C-250}" y="${y}" width="500" height="${H}" rx="6" fill="#0a0e14" fill-opacity=".96" stroke="var(--corp)" stroke-width="3"/><text x="${C}" y="${y+38}" text-anchor="middle" font-size="26" font-weight="800" fill="var(--corp)">${E.nm}</text>${l.map((t,n)=>`<text x="${C}" y="${y+72+n*28}" text-anchor="middle" font-size="21" font-weight="600" fill="var(--ink)">${t}</text>`).join("")}</g>`}
   return h}
