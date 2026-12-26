@@ -12,7 +12,7 @@
 #hand{flex:0 0 178px;flex-wrap:nowrap;align-items:stretch}
 #hand .card{flex:0 1 148px;min-width:0;overflow:hidden;padding:6px 8px}#hand .card .txt{font-size:12.5px;line-height:1.25}#hand .card .key{margin-top:auto}
 button.b.go.doom{background:var(--bad);border-color:var(--bad);padding-inline:8px;letter-spacing:.01em}#wheel text[x="360"]:not([style]){paint-order:stroke;stroke:#070a0f;stroke-width:4px}#ends{font-size:13px;line-height:1.35;color:var(--dim)}#rule.new{outline:2px solid var(--corp);outline-offset:4px}
-#bar .help8{padding:7px 8px;letter-spacing:0;font-size:12.5px}
+#bar{gap:5px}#bar .b{padding-inline:9px}#bar .b.go{padding-inline:14px}#bar .b.help8{padding:8px 6px;letter-spacing:0;font-size:12px;white-space:nowrap}
 .ex{text-decoration:underline dotted;text-underline-offset:2px}
 .fx{grid-template-columns:minmax(0,1fr) minmax(0,1fr);line-height:1.1}.fx div{white-space:normal;min-width:0;font:600 11px/1.1 var(--disp)}.fx svg{flex:none}
 #hand .fx{gap:3px 2px}#hand .fx div{font-size:10px;gap:2px}#hand .fx svg{width:11px;height:11px}#app.many #hand .card{padding-inline:6px}

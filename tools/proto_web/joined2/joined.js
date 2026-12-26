@@ -224,7 +224,7 @@
     function begin(seed, jump) {
       const city = cityOf(seed), c = plain.newCampaign(city.seed, null); c.shape = { choice: 0, builds: 0, scorch: false }; c.base = null; c.next = -1;
       J = { seed, jump: jump || false, city, c, C: N.cell(city.seed, c.crew, city.boss), heat: 0, cool: false, won: { 1: 0, 2: 0, 3: 0 }, had: c.held.slice(), off: [], shut: [], tried: {}, levels: 0, gained: 0, spent: 0, free: {}, root: Array(GR.WEDGES).fill(null), got: [], earn: [], repairs: 0, recruits: 0, paid: 0, earnt: 0, purse: 0, pays: 0, netPick: true, due: null, raids: 0, late: 0, extra: 0, after: false, runner: null, locks: {}, lockedOnce: 0, free8: [], pulls: [], pend: null, who: null, hand: null, end: null, nets: [], tries: 0, moves: [], ways: {}, now: () => Date.now(), t0: Date.now(), told: null };
-      c.next = aim(c.held); after(); if (jump) hurry(jump); return J;
+      c.next = aim(c.held); after(); if (jump) { hurry(jump); J.locks = {}; J.free8 = []; } return J;
     }
     /** Everything up to a place in the campaign, not played but settled by the seed: netruns won, raids that leave a little, levels and stickers given out. */
     function hurry(to) {
