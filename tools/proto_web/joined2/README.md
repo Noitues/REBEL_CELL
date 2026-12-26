@@ -13,7 +13,7 @@ Open `index.html` (no server needed). `?seed=3` starts campaign 3, `&jump=raid2`
 5. **A level** is a choice of three. Level 2: a signature. Levels 3 to 5: a major and two minors. A signature or a major counts on the street and has a **raid line**: it works on the ground its owner is posted at, and in the DMZ beside it, or for the whole cell.
 6. **/root** has five wedges. Five firsts bring a sticker each (one of three). Every fifth of its health the HQ loses cracks a wedge; its sticker does nothing until the HQ is healed.
 7. **Between raids** credits repair the HQ (+5%) and hire people, dearer each time.
-8. **The corp HQ** holds one of five bosses. The seed draws it, the map names it and its five abilities from the first day. Win it and the campaign is won. Lost: who ran is lost, and a raid comes at the present Heat. No limit on tries.
+8. **The corp HQ** holds one of five bosses. The seed draws it, the map names it and its five abilities from the first day. Win it and the campaign is won. Lost: who ran is lost, and a raid comes at the present Heat. No limit on tries, but a raid after each, whatever you hold.
 9. Lost: the HQ is gone, or nobody is left.
 
 ## Enemies
@@ -126,14 +126,24 @@ Whole campaigns with the bosses as strong as they are now: chapter Balance.
 | `bot.js`, `worth.json`, `camp_bot.js` | the netrun bots; the bot between raids: levels, stickers, repairs, which netrun, who runs |
 | `check_foes.js`, `goldens_new.json` | the tests of the new enemies and 80 recorded fights with them; `node check_foes.js record` writes them again after a wanted change |
 | `check_bosses.js`, `goldens_boss.json` | the tests of the bosses: every phase, every ability on and off, forecast equal to result, the cases of the calls below, 32 recorded fights; `node check_bosses.js record` |
-| `check.js` | the tests, about two minutes on four processes; `node check.js shape` plays one part. All parts but those in `TUNED` run with the levers at rest, so rules and golden fights do not move with the balance; `numbers` checks that the balance numbers reach every fight and raid and that the map says beforehand what comes |
+| `check_fixes.js` | the tests of J2.5: a way for every raid, a raid after every failed try, one health, cards, wheel words, posts, what is told |
+| `check.js` | the tests, about three minutes on four processes (`JOBS=2` for fewer); `node check.js shape` plays one part. All parts but those in `TUNED` run with the levers at rest, so rules and golden fights do not move with the balance; `numbers` checks that the balance numbers reach every fight and raid and that the map says beforehand what comes |
 | `bal.js` | `campaigns` (`--set file.json` other numbers, `--plan hqAt=3,who=best` another plan of the bot, `--snaps dir/` keeps every street and raid as it began), `raids` (raids alone), `streets` (streets alone), `enemies` (every enemy alone), `bosses` (the bosses with abilities off; `--offers never` or `always` for INFORMED CONSENT), `meet` (how often each is met), `runner`, `table file.json` |
 
 A save is the seed and the moves, played again when loaded. A save of another build is not loaded.
 
 ## Streets when you hold a lot (measured first)
 
-A city has 10 to 17 districts besides the HQ. Over 40 seeds, raids of every kind found streets with up to 11 districts held. From 12 on some did not: 4 of 36 tries at 12, 4 of 27 at 13, 3 of 19 at 14, 1 of 11 at 15, 1 of 2 at 16. The smallest fix keeps the raid rules and only looks further: another of your sites, then your HQ, then a second draw, then without the plays you kept on the streets (they are gone then), then the DMZ as if it was theirs. If all of that fails they find no way: no raid comes, and the map says so beforehand.
+A city has 10 to 17 districts besides the HQ. Over 40 seeds, raids of every kind found streets with up to 11 districts held. From 12 on some did not: 4 of 36 tries at 12, 4 of 27 at 13, 3 of 19 at 14, 1 of 11 at 15, 1 of 2 at 16. The smallest fix keeps the raid rules and only looks further: another of your sites, then your HQ, then a second draw, then without the plays you kept on the streets (they are gone then), then the DMZ as if it was theirs. **When all of that fails they start at the corp HQ** (J2.5): it is a place on the map, its ground is never yours, and it stands within reach of several of your sites in every city. There is no city and no number of sites any more where they find no way (`node check.js ways1 ways2 ways3 ways4`: 200 cities, from the first three sites to every one there is, all four kinds of raid, with and without a DMZ). About three in ten raids with 12 and more sites held come from there; with fewer it hardly ever happens, and all other raids are what they were. The search can take 2 seconds when nearly everything is held; it is done once a raid.
+
+## What the player is told (J2.5)
+
+- **Health is one number, 0 to 15,** on the street, in the fight, in rewards, shops and finds (`health` in `street.js`). The street still keeps the finer number (27 to 33 by class) under it, so no fight and no price changed; a patch-up says what it adds to the number shown, and is closed when it would add nothing.
+- **The street:** pointing at a step says who waits there with their rule, what a rack pays and heals, and what a TERMINAL and a MAINFRAME are for.
+- **The wheel:** the legend has a part ON THE WHEEL NOW that lists every word on the wheel as it stands (`WORDS` and `MARKS` in `fight_glue.js`). `node check.js wheel` draws thousands of wheels of every enemy and fails on a word without a line.
+- **The fight is as high as the window.** The wheel gets what the hand leaves. More than six cards go under the side panels too. Up to ten cards keep their text inside at 1400 x 860; with eleven or more a few long ones are cut by some pixels.
+- **Posts before a raid:** the site under attack for itself, the others once a kind with how many. Each press on a kind takes its next free site; the map still takes any site.
+- **The end** says in two lines what decided it (`verdict` in `joined.js`), from the netruns and raids that were.
 
 ## Speed
 
@@ -348,7 +358,7 @@ Six of the test campaigns, told by `node D:/rc_tmp/j24/story.js <seed>` from the
 - **Tier 1 cannot be right for both bots.** What costs the strong one 2 to 5% there loses the simple one more than half. The easier side was taken.
 - **Tier 2 is a cliff for a weak player** (86% lost): the deck of one or two streets is not enough for it.
 - **Health is hardly touched on a won street** by the strong bot: a fight is either won clean or lost. More damage does not change that, it only loses the weak ones sooner.
-- **With every district held the corp HQ can be tried again and again without a raid,** because they find no way to come (known since J2.1). 18 campaigns ended with three tries or more by people with hardly a chance; it costs people and nothing else. A rule to decide on, not a number.
+- **With every district held the corp HQ could be tried again and again without a raid** (18 of the campaigns above ended with three tries or more). Since J2.5 a raid follows every failed try, so those campaigns would go another way now; the numbers of this chapter are from before.
 
 ## The netrun bots
 
