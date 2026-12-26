@@ -1,6 +1,6 @@
-# The joined campaign (J2.3)
+# The joined campaign (J2.4)
 
-A campaign map you choose netruns on freely, Heat that draws raids, and the corp HQ at the end. A netrun is a street of Campaign B with the four-wedge fight on every fighting step; a raid is Slow Burn 13. Whole and error free, **not balanced**: nothing here is tuned, every new lever is neutral.
+A campaign map you choose netruns on freely, Heat that draws raids, and the corp HQ at the end. A netrun is a street of Campaign B with the four-wedge fight on every fighting step; a raid is Slow Burn 13. Whole, error free and **balanced for two bots** (J2.4, chapter Balance): a strong netrun bot with a strong raid bot wins about one campaign in four. No person has played these numbers yet.
 
 Open `index.html` (no server needed). `?seed=3` starts campaign 3, `&jump=raid2` starts after two raids, `&jump=last` with the corp HQ open.
 
@@ -22,7 +22,7 @@ Open `index.html` (no server needed). `?seed=3` starts campaign 3, `&jump=raid2`
 
 **Who is met where** (`foesOf` in `street.js`, settled when the street is entered). No way through a street has the same enemy twice. The ones fought least in this campaign come first, equal ones by the seed. On one street in four an enemy of a lower tier turns up too, with the levers of the street's tier. No rack comes again before every other was fought. The rack at the end of the street that can open the corp HQ (the third tier 2 win) is the one that teaches the boss (`TEACH`): ISOLATION UNIT for AUTOCLAVE, CULTURE TANK for THE BLOOM, OVERFLOW WARD for TRIAGE, CONSENT DESK for INFORMED CONSENT, GENE VAULT for HELIX. Over 200 campaigns of 12 netruns (5, 4, 3 of tier 1, 2, 3; random ways) nobody is fought more than 3.6 times on average, 5 at most (`node bal.js meet --deals 200`).
 
-**Every enemy alone** (`node bal.js enemies --deals 30`): 120 fights a bot, 30 a class, against the reference deck of its tier; elites and racks with that of tier 2; full health, two of the crew at home. "tier" is a number for normal enemies.
+**Every enemy alone** (`node bal.js enemies --deals 30`; J2.2, with every balance lever at rest; for the numbers of the game see Balance): 120 fights a bot, 30 a class, against the reference deck of its tier; elites and racks with that of tier 2; full health, two of the crew at home. "tier" is a number for normal enemies.
 
 | enemy | tier | strong: won | turns | health lost | cards played | simple: won | turns | health lost | strong, by class: GUNNER, SAPPER, HACKER, FIXER |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -67,7 +67,7 @@ Open `index.html` (no server needed). `?seed=3` starts campaign 3, `&jump=raid2`
 - Every class beats every enemy. Weakest: SAPPER against AUTOCLAVE (17%).
 - Two old ones play like INTAKE DAEMON (within half a turn, half a health, one and a half cards): SEPSIS CLUSTER and PREVENTATIVE CARE. None of the new ones does.
 - The longest fight with a new enemy took 12 turns (PILL DISPENSER, simple bot). This table is from J2.2; then 3 of 240 fights against AUTOCLAVE were not over after 60 turns, now all are (next chapter).
-- The strong bot loses hardly any health to anybody but AUTOCLAVE: these enemies differ in how they are played, not in how dangerous they are. That is for the tuning to come.
+- With the levers at rest the strong bot loses hardly any health to anybody but AUTOCLAVE: these enemies differ in how they are played, not in how dangerous they are.
 
 ## The five bosses
 
@@ -81,7 +81,7 @@ Open `index.html` (no server needed). `?seed=3` starts campaign 3, `&jump=raid2`
 
 **Every boss fight ends.** Some AUTOCLAVE fights did not, because enrage only makes attacks and statuses stronger: when the corp was down to DEFEND and HEAL wedges, or its attackers mostly sealed, nobody could finish the other. The fix (`LATE`), for all five: from turn 40 on every turn costs 1 health, past shields. The fight says so from turn 1. No recorded old fight changed.
 
-**Strength** (`node bal.js bosses`): each boss alone against the reference decks, 30 fights a class and bot, another choice of abilities off for every seed.
+**Strength** (`node bal.js bosses`; J2.3, levers at rest): each boss alone against the reference decks, 30 fights a class and bot, another choice of abilities off for every seed.
 
 | boss | abilities off | strong: won | by class: GUNNER / SAPPER / HACKER / FIXER | turns | health lost | longest | simple: won | turns | health lost | longest |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -107,23 +107,13 @@ Open `index.html` (no server needed). `?seed=3` starts campaign 3, `&jump=raid2`
 - **Taking an offer of INFORMED CONSENT** was the better line for 9 of 12 decks with none off (in 64 of 180 single fights better than refusing all) and for 8 of 12 with 3 off (42 of 180).
 - **The size of the deck.** A strong bot comes to the corp HQ with about 60 cards, the reference decks have 16. With 40 plain cards more and 2 abilities off, 36 fights each: AUTOCLAVE 33 to 13 wins, THE BLOOM 22 to 13, TRIAGE 22 to 12, INFORMED CONSENT 27 to 17, HELIX 22 to 18. Before call 35 TRIAGE went from 23 to 0.
 
-**Whole campaigns**, seeds 1 to 40, 8 with each boss, quick raid bot:
-
-| boss | strong netrun bot: campaigns won | tries at the corp HQ won | simple bot: campaigns won | tries at the corp HQ won |
-| --- | --- | --- | --- | --- |
-| AUTOCLAVE | 8 of 8 | 8 of 8 | 5 of 8 | 5 of 5 |
-| THE BLOOM | 8 of 8 | 8 of 8 | 3 of 8 | 3 of 3 |
-| TRIAGE | 8 of 8 | 8 of 11 | 3 of 8 | 3 of 15 |
-| INFORMED CONSENT | 8 of 8 | 8 of 8 | 3 of 8 | 3 of 9 |
-| HELIX | 8 of 8 | 8 of 8 | 4 of 8 | 4 of 4 |
-
-No crash, no dead end, all 80 replayed the same from the save. A try is the whole street before the boss. What people find on the way flattens four of the five; TRIAGE stands out, because its health falls only by TURN AWAY and a strong deck does not shorten it.
+Whole campaigns with the bosses as strong as they are now: chapter Balance.
 
 ## Files
 
 | file | what |
 | --- | --- |
-| `growth.js` | every number and every line of tiers, Heat, levels, raid lines, stickers and HQ prices, and the balance levers |
+| `growth.js` | every number and every line of tiers, Heat, levels, raid lines, stickers and HQ prices, and the balance levers. `NEUTRAL` puts all levers to rest, `set` changes numbers for a measurement |
 | `joined.js` | the shape of the campaign, the moves, the save |
 | `raid_rules.js` | the raid rules, begun as those of Slow Burn 13, with the raid lines in them; without talents and stickers every raid is equal to version 13 (`check.js raids`). `raid_bot.js`: its bot, the same moves in about 60% of the time |
 | `fw_rules.js` | the 20 new enemies and their rules, one entry a rule. `make_net.js` puts it into `fw.js` |
@@ -136,8 +126,8 @@ No crash, no dead end, all 80 replayed the same from the save. A try is the whol
 | `bot.js`, `worth.json`, `camp_bot.js` | the netrun bots; the bot between raids: levels, stickers, repairs, which netrun, who runs |
 | `check_foes.js`, `goldens_new.json` | the tests of the new enemies and 80 recorded fights with them; `node check_foes.js record` writes them again after a wanted change |
 | `check_bosses.js`, `goldens_boss.json` | the tests of the bosses: every phase, every ability on and off, forecast equal to result, the cases of the calls below, 32 recorded fights; `node check_bosses.js record` |
-| `check.js` | the tests, about two minutes on four processes; `node check.js shape` plays one part |
-| `bal.js` | `campaigns`, `raids` (raids alone), `streets` (streets alone), `enemies` (every enemy alone), `bosses` (the bosses with abilities off; `--offers never` or `always` for INFORMED CONSENT), `meet` (how often each is met), `runner`, `table file.json` |
+| `check.js` | the tests, about two minutes on four processes; `node check.js shape` plays one part. All parts but those in `TUNED` run with the levers at rest, so rules and golden fights do not move with the balance; `numbers` checks that the balance numbers reach every fight and raid and that the map says beforehand what comes |
+| `bal.js` | `campaigns` (`--set file.json` other numbers, `--plan hqAt=3,who=best` another plan of the bot, `--snaps dir/` keeps every street and raid as it began), `raids` (raids alone), `streets` (streets alone), `enemies` (every enemy alone), `bosses` (the bosses with abilities off; `--offers never` or `always` for INFORMED CONSENT), `meet` (how often each is met), `runner`, `table file.json` |
 
 A save is the seed and the moves, played again when loaded. A save of another build is not loaded.
 
@@ -149,112 +139,216 @@ A city has 10 to 17 districts besides the HQ. Over 40 seeds, raids of every kind
 
 One process: four long campaigns took 56, 62, 70 and 32 s before and 38, 42, 44 and 29 s after, move for move the same. The table below is measured with four side by side on a busy PC.
 
-## Raids alone (nothing tuned)
+## Balance (J2.4)
 
-Raids of every kind with the upgrades and raid lines somebody has by then. careful: the bot of Slow Burn 13. quick: the same with one try. plain: no planning ahead.
+Everything here is measured with bots. The rules stayed as they were; only numbers in `growth.js` changed.
 
-| raid | careful bot: left of the evidence, cost | quick bot | plain bot | seconds: careful / quick / plain |
+### The targets
+
+| what | target | before (J2.3 numbers, seeds 1001-1012) | now (seeds 5001-5100) | |
 | --- | --- | --- | --- | --- |
-| Heat 25 (12) | 0.3 of 39.8, -0.3% | 0.3 of 39.8, -0.2% | 2.9 of 39.8, -1.5% | 2.6 / 1.1 / 0.2 |
-| Heat 50 (12) | 12.6 of 59.2, -13.5% | 12.4 of 59.2, -13.5% | 20.8 of 59.2, -21.0% | 4.7 / 2.2 / 0.4 |
-| Heat 75 (12) | 24.0 of 78.3, -40.0% | 26.7 of 78.3, -45.5% | 35.2 of 78.3, -52.5% | 5.6 / 2.2 / 0.4 |
-| Heat 100 (12) | 33.2 of 95.8, -77.1% | 35.9 of 95.8, -83.3% | 52.3 of 95.8, -95.8% | 4.7 / 2.8 / 0.3 |
+| campaigns won, strong pair, best plan | 25%, 20 to 30 | 12 of 12 | 26 of 100 | met |
+| netruns in a won campaign | 10 to 14, none under 8 | 11.3 | 12.3, 11 to 15 | met |
+| best moment for the corp HQ | after 3 or more tier 3 wins | any | 1 never won (0 of 24, but 5 won only 2 of 24 there); 4 and 5 about the same; 3 not clearly less | likely, not proven |
+| raids seen in a won campaign | 3 or 4 | 3.0 | 3.1 | met |
+| netruns lost, tier 1, 2, 3 | rising: 2 to 5%, more, most; 1 to 2 people a campaign | 0, 0, 0% | 0.3, 8, 33%; 1.8 people | tier 1 too easy for this bot |
+| the same, simple bot | rising, tier 1 the easiest | 54, 35, 0% (J2.1 enemies) | 50, 86, 60% (tier 3: only 10) | tier 1 the easiest; tier 2 a cliff |
+| where campaigns end | no cause over half | - | HQ gone at Heat 100: 43 of 74 (58%) | missed |
+| bosses | within 15 points | 100% each | from the same 24 starts 50 to 63%; in the campaigns 2 to 9 of 20 | met side by side, not shown in campaigns |
+| classes | all win; none 15 points behind | - | all win; in tier 3 at strength 8 and more GUNNER 96%, SAPPER 97%, HACKER 92%, FIXER 77% (10 of 13) | FIXER open: too few to say |
+| credits | two thirds spent | 14% | 81% | met |
+| a whole lost raid | not repaired in one go | 360 credits for 60% | 576 credits, 636 earned in a whole campaign | met |
+| health lost in most won tier 2 and 3 streets | most | hardly any | see the table | missed |
+| no street enemy wins over a third of its fights | - | - | at most 17% in tier 3 | met |
 
-## Whole campaigns (nothing tuned)
+### The same campaigns, a strong and a weak player
 
-With the enemies of J2.2, seeds 1-12:
+100 campaigns on seeds 5001-5100, which were not used for anything else and were played once. The simple bot stands for a weaker player.
 
 | what | strong netrun bot, careful raid bot | simple netrun bot, quick raid bot |
 | --- | --- | --- |
-| campaigns won | 12 of 12 | 7 of 12 |
-| netruns won, tier 1 | 24 of 24 | 22 of 46 (48%) |
-| netruns won, tier 2 | 36 of 36 | 24 of 53 (45%) |
-| netruns won, tier 3 | 24 of 24 | 13 of 21 (62%) |
-| corp HQ, tries won | 12 of 12 | 7 of 9 |
-| netruns a campaign, with the corp HQ | 8.0 | 10.8 |
-| fights a campaign, turns a fight | 54.4, 2.2 | 54.8, 5.4 |
-| people lost a campaign | 0.1 | 5.7 |
-| lost to, most first (tiers 1 to 3) | nobody | PILL DISPENSER 8, TRANSFUSION LINE 8, FIREBREAK 7, GRAFT LAB 5, IRON LUNG 5 |
-| crashes, dead ends; replayed the same | 0; 12 of 12 | 0; 12 of 12 |
+| campaigns | 100, seeds 5001-5100 | 40, seeds 5001-5040 |
+| won | 26% (26 of 100) | 0% (0 of 40) |
+| netruns a campaign: won ones, all | 12.3 (11 to 15), 14.1 | -, 7.7 |
+| raids: won ones, all | 3.1, 3.8 | -, 1.6 |
+| tier 1 netruns lost | 0% (1 of 333), 3.3 a campaign | 50% (87 of 175), 4.4 a campaign |
+| tier 2 netruns lost | 8% (27 of 337), 3.4 a campaign | 86% (74 of 86), 2.1 a campaign |
+| tier 3 netruns lost | 33% (146 of 449), 4.5 a campaign | 60% (6 of 10), 0.3 a campaign |
+| sites taken back, lost | 1% (1 of 122) | 60% (21 of 35) |
+| people lost a campaign: netruns, raids, corp HQ | 1.8, 1.7, 1.5 | 4.7, 0.5, 0.1 |
+| came to the corp HQ; won at the first try | 60% (60 of 100); 42% (25 of 60) | 3% (1 of 40); 0% (0 of 1) |
+| won streets on which health was lost, tiers 1, 2, 3, corp HQ; health lost a street, won or lost | 8%, 14%, 18%, 73%; 0.4, 3.1, 10.5, 26.6 | 69%, 58%, 25%, -; 17.8, 26.0, 20.1, 28.5 |
+| credits a campaign: earned; at the HQ; on the street; left | 636.0; 359.9; 158.2; 112.2 (81% spent) | 156.4; 115.2; 3.8; 37.3 (76% spent) |
+| repairs, people hired | 4.9, 2.9 | 1.0, 1.5 |
+| crashes, dead ends; replayed the same | 0; 100 of 100 | 0; 40 of 40 |
 
-For the strong bot nothing changed. The simple one no longer wins every tier 3 netrun (14 of 14 before), so difficulty runs backwards less than it did.
+| how campaigns end | strong | simple |
+| --- | --- | --- |
+| HQ gone in a raid of Heat 100, a try had failed before: no | 35 | 4 |
+| won | 26 | 0 |
+| crew gone at the corp HQ | 19 | 0 |
+| HQ gone in a raid of Heat 100, a try had failed before: yes | 8 | 0 |
+| crew gone | 6 | 35 |
+| the raid right after a failed try at the corp HQ | 6 | 1 |
 
-This table is from before the four new bosses; for those see The five bosses. The tables below are those of J2.1, with the 16 enemies of then.
+"A try had failed before" separates two ways to the same end: 35 campaigns never saw the corp HQ, 8 had tried. Taken together with the crew gone there and the raid right after, 33 of 74 lost campaigns were lost by a failed try, 41 before one.
 
-The bot between raids, the careful raid bot, the strong netrun bot.
+### Every number that changed
 
-| what | 40 campaigns, seeds 1-40 |
-| --- | --- |
-| campaigns won | 40 of 40 (100%) |
-| tier 1 netruns | 2.1 a campaign, won 86 of 86 (100%); lost to - |
-| tier 2 netruns | 3.0 a campaign, won 120 of 120 (100%); lost to - |
-| tier 3 netruns | 2.0 a campaign, won 80 of 80 (100%); lost to - |
-| lost sites taken back | 0.0 a campaign, won 0 of 0 |
-| netruns a campaign | 8.2 with the corp HQ (8 to 9); between two raids 2.7 |
-| came to the corp HQ | 40 of 40 (100%) |
-| won there | 40 of 40 (100%) campaigns, 40 of 40 (100%) tries; lost to - |
-| at the first try there | Heat 56.6 (50 to 65), tier 3 won: 2 in 40 campaigns, level of who went 4.5 |
-| won at try | try 1 40 |
-| how campaigns end | won 40 |
-| people lost | raid 1; 0.0 a campaign |
-| raids a campaign | 2.0; somebody stayed behind in 0 |
-| raids of the kind of Heat 25 | 40 played, all burned in 40, 0.0 of 38.0 left, HQ -0.0%, HQ after it 100.0%, raid lines there 3.5 |
-| raids of the kind of Heat 50 | 40 played, all burned in 32, 2.0 of 56.6 left, HQ -2.6%, HQ after it 97.4%, raid lines there 7.3 |
-| levels | 7.2 won a campaign, 7.2 spent; people (also lost ones) ended at level 2: 112, 3: 39, 4: 21, 5: 21, 1: 1 |
-| stickers | 5.0 a campaign: clean 40, first 40, five 40, tier2 40, tier3 40 |
-| stickers cracked after a raid | 0.0 on average, some in 1 of 80 (1%) raids |
-| credits | 345.1 earned, 23.1 spent at the HQ (0.6 repairs, 1.4 recruits), 319.9 never spent |
-| fights a campaign | 55.3 (6.8 a netrun, 2.1 turns a fight) |
-| netrun moves a campaign | 807.0 |
-| a won street of tier 1 brings | 6.8 cards, 3.3 implants, 46.3 credits |
-| a won street of tier 2 brings | 7.3 cards, 3.2 implants, 40.5 credits |
-| a won street of tier 3 brings | 7.7 cards, 3.0 implants, 42.3 credits |
-| netruns won by level of who ran | level 1: 40/40, level 2: 148/148, level 3: 64/64, level 4: 44/44, level 5: 30/30 |
-| netruns won by family | block 1/1, chain 2/2, delay 4/4, disable 4/4, drain 1/1, fire 74/74, haywire 7/7, mark 120/120, pointer 4/4, rewire 14/14, splash 4/4, virus 91/91 |
-| crashes, dead ends | 0; replay the same in 40 of 40, at most 844 ms |
-| time | 35.5 s a campaign, 11.4 s of it the streets, 23.8 s the raids, at most 70 s |
+| number in `growth.js` | from | to | why |
+| --- | --- | --- | --- |
+| `STREET` tier 1: health, damage, energy | 0, 0, 0 | 3, -1, 1 | the easiest tier for a weak player, who takes the hits, without being empty for a strong one |
+| tier 2: health | 0 | 10 | health slows a strong player and does not kill a weak one; with 7 health and 1 damage the simple bot lost 86%, and it still does (74 of 86) |
+| tier 3: health, damage | 0, 0 | 24, 1 | where a strong runner can be lost for the first time |
+| tier 4 (the street before the boss): health, damage | 0, 0 | 22, 2 | who comes there has 60 to 80 cards; without it the street was free |
+| `BOSS` damage | 0 | 4 | the same for all five |
+| `FOE` autoclave: health in percent, damage | - | 860, 4 | each boss about as likely to be beaten by the same runners (see The bosses) |
+| `FOE` bloom | - | 900, 1 | |
+| `FOE` triage | - | 104, -1 | its one pool falls only by TURN AWAY: every percent counts far more than elsewhere |
+| `FOE` informed | - | 1350, 3 | |
+| `FOE` helix | - | 880, 2 | |
+| `FOE` nerve: health | - | -2 | NERVE CENTER won half of its first tier 1 fights with more health |
+| `FOE` transfusion, graft: health, damage | - | -2, -1 | they stopped the simple bot in half of its tier 2 fights |
+| `FOE` pill: health | - | -2 | the same |
+| `WAVE.TROOPERS`, by kind of raid | 0, 0, 0, 0 | 0, 1, 2, 1 | with all upgrades and raid lines raids cost next to nothing (0, 3, 9, 0% of the HQ) |
+| `WAVE.SPECIALS` | 0, 0, 0, 0 | 0, 2, 2, 2 | the same |
+| `WAVE.EVIDENCE` | new | 4, 26, 42, 32 | the same; the finest of the three |
+| `REPAIR`: first price, more each time | 8, 4 | 15, 6 | a whole lost raid of Heat 75 (60%) took 12 repairs, 360 credits; now 576, nearly all a campaign earns |
+| `RECRUITING` | 12, 6 | 40, 25 | a crew can run out, and credits have something to buy |
 
-The same with the simple netrun bot and the quick raid bot, which stand for a weaker player:
+Not changed: levels, Heat, the lines of the raids, what opens a tier or takes an ability off the boss, what a lost raid or netrun costs, staying behind, `PRICE`, starting health, healing, elites, every card, implant, talent, sticker and raid upgrade. No golden fight had to be recorded again: all 97, 80 and 32 are played with the levers at rest and are the same as before.
 
-| what | 12 campaigns, seeds 1-12 |
-| --- | --- |
-| campaigns won | 7 of 12 (58%) |
-| tier 1 netruns | 2.9 a campaign, won 16 of 35 (46%); lost to sepsis 5, firebreak 4, dialysis 3, lifesup 2, contra 1, defib 1, scar 1, sterile 1, surgical 1 |
-| tier 2 netruns | 3.1 a campaign, won 24 of 37 (65%); lost to sepsis 3, contra 2, warden 2, defib 1, dialysis 1, firebreak 1, lifesup 1, purge 1, surgical 1 |
-| tier 3 netruns | 1.2 a campaign, won 14 of 14 (100%); lost to - |
-| lost sites taken back | 0.0 a campaign, won 0 of 0 |
-| netruns a campaign | 7.8 with the corp HQ (3 to 13); between two raids 3.0 |
-| came to the corp HQ | 8 of 12 (67%) |
-| won there | 7 of 8 (88%) campaigns, 7 of 8 (88%) tries; lost to crash on step 5 1 |
-| at the first try there | Heat 72.1 (55 to 97), tier 3 won: 2 in 7, 0 in 1 campaigns, level of who went 3.6 |
-| won at try | try 1 7 |
-| how campaigns end | won 7, nobody left after netrun 4, nobody left after corp HQ 1 |
-| people lost | netrun 32, raid 3, corp HQ 1; 3.0 a campaign |
-| raids a campaign | 1.6; somebody stayed behind in 0 |
-| raids of the kind of Heat 25 | 8 played, all burned in 8, 0.0 of 39.0 left, HQ -0.0%, HQ after it 100.0%, raid lines there 1.9 |
-| raids of the kind of Heat 50 | 8 played, all burned in 3, 13.3 of 59.8 left, HQ -15.3%, HQ after it 84.8%, raid lines there 4.6 |
-| raids of the kind of Heat 75 | 3 played, all burned in 1, 20.3 of 74.0 left, HQ -40.0%, HQ after it 57.3%, raid lines there 1.0 |
-| levels | 4.5 won a campaign, 4.5 spent; people (also lost ones) ended at level 2: 31, 1: 26, 3: 9, 4: 3, 5: 2 |
-| stickers | 3.3 a campaign: clean 8, first 8, five 8, tier2 8, tier3 7 |
-| stickers cracked after a raid | 0.2 on average, some in 4 of 19 (21%) raids |
-| credits | 253.1 earned, 92.3 spent at the HQ (2.3 repairs, 2.3 recruits), 160.8 never spent |
-| fights a campaign | 46.0 (5.9 a netrun, 5.0 turns a fight) |
-| netrun moves a campaign | 978.9 |
-| a won street of tier 1 brings | 6.8 cards, 2.7 implants, 49.0 credits |
-| a won street of tier 2 brings | 7.0 cards, 2.6 implants, 47.9 credits |
-| a won street of tier 3 brings | 6.8 cards, 2.1 implants, 47.6 credits |
-| netruns won by level of who ran | level 1: 14/36, level 2: 28/39, level 3: 11/11, level 4: 5/5, level 5: 3/3 |
-| netruns won by family | block 1/1, chain 1/3, delay 0/2, disable 3/5, drain 0/1, fire 17/22, haywire 2/9, mark 27/31, pointer 1/3, rewire 7/9, splash 1/4, virus 1/4 |
-| crashes, dead ends | 0; replay the same in 12 of 12, at most 1104 ms |
-| time | 15.1 s a campaign, 6.7 s of it the streets, 8.0 s the raids, at most 30 s |
+### Raids, classes, bosses, enemies
 
-What stands out, for the tuning that comes next:
+The raids in those campaigns:
 
-- **A strong player wins every time** and goes to the corp HQ as soon as it opens, at Heat 57, after two raids and two of five tier 3 netruns. The raids of Heat 75 and 100 are hardly ever seen. Nothing pays for staying longer.
-- **Difficulty runs backwards on the streets.** The simple bot wins 46% of tier 1, 65% of tier 2 and all of tier 3: enemies are the same at every tier, while the runner grows. A weaker player loses the whole crew in the first netruns, or wins.
-- **Credits have nothing to buy.** A strong player earns 345 and never spends 320. Repairs are cheap enough to undo a whole lost raid: in a click-through with the netruns won by the test button and no trap ever set, 12 repairs carried the cell to a win with all three raids lost in full.
-- **Raids are easier inside a campaign than alone** (Heat 50: -3% against -14%), because by then there are more upgrades and raid lines than in the raids alone. A loss at Heat 75 or 100 is still heavy.
-- **Levels pile up on one person.** Who goes to the corp HQ has level 4.5, out of 7 levels in a campaign; most others stay at level 2.
+| raid | strong: played, burned to the last | evidence left of | HQ lost | HQ after it | simple: played, burned | HQ lost |
+| --- | --- | --- | --- | --- | --- | --- |
+| Heat 25 | 100, 97% | 0.0 of 43.2 | 0.0% | 100.0% | 30, 83% | 1.0% |
+| Heat 50 | 101, 35% | 14.4 of 82.2 | 11.8% | 88.2% | 19, 11% | 25.3% |
+| Heat 75 | 116, 28% | 30.8 of 116.8 | 31.7% | 64.8% | 8, 0% | 49.5% |
+| Heat 100 and later | 67, 6% | 79.6 of 213.4 | 74.5% | 20.9% | 8, 13% | 66.9% |
+
+Raids alone (`node bal.js raids`), with the upgrades and raid lines somebody has by then. The troopers, trucks and bikes of the game are in, the evidence added by kind of raid is not (the campaign adds it):
+
+| raid | careful bot: left of the evidence, cost | quick bot | plain bot | seconds: careful / quick / plain |
+| --- | --- | --- | --- | --- |
+| Heat 25 (12) | 0.3 of 39.8, -0.3% | 0.3 of 39.8, -0.2% | 2.9 of 39.8, -1.5% | 2.5 / 0.9 / 0.2 |
+| Heat 50 (12) | 16.8 of 59.2, -18.3% | 15.3 of 59.2, -16.4% | 22.2 of 59.2, -22.6% | 4.7 / 1.9 / 0.5 |
+| Heat 75 (12) | 21.7 of 78.3, -38.8% | 22.0 of 78.3, -35.0% | 34.9 of 78.3, -53.8% | 6.6 / 2.9 / 0.5 |
+| Heat 100 (12) | 30.3 of 95.8, -65.4% | 41.6 of 95.8, -85.4% | 53.8 of 95.8, -97.9% | 5.6 / 2.9 / 0.4 |
+
+Who ran (all campaigns; "with 3 levels or more" leaves out the starters sent when nobody else was left):
+
+| class | tier 1 won | tier 2 | tier 3 | tier 3, with 3 levels or more | corp HQ | campaigns won by | simple: tier 1 | tier 2 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| GUNNER | 124 of 124 (100%) | 85 of 96 (89%) | 87 of 120 (73%) | 86 of 92 (93%) | 10 of 46 (22%) | 10 | 15 of 46 (33%) | 0 of 16 (0%) |
+| SAPPER | 134 of 135 (99%) | 98 of 101 (97%) | 96 of 135 (71%) | 96 of 109 (88%) | 8 of 49 (16%) | 8 | 30 of 56 (54%) | 11 of 30 (37%) |
+| HACKER | 151 of 152 (99%) | 110 of 122 (90%) | 110 of 157 (70%) | 107 of 125 (86%) | 6 of 55 (11%) | 6 | 47 of 79 (59%) | 1 of 31 (3%) |
+| FIXER | 44 of 44 (100%) | 17 of 18 (94%) | 10 of 37 (27%) | 10 of 19 (53%) | 2 of 22 (9%) | 2 | 10 of 29 (34%) | 0 of 9 (0%) |
+
+The bosses:
+
+| boss | campaigns won, strong | fights at the boss won | turns | campaigns won, simple |
+| --- | --- | --- | --- | --- |
+| AUTOCLAVE | 10% (2 of 20) | 40% (2 of 5) | 8.8 | 0 of 8 |
+| THE BLOOM | 20% (4 of 20) | 21% (4 of 19) | 6.5 | 0 of 8 |
+| TRIAGE | 30% (6 of 20) | 46% (6 of 13) | 36.7 | 0 of 8 |
+| INFORMED CONSENT | 25% (5 of 20) | 45% (5 of 11) | 8.2 | 0 of 8 |
+| HELIX | 45% (9 of 20) | 50% (9 of 18) | 5.3 | 0 of 8 |
+
+Which boss somebody gets decides less than this table looks like: 20 campaigns each, and only 7 to 15 of them came to the corp HQ. From the same 24 starts, each a runner of strength 8 and more with all five abilities off, with the street before the boss: AUTOCLAVE 12 won, THE BLOOM 14, TRIAGE 15, INFORMED CONSENT 13, HELIX 12 (50 to 63%). HACKER is strong against TRIAGE (7 of 7) and weak against THE BLOOM (1 of 7).
+
+Every enemy on the street, "lost of fights, health lost a fight", most dangerous for the strong bot first:
+
+| enemy | strong: fights lost, health lost a fight: tier 1 | tier 2 | tier 3 | simple: tier 1 | tier 2 |
+| --- | --- | --- | --- | --- | --- |
+| CULTURE DISH | - | - | 29 of 171, 5.3 | - | - |
+| CENTRIFUGE | - | - | 26 of 169, 4.7 | - | - |
+| CLINICAL TRIAL | - | - | 23 of 174, 4.0 | - | - |
+| CODE BLUE | - | - | 22 of 171, 4.0 | - | - |
+| BILLING ENGINE | - | - | 20 of 175, 3.5 | - | - |
+| BLOOD BANK | - | - | 18 of 164, 3.6 | - | - |
+| GENE VAULT | 0 of 53, 0.1 | 2 of 34, 1.9 | 1 of 32, 2.3 | 2 of 8, 7.5 | 2 of 3, 18.0 |
+| NERVE CENTER | 0 of 148, 0.0 | 7 of 93, 2.2 | 1 of 86, 1.0 | 2 of 27, 1.6 | 0 of 2, 0.0 |
+| SCAR TISSUE | 0 of 131, 0.0 | 6 of 104, 2.1 | 1 of 88, 0.5 | 3 of 20, 5.5 | 5 of 6, 22.5 |
+| STERILE FIELD | 2 of 59, 1.0 | 0 of 22, 0.2 | 0 of 45, 0.0 | 2 of 15, 1.8 | 0 of 2, 3.0 |
+| PURGE WARD | 0 of 8, 0.0 | 1 of 153, 0.5 | 1 of 5, 6.0 | 0 of 3, 0.0 | 13 of 29, 14.5 |
+| PILL DISPENSER | 0 of 5, 0.0 | 2 of 161, 0.4 | 0 of 2, 0.0 | 0 of 1, 0.0 | 15 of 30, 14.2 |
+| LIFE SUPPORT | 0 of 133, 0.0 | 2 of 101, 0.7 | 1 of 96, 0.5 | 6 of 29, 5.5 | 1 of 3, 10.7 |
+| QUARANTINE WARDEN | 0 of 126, 0.0 | 1 of 103, 0.4 | 2 of 104, 0.5 | 0 of 26, 0.3 | 2 of 3, 18.7 |
+| ISOLATION UNIT | 0 of 42, 0.0 | 1 of 43, 0.7 | 0 of 32, 0.0 | 2 of 11, 4.5 | 0 of 2, 0.0 |
+| DEFIB BANK | 0 of 48, 0.1 | 1 of 25, 1.3 | 0 of 46, 0.3 | 4 of 17, 5.7 | 1 of 3, 11.3 |
+| CONSENT DESK | 0 of 42, 0.0 | 1 of 49, 0.5 | 0 of 29, 0.1 | 2 of 16, 3.4 | 1 of 3, 9.0 |
+| ISOLATION DOOR | 0 of 2, 0.0 | 1 of 149, 0.2 | 0 of 5, 0.0 | 0 of 3, 0.0 | 12 of 33, 11.0 |
+| PREVENTATIVE CARE | 0 of 3, 0.0 | 1 of 155, 0.2 | 0 of 5, 0.0 | 0 of 3, 0.0 | 3 of 25, 3.5 |
+| INTAKE DAEMON | 0 of 221, 0.0 | 0 of 4, 0.0 | 1 of 5, 6.0 | 14 of 114, 5.8 | - |
+| CRASH CART | 0 of 134, 0.0 | 1 of 109, 1.0 | 0 of 95, 0.2 | 1 of 23, 2.7 | 0 of 4, 5.5 |
+| RAPID RESPONSE | 0 of 149, 0.0 | 0 of 90, 0.0 | 0 of 103, 0.1 | 0 of 19, 0.0 | 0 of 3, 0.7 |
+| SURGICAL SUITE | 0 of 58, 0.0 | 0 of 30, 0.2 | 0 of 33, 0.0 | 0 of 10, 0.0 | - |
+| SEPSIS CLUSTER | 0 of 221, 0.1 | 0 of 3, 2.0 | 0 of 4, 0.0 | 26 of 114, 8.0 | - |
+| NIGHT SHIFT | 0 of 229, 0.0 | 0 of 4, 0.0 | 0 of 2, 0.0 | 0 of 114, 0.0 | - |
+| IRON LUNG | 0 of 141, 0.0 | 0 of 91, 0.0 | 0 of 97, 0.1 | 0 of 24, 0.0 | 0 of 5, 0.0 |
+| WAITING ROOM | 0 of 221, 0.0 | 0 of 6, 0.0 | 0 of 3, 0.0 | 2 of 106, 1.1 | - |
+| GRAFT LAB | 0 of 1, 0.0 | 0 of 157, 0.0 | 0 of 6, 0.0 | 0 of 1, 0.0 | 5 of 28, 6.0 |
+| CONTRAINDICATION | 0 of 147, 0.0 | 0 of 84, 0.2 | 0 of 93, 0.1 | 0 of 22, 0.5 | 3 of 5, 15.8 |
+| DIALYSIS LOOP | 0 of 56, 0.1 | 0 of 26, 0.2 | 0 of 33, 0.1 | 3 of 17, 5.2 | - |
+| TRANSFUSION LINE | 0 of 4, 0.0 | 0 of 158, 0.0 | 0 of 3, 0.0 | 0 of 4, 0.0 | 11 of 29, 10.9 |
+| SEDATION WARD | 0 of 132, 0.0 | 0 of 105, 0.0 | 0 of 94, 0.0 | 3 of 19, 4.1 | 0 of 3, 0.0 |
+| CULTURE TANK | 0 of 44, 0.0 | 0 of 46, 0.2 | 0 of 27, 0.0 | 2 of 14, 2.9 | 0 of 2, 5.0 |
+| OVERFLOW WARD | 0 of 53, 0.0 | 0 of 40, 0.0 | 0 of 27, 0.1 | 0 of 11, 0.0 | 0 of 1, 0.0 |
+| SPECIMEN BELT | 0 of 226, 0.0 | 0 of 3, 0.7 | - | 0 of 112, 0.2 | - |
+| FIREBREAK | 0 of 230, 0.4 | 0 of 8, 0.0 | 0 of 1, 0.0 | 34 of 121, 9.5 | - |
+
+### When to go to the corp HQ, and other plans
+
+None of these lines is from the final numbers: they come from tuning rounds, on tuning seeds. Added up, 3 won 17 of 60, 4 won 32 of 92, 5 won 28 of 92: no difference between them that chance would not make. After 2 was never tried, after 0 the bot cannot go in a way that says anything. The same seeds for each line; the numbers of the round stand beside it because they moved a little between rounds.
+
+| plan | won | round |
+| --- | --- | --- |
+| corp HQ after 1 tier 3 win | 0 of 24 | w1 |
+| after 5 | 2 of 24 | w1, the same seeds (a bad stretch) |
+| after 3, 4, 5 | 7, 11, 11 of 32 | s1 |
+| after 3, 4, 5 | 10, 13, 10 of 28 | j1, easier bosses |
+| after 4, 5 | 8, 7 of 32 | q1 |
+| one netrun more in tier 1 before tier 2 | 9 of 40, against 9 of 40 | t1 |
+| one person brought on instead of two | 7 of 24, against 10 of 24 | f1 |
+
+The test campaigns were played with 5 only, so "best plan" means the one the bot uses, not one shown to be best. The bot follows: corp HQ after 5, whoever gains most for the risk runs, everybody to level 2 and then the strongest, repair whenever there are credits. The other plans (`who=best`, `who=home`, `levels=spread`, `levels=stack`, `repair=late`) are built in and **were not compared** with the final numbers.
+
+### What the win rate hangs on
+
+Two numbers matter most: the health of the bosses, and how hard tier 3 is for whoever goes there first. Measured by playing recorded starts again (24 strong starts against every boss, 96 tier 3 streets), not whole campaigns:
+
+| number | lower | now | higher |
+| --- | --- | --- | --- |
+| health of all bosses, 25% less / more: tries won | 73% (88 of 120) | 55% (66 of 120) | 28% (33 of 120) |
+| tier 3 health 16 / 24 / 32: won by strength 6 to 11 | 42 of 43 | 40 of 43 | 33 of 43 |
+| tier 3 damage 0 / 1 / 2: the same | 43 of 43 | 40 of 43 | 33 of 43 |
+
+Strength is 0.8 a level, 0.25 an implant and 0.07 a card more than at the start. Below 4 nobody but one ever won tier 3, from 12 on nobody lost it, at any of these numbers. Three in five campaigns come to the corp HQ and nearly all wins are first tries, so 10% more or less boss health should move the campaigns won by roughly 4 to 5 points (worked out from these, not played). Whole campaigns of 40 on the same seeds went from 20% to 28% with tier 3 health 26 to 24, tier 1 and 2 one lower and the bosses 2 to 5% stronger: the first tier 3 netrun counts as much as the boss. Both come from few games; the chance error of 40 campaigns is about 14 points, of 100 about 9.
+
+### Six campaigns
+
+Six of the test campaigns, told by `node D:/rc_tmp/j24/story.js <seed>` from the bot's moves.
+
+**Won**
+- **5022, TRIAGE.** WIRE (SAPPER) runs everything: 2 netruns in tier 1, 3 in tier 2, 5 in tier 3, never a health point missing at the end of one. Two people hired at Heat 14 and 30 for later. Raids at Heat 30, 58 and 78 cost 0, 8 and 0% of the HQ. Corp HQ at Heat 88 with level 5, 69 cards and 31 implants, all five abilities off: won with 24 of 30 health.
+- **5024, HELIX.** RELAY (FIXER), 2, 3 and 5 netruns, some of them without Heat. Two raids, both burned to the last. Corp HQ at Heat 70 with 92 cards and 29 implants: won without losing health. The spare people never ran.
+- **5057, TRIAGE, at the second try.** MOTH (SAPPER) wins 9 netruns; the raid at Heat 75 takes 60% of the HQ and a person, and 7 repairs and a new SAPPER take 257 credits. At Heat 95 MOTH falls at TRIAGE. FLINT makes one more tier 1 netrun, then SALT (SAPPER, level 4, 17 cards, 4 implants) goes at Heat 107 and wins with 4 health left.
+
+**Lost**
+- **5021, HQ gone at Heat 100.** KITE (GUNNER) wins 8 netruns and never loses health. The raid at Heat 82 leaves 56 evidence: 60% of the HQ and KITE, who was in it. 8 repairs bring the HQ back to 80%, 285 credits are gone. SALT, level 2 with the starter deck, falls in tier 3 at the first fight; the raid at Heat 100 takes the rest.
+- **5042, crew gone.** SALT (GUNNER) falls in tier 2 at GENE VAULT, the second netrun there. Two more people with starter decks fall at the same site; NULL wins it and the next one and is lost in the raid at Heat 54. Nobody else is strong: three fall at the first fight of tier 3, the last at Heat 74, with 90% of the HQ standing.
+- **5020, crew gone at the corp HQ.** FLINT (SAPPER) wins 10 netruns, three raids cost nothing. At Heat 102, with all five off, FLINT falls at AUTOCLAVE. DRIFT (27 cards) falls on the way there, then seven more with starter decks, one after the other, without a raid in between because every district is held.
+
+### What is left
+
+- **HQ gone at Heat 100 is more than half of the losses** (43 of 74). It is where a campaign ends that was lost before: 35 of the 43 never came to the corp HQ, because the strongest runner was gone and nobody else is strong enough. Of the 40 campaigns that never came there the strongest fell in tier 3 in 23, in tier 2 in 3, and in 14 not in a netrun (mostly lost in a raid). The 33% lost in tier 3 is mostly what follows: 118 of the 146 were runners below strength 4, sent because nobody better was left; only 18 were of strength 8 or more. A starter deck never won tier 3 (0 of 92), and a city has only about seven netruns of tier 1 and 2 to bring somebody else on. That is a matter of the rules (one level a netrun, a lost runner is lost with everything), not of a number here.
+- **Tier 1 cannot be right for both bots.** What costs the strong one 2 to 5% there loses the simple one more than half. The easier side was taken.
+- **Tier 2 is a cliff for a weak player** (86% lost): the deck of one or two streets is not enough for it.
+- **Health is hardly touched on a won street** by the strong bot: a fight is either won clean or lost. More damage does not change that, it only loses the weak ones sooner.
+- **With every district held the corp HQ can be tried again and again without a raid,** because they find no way to come (known since J2.1). 18 campaigns ended with three tries or more by people with hardly a chance; it costs people and nothing else. A rule to decide on, not a number.
 
 ## The netrun bots
 
@@ -310,7 +404,7 @@ What the plan left open or could not be done as written.
 14. **A netrun on offer may bring a recruit:** one chance in two with a free place. It is the same person you could hire at the HQ.
 15. **CELL DISCIPLINE and DEEP BENCH** give a level bound to that person.
 16. **Repair and recruit** have no limit but credits. Each use makes the next one dearer for the rest of the campaign.
-17. **Enemy damage has a lever** by tier (`damage` in `STREET`, 0 everywhere): so much more for every hit of a corp ATTACK. Wheel, forecast and bots use the changed number. The others are health, energy, an earlier speed-up, starting health, healing, and the chance of an elite.
+17. **Enemy damage has a lever** by tier (`damage` in `STREET`): so much more for every hit of a corp ATTACK. Wheel, forecast and bots use the changed number. The others are health, energy, an earlier speed-up, starting health, healing, and the chance of an elite.
 18. **Kept from J2.0:** streets have no upgraded cards; offers are not limited to a class; credits are safe only from a SERVER RACK on; an implant without a price costs 16; a rack on the way holds an elite; the corp HQ is the same street at every try and never gets stronger; health carries over a street (27 to 33 by class); undo stops at any draw or die; "Win this netrun" (a test button) gives 7 cards, 3 implants and 50 credits.
 
 J2.2, the new enemies:
@@ -343,3 +437,12 @@ J2.3, the bosses. Where a rule is not the one of `HQ_BOSSES.md`, the reason is g
 41. **HELIX, rewriting:** its own misfits first; with none to mend, a letter of one of your fitting pairs. It fails if one end has changed hands by then. Double damage is settled at each hit, so breaking its last pair counts at once.
 42. **HELIX, needles:** one more at phase 2 and then every second turn (every turn with FAST SPLICING), three at most.
 43. **Boss cards** are in the deck for that fight only; they are never offered or kept.
+
+J2.4, the balance:
+
+44. **The boss has numbers of its own** (`BOSS` and its entry in `FOE`). The tier 4 numbers are for the street before it only: added to TRIAGE's one pool they made it unbeatable.
+45. **Single enemies have their own numbers** (`FOE`), on top of those of the tier: four a little easier (NERVE CENTER, TRANSFUSION LINE, GRAFT LAB, PILL DISPENSER), the five bosses each as hard as the others.
+46. **Evidence by kind of raid** (`WAVE.EVIDENCE`) is new beside troopers and trucks. The map's forecast has it in.
+47. **Tier 1 hits 1 less and gives 1 more energy in the first turn of a fight,** but its wedges have 3 more health: a weak player takes the hits, a strong one blocks them. So the first netruns are the easiest for the one and still not free for the other.
+48. **Nothing about the player changes any of it.** All numbers go by tier, kind of raid, or name of the enemy.
+49. **The corp HQ stands first in the list of netruns** as soon as it is open. The list scrolls by itself; the button under it stays free.
