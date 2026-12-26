@@ -177,6 +177,30 @@ Everything here is measured with bots. The rules stayed as they were; only numbe
 | health lost in most won tier 2 and 3 streets | most | hardly any | see the table | missed |
 | no street enemy wins over a third of its fights | - | - | at most 17% in tier 3 | met |
 
+### Measured again after J2.5: 36%, too easy, numbers left as they are
+
+Strong pair, new seeds each time, no crash, every campaign replayed the same. "Kinds" are the four raid kinds in order of Heat.
+
+| what | J2.4 numbers, 6001-6100 | tier 3 health 26, 6101-6200 | bosses up, whole step, 6201-6260 | bosses up, half step, 6301-6340 (39: one cut by the time limit) |
+| --- | --- | --- | --- | --- |
+| won | 36 of 100 (6001-6060: 21 of 60) | 36 of 100 | 8 of 60 (13%) | 18 of 39 (46%) |
+| netruns: won ones, all | 12.3, 14.3 | 12.0, 13.9 | 12.0, 13.7 | 12.3, 13.6 |
+| raids: won ones, all | 3.1, 4.8 | 3.1, 4.6 | 3.1, 4.6 | 3.2, 4.2 |
+| lost, tier 1 | 0 of 329 | 1 of 321 | 2 of 201 | 0 of 132 |
+| lost, tier 2 | 23 of 344 (7%) | 14 of 322 (4%) | 27 of 213 (13%) | 7 of 128 (5%) |
+| lost, tier 3 | 87 of 448 (19%) | 96 of 461 (21%) | 73 of 244 (30%) | 35 of 181 (19%) |
+| corp HQ tries lost | 107 of 143 | 97 of 133 | 44 of 52 | 27 of 45 |
+| campaigns that came to the corp HQ | 69 | 67 | 34 | 28 |
+| HQ lost a raid, by kind | 0.3, 10.9, 26.1, 60.4% | 0.2, 10.9, 29.8, 64.9% | 0.2, 12.9, 35.0, 65.4% | 0.1, 12.7, 33.4, 69.3% |
+| lost by: HQ gone, nobody left | 57, 7 | 54, 10 | 41, 11 | 17, 4 |
+| won: BLOOM, TRIAGE, INFORMED, HELIX, AUTOCLAVE | 7, 8, 4, 9, 8 of 20 each | 9, 7, 6, 8, 6 of 20 each | 3, 2, 2, 1, 0 of 12 each | 6 of 8, 3 of 8, 1 of 7, 5 of 8, 3 of 8 |
+
+Boss health in percent: whole step autoclave 950, bloom 1120, triage 132, informed 1700, helix 980; half step 905, 1010, 118, 1520, 930.
+
+- The win rate is above the target of 20 to 30%. J2.4 measured 26 of 100 with the same numbers before the corp HQ, so some of the difference may be chance; together that is 62 of 200 (31%), but the failed-try raids of J2.5 are only in the second hundred.
+- No step tried is good enough to keep. Tier 3 health did nothing. The whole boss step went under the target. The half step came out above the unchanged numbers, which harder bosses cannot cause: blocks of 40 to 60 campaigns on different seeds differ by more than these steps do.
+- The next measurement should therefore play the same seeds under both numbers (6001-6100 again with the half and the whole step), not new seeds each time.
+
 ### The same campaigns, a strong and a weak player
 
 100 campaigns on seeds 5001-5100, which were not used for anything else and were played once. The simple bot stands for a weaker player.
