@@ -1,4 +1,4 @@
-// What a campaign grows by (J2.6): every number and every line of the netrun tiers, Heat, levels, raid lines, stickers and the HQ, in one table. No rules here: joined.js and raid_rules.js read it.
+// What a campaign grows by (J2.7): every number and every line of the netrun tiers, Heat, levels, raid lines, stickers and the HQ, in one table. No rules here: joined.js and raid_rules.js read it.
 'use strict';
 (function (root) {
   const G = {
@@ -18,68 +18,79 @@
     // ---- levels ----
     MAX_LEVEL: 5, OFFERS: 3, MINORS: 2, LEVELS_WON: 1,
     // ---- raid lines: their numbers ----
-    LINE: { CQB: 1, SHRAPNEL: 2, W_WRECK: 1, RANGEFINDER: 2, W_DEADSHOT: 1, VETHANDS: 1, SWARMTAC: 1, STATIC: 2, W_GHOST: 1, W_FOREMAN: 2, OVERSEER: 1, HAGGLE: 3, QUICK: 1, SCOPE: 1, COMBO: 1, EXEC: 1, OVERRIDE: 1, PIERCE: 1, AP: 2, RESON: 1, RESON_US: 3, FORT: 1, HEAD: 3, HOLSTER: 1, PACK: 1, TRAINER: 1, MENDER: 2, BANK: 4 },
+    LINE: { CQB: 8, SHRAPNEL: 8, SHRAPNEL_GIFT: 2, W_WRECK: 5, RANGEFINDER: 1, RANGE_LONG: 5, W_DEADSHOT: 8, VETHANDS: 5, SWARMTAC: 5, STATIC: 9, W_GHOST: 3, W_FOREMAN: 6, OVERSEER: 4, HAGGLE: 25, QUICK: 1, SCOPE: 1, SCOPE_GIFT: 4, COMBO: 4, EXEC: 8, OVERRIDE: 8, PIERCE: 1, PIERCE_LONG: 7, AP: 12, RESON: 8, RESON_US: 3, FORT: 5, HEAD: 30, HOLSTER: 3, PACK: 1, TRAINER: 1, TRAINER_WALL: 1, PACK_PLAY: 1, MENDER: 10, BANK: 25 },
+    /** For measurements only: talents that do nothing on the street, or nothing in a raid. 'all', or a list of them; null in the game. */
+    MUTE: { street: null, raid: null },
+    // ---- what talents do on the street that the engine does not know (J2.7) ----
+    /** TRAINER: levels more for everybody who helps; MENDER: health after every fight won, on the street's finer scale (27 to 33); BANK: credits after every fight won; SIG: more copies of the card when the signature is the one somebody has already. */
+    ON_STREET: { TRAINER: 1, MENDER: 4, BANK: 3, SIG: 1 },
+    // ---- what minors do in a raid (J2.7): a few small effects, by kind; several of a kind add up ----
+    SMALL: { JAM: { n: 5, name: 'JAM', say: n => 'JAM holds ' + n + (n === 1 ? ' step' : ' steps') + ' longer here.' }, FOAM: { n: 5, name: 'FOAM', say: n => 'FOAM holds ' + n + (n === 1 ? ' step' : ' steps') + ' longer here.' }, FIRE: { n: 6, name: 'CAR FIRE', say: n => 'CAR FIRE burns ' + n + (n === 1 ? ' step' : ' steps') + ' longer here.' }, DARK: { n: 5, name: 'BLACKOUT', say: n => 'BLACKOUT lasts ' + n + (n === 1 ? ' step' : ' steps') + ' longer here.' }, TRUCK: { n: 3, name: 'TRUCK', say: n => 'A truck needs ' + n + (n === 1 ? ' step' : ' steps') + ' longer for a roadblock here.' }, DMZ: { n: 3, name: 'DMZ', say: n => n + ' more ' + (n === 1 ? 'piece' : 'pieces') + ' may go in the DMZ here.' } },
+    /** Which of them each minor has: the one that is most like what it does on the street. */
+    MINOR_RAID: { SHOT: 'JAM', W_TRACER: 'JAM', SIGNAL: 'JAM', W_SPIKE: 'FOAM', W_EDGE: 'FOAM', STEADY: 'FOAM', DEEP: 'FOAM', W_ACID: 'FIRE', W_FUSE: 'FIRE', REDLINE: 'FIRE', SHORTF: 'FIRE', STAR: 'DARK', SKEET: 'DARK', DMG: 'DARK', W_PATCH: 'TRUCK', W_SANDBAG: 'TRUCK', TANK: 'TRUCK', REACH: 'DMZ', W_RIG: 'TRUCK', FRESH: 'DARK', FAR: 'JAM', RETOOL: 'FIRE', W_RELAY: 'DMZ', W_TRIGGER: 'DMZ', W_TILL: 'DMZ' },
     // ---- the site lock and the help at the runner's back (J2.6) ----
-    /** Heat for pulling somebody out of the site they are locked at. */
-    PULL_OUT: 8,
-    /** What somebody who does not run does for the runner, by class and level 1 to 5: GUNNER damage, SAPPER a charge, HACKER JAM, FIXER block. TIMES: how often in a fight, by level. */
-    HELP: { GUNNER: [4, 8, 12, 15, 18], SAPPER: [6, 11, 17, 21, 25], HACKER: [2, 3, 3, 4, 4], FIXER: [4, 9, 14, 18, 22], TIMES: [1, 2, 2, 2, 2] },
+    /** Heat for pulling somebody out of the site they are locked at: the first time after a raid, the second, every later one. */
+    PULL_OUT: [16, 24, 32],
+    /** What somebody who does not run does for the runner, by class and level 1 to 5: GUNNER damage, SAPPER a charge, HACKER JAM, FIXER block. TIMES: how often in a fight, by level; WIDE: from the level with a 1 on it also does it to the next wedge of the same side to the left and to the right. */
+    HELP: { GUNNER: [4, 10, 16, 22, 28], SAPPER: [6, 13, 21, 28, 35], HACKER: [2, 4, 5, 6, 7], FIXER: [4, 11, 19, 27, 35], TIMES: [1, 2, 2, 2, 2], WIDE: { HACKER: [0, 0, 1, 1, 1], FIXER: [0, 0, 0, 1, 1] } },
     // ---- the HQ between raids ----
     /** [price, more each time]; health one repair gives; health of the HQ behind each wedge of /root. */
     REPAIR: [15, 6], RECRUITING: [40, 25], HEAL: 5, WEDGES: 5, STICKERS: 3,
     /** The sticker numbers. */
     STICK: { OPEN: 1, BUDGET: 2, HARDLINE: 0.5, SAFEHOUSE: 5, ENTRENCH: 1 },
-    // ---- balance levers, tuned in J2.4 (README, Balance); NEUTRAL below puts them all to rest ----
+    // ---- balance levers, tuned in J2.4 and again in J2.7 (README, Balance); NEUTRAL below puts them all to rest ----
     /**
      * By tier of a netrun, 4 is the corp HQ. health: more health for every corp wedge; damage: more damage for every attack of the enemy; energy: more energy for you in the first turn of each fight; faster: turns the enemy speeds up earlier;
      * start: share of their health somebody starts the street with; heal: more health from everything that heals on the way; elite: the chance of an elite, in percent, null = as the street has it.
      */
-    STREET: { 1: { health: 3, damage: -1, energy: 1, faster: 0, start: 1, heal: 0, elite: null }, 2: { health: 10, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 3: { health: 14, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 4: { health: 8, damage: 1, energy: 0, faster: 0, start: 1, heal: 0, elite: null } },
+    STREET: { 1: { health: 3, damage: -1, energy: 1, faster: 0, start: 1, heal: 0, elite: null }, 2: { health: 14, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 3: { health: 22, damage: 1, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 4: { health: 23, damage: 1, energy: 0, faster: 0, start: 1, heal: 0, elite: null } },
     /** The boss of the corp HQ, all five alike: percent more health for everything of it, damage: more for each of its hits and for what its rule does. The numbers of tier 4 above are for the street before it only. */
-    BOSS: { health: 0, damage: 2 },
+    BOSS: { health: 0, damage: 1 },
     /** Single enemies, on top of the two above: {enemy: {health, damage, faster}}; for a boss health is percent, as above. */
-    FOE: { autoclave: { health: 172, damage: 1 }, bloom: { health: 180, damage: 0 }, triage: { health: 21, damage: -1, hit: 11, rush: 4, mass: 4 }, informed: { health: 270, damage: 1 }, helix: { health: 176, damage: 0 }, nerve: { health: -2 }, transfusion: { health: -2, damage: -1 }, graft: { health: -2, damage: -1 }, pill: { health: -2 } },
+    FOE: { autoclave: { health: 330, damage: 3 }, bloom: { health: 660, damage: 0 }, triage: { health: 82, damage: 1, hit: 11, rush: 4, mass: 4 }, informed: { health: 480, damage: 0 }, helix: { health: 510, damage: 0 }, nerve: { health: -2 }, transfusion: { health: -2, damage: -1 }, graft: { health: -2, damage: -1 }, pill: { health: -2 } },
     /** By kind of raid, first to last: troopers more in every group, trucks and bikes more, evidence more. PRICE: on everything credits buy, on the street and at the HQ. */
-    WAVE: { TROOPERS: [0, 1, 2, 1], SPECIALS: [0, 2, 2, 2], EVIDENCE: [4, 26, 42, 32] }, PRICE: 1
+    WAVE: { TROOPERS: [0, 2, 3, 2], SPECIALS: [0, 2, 2, 2], EVIDENCE: [16, 62, 68, 4] }, PRICE: 1
   };
   /** Changes numbers for a measurement or a test: {'STREET.1.health': 2, 'WAVE.EVIDENCE': [0, 4, 0, 0]}. Before a campaign begins, never in the game. */
   G.set = o => { Object.keys(o || {}).forEach(k => { const l = k.split('.'), z = l.pop(); let at = G; l.forEach(x => { at = at[x] = at[x] || {}; }); at[z] = o[k] && typeof o[k] === 'object' ? JSON.parse(JSON.stringify(o[k])) : o[k]; }); return G; };
+  /** Whether talent k is switched off there for a measurement. */
+  G.muted = (where, k) => { const m = G.MUTE[where]; return !!m && (m === 'all' || m.includes(k)); };
   const PLAIN = { health: 0, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null };
   /** Every balance lever at rest: the raids are then those of Slow Burn 13 and the fights those of the four-wedge page. For G.set in the tests. */
   G.TRIAGE = { hit: 5, trickle: 1, rush: 3, mass: 2 }; // TRIAGE with the levers at rest: what one TURN AWAY takes, patients a turn in phase 1, in a wave of phase 2, a turn in phase 3 (FOE.triage has the ones in play)
   const FLAT = v => [v, v, v, v, v];
-  G.NEUTRAL = { HELP: { GUNNER: FLAT(4), SAPPER: FLAT(6), HACKER: FLAT(2), FIXER: FLAT(4), TIMES: FLAT(1) }, STREET: { 1: PLAIN, 2: PLAIN, 3: PLAIN, 4: PLAIN }, BOSS: { health: 0, damage: 0 }, FOE: {}, WAVE: { TROOPERS: [0, 0, 0, 0], SPECIALS: [0, 0, 0, 0], EVIDENCE: [0, 0, 0, 0] }, PRICE: 1 };
+  G.NEUTRAL = { HELP: { GUNNER: FLAT(4), SAPPER: FLAT(6), HACKER: FLAT(2), FIXER: FLAT(4), TIMES: FLAT(1), WIDE: {} }, STREET: { 1: PLAIN, 2: PLAIN, 3: PLAIN, 4: PLAIN }, BOSS: { health: 0, damage: 0 }, FOE: {}, WAVE: { TROOPERS: [0, 0, 0, 0], SPECIALS: [0, 0, 0, 0], EVIDENCE: [0, 0, 0, 0] }, PRICE: 1 };
   const L = G.LINE, steps = n => n + (n === 1 ? ' step' : ' steps'), blocks = n => n + (n === 1 ? ' block' : ' blocks');
   /** The signatures and majors in a raid. at: 'area' (only where its owner is posted, and in the DMZ beside it) or 'cell' (everywhere, as long as its owner is in the crew). gift: an extra piece that goes only there. */
   G.LINES_OF = {
-    CQB: { name: 'CLOSE QUARTERS', cls: 'SAPPER', at: 'area', say: 'While they walk, roadblocks may go up right at them here, and hold whoever stands beside them ' + steps(L.CQB) + '.' },
-    SHRAPNEL: { name: 'SHRAPNEL', cls: 'SAPPER', at: 'area', say: 'CAR FIRE burns ' + steps(L.SHRAPNEL) + ' longer here.' },
-    W_WRECK: { name: 'WRECKER', cls: 'SAPPER', at: 'area', gift: 'WALL', say: L.W_WRECK + ' more roadblock from the start, only here.' },
-    RANGEFINDER: { name: 'RANGE FINDER', cls: 'GUNNER', at: 'area', say: 'A roadblock that stands here moves ' + blocks(L.RANGEFINDER) + ' further.' },
+    CQB: { name: 'CLOSE QUARTERS', cls: 'SAPPER', at: 'area', say: 'While they walk ' + L.QUICK + ' more roadblock a round may go up here, right at them too. Whoever stands beside one is held ' + steps(L.CQB) + '.' },
+    SHRAPNEL: { name: 'SHRAPNEL', cls: 'SAPPER', at: 'area', gift: 'FIRE', say: L.SHRAPNEL_GIFT + ' more CAR FIRE, only here; and CAR FIRE burns ' + steps(L.SHRAPNEL) + ' longer here.' },
+    W_WRECK: { name: 'WRECKER', cls: 'SAPPER', at: 'area', gift: 'WALL', say: L.W_WRECK + ' more roadblocks, only here.' },
+    RANGEFINDER: { name: 'RANGE FINDER', cls: 'GUNNER', at: 'area', say: 'JAM reaches ' + blocks(L.RANGEFINDER) + ' further here and holds ' + steps(L.RANGE_LONG) + ' longer.' },
     W_DEADSHOT: { name: 'DEADSHOT', cls: 'GUNNER', at: 'area', say: 'JAM holds ' + steps(L.W_DEADSHOT) + ' longer here.' },
     VETHANDS: { name: 'VETERAN HANDS', cls: 'GUNNER', at: 'area', gift: 'JAM', say: L.VETHANDS + ' more JAM, only here.' },
     SWARMTAC: { name: 'SWARM TACTICS', cls: 'HACKER', at: 'area', say: 'FALSE ORDERS send them ' + blocks(L.SWARMTAC) + ' further here.' },
     STATIC: { name: 'STATIC BURST', cls: 'HACKER', at: 'area', say: 'BLACKOUT lasts ' + steps(L.STATIC) + ' longer here.' },
-    W_GHOST: { name: 'GHOST', cls: 'HACKER', at: 'area', say: L.W_GHOST + ' more piece may go in the DMZ here.' },
+    W_GHOST: { name: 'GHOST', cls: 'HACKER', at: 'area', say: L.W_GHOST + ' more pieces may go in the DMZ here.' },
     W_FOREMAN: { name: 'FOREMAN', cls: 'FIXER', at: 'area', say: 'A truck needs ' + steps(L.W_FOREMAN) + ' longer for a roadblock here.' },
-    OVERSEER: { name: 'OVERSEER', cls: 'FIXER', at: 'area', gift: 'COPY', say: L.OVERSEER + ' more copied trap, only here.' },
+    OVERSEER: { name: 'OVERSEER', cls: 'FIXER', at: 'area', gift: 'COPY', say: L.OVERSEER + ' more copied traps, only here.' },
     HAGGLE: { name: 'HAGGLER', cls: 'FIXER', at: 'cell', say: L.HAGGLE + ' credits after each raid.' },
-    QUICK: { name: 'QUICK DRAW', at: 'area', say: L.QUICK + ' more held roadblock a round may go up here while they walk.' },
-    SCOPE: { name: 'LONG SHOT', at: 'area', say: L.SCOPE + ' more held trap a round may go up here while they walk.' },
-    COMBO: { name: 'CHAIN RUNNER', at: 'area', say: 'Whenever a combo takes a unit out here, ' + L.COMBO + ' roadblock comes back to your hand.' },
+    QUICK: { name: 'QUICK DRAW', at: 'area', gift: 'WALL', say: L.QUICK + ' more roadblock, only here; and ' + L.QUICK + ' more a round may go up here while they walk.' },
+    SCOPE: { name: 'LONG SHOT', at: 'area', gift: 'FOAM', say: L.SCOPE_GIFT + ' more FOAM, only here; and ' + L.SCOPE + ' more trap a round may go up here while they walk.' },
+    COMBO: { name: 'CHAIN RUNNER', at: 'area', say: 'The first named combo here in each round brings ' + L.COMBO + ' roadblocks back to your hand.' },
     EXEC: { name: 'EXECUTIONER', at: 'area', say: 'What the named combos hold here is held ' + steps(L.EXEC) + ' longer.' },
     OVERRIDE: { name: 'OVERRIDE', at: 'area', say: 'When a BLACKOUT ends, whoever stands in it here is held ' + steps(L.OVERRIDE) + '.' },
-    PIERCE: { name: 'OVERPENETRATION', at: 'area', say: 'The first FOAM of a raid reaches ' + blocks(L.PIERCE) + ' further, if it goes off here.' },
+    PIERCE: { name: 'OVERPENETRATION', at: 'area', say: 'FOAM reaches ' + blocks(L.PIERCE) + ' further here and holds ' + steps(L.PIERCE_LONG) + ' longer.' },
     AP: { name: 'AP ROUNDS', at: 'area', say: 'JAM holds a truck ' + steps(L.AP) + ' longer here.' },
     RESON: { name: 'RESONANCE', at: 'area', say: 'A trap here that catches ' + L.RESON_US + ' or more holds them ' + steps(L.RESON) + ' longer.' },
     FORT: { name: 'FORTIFIER', at: 'area', say: 'A truck needs ' + steps(L.FORT) + ' longer for a roadblock here.' },
     HEAD: { name: 'HEADHUNTER', at: 'area', say: 'The first unit that is taken out here in a raid pays ' + L.HEAD + ' credits.' },
-    HOLSTER: { name: 'SECOND HOLSTER', at: 'area', gift: 'ANY', say: L.HOLSTER + ' more trap, only here, of any kind your crew brings.' },
+    HOLSTER: { name: 'SECOND HOLSTER', at: 'area', gift: 'ANY', say: L.HOLSTER + ' more traps, only here, of any kind your crew brings.' },
     CROSS: { name: 'CROSS-TRAINED', at: 'area', say: 'The raid line of another signature too.' },
-    PACK: { name: 'PACK RAT', at: 'cell', say: L.PACK + ' more card is dealt for each raid. Still one a raid at most.' },
-    TRAINER: { name: 'TRAINER', at: 'cell', say: L.TRAINER + ' more upgrade to choose from.' },
-    MENDER: { name: 'MENDER', at: 'cell', say: 'When somebody else ran the netrun before a raid: ' + L.MENDER + '% HQ health after it.' },
-    BANK: { name: 'BANKER', at: 'cell', say: 'When somebody else ran the netrun before a raid: ' + L.BANK + ' credits after it.' }
+    PACK: { name: 'PACK RAT', at: 'cell', say: L.PACK + ' more card is dealt for each raid, and you may burn ' + (1 + L.PACK_PLAY) + ' of them in a raid.' },
+    TRAINER: { name: 'TRAINER', at: 'cell', say: L.TRAINER_WALL + ' more roadblock in the first round, and ' + L.TRAINER + ' more upgrade to choose from.' },
+    MENDER: { name: 'MENDER', at: 'cell', say: L.MENDER + '% HQ health after each raid.' },
+    BANK: { name: 'BANKER', at: 'cell', say: L.BANK + ' credits after each raid.' }
   };
   G.SIGS = Object.keys(G.LINES_OF).filter(k => G.LINES_OF[k].cls); G.MAJORS = Object.keys(G.LINES_OF).filter(k => !G.LINES_OF[k].cls);
   /** Majors that are never offered, and why. */
@@ -87,8 +98,8 @@
   /** Minors that can be offered; the engine says what they do. LONG ARM only with a signature that has a reach. */
   G.MINOR = ['SHOT', 'REACH', 'W_ACID', 'W_TRACER', 'W_SPIKE', 'STAR', 'DMG', 'W_EDGE', 'W_FUSE', 'W_PATCH', 'SIGNAL', 'W_SANDBAG', 'W_RIG', 'TANK', 'SKEET', 'W_RELAY', 'W_TRIGGER', 'W_TILL', 'FRESH', 'FAR', 'REDLINE', 'STEADY', 'DEEP', 'RETOOL', 'SHORTF'];
   /** The engine's own words for these speak to whoever builds with it; the page says this instead. */
-  const BENCH = 'No effect on the street: it works from your HQ.';
-  G.STREET_SAY = { AFTER: 'What your DELAY wedges do again after the corp ignores block.', W_FUSE: 'What your DELAY wedges do again after the corp is +1.', I_FUSEWIRE: 'Your DELAY wedges act again before the corp\'s ATTACK wedges, not after them.', I_DEMOLITIONS: 'JAM does not stop what your DELAY wedges do again after the corp (the JAM stays on the wedge).', I_QUICKCHANGE: 'The first TURRET MODE, WALL MODE, SIGNAL MODE or FIELD MEDIC you play each turn draws 1.', TRAINER: BENCH, MENDER: BENCH, BANK: BENCH, HOLSTER: 'Your signature card always starts in your opening hand.', CROSS: 'One copy of another signature card joins your deck.', HEAD: 'The first wedge you take in each fight pays 3 credits.', W_TILL: '+1 credit for each fight won.', SHOT: 'The number on your signature card is +1.', REACH: 'Your signature card reaches 1 wedge further.', I_DEEPWELL: 'Skip a card reward: your next fight starts with +2 energy.', I_HAIRTRIGGER: '+1 energy on turn 1 of every fight; the first wedge you lose costs 2 health.', I_RECLAIM: 'Retaking a wedge the corp took from you gives one shield (▮) back, once a fight.', I_BALLAST: 'One more shield (▮) in every fight.', I_LASTLINE: 'When your last shield (▮) is lost, every wedge of yours gains 2 block, kept through the corp\'s next turn.' };
+  const O = G.ON_STREET;
+  G.STREET_SAY = { AFTER: 'What your DELAY wedges do again after the corp ignores block.', W_FUSE: 'What your DELAY wedges do again after the corp is +1.', I_FUSEWIRE: 'Your DELAY wedges act again before the corp\'s ATTACK wedges, not after them.', I_DEMOLITIONS: 'JAM does not stop what your DELAY wedges do again after the corp (the JAM stays on the wedge).', I_QUICKCHANGE: 'The first TURRET MODE, WALL MODE, SIGNAL MODE or FIELD MEDIC you play each turn draws 1.', TRAINER: 'Whoever helps you helps as if ' + O.TRAINER + (O.TRAINER === 1 ? ' level' : ' levels') + ' higher.', MENDER: 'After each fight won: health +' + Math.round(O.MENDER / 2) + '.', BANK: 'Each fight won pays ' + O.BANK + ' credits more.', HOLSTER: 'Your signature card always starts in your opening hand.', CROSS: 'One copy of another signature card joins your deck.', HEAD: 'The first wedge you take in each fight pays 3 credits.', W_TILL: '+1 credit for each fight won.', SHOT: 'The number on your signature card is +1.', REACH: 'Your signature card reaches 1 wedge further.', I_DEEPWELL: 'Skip a card reward: your next fight starts with +2 energy.', I_HAIRTRIGGER: '+1 energy on turn 1 of every fight; the first wedge you lose costs 2 health.', I_RECLAIM: 'Retaking a wedge the corp took from you gives one shield (▮) back, once a fight.', I_BALLAST: 'One more shield (▮) in every fight.', I_LASTLINE: 'When your last shield (▮) is lost, every wedge of yours gains 2 block, kept through the corp\'s next turn.' };
   /** Two things of one name: what each is called wherever it is shown. */
   G.NAMES = { perks: { I_BLOODBANK: 'BLOOD BANK (IMPLANT)', I_CAPACITOR: 'CAPACITOR (IMPLANT)', W_SPIKE: 'SPIKE (TALENT)' }, enemies: { blood: 'BLOOD BANK (ENEMY)', triage: 'TRIAGE (BOSS)' }, cards: { TRIAGE: 'TRIAGE (CARD)' } };
   const T = G.STICK;

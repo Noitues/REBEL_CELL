@@ -1,6 +1,6 @@
-# The joined campaign (J2.6)
+# The joined campaign (J2.7)
 
-A campaign map you choose netruns on freely, Heat that draws raids, and the corp HQ at the end. A netrun is a street of Campaign B with the four-wedge fight on every fighting step; a raid is Slow Burn 13. Whole, error free and **roughly balanced for a crew** (J2.6, chapter Balance with the crew): a crew that shares the netruns beats a single star, but the campaign is far too easy for the bots now. No person has played these numbers yet.
+A campaign map you choose netruns on freely, Heat that draws raids, and the corp HQ at the end. A netrun is a street of Campaign B with the four-wedge fight on every fighting step; a raid is Slow Burn 13. Whole, error free and **balanced for a crew by its bots** (J2.7, chapter Balance): a crew wins about three in ten, more often than a single star. No person has played these numbers yet.
 
 Open `index.html` (no server needed). `?seed=3` starts campaign 3, `&jump=raid2` starts after two raids, `&jump=last` with the corp HQ open.
 
@@ -16,24 +16,150 @@ Open `index.html` (no server needed). `?seed=3` starts campaign 3, `&jump=raid2`
 8. **The corp HQ** holds one of five bosses. The seed draws it, the map names it and its five abilities from the first day. Win it and the campaign is won. Lost: who ran is lost, and a raid comes at the present Heat. No limit on tries, but a raid after each, whatever you hold.
 9. Lost: the HQ is gone, or nobody is left.
 
+## Talents in both halves (J2.7)
+
+**A level given to somebody helps the raid they are posted at as much as the netruns they run.** Every signature, every major and every minor now does something in both places; the choice of a level shows the two effects side by side, "On the street" and "In a raid".
+
+- **Where they work.** As before: on the ground the owner is posted at and in the DMZ beside it, or for the whole cell (HAGGLER, PACK RAT, TRAINER, MENDER, BANKER). When posts are chosen, each person's card says what they bring to this raid, and says "Their way does not pass here now" when their ground is off it. Somebody locked at a site that is not raided brings nothing to that raid.
+- **Minors** have one of six small effects (`SMALL` and `MINOR_RAID` in `growth.js`), several of a kind add up: JAM, FOAM, CAR FIRE, BLACKOUT longer; a truck slower at a roadblock; more pieces in the DMZ.
+- **Something to do** first, a longer hold second: WRECKER, QUICK DRAW, VETERAN HANDS, SHRAPNEL, LONG SHOT, SECOND HOLSTER and OVERSEER give pieces to place there; CHAIN RUNNER gives roadblocks back after the first named combo of a round; CLOSE QUARTERS and QUICK DRAW let one more roadblock go up in a round; PACK RAT burns a second card; TRAINER gives a roadblock in the first round.
+- **New on the street:** TRAINER: whoever helps helps as if one level higher. MENDER: a little health after every fight won. BANKER: credits for every fight won. A signature chosen as a talent: one more copy of that card.
+- **While a raid runs** a line that does something says so where it happens, two or three words, as combos do. Nothing says beforehand what a trap or a line will catch.
+- **Levers at rest** (`G.NEUTRAL`, no talents): raids equal Slow Burn 13, fights equal the old golden ones.
+
+### Measured
+
+**The same campaigns with one half switched off** (crew plan, strong netrun bot, quick raid bot, fresh seeds from 9201 on, all numbers as in the game; `MUTE` in `growth.js`). **On the final numbers the difference is too small to see:** the table has the 40 seeds all three have. With every seed that was run: raid lines off 16 of 59 won against 18, street effects off 13 of 46 against 17. So the two halves are about equal, but neither is shown to be clearly more than nothing. What a raid costs does show it: without raid lines 24% instead of 19% of the HQ in raid 1 and 52% instead of 42% in raid 2 (59 seeds). With lower evidence in raids (`WAVE.EVIDENCE` 12, 42, 50, -22, tuning seeds, mixed plan) raid lines were worth 18 against 11 wins of 48, but the crew won 38% there.
+
+| switched off | won with everything | won without | difference | HQ lost by raid, with | without | tier 3 lost, with | without | tries at the corp HQ lost, with | without |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| raid lines off | 14 of 40 (35%) | 14 of 40 (35%) | 0 points; only with everything 7, only without 7 | 1.0% / 17.6% / 36.2% / 80.6% | 1.3% / 23.9% / 48.6% / 84.6% | 53 of 110 (48%) | 62 of 114 (54%) |  29 of 43 (67%) | 18 of 32 (56%) |
+| street effects off | 14 of 40 (35%) | 13 of 40 (32%) | 2 points; only with everything 5, only without 4 | 1.0% / 17.6% / 36.2% / 80.6% | 1.2% / 16.2% / 37.7% / 73.8% | 53 of 110 (48%) | 66 of 109 (61%) |  29 of 43 (67%) | 28 of 41 (68%) |
+
+**Every line alone in a raid** (`node bal_talents.js raids`): the same raids with and without it, its owner at the raided site; evidence saved for you, so more is better. "Before" is J2.6. "Now": the last numbers, but only 12 raids a line (see +-): a rough order, not a ranking. The middle one is +1.7. **Six lines are above twice the middle and several under half of it,** so the spread asked for is not reached: DEADSHOT, VETERAN HANDS, CLOSE QUARTERS, FOREMAN, SECOND HOLSTER and FORTIFIER are the strong ones, GHOST, RESONANCE, OVERPENETRATION and SWARM TACTICS the weak ones. The last column is the same talent on the street (`node bal_talents.js fights`, 216 fights against tier 3 enemies, measured before; the street effects were not changed).
+
+| line | before | now | street, health saved a fight |
+| --- | --- | --- | --- |
+| DEADSHOT | +0.7 | +8.0 (+-3.1) | one more of the card |
+| VETERAN HANDS | +0.7 | +7.5 (+-3.4) | one more of the card |
+| CLOSE QUARTERS | -0.3 | +6.4 (+-3.0) | one more of the card |
+| FOREMAN | +2.0 | +6.0 (+-1.6) | one more of the card |
+| SECOND HOLSTER | +2.7 | +5.9 (+-1.6) | -0.5 |
+| FORTIFIER | +1.6 | +5.8 (+-1.7) | -0.1 |
+| QUICK DRAW | +0.1 | +5.0 (+-3.2) | -0.2 |
+| STATIC BURST | +1.1 | +4.5 (+-2.7) | one more of the card |
+| LONG SHOT | -0.2 | +4.3 (+-2.2) | +4.0 |
+| RANGE FINDER | -0.6 | +3.0 (+-3.0) | one more of the card |
+| OVERSEER | +0.9 | +2.4 (+-3.6) | one more of the card |
+| WRECKER | -0.4 | +2.0 (+-1.1) | one more of the card |
+| SHRAPNEL | +0.2 | +1.8 (+-3.5) | one more of the card |
+| OVERRIDE | +1.4 | +1.3 (+-1.9) | +0.6 |
+| CHAIN RUNNER | +0.7 | +1.1 (+-0.5) | +0.4 |
+| AP ROUNDS | +0.7 | +1.0 (+-0.6) | +1.4 |
+| EXECUTIONER | +1.1 | +0.6 (+-2.1) | +1.7 |
+| OVERPENETRATION | -0.3 | +0.6 (+-0.9) | +5.3 |
+| RESONANCE | +1.5 | +0.4 (+-1.1) | +3.8 |
+| GHOST | +1.1 | +0.1 (+-0.1) | one more of the card |
+| HEADHUNTER | +0.0 | - | +0.0 |
+| SWARM TACTICS | +1.0 | -2.3 (+-3.5) | one more of the card |
+
+Minors, one alone: truck +5.2, CAR FIRE +1.7, FOAM +1.0, BLACKOUT +0.2, DMZ +0.0, JAM -0.3.
+
+- **Why it had to be so much.** In J2.6 the middle line was worth 0.7 of 78 evidence and all of them together did not change how a campaign ended. Two reasons, both found by measuring: only the one or two people near the corp's way bring a line (the rest are locked at sites that are not raided), and **what a raid costs is capped** (30%, 60%, 100%): with the evidence of the first tries nearly every raid ended at its cap with or without the lines. So the lines are larger and the raids start lower, where each evidence saved counts.
+- **Far off on the street:** OVERPENETRATION saves 5.3 health a fight, three times the middle major. It was left alone, as the brief asks. FORTIFIER, QUICK DRAW and SECOND HOLSTER are worth nothing measurable on the street; their raid half carries them.
+
+## Balance (J2.7)
+
+Strong netrun bot, quick raid bot (`--tries 1`), fresh seeds used for nothing else: 9201 to 9260 for crew and mixed, 9201 to 9240 for star. Tuned on 7301-7348 and 7401-7440. **On the 40 seeds all three played: crew 14 (35%), mixed 10 (25%), star 8 (20%)**; 12 campaigns were won only by the crew and 6 only by the star, which could still be chance.
+
+| what | crew | mixed | star |
+| --- | --- | --- | --- |
+| won | **18 of 60 (30%)** | **16 of 60 (27%)** | **8 of 40 (20%)** |
+| netruns, raids a campaign | 10.4, 3.8 | 10.7, 3.8 | 6.5, 4.8 |
+| netruns lost, tier 1 | 1 of 153 (1%) | 1 of 157 (1%) | 2 of 118 (2%) |
+| tier 2 | 87 of 255 (34%) | 89 of 255 (35%) | 5 of 112 (4%) |
+| tier 3 | 80 of 160 (50%) | 90 of 174 (52%) | 0 of 12 (0%) |
+| tries at the corp HQ lost | 40 of 58 (69%) | 41 of 57 (72%) | 8 of 16 (50%) |
+| lost: HQ gone, nobody left | 26, 16 | 28, 16 | 32, 0 |
+| netruns of whoever ran most: all, won campaigns | 30%, 33% | 30%, 31% | 82%, 100% |
+| won campaigns where one ran more than half | 0 of 18 (0%) | 0 of 16 (0%) | 8 of 8 (100%) |
+| pulled out a campaign; drew a raid | 0.9; 53 of 56 (95%) | 0.8; 46 of 50 (92%) | 4.0; 106 of 160 (66%) |
+| a raid cost the HQ, by raid | 1.4% / 18.9% / 42.2% / 76.7% | 1.4% / 18.9% / 49.0% / 77.0% | 1.1% / 23.7% / 39.7% / 50.5% |
+
+- **Raids stop a star, netruns stop a crew.** Star loses hardly any netrun, but every PULL OUT costs Heat, so it meets 4.8 raids instead of 3.8. Tougher enemies alone had the opposite effect: on tuning seeds star won 50% and crew 23 to 38% with PULL OUT at 8, 14, 20. With 12, 20, 28 and easier enemies it was 44% to 83%.
+- **Help grows with the level** for GUNNER and HACKER, only in part for SAPPER and FIXER (numbers of help in the next chapter). One helper behind the strong bot, the same fights against tier 3 enemies with 14 more health:
+
+| helper | won of 144 | health lost |
+| --- | --- | --- |
+| none | 9 | 14.19 |
+| GUNNER 1 | 10 | 14.18 |
+| GUNNER 3 | 48 | 10.53 |
+| GUNNER 5 | 101 | 4.99 |
+| SAPPER 1 | 12 | 14.01 |
+| SAPPER 3 | 84 | 7.08 |
+| SAPPER 5 | 78 | 7.36 |
+| HACKER 1 | 8 | 14.34 |
+| HACKER 2 | 27 | 12.56 |
+| HACKER 3 | 65 | 8.47 |
+| HACKER 4 | 84 | 6.42 |
+| HACKER 5 | 105 | 4.22 |
+| FIXER 1 | 16 | 13.59 |
+| FIXER 2 | 24 | 12.67 |
+| FIXER 3 | 24 | 12.74 |
+| FIXER 4 | 34 | 11.76 |
+| FIXER 5 | 34 | 11.76 |
+
+| boss | crew: fights won | mixed: fights won | star: fights won | turns of a won fight, middle (least, most) |
+| --- | --- | --- | --- | --- |
+| AUTOCLAVE | 3 of 13 (23%) | 5 of 11 (45%) | 2 of 2 (100%) | 12 (3-42) |
+| BLOOM | 4 of 12 (33%) | 2 of 12 (17%) | 2 of 4 (50%) | 9 (8-12) |
+| HELIX | 1 of 5 (20%) | 1 of 7 (14%) | 1 of 4 (25%) | 10 (6-10) |
+| INFORMED | 6 of 11 (55%) | 6 of 11 (55%) | 2 of 3 (67%) | 13 (7-16) |
+| TRIAGE | 4 of 13 (31%) | 2 of 14 (14%) | 1 of 2 (50%) | 11 (9-14) |
+
+| who runs | tier 1 | tier 2 | tier 3 | corp HQ | all |
+| --- | --- | --- | --- | --- | --- |
+| GUNNER | 53 of 55 (96%) | 40 of 85 (47%) | 33 of 70 (47%) | 8 of 15 (53%) | 134 of 225 (60%) |
+| SAPPER | 100 of 100 (100%) | 72 of 122 (59%) | 73 of 118 (62%) | 10 of 38 (26%) | 255 of 378 (67%) |
+| HACKER | 111 of 111 (100%) | 166 of 221 (75%) | 45 of 101 (45%) | 14 of 54 (26%) | 336 of 487 (69%) |
+| FIXER | 44 of 44 (100%) | 56 of 82 (68%) | 13 of 45 (29%) | 2 of 8 (25%) | 115 of 179 (64%) |
+
+- HACKER now grows with every level. FIXER gains from level 3 to 4 and nothing from 4 to 5 (probably because 27 block is already more than an attack takes); SAPPER gains nothing from 3 to 5. Those two need something else than a bigger number.
+- **What is left.** Tier 3 is lost half the time, by people of level 1 to 3; with it at a third (health 19) the crew won 53%. The boss fights differ more than asked: INFORMED CONSENT is the easiest for these bots, HELIX the hardest. HACKER runners win the corp HQ least often. The raid at Heat 100 is still mostly at its cap.
+- The careful raid bot (`--tries 3`) and more than 60 campaigns a plan were not run on these numbers.
+
+| number in `growth.js` | J2.6 | J2.7 |
+| --- | --- | --- |
+| `STREET` tier 2, 3, 4: health | 10, 14, 8 | 14, 22, 23 |
+| `STREET` tier 3: damage | 0 | 1 |
+| `BOSS` damage | 2 | 1 |
+| `FOE` autoclave: extra health in percent, damage | 172, 1 | 330, 3 |
+| `FOE` bloom | 180, 0 | 660, 0 |
+| `FOE` triage | 21, -1 | 82, 1 |
+| `FOE` informed | 270, 1 | 480, 0 |
+| `FOE` helix | 176, 0 | 510, 0 |
+| `WAVE` troopers, by raid | 0, 1, 2, 1 | 0, 2, 3, 2 |
+| `WAVE` evidence, by raid | 4, 26, 42, 32 | 16, 62, 68, 4 |
+| `PULL_OUT` | 8 | 16, 24, 32 |
+
 ## Site lock, pull out, helpers (J2.6)
 
 Whoever takes a site stays there until the next raid is over, so everybody runs; and everybody at the runner's back makes the runner stronger.
 
 - **Lock.** The winner of a netrun, also of one that takes a site back, stays at that site until the next raid is over; then everybody is free. Locked people cannot run a netrun or try the corp HQ. In the raid they stand at their site: that post is filled and cannot be changed, and if the raid comes for it they hold it with every risk of a holder. A lost netrun or a lost try at the corp HQ locks nobody. Past Heat 100 nothing is different: every netrun draws a raid, so a lock lasts one raid.
-- **PULL OUT** (`PULL_OUT` in `growth.js`) frees somebody at once, for Heat. The site stays yours with nobody there. If the Heat crosses a line, that raid comes at once, as hard as the tier of the site they left makes it; the button says so ("Heat +8, RAID"). No other price, no limit, so nobody is ever stuck.
+- **PULL OUT** (`PULL_OUT` in `growth.js`) frees somebody at once, for Heat: 16 the first time, 24 the second, 32 every later one, from the start again after each raid (J2.7). The site stays yours with nobody there. If the Heat crosses a line, that raid comes at once, as hard as the tier of the site they left makes it; the button says so ("Heat +8, RAID"). No other price, no limit, so nobody is ever stuck.
 - **Help** (`HELP` in `growth.js`). Everybody who does not run helps in every fight, locked or free, once, from level 2 on twice:
 
 | class | what | level 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- | --- |
-| GUNNER | damage | 4 | 8, twice | 12, twice | 15, twice | 18, twice |
-| SAPPER | a charge | 6 | 11, twice | 17, twice | 21, twice | 25, twice |
-| HACKER | JAM | 2 | 3, twice | 3, twice | 4, twice | 4, twice |
-| FIXER | block | 4 | 9, twice | 14, twice | 18, twice | 22, twice |
+| GUNNER | damage | 4 | 10, twice | 16, twice | 22, twice | 28, twice |
+| SAPPER | a charge | 6 | 13, twice | 21, twice | 28, twice | 35, twice |
+| HACKER | JAM | 2 | 4, twice | 5 on 3 wedges, twice | 6 on 3 wedges, twice | 7 on 3 wedges, twice |
+| FIXER | block | 4 | 11, twice | 19, twice | 27 on 3 wedges, twice | 35 on 3 wedges, twice |
 
 Two of one class are two helps, each with its own number. The brief began with 4/6/9/12/16, 6/9/13/17/22, 2/2/3/3/4, 4/7/10/14/18, twice from level 4 on, and PULL OUT at 5; both were raised so that a crew beats a star (below). Level 1 is the help of J2.5, so with every lever at rest a fight is what it was.
 
-**HACKER keeps JAM.** One helper behind the strong bot, the same 144 fights against tier 3 enemies each time, once with the numbers the brief began with (enemy health 6 above plain, 30 won without help) and once with the present ones (health 14 above, 9 won without help):
+**HACKER keeps JAM (measured in J2.6, with the numbers of then).** One helper behind the strong bot, the same 144 fights against tier 3 enemies each time, once with the numbers the brief began with (enemy health 6 above plain, 30 won without help) and once with the present ones (health 14 above, 9 won without help):
 
 | helper | first numbers, level 3: won, health lost | level 5 | present numbers, level 3 | level 5 |
 | --- | --- | --- | --- | --- |
@@ -46,7 +172,7 @@ JAM is worth less than damage and as much as block or more, so it was not widene
 
 **Where the player sees it:** the name of whoever is locked under their site on the map; "until raid 2 is over", the price and PULL OUT on their card; "Who goes?" lists free people first and says who stands behind each; the raid marks locked posts; a line after the raid says who is free again; the log has locks and pull-outs. The first lock is explained in one sentence.
 
-## Balance with the crew (J2.6)
+## Balance with the crew (J2.6, before the numbers above)
 
 Strong netrun bot, quick raid bot (`--tries 1`), seeds 8001-8060 for every column. They were used for nothing else; the numbers were set on 7001-7030. J2.5 is the old build with its best plan. **star:** the strongest runs everything, is pulled out every time and gets every level first. **crew:** nobody is pulled out while anybody is free, levels to whoever has the fewest. **mixed:** free choice, planned up to the next raid; everybody to level 2, then the strongest.
 
@@ -209,6 +335,7 @@ Whole campaigns with the bosses as strong as they are now: chapter Balance.
 | `bot.js`, `worth.json`, `camp_bot.js` | the netrun bots; the bot between raids: levels, stickers, repairs, which netrun, who runs |
 | `check_foes.js`, `goldens_new.json` | the tests of the new enemies and 80 recorded fights with them; `node check_foes.js record` writes them again after a wanted change |
 | `check_bosses.js`, `goldens_boss.json` | the tests of the bosses: every phase, every ability on and off, forecast equal to result, the cases of the calls below, 32 recorded fights; `node check_bosses.js record` |
+| `bal_talents.js` | every talent alone: `raids` (its owner at the raided site), `fights` (tier 3 enemies), the same ones with and without it (J2.7). `MUTE` in `growth.js` switches one half off for a measurement |
 | `check_crew.js` | the tests of J2.6: the lock (A1 to A6), the pull-out (B1 to B3), help by level (C1 to C4), old saves |
 | `check_fixes.js` | the tests of J2.5: a way for every raid, a raid after every failed try, one health, cards, wheel words, posts, what is told |
 | `check.js` | the tests, about three minutes on four processes (`JOBS=2` for fewer); `node check.js shape` plays one part. All parts but those in `TUNED` run with the levers at rest, so rules and golden fights do not move with the balance; `numbers` checks that the balance numbers reach every fight and raid and that the map says beforehand what comes |
@@ -599,3 +726,13 @@ J2.6, the crew:
 68. **Locked people get levels and help** like everybody else.
 69. **The test buttons "After raid 2" and "Corp HQ"** start with nobody locked.
 70. **HACKER keeps JAM** (see above).
+
+J2.7, talents in both halves:
+
+71. **PULL OUT starts at 16, not 8** (16, 24, 32): with 8, 14, 20 a star won more often than a crew.
+72. **BANKER and MENDER work after every raid,** no longer only when somebody else ran the netrun before it (replaces 5).
+73. **A signature taken as a talent** is one more copy of that card on the street; a person's own signature did nothing there before.
+74. **HACKER from level 3 and FIXER from level 4** also reach the next wedge of the same side left and right: wedges mostly alternate sides, so "the wedge beside it" would often have been the other side's.
+75. **RANGE FINDER** is now a longer reach of JAM, **COMBO** gives roadblocks back, **CLOSE QUARTERS** lets one more roadblock go up a round: their old lines did nothing measurable.
+76. **No small effect "a roadblock moves further":** tried, and no raid changed for it.
+77. **The raids of `WAVE` start lower than they could,** see Talents: above that they end at their cap whatever is done.
