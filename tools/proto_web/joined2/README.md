@@ -1,6 +1,6 @@
-# The joined campaign (J2.8)
+# The joined campaign (J2.9)
 
-A campaign map you choose netruns on freely, Heat that draws raids, and the corp HQ at the end. A netrun is a street of Campaign B with the four-wedge fight on every fighting step; a raid is Slow Burn 13. Whole, error free and **balanced for a crew by its bots** (J2.7, chapter Balance): a crew wins about three in ten, more often than a single star. No person has played these numbers yet.
+A campaign map you choose netruns on freely, Heat that draws raids, and the corp HQ at the end. A netrun is a street of Campaign B with the four-wedge fight on every fighting step; a raid is Slow Burn 13. Whole, error free and **balanced for a crew by its bots** (J2.9, chapter Balance): a crew wins about a quarter, more often than a single star. No person has played these numbers yet.
 
 Open `index.html` (no server needed). `?seed=3` starts campaign 3, `&jump=raid2` starts after two raids, `&jump=last` with the corp HQ open.
 
@@ -8,13 +8,104 @@ Open `index.html` (no server needed). `?seed=3` starts campaign 3, `&jump=raid2`
 
 1. An upgrade for the raids, then your HQ.
 2. **The map:** every district beside your ground is a netrun. Tier 1 is open from the start, tier 2 after 2 won of tier 1, tier 3 and the corp HQ after 3 won of tier 2. The map names what each one pays, its Heat, and the raid it draws, with their way.
-3. **Won:** the ground, a level to give, cards and implants for who ran, credits for the cell. Tier 2 and 3 also pay a raid upgrade (one of three), tier 3 also takes one ability from the boss of the corp HQ for good. **Lost:** who ran is gone with level, deck and implants. The winner stays at the site until the next raid is over (next chapter).
-4. **Heat** rises by 7, 8 or 10 a netrun, won or lost, 12 for a site you had and lost. The netrun that takes it over 25, 50, 75 or 100 draws that raid; past 100 every netrun draws one.
+3. **Won:** the ground, a level to give, cards and implants for who ran, credits for the cell. Tier 2 and 3 also pay a raid upgrade (one of three), tier 3 also takes one ability from the boss of the corp HQ for good. **Lost:** who ran is gone with level, deck and implants. The winner stays at the site until the next raid is over.
+4. **Heat** rises by 7, 8 or 10 a netrun, won or lost, 12 for a site you had and lost. The netrun that takes it over 25, 50, 75 or 100 draws that raid; past 100 every netrun draws one. Before the raid you stop once at your HQ.
 5. **A level** is a choice of three. Level 2: a signature. Levels 3 to 5: a major and two minors. A signature or a major counts on the street and has a **raid line**: it works on the ground its owner is posted at, and in the DMZ beside it, or for the whole cell.
 6. **/root** has five wedges. Five firsts bring a sticker each (one of three). Every fifth of its health the HQ loses cracks a wedge; its sticker does nothing until the HQ is healed.
 7. **Between raids** credits repair the HQ (+5%) and hire people, dearer each time.
 8. **The corp HQ** holds one of five bosses. The seed draws it, the map names it and its five abilities from the first day. Win it and the campaign is won. Lost: who ran is lost, and a raid comes at the present Heat. No limit on tries, but a raid after each, whatever you hold.
 9. Lost: the HQ is gone, or nobody is left.
+
+## What J2.9 changed: lost ground, helpers, the stop before a raid
+
+The brief is `docs/design/raid_breach/BRIEF_JOINED2_J29.md`. Saves of older builds are refused with the reason.
+
+**Every wedge the corp takes costs 2 health** (`WEDGE_COST`), in whatever way: broken in a fight, by VIRUS, claimed (RAPID RESPONSE), revived (CODE BLUE), as a bud or a patient, billed (INFORMED CONSENT). A wedge taken and won back in the same turn costs the same. A ▮ takes one such loss for you. Rules of enemies took wedges for nothing before. At 0 the lever is at rest: 1 for a broken wedge, nothing for one turned over by a rule. The fight is lost at health 0 or with no wedge left, and whoever ran is lost.
+
+**Helpers rest** (`HELP.REST`, by level: 2, 2, 2, 2, 2). Everybody who does not run can help in any fight, once (`TIMES` 1 at every level), and then rests for 2 of the runner's fights: used in fight 1, back in fight 4. Every fight of the street counts, elites, racks and the boss too; a new netrun starts with everybody rested. The button says "RESTS: 2 more fights"; the street says who is ready before you choose the next step.
+
+| class | what | level 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- | --- |
+| GUNNER | damage | 6 | 15 | 24 | 33 | 42 |
+| SAPPER | a charge | 9 | 20 | 32 | 42 | 52 |
+| HACKER | JAM | 3 | 5 | 6 on 3 wedges | 8 on 3 wedges | 9 on 3 wedges |
+| FIXER | block | 6 | 16 | 28 on 3 wedges | 40 on 3 wedges | 52 on 3 wedges |
+
+**One stop at your HQ before a raid.** A netrun that draws a raid, won or lost, or a lost try at the corp HQ: first the reward, then the HQ, then the posts and the raid. The HQ names the raid, its site and its way, and has all it has between raids: the level just won, upgrades, stickers, repair, recruits. A talent given there works in that raid. After the raid the HQ comes as before.
+
+## Balance (J2.9)
+
+Strong netrun bot, quick raid bot (`--tries 1`), seeds 9701 to 9760 for all three plans, used for nothing else. Tuned on 8201-8236, 8301-8336 and 9601-9660. The first column is the game before, J2.8, on seeds of its own.
+
+| what | J2.8, crew, 9501-9530 | crew | mixed | star |
+| --- | --- | --- | --- | --- |
+| won | **8 of 30 (27%)** | **15 of 60 (25%)** | **13 of 60 (22%)** | **9 of 60 (15%)** |
+| netruns a campaign (least, most), raids | 10.4 (6-15), 3.8 | 12.2 (7-15), 3.9 | 12.4 (7-15), 4.0 | 5.9 (5-10), 4.2 |
+| netruns won, tier 1 | 74 of 76 (97%) | 207 of 210 (99%) | 216 of 219 (99%) | 162 of 164 (99%) |
+| netruns won, tier 2 | 79 of 110 (72%) | 185 of 242 (76%) | 185 of 243 (76%) | 147 of 149 (99%) |
+| netruns won, tier 3 | 49 of 99 (49%) | 138 of 258 (53%) | 121 of 258 (47%) | 27 of 27 (100%) |
+| campaigns that came to the corp HQ; won of those | 20; 8 of 20 (40%) | 21; 15 of 21 (71%) | 23; 13 of 23 (57%) | 15; 9 of 15 (60%) |
+| tries at the corp HQ won | 8 of 26 (31%) | 15 of 23 (65%) | 13 of 24 (54%) | 9 of 16 (56%) |
+| lost: HQ gone, nobody left | 14, 8 | 42, 3 | 44, 3 | 51, 0 |
+| netruns of whoever ran most; one ran more than half, in won campaigns | 31%; 0 | 32%; 0 | 32%; 0 | 82%; 9 |
+| fights lost at health 0; with no wedge left | 17 of 101 (17%); 84 | 73 of 188 (39%); 115 | 87 of 209 (42%); 122 | 6 of 11 (55%); 5 |
+| the other one nearly gone too | 15 of 101 (15%) | 80 of 188 (43%) | 87 of 209 (42%) | 6 of 11 (55%) |
+| health after a fight won: average, below 20 | 28.5, 28 of 1620 (2%) | 28.0, 204 of 4046 (5%) | 27.9, 207 of 4041 (5%) | 29.1, 31 of 2364 (1%) |
+| helps a fight: step 1, 2-3, 4-5, 6-7, 8-9, boss | 4.35, 4.22, 4.04, 4.06, 4.13, 6.72 | 1.77, 0.43, 0.89, 0.60, 1.21, 1.68 | 1.74, 0.43, 0.87, 0.58, 1.18, 1.70 | 1.40, 0.33, 0.82, 0.50, 1.11, 1.14 |
+| level of who stands at the raided site; nobody there | 2.1; 81 of 131 (62%) | 2.1; 174 of 289 (60%) | 2.1; 170 of 289 (59%) | 1.8; 171 of 327 (52%) |
+| a raid cost the HQ, by raid | 1.9% / 18.3% / 41.4% / 66.9% | 1.9% / 21.0% / 40.8% / 79.3% | 1.9% / 20.1% / 40.0% / 85.8% | 1.2% / 22.6% / 44.5% / 73.4% |
+
+- **A crew wins about a quarter, a star less often.** 60 campaigns a plan still leave about six points either way; on the tuning seeds, with numbers close to these, star won 17 to 20% and the crew 23 to 33%, the mixed plan once only 5 of 36.
+- **Helpers had carried the netruns.** On the same 219 streets with the old enemies, 178 were won before and 95 with one help in three fights; what a lost wedge costs changed only 2 of them. So the street enemies have less health and each help is worth half as much again.
+- **Health and wedges:** with the present numbers 40% of the lost fights end at health 0, 17% did before. How the lever moves it, on the same 505 streets out of the crew's campaigns:
+
+| setting | streets won | lost fights that ended at health 0 |
+| --- | --- | --- |
+| a wedge costs 1 | 332 (66%) | 19 of 173 (11%) |
+| **2** | 317 (63%) | 75 of 188 (40%) |
+| 3 | 298 (59%) | 152 of 207 (73%) |
+| 2, helpers rest for 1 fight | 335 (66%) | 70 of 170 (41%) |
+| 2, helpers rest for 3 fights | 288 (57%) | 74 of 217 (34%) |
+
+- **Most won fights still cost nothing** (95%): a fight goes well, or it is lost as a whole. Health decides fights now, it does not wear people down over a street.
+- **The raids end most campaigns,** and in six of ten nobody stands at the raided site. Both are as before.
+
+**The bosses.** Tries at the corp HQ from every point of the crew's and the star's campaigns at which it was open (at most four a campaign), by the strongest person there. Strength is 0.8 a level, 0.25 an implant, 0.07 a card more than the starter deck; the thirds part at 5.1 and 6.6. The last column leaves out who fell on the way.
+
+| boss | 0 or 1 tier 3 site won | 2 | 3 | 4 or 5 | weak deck | middle | strong | all | reached the boss |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| AUTOCLAVE | 12/38 (32%) | 8/9 (89%) | 2/2 (100%) | 1/1 (100%) | 6/20 (30%) | 5/17 (29%) | 12/13 (92%) | 23/50 (46%) | 23/33 (70%) |
+| THE BLOOM | 7/34 (21%) | 5/11 (45%) | 3/4 (75%) | 2/2 (100%) | 0/11 (0%) | 8/22 (36%) | 9/18 (50%) | 17/51 (33%) | 17/39 (44%) |
+| HELIX | 18/40 (45%) | 7/12 (58%) | 3/4 (75%) | 1/1 (100%) | 6/18 (33%) | 5/15 (33%) | 18/24 (75%) | 29/57 (51%) | 29/48 (60%) |
+| INFORMED CONSENT | 7/30 (23%) | 9/15 (60%) | 1/2 (50%) | 0/2 (0%) | 0/10 (0%) | 10/23 (43%) | 7/16 (44%) | 17/49 (35%) | 17/32 (53%) |
+| TRIAGE | 7/40 (18%) | 2/8 (25%) | 4/6 (67%) | 2/2 (100%) | 5/26 (19%) | 2/13 (15%) | 8/17 (47%) | 15/56 (27%) | 15/32 (47%) |
+| **all** | 51/182 (28%) | 31/55 (56%) | 13/18 (72%) | 6/8 (75%) | 17/85 (20%) | 30/90 (33%) | 54/88 (61%) | 101/263 (38%) | 101/184 (55%) |
+
+A strong deck wins three in five, a weak one one in five; every tier 3 site helps. TRIAGE is the hardest, AUTOCLAVE and HELIX the easiest. In the campaigns themselves a boss was reached after two or three such sites.
+
+| who runs | tier 1 | tier 2 | tier 3 | corp HQ | all |
+| --- | --- | --- | --- | --- | --- |
+| GUNNER | 99 of 101 (98%) | 70 of 109 (64%) | 54 of 111 (49%) | 3 of 5 (60%) | 226 of 326 (69%) |
+| SAPPER | 116 of 118 (98%) | 86 of 107 (80%) | 61 of 139 (44%) | 12 of 17 (71%) | 275 of 381 (72%) |
+| HACKER | 160 of 160 (100%) | 186 of 221 (84%) | 124 of 216 (57%) | 12 of 23 (52%) | 482 of 620 (78%) |
+| FIXER | 48 of 50 (96%) | 28 of 48 (58%) | 20 of 50 (40%) | 1 of 2 (50%) | 97 of 150 (65%) |
+
+(Crew and mixed together.) FIXER and GUNNER lose more in tier 3 than the other two, as before.
+
+| number in `growth.js` | J2.8 | J2.9 |
+| --- | --- | --- |
+| `WEDGE_COST` | 1, for broken wedges only | 2, for every one |
+| `HELP` a fight; rest | once at level 1, then twice; none | once; 2 fights |
+| `HELP` GUNNER | 4, 10, 16, 22, 28 | 6, 15, 24, 33, 42 |
+| `HELP` SAPPER | 6, 13, 21, 28, 35 | 9, 20, 32, 42, 52 |
+| `HELP` HACKER | 2, 4, 5, 6, 7 | 3, 5, 6, 8, 9 |
+| `HELP` FIXER | 4, 11, 19, 27, 35; three wedges from level 4 | 6, 16, 28, 40, 52; from level 3 |
+| `STREET` tier 1, 2, 3, 4: health | 3, 14, 22, 23 | 2, 5, 10, 15 |
+| `FOE` extra health in percent: autoclave, helix, informed | 330, 510, 480 | 155, 250, 380 |
+| `FOE` bloom, triage | 660, 82 | 560, 38 |
+| `WAVE` evidence, by raid | 16, 62, 68, 4 | 16, 62, 68, 56 |
+
+More evidence in the raid of Heat 100 is what keeps the star down: it reaches the corp HQ only after that raid, a crew often before it. `node bal.js campaigns` now also prints how fights are lost, health after won ones, helps by step, the level of whoever stands at the raided site, and each boss by tier 3 sites won.
 
 ## What J2.8 changed: texts, names and layout
 
@@ -108,7 +199,7 @@ Minors, one alone: truck +5.2, CAR FIRE +1.7, FOAM +1.0, BLACKOUT +0.2, DMZ +0.0
 - **Why it had to be so much.** In J2.6 the middle line was worth 0.7 of 78 evidence and all of them together did not change how a campaign ended. Two reasons, both found by measuring: only the one or two people near the corp's way bring a line (the rest are locked at sites that are not raided), and **what a raid costs is capped** (30%, 60%, 100%): with the evidence of the first tries nearly every raid ended at its cap with or without the lines. So the lines are larger and the raids start lower, where each evidence saved counts.
 - **Far off on the street:** OVERPENETRATION saves 5.3 health a fight, three times the middle major. It was left alone, as the brief asks. FORTIFIER, QUICK DRAW and SECOND HOLSTER are worth nothing measurable on the street; their raid half carries them.
 
-## Balance (J2.7)
+## Balance (J2.7, before the numbers above)
 
 Strong netrun bot, quick raid bot (`--tries 1`), fresh seeds used for nothing else: 9201 to 9260 for crew and mixed, 9201 to 9240 for star. Tuned on 7301-7348 and 7401-7440. **On the 40 seeds all three played: crew 14 (35%), mixed 10 (25%), star 8 (20%)**; 12 campaigns were won only by the crew and 6 only by the star, which could still be chance.
 
@@ -184,7 +275,7 @@ Strong netrun bot, quick raid bot (`--tries 1`), fresh seeds used for nothing el
 
 ## Site lock, pull out, helpers (J2.6)
 
-Whoever takes a site stays there until the next raid is over, so everybody runs; and everybody at the runner's back makes the runner stronger.
+Whoever takes a site stays there until the next raid is over, so everybody runs; and everybody at the runner's back makes the runner stronger. **How often they help and how much changed in J2.9, see there.**
 
 - **Lock.** The winner of a netrun, also of one that takes a site back, stays at that site until the next raid is over; then everybody is free. Locked people cannot run a netrun or try the corp HQ. In the raid they stand at their site: that post is filled and cannot be changed, and if the raid comes for it they hold it with every risk of a holder. A lost netrun or a lost try at the corp HQ locks nobody. Past Heat 100 nothing is different: every netrun draws a raid, so a lock lasts one raid.
 - **PULL OUT** (`PULL_OUT` in `growth.js`) frees somebody at once, for Heat: 16 the first time, 24 the second, 32 every later one, from the start again after each raid (J2.7). The site stays yours with nobody there. If the Heat crosses a line, that raid comes at once, as hard as the tier of the site they left makes it; the button says so ("Heat +8, RAID"). No other price, no limit, so nobody is ever stuck.
@@ -377,6 +468,7 @@ Whole campaigns with the bosses as strong as they are now: chapter Balance.
 | `check_bosses.js`, `goldens_boss.json` | the tests of the bosses: every phase, every ability on and off, forecast equal to result, the cases of the calls below, 32 recorded fights; `node check_bosses.js record` |
 | `bal_talents.js` | every talent alone: `raids` (its owner at the raided site), `fights` (tier 3 enemies), the same ones with and without it (J2.7). `MUTE` in `growth.js` switches one half off for a measurement |
 | `check_crew.js` | the tests of J2.6: the lock (A1 to A6), the pull-out (B1 to B3), help by level (C1 to C4), old saves |
+| `check_ground.js` | the tests of J2.9: what a lost wedge costs in every way there is (`ground`), who rests over a street, a replay and a save (`rest`), the stop at the HQ in all three cases, the raid named there and a talent given there (`halt`) |
 | `check_texts.js` | the tests of J2.8: refusals, plays that do nothing, helper numbers, Heat, pieces in hand, boxes, implants and talents |
 | `check_fixes.js` | the tests of J2.5: a way for every raid, a raid after every failed try, one health, cards, wheel words, posts, what is told |
 | `check.js` | the tests, about three minutes on four processes (`JOBS=2` for fewer); `node check.js shape` plays one part. All parts but those in `TUNED` run with the levers at rest, so rules and golden fights do not move with the balance; `numbers` checks that the balance numbers reach every fight and raid and that the map says beforehand what comes |
@@ -777,3 +869,21 @@ J2.7, talents in both halves:
 75. **RANGE FINDER** is now a longer reach of JAM, **COMBO** gives roadblocks back, **CLOSE QUARTERS** lets one more roadblock go up a round: their old lines did nothing measurable.
 76. **No small effect "a roadblock moves further":** tried, and no raid changed for it.
 77. **The raids of `WAVE` start lower than they could,** see Talents: above that they end at their cap whatever is done.
+
+J2.9, lost ground, helpers, the stop:
+
+78. **A ▮ still takes one whole lost wedge,** whatever the lever says.
+79. **HAIR TRIGGER counts the first lost wedge twice,** so at the present number it costs 4; its text takes the number from the lever.
+80. **The one health of a turn from turn 40 of a boss fight** (`LATE`) stays 1: no wedge is lost there.
+81. **Health stops at 0,** and the turn is still played out; who won and lost health and wedges in one turn has lost.
+82. **A raid drawn by PULL OUT comes at once,** as before: you are at your HQ already when you press it.
+83. **At the stop there is no netrun, no try at the corp HQ and no PULL OUT.** Whoever is locked stays where they are for that raid.
+84. **A level need not be given at the stop;** the button to the posts is always there.
+85. **A recruit hired at the stop** is there for the raid.
+86. **How long somebody rests goes by the level they help with,** TRAINER included.
+87. **Whoever helped in the fight before the last SERVER RACK or the boss still rests there.** Nothing wakes them but fights.
+88. **FIXER reaches three wedges from level 3,** like HACKER, as the brief has it; it was level 4.
+89. **"RESTS: 1 more fight" counts the fight at hand:** they are back in the next.
+90. **The bots** hold a helper back when an elite, a rack or the boss comes within the fights they would rest for, more so the stronger the help.
+91. **THE BLOOM and TRIAGE have less health too,** though the brief would rather have left them: with helpers resting, TRIAGE was beaten in 1 of 74 tries. No boss lost anything but health.
+92. **The raid of Heat 100 brings more evidence** (4 to 56 more), so that a star does not gain from the easier streets.
