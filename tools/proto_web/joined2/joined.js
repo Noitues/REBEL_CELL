@@ -1,4 +1,4 @@
-// The joined campaign (J2.7): netruns of three tiers on a map you choose freely from, Heat that draws raids, and the corp HQ. The raids are those of Slow Burn 13 (S: raid_rules.js), a street with four-wedge fights (N: street.js) decides whether a netrun is won.
+// The joined campaign (J2.8): netruns of three tiers on a map you choose freely from, Heat that draws raids, and the corp HQ. The raids are those of Slow Burn 13 (S: raid_rules.js), a street with four-wedge fights (N: street.js) decides whether a netrun is won.
 // What a campaign grows by is in growth.js (GR). Pure rules, no page: joined(S, N, GR) -> {begin, replay, digest, ...}. The same seed and moves give the same campaign, so seed + moves is the whole save.
 'use strict';
 (function (root) {

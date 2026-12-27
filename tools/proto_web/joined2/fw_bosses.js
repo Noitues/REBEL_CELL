@@ -33,7 +33,7 @@ function seize(s,j){const w=s.w[j];if(w.o!=="P"||w.core||owned(s,"P")<2)return f
 /* ---- THE BLOOM: one mass with one pool of health (x.hp of x.top) over all its wedges; every wedge of it shows the pool. x.b = its buds [wedge, turns to the bang (0: none), the turn it came]; they have health of their own.
    x.re = the wedges of yours it reaches for next, x.need = what each of them needs. x.k = the health as last looked at (see xFelt). */
 Object.assign(ENEMIES,{bloom:{nm:"THE BLOOM",tier:"BOSS",hp:9,sig:"VIRUS",rule:"bloom",dense:2,bud:5,grow:1,cap:9,buds:[1,2,2],reach:[1,2,2],need:[8,10,12],feed:6,fuse:3,bang:10,rest:2,
-  say:"One mass, one health. It divides, consumes, rests. A new bud takes its health out of the mass; taking the bud costs the mass nothing more. Mass 0: every corp wedge is yours, buds too.",
+  say:"One mass, one health. It divides, consumes, rests. A bud takes its health from the mass; taking the bud costs it no more. Mass 0: all is yours.",
   layout:"PD PA CS CA CD CH CA CS CD PH PA PA",spins:[1,2,-1,3,-2],opening:[[],[["N","AMP"]]],loop:[[["N","AMP"]],[[7,"VIRUS"]],[[3,"AMP"]]],enrageFrom:10}});
 MORE.bloom={abilities:["MORE","FEED","SHORT","SHIELD","DEEP"],sites:{A3:"MORE",B3:"FEED",C3:"SHORT",D3:"SHIELD",E3:"DEEP"},
   names:{MORE:"ONE MORE BUD",FEED:"FULL MEAL",SHORT:"SHORT REST",SHIELD:"SHIELDED BUDS",DEEP:"DEEP REACH"},
@@ -158,7 +158,7 @@ RULE.informed={
    plus = what an ability adds, by phase. x.nd = the needles more than three, x.nx = the turn the next one comes, x.rw = the letters it rewrites when this turn ends [wedge, letter, whose it was], x.cur = where it looks first, x.gv = the MUTATE cards that come with the next hand (one of each phase; the others are in the discard pile). x.k: see xFelt. */
 const LETTER=["ATTACK","STATUS","HEAL","DEFEND"],FIT={ATTACK:"STATUS",STATUS:"ATTACK",HEAL:"DEFEND",DEFEND:"HEAL"};
 Object.assign(ENEMIES,{helix:{nm:"HELIX",tier:"BOSS",hp:17,sig:"VIRUS",rule:"helix",ph2:7,ph3:5,two:1,three:2,plus:[5,10,20],slots:[2,6,10],gap:2,soon:1,muts:[["MUTA","MUTG","MUTC"],["MUTT","MUTA","MUTG"]],bare:2,
-  say:"Wedges straight across pair up: ATTACK fits STATUS, HEAL fits DEFEND. A fitting pair of one side acts stronger. Take one of the two or MUTATE it and the pair is broken; a MODE card changes only what the wedge does, not the pair. No corp pair left: it takes double damage.",
+  say:"ATTACK and STATUS, HEAL and DEFEND straight across pair up, act stronger. Take or MUTATE one to break it, MODE does not. No corp pair: double damage.",
   layout:"PA PA CD CA CA CH PS PS CH CS CS CD",spins:[1,2,-1,3,-2],opening:[[],[["N","AMP"]]],loop:[[["N","AMP"]],[["N","AMP"],[7,"AMP"]],[["N","RANGE"]]],enrageFrom:6}});
 MORE.helix={abilities:["TRIPLE","EARLY","TWICE","WIDE","SCARCE"],sites:{A3:"TRIPLE",B3:"EARLY",C3:"TWICE",D3:"WIDE",E3:"SCARCE"},
   names:{TRIPLE:"THIRD BOND",EARLY:"FAST SPLICING",TWICE:"DOUBLE EDIT",WIDE:"STRONG BONDS",SCARCE:"SCARCE SAMPLES"},
