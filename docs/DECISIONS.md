@@ -21856,3 +21856,12 @@ Plan and brief updated: `CAMPAIGN_GROWTH_PLAN.md` sections 3 to 5, `BRIEF_JOINED
 - Brief: `docs/design/raid_breach/BRIEF_JOINED2_TALENTS.md`. "Equal" is measured by switching off all raid lines or all street effects: both must cost about as many campaigns.
 - Default, designer to confirm: each further pull-out between two raids costs more (8, 14, 20), to hold a single star back without hurting a crew.
 - Default, designer to confirm: minor talents get small raid effects; TRAINER, MENDER and BANKER get street effects.
+
+## 2026-12-26 (night) Joined campaign: plan for the night (designer)
+
+- **J2.7 builder gets one hour more** (until about 00:00): "Feel free to extend an hour as you are making progress".
+- **Approved for tonight:** after J2.7 is merged, tested, played in the browser and on the link, three fresh critics; then ONE
+  fix round on the joined campaign and the link updated with it ("yes, do the fix round tonight and update the link").
+- **Scope of the fix round:** clear faults only (bugs, confusing text, layout). New rules, cards and balance changes wait for
+  the designer and go into the morning report as questions (at most 7).
+- If J2.7 misses the 20-30% target, the critics still run on the best setting and are told that the difficulty is not final.
