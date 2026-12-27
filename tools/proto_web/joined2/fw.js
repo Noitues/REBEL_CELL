@@ -400,7 +400,7 @@ Object.assign(ENEMIES,{
 /* the old enemies in one line each, for the same places on the screen */
 {const L={intake:"No tricks: attackers, and VIRUS under its needles.",sepsis:"Its STATUS wedges double the VIRUS on you. Cleanse it, or take them first.",firebreak:"Three walls with double health. A wedge you take gives block to the next corp wedge on each side.",purge:"Its HEAL wedges also strip your statuses off its wedges.",strike:"Under a needle its attackers aim at your wedge with the most cards.",
   warden:"JAM under its needles, VIRUS from its STATUS wedge.",contra:"TOXIN: the next heal on a marked wedge of yours is damage.",scar:"Its DEFEND wedges give THORNS: whoever hits those wedges is hurt.",crash:"An attacker sits out a turn, then counts double.",sedate:"WEAKENED on all your wedges, every turn.",lifesup:"A wall with double health, two HEAL wedges, and it speeds up early.",
-  isolation:"Two walls with double health, and JAM under its needles.",surgical:"MARK on your wedges, and its needles aim at the one with the most cards.",dialysis:"TOXIN on you, and it turns one of your ATTACK wedges into a HEAL.",defib:"Its attackers charge up in turn: each sits out, then counts double.",sterile:"THORNS on its wedges, CORRODE on yours, and one of your ATTACK wedges is switched off each turn.",autoclave:"Barriers wash the cards off a wedge that crosses them; outlined wedges are sealed for a turn.",training:"A training wheel."};for(const k in L)ENEMIES[k].say=L[k]}
+  isolation:"Two walls with double health, and JAM under its needles.",surgical:"MARK on your wedges, and its needles aim at the one with the most cards.",dialysis:"TOXIN on you, and it turns one of your ATTACK wedges into a HEAL.",defib:"Its attackers charge up in turn: each sits out, then counts double.",sterile:"THORNS on its wedges, CORRODE on yours, and one of your ATTACK wedges is switched off each turn.",autoclave:"A wedge that crosses a barrier loses its statuses and block; most cards on it stay. Outlined wedges are sealed for a turn.",training:"A training wheel."};for(const k in L)ENEMIES[k].say=L[k]}
 const beside=j=>[mod(j+1),mod(j-1)];
 /* corp wedge order for ties: clockwise from the top needle */
 const topFirst=s=>s.w.map((w,i)=>i).sort((a,b)=>pos(s,a)-pos(s,b));
@@ -537,7 +537,7 @@ function seize(s,j){const w=s.w[j];if(w.o!=="P"||w.core||owned(s,"P")<2)return f
 /* ---- THE BLOOM: one mass with one pool of health (x.hp of x.top) over all its wedges; every wedge of it shows the pool. x.b = its buds [wedge, turns to the bang (0: none), the turn it came]; they have health of their own.
    x.re = the wedges of yours it reaches for next, x.need = what each of them needs. x.k = the health as last looked at (see xFelt). */
 Object.assign(ENEMIES,{bloom:{nm:"THE BLOOM",tier:"BOSS",hp:9,sig:"VIRUS",rule:"bloom",dense:2,bud:5,grow:1,cap:9,buds:[1,2,2],reach:[1,2,2],need:[8,10,12],feed:6,fuse:3,bang:10,rest:2,
-  say:"One mass, one health. It divides, consumes, rests. Take its buds for ground, hold what it reaches for, hit it hard while it rests.",
+  say:"One mass, one health. It divides, consumes, rests. A new bud takes its health out of the mass; taking the bud costs the mass nothing more. Mass 0: every corp wedge is yours, buds too.",
   layout:"PD PA CS CA CD CH CA CS CD PH PA PA",spins:[1,2,-1,3,-2],opening:[[],[["N","AMP"]]],loop:[[["N","AMP"]],[[7,"VIRUS"]],[[3,"AMP"]]],enrageFrom:10}});
 MORE.bloom={abilities:["MORE","FEED","SHORT","SHIELD","DEEP"],sites:{A3:"MORE",B3:"FEED",C3:"SHORT",D3:"SHIELD",E3:"DEEP"},
   names:{MORE:"ONE MORE BUD",FEED:"FULL MEAL",SHORT:"SHORT REST",SHIELD:"SHIELDED BUDS",DEEP:"DEEP REACH"},
@@ -662,7 +662,7 @@ RULE.informed={
    plus = what an ability adds, by phase. x.nd = the needles more than three, x.nx = the turn the next one comes, x.rw = the letters it rewrites when this turn ends [wedge, letter, whose it was], x.cur = where it looks first, x.gv = the MUTATE cards that come with the next hand (one of each phase; the others are in the discard pile). x.k: see xFelt. */
 const LETTER=["ATTACK","STATUS","HEAL","DEFEND"],FIT={ATTACK:"STATUS",STATUS:"ATTACK",HEAL:"DEFEND",DEFEND:"HEAL"};
 Object.assign(ENEMIES,{helix:{nm:"HELIX",tier:"BOSS",hp:17,sig:"VIRUS",rule:"helix",ph2:7,ph3:5,two:1,three:2,plus:[5,10,20],slots:[2,6,10],gap:2,soon:1,muts:[["MUTA","MUTG","MUTC"],["MUTT","MUTA","MUTG"]],bare:2,
-  say:"Wedges straight across pair up: ATTACK fits STATUS, HEAL fits DEFEND. A fitting pair of one side acts stronger. None left: it takes double damage.",
+  say:"Wedges straight across pair up: ATTACK fits STATUS, HEAL fits DEFEND. A fitting pair of one side acts stronger. Take one of the two or MUTATE it and the pair is broken; a MODE card changes only what the wedge does, not the pair. No corp pair left: it takes double damage.",
   layout:"PA PA CD CA CA CH PS PS CH CS CS CD",spins:[1,2,-1,3,-2],opening:[[],[["N","AMP"]]],loop:[[["N","AMP"]],[["N","AMP"],[7,"AMP"]],[["N","RANGE"]]],enrageFrom:6}});
 MORE.helix={abilities:["TRIPLE","EARLY","TWICE","WIDE","SCARCE"],sites:{A3:"TRIPLE",B3:"EARLY",C3:"TWICE",D3:"WIDE",E3:"SCARCE"},
   names:{TRIPLE:"THIRD BOND",EARLY:"FAST SPLICING",TWICE:"DOUBLE EDIT",WIDE:"STRONG BONDS",SCARCE:"SCARCE SAMPLES"},
@@ -693,6 +693,35 @@ RULE.helix={
     for(const [i,l,o] of x.rw)if(s.w[i].o===(o?"P":"C"))marks.push([i,"BECOMES "+LETTER[l],"bad",0]);
     const n=pairsOf(s,"C"),d=x.nx-s.turn;return LOOK([n?"ITS FITTING PAIRS: "+n:"NO FITTING PAIR: DAMAGE TO IT ×"+E.bare].concat(x.nx&&x.nd.length<E.slots.length?["ONE MORE NEEDLE "+(d>1?"IN "+d+" TURNS":"NEXT TURN")]:x.ph<2?["MORE NEEDLES FROM PHASE 2 ON"]:[],x.ph<3?["CHANGES WEDGE TYPES FROM PHASE 3 ON"]:[]),marks,{links,shade})}
 };
+
+/* ---- what the screen says before a move (J2.8): why something is refused, what a play would add, what a hit comes to. Nothing here changes a fight. ---- */
+/* what n damage to corp wedge j comes to under the enemy's rule as it stands now */
+function felt(s,j,n){const w=s.w[j];if(!s.x||!w||w.o!=="C")return n;const R=xr(s);if(R.hurt)return R.hurt(clone(s),j,n);return s.eid==="bloom"&&massy(s,j)&&stepAt(s,s.turn)==="R"?n*ENEMIES.bloom.rest:n}
+/* why no card of yours and no help goes on wedge i, or "" */
+const closed=(s,i)=>{const w=s.w[i];return w.sl>0?"This wedge is SEALED: nothing goes there.":xShut(s,i)?"Nothing goes there this turn: "+whyShut(s,i)+".":s.x&&xSleeps(s,i)?"This wedge is asleep: no card and no help goes there.":""};
+/* why helper id cannot help on wedge i, or "" */
+function whyHelp(s,id,i){if(canAssist(s,id,i))return"";if(guideStep(s))return"This fight shows you another move first.";const H=helperOf(s,id),w=s.w[i];if(!(id in s.as)||!w)return"Nobody of that name helps here.";if(s.outcome)return"The fight is over.";if((s.as[id]||0)<1)return id+" has no help left in this fight.";
+  const c=closed(s,i);if(c)return c;if(w.o!==ASSIST[H.c].tg)return id+({GUNNER:" shoots corp wedges only.",SAPPER:" puts a charge on corp wedges only.",HACKER:" jams corp wedges only.",FIXER:" gives block to your wedges only."})[H.c];
+  if(H.c==="SAPPER"&&w.ch>0)return"There is a charge on this wedge already: "+w.ch+". One a wedge at a time.";if(H.c==="HACKER"&&w.res.JAM)return"This wedge cannot be jammed this turn.";return id+" cannot help there."}
+/* why card h of the hand cannot be played on wedge i (-1: on none), or "" */
+function whyPlay(s,h,i){if(canPlay(s,h,i))return"";const k=s.hand[h],c=CARDS[k],w=s.w[i];if(s.outcome)return"The fight is over.";if(guideStep(s))return"This fight shows you another move first.";if(!k)return"No such card in your hand.";const nm=cname(k);if(costOf(s,k)>s.en)return nm+" costs "+costOf(s,k)+" energy, you have "+s.en+".";
+  if(!needsWedge(k))return i>=0?nm+" goes on no wedge: play it by itself.":nm+" is in play already.";if(!w)return nm+" needs a wedge.";const z=closed(s,i);if(z)return z;
+  if(k==="TURNAWAY")return"No patient is on the way to this wedge.";if(k==="PILL")return"Click the card itself to throw it out.";if(c.bs)return c.to&&w.t===c.to?"This wedge is "+(/^[AEIOU]/.test(c.to)?"an ":"a ")+c.to+" already.":nm+" does not go on this wedge.";
+  if(CONV[k]){if(w.sd)return"The corp changed this wedge already this turn.";if(w.t===CONV[k])return"This wedge is "+(/^[AEIOU]/.test(CONV[k])?"an ":"a ")+CONV[k]+" already."}
+  if(c.k==="buff"||c.tg===1){if(w.o!=="P")return nm+" goes on one of your wedges"+(c.st?": its action then puts "+nm+" on the wedges it reaches.":".");if(c.only&&w.t!==c.only)return nm+" goes on your "+c.only+" wedges only.";if(k==="TRIAGE")return"This wedge has full health.";if(k==="HARDWIRE")return"This wedge has HARDWIRE already.";if(k==="FIRENOW")return"This wedge just changed sides: it acts from the next turn on.";if(k==="OVERDRAW")return"This wedge has too little health to pay for it."}
+  if(c.tg==="N")return"The wheel cannot bring this wedge under a needle: it is not "+(s.pk.I_LONGNUDGE?"one or two steps":"one step")+" away from one.";if(w.o!=="C")return nm+" goes on a corp wedge.";
+  if(c.tg==="X")return nm+" takes only a corp wedge with less than "+CFG.execHp+" health.";if(c.tg==="H")return"This wedge has no HAYWIRE.";if(c.tg==="T")return nm+" goes only on a THREAT wedge, a corp wedge under a needle.";return nm+" cannot be played on this wedge."}
+/* what a card that may be played on wedge i would not do there, as the wheel stands, or "". Found by playing it on a copy: a second one of a kind that changes nothing, an action that reaches nobody */
+function idlePlay(s,h,i){const k=s.hand[h],w=s.w[i];if(!w||CARDS[k].k!=="buff"||!canPlay(s,h,i))return"";const z=clone(s);z.lite=true;const wheel=(q,own)=>JSON.stringify(q.w.map((u,j)=>{const b=u.b.slice();if(own&&j===i){const at=b.lastIndexOf(k);if(at>=0)b.splice(at,1)}return[u.o,u.hp,u.max,u.blk,u.kb,u.st,u.res,b,u.t,u.sd,u.hw,u.ch,info(q,j)]}));
+  play(z,h,i);if(w.b.includes(k)&&wheel(s)===wheel(z,1))return cname(k)+" does nothing more here: this wedge has it already.";const a=info(s,i),b=info(z,i);if(w.o!=="P"||!b.acts||b.idle)return w.o==="P"&&b.acts&&b.idle?"It does nothing yet: a STATUS wedge needs a status card first.":"";
+  if(!b.tg.length)return b.aim?"It would do nothing: "+(b.ofs?"no corp wedge":"no other wedge of yours")+" is under a needle now.":a.tg.length?"It would reach nobody.":"";return""}
+/* what is added to every hit or block of wedge i beyond the number of info: {n: always, may: talents and implants that add to some of its hits} */
+function added(s,i,I){const w=s.w[i];if(w.o!=="P")return{n:0,may:[]};return{n:I.t==="DEFEND"?pn(s,"W_PATCH")+pn(s,"I_BLASTDOORS"):0,may:(I.t==="ATTACK"?["W_EDGE","DMG","SKEET","TANK","FAR","SCOPE","RESON","I_HOLLOWPOINT","I_MARKSMAN","STEADY","REDLINE"]:["STEADY","REDLINE"].concat(I.t==="HEAL"?"DEEP":[])).filter(k=>s.pk[k])}}
+/* the turn a jammed corp wedge acts again at the latest, as long as nobody jams it again; 0 where the enemy's rule or a seal may keep it still as well */
+const wakes=(s,i)=>{const w=s.w[i],I=info(s,i);return w.o!=="C"||!(w.st.JAM>0)||s.bz||s.x&&xr(s).off?0:s.turn+(w.st.JAM<I.times?0:1+w.st.JAM-I.times)};
+/* what the help of id comes to: on wedge i, with its block, EXPOSED and the enemy's rule; and on the wedges it may go on, before any of these but the rule: [least, most] */
+const helpHit=(s,id,i)=>{const H=helperOf(s,id),w=s.w[i];return H.c==="GUNNER"?felt(s,i,Math.max(0,H.n+ex(w)-w.blk)):H.c==="SAPPER"?felt(s,i,H.n+ex(w)):H.n};
+const helpSpan=(s,id)=>{const H=helperOf(s,id);if(H.c!=="GUNNER"&&H.c!=="SAPPER")return[H.n,H.n];const l=s.w.map((w,j)=>j).filter(j=>canAssist(s,id,j)).map(j=>felt(s,j,H.n));return l.length?[Math.min(...l),Math.max(...l)]:[H.n,H.n]};
 /* v26 HQ boss AUTOCLAVE. bars = the barrier boundaries as needle positions (3 = between the 2 and 3 o'clock wedges, then 9, then 12 o'clock): a wedge that crosses one when the wheel turns is cleansed.
    Quarantine: the outlined wedges are sealed when the turn ends (sl = turns left). A SEALED wedge does not act; nothing targets, damages, heals, takes or changes it.
    ph2 / ph3 = corp wedges left at which the phase starts (a phase never goes back). quar = wedges outlined a turn by phase (quar3b from "late" turns into phase 3, when the third barrier also arrives);
@@ -1149,7 +1178,7 @@ function runFight(run){return newFight(runEnemies(run.fam,run.elite,run.rack)[ru
 /* integrity carries from fight to fight */
 function bank(run,s){if(run.mode)run.integ=s.integ;return run}
 function take(run,cards){run.deck=run.deck.concat(cards);run.idx++;return run}
-Object.assign(BOSS,MORE);return{helperOf,LATE,whyShut,fits:(a,b)=>FIT[a]===b,apart,poolSay,needles,share,offerSay,look,idle,spinsOf,openWheel,canDeal,deal,xShut,UNIQUES,PERKS,SIGNATURES,SIG_NUMBER,SIG_REACH,N,NEEDLES,CFG,STAT,STATUSES,KEYW,STATE_NAMES,tagsOf,states,kinds,CARDS,FAMILIES,POOL,RUN,STARTER,ENEMIES,ELITES,RACKS,rackOrder,rackOf,GUIDE,guideStep,BOSS,ASSIST,QORD,bars,bossPlan,canAssist,assist,assists,cname,mod,clone,pos,pointed,order,spinOf,script,newFight,reachOf,info,resolve,advance,board,digest,canPlay,play,moves,needsWedge,costOf,nudge,preview,endTurn,owned,newRun,offer,rewardPool,runFight,runEnemies,COUNTER,take,bank}
+Object.assign(BOSS,MORE);return{felt,whyHelp,whyPlay,idlePlay,added,wakes,helpHit,helpSpan,helperOf,LATE,whyShut,fits:(a,b)=>FIT[a]===b,apart,poolSay,needles,share,offerSay,look,idle,spinsOf,openWheel,canDeal,deal,xShut,UNIQUES,PERKS,SIGNATURES,SIG_NUMBER,SIG_REACH,N,NEEDLES,CFG,STAT,STATUSES,KEYW,STATE_NAMES,tagsOf,states,kinds,CARDS,FAMILIES,POOL,RUN,STARTER,ENEMIES,ELITES,RACKS,rackOrder,rackOf,GUIDE,guideStep,BOSS,ASSIST,QORD,bars,bossPlan,canAssist,assist,assists,cname,mod,clone,pos,pointed,order,spinOf,script,newFight,reachOf,info,resolve,advance,board,digest,canPlay,play,moves,needsWedge,costOf,nudge,preview,endTurn,owned,newRun,offer,rewardPool,runFight,runEnemies,COUNTER,take,bank}
 })();
 /*ENGINE-END*/
 if (typeof module === "object" && module.exports) module.exports = FW;

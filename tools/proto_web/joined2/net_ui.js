@@ -12,7 +12,7 @@
 #hand{flex:0 0 178px;flex-wrap:nowrap;align-items:stretch}
 #hand .card{flex:0 1 148px;min-width:0;overflow:hidden;padding:6px 8px}#hand .card .txt{font-size:12.5px;line-height:1.25}#hand .card .key{margin-top:auto}
 button.b.go.doom{background:var(--bad);border-color:var(--bad);padding-inline:8px;letter-spacing:.01em}#wheel text[x="360"]:not([style]){paint-order:stroke;stroke:#070a0f;stroke-width:4px}#ends{font-size:13px;line-height:1.35;color:var(--dim)}#rule.new{outline:2px solid var(--corp);outline-offset:4px}
-#bar{gap:5px}#bar .b{padding-inline:9px}#bar .b.go{padding-inline:14px}#bar .b.help8{padding:8px 6px;letter-spacing:0;font-size:12px;white-space:nowrap}
+#bar{gap:5px;flex-wrap:nowrap;align-items:stretch}#bar .b{padding-inline:9px;white-space:nowrap}#bar .b.go{padding-inline:14px}#bar .b.help8{padding:3px 8px;letter-spacing:0;font-size:12px;line-height:1.3;display:flex;flex-direction:column;align-items:center;justify-content:center}#bar .b.help8 span{font-weight:600}
 .ex{text-decoration:underline dotted;text-underline-offset:2px}
 .fx{grid-template-columns:minmax(0,1fr) minmax(0,1fr);line-height:1.1}.fx div{white-space:normal;min-width:0;font:600 11px/1.1 var(--disp)}.fx svg{flex:none}
 #hand .fx{gap:3px 2px}#hand .fx div{font-size:10px;gap:2px}#hand .fx svg{width:11px;height:11px}#app.many #hand .card{padding-inline:6px}
@@ -49,7 +49,7 @@ button.b.go.doom{background:var(--bad);border-color:var(--bad);padding-inline:8p
     const cards = (l, id, price, have) => '<div class="cards">' + l.map((k, i) => face(k, i, attr(id + k, price && price(k) > have), price ? price(k) + ' credits' : '')).join('') + '</div>';
     const implant = (k, id, note, off) => '<button class="imp" ' + attr(id, off) + '><b>' + esc(FW.PERKS[k].nm) + '</b>' + esc(FW.PERKS[k].line) + (note ? '<br><span class="you">' + note + '</span>' : '') + '</button>';
     /** Who runs, how they are, what they carry: the same line on every screen. */
-    function life(C) { const R = C.run, o = N.runner(C); return '<div class="life"><b class="you">' + o.cs + '</b><span>' + o.cls + '</span><span class="hp"><i style="width:' + Math.round(100 * N.health(R) / N.RULES.SCALE) + '%"></i></span><span>health <b>' + N.health(R) + '</b> of ' + N.RULES.SCALE + '</span><span>credits <b>' + N.purse(C) + '</b>' + (R.loose ? ' <span class="bad">(' + R.loose + ' not safe yet)</span>' : '') + '</span><span style="color:var(--dim)">' + o.cs + ' is lost at health 0, or with no wedge left in a fight.</span></div>'; }
+    function life(C) { const R = C.run, o = N.runner(C); return '<div class="life"><b class="you">' + o.cs + '</b><span>' + o.cls + '</span><span class="hp"><i style="width:' + Math.round(100 * N.health(R) / N.RULES.SCALE) + '%"></i></span><span>health <b>' + N.health(R) + '</b> of ' + N.RULES.SCALE + '</span><span title="Credits that are safe stay with the cell. The others are lost with ' + o.cs + ', until a SERVER RACK is won.">credits: <b class="good">' + C.credits + '</b> safe' + (R.loose ? ', <b class="bad">' + R.loose + '</b> not yet' : '') + '</span><span style="color:var(--dim)">' + o.cs + ' is lost at health 0, or with no wedge left in a fight.</span></div>'; }
     /** A patch-up in the health the player sees. */
     const patch = (C, n) => N.gain(C, n) ? 'PATCH UP: HEALTH +' + N.gain(C, n) : 'HEALTH IS FULL';
     const foot = C => { const o = N.runner(C); return '<div class="foot"><div>Deck of <b>' + o.deck.length + '</b>: ' + deck(o) + '</div><div>Implants of ' + o.cs + ': <b>' + imps(o) + '</b></div></div>'; };
