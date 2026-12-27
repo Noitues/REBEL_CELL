@@ -35,7 +35,7 @@
     /** What a netrun is worth for the tier 3 districts it brings in reach, as long as none is. */
     function leads(q) { const j = G.game, w = S.G.worldOf(j.c.seed), l = j.c.runs.concat(j.shut); if (j.won[2] < GR.HQ - 1 || j.won[3] >= P.hqAt || l.some(x => x.tier === 3)) return 0; return [q.d].concat(q.wins).some(d => w.districts[d].next.some(x => j.city.tier[x] === 3 && !j.had.includes(x))) ? 5 : 0; }
     /** How often each level of help counts more than the first, by class numbers: 0 at level 1. */
-    const help = o => { const h = N.helpOf(o), h1 = N.helpOf(o, 1); return h.n * h.times * (h.wide ? 1.4 : 1) / h1.n - 1; };
+    const help = o => { const h = N.helpOf(o), h1 = N.helpOf(o, 1); return h.n * h.times * (h.wide ? 1.4 : 1) * ((h1.pause || 0) + 1) / ((h.pause || 0) + 1) / h1.n - 1; };
     /** Somebody with the crew at their back. */
     const backed = o => strength(o) + P.back * G.game.C.crew.reduce((v, x) => v + (x === o ? 0 : help(x)), 0);
     /** The chance of o on a street of this tier, 4 is the corp HQ (easier with every ability of the boss that is off), as this bot sees it. */
@@ -72,14 +72,14 @@
     const who = () => { const l = G.free(); if (G.isLast()) return pickRunner(G.game.C).cs; if (want && l.some(o => o.cs === want)) return want; const q = G.game.c.runs[G.game.pend.i], w = runWorth(q); return l.slice().sort((a, b) => value(b, q, w) - value(a, q, w) || a.id - b.id)[0].cs; };
     function atMap() {
       const j = G.game, c = j.c, l = levels(); if (l) return l; const m = mend(); if (m) return m; if (!G.noRecruit() && (c.crew.length < 3 || j.C.credits >= G.recruitPrice() + 12)) return ['recruit']; if (!G.noRepair() && (c.hq <= 60 || P.repair === 'early') && j.C.credits >= G.repairPrice() + (c.crew.length < 3 ? G.recruitPrice() : KEEP.repair)) return ['repair'];
-      if (goes() || !c.runs.length) { const o = pickRunner(j.C); return G.lockOf(o.cs) ? ['pull', o.cs] : ['hq']; } const b = best(); want = b.o.cs; return G.lockOf(want) ? ['pull', want] : ['run', b.i];
+      if (G.phase() === 'stop') return ['stand']; if (goes() || !c.runs.length) { const o = pickRunner(j.C); return G.lockOf(o.cs) ? ['pull', o.cs] : ['hq']; } const b = best(); want = b.o.cs; return G.lockOf(want) ? ['pull', want] : ['run', b.i];
     }
     /** Does the next thing outside a raid and a street; the name of the phase it was. */
     function step() {
       const j = G.game, c = j.c, p = G.phase(), must = no => { if (no) throw new Error(p + ': ' + no); };
       if (p === 'gain') { const adds = k => { const d = B.swapFor(c, k); return d === 'none' ? -1 : B.adds(c, k); }, k = c.offer.slice().sort((x, y) => adds(y) - adds(x))[0], d = B.swapFor(c, k); must(S.pick(c, d === 'none' ? null : k, d === 'none' ? undefined : d)); }
       else if (p === 'work') must(S.leave(c, B.bestWork(c) || B.anyWork(c))); else if (p === 'hand') must(G.move('on')); else if (p === 'stick') { const k = G.stickers().slice().sort((a, b) => STICKERS.indexOf(a) - STICKERS.indexOf(b))[0]; must(G.move('stick', k, [4, 3, 2, 1, 0].find(i => !j.root[i]))); }
-      else if (p === 'map') must(G.move(...atMap())); else if (p === 'runner') must(G.move('runner', who())); return p;
+      else if (p === 'map' || p === 'stop') must(G.move(...atMap())); else if (p === 'runner') must(G.move('runner', who())); return p;
     }
     return { back: o => Math.round(100 * G.game.C.crew.reduce((v, x) => v + (x === o ? 0 : help(x)), 0)) / 100, step, atMap, levels, mend, runWorth, goes, worth, pickRunner, who, strength, P };
   }

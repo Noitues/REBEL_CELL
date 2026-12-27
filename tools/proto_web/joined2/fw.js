@@ -404,8 +404,11 @@ Object.assign(ENEMIES,{
 const beside=j=>[mod(j+1),mod(j-1)];
 /* corp wedge order for ties: clockwise from the top needle */
 const topFirst=s=>s.w.map((w,i)=>i).sort((a,b)=>pos(s,a)-pos(s,b));
-/* a wedge changes sides by a rule, without costing health: no card, status or block stays on it, and it acts from the next turn */
-function turnOver(s,j,o,hp){const t=s.w[j];t.o=o;t.max=Math.max(hp,o==="P"?CFG.pHp:cHp(s));t.hp=hp;t.blk=t.kb=0;t.b=[];t.res={};for(const k in STATUSES)t.st[k]=0;t.fl=true;t.rf=t.cm=t.mir=t.hw=false;t.sto=[];t.sd=false;t.sr=t.ch=t.fu=0;t.dr=false}
+/* what a wedge the corp took from you costs: a shield, or health (s.toll; at 0 the old 1). LAST LINE: the last shield gives block. HAIR TRIGGER, TWINSOUL: the first one lost costs twice */
+const tollOf=s=>s.toll||1;
+function loses(s,j){if(s.mode!=="block")return;const pip=()=>{if(s.ib>0){s.ib--;if(!s.ib&&s.pk.I_LASTLINE)for(const u of s.w)if(u.o==="P"){const g=gb(u,pn(s,"I_LASTLINE"));u.blk+=g;u.kb+=g}}else{s.integ=s.toll?Math.max(0,s.integ-s.toll):s.integ-1;if(s.integ<=0)s.down=true}};pip();if(s.pk.I_RECLAIM)s.fk["L"+j]=1;if((s.pk.I_HAIRTRIGGER||uq(s,"TWINSOUL"))&&!s.fk.hair){s.fk.hair=1;pip()}}
+/* a wedge changes sides by a rule: one of yours costs what every lost wedge costs (with the old rule, toll 0, nothing); no card, status or block stays on it, and it acts from the next turn */
+function turnOver(s,j,o,hp){const t=s.w[j],was=t.o;t.o=o;t.max=Math.max(hp,o==="P"?CFG.pHp:cHp(s));t.hp=hp;t.blk=t.kb=0;t.b=[];t.res={};for(const k in STATUSES)t.st[k]=0;t.fl=true;t.rf=t.cm=t.mir=t.hw=false;t.sto=[];t.sd=false;t.sr=t.ch=t.fu=0;t.dr=false;if(s.toll&&was==="P"&&o==="C")loses(s,j)}
 const grow=(t,n)=>{t.hp+=n;t.max=Math.max(t.max,t.hp)};
 /* the next wedge of yours from place c on, in steps around the wheel; never the operative's own */
 const yoursFrom=(s,c,step)=>{for(let q=0;q<N;q++){const j=mod(c+q*step);const w=s.w[j];if(w.o==="P"&&!w.core)return j}return -1};
@@ -531,7 +534,7 @@ const poolSay=(s,fc)=>!s.x||!xr(s).pool?"":" · "+xr(s).pool+" "+s.x.hp+(fc&&fc.
 const share=(s,j)=>s.x&&xr(s).share?xr(s).share(s,j):s.w[j].hp;
 /* health the corp still has against what it began with, in thirds: the phase of a boss with a pool (a phase never goes back). Returns true when a new one begins */
 function phaseOf(s,left,top){const p=left*3<=top?3:left*3<=top*2?2:1;if(p<=s.x.ph)return false;s.x.ph=p;return true}
-/* a wedge of yours the rule takes: it costs 1 health like every lost wedge. Never the last one, never the operative's. Returns whether it was taken */
+/* a wedge of yours the rule takes: it costs what every lost wedge costs. Never the last one, never the operative's. Returns whether it was taken */
 function seize(s,j){const w=s.w[j];if(w.o!=="P"||w.core||owned(s,"P")<2)return false;w.hp=0;brk(s,w,j,null);return w.o==="C"}
 
 /* ---- THE BLOOM: one mass with one pool of health (x.hp of x.top) over all its wedges; every wedge of it shows the pool. x.b = its buds [wedge, turns to the bang (0: none), the turn it came]; they have health of their own.
@@ -644,7 +647,7 @@ RULE.informed={
   held:s=>has(s,"RESTRAIN")?1:0,
   idle:()=>"asleep: does nothing this turn, no card and no help goes there",
   offers:s=>s.x.open>0,deal(s){const x=s.x;x.on&=~(1<<x.open-1);if(x.open-1===COND.indexOf("SEDATE"))x.sl=-1;if(x.open-1===COND.indexOf("PAPER"))s.hand=s.hand.filter(k=>k!=="FORM");x.open=0;x.took++;x.owe++;s.ens++},
-  offerSay:s=>"LIFT "+MORE.informed.names[COND[s.x.open-1]]+": COSTS A WEDGE IN PHASE 3",
+  offerSay:s=>"LIFT "+MORE.informed.names[COND[s.x.open-1]]+": COSTS A WEDGE"+(s.toll?" AND "+s.toll+" HEALTH":"")+" IN PHASE 3",
   shut:(s,j)=>s.x.bill.includes(j)&&others(s),shutSay:"billed, it dies last",
   taken(s,t,j){s.x.bill=s.x.bill.filter(i=>i!==j)},
   turn(s,E){const x=s.x;sedate(s);if(x.nx<x.of.length&&x.ph>1&&(x.ph>2||s.turn>=x.next)){x.open=x.of[x.nx++]+1;x.next=s.turn+E.gap}},
@@ -655,7 +658,7 @@ RULE.informed={
   look(s,E){const x=s.x,M=MORE.informed,marks=[],l=COND.filter(k=>has(s,k)).map(k=>M.names[k]);if(x.sl>=0)marks.push([x.sl,"ASLEEP","jam",1]);for(const j of x.bill)marks.push([j,others(s)?"BILLED: DIES LAST":"BILLED","bad",0]);
     if(x.owe&&owned(s,"C")<=E.ph3){const g=[];for(let k=0;k<x.owe;k++){const j=billed(s,g);if(j<0||owned(s,"P")-g.length<2)break;g.push(j);marks.push([j,"THE BILL","bad",1])}}
     const left=x.of.length-x.nx;
-    return LOOK(["ON YOU: "+(l.join(", ")||"NOTHING"),x.open?"IT OFFERS TO LIFT "+M.names[COND[x.open-1]]+". PRICE: YOUR WEDGE WITH THE LEAST HEALTH GOES TO THE CORP WHEN PHASE 3 STARTS ("+E.ph3+" CORP WEDGES LEFT), AND ENRAGE COMES A TURN SOONER. SEND IT DECLINES.":left?left+(left>1?" OFFERS":" OFFER")+" TO COME":"NO MORE OFFERS"].concat(x.owe?["YOU OWE "+x.owe+(x.owe>1?" WEDGES":" WEDGE")+(x.ph<3?" WHEN "+E.ph3+" OF ITS WEDGES ARE LEFT":"")]:[]),marks,{shade:x.sl>=0?[[x.sl,"jam"]]:[]})}
+    return LOOK(["ON YOU: "+(l.join(", ")||"NOTHING"),x.open?"IT OFFERS TO LIFT "+M.names[COND[x.open-1]]+". PRICE: YOUR WEDGE WITH THE LEAST HEALTH GOES TO THE CORP WHEN PHASE 3 STARTS ("+E.ph3+" CORP WEDGES LEFT)"+(s.toll?" AND COSTS "+s.toll+" HEALTH":"")+", AND ENRAGE COMES A TURN SOONER. SEND IT DECLINES.":left?left+(left>1?" OFFERS":" OFFER")+" TO COME":"NO MORE OFFERS"].concat(x.owe?["YOU OWE "+x.owe+(x.owe>1?" WEDGES":" WEDGE")+(x.ph<3?" WHEN "+E.ph3+" OF ITS WEDGES ARE LEFT":"")]:[]),marks,{shade:x.sl>=0?[[x.sl,"jam"]]:[]})}
 };
 
 /* ---- HELIX: twelve wedges are six pairs, each wedge with the one straight across. A letter is what the wedge does: ATTACK fits STATUS, HEAL fits DEFEND. A fitting pair one side owns acts stronger, yours too; its STATUS wedges carry the boss's status by themselves. The letter is the wedge's own (w.t): a mode card for one turn changes the action, not the letter.
@@ -699,8 +702,10 @@ RULE.helix={
 function felt(s,j,n){const w=s.w[j];if(!s.x||!w||w.o!=="C")return n;const R=xr(s);if(R.hurt)return R.hurt(clone(s),j,n);return s.eid==="bloom"&&massy(s,j)&&stepAt(s,s.turn)==="R"?n*ENEMIES.bloom.rest:n}
 /* why no card of yours and no help goes on wedge i, or "" */
 const closed=(s,i)=>{const w=s.w[i];return w.sl>0?"This wedge is SEALED: nothing goes there.":xShut(s,i)?"Nothing goes there this turn: "+whyShut(s,i)+".":s.x&&xSleeps(s,i)?"This wedge is asleep: no card and no help goes there.":""};
+/* how long a helper still rests, the fight at hand counted */
+const restSay=n=>n+" more "+(n===1?"fight":"fights");
 /* why helper id cannot help on wedge i, or "" */
-function whyHelp(s,id,i){if(canAssist(s,id,i))return"";if(guideStep(s))return"This fight shows you another move first.";const H=helperOf(s,id),w=s.w[i];if(!(id in s.as)||!w)return"Nobody of that name helps here.";if(s.outcome)return"The fight is over.";if((s.as[id]||0)<1)return id+" has no help left in this fight.";
+function whyHelp(s,id,i){if(canAssist(s,id,i))return"";if(guideStep(s))return"This fight shows you another move first.";const H=helperOf(s,id),w=s.w[i];if(!(id in s.as)||!w)return"Nobody of that name helps here.";if(s.outcome)return"The fight is over.";if((s.as[id]||0)<1)return H.rest?id+" RESTS: "+restSay(H.rest)+".":H.pause?id+" has helped in this fight and rests for the next "+restSay(H.pause).replace(" more","").replace(/^1 /,"")+".":id+" has no help left in this fight.";
   const c=closed(s,i);if(c)return c;if(w.o!==ASSIST[H.c].tg)return id+({GUNNER:" shoots corp wedges only.",SAPPER:" puts a charge on corp wedges only.",HACKER:" jams corp wedges only.",FIXER:" gives block to your wedges only."})[H.c];
   if(H.c==="SAPPER"&&w.ch>0)return"There is a charge on this wedge already: "+w.ch+". One a wedge at a time.";if(H.c==="HACKER"&&w.res.JAM)return"This wedge cannot be jammed this turn.";return id+" cannot help there."}
 /* why card h of the hand cannot be played on wedge i (-1: on none), or "" */
@@ -805,7 +810,7 @@ function newFight(eid,seed,fam,deck,opt){opt=opt||{};const E=ENEMIES[eid];seed=M
     /* the guided fight: gd = on, gi = forced steps done */
     gd:E.guide&&opt.guide!==false?1:0,gi:0,
     /* v26: as = bench assists left by class; bz = the boss's state (ph phase, p3 the turn phase 3 began, cur the quarantine cursor, out the outlined slots, off the abilities switched off) */
-    as:{},bz:null,x:null,dmg:Math.trunc(+opt.corpDamage)||0,hlp:null};
+    as:{},bz:null,x:null,dmg:Math.trunc(+opt.corpDamage)||0,hlp:null,toll:Math.max(0,Math.trunc(+opt.toll)||0)};
   if(s.gd){deck=GUIDE.deck.concat(FAMILIES[fam].sig);opt=Object.assign({},opt,{perks:[],holster:"",enBonus:0})}
   /* the uniques in the deck: their "deck" costs are on for this fight (a pk entry UQ_<card>) */
   for(const k of deck||[])if(CARDS[k]&&CARDS[k].uq)s.pk["UQ_"+k]=1;
@@ -820,7 +825,7 @@ function newFight(eid,seed,fam,deck,opt){opt=opt||{};const E=ENEMIES[eid];seed=M
   {const b0=pn(s,"W_RIG")+pn(s,"I_IRONHIDE");if(b0)for(const w of s.w)if(w.o==="P")w.blk=w.kb=b0}
   s.ib+=pn(s,"I_BALLAST");
   if(E.boss){const B=BOSS[E.boss];const off={};for(const x of opt.held||[]){const id=B.sites[x]||x;if(B.abilities.includes(id))off[id]=1}s.bz={ph:1,p3:0,cur:0,out:[],off};s.bz.out=outline(s)}
-  if(!s.gd)for(const c of opt.bench||[])if(c.c){if(!s.hlp)s.hlp={};s.hlp[c.id]={c:c.c,n:c.n};if(c.wide)s.hlp[c.id].wide=1;s.as[c.id]=c.times}else if(ASSIST[c])s.as[c]=(s.as[c]||0)+1;
+  if(!s.gd)for(const c of opt.bench||[])if(c.c){if(!s.hlp)s.hlp={};s.hlp[c.id]={c:c.c,n:c.n};if(c.wide)s.hlp[c.id].wide=1;if(c.rest)s.hlp[c.id].rest=c.rest;if(c.pause)s.hlp[c.id].pause=c.pause;s.as[c.id]=c.times}else if(ASSIST[c])s.as[c]=(s.as[c]||0)+1;
   /* the corp boots on turn 1: every corp wedge is jammed for each activation it would make (no health loss on turn 1) */
   s.w.forEach((w,i)=>{if(w.o==="C")w.st.JAM=pointed(s,i)?CFG.bootJamNeedle:CFG.bootJam});
   xStart(s,opt);s.draw=s.gd?deck.slice().reverse():shuffle(s,xDeck(s,(deck||STARTER(FAMILIES[fam].sig)).slice()));corpBuffs(s);
@@ -901,7 +906,7 @@ function brk(s,t,j,fx){if(s.x)xFelt(s,t,j,fx);if(t.hp>0||t.sl>0||xShut(s,j))retu
   /* DEAD HAND: before the corp takes your wedge, the corp wedges right beside it take damage */
   if(t.o==="P"&&s.pw.DEADHAND)for(const x of [mod(j+1),mod(j-1)]){const u=s.w[x];if(u.o==="C"){u.hp-=CFG.deadHand+ex(u);brk(s,u,x,null)}}
   const v=t.st.VIRUS;const mk=t.st.MARK;const was=t.o;t.o=was==="P"?"C":"P";
-  if(was==="P"&&s.mode==="block"){const pip=()=>{if(s.ib>0){s.ib--;/* LAST LINE */if(!s.ib&&s.pk.I_LASTLINE)for(const u of s.w)if(u.o==="P"){const g=gb(u,pn(s,"I_LASTLINE"));u.blk+=g;u.kb+=g}}else if(--s.integ<=0)s.down=true};pip();if(s.pk.I_RECLAIM)s.fk["L"+j]=1;if((s.pk.I_HAIRTRIGGER||uq(s,"TWINSOUL"))&&!s.fk.hair){s.fk.hair=1;pip()}}/* HAIR TRIGGER: the first wedge lost costs 2 pips */
+  if(was==="P")loses(s,j);
   if(was==="P"&&s.pk.I_EMITTER)for(const x of [mod(j+1),mod(j-1)])if(s.w[x].o==="P")s.w[x].blk+=gb(s.w[x],pn(s,"I_EMITTER"));
   t.max=t.o==="P"?CFG.pHp:cHp(s);t.hp=(t.o==="P"&&uq(s,"MASTERKEY")&&s.turn<=CFG.fragileTurns?CFG.fragileHp:CFG.flipHp)+(t.o==="P"?pn(s,"FRESH"):0);t.blk=t.o==="P"&&s.pk.I_VIRALLOAD?v:0;t.kb=0;t.b=t.o==="P"&&s.pk.I_CHAINRX?t.b.filter(k=>CARDS[k]):[];t.res={};
   for(const k in STATUSES)t.st[k]=0;t.fl=true;t.rf=t.cm=t.mir=t.hw=false;t.sto=[];t.sd=false;t.sr=0;t.ch=0;t.fu=0;t.dr=false;if(fx)fx.flip=t.o;if(s.x)xTaken(s,t,j,was);
@@ -1081,7 +1086,7 @@ function advance(s){const E=ENEMIES[s.eid];const left=s.en;const turned=!s.ancho
   s.disc=s.pk.COMBO?(s.tk.takes||0)*pn(s,"COMBO"):0;s.tk={};xHand(s);dossier(s);quick(s);thaw(s,F1)}
 const board=s=>JSON.stringify([s.outcome,s.w.map(w=>[w.o,w.hp,w.blk,w.kb,w.st.VIRUS,w.st.JAM,w.st.MARK,w.b.join(","),w.fl?1:0,w.rf?1:0,w.cm?1:0,w.mir?1:0,w.hw?1:0,w.st.HAYWIRE,w.sd===true?1:w.sd||0,w.fu,w.dr?1:0,w.t[0],w.st.WEAKENED,w.st.TOXIN,w.st.EXPOSED,w.st.CORRODE,w.st.THORNS,w.sr,w.sl||0,w.ch||0])].concat(s.x?[s.x,s.hand]:[]));
 const kv=o=>Object.keys(o).sort().map(k=>k+":"+o[k]).join(",");
-const digest=s=>JSON.stringify([s.turn,s.rot,s.en,s.enr,s.rng,s.hand,s.draw,s.discard,Object.keys(s.pw).sort(),s.spoil,s.bonus,s.show?1:0,s.rec,s.anchor?1:0,s.belt,s.integ,s.ib,s.down?1:0,s.life,Object.keys(s.pk).sort(),s.cred,s.disc,kv(s.tk),kv(s.fk),s.gi||0,kv(s.as||{}),s.bz?[s.bz.ph,s.bz.p3,s.bz.cur,s.bz.out.join("."),Object.keys(s.bz.off).sort().join(".")].join("/"):"",board(s)].concat(s.x?[s.x]:[],s.dmg?[s.dmg]:[]));
+const digest=s=>JSON.stringify([s.turn,s.rot,s.en,s.enr,s.rng,s.hand,s.draw,s.discard,Object.keys(s.pw).sort(),s.spoil,s.bonus,s.show?1:0,s.rec,s.anchor?1:0,s.belt,s.integ,s.ib,s.down?1:0,s.life,Object.keys(s.pk).sort(),s.cred,s.disc,kv(s.tk),kv(s.fk),s.gi||0,kv(s.as||{}),s.bz?[s.bz.ph,s.bz.p3,s.bz.cur,s.bz.out.join("."),Object.keys(s.bz.off).sort().join(".")].join("/"):"",board(s)].concat(s.x?[s.x]:[],s.dmg?[s.dmg]:[],s.toll?["toll"+s.toll]:[]));
 /* SURGE X spends all your energy; BELT FEED makes the first OVERCLOCK of a turn free */
 const baseCost=(s,k)=>k==="SURGE"?Math.max(1,s.en):k==="OVERCLOCK"&&s.pw.BELT&&!s.belt?0:CARDS[k].cost;
 /* perk discounts (never on SURGE X, never below 0): POWER CELL on powers, ZERO DAY on the turn's first card; then CHAIN RUNNER takes 1 more if something is left to pay */
@@ -1178,7 +1183,7 @@ function runFight(run){return newFight(runEnemies(run.fam,run.elite,run.rack)[ru
 /* integrity carries from fight to fight */
 function bank(run,s){if(run.mode)run.integ=s.integ;return run}
 function take(run,cards){run.deck=run.deck.concat(cards);run.idx++;return run}
-Object.assign(BOSS,MORE);return{felt,whyHelp,whyPlay,idlePlay,added,wakes,helpHit,helpSpan,helperOf,LATE,whyShut,fits:(a,b)=>FIT[a]===b,apart,poolSay,needles,share,offerSay,look,idle,spinsOf,openWheel,canDeal,deal,xShut,UNIQUES,PERKS,SIGNATURES,SIG_NUMBER,SIG_REACH,N,NEEDLES,CFG,STAT,STATUSES,KEYW,STATE_NAMES,tagsOf,states,kinds,CARDS,FAMILIES,POOL,RUN,STARTER,ENEMIES,ELITES,RACKS,rackOrder,rackOf,GUIDE,guideStep,BOSS,ASSIST,QORD,bars,bossPlan,canAssist,assist,assists,cname,mod,clone,pos,pointed,order,spinOf,script,newFight,reachOf,info,resolve,advance,board,digest,canPlay,play,moves,needsWedge,costOf,nudge,preview,endTurn,owned,newRun,offer,rewardPool,runFight,runEnemies,COUNTER,take,bank}
+Object.assign(BOSS,MORE);return{felt,whyHelp,whyPlay,idlePlay,added,wakes,helpHit,helpSpan,helperOf,LATE,tollOf,restSay,whyShut,fits:(a,b)=>FIT[a]===b,apart,poolSay,needles,share,offerSay,look,idle,spinsOf,openWheel,canDeal,deal,xShut,UNIQUES,PERKS,SIGNATURES,SIG_NUMBER,SIG_REACH,N,NEEDLES,CFG,STAT,STATUSES,KEYW,STATE_NAMES,tagsOf,states,kinds,CARDS,FAMILIES,POOL,RUN,STARTER,ENEMIES,ELITES,RACKS,rackOrder,rackOf,GUIDE,guideStep,BOSS,ASSIST,QORD,bars,bossPlan,canAssist,assist,assists,cname,mod,clone,pos,pointed,order,spinOf,script,newFight,reachOf,info,resolve,advance,board,digest,canPlay,play,moves,needsWedge,costOf,nudge,preview,endTurn,owned,newRun,offer,rewardPool,runFight,runEnemies,COUNTER,take,bank}
 })();
 /*ENGINE-END*/
 if (typeof module === "object" && module.exports) module.exports = FW;
