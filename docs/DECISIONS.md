@@ -21896,3 +21896,16 @@ Plan and brief updated: `CAMPAIGN_GROWTH_PLAN.md` sections 3 to 5, `BRIEF_JOINED
   SPIKE is ROAD SPIKES, GHOST is FALSE ALARM, OVERCLOCK is ACCELERANT, REWIRE is REROUTE. Combo WILDFIRE is FLASHOVER. The street shut
   under an overpass is OVERPASS DROP. (Calls, designer may overrule.)
 - **Open questions for the designer:** the six in docs/design/raid_breach/MORNING_2026-12-27.md. Nothing of them is built.
+
+### Rulings on the six questions after J2.8 (designer, 2026-12-27)
+
+1. **Every lost wedge does damage to the operative;** a lost fight is still the whole operative lost. (Today 1 health a wedge; call: start at 2,
+   also measure 3. "No wedge left" still loses the fight. INFORMED CONSENT's bill now costs health too.)
+2. **Bosses are deck checks by design.** Each boss's rule is its identity; played wrong or with no deck for it, the fight should be lost; the
+   whole campaign is there to prepare. Only less health is open, nothing softer. Critics are told so.
+3. **Helpers can be used in every fight, but then rest for a number of netrun fights.** (Calls: once a fight, rest 2 fights to start with, counted
+   up to the boss, everybody rested at the start of a netrun.)
+4. Won fights that drag: **leave it.**
+5. Raid loss flat over its worst part: designer asked for an explanation; **open**, nothing built.
+6. **One stop at the HQ before the raid** a netrun draws: yes.
+- Build J2.9: docs/design/raid_breach/BRIEF_JOINED2_J29.md. One balance pass after it, target unchanged (20 to 30%).
