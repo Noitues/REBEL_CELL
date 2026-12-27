@@ -21923,3 +21923,12 @@ Plan and brief updated: `CAMPAIGN_GROWTH_PLAN.md` sections 3 to 5, `BRIEF_JOINED
 - Other calls: a raid drawn by PULL OUT comes at once, without the stop; at the stop no netrun, corp HQ try or PULL OUT; FIXER helps on three
   wedges from level 3 (was 4).
 - Checks: 166,163 tests on the merged state; HQ stop, posts, street, helpers and one played turn seen in the browser.
+
+### Rulings on the two questions after J2.9 (designer, 2026-12-27)
+
+- **"Remove the shields":** a fight starts with no free shields. Every lost wedge costs health from the first on. (Call: cards, implants and
+  talents that give a shield stay.)
+- **"Every bit of evidence counts":** what a raid costs the HQ has no steps any more. (Call: straight lines between today's points, so 60 at
+  nothing burned, 45 at 66%, 30 at 75%, 15 at 83%, 6 at 92%, 0 at all for the Heat 75 raid. Full costs stay 10/30/60/100. Upgrades and kept
+  plays stay at the marks they have.)
+- Build J2.10: docs/design/raid_breach/BRIEF_JOINED2_J210.md, then one balance pass, target 20 to 30%.
