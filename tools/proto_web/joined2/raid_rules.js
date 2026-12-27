@@ -779,7 +779,7 @@
     if (barred(s, kind)) return;
     us.forEach(u => { u.got = (u.got || NONE).concat(kind + id); });
     if (s.combo) { const i = s.combo.findIndex(c => c.kind === kind && c.id === id), ids = us.map(u => u.id); if (i < 0) s.combo = s.combo.concat(Object.assign({ kind, id, step: s.steps, round: s.round, us: ids }, where, more)); else { const c = s.combo[i]; s.combo = s.combo.map((q, j) => j === i ? Object.assign({}, c, { us: c.us.concat(ids.filter(x => !c.us.includes(x))) }, more && more.len ? { len: Math.max(c.len || 0, more.len) } : {}) : q); } }
-    if (s.lines && isNamed(kind) && s.chained !== s.round && us.some(u => lineAt(s, 'COMBO', u.n))) { s.chained = s.round; s.stock = Object.assign({}, s.stock, { blocks: s.stock.blocks + LN.COMBO }); works(s, 'COMBO', { n: us.find(u => lineAt(s, 'COMBO', u.n)).n }, 'a roadblock back'); }
+    if (s.lines && isNamed(kind) && s.chained !== s.round && us.some(u => lineAt(s, 'COMBO', u.n))) { s.chained = s.round; s.stock = Object.assign({}, s.stock, { blocks: s.stock.blocks + LN.COMBO }); works(s, 'COMBO', { n: us.find(u => lineAt(s, 'COMBO', u.n)).n }, LN.COMBO + ' roadblocks back'); }
     const f = COMBO[kind].fam; if (rank(s, f) >= LEVERS.RANKS && !s.paid.includes(f)) giveBack(s, f, id);
   }
   /** A trap comes back to the hand, to whoever brought it. */
@@ -897,7 +897,7 @@
   }
   const reach = (s, t) => area(mapOf(s), t.n, t.kind === 'DARK' && s.power.includes('NIGHT') ? LEVERS.NIGHT_REACH : t.kind === 'FIRE' && s.power.includes('BONFIRE') ? LEVERS.BONFIRE : LEVERS.REACHES[t.kind] + (t.twin && t.kind === 'JAM' ? 1 : 0) + (t.kind === 'JAM' && lineAt(s, 'RANGEFINDER', t.n) ? LN.RANGEFINDER : 0) + (t.kind === 'FOAM' && lineAt(s, 'PIERCE', t.n) ? LN.PIERCE : 0)), lasts = (s, t) => { const v = trapLen(s, t.kind, t.twin); return s.lines ? t.kind === 'ORDERS' ? Math.min(LEVERS.THROW, v + lineLen(s, t)) : v + lineLen(s, t) : v; };
   /** What lines add to how long, or how far back, a trap works. */
-  const lineLen = (s, t) => smallAt(s, t.kind, t.n) + bigLen(s, t), bigLen = (s, t) => t.kind === 'FIRE' ? lineAt(s, 'SHRAPNEL', t.n) ? LN.SHRAPNEL : 0 : t.kind === 'JAM' ? lineAt(s, 'W_DEADSHOT', t.n) ? LN.W_DEADSHOT : 0 : t.kind === 'ORDERS' ? lineAt(s, 'SWARMTAC', t.n) ? LN.SWARMTAC : 0 : t.kind === 'DARK' && lineAt(s, 'STATIC', t.n) ? LN.STATIC : 0;
+  const lineLen = (s, t) => smallAt(s, t.kind, t.n) + bigLen(s, t), bigLen = (s, t) => t.kind === 'FIRE' ? lineAt(s, 'SHRAPNEL', t.n) ? LN.SHRAPNEL : 0 : t.kind === 'JAM' ? (lineAt(s, 'W_DEADSHOT', t.n) ? LN.W_DEADSHOT : 0) + (lineAt(s, 'RANGEFINDER', t.n) ? LN.RANGE_LONG : 0) : t.kind === 'FOAM' ? lineAt(s, 'PIERCE', t.n) ? LN.PIERCE_LONG : 0 : t.kind === 'ORDERS' ? lineAt(s, 'SWARMTAC', t.n) ? LN.SWARMTAC : 0 : t.kind === 'DARK' && lineAt(s, 'STATIC', t.n) ? LN.STATIC : 0;
   /** Whether a JAM turns people back (REVOLVING DOOR). */
   const doorLike = (s, kind) => kind === 'JAM' && s.power.includes('DOOR');
   /** Whether a trap works on those who walk in later. */

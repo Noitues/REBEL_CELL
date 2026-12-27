@@ -175,10 +175,10 @@ const send = (s, list) => list.forEach(([sign, d]) => { if (s.at[sign] !== d) S.
 function guessLast(s, list) { const c = S.copy(s); c.ghost = true; send(c, list); play('plain', c, 1, Q); return c.ev; }
 /** Every choice of posts still open: lists of districts, one for each free person. */
 function postings(s) { const n = Math.min(S.unposted(s).length, S.openPlaces(s).length), l = S.openPlaces(s).map(p => p.d), o = []; const go = (i, k) => { if (k.length === n) { o.push(k); return; } for (let j = i; j < l.length; j++) go(j + 1, k.concat(l[j])); }; go(0, []); return o; }
-/** What a raid line is worth to the bot where it works on the whole way, in evidence; a guess, nothing here is measured yet. */
-const LINE = { CQB: 1, SHRAPNEL: 1, W_WRECK: 2, RANGEFINDER: 0.7, W_DEADSHOT: 1, VETHANDS: 2.5, SWARMTAC: 1, STATIC: 0.7, W_GHOST: 0.5, W_FOREMAN: 1.5, OVERSEER: 2.5, QUICK: 2, SCOPE: 2, COMBO: 0.5, EXEC: 0.5, OVERRIDE: 0.7, PIERCE: 1, AP: 0.5, RESON: 0.7, FORT: 1, HEAD: 0.5, HOLSTER: 2.5 };
+/** What a raid line is worth to the bot where it works on the whole way, in evidence, as measured one by one (node bal_talents.js raids, README), rounded. */
+const LINE = { CQB: 2, SHRAPNEL: 2, W_WRECK: 1.5, RANGEFINDER: 2.5, W_DEADSHOT: 2.5, VETHANDS: 3, SWARMTAC: 2.5, STATIC: 2, W_GHOST: 2, W_FOREMAN: 3, OVERSEER: 2.8, QUICK: 3, SCOPE: 2.5, COMBO: 2, EXEC: 3, OVERRIDE: 2.5, PIERCE: 2.5, AP: 1.5, RESON: 2.5, FORT: 3, HEAD: 0.3, HOLSTER: 3.3 };
 /** The same for the small effects of minors, by kind. */
-const SMALL = { JAM: 0.8, FOAM: 0.8, FIRE: 0.6, DARK: 0.8, TRUCK: 0.5, DMZ: 0.8 }, lineWorth = id => LINE[id] || SMALL[S.GROW.MINOR_RAID[id]] || 0;
+const SMALL = { JAM: 1.5, FOAM: 2, FIRE: 1.5, DARK: 2, TRUCK: 2, DMZ: 0.7 }, lineWorth = id => LINE[id] || SMALL[S.GROW.MINOR_RAID[id]] || 0;
 /** How much of their usual way lies where lines of somebody at district d would work, 0 to 1. */
 function covers(s, d) { const m = S.mapOf(s), r = s.way8 || (s.way8 = S.route(s, S.leadOf(m))), a = S.areaOf(s, d); return Math.min(1, r.filter(n => a[n]).length / 8); }
 /** What somebody at district d adds: their raid lines on that ground, and the site there. */
@@ -190,7 +190,8 @@ const wide8 = s => !!s.talents || s.places.length > 7;
 /** The pieces raid lines add, on their way where their owner is: they are nobody else's. A roadblock goes up where the raid then lasts longest, or is held back. */
 function gifts(s) {
   for (const g of s.gifts.filter(x => x.what !== 'WALL')) { const u = leader(s); if (!u) return; const l = S.route(s, u).filter(n => S.inArea(s, g.who, n) && !S.noTrap(s, n) && !S.trapsAt(s, n).length); if (!l.length) continue; const kinds = g.what === 'ANY' ? ['ORDERS', 'FOAM', 'JAM', 'FIRE', 'DARK'] : [g.what], n = l[Math.floor(l.length / 2)]; for (const k of kinds) if (S.giftTrap(s, n, k) >= 0 && !S.trap(s, n, k)) break; }
-  for (let g = s.gifts.filter(x => x.what === 'WALL').length; g > 0; g--) { const m = S.mapOf(s), u = leader(s), r = u ? S.route(s, u) : [], v0 = rollout(s, hold); let b = null; for (let i = 1; i < r.length; i++) { const e = street(m, r[i - 1], r[i]); if (S.giftWall(s, e) < 0 || S.canBlock(s, e) || S.block(s, e)) continue; const v = rollout(s, hold) - v0; S.undo(s); if (!b || v > b.v) b = { e, v }; } if (!b || b.v < 1) return; S.block(s, b.e); }
+  let few = null; // the best places of the first look: later roadblocks try only those, or a raid with many of them takes far too long
+  for (let g = s.gifts.filter(x => x.what === 'WALL').length; g > 0; g--) { const m = S.mapOf(s), u = leader(s), r = u ? S.route(s, u) : [], v0 = rollout(s, hold), all = r.slice(1).map((n, i) => street(m, r[i], n)), seen = []; let b = null; for (const e of few ? few.filter(x => all.includes(x)) : all) { if (S.giftWall(s, e) < 0 || S.canBlock(s, e) || S.block(s, e)) continue; const v = rollout(s, hold) - v0; S.undo(s); seen.push({ e, v }); if (!b || v > b.v) b = { e, v }; } few = few || seen.sort((x, y) => y.v - x.v || x.e - y.e).slice(0, 5).map(x => x.e); if (!b || b.v < 1) return; S.block(s, b.e); }
 }
 const staff = (s, list) => list.forEach(d => S.post(s, d));
 /** What a quick look says will be left: the raid played by the plain bot, with these posts, else the first that are open. */
