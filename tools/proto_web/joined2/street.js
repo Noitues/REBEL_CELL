@@ -38,7 +38,7 @@
     /** The signature somebody is drafted with: one of their class's three, by campaign and call sign. */
     const draft = (seed, q) => { const l = SIGS[q.kind], r = { rng: (Math.imul(seed, 40503) ^ str('signature_' + q.kind + '_' + q.sign)) | 0 }; return l[Math.floor(rnd(r) * l.length)]; };
     /** The family of their fights: that of the signature on their wheel, until they have one that of the card in their starter deck. */
-    const familyOf = o => FW.SIGNATURES[o.wheel.core || o.first];
+    const familyOf = o => FW.SIGNATURES[o.wheel.core && !GROW.muted('street', o.wheel.core) ? o.wheel.core : o.first];
     function join(C, q) { const core = draft(C.seed, q), o = { id: C.oid++, cs: q.sign, cls: q.kind, level: 1, first: core, cross: null, wheel: { core: null, majors: Array(RULES.MAJORS).fill(null), minors: Array(RULES.MINORS).fill(null) }, deck: [], imps: [], use: { remove: 0, swap: 0 } }; o.deck = FW.STARTER(FW.FAMILIES[familyOf(o)].sig); C.crew.push(o); return o; }
     // ---- levels: level 2 is one of the class's three signatures, each one after that a major and two minors ----
     /** What somebody may choose at the next level: [{core}] or [{major, minors, cross}], by campaign, person and level, so that waiting or looking changes nothing. Nothing is offered that they have, or that would do nothing for them. */
@@ -50,10 +50,12 @@
     /** One level for somebody: choice i of offers. Another signature than the one they were drafted with brings its card in place of the old one. */
     function raise(C, cs, i) {
       const o = C.crew.find(x => x.cs === cs), q = o && offers(C, cs)[i]; if (!q) return 'Not on offer.'; const sig = k => FW.FAMILIES[FW.SIGNATURES[k]].sig, put = (l, k) => { const at = l.indexOf(null); if (at >= 0) l[at] = k; };
-      if (q.core) { o.wheel.core = q.core; if (q.core !== o.first) { const at = o.deck.indexOf(sig(o.first)); if (at >= 0) o.deck[at] = sig(q.core); else o.deck.push(sig(q.core)); } } else { put(o.wheel.majors, q.major); q.minors.forEach(k => put(o.wheel.minors, k)); if (q.cross) { o.cross = q.cross; o.deck.push(sig(q.cross)); } } o.level++; return '';
+      if (q.core) { o.wheel.core = q.core; if (q.core !== o.first && !GROW.muted('street', q.core)) { const at = o.deck.indexOf(sig(o.first)); if (at >= 0) o.deck[at] = sig(q.core); else o.deck.push(sig(q.core)); } else if (q.core === o.first && !GROW.muted('street', q.core)) for (let i = 0; i < GROW.ON_STREET.SIG; i++) o.deck.push(sig(q.core)); } else { put(o.wheel.majors, q.major); q.minors.forEach(k => put(o.wheel.minors, k)); if (q.cross) { o.cross = q.cross; if (!GROW.muted('street', 'CROSS')) o.deck.push(sig(q.cross)); } } o.level++; return '';
     }
     /** What somebody brings to a raid: their signature, their majors, and the signature CROSS-TRAINED gave them. */
-    const talents = o => [o.wheel.core].concat(o.wheel.majors, o.cross).filter(k => k);
+    const talents = o => [o.wheel.core].concat(o.wheel.majors, o.cross).filter(k => k && !GROW.muted('raid', k));
+    /** The same with their minors, which have a small effect each in a raid: what a raid is given. */
+    const brings = o => talents(o).concat(o.wheel.minors.filter(k => k && GROW.MINOR_RAID[k] && !GROW.muted('raid', k)));
     /** Somebody lost: gone with their deck, their implants and their wheel. */
     function gone(C, cs) { const i = C.crew.findIndex(o => o.cs === cs); if (i < 0) return; const o = C.crew.splice(i, 1)[0]; C.lost.push({ cs: o.cs, cls: o.cls, deck: o.deck.length, imps: o.imps.length, level: o.level }); }
     const maxHp = o => RULES.HP[o.cls], runner = C => C.run ? C.crew.find(o => o.id === C.run.op) : null;
@@ -102,21 +104,23 @@
      */
     const health = R => integ(R), gain = (C, n) => integ(Object.assign({}, C.run, { hp: Math.min(C.run.max, C.run.hp + n + C.run.lv.heal) })) - integ(C.run), aboutHeal = (C, n) => { const v = (n + C.run.lv.heal) * RULES.SCALE / C.run.max; return (v === Math.round(v) ? '' : 'about ') + Math.round(v); };
     /** What a fight gets from who runs: the talents on their wheel, sorted, then their implants in the order they came. */
-    function perksOf(o) { const l = []; o.wheel.majors.concat(o.wheel.minors).filter(k => k).sort(sortId).concat(o.imps).forEach(k => { if (FW.PERKS[k] && FW.PERKS[k].st === 'FIGHT' && !l.includes(k)) l.push(k); }); return l; }
+    function perksOf(o) { const l = []; o.wheel.majors.concat(o.wheel.minors).filter(k => k && !GROW.muted('street', k)).sort(sortId).concat(o.imps).forEach(k => { if (FW.PERKS[k] && FW.PERKS[k].st === 'FIGHT' && !l.includes(k)) l.push(k); }); return l; }
     /** What somebody does for the runner of a fight, at the level they have (or lv): {id: call sign, c: class, n: how much, times: in a fight}. */
-    const helpOf = (o, lv) => { const i = Math.max(1, Math.min(GROW.MAX_LEVEL, lv || o.level)) - 1; return { id: o.cs, c: o.cls, n: GROW.HELP[o.cls][i], times: GROW.HELP.TIMES[i] }; };
+    const helpOf = (o, lv) => { const i = Math.max(1, Math.min(GROW.MAX_LEVEL, lv || o.level)) - 1; const wide = (GROW.HELP.WIDE || {})[o.cls]; return Object.assign({ id: o.cs, c: o.cls, n: GROW.HELP[o.cls][i], times: GROW.HELP.TIMES[i] }, wide && wide[i] ? { wide: 1 } : {}); };
     /** The same in short: JAM 2, 9 damage, twice. */
-    const helpSay = h => ({ GUNNER: h.n + ' damage', SAPPER: 'charge ' + h.n, HACKER: 'JAM ' + h.n, FIXER: h.n + ' block' })[h.c] + (h.times > 1 ? ', twice' : '');
+    const helpSay = h => ({ GUNNER: h.n + ' damage', SAPPER: 'charge ' + h.n, HACKER: 'JAM ' + h.n, FIXER: h.n + ' block' })[h.c] + (h.wide ? ' on 3 wedges' : '') + (h.times > 1 ? ', twice' : '');
     /** Everybody who does not run helps, free or locked at a site: each on their own. */
-    const bench = (C, o) => C.crew.filter(x => x !== o).sort((a, b) => a.id - b.id).map(x => helpOf(x));
-    function setup(C, n) { const o = runner(C), R = C.run, own = Object.assign({ health: 0, damage: 0, faster: 0 }, GROW.FOE[enemy(C, n)]); if (enemy(C, n) === 'triage') Object.keys(GROW.TRIAGE).forEach(k => { FW.ENEMIES.triage[k] = own[k] || GROW.TRIAGE[k]; }); return { eid: enemy(C, n), seed: seedOf(fightSeed(C, n)), fam: familyOf(o), deck: o.deck.slice(), opt: { mode: 'block', integ: integ(R), perks: perksOf(o), holster: o.wheel.majors.includes('HOLSTER') ? FW.FAMILIES[familyOf(o)].sig : '', enBonus: (o.imps.includes('I_DEEPWELL') ? R.energy : 0) + R.lv.energy, corpHpBonus: Math.max(0, n.type === 'boss' ? Math.round(FW.ENEMIES[enemy(C, n)].hp * (GROW.BOSS.health + own.health) / 100) : R.lv.health + own.health), corpDamage: (n.type === 'boss' ? GROW.BOSS.damage : R.lv.damage) + own.damage, enrageShift: Math.max(0, R.lv.faster + own.faster), held: R.off, bench: bench(C, o) } }; }
+    const bench = (C, o) => C.crew.filter(x => x !== o).sort((a, b) => a.id - b.id).map(x => helpFor(o, x));
+    /** What x does for runner o: a level more with TRAINER. */
+    const helpFor = (o, x) => helpOf(x, x.level + (perkOn(o, 'TRAINER') ? GROW.ON_STREET.TRAINER : 0));
+    function setup(C, n) { const o = runner(C), R = C.run, own = Object.assign({ health: 0, damage: 0, faster: 0 }, GROW.FOE[enemy(C, n)]); if (enemy(C, n) === 'triage') Object.keys(GROW.TRIAGE).forEach(k => { FW.ENEMIES.triage[k] = own[k] || GROW.TRIAGE[k]; }); return { eid: enemy(C, n), seed: seedOf(fightSeed(C, n)), fam: familyOf(o), deck: o.deck.slice(), opt: { mode: 'block', integ: integ(R), perks: perksOf(o), holster: perkOn(o, 'HOLSTER') ? FW.FAMILIES[familyOf(o)].sig : '', enBonus: (o.imps.includes('I_DEEPWELL') ? R.energy : 0) + R.lv.energy, corpHpBonus: Math.max(0, n.type === 'boss' ? Math.round(FW.ENEMIES[enemy(C, n)].hp * (GROW.BOSS.health + own.health) / 100) : R.lv.health + own.health), corpDamage: (n.type === 'boss' ? GROW.BOSS.damage : R.lv.damage) + own.damage, enrageShift: Math.max(0, R.lv.faster + own.faster), held: R.off, bench: bench(C, o) } }; }
     function fight(C, n) { const q = setup(C, n); C.S = FW.newFight(q.eid, q.seed, q.fam, q.deck, q.opt); C.run.energy = 0; C.run.fights++; C.met = Object.assign({}, C.met, { [q.eid]: metOf(C, q.eid) + 1 }); C.undo = []; C.screen = 'fight'; }
     function endFight(C) {
       const s = C.S, R = C.run, n = here(C), o = runner(C), won = s.outcome === 'win', was = R.hp; R.hp = won ? healthAfter(R, s.down ? 0 : s.integ) : 0; C.fights.push({ st: R.st, type: n.type, enemy: s.eid, layer: n.layer, cls: o.cls, fam: s.fam, won, turns: s.turn, from: was, to: R.hp, deck: o.deck.length });
-      if (!won || R.hp <= 0) { over(C, false); return; } if (n.type === 'boss') { over(C, true); return; } const hard = isHard(n), cred = RULES.CREDITS[hard ? 'hard' : 'fight'] + (s.cred || 0); R.loose += cred; const safe = n.type === 'rack'; if (safe) { if (!isEnd(C, n)) heal(C, RULES.RACK_HEAL); bank(C); }
+      if (!won || R.hp <= 0) { over(C, false); return; } if (n.type === 'boss') { over(C, true); return; } const hard = isHard(n), cred = RULES.CREDITS[hard ? 'hard' : 'fight'] + (s.cred || 0) + (perkOn(o, 'BANK') ? GROW.ON_STREET.BANK : 0); R.loose += cred; if (perkOn(o, 'MENDER')) R.hp = Math.min(R.max, R.hp + GROW.ON_STREET.MENDER); const safe = n.type === 'rack'; if (safe) { if (!isEnd(C, n)) heal(C, RULES.RACK_HEAL); bank(C); }
       C.S = null; C.undo = []; C.offer = { cards: loot(C, hard), hard, rerolls: 0, taken: false, imp: hard ? chip(C, o) : null, impTaken: !hard, more: !hard && perkOn(o, 'PACK') ? 1 : 0, cred, turns: s.turn, safe }; if (!C.offer.imp) C.offer.impTaken = true; C.screen = 'reward';
     }
-    const perkOn = (o, k) => o.wheel.majors.concat(o.wheel.minors).includes(k);
+    const perkOn = (o, k) => o.wheel.majors.concat(o.wheel.minors).includes(k) && !GROW.muted('street', k);
 
     // ---- what is offered ----
     /** Three cards: for each one draw for the rarity, one for the card of that rarity; a rarity with none left gives the next lower one, then the next higher. */
@@ -198,7 +202,7 @@
     function haul(C, cs) { const o = C.crew.find(x => x.cs === cs); if (!o || C.run) return; C.street++; for (let i = 0; i < HAUL.cards; i++) o.deck.push(loot(C, false, 1)[0]); for (let i = 0; i < HAUL.imps; i++) { const k = chip(C, o); if (k) o.imps.push(k); } C.credits += HAUL.credits; }
     /** What is the same after the same moves. */
     const digest = C => { const { undo, ...z } = C; return hash([z, (undo || []).length]); };
-    return { NORMALS, TEACH, BOSSES, metOf, FW, SG, GROW, offers, raise, talents, peek, RULES, NODE, LOOT, CHIPS, SIGS, HAUL, cell, join, gone, start, move, moves, digest, hash, haul, draft, familyOf, runner, node, here, next, enemy, setup, helpOf, helpSay, bench, perksOf, fightSeed, HQ_DEPTH: SG.CL.hqDepth, about, purpose, health, gain, purse, prices, cardPrice, chipPrice, chipName, swapPool, isEnd, isHard, maxHp, integ, lastTurn: () => last, listen: f => { told = f; }, quiet: v => { quiet = v; } };
+    return { NORMALS, TEACH, BOSSES, metOf, FW, SG, GROW, offers, raise, talents, brings, helpFor, peek, RULES, NODE, LOOT, CHIPS, SIGS, HAUL, cell, join, gone, start, move, moves, digest, hash, haul, draft, familyOf, runner, node, here, next, enemy, setup, helpOf, helpSay, bench, perksOf, fightSeed, HQ_DEPTH: SG.CL.hqDepth, about, purpose, health, gain, purse, prices, cardPrice, chipPrice, chipName, swapPool, isEnd, isHard, maxHp, integ, lastTurn: () => last, listen: f => { told = f; }, quiet: v => { quiet = v; } };
   }
   if (typeof module === 'object' && module.exports) module.exports = Street; else root.Street = Street;
 })(typeof self !== 'undefined' ? self : this);

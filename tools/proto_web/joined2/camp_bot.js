@@ -2,9 +2,9 @@
 // Raids are played by raid_bot.js, streets by bot.js. The numbers are guesses of what things are worth, not measured. step(kit, opts) does one thing and returns what it was.
 'use strict';
 (function (root) {
-  /** What a major is worth on the street, by hand; what it is worth in a raid stands in raid_bot.js. */
-  const FIGHT = { EXEC: 3, HEAD: 1.5, HOLSTER: 1.5, OVERRIDE: 1.5, PIERCE: 3, AP: 3, COMBO: 2.5, FORT: 1.5, CROSS: 1, PACK: 3, BANK: 0.5, MENDER: 0.5, TRAINER: 1, QUICK: 4, RESON: 3, SCOPE: 3 }, CELL = { HAGGLE: 1.5, PACK: 0.5, TRAINER: 1, MENDER: 1, BANK: 1.5 };
-  const MINOR = { SHOT: 1.5, DMG: 1.5, W_EDGE: 1.2, W_RELAY: 1.2, W_TRIGGER: 1.5, SKEET: 1.4, STEADY: 1.3, FAR: 1.2, W_PATCH: 1, W_SANDBAG: 1, W_RIG: 1 };
+  /** What a talent is worth on the street: the health it saves in one fight against a tier 3 enemy, measured (node bal_talents.js fights, README); PACK, BANK, MENDER, CROSS and HEAD by hand. What it is worth in a raid stands in raid_bot.js; CELL: what works for the whole cell, in the same measure. */
+  const FIGHT = { PIERCE: 5.3, SCOPE: 4, RESON: 3.8, EXEC: 1.7, AP: 1.4, OVERRIDE: 0.6, COMBO: 0.4, FORT: 0, QUICK: 0, HOLSTER: 0, HEAD: 0.3, CROSS: 0.3, PACK: 1.5, BANK: 1, MENDER: 2.2, TRAINER: 1.5 }, CELL = { HAGGLE: 2, PACK: 1, TRAINER: 1.5, MENDER: 2, BANK: 2, HEAD: 1.2 };
+  const MINOR = { SKEET: 4.1, W_TRACER: 3.9, DMG: 3.7, STAR: 3.3, FAR: 2.7, W_ACID: 2.5, W_SPIKE: 2.1, STEADY: 1.6, TANK: 1.5, W_EDGE: 1.5, REACH: 1.4, SHOT: 1.4, DEEP: 0.6, W_SANDBAG: 0.4, REDLINE: 0.4, RETOOL: 0.2, W_PATCH: 0.2 };
   /** Stickers, the best first. */
   const STICKERS = ['SAFEHOUSE', 'OPEN', 'DISCIPLINE', 'SUPPLY', 'GHOST', 'BENCH', 'ENTRENCH', 'HARDLINE', 'BUDGET', 'SCORCHED', 'EARLY', 'LEAK'], KEEP = { repair: 6, recruit: 0 };
   /** How strong somebody is: levels, implants, cards more than the starter deck. */
@@ -21,8 +21,8 @@
   /** What a raid of each kind may take from the HQ, in percent: below that it is time to try the corp HQ. */
   const DANGER = [5, 20, 45, 70];
   function make(G, B, plan) {
-    const P = Object.assign({}, PLAN, PLANS[(plan || {}).plan], plan), S = G.S, N = G.N, GR = G.GR, raidWorth = id => (B.LINE[id] || 0) + (CELL[id] || 0);
-    const worth = q => q.core ? 1 + raidWorth(q.core) : FIGHT[q.major] + 0.6 * raidWorth(q.major) + (q.cross ? 0.6 * raidWorth(q.cross) : 0) + q.minors.reduce((v, k) => v + (MINOR[k] || 0.8), 0);
+    const P = Object.assign({}, PLAN, PLANS[(plan || {}).plan], plan), S = G.S, N = G.N, GR = G.GR, raidWorth = id => (B.lineWorth(id) || 0) + (CELL[id] || 0);
+    const worth = q => q.core ? 1 + raidWorth(q.core) : FIGHT[q.major] + raidWorth(q.major) + (q.cross ? raidWorth(q.cross) : 0) + q.minors.reduce((v, k) => v + (MINOR[k] || 0) + raidWorth(k), 0);
     /** The next level, as the plan says. */
     function levels() { const j = G.game, l = j.C.crew.filter(o => !G.levelOf(o.cs).no); if (!l.length) return null; const o = l.sort((a, b) => (P.levels === 'two' ? (a.level > 1) - (b.level > 1) : P.levels === 'spread' ? a.level - b.level : 0) || strength(b) - strength(a) || turn(a, j.C) - turn(b, j.C) || a.id - b.id)[0], q = G.levelOf(o.cs).offers.map((x, i) => ({ i, v: worth(x) })).sort((a, b) => b.v - a.v || a.i - b.i)[0]; return ['level', o.cs, q.i]; }
     /** A cracked sticker worth more than a whole one changes places with the least of those. */
@@ -35,7 +35,7 @@
     /** What a netrun is worth for the tier 3 districts it brings in reach, as long as none is. */
     function leads(q) { const j = G.game, w = S.G.worldOf(j.c.seed), l = j.c.runs.concat(j.shut); if (j.won[2] < GR.HQ - 1 || j.won[3] >= P.hqAt || l.some(x => x.tier === 3)) return 0; return [q.d].concat(q.wins).some(d => w.districts[d].next.some(x => j.city.tier[x] === 3 && !j.had.includes(x))) ? 5 : 0; }
     /** How often each level of help counts more than the first, by class numbers: 0 at level 1. */
-    const help = o => { const h = N.helpOf(o), h1 = N.helpOf(o, 1); return h.n * h.times / h1.n - 1; };
+    const help = o => { const h = N.helpOf(o), h1 = N.helpOf(o, 1); return h.n * h.times * (h.wide ? 1.4 : 1) / h1.n - 1; };
     /** Somebody with the crew at their back. */
     const backed = o => strength(o) + P.back * G.game.C.crew.reduce((v, x) => v + (x === o ? 0 : help(x)), 0);
     /** The chance of o on a street of this tier, 4 is the corp HQ (easier with every ability of the boss that is off), as this bot sees it. */
@@ -47,16 +47,16 @@
     const bestFor = o => G.game.c.runs.map((q, i) => ({ i, o, v: value(o, q, runWorth(q)) })).sort((a, b) => b.v - a.v || a.i - b.i)[0];
     /** The next netrun and who runs it, with everything that can follow before the next raid in view: {i, o, v}. */
     function ahead() {
-      const j = G.game, runs = j.c.runs, crew = j.C.crew, W = runs.map(runWorth), V = crew.map(o => runs.map((q, i) => ({ i, v: value(o, q, W[i]) })).sort((a, b) => b.v - a.v || a.i - b.i).slice(0, 4)), out = P.out * GR.PULL_OUT, line = h => GR.LINES.filter(x => h >= x).length, top = GR.LINES[GR.LINES.length - 1];
-      const go = (heat, locked, used, depth) => {
+      const j = G.game, runs = j.c.runs, crew = j.C.crew, W = runs.map(runWorth), V = crew.map(o => runs.map((q, i) => ({ i, v: value(o, q, W[i]) })).sort((a, b) => b.v - a.v || a.i - b.i).slice(0, 4)), price = k => GR.PULL_OUT[Math.min(k, GR.PULL_OUT.length - 1)], line = h => GR.LINES.filter(x => h >= x).length, top = GR.LINES[GR.LINES.length - 1];
+      const go = (heat, locked, used, depth, n8) => { const out = P.out * price(n8);
         let best = null; crew.forEach((o, k) => { const pays = locked >> k & 1; V[k].forEach(({ i, v }) => {
-          if (used >> i & 1) return; const h0 = heat + (pays ? GR.PULL_OUT : 0); if (line(h0) > line(heat)) { const t0 = -out - 1.5; if (!best || t0 > best.v + 1e-9) best = { i, o, v: t0 }; return; } // the pull itself draws the raid
+          if (used >> i & 1) return; const h0 = heat + (pays ? price(n8) : 0); if (line(h0) > line(heat)) { const t0 = -out - 1.5; if (!best || t0 > best.v + 1e-9) best = { i, o, v: t0 }; return; } // the pull itself draws the raid
           const h1 = h0 + G.heatOf(runs[i]), raid = line(h1) > line(heat) || heat >= top; let t = v - (pays ? out : 0); const now = locked | 1 << k;
-          if (raid) t += crew.some((x, n) => !(now >> n & 1)) ? P.hold : 0; else if (depth < 3) { const more = go(h1, now, used | 1 << i, depth + 1); if (more && more.v > 0) t += P.later * more.v; }
+          if (raid) t += crew.some((x, n) => !(now >> n & 1)) ? P.hold : 0; else if (depth < 3) { const more = go(h1, now, used | 1 << i, depth + 1, n8 + (pays ? 1 : 0)); if (more && more.v > 0) t += P.later * more.v; }
           if (!best || t > best.v + 1e-9) best = { i, o, v: t };
         }); }); return best;
       };
-      return go(j.heat, crew.reduce((v, o, k) => v | (G.lockOf(o.cs) ? 1 << k : 0), 0), 0, 0);
+      return go(j.heat, crew.reduce((v, o, k) => v | (G.lockOf(o.cs) ? 1 << k : 0), 0), 0, 0, j.pulled);
     }
     /** The next netrun and who runs it, as the plan says; whoever is locked has to be pulled out first. */
     function best() {

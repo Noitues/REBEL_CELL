@@ -759,7 +759,9 @@ function assist(s,id,i){if(!canAssist(s,id,i))return false;const w=s.w[i],H=help
   else if(c==="SAPPER")w.ch=H.n;
   else if(c==="HACKER")w.st.JAM=Math.min(CFG.stMax,w.st.JAM+H.n);
   else{const g=gb(w,H.n);w.blk+=g;w.kb+=g}
+  if(H.wide)for(const k of besides(s,i,w.o)){const v=s.w[k];if(c==="HACKER"){if(!v.res.JAM)v.st.JAM=Math.min(CFG.stMax,v.st.JAM+H.n)}else if(c==="FIXER"){const g=gb(v,H.n);v.blk+=g;v.kb+=g}}
   s.q=[];for(const u of s.w)if(u.o==="P")u.fl=false;settle(s);return true}
+const besides=(s,i,o)=>[...new Set([-1,1].map(d=>{for(let n=1;n<N;n++)if(s.w[mod(i+d*n)].o===o)return mod(i+d*n);return i}))].filter(k=>{const w=s.w[k];return k!==i&&!w.sl&&!xShut(s,k)&&!(s.x&&xSleeps(s,k))});
 const assists=s=>{const m=[];for(const c of Object.keys(s.as).sort())s.w.forEach((w,i)=>{if(canAssist(s,c,i))m.push({a:c,i})});return m};
 function drawN(s,n){for(;n>0;n--){if(!s.draw.length){if(!s.discard.length)return;s.draw=shuffle(s,s.discard);s.discard=[]}const k=s.draw.pop();
   /* TRASH FILTER: the first junk card drawn each fight is exhausted and another card is drawn */
@@ -789,7 +791,7 @@ function newFight(eid,seed,fam,deck,opt){opt=opt||{};const E=ENEMIES[eid];seed=M
   {const b0=pn(s,"W_RIG")+pn(s,"I_IRONHIDE");if(b0)for(const w of s.w)if(w.o==="P")w.blk=w.kb=b0}
   s.ib+=pn(s,"I_BALLAST");
   if(E.boss){const B=BOSS[E.boss];const off={};for(const x of opt.held||[]){const id=B.sites[x]||x;if(B.abilities.includes(id))off[id]=1}s.bz={ph:1,p3:0,cur:0,out:[],off};s.bz.out=outline(s)}
-  if(!s.gd)for(const c of opt.bench||[])if(c.c){if(!s.hlp)s.hlp={};s.hlp[c.id]={c:c.c,n:c.n};s.as[c.id]=c.times}else if(ASSIST[c])s.as[c]=(s.as[c]||0)+1;
+  if(!s.gd)for(const c of opt.bench||[])if(c.c){if(!s.hlp)s.hlp={};s.hlp[c.id]={c:c.c,n:c.n};if(c.wide)s.hlp[c.id].wide=1;s.as[c.id]=c.times}else if(ASSIST[c])s.as[c]=(s.as[c]||0)+1;
   /* the corp boots on turn 1: every corp wedge is jammed for each activation it would make (no health loss on turn 1) */
   s.w.forEach((w,i)=>{if(w.o==="C")w.st.JAM=pointed(s,i)?CFG.bootJamNeedle:CFG.bootJam});
   xStart(s,opt);s.draw=s.gd?deck.slice().reverse():shuffle(s,xDeck(s,(deck||STARTER(FAMILIES[fam].sig)).slice()));corpBuffs(s);
