@@ -21887,3 +21887,12 @@ Plan and brief updated: `CAMPAIGN_GROWTH_PLAN.md` sections 3 to 5, `BRIEF_JOINED
 - Biggest points, all needing the designer: fights lost at nearly full health by "no wedge left"; three bosses are walls; help decides the
   streets; won fights drag; raid loss is flat over its worst part; a level just won cannot be used before the raid it draws.
 - J2.8 (approved for tonight): 31 points of text, names and layout, no rule or number: docs/design/raid_breach/BRIEF_JOINED2_FIXES2.md.
+
+### J2.8 merged and on the link (2026-12-27, night)
+
+- 31 points of text, names and layout; no rule or number changed (seeds 1-70 give the same state after every move). New shown names, ids
+  unchanged. Fight cards: TRIAGE is FIRST AID, BLACKOUT is BROWNOUT. Implants: BLOOD BANK is RED RESERVE, CAPACITOR is STORAGE COIL,
+  OVERSEER is CARETAKER, HOLLOW POINT is FINISHER. Small talents: SPIKE is BARBS, FUSE is SLOW MATCH, RELAY is HEAD START. Raid cards:
+  SPIKE is ROAD SPIKES, GHOST is FALSE ALARM, OVERCLOCK is ACCELERANT, REWIRE is REROUTE. Combo WILDFIRE is FLASHOVER. The street shut
+  under an overpass is OVERPASS DROP. (Calls, designer may overrule.)
+- **Open questions for the designer:** the six in docs/design/raid_breach/MORNING_2026-12-27.md. Nothing of them is built.
