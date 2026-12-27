@@ -55,8 +55,11 @@ Object.assign(ENEMIES,{
 const beside=j=>[mod(j+1),mod(j-1)];
 /* corp wedge order for ties: clockwise from the top needle */
 const topFirst=s=>s.w.map((w,i)=>i).sort((a,b)=>pos(s,a)-pos(s,b));
-/* a wedge changes sides by a rule, without costing health: no card, status or block stays on it, and it acts from the next turn */
-function turnOver(s,j,o,hp){const t=s.w[j];t.o=o;t.max=Math.max(hp,o==="P"?CFG.pHp:cHp(s));t.hp=hp;t.blk=t.kb=0;t.b=[];t.res={};for(const k in STATUSES)t.st[k]=0;t.fl=true;t.rf=t.cm=t.mir=t.hw=false;t.sto=[];t.sd=false;t.sr=t.ch=t.fu=0;t.dr=false}
+/* what a wedge the corp took from you costs: a shield, or health (s.toll; at 0 the old 1). LAST LINE: the last shield gives block. HAIR TRIGGER, TWINSOUL: the first one lost costs twice */
+const tollOf=s=>s.toll||1;
+function loses(s,j){if(s.mode!=="block")return;const pip=()=>{if(s.ib>0){s.ib--;if(!s.ib&&s.pk.I_LASTLINE)for(const u of s.w)if(u.o==="P"){const g=gb(u,pn(s,"I_LASTLINE"));u.blk+=g;u.kb+=g}}else{s.integ=s.toll?Math.max(0,s.integ-s.toll):s.integ-1;if(s.integ<=0)s.down=true}};pip();if(s.pk.I_RECLAIM)s.fk["L"+j]=1;if((s.pk.I_HAIRTRIGGER||uq(s,"TWINSOUL"))&&!s.fk.hair){s.fk.hair=1;pip()}}
+/* a wedge changes sides by a rule: one of yours costs what every lost wedge costs (with the old rule, toll 0, nothing); no card, status or block stays on it, and it acts from the next turn */
+function turnOver(s,j,o,hp){const t=s.w[j],was=t.o;t.o=o;t.max=Math.max(hp,o==="P"?CFG.pHp:cHp(s));t.hp=hp;t.blk=t.kb=0;t.b=[];t.res={};for(const k in STATUSES)t.st[k]=0;t.fl=true;t.rf=t.cm=t.mir=t.hw=false;t.sto=[];t.sd=false;t.sr=t.ch=t.fu=0;t.dr=false;if(s.toll&&was==="P"&&o==="C")loses(s,j)}
 const grow=(t,n)=>{t.hp+=n;t.max=Math.max(t.max,t.hp)};
 /* the next wedge of yours from place c on, in steps around the wheel; never the operative's own */
 const yoursFrom=(s,c,step)=>{for(let q=0;q<N;q++){const j=mod(c+q*step);const w=s.w[j];if(w.o==="P"&&!w.core)return j}return -1};

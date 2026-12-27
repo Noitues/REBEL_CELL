@@ -1,8 +1,8 @@
-// The joined campaign (J2.8): netruns of three tiers on a map you choose freely from, Heat that draws raids, and the corp HQ. The raids are those of Slow Burn 13 (S: raid_rules.js), a street with four-wedge fights (N: street.js) decides whether a netrun is won.
+// The joined campaign (J2.9): netruns of three tiers on a map you choose freely from, Heat that draws raids, and the corp HQ. The raids are those of Slow Burn 13 (S: raid_rules.js), a street with four-wedge fights (N: street.js) decides whether a netrun is won.
 // What a campaign grows by is in growth.js (GR). Pure rules, no page: joined(S, N, GR) -> {begin, replay, digest, ...}. The same seed and moves give the same campaign, so seed + moves is the whole save.
 'use strict';
 (function (root) {
-  const BUILD = 'J2.8', SAME = ['J2.7'] /* builds with the same rules: their saves go on */, STAY = 0.1 /* staying behind burns this share of the evidence a raid began with, in every raid (designer 2026-12-25) */, MOVES = ['guard', 'post', 'block', 'trap', 'undo', 'start', 'step', 'fire', 'spring', 'settle', 'drive', 'rearm', 'twin', 'wire', 'gate', 'rewire', 'sacrifice', 'stay'], WHOLE = ['closeRaid', 'pick', 'leave'], OWN = ['run', 'hq', 'back', 'runner', 'net', 'skip', 'on', 'level', 'stick', 'shift', 'repair', 'recruit', 'pull'];
+  const BUILD = 'J2.9', SAME = [] /* builds with the same rules: their saves go on */, STAY = 0.1 /* staying behind burns this share of the evidence a raid began with, in every raid (designer 2026-12-25) */, MOVES = ['guard', 'post', 'block', 'trap', 'undo', 'start', 'step', 'fire', 'spring', 'settle', 'drive', 'rearm', 'twin', 'wire', 'gate', 'rewire', 'sacrifice', 'stay'], WHOLE = ['closeRaid', 'pick', 'leave'], OWN = ['run', 'hq', 'back', 'runner', 'net', 'skip', 'on', 'level', 'stick', 'shift', 'repair', 'recruit', 'pull', 'stand'];
   const errOf = r => typeof r === 'string' ? r : r && r.err || '', NOT = 'Not now.', POOR = 'Not enough credits.';
 
   function joined(S, N, GR) {
@@ -37,12 +37,14 @@
     function cityOf(seed) { if (CITIES.has(seed)) return CITIES.get(seed); let q = null; for (let k = 0; k < GR.CITY.TRIES && !q; k++) q = tiersOf(seed + k * GR.CITY.STEP); if (!q) throw new Error('no city offers enough: seed ' + seed); CITIES.set(seed, q); return q; }
 
     // ---- where the campaign is ----
-    /** gain, raid, work (the raid half), map (at the HQ, between raids), runner (who goes), net (on the street), hand (a line between the halves), stick (a sticker to place), end. */
+    /** gain, raid, work (the raid half), map (at the HQ, between raids), stop (at the HQ, a raid at hand: J2.9), runner (who goes), net (on the street), hand (a line between the halves), stick (a sticker to place), end. */
     const phase = () => J.end ? 'end' : J.hand ? 'hand' : J.C.run ? 'net' : J.pend ? 'runner' : J.earn.length ? 'stick' : J.c.phase;
+    /** At your HQ, between raids or with one at hand: levels, stickers, repair and recruiting. */
+    const atHq = () => ['map', 'stop'].includes(phase());
     const isLast = () => !!J.pend && !!J.pend.hq;
     const raidNo = () => J.raids + 1, raidName = () => 'RAID ' + raidNo();
     /** In words, for the bar at the top. */
-    function where() { const p = phase(); return { end: J.end && J.end.won ? 'CAMPAIGN WON' : 'CAMPAIGN LOST', gain: 'NEW UPGRADE', work: 'AFTER RAID ' + J.raids, map: 'YOUR HQ', raid: raidName(), runner: J.pend ? target().name : '', net: J.C.run ? J.C.run.name : '', hand: J.hand ? 'AFTER ' + J.hand.net : '', stick: 'NEW STICKER' }[p]; }
+    function where() { const p = phase(); return { end: J.end && J.end.won ? 'CAMPAIGN WON' : 'CAMPAIGN LOST', gain: 'NEW UPGRADE', work: 'AFTER RAID ' + J.raids, map: 'YOUR HQ', stop: 'YOUR HQ, ' + raidName() + ' COMES', raid: raidName(), runner: J.pend ? target().name : '', net: J.C.run ? J.C.run.name : '', hand: J.hand ? 'AFTER ' + J.hand.net : '', stick: 'NEW STICKER' }[p]; }
 
     // ---- stickers on /root ----
     /** How many wedges are cracked: one for every fifth of the HQ's health that is gone. Wedge 1 cracks first. */
@@ -55,7 +57,7 @@
     /** Places sticker k on an empty wedge, 0 to 4. */
     function stick(k, i) { if (phase() !== 'stick') return NOT; if (!stickers().includes(k)) return 'Not on offer.'; if (!(i >= 0 && i < GR.WEDGES) || J.root[i]) return 'Choose a wedge without a sticker.'; J.root[i] = k; J.got.push(J.earn.shift()); flow(); return ''; }
     /** Moves the sticker of one wedge to another, between raids; two change places. */
-    function shift(a, b) { if (phase() !== 'map') return NOT; const ok = i => i >= 0 && i < GR.WEDGES; if (!ok(a) || !ok(b) || a === b || !J.root[a]) return 'No sticker there.'; const x = J.root[a]; J.root[a] = J.root[b]; J.root[b] = x; toMap(); return ''; }
+    function shift(a, b) { if (!atHq()) return NOT; const ok = i => i >= 0 && i < GR.WEDGES; if (!ok(a) || !ok(b) || a === b || !J.root[a]) return 'No sticker there.'; const x = J.root[a]; J.root[a] = J.root[b]; J.root[b] = x; redo(); return ''; }
     function earned(k) { if (!J.got.includes(k) && !J.earn.includes(k) && J.got.length + J.earn.length < GR.WEDGES) J.earn.push(k); }
 
     // ---- one crew ----
@@ -84,7 +86,7 @@
     /** Pulls somebody out of the site they are locked at: free at once, for Heat. The site stays yours. A raid this draws comes now, with the hardness of the netrun they left; a netrun chosen before it is not begun. */
     function pull(cs) {
       const q = pullOf(cs); if (q.no) return q.no; const l = J.locks[cs]; J.locks = Object.assign({}, J.locks); delete J.locks[cs]; J.heat += q.heat; J.pulled++; J.pulls.push({ sign: cs, d: l.d, heat: J.heat, raid: q.kind !== null, after: J.nets.length }); if (q.kind === null) return '';
-      J.due = { kind: q.kind, hard: q.hard }; J.pend = null; J.free8 = []; J.c.phase = 'wait'; flow(); return '';
+      J.due = { kind: q.kind, hard: q.hard, now: true }; J.pend = null; J.free8 = []; J.c.phase = 'wait'; flow(); return '';
     }
 
     // ---- levels ----
@@ -92,16 +94,16 @@
     const levelOf = cs => { const o = J.C.crew.find(x => x.cs === cs); return { offers: N.offers(J.C, cs), no: !o ? 'Nobody of that name.' : o.level >= GR.MAX_LEVEL ? 'Level ' + GR.MAX_LEVEL + ' is the highest.' : J.levels < 1 && !J.free[cs] ? 'No level to give.' : '' }; };
     /** One level for somebody, between raids: choice i of theirs. A level only they can use goes first. */
     function level(cs, i) {
-      if (phase() !== 'map') return NOT; const q = levelOf(cs); if (q.no) return q.no; if (!q.offers[i]) return 'Not on offer.'; const o = J.C.crew.find(x => x.cs === cs), first = o.level === 1, no = N.raise(J.C, cs, i); if (no) return no;
+      if (!atHq()) return NOT; const q = levelOf(cs); if (q.no) return q.no; if (!q.offers[i]) return 'Not on offer.'; const o = J.C.crew.find(x => x.cs === cs), first = o.level === 1, no = N.raise(J.C, cs, i); if (no) return no;
       if (J.free[cs]) { J.free[cs]--; if (!J.free[cs]) delete J.free[cs]; } else { J.levels--; J.spent++; if (first && has('DISCIPLINE')) J.free[cs] = (J.free[cs] || 0) + 1; } if (J.spent >= 5) earned('five'); return '';
     }
 
     // ---- the HQ between raids ----
     const priced = ([p, more], n, half) => Math.max(1, Math.ceil(Math.max(1, Math.round((p + more * n) * GR.PRICE)) * (half ? GR.STICK.HARDLINE : 1)) - (has('BUDGET') ? GR.STICK.BUDGET : 0));
     const repairPrice = more => priced(GR.REPAIR, J.repairs + (more || 0), has('HARDLINE')), recruitPrice = () => priced(GR.RECRUITING, J.recruits, false);
-    const noRepair = () => phase() !== 'map' ? NOT : J.c.hq >= L.HQ ? 'The HQ is whole.' : J.C.credits < repairPrice() ? POOR : '', noRecruit = () => phase() !== 'map' ? NOT : J.c.crew.length >= crewMax() ? 'Your crew is full.' : J.C.credits < recruitPrice() ? POOR : '';
-    function repair() { const no = noRepair(); if (no) return no; J.C.credits -= repairPrice(); J.paid += repairPrice(); J.repairs++; J.c.hq = Math.min(L.HQ, J.c.hq + GR.HEAL); toMap(); return ''; }
-    function recruit() { const no = noRecruit(); if (no) return no; J.C.credits -= recruitPrice(); J.paid += recruitPrice(); J.recruits++; joins(candidate()); toMap(); return ''; }
+    const noRepair = () => !atHq() ? NOT : J.c.hq >= L.HQ ? 'The HQ is whole.' : J.C.credits < repairPrice() ? POOR : '', noRecruit = () => !atHq() ? NOT : J.c.crew.length >= crewMax() ? 'Your crew is full.' : J.C.credits < recruitPrice() ? POOR : '';
+    function repair() { const no = noRepair(); if (no) return no; J.C.credits -= repairPrice(); J.paid += repairPrice(); J.repairs++; J.c.hq = Math.min(L.HQ, J.c.hq + GR.HEAL); redo(); return ''; }
+    function recruit() { const no = noRecruit(); if (no) return no; J.C.credits -= recruitPrice(); J.paid += recruitPrice(); J.recruits++; joins(candidate()); redo(); return ''; }
 
     // ---- Heat ----
     const crossed = h => GR.LINES.filter(x => h >= x).length;
@@ -112,6 +114,9 @@
     /** The Heat after n more, and where the next raid comes. */
     const heatSay = (n, ahead) => { const h = J.heat + (ahead ? n : 0), next = GR.LINES.find(v => v > h); return 'Heat ' + h + ' (+' + n + '). ' + (next ? 'Raid at ' + next + '.' : 'Every netrun draws a raid now.'); };
     const hardOf = (q, kind) => kind === LAST_KIND || q.tier >= GR.HARD_FROM;
+
+    /** What changes at the HQ may change what is on offer; with a raid at hand nothing is. */
+    const redo = () => { if (J.c.phase === 'map') toMap(); };
 
     // ---- netruns on offer ----
     const wonOf = t => J.won[t], openTier = t => t === 1 || t === 2 && wonOf(1) >= GR.OPEN2 || t === 3 && wonOf(2) >= GR.OPEN3, hqOpen = () => wonOf(2) >= GR.HQ;
@@ -148,6 +153,10 @@
     function orders(kind, hard, held, open, crew) { const c = J.c, q = streets(held, open, kind, turnOf(kind)); return { q, seed: S.raidSeed(c.seed, kind) + turnOf(kind) * 100003, opts: { raid: kind, hard, power: c.power, gone: c.gone, world: c.seed, held, open: q.open, lasting: q.dropped ? c.lasting.slice(0, c.lasting.length - q.dropped) : c.lasting, target: q.next, base: q.base, crew, locks: lockedAt(), who: null, standing: c.standing, hq: c.hq, talents: talents(), dealt: cell('PACK') ? GR.LINE.PACK : 0, early: has('EARLY'), more: GR.WAVE.EVIDENCE[kind] + (kind === LAST_KIND ? J.late * GR.MORE_EVIDENCE : 0) } }; }
     /** The raid a netrun on the map would draw, won or lost: {kind, hard, from: the district they start from, target, pair, way, streets, s}, or null. It is the very raid that follows, but for what the crew changes until then. */
     function ahead(i, lost) { const c = J.c, q = c.runs[i], kind = q && drawsOf(q); if (!q || kind === null) return null; const g = lost ? c : W.after(world(), c.held, c.open, q.d), hard = hardOf(q, kind), o = orders(kind, hard, g.held, g.open, c.crew); const s = S.newRaid(o.seed, o.opts); return Object.assign({ kind, hard, from: o.q.base.start, target: o.q.next, pair: o.q.pair, s }, S.wayOf(s)); }
+    /** The raid at hand while you stop at your HQ (J2.9): {kind, hard, target, from, pair, way, streets, s}, or null. The very raid that comes, but for what you still do before it. */
+    function coming() { if (phase() !== 'stop') return null; const c = J.c, { kind, hard } = J.due, o = orders(kind, hard, c.held, c.open, c.crew), s = S.newRaid(o.seed, o.opts); return Object.assign({ kind, hard, from: o.q.base.start, target: o.q.next, pair: o.q.pair, s }, S.wayOf(s)); }
+    /** On from that stop: the posts, then the raid. */
+    function stand() { if (phase() !== 'stop') return NOT; openRaid(); return ''; }
     /** The raid that has just begun once more, for measurements. */
     const again = () => { const c = J.c, o = orders(c.raid, c.hard, c.held, c.open, c.crew); return S.newRaid(o.seed, o.opts); };
     function openRaid() { const c = J.c, { kind, hard } = J.due, o = orders(kind, hard, c.held, c.open, c.crew); J.due = null; c.raid = kind; c.hard = hard; c.pair = o.q.pair; c.next = o.q.next; c.base = o.q.base; c.start = c.base.start; c.lasting = o.opts.lasting; c.runs = []; c.offer = []; c.plays = []; c.phase = 'raid'; c.s = S.newRaid(o.seed, o.opts); c.met = S.KINDS.filter(k => c.met.includes(k) || c.s.kit[k] > 0); }
@@ -161,8 +170,8 @@
     const freeSay = () => { const l = J.free8; return l.length ? 'Free again: ' + (l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0]) + '.' : ''; };
     S.HOOK.left = () => { toMap(); };
     S.HOOK.picked = c => { if (J.netPick) { J.netPick = false; c.phase = 'wait'; c.offer = []; flow(); } else S.toWork(c); };
-    /** On to what comes: an upgrade a netrun paid, the raid it drew, or the map. */
-    function flow() { const c = J.c; if (J.end || J.hand || J.earn.length || c.phase !== 'wait') return; if (J.pays > 0) { J.pays--; c.gains = 1; S.offerPicks(c); if (c.offer.length) { J.netPick = true; c.phase = 'gain'; return; } } if (J.due) openRaid(); else toMap(); }
+    /** On to what comes: an upgrade a netrun paid, the raid it drew (after one stop at your HQ, but for a raid drawn from there by a pull-out), or the map. */
+    function flow() { const c = J.c; if (J.end || J.hand || J.earn.length || c.phase !== 'wait') return; if (J.pays > 0) { J.pays--; c.gains = 1; S.offerPicks(c); if (c.offer.length) { J.netPick = true; c.phase = 'gain'; return; } } if (!J.due) toMap(); else if (J.due.now) openRaid(); else { c.phase = 'stop'; c.runs = []; J.shut = []; c.offer = []; } }
 
     // ---- netruns ----
     const lv = t => GR.STREET[t], street = q => ({ name: siteName(q.d), tier: q.tier, seed: q.d * 16 + Math.min(15, J.tried[q.d] || 0), d: q.d, lv: lv(q.tier), teach: q.tier === 2 && !q.retake && wonOf(2) === GR.HQ - 1, more: has('OPEN') ? GR.STICK.OPEN : 0, first: has('SUPPLY') });
@@ -204,7 +213,7 @@
       say.push(heat ? heatSay(heat) : 'GHOST PROTOCOL: no Heat.'); if (J.due) say.push('That draws a raid.'); c.phase = 'wait'; J.hand = { won, sign, net: name, say };
     }
     function on() { if (phase() !== 'hand') return NOT; J.hand = null; flow(); return ''; }
-    const own = { pull, run: choose, hq, back, runner, net, skip, on, level, stick, shift, repair, recruit };
+    const own = { stand, pull, run: choose, hq, back, runner, net, skip, on, level, stick, shift, repair, recruit };
 
     /** How many would be left after either answer to the question who stays behind: {stay, out}, -1 where the HQ would not stand. */
     function leftFor(s) { if (!s || s.raid !== LAST_KIND || s.phase !== 'stay') return null; const n = J.c.crew.length - s.left.length; if (s.asks.length) return { stay: n - 1, out: n }; const end = (ev, gone) => { const f = S.fate(s, ev); return J.c.hq - f.cost <= 0 ? -1 : n - (gone || f.gone ? 1 : 0); }; return { stay: end(Math.max(0, s.ev - S.stayBurns(s)), true), out: end(s.ev, false) }; }
@@ -233,19 +242,19 @@
       const r = rngOf(17, 0), pickOf = l => l[Math.floor(r() * l.length)]; let g = 0;
       while (!J.end && g++ < 400) { const c = J.c, p = phase(); if (p === 'map' && (to === 'last' ? hqOpen() && J.won[3] > 0 : J.raids >= 2) && !J.levels && !Object.keys(J.free).length) break;
         if (p === 'gain') { const k = pickOf(c.offer); plain.pick(c, k, S.mustDrop(c, k) ? c.power[0] : undefined); } else if (p === 'work') { if (plain.leave(c, c.plays.length ? (({ own, ...q }) => q)(c.plays[0].at) : null)) plain.leave(c, null); } else if (p === 'hand') on(); else if (p === 'stick') stick(stickers()[0], [4, 3, 2, 1, 0].find(i => !J.root[i]));
-        else if (p === 'raid') { const s = c.s; s.ev = [0, 6, 10, 14][s.raid]; s.phase = 'done'; s.result = Object.assign({ clean: !s.ev, left: s.ev }, S.fate(s, s.ev), { gone: false, drop: 0 }); c.made = true; plain.closeRaid(c); if (c.hq < 60) c.hq = 60; }
+        else if (p === 'stop') stand(); else if (p === 'raid') { const s = c.s; s.ev = [0, 6, 10, 14][s.raid]; s.phase = 'done'; s.result = Object.assign({ clean: !s.ev, left: s.ev }, S.fate(s, s.ev), { gone: false, drop: 0 }); c.made = true; plain.closeRaid(c); if (c.hq < 60) c.hq = 60; }
         else if (p === 'map') { const o = J.C.crew.slice().sort((a, b) => a.level - b.level || a.id - b.id).find(x => !levelOf(x.cs).no); if (o) { level(o.cs, Math.floor(r() * levelOf(o.cs).offers.length)); after(); continue; } const t = to === 'last' && !J.won[3] ? 3 : 2, l = c.runs.map((q, i) => ({ q, i })).sort((a, b) => (Math.abs(a.q.tier - t) - Math.abs(b.q.tier - t)) || a.q.retake - b.q.retake || a.i - b.i); if (!free().length) { pull(J.C.crew[0].cs); after(); continue; } choose(l[0].i); const l2 = free(), who = l2[J.nets.length % l2.length].cs; J.who = who; N.haul(J.C, who); J.purse = J.C.credits; done(true, who, 0); } after(); }
       J.moves = [];
     }
     /** Plays a saved game again. */
     function replay(game, each) { begin(game.seed, game.jump); const j = J; (game.moves || []).forEach(e => { for (let i = 0; i < (e.n || 1); i++) { const r = move(e.m, ...(e.a || [])); if (each) each(e, j, r, i); } }); return j; }
     /** Why a saved game of another build cannot go on, or ''. */
-    const tooOld = game => !game || game.build === BUILD || SAME.includes(game.build) ? '' : 'It was played with version ' + (game.build || 'unknown') + '. Since J2.7 talents and helpers do other things and PULL OUT gets dearer, so its moves do not fit any more.';
+    const tooOld = game => !game || game.build === BUILD || SAME.includes(game.build) ? '' : 'It was played with version ' + (game.build || 'unknown') + '. Since J2.9 lost wedges cost more health, helpers rest after a fight they helped in, and you stop at your HQ before a raid, so its moves do not fit any more.';
     const saved = () => ({ build: BUILD, seed: J.seed, jump: J.jump, moves: J.moves });
     /** What is the same after the same moves: of the raids alone, and of everything. */
     const digestRaid = c => N.hash([c.raid, c.hq, c.held, c.open, c.crew, c.power, c.gone, c.lasting, c.standing, c.results, c.phase, c.offer, c.next, c.start, c.runs.map(q => [q.d, q.tier, q.retake, q.recruit]), c.s && [c.s.t, c.s.round, c.s.ev, c.s.steps, c.s.phase, c.s.who, c.s.blocks, c.s.traps, c.s.gifts, c.s.lines, c.s.units.map(u => [u.id, u.n, u.kind]), c.s.crew, c.s.left]]);
     const digest = () => N.hash([digestRaid(J.c), N.digest(J.C), phase(), J.heat, J.cool, J.won, J.had, J.off, J.levels, J.spent, J.free, J.root, J.got, J.earn, J.repairs, J.recruits, J.pays, J.due, J.raids, J.late, J.extra, J.pend, J.hand, J.end, J.nets, J.tries, J.locks, J.free8, J.pulls, J.pulled]);
-    return { BUILD, STAY, GR, CORP, verdict, leftFor, MOVES, WHOLE, OWN, S, N, plain, begin, replay, move, phase, where, raidName, isLast, target, street, lastStreet, saved, digest, digestRaid, sync, siteName, cap, cityOf, tiersOf, cracked, has, crewMax, stickers, levelOf, candidate, repairPrice, recruitPrice, noRepair, noRecruit, heatOf, heatSay, drawsOf, hardOf, crossed, hqOpen, openTier, lockOf, free, pullOf, freeSay, boss, bossOff, ahead, again, streets, leak, talents, cell, after, toMap, tooOld, get game() { return J; }, set game(j) { J = j; } };
+    return { BUILD, STAY, GR, CORP, verdict, leftFor, MOVES, WHOLE, OWN, S, N, plain, begin, replay, move, phase, where, raidName, isLast, target, street, lastStreet, saved, digest, digestRaid, sync, siteName, cap, cityOf, tiersOf, cracked, has, crewMax, stickers, levelOf, candidate, repairPrice, recruitPrice, noRepair, noRecruit, heatOf, heatSay, drawsOf, hardOf, crossed, hqOpen, openTier, lockOf, free, pullOf, freeSay, boss, bossOff, ahead, again, coming, atHq, streets, leak, talents, cell, after, toMap, tooOld, get game() { return J; }, set game(j) { J = j; } };
   }
   if (typeof module === 'object' && module.exports) module.exports = joined; else root.Joined = joined;
 })(typeof self !== 'undefined' ? self : this);

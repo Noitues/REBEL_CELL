@@ -27,7 +27,7 @@ const poolSay=(s,fc)=>!s.x||!xr(s).pool?"":" · "+xr(s).pool+" "+s.x.hp+(fc&&fc.
 const share=(s,j)=>s.x&&xr(s).share?xr(s).share(s,j):s.w[j].hp;
 /* health the corp still has against what it began with, in thirds: the phase of a boss with a pool (a phase never goes back). Returns true when a new one begins */
 function phaseOf(s,left,top){const p=left*3<=top?3:left*3<=top*2?2:1;if(p<=s.x.ph)return false;s.x.ph=p;return true}
-/* a wedge of yours the rule takes: it costs 1 health like every lost wedge. Never the last one, never the operative's. Returns whether it was taken */
+/* a wedge of yours the rule takes: it costs what every lost wedge costs. Never the last one, never the operative's. Returns whether it was taken */
 function seize(s,j){const w=s.w[j];if(w.o!=="P"||w.core||owned(s,"P")<2)return false;w.hp=0;brk(s,w,j,null);return w.o==="C"}
 
 /* ---- THE BLOOM: one mass with one pool of health (x.hp of x.top) over all its wedges; every wedge of it shows the pool. x.b = its buds [wedge, turns to the bang (0: none), the turn it came]; they have health of their own.
@@ -140,7 +140,7 @@ RULE.informed={
   held:s=>has(s,"RESTRAIN")?1:0,
   idle:()=>"asleep: does nothing this turn, no card and no help goes there",
   offers:s=>s.x.open>0,deal(s){const x=s.x;x.on&=~(1<<x.open-1);if(x.open-1===COND.indexOf("SEDATE"))x.sl=-1;if(x.open-1===COND.indexOf("PAPER"))s.hand=s.hand.filter(k=>k!=="FORM");x.open=0;x.took++;x.owe++;s.ens++},
-  offerSay:s=>"LIFT "+MORE.informed.names[COND[s.x.open-1]]+": COSTS A WEDGE IN PHASE 3",
+  offerSay:s=>"LIFT "+MORE.informed.names[COND[s.x.open-1]]+": COSTS A WEDGE"+(s.toll?" AND "+s.toll+" HEALTH":"")+" IN PHASE 3",
   shut:(s,j)=>s.x.bill.includes(j)&&others(s),shutSay:"billed, it dies last",
   taken(s,t,j){s.x.bill=s.x.bill.filter(i=>i!==j)},
   turn(s,E){const x=s.x;sedate(s);if(x.nx<x.of.length&&x.ph>1&&(x.ph>2||s.turn>=x.next)){x.open=x.of[x.nx++]+1;x.next=s.turn+E.gap}},
@@ -151,7 +151,7 @@ RULE.informed={
   look(s,E){const x=s.x,M=MORE.informed,marks=[],l=COND.filter(k=>has(s,k)).map(k=>M.names[k]);if(x.sl>=0)marks.push([x.sl,"ASLEEP","jam",1]);for(const j of x.bill)marks.push([j,others(s)?"BILLED: DIES LAST":"BILLED","bad",0]);
     if(x.owe&&owned(s,"C")<=E.ph3){const g=[];for(let k=0;k<x.owe;k++){const j=billed(s,g);if(j<0||owned(s,"P")-g.length<2)break;g.push(j);marks.push([j,"THE BILL","bad",1])}}
     const left=x.of.length-x.nx;
-    return LOOK(["ON YOU: "+(l.join(", ")||"NOTHING"),x.open?"IT OFFERS TO LIFT "+M.names[COND[x.open-1]]+". PRICE: YOUR WEDGE WITH THE LEAST HEALTH GOES TO THE CORP WHEN PHASE 3 STARTS ("+E.ph3+" CORP WEDGES LEFT), AND ENRAGE COMES A TURN SOONER. SEND IT DECLINES.":left?left+(left>1?" OFFERS":" OFFER")+" TO COME":"NO MORE OFFERS"].concat(x.owe?["YOU OWE "+x.owe+(x.owe>1?" WEDGES":" WEDGE")+(x.ph<3?" WHEN "+E.ph3+" OF ITS WEDGES ARE LEFT":"")]:[]),marks,{shade:x.sl>=0?[[x.sl,"jam"]]:[]})}
+    return LOOK(["ON YOU: "+(l.join(", ")||"NOTHING"),x.open?"IT OFFERS TO LIFT "+M.names[COND[x.open-1]]+". PRICE: YOUR WEDGE WITH THE LEAST HEALTH GOES TO THE CORP WHEN PHASE 3 STARTS ("+E.ph3+" CORP WEDGES LEFT)"+(s.toll?" AND COSTS "+s.toll+" HEALTH":"")+", AND ENRAGE COMES A TURN SOONER. SEND IT DECLINES.":left?left+(left>1?" OFFERS":" OFFER")+" TO COME":"NO MORE OFFERS"].concat(x.owe?["YOU OWE "+x.owe+(x.owe>1?" WEDGES":" WEDGE")+(x.ph<3?" WHEN "+E.ph3+" OF ITS WEDGES ARE LEFT":"")]:[]),marks,{shade:x.sl>=0?[[x.sl,"jam"]]:[]})}
 };
 
 /* ---- HELIX: twelve wedges are six pairs, each wedge with the one straight across. A letter is what the wedge does: ATTACK fits STATUS, HEAL fits DEFEND. A fitting pair one side owns acts stronger, yours too; its STATUS wedges carry the boss's status by themselves. The letter is the wedge's own (w.t): a mode card for one turn changes the action, not the letter.
@@ -195,8 +195,10 @@ RULE.helix={
 function felt(s,j,n){const w=s.w[j];if(!s.x||!w||w.o!=="C")return n;const R=xr(s);if(R.hurt)return R.hurt(clone(s),j,n);return s.eid==="bloom"&&massy(s,j)&&stepAt(s,s.turn)==="R"?n*ENEMIES.bloom.rest:n}
 /* why no card of yours and no help goes on wedge i, or "" */
 const closed=(s,i)=>{const w=s.w[i];return w.sl>0?"This wedge is SEALED: nothing goes there.":xShut(s,i)?"Nothing goes there this turn: "+whyShut(s,i)+".":s.x&&xSleeps(s,i)?"This wedge is asleep: no card and no help goes there.":""};
+/* how long a helper still rests, the fight at hand counted */
+const restSay=n=>n+" more "+(n===1?"fight":"fights");
 /* why helper id cannot help on wedge i, or "" */
-function whyHelp(s,id,i){if(canAssist(s,id,i))return"";if(guideStep(s))return"This fight shows you another move first.";const H=helperOf(s,id),w=s.w[i];if(!(id in s.as)||!w)return"Nobody of that name helps here.";if(s.outcome)return"The fight is over.";if((s.as[id]||0)<1)return id+" has no help left in this fight.";
+function whyHelp(s,id,i){if(canAssist(s,id,i))return"";if(guideStep(s))return"This fight shows you another move first.";const H=helperOf(s,id),w=s.w[i];if(!(id in s.as)||!w)return"Nobody of that name helps here.";if(s.outcome)return"The fight is over.";if((s.as[id]||0)<1)return H.rest?id+" RESTS: "+restSay(H.rest)+".":H.pause?id+" has helped in this fight and rests for the next "+restSay(H.pause).replace(" more","").replace(/^1 /,"")+".":id+" has no help left in this fight.";
   const c=closed(s,i);if(c)return c;if(w.o!==ASSIST[H.c].tg)return id+({GUNNER:" shoots corp wedges only.",SAPPER:" puts a charge on corp wedges only.",HACKER:" jams corp wedges only.",FIXER:" gives block to your wedges only."})[H.c];
   if(H.c==="SAPPER"&&w.ch>0)return"There is a charge on this wedge already: "+w.ch+". One a wedge at a time.";if(H.c==="HACKER"&&w.res.JAM)return"This wedge cannot be jammed this turn.";return id+" cannot help there."}
 /* why card h of the hand cannot be played on wedge i (-1: on none), or "" */

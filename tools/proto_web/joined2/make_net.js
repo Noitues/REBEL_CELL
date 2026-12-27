@@ -30,7 +30,9 @@ const FW_EDITS = [
   // cards of a boss fight only (bs): never offered, the rule says where they may go
   ['CARDS[k].junk?"J":', 'CARDS[k].junk?"J":CARDS[k].bs?"B":'], ['if(costOf(s,k)>s.en)return false;const w=s.w[i];', 'if(costOf(s,k)>s.en)return false;const w=s.w[i];if(c.bs)return xCan(s,k,i);'],
   // the state: x = of the enemy's rule, dmg = the lever for enemy damage
-  ['as:{},bz:null};', 'as:{},bz:null,x:null,dmg:Math.trunc(+opt.corpDamage)||0,hlp:null};'],
+  ['as:{},bz:null};', 'as:{},bz:null,x:null,dmg:Math.trunc(+opt.corpDamage)||0,hlp:null,toll:Math.max(0,Math.trunc(+opt.toll)||0)};'],
+  // J2.9: what a lost wedge costs is in fw_rules.js (loses). toll = health for every wedge of yours the corp takes, in whatever way; 0 = the old rule: 1 for a wedge that is broken, nothing for one an enemy's rule turns over
+  ["  if(was===\"P\"&&s.mode===\"block\"){const pip=()=>{if(s.ib>0){s.ib--;/* LAST LINE */if(!s.ib&&s.pk.I_LASTLINE)for(const u of s.w)if(u.o===\"P\"){const g=gb(u,pn(s,\"I_LASTLINE\"));u.blk+=g;u.kb+=g}}else if(--s.integ<=0)s.down=true};pip();if(s.pk.I_RECLAIM)s.fk[\"L\"+j]=1;if((s.pk.I_HAIRTRIGGER||uq(s,\"TWINSOUL\"))&&!s.fk.hair){s.fk.hair=1;pip()}}/* HAIR TRIGGER: the first wedge lost costs 2 pips */", '  if(was==="P")loses(s,j);'],
   ['  s.draw=s.gd?', '  xStart(s,opt);s.draw=s.gd?'], ['shuffle(s,(deck||STARTER(FAMILIES[fam].sig)).slice())', 'shuffle(s,xDeck(s,(deck||STARTER(FAMILIES[fam].sig)).slice()))'], ['-(s.pw.TWINSOUL?CFG.twinHand:0);', '-(s.pw.TWINSOUL?CFG.twinHand:0)-(s.x?xLess(s):0);'], ['+(opt.enBonus||0);dossier(s);', '+(opt.enBonus||0);xHand(s);dossier(s);'], ['s.tk={};dossier(s);', 's.tk={};xHand(s);dossier(s);'], ['thaw(s,F0);bossTurn(s);', 'thaw(s,F0);bossTurn(s);xTurn(s,turned);'],
   // what a corp wedge does: more, twice as much, nothing
   ['i===(s.sn?s.sn.c:firstAtk(s))?CFG.nexusCost:0);', 'i===(s.sn?s.sn.c:firstAtk(s))?CFG.nexusCost:0)+(corp?s.x||s.dmg?xAmp(s,i,ty,ofs):0:s.x?xOwn(s,i,ty):0);'], ['(!corp&&s.pw.FOCUS?CFG.focus:1)', '(!corp&&s.pw.FOCUS?CFG.focus:1)-(!corp&&s.x?xHeld(s):0)'], ['(corp&&pt&&E.sig===k));', '(corp&&pt&&E.sig===k)||(!!s.x&&xSts(s,i,k)));'],
@@ -55,10 +57,10 @@ const FW_EDITS = [
   ['const d=CFG.asGun+ex(w);', 'const d=H.n+ex(w);'], ['w.ch=CFG.asCharge;', 'w.ch=H.n;'], ['w.st.JAM+CFG.asJam);', 'w.st.JAM+H.n);'], ['gb(w,CFG.asBlock);', 'gb(w,H.n);'],
   // J2.7: from some level on JAM and block go on the next wedge of the same side to the left and to the right too
   ['const assists=s=>{', 'const besides=(s,i,o)=>[...new Set([-1,1].map(d=>{for(let n=1;n<N;n++)if(s.w[mod(i+d*n)].o===o)return mod(i+d*n);return i}))].filter(k=>{const w=s.w[k];return k!==i&&!w.sl&&!xShut(s,k)&&!(s.x&&xSleeps(s,k))});\nconst assists=s=>{'], ['w.blk+=g;w.kb+=g}\n  s.q=[];for(const u of s.w)if(u.o==="P")u.fl=false;settle(s);return true}', 'w.blk+=g;w.kb+=g}\n  if(H.wide)for(const k of besides(s,i,w.o)){const v=s.w[k];if(c==="HACKER"){if(!v.res.JAM)v.st.JAM=Math.min(CFG.stMax,v.st.JAM+H.n)}else if(c==="FIXER"){const g=gb(v,H.n);v.blk+=g;v.kb+=g}}\n  s.q=[];for(const u of s.w)if(u.o==="P")u.fl=false;settle(s);return true}'],
-  ['for(const c of opt.bench||[])if(ASSIST[c])', 'for(const c of opt.bench||[])if(c.c){if(!s.hlp)s.hlp={};s.hlp[c.id]={c:c.c,n:c.n};if(c.wide)s.hlp[c.id].wide=1;s.as[c.id]=c.times}else if(ASSIST[c])'],
+  ['for(const c of opt.bench||[])if(ASSIST[c])', 'for(const c of opt.bench||[])if(c.c){if(!s.hlp)s.hlp={};s.hlp[c.id]={c:c.c,n:c.n};if(c.wide)s.hlp[c.id].wide=1;if(c.rest)s.hlp[c.id].rest=c.rest;if(c.pause)s.hlp[c.id].pause=c.pause;s.as[c.id]=c.times}else if(ASSIST[c])'],
   // the state is in what two fights are compared by
-  ['w.sr,w.sl||0,w.ch||0])]);', 'w.sr,w.sl||0,w.ch||0])].concat(s.x?[s.x,s.hand]:[]));'], ['.sort().join(".")].join("/"):"",board(s)]);', '.sort().join(".")].join("/"):"",board(s)].concat(s.x?[s.x]:[],s.dmg?[s.dmg]:[]));'],
-  ['return{UNIQUES,PERKS,', 'Object.assign(BOSS,MORE);return{felt,whyHelp,whyPlay,idlePlay,added,wakes,helpHit,helpSpan,helperOf,LATE,whyShut,fits:(a,b)=>FIT[a]===b,apart,poolSay,needles,share,offerSay,look,idle,spinsOf,openWheel,canDeal,deal,xShut,UNIQUES,PERKS,']
+  ['w.sr,w.sl||0,w.ch||0])]);', 'w.sr,w.sl||0,w.ch||0])].concat(s.x?[s.x,s.hand]:[]));'], ['.sort().join(".")].join("/"):"",board(s)]);', '.sort().join(".")].join("/"):"",board(s)].concat(s.x?[s.x]:[],s.dmg?[s.dmg]:[],s.toll?["toll"+s.toll]:[]));'],
+  ['return{UNIQUES,PERKS,', 'Object.assign(BOSS,MORE);return{felt,whyHelp,whyPlay,idlePlay,added,wakes,helpHit,helpSpan,helperOf,LATE,tollOf,restSay,whyShut,fits:(a,b)=>FIT[a]===b,apart,poolSay,needles,share,offerSay,look,idle,spinsOf,openWheel,canDeal,deal,xShut,UNIQUES,PERKS,']
 ];
 /** The place after which fw_rules.js stands: right after the engine's own enemies. */
 const FW_MARK = '/* v26 HQ boss AUTOCLAVE. bars = ';

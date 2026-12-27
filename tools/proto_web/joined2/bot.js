@@ -16,7 +16,7 @@
     const cpX = x => { if (!x) return null; const c = {}; for (const k in x) { const v = x[k]; c[k] = Array.isArray(v) ? v.length && Array.isArray(v[0]) ? v.map(q => q.slice()) : v.slice() : v; } return c; };
     function cp(s) {
       const w = new Array(s.w.length); for (let i = 0; i < w.length; i++) w[i] = cpW(s.w[i]);
-      return { eid: s.eid, fam: s.fam, seed: s.seed, rng: s.rng, turn: s.turn, rot: s.rot, en: s.en, enr: s.enr, outcome: s.outcome, w, hand: s.hand.slice(), draw: s.draw.slice(), discard: s.discard.slice(), pw: few(s.pw), late: [], q: [], done: {}, spoil: s.spoil, kl: s.kl, belt: s.belt, bonus: s.bonus, reveal: s.reveal, show: s.show, rec: s.rec, anchor: s.anchor, lite: true, mode: s.mode, integ: s.integ, ib: s.ib, down: s.down, life: s.life, fuI: {}, pk: s.pk, tk: few(s.tk), fk: few(s.fk), cred: s.cred, disc: s.disc, sn: s.sn, chb: s.chb, ens: s.ens, gd: s.gd, gi: s.gi, as: few(s.as), bz: cpBz(s.bz), x: cpX(s.x), dmg: s.dmg, hlp: s.hlp, predT: s.predT };
+      return { eid: s.eid, fam: s.fam, seed: s.seed, rng: s.rng, turn: s.turn, rot: s.rot, en: s.en, enr: s.enr, outcome: s.outcome, w, hand: s.hand.slice(), draw: s.draw.slice(), discard: s.discard.slice(), pw: few(s.pw), late: [], q: [], done: {}, spoil: s.spoil, kl: s.kl, belt: s.belt, bonus: s.bonus, reveal: s.reveal, show: s.show, rec: s.rec, anchor: s.anchor, lite: true, mode: s.mode, integ: s.integ, ib: s.ib, down: s.down, life: s.life, fuI: {}, pk: s.pk, tk: few(s.tk), fk: few(s.fk), cred: s.cred, disc: s.disc, sn: s.sn, chb: s.chb, ens: s.ens, gd: s.gd, gi: s.gi, as: few(s.as), bz: cpBz(s.bz), x: cpX(s.x), dmg: s.dmg, hlp: s.hlp, toll: s.toll, predT: s.predT };
     }
     const rngOf = seed => ({ rng: seed | 0 });
     /** The fight as a player knows it: the draw pile in an order of the bot's own. */
@@ -37,10 +37,10 @@
     }
 
     // ---- strong ----
-    const W = { own: 6, hp: 0.6, corp: 6, chp: 0.9, apart: 0.9, cond: 5, owe: 6, virus: 1.4, jam: 1, mark: 0.9, weak: 0.5, toxin: 0.4, exposed: 0.9, corrode: 0.4, haywire: 1, health: 14, power: 2.5, assist: 5, beam: 6, ends: 6, bossBeam: 10, next: 0.65, far: 0.4, win: 1000 };
+    const W = { own: 6, hp: 0.6, corp: 6, chp: 0.9, apart: 0.9, cond: 5, owe: 6, virus: 1.4, jam: 1, mark: 0.9, weak: 0.5, toxin: 0.4, exposed: 0.9, corrode: 0.4, haywire: 1, health: 14, toll: 0.5, power: 2.5, assist: 5, rest: 14, beam: 6, ends: 6, bossBeam: 10, next: 0.65, far: 0.4, win: 1000 };
     const bad = w => w.st.VIRUS * W.virus + w.st.JAM * W.jam + w.st.MARK * W.mark + w.st.WEAKENED * W.weak + w.st.TOXIN * W.toxin + w.st.EXPOSED * W.exposed + w.st.CORRODE * W.corrode + w.st.HAYWIRE * W.haywire;
     function value(s, from) {
-      const lost = (from - s.integ) * W.health; if (s.outcome === 'win') return W.win - lost - s.turn * 2; let v = 0, own = 0; for (let i = 0; i < 12; i++) { const w = s.w[i]; if (w.o === 'P') { own++; v += W.own + w.hp * W.hp - Math.min(4, bad(w)) * 0.7 + Math.min(3, w.blk) * 0.2; } else v -= W.corp + Math.max(0, FW.share(s, i)) * W.chp + Math.min(4, w.blk) * 0.3 - Math.min(w.hp, bad(w)); }
+      const lost = (from - s.integ) * W.health / (s.toll > 1 ? 1 + (s.toll - 1) * W.toll : 1); if (s.outcome === 'win') return W.win - lost - s.turn * 2; let v = 0, own = 0; for (let i = 0; i < 12; i++) { const w = s.w[i]; if (w.o === 'P') { own++; v += W.own + w.hp * W.hp - Math.min(4, bad(w)) * 0.7 + Math.min(3, w.blk) * 0.2; } else v -= W.corp + Math.max(0, FW.share(s, i)) * W.chp + Math.min(4, w.blk) * 0.3 - Math.min(w.hp, bad(w)); }
       if (s.outcome === 'lose') return -W.win + own; if (s.bz) v -= 6 * (3 - Math.min(3, s.bz.ph)); if (s.x) v -= threat(s) + FW.apart(s) * W.apart; return v - lost;
     }
     /** What an enemy's rule holds in store beyond what the wedges show and the next turns play out. All of it is on screen. */
@@ -56,20 +56,20 @@
     function deep(q, s, from) {
       if (q.c.outcome) return q.v; const l = shown(q.c); let sum = 0; for (const k of l) { const d = cp(q.c); advance(d, k); FW.resolve(d); let v = value(d, from); if (!d.outcome && W.far) { const e = cp(d); advance(e, later(e)); FW.resolve(e); v = v * (1 - W.far) + value(e, from) * W.far; } sum += v; } return q.v * (1 - W.next) + sum / l.length * W.next;
     }
-    const bonus = (s0, s) => (Object.keys(s.pw).length - Object.keys(s0.pw).length) * W.power * Math.max(0.2, 1.6 - s0.turn * 0.2) - Object.keys(s0.as).reduce((a, k) => a + (s0.as[k] - s.as[k]), 0) * W.assist;
+    const bonus = (s0, s, hold) => (Object.keys(s.pw).length - Object.keys(s0.pw).length) * W.power * Math.max(0.2, 1.6 - s0.turn * 0.2) - Object.keys(s0.as).reduce((a, k) => a + (s0.as[k] - s.as[k]) * (hold && hold[k] !== undefined ? hold[k] : W.assist), 0);
     const DRAWS = new Set(['BOOTSTRAP']), FREE = new Set(['BATTERY', 'OVERDRIVE']);
     /** The moves for the rest of this turn, by a beam search over what can be played: [ids], the last one 'end' unless something is drawn on the way: then it stops there and looks again. */
-    function plan(s) {
+    function plan(s, hold) {
       const first = s.hand.findIndex((k, h) => DRAWS.has(k) && FW.canPlay(s, h, -1)); if (first >= 0) return ['play:' + first]; const gift = s.hand.findIndex((k, h) => k === 'BATTERY' && FW.canPlay(s, h, -1)); if (gift >= 0 && s.hand.length > 1) return ['play:' + gift];
       const boss = FW.ENEMIES[s.eid].tier === 'BOSS', wide = boss ? W.bossBeam : W.beam, tips = boss ? W.bossBeam : W.ends, from = s.integ, base = masked(s), q0 = quick(base, from), ends = [{ s: base, l: [], q: q0, v: q0.v }], seen = new Set(); let beam = ends.slice();
       for (let depth = 0; depth < 14 && beam.length; depth++) {
         const out = []; for (const b of beam) {
           const l = FW.moves(b.s).map(m => ({ id: 'play:' + m.h + (m.i < 0 ? '' : '@' + m.i), m })).concat(FW.assists(b.s).map(m => ({ id: 'assist:' + m.a + '@' + m.i, a: m })), FW.canDeal(b.s) ? { id: 'deal', deal: true } : []);
-          for (const x of l) { const c = cp(b.s); if (x.deal) FW.deal(c); else if (x.a) FW.assist(c, x.a.a, x.a.i); else FW.play(c, x.m.h, x.m.i); const key = keyOf(c); if (seen.has(key)) continue; seen.add(key); const drew = b.drew || (c.rng !== b.s.rng || c.draw.length !== b.s.draw.length ? b.l.length + 1 : 0); if (c.outcome === 'win') return drew && drew <= b.l.length ? b.l.slice(0, drew) : b.l.concat(x.id, 'continue'); const q = quick(c, from); out.push({ s: c, l: b.l.concat(x.id), drew, q, v: q.v + bonus(base, c) + (c.en > 0 ? c.hand.length * 0.05 : 0) }); }
+          for (const x of l) { const c = cp(b.s); if (x.deal) FW.deal(c); else if (x.a) FW.assist(c, x.a.a, x.a.i); else FW.play(c, x.m.h, x.m.i); const key = keyOf(c); if (seen.has(key)) continue; seen.add(key); const drew = b.drew || (c.rng !== b.s.rng || c.draw.length !== b.s.draw.length ? b.l.length + 1 : 0); if (c.outcome === 'win') return drew && drew <= b.l.length ? b.l.slice(0, drew) : b.l.concat(x.id, 'continue'); const q = quick(c, from); out.push({ s: c, l: b.l.concat(x.id), drew, q, v: q.v + bonus(base, c, hold) + (c.en > 0 ? c.hand.length * 0.05 : 0) }); }
         }
         out.sort((a, b) => b.v - a.v); beam = out.slice(0, wide); ends.push(...out.slice(0, tips));
       }
-      ends.sort((a, b) => b.v - a.v); let best = null, top = -1e9; for (const e of ends.slice(0, tips * 2)) { const v = deep(e.q, e.s, from) + bonus(base, e.s); if (v > top) { top = v; best = e; } } return best.drew ? best.l.slice(0, best.drew) : best.l.concat('end');
+      ends.sort((a, b) => b.v - a.v); let best = null, top = -1e9; for (const e of ends.slice(0, tips * 2)) { const v = deep(e.q, e.s, from) + bonus(base, e.s, hold); if (v > top) { top = v; best = e; } } return best.drew ? best.l.slice(0, best.drew) : best.l.concat('end');
     }
     const keyOf = s => s.rot + '|' + s.en + '|' + s.hand.slice().sort().join() + '|' + Object.keys(s.pw).join() + '|' + s.w.map(w => w.o + w.hp + w.t[0] + w.blk + w.b.slice().sort().join('.') + (w.sd || '') + (w.hw ? 'h' : '') + (w.ch || '') + Object.values(w.st).join('')).join('/') + Object.values(s.as).join('') + (s.x ? JSON.stringify(s.x) + (s.tk.plays || 0) : '');
 
@@ -83,10 +83,18 @@
     const top = (l, f) => l.map((k, i) => ({ k, i, v: f(k) })).sort((a, b) => b.v - a.v || a.i - b.i)[0];
     /** What a node promises: an elite an implant and a better card, a find an implant once, a MAINFRAME what the purse can buy; hurt people keep away from fights. */
     function nodeWorth(C, n) { const R = C.run, hp = R.hp / R.max, low = hp < T.hurt ? (T.hurt - hp) * 20 : 0; return { fight: 3 - low, elite: 7 - low * 2, rack: 7 - low * 1.5, boss: 0, shop: 1 + Math.min(4, N.purse(C) / 10) + low, event: (R.find ? 2.5 : 4.5) + low * 0.8 }[n.type]; }
-    function route(C) { const memo = {}, best = n => memo[n.id] !== undefined ? memo[n.id] : memo[n.id] = nodeWorth(C, n) + (n.links.length ? Math.max(...n.links.map(id => best(N.node(C, id)))) : 0); return top(N.next(C), best).k; }
+    /** What the best way on from node n is worth. */
+    function ahead(C, n) { const memo = {}, best = n => memo[n.id] !== undefined ? memo[n.id] : memo[n.id] = nodeWorth(C, n) + (n.links.length ? Math.max(...n.links.map(id => best(N.node(C, id)))) : 0); return best(n); }
+    const route = C => top(N.next(C), n => ahead(C, n)).k;
+    /** What it costs to use each helper now: they rest for the fights that follow, so whoever is needed in one of those, an elite or the end of the street, is better held back for it. */
+    const NEED = { fight: 0.4, elite: 1.2, rack: 1.4, boss: 3 };
+    function holds(C) {
+      const out = {}, next = []; let n = N.here(C), g = 0; const now = n && NEED[n.type] || 0; while (n && n.links.length && next.length < 6 && g++ < 12) { n = top(n.links.map(id => N.node(C, id)), x => ahead(C, x)).k; if (NEED[n.type]) next.push(NEED[n.type]); }
+      N.helpers(C).forEach(h => { out[h.id] = W.assist + (h.pause ? W.rest * Math.max(0, Math.max(0, ...next.slice(0, h.pause)) - now * 0.5) * Math.sqrt(h.n / N.helpOf({ cs: h.id, cls: h.c, level: 1 }).n) : 0); }); return out;
+    }
     /** The next moves of a street, [ids]. */
     function strong(C) {
-      const o = N.runner(C), R = C.run, f = C.offer, P = N.prices(C), have = N.purse(C); if (C.screen === 'street') return ['go:' + route(C).id]; if (C.screen === 'fight') return C.S.outcome ? ['continue'] : plan(C.S);
+      const o = N.runner(C), R = C.run, f = C.offer, P = N.prices(C), have = N.purse(C); if (C.screen === 'street') return ['go:' + route(C).id]; if (C.screen === 'fight') return C.S.outcome ? ['continue'] : plan(C.S, holds(C));
       if (C.screen === 'reward') { if (!f.impTaken) return ['imp:' + (worth(o, f.imp) >= T.chip ? f.imp : 'skip')]; const q = top(f.cards, k => worth(o, k)); if (q.v < T.min && have >= P.reroll + 12 && !f.rerolls) return ['reroll']; return ['card:' + (q.v >= T.min ? q.k : 'skip')]; }
       if (C.screen === 'shop') { if (f.chip && have >= N.chipPrice(f.chip) && worth(o, f.chip) >= T.buyChip) return ['buyimp:' + f.chip]; if (R.max - R.hp >= 6 && have >= P.patch) return ['patch']; const l = f.buy.filter(k => have >= N.cardPrice(k)), q = l.length && top(l, k => worth(o, k)); if (q && q.v >= T.buy) return ['buy:' + q.k]; return ['leave']; }
       if (f.what === 'STASH') { if (f.chip && worth(o, f.chip) >= T.chip) return ['implant']; if (R.max - R.hp >= 5) return ['heal']; return ['card']; } if (f.what === 'CRATE' && have >= 3) return ['pry']; if (f.what === 'MARKET' && have >= 20) return ['buy']; return ['leave'];
@@ -101,7 +109,7 @@
     const next = (C, which) => which === 'simple' ? simple(C) : strong(C);
     /** Plays the street of C to its end; move: how a move is made (the joined game notes it), else straight to the rules. */
     function street(C, which, move) { let g = 0; while (C.run) { if (g++ > 5000 || C.S && C.S.turn > 80) { const l = C.screen === 'fight' ? 'end' : 'abandon'; if (g > 9000) throw new Error('the street does not end'); (move || (id => N.move(C, id)))(l); continue; } for (const id of next(C, which)) { const no = move ? move(id) : N.move(C, id); if (no) throw new Error('the bot\'s move ' + id + ' is refused: ' + no); if (!C.run) break; } } }
-    return { W, T, plan, simpleMove, duel, value, masked, cp, next, street, worth };
+    return { W, T, NEED, holds, plan, simpleMove, duel, value, masked, cp, next, street, worth };
   }
   if (typeof module === 'object' && module.exports) module.exports = bots; else root.Bots = bots;
 })(typeof self !== 'undefined' ? self : this);
