@@ -21879,3 +21879,11 @@ Plan and brief updated: `CAMPAIGN_GROWTH_PLAN.md` sections 3 to 5, `BRIEF_JOINED
 - **Seen while preparing the critics:** in 20 seeds and more of the corp HQ test start, about half of the bot's defeats on the street
   before the boss come in the very first fight, mostly with no wedge left. To be looked at with the critics' findings.
 - Three critics started on this build (D:/rc_tmp/critics_j27, k1 to k3): whole campaign, growth and raids, fights and all bosses by hand.
+
+### Critics on J2.7 and the fix round J2.8 (2026-12-27, night)
+
+- Critics: fun 6 / 6.5 / 5.5 (mean 6.0; J2.4 6.3, within the noise), growth up from 4.5 to 5.7. A crew is used by all three and liked
+  most by the one who judged growth. Report: docs/design/raid_breach/CRITICS_J27.md.
+- Biggest points, all needing the designer: fights lost at nearly full health by "no wedge left"; three bosses are walls; help decides the
+  streets; won fights drag; raid loss is flat over its worst part; a level just won cannot be used before the raid it draws.
+- J2.8 (approved for tonight): 31 points of text, names and layout, no rule or number: docs/design/raid_breach/BRIEF_JOINED2_FIXES2.md.
