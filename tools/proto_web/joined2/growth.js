@@ -30,7 +30,7 @@
     MINOR_RAID: { SHOT: 'JAM', W_TRACER: 'JAM', SIGNAL: 'JAM', W_SPIKE: 'FOAM', W_EDGE: 'FOAM', STEADY: 'FOAM', DEEP: 'FOAM', W_ACID: 'FIRE', W_FUSE: 'FIRE', REDLINE: 'FIRE', SHORTF: 'FIRE', STAR: 'DARK', SKEET: 'DARK', DMG: 'DARK', W_PATCH: 'TRUCK', W_SANDBAG: 'TRUCK', TANK: 'TRUCK', REACH: 'DMZ', W_RIG: 'TRUCK', FRESH: 'DARK', FAR: 'JAM', RETOOL: 'FIRE', W_RELAY: 'DMZ', W_TRIGGER: 'DMZ', W_TILL: 'DMZ' },
     // ---- the site lock and the help at the runner's back (J2.6) ----
     /** Heat for pulling somebody out of the site they are locked at: the first time after a raid, the second, every later one. */
-    PULL_OUT: [12, 20, 28],
+    PULL_OUT: [16, 24, 32],
     /** What somebody who does not run does for the runner, by class and level 1 to 5: GUNNER damage, SAPPER a charge, HACKER JAM, FIXER block. TIMES: how often in a fight, by level; WIDE: from the level with a 1 on it also does it to the next wedge of the same side to the left and to the right. */
     HELP: { GUNNER: [4, 10, 16, 22, 28], SAPPER: [6, 13, 21, 28, 35], HACKER: [2, 4, 5, 6, 7], FIXER: [4, 11, 19, 27, 35], TIMES: [1, 2, 2, 2, 2], WIDE: { HACKER: [0, 0, 1, 1, 1], FIXER: [0, 0, 0, 1, 1] } },
     // ---- the HQ between raids ----
@@ -43,13 +43,13 @@
      * By tier of a netrun, 4 is the corp HQ. health: more health for every corp wedge; damage: more damage for every attack of the enemy; energy: more energy for you in the first turn of each fight; faster: turns the enemy speeds up earlier;
      * start: share of their health somebody starts the street with; heal: more health from everything that heals on the way; elite: the chance of an elite, in percent, null = as the street has it.
      */
-    STREET: { 1: { health: 3, damage: -1, energy: 1, faster: 0, start: 1, heal: 0, elite: null }, 2: { health: 14, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 3: { health: 24, damage: 1, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 4: { health: 17, damage: 1, energy: 0, faster: 0, start: 1, heal: 0, elite: null } },
+    STREET: { 1: { health: 3, damage: -1, energy: 1, faster: 0, start: 1, heal: 0, elite: null }, 2: { health: 14, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 3: { health: 22, damage: 1, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 4: { health: 23, damage: 1, energy: 0, faster: 0, start: 1, heal: 0, elite: null } },
     /** The boss of the corp HQ, all five alike: percent more health for everything of it, damage: more for each of its hits and for what its rule does. The numbers of tier 4 above are for the street before it only. */
     BOSS: { health: 0, damage: 1 },
     /** Single enemies, on top of the two above: {enemy: {health, damage, faster}}; for a boss health is percent, as above. */
-    FOE: { autoclave: { health: 280, damage: 2 }, bloom: { health: 530, damage: 0 }, triage: { health: 80, damage: 1, hit: 11, rush: 4, mass: 4 }, informed: { health: 480, damage: 0 }, helix: { health: 470, damage: 0 }, nerve: { health: -2 }, transfusion: { health: -2, damage: -1 }, graft: { health: -2, damage: -1 }, pill: { health: -2 } },
+    FOE: { autoclave: { health: 330, damage: 3 }, bloom: { health: 660, damage: 0 }, triage: { health: 82, damage: 1, hit: 11, rush: 4, mass: 4 }, informed: { health: 480, damage: 0 }, helix: { health: 510, damage: 0 }, nerve: { health: -2 }, transfusion: { health: -2, damage: -1 }, graft: { health: -2, damage: -1 }, pill: { health: -2 } },
     /** By kind of raid, first to last: troopers more in every group, trucks and bikes more, evidence more. PRICE: on everything credits buy, on the street and at the HQ. */
-    WAVE: { TROOPERS: [0, 2, 3, 2], SPECIALS: [0, 2, 2, 2], EVIDENCE: [14, 72, 86, 30] }, PRICE: 1
+    WAVE: { TROOPERS: [0, 2, 3, 2], SPECIALS: [0, 2, 2, 2], EVIDENCE: [16, 62, 68, 4] }, PRICE: 1
   };
   /** Changes numbers for a measurement or a test: {'STREET.1.health': 2, 'WAVE.EVIDENCE': [0, 4, 0, 0]}. Before a campaign begins, never in the game. */
   G.set = o => { Object.keys(o || {}).forEach(k => { const l = k.split('.'), z = l.pop(); let at = G; l.forEach(x => { at = at[x] = at[x] || {}; }); at[z] = o[k] && typeof o[k] === 'object' ? JSON.parse(JSON.stringify(o[k])) : o[k]; }); return G; };
