@@ -21865,3 +21865,17 @@ Plan and brief updated: `CAMPAIGN_GROWTH_PLAN.md` sections 3 to 5, `BRIEF_JOINED
 - **Scope of the fix round:** clear faults only (bugs, confusing text, layout). New rules, cards and balance changes wait for
   the designer and go into the morning report as questions (at most 7).
 - If J2.7 misses the 20-30% target, the critics still run on the best setting and are told that the difficulty is not final.
+
+### J2.7 merged and on the link (2026-12-27, night)
+
+- Every talent, small ones too, does something on the street and in a raid; the level choice shows both. Strong netrun bot, quick raid
+  bot, fresh seeds: crew 18/60 (30%), mixed 16/60 (27%), star 8/40 (20%). On the 40 seeds all three played: 35 / 25 / 20%. Target
+  20-30% reached at its upper edge; that a crew beats a star is likely, not proven.
+- **Not shown:** that talents matter for winning. Without raid lines 14 of 40, without street effects 13 of 40, with both 14 of 40.
+  They are about equal, but small. Raid lines do save HQ health (raid 1 19% lost instead of 24%, raid 2 42% instead of 52%).
+- **Calls taken (designer may overrule):** PULL OUT costs 16, 24, 32 Heat instead of the 8, 14, 20 told before (at the lower prices one
+  star won 50%, a crew 38%); help is much stronger from level 2; HACKER from level 3 and FIXER from level 4 help on three wedges;
+  BANKER and MENDER pay after every raid; RANGE FINDER, CHAIN RUNNER and CLOSE QUARTERS have new raid effects.
+- **Seen while preparing the critics:** in 20 seeds and more of the corp HQ test start, about half of the bot's defeats on the street
+  before the boss come in the very first fight, mostly with no wedge left. To be looked at with the critics' findings.
+- Three critics started on this build (D:/rc_tmp/critics_j27, k1 to k3): whole campaign, growth and raids, fights and all bosses by hand.
