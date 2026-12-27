@@ -21909,3 +21909,17 @@ Plan and brief updated: `CAMPAIGN_GROWTH_PLAN.md` sections 3 to 5, `BRIEF_JOINED
 5. Raid loss flat over its worst part: designer asked for an explanation; **open**, nothing built.
 6. **One stop at the HQ before the raid** a netrun draws: yes.
 - Build J2.9: docs/design/raid_breach/BRIEF_JOINED2_J29.md. One balance pass after it, target unchanged (20 to 30%).
+
+### J2.9 built, merged and on the link (2026-12-27)
+
+- Built: a lost wedge costs 2 health in every way it can be lost; helpers once a fight, then rest 2 fights (stronger help in return); one stop
+  at the HQ before a raid; boss health down (extra percent): AUTOCLAVE 330 to 155, HELIX 510 to 250, INFORMED CONSENT 480 to 380.
+- **Call beyond the ruling's three names:** THE BLOOM 660 to 560 and TRIAGE 82 to 38, because TRIAGE was won in 1 of 74 tries. Health only.
+- Balance, fresh seeds 9701-9760, quick raid bot: crew 15/60 (25%), mixed 13/60 (22%), star 9/60 (15%), about 6 points either way.
+  12.2 netruns a campaign. Street health of corp wedges lowered (tiers 2/5/10/15), evidence in the Heat 100 raid up from 4 to 56.
+- Lost fights ending at health 0: 17% before, 39% now. Boss wins by tier 3 sites held 0-1/2/3/4-5: 28/56/72/75%. By deck weak/middle/strong: 20/33/61%.
+- **Open:** each fight still starts with two shields that take the first two lost wedges for free, so not every lost wedge hurts yet; 95% of
+  won fights cost no health. Asked. Also still open: every bit of evidence counts, or the steps stay.
+- Other calls: a raid drawn by PULL OUT comes at once, without the stop; at the stop no netrun, corp HQ try or PULL OUT; FIXER helps on three
+  wedges from level 3 (was 4).
+- Checks: 166,163 tests on the merged state; HQ stop, posts, street, helpers and one played turn seen in the browser.
