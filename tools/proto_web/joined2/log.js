@@ -16,7 +16,7 @@
   }
   /** The page: keeps the running game a little after each move, one write at a time. note() after every move; show(text) tells the player. */
   function keep(G, show) {
-    let db = null, busy = false, timer = 0, failed = 0; const queue = new Map(), ids = new WeakMap(), none = () => show('Game log: off here');
+    let db = null, busy = false, timer = 0, failed = 0; const queue = new Map(), ids = new WeakMap(), none = () => show('') /* no log here: nothing to say */;
     const pack = j => ({ build: G.BUILD, seed: j.seed, jump: j.jump, at: j.at, saved: new Date().toISOString(), raid: j.raids + 1, heat: j.heat, levels: j.gained, root: j.root, phase: G.phase(), hq: j.c.hq, crew: j.c.crew.map(x => x.sign + ' ' + x.kind), power: j.c.power, nets: j.nets, results: j.c.results.map(q => Object.assign({}, q)), decks: j.C.crew.map(o => o.cs + ' ' + o.deck.length), end: j.end, count: j.moves.length, moves: JSON.stringify(j.moves) });
     const later = () => { if (!timer) timer = root.setTimeout(save, WAIT * Math.min(20, 1 + failed)); };
     function save() { timer = 0; if (!db || busy || !queue.size) return; const [id, j] = queue.entries().next().value; queue.delete(id); busy = true; db.doc('games/' + id).set(pack(j)).then(() => { failed = 0; show('Game log: saved'); }, () => { failed++; if (!queue.has(id)) queue.set(id, j); show('Game log: not saved, trying again'); }).then(() => { busy = false; if (queue.size) later(); }); }

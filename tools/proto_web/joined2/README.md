@@ -1,4 +1,4 @@
-# The joined campaign (J2.7)
+# The joined campaign (J2.8)
 
 A campaign map you choose netruns on freely, Heat that draws raids, and the corp HQ at the end. A netrun is a street of Campaign B with the four-wedge fight on every fighting step; a raid is Slow Burn 13. Whole, error free and **balanced for a crew by its bots** (J2.7, chapter Balance): a crew wins about three in ten, more often than a single star. No person has played these numbers yet.
 
@@ -15,6 +15,46 @@ Open `index.html` (no server needed). `?seed=3` starts campaign 3, `&jump=raid2`
 7. **Between raids** credits repair the HQ (+5%) and hire people, dearer each time.
 8. **The corp HQ** holds one of five bosses. The seed draws it, the map names it and its five abilities from the first day. Win it and the campaign is won. Lost: who ran is lost, and a raid comes at the present Heat. No limit on tries, but a raid after each, whatever you hold.
 9. Lost: the HQ is gone, or nobody is left.
+
+## What J2.8 changed: texts, names and layout
+
+The 31 points of `docs/design/raid_breach/BRIEF_JOINED2_FIXES2.md`. No rule, card or number changed: the same moves end every fight, street and raid as in J2.7, the goldens are the same, and saves of J2.7 go on.
+
+| point | what was done |
+|---|---|
+| 1 helper button | says when it lands ("charge 21 at end") and the number the enemy's rule makes of it now (IRON LUNG: 11 or 42 instead of 21); pointing at a wedge gives the number for that wedge |
+| 2 refusals | every refusal of a card or helper has its own reason (`whyPlay`, `whyHelp` in `fw_bosses.js`); the JAM card says it goes on your wedges |
+| 3 a play that does nothing | the line under the wheel says so while you point, before the click (`idlePlay`) |
+| 4 AUTOCLAVE | the barrier takes statuses and block; most cards stay. Which go is under PHASE |
+| 5 THE BLOOM | a bud takes its health out of the mass, taking the bud costs the mass nothing more; at mass 0 every corp wedge is yours, buds too |
+| 6 HELIX | taking or MUTATE breaks a pair, a MODE card does not |
+| 7 number and hits | `×2` stands after the number; what adds only to some hits is named when you point ("more on some of its actions: SKEET") |
+| 8 JAM on a corp wedge | pointing says in which turn it acts again |
+| 9 DRAIN, damage left over | DRAIN of the corp says that block does not stop it; the legend says where left over damage goes |
+| 10 implants, talents | all of them; those that do nothing in a fight under "After fights, in raids" |
+| 11 one row | four helpers of level 5 and FAST in one row at 1400 x 860 |
+| 12 names | one name each, no brackets (list below) |
+| 13 Heat | "Heat 95 (+10). Raid at 100." on every screen |
+| 14 signature | the offer and the line after it name both cards: "JAM takes the place of MARK" |
+| 15 levels 4 and 5 | the major and each minor on rows of their own |
+| 16 UPGRADES | how many, and the list when you point at it |
+| 17 corp HQ lost | what the raid can cost, at which health it can end the campaign, and whether your HQ stands this time |
+| 18 netrun lost | wedges and health turn by turn, and the turns that cost most |
+| 19 game log | nothing is shown when there is none |
+| 20 street | credits once, in the header: safe, and not yet |
+| 21 gifts | equal ones once, with how many |
+| 22 pieces | gray when they cannot be placed any more, with the reason |
+| 23 FREIGHT YARD | "Nobody stands at your FREIGHT YARD."; the container of an overpass is the OVERPASS DROP |
+| 24 FALSE ORDERS | the marker THEY DO NOT LISTEN: COMMANDER was there; it is now beside the trap, named, and lies on nobody |
+| 25 JAM, FOAM | how long, and what makes it longer |
+| 26 cards in a raid | "One card a raid", two with PACK RAT |
+| 27 roadblocks | those for any street and those bound to somebody's ground apart; LAST MINUTE says how many while planning |
+| 28 trucks | the distance says how many steps a roadblock on the way costs them |
+| 29 sites with nobody | one line, unless somebody is still free to go there |
+| 30 boxes of raid lines | never on a marker, a trap, a name or a gold ring; only the name where there is no room |
+| 31 raid page | does not scroll at 1400 x 860; the panel does |
+
+**New names.** Fight card TRIAGE: FIRST AID. BLACKOUT: BROWNOUT. Implants BLOOD BANK: RED RESERVE, CAPACITOR: STORAGE COIL, OVERSEER: CARETAKER, HOLLOW POINT: FINISHER. Minor talents SPIKE: BARBS, FUSE: SLOW MATCH, RELAY: HEAD START. Raid cards SPIKE: ROAD SPIKES, GHOST: FALSE ALARM, OVERCLOCK: ACCELERANT, REWIRE: REROUTE. Combo WILDFIRE: FLASHOVER. Older chapters and tables use the old names.
 
 ## Talents in both halves (J2.7)
 
@@ -337,6 +377,7 @@ Whole campaigns with the bosses as strong as they are now: chapter Balance.
 | `check_bosses.js`, `goldens_boss.json` | the tests of the bosses: every phase, every ability on and off, forecast equal to result, the cases of the calls below, 32 recorded fights; `node check_bosses.js record` |
 | `bal_talents.js` | every talent alone: `raids` (its owner at the raided site), `fights` (tier 3 enemies), the same ones with and without it (J2.7). `MUTE` in `growth.js` switches one half off for a measurement |
 | `check_crew.js` | the tests of J2.6: the lock (A1 to A6), the pull-out (B1 to B3), help by level (C1 to C4), old saves |
+| `check_texts.js` | the tests of J2.8: refusals, plays that do nothing, helper numbers, Heat, pieces in hand, boxes, implants and talents |
 | `check_fixes.js` | the tests of J2.5: a way for every raid, a raid after every failed try, one health, cards, wheel words, posts, what is told |
 | `check.js` | the tests, about three minutes on four processes (`JOBS=2` for fewer); `node check.js shape` plays one part. All parts but those in `TUNED` run with the levers at rest, so rules and golden fights do not move with the balance; `numbers` checks that the balance numbers reach every fight and raid and that the map says beforehand what comes |
 | `bal.js` | `campaigns` (`--set file.json` other numbers, `--plan hqAt=3,who=best` another plan of the bot, `--plan plan=star`, `crew` or `mixed`; `--tries 1` a quicker raid bot, `--snaps dir/` keeps every street and raid as it began), `raids` (raids alone), `streets` (streets alone), `enemies` (every enemy alone), `bosses` (the bosses with abilities off; `--offers never` or `always` for INFORMED CONSENT), `meet` (how often each is met), `runner`, `table file.json` |
@@ -358,7 +399,7 @@ A city has 10 to 17 districts besides the HQ. Over 40 seeds, raids of every kind
 - **A loss** names the fight, the step, the cause and what went with the runner.
 - **Every site has its own name** (`siteName` in `raid_rules.js`), read from the city; saves hold nothing of it.
 - **Whatever has a dotted line or a title says what it does as soon as it is pointed at** (`hinting` in `joined_page.js`): talents, implants, named combos, abilities.
-- **Names used twice** carry what they are (`NAMES` in `growth.js`): BLOOD BANK, TRIAGE, CAPACITOR, SPIKE (TALENT); the raid cards are OVERCLOCK (RAID) and SPIKE (RAID).
+- **Every name is used once** (`NAMES` in `growth.js`, and the raid cards in `raid_rules.js`); no name carries brackets (J2.8).
 - **COMBOS** counts the campaign and, during a raid, this raid.
 - **The end** says in two lines what decided it (`verdict` in `joined.js`), from the netruns and raids that were.
 

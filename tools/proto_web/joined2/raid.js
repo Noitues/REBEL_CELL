@@ -290,7 +290,7 @@
       MUD: { name: 'DEEP MUD', two: 'FOAM + RUBBLE', on: ['FOAM'], with: ['RUBBLE'], fam: 'GLUE', state: 'RUBBLE', effect: 'LONGER', x: [2, 3, 4, 4], say: 'It holds them {x} as long.' },
       FLYTRAP: { name: 'FLYTRAP', two: 'FOAM + JAM on neighboring corners', on: ['FOAM', 'JAM'], with: ['JAM', 'FOAM'], fam: 'GLUE', state: 'NEIGHBORS', effect: 'STICK', n: [1, 2, 3, 3], say: 'Whoever bumps into the stuck is stuck as long as they are, and {n} more.' },
       BACKFIRE: { name: 'BACKFIRE', two: 'CAR FIRE + truck smashing', on: ['FIRE'], with: [], fam: 'GAS', state: 'SMASHING', effect: 'OUT', n: [0, 5, 8, 8], say: 'The truck is out[, and those within 1 block are stuck {n}].' },
-      WILDFIRE: { name: 'WILDFIRE', two: 'CAR FIRE + sprung FOAM', on: ['FIRE'], with: ['FOAM'], fam: 'GAS', state: 'FOAMED', effect: 'SPREAD', n: [0, 4, 7, 7], say: 'The fire takes every corner the FOAM covers[, burns {n} longer] and holds those in it.' },
+      WILDFIRE: { name: 'FLASHOVER', two: 'CAR FIRE + sprung FOAM', on: ['FIRE'], with: ['FOAM'], fam: 'GAS', state: 'FOAMED', effect: 'SPREAD', n: [0, 4, 7, 7], say: 'The fire takes every corner the FOAM covers[, burns {n} longer] and holds those in it.' },
       BARRICADE: { name: 'BURNING BARRICADE', two: 'CAR FIRE + roadblock', on: ['FIRE'], with: ['WALL'], fam: 'GAS', state: 'WALLED', effect: 'SHUT', n: [0, 6, 10, 10], say: 'No truck can smash it while it burns[, {n} longer than the fire].' },
       PINBALL: { name: 'PINBALL', two: 'FALSE ORDERS or REVOLVING DOOR + CAR FIRE', on: ['FIRE'], with: ['ORDERS', 'DOOR'], fam: 'GAS', state: 'TURNED', effect: 'TURN', n: [3, 9, 14, 14], say: 'Whoever was turned back before and comes up to the fire is turned back again, {b}.' },
       SIGNALS: { name: 'DEAD SIGNALS', two: 'BLACKOUT + GRIDLOCK', on: ['DARK'], with: ['GRID'], fam: 'LIGHTS', state: 'GRID', effect: 'LONGER', x: [2, 3, 4, 4], say: 'While it is dark every gridlocked corner holds {x} as long.' },
@@ -339,14 +339,14 @@
   // one line each; marks: the traps that do nothing (0) or double (2) to it
   const UNIT = {
     SCOUT: { name: 'SCOUT', say: 'Stops at a trap to cut it. Spring it within ' + steps(LEVERS.CUT) + ', or it is gone.', marks: {} }, TROOPER: { name: 'TROOPER', say: 'No tricks.', marks: {} },
-    TRUCK: { name: 'RAM TRUCK', say: 'Smashes a roadblock open for all in ' + steps(LEVERS.SMASH) + '. No alleys. FALSE ORDERS: it rams the first roadblock on its way back, or goes half as far. FOAM holds it twice as long.', marks: { FOAM: 2 } },
+    TRUCK: { name: 'RAM TRUCK', say: 'Smashes a roadblock open for all in ' + steps(LEVERS.SMASH) + '; a distance in blocks leaves that out. No alleys. FALSE ORDERS: it rams the first roadblock on its way back, or goes half as far. FOAM holds it twice as long.', marks: { FOAM: 2 } },
     BIKE: { name: 'BIKE', say: 'Walks 2 blocks a step, all others 1. It stops at a trap. JAM holds it twice as long.', marks: { JAM: 2 } },
     COMMANDER: { name: 'COMMANDER', say: 'While it walks free, units within ' + LEVERS.COMMAND + ' blocks of it shake off any hold after 1 step and never walk back. Hold it first; it is free again when that ends.', marks: {} }
   };
   const SPECIAL = ['TRUCK', 'BIKE', 'COMMANDER'];
   const CARDS = {
-    SPIKE: { name: 'SPIKE (RAID)', say: () => 'everyone on the map is held ' + steps(LEVERS.CARD_HOLD) + ', on top of any other hold' }, GHOST: { name: 'GHOST', say: () => 'everyone on the map but the truck walks back ' + blocksOf(LEVERS.CARD_BACK) }, OVERCLOCK: { name: 'OVERCLOCK (RAID)', say: () => 'the next ' + steps(LEVERS.CARD_FAST) + ' burn double' },
-    REWIRE: { name: 'REWIRE', say: () => 'move up to ' + LEVERS.REWIRE + ' of your ready traps to other corners' }, KILL: { name: 'KILL SWITCH', say: () => 'the unit in front is out for good' }
+    SPIKE: { name: 'ROAD SPIKES', say: () => 'everyone on the map is held ' + steps(LEVERS.CARD_HOLD) + ', on top of any other hold' }, GHOST: { name: 'FALSE ALARM', say: () => 'everyone on the map but the truck walks back ' + blocksOf(LEVERS.CARD_BACK) }, OVERCLOCK: { name: 'ACCELERANT', say: () => 'the next ' + steps(LEVERS.CARD_FAST) + ' burn double' },
+    REWIRE: { name: 'REROUTE', say: () => 'move up to ' + LEVERS.REWIRE + ' of your ready traps to other corners' }, KILL: { name: 'KILL SWITCH', say: () => 'the unit in front is out for good' }
   };
   /** The four classes of netrunner. brings: the traps each adds to the raid; blocks: roadblocks, once; copies: more of a kind the others bring. hold: what one can do while holding the site. */
   const CLASS = {
@@ -652,7 +652,16 @@
   const wired = s => s.traps.find(t => t.wired), cooling = s => s.traps.some(t => t.cool);
   /** How long (or how far back) a trap works, with your upgrades and POWER STATIONS. twin: doubled. */
   function trapLen(s, k, twin) { const L = LEVERS, p = q => rank(s, q), t = (k === 'JAM' && p('DOOR') ? L.DOOR : k === 'FOAM' && p('STICKY') ? L.LEN.FOAM + atRank(L.STICKY, p('STICKY')) : k === 'ORDERS' && p('PASS') ? L.LEN.ORDERS + atRank(L.PASS, p('PASS')) : k === 'DARK' && p('NIGHT') ? L.NIGHT_LEN : k === 'FIRE' && p('BONFIRE') ? L.LEN.FIRE + atRank(L.BONFIRE_LEN, p('BONFIRE')) : L.LEN[k]) + L.POWER * (s.sites.POWER || 0); const v = twin && k !== 'JAM' && k !== 'DARK' ? 2 * t : t; return k === 'ORDERS' ? Math.min(L.THROW, v) : v; }
-  const trapSay = (s, k, twin) => [TRAP[k].say(trapLen(s, k, twin), q => rank(s, q), twin), notSay(s, k)].filter(x => x).join(' ');
+  const trapSay = (s, k, twin) => [TRAP[k].say(trapLen(s, k, twin), q => rank(s, q), twin), longSay(s, k), notSay(s, k)].filter(x => x).join(' ');
+  /** What makes a trap of this kind last longer (or send them further) than it does by itself in this raid: a site, an upgrade, somebody's ground; or ''. n: on this corner. */
+  function longSay(s, k, n) {
+    const L = LEVERS, add = (p, v) => rank(s, p) && v > 0 ? [POWER[p].name + ' +' + v] : [], P = L.POWER * (s.sites.POWER || 0), l = [].concat(P ? ['POWER STATION +' + P] : [], k === 'JAM' ? add('DOOR', L.DOOR - L.LEN.JAM) : k === 'FOAM' ? add('STICKY', atRank(L.STICKY, rank(s, 'STICKY'))) : k === 'ORDERS' ? add('PASS', atRank(L.PASS, rank(s, 'PASS'))) : k === 'DARK' ? add('NIGHT', L.NIGHT_LEN - L.LEN.DARK) : add('BONFIRE', atRank(L.BONFIRE_LEN, rank(s, 'BONFIRE'))));
+    const ids = { FIRE: ['SHRAPNEL'], JAM: ['W_DEADSHOT', 'RANGEFINDER'], FOAM: ['PIERCE'], ORDERS: ['SWARMTAC'], DARK: ['STATIC'] }[k], own = s.lines ? linesNow(s).filter(q => q.on && !q.cell && (q.id === k || ids.includes(q.id)) && (n === undefined || (q.id === k ? smallAt(s, k, n) > 0 : lineAt(s, q.id, n)))) : [];
+    if (n !== undefined) { const v = s.lines ? lineLen(s, { kind: k, n }) : 0; if (v) l.push(own.map(q => q.name + ' of ' + q.who).join(', ') + ' +' + v); return l.length ? 'In that: ' + l.join(', ') + '.' : ''; }
+    return [l.length ? 'In that: ' + l.join(', ') + '.' : '', own.length ? 'More on their ground: ' + own.map(q => q.name + ' of ' + q.who).join(', ') + '.' : ''].filter(x => x).join(' ');
+  }
+  /** The same for the trap that stands on corner n: how long it lasts there, and what makes it so. */
+  function lastsSay(s, n) { const t = trapsAt(s, n)[0], v = t ? lasts(s, t) : 0; return t ? TRAP[t.kind].name + (t.kind === 'ORDERS' ? ': ' + blocksOf(v) + ' back' : t.kind === 'JAM' && rank(s, 'DOOR') ? ' turns for ' + steps(v) : ' lasts ' + steps(v)) + (t.twin && t.kind !== 'JAM' && t.kind !== 'DARK' ? ', doubled' : '') + '. ' + longSay(s, t.kind, n) : ''; }
   /** What DOUBLE UP does to a trap of this kind, in one line. */
   function twinSay(s, k) { const n = trapLen(s, k), d = trapLen(s, k, true); return k === 'JAM' ? 'Doubled: the corners beside it too.' : k === 'DARK' ? 'Doubled: ' + (rank(s, 'NIGHT') ? 'they lose ' + ['', 'every second step', 'two steps of three', 'three steps of four'][rank(s, 'NIGHT')] : 'a quarter of their speed, not half') + '.' : 'Doubled: ' + (k === 'ORDERS' ? 'back ' + blocksOf(d) : steps(d)) + ', not ' + n + '.'; }
   /** What still stands from earlier raids, in a line, or ''. */
@@ -996,7 +1005,7 @@
   }
   /** REWIRE: puts the ready trap of corner n on corner to while they walk, by the rules for placing one. */
   function rewire(s, n, to) {
-    if (s.phase !== 'run' || s.rewire < 1) return 'Burn the REWIRE card first.'; const t = trapsAt(s, n)[0], m = mapOf(s); if (!t) return 'No trap here.'; if (t.cool) return 'Only a trap that is ready.'; if (trapsAt(s, to).length) return 'A trap stands here already.'; if (s.goals && t.from !== undefined && placeAt(s, to) !== now8(s, t.from)) return 'It stays in the streets of the ' + placeName(s, now8(s, t.from)) + '.'; const out = m.zone[n] !== YOURS && !s.sites.RADIO && s.outside > 0 ? 1 : 0; s.outside -= out; const no = noTrap(s, to); if (no) { s.outside += out; return no; }
+    if (s.phase !== 'run' || s.rewire < 1) return 'Burn the card REROUTE first.'; const t = trapsAt(s, n)[0], m = mapOf(s); if (!t) return 'No trap here.'; if (t.cool) return 'Only a trap that is ready.'; if (trapsAt(s, to).length) return 'A trap stands here already.'; if (s.goals && t.from !== undefined && placeAt(s, to) !== now8(s, t.from)) return 'It stays in the streets of the ' + placeName(s, now8(s, t.from)) + '.'; const out = m.zone[n] !== YOURS && !s.sites.RADIO && s.outside > 0 ? 1 : 0; s.outside -= out; const no = noTrap(s, to); if (no) { s.outside += out; return no; }
     if (m.zone[to] !== YOURS && !s.sites.RADIO) s.outside++; s.traps = s.traps.map(q => q === t ? Object.assign({}, q, { n: to, found: false }) : q).sort(byCorner); s.units.forEach(u => { if (u.n === n) u.cut = 0; }); s.rewire--; forget(s, n); forget(s, to); return '';
   }
   const spent = (s, f) => f.type === 'OVERPASS' ? s.dropped >= s.drops || s.shut.includes(f.edges[0]) : s.used.includes(f.i);
@@ -1169,7 +1178,7 @@
   function why(s, x) {
     if (s.phase !== 'run') return 'Not now.'; const m = mapOf(s);
     if (x.yard !== undefined) {
-      const q = m.edges[x.yard]; if (!s.sites.FREIGHT) return 'You hold no FREIGHT YARD.'; if (s.yard < 1) return 'Your FREIGHT YARD has dropped its container.'; if (!q) return 'No such street.'; if (q.kind === 'works' || q.kind === 'dead') return 'Nobody gets through here anyway.'; if (s.shut.includes(x.yard)) return 'A container shuts this street already.'; if (!inYard(s, x.yard)) return 'Out of reach of the FREIGHT YARD.'; if (!victims(s, x.yard).length && !heading(s, x.yard)) return 'Nobody is heading down this street.';
+      const q = m.edges[x.yard]; if (!s.sites.FREIGHT) return s.places.some(p => p.kind === 'FREIGHT') ? 'Nobody stands at your FREIGHT YARD.' : 'You hold no FREIGHT YARD.'; if (s.yard < 1) return 'Your FREIGHT YARD has dropped its container.'; if (!q) return 'No such street.'; if (q.kind === 'works' || q.kind === 'dead') return 'Nobody gets through here anyway.'; if (s.shut.includes(x.yard)) return 'A container shuts this street already.'; if (!inYard(s, x.yard)) return 'Out of reach of the FREIGHT YARD.'; if (!victims(s, x.yard).length && !heading(s, x.yard)) return 'Nobody is heading down this street.';
       if (!seals(s, x.yard)) return ''; const l = openers(s, x.yard); return !l.length ? 'That would leave them no way through, whatever you remove.' : l.includes(x.off) ? '' : 'Choose a roadblock to remove first, or they have no way through.';
     }
     if (x.feature !== undefined) {
@@ -1230,7 +1239,9 @@
       const a = s.asks[0], q = s.crew.find(x => x.sign === a.who); s.asks = s.asks.slice(1); s.late = []; if (yes && q) { s.left = s.left.concat({ sign: q.sign, kind: q.kind, i: a.i }); s.bricks = s.bricks.map((n, i) => i === a.i ? 0 : n); s.crew = s.crew.filter(x => x !== q); if (s.who === q.sign) s.who = coverOf(s, s.goals.length)[0] || null; if (s.talents) { s.gifts = s.gifts.filter(x => x.who !== q.sign); relines(s); } s.ev = Math.max(0, s.ev - stayBurns(s)); if (!s.ev) { s.asks = []; over(s); return ''; } }
       if (!s.asks.length) { s.phase = 'run'; onwards(s, s.late, s.was); } return '';
     } if (yes) s.ev = Math.max(0, s.ev - stayBurns(s)); over(s, !!yes); return ''; }
-  const named = (s, x) => x.yard !== undefined ? 'FREIGHT YARD CONTAINER' : x.feature !== undefined ? mapOf(s).features[x.feature].type === 'BRIDGE' ? 'RAISED BRIDGE' : 'CONTAINER' : trapsAt(s, x.trap).map(t => TRAP[t.kind].name).join(' and ');
+  /** The container an overpass drops has a name of its own: CONTAINER is that of the FREIGHT YARD. */
+  const DROP = 'OVERPASS DROP';
+  const named = (s, x) => x.yard !== undefined ? 'FREIGHT YARD CONTAINER' : x.feature !== undefined ? mapOf(s).features[x.feature].type === 'BRIDGE' ? 'RAISED BRIDGE' : DROP : trapsAt(s, x.trap).map(t => TRAP[t.kind].name).join(' and ');
   /** The same with whose trap it is: ONYX's FOAM; colon: as the head of a report, ONYX: FOAM. */
   const whose = (who, name, colon) => who ? who + (colon ? ': ' : '\'s ') + name : name, theirs = (s, x, colon) => whose(x.trap === undefined ? null : (trapsAt(s, x.trap)[0] || {}).who, named(s, x), colon);
   // ---- what a trap leaves out, and what a combo lacked ----
@@ -1331,7 +1342,7 @@
   }
   /** Springs a trap or a street feature. Returns {err} or the report. */
   function fire(s, x) {
-    const e = why(s, x); if (e) return Object.assign({ err: e }, x.yard !== undefined && /^Choose a roadblock/.test(e) ? { pick: openers(s, x.yard) } : {}); const name = theirs(s, x, true), id0 = s.springs, t = x.trap === undefined ? null : trapsAt(s, x.trap)[0], box = x.yard !== undefined || name === 'CONTAINER', spot = t ? { piece: t.kind, n: t.n, who: t.who, door: doorLike(s, t.kind), next: onward(s, t.n) } : { piece: box ? 'BOX' : 'BRIDGE', e: x.yard !== undefined ? x.yard : mapOf(s).features[x.feature].edges[0] };
+    const e = why(s, x); if (e) return Object.assign({ err: e }, x.yard !== undefined && /^Choose a roadblock/.test(e) ? { pick: openers(s, x.yard) } : {}); const name = theirs(s, x, true), id0 = s.springs, t = x.trap === undefined ? null : trapsAt(s, x.trap)[0], box = x.yard !== undefined || name === DROP, spot = t ? { piece: t.kind, n: t.n, who: t.who, door: doorLike(s, t.kind), next: onward(s, t.n) } : { piece: box ? 'BOX' : 'BRIDGE', e: x.yard !== undefined ? x.yard : mapOf(s).features[x.feature].edges[0] };
     const say = !t ? box ? 'The street is shut.' : 'Shut for ' + steps(bridgeLen()) + '.' : t.kind === 'FIRE' ? (reach(s, t).length > 1 ? 'Its corner and those beside it are shut for ' : 'Its corner is shut for ') + steps(lasts(s, t)) + '.' : doorLike(s, t.kind) ? 'For ' + steps(lasts(s, t)) + ' it turns back whoever walks in.' : '';
     const close = s.ghost ? null : almost(s, x), q = measure(s, () => spring(s, x), name, affected(s, x).map(u => u.id), t ? sparedSay(spares(s, t)) : '', close && close.say); if (close) { if (q.combos.some(c => c.kind === close.k)) { q.news = q.news.replace(' ' + close.say, ''); q.line = q.line.replace(' ' + close.say, ''); q.close = ''; } else s.seen['m' + close.k] = 1; } if (say && !q.combos.some(c => ['WILDFIRE', 'CUTOFF', 'GOOD'].includes(c.kind))) q.line += ' ' + say; Object.assign(q, x, { kinds: t ? [t.kind] : [] }); s.acts.push(Object.assign({ name: theirs2(spot, name), bought: q.bought, crowd: q.worth, us: q.us, lost: q.crowd, out: q.hits.filter(h => h.out).length, round: s.round, step: s.steps }, spot, { two: helper(s, q.combos, id0) })); settle(s); return q;
   }
@@ -1342,7 +1353,7 @@
       const us = onMap(s); if (k === 'SPIKE') return us.map(u => { stick(s, u, u.hold + LEVERS.CARD_HOLD, u.by); return u.id; }); if (k === 'GHOST') return turn(s, us, LEVERS.CARD_BACK).map(u => u.id); if (k === 'KILL') { const f = front(s); if (!f) return []; f.out = true; return [f.id]; }
       if (k === 'OVERCLOCK') s.fast = LEVERS.CARD_FAST; else s.rewire = LEVERS.REWIRE; return [];
     }, CARDS[k].name);
-    if (k === 'OVERCLOCK') r.line = 'OVERCLOCK. The next ' + steps(LEVERS.CARD_FAST) + ' burn double.'; if (k === 'REWIRE') r.line = 'REWIRE. Move up to ' + LEVERS.REWIRE + ' ready traps: click one, then its new corner.';
+    if (k === 'OVERCLOCK') r.line = 'ACCELERANT. The next ' + steps(LEVERS.CARD_FAST) + ' burn double.'; if (k === 'REWIRE') r.line = 'REROUTE. Move up to ' + LEVERS.REWIRE + ' ready traps: click one, then its new corner.';
     s.burnt8++; s.sacrificed = s.burnt8 >= 1 + (cellLine(s, 'PACK') ? LN.PACK_PLAY : 0); if (!s.sacrificed) s.cards = s.cards.filter(q => q !== k); s.gone.push(k); r.card = k; r.kinds = []; s.acts.push({ name: CARDS[k].name, bought: k === 'OVERCLOCK' ? LEVERS.CARD_FAST : r.bought, crowd: k === 'OVERCLOCK' ? LEVERS.CARD_FAST : r.worth, us: r.us, out: r.hits.filter(h => h.out).length, round: s.round, step: s.steps }); settle(s); return r;
   }
   /** The unit that would reach the site first. */
@@ -1436,7 +1447,9 @@
     if (handBlock(s) && es.some(e => { if (canBlock(s, e)) return false; const c = copy(s); c.ghost = true; block(c, e); return lasts4(c) > e0; })) o.push(s.market > 0 ? 'the MARKET roadblock' : 'a held roadblock'); if (s.moved < drives(s) && s.blocks.some(b => es.some(e => { const c = copy(s); c.ghost = true; return !drive(c, b, e) && lasts4(c) > e0; }))) o.push('a roadblock you may move'); return o;
   }
   /** Who is near the site: all of them, not only the first. */
-  function closeSay(s, u) { const l = onMap(s).filter(q => !q.back && field(s, cls(q)).d[q.n] <= LEVERS.NEAR_SITE), d = blocksOf(Math.max(...l.map(q => field(s, cls(q)).d[q.n]))); return l.length > 1 ? names(l) + ' are ' + d + ' from the site or less.' : unitName(u) + ' is ' + d + (s.goals ? ' from the ' + (u.to === undefined ? 'HQ' : placeName(s, s.goals.findIndex(g => g.n === u.to))) : ' from the site') + '.'; }
+  function closeSay(s, u) { const l = onMap(s).filter(q => !q.back && field(s, cls(q)).d[q.n] <= LEVERS.NEAR_SITE), gap = q => route(s, q).length - 1, d = blocksOf(Math.max(...l.map(gap))), k = l.filter(q => q.kind === 'TRUCK').map(q => breaking(s, q)).filter(v => v > 0), more = k.length ? (l.length > 1 ? ' A truck needs ' : ' It needs ') + steps(Math.max(...k)) + ' more to break through.' : ''; return (l.length > 1 ? names(l) + ' are ' + d + ' from the site or less.' : unitName(u) + ' is ' + d + (s.goals ? ' from the ' + (u.to === undefined ? 'HQ' : placeName(s, s.goals.findIndex(g => g.n === u.to))) : ' from the site') + '.') + more; }
+  /** The steps a truck still needs for the roadblocks on its way, which no distance in blocks holds. */
+  function breaking(s, u) { const m = mapOf(s), r = route(s, u); return r.slice(1).reduce((v, n, i) => { const e = m.adj[r[i]].find(l => l.to === n).e; return v + (u.smash && u.smash.e === e ? u.smash.left : s.blocks.includes(e) ? smashLen(s, e) : 0); }, 0); }
   /** The unit that walks into the site next step while something could still be used, and what: {u, left}, or null. */
   function door(s) {
     if (s.phase !== 'run' || s.ev <= burnNow(s)) return null; const m = mapOf(s); if (!onMap(s).some(u => restOf(m, u)[u.n] <= 2)) return null; const c = copy(s), e0 = lasts4(s); c.stone = true; advance(c); const u = onMap(c).find(q => inPlace(m, q)); if (!u) return null;
@@ -1445,6 +1458,12 @@
   }
   const handBlock = s => s.market > 0 || blocksLeft(s) > 0 && (!s.live.block || late1(s) || quick8(s)), handTrap = s => s.stock.traps + traps8(s) > 0 && (!s.live.trap || late1(s) || shot8(s));
   /** What you held back and can still place this round, in words. */
+  /** Why what is still in hand cannot go up any more this round: kind 'block' or 'trap'; '' when it can. */
+  const noHand = (s, kind) => (kind === 'block' ? handBlock(s) : handTrap(s)) ? '' : (kind === 'block' ? 'One held roadblock a round goes up while they walk' : 'One held trap a round goes up while they walk') + ': it has. ' + (s.round < mapOf(s).lines.length - 1 ? 'This one waits for the next planning.' : 'This was the last round.');
+  /** Roadblocks for this round: free: for any street, bound: [{n, of: whose ground or which site}], may: how many may still go up while you plan (LAST MINUTE), or null for all. */
+  const wallsNow = s => { const o = {}; s.gifts.filter(g => g.what === 'WALL').forEach(g => { o['the ground of ' + g.who] = (o['the ground of ' + g.who] || 0) + 1; }); s.bricks.forEach((n, i) => { if (n) o['the streets of the ' + placeName(s, now8(s, i))] = n; }); return { free: s.stock.blocks, bound: Object.keys(o).map(k => ({ n: o[k], of: k })), may: s.phase === 'plan' && late1(s) ? Math.max(0, LEVERS.MINUTE - s.placed.blocks.length) : null }; };
+  /** How many cards may be burned in this raid, in words. */
+  const cardsSay = s => 1 + (cellLine(s, 'PACK') ? LN.PACK_PLAY : 0) > 1 ? 'Two cards a raid, thanks to PACK RAT' + (s.burnt8 ? ': one more now.' : '.') : 'One card a raid.';
   const inHand = s => [handBlock(s) ? 'a roadblock' : '', handTrap(s) ? 'a trap' : ''].filter(x => x).join(' and ');
   /** The traps a scout has cut after the next step. */
   function cutting(s) { if (!s.units.some(u => !u.out && u.cut === 1)) return NONE; const c = copy(s), ev = []; c.ghost = true; advance(c, ev); const at = ev.filter(e => e.type === 'gone').map(e => e.n); return s.traps.filter(t => at.includes(t.n)); }
@@ -1679,7 +1698,7 @@
     siteName, speed, cls, GROW, areaOf, postOf, lineAt, lineOn, linesNow, giftWall, giftTrap, inArea,
     G, YOURS, DMZ, CORP, LEVERS, KINDS, COMBO, COMBOS, STATE, STATES, EFFECT, EFFECTS, FAMILY, FAMILIES, numAt, num, TWELVE, NAMED, isNamed, endedBy, comboLine, comboWorth, tally, whereOf, cast, notFor, notSay, spares, almost, twinSay, stillStand, ramming, arrived, worthNow, voice, freed, intro, trucksSeen, tight, workEffect, stays, bestAct, actSay, crowdLoss, bigMove, bigSwap, dull, thrown, worksOn, canPost, staffed, unposted, openPlaces, post, postSay, burns, victims, stopped, stuck, passing, between, TRAP, UNIT, SPECIAL, CARDS, CLASS, CLASSES, SIGNS, SITE, SITES, POWER, POWERS, WORTH, WORK, WORKS, CITY, HOUSES, LOTS, crewOf, kindsOf, packs, useful, drawColumn, readMap, build, mapOf, roundOf, area, sitesOf, siteKind,
     newRaid, guard, live, known, onMap, unitName, names, has, trapLen, trapSay, bridgeLen, raising, cap1, cls, spotOf, field, route, planner, hears, eta, arrivals, slowArrivals, copy, advance, evidence, costOf, fate, zones, bandsOf, bandOf, ahead, walkFrom, room, noBlock, noNewBlock, noneLeft, canBlock, noTrap, gifted, canSet, trapsAt, block, trap, twin, wire, wired, rank, rankIn, distinct, atRank, ROMAN, cardOf, nextRank, mustDrop, canGet, gateAt, noGate, gate, rewire, lasts, undo, start, settle, drives, movesLeft, noMove, drive, apart, canAgain, sprungAt, rearm,
-    wayIn, ready, spent, seals, openers, inYard, crushed, under, strides, reach, gateLike, affected, named, caught, catchAt, why, spring, fire, burnTime, comboSay, partners, silenced, comesBack, driveFar, choice, asked, unlaid, mayStay, stayBurns, stay, burnNow, boat, sacrifice, front, step, outlook, prospect, lasts4, burnsIn, placeAt, placesAt, placeOf, placeName, coverOf, onDuty, now8, spare, kitIn, kitAt, blocksLeft, noKit, standing, placesUp, isPlace, goalOf, inPlace, fellSay, leadOf, sealed, watch, heldBack, nearSite, door, news, urgent, tell, halt, contact, missed, shorter, powerless, cutting, cutSay, whose, theirs, ownerOf, inHand, handBlock, handTrap, bestStreet, lesson, total, burned, steps, blocksOf, times,
+    wayIn, ready, longSay, lastsSay, breaking, noHand, wallsNow, cardsSay, DROP, spent, seals, openers, inYard, crushed, under, strides, reach, gateLike, affected, named, caught, catchAt, why, spring, fire, burnTime, comboSay, partners, silenced, comesBack, driveFar, choice, asked, unlaid, mayStay, stayBurns, stay, burnNow, boat, sacrifice, front, step, outlook, prospect, lasts4, burnsIn, placeAt, placesAt, placeOf, placeName, coverOf, onDuty, now8, spare, kitIn, kitAt, blocksLeft, noKit, standing, placesUp, isPlace, goalOf, inPlace, fellSay, leadOf, sealed, watch, heldBack, nearSite, door, news, urgent, tell, halt, contact, missed, shorter, powerless, cutting, cutSay, whose, theirs, ownerOf, inHand, handBlock, handTrap, bestStreet, lesson, total, burned, steps, blocksOf, times,
     HOOK, signOf, newCampaign, offerPicks, offerRuns, payRuns, toWork, noWork, whole, losesWay, playsOf, playSay, playName, leavesOf, suggest, workSay, nearHome, onWay, leave, goesWith, standOn, groundNow, preview, wayOf, closeRaid, raidOf, pick, run, blocksHeld, raidSeed
   };
 });
