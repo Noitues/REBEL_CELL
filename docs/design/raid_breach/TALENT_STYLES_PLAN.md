@@ -8,7 +8,7 @@ Not ruled, not built. Designer: "Talents should be quite impactful to the behavi
 
 | Talent | On the street | In a raid |
 |---|---|---|
-| 12 signatures (level 2) | one more copy of a card they already have | 11 of 12 are "more pieces", "longer" or credits; only CLOSE QUARTERS changes what you may do |
+| 12 signatures (level 2) | one more copy of their signature card, or another signature card in its place | 11 of 12 are "more pieces", "longer" or credits; only CLOSE QUARTERS changes what you may do |
 | 16 majors (levels 3 to 5) | about half change a rule (AP ROUNDS, RESONANCE, OVERRIDE), the rest are +1, credits, health or a card | nearly all "longer" or "more" |
 | 25 minors (two with each major) | mostly +1; four of them link the signature to a status | 3 to 6 steps longer, or one piece more |
 
