@@ -62,13 +62,13 @@
      * By tier of a netrun, 4 is the corp HQ. health: more health for every corp wedge; damage: more damage for every attack of the enemy; energy: more energy for you in the first turn of each fight; faster: turns the enemy speeds up earlier;
      * start: share of their health somebody starts the street with; heal: more health from everything that heals on the way; elite: the chance of an elite, in percent, null = as the street has it.
      */
-    STREET: { 1: { health: 1, damage: -1, energy: 1, faster: 0, start: 1, heal: 0, elite: null }, 2: { health: 5, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 3: { health: 9, damage: 1, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 4: { health: 14, damage: 1, energy: 0, faster: 0, start: 1, heal: 0, elite: null } },
+    STREET: { 1: { health: 1, damage: -1, energy: 1, faster: 0, start: 1, heal: 0, elite: null }, 2: { health: 8, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 3: { health: 16, damage: 1, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 4: { health: 19, damage: 1, energy: 0, faster: 0, start: 1, heal: 0, elite: null } },
     /** The boss of the corp HQ, all five alike: percent more health for everything of it, damage: more for each of its hits and for what its rule does. The numbers of tier 4 above are for the street before it only. */
     BOSS: { health: 0, damage: 1 },
     /** Single enemies, on top of the two above: {enemy: {health, damage, faster}}; for a boss health is percent, as above. */
-    FOE: { autoclave: { health: 130, damage: 3 }, bloom: { health: 440, damage: 0 }, triage: { health: 10, damage: 1, hit: 11, rush: 4, mass: 4 }, informed: { health: 320, damage: 0 }, helix: { health: 210, damage: 0 }, nerve: { health: -2 }, transfusion: { health: -2, damage: -1 }, graft: { health: -2, damage: -1 }, pill: { health: -2 } },
+    FOE: { autoclave: { health: 210, damage: 3 }, bloom: { health: 600, damage: 0 }, triage: { health: 18, damage: 1, hit: 11, rush: 4, mass: 4 }, informed: { health: 420, damage: 0 }, helix: { health: 330, damage: 0 }, nerve: { health: -2 }, transfusion: { health: -2, damage: -1 }, graft: { health: -2, damage: -1 }, pill: { health: -2 } },
     /** By kind of raid, first to last: troopers more in every group, trucks and bikes more, evidence more. PRICE: on everything credits buy, on the street and at the HQ. */
-    WAVE: { TROOPERS: [0, 2, 3, 2], SPECIALS: [0, 2, 2, 2], EVIDENCE: [16, 62, 68, 56] }, PRICE: 1
+    WAVE: { TROOPERS: [0, 2, 3, 2], SPECIALS: [0, 2, 2, 2], EVIDENCE: [16, 62, 71, 60] }, PRICE: 1
   };
   /** Changes numbers for a measurement or a test: {'STREET.1.health': 2, 'WAVE.EVIDENCE': [0, 4, 0, 0]}. Before a campaign begins, never in the game. */
   G.set = o => { Object.keys(o || {}).forEach(k => { const l = k.split('.'), z = l.pop(); let at = G; l.forEach(x => { at = at[x] = at[x] || {}; }); at[z] = o[k] && typeof o[k] === 'object' ? JSON.parse(JSON.stringify(o[k])) : o[k]; }); return G; };
@@ -133,17 +133,17 @@
   /** What each talent of level 2 makes of it (J2.12; the rules are in fw_talents.js). say: the card in one line; on: what stands by the four types of wedge, ATTACK, DEFEND, HEAL, STATUS, null = as it was. */
   G.CHANGED = {
     W_DEADSHOT: { card: 'FOLLOWUP', say: 'If the target already has it, the action repeats: all of it on the weakest wedge it reaches.', on: null },
-    RANGEFINDER: { card: 'FOLLOWUP', say: 'If the target already has it, the action repeats, 2 stronger, on the wedges under the needles, however far.', on: null },
+    RANGEFINDER: { card: 'FOLLOWUP', say: 'If the target already has it, the action repeats, 1 stronger, on the wedges under the needles, however far.', on: null },
     VETHANDS: { card: 'FOLLOWUP', say: 'If the target already has it, the action repeats, and goes on as long as that is so: each time 1 weaker.', on: null },
     W_WRECK: { card: 'BLAST', say: 'Uses up the block of the corp wedges in reach; an ATTACK also that of your own. +1 for each wedge beyond the first, up to +3.', on: ['block → damage', 'block → block', 'block → heal', 'block → damage'] },
-    SHRAPNEL: { card: 'BLAST', say: 'Goes off after the corp has acted, at every wedge that acted, however far, and 3 stronger.', on: ['who acted', 'who they hit', 'who they hit', 'who acted'] },
-    CQB: { card: 'BLAST', say: 'Reaches both sides: its number is also block for your wedges in reach. +1 for each wedge it reaches beyond the first, up to +3.', on: ['+ your block', '+ damage', '+ block', '+ your block'] },
-    STATIC: { card: 'JAM', say: 'Its action puts JAM on whoever it reaches. A JAM that made a wedge skip goes on to the next corp wedge.', on: ['add', 'JAM moves on', 'JAM moves on', 'double'] },
-    SWARMTAC: { card: 'JAM', say: 'Its JAM makes no wedge skip. As long as it holds, every hit on that wedge does 4 more.', on: null },
-    W_GHOST: { card: 'JAM', say: 'Its JAM makes no wedge skip: the next action of that wedge harms its own side, or helps yours.', on: null },
-    W_FOREMAN: { card: 'REFLECT', say: 'What block stops is stored: the next action of that wedge is stronger by twice as much.', on: ['own block', 'who it guards', 'spare heal', 'statuses too'] },
-    OVERSEER: { card: 'REFLECT', say: 'Defense that hits back 1 harder: statuses are returned as well as damage.', on: ['+ its statuses', 'both return', '+ statuses', 'both return'] },
-    HAGGLE: { card: 'REFLECT', say: 'Nothing goes back: a wedge heals for twice what its block stops.', on: ['own block', 'who it guards', 'healed, too', 'statuses too'] }
+    SHRAPNEL: { card: 'BLAST', say: 'Goes off after the corp has acted, at every wedge that acted, however far, and 8 stronger.', on: ['who acted', 'who they hit', 'who they hit', 'who acted'] },
+    CQB: { card: 'BLAST', say: 'Reaches both sides, 1 stronger: its number is also block for your wedges in reach. +1 for each wedge it reaches beyond the first, up to +3.', on: ['+ your block', '+ damage', '+ block', '+ your block'] },
+    STATIC: { card: 'JAM', say: 'Its action puts JAM on whoever it reaches. A JAM that made a wedge skip goes on once to the next corp wedge.', on: ['add', 'JAM moves on', 'JAM moves on', 'double'] },
+    SWARMTAC: { card: 'JAM', say: 'Its JAM makes no wedge skip. As long as it holds, every hit on that wedge does 7 more.', on: null },
+    W_GHOST: { card: 'JAM', say: 'Its JAM makes no wedge skip: what that wedge does next lands on its own side, harm too.', on: null },
+    W_FOREMAN: { card: 'REFLECT', say: 'What block stops is stored: the next action of that wedge is stronger by 3 times as much.', on: ['own block', 'who it guards', 'spare heal', 'statuses too'] },
+    OVERSEER: { card: 'REFLECT', say: 'Defense that hits back 2 harder: statuses are returned as well as damage.', on: ['+ its statuses', 'both return', '+ statuses', 'both return'] },
+    HAGGLE: { card: 'REFLECT', say: 'Nothing goes back: a wedge heals for 4 times what its block stops.', on: ['own block', 'who it guards', 'healed, too', 'statuses too'] }
   };
   /** Majors that are never offered, and why. */
   G.NOT_OFFERED = { LEARN: 'levels are given, not earned by running' };

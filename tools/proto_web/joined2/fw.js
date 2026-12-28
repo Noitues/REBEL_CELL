@@ -731,8 +731,8 @@ const helpSpan=(s,id)=>{const H=helperOf(s,id);if(H.c!=="GUNNER"&&H.c!=="SAPPER"
    State of theirs: s.tl = the talent of level 2 of whoever runs; on a wedge jm = how much of its JAM came from a changed card, fs = what is stored for its next action, ft = what is stopped by its block is stored (1), the statuses too (2), statuses heal it (3), cw = healed to full in the last turn. */
 const TAL=["W_DEADSHOT","RANGEFINDER","VETHANDS","W_WRECK","SHRAPNEL","CQB","STATIC","SWARMTAC","W_GHOST","W_FOREMAN","OVERSEER","HAGGLE"];
 for(const k of TAL)PERKS[k]={nm:k,kind:"SIGNATURE",st:"FIGHT",n:0,line:"",hook:{trigger:"",filters:[]},n2:0};
-/* their numbers: SHRAPNEL, RANGE FINDER: added to what it does; VETERAN HANDS: how many repeats are at full strength; FOREMAN, HAGGLER: times what block stopped; WRECKER: 1 = an ATTACK uses up the block of your own wedges in reach too; SWARM TACTICS: more on every hit than MARK; OVERSEER: more goes back. n2 of FOREMAN and HAGGLER: 1 = an ATTACK does not add its own block to its hit. All measured with bal_talents.js */
-Object.assign(PERKS.SHRAPNEL,{n:3});Object.assign(PERKS.RANGEFINDER,{n:2});Object.assign(PERKS.SWARMTAC,{n:2});Object.assign(PERKS.VETHANDS,{n:1});Object.assign(PERKS.W_FOREMAN,{n:2});Object.assign(PERKS.HAGGLE,{n:2});Object.assign(PERKS.OVERSEER,{n:1});Object.assign(PERKS.W_WRECK,{n:1});
+/* their numbers: SHRAPNEL, CLOSE QUARTERS, RANGE FINDER: added to what it does; VETERAN HANDS: how many repeats are at full strength; FOREMAN, HAGGLER: times what block stopped; WRECKER: 1 = an ATTACK uses up the block of your own wedges in reach too; SWARM TACTICS: more on every hit than MARK; OVERSEER: more goes back. n2 of FOREMAN and HAGGLER: 1 = an ATTACK does not add its own block to its hit. All measured with bal_talents.js */
+Object.assign(PERKS.SHRAPNEL,{n:8});Object.assign(PERKS.RANGEFINDER,{n:1});Object.assign(PERKS.SWARMTAC,{n:5});Object.assign(PERKS.VETHANDS,{n:1});Object.assign(PERKS.W_FOREMAN,{n:3});Object.assign(PERKS.HAGGLE,{n:4});Object.assign(PERKS.OVERSEER,{n:2}),Object.assign(PERKS.CQB,{n:1});Object.assign(PERKS.W_WRECK,{n:1});
 PERKS.W_LINES={nm:"EXPOSED LINES",kind:"MAJOR",st:"FIGHT",n:2,line:"A debuff you put on a corp wedge that already has another one counts double.",hook:{trigger:"",filters:[]},n2:0};
 PERKS.W_COUNTER={nm:"COUNTERWEIGHT",kind:"MAJOR",st:"FIGHT",n:1,line:"A wedge of yours that was healed to full health this turn acts once at the start of your next turn, before you play.",hook:{trigger:"",filters:[]},n2:0};
 const keep=(w,k,n)=>{if(n>0)w[k]=n;else delete w[k]};
@@ -740,19 +740,19 @@ const keep=(w,k,n)=>{if(n>0)w[k]=n;else delete w[k]};
 const jmOf=w=>Math.min(w.jm||0,w.st.JAM);
 /* SWARM TACTICS: such a wedge counts as marked for every hit of yours */
 const swarmed=(s,t)=>s.tl==="SWARMTAC"&&t.o==="C"&&jmOf(t)>0;
-/* GHOST: whom the action of a jammed corp wedge reaches: its own side with what harms, yours with what helps */
+/* GHOST: whom the action of a jammed corp wedge reaches: its own side, whatever it does */
 const turned=(s,i,I)=>reachOf(s,i,I.reach,I.ofs,I.all);
 const nears=(s,i,o)=>reachOf(s,i,1,s.w[i].o===o,false);
 /* what is left of a wedge's own when it changes sides */
 function xClean(t){delete t.jm;delete t.fs;delete t.ft;delete t.cw}
 /* what the marker on a wedge and the resolver read: the changed card on a wedge of yours, a changed JAM on a corp wedge */
 function xTal(s,i,R){const w=s.w[i];
-  if(w.o==="C"){const j=jmOf(w);if(j>0&&s.tl!=="STATIC"&&R.acts!==undefined){if(!w.fl&&!R.bomb&&!w.sl&&!R.off&&R.t!=="NULL")R.acts=Math.max(0,R.times-(w.st.JAM-j));if(s.tl==="W_GHOST"&&w.st.JAM===j){R.gh=true;R.tg=turned(s,i,R)}}return R}
+  if(w.o==="C"){const j=jmOf(w);if(j>0&&s.tl!=="STATIC"&&R.acts!==undefined){if(!w.fl&&!R.bomb&&!w.sl&&!R.off&&R.t!=="NULL")R.acts=Math.max(0,R.times-(w.st.JAM-j));if(s.tl==="W_GHOST"&&R.ofs&&w.st.JAM===j){R.gh=true;R.tg=turned(s,i,R)}}return R}
   if(w.fs>0&&(R.t!=="STATUS"||R.sts.length))R.fs=w.fs;
   if(!R.sg)return R;R.tl=s.tl;
   if(s.tl==="SHRAPNEL"){const own=Math.max(0,Math.min(CFG.blastMax+R.shot,Math.max(0,R.tg.length-1)));R.blast-=own;R.val=Math.max(0,R.val+(R.shot-own+PERKS.SHRAPNEL.n)*(R.armed?2:1));const foe=R.t==="ATTACK"||R.t==="STATUS"||R.drain,on=[];s.w.forEach((x,j)=>{if(x.o!=="C")return;const q=info(s,j);if(!q.acts||q.idle)return;if(foe)on.push(j);else for(const y of q.tg)if(s.w[y].o==="P"&&!on.includes(y))on.push(y)});R.tg=on.sort((a,b)=>a-b)}
   if(s.tl==="W_WRECK"&&!R.hay){const l=R.ofs?R.tg:reachOf(s,i,R.reach,false,R.all);R.broke=l.reduce((a,j)=>a+(s.w[j].o==="C"?s.w[j].blk:0),0);if(!R.ofs)R.fo=l;if(R.ofs&&R.t!=="STATUS"&&PERKS.W_WRECK.n){R.own=reachOf(s,i,R.reach,true,R.all).concat(i)}/* what your DEFEND wedges put up first is not up yet: the forecast shows it */if(R.t==="STATUS")R.idle=R.idle&&!R.broke}
-  if(s.tl==="CQB"&&!R.hay){R.fo=reachOf(s,i,R.reach,R.t!=="DEFEND",R.all);if(R.t==="STATUS")R.idle=R.idle&&!R.fo.length}
+  if(s.tl==="CQB"&&!R.hay){R.val+=PERKS.CQB.n*(R.armed?2:1);R.fo=reachOf(s,i,R.reach,R.t!=="DEFEND",R.all);if(R.t==="STATUS")R.idle=R.idle&&!R.fo.length}
   return R}
 /* before an action: who it reaches with the changed card (tg is changed in place) and what becomes of its number: (number * mul) + add. rpt = 0, or which repeat this is */
 function xAim(s,i,I,tg,rpt,late){const w=s.w[i],T=I.t,L={tl:"",mul:1,add:0,foe:T==="ATTACK"||T==="STATUS"||I.drain};if(w.o!=="P"||s.w[i].st.HAYWIRE>0&&!w.fs)return null;
@@ -777,7 +777,7 @@ function xPre(s,i,I,L,j,fx){const w=s.w[i],t=s.w[j];
 function xJammed(s,t,was){if(t.o==="C"&&(s.tl==="STATIC"||s.tl==="SWARMTAC"||s.tl==="W_GHOST"))keep(t,"jm",(t.jm||0)+Math.max(0,t.st.JAM-was))}
 /* a wedge that holds a changed JAM is about to act: what it acts with, or I itself when it skips */
 function xJam(s,w,i,I){if(w.jm>w.st.JAM)keep(w,"jm",w.st.JAM);if(!w.jm||w.st.JAM>w.jm)return I;keep(w,"jm",w.jm-1);if(s.tl==="STATIC"){if(s.jq)s.jq.push(i);return I}
-  w.st.JAM--;ovr(s,w,i);return Object.assign({},I,s.tl==="W_GHOST"?{gh:1}:{})}
+  w.st.JAM--;ovr(s,w,i);return Object.assign({},I,s.tl==="W_GHOST"&&I.ofs?{gh:1}:{})}
 /* REFLECT on a DEFEND: what the guarded wedge does with what its block stops */
 function xGuard(s,L,t){if(L.tl==="W_FOREMAN")t.ft=1;else if(L.tl==="HAGGLE")t.dr=true;else{t.rf=true;if(L.tl==="OVERSEER")t.mir=true}}
 /* HEAL with REFLECT: more health than was needed */
@@ -795,8 +795,8 @@ function xNote(s,i,own,fx){if(own!=="C")return;s.ac[i]=1;for(const f of fx)if(f.
 /* SEND IT begins and ends */
 function xBegin(s){s.jq=[];s.ac={};s.hu={};if(s.pk.W_COUNTER)s.h0=s.w.map(w=>w.o==="P"&&w.hp<w.max?1:0)}
 function xAfter(s,ev){
-  /* STATIC BURST: the JAM that made a wedge skip goes on to the next corp wedge clockwise */
-  if(s.tl==="STATIC")for(const i of s.jq)for(let k=1;k<N;k++){const u=s.w[mod(i+k)];if(u.o!=="C"||u.sl||xShut(s,mod(i+k))||u.res.JAM)continue;const z=u.st.JAM;u.st.JAM=Math.min(CFG.stMax,z+1);xJammed(s,u,z);break}
+  /* STATIC BURST: the JAM that made a wedge skip goes on to the next corp wedge clockwise, once: there it is a plain JAM */
+  if(s.tl==="STATIC")for(const i of s.jq)for(let k=1;k<N;k++){const u=s.w[mod(i+k)];if(u.o!=="C"||u.sl||xShut(s,mod(i+k))||u.res.JAM)continue;const z=u.st.JAM;u.st.JAM=Math.min(CFG.stMax,z+1);break}
   if(s.pk.W_COUNTER)s.w.forEach((w,i)=>{if(w.o==="P"&&s.h0[i]&&!w.fl&&w.hp>=w.max)w.cw=1;else delete w.cw});
   delete s.jq;delete s.ac;delete s.hu;delete s.h0}
 /* COUNTERWEIGHT: who was healed to full acts once before you play, a plain action as with QUICK DRAW */

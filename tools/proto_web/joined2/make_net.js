@@ -156,7 +156,7 @@ const FIGHT_EDITS = [
   ['function cardHtml(k,h,attr){', 'const chg8=k=>{const t=env.talent&&env.talent(),q=t&&FW.CHANGED&&FW.CHANGED[t];return q&&q.card===k?q:null},txt8=k=>chg8(k)?chg8(k).say:CARDTXT[k];\nfunction cardHtml(k,h,attr){'], ['const fx=CARDFX[k];\n', 'const fx=chg8(k)&&chg8(k).on||CARDFX[k];\n'],
   ['${CARDTXT[k]?`<span class="txt">${CARDTXT[k]}</span>`:""}', '${txt8(k)?`<span class="txt">${chg8(k)?`<b style="color:var(--you)" title="changed by a talent">◈ </b>`:""}${txt8(k)}</span>`:""}'],
   ['for(const k of FW.STAT)if(w.st[k]>0)cs.push([k[0]+w.st[k],COL[k],0]);', 'for(const k of FW.STAT)if(w.st[k]>0)cs.push([k[0]+w.st[k]+(k==="JAM"&&FW.jmOf(w)?"◈":""),COL[k],0]);if(w.fs>0)cs.push(["+"+w.fs+"◈","var(--you)",0]);if(w.ft)cs.push([w.ft>2?"HL◈":"ST◈","var(--block)",2]);if(w.cw)cs.push(["1st","var(--you)",2]);'],
-  ['if(I.hay)t+=" <i>(haywire', 'if(I.gh)t+=" <i>(your JAM: its next action harms its own side, or helps yours)</i>";if(I.tl)t+=" <i>("+FW.cname(FW.CHANGED[I.tl].card)+": "+FW.CHANGED[I.tl].say+")</i>";if(I.fs)t+=" <i>(stored: its next action is "+I.fs+" stronger)</i>";if(I.hay)t+=" <i>(haywire']
+  ['if(I.hay)t+=" <i>(haywire', 'if(I.gh)t+=" <i>(your JAM: its next action lands on its own side)</i>";if(I.tl)t+=" <i>("+FW.cname(FW.CHANGED[I.tl].card)+": "+FW.CHANGED[I.tl].say+")</i>";if(I.fs)t+=" <i>(stored: its next action is "+I.fs+" stronger)</i>";if(I.hay)t+=" <i>(haywire']
 ];
 
 /** How Campaign B draws a street: its generator and the names it uses, with the values of its levers. */
