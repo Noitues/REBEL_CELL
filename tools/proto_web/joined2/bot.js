@@ -109,7 +109,7 @@
     /** The bot's next moves for the street C, by name. */
     const next = (C, which) => which === 'simple' ? simple(C) : strong(C);
     /** Plays the street of C to its end; move: how a move is made (the joined game notes it), else straight to the rules. */
-    function street(C, which, move) { let g = 0; while (C.run) { if (g++ > 5000 || C.S && C.S.turn > 80) { const l = C.screen === 'fight' ? 'end' : 'abandon'; if (g > 9000) throw new Error('the street does not end'); (move || (id => N.move(C, id)))(l); continue; } for (const id of next(C, which)) { const no = move ? move(id) : N.move(C, id); if (no) throw new Error('the bot\'s move ' + id + ' is refused: ' + no); if (!C.run) break; } } }
+    function street(C, which, move) { let g = 0; while (C.run) { if (g++ > 5000 || C.S && C.S.turn > 80) { const l = C.screen === 'fight' ? 'end' : 'abandon'; if (g > 9000) throw new Error('the street does not end'); (move || (id => N.move(C, id)))(l); continue; } for (const id of next(C, which)) { const no = move ? move(id) : N.move(C, id); if (no) throw new Error('the bot\'s move ' + id + ' is refused: ' + no); if (!C.run || id !== 'continue' && C.screen === 'fight' && C.S.outcome) break; /* a play can end a fight before the turn does (CONTRAINDICATION) */ } } }
     return { W, T, NEED, holds, plan, simpleMove, duel, value, masked, cp, next, street, worth };
   }
   if (typeof module === 'object' && module.exports) module.exports = bots; else root.Bots = bots;
