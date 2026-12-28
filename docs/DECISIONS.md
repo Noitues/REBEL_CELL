@@ -21957,3 +21957,7 @@ Plan and brief updated: `CAMPAIGN_GROWTH_PLAN.md` sections 3 to 5, `BRIEF_JOINED
 - "Majors should be impacts to play styles that the base class leans in on, so not the signature but the types of wedges or buffs or debuffs it applies. Majors should alter base traps, or how they are placed, or how they operate."
 - Replaces the first draft of TALENT_STYLES_PLAN.md (added abilities, minors without +1, helpers that carry the style). Not built.
 - Open: one signature card for each class, or three as today (each operative is drafted with one of them).
+
+### 2026-12-27 One signature card for each class
+- Designer: "A". GUNNER has FOLLOW-UP, SAPPER BLAST, HACKER JAM, FIXER REFLECT; three level 2 talents for each class change that card and the class's traps (12 in all). The other eight signature cards stay in the game as cards to find. Two people of one class start alike until level 2.
+- Plan: TALENT_STYLES_PLAN.md. Built in one round with the fixes from his playtest and from the critics on J2.11.

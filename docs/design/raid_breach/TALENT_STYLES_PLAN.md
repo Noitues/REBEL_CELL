@@ -8,10 +8,9 @@ Not built. The three rules below are the designer's (DECISIONS, 2026-12-27); eve
 | 3, 4, 5 | major | changes the wedges, buffs and debuffs the class leans on; in raids how its traps are placed or work | touch the signature card |
 | 3, 4, 5 | minor, two with each major | plain +1, as today | |
 
-## Open: one signature card for each class
+## One signature card for each class (ruled 2026-12-27)
 
-Today every class has three signature cards and an operative is drafted with one of them. The draft below takes one card for each class, the one that fits how that class already helps others (damage, area charge, JAM, block). The other eight stay in the game as cards to find.
-Otherwise every one of the twelve cards needs its own two or three talents: 24 to 36 instead of 12.
+GUNNER: FOLLOW-UP. SAPPER: BLAST. HACKER: JAM. FIXER: REFLECT. The other eight signature cards stay in the game as cards to find. Two people of one class start alike until level 2.
 
 ## Level 2: twelve signature talents
 
