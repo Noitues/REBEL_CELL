@@ -3,7 +3,7 @@
 'use strict';
 (function (root) {
   /** What a talent is worth on the street: the health it saves in one fight against a tier 3 enemy, measured (node bal_talents.js fights, README); PACK, BANK, MENDER, CROSS and HEAD by hand. What it is worth in a raid stands in raid_bot.js; CELL: what works for the whole cell, in the same measure. */
-  const FIGHT = { PIERCE: 5.3, SCOPE: 4, RESON: 3.8, EXEC: 1.7, AP: 1.4, OVERRIDE: 0.6, COMBO: 0.4, FORT: 0, QUICK: 0, HOLSTER: 0, HEAD: 0.3, CROSS: 0.3, PACK: 1.5, BANK: 1, MENDER: 2.2, TRAINER: 1.5 }, CELL = { HAGGLE: 2, PACK: 1, TRAINER: 1.5, MENDER: 2, BANK: 2, HEAD: 1.2 };
+  const FIGHT = { PIERCE: 6.3, QUICK: 2, RESON: 1.9, W_LINES: 1.6, TRANSF: 1.3, EXEC: 0.9, CHAINB: 0.3, FORT: 0.3, NECRO: 0.3, AFTER: 0.3, HANDOFF: 0.3, BADW: 0.3, REFIT: 0.3, W_COUNTER: 0.1, AP: 0.3, OVERRIDE: 0, W_GHOST: 2.4, W_DEADSHOT: 2.1, STATIC: 1.9, RANGEFINDER: 1.8, W_WRECK: 1.8, W_FOREMAN: 1.1, CQB: 0.9, VETHANDS: 0.4, SWARMTAC: 0, OVERSEER: 0, HAGGLE: 0, SHRAPNEL: -1 /* J2.12, tier 3 enemies */, SCOPE: 4, COMBO: 0.4, HOLSTER: 0, HEAD: 0.3, CROSS: 0.3, PACK: 1.5, BANK: 1, MENDER: 2.2, TRAINER: 1.5 }, CELL = { PACK: 1, TRAINER: 1.5, MENDER: 2, BANK: 2, HEAD: 1.2 };
   const MINOR = { SKEET: 4.1, W_TRACER: 3.9, DMG: 3.7, STAR: 3.3, FAR: 2.7, W_ACID: 2.5, W_SPIKE: 2.1, STEADY: 1.6, TANK: 1.5, W_EDGE: 1.5, REACH: 1.4, SHOT: 1.4, DEEP: 0.6, W_SANDBAG: 0.4, REDLINE: 0.4, RETOOL: 0.2, W_PATCH: 0.2 };
   /** Stickers, the best first. */
   const STICKERS = ['SAFEHOUSE', 'OPEN', 'DISCIPLINE', 'SUPPLY', 'GHOST', 'BENCH', 'ENTRENCH', 'HARDLINE', 'BUDGET', 'SCORCHED', 'EARLY', 'LEAK'], KEEP = { repair: 6, recruit: 0 };
@@ -13,7 +13,7 @@
    * The plans it can follow. hqAt: tries the corp HQ after so many tier 3 netruns won, or when a raid is coming that the HQ may not stand; who: 'plan' sends whoever is worth most with every netrun up to the next raid in view, 'best' always the strongest, 'spread' whoever ran least; somebody locked is pulled out when that is worth the Heat;
    * levels: 'two' everybody to level 2, then the strongest, 'stack' the strongest first, 'spread' whoever has the fewest; repair: 'early' whenever there are credits, 'late' only for an HQ in danger; more: netruns of tier 1 won before tier 2 is tried; bench: how many people are brought on, one netrun after the other; hold: what it is worth to have somebody free when a raid comes; back: what the levels of those who help are worth to a runner.
    */
-  const PLAN = { hqAt: 5, who: 'plan', levels: 'two', repair: 'early', more: 2, bench: 4, hold: 1, later: 0.97, back: 0.5, out: 0.8, sure: 0.7, loss: 9 };
+  const PLAN = { hqAt: 5, who: 'plan', levels: 'two', repair: 'early', more: 2, bench: 4, hold: 1, later: 0.97, back: 0.5, out: 0.8, sure: 0.7, loss: 9, core: 'deal' /* the talent of level 2 goes by the seed: they are worth about the same, and so all of them are played; 'best' takes the one measured best */ };
   /** The three to compare (J2.6). star: one runner for everything, pulled out every time, all levels to them; crew: nobody is pulled out as long as anybody is free, levels to whoever has the fewest; mixed: free choice, planned up to the next raid. */
   const PLANS = { star: { who: 'best', levels: 'stack', bench: 1 }, crew: { out: 99, levels: 'spread' }, mixed: {} };
   /** How strong somebody has to be for an even chance on a street of tier 1 to 3 and at the corp HQ, and how much more or less changes it: read off played campaigns, as a player learns it by playing. */
@@ -22,9 +22,9 @@
   const DANGER = [5, 20, 45, 70];
   function make(G, B, plan) {
     const P = Object.assign({}, PLAN, PLANS[(plan || {}).plan], plan), S = G.S, N = G.N, GR = G.GR, raidWorth = id => (B.lineWorth(id) || 0) + (CELL[id] || 0);
-    const worth = q => q.core ? 1 + raidWorth(q.core) : FIGHT[q.major] + raidWorth(q.major) + (q.cross ? raidWorth(q.cross) : 0) + q.minors.reduce((v, k) => v + (MINOR[k] || 0) + raidWorth(k), 0);
+    const worth = q => q.core ? 1 + (FIGHT[q.core] || 0) + raidWorth(q.core) : FIGHT[q.major] + raidWorth(q.major) + (q.cross ? raidWorth(q.cross) : 0) + q.minors.reduce((v, k) => v + (MINOR[k] || 0) + raidWorth(k), 0);
     /** The next level, as the plan says. */
-    function levels() { const j = G.game, l = j.C.crew.filter(o => !G.levelOf(o.cs).no); if (!l.length) return null; const o = l.sort((a, b) => (P.levels === 'two' ? (a.level > 1) - (b.level > 1) : P.levels === 'spread' ? a.level - b.level : 0) || strength(b) - strength(a) || turn(a, j.C) - turn(b, j.C) || a.id - b.id)[0], q = G.levelOf(o.cs).offers.map((x, i) => ({ i, v: worth(x) })).sort((a, b) => b.v - a.v || a.i - b.i)[0]; return ['level', o.cs, q.i]; }
+    function levels() { const j = G.game, l = j.C.crew.filter(o => !G.levelOf(o.cs).no); if (!l.length) return null; const o = l.sort((a, b) => (P.levels === 'two' ? (a.level > 1) - (b.level > 1) : P.levels === 'spread' ? a.level - b.level : 0) || strength(b) - strength(a) || turn(a, j.C) - turn(b, j.C) || a.id - b.id)[0], q = G.levelOf(o.cs).offers.map((x, i, l) => ({ i, v: x.core && P.core === 'deal' ? (i === (j.C.seed + o.id) % l.length ? 1 : 0) : worth(x) })).sort((a, b) => b.v - a.v || a.i - b.i)[0]; return ['level', o.cs, q.i]; }
     /** A cracked sticker worth more than a whole one changes places with the least of those. */
     function mend() { const j = G.game, n = G.cracked(), rank = k => k ? STICKERS.indexOf(k) : 99; let a = -1, b = -1; j.root.forEach((k, i) => { if (i < n ? k && (a < 0 || rank(k) < rank(j.root[a])) : b < 0 || rank(k) > rank(j.root[b])) { if (i < n) a = i; else b = i; } }); return a >= 0 && b >= 0 && rank(j.root[a]) < rank(j.root[b]) ? ['shift', a, b] : null; }
     /** What netrun q is worth: what the way to the corp HQ still needs, ground, a recruit, and the Heat it costs. */

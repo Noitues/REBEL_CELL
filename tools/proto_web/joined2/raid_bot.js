@@ -4,7 +4,7 @@
 'use strict';
 const RULES = require('./raid_rules.js');
 // What a raid comes to is asked again and again of the same raid. The answers are kept on it (c8) until something is done to it, by one of these; a copy starts with those of its raid.
-const S = Object.create(RULES); ['block', 'trap', 'twin', 'wire', 'gate', 'rewire', 'undo', 'start', 'settle', 'drive', 'rearm', 'spring', 'fire', 'stay', 'sacrifice', 'step', 'advance', 'post', 'guard'].forEach(k => { S[k] = (s, ...a) => { s.c8 = null; const r = RULES[k](s, ...a); s.c8 = null; return r; }; });
+const S = Object.create(RULES); ['block', 'trap', 'twin', 'wire', 'gate', 'rewire', 'undo', 'start', 'settle', 'drive', 'rearm', 'aim', 'retool', 'spring', 'fire', 'stay', 'sacrifice', 'step', 'advance', 'post', 'guard'].forEach(k => { S[k] = (s, ...a) => { s.c8 = null; const r = RULES[k](s, ...a); s.c8 = null; return r; }; });
 const kept = s => s.c8 || (s.c8 = { eta: -1, arr: null, front: undefined }); S.arrivals = s => { const q = kept(s); return q.arr || (q.arr = RULES.arrivals(s)); };
 S.front = s => { const q = kept(s); if (q.front === undefined) { const a = S.arrivals(s), at = u => a[u.id] === undefined ? BIG : a[u.id]; let b = null; for (const u of s.units) if (!u.out && !u.ram && u.from <= s.round && (!b || at(u) < at(b))) b = u; q.front = b ? b.id : -1; } return q.front < 0 ? undefined : s.units[q.front]; };
 const Q = { quick: true }, L = S.LEVERS, BIG = 999, ROUNDS = 3, MOST = 90; // MOST: more evidence than any raid has
@@ -12,7 +12,7 @@ const Q = { quick: true }, L = S.LEVERS, BIG = 999, ROUNDS = 3, MOST = 90; // MO
 const eta = s => { const q = kept(s); if (q.eta < 0) q.eta = S.lasts4(s); return q.eta; }, soon = s => s.goals ? Math.min(250, ...Object.values(S.arrivals(s))) : S.eta(s), placeNow = s => S.now8(s, Math.min(s.round, s.goals.length));
 const share3 = s => s.goals ? S.KINDS.reduce((n, k) => n + S.kitIn(s, placeNow(s), k) - S.spare(s, k), 0) + Math.ceil(S.KINDS.reduce((n, k) => n + S.spare(s, k), 0) / (ROUNDS - s.round)) : Math.min(s.stock.traps, Math.ceil(s.stock.traps / (ROUNDS - s.round))); // the traps are for the whole raid: about a third each round
 /** Roadblocks for a plan; those raid lines add go up after it, each where it helps most (gifts). */
-const hands = s => S.blocksLeft(s) - s.gifts.filter(g => g.what === 'WALL').length;
+const hands = s => S.blocksLeft(s) - s.gifts.filter(g => g.what === 'WALL').length - (s.phase === 'plan' && s.lines && s.lines.W_COUNTER && S.blocksLeft(s) > 1 ? 1 : 0) /* COUNTERWEIGHT: one kept to go up behind them */;
 const rand = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const street = (m, a, b) => m.adj[a].find(l => l.to === b).e;
 
@@ -101,6 +101,7 @@ function there(s, k) {
  * Looks ahead only as far as the choice needs: the pair first, then single pieces from the best one down, each until waiting is known to be better.
  */
 function hold(s, tally) {
+  if (s.ghost) sidesOf(s);
   for (let g = 0; g < 6 && s.phase === 'run'; g++) {
     const e = worth(s), list = options(s).filter(x => !saves(s, x)).map(x => ({ x, now: gainOf(s, x, e) + (lures(s, x) ? fan(s, s.aims) : 0) })).filter(q => q.now > 0), two = pairs(s, e).filter(q => q.now > 1).sort((p, q) => q.now - p.now)[0]; if (!list.length && !two) return;
     // the next four steps if nothing is sprung, each worked out when it is asked for; null once the raid is over
@@ -176,7 +177,7 @@ function guessLast(s, list) { const c = S.copy(s); c.ghost = true; send(c, list)
 /** Every choice of posts still open: lists of districts, one for each free person. */
 function postings(s) { const n = Math.min(S.unposted(s).length, S.openPlaces(s).length), l = S.openPlaces(s).map(p => p.d), o = []; const go = (i, k) => { if (k.length === n) { o.push(k); return; } for (let j = i; j < l.length; j++) go(j + 1, k.concat(l[j])); }; go(0, []); return o; }
 /** What a raid line is worth to the bot where it works on the whole way, in evidence, as measured one by one (node bal_talents.js raids, README), rounded. */
-const LINE = { CQB: 2, SHRAPNEL: 2, W_WRECK: 1.5, RANGEFINDER: 2.5, W_DEADSHOT: 2.5, VETHANDS: 3, SWARMTAC: 2.5, STATIC: 2, W_GHOST: 2, W_FOREMAN: 3, OVERSEER: 2.8, QUICK: 3, SCOPE: 2.5, COMBO: 2, EXEC: 3, OVERRIDE: 2.5, PIERCE: 2.5, AP: 1.5, RESON: 2.5, FORT: 3, HEAD: 0.3, HOLSTER: 3.3 };
+const LINE = { RANGEFINDER: 2, W_LINES: 1.4, FORT: 1.3, PIERCE: 1.1, SWARMTAC: 1, QUICK: 0.8, SHRAPNEL: 0.7, W_FOREMAN: 0.6, AFTER: 0.6, TRANSF: 0.6, W_COUNTER: 0.5, CHAINB: 0.5, REFIT: 0.4, W_DEADSHOT: 0.3, NECRO: 0.3, SCOPE: 2.5, COMBO: 2, HEAD: 0.3, HOLSTER: 3.3 } /* J2.12; one that is not here was worth nothing the bot could make of it */;
 /** The same for the small effects of minors, by kind. */
 const SMALL = { JAM: 1.5, FOAM: 2, FIRE: 1.5, DARK: 2, TRUCK: 2, DMZ: 0.7 }, lineWorth = id => LINE[id] || SMALL[S.GROW.MINOR_RAID[id]] || 0;
 /** How much of their usual way lies where lines of somebody at district d would work, 0 to 1. */
@@ -213,9 +214,9 @@ function play(bot, s, seed, opts) {
       const l = postings(s); staff(s, a.posts ? a.posts : l.length < 2 ? l[0] : careful ? l.map(k => ({ k, v: guess(s, who, k) - k.reduce((v, d) => v + 0.3 * KIND[s.places.find(p => p.d === d).kind], 0) })).sort((x, y) => x.v - y.v)[0].k : l[Math.floor(r() * l.length)]); if (s.phase === 'crew') throw new Error('posts: ' + s.seed); continue; }
     if (s.phase === 'stay' && s.asks.length) { const v = a.stay === 'always' || a.stay !== 'never' && careful && pays4(s); o.places = (o.places || 0) + 1; if (v) o.behind = (o.behind || 0) + 1; S.stay(s, v); o.halted = true; continue; }
     if (s.phase === 'stay') { const c = S.choice(s), pays = c.leave.cost - c.stay.cost; o.asked = true; o.before = s.ev; S.stay(s, a.stay === 'never' || bot === 'nothing' ? false : a.stay === 'always' && s.goals ? true : pays > 0 && s.hq > c.stay.cost && (s.hq <= c.leave.cost || pays >= 15 && s.crew.length > 2)); continue; }
-    if (s.phase === 'plan') { if (careful) bestPlan(s, r, a.tries || 3); else if (bot === 'plain') { lay(s); s.placed.traps.slice(0, s.twin).forEach(q => S.twin(s, q.n)); if (s.wires && s.placed.traps.length) S.wire(s, s.placed.traps[0].n); } if (s.gifts.length) gifts(s); S.start(s); if (s.phase !== 'run') continue; if (deaf) continue; const n = S.news(s); S.tell(s, n); if (n.length) o.stops++; look(n); o.halted = n.length > 0; continue; }
+    if (s.phase === 'plan') { if (careful) { bestPlan(s, r, a.tries || 3); takeBack(s); } else if (bot === 'plain') { lay(s); s.placed.traps.slice(0, s.twin).forEach(q => S.twin(s, q.n)); if (s.wires && s.placed.traps.length) S.wire(s, s.placed.traps[0].n); } if (s.gifts.length) gifts(s); S.start(s); if (s.phase !== 'run') continue; if (deaf) continue; const n = S.news(s); S.tell(s, n); if (n.length) o.stops++; look(n); o.halted = n.length > 0; continue; }
     if (careful) {
-      late(s, tally); hold(s, tally); if (s.phase !== 'run') continue; crew(s, o); if (s.phase !== 'run') continue;
+      late(s, tally); tricks(s, o); if (s.phase !== 'run') continue; sidesOf(s); hold(s, tally); if (s.phase !== 'run') continue; crew(s, o); if (s.phase !== 'run') continue;
       if (!s.sacrificed && s.cards.length && s.round === ROUNDS - 1 && soon(s) <= 2 && s.ev > soon(s)) { const e = eta(s), q = s.cards.map(k => { const c = S.copy(s); if (S.sacrifice(c, k).err) return { k, v: -1 }; return { k, v: k === 'OVERCLOCK' ? Math.min(L.CARD_FAST, eta(c)) : k === 'REWIRE' ? (useRewire(c), rollout(c, hold) - rollout(s, hold)) : eta(c) - e }; }).sort((x, y) => y.v - x.v)[0]; if (q.v > 0) { S.sacrifice(s, q.k); if (q.k === 'REWIRE') useRewire(s); o.card = q.k; } }
     } else if (bot === 'plain' && o.halted) { catches(2)(s, tally, o); heeds(s, tally); }
     if (s.phase !== 'run') continue; if (!deaf) { const n = S.urgent(s); if (n.length) { S.tell(s, n); o.stops++; look(n); } } /* what you did changed what there is to see: RUN says so before the first step */
@@ -231,6 +232,21 @@ function play(bot, s, seed, opts) {
 function pays4(s) { const end = yes => { const c = S.copy(s); c.ghost = true; S.stay(c, yes); if (c.phase === 'done') return 0; return Math.max(0, c.ev - rollout(c, hold)); }, cost = v => S.costOf(s, v), a = cost(end(false)), b = cost(end(true)); return b < a && s.hq > b; }
 /** REWIRE: the ready traps nobody is about to walk into go to where the first unit is heading. */
 function useRewire(s) { for (let k = 0; k < L.REWIRE && s.phase === 'run'; k++) { const u = leader(s); if (!u) return; const r = S.route(s, u), t = s.traps.filter(q => !q.cool && !r.includes(q.n))[0], to = r.slice(2).find(n => !S.noTrap(s, n) && !S.trapsAt(s, n).length); if (!t || to === undefined || S.rewire(s, t.n, to)) return; } }
+/** GHOST: FALSE ORDERS that could spring now are sent down the side street that costs them most. */
+function sidesOf(s) { if (!s.lines || !(s.lines.W_GHOST || S.GROW.TALENT_REACH === 'own')) return; s.traps.slice().forEach(t => { if (S.sideOf(s, t) < 0 || S.why(s, { trap: t.n })) return; const e = eta(s), l = S.sides(s, t.n).map(to => { const c = S.copy(s); c.ghost = true; S.aim(c, t.n, to); return { to, v: eta(tried(c, { trap: t.n })) - e }; }).sort((a, b) => b.v - a.v || a.to - b.to); if (l.length > 1 && l[0].to !== S.sideOf(s, t)) S.aim(s, t.n, l[0].to); }); }
+/** What talents let one do with traps while they walk (J2.12): turned into another kind, moved to the next corner, laid again from the hand; and roadblocks behind those who run back. */
+function tricks(s, o) {
+  if (!s.lines || s.phase !== 'run') return; const e = eta(s), v = (c, n) => S.why(c, { trap: n }) ? -1 : eta(tried(c, { trap: n })) - e, soon8 = (c, n) => { let b = -1; for (let i = 0; i < 6 && c.phase === 'run'; i++) { b = Math.max(b, v(c, n) + (S.why(c, { trap: n }) ? 0 : i)); S.advance(c); } return b; }, go = (list, least, name) => { const b = list.sort((p, q) => q.v - p.v)[0]; if (!b || b.v < least || b.act(s)) return; o.fires[name] = (o.fires[name] || 0) + 1; }, on = act => { const c = S.copy(s); c.ghost = true; return act(c) ? null : c; };
+  const turn = S.turnAt(s); if (turn.length) go([].concat(...turn.map(n => { const c0 = S.copy(s); c0.ghost = true; const was = Math.max(0, soon8(c0, n)); return S.KINDS.map(k => { const act = z => S.retool(z, n, k), c = on(act); return { act, v: c ? soon8(c, n) - was : -1 }; }); })), s.round === ROUNDS - 1 ? 1 : 3, 'TURN');
+  const u = leader(s), m = S.mapOf(s); if (!u || s.phase !== 'run') return; const near = S.route(s, u).slice(0, 7);
+  const old = s.traps.filter(t => S.canRefit(s, t) && S.why(s, { trap: t.n })); if (old.length) go([].concat(...old.map(t => m.adj[t.n].filter(l => near.includes(l.to) || !near.includes(t.n)).map(l => { const act = z => S.rewire(z, t.n, l.to), c = on(act), was = S.copy(s); was.ghost = true; return { act, v: c ? soon8(c, l.to) - Math.max(0, soon8(was, t.n)) : -1 }; }))), 3, 'REFIT');
+  if (S.canAgain(s) && s.crew.some(q => S.owns(s, q.sign, 'W_FOREMAN'))) { const l = []; S.sprungAt(s).forEach(n => { const act0 = z => S.rearm(z, n), c0 = on(act0), k = (s.fired.filter(t => t.n === n).slice(-1)[0] || {}).kind; if (!c0 || !k || c0.traps.some(t => t.n === n)) return; near.slice(1).forEach(to => { const act = z => S.rearm(z, n) || S.trap(z, to, k), c = on(act); if (!c) return; l.push({ act, v: soon8(c, to) }); }); }); go(l, s.round === ROUNDS - 1 ? 2 : 4, 'FOREMAN'); }
+  if (s.lines.QUICK && s.kit.JAM > 0 && s.round === ROUNDS - 1 && s.live.trap) for (const n of near.slice(2, 6)) { if (s.kit.JAM < 1 || !S.noTrap(s, n, 'JAM') && !S.trapsAt(s, n).length && !S.tal(s, 'QUICK', { n, kind: 'JAM' })) break; S.trap(s, n, 'JAM'); }
+  if (s.lines.EXEC && s.kit.JAM > 0) go(near.slice(0, 2).map(n => { const act = z => S.trap(z, n, 'JAM'), c = on(act); return { act, v: c ? v(c, n) : -1 }; }), 2, 'AT THEM'); if (s.lines.OVERRIDE && s.kit.DARK > 0) go(near.slice(0, 1).map(n => { const act = z => S.trap(z, n, 'DARK'), c = on(act); return { act, v: c ? v(c, n) : -1 }; }), 1, 'ON THEM');
+  if (s.lines.W_COUNTER && s.stock.blocks > 0) { const l = new Set(); S.onMap(s).filter(q => q.back > 1).forEach(q => { let t = q.trail; for (let i = 0; t && t.p && i < q.back; i++, t = t.p) l.add(street(m, t.n, t.p.n)); }); go([...l].map(x => { const act = z => S.block(z, x), c = on(act); return { act, v: c ? eta(c) - e : -1 }; }), 3, 'BEHIND'); }
+}
+/** TRANSFUSION: ready traps nobody will pass any more are taken back and laid again on their way. */
+function takeBack(s) { if (!s.lines || s.phase !== 'plan') return; const ways = new Set([].concat(...S.known(s).map(u => S.route(s, u)))), old = s.traps.filter(t => !t.cool && !t.wired && !s.placed.traps.some(q => q.n === t.n) && S.tal(s, 'TRANSF', t) && !S.reach(s, t).some(n => ways.has(n))); old.forEach(t => { if (S.trap(s, t.n, t.kind)) return; const w = stretchOf(s, S.route(s, leader(s))); if (w.length) S.trap(s, w[Math.floor(w.length / 2)], t.kind); }); }
 /** The FIXER's trap, moved roadblocks and STEEL GATES, used when they buy something. */
 function crew(s, o) {
   if (S.canAgain(s)) { const e = eta(s), l = S.sprungAt(s).map(n => { const c = S.copy(s); c.ghost = true; if (S.rearm(c, n)) return { n, v: -1 }; if (S.trapsAt(c, n).some(t => t.wired)) return { n, v: eta(c) - e }; return { n, v: S.why(c, { trap: n }) ? -1 : eta(tried(c, { trap: n })) - e }; }).sort((x, y) => y.v - x.v)[0]; if (l && l.v >= (s.round === ROUNDS - 1 ? 2 : 4) && !S.rearm(s, l.n)) o.fires.REPAIR = (o.fires.REPAIR || 0) + 1; }

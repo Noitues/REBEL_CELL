@@ -76,7 +76,7 @@ function drawWheel(V,opt){opt=opt||{};const rot=opt.rot!=null?opt.rot:V.rot;cons
     /* inner chips: hollow blue helps this wedge, filled harms it */
     {const cs=[];if(w.blk>0)cs.push(["▮"+w.blk,"var(--block)",2]);if(w.rf)cs.push(["RFL","var(--block)",2]);if(w.dr)cs.push(["DRN","var(--block)",2]);if(w.cm)cs.push(["CTR","var(--block)",2]);if(w.mir)cs.push(["MIR","var(--block)",2]);if(w.st.THORNS>0)cs.push(["TH"+w.st.THORNS,"var(--block)",2]);
       for(const k of FW.STAT)if(w.res[k])cs.push(["no"+k[0],"var(--block)",2]);
-      for(const k of FW.STAT)if(w.st[k]>0)cs.push([k[0]+w.st[k],COL[k],0]);
+      for(const k of FW.STAT)if(w.st[k]>0)cs.push([k[0]+w.st[k]+(k==="JAM"&&FW.jmOf(w)?"◈":""),COL[k],0]);if(w.fs>0)cs.push(["+"+w.fs+"◈","var(--you)",0]);if(w.ft)cs.push([w.ft>2?"HL◈":"ST◈","var(--block)",2]);if(w.cw)cs.push(["1st","var(--you)",2]);
       if(w.st.HAYWIRE>0)cs.push(["HY"+w.st.HAYWIRE,"var(--good)",0]);if(w.sd)cs.push([{2:"MED",3:"TUR",4:"SIG"}[w.sd]||"SD","var(--good)",0]);
       const wide=c=>c[0].length*7.4+8,row=cs.map((c,n)=>seat.at(134,(n-(cs.length-1)/2)*11.5,wide(c),18)),good=row.every(seat.free);cs.forEach((c,n)=>{const q=good?row[n]:seat.find(wide(c),18,CHIP8);if(good)seat.take(q);h+=chip(q[0],q[1],c[0],c[1],c[2])});
       if(V.bz||w.ch>0){if(w.sl>0)h+=`<path d="${sector(a-14.2,a+14.2,R0,R1)}" fill="#dfe9f5" opacity=".3" pointer-events="none"/>`;for(const [t,k] of [w.sl>0?["SEALED "+w.sl,"#dfe9f5"]:0,w.ch>0?["CHARGE "+FW.felt(V,i,w.ch),"var(--bad)"]:0].filter(x=>x)){const [x,y]=seat.find(t.length*7.4+8,18,LONG8);h+=chip(x,y,t,k,0)}}}
@@ -132,13 +132,14 @@ function sentence(V,i){const w=V.w[i];const I=FW.info(V,i);const who=w.o==="P"?"
     if(I.t==="HEAL"&&I.drain)t+=`${I.val} damage to ${foes}, block does not stop it`;else if(I.t==="HEAL")t+=`heals ${I.val} on ${own}${st?", cleanses "+st:""}${I.reflect?", overheal becomes block":""}${I.cascade?", skips full allies":""}`;
     if(I.t==="STATUS")t+=I.sts.length?`doubles ${st} on ${foes}${I.amp?" +"+I.amp:""}${I.cascade?", moves on from wedges that have it":""}`:"mirrors statuses back at the sender";
     {const l=FW.added(V,i,I).may;if(l.length)t+=` <i>(more on some of its actions: ${l.map(k=>FW.PERKS[k].nm).join(", ")})</i>`}if(I.acts>1)t+=`, ${I.acts} times`;if(I.delay)t+=", then once more after the corp";
-    if(I.pt)t+=I.enh?` <i>(needle: twice + ${E.sig})</i>`:" <i>(needle: twice)</i>";if(I.hay)t+=" <i>(haywire: lands on both neighbors, either side)</i>";if(I.weak)t+=` <i>(weakened: its next ${I.weak>1?I.weak+" actions are":"action is"} 1 smaller)</i>`;if(I.exploit)t+=" <i>(exploit: +1 per different status on each target)</i>"}
+    if(I.pt)t+=I.enh?` <i>(needle: twice + ${E.sig})</i>`:" <i>(needle: twice)</i>";if(I.gh)t+=" <i>(your JAM: its next action lands on its own side)</i>";if(I.tl)t+=" <i>("+FW.cname(FW.CHANGED[I.tl].card)+": "+FW.CHANGED[I.tl].say+")</i>";if(I.fs)t+=" <i>(stored: its next action is "+I.fs+" stronger)</i>";if(I.hay)t+=" <i>(haywire: lands on both neighbors, either side)</i>";if(I.weak)t+=` <i>(weakened: its next ${I.weak>1?I.weak+" actions are":"action is"} 1 smaller)</i>`;if(I.exploit)t+=" <i>(exploit: +1 per different status on each target)</i>"}
   if(w.st.TOXIN>0)t+=` <i>· toxin: the next ${w.st.TOXIN>1?w.st.TOXIN+" heals":"heal"} on it ${w.st.TOXIN>1?"are":"is"} damage</i>`;if(w.st.EXPOSED>0)t+=" <i>· exposed: takes +1 from everything</i>";if(w.st.CORRODE>0)t+=" <i>· corrode: gains no block</i>";if(w.st.THORNS>0)t+=" <i>· thorns: a wedge that hits it takes "+w.st.THORNS+"</i>";if(w.b.includes("ARMED"))t+=" <i>· charged: counts double</i>";
   return t}
-function cardHtml(k,h,attr){const c=FW.CARDS[k];const col=c.st?COL[k]:KCOL[c.k];const no=!attr&&fighting()&&(FW.costOf(S,k)>S.en||!!S.outcome||!!anim);const fx=CARDFX[k];
+const chg8=k=>{const t=env.talent&&env.talent(),q=t&&FW.CHANGED&&FW.CHANGED[t];return q&&q.card===k?q:null},txt8=k=>chg8(k)?chg8(k).say:CARDTXT[k];
+function cardHtml(k,h,attr){const c=FW.CARDS[k];const col=c.st?COL[k]:KCOL[c.k];const no=!attr&&fighting()&&(FW.costOf(S,k)>S.en||!!S.outcome||!!anim);const fx=chg8(k)&&chg8(k).on||CARDFX[k];
   return `<button class="card${!attr&&h===sel&&fighting()?" sel":""}${attr&&attr.on?" sel":""}${no?" no":""}" ${attr?attr.a:`data-h="${h}" id="card${h}"`} style="border-top:3px solid ${col}">
     <span class="cost">${k==="SURGE"?"X":(q=>q?"◆".repeat(q):"0")(!attr&&fighting()?FW.costOf(S,k):c.cost)}</span><span class="nm" style="color:${col}${FW.cname(k).split(/[ -]/).some(w=>w.length>9)?";letter-spacing:0;"+(FW.cname(k).split(/[ -]/).some(w=>w.length>12)?"font-size:11px;padding-right:0;margin-top:14px":"font-size:12px;padding-right:20px"):""}">${FW.cname(k)}</span>
-    ${CARDTXT[k]?`<span class="txt">${CARDTXT[k]}</span>`:""}
+    ${txt8(k)?`<span class="txt">${chg8(k)?`<b style="color:var(--you)" title="changed by a talent">◈ </b>`:""}${txt8(k)}</span>`:""}
     ${fx?`<span class="fx">${["ATTACK","DEFEND","HEAL","STATUS"].map((t,n)=>`<div>${ico(t,13,"var(--dim)")}${fx[n]}</div>`).join("")}</span>`:""}
     <span class="key">${c.k.toUpperCase()} · ${{C:"common",U:"uncommon",R:"rare",Q:"unique",J:"junk",B:"this fight only"}[c.r]}${c.k!=="buff"&&!c.tg?" · plays at once":""} · ${h+1}</span></button>`}
 function bossHtml(){const B=FW.BOSS[FW.ENEMIES[S.eid].boss];const z=S.bz;const left=S.w.filter(w=>w.o==="C").length;
@@ -215,6 +216,7 @@ const WORDS=[
   [/^new/,"new","just changed sides: acts from the next turn on"],[/^arming/,"arming","sits out now, counts double next turn"],[/^zz/,"zz","skips this turn"],[/^·/,"·","does nothing without a status card"],[/^mirror/,"mirror","sends a status put on it back"],
   [/^QUIET$/,"QUIET","the corp wedge at this needle does nothing this turn: the enemy's rule keeps it still"],[/^JAMMED$/,"JAMMED","the corp wedge at this needle skips this turn"],
   [/^▮\d+$/,"▮3","block: takes that much damage first"],[/^V\d+$/,"V2","VIRUS: that much damage each turn, then one less"],[/^J\d+$/,"J1","JAM: skips that many actions, then acts again; a corp wedge acts once a turn, twice under a needle"],[/^M\d+$/,"M2","MARK: hits on it +2, one mark a hit"],[/^W\d+$/,"W2","WEAKENED: its next actions are 1 smaller"],[/^T\d+$/,"T2","TOXIN: its next heals are damage"],[/^E\d+$/,"E2","EXPOSED: takes +1 from everything"],[/^C\d+$/,"C2","CORRODE: gains no block"],[/^TH\d+$/,"TH1","THORNS: a wedge that hits it takes that much"],[/^HY\d+$/,"HY1","HAYWIRE: its next action lands on both neighbors, either side"],
+  [/^J\d+◈$/,"J1◈",()=>"JAM of your changed card: "+(FW.CHANGED[env.talent&&env.talent()]||{say:"see the card"}).say],[/^\+\d+◈$/,"+2◈","stored: its next action is that much stronger"],[/^ST◈$/,"ST◈","what its block stops is stored for its next action"],[/^HL◈$/,"HL◈","it heals for what its block stops"],[/^1st$/,"1st","acts once before you play next turn"],
   [/^no[A-Z]$/,"noV noJ","cannot get that status this turn: V VIRUS, J JAM, M MARK, W WEAKENED, T TOXIN, E EXPOSED, C CORRODE"],
   [/^RFL$/,"RFL","REFLECT: its defense hits back"],[/^DRN$/,"DRN","DRAIN: the action goes to the other side; from a HEAL it is damage that block does not stop"],[/^CTR$/,"CTR","COUNTER: a wedge that hits it is jammed"],[/^MIR$/,"MIR","sends a status put on it back"],
   [/^MED$/,"MED","acts as a HEAL this turn"],[/^TUR$/,"TUR","acts as an ATTACK this turn"],[/^SIG$/,"SIG","acts as a STATUS this turn"],[/^(SD|WAL)$/,"","acts as a DEFEND this turn"],
@@ -229,7 +231,7 @@ const MARKS=[[/^WAKES IN/,"it sleeps until then and does nothing"],[/^ASLEEP$/,"
 function wordsOn(V,svg){const E=FW.ENEMIES[V.eid],seen=new Set(),l=[],not=[],T=[...svg.matchAll(/<text[^>]*>(.*?)<\/text>/g)].map(m=>m[1].replace(/<[^>]*>/g,"").trim()),own=new Set((V.outcome?[]:(FW.look(V)||{marks:[]}).marks).map(m=>m[1]));
   const PLAIN=[/^[\dQWERTYUIOP[\]]$/,/^1[0-2]$/,/^\d+( ›(\d+|⇄⇄?))?$/,/^\+?\d+$/,/^♥/,/^\d+ : \d+/,/ · TURN \d+$/,/^THREAT$/,/^×2( \+[A-Z0-9-]+)?( · \d+ dmg)?$/,/^(WHEEL TAKEN|NO WEDGE LEFT|HEALTH 0)$/];
   for(const t of T){let hit=false;if(own.has(t)){for(const [r,s] of MARKS)if(r.test(t)){hit=true;if(!seen.has(s)){seen.add(s);l.push([t,s])}break}if(hit)continue}
-    for(const q of WORDS)if(q[0].test(t)&&(!q[3]||q[3](V))){hit=true;if(!seen.has(q[2])){seen.add(q[2]);l.push([q[1]||t,q[2]])}}
+    for(const q of WORDS)if(q[0].test(t)&&(!q[3]||q[3](V))){hit=true;const say=typeof q[2]==="function"?q[2]():q[2];if(!seen.has(say)){seen.add(say);l.push([q[1]||t,say])}}
     if(!hit&&t&&t!==E.nm&&!PLAIN.some(r=>r.test(t))&&!/^\+?\d+ [×+]/.test(t))not.push(t)}
   return{l,not}}
 /** The part of the legend that goes with the wheel as it stands. */

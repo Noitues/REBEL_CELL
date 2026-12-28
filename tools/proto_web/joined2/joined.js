@@ -2,7 +2,7 @@
 // What a campaign grows by is in growth.js (GR). Pure rules, no page: joined(S, N, GR) -> {begin, replay, digest, ...}. The same seed and moves give the same campaign, so seed + moves is the whole save.
 'use strict';
 (function (root) {
-  const BUILD = 'J2.11', SAME = [] /* builds with the same rules: their saves go on */, STAY = 0.1 /* staying behind burns this share of the evidence a raid began with, in every raid (designer 2026-12-25) */, MOVES = ['guard', 'post', 'block', 'trap', 'undo', 'start', 'step', 'fire', 'spring', 'settle', 'drive', 'rearm', 'twin', 'wire', 'gate', 'rewire', 'sacrifice', 'stay'], WHOLE = ['closeRaid', 'pick', 'leave'], OWN = ['run', 'hq', 'back', 'runner', 'net', 'skip', 'on', 'level', 'stick', 'shift', 'repair', 'recruit', 'pull', 'stand'];
+  const BUILD = 'J2.12', SAME = [] /* builds with the same rules: their saves go on */, STAY = 0.1 /* staying behind burns this share of the evidence a raid began with, in every raid (designer 2026-12-25) */, MOVES = ['guard', 'post', 'block', 'trap', 'undo', 'start', 'step', 'fire', 'spring', 'settle', 'drive', 'rearm', 'aim', 'retool', 'twin', 'wire', 'gate', 'rewire', 'sacrifice', 'stay'], WHOLE = ['closeRaid', 'pick', 'leave'], OWN = ['run', 'hq', 'back', 'runner', 'net', 'skip', 'on', 'level', 'stick', 'shift', 'repair', 'recruit', 'pull', 'stand'];
   const errOf = r => typeof r === 'string' ? r : r && r.err || '', NOT = 'Not now.', POOR = 'Not enough credits.';
 
   function joined(S, N, GR) {
@@ -163,7 +163,7 @@
     /** After a raid, before what it leaves is chosen. */
     S.HOOK.next = c => {
       const s = c.s, r = c.results[c.results.length - 1], hunted = u => u.out && u.n >= 0 && S.lineAt(s, 'HEAD', u.n); J.raids++; r.no = J.raids; r.heat = J.heat; r.after = J.nets.length; J.free8 = Object.keys(J.locks).filter(k => c.crew.some(q => q.sign === k)).sort(); J.locks = {}; J.pulled = 0; if (s.raid === LAST_KIND) J.late++; else if (J.after) J.extra++; J.after = false; J.cool = true; const say = [], pay = (n, id) => { J.C.credits += n; J.earnt += n; say.push(GR.LINES_OF[id].name + ': ' + n + ' credits.'); };
-      if (cell('HAGGLE')) pay(GR.LINE.HAGGLE, 'HAGGLE'); if (s.units.some(hunted)) pay(GR.LINE.HEAD, 'HEAD'); if (cell('BANK')) pay(GR.LINE.BANK, 'BANK'); if (cell('MENDER')) { const n = Math.min(L.HQ - c.hq, GR.LINE.MENDER); c.hq += n; if (n) say.push('MENDER: ' + n + '% HQ health.'); }
+      if (s.units.some(hunted)) pay(GR.LINE.HEAD, 'HEAD'); if (cell('BANK')) pay(GR.LINE.BANK, 'BANK'); if (cell('MENDER')) { const n = Math.min(L.HQ - c.hq, GR.LINE.MENDER); c.hq += n; if (n) say.push('MENDER: ' + n + '% HQ health.'); }
       if (J.free8.length) say.unshift(freeSay()); r.cell = say; if (r.clean) earned('clean'); c.next = aim(c.held); c.pair = null; c.raid = Math.min(LAST_KIND, crossed(J.heat)); c.runs = []; const q = streets(c.held, c.open, c.raid, turnOf(c.raid)); c.base = q.base; c.start = q.base.start;
     };
     /** Who the raid just over set free, in a line, or ''. */
@@ -249,7 +249,7 @@
     /** Plays a saved game again. */
     function replay(game, each) { begin(game.seed, game.jump); const j = J; (game.moves || []).forEach(e => { for (let i = 0; i < (e.n || 1); i++) { const r = move(e.m, ...(e.a || [])); if (each) each(e, j, r, i); } }); return j; }
     /** Why a saved game of another build cannot go on, or ''. */
-    const tooOld = game => !game || game.build === BUILD || SAME.includes(game.build) ? '' : 'It was played with version ' + (game.build || 'unknown') + '. Since J2.10 a fight begins without shields and every bit of evidence burned saves HQ health; since J2.11 LAST LINE gives a shield. So its moves do not fit any more.';
+    const tooOld = game => !game || game.build === BUILD || SAME.includes(game.build) ? '' : 'It was played with version ' + (game.build || 'unknown') + '. Since J2.10 a fight begins without shields and every bit of evidence burned saves HQ health; since J2.11 LAST LINE gives a shield; since J2.12 every class has one signature card and the talents are new. So its moves do not fit any more.';
     const saved = () => ({ build: BUILD, seed: J.seed, jump: J.jump, moves: J.moves });
     /** What is the same after the same moves: of the raids alone, and of everything. */
     const digestRaid = c => N.hash([c.raid, c.hq, c.held, c.open, c.crew, c.power, c.gone, c.lasting, c.standing, c.results, c.phase, c.offer, c.next, c.start, c.runs.map(q => [q.d, q.tier, q.retake, q.recruit]), c.s && [c.s.t, c.s.round, c.s.ev, c.s.steps, c.s.phase, c.s.who, c.s.blocks, c.s.traps, c.s.gifts, c.s.lines, c.s.units.map(u => [u.id, u.n, u.kind]), c.s.crew, c.s.left]]);

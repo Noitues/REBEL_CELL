@@ -1,6 +1,6 @@
-# The joined campaign (J2.10)
+# The joined campaign (J2.12)
 
-A campaign map you choose netruns on freely, Heat that draws raids, and the corp HQ at the end. A netrun is a street of Campaign B with the four-wedge fight on every fighting step; a raid is Slow Burn 13. Whole, error free and **balanced for a crew by its bots** (J2.10, chapter Balance): a crew wins a bit more than a quarter, more often than a single star; the mixed plan of the bot still wins more than wanted (37% of 60). No person has played these numbers yet.
+A campaign map you choose netruns on freely, Heat that draws raids, and the corp HQ at the end. A netrun is a street of Campaign B with the four-wedge fight on every fighting step; a raid is Slow Burn 13. Whole, error free and **balanced by its bots** (J2.12, chapter Balance): the crew plan wins 31 of 100, the mixed plan wins 15 of 60, the star plan wins 5 of 40. No person has played these numbers yet.
 
 Open `index.html` (no server needed). `?seed=3` starts campaign 3, `&jump=raid2` starts after two raids, `&jump=last` with the corp HQ open.
 
@@ -10,11 +10,196 @@ Open `index.html` (no server needed). `?seed=3` starts campaign 3, `&jump=raid2`
 2. **The map:** every district beside your ground is a netrun. Tier 1 is open from the start, tier 2 after 2 won of tier 1, tier 3 and the corp HQ after 3 won of tier 2. The map names what each one pays, its Heat, and the raid it draws, with their way.
 3. **Won:** the ground, a level to give, cards and implants for who ran, credits for the cell. Tier 2 and 3 also pay a raid upgrade (one of three), tier 3 also takes one ability from the boss of the corp HQ for good. **Lost:** who ran is gone with level, deck and implants. The winner stays at the site until the next raid is over.
 4. **Heat** rises by 7, 8 or 10 a netrun, won or lost, 12 for a site you had and lost. The netrun that takes it over 25, 50, 75 or 100 draws that raid; past 100 every netrun draws one. Before the raid you stop once at your HQ.
-5. **A level** is a choice of three. Level 2: a signature. Levels 3 to 5: a major and two minors. A signature or a major counts on the street and has a **raid line**: it works on the ground its owner is posted at, and in the DMZ beside it, or for the whole cell.
+5. **A level** is a choice of three (two at level 5). Level 2: a talent that changes the signature card of the class and its traps. Levels 3 to 5: a major from the class's list of four and two minors. In a raid a talent or a major changes the traps of its kind on the ground its owner is posted at and in the DMZ beside it.
 6. **/root** has five wedges. Five firsts bring a sticker each (one of three). Every fifth of its health the HQ loses cracks a wedge; its sticker does nothing until the HQ is healed.
 7. **Between raids** credits repair the HQ (+5%) and hire people, dearer each time.
 8. **The corp HQ** holds one of five bosses. The seed draws it, the map names it and its five abilities from the first day. Win it and the campaign is won. Lost: who ran is lost, and a raid comes at the present Heat. No limit on tries, but a raid after each, whatever you hold.
 9. Lost: the HQ is gone, or nobody is left.
+
+## What J2.12 changed: talents change what you do, not how much
+
+The brief is `docs/design/raid_breach/BRIEF_JOINED2_J212.md`, the talents are in `TALENT_STYLES_PLAN.md`. A talent of level 2 changes the one signature card of the class and the traps the class leans on; a major changes the wedges, buffs and debuffs the class leans on and how its traps lie or work; a minor is still +1. Nobody gets a copy of a card, a trap or an ability from a talent any more. Saves of older builds are refused with the reason.
+
+**One signature card a class:** GUNNER FOLLOW-UP, SAPPER BLAST, HACKER JAM, FIXER REFLECT. The other eight are cards to find, each for its own class. The pool of a class: GUNNER 29 cards, SAPPER 27, HACKER 29, FIXER 29.
+
+### The twelve talents of level 2 on the street
+
+The card on each type of wedge. Under a needle a wedge acts once more, and each of its actions is changed; what differs is in the last column.
+
+| talent | on ATTACK | on DEFEND | on HEAL | on STATUS | under a needle |
+| --- | --- | --- | --- | --- | --- |
+| DEADSHOT | the target is hurt: the repeat puts the number of every wedge it reaches into the weakest one | the ally has block: all of the repeat's block on the weakest | the ally is still hurt: all of it on the weakest | the target has the status: 1 more of it for each wedge given up, on the weakest | both actions can repeat |
+| RANGE FINDER | the repeat hits the corp wedges under the needles, however far, 1 stronger | the repeat guards your wedges under the needles, 1 stronger | heals them, 1 stronger | puts its statuses on the corp wedges there | with none of the right side there, it repeats on its neighbors |
+| VETERAN HANDS | goes on while the target is hurt: full, then 1 weaker each time, up to 6 times | while the ally has block | while the ally is hurt | while the target has the status | the chain begins once, after the last action |
+| WRECKER | uses up the corp block in reach, and what your DEFEND wedges just put on yours in reach, and adds it to the hit | corp block in reach becomes block for yours | becomes health for yours | the block itself is the damage | the second action finds what is left |
+| SHRAPNEL | hits, after the corp, every corp wedge that acted, 8 stronger, without the +1 for each wedge | guards, after the corp, every wedge of yours it touched; the block stays for the next turn | heals every wedge of yours it touched | puts its statuses on every corp wedge that acted | both actions are late |
+| CLOSE QUARTERS | 1 stronger; its number is block for your wedges in reach too | also hits the corp wedges in reach | also gives them block | also gives block | twice |
+| STATIC BURST | puts JAM; a JAM that made a wedge skip goes on once to the next corp wedge clockwise | takes JAM off your wedges and sends it on | the same | 1 more JAM, and it goes on | twice |
+| SWARM TACTICS | puts JAM: no skip, but every hit on it does 7 more | as before | as before | 1 more JAM of that kind | twice |
+| GHOST | puts JAM: no skip, but what it does next lands on its own side: an attack or a status harms the corp, a heal or a guard goes on as it was | as before | as before | 1 more of it | twice |
+| FOREMAN | its own block goes into the hit as before; 3 times what its block stops is stored for its next action | what the guarded wedges stop is stored for theirs | health that was not needed is stored | statuses thrown at it are stored too | the first of the two actions uses the store |
+| OVERSEER | the statuses on it go to its target | what is stopped goes back 2 harder, statuses too | statuses of the healed wedge go to the corp wedge beside it | both go back | twice |
+| HAGGLER | its own block goes into the hit as before; it heals for 5 times what its block stops | so do the wedges it guards; nothing goes back | the same, and health not needed is block | statuses thrown at it are health | twice |
+
+SWARM TACTICS and GHOST change nothing on DEFEND and HEAL: JAM only makes your own wedges immune there.
+
+### The same talents and the majors in a raid
+
+`TALENT_REACH` in `growth.js`: `'area'` (as shipped): a talent changes every trap of its kind that stands in the area where its owner is posted, whoever brought it. `'own'`: it changes the traps its owner brought, wherever they stand. Where two areas meet, the nearer post decides, then the name.
+
+| talent | what the trap does now | combos it helps or breaks |
+| --- | --- | --- |
+| DEADSHOT (JAM) | holds the first who comes, 3 times as long; the corner stays open, the others walk on | those a combo reaches (PINNED, FLYTRAP) are held as before; breaks nothing, TAILBACK gets rarer: nobody waits behind |
+| RANGE FINDER (JAM) | its corner and the next one on their way, half as long each | PINNED, TAILBACK easier: two corners |
+| VETERAN HANDS (JAM) | sprung early it is a plain JAM; sprung as the last of the group stands there it holds everybody of the group who came through | SLAMMED, PINNED for the whole group |
+| WRECKER (CAR FIRE) | shuts the next 3 streets of their way, its own corner stays free | HEAD-ON, BOXED easier; SPILL still at its corner |
+| SHRAPNEL (CAR FIRE) | starts 3 steps after you spring it, burns twice as long | PINBALL and BOOMERANG can be prepared; WIPEOUT needs an earlier click |
+| CLOSE QUARTERS (FOAM) | its corner and the next 3 down their way | SPILL and WIPEOUT along a street; less round a corner |
+| STATIC BURST (BLACKOUT) | moves along with the first it catches | SILENCE, PANIC on the way; leaves its corner |
+| SWARM TACTICS (FALSE ORDERS) | reaches 2 blocks round and sends every second one back | HEAD-ON and STAMPEDE within one group |
+| GHOST (FALSE ORDERS) | sends them down the side street you choose | HEAD-ON, BOOMERANG only when you choose the way they came |
+| FOREMAN | the trap made ready again comes to your hand, to lay anywhere, also after the one trap of the round | any combo a second time, elsewhere |
+| OVERSEER | the copied trap turns into the kind that sprang last | the second half of whatever you just began |
+| HAGGLER | instead of making one ready again: once a raid a ready trap turns into another kind | the missing half of a combo |
+| AP ROUNDS (JAM) | the corner stays open, no commander frees those it holds | |
+| EXECUTIONER (JAM) | may be laid right at them | |
+| OVERPENETRATION (JAM) | whoever comes to the corner while it holds is held too | TAILBACK becomes a hold |
+| QUICK DRAW (JAM) | all JAMs you held back may go up at once while they walk | |
+| CHAIN BLAST (FOAM) | spreads on round any CAR FIRE it reaches, burning, on a fuse or only laid | WIPEOUT, SPILL |
+| AFTERSHOCK (FOAM) | its hold comes on top of what holds them | JAM first, FOAM second |
+| NECROSIS (FOAM) | half speed for 3 times as long instead of a hold; trucks are held | those held by nothing do not queue: fewer TAILBACKS |
+| RESONANCE (FOAM, CAR FIRE) | side by side they spring together, each covering what both cover | WIPEOUT by one click |
+| OVERRIDE (BLACKOUT) | may be laid right where one stands; not counted in the DMZ | |
+| HANDOFF (FALSE ORDERS) | whoever is sent back sends back the next they meet, once each | HEAD-ON gives way to a chain |
+| BAD WIRING (BLACKOUT) | a line of corners down their street | |
+| EXPOSED LINES (FALSE ORDERS) | reaches everybody who is held in the area | JAM first, then ORDERS |
+| FORTIFIER | no scout can cut a trap there; they stop for it all the same | |
+| TRANSFUSION | a ready trap may be taken back into the hand in planning | |
+| FIELD REFIT | once a round a ready trap moves to the next corner while they walk | |
+| COUNTERWEIGHT | roadblocks go up right behind them on a street nobody's way uses, beside the one of the round | SLAMMED for those sent back |
+
+None loses its combo altogether: `check.js traps` makes 114 pairs of talent and combo.
+
+**Majors** are offered from the class's own list of four: levels 3 and 4 show three of them, level 5 the last two. HEADHUNTER, BANKER, MENDER, SECOND HOLSTER, PACK RAT, TRAINER, LONG SHOT, CHAIN RUNNER and CROSS-TRAINED are no longer offered; their code stays behind the list (`RETIRED`). Hired people get theirs by the same rules.
+
+**Implants and upgrades.** None names a retired talent. FUSE WIRE (the late step before the corp's attacks) does nothing for SHRAPNEL, which waits for them. Nothing else was changed.
+
+
+### Balance (J2.12)
+
+Strong netrun bot, quick raid bot (`--tries 1`), seeds 12501 on, used for nothing else (tuned on 11401-11448, 11501-11548, 11601-11640, 11701-11740, 12001-12055 and 12201-12300). The bot takes its talent of level 2 by the seed, so that all are played.
+
+| what | crew | mixed | star |
+| --- | --- | --- | --- |
+| **won** | **31 of 100 (31%)** | **15 of 60 (25%)** | **5 of 40 (13%)** |
+| netruns, raids a campaign | 12.3, 4.0 | 12.3, 4.0 | 5.5, 4.2 |
+| netruns won, tier 1 | 350 of 356 (98%) | 214 of 217 (99%) | 115 of 117 (98%) |
+| netruns won, tier 2 | 300 of 410 (73%) | 181 of 249 (73%) | 92 of 93 (99%) |
+| netruns won, tier 3 | 227 of 414 (55%) | 119 of 246 (48%) | 6 of 6 (100%) |
+| tries at the corp HQ won | 31 of 47 (66%) | 15 of 27 (56%) | 5 of 5 (100%) |
+| lost: HQ gone, nobody left | 56, 13 | 36, 9 | 35, 0 |
+| a raid cost the HQ, by raid | 1% / 20% / 34% / 70% | 1% / 19% / 41% / 67% | 1% / 23% / 45% / 72% |
+
+| who runs (crew and mixed) | tier 1 | tier 2 | tier 3 | corp HQ | all |
+| --- | --- | --- | --- | --- | --- |
+| **GUNNER** | 150 of 152 (99%) | 81 of 135 (60%) | 68 of 138 (49%) | 4 of 6 (67%) | 303 of 431 (70%) |
+| **SAPPER** | 134 of 136 (99%) | 124 of 151 (82%) | 84 of 180 (47%) | 11 of 18 (61%) | 353 of 485 (73%) |
+| **HACKER** | 218 of 221 (99%) | 248 of 299 (83%) | 181 of 291 (62%) | 30 of 47 (64%) | 677 of 858 (79%) |
+| **FIXER** | 62 of 64 (97%) | 28 of 74 (38%) | 13 of 51 (25%) | 1 of 3 (33%) | 104 of 192 (54%) |
+| GUNNER, DEADSHOT | 7 of 7 (100%) | 34 of 39 (87%) | 23 of 50 (46%) | 2 of 2 (100%) | 66 of 98 (67%) |
+| GUNNER, RANGE FINDER | 5 of 5 (100%) | 27 of 35 (77%) | 20 of 39 (51%) | 0 of 2 (0%) | 52 of 81 (64%) |
+| GUNNER, VETERAN HANDS | 12 of 12 (100%) | 20 of 24 (83%) | 25 of 45 (56%) | 2 of 2 (100%) | 59 of 83 (71%) |
+| SAPPER, CLOSE QUARTERS | 6 of 6 (100%) | 60 of 60 (100%) | 44 of 83 (53%) | 7 of 10 (70%) | 117 of 159 (74%) |
+| SAPPER, SHRAPNEL | 5 of 5 (100%) | 23 of 26 (88%) | 12 of 47 (26%) | 1 of 2 (50%) | 41 of 80 (51%) |
+| SAPPER, WRECKER | 6 of 6 (100%) | 29 of 31 (94%) | 28 of 49 (57%) | 3 of 6 (50%) | 66 of 92 (72%) |
+| HACKER, STATIC BURST | 1 of 1 (100%) | 71 of 72 (99%) | 48 of 80 (60%) | 3 of 8 (38%) | 123 of 161 (76%) |
+| HACKER, SWARM TACTICS | 2 of 2 (100%) | 76 of 85 (89%) | 50 of 97 (52%) | 6 of 9 (67%) | 134 of 193 (69%) |
+| HACKER, GHOST | 1 of 1 (100%) | 87 of 91 (96%) | 83 of 112 (74%) | 21 of 30 (70%) | 192 of 234 (82%) |
+| FIXER, FOREMAN | 5 of 5 (100%) | 9 of 9 (100%) | 6 of 17 (35%) | 1 of 2 (50%) | 21 of 33 (64%) |
+| FIXER, OVERSEER | 4 of 4 (100%) | 6 of 10 (60%) | 7 of 18 (39%) | 0 of 1 (0%) | 17 of 33 (52%) |
+| FIXER, HAGGLER | 5 of 6 (83%) | 6 of 9 (67%) | 0 of 14 (0%) | 0 of 0 | 11 of 29 (38%) |
+
+| netruns won by level (crew and mixed) | GUNNER | SAPPER | HACKER | FIXER |
+| --- | --- | --- | --- | --- |
+| tier 2, level 1 | 0 of 37 (0%) | 12 of 34 (35%) | 14 of 51 (27%) | 7 of 46 (15%) |
+| tier 2, level 2 | 61 of 78 (78%) | 87 of 92 (95%) | 188 of 201 (94%) | 19 of 26 (73%) |
+| tier 2, level 3 and more | 20 of 20 (100%) | 25 of 25 (100%) | 46 of 47 (98%) | 2 of 2 (100%) |
+| tier 3, level 2 | 16 of 61 (26%) | 27 of 76 (36%) | 40 of 88 (45%) | 4 of 32 (13%) |
+| tier 3, level 3 and more | 52 of 73 (71%) | 57 of 103 (55%) | 141 of 201 (70%) | 9 of 17 (53%) |
+
+Tries at the corp HQ won, all three plans: autoclave 13/18, bloom 6/14, helix 9/16, informed 12/14, triage 11/17.
+
+### Every talent alone
+
+**Fights:** 42 each, tier 3 enemies, the class's starter deck and six more cards, seeds 12401 on; the same fights with and without it. Changed turns: turns in which the bot plays something else than it would without the talent, on the same board. **Raids:** 24 each on seeds 12401 on; other corners: corners at which traps sprang that are others than without it. The four last columns are an earlier measurement of 32 raids each (seeds 11301 on): evidence burned more, with the owner at the raided site or locked at a site off their way, `TALENT_REACH` area and own.
+
+| talent | fights won more | health saved | changed turns | card on ATTACK / DEFEND / HEAL / STATUS, % (without) | evidence burned more | other corners | raided, area | raided, own | off, area | off, own |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **DEADSHOT** | +11.9% | +1.6 | 22% | 90 / 3 / 7 / 0 (85 / 10 / 5 / 0) | -4.8 | 32% | -1.7 | -1.8 | -0.5 | -3.7 |
+| **RANGE FINDER** | -4.8% | -0.2 | 21% | 85 / 7 / 8 / 0 (85 / 10 / 5 / 0) | -0.7 | 22% | +0.4 | -0.4 | -0.3 | +0.4 |
+| **VETERAN HANDS** | +11.9% | +1.7 | 14% | 92 / 5 / 4 / 0 (85 / 10 / 5 / 0) | +1.6 | 6% | +0.4 | +0.7 | -0.1 | +0.0 |
+| **CLOSE QUARTERS** | +2.4% | +1.4 | 29% | 53 / 47 / 0 / 0 (92 / 6 / 2 / 0) | -0.3 | 26% | +0.1 | +1.3 | -0.1 | +0.6 |
+| **SHRAPNEL** | +2.4% | +0.2 | 36% | 98 / 2 / 0 / 0 (92 / 6 / 2 / 0) | -0.5 | 43% | +4.1 | +1.9 | +1.1 | +1.5 |
+| **WRECKER** | +2.4% | +1.5 | 34% | 90 / 7 / 3 / 0 (92 / 6 / 2 / 0) | +0.7 | 26% | +0.8 | +1.1 | +0.8 | +1.0 |
+| **STATIC BURST** | +9.5% | +1.6 | 12% | 61 / 0 / 0 / 39 (60 / 0 / 0 / 40) | +0.3 | 25% | -0.1 | +0.7 | +0.7 | +0.7 |
+| **SWARM TACTICS** | +4.8% | +1.0 | 39% | 45 / 0 / 0 / 55 (60 / 0 / 0 / 40) | +1.3 | 32% | +1.2 | +0.9 | +0.6 | +1.8 |
+| **GHOST** | +9.5% | +2.0 | 25% | 73 / 0 / 0 / 27 (60 / 0 / 0 / 40) | -0.3 | 16% | -0.8 | -1.7 | +0.7 | +0.7 |
+| **FOREMAN** | +2.4% | +0.9 | 17% | 88 / 0 / 11 / 1 (87 / 10 / 2 / 1) | +0.3 | 30% | +1.7 | +1.7 | +0.0 | +0.0 |
+| **OVERSEER** | +4.8% | +0.9 | 12% | 71 / 28 / 0 / 1 (87 / 10 / 2 / 1) | +0.0 | 16% | +0.1 | +2.1 | +0.5 | +1.4 |
+| **HAGGLER** | -4.8% | -0.1 | 10% | 78 / 16 / 5 / 2 (87 / 10 / 2 / 1) | -1.2 | 40% | -0.7 | -0.7 | +0.0 | +0.0 |
+| AP ROUNDS | +2.4% | +0.0 | 5% | 84 / 11 / 5 / 0 (85 / 10 / 5 / 0) | -1.4 | 24% | +0.6 | +0.6 | -0.5 | -1.1 |
+| EXECUTIONER | +11.9% | +1.8 | 26% | 88 / 6 / 6 / 0 (85 / 10 / 5 / 0) | +0.0 | 0% | -0.8 | -1.1 | +0.1 | -0.1 |
+| OVERPENETRATION | +33.3% | +6.1 | 44% | 100 / 0 / 0 / 0 (85 / 10 / 5 / 0) | -1.1 | 25% | +0.8 | +2.4 | -0.4 | +0.8 |
+| QUICK DRAW | +4.8% | +1.5 | 4% | 91 / 5 / 4 / 0 (85 / 10 / 5 / 0) | +0.0 | 0% | -4.8 | -2.0 | +0.1 | -3.1 |
+| CHAIN BLAST | +2.4% | +0.6 | 19% | 91 / 4 / 4 / 0 (92 / 6 / 2 / 0) | +0.4 | 10% | -0.1 | -0.3 | +0.0 | -0.7 |
+| AFTERSHOCK | +0.0% | +0.0 | 0% | 92 / 6 / 2 / 0 (92 / 6 / 2 / 0) | -0.5 | 9% | +1.5 | +0.1 | +0.3 | +1.5 |
+| NECROSIS | +0.0% | +0.0 | 0% | 92 / 6 / 2 / 0 (92 / 6 / 2 / 0) | -1.2 | 16% | +1.3 | +0.2 | -0.4 | -1.5 |
+| RESONANCE | +2.4% | +1.7 | 38% | 95 / 5 / 0 / 0 (92 / 6 / 2 / 0) | +0.7 | 6% | -0.5 | +0.1 | +0.1 | +0.3 |
+| OVERRIDE | -4.8% | -1.1 | 33% | 74 / 0 / 0 / 26 (60 / 0 / 0 / 40) | -0.1 | 12% | -0.8 | -1.5 | +0.0 | -1.5 |
+| HANDOFF | +0.0% | +0.0 | 0% | 60 / 0 / 0 / 40 (60 / 0 / 0 / 40) | -0.7 | 9% | -0.1 | +0.8 | +0.6 | +1.9 |
+| BAD WIRING | +0.0% | +0.0 | 0% | 60 / 0 / 0 / 40 (60 / 0 / 0 / 40) | -1.4 | 34% | -0.8 | +1.1 | +0.2 | +1.4 |
+| EXPOSED LINES | +2.4% | +0.6 | 10% | 63 / 0 / 0 / 37 (60 / 0 / 0 / 40) | +5.1 | 30% | +3.8 | +3.1 | +0.7 | +0.6 |
+| FORTIFIER | -2.4% | -0.1 | 1% | 86 / 10 / 3 / 1 (87 / 10 / 2 / 1) | +1.3 | 8% | +1.2 | +0.7 | -0.5 | +0.1 |
+| TRANSFUSION | +7.1% | +0.4 | 24% | 84 / 10 / 2 / 4 (87 / 10 / 2 / 1) | +0.1 | 3% | +1.7 | +0.7 | +0.3 | +0.7 |
+| FIELD REFIT | +0.0% | +0.0 | 0% | 87 / 10 / 2 / 1 (87 / 10 / 2 / 1) | -0.3 | 4% | +1.7 | +0.6 | +0.1 | -1.4 |
+| COUNTERWEIGHT | +0.0% | +0.0 | 3% | 86 / 11 / 2 / 1 (87 / 10 / 2 / 1) | -0.7 | 22% | +2.7 | +2.7 | +0.9 | +0.9 |
+
+- **Area against own:** at the raided site a talent changes the result of 42% of the raids with `area` and 52% with `own` (on average +0.5 and +0.5 evidence). With the owner locked at a site off their way it is 8% and 45%: with `area` a talent of somebody locked elsewhere does next to nothing. It stays `area` as the brief asks; this is a call for the designer.
+- **Under 15% changed turns, after one rework of the numbers and rules of each:** VETERAN HANDS 14%, STATIC BURST 12%, OVERSEER 12%, HAGGLER 10%. REFLECT is played mostly on ATTACK, where its own block goes into the hit with every talent; without that FOREMAN and HAGGLER changed 29% of the turns and lost a third more of the fights.
+- **Five majors do nothing in these fights** because the deck has no card for them (AFTERSHOCK needs DELAY, NECROSIS VIRUS, HANDOFF MARK, BAD WIRING HAYWIRE, FIELD REFIT a type card). OVERPENETRATION is still by far the best major of a street.
+
+### Numbers that changed
+
+| lever | J2.11 | J2.12 | why |
+| --- | --- | --- | --- |
+| `STREET` 2, 3, 4: health | 5, 9, 14 | 8, 16, 19 | changed cards win more fights: with the old numbers a crew won 11 of 24 |
+| `FOE`, bosses, health in % | autoclave 130, bloom 440, triage 10, informed 320, helix 210 | 210, 600, 18, 420, 330 | tries at the corp HQ were won in 17 of 21 |
+| `WAVE.EVIDENCE` | 16, 62, 68, 56 | unchanged | 71 and 60 for the last two were tried on seeds 12201 on: crew 21 of 100, mixed 15 of 60, but a star only 2 of 40 |
+| `worth.json` | twelve families | the four classes, each card and implant measured again (`bal_worth.js`), half of the old number kept | new pools |
+
+### Design calls (J2.12)
+
+1. **The numbers of the changed cards** (`fw_talents.js`, the line above `W_LINES`) were set so that a talent is about as good as the plain card or better: SHRAPNEL 8 and SWARM TACTICS 7 stronger look big, but the first gives up a whole corp turn and the second lets the wedge act. Two stay slightly behind it, by two fights of 42: RANGE FINDER (2 stronger was too much in campaigns) and **HAGGLER**, with 4 and with 5 times alike.
+2. **WRECKER also uses up what your own DEFEND wedges put up,** on ATTACK only. With the corp's block alone 4% of the turns changed.
+3. **STATIC BURST moves on once,** not for ever. **GHOST** is as the plan says: what the wedge does lands on its own side, so a jammed HEAL or DEFEND goes on as it was.
+4. **FOREMAN, HAGGLER on ATTACK** keep the hit with their own block, as the plain card.
+5. **CLOSE QUARTERS (raid)** covers its corner and three more: four, where FOAM otherwise covers its corner and all round it.
+6. **WRECKER (raid)** shuts streets ahead of them, not the corner. **AP ROUNDS (raid)** leaves the corner open and shuts out commanders, because an open corner alone would only make JAM weaker.
+7. **VETERAN HANDS (raid)** can still be sprung early as a plain JAM: a trap that refuses a click would read as broken.
+8. **OVERSEER:** until something has sprung, the copy is the kind it was dealt.
+9. **HAGGLER** no longer pays credits after a raid: that was an old line. **TRANSFUSION (raid)** takes a trap back when you want, not all of them by themselves.
+10. **BAD WIRING:** a line of 2r+3 further corners down the street, r being the reach of BLACKOUT.
+11. **A PIERCE JAM does not undo FLYTRAP:** the combo is settled first.
+12. **The posts screen** shows every talent in full while there are six or fewer; with more only the chosen person's, the others by name with the text on hover, so the list stays on the page.
+13. **MUTE** still switches one half off for a measurement.
+14. **Open: the classes are further apart than wanted.** HACKER 79%, SAPPER 73%, GUNNER 70%, FIXER 54% of all netruns; the wish was about 12 points. Part of it is the bot, which sends level 1 people to tier 2, where they lose most tries. But the FIXER is also behind at level 2 (tier 3: 4 of 32) and HAGGLER won none of 14 at tier 3. No enemy stands out as the cause, and the brief wants balance by enemies only, so the class was left as it is. SHRAPNEL (51%) and HAGGLER (38%) are the weakest talents, GHOST (82%) the best; within a class the talents are up to 26 points apart, on few runs.
+15. **The bot** kept playing after CONTRAINDICATION had ended a fight in the middle of a turn (seed 12555, one campaign of 160 stopped); repaired in `bot.js`. The page always offered the way on.
+16. **Saves of J2.11 and older** are refused with the reason: cards and traps mean something else now.
+
+### Where to see it
+
+- **A changed card:** `index.html?seed=2&jump=raid2`: recruit, repair, take the second netrun, DRIFT runs, first step: JAM with STATIC BURST is in the opening hand.
+- **A changed trap:** number 32, New: LOOSE, first netrun with HEX, *Win this netrun*, SAFEHOUSE on wedge 4, FUSE takes SHRAPNEL (second choice); ROOK, VOLT and WIRE win the next three the same way (HEX takes the levels between); then face the raid at PEPPER MARKET with FUSE on guard. A CAR FIRE laid there goes off three steps late and burns twice as much. With ROOK and GHOST (third choice) in place of FUSE, a JAM there sends whoever it catches down the street you chose.
 
 ## What J2.10 changed: no free shields, every bit of evidence counts
 
@@ -249,7 +434,7 @@ The 31 points of `docs/design/raid_breach/BRIEF_JOINED2_FIXES2.md`. No rule, car
 
 **New names.** Fight card TRIAGE: FIRST AID. BLACKOUT: BROWNOUT. Implants BLOOD BANK: RED RESERVE, CAPACITOR: STORAGE COIL, OVERSEER: CARETAKER, HOLLOW POINT: FINISHER. Minor talents SPIKE: BARBS, FUSE: SLOW MATCH, RELAY: HEAD START. Raid cards SPIKE: ROAD SPIKES, GHOST: FALSE ALARM, OVERCLOCK: ACCELERANT, REWIRE: REROUTE. Combo WILDFIRE: FLASHOVER. Older chapters and tables use the old names.
 
-## Talents in both halves (J2.7)
+## Talents in both halves (J2.7; the lines of signatures and majors are replaced by J2.12, those of minors stand)
 
 **A level given to somebody helps the raid they are posted at as much as the netruns they run.** Every signature, every major and every minor now does something in both places; the choice of a level shows the two effects side by side, "On the street" and "In a raid".
 
@@ -569,6 +754,9 @@ Whole campaigns with the bosses as strong as they are now: chapter Balance.
 | `check_foes.js`, `goldens_new.json` | the tests of the new enemies and 80 recorded fights with them; `node check_foes.js record` writes them again after a wanted change |
 | `check_bosses.js`, `goldens_boss.json` | the tests of the bosses: every phase, every ability on and off, forecast equal to result, the cases of the calls below, 32 recorded fights; `node check_bosses.js record` |
 | `bal_talents.js` | every talent alone: `raids` (its owner at the raided site), `fights` (tier 3 enemies), the same ones with and without it (J2.7). `MUTE` in `growth.js` switches one half off for a measurement |
+| `fw_talents.js` | the twelve talents of level 2 on the street and the majors of J2.12: their rules, and their numbers (`PERKS[...].n`). `make_net.js` puts it into `fw.js` |
+| `check_talents.js`, `check_traps.js` | the tests of J2.12: every changed card on all four types of wedge, on yours and on the corp's, forecast equal to result; every changed trap in the area of its owner, outside it and with `TALENT_REACH` own |
+| `bal_worth.js` | measures every card and implant for `worth.json`; `write rows.json --old 0.5` writes it |
 | `check_crew.js` | the tests of J2.6: the lock (A1 to A6), the pull-out (B1 to B3), help by level (C1 to C4), old saves |
 | `check_ground.js` | the tests of J2.9: what a lost wedge costs in every way there is (`ground`), who rests over a street, a replay and a save (`rest`), the stop at the HQ in all three cases, the raid named there and a talent given there (`halt`) |
 | `check_bits.js` | the tests of J2.10: fights begin without shields and each source of one works from 0, forecast equal to result (`shields`); the cost never rises when more burns, meets the old marks, and the bar, the result, the stop at the HQ, the line after a lost try and the node API give the same number (`bits`) |

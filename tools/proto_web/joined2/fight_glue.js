@@ -49,6 +49,7 @@ const WORDS=[
   [/^new/,"new","just changed sides: acts from the next turn on"],[/^arming/,"arming","sits out now, counts double next turn"],[/^zz/,"zz","skips this turn"],[/^·/,"·","does nothing without a status card"],[/^mirror/,"mirror","sends a status put on it back"],
   [/^QUIET$/,"QUIET","the corp wedge at this needle does nothing this turn: the enemy's rule keeps it still"],[/^JAMMED$/,"JAMMED","the corp wedge at this needle skips this turn"],
   [/^▮\d+$/,"▮3","block: takes that much damage first"],[/^V\d+$/,"V2","VIRUS: that much damage each turn, then one less"],[/^J\d+$/,"J1","JAM: skips that many actions, then acts again; a corp wedge acts once a turn, twice under a needle"],[/^M\d+$/,"M2","MARK: hits on it +2, one mark a hit"],[/^W\d+$/,"W2","WEAKENED: its next actions are 1 smaller"],[/^T\d+$/,"T2","TOXIN: its next heals are damage"],[/^E\d+$/,"E2","EXPOSED: takes +1 from everything"],[/^C\d+$/,"C2","CORRODE: gains no block"],[/^TH\d+$/,"TH1","THORNS: a wedge that hits it takes that much"],[/^HY\d+$/,"HY1","HAYWIRE: its next action lands on both neighbors, either side"],
+  [/^J\d+◈$/,"J1◈",()=>"JAM of your changed card: "+(FW.CHANGED[env.talent&&env.talent()]||{say:"see the card"}).say],[/^\+\d+◈$/,"+2◈","stored: its next action is that much stronger"],[/^ST◈$/,"ST◈","what its block stops is stored for its next action"],[/^HL◈$/,"HL◈","it heals for what its block stops"],[/^1st$/,"1st","acts once before you play next turn"],
   [/^no[A-Z]$/,"noV noJ","cannot get that status this turn: V VIRUS, J JAM, M MARK, W WEAKENED, T TOXIN, E EXPOSED, C CORRODE"],
   [/^RFL$/,"RFL","REFLECT: its defense hits back"],[/^DRN$/,"DRN","DRAIN: the action goes to the other side; from a HEAL it is damage that block does not stop"],[/^CTR$/,"CTR","COUNTER: a wedge that hits it is jammed"],[/^MIR$/,"MIR","sends a status put on it back"],
   [/^MED$/,"MED","acts as a HEAL this turn"],[/^TUR$/,"TUR","acts as an ATTACK this turn"],[/^SIG$/,"SIG","acts as a STATUS this turn"],[/^(SD|WAL)$/,"","acts as a DEFEND this turn"],
@@ -63,7 +64,7 @@ const MARKS=[[/^WAKES IN/,"it sleeps until then and does nothing"],[/^ASLEEP$/,"
 function wordsOn(V,svg){const E=FW.ENEMIES[V.eid],seen=new Set(),l=[],not=[],T=[...svg.matchAll(/<text[^>]*>(.*?)<\/text>/g)].map(m=>m[1].replace(/<[^>]*>/g,"").trim()),own=new Set((V.outcome?[]:(FW.look(V)||{marks:[]}).marks).map(m=>m[1]));
   const PLAIN=[/^[\dQWERTYUIOP[\]]$/,/^1[0-2]$/,/^\d+( ›(\d+|⇄⇄?))?$/,/^\+?\d+$/,/^♥/,/^\d+ : \d+/,/ · TURN \d+$/,/^THREAT$/,/^×2( \+[A-Z0-9-]+)?( · \d+ dmg)?$/,/^(WHEEL TAKEN|NO WEDGE LEFT|HEALTH 0)$/];
   for(const t of T){let hit=false;if(own.has(t)){for(const [r,s] of MARKS)if(r.test(t)){hit=true;if(!seen.has(s)){seen.add(s);l.push([t,s])}break}if(hit)continue}
-    for(const q of WORDS)if(q[0].test(t)&&(!q[3]||q[3](V))){hit=true;if(!seen.has(q[2])){seen.add(q[2]);l.push([q[1]||t,q[2]])}}
+    for(const q of WORDS)if(q[0].test(t)&&(!q[3]||q[3](V))){hit=true;const say=typeof q[2]==="function"?q[2]():q[2];if(!seen.has(say)){seen.add(say);l.push([q[1]||t,say])}}
     if(!hit&&t&&t!==E.nm&&!PLAIN.some(r=>r.test(t))&&!/^\+?\d+ [×+]/.test(t))not.push(t)}
   return{l,not}}
 /** The part of the legend that goes with the wheel as it stands. */

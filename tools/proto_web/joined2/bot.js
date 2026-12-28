@@ -10,13 +10,14 @@
      */
     const cpSt = q => ({ VIRUS: q.VIRUS, JAM: q.JAM, MARK: q.MARK, HAYWIRE: q.HAYWIRE, WEAKENED: q.WEAKENED, TOXIN: q.TOXIN, EXPOSED: q.EXPOSED, CORRODE: q.CORRODE, THORNS: q.THORNS });
     const few = q => { for (const k in q) return Object.assign({}, q); return {}; };
-    const cpW = w => ({ o: w.o, t: w.t, hp: w.hp, max: w.max, blk: w.blk, kb: w.kb, st: cpSt(w.st), res: few(w.res), b: w.b.length ? w.b.slice() : [], fl: w.fl, rf: w.rf, cm: w.cm, mir: w.mir, hw: w.hw, sto: w.sto.length ? w.sto.slice() : [], core: w.core, sd: w.sd, fu: w.fu, dr: w.dr, sr: w.sr, sl: w.sl, ch: w.ch });
+    const cpW = w => { const c = cpW0(w); if (w.jm !== undefined) c.jm = w.jm; if (w.fs !== undefined) c.fs = w.fs; if (w.ft !== undefined) c.ft = w.ft; if (w.cw !== undefined) c.cw = w.cw; return c; };
+    const cpW0 = w => ({ o: w.o, t: w.t, hp: w.hp, max: w.max, blk: w.blk, kb: w.kb, st: cpSt(w.st), res: few(w.res), b: w.b.length ? w.b.slice() : [], fl: w.fl, rf: w.rf, cm: w.cm, mir: w.mir, hw: w.hw, sto: w.sto.length ? w.sto.slice() : [], core: w.core, sd: w.sd, fu: w.fu, dr: w.dr, sr: w.sr, sl: w.sl, ch: w.ch });
     const cpBz = z => z && { ph: z.ph, p3: z.p3, cur: z.cur, out: z.out.slice(), off: Object.assign({}, z.off) };
     /** The state of an enemy's rule: numbers, and lists of numbers or of short lists. */
     const cpX = x => { if (!x) return null; const c = {}; for (const k in x) { const v = x[k]; c[k] = Array.isArray(v) ? v.length && Array.isArray(v[0]) ? v.map(q => q.slice()) : v.slice() : v; } return c; };
     function cp(s) {
       const w = new Array(s.w.length); for (let i = 0; i < w.length; i++) w[i] = cpW(s.w[i]);
-      return { eid: s.eid, fam: s.fam, seed: s.seed, rng: s.rng, turn: s.turn, rot: s.rot, en: s.en, enr: s.enr, outcome: s.outcome, w, hand: s.hand.slice(), draw: s.draw.slice(), discard: s.discard.slice(), pw: few(s.pw), late: [], q: [], done: {}, spoil: s.spoil, kl: s.kl, belt: s.belt, bonus: s.bonus, reveal: s.reveal, show: s.show, rec: s.rec, anchor: s.anchor, lite: true, mode: s.mode, integ: s.integ, ib: s.ib, down: s.down, life: s.life, fuI: {}, pk: s.pk, tk: few(s.tk), fk: few(s.fk), cred: s.cred, disc: s.disc, sn: s.sn, chb: s.chb, ens: s.ens, gd: s.gd, gi: s.gi, as: few(s.as), bz: cpBz(s.bz), x: cpX(s.x), dmg: s.dmg, hlp: s.hlp, toll: s.toll, predT: s.predT };
+      return { eid: s.eid, fam: s.fam, seed: s.seed, rng: s.rng, turn: s.turn, rot: s.rot, en: s.en, enr: s.enr, outcome: s.outcome, w, hand: s.hand.slice(), draw: s.draw.slice(), discard: s.discard.slice(), pw: few(s.pw), late: [], q: [], done: {}, spoil: s.spoil, kl: s.kl, belt: s.belt, bonus: s.bonus, reveal: s.reveal, show: s.show, rec: s.rec, anchor: s.anchor, lite: true, mode: s.mode, integ: s.integ, ib: s.ib, down: s.down, life: s.life, fuI: {}, pk: s.pk, tk: few(s.tk), fk: few(s.fk), cred: s.cred, disc: s.disc, sn: s.sn, chb: s.chb, ens: s.ens, gd: s.gd, gi: s.gi, as: few(s.as), bz: cpBz(s.bz), x: cpX(s.x), dmg: s.dmg, hlp: s.hlp, toll: s.toll, ...(s.tl ? { tl: s.tl } : null), predT: s.predT };
     }
     const rngOf = seed => ({ rng: seed | 0 });
     /** The fight as a player knows it: the draw pile in an order of the bot's own. */
@@ -71,7 +72,7 @@
       }
       ends.sort((a, b) => b.v - a.v); let best = null, top = -1e9; for (const e of ends.slice(0, tips * 2)) { const v = deep(e.q, e.s, from) + bonus(base, e.s, hold); if (v > top) { top = v; best = e; } } return best.drew ? best.l.slice(0, best.drew) : best.l.concat('end');
     }
-    const keyOf = s => s.rot + '|' + s.en + '|' + s.hand.slice().sort().join() + '|' + Object.keys(s.pw).join() + '|' + s.w.map(w => w.o + w.hp + w.t[0] + w.blk + w.b.slice().sort().join('.') + (w.sd || '') + (w.hw ? 'h' : '') + (w.ch || '') + Object.values(w.st).join('')).join('/') + Object.values(s.as).join('') + (s.x ? JSON.stringify(s.x) + (s.tk.plays || 0) : '');
+    const keyOf = s => s.rot + '|' + s.en + '|' + s.hand.slice().sort().join() + '|' + Object.keys(s.pw).join() + '|' + s.w.map(w => w.o + w.hp + w.t[0] + w.blk + w.b.slice().sort().join('.') + (w.sd || '') + (w.hw ? 'h' : '') + (w.ch || '') + (w.jm || w.fs || w.ft || w.cw ? '~' + w.jm + w.fs + w.ft + w.cw : '') + Object.values(w.st).join('')).join('/') + Object.values(s.as).join('') + (s.x ? JSON.stringify(s.x) + (s.tk.plays || 0) : '');
 
     /** Plays a fight alone (for measurements): bot 'simple' or 'strong'; note(id, fight) before every move. Returns the fight. */
     function duel(q, bot, stop, note) { /* q.offer: 'never' or 'always' takes what a boss offers; else as the bot thinks best */ let s = FW.newFight(q.eid, q.seed, q.fam, q.deck, q.opt), g = 0; s.lite = true; while (!s.outcome && g++ < 4000 && s.turn <= (stop || 60)) { if (q.offer === 'never' && s.x && s.x.open) s.x.open = 0; const l = q.offer === 'always' && FW.canDeal(s) ? ['deal'] : bot === 'strong' ? plan(s) : [simpleMove(s)]; for (const id of l) { if (note) note(id, s); if (id === 'end') FW.endTurn(s); else if (id === 'deal') FW.deal(s); else { const [a, b] = id.split(':'); if (a === 'continue') break; const [h, i] = b.split('@'); if (a === 'assist') FW.assist(s, h, +i); else FW.play(s, +h, i === undefined ? -1 : +i); } } } return s; }
@@ -108,7 +109,7 @@
     /** The bot's next moves for the street C, by name. */
     const next = (C, which) => which === 'simple' ? simple(C) : strong(C);
     /** Plays the street of C to its end; move: how a move is made (the joined game notes it), else straight to the rules. */
-    function street(C, which, move) { let g = 0; while (C.run) { if (g++ > 5000 || C.S && C.S.turn > 80) { const l = C.screen === 'fight' ? 'end' : 'abandon'; if (g > 9000) throw new Error('the street does not end'); (move || (id => N.move(C, id)))(l); continue; } for (const id of next(C, which)) { const no = move ? move(id) : N.move(C, id); if (no) throw new Error('the bot\'s move ' + id + ' is refused: ' + no); if (!C.run) break; } } }
+    function street(C, which, move) { let g = 0; while (C.run) { if (g++ > 5000 || C.S && C.S.turn > 80) { const l = C.screen === 'fight' ? 'end' : 'abandon'; if (g > 9000) throw new Error('the street does not end'); (move || (id => N.move(C, id)))(l); continue; } for (const id of next(C, which)) { const no = move ? move(id) : N.move(C, id); if (no) throw new Error('the bot\'s move ' + id + ' is refused: ' + no); if (!C.run || id !== 'continue' && C.screen === 'fight' && C.S.outcome) break; /* a play can end a fight before the turn does (CONTRAINDICATION) */ } } }
     return { W, T, NEED, holds, plan, simpleMove, duel, value, masked, cp, next, street, worth };
   }
   if (typeof module === 'object' && module.exports) module.exports = bots; else root.Bots = bots;
