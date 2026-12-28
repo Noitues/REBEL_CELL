@@ -21932,3 +21932,11 @@ Plan and brief updated: `CAMPAIGN_GROWTH_PLAN.md` sections 3 to 5, `BRIEF_JOINED
   nothing burned, 45 at 66%, 30 at 75%, 15 at 83%, 6 at 92%, 0 at all for the Heat 75 raid. Full costs stay 10/30/60/100. Upgrades and kept
   plays stay at the marks they have.)
 - Build J2.10: docs/design/raid_breach/BRIEF_JOINED2_J210.md, then one balance pass, target 20 to 30%.
+
+### 2026-12-27 J2.10 results (joined campaign, tools/proto_web/joined2)
+- Built as ruled: a fight begins with no shields (cards, implants and talents that give one stay); every bit of evidence burned lowers what a raid costs the HQ (straight line between the old marks; upgrades and kept plays stay at the marks). README calls 93-99.
+- Rebalanced on the enemies only: street enemies T1/T2/T3/T4 health 1/5/9/14 (was 2/5/10/15); boss extra health AUTOCLAVE 130, THE BLOOM 440, HELIX 210, INFORMED CONSENT 320, TRIAGE 10 (was 155/560/250/380/38). Raids, helpers and damage unchanged.
+- Measured on fresh seeds, quick raid bot: crew plan 29/100, mixed 22/60 (37%), star 10/60 (17%); together 61/220 (28%). Target 20-30%: met on average, the mixed plan is above it. Harder settings tried gave 16-18% for crew and mixed, so it was left here (call, designer may overrule).
+- Lost fights that end at health 0: 64% (was 29% on the same measure). Won fights that cost health: 14% (was 6%). Netruns lost: T1 3%, T2 26%, T3 50%.
+- Raids became milder, a consequence of the ruling: average HQ loss at Heat 25/50/75/100 is 1/19/36/60% (was 1/22/47/82%).
+- Open: LAST LINE does nothing without another source of shields; RECLAIM's text says "restores" a shield though none was there. TRIAGE has hardly any extra health left to take away.
