@@ -27,11 +27,11 @@ The brief is `docs/design/raid_breach/BRIEF_JOINED2_J210.md`. Saves of older bui
 | LIFELINE (card) | gives 1 | works; the bots are better off without the card in most decks (a card that does nothing else this turn) |
 | ECHO CHAMBER after LIFELINE | gives 1 more | works |
 | BALLAST (implant) | the fight begins with 1 | works, worth more than before: it is the only sure one |
-| RECLAIM (implant) | 1 for taking a lost wedge back, once a fight | works; its text says "back", though none was there before |
-| LAST LINE (implant) | acts when the last ▮ is used up | **does nothing alone,** only with LIFELINE, BALLAST or RECLAIM |
+| RECLAIM (implant) | 1 for taking a lost wedge back, once a fight | works; its text no longer says "back" |
+| LAST LINE (implant) | the fight begins with 1 more (J2.11, designer 2026-12-27; `LAST_LINE`), and when the last ▮ is used up every wedge of yours gains 2 block | works alone |
 | HAIR TRIGGER, TWINSOUL (first loss counts twice) | - | the first lost wedge costs 4 health at once; a ▮ takes half of it |
 
-None of them was changed.
+J2.11 changed LAST LINE and the text of RECLAIM. Saves of J2.10 are refused.
 
 **Every bit of evidence burned saves HQ health** (`RAID_COST`). The full cost is as it was: 10, 30, 60 and 100% by raid. Between the marks of the EVIDENCE bar the cost now runs in a straight line, where it had steps. It is a whole percent, never less than 1 while any evidence is left, and on each mark what it was before.
 
@@ -997,6 +997,6 @@ J2.10, no free shields, every bit counts:
 94. **The bar no longer writes a cost on every zone,** only the one that counts now, or the one pointed at. The zones keep what they bring.
 95. **Who stays behind is asked also when it only lowers the cost,** not just when it reaches the next mark: it saves health now.
 96. **The node API gives each zone's cost as a range,** and `wouldCost` for the evidence left now.
-97. **RECLAIM's text and LAST LINE alone** are left as they are, see the table above.
+97. **LAST LINE** (J2.11) gives a shield in every fight and keeps its block; the bots count it as 5, one more than BALLAST (set by hand, not measured).
 98. **The bots value a ▮** as half a lost wedge while the fight goes on, and the four shield items were measured again from 0 (`worth.json`). The raid bot already burned what it could to the end of every raid; now each bit pays.
 99. **Bosses lost health only.** TRIAGE has hardly any extra health left (10%): its attacks are what makes it hard, and they were not to be touched.

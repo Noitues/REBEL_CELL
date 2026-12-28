@@ -21940,3 +21940,8 @@ Plan and brief updated: `CAMPAIGN_GROWTH_PLAN.md` sections 3 to 5, `BRIEF_JOINED
 - Lost fights that end at health 0: 64% (was 29% on the same measure). Won fights that cost health: 14% (was 6%). Netruns lost: T1 3%, T2 26%, T3 50%.
 - Raids became milder, a consequence of the ruling: average HQ loss at Heat 25/50/75/100 is 1/19/36/60% (was 1/22/47/82%).
 - Open: LAST LINE does nothing without another source of shields; RECLAIM's text says "restores" a shield though none was there. TRIAGE has hardly any extra health left to take away.
+
+### 2026-12-27 J2.11: LAST LINE gives a shield; milder raids kept
+- Designer: "A" (keep the milder raids of J2.10 and play first). "Also rework last line to give you a free shield each combat." "No campaigns are active. Do not worry about invalidating those if they exist."
+- Built: LAST LINE begins every fight with one shield (lever `LAST_LINE` 1). Call (designer may overrule): it also keeps its old effect, 2 block on every wedge of yours when the last shield goes. That makes it better than BALLAST (one shield only); it is the rarer of the two.
+- RECLAIM's text no longer says "back". Saves of J2.10 are refused. The bots' value for LAST LINE is set by hand (5, BALLAST 4), not measured; no new balance run for one implant.
