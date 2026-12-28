@@ -36,6 +36,11 @@
     // ---- ground lost hurts (J2.9) ----
     /** Health every wedge costs that the corp takes from the runner, in whatever way: broken, claimed, revived, billed. 0 = the old rule: 1 for a wedge that is broken, nothing for one an enemy's rule turns over. */
     WEDGE_COST: 2,
+    /** Shields (▮) everybody begins a fight with, before implants; each takes one lost wedge (J2.10: none, they are earned). */
+    SHIELDS: 0,
+    // ---- every bit of evidence counts (J2.10) ----
+    /** Percent of a raid's full cost with nothing burned, at each mark of the evidence bar (66, 75, 83, 92% burned) and with all of it burned: a straight line between them. null = the old rule: a jump at every mark. */
+    RAID_COST: [100, 75, 50, 25, 10, 0],
     // ---- the HQ between raids ----
     /** [price, more each time]; health one repair gives; health of the HQ behind each wedge of /root. */
     REPAIR: [15, 6], RECRUITING: [40, 25], HEAL: 5, WEDGES: 5, STICKERS: 3,
@@ -46,11 +51,11 @@
      * By tier of a netrun, 4 is the corp HQ. health: more health for every corp wedge; damage: more damage for every attack of the enemy; energy: more energy for you in the first turn of each fight; faster: turns the enemy speeds up earlier;
      * start: share of their health somebody starts the street with; heal: more health from everything that heals on the way; elite: the chance of an elite, in percent, null = as the street has it.
      */
-    STREET: { 1: { health: 2, damage: -1, energy: 1, faster: 0, start: 1, heal: 0, elite: null }, 2: { health: 5, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 3: { health: 10, damage: 1, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 4: { health: 15, damage: 1, energy: 0, faster: 0, start: 1, heal: 0, elite: null } },
+    STREET: { 1: { health: 1, damage: -1, energy: 1, faster: 0, start: 1, heal: 0, elite: null }, 2: { health: 5, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 3: { health: 9, damage: 1, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 4: { health: 14, damage: 1, energy: 0, faster: 0, start: 1, heal: 0, elite: null } },
     /** The boss of the corp HQ, all five alike: percent more health for everything of it, damage: more for each of its hits and for what its rule does. The numbers of tier 4 above are for the street before it only. */
     BOSS: { health: 0, damage: 1 },
     /** Single enemies, on top of the two above: {enemy: {health, damage, faster}}; for a boss health is percent, as above. */
-    FOE: { autoclave: { health: 155, damage: 3 }, bloom: { health: 560, damage: 0 }, triage: { health: 38, damage: 1, hit: 11, rush: 4, mass: 4 }, informed: { health: 380, damage: 0 }, helix: { health: 250, damage: 0 }, nerve: { health: -2 }, transfusion: { health: -2, damage: -1 }, graft: { health: -2, damage: -1 }, pill: { health: -2 } },
+    FOE: { autoclave: { health: 130, damage: 3 }, bloom: { health: 440, damage: 0 }, triage: { health: 10, damage: 1, hit: 11, rush: 4, mass: 4 }, informed: { health: 320, damage: 0 }, helix: { health: 210, damage: 0 }, nerve: { health: -2 }, transfusion: { health: -2, damage: -1 }, graft: { health: -2, damage: -1 }, pill: { health: -2 } },
     /** By kind of raid, first to last: troopers more in every group, trucks and bikes more, evidence more. PRICE: on everything credits buy, on the street and at the HQ. */
     WAVE: { TROOPERS: [0, 2, 3, 2], SPECIALS: [0, 2, 2, 2], EVIDENCE: [16, 62, 68, 56] }, PRICE: 1
   };
@@ -62,7 +67,7 @@
   /** Every balance lever at rest: the raids are then those of Slow Burn 13 and the fights those of the four-wedge page. For G.set in the tests. */
   G.TRIAGE = { hit: 5, trickle: 1, rush: 3, mass: 2 }; // TRIAGE with the levers at rest: what one TURN AWAY takes, patients a turn in phase 1, in a wave of phase 2, a turn in phase 3 (FOE.triage has the ones in play)
   const FLAT = v => [v, v, v, v, v];
-  G.NEUTRAL = { HELP: { GUNNER: FLAT(4), SAPPER: FLAT(6), HACKER: FLAT(2), FIXER: FLAT(4), TIMES: FLAT(1), REST: FLAT(0), WIDE: {} }, WEDGE_COST: 0, STREET: { 1: PLAIN, 2: PLAIN, 3: PLAIN, 4: PLAIN }, BOSS: { health: 0, damage: 0 }, FOE: {}, WAVE: { TROOPERS: [0, 0, 0, 0], SPECIALS: [0, 0, 0, 0], EVIDENCE: [0, 0, 0, 0] }, PRICE: 1 };
+  G.NEUTRAL = { HELP: { GUNNER: FLAT(4), SAPPER: FLAT(6), HACKER: FLAT(2), FIXER: FLAT(4), TIMES: FLAT(1), REST: FLAT(0), WIDE: {} }, WEDGE_COST: 0, SHIELDS: 2, RAID_COST: null, STREET: { 1: PLAIN, 2: PLAIN, 3: PLAIN, 4: PLAIN }, BOSS: { health: 0, damage: 0 }, FOE: {}, WAVE: { TROOPERS: [0, 0, 0, 0], SPECIALS: [0, 0, 0, 0], EVIDENCE: [0, 0, 0, 0] }, PRICE: 1 };
   const L = G.LINE, steps = n => n + (n === 1 ? ' step' : ' steps'), blocks = n => n + (n === 1 ? ' block' : ' blocks');
   /** The signatures and majors in a raid. at: 'area' (only where its owner is posted, and in the DMZ beside it) or 'cell' (everywhere, as long as its owner is in the crew). gift: an extra piece that goes only there. */
   G.LINES_OF = {

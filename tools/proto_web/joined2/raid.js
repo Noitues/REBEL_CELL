@@ -856,20 +856,25 @@
   const bandsOf = s => LEVERS.BANDS.map(b => Math.floor(s.start * (1 - b) + 1e-6));
   /** The band this much left falls in: 0 under 66% burned, 1 to 4, 5 all burned. */
   const bandOf = (s, left) => left <= 0 ? 5 : bandsOf(s).reduce((k, most, i) => left <= most ? i + 1 : k, 0);
-  /** The health a raid costs in a band: a share of the full loss at this Heat, never nothing where it costs something. */
-  const costOf = (raid, band) => LEVERS.PART[band] ? Math.max(1, Math.round(LEVERS.FULL[raid] * LEVERS.PART[band])) : 0;
+  /** The health a raid costs in a band by the old rule (GROW.RAID_COST null): a share of the full loss at this Heat, never nothing where it costs something. */
+  const stepCost = (raid, band) => LEVERS.PART[band] ? Math.max(1, Math.round(LEVERS.FULL[raid] * LEVERS.PART[band])) : 0;
+  /** The health the HQ loses with this much left (J2.10): a straight line between the marks of the bar, whole percent, at least 1 while anything is left. The one place a cost comes from. */
+  function costOf(s, left) {
+    const P = GROW.RAID_COST; if (left <= 0) return 0; if (!P) return stepCost(s.raid, bandOf(s, left)); const at = [s.start].concat(bandsOf(s), 0), n = Math.min(left, s.start); let i = 0; while (i < at.length - 2 && n <= at[i + 1]) i++;
+    const wide = at[i] - at[i + 1], part = P[i + 1] + (wide > 0 ? (P[i] - P[i + 1]) * (n - at[i + 1]) / wide : 0); return Math.max(1, Math.round(LEVERS.FULL[s.raid] * part / 100));
+  }
   /**
    * What happens if this much is left: {band, cost: health in percent; up: upgrades paid; leaves: lasting works you may build after it; back: health back; drop: upgrades lost; gone: the one who holds the site is lost}.
-   * One number for the health and one thing more at most. The loss is the same in a NORMAL and a HARD raid. After the last raid there is no upgrade to win or lose.
+   * The health goes by every bit that is left (costOf), the rest by the band. One number for the health and one thing more at most. The loss is the same in a NORMAL and a HARD raid. After the last raid there is no upgrade to win or lose.
    */
   function fate(s, left) {
     const band = bandOf(s, left), last = s.raid >= LEVERS.RAIDS - 1, up = band === 5 ? s.hard ? 2 : 1 : band === 4 && s.hard ? 1 : 0;
-    return { band, cost: costOf(s.raid, band), up: last ? 0 : up, leaves: last ? 0 : s.hard && band === 5 ? 2 : 1, back: s.hard && band === 5 ? LEVERS.CLEAN_BACK : 0, drop: band === 1 && s.hard && !last && s.power.length ? 1 : 0, gone: band === 0 && s.hard && (!!s.who || (!s.goals || s.phase === 'crew') && s.crew.some(q => s.locks[q.sign] === undefined)) };
+    return { band, cost: costOf(s, left), up: last ? 0 : up, leaves: last ? 0 : s.hard && band === 5 ? 2 : 1, back: s.hard && band === 5 ? LEVERS.CLEAN_BACK : 0, drop: band === 1 && s.hard && !last && s.power.length ? 1 : 0, gone: band === 0 && s.hard && (!!s.who || (!s.goals || s.phase === 'crew') && s.crew.some(q => s.locks[q.sign] === undefined)) };
   }
-  /** The evidence bar, from nothing left to everything: [{from, to: how much is left, share: burned, cost, say: what else}], the first for all burned. */
+  /** The evidence bar, from nothing left to everything: [{from, to: how much is left, share: burned, cost: with the most of it left, least: with the least, say: what else}], the first for all burned. */
   function zones(s) {
     const ups = n => '+' + n + (n === 1 ? ' UPGRADE' : ' UPGRADES'), most = [0].concat(bandsOf(s).reverse(), s.start);
-    return [{ from: 0, to: 0, share: 1 }].concat(most.slice(1).map((to, i) => ({ from: most[i], to, share: i < 4 ? LEVERS.BANDS[3 - i] : 0 }))).map(z => { const f = fate(s, z.to); return Object.assign(z, { cost: f.cost, band: f.band, say: [f.up ? ups(f.up) : '', f.leaves > 1 ? '+1 LASTING WORK' : '', f.back ? '+' + f.back + '% HEALTH' : '', f.drop ? 'UPGRADE LOST' : '', f.gone ? (s.who || 'HOLDER') + ' LOST' : ''].filter(x => x).join(', ') }); });
+    return [{ from: 0, to: 0, share: 1 }].concat(most.slice(1).map((to, i) => ({ from: most[i], to, share: i < 4 ? LEVERS.BANDS[3 - i] : 0 }))).map(z => { const f = fate(s, z.to); return Object.assign(z, { cost: f.cost, least: costOf(s, Math.min(z.to, z.from + 1)), band: f.band, say: [f.up ? ups(f.up) : '', f.leaves > 1 ? '+1 LASTING WORK' : '', f.back ? '+' + f.back + '% HEALTH' : '', f.drop ? 'UPGRADE LOST' : '', f.gone ? (s.who || 'HOLDER') + ' LOST' : ''].filter(x => x).join(', ') }); });
   }
   const save = s => { s.undo.push({ own: s.own, bag: s.bag, bricks: s.bricks, brickAt: s.brickAt, giftAt: s.giftAt, blocks: s.blocks, traps: s.traps, stock: Object.assign({}, s.stock), kit: Object.assign({}, s.kit), placed: Object.assign({}, s.placed), outside: s.outside, radio: s.radio, gifts: s.gifts, gates: s.gates, twin: s.twin, wires: s.wires }); };
   function undo(s) { const u = s.phase === 'plan' && s.undo.pop(); if (!u) return 'Nothing to take back.'; Object.assign(s, u); return ''; }
@@ -1232,7 +1237,7 @@
   /** STAY BEHIND: what leaving now and what staying would come to, {leave, stay}: each {left, and what fate says}. */
   const choice = s => { const left = Math.max(0, s.ev - stayBurns(s)); return { leave: Object.assign({ left: s.ev }, fate(s, s.ev)), stay: Object.assign({ left }, fate(s, left), STAYED) }; };
   /** Whether there is anything to ask: in the first raids when the operative would get out, staying changes what is lost, and in the last raid whenever something is left. */
-  function mayStay(s) { if (!s.who || s.ev <= 0) return false; const c = choice(s); if (s.goals) return true; if (s.raid >= LEVERS.RAIDS - 1) return s.hq <= c.leave.cost && s.hq > c.stay.cost; if (c.leave.gone || c.stay.band === c.leave.band) return false; return true; }
+  function mayStay(s) { if (!s.who || s.ev <= 0) return false; const c = choice(s); if (s.goals) return true; if (s.raid >= LEVERS.RAIDS - 1) return s.hq <= c.leave.cost && s.hq > c.stay.cost; if (c.leave.gone || c.stay.band === c.leave.band && c.stay.cost === c.leave.cost) return false; return true; }
   /** The answer when they stand at the site: yes burns more at once and loses the operative for good. At a place of the last raid that has fallen the raid goes on after it; what that brings is in s.late. */
   function stay(s, yes) {
     if (s.phase !== 'stay') return 'Not now.'; if (s.asks.length) {
@@ -1661,7 +1666,7 @@
   const blocksHeld = c => { const w = G.worldOf(c.seed); return [w.home].concat(c.held).reduce((n, d) => n + w.districts[d].size, 0); }, siteKind = (c, d) => G.worldOf(c.seed).districts[d].kind;
   /**
    * Takes the finished raid into the campaign. The site is lost with everything that stands there, your works too, and with it what it brought; burned clean, its blocks are contested ground (the DMZ), otherwise the corp's. What stands on ground you keep is there next time.
-   * What is left decides the rest, by the steps on the evidence bar (fate). Health 0 ends the campaign; so does living through Heat 100: then one netrun is left to win it.
+   * What is left decides the rest, by the evidence bar (fate). Health 0 ends the campaign; so does living through Heat 100: then one netrun is left to win it.
    */
   function closeRaid(c) {
     const s = c.s, f = s && s.result; if (c.phase !== 'raid' || !s || s.phase !== 'done') return 'Not now.'; const m = mapOf(s), t = s.streets.target; c.hq = Math.max(0, c.hq - f.cost); if (c.hq > 0) c.hq = Math.min(LEVERS.HQ, c.hq + f.back); c.held = c.held.filter(d => d !== t); c.hit = c.hit.concat(t); const goes = s.goals ? s.goals.filter(g => g.fell).map(g => g.d) : []; if (c.shape) { const lost = (s.goals ? goes : [t]).filter(d => d !== G.worldOf(c.seed).home); c.held = c.held.filter(d => !lost.includes(d)); if (f.clean || c.shape.scorch) c.open = c.open.concat(lost.filter(d => !c.open.includes(d))); c.hit = c.hit.concat(goes); } else if (f.clean) c.open = c.open.concat(t);

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Checks of the joined campaign J2.9: node check.js [part ...]. The parts run side by side, at most 4 processes. All but those in TUNED run with every balance lever at rest: rules and goldens do not move with the balance.
+// Checks of the joined campaign J2.10: node check.js [part ...]. The parts run side by side, at most 4 processes. All but those in TUNED run with every balance lever at rest: rules and goldens do not move with the balance.
 'use strict';
 const fs = require('fs'), path = require('path'), { fork } = require('child_process'), SIM = path.join(__dirname, '../raid_mock_slowburn13/sim.js'), BAL = path.join(__dirname, '../raid_mock_slowburn13/bal.js');
 let bad = 0, n = 0; const ok = (v, t) => { n++; if (!v) { bad++; console.log('  FAILED ' + t); } }, same = (a, b, t) => ok(a === b, t + ' (' + String(a).slice(0, 80) + ' / ' + String(b).slice(0, 80) + ')'), js = v => JSON.stringify(v);
@@ -239,9 +239,9 @@ const PARTS = {
     same(st().phase, 'end', 'played to the end without a page'); const h = A.Game.load(g.save()); same(h.digest(), g.digest(), 'and again from its save'); const t = require('./log.js').tell(g.G, g.save()); ok(t.length > 10 && !t.some(x => /undefined|NaN/.test(x)), 'the log can be told');
   }
 };
-Object.assign(PARTS, require('./check_foes.js')(ok, same), require('./check_bosses.js')(ok, same), require('./check_fixes.js')(ok, same, { kit, raidStep, lose }), require('./check_crew.js')(ok, same, { kit, raidStep, lose, winFight }), require('./check_texts.js')(ok, same, { kit, raidStep, lose }), require('./check_ground.js')(ok, same, { kit, raidStep, lose, winFight }));
+Object.assign(PARTS, require('./check_foes.js')(ok, same), require('./check_bosses.js')(ok, same), require('./check_fixes.js')(ok, same, { kit, raidStep, lose }), require('./check_crew.js')(ok, same, { kit, raidStep, lose, winFight }), require('./check_texts.js')(ok, same, { kit, raidStep, lose }), require('./check_ground.js')(ok, same, { kit, raidStep, lose, winFight }), require('./check_bits.js')(ok, same, { kit, raidStep, lose }));
 /** The parts that run with the numbers of the game. */
-const TUNED = ['numbers', 'save', 'api', 'words', 'joins', 'undo', 'away'];
+const TUNED = ['numbers', 'save', 'api', 'words', 'joins', 'undo', 'away', 'shields', 'bits'];
 module.exports = { raidStep, kit, alone, lose };
 if (require.main === module) {
   const a = process.argv.slice(2); if (a[0] === 'part') { if (!TUNED.includes(a[1])) require('./growth.js').set(require('./growth.js').NEUTRAL); Promise.resolve(PARTS[a[1]]()).then(() => { process.send({ n, bad }); process.disconnect(); }); }
