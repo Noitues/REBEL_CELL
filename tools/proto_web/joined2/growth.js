@@ -22,8 +22,8 @@
     /** For measurements only: talents that do nothing on the street, or nothing in a raid. 'all', or a list of them; null in the game. */
     MUTE: { street: null, raid: null },
     // ---- what talents do on the street that the engine does not know (J2.7) ----
-    /** TRAINER: levels more for everybody who helps; MENDER: health after every fight won, on the street's finer scale (27 to 33); BANK: credits after every fight won; SIG: more copies of the card when the signature is the one somebody has already. */
-    ON_STREET: { TRAINER: 1, MENDER: 4, BANK: 3, SIG: 1 },
+    /** TRAINER: levels more for everybody who helps; MENDER: health after every fight won, on the street's finer scale (27 to 33); BANK: credits after every fight won; CARD: the one signature card of each class, by its family (J2.12): in every starter deck, and what a level 2 talent changes. EXEC_CARD: health more at which EXECUTIONER takes a wedge in a fight of its own family (3 in the engine for the four-wedge page, 0 here: 2 health or less for everybody). */
+    ON_STREET: { TRAINER: 1, MENDER: 4, BANK: 3, CARD: { GUNNER: 'chain', SAPPER: 'splash', HACKER: 'disable', FIXER: 'block' }, EXEC_CARD: 0 },
     // ---- what minors do in a raid (J2.7): a few small effects, by kind; several of a kind add up ----
     SMALL: { JAM: { n: 5, name: 'JAM', say: n => 'JAM holds ' + n + (n === 1 ? ' step' : ' steps') + ' longer here.' }, FOAM: { n: 5, name: 'FOAM', say: n => 'FOAM holds ' + n + (n === 1 ? ' step' : ' steps') + ' longer here.' }, FIRE: { n: 6, name: 'CAR FIRE', say: n => 'CAR FIRE burns ' + n + (n === 1 ? ' step' : ' steps') + ' longer here.' }, DARK: { n: 5, name: 'BLACKOUT', say: n => 'BLACKOUT lasts ' + n + (n === 1 ? ' step' : ' steps') + ' longer here.' }, TRUCK: { n: 3, name: 'TRUCK', say: n => 'A truck needs ' + n + (n === 1 ? ' step' : ' steps') + ' longer for a roadblock here.' }, DMZ: { n: 3, name: 'DMZ', say: n => n + ' more ' + (n === 1 ? 'piece' : 'pieces') + ' may go in the DMZ here.' } },
     /** Which of them each minor has: the one that is most like what it does on the street. */
@@ -103,6 +103,23 @@
     BANK: { name: 'BANKER', at: 'cell', say: L.BANK + ' credits after each raid.' }
   };
   G.SIGS = Object.keys(G.LINES_OF).filter(k => G.LINES_OF[k].cls); G.MAJORS = Object.keys(G.LINES_OF).filter(k => !G.LINES_OF[k].cls);
+  /** The one signature card of each class as it comes, in one line. */
+  G.CARD_WAS = { FOLLOWUP: 'If the target already has it, the action repeats once.', BLAST: '+1 for each wedge it reaches beyond the first, up to +3.', JAM: 'Its action puts JAM on whoever it reaches. A wedge with JAM skips its next action.', REFLECT: 'Defense that hits back: what block stops is returned.' };
+  /** What each talent of level 2 makes of it (J2.12; the rules are in fw_talents.js). say: the card in one line; on: what stands by the four types of wedge, ATTACK, DEFEND, HEAL, STATUS, null = as it was. */
+  G.CHANGED = {
+    W_DEADSHOT: { card: 'FOLLOWUP', say: 'If the target already has it, the action repeats: all of it on the weakest wedge it reaches.', on: null },
+    RANGEFINDER: { card: 'FOLLOWUP', say: 'If the target already has it, the action repeats on the wedges under the needles, however far.', on: null },
+    VETHANDS: { card: 'FOLLOWUP', say: 'If the target already has it, the action repeats, and goes on as long as that is so: each time 1 weaker.', on: null },
+    W_WRECK: { card: 'BLAST', say: 'Breaks the block of the corp wedges in reach and uses it. +1 for each wedge it reaches beyond the first, up to +3.', on: ['block → damage', 'block → block', 'block → heal', 'block → damage'] },
+    SHRAPNEL: { card: 'BLAST', say: 'Goes off after the corp has acted, at every wedge that acted, however far.', on: ['who acted', 'who they hit', 'who they hit', 'who acted'] },
+    CQB: { card: 'BLAST', say: 'Reaches both sides: its number is also block for your wedges in reach. +1 for each wedge it reaches beyond the first, up to +3.', on: ['+ your block', '+ damage', '+ block', '+ your block'] },
+    STATIC: { card: 'JAM', say: 'Its action puts JAM on whoever it reaches. A JAM that made a wedge skip goes on to the next corp wedge.', on: ['add', 'JAM moves on', 'JAM moves on', 'double'] },
+    SWARMTAC: { card: 'JAM', say: 'Its JAM makes no wedge skip. As long as it holds, every hit on that wedge does 2 more, as with MARK.', on: null },
+    W_GHOST: { card: 'JAM', say: 'Its JAM makes no wedge skip: the next action of that wedge harms its own side, or helps yours.', on: null },
+    W_FOREMAN: { card: 'REFLECT', say: 'What block stops is stored: the next action of that wedge is so much stronger.', on: ['own block', 'who it guards', 'spare heal', 'statuses too'] },
+    OVERSEER: { card: 'REFLECT', say: 'Defense that hits back: statuses are returned as well as damage.', on: ['+ its statuses', 'both return', '+ statuses', 'both return'] },
+    HAGGLE: { card: 'REFLECT', say: 'Nothing goes back: a wedge heals for as much as its block stops.', on: ['own block', 'who it guards', 'healed, too', 'statuses too'] }
+  };
   /** Majors that are never offered, and why. */
   G.NOT_OFFERED = { LEARN: 'levels are given, not earned by running' };
   /** Minors that can be offered; the engine says what they do. LONG ARM only with a signature that has a reach. */

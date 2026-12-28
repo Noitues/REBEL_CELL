@@ -21,9 +21,13 @@
 
   function Street(FW, SG, GROW) {
     if (GROW.STREET_SAY) Object.keys(GROW.STREET_SAY).forEach(k => { FW.PERKS[k].line = GROW.STREET_SAY[k]; }); // words only
+    if (GROW.ON_STREET) { FW.PERKS.EXEC.n2 = GROW.ON_STREET.EXEC_CARD; FW.PERKS.EXEC.line = 'A hit of yours that leaves a corp wedge at ' + FW.PERKS.EXEC.n + ' health or less takes it.'; }
+    FW.CHANGED = GROW.CHANGED; Object.keys(GROW.CHANGED).forEach(k => { FW.PERKS[k].nm = GROW.LINES_OF[k].name; FW.PERKS[k].line = GROW.CHANGED[k].say; });
     if (GROW.NAMES) { Object.keys(GROW.NAMES.perks).forEach(k => { FW.PERKS[k].nm = GROW.NAMES.perks[k]; }); Object.keys(GROW.NAMES.enemies).forEach(k => { FW.ENEMIES[k].nm = GROW.NAMES.enemies[k]; }); Object.keys(GROW.NAMES.cards).forEach(k => { FW.CARDS[k].nm = GROW.NAMES.cards[k]; }); }
     const rnd = SG.rnd, pickOf = (C, l) => l[Math.floor(rnd(C) * l.length)], sortId = (a, b) => a < b ? -1 : a > b ? 1 : 0;
     const LOOT = Object.keys(FW.CARDS).filter(k => RARITY.includes(FW.CARDS[k].r)).sort(sortId), CHIPS = Object.keys(FW.PERKS).filter(k => FW.PERKS[k].kind === 'IMPLANT' && ['FIGHT', 'INPUT'].includes(FW.PERKS[k].st)).sort(sortId);
+    /** What the street gives a class (J2.12): the cards of its three families, their signature cards too, and those of no family. By rarity, as LOOT. */
+    const HOME = {}; Object.keys(FW.FAMILIES).forEach(f => FW.FAMILIES[f].grow.concat(FW.FAMILIES[f].sig).forEach(k => { HOME[k] = FW.FAMILIES[f].cls; })); const POOL = Object.fromEntries(Object.keys(RULES.HP).map(c => [c, LOOT.filter(k => !HOME[k] || HOME[k] === c)]));
     const CLASSES = Object.keys(RULES.HP), SIGS = Object.fromEntries(CLASSES.map(c => [c, Object.keys(FW.SIGNATURES).filter(k => FW.FAMILIES[FW.SIGNATURES[k]].cls === c).sort(sortId)]));
     let last = null, told = null, quiet = false;
     function hash(v) { const s = JSON.stringify(v); let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(16); }
@@ -32,30 +36,27 @@
     // ---- the cell and its people ----
     /**
      * {boss: who holds the corp HQ, crew: [operative], lost: [those gone], credits: the cell's, rng, run, S: the fight, offer, screen, jn: how the street ended, street: how many streets were begun, met: {enemy: how often it was fought}, fights: [records]}; ups, jobs: HQ upgrades and side jobs, empty until they are designed.
-     * An operative: {id, cs, cls, level, first: the signature whose card is in the starter deck, cross: the one CROSS-TRAINED added, wheel: {core: the signature, from level 2, majors, minors}, deck: [cards], imps: [implants, in the order they came], use: what rising prices count}.
+     * An operative: {id, cs, cls, level, cross: the signature CROSS-TRAINED added, wheel: {core: the talent of level 2 that changes the card of their class, majors, minors}, deck: [cards], imps: [implants, in the order they came], use: what rising prices count}.
      */
     function cell(seed, crew, boss) { const C = { seed, boss: boss || 'autoclave', rng: (Math.imul(seed, 0x9E3779B1) ^ 0x51F15E) | 0, oid: 1, crew: [], lost: [], credits: 0, ups: [], jobs: [], street: 0, screen: 'idle', run: null, S: null, offer: null, jn: null, fights: [], met: {} }; crew.forEach(q => join(C, q)); return C; }
-    /** The signature somebody is drafted with: one of their class's three, by campaign and call sign. */
-    const draft = (seed, q) => { const l = SIGS[q.kind], r = { rng: (Math.imul(seed, 40503) ^ str('signature_' + q.kind + '_' + q.sign)) | 0 }; return l[Math.floor(rnd(r) * l.length)]; };
-    /** The family of their fights: that of the signature on their wheel, until they have one that of the card in their starter deck. */
-    const familyOf = o => FW.SIGNATURES[o.wheel.core && !GROW.muted('street', o.wheel.core) ? o.wheel.core : o.first];
-    function join(C, q) { const core = draft(C.seed, q), o = { id: C.oid++, cs: q.sign, cls: q.kind, level: 1, first: core, cross: null, wheel: { core: null, majors: Array(RULES.MAJORS).fill(null), minors: Array(RULES.MINORS).fill(null) }, deck: [], imps: [], use: { remove: 0, swap: 0 } }; o.deck = FW.STARTER(FW.FAMILIES[familyOf(o)].sig); C.crew.push(o); return o; }
-    // ---- levels: level 2 is one of the class's three signatures, each one after that a major and two minors ----
+    /** The family of their fights: that of the one signature card of their class. */
+    const familyOf = o => GROW.ON_STREET.CARD[o.cls], cardOf = o => FW.FAMILIES[familyOf(o)].sig;
+    function join(C, q) { const o = { id: C.oid++, cs: q.sign, cls: q.kind, level: 1, cross: null, wheel: { core: null, majors: Array(RULES.MAJORS).fill(null), minors: Array(RULES.MINORS).fill(null) }, deck: [], imps: [], use: { remove: 0, swap: 0 } }; o.deck = FW.STARTER(cardOf(o)); C.crew.push(o); return o; }
+    // ---- levels: level 2 is one of the three talents that change the card of the class, each one after that a major and two minors ----
     /** What somebody may choose at the next level: [{core}] or [{major, minors, cross}], by campaign, person and level, so that waiting or looking changes nothing. Nothing is offered that they have, or that would do nothing for them. */
     function offers(C, cs) {
       const o = C.crew.find(x => x.cs === cs); if (!o || o.level >= GROW.MAX_LEVEL) return []; if (o.level === 1) return SIGS[o.cls].map(core => ({ core }));
-      const r = { rng: (Math.imul(C.seed, 40503) ^ str('level_' + o.level + '_' + o.cls + '_' + o.cs)) | 0 }, draw = l => l.splice(Math.floor(rnd(r) * l.length), 1)[0], majors = GROW.MAJORS.filter(k => !o.wheel.majors.includes(k)).sort(sortId), minors = GROW.MINOR.filter(k => !o.wheel.minors.includes(k) && !(k === 'REACH' && FW.SIG_REACH[FW.FAMILIES[familyOf(o)].sig] === 'none')).sort(sortId), others = GROW.SIGS.filter(k => k !== o.wheel.core && k !== o.first).sort(sortId), out = [];
+      const r = { rng: (Math.imul(C.seed, 40503) ^ str('level_' + o.level + '_' + o.cls + '_' + o.cs)) | 0 }, draw = l => l.splice(Math.floor(rnd(r) * l.length), 1)[0], majors = GROW.MAJORS.filter(k => !o.wheel.majors.includes(k)).sort(sortId), minors = GROW.MINOR.filter(k => !o.wheel.minors.includes(k) && !(k === 'REACH' && FW.SIG_REACH[cardOf(o)] === 'none')).sort(sortId), others = GROW.SIGS.filter(k => FW.SIGNATURES[k] !== familyOf(o)).sort(sortId), out = [];
       while (out.length < GROW.OFFERS && majors.length) { const major = draw(majors), l = minors.slice(), two = []; while (two.length < GROW.MINORS && l.length) two.push(draw(l)); out.push(Object.assign({ major, minors: two.sort(sortId) }, major === 'CROSS' ? { cross: draw(others) } : {})); } return out;
     }
-    /** One level for somebody: choice i of offers. Another signature than the one they were drafted with brings its card in place of the old one. */
+    /** One level for somebody: choice i of offers. A talent of level 2 changes their card and adds none (J2.12). */
     function raise(C, cs, i) {
       const o = C.crew.find(x => x.cs === cs), q = o && offers(C, cs)[i]; if (!q) return 'Not on offer.'; const sig = k => FW.FAMILIES[FW.SIGNATURES[k]].sig, put = (l, k) => { const at = l.indexOf(null); if (at >= 0) l[at] = k; };
-      if (q.core) { o.wheel.core = q.core; if (q.core !== o.first && !GROW.muted('street', q.core)) { const at = o.deck.indexOf(sig(o.first)); if (at >= 0) o.deck[at] = sig(q.core); else o.deck.push(sig(q.core)); } else if (q.core === o.first && !GROW.muted('street', q.core)) for (let i = 0; i < GROW.ON_STREET.SIG; i++) o.deck.push(sig(q.core)); } else { put(o.wheel.majors, q.major); q.minors.forEach(k => put(o.wheel.minors, k)); if (q.cross) { o.cross = q.cross; if (!GROW.muted('street', 'CROSS')) o.deck.push(sig(q.cross)); } } o.level++; return '';
+      if (q.core) o.wheel.core = q.core; else { put(o.wheel.majors, q.major); q.minors.forEach(k => put(o.wheel.minors, k)); if (q.cross) { o.cross = q.cross; if (!GROW.muted('street', 'CROSS')) o.deck.push(sig(q.cross)); } } o.level++; return '';
     }
-    /** What the card of a signature on offer does to the deck, with both names, or '' for a major: before it is taken, or after it (done). */
+    /** What somebody's choice does to the cards of their deck, or '' where it does nothing: before it is taken, or after it (done). */
     function swapSay(C, cs, i, done) {
-      const o = C.crew.find(x => x.cs === cs), q = o && offers(C, cs)[i]; if (!q || !q.core && !q.cross) return ''; const nm = k => FW.cname(FW.FAMILIES[FW.SIGNATURES[k]].sig), to = nm(q.core || q.cross);
-      if (q.core && q.core !== o.first && o.deck.includes(FW.FAMILIES[FW.SIGNATURES[o.first]].sig)) return done ? to + ' has taken the place of ' + nm(o.first) + ' in the deck of ' + cs + '.' : 'The card ' + to + ' takes the place of ' + nm(o.first) + ' in the deck.';
+      const o = C.crew.find(x => x.cs === cs), q = o && offers(C, cs)[i]; if (!q || !q.core && !q.cross) return ''; const mine = FW.cname(cardOf(o)); if (q.core) return done ? 'Every ' + mine + ' of ' + cs + ' is changed now, the ones found later too.' : 'Changes every ' + mine + ' in the deck, the ones found later too.'; const to = FW.cname(FW.FAMILIES[FW.SIGNATURES[q.cross]].sig);
       return done ? 'One more ' + to + ' is in the deck of ' + cs + '.' : 'One more card ' + to + ' in the deck.';
     }
     /** What somebody brings to a raid: their signature, their majors, and the signature CROSS-TRAINED gave them. */
@@ -113,9 +114,9 @@
     /** Everything somebody carries, for the panel beside a fight: [{name, say, fight: whether it does something in a fight}], what does first. */
     function carried(o) {
       const in8 = perksOf(o).concat(['HOLSTER', 'TRAINER'].filter(k => perkOn(o, k))), raid = k => GROW.LINES_OF[k] ? GROW.LINES_OF[k].say : GROW.MINOR_RAID[k] ? GROW.SMALL[GROW.MINOR_RAID[k]].say(GROW.SMALL[GROW.MINOR_RAID[k]].n) : '', sig = [...new Set([o.wheel.core, o.cross])].filter(k => k), all = [...new Set(o.wheel.majors.concat(o.wheel.minors, o.imps))].filter(k => k && k !== 'CROSS'), name = k => FW.PERKS[k] ? FW.PERKS[k].nm : GROW.LINES_OF[k].name;
-      return all.filter(k => in8.includes(k)).map(k => ({ name: name(k), say: FW.PERKS[k].line, fight: true })).concat(all.filter(k => !in8.includes(k)).map(k => ({ name: name(k), say: [FW.PERKS[k] ? FW.PERKS[k].line : '', raid(k) ? 'In a raid: ' + raid(k) : ''].filter(x => x).join(' '), fight: false })), sig.map(k => ({ name: GROW.LINES_OF[k].name, say: 'Its card is in the deck. In a raid: ' + raid(k), fight: false })));
+      return all.filter(k => in8.includes(k)).map(k => ({ name: name(k), say: FW.PERKS[k].line, fight: true })).concat(all.filter(k => !in8.includes(k)).map(k => ({ name: name(k), say: [FW.PERKS[k] ? FW.PERKS[k].line : '', raid(k) ? 'In a raid: ' + raid(k) : ''].filter(x => x).join(' '), fight: false })), sig.map(k => ({ name: GROW.LINES_OF[k].name, say: (k === o.wheel.core ? FW.cname(cardOf(o)) + ' is changed: ' + GROW.CHANGED[k].say : 'Its card is in the deck.') + ' In a raid: ' + raid(k), fight: k === o.wheel.core })));
     }
-    function perksOf(o) { const l = []; o.wheel.majors.concat(o.wheel.minors).filter(k => k && !GROW.muted('street', k)).sort(sortId).concat(o.imps).forEach(k => { if (FW.PERKS[k] && FW.PERKS[k].st === 'FIGHT' && !l.includes(k)) l.push(k); }); return l; }
+    function perksOf(o) { const l = []; [o.wheel.core].concat(o.wheel.majors, o.wheel.minors).filter(k => k && !GROW.muted('street', k)).sort(sortId).concat(o.imps).forEach(k => { if (FW.PERKS[k] && FW.PERKS[k].st === 'FIGHT' && !l.includes(k)) l.push(k); }); return l; }
     /** What somebody does for the runner of a fight, at the level they have (or lv): {id: call sign, c: class, n: how much, times: in a fight, pause: fights they rest after it, if any}. */
     const helpOf = (o, lv) => { const i = Math.max(1, Math.min(GROW.MAX_LEVEL, lv || o.level)) - 1; const wide = (GROW.HELP.WIDE || {})[o.cls]; return Object.assign({ id: o.cs, c: o.cls, n: GROW.HELP[o.cls][i], times: GROW.HELP.TIMES[i] }, wide && wide[i] ? { wide: 1 } : {}, (GROW.HELP.REST || [])[i] ? { pause: GROW.HELP.REST[i] } : {}); };
     /** The same in short: JAM 2, 9 damage, twice. */
@@ -130,7 +131,7 @@
     function rested(C, s) { const out = {}; all8(C, runner(C)).forEach(h => { const was = restOf(C, h.id), n = !was && s.as[h.id] < h.times ? h.pause || 0 : Math.max(0, was - 1); if (n) out[h.id] = n; }); C.run.rest = out; }
     /** What x does for runner o: a level more with TRAINER. */
     const helpFor = (o, x) => helpOf(x, x.level + (perkOn(o, 'TRAINER') ? GROW.ON_STREET.TRAINER : 0));
-    function setup(C, n) { const o = runner(C), R = C.run, own = Object.assign({ health: 0, damage: 0, faster: 0 }, GROW.FOE[enemy(C, n)]); if (enemy(C, n) === 'triage') Object.keys(GROW.TRIAGE).forEach(k => { FW.ENEMIES.triage[k] = own[k] || GROW.TRIAGE[k]; }); return { eid: enemy(C, n), seed: seedOf(fightSeed(C, n)), fam: familyOf(o), deck: o.deck.slice(), opt: { mode: 'block', integ: integ(R), perks: perksOf(o), holster: perkOn(o, 'HOLSTER') ? FW.FAMILIES[familyOf(o)].sig : '', enBonus: (o.imps.includes('I_DEEPWELL') ? R.energy : 0) + R.lv.energy, corpHpBonus: Math.max(0, n.type === 'boss' ? Math.round(FW.ENEMIES[enemy(C, n)].hp * (GROW.BOSS.health + own.health) / 100) : R.lv.health + own.health), corpDamage: (n.type === 'boss' ? GROW.BOSS.damage : R.lv.damage) + own.damage, enrageShift: Math.max(0, R.lv.faster + own.faster), held: R.off, toll: GROW.WEDGE_COST, shields: GROW.SHIELDS + (o.imps.includes('I_LASTLINE') ? GROW.LAST_LINE : 0), bench: bench(C, o) } }; }
+    function setup(C, n) { const o = runner(C), R = C.run, own = Object.assign({ health: 0, damage: 0, faster: 0 }, GROW.FOE[enemy(C, n)]); if (enemy(C, n) === 'triage') Object.keys(GROW.TRIAGE).forEach(k => { FW.ENEMIES.triage[k] = own[k] || GROW.TRIAGE[k]; }); return { eid: enemy(C, n), seed: seedOf(fightSeed(C, n)), fam: familyOf(o), deck: o.deck.slice(), opt: { mode: 'block', integ: integ(R), perks: perksOf(o), holster: perkOn(o, 'HOLSTER') ? cardOf(o) : '', enBonus: (o.imps.includes('I_DEEPWELL') ? R.energy : 0) + R.lv.energy, corpHpBonus: Math.max(0, n.type === 'boss' ? Math.round(FW.ENEMIES[enemy(C, n)].hp * (GROW.BOSS.health + own.health) / 100) : R.lv.health + own.health), corpDamage: (n.type === 'boss' ? GROW.BOSS.damage : R.lv.damage) + own.damage, enrageShift: Math.max(0, R.lv.faster + own.faster), held: R.off, toll: GROW.WEDGE_COST, shields: GROW.SHIELDS + (o.imps.includes('I_LASTLINE') ? GROW.LAST_LINE : 0), bench: bench(C, o) } }; }
     function fight(C, n) { const q = setup(C, n); C.S = FW.newFight(q.eid, q.seed, q.fam, q.deck, q.opt); C.run.energy = 0; C.run.fights++; C.met = Object.assign({}, C.met, { [q.eid]: metOf(C, q.eid) + 1 }); C.undo = []; C.screen = 'fight'; fell.delete(C); turnsOf.set(C, [[FW.owned(C.S, 'P'), C.S.integ]]); }
     /** What decided the last fight of a street that was lost, kept beside the game and not in it (played again it comes out the same): {enemy, turns: [[your wedges, health] before the fight and after each turn]}. */
     const turnsOf = new WeakMap(), fell = new WeakMap();
@@ -148,8 +149,8 @@
 
     // ---- what is offered ----
     /** Three cards: for each one draw for the rarity, one for the card of that rarity; a rarity with none left gives the next lower one, then the next higher. */
-    function loot(C, hard, n, shop) {
-      const bd = RULES.RAR[hard ? 'hard' : 'fight'], out = []; while (out.length < (n || RULES.OFFER) + (n || shop ? 0 : C.run.more)) { let a = rnd(C) * 100, i = RARITY.findIndex(r => (a -= bd[r]) < 0); if (i < 0) i = 2; const x = rnd(C), order = [0, 1, 2].filter(q => q <= i).reverse().concat([0, 1, 2].filter(q => q > i)), l = order.map(q => LOOT.filter(k => FW.CARDS[k].r === RARITY[q] && !out.includes(k))).find(q => q.length); if (!l) break; out.push(l[Math.floor(x * l.length)]); } return out;
+    function loot(C, hard, n, shop, who) {
+      const bd = RULES.RAR[hard ? 'hard' : 'fight'], out = []; while (out.length < (n || RULES.OFFER) + (n || shop ? 0 : C.run.more)) { let a = rnd(C) * 100, i = RARITY.findIndex(r => (a -= bd[r]) < 0); if (i < 0) i = 2; const x = rnd(C), order = [0, 1, 2].filter(q => q <= i).reverse().concat([0, 1, 2].filter(q => q > i)), l = order.map(q => POOL[(who || runner(C)).cls].filter(k => FW.CARDS[k].r === RARITY[q] && !out.includes(k))).find(q => q.length); if (!l) break; out.push(l[Math.floor(x * l.length)]); } return out;
     }
     const chipPool = o => CHIPS.filter(k => !o.imps.includes(k) && !(k === 'I_SNAPNUDGE' && o.imps.includes('I_LONGNUDGE')) && !(k === 'I_LONGNUDGE' && o.imps.includes('I_SNAPNUDGE')));
     /** One implant the runner does not have. */
@@ -157,7 +158,7 @@
     /** At most one free implant a netrun from what is found on the way. */
     function foundChip(C) { const k = chip(C, runner(C)); if (!k || C.run.find) return null; C.run.find = true; return k; }
     const times = v => GROW.PRICE === 1 ? v : Math.max(1, Math.round(v * GROW.PRICE)), cardPrice = k => times(RULES.CARD[FW.CARDS[k].r] || RULES.CARD.C), chipPrice = k => times(RULES.IMPLANTS[k.slice(2)] || RULES.IMPLANT), rising = ([p, more], n) => times(p + more * n);
-    const swapPool = k => LOOT.filter(x => x !== k && FW.CARDS[x].r === FW.CARDS[k].r);
+    const swapPool = (k, cls) => (POOL[cls] || LOOT).filter(x => x !== k && FW.CARDS[x].r === FW.CARDS[k].r);
     function enter(C, n) {
       const R = C.run, o = runner(C); R.path.push(n.id); R.pos = n.id; R.ask = false; if (SG.isFightNode(n)) { fight(C, n); return; } if (n.type === 'shop') { C.offer = { buy: loot(C, false, 0, true), chip: chip(C, o), patches: 0, swapped: [] }; C.screen = 'shop'; return; }
       const all = RULES.FINDS.reduce((a, q) => a + q[1], 0); let x = rnd(C) * all; const what = RULES.FINDS.find(q => (x -= q[1]) < 0) || RULES.FINDS[2]; C.offer = { what: what[0] }; if (what[0] === 'STASH') C.offer.chip = foundChip(C); C.screen = 'find';
@@ -197,7 +198,7 @@
         if (a === 'buy') { if (!f.buy.includes(b)) return NOT; if (purse(C) < cardPrice(b)) return POOR; pay(C, cardPrice(b)); o.deck.push(b); f.buy = f.buy.filter(k => k !== b); return ''; }
         if (a === 'buyimp') { if (!f.chip || f.chip !== b) return NOT; if (purse(C) < chipPrice(b)) return POOR; pay(C, chipPrice(b)); o.imps.push(b); f.chip = null; return ''; }
         if (a === 'remove') { if (!o.deck.includes(b)) return 'No such card in the deck.'; if (o.deck.length <= RULES.DECK_MIN) return 'A deck keeps ' + RULES.DECK_MIN + ' cards.'; if (purse(C) < P.remove) return POOR; pay(C, P.remove); o.use.remove++; o.deck.splice(o.deck.indexOf(b), 1); return ''; }
-        if (a === 'swap') { const i = o.deck.indexOf(b), l = i < 0 ? [] : swapPool(b); if (!l.length) return 'No such card in the deck.'; if (purse(C) < P.swap) return POOR; pay(C, P.swap); o.use.swap++; o.deck[i] = pickOf(C, l); f.swapped.push([b, o.deck[i]]); return ''; }
+        if (a === 'swap') { const i = o.deck.indexOf(b), l = i < 0 ? [] : swapPool(b, o.cls); if (!l.length) return 'No such card in the deck.'; if (purse(C) < P.swap) return POOR; pay(C, P.swap); o.use.swap++; o.deck[i] = pickOf(C, l); f.swapped.push([b, o.deck[i]]); return ''; }
         if (a === 'patch') { if (R.hp >= R.max) return 'Health is full.'; if (purse(C) < P.patch) return POOR; pay(C, P.patch); f.patches++; heal(C, RULES.PATCH[0]); return ''; } return LATER;
       }
       if (C.screen === 'find') {
@@ -213,7 +214,7 @@
       if (C.screen === 'street') { next(C).forEach(n => add('go:' + n.id, about(C, n))); if (R.ask) { add('abandon:confirm', 'Yes, give up: ' + o.cs + ' is lost'); add('abandon:cancel', 'No, keep running'); } else add('abandon', 'Give up this netrun (asks again: ' + o.cs + ' is lost)'); }
       else if (C.screen === 'fight') { const s = C.S; if (s.outcome) { add('continue', s.outcome === 'win' ? 'Go on' : 'Go on: ' + o.cs + ' is lost'); return l; } FW.moves(s).forEach(m => add('play:' + m.h + (m.i < 0 ? '' : '@' + m.i), FW.cname(s.hand[m.h]) + (m.i < 0 ? '' : ' on wedge ' + m.i))); FW.assists(s).forEach(m => add('assist:' + m.a + '@' + m.i, m.a + ' helps, ' + helpSay(Object.assign({ times: 1 }, FW.helperOf(s, m.a))) + ': wedge ' + m.i)); if (FW.canDeal(s)) add('deal', 'Take the offer: ' + FW.offerSay(s)); if (C.undo.length) add('undo', 'Take back the last card'); add('end', 'SEND IT'); }
       else if (C.screen === 'reward') { if (!f.taken) { f.cards.forEach(k => add('card:' + k, FW.cname(k))); add('card:skip', 'No card'); if (rich(P.reroll)) add('reroll', 'Three others, ' + P.reroll + ' credits'); } if (!f.impTaken) { add('imp:' + f.imp, chipName(f.imp) + ': ' + FW.PERKS[f.imp].line); add('imp:skip', 'No implant'); } }
-      else if (C.screen === 'shop') { f.buy.filter(k => rich(cardPrice(k))).forEach(k => add('buy:' + k, 'Buy ' + FW.cname(k) + ', ' + cardPrice(k))); if (f.chip && rich(chipPrice(f.chip))) add('buyimp:' + f.chip, 'Buy ' + chipName(f.chip) + ', ' + chipPrice(f.chip)); if (o.deck.length > RULES.DECK_MIN && rich(P.remove)) distinct(o.deck).forEach(k => add('remove:' + k, 'Remove ' + FW.cname(k) + ', ' + P.remove)); if (rich(P.swap)) distinct(o.deck).filter(k => swapPool(k).length).forEach(k => add('swap:' + k, 'Swap ' + FW.cname(k) + ' for another of its kind, ' + P.swap)); if (R.hp < R.max && rich(P.patch)) add('patch', 'Patch up: health +' + gain(C, RULES.PATCH[0]) + ', ' + P.patch); add('leave', 'Move on'); }
+      else if (C.screen === 'shop') { f.buy.filter(k => rich(cardPrice(k))).forEach(k => add('buy:' + k, 'Buy ' + FW.cname(k) + ', ' + cardPrice(k))); if (f.chip && rich(chipPrice(f.chip))) add('buyimp:' + f.chip, 'Buy ' + chipName(f.chip) + ', ' + chipPrice(f.chip)); if (o.deck.length > RULES.DECK_MIN && rich(P.remove)) distinct(o.deck).forEach(k => add('remove:' + k, 'Remove ' + FW.cname(k) + ', ' + P.remove)); if (rich(P.swap)) distinct(o.deck).filter(k => swapPool(k, o.cls).length).forEach(k => add('swap:' + k, 'Swap ' + FW.cname(k) + ' for another of its kind, ' + P.swap)); if (R.hp < R.max && rich(P.patch)) add('patch', 'Patch up: health +' + gain(C, RULES.PATCH[0]) + ', ' + P.patch); add('leave', 'Move on'); }
       else if (C.screen === 'find') { if (f.what === 'MARKET') { if (rich(RULES.MARKET[0])) add('buy', 'Look at three cards and take one, ' + RULES.MARKET[0] + ' credits'); if (o.deck.length > RULES.DECK_MIN) distinct(o.deck).forEach(k => add('sell:' + k, 'Sell ' + FW.cname(k) + ' for ' + RULES.MARKET[1])); } else if (f.what === 'CRATE') { if (rich(RULES.CRATE[0])) add('pry', 'Pry it open, ' + RULES.CRATE[0] + ' credits'); } else if (f.what === 'STASH') { if (R.hp < R.max) add('heal', 'Patch up: health +' + gain(C, RULES.FIND_HEAL)); if (f.chip) add('implant', 'Take the implant: ' + chipName(f.chip)); add('card', 'Take one of three cards'); } add('leave', 'Move on'); } return l;
     }
     /** What a node is for: a fight, what a rack does, what a TERMINAL and a MAINFRAME offer. */
@@ -223,10 +224,10 @@
 
     /** What a won street brings on average, for the test buttons only: measured with the strong bot (node bal.js streets). */
     const HAUL = { cards: 7, imps: 3, credits: 50 };
-    function haul(C, cs) { const o = C.crew.find(x => x.cs === cs); if (!o || C.run) return; C.street++; for (let i = 0; i < HAUL.cards; i++) o.deck.push(loot(C, false, 1)[0]); for (let i = 0; i < HAUL.imps; i++) { const k = chip(C, o); if (k) o.imps.push(k); } C.credits += HAUL.credits; }
+    function haul(C, cs) { const o = C.crew.find(x => x.cs === cs); if (!o || C.run) return; C.street++; for (let i = 0; i < HAUL.cards; i++) o.deck.push(loot(C, false, 1, false, o)[0]); for (let i = 0; i < HAUL.imps; i++) { const k = chip(C, o); if (k) o.imps.push(k); } C.credits += HAUL.credits; }
     /** What is the same after the same moves. */
     const digest = C => { const { undo, ...z } = C; return hash([z, (undo || []).length]); };
-    return { NORMALS, TEACH, BOSSES, metOf, FW, SG, GROW, offers, raise, swapSay, tale, talents, brings, helpFor, peek, RULES, NODE, LOOT, CHIPS, SIGS, HAUL, cell, join, gone, start, move, moves, digest, hash, haul, draft, familyOf, runner, node, here, next, enemy, setup, helpOf, helpSay, bench, helpers, perksOf, carried, fightSeed, HQ_DEPTH: SG.CL.hqDepth, about, purpose, health, gain, purse, prices, cardPrice, chipPrice, chipName, swapPool, isEnd, isHard, maxHp, integ, lastTurn: () => last, listen: f => { told = f; }, quiet: v => { quiet = v; } };
+    return { NORMALS, TEACH, BOSSES, metOf, FW, SG, GROW, offers, raise, swapSay, tale, talents, brings, helpFor, peek, RULES, NODE, LOOT, CHIPS, SIGS, HAUL, cell, join, gone, start, move, moves, digest, hash, haul, POOL, familyOf, cardOf, runner, node, here, next, enemy, setup, helpOf, helpSay, bench, helpers, perksOf, carried, fightSeed, HQ_DEPTH: SG.CL.hqDepth, about, purpose, health, gain, purse, prices, cardPrice, chipPrice, chipName, swapPool, isEnd, isHard, maxHp, integ, lastTurn: () => last, listen: f => { told = f; }, quiet: v => { quiet = v; } };
   }
   if (typeof module === 'object' && module.exports) module.exports = Street; else root.Street = Street;
 })(typeof self !== 'undefined' ? self : this);

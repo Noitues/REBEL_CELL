@@ -62,12 +62,34 @@ const FW_EDITS = [
   ['for(const c of opt.bench||[])if(ASSIST[c])', 'for(const c of opt.bench||[])if(c.c){if(!s.hlp)s.hlp={};s.hlp[c.id]={c:c.c,n:c.n};if(c.wide)s.hlp[c.id].wide=1;if(c.rest)s.hlp[c.id].rest=c.rest;if(c.pause)s.hlp[c.id].pause=c.pause;s.as[c.id]=c.times}else if(ASSIST[c])'],
   // the state is in what two fights are compared by
   ['w.sr,w.sl||0,w.ch||0])]);', 'w.sr,w.sl||0,w.ch||0])].concat(s.x?[s.x,s.hand]:[]));'], ['.sort().join(".")].join("/"):"",board(s)]);', '.sort().join(".")].join("/"):"",board(s)].concat(s.x?[s.x]:[],s.dmg?[s.dmg]:[],s.toll?["toll"+s.toll]:[]));'],
-  ['return{UNIQUES,PERKS,', 'Object.assign(BOSS,MORE);return{felt,whyHelp,whyPlay,idlePlay,added,wakes,helpHit,helpSpan,helperOf,LATE,tollOf,restSay,whyShut,fits:(a,b)=>FIT[a]===b,apart,poolSay,needles,share,offerSay,look,idle,spinsOf,openWheel,canDeal,deal,xShut,UNIQUES,PERKS,']
+  ['return{UNIQUES,PERKS,', 'Object.assign(BOSS,MORE);return{felt,whyHelp,whyPlay,idlePlay,added,wakes,helpHit,helpSpan,helperOf,LATE,tollOf,restSay,whyShut,fits:(a,b)=>FIT[a]===b,apart,poolSay,needles,share,offerSay,look,idle,spinsOf,openWheel,canDeal,deal,xShut,UNIQUES,PERKS,'],
+  // J2.12: the talents (fw_talents.js). s.tl = the talent of level 2 of whoever runs; nothing of this is asked or kept without one
+  ['PERKS[id].kind==="IMPLANT"){off=false;continue}s.pk[id]=1}', 'PERKS[id].kind==="IMPLANT"){off=false;continue}s.pk[id]=1;if(TAL.includes(id))s.tl=id}'],
+  ['const acts=w.fl||bomb||w.sl>0||off', 'const talk=s.tl?R=>xTal(s,i,R):R=>R;const acts=w.fl||bomb||w.sl>0||off'], ['return{t:ty,off,drain,hay,', 'return talk({t:ty,off,drain,hay,'], ['idle:ty==="STATUS"&&!sts.length&&!reflect&&!drain&&!xst.length}}', 'idle:ty==="STATUS"&&!sts.length&&!reflect&&!drain&&!xst.length})}'],
+  ['t.mir&&src!==t){', '(t.mir||t.ft>1)&&src!==t){if(t.ft>1){xCatch(s,t,n);return}'], ['src.st[k]+n);return}t.st[k]=Math.min(CFG.stMax,t.st[k]+n);', 'src.st[k]+n);return}t.st[k]=Math.min(CFG.stMax,t.st[k]+xMore(s,t,k,n,src));'],
+  ['t.sto=[];t.sd=false;', 't.sto=[];if(s.tl||s.pk.W_COUNTER)xClean(t);t.sd=false;'],
+  // one action: whom it reaches, with what number, what it does to each, what it leaves up
+  ['const own=w.o;const hay=w.st.HAYWIRE>0;const T=I.t;const tg=hay?', 'const own=w.o;const hay=!!I.gh||w.st.HAYWIRE>0;const T=I.t;const tg=I.gh?turned(s,i,I):hay?'], ['  const SG=sigOf(s);const shot=I.shot||0;', '  const TL=s.tl?xAim(s,i,I,tg,rpt||0,late):null;const SG=sigOf(s);const shot=I.shot||0;'],
+  ['const vOf=t=>val+(', 'const vOf=t=>(TL?xNum(TL,val):val)+('], ['const marked=t.st.MARK>0;if(marked){d+=CFG.markBonus;if(own', 'const swm=own==="P"&&swarmed(s,t);const marked=swm||t.st.MARK>0;if(marked){d+=CFG.markBonus;if(swm);else if(own'],
+  ['if(b>0&&t.rf){', 'if(t.ft)xStop(t,b);if(b>0&&t.rf){'], ['for(const k of I.sts)applySt(s,t,k,1+(own==="P"&&k===SG?shot:0),w);', 'const j9=t.st.JAM;for(const k of I.sts)applySt(s,t,k,1+(own==="P"&&k===SG?shot:0),w);if(TL)xJammed(s,t,j9);'],
+  ['let j=j0;let t=s.w[j];\n', 'let j=j0;let t=s.w[j];if(TL)xPre(s,i,I,TL,j,fx);\n'], ['hit(j,vOf(t)+(I.reflect?w.blk:0),0)', 'hit(j,vOf(t)+(I.reflect&&!(TL&&TL.rk)?w.blk:0)+(TL&&TL.tl==="W_WRECK"?xBreak(t):0),0)'],
+  ['if(I.reflect)t.rf=true;', 'if(I.reflect){if(TL)xGuard(s,TL,t);else t.rf=true}'], ['if(I.reflect&&v>h)t.blk+=gb(t,v-h);', 'if(I.reflect&&v>h)xOver(TL,t,v-h);'],
+  ['if(t.mir)applySt(s,t,k,1+v,w);else if(!anti(s,t,k,own)){t.st[k]=', 'if(t.mir||t.ft>1)applySt(s,t,k,1+v,w);else if(!anti(s,t,k,own)){const j9=t.st[k];t.st[k]='], ['(own==="P"&&k==="JAM"?pn(s,"SIGNAL"):0));if(own==="P")sideFx(s,t,k)}}', '(own==="P"&&k==="JAM"?pn(s,"SIGNAL"):0));if(s.pk.W_LINES)t.st[k]=Math.min(CFG.stMax,j9+xMore(s,t,k,t.st[k]-j9,w));if(TL&&k==="JAM")xJammed(s,t,j9);if(own==="P")sideFx(s,t,k)}}'],
+  ['  if(T==="STATUS"&&I.reflect)w.mir=true;', '  if(T==="STATUS"&&I.reflect)w.mir=true;if(TL&&TL.tl)xDone(s,i,I,TL,xNum(TL,val),hit,fx);'], ['if(hay&&w.st.HAYWIRE>0)w.st.HAYWIRE--;', 'if(hay&&!I.gh&&w.st.HAYWIRE>0)w.st.HAYWIRE--;'],
+  ['  ev.push({k:"act",i,o:own,late:!!late,', '  if(s.ac)xNote(s,i,own,fx);ev.push({k:"act",i,o:own,late:!!late,'],
+  // one wedge: a changed JAM does not make it skip, VETERAN HANDS goes on, SHRAPNEL waits for the corp
+  ['let acted=false,extra=0,na=0;', 'let acted=false,extra=0,na=0;const rq=[];'], ['    if(w.st.JAM>0){w.st.JAM--;ovr(s,w,i);', '    const J=w.jm&&s.tl?xJam(s,w,i,I):I;if(w.o!==o||w.fl)break;if(J===I&&w.st.JAM>0){w.st.JAM--;ovr(s,w,i);'],
+  ['else{const f=doAct(s,i,I,ev,false,na++,n>=I.times);acted=true;', 'else if(I.tl==="SHRAPNEL"){s.late.push({i,I,n:na++});acted=true}else{const f=doAct(s,i,J,ev,false,na++,n>=I.times&&(rq[n-I.times]||1));acted=true;if(I.tl==="VETHANDS"&&f%10&&n>=I.times&&extra<CFG.followMax){const L=(rq[n-I.times]||1)+1;if(I.val+(I.t==="STATUS"?1:0)>L-1)rq[extra++]=L}'],
+  ['if(o==="C"&&s.pk.I_FUSEWIRE&&', 'if(o==="C"&&s.pk.I_FUSEWIRE&&s.tl!=="SHRAPNEL"&&'],
+  ['w.fu=0;w.dr=false}\n    for(const i of ord)', 'w.fu=0;w.dr=false;if(w.ft)delete w.ft}\n    for(const i of ord)'], ['const ord=order(s);s.late=[];', 'const ord=order(s);if(s.tl||s.pk.W_COUNTER)xBegin(s);s.late=[];'], ['  if(s.x)xEnd(s,ev);xLate(s,ev);', '  if(s.jq)xAfter(s,ev);if(s.x)xEnd(s,ev);xLate(s,ev);'],
+  ['xHand(s);dossier(s);quick(s);thaw(s,F1)}', 'xHand(s);dossier(s);quick(s);xFirstActs(s);thaw(s,F1)}'],
+  ['w.sr,w.sl||0,w.ch||0])].concat(s.x?[s.x,s.hand]:[]));', 'w.sr,w.sl||0,w.ch||0].concat(w.jm||w.fs||w.ft||w.cw?[[w.jm||0,w.fs||0,w.ft||0,w.cw||0].join()]:[]))].concat(s.x?[s.x,s.hand]:[]));'],
+  ['Object.assign(BOSS,MORE);return{felt,', 'Object.assign(BOSS,MORE);return{TAL,jmOf,swarmed,felt,']
 ];
 /** The place after which fw_rules.js stands: right after the engine's own enemies. */
 const FW_MARK = '/* v26 HQ boss AUTOCLAVE. bars = ';
 /** The rules of the new enemies and of the bosses. */
-const ruleText = () => read(path.join(HERE, 'fw_rules.js')) + read(path.join(HERE, 'fw_bosses.js'));
+const ruleText = () => read(path.join(HERE, 'fw_rules.js')) + read(path.join(HERE, 'fw_bosses.js')) + read(path.join(HERE, 'fw_talents.js'));
 /** The engine block of the four-wedge page, untouched. */
 const engine = () => cut(wedge(), '/*ENGINE-BEGIN*/', '/*ENGINE-END*/');
 /** The engine with the hooks and the new enemies. */
@@ -129,7 +151,12 @@ const FIGHT_EDITS = [
   ['DEADLINE:"Late actions +1."', 'DEADLINE:"What your DELAY wedges do again after the corp is +1."'],
   ['PUPPET:"A haywire corp wedge acts once now."', 'PUPPET:"A corp wedge with HAYWIRE acts once now, on both its neighbors, either side."'],
   ['SOLDER:"Mode cards you play on your own wedges are permanent."', 'SOLDER:"TURRET MODE, WALL MODE, SIGNAL MODE and FIELD MEDIC on your own wedges stay for the fight."'],
-  ['WEAKENED:"A wedge\'s next n actions are 1 smaller.",TOXIN:"The next n heals on a wedge are damage instead."', 'WEAKENED:"The next action of a wedge is 1 smaller.",TOXIN:"The next heal on a wedge is damage instead."']
+  ['WEAKENED:"A wedge\'s next n actions are 1 smaller.",TOXIN:"The next n heals on a wedge are damage instead."', 'WEAKENED:"The next action of a wedge is 1 smaller.",TOXIN:"The next heal on a wedge is damage instead."'],
+  // J2.12: the signature card as a talent of level 2 makes it (env.talent: that of whoever is shown), with a mark; what such a card leaves on a wedge
+  ['function cardHtml(k,h,attr){', 'const chg8=k=>{const t=env.talent&&env.talent(),q=t&&FW.CHANGED&&FW.CHANGED[t];return q&&q.card===k?q:null},txt8=k=>chg8(k)?chg8(k).say:CARDTXT[k];\nfunction cardHtml(k,h,attr){'], ['const fx=CARDFX[k];\n', 'const fx=chg8(k)&&chg8(k).on||CARDFX[k];\n'],
+  ['${CARDTXT[k]?`<span class="txt">${CARDTXT[k]}</span>`:""}', '${txt8(k)?`<span class="txt">${chg8(k)?`<b style="color:var(--you)" title="changed by a talent">◈ </b>`:""}${txt8(k)}</span>`:""}'],
+  ['for(const k of FW.STAT)if(w.st[k]>0)cs.push([k[0]+w.st[k],COL[k],0]);', 'for(const k of FW.STAT)if(w.st[k]>0)cs.push([k[0]+w.st[k]+(k==="JAM"&&FW.jmOf(w)?"◈":""),COL[k],0]);if(w.fs>0)cs.push(["+"+w.fs+"◈","var(--you)",0]);if(w.ft)cs.push([w.ft>2?"HL◈":"ST◈","var(--block)",2]);if(w.cw)cs.push(["1st","var(--you)",2]);'],
+  ['if(I.hay)t+=" <i>(haywire', 'if(I.gh)t+=" <i>(your JAM: its next action harms its own side, or helps yours)</i>";if(I.tl)t+=" <i>("+FW.cname(FW.CHANGED[I.tl].card)+": "+FW.CHANGED[I.tl].say+")</i>";if(I.fs)t+=" <i>(stored: its next action is "+I.fs+" stronger)</i>";if(I.hay)t+=" <i>(haywire']
 ];
 
 /** How Campaign B draws a street: its generator and the names it uses, with the values of its levers. */
