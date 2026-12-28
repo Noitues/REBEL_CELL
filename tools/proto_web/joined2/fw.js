@@ -802,7 +802,7 @@ function drawN(s,n){for(;n>0;n--){if(!s.draw.length){if(!s.discard.length)return
   if(CARDS[k].junk&&s.pk.I_FILTER&&!s.fk.filt){s.fk.filt=1;n++;continue}s.hand.push(k)}}
 function newFight(eid,seed,fam,deck,opt){opt=opt||{};const E=ENEMIES[eid];seed=Math.max(1,Math.floor(+seed)||1);fam=FAMILIES[fam]?fam:"virus";
   const s={eid,fam,seed,rng:Math.imul(seed,2654435761)|0,turn:1,rot:0,en:CFG.energy,enr:0,outcome:"",w:[],hand:[],draw:[],discard:[],pw:{},late:[],q:[],done:{},spoil:0,kl:0,belt:0,bonus:0,reveal:false,show:false,rec:"",anchor:false,lite:false,
-    mode:opt.mode||"",integ:opt.integ!=null?opt.integ:opt.mode==="core"?CFG.integrity:CFG.intHp,ib:CFG.intBlock,down:false,life:0,fuI:{},
+    mode:opt.mode||"",integ:opt.integ!=null?opt.integ:opt.mode==="core"?CFG.integrity:CFG.intHp,ib:opt.shields!=null?Math.max(0,Math.floor(+opt.shields)||0):CFG.intBlock,down:false,life:0,fuI:{},
     /* perks: pk = held ids; tk = this turn's counters (cleared when the wheel turns); fk = this fight's counters; cred = credits earned; disc = cards that cost 1 less this turn */
     pk:{},tk:{},fk:{},cred:0,disc:0,sn:null,
     /* fight inputs for a harder fight (an elite street fight): chb = every corp wedge has that much more health and max; ens = enrage starts that many turns earlier. 0 = off */

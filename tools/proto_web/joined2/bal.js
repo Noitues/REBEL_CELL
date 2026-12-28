@@ -26,7 +26,7 @@ function campaign(q) {
   if (q.snaps) fs.writeFileSync(q.snaps + seed + '.json', JSON.stringify(snaps)); C.crew.concat(C.lost).forEach(o => { levelled[o.cs + (C.lost.includes(o) ? ' lost' : '')] = o.level - 1; });
   const s = JSON.parse(JSON.stringify(G.saved())), d = G.digest(), t1 = Date.now(), base = { kind: 'campaign', boss: j.city.boss, seed, end: j.end, stuck: !j.end, hq: c.hq, raids, nets, lost, losses, allLocked, pulls: j.pulls.map(q => ({ sign: q.sign, heat: q.heat, raid: q.raid, after: q.after })), crew: c.crew.length, tries: j.tries, credits: C.credits, earned: j.earnt + shopped, shopped, paid: j.paid, repairs: j.repairs, recruits: j.recruits, levels: j.gained, spent: j.spent, levelled, stickers: j.got.slice(), cracks, retakes: j.nets.filter(x => x.retake).length, off: j.off.length, heat: j.heat, held: c.held.length, fights: C.fights.length, log: C.fights.map(f => [f.st, f.type, f.enemy, f.cls, f.won ? 1 : 0, f.turns, f.from, f.to, f.layer, f.helps, f.own, f.down ? 1 : 0, f.left]), moves: j.moves.reduce((a, e) => a + (e.m === 'net' ? 1 : 0), 0) }; G.replay(s); return Object.assign(base, { same: G.digest() === d, load: Date.now() - t1, s: Math.round((t1 - t0) / 1000), netS: Math.round(streetMs / 1000), raidS: Math.round(raidMs / 1000) });
 }
-const N9 = (C, cs) => C.crew.find(o => o.cs === cs);
+const GROW9 = require('./growth.js'), N9 = (C, cs) => C.crew.find(o => o.cs === cs);
 
 // ---- raids alone ----
 /** Upgrades and raid lines by the time of a raid of kind 0 to 3, chosen by hand; the seed deals which of them. */
@@ -61,7 +61,7 @@ const offOf = (FW, q) => { const l = FW.BOSS[q.eid] ? FW.BOSS[q.eid].abilities :
 /** One fight: {eid, cls, seed, bot, off}: a class's three families in turn, full health, two of the crew at home. */
 function enemyOf(q) {
   const A = require('./node_api.js'), N = A.core().N, FW = N.FW, tier = tierOf(N, q.eid), fams = Object.keys(FW.FAMILIES).filter(f => FW.FAMILIES[f].cls === q.cls), fam = fams[q.seed % fams.length], F = FW.FAMILIES[fam], r = REF[tier], deck = FW.STARTER(F.sig).concat(F.grow.slice(0, r.grow), r.more.map(k => k === 'SIG' ? F.sig : k)); let cards = 0; const t0 = Date.now();
-  const s = A.bots().duel({ eid: q.eid, seed: q.seed * 7919 + 13, fam, deck, offer: q.offer, opt: { mode: 'block', integ: N.RULES.SCALE, perks: r.imps, bench: CLS.filter(c => c !== q.cls).slice(0, 2), corpDamage: +q.damage || 0, corpHpBonus: +q.health || 0, held: offOf(FW, q) } }, q.bot, 60, id => { if (id.startsWith('play')) cards++; });
+  const s = A.bots().duel({ eid: q.eid, seed: q.seed * 7919 + 13, fam, deck, offer: q.offer, opt: { mode: 'block', integ: N.RULES.SCALE, perks: r.imps, bench: CLS.filter(c => c !== q.cls).slice(0, 2), corpDamage: +q.damage || 0, corpHpBonus: +q.health || 0, toll: GROW9.WEDGE_COST, shields: GROW9.SHIELDS, held: offOf(FW, q) } }, q.bot, 60, id => { if (id.startsWith('play')) cards++; });
   return Object.assign({}, q, { kind: 'enemy', tier, fam, won: s.outcome === 'win' && !s.down, open: !s.outcome, turns: s.turn, hurt: N.RULES.SCALE - Math.max(0, s.integ), cards, s: (Date.now() - t0) / 1000 });
 }
 function bossTable(rows) {

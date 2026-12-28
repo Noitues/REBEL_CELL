@@ -37,11 +37,11 @@
     }
 
     // ---- strong ----
-    const W = { own: 6, hp: 0.6, corp: 6, chp: 0.9, apart: 0.9, cond: 5, owe: 6, virus: 1.4, jam: 1, mark: 0.9, weak: 0.5, toxin: 0.4, exposed: 0.9, corrode: 0.4, haywire: 1, health: 14, toll: 0.5, power: 2.5, assist: 5, rest: 14, beam: 6, ends: 6, bossBeam: 10, next: 0.65, far: 0.4, win: 1000 };
+    const W = { own: 6, hp: 0.6, corp: 6, chp: 0.9, apart: 0.9, cond: 5, owe: 6, virus: 1.4, jam: 1, mark: 0.9, weak: 0.5, toxin: 0.4, exposed: 0.9, corrode: 0.4, haywire: 1, health: 14, toll: 0.5, shield: 0.5, power: 2.5, assist: 5, rest: 14, beam: 6, ends: 6, bossBeam: 10, next: 0.65, far: 0.4, win: 1000 };
     const bad = w => w.st.VIRUS * W.virus + w.st.JAM * W.jam + w.st.MARK * W.mark + w.st.WEAKENED * W.weak + w.st.TOXIN * W.toxin + w.st.EXPOSED * W.exposed + w.st.CORRODE * W.corrode + w.st.HAYWIRE * W.haywire;
     function value(s, from) {
-      const lost = (from - s.integ) * W.health / (s.toll > 1 ? 1 + (s.toll - 1) * W.toll : 1); if (s.outcome === 'win') return W.win - lost - s.turn * 2; let v = 0, own = 0; for (let i = 0; i < 12; i++) { const w = s.w[i]; if (w.o === 'P') { own++; v += W.own + w.hp * W.hp - Math.min(4, bad(w)) * 0.7 + Math.min(3, w.blk) * 0.2; } else v -= W.corp + Math.max(0, FW.share(s, i)) * W.chp + Math.min(4, w.blk) * 0.3 - Math.min(w.hp, bad(w)); }
-      if (s.outcome === 'lose') return -W.win + own; if (s.bz) v -= 6 * (3 - Math.min(3, s.bz.ph)); if (s.x) v -= threat(s) + FW.apart(s) * W.apart; return v - lost;
+      const each = W.health / (s.toll > 1 ? 1 + (s.toll - 1) * W.toll : 1), lost = (from - s.integ) * each; if (s.outcome === 'win') return W.win - lost - s.turn * 2; let v = 0, own = 0; for (let i = 0; i < 12; i++) { const w = s.w[i]; if (w.o === 'P') { own++; v += W.own + w.hp * W.hp - Math.min(4, bad(w)) * 0.7 + Math.min(3, w.blk) * 0.2; } else v -= W.corp + Math.max(0, FW.share(s, i)) * W.chp + Math.min(4, w.blk) * 0.3 - Math.min(w.hp, bad(w)); }
+      if (s.outcome === 'lose') return -W.win + own; if (s.bz) v -= 6 * (3 - Math.min(3, s.bz.ph)); if (s.x) v -= threat(s) + FW.apart(s) * W.apart; return v - lost + s.ib * FW.tollOf(s) * each * W.shield; /* a shield is a lost wedge that costs nothing later on: worth a part of it while the fight goes on */
     }
     /** What an enemy's rule holds in store beyond what the wedges show and the next turns play out. All of it is on screen. */
     function threat(s) {
