@@ -21965,3 +21965,11 @@ Plan and brief updated: `CAMPAIGN_GROWTH_PLAN.md` sections 3 to 5, `BRIEF_JOINED
 ### 2026-12-27 The talent rework is built now
 - Designer: "start building the talent rework now, don't wait for my playtest". Brief: BRIEF_JOINED2_J212.md. His playtest and the critics run on J2.11.
 - Calls (designer may overrule): four majors for each class, so level 5 offers two; rewards of a class come from all three of its card families; a changed trap works in the owner's area as ruled, with a lever to have it follow the owner's traps anywhere, measured both ways.
+
+### 2026-12-28 J2.12 built and merged: talents that change how an operative plays (results, designer to confirm the calls)
+- Built after BRIEF_JOINED2_J212.md, merged on claude/recursing-bhabha-971500. Not on the designer's link yet: saves of J2.11 are refused.
+- Balance on fresh seeds (strong netrun bot, quick raid bot): crew 31 of 100, mixed 15 of 60 (25%), star 5 of 40 (13%); together 51 of 200. Netruns won at tier 3: crew 55%, mixed 48%. Street health of tier 2 / tier 3 / HQ 8 / 16 / 19 (were 5 / 9 / 14), boss health up, raids unchanged.
+- **Missed:** classes 25 points apart (HACKER 79%, SAPPER 73, GUNNER 70, FIXER 54; wanted about 12). HAGGLER wins 38% of its netruns and none of 14 at tier 3: it needs a new idea, not a bigger number. OVERPENETRATION is far the best major (+33 points of fights). Four of the twelve change fewer than 15% of the turns: VETERAN HANDS 14, STATIC BURST 12, OVERSEER 12, HAGGLER 10. Five majors do nothing in fights unless the deck holds their card (AFTERSHOCK, NECROSIS, HANDOFF, BAD WIRING, FIELD REFIT).
+- **Area against own traps** (32 raids a talent): with the owner locked at a site off their way a talent changes 8% of raids with 'area' (as ruled, shipped) and 45% with 'own'. The evidence burned is about the same either way. Open: the designer decides.
+- Calls where a talent differs from the plan are in the README of joined2 ("What J2.12 changed"), among them: VETERAN HANDS' JAM can be sprung early as a plain JAM; STATIC BURST's JAM moves on once; HAGGLER pays no credits after a raid any more.
+- After the merge: text of WRECKER says that the broken block is added, "raid line" is now "talent", the level page fits 1400 x 860, no doubled label at a changed trap.

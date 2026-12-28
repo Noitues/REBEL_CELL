@@ -135,7 +135,7 @@
     W_DEADSHOT: { card: 'FOLLOWUP', say: 'If the target already has it, the action repeats: all of it on the weakest wedge it reaches.', on: null },
     RANGEFINDER: { card: 'FOLLOWUP', say: 'If the target already has it, the action repeats, 1 stronger, on the wedges under the needles, however far.', on: null },
     VETHANDS: { card: 'FOLLOWUP', say: 'If the target already has it, the action repeats, and goes on as long as that is so: each time 1 weaker.', on: null },
-    W_WRECK: { card: 'BLAST', say: 'Uses up the block of the corp wedges in reach; an ATTACK also that of your own. +1 for each wedge beyond the first, up to +3.', on: ['block → damage', 'block → block', 'block → heal', 'block → damage'] },
+    W_WRECK: { card: 'BLAST', say: 'Breaks the block of the corp wedges in reach and adds it to what it does; an ATTACK uses up your own block in reach too. +1 for each wedge beyond the first, up to +3.', on: ['block → damage', 'block → block', 'block → heal', 'block → damage'] },
     SHRAPNEL: { card: 'BLAST', say: 'Goes off after the corp has acted, at every wedge that acted, however far, and 8 stronger.', on: ['who acted', 'who they hit', 'who they hit', 'who acted'] },
     CQB: { card: 'BLAST', say: 'Reaches both sides, 1 stronger: its number is also block for your wedges in reach. +1 for each wedge it reaches beyond the first, up to +3.', on: ['+ your block', '+ damage', '+ block', '+ your block'] },
     STATIC: { card: 'JAM', say: 'Its action puts JAM on whoever it reaches. A JAM that made a wedge skip goes on once to the next corp wedge.', on: ['add', 'JAM moves on', 'JAM moves on', 'double'] },
