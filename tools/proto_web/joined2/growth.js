@@ -18,7 +18,16 @@
     // ---- levels ----
     MAX_LEVEL: 5, OFFERS: 3, MINORS: 2, LEVELS_WON: 1,
     // ---- raid lines: their numbers ----
-    LINE: { CQB: 8, SHRAPNEL: 8, SHRAPNEL_GIFT: 2, W_WRECK: 5, RANGEFINDER: 1, RANGE_LONG: 5, W_DEADSHOT: 8, VETHANDS: 5, SWARMTAC: 5, STATIC: 9, W_GHOST: 3, W_FOREMAN: 6, OVERSEER: 4, HAGGLE: 25, QUICK: 1, SCOPE: 1, SCOPE_GIFT: 4, COMBO: 4, EXEC: 8, OVERRIDE: 8, PIERCE: 1, PIERCE_LONG: 7, AP: 12, RESON: 8, RESON_US: 3, FORT: 5, HEAD: 30, HOLSTER: 3, PACK: 1, TRAINER: 1, TRAINER_WALL: 1, PACK_PLAY: 1, MENDER: 10, BANK: 25 },
+    LINE: {
+      // the twelve signatures (J2.12): DEADSHOT holds the first so many times as long; RANGE FINDER: corners more in a row, for this share of the time each; CLOSE QUARTERS: corners more down the street; WRECKER: blocks of the street; SHRAPNEL: steps of fuse, times as long; SWARM TACTICS: blocks round, one of so many goes back
+      W_DEADSHOT: 3, RANGEFINDER: 1, RANGE_PART: 0.5, CQB: 3, W_WRECK: 3, WRECK_X: 1, FUSE: 3, FUSE_X: 2, SWARMTAC: 2, SWARM_PART: 2,
+      // majors: NECROSIS slows for so many times as long as FOAM would hold; BAD WIRING: corners more in the row than a circle has from end to end
+      NECRO: 3, BADW: 3,
+      // talents that are no longer offered
+      QUICK: 1, SCOPE: 1, SCOPE_GIFT: 4, COMBO: 4, HEAD: 30, HOLSTER: 3, PACK: 1, PACK_PLAY: 1, TRAINER: 1, TRAINER_WALL: 1, MENDER: 10, BANK: 25
+    },
+    /** What a talent changes in a raid: 'area' = the traps of its kind that stand where its owner is posted, whoever brought them; 'own' = the traps its owner brought, wherever they stand. */
+    TALENT_REACH: 'area',
     /** For measurements only: talents that do nothing on the street, or nothing in a raid. 'all', or a list of them; null in the game. */
     MUTE: { street: null, raid: null },
     // ---- what talents do on the street that the engine does not know (J2.7) ----
@@ -71,29 +80,42 @@
   const FLAT = v => [v, v, v, v, v];
   G.NEUTRAL = { HELP: { GUNNER: FLAT(4), SAPPER: FLAT(6), HACKER: FLAT(2), FIXER: FLAT(4), TIMES: FLAT(1), REST: FLAT(0), WIDE: {} }, WEDGE_COST: 0, SHIELDS: 2, LAST_LINE: 0, RAID_COST: null, STREET: { 1: PLAIN, 2: PLAIN, 3: PLAIN, 4: PLAIN }, BOSS: { health: 0, damage: 0 }, FOE: {}, WAVE: { TROOPERS: [0, 0, 0, 0], SPECIALS: [0, 0, 0, 0], EVIDENCE: [0, 0, 0, 0] }, PRICE: 1 };
   const L = G.LINE, steps = n => n + (n === 1 ? ' step' : ' steps'), blocks = n => n + (n === 1 ? ' block' : ' blocks');
-  /** The signatures and majors in a raid. at: 'area' (only where its owner is posted, and in the DMZ beside it) or 'cell' (everywhere, as long as its owner is in the crew). gift: an extra piece that goes only there. */
+  /**
+   * What signatures and majors do in a raid (J2.12): they change how traps behave, and bring none. at: 'area' (traps in the streets where its owner is posted, and in the DMZ beside them; TALENT_REACH), 'post' (what the FIXER at the site may do once a raid) or 'cell' (everywhere, as long as its owner is in the crew).
+   * sig: a talent of level 2. kind: the traps it changes. gift: an extra piece that goes only there (only talents that are no longer offered). mark: the letter by such a trap on the map.
+   */
   G.LINES_OF = {
-    CQB: { name: 'CLOSE QUARTERS', cls: 'SAPPER', at: 'area', say: 'While they walk ' + L.QUICK + ' more roadblock a round may go up here, right at them too. Whoever stands beside one is held ' + steps(L.CQB) + '.' },
-    SHRAPNEL: { name: 'SHRAPNEL', cls: 'SAPPER', at: 'area', gift: 'FIRE', say: L.SHRAPNEL_GIFT + ' more CAR FIRE, only here; and CAR FIRE burns ' + steps(L.SHRAPNEL) + ' longer here.' },
-    W_WRECK: { name: 'WRECKER', cls: 'SAPPER', at: 'area', gift: 'WALL', say: L.W_WRECK + ' more roadblocks, only here.' },
-    RANGEFINDER: { name: 'RANGE FINDER', cls: 'GUNNER', at: 'area', say: 'JAM reaches ' + blocks(L.RANGEFINDER) + ' further here and holds ' + steps(L.RANGE_LONG) + ' longer.' },
-    W_DEADSHOT: { name: 'DEADSHOT', cls: 'GUNNER', at: 'area', say: 'JAM holds ' + steps(L.W_DEADSHOT) + ' longer here.' },
-    VETHANDS: { name: 'VETERAN HANDS', cls: 'GUNNER', at: 'area', gift: 'JAM', say: L.VETHANDS + ' more JAM, only here.' },
-    SWARMTAC: { name: 'SWARM TACTICS', cls: 'HACKER', at: 'area', say: 'FALSE ORDERS send them ' + blocks(L.SWARMTAC) + ' further here.' },
-    STATIC: { name: 'STATIC BURST', cls: 'HACKER', at: 'area', say: 'BLACKOUT lasts ' + steps(L.STATIC) + ' longer here.' },
-    W_GHOST: { name: 'GHOST', cls: 'HACKER', at: 'area', say: L.W_GHOST + ' more pieces may go in the DMZ here.' },
-    W_FOREMAN: { name: 'FOREMAN', cls: 'FIXER', at: 'area', say: 'A truck needs ' + steps(L.W_FOREMAN) + ' longer for a roadblock here.' },
-    OVERSEER: { name: 'OVERSEER', cls: 'FIXER', at: 'area', gift: 'COPY', say: L.OVERSEER + ' more copied traps, only here.' },
-    HAGGLE: { name: 'HAGGLER', cls: 'FIXER', at: 'cell', say: L.HAGGLE + ' credits after each raid.' },
-    QUICK: { name: 'QUICK DRAW', at: 'area', gift: 'WALL', say: L.QUICK + ' more roadblock, only here; and ' + L.QUICK + ' more a round may go up here while they walk.' },
+    W_DEADSHOT: { name: 'DEADSHOT', cls: 'GUNNER', sig: true, at: 'area', kind: 'JAM', say: 'JAM holds only the first of them, ' + L.W_DEADSHOT + ' times as long. The others walk on.' },
+    RANGEFINDER: { name: 'RANGE FINDER', cls: 'GUNNER', sig: true, at: 'area', kind: 'JAM', say: 'JAM covers ' + (1 + L.RANGEFINDER) + ' corners in a row, half as long each.' },
+    VETHANDS: { name: 'VETERAN HANDS', cls: 'GUNNER', sig: true, at: 'area', kind: 'JAM', say: 'JAM sprung on the last of a group holds all of the group that came through.' },
+    CQB: { name: 'CLOSE QUARTERS', cls: 'SAPPER', sig: true, at: 'area', kind: 'FOAM', say: 'FOAM runs ' + L.CQB + ' corners down the street, not all round.' },
+    SHRAPNEL: { name: 'SHRAPNEL', cls: 'SAPPER', sig: true, at: 'area', kind: 'FIRE', say: 'CAR FIRE starts ' + steps(L.FUSE) + ' after you spring it and burns twice as long.' },
+    W_WRECK: { name: 'WRECKER', cls: 'SAPPER', sig: true, at: 'area', kind: 'FIRE', say: 'CAR FIRE shuts the next ' + blocks(L.W_WRECK) + ' of the street, not its corner.' },
+    STATIC: { name: 'STATIC BURST', cls: 'HACKER', sig: true, at: 'area', kind: 'DARK', say: 'BLACKOUT moves along with the first unit it catches.' },
+    SWARMTAC: { name: 'SWARM TACTICS', cls: 'HACKER', sig: true, at: 'area', kind: 'ORDERS', say: 'FALSE ORDERS reach ' + blocks(L.SWARMTAC) + ' round and send back every second unit.' },
+    W_GHOST: { name: 'GHOST', cls: 'HACKER', sig: true, at: 'area', kind: 'ORDERS', say: 'FALSE ORDERS send them down a side street you choose, not back.' },
+    W_FOREMAN: { name: 'FOREMAN', cls: 'FIXER', sig: true, at: 'post', say: 'The trap the FIXER makes ready comes back to your hand, to lay anywhere.' },
+    OVERSEER: { name: 'OVERSEER', cls: 'FIXER', sig: true, at: 'area', kind: 'COPY', say: 'A FIXER\'s copied trap turns into whatever trap sprang last.' },
+    HAGGLE: { name: 'HAGGLER', cls: 'FIXER', sig: true, at: 'post', say: 'The FIXER does not make a trap ready: once a raid they turn a ready one into another kind.' },
+    AP: { name: 'AP ROUNDS', cls: 'GUNNER', at: 'area', kind: 'JAM', say: 'JAM leaves its corner open, and no commander frees whoever it holds.' },
+    EXEC: { name: 'EXECUTIONER', cls: 'GUNNER', at: 'area', kind: 'JAM', say: 'JAM may be laid right at them.' },
+    PIERCE: { name: 'OVERPENETRATION', cls: 'GUNNER', at: 'area', kind: 'JAM', say: 'While JAM holds, whoever comes to its corner is held too.' },
+    QUICK: { name: 'QUICK DRAW', cls: 'GUNNER', at: 'area', kind: 'JAM', say: 'All the JAMs you held back may go up at once while they walk.' },
+    CHAINB: { name: 'CHAIN BLAST', cls: 'SAPPER', at: 'area', kind: 'FOAM', say: 'FOAM that reaches a CAR FIRE, burning or not, spreads on round it.' },
+    AFTER: { name: 'AFTERSHOCK', cls: 'SAPPER', at: 'area', kind: 'FOAM', say: 'FOAM holds them when they would walk on: on top of what holds them already.' },
+    NECRO: { name: 'NECROSIS', cls: 'SAPPER', at: 'area', kind: 'FOAM', say: 'FOAM slows them to half for ' + L.NECRO + ' times as long, instead of holding them. Trucks are held.' },
+    RESON: { name: 'RESONANCE', cls: 'SAPPER', at: 'area', kind: 'FOAM', say: 'FOAM and CAR FIRE side by side spring together, and each covers what both cover.' },
+    OVERRIDE: { name: 'OVERRIDE', cls: 'HACKER', at: 'area', kind: 'DARK', say: 'BLACKOUT may be laid right where a unit stands. It counts for nothing in the DMZ.' },
+    HANDOFF: { name: 'HANDOFF', cls: 'HACKER', at: 'area', kind: 'ORDERS', say: 'Whoever FALSE ORDERS send back passes them on to the next unit they meet.' },
+    BADW: { name: 'BAD WIRING', cls: 'HACKER', at: 'area', kind: 'DARK', say: 'BLACKOUT is a line down the street, not a circle.' },
+    W_LINES: { name: 'EXPOSED LINES', cls: 'HACKER', at: 'area', kind: 'ORDERS', say: 'FALSE ORDERS reach everybody who is held, wherever they stand here.' },
+    FORT: { name: 'FORTIFIER', cls: 'FIXER', at: 'area', kind: 'ANY', say: 'No scout can cut a trap here. They stop for it all the same.' },
+    TRANSF: { name: 'TRANSFUSION', cls: 'FIXER', at: 'area', kind: 'ANY', say: 'A trap that caught nobody may be taken back into your hand before the next round.' },
+    REFIT: { name: 'FIELD REFIT', cls: 'FIXER', at: 'area', kind: 'ANY', say: 'Once a round, while they walk, a ready trap may be moved to the next corner.' },
+    W_COUNTER: { name: 'COUNTERWEIGHT', cls: 'FIXER', at: 'area', say: 'Roadblocks may go up right behind them, at any time, on a street they have walked.' },
+    // no longer offered
     SCOPE: { name: 'LONG SHOT', at: 'area', gift: 'FOAM', say: L.SCOPE_GIFT + ' more FOAM, only here; and ' + L.SCOPE + ' more trap a round may go up here while they walk.' },
     COMBO: { name: 'CHAIN RUNNER', at: 'area', say: 'The first named combo here in each round brings ' + L.COMBO + ' roadblocks back to your hand.' },
-    EXEC: { name: 'EXECUTIONER', at: 'area', say: 'What the named combos hold here is held ' + steps(L.EXEC) + ' longer.' },
-    OVERRIDE: { name: 'OVERRIDE', at: 'area', say: 'When a BLACKOUT ends, whoever stands in it here is held ' + steps(L.OVERRIDE) + '.' },
-    PIERCE: { name: 'OVERPENETRATION', at: 'area', say: 'FOAM reaches ' + blocks(L.PIERCE) + ' further here and holds ' + steps(L.PIERCE_LONG) + ' longer.' },
-    AP: { name: 'AP ROUNDS', at: 'area', say: 'JAM holds a truck ' + steps(L.AP) + ' longer here.' },
-    RESON: { name: 'RESONANCE', at: 'area', say: 'A trap here that catches ' + L.RESON_US + ' or more holds them ' + steps(L.RESON) + ' longer.' },
-    FORT: { name: 'FORTIFIER', at: 'area', say: 'A truck needs ' + steps(L.FORT) + ' longer for a roadblock here.' },
     HEAD: { name: 'HEADHUNTER', at: 'area', say: 'The first unit that is taken out here in a raid pays ' + L.HEAD + ' credits.' },
     HOLSTER: { name: 'SECOND HOLSTER', at: 'area', gift: 'ANY', say: L.HOLSTER + ' more traps, only here, of any kind your crew brings.' },
     CROSS: { name: 'CROSS-TRAINED', at: 'area', say: 'The raid line of another signature too.' },
@@ -102,23 +124,26 @@
     MENDER: { name: 'MENDER', at: 'cell', say: L.MENDER + '% HQ health after each raid.' },
     BANK: { name: 'BANKER', at: 'cell', say: L.BANK + ' credits after each raid.' }
   };
-  G.SIGS = Object.keys(G.LINES_OF).filter(k => G.LINES_OF[k].cls); G.MAJORS = Object.keys(G.LINES_OF).filter(k => !G.LINES_OF[k].cls);
+  /** The three signatures and the four majors of each class; only these are offered (J2.12). */
+  G.SIGS = Object.keys(G.LINES_OF).filter(k => G.LINES_OF[k].sig); G.MAJORS_OF = {}; G.MAJORS = Object.keys(G.LINES_OF).filter(k => G.LINES_OF[k].cls && !G.LINES_OF[k].sig); G.MAJORS.forEach(k => { const c = G.LINES_OF[k].cls; (G.MAJORS_OF[c] = G.MAJORS_OF[c] || []).push(k); });
+  /** Talents whose rules are still there but which nobody is offered any more (J2.12). */
+  G.RETIRED = ['HEAD', 'BANK', 'MENDER', 'HOLSTER', 'PACK', 'TRAINER', 'SCOPE', 'COMBO', 'CROSS'];
   /** The one signature card of each class as it comes, in one line. */
   G.CARD_WAS = { FOLLOWUP: 'If the target already has it, the action repeats once.', BLAST: '+1 for each wedge it reaches beyond the first, up to +3.', JAM: 'Its action puts JAM on whoever it reaches. A wedge with JAM skips its next action.', REFLECT: 'Defense that hits back: what block stops is returned.' };
   /** What each talent of level 2 makes of it (J2.12; the rules are in fw_talents.js). say: the card in one line; on: what stands by the four types of wedge, ATTACK, DEFEND, HEAL, STATUS, null = as it was. */
   G.CHANGED = {
     W_DEADSHOT: { card: 'FOLLOWUP', say: 'If the target already has it, the action repeats: all of it on the weakest wedge it reaches.', on: null },
-    RANGEFINDER: { card: 'FOLLOWUP', say: 'If the target already has it, the action repeats on the wedges under the needles, however far.', on: null },
+    RANGEFINDER: { card: 'FOLLOWUP', say: 'If the target already has it, the action repeats, 2 stronger, on the wedges under the needles, however far.', on: null },
     VETHANDS: { card: 'FOLLOWUP', say: 'If the target already has it, the action repeats, and goes on as long as that is so: each time 1 weaker.', on: null },
-    W_WRECK: { card: 'BLAST', say: 'Breaks the block of the corp wedges in reach and uses it. +1 for each wedge it reaches beyond the first, up to +3.', on: ['block → damage', 'block → block', 'block → heal', 'block → damage'] },
-    SHRAPNEL: { card: 'BLAST', say: 'Goes off after the corp has acted, at every wedge that acted, however far.', on: ['who acted', 'who they hit', 'who they hit', 'who acted'] },
+    W_WRECK: { card: 'BLAST', say: 'Uses up the block of the corp wedges in reach; an ATTACK also that of your own. +1 for each wedge beyond the first, up to +3.', on: ['block → damage', 'block → block', 'block → heal', 'block → damage'] },
+    SHRAPNEL: { card: 'BLAST', say: 'Goes off after the corp has acted, at every wedge that acted, however far, and 3 stronger.', on: ['who acted', 'who they hit', 'who they hit', 'who acted'] },
     CQB: { card: 'BLAST', say: 'Reaches both sides: its number is also block for your wedges in reach. +1 for each wedge it reaches beyond the first, up to +3.', on: ['+ your block', '+ damage', '+ block', '+ your block'] },
     STATIC: { card: 'JAM', say: 'Its action puts JAM on whoever it reaches. A JAM that made a wedge skip goes on to the next corp wedge.', on: ['add', 'JAM moves on', 'JAM moves on', 'double'] },
-    SWARMTAC: { card: 'JAM', say: 'Its JAM makes no wedge skip. As long as it holds, every hit on that wedge does 2 more, as with MARK.', on: null },
+    SWARMTAC: { card: 'JAM', say: 'Its JAM makes no wedge skip. As long as it holds, every hit on that wedge does 4 more.', on: null },
     W_GHOST: { card: 'JAM', say: 'Its JAM makes no wedge skip: the next action of that wedge harms its own side, or helps yours.', on: null },
-    W_FOREMAN: { card: 'REFLECT', say: 'What block stops is stored: the next action of that wedge is so much stronger.', on: ['own block', 'who it guards', 'spare heal', 'statuses too'] },
-    OVERSEER: { card: 'REFLECT', say: 'Defense that hits back: statuses are returned as well as damage.', on: ['+ its statuses', 'both return', '+ statuses', 'both return'] },
-    HAGGLE: { card: 'REFLECT', say: 'Nothing goes back: a wedge heals for as much as its block stops.', on: ['own block', 'who it guards', 'healed, too', 'statuses too'] }
+    W_FOREMAN: { card: 'REFLECT', say: 'What block stops is stored: the next action of that wedge is stronger by twice as much.', on: ['own block', 'who it guards', 'spare heal', 'statuses too'] },
+    OVERSEER: { card: 'REFLECT', say: 'Defense that hits back 1 harder: statuses are returned as well as damage.', on: ['+ its statuses', 'both return', '+ statuses', 'both return'] },
+    HAGGLE: { card: 'REFLECT', say: 'Nothing goes back: a wedge heals for twice what its block stops.', on: ['own block', 'who it guards', 'healed, too', 'statuses too'] }
   };
   /** Majors that are never offered, and why. */
   G.NOT_OFFERED = { LEARN: 'levels are given, not earned by running' };

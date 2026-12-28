@@ -1,7 +1,9 @@
 /* ---- J2.12: talents. Those of level 2 change what the one signature card of a class does (FOLLOW-UP, BLAST, JAM, REFLECT), on every type of wedge; two new majors stand here too. With none of them a fight is what it was: nothing here is kept in a state unless it is needed.
    State of theirs: s.tl = the talent of level 2 of whoever runs; on a wedge jm = how much of its JAM came from a changed card, fs = what is stored for its next action, ft = what is stopped by its block is stored (1), the statuses too (2), statuses heal it (3), cw = healed to full in the last turn. */
 const TAL=["W_DEADSHOT","RANGEFINDER","VETHANDS","W_WRECK","SHRAPNEL","CQB","STATIC","SWARMTAC","W_GHOST","W_FOREMAN","OVERSEER","HAGGLE"];
-for(const k of TAL)PERKS[k]={nm:k,kind:"SIGNATURE",st:"FIGHT",n:1,line:"",hook:{trigger:"",filters:[]},n2:0};
+for(const k of TAL)PERKS[k]={nm:k,kind:"SIGNATURE",st:"FIGHT",n:0,line:"",hook:{trigger:"",filters:[]},n2:0};
+/* their numbers: SHRAPNEL, RANGE FINDER: added to what it does; VETERAN HANDS: how many repeats are at full strength; FOREMAN, HAGGLER: times what block stopped; WRECKER: 1 = an ATTACK uses up the block of your own wedges in reach too; SWARM TACTICS: more on every hit than MARK; OVERSEER: more goes back. n2 of FOREMAN and HAGGLER: 1 = an ATTACK does not add its own block to its hit. All measured with bal_talents.js */
+Object.assign(PERKS.SHRAPNEL,{n:3});Object.assign(PERKS.RANGEFINDER,{n:2});Object.assign(PERKS.SWARMTAC,{n:2});Object.assign(PERKS.VETHANDS,{n:1});Object.assign(PERKS.W_FOREMAN,{n:2});Object.assign(PERKS.HAGGLE,{n:2});Object.assign(PERKS.OVERSEER,{n:1});Object.assign(PERKS.W_WRECK,{n:1});
 PERKS.W_LINES={nm:"EXPOSED LINES",kind:"MAJOR",st:"FIGHT",n:2,line:"A debuff you put on a corp wedge that already has another one counts double.",hook:{trigger:"",filters:[]},n2:0};
 PERKS.W_COUNTER={nm:"COUNTERWEIGHT",kind:"MAJOR",st:"FIGHT",n:1,line:"A wedge of yours that was healed to full health this turn acts once at the start of your next turn, before you play.",hook:{trigger:"",filters:[]},n2:0};
 const keep=(w,k,n)=>{if(n>0)w[k]=n;else delete w[k]};
@@ -19,8 +21,8 @@ function xTal(s,i,R){const w=s.w[i];
   if(w.o==="C"){const j=jmOf(w);if(j>0&&s.tl!=="STATIC"&&R.acts!==undefined){if(!w.fl&&!R.bomb&&!w.sl&&!R.off&&R.t!=="NULL")R.acts=Math.max(0,R.times-(w.st.JAM-j));if(s.tl==="W_GHOST"&&w.st.JAM===j){R.gh=true;R.tg=turned(s,i,R)}}return R}
   if(w.fs>0&&(R.t!=="STATUS"||R.sts.length))R.fs=w.fs;
   if(!R.sg)return R;R.tl=s.tl;
-  if(s.tl==="SHRAPNEL"){const own=Math.max(0,Math.min(CFG.blastMax+R.shot,Math.max(0,R.tg.length-1)));R.blast-=own;R.val=Math.max(0,R.val+(R.shot-own)*(R.armed?2:1));const foe=R.t==="ATTACK"||R.t==="STATUS"||R.drain,on=[];s.w.forEach((x,j)=>{if(x.o!=="C")return;const q=info(s,j);if(!q.acts||q.idle)return;if(foe)on.push(j);else for(const y of q.tg)if(s.w[y].o==="P"&&!on.includes(y))on.push(y)});R.tg=on.sort((a,b)=>a-b)}
-  if(s.tl==="W_WRECK"&&!R.hay){const l=R.ofs?R.tg:reachOf(s,i,R.reach,false,R.all);R.broke=l.reduce((a,j)=>a+(s.w[j].o==="C"?s.w[j].blk:0),0);if(!R.ofs)R.fo=l;if(R.t==="STATUS")R.idle=R.idle&&!R.broke}
+  if(s.tl==="SHRAPNEL"){const own=Math.max(0,Math.min(CFG.blastMax+R.shot,Math.max(0,R.tg.length-1)));R.blast-=own;R.val=Math.max(0,R.val+(R.shot-own+PERKS.SHRAPNEL.n)*(R.armed?2:1));const foe=R.t==="ATTACK"||R.t==="STATUS"||R.drain,on=[];s.w.forEach((x,j)=>{if(x.o!=="C")return;const q=info(s,j);if(!q.acts||q.idle)return;if(foe)on.push(j);else for(const y of q.tg)if(s.w[y].o==="P"&&!on.includes(y))on.push(y)});R.tg=on.sort((a,b)=>a-b)}
+  if(s.tl==="W_WRECK"&&!R.hay){const l=R.ofs?R.tg:reachOf(s,i,R.reach,false,R.all);R.broke=l.reduce((a,j)=>a+(s.w[j].o==="C"?s.w[j].blk:0),0);if(!R.ofs)R.fo=l;if(R.ofs&&R.t!=="STATUS"&&PERKS.W_WRECK.n){R.own=reachOf(s,i,R.reach,true,R.all).concat(i)}/* what your DEFEND wedges put up first is not up yet: the forecast shows it */if(R.t==="STATUS")R.idle=R.idle&&!R.broke}
   if(s.tl==="CQB"&&!R.hay){R.fo=reachOf(s,i,R.reach,R.t!=="DEFEND",R.all);if(R.t==="STATUS")R.idle=R.idle&&!R.fo.length}
   return R}
 /* before an action: who it reaches with the changed card (tg is changed in place) and what becomes of its number: (number * mul) + add. rpt = 0, or which repeat this is */
@@ -28,11 +30,12 @@ function xAim(s,i,I,tg,rpt,late){const w=s.w[i],T=I.t,L={tl:"",mul:1,add:0,foe:T
   if(w.fs>0&&(T!=="STATUS"||I.sts.length)){L.add+=w.fs;delete w.fs}
   if(!I.tl||w.st.HAYWIRE>0)return L.add?L:null;L.tl=I.tl;const put=l=>{tg.length=0;tg.push(...l)},ok=j=>(s.w[j].o==="C")===L.foe&&!s.w[j].sl&&j!==i&&!(L.foe&&xShut(s,j));
   if(L.tl==="W_DEADSHOT"&&rpt&&tg.length>1){const n=tg.length,b=tg.slice().sort((x,y)=>s.w[x].hp-s.w[y].hp||x-y)[0];put([b]);if(T==="STATUS")L.add+=n-1;else L.mul=n}
-  if(L.tl==="RANGEFINDER"&&rpt){const l=s.w.map((_,j)=>j).filter(j=>pointed(s,j)&&ok(j));if(l.length)put(l)}
-  if(L.tl==="VETHANDS"&&rpt>1)L.add-=rpt-1;
+  if(L.tl==="RANGEFINDER"&&rpt){const l=s.w.map((_,j)=>j).filter(j=>pointed(s,j)&&ok(j));if(l.length)put(l);L.add+=PERKS.RANGEFINDER.n}
+  if(L.tl==="VETHANDS"&&rpt>PERKS.VETHANDS.n)L.add-=rpt-PERKS.VETHANDS.n;
   if(L.tl==="SHRAPNEL")put(s.w.map((_,j)=>j).filter(j=>(L.foe?s.ac:s.hu)&&(L.foe?s.ac:s.hu)[j]&&(ok(j)||j===i&&!L.foe)));
   if(L.tl==="W_WRECK"&&!L.foe)for(const j of I.fo||[])L.add+=xBreak(s.w[j]);
-  L.rk=I.reflect&&(L.tl==="W_FOREMAN"||L.tl==="HAGGLE");return L}
+  if(L.tl==="W_WRECK"&&L.foe)for(const j of I.own||[]){const t=s.w[j];if(t.o==="P"){L.add+=t.blk;t.blk=0;t.kb=0}}
+  L.rk=I.reflect&&!!PERKS[L.tl].n2;return L}
 const xNum=(L,v)=>Math.max(0,v*L.mul+L.add);
 /* WRECKER: the block of a corp wedge breaks; how much it was */
 function xBreak(t){if(t.o!=="C")return 0;const b=t.blk;t.blk=0;t.kb=0;return b}
@@ -55,7 +58,7 @@ function xDone(s,i,I,L,v,hit,fx){const w=s.w[i];if(w.o!=="P")return;
   if(I.reflect){if(I.t==="ATTACK"){if(L.tl==="W_FOREMAN")w.ft=1;if(L.tl==="HAGGLE")w.dr=true}if(I.t==="STATUS"){w.mir=L.tl!=="W_FOREMAN"&&L.tl!=="HAGGLE";if(L.tl==="W_FOREMAN")w.ft=2;if(L.tl==="HAGGLE"){w.ft=3;w.dr=true}if(L.tl==="OVERSEER")w.rf=true}}
   if(L.tl==="CQB"){const n=I.t==="STATUS"?1+v:v;for(const j of I.fo||[]){const t=s.w[j];if(w.o!=="P"||w.hp<=0)break;if(I.t==="DEFEND"){if(t.o==="C")hit(j,n,0)}else if(t.o==="P"){const g=gb(t,n);t.blk+=g;fx.push({j,blk:g})}}}}
 /* block of a wedge stopped b */
-const xStop=(t,b)=>{if(b>0&&(t.ft===1||t.ft===2))t.fs=(t.fs||0)+b};
+const xStop=(t,b)=>{if(b>0&&(t.ft===1||t.ft===2))t.fs=(t.fs||0)+b*PERKS.W_FOREMAN.n};
 /* a status thrown at a wedge that stops them: stored, or health */
 const xCatch=(s,t,n)=>{if(t.ft===2)t.fs=(t.fs||0)+n;else if(!t.core)healOn(s,t,n)};
 /* who acted, and whom they touched: what SHRAPNEL goes off at */
