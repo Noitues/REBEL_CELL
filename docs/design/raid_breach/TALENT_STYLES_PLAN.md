@@ -1,61 +1,72 @@
-# Talents that change how an operative plays (proposal, 2026-12-27)
+# Talents that change how an operative plays (draft 2, 2026-12-27)
 
-Not ruled, not built. Designer: "Talents should be quite impactful to the behavior of an operative. Goal is drive synergies not just raw numbers."
+Not built. The three rules below are the designer's (DECISIONS, 2026-12-27); every single talent is a draft.
 
-**One sentence:** the level 2 talent gives an operative a style, one rule that works the same way in their fights, in the raid they are posted at, and in the help they give others.
+| Level | Kind | What it does | What it never does |
+|---|---|---|---|
+| 2 | signature talent, 1 of 3 | changes the nature of the class's signature card, and of what the class brings to a raid | add a copy, a new trap or a new ability |
+| 3, 4, 5 | major | changes the wedges, buffs and debuffs the class leans on; in raids how its traps are placed or work | touch the signature card |
+| 3, 4, 5 | minor, two with each major | plain +1, as today | |
 
-## What is there today (J2.11)
+## Open: one signature card for each class
 
-| Talent | On the street | In a raid |
-|---|---|---|
-| 12 signatures (level 2) | one more copy of their signature card, or another signature card in its place | 11 of 12 are "more pieces", "longer" or credits; only CLOSE QUARTERS changes what you may do |
-| 16 majors (levels 3 to 5) | about half change a rule (AP ROUNDS, RESONANCE, OVERRIDE), the rest are +1, credits, health or a card | nearly all "longer" or "more" |
-| 25 minors (two with each major) | mostly +1; four of them link the signature to a status | 3 to 6 steps longer, or one piece more |
+Today every class has three signature cards and an operative is drafted with one of them. The draft below takes one card for each class, the one that fits how that class already helps others (damage, area charge, JAM, block). The other eight stay in the game as cards to find.
+Otherwise every one of the twelve cards needs its own two or three talents: 24 to 36 instead of 12.
 
-So the level that should decide who somebody is decides least. Measured: with all raid lines off, or all street effects off, campaigns are won about as often as with them.
+## Level 2: twelve signature talents
 
-## The rules of the rework
+What the cards do today: FOLLOW-UP, the wedge acts again if its target meets a condition (an ATTACK: it is wounded). BLAST, +1 for each wedge reached beyond the first. JAM, the wedge skips its next action. REFLECT, what your wedge blocks is returned.
 
-1. **A signature is a rule, not a card.** It keeps its extra card and adds a behavior.
-2. **The same verb in both halves,** so one idea is learned once.
-3. **A talent asks for something else:** a card, an implant, a trap, or another person. No talent is only a number.
-4. **It goes with the person as a helper:** their help carries their style. That makes pairs of people worth building.
-5. Nothing that readies sprung traps (only the FIXER, once a raid), and no announcing of what a trap will catch (standing rulings).
-6. Numbers stay small; the corp never grows with the build.
+| Class | Talent | The card becomes | In a raid |
+|---|---|---|---|
+| GUNNER, FOLLOW-UP; brings JAM traps | DEADSHOT | the second action puts everything into the weakest wedge it reaches | JAM holds only the first unit, three times as long; the others walk on |
+| | RANGE FINDER | the second action hits the wedges under the needles, not the neighbors | JAM covers two corners in a row, half as long each |
+| | VETERAN HANDS | it goes on acting until the condition fails, each time 1 weaker | JAM waits for the last unit of a group instead of the first |
+| SAPPER, BLAST; brings FOAM and CAR FIRE | WRECKER | it breaks block first and deals the broken block as damage | CAR FIRE shuts a street, not a corner |
+| | SHRAPNEL | it goes off after the corp has acted, at every wedge that acted | CAR FIRE is on a fuse: it starts 3 steps after you spring it and burns twice as long |
+| | CLOSE QUARTERS | it also reaches your own wedges and gives them its number as block | FOAM runs along one street for 3 corners instead of spreading around |
+| HACKER, JAM; brings FALSE ORDERS and BLACKOUT | STATIC BURST | a JAM that made a wedge skip jumps to the next corp wedge instead of ending | BLACKOUT moves along with the first unit it catches |
+| | SWARM TACTICS | the wedge does not skip; every hit on it counts as MARKED while it holds JAM | FALSE ORDERS send back only half the group: it is split |
+| | GHOST | the wedge does not skip; its action lands on its own side | FALSE ORDERS send them down a side street you choose, not back |
+| FIXER, REFLECT; copies a trap, readies one again | FOREMAN | what it blocks is stored and added to that wedge's next action | the trap made ready again comes back to your hand, to lay anywhere |
+| | OVERSEER | it returns statuses as well as damage | the copy is chosen in the raid: a copy of the last trap that sprang |
+| | HAGGLER | it heals the wedge for what it blocked, and returns nothing | instead of readying a trap, turn one that is ready into another kind |
 
-## The twelve styles (first draft)
+## Majors: what each class leans on
 
-| Style, class | Family | In their fights | At their post in a raid | Goes with |
-|---|---|---|---|---|
-| WRECKER, SAPPER | VIRUS | the first infected wedge you hit each turn suffers its virus at once | a truck that smashes a roadblock here counts as stuck in FOAM for as long | attackers, PYRE; TAILBACK and HIJACK |
-| SHRAPNEL, SAPPER | DELAY | a wedge that acts late sets off the next wedge clockwise too | a CAR FIRE that burns out leaves rubble on its corner | where you put DELAY; PINBALL |
-| CLOSE QUARTERS, SAPPER | BLAST | an action that reaches 3 or more wedges gives block to yours in its reach | 1 more roadblock a round, right at them; whoever stands beside it is held (as today) | RANGE, REFLECT; SPILL, CRUSH |
-| RANGE FINDER, GUNNER | AIM | the first NUDGE each turn: the wedge of yours it brings under a needle acts at once | once a round, move a ready JAM to the next corner | NUDGE, LONG NUDGE; FLYTRAP |
-| DEADSHOT, GUNNER | FOLLOW-UP | a wedge that takes another passes its buffs on to it | a JAM here may single out one unit: held three times as long, the others walk on | AMP, RAMPAGE; BACKFIRE on trucks |
-| VETERAN HANDS, GUNNER | HOT | a wedge that acted three times begins the next turn HOT | each JAM here holds longer than the one before in the same round | OVERCLOCK, SALVO; saving JAMs for one round |
-| SWARM TACTICS, HACKER | MARK | all your wedges reach a MARKED wedge, wherever it is | once a round mark one unit: a trap one corner away from it catches it too | many attackers, any helper; every combo |
-| STATIC BURST, HACKER | JAM | each action they skip because of JAM gives 1 energy next turn, at most 2 | in a BLACKOUT here units count as held for combos | dear cards, SNARE; CRUSH, HIJACK |
-| GHOST, HACKER | HAYWIRE | you may play your buffs on a corp wedge with HAYWIRE | a truck sent back by FALSE ORDERS here parks as a roadblock | AMP, PUPPET; BACKFIRE |
-| FOREMAN, FIXER | REFLECT | block that a hit uses up is added to that wedge's next action | a roadblock smashed here is back in your hand next round | WALL MODE, THORNS; WRECKER at the same site |
-| OVERSEER, FIXER | REWIRE | a wedge whose type you change acts as both, the old and the new | once a round, change a ready trap here into another kind your crew brings | any class; every combo that lacks one piece |
-| HAGGLER, FIXER | DRAIN | without energy you may pay a card with a wedge's health | once a round, buy a roadblock or trap here for credits | DRAIN to heal it back; gives credits a use |
+Four for each class, drawn from that class's list only, so an offer always fits. Existing majors are used where they fit.
 
-**As a helper** a person's help carries their style in small: WRECKER's charge infects, SWARM TACTICS' JAM marks, FOREMAN's block hits back, and so on, one short addition each.
+| Class leans on | Major | In fights | In a raid |
+|---|---|---|---|
+| GUNNER: ATTACK wedges, damage | AP ROUNDS | ATTACK hits ignore block | JAM does not shut its corner: it can lie in their only way |
+| | EXECUTIONER | a hit that leaves 2 health or less takes the wedge | JAM may be laid right at them, not 2 blocks away |
+| | OVERPENETRATION | ATTACK hits go on to the wedge behind | JAM also catches who comes to the corner while it holds |
+| | QUICK DRAW | your first wedge under a needle acts before you play cards | the JAMs of a round may be laid all at once while they walk |
+| SAPPER: area, late actions, VIRUS | CHAIN BLAST | an area action that takes a wedge hurts the others it reached | FOAM reaching a CAR FIRE carries on past it |
+| | AFTERSHOCK | late actions ignore block | FOAM holds from when they leave the corner, not when they enter |
+| | NECROSIS | wedges with VIRUS cannot heal | FOAM slows for longer instead of holding |
+| | RESONANCE | the second wedge to hit a target in a turn hits harder | two sapper traps side by side spring together |
+| HACKER: debuffs, STATUS wedges | OVERRIDE | a wedge that loses its last JAM takes damage | BLACKOUT may be laid on units, not only on corners |
+| | HANDOFF | MARK moves on when you take the wedge | FALSE ORDERS pass to the next unit they meet |
+| | BAD WIRING | HAYWIRE lands on the next wedge too | BLACKOUT is a line along a street, not a circle |
+| | EXPOSED LINES (new) | a debuff on a wedge that has another one counts double | FALSE ORDERS work on whoever is held |
+| FIXER: DEFEND and HEAL wedges, block | FORTIFIER | block under a needle stays when the wheel turns | a trap of yours cannot be found or cut by scouts |
+| | TRANSFUSION | healing not needed is dealt as damage | a trap that caught nobody comes back at the end of the round |
+| | FIELD REFIT | a corp wedge whose type you change stays changed | a ready trap may be moved to the next corner |
+| | COUNTERWEIGHT (new) | a wedge that ends the turn at full health acts first next turn | roadblocks may be laid on a street already walked, behind them |
 
-## Majors and minors
-
-- **Majors:** keep the ones that change a rule. Replace the raid lines that are only "longer" by a link between two pieces, and the plain ones (HEADHUNTER, BANKER, MENDER, SECOND HOLSTER) by rules, or drop them.
-- **A fixed tree, not luck:** one of the three offers always belongs to the person's style. Eight majors that do this exist and are not offered today (NECROSIS for VIRUS, AFTERSHOCK for DELAY, CHAIN BLAST for BLAST, WARM BARREL for HOT, HANDOFF for MARK, BAD WIRING for HAYWIRE, TRANSFUSION for DRAIN, FIELD REFIT for REWIRE).
-- **Minors:** one with each major, not two, and only links ("your DEFEND wedges add 1 VIRUS to whoever hits them"), no plain +1.
+HEADHUNTER, BANKER, MENDER, SECOND HOLSTER, PACK RAT and TRAINER only pay or add something: they leave the list. LONG SHOT, CHAIN RUNNER and CROSS-TRAINED are kept in reserve.
 
 ## Risks
 
-- The balance has to be done again; the bots must learn the styles or the numbers mean little.
-- SWARM TACTICS, OVERSEER and GHOST may be far too strong. That is found by measuring each alone, and settled by a limit a turn.
-- More rules on the screen: one line for each person, with the name where it happens, as combos do now.
+- The two halves of a talent rarely share an image yet; names and pairs need another look.
+- A few may be far too strong (VETERAN HANDS, AP ROUNDS in raids, STATIC BURST). Each is measured alone, and limited to once a turn or once a round where it must be.
+- A changed card has to say so on the card itself, in all four of its wedge lines.
+- With one signature card for each class, four starting decks instead of twelve: the first netruns are more alike until level 2.
+- New balance, and the bots have to learn every changed card and trap.
 
 ## Done when
 
-1. Every style changes which cards the bot takes and which moves it makes, against the same person without it (measured, not felt).
-2. Two people with other styles of one class play visibly differently in a critic's hands.
-3. Every class wins about as often as the others, campaigns 20 to 30%.
+1. With each signature talent the bot plays the signature card and the traps differently than without it (measured).
+2. Each of the three talents of a class wins about as often as the others; classes too; campaigns 20 to 30%.
+3. A critic can say after one netrun and one raid what the talent changed.

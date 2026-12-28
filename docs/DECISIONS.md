@@ -21950,3 +21950,10 @@ Plan and brief updated: `CAMPAIGN_GROWTH_PLAN.md` sections 3 to 5, `BRIEF_JOINED
 - Designer: "A" (three fresh critics on J2.11 now, compared with his own playtest afterwards, one fix round for both).
 - Designer: "Talents should be quite impactful to the behavior of an operative. Goal is drive synergies not just raw numbers."
 - Designer: "Good with the low win rate of one star runner and tier 3 win rate." Star about 17% of campaigns, tier 3 netruns lost about half the time: both stay, no longer listed as weak spots; critics are told so.
+
+### 2026-12-27 What each kind of talent does (designer)
+- "So each class has a signature card and base raid ability..ideally the 2-3 level 2 talents per operative build on their signature card or raid ability changing the fundamental nature of the thing. So no added copies of cards, but changing the card. No new traps or abilities in raids, just changing the way they behave."
+- "I am ok with minor talents being the +1 as those can be massive in the right context."
+- "Majors should be impacts to play styles that the base class leans in on, so not the signature but the types of wedges or buffs or debuffs it applies. Majors should alter base traps, or how they are placed, or how they operate."
+- Replaces the first draft of TALENT_STYLES_PLAN.md (added abilities, minors without +1, helpers that carry the style). Not built.
+- Open: one signature card for each class, or three as today (each operative is drafted with one of them).
