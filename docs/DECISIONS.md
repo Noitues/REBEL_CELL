@@ -21961,3 +21961,7 @@ Plan and brief updated: `CAMPAIGN_GROWTH_PLAN.md` sections 3 to 5, `BRIEF_JOINED
 ### 2026-12-27 One signature card for each class
 - Designer: "A". GUNNER has FOLLOW-UP, SAPPER BLAST, HACKER JAM, FIXER REFLECT; three level 2 talents for each class change that card and the class's traps (12 in all). The other eight signature cards stay in the game as cards to find. Two people of one class start alike until level 2.
 - Plan: TALENT_STYLES_PLAN.md. Built in one round with the fixes from his playtest and from the critics on J2.11.
+
+### 2026-12-27 The talent rework is built now
+- Designer: "start building the talent rework now, don't wait for my playtest". Brief: BRIEF_JOINED2_J212.md. His playtest and the critics run on J2.11.
+- Calls (designer may overrule): four majors for each class, so level 5 offers two; rewards of a class come from all three of its card families; a changed trap works in the owner's area as ruled, with a lever to have it follow the owner's traps anywhere, measured both ways.
