@@ -21945,3 +21945,8 @@ Plan and brief updated: `CAMPAIGN_GROWTH_PLAN.md` sections 3 to 5, `BRIEF_JOINED
 - Designer: "A" (keep the milder raids of J2.10 and play first). "Also rework last line to give you a free shield each combat." "No campaigns are active. Do not worry about invalidating those if they exist."
 - Built: LAST LINE begins every fight with one shield (lever `LAST_LINE` 1). Call (designer may overrule): it also keeps its old effect, 2 block on every wedge of yours when the last shield goes. That makes it better than BALLAST (one shield only); it is the rarer of the two.
 - RECLAIM's text no longer says "back". Saves of J2.10 are refused. The bots' value for LAST LINE is set by hand (5, BALLAST 4), not measured; no new balance run for one implant.
+
+### 2026-12-27 Talents drive synergies; critics on J2.11
+- Designer: "A" (three fresh critics on J2.11 now, compared with his own playtest afterwards, one fix round for both).
+- Designer: "Talents should be quite impactful to the behavior of an operative. Goal is drive synergies not just raw numbers."
+- Designer: "Good with the low win rate of one star runner and tier 3 win rate." Star about 17% of campaigns, tier 3 netruns lost about half the time: both stay, no longer listed as weak spots; critics are told so.
