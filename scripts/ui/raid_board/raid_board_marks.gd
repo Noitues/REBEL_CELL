@@ -21,6 +21,8 @@ const COMBO_R := 54.0
 ## A sticker comes down from this many times its size; a mark grows by this power of the camera's zoom.
 const SLAP_FROM := 1.9
 const GROW := 0.42
+## A unit that is caught jumps by this share of its size.
+const JOLT := 0.6
 ## Units closer than the models are wide move apart: how often that is tried, and how hard.
 const APART_TRIES := 14
 const APART := 0.55
@@ -84,6 +86,9 @@ var _over := Control.new()
 var _icons := Control.new()
 ## A combo's circle and word: over the units it caught.
 var _call: PencilSet
+## The moment something strikes.
+var hits: RaidBoardHits
+var _word_wait := 0.0  # seconds until a combo is named: what made it is down first
 
 
 func _init(p_look: RaidBoardLookData, p_stage: RaidBoardStage) -> void:
@@ -100,6 +105,8 @@ func _init(p_look: RaidBoardLookData, p_stage: RaidBoardStage) -> void:
 	_pencil = PencilSet.under(self)
 	add_child(_over)
 	add_child(_icons)
+	hits = RaidBoardHits.new(look, stage)
+	add_child(hits)
 	_call = PencilSet.under(self)
 	_under.draw.connect(_draw_under)
 	_over.draw.connect(_draw_over)
@@ -139,6 +146,11 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 	elif jump:
 		_word_left = 0.0
 	_sticker_news(jump)
+	if jump or Settings.reduce_motion or Settings.reduce_effects:
+		hits.clear()
+	else:
+		hits.strike(model, _before, f, _walk_seconds if _walked < 1.0 else 0.0)
+	_word_wait = hits.due()
 	stage.effects.show_frame(f, jump)
 	stage.props.show_frame(f, _before, jump or Settings.reduce_motion)
 	stage.works.show_frame(f, jump or Settings.reduce_motion)
@@ -200,7 +212,9 @@ func _name_combo(jump: bool) -> void:
 	add_child(_named)
 	_named.reset_size()
 	_named.position = at - _named.size * 0.5
-	if not jump:
+	if _word_wait > 0.0:
+		_named.hide()
+	elif not jump:
 		_named.slap()
 
 
@@ -339,6 +353,14 @@ func _process(delta: float) -> void:
 		_end(false)
 		_lay_pencil()
 	_fall(delta)
+	hits.advance(delta)
+	if _word_wait > 0.0:
+		_word_wait -= delta
+		if _word_wait <= 0.0:
+			if _named != null and not (_now["combos"] as Array).is_empty():
+				_named.show()
+				_named.slap()
+			_lay_pencil()
 	for n: int in _slaps:
 		_slaps[n] += delta
 	for q in _peels:
@@ -352,7 +374,7 @@ func _process(delta: float) -> void:
 	if stage.camera.ortho != _aim.x.x or stage.camera.target.x != _aim.origin.x or stage.camera.target.z != _aim.origin.y:
 		_aim = Transform2D(Vector2(stage.camera.ortho, 0), Vector2.ZERO, Vector2(stage.camera.target.x, stage.camera.target.z))
 		_lay_pencil()
-	if _word_left > 0.0 and not hold_words:
+	if _word_left > 0.0 and _word_wait <= 0.0 and not hold_words:
 		_word_left -= delta
 		if _word_left <= 0.0:
 			_lay_pencil()
@@ -378,7 +400,7 @@ func _lay_pencil() -> void:
 		var at := _at(int(model.data["joins"][g - 1]))
 		_pencil.circle("join%d" % g, at, Vector2.ONE * 30.0 * k(), GreasePencilMark.Ink.THREAT, g)
 		_pencil.word("joinword%d" % g, str(g + 1), at, GROUP_STEP, GreasePencilMark.Ink.THREAT)
-	if _word_left > 0.0:
+	if _word_left > 0.0 and _word_wait <= 0.0:
 		for c: Dictionary in _now["combos"]:
 			var loop := _loop_of(c)
 			_call.circle("combo", loop.get_center(), loop.size * 0.58 + Vector2.ONE * COMBO_R * k(), GreasePencilMark.Ink.PLAN, 3, PencilSet.AUTO, true)
@@ -951,6 +973,8 @@ func _walker(u: Dictionary) -> void:
 
 ## The colour of a unit's symbol: the enemy's red; what is sent back wears your orders, what is in the dark stays red, only dimmer.
 func _tint(u: Dictionary) -> Color:
+	if hits.coming(int(u["id"])):
+		return look.enemy
 	if int(u["back"]) > 0:
 		return look.orders
 	return look.enemy.darkened(0.35) if u["dark"] else look.enemy
@@ -1049,8 +1073,9 @@ func _holds() -> void:
 
 
 func _unit(u: Dictionary, at: Vector2, count: int) -> void:
+	var id := int(u["id"])
 	var r := look.unit_px * k()
-	RaidBoardGlyphs.unit(_icons, u["kind"], at, r, _tint(u))
+	RaidBoardGlyphs.unit(_icons, u["kind"], at, r * (1.0 + JOLT * hits.jolt(id)), Palette.STICKER_DIE_CUT if hits.white(id) else _tint(u))
 	if int(u["hold"]) > 0:
 		# held: a ring in the piece's colour with one bead per step it still holds
 		var c := look.trap_color(String(u["by"])) if String(u["by"]) != "" else look.jam

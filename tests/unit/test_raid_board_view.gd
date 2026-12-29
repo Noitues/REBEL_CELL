@@ -108,6 +108,38 @@ func test_a_sprung_trap_becomes_a_thing_in_the_city() -> void:
 	assert_eq((view.marks.get_node("ComboName") as RaidSticker).text, "FLASHOVER", "a combo's name is a sticker")
 
 
+func test_a_hit_plays_when_something_strikes_and_leaves_the_same_end() -> void:
+	for q: Array in [["turn", "FOAM"], ["turn", "FIRE"], ["orders", "JAM"], ["orders", "ORDERS"], ["dark", "DARK"], ["drop", "BOX"], ["wall", "WALL"]]:
+		var view := _open(q[0])
+		var m := view.model
+		var struck := func(n: int) -> bool:
+			return n > 0 and RaidBoardHits.between(m.frames[n - 1], m.frames[n]).any(func(h: Dictionary) -> bool: return h["kind"] == q[1])
+		var i := -1
+		for n in m.frames.size():
+			if i < 0 and struck.call(n):
+				i = n
+		assert_gt(i, 0, "%s strikes in that raid" % q[1])
+		view.show_frame(i - 1, true)
+		view.show_frame(i)
+		view.settle()
+		assert_true(view.marks.hits.striking(), "%s has its moment" % q[1])
+		for n in 60:
+			view.marks.hits.advance(0.05)
+		assert_false(view.marks.hits.striking(), "and it passes")
+		assert_eq(view.marks.hits.kick, Vector2.ZERO, "the camera is back where it was")
+		view.show_frame(i, true)
+		assert_false(view.marks.hits.striking(), "a jump shows only the end")
+
+
+func test_reduced_motion_has_no_hits() -> void:
+	var was := Settings.reduce_motion
+	Settings.reduce_motion = true
+	var view := _open("turn")
+	view.show_frame(_frame_with(view.model, func(f: Dictionary) -> bool: return not (f["foams"] as Array).is_empty()))
+	assert_false(view.marks.hits.striking())
+	Settings.reduce_motion = was
+
+
 func test_the_camera_goes_in_for_the_first_trap_of_a_turn_and_for_combos_only() -> void:
 	assert_true(RaidBoardView.wants_close_look({"round": 1, "combos": []}, 0), "the first of a new turn")
 	assert_false(RaidBoardView.wants_close_look({"round": 1, "combos": []}, 1), "the next one of that turn")

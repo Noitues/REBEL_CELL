@@ -48,7 +48,7 @@ M a few sessions, L a milestone.
 | L2 | Marks for units, traps, roadblocks, sites, street features | P1 | M | **First version built**, vector; art to judge |
 | L3 | Evidence as a burning bar with the health marks | P1 | S | **Built** |
 | L4 | Your ground, DMZ and corp ground on the city | P1 | S | **Built** |
-| L5 | Trap effects that change the city (lights out, fire light, foam) | P1 | S | **Built**; sound and hit moments missing |
+| L5 | Trap effects that change the city (lights out, fire light, foam) | P1 | S | **Built**, with hit moments (2026-12-29); no sound, by ruling |
 | L6 | Placing roadblocks, springing traps and features by hand, undo, moving a roadblock | P1 | M | **Built**: every move through one signal |
 | L7 | Crew posts before the raid; "who stays behind" | P1 | M | **Built**: posts, STAY BEHIND at the site |
 | L8 | Why a move is refused, without words (A-129 badges) | P1 | S | **Built**: nine small signs |
@@ -56,8 +56,8 @@ M a few sessions, L a milestone.
 | L10 | After the raid: verdict, keep a play, pick an upgrade | P2 | M | **Built** (report, keep a play, pick an upgrade) |
 | L11 | How the 12 combos are taught and announced | P2 | M | **Built**: a page of stickers that starts blank and fills as combos land |
 | L12 | Zoom and pan; the last raid is dense | P2 | S | **Built**: three steps, pull, stays over the raid |
-| L13 | Beacons for GUNNER, SAPPER, HACKER, FIXER | P2 | S | **Built**, redrawn with solid signs that move; art to judge |
-| L14 | Pieces besides traps (DOUBLE UP, TRIPWIRES, container, REROUTE, setting a trap again), burning a netrun card, words for what is pointed at | P2 | S | **Built**; art to judge |
+| L13 | Beacons for GUNNER, SAPPER, HACKER, FIXER | P2 | S | **Built**, redrawn with solid signs that move; approved 2026-12-29 |
+| L14 | Pieces besides traps (DOUBLE UP, TRIPWIRES, container, REROUTE, setting a trap again), burning a netrun card, words for what is pointed at | P2 | S | **Built**; burning takes two presses, approved |
 
 ### Cohesion
 | # | Gap | P | Size |

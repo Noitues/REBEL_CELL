@@ -290,6 +290,8 @@ func _weigh(yes: bool) -> void:
 func _process(delta: float) -> void:
 	if model == null:
 		return
+	stage.position = marks.hits.kick
+	marks.position = marks.hits.kick
 	if _arrived < 1.0:
 		_come(delta)
 		return

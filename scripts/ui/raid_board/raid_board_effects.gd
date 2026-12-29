@@ -106,7 +106,7 @@ func _swarm(mesh: Mesh, shader: Shader, count: int) -> Dictionary:
 	node.material_override = mat
 	node.custom_aabb = AABB(Vector3.ONE * -2000.0, Vector3.ONE * 4000.0)
 	add_child(node)
-	return {"node": node, "mm": mm, "mat": mat, "front": 0.0, "dying": false, "left": GONE}
+	return {"node": node, "mm": mm, "mat": mat, "front": -look.hit_hold * look.spread_speed, "dying": false, "left": GONE}
 
 
 func _spill(z: Dictionary, jump: bool) -> Dictionary:

@@ -143,6 +143,12 @@ const ZONES := 3
 ## Seconds a sticker takes to slap down, and to peel off when it is sprung.
 @export var slap_seconds: float = 0.22
 @export var peel_seconds: float = 0.45
+## A hit: how long its print stands before the effect runs (seconds), how long it all takes, how wide the print is (metres), how far
+## it knocks the camera (px at 1080).
+@export var hit_hold: float = 0.09
+@export var hit_seconds: float = 0.38
+@export var hit_wide: float = 62.0
+@export var hit_kick: float = 9.0
 
 @export_group("Marks")
 @export var jam: Color = Color("#ffd24d")

@@ -7,6 +7,7 @@ extends RefCounted
 ##   go    0 stands, 1 walks.
 ##   way   where it goes: x right, y towards the viewer.
 ##   t     seconds, for what it does while it stands. held 0 or 1. hit 1 at the moment a trap catches it, falling to 0.
+##   by    the piece that hit it: fire throws it up, a jam pitches it forward, orders spin it round, the dark makes it duck.
 ##   ram   1 as it strikes a wall, falling to 0.
 
 const STEP_SWING := 0.42
@@ -16,15 +17,40 @@ const BOB := 0.03
 const GAIT_LONG := 1.3
 const WHEEL_R := {"BIKE": 0.345, "TRUCK": 0.205}
 const RAM_BACK := 0.24
+## What hits do: how high fire throws, how far a jam pitches forward, how deep the dark makes them duck.
+const FIRE_UP := 0.45
+const JAM_PITCH := 0.7
+const DUCK := 0.35
 
 
 ## The state of a unit that stands still.
 static func rest() -> Dictionary:
-	return {"gait": 0.0, "go": 0.0, "way": Vector2.DOWN, "t": 0.0, "held": 0.0, "hit": 0.0, "ram": 0.0}
+	return {"gait": 0.0, "go": 0.0, "way": Vector2.DOWN, "t": 0.0, "held": 0.0, "hit": 0.0, "by": "", "ram": 0.0}
 
 
 ## How the whole model of a unit of `kind` moves in state `s`: about the ground it stands on.
 static func root(kind: String, s: Dictionary) -> Transform3D:
+	return blow(s["by"], s["hit"]) * _own(kind, s)
+
+
+## What a hit by piece `by` does to any model, `hit` 1 as it strikes and 0 when it has passed.
+static func blow(by: String, hit: float) -> Transform3D:
+	if hit <= 0.0:
+		return Transform3D.IDENTITY
+	match by:
+		"FIRE":
+			return _at(Vector3(0, 0, 0.25 * sin(hit * TAU)), Vector3(0, FIRE_UP * sin(PI * hit), 0))
+		"JAM":
+			return _at(Vector3(JAM_PITCH * sin(PI * hit) * hit, 0, 0))
+		"ORDERS":
+			return _at(Vector3(0, TAU * hit * hit, 0), Vector3(0, 0.12 * sin(PI * hit), 0))
+		"DARK":
+			return Transform3D(Basis.IDENTITY.scaled(Vector3(1.0 + 0.15 * hit, 1.0 - DUCK * hit, 1.0 + 0.15 * hit)), Vector3(0.05 * sin(hit * 30.0) * hit, 0, 0))
+	return Transform3D(Basis.IDENTITY.scaled(Vector3(1.0 + 0.2 * hit, 1.0 - 0.25 * hit, 1.0 + 0.2 * hit)), Vector3.ZERO)
+
+
+## Its own way to walk, hold and ram.
+static func _own(kind: String, s: Dictionary) -> Transform3D:
 	var tilt := Vector3.ZERO
 	var up := 0.0
 	var squash: float = 1.0 - 0.2 * s["hit"]

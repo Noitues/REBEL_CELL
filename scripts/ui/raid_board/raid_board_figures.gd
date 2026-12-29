@@ -37,6 +37,8 @@ var _bodies: Dictionary = {}  # unit id -> Node3D: its parts under "Model", its 
 var _states: Dictionary = {}  # unit id -> RaidBoardPoses state, plus at (metres), side (1 or -1: which way a bike faces), mat, rest
 ## Where the digits of a unit that breaks up go.
 var bits: RaidBoardBits
+## Units a hit is about to reach, or has: id -> {after: seconds until then, by: the piece, white: seconds it stays white}.
+var knocks: Dictionary = {}
 var _breaking: Array[Dictionary] = []  # {body, mat, rest, age}
 var _surfaces: Dictionary = {}  # kind -> the spots its digits come from
 var _beam: ArrayMesh
@@ -57,6 +59,12 @@ func clear() -> void:
 	_breaking.clear()
 	_bodies.clear()
 	_states.clear()
+	knocks.clear()
+
+
+## A hit by piece `by` reaches unit `id` in `after` seconds: until then it stands as it did.
+func knock(id: int, after: float, by: String) -> void:
+	knocks[id] = {"after": after, "by": by, "white": look.hit_hold}
 
 
 ## Shows `units` (id -> {unit, at: city metres, tint, look: the way it goes, ram: 1 as it strikes a wall}) at `near` (0 = symbols on the map, 1 = models).
@@ -66,6 +74,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 	_come_apart(delta)
 	visible = near > 0.01
 	if not visible:
+		knocks.clear()
 		return
 	for id: int in _bodies.keys():
 		if not units.has(id):
@@ -90,11 +99,13 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		var mat: ShaderMaterial = st["mat"]
 		mat.set_shader_parameter(&"sign_color", q["tint"])
 		mat.set_shader_parameter(&"fire_color", look.fire)
-		mat.set_shader_parameter(&"hot", 1.0 if u["by"] == "FIRE" and int(u["hold"]) > 0 else 0.0)
+		var free: bool = knocks.has(id) and float(knocks[id]["after"]) > 0.0
+		mat.set_shader_parameter(&"flash", 1.0 if knocks.has(id) and not free and float(knocks[id]["white"]) > 0.0 else 0.0)
+		mat.set_shader_parameter(&"hot", 1.0 if not free and u["by"] == "FIRE" and int(u["hold"]) > 0 else 0.0)
 		mat.set_shader_parameter(&"dim", look.dark_body if u["dark"] else 1.0)
 		for m: ShaderMaterial in [mat, mat.next_pass]:
 			m.set_shader_parameter(&"from_world", Projection(b.global_transform.affine_inverse()))
-			m.set_shader_parameter(&"sunk", SUNK if u["by"] == "FOAM" and int(u["hold"]) > 0 else -100.0)
+			m.set_shader_parameter(&"sunk", SUNK if not free and u["by"] == "FOAM" and int(u["hold"]) > 0 else -100.0)
 		var pool: MeshInstance3D = b.get_node("Pool")
 		pool.global_transform = global_transform * Transform3D(Basis.from_scale(Vector3.ONE * look.pool_wide * look.metre * near), Vector3(q["at"].x * look.metre, 0.3, q["at"].y * look.metre))
 		pool.visible = not u["dark"]
@@ -153,7 +164,17 @@ func _live(id: int, q: Dictionary, delta: float) -> Dictionary:
 		st["held"] = held
 		st["side"] = _side(q, st["side"])
 		return st
-	if held > st["held"] and delta > 0.0:
+	if knocks.has(id):
+		var k: Dictionary = knocks[id]
+		if float(k["after"]) > 0.0:
+			k["after"] -= delta
+			held = 0.0
+			if float(k["after"]) <= 0.0:
+				st["hit"] = 1.0
+				st["by"] = k["by"]
+		else:
+			k["white"] -= delta
+	elif held > st["held"] and delta > 0.0:
 		st["hit"] = 1.0
 	st["held"] = held
 	st["hit"] = move_toward(st["hit"], 0.0, delta / HIT)

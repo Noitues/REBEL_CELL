@@ -63,7 +63,7 @@ func show_frame(f: Dictionary, before: Dictionary, jump: bool) -> void:
 		darks[int(z["at"])] = true
 		want["DARK %d" % int(z["at"])] = int(z["at"])
 		if not _darks.has(int(z["at"])):
-			_darks[int(z["at"])] = ALL if jump else 0.0
+			_darks[int(z["at"])] = ALL if jump else -look.hit_hold * look.spread_speed
 	for n: int in _darks.keys():
 		if not darks.has(n):
 			_darks.erase(n)
@@ -80,7 +80,8 @@ func show_frame(f: Dictionary, before: Dictionary, jump: bool) -> void:
 				want["ORDERS %d" % int(t["corner"])] = int(t["corner"])
 	for key: String in want:
 		if not _signs.has(key):
-			_signs[key] = {"node": _put_sign(key.get_slice(" ", 0), want[key]), "t": POP if jump else 0.0, "dying": false}
+			_signs[key] = {"node": _put_sign(key.get_slice(" ", 0), want[key]), "t": POP if jump else -look.hit_hold, "dying": false}
+			_grow(_signs[key])
 	for key: String in _signs:
 		_signs[key]["dying"] = not want.has(key)
 	_lay_arrows(turned)
@@ -100,10 +101,9 @@ func advance(delta: float, near: float) -> void:
 		_darks[n] = float(_darks[n]) + delta * look.spread_speed * look.dark_speed
 	for key: String in _signs.keys():
 		var q: Dictionary = _signs[key]
-		q["t"] = clampf(float(q["t"]) + (-delta if q["dying"] else delta), 0.0, POP)
-		var s: float = q["t"] / POP
-		(q["node"] as Node3D).scale = Vector3.ONE * maxf(0.01, s * (1.0 + 0.35 * sin(s * PI)))
-		if q["dying"] and s <= 0.0:
+		q["t"] = clampf(float(q["t"]) + (-delta if q["dying"] else delta), -look.hit_hold, POP)
+		_grow(q)
+		if q["dying"] and float(q["t"]) <= 0.0:
 			(q["node"] as Node).queue_free()
 			_signs.erase(key)
 	for n: int in _cars.keys():
@@ -132,6 +132,12 @@ func advance(delta: float, near: float) -> void:
 		if c["left"] <= 0.0:
 			b.queue_free()
 	_chunks = _chunks.filter(func(c: Dictionary) -> bool: return c["left"] > 0.0)
+
+
+## A sign is as tall as its time says; it overshoots a little.
+func _grow(q: Dictionary) -> void:
+	var s := maxf(0.0, float(q["t"]) / POP)
+	(q["node"] as Node3D).scale = Vector3.ONE * maxf(0.01, s * (1.0 + 0.35 * sin(s * PI)))
 
 
 func _world(p: Vector2, y: float = 0.0) -> Vector3:
@@ -253,7 +259,7 @@ func pile(z: Dictionary, jump: bool) -> Dictionary:
 	node.material_override = mat
 	node.custom_aabb = AABB(Vector3.ONE * -2000.0, Vector3.ONE * 4000.0)
 	add_child(node)
-	return {"node": node, "mat": mat, "front": ALL if jump else 0.0, "dying": false, "left": POP}
+	return {"node": node, "mat": mat, "front": ALL if jump else -look.hit_hold * look.spread_speed, "dying": false, "left": POP}
 
 
 # --- the way back --------------------------------------------------------------------------

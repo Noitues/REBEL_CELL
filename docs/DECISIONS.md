@@ -10418,3 +10418,12 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - Frame fields: `offer`, `carried`, `took` (after the raid), `extras` (`double`, `wire`, `yard`, `reroute`, `again`, `cards`, `fast`). The rules core has to fill them.
 - Beacons: `raid_signs.py` draws solid signs (classes, extra pieces, upgrades), `bake_crew_beacons.py` puts the four in the approved cone, each with an idle move.
 - The recorded raid `extras` gives its crew DOUBLE UP, TRIPWIRES, a FIXER, a container and three cards; `spoils` gives four upgrades after the raid. Both are set up for the look, not played campaigns.
+
+## 2026-12-29 - The raid's hit moments (designer)
+- Designer: the redrawn beacons are approved; burning a netrun card keeps its two presses; traps get their hit moments, without sound.
+- `RaidBoardHits`: when a trap springs, a container lands or a wall breaks, a flat print in the piece's own shape stands for `hit_hold` (0.09 s), then opens as the
+  effect runs out from under it; all of it is over in `hit_seconds` (0.38 s). FOAM splats, FIRE bursts in spikes, a JAM is a stop sign with brake marks, FALSE ORDERS
+  a saw that turns backwards, a BLACKOUT a spark that falls into itself, containers and walls throw up dust. The camera takes a small knock.
+- Units a trap catches react when the effect reaches them: a white blink, then thrown up (FIRE), pitched forward (JAM), spun round (ORDERS), ducking (DARK), squashed (FOAM).
+  On the map their symbols jump instead. A combo is named after what made it is down.
+- A trap that a scout cut has no hit. Reduce motion or reduce effects: no print, no knock, the end state at once. Mock: `raid_hits_mock.tscn`.
