@@ -137,10 +137,30 @@ func test_the_other_traps_leave_their_objects_and_a_rammed_wall_goes() -> void:
 
 
 func test_a_model_wears_the_symbol_of_the_map() -> void:
+	var figures := RaidBoardFigures.new(RaidBoardView.LOOK)
+	add_child_autofree(figures)
 	for kind: String in ["SCOUT", "TROOPER", "TRUCK", "BIKE", "COMMANDER"]:
 		var on_map := RaidBoardGlyphs.unit_shape(kind, Vector2.ZERO, 10.0)
 		assert_gt(Geometry2D.triangulate_polygon(on_map).size(), 0, "%s can be drawn" % kind)
-		assert_eq(RaidBoardParts.symbol(kind, 10.0).size(), on_map.size(), kind)
+		var mesh := figures.model(kind)
+		assert_between(mesh.get_aabb().end.y, 0.9, 1.5, "%s stands about 1 high" % kind)
+		var lit := 0
+		for c: Color in mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]:
+			lit += int(absf(c.a - RaidBoardParts.SIGN_CORE) < 0.05)
+		assert_gt(lit, 0, "%s wears its symbol as a light" % kind)
+
+
+func test_the_pencil_goes_round_a_model() -> void:
+	var view := _open("turn")
+	var on: Vector2 = view.marks._spots.values()[0]
+	var across := func() -> Array[PackedVector2Array]:
+		var at := view.stage.pixel(on)
+		return [PackedVector2Array([at - Vector2(900, 0), at + Vector2(900, 0)])]
+	assert_eq(view.marks._round_models(across.call()).size(), 1, "from afar the line is whole")
+	view.look_closer(view.stage.pixel(on), true)
+	view._process(RaidBoardView.LOOK.zoom_seconds)
+	assert_eq(view.stage.near(), 1.0)
+	assert_gt(view.marks._round_models(across.call()).size(), 1, "it breaks where a model stands")
 
 
 func test_a_held_trap_shows_where_it_may_not_go() -> void:

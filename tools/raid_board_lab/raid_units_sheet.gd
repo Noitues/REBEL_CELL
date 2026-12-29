@@ -1,11 +1,14 @@
 extends Control
-## The five units of the raid side by side: the symbol on the map, and the model that wears it as its light.
+## The five units of the raid side by side: the symbol on the map, the model that wears it as its light, and that model
+## turned (never so on the board: there it faces the camera).
 ##   python tools/run_windowed.py --log <f> -- --resolution 1600x900 res://tools/raid_board_lab/raid_units_sheet.tscn -- --out=<png>
 
 const KINDS := ["SCOUT", "TROOPER", "BIKE", "TRUCK", "COMMANDER"]
 const SETTLE := 6
 const SYMBOL_PX := 30.0
-const WIDE := 82.0
+const WIDE := 100.0
+const TURN := -0.75
+const TURNED_AT := 236.0
 
 var _look: RaidBoardLookData = RaidBoardView.LOOK
 
@@ -31,7 +34,7 @@ func _ready() -> void:
 	eye.far = 1000.0
 	view.add_child(eye)
 	eye.rotation.x = -deg_to_rad(_look.pitch_deg)
-	eye.position = eye.basis.z * 400.0 + eye.basis.y * 5.0
+	eye.position = eye.basis.z * 400.0 + eye.basis.y * -2.0
 	var figures := RaidBoardFigures.new(_look)
 	view.add_child(figures)
 	figures.facing = eye.basis
@@ -39,12 +42,20 @@ func _ready() -> void:
 	for i in KINDS.size():
 		units[i] = {"unit": {"id": i, "kind": KINDS[i], "hold": 0, "by": "", "dark": false}, "at": Vector2((i - 2) * 150.0, 40), "tint": _look.enemy, "look": Vector2.ZERO}
 	figures.place(units, 1.0, 0.0)
+	var turned := RaidBoardFigures.new(_look)
+	view.add_child(turned)
+	turned.facing = eye.basis
+	for i: int in units:
+		units[i] = (units[i] as Dictionary).merged({"at": Vector2((i - 2) * 150.0, TURNED_AT)}, true)
+	turned.place(units, 1.0, 0.0)
+	for body: Node3D in turned.get_children():
+		body.rotate_y(TURN)
 	var icons := Control.new()
 	add_child(icons)
 	icons.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	icons.draw.connect(func() -> void:
 		for i in KINDS.size():
-			RaidBoardGlyphs.unit(icons, KINDS[i], Vector2(size.x * 0.5 + (i - 2) * 15.0 * size.x / WIDE, size.y * 0.16), SYMBOL_PX, _look.enemy))
+			RaidBoardGlyphs.unit(icons, KINDS[i], Vector2(size.x * 0.5 + (i - 2) * 15.0 * size.x / WIDE, size.y * 0.13), SYMBOL_PX, _look.enemy))
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			for i in SETTLE:

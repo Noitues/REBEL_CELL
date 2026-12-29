@@ -10339,11 +10339,21 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 ## 2026-12-29 - The raid's camera, the unit models and the other four traps (designer)
 - Ruled: the camera goes in for the first trap of a turn and for combos, never otherwise (`RaidBoardView.wants_close_look`); the city stays this dark
   while planning. The player may look closer by the wheel: it uses the same camera and is ours to keep or drop.
-- Ruled: a unit's model stays only if its map symbol is part of the design, lit. So the symbol is the light the model wears, cut from the outline the
-  map draws (`RaidBoardParts.symbol`): BIKE an 8 on its side = its two wheels (it was a diamond), TROOPER the disc = a round shield, SCOUT the triangle =
+- Ruled: a unit's model stays only if its map symbol is part of the design, lit. So the symbol is the light the model wears, as the
+  map draws it: BIKE an 8 on its side = its two wheels (it was a diamond), TROOPER the disc = a round shield, SCOUT the triangle =
   a cape, TRUCK the square = its ram, COMMANDER the star = its mantle. This replaces "models only when a trap hits": symbols grow into models as the
   camera comes near. `tools/raid_board_lab/raid_units_sheet.tscn` shows both.
 - The same for traps: JAM leaves its three lights on a post and piles up traffic, FALSE ORDERS a U-turn sign and arrows down the way back, BLACKOUT a dead
   mains box while the windows go out from there (units go by torch), a ROADBLOCK is a barricade under its striped bar that a ram shakes and bursts.
 - A unit that is sent back turns the orders' violet; one in the dark stays red, dimmer.
 - Frames gained `way_back` (the corners a unit that was sent back still walks) for the arrows. Recorded turns: raid_dark, raid_orders, raid_wall.json.
+
+## 2026-12-29 - The raid units' design pass (designer: "the models need a proper design pass", symbol stays; the wheel zoom stays)
+- One rule for the set: the machine IS its symbol. SCOUT = a three-legged walker whose deck is the triangle, Halcyon's eye in it; TROOPER = a riot
+  shield, the disc; BIKE = two open wheels in one lit belt that crosses between them, the 8; TRUCK = a police wedge whose ram is the square;
+  COMMANDER = an officer on a five-legged star with two loudhailers. This replaces the cape and the mantle of the entry above.
+- Halcyon's kit (ART_BIBLE 2.4 / 4.8: police wedges, violet rim, amber bars), greyed to slate so the red symbol leads; violet stays on small trims. Grit
+  per triangle, worn light edges, cel tones and ink as the city has them; the symbol lights the armour round it in two hard steps (UV2.y).
+- Built by `tools/art_pipeline/raid/build_raid_units.py` (bpy 5.2) into `assets/raid/units/*.glb`, imported without LODs, tangents or compression: the ink
+  uses the UVs as directions. The board gives them the shared cel skin.
+- The red route now breaks round a model that stands on it. The closer look by the mouse wheel is kept (ruled).

@@ -70,8 +70,8 @@ const ZONES := 3
 @export var body_gap: float = 104.0
 ## What a BLACKOUT leaves of a model's paint; its light stays.
 @export_range(0.0, 1.0) var dark_body: float = 0.35
+## The metal of street signs, and the lamps on what we put in the street (the units bring their own paint).
 @export var body_color: Color = Color("#4a5078")
-@export var body_rim: Color = Color("#9d7bff")
 @export var body_lamp: Color = Color("#ffb000")
 ## The object a trap leaves at its corner (metres high, and how far beside the way it stands).
 @export var prop_high: float = 120.0

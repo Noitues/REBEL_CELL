@@ -21,6 +21,8 @@ const GROW := 0.42
 ## Units closer than the models are wide move apart: how often that is tried, and how hard.
 const APART_TRIES := 14
 const APART := 0.55
+## How far round a model (share of its height) the pencil keeps off.
+const MODEL_R := 0.62
 ## A ram stands this far (model heights) before the wall, and goes back this far for its next run.
 const RAM_GAP := 0.95
 const RAM_RUN := 0.3
@@ -294,7 +296,31 @@ func _route(i: int, way: Array) -> void:
 			if stage.near() > 0.5:
 				from = minf(stage.px(look.body_high * 0.7), (total - stop) * 0.5)  # it starts past the model
 	px = PencilShapes.trim(px, from, total - stop)
-	_pencil.stroke("route%d" % i, PencilShapes.arrow(px, 20.0 * k(), i + 1), GreasePencilMark.Ink.THREAT, PencilSet.AUTO, 0.0, false, i + 1, i == 0)
+	_pencil.stroke("route%d" % i, _round_models(PencilShapes.arrow(px, 20.0 * k(), i + 1)), GreasePencilMark.Ink.THREAT, PencilSet.AUTO, 0.0, false, i + 1, i == 0)
+
+
+## `lines` (px) broken where a model stands on them, so nothing is drawn over the light it wears.
+func _round_models(lines: Array[PackedVector2Array]) -> Array[PackedVector2Array]:
+	if stage.near() <= 0.5:
+		return lines
+	var r := stage.px(look.body_high * MODEL_R)
+	var out: Array[PackedVector2Array] = []
+	for line in lines:
+		var run := PackedVector2Array()
+		var long := PencilShapes.length_of(line)
+		var steps := maxi(1, ceili(long / (r * 0.12)))
+		for i in steps + 1:
+			var p := _along(line, long * i / steps)
+			var free := true
+			for at: Vector2 in _spots.values():
+				free = free and p.distance_to(stage.pixel(at) - Vector2(0, r * 0.8)) > r
+			if free:
+				run.append(p)
+			if (not free or i == steps) and not run.is_empty():
+				if run.size() > 2 or long < r:
+					out.append(run)
+				run = PackedVector2Array()
+	return out
 
 
 # --- on the ground -----------------------------------------------------------------------

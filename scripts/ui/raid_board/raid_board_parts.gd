@@ -1,7 +1,7 @@
 class_name RaidBoardParts
 extends RefCounted
-## Builds the raid board's small models from flat cut shapes with ink edges. A model carries its map symbol as a light:
-## `sign()` cuts it from the very outline RaidBoardGlyphs draws on the map, so symbol and model never drift apart.
+## Builds the raid board's street pieces (signs, cars, barricades) from flat cut shapes with ink edges, and gives them and
+## the units (RaidBoardFigures) the cel skin they share.
 ## Lengths are shares of the model's height; y is up, z towards the viewer.
 
 ## What a part's colour means to raid_body.gdshader, by its alpha.
@@ -31,14 +31,6 @@ static func ring(sides: int, r: float, turn: float = 0.0) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	for i in sides:
 		out.append(Vector2.UP.rotated(TAU * i / sides + turn) * r)
-	return out
-
-
-## The outline of unit `kind`'s symbol, `r` in radius, y up.
-static func symbol(kind: String, r: float) -> PackedVector2Array:
-	var out := PackedVector2Array()
-	for p in RaidBoardGlyphs.unit_shape(kind, Vector2.ZERO, r):
-		out.append(Vector2(p.x, -p.y))
 	return out
 
 
@@ -108,28 +100,6 @@ func box(at: Vector3, size: Vector3, color: Color, turn: Vector3 = Vector3.ZERO)
 	var poly := PackedVector2Array([Vector2(-s.x, -s.y), Vector2(s.x, -s.y), Vector2(s.x, s.y), Vector2(-s.x, s.y)])
 	var put := Transform3D(Basis.from_euler(turn), at)
 	plate(poly, size.z, put, color)
-
-
-## The symbol of unit `kind` as the light it wears. `lean` turns it to the camera. A bike's is its two wheels.
-func sign(kind: String, r: float, at: Vector3, lean: float, housing: Color) -> void:
-	if kind != "BIKE":
-		light(symbol(kind, r), at, lean, housing)
-		return
-	for side: float in [-1.0, 1.0]:
-		light(ring(26, r * RaidBoardGlyphs.WHEEL_R), at + Vector3(side * r * RaidBoardGlyphs.WHEEL_AT, 0, side * 0.004), lean, housing, false)
-
-
-## Any outline as a light: a dark housing (solid, or an open band), the lit face, its rim and the bright line on it.
-func light(poly: PackedVector2Array, at: Vector3, lean: float, housing: Color, filled: bool = true) -> void:
-	var b := Basis(Vector3.RIGHT, lean)
-	var put := func(z: float) -> Transform3D: return Transform3D(b, at + b * Vector3(0, 0, z))
-	if filled:
-		plate(grown(poly, 0.05), 0.08, put.call(-0.03), housing)
-		plate(poly, 0.02, put.call(0.02), Color(Palette.STICKER_DIE_CUT, SIGN_DIM))
-	else:
-		band(poly, 0.05, -0.13, 0.1, put.call(-0.04), housing)
-	band(poly, 0.012, -0.075, 0.03, put.call(0.035), Color(Palette.STICKER_DIE_CUT, SIGN))
-	band(poly, -0.018, -0.045, 0.03, put.call(0.055), Color(Palette.STICKER_DIE_CUT, SIGN_CORE))
 
 
 ## The two shaders a model wears: its cel colours and, behind it, its ink. `order` = when it is drawn.
