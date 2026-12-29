@@ -70,6 +70,10 @@ const ZONES := 3
 @export var body_gap: float = 104.0
 ## What a BLACKOUT leaves of a model's paint; its light stays.
 @export_range(0.0, 1.0) var dark_body: float = 0.35
+## The light a unit's machine throws on the street, in its corporation's vehicle colour (ART_BIBLE 2.4), and how wide.
+@export var pool_color: Color = Color(0.42, 1.0, 0.16)
+@export var pool_wide: float = 128.0
+@export_range(0.0, 1.0) var pool_strength: float = 0.13
 ## The metal of street signs, and the lamps on what we put in the street (the units bring their own paint).
 @export var body_color: Color = Color("#4a5078")
 @export var body_lamp: Color = Color("#ffb000")
@@ -131,7 +135,7 @@ const ZONES := 3
 ## The crew's classes on the board -> the class whose beacon art stands for it until its own is drawn.
 @export var beacon_of: Dictionary[StringName, StringName] = {&"GUNNER": &"breaker", &"SAPPER": &"wrecker", &"HACKER": &"ghost", &"FIXER": &"rigger"}
 ## The corporation whose papers and hue the raid wears until the campaign says which one raids.
-@export var corporation: StringName = &"halcyon"
+@export var corporation: StringName = &"solace"
 
 
 ## The colour of trap `kind` (JAM, FOAM, ORDERS, FIRE, DARK).

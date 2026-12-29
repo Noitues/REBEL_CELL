@@ -1,16 +1,26 @@
 extends Control
 ## The five units of the raid side by side: the symbol on the map, the model that wears it as its light, and that model
-## turned (never so on the board: there it faces the camera).
-##   python tools/run_windowed.py --log <f> -- --resolution 1600x900 res://tools/raid_board_lab/raid_units_sheet.tscn -- --out=<png>
+## as it moves: it stands, walks, and a trap catches it (the truck rams a wall instead).
+##   python tools/run_windowed.py --log <f> -- --resolution 1600x900 res://tools/raid_board_lab/raid_units_sheet.tscn -- --out=<png> [--at=<seconds>]
+## Film: --fixed-fps 24 --write-movie <avi> <scene> -- --film
 
 const KINDS := ["SCOUT", "TROOPER", "BIKE", "TRUCK", "COMMANDER"]
-const SETTLE := 6
 const SYMBOL_PX := 30.0
 const WIDE := 100.0
-const TURN := -0.75
-const TURNED_AT := 236.0
+const APART := 150.0
+const MOVES_AT := 236.0
+## One round of a unit's moves (seconds): it stands, walks to the right, walks towards us, is caught.
+const STAND := 1.0
+const RIGHT := 2.6
+const DOWN := 4.2
+const ROUND := 6.0
+const SPEED := 150.0
 
 var _look: RaidBoardLookData = RaidBoardView.LOOK
+var _still: RaidBoardFigures
+var _moving: RaidBoardFigures
+var _t := 0.0
+var _went := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -35,32 +45,58 @@ func _ready() -> void:
 	view.add_child(eye)
 	eye.rotation.x = -deg_to_rad(_look.pitch_deg)
 	eye.position = eye.basis.z * 400.0 + eye.basis.y * -2.0
-	var figures := RaidBoardFigures.new(_look)
-	view.add_child(figures)
-	figures.facing = eye.basis
-	var units := {}
-	for i in KINDS.size():
-		units[i] = {"unit": {"id": i, "kind": KINDS[i], "hold": 0, "by": "", "dark": false}, "at": Vector2((i - 2) * 150.0, 40), "tint": _look.enemy, "look": Vector2.ZERO}
-	figures.place(units, 1.0, 0.0)
-	var turned := RaidBoardFigures.new(_look)
-	view.add_child(turned)
-	turned.facing = eye.basis
-	for i: int in units:
-		units[i] = (units[i] as Dictionary).merged({"at": Vector2((i - 2) * 150.0, TURNED_AT)}, true)
-	turned.place(units, 1.0, 0.0)
-	for body: Node3D in turned.get_children():
-		body.rotate_y(TURN)
+	_still = RaidBoardFigures.new(_look)
+	_moving = RaidBoardFigures.new(_look)
+	for f: RaidBoardFigures in [_still, _moving]:
+		view.add_child(f)
+		f.facing = eye.basis
+	_moving.position.z = MOVES_AT * _look.metre
 	var icons := Control.new()
 	add_child(icons)
 	icons.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	icons.draw.connect(func() -> void:
 		for i in KINDS.size():
-			RaidBoardGlyphs.unit(icons, KINDS[i], Vector2(size.x * 0.5 + (i - 2) * 15.0 * size.x / WIDE, size.y * 0.13), SYMBOL_PX, _look.enemy))
+			RaidBoardGlyphs.unit(icons, KINDS[i], Vector2(size.x * 0.5 + (i - 2) * APART * _look.metre * size.x / WIDE, size.y * 0.13), SYMBOL_PX, _look.enemy))
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--out="):
-			for i in SETTLE:
-				await get_tree().process_frame
+		if a == "--film":
+			await get_tree().create_timer(ROUND * 2.0).timeout
+			_done()
+		elif a.begins_with("--out="):
+			var at := 0.4
+			for b in OS.get_cmdline_user_args():
+				if b.begins_with("--at="):
+					at = b.trim_prefix("--at=").to_float()
+			await get_tree().create_timer(at).timeout
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png(a.trim_prefix("--out="))
-			print("MOCK DONE")
-			get_tree().quit()
+			_done()
+
+
+func _done() -> void:
+	print("MOCK DONE")
+	get_tree().quit()
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	var now := fmod(_t, ROUND)
+	var way := Vector2.ZERO
+	if now > STAND and now < RIGHT:
+		way = Vector2.RIGHT
+	elif now >= RIGHT and now < DOWN:
+		way = Vector2(-0.6, 0.8)
+	_went += way * SPEED * delta
+	_place(_still, Vector2.ZERO, Vector2.ZERO, false, 0.0, delta)
+	_place(_moving, _went, way, now >= DOWN, now - DOWN, delta)
+	# the street goes by under them: they stay in the picture
+	_moving.position = Vector3(-_went.x, 0, MOVES_AT - _went.y) * _look.metre
+
+
+func _place(figures: RaidBoardFigures, went: Vector2, way: Vector2, caught: bool, since: float, delta: float) -> void:
+	var units := {}
+	for i in KINDS.size():
+		var rams: bool = caught and KINDS[i] == "TRUCK"
+		var beat := fmod(since, _look.ram_seconds) / _look.ram_seconds
+		var u := {"id": i, "kind": KINDS[i], "hold": 1 if caught and not rams else 0, "by": "", "dark": false}
+		units[i] = {"unit": u, "at": Vector2((i - 2) * APART, 40) + went, "tint": _look.enemy, "look": way, "ram": exp(-beat * RaidBoardMarks.RAM_KICK) if rams else 0.0}
+	figures.place(units, 1.0, delta)

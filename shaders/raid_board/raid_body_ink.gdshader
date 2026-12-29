@@ -5,11 +5,13 @@ render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_always;
 uniform float width = 0.16;
 uniform float back = 3.0; // behind the figure, so only its silhouette is inked
 uniform float sunk = -100.0;
+uniform mat4 from_world = mat4(1.0);
+uniform float whole = 0.0;
 varying float up;
 uniform vec3 ink : source_color = vec3(0.01, 0.01, 0.03);
 
 void vertex() {
-	up = VERTEX.y;
+	up = whole > 0.5 ? (from_world * MODEL_MATRIX * vec4(VERTEX, 1.0)).y : VERTEX.y;
 	VERTEX += vec3(UV, UV2.x) * width - inverse(mat3(MODEL_MATRIX)) * INV_VIEW_MATRIX[2].xyz * back;
 }
 

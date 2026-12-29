@@ -10357,3 +10357,14 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - Built by `tools/art_pipeline/raid/build_raid_units.py` (bpy 5.2) into `assets/raid/units/*.glb`, imported without LODs, tangents or compression: the ink
   uses the UVs as directions. The board gives them the shared cel skin.
 - The red route now breaks round a model that stands on it. The closer look by the mouse wheel is kept (ruled).
+
+## 2026-12-29 - The raiders are Solace, the TROOPER is a trapezoid, the models move (designer)
+- Ruled: TROOPER's symbol is an upturned trapezoid (the disc looked like the BIKE's 8 from afar), on the map, on the order and as the riot shield of the
+  model. The browser build still draws a disc.
+- Ruled: design the raid for Solace, even if its units act as police. Order paper and units are Solace's (`RaidBoardLookData.corporation`): porcelain shell,
+  leaf-green glass and lamps, pink as the second hue, a pool of its vehicle green on the street. This replaces the Halcyon kit of the entry above. The
+  symbol stays red. No cross on any of it (it would read as a real emblem): the badge is a dose.
+- The models come in parts and `RaidBoardPoses` moves them: pure functions of a unit's state. Feet and wheels go by the distance covered, so they do not
+  slide. A trap's hit squashes the unit and the trooper braces; a truck's ram is driven back by the wall; a bike turns to the way it goes. Reduced motion
+  holds them still. The light runs round each symbol (stops under reduced effects).
+- Open: the raid belongs to whichever corporation the campaign picks later; the units are painted for Solace only.

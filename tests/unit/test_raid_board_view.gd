@@ -137,17 +137,32 @@ func test_the_other_traps_leave_their_objects_and_a_rammed_wall_goes() -> void:
 
 
 func test_a_model_wears_the_symbol_of_the_map() -> void:
-	var figures := RaidBoardFigures.new(RaidBoardView.LOOK)
-	add_child_autofree(figures)
-	for kind: String in ["SCOUT", "TROOPER", "TRUCK", "BIKE", "COMMANDER"]:
+	for kind: String in RaidBoardFigures.MODELS:
 		var on_map := RaidBoardGlyphs.unit_shape(kind, Vector2.ZERO, 10.0)
 		assert_gt(Geometry2D.triangulate_polygon(on_map).size(), 0, "%s can be drawn" % kind)
-		var mesh := figures.model(kind)
-		assert_between(mesh.get_aabb().end.y, 0.9, 1.5, "%s stands about 1 high" % kind)
+		var model: Node3D = (RaidBoardFigures.MODELS[kind] as PackedScene).instantiate()
 		var lit := 0
-		for c: Color in mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]:
-			lit += int(absf(c.a - RaidBoardParts.SIGN_CORE) < 0.05)
+		for part: MeshInstance3D in model.get_children():
+			for c: Color in part.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]:
+				lit += int(absf(c.a - RaidBoardParts.SIGN_CORE) < 0.05)
 		assert_gt(lit, 0, "%s wears its symbol as a light" % kind)
+		model.free()
+
+
+func test_a_model_walks_by_the_way_it_covers_and_every_part_has_a_pose() -> void:
+	var rest := RaidBoardPoses.rest()
+	var walking := rest.merged({"gait": 1.0, "go": 1.0}, true)
+	var caught := rest.merged({"held": 1.0, "hit": 1.0, "ram": 1.0, "t": 0.3}, true)
+	for kind: String in RaidBoardFigures.MODELS:
+		var model: Node3D = (RaidBoardFigures.MODELS[kind] as PackedScene).instantiate()
+		var moved := 0
+		for part: Node3D in model.get_children():
+			for s: Dictionary in [rest, walking, caught]:
+				assert_true(RaidBoardPoses.part(kind, part.name, s).is_finite(), "%s %s" % [kind, part.name])
+			moved += int(not RaidBoardPoses.part(kind, part.name, walking).is_equal_approx(RaidBoardPoses.part(kind, part.name, rest)))
+		assert_gt(moved, 1, "%s moves its parts as it walks" % kind)
+		assert_false(RaidBoardPoses.root(kind, caught).is_equal_approx(RaidBoardPoses.root(kind, rest)), "%s takes the blow" % kind)
+		model.free()
 
 
 func test_the_pencil_goes_round_a_model() -> void:

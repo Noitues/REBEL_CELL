@@ -26,6 +26,8 @@ const MODEL_R := 0.62
 ## A ram stands this far (model heights) before the wall, and goes back this far for its next run.
 const RAM_GAP := 0.95
 const RAM_RUN := 0.3
+## How fast the blow of a ram passes, in runs.
+const RAM_KICK := 6.0
 const BEAD := Vector2(5.0, 13.0)
 const BAD_R := 1.5
 
@@ -566,6 +568,7 @@ func _stand(delta: float) -> void:
 			continue
 		var at: Vector2 = _spots[id]
 		var ahead := Vector2.ZERO
+		var ram := 0.0
 		if _walks.has(id) and _walked < 1.0:
 			var way: PackedVector2Array = _walks[id]
 			var off: Vector2 = _left.get(id, way[0]) - way[0]
@@ -579,7 +582,8 @@ func _stand(delta: float) -> void:
 			var way := (model.middle(int(u["smash"]))[0] - model.corners[int(u["corner"])]).normalized()
 			var beat := fmod(_t, look.ram_seconds) / look.ram_seconds
 			at -= way * look.body_high * RAM_RUN * sin(PI * pow(beat, 0.6))
-		out[id] = {"unit": u, "at": at, "tint": _tint(u), "look": ahead}
+			ram = maxf(0.001, exp(-beat * RAM_KICK))
+		out[id] = {"unit": u, "at": at, "tint": _tint(u), "look": ahead, "ram": ram}
 	stage.figures.place(out, stage.near(), delta)
 
 

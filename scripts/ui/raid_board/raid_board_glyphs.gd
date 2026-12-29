@@ -11,7 +11,7 @@ const WHEEL_STEPS := 15
 const HUB := 0.26
 
 
-## Unit `kind`: SCOUT triangle, TROOPER disc, TRUCK block, BIKE a figure 8 on its side (its two wheels), COMMANDER star.
+## Unit `kind`: SCOUT triangle, TROOPER an upturned trapezoid (a disc looked like the BIKE's 8 from afar), TRUCK block, BIKE a figure 8 on its side (its two wheels), COMMANDER star.
 static func unit_shape(kind: String, at: Vector2, r: float) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	match kind:
@@ -31,8 +31,7 @@ static func unit_shape(kind: String, at: Vector2, r: float) -> PackedVector2Arra
 			for i in 10:
 				out.append(at + Vector2.UP.rotated(TAU * i / 10.0) * r * (1.3 if i % 2 == 0 else 0.62))
 		_:
-			for i in 20:
-				out.append(at + Vector2.UP.rotated(TAU * i / 20.0) * r)
+			out = [at + Vector2(-r * 1.15, -r * 0.8), at + Vector2(r * 1.15, -r * 0.8), at + Vector2(r * 0.5, r * 0.9), at + Vector2(-r * 0.5, r * 0.9)]
 	return out
 
 
