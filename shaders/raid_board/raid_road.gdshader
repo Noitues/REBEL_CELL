@@ -23,7 +23,7 @@ void vertex() {
 }
 
 float band(float x, float from, float to) {
-	float w = fwidth(x);
+	float w = max(fwidth(x), 0.0001);
 	return smoothstep(from - w, from + w, x) * (1.0 - smoothstep(to - w, to + w, x));
 }
 
@@ -45,7 +45,7 @@ void fragment() {
 		} else {
 			col = asphalt * (0.74 + 0.2 * step(0.52, worn) + 0.25 * fine); // patches of old and new
 			float crack = abs(rb_noise(m * 0.06 + 11.0) * 0.7 + rb_noise(m * 0.31) * 0.3 - 0.5);
-			col *= 1.0 - 0.6 * (1.0 - smoothstep(0.0, fwidth(crack) * 1.3, crack)) * step(0.45, rb_noise(m * 0.02));
+			col *= 1.0 - 0.6 * (1.0 - smoothstep(0.0, max(fwidth(crack) * 1.3, 0.0005), crack)) * step(0.45, rb_noise(m * 0.02));
 			float drawn = 0.0, gold = 0.0;
 			if (kind == ROAD) {
 				float open_road = smoothstep(33.0, 33.5, left);

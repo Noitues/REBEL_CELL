@@ -99,7 +99,7 @@ void fragment() {
 		col += lamp * on * (1.0 - dark) * 0.6;
 		col *= mix(0.45, 1.0, smoothstep(0.0, 14.0, up));
 		float px = fwidth(UV2.y), corner = min(UV2.y, WALL - UV2.y);
-		col = mix(ink, col, smoothstep(px * 0.7, px * 1.5, corner) * smoothstep(0.0, fwidth(up) * 1.5, up));
+		col = mix(ink, col, smoothstep(px * 0.7, px * 1.5, corner) * smoothstep(0.0, max(fwidth(up) * 1.5, 0.0001), up));
 	}
 	col *= mix(1.0, 0.16, dark) * rb_focus(at.xz) * rb_hush(at.xz);
 	ALBEDO = col + rb_fire(at.xz, rc_time(TIME)) * glow * mix(vec3(1.0), 0.15 + base * 5.0, low);
