@@ -26,6 +26,16 @@ const ZONES := 3
 @export var avenue_half: float = 11.0
 @export var deck_half: float = 15.0
 @export var deck_height: float = 14.0
+## How deep the highway's walls hang below it, how high they stand above it, and how far apart its piers are (metres).
+## The order and the candle while nobody points at them: this share of their light, so the board is what one looks at.
+@export_range(0.3, 1.0) var rest_light: float = 0.72
+@export var deck_deep: float = 3.0
+@export var deck_wall: float = 1.6
+@export var deck_step: float = 58.0
+## The lots the city's plan leaves bare round the raid: how big a house there is, how low and high, and how many stay open.
+@export var fill_step: Vector2 = Vector2(27, 21)
+@export var fill_high: Vector2 = Vector2(11, 26)
+@export_range(0.0, 1.0) var fill_open: float = 0.14
 @export var sky: Color = Color("#05070f")
 @export var water: Color = Color("#0c2a55")
 @export var asphalt: Color = Color("#080b16")
@@ -135,8 +145,8 @@ const ZONES := 3
 @export var rust: Color = Color("#a8552b")
 ## How askew it lies (radians, about the way across the street).
 @export var box_askew: float = 0.42
-@export var drop_high: float = 420.0
-@export var drop_seconds: float = 0.42
+@export var drop_high: float = 230.0
+@export var drop_seconds: float = 0.75
 @export var drop_next: float = 0.14
 @export_range(0.05, 1.0) var crushed: float = 0.4
 ## The end: how long they run to the site when the rest still burns, and how long the site stands alone before the report.

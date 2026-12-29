@@ -139,18 +139,24 @@ func buildings(model: RaidBoardModel, area: Rect2) -> Array[ArrayMesh]:
 	var detail := Rect2(near[0], near[1], near[2] - near[0], near[3] - near[1]).grow(look.detail_far)
 	var zone_at := _zone_finder(model, area)
 	_find_streets(model)
+	var stand: Array[Array] = []  # [its foot, its height, its number]
 	for i in model.city.footprints.size():
-		var poly := model.city.footprints[i]
-		if poly.size() < 3 or not area.has_point(poly[0]):
+		var foot := model.city.footprints[i]
+		if foot.size() < 3 or not area.has_point(foot[0]):
 			continue
-		poly = _clear_of_streets(poly)
-		if poly.is_empty():
+		foot = _clear_of_streets(foot)
+		if foot.is_empty():
 			continue
-		if Geometry2D.is_polygon_clockwise(poly):
-			poly = poly.duplicate()
-			poly.reverse()
+		if Geometry2D.is_polygon_clockwise(foot):
+			foot = foot.duplicate()
+			foot.reverse()
+		stand.append([foot, model.city.heights[i], i])
+	stand.append_array(_fill(model, detail, stand))
+	for q in stand:
+		var poly: PackedVector2Array = q[0]
+		var i := int(q[2])
 		var z: int = zone_at.call((poly[0] + poly[poly.size() / 2]) * 0.5)
-		var up := minf(look.height_max, model.city.heights[i] * look.height_share)
+		var up := minf(look.height_max, float(q[1]) * look.height_share)
 		var id := float(i % 997)
 		var first := _verts.size()
 		var cut := maxf(0.0, up - _low_roof(poly)) / CUT_MOST
@@ -178,7 +184,79 @@ func buildings(model: RaidBoardModel, area: Rect2) -> Array[ArrayMesh]:
 			_colors[v].a = cut
 		while _light.size() < _verts.size():
 			_light.append(look.window_light[z])
+	for line in model.city.decks:
+		for k in line.size() - 1:
+			if area.has_point(line[k]) and line[k].distance_to(line[k + 1]) > 0.1:
+				var side := (line[k + 1] - line[k]).orthogonal().normalized() * look.deck_half
+				shades._shade(PackedVector2Array([line[k] + side, line[k + 1] + side, line[k + 1] - side, line[k] - side]), look.deck_height)
 	return [_mesh(), shades._mesh()]
+
+
+## Small houses for the lots the city's plan leaves bare round the raid, in rows along their block: [foot, height, number] each. A few
+## lots stay open. Only for the eye: no rule knows of them.
+func _fill(model: RaidBoardModel, detail: Rect2, stand: Array[Array]) -> Array[Array]:
+	var taken := {}  # cell -> the feet in it
+	for q in stand:
+		if detail.has_point((q[0] as PackedVector2Array)[0]):
+			_take(taken, q[0])
+	var out: Array[Array] = []
+	var n := model.city.footprints.size()
+	for b in model.city.blocks.size():
+		var block := model.city.blocks[b]
+		if not detail.intersects(PencilShapes.bounds(block)):
+			continue
+		var along := Vector2.RIGHT
+		var long := 0.0
+		for k in block.size():
+			var d := block[(k + 1) % block.size()] - block[k]
+			if d.length() > long:
+				long = d.length()
+				along = d / long
+		var turned := Transform2D(along.angle(), Vector2.ZERO)
+		var box := PencilShapes.bounds(turned.affine_inverse() * block)
+		for x in floori(box.size.x / look.fill_step.x):
+			for y in floori(box.size.y / look.fill_step.y):
+				n += 1
+				if RaidBoardEffects.luck(n) < look.fill_open:
+					continue
+				var size := look.fill_step * (0.82 + 0.16 * RaidBoardEffects.luck(n + 17))
+				var foot := turned * PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)])
+				var at := turned * (box.position + Vector2(x, y) * look.fill_step)
+				for k in 4:
+					foot[k] += at
+				if not detail.has_point(foot[0]) or not _is_free(foot, block, model, taken):
+					continue
+				_take(taken, foot)
+				out.append([foot, lerpf(look.fill_high.x, look.fill_high.y, RaidBoardEffects.luck(n + 31)), n])
+	return out
+
+
+func _take(taken: Dictionary, foot: PackedVector2Array) -> void:
+	var box := PencilShapes.bounds(foot)
+	for x in range(floori(box.position.x / CELL), floori(box.end.x / CELL) + 1):
+		for y in range(floori(box.position.y / CELL), floori(box.end.y / CELL) + 1):
+			var key := Vector2i(x, y)
+			if not taken.has(key):
+				taken[key] = []
+			(taken[key] as Array).append(foot)
+
+
+func _is_free(foot: PackedVector2Array, block: PackedVector2Array, model: RaidBoardModel, taken: Dictionary) -> bool:
+	for p in foot:
+		if not Geometry2D.is_point_in_polygon(p, block) or Geometry2D.is_point_in_polygon(p, model.city.river):
+			return false
+	if _area_of(_clear_of_streets(foot)) < _area_of(foot) * 0.99:
+		return false
+	var mid := (foot[0] + foot[2]) * 0.5
+	for line in model.city.decks:
+		for k in line.size() - 1:
+			if Geometry2D.get_closest_point_to_segment(mid, line[k], line[k + 1]).distance_to(mid) < look.deck_half + look.fill_step.length() * 0.5:
+				return false
+	for p: Vector2 in [foot[0], foot[2]]:
+		for other: PackedVector2Array in taken.get(Vector2i(floori(p.x / CELL), floori(p.y / CELL)), []):
+			if not Geometry2D.intersect_polygons(foot, other).is_empty():
+				return false
+	return true
 
 
 ## The roof's drawn edge: an ink line round it and the lit parapet inside.
@@ -319,7 +397,42 @@ func roads(model: RaidBoardModel) -> ArrayMesh:
 		for k in 20:
 			ring.append(model.corners[n] + Vector2.RIGHT.rotated(TAU * k / 20.0) * look.road_lane * 1.12)
 		_flat(ring, CORNER_Y, Palette.VINYL_INK, Vector2(CORNER, 0))
+	for line in model.city.decks:
+		_flyover(line, model)
 	return _mesh()
+
+
+## What holds the highway up: its two walls and a pier every so often, never in a street of the raid.
+func _flyover(line: PackedVector2Array, model: RaidBoardModel) -> void:
+	var gone := 0.0
+	for k in line.size() - 1:
+		var long := line[k].distance_to(line[k + 1])
+		if long < 0.1:
+			continue
+		var d := (line[k + 1] - line[k]) / long
+		for way: float in [-1.0, 1.0]:
+			var out := d.orthogonal() * way * look.deck_half
+			var base := _verts.size()
+			for v: Array in [[line[k], -look.deck_deep, 0.0], [line[k + 1], -look.deck_deep, long], [line[k + 1], look.deck_wall, long], [line[k], look.deck_wall, 0.0]]:
+				_vertex(world(v[0] + out, look.deck_height + float(v[1])), Vector3(out.x, 0, out.y).normalized(), Palette.VINYL_INK, Vector2(gone + float(v[2]), float(v[1])), Vector2(WALK, 0))
+			_index.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3]))
+		var next := ceilf(gone / look.deck_step) * look.deck_step
+		while next < gone + long:
+			var at := line[k] + d * (next - gone)
+			var clear := true
+			for i in (model.data["streets"] as Array).size():
+				var course := model.course(i)
+				for c in course.size() - 1:
+					clear = clear and Geometry2D.get_closest_point_to_segment(at, course[c], course[c + 1]).distance_to(at) > look.road_half
+			if clear:
+				var a := d * 2.0
+				var b := d.orthogonal() * look.deck_half * 0.7
+				var from := _verts.size()
+				_box(PackedVector2Array([at - a - b, at + a - b, at + a + b, at - a + b]), 0.0, look.deck_height - look.deck_deep, Palette.VINYL_INK, 0.0, 0.0, 0.0)
+				for v in range(from, _verts.size()):
+					_uv2[v] = Vector2(WALK, 0)
+			next += look.deck_step
+		gone += long
 
 
 func _strip(line: PackedVector2Array, half: float, up: float, kind: float, flags: Color) -> void:

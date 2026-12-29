@@ -19,7 +19,10 @@ Unit designs and red symbols; container; saloon cars; building kit; foam; fire r
 9. Less purple: 21-30 % of the close look against 7 % in the target (C).
 10. Smaller: ram without a hit, wax numbers, crew list needs a backing, unit tokens clump on the map.
 
-## For the designer
+## Done 2026-12-29
+1, 2 (but not the slabs, nor the strike on the order), 3, 4, 6 for hits (not yet the raid's end), 9; of 5 the lots, the highway and wider pools of lamp light.
+
+## For the designer (answered: see DECISIONS, 2026-12-29)
 - The raid's gritty brick city and the violet neon city of the other screens are two cities (H). Which moves?
 - Dim the order sheet and candle while nobody uses them (C): they hold most of the light on the map.
 - Item 2 changes a timing that was approved.

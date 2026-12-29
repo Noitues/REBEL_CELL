@@ -10454,3 +10454,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   container the place is enough. Loop and name of a combo keep to the same room, and only the named combo is circled.
 - Wider looks are street too: the camera sinks from 1250 m on (`low_wide`), so the blueprint with figures standing on it is gone from hits. Units keep more of their size there (`bulk_wide`).
 - Border lines are weaker on the map, gone in the street and nearly gone in a BLACKOUT. Units in fire keep their own tone and get a warm rim; beads under held units are smaller.
+- Designer, on the three questions of that review: "1. Your default 2. Your call. Nothing is solid on anything raid visual 3. Again your call". So:
+  the raid keeps its grit and takes some neon (one roof edge in twelve, mostly Solace green), and the other screens move towards it later; walls in the street are the grey and brown
+  of their stone instead of violet (`raid_building.gdshader`); the container falls for 0.75 s from 230 m with a shadow gathering under it; the order and the candle rest at 72 % light until pointed at (`rest_light`).
+- The highway is a flyover with walls, piers and a shadow, and lots the city's plan leaves bare round the raid carry small houses (`RaidBoardMesher._fill`). For the eye only.

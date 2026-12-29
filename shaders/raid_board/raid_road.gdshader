@@ -65,7 +65,7 @@ void fragment() {
 			// a lamp every so often, one side then the other
 			float n = floor(UV.x / lamp_step);
 			vec2 d = vec2(UV.x - (n + 0.5) * lamp_step, UV.y - (mod(n, 2.0) < 0.5 ? 1.0 : -1.0) * (road_half - 3.0));
-			col += lamp * (0.02 + 1.5 * col) * exp(-dot(d, d) / 260.0) * (1.0 - dark);
+			col += lamp * (0.035 + 2.2 * col) * exp(-dot(d, d) / 420.0) * (1.0 - dark);
 		}
 	}
 	if (kind == CORNER) col += lamp * (0.02 + 1.5 * col) * 0.16 * (1.0 - dark);

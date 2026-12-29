@@ -17,6 +17,7 @@ const PARKED := 0.45
 const BOX := preload("res://assets/raid/props/container.glb")
 const ARROW := preload("res://shaders/raid_board/raid_arrow.gdshader")
 const ORDER := 3
+const SHADE := preload("res://shaders/raid_board/raid_pool.gdshader")
 const IN_FRONT := 30.0
 ## Seconds a prop takes to come up or go.
 const POP := 0.3
@@ -395,6 +396,7 @@ func _box_news(f: Dictionary, jump: bool) -> void:
 	for e: int in _boxes.keys():
 		if not there.has(e):
 			(_boxes[e]["node"] as Node).queue_free()
+			_lift_shade(_boxes[e])
 			debris.heal(e)
 			_boxes.erase(e)
 
@@ -410,11 +412,42 @@ func _fall(e: int, delta: float) -> void:
 	node.visible = float(q["t"]) <= look.drop_seconds
 	node.scale = Vector3.ONE * look.box_size.y * bulk * look.metre
 	node.position = at_street(e) + Vector3.UP * look.metre * (look.drop_high * (1.0 - (1.0 - up) * (1.0 - up)) + HOP_HIGH * sin(PI * hop))
+	if up > 0.0 and node.visible:
+		if not q.has("shade"):
+			q["shade"] = _shade_of(e)
+		var grown := (1.0 - up) * (1.0 - up)  # it gathers as the container comes near
+		var shade: MeshInstance3D = q["shade"]
+		shade.scale = Vector3(look.box_size.x, 1.0, look.box_size.x * 0.6) * lerpf(0.5, 1.15, grown) * bulk * look.metre
+		(shade.material_override as ShaderMaterial).set_shader_parameter(&"shade", lerpf(0.25, 0.85, grown))
+	else:
+		_lift_shade(q)
 	if was > 0.0 and up <= 0.0:
 		var at := at_street(e)
 		debris.crack(e, _world(_model.middle(e)[0]), false)
 		debris.throw(at, look.chunks, "BOX")
 		debris.dust(at)
+
+
+## The shadow on the street under a container that is still in the air.
+func _shade_of(e: int) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	var flat := PlaneMesh.new()
+	flat.size = Vector2.ONE * 2.0
+	node.mesh = flat
+	var mat := ShaderMaterial.new()
+	mat.shader = SHADE
+	mat.render_priority = ORDER - 1
+	mat.set_shader_parameter(&"strength", 0.0)
+	node.material_override = mat
+	node.position = at_street(e)
+	add_child(node)
+	return node
+
+
+func _lift_shade(q: Dictionary) -> void:
+	if q.has("shade"):
+		(q["shade"] as Node).queue_free()
+		q.erase("shade")
 
 
 ## A steel container that has seen some use. It lies askew over street `e`.

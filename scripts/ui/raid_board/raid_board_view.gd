@@ -318,6 +318,7 @@ func _process(delta: float) -> void:
 		if _report_in <= 0.0:
 			_report(false)
 	_ask()
+	_light_panels(delta)
 	if _goal > 0.0 and _in >= 1.0 and not _waits:
 		_stay -= delta
 		if _stay <= 0.0:
@@ -331,6 +332,13 @@ func _process(delta: float) -> void:
 	if _in == _goal and _pan >= 1.0 and _waits:
 		_waits = false
 		_put(false)
+
+
+## The order and the candle rest dimmer than the board, and light up under the pointer.
+func _light_panels(delta: float) -> void:
+	for c: Control in [_paper, fuse]:
+		var to := 1.0 if c.get_global_rect().has_point(get_global_mouse_position()) else look.rest_light
+		c.modulate.v = move_toward(c.modulate.v, to, delta * 4.0)
 
 
 func _put(jump: bool) -> void:

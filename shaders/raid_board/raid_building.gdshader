@@ -15,6 +15,8 @@ uniform float window_share = 0.3;
 uniform vec2 window_size = vec2(15.0, 11.0);
 uniform vec3 warm : source_color = vec3(1.0, 0.66, 0.3);
 uniform vec3 cool : source_color = vec3(0.36, 0.88, 1.0);
+uniform vec3 solace : source_color = vec3(0.59, 1.0, 0.27);
+uniform float neon_share = 0.08; // roofs with a neon edge, in the close look
 uniform vec3 ink : source_color = vec3(0.012, 0.012, 0.03);
 uniform float facet = 21.0;
 varying vec3 at;
@@ -40,6 +42,9 @@ float facets(vec2 p, float seed) {
 void fragment() {
 	float dark = rb_dark(at.xz);
 	vec3 base = rb_linear(COLOR.rgb) * mix(0.75, 1.35, rb_hash(vec2(UV2.x, 3.0)));
+	// whose ground it is colours the map; in the street walls are the grey and brown of what they are built of
+	base = mix(base, dot(base, vec3(0.3, 0.5, 0.2)) * mix(vec3(1.0, 1.04, 1.08), vec3(1.2, 1.0, 0.8), step(0.5, rb_hash(vec2(UV2.x, 21.0)))), 0.7 * low);
+	vec3 home = mix(rb_linear(light), rb_hash(vec2(UV2.x, 5.0)) > 0.75 ? solace * 0.7 : warm, 0.85 * low);
 	// up close less of whose ground it is, more of what it is built of
 	float grey = dot(base, vec3(0.3, 0.5, 0.2));
 	vec3 built = mix(vec3(0.075, 0.07, 0.068), vec3(0.1, 0.065, 0.05), step(0.6, rb_hash(vec2(UV2.x, 5.0)))) * mix(0.7, 1.3, rb_hash(vec2(UV2.x, 7.0)));
@@ -57,6 +62,8 @@ void fragment() {
 		col = mix(col, ink, step(0.93, max(abs(UV.x), abs(UV.y))));
 	} else if (UV2.y > 2.5) {
 		col = base * 2.3;
+		float sign_hue = rb_hash(vec2(UV2.x, 13.0));
+		col = mix(col, (sign_hue > 0.5 ? solace : (sign_hue > 0.2 ? cool : warm)) * 0.8 * (1.0 - dark), low * step(1.0 - neon_share, rb_hash(vec2(UV2.x, 7.0))));
 		glow = 1.0;
 	} else if (UV2.y > 1.5) {
 		col = ink;
@@ -75,7 +82,7 @@ void fragment() {
 		float pane = step(0.2, f.x) * step(f.x, 0.8) * step(0.25, f.y) * step(f.y, 0.8);
 		float on = step(1.0 - window_share * mix(1.0, 0.45, low), h) * mix(0.55, 1.0, slow) * pane;
 		float hue = rb_hash(cell * 1.7 + UV2.x);
-		vec3 lamp = hue > 0.8 ? cool : (hue > 0.5 ? warm : rb_linear(light));
+		vec3 lamp = hue > 0.8 ? cool : (hue > 0.5 ? warm : home);
 		// up close: plaster and brick with dirt that runs down it, sills, frames, shops along the street
 		float dirt = rb_cloud(vec2(UV.x * 0.16, up * 0.035) + UV2.x);
 		vec3 stone = base * (tone + 0.12) * 1.5;
@@ -90,7 +97,7 @@ void fragment() {
 		float shop = 1.0 - step(1.0, cell.y); // the ground floor
 		float front = floor(UV.x / 26.0), ff = fract(UV.x / 26.0), kind = rb_hash(vec2(front, UV2.x));
 		vec3 store = stone * (kind > 0.6 ? 0.5 + 0.35 * step(0.5, fract(up / 1.1)) : 0.3);
-		if (kind < 0.6) store += (kind < 0.3 ? warm : rb_linear(light)) * 0.22 * step(0.1, ff) * step(ff, 0.62) * step(2.0, up) * (1.0 - dark);
+		if (kind < 0.6) store += (kind < 0.3 ? warm : home) * 0.22 * step(0.1, ff) * step(ff, 0.62) * step(2.0, up) * (1.0 - dark);
 		store = mix(store, (kind < 0.2 ? vec3(0.24, 0.05, 0.05) : (kind < 0.5 ? vec3(0.04, 0.16, 0.16) : vec3(0.22, 0.14, 0.03))) * (tone + 0.35) * (0.5 + 0.8 * step(0.5, fract(UV.x / 3.2))), step(7.2, up) * step(up, 9.6) * step(0.05, ff) * step(ff, 0.95));
 		stone = mix(stone, store, shop);
 		col = mix(col, stone, low);
