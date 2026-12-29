@@ -6,7 +6,6 @@ extends Control
 
 ## The groups that have not come yet are numbered from 1 for the player.
 const GROUP_STEP := UiTheme.HEADING
-const WORD_STEP := UiTheme.DISPLAY
 const MAX_WAY := 60
 const SLOT_ALPHA := 0.55
 ## A corner's units stand side by side this many radii apart.
@@ -15,7 +14,12 @@ const HELD_ALPHA := 0.4
 const PULSE := 2.4
 const ROW_OF := 3
 const HELD_STEP := 1.6
-const COMBO_R := 78.0
+const COMBO_R := 54.0
+## A sticker comes down from this many times its size; a mark grows by this power of the camera's zoom.
+const SLAP_FROM := 1.9
+const GROW := 0.42
+const ICON_UP := 0.3
+const BAD_R := 1.5
 
 var look: RaidBoardLookData
 var stage: RaidBoardStage
@@ -27,11 +31,19 @@ var hold_words := false
 var held: String = ""
 ## The slot under the pointer (-1 = none).
 var hot: int = -1
+## The corner under the pointer the held trap may not go to (-1 = none): a red slash, no words (A-129).
+var bad: int = -1
+## Where the pointer carries the held sticker (none while INF).
+var carried := Vector2.INF
 var _now: Dictionary = {}
 var _before: Dictionary = {}
 var _walks: Dictionary = {}  # unit id -> its way in screen px
 var _walked := 1.0
 var _word_left := 0.0
+var _slaps: Dictionary = {}  # corner -> seconds since its sticker came down
+var _peels: Array[Dictionary] = []  # sprung stickers on their way off: kind, corner, t
+var _named: RaidSticker
+var _aim := Transform2D()
 var _t := 0.0
 var _under := Control.new()
 var _pencil: PencilSet
@@ -59,7 +71,7 @@ func _init(p_look: RaidBoardLookData, p_stage: RaidBoardStage) -> void:
 
 ## The scale of a px measure drawn for 1080p.
 func k() -> float:
-	return size.y / 1080.0
+	return size.y / 1080.0 * pow(stage.zoom(), GROW)
 
 
 func _at(corner: int) -> Vector2:
@@ -80,19 +92,70 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 		for u: Dictionary in f["units"]:
 			var way := model.walked(was.get(int(u["id"]), {}), u)
 			if way.size() > 1:
-				var px := PackedVector2Array()
-				for p in way:
-					px.append(stage.pixel(p))
-				_walks[int(u["id"])] = px
+				_walks[int(u["id"])] = way
 				_walked = 0.0
 	if not (f["combos"] as Array).is_empty():
 		_word_left = look.word_seconds
 	elif jump:
 		_word_left = 0.0
+	_sticker_news(jump)
 	stage.set_light(f)
+	stage.effects.show_frame(f, jump)
+	_name_combo(jump)
 	_lay_pencil()
 	_under.queue_redraw()
 	_over.queue_redraw()
+
+
+## Which stickers came down since the frame before, and which were sprung and peel off.
+func _sticker_news(jump: bool) -> void:
+	_slaps.clear()
+	if jump or _before.is_empty() or Settings.reduce_motion:
+		_peels.clear()
+		return
+	var had := {}
+	for t: Dictionary in _before["traps"]:
+		had[int(t["corner"])] = t["kind"]
+	for t: Dictionary in _now["traps"]:
+		if not had.has(int(t["corner"])):
+			_slaps[int(t["corner"])] = 0.0
+		had.erase(int(t["corner"]))
+	for n: int in had:
+		_peels.append({"kind": had[n], "corner": n, "t": 0.0})
+		for z: Dictionary in (_now["foams"] as Array) + (_now["fires"] as Array) + (_now["jams"] as Array) + (_now["dark"] as Array):
+			if int(z["at"]) == n:
+				stage.quiet(model.corners[n], look.effect_radius * 2.0)
+
+
+## A combo's name slaps on as a sticker over the units it caught.
+func _name_combo(jump: bool) -> void:
+	var word := ""
+	var at := Vector2.ZERO
+	for c: Dictionary in _now["combos"]:
+		if String(c["word"]) != "":
+			word = tr(String(c["word"]))
+			var loop := _loop_of(c)
+			at = Vector2(loop.get_center().x, loop.position.y - COMBO_R * k())
+	if word == "":
+		return
+	if _named != null:
+		_named.queue_free()
+	_named = RaidSticker.new(word, UiTheme.DISPLAY, RaidSticker.YELLOW, -5.0).stamp_only()
+	_named.name = "ComboName"
+	add_child(_named)
+	_named.reset_size()
+	_named.position = at - _named.size * 0.5
+	if not jump:
+		_named.slap()
+
+
+## The rectangle (px) a combo's pencil loop goes round: the corners of the units it caught and its own.
+func _loop_of(c: Dictionary) -> Rect2:
+	var pts := PackedVector2Array([_event_pixel(c)])
+	for u: Dictionary in _now["units"]:
+		if (c["us"] as Array).has(u["id"]) and int(u["corner"]) >= 0:
+			pts.append(_at(int(u["corner"])))
+	return PencilShapes.bounds(pts)
 
 
 ## True while units still walk.
@@ -106,10 +169,21 @@ func _process(delta: float) -> void:
 	if not Settings.reduce_effects:
 		_t += delta
 	_walked = minf(1.0, _walked + delta / look.step_seconds)
+	for n: int in _slaps:
+		_slaps[n] += delta
+	for q in _peels:
+		q["t"] += delta
+	_peels = _peels.filter(func(q: Dictionary) -> bool: return q["t"] < look.peel_seconds)
+	stage.set_light(_now)
+	if stage.camera.ortho != _aim.x.x or stage.camera.target.x != _aim.origin.x or stage.camera.target.z != _aim.origin.y:
+		_aim = Transform2D(Vector2(stage.camera.ortho, 0), Vector2.ZERO, Vector2(stage.camera.target.x, stage.camera.target.z))
+		_lay_pencil()
 	if _word_left > 0.0 and not hold_words:
 		_word_left -= delta
 		if _word_left <= 0.0:
 			_lay_pencil()
+			if _named != null:
+				_named.peel()
 	if not Settings.reduce_motion:
 		_under.queue_redraw()
 		_over.queue_redraw()
@@ -143,21 +217,35 @@ func _lay_pencil() -> void:
 		_pencil.word("joinword%d" % g, str(g + 1), at, GROUP_STEP, GreasePencilMark.Ink.THREAT)
 	if _word_left > 0.0:
 		for c: Dictionary in _now["combos"]:
-			var at := _event_pixel(c)
-			_call.circle("combo", at, Vector2.ONE * COMBO_R * k(), GreasePencilMark.Ink.PLAN, 3, PencilSet.AUTO, true)
-			if String(c["word"]) != "":
-				_call.word("comboword", tr(String(c["word"])), at - Vector2(0, COMBO_R + 34.0) * k(), WORD_STEP, GreasePencilMark.Ink.PLAN)
+			var loop := _loop_of(c)
+			_call.circle("combo", loop.get_center(), loop.size * 0.58 + Vector2.ONE * COMBO_R * k(), GreasePencilMark.Ink.PLAN, 3, PencilSet.AUTO, true)
 	if hot >= 0:
 		_call.circle("hot", _at(hot), Vector2.ONE * look.trap_px * 1.7 * k(), GreasePencilMark.Ink.PLAN, 5)
+	if bad >= 0:
+		var r := look.trap_px * BAD_R * k()
+		_call.stroke("bad", [PackedVector2Array([_at(bad) + Vector2(-r, r), _at(bad), _at(bad) + Vector2(r, -r)])] as Array[PackedVector2Array], GreasePencilMark.Ink.THREAT, PencilSet.AUTO, 0.0, false, 7, true)
 	_pencil.end()
 	_call.end()
 
 
 ## The pointer moved to slot `n` (-1 = off every slot).
-func point_at(n: int) -> void:
-	if n != hot:
+func point_at(n: int, p_bad: int = -1) -> void:
+	if n != hot or p_bad != bad:
 		hot = n
+		bad = p_bad
 		_lay_pencil()
+
+
+## The corner of the raid nearest to screen pixel `p` within reach of a sticker, or -1.
+func corner_at(p: Vector2) -> int:
+	var best := -1
+	var reach := look.trap_px * 1.6 * k()
+	for n in model.corners.size():
+		var d := _at(n).distance_to(p)
+		if d < reach:
+			reach = d
+			best = n
+	return best
 
 
 func _event_pixel(c: Dictionary) -> Vector2:
@@ -174,7 +262,11 @@ func _route(i: int, way: Array) -> void:
 	var total := PencilShapes.length_of(px)
 	if total <= stop * 2.0:
 		return
-	px = PencilShapes.trim(px, 0.0, total - stop)
+	var from := 0.0
+	for u: Dictionary in _now["units"]:
+		if int(u["corner"]) == int(way[0]) and RaidBoardEffects.stands(u):
+			from = minf(stage.px(look.body_high), (total - stop) * 0.5)  # it starts past the figure
+	px = PencilShapes.trim(px, from, total - stop)
 	_pencil.stroke("route%d" % i, PencilShapes.arrow(px, 20.0 * k(), i + 1), GreasePencilMark.Ink.THREAT, PencilSet.AUTO, 0.0, false, i + 1, i == 0)
 
 
@@ -184,14 +276,8 @@ func _draw_under() -> void:
 	if _now.is_empty():
 		return
 	var tilt := sin(deg_to_rad(look.pitch_deg))
-	for z: Dictionary in _now["foams"]:
-		for n: float in z["area"]:
-			_foam(_at(int(n)), int(n), tilt)
 	for z: Dictionary in _now["dark"]:
 		_dark(z, tilt)
-	for z: Dictionary in _now["fires"]:
-		for n: float in z["area"]:
-			_flames(_at(int(n)), int(n))
 	for z: Dictionary in _now["jams"]:
 		for n: float in z["area"]:
 			_shut(_at(int(n)), look.jam)
@@ -213,18 +299,6 @@ func _burns(corner: int) -> bool:
 	return false
 
 
-func _foam(at: Vector2, id: int, tilt: float) -> void:
-	_under.draw_set_transform(at, 0.0, Vector2(1.0, tilt))
-	var r := stage.px(look.effect_radius)
-	for i in 9:
-		var a := TAU * i / 9.0 + id
-		var d := r * (0.35 + 0.3 * absf(sin(id * 1.7 + i * 2.3)))
-		var b := r * (0.3 + 0.12 * sin(_t * 1.3 + i))
-		_under.draw_circle(Vector2(cos(a), sin(a)) * d, b, Color(look.foam, 0.3), true, -1.0, true)
-		_under.draw_arc(Vector2(cos(a), sin(a)) * d, b, 0, TAU, 20, Color(look.foam, 0.75), 1.5 * k(), true)
-	_under.draw_set_transform(Vector2.ZERO)
-
-
 ## The edge of a BLACKOUT: a dashed ring of moon blue where the windows go out.
 func _dark(z: Dictionary, tilt: float) -> void:
 	var at := model.corners[int(z["at"])]
@@ -233,17 +307,6 @@ func _dark(z: Dictionary, tilt: float) -> void:
 	for i in 40:
 		_under.draw_arc(Vector2.ZERO, r, TAU * i / 40.0, TAU * (i + 0.55) / 40.0, 5, Color(look.dark, 0.8), 2.5 * k(), true)
 	_under.draw_set_transform(Vector2.ZERO)
-
-
-## A burning car: flames that stand over the light they throw on the walls.
-func _flames(at: Vector2, id: int) -> void:
-	for i in 7:
-		var x := (i - 3) * 9.0 * k()
-		var h := (26.0 + 16.0 * sin(id + i * 2.4) + 7.0 * sin(_t * 7.0 + i * 1.7)) * k()
-		var base := at + Vector2(x, 9.0 * k() - absf(x) * 0.1)
-		for q: Array in [[1.0, look.fire], [0.55, Palette.RESIST_GOLD]]:
-			var s: float = q[0]
-			_under.draw_colored_polygon(PackedVector2Array([base + Vector2(-9, 0) * k() * s, base + Vector2(-5 * k() * s, -h * 0.5 * s), base + Vector2(sin(_t * 5.0 + i) * 3.0 * k(), -h * s), base + Vector2(6 * k() * s, -h * 0.45 * s), base + Vector2(9, 0) * k() * s]), q[1])
 
 
 ## A corner or street nobody enters: a cross of hazard tape.
@@ -283,8 +346,15 @@ func _draw_over() -> void:
 	_sites()
 	for t: Dictionary in _now["traps"]:
 		var at := _at(int(t["corner"]))
-		RaidBoardGlyphs.trap(_over, t["kind"], at, look.trap_px * s, look.trap_color(t["kind"]), int(t["cool"]) == 0)
+		var down := clampf(float(_slaps.get(int(t["corner"]), look.slap_seconds)) / look.slap_seconds, 0.0, 1.0)
+		var big := lerpf(SLAP_FROM, 1.0, down * down)
+		RaidBoardGlyphs.trap_sticker(_over, t["kind"], at, look.trap_px * s * big, look.trap_color(t["kind"]) if int(t["cool"]) == 0 else Palette.DISABLED, 1.0 - down)
 	_units()
+	for q in _peels:
+		var gone: float = q["t"] / look.peel_seconds
+		RaidBoardGlyphs.trap_sticker(_over, q["kind"], _at(q["corner"]) + Vector2(-70, -150) * s * gone * gone, look.trap_px * s * (1.0 + 0.8 * sin(gone * PI * 0.6)), look.trap_color(q["kind"]), gone, clampf(gone * 1.25, 0.0, 0.96), 1.0 - smoothstep(0.75, 1.0, gone))
+	if held != "" and carried != Vector2.INF:
+		RaidBoardGlyphs.trap_sticker(_over, held, carried, look.trap_px * s * 1.55, look.trap_color(held), 1.0)
 
 
 func _barrier(street: int, color: Color) -> void:
@@ -380,7 +450,9 @@ func _units() -> void:
 		for i in l.size():
 			var row := i / ROW_OF
 			var here := mini(ROW_OF, l.size() - row * ROW_OF)
-			_unit(l[i][0], _at(c) + Vector2((i % ROW_OF - (here - 1) * 0.5) * step, (row - (rows - 1) * 0.5) * step), (l[i] as Array).size())
+			# beside the figures it stands for, not over them
+			var up := Vector2(((l[i] as Array).size() * look.body_gap + look.body_high * 0.3) * 0.5 * stage.px(1.0) + look.unit_px * k() * 1.9, -stage.px(look.body_high * ICON_UP)) if RaidBoardEffects.stands(l[i][0]) else Vector2.ZERO
+			_unit(l[i][0], _at(c) + up + Vector2((i % ROW_OF - (here - 1) * 0.5) * step, (row - (rows - 1) * 0.5) * step), (l[i] as Array).size())
 
 
 func _walker(u: Dictionary) -> void:
@@ -389,7 +461,7 @@ func _walker(u: Dictionary) -> void:
 	for i in range(1, way.size()):
 		var l := way[i - 1].distance_to(way[i])
 		if d <= l or i == way.size() - 1:
-			_unit(u, way[i - 1].lerp(way[i], clampf(d / maxf(l, 0.001), 0.0, 1.0)), 1)
+			_unit(u, stage.pixel(way[i - 1].lerp(way[i], clampf(d / maxf(l, 0.001), 0.0, 1.0))), 1)
 			return
 		d -= l
 

@@ -34,6 +34,13 @@ float rb_focus(vec2 p) {
 	return mix(1.0, far_light, smoothstep(0.0, focus_fall, length(o)));
 }
 
+// One loud thing at a time: x, z, reach and strength of the event the rest of the city steps back for.
+uniform vec4 hush;
+
+float rb_hush(vec2 p) {
+	return 1.0 - hush.w * smoothstep(hush.z * 0.75, hush.z * 1.35, distance(p, hush.xy));
+}
+
 vec3 rb_linear(vec3 c) {
 	return pow(c, vec3(2.2));
 }

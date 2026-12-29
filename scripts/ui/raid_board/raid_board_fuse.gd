@@ -8,12 +8,17 @@ const HEIGHT := 20.0
 const NUMBER_ROOM := 48.0
 const HEART := 7.0
 const EMBER := 6.0
+## A burned page drops off the bar: how far (px), how large, for how long.
+const PAGE := Vector2(20, 27)
+const PAGE_FALL := 74.0
+const PAGE_SECONDS := 0.95
 
 var _left := 0
 var _all := 1
 var _marks: Array = []
 var _shown := -1.0
 var _t := 0.0
+var _pages: Array[Vector2] = []  # burning pages: where each left the bar (x), its age (y)
 
 
 func _init() -> void:
@@ -24,6 +29,9 @@ func _init() -> void:
 
 ## `left` of `all` sheets are left; `marks` are the most that may be left in each band.
 func show_evidence(left: int, all: int, marks: Array) -> void:
+	if _shown >= 0.0 and left < _left and not Settings.reduce_motion:
+		for i in mini(3, _left - left):
+			_pages.append(Vector2(1.0 - (left + i + 0.5) / maxf(1.0, all), -0.12 * i))
 	_left = left
 	_all = maxi(1, all)
 	_marks = marks
@@ -37,6 +45,9 @@ func _process(delta: float) -> void:
 		_t += delta
 	if _shown != float(_left):
 		_shown = move_toward(_shown, _left, delta * maxf(6.0, absf(_shown - _left) * 4.0))
+	for i in _pages.size():
+		_pages[i].y += delta
+	_pages = _pages.filter(func(p: Vector2) -> bool: return p.y < PAGE_SECONDS)
 	if not Settings.reduce_motion:
 		queue_redraw()
 
@@ -69,8 +80,31 @@ func _draw() -> void:
 			var r := EMBER * (0.7 + 0.35 * sin(_t * 8.0 + i * 1.9))
 			draw_circle(Vector2(x, y), r, Color(Palette.HEAT_FLAGGED, 0.55), true, -1.0, true)
 			draw_circle(Vector2(x + 1, y), r * 0.5, Palette.RESIST_GOLD, true, -1.0, true)
+	for p in _pages:
+		if p.y > 0.0:
+			_page(bar.position.x + bar.size.x * p.x, p.y / PAGE_SECONDS)
 	var font := Palette.display()
 	draw_string(font, Vector2(0, HEIGHT + 2), str(_left), HORIZONTAL_ALIGNMENT_RIGHT, NUMBER_ROOM - 10, UiTheme.font_px(UiTheme.HEADING), Palette.TEXT_HI)
+
+
+## A page that came off the bar at `x`, `age` (0 to 1) of its fall: it turns as it drops and the flame eats it upward.
+func _page(x: float, age: float) -> void:
+	draw_set_transform(Vector2(x + sin(age * 7.0) * 9.0, HEIGHT + PAGE.y * 0.4 + PAGE_FALL * age), sin(age * 6.0) * 0.5, Vector2.ONE * (1.0 + 0.5 * sin(age * PI)))
+	var left := PAGE.y * (1.0 - age)
+	var top := -PAGE.y * 0.5
+	draw_rect(Rect2(-PAGE.x * 0.5, top, PAGE.x, left), Palette.PAPER)
+	for q in 4:
+		var y := top + 5.0 + q * 5.0
+		if y < top + left - 3.0:
+			draw_line(Vector2(-PAGE.x * 0.35, y), Vector2(PAGE.x * (0.35 if q % 2 == 0 else 0.15), y), Color(Palette.INK, 0.5), 1.5)
+	draw_rect(Rect2(-PAGE.x * 0.5, top + left - 3.0, PAGE.x, 3.0), Palette.INK)
+	for i in 5:
+		var h := 9.0 + 6.0 * sin(_t * 13.0 + i * 2.1)
+		var fx := (i - 2) * PAGE.x * 0.22
+		for tone: Array in [[1.0, Palette.HEAT_FLAGGED], [0.55, Palette.RESIST_GOLD]]:
+			var s: float = tone[0]
+			draw_colored_polygon(PackedVector2Array([Vector2(fx - 4.0 * s, top + left + 2.0), Vector2(fx, top + left + 2.0 - h * s), Vector2(fx + 4.0 * s, top + left + 2.0)]), Color(tone[1], 1.0 - age * age))
+	draw_set_transform(Vector2.ZERO)
 
 
 ## A heart; whole when `whole`, else with a crack.

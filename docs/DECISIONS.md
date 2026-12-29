@@ -10327,3 +10327,11 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - GUNNER, SAPPER, HACKER and FIXER replace the current classes. The Solace tide raid retires for the browser's raid, removed when that raid is joined.
 - Raid UI polish waits; the health marks on the evidence bar stay as built until the UI pass.
 - The GDD is not rewritten yet: that is Phase 0 of the roadmap.
+
+## 2026-12-29 - One raid turn in the art styles (designer: "build a mock"; units stay red, icons turn into figures only when a trap hits)
+- `tools/raid_board_lab/raid_turn_mock.tscn` plays one real turn (FOAM, CAR FIRE, FLASHOVER). The look is the board's own code; only the timing,
+  the pointer and the camera's push are staged.
+- What it sets for the board: a trap is a vinyl sticker until it is sprung, then it peels off and becomes a thing in the city (`RaidBoardEffects`);
+  a combo's name is a sticker on a yellow pencil loop; an illegal corner gets a red pencil slash and no words; the rest of the city steps back for
+  an event; each burned page drops off the bar; units caught in FOAM or CAR FIRE stand in it as cel figures, their icon beside them.
+- Buildings are drawn in the cel look with ink, parapets and cast shadows (ART_BIBLE 1.2), dimmed as A-164 asks.

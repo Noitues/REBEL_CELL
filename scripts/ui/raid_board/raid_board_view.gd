@@ -130,14 +130,22 @@ func _hold(kind: String) -> void:
 		c.set_pressed_no_signal(c.kind == kind)
 		c.queue_redraw()
 	if kind == "":
+		marks.carried = Vector2.INF
 		marks.point_at(-1)
+
+
+## The held sticker is carried to screen pixel `p`: a yellow circle where it may go, a red slash where it may not.
+func carry(p: Vector2) -> void:
+	marks.carried = p
+	var slot := marks.slot_at(p)
+	marks.point_at(slot, -1 if slot >= 0 else marks.corner_at(p))
 
 
 func _gui_input(e: InputEvent) -> void:
 	if marks.held == "":
 		return
 	if e is InputEventMouseMotion:
-		marks.point_at(marks.slot_at((e as InputEventMouseMotion).position))
+		carry((e as InputEventMouseMotion).position)
 	elif e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		var n := marks.slot_at((e as InputEventMouseButton).position)
 		if n >= 0:

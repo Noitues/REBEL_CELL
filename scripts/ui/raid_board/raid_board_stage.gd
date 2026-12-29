@@ -7,7 +7,7 @@ extends TextureRect
 const SPOTS := 12
 const SHADERS := {
 	"ground": preload("res://shaders/raid_board/raid_ground.gdshader"), "building": preload("res://shaders/raid_board/raid_building.gdshader"),
-	"lines": preload("res://shaders/raid_board/raid_lines.gdshader"), "street": preload("res://shaders/raid_board/raid_street.gdshader"),
+	"shadow": preload("res://shaders/raid_board/raid_shadow.gdshader"), "street": preload("res://shaders/raid_board/raid_street.gdshader"),
 	"plan": preload("res://shaders/raid_board/raid_plan.gdshader"),
 }
 ## Camera width used to measure the raid before it is fitted.
@@ -18,10 +18,16 @@ const OVERDRAW := 160.0
 var look: RaidBoardLookData
 var camera := CityIsoCamera.new()
 var model: RaidBoardModel
+## What the raid does to the city: foam, flames, the units caught in them.
+var effects: RaidBoardEffects
 var _view := SubViewport.new()
 var _eye := Camera3D.new()
 var _mats: Dictionary = {}
 var _meshes: Dictionary = {}
+var _home_ortho := MEASURE
+var _home := Vector3.ZERO
+var _hush := Vector4.ZERO
+var _hush_left := 0.0
 
 
 func _init(p_look: RaidBoardLookData) -> void:
@@ -52,7 +58,10 @@ func _init(p_look: RaidBoardLookData) -> void:
 		node.custom_aabb = AABB(Vector3.ONE * -2000.0, Vector3.ONE * 4000.0)
 		_view.add_child(node)
 		_meshes[key] = node
+	(_mats["shadow"] as ShaderMaterial).render_priority = -1
 	(_mats["plan"] as ShaderMaterial).render_priority = 1
+	effects = RaidBoardEffects.new(look)
+	_view.add_child(effects)
 	_all(&"far_light", look.far_light)
 	_all(&"focus_fall", look.far_fall * look.metre)
 	_all(&"fire_color", look.fire)
@@ -84,12 +93,19 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2) -> void:
 	(_meshes["ground"] as MeshInstance3D).mesh = mesher.ground(model, area)
 	var b := mesher.buildings(model, area)
 	(_meshes["building"] as MeshInstance3D).mesh = b[0]
-	(_meshes["lines"] as MeshInstance3D).mesh = b[1]
+	(_meshes["shadow"] as MeshInstance3D).mesh = b[1]
 	(_meshes["street"] as MeshInstance3D).mesh = mesher.streets(model, area)
 	(_meshes["plan"] as MeshInstance3D).mesh = mesher.plan(model, area)
 	var box: Array = model.data["box"]
 	_all(&"focus_box", Vector4(box[0], box[1], box[2], box[3]) * look.metre)
+	effects.open(model)
 	set_light({})
+
+
+## The part of the screen no panel covers.
+func _room(screen: Vector2) -> Rect2:
+	var k := screen.y / 1080.0
+	return Rect2(look.safe.x * k, look.safe.y * k, screen.x - (look.safe.x + look.safe.z) * k, screen.y - (look.safe.y + look.safe.w) * k)
 
 
 ## The camera that shows every corner of the raid as large as the look's safe room allows.
@@ -100,8 +116,7 @@ func _fit(screen: Vector2) -> void:
 	camera.viewport = screen
 	camera.ortho = MEASURE
 	camera.target = Vector3.ZERO
-	var k := screen.y / 1080.0
-	var room := Rect2(look.safe.x * k, look.safe.y * k, screen.x - (look.safe.x + look.safe.z) * k, screen.y - (look.safe.y + look.safe.w) * k)
+	var room := _room(screen)
 	var pts := PackedVector2Array()
 	for c in model.corners:
 		pts.append(pixel(c))
@@ -112,9 +127,51 @@ func _fit(screen: Vector2) -> void:
 	for c in model.corners:
 		pts.append(pixel(c))
 	camera.target = camera.unproject(screen * 0.5 + PencilShapes.bounds(pts).get_center() - room.get_center())
+	_eye.far = look.distance * 2.0
+	_home_ortho = camera.ortho
+	_home = camera.target
+	_aim()
+
+
+func _aim() -> void:
 	_eye.transform = camera.transform()
 	_eye.size = camera.ortho
-	_eye.far = look.distance * 2.0
+
+
+## The camera `share` of the way (0 to 1) from the whole raid to the city's rectangle `area` (metres) filling the screen.
+func push(area: Rect2, share: float) -> void:
+	var room := _room(camera.viewport)
+	camera.ortho = _home_ortho
+	camera.target = _home
+	var on := PackedVector2Array()
+	for p: Vector2 in [area.position, Vector2(area.end.x, area.position.y), area.end, Vector2(area.position.x, area.end.y)]:
+		on.append(pixel(p))
+	var box := PencilShapes.bounds(on)
+	var closest := minf(1.0, maxf(box.size.x / room.size.x, box.size.y / room.size.y))
+	camera.ortho = _home_ortho * closest
+	var there := camera.target + camera.unproject(pixel(area.get_center())) - camera.unproject(room.get_center())
+	camera.ortho = _home_ortho * pow(closest, share)
+	camera.target = _home.lerp(there, (1.0 - camera.ortho / _home_ortho) / maxf(0.001, 1.0 - closest))
+	_aim()
+
+
+## How much closer the camera is than the whole raid.
+func zoom() -> float:
+	return _home_ortho / camera.ortho
+
+
+## The rest of the city steps back from the event round city point `at`, `reach` metres wide, for a moment.
+func quiet(at: Vector2, reach: float) -> void:
+	_hush = Vector4(at.x * look.metre, at.y * look.metre, reach * look.metre, 0.0)
+	_hush_left = look.hush_seconds
+
+
+func _process(delta: float) -> void:
+	if _hush_left <= 0.0 and _hush.w <= 0.0:
+		return
+	_hush_left -= delta
+	_hush.w = move_toward(_hush.w, look.hush if _hush_left > 0.0 else 0.0, delta * 4.0)
+	_all(&"hush", _hush)
 
 
 func _seen(screen: Vector2) -> Rect2:
@@ -143,8 +200,8 @@ func px(metres: float) -> float:
 
 ## The light frame `f` leaves on the city: blackouts and fires, one spot per corner they cover.
 func set_light(f: Dictionary) -> void:
-	_all(&"dark_spots", _spots(f.get("dark", []), 1.0))
-	_all(&"fire_spots", _spots(f.get("fires", []), look.fire_light))
+	_all(&"dark_spots", _spots(f.get("dark", [])))
+	_all(&"fire_spots", _glow(f.get("fires", [])))
 
 
 ## How far (metres) effect `z` reaches from its corner: one round spot over every corner it covers.
@@ -155,12 +212,26 @@ func reach_of(z: Dictionary) -> float:
 	return r
 
 
-## One spot per effect of `list`, `wide` times its own reach.
-func _spots(list: Array, wide: float) -> PackedVector4Array:
+## A fire lights each corner it burns on, as the flames reach it.
+func _glow(list: Array) -> PackedVector4Array:
+	var out := PackedVector4Array()
+	for z: Dictionary in list:
+		var from := model.corners[int(z["at"])]
+		for n: float in z["area"]:
+			var at := model.corners[int(n)]
+			if out.size() < SPOTS:
+				out.append(Vector4(at.x * look.metre, at.y * look.metre, look.effect_radius * look.fire_light * look.metre, look.fire_strength * effects.lit(int(z["at"]), at.distance_to(from))))
+	while out.size() < SPOTS:
+		out.append(Vector4.ZERO)
+	return out
+
+
+## One spot per effect of `list`, over all it covers.
+func _spots(list: Array) -> PackedVector4Array:
 	var out := PackedVector4Array()
 	for z: Dictionary in list:
 		var at := model.corners[int(z["at"])]
-		var r := reach_of(z) * wide
+		var r := reach_of(z)
 		if out.size() < SPOTS:
 			out.append(Vector4(at.x * look.metre, at.y * look.metre, r * look.metre, 1.0))
 	while out.size() < SPOTS:

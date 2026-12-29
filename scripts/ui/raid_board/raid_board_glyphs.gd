@@ -46,20 +46,48 @@ static func outline(ci: CanvasItem, ring: PackedVector2Array, color: Color, w: f
 	ci.draw_polyline(l, color, w, true)
 
 
-## A trap's die-cut tile with its glyph; `armed` false draws it spent.
-static func trap(ci: CanvasItem, kind: String, at: Vector2, r: float, color: Color, armed: bool = true) -> void:
-	var tile: PackedVector2Array = []
+## Trap `kind` as the vinyl sticker it is until it is sprung: white die-cut, gloss, a slight tilt. `lift` (0 down, 1 in
+## hand) raises it off the street; `curl` (0 to 1) peels its corner up on the way off.
+static func trap_sticker(ci: CanvasItem, kind: String, at: Vector2, r: float, color: Color, lift: float = 0.0, curl: float = 0.0, alpha: float = 1.0) -> void:
+	var tilt := -0.09 + 0.12 * lift
+	var ring := PackedVector2Array()
 	for i in 4:
-		for k in 5:
-			var c := Vector2.ONE.rotated(TAU * i / 4.0) * r * 0.68
-			tile.append(at + c + Vector2.RIGHT.rotated(TAU * i / 4.0 + PI * 0.5 * k / 4.0) * r * 0.32)
-	var under := PackedVector2Array()
-	for p in tile:
-		under.append(p + Vector2(0, r * 0.2))
-	outline(ci, under, Palette.VINYL_EXTRUDE, r * 0.4)
-	outline(ci, tile, Palette.STICKER_DIE_CUT, r * 0.34)
-	ci.draw_colored_polygon(tile, color if armed else color.darkened(0.6))
-	trap_glyph(ci, kind, at, r * 0.62, Palette.VINYL_INK)
+		for k in 6:
+			ring.append(Vector2.ONE.rotated(TAU * i / 4.0) * r * 0.66 + Vector2.RIGHT.rotated(TAU * i / 4.0 + PI * 0.5 * k / 5.0) * r * 0.34)
+	var fold := Vector2(1, 1).normalized()
+	var keep := r * lerpf(1.5, -0.9, curl)  # how far along the fold the sticker still lies flat
+	var flat := PackedVector2Array()
+	var flap := PackedVector2Array()
+	for i in ring.size():
+		var a := ring[i]
+		var b := ring[(i + 1) % ring.size()]
+		var da := a.dot(fold) - keep
+		var db := b.dot(fold) - keep
+		(flat if da <= 0.0 else flap).append(a)
+		if da * db < 0.0:
+			var x := a.lerp(b, da / (da - db))
+			flat.append(x)
+			flap.append(x)
+	var put := func(poly: PackedVector2Array, shift: Vector2, grow: float) -> PackedVector2Array:
+		var out := PackedVector2Array()
+		for p in poly:
+			out.append(at + shift + (p * grow).rotated(tilt))
+		return out
+	if flat.size() >= 3:
+		var drop := Vector2(0.1, 0.16 + 0.5 * lift) * r
+		ci.draw_colored_polygon(put.call(flat, drop, 1.24), Color(Palette.VINYL_EXTRUDE, 0.6 * alpha))
+		ci.draw_colored_polygon(put.call(flat, Vector2.ZERO, 1.2), Color(Palette.STICKER_DIE_CUT, alpha))
+		ci.draw_colored_polygon(put.call(flat, Vector2.ZERO, 0.96), Color(color, alpha))
+		if curl < 0.35:
+			trap_glyph(ci, kind, at, r * 0.62, Color(Palette.VINYL_INK, alpha))
+		if curl <= 0.0:
+			ci.draw_colored_polygon(put.call(PackedVector2Array([Vector2(-0.9, -0.3) * r, Vector2(-0.62, -0.94) * r, Vector2(-0.1, -0.94) * r, Vector2(-0.9, 0.35) * r]), Vector2.ZERO, 0.96), Color(Palette.STICKER_DIE_CUT, 0.28 * alpha))
+	if curl > 0.0 and flap.size() >= 3:
+		var over := PackedVector2Array()
+		for p in flap:
+			over.append(p - fold * 2.0 * (p.dot(fold) - keep) * 0.8)
+		ci.draw_colored_polygon(put.call(over, Vector2(0.08, 0.12) * r, 1.2), Color(Palette.VINYL_EXTRUDE, 0.5 * alpha))
+		ci.draw_colored_polygon(put.call(over, Vector2.ZERO, 1.2), Color(Palette.PAPER_ALT, alpha))
 
 
 ## The glyph of trap `kind` alone: JAM three stacked lights, FOAM bubbles, ORDERS a turn-back arrow, FIRE a flame,

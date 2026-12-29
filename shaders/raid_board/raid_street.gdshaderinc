@@ -40,6 +40,6 @@ void fragment() {
 		a = max(0.9, rail);
 		col *= mix(1.0, 0.45, dark);
 	}
-	ALBEDO = col + rb_fire(at.xz, rc_time(TIME)) * (kind == BORDER ? 0.0 : 0.7);
+	ALBEDO = col * rb_hush(at.xz) + rb_fire(at.xz, rc_time(TIME)) * (kind == BORDER ? 0.0 : 0.7);
 	ALPHA = a;
 }

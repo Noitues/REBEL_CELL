@@ -16,6 +16,12 @@ const PLAN_Y := 2.0
 const BORDER_Y := 2.5
 const MITRE_MAX := 2.0
 const WATER_ZONE := 3.0
+const SHADOW_Y := 1.5
+## What a building's face is, as `raid_building.gdshader` reads it (UV2.y).
+const WALL := 0.5
+const ROOF := 1.0
+const INK := 2.0
+const RIM := 3.0
 
 var look: RaidBoardLookData
 var _verts: PackedVector3Array = []
@@ -78,6 +84,7 @@ func _mesh() -> ArrayMesh:
 	return mesh
 
 
+## A flat polygon of city points `up` metres high.
 func _flat(poly: PackedVector2Array, up: float, color: Color, uv2: Vector2) -> void:
 	var tris := Geometry2D.triangulate_polygon(poly)
 	var base := _verts.size()
@@ -101,11 +108,12 @@ func ground(model: RaidBoardModel, area: Rect2) -> ArrayMesh:
 	return _mesh()
 
 
-## The buildings inside `area`: [their mesh, their roof lines].
+## The buildings inside `area`: [their mesh, the shadows they cast].
 func buildings(model: RaidBoardModel, area: Rect2) -> Array[ArrayMesh]:
 	_clear()
-	var lines := PackedVector3Array()
-	var line_colors := PackedColorArray()
+	var shades := RaidBoardMesher.new(look)
+	var near: Array = model.data["box"]
+	var detail := Rect2(near[0], near[1], near[2] - near[0], near[3] - near[1]).grow(look.detail_far)
 	var zone_at := _zone_finder(model, area)
 	for i in model.city.footprints.size():
 		var poly := model.city.footprints[i]
@@ -117,7 +125,11 @@ func buildings(model: RaidBoardModel, area: Rect2) -> Array[ArrayMesh]:
 		var z: int = zone_at.call((poly[0] + poly[poly.size() / 2]) * 0.5)
 		var up := minf(look.height_max, model.city.heights[i] * look.height_share)
 		var id := float(i % 997)
-		_flat(poly, up, look.building[z], Vector2(id, 1))
+		_flat(poly, up, look.building[z], Vector2(id, ROOF))
+		_edge(poly, up, look.building[z], id)
+		if detail.has_point(poly[0]):
+			_roof_boxes(poly, up, look.building[z], id, i)
+			shades._shade(poly, up)
 		var along := 0.0
 		for k in poly.size():
 			var a := poly[k]
@@ -127,27 +139,66 @@ func buildings(model: RaidBoardModel, area: Rect2) -> Array[ArrayMesh]:
 				continue
 			var n := Vector3(b.y - a.y, 0, a.x - b.x) / d
 			var base := _verts.size()
-			_vertex(world(a), n, look.building[z], Vector2(along, 0), Vector2(id, 0))
-			_vertex(world(b), n, look.building[z], Vector2(along + d, 0), Vector2(id, 0))
-			_vertex(world(b, up), n, look.building[z], Vector2(along + d, up), Vector2(id, 0))
-			_vertex(world(a, up), n, look.building[z], Vector2(along, up), Vector2(id, 0))
+			_vertex(world(a), n, look.building[z], Vector2(along, 0), Vector2(id, 0.0))
+			_vertex(world(b), n, look.building[z], Vector2(along + d, 0), Vector2(id, WALL))
+			_vertex(world(b, up), n, look.building[z], Vector2(along + d, up), Vector2(id, WALL))
+			_vertex(world(a, up), n, look.building[z], Vector2(along, up), Vector2(id, 0.0))
 			_index.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3]))
 			along += d
-			lines.append(world(a, up + 0.4))
-			lines.append(world(b, up + 0.4))
-			var c := Color(look.roof_line[z], look.roof_line_alpha)
-			line_colors.append(c)
-			line_colors.append(c)
 		while _light.size() < _verts.size():
 			_light.append(look.window_light[z])
-	var out: Array[ArrayMesh] = [_mesh(), ArrayMesh.new()]
-	if not lines.is_empty():
-		var a := []
-		a.resize(Mesh.ARRAY_MAX)
-		a[Mesh.ARRAY_VERTEX] = lines
-		a[Mesh.ARRAY_COLOR] = line_colors
-		out[1].add_surface_from_arrays(Mesh.PRIMITIVE_LINES, a)
-	return out
+	return [_mesh(), shades._mesh()]
+
+
+## The roof's drawn edge: an ink line round it and the lit parapet inside.
+func _edge(poly: PackedVector2Array, up: float, color: Color, id: float) -> void:
+	for k in poly.size():
+		var a := poly[k]
+		var b := poly[(k + 1) % poly.size()]
+		var inward := (b - a).normalized().orthogonal() * -1.0
+		for q: Array in [[0.0, look.ink_m, INK], [look.ink_m, look.ink_m + look.rim_m, RIM]]:
+			var base := _verts.size()
+			for p: Vector2 in [a + inward * q[0], b + inward * q[0], b + inward * q[1], a + inward * q[1]]:
+				_vertex(world(p, up + 0.3), Vector3.UP, color, p, Vector2(id, q[2]))
+			_index.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3]))
+
+
+## Plant on the bigger roofs: one or two boxes, where they fit.
+func _roof_boxes(poly: PackedVector2Array, up: float, color: Color, id: float, i: int) -> void:
+	var box := PencilShapes.bounds(poly)
+	if minf(box.size.x, box.size.y) < look.roof_box.x * 3.0:
+		return
+	for n in 1 + i % 2:
+		var at := box.position + box.size * Vector2(0.3 + 0.4 * absf(sin(i * 1.7 + n * 2.1)), 0.3 + 0.4 * absf(sin(i * 2.9 + n)))
+		var half := look.roof_box * Vector2(0.5 + 0.3 * absf(sin(i * 0.7)), 0.5) * 1.0
+		var ring := PackedVector2Array([at - half, at + Vector2(half.x, -half.y), at + half, at + Vector2(-half.x, half.y)])
+		if Geometry2D.intersect_polygons(ring, poly).size() != 1 or not Geometry2D.is_point_in_polygon(ring[0], poly) or not Geometry2D.is_point_in_polygon(ring[2], poly):
+			continue
+		var top := up + look.roof_box.y * 0.8
+		var first := _verts.size()
+		for p in ring:
+			_vertex(world(p, top), Vector3.UP, color.lightened(0.12), p, Vector2(id, ROOF))
+		_index.append_array(PackedInt32Array([first, first + 1, first + 2, first, first + 2, first + 3]))
+		first = _verts.size()  # its side to the camera, in ink
+		for q: Array in [[ring[3], up], [ring[2], up], [ring[2], top], [ring[3], top]]:
+			_vertex(world(q[0], q[1]), Vector3.BACK, color, q[0], Vector2(id, INK))
+		_index.append_array(PackedInt32Array([first, first + 1, first + 2, first, first + 2, first + 3]))
+
+
+## The shadow a building `up` metres high casts on the ground: its foot swept along the light.
+func _shade(poly: PackedVector2Array, up: float) -> void:
+	var far := look.shadow * up
+	for k in poly.size():
+		var a := poly[k]
+		var b := poly[(k + 1) % poly.size()]
+		var base := _verts.size()
+		for p: Vector2 in [a, b, b + far, a + far]:
+			_vertex(world(p, SHADOW_Y), Vector3.UP, look.sky, p, Vector2.ZERO)
+		_index.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3]))
+	var cast := PackedVector2Array()
+	for p in poly:
+		cast.append(p + far)
+	_flat(cast, SHADOW_Y, look.sky, Vector2.ZERO)
 
 
 ## A Callable(point) -> the zone of the block it stands in (corp ground outside every block).

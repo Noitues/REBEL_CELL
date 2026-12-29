@@ -99,3 +99,20 @@ const SEEDS = 12;
   const o = board(best.s, name); o.campaign_seed = best.seed; o.frames = best.frames; write('raid_' + name + '.json', o);
   const e = o.frames[o.frames.length - 1]; console.log('  campaign seed', best.seed, '|', o.frames.length, 'frames, ends', e.phase, '| evidence', e.evidence, 'of', o.evidence, '| combos', [...best.kinds].join(' '));
 });
+
+/** One whole turn for the mock (raid_turn_mock.gd): FOAM on corner `at` of their way, CAR FIRE on the next, each sprung with units in it. */
+function turn(s, at) {
+  const f = [], shot = (ev, did) => f.push(frame(s, ev, did)), combos = n => (s.combo || []).slice(n).map(c => ({ type: 'combo', combo: c }));
+  s.crew.forEach(q => { const p = s.places.find(x => !S.staffed(s, x.d)); if (p && s.phase === 'crew') S.post(s, p.d, q.sign); }); shot(null, '');
+  for (let k = 0; k < 2; k++) { const b = S.bestStreet(s), e = b && (b.street !== undefined ? b.street : b.e); if (e === undefined || e === null || S.block(s, e)) break; shot(null, 'roadblock'); }
+  const way = S.route(s, S.front(s)); S.trap(s, way[at], 'FOAM'); shot(null, 'trap'); S.trap(s, way[at + 1], 'FIRE'); shot(null, 'trap'); S.start(s); shot(null, 'start');
+  const spring = kind => { const t = s.traps.find(q => q.kind === kind), n = (s.combo || []).length; S.fire(s, { trap: t.n }); shot(combos(n), 'trap_sprung'); };
+  for (let g = 0, burns = 0; g < 60 && s.phase === 'run' && burns < 5; g++) {
+    if (s.traps.length === 2) { const w = S.watch(s).find(q => q.x.trap !== undefined && s.traps.find(t => t.n === q.x.trap).kind === 'FOAM'); if (w && w.us.length >= 2) spring('FOAM'); }
+    else if (s.traps.length === 1) spring('FIRE');
+    if (!s.traps.length) burns++;
+    shot(S.step(s), 'step');
+  }
+  return f;
+}
+{ const s = setUp(1, false, 0), f = turn(s, 5), o = board(s, 'turn'); o.campaign_seed = 1; o.frames = f; write('raid_turn.json', o); console.log('  combos', [].concat(...f.map(q => q.combos.map(c => c.kind))).join(' ')); }

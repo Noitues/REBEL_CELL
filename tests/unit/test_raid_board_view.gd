@@ -90,3 +90,29 @@ func test_a_file_that_is_no_raid_is_refused() -> void:
 	assert_null(RaidBoardModel.read(DIR + "city.json", _city))
 	assert_null(RaidBoardCity.read(DIR + "raid_first.json"))
 	assert_null(RaidBoardModel.read(DIR + "missing.json", _city))
+
+
+func test_a_sprung_trap_becomes_a_thing_in_the_city_and_holds_its_figures() -> void:
+	var view := _open("turn")
+	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return not (f["foams"] as Array).is_empty())
+	view.show_frame(i - 1, true)
+	assert_eq(view.stage.effects.get_child_count(), 0, "a trap that waits is only a sticker")
+	view.show_frame(i)
+	var held := (view.model.frames[i]["units"] as Array).filter(RaidBoardEffects.stands).size()
+	assert_gt(held, 0)
+	assert_eq(view.stage.effects.get_child_count(), 1 + held, "the foam, and every unit it holds")
+	assert_null(view.marks.get_node_or_null("ComboName"))
+	i = _frame_with(view.model, func(f: Dictionary) -> bool: return not (f["combos"] as Array).is_empty())
+	view.show_frame(i)
+	assert_eq((view.marks.get_node("ComboName") as RaidSticker).text, "FLASHOVER", "a combo's name is a sticker")
+
+
+func test_a_held_trap_shows_where_it_may_not_go() -> void:
+	var view := _open("turn")
+	var f: Dictionary = view.model.frames[0]
+	view.marks.held = "FOAM"
+	view.carry(view.stage.pixel(view.model.corners[int(f["slots"][0])]))
+	assert_eq([view.marks.hot, view.marks.bad], [int(f["slots"][0]), -1])
+	var entry := int(view.model.data["entry"])
+	view.carry(view.stage.pixel(view.model.corners[entry]))
+	assert_eq([view.marks.hot, view.marks.bad], [-1, entry], "a unit stands there")

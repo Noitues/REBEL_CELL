@@ -24,6 +24,6 @@ void fragment() {
 	}
 	vec2 g = abs(fract(m / 100.0 - 0.5) - 0.5) * 100.0;
 	col += vec3(0.05, 0.12, 0.16) * (1.0 - smoothstep(0.0, px * 1.2, min(g.x, g.y))) * 0.25;
-	col *= mix(1.0, 0.25, rb_dark(at.xz)) * rb_focus(at.xz);
+	col *= mix(1.0, 0.25, rb_dark(at.xz)) * rb_focus(at.xz) * rb_hush(at.xz);
 	ALBEDO = col + rb_fire(at.xz, rc_time(TIME)) * 0.6;
 }

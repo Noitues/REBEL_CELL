@@ -34,7 +34,13 @@ const ZONES := 3
 @export var building: PackedColorArray = [Color("#1a1d38"), Color("#33291b"), Color("#1d3230")]
 @export var roof_line: PackedColorArray = [Color("#34386c"), Color("#6b5a34"), Color("#4f7a4a")]
 @export var window_light: PackedColorArray = [Color("#7a6be0"), Color("#d9a24a"), Color("#c8ee6a")]
-@export_range(0.0, 1.0) var roof_line_alpha: float = 0.5
+## A roof's ink line and the lit parapet inside it (metres); its plant (width, height); where that detail and the cast
+## shadows stop, past the raid's streets; the shadow per metre of height, over the ground.
+@export var ink_m: float = 2.2
+@export var rim_m: float = 1.8
+@export var roof_box: Vector2 = Vector2(9, 6)
+@export var detail_far: float = 350.0
+@export var shadow: Vector2 = Vector2(0.75, -0.4)
 ## How much of its light the city keeps far from the raid's streets, and over how many metres it falls to that.
 @export_range(0.0, 1.0) var far_light: float = 0.32
 @export var far_fall: float = 800.0
@@ -46,6 +52,29 @@ const ZONES := 3
 @export var border: Color = Color("#d4ff00")
 @export var border_dmz: Color = Color("#ffb000")
 @export var border_half: float = 5.0
+
+@export_group("Events")
+## How far the rest of the city steps back for an event, and for how long.
+@export_range(0.0, 1.0) var hush: float = 0.72
+@export var hush_seconds: float = 1.7
+## Foam: metres between its bubbles along a street, how wide it spreads, bubble radius (least, most), metres a second.
+@export var foam_step: float = 7.0
+@export var foam_wide: float = 23.0
+@export var foam_bubble: Vector2 = Vector2(9, 23)
+@export var spread_speed: float = 420.0
+## Flames: metres between them, their height (least, most).
+@export var flame_step: float = 13.0
+@export var flame_high: Vector2 = Vector2(34, 70)
+## How tall a caught trooper stands (metres: a toy on the map, so it reads), and between two of them.
+@export var body_high: float = 100.0
+@export var body_gap: float = 58.0
+@export var body_color: Color = Color("#4a5078")
+@export var body_rim: Color = Color("#9d7bff")
+@export var body_lamp: Color = Color("#ffb000")
+@export var zoom_seconds: float = 0.55
+## Seconds a sticker takes to slap down, and to peel off when it is sprung.
+@export var slap_seconds: float = 0.22
+@export var peel_seconds: float = 0.45
 
 @export_group("Marks")
 @export var jam: Color = Color("#ffd24d")
@@ -66,7 +95,8 @@ const ZONES := 3
 ## The reach of one corner's effect on the ground.
 @export var effect_radius: float = 62.0
 ## A fire lights the walls this many times as far as it burns.
-@export var fire_light: float = 2.6
+@export var fire_light: float = 2.2
+@export var fire_strength: float = 0.55
 ## The crew's classes on the board -> the class whose beacon art stands for it until its own is drawn.
 @export var beacon_of: Dictionary[StringName, StringName] = {&"GUNNER": &"breaker", &"SAPPER": &"wrecker", &"HACKER": &"ghost", &"FIXER": &"rigger"}
 ## The corporation whose papers and hue the raid wears until the campaign says which one raids.
