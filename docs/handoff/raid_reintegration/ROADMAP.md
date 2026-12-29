@@ -62,7 +62,7 @@ M a few sessions, L a milestone.
 | # | Gap | P | Size |
 | --- | --- | --- | --- |
 | C1 | **Two cities.** The browser's streets are real courses (1,744 corners, 22,497 buildings); main has planner city A2 on a 121 m lot grid. The raid's rules need the first. | P1 | L |
-| C2 | One camera for map and raid (see decision 1) | P1 | S |
+| C2 | The cut from the map's iso camera to the raid's top-down one | P1 | S |
 | C3 | The city's cel buildings, ink and light on the raid's city (now plain blocks) | P2 | M |
 | C4 | One set of marks for map, raid and netrun: site icons, crew, ownership | P2 | M |
 | C5 | Transitions: map to raid, raid to report | P2 | M |
@@ -78,7 +78,7 @@ M a few sessions, L a milestone.
 | R5 | Four-wedge fights on the street (a port exists off GitHub) | P1 | L |
 | R6 | Save: old saves will not load; needs a version step | P2 | S |
 | R7 | GDD 5 to 8 describe other rules; no milestone covers this | P1 | S |
-| R8 | What happens to the tide raid and the auto-battle | P2 | S |
+| R8 | Retire the tide raid (ruled) and the auto-battle | P2 | S |
 
 ## 3. Roadmap
 
@@ -126,14 +126,12 @@ Run: `godot --path . res://tools/raid_board_lab/raid_board_lab.tscn` (1 2 3 raid
 My own faults with it so far: buildings are plain blocks beside the city's cel art; units crowd at busy corners; the
 last raid needs zoom; roadblocks and traps on short streets overlap. Speed on a real graphics card is not measured.
 
-## 5. Decisions for the designer
+## 5. Designer rulings (2026-12-29)
 
-1. **Raid camera.** A-164 says top-down; the art bible locks one iso camera for the city. Top-down reads better in big
-   raids. Iso looks better and matches the map. *Built: top-down. Suggested: top-down to plan and play, iso for the
-   opening shot.*
-2. **Which city?** *Suggested: the browser's, dressed with the current city's art.* The raid rules depend on its
-   streets. The cost is redoing the A2 map layout.
-3. **Evidence health marks.** The bar shows where health is saved. Is that a state, or a forecast A-164 bans?
-   *Built: shown.*
-4. **The four classes.** Do GUNNER, SAPPER, HACKER and FIXER replace the current classes? *Built: old beacons stand in.*
-5. **The tide raid.** Keep it as Solace's own raid, or retire it? *Suggested: retire it once the new raid is joined.*
+1. **Raid camera: top-down.** The iso view stays a lab switch only.
+2. **City: the browser's.** It replaces planner city A2; C1 is now a port, dressed with the current city's art.
+3. **Raid UI: not yet.** Do not polish panels, bar or hand now. The health marks stay as built until the UI pass.
+4. **Classes: GUNNER, SAPPER, HACKER and FIXER replace the current classes.** They need their own beacons (L13).
+5. **The tide raid retires** for the browser's raid. Remove it when the new raid is joined (Phase 5), not before.
+
+So the order inside Phase 1 is: the board in the world first (L6, L9, L12, L13, C3), panels and wording last (L7, L8, L10, L11).

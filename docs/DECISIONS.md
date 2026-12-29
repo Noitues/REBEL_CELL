@@ -8136,8 +8136,6 @@ Before covers 43 screens; after covers 53. The remaining findings are low-confid
 - Colour-blind support stays a daltonize correction (ART_BIBLE §12 says "remap").
 
 ## Open questions for the designer
-- **Slow-burn raid (2026-12-29):** raid camera, which city is canonical, health marks on the evidence bar, the four browser classes, the
-  tide raid's future. Defaults and suggestions: `docs/handoff/raid_reintegration/ROADMAP.md` section 5.
 - **2026-10-19 W1 NA-12, per-seed city (defaults built):** (a) the city seed is derived from the campaign seed and saved
   as its own field (a "reroll city" option needs no format change: say if you want it); (b) key locations stay today's
   Exploit Sites until B2 is ruled; (c) generation budget 2 s per seed on the target PC (measured: 25 ms worst of 1,000);
@@ -10321,5 +10319,11 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   recorded from the browser build J2.12 by `tools/raid_board_lab/export_fixtures.js`; a later GDScript core fills the same fields.
 - New schema `scripts/data/raid_board_look_data.gd` (`RaidBoardLookData`, rule 8; smoke check `_raid_board_look`) with every look number;
   the shipped values are `content/config/raid_board_look.tres`. No campaign, save or existing screen is touched.
-- Defaults taken, open for the designer (ROADMAP section 5): the steep top-down camera, health marks shown on the evidence bar, the old
+- Defaults taken (ruled the same day, see below): the steep top-down camera, health marks shown on the evidence bar, the old
   classes' beacons for GUNNER / SAPPER / HACKER / FIXER, Halcyon's papers for every raid.
+
+## 2026-12-29 - Designer rulings: the browser raid (answers to ROADMAP section 5)
+- The raid camera is top-down. The browser build's city is the canonical city and replaces planner city A2.
+- GUNNER, SAPPER, HACKER and FIXER replace the current classes. The Solace tide raid retires for the browser's raid, removed when that raid is joined.
+- Raid UI polish waits; the health marks on the evidence bar stay as built until the UI pass.
+- The GDD is not rewritten yet: that is Phase 0 of the roadmap.
