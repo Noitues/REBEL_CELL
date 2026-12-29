@@ -1,0 +1,98 @@
+class_name RaidBoardModel
+extends RefCounted
+## What the slow-burn raid board draws: one raid's ground (its corners, streets, sites, crew) and its frames, one per
+## thing that happened. The contract between the raid's rules and its look: today the browser build's rules fill it
+## (`tools/raid_board_lab/export_fixtures.js`), later the GDScript core fills the same fields. No rules in here.
+
+enum Zone { CORP, DMZ, YOURS }
+
+var data: Dictionary = {}
+var city: RaidBoardCity
+var frames: Array = []
+## Corners of the raid's streets (metres) and whose ground each is on.
+var corners: PackedVector2Array = []
+var zones: PackedInt32Array = []
+## Raid street index for the two corners it joins (Vector2i, smaller first).
+var _street_of: Dictionary = {}
+
+
+## The raid in JSON file `path` on `p_city` (null when it is missing or not a raid).
+static func read(path: String, p_city: RaidBoardCity) -> RaidBoardModel:
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+	if p_city == null or not d is Dictionary or not (d as Dictionary).has("frames"):
+		return null
+	var m := RaidBoardModel.new()
+	m.city = p_city
+	m.data = d
+	m.frames = d["frames"]
+	for c: Array in d["corners"]:
+		m.corners.append(Vector2(float(c[0]), float(c[1])))
+		m.zones.append(int(c[2]))
+	for i in (d["streets"] as Array).size():
+		var s: Dictionary = d["streets"][i]
+		m._street_of[_key(int(s["a"]), int(s["b"]))] = i
+	return m
+
+
+static func _key(a: int, b: int) -> Vector2i:
+	return Vector2i(mini(a, b), maxi(a, b))
+
+
+## Whose ground city block `i` is.
+func block_zone(i: int) -> Zone:
+	return int(data["blocks"][i]) as Zone
+
+
+## The course of raid street `i` in metres, from its corner a to its corner b.
+func course(i: int) -> PackedVector2Array:
+	return city.courses[int(data["streets"][i]["city"])]
+
+
+## The way through the corners `way`, along the streets' real course.
+func path(way: Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for k in range(1, way.size()):
+		var a := int(way[k - 1])
+		var b := int(way[k])
+		var i := int(_street_of.get(_key(a, b), -1))
+		var line := course(i) if i >= 0 else PackedVector2Array([corners[a], corners[b]])
+		if i >= 0 and int(data["streets"][i]["a"]) != a:
+			line = line.duplicate()
+			line.reverse()
+		out.append_array(line if out.is_empty() else line.slice(1))
+	return out
+
+
+## The way unit `now` took since frame `before` had it at `was`: through the corner it came by when no street joins them.
+func walked(was: Dictionary, now: Dictionary) -> PackedVector2Array:
+	var a := int(was.get("corner", -1))
+	var b := int(now["corner"])
+	if a < 0 or b < 0 or a == b:
+		return PackedVector2Array()
+	if _street_of.has(_key(a, b)):
+		return path([a, b])
+	var via := int(now["came"])
+	return path([a, via, b]) if via >= 0 and _street_of.has(_key(a, via)) and _street_of.has(_key(via, b)) else PackedVector2Array()
+
+
+## The middle of raid street `i` and the direction it runs there.
+func middle(i: int) -> Array[Vector2]:
+	var line := course(i)
+	var half := PencilShapes.length_of(line) * 0.5
+	for k in range(1, line.size()):
+		var d := line[k - 1].distance_to(line[k])
+		if half <= d and d > 0.0:
+			return [line[k - 1].lerp(line[k], half / d), (line[k] - line[k - 1]) / d]
+		half -= d
+	return [line[0], Vector2.RIGHT]
+
+
+## The band the evidence `left` falls in: 0 (most is left) to 5 (all burned).
+func band(left: int) -> int:
+	if left <= 0:
+		return 5
+	var b := 0
+	for most: float in data["bands"]:
+		if left <= int(most):
+			b += 1
+	return b

@@ -1,0 +1,39 @@
+// The raid board's city light: every city material reads the same blackouts, fires and focus, so an effect of the raid
+// changes the city itself. Positions are world x, z; w is the strength.
+const int SPOTS = 12;
+uniform vec4 dark_spots[SPOTS];
+uniform vec4 fire_spots[SPOTS];
+uniform vec4 focus_box; // x0, z0, x1, z1 of the raid's streets
+uniform float focus_fall = 90.0;
+uniform float far_light = 0.4;
+uniform vec3 fire_color : source_color = vec3(1.0, 0.45, 0.12);
+
+float rb_hash(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+// 0 (lit) to 1 (blacked out).
+float rb_dark(vec2 p) {
+	float d = 0.0;
+	for (int i = 0; i < SPOTS; i++) {
+		if (dark_spots[i].w > 0.0) d = max(d, dark_spots[i].w * (1.0 - smoothstep(dark_spots[i].z * 0.8, dark_spots[i].z * 1.15, distance(p, dark_spots[i].xy))));
+	}
+	return d;
+}
+
+vec3 rb_fire(vec2 p, float time) {
+	float f = 0.0;
+	for (int i = 0; i < SPOTS; i++) {
+		if (fire_spots[i].w > 0.0) f += fire_spots[i].w * exp(-3.0 * pow(distance(p, fire_spots[i].xy) / fire_spots[i].z, 2.0)) * (0.85 + 0.15 * sin(time * 9.0 + float(i) * 2.1));
+	}
+	return fire_color * f;
+}
+
+float rb_focus(vec2 p) {
+	vec2 o = max(max(focus_box.xy - p, p - focus_box.zw), vec2(0.0));
+	return mix(1.0, far_light, smoothstep(0.0, focus_fall, length(o)));
+}
+
+vec3 rb_linear(vec3 c) {
+	return pow(c, vec3(2.2));
+}

@@ -1,0 +1,29 @@
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled;
+// The ground of the raid board. COLOR = the tone of whose it is; UV2.x = zone (0 corp, 1 DMZ, 2 yours, 3 water).
+#include "res://shaders/lib/rc_common.gdshaderinc"
+#include "raid_board.gdshaderinc"
+uniform float metre = 0.1;
+uniform vec3 hatch : source_color = vec3(1.0, 0.7, 0.0);
+varying vec3 at;
+
+void vertex() {
+	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+	vec2 m = at.xz / metre;
+	vec3 col = rb_linear(COLOR.rgb);
+	float px = fwidth(m.x) + fwidth(m.y);
+	if (UV2.x > 2.5) {
+		float wave = sin(m.y * 0.05 + sin(m.x * 0.04 + rc_time(TIME) * 0.5) * 2.0 - rc_time(TIME) * 0.6);
+		col += col * smoothstep(0.9, 1.0, wave) * 1.2;
+	} else if (UV2.x > 0.5 && UV2.x < 1.5) {
+		float s = abs(fract((m.x + m.y) / 46.0) - 0.5) * 46.0;
+		col += rb_linear(hatch) * (1.0 - smoothstep(3.0, 3.0 + px, s)) * 0.10;
+	}
+	vec2 g = abs(fract(m / 100.0 - 0.5) - 0.5) * 100.0;
+	col += vec3(0.05, 0.12, 0.16) * (1.0 - smoothstep(0.0, px * 1.2, min(g.x, g.y))) * 0.25;
+	col *= mix(1.0, 0.25, rb_dark(at.xz)) * rb_focus(at.xz);
+	ALBEDO = col + rb_fire(at.xz, rc_time(TIME)) * 0.6;
+}

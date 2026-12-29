@@ -1,0 +1,154 @@
+class_name RaidBoardGlyphs
+extends RefCounted
+## The slow-burn raid's drawn marks: units (shape = kind), traps, sites, features. Shapes only, no words, each told
+## apart without colour. Static helpers that draw on any CanvasItem, round `at`, `r` px in radius.
+
+const RIM := 0.2
+
+
+## Unit `kind`: SCOUT triangle, TROOPER disc, TRUCK block, BIKE diamond, COMMANDER star.
+static func unit_shape(kind: String, at: Vector2, r: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	match kind:
+		"SCOUT":
+			for i in 3:
+				out.append(at + Vector2.UP.rotated(TAU * i / 3.0) * r * 1.2)
+		"TRUCK":
+			out = [at + Vector2(-r, -r * 0.85), at + Vector2(r, -r * 0.85), at + Vector2(r, r * 0.85), at + Vector2(-r, r * 0.85)]
+		"BIKE":
+			for i in 4:
+				out.append(at + Vector2.UP.rotated(TAU * i / 4.0) * r * 1.2)
+		"COMMANDER":
+			for i in 10:
+				out.append(at + Vector2.UP.rotated(TAU * i / 10.0) * r * (1.3 if i % 2 == 0 else 0.62))
+		_:
+			for i in 20:
+				out.append(at + Vector2.UP.rotated(TAU * i / 20.0) * r)
+	return out
+
+
+static func unit(ci: CanvasItem, kind: String, at: Vector2, r: float, fill: Color) -> void:
+	var ring := unit_shape(kind, at, r)
+	var under := PackedVector2Array()
+	for p in ring:
+		under.append(p + Vector2(0, r * 0.22))
+	ci.draw_colored_polygon(under, Palette.VINYL_EXTRUDE)
+	outline(ci, under, Palette.VINYL_EXTRUDE, r * RIM * 3.0)
+	outline(ci, ring, Palette.VINYL_EXTRUDE, r * RIM * 3.0)
+	ci.draw_colored_polygon(ring, fill)
+	outline(ci, ring, Palette.STICKER_DIE_CUT, r * RIM)
+
+
+static func outline(ci: CanvasItem, ring: PackedVector2Array, color: Color, w: float) -> void:
+	var l := ring.duplicate()
+	l.append(ring[0])
+	l.append(ring[1])
+	ci.draw_polyline(l, color, w, true)
+
+
+## A trap's die-cut tile with its glyph; `armed` false draws it spent.
+static func trap(ci: CanvasItem, kind: String, at: Vector2, r: float, color: Color, armed: bool = true) -> void:
+	var tile: PackedVector2Array = []
+	for i in 4:
+		for k in 5:
+			var c := Vector2.ONE.rotated(TAU * i / 4.0) * r * 0.68
+			tile.append(at + c + Vector2.RIGHT.rotated(TAU * i / 4.0 + PI * 0.5 * k / 4.0) * r * 0.32)
+	var under := PackedVector2Array()
+	for p in tile:
+		under.append(p + Vector2(0, r * 0.2))
+	outline(ci, under, Palette.VINYL_EXTRUDE, r * 0.4)
+	outline(ci, tile, Palette.STICKER_DIE_CUT, r * 0.34)
+	ci.draw_colored_polygon(tile, color if armed else color.darkened(0.6))
+	trap_glyph(ci, kind, at, r * 0.62, Palette.VINYL_INK)
+
+
+## The glyph of trap `kind` alone: JAM three stacked lights, FOAM bubbles, ORDERS a turn-back arrow, FIRE a flame,
+## DARK a crescent.
+static func trap_glyph(ci: CanvasItem, kind: String, at: Vector2, r: float, ink: Color) -> void:
+	match kind:
+		"JAM":
+			for i in 3:
+				ci.draw_circle(at + Vector2(0, (i - 1) * r * 0.72), r * 0.3, ink, true, -1.0, true)
+			ci.draw_rect(Rect2(at - Vector2(r * 0.5, r * 1.12), Vector2(r, r * 2.24)), ink, false, r * 0.16, true)
+		"FOAM":
+			for q: Vector3 in [Vector3(-0.42, 0.3, 0.52), Vector3(0.45, 0.38, 0.42), Vector3(0.08, -0.45, 0.5)]:
+				ci.draw_arc(at + Vector2(q.x, q.y) * r, q.z * r, 0, TAU, 20, ink, r * 0.2, true)
+		"ORDERS":
+			var pts := PackedVector2Array([at + Vector2(0.55, 0.95) * r])
+			for i in 11:
+				pts.append(at + Vector2(0, -0.3) * r + Vector2.RIGHT.rotated(-PI * i / 10.0) * r * 0.55)
+			pts.append(at + Vector2(-0.55, 0.4) * r)
+			ci.draw_polyline(pts, ink, r * 0.26, true)
+			ci.draw_colored_polygon(PackedVector2Array([at + Vector2(-1.0, 0.3) * r, at + Vector2(-0.1, 0.3) * r, at + Vector2(-0.55, 0.95) * r]), ink)
+		"FIRE":
+			var f := PackedVector2Array()
+			for q: Vector2 in [Vector2(0.05, -1.1), Vector2(0.55, -0.35), Vector2(0.72, 0.3), Vector2(0.45, 0.85), Vector2(0, 1.0), Vector2(-0.45, 0.85), Vector2(-0.72, 0.3), Vector2(-0.5, -0.2), Vector2(-0.22, 0.02)]:
+				f.append(at + q * r)
+			ci.draw_colored_polygon(f, ink)
+		_:
+			var m := PackedVector2Array()
+			for i in 15:
+				m.append(at + Vector2.RIGHT.rotated(PI * 0.3 + PI * 1.4 * i / 14.0) * r)
+			for i in 11:
+				m.append(at + Vector2(0.42, 0) * r + Vector2.RIGHT.rotated(PI * 1.6 - PI * 1.2 * i / 10.0) * r * 0.82)
+			ci.draw_colored_polygon(m, ink)
+
+
+## The glyph of a site: HQ house, FREIGHT crates, HARBOR anchor, MARKET awning, POWER bolt, GARAGE wrench-door, RADIO mast.
+static func site(ci: CanvasItem, kind: String, at: Vector2, r: float, ink: Color) -> void:
+	var w := r * 0.2
+	match kind:
+		"HQ":
+			ci.draw_colored_polygon(PackedVector2Array([at + Vector2(-0.9, -0.05) * r, at + Vector2(0, -0.95) * r, at + Vector2(0.9, -0.05) * r, at + Vector2(0.62, -0.05) * r, at + Vector2(0.62, 0.8) * r, at + Vector2(-0.62, 0.8) * r, at + Vector2(-0.62, -0.05) * r]), ink)
+		"FREIGHT":
+			for q: Vector2 in [Vector2(-0.48, 0.42), Vector2(0.48, 0.42), Vector2(0, -0.48)]:
+				ci.draw_rect(Rect2(at + q * r - Vector2(0.4, 0.36) * r, Vector2(0.8, 0.72) * r), ink, false, w, true)
+		"HARBOR":
+			ci.draw_arc(at + Vector2(0, -0.68) * r, r * 0.22, 0, TAU, 16, ink, w, true)
+			ci.draw_line(at + Vector2(0, -0.45) * r, at + Vector2(0, 0.85) * r, ink, w, true)
+			ci.draw_line(at + Vector2(-0.4, -0.2) * r, at + Vector2(0.4, -0.2) * r, ink, w, true)
+			ci.draw_arc(at + Vector2(0, 0.1) * r, r * 0.75, 0.15, PI - 0.15, 20, ink, w, true)
+		"MARKET":
+			ci.draw_colored_polygon(PackedVector2Array([at + Vector2(-0.7, -0.8) * r, at + Vector2(0.7, -0.8) * r, at + Vector2(0.95, -0.1) * r, at + Vector2(-0.95, -0.1) * r]), ink)
+			ci.draw_rect(Rect2(at + Vector2(-0.7, 0.05) * r, Vector2(1.4, 0.75) * r), ink, false, w, true)
+		"POWER":
+			ci.draw_colored_polygon(PackedVector2Array([at + Vector2(0.25, -1.0) * r, at + Vector2(-0.6, 0.15) * r, at + Vector2(-0.05, 0.15) * r, at + Vector2(-0.25, 1.0) * r, at + Vector2(0.6, -0.2) * r, at + Vector2(0.05, -0.2) * r]), ink)
+		"GARAGE":
+			ci.draw_rect(Rect2(at + Vector2(-0.85, -0.7) * r, Vector2(1.7, 1.5) * r), ink, false, w, true)
+			for i in 3:
+				ci.draw_line(at + Vector2(-0.6, -0.25 + 0.35 * i) * r, at + Vector2(0.6, -0.25 + 0.35 * i) * r, ink, w * 0.8, true)
+		_:
+			ci.draw_line(at + Vector2(0, -0.4) * r, at + Vector2(-0.5, 0.9) * r, ink, w, true)
+			ci.draw_line(at + Vector2(0, -0.4) * r, at + Vector2(0.5, 0.9) * r, ink, w, true)
+			for i in 2:
+				ci.draw_arc(at + Vector2(0, -0.4) * r, r * (0.42 + 0.38 * i), -PI * 0.3, PI * 0.3, 10, ink, w, true)
+				ci.draw_arc(at + Vector2(0, -0.4) * r, r * (0.42 + 0.38 * i), PI * 0.7, PI * 1.3, 10, ink, w, true)
+
+
+## A roadblock across a street that runs along `dir`: a striped barrier, `length` px long.
+static func barrier(ci: CanvasItem, at: Vector2, dir: Vector2, length: float, color: Color) -> void:
+	var a := dir.orthogonal() * length * 0.5
+	var t := dir * length * 0.16
+	var box := PackedVector2Array([at - a - t, at + a - t, at + a + t, at - a + t])
+	outline(ci, PackedVector2Array([box[0] + Vector2(0, 4), box[1] + Vector2(0, 4), box[2] + Vector2(0, 4), box[3] + Vector2(0, 4)]), Palette.VINYL_EXTRUDE, 5.0)
+	outline(ci, box, Palette.STICKER_DIE_CUT, 5.0)
+	ci.draw_colored_polygon(box, color)
+	for i in 4:
+		var q := at - a + a * 2.0 * (i + 0.25) / 4.0
+		ci.draw_colored_polygon(PackedVector2Array([q - t, q + a * 0.25 - t, q + a * 0.45 + t, q + a * 0.2 + t]), Palette.VINYL_INK)
+
+
+## A street feature: a BRIDGE that can be raised, an OVERPASS with a container to drop. `used` crosses it out.
+static func feature(ci: CanvasItem, kind: String, at: Vector2, r: float, color: Color, used: bool) -> void:
+	var ink := Color(color, 0.35) if used else color
+	ci.draw_circle(at, r * 1.25, Color(Palette.NET_BG_OUTER, 0.85), true, -1.0, true)
+	ci.draw_arc(at, r * 1.25, 0, TAU, 24, ink, r * 0.14, true)
+	if kind == "BRIDGE":
+		ci.draw_line(at + Vector2(-0.8, 0.45) * r, at + Vector2(-0.12, -0.45) * r, ink, r * 0.24, true)
+		ci.draw_line(at + Vector2(0.8, 0.45) * r, at + Vector2(0.12, -0.45) * r, ink, r * 0.24, true)
+	else:
+		ci.draw_rect(Rect2(at + Vector2(-0.55, -0.75) * r, Vector2(1.1, 0.7) * r), ink, true)
+		ci.draw_line(at + Vector2(0, 0.1) * r, at + Vector2(0, 0.75) * r, ink, r * 0.18, true)
+		ci.draw_polyline(PackedVector2Array([at + Vector2(-0.35, 0.42) * r, at + Vector2(0, 0.8) * r, at + Vector2(0.35, 0.42) * r]), ink, r * 0.18, true)
+	if used:
+		ci.draw_line(at + Vector2(-0.9, 0.9) * r, at + Vector2(0.9, -0.9) * r, Palette.TEXT_LO, r * 0.16, true)
