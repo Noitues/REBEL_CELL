@@ -195,33 +195,40 @@ static func wants_close_look(now: Dictionary, seen_round: int) -> bool:
 	return int(now["round"]) != seen_round or not (now["combos"] as Array).is_empty()
 
 
-## What a close look at the event at city point `at` shows (metres): the place, the units it caught nearby, and how far the trap of
-## corner `n` (-1 = a container) reaches.
+## What a close look at the event at city point `at` shows (metres): the place and whom it meets, never the place alone. The units of a
+## named combo come first, else the nearest one it caught, else the nearest one there is; more of them, and the reach of the trap of corner
+## `n` in a combo, as long as the look stays close. Under a container (`n` = -1) lie the units it met: the place says it all.
 func _event_area(at: Vector2, n: int) -> Rect2:
-	var pts := PackedVector2Array([at])
-	var alone := (_frame["combos"] as Array).is_empty()
-	var far := PackedVector2Array([at])
-	var most := maxf(look.close_least.x, look.close_least.y) * look.close_reach
-	for u: Dictionary in _frame["units"]:
-		if not u["out"] and int(u["corner"]) >= 0 and (int(u["hold"]) > 0 or int(u["back"]) > 0 or u["dark"]):
-			var there := model.corners[int(u["corner"])]
-			if there.distance_to(at) < most:
-				pts.append(there)
-			if int(u["back"]) > 0:
-				far.append(there)
-	if not alone and pts.size() == 1 and far.size() > 1:  # a combo that turned units farther off is seen from higher up
-		var all := PencilShapes.bounds(far)
-		return Rect2(all.position - look.close_grow, all.size + look.close_grow * 2.0)
-	for z: Dictionary in ((_frame["foams"] as Array) + (_frame["fires"] as Array)) if not alone else []:
-		if int(z["at"]) == n:
-			for c: float in z["area"]:
-				pts.append(model.corners[int(c)])
-	var box := PencilShapes.bounds(pts)
+	var box := Rect2(at, Vector2.ZERO)
+	if n >= 0:
+		var named := {}
+		for c: Dictionary in _frame["combos"]:
+			if String(c["word"]) != "":
+				for id: Variant in c["us"]:
+					named[int(id)] = true
+		var met: Array[Array] = []  # [how much it matters, metres away, id, where]
+		for u: Dictionary in _frame["units"]:
+			if not u["out"] and int(u["corner"]) >= 0:
+				var there := model.corners[int(u["corner"])]
+				var caught: bool = int(u["hold"]) > 0 or int(u["back"]) > 0 or u["dark"]
+				met.append([0 if named.has(int(u["id"])) else (1 if caught else 2), there.distance_to(at), int(u["id"]), there])
+		met.sort()
+		for i in met.size():
+			if i == 0 or int(met[i][0]) < 2:
+				box = _with(box, met[i][3], look.event_most if i == 0 or int(met[i][0]) == 0 else look.close_most)
+		for z: Dictionary in ((_frame["foams"] as Array) + (_frame["fires"] as Array)) if not (_frame["combos"] as Array).is_empty() else []:
+			if int(z["at"]) == n:
+				for c: float in z["area"]:
+					box = _with(box, model.corners[int(c)], look.close_most)
 	box = Rect2(box.position - look.close_grow, box.size + look.close_grow * 2.0)
 	var more := (look.close_least - box.size).max(Vector2.ZERO)
-	box = Rect2(box.position - more * 0.5, box.size + more)
-	var fit := box.size.min(look.close_most if alone else look.combo_most)
-	return Rect2((at if alone else box.get_center()) - fit * 0.5, fit)
+	return Rect2(box.position - more * 0.5, box.size + more)
+
+
+## `box` with point `p` in it, or as it was if it would be larger than `most`.
+static func _with(box: Rect2, p: Vector2, most: Vector2) -> Rect2:
+	var wide := box.expand(p)
+	return wide if wide.size.x <= most.x and wide.size.y <= most.y else box
 
 
 func _go_close(area: Rect2) -> void:

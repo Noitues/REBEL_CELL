@@ -580,3 +580,28 @@ func test_buildings_keep_clear_of_the_raids_streets() -> void:
 	var d := mid[1] * 10.0
 	var n := mid[1].orthogonal() * 10.0
 	assert_true(mesher._clear_of_streets(PackedVector2Array([mid[0] - d - n, mid[0] + d - n, mid[0] + d + n, mid[0] - d + n])).is_empty(), "nothing stands on the roadway")
+
+
+func test_a_close_look_shows_the_trap_with_whom_it_meets_and_the_combo_clear_of_the_panels() -> void:
+	var looks := 0
+	for raid: String in ["turn", "dark", "orders", "drop"]:
+		var view := _open(raid)
+		for i in range(1, view.model.frames.size()):
+			var f: Dictionary = view.model.frames[i]
+			var n := RaidBoardView.sprung_corner(view.model.frames[i - 1], f)
+			if n < 0:
+				continue
+			view.show_frame(i - 1, true)
+			view.show_frame(i)
+			var area := view._event_area(view.model.corners[n], n)
+			var who := (f["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0 and view.model.corners[int(u["corner"])].distance_to(view.model.corners[n]) < view.look.event_most.y)
+			if who.is_empty():
+				continue
+			looks += 1
+			assert_true(area.has_point(view.model.corners[n]), "%s %d: the trap is in it" % [raid, i])
+			assert_true(who.any(func(u: Dictionary) -> bool: return area.has_point(view.model.corners[int(u["corner"])])), "%s %d: and a unit" % [raid, i])
+			view.settle()
+			var c := view.marks._circled()
+			if not c.is_empty():
+				assert_true(view.stage.room().grow(1.0).encloses(view.marks._loop_of(c)), "%s %d: its loop is clear of the panels" % [raid, i])
+	assert_gt(looks, 3)

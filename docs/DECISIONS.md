@@ -10447,3 +10447,10 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The raid's streets are real places: 54 m from house to house, with roadway, crossings, kerbs, paving, lamps and parked cars (`raid_road.gdshader`, `RaidBoardMesher.roads`). Buildings are cut
   back from them at every zoom. In the close look only, roofs that would hide a street are lowered. View only: the rules' map is untouched.
 - Buildings show windows with sills, shops, dirt and roof fans up close, in the colours of what they are built of rather than of whose ground they stand on. The cyan blueprint fades there to a trace.
+
+## 2026-12-29 - Art review by four critics, first fixes
+- Designer asked for critics on visuals, effects, colour, light, camera and cohesion. Report and order of work: `docs/art_review/RAID_CLOSE/REVIEW.md`.
+- One rule for a close look: the place and whom it meets, inside the part of the screen no panel covers (`event_most`, `close_most`); units of a named combo first. Under a
+  container the place is enough. Loop and name of a combo keep to the same room, and only the named combo is circled.
+- Wider looks are street too: the camera sinks from 1250 m on (`low_wide`), so the blueprint with figures standing on it is gone from hits. Units keep more of their size there (`bulk_wide`).
+- Border lines are weaker on the map, gone in the street and nearly gone in a BLACKOUT. Units in fire keep their own tone and get a warm rim; beads under held units are smaller.

@@ -80,7 +80,8 @@ void fragment() {
 		}
 		paint *= dim;
 		paint += sign_color * UV2.y * UV2.y * 0.5 * (0.3 + bright);
-		col = mix(paint, paint * 0.35 + fire_color * (0.1 + 0.08 * sin(rc_time(TIME) * 11.0 + at.x)) * max(0.2, -way.y + 0.8), hot);
+		float edge = 1.0 - abs(dot(way, normalize(INV_VIEW_MATRIX[2].xyz)));
+		col = mix(paint, paint * 0.85 + vec3(1.0, 0.56, 0.2) * 0.7 * smoothstep(0.5, 0.75, edge) * step(-0.2, -way.y) + fire_color * (0.05 + 0.08 * sin(rc_time(TIME) * 11.0 + at.x)) * max(0.2, -way.y + 0.8), hot);
 		col += rb_fire(at.xz, rc_time(TIME)) * COLOR.rgb * 0.35;
 	} else if (COLOR.a < 0.12) col = rb_linear(COLOR.rgb) * 1.9 * (1.0 - blink * step(0.5, fract(rc_time(TIME) * 1.4))) * (UV2.y > 0.1 && fract(rc_time(TIME) * 1.5 + UV2.y) > 0.5 ? 0.3 : 1.0);
 	else if (COLOR.a < 0.37) col = sign_color * 1.35;

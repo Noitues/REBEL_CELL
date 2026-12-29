@@ -148,20 +148,19 @@ const ZONES := 3
 @export var close_seconds: float = 2.6
 @export var close_grow: Vector2 = Vector2(50, 40)
 @export var close_least: Vector2 = Vector2(180, 110)
-## No wider than this: what is farther off is left out.
-@export var close_most: Vector2 = Vector2(260, 160)
-## The same for a combo, which has more to show.
-@export var combo_most: Vector2 = Vector2(400, 240)
-## Units farther from the trap than this many times `close_least` stay out of its close look.
-@export var close_reach: float = 1.2
+## It shows the place and whom it meets, up to `event_most` metres apart, and more of the raid as long as that stays within `close_most`.
+@export var close_most: Vector2 = Vector2(320, 220)
+@export var event_most: Vector2 = Vector2(900, 700)
 ## How wide (metres) what the player looks at is, a step of the wheel each.
 @export var look_steps: PackedFloat32Array = [1100.0, 560.0, 200.0]
 ## Down in the street: the camera sinks and turns when what it shows is narrower than y metres, and is all the way down at x.
-@export var low_wide: Vector2 = Vector2(410, 700)
+@export var low_wide: Vector2 = Vector2(620, 1250)
 @export var low_pitch: float = 44.0
 @export var low_turn: float = 28.0
 ## What units and things there are of their size on the map, so they fit the streets.
 @export_range(0.1, 1.0) var low_bulk: float = 0.55
+## That size when the look is x metres wide; full size again at y, where they would be too small to read.
+@export var bulk_wide: Vector2 = Vector2(300, 850)
 ## The raid's streets as places: half their width and half their roadway (metres). Buildings keep clear of them.
 @export var road_half: float = 27.0
 @export var road_lane: float = 18.0

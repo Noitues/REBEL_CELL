@@ -134,6 +134,10 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2) -> void:
 
 
 ## The part of the screen no panel covers.
+func room() -> Rect2:
+	return _room(camera.viewport)
+
+
 func _room(screen: Vector2) -> Rect2:
 	var k := screen.y / 1080.0
 	return Rect2(look.safe.x * k, look.safe.y * k, screen.x - (look.safe.x + look.safe.z) * k, screen.y - (look.safe.y + look.safe.w) * k)
@@ -161,14 +165,14 @@ func _fit(screen: Vector2) -> void:
 	_eye.far = look.distance * 2.0
 	_home_ortho = camera.ortho
 	_home = camera.target
-	_sink(0.0)
+	_sink(0.0, 0.0)
 	_aim()
 
 
-## The camera goes down into the street, `share` of the way; everything there takes its size from that.
-func _sink(share: float) -> void:
+## The camera goes down into the street, `share` of the way; and things are `small` of the way (0 to 1) to the size that fits it.
+func _sink(share: float, small: float) -> void:
 	low = share
-	bulk = lerpf(1.0, look.low_bulk, share)
+	bulk = lerpf(1.0, look.low_bulk, small)
 	camera.yaw_deg = look.yaw_deg + look.low_turn * share
 	camera.pitch_deg = lerpf(look.pitch_deg, look.low_pitch, share)
 	_all(&"low", share)
@@ -205,7 +209,7 @@ func area_with(at: Vector2, wide: float, to: float) -> Rect2:
 ## The camera `share` of the way (0 to 1) from the whole raid to the city's rectangle `area` (metres) filling the screen.
 func push(area: Rect2, share: float) -> void:
 	var room := _room(camera.viewport)
-	_sink(share * (1.0 - smoothstep(look.low_wide.x, look.low_wide.y, area.size.x)))
+	_sink(share * (1.0 - smoothstep(look.low_wide.x, look.low_wide.y, area.size.x)), share * (1.0 - smoothstep(look.bulk_wide.x, look.bulk_wide.y, area.size.x)))
 	camera.ortho = _home_ortho
 	camera.target = _home
 	var on := PackedVector2Array()

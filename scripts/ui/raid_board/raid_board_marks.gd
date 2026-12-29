@@ -203,7 +203,8 @@ func _name_combo(jump: bool) -> void:
 		if String(c["word"]) != "":
 			word = tr(String(c["word"]))
 			var loop := _loop_of(c)
-			at = Vector2(loop.get_center().x, loop.position.y - COMBO_R * k())
+			at = Vector2(loop.get_center().x, loop.position.y)
+			break
 	if word == "":
 		return
 	if _named != null:
@@ -212,20 +213,33 @@ func _name_combo(jump: bool) -> void:
 	_named.name = "ComboName"
 	add_child(_named)
 	_named.reset_size()
-	_named.position = at - _named.size * 0.5
+	var room := stage.room()
+	_named.position = (at - _named.size * 0.5).clamp(room.position, (room.end - _named.size).max(room.position))
 	if _word_wait > 0.0:
 		_named.hide()
 	elif not jump:
 		_named.slap()
 
 
-## The rectangle (px) a combo's pencil loop goes round: the corners of the units it caught and its own.
+## The rectangle (px) of a combo's pencil loop: round its place and the units it caught that are still there, clear of the panels.
 func _loop_of(c: Dictionary) -> Rect2:
 	var pts := PackedVector2Array([_event_pixel(c)])
 	for u: Dictionary in _now["units"]:
-		if (c["us"] as Array).has(u["id"]) and int(u["corner"]) >= 0:
+		if (c["us"] as Array).has(u["id"]) and int(u["corner"]) >= 0 and not u["out"]:
 			pts.append(_at(int(u["corner"])) if stage.near() < 0.5 or not _spots.has(int(u["id"])) else stage.pixel(_spots[int(u["id"])]) - Vector2(0, stage.px(look.body_high * stage.bulk * 0.4)))
-	return PencilShapes.bounds(pts)
+	var box := PencilShapes.bounds(pts)
+	var half := box.size * 0.58 + Vector2.ONE * COMBO_R * k()
+	if int(c["street"]) >= 0:  # round the whole container
+		half = half.max(Vector2(1.0, 0.8) * stage.px(look.box_size.x * stage.bulk * 0.95))
+	return Rect2(box.get_center() - half, half * 2.0).intersection(stage.room())
+
+
+## The combo that is circled: the one that is named, else the first.
+func _circled() -> Dictionary:
+	for c: Dictionary in _now["combos"]:
+		if String(c["word"]) != "":
+			return c
+	return {} if (_now["combos"] as Array).is_empty() else _now["combos"][0]
 
 
 # --- units that are out --------------------------------------------------------------------
@@ -402,9 +416,10 @@ func _lay_pencil() -> void:
 		_pencil.circle("join%d" % g, at, Vector2.ONE * 30.0 * k(), GreasePencilMark.Ink.THREAT, g)
 		_pencil.word("joinword%d" % g, str(g + 1), at, GROUP_STEP, GreasePencilMark.Ink.THREAT)
 	if _word_left > 0.0 and _word_wait <= 0.0:
-		for c: Dictionary in _now["combos"]:
-			var loop := _loop_of(c)
-			_call.circle("combo", loop.get_center(), loop.size * 0.58 + Vector2.ONE * COMBO_R * k(), GreasePencilMark.Ink.PLAN, 3, PencilSet.AUTO, true)
+		var c := _circled()
+		var loop := _loop_of(c) if not c.is_empty() else Rect2()
+		if loop.has_area():
+			_call.circle("combo", loop.get_center(), loop.size * 0.5, GreasePencilMark.Ink.PLAN, 3, PencilSet.AUTO, true)
 	_lay_end()
 	if pointed["what"] != "":
 		var at := spot_of(pointed)
@@ -1069,11 +1084,11 @@ func _holds() -> void:
 		if n <= 0 or not _spots.has(int(u["id"])):
 			continue
 		var c := look.trap_color(String(u["by"])) if String(u["by"]) != "" else look.jam
-		var at := stage.pixel(_spots[int(u["id"])]) + Vector2(0, BEAD.y * 1.3 * k())
+		var at := stage.pixel(_spots[int(u["id"])]) + Vector2(0, BEAD.y * 1.5 * k())
 		for i in n:
-			var p := at + Vector2((i - (n - 1) * 0.5) * BEAD.y * k(), 0)
-			_over.draw_circle(p, BEAD.x * 1.5 * k(), Palette.VINYL_EXTRUDE, true, -1.0, true)
-			_over.draw_circle(p, BEAD.x * k(), c, true, -1.0, true)
+			var p := at + Vector2((i - (n - 1) * 0.5) * BEAD.y * 0.68 * k(), 0)
+			_over.draw_circle(p, BEAD.x * 1.0 * k(), Palette.VINYL_EXTRUDE, true, -1.0, true)
+			_over.draw_circle(p, BEAD.x * 0.66 * k(), c, true, -1.0, true)
 
 
 func _unit(u: Dictionary, at: Vector2, count: int) -> void:
