@@ -55,7 +55,7 @@ func show_frame(f: Dictionary, before: Dictionary, jump: bool) -> void:
 		jams[int(z["at"])] = true
 		want["JAM %d" % int(z["at"])] = int(z["at"])
 		if not _cars.has(int(z["at"])):
-			_cars[int(z["at"])] = _pile(z, jump)
+			_cars[int(z["at"])] = pile(z, jump)
 	for n: int in _cars:
 		_cars[n]["dying"] = not jams.has(n)
 	var darks := {}
@@ -120,7 +120,7 @@ func advance(delta: float, near: float) -> void:
 		var w: MeshInstance3D = _walls[e]
 		w.visible = near > 0.01
 		w.scale = Vector3.ONE * maxf(0.01, near)
-		w.position = _wall_at(e) + (facing.x * sin(_t * 46.0) * 0.5 if _rammed.has(e) and fmod(_t, look.ram_seconds) < 0.18 else Vector3.ZERO)
+		w.position = at_street(e) + (facing.x * sin(_t * 46.0) * 0.5 if _rammed.has(e) and fmod(_t, look.ram_seconds) < 0.18 else Vector3.ZERO)
 	for e: int in _boxes:
 		_fall(e, delta)
 	for c in _chunks:
@@ -203,7 +203,7 @@ func _put_sign(kind: String, n: int) -> MeshInstance3D:
 # --- traffic -------------------------------------------------------------------------------
 
 ## The cars a JAM piles up: a knot on its corners and queues down every street that meets there.
-func _pile(z: Dictionary, jump: bool) -> Dictionary:
+func pile(z: Dictionary, jump: bool) -> Dictionary:
 	var spots: Array[Array] = []  # place, way it came, metres it came
 	for n: float in z["area"]:
 		var at := _model.corners[int(n)]
@@ -279,7 +279,7 @@ func _lay_arrows(turned: Array) -> void:
 				while s < long - 2.0:
 					var part := PencilShapes.trim(line, s, s + 2.0)
 					if part.size() > 1:
-						_arrow(st, part[0], (part[part.size() - 1] - part[0]).normalized(), gone + s)
+						arrow(st, part[0], (part[part.size() - 1] - part[0]).normalized(), gone + s)
 					s += look.arrow_step
 			gone += long
 	if done.is_empty():
@@ -294,7 +294,7 @@ func _lay_arrows(turned: Array) -> void:
 	add_child(_arrows)
 
 
-func _arrow(st: SurfaceTool, at: Vector2, d: Vector2, gone: float) -> void:
+func arrow(st: SurfaceTool, at: Vector2, d: Vector2, gone: float) -> void:
 	var n := d.orthogonal()
 	var a := look.arrow_big
 	for side: float in [-1.0, 1.0]:
@@ -306,13 +306,15 @@ func _arrow(st: SurfaceTool, at: Vector2, d: Vector2, gone: float) -> void:
 
 # --- roadblocks ----------------------------------------------------------------------------
 
-func _wall_at(e: int) -> Vector3:
+func at_street(e: int) -> Vector3:
 	return _world(_model.middle(e)[0]) + facing.z * IN_FRONT
 
 
 func _wall_news(f: Dictionary, before: Dictionary, jump: bool) -> void:
 	var stands := {}
 	for e: float in f["roadblocks"]:
+		if (_model.data["steel"] as Array).has(e):
+			continue  # a gate, not a roadblock
 		stands[int(e)] = true
 		if not _walls.has(int(e)):
 			_walls[int(e)] = _barricade(int(e))
@@ -352,14 +354,14 @@ func _barricade(e: int) -> MeshInstance3D:
 	mat.set_shader_parameter(&"sign_color", look.border)
 	mat.set_shader_parameter(&"blink", 1.0)
 	node.material_override = mat
-	node.basis = _over_street(e)
+	node.basis = over_street(e)
 	node.visible = false
 	add_child(node)
 	return node
 
 
 ## How a thing lies across street `e`: never edge on to the camera, and leaning to it.
-func _over_street(e: int) -> Basis:
+func over_street(e: int) -> Basis:
 	var d := _model.middle(e)[1]
 	var across := Vector3(-d.y, 0, d.x)
 	if across.dot(facing.x) < 0.0:
@@ -398,7 +400,7 @@ func _fall(e: int, delta: float) -> void:
 	var node: Node3D = q["node"]
 	var hop := clampf(-float(q["t"]) / HOP, 0.0, 1.0)
 	node.visible = float(q["t"]) <= look.drop_seconds
-	node.position = _wall_at(e) + Vector3.UP * look.metre * (look.drop_high * (1.0 - (1.0 - up) * (1.0 - up)) + HOP_HIGH * sin(PI * hop))
+	node.position = at_street(e) + Vector3.UP * look.metre * (look.drop_high * (1.0 - (1.0 - up) * (1.0 - up)) + HOP_HIGH * sin(PI * hop))
 	if was > 0.0 and up <= 0.0:
 		_burst(e, look.chunks / 2, 1)
 
@@ -425,14 +427,14 @@ func _container(e: int) -> MeshInstance3D:
 	node.mesh = _meshes["box"]
 	node.material_override = RaidBoardParts.skin(look.box_size.y * look.metre, ORDER)
 	(node.material_override as ShaderMaterial).set_shader_parameter(&"sign_color", look.plan_line)
-	node.basis = _over_street(e)
+	node.basis = over_street(e)
 	add_child(node)
 	return node
 
 
 ## Pieces fly up from street `e`: a barricade's (`first` 0), or only stones (1).
 func _burst(e: int, count: int = look.chunks, first: int = 0) -> void:
-	var at := _wall_at(e)
+	var at := at_street(e)
 	for n in count:
 		var i := n if first == 0 else n * 3 + 1 + n % 2
 		if not _meshes.has("chunk%d" % (i % 3)):

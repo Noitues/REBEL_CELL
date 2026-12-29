@@ -6,8 +6,8 @@ extends Control
 
 ## START in planning, one step while they walk.
 signal go_pressed
-## Trap `kind` was set down on `corner`.
-signal trap_placed(kind: String, corner: int)
+## The player did something on the map: RaidBoardHands says what a move is.
+signal played(move: Dictionary)
 
 const LOOK := preload("res://content/config/raid_board_look.tres")
 const CARDS := [["WALL", "ROADBLOCK"], ["JAM", "JAM"], ["FOAM", "FOAM"], ["ORDERS", "FALSE ORDERS"], ["FIRE", "CAR FIRE"], ["DARK", "BLACKOUT"]] # TR
@@ -15,8 +15,10 @@ const EDGE := 18.0
 const PAPER_W := 196.0
 const FUSE_W := 560.0
 const HAND_GAP := 9
-const CREW_ROW := 32.0
-const CREW_R := 12.0
+## The share of the way in from the map at which the marks begin to show.
+const MARKS_FROM := 0.7
+## Room between the site and the two stickers of the choice (px).
+const CHOICE_GAP := 320.0
 
 var look: RaidBoardLookData = LOOK
 var stage: RaidBoardStage
@@ -26,6 +28,8 @@ var go: RaidSticker
 var cards: Dictionary = {}  # kind -> RaidBoardCard
 var model: RaidBoardModel
 var report := RaidBoardReport.new()
+var choice := RaidBoardChoice.new()
+var crew: RaidBoardCrew
 var _hud := Control.new()
 var _column: RaidBoardColumn
 var _paper: RaidPaper
@@ -38,6 +42,10 @@ var _goal := 0.0
 var _stay := 0.0  # seconds until it goes back (INF: the player looks)
 var _waits := false  # a frame to show once the camera is there
 var _report_in := INF  # seconds until the report on the raid comes
+var _arrived := 1.0  # how far the way in from the map is done
+var _zoom := -1  # the step of look_steps the player looks at, -1 = not looking
+var _door := false  # the camera is at the site, where the raid ends
+var _drag := Vector2.INF  # where the player holds the map
 var _seen_round := -1  # the turn whose first trap has had its close look
 
 
@@ -46,7 +54,7 @@ func _init(p_look: RaidBoardLookData = LOOK) -> void:
 	name = "RaidBoard"
 	stage = RaidBoardStage.new(look)
 	marks = RaidBoardMarks.new(look, stage)
-	for c: Control in [stage, marks, _hud, report]:
+	for c: Control in [stage, marks, _hud, report, choice]:
 		add_child(c)
 		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for c in marks.get_children():
@@ -54,25 +62,32 @@ func _init(p_look: RaidBoardLookData = LOOK) -> void:
 			(c as Control).set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_hud.name = "Hud"
 	_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hud.draw.connect(_draw_crew)
+	choice.chosen.connect(func(yes: bool) -> void: played.emit({"do": "stay", "yes": yes}))
+	choice.weighed.connect(_weigh)
 	marks.raid_over.connect(func(jump: bool) -> void:
+		_go_to_the_door(jump)
 		_report_in = 0.0 if jump or Settings.reduce_motion else look.report_seconds
 		if _report_in <= 0.0:
 			_report(true))
 
 
-## Opens the raid `p_model` at frame `at`.
-func open(p_model: RaidBoardModel, at: int = 0) -> void:
+## Opens the raid `p_model` at frame `at`; `arrive` comes from the city map, whose camera looks from the side.
+func open(p_model: RaidBoardModel, at: int = 0, arrive: bool = false) -> void:
 	model = p_model
 	_frame = {}
 	_in = 0.0
 	_pan = 1.0
 	_goal = 0.0
 	_waits = false
+	_zoom = -1
+	_door = false
 	_seen_round = -1
 	stage.show_raid(model, size)
 	_build_hud()
 	show_frame(at, true)
+	_arrived = 0.0 if arrive and not Settings.reduce_motion else 1.0
+	if _arrived < 1.0:
+		_come(0.0)
 
 
 ## Shows frame `i`; `jump` without the walk from the one before.
@@ -80,8 +95,20 @@ func show_frame(i: int, jump: bool = false) -> void:
 	settle()
 	var before := _frame
 	report.clear()
+	choice.clear()
 	_report_in = INF
 	_frame = model.frames[clampi(i, 0, model.frames.size() - 1)]
+	var ends: bool = _frame["phase"] in ["stay", "done"]
+	if ends and not (_frame["result"] as Dictionary).get("late", false):
+		_go_to_the_door(jump)  # with their last step
+		_put(jump)
+		return
+	if _door and not ends:
+		_door = false
+		_goal = 0.0
+		if jump:
+			_in = 0.0
+			stage.push(_close, 0.0)
 	var sprung := sprung_corner(before, _frame) if not jump else -1
 	var box := RaidBoardMarks.fresh_box(before, _frame) if not jump and not (_frame["combos"] as Array).is_empty() else -1
 	if (sprung >= 0 or box >= 0) and not Settings.reduce_motion and wants_close_look(_frame, _seen_round):
@@ -94,8 +121,18 @@ func show_frame(i: int, jump: bool = false) -> void:
 	_put(jump)
 
 
+## On the way in from the map: the city first, then what is written on it.
+func _come(delta: float) -> void:
+	_arrived = minf(1.0, _arrived + delta / look.arrive_seconds)
+	stage.arrive(_arrived)
+	marks.modulate.a = smoothstep(MARKS_FROM, 1.0, _arrived)
+	_hud.modulate.a = marks.modulate.a
+
+
 ## The camera is where it goes, and what waited for it is on the board.
 func settle() -> void:
+	if _arrived < 1.0:
+		_come(look.arrive_seconds)
 	if _waits:
 		_waits = false
 		_in = _goal
@@ -150,21 +187,81 @@ func _go_close(area: Rect2) -> void:
 ## The player looks closer at the city under screen pixel `p`, or back at the whole raid.
 func look_closer(p: Vector2, closer: bool) -> void:
 	settle()
-	if closer and _in <= 0.0:
-		var wide := Vector2(look.look_wide, look.look_wide * size.y / size.x)
-		_go_close(Rect2(stage.city_point(p) - wide * 0.5, wide))
-		_stay = INF
-	elif not closer:
+	var to := _zoom + (1 if closer else -1)
+	if to >= look.look_steps.size():
+		return
+	_zoom = maxi(-1, to)
+	_door = false
+	if _zoom < 0:
 		_goal = 0.0
+		return
+	var wide := Vector2(look.look_steps[_zoom], look.look_steps[_zoom] * size.y / size.x)
+	var mid := stage.room_centre()
+	var on := stage.city_point(p)
+	_go_close(Rect2(_over_raid(on + (mid - on) * minf(1.0 if closer else INF, wide.x / stage.room_wide())) - wide * 0.5, wide))
+	_stay = INF
+
+
+## `mid` (city metres), or the nearest point to it that is over the raid.
+func _over_raid(mid: Vector2) -> Vector2:
+	var raid := PencilShapes.bounds(model.corners)
+	return mid.clamp(raid.position, raid.end)
+
+
+## The map is pulled along by `by` (px), when the camera is close; it stays over the raid.
+func drag(by: Vector2) -> void:
+	if _in < 1.0 or _pan < 1.0 or _goal < 1.0:
+		return
+	_close.position = _over_raid(_close.get_center() + stage.city_point(Vector2.ZERO) - stage.city_point(by)) - _close.size * 0.5
+	_was = _close
+	_stay = INF
+	stage.push(_close, 1.0)
+
+
+## Where a raid ends: the camera goes to the site, with room beside it for what is asked and for the report.
+func _go_to_the_door(jump: bool) -> void:
+	if _door:
+		return
+	_door = true
+	_zoom = -1
+	var target: int = (_frame["ask"] as Dictionary).get("target", (model.data["targets"] as Array).size() - 1)
+	_go_close(stage.area_with(model.target_at(target), look.door_wide, look.door_at))
+	_stay = INF
+	if jump or Settings.reduce_motion:
+		_in = 1.0
+		_pan = 1.0
+		stage.push(_close, 1.0)
+
+
+## Asks whether the one at the door stays, once the camera is there.
+func _ask() -> void:
+	var q: Dictionary = _frame["ask"]
+	if q.is_empty() or choice.stay != null or _in < _goal or _pan < 1.0:
+		return
+	choice.open(stage.pixel(model.target_at(int(q["target"]))) - Vector2(CHOICE_GAP, look.beacon_px * 0.6) * size.y / 1080.0)
+	_weigh(false)
+
+
+## The player weighs staying: what it would burn, and who is lost.
+func _weigh(yes: bool) -> void:
+	var q: Dictionary = _frame["ask"]
+	if q.is_empty():
+		return
+	fuse.set_alight(int(q["burns"]) if yes else 0)
+	marks.strike(q["who"] if yes or q["lost_anyway"] else "")
 
 
 func _process(delta: float) -> void:
 	if model == null:
 		return
+	if _arrived < 1.0:
+		_come(delta)
+		return
 	if _report_in != INF:
 		_report_in -= delta
 		if _report_in <= 0.0:
 			_report(false)
+	_ask()
 	if _goal > 0.0 and _in >= 1.0 and not _waits:
 		_stay -= delta
 		if _stay <= 0.0:
@@ -181,30 +278,43 @@ func _process(delta: float) -> void:
 
 
 func _put(jump: bool) -> void:
+	fuse.set_alight(0)
+	marks.strike("")
+	if jump or _frame["did"] != "step" or _frame["phase"] == "done":
+		_hold("")
 	marks.show_frame(model, _frame, jump)
 	fuse.show_evidence(int(_frame["evidence"]), int(model.data["evidence"]), model.data["bands"], look.rush_seconds if not jump and not Settings.reduce_motion and (_frame["result"] as Dictionary).get("late", false) else 0.0)
 	_column.show_units(_frame["units"], int(_frame["round"]))
 	var plan: bool = _frame["phase"] == "plan"
+	var used: Dictionary = _frame["used_up"]
 	for kind: String in cards:
 		var stock: Dictionary = _frame["stock"]
-		(cards[kind] as RaidBoardCard).set_count(int(stock["roadblocks"]) if kind == "WALL" else int((stock["traps"] as Dictionary).get(kind, 0)))
-	if not plan:
-		_hold("")
-	_say_go("START" if plan else "STEP") # TR
-	go.visible = _frame["phase"] != "done"
-	_hud.queue_redraw()
+		var card: RaidBoardCard = cards[kind]
+		card.set_count(int(stock["roadblocks"]) if kind == "WALL" else int((stock["traps"] as Dictionary).get(kind, 0)))
+		card.disabled = card.disabled or used["roadblock" if kind == "WALL" else "trap"] or not (plan or _frame["phase"] == "run")
+	var words := {"plan": "START", "run": "STEP", "done": "NEXT", "keep": "KEEP NONE", "kept": "NEXT"} # TR
+	_say_go(words.get(_frame["phase"], "START"))
+	go.visible = words.has(_frame["phase"]) and not _frame["phase"] == "done"
+	if _frame.has("built"):
+		var b: Dictionary = _frame["built"]
+		for q: Array in b["all"]:
+			stage.works.add(b["kind"], int(q[0]), int(q[1]))
+	crew.show_frame(model, _frame)
+	if jump:
+		_ask()
 
 
 ## Their report on the raid, in the half of the map the site is not in.
 func _report(jump: bool) -> void:
 	_report_in = INF
+	go.show()  # read it, then on
 	var g: Dictionary = (model.data["targets"] as Array).back()
 	var room := Rect2(look.safe.x, look.safe.y, 0, 0)
 	room.end = Vector2(1920.0 - look.safe.z, 1080.0 - look.safe.w)
 	var k := size.y / 1080.0
 	var site := stage.pixel(model.corners[int(g["corner"])])
 	var mid := Vector2(size.x * 0.5, room.get_center().y * k)
-	report.open(look.corporation, g["name"], _frame["result"], Vector2(mid.x + room.size.x * k * (0.22 if site.x < mid.x else -0.22), mid.y), jump)
+	report.open(look.corporation, g["name"], _frame["result"], Vector2(mid.x + room.size.x * k * (0.22 if site.x < mid.x and not _door else -0.22), mid.y), jump)
 
 
 func _build_hud() -> void:
@@ -236,13 +346,19 @@ func _build_hud() -> void:
 		hand.add_child(card)
 	hand.position = Vector2(size.x - EDGE - RaidBoardCard.SIZE.x * 2 - HAND_GAP, EDGE)
 	_hud.add_child(hand)
+	crew = RaidBoardCrew.new(look)
+	crew.open(model)
+	crew.picked.connect(func(sign: String) -> void: _hold(RaidBoardHands.POST, -1, "" if marks.hands.person == sign else sign))
+	crew.size = Vector2.ZERO
+	crew.position = Vector2(EDGE, size.y - EDGE - (RaidBoardCrew.ROW.y + 2.0) * crew.rows.size())
+	_hud.add_child(crew)
 	go = null
 	marks.keep_clear = [Rect2(fuse.position, fuse.size), Rect2(hand.position, Vector2(RaidBoardCard.SIZE.x * 2 + HAND_GAP, RaidBoardCard.SIZE.y * 3 + HAND_GAP * 2)),
 		Rect2(0, 0, PAPER_W + EDGE * 2, size.y)]
 
 
 func _place_go() -> void:
-	go.position = Vector2(size.x - EDGE - RaidBoardCard.SIZE.x - HAND_GAP * 0.5 - go.size.x * 0.5, size.y - EDGE * 1.5 - go.size.y)
+	go.position = Vector2(size.x - EDGE - maxf(RaidBoardCard.SIZE.x + HAND_GAP * 0.5 + go.size.x * 0.5, go.size.x), size.y - EDGE * 1.5 - go.size.y)
 
 
 ## The big sticker's word: a sticker is printed once, so another word is another sticker.
@@ -259,59 +375,63 @@ func _say_go(word: String) -> void:
 	_place_go()
 
 
-func _hold(kind: String) -> void:
-	marks.held = kind if kind != "WALL" else ""
+## Takes `what` in hand ("" = nothing): a card's kind, a roadblock that stood on street `from`, or `person` for a post.
+func _hold(what: String, from: int = -1, person: String = "") -> void:
+	if what == RaidBoardHands.POST and person == "":
+		what = ""
+	marks.hands.hold(what, from, person)
 	for c: RaidBoardCard in cards.values():
-		c.set_pressed_no_signal(c.kind == kind)
+		c.set_pressed_no_signal(c.kind == what)
 		c.queue_redraw()
-	if kind == "":
-		marks.carried = Vector2.INF
-		marks.point_at(-1)
+	if crew != null and not _frame.is_empty():
+		crew.show_frame(model, _frame, person)
+	marks.carried = Vector2.INF
+	marks.point_at(RaidBoardHands.NOTHING)
 
 
-## The held sticker is carried to screen pixel `p`: a yellow circle where it may go, a red slash where it may not.
+## The pointer is on screen pixel `p`, with what is in hand: a yellow circle where a click does something, a red slash where it may not go.
 func carry(p: Vector2) -> void:
-	marks.carried = p
-	var slot := marks.slot_at(p)
-	marks.point_at(slot, -1 if slot >= 0 else marks.corner_at(p))
+	marks.carried = p if marks.hands.held != "" else Vector2.INF
+	marks.point_at(marks.hands.aim(p))
+
+
+## A click on screen pixel `p`: false when there is nothing to do there.
+func press(p: Vector2) -> bool:
+	var hands := marks.hands
+	var at := hands.aim(p)
+	if hands.held == RaidBoardHands.DRIVE and at["what"] == "street" and int(at["id"]) == hands.from:
+		_hold("")  # back where it stood
+		return true
+	var move := hands.move(at)
+	if move.is_empty():
+		return false
+	if move["do"] == "lift":
+		_hold(RaidBoardHands.DRIVE, int(move["street"]))
+		carry(p)
+	else:
+		played.emit(move)
+	return true
 
 
 func _gui_input(e: InputEvent) -> void:
-	if e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-		look_closer((e as InputEventMouseButton).position, (e as InputEventMouseButton).button_index == MOUSE_BUTTON_WHEEL_UP)
-		return
-	if marks.held == "":
-		return
-	if e is InputEventMouseMotion:
-		carry((e as InputEventMouseMotion).position)
-	elif e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
-		var n := marks.slot_at((e as InputEventMouseButton).position)
-		if n >= 0:
-			trap_placed.emit(marks.held, n)
-
-
-## The crew at the lower left: who holds which site (the beacons say it on the map; this says it for sites off it).
-func _draw_crew() -> void:
 	if model == null:
 		return
-	var crew: Array = model.data["crew"]
-	var y := size.y - EDGE - CREW_ROW * crew.size()
-	var font := Palette.display()
-	for q: Dictionary in crew:
-		var kind := ""
-		var here := false
-		for s: Dictionary in model.data["sites"]:
-			if (s["who"] as Array).has(q["sign"]):
-				kind = s["kind"]
-				for g: Dictionary in model.data["targets"]:
-					here = here or g["name"] == s["name"]
-		var c := look.border if here else Palette.TEXT_MID
-		var at := Vector2(EDGE + CREW_R, y + CREW_ROW * 0.5)
-		_hud.draw_circle(at, CREW_R, Palette.NET_BG_OUTER, true, -1.0, true)
-		_hud.draw_arc(at, CREW_R, 0, TAU, 28, c, 2.0, true)
-		if kind != "":
-			RaidBoardGlyphs.site(_hud, kind, at, CREW_R * 0.55, c)
-		var p := at + Vector2(CREW_R * 1.6, CREW_R * 0.5)
-		_hud.draw_string_outline(font, p, q["sign"], HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.font_px(UiTheme.LABEL), 5, Palette.VINYL_EXTRUDE)
-		_hud.draw_string(font, p, q["sign"], HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.font_px(UiTheme.LABEL), c)
-		y += CREW_ROW
+	if e is InputEventMouseMotion:
+		if _drag != Vector2.INF:
+			drag((e as InputEventMouseMotion).position - _drag)
+			_drag = (e as InputEventMouseMotion).position
+		else:
+			carry((e as InputEventMouseMotion).position)
+		return
+	var b := e as InputEventMouseButton
+	if b == null:
+		return
+	if b.button_index == MOUSE_BUTTON_LEFT:
+		if not b.pressed:
+			_drag = Vector2.INF
+		elif not press(b.position) and marks.hands.held == "":
+			_drag = b.position
+	elif b.pressed and b.button_index == MOUSE_BUTTON_RIGHT:
+		_hold("")
+	elif b.pressed and b.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		look_closer(b.position, b.button_index == MOUSE_BUTTON_WHEEL_UP)

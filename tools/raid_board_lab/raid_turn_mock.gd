@@ -76,7 +76,7 @@ func _go(to: Vector2, seconds: float) -> void:
 	tw.tween_method(func(p: Vector2) -> void:
 		_at = p
 		_pointer.queue_redraw()
-		if _view.marks.held != "":
+		if _view.marks.hands.held != "":
 			_view.carry(p), _at, to, seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await tw.finished
 

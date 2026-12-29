@@ -49,23 +49,23 @@ M a few sessions, L a milestone.
 | L3 | Evidence as a burning bar with the health marks | P1 | S | **Built** |
 | L4 | Your ground, DMZ and corp ground on the city | P1 | S | **Built** |
 | L5 | Trap effects that change the city (lights out, fire light, foam) | P1 | S | **Built**; sound and hit moments missing |
-| L6 | Placing roadblocks, springing traps and features by hand, undo, moving a roadblock | P1 | M | Only setting a trap on a corner is wired |
-| L7 | Crew posts before the raid; "who stays behind" | P1 | M | Missing |
-| L8 | Why a move is refused, without words (A-129 badges) | P1 | S | Missing |
-| L9 | Lasting works: steel gate, rubble, gridlock, one-way | P2 | S | Missing |
-| L10 | After the raid: verdict, keep a play, pick an upgrade | P2 | M | Missing |
-| L11 | How the 12 combos are taught and announced | P2 | M | Circle and word only |
-| L12 | Zoom and pan; the last raid is dense | P2 | S | Missing |
-| L13 | Beacons for GUNNER, SAPPER, HACKER, FIXER | P2 | S | Old classes' art stands in |
+| L6 | Placing roadblocks, springing traps and features by hand, undo, moving a roadblock | P1 | M | **Built**: every move through one signal |
+| L7 | Crew posts before the raid; "who stays behind" | P1 | M | **Built**: posts, STAY BEHIND at the site |
+| L8 | Why a move is refused, without words (A-129 badges) | P1 | S | **Built**: nine small signs |
+| L9 | Lasting works: steel gate, rubble, gridlock, one-way | P2 | S | **Built**: in the city and flat |
+| L10 | After the raid: verdict, keep a play, pick an upgrade | P2 | M | Report and keeping a play **built**; picking an upgrade missing |
+| L11 | How the 12 combos are taught and announced | P2 | M | Circle and word only; needs a ruling on how to teach |
+| L12 | Zoom and pan; the last raid is dense | P2 | S | **Built**: three steps, pull, stays over the raid |
+| L13 | Beacons for GUNNER, SAPPER, HACKER, FIXER | P2 | S | **First version built**; art to judge |
 
 ### Cohesion
 | # | Gap | P | Size |
 | --- | --- | --- | --- |
 | C1 | **Two cities.** The browser's streets are real courses (1,744 corners, 22,497 buildings); main has planner city A2 on a 121 m lot grid. The raid's rules need the first. | P1 | L |
-| C2 | The cut from the map's iso camera to the raid's top-down one | P1 | S |
-| C3 | The city's cel buildings, ink and light on the raid's city (now plain blocks) | P2 | M |
+| C2 | The cut from the map's iso camera to the raid's top-down one (raid half **built**; the map half waits for C1) | P1 | S |
+| C3 | The city's cel buildings, ink and light on the raid's city (**built** on the board) | P2 | M |
 | C4 | One set of marks for map, raid and netrun: site icons, crew, ownership | P2 | M |
-| C5 | Transitions: map to raid, raid to report | P2 | M |
+| C5 | Transitions: map to raid (half built, see C2), raid to report (**built**) | P2 | M |
 | C6 | HQ hub "The Den" (A-165), elite reward "Holo Fan" | P3 | M |
 
 ### Rules and integration
@@ -116,15 +116,15 @@ in the game opens it yet, and it shares almost no files with other work, so it c
 - **Few words.** Unit kind is a shape, held units carry one bead per step left, the column is a list of marks on an
   intercepted order. No forecasts.
 
-Run: `godot --path . res://tools/raid_board_lab/raid_board_lab.tscn` (1 2 3 raid, arrows step, Space plays, C camera).
+Run: `godot --path . res://tools/raid_board_lab/raid_board_lab.tscn` (1 to 6 raid, arrows step, Space plays, C camera).
 
 | | |
 | --- | --- |
 | ![Browser raid](stills/browser_raid_J2_12.jpg) The browser raid | ![Board, top-down](stills/board_middle_topdown.jpg) The board, top-down (B2) |
 | ![Board, iso](stills/board_middle_iso.jpg) The same moment, iso | ![Last raid](stills/board_last_topdown.jpg) The last raid |
 
-My own faults with it so far: buildings are plain blocks beside the city's cel art; units crowd at busy corners; the
-last raid needs zoom; roadblocks and traps on short streets overlap. Speed on a real graphics card is not measured.
+My own faults with it so far: units crowd at busy corners; the
+last raid is dense until you zoom; roadblocks and traps on short streets overlap. Speed on a real graphics card is not measured.
 
 ## 5. Designer rulings (2026-12-29)
 

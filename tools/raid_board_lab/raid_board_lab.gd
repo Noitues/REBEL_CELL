@@ -1,11 +1,11 @@
 extends Control
 ## Lab for the slow-burn raid's new look: plays the recorded raids of the browser build on the Godot raid board.
 ##   godot --path . res://tools/raid_board_lab/raid_board_lab.tscn
-## Keys: 1 2 3 raid, Left / Right one frame, Space plays, C the other camera.
+## Keys: 1 to 6 raid, Left / Right one frame, Space plays, C the other camera.
 ## Captures: python tools/run_windowed.py --log <f> -- --resolution 1920x1080 res://tools/raid_board_lab/raid_board_lab.tscn -- --out=<dir> [--shots=first:7,middle:34]
 
 const DIR := "res://tools/raid_board_lab/fixtures/"
-const RAIDS := ["first", "middle", "last"]
+const RAIDS := ["first", "middle", "last", "hand", "works", "stay"]
 const ISO := Vector2(135, 40)
 const SHOTS := "first:0,first:7,first:14,first:34,middle:34,middle:44,last:4,last:44"
 const SETTLE := 20
@@ -97,7 +97,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		KEY_C:
 			_iso = not _iso
 			_open()
-		KEY_1, KEY_2, KEY_3:
+		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
 			_raid = (e as InputEventKey).keycode - KEY_1
 			_frame = 0
 			_open()

@@ -10384,5 +10384,23 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The end is what they find, not whether they come: the site is lost either way. Found something: the site breaks into digits, their red cross is on it, their
   report comes stamped SEIZED. All burned: the last pages go while they run in, our yellow ring says we come back for the site (its blocks stay contested), the same
   report has our ALL BURNED sticker on it. `RaidBoardReport`; frames gained `way_in` and a fuller `result`. No camera move at the end.
-- Open question for the designer: rules J2.12 also take out a bike in FOAM (WIPEOUT), a ramming truck in CAR FIRE (BACKFIRE) and a scout caught cutting a trap
+- ~~Open question for the designer~~ (ruled the same day, see "The raid by hand"): rules J2.12 also take out a bike in FOAM (WIPEOUT), a ramming truck in CAR FIRE (BACKFIRE) and a scout caught cutting a trap
   (BUSY HANDS); a hijacked truck ends as a roadblock and does not break. The board follows the rules until that is ruled. STAY BEHIND has no look yet.
+
+## 2026-12-29 - The raid by hand, its end at the site, and what stays
+- Designer: the browser's rules decide who goes out (container, WIPEOUT, BACKFIRE, BUSY HANDS). The camera goes to the site when a raid ends (replaces "No
+  camera move at the end"). Build as many gap items as can be done without the unpushed branches.
+- End: the camera goes in with their last step (after the rush when all was burned); the site stands right of the middle so the choice and the report have the left.
+- STAY BEHIND: stickers GET OUT and STAY beside the site. Pointing at STAY sets the sheets it would burn alight and strikes the person out in red: the board's
+  rule for a cost the player chooses, not a forecast (A-164). Who is lost breaks into digits.
+- By hand: `RaidBoardView.played(move)` is the one signal for all moves (replaces `trap_placed`); `RaidBoardHands` turns the pointer into a move by the frame's own
+  lists. A click on a new piece takes it back; a click on a roadblock while they walk picks it up; a trap or feature that would catch somebody beats, and
+  rings whom it would catch. Right click empties the hand.
+- Refusals: red slash plus one small sign of nine (too close, taken, closed, too far, seals the map, corp ground, DMZ full, the site, used). The exporter maps the
+  browser's sentences to them; the rules core should return the codes.
+- Lasting works are things in the city (`RaidBoardWorks`: STEEL GATE with leaves that slide, wall, rubble, one way arrows, gridlock) and flat marks from afar.
+- Keep a play (L10): after the report each play on offer is a sticker where its work would go; pointing at it shows the work. Picking an upgrade is not built.
+- Crew posts: the crew list lights who has no post; sites off the map wait at its edge while the crew is sent.
+- Beacons for GUNNER, SAPPER, HACKER, FIXER: first version, the approved cones with the sign the crew list uses (`bake_crew_beacons.py`). Art to judge.
+- Camera: three steps of the wheel towards the pointer, pulling the map with an empty hand, and a way in from the city map's view (`open(..., arrive)`; C2, raid half).
+- Open question for the designer: how the combos are taught (L11). Only the pencil loop and, for combos with a name, the sticker exist.

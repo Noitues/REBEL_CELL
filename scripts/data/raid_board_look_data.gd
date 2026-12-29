@@ -105,6 +105,13 @@ const ZONES := 3
 ## A roadblock as a barricade (metres high), the seconds between two hits of a ram, how many pieces it bursts into.
 @export var wall_high: float = 52.0
 @export var stone: Color = Color("#7d8296")
+## A STEEL GATE of ours: how high (metres), its metal.
+## The way in from the city map: from where its camera looks (yaw, pitch), how much wider it starts, seconds.
+@export var arrive_from: Vector2 = Vector2(135, 40)
+@export var arrive_wide: float = 1.5
+@export var arrive_seconds: float = 1.3
+@export var gate_high: float = 60.0
+@export var steel: Color = Color("#a9b4cc")
 @export var ram_seconds: float = 0.7
 @export var chunks: int = 14
 ## A container that is dropped on a street: its size (metres: along, up, across), its paint, how high it starts, how long it falls, and
@@ -119,14 +126,18 @@ const ZONES := 3
 @export var rush_seconds: float = 2.2
 @export var report_seconds: float = 1.1
 ## The camera goes in for the first trap of a turn and for combos: how long it takes, how long it stays, how much city
-## (metres) it keeps round the event. A closer look by hand shows `look_wide` metres.
+## (metres) it keeps round the event.
 @export var zoom_seconds: float = 0.55
 @export var close_seconds: float = 2.6
 @export var close_grow: Vector2 = Vector2(110, 130)
 @export var close_least: Vector2 = Vector2(620, 420)
 ## Units farther from the trap than this many times `close_least` stay out of its close look.
 @export var close_reach: float = 1.5
-@export var look_wide: float = 700.0
+## How wide (metres) what the player looks at is, a step of the wheel each.
+@export var look_steps: PackedFloat32Array = [1100.0, 620.0, 340.0]
+## At the site when a raid ends there: how wide the view is (metres), and where across it the site stands (0 to 1), beside the report.
+@export var door_wide: float = 620.0
+@export var door_at: float = 0.72
 ## How much closer than the whole raid the camera is when symbols begin to grow into models, and when they are.
 @export var near_zoom: Vector2 = Vector2(1.35, 2.1)
 ## Seconds a sticker takes to slap down, and to peel off when it is sprung.
@@ -154,8 +165,8 @@ const ZONES := 3
 ## A fire lights the walls this many times as far as it burns.
 @export var fire_light: float = 2.2
 @export var fire_strength: float = 0.55
-## The crew's classes on the board -> the class whose beacon art stands for it until its own is drawn.
-@export var beacon_of: Dictionary[StringName, StringName] = {&"GUNNER": &"breaker", &"SAPPER": &"wrecker", &"HACKER": &"ghost", &"FIXER": &"rigger"}
+## The crew's classes on the board -> their beacon art (tools/art_pipeline/raid/bake_crew_beacons.py).
+@export var beacon_of: Dictionary[StringName, StringName] = {&"GUNNER": &"gunner", &"SAPPER": &"sapper", &"HACKER": &"hacker", &"FIXER": &"fixer"}
 ## The corporation whose papers and hue the raid wears until the campaign says which one raids.
 @export var corporation: StringName = &"solace"
 

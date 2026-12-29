@@ -5,7 +5,7 @@ extends Control
 ## A state, never a forecast (A-164).
 
 const HEIGHT := 20.0
-const NUMBER_ROOM := 48.0
+const NUMBER_ROOM := 66.0
 const HEART := 7.0
 const EMBER := 6.0
 ## A burned page drops off the bar: how far (px), how large, for how long.
@@ -22,6 +22,7 @@ var _shown := -1.0
 var _t := 0.0
 var _pace := 0.0  # sheets a second, 0 = by how many are due
 var _due := 0.0
+var _alight := 0  # so many more sheets would burn now
 var _pages: Array[Vector2] = []  # burning pages: where each left the bar (x), its age (y)
 
 
@@ -42,6 +43,12 @@ func show_evidence(left: int, all: int, marks: Array, seconds: float = 0.0) -> v
 	_marks = marks
 	if _shown < 0.0 or Settings.reduce_motion:
 		_shown = left
+	queue_redraw()
+
+
+## Sets the next `n` sheets alight: what the choice the player points at would burn.
+func set_alight(n: int) -> void:
+	_alight = n
 	queue_redraw()
 
 
@@ -73,6 +80,8 @@ func _draw() -> void:
 			continue
 		var from := maxf(l, x)
 		draw_rect(Rect2(from, 0, l + step - from - 1.0, HEIGHT), Palette.PAPER_ALT if i % 2 == 0 else Palette.PAPER)
+		if i < _all - _left + _alight:
+			draw_rect(Rect2(from, 0, l + step - from - 1.0, HEIGHT), Palette.HEAT_FLAGGED if i % 2 == 0 else Palette.RESIST_GOLD)
 		if step > 6.0:
 			for q in 3:
 				draw_line(Vector2(from + 1.5, 5 + q * 5), Vector2(l + step - 2.5, 5 + q * 5), Color(Palette.INK, 0.35), 1.0)

@@ -90,6 +90,19 @@ func lost(f: Dictionary) -> Array[int]:
 	return out
 
 
+## Who is posted at site `i` of the raid's `sites` in frame `f` ("" = nobody).
+static func who_at(f: Dictionary, i: int) -> String:
+	for q: Array in f["posts"]:
+		if int(q[1]) == i:
+			return q[0]
+	return ""
+
+
+## The place (metres) of the target `i`.
+func target_at(i: int) -> Vector2:
+	return corners[int(data["targets"][i]["corner"])]
+
+
 ## The middle of raid street `i` and the direction it runs there.
 func middle(i: int) -> Array[Vector2]:
 	var line := course(i)

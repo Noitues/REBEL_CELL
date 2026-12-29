@@ -68,12 +68,12 @@ func test_a_trap_in_hand_goes_to_the_slot_under_the_pointer() -> void:
 	click.pressed = true
 	click.position = view.stage.pixel(view.model.corners[slot])
 	view._gui_input(click)
-	assert_signal_not_emitted(view, "trap_placed", "nothing in hand yet")
+	assert_signal_not_emitted(view, "played", "nothing in hand yet")
 	var card: RaidBoardCard = view.cards["FIRE"]
 	card.button_pressed = true
 	card.pressed.emit()
 	view._gui_input(click)
-	assert_signal_emitted_with_parameters(view, "trap_placed", ["FIRE", slot])
+	assert_signal_emitted_with_parameters(view, "played", [{"do": "trap", "kind": "FIRE", "corner": slot}])
 	view.go.pressed.emit()
 	assert_signal_emitted(view, "go_pressed")
 
@@ -200,7 +200,7 @@ func test_a_container_stays_in_its_street_and_a_rammed_wall_does_not_cost_the_tr
 func test_a_raid_ends_with_their_report() -> void:
 	for raid: String in ["found", "burned"]:
 		var view := _open(raid)
-		var last := view.model.frames.size() - 1
+		var last := _frame_with(view.model, func(f: Dictionary) -> bool: return f["phase"] == "done")
 		view.show_frame(last)
 		assert_null(view.report.paper, "first they get there")
 		view.marks._process(view.look.rush_seconds)
@@ -226,11 +226,161 @@ func test_the_pencil_goes_round_a_model() -> void:
 
 
 func test_a_held_trap_shows_where_it_may_not_go() -> void:
-	var view := _open("turn")
-	var f: Dictionary = view.model.frames[0]
-	view.marks.held = "FOAM"
+	var view := _open("hand")
+	view.show_frame(_frame_with(view.model, func(f: Dictionary) -> bool: return f["phase"] == "plan"), true)
+	var f := view.marks.frame()
+	view._hold("FOAM")
 	view.carry(view.stage.pixel(view.model.corners[int(f["slots"][0])]))
-	assert_eq([view.marks.hot, view.marks.bad], [int(f["slots"][0]), -1])
+	assert_eq([view.marks.pointed["id"], view.marks.pointed["ok"]], [int(f["slots"][0]), true])
 	var entry := int(view.model.data["entry"])
 	view.carry(view.stage.pixel(view.model.corners[entry]))
-	assert_eq([view.marks.hot, view.marks.bad], [-1, entry], "a unit stands there")
+	assert_eq([view.marks.pointed["id"], view.marks.pointed["ok"], view.marks.pointed["why"]], [entry, false, "near"], "a unit stands there")
+
+
+func _click(view: RaidBoardView, at: Vector2) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = down
+		e.position = view.stage.pixel(at)
+		view._gui_input(e)
+
+
+func test_every_move_of_a_turn_is_made_by_hand() -> void:
+	var view := _open("hand")
+	var m := view.model
+	var done: Array[Dictionary] = []
+	view.played.connect(func(q: Dictionary) -> void: done.append(q))
+	var sign := String(m.frames[1]["posts"][0][0])
+	assert_false(view.go.visible, "first everybody has a post")
+	(view.crew.rows[sign] as Button).pressed.emit()
+	_click(view, view.stage.city_point(view.marks.site_pixel(int(m.frames[1]["posts"][0][1]))))
+	assert_eq(done.pop_back(), {"do": "post", "sign": sign, "site": int(m.frames[1]["posts"][0][1])})
+	var i := _frame_with(m, func(f: Dictionary) -> bool: return f["did"] == "roadblock")
+	view.show_frame(i - 1, true)
+	assert_true(view.go.visible)
+	var street := int(m.frames[i]["roadblocks"][0])
+	(view.cards["WALL"] as RaidBoardCard).pressed.emit()
+	view._hold(RaidBoardHands.WALL)
+	_click(view, m.middle(street)[0])
+	assert_eq(done.pop_back(), {"do": "wall", "street": street})
+	view.show_frame(i, true)
+	_click(view, m.middle(street)[0])
+	assert_eq(done.pop_back(), {"do": "take_back", "street": street}, "a new one comes back into the hand")
+	i = _frame_with(m, func(f: Dictionary) -> bool: return f["did"] == "moved")
+	view.show_frame(i - 1, true)
+	var from := int(m.frames[i - 1]["moves"][0][0])
+	_click(view, m.middle(from)[0])
+	assert_eq(view.marks.hands.held, RaidBoardHands.DRIVE, "it is picked up first")
+	var to := int((m.frames[i]["roadblocks"] as Array).filter(func(e: float) -> bool: return not (m.frames[i - 1]["roadblocks"] as Array).has(e))[0])
+	_click(view, m.middle(to)[0])
+	assert_eq(done.pop_back(), {"do": "drive", "from": from, "to": to})
+	i = _frame_with(m, func(f: Dictionary) -> bool: return f["did"] == "trap_sprung")
+	view.show_frame(i - 1, true)
+	var n := RaidBoardView.sprung_corner(m.frames[i - 1], m.frames[i])
+	view.carry(view.stage.pixel(m.corners[n]))
+	assert_false((view.marks.pointed["us"] as Array).is_empty(), "it shows whom it would catch")
+	_click(view, m.corners[n])
+	assert_eq(done.pop_back(), {"do": "spring", "trap": n})
+
+
+func test_every_post_can_be_reached_while_the_crew_is_sent() -> void:
+	var view := _open("hand")
+	view._hold(RaidBoardHands.POST, -1, "ONYX")
+	for q: Dictionary in view.model.data["places"]:
+		var at := view.marks.site_pixel(int(q["site"]))
+		assert_true(Rect2(Vector2.ZERO, SCREEN).has_point(at), "on the screen")
+		assert_eq(view.marks.hands.aim(at)["id"], int(q["site"]), "and its own")
+
+
+func test_every_refusal_of_a_raid_has_its_sign() -> void:
+	var seen := {}
+	for raid: String in ["hand", "works"]:
+		for f: Dictionary in RaidBoardModel.read(DIR + "raid_%s.json" % raid, _city).frames:
+			for code: String in (f["no_streets"] as Dictionary).values() + (f["no_corners"] as Dictionary).values():
+				seen[code] = true
+	for code: String in seen:
+		assert_true(code in ["near", "taken", "closed", "corp", "full", "site", "seal", "far", "used"], code)
+	assert_true(seen.has("near") and seen.has("corp") and seen.has("seal"), str(seen.keys()))
+
+
+func test_who_holds_the_site_is_asked_at_the_door() -> void:
+	var view := _open("stay")
+	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return f["phase"] == "stay")
+	view.show_frame(i, true)
+	assert_not_null(view.choice.stay)
+	assert_false(view.go.visible)
+	assert_eq(view.stage.near(), 1.0, "the camera is at the site")
+	watch_signals(view)
+	view.choice.stay.mouse_entered.emit()
+	assert_eq(view.marks.struck, "DRIFT", "staying costs the one who stays")
+	view.choice.stay.mouse_exited.emit()
+	assert_eq(view.marks.struck, "")
+	view.choice.stay.pressed.emit()
+	assert_signal_emitted_with_parameters(view, "played", [{"do": "stay", "yes": true}])
+	view.show_frame(i + 1, true)
+	assert_null(view.choice.stay)
+	assert_not_null(view.report.paper)
+	var door := view.stage.pixel(view.model.target_at(0))
+	assert_gt(door.x, view.report.paper.get_global_rect().end.x, "the report is beside the site")
+	view.show_frame(0, true)
+	assert_eq(view.stage.zoom(), 1.0, "and back at the whole raid")
+
+
+func test_a_play_of_the_raid_is_kept_on_the_map() -> void:
+	var view := _open("stay")
+	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return f["phase"] == "keep")
+	view.show_frame(i, true)
+	assert_null(view.report.paper, "the report has been read")
+	assert_eq(view.go.text, "KEEP NONE")
+	watch_signals(view)
+	for n in (view.model.frames[i]["keep"] as Array).size():
+		view.press(view.marks.play_pixel(n))
+		assert_signal_emitted_with_parameters(view, "played", [{"do": "keep", "play": n}])
+	var before := view.stage.works.get_child_count()
+	view.show_frame(i + 1, true)
+	assert_gt(view.stage.works.get_child_count(), before, "and stands in the city")
+
+
+func test_the_raid_is_entered_from_the_map() -> void:
+	var view := RaidBoardView.new()
+	add_child_autofree(view)
+	view.size = SCREEN
+	view.open(RaidBoardModel.read(DIR + "raid_first.json", _city), 0, true)
+	assert_eq(view.stage.camera.yaw_deg, view.look.arrive_from.x)
+	assert_eq(view.marks.modulate.a, 0.0, "first the city")
+	view._process(view.look.arrive_seconds)
+	assert_almost_eq(view.stage.camera.yaw_deg, view.look.yaw_deg, 0.01)
+	assert_eq(view.stage.zoom(), 1.0)
+	assert_eq(view.marks.modulate.a, 1.0)
+
+
+func test_lasting_works_stand_in_the_city() -> void:
+	var view := _open("works")
+	var w: Dictionary = view.model.data["works"]
+	for kind: String in ["steel", "dead", "rubble", "oneway", "grid"]:
+		assert_false((w[kind] as Array).is_empty(), kind)
+	var e := int(w["steel"][0][0])
+	assert_true(view.stage.works.is_gate(e))
+	assert_null(view.stage.props.get_node_or_null("Wall%d" % e), "a gate is no roadblock")
+	watch_signals(view)
+	_click(view, view.model.middle(e)[0])
+	assert_signal_emitted_with_parameters(view, "played", [{"do": "gate", "street": e}])
+
+
+func test_the_map_is_zoomed_in_steps_and_pulled_along() -> void:
+	var view := _open("last")
+	var on := view.stage.pixel(view.model.corners[5])
+	var before := 1.0
+	for i in view.look.look_steps.size():
+		view.look_closer(on, true)
+		view._process(view.look.zoom_seconds)
+		assert_gt(view.stage.zoom(), before)
+		before = view.stage.zoom()
+	var at := view.stage.city_point(Vector2(640, 360))
+	view.drag(Vector2(-50, 0))
+	assert_almost_eq(view.stage.city_point(Vector2(590, 360)), at, Vector2.ONE, "the ground stays under the pointer")
+	for i in view.look.look_steps.size():
+		view.look_closer(on, false)
+		view._process(view.look.zoom_seconds)
+	assert_eq(view.stage.zoom(), 1.0)

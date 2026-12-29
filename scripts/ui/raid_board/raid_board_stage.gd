@@ -21,6 +21,7 @@ var model: RaidBoardModel
 ## What the raid does to the city: foam and flames; the objects of the other traps; the units as models.
 var effects: RaidBoardEffects
 var props: RaidBoardProps
+var works: RaidBoardWorks
 var figures: RaidBoardFigures
 var bits: RaidBoardBits
 var _view := SubViewport.new()
@@ -67,6 +68,8 @@ func _init(p_look: RaidBoardLookData) -> void:
 	_view.add_child(effects)
 	props = RaidBoardProps.new(look)
 	_view.add_child(props)
+	works = RaidBoardWorks.new(look, props)
+	_view.add_child(works)
 	figures = RaidBoardFigures.new(look)
 	bits = RaidBoardBits.new(look)
 	figures.bits = bits
@@ -110,6 +113,7 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2) -> void:
 	_all(&"focus_box", Vector4(box[0], box[1], box[2], box[3]) * look.metre)
 	effects.open(model)
 	props.open(model)
+	works.open(model)
 	figures.clear()
 	bits.clear()
 	set_light({})
@@ -153,6 +157,23 @@ func _aim() -> void:
 	figures.facing = _eye.basis
 
 
+## The city point in the middle of the room no panel covers, and how wide (metres) that room is now.
+func room_centre() -> Vector2:
+	return city_point(_room(camera.viewport).get_center())
+
+
+func room_wide() -> float:
+	return _room(camera.viewport).size.x / px(1.0)
+
+
+## The city's rectangle `wide` metres across that has city point `at` on `to` of the room (0 to 1 across it).
+func area_with(at: Vector2, wide: float, to: float) -> Rect2:
+	var room := _room(camera.viewport)
+	var right := (city_point(Vector2(1, 0)) - city_point(Vector2.ZERO)).normalized()
+	var box := Vector2(wide, wide * room.size.y / room.size.x)
+	return Rect2(at - right * wide * (to - 0.5) - box * 0.5, box)
+
+
 ## The camera `share` of the way (0 to 1) from the whole raid to the city's rectangle `area` (metres) filling the screen.
 func push(area: Rect2, share: float) -> void:
 	var room := _room(camera.viewport)
@@ -167,6 +188,16 @@ func push(area: Rect2, share: float) -> void:
 	var there := camera.target + camera.unproject(pixel(area.get_center())) - camera.unproject(room.get_center())
 	camera.ortho = _home_ortho * pow(closest, share)
 	camera.target = _home.lerp(there, (1.0 - camera.ortho / _home_ortho) / maxf(0.001, 1.0 - closest))
+	_aim()
+
+
+## The way in from the city map: `share` 0 looks as the map's camera does, wider; 1 is the whole raid from above.
+func arrive(share: float) -> void:
+	var s := smoothstep(0.0, 1.0, share)
+	camera.yaw_deg = lerp_angle(deg_to_rad(look.arrive_from.x), deg_to_rad(look.yaw_deg), s) * 180.0 / PI
+	camera.pitch_deg = lerpf(look.arrive_from.y, look.pitch_deg, s)
+	camera.ortho = _home_ortho * lerpf(look.arrive_wide, 1.0, s)
+	camera.target = _home
 	_aim()
 
 
@@ -187,6 +218,7 @@ func quiet(at: Vector2, reach: float) -> void:
 
 
 func _process(delta: float) -> void:
+	works.advance(delta)
 	if _hush_left <= 0.0 and _hush.w <= 0.0:
 		return
 	_hush_left -= delta

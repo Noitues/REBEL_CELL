@@ -177,6 +177,107 @@ static func barrier(ci: CanvasItem, at: Vector2, dir: Vector2, length: float, co
 		ci.draw_colored_polygon(PackedVector2Array([q - t, q + a * 0.25 - t, q + a * 0.45 + t, q + a * 0.2 + t]), Palette.VINYL_INK)
 
 
+## A lasting work as a square sticker: a gate, a wall, stones, one way, cars.
+static func work(ci: CanvasItem, kind: String, at: Vector2, r: float, color: Color) -> void:
+	var box := Rect2(at - Vector2(r, r), Vector2(r, r) * 2.0)
+	ci.draw_rect(Rect2(box.position + Vector2(0, r * 0.2), box.size).grow(r * 0.16), Palette.VINYL_EXTRUDE)
+	ci.draw_rect(box.grow(r * 0.16), Palette.STICKER_DIE_CUT)
+	ci.draw_rect(box, color)
+	var ink := Palette.VINYL_INK
+	var w := r * 0.2
+	match kind:
+		"STEEL":
+			for x: float in [-0.6, -0.2, 0.2, 0.6]:
+				ci.draw_line(at + Vector2(x, -0.6) * r, at + Vector2(x, 0.65) * r, ink, w)
+			ci.draw_line(at + Vector2(-0.75, -0.6) * r, at + Vector2(0.75, -0.6) * r, ink, w)
+			ci.draw_line(at + Vector2(-0.75, 0.1) * r, at + Vector2(0.75, 0.1) * r, ink, w)
+		"DEAD":
+			for row in 3:
+				for i in 2:
+					ci.draw_rect(Rect2(at + Vector2(-0.72 + i * 0.76 + (0.0 if row % 2 == 0 else -0.14 + 0.14 * i), -0.6 + row * 0.44) * r, Vector2(0.64, 0.32) * r), ink)
+		"RUBBLE":
+			for c: Vector3 in [Vector3(-0.42, 0.35, 0.34), Vector3(0.36, 0.32, 0.4), Vector3(-0.02, -0.3, 0.36)]:
+				var m := at + Vector2(c.x, c.y) * r
+				ci.draw_colored_polygon(PackedVector2Array([m + Vector2(-c.z, c.z * 0.7) * r, m + Vector2(-c.z * 0.5, -c.z) * r, m + Vector2(c.z * 0.7, -c.z * 0.7) * r, m + Vector2(c.z, c.z * 0.7) * r]), ink)
+		"ONEWAY":
+			ci.draw_line(at + Vector2(-0.7, 0) * r, at + Vector2(0.3, 0) * r, ink, w * 1.6)
+			ci.draw_colored_polygon(PackedVector2Array([at + Vector2(0.15, -0.5) * r, at + Vector2(0.78, 0) * r, at + Vector2(0.15, 0.5) * r]), ink)
+		_:
+			for c: Vector2 in [Vector2(-0.38, -0.42), Vector2(0.4, -0.2), Vector2(-0.3, 0.2), Vector2(0.34, 0.5)]:
+				ci.draw_rect(Rect2(at + (c - Vector2(0.32, 0.16)) * r, Vector2(0.64, 0.32) * r), ink)
+
+
+## What someone of the crew is: GUNNER a sight, SAPPER a hammer, HACKER a prompt, FIXER a spanner.
+static func crew(ci: CanvasItem, cls: StringName, at: Vector2, r: float, color: Color) -> void:
+	var w := maxf(2.0, r * 0.2)
+	for line in crew_lines(cls):
+		var on := PackedVector2Array()
+		for p in line:
+			on.append(at + p * r)
+		ci.draw_polyline(on, color, w, true)
+
+
+## The same as lines, 1 in radius, y down.
+static func crew_lines(cls: StringName) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	match cls:
+		&"GUNNER":
+			var ring := PackedVector2Array()
+			for i in 25:
+				ring.append(Vector2.RIGHT.rotated(TAU * i / 24.0) * 0.62)
+			out.append(ring)
+			for i in 4:
+				var d := Vector2.RIGHT.rotated(PI * 0.5 * i)
+				out.append(PackedVector2Array([d * 0.3, d]))
+		&"SAPPER":
+			out.append(PackedVector2Array([Vector2(-0.75, -0.8), Vector2(0.55, -0.8), Vector2(0.95, -0.45), Vector2(0.55, -0.28), Vector2(-0.75, -0.28), Vector2(-0.75, -0.8)]))
+			out.append(PackedVector2Array([Vector2(-0.16, -0.28), Vector2(-0.16, 0.95), Vector2(0.16, 0.95), Vector2(0.16, -0.28)]))
+		&"HACKER":
+			out.append(PackedVector2Array([Vector2(-0.8, -0.65), Vector2(-0.05, 0.0), Vector2(-0.8, 0.65)]))
+			out.append(PackedVector2Array([Vector2(0.15, 0.65), Vector2(0.9, 0.65)]))
+		_:
+			var jaw := PackedVector2Array()
+			for i in 17:
+				jaw.append(Vector2(0.0, -0.45) + Vector2.UP.rotated(0.55 + (TAU - 1.1) * i / 16.0) * 0.5)
+			jaw.insert(0, Vector2(0.16, -0.5))
+			jaw.append(Vector2(-0.16, -0.5))
+			out.append(jaw)
+			out.append(PackedVector2Array([Vector2(-0.14, 0.05), Vector2(-0.14, 0.95), Vector2(0.14, 0.95), Vector2(0.14, 0.05)]))
+	return out
+
+
+## Why a piece may not go there, as a small sign (A-129): near = one of them is too close, taken, closed, far, seal = no way left,
+## corp = their ground, full = no more in the DMZ, site, used.
+static func why(ci: CanvasItem, code: String, at: Vector2, r: float, look: RaidBoardLookData) -> void:
+	ci.draw_circle(at + Vector2(0, 3), r, Palette.VINYL_EXTRUDE, true, -1.0, true)
+	ci.draw_circle(at, r, Palette.STICKER_DIE_CUT, true, -1.0, true)
+	ci.draw_circle(at, r * 0.86, Palette.NET_BG_OUTER, true, -1.0, true)
+	var w := r * 0.16
+	match code:
+		"near":
+			unit(ci, "TROOPER", at, r * 0.42, look.enemy)
+		"corp":
+			for x: float in [-0.42, 0.0, 0.42]:
+				var h := 0.95 if x == 0.0 else 0.6
+				ci.draw_rect(Rect2(at + Vector2(x - 0.18, 0.5 - h) * r, Vector2(0.36, h) * r), look.building[0].lightened(0.45))
+		"full":
+			for i in 3:
+				var x := (i - 1) * 0.42
+				ci.draw_line(at + Vector2(x - 0.2, 0.45) * r, at + Vector2(x + 0.2, -0.45) * r, look.border_dmz, w * 1.4, true)
+		"seal":
+			ci.draw_arc(at, r * 0.5, 0, TAU, 20, look.plan_line, w, true)
+			ci.draw_line(at - Vector2(0.5, 0) * r, at + Vector2(0.5, 0) * r, look.enemy, w * 1.3, true)
+		"site":
+			ci.draw_circle(at, r * 0.4, look.border, true, -1.0, true)
+		"far":
+			ci.draw_line(at - Vector2(0.55, 0) * r, at + Vector2(0.55, 0) * r, look.border, w, true)
+			for x: float in [-0.55, 0.55]:
+				ci.draw_line(at + Vector2(x, -0.3) * r, at + Vector2(x, 0.3) * r, look.border, w, true)
+		_:
+			ci.draw_rect(Rect2(at + Vector2(-0.4, -0.4) * r, Vector2(0.8, 0.8) * r), look.border if code == "taken" else Palette.TEXT_MID, false, w)
+			ci.draw_line(at + Vector2(-0.4, 0.4) * r, at + Vector2(0.4, -0.4) * r, look.border if code == "taken" else Palette.TEXT_MID, w, true)
+
+
 ## A street feature: a BRIDGE that can be raised, an OVERPASS with a container to drop. `used` crosses it out.
 static func feature(ci: CanvasItem, kind: String, at: Vector2, r: float, color: Color, used: bool) -> void:
 	var ink := Color(color, 0.35) if used else color
