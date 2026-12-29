@@ -8136,6 +8136,8 @@ Before covers 43 screens; after covers 53. The remaining findings are low-confid
 - Colour-blind support stays a daltonize correction (ART_BIBLE §12 says "remap").
 
 ## Open questions for the designer
+- **Slow-burn raid (2026-12-29):** raid camera, which city is canonical, health marks on the evidence bar, the four browser classes, the
+  tide raid's future. Defaults and suggestions: `docs/handoff/raid_reintegration/ROADMAP.md` section 5.
 - **2026-10-19 W1 NA-12, per-seed city (defaults built):** (a) the city seed is derived from the campaign seed and saved
   as its own field (a "reroll city" option needs no format change: say if you want it); (b) key locations stay today's
   Exploit Sites until B2 is ruled; (c) generation budget 2 s per seed on the target PC (measured: 25 ms worst of 1,000);
@@ -10311,3 +10313,13 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - New schema `scripts/data/tide_look_data.gd` (`TideLookData`, rule 8; smoke check `_b082_tide_look`) with the look numbers; palette TIDE_* tokens stay in palette.gd.
 - Art hooks: `CityMapCamera.shake(strength, secs)` (static view state, no-op under reduce motion; `shake_offset()` is what the page that frames the city adds)
   and `TideFx.wash(host, col)` (the CITY LOST overlay uses it). Both default to today's look: the shake strengths are 0 in tide_look.tres.
+
+## 2026-12-29 - The slow-burn raid board: look first, on recorded raids (designer request)
+- Designer: evaluate the browser build and the final art, write the gap list and roadmap, then start the new raid look. The gap list is
+  `docs/handoff/raid_reintegration/ROADMAP.md`. GDD 7 is unchanged until the designer adopts the browser raid as canon.
+- New `scripts/ui/raid_board/` draws a raid from frames (`RaidBoardModel`), look B2 (art-pass A-164). It holds no rules. The frames are
+  recorded from the browser build J2.12 by `tools/raid_board_lab/export_fixtures.js`; a later GDScript core fills the same fields.
+- New schema `scripts/data/raid_board_look_data.gd` (`RaidBoardLookData`, rule 8; smoke check `_raid_board_look`) with every look number;
+  the shipped values are `content/config/raid_board_look.tres`. No campaign, save or existing screen is touched.
+- Defaults taken, open for the designer (ROADMAP section 5): the steep top-down camera, health marks shown on the evidence bar, the old
+  classes' beacons for GUNNER / SAPPER / HACKER / FIXER, Halcyon's papers for every raid.
