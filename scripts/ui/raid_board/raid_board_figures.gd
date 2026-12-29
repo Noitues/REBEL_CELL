@@ -28,6 +28,7 @@ const HIT := 0.45
 const START := 0.12
 ## Radians a second it turns; which way (from straight at the camera) one faces that has not gone anywhere yet.
 const TURN := 9.0
+const UNDER_BOX := 3
 const AT_REST := 0.6
 const TORCH := Vector2(95, 210)
 
@@ -45,6 +46,8 @@ var _surfaces: Dictionary = {}  # kind -> the spots its digits come from
 var _beam: ArrayMesh
 var _pool: ArrayMesh
 var _t := 0.0
+## What a model is of its size on the map: smaller down in the street.
+var bulk := 1.0
 
 
 func _init(p_look: RaidBoardLookData) -> void:
@@ -91,7 +94,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 			_add(id, u["kind"], q["at"])
 		var b: Node3D = _bodies[id]
 		var st := _live(id, q, delta)
-		b.transform = Transform3D(stand.scaled(Vector3.ONE * maxf(near, 0.01) * look.body_high * look.metre), Vector3(q["at"].x, 0, q["at"].y) * look.metre + facing.z * IN_FRONT)
+		b.transform = Transform3D(stand.scaled(Vector3.ONE * maxf(near, 0.01) * look.body_high * bulk * look.metre), Vector3(q["at"].x, 0, q["at"].y) * look.metre + facing.z * IN_FRONT)
 		var model: Node3D = b.get_node("Model")
 		model.transform = Transform3D(Basis(Vector3.UP, st["yaw"]), Vector3.ZERO) * RaidBoardPoses.root(u["kind"], st)
 		for part: Node3D in model.get_children():
@@ -108,7 +111,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 			m.set_shader_parameter(&"from_world", Projection(b.global_transform.affine_inverse()))
 			m.set_shader_parameter(&"sunk", SUNK if not free and u["by"] == "FOAM" and int(u["hold"]) > 0 else -100.0)
 		var pool: MeshInstance3D = b.get_node("Pool")
-		pool.global_transform = global_transform * Transform3D(Basis.from_scale(Vector3.ONE * look.pool_wide * look.metre * near), Vector3(q["at"].x * look.metre, 0.3, q["at"].y * look.metre))
+		pool.global_transform = global_transform * Transform3D(Basis.from_scale(Vector3.ONE * look.pool_wide * bulk * look.metre * near), Vector3(q["at"].x * look.metre, 0.3, q["at"].y * look.metre))
 		pool.visible = not u["dark"]
 		_torch(b, q, near)
 
@@ -128,12 +131,14 @@ func break_up(id: int, kind: String, tint: Color, flat: float = 1.0) -> bool:
 	var i := 0
 	for q: Dictionary in _surfaces[kind]:
 		i += 1
+		if flat < 1.0 and i % UNDER_BOX != 0:
+			continue  # the container keeps the rest under it
 		var at: Vector3 = (model.get_node(String(q["part"])) as Node3D).global_transform * (q["at"] as Vector3)
 		var own := b.global_transform.affine_inverse() * at
 		var paint: Color = q["color"]
 		var after := look.break_flash + look.break_seconds * (clampf(own.y / 1.35, 0.0, 1.0) * 0.7 + 0.3 * RaidBoardEffects.luck(i))
 		spots.append({"at": at, "color": tint if paint.a > 0.1 and paint.a < 0.9 else Color(paint, 1.0), "after": after, "way": RaidBoardBits.thrown(Vector2(own.x, own.y - 0.5), i)})
-	bits.burst(spots, look.model_bit_high * look.body_high * look.metre, look.body_high * look.metre * 0.6)
+	bits.burst(spots, look.model_bit_high * look.body_high * bulk * look.metre, look.body_high * bulk * look.metre * 0.6)
 	for left: String in ["Beam", "Pool"]:
 		(b.get_node(left) as Node3D).visible = false
 	_breaking.append({"body": b, "mat": _states[id]["mat"], "age": 0.0})
@@ -180,7 +185,7 @@ func _live(id: int, q: Dictionary, delta: float) -> Dictionary:
 		st["hit"] = 1.0
 	st["held"] = held
 	st["hit"] = move_toward(st["hit"], 0.0, delta / HIT)
-	st["gait"] = fmod(st["gait"] + went / (look.body_high * RaidBoardPoses.GAIT_LONG) * TAU, TAU * 1000.0)
+	st["gait"] = fmod(st["gait"] + went / (look.body_high * bulk * RaidBoardPoses.GAIT_LONG) * TAU, TAU * 1000.0)
 	st["go"] = move_toward(st["go"], 1.0 if went > 0.01 and float(q.get("ram", 0.0)) <= 0.0 else 0.0, delta / START)
 	st["ram"] = q.get("ram", 0.0)
 	st["t"] = _t + id * 1.9
@@ -208,7 +213,7 @@ func _add(id: int, kind: String, at: Vector2) -> void:
 	var model: Node3D = (MODELS[kind] as PackedScene).instantiate()
 	model.name = "Model"
 	node.add_child(model)
-	var mat := RaidBoardParts.skin(look.body_high * look.metre, ORDER, true)
+	var mat := RaidBoardParts.skin(look.body_high * bulk * look.metre, ORDER, true)
 	for m: ShaderMaterial in [mat, mat.next_pass]:
 		m.set_shader_parameter(&"whole", 1.0)
 	var rest := {}

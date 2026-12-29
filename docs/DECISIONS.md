@@ -10438,3 +10438,12 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - `RaidBoardHits` no longer draws comic prints: a trap's own light falls on the street, and `RaidBoardDebris` throws dust, stones and slabs. Timing, camera knock and the units' reactions are as approved.
   A unit under a container is hidden by it as it lands; its digits still fly.
 - Lamps, symbols and fire bloom (`bloom`). Models: `tools/art_pipeline/raid/` (`raid_kit.py`, `build_raid_units.py`, `build_raid_props.py`); sheet: `raid_units_sheet.tscn`, with `--props` for the things.
+
+## 2026-12-29 - The close look goes down into the street (designer)
+- Designer: "zoom in closer to get a view similar to our reference" (`gemini_target/scene.jpg`). The planning map stays from above, north up.
+- When a trap springs, a container lands or the player turns the wheel to its last step, the camera sinks (58 to 44 degrees), turns 28 degrees and shows about 250 m of city.
+  A combo shows up to 400 m, so its pieces fit. All in `RaidBoardLookData` (`close_*`, `combo_most`, `low_*`, `look_steps`).
+- Units and things are 0.55 of their map size there (`low_bulk`), so a TROOPER is about half as tall as the houses and fits a lane.
+- The raid's streets are real places: 54 m from house to house, with roadway, crossings, kerbs, paving, lamps and parked cars (`raid_road.gdshader`, `RaidBoardMesher.roads`). Buildings are cut
+  back from them at every zoom. In the close look only, roofs that would hide a street are lowered. View only: the rules' map is untouched.
+- Buildings show windows with sills, shops, dirt and roof fans up close, in the colours of what they are built of rather than of whose ground they stand on. The cyan blueprint fades there to a trace.

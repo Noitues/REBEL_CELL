@@ -9,6 +9,7 @@ uniform vec3 tone : source_color = vec3(0.64, 0.81, 0.81);
 uniform vec3 ink : source_color = vec3(0.03, 0.05, 0.07);
 uniform vec3 stain : source_color = vec3(0.42, 0.36, 0.28);
 uniform float front = 0.0;
+uniform float bulk = 1.0; // of its size on the map
 uniform float burnt = -1.0;
 uniform float melt = 0.0;
 uniform float over = 8.0; // it swells over the edges of the low roofs beside it (world units towards the camera)
@@ -26,7 +27,7 @@ void vertex() {
 	grown *= 1.0 + 0.3 * sin(clamp(grown, 0.0, 1.0) * 3.14159);
 	young = 1.0 - smoothstep(0.0, 420.0, ran);
 	heat = burnt < 0.0 ? 0.0 : smoothstep(0.0, 60.0, burnt - INSTANCE_CUSTOM.z);
-	VERTEX *= max(0.0, grown * (1.0 - melt) * (1.0 - 0.75 * smoothstep(0.35, 1.0, heat)));
+	VERTEX *= bulk * max(0.0, grown * (1.0 - melt) * (1.0 - mix(1.0, 0.75, bulk * bulk) * smoothstep(0.35, 1.0, heat)));
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	way = normalize(mat3(MODEL_MATRIX) * NORMAL);
 	round_way = normalize(mat3(MODEL_MATRIX) * vec3(UV, UV2.x));
@@ -37,7 +38,7 @@ void vertex() {
 
 void fragment() {
 	float lit = dot(way, normalize(vec3(-0.5, 0.75, 0.42)));
-	vec3 col = tone * (lit > 0.66 ? vec3(1.0) : (lit > 0.28 ? vec3(0.62, 0.68, 0.7) : (lit > -0.15 ? vec3(0.33, 0.4, 0.44) : vec3(0.15, 0.2, 0.24))));
+	vec3 col = tone * (lit > 0.66 ? vec3(mix(1.35, 1.0, bulk)) : (lit > 0.28 ? vec3(0.62, 0.68, 0.7) : (lit > -0.15 ? vec3(0.33, 0.4, 0.44) : vec3(0.15, 0.2, 0.24))));
 	col *= 0.86 + 0.28 * COLOR.r * fract(seed * 7.0 + dot(way, vec3(3.1, 5.7, 2.3)));
 	float low = smoothstep(1.5, 0.0, at.y); // it clings to the street, and is grey there
 	col *= mix(1.0, 0.5, low);
@@ -45,7 +46,7 @@ void fragment() {
 	col = mix(col, tone * (0.5 + 0.7 * max(lit, 0.0)), young * 0.6); // fresh foam is wet and bright
 	vec3 char_col = (lit > 0.4 ? vec3(0.1, 0.07, 0.06) : vec3(0.03, 0.025, 0.03)) + fire_color * step(0.62, rb_noise(at.xz * 3.0 + rc_time(TIME) * 0.8)) * (1.0 - smoothstep(0.7, 1.0, heat)) * 0.9;
 	col = mix(col, char_col, step(0.12 + 0.2 * seed, heat));
-	col = mix(ink, col, smoothstep(0.2, 0.27, dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));
+	col = mix(ink, col, smoothstep(0.2, 0.27, 0.4 * (1.0 - bulk) + dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));
 	col += rb_fire(at.xz, rc_time(TIME)) * 0.3 * step(-0.15, lit);
 	ALBEDO = col * rb_hush(at.xz) * mix(1.0, 0.45, rb_dark(at.xz));
 	ALPHA = 1.0; // drawn after the blueprint, which shows through walls

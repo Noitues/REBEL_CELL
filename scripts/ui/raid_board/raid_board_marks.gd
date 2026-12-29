@@ -61,6 +61,7 @@ var carried := Vector2.INF
 var _now: Dictionary = {}
 var _before: Dictionary = {}
 var _walks: Dictionary = {}  # unit id -> its way (city metres)
+var _bulk := 1.0  # the size of things `_spots` was made for
 var _spots: Dictionary = {}  # unit id -> where its model stands (city metres)
 var _left: Dictionary = {}  # the same, one frame before
 var _walked := 1.0
@@ -223,7 +224,7 @@ func _loop_of(c: Dictionary) -> Rect2:
 	var pts := PackedVector2Array([_event_pixel(c)])
 	for u: Dictionary in _now["units"]:
 		if (c["us"] as Array).has(u["id"]) and int(u["corner"]) >= 0:
-			pts.append(_at(int(u["corner"])) if stage.near() < 0.5 or not _spots.has(int(u["id"])) else stage.pixel(_spots[int(u["id"])]) - Vector2(0, stage.px(look.body_high * 0.4)))
+			pts.append(_at(int(u["corner"])) if stage.near() < 0.5 or not _spots.has(int(u["id"])) else stage.pixel(_spots[int(u["id"])]) - Vector2(0, stage.px(look.body_high * stage.bulk * 0.4)))
 	return PencilShapes.bounds(pts)
 
 
@@ -249,7 +250,7 @@ func _doom(before: Dictionary, f: Dictionary) -> void:
 		var to := from
 		if box >= 0:
 			var m := model.middle(box)
-			to = m[0] + Vector2((_doomed.size() % 3 - 1) * look.box_size.x * 0.3, (_doomed.size() / 3) * 8.0)
+			to = m[0] + Vector2((_doomed.size() % 3 - 1) * look.box_size.x * stage.bulk * 0.3, (_doomed.size() / 3) * 8.0)
 		if stage.near() > 0.5:
 			from = _spots.get(id, from)
 			to = from if box < 0 else to
@@ -516,7 +517,7 @@ func unit_at(p: Vector2) -> Dictionary:
 			continue
 		var at := _at(int(u["corner"]))
 		if stage.near() >= 0.5 and _spots.has(int(u["id"])):
-			at = stage.pixel(_spots[int(u["id"])]) - Vector2(0, stage.px(look.body_high * 0.4))
+			at = stage.pixel(_spots[int(u["id"])]) - Vector2(0, stage.px(look.body_high * stage.bulk * 0.4))
 		if at.distance_to(p) < most:
 			most = at.distance_to(p)
 			best = u
@@ -543,7 +544,7 @@ func _route(i: int, way: Array) -> void:
 			if int(u["back"]) > 0:
 				return  # sent back: the arrows on the street say where it goes
 			if stage.near() > 0.5:
-				from = minf(stage.px(look.body_high * 0.7), (total - stop) * 0.5)  # it starts past the model
+				from = minf(stage.px(look.body_high * stage.bulk * 0.7), (total - stop) * 0.5)  # it starts past the model
 	px = PencilShapes.trim(px, from, total - stop)
 	_pencil.stroke("route%d" % i, _round_models(PencilShapes.arrow(px, 20.0 * k(), i + 1)), GreasePencilMark.Ink.THREAT, PencilSet.AUTO, 0.0, false, i + 1, i == 0)
 
@@ -552,7 +553,7 @@ func _route(i: int, way: Array) -> void:
 func _round_models(lines: Array[PackedVector2Array]) -> Array[PackedVector2Array]:
 	if stage.near() <= 0.5:
 		return lines
-	var r := stage.px(look.body_high * MODEL_R)
+	var r := stage.px(look.body_high * stage.bulk * MODEL_R)
 	var out: Array[PackedVector2Array] = []
 	for line in lines:
 		var run := PackedVector2Array()
@@ -985,6 +986,7 @@ func _tint(u: Dictionary) -> Color:
 ## Where every unit's model stands (city metres): at its corner or before the wall it rams, moved apart so none hides
 ## another. The same frame gives the same places.
 func _spread() -> Dictionary:
+	_bulk = stage.bulk
 	var ids: Array[int] = []
 	var at := PackedVector2Array()
 	var rams := {}  # street -> how many stand at its wall already: the next queues behind
@@ -997,7 +999,7 @@ func _spread() -> Dictionary:
 			var m := model.middle(int(u["smash"]))[0]
 			var rank := int(rams.get(int(u["smash"]), 0))
 			rams[int(u["smash"])] = rank + 1
-			p = m - (m - p).normalized() * (look.body_high * RAM_GAP + look.body_gap * rank)
+			p = m - (m - p).normalized() * (look.body_high * stage.bulk * RAM_GAP + look.body_gap * stage.bulk * rank)
 		at.append(p + Vector2.RIGHT.rotated(ids.size() * 2.4) * 2.0)
 	for i in APART_TRIES:
 		for a in at.size():
@@ -1005,8 +1007,8 @@ func _spread() -> Dictionary:
 				var d := at[b] - at[a]
 				d.y *= 0.75  # one behind another needs more room than one beside another
 				var far := d.length()
-				if far < look.body_gap:
-					var push := d / maxf(far, 0.01) * (look.body_gap - far) * 0.5 * APART
+				if far < look.body_gap * stage.bulk:
+					var push := d / maxf(far, 0.01) * (look.body_gap * stage.bulk - far) * 0.5 * APART
 					at[a] -= push
 					at[b] += push
 	var out := {}
@@ -1018,6 +1020,8 @@ func _spread() -> Dictionary:
 ## Puts the models where their units are now: on the walk, at rest, or on the run at a wall.
 func _stand(delta: float) -> void:
 	var out := {}
+	if not is_equal_approx(_bulk, stage.bulk):  # they are smaller down in the street, and stand closer
+		_spots = _spread()
 	var share := smoothstep(0.0, 1.0, _walked)
 	for u: Dictionary in _now["units"]:
 		var id := int(u["id"])
@@ -1038,7 +1042,7 @@ func _stand(delta: float) -> void:
 		if int(u["smash"]) >= 0 and _walked >= 1.0 and not Settings.reduce_motion:
 			var way := (model.middle(int(u["smash"]))[0] - model.corners[int(u["corner"])]).normalized()
 			var beat := fmod(_t, look.ram_seconds) / look.ram_seconds
-			at -= way * look.body_high * RAM_RUN * sin(PI * pow(beat, 0.6))
+			at -= way * look.body_high * stage.bulk * RAM_RUN * sin(PI * pow(beat, 0.6))
 			ram = maxf(0.001, exp(-beat * RAM_KICK))
 		out[id] = {"unit": u, "at": at, "tint": _tint(u), "look": ahead, "ram": ram}
 	for q in _doomed:

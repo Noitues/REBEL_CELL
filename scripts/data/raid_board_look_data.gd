@@ -146,12 +146,29 @@ const ZONES := 3
 ## (metres) it keeps round the event.
 @export var zoom_seconds: float = 0.55
 @export var close_seconds: float = 2.6
-@export var close_grow: Vector2 = Vector2(110, 130)
-@export var close_least: Vector2 = Vector2(620, 420)
+@export var close_grow: Vector2 = Vector2(50, 40)
+@export var close_least: Vector2 = Vector2(180, 110)
+## No wider than this: what is farther off is left out.
+@export var close_most: Vector2 = Vector2(260, 160)
+## The same for a combo, which has more to show.
+@export var combo_most: Vector2 = Vector2(400, 240)
 ## Units farther from the trap than this many times `close_least` stay out of its close look.
-@export var close_reach: float = 1.5
+@export var close_reach: float = 1.2
 ## How wide (metres) what the player looks at is, a step of the wheel each.
-@export var look_steps: PackedFloat32Array = [1100.0, 620.0, 340.0]
+@export var look_steps: PackedFloat32Array = [1100.0, 560.0, 200.0]
+## Down in the street: the camera sinks and turns when what it shows is narrower than y metres, and is all the way down at x.
+@export var low_wide: Vector2 = Vector2(410, 700)
+@export var low_pitch: float = 44.0
+@export var low_turn: float = 28.0
+## What units and things there are of their size on the map, so they fit the streets.
+@export_range(0.1, 1.0) var low_bulk: float = 0.55
+## The raid's streets as places: half their width and half their roadway (metres). Buildings keep clear of them.
+@export var road_half: float = 27.0
+@export var road_lane: float = 18.0
+## Buildings by them are no higher than this down there, and before a street only as high as leaves it in sight, but at least this.
+@export var low_roof: Vector2 = Vector2(24, 82)
+@export var lamp_step: float = 64.0
+@export var lamp_high: float = 26.0
 ## At the site when a raid ends there: how wide the view is (metres), and where across it the site stands (0 to 1), beside the report.
 @export var door_wide: float = 620.0
 @export var door_at: float = 0.72

@@ -35,7 +35,9 @@ func _ready() -> void:
 					_view._seen_round = int(m.frames[i]["round"])  # as if it had its close look: only a combo goes in
 				else:
 					var at: Vector2 = m.corners[int(l[0]["corner"])] if int(l[0]["corner"]) >= 0 else m.middle(int(l[0]["street"]))[0]
-					_view.look_closer(_view.stage.pixel(at), true)
+					for step in 3:
+						_view.look_closer(_view.stage.pixel(at), true)
+						_view._process(1.0)
 				await get_tree().create_timer(LEAD).timeout
 				_view.show_frame(i)
 				_view.settle()

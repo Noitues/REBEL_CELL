@@ -8,6 +8,7 @@ uniform vec3 outer : source_color = vec3(0.86, 0.2, 0.04);
 uniform vec3 middle : source_color = vec3(1.0, 0.5, 0.06);
 uniform vec3 core : source_color = vec3(1.0, 0.88, 0.42);
 uniform float front = 0.0;
+uniform float bulk = 1.0; // of its size on the map
 uniform float out_share = 0.0;
 varying float seed;
 
@@ -16,7 +17,7 @@ void vertex() {
 	float grown = smoothstep(0.0, 60.0, front - INSTANCE_CUSTOM.x) * (1.0 - out_share);
 	grown *= 1.0 + 0.6 * sin(clamp(grown, 0.0, 1.0) * 3.14159);
 	vec3 foot = MODEL_MATRIX[3].xyz;
-	vec2 size = vec2(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz)) * grown;
+	vec2 size = vec2(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz)) * grown * pow(bulk, 1.25) * step(seed, bulk + 0.05);
 	vec3 right = INV_VIEW_MATRIX[0].xyz, up = normalize(INV_VIEW_MATRIX[1].xyz + vec3(0.12, 0.0, 0.0));
 	vec3 p = foot + right * VERTEX.x * size.x + up * VERTEX.y * size.y;
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(p, 1.0);

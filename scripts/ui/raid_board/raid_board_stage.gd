@@ -8,7 +8,7 @@ const SPOTS := 12
 const SHADERS := {
 	"ground": preload("res://shaders/raid_board/raid_ground.gdshader"), "building": preload("res://shaders/raid_board/raid_building.gdshader"),
 	"shadow": preload("res://shaders/raid_board/raid_shadow.gdshader"), "street": preload("res://shaders/raid_board/raid_street.gdshader"),
-	"plan": preload("res://shaders/raid_board/raid_plan.gdshader"),
+	"plan": preload("res://shaders/raid_board/raid_plan.gdshader"), "road": preload("res://shaders/raid_board/raid_road.gdshader"),
 }
 ## Camera width used to measure the raid before it is fitted.
 const MEASURE := 1000.0
@@ -32,6 +32,9 @@ var _home_ortho := MEASURE
 var _home := Vector3.ZERO
 var _hush := Vector4.ZERO
 var _hush_left := 0.0
+## How far down in the street the camera is: 0 above the map, 1 all the way; and what things are of their size there.
+var low := 0.0
+var bulk := 1.0
 
 
 func _init(p_look: RaidBoardLookData) -> void:
@@ -85,6 +88,11 @@ func _init(p_look: RaidBoardLookData) -> void:
 	_all(&"fire_color", look.fire)
 	(_mats["ground"] as ShaderMaterial).set_shader_parameter(&"hatch", look.border_dmz)
 	(_mats["ground"] as ShaderMaterial).set_shader_parameter(&"metre", look.metre)
+	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"metre", look.metre)
+	(_mats["building"] as ShaderMaterial).set_shader_parameter(&"metre", look.metre)
+	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"far_tone", look.asphalt)
+	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"road_half", look.road_lane)
+	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"lamp_step", look.lamp_step)
 	for key: String in ["street", "plan"]:
 		(_mats[key] as ShaderMaterial).set_shader_parameter(&"asphalt", look.asphalt)
 		(_mats[key] as ShaderMaterial).set_shader_parameter(&"plan_fill", look.plan_fill)
@@ -114,6 +122,7 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2) -> void:
 	(_meshes["shadow"] as MeshInstance3D).mesh = b[1]
 	(_meshes["street"] as MeshInstance3D).mesh = mesher.streets(model, area)
 	(_meshes["plan"] as MeshInstance3D).mesh = mesher.plan(model, area)
+	(_meshes["road"] as MeshInstance3D).mesh = mesher.roads(model)
 	var box: Array = model.data["box"]
 	_all(&"focus_box", Vector4(box[0], box[1], box[2], box[3]) * look.metre)
 	effects.open(model)
@@ -152,7 +161,21 @@ func _fit(screen: Vector2) -> void:
 	_eye.far = look.distance * 2.0
 	_home_ortho = camera.ortho
 	_home = camera.target
+	_sink(0.0)
 	_aim()
+
+
+## The camera goes down into the street, `share` of the way; everything there takes its size from that.
+func _sink(share: float) -> void:
+	low = share
+	bulk = lerpf(1.0, look.low_bulk, share)
+	camera.yaw_deg = look.yaw_deg + look.low_turn * share
+	camera.pitch_deg = lerpf(look.pitch_deg, look.low_pitch, share)
+	_all(&"low", share)
+	props.bulk = bulk
+	props.debris.bulk = bulk
+	figures.bulk = bulk
+	effects.set_bulk(bulk)
 
 
 func _aim() -> void:
@@ -182,6 +205,7 @@ func area_with(at: Vector2, wide: float, to: float) -> Rect2:
 ## The camera `share` of the way (0 to 1) from the whole raid to the city's rectangle `area` (metres) filling the screen.
 func push(area: Rect2, share: float) -> void:
 	var room := _room(camera.viewport)
+	_sink(share * (1.0 - smoothstep(look.low_wide.x, look.low_wide.y, area.size.x)))
 	camera.ortho = _home_ortho
 	camera.target = _home
 	var on := PackedVector2Array()

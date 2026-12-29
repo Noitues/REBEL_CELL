@@ -20,6 +20,8 @@ const CRACKING := 0.12
 const BOUNCE := 0.32
 
 var look: RaidBoardLookData
+## What things are of their size on the map: smaller down in the street.
+var bulk := 1.0
 var _clouds: Array[Dictionary] = []  # {node, mat, t}
 var _stones: Array[Dictionary] = []  # {node, v, spin, t, size}
 var _cracks: Dictionary = {}  # key -> {node, mat, t}
@@ -57,13 +59,13 @@ func dust(at: Vector3, share: float = 1.0) -> void:
 	mm.instance_count = roundi(look.dust_clouds * share)
 	for i in mm.instance_count:
 		var way := Vector2.RIGHT.rotated(TAU * i / mm.instance_count + RaidBoardEffects.luck(i)) * lerpf(0.35, 1.0, sqrt(RaidBoardEffects.luck(i + 50)))
-		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, at + Vector3(way.x, 0, way.y) * look.dust_wide * share * look.metre * 0.3))
-		mm.set_instance_custom_data(i, Color(way.x, way.y, RaidBoardEffects.luck(i + 90), look.dust_wide * look.metre * lerpf(0.5, 0.95, RaidBoardEffects.luck(i + 130)) * sqrt(share)))
+		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, at + Vector3(way.x, 0, way.y) * look.dust_wide * bulk * share * look.metre * 0.3))
+		mm.set_instance_custom_data(i, Color(way.x, way.y, RaidBoardEffects.luck(i + 90), look.dust_wide * bulk * look.metre * lerpf(0.5, 0.95, RaidBoardEffects.luck(i + 130)) * sqrt(share)))
 	var mat := ShaderMaterial.new()
 	mat.shader = DUST
 	mat.render_priority = DUST_ORDER
 	mat.set_shader_parameter(&"tone", look.dust_color)
-	mat.set_shader_parameter(&"wide", look.dust_wide * share * look.metre)
+	mat.set_shader_parameter(&"wide", look.dust_wide * bulk * share * look.metre)
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = mm
 	node.material_override = mat
@@ -78,7 +80,7 @@ func throw(at: Vector3, count: int, kind: String) -> void:
 		var slab := kind == "WALL" and i % 3 == 0
 		var b := MeshInstance3D.new()
 		b.mesh = mesh_of(SLABS[i / 3 % 3] if slab else LUMPS[i % 3])
-		var size := look.wall_high * look.metre * (0.62 if slab else lerpf(0.06, 0.2, pow(RaidBoardEffects.luck(i + 3), 2.0)) * (1.6 if kind == "FOAM" else 1.0))
+		var size := look.wall_high * bulk * look.metre * (0.62 if slab else lerpf(0.06, 0.2, pow(RaidBoardEffects.luck(i + 3), 2.0)) * (1.6 if kind == "FOAM" else 1.0))
 		if kind == "FOAM":
 			var foam := ShaderMaterial.new()
 			foam.shader = FOAM
@@ -103,7 +105,7 @@ func throw(at: Vector3, count: int, kind: String) -> void:
 ## The street is broken at world point `at`, for as long as `key` is not healed; `at_once` without its cracking.
 func crack(key: int, at: Vector3, at_once: bool) -> void:
 	var card := PlaneMesh.new()
-	card.size = Vector2.ONE * look.crack_wide * look.metre
+	card.size = Vector2.ONE * look.crack_wide * bulk * look.metre
 	var node := MeshInstance3D.new()
 	node.mesh = card
 	node.position = at + Vector3.UP * 0.2

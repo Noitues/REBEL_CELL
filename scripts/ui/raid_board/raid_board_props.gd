@@ -11,6 +11,9 @@ const SIGNS := {"JAM": preload("res://assets/raid/props/sign_jam.glb"), "ORDERS"
 ## How far a sign leans back to the camera (0: upright, 1: flat to it) and turns to show its side (radians).
 const SIGN_UP := 0.35
 const SIGN_TURN := 0.38
+## Parked cars: how far from a corner they begin (metres), and the share of places that are taken.
+const PARK_FROM := 52.0
+const PARKED := 0.45
 const BOX := preload("res://assets/raid/props/container.glb")
 const ARROW := preload("res://shaders/raid_board/raid_arrow.gdshader")
 const ORDER := 3
@@ -35,6 +38,14 @@ var _rammed: Dictionary = {}  # street -> seconds a ram goes on
 var _boxes: Dictionary = {}  # street -> {node, t: seconds until it is down, less than 0 when it is}
 ## Where dust and stones go.
 var debris: RaidBoardDebris
+## What things are of their size on the map: smaller down in the street.
+var bulk := 1.0:
+	set(v):
+		bulk = v
+		if _parked != null:
+			_parked.visible = v < 0.99
+			(_parked.material_override as ShaderMaterial).set_shader_parameter(&"bulk", v)
+var _parked: MultiMeshInstance3D
 var _meshes: Dictionary = {}
 var _t := 0.0
 
@@ -55,6 +66,7 @@ func open(p_model: RaidBoardModel) -> void:
 	for d: Dictionary in [_signs, _cars, _darks, _walls, _rammed, _boxes]:
 		d.clear()
 	_arrows = null
+	_park()
 
 
 ## Shows frame `f`, that came after `before`; `jump` with everything as it is, not as it comes.
@@ -90,7 +102,7 @@ func show_frame(f: Dictionary, before: Dictionary, jump: bool) -> void:
 				want["ORDERS %d" % int(t["corner"])] = int(t["corner"])
 	for key: String in want:
 		if not _signs.has(key):
-			_signs[key] = {"node": _put_sign(key.get_slice(" ", 0), want[key]), "t": POP if jump else -look.hit_hold, "dying": false}
+			_signs[key] = {"node": _put_sign(key.get_slice(" ", 0), want[key]), "at": want[key], "t": POP if jump else -look.hit_hold, "dying": false}
 			_grow(_signs[key])
 	for key: String in _signs:
 		_signs[key]["dying"] = not want.has(key)
@@ -120,6 +132,7 @@ func advance(delta: float, near: float) -> void:
 		var q: Dictionary = _cars[n]
 		q["front"] = float(q["front"]) + delta * look.spread_speed
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"front", q["front"])
+		(q["mat"] as ShaderMaterial).set_shader_parameter(&"bulk", bulk)
 		if q["dying"]:
 			q["left"] = float(q["left"]) - delta
 			(q["mat"] as ShaderMaterial).set_shader_parameter(&"gone", 1.0 - clampf(float(q["left"]) / POP, 0.0, 1.0))
@@ -129,7 +142,7 @@ func advance(delta: float, near: float) -> void:
 	for e: int in _walls:
 		var w: MeshInstance3D = _walls[e]
 		w.visible = near > 0.01
-		w.scale = Vector3.ONE * maxf(0.01, near) * look.wall_high * look.metre
+		w.scale = Vector3.ONE * maxf(0.01, near) * look.wall_high * bulk * look.metre
 		w.position = at_street(e) + (facing.x * sin(_t * 46.0) * 0.5 if _rammed.has(e) and fmod(_t, look.ram_seconds) < 0.18 else Vector3.ZERO)
 	for e: int in _boxes:
 		_fall(e, delta)
@@ -139,7 +152,7 @@ func advance(delta: float, near: float) -> void:
 ## A sign is as tall as its time says; it overshoots a little.
 func _grow(q: Dictionary) -> void:
 	var s := maxf(0.0, float(q["t"]) / POP)
-	(q["node"] as Node3D).scale = Vector3.ONE * maxf(0.01, s * (1.0 + 0.35 * sin(s * PI))) * look.prop_high * look.metre
+	_lean(q["node"], int(q["at"]), maxf(0.01, s * (1.0 + 0.35 * sin(s * PI))))
 
 
 func _world(p: Vector2, y: float = 0.0) -> Vector3:
@@ -154,11 +167,15 @@ func _put_sign(kind: String, n: int) -> MeshInstance3D:
 	(node.material_override as ShaderMaterial).set_shader_parameter(&"wear", 0.8)
 	(node.material_override as ShaderMaterial).set_shader_parameter(&"stain", look.rust.darkened(0.35))
 	(node.material_override as ShaderMaterial).set_shader_parameter(&"sign_color", look.enemy if kind == "JAM" else look.trap_color(kind))
+	return node
+
+
+## Sign `node` stands by corner `n`, turned to the camera, `tall` of its height.
+func _lean(node: Node3D, n: int, tall: float) -> void:
 	var upright := Basis(facing.x, Vector3.UP, facing.x.cross(Vector3.UP))
 	var turned := upright.get_rotation_quaternion().slerp(facing.get_rotation_quaternion(), SIGN_UP) * Quaternion(Vector3.UP, SIGN_TURN)
-	node.basis = Basis(turned).scaled(Vector3.ONE * look.prop_high * look.metre)
-	node.position = _world(_model.corners[n]) + facing.x * look.prop_side * look.metre + facing.z * IN_FRONT
-	return node
+	node.basis = Basis(turned).scaled(Vector3.ONE * tall * look.prop_high * bulk * bulk * look.metre)
+	node.position = _world(_model.corners[n]) + facing.x * look.prop_side * bulk * bulk * look.metre + facing.z * IN_FRONT
 
 
 # --- traffic -------------------------------------------------------------------------------
@@ -208,6 +225,47 @@ func pile(z: Dictionary, jump: bool) -> Dictionary:
 	node.custom_aabb = AABB(Vector3.ONE * -2000.0, Vector3.ONE * 4000.0)
 	add_child(node)
 	return {"node": node, "mat": mat, "front": ALL if jump else -look.hit_hold * look.spread_speed, "dying": false, "left": POP}
+
+
+## Cars that stand at the kerbs of the raid's streets, seen in the close look only.
+func _park() -> void:
+	var spots: Array[Transform3D] = []
+	for s in (_model.data["streets"] as Array).size():
+		if _model.data["streets"][s]["kind"] == "tunnel":
+			continue
+		var line := _model.course(s)
+		var long := PencilShapes.length_of(line)
+		var at := PARK_FROM
+		while at < long - PARK_FROM:
+			var n := spots.size() * 3 + s * 7
+			var part := PencilShapes.trim(line, at, at + 1.0)
+			if part.size() > 1 and RaidBoardEffects.luck(n) < PARKED:
+				var d := (part[part.size() - 1] - part[0]).normalized() * (1.0 if RaidBoardEffects.luck(n + 1) < 0.5 else -1.0)
+				spots.append(Transform3D(Basis(Vector3(d.y, 0, -d.x), Vector3.UP, Vector3(d.x, 0, d.y)).scaled(Vector3.ONE * look.car_long * look.metre), _world(part[0] - d.orthogonal() * look.road_lane * 0.68, 1.4)))
+				at += look.car_step * 0.3
+			at += look.car_step * (0.4 + RaidBoardEffects.luck(n + 2))
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = RaidBoardDebris.mesh_of(SEDAN)
+	mm.instance_count = spots.size()
+	for i in spots.size():
+		mm.set_instance_transform(i, spots[i])
+		var there := 0.0  # no way to come
+		mm.set_instance_custom_data(i, Color(there, RaidBoardEffects.luck(i + 7), 0, 0))
+	var mat := ShaderMaterial.new()
+	mat.shader = CAR
+	mat.render_priority = ORDER - 2
+	mat.set_shader_parameter(&"hazard", look.asphalt)
+	mat.set_shader_parameter(&"front", ALL)
+	mat.set_shader_parameter(&"lit", 0.0)
+	mat.set_shader_parameter(&"over", 0.0)
+	_parked = MultiMeshInstance3D.new()
+	_parked.multimesh = mm
+	_parked.material_override = mat
+	_parked.custom_aabb = AABB(Vector3.ONE * -2000.0, Vector3.ONE * 4000.0)
+	_parked.visible = false
+	add_child(_parked)
 
 
 # --- the way back --------------------------------------------------------------------------
@@ -350,6 +408,7 @@ func _fall(e: int, delta: float) -> void:
 	var node: Node3D = q["node"]
 	var hop := clampf(-float(q["t"]) / HOP, 0.0, 1.0)
 	node.visible = float(q["t"]) <= look.drop_seconds
+	node.scale = Vector3.ONE * look.box_size.y * bulk * look.metre
 	node.position = at_street(e) + Vector3.UP * look.metre * (look.drop_high * (1.0 - (1.0 - up) * (1.0 - up)) + HOP_HIGH * sin(PI * hop))
 	if was > 0.0 and up <= 0.0:
 		var at := at_street(e)

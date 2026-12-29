@@ -6,6 +6,7 @@ render_mode unshaded, cull_back, shadows_disabled, depth_draw_always;
 #include "raid_board.gdshaderinc"
 uniform vec3 tone : source_color = vec3(0.17, 0.14, 0.14);
 uniform float front = 0.0;
+uniform float bulk = 1.0; // of its size on the map
 uniform float out_share = 0.0;
 varying float age;
 varying float seed;
@@ -24,7 +25,8 @@ void vertex() {
 	way = spin * NORMAL;
 	round_way = spin * vec3(UV, UV2.x);
 	vec3 foot = MODEL_MATRIX[3].xyz;
-	vec3 climb = vec3(0.32 * age * age + 0.05 * sin(age * 9.0 + seed * 30.0), 0.12 + age, -0.1 * age) * INSTANCE_CUSTOM.z;
+	size *= bulk * (3.0 - 2.0 * bulk) * step(INSTANCE_CUSTOM.x, mix(45.0, 1000.0, smoothstep(0.7, 1.0, bulk))); // up close one column, over what burns
+	vec3 climb = vec3(0.32 * age * age + 0.05 * sin(age * 9.0 + seed * 30.0), 0.12 + age, -0.1 * age) * INSTANCE_CUSTOM.z * bulk;
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(foot + climb + spin * VERTEX * size, 1.0);
 }
 
@@ -35,7 +37,7 @@ void fragment() {
 	vec3 col = tone * (lit > 0.6 ? 1.35 : (lit > 0.1 ? 0.85 : 0.5));
 	float hot = (1.0 - smoothstep(0.0, 0.5, age)) * smoothstep(0.55, -0.4, way.y);
 	col += fire_color * hot * (lit > 0.1 ? 0.35 : 0.6);
-	col *= mix(0.45, 1.0, smoothstep(0.1, 0.24, dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));
+	col *= mix(mix(0.85, 0.45, bulk), 1.0, smoothstep(0.1, 0.24, dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));
 	ALBEDO = col;
 	ALPHA = 1.0;
 }

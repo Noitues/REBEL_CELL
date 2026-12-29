@@ -22,6 +22,22 @@ const WALL := 0.5
 const ROOF := 1.0
 const INK := 2.0
 const RIM := 3.0
+const PLANT := 4.0
+const PLANT_SIDE := 5.0
+## A road's parts, as `raid_road.gdshader` reads them, and their heights.
+const WALK := 0.0
+const ROAD := 1.0
+const CORNER := 2.0
+const POST := 3.0
+const LAMP := 4.0
+const WALK_Y := 1.15
+const ROAD_Y := 1.3
+const CORNER_Y := 1.42
+## The tallest a building can be cut down by, as its colour's alpha 1 (`raid_building.gdshader`), and the grid streets are looked up in (metres).
+const CUT_MOST := 200.0
+const CELL := 160.0
+const SMALLEST := 60.0
+const SIGHT_STEP := 9.0
 
 var look: RaidBoardLookData
 var _verts: PackedVector3Array = []
@@ -31,6 +47,7 @@ var _uv: PackedVector2Array = []
 var _uv2: PackedVector2Array = []
 var _light: PackedColorArray = []
 var _index: PackedInt32Array = []
+var _near: Dictionary = {}  # cell -> the raid's streets through it: [line, the ground it takes]
 
 
 func _init(p_look: RaidBoardLookData) -> void:
@@ -115,9 +132,13 @@ func buildings(model: RaidBoardModel, area: Rect2) -> Array[ArrayMesh]:
 	var near: Array = model.data["box"]
 	var detail := Rect2(near[0], near[1], near[2] - near[0], near[3] - near[1]).grow(look.detail_far)
 	var zone_at := _zone_finder(model, area)
+	_find_streets(model)
 	for i in model.city.footprints.size():
 		var poly := model.city.footprints[i]
 		if poly.size() < 3 or not area.has_point(poly[0]):
+			continue
+		poly = _clear_of_streets(poly)
+		if poly.is_empty():
 			continue
 		if Geometry2D.is_polygon_clockwise(poly):
 			poly = poly.duplicate()
@@ -125,6 +146,8 @@ func buildings(model: RaidBoardModel, area: Rect2) -> Array[ArrayMesh]:
 		var z: int = zone_at.call((poly[0] + poly[poly.size() / 2]) * 0.5)
 		var up := minf(look.height_max, model.city.heights[i] * look.height_share)
 		var id := float(i % 997)
+		var first := _verts.size()
+		var cut := maxf(0.0, up - _low_roof(poly)) / CUT_MOST
 		_flat(poly, up, look.building[z], Vector2(id, ROOF))
 		_edge(poly, up, look.building[z], id)
 		if detail.has_point(poly[0]):
@@ -145,6 +168,8 @@ func buildings(model: RaidBoardModel, area: Rect2) -> Array[ArrayMesh]:
 			_vertex(world(a, up), n, look.building[z], Vector2(along, up), Vector2(id, 0.0))
 			_index.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3]))
 			along += d
+		for v in range(first, _verts.size()):
+			_colors[v].a = cut
 		while _light.size() < _verts.size():
 			_light.append(look.window_light[z])
 	return [_mesh(), shades._mesh()]
@@ -163,26 +188,164 @@ func _edge(poly: PackedVector2Array, up: float, color: Color, id: float) -> void
 			_index.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3]))
 
 
-## Plant on the bigger roofs: one or two boxes, where they fit.
+## Plant on the bigger roofs: boxes with a fan on top, where they fit.
 func _roof_boxes(poly: PackedVector2Array, up: float, color: Color, id: float, i: int) -> void:
 	var box := PencilShapes.bounds(poly)
-	if minf(box.size.x, box.size.y) < look.roof_box.x * 3.0:
+	if minf(box.size.x, box.size.y) < look.roof_box.x * 2.4:
 		return
-	for n in 1 + i % 2:
-		var at := box.position + box.size * Vector2(0.3 + 0.4 * absf(sin(i * 1.7 + n * 2.1)), 0.3 + 0.4 * absf(sin(i * 2.9 + n)))
-		var half := look.roof_box * Vector2(0.5 + 0.3 * absf(sin(i * 0.7)), 0.5) * 1.0
+	for n in 2 + i % 2:
+		var at := box.position + box.size * Vector2(0.25 + 0.5 * absf(sin(i * 1.7 + n * 2.1)), 0.25 + 0.5 * absf(sin(i * 2.9 + n)))
+		var half := look.roof_box.x * Vector2.ONE * (0.4 + 0.25 * absf(sin(i * 0.7 + n)))
 		var ring := PackedVector2Array([at - half, at + Vector2(half.x, -half.y), at + half, at + Vector2(-half.x, half.y)])
-		if Geometry2D.intersect_polygons(ring, poly).size() != 1 or not Geometry2D.is_point_in_polygon(ring[0], poly) or not Geometry2D.is_point_in_polygon(ring[2], poly):
+		if Array(ring).any(func(p: Vector2) -> bool: return not Geometry2D.is_point_in_polygon(p, poly)):
 			continue
-		var top := up + look.roof_box.y * 0.8
-		var first := _verts.size()
-		for p in ring:
-			_vertex(world(p, top), Vector3.UP, color.lightened(0.12), p, Vector2(id, ROOF))
+		_box(ring, up, up + look.roof_box.y, color, id, PLANT, PLANT_SIDE)
+
+
+## A box on the ground `ring` (counter-clockwise seen from above) from `low` to `high` metres; its faces tell the shader what they are.
+func _box(ring: PackedVector2Array, low: float, high: float, color: Color, id: float, top: float, side: float) -> void:
+	var first := _verts.size()
+	var uv: Array[Vector2] = [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]
+	for k in 4:
+		_vertex(world(ring[k], high), Vector3.UP, color, uv[k], Vector2(id, top))
+	_index.append_array(PackedInt32Array([first, first + 1, first + 2, first, first + 2, first + 3]))
+	for k in 4:
+		var a := ring[k]
+		var b := ring[(k + 1) % 4]
+		var n := (b - a).orthogonal().normalized()
+		first = _verts.size()
+		_vertex(world(a, low), Vector3(n.x, 0, n.y), color, Vector2(-1, 0), Vector2(id, side))
+		_vertex(world(b, low), Vector3(n.x, 0, n.y), color, Vector2(1, 0), Vector2(id, side))
+		_vertex(world(b, high), Vector3(n.x, 0, n.y), color, Vector2(1, 1), Vector2(id, side))
+		_vertex(world(a, high), Vector3(n.x, 0, n.y), color, Vector2(-1, 1), Vector2(id, side))
 		_index.append_array(PackedInt32Array([first, first + 1, first + 2, first, first + 2, first + 3]))
-		first = _verts.size()  # its side to the camera, in ink
-		for q: Array in [[ring[3], up], [ring[2], up], [ring[2], top], [ring[3], top]]:
-			_vertex(world(q[0], q[1]), Vector3.BACK, color, q[0], Vector2(id, INK))
-		_index.append_array(PackedInt32Array([first, first + 1, first + 2, first, first + 2, first + 3]))
+
+
+# --- the raid's streets as places ----------------------------------------------------------
+
+func _find_streets(model: RaidBoardModel) -> void:
+	_near.clear()
+	for i in (model.data["streets"] as Array).size():
+		if model.data["streets"][i]["kind"] == "tunnel":
+			continue
+		var line := model.course(i)
+		var takes := Geometry2D.offset_polyline(line, look.road_half, Geometry2D.JOIN_MITER, Geometry2D.END_BUTT)
+		if takes.is_empty():
+			continue
+		var box := PencilShapes.bounds(line, look.road_half)
+		for x in range(floori(box.position.x / CELL), floori(box.end.x / CELL) + 1):
+			for y in range(floori(box.position.y / CELL), floori(box.end.y / CELL) + 1):
+				var key := Vector2i(x, y)
+				if not _near.has(key):
+					_near[key] = []
+				(_near[key] as Array).append([line, takes[0]])
+
+
+## What is left of building `poly` beside the raid's streets: its biggest piece, or nothing when that is a sliver.
+func _clear_of_streets(poly: PackedVector2Array) -> PackedVector2Array:
+	var box := PencilShapes.bounds(poly)
+	var seen := {}
+	for x in range(floori(box.position.x / CELL), floori(box.end.x / CELL) + 1):
+		for y in range(floori(box.position.y / CELL), floori(box.end.y / CELL) + 1):
+			for q: Array in _near.get(Vector2i(x, y), []):
+				if seen.has(q[0]):
+					continue
+				seen[q[0]] = true
+				var most := 0.0
+				var kept := PackedVector2Array()
+				for piece in Geometry2D.clip_polygons(poly, q[1]):
+					var big := _area_of(piece)
+					if not Geometry2D.is_polygon_clockwise(piece) and big > most:
+						most = big
+						kept = piece
+				if most < SMALLEST:
+					return PackedVector2Array()
+				poly = kept
+	return poly
+
+
+static func _area_of(poly: PackedVector2Array) -> float:
+	var sum := 0.0
+	for k in poly.size():
+		sum += poly[k].cross(poly[(k + 1) % poly.size()])
+	return absf(sum) * 0.5
+
+
+## How high building `poly` may be in the close look: a street of the raid behind it stays in sight.
+func _low_roof(poly: PackedVector2Array) -> float:
+	var yaw := deg_to_rad(look.yaw_deg + look.low_turn)
+	var away := Vector2(cos(yaw), -sin(yaw))
+	var rise := tan(deg_to_rad(look.low_pitch))
+	var most := look.low_roof.y
+	for p in poly:
+		var far := SIGHT_STEP
+		while look.low_roof.x + far * rise < most:
+			var on := p + away * far
+			for q: Array in _near.get(Vector2i(floori(on.x / CELL), floori(on.y / CELL)), []):
+				if Geometry2D.is_point_in_polygon(on, q[1]):
+					most = minf(most, look.low_roof.x + (far - SIGHT_STEP) * rise)
+					break
+			far += SIGHT_STEP
+	return most
+
+
+## The raid's streets as they are down there: pavements, roadway, crossings and lamps.
+func roads(model: RaidBoardModel) -> ArrayMesh:
+	_clear()
+	var meet := {}
+	for s: Dictionary in model.data["streets"]:
+		for n: int in [int(s["a"]), int(s["b"])]:
+			meet[n] = int(meet.get(n, 0)) + 1
+	for i in (model.data["streets"] as Array).size():
+		var s: Dictionary = model.data["streets"][i]
+		if s["kind"] == "tunnel":
+			continue
+		var line := model.course(i)
+		var flags := Palette.VINYL_INK  # not a colour here: what raid_road.gdshader reads of a street
+		flags.r = float(int(meet[int(s["a"])]) > 2)
+		flags.g = float(int(meet[int(s["b"])]) > 2)
+		flags.b = float(i % 97) / 97.0
+		_strip(line, look.road_half, WALK_Y, WALK, flags)
+		_strip(line, look.road_lane, ROAD_Y, ROAD, flags)
+		_lamps(line)
+	for n: int in meet:
+		var ring := PackedVector2Array()
+		for k in 20:
+			ring.append(model.corners[n] + Vector2.RIGHT.rotated(TAU * k / 20.0) * look.road_lane * 1.12)
+		_flat(ring, CORNER_Y, Palette.VINYL_INK, Vector2(CORNER, 0))
+	return _mesh()
+
+
+func _strip(line: PackedVector2Array, half: float, up: float, kind: float, flags: Color) -> void:
+	var from := _verts.size()
+	_ribbon(line, half, up, flags, Ribbon.CITY, 0)
+	var long := PencilShapes.length_of(line)
+	for v in range(from, _verts.size()):
+		_uv[v].y *= half
+		_uv2[v] = Vector2(kind, long)
+
+
+func _lamps(line: PackedVector2Array) -> void:
+	var long := PencilShapes.length_of(line)
+	var n := 0
+	while (n + 0.5) * look.lamp_step < long:
+		var part := PencilShapes.trim(line, (n + 0.5) * look.lamp_step - 0.5, (n + 0.5) * look.lamp_step + 0.5)
+		if part.size() > 1:
+			var d := (part[part.size() - 1] - part[0]).normalized()
+			var out := d.orthogonal() * (-1.0 if n % 2 == 0 else 1.0)
+			var foot := part[0] + out * (look.road_lane + 3.0)
+			_post(foot, d, out, Vector2(-0.45, 0.45), 0.0, look.lamp_high, POST)
+			_post(foot, d, out, Vector2(-7.0, 0.45), look.lamp_high - 0.7, look.lamp_high, POST)
+			_post(foot, d * 1.6, out, Vector2(-8.5, -4.5), look.lamp_high - 1.3, look.lamp_high - 0.7, LAMP)
+		n += 1
+
+
+func _post(foot: Vector2, d: Vector2, out: Vector2, reach: Vector2, low: float, high: float, kind: float) -> void:
+	var ring := PackedVector2Array([foot + out * reach.x - d * 0.45, foot + out * reach.y - d * 0.45, foot + out * reach.y + d * 0.45, foot + out * reach.x + d * 0.45])
+	var from := _verts.size()
+	_box(ring, low, high, Palette.VINYL_INK, 0.0, 0.0, 0.0)
+	for v in range(from, _verts.size()):
+		_uv2[v] = Vector2(kind, 0)
 
 
 ## The shadow a building `up` metres high casts on the ground: its foot swept along the light.

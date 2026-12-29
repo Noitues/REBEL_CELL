@@ -6,7 +6,11 @@ render_mode unshaded, cull_back, shadows_disabled;
 // lit parapet inside); CUSTOM0 = window light.
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "raid_board.gdshaderinc"
-const float WALL = 0.5, ROOF = 1.0, INK = 2.0, PARAPET = 3.0;
+const float WALL = 0.5, ROOF = 1.0, INK = 2.0, PARAPET = 3.0, PLANT = 4.0, PLANT_SIDE = 5.0;
+const float CUT_MOST = 200.0; // metres its alpha 1 is
+uniform float low = 0.0; // down in the street: roofs are cut down by COLOR.a, walls and roofs show what they are made of
+uniform float metre = 0.1;
+uniform vec3 rust : source_color = vec3(0.45, 0.25, 0.14);
 uniform float window_share = 0.3;
 uniform vec2 window_size = vec2(15.0, 11.0);
 uniform vec3 warm : source_color = vec3(1.0, 0.66, 0.3);
@@ -16,8 +20,12 @@ uniform float facet = 21.0;
 varying vec3 at;
 varying vec3 out_dir;
 varying vec3 light;
+varying float up;
 
 void vertex() {
+	float cut = COLOR.a * CUT_MOST * low;
+	up = max(0.0, UV.y - cut);
+	VERTEX.y = max(0.0, VERTEX.y - cut * metre);
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	out_dir = NORMAL;
 	light = CUSTOM0.rgb;
@@ -32,9 +40,22 @@ float facets(vec2 p, float seed) {
 void fragment() {
 	float dark = rb_dark(at.xz);
 	vec3 base = rb_linear(COLOR.rgb) * mix(0.75, 1.35, rb_hash(vec2(UV2.x, 3.0)));
+	// up close less of whose ground it is, more of what it is built of
+	float grey = dot(base, vec3(0.3, 0.5, 0.2));
+	vec3 built = mix(vec3(0.075, 0.07, 0.068), vec3(0.1, 0.065, 0.05), step(0.6, rb_hash(vec2(UV2.x, 5.0)))) * mix(0.7, 1.3, rb_hash(vec2(UV2.x, 7.0)));
+	base = mix(base, mix(built, base * 0.075 / max(grey, 0.001), 0.3), low);
 	vec3 col;
 	float glow = 0.8;
-	if (UV2.y > 2.5) {
+	if (UV2.y > 4.5) { // a fan box: louvres on its sides
+		col = base * (out_dir.z > 0.5 ? 1.5 : 0.8) * (1.0 - 0.5 * low * step(0.6, fract(UV.y * 5.0)) * step(abs(UV.x), 0.75));
+		col = mix(col, ink, step(0.93, abs(UV.x)) * low);
+	} else if (UV2.y > 3.5) { // and the fan on top
+		float r = length(UV), turn = atan(UV.y, UV.x) + rc_time(TIME) * 2.0;
+		col = base * 1.9;
+		col = mix(col, ink, low * step(r, 0.72) * (0.55 + 0.45 * step(0.45, fract(turn * 0.955))));
+		col = mix(col, base * 2.2, low * (step(r, 0.16) + step(0.66, r) * step(r, 0.76)));
+		col = mix(col, ink, step(0.93, max(abs(UV.x), abs(UV.y))));
+	} else if (UV2.y > 2.5) {
 		col = base * 2.3;
 		glow = 1.0;
 	} else if (UV2.y > 1.5) {
@@ -42,23 +63,44 @@ void fragment() {
 		glow = 0.2;
 	} else if (UV2.y > 0.75) {
 		col = base * mix(1.0, 1.3, facets(UV, UV2.x));
+		col *= mix(1.0, 0.5 + 0.22 * step(0.5, rb_cloud(UV * 0.06 + UV2.x)) + 0.3 * rb_cloud(UV * 0.3), low); // patched felt
 		glow = 0.4;
 	} else {
 		float tone = out_dir.z > 0.6 ? 0.5 : (out_dir.x < 0.0 ? 0.72 : 0.22);
 		col = base * tone * mix(0.85, 1.15, facets(UV, UV2.x));
-		vec2 cell = floor(UV / window_size), f = fract(UV / window_size);
+		vec2 wall = vec2(UV.x, up);
+		vec2 cell = floor(wall / window_size), f = fract(wall / window_size);
 		float h = rb_hash(cell + UV2.x);
 		float slow = step(0.5, fract(h * 17.0 + rc_time(TIME) * 0.03));
 		float pane = step(0.2, f.x) * step(f.x, 0.8) * step(0.25, f.y) * step(f.y, 0.8);
-		float on = step(1.0 - window_share, h) * mix(0.55, 1.0, slow) * pane;
+		float on = step(1.0 - window_share * mix(1.0, 0.45, low), h) * mix(0.55, 1.0, slow) * pane;
 		float hue = rb_hash(cell * 1.7 + UV2.x);
 		vec3 lamp = hue > 0.8 ? cool : (hue > 0.5 ? warm : rb_linear(light));
-		col *= mix(1.0, 0.6, pane);
+		// up close: plaster and brick with dirt that runs down it, sills, frames, shops along the street
+		float dirt = rb_cloud(vec2(UV.x * 0.16, up * 0.035) + UV2.x);
+		vec3 stone = base * (tone + 0.12) * 1.5;
+		stone *= 0.7 + 0.6 * dirt;
+		stone = mix(stone, rust * (tone + 0.2) * 0.6, step(0.62, rb_cloud(vec2(UV.x * 0.09, up * 0.05) + UV2.x * 3.1)) * 0.5);
+		stone *= 1.0 - 0.18 * step(0.5, fract(up / 1.4)) * step(0.45, rb_hash(vec2(UV2.x, 9.0)));
+		float frame = step(0.15, f.x) * step(f.x, 0.85) * step(0.19, f.y) * step(f.y, 0.86);
+		float sill = step(0.12, f.x) * step(f.x, 0.88) * step(0.13, f.y) * step(f.y, 0.2);
+		float bar = max(step(abs(f.x - 0.5), 0.025), step(abs(f.y - 0.52), 0.03));
+		stone = mix(stone, stone * 0.35, frame);
+		stone = mix(stone, stone * 2.0, sill);
+		float shop = 1.0 - step(1.0, cell.y); // the ground floor
+		float front = floor(UV.x / 26.0), ff = fract(UV.x / 26.0), kind = rb_hash(vec2(front, UV2.x));
+		vec3 store = stone * (kind > 0.6 ? 0.5 + 0.35 * step(0.5, fract(up / 1.1)) : 0.3);
+		if (kind < 0.6) store += (kind < 0.3 ? warm : rb_linear(light)) * 0.22 * step(0.1, ff) * step(ff, 0.62) * step(2.0, up) * (1.0 - dark);
+		store = mix(store, (kind < 0.2 ? vec3(0.24, 0.05, 0.05) : (kind < 0.5 ? vec3(0.04, 0.16, 0.16) : vec3(0.22, 0.14, 0.03))) * (tone + 0.35) * (0.5 + 0.8 * step(0.5, fract(UV.x / 3.2))), step(7.2, up) * step(up, 9.6) * step(0.05, ff) * step(ff, 0.95));
+		stone = mix(stone, store, shop);
+		col = mix(col, stone, low);
+		pane *= mix(1.0, (1.0 - bar) * (1.0 - shop), low);
+		col *= mix(1.0, mix(0.6, 0.45, low), pane);
 		col += lamp * on * (1.0 - dark) * 0.6;
-		col *= mix(0.45, 1.0, smoothstep(0.0, 14.0, UV.y));
+		col *= mix(0.45, 1.0, smoothstep(0.0, 14.0, up));
 		float px = fwidth(UV2.y), corner = min(UV2.y, WALL - UV2.y);
-		col = mix(ink, col, smoothstep(px * 0.7, px * 1.5, corner) * smoothstep(0.0, fwidth(UV.y) * 1.5, UV.y));
+		col = mix(ink, col, smoothstep(px * 0.7, px * 1.5, corner) * smoothstep(0.0, fwidth(up) * 1.5, up));
 	}
 	col *= mix(1.0, 0.16, dark) * rb_focus(at.xz) * rb_hush(at.xz);
-	ALBEDO = col + rb_fire(at.xz, rc_time(TIME)) * glow;
+	ALBEDO = col + rb_fire(at.xz, rc_time(TIME)) * glow * mix(vec3(1.0), 0.15 + base * 5.0, low);
 }

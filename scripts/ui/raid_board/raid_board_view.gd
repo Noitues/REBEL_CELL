@@ -203,14 +203,17 @@ func _event_area(at: Vector2, n: int) -> Rect2:
 	for u: Dictionary in _frame["units"]:
 		if not u["out"] and int(u["corner"]) >= 0 and (int(u["hold"]) > 0 or int(u["back"]) > 0 or u["dark"]) and model.corners[int(u["corner"])].distance_to(pts[0]) < most:
 			pts.append(model.corners[int(u["corner"])])
-	for z: Dictionary in (_frame["foams"] as Array) + (_frame["fires"] as Array):
+	for z: Dictionary in ((_frame["foams"] as Array) + (_frame["fires"] as Array)) if not (_frame["combos"] as Array).is_empty() else []:
 		if int(z["at"]) == n:
 			for c: float in z["area"]:
 				pts.append(model.corners[int(c)])
 	var box := PencilShapes.bounds(pts)
 	box = Rect2(box.position - look.close_grow, box.size + look.close_grow * 2.0)
 	var more := (look.close_least - box.size).max(Vector2.ZERO)
-	return Rect2(box.position - more * 0.5, box.size + more)
+	box = Rect2(box.position - more * 0.5, box.size + more)
+	var alone := (_frame["combos"] as Array).is_empty()
+	var fit := box.size.min(look.close_most if alone else look.combo_most)
+	return Rect2((at if alone else box.get_center()) - fit * 0.5, fit)
 
 
 func _go_close(area: Rect2) -> void:

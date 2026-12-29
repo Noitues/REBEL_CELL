@@ -20,6 +20,7 @@ const SMOKE_OVER := 11
 ## The burning car stands across the corner.
 const CAR_TURN := 0.7
 const BURNING := 1.7
+const FOAM_LESS := 0.85
 ## How a wreck wears its paint: burnt, its lamps dead.
 const WRECK := {"hot": 1.0, "wear": 1.4, "dim": 0.5, "blink": 1.0}
 
@@ -27,6 +28,9 @@ var look: RaidBoardLookData
 var model: RaidBoardModel
 var _foams: Dictionary = {}  # corner -> {node, mat, front, burnt, melt, dying}
 var _fires: Dictionary = {}  # corner -> {node, mat, front, dying}
+
+
+var _bulk := 1.0
 
 
 func _init(p_look: RaidBoardLookData) -> void:
@@ -41,6 +45,17 @@ func open(p_model: RaidBoardModel) -> void:
 		c.queue_free()
 	_foams.clear()
 	_fires.clear()
+
+
+## Flames, smoke and the burning car are `share` of their size on the map; foam fills its street, so it shrinks less.
+func set_bulk(share: float) -> void:
+	_bulk = share
+	for q: Dictionary in _fires.values():
+		for m: ShaderMaterial in [q["mat"], q["smoke"]]:
+			m.set_shader_parameter(&"bulk", share)
+		(q["car"] as Node3D).scale = Vector3.ONE * look.car_long * look.metre * BURNING * share
+	for q: Dictionary in _foams.values():
+		(q["mat"] as ShaderMaterial).set_shader_parameter(&"bulk", lerpf(1.0, share, FOAM_LESS))
 
 
 ## Shows frame `f`; `jump` with every effect as it is, not as it comes.
@@ -65,6 +80,7 @@ func show_frame(f: Dictionary, jump: bool) -> void:
 	for n: int in _fires:
 		if not fires.has(n):
 			_fires[n]["dying"] = true
+	set_bulk(_bulk)
 	if jump:
 		_sweep(ALL)
 
@@ -193,6 +209,7 @@ func _smoke(q: Dictionary, z: Dictionary, from: Vector2) -> void:
 	car.material_override = skin
 	car.transform = Transform3D(Basis(Vector3.UP, CAR_TURN).scaled(Vector3.ONE * long), Vector3(from.x, 0, from.y) * look.metre)
 	(q["node"] as Node).add_child(car)
+	q["car"] = car
 
 
 ## How bright (0 to 1) the fire that began at corner `n` burns `far` metres from there.

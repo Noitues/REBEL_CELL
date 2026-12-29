@@ -553,3 +553,30 @@ func test_what_a_blow_throws_up_settles_and_goes_and_the_street_stays_cracked_un
 	debris.heal(4)
 	await get_tree().process_frame
 	assert_eq(debris.get_child_count(), 0)
+
+
+func test_a_close_look_goes_down_into_the_street_and_the_map_stays_from_above() -> void:
+	var view := _open("turn")
+	var look: RaidBoardLookData = view.look
+	view.settle()
+	assert_eq([view.stage.low, view.stage.bulk, view.stage.camera.pitch_deg], [0.0, 1.0, look.pitch_deg], "the map is seen from above")
+	var on := view.stage.pixel(view.model.corners[0])
+	for i in look.look_steps.size():
+		view.look_closer(on, true)
+		view._process(look.zoom_seconds)
+	assert_eq([view.stage.low, view.stage.camera.pitch_deg], [1.0, look.low_pitch], "the last step is down in the street")
+	assert_almost_eq(view.stage.figures.bulk, look.low_bulk, 0.001, "things fit the street there")
+	for i in look.look_steps.size():
+		view.look_closer(on, false)
+		view._process(look.zoom_seconds)
+	assert_eq([view.stage.low, view.stage.camera.yaw_deg], [0.0, look.yaw_deg], "and back")
+
+
+func test_buildings_keep_clear_of_the_raids_streets() -> void:
+	var view := _open("turn")
+	var mesher := RaidBoardMesher.new(view.look)
+	mesher._find_streets(view.model)
+	var mid := view.model.middle(0)
+	var d := mid[1] * 10.0
+	var n := mid[1].orthogonal() * 10.0
+	assert_true(mesher._clear_of_streets(PackedVector2Array([mid[0] - d - n, mid[0] + d - n, mid[0] + d + n, mid[0] - d + n])).is_empty(), "nothing stands on the roadway")

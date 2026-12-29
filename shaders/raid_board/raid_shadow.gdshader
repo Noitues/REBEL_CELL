@@ -5,6 +5,7 @@ stencil_mode read, write, compare_not_equal, 1;
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "raid_board.gdshaderinc"
 uniform float strength = 0.62;
+uniform float low = 0.0;
 varying vec3 at;
 
 void vertex() {
@@ -13,5 +14,5 @@ void vertex() {
 
 void fragment() {
 	ALBEDO = vec3(0.004, 0.004, 0.02) + rb_fire(at.xz, rc_time(TIME)) * 0.5;
-	ALPHA = strength;
+	ALPHA = strength * mix(1.0, 0.55, low);
 }
