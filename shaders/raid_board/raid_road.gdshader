@@ -39,7 +39,7 @@ void fragment() {
 		if (kind == WALK) {
 			vec2 slab = abs(fract(UV / 6.5) - 0.5) * 6.5;
 			col = pavement * (0.6 + 0.5 * rb_hash(floor(UV / 6.5) + COLOR.b)) * (0.7 + 0.5 * worn);
-			col *= 1.0 - 0.6 * smoothstep(3.25 - max(0.22, fwidth(UV.x)), 3.25, max(slab.x, slab.y));
+			col *= 1.0 - 0.6 * smoothstep(3.25 - max(0.22, max(fwidth(UV.x), 0.0001)), 3.25, max(slab.x, slab.y));
 			col = mix(col, pavement * 2.0, band(y, road_half, road_half + 1.3)); // the kerb
 			col *= 1.0 - 0.85 * band(y, road_half + 1.3, road_half + 1.9);
 		} else {

@@ -37,6 +37,8 @@ const CORNER_Y := 1.42
 const CUT_MOST := 200.0
 const CELL := 160.0
 const SMALLEST := 60.0
+## Twice the area (square metres) under which a triangle is a line.
+const THIN := 0.5
 const SIGHT_STEP := 9.0
 
 var look: RaidBoardLookData
@@ -107,8 +109,12 @@ func _flat(poly: PackedVector2Array, up: float, color: Color, uv2: Vector2) -> v
 	var base := _verts.size()
 	for p in poly:
 		_vertex(world(p, up), Vector3.UP, color, p, uv2)
-	for t in tris:
-		_index.append(base + t)
+	for t in range(0, tris.size(), 3):
+		var from := poly[tris[t]]
+		if absf((poly[tris[t + 1]] - from).cross(poly[tris[t + 2]] - from)) < THIN:
+			continue  # no width, so nothing across it can be worked out: its pixels come out invalid and bloom white
+		for k in 3:
+			_index.append(base + tris[t + k])
 
 
 ## The blocks of the city inside `area`, each in the tone of whose ground it is, and the river.

@@ -204,10 +204,12 @@ func _event_area(at: Vector2, n: int) -> Rect2:
 	var most := maxf(look.close_least.x, look.close_least.y) * look.close_reach
 	for u: Dictionary in _frame["units"]:
 		if not u["out"] and int(u["corner"]) >= 0 and (int(u["hold"]) > 0 or int(u["back"]) > 0 or u["dark"]):
-			far.append(model.corners[int(u["corner"])])
-			if far[far.size() - 1].distance_to(at) < most:
-				pts.append(far[far.size() - 1])
-	if not alone and pts.size() == 1 and far.size() > 1:  # a combo whose units are all farther off is seen from higher up
+			var there := model.corners[int(u["corner"])]
+			if there.distance_to(at) < most:
+				pts.append(there)
+			if int(u["back"]) > 0:
+				far.append(there)
+	if not alone and pts.size() == 1 and far.size() > 1:  # a combo that turned units farther off is seen from higher up
 		var all := PencilShapes.bounds(far)
 		return Rect2(all.position - look.close_grow, all.size + look.close_grow * 2.0)
 	for z: Dictionary in ((_frame["foams"] as Array) + (_frame["fires"] as Array)) if not alone else []:

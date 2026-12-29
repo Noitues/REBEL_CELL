@@ -98,7 +98,7 @@ void fragment() {
 		col *= mix(1.0, mix(0.6, 0.45, low), pane);
 		col += lamp * on * (1.0 - dark) * 0.6;
 		col *= mix(0.45, 1.0, smoothstep(0.0, 14.0, up));
-		float px = fwidth(UV2.y), corner = min(UV2.y, WALL - UV2.y);
+		float px = max(fwidth(UV2.y), 0.0001), corner = min(UV2.y, WALL - UV2.y);
 		col = mix(ink, col, smoothstep(px * 0.7, px * 1.5, corner) * smoothstep(0.0, max(fwidth(up) * 1.5, 0.0001), up));
 	}
 	col *= mix(1.0, 0.16, dark) * rb_focus(at.xz) * rb_hush(at.xz);

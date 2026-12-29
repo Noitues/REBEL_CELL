@@ -42,7 +42,7 @@ float rb_hush(vec2 p) {
 }
 
 vec3 rb_linear(vec3 c) {
-	return pow(c, vec3(2.2));
+	return pow(max(c, vec3(0.0)), vec3(2.2)); // at an edge a tone can come in below 0, and one bad pixel blooms white
 }
 
 // When (0 to 1) the spot `p` of a figure 1 high comes off as it breaks up: from the ground up, in blocks.

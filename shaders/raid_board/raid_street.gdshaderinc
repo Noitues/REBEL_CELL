@@ -19,7 +19,7 @@ vec3 cars(vec2 uv, float seed, float time) {
 }
 
 void fragment() {
-	float kind = floor(UV2.x + 0.5), y = abs(UV.y), aa = fwidth(UV.y) * 1.2;
+	float kind = floor(UV2.x + 0.5), y = abs(UV.y), aa = max(fwidth(UV.y), 0.0001) * 1.2;
 	vec3 line = rb_linear(COLOR.rgb), col;
 	float a = 1.0, dark = rb_dark(at.xz);
 	if (kind == CITY || kind == DECK) {

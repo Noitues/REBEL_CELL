@@ -15,7 +15,7 @@ void vertex() {
 void fragment() {
 	vec2 m = at.xz / metre;
 	vec3 col = rb_linear(COLOR.rgb);
-	float px = fwidth(m.x) + fwidth(m.y);
+	float px = max(fwidth(m.x), 0.0001) + max(fwidth(m.y), 0.0001);
 	if (UV2.x > 2.5) {
 		float wave = sin(m.y * 0.05 + sin(m.x * 0.04 + rc_time(TIME) * 0.5) * 2.0 - rc_time(TIME) * 0.6);
 		col += col * smoothstep(0.9, 1.0, wave) * 1.2;
