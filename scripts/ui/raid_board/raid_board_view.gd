@@ -109,6 +109,9 @@ func show_frame(i: int, jump: bool = false) -> void:
 		if jump:
 			_in = 0.0
 			stage.push(_close, 0.0)
+	if _frame["phase"] in RaidBoardMarks.AFTER:
+		_put(true)  # the raid is over: its pieces are gone, they do not go
+		return
 	var sprung := sprung_corner(before, _frame) if not jump else -1
 	var box := RaidBoardMarks.fresh_box(before, _frame) if not jump and not (_frame["combos"] as Array).is_empty() else -1
 	if (sprung >= 0 or box >= 0) and not Settings.reduce_motion and wants_close_look(_frame, _seen_round):
