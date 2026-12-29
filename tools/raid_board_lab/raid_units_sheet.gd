@@ -1,6 +1,6 @@
 extends Control
 ## The five units of the raid side by side: the symbol on the map, the model that wears it as its light, and that model
-## as it moves: it stands, walks, and a trap catches it (the truck rams a wall instead).
+## as it moves: it stands, walks, a trap catches it (the truck rams a wall instead), and it breaks into digits.
 ##   python tools/run_windowed.py --log <f> -- --resolution 1600x900 res://tools/raid_board_lab/raid_units_sheet.tscn -- --out=<png> [--at=<seconds>]
 ## Film: --fixed-fps 24 --write-movie <avi> <scene> -- --film
 
@@ -9,11 +9,12 @@ const SYMBOL_PX := 30.0
 const WIDE := 100.0
 const APART := 150.0
 const MOVES_AT := 236.0
-## One round of a unit's moves (seconds): it stands, walks to the right, walks towards us, is caught.
+## One round of a unit's moves (seconds): it stands, walks to the right, walks towards us, is caught, is out.
 const STAND := 1.0
 const RIGHT := 2.6
 const DOWN := 4.2
-const ROUND := 6.0
+const OUT := 5.8
+const ROUND := 8.0
 const SPEED := 150.0
 
 var _look: RaidBoardLookData = RaidBoardView.LOOK
@@ -21,6 +22,8 @@ var _still: RaidBoardFigures
 var _moving: RaidBoardFigures
 var _t := 0.0
 var _went := Vector2.ZERO
+var _broken := false
+var _bits: RaidBoardBits
 
 
 func _ready() -> void:
@@ -47,6 +50,9 @@ func _ready() -> void:
 	eye.position = eye.basis.z * 400.0 + eye.basis.y * -2.0
 	_still = RaidBoardFigures.new(_look)
 	_moving = RaidBoardFigures.new(_look)
+	_bits = RaidBoardBits.new(_look)
+	_moving.bits = _bits
+	view.add_child(_bits)
 	for f: RaidBoardFigures in [_still, _moving]:
 		view.add_child(f)
 		f.facing = eye.basis
@@ -59,7 +65,7 @@ func _ready() -> void:
 			RaidBoardGlyphs.unit(icons, KINDS[i], Vector2(size.x * 0.5 + (i - 2) * APART * _look.metre * size.x / WIDE, size.y * 0.13), SYMBOL_PX, _look.enemy))
 	for a in OS.get_cmdline_user_args():
 		if a == "--film":
-			await get_tree().create_timer(ROUND * 2.0).timeout
+			await get_tree().create_timer(ROUND).timeout
 			_done()
 		elif a.begins_with("--out="):
 			var at := 0.4
@@ -87,6 +93,14 @@ func _process(delta: float) -> void:
 		way = Vector2(-0.6, 0.8)
 	_went += way * SPEED * delta
 	_place(_still, Vector2.ZERO, Vector2.ZERO, false, 0.0, delta)
+	if now >= OUT:
+		if not _broken:
+			for i in KINDS.size():
+				_moving.break_up(i, KINDS[i], _look.enemy)
+		_broken = true
+		_moving.place({}, 1.0, delta)
+		return
+	_broken = false
 	_place(_moving, _went, way, now >= DOWN, now - DOWN, delta)
 	# the street goes by under them: they stay in the picture
 	_moving.position = Vector3(-_went.x, 0, MOVES_AT - _went.y) * _look.metre

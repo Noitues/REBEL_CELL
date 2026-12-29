@@ -165,6 +165,23 @@ func test_a_model_walks_by_the_way_it_covers_and_every_part_has_a_pose() -> void
 		model.free()
 
 
+func test_a_unit_that_is_out_breaks_into_digits() -> void:
+	var view := _open("wall")
+	var out_in := func(f: Dictionary) -> int: return (f["units"] as Array).filter(func(u: Dictionary) -> bool: return u["out"]).size()
+	var had: int = out_in.call(view.model.frames[0])
+	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return out_in.call(f) > had)
+	view.show_frame(i - 1, true)
+	view.show_frame(i, true)
+	assert_eq(view.stage.bits.flying(), 0, "shown at once, nothing flies")
+	view.show_frame(i - 1, true)
+	view.show_frame(i)
+	assert_eq(view.stage.bits.flying(), int(out_in.call(view.model.frames[i])) - had, "a burst for each")
+	view.stage.bits._process(10.0)
+	assert_eq(view.stage.bits.flying(), 0, "and it ends")
+	var truck: Node = autofree((RaidBoardFigures.MODELS["TRUCK"] as PackedScene).instantiate())
+	assert_eq(RaidBoardBits.surface_of(truck.get_children(), 40).size(), 40)
+
+
 func test_the_pencil_goes_round_a_model() -> void:
 	var view := _open("turn")
 	var on: Vector2 = view.marks._spots.values()[0]

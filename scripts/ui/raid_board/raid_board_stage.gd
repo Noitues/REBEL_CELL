@@ -22,6 +22,7 @@ var model: RaidBoardModel
 var effects: RaidBoardEffects
 var props: RaidBoardProps
 var figures: RaidBoardFigures
+var bits: RaidBoardBits
 var _view := SubViewport.new()
 var _eye := Camera3D.new()
 var _mats: Dictionary = {}
@@ -67,7 +68,10 @@ func _init(p_look: RaidBoardLookData) -> void:
 	props = RaidBoardProps.new(look)
 	_view.add_child(props)
 	figures = RaidBoardFigures.new(look)
+	bits = RaidBoardBits.new(look)
+	figures.bits = bits
 	_view.add_child(figures)
+	_view.add_child(bits)
 	_all(&"far_light", look.far_light)
 	_all(&"focus_fall", look.far_fall * look.metre)
 	_all(&"fire_color", look.fire)
@@ -107,6 +111,7 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2) -> void:
 	effects.open(model)
 	props.open(model)
 	figures.clear()
+	bits.clear()
 	set_light({})
 
 

@@ -44,3 +44,9 @@ float rb_hush(vec2 p) {
 vec3 rb_linear(vec3 c) {
 	return pow(c, vec3(2.2));
 }
+
+// When (0 to 1) the spot `p` of a figure 1 high comes off as it breaks up: from the ground up, in blocks.
+float rb_left(vec3 p) {
+	vec3 cell = floor(p * 15.0);
+	return clamp(p.y / 1.35, 0.0, 1.0) * 0.7 + 0.3 * rb_hash(cell.xy + cell.z * 7.3);
+}

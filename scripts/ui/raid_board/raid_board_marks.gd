@@ -119,6 +119,8 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 	stage.effects.show_frame(f, jump)
 	stage.props.show_frame(f, _before, jump or Settings.reduce_motion)
 	stage.set_light(f)
+	if not jump:
+		_break_up(_before, f)
 	_left = _spots
 	_spots = _spread()
 	_stand(0.0)
@@ -182,6 +184,26 @@ func _loop_of(c: Dictionary) -> Rect2:
 
 
 ## True while units still walk.
+## Every unit that is out since frame `before` breaks into digits where it stood: its model up close, its symbol from afar.
+func _break_up(before: Dictionary, f: Dictionary) -> void:
+	if before.is_empty() or Settings.reduce_motion or Settings.reduce_effects:
+		return
+	var stood := {}
+	for u: Dictionary in before["units"]:
+		if not u["out"] and int(u["corner"]) >= 0:
+			stood[int(u["id"])] = u
+	for u: Dictionary in f["units"]:
+		var id := int(u["id"])
+		if not u["out"] or not stood.has(id):
+			continue
+		var was: Dictionary = stood[id]
+		if stage.near() > 0.5 and stage.figures.break_up(id, was["kind"], _tint(was)):
+			continue
+		var at := model.corners[int(was["corner"])] * look.metre
+		var r := look.unit_px * k() / stage.px(1.0) * look.metre
+		stage.bits.burst(stage.bits.of_symbol(was["kind"], Vector3(at.x, 0, at.y), r, stage.figures.facing, _tint(was), id), r * look.symbol_bit_high, r * look.symbol_bit_far)
+
+
 func walking() -> bool:
 	return _walked < 1.0
 

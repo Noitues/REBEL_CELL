@@ -68,6 +68,17 @@ const ZONES := 3
 ## How tall a unit's model stands (metres: a toy on the map, so it reads), and between two of them.
 @export var body_high: float = 92.0
 @export var body_gap: float = 104.0
+## A unit that is out: seconds it stands white, seconds it takes to come apart, seconds a digit of it flies; how many
+## digits a model and a symbol on the map make, and how tall one is (shares of the model's height, the symbol's radius).
+@export var break_flash: float = 0.1
+@export var break_seconds: float = 0.7
+@export var bit_seconds: float = 1.0
+@export var model_bits: int = 120
+@export var symbol_bits: int = 16
+@export var model_bit_high: float = 0.24
+@export var symbol_bit_high: float = 1.6
+## How far a symbol's digits fly (its radii): out from behind the units that still stand there.
+@export var symbol_bit_far: float = 5.5
 ## What a BLACKOUT leaves of a model's paint; its light stays.
 @export_range(0.0, 1.0) var dark_body: float = 0.35
 ## The light a unit's machine throws on the street, in its corporation's vehicle colour (ART_BIBLE 2.4), and how wide.

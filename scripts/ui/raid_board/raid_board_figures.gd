@@ -35,6 +35,10 @@ var look: RaidBoardLookData
 var facing := Basis.IDENTITY
 var _bodies: Dictionary = {}  # unit id -> Node3D: its parts under "Model", its beam and its pool of light
 var _states: Dictionary = {}  # unit id -> RaidBoardPoses state, plus at (metres), side (1 or -1: which way a bike faces), mat, rest
+## Where the digits of a unit that breaks up go.
+var bits: RaidBoardBits
+var _breaking: Array[Dictionary] = []  # {body, mat, rest, age}
+var _surfaces: Dictionary = {}  # kind -> the spots its digits come from
 var _beam: ArrayMesh
 var _pool: ArrayMesh
 var _t := 0.0
@@ -48,6 +52,9 @@ func _init(p_look: RaidBoardLookData) -> void:
 func clear() -> void:
 	for b: Node in _bodies.values():
 		b.queue_free()
+	for q in _breaking:
+		(q["body"] as Node).queue_free()
+	_breaking.clear()
 	_bodies.clear()
 	_states.clear()
 
@@ -56,6 +63,7 @@ func clear() -> void:
 func place(units: Dictionary, near: float, delta: float) -> void:
 	if not Settings.reduce_effects:
 		_t += delta
+	_come_apart(delta)
 	visible = near > 0.01
 	if not visible:
 		return
@@ -91,6 +99,46 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		pool.global_transform = global_transform * Transform3D(Basis.from_scale(Vector3.ONE * look.pool_wide * look.metre * near), Vector3(q["at"].x * look.metre, 0.3, q["at"].y * look.metre))
 		pool.visible = not u["dark"]
 		_torch(b, q, near)
+
+
+## Unit `id` of `kind` is out: its model stands white for a moment, then comes apart into digits. Without a model of it
+## in the picture nothing happens (false).
+func break_up(id: int, kind: String, tint: Color) -> bool:
+	if not visible or not _bodies.has(id):
+		return false
+	var b: Node3D = _bodies[id]
+	var model: Node3D = b.get_node("Model")
+	if not _surfaces.has(kind):
+		_surfaces[kind] = RaidBoardBits.surface_of(model.get_children(), look.model_bits)
+	var spots: Array[Dictionary] = []
+	var i := 0
+	for q: Dictionary in _surfaces[kind]:
+		i += 1
+		var at: Vector3 = (model.get_node(String(q["part"])) as Node3D).global_transform * (q["at"] as Vector3)
+		var own := b.global_transform.affine_inverse() * at
+		var paint: Color = q["color"]
+		var after := look.break_flash + look.break_seconds * (clampf(own.y / 1.35, 0.0, 1.0) * 0.7 + 0.3 * RaidBoardEffects.luck(i))
+		spots.append({"at": at, "color": tint if paint.a > 0.1 and paint.a < 0.9 else Color(paint, 1.0), "after": after, "way": RaidBoardBits.thrown(Vector2(own.x, own.y - 0.5), i)})
+	bits.burst(spots, look.model_bit_high * look.body_high * look.metre, look.body_high * look.metre * 0.6)
+	for left: String in ["Beam", "Pool"]:
+		(b.get_node(left) as Node3D).visible = false
+	_breaking.append({"body": b, "mat": _states[id]["mat"], "age": 0.0})
+	_bodies.erase(id)
+	_states.erase(id)
+	return true
+
+
+func _come_apart(delta: float) -> void:
+	for q in _breaking:
+		q["age"] += delta
+		var share := clampf((q["age"] - look.break_flash) / look.break_seconds, 0.0, 1.0)
+		var mat: ShaderMaterial = q["mat"]
+		mat.set_shader_parameter(&"flash", 1.0 if q["age"] < look.break_flash else 0.0)
+		for m: ShaderMaterial in [mat, mat.next_pass]:
+			m.set_shader_parameter(&"gone", share)
+		if share >= 1.0:
+			(q["body"] as Node).queue_free()
+	_breaking = _breaking.filter(func(q: Dictionary) -> bool: return q["age"] < look.break_flash + look.break_seconds)
 
 
 ## Moves the state of unit `id` on by `delta` and the way it went since the last time.

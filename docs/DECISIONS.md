@@ -10368,3 +10368,10 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   slide. A trap's hit squashes the unit and the trooper braces; a truck's ram is driven back by the wall; a bike turns to the way it goes. Reduced motion
   holds them still. The light runs round each symbol (stops under reduced effects).
 - Open: the raid belongs to whichever corporation the campaign picks later; the units are painted for Solace only.
+
+## 2026-12-29 - A unit that is out breaks into 0s and 1s (designer)
+- Up close its model stands white for a moment, then comes off block by block from the ground up; every digit has the colour of the spot it broke from
+  (`RaidBoardFigures.break_up`, `RaidBoardBits`). From afar its symbol bursts the same way. It is ART_BIBLE's "drone and enemy destruction" in bits,
+  with the kit's digit atlas; the digits have no target here, they drift up and are gone. Counts, sizes and times are in `RaidBoardLookData`.
+- It does not move the camera (that stays for the first trap of a turn and combos) and does not play under reduced motion or effects: the unit is gone.
+- A truck that has rammed a wall open is out by the browser's rules, so it breaks up with the wall.
