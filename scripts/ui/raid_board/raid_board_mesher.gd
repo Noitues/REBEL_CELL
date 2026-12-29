@@ -243,11 +243,13 @@ func _take(taken: Dictionary, foot: PackedVector2Array) -> void:
 
 func _is_free(foot: PackedVector2Array, block: PackedVector2Array, model: RaidBoardModel, taken: Dictionary) -> bool:
 	for p in foot:
-		if not Geometry2D.is_point_in_polygon(p, block) or Geometry2D.is_point_in_polygon(p, model.city.river):
+		if not Geometry2D.is_point_in_polygon(p, block):
 			return false
-	if _area_of(_clear_of_streets(foot)) < _area_of(foot) * 0.99:
-		return false
 	var mid := (foot[0] + foot[2]) * 0.5
+	for p: Vector2 in [mid, foot[0], foot[2]]:  # most lots are full: in the middle of a house is no room
+		for other: PackedVector2Array in taken.get(Vector2i(floori(p.x / CELL), floori(p.y / CELL)), []):
+			if absf(other[0].x - p.x) < CELL and absf(other[0].y - p.y) < CELL and Geometry2D.is_point_in_polygon(p, other):
+				return false
 	for line in model.city.decks:
 		for k in line.size() - 1:
 			if Geometry2D.get_closest_point_to_segment(mid, line[k], line[k + 1]).distance_to(mid) < look.deck_half + look.fill_step.length() * 0.5:
@@ -256,7 +258,7 @@ func _is_free(foot: PackedVector2Array, block: PackedVector2Array, model: RaidBo
 		for other: PackedVector2Array in taken.get(Vector2i(floori(p.x / CELL), floori(p.y / CELL)), []):
 			if not Geometry2D.intersect_polygons(foot, other).is_empty():
 				return false
-	return true
+	return _area_of(_clear_of_streets(foot)) >= _area_of(foot) * 0.99  # the dearest question last
 
 
 ## The roof's drawn edge: an ink line round it and the lit parapet inside.
@@ -397,13 +399,16 @@ func roads(model: RaidBoardModel) -> ArrayMesh:
 		for k in 20:
 			ring.append(model.corners[n] + Vector2.RIGHT.rotated(TAU * k / 20.0) * look.road_lane * 1.12)
 		_flat(ring, CORNER_Y, Palette.VINYL_INK, Vector2(CORNER, 0))
+	var courses: Array[PackedVector2Array] = []
+	for i in (model.data["streets"] as Array).size():
+		courses.append(model.course(i))
 	for line in model.city.decks:
-		_flyover(line, model)
+		_flyover(line, courses)
 	return _mesh()
 
 
 ## What holds the highway up: its two walls and a pier every so often, never in a street of the raid.
-func _flyover(line: PackedVector2Array, model: RaidBoardModel) -> void:
+func _flyover(line: PackedVector2Array, courses: Array[PackedVector2Array]) -> void:
 	var gone := 0.0
 	for k in line.size() - 1:
 		var long := line[k].distance_to(line[k + 1])
@@ -420,8 +425,7 @@ func _flyover(line: PackedVector2Array, model: RaidBoardModel) -> void:
 		while next < gone + long:
 			var at := line[k] + d * (next - gone)
 			var clear := true
-			for i in (model.data["streets"] as Array).size():
-				var course := model.course(i)
+			for course in courses:
 				for c in course.size() - 1:
 					clear = clear and Geometry2D.get_closest_point_to_segment(at, course[c], course[c + 1]).distance_to(at) > look.road_half
 			if clear:
