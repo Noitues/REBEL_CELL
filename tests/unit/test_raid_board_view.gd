@@ -92,19 +92,55 @@ func test_a_file_that_is_no_raid_is_refused() -> void:
 	assert_null(RaidBoardModel.read(DIR + "missing.json", _city))
 
 
-func test_a_sprung_trap_becomes_a_thing_in_the_city_and_holds_its_figures() -> void:
+func test_a_sprung_trap_becomes_a_thing_in_the_city() -> void:
 	var view := _open("turn")
 	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return not (f["foams"] as Array).is_empty())
 	view.show_frame(i - 1, true)
 	assert_eq(view.stage.effects.get_child_count(), 0, "a trap that waits is only a sticker")
 	view.show_frame(i)
-	var held := (view.model.frames[i]["units"] as Array).filter(RaidBoardEffects.stands).size()
-	assert_gt(held, 0)
-	assert_eq(view.stage.effects.get_child_count(), 1 + held, "the foam, and every unit it holds")
+	view.settle()
+	assert_eq(view.stage.effects.get_child_count(), 1, "the foam")
+	assert_eq(view.stage.near(), 1.0, "the first trap of a turn has its close look")
 	assert_null(view.marks.get_node_or_null("ComboName"))
 	i = _frame_with(view.model, func(f: Dictionary) -> bool: return not (f["combos"] as Array).is_empty())
 	view.show_frame(i)
+	view.settle()
 	assert_eq((view.marks.get_node("ComboName") as RaidSticker).text, "FLASHOVER", "a combo's name is a sticker")
+
+
+func test_the_camera_goes_in_for_the_first_trap_of_a_turn_and_for_combos_only() -> void:
+	assert_true(RaidBoardView.wants_close_look({"round": 1, "combos": []}, 0), "the first of a new turn")
+	assert_false(RaidBoardView.wants_close_look({"round": 1, "combos": []}, 1), "the next one of that turn")
+	assert_true(RaidBoardView.wants_close_look({"round": 1, "combos": [{}]}, 1), "a combo always")
+
+
+func test_the_other_traps_leave_their_objects_and_a_rammed_wall_goes() -> void:
+	for q: Array in [["dark", "dark", 1], ["orders", "jams", 2]]:  # a sign; a sign and its traffic
+		var view := _open(q[0])
+		var i := _frame_with(view.model, func(f: Dictionary) -> bool: return not (f[q[1]] as Array).is_empty())
+		view.show_frame(i - 1, true)
+		var had := view.stage.props.get_child_count()
+		view.show_frame(i)
+		view.settle()
+		assert_eq(view.stage.props.get_child_count() - had, q[2], q[1])
+	var view := _open("wall")
+	var gone := -1
+	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return (f["units"] as Array).any(func(u: Dictionary) -> bool: return int(u["smash"]) >= 0))
+	for u: Dictionary in view.model.frames[i]["units"]:
+		gone = maxi(gone, int(u["smash"]))
+	view.show_frame(i, true)
+	assert_not_null(view.stage.props.get_node_or_null("Wall%d" % gone))
+	i = _frame_with(view.model, func(f: Dictionary) -> bool: return not (f["roadblocks"] as Array).has(float(gone)))
+	view.show_frame(i)
+	await get_tree().process_frame
+	assert_null(view.stage.props.get_node_or_null("Wall%d" % gone), "rammed open")
+
+
+func test_a_model_wears_the_symbol_of_the_map() -> void:
+	for kind: String in ["SCOUT", "TROOPER", "TRUCK", "BIKE", "COMMANDER"]:
+		var on_map := RaidBoardGlyphs.unit_shape(kind, Vector2.ZERO, 10.0)
+		assert_gt(Geometry2D.triangulate_polygon(on_map).size(), 0, "%s can be drawn" % kind)
+		assert_eq(RaidBoardParts.symbol(kind, 10.0).size(), on_map.size(), kind)
 
 
 func test_a_held_trap_shows_where_it_may_not_go() -> void:

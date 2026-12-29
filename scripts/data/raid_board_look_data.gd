@@ -65,13 +65,44 @@ const ZONES := 3
 ## Flames: metres between them, their height (least, most).
 @export var flame_step: float = 13.0
 @export var flame_high: Vector2 = Vector2(34, 70)
-## How tall a caught trooper stands (metres: a toy on the map, so it reads), and between two of them.
-@export var body_high: float = 100.0
-@export var body_gap: float = 58.0
+## How tall a unit's model stands (metres: a toy on the map, so it reads), and between two of them.
+@export var body_high: float = 92.0
+@export var body_gap: float = 104.0
+## What a BLACKOUT leaves of a model's paint; its light stays.
+@export_range(0.0, 1.0) var dark_body: float = 0.35
 @export var body_color: Color = Color("#4a5078")
 @export var body_rim: Color = Color("#9d7bff")
 @export var body_lamp: Color = Color("#ffb000")
+## The object a trap leaves at its corner (metres high, and how far beside the way it stands).
+@export var prop_high: float = 120.0
+@export var prop_side: float = -95.0
+## A JAM's traffic: a car's length, metres from one to the next, how far it queues down each street.
+@export var car_long: float = 32.0
+@export var car_step: float = 38.0
+@export var car_glass: Color = Color("#596680")
+@export var headlight: Color = Color("#fff2bf")
+@export var jam_queue: float = 170.0
+## How fast a BLACKOUT runs, in shares of spread_speed.
+@export var dark_speed: float = 0.8
+## FALSE ORDERS' arrows on the street: metres between them, their size.
+@export var arrow_step: float = 30.0
+@export var arrow_big: float = 24.0
+## A roadblock as a barricade (metres high), the seconds between two hits of a ram, how many pieces it bursts into.
+@export var wall_high: float = 52.0
+@export var stone: Color = Color("#7d8296")
+@export var ram_seconds: float = 0.7
+@export var chunks: int = 14
+## The camera goes in for the first trap of a turn and for combos: how long it takes, how long it stays, how much city
+## (metres) it keeps round the event. A closer look by hand shows `look_wide` metres.
 @export var zoom_seconds: float = 0.55
+@export var close_seconds: float = 2.6
+@export var close_grow: Vector2 = Vector2(110, 130)
+@export var close_least: Vector2 = Vector2(620, 420)
+## Units farther from the trap than this many times `close_least` stay out of its close look.
+@export var close_reach: float = 1.5
+@export var look_wide: float = 700.0
+## How much closer than the whole raid the camera is when symbols begin to grow into models, and when they are.
+@export var near_zoom: Vector2 = Vector2(1.35, 2.1)
 ## Seconds a sticker takes to slap down, and to peel off when it is sprung.
 @export var slap_seconds: float = 0.22
 @export var peel_seconds: float = 0.45

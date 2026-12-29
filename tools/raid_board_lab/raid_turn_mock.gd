@@ -1,8 +1,8 @@
 extends Control
 ## Mock of one whole turn of the slow-burn raid in its art styles, on the real raid board: a FOAM sticker is carried to
 ## a street (and refused on the way), CAR FIRE beside it, START, the column walks, the FOAM is sprung, then the fire:
-## FLASHOVER. The raid is a real one of the browser build (fixtures/raid_turn.json); only the timing, the pointer and
-## the camera's push are staged here.
+## FLASHOVER. The raid is a real one of the browser build (fixtures/raid_turn.json); only the timing and the
+## pointer are staged here.
 ##   godot --path . res://tools/raid_board_lab/raid_turn_mock.tscn
 ## Film: tools/run_windowed.py ... -- --resolution 1920x1080 --fixed-fps 30 --write-movie <x.avi> <scene>
 ## Stills: -- --stills=<dir>. Half of it: -- --part=plan (to START) or --part=run (from there).
@@ -19,7 +19,6 @@ const LAST := 17
 const FOAM_AT := 81
 const FIRE_AT := 70
 const REFUSED_AT := 102
-const CLOSE_GROW := Vector2(40, 90)
 const ARROW := [Vector2(0, 0), Vector2(0, 26), Vector2(6, 20), Vector2(11, 30), Vector2(16, 28), Vector2(11, 18), Vector2(19, 18)]
 
 var _view := RaidBoardView.new()
@@ -91,12 +90,6 @@ func _corner(n: int) -> Vector2:
 	return _view.stage.pixel(_view.model.corners[n])
 
 
-func _push(area: Rect2, from: float, to: float) -> void:
-	var tw := create_tween()
-	tw.tween_method(func(s: float) -> void: _view.stage.push(area, s), from, to, _view.look.zoom_seconds).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	await tw.finished
-
-
 func _plan() -> void:
 	await _wait(0.9)
 	await _still("plan")
@@ -131,15 +124,8 @@ func _run() -> void:
 		_view.show_frame(i)
 		await _wait(0.62)
 	await _still("walk")
-	var pts := PackedVector2Array()
-	for n: float in _view.model.frames[SPRUNG]["foams"][0]["area"]:
-		pts.append(_view.model.corners[int(n)])
-	var box := PencilShapes.bounds(pts)
-	var area := Rect2(box.position - CLOSE_GROW, box.size + CLOSE_GROW * 2.0)
-	await _push(area, 0.0, 1.0)
-	await _wait(0.15)
 	_view.show_frame(SPRUNG)
-	await _wait(0.2)
+	await _wait(_view.look.zoom_seconds + 0.2)
 	await _still("peel")
 	await _wait(1.4)
 	await _still("foam")
@@ -155,7 +141,8 @@ func _run() -> void:
 	_view.show_frame(FLASHOVER + 1)
 	await _wait(0.9)
 	await _still("burning")
-	await _push(area, 1.0, 0.0)
+	_view.look_closer(Vector2.ZERO, false)
+	await _wait(_view.look.zoom_seconds)
 	for i in range(FLASHOVER + 2, LAST):
 		_view.show_frame(i)
 		await _wait(0.7)

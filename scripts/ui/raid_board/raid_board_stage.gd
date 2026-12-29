@@ -18,8 +18,10 @@ const OVERDRAW := 160.0
 var look: RaidBoardLookData
 var camera := CityIsoCamera.new()
 var model: RaidBoardModel
-## What the raid does to the city: foam, flames, the units caught in them.
+## What the raid does to the city: foam and flames; the objects of the other traps; the units as models.
 var effects: RaidBoardEffects
+var props: RaidBoardProps
+var figures: RaidBoardFigures
 var _view := SubViewport.new()
 var _eye := Camera3D.new()
 var _mats: Dictionary = {}
@@ -62,6 +64,10 @@ func _init(p_look: RaidBoardLookData) -> void:
 	(_mats["plan"] as ShaderMaterial).render_priority = 1
 	effects = RaidBoardEffects.new(look)
 	_view.add_child(effects)
+	props = RaidBoardProps.new(look)
+	_view.add_child(props)
+	figures = RaidBoardFigures.new(look)
+	_view.add_child(figures)
 	_all(&"far_light", look.far_light)
 	_all(&"focus_fall", look.far_fall * look.metre)
 	_all(&"fire_color", look.fire)
@@ -99,6 +105,8 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2) -> void:
 	var box: Array = model.data["box"]
 	_all(&"focus_box", Vector4(box[0], box[1], box[2], box[3]) * look.metre)
 	effects.open(model)
+	props.open(model)
+	figures.clear()
 	set_light({})
 
 
@@ -136,6 +144,8 @@ func _fit(screen: Vector2) -> void:
 func _aim() -> void:
 	_eye.transform = camera.transform()
 	_eye.size = camera.ortho
+	props.facing = _eye.basis
+	figures.facing = _eye.basis
 
 
 ## The camera `share` of the way (0 to 1) from the whole raid to the city's rectangle `area` (metres) filling the screen.
@@ -158,6 +168,11 @@ func push(area: Rect2, share: float) -> void:
 ## How much closer the camera is than the whole raid.
 func zoom() -> float:
 	return _home_ortho / camera.ortho
+
+
+## How close the camera is: 0 the map with its symbols, 1 the street with its models.
+func near() -> float:
+	return smoothstep(look.near_zoom.x, look.near_zoom.y, zoom())
 
 
 ## The rest of the city steps back from the event round city point `at`, `reach` metres wide, for a moment.
@@ -226,14 +241,14 @@ func _glow(list: Array) -> PackedVector4Array:
 	return out
 
 
-## One spot per effect of `list`, over all it covers.
+## One spot per BLACKOUT of `list`, over all it covers, as far as it has run.
 func _spots(list: Array) -> PackedVector4Array:
 	var out := PackedVector4Array()
 	for z: Dictionary in list:
 		var at := model.corners[int(z["at"])]
-		var r := reach_of(z)
+		var r := minf(reach_of(z), props.dark_front(int(z["at"])))
 		if out.size() < SPOTS:
-			out.append(Vector4(at.x * look.metre, at.y * look.metre, r * look.metre, 1.0))
+			out.append(Vector4(at.x * look.metre, at.y * look.metre, maxf(r * look.metre, 0.01), 1.0))
 	while out.size() < SPOTS:
 		out.append(Vector4.ZERO)
 	return out

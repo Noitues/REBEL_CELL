@@ -29,6 +29,14 @@ var _hud := Control.new()
 var _column: RaidBoardColumn
 var _paper: RaidPaper
 var _frame: Dictionary = {}
+var _close := Rect2()  # the part of the city (metres) the camera is on, or goes to
+var _was := Rect2()  # where it pans from, when it is close already
+var _pan := 1.0
+var _in := 0.0  # how far it is there
+var _goal := 0.0
+var _stay := 0.0  # seconds until it goes back (INF: the player looks)
+var _waits := false  # a frame to show once the camera is there
+var _seen_round := -1  # the turn whose first trap has had its close look
 
 
 func _init(p_look: RaidBoardLookData = LOOK) -> void:
@@ -50,6 +58,12 @@ func _init(p_look: RaidBoardLookData = LOOK) -> void:
 ## Opens the raid `p_model` at frame `at`.
 func open(p_model: RaidBoardModel, at: int = 0) -> void:
 	model = p_model
+	_frame = {}
+	_in = 0.0
+	_pan = 1.0
+	_goal = 0.0
+	_waits = false
+	_seen_round = -1
 	stage.show_raid(model, size)
 	_build_hud()
 	show_frame(at, true)
@@ -57,7 +71,102 @@ func open(p_model: RaidBoardModel, at: int = 0) -> void:
 
 ## Shows frame `i`; `jump` without the walk from the one before.
 func show_frame(i: int, jump: bool = false) -> void:
+	settle()
+	var before := _frame
 	_frame = model.frames[clampi(i, 0, model.frames.size() - 1)]
+	var sprung := sprung_corner(before, _frame) if not jump else -1
+	if sprung >= 0 and not Settings.reduce_motion and wants_close_look(_frame, _seen_round):
+		_seen_round = int(_frame["round"])
+		_go_close(_event_area(sprung))
+		_stay = look.close_seconds
+		if _in < 1.0 or _pan < 1.0:
+			_waits = true
+			return
+	_put(jump)
+
+
+## The camera is where it goes, and what waited for it is on the board.
+func settle() -> void:
+	if _waits:
+		_waits = false
+		_in = _goal
+		_pan = 1.0
+		stage.push(_close, _in)
+		_put(false)
+
+
+## The corner of the trap that was sprung between frames `before` and `now`, or -1.
+static func sprung_corner(before: Dictionary, now: Dictionary) -> int:
+	if before.is_empty() or now["did"] != "trap_sprung":
+		return -1
+	var left := {}
+	for t: Dictionary in now["traps"]:
+		left[int(t["corner"])] = true
+	for t: Dictionary in before["traps"]:
+		if not left.has(int(t["corner"])):
+			return int(t["corner"])
+	return -1
+
+
+## The camera goes in only for the first trap of a turn and for combos (designer 2026-12-29), so it stays an event.
+static func wants_close_look(now: Dictionary, seen_round: int) -> bool:
+	return int(now["round"]) != seen_round or not (now["combos"] as Array).is_empty()
+
+
+## What a close look at the trap of corner `n` shows (metres): the corner, and the units it caught nearby.
+func _event_area(n: int) -> Rect2:
+	var pts := PackedVector2Array([model.corners[n]])
+	var most := maxf(look.close_least.x, look.close_least.y) * look.close_reach
+	for u: Dictionary in _frame["units"]:
+		if not u["out"] and int(u["corner"]) >= 0 and (int(u["hold"]) > 0 or int(u["back"]) > 0 or u["dark"]) and model.corners[int(u["corner"])].distance_to(pts[0]) < most:
+			pts.append(model.corners[int(u["corner"])])
+	for z: Dictionary in (_frame["foams"] as Array) + (_frame["fires"] as Array):
+		if int(z["at"]) == n:
+			for c: float in z["area"]:
+				pts.append(model.corners[int(c)])
+	var box := PencilShapes.bounds(pts)
+	box = Rect2(box.position - look.close_grow, box.size + look.close_grow * 2.0)
+	var more := (look.close_least - box.size).max(Vector2.ZERO)
+	return Rect2(box.position - more * 0.5, box.size + more)
+
+
+func _go_close(area: Rect2) -> void:
+	_was = _close if _in > 0.0 else area
+	_pan = 0.0 if _in > 0.0 and not _close.is_equal_approx(area) else 1.0
+	_close = area
+	_goal = 1.0
+
+
+## The player looks closer at the city under screen pixel `p`, or back at the whole raid.
+func look_closer(p: Vector2, closer: bool) -> void:
+	settle()
+	if closer and _in <= 0.0:
+		var wide := Vector2(look.look_wide, look.look_wide * size.y / size.x)
+		_go_close(Rect2(stage.city_point(p) - wide * 0.5, wide))
+		_stay = INF
+	elif not closer:
+		_goal = 0.0
+
+
+func _process(delta: float) -> void:
+	if model == null:
+		return
+	if _goal > 0.0 and _in >= 1.0 and not _waits:
+		_stay -= delta
+		if _stay <= 0.0:
+			_goal = 0.0
+	if _in == _goal and _pan >= 1.0:
+		return
+	_in = move_toward(_in, _goal, delta / look.zoom_seconds) if not Settings.reduce_motion else _goal
+	_pan = minf(1.0, _pan + delta / look.zoom_seconds)
+	var share := smoothstep(0.0, 1.0, _pan)
+	stage.push(Rect2(_was.position.lerp(_close.position, share), _was.size.lerp(_close.size, share)), smoothstep(0.0, 1.0, _in))
+	if _in == _goal and _pan >= 1.0 and _waits:
+		_waits = false
+		_put(false)
+
+
+func _put(jump: bool) -> void:
 	marks.show_frame(model, _frame, jump)
 	fuse.show_evidence(int(_frame["evidence"]), int(model.data["evidence"]), model.data["bands"])
 	_column.show_units(_frame["units"], int(_frame["round"]))
@@ -142,6 +251,9 @@ func carry(p: Vector2) -> void:
 
 
 func _gui_input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		look_closer((e as InputEventMouseButton).position, (e as InputEventMouseButton).button_index == MOUSE_BUTTON_WHEEL_UP)
+		return
 	if marks.held == "":
 		return
 	if e is InputEventMouseMotion:

@@ -4,7 +4,7 @@ render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_always;
 #include "res://shaders/lib/rc_common.gdshaderinc"
 uniform float width = 0.16;
 uniform float back = 3.0; // behind the figure, so only its silhouette is inked
-uniform float sunk = 0.0;
+uniform float sunk = -100.0;
 varying float up;
 uniform vec3 ink : source_color = vec3(0.01, 0.01, 0.03);
 

@@ -1,5 +1,5 @@
 // Plays raids of the browser build with its own rules and writes what a raid board has to draw, frame by frame.
-//   node tools/raid_board_lab/export_fixtures.js <folder with the browser build's .js files> <output folder>
+//   node tools/raid_board_lab/export_fixtures.js <folder with the browser build's .js files> <output folder> [raids | turn | dark | orders | wall]
 // Output: city.json (streets, blocks, buildings, river: the same for every raid) and one raid_*.json per raid.
 // The frames follow RaidBoardModel (scripts/ui/raid_board/raid_board_model.gd). The GDScript core has to fill the
 // same fields later, so these files are also its first golden record.
@@ -11,6 +11,7 @@ vm.runInContext('var self = globalThis, window = globalThis;', ctx);
 ['growth', 'raid', 'fw', 'streetgen', 'street', 'joined'].forEach(f => vm.runInContext(fs.readFileSync(path.join(src, f + '.js'), 'utf8') + (f === 'fw' ? '\n;globalThis.FW = FW;' : ''), ctx, { filename: f + '.js' }));
 const S = ctx.SlowBurn, J = ctx.Joined(S, ctx.Street(ctx.FW, ctx.StreetGen, ctx.Growth), ctx.Growth), C = S.CITY;
 
+const ONLY = process.argv[4], wants = k => !ONLY || ONLY === k;
 const BOARD_PAD = 900; // metres of city round a raid's streets
 
 function city() {
@@ -38,10 +39,13 @@ function board(s, name) {
 }
 
 const areas = l => l.filter(z => z.len === undefined || z.len > 0).map(z => ({ at: z.n, area: z.area, left: z.len === undefined ? 0 : z.len }));
+/** The corners a unit that was sent back still walks, nearest first. */
+const wayBack = u => { const l = []; for (let t = u.trail && u.trail.p; t && l.length < u.back; t = t.p) l.push(t.n); return l; };
 function frame(s, ev, did) {
   const m = S.mapOf(s), shut = o => Object.keys(o).filter(k => o[k] > 0).map(k => [+k, o[k]]), lead = S.front(s), P = S.live(s);
   const where = u => ({
     id: u.id, kind: u.kind, group: u.from, corner: u.n, came: u.trail && u.trail.p ? u.trail.p.n : -1, wait: u.n < 0 ? (u.from > s.round ? -1 : u.wait) : 0, out: !!u.out, hold: u.hold, by: u.by || '', back: u.back || 0,
+    ...(u.back > 0 ? { way_back: wayBack(u) } : {}),
     slow: u.goo || 0, smash: u.smash ? u.smash.e : -1, dark: u.n >= 0 && s.dark.some(z => z.area.includes(u.n)), cuts: !!u.cut, next: (() => { if (u.out || u.n < 0) return -1; const r = S.route(s, u); return r.length > 1 ? r[1] : -1; })(),
   });
   const heads = [lead].concat(s.goals ? [1, 2].map(g => P.find(u => u.from === g && u.n >= 0)) : []).filter((u, i, l) => u && l.indexOf(u) === i);
@@ -75,7 +79,7 @@ function play(s) {
 
 fs.mkdirSync(out, { recursive: true });
 const write = (n, o) => { fs.writeFileSync(path.join(out, n), JSON.stringify(o)); console.log(n, fs.statSync(path.join(out, n)).size); };
-write('city.json', city());
+if (wants('raids')) write('city.json', city());
 
 /** Raid number `raid` (0 to 3) on the ground and with the crew a campaign has at `jump` (false, 'raid2' or 'last'). */
 function setUp(seed, jump, raid) {
@@ -89,7 +93,7 @@ function setUp(seed, jump, raid) {
 // Three points of a campaign: the first raid, a middle raid and the last one (two sites, then the HQ). Of the seeds
 // tried, the one whose raid shows the most combos, named ones first, is kept: the board has to be able to show them.
 const SEEDS = 12;
-[['first', false, 0], ['middle', 'raid2', 1], ['last', 'last', 3]].forEach(([name, jump, raid]) => {
+if (wants('raids')) [['first', false, 0], ['middle', 'raid2', 1], ['last', 'last', 3]].forEach(([name, jump, raid]) => {
   let best = null;
   for (let seed = 1; seed <= SEEDS; seed++) {
     let s; try { s = setUp(seed, jump, raid); } catch (e) { continue; } /* a seed whose streets let nobody through */ if (!s) continue;
@@ -115,4 +119,40 @@ function turn(s, at) {
   }
   return f;
 }
-{ const s = setUp(1, false, 0), f = turn(s, 5), o = board(s, 'turn'); o.campaign_seed = 1; o.frames = f; write('raid_turn.json', o); console.log('  combos', [].concat(...f.map(q => q.combos.map(c => c.kind))).join(' ')); }
+if (wants('turn')) { const s = setUp(1, false, 0), f = turn(s, 5), o = board(s, 'turn'); o.campaign_seed = 1; o.frames = f; write('raid_turn.json', o); console.log('  combos', [].concat(...f.map(q => q.combos.map(c => c.kind))).join(' ')); }
+
+/** A short turn for the look of two traps: `first` on corner `at` of their way, `then` `gap` corners on; the second springs `wait` steps after the first. Null when `combo` does not come of it. */
+function pair(s, first, then, at, gap, wait, combo, most) {
+  const f = [], shot = (ev, did) => f.push(frame(s, ev, did));
+  s.crew.forEach(q => { const p = s.places.find(x => !S.staffed(s, x.d)); if (p && s.phase === 'crew') S.post(s, p.d, q.sign); });
+  if (s.phase !== 'plan') return null; const way = S.route(s, S.front(s)); if (!way[at + gap] || S.trap(s, way[at], first) || S.trap(s, way[at + gap], then)) return null; if (S.start(s)) return null; shot(null, 'start');
+  let sprung = -1;
+  for (let g = 0; g < most && s.phase === 'run'; g++) {
+    const t = s.traps.find(q => q.kind === (sprung < 0 ? first : then)), w = t && S.watch(s).find(q => q.x.trap === t.n), n = (s.combo || []).length;
+    if (sprung < 0 && w && w.us.length >= 2) { S.fire(s, { trap: t.n }); sprung = g; shot(null, 'trap_sprung'); }
+    else if (sprung >= 0 && g === sprung + wait) { if (!w) return null; S.fire(s, { trap: t.n }); const l = (s.combo || []).slice(n); if (!l.some(c => c.kind === combo)) return null; shot(l.map(c => ({ type: 'combo', combo: c })), 'trap_sprung'); for (let k = 0; k < 6; k++) shot(S.step(s), 'step'); return f; }
+    shot(S.step(s), 'step');
+  }
+  return null;
+}
+/** The frames round the first roadblock a truck rams open. */
+function rammed(s) {
+  const f = play(s), i = f.findIndex((q, k) => k && q.did === 'step' && f[k - 1].units.some(u => u.kind === 'TRUCK' && u.smash >= 0 && !u.out && !q.roadblocks.includes(u.smash)));
+  return i < 4 ? null : f.slice(Math.max(0, i - 6), i + 4);
+}
+const kindsNear = l => { const q = l.find(x => x.did === 'trap_sprung' && x.combos.length) || l[Math.min(6, l.length - 1)]; return new Set(q.units.filter(u => u.corner >= 0 && !u.out && (u.hold || u.back || u.smash >= 0)).map(u => u.kind)).size * 10 + q.units.filter(u => u.hold || u.back).length; };
+/** Of the campaigns tried, the turn with the most kinds of units in it. */
+function pick(name, run) {
+  if (!wants(name)) return;
+  let best = null; const t0 = Date.now();
+  for (const [jump, raid] of [['raid2', 1], ['raid2', 2]]) for (let seed = 1; seed <= run.seeds; seed++) for (const how of run.ways) {
+    let s, f; try { s = setUp(seed, jump, raid); f = s && run.go(s, how); } catch (e) { continue; } if (!f) continue;
+    const v = kindsNear(f); if (!best || v > best.v) best = { v, seed, s, f, how, raid };
+  }
+  if (!best) return console.log(name, 'nothing'); const o = board(best.s, name); o.campaign_seed = best.seed; o.frames = best.f; write('raid_' + name + '.json', o);
+  console.log('  seed', best.seed, 'raid', best.raid, 'way', best.how.join(), 'worth', best.v, '|', best.f.map(q => q.did + (q.combos.length ? ':' + q.combos.map(c => c.kind) : '')).join(' '), (Date.now() - t0) + 'ms');
+}
+const WAYS = []; for (const at of [4, 6]) for (const gap of [-1, 1, 2]) for (const wait of [1, 2]) WAYS.push([at, gap, wait]);
+pick('dark', { seeds: 5, ways: WAYS, go: (s, w) => pair(s, 'DARK', 'JAM', w[0], w[1], w[2], 'PINNED', 24) });
+pick('orders', { seeds: 5, ways: WAYS, go: (s, w) => pair(s, 'JAM', 'ORDERS', w[0], w[1], w[2], 'STAMPEDE', 24) });
+pick('wall', { seeds: 5, ways: [[0]], go: s => rammed(s) });

@@ -4,9 +4,14 @@ extends RefCounted
 ## apart without colour. Static helpers that draw on any CanvasItem, round `at`, `r` px in radius.
 
 const RIM := 0.2
+## The bike's 8: how far its wheels stand from its middle, their radius (shares of the symbol's), points round each.
+const WHEEL_AT := 0.72
+const WHEEL_R := 0.8
+const WHEEL_STEPS := 15
+const HUB := 0.26
 
 
-## Unit `kind`: SCOUT triangle, TROOPER disc, TRUCK block, BIKE diamond, COMMANDER star.
+## Unit `kind`: SCOUT triangle, TROOPER disc, TRUCK block, BIKE a figure 8 on its side (its two wheels), COMMANDER star.
 static func unit_shape(kind: String, at: Vector2, r: float) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	match kind:
@@ -16,8 +21,12 @@ static func unit_shape(kind: String, at: Vector2, r: float) -> PackedVector2Arra
 		"TRUCK":
 			out = [at + Vector2(-r, -r * 0.85), at + Vector2(r, -r * 0.85), at + Vector2(r, r * 0.85), at + Vector2(-r, r * 0.85)]
 		"BIKE":
-			for i in 4:
-				out.append(at + Vector2.UP.rotated(TAU * i / 4.0) * r * 1.2)
+			# two circles that cross: the waist is where they meet
+			var half := PI - acos(WHEEL_AT / WHEEL_R)
+			for side: float in [1.0, -1.0]:
+				for i in WHEEL_STEPS - 1:
+					var a := lerpf(-half, half, i / float(WHEEL_STEPS - 1))
+					out.append(at + Vector2(side * (WHEEL_AT + cos(a) * WHEEL_R), side * sin(a) * WHEEL_R) * r)
 		"COMMANDER":
 			for i in 10:
 				out.append(at + Vector2.UP.rotated(TAU * i / 10.0) * r * (1.3 if i % 2 == 0 else 0.62))
@@ -37,6 +46,9 @@ static func unit(ci: CanvasItem, kind: String, at: Vector2, r: float, fill: Colo
 	outline(ci, ring, Palette.VINYL_EXTRUDE, r * RIM * 3.0)
 	ci.draw_colored_polygon(ring, fill)
 	outline(ci, ring, Palette.STICKER_DIE_CUT, r * RIM)
+	if kind == "BIKE":
+		for side: float in [-1.0, 1.0]:
+			ci.draw_circle(at + Vector2(side * WHEEL_AT * r, 0), r * HUB, Palette.VINYL_EXTRUDE, true, -1.0, true)
 
 
 static func outline(ci: CanvasItem, ring: PackedVector2Array, color: Color, w: float) -> void:

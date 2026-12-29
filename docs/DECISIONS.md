@@ -10335,3 +10335,15 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   a combo's name is a sticker on a yellow pencil loop; an illegal corner gets a red pencil slash and no words; the rest of the city steps back for
   an event; each burned page drops off the bar; units caught in FOAM or CAR FIRE stand in it as cel figures, their icon beside them.
 - Buildings are drawn in the cel look with ink, parapets and cast shadows (ART_BIBLE 1.2), dimmed as A-164 asks.
+
+## 2026-12-29 - The raid's camera, the unit models and the other four traps (designer)
+- Ruled: the camera goes in for the first trap of a turn and for combos, never otherwise (`RaidBoardView.wants_close_look`); the city stays this dark
+  while planning. The player may look closer by the wheel: it uses the same camera and is ours to keep or drop.
+- Ruled: a unit's model stays only if its map symbol is part of the design, lit. So the symbol is the light the model wears, cut from the outline the
+  map draws (`RaidBoardParts.symbol`): BIKE an 8 on its side = its two wheels (it was a diamond), TROOPER the disc = a round shield, SCOUT the triangle =
+  a cape, TRUCK the square = its ram, COMMANDER the star = its mantle. This replaces "models only when a trap hits": symbols grow into models as the
+  camera comes near. `tools/raid_board_lab/raid_units_sheet.tscn` shows both.
+- The same for traps: JAM leaves its three lights on a post and piles up traffic, FALSE ORDERS a U-turn sign and arrows down the way back, BLACKOUT a dead
+  mains box while the windows go out from there (units go by torch), a ROADBLOCK is a barricade under its striped bar that a ram shakes and bursts.
+- A unit that is sent back turns the orders' violet; one in the dark stays red, dimmer.
+- Frames gained `way_back` (the corners a unit that was sent back still walks) for the arrows. Recorded turns: raid_dark, raid_orders, raid_wall.json.

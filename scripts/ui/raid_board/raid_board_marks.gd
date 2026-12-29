@@ -18,7 +18,13 @@ const COMBO_R := 54.0
 ## A sticker comes down from this many times its size; a mark grows by this power of the camera's zoom.
 const SLAP_FROM := 1.9
 const GROW := 0.42
-const ICON_UP := 0.3
+## Units closer than the models are wide move apart: how often that is tried, and how hard.
+const APART_TRIES := 14
+const APART := 0.55
+## A ram stands this far (model heights) before the wall, and goes back this far for its next run.
+const RAM_GAP := 0.95
+const RAM_RUN := 0.3
+const BEAD := Vector2(5.0, 13.0)
 const BAD_R := 1.5
 
 var look: RaidBoardLookData
@@ -37,7 +43,9 @@ var bad: int = -1
 var carried := Vector2.INF
 var _now: Dictionary = {}
 var _before: Dictionary = {}
-var _walks: Dictionary = {}  # unit id -> its way in screen px
+var _walks: Dictionary = {}  # unit id -> its way (city metres)
+var _spots: Dictionary = {}  # unit id -> where its model stands (city metres)
+var _left: Dictionary = {}  # the same, one frame before
 var _walked := 1.0
 var _word_left := 0.0
 var _slaps: Dictionary = {}  # corner -> seconds since its sticker came down
@@ -48,6 +56,8 @@ var _t := 0.0
 var _under := Control.new()
 var _pencil: PencilSet
 var _over := Control.new()
+## The units' symbols: they give way to the models as the camera comes near.
+var _icons := Control.new()
 ## A combo's circle and word: over the units it caught.
 var _call: PencilSet
 
@@ -57,16 +67,19 @@ func _init(p_look: RaidBoardLookData, p_stage: RaidBoardStage) -> void:
 	stage = p_stage
 	name = "Marks"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for c: Control in [_under, _over]:
+	for c: Control in [_under, _over, _icons]:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_under.name = "Ground"
 	_over.name = "Pieces"
+	_icons.name = "Symbols"
 	add_child(_under)
 	_pencil = PencilSet.under(self)
 	add_child(_over)
+	add_child(_icons)
 	_call = PencilSet.under(self)
 	_under.draw.connect(_draw_under)
 	_over.draw.connect(_draw_over)
+	_icons.draw.connect(_units)
 
 
 ## The scale of a px measure drawn for 1080p.
@@ -99,8 +112,12 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 	elif jump:
 		_word_left = 0.0
 	_sticker_news(jump)
-	stage.set_light(f)
 	stage.effects.show_frame(f, jump)
+	stage.props.show_frame(f, _before, jump or Settings.reduce_motion)
+	stage.set_light(f)
+	_left = _spots
+	_spots = _spread()
+	_stand(0.0)
 	_name_combo(jump)
 	_lay_pencil()
 	_under.queue_redraw()
@@ -122,6 +139,8 @@ func _sticker_news(jump: bool) -> void:
 		had.erase(int(t["corner"]))
 	for n: int in had:
 		_peels.append({"kind": had[n], "corner": n, "t": 0.0})
+		if had[n] == "ORDERS":
+			stage.quiet(model.corners[n], look.effect_radius * 3.0)
 		for z: Dictionary in (_now["foams"] as Array) + (_now["fires"] as Array) + (_now["jams"] as Array) + (_now["dark"] as Array):
 			if int(z["at"]) == n:
 				stage.quiet(model.corners[n], look.effect_radius * 2.0)
@@ -154,7 +173,7 @@ func _loop_of(c: Dictionary) -> Rect2:
 	var pts := PackedVector2Array([_event_pixel(c)])
 	for u: Dictionary in _now["units"]:
 		if (c["us"] as Array).has(u["id"]) and int(u["corner"]) >= 0:
-			pts.append(_at(int(u["corner"])))
+			pts.append(_at(int(u["corner"])) if stage.near() < 0.5 or not _spots.has(int(u["id"])) else stage.pixel(_spots[int(u["id"])]) - Vector2(0, stage.px(look.body_high * 0.4)))
 	return PencilShapes.bounds(pts)
 
 
@@ -174,6 +193,10 @@ func _process(delta: float) -> void:
 	for q in _peels:
 		q["t"] += delta
 	_peels = _peels.filter(func(q: Dictionary) -> bool: return q["t"] < look.peel_seconds)
+	stage.props.advance(delta, stage.near())
+	_stand(delta)
+	_icons.modulate.a = 1.0 - stage.near()
+	_icons.visible = _icons.modulate.a > 0.01
 	stage.set_light(_now)
 	if stage.camera.ortho != _aim.x.x or stage.camera.target.x != _aim.origin.x or stage.camera.target.z != _aim.origin.y:
 		_aim = Transform2D(Vector2(stage.camera.ortho, 0), Vector2.ZERO, Vector2(stage.camera.target.x, stage.camera.target.z))
@@ -187,6 +210,7 @@ func _process(delta: float) -> void:
 	if not Settings.reduce_motion:
 		_under.queue_redraw()
 		_over.queue_redraw()
+		_icons.queue_redraw()
 
 
 ## The slot nearest to screen pixel `p` within reach, or -1.
@@ -264,8 +288,11 @@ func _route(i: int, way: Array) -> void:
 		return
 	var from := 0.0
 	for u: Dictionary in _now["units"]:
-		if int(u["corner"]) == int(way[0]) and RaidBoardEffects.stands(u):
-			from = minf(stage.px(look.body_high), (total - stop) * 0.5)  # it starts past the figure
+		if int(u["corner"]) == int(way[0]) and not u["out"]:
+			if int(u["back"]) > 0:
+				return  # sent back: the arrows on the street say where it goes
+			if stage.near() > 0.5:
+				from = minf(stage.px(look.body_high * 0.7), (total - stop) * 0.5)  # it starts past the model
 	px = PencilShapes.trim(px, from, total - stop)
 	_pencil.stroke("route%d" % i, PencilShapes.arrow(px, 20.0 * k(), i + 1), GreasePencilMark.Ink.THREAT, PencilSet.AUTO, 0.0, false, i + 1, i == 0)
 
@@ -278,11 +305,11 @@ func _draw_under() -> void:
 	var tilt := sin(deg_to_rad(look.pitch_deg))
 	for z: Dictionary in _now["dark"]:
 		_dark(z, tilt)
-	for z: Dictionary in _now["jams"]:
+	for z: Dictionary in (_now["jams"] as Array) if stage.near() < 0.5 else []:  # up close the cars say it
 		for n: float in z["area"]:
 			_shut(_at(int(n)), look.jam)
 	for q: Array in _now["closed_corners"]:
-		if not _burns(int(q[0])):
+		if not _burns(int(q[0])) and stage.near() < 0.5:
 			_shut(_at(int(q[0])), look.jam)
 	for q: Array in _now["closed_streets"]:
 		var m := model.middle(int(q[0]))
@@ -339,8 +366,9 @@ func _draw_over() -> void:
 		var f: Dictionary = model.data["features"][i]
 		var m := model.middle(int(f["street"]))
 		RaidBoardGlyphs.feature(_over, f["type"], stage.pixel(m[0]), 11.0 * s, look.plan_line, used.has(float(i)))
-	for e: float in _now["roadblocks"]:
-		_barrier(int(e), look.border)
+	if stage.near() < 0.95:
+		for e: float in _now["roadblocks"]:
+			_barrier(int(e), look.border, 1.0 - stage.near())
 	for e: float in _now["containers"]:
 		_barrier(int(e), look.plan_line)
 	_sites()
@@ -349,7 +377,7 @@ func _draw_over() -> void:
 		var down := clampf(float(_slaps.get(int(t["corner"]), look.slap_seconds)) / look.slap_seconds, 0.0, 1.0)
 		var big := lerpf(SLAP_FROM, 1.0, down * down)
 		RaidBoardGlyphs.trap_sticker(_over, t["kind"], at, look.trap_px * s * big, look.trap_color(t["kind"]) if int(t["cool"]) == 0 else Palette.DISABLED, 1.0 - down)
-	_units()
+	_holds()
 	for q in _peels:
 		var gone: float = q["t"] / look.peel_seconds
 		RaidBoardGlyphs.trap_sticker(_over, q["kind"], _at(q["corner"]) + Vector2(-70, -150) * s * gone * gone, look.trap_px * s * (1.0 + 0.8 * sin(gone * PI * 0.6)), look.trap_color(q["kind"]), gone, clampf(gone * 1.25, 0.0, 0.96), 1.0 - smoothstep(0.75, 1.0, gone))
@@ -357,10 +385,10 @@ func _draw_over() -> void:
 		RaidBoardGlyphs.trap_sticker(_over, held, carried, look.trap_px * s * 1.55, look.trap_color(held), 1.0)
 
 
-func _barrier(street: int, color: Color) -> void:
+func _barrier(street: int, color: Color, share: float = 1.0) -> void:
 	var m := model.middle(street)
 	var at := stage.pixel(m[0])
-	RaidBoardGlyphs.barrier(_over, at, (stage.pixel(m[0] + m[1] * 10.0) - at).normalized(), look.barrier_px * k(), color)
+	RaidBoardGlyphs.barrier(_over, at, (stage.pixel(m[0] + m[1] * 10.0) - at).normalized(), look.barrier_px * k() * share, color)
 
 
 func _sites() -> void:
@@ -428,6 +456,8 @@ func _beacon(at: Vector2, sign: String) -> void:
 
 ## The units on the map: one mark per kind and state on a corner, with how many it stands for.
 func _units() -> void:
+	if _now.is_empty():
+		return
 	var stacks := {}  # corner -> {look key: [units]}
 	for u: Dictionary in _now["units"]:
 		if u["out"] or int(u["corner"]) < 0:
@@ -450,48 +480,128 @@ func _units() -> void:
 		for i in l.size():
 			var row := i / ROW_OF
 			var here := mini(ROW_OF, l.size() - row * ROW_OF)
-			# beside the figures it stands for, not over them
-			var up := Vector2(((l[i] as Array).size() * look.body_gap + look.body_high * 0.3) * 0.5 * stage.px(1.0) + look.unit_px * k() * 1.9, -stage.px(look.body_high * ICON_UP)) if RaidBoardEffects.stands(l[i][0]) else Vector2.ZERO
-			_unit(l[i][0], _at(c) + up + Vector2((i % ROW_OF - (here - 1) * 0.5) * step, (row - (rows - 1) * 0.5) * step), (l[i] as Array).size())
+			_unit(l[i][0], _at(c) + Vector2((i % ROW_OF - (here - 1) * 0.5) * step, (row - (rows - 1) * 0.5) * step), (l[i] as Array).size())
 
 
 func _walker(u: Dictionary) -> void:
 	var way: PackedVector2Array = _walks[int(u["id"])]
-	var d := PencilShapes.length_of(way) * smoothstep(0.0, 1.0, _walked)
+	_unit(u, stage.pixel(_along(way, PencilShapes.length_of(way) * smoothstep(0.0, 1.0, _walked))), 1)
+
+
+## The colour of a unit's symbol: the enemy's red; what is sent back wears your orders, what is in the dark stays red, only dimmer.
+func _tint(u: Dictionary) -> Color:
+	if int(u["back"]) > 0:
+		return look.orders
+	return look.enemy.darkened(0.35) if u["dark"] else look.enemy
+
+
+# --- where the models stand ----------------------------------------------------------------
+
+## Where every unit's model stands (city metres): at its corner or before the wall it rams, moved apart so none hides
+## another. The same frame gives the same places.
+func _spread() -> Dictionary:
+	var ids: Array[int] = []
+	var at := PackedVector2Array()
+	var rams := {}  # street -> how many stand at its wall already: the next queues behind
+	for u: Dictionary in _now["units"]:
+		if u["out"] or int(u["corner"]) < 0:
+			continue
+		ids.append(int(u["id"]))
+		var p := model.corners[int(u["corner"])]
+		if int(u["smash"]) >= 0:
+			var m := model.middle(int(u["smash"]))[0]
+			var rank := int(rams.get(int(u["smash"]), 0))
+			rams[int(u["smash"])] = rank + 1
+			p = m - (m - p).normalized() * (look.body_high * RAM_GAP + look.body_gap * rank)
+		at.append(p + Vector2.RIGHT.rotated(ids.size() * 2.4) * 2.0)
+	for i in APART_TRIES:
+		for a in at.size():
+			for b in range(a + 1, at.size()):
+				var d := at[b] - at[a]
+				d.y *= 0.75  # one behind another needs more room than one beside another
+				var far := d.length()
+				if far < look.body_gap:
+					var push := d / maxf(far, 0.01) * (look.body_gap - far) * 0.5 * APART
+					at[a] -= push
+					at[b] += push
+	var out := {}
+	for i in ids.size():
+		out[ids[i]] = at[i]
+	return out
+
+
+## Puts the models where their units are now: on the walk, at rest, or on the run at a wall.
+func _stand(delta: float) -> void:
+	var out := {}
+	var share := smoothstep(0.0, 1.0, _walked)
+	for u: Dictionary in _now["units"]:
+		var id := int(u["id"])
+		if not _spots.has(id):
+			continue
+		var at: Vector2 = _spots[id]
+		var ahead := Vector2.ZERO
+		if _walks.has(id) and _walked < 1.0:
+			var way: PackedVector2Array = _walks[id]
+			var off: Vector2 = _left.get(id, way[0]) - way[0]
+			at = _along(way, PencilShapes.length_of(way) * share) + off.lerp(at - way[way.size() - 1], share)
+			ahead = (way[way.size() - 1] - way[0]).normalized()
+		elif _left.has(id) and _walked < 1.0:
+			at = (_left[id] as Vector2).lerp(at, share)
+		if ahead == Vector2.ZERO and int(u["next"]) >= 0:
+			ahead = (model.corners[int(u["next"])] - model.corners[int(u["corner"])]).normalized()
+		if int(u["smash"]) >= 0 and _walked >= 1.0 and not Settings.reduce_motion:
+			var way := (model.middle(int(u["smash"]))[0] - model.corners[int(u["corner"])]).normalized()
+			var beat := fmod(_t, look.ram_seconds) / look.ram_seconds
+			at -= way * look.body_high * RAM_RUN * sin(PI * pow(beat, 0.6))
+		out[id] = {"unit": u, "at": at, "tint": _tint(u), "look": ahead}
+	stage.figures.place(out, stage.near(), delta)
+
+
+static func _along(way: PackedVector2Array, d: float) -> Vector2:
 	for i in range(1, way.size()):
 		var l := way[i - 1].distance_to(way[i])
 		if d <= l or i == way.size() - 1:
-			_unit(u, stage.pixel(way[i - 1].lerp(way[i], clampf(d / maxf(l, 0.001), 0.0, 1.0))), 1)
-			return
+			return way[i - 1].lerp(way[i], clampf(d / maxf(l, 0.001), 0.0, 1.0))
 		d -= l
+	return way[0]
+
+
+## Under a model that is held: one bead per step it still holds, in the colour of what holds it.
+func _holds() -> void:
+	if stage.near() < 0.5 or _walked < 1.0:
+		return
+	for u: Dictionary in _now["units"]:
+		var n := mini(6, int(u["hold"]))
+		if n <= 0 or not _spots.has(int(u["id"])):
+			continue
+		var c := look.trap_color(String(u["by"])) if String(u["by"]) != "" else look.jam
+		var at := stage.pixel(_spots[int(u["id"])]) + Vector2(0, BEAD.y * 1.3 * k())
+		for i in n:
+			var p := at + Vector2((i - (n - 1) * 0.5) * BEAD.y * k(), 0)
+			_over.draw_circle(p, BEAD.x * 1.5 * k(), Palette.VINYL_EXTRUDE, true, -1.0, true)
+			_over.draw_circle(p, BEAD.x * k(), c, true, -1.0, true)
 
 
 func _unit(u: Dictionary, at: Vector2, count: int) -> void:
 	var r := look.unit_px * k()
-	var lost: bool = u["dark"]
-	var fill := look.enemy
-	if lost:
-		fill = look.enemy.lerp(look.dark, 0.75).darkened(0.25)
-	elif int(u["back"]) > 0:
-		fill = look.orders
-	RaidBoardGlyphs.unit(_over, u["kind"], at, r, fill)
+	RaidBoardGlyphs.unit(_icons, u["kind"], at, r, _tint(u))
 	if int(u["hold"]) > 0:
 		# held: a ring in the piece's colour with one bead per step it still holds
 		var c := look.trap_color(String(u["by"])) if String(u["by"]) != "" else look.jam
-		_over.draw_arc(at, r * 1.75, 0, TAU, 28, Color(c, HELD_ALPHA), 5.0 * k(), true)
-		_over.draw_arc(at, r * 1.75, 0, TAU, 28, c, 2.0 * k(), true)
+		_icons.draw_arc(at, r * 1.75, 0, TAU, 28, Color(c, HELD_ALPHA), 5.0 * k(), true)
+		_icons.draw_arc(at, r * 1.75, 0, TAU, 28, c, 2.0 * k(), true)
 		for i in mini(6, int(u["hold"])):
 			var p := at + Vector2.UP.rotated(TAU * i / 6.0) * r * 1.75
-			_over.draw_circle(p, 5.0 * k(), Palette.VINYL_EXTRUDE, true, -1.0, true)
-			_over.draw_circle(p, 3.5 * k(), c, true, -1.0, true)
+			_icons.draw_circle(p, 5.0 * k(), Palette.VINYL_EXTRUDE, true, -1.0, true)
+			_icons.draw_circle(p, 3.5 * k(), c, true, -1.0, true)
 	elif int(u["next"]) >= 0 and _now["phase"] == "run" and _walked >= 1.0:
 		var way := model.path([int(u["corner"]), int(u["next"])])
 		var d := (stage.pixel(way[1]) - _at(int(u["corner"]))).normalized() * (-1.0 if int(u["back"]) > 0 else 1.0)
 		var tip := at + d * r * 2.1
-		_over.draw_colored_polygon(PackedVector2Array([tip, tip - d * r * 0.6 + d.orthogonal() * r * 0.45, tip - d * r * 0.6 - d.orthogonal() * r * 0.45]), Palette.STICKER_DIE_CUT)
+		_icons.draw_colored_polygon(PackedVector2Array([tip, tip - d * r * 0.6 + d.orthogonal() * r * 0.45, tip - d * r * 0.6 - d.orthogonal() * r * 0.45]), Palette.STICKER_DIE_CUT)
 	if count > 1:
 		var font := Palette.display()
 		var px := roundi(UiTheme.font_px(UiTheme.LABEL) * k())
 		var p := at + Vector2(r * 0.55, r * 1.35)
-		_over.draw_string_outline(font, p, str(count), HORIZONTAL_ALIGNMENT_LEFT, -1, px, roundi(7 * k()), Palette.VINYL_EXTRUDE)
-		_over.draw_string(font, p, str(count), HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.TEXT_HI)
+		_icons.draw_string_outline(font, p, str(count), HORIZONTAL_ALIGNMENT_LEFT, -1, px, roundi(7 * k()), Palette.VINYL_EXTRUDE)
+		_icons.draw_string(font, p, str(count), HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.TEXT_HI)

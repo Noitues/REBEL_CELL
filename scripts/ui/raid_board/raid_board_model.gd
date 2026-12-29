@@ -3,6 +3,7 @@ extends RefCounted
 ## What the slow-burn raid board draws: one raid's ground (its corners, streets, sites, crew) and its frames, one per
 ## thing that happened. The contract between the raid's rules and its look: today the browser build's rules fill it
 ## (`tools/raid_board_lab/export_fixtures.js`), later the GDScript core fills the same fields. No rules in here.
+## A unit that was sent back (`back` > 0) says by which corners in `way_back`; the other fields are always there.
 
 enum Zone { CORP, DMZ, YOURS }
 
