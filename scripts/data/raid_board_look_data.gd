@@ -167,6 +167,12 @@ const ZONES := 3
 @export var fire_strength: float = 0.55
 ## The crew's classes on the board -> their beacon art (tools/art_pipeline/raid/bake_crew_beacons.py).
 @export var beacon_of: Dictionary[StringName, StringName] = {&"GUNNER": &"gunner", &"SAPPER": &"sapper", &"HACKER": &"hacker", &"FIXER": &"fixer"}
+## Whose accent each class wears (Palette.class_accent) until the old classes go.
+@export var beacon_hue: Dictionary[StringName, StringName] = {&"GUNNER": &"breaker", &"SAPPER": &"wrecker", &"HACKER": &"ghost", &"FIXER": &"rigger"}
+## The colour an upgrade's sticker wears: of the piece it changes (a trap, BOX a container, WALL roadblocks), pink when it is any piece.
+@export var upgrade_of: Dictionary[StringName, StringName] = {&"STICKY": &"FOAM", &"BONFIRE": &"FIRE", &"LOOSE": &"WALL", &"DOOR": &"JAM", &"PASS": &"ORDERS", &"NIGHT": &"DARK", &"MINUTE": &"WALL", &"LIFT": &"BOX", &"TALK": &"ORDERS", &"GLUE": &"FOAM", &"GAS": &"FIRE", &"LIGHTS": &"DARK", &"ROADS": &"WALL"}
+## How far the city steps back behind the pick and the page of combos.
+@export_range(0.0, 1.0) var panel_shade: float = 0.68
 ## The corporation whose papers and hue the raid wears until the campaign says which one raids.
 @export var corporation: StringName = &"solace"
 
@@ -183,6 +189,19 @@ func trap_color(kind: String) -> Color:
 		"FIRE":
 			return fire
 	return dark
+
+
+## The colour of upgrade `id`'s sticker.
+func upgrade_color(id: StringName) -> Color:
+	match upgrade_of.get(id, &""):
+		&"":
+			return Palette.STICKER_FILL_PINK[0]
+		&"WALL":
+			return border
+		&"BOX":
+			return box_color.lightened(0.25)
+		var trap:
+			return trap_color(String(trap))
 
 
 ## What is wrong with these numbers, by name (empty when all is well).

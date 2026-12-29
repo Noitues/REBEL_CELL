@@ -41,7 +41,7 @@ func _ready() -> void:
 	_pointer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_pointer.draw.connect(_draw_pointer)
 	await get_tree().process_frame
-	_view.open(RaidBoardModel.read(DIR + "raid_turn.json", RaidBoardCity.read(DIR + "city.json")), STARTED if _part == "run" else PLANNED)
+	_view.open(RaidBoardModel.read(DIR + "raid_turn.json", RaidBoardCity.read(DIR + "city.json"), RaidBoardBook.read(DIR + "book.json")), STARTED if _part == "run" else PLANNED)
 	if _part != "run":
 		await _plan()
 	if _part != "plan":

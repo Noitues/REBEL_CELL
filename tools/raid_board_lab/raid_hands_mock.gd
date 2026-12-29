@@ -29,7 +29,7 @@ func _ready() -> void:
 	_pointer.draw.connect(_draw_pointer)
 	_view.played.connect(func(q: Dictionary) -> void: _said = q)
 	await get_tree().process_frame
-	_view.open(RaidBoardModel.read(DIR + "raid_%s.json" % part, RaidBoardCity.read(DIR + "city.json")), 0, part == "hand")
+	_view.open(RaidBoardModel.read(DIR + "raid_%s.json" % part, RaidBoardCity.read(DIR + "city.json"), RaidBoardBook.read(DIR + "book.json")), 0, part == "hand")
 	await _wait(_view.look.arrive_seconds + 0.6 if part == "hand" else 0.6)
 	if part == "stay":
 		await _stay()

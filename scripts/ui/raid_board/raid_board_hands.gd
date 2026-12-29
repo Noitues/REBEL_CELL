@@ -2,7 +2,7 @@ class_name RaidBoardHands
 extends RefCounted
 ## What the pointer is on, for what is in hand, and the move that makes. It reads the frame's own lists of what is allowed; it knows
 ## no rules. A move is a Dictionary with `do`: post {sign, site}, trap {kind, corner}, wall {street}, take_back {corner or street},
-## drive {from, to}, gate {street}, keep {play}, spring {trap (corner) or feature}, stay {yes}.
+## drive {from, to}, gate {street}, keep {play}, spring {trap (corner) or feature}, stay {yes}; the view adds pick {id, drop}.
 
 ## In hand besides a trap's kind: a roadblock, one that stood somewhere, a person.
 const WALL := "WALL"

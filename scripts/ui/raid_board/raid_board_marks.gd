@@ -36,7 +36,7 @@ const BAD_R := 1.5
 ## The phases after a raid: a play is kept.
 ## How far apart (in stickers) two plays on one spot are.
 const PLAY_STEP := 3.4
-const AFTER := ["keep", "kept"]
+const AFTER := ["gain", "gained", "keep", "kept"]
 ## Sites at the edge while the crew goes to its posts: how far outside the raid's room (px, less than 0 = inside), and apart (in sites).
 const EDGE_OUT := -44.0
 const EDGE_STEP := 5.4
@@ -478,6 +478,22 @@ func corner_at(p: Vector2) -> int:
 		if d < reach:
 			reach = d
 			best = n
+	return best
+
+
+## The unit under pixel `p` (empty when there is none): its model when the camera is near, else its symbol on the corner.
+func unit_at(p: Vector2) -> Dictionary:
+	var best := {}
+	var most := look.unit_px * 2.2 * k()
+	for u: Dictionary in _now.get("units", []):
+		if u["out"] or int(u["corner"]) < 0:
+			continue
+		var at := _at(int(u["corner"]))
+		if stage.near() >= 0.5 and _spots.has(int(u["id"])):
+			at = stage.pixel(_spots[int(u["id"])]) - Vector2(0, stage.px(look.body_high * 0.4))
+		if at.distance_to(p) < most:
+			most = at.distance_to(p)
+			best = u
 	return best
 
 

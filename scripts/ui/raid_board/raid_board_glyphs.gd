@@ -9,6 +9,28 @@ const WHEEL_AT := 0.72
 const WHEEL_R := 0.8
 const WHEEL_STEPS := 15
 const HUB := 0.26
+## The solid signs (raid_signs.py). Held here: a texture that is only drawn is freed before it is shown.
+const SIGNS := {
+	"BONFIRE": preload("res://assets/raid/signs/bonfire.png"),
+	"DOOR": preload("res://assets/raid/signs/door.png"),
+	"DOUBLE": preload("res://assets/raid/signs/double.png"),
+	"FIXER": preload("res://assets/raid/signs/fixer.png"),
+	"GAS": preload("res://assets/raid/signs/gas.png"),
+	"GLUE": preload("res://assets/raid/signs/glue.png"),
+	"GUNNER": preload("res://assets/raid/signs/gunner.png"),
+	"HACKER": preload("res://assets/raid/signs/hacker.png"),
+	"LIFT": preload("res://assets/raid/signs/lift.png"),
+	"LIGHTS": preload("res://assets/raid/signs/lights.png"),
+	"LOOSE": preload("res://assets/raid/signs/loose.png"),
+	"MINUTE": preload("res://assets/raid/signs/minute.png"),
+	"NIGHT": preload("res://assets/raid/signs/night.png"),
+	"PASS": preload("res://assets/raid/signs/pass.png"),
+	"ROADS": preload("res://assets/raid/signs/roads.png"),
+	"SAPPER": preload("res://assets/raid/signs/sapper.png"),
+	"STICKY": preload("res://assets/raid/signs/sticky.png"),
+	"TALK": preload("res://assets/raid/signs/talk.png"),
+	"WIRES": preload("res://assets/raid/signs/wires.png"),
+}
 
 
 ## Unit `kind`: SCOUT triangle, TROOPER an upturned trapezoid (a disc looked like the BIKE's 8 from afar), TRUCK block, BIKE a figure 8 on its side (its two wheels), COMMANDER star.
@@ -207,43 +229,11 @@ static func work(ci: CanvasItem, kind: String, at: Vector2, r: float, color: Col
 				ci.draw_rect(Rect2(at + (c - Vector2(0.32, 0.16)) * r, Vector2(0.64, 0.32) * r), ink)
 
 
-## What someone of the crew is: GUNNER a sight, SAPPER a hammer, HACKER a prompt, FIXER a spanner.
-static func crew(ci: CanvasItem, cls: StringName, at: Vector2, r: float, color: Color) -> void:
-	var w := maxf(2.0, r * 0.2)
-	for line in crew_lines(cls):
-		var on := PackedVector2Array()
-		for p in line:
-			on.append(at + p * r)
-		ci.draw_polyline(on, color, w, true)
-
-
-## The same as lines, 1 in radius, y down.
-static func crew_lines(cls: StringName) -> Array[PackedVector2Array]:
-	var out: Array[PackedVector2Array] = []
-	match cls:
-		&"GUNNER":
-			var ring := PackedVector2Array()
-			for i in 25:
-				ring.append(Vector2.RIGHT.rotated(TAU * i / 24.0) * 0.62)
-			out.append(ring)
-			for i in 4:
-				var d := Vector2.RIGHT.rotated(PI * 0.5 * i)
-				out.append(PackedVector2Array([d * 0.3, d]))
-		&"SAPPER":
-			out.append(PackedVector2Array([Vector2(-0.75, -0.8), Vector2(0.55, -0.8), Vector2(0.95, -0.45), Vector2(0.55, -0.28), Vector2(-0.75, -0.28), Vector2(-0.75, -0.8)]))
-			out.append(PackedVector2Array([Vector2(-0.16, -0.28), Vector2(-0.16, 0.95), Vector2(0.16, 0.95), Vector2(0.16, -0.28)]))
-		&"HACKER":
-			out.append(PackedVector2Array([Vector2(-0.8, -0.65), Vector2(-0.05, 0.0), Vector2(-0.8, 0.65)]))
-			out.append(PackedVector2Array([Vector2(0.15, 0.65), Vector2(0.9, 0.65)]))
-		_:
-			var jaw := PackedVector2Array()
-			for i in 17:
-				jaw.append(Vector2(0.0, -0.45) + Vector2.UP.rotated(0.55 + (TAU - 1.1) * i / 16.0) * 0.5)
-			jaw.insert(0, Vector2(0.16, -0.5))
-			jaw.append(Vector2(-0.16, -0.5))
-			out.append(jaw)
-			out.append(PackedVector2Array([Vector2(-0.14, 0.05), Vector2(-0.14, 0.95), Vector2(0.14, 0.95), Vector2(0.14, 0.05)]))
-	return out
+## The solid sign `id`: a class or an upgrade.
+static func sign(ci: CanvasItem, id: String, at: Vector2, r: float, color: Color) -> void:
+	var tex: Texture2D = SIGNS.get(id)
+	if tex != null:
+		ci.draw_texture_rect(tex, Rect2(at - Vector2(r, r), Vector2(r, r) * 2.0), false, color)
 
 
 ## Why a piece may not go there, as a small sign (A-129): near = one of them is too close, taken, closed, far, seal = no way left,

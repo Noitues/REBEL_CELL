@@ -35,7 +35,7 @@ func _ready() -> void:
 	_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	await get_tree().process_frame
 	var q: Array = TURNS[turn]
-	_view.open(RaidBoardModel.read(DIR + "raid_%s.json" % turn, RaidBoardCity.read(DIR + "city.json")), q[0])
+	_view.open(RaidBoardModel.read(DIR + "raid_%s.json" % turn, RaidBoardCity.read(DIR + "city.json"), RaidBoardBook.read(DIR + "book.json")), q[0])
 	for i in range(int(q[0]), int(q[1]) + 1):
 		if i > int(q[0]):
 			_view.show_frame(i)

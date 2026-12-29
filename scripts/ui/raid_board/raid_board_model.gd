@@ -9,6 +9,8 @@ enum Zone { CORP, DMZ, YOURS }
 
 var data: Dictionary = {}
 var city: RaidBoardCity
+## The words of the raid (empty when it was read without).
+var book := RaidBoardBook.new()
 var frames: Array = []
 ## Corners of the raid's streets (metres) and whose ground each is on.
 var corners: PackedVector2Array = []
@@ -18,12 +20,14 @@ var _street_of: Dictionary = {}
 
 
 ## The raid in JSON file `path` on `p_city` (null when it is missing or not a raid).
-static func read(path: String, p_city: RaidBoardCity) -> RaidBoardModel:
+static func read(path: String, p_city: RaidBoardCity, p_book: RaidBoardBook = null) -> RaidBoardModel:
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
 	if p_city == null or not d is Dictionary or not (d as Dictionary).has("frames"):
 		return null
 	var m := RaidBoardModel.new()
 	m.city = p_city
+	if p_book != null:
+		m.book = p_book
 	m.data = d
 	m.frames = d["frames"]
 	for c: Array in d["corners"]:

@@ -67,7 +67,7 @@ func _draw_row(b: Button, q: Dictionary) -> void:
 	if free or _held == q["sign"] or b.is_hovered() and not b.disabled:
 		b.draw_rect(Rect2(0, 1, ROW.x, ROW.y - 2), Color(look.border, 0.28 if _held == q["sign"] else 0.14))
 	b.draw_circle(at, FACE, Palette.NET_BG_OUTER, true, -1.0, true)
-	RaidBoardGlyphs.crew(b, StringName(q["cls"]), at, FACE * 0.62, c)
+	RaidBoardGlyphs.sign(b, String(q["cls"]), at, FACE * 0.72, c)
 	b.draw_arc(at, FACE, 0, TAU, 28, c, 2.0, true)
 	var font := Palette.display()
 	var px := UiTheme.font_px(UiTheme.LABEL)

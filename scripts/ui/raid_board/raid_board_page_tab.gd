@@ -1,0 +1,59 @@
+class_name RaidBoardPageTab
+extends Button
+## The page of combos in small: a sheet with a place for each, yellow where one has been landed. It opens the page.
+
+const SIZE := Vector2(86, 64)
+const COLUMNS := 4
+
+var _of := 0
+var _known := 0
+var _fresh := 0
+
+
+func _init() -> void:
+	name = "PageTab"
+	accessibility_name = tr(RaidBoardPage.CAPTION)
+	flat = true
+	custom_minimum_size = SIZE
+	size = SIZE
+	pivot_offset = SIZE * 0.5
+	for key in ["normal", "hover", "pressed", "disabled", "hover_pressed", "focus"]:
+		add_theme_stylebox_override(key, StyleBoxEmpty.new())
+	for s: Signal in [mouse_entered, mouse_exited, focus_entered, focus_exited]:
+		s.connect(queue_redraw)
+
+
+## `known` of `of` combos are on the page, the last `fresh` of them since it was looked at. A new one makes it jump.
+func show_count(known: int, of: int, fresh: int, jump: bool) -> void:
+	var more := known > _known
+	_known = known
+	_of = of
+	_fresh = fresh
+	visible = of > 0
+	queue_redraw()
+	if more and not jump and not Settings.reduce_motion:
+		scale = Vector2.ONE * 1.35
+		create_tween().tween_property(self, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _draw() -> void:
+	if _of == 0:
+		return
+	var up := -3.0 if is_hovered() or has_focus() else 0.0
+	var box := Rect2(Vector2(0, up), SIZE)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Palette.LINER
+	sb.set_corner_radius_all(5)
+	sb.shadow_color = Palette.SHADOW
+	sb.shadow_size = 4
+	sb.shadow_offset = Vector2(0, 3)
+	draw_style_box(sb, box)
+	var rows := ceili(_of / float(COLUMNS))
+	var cell := Vector2((SIZE.x - 14.0) / COLUMNS, (SIZE.y - 14.0) / rows)
+	for i in _of:
+		var r := Rect2(box.position + Vector2(7, 7) + Vector2(i % COLUMNS, i / COLUMNS) * cell, cell).grow(-2.0)
+		if i < _known:
+			draw_rect(r, Palette.STICKER_FILL_YELLOW[0] if i < _known - _fresh else Palette.CELL_PINK)
+			draw_rect(r, Palette.VINYL_INK, false, 1.5)
+		else:
+			draw_rect(r, Palette.LINER_KISS_CUT, false, 1.2)

@@ -21,7 +21,7 @@ func _open(raid: String) -> RaidBoardView:
 	var view := RaidBoardView.new()
 	add_child_autofree(view)
 	view.size = SCREEN
-	view.open(RaidBoardModel.read(DIR + "raid_%s.json" % raid, _city))
+	view.open(RaidBoardModel.read(DIR + "raid_%s.json" % raid, _city, RaidBoardBook.read(DIR + "book.json")))
 	return view
 
 
@@ -384,3 +384,55 @@ func test_the_map_is_zoomed_in_steps_and_pulled_along() -> void:
 		view.look_closer(on, false)
 		view._process(view.look.zoom_seconds)
 	assert_eq(view.stage.zoom(), 1.0)
+
+
+func test_an_upgrade_is_picked_and_an_old_one_goes_when_there_is_no_room() -> void:
+	var view := _open("spoils")
+	watch_signals(view)
+	view.show_frame(_frame_with(view.model, func(f: Dictionary) -> bool: return f["phase"] == "gain"), true)
+	assert_eq(view.pick.offers.size(), 3)
+	assert_false(view.crew.visible, "nothing of the raid beside the pick")
+	for id: String in view.pick.offers:
+		assert_true(RaidBoardGlyphs.SIGNS.has(id), "%s has a sign" % id)
+	(view.pick.offers["NIGHT"] as Button).pressed.emit()
+	assert_signal_emitted_with_parameters(view, "played", [{"do": "pick", "id": "NIGHT", "drop": ""}], 0)
+	(view.pick.offers["LIGHTS"] as Button).pressed.emit()
+	assert_signal_emit_count(view, "played", 1, "no room: it asks what goes")
+	(view.pick.carried["LOOSE"] as Button).pressed.emit()
+	assert_signal_emitted_with_parameters(view, "played", [{"do": "pick", "id": "LIGHTS", "drop": "LOOSE"}], 1)
+	view.show_frame(_frame_with(view.model, func(f: Dictionary) -> bool: return f["phase"] == "gained"))
+	assert_true(view.pick.carried.has("LIGHTS") and not view.pick.carried.has("LOOSE"))
+	view.show_frame(_frame_with(view.model, func(f: Dictionary) -> bool: return f["phase"] == "keep"))
+	assert_false(view.pick.visible, "then the map again")
+
+
+func test_the_page_of_combos_starts_blank_and_fills_with_those_landed() -> void:
+	var view := _open("wall")
+	view.open_page()
+	assert_eq(view.page.stickers.size(), 0, "no hint of what there is")
+	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return not (f["combos"] as Array).filter(func(c: Dictionary) -> bool: return c["word"] != "").is_empty())
+	view.show_frame(i, true)
+	assert_false(view.page.visible, "the raid goes on without it")
+	view.open_page()
+	assert_gt(view.page.stickers.size(), 0)
+	var esc := InputEventAction.new()
+	esc.action = &"ui_cancel"
+	esc.pressed = true
+	view._unhandled_input(esc)
+	assert_false(view.page.visible)
+	view.show_frame(0, true)
+	view.open_page()
+	assert_eq(view.page.stickers.size(), 0, "a turn taken back takes its sticker back")
+
+
+func test_what_is_pointed_at_is_explained() -> void:
+	var view := _open("wall")
+	var book := view.model.book
+	for card: RaidBoardCard in view.cards.values():
+		card.mouse_entered.emit()
+		assert_true(view.tip.visible, "%s says what it does" % card.kind)
+		card.mouse_exited.emit()
+	assert_false(view.tip.visible)
+	for group: String in ["upgrades", "units", "classes", "sites", "works"]:
+		for q: Dictionary in book.all(group):
+			assert_ne(String(q["name"]), "", "%s %s has a name" % [group, q["id"]])

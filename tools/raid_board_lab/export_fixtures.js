@@ -1,5 +1,5 @@
 // Plays raids of the browser build with its own rules and writes what a raid board has to draw, frame by frame.
-//   node tools/raid_board_lab/export_fixtures.js <folder with the browser build's .js files> <output folder> [raids | turn | dark | orders | wall | drop | found | burned | stay | hand | works]
+//   node tools/raid_board_lab/export_fixtures.js <folder with the browser build's .js files> <output folder> [raids | turn | dark | orders | wall | drop | found | burned | spoils | stay | hand | works | book]
 // Output: city.json (streets, blocks, buildings, river: the same for every raid) and one raid_*.json per raid.
 // The frames follow RaidBoardModel (scripts/ui/raid_board/raid_board_model.gd). The GDScript core has to fill the
 // same fields later, so these files are also its first golden record.
@@ -41,6 +41,21 @@ function ask(s, m) {
   return a ? { who: a.who, target: a.i, burns: a.burns, lost_anyway: false } : { who: s.who, target: end, burns: Math.min(s.ev, S.stayBurns(s)), lost_anyway: !!S.choice(s).leave.gone };
 }
 
+const carriedIn = l => S.distinct(l).map(k => ({ id: k, rank: S.rankIn(l, k) }));
+/** The named combos the campaign has seen before this raid. */
+const known = () => [...new Set((camp && camp.combos || []).map(q => q.kind).filter(S.isNamed))];
+/** The words and pieces of the twelve combos, the upgrades, the units, the classes and the sites (RaidBoardBook). */
+function book() {
+  const other = { CRUSH: 'STUCK', GOOD: 'TRUCK', BACKFIRE: 'TRUCK', WIPEOUT: 'BIKE', STAMPEDE: 'WALL', BUSY: 'SCOUT', MUTINY: 'COMMANDER', SPILL: 'BIKE', PANIC: 'DARK', BOOMERANG: 'JAM', MARKETDAY: 'STALL', WILDFIRE: 'FOAM' }, first = { BUSY: 'ANY' };
+  return {
+    build: J.BUILD, most: S.LEVERS.MAX_PICKS, ranks: S.LEVERS.RANKS,
+    combos: S.NAMED.map(k => ({ id: k, name: S.COMBO[k].name, pieces: [first[k] || S.COMBO[k].on[0], other[k]], how: S.TWELVE[k], says: [0, 1, 2, 3].map(n => S.comboLine(k, n)), upgrade: S.COMBO[k].fam })),
+    upgrades: S.POWERS.map(k => ({ id: k, name: S.POWER[k].name, cls: S.POWER[k].cls || '', says: [1, 2, 3].map(n => S.POWER[k].say(n)), cards: [1, 2, 3].map(n => n > 1 ? S.POWER[k].more(n) + '.' : S.POWER[k].say(1)) })),
+    units: Object.keys(S.UNIT).map(k => ({ id: k, name: S.UNIT[k].name, says: S.UNIT[k].say })), classes: S.CLASSES.map(k => ({ id: k, name: S.CLASS[k].name, brings: S.CLASS[k].brings, roadblocks: S.CLASS[k].blocks, says: S.CLASS[k].hold() })),
+    sites: S.SITES.map(k => ({ id: k, name: S.SITE[k].name, says: S.SITE[k].say(1) })), works: S.WORKS.map(k => ({ id: k, name: S.WORK[k].name, says: S.WORK[k].say() })),
+  };
+}
+
 function board(s, name) {
   const m = S.mapOf(s), w = S.G.worldOf(s.world), g = S.G.groundOf(w, s.streets.held || [], s.streets.open || []), site = w.districts[s.places[0].d];
   const xs = m.nodes.map(n => n.x), ys = m.nodes.map(n => n.y), mine = [w.home].concat(s.streets.held || []);
@@ -55,6 +70,7 @@ function board(s, name) {
     works: works(m),
     crew: s.crew.map(q => ({ sign: q.sign, cls: q.kind })), features: m.features.map(f => ({ type: f.type, street: f.edges[0] })), steel: [...m.steel],
     evidence: s.start, bands: S.bandsOf(s),
+    carried: carriedIn(s.power), known: known(), trap_words: Object.fromEntries(S.KINDS.map(k => [k, S.trapSay(s, k)])),
   };
 }
 
@@ -104,10 +120,19 @@ function play(s, stays) {
 fs.mkdirSync(out, { recursive: true });
 const write = (n, o) => { fs.writeFileSync(path.join(out, n), JSON.stringify(o)); console.log(n, fs.statSync(path.join(out, n)).size); };
 if (wants('raids')) write('city.json', city());
+if (wants('book')) write('book.json', book());
 
 /** Raid number `raid` (0 to 3) on the ground and with the crew a campaign has at `jump` (false, 'raid2' or 'last'). */
 let camp = null; // the campaign of the raid that is played
 /** After the raid: which plays may be kept, and where each would go; then the board with the first of them built. */
+function picked(s) {
+  const f = phase => ({ ...frame(s, null, phase), phase, units: [], routes: [], roadblocks: [], traps: [], reaches: [] }), l = [], c = Object.assign({}, camp, { raid: camp.raid + 1, dealt: camp.dealt || 0 });
+  for (let n = s.result.up || 0; n > 0; n--) {
+    S.offerPicks(c); if (!c.offer.length) break; const o = { offer: c.offer.map(k => ({ id: k, rank: S.nextRank(c, k), full: S.mustDrop(c, k) })), carried: carriedIn(c.power) }; l.push({ ...f('gain'), ...o });
+    const k = c.offer.find(q => S.mustDrop(c, q)) || c.offer[0], drop = S.mustDrop(c, k) ? S.distinct(c.power)[0] : ''; c.power = (drop ? c.power.filter(x => x !== drop) : c.power).concat(k); l.push({ ...f('gained'), ...o, took: { id: k, drop }, carried: carriedIn(c.power) });
+  }
+  return l;
+}
 function kept(s) {
   const m = S.mapOf(s), l = []; S.playsOf(s).forEach(q => { if (l.length >= S.LEVERS.PLAYS || l.some(x => x.kind === q.kind)) return; let at = null; try { at = S.suggest(camp, q); } catch (e) { return; } if (!at) return;
     const o = at.n !== undefined ? { kind: q.kind, corner: m.nodes.findIndex(n => n.city === at.n), street: -1 } : { kind: q.kind, corner: -1, street: m.edges.findIndex(e => e.city === at.e) };
@@ -179,13 +204,13 @@ const outs = (q, p) => q.units.filter(u => u.out && !p.units[u.id].out);
 /** A container comes down on units. */
 const crushed = (q, p) => q.did === 'feature' && q.containers.length > p.containers.length && outs(q, p).length > 0;
 /** The end of a raid, `is` its result. */
-const ended = (s, is, stays) => { const f = play(s, stays), q = f[f.length - 1]; return q.phase === 'done' && is(q.result) ? f.slice(-7).concat(kept(s)) : null; };
+const ended = (s, is, stays) => { const f = play(s, stays), q = f[f.length - 1]; return q.phase === 'done' && is(q.result) ? f.slice(-7).concat(picked(s), kept(s)) : null; };
 const kindsNear = l => { const q = l.find(x => x.did === 'trap_sprung' && x.combos.length) || l[Math.min(6, l.length - 1)]; return new Set(q.units.filter(u => u.corner >= 0 && !u.out && (u.hold || u.back || u.smash >= 0)).map(u => u.kind)).size * 10 + q.units.filter(u => u.hold || u.back).length; };
 /** Of the campaigns tried, the turn with the most kinds of units in it. */
 function pick(name, run) {
   if (!wants(name)) return;
   let best = null, oops = false; const t0 = Date.now();
-  for (const [jump, raid] of (run.first ? [[false, 0]] : []).concat([['raid2', 1], ['raid2', 2]])) for (let seed = 1; seed <= run.seeds; seed++) for (const how of run.ways) {
+  for (const [jump, raid] of (run.first ? [[false, 0]] : []).concat(run.only ? [] : [['raid2', 1], ['raid2', 2]])) for (let seed = 1; seed <= run.seeds; seed++) for (const how of run.ways) {
     let s, f; try { s = setUp(seed, jump, raid); f = s && run.go(s, how); } catch (e) { if (!oops) console.log("  skipped:", String(e.stack).slice(0, 300)); oops = true; continue; } if (!f) continue;
     const v = kindsNear(f) + (run.worth ? run.worth(f) : 0); if (!best || v > best.v) best = { v, seed, s, f, how, raid };
   }
@@ -201,6 +226,9 @@ pick('drop', { seeds: 8, ways: ONCE, go: s => round(s, crushed, 4, 5), worth: f 
 pick('found', { seeds: 5, ways: ONCE, go: s => ended(s, r => !r.clean && !r.stayed) });
 pick('stay', { seeds: 12, ways: ONCE, first: true, go: s => ended(s, r => r.stayed, true) });
 pick('burned', { seeds: 12, ways: ONCE, first: true, go: s => ended(s, r => r.clean) });
+/** The same raid by a crew that carries as many upgrades as it may and has landed combos before: given to it after the raid, so only the panels show it. */
+const loaded = (c, s) => { for (let l; S.distinct(c.power).length < S.LEVERS.MAX_PICKS && (l = S.canGet(c).fresh).length;) c.power = c.power.concat(l[c.power.length * 2 % l.length]); c.power = c.power.concat(c.power[0]); s.power = c.power; c.combos = ['SPILL', 'WIPEOUT', 'PANIC', 'MARKETDAY'].map(kind => ({ kind })); };
+pick('spoils', { seeds: 7, ways: ONCE, first: true, only: true, go: s => { const f = play(s); if (!f[f.length - 1].result.clean) return null; loaded(camp, s); return f.slice(-7).concat(picked(s), kept(s)); } });
 
 /** Everything a player does by hand, one frame each: crew to their posts, a roadblock, one taken back, traps, then a roadblock driven elsewhere, a held one, a trap sprung. */
 function byHand(s) {

@@ -11,10 +11,14 @@ signal played(move: Dictionary)
 
 const LOOK := preload("res://content/config/raid_board_look.tres")
 const CARDS := [["WALL", "ROADBLOCK"], ["JAM", "JAM"], ["FOAM", "FOAM"], ["ORDERS", "FALSE ORDERS"], ["FIRE", "CAR FIRE"], ["DARK", "BLACKOUT"]] # TR
+const WALL_SAYS := "Nobody walks through it. A truck rams it open." # TR
 const EDGE := 18.0
 const PAPER_W := 196.0
 const FUSE_W := 560.0
 const HAND_GAP := 9
+## An upgrade you carry, beside the map (px).
+const CARRIED := 40.0
+const CARRIED_GAP := 6
 ## The share of the way in from the map at which the marks begin to show.
 const MARKS_FROM := 0.7
 ## Room between the site and the two stickers of the choice (px).
@@ -30,7 +34,12 @@ var model: RaidBoardModel
 var report := RaidBoardReport.new()
 var choice := RaidBoardChoice.new()
 var crew: RaidBoardCrew
+var pick: RaidBoardPick
+var page: RaidBoardPage
+var page_tab: RaidBoardPageTab
+var tip := RaidBoardTip.new()
 var _hud := Control.new()
+var _hand: GridContainer
 var _column: RaidBoardColumn
 var _paper: RaidPaper
 var _frame: Dictionary = {}
@@ -46,15 +55,21 @@ var _arrived := 1.0  # how far the way in from the map is done
 var _zoom := -1  # the step of look_steps the player looks at, -1 = not looking
 var _door := false  # the camera is at the site, where the raid ends
 var _drag := Vector2.INF  # where the player holds the map
+var _known: Array[String] = []  # the combos that are on the page
+var _looked: Array[String] = []  # those the player has seen there
+var _carried: VBoxContainer
 var _seen_round := -1  # the turn whose first trap has had its close look
 
 
 func _init(p_look: RaidBoardLookData = LOOK) -> void:
 	look = p_look
 	name = "RaidBoard"
+	UiTheme.apply(self)
 	stage = RaidBoardStage.new(look)
 	marks = RaidBoardMarks.new(look, stage)
-	for c: Control in [stage, marks, _hud, report, choice]:
+	pick = RaidBoardPick.new(look)
+	page = RaidBoardPage.new(look)
+	for c: Control in [stage, marks, pick, _hud, report, choice, page]:
 		add_child(c)
 		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for c in marks.get_children():
@@ -64,6 +79,10 @@ func _init(p_look: RaidBoardLookData = LOOK) -> void:
 	_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	choice.chosen.connect(func(yes: bool) -> void: played.emit({"do": "stay", "yes": yes}))
 	choice.weighed.connect(_weigh)
+	add_child(tip)
+	pick.picked.connect(func(id: String, drop_id: String) -> void: played.emit({"do": "pick", "id": id, "drop": drop_id}))
+	pick.told.connect(_tell)
+	page.closed.connect(close_page)
 	marks.raid_over.connect(func(jump: bool) -> void:
 		_go_to_the_door(jump)
 		_report_in = 0.0 if jump or Settings.reduce_motion else look.report_seconds
@@ -82,6 +101,7 @@ func open(p_model: RaidBoardModel, at: int = 0, arrive: bool = false) -> void:
 	_zoom = -1
 	_door = false
 	_seen_round = -1
+	_looked.clear()
 	stage.show_raid(model, size)
 	_build_hud()
 	show_frame(at, true)
@@ -93,11 +113,15 @@ func open(p_model: RaidBoardModel, at: int = 0, arrive: bool = false) -> void:
 ## Shows frame `i`; `jump` without the walk from the one before.
 func show_frame(i: int, jump: bool = false) -> void:
 	settle()
+	tip.drop()
+	close_page()
 	var before := _frame
 	report.clear()
 	choice.clear()
 	_report_in = INF
 	_frame = model.frames[clampi(i, 0, model.frames.size() - 1)]
+	_know(i, jump)
+	pick.clear()
 	var ends: bool = _frame["phase"] in ["stay", "done"]
 	if ends and not (_frame["result"] as Dictionary).get("late", false):
 		_go_to_the_door(jump)  # with their last step
@@ -111,6 +135,8 @@ func show_frame(i: int, jump: bool = false) -> void:
 			stage.push(_close, 0.0)
 	if _frame["phase"] in RaidBoardMarks.AFTER:
 		_put(true)  # the raid is over: its pieces are gone, they do not go
+		if _frame.has("offer"):
+			pick.open(model.book, _frame, jump)
 		return
 	var sprung := sprung_corner(before, _frame) if not jump else -1
 	var box := RaidBoardMarks.fresh_box(before, _frame) if not jump and not (_frame["combos"] as Array).is_empty() else -1
@@ -295,7 +321,9 @@ func _put(jump: bool) -> void:
 		var card: RaidBoardCard = cards[kind]
 		card.set_count(int(stock["roadblocks"]) if kind == "WALL" else int((stock["traps"] as Dictionary).get(kind, 0)))
 		card.disabled = card.disabled or used["roadblock" if kind == "WALL" else "trap"] or not (plan or _frame["phase"] == "run")
-	var words := {"plan": "START", "run": "STEP", "done": "NEXT", "keep": "KEEP NONE", "kept": "NEXT"} # TR
+	for c: Control in [_paper, fuse, _hand, crew, page_tab, _carried]:
+		c.visible = not _frame.has("offer") and (c != page_tab or model.book.combos.size() > 0)
+	var words := {"plan": "START", "run": "STEP", "done": "NEXT", "gain": "SKIP", "gained": "NEXT", "keep": "KEEP NONE", "kept": "NEXT"} # TR
 	_say_go(words.get(_frame["phase"], "START"))
 	go.visible = words.has(_frame["phase"]) and not _frame["phase"] == "done"
 	if _frame.has("built"):
@@ -338,6 +366,7 @@ func _build_hud() -> void:
 	fuse.position = Vector2((size.x - FUSE_W) * 0.5, EDGE)
 	_hud.add_child(fuse)
 	var hand := GridContainer.new()
+	_hand = hand
 	hand.name = "Hand"
 	hand.columns = 2
 	hand.add_theme_constant_override("h_separation", HAND_GAP)
@@ -346,11 +375,20 @@ func _build_hud() -> void:
 		var card := RaidBoardCard.new(c[0], c[1], look.border if c[0] == "WALL" else look.trap_color(c[0]))
 		card.pressed.connect(func() -> void: _hold(card.kind if card.button_pressed else ""))
 		cards[c[0]] = card
+		_explain(card, String(c[1]), String((model.data.get("trap_words", {}) as Dictionary).get(c[0], WALL_SAYS if c[0] == "WALL" else "")))
 		hand.add_child(card)
 	hand.position = Vector2(size.x - EDGE - RaidBoardCard.SIZE.x * 2 - HAND_GAP, EDGE)
 	_hud.add_child(hand)
+	page_tab = RaidBoardPageTab.new()
+	page_tab.position = hand.position + Vector2(0, (RaidBoardCard.SIZE.y + HAND_GAP) * 3 + HAND_GAP)
+	page_tab.pressed.connect(open_page)
+	_hud.add_child(page_tab)
+	_show_carried(page_tab.position + Vector2(RaidBoardCard.SIZE.x + HAND_GAP, 0))
 	crew = RaidBoardCrew.new(look)
 	crew.open(model)
+	for q: Dictionary in model.data["crew"]:
+		var cls := model.book.of("classes", String(q["cls"]))
+		_explain(crew.rows[q["sign"]], String(cls.get("name", "")), String(cls.get("says", "")))
 	crew.picked.connect(func(sign: String) -> void: _hold(RaidBoardHands.POST, -1, "" if marks.hands.person == sign else sign))
 	crew.size = Vector2.ZERO
 	crew.position = Vector2(EDGE, size.y - EDGE - (RaidBoardCrew.ROW.y + 2.0) * crew.rows.size())
@@ -378,6 +416,88 @@ func _say_go(word: String) -> void:
 	_place_go()
 
 
+## The upgrades this crew carries, small, two in a row from `at`.
+func _show_carried(at: Vector2) -> void:
+	_carried = VBoxContainer.new()
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", CARRIED_GAP)
+	grid.add_theme_constant_override("v_separation", CARRIED_GAP)
+	_carried.add_child(grid)
+	for q: Dictionary in model.data.get("carried", []):
+		var b := RaidUpgradeSticker.new(look, model.book, q["id"], int(q["rank"]))
+		b.had = int(q["rank"])
+		b.custom_minimum_size = Vector2.ONE * CARRIED
+		_explain(b, b.accessibility_name, model.book.upgrade_words(q["id"], int(q["rank"])))
+		grid.add_child(b)
+	_carried.position = at
+	_hud.add_child(_carried)
+
+
+## Pointing at `on` tells what it is and does.
+func _explain(on: Control, title: String, words: String) -> void:
+	for s: Signal in [on.mouse_entered, on.focus_entered]:
+		s.connect(func() -> void: _tell(on, title, words))
+	for s: Signal in [on.mouse_exited, on.focus_exited]:
+		s.connect(func() -> void: _tell(null, "", ""))
+
+
+func _tell(on: Control, title: String, words: String) -> void:
+	if on == null:
+		tip.drop()
+	else:
+		tip.tell(Rect2(on.global_position - global_position, on.size), tr(title), tr(words))
+
+
+## With nothing in hand: whoever stands under the pointer, or the site a person could go to.
+func _tell_map(p: Vector2) -> void:
+	var on := Rect2(p - Vector2.ONE * look.unit_px, Vector2.ONE * look.unit_px * 2.0)
+	var u := marks.unit_at(p) if marks.hands.held == "" else {}
+	if not u.is_empty():
+		var q := model.book.of("units", String(u["kind"]))
+		tip.tell(on, tr(String(q.get("name", ""))), tr(String(q.get("says", ""))), true)
+		return
+	if marks.pointed["what"] == "site":
+		var site: Dictionary = model.data["sites"][int(marks.pointed["id"])]
+		var q := model.book.of("sites", String(site["kind"]))
+		tip.tell(on, tr(String(q.get("name", ""))), tr(String(q.get("says", ""))), true)
+		return
+	if marks.pointed["what"] == "play":
+		var q := model.book.of("works", String(_frame["keep"][int(marks.pointed["id"])]["kind"]))
+		tip.tell(on, tr(String(q.get("name", ""))), tr(String(q.get("says", ""))), true)
+		return
+	tip.drop()
+
+
+## Which combos are on the page at frame `i`: those of raids before, and those landed so far.
+func _know(i: int, jump: bool) -> void:
+	var before: Array = model.data.get("known", [])
+	_known.assign(before)
+	for f in clampi(i, 0, model.frames.size() - 1) + 1:
+		for c: Dictionary in model.frames[f]["combos"]:
+			if String(c["word"]) != "" and not _known.has(c["kind"]):
+				_known.append(c["kind"])
+	if jump and _looked.is_empty():
+		_looked.assign(before)
+	page_tab.show_count(_known.size(), model.book.combos.size(), _fresh().size(), jump)
+
+
+func _fresh() -> Array:
+	return _known.filter(func(id: String) -> bool: return not _looked.has(id))
+
+
+## The page of combos over the board; the new ones come down on it.
+func open_page() -> void:
+	tip.drop()
+	page.open(model.book, _known, _fresh(), _frame.get("carried", model.data.get("carried", [])), false)
+	_looked.assign(_known)
+	page_tab.show_count(_known.size(), model.book.combos.size(), 0, true)
+
+
+func close_page() -> void:
+	page.clear()
+
+
 ## Takes `what` in hand ("" = nothing): a card's kind, a roadblock that stood on street `from`, or `person` for a post.
 func _hold(what: String, from: int = -1, person: String = "") -> void:
 	if what == RaidBoardHands.POST and person == "":
@@ -396,6 +516,7 @@ func _hold(what: String, from: int = -1, person: String = "") -> void:
 func carry(p: Vector2) -> void:
 	marks.carried = p if marks.hands.held != "" else Vector2.INF
 	marks.point_at(marks.hands.aim(p))
+	_tell_map(p)
 
 
 ## A click on screen pixel `p`: false when there is nothing to do there.
@@ -438,3 +559,9 @@ func _gui_input(e: InputEvent) -> void:
 		_hold("")
 	elif b.pressed and b.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		look_closer(b.position, b.button_index == MOUSE_BUTTON_WHEEL_UP)
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e.is_action_pressed(&"ui_cancel") and page.visible:
+		close_page()
+		accept_event()
