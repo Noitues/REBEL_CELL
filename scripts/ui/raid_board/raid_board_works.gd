@@ -52,7 +52,7 @@ func add(kind: String, at: int, from: int = -1) -> void:
 		"STEEL":
 			_gate(at)
 		"DEAD":
-			_put(_dead(), at, look.wall_high)
+			_put(_dead(), at, look.dead_high)
 		"RUBBLE":
 			_rubble(at)
 		"ONEWAY":
@@ -128,7 +128,7 @@ func _gate(e: int) -> void:
 
 ## A street that is walled up: courses of stone with a coping of our light.
 func _dead() -> ArrayMesh:
-	var p := RaidBoardParts.new(look.wall_high * look.metre)
+	var p := RaidBoardParts.new(look.dead_high * look.metre)
 	for row in 4:
 		for i in 5:
 			p.box(Vector3((i - 2) * 0.44 + (0.11 if row % 2 == 0 else -0.11), 0.13 + row * 0.25, 0), Vector3(0.42, 0.23, 0.34), look.stone.darkened(0.1 + 0.25 * RaidBoardEffects.luck(row * 5 + i)))

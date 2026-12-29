@@ -48,7 +48,7 @@ M a few sessions, L a milestone.
 | L2 | Marks for units, traps, roadblocks, sites, street features | P1 | M | **First version built**, vector; art to judge |
 | L3 | Evidence as a burning bar with the health marks | P1 | S | **Built** |
 | L4 | Your ground, DMZ and corp ground on the city | P1 | S | **Built** |
-| L5 | Trap effects that change the city (lights out, fire light, foam) | P1 | S | **Built**, with hit moments (2026-12-29); no sound, by ruling |
+| L5 | Trap effects that change the city (lights out, fire light, foam) | P1 | S | **Built**, with hit moments (2026-12-29); no sound, by ruling. Units, props and effects rebuilt after the designer's target pictures; art to judge |
 | L6 | Placing roadblocks, springing traps and features by hand, undo, moving a roadblock | P1 | M | **Built**: every move through one signal |
 | L7 | Crew posts before the raid; "who stays behind" | P1 | M | **Built**: posts, STAY BEHIND at the site |
 | L8 | Why a move is refused, without words (A-129 badges) | P1 | S | **Built**: nine small signs |

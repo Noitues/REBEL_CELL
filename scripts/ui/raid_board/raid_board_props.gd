@@ -5,12 +5,18 @@ extends Node3D
 ## its sticker's glyph as its light, as the units wear their symbols. View only: it shows the frame it is given.
 
 const CAR := preload("res://shaders/raid_board/raid_car.gdshader")
+const SEDAN := preload("res://assets/raid/props/car.glb")
+const WALL := preload("res://assets/raid/props/roadblock.glb")
+const SIGNS := {"JAM": preload("res://assets/raid/props/sign_jam.glb"), "ORDERS": preload("res://assets/raid/props/sign_orders.glb"), "DARK": preload("res://assets/raid/props/sign_dark.glb")}
+## How far a sign leans back to the camera (0: upright, 1: flat to it) and turns to show its side (radians).
+const SIGN_UP := 0.35
+const SIGN_TURN := 0.38
+const BOX := preload("res://assets/raid/props/container.glb")
 const ARROW := preload("res://shaders/raid_board/raid_arrow.gdshader")
 const ORDER := 3
 const IN_FRONT := 30.0
 ## Seconds a prop takes to come up or go.
 const POP := 0.3
-const GRAVITY := 260.0
 const ALL := 100000.0
 const LANE := 7.0
 ## A container's one bounce: seconds, metres.
@@ -27,7 +33,8 @@ var _arrows: MeshInstance3D
 var _walls: Dictionary = {}  # street -> MeshInstance3D
 var _rammed: Dictionary = {}  # street -> seconds a ram goes on
 var _boxes: Dictionary = {}  # street -> {node, t: seconds until it is down, less than 0 when it is}
-var _chunks: Array[Dictionary] = []
+## Where dust and stones go.
+var debris: RaidBoardDebris
 var _meshes: Dictionary = {}
 var _t := 0.0
 
@@ -35,15 +42,18 @@ var _t := 0.0
 func _init(p_look: RaidBoardLookData) -> void:
 	look = p_look
 	name = "Props"
+	debris = RaidBoardDebris.new(look)
+	add_child(debris)
 
 
 func open(p_model: RaidBoardModel) -> void:
 	_model = p_model
+	debris.clear()
 	for c in get_children():
-		c.queue_free()
+		if c != debris:
+			c.queue_free()
 	for d: Dictionary in [_signs, _cars, _darks, _walls, _rammed, _boxes]:
 		d.clear()
-	_chunks.clear()
 	_arrows = null
 
 
@@ -119,25 +129,17 @@ func advance(delta: float, near: float) -> void:
 	for e: int in _walls:
 		var w: MeshInstance3D = _walls[e]
 		w.visible = near > 0.01
-		w.scale = Vector3.ONE * maxf(0.01, near)
+		w.scale = Vector3.ONE * maxf(0.01, near) * look.wall_high * look.metre
 		w.position = at_street(e) + (facing.x * sin(_t * 46.0) * 0.5 if _rammed.has(e) and fmod(_t, look.ram_seconds) < 0.18 else Vector3.ZERO)
 	for e: int in _boxes:
 		_fall(e, delta)
-	for c in _chunks:
-		c["left"] -= delta
-		var b: Node3D = c["node"]
-		c["v"] += Vector3.DOWN * GRAVITY * delta
-		b.position += c["v"] * delta
-		b.rotation += c["spin"] * delta
-		if c["left"] <= 0.0:
-			b.queue_free()
-	_chunks = _chunks.filter(func(c: Dictionary) -> bool: return c["left"] > 0.0)
+	debris.advance(delta)
 
 
 ## A sign is as tall as its time says; it overshoots a little.
 func _grow(q: Dictionary) -> void:
 	var s := maxf(0.0, float(q["t"]) / POP)
-	(q["node"] as Node3D).scale = Vector3.ONE * maxf(0.01, s * (1.0 + 0.35 * sin(s * PI)))
+	(q["node"] as Node3D).scale = Vector3.ONE * maxf(0.01, s * (1.0 + 0.35 * sin(s * PI))) * look.prop_high * look.metre
 
 
 func _world(p: Vector2, y: float = 0.0) -> Vector3:
@@ -146,63 +148,16 @@ func _world(p: Vector2, y: float = 0.0) -> Vector3:
 
 # --- signs ---------------------------------------------------------------------------------
 
-## The glyph of trap `kind` as outlines, 1 in radius, y up.
-static func glyph(kind: String) -> Array[PackedVector2Array]:
-	var out: Array[PackedVector2Array] = []
-	match kind:
-		"JAM":
-			for i in 3:
-				var disc := PackedVector2Array()
-				for p in RaidBoardParts.ring(18, 0.3):
-					disc.append(p + Vector2(0, (i - 1) * 0.74))
-				out.append(disc)
-		"ORDERS":
-			var inner := PackedVector2Array()
-			var bend := PackedVector2Array([Vector2(0.78, -0.9)])
-			for i in 13:
-				var d := Vector2.RIGHT.rotated(PI * i / 12.0)
-				bend.append(Vector2(0, 0.2) + d * 0.78)
-				inner.append(Vector2(0, 0.2) + d * 0.34)
-			inner.reverse()
-			bend.append_array([Vector2(-0.78, -0.2), Vector2(-1.05, -0.2), Vector2(-0.56, -0.95), Vector2(-0.07, -0.2), Vector2(-0.34, -0.2)])
-			bend.append_array(inner)
-			bend.append(Vector2(0.34, -0.9))
-			out.append(bend)
-		_:
-			var moon := PackedVector2Array()
-			for i in 17:
-				moon.append(Vector2.RIGHT.rotated(PI * 0.32 + PI * 1.36 * i / 16.0))
-			for i in range(1, 12):
-				moon.append(Vector2(0.42, 0) + Vector2.RIGHT.rotated(PI * 1.6 - PI * 1.2 * i / 12.0) * 0.82)
-			out.append(moon)
-	return out
-
-
-## The object of trap `kind` at corner `n`: a post with a lit box, beside the way.
+## What trap `kind` has got hold of at corner `n`, beside the way: a traffic light, a road board, a transformer.
 func _put_sign(kind: String, n: int) -> MeshInstance3D:
-	if not _meshes.has(kind):
-		var p := RaidBoardParts.new(look.prop_high * look.metre)
-		var metal := look.body_color.darkened(0.3)
-		var tall := kind == "JAM"
-		p.box(Vector3(0, 0.3, -0.06), Vector3(0.08, 0.62, 0.08), metal.lightened(0.2))
-		p.box(Vector3(0, 0.03, -0.06), Vector3(0.34, 0.08, 0.28), metal)
-		p.box(Vector3(0, 0.88, -0.05), Vector3(0.38 if tall else 0.74, 0.84 if tall else 0.74, 0.1), metal)
-		p.box(Vector3(0, 1.33 if tall else 1.28, -0.02), Vector3(0.44 if tall else 0.8, 0.06, 0.2), Palette.STICKER_DIE_CUT)
-		for shape in glyph(kind):
-			var on := PackedVector2Array()
-			for q in shape:
-				on.append(q * (0.36 if tall else 0.28))
-			p.plate(on, 0.02, Transform3D(Basis.IDENTITY, Vector3(0, 0.88, 0.03)), Color(Palette.STICKER_DIE_CUT, RaidBoardParts.SIGN))
-		_meshes[kind] = p.commit()
-	var node := MeshInstance3D.new()
-	node.mesh = _meshes[kind]
-	var mat := RaidBoardParts.skin(look.prop_high * look.metre, ORDER)
-	mat.set_shader_parameter(&"sign_color", look.enemy if kind == "JAM" else look.trap_color(kind))
-	node.material_override = mat
+	var node := _model_of("%s%d" % [kind, n], kind, SIGNS[kind], look.prop_high)
+	(node.material_override as ShaderMaterial).set_shader_parameter(&"wear", 0.8)
+	(node.material_override as ShaderMaterial).set_shader_parameter(&"stain", look.rust.darkened(0.35))
+	(node.material_override as ShaderMaterial).set_shader_parameter(&"sign_color", look.enemy if kind == "JAM" else look.trap_color(kind))
 	var upright := Basis(facing.x, Vector3.UP, facing.x.cross(Vector3.UP))
-	node.basis = Basis(upright.get_rotation_quaternion().slerp(facing.get_rotation_quaternion(), 0.6))
+	var turned := upright.get_rotation_quaternion().slerp(facing.get_rotation_quaternion(), SIGN_UP) * Quaternion(Vector3.UP, SIGN_TURN)
+	node.basis = Basis(turned).scaled(Vector3.ONE * look.prop_high * look.metre)
 	node.position = _world(_model.corners[n]) + facing.x * look.prop_side * look.metre + facing.z * IN_FRONT
-	add_child(node)
 	return node
 
 
@@ -233,14 +188,7 @@ func pile(z: Dictionary, jump: bool) -> Dictionary:
 					spots.append([part[0] + d.orthogonal() * side, -d.rotated((RaidBoardEffects.luck(spots.size()) - 0.5) * 0.5), gone])
 				gone += look.car_step * (0.8 + 0.4 * RaidBoardEffects.luck(spots.size() + 60))
 	if not _meshes.has("car"):
-		var p := RaidBoardParts.new(look.car_long * look.metre)
-		p.box(Vector3(0, 0.16, 0), Vector3(0.48, 0.2, 1.0), Palette.STICKER_DIE_CUT)
-		p.box(Vector3(0, 0.34, -0.06), Vector3(0.42, 0.2, 0.5), look.car_glass)
-		for x: float in [-0.16, 0.16]:
-			p.box(Vector3(x, 0.2, 0.5), Vector3(0.12, 0.1, 0.06), Color(look.headlight, RaidBoardParts.LAMP))
-			p.box(Vector3(x, 0.28, -0.48), Vector3(0.14, 0.12, 0.08), Color(look.enemy, RaidBoardParts.LAMP))
-			p.box(Vector3(x * 1.3, 0.3, 0.36), Vector3(0.09, 0.08, 0.12), Color(Palette.STICKER_DIE_CUT, RaidBoardParts.SIGN))
-		_meshes["car"] = p.commit()
+		_meshes["car"] = RaidBoardDebris.mesh_of(SEDAN)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
@@ -248,7 +196,7 @@ func pile(z: Dictionary, jump: bool) -> Dictionary:
 	mm.instance_count = spots.size()
 	for i in spots.size():
 		var d: Vector2 = spots[i][1]
-		mm.set_instance_transform(i, Transform3D(Basis(Vector3(d.y, 0, -d.x), Vector3.UP, Vector3(d.x, 0, d.y)), _world(spots[i][0], 0.5)))
+		mm.set_instance_transform(i, Transform3D(Basis(Vector3(d.y, 0, -d.x), Vector3.UP, Vector3(d.x, 0, d.y)).scaled(Vector3.ONE * look.car_long * look.metre), _world(spots[i][0], 0.5)))
 		mm.set_instance_custom_data(i, Color(spots[i][2], RaidBoardEffects.luck(i + 7), 0, 0))
 	var mat := ShaderMaterial.new()
 	mat.shader = CAR
@@ -337,31 +285,24 @@ func _wall_news(f: Dictionary, before: Dictionary, jump: bool) -> void:
 		_walls.erase(e)
 
 
-## The barricade of street `e`: concrete and a skip, with the striped bar of its sticker as the light on top.
+## The barricade of street `e`: concrete barriers with what is left of their hazard paint, and lamps on them.
 func _barricade(e: int) -> MeshInstance3D:
-	if not _meshes.has("wall"):
-		var p := RaidBoardParts.new(look.wall_high * look.metre)
-		for i in 3:
-			p.box(Vector3((i - 1) * 0.66, 0.2, 0.1), Vector3(0.6, 0.42, 0.34), look.stone.darkened(0.12 * (i % 2)))
-		p.box(Vector3(-0.42, 0.5, -0.24), Vector3(0.9, 0.7, 0.4), look.building[2].lightened(0.25))
-		p.box(Vector3(0.5, 0.42, -0.24), Vector3(0.7, 0.56, 0.4), look.building[1].lightened(0.2), Vector3(0, 0.2, 0.06))
-		p.box(Vector3(0, 0.74, 0.16), Vector3(2.0, 0.36, 0.1), Palette.STICKER_DIE_CUT)
-		p.box(Vector3(0, 0.74, 0.2), Vector3(1.9, 0.27, 0.06), Color(Palette.STICKER_DIE_CUT, RaidBoardParts.SIGN))
-		for i in 5:
-			var x := -0.78 + i * 0.39
-			p.plate(PackedVector2Array([Vector2(x - 0.12, -0.135), Vector2(x + 0.04, -0.135), Vector2(x + 0.18, 0.135), Vector2(x + 0.02, 0.135)]), 0.02, Transform3D(Basis.IDENTITY, Vector3(0, 0.74, 0.24)), Palette.VINYL_INK)
-		for x: float in [-0.9, 0.9]:
-			p.box(Vector3(x, 1.0, 0.16), Vector3(0.14, 0.16, 0.14), Color(look.body_lamp, RaidBoardParts.LAMP))
-		_meshes["wall"] = p.commit()
-	var node := MeshInstance3D.new()
-	node.name = "Wall%d" % e
-	node.mesh = _meshes["wall"]
-	var mat := RaidBoardParts.skin(look.wall_high * look.metre, ORDER)
-	mat.set_shader_parameter(&"sign_color", look.border)
-	mat.set_shader_parameter(&"blink", 1.0)
-	node.material_override = mat
-	node.basis = over_street(e)
+	var node := _model_of("Wall%d" % e, "wall", WALL, look.wall_high)
+	node.basis = over_street(e).scaled(Vector3.ONE * look.wall_high * look.metre)
+	(node.material_override as ShaderMaterial).set_shader_parameter(&"blink", 1.0)
+	(node.material_override as ShaderMaterial).set_shader_parameter(&"stain", look.asphalt.lightened(0.2))
 	node.visible = false
+	return node
+
+
+## A model that is one piece, `high` metres to a length of 1 on it.
+func _model_of(called: String, key: String, scene: PackedScene, high: float) -> MeshInstance3D:
+	if not _meshes.has(key):
+		_meshes[key] = RaidBoardDebris.mesh_of(scene)
+	var node := MeshInstance3D.new()
+	node.name = called
+	node.mesh = _meshes[key]
+	node.material_override = RaidBoardParts.skin(high * look.metre, ORDER, true)
 	add_child(node)
 	return node
 
@@ -390,10 +331,13 @@ func _box_news(f: Dictionary, jump: bool) -> void:
 			continue
 		_boxes[e] = {"node": _container(e), "t": 0.0 if jump else look.drop_seconds + look.drop_next * late}
 		late += 1
+		if jump:
+			debris.crack(e, _world(_model.middle(e)[0]), true)
 		_fall(e, 0.0)
 	for e: int in _boxes.keys():
 		if not there.has(e):
 			(_boxes[e]["node"] as Node).queue_free()
+			debris.heal(e)
 			_boxes.erase(e)
 
 
@@ -408,54 +352,23 @@ func _fall(e: int, delta: float) -> void:
 	node.visible = float(q["t"]) <= look.drop_seconds
 	node.position = at_street(e) + Vector3.UP * look.metre * (look.drop_high * (1.0 - (1.0 - up) * (1.0 - up)) + HOP_HIGH * sin(PI * hop))
 	if was > 0.0 and up <= 0.0:
-		_burst(e, look.chunks / 2, 1)
+		var at := at_street(e)
+		debris.crack(e, _world(_model.middle(e)[0]), false)
+		debris.throw(at, look.chunks, "BOX")
+		debris.dust(at)
 
 
+## A steel container that has seen some use. It lies askew over street `e`.
 func _container(e: int) -> MeshInstance3D:
-	var size := look.box_size / look.box_size.y
-	if not _meshes.has("box"):
-		var p := RaidBoardParts.new(look.box_size.y * look.metre)
-		var mid := Vector3(0, 0.5, 0)
-		p.box(mid, size, look.box_color)
-		var ribs := 9
-		for i in ribs:
-			p.box(mid + Vector3((float(i) / (ribs - 1) - 0.5) * (size.x - 0.3), 0, size.z * 0.5), Vector3(0.09, 0.8, 0.08), look.box_color.darkened(0.3))
-		for y: float in [0.03, 0.97]:
-			p.box(Vector3(0, y, size.z * 0.5), Vector3(size.x + 0.04, 0.1, 0.14), Color(Palette.STICKER_DIE_CUT, RaidBoardParts.SIGN))
-		for x: float in [-0.5, 0.5]:
-			p.box(Vector3(x * size.x, 0.5, size.z * 0.5), Vector3(0.1, 1.0, 0.16), Color(Palette.STICKER_DIE_CUT, RaidBoardParts.SIGN))
-		# the arrow of its mark on the map: it came from above
-		p.plate(PackedVector2Array([Vector2(-0.1, 0.3), Vector2(0.1, 0.3), Vector2(0.1, 0.0), Vector2(0.3, 0.0), Vector2(0, -0.32), Vector2(-0.3, 0.0), Vector2(-0.1, 0.0)]), 0.06,
-			Transform3D(Basis.IDENTITY, Vector3(0, 0.5, size.z * 0.5 + 0.08)), Palette.STICKER_DIE_CUT)
-		_meshes["box"] = p.commit()
-	var node := MeshInstance3D.new()
-	node.name = "Container%d" % e
-	node.mesh = _meshes["box"]
-	node.material_override = RaidBoardParts.skin(look.box_size.y * look.metre, ORDER)
-	(node.material_override as ShaderMaterial).set_shader_parameter(&"sign_color", look.plan_line)
-	node.basis = over_street(e)
-	add_child(node)
+	var node := _model_of("Container%d" % e, "box", BOX, look.box_size.y)
+	(node.material_override as ShaderMaterial).set_shader_parameter(&"wear", 0.75)
+	(node.material_override as ShaderMaterial).set_shader_parameter(&"stain", look.rust)
+	var turn := look.box_askew * (1.0 if e % 2 == 0 else -1.0)
+	node.basis = (over_street(e) * Basis.from_euler(Vector3(0, turn, 0.05))).scaled(Vector3.ONE * look.box_size.y * look.metre)
 	return node
 
 
-## Pieces fly up from street `e`: a barricade's (`first` 0), or only stones (1).
-func _burst(e: int, count: int = look.chunks, first: int = 0) -> void:
-	var at := at_street(e)
-	for n in count:
-		var i := n if first == 0 else n * 3 + 1 + n % 2
-		if not _meshes.has("chunk%d" % (i % 3)):
-			var p := RaidBoardParts.new(look.wall_high * look.metre)
-			if i % 3 == 0:
-				p.box(Vector3.ZERO, Vector3(0.5, 0.26, 0.08), Color(Palette.STICKER_DIE_CUT, RaidBoardParts.SIGN))
-			else:
-				p.box(Vector3.ZERO, Vector3(0.36, 0.3, 0.3) if i % 3 == 1 else Vector3(0.2, 0.18, 0.2), look.stone)
-			_meshes["chunk%d" % (i % 3)] = p.commit()
-		var b := MeshInstance3D.new()
-		b.mesh = _meshes["chunk%d" % (i % 3)]
-		var mat := RaidBoardParts.skin(look.wall_high * look.metre, ORDER + 5)
-		mat.set_shader_parameter(&"sign_color", look.border)
-		b.material_override = mat
-		var way := Vector2.RIGHT.rotated(TAU * n / count + RaidBoardEffects.luck(i))
-		b.position = at + Vector3(way.x, 0.6, way.y) * 2.0
-		add_child(b)
-		_chunks.append({"node": b, "v": Vector3(way.x * 30.0, 55.0 + 45.0 * RaidBoardEffects.luck(i + 20), way.y * 30.0), "spin": Vector3(way.y, way.x, 1.0) * 9.0, "left": 0.55 + 0.3 * RaidBoardEffects.luck(i + 40)})
+## What stands in street `e` bursts: slabs, steel, stones and dust.
+func _burst(e: int) -> void:
+	debris.throw(at_street(e), look.chunks, "WALL")
+	debris.dust(at_street(e), 0.6)

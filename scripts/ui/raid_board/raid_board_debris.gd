@@ -1,0 +1,153 @@
+class_name RaidBoardDebris
+extends Node3D
+## What a blow throws up: dust that rolls over the street and settles, stones that fly, fall and lie there a while, and the cracks under
+## something heavy. After docs/art_reference/raid/gemini_target/effects.jpg. View only, and none of it with reduced motion.
+
+const DUST := preload("res://shaders/raid_board/raid_dust.gdshader")
+const CRACK := preload("res://shaders/raid_board/raid_crack.gdshader")
+const FOAM := preload("res://shaders/raid_board/raid_foam.gdshader")
+const LUMPS: Array[PackedScene] = [preload("res://assets/raid/props/lump0.glb"), preload("res://assets/raid/props/lump1.glb"), preload("res://assets/raid/props/lump2.glb")]
+const SLABS: Array[PackedScene] = [preload("res://assets/raid/props/slab0.glb"), preload("res://assets/raid/props/slab1.glb"), preload("res://assets/raid/props/slab2.glb")]
+const GRAVITY := 260.0
+const ORDER := 5
+const CRACK_ORDER := 2
+const DUST_ORDER := 12
+## Seconds stones lie before they go, and take to go; seconds the street takes to crack.
+const LIE := 1.6
+const GO := 0.4
+const CRACKING := 0.12
+## How much of its speed a stone keeps as it bounces.
+const BOUNCE := 0.32
+
+var look: RaidBoardLookData
+var _clouds: Array[Dictionary] = []  # {node, mat, t}
+var _stones: Array[Dictionary] = []  # {node, v, spin, t, size}
+var _cracks: Dictionary = {}  # key -> {node, mat, t}
+
+
+func _init(p_look: RaidBoardLookData) -> void:
+	look = p_look
+	name = "Debris"
+
+
+func clear() -> void:
+	for c in get_children():
+		c.queue_free()
+	_clouds.clear()
+	_stones.clear()
+	_cracks.clear()
+
+
+## The mesh of a model that is one piece.
+static func mesh_of(scene: PackedScene) -> Mesh:
+	var root := scene.instantiate()
+	var mesh := (root.get_child(0) as MeshInstance3D).mesh
+	root.free()
+	return mesh
+
+
+## Dust rolls out from world point `at`; `share` = how much of a container's.
+func dust(at: Vector3, share: float = 1.0) -> void:
+	var card := QuadMesh.new()
+	card.size = Vector2.ONE
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = card
+	mm.instance_count = roundi(look.dust_clouds * share)
+	for i in mm.instance_count:
+		var way := Vector2.RIGHT.rotated(TAU * i / mm.instance_count + RaidBoardEffects.luck(i)) * lerpf(0.35, 1.0, sqrt(RaidBoardEffects.luck(i + 50)))
+		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, at + Vector3(way.x, 0, way.y) * look.dust_wide * share * look.metre * 0.3))
+		mm.set_instance_custom_data(i, Color(way.x, way.y, RaidBoardEffects.luck(i + 90), look.dust_wide * look.metre * lerpf(0.5, 0.95, RaidBoardEffects.luck(i + 130)) * sqrt(share)))
+	var mat := ShaderMaterial.new()
+	mat.shader = DUST
+	mat.render_priority = DUST_ORDER
+	mat.set_shader_parameter(&"tone", look.dust_color)
+	mat.set_shader_parameter(&"wide", look.dust_wide * share * look.metre)
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = mm
+	node.material_override = mat
+	node.custom_aabb = AABB(Vector3.ONE * -2000.0, Vector3.ONE * 4000.0)
+	add_child(node)
+	_clouds.append({"node": node, "mat": mat, "t": 0.0})
+
+
+## `count` pieces fly from world point `at`: "WALL" slabs with their steel and stones, "FOAM" lumps of it, else stones.
+func throw(at: Vector3, count: int, kind: String) -> void:
+	for i in count:
+		var slab := kind == "WALL" and i % 3 == 0
+		var b := MeshInstance3D.new()
+		b.mesh = mesh_of(SLABS[i / 3 % 3] if slab else LUMPS[i % 3])
+		var size := look.wall_high * look.metre * (0.62 if slab else lerpf(0.06, 0.2, pow(RaidBoardEffects.luck(i + 3), 2.0)) * (1.6 if kind == "FOAM" else 1.0))
+		if kind == "FOAM":
+			var foam := ShaderMaterial.new()
+			foam.shader = FOAM
+			foam.render_priority = ORDER
+			foam.set_shader_parameter(&"front", 1000.0)
+			foam.set_shader_parameter(&"tone", look.foam_body)
+			b.material_override = foam
+		else:
+			b.material_override = RaidBoardParts.skin(size, ORDER, true)
+			(b.material_override as ShaderMaterial).set_shader_parameter(&"wear", 0.8)
+			if not slab:
+				(b.material_override as ShaderMaterial).set_shader_parameter(&"paint_all", look.stone)
+		var way := Vector2.RIGHT.rotated(TAU * i / count + RaidBoardEffects.luck(i))
+		b.position = at + Vector3(way.x, 0.6, way.y) * 2.0
+		b.rotation = Vector3(i * 1.7, i * 2.3, i * 0.9)
+		b.scale = Vector3.ONE * size
+		add_child(b)
+		var far := lerpf(12.0, 34.0, RaidBoardEffects.luck(i + 60)) * (0.6 if slab else 1.0)
+		_stones.append({"node": b, "v": Vector3(way.x * far, lerpf(26.0, 74.0, RaidBoardEffects.luck(i + 20)) * (0.6 if slab else 1.0), way.y * far), "spin": Vector3(way.y, way.x, 1.0) * lerpf(4.0, 14.0, RaidBoardEffects.luck(i + 5)), "t": 0.0, "size": size})
+
+
+## The street is broken at world point `at`, for as long as `key` is not healed; `at_once` without its cracking.
+func crack(key: int, at: Vector3, at_once: bool) -> void:
+	var card := PlaneMesh.new()
+	card.size = Vector2.ONE * look.crack_wide * look.metre
+	var node := MeshInstance3D.new()
+	node.mesh = card
+	node.position = at + Vector3.UP * 0.2
+	node.rotation.y = key * 1.3
+	var mat := ShaderMaterial.new()
+	mat.shader = CRACK
+	mat.render_priority = CRACK_ORDER
+	mat.set_shader_parameter(&"seed", float(key % 17))
+	mat.set_shader_parameter(&"grown", 1.0 if at_once else 0.0)
+	node.material_override = mat
+	add_child(node)
+	_cracks[key] = {"node": node, "mat": mat, "t": CRACKING if at_once else 0.0}
+
+
+func heal(key: int) -> void:
+	if _cracks.has(key):
+		(_cracks[key]["node"] as Node).queue_free()
+		_cracks.erase(key)
+
+
+func advance(delta: float) -> void:
+	for q in _clouds:
+		q["t"] += delta
+		(q["mat"] as ShaderMaterial).set_shader_parameter(&"age", float(q["t"]) / look.dust_seconds)
+		if float(q["t"]) >= look.dust_seconds:
+			(q["node"] as Node).queue_free()
+	_clouds = _clouds.filter(func(q: Dictionary) -> bool: return float(q["t"]) < look.dust_seconds)
+	for q: Dictionary in _cracks.values():
+		if float(q["t"]) < CRACKING:
+			q["t"] += delta
+			(q["mat"] as ShaderMaterial).set_shader_parameter(&"grown", clampf(float(q["t"]) / CRACKING, 0.0, 1.0))
+	for q in _stones:
+		q["t"] += delta
+		var b: Node3D = q["node"]
+		var low: float = float(q["size"]) * 0.5
+		if (q["v"] as Vector3) != Vector3.ZERO:
+			q["v"] += Vector3.DOWN * GRAVITY * delta
+			b.position += q["v"] * delta
+			b.rotation += q["spin"] * delta
+			if b.position.y < low and q["v"].y < 0.0:
+				b.position.y = low
+				q["v"] = Vector3.ZERO if absf(q["v"].y) < 24.0 else Vector3(q["v"].x * 0.5, -q["v"].y * BOUNCE, q["v"].z * 0.5)
+				q["spin"] *= 0.4
+		b.scale = Vector3.ONE * float(q["size"]) * clampf(1.0 - (float(q["t"]) - LIE) / GO, 0.01, 1.0)
+		if float(q["t"]) >= LIE + GO:
+			b.queue_free()
+	_stones = _stones.filter(func(q: Dictionary) -> bool: return float(q["t"]) < LIE + GO)

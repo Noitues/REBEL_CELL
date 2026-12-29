@@ -50,3 +50,14 @@ float rb_left(vec3 p) {
 	vec3 cell = floor(p * 15.0);
 	return clamp(p.y / 1.35, 0.0, 1.0) * 0.7 + 0.3 * rb_hash(cell.xy + cell.z * 7.3);
 }
+
+float rb_noise(vec2 p) {
+	vec2 i = floor(p), f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(rb_hash(i), rb_hash(i + vec2(1.0, 0.0)), f.x), mix(rb_hash(i + vec2(0.0, 1.0)), rb_hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+// Soft clouds, 0 to 1.
+float rb_cloud(vec2 p) {
+	return rb_noise(p) * 0.5 + rb_noise(p * 2.1 + 7.3) * 0.27 + rb_noise(p * 4.3 + 2.9) * 0.15 + rb_noise(p * 8.7) * 0.08;
+}

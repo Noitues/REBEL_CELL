@@ -1,10 +1,9 @@
 class_name RaidBoardFigures
 extends Node3D
-## The units as models, for when the camera is close: Solace's machines, each built round its own map symbol. The light it
-## wears IS the symbol (the belt round the bike's wheels is the 8, a trooper's shield the upturned trapezoid, the
-## three-legged scout's deck the triangle, the truck's ram the square, the commander's five-legged platform the star), so
-## nothing has to be learned twice. Built by tools/art_pipeline/raid/build_raid_units.py, 1 high, in parts that
-## RaidBoardPoses moves. View only: the marks say who stands where.
+## The units as models, for when the camera is close: Solace's machines in worn ivory plate, after
+## docs/art_reference/raid/gemini_target/units.jpg. Each wears its map symbol as a red light built into its armour, and goes the way it
+## faces. Built by tools/art_pipeline/raid/build_raid_units.py, a trooper 1 high, in parts that RaidBoardPoses moves. View only: the
+## marks say who stands where.
 
 const BODY := preload("res://shaders/raid_board/raid_body.gdshader")
 const INK := preload("res://shaders/raid_board/raid_body_ink.gdshader")
@@ -27,14 +26,16 @@ const LEAN := 0.5
 ## Seconds a trap's hit takes to pass, and to get going or stop.
 const HIT := 0.45
 const START := 0.12
-const TURN := 0.16
+## Radians a second it turns; which way (from straight at the camera) one faces that has not gone anywhere yet.
+const TURN := 9.0
+const AT_REST := 0.6
 const TORCH := Vector2(95, 210)
 
 var look: RaidBoardLookData
 ## The camera's basis: models face it.
 var facing := Basis.IDENTITY
 var _bodies: Dictionary = {}  # unit id -> Node3D: its parts under "Model", its beam and its pool of light
-var _states: Dictionary = {}  # unit id -> RaidBoardPoses state, plus at (metres), side (1 or -1: which way a bike faces), mat, rest
+var _states: Dictionary = {}  # unit id -> RaidBoardPoses state, plus at (metres), yaw (0 = at the camera), mat, rest
 ## Where the digits of a unit that breaks up go.
 var bits: RaidBoardBits
 ## Units a hit is about to reach, or has: id -> {after: seconds until then, by: the piece, white: seconds it stays white}.
@@ -92,7 +93,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		var st := _live(id, q, delta)
 		b.transform = Transform3D(stand.scaled(Vector3.ONE * maxf(near, 0.01) * look.body_high * look.metre), Vector3(q["at"].x, 0, q["at"].y) * look.metre + facing.z * IN_FRONT)
 		var model: Node3D = b.get_node("Model")
-		model.transform = Transform3D(Basis.from_scale(Vector3(st["side"], 1, 1)), Vector3.ZERO) * RaidBoardPoses.root(u["kind"], st)
+		model.transform = Transform3D(Basis(Vector3.UP, st["yaw"]), Vector3.ZERO) * RaidBoardPoses.root(u["kind"], st)
 		for part: Node3D in model.get_children():
 			var home: Vector3 = st["rest"][part.name]
 			part.transform = Transform3D(Basis.IDENTITY, home) * RaidBoardPoses.part(u["kind"], part.name, st)
@@ -113,13 +114,14 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 
 
 ## Unit `id` of `kind` is out: its model stands white for a moment, then comes apart into digits. Without a model of it
-## in the picture nothing happens (false). `flat` = what is left of its height, under a container.
+## in the picture nothing happens (false). `flat` = what is left of its height, under a container (which hides it).
 func break_up(id: int, kind: String, tint: Color, flat: float = 1.0) -> bool:
 	if not visible or not _bodies.has(id):
 		return false
 	var b: Node3D = _bodies[id]
 	var model: Node3D = b.get_node("Model")
 	b.scale_object_local(Vector3(1.0, flat, 1.0))
+	model.visible = flat >= 1.0
 	if not _surfaces.has(kind):
 		_surfaces[kind] = RaidBoardBits.surface_of(model.get_children(), look.model_bits)
 	var spots: Array[Dictionary] = []
@@ -162,7 +164,7 @@ func _live(id: int, q: Dictionary, delta: float) -> Dictionary:
 	if Settings.reduce_motion:
 		st.merge(RaidBoardPoses.rest(), true)
 		st["held"] = held
-		st["side"] = _side(q, st["side"])
+		st["yaw"] = _yaw(q, st["yaw"])
 		return st
 	if knocks.has(id):
 		var k: Dictionary = knocks[id]
@@ -182,18 +184,14 @@ func _live(id: int, q: Dictionary, delta: float) -> Dictionary:
 	st["go"] = move_toward(st["go"], 1.0 if went > 0.01 and float(q.get("ram", 0.0)) <= 0.0 else 0.0, delta / START)
 	st["ram"] = q.get("ram", 0.0)
 	st["t"] = _t + id * 1.9
-	if q["look"] != Vector2.ZERO:
-		st["way"] = q["look"]
-	var to := _side(q, signf(st["side"]))
-	var side := move_toward(st["side"], to, delta / TURN * 2.0)
-	st["side"] = side if absf(side) > 0.12 else to * 0.12  # never flat
+	st["yaw"] = rotate_toward(st["yaw"], _yaw(q, st["yaw"]), delta * TURN)
 	return st
 
 
-## A bike is seen from its side, so it faces the way it goes; the others face the viewer.
-func _side(q: Dictionary, was: float) -> float:
-	var x: float = (q["look"] as Vector2).x
-	return signf(x) if q["unit"]["kind"] == "BIKE" and absf(x) > 0.3 else signf(was)
+## The way it faces: where it goes, or as it did.
+func _yaw(q: Dictionary, was: float) -> float:
+	var d: Vector2 = q["look"]
+	return was if d == Vector2.ZERO else Vector3(d.x, 0, d.y).signed_angle_to(facing.x.cross(Vector3.UP), Vector3.DOWN)
 
 
 ## In a BLACKOUT they go by torchlight: a beam on the street, the way they look.
@@ -210,7 +208,7 @@ func _add(id: int, kind: String, at: Vector2) -> void:
 	var model: Node3D = (MODELS[kind] as PackedScene).instantiate()
 	model.name = "Model"
 	node.add_child(model)
-	var mat := RaidBoardParts.skin(1.0, ORDER)
+	var mat := RaidBoardParts.skin(look.body_high * look.metre, ORDER, true)
 	for m: ShaderMaterial in [mat, mat.next_pass]:
 		m.set_shader_parameter(&"whole", 1.0)
 	var rest := {}
@@ -227,7 +225,7 @@ func _add(id: int, kind: String, at: Vector2) -> void:
 	node.add_child(pool)
 	add_child(node)
 	_bodies[id] = node
-	_states[id] = RaidBoardPoses.rest().merged({"at": at, "side": 1.0, "mat": mat, "rest": rest})
+	_states[id] = RaidBoardPoses.rest().merged({"at": at, "yaw": AT_REST * (1.0 if id % 2 == 0 else -1.0), "mat": mat, "rest": rest})
 
 
 func _on_street(called: String, mesh: Mesh, shader: Shader, order: int) -> MeshInstance3D:

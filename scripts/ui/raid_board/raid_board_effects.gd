@@ -1,10 +1,12 @@
 class_name RaidBoardEffects
 extends Node3D
-## What a sprung trap does to the city, as things in it: foam that floods the streets it covers, flames that run along
-## them. View only: it shows the frame it is given; a frame's new effect runs out from its corner, a gone one dies down.
+## What a sprung trap does to the city, as things in it: riot foam that floods the streets it covers and sets there, a burning car whose
+## fire runs along them under its smoke. View only: it shows the frame it is given; a frame's new effect runs out from its corner, a gone one dies down.
 
 const FOAM := preload("res://shaders/raid_board/raid_foam.gdshader")
 const FLAME := preload("res://shaders/raid_board/raid_flame.gdshader")
+const SMOKE := preload("res://shaders/raid_board/raid_smoke.gdshader")
+const CAR := preload("res://assets/raid/props/car.glb")
 ## Seconds an effect takes to go once its frame has it no longer.
 const GONE := 0.5
 ## How far (metres) an effect may still have to run when it is shown at once.
@@ -13,7 +15,13 @@ const ALL := 100000.0
 const SINK := 0.35
 const CORNER_REACH := 26.0
 ## Draw order: over the blueprint (1).
-const OVER := 2
+const OVER := 3
+const SMOKE_OVER := 11
+## The burning car stands across the corner.
+const CAR_TURN := 0.7
+const BURNING := 1.7
+## How a wreck wears its paint: burnt, its lamps dead.
+const WRECK := {"hot": 1.0, "wear": 1.4, "dim": 0.5, "blink": 1.0}
 
 var look: RaidBoardLookData
 var model: RaidBoardModel
@@ -92,7 +100,7 @@ static func luck(n: int) -> float:
 	return v - floorf(v)
 
 
-func _swarm(mesh: Mesh, shader: Shader, count: int) -> Dictionary:
+func _swarm(mesh: Mesh, shader: Shader, count: int, over: int = OVER) -> Dictionary:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
@@ -100,7 +108,7 @@ func _swarm(mesh: Mesh, shader: Shader, count: int) -> Dictionary:
 	mm.instance_count = count
 	var mat := ShaderMaterial.new()
 	mat.shader = shader
-	mat.render_priority = OVER
+	mat.render_priority = over
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = mm
 	node.material_override = mat
@@ -110,11 +118,7 @@ func _swarm(mesh: Mesh, shader: Shader, count: int) -> Dictionary:
 
 
 func _spill(z: Dictionary, jump: bool) -> Dictionary:
-	var ball := SphereMesh.new()
-	ball.radius = 1.0
-	ball.height = 2.0
-	ball.radial_segments = 20
-	ball.rings = 10
+	var ball := RaidBoardDebris.mesh_of(RaidBoardDebris.LUMPS[int(z["at"]) % 3])
 	var pts := _points(z["area"], look.foam_step)
 	var rows := 3
 	var q := _swarm(ball, FOAM, pts.size() * rows)
@@ -125,12 +129,13 @@ func _spill(z: Dictionary, jump: bool) -> Dictionary:
 		var p := pts[i / rows] + side
 		var r := lerpf(look.foam_bubble.x, look.foam_bubble.y, pow(luck(i + 37), 2.0)) * lerpf(1.0, 0.6, side.length() / (look.foam_wide * 1.5))
 		spots.append(p)
-		(q["mm"] as MultiMesh).set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * r * look.metre), Vector3(p.x, r * (1.0 - SINK), p.y) * look.metre))
+		(q["mm"] as MultiMesh).set_instance_transform(i, Transform3D(Basis.from_euler(Vector3(luck(i + 7), luck(i + 17), luck(i + 27)) * TAU).scaled(Vector3(1.15, 0.85, 1.15) * r * look.metre), Vector3(p.x, r * (1.0 - SINK) * 0.85, p.y) * look.metre))
 		(q["mm"] as MultiMesh).set_instance_custom_data(i, Color(p.distance_to(from), luck(i + 5), 0.0))
 	q["spots"] = spots
 	q["from"] = from
 	q["burnt"] = -1.0
-	(q["mat"] as ShaderMaterial).set_shader_parameter(&"tone", look.foam)
+	(q["mat"] as ShaderMaterial).set_shader_parameter(&"tone", look.foam_body)
+	(q["mat"] as ShaderMaterial).set_shader_parameter(&"fire_color", look.fire)
 	if jump:
 		q["front"] = ALL
 	return q
@@ -158,9 +163,36 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 		var h := lerpf(look.flame_high.x, look.flame_high.y, pow(luck(i + 71), 1.6)) * look.metre
 		(q["mm"] as MultiMesh).set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(h * 0.75, h, 1.0)), Vector3(p.x * look.metre, 0.3, p.y * look.metre)))
 		(q["mm"] as MultiMesh).set_instance_custom_data(i, Color(p.distance_to(from), luck(i + 5), 0.0))
+	_smoke(q, z, from)
 	if jump:
 		q["front"] = ALL
 	return q
+
+
+## What burns at the corner, and the smoke over all of fire `q`.
+func _smoke(q: Dictionary, z: Dictionary, from: Vector2) -> void:
+	var pts := _points(z["area"], look.smoke_step)
+	var s := _swarm(RaidBoardDebris.mesh_of(RaidBoardDebris.LUMPS[1]), SMOKE, pts.size(), SMOKE_OVER)
+	for i in pts.size():
+		var far := pts[i].distance_to(from)
+		var share := lerpf(1.0, 0.55, clampf(far / look.jam_queue, 0.0, 1.0))
+		(s["mm"] as MultiMesh).set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(pts[i].x + (luck(i + 3) - 0.5) * look.foam_wide, 4.0, pts[i].y) * look.metre))
+		(s["mm"] as MultiMesh).set_instance_custom_data(i, Color(far, luck(i + 5), look.smoke_high * look.metre * share, look.smoke_big * look.metre * share))
+	var mat: ShaderMaterial = s["mat"]
+	mat.set_shader_parameter(&"tone", look.smoke_color)
+	mat.set_shader_parameter(&"fire_color", look.fire)
+	(s["node"] as Node).reparent(q["node"], false)
+	q["smoke"] = mat
+	var car := MeshInstance3D.new()
+	car.mesh = RaidBoardDebris.mesh_of(CAR)
+	var long := look.car_long * look.metre * BURNING
+	var skin := RaidBoardParts.skin(long, OVER, true)
+	for key: String in WRECK:
+		skin.set_shader_parameter(key, WRECK[key])
+	skin.set_shader_parameter(&"fire_color", look.fire)
+	car.material_override = skin
+	car.transform = Transform3D(Basis(Vector3.UP, CAR_TURN).scaled(Vector3.ONE * long), Vector3(from.x, 0, from.y) * look.metre)
+	(q["node"] as Node).add_child(car)
 
 
 ## How bright (0 to 1) the fire that began at corner `n` burns `far` metres from there.
@@ -182,6 +214,9 @@ func _sweep(delta: float) -> void:
 			var mat: ShaderMaterial = q["mat"]
 			q["front"] = float(q["front"]) + delta * look.spread_speed
 			mat.set_shader_parameter(&"front", q["front"])
+			if q.has("smoke"):
+				(q["smoke"] as ShaderMaterial).set_shader_parameter(&"front", q["front"])
+				(q["smoke"] as ShaderMaterial).set_shader_parameter(&"out_share", 1.0 - clampf(float(q["left"]) / GONE, 0.0, 1.0))
 			if q.get("burnt", -1.0) >= 0.0:
 				q["burnt"] = float(q["burnt"]) + delta * look.spread_speed
 				mat.set_shader_parameter(&"burnt", q["burnt"])

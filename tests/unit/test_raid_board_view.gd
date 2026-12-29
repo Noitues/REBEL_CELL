@@ -536,3 +536,20 @@ func test_a_netrun_card_burns_on_the_second_press_only() -> void:
 	view.show_frame(_frame_with(view.model, func(f: Dictionary) -> bool: return f["did"] == "burned"))
 	assert_eq(view.burn.cards.size(), 0, "one a raid")
 	assert_eq(view.marks.hands.held, "REROUTE", "what it gives is in hand at once")
+
+
+func test_what_a_blow_throws_up_settles_and_goes_and_the_street_stays_cracked_until_it_heals() -> void:
+	var debris := RaidBoardDebris.new(RaidBoardView.LOOK)
+	add_child_autofree(debris)
+	debris.dust(Vector3.ZERO)
+	debris.throw(Vector3.ZERO, 6, "WALL")
+	debris.throw(Vector3.ZERO, 3, "FOAM")
+	debris.crack(4, Vector3.ZERO, false)
+	assert_eq(debris.get_child_count(), 11, "a cloud, nine pieces and a crack")
+	for i in 60:
+		debris.advance(0.05)
+	await get_tree().process_frame
+	assert_eq(debris.get_child_count(), 1, "only the crack is left")
+	debris.heal(4)
+	await get_tree().process_frame
+	assert_eq(debris.get_child_count(), 0)

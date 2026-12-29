@@ -12,6 +12,12 @@ const SIGN_DIM := 0.5
 const SIGN_CORE := 0.75
 ## A sharp corner moves out at most 1 / this as far as its sides do.
 const MITER := 0.4
+## A side that is no edge is this far off; sides of round cuts are shorter than SHORT and get no ink.
+const NOT_NEAR := 1000.0
+const SHORT := 0.16
+## Half an ink line along an edge, and the one round the whole (world units).
+const LINE := 0.032
+const ROUND := 0.075
 
 var _st := SurfaceTool.new()
 var _h: float
@@ -21,6 +27,7 @@ var _h: float
 func _init(height: float) -> void:
 	_h = height
 	_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_st.set_custom_format(0, SurfaceTool.CUSTOM_RGBA_FLOAT)
 
 
 func commit() -> ArrayMesh:
@@ -34,23 +41,36 @@ static func ring(sides: int, r: float, turn: float = 0.0) -> PackedVector2Array:
 	return out
 
 
-func _vert(p: Vector3, n: Vector3, out: Vector3, put: Transform3D, color: Color) -> void:
-	_st.set_color(color)
-	_st.set_normal((put.basis * n).normalized())
-	var o := put.basis * out
-	_st.set_uv(Vector2(o.x, o.y))
-	_st.set_uv2(Vector2(o.z, 0))
-	_st.add_vertex(put * p * _h)
+## A triangle: `far[i]` is true where its side opposite corner `i` is an edge that is inked. Corners are [place, way out].
+func _tri(corners: Array, hard: Array[bool], n: Vector3, put: Transform3D, color: Color) -> void:
+	for i in 3:
+		var p: Vector3 = corners[i][0]
+		var far := Color(NOT_NEAR, NOT_NEAR, NOT_NEAR, 1.0)
+		for k in 3:
+			if hard[k]:
+				var a: Vector3 = corners[(k + 1) % 3][0]
+				var b: Vector3 = corners[(k + 2) % 3][0]
+				far[k] = p.distance_to(Geometry3D.get_closest_point_to_segment_uncapped(p, a, b)) * _h if i == k else 0.0
+		_st.set_color(color)
+		_st.set_normal((put.basis * n).normalized())
+		var o: Vector3 = put.basis * (corners[i][1] as Vector3)
+		_st.set_uv(Vector2(o.x, o.y))
+		_st.set_uv2(Vector2(o.z, 0))
+		_st.set_custom(0, far)
+		_st.add_vertex(put * p * _h)
+
+
+func _quad(q: Array, sides: Array[bool], n: Vector3, put: Transform3D, color: Color) -> void:
+	_tri([q[0], q[1], q[2]], [sides[1], false, sides[0]], n, put, color)
+	_tri([q[0], q[2], q[3]], [sides[2], sides[3], false], n, put, color)
 
 
 func _wall(a: Vector2, b: Vector2, oa: Vector2, ob: Vector2, z: float, put: Transform3D, color: Color, inward: bool = false) -> void:
 	var n2 := (b - a).orthogonal().normalized()
 	if n2.dot((oa + ob) * (-1.0 if inward else 1.0)) < 0.0:
 		n2 = -n2
-	var n := Vector3(n2.x, n2.y, 0)
-	var q := [[Vector3(a.x, a.y, z), Vector3(oa.x, oa.y, 1)], [Vector3(b.x, b.y, z), Vector3(ob.x, ob.y, 1)], [Vector3(b.x, b.y, -z), Vector3(ob.x, ob.y, -1)], [Vector3(a.x, a.y, -z), Vector3(oa.x, oa.y, -1)]]
-	for i: int in [0, 1, 2, 0, 2, 3]:
-		_vert(q[i][0], n, q[i][1], put, color)
+	_quad([[Vector3(a.x, a.y, z), Vector3(oa.x, oa.y, 1)], [Vector3(b.x, b.y, z), Vector3(ob.x, ob.y, 1)], [Vector3(b.x, b.y, -z), Vector3(ob.x, ob.y, -1)], [Vector3(a.x, a.y, -z), Vector3(oa.x, oa.y, -1)]],
+		[true, a.distance_to(b) > SHORT, true, a.distance_to(b) > SHORT], Vector3(n2.x, n2.y, 0), put, color)
 
 
 ## A plate cut along `poly`, `deep` thick, at `put`.
@@ -59,9 +79,16 @@ func plate(poly: PackedVector2Array, deep: float, put: Transform3D, color: Color
 	var mid := Vector2.ZERO
 	for p in poly:
 		mid += p / poly.size()
-	for i in tris:
-		var o := (poly[i] - mid).normalized() * 1.3
-		_vert(Vector3(poly[i].x, poly[i].y, deep * 0.5), Vector3.BACK, Vector3(o.x, o.y, 0), put, color)
+	for t in range(0, tris.size(), 3):
+		var q := []
+		var hard: Array[bool] = []
+		for k in 3:
+			var at := poly[tris[t + k]]
+			var o := (at - mid).normalized() * 1.3
+			q.append([Vector3(at.x, at.y, deep * 0.5), Vector3(o.x, o.y, 0)])
+			var gap := absi(tris[t + (k + 1) % 3] - tris[t + (k + 2) % 3])
+			hard.append(gap == 1 or gap == poly.size() - 1)
+		_tri(q, hard, Vector3.BACK, put, color)
 	for i in poly.size():
 		var j := (i + 1) % poly.size()
 		_wall(poly[i], poly[j], (poly[i] - mid).normalized(), (poly[j] - mid).normalized(), deep * 0.5, put, color)
@@ -73,11 +100,11 @@ func band(poly: PackedVector2Array, outer: float, inner: float, deep: float, put
 	var n := grown(poly, inner)
 	for i in poly.size():
 		var j := (i + 1) % poly.size()
-		var q := [o[i], o[j], n[j], n[i]]
-		for k: int in [0, 1, 2, 0, 2, 3]:
-			var v: Vector2 = q[k]
-			var out := v.normalized() * (1.0 if k < 2 else 0.0)
-			_vert(Vector3(v.x, v.y, deep * 0.5), Vector3.BACK, Vector3(out.x, out.y, 0), put, color)
+		var q := []
+		for v: Vector2 in [o[i], o[j], n[j], n[i]]:
+			var out := v.normalized() * (1.0 if q.size() < 2 else 0.0)
+			q.append([Vector3(v.x, v.y, deep * 0.5), Vector3(out.x, out.y, 0)])
+		_quad(q, [true, false, true, false], Vector3.BACK, put, color)
 		_wall(o[i], o[j], o[i].normalized(), o[j].normalized(), deep * 0.5, put, color)
 		_wall(n[i], n[j], n[i].normalized() * 0.01, n[j].normalized() * 0.01, deep * 0.5, put, color, true)
 
@@ -102,13 +129,17 @@ func box(at: Vector3, size: Vector3, color: Color, turn: Vector3 = Vector3.ZERO)
 	plate(poly, size.z, put, color)
 
 
-## The two shaders a model wears: its cel colours and, behind it, its ink. `order` = when it is drawn.
-static func skin(height: float, order: int) -> ShaderMaterial:
+## The two shaders a model wears: its worn paint and its ink. `height` = how many world units a length of 1 on it is; `scaled` when its
+## node is that big and its mesh is 1. `order` = when it is drawn.
+static func skin(height: float, order: int, scaled: bool = false) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = RaidBoardFigures.BODY
+	mat.set_shader_parameter(&"high", 1.0 if scaled else height)
+	mat.set_shader_parameter(&"line", LINE / height)
 	var edge := ShaderMaterial.new()
 	edge.shader = RaidBoardFigures.INK
-	edge.set_shader_parameter(&"width", height * 0.028)
+	edge.set_shader_parameter(&"width", ROUND / (height if scaled else 1.0))
+	edge.set_shader_parameter(&"back", ROUND * 2.0)
 	mat.render_priority = order + 1
 	edge.render_priority = order
 	mat.next_pass = edge

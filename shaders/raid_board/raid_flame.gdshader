@@ -1,12 +1,12 @@
 shader_type spatial;
-render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_always;
-// Cel flames: a card that faces the camera, cut out in three flat tones with an ink edge. INSTANCE_CUSTOM: metres from
-// where the fire began, a seed. `front` is how far it has run; `out_share` 1 when it has died down.
+render_mode unshaded, blend_premul_alpha, cull_disabled, shadows_disabled, depth_draw_never;
+// Flames: torn, pointed tongues on a card that faces the camera, white-hot at the foot and red where they tear off, with embers.
+// INSTANCE_CUSTOM: metres from where the fire began, a seed. `front` is how far it has run; `out_share` 1 when it has died down.
 #include "res://shaders/lib/rc_common.gdshaderinc"
-uniform vec3 outer : source_color = vec3(1.0, 0.36, 0.05);
-uniform vec3 middle : source_color = vec3(1.0, 0.62, 0.1);
-uniform vec3 core : source_color = vec3(1.0, 0.93, 0.5);
-uniform vec3 ink : source_color = vec3(0.16, 0.01, 0.02);
+#include "raid_board.gdshaderinc"
+uniform vec3 outer : source_color = vec3(0.86, 0.2, 0.04);
+uniform vec3 middle : source_color = vec3(1.0, 0.5, 0.06);
+uniform vec3 core : source_color = vec3(1.0, 0.88, 0.42);
 uniform float front = 0.0;
 uniform float out_share = 0.0;
 varying float seed;
@@ -17,27 +17,36 @@ void vertex() {
 	grown *= 1.0 + 0.6 * sin(clamp(grown, 0.0, 1.0) * 3.14159);
 	vec3 foot = MODEL_MATRIX[3].xyz;
 	vec2 size = vec2(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz)) * grown;
-	vec3 right = INV_VIEW_MATRIX[0].xyz, up = normalize(INV_VIEW_MATRIX[1].xyz);
+	vec3 right = INV_VIEW_MATRIX[0].xyz, up = normalize(INV_VIEW_MATRIX[1].xyz + vec3(0.12, 0.0, 0.0));
 	vec3 p = foot + right * VERTEX.x * size.x + up * VERTEX.y * size.y;
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(p, 1.0);
 }
 
-float flame(vec2 p, float grow) {
-	float t = rc_time(TIME) * (2.4 + seed) + seed * 30.0;
-	float sway = (sin(p.y * 5.0 - t * 2.6) * 0.12 + sin(p.y * 11.0 - t * 4.1) * 0.06) * p.y;
-	float x = abs(p.x + sway), w = 0.44 * pow(max(0.0, 1.0 - p.y), 0.75) * smoothstep(-0.12, 0.22, p.y);
-	w *= 1.0 + 0.28 * sin(p.y * 13.0 - t * 5.0);
-	return w - x - grow;
+// Straight-sided noise: flames with corners, as everything here has.
+float shard(vec2 p) {
+	vec2 i = floor(p), f = fract(p);
+	float a = rb_hash(i), b = rb_hash(i + vec2(1.0, 0.0)), c = rb_hash(i + vec2(0.0, 1.0)), d = rb_hash(i + vec2(1.0, 1.0));
+	return f.x + f.y < 1.0 ? a + (b - a) * f.x + (c - a) * f.y : d + (c - d) * (1.0 - f.x) + (b - d) * (1.0 - f.y);
 }
 
 void fragment() {
 	vec2 p = vec2(UV.x - 0.5, 1.0 - UV.y);
-	float d = flame(p, 0.0);
-	if (d < 0.0) discard;
-	vec3 col = ink;
-	if (d > 0.035) col = outer;
-	if (flame(p * vec2(1.0, 1.35), 0.12) > 0.0) col = middle;
-	if (flame(p * vec2(1.0, 1.9), 0.2) > 0.0) col = core;
-	ALBEDO = col * 1.15;
-	ALPHA = 1.0; // drawn after the blueprint, which shows through walls
+	float t = rc_time(TIME) * (1.5 + seed * 0.5) + seed * 40.0;
+	float tear = shard(vec2(p.x * 5.0 + seed * 9.0, p.y * 3.2 - t * 1.9)) * 0.62 + shard(vec2(p.x * 11.0, p.y * 6.5 - t * 3.1)) * 0.38;
+	float x = abs(p.x + (shard(vec2(seed * 5.0, p.y * 2.2 - t)) - 0.5) * 0.35 * p.y);
+	float body = (1.0 - p.y) * 1.15 - x * 2.5 + (tear - 0.5) * (0.35 + 1.5 * p.y);
+	body *= smoothstep(0.0, 0.1, p.y + 0.04);
+	vec3 col = vec3(0.0);
+	float a = 0.0;
+	if (body > 0.2) { col = outer; a = 0.92; }
+	if (body > 0.38) { col = middle; a = 1.0; }
+	if (body > 0.62) col = mix(middle, core, 0.65);
+	if (body > 0.82) col = core * 1.25;
+	vec2 e = vec2(p.x * 9.0, p.y * 9.0 - t * 2.6);
+	vec2 ec = floor(e);
+	float ember = step(0.93, rb_hash(ec + seed)) * step(length(fract(e) - 0.5), 0.13) * step(0.3, p.y) * step(p.y, 0.95);
+	if (ember > 0.0 && a == 0.0) { col = middle * 1.4; a = 1.0; }
+	if (a == 0.0) discard;
+	ALBEDO = col * 1.3 * a;
+	ALPHA = a;
 }

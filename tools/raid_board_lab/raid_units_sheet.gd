@@ -2,6 +2,7 @@ extends Control
 ## The five units of the raid side by side: the symbol on the map, the model that wears it as its light, and that model
 ## as it moves: it stands, walks, a trap catches it (the truck rams a wall instead), and it breaks into digits.
 ##   python tools/run_windowed.py --log <f> -- --resolution 1600x900 res://tools/raid_board_lab/raid_units_sheet.tscn -- --out=<png> [--at=<seconds>]
+## With --props: what the raid puts into the streets instead (container, roadblock, car, foam, slabs).
 ## Film: --fixed-fps 24 --write-movie <avi> <scene> -- --film
 
 const KINDS := ["SCOUT", "TROOPER", "BIKE", "TRUCK", "COMMANDER"]
@@ -57,6 +58,9 @@ func _ready() -> void:
 		view.add_child(f)
 		f.facing = eye.basis
 	_moving.position.z = MOVES_AT * _look.metre
+	if OS.get_cmdline_user_args().has("--props"):
+		_props(view)
+		set_process(false)
 	var icons := Control.new()
 	add_child(icons)
 	icons.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -76,6 +80,22 @@ func _ready() -> void:
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png(a.trim_prefix("--out="))
 			_done()
+
+
+func _props(view: SubViewport) -> void:
+	var made := [[RaidBoardProps.BOX, _look.box_size.y, 0.85], [RaidBoardProps.WALL, _look.wall_high, 0.5], [RaidBoardProps.SEDAN, _look.car_long * 2.0, 0.5],
+		[RaidBoardDebris.LUMPS[0], _look.foam_bubble.y, 0.0], [RaidBoardDebris.SLABS[0], _look.wall_high, 0.5]]
+	for row in 2:
+		for i in made.size():
+			var node := MeshInstance3D.new()
+			node.mesh = RaidBoardDebris.mesh_of(made[i][0])
+			var high: float = made[i][1] * _look.metre
+			node.material_override = RaidBoardParts.skin(high, 3, true)
+			(node.material_override as ShaderMaterial).set_shader_parameter(&"wear", made[i][2])
+			if i == 0:
+				(node.material_override as ShaderMaterial).set_shader_parameter(&"stain", _look.rust)
+			node.transform = Transform3D(Basis(Vector3.UP, 0.5 if row == 0 else 2.4).scaled(Vector3.ONE * high), Vector3((i - 2) * APART, 0, row * MOVES_AT - 20.0) * _look.metre)
+			view.add_child(node)
 
 
 func _done() -> void:

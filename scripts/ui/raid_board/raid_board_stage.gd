@@ -48,6 +48,11 @@ func _init(p_look: RaidBoardLookData) -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = look.sky
+	# what shines blooms: lamps, symbols, fire
+	env.glow_enabled = true
+	env.glow_hdr_threshold = 1.0
+	env.glow_intensity = look.bloom
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
 	_eye.environment = env
 	_eye.projection = Camera3D.PROJECTION_ORTHOGONAL
 	_eye.keep_aspect = Camera3D.KEEP_WIDTH

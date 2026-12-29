@@ -29,7 +29,7 @@ const APART := 0.55
 ## How far round a model (share of its height) the pencil keeps off.
 const MODEL_R := 0.62
 ## A ram stands this far (model heights) before the wall, and goes back this far for its next run.
-const RAM_GAP := 0.95
+const RAM_GAP := 1.1
 const RAM_RUN := 0.3
 ## How fast the blow of a ram passes, in runs.
 const RAM_KICK := 6.0

@@ -60,14 +60,28 @@ const ZONES := 3
 ## Foam: metres between its bubbles along a street, how wide it spreads, bubble radius (least, most), metres a second.
 @export var foam_step: float = 7.0
 @export var foam_wide: float = 23.0
-@export var foam_bubble: Vector2 = Vector2(9, 23)
+@export var foam_bubble: Vector2 = Vector2(9, 27)
+## The foam itself, set hard and dirty (its sticker keeps the brighter `foam`).
+@export var foam_body: Color = Color("#a3cfcf")
 @export var spread_speed: float = 420.0
 ## Flames: metres between them, their height (least, most).
 @export var flame_step: float = 13.0
-@export var flame_high: Vector2 = Vector2(34, 70)
-## How tall a unit's model stands (metres: a toy on the map, so it reads), and between two of them.
-@export var body_high: float = 92.0
-@export var body_gap: float = 104.0
+@export var flame_high: Vector2 = Vector2(30, 66)
+## The smoke over it: a puff every so many metres of street, how high it climbs, how big a puff gets (metres), its colour.
+@export var smoke_step: float = 9.0
+@export var smoke_high: float = 150.0
+@export var smoke_big: float = 21.0
+@export var smoke_color: Color = Color("#2b2423")
+## The dust of concrete: its colour, how far it rolls (metres), how long it hangs (seconds), how many clouds.
+@export var dust_color: Color = Color("#8b8072")
+@export var dust_wide: float = 88.0
+@export var dust_seconds: float = 1.9
+@export var dust_clouds: int = 34
+## How wide the street cracks under a container (metres).
+@export var crack_wide: float = 190.0
+## How tall a TROOPER stands (metres: bigger than life, so it reads; the others in proportion), and between two units.
+@export var body_high: float = 84.0
+@export var body_gap: float = 96.0
 ## A unit that is out: seconds it stands white, seconds it takes to come apart, seconds a digit of it flies; how many
 ## digits a model and a symbol on the map make, and how tall one is (shares of the model's height, the symbol's radius).
 @export var break_flash: float = 0.1
@@ -83,27 +97,22 @@ const ZONES := 3
 @export_range(0.0, 1.0) var dark_body: float = 0.35
 ## The light a unit's machine throws on the street, in its corporation's vehicle colour (ART_BIBLE 2.4), and how wide.
 @export var pool_color: Color = Color(0.42, 1.0, 0.16)
-@export var pool_wide: float = 128.0
-@export_range(0.0, 1.0) var pool_strength: float = 0.13
-## The metal of street signs, and the lamps on what we put in the street (the units bring their own paint).
-@export var body_color: Color = Color("#4a5078")
-@export var body_lamp: Color = Color("#ffb000")
+@export var pool_wide: float = 112.0
+@export_range(0.0, 1.0) var pool_strength: float = 0.09
 ## The object a trap leaves at its corner (metres high, and how far beside the way it stands).
 @export var prop_high: float = 120.0
 @export var prop_side: float = -95.0
 ## A JAM's traffic: a car's length, metres from one to the next, how far it queues down each street.
-@export var car_long: float = 32.0
-@export var car_step: float = 38.0
-@export var car_glass: Color = Color("#596680")
-@export var headlight: Color = Color("#fff2bf")
-@export var jam_queue: float = 170.0
+@export var car_long: float = 46.0
+@export var car_step: float = 54.0
+@export var jam_queue: float = 210.0
 ## How fast a BLACKOUT runs, in shares of spread_speed.
 @export var dark_speed: float = 0.8
 ## FALSE ORDERS' arrows on the street: metres between them, their size.
 @export var arrow_step: float = 30.0
 @export var arrow_big: float = 24.0
 ## A roadblock as a barricade (metres high), the seconds between two hits of a ram, how many pieces it bursts into.
-@export var wall_high: float = 52.0
+@export var wall_high: float = 34.0
 @export var stone: Color = Color("#7d8296")
 ## A STEEL GATE of ours: how high (metres), its metal.
 ## The way in from the city map: from where its camera looks (yaw, pitch), how much wider it starts, seconds.
@@ -111,13 +120,21 @@ const ZONES := 3
 @export var arrive_wide: float = 1.5
 @export var arrive_seconds: float = 1.3
 @export var gate_high: float = 60.0
+## A street walled up for good.
+@export var dead_high: float = 52.0
 @export var steel: Color = Color("#a9b4cc")
 @export var ram_seconds: float = 0.7
-@export var chunks: int = 14
+@export var chunks: int = 16
+## How much the lights of the city and of the machines bloom.
+@export_range(0.0, 2.0) var bloom: float = 0.55
 ## A container that is dropped on a street: its size (metres: along, up, across), its paint, how high it starts, how long it falls, and
 ## how much later each further wreck comes down; what is left of the height of a unit under it.
-@export var box_size: Vector3 = Vector3(92, 40, 40)
+@export var box_size: Vector3 = Vector3(120, 52, 52)
 @export var box_color: Color = Color("#1f7f96")
+## The rust on the container.
+@export var rust: Color = Color("#a8552b")
+## How askew it lies (radians, about the way across the street).
+@export var box_askew: float = 0.42
 @export var drop_high: float = 420.0
 @export var drop_seconds: float = 0.42
 @export var drop_next: float = 0.14
@@ -143,11 +160,12 @@ const ZONES := 3
 ## Seconds a sticker takes to slap down, and to peel off when it is sprung.
 @export var slap_seconds: float = 0.22
 @export var peel_seconds: float = 0.45
-## A hit: how long its print stands before the effect runs (seconds), how long it all takes, how wide the print is (metres), how far
+## A hit: how long its light stands before the effect runs (seconds), how long it all takes, how wide the light falls (metres), how far
 ## it knocks the camera (px at 1080).
 @export var hit_hold: float = 0.09
 @export var hit_seconds: float = 0.38
-@export var hit_wide: float = 62.0
+@export var hit_wide: float = 120.0
+@export_range(0.0, 1.0) var hit_light: float = 0.75
 @export var hit_kick: float = 9.0
 
 @export_group("Marks")

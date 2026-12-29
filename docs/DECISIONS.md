@@ -10427,3 +10427,14 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - Units a trap catches react when the effect reaches them: a white blink, then thrown up (FIRE), pitched forward (JAM), spun round (ORDERS), ducking (DARK), squashed (FOAM).
   On the map their symbols jump instead. A combo is named after what made it is down.
 - A trap that a scout cut has no hit. Reduce motion or reduce effects: no print, no knock, the end state at once. Mock: `raid_hits_mock.tscn`.
+
+## 2026-12-29 - The raid's things look like the art, not like toys (designer)
+- Designer: the strength of the hits is right, but the units, flat effects and the container's splat are too cartoony for our art styles. They made three target pictures:
+  `docs/art_reference/raid/gemini_target/` (scene, units, effects). Everything the raid puts into the city is rebuilt after them. References only; nothing in the game is cut from them.
+- Units: worn ivory plate in three hard tones, ink along the edges, chips and dirt, the red map symbol built into the armour. The BIKE has no rider, the SCOUT has four legs, the COMMANDER six.
+  They face the way they go (they used to face the viewer), and cast a shadow. A TROOPER is 84 m high (was 92), the others in proportion.
+- In the streets: a rusty container that lies askew in cracked asphalt, concrete barriers, a burning car under smoke at a CAR FIRE, sedans in a JAM, set foam, a traffic light, a road board and
+  a transformer for JAM, FALSE ORDERS and BLACKOUT.
+- `RaidBoardHits` no longer draws comic prints: a trap's own light falls on the street, and `RaidBoardDebris` throws dust, stones and slabs. Timing, camera knock and the units' reactions are as approved.
+  A unit under a container is hidden by it as it lands; its digits still fly.
+- Lamps, symbols and fire bloom (`bloom`). Models: `tools/art_pipeline/raid/` (`raid_kit.py`, `build_raid_units.py`, `build_raid_props.py`); sheet: `raid_units_sheet.tscn`, with `--props` for the things.
