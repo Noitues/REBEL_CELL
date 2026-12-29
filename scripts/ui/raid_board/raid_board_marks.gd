@@ -5,6 +5,9 @@ extends Control
 ## it draws the frame it is given and walks the units there from the one before.
 
 ## The groups that have not come yet are numbered from 1 for the player.
+## The last of them is in, or it is all burned: the board shows how the raid ended.
+signal raid_over(jump: bool)
+
 const GROUP_STEP := UiTheme.HEADING
 const MAX_WAY := 60
 const SLOT_ALPHA := 0.55
@@ -51,6 +54,11 @@ var _walks: Dictionary = {}  # unit id -> its way (city metres)
 var _spots: Dictionary = {}  # unit id -> where its model stands (city metres)
 var _left: Dictionary = {}  # the same, one frame before
 var _walked := 1.0
+var _walk_seconds := 1.0
+var _doomed: Array[Dictionary] = []  # units that are out: {unit, from, to (metres), t, hit: seconds until they break, boxed}
+var _ending := false  # the end is due once the last of them has walked
+var _over_now := false  # and has come
+var _lost: Array[int] = []  # the targets that are gone
 var _word_left := 0.0
 var _slaps: Dictionary = {}  # corner -> seconds since its sticker came down
 var _peels: Array[Dictionary] = []  # sprung stickers on their way off: kind, corner, t
@@ -102,6 +110,7 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 	_now = f
 	_walks.clear()
 	_walked = 1.0
+	_walk_seconds = look.step_seconds
 	if not jump and not _before.is_empty() and not Settings.reduce_motion:
 		var was := {}
 		for u: Dictionary in _before["units"]:
@@ -111,6 +120,8 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 			if way.size() > 1:
 				_walks[int(u["id"])] = way
 				_walked = 0.0
+				if u.has("way_in"):
+					_walk_seconds = look.rush_seconds
 	if not (f["combos"] as Array).is_empty():
 		_word_left = look.word_seconds
 	elif jump:
@@ -119,12 +130,16 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 	stage.effects.show_frame(f, jump)
 	stage.props.show_frame(f, _before, jump or Settings.reduce_motion)
 	stage.set_light(f)
-	if not jump:
-		_break_up(_before, f)
+	_doom(_before if not jump else {}, f)
 	_left = _spots
 	_spots = _spread()
 	_stand(0.0)
 	_name_combo(jump)
+	_ending = f["phase"] == "done" or model.lost(f) != _lost
+	if jump or f["phase"] != "done":
+		_over_now = false
+	if _ending and _walked >= 1.0:
+		_end(jump)
 	_lay_pencil()
 	_under.queue_redraw()
 	_over.queue_redraw()
@@ -183,27 +198,102 @@ func _loop_of(c: Dictionary) -> Rect2:
 	return PencilShapes.bounds(pts)
 
 
-## True while units still walk.
-## Every unit that is out since frame `before` breaks into digits where it stood: its model up close, its symbol from afar.
-func _break_up(before: Dictionary, f: Dictionary) -> void:
+# --- units that are out --------------------------------------------------------------------
+
+## Every unit that is out since frame `before` breaks into digits: under the container that was dropped now, as it lands, else where it
+## stands. A truck that parks as a roadblock (HIJACK) does not break: it is still there.
+func _doom(before: Dictionary, f: Dictionary) -> void:
+	_doomed.clear()
 	if before.is_empty() or Settings.reduce_motion or Settings.reduce_effects:
 		return
+	var parks := (f["roadblocks"] as Array).any(func(e: float) -> bool: return not (before["roadblocks"] as Array).has(e))
+	var box := fresh_box(before, f)
 	var stood := {}
 	for u: Dictionary in before["units"]:
 		if not u["out"] and int(u["corner"]) >= 0:
 			stood[int(u["id"])] = u
 	for u: Dictionary in f["units"]:
 		var id := int(u["id"])
-		if not u["out"] or not stood.has(id):
+		if not u["out"] or not stood.has(id) or (parks and box < 0):
 			continue
-		var was: Dictionary = stood[id]
-		if stage.near() > 0.5 and stage.figures.break_up(id, was["kind"], _tint(was)):
-			continue
-		var at := model.corners[int(was["corner"])] * look.metre
-		var r := look.unit_px * k() / stage.px(1.0) * look.metre
-		stage.bits.burst(stage.bits.of_symbol(was["kind"], Vector3(at.x, 0, at.y), r, stage.figures.facing, _tint(was), id), r * look.symbol_bit_high, r * look.symbol_bit_far)
+		var from := model.corners[int(stood[id]["corner"])]
+		var to := from
+		if box >= 0:
+			var m := model.middle(box)
+			to = m[0] + Vector2((_doomed.size() % 3 - 1) * look.box_size.x * 0.3, (_doomed.size() / 3) * 8.0)
+		if stage.near() > 0.5:
+			from = _spots.get(id, from)
+			to = from if box < 0 else to
+		_doomed.append({"unit": stood[id], "from": from, "to": to, "t": 0.0, "hit": look.drop_seconds if box >= 0 else 0.0, "boxed": box >= 0})
 
 
+## The street the container of frame `now` came down on, or -1: the first new one (what a truck's wreck shuts besides comes after it).
+static func fresh_box(before: Dictionary, now: Dictionary) -> int:
+	if before.is_empty():
+		return -1
+	for e: float in now["containers"]:
+		if not (before["containers"] as Array).has(e):
+			return int(e)
+	return -1
+
+
+## Where a doomed unit is now: on its way under the container.
+func _fated(q: Dictionary) -> Vector2:
+	return (q["from"] as Vector2).lerp(q["to"], smoothstep(0.0, 1.0, float(q["t"]) / maxf(0.001, q["hit"])))
+
+
+func _fall(delta: float) -> void:
+	for q in _doomed:
+		q["t"] += delta
+		if float(q["t"]) >= float(q["hit"]):
+			_break(q)
+	_doomed = _doomed.filter(func(q: Dictionary) -> bool: return float(q["t"]) < float(q["hit"]))
+
+
+## Up close the model comes apart, from afar the symbol.
+func _break(q: Dictionary) -> void:
+	var u: Dictionary = q["unit"]
+	if stage.near() > 0.5 and stage.figures.break_up(int(u["id"]), u["kind"], _tint(u), look.crushed if q["boxed"] else 1.0):
+		return
+	var r := look.unit_px * k() / stage.px(1.0) * look.metre
+	stage.bits.burst(stage.bits.of_symbol(u["kind"], _world(q["to"]), r, stage.figures.facing, _tint(u), int(u["id"])), r * look.symbol_bit_high, r * look.symbol_bit_far)
+
+
+func _world(p: Vector2) -> Vector3:
+	return Vector3(p.x, 0, p.y) * look.metre
+
+
+# --- how it ends ---------------------------------------------------------------------------
+
+## They are in: a site that is lost breaks into digits, and at the end of the raid whoever owns the board is told.
+func _end(jump: bool) -> void:
+	_ending = false
+	var was := _lost
+	_lost = model.lost(_now)
+	for i in _lost:
+		if was.has(i) or jump or Settings.reduce_motion or Settings.reduce_effects:
+			continue
+		var r := look.site_px * k() / stage.px(1.0) * look.metre
+		var disc := RaidBoardParts.ring(16, 1.0)
+		var at := _world(model.corners[int(model.data["targets"][i]["corner"])])
+		for n in 3:
+			stage.bits.burst(stage.bits.of_shape(disc, at, r, stage.figures.facing, look.border, 700 + i * 10 + n), r * look.symbol_bit_high * 0.7, r * look.symbol_bit_far)
+	if _now["phase"] == "done" and not _over_now:
+		_over_now = true
+		raid_over.emit(jump)
+
+
+## Their red cross on what is lost; our yellow ring on a site we burned clean: its blocks stay contested, we come back.
+func _lay_end() -> void:
+	var r := look.site_px * 1.8 * k()
+	for i in _lost:
+		var at := _at(int(model.data["targets"][i]["corner"]))
+		_call.cross("lost%d" % i, Rect2(at - Vector2.ONE * r, Vector2.ONE * r * 2.0), GreasePencilMark.Ink.THREAT, 0.0, i + 1)
+	if _over_now and _now["result"]["clean"]:
+		_call.circle("back", _at(int((model.data["targets"] as Array).back()["corner"])), Vector2.ONE * r * 1.25, GreasePencilMark.Ink.PLAN, 4)
+
+
+## True while units still walk.
 func walking() -> bool:
 	return _walked < 1.0
 
@@ -213,7 +303,11 @@ func _process(delta: float) -> void:
 		return
 	if not Settings.reduce_effects:
 		_t += delta
-	_walked = minf(1.0, _walked + delta / look.step_seconds)
+	_walked = minf(1.0, _walked + delta / _walk_seconds)
+	if _ending and _walked >= 1.0:
+		_end(false)
+		_lay_pencil()
+	_fall(delta)
 	for n: int in _slaps:
 		_slaps[n] += delta
 	for q in _peels:
@@ -269,6 +363,7 @@ func _lay_pencil() -> void:
 		for c: Dictionary in _now["combos"]:
 			var loop := _loop_of(c)
 			_call.circle("combo", loop.get_center(), loop.size * 0.58 + Vector2.ONE * COMBO_R * k(), GreasePencilMark.Ink.PLAN, 3, PencilSet.AUTO, true)
+	_lay_end()
 	if hot >= 0:
 		_call.circle("hot", _at(hot), Vector2.ONE * look.trap_px * 1.7 * k(), GreasePencilMark.Ink.PLAN, 5)
 	if bad >= 0:
@@ -414,13 +509,13 @@ func _draw_over() -> void:
 	var used: Array = _now["used"]
 	for i in (model.data["features"] as Array).size():
 		var f: Dictionary = model.data["features"][i]
+		if (_now["containers"] as Array).has(float(f["street"])):
+			continue  # its container lies there
 		var m := model.middle(int(f["street"]))
 		RaidBoardGlyphs.feature(_over, f["type"], stage.pixel(m[0]), 11.0 * s, look.plan_line, used.has(float(i)))
 	if stage.near() < 0.95:
 		for e: float in _now["roadblocks"]:
 			_barrier(int(e), look.border, 1.0 - stage.near())
-	for e: float in _now["containers"]:
-		_barrier(int(e), look.plan_line)
 	_sites()
 	for t: Dictionary in _now["traps"]:
 		var at := _at(int(t["corner"]))
@@ -444,10 +539,9 @@ func _barrier(street: int, color: Color, share: float = 1.0) -> void:
 func _sites() -> void:
 	var r := look.site_px * k()
 	var targets := {}
-	var fell: Array = _now["fell"]
 	for i in (model.data["targets"] as Array).size():
 		var g: Dictionary = model.data["targets"][i]
-		targets[model.corners[int(g["corner"])]] = i < fell.size() and int(fell[i]) > 0
+		targets[model.corners[int(g["corner"])]] = _lost.has(i)
 	for q: Dictionary in model.data["sites"]:
 		var city_at := Vector2(q["x"], q["y"])
 		var at := stage.pixel(city_at)
@@ -457,14 +551,15 @@ func _sites() -> void:
 		if not aimed and keep_clear.any(func(r2: Rect2) -> bool: return r2.grow(r).has_point(at)):
 			continue
 		var lost: bool = targets.get(city_at, false)
-		if not (q["who"] as Array).is_empty():
+		if not (q["who"] as Array).is_empty() and not (aimed and (lost or _over_now)):
 			_beacon(at - Vector2(0, r * 0.6), q["who"][0])
 		_over.draw_circle(at + Vector2(0, 4) * k(), r, Palette.VINYL_EXTRUDE, true, -1.0, true)
 		_over.draw_circle(at, r, Palette.STICKER_DIE_CUT, true, -1.0, true)
 		_over.draw_circle(at, r * 0.86, Palette.DISABLED if lost else (Palette.CELL_PINK if q["kind"] == "HQ" else look.border), true, -1.0, true)
 		RaidBoardGlyphs.site(_over, q["kind"], at, r * 0.56, Palette.VINYL_INK)
-		if aimed and not lost:
-			_crosshair(at, r * 1.55)
+		if aimed:
+			if not lost and not _over_now:
+				_crosshair(at, r * 1.55)
 			_name(at + Vector2(0, r * 2.05), q["name"], Palette.TEXT_HI)
 
 
@@ -522,6 +617,8 @@ func _units() -> void:
 		if not (stacks[c] as Dictionary).has(key):
 			stacks[c][key] = []
 		(stacks[c][key] as Array).append(u)
+	for q in _doomed:
+		_unit(q["unit"], stage.pixel(_fated(q)), 1)
 	for c: int in stacks:
 		var l: Array = (stacks[c] as Dictionary).values()
 		var wide := l.any(func(q: Array) -> bool: return int(q[0]["hold"]) > 0)
@@ -606,6 +703,9 @@ func _stand(delta: float) -> void:
 			at -= way * look.body_high * RAM_RUN * sin(PI * pow(beat, 0.6))
 			ram = maxf(0.001, exp(-beat * RAM_KICK))
 		out[id] = {"unit": u, "at": at, "tint": _tint(u), "look": ahead, "ram": ram}
+	for q in _doomed:
+		var u: Dictionary = q["unit"]
+		out[int(u["id"])] = {"unit": u, "at": _fated(q), "tint": _tint(u), "look": ((q["to"] as Vector2) - (q["from"] as Vector2)).normalized(), "ram": 0.0}
 	stage.figures.place(out, stage.near(), delta)
 
 

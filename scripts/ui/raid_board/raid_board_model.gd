@@ -3,7 +3,7 @@ extends RefCounted
 ## What the slow-burn raid board draws: one raid's ground (its corners, streets, sites, crew) and its frames, one per
 ## thing that happened. The contract between the raid's rules and its look: today the browser build's rules fill it
 ## (`tools/raid_board_lab/export_fixtures.js`), later the GDScript core fills the same fields. No rules in here.
-## A unit that was sent back (`back` > 0) says by which corners in `way_back`; the other fields are always there.
+## A unit that ran on to the site while the last evidence burned says by which corners in `way_in`. A unit that was sent back (`back` > 0) says by which corners in `way_back`; the other fields are always there.
 
 enum Zone { CORP, DMZ, YOURS }
 
@@ -68,12 +68,26 @@ func path(way: Array) -> PackedVector2Array:
 func walked(was: Dictionary, now: Dictionary) -> PackedVector2Array:
 	var a := int(was.get("corner", -1))
 	var b := int(now["corner"])
+	if a >= 0 and now.has("way_in"):
+		return path([a] + (now["way_in"] as Array))
 	if a < 0 or b < 0 or a == b:
 		return PackedVector2Array()
 	if _street_of.has(_key(a, b)):
 		return path([a, b])
 	var via := int(now["came"])
 	return path([a, via, b]) if via >= 0 and _street_of.has(_key(a, via)) and _street_of.has(_key(via, b)) else PackedVector2Array()
+
+
+## Which targets are lost in frame `f`: those that fell, and at the end of a raid that found something the last one.
+func lost(f: Dictionary) -> Array[int]:
+	var out: Array[int] = []
+	for i in (f["fell"] as Array).size():
+		if int(f["fell"][i]) > 0:
+			out.append(i)
+	var result: Dictionary = f["result"]
+	if not result.is_empty() and not result["clean"]:
+		out.append((data["targets"] as Array).size() - 1)
+	return out
 
 
 ## The middle of raid street `i` and the direction it runs there.

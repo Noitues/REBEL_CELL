@@ -102,12 +102,13 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 
 
 ## Unit `id` of `kind` is out: its model stands white for a moment, then comes apart into digits. Without a model of it
-## in the picture nothing happens (false).
-func break_up(id: int, kind: String, tint: Color) -> bool:
+## in the picture nothing happens (false). `flat` = what is left of its height, under a container.
+func break_up(id: int, kind: String, tint: Color, flat: float = 1.0) -> bool:
 	if not visible or not _bodies.has(id):
 		return false
 	var b: Node3D = _bodies[id]
 	var model: Node3D = b.get_node("Model")
+	b.scale_object_local(Vector3(1.0, flat, 1.0))
 	if not _surfaces.has(kind):
 		_surfaces[kind] = RaidBoardBits.surface_of(model.get_children(), look.model_bits)
 	var spots: Array[Dictionary] = []

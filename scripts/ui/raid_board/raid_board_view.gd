@@ -25,6 +25,7 @@ var fuse: RaidBoardFuse
 var go: RaidSticker
 var cards: Dictionary = {}  # kind -> RaidBoardCard
 var model: RaidBoardModel
+var report := RaidBoardReport.new()
 var _hud := Control.new()
 var _column: RaidBoardColumn
 var _paper: RaidPaper
@@ -36,6 +37,7 @@ var _in := 0.0  # how far it is there
 var _goal := 0.0
 var _stay := 0.0  # seconds until it goes back (INF: the player looks)
 var _waits := false  # a frame to show once the camera is there
+var _report_in := INF  # seconds until the report on the raid comes
 var _seen_round := -1  # the turn whose first trap has had its close look
 
 
@@ -44,7 +46,7 @@ func _init(p_look: RaidBoardLookData = LOOK) -> void:
 	name = "RaidBoard"
 	stage = RaidBoardStage.new(look)
 	marks = RaidBoardMarks.new(look, stage)
-	for c: Control in [stage, marks, _hud]:
+	for c: Control in [stage, marks, _hud, report]:
 		add_child(c)
 		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for c in marks.get_children():
@@ -53,6 +55,10 @@ func _init(p_look: RaidBoardLookData = LOOK) -> void:
 	_hud.name = "Hud"
 	_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hud.draw.connect(_draw_crew)
+	marks.raid_over.connect(func(jump: bool) -> void:
+		_report_in = 0.0 if jump or Settings.reduce_motion else look.report_seconds
+		if _report_in <= 0.0:
+			_report(true))
 
 
 ## Opens the raid `p_model` at frame `at`.
@@ -73,11 +79,14 @@ func open(p_model: RaidBoardModel, at: int = 0) -> void:
 func show_frame(i: int, jump: bool = false) -> void:
 	settle()
 	var before := _frame
+	report.clear()
+	_report_in = INF
 	_frame = model.frames[clampi(i, 0, model.frames.size() - 1)]
 	var sprung := sprung_corner(before, _frame) if not jump else -1
-	if sprung >= 0 and not Settings.reduce_motion and wants_close_look(_frame, _seen_round):
+	var box := RaidBoardMarks.fresh_box(before, _frame) if not jump and not (_frame["combos"] as Array).is_empty() else -1
+	if (sprung >= 0 or box >= 0) and not Settings.reduce_motion and wants_close_look(_frame, _seen_round):
 		_seen_round = int(_frame["round"])
-		_go_close(_event_area(sprung))
+		_go_close(_event_area(model.corners[sprung] if sprung >= 0 else model.middle(box)[0], sprung))
 		_stay = look.close_seconds
 		if _in < 1.0 or _pan < 1.0:
 			_waits = true
@@ -113,9 +122,10 @@ static func wants_close_look(now: Dictionary, seen_round: int) -> bool:
 	return int(now["round"]) != seen_round or not (now["combos"] as Array).is_empty()
 
 
-## What a close look at the trap of corner `n` shows (metres): the corner, and the units it caught nearby.
-func _event_area(n: int) -> Rect2:
-	var pts := PackedVector2Array([model.corners[n]])
+## What a close look at the event at city point `at` shows (metres): the place, the units it caught nearby, and how far the trap of
+## corner `n` (-1 = a container) reaches.
+func _event_area(at: Vector2, n: int) -> Rect2:
+	var pts := PackedVector2Array([at])
 	var most := maxf(look.close_least.x, look.close_least.y) * look.close_reach
 	for u: Dictionary in _frame["units"]:
 		if not u["out"] and int(u["corner"]) >= 0 and (int(u["hold"]) > 0 or int(u["back"]) > 0 or u["dark"]) and model.corners[int(u["corner"])].distance_to(pts[0]) < most:
@@ -151,6 +161,10 @@ func look_closer(p: Vector2, closer: bool) -> void:
 func _process(delta: float) -> void:
 	if model == null:
 		return
+	if _report_in != INF:
+		_report_in -= delta
+		if _report_in <= 0.0:
+			_report(false)
 	if _goal > 0.0 and _in >= 1.0 and not _waits:
 		_stay -= delta
 		if _stay <= 0.0:
@@ -168,7 +182,7 @@ func _process(delta: float) -> void:
 
 func _put(jump: bool) -> void:
 	marks.show_frame(model, _frame, jump)
-	fuse.show_evidence(int(_frame["evidence"]), int(model.data["evidence"]), model.data["bands"])
+	fuse.show_evidence(int(_frame["evidence"]), int(model.data["evidence"]), model.data["bands"], look.rush_seconds if not jump and not Settings.reduce_motion and (_frame["result"] as Dictionary).get("late", false) else 0.0)
 	_column.show_units(_frame["units"], int(_frame["round"]))
 	var plan: bool = _frame["phase"] == "plan"
 	for kind: String in cards:
@@ -179,6 +193,18 @@ func _put(jump: bool) -> void:
 	_say_go("START" if plan else "STEP") # TR
 	go.visible = _frame["phase"] != "done"
 	_hud.queue_redraw()
+
+
+## Their report on the raid, in the half of the map the site is not in.
+func _report(jump: bool) -> void:
+	_report_in = INF
+	var g: Dictionary = (model.data["targets"] as Array).back()
+	var room := Rect2(look.safe.x, look.safe.y, 0, 0)
+	room.end = Vector2(1920.0 - look.safe.z, 1080.0 - look.safe.w)
+	var k := size.y / 1080.0
+	var site := stage.pixel(model.corners[int(g["corner"])])
+	var mid := Vector2(size.x * 0.5, room.get_center().y * k)
+	report.open(look.corporation, g["name"], _frame["result"], Vector2(mid.x + room.size.x * k * (0.22 if site.x < mid.x else -0.22), mid.y), jump)
 
 
 func _build_hud() -> void:

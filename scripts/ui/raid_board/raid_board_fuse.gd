@@ -12,12 +12,16 @@ const EMBER := 6.0
 const PAGE := Vector2(20, 27)
 const PAGE_FALL := 74.0
 const PAGE_SECONDS := 0.95
+## Seconds between two pages when the rest burns in one go.
+const PAGE_EVERY := 0.16
 
 var _left := 0
 var _all := 1
 var _marks: Array = []
 var _shown := -1.0
 var _t := 0.0
+var _pace := 0.0  # sheets a second, 0 = by how many are due
+var _due := 0.0
 var _pages: Array[Vector2] = []  # burning pages: where each left the bar (x), its age (y)
 
 
@@ -27,8 +31,9 @@ func _init() -> void:
 	custom_minimum_size = Vector2(420, HEIGHT + HEART * 2.6)
 
 
-## `left` of `all` sheets are left; `marks` are the most that may be left in each band.
-func show_evidence(left: int, all: int, marks: Array) -> void:
+## `left` of `all` sheets are left; `marks` are the most that may be left in each band. What burned since goes in `seconds` (0 = at its own pace).
+func show_evidence(left: int, all: int, marks: Array, seconds: float = 0.0) -> void:
+	_pace = absf(_shown - left) / seconds if seconds > 0.0 else 0.0
 	if _shown >= 0.0 and left < _left and not Settings.reduce_motion:
 		for i in mini(3, _left - left):
 			_pages.append(Vector2(1.0 - (left + i + 0.5) / maxf(1.0, all), -0.12 * i))
@@ -44,7 +49,11 @@ func _process(delta: float) -> void:
 	if not Settings.reduce_effects:
 		_t += delta
 	if _shown != float(_left):
-		_shown = move_toward(_shown, _left, delta * maxf(6.0, absf(_shown - _left) * 4.0))
+		_shown = move_toward(_shown, _left, delta * (_pace if _pace > 0.0 else maxf(6.0, absf(_shown - _left) * 4.0)))
+		_due -= delta
+		if _pace > 0.0 and _due <= 0.0:
+			_due = PAGE_EVERY
+			_pages.append(Vector2(1.0 - _shown / _all, 0.0))
 	for i in _pages.size():
 		_pages[i].y += delta
 	_pages = _pages.filter(func(p: Vector2) -> bool: return p.y < PAGE_SECONDS)
@@ -74,7 +83,7 @@ func _draw() -> void:
 		draw_line(Vector2(mx, -4), Vector2(mx, HEIGHT + 4), Palette.GAIN if saved else Palette.HARM, 2.0)
 		_heart(Vector2(mx, HEIGHT + HEART * 1.4), HEART, Palette.GAIN if saved else Palette.HARM, saved)
 	_heart(Vector2(bar.end.x - HEART, HEIGHT + HEART * 1.4), HEART, Palette.GAIN if _left <= 0 else Palette.HARM, _left <= 0)
-	if _left > 0 and _shown < _all:
+	if _shown > 0.0 and _shown < _all:
 		for i in 7:
 			var y := HEIGHT * (i + 0.5) / 7.0
 			var r := EMBER * (0.7 + 0.35 * sin(_t * 8.0 + i * 1.9))
@@ -84,7 +93,7 @@ func _draw() -> void:
 		if p.y > 0.0:
 			_page(bar.position.x + bar.size.x * p.x, p.y / PAGE_SECONDS)
 	var font := Palette.display()
-	draw_string(font, Vector2(0, HEIGHT + 2), str(_left), HORIZONTAL_ALIGNMENT_RIGHT, NUMBER_ROOM - 10, UiTheme.font_px(UiTheme.HEADING), Palette.TEXT_HI)
+	draw_string(font, Vector2(0, HEIGHT + 2), str(ceili(_shown) if _pace > 0.0 else _left), HORIZONTAL_ALIGNMENT_RIGHT, NUMBER_ROOM - 10, UiTheme.font_px(UiTheme.HEADING), Palette.TEXT_HI)
 
 
 ## A page that came off the bar at `x`, `age` (0 to 1) of its fall: it turns as it drops and the flame eats it upward.

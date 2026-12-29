@@ -77,8 +77,12 @@ func _process(delta: float) -> void:
 ## Digits for the symbol of a unit of `kind` on the map: `r` world units in radius round world place `at`, seen by `facing`; `seed` tells
 ## apart units that stood on one spot.
 func of_symbol(kind: String, at: Vector3, r: float, facing: Basis, tint: Color, seed: int) -> Array[Dictionary]:
+	return of_shape(RaidBoardGlyphs.unit_shape(kind, Vector2.ZERO, 1.0), at, r, facing, tint, seed)
+
+
+## The same for any `shape` (1 in radius, y down).
+func of_shape(shape: PackedVector2Array, at: Vector3, r: float, facing: Basis, tint: Color, seed: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var shape := RaidBoardGlyphs.unit_shape(kind, Vector2.ZERO, 1.0)
 	var tries := look.symbol_bits * 3
 	for n in tries:
 		var i := n + seed * 131

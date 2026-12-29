@@ -107,6 +107,17 @@ const ZONES := 3
 @export var stone: Color = Color("#7d8296")
 @export var ram_seconds: float = 0.7
 @export var chunks: int = 14
+## A container that is dropped on a street: its size (metres: along, up, across), its paint, how high it starts, how long it falls, and
+## how much later each further wreck comes down; what is left of the height of a unit under it.
+@export var box_size: Vector3 = Vector3(92, 40, 40)
+@export var box_color: Color = Color("#1f7f96")
+@export var drop_high: float = 420.0
+@export var drop_seconds: float = 0.42
+@export var drop_next: float = 0.14
+@export_range(0.05, 1.0) var crushed: float = 0.4
+## The end: how long they run to the site when the rest still burns, and how long the site stands alone before the report.
+@export var rush_seconds: float = 2.2
+@export var report_seconds: float = 1.1
 ## The camera goes in for the first trap of a turn and for combos: how long it takes, how long it stays, how much city
 ## (metres) it keeps round the event. A closer look by hand shows `look_wide` metres.
 @export var zoom_seconds: float = 0.55

@@ -13,6 +13,9 @@ const POP := 0.3
 const GRAVITY := 260.0
 const ALL := 100000.0
 const LANE := 7.0
+## A container's one bounce: seconds, metres.
+const HOP := 0.16
+const HOP_HIGH := 9.0
 
 var look: RaidBoardLookData
 var facing := Basis.IDENTITY
@@ -23,6 +26,7 @@ var _darks: Dictionary = {}  # corner -> metres it has run
 var _arrows: MeshInstance3D
 var _walls: Dictionary = {}  # street -> MeshInstance3D
 var _rammed: Dictionary = {}  # street -> seconds a ram goes on
+var _boxes: Dictionary = {}  # street -> {node, t: seconds until it is down, less than 0 when it is}
 var _chunks: Array[Dictionary] = []
 var _meshes: Dictionary = {}
 var _t := 0.0
@@ -37,7 +41,7 @@ func open(p_model: RaidBoardModel) -> void:
 	_model = p_model
 	for c in get_children():
 		c.queue_free()
-	for d: Dictionary in [_signs, _cars, _darks, _walls, _rammed]:
+	for d: Dictionary in [_signs, _cars, _darks, _walls, _rammed, _boxes]:
 		d.clear()
 	_chunks.clear()
 	_arrows = null
@@ -81,6 +85,7 @@ func show_frame(f: Dictionary, before: Dictionary, jump: bool) -> void:
 		_signs[key]["dying"] = not want.has(key)
 	_lay_arrows(turned)
 	_wall_news(f, before, jump)
+	_box_news(f, jump)
 
 
 ## How far (metres) the BLACKOUT of corner `n` has run.
@@ -116,6 +121,8 @@ func advance(delta: float, near: float) -> void:
 		w.visible = near > 0.01
 		w.scale = Vector3.ONE * maxf(0.01, near)
 		w.position = _wall_at(e) + (facing.x * sin(_t * 46.0) * 0.5 if _rammed.has(e) and fmod(_t, look.ram_seconds) < 0.18 else Vector3.ZERO)
+	for e: int in _boxes:
+		_fall(e, delta)
 	for c in _chunks:
 		c["left"] -= delta
 		var b: Node3D = c["node"]
@@ -345,23 +352,89 @@ func _barricade(e: int) -> MeshInstance3D:
 	mat.set_shader_parameter(&"sign_color", look.border)
 	mat.set_shader_parameter(&"blink", 1.0)
 	node.material_override = mat
-	# across its street, but never edge on to the camera
+	node.basis = _over_street(e)
+	node.visible = false
+	add_child(node)
+	return node
+
+
+## How a thing lies across street `e`: never edge on to the camera, and leaning to it.
+func _over_street(e: int) -> Basis:
 	var d := _model.middle(e)[1]
 	var across := Vector3(-d.y, 0, d.x)
 	if across.dot(facing.x) < 0.0:
 		across = -across
 	across = across.lerp(facing.x, 0.35 if absf(across.dot(facing.x)) > 0.5 else 0.85).normalized()
 	var upright := Basis(across, Vector3.UP, across.cross(Vector3.UP))
-	node.basis = Basis(Quaternion(across, -deg_to_rad(look.pitch_deg) * 0.4)) * upright
-	node.visible = false
+	return Basis(Quaternion(across, -deg_to_rad(look.pitch_deg) * 0.4)) * upright
+
+
+# --- containers ----------------------------------------------------------------------------
+
+## The containers of frame `f` that are not in the street yet come down, one after another: the first is the one that was dropped.
+func _box_news(f: Dictionary, jump: bool) -> void:
+	var late := 0
+	var there := {}
+	for q: float in f["containers"]:
+		var e := int(q)
+		there[e] = true
+		if _boxes.has(e):
+			continue
+		_boxes[e] = {"node": _container(e), "t": 0.0 if jump else look.drop_seconds + look.drop_next * late}
+		late += 1
+		_fall(e, 0.0)
+	for e: int in _boxes.keys():
+		if not there.has(e):
+			(_boxes[e]["node"] as Node).queue_free()
+			_boxes.erase(e)
+
+
+## Container `e` falls on; it bounces once and throws up stones.
+func _fall(e: int, delta: float) -> void:
+	var q: Dictionary = _boxes[e]
+	var was: float = q["t"]
+	q["t"] = was - delta
+	var up := clampf(q["t"] / look.drop_seconds, 0.0, 1.0)
+	var node: Node3D = q["node"]
+	var hop := clampf(-float(q["t"]) / HOP, 0.0, 1.0)
+	node.visible = float(q["t"]) <= look.drop_seconds
+	node.position = _wall_at(e) + Vector3.UP * look.metre * (look.drop_high * (1.0 - (1.0 - up) * (1.0 - up)) + HOP_HIGH * sin(PI * hop))
+	if was > 0.0 and up <= 0.0:
+		_burst(e, look.chunks / 2, 1)
+
+
+func _container(e: int) -> MeshInstance3D:
+	var size := look.box_size / look.box_size.y
+	if not _meshes.has("box"):
+		var p := RaidBoardParts.new(look.box_size.y * look.metre)
+		var mid := Vector3(0, 0.5, 0)
+		p.box(mid, size, look.box_color)
+		var ribs := 9
+		for i in ribs:
+			p.box(mid + Vector3((float(i) / (ribs - 1) - 0.5) * (size.x - 0.3), 0, size.z * 0.5), Vector3(0.09, 0.8, 0.08), look.box_color.darkened(0.3))
+		for y: float in [0.03, 0.97]:
+			p.box(Vector3(0, y, size.z * 0.5), Vector3(size.x + 0.04, 0.1, 0.14), Color(Palette.STICKER_DIE_CUT, RaidBoardParts.SIGN))
+		for x: float in [-0.5, 0.5]:
+			p.box(Vector3(x * size.x, 0.5, size.z * 0.5), Vector3(0.1, 1.0, 0.16), Color(Palette.STICKER_DIE_CUT, RaidBoardParts.SIGN))
+		# the arrow of its mark on the map: it came from above
+		p.plate(PackedVector2Array([Vector2(-0.1, 0.3), Vector2(0.1, 0.3), Vector2(0.1, 0.0), Vector2(0.3, 0.0), Vector2(0, -0.32), Vector2(-0.3, 0.0), Vector2(-0.1, 0.0)]), 0.06,
+			Transform3D(Basis.IDENTITY, Vector3(0, 0.5, size.z * 0.5 + 0.08)), Palette.STICKER_DIE_CUT)
+		_meshes["box"] = p.commit()
+	var node := MeshInstance3D.new()
+	node.name = "Container%d" % e
+	node.mesh = _meshes["box"]
+	node.material_override = RaidBoardParts.skin(look.box_size.y * look.metre, ORDER)
+	(node.material_override as ShaderMaterial).set_shader_parameter(&"sign_color", look.plan_line)
+	node.basis = _over_street(e)
 	add_child(node)
 	return node
 
 
-## The barricade of street `e` flies apart.
-func _burst(e: int) -> void:
+## Pieces fly up from street `e`: a barricade's (`first` 0), or only stones (1).
+func _burst(e: int, count: int = look.chunks, first: int = 0) -> void:
 	var at := _wall_at(e)
-	for i in look.chunks:
+	for n in count:
+		var i := n if first == 0 else n * 3 + 1 + n % 2
 		if not _meshes.has("chunk%d" % (i % 3)):
 			var p := RaidBoardParts.new(look.wall_high * look.metre)
 			if i % 3 == 0:
@@ -374,7 +447,7 @@ func _burst(e: int) -> void:
 		var mat := RaidBoardParts.skin(look.wall_high * look.metre, ORDER + 5)
 		mat.set_shader_parameter(&"sign_color", look.border)
 		b.material_override = mat
-		var way := Vector2.RIGHT.rotated(TAU * i / look.chunks + RaidBoardEffects.luck(i))
+		var way := Vector2.RIGHT.rotated(TAU * n / count + RaidBoardEffects.luck(i))
 		b.position = at + Vector3(way.x, 0.6, way.y) * 2.0
 		add_child(b)
 		_chunks.append({"node": b, "v": Vector3(way.x * 30.0, 55.0 + 45.0 * RaidBoardEffects.luck(i + 20), way.y * 30.0), "spin": Vector3(way.y, way.x, 1.0) * 9.0, "left": 0.55 + 0.3 * RaidBoardEffects.luck(i + 40)})

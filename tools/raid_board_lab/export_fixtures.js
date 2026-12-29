@@ -1,5 +1,5 @@
 // Plays raids of the browser build with its own rules and writes what a raid board has to draw, frame by frame.
-//   node tools/raid_board_lab/export_fixtures.js <folder with the browser build's .js files> <output folder> [raids | turn | dark | orders | wall]
+//   node tools/raid_board_lab/export_fixtures.js <folder with the browser build's .js files> <output folder> [raids | turn | dark | orders | wall | drop | found | burned]
 // Output: city.json (streets, blocks, buildings, river: the same for every raid) and one raid_*.json per raid.
 // The frames follow RaidBoardModel (scripts/ui/raid_board/raid_board_model.gd). The GDScript core has to fill the
 // same fields later, so these files are also its first golden record.
@@ -43,9 +43,10 @@ const areas = l => l.filter(z => z.len === undefined || z.len > 0).map(z => ({ a
 const wayBack = u => { const l = []; for (let t = u.trail && u.trail.p; t && l.length < u.back; t = t.p) l.push(t.n); return l; };
 function frame(s, ev, did) {
   const m = S.mapOf(s), shut = o => Object.keys(o).filter(k => o[k] > 0).map(k => [+k, o[k]]), lead = S.front(s), P = S.live(s);
+  const rush = u => s.phase === 'done' && s.safe && !u.out && u.n >= 0; // all burned: they still run on to the site
   const where = u => ({
-    id: u.id, kind: u.kind, group: u.from, corner: u.n, came: u.trail && u.trail.p ? u.trail.p.n : -1, wait: u.n < 0 ? (u.from > s.round ? -1 : u.wait) : 0, out: !!u.out, hold: u.hold, by: u.by || '', back: u.back || 0,
-    ...(u.back > 0 ? { way_back: wayBack(u) } : {}),
+    id: u.id, kind: u.kind, group: u.from, corner: rush(u) ? m.exit : u.n, came: u.trail && u.trail.p ? u.trail.p.n : -1, wait: u.n < 0 ? (u.from > s.round ? -1 : u.wait) : 0, out: !!u.out, hold: u.hold, by: u.by || '', back: u.back || 0,
+    ...(u.back > 0 ? { way_back: wayBack(u) } : {}), ...(rush(u) ? { way_in: S.route(s, u).slice(1) } : {}),
     slow: u.goo || 0, smash: u.smash ? u.smash.e : -1, dark: u.n >= 0 && s.dark.some(z => z.area.includes(u.n)), cuts: !!u.cut, next: (() => { if (u.out || u.n < 0) return -1; const r = S.route(s, u); return r.length > 1 ? r[1] : -1; })(),
   });
   const heads = [lead].concat(s.goals ? [1, 2].map(g => P.find(u => u.from === g && u.n >= 0)) : []).filter((u, i, l) => u && l.indexOf(u) === i);
@@ -54,7 +55,7 @@ function frame(s, ev, did) {
     units: s.units.map(where), roadblocks: s.blocks.slice(), traps: s.traps.map(t => ({ corner: t.n, kind: t.kind, wired: !!t.wired, cool: t.cool || 0, twin: !!t.twin, found: !!t.found })), used: s.used.slice(), wrecks: s.wrecks.slice(), containers: s.shut.slice(),
     closed_corners: shut(s.closedN), closed_streets: shut(s.closedE), jams: areas(s.jams.concat(s.doors)), foams: areas(s.foams), fires: areas(s.fires), dark: areas(s.dark).map((z, i) => Object.assign(z, { left: z.left - (s.dark[i].age || 0) })),
     slots: s.phase === 'plan' ? m.nodes.filter(n => !s.traps.some(t => t.n === n.i) && !S.noTrap(s, n.i, 'FOAM')).map(n => n.i) : [], open_streets: s.phase === 'plan' ? m.edges.filter(e => !S.noNewBlock(s, e.i)).map(e => e.i) : [],
-    fell: s.goals ? s.goals.map(g => g.fell ? 1 : 0) : [], did: did || '', combos: (ev || []).filter(e => e.type === 'combo').map(e => ({ kind: e.combo.kind, word: S.isNamed(e.combo.kind) ? S.COMBO[e.combo.kind].name : '', corner: e.combo.n === undefined ? -1 : e.combo.n, street: e.combo.e === undefined ? -1 : e.combo.e, us: e.combo.us })), result: s.phase === 'done' ? { left: s.ev, share: S.fate(s, s.ev).cost } : {},
+    fell: s.goals ? s.goals.map(g => g.fell ? 1 : 0) : [], did: did || '', combos: (ev || []).filter(e => e.type === 'combo').map(e => ({ kind: e.combo.kind, word: S.isNamed(e.combo.kind) ? S.COMBO[e.combo.kind].name : '', corner: e.combo.n === undefined ? -1 : e.combo.n, street: e.combo.e === undefined ? -1 : e.combo.e, us: e.combo.us })), result: s.phase === 'done' ? { left: s.ev, share: s.result.cost, back: s.result.back || 0, clean: s.result.clean, late: !!s.result.late, stayed: s.result.stayed, who: s.who || '', gone: !!s.result.gone } : {},
   };
 }
 
@@ -71,7 +72,7 @@ function play(s) {
       if (S.start(s)) break; shot(null, 'start'); continue;
     }
     const w = S.watch(s).map(q => ({ q, v: S.worthNow(s, q.x).first + q.us.length })).sort((a, b) => b.v - a.v)[0];
-    if (w && w.v >= 3) { const had = (s.combo || []).length; if (!S.fire(s, w.q.x)) { shot((s.combo || []).slice(had).map(c => ({ type: 'combo', combo: c })), w.q.x.trap !== undefined ? 'trap_sprung' : 'feature'); if (s.phase !== 'run') continue; } }
+    if (w && w.v >= 3) { const had = (s.combo || []).length; if (!S.fire(s, w.q.x).err) { shot((s.combo || []).slice(had).map(c => ({ type: 'combo', combo: c })), w.q.x.trap !== undefined ? 'trap_sprung' : 'feature'); if (s.phase !== 'run') continue; } }
     const ev = S.step(s); shot(ev, 'step');
   }
   return f;
@@ -135,19 +136,23 @@ function pair(s, first, then, at, gap, wait, combo, most) {
   }
   return null;
 }
-/** The frames round the first roadblock a truck rams open. */
-function rammed(s) {
-  const f = play(s), i = f.findIndex((q, k) => k && q.did === 'step' && f[k - 1].units.some(u => u.kind === 'TRUCK' && u.smash >= 0 && !u.out && !q.roadblocks.includes(u.smash)));
-  return i < 4 ? null : f.slice(Math.max(0, i - 6), i + 4);
-}
+/** The frames round the first one of a plain player's raid for which `is` (frame, the one before) holds. */
+function round(s, is, before, after) { const f = play(s), i = f.findIndex((q, k) => k && is(q, f[k - 1])); return i < before ? null : f.slice(i - before, i + after); }
+/** A truck rams a roadblock open: it is still there afterwards. */
+const rammed = (q, p) => q.did === 'step' && p.units.some(u => u.kind === 'TRUCK' && u.smash >= 0 && !u.out && !q.units[u.id].out && !q.roadblocks.includes(u.smash) && !q.containers.includes(u.smash));
+const outs = (q, p) => q.units.filter(u => u.out && !p.units[u.id].out);
+/** A container comes down on units. */
+const crushed = (q, p) => q.did === 'feature' && q.containers.length > p.containers.length && outs(q, p).length > 0;
+/** The end of a raid, `is` its result. */
+const ended = (s, is) => { const f = play(s), q = f[f.length - 1]; return q.phase === 'done' && is(q.result) ? f.slice(-7) : null; };
 const kindsNear = l => { const q = l.find(x => x.did === 'trap_sprung' && x.combos.length) || l[Math.min(6, l.length - 1)]; return new Set(q.units.filter(u => u.corner >= 0 && !u.out && (u.hold || u.back || u.smash >= 0)).map(u => u.kind)).size * 10 + q.units.filter(u => u.hold || u.back).length; };
 /** Of the campaigns tried, the turn with the most kinds of units in it. */
 function pick(name, run) {
   if (!wants(name)) return;
   let best = null; const t0 = Date.now();
-  for (const [jump, raid] of [['raid2', 1], ['raid2', 2]]) for (let seed = 1; seed <= run.seeds; seed++) for (const how of run.ways) {
+  for (const [jump, raid] of (run.first ? [[false, 0]] : []).concat([['raid2', 1], ['raid2', 2]])) for (let seed = 1; seed <= run.seeds; seed++) for (const how of run.ways) {
     let s, f; try { s = setUp(seed, jump, raid); f = s && run.go(s, how); } catch (e) { continue; } if (!f) continue;
-    const v = kindsNear(f); if (!best || v > best.v) best = { v, seed, s, f, how, raid };
+    const v = kindsNear(f) + (run.worth ? run.worth(f) : 0); if (!best || v > best.v) best = { v, seed, s, f, how, raid };
   }
   if (!best) return console.log(name, 'nothing'); const o = board(best.s, name); o.campaign_seed = best.seed; o.frames = best.f; write('raid_' + name + '.json', o);
   console.log('  seed', best.seed, 'raid', best.raid, 'way', best.how.join(), 'worth', best.v, '|', best.f.map(q => q.did + (q.combos.length ? ':' + q.combos.map(c => c.kind) : '')).join(' '), (Date.now() - t0) + 'ms');
@@ -155,4 +160,8 @@ function pick(name, run) {
 const WAYS = []; for (const at of [4, 6]) for (const gap of [-1, 1, 2]) for (const wait of [1, 2]) WAYS.push([at, gap, wait]);
 pick('dark', { seeds: 5, ways: WAYS, go: (s, w) => pair(s, 'DARK', 'JAM', w[0], w[1], w[2], 'PINNED', 24) });
 pick('orders', { seeds: 5, ways: WAYS, go: (s, w) => pair(s, 'JAM', 'ORDERS', w[0], w[1], w[2], 'STAMPEDE', 24) });
-pick('wall', { seeds: 5, ways: [[0]], go: s => rammed(s) });
+const ONCE = [[0]];
+pick('wall', { seeds: 5, ways: ONCE, go: s => round(s, rammed, 6, 4) });
+pick('drop', { seeds: 8, ways: ONCE, go: s => round(s, crushed, 4, 5), worth: f => outs(f[4], f[3]).length * 100 });
+pick('found', { seeds: 5, ways: ONCE, go: s => ended(s, r => !r.clean && !r.stayed) });
+pick('burned', { seeds: 12, ways: ONCE, first: true, go: s => ended(s, r => r.clean) });

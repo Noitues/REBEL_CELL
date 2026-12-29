@@ -10374,4 +10374,15 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   (`RaidBoardFigures.break_up`, `RaidBoardBits`). From afar its symbol bursts the same way. It is ART_BIBLE's "drone and enemy destruction" in bits,
   with the kit's digit atlas; the digits have no target here, they drift up and are gone. Counts, sizes and times are in `RaidBoardLookData`.
 - It does not move the camera (that stays for the first trap of a turn and combos) and does not play under reduced motion or effects: the unit is gone.
-- A truck that has rammed a wall open is out by the browser's rules, so it breaks up with the wall.
+- Corrected the same day (designer): a truck that rams a wall open drives on. The recorded turn showed a container on it; see the next entry.
+
+## 2026-12-29 - Containers, and how a raid ends
+- Designer: only a container takes units out. The recordings had hidden it: the exporter dropped the frame in which a container or trap was used in whole
+  raids. Fixed; `raid_first / middle / last` are recorded anew, `raid_wall` is now a real ram, new are `raid_drop`, `raid_found`, `raid_burned`.
+- A container is a real thing in the city: it falls on the street, flattens the units it takes out (they break into digits as it lands) and stays there. A
+  truck's wreck shuts further streets by the rules; they get a container each. The camera goes in only when it makes a combo (ruling of the same day).
+- The end is what they find, not whether they come: the site is lost either way. Found something: the site breaks into digits, their red cross is on it, their
+  report comes stamped SEIZED. All burned: the last pages go while they run in, our yellow ring says we come back for the site (its blocks stay contested), the same
+  report has our ALL BURNED sticker on it. `RaidBoardReport`; frames gained `way_in` and a fuller `result`. No camera move at the end.
+- Open question for the designer: rules J2.12 also take out a bike in FOAM (WIPEOUT), a ramming truck in CAR FIRE (BACKFIRE) and a scout caught cutting a trap
+  (BUSY HANDS); a hijacked truck ends as a roadblock and does not break. The board follows the rules until that is ruled. STAY BEHIND has no look yet.

@@ -175,11 +175,41 @@ func test_a_unit_that_is_out_breaks_into_digits() -> void:
 	assert_eq(view.stage.bits.flying(), 0, "shown at once, nothing flies")
 	view.show_frame(i - 1, true)
 	view.show_frame(i)
+	view.settle()
+	assert_eq(view.stage.bits.flying(), 0, "they stand until the container is down")
+	view.marks._process(view.look.drop_seconds)
 	assert_eq(view.stage.bits.flying(), int(out_in.call(view.model.frames[i])) - had, "a burst for each")
 	view.stage.bits._process(10.0)
 	assert_eq(view.stage.bits.flying(), 0, "and it ends")
 	var truck: Node = autofree((RaidBoardFigures.MODELS["TRUCK"] as PackedScene).instantiate())
 	assert_eq(RaidBoardBits.surface_of(truck.get_children(), 40).size(), 40)
+
+
+func test_a_container_stays_in_its_street_and_a_rammed_wall_does_not_cost_the_truck() -> void:
+	var view := _open("wall")
+	var fs := view.model.frames
+	var rammed := _frame_with(view.model, func(f: Dictionary) -> bool: return (f["roadblocks"] as Array).size() < (fs[0]["roadblocks"] as Array).size())
+	var trucks := (fs[rammed - 1]["units"] as Array).filter(func(u: Dictionary) -> bool: return int(u["smash"]) >= 0)
+	assert_gt(trucks.size(), 0)
+	for u: Dictionary in trucks:
+		assert_false(fs[rammed]["units"][int(u["id"])]["out"], "it drives on")
+	view.show_frame(fs.size() - 1, true)
+	assert_eq(view.stage.props._boxes.size(), (fs.back()["containers"] as Array).size())
+
+
+func test_a_raid_ends_with_their_report() -> void:
+	for raid: String in ["found", "burned"]:
+		var view := _open(raid)
+		var last := view.model.frames.size() - 1
+		view.show_frame(last)
+		assert_null(view.report.paper, "first they get there")
+		view.marks._process(view.look.rush_seconds)
+		view._process(view.look.report_seconds)
+		assert_not_null(view.report.paper)
+		assert_eq(view.report.sticker != null, raid == "burned", "our sticker is on it only when all was burned")
+		assert_eq(view.marks._lost.size(), 1 if raid == "found" else 0, "the site is crossed out when they found something")
+		view.show_frame(last - 1, true)
+		assert_null(view.report.paper, "a step back takes it away")
 
 
 func test_the_pencil_goes_round_a_model() -> void:
