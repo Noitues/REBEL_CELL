@@ -53,10 +53,11 @@ M a few sessions, L a milestone.
 | L7 | Crew posts before the raid; "who stays behind" | P1 | M | **Built**: posts, STAY BEHIND at the site |
 | L8 | Why a move is refused, without words (A-129 badges) | P1 | S | **Built**: nine small signs |
 | L9 | Lasting works: steel gate, rubble, gridlock, one-way | P2 | S | **Built**: in the city and flat |
-| L10 | After the raid: verdict, keep a play, pick an upgrade | P2 | M | Report and keeping a play **built**; picking an upgrade missing |
-| L11 | How the 12 combos are taught and announced | P2 | M | Circle and word only; needs a ruling on how to teach |
+| L10 | After the raid: verdict, keep a play, pick an upgrade | P2 | M | **Built** (report, keep a play, pick an upgrade) |
+| L11 | How the 12 combos are taught and announced | P2 | M | **Built**: a page of stickers that starts blank and fills as combos land |
 | L12 | Zoom and pan; the last raid is dense | P2 | S | **Built**: three steps, pull, stays over the raid |
-| L13 | Beacons for GUNNER, SAPPER, HACKER, FIXER | P2 | S | **First version built**; art to judge |
+| L13 | Beacons for GUNNER, SAPPER, HACKER, FIXER | P2 | S | **Built**, redrawn with solid signs that move; art to judge |
+| L14 | Pieces besides traps (DOUBLE UP, TRIPWIRES, container, REROUTE, setting a trap again), burning a netrun card, words for what is pointed at | P2 | S | **Built**; art to judge |
 
 ### Cohesion
 | # | Gap | P | Size |

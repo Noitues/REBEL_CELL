@@ -151,6 +151,75 @@ def fixer(t=0.0):
     return s
 
 
+# ---- what else can be in hand
+def box():
+    """A container, dropped."""
+    s = Sign()
+    s.box(-0.95, -0.3, 0.95, 0.62, 0.05)
+    for i in range(5):
+        s.line([(-0.64 + i * 0.32, -0.12), (-0.64 + i * 0.32, 0.44)], 0.08, True)
+    for x in (-0.55, 0.55):
+        s.line([(x, -0.9), (x, -0.5)], 0.11)
+    s.line([(-0.95, 0.88), (0.95, 0.88)], 0.12)
+    return s
+
+
+def reroute():
+    """A square picked up here and put down there."""
+    s = Sign()
+    s.box(-0.95, 0.2, -0.25, 0.9, 0.08)
+    s.box(-0.82, 0.33, -0.38, 0.77, 0.04, True)
+    s.box(0.25, 0.2, 0.95, 0.9, 0.08)
+    s.arc((0.0, 0.0), 0.6, 185, 330, 0.17)
+    s.poly([(0.22, -0.28), (0.86, -0.42), (0.62, 0.14)])
+    return s
+
+
+def spike():
+    """Caltrops."""
+    s = Sign()
+    for c, r, a in (((-0.46, 0.4), 0.62, 0), ((0.52, 0.46), 0.54, 24), ((0.04, -0.4), 0.62, -14)):
+        for k in range(3):
+            t = math.radians(-90 + 120 * k + a)
+            n = (-math.sin(t) * 0.19, math.cos(t) * 0.19)
+            s.poly([(c[0] + n[0], c[1] + n[1]), (c[0] + r * math.cos(t), c[1] + r * math.sin(t)), (c[0] - n[0], c[1] - n[1])])
+        s.disc(c, 0.2)
+    return s
+
+
+def ghost():
+    """A bell that rings for nothing."""
+    s = Sign()
+    s.disc((0, -0.72), 0.13)
+    s.disc((0, -0.18), 0.5)
+    s.poly([(-0.5, -0.18), (0.5, -0.18), (0.56, 0.3), (0.76, 0.54), (-0.76, 0.54), (-0.56, 0.3)])
+    s.disc((0, 0.68), 0.17)
+    for side in (0, 180):
+        s.arc((0, -0.1), 0.86, side - 34, side + 34, 0.11)
+    return s
+
+
+def overclock():
+    """A can, and what it does to a fire."""
+    s = Sign()
+    s.box(-0.84, -0.42, 0.24, 0.92, 0.1)
+    s.box(-0.66, -0.74, -0.16, -0.36, 0.08)
+    s.box(-0.54, -0.62, -0.28, -0.36, 0.04, True)
+    s.line([(0.1, -0.4), (0.3, -0.66)], 0.18)
+    s.line([(-0.6, -0.16), (0.0, 0.66)], 0.09, True)
+    s.line([(0.0, -0.16), (-0.6, 0.66)], 0.09, True)
+    flame(s, (0.6, -0.36), 0.42)
+    return s
+
+
+def kill():
+    """The big switch: off."""
+    s = Sign()
+    s.arc((0, 0.08), 0.68, -50, 230, 0.24)
+    s.line([(0, -0.84), (0, 0.02)], 0.24)
+    return s
+
+
 # ---- the upgrades
 def sticky():
     s = Sign()
@@ -331,17 +400,18 @@ def roads():
     return s
 
 
+PIECES = {"box": box, "reroute": reroute, "spike": spike, "ghost": ghost, "overclock": overclock, "kill": kill}
 CLASSES = {"gunner": gunner, "sapper": sapper, "hacker": hacker, "fixer": fixer}
 UPGRADES = {"STICKY": sticky, "BONFIRE": bonfire, "LOOSE": loose, "DOOR": door, "PASS": pass_on, "NIGHT": night, "DOUBLE": double, "MINUTE": minute, "WIRES": wires, "LIFT": lift, "TALK": talk, "GLUE": glue, "GAS": gas, "LIGHTS": lights, "ROADS": roads}
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, draw in {**CLASSES, **UPGRADES}.items():
+    for name, draw in {**CLASSES, **PIECES, **UPGRADES}.items():
         im = Image.new("RGBA", (SIZE, SIZE), (255, 255, 255, 0))
         im.putalpha(draw().mask())
         im.save(OUT / (name.lower() + ".png"), optimize=True)
-    print(len(CLASSES) + len(UPGRADES), "signs in", OUT)
+    print(len(CLASSES) + len(PIECES) + len(UPGRADES), "signs in", OUT)
 
 
 if __name__ == "__main__":

@@ -436,3 +436,71 @@ func test_what_is_pointed_at_is_explained() -> void:
 	for group: String in ["upgrades", "units", "classes", "sites", "works"]:
 		for q: Dictionary in book.all(group):
 			assert_ne(String(q["name"]), "", "%s %s has a name" % [group, q["id"]])
+
+
+func test_the_extra_pieces_go_where_the_rules_let_them() -> void:
+	var view := _open("extras")
+	watch_signals(view)
+	var at := func(did: String) -> void: view.show_frame(_frame_with(view.model, func(f: Dictionary) -> bool: return f["did"] == did) - 1, true)
+	var corner := func(n: float) -> Vector2: return view.stage.pixel(view.model.corners[int(n)])
+	var said := func() -> Dictionary: return get_signal_parameters(view, "played")[0]
+	at.call("doubled")
+	var f := view.marks.frame()
+	assert_true(view.extra_cards["DOUBLE"].visible and view.extra_cards["WIRE"].visible and not view.extra_cards["YARD"].visible)
+	view._hold("DOUBLE")
+	assert_true(view.press(corner.call(f["extras"]["double"]["corners"][0])))
+	assert_eq(said.call(), {"do": "double", "corner": int(f["extras"]["double"]["corners"][0])})
+	view._hold("WIRE")
+	assert_true(view.press(corner.call(f["extras"]["wire"]["corners"][0])))
+	assert_eq(said.call()["do"], "wire")
+	at.call("again")
+	f = view.marks.frame()
+	assert_true(view.press(corner.call(f["extras"]["again"].back()[0])), "a sprung trap is set again with an empty hand")
+	assert_eq(said.call(), {"do": "again", "corner": int(f["extras"]["again"].back()[0])})
+	at.call("container")
+	f = view.marks.frame()
+	view._hold("YARD")
+	assert_true(view.press(view.stage.pixel(view.model.middle(int(f["extras"]["yard"]["streets"][0]))[0])))
+	assert_eq(said.call(), {"do": "container", "street": int(f["extras"]["yard"]["streets"][0]), "off": -1})
+	at.call("rerouted")
+	var q: Array = view.marks.frame()["extras"]["reroute"]["from"][0]
+	view._hold("REROUTE")
+	var before: int = get_signal_emit_count(view, "played")
+	assert_true(view.press(corner.call(q[0])))
+	assert_signal_emit_count(view, "played", before, "first the trap, then where it goes")
+	assert_true(view.press(corner.call(q[1][0])))
+	assert_eq(said.call(), {"do": "reroute", "from": int(q[0]), "to": int(q[1][0])})
+
+
+func test_a_container_that_would_leave_no_way_asks_which_roadblock_goes() -> void:
+	var view := _open("extras")
+	view.show_frame(_frame_with(view.model, func(f: Dictionary) -> bool: return f["did"] == "container") - 1, true)
+	var f := view.marks.frame().duplicate(true)
+	var street: float = f["extras"]["yard"]["streets"][0]
+	var wall := float((int(street) + 40) % (view.model.data["streets"] as Array).size())
+	f["extras"]["yard"]["instead"] = [[street, [wall]]]
+	view._hold("YARD")
+	assert_eq(view.marks.hands.streets(f).size(), (f["extras"]["yard"]["streets"] as Array).size())
+	view._hold("YARD", int(street))
+	assert_eq(view.marks.hands.streets(f), [int(wall)] as Array[int])
+	assert_eq(view.marks.hands.move(RaidBoardHands.target("street", int(wall))), {"do": "container", "street": int(street), "off": int(wall)})
+
+
+func test_a_netrun_card_burns_on_the_second_press_only() -> void:
+	var view := _open("extras")
+	watch_signals(view)
+	view.show_frame(_frame_with(view.model, func(f: Dictionary) -> bool: return f["did"] == "burned") - 1, true)
+	assert_eq(view.burn.cards.size(), 3)
+	var card: RaidBurnCard = view.burn.cards["REWIRE"]
+	card._pressed()
+	card.pressed.emit()
+	assert_true(card.ready_to_burn)
+	assert_signal_not_emitted(view, "played")
+	view._hold("")
+	assert_false(card.ready_to_burn, "a right click puts it back")
+	card.pressed.emit()
+	card._pressed()
+	assert_signal_emitted_with_parameters(view, "played", [{"do": "burn", "card": "REWIRE"}])
+	view.show_frame(_frame_with(view.model, func(f: Dictionary) -> bool: return f["did"] == "burned"))
+	assert_eq(view.burn.cards.size(), 0, "one a raid")
+	assert_eq(view.marks.hands.held, "REROUTE", "what it gives is in hand at once")

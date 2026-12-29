@@ -10,7 +10,7 @@ const BAND := Vector2(10, 42)
 const NAME_Y := 68.0
 const PIP := Vector2(3.5, 10)
 
-## The trap kind, or "WALL" for a roadblock.
+## The trap kind, "WALL" for a roadblock, or an extra piece (RaidBoardHands).
 var kind: String
 var _word: String
 var _tone: Color
@@ -63,7 +63,7 @@ func _draw() -> void:
 	if kind == "WALL":
 		RaidBoardGlyphs.barrier(self, c, Vector2.UP, GLYPH * 2.6, Palette.NOTE_YELLOW if not off else Palette.DISABLED)
 	else:
-		RaidBoardGlyphs.trap_glyph(self, kind, c, GLYPH, Palette.VINYL_INK)
+		RaidBoardGlyphs.piece(self, kind, c, GLYPH, Palette.VINYL_INK)
 	var font := Palette.display()
 	var px := UiTheme.font_px(UiTheme.LABEL)
 	var room := size.x - BORDER * 4.0

@@ -22,6 +22,7 @@ var _shown := -1.0
 var _t := 0.0
 var _pace := 0.0  # sheets a second, 0 = by how many are due
 var _due := 0.0
+var _fast := false  # it burns double
 var _alight := 0  # so many more sheets would burn now
 var _pages: Array[Vector2] = []  # burning pages: where each left the bar (x), its age (y)
 
@@ -43,6 +44,12 @@ func show_evidence(left: int, all: int, marks: Array, seconds: float = 0.0) -> v
 	_marks = marks
 	if _shown < 0.0 or Settings.reduce_motion:
 		_shown = left
+	queue_redraw()
+
+
+## Burns with a bigger flame while each step burns double.
+func set_fast(on: bool) -> void:
+	_fast = on
 	queue_redraw()
 
 
@@ -95,7 +102,7 @@ func _draw() -> void:
 	if _shown > 0.0 and _shown < _all:
 		for i in 7:
 			var y := HEIGHT * (i + 0.5) / 7.0
-			var r := EMBER * (0.7 + 0.35 * sin(_t * 8.0 + i * 1.9))
+			var r := EMBER * (2.0 if _fast else 1.0) * (0.7 + 0.35 * sin(_t * 8.0 + i * 1.9))
 			draw_circle(Vector2(x, y), r, Color(Palette.HEAT_FLAGGED, 0.55), true, -1.0, true)
 			draw_circle(Vector2(x + 1, y), r * 0.5, Palette.RESIST_GOLD, true, -1.0, true)
 	for p in _pages:

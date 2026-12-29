@@ -1,7 +1,7 @@
 class_name RaidBoardBook
 extends RefCounted
 ## The words and pieces of the raid that no frame repeats: the twelve named combos, the upgrades, the units, the classes, the sites,
-## the lasting works. Today the browser build's own (`tools/raid_board_lab/export_fixtures.js book`), later content. No rules in here.
+## the lasting works, the cards that can be burned. Today the browser build's own (`tools/raid_board_lab/export_fixtures.js book`), later content. No rules in here.
 
 ## The combos in the order of their page.
 var combos: Array = []
@@ -22,14 +22,14 @@ static func read(path: String) -> RaidBoardBook:
 	b.upgrades = d["upgrades"]
 	b.most = int(d["most"])
 	b.ranks = int(d["ranks"])
-	for group: String in ["combos", "upgrades", "units", "classes", "sites", "works"]:
+	for group: String in ["combos", "upgrades", "units", "classes", "sites", "works", "cards"]:
 		b._by[group] = {}
 		for q: Dictionary in d[group]:
 			b._by[group][q["id"]] = q
 	return b
 
 
-## Entry `id` of `group` (combos, upgrades, units, classes, sites, works); empty when there is none.
+## Entry `id` of `group` (combos, upgrades, units, classes, sites, works, cards); empty when there is none.
 func of(group: String, id: String) -> Dictionary:
 	return (_by.get(group, {}) as Dictionary).get(id, {})
 

@@ -66,7 +66,7 @@ func _draw() -> void:
 		sb.bg_color = tone
 	draw_style_box(sb, box)
 	if not big:
-		RaidBoardGlyphs.sign(self, id, box.get_center() - Vector2(0, size.y * 0.09), size.x * SIGN_SMALL, Palette.VINYL_INK)
+		RaidBoardGlyphs.solid(self, id, box.get_center() - Vector2(0, size.y * 0.09), size.x * SIGN_SMALL, Palette.VINYL_INK)
 		_dots(Vector2(box.get_center().x, box.end.y - size.y * 0.17), size.x * 0.0115, Palette.VINYL_INK, Palette.VINYL_INK)
 		if struck:
 			var a := box.position + Vector2(-5, box.size.y + 4)
@@ -83,14 +83,14 @@ func _draw() -> void:
 			if p.x < art.end.x - 3.0:
 				draw_circle(p, 3.6 * (1.0 - y / 7.0), Color(tone.darkened(0.3), 0.75), true, -1.0, true)
 	var c := art.get_center()
-	RaidBoardGlyphs.sign(self, id, c + Vector2(4, 6), SIGN_BIG, Color(Palette.VINYL_EXTRUDE, 0.35))
-	RaidBoardGlyphs.sign(self, id, c, SIGN_BIG, Palette.VINYL_INK)
+	RaidBoardGlyphs.solid(self, id, c + Vector2(4, 6), SIGN_BIG, Color(Palette.VINYL_EXTRUDE, 0.35))
+	RaidBoardGlyphs.solid(self, id, c, SIGN_BIG, Palette.VINYL_INK)
 	draw_colored_polygon(PackedVector2Array([art.position + Vector2(0, 58), art.position + Vector2(58, 0), art.position + Vector2(84, 0), art.position + Vector2(0, 84)]), Color(Palette.STICKER_DIE_CUT, 0.3))
 	if String(_entry.get("cls", "")) != "":
 		var at := Vector2(art.end.x - CLASS_R - 5.0, art.end.y)
 		draw_circle(at, CLASS_R + 3.0, Palette.STICKER_DIE_CUT, true, -1.0, true)
 		draw_circle(at, CLASS_R, Palette.VINYL_INK, true, -1.0, true)
-		RaidBoardGlyphs.sign(self, String(_entry["cls"]), at, CLASS_R * 0.72, Palette.class_accent(_look.beacon_hue.get(StringName(_entry["cls"]), &"")))
+		RaidBoardGlyphs.solid(self, String(_entry["cls"]), at, CLASS_R * 0.72, Palette.class_accent(_look.beacon_hue.get(StringName(_entry["cls"]), &"")))
 	var font := Palette.display()
 	var room := size.x - PAD * 2.0
 	var px := UiTheme.font_px(UiTheme.TITLE)

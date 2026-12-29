@@ -1,5 +1,5 @@
 // Plays raids of the browser build with its own rules and writes what a raid board has to draw, frame by frame.
-//   node tools/raid_board_lab/export_fixtures.js <folder with the browser build's .js files> <output folder> [raids | turn | dark | orders | wall | drop | found | burned | spoils | stay | hand | works | book]
+//   node tools/raid_board_lab/export_fixtures.js <folder with the browser build's .js files> <output folder> [raids | turn | dark | orders | wall | drop | found | burned | spoils | stay | hand | extras | works | book]
 // Output: city.json (streets, blocks, buildings, river: the same for every raid) and one raid_*.json per raid.
 // The frames follow RaidBoardModel (scripts/ui/raid_board/raid_board_model.gd). The GDScript core has to fill the
 // same fields later, so these files are also its first golden record.
@@ -41,6 +41,18 @@ function ask(s, m) {
   return a ? { who: a.who, target: a.i, burns: a.burns, lost_anyway: false } : { who: s.who, target: end, burns: Math.min(s.ev, S.stayBurns(s)), lost_anyway: !!S.choice(s).leave.gone };
 }
 
+/** What else is in hand: DOUBLE UP and TRIPWIRES (left, and the traps they may go on), a container of the FREIGHT YARD (its streets, and which roadblock has to go for one that would leave no way), REROUTE (each trap and where it may go), traps the FIXER can set again, cards that can still be burned, steps that burn double. */
+function extras(s, m) {
+  const on = s.phase === 'plan' || s.phase === 'run', run = s.phase === 'run', E = m.edges.map(e => e.i), N = m.nodes.map(n => n.i), may = f => s.traps.filter(t => { const c = S.copy(s); c.ghost = true; return !f(c, t.n); }).map(t => t.n), opens = e => S.inYard(s, e) ? S.openers(s, e) : [];
+  const yard = run && s.yard > 0 ? E.filter(e => !S.why(s, { yard: e }) || opens(e).length) : [], again = run && S.canAgain(s) ? S.sprungAt(s) : [];
+  return {
+    double: { left: on ? s.twin || 0 : 0, corners: on && s.twin > 0 ? may(S.twin) : [] }, wire: { left: on ? s.wires || 0 : 0, corners: on && s.wires > 0 ? may(S.wire) : [] },
+    yard: { left: s.yard || 0, streets: yard, instead: yard.filter(e => S.why(s, { yard: e })).map(e => [e, opens(e)]) },
+    reroute: { left: s.rewire || 0, from: run && s.rewire > 0 ? s.traps.filter(t => !t.cool).map(t => [t.n, N.filter(n => { const c = S.copy(s); c.ghost = true; return !S.rewire(c, t.n, n); })]).filter(q => q[1].length) : [] },
+    again: again.map(n => [n, (s.traps.find(t => t.n === n) || s.fired.filter(t => t.n === n).slice(-1)[0]).kind]), cards: run && !s.sacrificed ? s.cards.slice() : [], fast: s.fast || 0,
+  };
+}
+
 const carriedIn = l => S.distinct(l).map(k => ({ id: k, rank: S.rankIn(l, k) }));
 /** The named combos the campaign has seen before this raid. */
 const known = () => [...new Set((camp && camp.combos || []).map(q => q.kind).filter(S.isNamed))];
@@ -52,7 +64,7 @@ function book() {
     combos: S.NAMED.map(k => ({ id: k, name: S.COMBO[k].name, pieces: [first[k] || S.COMBO[k].on[0], other[k]], how: S.TWELVE[k], says: [0, 1, 2, 3].map(n => S.comboLine(k, n)), upgrade: S.COMBO[k].fam })),
     upgrades: S.POWERS.map(k => ({ id: k, name: S.POWER[k].name, cls: S.POWER[k].cls || '', says: [1, 2, 3].map(n => S.POWER[k].say(n)), cards: [1, 2, 3].map(n => n > 1 ? S.POWER[k].more(n) + '.' : S.POWER[k].say(1)) })),
     units: Object.keys(S.UNIT).map(k => ({ id: k, name: S.UNIT[k].name, says: S.UNIT[k].say })), classes: S.CLASSES.map(k => ({ id: k, name: S.CLASS[k].name, brings: S.CLASS[k].brings, roadblocks: S.CLASS[k].blocks, says: S.CLASS[k].hold() })),
-    sites: S.SITES.map(k => ({ id: k, name: S.SITE[k].name, says: S.SITE[k].say(1) })), works: S.WORKS.map(k => ({ id: k, name: S.WORK[k].name, says: S.WORK[k].say() })),
+    sites: S.SITES.map(k => ({ id: k, name: S.SITE[k].name, says: S.SITE[k].say(1) })), works: S.WORKS.map(k => ({ id: k, name: S.WORK[k].name, says: S.WORK[k].say() })), cards: Object.keys(S.CARDS).map(k => ({ id: k, name: S.CARDS[k].name, says: S.CARDS[k].say().replace(/^./, c => c.toUpperCase()) + '.' })),
   };
 }
 
@@ -92,7 +104,7 @@ function frame(s, ev, did) {
     closed_corners: shut(s.closedN), closed_streets: shut(s.closedE), jams: areas(s.jams.concat(s.doors)), foams: areas(s.foams), fires: areas(s.fires), dark: areas(s.dark).map((z, i) => Object.assign(z, { left: z.left - (s.dark[i].age || 0) })),
     slots: s.phase === 'plan' || RICH && s.phase === 'run' && !S.noHand(s, 'trap') ? m.nodes.filter(n => !s.traps.some(t => t.n === n.i) && !S.noTrap(s, n.i, 'FOAM')).map(n => n.i) : [], open_streets: s.phase === 'plan' || RICH && s.phase === 'run' && !S.noHand(s, 'block') ? m.edges.filter(e => !S.noNewBlock(s, e.i)).map(e => e.i) : [],
     gates: s.gates.map(g => ({ streets: g.es, open: g.open, may: !S.noGate(s, g.es[0]) })), posts: s.crew.filter(q => s.at[q.sign] !== undefined).map(q => [q.sign, mineOf.indexOf(s.at[q.sign])]), ask: ask(s, m),
-    reaches: s.phase === 'run' ? S.watch(s).map(w => ({ ...(w.x.trap !== undefined ? { trap: w.x.trap } : w.x.feature !== undefined ? { feature: w.x.feature } : { yard: w.x.yard }), us: w.us })) : [], ...(RICH ? hand(s, m) : {}),
+    reaches: s.phase === 'run' ? S.watch(s).map(w => ({ ...(w.x.trap !== undefined ? { trap: w.x.trap } : w.x.feature !== undefined ? { feature: w.x.feature } : { yard: w.x.yard }), us: w.us })) : [], ...(RICH ? { ...hand(s, m), extras: extras(s, m) } : {}),
     used_up: { roadblock: s.phase === 'run' && !!S.noHand(s, 'block'), trap: s.phase === 'run' && !!S.noHand(s, 'trap') },
     fell: s.goals ? s.goals.map(g => g.fell ? 1 : 0) : [], did: did || '', combos: (ev || []).filter(e => e.type === 'combo').map(e => ({ kind: e.combo.kind, word: S.isNamed(e.combo.kind) ? S.COMBO[e.combo.kind].name : '', corner: e.combo.n === undefined ? -1 : e.combo.n, street: e.combo.e === undefined ? -1 : e.combo.e, us: e.combo.us })), result: s.phase === 'done' ? { left: s.ev, share: s.result.cost, back: s.result.back || 0, clean: s.result.clean, late: !!s.result.late, stayed: s.result.stayed, who: s.who || '', gone: !!s.result.gone } : {},
   };
@@ -157,7 +169,7 @@ const SEEDS = 12;
 if (wants('raids')) [['first', false, 0], ['middle', 'raid2', 1], ['last', 'last', 3]].forEach(([name, jump, raid]) => {
   let best = null;
   for (let seed = 1; seed <= SEEDS; seed++) {
-    let s; try { s = setUp(seed, jump, raid); } catch (e) { continue; } /* a seed whose streets let nobody through */ if (!s) continue;
+    let s; try { s = setUp(seed, jump, raid, run.built); } catch (e) { continue; } /* a seed whose streets let nobody through */ if (!s) continue;
     const frames = play(s), kinds = new Set([].concat(...frames.map(q => q.combos.map(c => c.kind)))), worth = [...kinds].reduce((n, k) => n + (S.isNamed(k) ? 3 : 1), 0);
     if (!best || worth > best.worth) best = { seed, s, frames, kinds, worth };
   }
@@ -211,7 +223,7 @@ function pick(name, run) {
   if (!wants(name)) return;
   let best = null, oops = false; const t0 = Date.now();
   for (const [jump, raid] of (run.first ? [[false, 0]] : []).concat(run.only ? [] : [['raid2', 1], ['raid2', 2]])) for (let seed = 1; seed <= run.seeds; seed++) for (const how of run.ways) {
-    let s, f; try { s = setUp(seed, jump, raid); f = s && run.go(s, how); } catch (e) { if (!oops) console.log("  skipped:", String(e.stack).slice(0, 300)); oops = true; continue; } if (!f) continue;
+    let s, f; try { s = setUp(seed, jump, raid, run.built); f = s && run.go(s, how); } catch (e) { if (!oops) console.log("  skipped:", String(e.stack).slice(0, 300)); oops = true; continue; } if (!f) continue;
     const v = kindsNear(f) + (run.worth ? run.worth(f) : 0); if (!best || v > best.v) best = { v, seed, s, f, how, raid };
   }
   if (!best) return console.log(name, 'nothing'); const o = board(best.s, name); o.campaign_seed = best.seed; o.frames = best.f; write('raid_' + name + '.json', o);
@@ -248,6 +260,24 @@ function byHand(s) {
 }
 const mOf = s => S.mapOf(s);
 RICH = true; pick('hand', { seeds: 5, ways: ONCE, first: true, go: byHand });
+/** What is in hand besides roadblocks and traps, one frame each: a trap doubled, one wired, a container dropped, a sprung trap set again, a card burned and the two traps it moves. */
+function extraPieces(s) {
+  board(s, ''); const f = [], shot = (ev, did) => f.push(frame(s, ev, did)); for (const q of s.crew.slice().sort((a, b) => (b.kind === 'FIXER') - (a.kind === 'FIXER'))) { if (s.phase !== 'crew') break; const p = s.places.find(x => !S.staffed(s, x.d)); if (p) S.post(s, p.d, q.sign); }
+  if (s.phase !== 'plan' || !s.crew.some(q => q.kind === 'FIXER')) return null; s.yard = Math.max(1, s.yard || 0); s.cards = ['SPIKE', 'REWIRE', 'KILL']; shot(null, '');
+  const way = S.route(s, S.front(s)); let laid = []; for (let i = 3; i < way.length - 1 && laid.length < 3; i += 2) { const k = ['FOAM', 'JAM', 'FIRE', 'DARK', 'ORDERS'].filter(q => s.kit[q] > 0)[laid.length]; if (k && !S.trap(s, way[i], k)) { laid.push(way[i]); shot(null, 'trap'); } }
+  if (laid.length < 3 || S.twin(s, laid[0])) return null; shot(null, 'doubled'); if (S.wire(s, laid[2])) return null; shot(null, 'wired'); if (S.start(s)) return null; shot(null, 'start'); let sprung = false, again = false, dropped = false;
+  for (let g = 0; g < 18 && s.phase === 'run'; g++) {
+    const x = dropped ? null : extras(s, mOf(s)).yard.streets.map(e => ({ e, v: S.why(s, { yard: e }) ? -1 : S.victims(s, e).length })).sort((a, b) => b.v - a.v || a.e - b.e)[0];
+    if (x && x.v >= (g > 3 ? 0 : 1)) { const n = (s.combo || []).length; if (S.fire(s, { yard: x.e }).err) return null; dropped = true; shot((s.combo || []).slice(n).map(c => ({ type: 'combo', combo: c })), 'container'); }
+    else if (!sprung) { const w = S.watch(s).find(q => q.x.trap !== undefined && q.us.length); if (w) { S.fire(s, w.x); sprung = true; shot(null, 'trap_sprung'); } }
+    else if (!again) { const n = S.canAgain(s) ? S.sprungAt(s)[0] : undefined; if (n === undefined || S.rearm(s, n)) return null; again = true; shot(null, 'again'); }
+    if (dropped && again && s.traps.some(t => !t.cool)) { if (S.sacrifice(s, 'REWIRE').err) return null; shot(null, 'burned'); const q = extras(s, mOf(s)).reroute.from[0]; if (!q || S.rewire(s, q[0], q[1][0])) return null; shot(null, 'rerouted'); shot(S.step(s), 'step'); return f; }
+    if (s.phase === 'run') shot(S.step(s), 'step');
+  }
+  return null;
+}
+const power = c => { c.power = ['DOUBLE', 'WIRES']; c.crew = c.crew.map((q, i) => i ? q : Object.assign({}, q, { kind: 'FIXER' })); };
+pick('extras', { seeds: 12, ways: ONCE, built: power, go: extraPieces, worth: f => f.reduce((n, q) => n + q.combos.length * 5, 0) - f.length });
 /** Builds one work of each kind where this raid walks. */
 function build(c, target, base) {
   let probe; try { probe = S.newRaid(1, { raid: 1, hard: true, power: c.power, world: c.seed, held: c.held, open: c.open, lasting: c.lasting, target, crew: c.crew }); } catch (e) { return; }

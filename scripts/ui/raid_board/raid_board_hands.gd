@@ -2,12 +2,19 @@ class_name RaidBoardHands
 extends RefCounted
 ## What the pointer is on, for what is in hand, and the move that makes. It reads the frame's own lists of what is allowed; it knows
 ## no rules. A move is a Dictionary with `do`: post {sign, site}, trap {kind, corner}, wall {street}, take_back {corner or street},
-## drive {from, to}, gate {street}, keep {play}, spring {trap (corner) or feature}, stay {yes}; the view adds pick {id, drop}.
+## drive {from, to}, gate {street}, keep {play}, spring {trap (corner) or feature}, stay {yes}, double {corner},
+## wire {corner}, container {street, off (the roadblock that goes for it, -1 = none)}, reroute {from, to}, again {corner}; the view adds
+## pick {id, drop} and burn {card}. Two that need a second click stay in the view: instead {street} and from {corner}.
 
 ## In hand besides a trap's kind: a roadblock, one that stood somewhere, a person.
 const WALL := "WALL"
 const DRIVE := "DRIVE"
 const POST := "POST"
+## DOUBLE UP and TRIPWIRES go on a trap; a container of the FREIGHT YARD on a street; REROUTE takes a trap (`from`) elsewhere.
+const DOUBLE := "DOUBLE"
+const WIRE := "WIRE"
+const YARD := "YARD"
+const REROUTE := "REROUTE"
 ## What a target is: a corner, a street, a site (index in the raid's `sites`), a street feature (index in `features`), a play (in `keep`).
 const NOTHING := {"what": "", "id": -1, "ok": false, "why": "", "us": []}
 ## How far (in trap stickers) the pointer catches a corner or a feature, and a street.
@@ -45,6 +52,12 @@ func aim(p: Vector2) -> Dictionary:
 			return _touch(f, p)
 		POST:
 			return _site(f, p)
+		YARD:
+			var e := _street(p)
+			return NOTHING if e < 0 else target("street", e, streets(f).has(e))
+		DOUBLE, WIRE, REROUTE:
+			var at := _corner(p)
+			return NOTHING if at < 0 else target("corner", at, corners(f).has(at))
 		WALL, DRIVE:
 			var e := _street(p)
 			if e < 0:
@@ -69,23 +82,61 @@ func move(t: Dictionary) -> Dictionary:
 			return {"do": "wall", "street": id}
 		DRIVE:
 			return {"do": "drive", "from": from, "to": id}
+		DOUBLE:
+			return {"do": "double", "corner": id}
+		WIRE:
+			return {"do": "wire", "corner": id}
+		YARD:
+			if from >= 0:
+				return {"do": "container", "street": from, "off": id}
+			return {"do": "container", "street": id, "off": -1} if _opens(_marks.frame(), id).is_empty() else {"do": "instead", "street": id}
+		REROUTE:
+			return {"do": "reroute", "from": from, "to": id} if from >= 0 else {"do": "from", "corner": id}
 		"":
 			return t.get("move", {})
 	return {"do": "trap", "kind": held, "corner": id}
 
 
-## The corners a trap may go on now.
-static func corners(f: Dictionary) -> Array[int]:
+## What frame `f` says of the extra piece `what` ("double", "wire", "yard", "reroute", "again", "cards"); null when it says nothing.
+static func extra(f: Dictionary, what: String) -> Variant:
+	return (f.get("extras", {}) as Dictionary).get(what)
+
+
+## The corners what is in hand may go on now.
+func corners(f: Dictionary) -> Array[int]:
 	var out: Array[int] = []
-	for n: float in f["slots"]:
+	var list: Array = f["slots"]
+	match held:
+		DOUBLE:
+			list = extra(f, "double")["corners"]
+		WIRE:
+			list = extra(f, "wire")["corners"]
+		REROUTE:
+			list = []
+			for q: Array in extra(f, "reroute")["from"]:
+				if from < 0:
+					list.append(q[0])
+				elif int(q[0]) == from:
+					list = q[1]
+	for n: float in list:
 		out.append(int(n))
 	return out
 
 
-## The streets the roadblock in hand may go on now.
+## The roadblocks one of which has to go for a container on street `e` (none = it may just drop).
+static func _opens(f: Dictionary, e: int) -> Array:
+	for q: Array in extra(f, "yard")["instead"]:
+		if int(q[0]) == e:
+			return q[1]
+	return []
+
+
+## The streets what is in hand may go on now.
 func streets(f: Dictionary) -> Array[int]:
 	var out: Array[int] = []
 	var from_list: Array = f["open_streets"]
+	if held == YARD:
+		from_list = extra(f, "yard")["streets"] if from < 0 else _opens(f, from)
 	if held == DRIVE:
 		from_list = []
 		for q: Array in f.get("moves", []):
@@ -113,6 +164,9 @@ func _touch(f: Dictionary, p: Vector2) -> Dictionary:
 	for q: Dictionary in f["reaches"]:
 		if q.has("trap") and int(q["trap"]) == n:
 			return _with(target("corner", n, true, "", q["us"]), {"do": "spring", "trap": n})
+	for q: Array in again(f):
+		if int(q[0]) == n:
+			return _with(target("corner", n), {"do": "again", "corner": n})
 	var i := _feature(p)
 	for q: Dictionary in f["reaches"]:
 		if q.has("feature") and int(q["feature"]) == i:
@@ -132,6 +186,12 @@ func _touch(f: Dictionary, p: Vector2) -> Dictionary:
 		if int(q[0]) == e:
 			return _with(target("street", e), {"do": "lift", "street": e})
 	return NOTHING
+
+
+## The sprung traps that can be set again now, as [corner, kind].
+static func again(f: Dictionary) -> Array:
+	var l: Variant = extra(f, "again")
+	return l if l is Array else []
 
 
 static func _with(t: Dictionary, m: Dictionary) -> Dictionary:

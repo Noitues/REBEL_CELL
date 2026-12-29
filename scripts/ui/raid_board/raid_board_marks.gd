@@ -68,6 +68,10 @@ var _ending := false  # the end is due once the last of them has walked
 var _over_now := false  # and has come
 var _lost: Array[int] = []  # the targets that are gone
 var _word_left := 0.0
+## A doubled trap has a second sticker under it, so far off (trap stickers); a wire reaches so far to each side.
+const TWIN_AT := Vector2(0.38, -0.42)
+const WIRE_LONG := 1.9
+
 var _slaps: Dictionary = {}  # corner -> seconds since its sticker came down
 var _peels: Array[Dictionary] = []  # sprung stickers on their way off: kind, corner, t
 var _named: RaidSticker
@@ -669,7 +673,7 @@ func _free_places() -> void:
 	match hands.held:
 		RaidBoardHands.POST:
 			return
-		RaidBoardHands.WALL, RaidBoardHands.DRIVE:
+		RaidBoardHands.WALL, RaidBoardHands.DRIVE, RaidBoardHands.YARD:
 			for e in hands.streets(_now):
 				_slot(stage.pixel(model.middle(e)[0]))
 		"":
@@ -677,7 +681,7 @@ func _free_places() -> void:
 				for n: float in _now["slots"]:
 					_slot(_at(int(n)))
 		_:
-			for n in RaidBoardHands.corners(_now):
+			for n in hands.corners(_now):
 				_slot(_at(n))
 
 
@@ -751,7 +755,13 @@ func _draw_over() -> void:
 		if armed.has(int(t["corner"])):
 			_armed(at, look.trap_px * s)
 		var big := lerpf(SLAP_FROM, 1.0, down * down)
-		RaidBoardGlyphs.trap_sticker(_over, t["kind"], at, look.trap_px * s * big, look.trap_color(t["kind"]) if int(t["cool"]) == 0 else Palette.DISABLED, 1.0 - down)
+		var lifted := hands.held == RaidBoardHands.REROUTE and hands.from == int(t["corner"])
+		if t["wired"]:
+			_wire(at, look.trap_px * s)
+		if t["twin"]:
+			RaidBoardGlyphs.trap_sticker(_over, t["kind"], at + TWIN_AT * look.trap_px * s, look.trap_px * s * big, look.trap_color(t["kind"]).darkened(0.25) if int(t["cool"]) == 0 else Palette.DISABLED)
+		RaidBoardGlyphs.trap_sticker(_over, t["kind"], at, look.trap_px * s * big, look.trap_color(t["kind"]) if int(t["cool"]) == 0 else Palette.DISABLED, 1.0 - down, 0.0, 0.35 if lifted else 1.0)
+	_set_again()
 	_holds()
 	for q in _peels:
 		var gone: float = q["t"] / look.peel_seconds
@@ -766,10 +776,49 @@ func _draw_over() -> void:
 			RaidBoardGlyphs.barrier(_over, carried, Vector2.UP, look.barrier_px * s * 1.4, look.border)
 		RaidBoardHands.POST:
 			_beacon(carried, hands.person)
+		RaidBoardHands.YARD when hands.from >= 0:
+			pass  # it hangs over its street; the pointer chooses the roadblock that goes
+		RaidBoardHands.REROUTE when hands.from >= 0:
+			var kind := kind_at(hands.from)
+			RaidBoardGlyphs.trap_sticker(_over, kind, carried, look.trap_px * s * 1.55, look.trap_color(kind), 1.0)
 		_:
-			RaidBoardGlyphs.trap_sticker(_over, hands.held, carried, look.trap_px * s * 1.55, look.trap_color(hands.held), 1.0)
+			RaidBoardGlyphs.trap_sticker(_over, hands.held, carried, look.trap_px * s * 1.55, look.piece_color(hands.held), 1.0)
+	if hands.held == RaidBoardHands.YARD and hands.from >= 0:
+		RaidBoardGlyphs.trap_sticker(_over, hands.held, stage.pixel(model.middle(hands.from)[0]), look.trap_px * s * 1.55, look.piece_color(hands.held), 1.0)
 	if pointed["what"] != "" and not pointed["ok"] and pointed["why"] != "":
 		RaidBoardGlyphs.why(_over, pointed["why"], spot_of(pointed) + Vector2(-1, 1) * look.trap_px * 1.9 * s, look.trap_px * 0.85 * s, look)
+
+
+## The kind of the trap on `corner` ("" = none).
+func kind_at(corner: int) -> String:
+	for t: Dictionary in _now["traps"]:
+		if int(t["corner"]) == corner:
+			return t["kind"]
+	return ""
+
+
+## The wire of a trap that springs by itself: strung between two pegs, on both sides of its sticker.
+func _wire(at: Vector2, r: float) -> void:
+	var a := at + Vector2(-WIRE_LONG, 0.5) * r
+	var b := at + Vector2(WIRE_LONG, -0.35) * r
+	for c: Array in [[Palette.VINYL_EXTRUDE, 6.0], [look.upgrade_color(&"WIRES"), 3.0]]:
+		_over.draw_line(a, b, c[0], float(c[1]) * k(), true)
+	for p: Vector2 in [a, b]:
+		_over.draw_line(p + Vector2(0, -0.5) * r, p + Vector2(0, 0.4) * r, Palette.VINYL_EXTRUDE, 8.0 * k(), true)
+		_over.draw_line(p + Vector2(0, -0.45) * r, p + Vector2(0, 0.35) * r, Palette.STICKER_DIE_CUT, 4.5 * k(), true)
+
+
+## Sprung traps the FIXER can set again: the print the sticker left, with a spanner on it.
+func _set_again() -> void:
+	var r := look.trap_px * k()
+	for q: Array in RaidBoardHands.again(_now):
+		var at := _at(int(q[0]))
+		if kind_at(int(q[0])) == "":
+			RaidBoardGlyphs.trap_sticker(_over, q[1], at, r, Palette.DISABLED, 0.0, 0.0, 0.55)
+		var badge := at + Vector2(0.85, 0.85) * r
+		_over.draw_circle(badge, r * 0.75, Palette.STICKER_DIE_CUT, true, -1.0, true)
+		_over.draw_circle(badge, r * 0.62, look.border, true, -1.0, true)
+		RaidBoardGlyphs.solid(_over, "FIXER", badge, r * 0.5, Palette.VINYL_INK)
 
 
 ## A piece that would catch somebody now glows and beats.

@@ -12,21 +12,27 @@ const HUB := 0.26
 ## The solid signs (raid_signs.py). Held here: a texture that is only drawn is freed before it is shown.
 const SIGNS := {
 	"BONFIRE": preload("res://assets/raid/signs/bonfire.png"),
+	"BOX": preload("res://assets/raid/signs/box.png"),
 	"DOOR": preload("res://assets/raid/signs/door.png"),
 	"DOUBLE": preload("res://assets/raid/signs/double.png"),
 	"FIXER": preload("res://assets/raid/signs/fixer.png"),
 	"GAS": preload("res://assets/raid/signs/gas.png"),
+	"GHOST": preload("res://assets/raid/signs/ghost.png"),
 	"GLUE": preload("res://assets/raid/signs/glue.png"),
 	"GUNNER": preload("res://assets/raid/signs/gunner.png"),
 	"HACKER": preload("res://assets/raid/signs/hacker.png"),
+	"KILL": preload("res://assets/raid/signs/kill.png"),
 	"LIFT": preload("res://assets/raid/signs/lift.png"),
 	"LIGHTS": preload("res://assets/raid/signs/lights.png"),
 	"LOOSE": preload("res://assets/raid/signs/loose.png"),
 	"MINUTE": preload("res://assets/raid/signs/minute.png"),
 	"NIGHT": preload("res://assets/raid/signs/night.png"),
+	"OVERCLOCK": preload("res://assets/raid/signs/overclock.png"),
 	"PASS": preload("res://assets/raid/signs/pass.png"),
+	"REWIRE": preload("res://assets/raid/signs/reroute.png"),
 	"ROADS": preload("res://assets/raid/signs/roads.png"),
 	"SAPPER": preload("res://assets/raid/signs/sapper.png"),
+	"SPIKE": preload("res://assets/raid/signs/spike.png"),
 	"STICKY": preload("res://assets/raid/signs/sticky.png"),
 	"TALK": preload("res://assets/raid/signs/talk.png"),
 	"WIRES": preload("res://assets/raid/signs/wires.png"),
@@ -112,7 +118,7 @@ static func trap_sticker(ci: CanvasItem, kind: String, at: Vector2, r: float, co
 		ci.draw_colored_polygon(put.call(flat, Vector2.ZERO, 1.2), Color(Palette.STICKER_DIE_CUT, alpha))
 		ci.draw_colored_polygon(put.call(flat, Vector2.ZERO, 0.96), Color(color, alpha))
 		if curl < 0.35:
-			trap_glyph(ci, kind, at, r * 0.62, Color(Palette.VINYL_INK, alpha))
+			piece(ci, kind, at, r * 0.62, Color(Palette.VINYL_INK, alpha))
 		if curl <= 0.0:
 			ci.draw_colored_polygon(put.call(PackedVector2Array([Vector2(-0.9, -0.3) * r, Vector2(-0.62, -0.94) * r, Vector2(-0.1, -0.94) * r, Vector2(-0.9, 0.35) * r]), Vector2.ZERO, 0.96), Color(Palette.STICKER_DIE_CUT, 0.28 * alpha))
 	if curl > 0.0 and flap.size() >= 3:
@@ -230,10 +236,22 @@ static func work(ci: CanvasItem, kind: String, at: Vector2, r: float, color: Col
 
 
 ## The solid sign `id`: a class or an upgrade.
-static func sign(ci: CanvasItem, id: String, at: Vector2, r: float, color: Color) -> void:
+static func solid(ci: CanvasItem, id: String, at: Vector2, r: float, color: Color) -> void:
 	var tex: Texture2D = SIGNS.get(id)
 	if tex != null:
 		ci.draw_texture_rect(tex, Rect2(at - Vector2(r, r), Vector2(r, r) * 2.0), false, color)
+
+
+## What is in hand besides roadblocks and traps, by its sign.
+const PIECE_SIGN := {"DOUBLE": "DOUBLE", "WIRE": "WIRES", "YARD": "BOX", "REROUTE": "REWIRE"}
+
+
+## The glyph of `kind` in hand: a trap's own or the sign of an extra piece.
+static func piece(ci: CanvasItem, kind: String, at: Vector2, r: float, ink: Color) -> void:
+	if PIECE_SIGN.has(kind):
+		solid(ci, PIECE_SIGN[kind], at, r * 1.25, ink)
+	else:
+		trap_glyph(ci, kind, at, r, ink)
 
 
 ## Why a piece may not go there, as a small sign (A-129): near = one of them is too close, taken, closed, far, seal = no way left,

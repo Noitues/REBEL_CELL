@@ -12,6 +12,8 @@ signal played(move: Dictionary)
 const LOOK := preload("res://content/config/raid_board_look.tres")
 const CARDS := [["WALL", "ROADBLOCK"], ["JAM", "JAM"], ["FOAM", "FOAM"], ["ORDERS", "FALSE ORDERS"], ["FIRE", "CAR FIRE"], ["DARK", "BLACKOUT"]] # TR
 const WALL_SAYS := "Nobody walks through it. A truck rams it open." # TR
+## What can be in hand besides, and what explains it: [kind, name, its place in `extras`, group and entry of the book].
+const EXTRAS := [["DOUBLE", "DOUBLE UP", "double", "upgrades", "DOUBLE"], ["WIRE", "TRIPWIRES", "wire", "upgrades", "WIRES"], ["YARD", "CONTAINER", "yard", "sites", "FREIGHT"], ["REROUTE", "REROUTE", "reroute", "cards", "REWIRE"]] # TR
 const EDGE := 18.0
 const PAPER_W := 196.0
 const FUSE_W := 560.0
@@ -38,6 +40,9 @@ var pick: RaidBoardPick
 var page: RaidBoardPage
 var page_tab: RaidBoardPageTab
 var tip := RaidBoardTip.new()
+var burn := RaidBurnRow.new()
+var extra_cards: Dictionary = {}  # kind -> RaidBoardCard
+var _extra: GridContainer
 var _hud := Control.new()
 var _hand: GridContainer
 var _column: RaidBoardColumn
@@ -69,7 +74,7 @@ func _init(p_look: RaidBoardLookData = LOOK) -> void:
 	marks = RaidBoardMarks.new(look, stage)
 	pick = RaidBoardPick.new(look)
 	page = RaidBoardPage.new(look)
-	for c: Control in [stage, marks, pick, _hud, report, choice, page]:
+	for c: Control in [stage, marks, burn, pick, _hud, report, choice, page]:
 		add_child(c)
 		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for c in marks.get_children():
@@ -82,6 +87,8 @@ func _init(p_look: RaidBoardLookData = LOOK) -> void:
 	add_child(tip)
 	pick.picked.connect(func(id: String, drop_id: String) -> void: played.emit({"do": "pick", "id": id, "drop": drop_id}))
 	pick.told.connect(_tell)
+	burn.told.connect(_tell)
+	burn.burned.connect(func(id: String) -> void: played.emit({"do": "burn", "card": id}))
 	page.closed.connect(close_page)
 	marks.raid_over.connect(func(jump: bool) -> void:
 		_go_to_the_door(jump)
@@ -321,7 +328,8 @@ func _put(jump: bool) -> void:
 		var card: RaidBoardCard = cards[kind]
 		card.set_count(int(stock["roadblocks"]) if kind == "WALL" else int((stock["traps"] as Dictionary).get(kind, 0)))
 		card.disabled = card.disabled or used["roadblock" if kind == "WALL" else "trap"] or not (plan or _frame["phase"] == "run")
-	for c: Control in [_paper, fuse, _hand, crew, page_tab, _carried]:
+	_show_extras(jump)
+	for c: Control in [_paper, fuse, _hand, crew, page_tab, _carried, _extra]:
 		c.visible = not _frame.has("offer") and (c != page_tab or model.book.combos.size() > 0)
 	var words := {"plan": "START", "run": "STEP", "done": "NEXT", "gain": "SKIP", "gained": "NEXT", "keep": "KEEP NONE", "kept": "NEXT"} # TR
 	_say_go(words.get(_frame["phase"], "START"))
@@ -333,6 +341,28 @@ func _put(jump: bool) -> void:
 	crew.show_frame(model, _frame)
 	if jump:
 		_ask()
+
+
+## The extra pieces that are in hand now, and the cards that can be burned. Whatever a card gives comes to hand at once.
+func _show_extras(jump: bool) -> void:
+	var seen := 0
+	for q: Array in EXTRAS:
+		var it: Variant = RaidBoardHands.extra(_frame, q[2])
+		var card: RaidBoardCard = extra_cards[q[0]]
+		var left := int(it["left"]) if it is Dictionary else 0
+		card.set_count(left)
+		card.disabled = left < 1 or (it.get("corners", it.get("streets", it.get("from", []))) as Array).is_empty()
+		card.visible = not card.disabled
+		seen += int(card.visible)
+	_extra.columns = maxi(2, seen)  # they grow over the map, not down to the big sticker
+	_extra.size = Vector2.ZERO
+	_extra.position.x = size.x - EDGE - (RaidBoardCard.SIZE.x + HAND_GAP) * _extra.columns + HAND_GAP
+	if (extra_cards[RaidBoardHands.REROUTE] as RaidBoardCard).visible and not jump and _frame["did"] in ["burned", "rerouted"]:
+		_hold(RaidBoardHands.REROUTE)
+	var may: Variant = RaidBoardHands.extra(_frame, "cards")
+	burn.show_cards(model.book, may if may is Array else [], jump)
+	var fast: Variant = RaidBoardHands.extra(_frame, "fast")
+	fuse.set_fast(fast != null and int(fast) > 0)
 
 
 ## Their report on the raid, in the half of the map the site is not in.
@@ -384,6 +414,20 @@ func _build_hud() -> void:
 	page_tab.pressed.connect(open_page)
 	_hud.add_child(page_tab)
 	_show_carried(page_tab.position + Vector2(RaidBoardCard.SIZE.x + HAND_GAP, 0))
+	_extra = GridContainer.new()
+	_extra.columns = 2
+	_extra.add_theme_constant_override("h_separation", HAND_GAP)
+	_extra.add_theme_constant_override("v_separation", HAND_GAP)
+	extra_cards.clear()
+	for q: Array in EXTRAS:
+		var card := RaidBoardCard.new(q[0], q[1], look.piece_color(q[0]))
+		card.pressed.connect(func() -> void: _hold(card.kind if card.button_pressed else ""))
+		extra_cards[q[0]] = card
+		var words := String(model.book.of(q[3], q[4]).get("says", "")) if q[3] != "upgrades" else model.book.upgrade_words(q[4], RaidBoardBook.rank_in(model.data.get("carried", []), q[4]))
+		_explain(card, String(q[1]), words)
+		_extra.add_child(card)
+	_extra.position = page_tab.position + Vector2(0, CARRIED * 2 + CARRIED_GAP + HAND_GAP * 2)
+	_hud.add_child(_extra)
 	crew = RaidBoardCrew.new(look)
 	crew.open(model)
 	for q: Dictionary in model.data["crew"]:
@@ -503,7 +547,8 @@ func _hold(what: String, from: int = -1, person: String = "") -> void:
 	if what == RaidBoardHands.POST and person == "":
 		what = ""
 	marks.hands.hold(what, from, person)
-	for c: RaidBoardCard in cards.values():
+	burn.put_back()
+	for c: RaidBoardCard in cards.values() + extra_cards.values():
 		c.set_pressed_no_signal(c.kind == what)
 		c.queue_redraw()
 	if crew != null and not _frame.is_empty():
@@ -526,11 +571,15 @@ func press(p: Vector2) -> bool:
 	if hands.held == RaidBoardHands.DRIVE and at["what"] == "street" and int(at["id"]) == hands.from:
 		_hold("")  # back where it stood
 		return true
+	if hands.held in [RaidBoardHands.REROUTE, RaidBoardHands.YARD] and hands.from >= 0 and int(at["id"]) == hands.from:
+		_hold(hands.held)  # another one
+		return true
 	var move := hands.move(at)
 	if move.is_empty():
 		return false
-	if move["do"] == "lift":
-		_hold(RaidBoardHands.DRIVE, int(move["street"]))
+	var more: Dictionary = {"lift": RaidBoardHands.DRIVE, "instead": RaidBoardHands.YARD, "from": RaidBoardHands.REROUTE}
+	if more.has(move["do"]):
+		_hold(more[move["do"]], int(move.get("street", move.get("corner", -1))))
 		carry(p)
 	else:
 		played.emit(move)

@@ -192,6 +192,19 @@ func trap_color(kind: String) -> Color:
 
 
 ## The colour of upgrade `id`'s sticker.
+func piece_color(kind: String) -> Color:
+	match kind:
+		"DOUBLE":
+			return upgrade_color(&"DOUBLE")
+		"WIRE":
+			return upgrade_color(&"WIRES")
+		"YARD":
+			return box_color.lightened(0.25)
+		"REROUTE":
+			return Palette.HEAT_FLAGGED
+	return trap_color(kind)
+
+
 func upgrade_color(id: StringName) -> Color:
 	match upgrade_of.get(id, &""):
 		&"":

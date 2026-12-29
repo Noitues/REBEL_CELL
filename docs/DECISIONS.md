@@ -10403,4 +10403,18 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - Crew posts: the crew list lights who has no post; sites off the map wait at its edge while the crew is sent.
 - Beacons for GUNNER, SAPPER, HACKER, FIXER: first version, the approved cones with the sign the crew list uses (`bake_crew_beacons.py`). Art to judge.
 - Camera: three steps of the wheel towards the pointer, pulling the map with an empty hand, and a way in from the city map's view (`open(..., arrive)`; C2, raid half).
-- Open question for the designer: how the combos are taught (L11). Only the pencil loop and, for combos with a name, the sticker exist.
+- ~~Open question for the designer: how the combos are taught~~ (ruled the same day, see "The raid's panels").
+
+## 2026-12-29 - The raid's panels, the pieces besides traps, and the beacons redrawn (designer)
+- Designer: combos are taught by a page of stickers that starts blank and fills with each one landed, no hints in the raid; the beacons of GUNNER, SAPPER, HACKER
+  and FIXER get a design pass; the raid's UI panels may be built now.
+- Combo page (L11): `RaidBoardPage`, twelve blank places, opened from a small page beside the hand (Esc or a click beside it closes it). A sticker shows the two
+  pieces and the name; its rule stands at the foot. It never says what is missing. Which are known comes from the raid's `known` plus the frames so far, so a turn taken back takes its sticker back.
+- Upgrade pick (L10): `RaidBoardPick`, the game's sticker sheet with three upgrades; below it what you carry. With no room, the one to peel off is struck in red.
+- Carried upgrades stand small beside the page; pointing at a piece, a unit, a site, a person or an upgrade explains it (`RaidBoardTip`, the browser's own words from `RaidBoardBook`).
+- Extra pieces: DOUBLE UP, TRIPWIRES, a FREIGHT YARD container and REROUTE are vinyl cards that show only while they can be used. A doubled trap is two stickers,
+  a wired one stands between two pegs, a sprung one the FIXER can set again is the grey print with a spanner on it (click it with an empty hand).
+- A netrun card burned in a raid: up to three look out of the lower edge while the units walk. The first press lights its foot, the second burns it, because the card is gone for good. The browser burns on one press.
+- Frame fields: `offer`, `carried`, `took` (after the raid), `extras` (`double`, `wire`, `yard`, `reroute`, `again`, `cards`, `fast`). The rules core has to fill them.
+- Beacons: `raid_signs.py` draws solid signs (classes, extra pieces, upgrades), `bake_crew_beacons.py` puts the four in the approved cone, each with an idle move.
+- The recorded raid `extras` gives its crew DOUBLE UP, TRIPWIRES, a FIXER, a container and three cards; `spoils` gives four upgrades after the raid. Both are set up for the look, not played campaigns.

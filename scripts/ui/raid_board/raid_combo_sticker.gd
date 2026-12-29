@@ -86,7 +86,7 @@ func _piece(piece: String, at: Vector2) -> void:
 		"JAM", "FOAM", "ORDERS", "FIRE", "DARK":
 			RaidBoardGlyphs.trap_glyph(self, piece, at, PIECE, Palette.VINYL_INK)
 		"BOX":
-			RaidBoardGlyphs.sign(self, "LIFT", at, PIECE * 1.25, Palette.VINYL_INK)
+			RaidBoardGlyphs.solid(self, "LIFT", at, PIECE * 1.25, Palette.VINYL_INK)
 		"WALL":
 			RaidBoardGlyphs.barrier(self, at, Vector2.UP, PIECE * 2.6, Palette.NOTE_YELLOW)
 		"STALL":
