@@ -37,4 +37,4 @@ A press during any of them ends it at the end pose. Reduce motion: the end pose 
 - **Doors (A4), title haze:** come down to REST.
 
 ## What never moves
-The Heat line (px x 400 to 960, y 22 to 42), the hand (from px 40, 584) and the verb (right edge px 1255, y 640) are screen things. They stay through every city edge; the hand and verb slide out only for a dive or a raid.
+The Heat line (px x 340 to 900, y 22 to 42), the hand (from px 40, 584) and the verb (right edge px 1255, y 640) are screen things. They stay through every city edge; the hand and verb slide out only for a dive or a raid.
