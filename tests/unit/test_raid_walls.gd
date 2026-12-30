@@ -229,6 +229,39 @@ func test_a_gate_ends_open_or_shut_however_it_is_seen() -> void:
 			assert_false(gates[e]["torn"])
 
 
+## A press on a gate in the planning: it is told to the raid, the gate opens and the red line goes through it. The recording's line stays where it
+## is, so the line of its second frame is put through the gate here (a mock, no rule says so).
+func test_a_gate_pressed_in_the_planning_opens_and_the_line_answers() -> void:
+	const THROUGH: Array[int] = [112, 91, 92, 93, 79, 81, 82, 83, 76, 57, 59, 58]
+	for reduced: bool in [false, true]:
+		Settings.reduce_motion = reduced
+		var view := _view("works", 0)
+		var e := 110
+		var next: Dictionary = view.model.frames[1].duplicate()
+		next["routes"] = [THROUGH.map(func(n: int) -> float: return n)]
+		view.model.frames[1] = next
+		watch_signals(view)
+		assert_true(view.press(view.stage.pixel(view.model.middle(e)[0])))
+		assert_signal_emitted_with_parameters(view, "played", [{"do": "gate", "street": e}])
+		view.show_frame(1)
+		simulate(view, 60, 0.02)
+		assert_signal_emitted(view, "played_out")
+		assert_eq(view.stage.works.gate(e)["open"], 1.0, "it is open")
+		assert_eq(view.marks.frame()["routes"][0], next["routes"][0], "and the line is the new one")
+		assert_false(view.at_event())
+	Settings.reduce_motion = false
+
+
+func test_a_gate_is_lower_than_the_houses_from_close() -> void:
+	var view := _view("gatebreak", 3)
+	var frame: Node3D = view.stage.works._gates[147]["frame"]
+	assert_almost_eq(frame.basis.y.length() / frame.basis.x.length(), 1.0, 0.01, "whole on the map")
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.show_frame(4)
+	simulate(view, 60, 0.02)
+	assert_almost_eq(frame.basis.y.length() / frame.basis.x.length(), RaidBoardWorks.LOW, 0.03)
+
+
 func test_the_second_gate_of_a_pair_follows_the_first_and_they_knock() -> void:
 	var view := _view("gatecrowd", 3)
 	watch_signals(view.stage.works)
