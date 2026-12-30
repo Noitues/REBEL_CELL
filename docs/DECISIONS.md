@@ -10607,6 +10607,9 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - A choice that waits is made in the city only; elsewhere the open slot is shown. One sign for it everywhere: two lime chevrons (`ChoiceMark`).
 - Over the raid board (`RaidPanels`, mounted beside it): an open panel holds the board (`RaidBoardView.hold`). HQ and CREW take traps left, posts, combos and upgrades from the shown
   frame, the rest from the campaign. Esc closes the page of combos first, then asks for PAUSE. The board of today's auto-battle raid gets no panels: it is retired.
+- **One mount for every place but the title** (designer: PAUSE, HQ and CREW are within reach everywhere): each place says one line,
+  `WorldPanels.here(self, mode)`; the last that said it counts. Also in the middle of a flight, which goes on from the same moment. The campaign's
+  end may open HQ, to look only. A landed page ends its own motions and no longer those of the game that stands under it.
 - HQ and CREW are spreads of the cell's composition notebook (board PN, plates `notebook_*.jpg`); PAUSE stays as it was. What is drawn is a stand-in until the art kit is pushed: every picture, colour, place and time
   of the book is in `NotebookLook` (`content/config/notebook_look.tres`), drawn by `NotebookKit`; a texture set there takes the place of the drawing.
 - The left page is what is looked at (the /root wheel, or the person with the talent wheel), the right page what belongs to it. A choice that waits takes the right page. Their boss stands on the corporation's own paper (`PanelMemo`), one line for each thing it can do; what it lost for good is barred over.
