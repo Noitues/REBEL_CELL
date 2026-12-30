@@ -39,7 +39,7 @@ func _init(stand: HqPose, ring: Texture2D, metre: float) -> void:
 			mat.albedo_texture = ring
 			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 			mat.vertex_color_use_as_albedo = false
-			leaf.add_child(_mesh([_quad(Rect2(minf(0.0, side * r), -r, r, r * 2.0), FACE_OFF, Color.WHITE, Rect2(0.5 * i, 0, 0.5, 1))], mat))
+			leaf.add_child(_mesh([_quad(Rect2(minf(0.0, side * r), -r, r, r * 2.0), FACE_OFF, Palette.NO_TINT, Rect2(0.5 * i, 0, 0.5, 1))], mat))
 		add_child(leaf)
 		_leaves.append(leaf)
 	put(0.0, 0.0)
@@ -77,7 +77,7 @@ func _boxed(half: Vector2, door: Vector2, wall: Color) -> void:
 
 ## A quad that looks at us: its corners, their colours, its part of a picture.
 static func _quad(r: Rect2, z: float, c: Color, uv := Rect2(0, 0, 1, 1)) -> Array:
-	return [[Vector3(r.position.x, r.position.y, z), Vector3(r.end.x, r.position.y, z), Vector3(r.end.x, r.end.y, z), Vector3(r.position.x, r.end.y, z)], [c * FLOOR if c != Color.WHITE else c, c * FLOOR if c != Color.WHITE else c, c, c],
+	return [[Vector3(r.position.x, r.position.y, z), Vector3(r.end.x, r.position.y, z), Vector3(r.end.x, r.end.y, z), Vector3(r.position.x, r.end.y, z)], [c * FLOOR if c != Palette.NO_TINT else c, c * FLOOR if c != Palette.NO_TINT else c, c, c],
 		[Vector2(uv.position.x, uv.end.y), uv.end, Vector2(uv.end.x, uv.position.y), uv.position]]
 
 
