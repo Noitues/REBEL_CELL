@@ -6,6 +6,7 @@ extends TextureRect
 
 const SHADERS := {"soil": preload("res://shaders/city_view/city_view_soil.gdshader"), "road": preload("res://shaders/city_view/city_view_road.gdshader"),
 	"mass": preload("res://shaders/city_view/city_view_mass.gdshader")}
+const SKY := preload("res://shaders/city_view/night_sky.gdshader")
 const SMOKE := preload("res://shaders/city_view/city_view_smoke.gdshader")
 ## How many districts, lamps and fires the shaders know (`city_view.gdshaderinc`, `raid_board.gdshaderinc`).
 const MOST := 32
@@ -84,6 +85,44 @@ func open(city: RaidBoardCity, map: Texture2D, from: float, to: float, screen: V
 	_smoke.multimesh.use_custom_data = true
 	_smoke.multimesh.mesh = puff
 	_view.add_child(_smoke)
+
+
+## Puts their HQ into the city as a building (`TheirHq`); the city must have been opened with `TheirHq.clear_ground`.
+func put_hq() -> TheirHq:
+	var hq := TheirHq.new(look.metre)
+	for m in hq.materials:
+		for key: StringName in [&"district_map", &"map_from", &"map_wide", &"metre"]:
+			m.set_shader_parameter(key, _mats[0].get_shader_parameter(key))
+		_mats.append(m)
+	_view.add_child(hq)
+	return hq
+
+
+## Shows the city from `pose`, with a horizon: haze hides the more the nearer the street is, and the sky has clouds. `stand` ends it.
+func stand_before_hq(pose: HqPose) -> void:
+	var p := pose.city_pose(look.metre, camera.viewport.x / camera.viewport.y)
+	p.put(camera)
+	_eye.transform = camera.transform()
+	_eye.projection = Camera3D.PROJECTION_PERSPECTIVE
+	_eye.fov = p.lens
+	_eye.near = clampf(pose.eye.y * look.metre * 0.2, 0.08, 400.0)
+	_eye.far = pose.reach() * look.metre + 1600.0
+	_eye.environment.fog_enabled = true
+	_eye.environment.fog_light_color = look.haze
+	_eye.environment.fog_density = look.haze_thick * pow(HqPose.face().eye.z / maxf(pose.eye.z, 1.0), 1.5)
+	_eye.environment.fog_sky_affect = 0.0
+	if _eye.environment.sky == null:
+		_eye.environment.sky = Sky.new()
+		var m := ShaderMaterial.new()
+		m.shader = SKY
+		_eye.environment.sky.sky_material = m
+	_eye.environment.background_mode = Environment.BG_SKY
+
+
+## A light that spreads from their tower: how far (metres) their light is out, how far ours has come; `keep`: our own ground stays lit.
+func set_front(theirs_out: float, ours_come: float, keep := true) -> void:
+	_all(&"end_front", Vector4(TheirHq.FOOT.x, TheirHq.FOOT.y, theirs_out, ours_come) * look.metre)
+	_all(&"end_keep", 1.0 if keep else 0.0)
 
 
 ## Lets the kept meshes go.
@@ -174,6 +213,15 @@ func stand(pose: Vector3) -> void:
 	_eye.transform = camera.transform()
 	_eye.size = camera.ortho
 	_eye.far = look.distance * 2.0
+	if _eye.projection != Camera3D.PROJECTION_ORTHOGONAL:
+		camera.fov_deg = 0.0
+		camera.yaw_deg = look.yaw_deg
+		camera.pitch_deg = look.pitch_deg
+		_eye.transform = camera.transform()
+		_eye.projection = Camera3D.PROJECTION_ORTHOGONAL
+		_eye.near = 0.05
+		_eye.environment.fog_enabled = false
+		_eye.environment.background_mode = Environment.BG_COLOR
 
 
 ## The pose `share` of the way from `a` to `b`: a place slides on a straight line on the screen while the camera comes closer.

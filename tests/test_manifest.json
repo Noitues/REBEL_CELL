@@ -5,6 +5,10 @@
 			"seconds": 20.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_their_hq.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_city_view.gd": {
 			"seconds": 5.0,
 			"tier": "fast"
