@@ -26,6 +26,8 @@ var arrows: RaidBoardArrows
 var _model: RaidBoardModel
 var _signs: Dictionary = {}  # "KIND corner" -> {node, t, dying}
 var _darks: Dictionary = {}  # corner -> metres it has run
+## The same as a part has it (RaidBoardDark), as long as it says so.
+var dark_told: Dictionary = {}
 ## Where dust and stones go.
 var debris: RaidBoardDebris
 ## How far down in the street the camera is (0 to 1).
@@ -58,6 +60,7 @@ func open(p_model: RaidBoardModel, yard_cars: Array[Array] = []) -> void:
 		(q["node"] as Node).queue_free()
 	_signs.clear()
 	_darks.clear()
+	dark_told.clear()
 	arrows.open(p_model)
 	walls.open(p_model)
 	boxes.open(p_model)
@@ -74,9 +77,9 @@ func keep_off(units: PackedVector4Array) -> void:
 	jam.keep_off(units)
 
 
-## The headlights of the cars that stand in a JAM (RaidBoardJam).
+## The headlights of the truck that rams a roadblock and of the cars that stand in a JAM (RaidBoardWalls, RaidBoardJam).
 func headlights() -> PackedVector4Array:
-	return jam.headlights()
+	return walls.headlights + jam.headlights()
 
 
 ## Shows frame `f`, that came after `before`; `jump` with everything as it is, not as it comes.
@@ -125,7 +128,14 @@ func ready_lamp(n: int) -> void:
 
 ## How far (metres) the BLACKOUT of corner `n` has run.
 func dark_front(n: int) -> float:
-	return float(_darks.get(n, ALL))
+	return float(dark_told.get(n, _darks.get(n, ALL)))
+
+
+## A part is done with the dark of corner `n`: all of it is there.
+func dark_done(n: int) -> void:
+	dark_told.erase(n)
+	if _darks.has(n):
+		_darks[n] = ALL
 
 
 ## Moves everything on; `near` = how close the camera is (0 the map, 1 the street).

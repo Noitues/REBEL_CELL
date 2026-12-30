@@ -1,6 +1,6 @@
 // Plays raids of the browser build with its own rules and writes what a raid board has to draw, frame by frame.
 //   node tools/raid_board_lab/export_fixtures.js <folder with the browser build's .js files> <output folder> [raids | turn | dark | orders | wall | cut | drop | found | burned | spoils | stay | hand | extras | works | book
-//   | fell | held | hq0 | hqfalls | two | jamheld | gatecrowd | gatebreak | grid | world | backfire | boomerang | busy | crush | good | marketday | mutiny | panic | spill
+//   | fell | held | hq0 | hqfalls | moved | two | jamheld | gatecrowd | gatebreak | grid | world | backfire | boomerang | busy | crush | good | marketday | mutiny | panic | spill
 //   | stampede | wipeout | site_freight | site_harbor | site_market
 //   | card_spike | card_ghost | card_overclock | card_rewire | card_kill]
 //   world: world_1.json, the districts of one campaign. id = the rules' number, blocks = indices into city.json's blocks, takes = what of the boss a won tier 3 site switches off, tier 0 = no netrun there.
@@ -337,6 +337,9 @@ function byHand(s) {
 }
 const mOf = s => S.mapOf(s);
 RICH = true; pick('hand', { seeds: 5, ways: ONCE, first: true, go: byHand });
+/** A GUNNER on duty drives a roadblock elsewhere, and the frame says who did it. */
+const gunner = c => { c.crew = c.crew.map((q, i) => i ? q : Object.assign({}, q, { kind: 'GUNNER' })); };
+pick('moved', { seeds: 12, ways: ONCE, built: gunner, go: s => { const f = byHand(s); if (!f) return null; const i = f.findIndex(q => q.did === 'moved' && (q.by || []).some(b => b.act === 'moved')); return i < 3 ? null : f.slice(i - 3, i + 4); } });
 /** What is in hand besides roadblocks and traps, one frame each: a trap doubled, one wired, a container dropped, a sprung trap set again, a card burned and the two traps it moves. */
 function extraPieces(s) {
   board(s, ''); const f = [], shot = (ev, did) => f.push(frame(s, ev, did)); for (const q of s.crew.slice().sort((a, b) => (b.kind === 'FIXER') - (a.kind === 'FIXER'))) { if (s.phase !== 'crew') break; const p = s.places.find(x => !S.staffed(s, x.d)); if (p) S.post(s, p.d, q.sign); }

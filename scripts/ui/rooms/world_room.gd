@@ -55,21 +55,19 @@ func _build(bay: AABB, p_kind: String, elite: bool, corp_id: String) -> void:
 	var back := front.map(func(p: Array) -> Array: return [p[0], float(p[1]) + d, p[2]])
 	_front = -y0
 	_wall = Vector3(x, window.y, -(y0 + d))
-	var rooms := cfg.rooms.duplicate(true)
-	rooms["frame_bu"] = 0.0
-	rooms["prop_depth"] = float(look["props"])
+	var rooms := _kit_look()
 	_mat = RoomMaterial.make(kind, elite, corp_id)
 	_mat.set_shader_parameter(&"window_mid", window)
 	_mat.set_shader_parameter(&"window_half", window_size * 0.5)
 	_mat.set_shader_parameter(&"lamp_k", 1.0)
 	_mat.set_shader_parameter(&"lamp_at", _wall + Vector3(0, h * float(look["lamp_up"]), 0))
 	_mat.set_shader_parameter(&"lamp_rest", float(look["lamp_rest"]))
-	_mat.set_shader_parameter(&"lamp_gain", float(look["lamp_gain"]))
+	_mat.set_shader_parameter(&"lamp_gain", float((look["lamp_gain_of"] as Dictionary).get(kind, look["lamp_gain"])))
 	_mat.set_shader_parameter(&"lamp_tint", RoomMaterial.color_of(kind, elite))
 	_room = {"front": front, "back": back}
 	hall = MeshInstance3D.new()
 	hall.name = "Hall"
-	hall.mesh = StreetRoomKit.build_mesh({"front": front, "back": back}, kind, elite, RoomMaterial.color_of(kind, elite), rooms)
+	set_bare(false)
 	hall.material_override = _mat
 	hall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(hall)
@@ -79,6 +77,18 @@ func _build(bay: AABB, p_kind: String, elite: bool, corp_id: String) -> void:
 	reveal.material_override = _mat
 	reveal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(reveal)
+
+
+## The hall without the things that stand in it (`bare`: the fight's lock brings its own), or with them.
+func set_bare(bare: bool) -> void:
+	hall.mesh = StreetRoomKit.build_mesh(_room, kind, _elite, RoomMaterial.color_of(kind, _elite), _kit_look(), bare)
+
+
+func _kit_look() -> Dictionary:
+	var rooms := StreetRouteConfigData.shipped().rooms.duplicate(true)
+	rooms["frame_bu"] = 0.0
+	rooms["prop_depth"] = float(look["props"])
+	return rooms
 
 
 ## Asks `world` for the hole this hall stands in. `World` keeps one; the hall gives it back when it leaves.

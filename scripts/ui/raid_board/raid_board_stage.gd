@@ -55,6 +55,9 @@ var _hush_left := 0.0
 ## How far, how wide and round what a cue has the city step back, for as long as it wants to.
 var _hush_goal := Vector4.ZERO
 var _hush_kept := false
+var _ways: RaidBoardLitWays  # the streets that may take what is in hand
+var _ways_share := 0.0
+var _ways_least := 0.0
 ## How far down in the street the camera is: 0 above the map, 1 all the way; and what things are of their size there.
 var low := 0.0
 ## The room of the screen the raid keeps to (px at 1080p): less than all of it while panels stand there.
@@ -169,6 +172,7 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2, near: CityNear = null) 
 	var box: Array = model.data["box"]
 	_all(&"focus_box", Vector4(box[0], box[1], box[2], box[3]) * look.metre)
 	effects.open(model)
+	_draw_at_once()
 	props.open(model, mesher.yard_cars)
 	figures.lamps = mesher.lamps
 	works.open(model)
@@ -176,6 +180,9 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2, near: CityNear = null) 
 	bits.clear()
 	stickers.clear()
 	unhush()
+	if _ways != null:
+		_ways.clear()
+	_ways_share = 0.0
 	set_light({})
 
 
@@ -210,6 +217,36 @@ func look_from(pose: RefCounted) -> void:
 ## Something of a part stands in the city from now on.
 func add_to_city(node: Node3D) -> void:
 	_place.add_child(node)
+
+
+## The streets `streets` shine by `share` (0 to 1) and those at `corners` for `reach` metres from there; by the same share all others step back to `least`
+## of their light. Share 0: the plan as it was.
+func light_ways(corners: Array[int], streets: Array[int], share: float, least: float, reach: float) -> void:
+	if _ways == null:
+		if share <= 0.0:
+			return
+		_ways = RaidBoardLitWays.new(_mats["plan"])
+		add_material(&"ways", _ways.material)
+		add_to_city(_ways)
+	_ways_share = clampf(share, 0.0, 1.0)
+	_ways_least = least
+	_ways.visible = share > 0.0
+	if share > 0.0:
+		_ways.lay(model, look, corners, streets, reach)
+
+
+## The city is in the very first picture too: "when visible" goes by what was on the screen a picture ago, and a board just opened was not.
+## A view that rests (frozen, or the city is drawn elsewhere) is left at rest.
+func _draw_at_once() -> void:
+	if _view.render_target_update_mode != SubViewport.UPDATE_WHEN_VISIBLE:
+		return
+	_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	RenderingServer.frame_post_draw.connect(_drawn_once, CONNECT_ONE_SHOT)
+
+
+func _drawn_once() -> void:
+	if _view.render_target_update_mode == SubViewport.UPDATE_ALWAYS:
+		_view.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 
 
 ## Material `m` of a part is lit as the city is: the light, the dark, the camera's distance come to it with everyone else's.
@@ -412,6 +449,19 @@ func open_up(at: Vector2, reach: float, share: float) -> void:
 	_all(&"open_at", Vector4(at.x * look.metre, at.y * look.metre, reach * look.metre, share))
 
 
+## The crossing at corner `n` is wet and mirrors its traffic light, which shows `tone` if it is `lit`. -1: none is.
+func wet_crossing(n: int, lit: bool = false, tone: Color = look.asphalt) -> void:
+	var road := _mats["road"] as ShaderMaterial
+	if n < 0:
+		road.set_shader_parameter(&"crossing", Vector4.ZERO)
+		return
+	var at := props.world(model.corners[n])
+	road.set_shader_parameter(&"crossing", Vector4(at.x, at.z, look.number(&"JAM_WET") * look.metre, 1.0))
+	road.set_shader_parameter(&"signal", Vector2(look.number(&"JAM_MIRROR_RIGHT"), look.number(&"JAM_MIRROR_NEAR")))
+	road.set_shader_parameter(&"signal_tone", tone)
+	road.set_shader_parameter(&"signal_lit", 1.0 if lit else 0.0)
+
+
 ## The city steps back from the event at `at`, `reach` metres round it, for `seconds`.
 func quiet(at: Vector2, reach: float, seconds: float = look.hush_seconds) -> void:
 	if _hush_kept:
@@ -478,8 +528,15 @@ func px(metres: float) -> float:
 func set_light(f: Dictionary) -> void:
 	_all(&"dark_spots", _spots(f.get("dark", [])))
 	_all(&"fire_spots", _glow(f.get("fires", [])))
-	_all(&"heeds", _heeds(f))
-	_all(&"heed_least", look.heed_least)
+	var heeds := _heeds(f)
+	if _ways_share > 0.0:  # now the turn is about where the piece may go
+		for i in heeds.size():
+			heeds[i].z *= 1.0 - _ways_share
+	var least := lerpf(look.heed_least, _ways_least, _ways_share)
+	_all(&"heeds", heeds)
+	_all(&"heed_least", least)
+	if _ways != null:
+		_ways.material.set_shader_parameter(&"heed_least", lerpf(least, 1.0, _ways_share))
 
 
 ## What frame `f` is about: where units and traps are, and the site they go for (world x, z, reach).
@@ -534,7 +591,7 @@ func _spots(list: Array) -> PackedVector4Array:
 		var at := model.corners[int(z["at"])]
 		var r := minf(reach_of(z), props.dark_front(int(z["at"])))
 		if out.size() < SPOTS:
-			out.append(Vector4(at.x * look.metre, at.y * look.metre, maxf(r * look.metre, 0.01), 1.0 if r >= reach_of(z) or fmod(r, look.dark_blink) < look.dark_blink * 0.6 else 0.35))
+			out.append(Vector4(at.x * look.metre, at.y * look.metre, maxf(r * look.metre, 0.01), 1.0 if r >= reach_of(z) or props.dark_told.has(int(z["at"])) or fmod(r, look.dark_blink) < look.dark_blink * 0.6 else 0.35))
 	while out.size() < SPOTS:
 		out.append(Vector4.ZERO)
 	return out

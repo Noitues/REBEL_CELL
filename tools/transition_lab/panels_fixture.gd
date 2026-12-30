@@ -56,6 +56,7 @@ static func read(mode: StringName) -> PanelFacts:
 	for id: String in STUCK:
 		stuck.append(_root(id))
 	f.set_wedges(stuck)
+	f.corp = {"name": "Solace Biosystems", "letterhead": "SOLACE BIOSYSTEMS", "color": Palette.CORP_SOLACE}
 	for i in POWERS.size():
 		f.powers.append({"sign": {}, "name": POWERS[i][0], "says": POWERS[i][1], "gone": i < 2})
 	f.heat = 34

@@ -19,6 +19,8 @@ var hot := CityViewModel.NOWHERE
 var hit := CityViewModel.NOWHERE
 ## Where the signs of what the picked place gives stand from its coin.
 var gives_at := Vector2.ZERO
+## Our HQ's coin and health are left out: another group shows the house itself on its way (G2).
+var hq_away := false
 ## The place whose name on its sticker is just peeling off.
 var leaving := CityViewModel.NOWHERE
 ## Where the photo of who is locked at a place stands: place -> px. From where to where a locked photo's dashes go (empty: none).
@@ -81,7 +83,8 @@ func _draw() -> void:
 	for id in model.ours:
 		if id != CityViewModel.HOME and px(id).y > look.heat_bar.end.y + 34.0:  # the Heat line stays clear
 			_coin(id, px(id), look.coin_ours, Palette.CELL_ACID)
-	_home(px(CityViewModel.HOME))
+	if not hq_away:
+		_home(px(CityViewModel.HOME))
 	for id in model.places():
 		var c := px(id)
 		if _here(id) <= 0.0:
