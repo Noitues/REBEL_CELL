@@ -5,6 +5,9 @@ extends Resource
 
 const CONFIG_PATH := "res://content/config/city_view_look.tres"
 
+## The city view is the map of the campaign in the game; off: the old HQ page is.
+@export var on: bool = false
+
 @export_group("Camera")
 @export var yaw_deg: float = 135.0
 @export_range(20.0, 90.0) var pitch_deg: float = 40.0
@@ -98,6 +101,11 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var drag_from: float = 8.0
 ## Right edge and middle of the verb.
 @export var verb_at: Vector2 = Vector2(1236, 648)
+## The game's own stickers, NETWORK and over it what cannot wait: lower right corner, the gap between them.
+@export var network_at: Vector2 = Vector2(1256, 540)
+@export var network_gap: float = 14.0
+## TO THE CITY on the old HQ page: its upper left corner.
+@export var to_city_at: Vector2 = Vector2(560, 74)
 
 @export_group("Heat line (px)")
 @export var heat_bar: Rect2 = Rect2(340, 22, 560, 20)

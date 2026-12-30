@@ -52,6 +52,12 @@ func open(screen: Control, model: CityViewModel = null, stay: bool = false) -> v
 	var now := world.shown() if stay else title  # opening it moves the camera
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(look.places))
 	world.open(look.city, load(look.districts) as Texture2D, d["from"], d["to"], screen.size)
+	take(model)
+	show_from(now)
+
+
+## The ground of `model` from now on (null: nobody's yet but our HQ's), and the stand of the city view that belongs to it.
+func take(model: CityViewModel) -> void:
 	_model = model
 	if _model == null:
 		_model = CityViewModel.new()
@@ -63,7 +69,7 @@ func open(screen: Control, model: CityViewModel = null, stay: bool = false) -> v
 	world.set_spots([])
 	var r := world.rest(_model)
 	rest = WorldPose.new(Vector3(r.x, 0, r.y) * world.look.metre, world.look.yaw_deg, world.look.pitch_deg, r.z * world.look.metre, 0.0)
-	show_from(now)
+	_lit = -1.0
 
 
 ## The camera stands at `pose`, and the city has the light that belongs to it.
