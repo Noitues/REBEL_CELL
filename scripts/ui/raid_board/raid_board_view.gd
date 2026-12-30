@@ -102,6 +102,7 @@ var _ending_due := false  # the raid is over; how it ended is shown once the cam
 var _event := false  # the camera is at an event of its own accord: the panels make way
 var _away := 0.0  # how far they are gone
 var _homes: Dictionary = {}  # panel -> where it stands
+var _lands_in := 0.0  # seconds until the frame at hand is on the board (a part's `waits`); 0: it is
 
 
 func _init(p_look: RaidBoardLookData = LOOK) -> void:
@@ -157,6 +158,7 @@ func open(p_model: RaidBoardModel, at: int = 0, arrive: bool = false, seen: Arra
 	_enter(&"")
 	event.open(model, marks.out_from_under, seen)
 	_frame = {}
+	_lands_in = 0.0
 	_in = 0.0
 	_pan = 1.0
 	_goal = 0.0
@@ -262,6 +264,7 @@ func _enter(to: StringName, jump: bool = false) -> void:
 func show_frame(i: int, jump: bool = false) -> void:
 	finish(false)
 	settle()
+	land()
 	tip.drop()
 	close_page()
 	var before := _frame
@@ -321,7 +324,7 @@ func show_frame(i: int, jump: bool = false) -> void:
 		cues.know("sprung")
 		_idle = 0.0
 		_look_ahead()
-	_put(jump)
+	_put(jump, not jump and not ends and not Settings.reduce_motion)
 	marks.closing = false
 
 
@@ -688,6 +691,11 @@ func _process(delta: float) -> void:
 		_report_in -= delta
 		if _report_in <= 0.0:
 			_report(false)
+	if _lands_in > 0.0:
+		_lands_in -= delta
+		if _lands_in <= 0.0:
+			_lands_in = 0.0
+			_lay_down(false)
 	_ask()
 	var there := _in == _goal and _pan >= 1.0
 	if there and _ending_due:
@@ -797,7 +805,8 @@ func _hand_x() -> float:
 	return size.x - EDGE - RaidBoardCard.SIZE.x * 2 - HAND_GAP
 
 
-func _put(jump: bool) -> void:
+## `may_wait`: a part may hold it back until what brings it about has happened.
+func _put(jump: bool, may_wait: bool = false) -> void:
 	fuse.set_alight(0)
 	marks.strike("")
 	if jump or _frame["did"] != "step" or _frame["phase"] == "done":
@@ -805,9 +814,29 @@ func _put(jump: bool) -> void:
 	var words := {"plan": "START", "run": "STEP", "done": "NEXT", "gain": "SKIP", "gained": "NEXT", "keep": "KEEP NONE", "kept": "NEXT"} # TR
 	_say_go(words.get(_frame["phase"], "START"))
 	go.visible = words.has(_frame["phase"]) and not _frame["phase"] == "done" and _lets_next(phase)  # before the marks: at the end of a raid they call the report, which shows it
+	var before := marks.frame() if not marks.frame().is_empty() and _shown == model else {}
 	for p in _parts:
-		p.shows(marks.frame() if not marks.frame().is_empty() and _shown == model else {}, _frame, jump)
+		p.shows(before, _frame, jump)
 	_shown = model
+	var may: Variant = RaidBoardHands.extra(_frame, "cards")
+	burn.show_cards(model.book, may if may is Array else [], jump)
+	marks.line_waits = 0.0
+	for p in _parts if may_wait else ([] as Array[RaidBoardPart]):
+		var wait := p.waits(before, _frame)
+		marks.line_waits = maxf(marks.line_waits, wait.get("line", 0.0))
+		_lands_in = maxf(_lands_in, wait.get("all", 0.0))
+	if _lands_in <= 0.0:
+		_lay_down(jump)
+
+
+## The frame that was held back is on the board now, if one was.
+func land() -> void:
+	if _lands_in > 0.0:
+		_lands_in = 0.0
+		_lay_down(false)
+
+
+func _lay_down(jump: bool) -> void:
 	marks.show_frame(model, _frame, jump)
 	fuse.show_evidence(int(_frame["evidence"]), int(model.data["evidence"]), model.data["bands"], look.rush_seconds if not jump and not Settings.reduce_motion and (_frame["result"] as Dictionary).get("late", false) else 0.0)
 	_column.show_units(_frame["units"], int(_frame["round"]), 0.0 if jump or Settings.reduce_motion else marks.hits.due())
@@ -848,8 +877,6 @@ func _show_extras(jump: bool) -> void:
 	_extra.position.x = size.x - EDGE - (RaidBoardCard.SIZE.x + HAND_GAP) * _extra.columns + HAND_GAP
 	if (extra_cards[RaidBoardHands.REROUTE] as RaidBoardCard).visible and not jump and _frame["did"] in ["burned", "rerouted"]:
 		_hold(RaidBoardHands.REROUTE)
-	var may: Variant = RaidBoardHands.extra(_frame, "cards")
-	burn.show_cards(model.book, may if may is Array else [], jump)
 	var fast: Variant = RaidBoardHands.extra(_frame, "fast")
 	fuse.set_fast(fast != null and int(fast) > 0)
 
@@ -1079,6 +1106,9 @@ func press(p: Vector2) -> bool:
 		return true
 	var move := hands.move(at)
 	if move.is_empty():
+		if hands.held != "" and at["what"] != "":
+			for part in _parts:
+				part.refused(at)
 		return false
 	var more: Dictionary = {"lift": RaidBoardHands.DRIVE, "instead": RaidBoardHands.YARD, "from": RaidBoardHands.REROUTE}
 	if more.has(move["do"]):
@@ -1107,6 +1137,9 @@ func _gui_input(e: InputEvent) -> void:
 			_drag = Vector2.INF
 		elif _part_pressed():
 			pass
+		elif _lands_in > 0.0:
+			land()
+			marks.finish()
 		elif _scene and (cues.running() or _waits):
 			finish()
 		elif not press(b.position) and marks.hands.held == "":
