@@ -70,7 +70,7 @@ func shown(before: Dictionary, frame: Dictionary, jump: bool) -> void:
 func advance(delta: float) -> void:
 	if view.go != null and view.go.visible:
 		_go_at = Rect2(view.go.position, view.go.size)
-	if _due != &"" and not view.at_event():
+	if _due != &"" and not view.at_event() and (view._in <= 0.0 or view._zoom >= 0):  # the map is at rest, or somebody looks closer
 		view.cues.begin(view.look.list(_due))
 		view.cues.advance(_n(&"STEP_SEEN"))  # the step itself was told down there
 		_due = &""
@@ -192,13 +192,13 @@ static func order(frame: Dictionary) -> Array[int]:
 	return out
 
 
-## The raided sites (their place in `targets`) that the head of a line is NEAR corners or fewer from (`more`: so many further), and how many it is.
+## The raided sites (their place in `targets`) that the head of a line is NEAR_SITE corners or fewer from (`more`: so many further), and how many it is.
 func _near(frame: Dictionary, more: int = 0) -> Dictionary:
 	var out := {}
 	var targets: Array = view.model.data["targets"]
 	for way: Array in frame["routes"]:
 		var left := way.size() - 1
-		if left < 1 or left > int(_n(&"NEAR")) + more:
+		if left < 1 or left > int(_n(&"NEAR_SITE")) + more:
 			continue
 		for i in targets.size():
 			if int(targets[i]["corner"]) == int(way.back()):

@@ -401,7 +401,7 @@ func test_who_came_during_an_event_appears_when_the_camera_is_back() -> void:
 	assert_true(view.at_event(), "they are still down there")
 	assert_eq(float(view.marks.sizes[id]), 0.0)
 	for i in 400:
-		if not view.at_event():
+		if view._in <= 0.0:
 			break
 		_run(view, TICK)
 	assert_false(view.at_event())
