@@ -25,6 +25,12 @@ const WALLS := &"walls"
 const GATES := &"gates"
 const BRIDGES := &"bridges"
 const RIGS := &"rigs"
+## The yellow loop round a combo.
+const LOOP := &"loop"
+## When those that were sent back run off: they do not wait for the name of the combo.
+const RUNS := &"runs"
+## The crowd of a combo runs: its loop and its name go with it.
+const CROWD := &"crowd"
 ## And of the hand: the small rings where what is in hand may go; what hangs at the pointer, with the sign beside a red slash; who stands at a site and
 ## the posts nobody has taken; the print and the spanner of a trap that can be set again. The part draws them in `draws`, posts on &"pieces".
 const SLOTS := &"slots"
@@ -33,10 +39,6 @@ const POSTS := &"posts"
 const AGAIN := &"again"
 ## When those who walk set off: nobody waits for anything else.
 const PACE := &"pace"
-## The yellow loop round a combo.
-const LOOP := &"loop"
-## When those that were sent back run off: they do not wait for the name of the combo.
-const RUNS := &"runs"
 
 var view: RaidBoardView
 
@@ -122,6 +124,11 @@ func looks(_what: String, _frame: Dictionary) -> PackedVector2Array:
 
 ## What the loop of combo `combo` goes round down in the street (city points), when that is not the units that are still there.
 func loop_round(_combo: Dictionary) -> PackedVector2Array:
+	return PackedVector2Array()
+
+
+## The city points a cue means by `look` `what`, for a word the view does not know.
+func points(_what: String) -> PackedVector2Array:
 	return PackedVector2Array()
 
 

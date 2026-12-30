@@ -89,11 +89,7 @@ func sleep() -> void:
 ## The verb of `end` was pressed: camera, photo and Heat line go on from where they stand.
 func take_over(end: RunEndStage) -> void:
 	_end = end
-	var p := end.photo
-	var mid := p.position + p.size * 0.5
-	_wall = Vector4(mid.x, mid.y, p.size.y / look.card_size.y, p.rotation_degrees)
-	p.hide()
-	end.gauge.hide()
+	_wall = end.hand_over()
 	_asleep = false
 	show()
 	_way = CameraPath.new(world().shown()).to(_near, tell.rise)
@@ -331,8 +327,6 @@ func show_at(t: float) -> void:
 	var dies := case.lost and _dying(t - _dies_at) >= 0
 	var lit := (won and front < 1.0) or (dies and _dying(t - _dies_at) % 2 == 0)
 	stage.set_seed(case.site if lit else NOWHERE, lerpf(tell.light_reach.x, tell.light_reach.y, up))
-	if _end != null:
-		_end.word.modulate.a = 1.0 - clampf(t / tell.peel, 0.0, 1.0)
 	if dies:
 		lamps.erase(case.site)
 	var seen := 1.0 - World.falls(pose.wide / _near.wide, world().numbers.screen_out) if up < 1.0 else 1.0
