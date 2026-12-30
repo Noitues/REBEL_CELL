@@ -10604,4 +10604,10 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - **Changed the same evening (designer: no cut anywhere, a fight stands in the room).** The camera stops in the room and stays there; fight, loot and shop lie over that room (`room_behind()`), without motion too. The way out is one
   flight (`out`) for every room; loot and the shop's board stay lying in the room. The sliding doors, `out_won` and, for rooms entered from the street, the Site close-up behind a fight and the Mainframe's painted facade are gone. OURS NOW
   is not written there: its place was that close-up. The dissolve into a fight is left for fights not reached from the street.
+- **The fight room's door is the fight's lock** (group fight's approved board). The camera stops where that door's wall is 825 px wide and its
+  middle lies at (640, 312) of 1280x720, the same in every room. A won fight opens it (`room_won`, 0.85 s): the room turns lime, both leaves
+  slide into the wall, a lit store stands behind; it stays open, in the street too. A lost fight leaves it shut. The kind's sticker is off
+  that door; the corporation's crest is printed on the walls.
+- **A room is dimmed by its page's light.** `route_grade.gdshader` threw the view's modulate away, so no page ever dimmed the street; fixed.
+- **Nothing covers the room we walked into:** no blurred city, dressed still, shop facade or pane of glass behind loot, shop or fight.
 - **Open questions for the designer.** Is the elite's 0.23 s of dark still welcome the thirtieth time in a campaign? It is the same length every time now.

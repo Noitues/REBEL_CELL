@@ -3,6 +3,17 @@
 
 Boards: `c1_door_in`, `c3_mainframe`, `c5_rest_workshop`, `c6_back_to_street`, `d2_next_block` (each `.md` + `.jpg`).
 
+**The door that opens (from group fight's boards).** A fight's camera stands in the room, not in its window: the door's wall is 825 px wide,
+its middle at (640, 312), the room at 0.42 of its light with 30 % of its colour out and a soft pool behind the ring (radius 330 px).
+| Won, seconds | What happens |
+|---|---|
+| 0.17 / 0.34 | the room turns ours in two steps, the pool goes |
+| 0.38 - 0.85 | both leaves slide behind the posts; the store behind is lit |
+| then | it stays open: under the loot, on the way out, in the street |
+
+Lab: `rooms_lab.tscn -- --edge=won`, with `--bare=1` without the fight's page. The ring on the door, its halves and the loot as things in the
+store are not built here (groups fight and runend).
+
 ## The language
 **In = through the window of the room you picked, to its back wall. The back wall is a door; how it opens says where you are.**
 
