@@ -93,9 +93,11 @@ func _houses(model: RaidBoardModel, look: RaidBoardLookData, map: CityBlockMap, 
 
 
 func _mark(blocks: int) -> void:
-	_row = Image.create_empty(blocks, 1, false, Image.FORMAT_R8)
+	var row := PackedByteArray()
+	row.resize(blocks)
 	for i in quarter:
-		_row.set_pixel(i, 0, Color.RED)
+		row[i] = 255
+	_row = Image.create_from_data(blocks, 1, false, Image.FORMAT_R8, row)
 
 
 ## A copy of `city` with houses only in the blocks `list`, every number as it was; great blocks are cut into pieces that leave the streets free.

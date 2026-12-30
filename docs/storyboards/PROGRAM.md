@@ -35,9 +35,11 @@ The orchestrator reviews and approves; nothing is built from an unapproved board
 | doors: into and out of the game, the shared pieces | A1, A2, A4, A5, P1 to P4, H7 | helper doors | approved |
 | answer: the city answers | E1, E2, G1, G3 | helper answer | approved |
 | cityraid: city and raid | F1, F2, F6, F7 | helper cityraid | approved |
-| firstnight: the start of a campaign | A3, A6, B4 | helper firstnight | boarding |
+| firstnight: the start of a campaign | A3, A6, B4 | helper firstnight | A3 approved, building; A6 revised (a real flight); B4 shelved (no hub events in the rules) |
 | end: won and lost | H1, H3, H6 | helper end | approved |
 | stickers | G2 | helper answer | approved |
+| world: one city, never left | all edges | helper world | boarding |
+| fight: the four-wedge fight | C1, D1 | helper fight | boarding |
 
 ## Always within reach (designer, 2026-12-30)
 The designer confirmed "down is in" and added: "Several UI aspects should be always available like the pause menu, like the HQ panel, crew panel, etc. they all provide information necessary for players to understand their power, abilities, and options during raids, netrun combats. Only not available while in the title screen."
@@ -94,3 +96,17 @@ Approved: the camera tips over the same streets and the raided house never leave
 ## Rulings on groups end and stickers (2026-12-30)
 End approved: AT the tower, not down; our own struck boards on its wall; one second of nothing after the boss; the light runs over the city from the tower; the faces of the lost are frames with the lit city in them; after a win their papers snow and OUR sticker closes THEIR case. Checked in the browser rules: there are exactly five tier 3 sites and each has ITS power of the boss from the start of the campaign (known on the map); tier 2 takes none. Who won a site is not kept by the rules: the save records it. The HQ run is a street. H7 after a win: the tower turns ours, no folder.
 G2 approved: our house on the map IS the wheel of `/root`. A sticker comes before an upgrade; neither the raid nor a new run starts while a choice is open.
+
+## The designer's four rulings of 2026-12-30, evening. They go before everything above
+1. **The first corp is Solace.** Their HQ is THE GENOME CORE, the double helix (`plates/solace_hq_*.jpg`). Every board, still and film that shows a corp shows Solace.
+2. **A netrun fight is the four-wedge fight** of the browser build: ONE ring of 12 wedges, ours and theirs in turn, four kinds, three needles (rules: `plates/browser_four_wedge_fight.jpg`; LOOK: `plates/fight_*.jpg`, confirmed; the Godot screen exists on `port-campaign-b`). The two wheels are over; no new work on them. Group "fight" makes its look.
+3. **The bar for polish is the netrun plates** (`plates/`), for the street, the HQ, the city and the raid alike. A film is judged beside its plate.
+4. **No cut anywhere.** From the title to the raid it is one camera in one real city: it flies out of and into real streets and buildings. Nothing fades, wipes, shuts, collapses or fogs over to load something else.
+
+What rule 4 means in practice:
+- One world that is never left: title, city, street, room, fight, HQ and raid are places and heights in it (group "world"). Game screens become layers of drawing and input over it. No `change_scene` that a player can see.
+- What is needed next is built in the background while the player still reads or chooses. If it is not ready, the camera is slower or waits where it is beautiful; it never hides.
+- Every pair of neighbouring shots shares the same building, seen all the way.
+- Haze is weather, never a curtain: at no moment may it cover the picture. Doors shut because somebody shuts them, not to change what is behind; a room is left through its window or its door, by the camera.
+- Allowed over the world: panels, papers, photos, words, and bits falling off something that ends. Behind them the same place goes on.
+- A press that skips jumps to the end of the MOVE; that is the player's own cut.
