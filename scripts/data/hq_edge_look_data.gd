@@ -4,7 +4,7 @@ extends Resource
 ## sequence's first frame; sizes are px on the 1280x720 screen.
 
 ## The pairs that are a place or a size, not a time.
-const PLACES: Array[String] = ["photo", "rider_at", "hero", "hero_at", "hero_wall", "overthrown_at", "verb_at", "report_at", "crew_at", "case_closed_at", "folder_at", "buttons_at"]
+const PLACES: Array[String] = ["photo", "rider_at", "hero", "hero_at", "hero_wall", "overthrown_at", "verb_at", "report_at", "crew_at", "case_closed_at", "folder_at", "buttons_at", "room_wall", "room_door"]
 
 @export_group("H1: to their HQ, the first time")
 @export var line_types := Vector2(0.0, 0.5)
@@ -41,11 +41,22 @@ const PLACES: Array[String] = ["photo", "rider_at", "hero", "hero_at", "hero_wal
 @export var again_slap: float = 1.1
 @export var again_end: float = 1.6
 
+@export_group("H1: from the gate to the first rooms")
+## How long the way back along the street is, past every room between them and the gate.
+@export var in_seconds: float = 1.2
+## At which share of it we are highest, and how high (metres): over every house on the way.
+@export var in_over: float = 0.45
+@export var in_high: float = 100.0
+## The photos by the gate are gone when they are so much smaller.
+@export var in_least: float = 0.3
+
 @export_group("H3: won")
 @export var hero_out := Vector2(0.1, 0.65)
 ## The papers and cards before the ring fall as bits; then the ring breaks along the door's middle and the leaves run apart.
 @export var fight_falls := Vector2(0.4, 1.15)
 @export var leaves := Vector2(0.85, 1.4)
+## Out through the open door; it ends where the way down begins.
+@export var way_through: float = 1.15
 ## From the Core's head down to the street, behind the dark.
 @export var way_down := Vector2(1.65, 3.6)
 @export var lengths_out: float = 1.7
@@ -91,6 +102,13 @@ const PLACES: Array[String] = ["photo", "rider_at", "hero", "hero_at", "hero_wal
 @export var dust_seconds: float = 0.3
 
 @export_group("Sizes")
+## The room of the last fight: how far its door is (metres); its back wall and the ring on it (px, as a fight shows them), and how far the ring stands over
+## the picture's middle (px); the door's width, and how high it goes over the ring's middle (metres, twice).
+@export var room_before: float = 12.0
+@export var room_wall := Vector2(825, 802)
+@export var ring_px: float = 600.0
+@export var ring_up: float = 50.0
+@export var room_door := Vector2(7.2, 8.0)
 ## Half the width of the cross over a dead length, against the Core's width; the winner's photo hangs in the street at this height (metres).
 @export var length_wide: float = 0.5
 @export var hero_up: float = 420.0

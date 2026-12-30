@@ -5,7 +5,7 @@ Made from `tools/transition_lab/all_transitions.json` by `tools/transition_lab/a
 
 **Film one:** `bash tools/cloud/render.sh <out.avi> 12 res://tools/transition_lab/all_transitions.tscn -- --play <id> --quit [--version "<version>"]`; on the designer's computer the same scene and arguments behind `python tools/run_windowed.py --log <file> --`.
 
-In the game 26, lab only 57, missing 22. "In the game": the game plays it today. "Lab only": built, not joined to the game. "Missing": not built on this branch; where it can be played all the same, it shows what stands there today.
+In the game 26, lab only 59, missing 20. "In the game": the game plays it today. "Lab only": built, not joined to the game. "Missing": not built on this branch; where it can be played all the same, it shows what stands there today.
 
 ## Title and doors
 | Id | What | State | Versions | Note |
@@ -64,11 +64,11 @@ In the game 26, lab only 57, missing 22. "In the game": the game plays it today.
 | E1l | Back to the city: somebody lost | lab only | now |  |
 | E1r | Back to the city: the run draws a raid | lab only | now |  |
 | E1n | Back to the city: a visit, nothing changed | lab only | now |  |
-| G1 | A level is given | missing | nothing to play | built on claude/helper-answer, not joined yet; the chevrons on the photo are in E1 |
+| G1 | A level is given | lab only | one level, two people, closed without choosing |  |
 | G2 | A sticker for /root | lab only | sticker, then an upgrade, closed without choosing |  |
 | G2u | An upgrade is chosen | lab only | now |  |
-| G3 | New ground opens | lab only | now |  |
-| G3h | Their HQ opens | missing | nothing to play | no lab run opens it yet |
+| G3 | New ground opens | lab only | tier 2, no new tier |  |
+| G3h | Their HQ opens | lab only | now |  |
 
 ## City and raid
 | Id | What | State | Versions | Note |
@@ -169,8 +169,6 @@ In the game 26, lab only 57, missing 22. "In the game": the game plays it today.
 - **A6 Title to practice and back**: built on claude/helper-firstnight, not joined yet
 - **B4 Hub event and back**: dropped: the rules have no hub events
 - **C7 Street to the grid view and back**: in the game (key Z in the street), but no lab plays it alone
-- **G1 A level is given**: built on claude/helper-answer, not joined yet; the chevrons on the photo are in E1
-- **G3h Their HQ opens**: no lab run opens it yet
 - **F8 Raid in the middle of a run**: dropped with the old rules
 - **H4 Our HQ falls: the lock closes**: the old lock is in the game; the end of the new raid is under raid endings (R10)
 - **K3 STAMPEDE**: its own beats are not built here yet: plays the plain version (built on claude/helper-raid-walls)

@@ -63,7 +63,7 @@ Each once a campaign: no shorter version. With the news before it 4.55 s and at 
 3. At 4.9 s: where does the game end? At the tower.
 
 ## 9. As built
-`tools/transition_lab/answer_lab.tscn -- --run=tier2` and `--run=hq`: the whole way from the run's last picture, with G3 at its end. `Opening` says how far each thing is at a second, `OpeningLook` holds every number, `AnswerView` shows it. The sheet's pictures are still the drawn ones.
+`tools/transition_lab/answer_lab.tscn -- --run=tier2` and `--run=hq`: the whole way from the run's last picture, with G3 at its end. `Opening` says how far each thing is at a second, `OpeningLookData` (`content/config/opening_look.tres`) every number, `AnswerView` shows it. The sheet's pictures are still the drawn ones.
 
 **Tier 2, 2.8 s:** as the board has it. TIER 2 OPEN stands a second longer than the news and goes by itself; the city can be used already.
 

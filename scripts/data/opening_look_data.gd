@@ -1,7 +1,9 @@
-class_name OpeningLook
+class_name OpeningLookData
 extends Resource
 ## Look of what opens (docs/storyboards/transitions/G3_new_tier.md): a new tier, and their HQ. Seconds from the start of the news, as
 ## (from, to); px of a 1280 x 720 screen; metres of the city.
+
+const CONFIG_PATH := "res://content/config/opening_look.tres"
 
 @export_group("A new tier")
 ## The camera steps back to the new REST; the shut ground wakes from our border; the lamps begin, each `apart` after the one before.
@@ -54,3 +56,22 @@ extends Resource
 @export var knock := 3.0
 @export var word_at := Vector2(0, -90)
 @export var hq_word_at := Vector2(0, 165)
+
+
+static func shipped() -> OpeningLookData:
+	return load(CONFIG_PATH) as OpeningLookData
+
+
+## What is wrong with it, by name; empty: nothing.
+func validate() -> PackedStringArray:
+	var bad := PackedStringArray()
+	for beat: StringName in [&"back", &"wakes", &"hq_back", &"hq_wakes", &"lean", &"down", &"gate", &"home"]:
+		var span: Vector2 = get(beat)
+		if span.x < 0.0 or span.y <= span.x:
+			bad.append("%s: does not end after it begins" % beat)
+	if lean.y > down.x or down.y > home.x:
+		bad.append("lean, down, home: a move begins before the one before it ends")
+	for k: StringName in [&"lamp", &"flare", &"slap", &"clears", &"lean_lens", &"gate_lens"]:
+		if float(get(k)) <= 0.0:
+			bad.append("%s: not above 0" % k)
+	return bad

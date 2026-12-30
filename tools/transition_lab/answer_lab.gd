@@ -25,11 +25,11 @@ func _ready() -> void:
 		args[kv[0]] = kv[1] if kv.size() > 1 else ""
 	CityMeshes.of_session().open(CityLabCampaign.CITY, RaidBoardView.LOOK)  # the raid's way is found on it
 	await get_tree().process_frame
-	var case := AnswerCases.of(args.get("run", "won"))
+	var case := AnswerCases.named(args.get("run", "won"))
 	add_child(view)
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	await get_tree().process_frame
-	view.open_case(case)
+	case.open_in(view)
 	if case.site != CityViewModel.NOWHERE:
 		view.world().prepare_street(case.site, STREET_SEED)
 		while not view.world().has_street(case.site):

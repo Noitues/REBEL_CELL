@@ -6,7 +6,7 @@ Every run so far went DOWN into a street. This one goes AT something: the slant 
 
 ## 2. From and to
 - **From:** city view, their HQ picked, somebody sent, JACK IN (board G3 opened it).
-- **To:** the gate at the helix's foot. The run starts in this same street, so nothing has to be loaded or cut. The flight on into its first floor belongs to "world" and "rooms" and starts at `HqPose.gate()`.
+- **To:** the gate at the helix's foot. The run starts in this same street, so nothing has to be loaded or cut. The way on to its first rooms is `HqApproach.go_in`.
 - **Carries across:** the Core. It is in every frame. `person` rides in the lower left corner.
 
 ## 3. Today
@@ -30,6 +30,9 @@ No way in at all. A page fades in with the corporation's compound seen from abov
 | 2 | 0.80-1.10 | the empty frames of all who fell here hang left of the gate, with their names |
 | 3 | 1.10-1.60 | the new photo slaps on at the right |
 
+**ON TO THE FIRST ROOMS (1.2 s, `HqApproach.go_in`)**
+The run goes along this street towards the Core, so its first rooms are at the far end. From the gate we draw back and up over the roofs, past every room that still lies between us and them, and come down before the first ones, on `World.first_pose()`, where a run begins. The empty frames stay at the gate and get smaller with it; our photo goes back to its corner. The rooms are then "rooms"' (`WorldRoom`).
+
 If the street is not built yet, it waits at 35 % of the way in, high over the city (`HqEdge.waits_at`). A press builds what is left and goes to the end.
 
 **From the locked jack-in:** its command line (one line, no window), its REVEAL, MARK and ZOOM. **Not:** terminal window, rain of digits, collapse, and the fall straight down. So the dive stays its own.
@@ -42,7 +45,7 @@ Once long; perhaps one to three tries more. No power out yet: 5.6 s. A press end
 ## 6. Build list
 **LIGHT AND WORLD**
 - MUST 1. `GenomeCore` with our additions: alarm red a length (`set_alarm`), a gate in the plinth (`set_gate`).
-- MUST 2. The street that runs at it, as the prepared street of site 12.
+- MUST 2. The street that runs at it, as the prepared street of their HQ.
 
 **CAMERA AND TIMING**
 - MUST 3. `HqPose`: an eye that never leaves the Core and never goes through a house (tested).

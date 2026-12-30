@@ -50,7 +50,7 @@ func _ready() -> void:
 	hand.word = "ROOT"
 	add_child(hand)
 	await get_tree().process_frame
-	view.open_case(AnswerCases.of("all"))
+	AnswerCases.named("all").open_in(view)
 	view.play()
 	view.end_news()
 	await get_tree().process_frame

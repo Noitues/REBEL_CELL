@@ -1,7 +1,9 @@
 class_name AnswerNews
 extends Control
-## Lab: the marks only the city's answers have, over the city view's own: a choice that waits (at a photo, at our HQ), a level's number.
+## The marks only the city's answers have, over the city view's own: a choice that waits (at a photo, at our HQ), a level's number.
 
+## The size of a level's number on its coin.
+const LEVEL_PX := 18
 const WAITS := 13.0
 const LENGTH_SIGN := 13.0
 ## So much larger when the pointer is on it, and where its word stands from our house, and from a photo's place.
@@ -39,7 +41,7 @@ func _draw() -> void:
 	for l: Array in state.get("lengths", []):  # [its number from the foot, how far up (metres), px beside it, still theirs]
 		var by := stage.pixel(stage.at(CityViewModel.THEIRS), l[1]) + (l[2] as Vector2)
 		CityPowerSign.paint(self, int(l[0]), by, LENGTH_SIGN)
-		CityViewSigns.words(self, CityLabCampaign.POWERS[int(l[0])], by + Vector2(24, 9), 26, Palette.TEXT_HI if l[3] else Palette.TEXT_MID)
+		CityViewSigns.words(self, Opening.POWERS[int(l[0])], by + Vector2(24, 9), 26, Palette.TEXT_HI if l[3] else Palette.TEXT_MID)
 	if hot != CityViewModel.NOWHERE:
 		CityViewSigns.words(self, "CHOOSE", stage.pixel(stage.at(hot)) + (CHOOSE_AT if hot == CityViewModel.HOME else CHOOSE_BY_PHOTO), 22, Palette.CELL_ACID)
 	for l: Array in state.get("levels", []):  # [site, px beside it, the new level]
@@ -47,7 +49,7 @@ func _draw() -> void:
 			continue
 		var at := stage.pixel(stage.at(int(l[0]))) + (l[1] as Vector2)
 		draw_circle(at, WAITS, Color(Palette.VINYL_EXTRUDE, number), true, -1.0, true)
-		draw_string(Palette.display(), at + Vector2(-13, 7), str(l[2]), HORIZONTAL_ALIGNMENT_CENTER, 26, 18, Color(Palette.CELL_ACID, number))
+		draw_string(Palette.display(), at + Vector2(-13, 7), str(l[2]), HORIZONTAL_ALIGNMENT_CENTER, 26, LEVEL_PX, Color(Palette.CELL_ACID, number))
 
 
 ## Something is to be chosen here: two chevrons in our lime, the same sign wherever it stands.

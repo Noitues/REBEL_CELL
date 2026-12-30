@@ -5,4 +5,14 @@
 [resource]
 script = ExtResource("1")
 lists = Dictionary[StringName, Array]({})
-numbers = Dictionary[StringName, float]({})
+numbers = Dictionary[StringName, float]({
+&"WIPE_GRIP": 0.15,
+&"WIPE_OVER": 0.55,
+&"WIPE_HIGH": 0.85,
+&"WIPE_FAR": 1.5,
+&"WIPE_SLIDE": 0.6,
+&"WIPE_SLIDES": 0.35,
+&"WIPE_NEXT": 0.1,
+&"WIPE_TRAIL": 0.3,
+&"WIPE_TRAIL_WIDE": 0.12
+})

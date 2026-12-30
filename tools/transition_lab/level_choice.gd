@@ -147,6 +147,15 @@ func _slap_seconds() -> float:
 	return _tick() + _look.blink + _look.read
 
 
+## They slide off while the talent and its small ones fly, the last one just before the new page.
+func _fall(t: float) -> void:
+	for i in _falling.size():
+		var from := i * _look.slide_apart
+		var f := clampf((t - from) / (_tick() - from), 0.0, 1.0)
+		_falling[i].position.y = _fall_from[i] + look.fall_far * f * f * f
+		_falling[i].visible = f < 1.0
+
+
 ## When number `i` of the taken ones hits (0: nothing yet, 1: the large one).
 func _hit(i: int) -> float:
 	return 0.0 if i == 0 else _look.throw if i == 1 else _look.throw + _look.small_at + (i - 2) * _look.small_apart
@@ -158,7 +167,7 @@ func _tick() -> float:
 
 func _slap(t: float) -> void:
 	var hit := t - _look.throw
-	_fall(hit)
+	_fall(t)
 	var p := _page()
 	p.position = Vector2(0, look.knock if hit >= 0.0 and hit < look.stop else 0.0)
 	var down := clampf(t / _look.throw, 0.0, 1.0)

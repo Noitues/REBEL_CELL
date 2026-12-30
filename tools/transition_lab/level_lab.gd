@@ -34,8 +34,8 @@ func _ready() -> void:
 	view.process_mode = PROCESS_MODE_PAUSABLE
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_queue.assign([&"flint", &"drift"] if edge == "G1_two" else [&"flint"])
-	panels = PanelLayer.mount(self, func() -> StringName: return &"city")
-	panels.facts_of = _facts
+	WorldPanels.facts(view, _facts)
+	panels = WorldPanels.layer()
 	choice = LevelChoice.mount(panels)
 	choice.apply = _apply
 	choice.photo_at = func(who: StringName) -> Vector4: return view.photo_place(String(who).to_upper())
@@ -52,7 +52,7 @@ func _ready() -> void:
 	hand.word = "LEVEL"
 	add_child(hand)
 	await get_tree().process_frame
-	view.open_case(_case())
+	_case().open_in(view)
 	view.play()
 	view.end_news()
 	if edge == "G1_two":
@@ -83,10 +83,9 @@ func _ready() -> void:
 
 ## FLINT has just taken COIL STATION; nothing else waits.
 func _case() -> AnswerCases:
-	var c := AnswerCases.of("all")
+	var c := AnswerCases.named("all")
 	c.after.crew.pop_back()  # no recruit, and no choice at our HQ: one thing at a time
-	c.now.crew.pop_back()
-	c.now.choices = 0
+	c.after.choices = 0
 	for m: CityViewModel in [c.before, c.after]:
 		for p: Dictionary in m.crew:
 			p["cls"] = JOBS[p["sign"]]

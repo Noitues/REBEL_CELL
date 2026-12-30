@@ -83,6 +83,10 @@ func test_a_lost_fight_ends_in_its_hall_then_before_its_house() -> void:
 	var id := _enter(RC.InfilNodeType.ROUTER)
 	await get_tree().process_frame
 	var hall: WorldRoom = (_scene.street_alive() as WorldRouteView).room_now()
+	var behind: StreetRouteView = _scene.street_alive()
+	behind.passage_power(0.8)  # as the way in leaves it where it is played
+	behind.passage_pool(1.0)
+	assert_almost_eq(behind.passage_power_now(), 0.8, 0.001)
 	_scene._demo_combat_end("lose")
 	await BoundedWait.until(get_tree(), func() -> bool: return _scene.run_end != null, 8.0)
 	var stage: RunEndStage = _scene.run_end
@@ -105,6 +109,8 @@ func test_a_lost_fight_ends_in_its_hall_then_before_its_house() -> void:
 	assert_almost_eq(stage.clock(), RunEndLookData.shipped().length(&"down_room"), 0.001)
 	var front := world.shown()
 	assert_gt(front.wide, hall.ring_pose(_scene.size.x / _scene.size.y).wide * 2.0, "out before the house")
+	var view := _scene.street_view as WorldRouteView
+	assert_eq([view.passage_power_now(), view.passage_pool_now(), view.modulate], [0.0, 0.0, Palette.NO_TINT], "nothing of the fight's dark lies over the street")
 	stage.seek(stage.clock() - 0.001)
 	stage.complete_motion()
 	assert_true(world.shown().same_as(front), "played or skipped: one end")

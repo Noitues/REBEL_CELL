@@ -1,12 +1,14 @@
 class_name Opening
 extends RefCounted
-## Lab: the moment something new can be done (G3), as a function of the seconds since its news began: a tier opens, or their HQ. It says how
+## The moment something new can be done (G3), as a function of the seconds since its news began: a tier opens, or their HQ. It says how
 ## far each thing is; `AnswerView` shows it.
 
 const TIER_WORD := "TIER %d OPEN"
 const HQ_WORD := "THE WAY IN"
+## What their HQ's five powers are called, from the foot up.
+const POWERS: Array[String] = ["FEED", "SHORT", "MORE", "SHIELD", "DEEP"]
 
-var look := OpeningLook.new()
+var look := OpeningLookData.shipped()
 var hq := false
 ## The new places, the nearest to our HQ first; their HQ is not one of them.
 var places: Array[int] = []

@@ -45,11 +45,19 @@ func framed(eye: Vector3, on: Vector2) -> WorldPose:
 
 
 ## Opens the city under `screen` at the title's stand. `model`: the campaign that is saved (null: none yet).
-func open(screen: Control, model: CityViewModel = null) -> void:
+## `stay`: the camera is on its way here (`RunBridge`) and stands where it is.
+func open(screen: Control, model: CityViewModel = null, stay: bool = false) -> void:
 	world = World.of_session()
 	world.lend(screen)
+	var now := world.shown() if stay else title  # opening it moves the camera
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(look.places))
 	world.open(look.city, load(look.districts) as Texture2D, d["from"], d["to"], screen.size)
+	take(model)
+	show_from(now)
+
+
+## The ground of `model` from now on (null: nobody's yet but our HQ's), and the stand of the city view that belongs to it.
+func take(model: CityViewModel) -> void:
 	_model = model
 	if _model == null:
 		_model = CityViewModel.new()
@@ -61,7 +69,7 @@ func open(screen: Control, model: CityViewModel = null) -> void:
 	world.set_spots([])
 	var r := world.rest(_model)
 	rest = WorldPose.new(Vector3(r.x, 0, r.y) * world.look.metre, world.look.yaw_deg, world.look.pitch_deg, r.z * world.look.metre, 0.0)
-	show_from(title)
+	_lit = -1.0
 
 
 ## The camera stands at `pose`, and the city has the light that belongs to it.
@@ -118,3 +126,18 @@ func to_rest() -> CameraPath:
 ## Home again, from wherever the camera is.
 func to_title() -> CameraPath:
 	return CameraPath.new(world.shown()).to(title, look.from_rest if world.shown().pitch > look.out_from else look.from_core)
+
+
+## Down to `goal` in the street of the run at `site`: past the city view, high over the street for a moment, and there.
+func to_run(site: int, goal: WorldPose) -> CameraPath:
+	return CameraPath.new(world.shown()).to(_high(site, goal), look.run_fall, &"fall").to(goal, look.run_land, &"land")
+
+
+## Up out of the street of `site` and home.
+func from_run(site: int) -> CameraPath:
+	return CameraPath.new(world.shown()).to(_high(site, world.shown()), look.run_up, &"fall").to(title, look.run_home, &"land")
+
+
+func _high(site: int, turned: CityPose) -> WorldPose:
+	var at := world.at(site) * world.look.metre
+	return WorldPose.new(Vector3(at.x, 0.0, at.y), turned.yaw, look.run_pitch, look.run_wide * world.look.metre, look.lens)

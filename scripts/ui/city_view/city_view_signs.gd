@@ -28,6 +28,8 @@ var posts: Dictionary = {}
 var why := PackedVector2Array()
 ## A photo is in the air.
 var held := false
+## Places that can be taken but are not shown yet (the first night lights them one after another).
+var veiled: Array[int] = []
 ## HQ health as shown: a tenth that was bought is still in the air.
 var health := 10
 
@@ -137,6 +139,8 @@ func settle_gives() -> void:
 ## Name and tier of a place that can be taken.
 ## How far place `id`, which can be taken, has come up (`CityView.raise_lamps`).
 func _here(id: int) -> float:
+	if id in veiled:
+		return 0.0
 	return moves.at("come%d" % id, 1.0)
 
 
@@ -152,6 +156,8 @@ func _label(id: int, c: Vector2) -> void:
 
 ## A disc with the place's sign.
 func _coin(id: int, at: Vector2, r: float, fill: Color) -> void:
+	if r < 2.0:  # it only begins to come up: its sign has no area yet
+		return
 	draw_circle(at + Vector2(0, 3), r + INKED + 1.0, Palette.VINYL_EXTRUDE, true, -1.0, true)
 	draw_circle(at, r + INKED, Palette.STICKER_DIE_CUT, true, -1.0, true)
 	draw_circle(at, r, fill, true, -1.0, true)
@@ -215,6 +221,8 @@ func _home(at: Vector2) -> void:
 
 ## The light a place stands in, from above: two hard bands.
 func _beam(at: Vector2, strength: float) -> void:
+	if strength <= 0.0 or not get_viewport_rect().grow(look.lamp_reach).has_point(at):  # so far off that a polygon cannot be told from a line
+		return
 	for q: Vector3 in [Vector3(40, 22, 0.2), Vector3(24, 12, 0.24)]:
 		var c := Color(Palette.STICKER_SAFE.lightened(0.45), q.z * strength)
 		draw_polygon(PackedVector2Array([at + Vector2(-q.x, 0), at + Vector2(-q.y, -190), at + Vector2(q.y, -190), at + Vector2(q.x, 0)]), PackedColorArray([c, Color(c, 0.0), Color(c, 0.0), c]))

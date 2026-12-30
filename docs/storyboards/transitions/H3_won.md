@@ -1,6 +1,8 @@
 # H3: WON, 15 s, once
 Sheet: `H3_won.jpg` (frames of the film). **As built, 2026-12-30:** in the one `World`, at the one `GenomeCore`, the four-wedge fight, no cut.
 
+**The room of the last fight** (`HqLastRoom`, a stand-in): four walls and a door, the ring on it at the place and size of every fight. The room turns ours, the door parts, and we go out through it into the night, level with the head of the Core. The fight's own lock (`RoomLock` in a `WorldRoom`) takes its place: it needs a hall that stands at `HqPose.last()` and has no store behind its door.
+
 ## 1. Idea
 What we did to one house twenty times now happens to the helix, and then to the city. At the end the player sees the whole city in our light, who did it, and who is not here any more: where a face is gone, the lit city shines through the frame.
 
