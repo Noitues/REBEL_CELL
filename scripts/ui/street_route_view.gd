@@ -450,7 +450,8 @@ func press_escape() -> int:
 ## `stand` with a `ring`: the camera stands where a fight needs it (`RoomPath.before_ring`). A way out starts where the way in ended.
 func passage_begin(room: String, way_in: bool, stand: Dictionary = {}) -> void:
 	passage_active = true
-	modulate = Palette.NO_TINT
+	if way_in:
+		modulate = Palette.NO_TINT
 	_pass_room = room
 	_pass_in = way_in
 	rig.keep_clear(room)
