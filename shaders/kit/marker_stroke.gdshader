@@ -78,9 +78,11 @@ float tail_at(float along_px) {
 }
 
 varying vec2 local_px;
+varying float shown; // what its parents leave of it (modulate): a page that fades takes its pencil along
 
 void vertex() {
 	local_px = VERTEX;
+	shown = COLOR.a;
 }
 
 float hsh(vec2 p) {
@@ -162,7 +164,7 @@ void fragment() {
 		vec4 t = texture(TEXTURE, UV);
 		float edge = reveal * 1.08 - 0.04 + (vnoise(vec2(UV.y * 40.0, seed)) - 0.5) * 0.04;
 		float a = t.a * (1.0 - smoothstep(edge - 0.01, edge, UV.x));
-		COLOR = vec4(t.rgb, a);
+		COLOR = vec4(t.rgb, a * shown);
 	} else if (mode == 2) {
 		float a = COLOR.a;
 		float tooth = smoothstep(0.06, 0.16, grain);
@@ -197,7 +199,7 @@ void fragment() {
 			hs.w = min(hs.w + dropout_shadow_extra, dropout_shadow_max);
 			a = mix(a, a * dropout_alpha, bite_at(hs, across, grain));
 			a *= 1.0 - tail_fade * tail_at(along_px);
-			COLOR = vec4(ink.rgb, a);
+			COLOR = vec4(ink.rgb, a * shown);
 		} else {
 			// bristles: bands across the stroke, each with its own dropouts along it
 			float nb = 9.0;
@@ -239,7 +241,7 @@ void fragment() {
 			// the sheen: a line about 1 px wide at 35 % white along the lit side
 			float sh = exp(-pow((across + 0.42) / max(0.5 / max(width_px * 0.5, 1.0), 0.04), 2.0)) * sheen * (0.8 + 0.4 * mid);
 			c += vec3(1.0, 0.98, 0.95) * (sh + glint_band(local_px) * (0.25 + 0.5 * grain));
-			COLOR = vec4(min(c, vec3(1.25)), a * alpha_max);
+			COLOR = vec4(min(c, vec3(1.25)), a * alpha_max * shown);
 		}
 	}
 }

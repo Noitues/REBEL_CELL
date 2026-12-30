@@ -10,6 +10,7 @@ var _scene: Control = null
 
 
 func before_each() -> void:
+	RunWorld.refused = true  # this suite is about the old street, which stays for a run the World cannot hold
 	Motion.force_live = false
 	AudioDirector.muted = true
 	RunManager.save_slot = "gut_rooms"
@@ -29,6 +30,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	RunWorld.refused = false
 	Motion.force_live = false
 	CityBakeCache.shutdown()
 	AudioDirector.muted = false
@@ -158,6 +160,7 @@ func test_an_open_pause_menu_holds_the_way_out() -> void:
 			get_viewport().push_input(esc)
 			break
 	assert_not_null(_scene._settings_panel, "the menu opens")
+	assert_same(WorldPanels.place().node, _scene.passage, "over the flight")
 	_play(1.0)
 	assert_almost_eq(_scene.passage.elapsed(), at, 0.0001, "the camera stands")
 	_scene.open_settings()

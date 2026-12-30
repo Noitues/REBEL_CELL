@@ -43,6 +43,8 @@ func test_a_roadblock_rewrites_only_where_the_way_changed() -> void:
 	var end: PackedVector2Array = _marks_of(view)["route0"].strokes()[-1]
 	view.show_frame(2)
 	assert_true(view.marks.route.moving())
+	assert_false(_marks_of(view).has("route0_new"), "the roadblock slaps down first")
+	view.marks._process(view.look.number(&"LINE_AFTER"))
 	assert_true(_marks_of(view).has("route0_old") and _marks_of(view).has("route0_new"))
 	assert_eq(_marks_of(view)["route0_new"].progress, 0.0, "first the cloth")
 	assert_eq(_marks_of(view)["route0"].strokes()[-1], end, "its point stays where it was")

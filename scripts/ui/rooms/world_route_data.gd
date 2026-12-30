@@ -7,6 +7,8 @@ extends StreetRouteData
 const LINK_POINTS := 12
 
 var site := 0
+## Which of the streets that share the place.
+var stretch := 0
 var _street: WorldStreet = null
 var _world: World = null
 var _aspect := 16.0 / 9.0
@@ -15,13 +17,14 @@ var _free := Rect2(0, 0, 1, 1)
 
 
 ## The route of `graph` (`NetrunArtExport.run_graph_json`) there.
-static func of_graph(world: World, p_site: int, graph: Dictionary, corp: String) -> WorldRouteData:
+static func of_graph(world: World, p_site: int, graph: Dictionary, corp: String, p_stretch: int = 0) -> WorldRouteData:
 	var d := WorldRouteData.new()
 	d.run_graph = JSON.parse_string(JSON.stringify(graph))
 	d.site = p_site
+	d.stretch = p_stretch
 	d.corp_id = corp
 	d._world = world
-	d._street = world.street if world.street != null and world.street.site == p_site else null
+	d._street = world.street if world.street != null and world.street.site == p_site and world.street.stretch == p_stretch else null
 	if d._street == null:
 		d.error = "no street at site %d" % p_site
 		return d

@@ -68,6 +68,28 @@ static func crown() -> HqPose:
 	return seen(Vector3(-3080, 600, -480), _core(640), 64.0)
 
 
+## In the room of the last fight, whose door stands between it and `crown`; level, as a fight is looked at.
+static func last(before: float) -> HqPose:
+	var out := crown()
+	var ahead := Vector3(out.way.x, 0, out.way.z).normalized()
+	return HqPose.new(out.eye - ahead * before * 2.0, ahead, 64.0, before * 5.0)
+
+
+## Over the roofs between the gate and `first`, where the run begins; it still looks back at the gate.
+static func back(first: HqPose, high: float) -> HqPose:
+	var at := gate().eye.lerp(first.eye, 0.4)
+	return seen(Vector3(at.x, high, at.z), _core(60), 72.0, NEAR)
+
+
+## The World's own stand `pose` (with a lens) as one of these.
+static func of(pose: WorldPose, metre := 0.1) -> HqPose:
+	var yaw := deg_to_rad(pose.yaw)
+	var down := deg_to_rad(pose.pitch)
+	var ahead := Vector3(cos(yaw) * cos(down), -sin(down), -sin(yaw) * cos(down))
+	var far_off := pose.wide / (2.0 * tan(deg_to_rad(pose.lens) * 0.5)) / metre
+	return HqPose.new(pose.target / metre - ahead * far_off, ahead, pose.lens, far_off)
+
+
 ## The whole city with a horizon, the Core in it.
 static func far() -> HqPose:
 	return seen(Vector3(1000, 1250, 2600), Vector3(-2500, 60, -950), 55.0, FAR)
@@ -106,6 +128,11 @@ static func _bearing(p: Vector3) -> Vector2:
 func _off() -> Vector2:
 	var to := _bearing(eye)
 	return Vector2(wrapf(atan2(way.z, way.x) - to.x, -PI, PI), asin(way.y) - to.y)
+
+
+## How straight it looks at the Core, seen from above: 1 at it, 0 past it.
+func at_core() -> float:
+	return cos(_off().x)
 
 
 static func _core(high: float) -> Vector3:

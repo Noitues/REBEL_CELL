@@ -6,6 +6,8 @@ extends Control
 
 ## What has a light of its own.
 const LIT := ["FOAM", "FIRE", "JAM", "ORDERS", "DARK"]
+## The combo whose trap strikes on a step and is not used up.
+const BACK := "BOOMERANG"
 ## Light on the street, as steep as the camera sees it.
 const FLAT := 0.8
 ## Knocks of the camera in one hit.
@@ -47,6 +49,7 @@ var ram_after := 0.0
 var _glow: GradientTexture2D
 var _list: Array[Dictionary] = []  # {kind, at: city metres, corner (-1 = none), t: seconds since it struck, less than 0 before}
 var _flares: Array[Dictionary] = []  # the fire takes a group: {at: city metres, t: as above, share: how hard}
+var _knocks: Array[Dictionary] = []  # {t: seconds since, way, share}
 var _reached: Dictionary = {}  # unit id -> seconds since it was caught, less than 0 before
 
 
@@ -75,6 +78,8 @@ static func between(before: Dictionary, now: Dictionary) -> Array[Dictionary]:
 		var gone: bool = not cools.has(n) and now["did"] == "trap_sprung"
 		if gone or (int(t["cool"]) == 0 and int(cools.get(n, 0)) > 0):
 			out.append({"kind": t["kind"], "corner": n, "street": -1, "us": _caught(before, now, t["kind"])})
+		elif (now["combos"] as Array).any(func(c: Dictionary) -> bool: return c["word"] == BACK and int(c["corner"]) == n):  # they ran into it, and it stays
+			out.append({"kind": t["kind"], "corner": n, "street": -1, "us": _caught(before, now, t["kind"]), "ran_in": true})
 	var box := RaidBoardMarks.fresh_box(before, now)
 	if box >= 0:
 		out.append({"kind": "BOX", "corner": -1, "street": box, "us": []})
@@ -109,10 +114,10 @@ func strike(p_model: RaidBoardModel, before: Dictionary, now: Dictionary, walk: 
 	for q in between(before, now):
 		var box: bool = q["kind"] == "BOX"
 		var at: Vector2 = model.corners[int(q["corner"])] if int(q["corner"]) >= 0 else (RaidBoardDrops.spot(model, int(q["street"]), stage.look.number(&"DROP_IN")) if box else model.middle(int(q["street"]))[0])
-		_list.append({"kind": q["kind"], "at": at, "corner": q["corner"], "t": -look.drop_seconds if box else (-ram_after if q["kind"] == "WALL" else (-stage.props.jam.contact() if q["kind"] == "JAM" else 0.0))})
+		_list.append({"kind": q["kind"], "at": at, "corner": q["corner"], "t": -look.drop_seconds if box else (-ram_after if q["kind"] == "WALL" else (-walk if q.has("ran_in") else (-stage.props.jam.contact() if q["kind"] == "JAM" else 0.0)))})
 		if q["kind"] in ["WALL", "BOX"]:
 			stage.quiet(at, look.effect_radius * 1.6)
-		if q["kind"] == "FOAM":
+		if q["kind"] == "FOAM" and not q.has("ran_in"):
 			stage.props.debris.throw(Vector3(at.x, 0, at.y) * look.metre, FOAM_FLUNG, "FOAM")
 		var lit := {}
 		var stands := {}
@@ -151,8 +156,14 @@ func meet(id: int, wait: float, at: Vector2) -> void:
 			q["at"] = at
 
 
+## Something else than a trap knocks the camera now: `way` it goes first (1 long), `share` of a trap's knock.
+func knock(way: Vector2, share: float) -> void:
+	_knocks.append({"t": 0.0, "way": way, "share": share})
+
+
 func clear() -> void:
 	_list.clear()
+	_knocks.clear()
 	_flares.clear()
 	_reached.clear()
 	stage.figures.knocks.clear()
@@ -190,7 +201,7 @@ func white(id: int) -> bool:
 func advance(delta: float) -> void:
 	for id: int in _reached:
 		_reached[id] += delta
-	if _list.is_empty() and _flares.is_empty():
+	if _list.is_empty() and _flares.is_empty() and _knocks.is_empty():
 		return
 	kick = Vector2.ZERO
 	for q in _flares:
@@ -210,6 +221,10 @@ func advance(delta: float) -> void:
 		if share >= 0.0 and share < 1.0:
 			kick += Vector2(0.45, -1.0) * _swing(share) * float(q["share"])
 	_flares = _flares.filter(func(q: Dictionary) -> bool: return float(q["t"]) < look.hit_seconds)
+	for q in _knocks:
+		q["t"] += delta
+		kick += (q["way"] as Vector2) * _swing(minf(1.0, float(q["t"]) / look.hit_seconds)) * float(q["share"])
+	_knocks = _knocks.filter(func(q: Dictionary) -> bool: return float(q["t"]) < look.hit_seconds)
 	for q in _list:
 		if q["kind"] == "JAM" and float(q["t"]) < 0.0 and float(q["t"]) + delta >= 0.0:
 			stage.props.debris.sparks(Vector3(q["at"].x, 0.0, q["at"].y) * look.metre, JAM_SPARKS, Vector3.ZERO)
@@ -223,7 +238,7 @@ func advance(delta: float) -> void:
 			var way := Vector2(0.35, 1.0) if q["kind"] == "BOX" else Vector2.RIGHT.rotated(RaidBoardEffects.luck(int(q["corner"]) + 3) * TAU)
 			kick += way * _swing(share) * (HEAVY if q["kind"] in ["BOX", "WALL"] else CAR_KNOCK if q["kind"] == "FIRE" else 1.0)
 	_list = _list.filter(func(q: Dictionary) -> bool: return float(q["t"]) < look.hit_seconds)
-	if _list.is_empty() and _flares.is_empty():
+	if _list.is_empty() and _flares.is_empty() and _knocks.is_empty():
 		kick = Vector2.ZERO
 	queue_redraw()
 

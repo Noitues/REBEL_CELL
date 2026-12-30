@@ -25,6 +25,12 @@ const WALLS := &"walls"
 const GATES := &"gates"
 const BRIDGES := &"bridges"
 const RIGS := &"rigs"
+## The yellow loop round a combo.
+const LOOP := &"loop"
+## When those that were sent back run off: they do not wait for the name of the combo.
+const RUNS := &"runs"
+## The crowd of a combo runs: its loop and its name go with it.
+const CROWD := &"crowd"
 ## And of the hand: the small rings where what is in hand may go; what hangs at the pointer, with the sign beside a red slash; who stands at a site and
 ## the posts nobody has taken; the print and the spanner of a trap that can be set again. The part draws them in `draws`, posts on &"pieces".
 const SLOTS := &"slots"
@@ -67,6 +73,11 @@ func aftermath(_frame: Dictionary, _jump: bool) -> void:
 	pass
 
 
+## The board is being left (RaidBoardView.leave_board).
+func leaves_board() -> void:
+	pass
+
+
 ## The camera has come to rest where `phase` has it: at the event, at the door, over the map.
 func arrived(_phase: StringName) -> void:
 	pass
@@ -86,13 +97,42 @@ func finishes() -> void:
 	pass
 
 
-## Where the models stand just now (unit id -> {unit, at: city metres, look: the way it goes, ram}), as the marks have it: a part may change it.
+## Where the models of frame `now` have their place (unit id -> city metres), before anything moves: a part may give them another one.
+func places(_spots: Dictionary, _now: Dictionary) -> void:
+	pass
+
+
+## Where the models stand just now (unit id -> {unit, at: city metres, look: the way it goes, ram}), as the marks have it: a part may change it,
+## and say more: flat, place (Transform3D: the whole model about the ground it stands on, in its own heights).
+## Two that both have "packed" are not moved apart.
 func stands(_units: Dictionary, _delta: float) -> void:
 	pass
 
 
+## How unit `u`, that frame `frame` puts out, goes to pieces down in the street, when that is not at once: {in: seconds until it does, to: how far it
+## slides on meanwhile (city metres, Vector2), takes: seconds, bits: how many digits, lasts: seconds each is there, way: from the end of it (own heights, as its model is built)
+## that goes first to the last}. Empty: as the marks have it.
+func falls(_u: Dictionary, _frame: Dictionary) -> Dictionary:
+	return {}
+
+
+## Where a cue looks when it says `what`: "victim" (whom the event takes out) or "maker" (what did it): city points. `frame` is the one it is about.
+func looks(_what: String, _frame: Dictionary) -> PackedVector2Array:
+	return PackedVector2Array()
+
+
+## What the loop of combo `combo` goes round down in the street (city points), when that is not the units that are still there.
+func loop_round(_combo: Dictionary) -> PackedVector2Array:
+	return PackedVector2Array()
+
+
+## The city points a cue means by `look` `what`, for a word the view does not know.
+func points(_what: String) -> PackedVector2Array:
+	return PackedVector2Array()
+
+
 ## How the map shows unit `u` just now, where that is not as the marks have it: {at: its place (city metres), by: so far off it (px), tick: the way its
-## white tick points, before: true while it still is as in the frame before}. Empty: as it is.
+## white tick points, before: true while it still is as in the frame before, waits: it is still red, its orders are on their way}. Empty: as it is.
 func symbol(_u: Dictionary) -> Dictionary:
 	return {}
 
@@ -117,6 +157,11 @@ func waits(_before: Dictionary, _now: Dictionary) -> Dictionary:
 ## Draws on layer `layer` of the map: &"under" over the works on the ground, &"pieces" where the roadblocks are, under sites and traps, &"over"
 ## over the traps, &"symbols" over the units.
 func draws(_layer: StringName, _on: Control) -> void:
+	pass
+
+
+## Lays marks of its own in yellow grease pencil, each time the marks lay theirs.
+func pencils(_call: PencilSet) -> void:
 	pass
 
 

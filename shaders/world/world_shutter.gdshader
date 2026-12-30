@@ -3,6 +3,7 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 // the roll shutter before a room of the run nobody can go to now: dark slats, worn, ink between them; some stand open a hand's breadth on a lit slit.
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "res://shaders/world/world_street.gdshaderinc"
+#include "res://shaders/world/world_bloom.gdshaderinc"
 uniform vec3 steel : source_color = vec3(0.17, 0.175, 0.24);
 instance uniform float mirror = 0.0;
 instance uniform float up = 0.0; // rolled up by so much (0 to 1)
@@ -32,6 +33,8 @@ void fragment() {
 	c = mix(c, steel * 1.9, bar);
 	// light creeps out under the bar and between the slats next to it
 	float leak = inside.a * exp(-p.y * 3.4);
-	c += inside.rgb * leak * (0.22 + 1.2 * step(s, 0.1) * fine);
+	vec2 place = vec2(ws_uv(at.xz).x, at.y * 10.0);
+	c += mix(inside.rgb, bloom_light, 0.8 * wb_grown(place)) * leak * (0.22 + 1.2 * step(s, 0.1) * fine);
+	c = wb_wall(c, steel * tone, place, max(fwidth(place.x), fwidth(place.y)));
 	ALBEDO = ws_haze(c, VERTEX.z, at.y * 10.0);
 }

@@ -52,6 +52,8 @@ Measured on the filming machine, once per session, in the background: whole city
 5. The page in A2 was a stand-in in the lab. In the game since the evening of 2026-12-30: `CampaignPage`.
 6. The first TITLE had our own HQ below the picture's edge. Now house and Core are both in it, as A3 needs.
 
+**In the game since 2026-12-30** (`scripts/ui/title/run_bridge.gd`), where runs are played on the World: A5 and P2 from the run's street. If the street is not built when the camera is high over it, the camera waits there. The photo goes to the CREW tab. From the old HQ page P2 is still a cut. P3: the same flight, then in at the window of the room the run was left in (`NetrunScene._resume_in_room`).
+
 ## 6. Questions, both answered on 2026-12-30: the defaults, yes
 1. P4, quitting: the night still closes over the picture before the window shuts. It hides no load, but it is a curtain. **Default: change it: the city's lights go out from the Core to our feet, 0.45 s, ours last.** Built on the title the same evening.
 2. Does the title always look at the Core, or at the corp of the campaign last played? **Default: the last one played; Solace before the first.**

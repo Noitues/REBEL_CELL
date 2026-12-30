@@ -23,7 +23,7 @@ Our HQ or our nearest ground stays in the picture: it is a lean, not a dive.
 **Exception:** if the run crosses a raid line the camera stays at REST, because both their way in and our site must be seen.
 
 ## THEIR HQ: poses with a horizon
-In code: `HqPose` (`scripts/ui/hq_edge/hq_pose.gd`), a stand of an eye; `HqPose.far().world_pose()` is the `WorldPose` for `World.show_from` and `World.go`. Read it, never copy it. Metres of the city: x east, y up, z south. Lens = degrees from side to side. The Core stands at (-3141, -950) (`GenomeCore.SITE`). All near stands are in the real street that runs straight at it from the south (street 1426 of the city file, middle x -3152, 25 m wide), and the run at their HQ takes place there (`world_city_layer.tres`, site 12).
+In code: `HqPose` (`scripts/ui/hq_edge/hq_pose.gd`), a stand of an eye; `HqPose.far().world_pose()` is the `WorldPose` for `World.show_from` and `World.go`. Read it, never copy it. Metres of the city: x east, y up, z south. Lens = degrees from side to side. The Core stands at (-3141, -950) (`GenomeCore.SITE`). All near stands are in the real street that runs straight at it from the south (street 1426 of the city file, middle x -3152, 25 m wide), and the run at their HQ takes place there (`world_city_layer.tres`, site `CityViewModel.THEIRS`).
 
 | Pose | Eye | Looks at | Lens | Used by |
 |---|---|---|---|---|
@@ -32,7 +32,9 @@ In code: `HqPose` (`scripts/ui/hq_edge/hq_pose.gd`), a stand of an eye; `HqPose.
 | street | (-3149, 6, -492) | the Core, 48 up | 80 | H1: arrival |
 | face | the same | the Core, 325 up | 100 | H1, H3: the whole Core over the roofs |
 | gate | (-3149, 5, -700) | the Core, 40 up | 80 | end of H1, start of the HQ run |
-| crown | (-3080, 600, -480) | the Core, 640 up | 64 | start of H3, behind the last fight |
+| last | 24 m behind crown, level | straight on | 64 | start of H3: in the room of the last fight, its door 12 m before the eye |
+| back | over the roofs, 100 up | the gate | 72 | H1, on the way from the gate to the first rooms |
+| crown | (-3080, 600, -480) | the Core, 640 up | 64 | H3, outside the last room's door |
 
 Two things to know: a near stand names a point 90 m before the eye on its line of sight, because the World lights a street by how wide the picture is at what is looked at; the far one names a point 11 km off, because that thins the haze. The picture itself is the same.
 

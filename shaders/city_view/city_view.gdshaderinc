@@ -6,6 +6,7 @@ uniform float map_wide = 1024.0;
 uniform vec4 ground_state[32]; // per district: power, free, shut, 0
 uniform vec4 spots[8]; // x, z, reach, strength
 uniform vec4 fronts[32]; // per district: x, z it runs from, how far it has come, 1 = power, 2 = wakes shut ground (0: no front)
+uniform vec4 front_rest = vec4(0.0); // the same for the ground that is nobody's
 uniform float front_wide = 15.0; // one step of its edge
 uniform float front_cluster = 14.0;
 uniform float front_late = 2.0; // the last houses follow this many steps behind the street
@@ -14,6 +15,29 @@ uniform vec4 seed_spot = vec4(0.0, 0.0, 0.0, -1.0); // x, z, reach, district: li
 uniform int keep_id = -1; // this district stays lit when all goes dark
 uniform float all_dark = 0.0;
 uniform float metre = 0.1;
+uniform vec3 end_front = vec3(0.0); // a power cut that runs out from one place: x, z, how far it has come (0: none)
+uniform float power_cut = 0.0; // the city's power is cut: shut ground burns nothing at all
+uniform vec4 home_light = vec4(0.0); // our light on the houses round our HQ, seen from low down: x, z, reach, strength (0: none)
+uniform vec3 home_tint : source_color = vec3(1.0, 0.31, 0.64);
+
+// `up`: metres over the street, where the light is.
+vec3 cv_home(vec2 p, vec3 col, float face, float up) {
+	if (home_light.w <= 0.0) return col;
+	float r = distance(p, home_light.xy) / home_light.z * (0.82 + 0.36 * rb_noise(p * 0.4));
+	float k = r < 0.3 ? 1.0 : (r < 0.62 ? 0.5 : (r < 1.0 ? 0.2 : 0.0));
+	k *= up < 32.0 ? 1.0 : (up < 64.0 ? 0.45 : 0.12);
+	return col + home_tint * (min(dot(col, vec3(1.0)), 0.5) * 0.9 + 0.05 * face) * k * home_light.w;
+}
+
+// 1 where the running cut has come by.
+float cv_out(vec2 p) {
+	return end_front.z <= 0.0 ? 0.0 : step(distance(p, end_front.xy) * (0.87 + 0.16 * rb_noise(p * 0.05) + 0.1 * rb_noise(p * 0.21)), end_front.z);
+}
+
+// How much of what still burns on shut ground is out, too.
+float cv_cut(vec2 p) {
+	return max(power_cut, cv_out(p));
+}
 
 // Whose ground `p` is (-1: nobody's).
 int cv_id(vec2 p) {
@@ -30,15 +54,16 @@ float cv_past(vec2 p, vec4 f) {
 // The state at `p`, `late` steps after the front came by; w = it has just come on.
 vec4 cv_state_after(vec2 p, float late) {
 	int id = cv_id(p);
-	if (id < 0) return vec4(0.0, 0.0, 1.0, 0.0);
-	vec4 s = ground_state[id], f = fronts[id];
+	if (id < 0 && front_rest.w < 0.5) return vec4(0.0, 0.0, 1.0, 0.0);
+	vec4 s = id < 0 ? vec4(0.0) : ground_state[id], f = id < 0 ? front_rest : fronts[id];
 	if (f.w > 0.5) {
 		float past = cv_past(p, f) - late, there = step(0.0, past);
 		if (f.w > 1.5) s.z = 1.0 - there;
-		else s.x = id == int(seed_spot.w) && distance(p, seed_spot.xy) < seed_spot.z ? 1.0 : there;
+		else s.x = id >= 0 && id == int(seed_spot.w) && distance(p, seed_spot.xy) < seed_spot.z ? 1.0 : there;
+		if (f.w < 1.5) s.z *= 1.0 - there; // power also opens ground that was shut
 		s.w = there * step(past, 0.8);
 	}
-	return s;
+	return cv_out(p) > 0.5 ? vec4(0.0, 0.0, 1.0, 0.0) : s;
 }
 
 // The state of the ground, and of a house: houses come on after their street, a cluster at a time.
@@ -53,8 +78,9 @@ vec4 cv_house(vec2 p) {
 // What the streets glow with while our front passes: white-hot for a step, warm for one more.
 vec3 cv_hot(vec2 p) {
 	int id = cv_id(p);
-	if (id < 0 || fronts[id].w < 0.5 || fronts[id].w > 1.5) return vec3(0.0);
-	float past = cv_past(p, fronts[id]);
+	vec4 f = id < 0 ? front_rest : fronts[id];
+	if (f.w < 0.5 || f.w > 1.5) return vec3(0.0);
+	float past = cv_past(p, f);
 	return past < 0.0 || past > 2.0 ? vec3(0.0) : (past < 1.0 ? vec3(1.0, 0.97, 0.9) : vec3(0.45, 0.315, 0.16)) * front_hot;
 }
 

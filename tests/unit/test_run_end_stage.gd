@@ -49,6 +49,7 @@ func _ended(kind: String) -> Control:
 	assert_eq(RunManager.netrun.run.current_node_id, RunManager.netrun.run.map.final_node_id(), "the run stands at its TARGET")
 	DemoSetup.end_run(RunManager.netrun, kind)
 	net._show_current()
+	await BoundedWait.until(get_tree(), func() -> bool: return net.run_end != null, 20.0)  # its street stands first
 	await _frames()
 	return net
 
@@ -67,11 +68,12 @@ func test_a_won_run_says_taken_and_goes_home() -> void:
 	assert_eq(stage.photo.class_id, RunManager.netrun.run.operative.class_id, "and their class's face")
 	_check_print(stage, false)
 	assert_false(stage.waiting(), "nothing to wait for")
-	var place := stage.place as EndStreet
+	var place := stage.place as EndWorld
 	assert_not_null(place, "it is seen in the run's street")
 	if place != null:
-		assert_eq(place.room_id, String(RunManager.netrun.run.current_node_id), "the room is the run's own, also when the street stands one behind")
-		assert_not_null(place.house, "so the house that changes hands is found")
+		var room: Dictionary = net.street_view.data.rooms()[String(RunManager.netrun.run.current_node_id)]
+		assert_eq(place.room_id, String(room["bay"]), "the room is the run's own, also when the street stands one behind")
+		assert_false(place.house.is_empty(), "so the house that changes hands is found")
 	assert_false(stage.verb.disabled)
 	stage.verb.grab_focus()
 	assert_false(stage.verb.sticker.focus_halo, "no outline on a sticker, its corner peels")

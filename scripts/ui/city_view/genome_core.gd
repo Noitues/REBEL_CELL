@@ -131,6 +131,7 @@ func materials() -> Array[ShaderMaterial]:
 func _tell(material: ShaderMaterial) -> void:
 	var at := Vector4(position.x, position.z, look.reach * _metre, maxf(strength(), maxf(_ours.x * look.ours_share, _ours.y)) * look.on_houses)
 	material.set_shader_parameter(&"core_at", at)
+	material.set_shader_parameter(&"core_ours", Vector2(_ours.y, look.city_ours))
 	material.set_shader_parameter(&"core_high", top() * 0.5 * _metre)
 
 
@@ -179,6 +180,9 @@ func _material(kind: int) -> ShaderMaterial:
 	m.set_shader_parameter(&"foot", look.plinth.y * _metre)
 	m.set_shader_parameter(&"high", _high * _metre)
 	m.set_shader_parameter(&"gap", look.gap * _metre)
+	m.set_shader_parameter(&"gap_px", look.gap_px)
+	m.set_shader_parameter(&"far_from", look.far_from * _metre)
+	m.set_shader_parameter(&"far_fill", look.far_fill)
 	m.set_shader_parameter(&"edge", look.edge * _metre)
 	m.set_shader_parameter(&"front", look.front)
 	m.set_shader_parameter(&"burns", look.burns)
