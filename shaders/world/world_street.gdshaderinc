@@ -18,6 +18,18 @@ float ws_fallen(float u) {
 	return 1.0 - street_fall.z * (1.0 - smoothstep(street_fall.y * 0.7, street_fall.y, abs(u - street_fall.x)));
 }
 
+// The hole a room behind a window stands in (World.open_bay). From the world into the window's own box: x and y from its middle, z out of the house.
+uniform mat4 street_hole = mat4(1.0);
+uniform vec4 hole_half = vec4(0.0); // half the window (x, y), half the hall behind the wall (x, y); all 0 = no hole
+uniform vec3 hole_deep = vec3(0.0); // from where before the window, through the wall to here, to the hall's end (z)
+
+bool ws_hole(vec3 world) {
+	if (hole_half.x <= 0.0) return false;
+	vec3 p = (street_hole * vec4(world, 1.0)).xyz;
+	vec2 h = p.z > hole_deep.y ? hole_half.xy : hole_half.zw;
+	return p.z < hole_deep.x && p.z > hole_deep.z && abs(p.x) < h.x && abs(p.y) < h.y;
+}
+
 vec2 ws_uv(vec2 p) {
 	vec2 d = p - street_at.xy, e = street_at.zw;
 	return vec2(dot(d, e), dot(d, vec2(e.y, -e.x))) * 10.0;

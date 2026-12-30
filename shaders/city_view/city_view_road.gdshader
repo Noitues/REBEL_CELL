@@ -16,7 +16,7 @@ void fragment() {
 	float spot = cv_spot(at.xz), y = abs(UV.y), lively = cv_lively(at.xz), power = state.x * cv_beside(at.xz), awake = (1.0 - state.x) * (1.0 - state.z) * cv_beside(at.xz);
 	vec3 sodium = vec3(0.95, 0.42, 0.1), hue = mix(sodium, cv_tube(at.xz, 0.5), big > 0.5 ? 0.0 : 0.8 * step(0.75, lively));
 	hue = mix(hue, vec3(1.0, 0.5, 0.17), big);
-	float strong = big > 0.5 ? 3.1 : 0.17 + 0.3 * lively; // the main roads are the rivers, all others creeks
+	float strong = big > 0.5 ? mix(2.2, 3.1, smoothstep(1.0, 4.0, length(fwidth(at.xz)) / metre)) : 0.17 + 0.3 * lively; // the main roads are the rivers, all others creeks
 	float busy = step(0.66, rb_noise(at.xz * 0.055 + 3.0)) * step(0.75, lively); // the busiest crossings: so bright that they bloom
 	strong *= 1.0 + 0.7 * busy;
 	hue = mix(hue, hue + vec3(0.12, 0.07, 0.03), busy);
