@@ -1,4 +1,6 @@
 # A1 Launch to title: THE CITY COMES ON
+> **Changed by ruling 4 (no cut anywhere): the shots, the cover and the load of this board are replaced by `doors_takes.md`.** The rest stands.
+
 Sheet: `A1_launch.jpg`. City poses are stand-ins until `poses.md`; the title's is yaw 135, tilt 9, lens 50, 2600 m wide at our HQ.
 
 ## 1. Idea

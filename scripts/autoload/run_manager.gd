@@ -581,12 +581,18 @@ func save_on_close() -> void:
 	save_profile()
 
 
-func quit_game() -> void:
-	if campaign != null and not campaign.is_over():
-		autosave()
-	save_profile()
+## Saves, then leaves the game. False, and the game stays, when a save failed; `anyway` leaves all the same.
+func quit_game(anyway: bool = false) -> bool:
+	var saved := campaign == null or campaign.is_over() or autosave() == OK
+	saved = save_profile() == OK and saved
+	if not saved and not anyway:
+		return false
 	if scene_switching_enabled:
-		get_tree().quit()
+		if saved:
+			Fx.lights_out(get_tree().quit)
+		else:
+			get_tree().quit()
+	return true
 
 
 # --- Leaving (designer ruling 2026-10-05, GDD 4.5) ---------------------------------------------

@@ -28,6 +28,9 @@ const CAMPAIGN_FILE_FORMAT := "campaign_%s.json"
 const REPLAY_FILE_FORMAT := "replay_%013d_%s.json"
 const REPLAY_PREFIX := "replay_"
 const REPLAY_EXT := ".json"
+## A save is written beside the old one under this ending; the last good one is kept under the other.
+const NEW_EXT := ".new"
+const BACKUP_EXT := ".bak"
 ## Godot's marker that keeps a folder out of the import (a fixed engine file name).
 const GDIGNORE_FILE := ".gdignore"
 ## The config the save locations come from.
@@ -133,37 +136,99 @@ func ensure_dir(dir_path: String) -> Error:
 	return OK
 
 
-## Writes `data` as JSON at `path`, stamping the current SAVE_VERSION. Creates the
-## directory when needed. Returns OK or the file error.
+## Writes `data` as JSON at `path`, stamping the current SAVE_VERSION. Creates the directory when needed. Never risks the save that is
+## there: the text goes beside it (NEW_EXT) and is read back, the old file (when it can be read) becomes the backup (BACKUP_EXT), and
+## only then the new one takes its name. After a failure `path` is as it was. Returns OK or the file error (`SignalBus.save_failed`).
 func save_dict(path: String, data: Dictionary) -> Error:
 	var stamped := data.duplicate(true)
 	stamped["version"] = SAVE_VERSION
-	var dir_error := ensure_dir(path.get_base_dir())
-	if dir_error != OK:
-		SignalBus.save_failed.emit(path, dir_error)
-		return dir_error
-	var file := FileAccess.open(path, FileAccess.WRITE)
-	if file == null:
-		var err := FileAccess.get_open_error()
+	var err := ensure_dir(path.get_base_dir())
+	if err == OK:
+		err = _write_safely(path, JSON.stringify(stamped, "\t"))
+	if err != OK:
 		SignalBus.save_failed.emit(path, err)
 		return err
-	file.store_string(JSON.stringify(stamped, "\t"))
-	file.close()
 	SignalBus.save_completed.emit(path)
 	return OK
 
 
-## Reads and migrates the JSON dictionary at `path`. Returns an empty dictionary
-## (and pushes an error) when the file is missing, unparsable or of another version.
+func _write_safely(path: String, text: String) -> Error:
+	_finish_save(path)  # one a crash left half done
+	var beside := path + NEW_EXT
+	var err := _write_text(beside, text)
+	if err == OK and FileAccess.get_file_as_string(beside) != text:
+		err = ERR_FILE_CORRUPT
+	if err != OK:
+		_remove(beside)
+		return err
+	var keeps := not _read_json(path).is_empty()  # a broken file never takes the good backup's place
+	if keeps:
+		err = _move(path, path + BACKUP_EXT)
+		if err != OK:
+			_remove(beside)
+			return err
+	err = _move(beside, path)
+	if err != OK and (not keeps or _move(path + BACKUP_EXT, path) == OK):
+		_remove(beside)  # else it stays: it is how `_finish_save` knows that `path` was not deleted
+	return err
+
+
+## Writes `text` to the file at `path`; the disk's own answer.
+func _write_text(path: String, text: String) -> Error:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return FileAccess.get_open_error()
+	var stored := file.store_string(text)
+	file.flush()
+	var err := file.get_error()
+	file.close()
+	return err if err != OK else (OK if stored else ERR_FILE_CANT_WRITE)
+
+
+func _move(from: String, to: String) -> Error:
+	return DirAccess.rename_absolute(from, to)
+
+
+func _remove(path: String) -> void:
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path)
+
+
+## The JSON dictionary in the file at `path` as it is, without a word: {} when missing or broken.
+func _read_json(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path)) != OK or not json.data is Dictionary:
+		return {}
+	return json.data
+
+
+## Ends a save that a crash stopped between its two renames: `path` is gone and the new file, or else the backup, takes its name.
+## Only the file beside it tells of a crash: a `path` that is gone without one was deleted and stays deleted.
+func _finish_save(path: String) -> void:
+	if FileAccess.file_exists(path) or not FileAccess.file_exists(path + NEW_EXT):
+		return
+	for ext: String in [NEW_EXT, BACKUP_EXT]:
+		if not _read_json(path + ext).is_empty():
+			_move(path + ext, path)
+			return
+
+
+## Reads and migrates the JSON dictionary at `path`. A broken file gives way to the last good one (`BACKUP_EXT`). Returns an empty
+## dictionary (and pushes an error) when there is none, or it is of another version.
 func load_dict(path: String) -> Dictionary:
+	_finish_save(path)
 	if not FileAccess.file_exists(path):
 		push_error("SaveService: no file at %s." % path)
 		return {}
-	var text := FileAccess.get_file_as_string(path)
-	var parsed: Variant = JSON.parse_string(text)
-	if not (parsed is Dictionary):
-		push_error("SaveService: %s is not a JSON object." % path)
-		return {}
+	var parsed := _read_json(path)
+	if parsed.is_empty():
+		parsed = _read_json(path + BACKUP_EXT)
+		if parsed.is_empty():
+			push_error("SaveService: %s is not a JSON object." % path)
+			return {}
+		push_warning("SaveService: %s is broken; the save before it is used." % path)
 	return migrate(parsed)
 
 
@@ -257,27 +322,26 @@ func load_replay(path: String) -> Dictionary:
 ## Campaign slot names with a save file, sorted.
 func list_campaign_slots() -> PackedStringArray:
 	var out := PackedStringArray()
-	var dir := DirAccess.open(save_dir)
-	if dir == null:
-		return out
-	dir.list_dir_begin()
-	var name := dir.get_next()
-	while name != "":
-		if not dir.current_is_dir() and name.begins_with("campaign_") and name.ends_with(".json"):
-			out.append(name.trim_prefix("campaign_").trim_suffix(".json"))
-		name = dir.get_next()
-	dir.list_dir_end()
+	for f in DirAccess.get_files_at(save_dir) if DirAccess.dir_exists_absolute(save_dir) else PackedStringArray():
+		var name := f.trim_suffix(NEW_EXT)  # a crash between the two renames leaves only this one
+		if name.begins_with("campaign_") and name.ends_with(".json") and has_save(save_dir.path_join(name)):
+			var slot := name.trim_prefix("campaign_").trim_suffix(".json")
+			if slot not in out:
+				out.append(slot)
 	out.sort()
 	return out
 
 
 ## True when a save exists at `path`.
 func has_save(path: String) -> bool:
+	_finish_save(path)
 	return FileAccess.file_exists(path)
 
 
-## Deletes the save at `path`. Returns OK when it did not exist.
+## Deletes the save at `path` with its backup. Returns OK when it did not exist.
 func delete_save(path: String) -> Error:
+	_remove(path + NEW_EXT)
+	_remove(path + BACKUP_EXT)
 	if not FileAccess.file_exists(path):
 		return OK
 	return DirAccess.remove_absolute(path)

@@ -341,7 +341,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if current == &"":
 		# It lifts off: a press ends that now and counts in the game as usual.
-		if MotionSkip.pressed(event):
+		if MotionSkip.pressed(event) and not Fx.transitioning():
 			close_now()
 			_input_closed(event)
 		return
