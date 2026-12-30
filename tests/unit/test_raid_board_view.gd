@@ -636,3 +636,21 @@ func test_up_close_every_machine_stands_on_a_street_of_its_corner() -> void:
 			for k in line.size() - 1:
 				least = minf(least, Geometry2D.get_closest_point_to_segment(on, line[k], line[k + 1]).distance_to(on))
 		assert_lt(least, view.look.road_half, "unit %d" % int(u["id"]))
+
+
+## A roadblock that is broken gets its own close look, stands until the last blow lands, and its pieces lie where it was.
+func test_a_ram_is_seen_close() -> void:
+	var view := _open("wall")
+	view.show_frame(5, true)
+	view.show_frame(6)
+	assert_eq(view._goal, 1.0, "the camera goes there")
+	view.settle()
+	var debris := view.stage.props.debris
+	assert_true(view.stage.props._walls.has(37), "it stands while the truck runs up")
+	for i in 60:
+		view.stage.props.advance(0.05, 1.0)
+	assert_false(view.stage.props._walls.has(37), "it is broken")
+	var from := view.stage.props.at_street(37)
+	assert_gt(debris._stones.size(), 0)
+	for q: Dictionary in debris._stones:
+		assert_gte((q["node"] as Node3D).position.y, from.y - 0.01, "nothing falls through the street")

@@ -82,7 +82,7 @@ func strike(p_model: RaidBoardModel, before: Dictionary, now: Dictionary, walk: 
 	for q in between(before, now):
 		var box: bool = q["kind"] == "BOX"
 		var at: Vector2 = model.corners[int(q["corner"])] if int(q["corner"]) >= 0 else model.middle(int(q["street"]))[0]
-		_list.append({"kind": q["kind"], "at": at, "corner": q["corner"], "t": -look.drop_seconds if box else 0.0})
+		_list.append({"kind": q["kind"], "at": at, "corner": q["corner"], "t": -look.drop_seconds if box else (-look.ram_charge if q["kind"] == "WALL" else 0.0)})
 		if q["kind"] == "FOAM":
 			stage.props.debris.throw(Vector3(at.x, 0, at.y) * look.metre, FOAM_FLUNG, "FOAM")
 		for u: Dictionary in now["units"]:
@@ -139,7 +139,7 @@ func advance(delta: float) -> void:
 		var share := float(q["t"]) / look.hit_seconds
 		if share >= 0.0 and share < 1.0:
 			var way := Vector2(0.35, 1.0) if q["kind"] == "BOX" else Vector2.RIGHT.rotated(RaidBoardEffects.luck(int(q["corner"]) + 3) * TAU)
-			kick += way * cos(share * TAU * SHAKES) * pow(1.0 - share, 2.0) * look.hit_kick * size.y / 1080.0 * lerpf(0.5, 1.0, stage.near()) * (HEAVY if q["kind"] == "BOX" else 1.0)
+			kick += way * cos(share * TAU * SHAKES) * pow(1.0 - share, 2.0) * look.hit_kick * size.y / 1080.0 * lerpf(0.5, 1.0, stage.near()) * (HEAVY if q["kind"] in ["BOX", "WALL"] else 1.0)
 	_list = _list.filter(func(q: Dictionary) -> bool: return float(q["t"]) < look.hit_seconds)
 	if _list.is_empty():
 		kick = Vector2.ZERO

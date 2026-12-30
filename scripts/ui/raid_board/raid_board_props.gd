@@ -37,6 +37,8 @@ var _cars: Dictionary = {}  # corner -> {node, mat, front, dying, left}
 var _darks: Dictionary = {}  # corner -> metres it has run
 var _arrows: MeshInstance3D
 var _walls: Dictionary = {}  # street -> MeshInstance3D
+var _blows: Dictionary = {}  # street -> the way of the blow that breaks its roadblock (world)
+var _due: Dictionary = {}  # street -> seconds until its roadblock breaks
 var _rammed: Dictionary = {}  # street -> the way it is shoved
 var _boxes: Dictionary = {}  # street -> {node, t: seconds until it is down, less than 0 when it is}
 ## Where dust and stones go.
@@ -68,7 +70,7 @@ func open(p_model: RaidBoardModel) -> void:
 	for c in get_children():
 		if c != debris:
 			c.queue_free()
-	for d: Dictionary in [_signs, _cars, _darks, _walls, _rammed, _boxes]:
+	for d: Dictionary in [_signs, _cars, _darks, _walls, _rammed, _boxes, _due]:
 		d.clear()
 	_arrows = null
 	_park()
@@ -144,6 +146,13 @@ func advance(delta: float, near: float) -> void:
 			if float(q["left"]) <= 0.0:
 				(q["node"] as Node).queue_free()
 				_cars.erase(n)
+	for e: int in _due.keys():
+		_due[e] -= delta
+		if float(_due[e]) <= 0.0:
+			_due.erase(e)
+			_burst(e)
+			(_walls[e] as Node).queue_free()
+			_walls.erase(e)
 	for e: int in _walls:
 		var w: MeshInstance3D = _walls[e]
 		w.visible = near > 0.01
@@ -355,9 +364,15 @@ func _wall_news(f: Dictionary, before: Dictionary, jump: bool) -> void:
 		if stands.has(e):
 			continue
 		if not jump and (before.get("units", []) as Array).any(func(u: Dictionary) -> bool: return int(u["smash"]) == e):
-			_burst(e)
+			_due[e] = look.ram_charge  # it stands until the last blow lands
+			for u: Dictionary in before["units"]:
+				if int(u["smash"]) == e:
+					var way := _model.middle(e)[0] - _model.corners[int(u["corner"])]
+					_blows[e] = Vector3(way.x, 0, way.y).normalized()
+			continue
 		(_walls[e] as Node).queue_free()
 		_walls.erase(e)
+		_due.erase(e)
 
 
 ## The barricade of street `e`: concrete barriers with what is left of their hazard paint, and lamps on them.
@@ -478,5 +493,6 @@ func _container(e: int) -> MeshInstance3D:
 
 ## What stands in street `e` bursts: slabs, steel, stones and dust.
 func _burst(e: int) -> void:
-	debris.throw(at_street(e), look.chunks, "WALL")
-	debris.dust(at_street(e), 0.6)
+	var way: Vector3 = _blows.get(e, Vector3.ZERO)
+	debris.throw(at_street(e), look.chunks, "WALL", way)
+	debris.dust(at_street(e) + way * look.wall_high * bulk * look.metre, 1.0)

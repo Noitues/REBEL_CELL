@@ -63,6 +63,7 @@ var _drag := Vector2.INF  # where the player holds the map
 var _known: Array[String] = []  # the combos that are on the page
 var _looked: Array[String] = []  # those the player has seen there
 var _carried: VBoxContainer
+var _broken_round := -1  # the turn in which a roadblock breaking had its close look
 var _seen_round := -1  # the turn whose first trap has had its close look
 
 
@@ -108,6 +109,7 @@ func open(p_model: RaidBoardModel, at: int = 0, arrive: bool = false) -> void:
 	_zoom = -1
 	_door = false
 	_seen_round = -1
+	_broken_round = -1
 	_looked.clear()
 	stage.show_raid(model, size)
 	_build_hud()
@@ -154,6 +156,16 @@ func show_frame(i: int, jump: bool = false) -> void:
 		if _in < 1.0 or _pan < 1.0:
 			_waits = true
 			return
+	elif not jump and not Settings.reduce_motion and _zoom < 0:
+		for q in RaidBoardHits.between(before, _frame):
+			if q["kind"] != "WALL" or _broken_round == int(_frame["round"]):
+				continue
+			_broken_round = int(_frame["round"])
+			_go_close(Rect2(model.middle(int(q["street"]))[0] - look.ram_look * 0.5, look.ram_look))
+			_stay = look.ram_stay
+			_waits = _in < 1.0 or _pan < 1.0
+			if _waits:
+				return
 	_put(jump)
 
 

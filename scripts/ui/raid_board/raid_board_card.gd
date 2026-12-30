@@ -7,7 +7,7 @@ const RADIUS := 9
 const BORDER := 3
 const GLYPH := 16.0
 const BAND := Vector2(10, 42)
-const NAME_Y := 68.0
+const NAME_Y := 73.0
 const PIP := Vector2(3.5, 10)
 
 ## The trap kind, "WALL" for a roadblock, or an extra piece (RaidBoardHands).

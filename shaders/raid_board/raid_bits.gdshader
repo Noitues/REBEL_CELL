@@ -20,7 +20,7 @@ void vertex() {
 	seed = INSTANCE_CUSTOM.y;
 	tone = COLOR.rgb;
 	float t = clamp(since / life, 0.0, 1.0);
-	float size = length(MODEL_MATRIX[0].xyz) * step(0.0, since) * (1.0 + 0.5 * smoothstep(hot, 0.0, since)) * (1.0 - smoothstep(0.55, 1.0, t));
+	float size = length(MODEL_MATRIX[0].xyz) * step(0.0, since) * (1.0 + 0.2 * smoothstep(hot, 0.0, since)) * (1.0 - smoothstep(0.55, 1.0, t));
 	vec2 way = (INSTANCE_CUSTOM.zw - 0.5) * 2.0;
 	float gone = 1.0 - pow(1.0 - t, 2.5); // thrown out, then it drifts up
 	vec2 at = way * gone * far + vec2(sin(seed * 40.0 + t * 5.0) * 0.12 * t, t * t * 0.9) * far;
@@ -33,6 +33,6 @@ void vertex() {
 void fragment() {
 	float digit = mod(floor(since / flip + seed * 7.0), 2.0);
 	vec4 mark = texture(atlas, vec2((UV.x + digit) / frames, UV.y));
-	ALBEDO = mix(vec3(1.4), rb_linear(tone) * 1.5, smoothstep(0.0, hot, since));
+	ALBEDO = mix(rb_linear(tone) * 1.6 + 0.35 * step(0.6, seed), rb_linear(tone) * 1.5, smoothstep(0.0, hot, since));
 	ALPHA = mark.a;
 }

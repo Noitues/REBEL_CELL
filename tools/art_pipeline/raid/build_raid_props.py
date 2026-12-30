@@ -126,6 +126,22 @@ def roadblock():
     return m
 
 
+def broken():
+    """What is left of a barrier: three lengths of it, torn off, with their steel."""
+    out = []
+    for n, long in enumerate((.62, .48, .36)):
+        m = Model(f"broken{n}", ground=False)
+        barrier(m, long, at(0, -.45, 0))
+        for s in (1, -1):                                                                                 # rough where it tore
+            m.add(lump(n * 2 + s + 4, 1, .5, .85), CONCRETE, put=at(s * long * .5, -.22, 0, s=.2), grit=.12)
+            m.add(lump(n * 2 + s + 9, 1, .5, .85), CONCRETE, put=at(s * long * .5, .1, 0, s=.13), grit=.12)
+            a = Vector((s * long * .5, .1 - .2 * (n % 2), .03))
+            m.add(limb(a, a + Vector((s * .24, .1, .02)), .018, .016, 4), (.40, .27, .19))
+            m.add(limb(a + Vector((s * .24, .1, .02)), a + Vector((s * .33, -.06, .1)), .016, .012, 4), (.40, .27, .19))
+        out.append(m)
+    return out
+
+
 def dead():
     """A street walled up for good: rough blocks in courses, some knocked in, steel through them, a lit coping that is ours."""
     m = Model("dead")
@@ -291,6 +307,6 @@ def lumps():
 if __name__ == "__main__":
     OUT, only = sys.argv[1], sys.argv[2:]
     os.makedirs(OUT, exist_ok=True)
-    for m in [container(), roadblock(), dead(), *gate(), car(), *signs(), *slabs(), *lumps()]:
+    for m in [container(), roadblock(), *broken(), dead(), *gate(), car(), *signs(), *slabs(), *lumps()]:
         if not only or m.name in only:
             export(m, OUT)

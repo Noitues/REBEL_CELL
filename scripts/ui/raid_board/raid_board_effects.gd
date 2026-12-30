@@ -21,8 +21,8 @@ const SMOKE_OVER := 11
 const CAR_TURN := 0.35
 const BURNING := 2.1
 ## Smoke up close: puffs in a column, and every which hearth has one.
-const PUFFS := 14
-const STACK_EACH := 5
+const PUFFS := 18
+const STACK_EACH := 7
 const SCORCH := preload("res://shaders/raid_board/raid_scorch.gdshader")
 const UNDER := 2
 const FOAM_LESS := 0.85
@@ -225,10 +225,10 @@ func _smoke(q: Dictionary, z: Dictionary, from: Vector2, hearths: PackedVector2A
 	var s := _swarm(RaidBoardDebris.mesh_of(RaidBoardDebris.LUMPS[1]), SMOKE, pts.size() + stacks.size() * PUFFS, SMOKE_OVER)
 	for i in stacks.size() * PUFFS:
 		var n := i / PUFFS
-		var share := 1.0 if n == 0 else 0.6
+		var share := 1.0 if n == 0 else 0.68
 		var p := stacks[n]
 		(s["mm"] as MultiMesh).set_instance_transform(pts.size() + i, Transform3D(Basis.IDENTITY, Vector3(p.x + (luck(i + 3) - 0.5) * 8.0, 5.0, p.y) * look.metre))
-		(s["mm"] as MultiMesh).set_instance_custom_data(pts.size() + i, Color(p.distance_to(from), float(i % PUFFS) / PUFFS, look.smoke_high * 1.1 * look.metre * share, -look.smoke_big * 1.5 * look.metre * share))
+		(s["mm"] as MultiMesh).set_instance_custom_data(pts.size() + i, Color(p.distance_to(from), float(i % PUFFS) / PUFFS, look.smoke_high * 1.7 * look.metre * share, -look.smoke_big * 1.45 * look.metre * share))
 	for i in pts.size():
 		var far := pts[i].distance_to(from)
 		var share := lerpf(1.0, 0.55, clampf(far / look.jam_queue, 0.0, 1.0))

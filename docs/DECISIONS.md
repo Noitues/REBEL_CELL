@@ -10475,3 +10475,6 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - Then the first two open points of that review: roofs of five kinds (fans, a water tank, a stair hut with an aerial, skylights, ducts), three kinds of wall (plain, long bands of glass,
   narrow windows between piers) with cornices and drain pipes, brick, ochre and slate; and air in the close look (`raid_air.gdshader`: haze towards the far side, rain, none with reduced
   motion or effects) and shop signs that lie on the wet road. The planning map stays clear and dark.
+- The roadblock that a truck breaks has a close look of its own, once a turn (asked for by the designer the same day; it joins the first trap, combos and the raid's end). The truck backs up,
+  charges, and the barrier stands until that blow (`ram_*`); torn lengths of it (`broken0-2.glb`) stay in the street. Debris used to fall through the street and out of the picture: it
+  now lands where it was thrown from. Smoke columns lean one way and are lit from below, dust and foam have hard tones, shoulder plates are larger, the crew list is navy glass.

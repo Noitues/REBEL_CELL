@@ -65,6 +65,7 @@ var _bulk := 1.0  # the size of things `_spots` was made for
 var _spots: Dictionary = {}  # unit id -> where its model stands (city metres)
 var _left: Dictionary = {}  # the same, one frame before
 var _walked := 1.0
+var _charges: Dictionary = {}  # unit id -> {street, t}: it breaks through the roadblock there
 var _walk_seconds := 1.0
 var _doomed: Array[Dictionary] = []  # units that are out: {unit, from, to (metres), t, hit: seconds until they break, boxed}
 var _ending := false  # the end is due once the last of them has walked
@@ -156,6 +157,13 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 	stage.props.show_frame(f, _before, jump or Settings.reduce_motion)
 	stage.works.show_frame(f, jump or Settings.reduce_motion)
 	stage.set_light(f)
+	_charges.clear()
+	if hits.striking():
+		for q in RaidBoardHits.between(_before, f):
+			if q["kind"] == "WALL":
+				for u: Dictionary in _before["units"]:
+					if int(u["smash"]) == int(q["street"]) and not u["out"]:
+						_charges[int(u["id"])] = {"street": int(q["street"]), "t": 0.0}
 	_doom(_before if not jump else {}, f)
 	_left = _spots
 	_spots = _spread()
@@ -1026,6 +1034,9 @@ func _spread() -> Dictionary:
 			var rank := int(rams.get(int(u["smash"]), 0))
 			rams[int(u["smash"])] = rank + 1
 			p = m - (m - p).normalized() * (look.body_high * stage.bulk * RAM_GAP + look.body_gap * stage.bulk * rank)
+		elif _charges.has(int(u["id"])):  # it stands where the roadblock was
+			var m := model.middle(int(_charges[int(u["id"])]["street"]))[0]
+			p = m + (m - p).normalized() * look.body_high * stage.bulk * 0.3
 		at.append(p + Vector2.RIGHT.rotated(ids.size() * 2.4) * 2.0)
 		home.append(int(u["corner"]))
 	for i in APART_TRIES:
@@ -1091,6 +1102,21 @@ func _stand(delta: float) -> void:
 			var beat := fmod(_t, look.ram_seconds) / look.ram_seconds
 			at -= way * look.body_high * stage.bulk * RAM_RUN * sin(PI * pow(beat, 0.6))
 			ram = maxf(0.001, exp(-beat * RAM_KICK))
+		if _charges.has(id):
+			var c: Dictionary = _charges[id]
+			c["t"] = float(c["t"]) + delta
+			var m := model.middle(int(c["street"]))[0]
+			ahead = (m - model.corners[int(u["corner"])]).normalized()
+			var h := look.body_high * stage.bulk
+			var run := float(c["t"]) / look.ram_charge
+			var stands := m - ahead * h * RAM_GAP * 0.7
+			if run < 0.55:  # back, then at it
+				at = stands - ahead * h * look.ram_back * smoothstep(0.0, 1.0, run / 0.55)
+			elif run < 1.0:
+				at = (stands - ahead * h * look.ram_back).lerp(stands, pow((run - 0.55) / 0.45, 2.0))
+			else:
+				at = stands.lerp(at, 1.0 - exp(-(run - 1.0) * 3.0))
+				ram = maxf(0.001, exp(-(run - 1.0) * look.ram_charge * 4.0))
 		out[id] = {"unit": u, "at": at, "tint": _tint(u), "look": ahead, "ram": ram}
 	for q in _doomed:
 		var u: Dictionary = q["unit"]

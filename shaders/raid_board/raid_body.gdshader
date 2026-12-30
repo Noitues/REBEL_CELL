@@ -18,7 +18,7 @@ uniform float flash = 0.0;
 uniform float high = 1.0; // world units of a length of 1 on the model, for meshes that are not scaled
 uniform float wear = 0.5; // how much of its paint is chipped or stained
 uniform vec3 paint_all : source_color = vec3(1.0); // over all of its paint
-uniform vec3 stain : source_color = vec3(0.47, 0.35, 0.25);
+uniform vec3 stain : source_color = vec3(0.6, 0.42, 0.27);
 uniform float line = 0.0042; // half an ink line, in lengths of the model
 varying vec3 fig;
 varying float up;
@@ -70,7 +70,7 @@ void fragment() {
 		paint *= 0.9 + 0.2 * fine.x;
 		if (big.x + 0.35 * fine.x < wear * (0.45 + 0.4 * low) && fine.y > 0.05) paint = mix(paint, rb_linear(stain) * (0.35 + bright), 0.35 + 0.35 * fine.x);
 		if (fine.x > 1.0 - 0.1 * wear && big.x > 0.5) paint *= 0.4;
-		paint *= lit > 0.62 ? vec3(1.0, 0.98, 0.94) : (lit > 0.05 ? vec3(0.46, 0.48, 0.53) : vec3(0.17, 0.19, 0.25));
+		paint *= lit > 0.62 ? vec3(1.0, 0.98, 0.94) : (lit > 0.05 ? vec3(0.56, 0.55, 0.55) : vec3(0.2, 0.21, 0.26));
 		// ink along the hard edges, never thinner than a pixel can show
 		if (far.w > 0.5) {
 			vec3 px = max(fwidth(far.xyz), vec3(1e-6));

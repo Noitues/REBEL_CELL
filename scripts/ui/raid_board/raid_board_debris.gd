@@ -8,6 +8,10 @@ const CRACK := preload("res://shaders/raid_board/raid_crack.gdshader")
 const FOAM := preload("res://shaders/raid_board/raid_foam.gdshader")
 const LUMPS: Array[PackedScene] = [preload("res://assets/raid/props/lump0.glb"), preload("res://assets/raid/props/lump1.glb"), preload("res://assets/raid/props/lump2.glb")]
 const SLABS: Array[PackedScene] = [preload("res://assets/raid/props/slab0.glb"), preload("res://assets/raid/props/slab1.glb"), preload("res://assets/raid/props/slab2.glb")]
+const BROKEN: Array[PackedScene] = [preload("res://assets/raid/props/broken0.glb"), preload("res://assets/raid/props/broken1.glb"), preload("res://assets/raid/props/broken2.glb")]
+## Lengths of a broken roadblock, of all its pieces.
+const HALVES := 5
+const HALF_FAR := 24.0
 const GRAVITY := 260.0
 const ORDER := 5
 const CRACK_ORDER := 2
@@ -23,7 +27,7 @@ var look: RaidBoardLookData
 ## What things are of their size on the map: smaller down in the street.
 var bulk := 1.0
 var _clouds: Array[Dictionary] = []  # {node, mat, t}
-var _stones: Array[Dictionary] = []  # {node, v, spin, t, size}
+var _stones: Array[Dictionary] = []  # {node, v, spin, t, size, rest: where its middle lies, floor: the street, as high as it was thrown from}
 var _cracks: Dictionary = {}  # key -> {node, mat, t}
 
 
@@ -74,13 +78,16 @@ func dust(at: Vector3, share: float = 1.0) -> void:
 	_clouds.append({"node": node, "mat": mat, "t": 0.0})
 
 
-## `count` pieces fly from world point `at`: "WALL" slabs with their steel and stones, "BOX" broken pavement, "RAM" stones only, "FOAM" lumps of it.
-func throw(at: Vector3, count: int, kind: String) -> void:
+## `count` pieces fly from world point `at`, `along` the way of the blow: "WALL" slabs with their steel and stones, "BOX" broken pavement, "RAM" stones only, "FOAM" lumps of it.
+func throw(at: Vector3, count: int, kind: String, along: Vector3 = Vector3.ZERO) -> void:
 	for i in count:
+		var half := kind == "WALL" and i < HALVES
 		var slab := kind in ["WALL", "BOX"] and i % (3 if kind == "WALL" else 2) == 0
 		var b := MeshInstance3D.new()
-		b.mesh = mesh_of(SLABS[(i / 2) % 3] if slab else LUMPS[i % 3])
+		b.mesh = mesh_of(BROKEN[i % 3] if half else SLABS[(i / 2) % 3] if slab else LUMPS[i % 3])
 		var size := look.wall_high * bulk * look.metre * ((0.62 if kind == "WALL" else 0.44) if slab else lerpf(0.06, 0.2, pow(RaidBoardEffects.luck(i + 3), 2.0)) * (1.6 if kind == "FOAM" else 1.0))
+		if half:
+			size = look.wall_high * bulk * look.metre
 		if kind == "FOAM":
 			var foam := ShaderMaterial.new()
 			foam.shader = FOAM
@@ -91,15 +98,22 @@ func throw(at: Vector3, count: int, kind: String) -> void:
 		else:
 			b.material_override = RaidBoardParts.skin(size, ORDER, true)
 			(b.material_override as ShaderMaterial).set_shader_parameter(&"wear", 0.8)
-			if not slab:
+			if half:
+				(b.material_override as ShaderMaterial).set_shader_parameter(&"wear", 0.6)
+			elif not slab:
 				(b.material_override as ShaderMaterial).set_shader_parameter(&"paint_all", look.pavement)
 		var way := Vector2.RIGHT.rotated(TAU * i / count + RaidBoardEffects.luck(i))
+		if along != Vector3.ZERO:  # ahead of what struck, fanned to both sides
+			var turn := (float(i) / maxf(1.0, HALVES - 1.0) - 0.5) * 2.0 if half else (RaidBoardEffects.luck(i + 70) - 0.5) * 2.4
+			way = Vector2(along.x, along.z).rotated(turn * 1.15)
 		b.position = at + Vector3(way.x, 0.6, way.y) * 2.0
-		b.rotation = Vector3(i * 1.7, i * 2.3, i * 0.9)
+		b.rotation = Vector3(i * 1.7, i * 2.3, i * 0.9) if not half else Vector3(0.3 * (i % 3), i * 2.3, 0.25 * (i % 2))
 		b.scale = Vector3.ONE * size
 		add_child(b)
-		var far := lerpf(12.0, 34.0, RaidBoardEffects.luck(i + 60)) * (0.6 if slab else 1.0) * lerpf(1.0, bulk * bulk, 0.9) * (0.5 if kind == "RAM" else 1.0)  # it stays round the place it came from
-		_stones.append({"node": b, "v": Vector3(way.x * far, lerpf(26.0, 74.0, RaidBoardEffects.luck(i + 20)) * (0.6 if slab else 1.0) * lerpf(1.0, bulk, 0.6), way.y * far), "spin": Vector3(way.y, way.x, 1.0) * lerpf(4.0, 14.0, RaidBoardEffects.luck(i + 5)), "t": 0.0, "size": size})
+		var far := lerpf(12.0, 34.0, RaidBoardEffects.luck(i + 60)) * (0.6 if slab else 1.0) * lerpf(1.0, bulk * bulk, 0.9) * (0.5 if kind == "RAM" else 1.0) * (0.75 if along != Vector3.ZERO else 1.0)  # it stays round the place it came from
+		if half:  # heavy: a short hop and a slide
+			far = HALF_FAR * (1.0 + 0.35 * (i % 2)) * bulk
+		_stones.append({"node": b, "v": Vector3(way.x * far, lerpf(26.0, 74.0, RaidBoardEffects.luck(i + 20)) * (0.45 if half else 0.6 if slab else 1.0) * lerpf(1.0, bulk, 0.6), way.y * far), "spin": Vector3(way.y, way.x, 1.0) * lerpf(4.0, 14.0, RaidBoardEffects.luck(i + 5)) * (0.4 if half else 1.0), "t": -4.0 if kind == "WALL" else 0.0, "size": size, "rest": 0.24 if half else 0.5, "floor": at.y})  # what is left of a roadblock lies longer
 
 
 ## The street is broken at world point `at`, for as long as `key` is not healed; `at_once` without its cracking.
@@ -150,7 +164,7 @@ func advance(delta: float) -> void:
 	for q in _stones:
 		q["t"] += delta
 		var b: Node3D = q["node"]
-		var low: float = float(q["size"]) * 0.5
+		var low: float = float(q["size"]) * float(q["rest"]) + float(q["floor"])
 		if (q["v"] as Vector3) != Vector3.ZERO:
 			q["v"] += Vector3.DOWN * GRAVITY * delta
 			b.position += q["v"] * delta

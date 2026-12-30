@@ -29,9 +29,9 @@ void fragment() {
 	vec2 p = (UV - 0.5) * 2.0;
 	p.y = -p.y;
 	float d = puff(p);
-	float a = smoothstep(0.0, 0.3, d - age * age * 0.55);
+	float a = smoothstep(0.0, 0.1, d - age * age * 0.55);
 	float relief = d - puff(p + vec2(-0.1, 0.13)); // the side to the light is thinner behind it
-	vec3 col = tone * mix(0.5, 1.12, smoothstep(-0.1, 0.12, relief)) * (0.8 + 0.25 * p.y);
+	vec3 col = tone * (0.5 + 0.3 * step(-0.02, relief - 0.05 * p.y) + 0.32 * step(0.055, relief + 0.05 * p.y)) * (0.92 + 0.1 * p.y);
 	ALBEDO = (col + rb_fire(at, rc_time(TIME)) * 0.4) * mix(1.0, 0.45, rb_dark(at));
 	ALPHA = a * 0.8 * (1.0 - smoothstep(0.4, 1.0, age)) * smoothstep(0.0, 0.03, age);
 }
