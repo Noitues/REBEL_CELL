@@ -15,6 +15,8 @@ const HOUSE := "\tfloat cr = cr_turn(CUSTOM1.xy) * cr_quarter(CUSTOM1.xy);\n\tif
 const DIM := "\tALBEDO *= mix(1.0, 0.3, cr_turn(house.xy));\n"
 ## The blueprint sinks into the dark of its streets.
 const LEFT := "\tALPHA *= hand_plan;\n"
+## Smoke is gone where the front has been.
+const SMOKE := "\tVERTEX *= 1.0 - cr_turn(MODEL_MATRIX[3].xz);\n"
 const OLD := "\tif (cr_turn(cr_at) >= 0.5) discard;\n"
 const NEW := "\tif (cr_turn(cr_at) < 0.5) discard;\n"
 
@@ -33,6 +35,9 @@ func _init(city: CityRaidCity, p_stage: RaidBoardStage) -> void:
 		node.name = "Far" + key
 		stage._view.add_child(node)
 		_put(node.material_override, MASS if key == "Mass" else PASSED, "" if key == "Mass" else OLD, DIM if key == "Mass" else "")
+	city._view.remove_child(city._smoke)
+	stage._view.add_child(city._smoke)
+	_put((city._smoke.multimesh.mesh as QuadMesh).material, SMOKE, "", "")
 	for key: String in stage._mats:
 		_put(stage._mats[key], HOUSE if key == "building" else PASSED, "" if key == "building" else NEW, LEFT if key == "plan" else "")
 	var near := city.near

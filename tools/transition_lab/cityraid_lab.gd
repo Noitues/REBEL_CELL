@@ -18,14 +18,17 @@ const PIECES := 48
 const FULL := 8999.0  # metres of the light front: it has passed everything the raid shows
 const SLOTS := ["DRIFT", "HEX", "ROOK", "FLINT"]
 const POSTS := {"DRIFT": 7, "HEX": 2, "ROOK": 3, "FLINT": 4}
+const LINES: Array[int] = [25, 50, 75, 100]
 const CLASSES := {"DRIFT": "GUNNER", "HEX": "HACKER", "ROOK": "SAPPER", "FLINT": "FIXER"}
 
-var city := CityRaidCity.new()
+var city := CityRaidCity.new(load(CityViewLookData.CONFIG_PATH))
 var raid: RaidBoardStage
 var world: CityRaidWorld
 var model: RaidBoardModel
 var marks: CityViewMarks
-var hud := CityViewHud.new()
+var moves := CityMoves.new()
+var campaign := CityLabCampaign.new()
+var hud: CityHeatLine
 var pencil: PencilSet
 var paper: RaidPaper
 var verb := RaidSticker.new("TO THE POSTS", UiTheme.DISPLAY)
@@ -34,8 +37,8 @@ var things := Control.new()  # paper, photos and the verb, which keep their plac
 var photos := {}
 var line_city: PackedVector2Array
 var line_raid: PackedVector2Array
-var rest: Array  # REST of the ground before the raid, and after it
-var rest_after: Array
+var rest: Vector3  # REST with their start in the picture, and without it (a pose of CityViewStage)
+var rest_after: Vector3
 var home := CityIsoCamera.new()  # the raid's own pose
 var _edge := ""
 var _t := 0.0
@@ -43,6 +46,7 @@ var _aim := 0.0  # how far the crosshair is on the site, for `_draw_over`
 var _dead := 0.0
 var _cross := 0.0
 var _bang := 0.0
+var _start := Vector2.INF  # where their line begins on the screen
 
 
 func _ready() -> void:
@@ -62,13 +66,15 @@ func _ready() -> void:
 		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	city.self_modulate.a = 0.0  # it only holds the camera and the districts' light
 	city.prepare(model, "works", FIX + "city.json")
-	city.open(size)
-	city.set_look(1)
+	city.open(model.city, CityLabCampaign.MAP, campaign.from, campaign.to, size)
 	raid.show_raid(model, size)
 	raid.set_light(model.frames[0])
 	home = raid.camera.copy()
 	world = CityRaidWorld.new(city, raid)
-	marks = CityViewMarks.new(city)
+	marks = CityViewMarks.new(city, moves)
+	hud = CityHeatLine.new(city.look)
+	hud.lines = LINES
+	hud.next = 50
 	for c: Control in [marks, over, hud, things]:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(c)
@@ -84,13 +90,16 @@ func _ready() -> void:
 	things.add_child(verb)
 	column.show_units(model.frames[0]["units"], 0)
 	for s: String in SLOTS:
-		var p := CityPhoto.new({"sign": s, "cls": CLASSES[s]}, 1.0, 0.0)
+		var p := CityPhoto.new({"sign": s, "cls": CLASSES[s]}, city.look)
 		photos[s] = p
 		things.add_child(p)
+	verb.rotation_degrees = -2.0
+	_facts(OURS, FREE)
+	rest_after = _rest(false)
+	city.stand(rest_after)
+	city.set_places(marks.model)
 	_lines()
-	rest = _rest(OURS + FREE.keys())
-	rest_after = rest
-	rest = _rest(OURS + FREE.keys(), true)
+	rest = _rest(true)
 	print("REST ", rest_after, " with their start ", rest, " raid pose at ", raid.city_point(size * 0.5), " wide ", home.ortho / raid.look.metre)
 	if arg.has("count"):
 		_count()
@@ -134,22 +143,33 @@ func _today() -> void:
 	get_tree().quit()
 
 
-## REST for the sites `ids`; `coming`: while a raid is at hand their start and the raided site's name must be in the picture too.
-func _rest(ids: Array, coming: bool = false) -> Array:
-	city.camera.yaw_deg = CityViewStage.SLANT.x
-	city.camera.pitch_deg = CityViewStage.SLANT.y
-	var pose := city.fit(ids + [CityViewMarks.THEIRS], CityViewShots.ROOM, CityViewShots.LEAST)
+## What the city view is told: `ours`, `free` (id -> tier), `gone`, `fires`.
+func _facts(ours: Array, free: Dictionary, gone: Array = [], fires: Array = []) -> void:
+	var m := CityViewModel.new()
+	m.sites = campaign.sites
+	m.ours.assign(ours)
+	m.gone.assign(gone)
+	m.fires.assign(fires)
+	m.near.assign(CityLabCampaign.NEAR)
+	for id: int in free:
+		m.free[id] = {"tier": free[id], "heat": 0, "gives": [], "raid": {}}
+	marks.model = m
+	city._sites = m.sites
+
+
+## REST as the city view has it; `coming`: while a raid is at hand their start and the raided site's name must be in the picture too.
+func _rest(coming: bool) -> Vector3:
+	var pose := city.rest(marks.model)
 	if not coming:
 		return pose
-	var room := CityViewShots.ROOM
+	var room := city.look.room
 	for i in 3:  # the names keep their px when the picture grows
-		city.aim(pose[0], pose[1], pose[2])
-		var pts := PackedVector2Array([city.pixel(START) + Vector2(0, 24), city.pixel(city.at(SITE)) + Vector2(0, 60), city.pixel(city.at(CityViewMarks.THEIRS)) - Vector2(0, CityViewMarks.TOWER)])
-		for id: int in ids:
+		city.stand(pose)
+		var pts := PackedVector2Array([city.pixel(START) + Vector2(0, 24), city.pixel(city.at(SITE)) + Vector2(0, 60), city.pixel(city.at(CityViewModel.THEIRS)) - Vector2(0, city.look.tower_room)])
+		for id in marks.model.in_sight():
 			pts.append(city.pixel(city.at(id)))
 		var box := PencilShapes.bounds(pts)
-		var mid := city.camera.unproject(box.get_center()) / city.look.metre
-		pose = [Vector2(mid.x, mid.z), float(pose[1]) * maxf(box.size.x / room.size.x, box.size.y / room.size.y), room.get_center()]
+		pose = city._on(box.get_center(), pose.z * maxf(box.size.x / room.size.x, box.size.y / room.size.y), room.get_center())
 	return pose
 
 
@@ -175,25 +195,21 @@ static func _even(line: PackedVector2Array) -> PackedVector2Array:
 	return out
 
 
-## The camera `s` of the way from REST `from` to the raid's pose. The raided site goes straight across the screen from where it was to where it will be;
-## the width changes by ratio, so nothing seems to stop or rush.
-func _pose(from: Array, s: float) -> void:
+## The camera `t` seconds into its way between REST `from` and the raid's pose, on the shared path. The raided site goes straight across the screen from
+## where it was to where it will be; the width changes by ratio, so nothing seems to stop or rush.
+func _pose(from: Vector3, t: float, back: bool) -> void:
 	var at := city.at(SITE)
 	var held := Vector3(at.x, 0, at.y) * city.look.metre
-	var there := home.copy()
-	there.yaw_deg = CityViewStage.SLANT.x
-	there.pitch_deg = CityViewStage.SLANT.y
-	there.ortho = float(from[1]) * city.look.metre
-	_put(there, from[0], from[2])
-	HeldPose.of(there, held).mix(HeldPose.of(home, held), s).put(raid.camera)
+	city.camera.yaw_deg = city.look.yaw_deg
+	city.camera.pitch_deg = city.look.pitch_deg
+	city.stand(from)
+	var there := HeldPose.of(city.camera, held)
+	var here := HeldPose.of(home, held)
+	var path := CameraPath.new(here).to(there, TILT, &"travel") if back else CameraPath.new(there).to(here, TILT, &"answer")
+	(path.at(t) as HeldPose).put(raid.camera)
 	city.look_with(raid.camera)
+	city.face_smoke()
 	raid._aim()
-
-
-## Puts city point `at` on px `on` of `cam`.
-func _put(cam: CityIsoCamera, at: Vector2, on: Vector2) -> void:
-	cam.target = Vector3(at.x, 0, at.y) * city.look.metre
-	cam.target += cam.target - cam.unproject(on)
 
 
 ## How far the raid's light has come from the site (metres), and with it the change from masses to houses.
@@ -221,11 +237,6 @@ static func _part(t: float, from: float, to: float) -> float:
 	return clampf((t - from) / (to - from), 0.0, 1.0)
 
 
-## The shared ease "answer" (docs/storyboards/SHARED.md): under way in its first frame, a long settle.
-static func _answer(x: float) -> float:
-	return 1.0 - pow(1.0 - x, 3.0)
-
-
 static func _slap(t: float, from: float) -> float:
 	return 0.0 if t < from else lerpf(1.35, 1.0, ease(_part(t, from, from + 0.18), 0.35))
 
@@ -233,14 +244,15 @@ static func _slap(t: float, from: float) -> float:
 func _ground(ours: Array, free: Array, dead: float = 0.0, won: float = 1.0) -> void:
 	var ground := {}
 	var spots := []
-	for id in range(1, city.sites.size() + 1):
-		ground[id] = Vector4(0, 0, 0 if id in CityViewShots.NEAR else 1, 0)
+	for id: int in campaign.sites:
+		ground[id] = Vector4(0, 0, 0 if id in CityLabCampaign.NEAR else 1, 0)
+		moves.put("lamp%d" % id, city.look.lamp_rest if id in free else 0.0)
 	for id: int in ours:
 		ground[id] = Vector4(1, 0, 0, 0)
 	ground[WON] = Vector4(won, 0, 0, 0)
 	for id: int in free:
 		ground[id] = Vector4(0, 1, 0, 0)
-		spots.append(Vector4(city.at(id).x, city.at(id).y, 330.0, 1.0))
+		spots.append(Vector4(city.at(id).x, city.at(id).y, city.look.lamp_reach, city.look.lamp_rest))
 	if dead > 0.0:
 		ground[SITE] = Vector4(1.0 - dead, 1 if SITE in free else 0, 0, 0)
 	city.set_ground(ground)
@@ -253,7 +265,7 @@ func show_at(edge: String, t: float) -> void:
 
 
 func _edge_marks(edge: String, t: float) -> void:
-	var q := {"ours": OURS, "free": FREE, "crew": [], "heat": 44, "hq": 10}
+	var q := {"ours": OURS, "gone": [], "heat": 44.0, "hq": 10}
 	var won := 1.0
 	if edge == "F7":  # the site they come from first, then as F1
 		won = _part(t, 0.15, 0.55)
@@ -266,17 +278,16 @@ func _edge_marks(edge: String, t: float) -> void:
 	_cross = 0.0
 	_dead = 0.0
 	_bang = 0.0
-	marks.start = Vector2.INF
-	var s := 0.0
+	_start = Vector2.INF
 	var line := 0.0  # how much of their line is solid
 	var drop := 0.0  # how far it has fallen into the streets
 	paper.visible = false
 	verb.visible = false
 	match edge:
 		"F1":
-			q["heat"] = roundi(lerpf(44, 52, _part(t, 0.0, 0.3)))
+			q["heat"] = roundf(lerpf(44, 52, _part(t, 0.0, 0.3)))
 			_bang = 1.0 - _part(t, 0.3, 0.55) if t >= 0.3 else 0.0
-			city.set_hush(0.28 * _part(t, 0.3, 0.5))
+			city.set_hush(city.look.raid_dark * _part(t, 0.3, 0.5))
 			line = _part(t, 0.75, 1.35)
 			_aim = _part(t, 1.35, 1.55)
 			paper.visible = t >= 1.7
@@ -288,8 +299,7 @@ func _edge_marks(edge: String, t: float) -> void:
 			_things(0.0)
 		"F2":
 			q["heat"] = 52
-			s = _answer(_part(t, 0.0, TILT))
-			city.set_hush(0.28)
+			city.set_hush(city.look.raid_dark)
 			line = 1.0
 			drop = _part(t, 0.1, 0.9)
 			_aim = 1.0
@@ -298,16 +308,15 @@ func _edge_marks(edge: String, t: float) -> void:
 		"F6":
 			q["heat"] = 52
 			q["hq"] = 10 if burned else 10 - roundi(3.0 * _part(t, 1.75, 2.05))
-			s = 1.0 - smoothstep(0.0, 1.0, _part(t, 0.0, TILT))
-			city.set_hush(0.28 * (1.0 - _part(t, 2.0, 2.4)))
+			city.set_hush(city.look.raid_dark * (1.0 - _part(t, 2.0, 2.4)))
 			_cross = 1.0
 			_dead = _part(t, 1.2, 1.7)
 	world.plan(1.0 - _part(t, 0.0, 0.4) if edge == "F6" else 1.0)
 	var from := rest if edge != "F6" else rest_after
 	if edge == "F1":  # makes room for their start
 		var k := smoothstep(0.0, 1.0, _part(t, 0.0, 0.6))
-		from = [(rest_after[0] as Vector2).lerp(rest[0], k), lerpf(rest_after[1], rest[1], k), rest[2]]
-	_pose(from, s)
+		from = CityViewStage.between(rest_after, rest, k)
+	_pose(from, t if edge != "F1" else 0.0, edge == "F6")
 	if edge == "F2":
 		_front(_reach(t))
 		_things(_part(t, 0.8, 1.05))
@@ -319,7 +328,6 @@ func _edge_marks(edge: String, t: float) -> void:
 		free.clear()
 	elif edge == "F1" and t > 0.3:
 		free.clear()
-	q["free"] = free
 	if edge == "F6" and _dead >= 1.0:
 		q["ours"] = OURS.filter(func(id: int) -> bool: return id != SITE)
 		if t < 2.7:
@@ -329,14 +337,17 @@ func _edge_marks(edge: String, t: float) -> void:
 	if won < 1.0:
 		q["ours"] = OURS.filter(func(id: int) -> bool: return id != WON)
 	_ground(OURS, free.keys(), _dead if edge == "F6" else 0.0, won)
-	city.set_fires([Vector4(city.at(SITE).x, city.at(SITE).y, 420.0, 1.1)] if burned else [])
-	marks.show_state(q)
-	hud.show_state(q)
+	city.set_fires([Vector4(city.at(SITE).x, city.at(SITE).y, city.look.fire.x, city.look.fire.y)] if burned else [])
+	_facts(q["ours"], free, q["gone"], [SITE] if burned else [])
+	marks.health = q["hq"]
+	marks.queue_redraw()
+	hud.heat = q["heat"]
+	hud.next = 75 if edge == "F6" else 50  # the mark that brings a raid keeps its sign until the raid is over
 	hud.queue_redraw()
 	paper.position = Vector2(12, 12)
 	paper.pivot_offset = paper.size * 0.5
 	verb.pivot_offset = verb.size * 0.5
-	verb.position = Vector2(1245 - verb.size.x, 616)
+	verb.position = city.look.verb_at - Vector2(verb.size.x, verb.size.y * 0.5)
 	pencil.begin()
 	if edge != "F6":
 		_their_line(line, drop, edge)
@@ -358,7 +369,7 @@ func _their_line(solid: float, drop: float, edge: String) -> void:
 	for i in PIECES + 1:
 		var u := float(i) / PIECES
 		px.append(city.pixel(line_city[i].lerp(line_raid[i], smoothstep(0.0, 1.0, clampf(drop * 1.6 - u * 0.6, 0.0, 1.0)))))
-	marks.start = px[0]
+	_start = px[0]
 	var long := PencilShapes.length_of(px)
 	px = PencilShapes.trim(px, 20.0, long - 34.0)
 	long = PencilShapes.length_of(px)
@@ -377,38 +388,32 @@ func _their_line(solid: float, drop: float, edge: String) -> void:
 		pencil.stroke("come", drawn, GreasePencilMark.Ink.THREAT, 1.0, 0.0, false, 5, true)
 
 
-## Everybody: locked at a site, on the way, or in the hand.
+## Everybody: locked at a site, on the way, or in the hand, where the city view has them.
 func _people(edge: String, t: float, burned: bool) -> void:
+	var look := city.look
 	for i in SLOTS.size():
 		var s: String = SLOTS[i]
 		var p: CityPhoto = photos[s]
-		var at := city.pixel(city.at(POSTS[s])) + Vector2(14, -58)
-		var into := CityViewHud.HAND + Vector2(i * CityViewHud.HAND_STEP, 0)
-		var share := 0.0
-		var shrink := 0.0  # into the coin they stand by
-		if edge == "F2":
-			shrink = _part(t, 0.0, 0.14)
-		elif edge == "F6":
-			share = ease(_part(t, 2.1 + 0.1 * i, 2.5 + 0.1 * i), -1.8)
-		p.visible = not (edge == "F6" and t < 1.1)
-		p.posted = share <= 0.0
-		p.lost = edge == "F6" and s == "DRIFT" and not burned
-		p.empty = false
-		p.scale = Vector2.ONE * lerpf(0.52, 1.0, share) * maxf(1.0 - shrink, 0.01)
-		p.pivot_offset = Vector2.ZERO
-		if p.lost:  # goes out with the site; an empty place in the hand is left
-			share = 0.0 if t < 2.1 else 1.0
-			p.empty = share > 0.0
-			p.visible = p.visible and (_dead < 0.6 or p.empty)
-			p.scale = Vector2.ONE * (1.0 if p.empty else 0.52)
-			p.posted = false
-		p.position = at.lerp(into, share) - Vector2(0, sin(share * PI) * 40.0) + Vector2(-14, 58) * shrink
-		if edge == "F2":
-			p.visible = shrink < 1.0  # the crew's rows open once the camera stands (raid_open)
+		var id: int = POSTS[s]
+		var at := city.pixel(city.at(id)) + look.posted_at
+		at.x = maxf(at.x, look.card_size.x * look.posted_scale * 0.5 + 12.0)
+		var post := Vector4(at.x, at.y, look.posted_scale, 3.0 if id % 2 == 0 else -3.0)
+		var into := look.hand_at + look.card_size * 0.5 + Vector2(i * look.hand_step, 0)
+		var share := ease(_part(t, 2.1 + 0.1 * i, 2.5 + 0.1 * i), -1.8) if edge == "F6" else 0.0
+		var shrink := _part(t, 0.0, 0.14) if edge == "F2" else 0.0  # into the coin they stand by; the crew's rows open once the camera stands
+		var lost := edge == "F6" and s == "DRIFT" and not burned
+		var now := post.lerp(Vector4(into.x, into.y, 1.0, [-2.5, 1.5, -1.0, 2.0][i % 4]), share)
+		now.y -= sin(share * PI) * 40.0
+		p.visible = shrink < 1.0 and not (edge == "F6" and t < TILT)
+		p.posted = share <= 0.0 and not lost
+		p.person["lost"] = lost and _dead >= 0.6
+		p.stand(Vector2(now.x, now.y) - look.posted_at * shrink, now.z * maxf(1.0 - shrink, 0.01), now.w)
 		p.queue_redraw()
 
 
 func _draw_over() -> void:
+	if _start != Vector2.INF:
+		RaidBoardGlyphs.unit(over, "TROOPER", _start, 15.0, Palette.PENCIL_THREAT)
 	var at := city.pixel(city.at(SITE))
 	if _aim > 0.0:
 		var r := lerpf(60.0, 27.0, ease(_aim, 0.4))
@@ -421,7 +426,7 @@ func _draw_over() -> void:
 		over.draw_string_outline(Palette.display(), at + Vector2(-60, 54), "CHROME GARAGE", HORIZONTAL_ALIGNMENT_CENTER, 120, 17, 7, Palette.VINYL_EXTRUDE)
 		over.draw_string(Palette.display(), at + Vector2(-60, 54), "CHROME GARAGE", HORIZONTAL_ALIGNMENT_CENTER, 120, 17, Palette.TEXT_HI)
 	if _bang > 0.0:
-		var c := Vector2(CityViewHud.BAR.position.x + CityViewHud.BAR.size.x * 0.5, 32)
+		var c := Vector2(hud.x_of(50.0), 32)
 		over.draw_arc(c, 18.0 + 50.0 * (1.0 - _bang), 0, TAU, 32, Color(Palette.PENCIL_THREAT, _bang), 5.0, true)
 
 

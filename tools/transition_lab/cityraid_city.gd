@@ -12,13 +12,13 @@ var near: CityNear
 func prepare(p_model: RaidBoardModel, id: String, city: String) -> void:
 	model = p_model
 	var holder := CityMeshes.of_session()
-	holder.open(city, look)
+	holder.open(city, RaidBoardView.LOOK)
 	holder.prepare_near(id, model)
 	near = holder.borrow_near(id)
 	far = holder.borrow_far()
 
 
-func _meshes() -> Dictionary:
+func _build(_city: RaidBoardCity) -> Dictionary:
 	return {"mass": far.mass, "soil": far.soil, "road": far.road}
 
 
@@ -28,3 +28,11 @@ func look_with(cam: CityIsoCamera) -> void:
 	camera.pitch_deg = cam.pitch_deg
 	camera.ortho = cam.ortho
 	camera.target = cam.target
+
+
+## The smoke turned to the camera as it stands now.
+func face_smoke() -> void:
+	var face := camera.transform().basis
+	for i in _smoke.multimesh.instance_count:
+		var was := _smoke.multimesh.get_instance_transform(i)
+		_smoke.multimesh.set_instance_transform(i, Transform3D(face.scaled(Vector3.ONE * was.basis.x.length()), was.origin))

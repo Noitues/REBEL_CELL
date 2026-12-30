@@ -1,10 +1,10 @@
 """Draws the board sheets of the group "cityraid" from the lab's stills: cityraid_sheets.py <folder of stills> [sheet ...].
-Panels and marks as in tools/city_view_lab/make_sheets.py."""
+Panels and marks as in board_sheet.py."""
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "city_view_lab"))
-import make_sheets as m  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import board_sheet as m  # noqa: E402
 
 Y, C, R, W = m.Y, m.C, m.R, m.W
 m.KEY = "white dashed ring = the eye    arrows = motion    (drawn over stills of tools/transition_lab/cityraid_lab)"
@@ -32,7 +32,7 @@ SHEETS = {
         ("F6_1.1", None, "3 HOME", "1.1", "REST of the new ground. Still, from here on.", [("eye", 704, 670, 85)]),
         ("F6_1.45", None, "4 IT GOES DARK", "1.2-1.7", "FOUND: the quarter loses its power; who was taken goes out with it.", [("eye", 704, 660, 95)]),
         ("F6_2.0", None, "5 THE HQ PAID", "1.75-2.05", "Its bars break, one after the other. Only if it lost any.", [("eye", 578, 470, 70), ("arrow", 700, 620, 600, 510, W)]),
-        ("F6_2.45", None, "6 THEY COME HOME", "2.1-2.7", "Padlocks off. Whoever is left walks back into the hand.", [("eye", 330, 610, 110), ("arrow", 640, 480, 420, 600, W)]),
+        ("F6_2.45", None, "6 THEY COME HOME", "2.1-2.7", "Padlocks off. Whoever is left walks back into the hand; who was taken lies there crossed.", [("eye", 330, 610, 110), ("arrow", 640, 480, 420, 600, W)]),
         ("F6_3.4", None, "7 YOUR MOVE", "2.7-3.4", "Lamps on. The lost site has one too: it can be tried again.", [("eye", 250, 645, 120)]),
         ("F6b_3.0", None, "ALL BURNED", "the other end", "No cross: fire that still glows, our yellow loop, everybody home, HQ whole.", [("eye", 704, 660, 95)]),
     ]),
