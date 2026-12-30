@@ -9,6 +9,7 @@ extends RefCounted
 ## The words under the sign of a picked place.
 const GROUND := "GROUND"
 const LESS_HEAT := "LESS HEAT"
+const EXPLOIT := "EXPLOIT"
 const HEALTH_STEPS := 10
 
 var model := CityViewModel.new()
@@ -38,25 +39,16 @@ static func place_of(corp: CorporationData, id: StringName) -> int:
 	return CityViewModel.THEIRS if site.objective == RC.SiteObjective.CENTRAL_SERVER else RunWorld.place_of(corp, id).x
 
 
-## Which of the boss's five powers Exploit `type` takes (-1: none).
-static func power_of(type: int) -> int:
-	return type - 1 if type > RC.ExploitType.NONE else -1
-
-
 func _read(c: CampaignState, corp: CorporationData, config: CampaignConfigData, lookup: ContentLookup, places: Dictionary, way: Callable) -> void:
 	model.sites = places.duplicate(true)
 	model.heat = c.heat
 	model.money = c.schematics
 	model.health = ceili(c.grid.home_integrity * float(HEALTH_STEPS) / maxi(1, c.grid.home_max_integrity))
 	model.boss = TextDb.t(corp.final_boss, "display_name") if corp.final_boss != null else ""
-	for type in c.exploits:
-		var power := power_of(type)
-		if power >= 0 and power < model.powers.size():
-			model.powers[power] = false
 	for t in config.heat_thresholds:
 		if t != null and t.event_raid != null:
 			model.lines.append(HeatRules.effective_heat(t, c, config))
-	model.lines.sort()
+	IdSort.sort_ids(model.lines)
 	_ground(c, corp, config)
 	var line := {"to": CityViewModel.HOME, "way": _way(way)}
 	if not c.pending_raids.is_empty():
@@ -104,12 +96,8 @@ func _free(c: CampaignState, corp: CorporationData, config: CampaignConfigData, 
 			model.open = true
 		else:
 			gives.append("place")
-			model.sites[place]["gives"] = LESS_HEAT if s.objective == RC.SiteObjective.HEAT_REDUCTION else GROUND
-		var facts := {"tier": s.tier, "heat": int(brings["heat"]), "gives": gives, "raid": raid if brings["raid"] else {}}
-		if power_of(int(brings["exploit"])) >= 0:
-			gives.append("boss")
-			facts["power"] = power_of(int(brings["exploit"]))
-		model.free[place] = facts
+			model.sites[place]["gives"] = EXPLOIT if int(brings["exploit"]) >= 0 else LESS_HEAT if s.objective == RC.SiteObjective.HEAT_REDUCTION else GROUND
+		model.free[place] = {"tier": s.tier, "heat": int(brings["heat"]), "gives": gives, "raid": raid if brings["raid"] else {}}
 
 
 func _crew(c: CampaignState, corp: CorporationData) -> void:
