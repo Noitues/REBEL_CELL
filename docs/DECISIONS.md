@@ -10519,3 +10519,6 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   end with the same wax as the others. Smoke and dust are darker and start above what burns, foam further off is in shade, parked cars are smaller and dimmer from above, a car's headlights weaker than a machine's.
 - STAMPEDE is seen as a crowd: the close look goes where the most of those who turn round stand together (`_crowd_area`), FALSE ORDERS reach all of them at once (they come by radio), and the arrows start under
   their feet. What a container crushes breaks up in the moment of contact.
+- After round 12 (average 7.25): foam is clusters of small lumps on big ones in closer tones with teal shade; dust is thin, stepped cloud without ink; smoke thins as it climbs and glows from below. The highway is
+  higher (`deck_height` 19), houses keep `deck_clear` from it, and what of a machine would stand in its slab is not drawn (`rb_decked`). A standing trooper has one foot before the other, so neither leg hides the other.
+  On the map a big roof has one tone and half as many windows are lit. Water carries the far bank's lights as broken columns; a jam's headlights come on one after another.

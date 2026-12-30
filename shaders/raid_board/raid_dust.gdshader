@@ -31,11 +31,8 @@ void fragment() {
 	float d = puff(p);
 	float left = d - pow(age, 1.3) * 0.85; // it wears away from its edges and does not fade
 	float a = step(0.0, left);
-	vec2 grid = p * mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * 3.2 + seed * 13.0, cell = floor(grid), in_cell = fract(grid);
-	float light = dot(p, vec2(-0.5, 0.75)) + (rb_noise(p * 2.2 + seed * 9.0) - 0.5) * 0.3 + (rb_hash(cell + step(in_cell.x, in_cell.y) * 0.37) - 0.5) * 0.24; // a ball of it, in facets: light above, dark below
-	vec3 col = tone * (light > 0.1 ? vec3(0.92, 0.86, 0.78) : (light > -0.3 ? vec3(0.55, 0.52, 0.5) : vec3(0.27, 0.26, 0.3)));
-	col += rb_neon(p.x > 0.0 ? 0.1 : 0.6) * 0.16 * step(0.45, abs(p.x)) * (1.0 - rb_dark(at));
-	col *= left < 0.05 ? 0.4 : 1.0;
+	float light = dot(p, vec2(-0.5, 0.75)) + (rb_noise(p * 2.2 + seed * 9.0) - 0.5) * 0.5; // a ball of it: light above, dark below
+	vec3 col = tone * (light > 0.18 ? vec3(0.95, 0.9, 0.84) : (light > -0.22 ? vec3(0.62, 0.58, 0.54) : vec3(0.36, 0.34, 0.34)));
 	ALBEDO = (col + rb_fire(at, rc_time(TIME)) * 0.4) * mix(1.0, 0.45, rb_dark(at));
-	ALPHA = a * (left < 0.12 ? 0.7 : 0.94);
+	ALPHA = a * (left < 0.09 ? 0.25 : (left < 0.22 ? 0.5 : 0.72)) * (1.0 - 0.6 * smoothstep(0.5, 1.0, age)); // thin at its edges, in steps
 }

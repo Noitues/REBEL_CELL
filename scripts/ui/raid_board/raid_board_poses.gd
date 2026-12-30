@@ -11,6 +11,10 @@ extends RefCounted
 
 const STEP_SWING := 0.5
 const KNEE_BEND := 0.9
+## A trooper that stands has one foot before the other, and is turned a little: neither leg hides the other.
+const STAND: Array[float] = [-0.5, 0.42]
+const CROUCH := 0.05
+const TURNED := 0.3
 const STEP_LIFT := 0.09
 const BOB := 0.03
 ## From a trooper's hip to its knee, for the leg on +x (as build_raid_units.py places them).
@@ -67,7 +71,8 @@ static func _own(kind: String, s: Dictionary) -> Transform3D:
 		"TROOPER":
 			tilt.z = 0.05 * sin(s["gait"]) * s["go"] + 0.05 * sin(s["t"] * 6.0) * s["held"]
 			tilt.x = 0.09 * s["go"]
-			shift.y = BOB * (absf(cos(s["gait"])) - 1.0) * s["go"]
+			tilt.y = TURNED * (1.0 - s["go"])
+			shift.y = BOB * (absf(cos(s["gait"])) - 1.0) * s["go"] - CROUCH * (1.0 - s["go"])
 		_:
 			tilt.z = 0.04 * sin(s["t"] * 7.0) * s["held"]
 	return Transform3D(Basis.from_euler(tilt), shift)
@@ -106,7 +111,7 @@ static func _at(turn: Vector3, shift: Vector3 = Vector3.ZERO) -> Transform3D:
 
 ## How far (radians) thigh `i` of a trooper is swung: forward is less than 0. Held, it strains.
 static func _thigh(i: int, s: Dictionary) -> float:
-	return STEP_SWING * sin(s["gait"] + PI * i) * s["go"] - 0.12 * s["held"] * maxf(0.0, sin(s["t"] * 5.0 + i * PI))
+	return STEP_SWING * sin(s["gait"] + PI * i) * s["go"] + STAND[i % 2] * (1.0 - s["go"]) - 0.12 * s["held"] * maxf(0.0, sin(s["t"] * 5.0 + i * PI))
 
 
 ## The shin hangs from its thigh and bends as the leg comes forward.

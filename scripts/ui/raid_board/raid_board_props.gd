@@ -37,6 +37,10 @@ const KERB := 1.3
 ## A container's one bounce: seconds, metres.
 ## How many places parked cars keep clear of (as in raid_car.gdshader).
 const KEPT := 8
+const ARROWS_OVER := 60.0
+## Headlights reach so far (share) when the first cars stand, and their full way after the jam has run this much further (metres).
+const LAMP_LEAST := 0.55
+const LAMPS_COME := 160.0
 const HOP := 0.16
 const HOP_HIGH := 2.5
 
@@ -156,7 +160,9 @@ func headlights() -> PackedVector4Array:
 	var out := PackedVector4Array()
 	for q: Dictionary in _cars.values():
 		if not q["dying"] and float(q["front"]) > look.car_step * 3.0:
-			out.append_array(q["shine"])
+			var on := lerpf(LAMP_LEAST, 1.0, smoothstep(0.0, LAMPS_COME, float(q["front"]) - look.car_step * 3.0))  # they do not all light at once
+			for l: Vector4 in q["shine"]:
+				out.append(Vector4(l.x, l.y, l.z * on, l.w * on))
 	return out
 
 
@@ -205,7 +211,7 @@ func advance(delta: float, near: float) -> void:
 				debris.throw(at_street(e), RAM_STONES, "RAM")
 				debris.dust(at_street(e), 0.1)
 	if _arrows != null:
-		(_arrows.material_override as ShaderMaterial).set_shader_parameter(&"over", 60.0 * (1.0 - low))
+		(_arrows.material_override as ShaderMaterial).set_shader_parameter(&"over", _arrow_over())
 	for e: int in _boxes:
 		_fall(e, delta)
 	debris.advance(delta)
@@ -409,8 +415,14 @@ func _lay_arrows(turned: Array) -> void:
 	mat.shader = ARROW
 	mat.render_priority = ORDER - 1
 	mat.set_shader_parameter(&"tone", look.orders)
+	mat.set_shader_parameter(&"over", _arrow_over())
 	_arrows.material_override = mat
 	add_child(_arrows)
+
+
+## How far before the city the arrows are drawn: on the map nothing hides them, down there the highway above them does.
+func _arrow_over() -> float:
+	return ARROWS_OVER * smoothstep(0.75, 1.0, 1.0 - low)
 
 
 func arrow(st: SurfaceTool, at: Vector2, d: Vector2, gone: float) -> void:

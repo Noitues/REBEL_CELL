@@ -37,6 +37,8 @@ const UNDER_BOX := 4
 const AT_REST := 0.6
 
 var look: RaidBoardLookData
+## The highways over the streets (city metres).
+var decks: Array[PackedVector2Array] = []
 ## The camera's basis: models face it.
 var facing := Basis.IDENTITY
 ## 0 on the map, 1 down in the street: there they stand upright on the road.
@@ -73,6 +75,19 @@ func clear() -> void:
 	_bodies.clear()
 	_states.clear()
 	knocks.clear()
+
+
+## The stretch of highway nearest to city point `p` (world x, z of its two ends), all 0 when none is near.
+func _deck_by(p: Vector2) -> Vector4:
+	var most := look.deck_half + look.body_high
+	var out := Vector4.ZERO
+	for line in decks:
+		for k in line.size() - 1:
+			var far := Geometry2D.get_closest_point_to_segment(p, line[k], line[k + 1]).distance_to(p)
+			if far < most:
+				most = far
+				out = Vector4(line[k].x, line[k].y, line[k + 1].x, line[k + 1].y) * look.metre
+	return out
 
 
 ## A hit by piece `by` reaches unit `id` in `after` seconds: until then it stands as it did.
@@ -124,7 +139,10 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		mat.set_shader_parameter(&"flash", 1.0 if knocks.has(id) and not free and float(knocks[id]["white"]) > 0.0 else 0.0)
 		mat.set_shader_parameter(&"hot", 1.0 if not free and u["by"] == "FIRE" and int(u["hold"]) > 0 else 0.0)
 		mat.set_shader_parameter(&"dim", look.dark_body if u["dark"] else 1.0)
+		var over := _deck_by(q["at"]) if low > 0.5 else Vector4.ZERO
 		for m: ShaderMaterial in [mat, mat.next_pass]:
+			m.set_shader_parameter(&"deck", over)
+			m.set_shader_parameter(&"deck_size", Vector2(look.deck_half, look.deck_height - look.deck_deep) * look.metre)
 			m.set_shader_parameter(&"from_world", Projection(b.global_transform.affine_inverse()))
 			m.set_shader_parameter(&"sunk", (SUNK_LOW if u["kind"] == "SCOUT" else SUNK) if not free and u["by"] == "FOAM" and int(u["hold"]) > 0 else -100.0)
 		var pool: MeshInstance3D = b.get_node("Pool")

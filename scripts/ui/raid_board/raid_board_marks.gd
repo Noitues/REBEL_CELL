@@ -190,6 +190,7 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 		hits.strike(model, _before, f, _walk_seconds if _walked < 1.0 else 0.0)
 	_word_wait = hits.due()
 	stage.effects.show_frame(f, jump)
+	stage.figures.decks = model.city.decks
 	stage.props.stands.clear()
 	for u: Dictionary in f["units"]:
 		if int(u["back"]) > 0 and int(u["corner"]) >= 0:
@@ -314,7 +315,7 @@ func _met_by(c: Dictionary) -> PackedVector2Array:
 	var pts := PackedVector2Array()
 	var turned: bool = (_now["units"] as Array).any(func(u: Dictionary) -> bool: return (c["us"] as Array).has(u["id"]) and int(u["back"]) > 0)
 	for u: Dictionary in _now["units"]:
-		var too: bool = turned and int(u["back"]) > 0 and stage.near() >= 0.5 and _spots.has(int(u["id"])) and stage.room().has_point(stage.pixel(_spots[int(u["id"])]))
+		var too: bool = turned and int(u["back"]) > 0 and stage.near() >= 0.5 and _spots.has(int(u["id"])) and stage.room().grow(stage.px(look.body_high * stage.bulk)).has_point(stage.pixel(_spots[int(u["id"])]))
 		if ((c["us"] as Array).has(u["id"]) or too) and int(u["corner"]) >= 0 and not u["out"]:  # and whoever else turned round with them
 			pts.append(_at(int(u["corner"])) if stage.near() < 0.5 or not _spots.has(int(u["id"])) else stage.pixel(_spots[int(u["id"])]) - Vector2(0, stage.px(look.body_high * stage.bulk * 0.4)))
 	return pts
@@ -329,7 +330,7 @@ func _loops_of(c: Dictionary) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	for p in _met_by(c):
 		var ring := Rect2(p - Vector2(r, r * 0.8), Vector2(r, r * 0.8) * 2.0)
-		if not stage.room().has_point(p):
+		if not stage.room().grow(r).has_point(p):
 			continue  # the camera is not on that one
 		var joined := false
 		for i in out.size():

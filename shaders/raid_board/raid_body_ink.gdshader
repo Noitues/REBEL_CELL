@@ -9,6 +9,9 @@ uniform float sunk = -100.0;
 uniform mat4 from_world = mat4(1.0);
 uniform float whole = 0.0;
 uniform float gone = 0.0;
+uniform vec4 deck = vec4(0.0);
+uniform vec2 deck_size = vec2(1.5, 1.0);
+varying vec3 at;
 varying vec3 fig;
 varying float up;
 uniform vec3 ink : source_color = vec3(0.01, 0.01, 0.03);
@@ -17,11 +20,12 @@ void vertex() {
 	fig = whole > 0.5 ? (from_world * MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz : VERTEX;
 	up = fig.y;
 	VERTEX += vec3(UV, UV2.x) * width;
+	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	VERTEX -= inverse(mat3(MODEL_MATRIX)) * INV_VIEW_MATRIX[2].xyz * back;
 }
 
 void fragment() {
-	if (up < sunk || (gone > 0.0 && rb_left(fig) < gone)) discard;
+	if (up < sunk || rb_decked(at, deck, deck_size.x, deck_size.y) || (gone > 0.0 && rb_left(fig) < gone)) discard;
 	ALBEDO = ink;
 	ALPHA = 1.0; // drawn after the blueprint, which shows through walls
 }

@@ -184,6 +184,8 @@ func buildings(model: RaidBoardModel, area: Rect2) -> Array[ArrayMesh]:
 			foot = foot.duplicate()
 			foot.reverse()
 		if detail.has_point(foot[0]):
+			if _in_deck(foot, model):
+				continue
 			foot = _clear_of_houses(foot, houses)
 			if foot.is_empty():
 				continue
@@ -349,6 +351,21 @@ func _walls(poly: PackedVector2Array, low: float, up: float, color: Color, id: f
 		along += d
 
 
+## The ground a stretch of highway from `a` to `b` keeps free of houses.
+func _under_deck(a: Vector2, b: Vector2) -> PackedVector2Array:
+	var side := (b - a).orthogonal().normalized() * (look.deck_half + look.deck_clear)
+	return PackedVector2Array([a + side, b + side, b - side, a - side])
+
+
+## Whether house `foot` would stand in the highway.
+func _in_deck(foot: PackedVector2Array, model: RaidBoardModel) -> bool:
+	for line in model.city.decks:
+		for k in line.size() - 1:
+			if line[k].distance_to(line[k + 1]) > 0.1 and not Geometry2D.intersect_polygons(foot, _under_deck(line[k], line[k + 1])).is_empty():
+				return true
+	return false
+
+
 ## Small houses for the lots the city's plan leaves bare round the raid, in rows along their block: [foot, height, number] each. A few
 ## lots stay open. Only for the eye: no rule knows of them.
 func _fill(model: RaidBoardModel, detail: Rect2, stand: Array[Array]) -> Array[Array]:
@@ -359,8 +376,7 @@ func _fill(model: RaidBoardModel, detail: Rect2, stand: Array[Array]) -> Array[A
 	for line in model.city.decks:  # nothing stands under the highway
 		for k in line.size() - 1:
 			if detail.has_point(line[k]) and line[k].distance_to(line[k + 1]) > 0.1:
-				var side := (line[k + 1] - line[k]).orthogonal().normalized() * (look.deck_half + 3.0)
-				_take(taken, PackedVector2Array([line[k] + side, line[k + 1] + side, line[k + 1] - side, line[k] - side]))
+				_take(taken, _under_deck(line[k], line[k + 1]))
 	var out: Array[Array] = []
 	var n := model.city.footprints.size()
 	for b in model.city.blocks.size():

@@ -22,6 +22,8 @@ uniform vec3 stain : source_color = vec3(0.6, 0.42, 0.27);
 uniform vec4 lamp_at = vec4(0.0); // the street lamp nearest to it (world), w = how much of its light comes this far
 uniform vec3 lamp_color : source_color = vec3(1.0, 0.8, 0.5);
 uniform float neon = 1.0; // the tubes on both sides of the street along its edges
+uniform vec4 deck = vec4(0.0); // the highway over it: a stretch of it (world), half its width, its underside
+uniform vec2 deck_size = vec2(1.5, 1.0);
 uniform float line = 0.0042; // half an ink line, in lengths of the model
 varying vec3 fig;
 varying float up;
@@ -59,7 +61,7 @@ vec2 patches(vec3 p) {
 }
 
 void fragment() {
-	if (up < sunk) discard;
+	if (up < sunk || rb_decked(at, deck, deck_size.x, deck_size.y)) discard;
 	float left = rb_left(fig) - gone;
 	if (gone > 0.0 && left < 0.0) discard;
 	vec3 col;

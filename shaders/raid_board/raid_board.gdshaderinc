@@ -130,11 +130,19 @@ float rb_busy(vec2 p) {
 	return b > 0.62 ? 1.0 : (b > 0.52 ? 0.55 : (b > 0.42 ? 0.2 : 0.0));
 }
 
+// Whether world point `at` lies within or over the highway deck whose stretch is `line` (world x, z, x, z), `half` wide each way, from `under` up: nothing that walks below shows there.
+bool rb_decked(vec3 at, vec4 line, float half_wide, float under) {
+	vec2 d = line.zw - line.xy;
+	float l = dot(d, d);
+	if (l < 0.01 || at.y < under) return false;
+	return distance(at.xz, line.xy + d * clamp(dot(at.xz - line.xy, d) / l, 0.0, 1.0)) < half_wide;
+}
+
 // The light that hangs over the city at `p`, seen from above: wide pools of its signs' colours, brightest where it is busy.
 vec3 rb_pool(vec2 p) {
 	float hue = rb_noise(p * 0.05 + 21.0), much = rb_noise(p * 0.085 + 60.0) + 0.16 * rb_busy(p);
 	vec3 c = hue > 0.56 ? vec3(0.9, 0.12, 0.42) : (hue > 0.44 ? vec3(0.95, 0.42, 0.12) : vec3(0.06, 0.42, 0.56));
-	return c * (much > 0.86 ? 0.17 : (much > 0.74 ? 0.085 : (much > 0.62 ? 0.035 : 0.0)));
+	return c * (much > 0.84 ? 0.13 : (much > 0.72 ? 0.06 : 0.0));
 }
 
 // A quarter of the city from above, on ground of the colour `ground` (linear): one tone, and the light over it.

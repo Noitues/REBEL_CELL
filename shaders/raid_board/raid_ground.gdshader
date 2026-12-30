@@ -25,8 +25,14 @@ void fragment() {
 		col += col * smoothstep(0.9, 1.0, wave) * 1.2;
 		float swell = rb_cloud(m * vec2(0.018, 0.05) + vec2(rc_time(TIME) * 0.03, 0.0));
 		vec3 deep = swell > 0.6 ? vec3(0.018, 0.045, 0.07) : (swell > 0.45 ? vec3(0.011, 0.028, 0.048) : vec3(0.006, 0.015, 0.028));
-		float streak = step(0.66, rb_noise(m * vec2(0.03, 0.3) + vec2(0.0, rc_time(TIME) * 0.4))) * step(0.72, rb_noise(m * vec2(0.021, 0.008) + 5.0));
-		deep += (rb_noise(m * 0.01) > 0.5 ? vec3(0.3, 0.17, 0.05) : vec3(0.05, 0.2, 0.24)) * streak * 0.5;
+		// the windows and signs of the far bank stand in it as broken columns, straight towards who looks
+		vec2 to_eye = normalize(INV_VIEW_MATRIX[2].xz), q = vec2(dot(m, vec2(to_eye.y, -to_eye.x)), dot(m, to_eye));
+		float ripple = rb_noise(vec2(q.x * 0.11, q.y * 0.5 - rc_time(TIME) * 0.7));
+		q.x += (ripple - 0.5) * 3.0;
+		float lane = floor(q.x / 6.0), across = abs(fract(q.x / 6.0) - 0.5), one = rb_hash(vec2(lane, 4.0));
+		float broken = step(0.42, ripple) * step(across, 0.2 + 0.25 * ripple) * step(0.38, one) * step(0.4, rb_noise(vec2(lane * 3.1, q.y * 0.045)));
+		deep += mix(vec3(0.55, 0.26, 0.07), rb_neon(rb_hash(vec2(lane, 9.0))), step(0.6, one)) * broken * 0.24 * (1.0 - rb_dark(at.xz));
+		deep += vec3(0.02, 0.035, 0.045) * step(0.8, ripple); // the crests
 		vec3 broad = mix(vec3(0.012, 0.035, 0.06), vec3(0.02, 0.062, 0.095), step(0.5, rb_noise(m * vec2(0.012, 0.03) + vec2(0.0, rc_time(TIME) * 0.05)))); // two tones of slow water from above
 		broad += vec3(0.5, 0.25, 0.09) * step(0.7, rb_noise(m * vec2(0.02, 0.2))) * step(0.6, rb_noise(m * 0.013 + 4.0)) * 0.22;
 		col = mix(broad, deep, stuff);

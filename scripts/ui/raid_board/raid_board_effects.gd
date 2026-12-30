@@ -164,7 +164,7 @@ func _swarm(mesh: Mesh, shader: Shader, count: int, over: int = OVER) -> Diction
 func _spill(z: Dictionary, jump: bool) -> Dictionary:
 	var ball := RaidBoardDebris.mesh_of(RaidBoardDebris.LUMPS[int(z["at"]) % 3])
 	var pts := _points(z["area"], look.foam_step)
-	var rows := 9
+	var rows := 14
 	var q := _swarm(ball, FOAM, pts.size() * rows)
 	var from := model.corners[int(z["at"])]
 	var spots := PackedVector2Array()
@@ -186,8 +186,14 @@ func _spill(z: Dictionary, jump: bool) -> Dictionary:
 		else:  # and heads on heads of it, high in the middle of the street
 			side *= 0.95
 			var high := 1.0 - pow(side.length() / (look.foam_wide * 1.4), 2.0)
-			r = maxf(look.foam_bubble.x, most * lerpf(0.4, 1.5, luck(i + 37)))
-			up = most * high * 0.24
+			if kind >= 8:  # small ones that sit on the big one before them
+				r = lerpf(look.foam_bubble.x, most * 0.55, luck(i + 37))
+				var on := i - kind + 5 + kind % 3
+				side = Vector2(luck(on) - 0.5, luck(on + 991) - 0.5) * 1.9 * look.foam_wide + Vector2.RIGHT.rotated(TAU * luck(i + 83)) * most * 0.75
+				up = most * (0.2 + 0.4 * luck(i + 53)) * maxf(0.0, high)
+			else:
+				r = most * lerpf(0.7, 1.15, luck(i + 37))
+				up = most * high * 0.24
 		var p := pts[i / rows] + side
 		spots.append(p)
 		(q["mm"] as MultiMesh).set_instance_transform(i, Transform3D(turned.scaled(Vector3.ONE * r * look.metre), Vector3(p.x, up, p.y) * look.metre))

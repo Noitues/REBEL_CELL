@@ -30,7 +30,9 @@ const ZONES := 3
 @export var street_half: float = 7.0
 @export var avenue_half: float = 11.0
 @export var deck_half: float = 15.0
-@export var deck_height: float = 14.0
+@export var deck_height: float = 19.0
+## Houses keep this far from its edge (metres).
+@export var deck_clear: float = 9.0
 ## How deep the highway's walls hang below it, how high they stand above it, and how far apart its piers are (metres).
 ## The order and the candle while nobody points at them: this share of their light, so the board is what one looks at.
 @export_range(0.3, 1.0) var rest_light: float = 0.88
@@ -98,8 +100,8 @@ const ZONES := 3
 @export var hush_seconds: float = 1.7
 ## Foam: metres between its bubbles along a street, how wide it spreads, bubble radius (least, most), metres a second.
 @export var foam_step: float = 7.0
-@export var foam_wide: float = 23.0
-@export var foam_bubble: Vector2 = Vector2(5, 21)
+@export var foam_wide: float = 20.0
+@export var foam_bubble: Vector2 = Vector2(4, 15)
 ## The foam itself, set hard and dirty (its sticker keeps the brighter `foam`).
 @export var foam_body: Color = Color("#def5ee")
 @export var spread_speed: float = 420.0
@@ -121,7 +123,7 @@ const ZONES := 3
 ## The light of a heavy landing, and the ink round a small stone (world units).
 @export var impact: Color = Color("#ffe9c0")
 @export var chip_line: float = 0.06
-@export var dust_color: Color = Color("#8b8073")
+@export var dust_color: Color = Color("#a3968a")
 @export var dust_wide: float = 88.0
 @export var dust_seconds: float = 1.3
 @export var dust_clouds: int = 26

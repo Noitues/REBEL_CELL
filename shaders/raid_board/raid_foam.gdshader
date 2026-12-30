@@ -50,8 +50,8 @@ void vertex() {
 
 void fragment() {
 	// facets lie on a round heap, so the bands follow the heap and not every stone of it
-	float lit = dot(normalize(mix(way, normalize(round_way), 0.42)), normalize(vec3(-0.5, 0.75, 0.42)));
-	vec3 col = tone * (lit > 0.62 ? vec3(0.92, 1.02, 0.95) : (lit > 0.22 ? vec3(0.3, 0.52, 0.52) : (lit > -0.2 ? vec3(0.075, 0.18, 0.22) : vec3(0.05, 0.13, 0.16))));
+	float lit = dot(normalize(mix(way, normalize(round_way), 0.6)), normalize(vec3(-0.5, 0.75, 0.42)));
+	vec3 col = tone * (lit > 0.62 ? vec3(0.7, 0.8, 0.76) : (lit > 0.25 ? vec3(0.36, 0.52, 0.52) : (lit > -0.2 ? vec3(0.13, 0.25, 0.28) : vec3(0.07, 0.15, 0.18))));
 	float each = fract(seed * 7.0 + dot(floor(way * 9.0), vec3(3.17, 5.71, 2.37)));
 	col *= 0.8 + 0.4 * each; // no two facets alike, some of them cream
 	col = mix(col, col * vec3(1.05, 1.0, 0.94), step(0.72, each));
@@ -59,7 +59,7 @@ void fragment() {
 	col *= mix(1.0, 0.5, low);
 	col = mix(col, stain * (lit > 0.28 ? 0.6 : 0.25), step(0.8, rb_noise(at.xz * 1.1 + at.y * 1.3)) * 0.25);
 	float beside = dot(way.xz, normalize(INV_VIEW_MATRIX[0].xz)); // the street's tubes on its flanks
-	col += rb_neon(beside > 0.0 ? 0.08 : 0.6) * 0.3 * step(0.45, abs(beside)) * step(0.4, rb_noise(at.xz * 0.12 + 5.0)) * (1.0 - rb_dark(at.xz)) * (1.0 - heat);
+	col += rb_neon(beside > 0.0 ? 0.08 : 0.6) * 0.13 * step(0.62, abs(beside)) * step(0.62, rb_noise(at.xz * 0.12 + 5.0)) * (1.0 - rb_dark(at.xz)) * (1.0 - heat);
 	col = mix(col, tone * (0.5 + 0.7 * max(lit, 0.0)), young * 0.4); // fresh foam is wet and bright
 	vec3 char_col = (lit > 0.4 ? vec3(0.1, 0.07, 0.06) : vec3(0.03, 0.025, 0.03)) + fire_color * step(0.62, rb_noise(at.xz * 3.0 + rc_time(TIME) * 0.8)) * (1.0 - smoothstep(0.7, 1.0, heat)) * 0.9;
 	col = mix(col, char_col, step(0.12 + 0.2 * seed, heat));
