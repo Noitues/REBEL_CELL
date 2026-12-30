@@ -217,7 +217,7 @@ func _apply_in() -> void:
 		var u := 1.0 if _at_wall else RoomPath.go_in(_span("camera"))
 		view.passage_camera(u)
 		view.passage_power(lerpf(1.0, float(_common["push_power"]), minf(1.0, u * 3.0)))
-		view.passage_light(lerpf(float(_common["answer_energy"]), 1.0, NetrunCameraRig.ease(u)))
+		view.passage_light(lerpf(float(_common["answer_energy"]), float(_common["arrive_energy"]), NetrunCameraRig.ease(u)))
 	if _plan.has("dim"):
 		var d := _span("dim")
 		var level := 1.0 if d <= 0.0 else (0.6 if d < 0.5 else float(_common["still_level"]))
