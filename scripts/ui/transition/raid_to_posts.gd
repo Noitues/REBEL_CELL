@@ -2,7 +2,7 @@ class_name RaidToPosts
 extends Control
 ## F2, to the posts: the city tips under the player until it is the raid's table (docs/storyboards/transitions/F2_city_to_posts.md). One world, one camera: the raided
 ## place goes straight across the screen, the raid's light spreads from it, their stroke lies down into the streets they will walk. It starts from what
-## `RaidAtHandCity` leaves standing and ends on the raid board's own first picture. It changes no state. A press ends it at once; an open panel holds it;
+## `RaidAtHandCity` leaves standing and ends on the raid board's own first picture; with a `RaidBoardOpening` told `from_city` that opening goes on from there. It changes no state. A press ends it at once; an open panel holds it;
 ## reduce effects and headless show the end.
 
 const LOOK: RaidToPostsLook = preload("res://content/config/raid_to_posts_look.tres")
@@ -41,6 +41,7 @@ func play(p_coming: RaidAtHandCity, p_board: RaidBoardView, near: CityNear, site
 ## All but the clock: `show_at` then shows any second of it.
 func open(p_coming: RaidAtHandCity, p_board: RaidBoardView, near: CityNear, site: Vector2) -> void:
 	coming = p_coming
+	coming.hold_city()
 	board = p_board
 	_site = site
 	var world := coming.city.stage as World
@@ -48,6 +49,7 @@ func open(p_coming: RaidAtHandCity, p_board: RaidBoardView, near: CityNear, site
 	_path = CameraPath.new(HeldPose.of(world.camera, held)).to(HeldPose.of(board.stage.camera, held), LOOK.tilt, &"answer")
 	world.lend(board)
 	_raid = world.open_raid(board.stage, near)
+	board.process_mode = Node.PROCESS_MODE_DISABLED  # its own opening waits until it has the picture
 	board._paper.hide()  # theirs is on the screen already, and stays
 
 
@@ -61,11 +63,12 @@ func show_at(t: float) -> void:
 	_raid.front(_site, LOOK.reach * ease(_part(t, LOOK.light), LOOK.bend))
 	_raid.things(_part(t, LOOK.things))
 	var own := _part(t, LOOK.board)
-	board.process_mode = Node.PROCESS_MODE_INHERIT if own > 0.0 else Node.PROCESS_MODE_DISABLED  # its marks stand where the camera has come to
+	board.marks.lay()
 	board.marks.modulate.a = own
 	board._hud.modulate.a = own
 	coming.hand.laid = _part(t, LOOK.line)
 	coming.hand.self_modulate.a = 1.0 - own  # the place's name and their sign: the board writes its own
+	coming.hand.order.modulate.v = lerpf(1.0, board._paper.modulate.v, coming.hand.laid)
 	coming.hand.redraw()
 	coming.hand.verb.hide()
 	var city := coming.city
@@ -114,6 +117,7 @@ func _finish() -> void:
 	show_at(seconds())
 	board.process_mode = Node.PROCESS_MODE_INHERIT
 	coming.hand.hide()
+	coming.hand.order.modulate.v = 1.0
 	var city := coming.city
 	board._paper.show()
 	city.hide()

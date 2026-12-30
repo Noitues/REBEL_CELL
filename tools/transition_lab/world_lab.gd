@@ -1,7 +1,7 @@
 extends Control
 ## The World (docs/storyboards/WORLD.md) from the title over the city down into the street before a real place, and back. A frame depends only on the edge
 ## and the time.
-##   bash tools/cloud/render.sh <out.avi> 12 res://tools/transition_lab/world_lab.tscn -- --edge=down|up|title|on     [--site=<id>]
+##   bash tools/cloud/render.sh <out.avi> 12 res://tools/transition_lab/world_lab.tscn -- --edge=down|up|title|on     [--site=<id>] [--stretch=0..2]
 ##   --edge=up --seconds=2.2: the way up in another time
 ##   --edge=jack: the real city view: a place, a person, JACK IN, down, and up again
 ##   ... world_lab.tscn -- --out=<dir> --stills=down:0.0,down:3.0,run:0,title:0     (single frames)     --measure     (what it costs on this machine)
@@ -18,6 +18,7 @@ var board: RaidBoardView
 var raid_from: HeldPose
 var raid_end: HeldPose
 var site := 1
+var stretch := 0
 var picked: WorldPose
 var rest: WorldPose
 var before: WorldPose
@@ -38,6 +39,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	world.lend(self)
 	site = int(arg.get("site", "1"))
+	stretch = int(arg.get("stretch", "0"))
 	up = float(arg.get("seconds", "0"))
 	if not site in campaign.free:
 		campaign.free.append(site)
@@ -49,8 +51,8 @@ func _ready() -> void:
 	world.keep_home(world.at(CityViewModel.HOME))
 	world.finish_home()
 	t = Time.get_ticks_msec()
-	world.prepare_street(site, 7)
-	while not world.has_street(site):
+	world.prepare_street(site, 7, {}, stretch)
+	while not world.has_street(site, stretch):
 		await get_tree().process_frame
 	print("TOOK street ms ", Time.get_ticks_msec() - t, " longest piece ", world.street.longest, " ", world.street.fronts.summary, " columns ", world.street.plan.columns, " missing ", WorldShaders.missing)
 	_facts()
@@ -122,7 +124,7 @@ func _jack() -> void:
 	await _wait(1.4)
 	print("JACK goes ", view.go())
 	await way.arrived
-	print("JACK arrived ", world.has_street(site))
+	print("JACK arrived ", world.has_street(site, stretch))
 	await _wait(1.2)
 	way.up()
 	await way.returned

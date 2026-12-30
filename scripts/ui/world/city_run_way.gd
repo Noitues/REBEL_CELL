@@ -12,6 +12,9 @@ var view: CityView
 var world: World
 ## The seed a site's street is drawn with: `func(site: int) -> int`.
 var seed_of: Callable
+## What the run has where, and which of the streets that share the place it takes: `func(site: int) -> Dictionary` ({"kinds", "stretch"}), as `World.prepare_street`
+## wants them. Not set: a street without rooms, the first.
+var run_of := Callable()
 var site := CityViewModel.NOWHERE
 var _down := false
 var _up := false
@@ -28,7 +31,7 @@ func _init(p_view: CityView, p_world: World, p_seed_of: Callable) -> void:
 
 func _picked(id: int) -> void:
 	if id != CityViewModel.NOWHERE and not _down:  # it is built while the player chooses who goes
-		world.prepare_street(id, seed_of.call(id))
+		_prepare(id)
 
 
 ## Down from the city view as it stands into the street of `p_site`.
@@ -36,11 +39,16 @@ func down(p_site: int) -> void:
 	site = p_site
 	_down = true
 	_back = world.shown()
-	world.prepare_street(site, seed_of.call(site))
+	_prepare(site)
 	view.hold(true)
 	world.descend(world.street_pose(world.numbers.first_stand)).ended.connect(func(_skipped: bool) -> void:
 		_fade()
 		arrived.emit(), CONNECT_ONE_SHOT)
+
+
+func _prepare(id: int) -> void:
+	var run: Dictionary = run_of.call(id) if run_of.is_valid() else {}
+	world.prepare_street(id, seed_of.call(id), run.get("kinds", {}), run.get("stretch", 0))
 
 
 ## Up again from where the camera stands, to `to` (none: the stand it left the city from), in `seconds` (none: as the World has it).

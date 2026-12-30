@@ -152,14 +152,16 @@ func keep_home(at: Vector2) -> void:
 
 ## Starts to build the street of the run at `site`, whose place the city view has set (`set_places`); as soon as it is picked, not when it is needed.
 ## The one before goes, unless it is the same.
+## `stretch`: which of the streets that share the place (0 to 2, `WorldCityLayerData.others`). A street with other rooms than the one that stands is built anew.
 ## `kinds`: what stands in the rooms, id ("r<step>_<lane>") -> {kind (StreetRoomKit), elite}; where the run has none the front stays whole. None at all: by column.
-func prepare_street(site: int, art_seed: int, kinds: Dictionary = {}) -> void:
-	if street != null and street.site == site or not layer.streets.has(site):
+func prepare_street(site: int, art_seed: int, kinds: Dictionary = {}, stretch: int = 0) -> void:
+	var which := layer.street_of(site, stretch)
+	if which.x < 0 or street != null and street.site == site and street.stretch == stretch and (kinds.is_empty() or street.kinds == kinds):
 		return
 	drop_street()
-	var which := layer.streets[site]
 	var plan := WorldStreetPlan.of(_far.city, which.x, at(site), numbers.run_long, look.metre, which.y == 1)
 	street = WorldStreet.new(site, plan, art_seed, _house, numbers, look.metre, kinds)
+	street.stretch = stretch
 	add_place(street)
 
 
@@ -189,9 +191,9 @@ func open_raid(stage: RaidBoardStage, near: CityNear) -> WorldRaid:
 	return raid
 
 
-## True when the street of `site` stands.
-func has_street(site: int) -> bool:
-	return street != null and street.site == site and street.is_done()
+## True when the street of `site` stands (its `stretch`-th).
+func has_street(site: int, stretch: int = 0) -> bool:
+	return street != null and street.site == site and street.stretch == stretch and street.is_done()
 
 
 ## The run is over and the camera is up again: its street goes.

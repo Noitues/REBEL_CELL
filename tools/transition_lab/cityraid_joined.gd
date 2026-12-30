@@ -5,6 +5,7 @@ extends Control
 ##   ... cityraid_joined.tscn -- --out=<dir> --stills=F1:0.0,F6:1.2      (single frames)
 ##   ... cityraid_joined.tscn -- --edge=loop      (by hand: F7, TO THE POSTS, the raid's last frame, NEXT, F6, the city)
 ##   ... cityraid_joined.tscn -- --edge=auto      (the same, pressed by itself, for a film)
+##   ... cityraid_joined.tscn -- --edge=opens      (F7, TO THE POSTS, and the board's own opening goes on from there)
 
 const FIX := "res://tools/raid_board_lab/fixtures/"
 const HOLD := 0.7
@@ -49,7 +50,7 @@ func _ready() -> void:
 		get_tree().quit()
 		return
 	_edge = arg.get("edge", "loop")
-	if _edge in ["loop", "auto"]:
+	if _edge in ["loop", "auto", "opens"]:
 		_loop()
 		return
 	_set_up(_edge)
@@ -57,7 +58,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _edge in ["", "loop", "auto"]:
+	if _edge in ["", "loop", "auto", "opens"]:
 		return
 	_show(_edge, _t)
 	_t += delta
@@ -149,6 +150,10 @@ func _raid(id: String) -> RaidBoardModel:
 func _board(model: RaidBoardModel, at: int) -> void:
 	board = RaidBoardView.new()
 	_add(board)
+	var opening := RaidBoardOpening.new()
+	board.join(opening)
+	board.event.force = RaidBoardEvent.Length.LATER
+	opening.from_city = at == 0
 	CityMeshes.of_session().prepare_near(String(model.data["name"]), model)
 	board.open(model, at, false, [], CityMeshes.of_session().borrow_near(String(model.data["name"])))
 
@@ -166,20 +171,25 @@ func _order(model: RaidBoardModel) -> RaidPaper:
 ## All of it by hand, once round.
 func _loop() -> void:
 	_set_up("F7")
-	if _edge == "auto":
+	if _edge != "loop":
 		coming.ready_to_go.connect(func() -> void: _after(0.8, coming.hand.verb.pressed.emit))
 	coming.play(true, 44, WON)
 	await coming.to_the_posts
-	var model := _raid("raid_found")
-	_board(model, model.frames.size() - 2)
+	var opens := _edge == "opens"
+	var model := _raid("raid_works" if opens else "raid_found")
+	_board(model, 0 if opens else model.frames.size() - 2)
 	posts = RaidToPosts.new()
 	_add(posts)
 	posts.play(coming, board, CityMeshes.of_session().borrow_near(String(model.data["name"])), city.stage.at(SITE))
 	await posts.ended
+	if opens:
+		await board.played_out
+		_after(1.0, get_tree().quit)
+		return
 	await get_tree().create_timer(1.0).timeout
 	board.show_frame(model.frames.size() - 1)
 	if _edge == "auto":
-		_after(6.0, board.go_pressed.emit)
+		_after(4.0, board.go_pressed.emit)
 	await board.go_pressed
 	board.stage.push(Rect2(Vector2.ZERO, Vector2.ONE * 1000.0), 0.0)  # the endings will leave it over the map
 	coming.let_go(_facts(52, 10, OURS, FREE, false))
