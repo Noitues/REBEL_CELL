@@ -10889,6 +10889,10 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - `World.prepare_street` and `prepare_home` open `CityMeshes` again if someone closed it since; a street that waited for the closed meshes goes. Only tests close it.
 - `NetrunScene._resume_in_room`: a page that was asked for while the street was built stands; the fight is not built a second time.
 
+## 2026-12-30 - A street never waits on the main thread for a model that still loads (orchestrator)
+
+- CONTINUE into an open run could stop the game for good: `WorldStreetBuilder` asked for its lamps and furniture before they had been loaded, and that load may need the thread that waits. `waits()` now asks for the rules and the models, `raise()` waits by asking, and a street that is thrown away early leaves what still loads to a later one.
+
 ## 2026-12-30 - The last fight's room is a fight's room; the Core's plinth has a ground (storyboard group "end")
 - `WorldRoom.alone` makes a hall that is in no house, `RoomLock.hang_in` hangs the lock in it without a street view; `night_behind` (`route_room.gdshader`, off by default) leaves the store out. Used by `HqLastRoom` (H3).
 - `GenomeCoreDeck`: stairs beside each gate, a wall at the rim, a stepped middle with Solace's cross, lines of light, lamps, parked cars. It burns with the lowest power, in our colour once the Core is ours. Numbers: `GenomeCoreLookData`, group Plinth.
