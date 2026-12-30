@@ -10,6 +10,8 @@ signal go_pressed
 signal played(move: Dictionary)
 ## What the frame shows has all played out: whoever plays a raid by itself may show the next one.
 signal played_out
+## The board is left: only the city, what stands in it and the marks are in the picture. What the city needs to know of the raid.
+signal left(record: RaidOverRecord)
 
 ## An event is looked at this long at least (seconds), even when everyone has left it.
 const LOOKED := 1.2
@@ -18,6 +20,7 @@ const JAM_STAY := 0.6
 ## The camera does not move for less than this (metres).
 const NUDGE := 5.0
 const LOOK := preload("res://content/config/raid_board_look.tres")
+const ORDER := "RAID ORDER"
 const CARDS := [["WALL", "ROADBLOCK"], ["JAM", "JAM"], ["FOAM", "FOAM"], ["ORDERS", "FALSE ORDERS"], ["FIRE", "CAR FIRE"], ["DARK", "BLACKOUT"]] # TR
 const WALL_SAYS := "Nobody walks through it. A truck rams it open." # TR
 ## Under a container and at a JAM it begins when the camera is this far on its way (0 to 1), so no street lies empty.
@@ -84,6 +87,9 @@ var _peopled := false  # someone is, or was, in the picture of this event
 var _stay := 0.0  # seconds until it goes back (INF: the player looks)
 var _index := 0
 var _waits := false  # a frame to show once the camera is there
+## Their stamp on each line of the order; none when they go for one site only.
+var stamps: Array[RaidLostStamp] = []
+var _leaving := -1.0  # seconds since the board is left; INF: it is; less than 0: it is not
 var _report_in := INF  # seconds until the report on the raid comes
 var _arrived := 1.0  # how far the way in from the map is done
 var _zoom := -1  # the step of look_steps the player looks at, -1 = not looking
@@ -167,6 +173,8 @@ func open(p_model: RaidBoardModel, at: int = 0, arrive: bool = false, seen: Arra
 	_in_takes = look.zoom_seconds
 	_stop()
 	_looked.clear()
+	_leaving = -1.0
+	marks.modulate.a = 1.0
 	marks.houses.clear()
 	marks.parts = _parts
 	for p in _parts:
@@ -209,6 +217,88 @@ func tell_now() -> void:
 	_pan = 1.0
 	stage.push(_close, _in)
 	_report(true)
+
+
+## The raid is over and nothing is left to choose: the board goes, the city stays. `left` says when.
+func leave_board() -> void:
+	if _leaving >= 0.0:
+		return
+	finish(false)
+	settle()
+	tip.drop()
+	choice.clear()
+	pick.clear()
+	go.hide()
+	_report_in = INF
+	_ending_due = false
+	_leaving = 0.0
+	_homes.clear()
+	_door = false
+	if _in > 0.0:
+		_leave(RaidBoardEndings.LOOK.leave_door)
+	for p in _parts:
+		p.leaves_board()
+	if Settings.reduce_motion:
+		leave_now()
+
+
+## Whether the board is just being left.
+func leaving() -> bool:
+	return _leaving >= 0.0 and _leaving < INF
+
+
+## All of the board is gone at once.
+func leave_now() -> void:
+	if not leaving():
+		return
+	_in = 0.0
+	_pan = 1.0
+	stage.push(_close, 0.0)
+	_leaving = RaidBoardEndings.LOOK.leave_over
+	_go_from_board(0.0)
+
+
+## The board as it is `delta` later on its way out: the panels the way they came, then the blueprint, from the edge to the site.
+func _go_from_board(delta: float) -> void:
+	var times := RaidBoardEndings.LOOK
+	if report.paper != null:
+		report.position.y += size.y * delta / times.leave_report
+		if report.position.y >= size.y or delta <= 0.0:
+			report.clear()
+			report.position.y = 0.0
+	if _in > 0.0:
+		return
+	_leaving += delta
+	var out := smoothstep(0.0, times.leave_panels, _leaving)
+	for c: Control in [_paper, fuse, _hand, crew, page_tab, _carried, _extra]:
+		if c == null:
+			continue
+		if not _homes.has(c):
+			_homes[c] = c.position
+		var from: Vector2 = _homes[c]
+		var to := Vector2(size.x + EDGE, from.y)
+		if c == crew:
+			to = Vector2(-RaidBoardCrew.ROW.x - EDGE * 2.0, from.y)
+		elif c in [_paper, fuse]:
+			to = Vector2(from.x, -c.size.y - EDGE * 2.0)
+		c.position = from.lerp(to, out)
+	var dark := smoothstep(times.leave_plan, times.leave_planned, _leaving)
+	marks.modulate.a = 1.0 - dark
+	var all := PencilShapes.bounds(PackedVector2Array(model.corners))
+	stage.plan_within(model.target_at((model.data["targets"] as Array).size() - 1), lerpf(all.size.length() + times.leave_soft, 0.0, dark), times.leave_soft)
+	if _leaving < times.leave_over:
+		return
+	_leaving = INF
+	var middles := {}
+	for i: int in marks.houses:
+		middles[i] = marks.houses[i]["middle"]
+	var record := RaidOverRecord.of(model, middles)
+	var centre := stage.city_point(size * 0.5)
+	record.pose = {"centre": centre, "wide": size.x / stage.px(1.0), "yaw": stage.camera.yaw_deg, "pitch": stage.camera.pitch_deg}
+	for q in record.marks:
+		if q["kind"] != RaidOverRecord.Mark.NONE:
+			q["half"] = marks.mark_size(q["kind"] == RaidOverRecord.Mark.LOOP) * 720.0 / size.y
+	left.emit(record)
 
 
 ## NEXT may be there now (for a part whose `lets_next` said no before).
@@ -696,6 +786,8 @@ func _process(delta: float) -> void:
 	_make_way(delta)
 	_dim_go(delta)
 	_move_camera(delta)
+	if leaving():
+		_go_from_board(delta)
 	marks.still = _in == _goal and _pan >= 1.0
 	_play(delta)
 
@@ -763,6 +855,8 @@ func _light_panels(delta: float) -> void:
 
 ## While the camera is at an event the cards and the crew slide off and the order up, all but its head; they are back with the map.
 func _make_way(delta: float) -> void:
+	if _leaving >= 0.0:
+		return
 	var to := 1.0 if (_event and _goal > 0.0) or report.paper != null else 0.0  # nor do they lie under the report
 	if _away == to and (to > 0.0 or not _homes.is_empty()):
 		return
@@ -875,6 +969,16 @@ func _build_hud() -> void:
 	_paper.position = Vector2(EDGE, EDGE)
 	if String(model.data["start"]) != "":
 		_paper.add_row("FROM", model.data["start"]) # TR
+	stamps.clear()
+	var targets: Array = model.data["targets"]
+	if targets.size() > 1:  # then the order says all of them, and what became of each so far
+		_paper.title_label.text = ORDER
+		for g: Dictionary in targets:
+			var stamp := RaidLostStamp.new()
+			var line := _paper.add_row(g["name"], "")
+			line.custom_minimum_size = stamp.custom_minimum_size
+			line.add_child(stamp)
+			stamps.append(stamp)
 	_column = RaidBoardColumn.new(look)
 	_paper.body.add_child(_column)
 	_hud.add_child(_paper)

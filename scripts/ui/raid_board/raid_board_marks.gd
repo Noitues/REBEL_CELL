@@ -184,7 +184,7 @@ var parts: Array[RaidBoardPart] = []
 ## A part of the board shows the fire at the end, or what may be kept: then the marks do not.
 var own_pyre := true
 var own_plays := true
-## The house of target `i`: {middle: city point, roof: where whoever holds it stands (world units), still: who has not gone yet though the raid is over}. Up close it says what the site's sign says on the map.
+## The house of target `i`: {middle: city point, roof: where whoever holds it stands (world units), still: who has not gone yet though the raid is over, wait: it is lost, but that has not been told yet}. Up close it says what the site's sign says on the map.
 var houses: Dictionary = {}
 ## The cue list says when the combo of the next frame is named (`name_now`), not the blow.
 var cued := false
@@ -759,6 +759,8 @@ func _lay_end() -> void:
 		return  # up close it stands on the house, once it is told
 	var r := look.site_px * 1.8 * k() * (0.6 if stage.near() > 0.5 else 1.0)
 	for i in _lost:
+		if _waits(i):
+			continue
 		var at := stage.pixel(houses[i]["middle"]) if houses.has(i) and _over_now else _at(int(model.data["targets"][i]["corner"])) + _lift()
 		_call.cross("lost%d" % i, Rect2(at - Vector2.ONE * r, Vector2.ONE * r * 2.0), GreasePencilMark.Ink.THREAT, 0.0, i + 1)
 	if _over_now and _now["result"]["clean"]:
@@ -768,6 +770,20 @@ func _lay_end() -> void:
 		if houses.has(last):
 			at = stage.pixel(houses[last]["middle"])
 		_call.circle("back", at, Vector2(1.0, 0.85) * stage.px(FLAMES_HIGH) * 1.25 if burns else Vector2.ONE * r * 1.4, GreasePencilMark.Ink.PLAN, 4, PencilSet.AUTO, true)
+
+
+func _waits(target: int) -> bool:
+	return houses.has(target) and houses[target].get("wait", false)
+
+
+## The marks on what is lost are laid anew: one that waited has been told.
+func lay_again() -> void:
+	_lay_pencil()
+
+
+## How large the mark on a site is on the map (px, half): their cross, or our loop.
+func mark_size(ours: bool) -> Vector2:
+	return Vector2.ONE * look.site_px * 1.8 * k() * (1.4 if ours else 1.0)
 
 
 ## Site `i` (in the raid's `sites`) says that something came from it, or to it: one beat of its sign and of whoever holds it.
@@ -1453,7 +1469,7 @@ func _sites() -> void:
 	var with_house := {}
 	for i in (model.data["targets"] as Array).size():
 		var g: Dictionary = model.data["targets"][i]
-		targets[model.corners[int(g["corner"])]] = _lost.has(i)
+		targets[model.corners[int(g["corner"])]] = _lost.has(i) and not _waits(i)
 		which[model.corners[int(g["corner"])]] = i
 		if houses.has(i):
 			with_house[model.corners[int(g["corner"])]] = houses[i]
