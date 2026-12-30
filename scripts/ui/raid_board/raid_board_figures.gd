@@ -19,6 +19,8 @@ const FEET := {"TROOPER": Vector2(0.34, 0.26), "SCOUT": Vector2(0.6, 0.52), "BIK
 ## The middle of a unit that is in the air; how far digits fly from one that slides (of the usual).
 const MIDDLE := Vector3(0.0, 0.4, 0.0)
 const FALLS_FAR := 0.6
+## Digits that fall in a ring fly at most so far (own heights of the unit).
+const RING_FAR := 2.0
 const MODELS := {
 	"SCOUT": preload("res://assets/raid/units/scout.glb"),
 	"TROOPER": preload("res://assets/raid/units/trooper.glb"),
@@ -199,7 +201,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		mat.set_shader_parameter(&"lamp_at", _lamp_by(q["at"]))
 		mat.set_shader_parameter(&"lamp_color", look.lamp)
 		var free: bool = knocks.has(id) and float(knocks[id]["after"]) > 0.0
-		mat.set_shader_parameter(&"flash", 1.0 if knocks.has(id) and not free and float(knocks[id]["white"]) > 0.0 else 0.0)
+		mat.set_shader_parameter(&"flash", 1.0 if q.get("white", false) or knocks.has(id) and not free and float(knocks[id]["white"]) > 0.0 else 0.0)
 		mat.set_shader_parameter(&"hot", 1.0 if not free and u["by"] == "FIRE" and int(u["hold"]) > 0 else 0.0)
 		mat.set_shader_parameter(&"dim", lerpf(look.dark_body, 1.0, _shone_on(q["at"], shine)) if u["dark"] else 1.0)
 		if st["soot"] > 0.0:
@@ -271,8 +273,12 @@ func break_up(id: int, kind: String, tint: Color, flat: float = 1.0, falls: Dict
 			after = takes * share
 			at += slides * _slid(share)
 			thrown = Vector2(thrown.x, absf(thrown.y)) * FALLS_FAR
+		if falls.has("ring"):  # down on the street, in a ring round there
+			var out := Vector2.RIGHT.rotated(TAU * RaidBoardEffects.luck(i + 23)) * float(falls["ring"]) * lerpf(0.85, 1.2, RaidBoardEffects.luck(i + 29)) * look.body_high * bulk
+			var to := Vector3(falls["round"].x + out.x, ROAD, falls["round"].y + out.y) * look.metre - at
+			thrown = (Vector2(to.dot(facing.x), to.dot(facing.y)) / (look.body_high * bulk * look.metre * RING_FAR)).limit_length(1.0)
 		spots.append({"at": at, "color": tint if paint.a > 0.1 and paint.a < 0.9 else Color(paint, 1.0), "after": after, "way": thrown})
-	bits.burst(spots, look.model_bit_high * look.body_high * bulk * look.metre, look.body_high * bulk * look.metre * 0.6, falls.get("lasts", look.bit_seconds))
+	bits.burst(spots, look.model_bit_high * look.body_high * bulk * look.metre, look.body_high * bulk * look.metre * (RING_FAR if falls.has("ring") else 0.6), falls.get("lasts", look.bit_seconds), 0.0 if falls.has("ring") else 1.0)
 	(b.get_node("Pool") as Node3D).visible = false
 	_breaking.append({"body": b, "mat": _states[id]["mat"], "age": 0.0, "boxed": flat < 1.0, "from": b.position, "slides": slides, "takes": takes, "white": look.break_flash if falls.is_empty() else 0.0})
 	if not falls.is_empty():
