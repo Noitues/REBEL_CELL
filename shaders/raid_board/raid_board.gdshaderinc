@@ -41,12 +41,13 @@ float rb_torch(vec2 p) {
 		vec2 d = torches[i].zw;
 		if (dot(d, d) < 0.25) continue;
 		float reach = torch_far * dot(d, d); // the shorter `d`, the shorter the light
+		float strong = dot(d, d) < 0.9 ? 0.66 : 1.0; // a car's are weaker than a machine's
 		d = normalize(d);
 		vec2 o = p - torches[i].xy;
 		float along = dot(o, d) / reach, side = abs(dot(o, vec2(-d.y, d.x))) / reach;
 		if (along < 0.03 || along > 1.0) continue;
 		float edge = min(1.1, side / (0.05 + along * 0.42)); // past its reach and beside it two negatives would make light
-		most = max(most, (1.0 - along) * (1.0 - edge * edge * 0.85));
+		most = max(most, strong * (1.0 - along) * (1.0 - edge * edge * 0.85));
 	}
 	most += (rb_hash(floor(p * 2.5)) - 0.5) * 0.05;
 	return most > 0.68 ? 1.0 : (most > 0.4 ? 0.55 : (most > 0.14 ? 0.24 : 0.0));
@@ -127,6 +128,19 @@ float rb_noise(vec2 p) {
 float rb_busy(vec2 p) {
 	float b = rb_noise(p * 0.028 + 3.0) * 0.7 + rb_noise(p * 0.07 + 11.0) * 0.3;
 	return b > 0.62 ? 1.0 : (b > 0.52 ? 0.55 : (b > 0.42 ? 0.2 : 0.0));
+}
+
+// The light that hangs over the city at `p`, seen from above: wide pools of its signs' colours, brightest where it is busy.
+vec3 rb_pool(vec2 p) {
+	float hue = rb_noise(p * 0.05 + 21.0), much = rb_noise(p * 0.085 + 60.0) + 0.16 * rb_busy(p);
+	vec3 c = hue > 0.56 ? vec3(0.9, 0.12, 0.42) : (hue > 0.44 ? vec3(0.95, 0.42, 0.12) : vec3(0.06, 0.42, 0.56));
+	return c * (much > 0.86 ? 0.17 : (much > 0.74 ? 0.085 : (much > 0.62 ? 0.035 : 0.0)));
+}
+
+// A quarter of the city from above, on ground of the colour `ground` (linear): one tone, and the light over it.
+vec3 rb_quarter(vec3 ground, vec2 p, float unlit) {
+	vec3 own = mix(ground / max(max(ground.r, ground.g), max(ground.b, 0.001)), vec3(0.5, 0.5, 0.95), 0.55);
+	return own * (0.036 + 0.01 * step(0.5, rb_noise(p * 0.07 + 7.0))) + rb_pool(p) * (1.0 - unlit);
 }
 
 // Soft clouds, 0 to 1.

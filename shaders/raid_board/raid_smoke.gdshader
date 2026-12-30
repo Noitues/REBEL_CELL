@@ -23,7 +23,7 @@ void vertex() {
 	bool column = INSTANCE_CUSTOM.w < 0.0;
 	stack = column ? 1.0 : 0.0;
 	if (column) age = fract(rc_time(TIME) * 0.3 + seed);
-	float size = abs(INSTANCE_CUSTOM.w) * (column ? mix(0.75, 2.3, age) * (0.8 + 0.4 * rb_hash(vec2(seed, 3.0))) : mix(0.3, 1.0, pow(age, 0.6))) * ran * (1.0 - smoothstep(0.0, 1.0, out_share));
+	float size = abs(INSTANCE_CUSTOM.w) * (column ? mix(0.45, 2.1, age) * (0.8 + 0.4 * rb_hash(vec2(seed, 3.0))) : mix(0.3, 1.0, pow(age, 0.6))) * ran * (1.0 - smoothstep(0.0, 1.0, out_share));
 	float turn = seed * 20.0 + age * 1.6;
 	mat3 spin = mat3(vec3(cos(turn), 0.0, sin(turn)), vec3(0.0, 1.0, 0.0), vec3(-sin(turn), 0.0, cos(turn)));
 	own = VERTEX;
@@ -34,7 +34,7 @@ void vertex() {
 	body.y *= 1.0 + 0.55 * stack;
 	vec3 foot = MODEL_MATRIX[3].xyz;
 	size *= bulk * (column ? 1.0 : smoothstep(0.8, 1.0, bulk));
-	vec3 climb = vec3(0.32 * age * age + 0.05 * sin(age * 9.0 + seed * 30.0), 0.12 + age, -0.1 * age) * INSTANCE_CUSTOM.z * (column ? mix(1.0, bulk, 0.55) : bulk);
+	vec3 climb = vec3(0.32 * age * age + 0.05 * sin(age * 9.0 + seed * 30.0), 0.2 + age, -0.1 * age) * INSTANCE_CUSTOM.z * (column ? mix(1.0, bulk, 0.55) : bulk);
 	if (column) climb.xz += vec2(0.16, -0.06) * age * INSTANCE_CUSTOM.z * bulk; // all lean the way the wind goes
 	if (column) climb.y *= 0.8; // close enough to be one column
 	if (column) climb += (vec3(rb_hash(vec2(seed, 1.0)), rb_hash(vec2(seed, 2.0)), 0.5) - 0.5) * size * 0.9;
@@ -51,9 +51,9 @@ void fragment() {
 	float wearing = smoothstep(mix(0.45, 0.5, stack), 1.0, age);
 	if (rb_noise(own.xy * 3.0 + seed * 9.0) * 0.6 + rb_noise(own.zy * 5.0 + 3.0) * 0.4 < wearing * 0.95) discard;
 	float lit = dot(way, normalize(vec3(-0.5, 0.75, 0.42)));
-	vec3 col = mix(tone * vec3(1.35, 1.1, 1.0), tone, smoothstep(0.0, 0.45, age)) * (lit > 0.6 ? 2.6 : (lit > 0.1 ? 1.45 : 0.7));
+	vec3 col = mix(tone * vec3(1.35, 1.1, 1.0), tone, smoothstep(0.0, 0.45, age)) * (lit > 0.6 ? 1.9 : (lit > 0.1 ? 1.2 : 0.65));
 	float hot = (1.0 - smoothstep(0.0, 0.5, age)) * smoothstep(0.55, -0.4, way.y);
-	col += mix(vec3(0.0), vec3(0.62, 0.19, 0.045), stack * (age < 0.14 ? 1.0 : (age < 0.28 ? 0.45 : (age < 0.42 ? 0.15 : 0.0))) * (way.y < 0.1 ? 1.0 : 0.08)); // lit from below
+	col += mix(vec3(0.0), vec3(0.62, 0.19, 0.045), stack * (age < 0.14 ? 1.0 : (age < 0.28 ? 0.45 : (age < 0.42 ? 0.15 : 0.0))) * (way.y < -0.15 ? 1.0 : 0.05)); // lit from below
 	col += fire_color * hot * (lit > 0.1 ? 0.35 : 0.6) * mix(1.0, 0.45, stack);
 	col *= mix(mix(0.85, 0.6, max(bulk, stack)), 1.0, smoothstep(0.08, 0.16, dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));
 	ALBEDO = col;

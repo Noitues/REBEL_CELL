@@ -10514,3 +10514,6 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - After round 10 (average 7.1): a machine walks its street's real course and never cuts a corner over a lot (`_road`); one that has just come drives in from out of the picture when the camera is down there
   (`_way_on`, `COMES_FROM` 130 m). From above small houses are one quiet mass; only big ones have walls, windows and lit edges; pools of sign light lie over busy quarters. Where a house is taken out of the way there
   is paving. Foam takes the signs' light on its flanks and has deep shade; dust is inked and in facets. The TROOPER stands wider and has a larger visor. The report leaves room for our sticker.
+- After round 11 (average 7.4, the best so far): the map is lit by itself. Small houses lie flat as one plate per quarter and rise as the camera comes down (`laid`); the ground between them has the quarter's tone;
+  only big buildings stand, with few and larger windows; pools of pink, amber and cyan sign light lie over the busy places (`rb_pool`, `rb_quarter`). The red route is drawn by hand (`_by_hand`), the loop at the raid's
+  end with the same wax as the others. Smoke and dust are darker and start above what burns, foam further off is in shade, parked cars are smaller and dimmer from above, a car's headlights weaker than a machine's.

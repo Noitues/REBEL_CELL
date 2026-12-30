@@ -22,7 +22,7 @@ void vertex() {
 	float come = 1.0 - smoothstep(0.0, 150.0, front - INSTANCE_CUSTOM.x);
 	VERTEX *= step(come, 0.985) * (1.0 - gone);
 	VERTEX.z -= come * come * 3.6;
-	VERTEX *= bulk;
+	VERTEX *= bulk * mix(1.0, 0.72, (1.0 - lit) * smoothstep(0.62, 1.0, bulk));
 	for (int i = 0; i < 8; i++) if (kept_off[i].z > 0.0 && distance(MODEL_MATRIX[3].xz, kept_off[i].xy) < kept_off[i].z) VERTEX *= 0.0;
 	if (INSTANCE_CUSTOM.z > 0.5) VERTEX *= (INSTANCE_CUSTOM.z > 1.5) == (bulk < 0.62) ? 1.0 : 0.0; // some are of the map, some of the street
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -35,14 +35,14 @@ void vertex() {
 
 void fragment() {
 	float sun = dot(way, normalize(vec3(-0.45, 0.8, 0.4)));
-	vec3 paint = seed < 0.35 ? vec3(0.62, 0.59, 0.53) : (seed < 0.6 ? vec3(0.62, 0.38, 0.17) : (seed < 0.8 ? vec3(0.24, 0.38, 0.42) : vec3(0.34, 0.33, 0.4)));
+	vec3 paint = seed < 0.35 ? vec3(0.62, 0.59, 0.53) : (seed < 0.6 ? vec3(0.46, 0.3, 0.18) : (seed < 0.8 ? vec3(0.24, 0.38, 0.42) : vec3(0.34, 0.33, 0.4)));
 	bool body = min(COLOR.r, min(COLOR.g, COLOR.b)) > 0.3;
 	vec3 col = rb_linear(body ? paint * COLOR.rgb : COLOR.rgb) * (sun > 0.62 ? 0.72 : (sun > 0.05 ? 0.4 : 0.16));
 	if (body && rb_noise(at.xz * 2.6 + seed * 40.0) > 0.68) col *= vec3(0.55, 0.42, 0.34);
 	vec3 px = max(fwidth(far.xyz), vec3(1e-6));
 	vec3 in_line = (1.0 - smoothstep(vec3(line), vec3(line) + px, far.xyz)) * clamp(vec3(line) / px * 1.6, 0.2, 1.0);
 	col *= 1.0 - 0.9 * max(in_line.x, max(in_line.y, in_line.z));
-	col *= mix(1.0, 0.45, rb_dark(at.xz));
+	col *= mix(1.0, 0.45, rb_dark(at.xz)) * mix(0.62, 1.0, lit); // a parked one steps back
 	if (COLOR.a < 0.12) col = rb_linear(COLOR.rgb) * mix(0.25, 2.6, lit);
 	else if (COLOR.a < 0.37) col = hazard * mix(0.12, 1.8, step(0.5, fract(rc_time(TIME) * 1.3 + seed)));
 	ALBEDO = (col + rb_linear(paint) * rb_fire_on(at, way, rc_time(TIME)) * step(0.5, COLOR.a)) * rb_hush(at.xz);

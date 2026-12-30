@@ -32,6 +32,9 @@ const BADGE_HIGH := 56.0
 ## A machine that has just come drives this far (metres), and looks this far ahead on its way.
 const COMES_FROM := 130.0
 const LOOK_ON := 9.0
+## A route is drawn in lengths of this and drifts by this (px at 1080p).
+const HAND_STEP := 22.0
+const HAND_DRIFT := 2.2
 ## A unit is still there for this long (seconds) after a container is on it: the blow is seen.
 const UNDER := 0.05
 ## Seen from the street a step takes this much longer: they run, they do not jump.
@@ -481,7 +484,7 @@ func _lay_end() -> void:
 	if _over_now and _now["result"]["clean"]:
 		var burns := stage.effects.pyre != Vector2.INF and stage.near() >= 0.5  # then the loop goes round the fire
 		var at := stage.pixel(stage.effects.pyre) + _lift() * 0.45 if burns else _at(int((model.data["targets"] as Array).back()["corner"])) + _lift()
-		_call.circle("back", at, Vector2(1.0, 0.85) * stage.px(FLAMES_HIGH) * 1.25 if burns else Vector2.ONE * r * 1.4, GreasePencilMark.Ink.PLAN, 4)
+		_call.circle("back", at, Vector2(1.0, 0.85) * stage.px(FLAMES_HIGH) * 1.25 if burns else Vector2.ONE * r * 1.4, GreasePencilMark.Ink.PLAN, 4, PencilSet.AUTO, true)
 
 
 ## The frame on the board.
@@ -700,7 +703,20 @@ func _route(i: int, way: Array) -> void:
 			if stage.near() > 0.5:
 				from = minf(stage.px(look.body_high * stage.bulk * 0.7), (total - stop) * 0.5)  # it starts past the model
 	px = PencilShapes.trim(px, from, total - stop)
-	_pencil.stroke("route%d" % i, _round_models(PencilShapes.arrow(px, 20.0 * k(), i + 1)), GreasePencilMark.Ink.THREAT, PencilSet.AUTO, 0.0, false, i + 1, i == 0)
+	_pencil.stroke("route%d" % i, _round_models(PencilShapes.arrow(_by_hand(px, i), 20.0 * k(), i + 1)), GreasePencilMark.Ink.THREAT, PencilSet.AUTO, 0.0, false, i + 1, i == 0)
+
+
+## `px` as a hand draws it: it drifts a little and takes its corners round.
+func _by_hand(px: PackedVector2Array, seed: int) -> PackedVector2Array:
+	var long := PencilShapes.length_of(px)
+	var steps := maxi(2, ceili(long / (HAND_STEP * k())))
+	var out := PackedVector2Array([px[0]])
+	for i in range(1, steps):
+		var d := long * i / steps
+		var way := (_along(px, d + HAND_STEP * k()) - _along(px, d - HAND_STEP * k())).normalized()
+		out.append(_along(px, d) + way.orthogonal() * (sin(i * 0.83 + seed) + 0.6 * sin(i * 0.31 + seed * 2.0)) * HAND_DRIFT * k())
+	out.append(px[px.size() - 1])
+	return out
 
 
 ## `lines` (px) broken where a model stands on them, so nothing is drawn over the light it wears.

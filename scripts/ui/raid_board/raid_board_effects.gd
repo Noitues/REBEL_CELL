@@ -186,7 +186,7 @@ func _spill(z: Dictionary, jump: bool) -> Dictionary:
 		else:  # and heads on heads of it, high in the middle of the street
 			side *= 0.95
 			var high := 1.0 - pow(side.length() / (look.foam_wide * 1.4), 2.0)
-			r = maxf(look.foam_bubble.x, most * lerpf(0.6, 1.3, luck(i + 37)))
+			r = maxf(look.foam_bubble.x, most * lerpf(0.4, 1.5, luck(i + 37)))
 			up = most * high * 0.24
 		var p := pts[i / rows] + side
 		spots.append(p)

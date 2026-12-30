@@ -65,8 +65,8 @@ void fragment() {
 	col = mix(col, char_col, step(0.12 + 0.2 * seed, heat));
 	col = mix(ink, col, smoothstep(0.12, 0.19, 0.4 * (1.0 - bulk) + dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));
 	col += rb_fire(at.xz, rc_time(TIME)) * 0.3 * step(-0.15, lit);
-	float near = 9.0, out_there = smoothstep(30.0, 110.0, away);
-	col *= mix(vec3(1.0), vec3(0.7, 0.82, 0.86), floor(out_there * 3.0 + 0.4 * seed) / 3.0); // brightest where it burst
+	float near = 9.0, out_there = smoothstep(25.0, 85.0, away);
+	col *= mix(vec3(1.0), vec3(0.42, 0.52, 0.6), floor(out_there * 3.0 + 0.4 * seed) / 3.0); // brightest where it burst
 	for (int i = 0; i < 12; i++) {
 		if (stands[i].z > 0.0) near = min(near, distance(at.xz, stands[i].xy) / stands[i].z);
 	}
