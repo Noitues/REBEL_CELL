@@ -83,7 +83,7 @@ func begin(p_street: WorldStreetPlan, art_seed: int, look: WorldLookData, kinds:
 	# Fonts of the thread's own: a Font keeps the lines it has measured, and the screen measures with the shared ones at the same moment.
 	var own := {}
 	for f: String in _fonts:
-		own[f] = (_fonts[f] as Font).duplicate()
+		own[f] = ResourceLoader.load((_fonts[f] as Font).resource_path, "", ResourceLoader.CACHE_MODE_IGNORE)  # a duplicate would share their glyphs' picture
 	var measure := StreetR2SignCanvas.make_measure(own)
 	_task = WorkerThreadPool.add_task(func() -> void:
 		plan = StreetR2Rules.plan_pass(_seed, derive, _recs, {}, {"spikes": []})
