@@ -75,3 +75,6 @@ func _process(_delta: float) -> void:
 func _fade() -> void:
 	view.modulate.a = 1.0 - World.falls(world.shown().wide / _back.wide, world.numbers.screen_out) if _down else 1.0
 	view.visible = view.modulate.a > 0.0
+	if view.visible and _down:  # what hangs on places goes with the camera
+		view.hand.arrange()
+		view.marks.queue_redraw()

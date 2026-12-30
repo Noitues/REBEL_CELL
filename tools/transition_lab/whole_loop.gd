@@ -15,7 +15,7 @@ const SITE := 6
 const RUNNER := 1
 const START := Vector2(1818, 2121)
 const POSTS := {"DRIFT": ["GUNNER", 6], "HEX": ["HACKER", 8], "ROOK": ["SAPPER", 12], "FLINT": ["FIXER", 11]}
-const HEAT := [44, 52]
+const HEAT := [44, 54]
 ## The run's rooms, and those that are played: a real run plays all of them.
 const PLAYED := ["L1_0", "L2_1"]
 const NEXT := {"": ["L1_0"], "L1_0": ["L2_0", "L2_1", "L2_2"], "L2_1": ["L3_0", "L3_1", "L3_2"]}
@@ -141,6 +141,8 @@ func _run() -> void:
 	await way.arrived
 	print("STREET")
 	route.process_mode = Node.PROCESS_MODE_INHERIT
+	for i in 3:  # its marks find their places first
+		await get_tree().process_frame
 	create_tween().tween_property(route, "modulate:a", 1.0, 0.3)
 	var walked: Array = []
 	for i in PLAYED.size():
@@ -248,8 +250,9 @@ func _raid() -> void:
 		await _next(board)
 		print("STEP ", i)
 		board.show_frame(i)
-		if i < model.frames.size() - 1:
-			await board.played_out
+		if model.frames[i]["phase"] == "done":
+			break
+		await board.played_out
 	await _next(board, REPORT)
 	print("RAID OVER")
 	coming.let_go(_after_run())
