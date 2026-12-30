@@ -2,7 +2,7 @@ class_name CityLabCampaign
 extends RefCounted
 ## Lab: a campaign small enough to try the city view by hand, with the browser build's numbers. The game's rules take its place later.
 
-const DIR := "res://tools/raid_board_lab/fixtures/"
+const CITY := "res://tools/raid_board_lab/fixtures/city.json"
 const MAP := preload("res://tools/city_view_lab/districts.png")
 const LINES: Array[int] = [25, 50, 75, 100]
 ## Heat of a run by tier; at a place that was lost it is `AGAIN`, and the run is a tier 1 run.
@@ -17,8 +17,6 @@ const TIERS := {6: 1, 7: 2, 9: 2, 10: 3, 11: 1, 12: 3, 13: 1, 14: 1, 15: 2, 16: 
 const GIVES := {"GARAGE": "ROADBLOCK", "HARBOR": "BOAT", "MARKET": "ROADBLOCK", "POWER": "+1 STEP", "RADIO": "+2 TRAPS", "FREIGHT": "CRANE"} # TR
 const FRESH := [["ONYX", "HACKER"], ["MOTH", "GUNNER"], ["JAX", "SAPPER"]]
 
-static var city: RaidBoardCity
-
 var sites: Dictionary = {}
 var from := 0.0
 var to := 0.0
@@ -30,6 +28,7 @@ var crew: Array[Dictionary] = [{"sign": "DRIFT", "cls": "GUNNER", "site": 4}, {"
 var heat := 14
 var money := 60
 var hq := 42
+var powers: Array[bool] = [true, true, true, true, true]
 ## The next raid, known before the run: where it sets out and which place it wants.
 var start := Vector2(1818, 2121)
 var target := 8
@@ -37,8 +36,6 @@ var _way: PackedVector2Array = []
 
 
 func _init() -> void:
-	if city == null:
-		city = RaidBoardCity.read(DIR + "city.json")
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/city_view_lab/districts.json"))
 	from = d["from"]
 	to = d["to"]
@@ -62,6 +59,7 @@ func model() -> CityViewModel:
 	m.money = money
 	m.health = ceili(hq * 10.0 / HQ_MOST)
 	m.open = 12 in free
+	m.powers = powers.duplicate()
 	for id in free:
 		var tier: int = 1 if id in gone else TIERS.get(id, 1)
 		var add: int = _heat_of(id)
@@ -94,6 +92,8 @@ func buy(kind: String) -> void:
 ## The run at `site` is won by crew member `i`.
 func win(site: int, i: int) -> void:
 	heat = mini(heat + _heat_of(site), 100)
+	if TIERS.get(site, 1) > 1 and true in powers:
+		powers[powers.rfind(true)] = false
 	free.erase(site)
 	gone.erase(site)
 	ours.append(site)
@@ -113,6 +113,7 @@ func pull_out(i: int) -> void:
 func _route() -> PackedVector2Array:
 	if not _way.is_empty():
 		return _way
+	var city := CityMeshes.of_session().borrow_far().city
 	var net := AStar2D.new()
 	net.reserve_space(city.corners.size())
 	for i in city.corners.size():

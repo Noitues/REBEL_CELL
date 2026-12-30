@@ -1,4 +1,6 @@
 # Brief for a helper session that owns a group of sequences
+
+**First read `docs/CURRENT.md`: which version of every rule, look and branch counts today. If your work changes one of them, say so in your hand-back (the orchestrator changes the page).**
 You own one group from its storyboard to its film. The orchestrator is the Claude session that created you (`parent_session_id` in get_session); report to it with send_message and it answers the same way. The user has asked for this set-up and wants it to run without their input: ask the orchestrator, not the user.
 
 ## Set up

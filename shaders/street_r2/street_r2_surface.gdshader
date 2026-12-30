@@ -8,6 +8,8 @@ render_mode cull_disabled, specular_schlick_ggx;
 // LOOK Solace THE BLOOM (A Necrosis): the skin over the street's frontage (strength 0 = the shader as before).
 #define BL_STREET
 #include "res://shaders/city/bloom_necrosis.gdshaderinc"
+// How a run ends: whose lights burn in one house (hp_box empty = the shader as before).
+#include "res://shaders/city/house_power.gdshaderinc"
 
 uniform float albedo_k = 0.85;
 uniform float rough = 0.55;
@@ -31,6 +33,8 @@ uniform float face_top = 30.0;
 // The face wash is full to face_top * face_fade0 and fades out at face_top; face_var spreads the cells' strength (0 = all equal).
 uniform float face_fade0 = 0.25;
 uniform float face_var = 0.0;
+// 1 = this material is lit window panes (a house that changes hands turns them warm; its neon only goes out).
+uniform float hp_pane = 0.0;
 
 varying vec3 v_col;
 varying vec3 v_wpos;
@@ -47,7 +51,8 @@ void fragment() {
 	ROUGHNESS = rough;
 	METALLIC = metal;
 	if (emit > 0.0) {
-		EMISSION = v_col * emit;
+		// A lit pane is one colour, so its colour keys it; the neon (emit of the trims) goes out with the house.
+		EMISSION = hp_apply(v_wpos, v_col * emit, hp_pane > 0.5 ? HP_WINDOW : HP_TRIM, fract(dot(v_col, vec3(91.7, 37.3, 53.9))));
 	} else if (wash_gain > 0.0) {
 		float pick = fract(sin(floor(v_wpos.x / wash_cell) * 12.9898 + floor(v_wpos.z / wash_cell) * 78.233) * 43758.5453);
 		float wash = 1.0 - smoothstep(wash_h.x, wash_h.y, v_wpos.y);
@@ -56,7 +61,7 @@ void fragment() {
 			float fk = 1.0 - face_var * fract(pick * 13.7 + 0.11);
 			g = max(g, face_gain * fk * (1.0 - smoothstep(face_top * face_fade0, face_top, v_wpos.y)));
 		}
-		EMISSION = mix(wash_a, wash_b, step(0.5, pick)) * g;
+		EMISSION = hp_apply(v_wpos, mix(wash_a, wash_b, step(0.5, pick)) * g, HP_TRIM, 0.0);
 	}
 	if (!FRONT_FACING) {
 		NORMAL = -NORMAL;
