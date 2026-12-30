@@ -37,6 +37,16 @@ static func behind(street: WorldStreet, p_id: String, p_kind: String, elite: boo
 	return out
 
 
+## A hall of its own, in no house of a street: a `p_kind` room of `corp_id` that whoever asks for it places. It has no window, and no hole in the World.
+static func alone(p_kind: String, elite: bool, corp_id: String) -> WorldRoom:
+	var out := WorldRoom.new()
+	out.name = "Hall"
+	out._build(AABB(Vector3.ONE * -0.5, Vector3.ONE), p_kind, elite, corp_id)
+	out._mat.set_shader_parameter(&"window_half", Vector2.ZERO)
+	out.get_node(^"Window").free()
+	return out
+
+
 func _build(bay: AABB, p_kind: String, elite: bool, corp_id: String) -> void:
 	var cfg := StreetRouteConfigData.shipped()
 	look = cfg.passages["common"]["hall"]
@@ -130,6 +140,16 @@ func _square(wide: float, up: float) -> WorldPose:
 func _pose(at: Vector3, wide: float) -> WorldPose:
 	var into := (global_basis * Vector3.FORWARD).normalized()
 	return WorldPose.new(global_transform * at, rad_to_deg(atan2(-into.z, into.x)), 0.0, wide * global_basis.x.length(), float(look["lens"]))
+
+
+## The middle of the back wall, local.
+func wall_middle() -> Vector3:
+	return _wall
+
+
+## Whether an elite is fought in it.
+func is_elite() -> bool:
+	return _elite
 
 
 ## The four corners of the back wall, in the world.

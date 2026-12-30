@@ -4,7 +4,7 @@ extends Resource
 ## sequence's first frame; sizes are px on the 1280x720 screen.
 
 ## The pairs that are a place or a size, not a time.
-const PLACES: Array[String] = ["photo", "rider_at", "hero", "hero_at", "hero_wall", "overthrown_at", "verb_at", "report_at", "crew_at", "case_closed_at", "folder_at", "buttons_at", "room_wall", "room_door"]
+const PLACES: Array[String] = ["photo", "rider_at", "hero", "hero_at", "hero_wall", "overthrown_at", "verb_at", "report_at", "crew_at", "case_closed_at", "folder_at", "buttons_at"]
 
 @export_group("H1: to their HQ, the first time")
 @export var line_types := Vector2(0.0, 0.5)
@@ -73,14 +73,14 @@ const PLACES: Array[String] = ["photo", "rider_at", "hero", "hero_at", "hero_wal
 @export var bridges := Vector2(5.9, 6.3)
 @export var hero_slap := Vector2(6.3, 6.5)
 @export var taken_slap := Vector2(6.65, 6.83)
-@export var taken_peel := Vector2(7.25, 7.5)
-@export var way_out := Vector2(7.3, 9.2)
-@export var front := Vector2(9.35, 11.8)
-@export var row_at := Vector2(11.95, 13.5)
+@export var taken_peel := Vector2(7.75, 8.0)
+@export var way_out := Vector2(7.8, 9.7)
+@export var front := Vector2(9.85, 12.3)
+@export var row_at := Vector2(12.45, 14.0)
 ## At most so long between two photos of the row.
 @export var row_step: float = 0.12
-@export var overthrown := Vector2(13.9, 14.1)
-@export var verb := Vector2(14.8, 15.0)
+@export var overthrown := Vector2(14.4, 14.6)
+@export var verb := Vector2(15.3, 15.5)
 
 @export_group("H6: the case file")
 @export var words_go := Vector2(0.0, 0.35)
@@ -102,13 +102,8 @@ const PLACES: Array[String] = ["photo", "rider_at", "hero", "hero_at", "hero_wal
 @export var dust_seconds: float = 0.3
 
 @export_group("Sizes")
-## The room of the last fight: how far its door is (metres); its back wall and the ring on it (px, as a fight shows them), and how far the ring stands over
-## the picture's middle (px); the door's width, and how high it goes over the ring's middle (metres, twice).
+## How far the door of the last fight's room is (metres).
 @export var room_before: float = 12.0
-@export var room_wall := Vector2(825, 802)
-@export var ring_px: float = 600.0
-@export var ring_up: float = 50.0
-@export var room_door := Vector2(7.2, 8.0)
 ## Half the width of the cross over a dead length, against the Core's width; the winner's photo hangs in the street at this height (metres).
 @export var length_wide: float = 0.5
 @export var hero_up: float = 420.0
