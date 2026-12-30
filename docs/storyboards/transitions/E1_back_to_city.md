@@ -24,7 +24,7 @@ Filmed with `tools/transition_lab/answer_today.tscn`, 6 fps, won and lost:
 | 4 | 1.50-2.20 | The city comes in round the block. The photo is at its locked size at the site before the ground lights up | the same path, to the lean (lost: REST) | the block | our own ground comes in from the edge | coins, hand, in the last part, together | Heat line |
 | 5 | 2.20-2.35 | Nothing. One breath | still | site | one block ours | none | all |
 
-**After a loss:** the same flight. The block's light, ours for a moment, **dies** as soon as the picture is 700 m wide: off, on, off, on, off within 0.35 s, so the eye knows where it happened; then the lamp is on it again, still to take. The photo, crossed and half as large as a winner's, does not stay; it goes to its place in the hand all through the flight. The street is dark as the camera leaves it, the city gets its light back on the way.
+**After a loss:** the same flight. The block's light, ours for a moment, **dies** as soon as the block has come into the picture (1200 m wide): off, on, off, on, off within 0.35 s, so the eye knows where it happened; then the lamp is on it again, still to take. The photo, crossed and half as large as a winner's, does not stay; it goes to its place in the hand all through the flight. Only the house we fell in is dark, under their burning name (D3); the city's night stays lit.
 **Given up** plays as a loss (ruling on runend).
 
 ## 5. Repeats and skips
@@ -35,9 +35,7 @@ About 24 times a campaign: always 2.35 s. A press ends all that moves **and coun
 ## 6. Build list
 **CAMERA AND TIMING**
 - DONE 1. One rise from the street's picture to the end pose, in `World`: PICKED on the site after a win, REST after a loss (`AnswerView.come_from`). 2.2 s, agreed with world.
-- WITH RUNEND: the first pose is the one their camera stands at as the verb is pressed (`world.shown()`). The lab starts at World's first stand, 40 m past the site.
-- WITH WORLD: while the street's piece is under the camera (about 0.9 s) its edge against the city's roads is a hard white line.
-- WITH WORLD: at PISTON GARAGE city houses stand in the run's street, one of them without a front. The films of `won` and `lost` start 90 m past the site for that reason (`--from=90`).
+- DONE. It takes over from run end's last picture without a cut (`AnswerView.take_over(RunEndStage)`): camera from `world.shown()`, photo from its exact px, size and tilt, Heat line from its place. The word goes in 0.15 s, the verb falls as bits, the house keeps its lights until the street goes. While the site lies outside the picture the photo waits at its edge.
 
 **DATA**
 - DONE 3. The city opens with the state **last shown**, not the new one (`group_answer.md`, 2).
@@ -57,4 +55,4 @@ None.
 4. Lost run: "who came back?" Nobody.
 
 ## 9. Test entry
-`answer_lab.tscn -- --run=won`, `--run=lost`: E1 and E2 as one piece, from the street. `--press=<seconds>` presses a place then; `--stills=<seconds> --out=<dir>` for single pictures (0 = in the street).
+`answer_lab.tscn -- --run=won`, `--run=lost`: E1 and E2 as one piece, from the last second of run end (`RunEndStage` on `EndWorld`). `--press=<seconds>` presses a place then; `--stills=<seconds> --out=<dir>` for single pictures (0 = in the street).

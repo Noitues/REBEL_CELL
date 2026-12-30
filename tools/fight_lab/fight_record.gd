@@ -7,6 +7,7 @@ const NEEDLES: Array[int] = [0, 4, 8]
 
 var enemy: String
 var rule: String
+var signature: String ## the status it puts on us
 var turn: Dictionary
 var next: Dictionary ## the turn after it, {} when the fight ended here
 var wedges: Array[Dictionary] = [] ## by place
@@ -23,6 +24,7 @@ func _init(file: String, number: int) -> void:
 	var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/fight_lab/fixtures/%s.json" % file))
 	enemy = all["enemy_name"]
 	rule = all["rule"]
+	signature = String(all["signature_status"])
 	turn = all["turns"][number - 1]
 	next = all["turns"][number] if number < (all["turns"] as Array).size() else {}
 	steps = int((turn.get("wheel", {}) as Dictionary).get("steps", 0))

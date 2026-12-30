@@ -107,6 +107,7 @@ var _confirm: ConfirmDialog = null
 ## The slot the Continue line offers ("" = the newest numbered slot, RunManager.latest_slot).
 ## H24 S13: the storyboard shows its own private slot, so its title matches its HQ.
 var continue_slot: String = ""
+var _bridge: RunBridge = null
 ## The three verb stickers on the main page (BREACH, SIMULATE, OVERTHROW), for tests.
 var verbs: Array[VerbSticker] = []
 ## The city the title stands in (null: the old backdrop, where the city cannot be drawn).
@@ -124,7 +125,10 @@ func _ready() -> void:
 	add_child(background)
 	if TitleCity.takes() and not CyberdeckBackground.city_2d_demo(OS.get_cmdline_user_args()):
 		city = TitleCity.new()
-		city.open(self)
+		_bridge = RunBridge.under_way()
+		city.open(self, null, _bridge != null)
+		if _bridge != null:
+			_bridge.give(city)
 		background.visible = false
 		background.process_mode = Node.PROCESS_MODE_DISABLED
 	else:
@@ -239,11 +243,16 @@ func _after_city() -> void:
 	scrim.hide()
 	for c: CanvasItem in [margin, ticker]:
 		c.modulate.a = 0.0
-	for i in 2:
-		await RenderingServer.frame_post_draw
+	if _bridge != null:  # we are still on the way home from a run
+		await _bridge.landed
+	else:
+		for i in 2:
+			await RenderingServer.frame_post_draw
 	scrim.show()
 	for c: CanvasItem in [margin, ticker]:
 		c.modulate.a = 1.0
+	if _bridge != null:
+		SlappedOn.play(verbs)  # BREACH first: that is where the run waits
 
 
 func _hide_chrome() -> void:
@@ -368,7 +377,7 @@ func _default_focus(p: Control) -> Control:
 
 func show_main() -> void:
 	_page_for = ""
-	if city != null and city.world.shown() != city.title:
+	if city != null and city.world.shown() != city.title and RunBridge.under_way() == null:
 		CameraRun.start(self, city.to_title(), city.show_from)
 	var page := Control.new()
 	page.name = "MainPage"
@@ -1193,11 +1202,29 @@ func load_slot(slot: String) -> void:
 	RunManager.reset()
 	if RunManager.resume():
 		if RunManager.has_active_run():
-			RunManager.go_to_netrun()
+			if not _down_to_run():
+				RunManager.go_to_netrun()
 		else:
 			_to_hq(verbs[0] if panel_name == "main" else null)
 	else:
 		show_slots()
+
+
+## BREACH with a run open: one flight from here down into its street (`RunBridge`). False: this run is resumed the old way.
+func _down_to_run() -> bool:
+	if city == null:
+		return false
+	var verb: VerbSticker = verbs[0] if panel_name == "main" else null
+	var from := verb.get_global_rect().get_center() if verb != null else size * 0.5
+	if not RunBridge.down(self, city, from):
+		return false
+	panel_name = "flight"
+	if verb != null:
+		StickerUsed.play(self, verb)
+	ticker.visible = false
+	sub_foot.visible = false
+	_leave(_panel)
+	return true
 
 
 ## The delete-slot confirm: the round 33 abandon dialog (AbandonDialog) with the slot's costs.

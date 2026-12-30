@@ -44,6 +44,8 @@ func lay(turned: Array) -> void:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var done := {}
 	for u: Dictionary in turned:
+		if u["dark"]:  # nothing on the road shines there but their torches
+			continue
 		var way: Array = [u["corner"]] + (u.get("way_back", []) as Array)
 		var gone := 0.0
 		for k in range(1, way.size()):

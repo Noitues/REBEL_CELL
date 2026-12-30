@@ -36,14 +36,14 @@ const CONFIG_PATH := "res://content/config/city_news_look.tres"
 @export var breath: float = 0.15
 ## How far (metres) the one lit block reaches as the camera leaves it, and at the end of the flight: it grows, or the picture leaves nothing of it.
 @export var light_reach: Vector2 = Vector2(130, 480)
-## A lost street is dark until this share of the flight.
-@export var dark_until: Vector2 = Vector2(0.35, 0.7)
-## The photo's size on the wall, as a share of a card in the hand.
-@export var photo_size: float = 1.5
-## The same for the photo of who did not come back: it crosses our lit city and must not hide it.
+## The word under the photo goes in this time (seconds).
+@export var peel: float = 0.15
+## The photo of who did not come back gets this small (a share of a card in the hand) in this share of the flight: it crosses our lit city
+## and must not hide it.
 @export var photo_lost_size: float = 0.75
-## A lost block's last light: once the picture is `dying_from` metres wide it goes off, on, off ... at these seconds and stays off. Then its lamp comes on.
-@export var dying_from: float = 700.0
+@export var photo_shrinks: float = 0.3
+## A lost block's last light: once the picture is `dying_from` metres wide (before that the block lies below its edge) it goes off, on, off ... at these seconds and stays off. Then its lamp comes on.
+@export var dying_from: float = 1200.0
 @export var dying: PackedFloat32Array = [0.12, 0.18, 0.24, 0.31, 0.35]
 
 @export_group("Look")
@@ -67,7 +67,7 @@ func validate() -> PackedStringArray:
 		if dying[i] <= (dying[i - 1] if i > 0 else 0.0):
 			out.append("dying must rise")
 			break
-	for key: StringName in [&"dying_from"]:
+	for key: StringName in [&"dying_from", &"peel", &"photo_shrinks"]:
 		if float(get(key)) <= 0.0:
-			out.append("%s must be more than 0 metres" % key)
+			out.append("%s must be more than 0" % key)
 	return out
