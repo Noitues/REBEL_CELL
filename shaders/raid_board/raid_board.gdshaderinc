@@ -69,6 +69,17 @@ vec3 rb_fire(vec2 p, float time) {
 	return fire_color * mix(vec3(0.9, 0.62, 0.35), vec3(1.25, 1.1, 1.0), smoothstep(0.3, 0.9, f)) * band; // the further, the redder
 }
 
+// Ground of colour `c` at `p` with a fire by it: the night goes, and three ragged bands of its light come: yellow at the flames, orange, a dark red.
+vec3 rb_burning(vec3 c, vec2 p, float time) {
+	float f = 0.0, torn = 0.8 + 0.4 * rb_noise(p * 0.7) + 0.22 * rb_noise(p * 2.6);
+	for (int i = 0; i < SPOTS; i++) {
+		if (fire_spots[i].w > 0.0) f = max(f, fire_spots[i].w * exp(-3.2 * pow(distance(p, fire_spots[i].xy) * torn / fire_spots[i].z, 2.0)) * (0.92 + 0.08 * sin(time * 9.0 + float(i) * 2.1)));
+	}
+	float grey = min(dot(c, vec3(0.3, 0.5, 0.2)), 0.16);
+	vec3 lit = f > 0.62 ? vec3(7.5, 2.9, 0.5) : (f > 0.34 ? vec3(4.2, 1.15, 0.16) : (f > 0.13 ? vec3(1.9, 0.5, 0.16) : vec3(0.0)));
+	return f > 0.13 ? c * 0.3 + grey * lit : c;
+}
+
 // The fire's light on a face at `at` that looks along `way`: hard, and only on the side to the flames.
 vec3 rb_fire_on(vec3 at, vec3 way, float time) {
 	float f = 0.0;
@@ -76,7 +87,7 @@ vec3 rb_fire_on(vec3 at, vec3 way, float time) {
 		if (fire_spots[i].w <= 0.0) continue;
 		vec2 to = fire_spots[i].xy - at.xz;
 		float l = length(to), face = dot(way, normalize(vec3(to.x, 0.35 * l + 0.5, to.y)));
-		f += fire_spots[i].w * exp(-2.0 * pow(l / fire_spots[i].z, 2.0)) * (face > 0.55 ? 1.0 : (face > 0.1 ? 0.4 : 0.0));
+		f += fire_spots[i].w * exp(-2.0 * pow(l / fire_spots[i].z, 2.0)) * (face > 0.5 ? 1.0 : (face > -0.35 ? 0.6 : 0.0)) * exp(-at.y * 0.35); // it burns all along the street
 	}
 	f = f > 0.55 ? f : (f > 0.2 ? 0.3 : 0.0); // near, far, and the night
 	return fire_color * min(f, 1.6) * (0.9 + 0.1 * sin(time * 9.0));

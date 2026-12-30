@@ -213,6 +213,8 @@ func buildings(model: RaidBoardModel, area: Rect2) -> Array[ArrayMesh]:
 			_tier(poly, up, z, id, i)
 		var box := PencilShapes.bounds(poly)
 		var mid := box.get_center() * look.metre
+		if minf(box.size.x, box.size.y) > look.step_least:
+			_steps(poly, up, z, id, minf(box.size.x, box.size.y) * look.step_back)
 		for v in range(first, _verts.size()):
 			_colors[v].a = cut
 			_whose.append_array([mid.x, mid.y, box.size.length() * 0.5 * look.metre, up * look.metre])
@@ -322,6 +324,23 @@ func _furnish(foot: PackedVector2Array, n: int) -> void:
 		_colors[v].a = 0.0
 	while _light.size() < _verts.size():
 		_light.append(Color(look.window_light[0], 0.0))
+
+
+## The steps of a corporation's great block on top of `poly`, each `back` metres in from the one below.
+func _steps(poly: PackedVector2Array, up: float, z: int, id: float, back: float) -> void:
+	for n in look.step_count:
+		var inner := Geometry2D.offset_polygon(poly, -back * (n + 1.0))
+		if inner.is_empty():
+			return
+		var foot := inner[0]
+		if Geometry2D.is_polygon_clockwise(foot):
+			foot.reverse()
+		var from := up + n * look.step_high
+		_flat(_inset(foot, look.parapet.x), from + look.step_high - look.parapet.y, look.building[z], Vector2(id, ROOF))
+		_edge(foot, from + look.step_high, look.building[z], id)
+		_walls(foot, from, from + look.step_high, look.building[z], id)
+		while _light.size() < _verts.size():
+			_light.append(Color(look.window_light[z], minf(1.0, (from + look.step_high) / CUT_MOST)))
 
 
 ## A smaller storey on top of building `poly`, set back from its walls.

@@ -43,6 +43,8 @@ const ROUTE_GRAIN := 0.6
 const CREEP := 26.0
 const CREEP_SPEED := 30.0
 const CREEP_WAIT := 0.12
+## How much of a distance away from the camera does not count between two of them.
+const STACKED := 0.3
 ## No car is parked nearer to where a machine goes than this share of a trooper's height, and round where it stands so many metres more.
 const ROOM_MADE_BY := 0.85
 const ROOM_MADE := 14.0
@@ -381,7 +383,7 @@ func _loops_of(c: Dictionary) -> Array[Rect2]:
 func _loop_of(c: Dictionary) -> Rect2:
 	var pts := _met_by(c)
 	var place := _event_pixel(c)
-	if pts.is_empty() or stage.near() < 0.5 or stage.room().has_point(place):
+	if pts.is_empty() or stage.near() < 0.5 or (stage.room().has_point(place) and pts.size() < 3):  # three or more say themselves where it is
 		pts.append(place)
 	var box := PencilShapes.bounds(pts)
 	var half := box.size * 0.58 + Vector2.ONE * COMBO_R * k()
@@ -1390,6 +1392,8 @@ func _down_street(p: Vector2, n: int, ahead: Vector2) -> Vector2:
 
 ## Nobody walks through another: those of `out` who come too near to each other give way, each by half.
 func _keep_apart(out: Dictionary) -> void:
+	var yaw := deg_to_rad(look.yaw_deg + look.low_turn)
+	var up := Vector2(cos(yaw), -sin(yaw))
 	var ids := out.keys()
 	ids.sort()
 	for tries in 3:
@@ -1401,10 +1405,11 @@ func _keep_apart(out: Dictionary) -> void:
 					continue
 				var d: Vector2 = q["at"] - p["at"]
 				var room := look.body_gap * stage.bulk * PASSING * (float(look.girth.get(StringName(p["unit"]["kind"]), 1.0)) + float(look.girth.get(StringName(q["unit"]["kind"]), 1.0))) * 0.5
-				if d.length() < room:
+				var seen := (d - up * d.dot(up) * STACKED).length()  # one behind the other they need more: a head must not touch the other's feet
+				if seen < room:
 					var way := d.normalized() if d.length() > 0.5 else Vector2.RIGHT
-					p["at"] -= way * (room - d.length()) * 0.5
-					q["at"] += way * (room - d.length()) * 0.5
+					p["at"] -= way * (room - seen) * 0.5
+					q["at"] += way * (room - seen) * 0.5
 
 
 ## Parked cars make room before anybody walks, not as they are run into.

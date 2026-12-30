@@ -34,5 +34,7 @@ void fragment() {
 	float plate = near * (0.35 + 0.65 * small.y);
 	plate *= 1.0 + 1.6 * step(small.x, 0.17) * step(0.5, small.y); // some stand up: their edges catch the light
 	ALBEDO = mix(stone * plate, vec3(0.004, 0.005, 0.01), line);
-	ALPHA = max(line * 0.95, near * 0.6) * (1.0 - gone);
+	float edge = max((1.0 - smoothstep(wide, wide * 1.8, big.x)) * step(r, reach * 0.8), near * (1.0 - smoothstep(0.1, 0.17, small.x))) * (1.0 - line); // broken asphalt is pale at its edges
+	ALBEDO = mix(ALBEDO, stone * 1.1, edge * step(0.4, small.y));
+	ALPHA = max(max(line * 0.95, edge * 0.6 * step(0.4, small.y)), step(0.45, near) * 0.45 * step(0.3, small.y)) * (1.0 - gone);
 }

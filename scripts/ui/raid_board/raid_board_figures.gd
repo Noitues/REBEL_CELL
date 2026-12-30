@@ -135,7 +135,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 			_add(id, u["kind"], q["at"])
 		var b: Node3D = _bodies[id]
 		var st := _live(id, q, delta)
-		b.transform = Transform3D(stand.scaled(Vector3.ONE * maxf(near, 0.01) * look.body_high * bulk * look.metre), Vector3(q["at"].x, ROAD * low, q["at"].y) * look.metre + facing.z * IN_FRONT * maxf(0.0, 1.0 - low * 2.0))
+		b.transform = Transform3D(stand.scaled(Vector3.ONE * maxf(near, 0.01) * look.body_high * bulk * look.metre), Vector3(q["at"].x, ROAD * low, q["at"].y) * look.metre + facing.z * IN_FRONT * maxf(0.0, 1.0 - low * 8.0))
 		var model: Node3D = b.get_node("Model")
 		model.transform = Transform3D(Basis(Vector3.UP, st["yaw"]).scaled(Vector3(1.0, q.get("flat", 1.0), 1.0)), Vector3.ZERO) * RaidBoardPoses.root(u["kind"], st)
 		for part: Node3D in model.get_children():

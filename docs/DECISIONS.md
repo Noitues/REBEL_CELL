@@ -10551,3 +10551,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   (`MotionSkip`) and name their curves, the crew's plates follow the skin.
 - After round 21 (average 7.0): neon tubes on the map keep to a few lively quarters and are never cyan, and the streets in play are brighter than anything of the city, in a blackout too. Troopers have longer legs, a narrower stance and stand
   half turned (`LIFT`, `STAND_ASIDE`). A highway over a falling container is cut away as over a JAM. Dust stays longer and is the colour of concrete, the container is darker and rustier, FALSE ORDERS' arrows break up on the wet road.
+- After round 22 (average 7.1) the weakest pieces were made anew. On the map every house has its height, walls in shade and a lit edge, in one blue violet mass (the higher, the paler its roof); the great blocks of the corporations climb in steps
+  (`step_*`), the outskirts are a low town, the streets in play are filled ribbons. The highway over an event fades to its edges instead of being cut. Fire lights the ground in three ragged bands (`rb_burning`) and the fronts along the street.
+  Smoke is lobes with a line between them. The hideout burns out of its own roof. The STAMPEDE loop goes round the units, and machines one behind the other keep more room.
+

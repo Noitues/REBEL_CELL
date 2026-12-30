@@ -47,6 +47,8 @@ const PYRE_BIG := 1.25
 ## Our hideout in it: how high its shed and its mast are (metres on the map), and how it is turned to the camera.
 const SHED_HIGH := 36.0
 const MAST_HIGH := 95.0
+## So high on it (shares of the shed) its roof burns.
+const ON_ROOF := 0.7
 const SHED_TURN := 0.5
 
 var _standing: PackedVector2Array = []  # where the units stand (city metres)
@@ -247,8 +249,10 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 		if n == 0 and not z.has("spot"):  # out of the car itself, and before it
 			p = from + toward * look.car_long * (0.35 if i % 2 == 0 else 0.1) + toward.orthogonal() * (luck(i + 23) - 0.5) * look.car_long * 1.2
 			foot = 0.3 if i % 2 == 0 else look.car_long * BURNING * CAR_HIGH * look.metre
+		elif n == 0 and i % 3 > 0:  # out of the roof of what burns
+			foot = SHED_HIGH * ON_ROOF * _bulk * look.metre
 		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(h * WIDE, h, 1.0)), Vector3(p.x * look.metre, foot, p.y * look.metre)))
-		mm.set_instance_custom_data(i, Color(p.distance_to(from), luck(i + 5) * 0.5, BEFORE_CAR if n == 0 and not z.has("spot") else 0.0))
+		mm.set_instance_custom_data(i, Color(p.distance_to(from), luck(i + 5) * 0.5, BEFORE_CAR if n == 0 else 0.0))
 	for i in small.size():  # and licks of it between them
 		var p := small[i] + Vector2(luck(i + 611) - 0.5, luck(i + 311) - 0.5) * 1.7 * look.foam_wide
 		var h := look.flame_high.x * lerpf(0.55, 1.5, pow(luck(i + 71), 2.0)) * look.metre

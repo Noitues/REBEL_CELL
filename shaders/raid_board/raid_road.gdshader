@@ -54,7 +54,7 @@ void fragment() {
 	float kind = floor(UV2.x + 0.5), dark = rb_dark(at.xz);
 	vec3 eye = INV_VIEW_MATRIX[2].xyz; // towards the camera
 	float cut_off = at.y > 0.8 && stuff > 0.5 ? rb_open(at, eye) : 1.0;
-	if (cut_off < 0.0) discard;
+	if (cut_off < 0.2) discard;
 	if (kind >= POST) {
 		for (int i = 0; i < 12; i++) {
 			if (stands[i].z <= 0.0) continue;
@@ -159,6 +159,5 @@ void fragment() {
 	col = mix(rb_linear(far_tone) * (kind == WALK ? 1.5 : 1.0), col, stuff);
 	vec3 seen = col * (kind == LAMP ? 1.0 : rb_focus(at.xz) * rb_hush(at.xz)) * mix(1.0, 0.35, dark * (1.0 - torch)) * mix(vec3(1.0), vec3(6.3, 4.5, 2.2), torch * stuff);
 	if (kind != LAMP && stuff > 0.5) seen = rb_cap(seen, 0.33);
-	if (cut_off < 0.012) seen = vec3(0.012);
-	ALBEDO = seen + rb_fire(at.xz, rc_time(TIME)) * mix(0.7, 0.1 + 5.0 * col.g, stuff);
+	ALBEDO = mix(seen + rb_fire(at.xz, rc_time(TIME)) * 0.5, rb_burning(seen, at.xz, rc_time(TIME)), stuff);
 }

@@ -77,6 +77,11 @@ const ZONES := 3
 @export_range(0.0, 1.0) var edge_shade: float = 0.38
 @export var rain: Color = Color(0.62, 0.74, 0.85, 0.34)
 ## A storey set back on top of some buildings: how many, how far back, how low and high (metres), and how high the building stands at least.
+## The great blocks of the corporations climb in steps: a block at least this wide (metres), how many, how far each stands back (share of its width) and how high it is.
+@export var step_least: float = 150.0
+@export var step_count: int = 4
+@export var step_back: float = 0.1
+@export var step_high: float = 17.0
 @export_range(0.0, 1.0) var tier_share: float = 0.4
 @export var tier_back: float = 7.0
 @export var tier_high: Vector2 = Vector2(7, 16)
