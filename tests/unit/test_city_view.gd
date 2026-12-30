@@ -9,8 +9,7 @@ var _campaign: CityLabCampaign
 
 
 func after_all() -> void:
-	CityLabCampaign.city = null
-	CityViewStage.forget()
+	CityMeshes.of_session().close()
 
 
 func after_each() -> void:
@@ -18,12 +17,13 @@ func after_each() -> void:
 
 
 func _open(heat: int = 14) -> CityView:
+	CityMeshes.of_session().open(CityLabCampaign.CITY, RaidBoardView.LOOK)
 	_campaign = CityLabCampaign.new()
 	_campaign.heat = heat
 	var view := CityView.new()
 	add_child_autofree(view)
 	view.size = SCREEN
-	view.open(CityLabCampaign.city, CityLabCampaign.MAP, _campaign.from, _campaign.to, _campaign.model())
+	view.open(CityLabCampaign.CITY, CityLabCampaign.MAP, _campaign.from, _campaign.to, _campaign.model())
 	watch_signals(view)
 	return view
 
@@ -176,3 +176,43 @@ func test_a_press_never_waits_and_never_makes_the_picture_jump() -> void:
 	view._process(0.1)
 	_click(view, Vector2(900, 300))
 	assert_false(view.moves.running(), "a press on nothing ends what moves")
+
+
+func test_a_panel_holds_what_moves_and_it_goes_on_afterwards() -> void:
+	Motion.force_live = true
+	var view := _open()
+	view.pick_site(GARAGE)
+	view._process(0.1)
+	var there := view.marks.px(GARAGE)
+	view.hold(true)
+	assert_false(view.can_process(), "nothing moves under a panel")
+	view.hold(false)
+	assert_true(view.moves.running(), "it was not skipped")
+	assert_eq(view.marks.px(GARAGE), there, "and goes on from there")
+	view._process(1.0)
+	assert_ne(view.marks.px(GARAGE), there)
+
+
+func test_a_front_runs_from_its_place_to_the_far_edge_of_its_district() -> void:
+	var view := _open()
+	var at := view.stage.at(GARAGE)
+	assert_gt(view.stage.reach(GARAGE, at), 300.0)
+	view.stage.set_front(GARAGE, at, 0.0)
+	assert_eq(view.stage._fronts[GARAGE].z, 0.0, "none of it")
+	view.stage.set_front(GARAGE, at, 0.5)
+	var half := view.stage._fronts[GARAGE].z
+	view.stage.set_front(GARAGE, at, 0.25)
+	assert_almost_eq(view.stage._fronts[GARAGE].z, half * 0.5, 0.01, "it runs back the same way")
+
+
+func test_the_view_leaves_front_and_tower_alone_while_another_plays_the_news() -> void:
+	var view := _open()
+	view.news = true
+	view.stage.set_front(GARAGE, view.stage.at(GARAGE), 0.5)
+	var half := view.stage._fronts[GARAGE].z
+	view.show_model(_campaign.model())
+	view.end_motion()
+	assert_eq(view.stage._fronts[GARAGE].z, half)
+	view.news = false
+	view.end_motion()
+	assert_ne(view.stage._fronts[GARAGE].z, half, "and it takes them back")

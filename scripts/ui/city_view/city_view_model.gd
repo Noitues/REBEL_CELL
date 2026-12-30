@@ -27,6 +27,8 @@ var money := 0
 ## Our HQ's health in tenths.
 var health := 10
 var open := false
+## The powers their boss still has, as bars of light on the tower, from the foot up.
+var powers: Array[bool] = [true, true, true, true, true]
 
 
 ## Who can be sent, as places in `crew`.
