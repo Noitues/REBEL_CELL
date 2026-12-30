@@ -69,6 +69,11 @@ func aftermath(_frame: Dictionary, _jump: bool) -> void:
 	pass
 
 
+## The board is left: what this part shows on the last picture goes into `record`, so that it goes on from there.
+func hands_over(_record: RaidOverRecord) -> void:
+	pass
+
+
 ## The board is being left (RaidBoardView.leave_board).
 func leaves_board() -> void:
 	pass

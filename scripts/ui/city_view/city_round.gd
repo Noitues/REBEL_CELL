@@ -88,7 +88,7 @@ func _raid_left(record: RaidOverRecord, board: RaidBoardView, raid: String, afte
 		over.queue_free()
 		over = null
 		free.emit(), CONNECT_ONE_SHOT)
-	over.play(view, board, raid, view.model, after, ends)
+	over.play(view, board, raid, view.model, after, ends, record.marks)
 
 
 ## Whether the raid of `record` took our HQ.

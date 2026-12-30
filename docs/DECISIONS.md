@@ -10769,6 +10769,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - `RaidEndLookData` has new times for these four (`hq_rings`, `hq_digit`, `late_*`, `fell_*`, `leave_*`); `hq_over` is 3.4 s. Checked in its `validate()`. No rule changed: who comes late, what fell and what is lost is the raid's own data.
 - `RaidOverRecord` (`scripts/ui/raid_board/raid_over_record.gd`) is all the city gets to know of a raid; `RaidBoardView.leave_board()` makes it and `left` hands it over.
 - The fallen HQ's walls stay, black: the campaign's end starts from that picture. After it nothing is pressed, the end goes on by itself.
+- A board is left where its ending stands: after the last raid at the house, else over the map, where it was chosen what is kept. The camera no longer goes up to the map only to come down again; `RaidOver` takes the mark over from `RaidOverRecord.marks` (`under`, `half`). New in `RaidOverLook`: `up`, `up_things`.
 - `HqLost` takes it from there up to the stand of the case file (H6) in one move; its times are `lost_*` in `RaidEndLookData`.
 
 - `burned` of a place in a raid's result (answered): its blocks are nobody's ground after the raid instead of the corp's. It says nothing of the evidence; cross or loop goes by whether anything was found.

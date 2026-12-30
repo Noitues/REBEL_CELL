@@ -184,3 +184,41 @@ func _hold_with_a_panel(flight: Node) -> void:
 	assert_true(get_tree().paused)
 	WorldPanels.layer().close_now()
 	assert_true(flight.motion_running(), "it goes on")
+
+
+func test_from_the_house_the_way_back_starts_where_the_ending_stood() -> void:
+	var before := _facts(52, [0, 7, 10], [], 7)
+	var raid := RaidBoardModel.read(FIX + "raid_held.json", RaidBoardCity.read(FIX + "city.json"), RaidBoardBook.read(FIX + "book.json"))
+	var city := _city(before)
+	var board := RaidBoardView.new()
+	add_child_autofree(board)
+	board.size = city.size
+	board.join(RaidBoardEndings.new())
+	board.open(raid, 0)
+	board.show_frame(raid.frames.size() - 1, true)
+	CityMeshes.of_session().prepare_near("held", raid)
+	var got: Array[RaidOverRecord] = []
+	board.left.connect(func(r: RaidOverRecord) -> void: got.append(r))
+	board.leave_board()
+	board.leave_now()
+	assert_eq(got.size(), 1)
+	var stood := CityPose.of(board.stage.camera)
+	var mark: Dictionary = got[0].marks.back()
+	var px := board.stage.pixel(mark["under"])
+	var over := RaidOver.new()
+	add_child_autofree(over)
+	over.size = city.size
+	Motion.force_live = true
+	over.play(city, board, "held", before, before, {0: RaidOver.Mark.LOOP} as Dictionary[int, RaidOver.Mark], got[0].marks)
+	assert_true(CityPose.of(board.stage.camera).same_as(stood), "the first frame is the board's last")
+	assert_lt(city.stage.pixel(mark["under"]).distance_to(px), 1.0, "and the loop is where it was")
+	assert_eq(city.marks.modulate.a, 0.0, "no coin in the street")
+	var wide := 0.0
+	for i in 20:
+		over.show_at((RaidOver.LOOK.down + RaidOver.LOOK.up) * i / 19.0)
+		assert_gt(board.stage.camera.ortho, wide - 0.001, "only ever up")
+		wide = board.stage.camera.ortho
+	assert_eq(board.stage.sunk().x, 0.0, "nothing of the street is left")
+	over.complete_motion()
+	assert_eq(city.marks.modulate.a, 1.0)
+	assert_null((city.stage as World).raid)
