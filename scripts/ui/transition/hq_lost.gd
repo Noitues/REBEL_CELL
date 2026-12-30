@@ -11,6 +11,8 @@ const FRONT := 2.2
 const STEP_MOST := 0.1
 ## Enough to have all of the city in it.
 const ALL := 9000.0
+## So many frames the World is drawn behind the board before it takes over: a picture that was not on the screen yet is black at first.
+const WARM := 3
 
 ## The last picture stands; the board shows nothing any more and may be freed.
 signal ended
@@ -18,6 +20,8 @@ signal ended
 var world: World
 var board: RaidBoardView
 var _raid: WorldRaid
+var _raid_id := ""
+var _warm := 0
 var _ours: Array[int] = []
 var _at := Vector2.ZERO
 var _close := Rect2()
@@ -35,8 +39,13 @@ func _init() -> void:
 ## Plays it. `p_world` is open; `p_board` stands at the door of the fallen HQ; `raid`: the id its houses were prepared under (`CityMeshes.prepare_near`); `ours`:
 ## the districts that were still ours.
 func play(p_world: World, p_board: RaidBoardView, raid: String, ours: Array[int]) -> void:
-	open(p_world, p_board, raid, ours)
+	world = p_world
+	board = p_board
+	_raid_id = raid
+	_ours = ours
+	_warm = WARM
 	_on = true
+	world.lend(self)
 	if not Motion.animating() or not Motion.camera_moves_allowed():
 		_finish()
 		return
@@ -97,6 +106,11 @@ func complete_motion() -> void:
 func _process(delta: float) -> void:
 	if not _on or MotionSkip.pause_open(self):
 		return
+	if _raid == null:
+		_warm -= 1
+		if _warm <= 0:
+			open(world, board, _raid_id, _ours)
+		return
 	var t := _t + minf(delta, STEP_MOST)
 	if t >= seconds():
 		_finish()
@@ -111,6 +125,8 @@ func _input(event: InputEvent) -> void:
 
 func _finish() -> void:
 	_on = false
+	if _raid == null:
+		open(world, board, _raid_id, _ours)
 	show_at(seconds())
 	_raid.leave()
 	world.show_from(_far)

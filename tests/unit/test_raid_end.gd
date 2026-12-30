@@ -423,6 +423,10 @@ func test_the_fallen_hq_goes_up_to_where_the_case_file_starts() -> void:
 	Motion.force_live = true
 	lost.play(world, view, "hqfalls", [0, 1] as Array[int])
 	assert_true(lost.motion_running())
+	assert_null(world.raid, "the board shows its own picture until the World has been drawn")
+	assert_true(view.stage.is_visible_in_tree() and view.stage.texture != null)
+	for i in HqLost.WARM:
+		lost._process(0.0)
 	assert_true(world.shown().same_as(WorldPose.from(stands)), "the first picture is the board's last")
 	var was := world.shown().wide
 	for i in 40:
