@@ -294,6 +294,8 @@ func show_frame(i: int, jump: bool = false) -> void:
 		event.took(q, _frame)
 		marks.name_seconds = look.name_seconds[int(q["length"])]
 	if not jump:
+		if at_event() and not _frame["did"] in ["step", "trap_sprung"]:  # the player does something else
+			_leave(look.zoom_seconds)
 		var down := _event and _goal > 0.0
 		if down and _stay == INF:  # the list that would have sent the camera back is over
 			_stay = look.close_seconds
@@ -361,7 +363,7 @@ func _run_cues() -> void:
 					stage.unhush()
 			"leave":
 				_stay = 0.0
-				if _event and not _more_to_see():
+				if _event and not _more_to_see() and not _waits_for_more():
 					_leave(q.get("to", look.zoom_seconds))
 			"out":
 				_rests = 0.0
@@ -546,6 +548,41 @@ func _more_to_see() -> bool:
 	return _index + 1 < model.frames.size() and event.of(_frame, model.frames[_index + 1]).get("dives", false)
 
 
+## The traps that are laid, and ready, within reach of the one that went off here (city points): a combo is set up.
+func _set_up() -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if not _event or _trap < 0 or _frame["phase"] != "run":
+		return out
+	var reach := {}
+	for what: String in ["foams", "fires", "jams"]:
+		for z: Dictionary in _frame[what]:
+			if int(z["at"]) == _trap:
+				for c: float in z["area"]:
+					reach[int(c)] = true
+	for t: Dictionary in _frame["traps"]:
+		if reach.has(int(t["corner"])) and int(t.get("cool", 0)) == 0:
+			out.append(model.corners[int(t["corner"])])
+	return out
+
+
+## Whether the camera stays down for the second half of a combo; then it draws back until both are in the picture.
+func _waits_for_more() -> bool:
+	var pts := _set_up()
+	if pts.is_empty():
+		return false
+	pts.append(model.corners[_trap])
+	var area := stage.area_round(pts, look.number(&"SET_UP_WIDE"), Vector2(0.5, 0.52))
+	if not _close.is_equal_approx(area):
+		_was = _seen()
+		_close = area
+		_pan = 0.0
+		_pan_takes = look.number(&"SET_UP_TAKES")
+		_ease = "both"
+	stage.unhush()
+	_stay = INF
+	return true
+
+
 func _go_close(area: Rect2, event: bool = true) -> void:
 	_event = event
 	_peopled = false
@@ -706,7 +743,7 @@ func _move_camera(delta: float) -> void:
 		var here := _event and stage.figures.any_in(_close)
 		var left := _peopled and not here and _stay < look.close_seconds - LOOKED  # they have gone: so does the camera
 		_peopled = _event and (_peopled or here) and (_frame["units"] as Array).any(func(u: Dictionary) -> bool: return int(u["back"]) > 0)
-		if left or _stay <= 0.0 and (not _event or _stay < -look.linger or not _more_to_see()):
+		if (left or _stay <= 0.0 and (not _event or _stay < -look.linger or not _more_to_see())) and not _waits_for_more():
 			if marks.named():  # the pencil is wiped before the city moves under it
 				marks.end_combo()
 				_wipes = look.wipe_seconds
@@ -1090,7 +1127,10 @@ func _gui_input(e: InputEvent) -> void:
 		elif _scene and (cues.running() or _waits):
 			finish()
 		elif not press(b.position) and marks.hands.held == "":
-			_drag = b.position
+			if _stay == INF and not _set_up().is_empty():
+				_leave(look.zoom_seconds)
+			else:
+				_drag = b.position
 	elif b.pressed and b.button_index == MOUSE_BUTTON_RIGHT:
 		_hold("")
 	elif b.pressed and b.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
