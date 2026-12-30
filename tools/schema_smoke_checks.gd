@@ -19,6 +19,7 @@ func run() -> int:
 		+ _b082_tide_look() \
 		+ _raid_board_look() \
 		+ _run_end_look() \
+		+ _city_news_look() \
 		+ _edge_look() \
 		+ _city_view_look() \
 		+ _raid_at_hand_look() \
@@ -1456,6 +1457,15 @@ func _raid_end_look() -> int:
 	if bad.validate().size() != 2:
 		fails += 1
 	return fails
+
+
+## CityNewsLookData (the city's news after a run): the shipped one validates, a bad value is refused by name.
+func _city_news_look() -> int:
+	var lk: CityNewsLookData = load(CityNewsLookData.CONFIG_PATH)
+	var bad := CityNewsLookData.new()
+	bad.heat = 0.0
+	print("City news look, bad values (expect 1): ", bad.validate().size())
+	return (0 if lk != null and lk.validate().is_empty() else 1) + (0 if bad.validate().size() == 1 else 1)
 
 
 ## RunEndLookData (how a run ends): the shipped one validates, bad values are refused by name.

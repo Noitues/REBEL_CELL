@@ -8701,7 +8701,6 @@ _(Claude Code: add questions here instead of guessing on design.)_
   queue pumped). `NeonCity` frees its submitted chunk canvas items on PREDELETE (the leaked
   RIDs). No change to how the city looks. Test: `tests/unit/test_fix_bake.gd` (fast tier).
 
-
 ## Parity fix — jack, daemon tray, panel_in scan band (designer group ruling)
 
 Rulings 2026-10-05: netrun pages match the concepts; motion: add the scan band to `panel_in`, keep everything else as main.
@@ -9003,7 +9002,6 @@ after; `D24_route.jpg` the route dossier before | after; `D24_crop.jpg` a paper 
 - **Partial cover:** the active segment's clockwise end cap draws cream (`Palette.RING_CREAM`, 3 px) while its wedge
   covers under 100 % of the slice (`seg_partial` mask, `WheelView.partial_segments`).
 - Sheet: `docs/art_review/PLAN1/W2R2_POLISH.jpg` (tool: `tools/design_lab/w2r2_polish_capture.tscn`).
-
 
 ## 2026-10-13 - plan1 W3B-FLOW (B3 / B5 / B9)
 - **B3 (Implementation decisions):** cause found by reading, not reproduced in real play (headless playback is always
@@ -10585,6 +10583,18 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   with a hot core, and nothing neon is left on units. Flames keep off the unit they hold, which has a pale rim; its symbol stays red when it is hit. False orders are thrown on the road in lines. Foam is small lumps on
   big ones, darker away from where it burst. At the end their symbols fade and the site's name stands clear of the loop.
 
+## 2026-12-30 - The city tells what changed (storyboard E2, group "answer")
+- New pure classes: `CityShown` (what the city shows of the campaign) and `CityNews.between(before, now, look, rest_moves)`, an ordered list of `CityNewsItem` with times. The order is fixed: ground, person, boss power,
+  choice at our HQ, recruit, Heat, then new lamps / tier / their HQ or a raid, never both. Only what changed is told; the state is true before it is told.
+- New schema `scripts/data/city_news_look_data.gd` (`CityNewsLookData`, rule 8; smoke check `_city_news_look`) with every time and look number; `content/config/city_news_look.tres`. No rule depends on it.
+- Not in the game yet: only `tools/transition_lab/answer_lab.tscn` plays it.
+- After its review: the way back from a won run ends close on the place; the ground is told there and the camera draws back to REST in `draw_back` seconds under the news that follow, so no news waits for it. `CityNewsLookData` got the
+  numbers of the way back (E1), of the front's edge and of the raid's dark beat; no rule and no order changed. Lab only: it plays on the real `CityView` (`AnswerView`).
+- After the designer's "no cut anywhere" the way back has no dark second any more: `CityNewsLookData.night` is gone, E1 is 1.45 s and the lab begins over the site; the street joins it with group "world".
+- The street has joined: E1 is one path of `World` from the street to the lean on the site (after a loss to REST), 2.2 s and a breath. Front, first block and "a raid is at hand" are the city view's; `AnswerLight` and its shader are gone. `CityNewsLookData` lost `peel`, `fall`, `first_wide`, the `front_*` numbers, `road_beside` and `raid_dark` and got `dark_until`, `dying_from`, `flare`. The lab's runs use the rules' own places (`world_1.json`).
+- `CityNewsLookData` has two more look numbers for a loss: `photo_lost_size` and `dying` (the lost block's light goes out in a flicker). No rule reads them.
+- G2, the choice that waits at our HQ, plays in `tools/transition_lab/root_lab.tscn` on panels' real page. Lab only; it changes no state itself.
+
 ## 2026-12-30 - Pause, HQ and crew open in every mode, over a game that stands still
 - Three tabs hang at the top in the city, on the street and in a fight (the raid follows): PAUSE, HQ (H) and CREW (C). An open one stops the scene tree under a photo of its last frame; it goes on from the same frame and
   the press that closes counts for nothing else. Shader TIME runs on, unseen, under the photo. A fight key the player has bound to H or C wins over the tab.
@@ -10636,6 +10646,8 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - **A panel's key or sticker is no press on a motion** (ruling 3: PAUSE, HQ and CREW hold what plays, they never skip it). One place: `MotionSkip.opens_panel`. So Esc no longer ends what plays: a raid step, a SEND IT replay, a
   drop or typing goes on under the pause menu until the group "panels" makes an open panel hold it. Two tests said the opposite and now say this (`test_anim_r3_combat`, `test_anim_r4_combat`). Between two modes the edge ends at once
   and the panel opens on the new screen.
+
+
 
 ## 2026-12-30 - A save is never risked, a failed one is said (orchestrator, group doors)
 - `SaveService.save_dict` writes beside the old file (`.new`), reads it back, keeps the last good file as `.bak`, then renames. A broken file gives way to `.bak`; a crash between the renames is finished at the next look. The format is
@@ -10729,6 +10741,11 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The stickers of the title wear no lime outline any more when chosen; the corner peels (designer, 2026-12-11).
 - BREACH still changes the scene at once: its flight ends on the city view, which has no campaign rules behind it in the game yet.
 
+
+## 2026-12-30 - A raid comes to hand over the city (F1, F7), and the holder of the city's meshes
+- `CityMeshes` (`scripts/ui/city_meshes/`) builds the city's meshes once for a session, on threads; everyone borrows and nobody changes them. Rules and numbers: `docs/storyboards/city_mesh.md`.
+- `RaidAtHandView` plays F1 and F7 over whatever shows the city: it is told the raid (start, places, ways, order) and asks the city for the rest with one signal. New config `content/config/raid_at_hand_look.tres`
+  (`RaidAtHandLook`, checked by the schema smoke test). Later raids play in 1.6 s, the first in 3.0. It is not joined to the campaign yet: it runs in `tools/transition_lab/cityraid_lab.tscn`.
 ## 2026-12-30 - No gamepad, English only (designer)
 - "Two rules: no gamepad support and no other language but english support." Before this, gamepad was deferred until gameplay is final (2026-10-13) and translation was planned (GDD 10); both are dropped for good.
 - New work adds no pad input, focus rule, glyph or prompt, and no `# TR` mark, `tr()` or export of texts. Keyboard use stays as it is.
