@@ -4,6 +4,10 @@ extends RefCounted
 ## thing that happened. The contract between the raid's rules and its look: today the browser build's rules fill it
 ## (`tools/raid_board_lab/export_fixtures.js`), later the GDScript core fills the same fields. No rules in here.
 ## A unit that ran on to the site while the last evidence burned says by which corners in `way_in`. A unit that was sent back (`back` > 0) says by which corners in `way_back`; the other fields are always there.
+## Endings: the `result` of a finished raid also holds `hq` {before, cost, back, after}, `lost_upgrade` (id or ""),
+## `places` [{name, taken, burned, fell_step}], `holds` (the HQ was a target and stands) and `people` [{who, gone}]
+## (gone: taken; false: stayed behind); `keep` and `built` hold `piece` (JAM, FOAM, ORDERS, FIRE, DARK, YARD, BLOCK,
+## GATE, BRIDGE).
 
 enum Zone { CORP, DMZ, YOURS }
 
