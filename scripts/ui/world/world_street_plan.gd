@@ -223,6 +223,15 @@ func point(u: float, v: float) -> Vector2:
 	return at + along * u + far * v
 
 
+## How far from the middle of the street the nearest house of the run's front row has its own middle (metres), a little less.
+func first_v() -> float:
+	var out := ROW
+	for h in row:
+		if float(h["u"]) >= from_u and float(h["u"]) <= to_u:
+			out = minf(out, float(h["v"]) + float(h["deep"]) * 0.5)
+	return out - 1.0
+
+
 ## A number from 0 to 1 that is always the same for `i`, spread evenly over neighbours.
 static func luck(i: int) -> float:
 	return fposmod((i + 1) * 0.6180339887, 1.0)

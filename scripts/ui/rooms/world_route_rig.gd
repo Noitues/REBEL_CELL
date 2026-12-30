@@ -35,7 +35,7 @@ func setup(p_data: StreetRouteData, _model: CityModel) -> void:
 
 
 func _process(delta: float) -> void:
-	if not _built and world.has_street(route().site):
+	if not _built and world.has_street(route().site, route().stretch):
 		_built = true
 		var kinds := {}
 		for r: Dictionary in data.rooms().values():

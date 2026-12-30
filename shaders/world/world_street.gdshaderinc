@@ -8,9 +8,9 @@ uniform float street_dark = 0.0; // how far the street's lights are out (0 to 1)
 uniform vec3 street_fall = vec3(0.0, 1.0, 0.0); // round one house the lamps and what they throw are out: its u, how far (metres), how much
 const float NIGHT = 0.13; // what is left then
 
-// `col` when the lights go out; `own`: this one thing's own share, whatever the street does (below 0: it stays lit).
-vec3 ws_night(vec3 col, float own) {
-	return col * mix(1.0, NIGHT, own < 0.0 ? 0.0 : max(street_dark, own));
+// `col` when the lights go out; `mine`: this one thing's own share, whatever the street does (below 0: it stays lit).
+vec3 ws_night(vec3 col, float mine) {
+	return col * mix(1.0, NIGHT, mine < 0.0 ? 0.0 : max(street_dark, mine));
 }
 
 // What is left of the lamps' light at `u`.

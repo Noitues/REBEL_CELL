@@ -106,7 +106,7 @@ func test_every_campaign_site_has_a_stretch_of_street_of_its_own() -> void:
 		var there := RunWorld.place_of(corp, s.id)
 		assert_eq(there, RunWorld.place_of(corp, s.id))
 		assert_false(there.x in [CityViewModel.HOME, CityViewModel.THEIRS])
-		assert_true(_world.layer.streets.has(there.x))
+		assert_gte(_world.layer.street_of(there.x, there.y).x, 0, "%s has a street" % s.id)
 		var key := "%d %s" % [mini(s.tier, 3), there]
 		assert_false(seen.has(key) and s.tier < 4, "%s and %s" % [s.id, seen.get(key)])
 		seen[key] = s.id
