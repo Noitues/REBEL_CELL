@@ -30,10 +30,10 @@ The orchestrator reviews and approves; nothing is built from an unapproved board
 | Group | Edges | Who | Stage |
 |---|---|---|---|
 | city: the city view and netrun choice itself | B1, B2, G5 | helper city | approved |
-| rooms: room to room | C1, C3, C5, C6, D2 | helper rooms | listed |
+| rooms: room to room | C1, C3, C5, C6, D2 | helper rooms | approved |
 | runend: how a run ends | D3, D4, H5 | helper runend | approved |
-| doors: into and out of the game, the shared pieces | A1, A2, A4, A5, P1 to P4, H7 | helper doors | listed |
-| answer: the city answers | E1, E2, G1, G3 | helper answer | listed |
+| doors: into and out of the game, the shared pieces | A1, A2, A4, A5, P1 to P4, H7 | helper doors | approved |
+| answer: the city answers | E1, E2, G1, G3 | helper answer | approved |
 | cityraid: city and raid | F1, F2, F6, F7 | helper cityraid | listed |
 | firstnight: the start of a campaign | A3, A6, B4 | after city | listed |
 | end: won and lost | H1, H3, H6 | after city | listed |
@@ -46,7 +46,7 @@ Every board leaves their fixed place on the screen free and says what happens wh
 
 | Group | Edges | Who | Stage |
 |---|---|---|---|
-| panels: always within reach | HQ, crew, deck and powers, Heat and raid, pause (P1 with doors), from every mode | helper panels | listed |
+| panels: always within reach | HQ, crew, deck and powers, Heat and raid, pause (P1 with doors), from every mode | helper panels | approved |
 
 ## Rulings on raid group 1, opening and walking (2026-12-30)
 Boards in `raid/` (`group_1_opening.md` first). Approved as drafts; the check of all raid boards together comes before building.
@@ -65,3 +65,25 @@ The panels' three stickers hang at x 926 to 1078, y 0 to 52 in every mode; group
 The city view, B1, B2, G5 and the poses are approved: A LIT GROUND is the ground, C SEND SOMEBODY the gesture, B only as a red dashed line when a run crosses a raid line.
 Facts from the browser rules (`growth.js`): Heat of a run, won or lost: tier 1 +7, tier 2 +8, tier 3 +10, a site we had and lost +12 (always a tier 1 run, can be tried again). Raids at 25, 50, 75, 100, after that with every run. Tier 2 opens after two of tier 1, tier 3 and their HQ after three of tier 2. A win gives one level; tier 2 and 3 also one raid upgrade and take a power from the boss; sometimes a recruit. The next raid's start, target and way are known before the run. HQ: repair 15 credits, 6 more each time, gives 5 %; recruit 40, 25 more each time; pulling somebody out of a site costs 16, 24, then 32 Heat. Nothing else is sold in the city; implants and cards are bought on the street.
 The look is not approved yet: our ground reads as a green carpet. It has to be the raid's night city, gritty, with ink and neon.
+
+## Rulings on group doors (2026-12-30)
+All nine boards and SHARED.md draft 2 are approved: in is down through the haze to our one light, out is up, and the light stays on. All five defaults stand. SaveService writes beside the old file and renames, and a failed save is said to the player. One holder keeps the finished city meshes for a session; its design belongs to group cityraid, everyone else borrows. The haze is night, not violet: nearly black blue, with hard steps, grain and the neon of the streets glowing through its lower edge (the designer: do not overuse purple).
+
+## Rulings on group panels (2026-12-30)
+Approved: three panels, PAUSE, HQ, CREW; the game stands still on the frame of the press and goes on from it; "only looking". All five defaults stand; a winner is locked at the site until the next raid is over (browser rules, checked). Added: HQ shows `/root`, the wheel of five wedges with its stickers, which crack at 80, 60, 40, 20 and 0 % of the HQ's health (this IS the HQ's health, in place of hearts), and what the boss has lost.
+
+## Rulings on group rooms (2026-12-30)
+Approved: in through the picked room's window, its back wall is a door, and how it opens says where we are; out is one path backwards and on to the next block. All five defaults stand: the elite's moment of dark every time, its sticker stays small, lime light on every walked room, one close-up of the Site per run, the cache room is edge C8 of this group. Doors, shutters and the rooms seen from close by carry grime, ink and light (style bible), never flat colour. Panels: on the way in (door shut or parting) the edge ends and the panel opens; on the way out the camera is held and goes on.
+
+Correction (browser rules, checked): `/root` begins empty. Five milestones earn one sticker each, chosen from three on offer. The boss has five abilities; each tier 3 site we hold switches one off, and that is what HQ counts.
+
+## Rulings on raid group 3, combos and powers (2026-12-30)
+Approved: eleven names, eleven pictures. All defaults in the boards stand; in particular: the same combo again in one raid stays on the map (name and loop, 1.2 s); a named combo wins the camera over a roadblock breaking elsewhere in the same step; when two names fall together MUTINY goes before BLIND PANIC and CRUSH before ROADBLOCK FOR GOOD, whose name then lands on the map; the truck's wreck under ROADBLOCK FOR GOOD stays as scenery, without its symbol; beams of torches move, they never blink. Build order as in `raid/group_3_combos.md`.
+
+## Rulings on group answer (2026-12-30)
+Approved: the street shrinks to one light, that light is a place in the city; then always WON, GOT, PAID, NEXT; only what exists plays; the news are true before they are told; two lime chevrons = here you may choose. Heat stays hatched at the end of a run and fills in the city (changes D3 and D4).
+Browser rules, checked: a boss has five abilities; WINNING a tier 3 site takes one away for good, also if the site is lost later (this corrects the ruling on panels). A recruit is in the crew at once. New sites open beside ground just taken, inside the open tiers. From Heat 100 on every netrun draws a raid. An upgrade won in a netrun and a `/root` sticker are CHOSEN, and the choice comes before the raid or the next run: the chevrons wait on our HQ, and the next thing that would go on (raid, send somebody) opens that choice first.
+
+## Rulings on the raid as one film (2026-12-30)
+`raid/COHESION.md` and `raid/BUILD_PLAN.md` are in force; where a board says otherwise, they win. All fourteen fixes are accepted. In particular: the long version of a trap or combo plays once per CAMPAIGN (kept in the save), after that the short one; the same name again in one raid stays on the map; at most ONE dive a turn for something without a name (the first trap or the wall that breaks), none after a named combo in that turn. The last point narrows the designer's list of moments for the camera; it is told to the designer, who may take it back. The map's roofs go from violet to blue-black, under 10 % of the picture.
+Work starts with package 0 as soon as FLASHOVER is joined; the group of endings keeps out of view and marks until package 0 is done.

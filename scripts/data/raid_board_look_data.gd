@@ -305,7 +305,7 @@ const ZONES := 3
 @export var barrier_px: float = 40.0
 ## Seconds a unit takes to walk one step, and a combo word stays.
 @export var step_seconds: float = 0.45
-@export var word_seconds: float = 1.4
+@export var word_seconds: float = 2.4
 ## The reach of one corner's effect on the ground.
 @export var effect_radius: float = 62.0
 ## A fire lights the walls this many times as far as it burns.
@@ -374,4 +374,67 @@ func validate() -> Array[String]:
 	for key in ["metre", "distance", "far_fall", "plan_half", "unit_px", "trap_px", "site_px", "step_seconds", "effect_radius"]:
 		if float(get(key)) <= 0.0:
 			out.append("%s: must be more than 0" % key)
+	out.append_array(RaidBoardCues.faults(shots))
 	return out
+
+
+# --- the sequence of an event (camera, timing, marks) ---------------------------------------
+@export_group("Shots")
+## What a frame of the raid shows, in cues that hang on facts (RaidBoardCues): `on` a fact, `after` so many seconds (less than 0: before it),
+## `do` something. A combo looks for a list under its name, a trap under its kind; the others take TRAP. STEP is a frame seen from the map,
+## HELD one that comes while the camera is down at an event.
+## look: the camera goes to `look` (event, held, trap, both, all) in `to` seconds, or `until` a fact, with an `ease` (both, in, out, line), `wide`
+## metres of city across the picture and its middle `at` that place of it (0 to 1). hush: the city round `look` steps back by `by`, from
+## `round` metres on, or comes back (0). spring: the trap goes off. leave: the camera goes back in `to` seconds. out: the frame has played out.
+@export var shots: Dictionary[StringName, Array] = {
+	&"STEP": [{"on": "walked", "do": "out"}],
+	&"HELD": [{"on": "sprung", "after": 0.5, "do": "out"}, {"on": "sprung", "after": 1.6, "do": "leave"}],
+	&"TRAP": [{"on": "called", "do": "look"}, {"on": "there", "do": "spring"}, {"on": "sprung", "after": 1.6, "do": "out"}],
+	&"FOAM": [
+		{"on": "called", "do": "look", "look": "held", "wide": 230.0, "at": Vector2(0.46, 0.56), "to": 0.75},
+		{"on": "there", "do": "hush", "look": "held", "by": 0.45, "round": 34.0},
+		{"on": "there", "after": 0.3, "do": "spring"},
+		{"on": "sprung", "after": 0.5, "do": "look", "look": "held", "wide": 224.0, "at": Vector2(0.46, 0.56), "to": 1.1, "ease": "line"},
+		{"on": "sprung", "after": 1.1, "do": "out"},
+		{"on": "sprung", "after": 2.6, "do": "leave", "to": 0.7},
+	],
+	&"FLASHOVER": [
+		{"on": "called", "do": "hush", "look": "both", "by": 0.45, "round": 95.0},
+		{"on": "called", "do": "look", "look": "both", "wide": 340.0, "at": Vector2(0.5, 0.52), "to": 0.55},
+		{"on": "there", "after": 0.15, "do": "spring"},
+		{"on": "sprung", "do": "hush", "look": "trap", "by": 0.5, "round": 48.0},
+		{"on": "contact", "after": -0.8, "do": "look", "look": "held", "wide": 250.0, "at": Vector2(0.46, 0.6), "until": "contact", "ease": "in"},
+		{"on": "contact", "after": -0.3, "do": "hush", "look": "held", "by": 0.5, "round": 62.0},
+		{"on": "contact", "do": "look", "look": "held", "wide": 230.0, "at": Vector2(0.46, 0.6), "to": 0.1, "ease": "out"},
+		{"on": "contact", "after": 1.4, "do": "hush", "by": 0.0},
+		{"on": "contact", "after": 1.4, "do": "look", "look": "all", "wide": 440.0, "at": Vector2(0.46, 0.59), "to": 0.9},
+		{"on": "read", "after": 0.4, "do": "leave", "to": 0.7},
+		{"on": "read", "after": 0.4, "do": "out"},
+	],
+}
+## A step in which nobody walks lasts this long (seconds).
+@export var tick_seconds: float = 0.6
+## In how many seconds the city steps back for a cue, and comes back.
+@export var hush_in: float = 0.2
+@export var hush_out: float = 0.6
+## Seconds from the first unit a combo reaches to its name, from the name to the pencil's loop, from any later unit to its own loop, and how long the
+## last loop is up at least.
+@export var name_after: float = 0.3
+@export var loop_after: float = 0.25
+@export var loop_next: float = 0.1
+@export var loop_stay: float = 0.6
+## The camera waits this long (seconds) for the pencil to be wiped off before it leaves.
+@export var wipe_seconds: float = 0.4
+## The dark edge under a loop (px at 1080p, more than the wax on each side).
+@export var loop_edge: float = 3.5
+## A trap's sticker lying on the road, seen from down there: half its side (metres), and how it is turned (radians).
+@export var flat_sticker: float = 13.0
+@export var flat_turn: float = 0.14
+## Its light once somebody stands on it (they are brighter), how much more it gets for a blink as somebody sets foot on it, and for how long (seconds).
+@export var flat_light: float = 0.72
+@export var glint: float = 0.3
+@export var glint_seconds: float = 0.22
+## STEP while a frame plays (share of its strength), how fast it goes there (seconds), and how long nothing plays before it is slapped on again.
+@export_range(0.0, 1.0) var go_rest: float = 0.35
+@export var go_fade: float = 0.15
+@export var go_back: float = 0.2
