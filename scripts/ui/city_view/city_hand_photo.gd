@@ -1,4 +1,4 @@
-class_name CityPhoto
+class_name CityHandPhoto
 extends Control
 ## One of the crew as a photo: in the hand, on the way, beside the place they go to, or at the place they hold.
 

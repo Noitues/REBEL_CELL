@@ -1,10 +1,11 @@
 // Lab: the hand-over between the two builds of one city. The far one (masses) and the near one (the raid's houses) stand in one world; a block
 // changes from one to the other when the light front from the raided site passes its middle. What a vertex or a pixel belongs to is read
-// from `block_map`: its block's middle (world x, z), 0 and 0 for the river and the land outside.
+// from `block_map` (CityBlockMap): its block's middle (world x, z) and number + 1; 0: the river and the land outside.
 uniform sampler2D block_map : filter_nearest, repeat_disable;
 uniform vec4 hand_map; // the map's corner (world), its width, metres per world unit
 uniform vec4 hand_site; // x, z of the raided site (world), how far the front has come (metres), metres a block takes to change
-uniform vec4 hand_box; // the quarter: only blocks whose middle lies in here have near houses (world x0, z0, x1, z1)
+uniform sampler2D hand_quarter : filter_nearest, repeat_disable; // CityNear.texture(): which blocks have near houses
+uniform float hand_plan = 1.0; // how much of the raid's blueprint is left
 const float TORN = 700.0;
 
 float cr_rand(vec2 p) {
@@ -20,6 +21,6 @@ float cr_turn(vec2 p) {
 }
 
 float cr_quarter(vec2 p) {
-	vec2 mid = texture(block_map, (p - hand_map.xy) / hand_map.z).rg;
-	return mid != vec2(0.0) && all(greaterThan(mid, hand_box.xy)) && all(lessThan(mid, hand_box.zw)) ? 1.0 : 0.0;
+	float n = texture(block_map, (p - hand_map.xy) / hand_map.z).b;
+	return n > 0.5 && texelFetch(hand_quarter, ivec2(int(n + 0.5) - 1, 0), 0).r > 0.5 ? 1.0 : 0.0;
 }

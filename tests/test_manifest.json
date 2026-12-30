@@ -5,6 +5,14 @@
 			"seconds": 3.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_city_meshes.gd": {
+			"seconds": 9.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_held_pose.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_shared_transitions.gd": {
 			"seconds": 20.0,
 			"tier": "fast"

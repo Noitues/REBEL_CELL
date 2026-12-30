@@ -26,7 +26,7 @@ The market is what the hand holds when it does not hold people. The player never
 ## 5. Repeats and skips
 After most runs, so up to 24 times a campaign; often two or three purchases. Repair can be pressed again at once: each press counts, the flights overlap. Nothing asks "are you sure?"; a purchase that makes nothing worse needs no guard. Reduce motion: goods, bar and money in place on the next frame.
 A picked site and a sent photo stay picked while shopping.
-**Panels** (Esc, H, C): what was bought is bought, the flight ends at once; closing gives the same hand back.
+**Panels** (Esc, H, C): what was bought is bought; the flight stands still and goes on after closing.
 
 ## 6. Build list
 **UI AND MARKS**
