@@ -1,6 +1,6 @@
 extends Node3D
 ## Tries how the ring of the four-wedge fight STANDS in the room of the run: grey-box, no look (group_fight.md, board 1).
-## User args: --out=<folder> writes one still per staging and moment, and of the turn (FightTake), and quits; --film plays the turn once in real time and quits.
+## User args: --out=<folder> writes stills of the turn (FightTake) and quits, with --stands also of the three grey-box stagings and moments; --film plays the turn once in real time and quits.
 ## The look is a placeholder: FightLook and FightParts. a = the door in the back wall, b = the table on the
 ## floor, c = between us and the window we came in by. Every staging runs its camera from the window (0) to the rest pose (1).
 
@@ -26,8 +26,9 @@ const MOMENTS: Array = [["start_1", 0.72, 0.0, 0.0, -1], ["start_2", 0.88, 0.45,
 	["lost_1", 1.0, 1.0, 0.0, 0]]
 
 ## The moments of the turn that become panels of its board: name, second of the take (FightTake).
-const TURN_STILLS: Array = [["turn_01", 0.3], ["turn_02", 1.4], ["turn_03", 2.2], ["turn_04", 2.9], ["turn_05", 3.4], ["turn_06", 3.68],
-	["turn_07", 4.0], ["turn_08", 4.75], ["turn_09", 4.98], ["turn_10", 5.75], ["turn_11", 6.02], ["turn_12", 6.75]]
+const TURN_STILLS: Array = [["turn_01", "own", 0.3], ["turn_02", "own", 1.5], ["turn_03", "own", 2.6], ["turn_04", "own", 3.35]]
+const RECORD := "solace_elite" ## the fight and the turn that is played
+const RECORD_TURN := 3
 
 var _face: ViewportTexture
 var _ring: FightFace
@@ -37,24 +38,29 @@ var _open := 0.0
 var _cam: Camera3D
 var _skin: ShaderMaterial
 var _t := -1.0
+var _take: FightTake
 
 
 func _ready() -> void:
 	var out := ""
 	var film := false
+	var stands := false
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			out = a.trim_prefix("--out=")
 		film = film or a == "--film"
+		stands = stands or a == "--stands"
+	_take = FightTake.new(FightRecord.new(RECORD, RECORD_TURN))
+	_report()
 	_stage()
 	if film:
 		add_child(_room("a"))
 		_pose("a", 1.0)
 		_t = 0.0
 		return
-	var rest := FightTake.at(0.3)
+	var rest := _take.at(0.3)
 	_ring.show_it = rest
-	for key: String in STANDS:
+	for key: String in (STANDS if stands else {}):
 		var room := _room(key)
 		add_child(room)
 		for step: float in [0.0, 0.55, 1.0]:
@@ -62,7 +68,7 @@ func _ready() -> void:
 			await _shot(out, "stand_%s_%d" % [key, int(step * 100.0)])
 		room.queue_free()
 		await get_tree().process_frame
-	for m: Array in MOMENTS:
+	for m: Array in (MOMENTS if stands else []):
 		_leaves = m[2]
 		_open = m[3]
 		_ring.show_it = _all(rest, m[4])
@@ -84,10 +90,35 @@ func _ready() -> void:
 	add_child(_room("a"))
 	_pose("a", 1.0)
 	for m: Array in TURN_STILLS:
-		_show(m[1])
+		_show(m[2])
+		await _shot(out, m[0])
+	var zero := _take.send + FightTake.PRESS
+	_show(_take.send + 0.1)
+	await _shot(out, "turn_05")
+	for k in range(_take.rec.acts.size()):  # each action near its end
+		_show(zero + lerpf(_take.starts[k], _take.starts[k + 1], 0.85))
+		await _shot(out, "act_%02d" % (k + 1))
+	var after := zero + _take.acting_s()
+	for m: Array in [["after_1", 0.15], ["after_2", FightTake.REST + FightTake.TURN * 0.45], ["after_3", FightTake.REST + FightTake.TURN + 0.06], ["after_4", FightTake.REST + FightTake.TURN + 0.45]]:
+		_show(after + m[1])
 		await _shot(out, m[0])
 	if out != "":
 		get_tree().quit()
+
+
+## Prints how long every recorded turn takes with FightTake's numbers.
+func _report() -> void:
+	for file: String in ["solace_router", "solace_elite", "solace_server_rack", "solace_lost", "solace_boss"]:
+		for n in range(1, 5):
+			if file == "solace_lost" and n == 4:
+				continue
+			var take := FightTake.new(FightRecord.new(file, n))
+			print("TAKE %s %d: %d events, acting %.2f s, press to press %.2f s" % [file, n, take.rec.acts.size(), take.acting_s(), take.turn_s()])
+	var beats := PackedStringArray()
+	for k in range(_take.rec.acts.size()):
+		var e := _take.rec.acts[k]
+		beats.append("%s:%s:%s:%.3f" % [e["side"], _take.rec.wedges[e["from"]]["kind"] if int(e["from"]) >= 0 else e["type"], e["from"], _take.starts[k + 1] - _take.starts[k]])
+	print("BEATS ", ",".join(beats))
 
 
 func _process(delta: float) -> void:
@@ -95,12 +126,12 @@ func _process(delta: float) -> void:
 		return
 	_show(_t)
 	_t += delta
-	if _t > FightTake.total():
+	if _t > _take.total():
 		get_tree().quit()
 
 
 func _show(t: float) -> void:
-	var now := FightTake.at(t)
+	var now := _take.at(t)
 	_ring.show_it = now
 	_screen.show_it = now
 
@@ -120,7 +151,7 @@ func _all(rest: Dictionary, ours: int) -> Dictionary:
 		w["us"] = ours == 12
 		w["plan"] = false
 		w["threat"] = 0.0
-		w["jam"] = 0
+		w["statuses"] = {}
 	d["ours"] = ours
 	return d
 

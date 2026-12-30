@@ -1,54 +1,95 @@
 class_name FightTake
 extends RefCounted
-## The order and timing of a turn: `at(t)` says what every part of the fight shows at the second `t`. Pure: no node, no look, no rule. Data
-## from FightExample. Seconds are of the film; everything before SEND is the player's own time and only as long as a hand would need.
+## The order and timing of a turn: `at(t)` says what every part of the fight shows at the second `t`. No node, no look, no rule: the order
+## is the recording's. Everything before the press on SEND IT is the player's own time and only as long as a hand would need.
 
-const LIFT := 0.7 ## the card is taken
-const OVER_PASS := 1.15 ## it is held over a wedge that is not meant
-const OVER_ON := 1.75 ## and over the one that is
-const LAID := 2.5 ## it is laid on
-const SEND := 3.3 ## the press on SEND IT
+const LIFT := 0.7 ## the first card is taken; each further one CARD later
+const CARD := 0.5
+const FLY := 0.24
+const HOLD := 0.8 ## the last one is held over its wedge
+const LAY := 0.16
+const THINK := 0.7
 const PRESS := 0.2 ## stamp, hand drops, plan lines go
-## How long each action has: one that does nothing, one that helps, one that harms, one under a needle, and what a change of side gets on top.
-const QUIET := 0.06
-const HELP := 0.13
-const HARM := 0.17
-const TWICE := 0.27
-const FLIP := 0.34
+## How long each action has: one that changes nothing (jammed, no status, nothing to heal), a help or a status, a hit, the same wedge once more;
+## and what a fall, health lost and the change from our side to theirs get on top.
+const QUIET := 0.05
+const HELP := 0.12
+const HIT := 0.16
+const AGAIN := 0.1
+const FALL := 0.3
+const HURT := 0.25
+const OVER_TO_THEM := 0.16
+const MOST := 2.4 ## all actions together never take longer: they shrink by one share
 const REST := 0.22 ## after the last: the ring as it stands now
 const TURN := 0.36 ## the wheel turns
-const LAND := 0.26 ## their new wedges under a needle: THREAT, all at once
+const LAND := 0.26 ## their wedges under a needle: THREAT, all at once
 const DEAL := 0.3 ## the new hand; from LAND on the player can press
 const TAIL := 0.9
-const FADE := 0.4 ## a line and a struck number stay this long after their action
+const FADE := 0.4 ## a line and a jumped number stay this long after their action
+
+var rec: FightRecord
+var starts: Array[float] = [] ## of each action, counted from the end of PRESS; the last entry is the end of them all
+var send: float ## the press on SEND IT
+var played: Array[Dictionary] = [] ## the cards that go on a wedge: hand index, place
 
 
-## Start of each of the twelve actions, and at the end that of the rest.
-static func starts() -> Array[float]:
-	var out: Array[float] = []
-	var t := SEND + PRESS
-	for e: Array in FightExample.EVENTS:
-		out.append(t)
-		t += length(e)
-	out.append(t)
-	return out
+func _init(record: FightRecord) -> void:
+	rec = record
+	var left: Array = (rec.turn["hand"] as Array).duplicate()
+	for c: Dictionary in rec.turn["cards"]:
+		if c.has("card") and c["on"] != null and left.has(c["card"]):
+			var i := left.find(c["card"])
+			left[i] = null
+			played.append({"hand": i, "on": rec.place_of[int(c["on"])]})
+	send = LIFT + CARD * maxi(played.size() - 1, 0) + FLY + HOLD + LAY + THINK
+	var t := 0.0
+	var lens: Array[float] = []
+	for k in range(rec.acts.size()):
+		lens.append(_length(k))
+		t += lens[k]
+	var share := minf(1.0, MOST / maxf(t, 0.001))
+	t = 0.0
+	for l in lens:
+		starts.append(t)
+		t += l * share
+	starts.append(t)
 
 
-static func length(e: Array) -> float:
-	var w: Array = FightExample.WEDGES[e[0]]
-	if (e[1] as Array).is_empty():
-		return QUIET
-	var s := HARM if w[1] == "attack" else HELP
-	if int(w[4]) > 1:
-		s = TWICE
-	for hit: Array in e[1]:
-		if hit[1] == "flip":
-			s += FLIP
+func _length(k: int) -> float:
+	var e: Dictionary = rec.acts[k]
+	var s := QUIET
+	if not (e["changes"] as Array).is_empty():
+		var again: bool = k > 0 and rec.acts[k - 1]["from"] == e["from"] and e["type"] == "act"
+		s = AGAIN if again else (HIT if _harms(e) else HELP)
+	for x: Dictionary in e["changes"]:
+		if x.has("side"):
+			s += FALL
+			break
+	if int(e["health_lost"]) > 0:
+		s += HURT
+	if k > 0 and e["side"] == "corp" and rec.acts[k - 1]["side"] == "yours":
+		s += OVER_TO_THEM
 	return s
 
 
-static func total() -> float:
-	return starts()[12] + REST + TURN + LAND + DEAL + TAIL
+static func _harms(e: Dictionary) -> bool:
+	for x: Dictionary in e["targets"]:
+		if x["what"] in ["damage", "virus", "status", "heal_turned_to_damage"]:
+			return true
+	return false
+
+
+func acting_s() -> float:
+	return starts[-1]
+
+
+## From the press on SEND IT to the moment the next press plays.
+func turn_s() -> float:
+	return PRESS + acting_s() + REST + (TURN + LAND if rec.steps != 0 else 0.0)
+
+
+func total() -> float:
+	return send + turn_s() + DEAL + TAIL
 
 
 ## How far the span from `t0` for `d` seconds has run at `t`, eased.
@@ -57,93 +98,116 @@ static func run(t: float, t0: float, d: float) -> float:
 	return k * k * (3.0 - 2.0 * k)
 
 
-static func at(t: float) -> Dictionary:
-	var start := starts()
-	var turn0 := start[12] + REST
+func at(t: float) -> Dictionary:
+	var zero := send + PRESS
+	var turn0 := zero + acting_s() + REST
 	var land0 := turn0 + TURN
-	var over := -1
-	if t >= OVER_PASS and t < OVER_PASS + 0.35:
-		over = FightExample.CARD_PASS
-	elif t >= OVER_ON:
-		over = FightExample.CARD_ON
-	var after := FightExample.after(over)
-	var acting := t >= SEND + PRESS and t < start[12]
+	var last0 := LIFT + CARD * maxi(played.size() - 1, 0)
+	var held := not played.is_empty() and t >= last0 + FLY * 0.7
+	var laid := t >= last0 + FLY + HOLD
+	var acting := t >= zero and t < zero + acting_s()
 	var wedges: Array[Dictionary] = []
 	for i in range(12):
-		var w: Array = FightExample.WEDGES[i]
-		var d := {"us": w[0] == "us", "kind": w[1], "hp": w[2], "after": after[i], "amount": w[3], "times": w[4], "block": w[5], "jam": w[6],
-			"plan": t < SEND, "hot": 0.0, "dim": 0.0, "turned": 0.0, "hit": 0.0, "was": -1, "carded": false, "ring": 0.0, "threat": 0.0}
-		if over == i and t < LAID + 0.2:
-			d["ring"] = 1.0
-		if i == over and t >= OVER_PASS and int(w[3]) > 0:
-			d["amount"] = int(w[3]) + 1
-			d["carded"] = true
-		wedges.append(d)
+		var w := rec.wedges[i]
+		wedges.append({"us": w["side"] == "yours", "kind": String(w["kind"]).to_lower(), "hp": int(w["health"]), "after": rec.after[i] if held else rec.before[i],
+			"falls": rec.falls_after[i] if held else rec.falls_before[i], "amount": int(w["amount"]), "times": int(w["acts"]), "block": int(w["block"]),
+			"statuses": (w["statuses"] as Dictionary).duplicate(), "plan": t < send, "hot": 0.0, "dim": 0.0, "turned": 0.0, "hit": 0.0, "carded": false, "ring": 0.0, "threat": 0.0, "fell": false})
+	var cards: Array[Dictionary] = []
+	for k in range(played.size()):
+		var t0 := LIFT + CARD * k
+		var hold := HOLD if k == played.size() - 1 else 0.0
+		cards.append({"hand": played[k]["hand"], "on": played[k]["on"], "fly": run(t, t0, FLY), "laid": run(t, t0 + FLY + hold, LAY)})
+		var on := wedges[played[k]["on"]]
+		if t >= t0 and t < t0 + FLY + hold + LAY:
+			on["ring"] = 1.0
+		on["carded"] = bool(on["carded"]) or (t >= t0 + FLY and t < zero + acting_s())
 	var lines: Array[Dictionary] = []
-	if over >= 0 and t < LAID + 0.45:
-		for hit: Array in FightExample.EVENTS[over][1]:
-			lines.append({"from": over, "to": hit[0], "harm": true, "k": 1.0, "alpha": 0.95})
-	for i in range(12):
-		var e: Array = FightExample.EVENTS[i]
-		var who: Dictionary = wedges[e[0]]
-		var s := t - start[i]
+	if held and t < last0 + FLY + HOLD + 0.5:
+		var from: int = played[-1]["on"]
+		for id: Variant in rec.wedges[from]["reach"]:
+			lines.append({"from": from, "to": rec.place_of[int(id)], "harm": true, "k": 1.0, "alpha": 0.95})
+	var health := int(rec.turn["you"]["health"])
+	for k in range(rec.acts.size()):
+		var s := t - zero - starts[k]
 		if s < 0.0:
 			break
-		var len := length(e)
-		who["hot"] = 1.0 - clampf((s - len) / 0.1, 0.0, 1.0)
-		who["done"] = true
-		if int(who["jam"]) > 0:
-			who["jam"] = int(who["jam"]) - int(who["times"])
-		var harm: bool = who["kind"] == "attack"
-		for hit: Array in e[1]:
-			var fade := clampf(1.0 - (s - len) / FADE, 0.0, 1.0)
-			if fade > 0.0:
-				lines.append({"from": e[0], "to": hit[0], "harm": harm, "k": clampf(s / 0.09, 0.0, 1.0), "alpha": fade})
-			if s < 0.08:
-				continue
-			var on: Dictionary = wedges[hit[0]]
-			match String(hit[1]):
-				"block":
-					on["block"] = hit[2]
-				"flip":
-					on["turned"] = run(s, 0.12, 0.26)
-					if s > 0.25:
-						on["was"] = -1
-						on["hp"] = hit[2]
-						on["amount"] = 1
-					else:
-						on["was"] = on["hp"]
-						on["hp"] = 0
-					on["hit"] = clampf(1.0 - (s - 0.12) / 0.45, 0.0, 1.0)
-				_:
-					if fade > 0.0:
-						on["was"] = on["hp"]
-					on["hp"] = hit[2]
-					on["hit"] = fade
-					on["good"] = not harm
-	var spin := run(t, turn0, TURN) * FightExample.WHEEL_STEP
+		_play(k, s, wedges, lines)
+		health -= int(rec.acts[k]["health_lost"])
+	if t >= zero + acting_s():
+		for w in wedges:
+			w["times"] = 1
+	var turned := t >= turn0 + TURN * 0.5 and rec.steps != 0
+	var next := t >= land0 and not rec.next.is_empty()
 	for i in range(12):
 		var w := wedges[i]
 		if acting:
-			w["dim"] = 0.34 * (1.0 - float(w["hot"])) * (1.0 - float(w["hit"])) * minf(1.0, (t - SEND - PRESS) / 0.1)
-		if t >= turn0 + TURN * 0.5:
-			w["times"] = 2 if (i + FightExample.WHEEL_STEP) % 12 in FightExample.NEEDLES else 1
-			w["carded"] = false
-			if i == FightExample.CARD_ON:
-				w["amount"] = 1
-		var place := (i + (FightExample.WHEEL_STEP if t >= turn0 + TURN * 0.5 else 0)) % 12
-		var us: bool = bool(w["us"]) != (float(w["turned"]) > 0.5)
-		if not us and place in FightExample.NEEDLES:
-			if t < turn0:
-				w["threat"] = 1.0
-			elif t >= land0:
-				w["threat"] = run(t, land0, 0.1)
+			w["dim"] = 0.36 * (1.0 - float(w["hot"])) * (1.0 - float(w["hit"])) * minf(1.0, (t - zero) / 0.1)
+		if turned and not rec.next.is_empty():
+			_take_next(w, int(rec.wedges[i]["id"]), next)
+		var place := posmod(i + (rec.steps if turned else 0), 12)
+		if not shown_ours(w) and place in FightRecord.NEEDLES:
+			w["threat"] = 1.0 if t < turn0 else (run(t, land0, 0.1) if t >= land0 else 0.0)
 	var ours := 0
 	for w in wedges:
-		if bool(w["us"]) != (float(w["turned"]) > 0.5):
-			ours += 1
-	var next := t >= land0
-	return {"wedges": wedges, "lines": lines, "spin": spin, "ours": ours, "turn": 5 if next else 4, "energy": 4 if next else (3 if t >= LAID else 4),
-		"over": over, "lift": run(t, LIFT, 0.12), "to_pass": run(t, LIFT + 0.15, 0.28), "to_on": run(t, OVER_ON - 0.22, 0.22), "laid": run(t, LAID, 0.16),
-		"press": clampf(1.0 - absf(t - SEND - 0.08) / 0.1, 0.0, 1.0), "gone": run(t, SEND, 0.2) * (1.0 - run(t, land0 + 0.1, DEAL)), "new_hand": next,
-		"live": 1.0 - run(t, SEND, 0.2) + run(t, land0, 0.2), "land": clampf(1.0 - (t - land0) / 0.35, 0.0, 1.0) if next else 0.0, "acting": acting, "t": t}
+		ours += 1 if shown_ours(w) else 0
+	return {"wedges": wedges, "lines": lines, "spin": run(t, turn0, TURN) * rec.steps, "ours": ours, "turn": int(rec.next["turn"]) if next else int(rec.turn["turn"]),
+		"energy": int(rec.next["energy"]) if next else (int(rec.turn["energy_left"]) if laid else int(rec.turn["energy"])), "cards": cards,
+		"hand": rec.next["hand"] if next else rec.turn["hand"], "press": clampf(1.0 - absf(t - send - 0.08) / 0.1, 0.0, 1.0),
+		"gone": run(t, send, 0.2) * (1.0 - run(t, land0 + 0.1, DEAL)), "new_hand": next, "live": 1.0 - run(t, send, 0.2) + run(t, land0, 0.2),
+		"land": clampf(1.0 - (t - land0) / 0.35, 0.0, 1.0) if next else 0.0, "health": health, "enemy": rec.enemy, "rule": rec.rule, "helpers": rec.turn["helpers"]}
+
+
+static func shown_ours(w: Dictionary) -> bool:
+	return bool(w["us"]) != (float(w["turned"]) > 0.5)
+
+
+## The wedge as the recording has it at the start of the next turn (block cleared, kinds and amounts new); its plan once the hand is there.
+func _take_next(w: Dictionary, id: int, plan: bool) -> void:
+	for n: Dictionary in rec.next["ring"]:
+		if int(n["id"]) == id:
+			w["us"] = n["side"] == "yours"
+			w["turned"] = 0.0
+			w["kind"] = String(n["kind"]).to_lower()
+			w["hp"] = int(n["health"])
+			w["block"] = int(n["block"])
+			w["amount"] = int(n["amount"])
+			w["times"] = int(n["acts"])
+			w["statuses"] = n["statuses"]
+			w["plan"] = plan
+			w["after"] = int(rec.next["preview_before_cards"]["wedge_health"][id])
+			w["falls"] = rec.next["preview_before_cards"]["sides"][id] != n["side"]
+
+
+## What action `k` has done `s` seconds after its start.
+func _play(k: int, s: float, wedges: Array[Dictionary], lines: Array[Dictionary]) -> void:
+	var e := rec.acts[k]
+	var len := starts[k + 1] - starts[k]
+	var harm := _harms(e)
+	var fade := clampf(1.0 - (s - len) / FADE, 0.0, 1.0)
+	var from: int = e["from"]
+	if from >= 0:
+		wedges[from]["hot"] = maxf(wedges[from]["hot"], 1.0 - clampf((s - len) / 0.1, 0.0, 1.0))
+		if fade > 0.0 and not (e["changes"] as Array).is_empty():
+			for x: Dictionary in e["targets"]:
+				if int(x["to"]) != from:
+					lines.append({"from": from, "to": x["to"], "harm": harm, "k": clampf(s / 0.08, 0.0, 1.0), "alpha": fade})
+	if s < minf(0.07, len * 0.6):
+		return
+	for x: Dictionary in e["changes"]:
+		var on := wedges[x["id"]]
+		if x.has("block"):
+			on["block"] = int(x["block"][1])
+		if x.has("statuses"):
+			for st: String in x["statuses"]:
+				on["statuses"][st] = int(x["statuses"][st][1])
+		if x.has("side"):
+			on["turned"] = run(s, 0.1, 0.24)
+			on["hit"] = maxf(on["hit"], clampf(1.0 - (s - 0.1) / 0.45, 0.0, 1.0))
+			on["hp"] = int(x["health"][1]) if s > 0.22 and x.has("health") else 0
+			on["amount"] = 1
+			on["times"] = 1
+		elif x.has("health"):
+			on["hit"] = maxf(on["hit"], fade)
+			on["hp"] = int(x["health"][1])
+			on["good"] = int(x["health"][1]) > int(x["health"][0])
+

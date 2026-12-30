@@ -120,13 +120,13 @@ def board_rest(r):
     panel(s, normal, 4, 38, 1060, "A  THE LOCK (recommended)", "router room, 1280 x 720", "Camera stands back: door, frame and both walls are seen. Room at 0.42 of its light, a quarter less colour, half of that behind the ring.")
     panel(s, boss, 1072, 38, 524, "A  IN AN ELITE'S ROOM", "same place", "Another room, other light: the ring stands the same, so the hand learns one screen.")
     panel(s, grey, 1072, 400, 524, "A  AT A SQUINT, IN GREY", "blur 5 px", "Ours light, theirs dark; the room is the third, quiet value.")
-    panel(s, close, 4, 712, 792, "B  AS THE CAMERA STOPS TODAY", "wall fills the picture", "Two plates and rivets: nobody can tell that this is a room.")
-    panel(s, far, 804, 712, 792, "C  THE WHOLE ROOM", "camera in the window", "Most room, but the ring hangs in the air and hides the thing it should be: nothing opens when it is won.")
+    panel(s, close, 4, 764, 792, "B  AS THE CAMERA STOPS TODAY", "wall fills the picture", "Two plates and rivets: nobody can tell that this is a room.")
+    panel(s, far, 804, 764, 792, "C  THE WHOLE ROOM", "camera in the window", "Most room, but the ring hangs in the air and hides the thing it should be: nothing opens when it is won.")
     d = ImageDraw.Draw(s)
-    d.text((8, 1250), "WHAT IS NOT OURS HERE", font=anton(20), fill=YELLOW)
-    words(d, 8, 1282, "Wedges, tags, papers, cards, SEND IT: the art session's screen, unchanged. New: the room, the steel collar with bolts and its shadow, the dark under the small print, the free place for PAUSE HQ CREW "
+    d.text((8, 1296), "WHAT IS NOT OURS HERE", font=anton(20), fill=YELLOW)
+    words(d, 8, 1328, "Wedges, tags, papers, cards, SEND IT: the art session's screen, unchanged. New: the room, the steel collar with bolts and its shadow, the dark under the small print, the free place for PAUSE HQ CREW "
           "(the plates' word list at the top right runs into it at x 1035: it should start 10 px lower than y 52, or fold away after the first fights).", plain(18), PALE, 1570)
-    save(s.crop((0, 0, 1600, 1360)), "fight_rest.jpg")
+    save(s.crop((0, 0, 1600, 1400)), "fight_rest.jpg")
 
 
 def board_takes(r):
@@ -149,7 +149,7 @@ def board_takes(r):
               (r.won(0.3), "W2  IT WAS A LOCK", "0.50-0.85", "The ring breaks in two along the door's seam; each leaf takes half of it away."),
               (r.won(0.74), "W3  LOOT", "0.85-1.10", "What there is to take stands in the store behind. Pick it there. Nothing covers the room."),
               (r.leaving(0.74), "W4  OUT", "D2, 0.8 s", "Backwards by the window. Door open, light on, for as long as the street is seen."),
-              (down, "L1  ALL THEIRS", "0.00-0.50", "No wedge or no health left. The ring stops, the room goes dark. The door stays shut."),
+              (down, "L1  ALL THEIRS", "0.00-0.50", "No wedge or no health left. What was still ours drains; the room goes dark; the door stays shut."),
               (photo, "L2  THE PHOTO COMES OUT OF THE HUB", "0.50, then D3", "One hub, in the middle: where D3 wants its photo. From here D3 as approved.")]
     s = paper(36 + 3 * 306, "START, WON, LOST: ONE DOOR, NO CUT", "real frames of the room, plates laid in; the rings of one side are turned copies, for the board only")
     for i, p in enumerate(panels):
@@ -158,35 +158,42 @@ def board_takes(r):
 
 
 def board_turn(stills):
-    texts = [("1  REST", "own time", "Every wedge says what it will be after SEND IT: old struck, new beside it."),
-             ("2  TAKEN, HELD OVER", "own time", "The hand goes dim. Only the wedge under the card speaks: who it reaches."),
-             ("3  HELD OVER THE NEXT", "answer in 0.08", "The numbers follow at once and are exact. The wedge left goes back."),
-             ("4  LAID ON", "0.16", "Card shrinks into the wedge. Its new amount stays marked."),
-             ("5  SEND IT", "0.00-0.20", "Stamp. Hand drops, plan goes, the ring dims by a third."),
-             ("6  THE FIRST ACTS: A THREAT", "0.20-0.47", "Lit and pushed out; its line lands on both; their numbers jump. The longest beat."),
-             ("7  ONE BY ONE", "0.13-0.17 each", "Only one is lit. The last line fades over the next: a wake shows who came before."),
-             ("8  A WEDGE FALLS", "+0.34", "0 is seen. Then its new colour runs from the hub to the rim. The next one waits."),
-             ("9  IT IS OURS", "", "The score steps in the hub at the same moment."),
-             ("10  ALL HAVE ACTED", "2.33-2.55", "Lit again, whole. A look at the result."),
-             ("11  THE WHEEL TURNS", "2.55-2.91", "Needles stand, wedges pass under them, writing upright."),
-             ("12  THREATS LAND, HAND DEALS", "2.91-3.17", "All red needles at once, one knock. From here a press plays.")]
-    s = paper(1500, "A TURN: ORDER AND TIME", "PLACEHOLDER look and an EXAMPLE turn: order round the wheel and its step of two are assumed, not the rules")
+    texts = [("turn_01", "1  REST", "own time", "Every wedge says what it will be after SEND IT: old struck, new beside it."),
+             ("turn_03", "2  A CARD HELD OVER", "answer in 0.08", "Third card on the same attacker. Who it reaches is drawn; the numbers follow and are exact."),
+             ("turn_04", "3  LAID ON", "0.16", "The card shrinks into its wedge. The marks stay: two will be OURS."),
+             ("turn_05", "4  SEND IT", "0.00-0.20", "Stamp. Hand drops, plan goes, the ring dims by a third."),
+             ("act_02", "5  OURS: HEAL", "0.25-0.40", "Ours first, by kind. This heal is poisoned: its number drops, in red."),
+             ("act_04", "6  OURS: DEFEND", "0.40-0.62", "One lit at a time. The last lines fade over the next: a wake shows who came before."),
+             ("act_07", "7  A WEDGE FALLS", "0.82-1.25", "0 is seen, then our colour runs from the hub to the rim. The next one waits for it."),
+             ("act_09", "8  ONCE MORE", "1.34-1.72", "Same wedge again: 0.10 instead of 0.16. The second fall is held as long as the first."),
+             ("act_11", "9  NOW THEIRS", "1.81-2.11", "A breath of 0.16, then their side in the same order."),
+             ("act_15", "10  THEIR THREATS", "to 2.60", "Under a needle they hit twice; the second hit is the shorter one."),
+             ("after_2", "11  THE WHEEL TURNS", "2.82-3.18", "All lit again for 0.22, then the wedges pass under the standing needles."),
+             ("after_4", "12  NEEDLES BITE, HAND DEALS", "3.18-3.44", "All three at once, one knock: THREAT red, ours x2. From 3.18 on a press plays.")]
+    s = paper(1500, "A TURN: ORDER AND TIME", "PLACEHOLDER look; a real recorded turn (elite CONTRAINDICATION, turn 3, fixtures/solace_elite.json)")
     for i, t in enumerate(texts):
-        panel(s, stills / ("turn_%02d.png" % (i + 1)), i % 4 * 400 + 4, 38 + i // 4 * 306, 392, *t)
+        panel(s, stills / (t[0] + ".png"), i % 4 * 400 + 4, 38 + i // 4 * 306, 392, *t[1:])
     d = ImageDraw.Draw(s)
-    y, x0, k = 968, 60, 460.0
+    y, x0, k = 968, 40, 440.0
     d.text((8, y), "SEND IT, IN SECONDS", font=anton(20), fill=YELLOW)
-    beats = [("PRESS", 0.2, (120, 124, 140))] + [("%d" % (i + 1), t, c) for i, (t, c) in enumerate([(0.27, RED), (0.17, (220, 70, 62)), (0.13, CYAN), (0.13, CYAN), (0.06, (70, 74, 86)), (0.17, (220, 70, 62)),
-              (0.17, RED), (0.51, YELLOW), (0.27, (120, 224, 120)), (0.13, CYAN), (0.06, (70, 74, 86)), (0.06, (70, 74, 86))])] + [("LOOK", 0.22, (120, 124, 140)), ("WHEEL", 0.36, (190, 150, 250)), ("THREATS", 0.26, RED)]
+    raw = next(l for l in (stills / "log.txt").read_text().splitlines() if l.startswith("BEATS ")).split(" ", 1)[1]
+    tone = {"HEAL": (120, 224, 120), "DEFEND": CYAN, "STATUS": (180, 130, 245), "ATTACK": RED}
+    beats = [("PRESS", 0.2, (120, 124, 140), "")]
+    for b in raw.split(","):
+        side, kind, _, sec = b.split(":")
+        beats.append((kind[0], float(sec), tone.get(kind, GREY), side))
+    beats += [("LOOK", 0.22, (120, 124, 140), ""), ("WHEEL", 0.36, (190, 170, 120), ""), ("NEEDLES", 0.26, YELLOW, "")]
     t = 0.0
-    for name, dt, c in beats:
+    for name, dt, c, side in beats:
         d.rectangle((x0 + t * k, y + 34, x0 + (t + dt) * k - 2, y + 74), fill=c)
         d.text((x0 + (t + dt / 2) * k, y + 54), name, font=plain(15), fill=(10, 12, 18), anchor="mm")
+        if side:
+            d.rectangle((x0 + t * k, y + 76, x0 + (t + dt) * k - 2, y + 80), fill=(255, 176, 32) if side == "yours" else CYAN)
         t += dt
     for i in range(7):
-        d.line((x0 + i * 0.5 * k, y + 76, x0 + i * 0.5 * k, y + 84), fill=PALE)
         d.text((x0 + i * 0.5 * k, y + 94), "%.1f" % (i * 0.5), font=plain(15), fill=PALE, anchor="mm")
-    words(d, 8, y + 108, "Grey: jammed or empty, skipped in 0.06. Yellow: the one that makes a wedge fall. The twelve take 2.13 s here; a turn without a fall 1.8 s; never over 2.6 s: with more falls or doubles all beats shrink by the same share.", plain(17), PALE, 1570)
+    words(d, 8, y + 108, "H D S A = kind; line below: orange ours, blue theirs. The two long A are the falls. Tried on all 19 recorded turns (10 to 18 actions): the actions take 1.5 to 2.4 s, press to next press 1.9 to 3.4 s. "
+          "Over 2.4 s all beats shrink by one share.", plain(17), PALE, 1570)
     strip = Image.open(PLATES / "fight_turn_strip.jpg").convert("RGB")
     d.text((8, y + 162), "THE BUILT SCREEN, TO HOLD BESIDE IT", font=anton(20), fill=YELLOW)
     w = 262
@@ -194,7 +201,7 @@ def board_turn(stills):
         q = strip.crop((i % 3 * 640, i // 3 * 360, i % 3 * 640 + 640, i // 3 * 360 + 360)).resize((w, int(w * 9 / 16)), Image.LANCZOS)
         s.paste(q, (4 + i * 266, y + 196))
         d.text((6 + i * 266, y + 346), tx, font=plain(16), fill=GREY)
-    words(d, 8, y + 380, "Same: dim all but the acting, one group at a time, a word on the taken one. Ours adds: a fixed length for each kind of action, a hold on every fall, the last line left fading, threats landing together after the wheel stands.", plain(17), PALE, 1570)
+    words(d, 8, y + 380, "Same: dim all but the acting, one group at a time, a word on the taken one. Ours adds: a fixed length for each kind of action, a hold on every fall, the last line left fading, needles biting together once the wheel stands.", plain(17), PALE, 1570)
     save(s.crop((0, 0, 1600, y + 440)), "fight_turn.jpg")
 
 

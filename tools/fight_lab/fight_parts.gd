@@ -128,8 +128,9 @@ static func card(c: CanvasItem, at: Vector2, tilt: float, size: float, title: St
 	c.draw_rect(Rect2(-68, -75, 142, 158), Color(0, 0, 0, 0.5))
 	c.draw_rect(Rect2(-70, -78, 140, 156), FightLook.PAPER)
 	c.draw_rect(Rect2(-64, -72, 128, 30), FightLook.PINK)
-	text(c, Vector2(-6, -57), title, 20, Palette.INK)
-	text(c, Vector2(54, -57), str(cost), 20, Palette.INK)
+	text(c, Vector2(0, -57), title, 20, Palette.INK)
+	if cost > 0:
+		text(c, Vector2(54, -57), str(cost), 20, Palette.INK)
 	for i in range(lines.size()):
 		var y := -22.0 + 25.0 * i
 		if lines.size() == 4:
