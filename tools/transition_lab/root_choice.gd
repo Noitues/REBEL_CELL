@@ -348,7 +348,7 @@ func _slap(t: float) -> void:
 
 
 func _show() -> void:
-	if phase in [&"slam", &"home"] and _page() != null:
+	if phase in [&"slam", &"deal", &"home"] and _page() != null:
 		_page().lens.drop()  # the pointer lies on the wheel only because it threw the sticker
 	match phase:
 		&"grow", &"deal":

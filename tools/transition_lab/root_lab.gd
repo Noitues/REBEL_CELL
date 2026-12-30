@@ -49,7 +49,9 @@ func _ready() -> void:
 	choice.leaving.connect(func(made: bool) -> void:
 		if made:
 			view.chosen())
-	view.home_pressed.connect(func() -> void: choice.open(_queue[0]))
+	view.home_pressed.connect(func() -> void:
+		choice.open(_queue[0])
+		_house_away(choice.phase != &""))
 	var top := CanvasLayer.new()
 	top.layer = PanelLayer.LAYER + 5
 	add_child(top)
@@ -112,9 +114,16 @@ func _apply(of: StringName, at: Variant, id: String) -> void:
 
 
 func _back(made: bool) -> void:
+	_house_away(false)
 	_say("home, %s" % ("chosen" if made else "still waiting"))
 	if made:
 		view.beat()
+
+
+## The house is the wheel now: the map does not show it a second time.
+func _house_away(on: bool) -> void:
+	view.marks.hq_away = on
+	view.marks.queue_redraw()
 
 
 func _process(dt: float) -> void:
