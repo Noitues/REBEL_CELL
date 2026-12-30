@@ -57,3 +57,17 @@ A panel (pause, HQ, crew) opened meanwhile: end state at once, then the panel. S
 
 ## 9. Test entry
 `--edge=D3`: demo run, first fight, own HP 1, forecast lethal, SEND IT on frame 25 (`DemoSetup.one_hit_from_end`). `--edge=D3_map`: same run, no fight, `_die`.
+
+## 10. In the World (2026-12-30, night; this version counts where it differs)
+One camera, one city, no cut (`../WORLD.md`). Row `down_room` in `content/config/run_end_look.tres`, place `EndWorld`; `--edge=R3`, `R3_map`; in the game `runend_game.tscn -- --on-world --demo-combat --demo-end=lose`.
+| Time | What happens | Camera |
+|---|---|---|
+| 0.0-1.1 | Shots 1 and 2 as above, on the ring before the shut door of the fight's room | still, in the room |
+| 1.1-2.1 | Ring and page fall as bits; the same room is behind them. Our light in it goes out (1.2-1.6); the face goes dim and is crossed out (1.5-2.1) | still, in the room |
+| 2.2-3.2 | Straight back out of the window, then to the front of that house. The door gets small in its dark window. The photo does not move | the room's `out_path` |
+| 2.4-2.8 | The lamps of **this** house go out: windows, shop, wall, its light on the road. The city's night stays lit | |
+| 3.2-3.7 | The corporation's name on that house comes on, two tries, then it holds; its light falls down the dark front in hard steps | still |
+| 3.8-4.2 | Heat line, then the verb | still |
+| press | The verb falls apart, the camera goes up out of the street over the same city; photo and Heat line stay | `RunWorld.up` |
+
+Outside a room (given up on the street) the camera is there already: row `down_street`.
