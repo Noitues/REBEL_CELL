@@ -34,10 +34,10 @@ The orchestrator reviews and approves; nothing is built from an unapproved board
 | runend: how a run ends | D3, D4, H5 | helper runend | approved |
 | doors: into and out of the game, the shared pieces | A1, A2, A4, A5, P1 to P4, H7 | helper doors | approved |
 | answer: the city answers | E1, E2, G1, G3 | helper answer | approved |
-| cityraid: city and raid | F1, F2, F6, F7 | helper cityraid | listed |
-| firstnight: the start of a campaign | A3, A6, B4 | after city | listed |
-| end: won and lost | H1, H3, H6 | after city | listed |
-| stickers | G2 | after city | listed |
+| cityraid: city and raid | F1, F2, F6, F7 | helper cityraid | approved |
+| firstnight: the start of a campaign | A3, A6, B4 | helper firstnight | boarding |
+| end: won and lost | H1, H3, H6 | helper end | boarding |
+| stickers | G2 | helper answer | listed |
 
 ## Always within reach (designer, 2026-12-30)
 The designer confirmed "down is in" and added: "Several UI aspects should be always available like the pause menu, like the HQ panel, crew panel, etc. they all provide information necessary for players to understand their power, abilities, and options during raids, netrun combats. Only not available while in the title screen."
@@ -87,3 +87,6 @@ Browser rules, checked: a boss has five abilities; WINNING a tier 3 site takes o
 ## Rulings on the raid as one film (2026-12-30)
 `raid/COHESION.md` and `raid/BUILD_PLAN.md` are in force; where a board says otherwise, they win. All fourteen fixes are accepted. In particular: the long version of a trap or combo plays once per CAMPAIGN (kept in the save), after that the short one; the same name again in one raid stays on the map; at most ONE dive a turn for something without a name (the first trap or the wall that breaks), none after a named combo in that turn. The last point narrows the designer's list of moments for the camera; it is told to the designer, who may take it back. The map's roofs go from violet to blue-black, under 10 % of the picture.
 Work starts with package 0 as soon as FLASHOVER is joined; the group of endings keeps out of view and marks until package 0 is done.
+
+## Rulings on group cityraid (2026-12-30)
+Approved: the camera tips over the same streets and the raided house never leaves the eye; `city_mesh.md` too (two builds, handed over block by block behind the light front; one holder for the session; no mesh file on disk). All seven defaults stand. Checked in the browser rules: one run that crosses two marks draws ONE raid, of the higher mark; with a raid at hand levels, stickers, repair and recruiting stay open, new runs do not. A choice that waits (upgrade, `/root` sticker) opens before TO THE POSTS goes on. The great block of a corporation is a stepped pyramid in both builds.

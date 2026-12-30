@@ -338,9 +338,12 @@ func _input(event: InputEvent) -> void:
 		return
 	if current == &"":
 		# It lifts off: a press ends that now and counts in the game as usual.
-		if MotionSkip.is_press(event):
+		if MotionSkip.pressed(event):
 			close_now()
 			_input_closed(event)
+		return
+	if _page is PanelSheet and MotionSkip.pressed(event) and (_page as PanelSheet).end_flight():
+		_take(event)  # one press ends what plays, no more
 		return
 	var id := _asked(event)
 	if id == &"pause" and event is InputEventKey and current == &"pause":

@@ -25,6 +25,7 @@ var _over := -1
 func _init(p_look: PanelLook) -> void:
 	look = p_look
 	name = "PanelTabs"
+	add_to_group(MotionSkip.PANEL_STICKERS)
 	position = look.tabs_at.position
 	size = look.tabs_at.size
 	focus_mode = FOCUS_NONE

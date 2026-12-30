@@ -5,7 +5,7 @@ extends GutTest
 const COMBAT := "res://scenes/combat/combat_scene.tscn"
 const NETRUN := "res://scenes/netrun_map/netrun_scene.tscn"
 const HQ := "res://scenes/hq/hq_scene.tscn"
-const OPEN_MSEC := 3000
+const OPEN_S := 3.0
 ## Presses that do something in a mode when they reach it.
 const LOUD: Array[int] = [KEY_1, KEY_2, KEY_Q, KEY_E, KEY_X, KEY_Z, KEY_R, KEY_TAB, KEY_SPACE, KEY_ENTER, KEY_M]
 
@@ -63,6 +63,7 @@ func _stands(scene: Control, snapshot: Callable, where: String) -> void:
 	scene.add_child(moved)
 	var tw := moved.create_tween()
 	tw.tween_property(moved, "position:x", 100.0, 2.0)
+	# fixed-wait-ok: nothing waits for it: it must stand still under the panel
 	get_tree().create_timer(2.0, false).timeout.connect(func() -> void: fired[0] += 1)
 	await _frames(6)
 	var before := String(snapshot.call())
@@ -73,13 +74,11 @@ func _stands(scene: Control, snapshot: Callable, where: String) -> void:
 	var x := moved.position.x
 	var clock := GameClock.msec()
 	assert_between(x, 0.01, 99.0, "%s: opened in the middle of a motion" % where)
-	var t0 := Time.get_ticks_msec()
-	var round_no := 0
-	while Time.get_ticks_msec() - t0 < OPEN_MSEC:
-		if round_no < LOUD.size():
-			_key(LOUD[round_no])
-			round_no += 1
+	for k in LOUD:
+		_key(k)
 		await get_tree().process_frame
+	var stirred := await BoundedWait.until(get_tree(), func() -> bool: return moved.position.x != x or GameClock.msec() != clock or fired[0] != 0, OPEN_S)
+	assert_false(stirred, "%s: nothing of the game stirs while it is open" % where)
 	assert_eq(layer.current, &"crew", "%s: a key of the game closes nothing" % where)
 	_key(KEY_H)
 	assert_eq(layer.current, &"hq", "%s: H turns over without closing" % where)

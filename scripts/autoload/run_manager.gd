@@ -684,7 +684,11 @@ func delete_save() -> void:
 
 # --- Scenes ----------------------------------------------------------------------------------
 
-func change_scene(scene_path: String) -> void:
+func change_scene(scene_path: String, plan: EdgePlan = null) -> void:
+	# The storyboards' edges (docs/storyboards/SHARED.md): the change under the plan's cover. Null: the change alone.
+	if plan != null and scene_switching_enabled:
+		Fx.cross(plan, func() -> void: change_scene(scene_path))
+		return
 	# ANIM-R1 M1: one scene change per frame (two presses in one frame ask once).
 	if scene_switching_enabled and _changed_frame == Engine.get_process_frames():
 		return
@@ -692,7 +696,22 @@ func change_scene(scene_path: String) -> void:
 	get_tree().call_group(PanelLayer.GROUP, &"close_now")  # nothing stands still over a scene change
 	SignalBus.scene_change_requested.emit(scene_path)
 	if scene_switching_enabled:
+		if _warmed.erase(scene_path):
+			var scene := ResourceLoader.load_threaded_get(scene_path) as PackedScene
+			if scene != null:
+				get_tree().change_scene_to_packed(scene)
+				return
 		get_tree().change_scene_to_file(scene_path)
+
+
+## Reads the scene at `scene_path` from disk in the background, for a `change_scene` that will most likely come.
+func warm(scene_path: String) -> void:
+	if scene_switching_enabled and not _warmed.has(scene_path) and ResourceLoader.load_threaded_request(scene_path) == OK:
+		_warmed[scene_path] = true
+
+
+## The scenes `warm` has asked for and `change_scene` has not taken yet.
+var _warmed: Dictionary = {}
 
 
 ## The process frame the last scene change was asked on (ANIM-R1 M1).

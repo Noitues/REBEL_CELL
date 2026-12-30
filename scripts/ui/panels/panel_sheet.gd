@@ -75,10 +75,15 @@ func turn_to(i: int) -> void:
 		build()
 
 
+## Ends the flight of a taken offer, if one flies: it lands now.
+func end_flight() -> bool:
+	if _flying == null or not _flying.is_running():
+		return false
+	_flying.custom_step(SKIP)
+	return true
+
+
 func take_key(event: InputEvent) -> bool:
-	if _flying != null and _flying.is_running() and MotionSkip.is_press(event):
-		_flying.custom_step(SKIP)  # one press ends what plays, no more
-		return true
 	if event is InputEventKey and event.is_pressed() and (event as InputEventKey).keycode == KEY_TAB:
 		if _leaves.size() > 1:
 			turn_to((leaf + 1) % _leaves.size())

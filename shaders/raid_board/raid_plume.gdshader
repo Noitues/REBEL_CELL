@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_always;
 // The smoke of a burning car up close: many round clouds, one card each, that rise from it one after another, swell, lean with the wind and wear away.
-// The same clouds as raid_dust.gdshader, in soot, with the fire on their undersides. INSTANCE_CUSTOM: metres from where the fire began, a seed, when in
+// The same clouds as raid_dust.gdshader, in soot, with the fire on their undersides. INSTANCE_CUSTOM: seconds after which it begins, a seed, when in
 // its life it starts (0 to 1), how high it rises (world units).
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "raid_board.gdshaderinc"
@@ -20,7 +20,7 @@ varying vec2 at;
 void vertex() {
 	seed = INSTANCE_CUSTOM.y;
 	age = fract(rc_time(TIME) / life_seconds + INSTANCE_CUSTOM.z);
-	float ran = smoothstep(20.0, 420.0, front - INSTANCE_CUSTOM.x) * (1.0 - out_share) * (1.0 - step(0.8, bulk)); // from above there is other smoke
+	float ran = smoothstep(0.12, 1.5, front - INSTANCE_CUSTOM.x) * (1.0 - out_share) * (1.0 - step(0.8, bulk)); // from above there is other smoke
 	float high = INSTANCE_CUSTOM.w * mix(1.0, bulk, 0.75);
 	float size = high * mix(thin, wide, pow(age, 0.75)) * mix(0.75, 1.3, seed) * smoothstep(0.0, 0.1, age) * smoothstep(age, age + 0.12, ran * 1.12 + 0.001 * step(0.99, ran));
 	vec3 p = MODEL_MATRIX[3].xyz + INV_VIEW_MATRIX[1].xyz * high * age * 0.95;

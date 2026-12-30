@@ -46,6 +46,8 @@ var _frozen: bool = false
 var input_gate: JackInputGate
 ## ART-7 3B: the netrun jack along a link (`jack_in_link`).
 var jack_link: JackSequence
+## The edge between two screens that plays or played last (`cross`; docs/storyboards/SHARED.md).
+var edge: EdgeLayer
 ## ANIM-R2 R5: "CONNECTING TO <place>" and its progress mark on the cover while the arriving
 ## screen builds (the wait was ~3 s of an empty tunnel with no words).
 var connect_label: Label
@@ -106,6 +108,8 @@ func _ready() -> void:
 	distortion.material.set_shader_parameter("intensity", 0.0)
 	distortion.visible = false
 	flash_rect = _full_rect(Color(1, 1, 1, 0))
+	edge = EdgeLayer.new()
+	add_child(edge)
 	jack_cover = _full_rect(Color.WHITE)
 	jack_cover.material = ShaderMaterial.new()
 	jack_cover.material.shader = JACK_SHADER
@@ -165,6 +169,7 @@ func _ready() -> void:
 	connect_fill.color = Palette.NET_CYAN
 	connect_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	connect_bar.add_child(connect_fill)
+	add_child(edge.carries)
 	fps_label = Label.new()
 	fps_label.add_theme_font_override("font", Palette.mono())
 	fps_label.add_theme_font_size_override("font_size", 12)
@@ -214,6 +219,7 @@ func _warm_materials() -> void:
 	_set_cover(0.0, 0.0)
 	jack_cover.visible = true
 	distortion.visible = true
+	edge.visible = true
 	_warm_left = WARM_FRAMES
 	get_tree().process_frame.connect(_warm_step)
 
@@ -229,6 +235,8 @@ func _warm_step() -> void:
 	get_tree().process_frame.disconnect(_warm_step)
 	if not _jacking:
 		jack_cover.visible = false
+	if not edge.running():
+		edge.visible = false
 	if _pulse_tween == null or not _pulse_tween.is_valid():
 		distortion.visible = false
 
@@ -251,7 +259,7 @@ func _notification(what: int) -> void:
 
 
 func _process(_delta: float) -> void:
-	if _jacking and input_gate != null:
+	if (_jacking or edge.running()) and input_gate != null:
 		input_gate.stay_last()
 	if fps_label.visible:
 		fps_label.text = "%d fps" % Engine.get_frames_per_second()
@@ -799,6 +807,7 @@ func jack_in_link(on_switch: Callable, link: Dictionary, destination: String = "
 			or not Motion.live(&"entry_collapse" if street else &"jack_crt_collapse"):
 		await jack_in(on_switch, -1.0, destination, note, tier)
 		return
+	edge.end()
 	_destination = destination
 	_note = note
 	_destination_tier = tier
@@ -821,6 +830,7 @@ func jack_out_link(on_switch: Callable, link: Dictionary, destination: String = 
 	if link.is_empty() or headless or not effects_enabled() or not Motion.camera_moves_allowed() or not Motion.live(&"jack_out") 			or not Motion.live(&"entry_collapse"):
 		await jack_out(on_switch, -1.0, destination)
 		return
+	edge.end()
 	_destination = destination
 	_destination_tier = 0
 	_set_jacking(true)
@@ -1059,7 +1069,92 @@ func connecting() -> bool:
 const PULSE_RISE_MOTION := &"heat_pulse_rise"
 
 
-## True while a jack transition runs (views hold their own effects till it ends).
+## One edge between two screens (docs/storyboards/SHARED.md): the cover and the carried things of `plan`, `on_switch` exactly once under
+## the full cover, then the arriving screen out of it. Await it, or do not. During a jack or another edge's cover it does nothing, as
+## a second jack; an edge that is only opening ends first. Reduce motion or effects: the reduced jack's short fade, nothing flies.
+## Headless: `on_switch` at once in this frame.
+func cross(plan: EdgePlan, on_switch: Callable) -> void:
+	if _jacking:
+		return
+	edge.end()
+	if DisplayServer.get_name() == "headless" and not Motion.force_live:
+		await edge.at_once(plan, on_switch)
+	elif plan.cover == EdgePlan.Cover.COLLAPSE:
+		await _cross_jack(plan, on_switch)
+	elif effects_enabled() and Motion.camera_moves_allowed():
+		_set_jacking(true)
+		if input_gate != null:
+			input_gate.keep = edge.keep
+			input_gate.first = edge.take
+		edge.begin(plan, on_switch)
+		await edge.finished
+		if input_gate != null:
+			input_gate.first = Callable()
+	elif plan.cover == EdgePlan.Cover.NONE:
+		await edge.at_once(plan, on_switch)
+	else:
+		await _cross_reduced(plan, on_switch)
+
+
+## The edge layer: the cover is full (the scene may change) or lifts (the arriving screen has its presses).
+func edge_covered(on: bool) -> void:
+	_cover_opaque = on
+	if on:
+		return
+	if input_gate != null:
+		input_gate.keep = Callable()
+	_set_jacking(false)
+	cover_lifting.emit()
+
+
+func _cross_reduced(plan: EdgePlan, on_switch: Callable) -> void:
+	_destination = ""
+	_note = ""
+	_destination_tier = 0
+	_set_jacking(true)
+	if input_gate != null:
+		input_gate.keep = edge.keep
+	var open := edge.ask.bind(plan, EdgeLayer.OPEN)
+	cover_lifting.connect(open, CONNECT_ONE_SHOT)
+	await _fade_switch(on_switch)
+	if input_gate != null:
+		input_gate.keep = Callable()
+	_set_jacking(false)
+	if cover_lifting.is_connected(open):  # the fade is switched off: nothing lifted
+		cover_lifting.disconnect(open)
+		await get_tree().process_frame
+		open.call()
+	edge.ask(plan, EdgeLayer.DONE)
+	edge.give_back()
+
+
+## An edge over the jack's own collapse: the jack as it is, and what the plan carries over it.
+func _cross_jack(plan: EdgePlan, on_switch: Callable) -> void:
+	var flies := effects_enabled() and Motion.camera_moves_allowed()
+	var lifts := edge.land if flies else edge.ask.bind(plan, EdgeLayer.OPEN)
+	if flies:
+		edge.ride(plan)
+	cover_lifting.connect(lifts, CONNECT_ONE_SHOT)
+	if input_gate != null:
+		input_gate.keep = edge.keep  # the jack skips itself (`on_press`); a panel's press is kept for the new screen
+	if plan.outward:
+		await jack_out_link(on_switch, plan.link, plan.destination)
+	else:
+		await jack_in_link(on_switch, plan.link, plan.destination, plan.note, plan.tier)
+	if input_gate != null:
+		input_gate.keep = Callable()
+	if cover_lifting.is_connected(lifts):  # the jack is switched off: nothing lifted
+		cover_lifting.disconnect(lifts)
+		lifts.call()
+	if not flies:
+		edge.ask(plan, EdgeLayer.DONE)
+	elif edge.running():
+		await edge.finished
+	edge.give_back()
+
+
+## True while a jack transition runs (views hold their own effects till it ends). True too while an edge covers the screen
+## (`cross`), not while it opens.
 func transitioning() -> bool:
 	return _jacking
 
@@ -1074,6 +1169,7 @@ func _transition(on_switch: Callable, seconds: float, id: StringName) -> void:
 	# scene change is never made).
 	if _jacking:
 		return
+	edge.end()
 	if DisplayServer.get_name() == "headless" and not Motion.force_live:
 		on_switch.call()
 		return

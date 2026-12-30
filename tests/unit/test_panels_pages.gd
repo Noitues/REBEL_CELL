@@ -165,3 +165,27 @@ func test_root_begins_empty_and_every_sticker_has_its_own_colour_and_sign() -> v
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_engine_error_count(0, "all of them can be drawn")
+
+
+func test_a_press_while_the_taken_card_flies_lands_it_and_does_no_more() -> void:
+	var got: Array = []
+	_layer.picked.connect(func(_of: StringName, _at: Variant, id: String) -> void: got.append(id))
+	FIXTURE.waits = &"root"
+	_layer.mode_of = func() -> StringName: return &"city"
+	_layer.facts_of = FIXTURE.read
+	_layer.open(&"hq", &"root")
+	_layer.finish()
+	Motion.force_live = true
+	(_layer.page().find_children("*", "Control", true, false).filter(func(c: Node) -> bool: return c is PanelOffer)[0] as PanelOffer).taken.emit()
+	assert_eq(got, [], "it flies")
+	var esc := InputEventKey.new()
+	esc.physical_keycode = KEY_ESCAPE
+	esc.keycode = KEY_ESCAPE
+	esc.pressed = true
+	_layer._input(esc)
+	Motion.force_live = false
+	FIXTURE.waits = &""
+	assert_eq(got, ["LEAK"])
+	assert_eq(_layer.current, &"hq", "the page stays open")
+	assert_true(MotionSkip.opens_panel(esc))
+	assert_true(_layer.tabs.is_in_group(MotionSkip.PANEL_STICKERS), "a tab is no press on what plays")
