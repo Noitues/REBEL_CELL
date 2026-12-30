@@ -5,7 +5,6 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 // cold, dark, drawn in pale outlines, a few white windows and red lamps on the high ones.
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "city_view.gdshaderinc"
-uniform int look = 0; // 0 NIGHT MASS, 1 LIGHT FROM BELOW, 2 QUARTERS
 varying vec3 at;
 varying vec3 way;
 varying vec4 wall; // its length, its height, metres under its foot
@@ -29,8 +28,8 @@ void fragment() {
 	float left = way.x < -0.4 ? 1.0 : 0.0; // the side the moon is on
 	vec3 tube = cv_tube(house.xy, one), street = cv_tube(at.xz, 0.5);
 	// what it is built of
-	vec3 stone = look == 2 ? cv_quarter(house.xy, one) : mix(vec3(0.05, 0.047, 0.078), vec3(0.075, 0.062, 0.082), step(0.5, one));
-	stone *= look == 1 ? 0.5 : 1.0;
+	vec3 stone = mix(vec3(0.05, 0.047, 0.078), vec3(0.075, 0.062, 0.082), step(0.5, one));
+	stone *= 0.5;
 	stone *= 0.82 + 0.36 * floor(two * 3.0) / 2.0;
 	vec3 cold = vec3(0.0065, 0.0088, 0.019) * (0.8 + 0.4 * two);
 	vec3 base = mix(cold, stone, power);
@@ -44,15 +43,15 @@ void fragment() {
 		// windows: a grain, two pixels each, thick on the high houses and in the lively quarters
 		vec2 pitch = vec2(23.0, 19.0), cell = floor(UV / pitch), f = fract(UV / pitch);
 		float pane = step(0.22, f.x) * step(f.x, 0.7) * step(0.25, f.y) * step(f.y, 0.72);
-		float h = rb_hash(cell + seed), share = (look == 1 ? 0.03 : 0.07) + 0.26 * high + 0.16 * lively;
+		float h = rb_hash(cell + seed), share = 0.03 + 0.26 * high + 0.16 * lively;
 		vec3 lamp = rb_hash(cell * 1.7 + seed) > 0.84 ? vec3(0.4, 0.9, 1.0) : vec3(1.0, 0.68, 0.3);
 		col += lamp * pane * step(1.0 - share, h) * (left > 0.5 ? 1.15 : 0.75) * lit * step(16.0, up);
 		col += vec3(0.5, 0.58, 0.75) * pane * step(0.955, h) * (1.0 - power) * (1.0 - state.z) * mid;
 		// the street's light climbs its walls in two steps
 		if (wall.z < 1.0) {
-			float reach = look == 1 ? 38.0 : 19.0;
+			float reach = 38.0;
 			float glow = up < reach * 0.42 ? 1.0 : (up < reach ? 0.3 : 0.0);
-			glow *= look == 1 ? 0.95 : (0.25 + 0.75 * lively);
+			glow *= 0.95;
 			col += mix(street, vec3(1.0, 0.62, 0.3), 0.25) * glow * power * (left > 0.5 ? 0.85 : 0.6);
 		}
 		// a tall sign down a wall
@@ -66,7 +65,7 @@ void fragment() {
 		float px = max(fwidth(UV.x), 0.01), rim = UV.x;
 		float line = 1.0 - smoothstep(px * 0.9, px * 1.6, rim), inner = smoothstep(px * 0.9, px * 1.6, rim) * (1.0 - smoothstep(px * 1.9, px * 2.6, rim));
 		vec3 edge = base * tone * 1.75;
-		float tubes = step(1.0 - (look == 1 ? 0.05 : 0.03) - 0.17 * lively - 0.35 * high, three);
+		float tubes = step(1.0 - 0.03 - 0.13 * lively - 0.3 * high, three);
 		edge = mix(edge, tube * 1.15, tubes * power);
 		edge = mix(edge, vec3(0.046, 0.058, 0.1) * (1.0 + 0.6 * high), (1.0 - lit) * (1.0 - 0.55 * state.z)); // theirs is drawn in pale lines
 		col = mix(col, col * 0.55, inner * 0.8);

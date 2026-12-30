@@ -10577,3 +10577,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - **A panel's key or sticker is no press on a motion** (ruling 3: PAUSE, HQ and CREW hold what plays, they never skip it). One place: `MotionSkip.opens_panel`. So Esc no longer ends what plays: a raid step, a SEND IT replay, a
   drop or typing goes on under the pause menu until the group "panels" makes an open panel hold it. Two tests said the opposite and now say this (`test_anim_r3_combat`, `test_anim_r4_combat`). Between two modes the edge ends at once
   and the panel opens on the new screen.
+## 2026-12-30 - The city view: one picture for the choice of a netrun
+- New resource `CityViewLookData` (`content/config/city_view_look.tres`): look, places and times of `scripts/ui/city_view/`; checked in `tools/schema_smoke_checks.gd`. No existing schema changed.
+- The view is given a `CityViewModel` and works out no rule. It is not joined to the campaign yet: it runs on `tools/city_view_lab/city_lab_campaign.gd`, which carries the browser build's numbers (Heat 7 / 8 / 10 by tier, 12 for
+  a lost place, PULL OUT 16 / 24 / 32, REPAIR 15 for 6, RECRUIT 40 for 25). In the game they come from the rules. See `docs/storyboards/transitions/city_built.md`.
