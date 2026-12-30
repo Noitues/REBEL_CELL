@@ -45,11 +45,24 @@ const CONFIG_PATH := "res://content/config/title_city_look.tres"
 @export_range(0.0, 1.0) var quit_core: float = 0.3
 @export var quit_says_at: Vector2 = Vector2(0.54, 0.84)
 
+@export_group("Into a run")
+## High over the run's street: metres across the picture, and degrees down. Seconds: the fall to there, the landing before the rooms; the way back up and home.
+@export var run_wide: float = 700.0
+@export var run_pitch: float = 34.0
+@export var run_fall: float = 1.2
+@export var run_land: float = 1.4
+@export var run_up: float = 1.1
+@export var run_home: float = 1.3
+## The runner's photo: how high it stands in the middle (share of the screen), and the seconds it takes there, and from there to its place.
+@export_range(0.0, 1.0) var photo_high: float = 0.23
+@export var photo_in: float = 0.45
+@export var photo_out: float = 0.4
+
 
 ## What is wrong with these numbers, by name (empty when all is well).
 func validate() -> Array[String]:
 	var out: Array[String] = []
-	for key in ["lens", "to_over", "from_core", "to_rest", "from_rest", "page_before", "out_from", "out_by", "out_slow", "quit_seconds", "quit_core"]:
+	for key in ["lens", "to_over", "from_core", "to_rest", "from_rest", "page_before", "out_from", "out_by", "out_slow", "quit_seconds", "quit_core", "run_wide", "run_pitch", "run_fall", "run_land", "run_up", "run_home", "photo_high", "photo_in", "photo_out"]:
 		if float(get(key)) <= 0.0:
 			out.append("title_city_look.%s: more than 0" % key)
 	for key in ["title_eye", "over_eye", "core_eye"]:
