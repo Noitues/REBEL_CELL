@@ -189,7 +189,7 @@ func _buffs(all: Array, at: Vector2, room: Vector2, gather: bool, box: Control) 
 			piles[i][1] += 1
 		else:
 			piles.append([q, 1])
-	var of := BuffCard.LOOK.size
+	var of := BuffCard.look.size
 	var s := _card_scale(piles.size(), room, of)
 	var step := of * s + Vector2.ONE * CARD_GAP
 	var across := maxi(1, floori((room.x + CARD_GAP) / step.x))

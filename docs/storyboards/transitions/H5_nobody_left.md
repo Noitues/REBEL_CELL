@@ -41,6 +41,7 @@ Whole and in colour = alive, as in D4 OUT. No red, no bits, no lock: nobody beat
 ## 5. Repeats and skips
 Once. A press goes to the first frame of H4 or H6, not past them. Reduce motion, headless: straight there, as today. NOBODY LEFT is 6 s because one hold (3) is its whole point; WE STOP stays under it because the player already knows.
 More than eight lost: the last seven and the new one.
+A panel opened meanwhile: the edge ends on the first frame of H4 or H6, which waits there until the panel is closed.
 
 ## 6. Build list
 - **MUST 1 (data):** who was lost in this campaign, in order; from the roster (`alive == false`), no new save field.

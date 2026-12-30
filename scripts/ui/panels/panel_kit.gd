@@ -33,7 +33,7 @@ static func block(on: Control, words: String, at: Vector2, wide: float, px: int,
 
 ## The first sentence of `words`.
 static func first_line(words: String) -> String:
-	return words.get_slice(". ", 0).trim_suffix(".") + "." if words != "" else ""
+	return words.get_slice("\n", 0).get_slice(". ", 0).trim_suffix(".") + "." if words != "" else ""
 
 
 ## The colour a thing goes by.

@@ -1,10 +1,10 @@
 extends RefCounted
 ## The browser rules' facts for the panels, so that their pages can be seen before the rules are here: one crew in the middle of a
-## campaign. The pieces of the raid come from the raid's book (tools/raid_board_lab/fixtures/book.json). The talents are stand-ins.
+## campaign. The pieces of the raid come from the raid's book (tools/raid_board_lab/fixtures/book.json). The fight comes from FACTS.
 
 const BOOK := "res://tools/raid_board_lab/fixtures/book.json"
-const CREW := [["CINDER", "GUNNER", 3, &"breaker", 11, 15, [6, 19, 4]], ["FLINT", "SAPPER", 2, &"wrecker", 15, 15, [4, 13, 2]], ["DRIFT", "HACKER", 2, &"ghost", 13, 15, [5, 15, 1]],
-	["LATCH", "FIXER", 1, &"rigger", 15, 15, [2, 6, 0]]]
+const CREW := [["CINDER", "GUNNER", 3, &"breaker", 11, HEALTH, [6, 19, 4]], ["FLINT", "SAPPER", 2, &"wrecker", HEALTH, HEALTH, [4, 13, 2]], ["DRIFT", "HACKER", 2, &"ghost", 13, HEALTH, [5, 15, 1]],
+	["LATCH", "FIXER", 1, &"rigger", HEALTH, HEALTH, [2, 6, 0]]]
 const POSTS := {"FLINT": ["FREIGHT", "COPPER YARD"], "DRIFT": ["POWER", "FURNACE STATION"], "CINDER": ["HARBOR", "TAR HARBOR"], "LATCH": ["RADIO", "HILLTOP MAST"]}
 const HOLDS := [["FREIGHT", ["COPPER YARD", "AXLE YARD"]], ["HARBOR", ["TAR HARBOR"]], ["MARKET", ["SPARROW MARKET"]], ["POWER", ["FURNACE STATION", "TURBINE STATION"]],
 	["GARAGE", ["MAPLE GARAGE", "RUBBER GARAGE"]], ["RADIO", ["HILLTOP MAST"]]]
@@ -15,17 +15,19 @@ const TRAP_SAYS := {"WALL": "Shuts a street.", "JAM": "Holds everyone on its cor
 const CARRIED := [["NIGHT", 1, "BLACKOUT is wider and lasts 10 steps."], ["LIFT", 3, "Combos with a container are more than twice as strong."], ["MINUTE", 1, "Any number of held pieces go up while they walk."],
 	["TALK", 2, "Combos with FALSE ORDERS are more than twice as strong."]]
 const LANDED: Array[String] = ["CRUSH", "WIPEOUT", "PANIC"]
-## The cards of the four-wedge fight: name, words, cost, chevrons of the time mark. Read off the plates and the browser's screenshot; words
-## that say so are stand-ins until the rules are here.
-const CARDS := {&"AMP": ["AMP", "The wedge does 1 more: ATTACK, DEFEND, HEAL or STATUS.", 1, 1], &"RANGE": ["RANGE", "The wedge reaches 2 wedges on each side.", 1, 1],
-	&"SPIKE": ["SPIKE", "Stand-in: the words of SPIKE.", 1, 2], &"OVERCLOCK": ["OVERCLOCK", "Stand-in: the words of OVERCLOCK.", 2, 1],
-	&"FOLLOW": ["FOLLOW-UP", "If the target already has it, the action repeats once. A second one on the same wedge adds nothing.", 1, 1]}
-const HAND := [&"FOLLOW", &"AMP", &"AMP", &"AMP", &"RANGE"]
-const LEFT := [&"OVERCLOCK", &"RANGE", &"RANGE", &"SPIKE", &"SPIKE"]
-const TALENTS := [["TALENT A", "Stand-in: a talent of the four-wedge fight."], ["TALENT B", "Stand-in: another one."]]
-const IMPLANTS := [["IMPLANT A", "Stand-in: an implant of the four-wedge fight."]]
-## What somebody who is not out does once in a fight. The other classes' help is not known here yet.
-const HELPS := {"HACKER": ["JAM 3", "Three times a wedge of theirs skips what it would do."], "SAPPER": ["CHARGE 9", "Goes off at the end of the turn."]}
+## The four-wedge fight, read from the browser build: cards, talents, implants, help, health, decks.
+const FACTS := "res://tools/fight_lab/fixtures/crew_facts.json"
+## Who has which talents (one a level after the first) and implants, by their ids.
+const TALENTS := {"CINDER": ["W_DEADSHOT", "AP"], "FLINT": [], "DRIFT": [], "LATCH": [], "SPARK": []}
+const IMPLANTS := {"CINDER": ["I_ACIDTIP", "I_ANTIBODY"], "FLINT": ["I_AUTODOC"]}
+## Cards of the runner's deck that are in the hand; the rest is still to come.
+const IN_HAND := 5
+const HELP_NAME := {"GUNNER": "SHOT %d", "SAPPER": "CHARGE %d", "HACKER": "JAM %d", "FIXER": "BLOCK %d"}
+## The fight counts health on this scale, whatever the class.
+const HEALTH := 15
+## A card that acts at once: the facts list only the buffs (tools/fight_lab/RULES.md).
+const SPIKE := {"id": "SPIKE", "name": "SPIKE", "cost": 1, "words": "2 damage to a corp wedge now.", "words_by_wedge_kind": null}
+static var _facts: Dictionary = {}
 ## /root begins empty; five milestones earn one sticker each, chosen from three.
 const ROOT := {"OPEN": ["OPEN SOURCE", "1 more card to choose from at every reward on the street."], "SUPPLY": ["SUPPLY LINES", "Whoever goes on a netrun first picks 1 of 3 cards for their deck."],
 	"BUDGET": ["BLACK BUDGET", "Everything at the HQ costs 2 credits less, at least 1."], "HARDLINE": ["HARDLINE", "HQ repairs cost half."],
@@ -69,7 +71,7 @@ static func read(mode: StringName) -> PanelFacts:
 		f.carried.append({"sign": {"of": "upgrade", "id": q[0]}, "name": f.book.of("upgrades", q[0])["name"], "rank": q[1], "short": q[2], "says": f.book.upgrade_words(q[0], q[1])})
 	for q: Array in CREW:
 		f.people.append(_person(q, mode, f.book))
-	var gone := _person(["SPARK", "SAPPER", 2, &"wrecker", 0, 15, [3, 9, 1]], mode, f.book)
+	var gone := _person(["SPARK", "SAPPER", 2, &"wrecker", 0, HEALTH, [3, 9, 1]], mode, f.book)
 	f.lost.append(gone)
 	f.last_run = "Last run: CINDER, 340 Cycles, Heat +6"
 	_put_choice(f, mode)
@@ -87,8 +89,8 @@ static func _put_choice(f: PanelFacts, mode: StringName) -> void:
 		&"talent":
 			at = &"flint"
 			f.people[1]["open"] = true
-			for t: Array in [["SHORT FUSE", "The first card of a fight costs no RAM."], ["THICK SKIN", "10 more health."], ["LOUD ENTRY", "The first hit of a fight counts twice."]]:
-				all.append({"sign": f.people[1]["sign"], "name": t[0], "says": "Stand-in: " + t[1]})
+			for t: Dictionary in _of_class(CREW[1][1]).slice(3, 6):
+				all.append({"sign": f.people[1]["sign"], "name": t["name"], "says": t["street_words"]})
 		&"upgrade":
 			f.carried.pop_back()
 			f.upgrade_open = true
@@ -121,19 +123,69 @@ static func _person(q: Array, mode: StringName, book: RaidBoardBook) -> Dictiona
 		for t: Array in TRAPS:
 			if t[0] == id:
 				brings.append({"sign": {"of": "trap", "id": id}, "name": t[1], "says": TRAP_SAYS[id]})
+	var deck: Array = _read()["starting_deck"][q[1]]
 	return {"id": StringName(q[0].to_lower()), "name": q[0], "face": q[3], "sign": {"of": "class", "id": q[1]}, "job": q[1], "level": "LEVEL %d" % q[2], "hp": q[4], "hp_most": q[5],
-		"out": "OUT NOW" if out else "", "deck": _cards(HAND + LEFT), "hand": _cards(HAND) if out and mode == &"fight" else [], "to_come": _cards(LEFT), "wheel": {},
-		"talents": _things(TALENTS), "implants": _things(IMPLANTS), "helps": _help(q), "post": post, "brings": brings, "says": job["says"],
+		"out": "OUT NOW" if out else "", "deck": _cards(deck), "hand": _cards(deck.slice(deck.size() - IN_HAND)) if out and mode == &"fight" else [], "to_come": _cards(deck.slice(0, deck.size() - IN_HAND)), "wheel": {},
+		"talents": _talents(q), "implants": _named("implants", IMPLANTS.get(q[0], [])), "helps": _help(q), "post": post, "brings": brings, "says": job["says"],
 		"record": [[q[6][0], "runs"], [q[6][1], "fights"], [q[6][2], "elites"]]}
 
 
+static func _read() -> Dictionary:
+	if _facts.is_empty():
+		_facts = JSON.parse_string(FileAccess.get_file_as_string(FACTS))
+	return _facts
+
+
 static func _cards(ids: Array) -> Array:
-	return ids.map(func(id: StringName) -> Dictionary: return {"id": id, "name": CARDS[id][0], "says": CARDS[id][1], "cost": CARDS[id][2], "marks": CARDS[id][3]})
+	var out: Array = []
+	for id: String in ids:
+		for q: Dictionary in _read()["buff_cards"] + [SPIKE]:
+			if q["id"] == id:
+				out.append({"id": id, "name": q["name"], "says": _card_words(q), "cost": int(q["cost"]), "marks": 0})
+	return out
 
 
-static func _things(all: Array) -> Array:
-	return all.map(func(t: Array) -> Dictionary: return {"sign": {}, "name": t[0], "says": t[1]})
+## A card's words, or what it adds to each kind of wedge.
+static func _card_words(q: Dictionary) -> String:
+	var kinds: Variant = q["words_by_wedge_kind"]
+	if not kinds is Dictionary:
+		return q["words"] if q["words"] != null else ""
+	var same := true
+	var each := PackedStringArray()
+	for k: String in kinds:
+		each.append("%s: %s" % [k, kinds[k]])
+		same = same and kinds[k] == (kinds as Dictionary).values()[0]
+	var by_kind: String = "On every kind of wedge: %s" % (kinds as Dictionary).values()[0] if same else "\n".join(each)
+	return "%s\n%s" % [q["words"], by_kind] if q["words"] != null else by_kind
+
+
+static func _named(list: String, ids: Array) -> Array:
+	var out: Array = []
+	for id: String in ids:
+		for q: Dictionary in _read()[list]:
+			if q["id"] == id:
+				out.append({"sign": {}, "name": q["name"], "says": q["words"]})
+	return out
+
+
+## The talents of `q`: the chosen ones, else the first of the class for each level.
+static func _talents(q: Array) -> Array:
+	var all := _of_class(q[1])
+	var chosen: Array = TALENTS.get(q[0], [])
+	if not chosen.is_empty():
+		return all.filter(func(t: Dictionary) -> bool: return chosen.has(t["id"])).map(_talent)
+	return all.slice(0, int(q[2]) - 1).map(_talent)
+
+
+static func _of_class(job: String) -> Array:
+	return (_read()["talents"]["changes_the_signature_card_level_2"] + _read()["talents"]["majors"]).filter(func(t: Dictionary) -> bool: return t["class"] == job)
+
+
+static func _talent(t: Dictionary) -> Dictionary:
+	return {"sign": {}, "name": t["name"], "says": "%s\nIn a raid: %s" % [t["street_words"], t["raid_words"]]}
 
 
 static func _help(q: Array) -> Dictionary:
-	return {"sign": {}, "name": HELPS[q[1]][0], "says": HELPS[q[1]][1], "used": false} if HELPS.has(q[1]) else {}
+	var h: Dictionary = _read()["bench_help"][q[1]]
+	var n := int(h["strength_by_level_1_to_5"][int(q[2]) - 1])
+	return {"sign": {}, "name": HELP_NAME[q[1]] % n, "says": String(h["what"]).replace("N ", "%d " % n).replace(" N", " %d" % n), "used": false}

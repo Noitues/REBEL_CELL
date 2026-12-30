@@ -275,7 +275,7 @@ func test_a_card_of_the_four_wedge_fight_comes_up_large_with_its_words() -> void
 	_layer.finish()
 	await get_tree().process_frame
 	var all := _layer.page().find_children("*", "Control", true, false).filter(func(c: Node) -> bool: return c is BuffCard)
-	assert_eq(all.size(), 8, "five in hand, three piles to come")
+	assert_eq(all.size(), 7, "five in hand, two piles to come")
 	for c: BuffCard in all:
 		assert_true(SCREEN.encloses(c.get_global_rect()), c.card["name"])
 	assert_eq(_layer.page().find_children("*", "Control", true, false).filter(func(c: Node) -> bool: return c is SpinnerMini or c is ZineCard).size(), 0, "no wheel of one's own, no card of the old fight")
