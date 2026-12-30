@@ -320,6 +320,8 @@ func _sticker_news(jump: bool) -> void:
 		if not had.has(int(t["corner"])):
 			_slaps[int(t["corner"])] = 0.0
 		had.erase(int(t["corner"]))
+	for n in RaidBoardBeads.cut_through(_before, _now):
+		had.erase(n)
 	for n: int in had:
 		_peels.append({"kind": had[n], "corner": n, "t": 0.0})
 		if had[n] == "ORDERS":
@@ -758,6 +760,26 @@ func spots() -> Dictionary:
 ## Whether unit `id` is on its way now.
 func walks(id: int) -> bool:
 	return _walked < 1.0 and _walks.has(id)
+
+
+## Whoever walks in this frame sets off so many seconds later: something comes before it.
+func wait(seconds: float) -> void:
+	if _walked < 1.0:
+		_walked -= seconds / _walk_seconds
+
+
+## Where the nearest one stands (city metres, at most one) that was on its way to corner `n` as the trap there went off, if that is within `most` metres of it.
+func near_to(n: int, most: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for u: Dictionary in (_before if is_same(_due, _now) else _now).get("units", []):
+		if u["out"] or int(u["corner"]) < 0 or int(u["next"]) != n:
+			continue
+		var at := out_from_under(stage.model.corners[int(u["corner"])], int(u["corner"]))
+		var far := at.distance_to(stage.model.corners[n])
+		if far <= most:
+			most = far - 0.01  # of two as near the first
+			out = PackedVector2Array([at])
+	return out
 
 
 ## True while units still walk.
@@ -1206,7 +1228,7 @@ func _draw_over() -> void:
 			_wire(at, look.trap_px * s)
 		if t["twin"]:
 			RaidBoardGlyphs.trap_sticker(_over, t["kind"], at + TWIN_AT * look.trap_px * s, look.trap_px * s * big, look.trap_color(t["kind"]).darkened(0.25) if int(t["cool"]) == 0 else Palette.DISABLED)
-		RaidBoardGlyphs.trap_sticker(_over, t["kind"], at, look.trap_px * s * big, look.trap_color(t["kind"]) if int(t["cool"]) == 0 else Palette.DISABLED, 1.0 - down, 0.0, 0.35 if lifted else 1.0)
+		beads.trap(_over, t, at, look.trap_px * s * big, look.trap_color(t["kind"]) if int(t["cool"]) == 0 else Palette.DISABLED, 1.0 - down, 0.35 if lifted else 1.0)
 	_over.draw_set_transform(Vector2.ZERO)
 	_draw_edges()
 	_set_again()
@@ -1780,7 +1802,9 @@ func _unit(u: Dictionary, at: Vector2, count: int) -> void:
 		_icons.draw_circle(at, r * (2.3 - i * 0.4), Color(_tint(u), 0.07 + 0.03 * i), true, -1.0, true)
 	RaidBoardGlyphs.unit(_icons, u["kind"], at, r * (1.0 + JOLT * hits.jolt(id)), Palette.STICKER_DIE_CUT if hits.white(id) else _tint(u))
 	var is_held := held(u)
-	if int(is_held["hold"]) > 0:
+	if beads.below(_icons, u, at, r):
+		pass
+	elif int(is_held["hold"]) > 0:
 		beads.under_symbol(_icons, is_held, at, r)
 	elif int(u["next"]) >= 0 and _now["phase"] == "run" and _walked >= 1.0:
 		var way := model.path([int(u["corner"]), int(u["next"])])

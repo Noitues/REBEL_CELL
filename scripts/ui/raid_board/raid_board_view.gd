@@ -131,6 +131,7 @@ func _init(p_look: RaidBoardLookData = LOOK) -> void:
 	for c: Control in [page, tip]:  # what is told over the board goes on while the board is held
 		c.process_mode = Node.PROCESS_MODE_ALWAYS
 	join(RaidBoardEndings.new())
+	join(RaidBoardHold.new())
 	marks.raid_over.connect(func(jump: bool) -> void:
 		_go_to_the_door(jump)
 		var at_once := jump or Settings.reduce_motion
@@ -439,6 +440,9 @@ func _points_of(what: String) -> PackedVector2Array:
 				out.append_array(marks.held_at())
 			"place", "cause":
 				out.append(_what[one])
+			"near":
+				if _trap >= 0:
+					out.append_array(marks.near_to(_trap, look.number(&"NEAR")))
 	return out
 
 
