@@ -37,10 +37,7 @@ func after_each() -> void:
 
 
 func _stands() -> void:
-	var left := 1200
-	while left > 0 and (_scene.street_view == null or not _scene.street_view.rig.is_prepared()):
-		left -= 1
-		await get_tree().process_frame
+	await BoundedWait.until(get_tree(), func() -> bool: return _scene.street_view != null and _scene.street_view.rig.is_prepared(), 60.0)
 
 
 func _enter(type: int) -> String:

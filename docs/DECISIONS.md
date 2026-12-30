@@ -10883,3 +10883,8 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - **Overview:** pitch 4 in place of 0.5: under 4 degrees the World does not let the near side bow out of the way (the finale looks up from there).
 - **Mended (World):** the sign thread's fonts are loaded for themselves; a `duplicate` shares the glyphs' picture (the number chips read N, O, C).
 - `test_run_end_stage`: a won run is seen in the World's street now (`EndWorld`); the test waits until that street stands.
+
+## 2026-12-30 - The World opens the city's meshes again when they were closed (orchestrator, batch 8)
+
+- `World.prepare_street` and `prepare_home` open `CityMeshes` again if someone closed it since; a street that waited for the closed meshes goes. Only tests close it.
+- `NetrunScene._resume_in_room`: a page that was asked for while the street was built stands; the fight is not built a second time.
