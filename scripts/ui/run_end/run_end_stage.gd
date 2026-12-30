@@ -51,6 +51,8 @@ var _pose_in: NetrunPose = null
 var _hero: NetrunPose = null
 var _near: Dictionary = {}  # Light3D -> its own energy
 var _level := 1.0
+var _rest_share := 1.0
+var _edge: TextureRect = null
 var _lamp: OmniLight3D = null
 var _ours: HouseOurs = null
 var _corp_sign: ShaderMaterial = null
@@ -210,6 +212,8 @@ func leave(k: float) -> void:
 	modulate.a = 1.0 - k
 	if street != null and is_instance_valid(street) and street.rig != null and _pose != null:
 		street.rig.exposure_override = 0.0 if k >= 1.0 else lerpf(_expo * _level, _expo, k)
+		if house != null:
+			house.set_rest(lerpf(_rest_share, 1.0, k))
 		for l: Light3D in _near:
 			l.light_energy = lerpf(float(_near[l]) * _look.near_lamps, float(_near[l]), k)
 
@@ -283,7 +287,8 @@ func _build_house() -> void:
 		return
 	_hero = _frame_on(_house_corners(), _look.hero_high, _look.hero_at)
 	_pose_in = _closer(_hero)
-	_find_lamps()
+	_build_edge()
+	_find_lamps(Vector3(house.plan.get_center().x, 0.0, -house.plan.get_center().y))
 	var at: Vector2 = (fr["origin"] as Vector2) - (fr["t"] as Vector2) * _look.door_out
 	_lamp = OmniLight3D.new()
 	_lamp.name = "OurDoor"
@@ -337,11 +342,26 @@ func _frame_on(points: Array, high: float, spot: Vector2) -> NetrunPose:
 	return p
 
 
+## The dark that lies on the left edge while the camera is far.
+func _build_edge() -> void:
+	var fade := Gradient.new()
+	fade.set_color(0, Palette.DESK_DARK)
+	fade.set_color(1, Color(Palette.DESK_DARK, 0.0))
+	var tex := GradientTexture2D.new()
+	tex.gradient = fade
+	_edge = TextureRect.new()
+	_edge.texture = tex
+	_edge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_edge.modulate.a = 0.0
+	add_child(_edge)
+	move_child(_edge, 0)
+
+
 ## The street's lamps round the house: they shine on their walls, so they go down with their lights.
-func _find_lamps() -> void:
+func _find_lamps(mid: Vector3) -> void:
 	if street.rig.lights == null:
 		return
-	var mid := Vector3(house.plan.get_center().x, 0.0, -house.plan.get_center().y)
 	for n in street.rig.lights.root.get_children():
 		var l := n as Light3D
 		if l != null and Vector2(l.position.x - mid.x, l.position.z - mid.z).length() < _look.near_bu:
@@ -382,6 +402,7 @@ func _find_corp_sign(room: Dictionary) -> void:
 		var c := at.get_center()
 		_hero = _frame_on([[c.x, -c.z, at.position.y], [c.x, -c.z, at.end.y]], _look.sign_high, _look.sign_at)
 		_pose_in = _closer(_hero)
+		_find_lamps(c)
 
 
 ## What the last sign does to the street: its light on the wall and the road before it, and its picture upside down in the wet.
@@ -447,19 +468,24 @@ func _seek_house() -> void:
 	var theirs := 1.0 - _k(&"theirs_off")
 	var ours := _k(&"ours_on")
 	house.set_shares(theirs, HouseOurs.climbed(ours, _look))
+	_rest_share = lerpf(1.0, _look.rest_windows, HouseOurs.climbed(ours, _look)) if edge == TAKEN else lerpf(1.0, _look.rest_windows_down, _k(&"dark"))
+	house.set_rest(_rest_share)
 	if _lamp != null and edge == TAKEN:
 		_lamp.light_energy = _look.door_energy * HouseOurs.climbed(ours, _look)
 	if _ours != null:
 		var w: Array = _look.times[String(edge)]["ours_on"]
 		_ours.set_height(ours, float(w[1]) - float(w[0]))
 	for l: Light3D in _near:
-		l.light_energy = float(_near[l]) * lerpf(1.0, _look.near_lamps, 1.0 - theirs)
+		l.light_energy = float(_near[l]) * lerpf(1.0, _look.near_lamps, 1.0 - theirs if edge == TAKEN else _k(&"dark"))
 	if street.overlay != null:
 		street.overlay.modulate.a = theirs
 	# Behind a lost fight the street already stands as it will be seen.
 	var near := 1.0 if edge == DOWN else smoothstep(0.0, 1.0, _k(&"push"))
 	var from := _pose if _hero == null else _pose.mix(_hero, near)
 	street.rig.set_pose(from.mix(_pose_in, smoothstep(0.0, 1.0, _k(&"creep"))))
+	if _edge != null:
+		_edge.size = Vector2(size.x * _look.edge_wide, size.y)
+		_edge.modulate.a = _look.edge_dark * smoothstep(0.0, 0.08, _k(&"push")) * (1.0 - smoothstep(0.5, 1.0, _k(&"push")))
 	if edge != TAKEN:
 		# The last thing that burns on the dark street, and its light on the wet road.
 		if _corp_sign != null:

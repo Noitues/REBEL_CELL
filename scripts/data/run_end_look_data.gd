@@ -66,6 +66,12 @@ const PATH := "res://content/config/run_end_look.tres"
 @export var taken_dark := 0.4
 @export var taken_rest := 0.72
 @export var near_lamps := 0.3
+## What is left of the other houses' windows: once ours burns, and round their last sign.
+@export var rest_windows := 0.45
+@export var rest_windows_down := 0.3
+## The dark at the left edge while the camera is still far (its strength and width, share of the picture): the near house there is bare.
+@export var edge_dark := 0.9
+@export var edge_wide := 0.2
 @export var near_bu := 26.0
 
 @export_group("The camera")
@@ -82,12 +88,12 @@ const PATH := "res://content/config/run_end_look.tres"
 ## A lost run: their last sign fills this share of the height, its middle here (shares of the picture); its light on wall and road
 ## (energy, BU out of the wall), its picture in the wet road (strength, how much longer, how near to the wall: 0 at its foot, 1 mirrored).
 @export var sign_high := 0.135
-@export var sign_at := Vector2(0.24, 0.25)
+@export var sign_at := Vector2(0.24, 0.21)
 @export var sign_energy := 5.0
 @export var sign_lamp_out := 3.0
 @export var sign_wet := 1.6
 @export var wet_smear := 1.8
-@export var wet_near := 0.15
+@export var wet_near := 0.05
 
 @export_group("The person")
 ## The photo (px at 1080 lines), its tilt, its gap to the door, the size it drops from.

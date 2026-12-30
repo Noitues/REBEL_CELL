@@ -6,6 +6,7 @@ uniform vec4 hp_z = vec4(0.0, 1.0, 0.0, 0.0);  // ground, one floor, the top of 
 uniform vec3 hp_warm[4];  // our windows' colours (linear)
 uniform float hp_gain = 1.0;  // our windows' strength
 uniform float hp_out = 0.0;  // what is left of a light that is out
+uniform float hp_rest = 1.0;  // what is left of the windows of every other house
 
 const int HP_WINDOW = 0;
 const int HP_TRIM = 1;
@@ -26,7 +27,7 @@ bool hp_ours(vec3 w) {
 // Emission `em` at `w`, of a light of `kind`; `key` 0..1 picks a window's colour (one value per window).
 vec3 hp_apply(vec3 w, vec3 em, int kind, float key) {
 	if (!hp_in(w)) {
-		return em;
+		return kind == HP_WINDOW ? em * hp_rest : em;
 	}
 	float fz = hp_floor(w);
 	if (kind == HP_WINDOW && fz < hp_z.w) {

@@ -55,8 +55,15 @@ func set_shares(theirs: float, ours: float) -> void:
 		m.set_shader_parameter(&"hp_z", z)
 
 
+## What is left (0 .. 1) of the windows of every other house.
+func set_rest(share: float) -> void:
+	for m in _mats:
+		m.set_shader_parameter(&"hp_rest", share)
+
+
 ## The street as it was before.
 func clear() -> void:
+	set_rest(1.0)
 	for m in _mats:
 		m.set_shader_parameter(PARAM, Vector4())
 
