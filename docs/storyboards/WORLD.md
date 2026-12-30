@@ -46,7 +46,7 @@ The width of the picture alone decides; no clock. So every height can be stood s
 2. **Length.** Eight steps with a house each need 320 to 450 m. TAR HARBOR gives that; its row has a cross street in the middle, so two steps lie further apart. That reads well.
 3. **Four weak sites:** OLD CRANE YARD, CHROME GARAGE, NORTH MAST and PLUM MARKET have few houses or crooked streets near them. Default: their run takes the next good street, up to 160 m away.
 4. **Bends.** A bend up to 5 degrees is taken by placing every house by itself. The wet road and the bow still use one straight line; a crooked street needs a course of several.
-5. **Solace's HQ.** The helix's plinth is 70 units across, 400 m at the street's scale. At SOLACE's site the largest houses are 130 m; there is no free ground of that size. Either it is drawn at half that scale, or the blocks round it are cleared once in the city's data. Default: clear them.
+5. **Solace's HQ.** The helix's plinth is 70 units across, 400 m at the street's scale. At SOLACE's site the largest houses are 130 m; there is no free ground of that size. Either it is drawn at half that scale, or the blocks round it are cleared once in the city's data. Default: clear them. Group "doors" already looks at the Core on this very spot, 420 m high, from the title on; so its ground belongs in the city's data before their takes move into the game.
 6. **The fight** has no place yet: it belongs into the room, with the room's back wall behind the ring. For groups "fight" and "rooms".
 
 **Seen in the lab, to be mended in stage 2**
@@ -62,6 +62,7 @@ One node, made once, before the title. It never leaves the tree.
 - **Is told** where to look: `World.go(path)`. Every height, light front and bow follows from the pose.
 - **Is asked** for a street: `World.prepare_street(site, seed)` when a place is picked, not when JACK IN is pressed.
 - **If the street is not ready,** the descent waits at about 1700 m, turning slowly over the lit quarter. It never hides anything.
+- **Its first users** after city to street are the takes of group "doors" (`transitions/doors_takes.md`: TITLE, OVER, CORE, REST). Their finding that a narrow lens puts the eye behind the sky does not arise here: the sky is the picture's background colour, not a thing in the world. Their painted sea at the city's edge has to become part of FAR.
 - **Never** saves, loads or changes state (rule 4 of CLAUDE.md).
 - **Layers:** title, city, run, fight, raid and HQ are Controls over it: words, papers, photos, input. A layer comes and goes; the place behind goes on. Pause, HQ and crew stickers are one layer above all, everywhere but in the title.
 
