@@ -134,7 +134,7 @@ func _start() -> void:
 	_setting_off = true
 	view.go.visible = false
 	if _go_at.has_area():
-		var old := RaidSticker.new("START", UiTheme.DISPLAY).stamp_only() # TR
+		var old := RaidSticker.new("START", UiTheme.DISPLAY).stamp_only()
 		old.position = _go_at.position
 		view.go.get_parent().add_child(old)
 		old.peel()

@@ -354,6 +354,7 @@ func arrive(share: float) -> void:
 	camera.target = from.target.lerp(_home, s)
 	var plan := smoothstep(1.0 - PLAN_RISES, 1.0, share)  # the blueprint gives way to the city as it does down in the street
 	(_meshes["plan"] as Node3D).visible = plan > 0.0
+	(_meshes["road"] as Node3D).visible = share >= 1.0  # its road bed is one dark tone from above: until then the city's own lit streets are seen
 	(_mats["plan"] as ShaderMaterial).set_shader_parameter(&"stuff", 1.0 - plan)
 	_aim()
 
