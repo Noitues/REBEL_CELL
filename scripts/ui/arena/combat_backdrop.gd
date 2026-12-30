@@ -87,6 +87,8 @@ var _won_tween: Tween = null
 ## D17 on the city: the close-up's city (null on the stills) and its shot (BackdropCatalog.city_shot).
 var city: CityView3D = null
 var shot: Dictionary = {}
+## Storyboard group "rooms": where a run keeps its one close-up city between fights (null: this backdrop builds and owns its own).
+var store: BackdropCityStore = null
 var _city_ready: bool = false
 ## LOOK-TOOLBOX: the close-up's view cut (BackdropCatalog.view_cut; empty: none).
 var _cut: Dictionary = {}
@@ -254,6 +256,9 @@ func _step_hold(delta: float) -> void:
 	_hold_s = hold_step(_hold_s, delta, _city_ready, CityView3D.CONFIG.backdrop_city_wait_s)
 	if _hold_s == HOLD_GIVE_UP:
 		_hold_s = HOLD_DONE
+		if store != null and store.city == city:
+			let_go_of_kept()  # it goes on building for the run's next fight
+			return
 		_drop_city()  # too slow for this fight: the still is its one picture
 		_still.queue_redraw()
 
@@ -432,6 +437,8 @@ func _use_city() -> void:
 	var sz := size if size.x >= 2.0 and size.y >= 2.0 else Vector2(1280, 720)
 	_site_lots = lots
 	shot = BackdropCatalog.city_shot(cfg, place, lots, sz)
+	if store != null and city == null:
+		city = store.lend(self)
 	if city != null and (shot["stage"] != &"") != city.compounds.has(CityView3D.CELL):
 		_drop_city()
 	elif city != null and city.model != null and _needs_extension(cfg):
@@ -447,9 +454,10 @@ func _use_city() -> void:
 		city.set_iso(shot["camera"])
 		if shot["stage"] != &"":
 			city.stage_compound(shot["stage"])
-		city.model_ready.connect(_on_city_ready)
 		if not _extend_city(cfg):
 			_attach_city(sz)
+	if not city.model_ready.is_connected(_on_city_ready):
+		city.model_ready.connect(_on_city_ready)
 	_light_city()
 	city.set_site_landmark(StringName(shot.get("landmark", &"")), shot["lot"])
 	_frame_city()
@@ -458,7 +466,11 @@ func _use_city() -> void:
 
 
 func _attach_city(sz: Vector2) -> void:
-	add_child(city)
+	if store != null:
+		store.add_child(city)
+		store.keep(city, self)
+	else:
+		add_child(city)
 	city.set_view_size(render_px(sz))
 	_frame_city()
 
@@ -863,7 +875,45 @@ func _build_won_lights() -> void:
 
 func _drop_city() -> void:
 	if city != null:
-		city.queue_free()
+		if store != null and store.city == city:
+			store.drop()
+		else:
+			city.queue_free()
+	_forget_city()
+
+
+## The close-up goes to another backdrop of the run (`BackdropCityStore`); this one falls back to its still.
+func let_go_of_city() -> void:
+	if city != null and is_instance_valid(city):
+		if city.model_ready.is_connected(_on_city_ready):
+			city.model_ready.disconnect(_on_city_ready)
+		if _won_lights != null and is_instance_valid(_won_lights):
+			_won_lights.queue_free()
+	_forget_city()
+	place = {}
+	_tex = null
+
+
+## Too slow for this fight: the still is its picture, and the city stays in the store.
+func let_go_of_kept() -> void:
+	var still := place
+	let_go_of_city()
+	place = still
+	_tex = load(BackdropCatalog.still_path(place)) as Texture2D if BackdropCatalog.still_path(place) != "" else null
+	_still.queue_redraw()
+
+
+## True when the picture this fight keeps is there (the close-up, or the still that stands in for it).
+func place_ready() -> bool:
+	return not place.is_empty() and not holding()
+
+
+func _exit_tree() -> void:
+	if store != null and is_instance_valid(store) and city != null and store.city == city:
+		let_go_of_city()
+
+
+func _forget_city() -> void:
 	city = null
 	shot = {}
 	_won_lights = null
