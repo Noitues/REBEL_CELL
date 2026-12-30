@@ -235,6 +235,13 @@ func test_a_container_stays_in_its_street_and_a_rammed_wall_does_not_cost_the_tr
 	assert_eq(view.stage.props._boxes.size(), (fs.back()["containers"] as Array).size())
 
 
+func test_what_the_player_needs_stays_on_the_map_while_nothing_plays() -> void:
+	var view := _open("wall")
+	for i in 40:
+		view._process(0.1)
+	assert_eq(view._away, 0.0, "order, cards and crew leave only for a close look or the report")
+
+
 func test_a_raid_ends_with_their_report() -> void:
 	for raid: String in ["found", "burned"]:
 		var view := _open(raid)
@@ -531,6 +538,8 @@ func test_a_netrun_card_burns_on_the_second_press_only() -> void:
 	watch_signals(view)
 	view.show_frame(_frame_with(view.model, func(f: Dictionary) -> bool: return f["did"] == "burned") - 1, true)
 	assert_eq(view.burn.cards.size(), 3)
+	for c: RaidBurnCard in view.burn.cards.values():
+		assert_gt(c.position.y, view.size.y * 0.5, "they come up from the lower edge")
 	var card: RaidBurnCard = view.burn.cards["REWIRE"]
 	card._pressed()
 	card.pressed.emit()

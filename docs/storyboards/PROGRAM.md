@@ -47,3 +47,7 @@ Every board leaves their fixed place on the screen free and says what happens wh
 | Group | Edges | Who | Stage |
 |---|---|---|---|
 | panels: always within reach | HQ, crew, deck and powers, Heat and raid, pause (P1 with doors), from every mode | helper panels | listed |
+
+## Rulings on raid group 1, opening and walking (2026-12-30)
+Boards in `raid/` (`group_1_opening.md` first). Approved as drafts; the check of all raid boards together comes before building.
+Bridges follow the rules (raised only while they walk). What the order hides stays hidden: a black bar for group 3 and no ring until group 2 has come. START takes the first step. Holding STEP runs. The line that brings the next group sooner is not drawn. KILL SWITCH may hit a unit that is not on the map yet.
