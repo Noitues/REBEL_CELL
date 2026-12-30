@@ -60,7 +60,7 @@ func _ready() -> void:
 	_pointer.draw.connect(_draw_pointer)
 	_pointer.position = Vector2(760, 560)
 	await get_tree().process_frame
-	view.open_case(AnswerCases.of("all"))
+	AnswerCases.named("all").open_in(view)
 	view.play()
 	view.end_news()
 	await get_tree().process_frame

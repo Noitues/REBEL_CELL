@@ -99,6 +99,24 @@ func test_the_hall_stands_until_the_street_is_back_and_a_won_door_stays_open() -
 	assert_true((_world.street.fronts.rooms["r2_1"] as Node3D).visible)
 
 
+func test_a_room_at_rest_shows_its_own_place_through_its_wall() -> void:
+	var rest: Dictionary = StreetRouteConfigData.shipped().passages["common"]["hall"]["at_rest"]
+	for kind: String in rest:
+		var hall := WorldRoom.behind(_world.street, "r2_1", kind, false, "solace")
+		assert_not_null(hall, kind)
+		hall.show_alley("a visit", Vector2(1280, 720), Vector2i(1280, 720))
+		assert_eq(hall.alley != null, kind == "mainframe", "only the shop has the alley: " + kind)
+		if hall.alley != null:
+			# The page finds the sign where the old shop page has it.
+			assert_almost_eq(hall.alley.alley.plate_rect().position.x, MainframeFacade.PLATE.position.x, 1.0)
+			assert_ne(hall.alley.alley.state, &"day", "the World stands at night")
+		var word: RoomPicture = null
+		for c in hall.get_children():
+			word = c if c.name == &"Word" else word
+		assert_eq(word != null, kind == "cache", "OURS NOW stands on the cache's wall: " + kind)
+		hall.free()
+
+
 func test_a_fights_lock_hangs_in_the_hall_where_the_ring_is_drawn() -> void:
 	var cfg: Dictionary = StreetRouteConfigData.shipped().rooms["lock"]
 	var plan: Dictionary = StreetRouteConfigData.shipped().passages["in_fight"]
@@ -113,7 +131,13 @@ func test_a_fights_lock_hangs_in_the_hall_where_the_ring_is_drawn() -> void:
 	assert_almost_eq(float(at["radius"]), float(cfg["ring_px"]), 1.0)
 	assert_almost_eq((at["center"] as Vector2).x, 640.0, 1.0)
 	assert_almost_eq((at["center"] as Vector2).y, 312.0, 1.0)
+	lock.hold_light()
+	var mat: ShaderMaterial = _view.room_now().hall.material_override
+	var rest := float(mat.get_shader_parameter(&"energy"))
+	lock.put(LockTake.rest(cfg["take"]))
+	assert_almost_eq(float(mat.get_shader_parameter(&"energy")), rest, 0.001, "at rest the lock leaves the hall its light")
 	lock.put(LockTake.won(cfg["take"], LockTake.won_seconds(cfg["take"])))
+	assert_almost_eq(float(mat.get_shader_parameter(&"energy")), rest * float(cfg["take"]["won_level"]), 0.001, "an open store shines past a hall's most")
 	assert_gt(float(lock.parted_px()["by"]), 200.0, "the halves have gone with the leaves")
 	for box in lock.loot_px(3):
 		assert_true(Rect2(0, 0, 1280, 720).encloses(box))
@@ -131,7 +155,7 @@ func test_every_campaign_site_has_a_stretch_of_street_of_its_own() -> void:
 		var there := RunWorld.place_of(corp, s.id)
 		assert_eq(there, RunWorld.place_of(corp, s.id))
 		assert_false(there.x in [CityViewModel.HOME, CityViewModel.THEIRS])
-		assert_true(_world.layer.streets.has(there.x))
+		assert_gte(_world.layer.street_of(there.x, there.y).x, 0, "%s has a street" % s.id)
 		var key := "%d %s" % [mini(s.tier, 3), there]
 		assert_false(seen.has(key) and s.tier < 4, "%s and %s" % [s.id, seen.get(key)])
 		seen[key] = s.id

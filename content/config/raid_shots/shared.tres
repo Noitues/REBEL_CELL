@@ -29,8 +29,8 @@ lists = Dictionary[StringName, Array]({
 {"on": "contact", "after": -0.3, "do": "hush", "look": "held", "by": 0.5, "round": 62.0},
 {"on": "contact", "do": "look", "look": "held", "wide": 230.0, "at": Vector2(0.46, 0.6), "to": 0.1, "ease": "out"},
 {"on": "settled", "after": 0.3, "do": "name"},
-{"on": "contact", "after": 1.4, "do": "hush", "by": 0.0},
-{"on": "contact", "after": 1.4, "do": "look", "look": "all", "wide": 350.0, "at": Vector2(0.44, 0.58), "to": 0.9},
+{"on": "contact", "after": 1.25, "do": "hush", "by": 0.0},
+{"on": "contact", "after": 1.25, "do": "look", "look": "rest", "wide": 245.0, "at": Vector2(0.5, 0.78), "to": 0.7},
 {"on": "read", "after": 0.4, "do": "leave", "to": 0.7},
 {"on": "read", "after": 0.4, "do": "out"}
 ],
@@ -44,7 +44,7 @@ lists = Dictionary[StringName, Array]({
 {"on": "contact", "do": "look", "look": "held", "wide": 230.0, "at": Vector2(0.46, 0.6), "to": 0.1, "ease": "out"},
 {"on": "settled", "after": 0.3, "do": "name"},
 {"on": "contact", "after": 1.0, "do": "hush", "by": 0.0},
-{"on": "contact", "after": 1.0, "do": "look", "look": "all", "wide": 350.0, "at": Vector2(0.44, 0.58), "to": 0.7},
+{"on": "contact", "after": 1.0, "do": "look", "look": "rest", "wide": 245.0, "at": Vector2(0.5, 0.78), "to": 0.7},
 {"on": "last", "after": 0.65, "do": "leave", "to": 0.7},
 {"on": "last", "after": 0.65, "do": "out"}
 ]

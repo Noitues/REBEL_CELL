@@ -142,7 +142,7 @@ func _init(p_look: RaidBoardLookData = LOOK) -> void:
 	for c: Control in [page, tip]:  # what is told over the board goes on while the board is held
 		c.process_mode = Node.PROCESS_MODE_ALWAYS
 	join(RaidBoardEndings.new())
-	for part: RaidBoardPart in [RaidBoardHold.new(), RaidBoardRams.new(), RaidBoardGates.new(), RaidBoardRough.new(), RaidBoardBridge.new(), RaidBoardOpening.new(), RaidBoardRound.new(), RaidBoardVoice.new(), RaidBoardDark.new(), RaidBoardPlacing.new(), RaidBoardPosting.new()]:
+	for part: RaidBoardPart in [RaidBoardHold.new(), RaidBoardRams.new(), RaidBoardGates.new(), RaidBoardRough.new(), RaidBoardBridge.new(), RaidBoardOpening.new(), RaidBoardRound.new(), RaidBoardVoice.new(), RaidBoardDark.new(), RaidBoardPlacing.new(), RaidBoardPosting.new(), RaidBoardBoomerang.new(), RaidBoardMutiny.new()]:
 		join(part)
 	marks.raid_over.connect(func(jump: bool) -> void:
 		_go_to_the_door(jump)
@@ -228,6 +228,11 @@ func tell_now() -> void:
 	_pan = 1.0
 	stage.push(_close, _in)
 	_report(true)
+
+
+## The raid's last picture stands: nothing comes after it but the way back.
+func at_end() -> bool:
+	return _index >= model.frames.size() - 1
 
 
 ## The raid is over and nothing is left to choose: the board goes, the city stays. `left` says when.
@@ -563,6 +568,9 @@ func _points_of(what: String) -> PackedVector2Array:
 				out.append_array(_points_of("held+trap"))
 			"all":
 				out.append_array(marks.held_at())
+			"rest":  # all but the first, whom the camera has seen
+				var at := marks.held_at()
+				out.append_array(at.slice(mini(1, at.size() - 1)) if not at.is_empty() else at)
 			"place", "cause":
 				out.append(_what[one])
 			"near":
@@ -624,7 +632,7 @@ func finish(tell: bool = true) -> void:
 	if last.is_empty():
 		last = cues.last_of("look")
 	if not last.is_empty():
-		_go_look(last)
+		_go_look(last if last.get("look", "") != "rest" else last.merged({"look": "all", "at": Vector2(0.5, 0.5)}, true))  # nobody has seen the first yet
 	_in = _goal
 	_pan = 1.0
 	stage.push(_close, _in)
