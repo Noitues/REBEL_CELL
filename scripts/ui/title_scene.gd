@@ -811,7 +811,7 @@ func show_codex() -> void:
 	head.minimum_size_changed.connect(_codex_room.bind(book, head, back, page))
 	book.section_shown.connect(func(_n: String) -> void: if _panel == page: UiFocus.link_layout(page))
 	_set_panel(page, "codex")
-	_codex_room.call_deferred(book, head, back, page)
+	head.call_deferred(&"emit_signal", &"minimum_size_changed")  # asked of the sticker: when the page is gone by then, nothing is
 
 
 ## The codex book's height: the page's room less its title sticker, Back and their gaps.

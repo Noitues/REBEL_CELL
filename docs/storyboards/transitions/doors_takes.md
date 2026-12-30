@@ -5,7 +5,7 @@ Films (branch `claude/helper-doors-films`): `take_A2.mp4`, `take_A4.mp4`. Lab: `
 ## 1. The title is a place
 | Name | Eye (metres: east, south, up) | Looks at | On the screen |
 |---|---|---|---|
-| **TITLE** | 900, -200, **150**: between the roofs of our own quarter | THE GENOME CORE at -3141, -950, height 420 | the Core at 60 % across, 42 % down; lens 50 |
+| **TITLE** | 1050, -109, **190**: between the roofs of our own quarter, looking slightly down | THE GENOME CORE at -3141, -950, height 420 | the Core at 66 % across, whole, clear of the sign; our HQ right under it at (943, 605); lens 50 |
 | OVER | -100, -420, 270 | the same | 66 %, 42 % |
 | **CORE** | -1000, -500, 330 | the same | 73 %, 49 %: whole tower, left half free for the page |
 | REST | the city view's own (`poses.md`) | | the Core stays in the picture |
@@ -46,11 +46,12 @@ Measured on the filming machine, once per session, in the background: whole city
 
 ## 5. Found while filming
 1. A narrow lens stands very far off: the sky was in front of the city for some frames. The sky has to grow with the eye's distance ("world" should know this).
-2. The city's map ends: beyond it the sea is painted on the sky's lower half. A hard line is still seen between the two seas.
-3. Near houses are violet, far ones blue-black: the seam at 350 m is seen in TITLE. Package 0 of the raid changes the roofs; then look again.
+2. The city's map ends: beyond it the sea is painted on the sky's lower half. Now a plain sea plane lies under the map and the sky starts in the air's own colour: no line in TITLE, OVER and CORE.
+3. Near houses were bare violet boxes: the raid board's houses need `stuff` = 1 when the camera is low (brick, signs, tanks, neon edges), 0 from above. Mended in the lab; "world" needs the same.
 4. The plates are far richer: wet streets, signs, light trails, beams. This is a proof of the move, not of the look.
 5. The page in A2 is a stand-in.
+6. The first TITLE had our own HQ below the picture's edge. Now house and Core are both in it, as A3 needs.
 
-## 6. Questions, each with my default
+## 6. Questions, both answered on 2026-12-30: the defaults, yes
 1. P4, quitting: the night still closes over the picture before the window shuts. It hides no load, but it is a curtain. **Default: change it: the city's lights go out from the Core to our feet, 0.45 s, ours last.**
 2. Does the title always look at the Core, or at the corp of the campaign last played? **Default: the last one played; Solace before the first.**

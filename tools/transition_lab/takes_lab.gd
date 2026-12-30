@@ -27,7 +27,8 @@ static func framed(eye: Vector3, at: Vector3, on: Vector2, lens := LENS) -> City
 const CORE := Vector3(-3141, 420, -950)
 const PRESS := 0.8
 
-var title := framed(Vector3(900, 150, -200), CORE, Vector2(0.6, 0.42))
+## Our house under the Core: x 943, y 605; the Core whole, clear of the sign.
+var title := framed(Vector3(1050, 190, -109), CORE, Vector2(0.66, 0.29))
 var over := framed(Vector3(-100, 270, -420), CORE, Vector2(0.66, 0.42))
 var core := framed(Vector3(-1000, 330, -500), CORE, Vector2(0.73, 0.49))
 var rest := CityPose.new(Vector3(-1131, 0, -1399) * M, 135, 40, 7600 * M)
@@ -156,7 +157,7 @@ func _page() -> void:
 	var start := VerbSticker.new("START", VerbSticker.Fill.PINK, 40, -3.0, "start")
 	add_child(_glass)
 	add_child(start)
-	start.position = Vector2(430, 590)
+	start.position = Vector2(440, 440)
 	_rows.append(start)
 	_glass.visible = false
 	start.visible = false
