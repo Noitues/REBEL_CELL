@@ -286,6 +286,11 @@ func _house_like(like: ShaderMaterial) -> ShaderMaterial:
 	return m
 
 
+## The game ends: from now on near houses go dark with the front of their ground as well. Never taken back.
+func end_of_lights() -> void:
+	_give([_house, _home_house] as Array[ShaderMaterial], &"lights_out", 1.0)
+
+
 static func _give(list: Array[ShaderMaterial], key: StringName, value: Variant) -> void:
 	for m in list:
 		m.set_shader_parameter(key, value)

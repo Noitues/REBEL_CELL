@@ -53,5 +53,5 @@ Measured on the filming machine, once per session, in the background: whole city
 6. The first TITLE had our own HQ below the picture's edge. Now house and Core are both in it, as A3 needs.
 
 ## 6. Questions, both answered on 2026-12-30: the defaults, yes
-1. P4, quitting: the night still closes over the picture before the window shuts. It hides no load, but it is a curtain. **Default: change it: the city's lights go out from the Core to our feet, 0.45 s, ours last.**
+1. P4, quitting: the night still closes over the picture before the window shuts. It hides no load, but it is a curtain. **Default: change it: the city's lights go out from the Core to our feet, 0.45 s, ours last.** Built on the title the same evening.
 2. Does the title always look at the Core, or at the corp of the campaign last played? **Default: the last one played; Solace before the first.**

@@ -233,16 +233,19 @@ func _ready() -> void:
 		show_stats()
 	else:
 		show_main()
+	add_to_group(Fx.LIGHTS)
 	if city != null:
 		_after_city()
 
 
 ## The city stands before the title is shown on it.
 func _after_city() -> void:
+	scrim.hide()
 	for c: CanvasItem in [margin, ticker]:
 		c.modulate.a = 0.0
 	for i in 2:
 		await RenderingServer.frame_post_draw
+	scrim.show()
 	for c: CanvasItem in [margin, ticker]:
 		c.modulate.a = 1.0
 
@@ -277,6 +280,7 @@ func _set_panel(p: Control, name: String) -> void:
 	# B5 (D20): ON AIR on the main page only; a sub-page shows its own foot (line and pad prompts).
 	ticker.visible = name == "main"
 	_set_sub_foot(name)
+	scrim.show()
 	UiScrimPools.mark_panels_in(p, SCRIM_PANELS, false)
 	if name != "main" and name != "new":  # beside a new campaign its target stands in full light
 		# B5 (round 44 B_menus: every sub-page sits on the title's city dimmed to about 56 %, a soft pool under its
@@ -1128,6 +1132,17 @@ func new_campaign() -> void:
 	show_slots()
 
 
+## The game ends (Fx.lights_out): over the city it is the city that goes dark. False: no city here, the night closes as elsewhere.
+func put_out(done: Callable) -> bool:
+	if city == null:
+		return false
+	ticker.visible = false
+	sub_foot.visible = false
+	_leave(_panel)
+	LightsOut.start(self, city.look.quit_seconds, city.look.quit_says_at, city.go_dark, done)
+	return true
+
+
 ## A new campaign in `slot`: the menu goes, the camera flies to the one it is about, and the page of choices opens before it has landed.
 func choose_campaign(slot: String) -> void:
 	if PageTransition.modal_open(self):
@@ -1154,6 +1169,7 @@ func choose_campaign(slot: String) -> void:
 
 ## The page that is left: out of the way at once, nothing on it can be pressed any more.
 func _leave(p: Control) -> void:
+	scrim.hide()  # its shadows go with it
 	p.propagate_call(&"set_mouse_filter", [Control.MOUSE_FILTER_IGNORE])
 	var held := get_viewport().gui_get_focus_owner()
 	if held != null:

@@ -92,6 +92,19 @@ func _light(share: float) -> void:
 	world.set_ground(ground)
 
 
+## The lights go out for good: the Core, then everything from there to our feet, our own last. `share`: 0 all lit, 1 all dark.
+func go_dark(share: float) -> void:
+	var powers: Array[float] = []
+	powers.resize(GenomeCore.POWERS)
+	powers.fill(1.0 - smoothstep(0.0, look.quit_core, share))
+	world.core.set_levels(powers)
+	world.end_of_lights()
+	var home := world.at(CityViewModel.HOME)
+	var left := home.distance_to(GenomeCore.SITE) * pow(1.0 - share, 1.0 / look.out_slow)
+	for id: int in _model.sites:
+		world.set_front(id, home, 0.0 if share >= 1.0 else clampf(left / maxf(world.reach(id, home), 1.0), 0.0, 1.0))
+
+
 ## From our roofs to the one we are going to overthrow, in one go.
 func to_core() -> CameraPath:
 	return CameraPath.new(world.shown()).to(over, look.to_over, &"fall").to(core, CameraPath.land_seconds(title, over, look.to_over, over, core), &"land")
