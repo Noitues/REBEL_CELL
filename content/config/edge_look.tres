@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EdgeLook" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/transition/edge_look.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+haze = PackedColorArray(0.215686, 0.172549, 0.278431, 1, 0.14902, 0.121569, 0.211765, 1, 0.0941176, 0.0784314, 0.141176, 1)
+hides = Vector3(0.55, 0.86, 1.0)
+step_gap = 0.13
+billow = 0.3
+billow_px = 340.0
+spray = 0.035
+grain_px = 1.5
+grain = 0.22
+ink_wide = 0.007
+ink = 0.75
+windows = Vector2(0.55, 0.4)
+bank_high = 0.17
+bank_spray = 0.15
+slide = 0.35
+still_hides = 0.62
+lift = 1.06
+lift_shadow = Vector2(5, 7)
+place_light = Color(0.956863, 0.517647, 0.752941, 1)
+place_rings = Vector3(3.2, 2.2, 1.45)
+place_rings_seen = Vector3(0.10, 0.2, 0.42)
+place_least = 16.0
+says_after = 1.2
+says_px = 17
+says_at = Vector2(0.5, 0.86)
+show_frames = 2
+longest_step = 0.2
