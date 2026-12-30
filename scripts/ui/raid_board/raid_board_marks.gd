@@ -268,6 +268,7 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 	if _was.is_empty():  # all of it at once
 		_word_wait = minf(_word_wait, -look.loop_after)
 	_name_combo(jump)
+	route.turn_to(f["routes"], jump or Settings.reduce_motion)
 	_ending = f["phase"] == "done" or model.lost(f) != _lost
 	if jump or f["phase"] != "done":
 		_over_now = false
@@ -460,6 +461,7 @@ func finish() -> void:
 	hits.clear()
 	stage.effects.show_frame(_now, true)
 	_stand(0.0)
+	route.finish()
 	var waited := _word_wait > -look.loop_after
 	_word_wait = -look.loop_after
 	if waited and _named != null and _word_left > 0.0:
@@ -748,6 +750,11 @@ func walking() -> bool:
 	return _walked < 1.0
 
 
+## How far the walk of this frame is done (0 to 1), as the models go it.
+func walk_share() -> float:
+	return smoothstep(0.0, 1.0, _walked)
+
+
 ## Whether anybody walked in this frame.
 func walked() -> bool:
 	return _went
@@ -786,6 +793,9 @@ func _process(delta: float) -> void:
 	if stage.camera.ortho != _aim.x.x or stage.camera.target.x != _aim.origin.x or stage.camera.target.z != _aim.origin.y:
 		_aim = Transform2D(Vector2(stage.camera.ortho, 0), Vector2.ZERO, Vector2(stage.camera.target.x, stage.camera.target.z))
 		_lay_pencil()
+	if route.moving():
+		route.advance(delta)
+		_lay_pencil()
 	var looped := _loops_due()
 	if looped != _looped and still:
 		_looped = looped
@@ -807,8 +817,7 @@ func _lay_pencil() -> void:
 	_pencil.begin()
 	_call.begin()
 	if _now["phase"] != "done":
-		for i in (_now["routes"] as Array).size():
-			route.write(_pencil, i, _now["routes"][i])
+		route.write(_pencil)
 	var groups := {}
 	for u: Dictionary in _now["units"]:
 		if int(u["group"]) > int(_now["round"]) and not u["out"]:

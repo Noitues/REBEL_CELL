@@ -444,6 +444,9 @@ func number(key: StringName) -> float:
 @export var shot_files: Array[RaidShotsData] = []
 ## A step in which nobody walks lasts this long (seconds).
 @export var tick_seconds: float = 0.6
+## Where the column's way changed: the wrong part is wiped in so many seconds, then the right one written.
+@export var route_wipe: float = 0.12
+@export var route_write: float = 0.28
 ## In how many seconds the city steps back for a cue, and comes back.
 @export var hush_in: float = 0.2
 @export var hush_out: float = 0.6
