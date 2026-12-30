@@ -8,6 +8,9 @@
 ; OFF: seconds a piece peels off, FLY: seconds to its card, FLY_HIGH how high its way bends (share of its length); AWAY: put back unused. HIT_PX, HIT_SECONDS: the slash strikes again.
 ; POSTING. POST_DROP: seconds a person's sign falls on the post, POST_RISE its light shoots up, POST_BRIGHT it flares, POST_TAG their name; POST_RING the dashed ring closes. POST_SINK: it goes down when they are taken in hand again; POST_CROSS: from one post to another; POST_APART between two that go up by themselves.
 ; GIFT: seconds from the click until what they bring is in the hand, GIFT_FLY of them on its way, GIFT_SHOWS its card keeps its colour. CREW_READY runs after the last one: `posts_dark` what nobody took goes out in POST_OUT, `wake` the cards take colour WAKE_APART one after another, `ready` START.
+; EXTRAS. TWIN_SLAP: DOUBLE UP comes down on the trap, TWIN_SLIDE its twin slides out. PEG: seconds a peg of a tripwire takes, WIRE_SNAP the wire, which is white WIRE_FLASH longer and hums WIRE_HUM, WIRE_SWING px far. GATE_LINE, BRIDGE_LINE: their line answers so long after a gate or a bridge.
+; BURNED. ASH_BURN: seconds the card burns, ASH_FLY its ash is on its way; ASH_READY, ASH_HUSH: how far the city steps back while it stands ready and while it burns. ASH_WAVE: from the first it reaches to the last.
+; SPIKE_OPEN: a strip snaps open, SPIKE_WHITE it shines, SPIKE_JOLT its symbol hops SPIKE_HOP px; SPIKE_STEPS: they are looked for so many frames back. FLIP: FALSE ALARM turns one round. KILL_DARK: its light is out, KILL_SHADE so dark, then it breaks for KILL_BITS and their line answers after KILL_LINE. CURL_APART: from trap to trap, REWIRE_CURL so far their corners stand up.
 [resource]
 script = ExtResource("1")
 lists = Dictionary[StringName, Array]({
@@ -52,5 +55,31 @@ numbers = Dictionary[StringName, float]({
 &"GIFT": 0.5,
 &"GIFT_FLY": 0.25,
 &"GIFT_SHOWS": 0.6,
-&"WAKE_APART": 0.05
+&"WAKE_APART": 0.05,
+&"TWIN_SLAP": 0.18,
+&"TWIN_SLIDE": 0.12,
+&"PEG": 0.1,
+&"WIRE_SNAP": 0.05,
+&"WIRE_FLASH": 0.07,
+&"WIRE_HUM": 0.15,
+&"WIRE_SWING": 7.0,
+&"GATE_LINE": 0.5,
+&"BRIDGE_LINE": 0.4,
+&"ASH_BURN": 0.5,
+&"ASH_FLY": 0.35,
+&"ASH_READY": 0.25,
+&"ASH_HUSH": 0.45,
+&"ASH_WAVE": 0.4,
+&"SPIKE_OPEN": 0.1,
+&"SPIKE_WHITE": 0.07,
+&"SPIKE_JOLT": 0.14,
+&"SPIKE_HOP": 9.0,
+&"SPIKE_STEPS": 4.0,
+&"FLIP": 0.3,
+&"KILL_DARK": 0.2,
+&"KILL_SHADE": 0.75,
+&"KILL_LINE": 0.15,
+&"KILL_BITS": 0.7,
+&"CURL_APART": 0.08,
+&"REWIRE_CURL": 0.24
 })

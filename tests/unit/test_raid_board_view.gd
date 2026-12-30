@@ -563,7 +563,9 @@ func test_a_netrun_card_burns_on_the_second_press_only() -> void:
 	assert_signal_emitted_with_parameters(view, "played", [{"do": "burn", "card": "REWIRE"}])
 	view.show_frame(_frame_with(view.model, func(f: Dictionary) -> bool: return f["did"] == "burned"))
 	assert_eq(view.burn.cards.size(), 0, "one a raid")
-	assert_eq(view.marks.hands.held, "REROUTE", "what it gives is in hand at once")
+	assert_eq(view.marks.hands.held, "", "its ash is on the way")
+	view.land()
+	assert_eq(view.marks.hands.held, "REROUTE", "what it gives is in hand where it lands")
 
 
 func test_what_a_blow_throws_up_settles_and_goes_and_the_street_stays_cracked_until_it_heals() -> void:

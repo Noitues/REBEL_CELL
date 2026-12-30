@@ -173,3 +173,70 @@ func test_after_the_last_one_the_hand_wakes_and_a_press_wakes_it_at_once() -> vo
 	view.show_frame(3, true)
 	view.show_frame(4)
 	assert_true(view.go.visible and not card.asleep and posting._going.is_empty())
+
+
+func test_a_trap_is_doubled_and_wired_step_by_step() -> void:
+	var view := _view("extras", 3)
+	var rigs: RaidBoardRigs = _part(view, "RaidBoardRigs")
+	view.show_frame(4)
+	assert_eq(rigs._new.keys(), [102], "the one that was doubled, no other")
+	assert_eq(rigs.since(102, RaidBoardRigs.WIRED), INF)
+	view._process(_n(&"TWIN_SLAP") + _n(&"TWIN_SLIDE"))
+	assert_true(rigs._new.is_empty(), "both lie there")
+	view.show_frame(5)
+	assert_eq(rigs._new.keys(), [69])
+	rigs.finishes()
+	assert_true(rigs._new.is_empty(), "a press ends it")
+	view.show_frame(4, true)
+	Settings.reduce_motion = true
+	view.show_frame(5)
+	assert_true(rigs._new.is_empty())
+
+
+func test_a_burned_card_acts_where_its_ash_lands() -> void:
+	for q: Array in [["spike", "SPIKE"], ["ghost", "GHOST"], ["overclock", "OVERCLOCK"], ["rewire", "REWIRE"], ["kill", "KILL"]]:
+		var view := _view("card_" + String(q[0]), 2)
+		var ash: RaidBoardAsh = _part(view, "RaidBoardAsh")
+		var before: Dictionary = view.model.frames[2]
+		var now: Dictionary = view.model.frames[3]
+		assert_eq(RaidBoardAsh.card_of(before, now), q[1])
+		view.show_frame(3)
+		assert_eq(view.marks.frame(), before, "%s: the board waits for the ash" % q[0])
+		assert_false(view.go.visible)
+		assert_gt(ash._targets.size(), 0)
+		for i in 8:
+			view._process(0.15)
+		assert_eq(view.marks.frame(), now, "%s: it has landed" % q[0])
+		for i in 14:
+			view._process(0.1)
+		assert_eq(ash._id, "", "%s is over" % q[0])
+		assert_true(view.go.visible)
+		assert_true(view.marks.sizes.is_empty())
+		view.show_frame(2, true)
+		view.show_frame(3)
+		ash.pressed()
+		assert_eq(view.marks.frame(), now, "%s: a press shows all of it" % q[0])
+		assert_true(view.go.visible)
+		Settings.reduce_motion = true
+		view.show_frame(2, true)
+		view.show_frame(3)
+		assert_eq(view.marks.frame(), now)
+		assert_eq(ash._id, "")
+		Settings.reduce_motion = false
+		view.free()
+
+
+func test_spikes_reach_the_nearest_first_and_lie_until_the_hold_is_over() -> void:
+	var view := _view("card_spike", 2)
+	var ash: RaidBoardAsh = _part(view, "RaidBoardAsh")
+	view.show_frame(3)
+	var after: Array = ash._targets.map(func(q: Dictionary) -> float: return q["after"])
+	var sorted := after.duplicate()
+	sorted.sort()
+	assert_eq(after, sorted)
+	var goal := view.model.corners[int(view.model.data["targets"][0]["corner"])]
+	assert_lt(view.model.corners[ash._targets[0]["corner"]].distance_to(goal), view.model.corners[ash._targets[-1]["corner"]].distance_to(goal))
+	view.show_frame(5, true)
+	assert_eq(ash._held_by_spikes.size(), 12, "found again when the board opens in between")
+	view.show_frame(8, true)
+	assert_eq(ash._held_by_spikes.size(), 0)
