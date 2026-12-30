@@ -5,7 +5,7 @@ extends SceneTree
 
 const CITY := "res://tools/raid_board_lab/fixtures/city.json"
 const SITES := "res://tools/city_view_lab/districts.json"
-const THEIRS := 12
+const THEIRS := CityViewModel.THEIRS
 ## Metres: how far a street may be from its site, how long the run is, half the width of their HQ's plinth and what is kept free round it.
 const AWAY := 260.0
 const RUN := 420.0

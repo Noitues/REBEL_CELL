@@ -5,13 +5,13 @@ extends Control
 ##   ... world_lab.tscn -- --out=<dir> --stills=down:0.0,down:3.0,run:0,title:0     (single frames)     --measure     (what it costs on this machine)
 
 const LONG := {"down": 9.6, "up": 4.0, "title": 3.2, "on": 3.0}
-const THEIRS := 12
+const THEIRS := CityViewModel.THEIRS
 const MEASURED := ["title:0", "core:0", "city:0", "down:2.5", "down:4.0", "down:5.2", "down:7.0", "run:0"]
 const FRAMES := 180
 
 var world := World.of_session()
 var campaign := CityLabCampaign.new()
-var site := 13
+var site := 1  # ANCHOR HARBOR
 var picked: WorldPose
 var rest: WorldPose
 var before: WorldPose
@@ -30,7 +30,7 @@ func _ready() -> void:
 		arg[q[0]] = q[1] if q.size() > 1 else ""
 	await get_tree().process_frame
 	world.lend(self)
-	site = int(arg.get("site", "13"))
+	site = int(arg.get("site", "1"))
 	if not site in campaign.free:
 		campaign.free.append(site)
 	campaign.ours.erase(site)
