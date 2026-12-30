@@ -39,6 +39,16 @@ func built(_stage: RaidBoardStage) -> void:
 	pass
 
 
+## The camera is `share` of the way in from the city (0 to 1), after the view has put the marks where they are by then.
+func coming(_share: float) -> void:
+	pass
+
+
+## Frame `frame` is on the board, after `before` (empty: none); `jump`: its end state at once. An event's comes when its trap goes off.
+func shown(_before: Dictionary, _frame: Dictionary, _jump: bool) -> void:
+	pass
+
+
 ## The board is in `phase` now; `frame` is what it shows; `jump`: its end state at once.
 func enter(_phase: StringName, _frame: Dictionary, _jump: bool) -> void:
 	pass
