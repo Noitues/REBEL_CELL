@@ -750,7 +750,7 @@ func _process(delta: float) -> void:
 		q["t"] += delta
 	_peels = _peels.filter(func(q: Dictionary) -> bool: return q["t"] < look.peel_seconds)
 	stage.props.advance(delta, stage.near())
-	stage.stickers.lay(_now["traps"], model.corners, _spots.values(), stage.near())
+	stage.stickers.lay(_now["traps"], model.corners, _spots.values() if _walked >= 1.0 else [], stage.near())
 	_stand(delta)
 	_icons.modulate.a = (1.0 - stage.near()) * (AFTERWARDS if _over_now else 1.0)
 	_icons.visible = _icons.modulate.a > 0.01
