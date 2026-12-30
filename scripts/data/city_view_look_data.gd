@@ -15,7 +15,7 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var room: Rect2 = Rect2(130, 100, 960, 570)
 @export var least_wide: float = 7600.0
 ## Room their HQ's tower needs above its foot (px).
-@export var tower_room: float = 80.0
+@export var tower_room: float = 96.0
 ## PICKED: closer by this share, the place this share of the way to that px.
 @export_range(0.2, 1.0) var lean: float = 0.66
 @export_range(0.0, 1.0) var pull: float = 0.45
@@ -38,6 +38,12 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 ## Chimneys that smoke on our ground, one puff is so big (metres).
 @export var smokes: int = 12
 @export var smoke_size: Vector2 = Vector2(300, 640)
+
+## Their tower: how wide and how high to its roof (metres).
+@export var tower_size: Vector2 = Vector2(190, 960)
+## How deep the bright edge of a front is (metres), and how long it runs over new ground (seconds).
+@export var front_edge: float = 260.0
+@export var front_seconds: float = 0.6
 
 @export_group("Marks (px)")
 @export var coin: float = 20.0

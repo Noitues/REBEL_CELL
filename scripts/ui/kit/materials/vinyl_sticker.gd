@@ -209,6 +209,13 @@ var band_t: float = -1.0:
 var state: State = State.REST
 ## True while the owning control (the parent Control: a sticker button) has focus: the lime die-cut halo shows.
 var focus_halo: bool = false
+## False: this sticker never wears the lime outline, its peeling corner alone says it is chosen (designer, 11 December: no outline on any
+## sticker). Still true by default: the stickers of the older screens are not moved over yet.
+var outlined: bool = true:
+	set(v):
+		outlined = v
+		if not v:
+			set_focus_halo(false)
 ## The body's rect inside this control (px): where the sticker itself is.
 var body_rect: Rect2 = Rect2()
 ## Where the content of an object sticker goes (inside the SubViewport, at the body).
@@ -297,7 +304,7 @@ func _watch_owner_focus() -> void:
 
 ## Shows or hides the lime focus halo (no motion: it is the end state at once).
 func set_focus_halo(on: bool) -> void:
-	focus_halo = on
+	focus_halo = on and outlined
 	_sync()
 
 

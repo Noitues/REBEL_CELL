@@ -436,7 +436,7 @@ func test_the_top_bar_hp_is_the_fights_as_each_replay_lands() -> void:
 
 # --- A6: a lost fight waits for JACK OUT -----------------------------------------------------------------
 
-func test_a_lost_fight_waits_for_jack_out() -> void:
+func test_a_lost_fight_waits_for_the_player() -> void:
 	var holder: Control = add_child_autofree(Control.new())
 	holder.size = SCREEN.size
 	var net: Control = load(NETRUN).instantiate()
@@ -454,12 +454,15 @@ func test_a_lost_fight_waits_for_jack_out() -> void:
 	var combat: Control = net.combat_scene
 	assert_eq(combat.engine.state().outcome, CombatState.Outcome.DEFEAT, "the fight is lost")
 	combat.skip_motion()
-	# Well past the old hold (combat_end_hold) the fight still shows, JACK OUT on it.
+	# Well past the old hold (combat_end_hold) the fight still shows, the runner's photo on it (D3).
 	var left := await BoundedWait.until(get_tree(), _left.bind(net), Motion.seconds(&"combat_end_hold") * 3.0, 30)
 	assert_false(left, "the fight stays after DEFEAT")
-	assert_true(combat.continue_shown(), "JACK OUT shows")
-	combat._continue_pressed()
-	assert_null(net.combat_scene, "JACK OUT leaves")
+	assert_false(combat.continue_shown(), "the fight itself offers no next step")
+	var stage: RunEndStage = net.run_end
+	assert_true(stage != null and stage.waiting(), "DOWN waits on it")
+	stage.go_on()
+	await _frames(2)
+	assert_null(net.combat_scene, "going on leaves it")
 	holder.queue_free()
 	await _frames(2)
 

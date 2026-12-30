@@ -9,6 +9,7 @@ extends Button
 
 var sticker: VinylSticker = null
 var _hot: bool = false
+var _gone: bool = false
 
 ## The halo round a focused or hovered sticker's body (px at 1.0) and its corner radius share.
 const HALO := 4.0
@@ -49,6 +50,22 @@ func refit() -> void:
 	queue_redraw()
 
 
+## Pressed for good: it lifts, slams down and dissolves into bits (`emitter`), which fall to `floor_at` (global px). `lift_s`, `slam_s`:
+## seconds up and down; `grow`: how large it is at the top. For the eye only; at once at its end under reduce effects.
+func slam_away(emitter: BinaryBits, floor_at: Vector2, lift_s: float, slam_s: float, grow: float) -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_gone = true
+	if not Motion.animating():
+		sticker.dissolve()
+		return
+	var tw := create_tween()
+	tw.tween_property(sticker, "scale", Vector2.ONE * grow, lift_s).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(sticker, "lift", 1.0, lift_s)
+	tw.tween_property(sticker, "scale", Vector2.ONE, slam_s).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(sticker, "lift", 0.0, slam_s)
+	tw.tween_callback(func() -> void: sticker.dissolve(emitter, floor_at))
+
+
 func _set_hot(on: bool) -> void:
 	_hot = on
 	_sync_state()
@@ -56,7 +73,7 @@ func _set_hot(on: bool) -> void:
 
 
 func _sync_state() -> void:
-	if not sticker.is_inside_tree():
+	if _gone or not sticker.is_inside_tree():
 		return
 	var s := VinylSticker.State.REST
 	if disabled:
@@ -70,7 +87,7 @@ func _sync_state() -> void:
 
 
 func _draw() -> void:
-	if _hot and not disabled:
+	if _hot and not disabled and sticker.outlined:
 		var box := StyleBoxFlat.new()
 		box.bg_color = Palette.FOCUS
 		box.set_corner_radius_all(roundi(size.y * HALO_RADIUS_SHARE))

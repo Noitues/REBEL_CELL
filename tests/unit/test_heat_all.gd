@@ -91,7 +91,12 @@ func test_the_gauge_is_first_on_every_run_screen_with_the_campaigns_heat() -> vo
 	DemoSetup.end_run(s, "died")
 	scene._show_current()
 	await _frames()
-	_check_gauge(scene, "run end")
+	# D3 / D4 (storyboards): the run's last picture has its own gauge; this run's part waits on it hatched, the city counts it.
+	var end: CityHeatLine = scene.run_end.gauge
+	assert_true(end.is_visible_in_tree(), "run end: the gauge shows")
+	assert_false(scene.hud.heat_gauge.is_visible_in_tree(), "run end: and it is the only one")
+	assert_eq(int(end.heat) + end.add, RunManager.campaign.heat, "run end: the campaign's Heat")
+	assert_eq(end.lines, HeatRules.band_levels(RunManager.campaign, RunManager.config()), "run end: the band levels")
 
 
 func test_titles_are_yellow_stickers_not_bar_lettering() -> void:

@@ -1,6 +1,10 @@
 class_name FallingBits
 extends Control
+<<<<<<< HEAD
 ## A picture that comes apart into binary bits and falls (storyboard D3): the lost runner's face out of its photo, and the lost
+=======
+## A picture that comes apart into binary bits and falls (storyboard D3): the lost
+>>>>>>> origin/claude/great-hopper-hlkzqz
 ## fight's wheels and cards. Driven by `set_k` alone, so it can be shown at any moment. View only.
 
 const SHADER := preload("res://shaders/run_end/falling_bits.gdshader")
