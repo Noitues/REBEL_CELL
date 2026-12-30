@@ -106,11 +106,40 @@ const ZONES := 3
 @export var hush_seconds: float = 1.7
 ## Foam: metres between its bubbles along a street, how wide it spreads, bubble radius (least, most), metres a second.
 @export var foam_step: float = 9.0
-@export var foam_wide: float = 20.0
+@export var foam_wide: float = 15.0
 @export var foam_bubble: Vector2 = Vector2(4, 16)
 ## The foam itself, set hard and dirty (its sticker keeps the brighter `foam`).
 @export var foam_body: Color = Color("#d2f7ec")
 @export var spread_speed: float = 420.0
+## When the foam is there: (seconds since it burst, metres from there), rising; between them it runs evenly, past the last as fast as before it.
+@export var foam_front: PackedVector2Array = [Vector2(-0.09, 0.0), Vector2(0.0, 26.0), Vector2(0.4, 110.0), Vector2(1.0, 304.0)]
+## Up close: a lump's size there (share of `foam_bubble`, before the look's own bulk), how wide the hollow round a unit is (share of the room it
+## asks for), and the height of the foam in it (share of that room).
+@export_range(0.1, 1.0) var foam_lump: float = 0.47
+@export_range(0.1, 1.5) var foam_hollow: float = 0.6
+@export_range(0.0, 1.0) var foam_knee: float = 0.2
+## The first burst of it: how high its crown jumps (metres), from how far round (metres), and the seconds until it has closed round the legs.
+@export var foam_crown: float = 26.0
+@export var foam_crown_wide: float = 34.0
+@export var foam_shut: Vector2 = Vector2(0.22, 0.6)
+## It is pulled once by what is caught in it: how far (share of the way to the unit), how far round (metres), how long (seconds).
+@export var foam_tug: Vector3 = Vector3(0.3, 34.0, 0.45)
+## When a fire is there: the same as `foam_front`; how fast it starts out from the car (metres a second), and how far it is there at once.
+@export var fire_front: PackedVector2Array = [Vector2(0.4, 0.0), Vector2(1.2, 121.0), Vector2(1.35, 180.0), Vector2(3.4, 325.0)]
+@export var fire_start_speed: float = 60.0
+@export var fire_ball: float = 16.0
+## Metres of foam before the running fire that glow already.
+@export var fire_glow: float = 20.0
+## Up close, how high a low, a middling and a great flame are (metres), and how high they stand by the seconds since the fire came: full until x,
+## `flare_low` of it at y, `flare_rest` of it from z on.
+@export var flame_close: Vector3 = Vector3(8, 21, 52)
+@export var flare_seconds: Vector3 = Vector3(1.8, 2.7, 4.2)
+@export_range(0.0, 1.0) var flare_low: float = 0.6
+@export_range(0.0, 1.0) var flare_rest: float = 0.42
+## The flames of the car as it goes up: so many times their own height at first, and for how long (seconds).
+@export var car_flare: Vector2 = Vector2(2.6, 0.95)
+## The street is burnt black round a unit in the fire, this far (share of the room it asks for).
+@export var char_wide: float = 1.35
 ## Flames: metres between them, their height (least, most).
 @export var flame_step: float = 4.0
 ## Fire gathers in hearths this far apart (metres), each as wide as this, some of them half as big again and some half.

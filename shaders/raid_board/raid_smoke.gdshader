@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_back, shadows_disabled, depth_draw_always;
-// Smoke of a burning street: faceted puffs that climb, swell, drift and wear away, lit from below by the fire. INSTANCE_CUSTOM: metres
-// from where the fire began, a seed, how high it climbs (world units), how big it gets (less than 0: one of a column, which is what there is up close).
+// Smoke of a burning street: faceted puffs that climb, swell, drift and wear away, lit from below by the fire. INSTANCE_CUSTOM: seconds
+// the fire takes to it, a seed, how high it climbs (world units), how big it gets (less than 0: one of a column, which is what there is up close).
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "raid_board.gdshaderinc"
 uniform vec3 tone : source_color = vec3(0.17, 0.14, 0.14);
@@ -18,7 +18,7 @@ varying vec3 own;
 
 void vertex() {
 	seed = INSTANCE_CUSTOM.y;
-	float ran = smoothstep(30.0, 260.0, front - INSTANCE_CUSTOM.x);
+	float ran = smoothstep(0.1, 0.8, front - INSTANCE_CUSTOM.x);
 	age = fract(rc_time(TIME) * (0.24 + 0.1 * seed) + seed * 7.0);
 	bool column = INSTANCE_CUSTOM.w < 0.0;
 	stack = column ? 1.0 : 0.0;
@@ -58,5 +58,5 @@ void fragment() {
 	col += fire_color * hot * (lit > 0.1 ? 0.35 : 0.6) * mix(1.0, 0.45, stack);
 	col *= mix(mix(0.85, 0.6, max(bulk, stack)), 1.0, smoothstep(0.08, 0.16, dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));
 	ALBEDO = col;
-	ALPHA = mix(1.0 - 0.3 * smoothstep(0.5, 1.0, age), 1.0, stack); // it thins as it climbs
+	ALPHA = 1.0; // cut, never faded: it wears away
 }
