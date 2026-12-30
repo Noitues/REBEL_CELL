@@ -60,6 +60,27 @@ func test_limbs_hold_together_and_feet_stay_on_the_street() -> void:
 						assert_gt((shin * ((RaidBoardRig.FEET[kind][i] as Vector3) - knee)).y, -0.03, "%s %s foot %d at %d" % [kind, by, i, n])
 
 
+func test_the_scouts_hull_stays_level_and_shows_its_symbol() -> void:
+	var rest := _built("SCOUT")
+	for by: String in ["STOP", "FOAM", "FIRE"]:
+		for turn in 8:
+			var eye := Vector3(0, sin(deg_to_rad(44.0)), cos(deg_to_rad(44.0))).rotated(Vector3.UP, turn * PI * 0.25)
+			for n in 80:
+				var pose := RaidBoardActs.pose(RaidBoardActs.named("SCOUT", by), n * 0.06 - 0.9, {}, 1)
+				var up: Vector3 = (RaidBoardRig.solve("SCOUT", rest, RaidBoardPoses.rest().merged({"act": 1.0}, true), pose, 0.8, 1, eye)["body"] as Transform3D).basis.y
+				if up.angle_to(Vector3.UP) > deg_to_rad(25.0) or up.angle_to(eye) > deg_to_rad(45.0):
+					fail_test("%s at %d, seen from %d: %.0f, %.0f degrees" % [by, n, turn, rad_to_deg(up.angle_to(Vector3.UP)), rad_to_deg(up.angle_to(eye))])
+	pass_test("level")
+
+
+func test_three_troopers_do_three_things_one_after_another() -> void:
+	var seen := {}
+	for id in [4, 5, 6]:
+		seen[RaidBoardActs.named("TROOPER", "FIRE", id)] = true
+	assert_eq(seen.size(), 3)
+	assert_almost_eq(RaidBoardActs.settles("TROOPER_FIRE", 1, 0.0) - RaidBoardActs.settles("TROOPER_FIRE", 0, 0.0), 0.2, 0.001)
+
+
 func test_a_unit_sees_the_fire_come_and_stays_low_when_it_has() -> void:
 	Settings.reduce_motion = false
 	var f := _figures()

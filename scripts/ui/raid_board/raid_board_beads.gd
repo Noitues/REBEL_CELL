@@ -57,7 +57,7 @@ func under_models(on: CanvasItem) -> void:
 		if n <= 0 or not _marks.spots().has(int(u["id"])) or _marks.walks(int(u["id"])):
 			continue
 		var c := color_of(held)
-		var at := _marks.stage.pixel(_marks.spots()[int(u["id"])]) + Vector2(0, BEAD.y * 0.8 * _marks.k())
+		var at := _marks.stage.pixel(_marks.spots()[int(u["id"])]) + Vector2(0, BEAD.y * 0.5 * _marks.k() + _marks.stage.figures.below(int(u["id"])) * _marks.stage.px(1.0))  # JOIN (acts): clear of its feet
 		if Array(told).any(func(p: Vector2) -> bool: return p.distance_to(at) < BEAD.y * 2.4 * _marks.k()):
 			continue  # one tag tells it for all who stand together
 		told.append(at)
