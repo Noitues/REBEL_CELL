@@ -115,7 +115,7 @@ const ZONES := 3
 @export var foam_front: PackedVector2Array = [Vector2(-0.09, 0.0), Vector2(0.0, 26.0), Vector2(0.4, 110.0), Vector2(1.0, 304.0)]
 ## Up close: a lump's size there (share of `foam_bubble`, before the look's own bulk), how wide the hollow round a unit is (share of the room it
 ## asks for), and the height of the foam in it (share of that room).
-@export_range(0.1, 1.0) var foam_lump: float = 0.47
+@export_range(0.1, 1.0) var foam_lump: float = 0.85
 @export_range(0.1, 1.5) var foam_hollow: float = 0.6
 @export_range(0.0, 1.0) var foam_knee: float = 0.2
 ## The first burst of it: how high its crown jumps (metres), from how far round (metres), and the seconds until it has closed round the legs.
@@ -130,14 +130,15 @@ const ZONES := 3
 @export var fire_ball: float = 16.0
 ## Metres of foam before the running fire that glow already.
 @export var fire_glow: float = 20.0
-## Up close, how high a low, a middling and a great flame are (metres), and how high they stand by the seconds since the fire came: full until x,
-## `flare_low` of it at y, `flare_rest` of it from z on.
-@export var flame_close: Vector3 = Vector3(8, 21, 52)
+## Up close: a flame's height there (share of its height on the map), how many times that the few tall ones are, and how many are (share of all).
+@export var flame_close: Vector3 = Vector3(0.8, 1.6, 0.1)
+## How high they stand by the seconds since the fire came: full until x, `flare_low` of it at y, `flare_rest` of it from z on.
 @export var flare_seconds: Vector3 = Vector3(1.8, 2.7, 4.2)
 @export_range(0.0, 1.0) var flare_low: float = 0.6
 @export_range(0.0, 1.0) var flare_rest: float = 0.42
-## The flames of the car as it goes up: so many times their own height at first, and for how long (seconds).
-@export var car_flare: Vector2 = Vector2(2.6, 0.95)
+## The car burns at its bonnet for so long (seconds) before all of it does; its flames then: so many times their own height, and for how long.
+@export var car_catch: float = 0.3
+@export var car_flare: Vector2 = Vector2(1.7, 0.95)
 ## The street is burnt black round a unit in the fire, this far (share of the room it asks for).
 @export var char_wide: float = 1.35
 ## Flames: metres between them, their height (least, most).
@@ -154,6 +155,14 @@ const ZONES := 3
 @export var smoke_high: float = 210.0
 @export var smoke_big: float = 21.0
 @export var smoke_color: Color = Color("#4a3d38")
+## A unit that has burnt (RaidBoardFigures): what is left of its paint, the stains on it, and what those are before.
+@export var soot: Color = Color("#dbc9ba")
+@export var soot_stain: Color = Color("#332b28")
+@export var soot_first: Color = Color("#996b45")
+## Up close a column of it stands over the street at every so many-th hearth, this high (share of the car's), from how many clouds.
+@export var street_smoke: Vector3 = Vector3(3, 0.8, 11)
+## What stays on the street where foam has molten.
+@export var foam_skin: Color = Color("#5d7672")
 ## The dust of concrete: its colour, how far it rolls (metres), how long it hangs (seconds), how many clouds.
 ## The light of a heavy landing, and the ink round a small stone (world units).
 @export var impact: Color = Color("#ffe9c0")
@@ -332,9 +341,12 @@ const ZONES := 3
 @export var site_px: float = 24.0
 @export var beacon_px: float = 74.0
 @export var barrier_px: float = 40.0
-## Seconds a unit takes to walk one step, and a combo word stays.
+## Seconds a unit takes to walk one step, and a combo's name stays: the first time in a campaign, later, again in the same raid.
 @export var step_seconds: float = 0.45
-@export var word_seconds: float = 2.4
+@export var name_seconds: PackedFloat32Array = [1.7, 1.2, 0.9]
+## When several combos land at once this one is named: the first of these that is there. MUTINY says more than BLIND PANIC, CRUSH than the
+## roadblock under it.
+@export var name_order: Array[StringName] = [&"MUTINY", &"BLIND PANIC", &"CRUSH", &"ROADBLOCK FOR GOOD", &"BACKFIRE", &"FLASHOVER", &"SPILL", &"WIPEOUT", &"STAMPEDE", &"BOOMERANG", &"BUSY HANDS", &"MARKET DAY"]
 ## The reach of one corner's effect on the ground.
 @export var effect_radius: float = 62.0
 ## A fire lights the walls this many times as far as it burns.
@@ -403,52 +415,58 @@ func validate() -> Array[String]:
 	for key in ["metre", "distance", "far_fall", "plan_half", "unit_px", "trap_px", "site_px", "step_seconds", "effect_radius"]:
 		if float(get(key)) <= 0.0:
 			out.append("%s: must be more than 0" % key)
-	out.append_array(RaidBoardCues.faults(shots))
+	var named := {}
+	for q in shot_files:
+		out.append_array(RaidBoardCues.faults(q.lists))
+		for key: StringName in q.lists.keys() + q.numbers.keys():
+			if named.has(key):
+				out.append("%s: it stands in two shot files" % key)
+			named[key] = true
 	return out
+
+
+## Whether there is a cue list `key`.
+func has_list(key: StringName) -> bool:
+	return shot_files.any(func(q: RaidShotsData) -> bool: return q.lists.has(key))
+
+
+## Cue list `key` (empty: there is none).
+func list(key: StringName) -> Array:
+	for q in shot_files:
+		if q.lists.has(key):
+			return q.lists[key]
+	return []
+
+
+## Number `key` of a sequence.
+func number(key: StringName) -> float:
+	for q in shot_files:
+		if q.numbers.has(key):
+			return q.numbers[key]
+	push_error("No number %s in content/config/raid_shots" % key)
+	return 0.0
 
 
 # --- the sequence of an event (camera, timing, marks) ---------------------------------------
 @export_group("Shots")
-## What a frame of the raid shows, in cues that hang on facts (RaidBoardCues): `on` a fact, `after` so many seconds (less than 0: before it),
-## `do` something. A combo looks for a list under its name, a trap under its kind; the others take TRAP. STEP is a frame seen from the map,
-## HELD one that comes while the camera is down at an event.
-## look: the camera goes to `look` (event, held, trap, both, all) in `to` seconds, or `until` a fact, with an `ease` (both, in, out, line), `wide`
-## metres of city across the picture and its middle `at` that place of it (0 to 1). hush: the city round `look` steps back by `by`, from
-## `round` metres on, or comes back (0). spring: the trap goes off. leave: the camera goes back in `to` seconds. out: the frame has played out.
-@export var shots: Dictionary[StringName, Array] = {
-	&"STEP": [{"on": "walked", "do": "out"}],
-	&"HELD": [{"on": "sprung", "after": 0.5, "do": "out"}, {"on": "sprung", "after": 1.6, "do": "leave"}],
-	&"TRAP": [{"on": "called", "do": "look"}, {"on": "there", "do": "spring"}, {"on": "sprung", "after": 1.6, "do": "out"}],
-	&"FOAM": [
-		{"on": "called", "do": "look", "look": "held", "wide": 230.0, "at": Vector2(0.46, 0.56), "to": 0.75},
-		{"on": "there", "do": "hush", "look": "held", "by": 0.45, "round": 34.0},
-		{"on": "there", "after": 0.3, "do": "spring"},
-		{"on": "sprung", "after": 0.5, "do": "look", "look": "held", "wide": 224.0, "at": Vector2(0.46, 0.56), "to": 1.1, "ease": "line"},
-		{"on": "sprung", "after": 1.1, "do": "out"},
-		{"on": "sprung", "after": 2.6, "do": "leave", "to": 0.7},
-	],
-	&"FLASHOVER": [
-		{"on": "called", "do": "hush", "look": "both", "by": 0.45, "round": 95.0},
-		{"on": "called", "do": "look", "look": "both", "wide": 340.0, "at": Vector2(0.5, 0.52), "to": 0.55},
-		{"on": "there", "after": 0.15, "do": "spring"},
-		{"on": "sprung", "do": "hush", "look": "trap", "by": 0.5, "round": 48.0},
-		{"on": "contact", "after": -0.8, "do": "look", "look": "held", "wide": 250.0, "at": Vector2(0.46, 0.6), "until": "contact", "ease": "in"},
-		{"on": "contact", "after": -0.3, "do": "hush", "look": "held", "by": 0.5, "round": 62.0},
-		{"on": "contact", "do": "look", "look": "held", "wide": 230.0, "at": Vector2(0.46, 0.6), "to": 0.1, "ease": "out"},
-		{"on": "contact", "after": 1.4, "do": "hush", "by": 0.0},
-		{"on": "contact", "after": 1.4, "do": "look", "look": "all", "wide": 440.0, "at": Vector2(0.46, 0.59), "to": 0.9},
-		{"on": "read", "after": 0.4, "do": "leave", "to": 0.7},
-		{"on": "read", "after": 0.4, "do": "out"},
-	],
-}
+## The cue lists of the sequences and their numbers, a file for each builder (RaidShotsData).
+@export var shot_files: Array[RaidShotsData] = []
 ## A step in which nobody walks lasts this long (seconds).
 @export var tick_seconds: float = 0.6
+## One beat of a site's sign: how long (seconds), and by how much of its size.
+@export var beat_seconds: float = 0.15
+@export var beat_by: float = 0.22
+## Where the column's way changed: the wrong part is wiped in so many seconds, then the right one written.
+@export var route_wipe: float = 0.12
+@export var route_write: float = 0.28
 ## In how many seconds the city steps back for a cue, and comes back.
 @export var hush_in: float = 0.2
 @export var hush_out: float = 0.6
 ## Seconds from the first unit a combo reaches to its name, from the name to the pencil's loop, from any later unit to its own loop, and how long the
 ## last loop is up at least.
 @export var name_after: float = 0.3
+## A unit has come to rest so long (seconds) after it is reached, when nobody knows better: thrown, on its feet again, still.
+@export var settle_seconds: float = 0.38
 @export var loop_after: float = 0.25
 @export var loop_next: float = 0.1
 @export var loop_stay: float = 0.6

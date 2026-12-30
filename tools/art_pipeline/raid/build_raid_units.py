@@ -5,7 +5,7 @@ ivory plate over dark metal, leaf-green lights, a pink aerial tip.
 
 The rule of the set: every machine wears its map symbol as a red light built into its armour, where the camera sees it: SCOUT a
 triangle on its back, TROOPER an upturned trapezoid on chest, back and shoulders, BIKE its two wheels, TRUCK a square on its roof,
-COMMANDER a star. 1 = the height of a TROOPER (RaidBoardLookData.body_high). Parts and joints: RaidBoardPoses.
+COMMANDER a star. 1 = the height of a TROOPER (RaidBoardLookData.body_high). Parts and joints: RaidBoardRig.
 """
 import math
 import os
@@ -64,11 +64,16 @@ def trooper():
     m.part("arm", (0, .74, .05))
     for s, hand in ((-1, (-.13, .60, .21)), (1, (.215, .635, .405))):
         elbow = Vector((s * .335, .60, .03))
+        if s > 0:  # this one lets go of the rifle: RaidBoardActs bends it at the shoulder and the elbow
+            m.part("upper", (s * .30, .81, 0))
         m.add(limb((s * .30, .81, 0), elbow, .055, .05), DARK)
         m.add(plated(Vector((s * .31, .745, .005)), elbow.lerp(Vector((s * .31, .745, .005)), .2), .1, .09, .11), SHELL_2, bevel=.008)
+        if s > 0:
+            m.part("fore", elbow)
         m.add(slab(ngon(8, .045), -.05, .05), IRON, put=at(*elbow, ry=90), bevel=.008)
         m.add(plated(elbow + Vector((0, 0, .01)), elbow.lerp(Vector(hand), .9), .105, .085, .11), SHELL, bevel=.012)
         m.add(box(.085, .085, .085), SHELL_2, put=at(*hand), bevel=.018)
+    m.on = "arm"
     gun = at(.04, .60, .31, rz=7, ry=-32, s=1.18)
     m.add(box(.34, .07, .055), DARK, put=gun, bevel=.01)
     m.add(box(.17, .045, .07), IRON, put=gun @ at(-.02, .05, 0), bevel=.008)
@@ -102,6 +107,7 @@ def spider_leg(m, i, root, knee, foot, w):
     m.add(plated(root.lerp(knee, .3), root.lerp(knee, .85), w * 1.25, w * 1.1, w * 1.2), IRON, bevel=w * .12)
     out = Vector((knee.x - root.x, 0, knee.z - root.z)).normalized()
     turn = math.degrees(math.atan2(out.x, out.z))
+    m.part(f"shin{i}", knee)
     m.add(slab(ngon(8, w * .85), -w * .75, w * .75), IRON, put=at(*knee, ry=turn + 90), bevel=w * .14)
     m.add(plated(knee + Vector((0, w * .35, 0)) + out * w * .3, knee.lerp(foot, .72) + out * w * .2, w * 1.7, w * 1.3, w * 1.5), SHELL, bevel=w * .2)
     m.add(limb(knee.lerp(foot, .6), foot, w * .5, w * .3), DARK)
@@ -115,20 +121,25 @@ def scout():
     m.part("body", (0, .27, 0))
     # a hull of flat facets, blunt behind, a beak in front
     r = lambda w, h, y, z: [(-w * .5, y, z), (-w * .3, y + h * .5, z), (w * .3, y + h * .5, z), (w * .5, y, z), (w * .3, y - h * .5, z), (-w * .3, y - h * .5, z)]
-    m.add(loft([r(.22, .12, .29, -.36), r(.36, .20, .30, -.24), r(.40, .22, .29, .02), r(.30, .16, .265, .26), r(.17, .08, .235, .38)]), SHELL, bevel=.012)
+    m.add(loft([r(.22, .12, .29, -.36), r(.36, .20, .30, -.24), r(.40, .22, .29, .02), r(.355, .195, .28, .125)]), SHELL, bevel=.012)
     m.add(box(.20, .06, .5), DARK, put=at(0, .195, 0), bevel=.01)
     m.panel([(0, .165), (.15, -.115), (-.15, -.115)], at(0, .4065, -.10, rx=-90) @ at(rz=180), rim=.012)
-    m.add(box(.17, .03, .03), GREEN, LAMP, put=at(0, .235, .375))
     m.add(box(.12, .03, .03), GREEN, LAMP, put=at(0, .30, -.355))
     for s in (-1, 1):
-        m.add(limb((s * .06, .19, .32), (s * .09, .10, .43), .02, .016), DARK)
-        m.add(limb((s * .09, .10, .43), (s * .04, .06, .50), .016, .008), IRON)
         m.add(box(.02, .035, .14), DARK, put=at(s * .195, .29, -.12), bevel=.004)
     for s in (-1, 1):  # plates bolted on, and the seams between them
-        m.add(box(.13, .018, .17, .85), SHELL_2, put=at(s * .125, .378, .13, rz=-s * 14, rx=8), bevel=.008)
+        m.add(box(.13, .018, .11, .85), SHELL_2, put=at(s * .125, .386, .065, rz=-s * 14, rx=5), bevel=.008)
         m.add(box(.10, .016, .12, .85), SHELL_2, put=at(s * .12, .372, -.27, rz=-s * 16, rx=-10), bevel=.008)
         m.add(box(.012, .02, .34), DARK, put=at(s * .165, .352, -.05, rz=-s * 40), bevel=.003)
     m.add(box(.26, .014, .014), DARK, put=at(0, .392, .055), bevel=.003)
+    m.add(limb((0, .27, .10), (0, .265, .20), .085, .075, 8), DARK)
+    m.part("head", (0, .275, .15))
+    m.add(loft([r(.30, .165, .275, .165), r(.32, .175, .27, .21), r(.27, .15, .255, .33), r(.17, .085, .235, .43)]), SHELL, bevel=.012)
+    m.add(box(.17, .034, .034), GREEN, LAMP, put=at(0, .238, .425))
+    for s in (-1, 1):
+        m.add(limb((s * .06, .19, .36), (s * .09, .10, .47), .02, .016), DARK)
+        m.add(limb((s * .09, .10, .47), (s * .04, .06, .54), .016, .008), IRON)
+        m.add(box(.085, .018, .13, .85), SHELL_2, put=at(s * .085, .345, .255, rz=-s * 14, rx=9), bevel=.008)
     aerial(m, (-.10, .38, -.27), (-.14, .60, -.33))
     return m
 

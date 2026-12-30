@@ -108,6 +108,16 @@ func test_a_sprung_trap_becomes_a_thing_in_the_city() -> void:
 	view.show_frame(i)
 	view.settle()
 	assert_eq((view.marks.get_node("ComboName") as RaidSticker).text, "FLASHOVER", "a combo's name is a sticker")
+	var fx := view.stage.effects
+	assert_eq(fx._stains.size(), 1, "the skin of the foam it burnt stays on the street")
+	var out := i
+	while not (view.model.frames[out]["fires"] as Array).is_empty():
+		out += 1
+		view.show_frame(out)
+	view.settle()
+	assert_eq(fx._stains.size(), 2, "and so does its soot")
+	view.show_frame(i - 1, true)
+	assert_eq(fx._stains.size(), 0, "but not before it was there")
 
 
 func test_a_hit_plays_when_something_strikes_and_leaves_the_same_end() -> void:
@@ -142,34 +152,28 @@ func test_reduced_motion_has_no_hits() -> void:
 	Settings.reduce_motion = was
 
 
-func test_the_camera_goes_in_for_the_first_trap_of_a_turn_and_for_combos_only() -> void:
-	assert_true(RaidBoardView.wants_close_look({"round": 1, "combos": []}, 0), "the first of a new turn")
-	assert_false(RaidBoardView.wants_close_look({"round": 1, "combos": []}, 1), "the next one of that turn")
-	assert_true(RaidBoardView.wants_close_look({"round": 1, "combos": [{}]}, 1), "a combo always")
-
-
 func test_the_other_traps_leave_their_objects_and_a_rammed_wall_goes() -> void:
 	for q: Array in [["dark", "dark", 1], ["orders", "jams", 2]]:  # a sign; a sign and its traffic
 		var view := _open(q[0])
 		var i := _frame_with(view.model, func(f: Dictionary) -> bool: return not (f[q[1]] as Array).is_empty())
 		view.show_frame(i - 1, true)
-		var had := view.stage.props.get_child_count()
+		var had := view.stage.props.get_child_count() + view.stage.props.jam.get_child_count()
 		view.show_frame(i)
 		view.settle()
-		assert_eq(view.stage.props.get_child_count() - had, q[2], q[1])
+		assert_eq(view.stage.props.get_child_count() + view.stage.props.jam.get_child_count() - had, q[2], q[1])
 	var view := _open("wall")
 	var gone := -1
 	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return (f["units"] as Array).any(func(u: Dictionary) -> bool: return int(u["smash"]) >= 0))
 	for u: Dictionary in view.model.frames[i]["units"]:
 		gone = maxi(gone, int(u["smash"]))
 	view.show_frame(i, true)
-	assert_not_null(view.stage.props.get_node_or_null("Wall%d" % gone))
+	assert_not_null(view.stage.props.walls.get_node_or_null("Wall%d" % gone))
 	i = _frame_with(view.model, func(f: Dictionary) -> bool: return not (f["roadblocks"] as Array).has(float(gone)))
 	view.show_frame(i)
 	view.settle()  # the camera is there
 	view.stage.props.advance(view.look.ram_charge + 0.1, 0.0)
 	await get_tree().process_frame
-	assert_null(view.stage.props.get_node_or_null("Wall%d" % gone), "rammed open")
+	assert_null(view.stage.props.walls.get_node_or_null("Wall%d" % gone), "rammed open")
 
 
 func test_a_model_wears_the_symbol_of_the_map() -> void:
@@ -188,14 +192,19 @@ func test_a_model_wears_the_symbol_of_the_map() -> void:
 func test_a_model_walks_by_the_way_it_covers_and_every_part_has_a_pose() -> void:
 	var rest := RaidBoardPoses.rest()
 	var walking := rest.merged({"gait": 1.0, "go": 1.0}, true)
-	var caught := rest.merged({"held": 1.0, "hit": 1.0, "ram": 1.0, "t": 0.3}, true)
+	var caught := rest.merged({"hit": 1.0, "ram": 1.0, "t": 0.3}, true)
 	for kind: String in RaidBoardFigures.MODELS:
 		var model: Node3D = (RaidBoardFigures.MODELS[kind] as PackedScene).instantiate()
 		var moved := 0
+		var built := {}
 		for part: Node3D in model.get_children():
-			for s: Dictionary in [rest, walking, caught]:
-				assert_true(RaidBoardPoses.part(kind, part.name, s).is_finite(), "%s %s" % [kind, part.name])
-			moved += int(not RaidBoardPoses.part(kind, part.name, walking).is_equal_approx(RaidBoardPoses.part(kind, part.name, rest)))
+			built[part.name] = part.position
+		var stands := RaidBoardRig.solve(kind, built, rest, {})
+		var walks := RaidBoardRig.solve(kind, built, walking, {})
+		for part: Node3D in model.get_children():
+			for at: Dictionary in [stands, walks, RaidBoardRig.solve(kind, built, caught, {})]:
+				assert_true((at[part.name] as Transform3D).is_finite(), "%s %s" % [kind, part.name])
+			moved += int(not (walks[part.name] as Transform3D).is_equal_approx(stands[part.name]))
 		assert_gt(moved, 1, "%s moves its parts as it walks" % kind)
 		assert_false(RaidBoardPoses.root(kind, caught).is_equal_approx(RaidBoardPoses.root(kind, rest)), "%s takes the blow" % kind)
 		model.free()
@@ -232,7 +241,7 @@ func test_a_container_stays_in_its_street_and_a_rammed_wall_does_not_cost_the_tr
 	for u: Dictionary in trucks:
 		assert_false(fs[rammed]["units"][int(u["id"])]["out"], "it drives on")
 	view.show_frame(fs.size() - 1, true)
-	assert_eq(view.stage.props._boxes.size(), (fs.back()["containers"] as Array).size())
+	assert_eq(view.stage.props.boxes.down.size(), (fs.back()["containers"] as Array).size())
 
 
 func test_what_the_player_needs_stays_on_the_map_while_nothing_plays() -> void:
@@ -263,13 +272,13 @@ func test_the_pencil_goes_round_a_model() -> void:
 	var across := func() -> Array[PackedVector2Array]:
 		var at := view.stage.pixel(on)
 		return [PackedVector2Array([at - Vector2(900, 0), at + Vector2(900, 0)])]
-	assert_eq(view.marks._round_models(across.call()).size(), 1, "from afar the line is whole")
+	assert_eq(view.marks.route.round_models(across.call()).size(), 1, "from afar the line is whole")
 	for i in RaidBoardView.LOOK.look_steps.size():  # the models stand in the street: at the last step
 		assert_eq(view.stage.near(), 0.0, "until then the map keeps its symbols")
 		view.look_closer(view.stage.pixel(on), true)
 		view._process(RaidBoardView.LOOK.zoom_seconds)
 	assert_eq(view.stage.near(), 1.0)
-	assert_gt(view.marks._round_models(across.call()).size(), 1, "it breaks where a model stands")
+	assert_gt(view.marks.route.round_models(across.call()).size(), 1, "it breaks where a model stands")
 
 
 func test_a_held_trap_shows_where_it_may_not_go() -> void:
@@ -409,7 +418,7 @@ func test_lasting_works_stand_in_the_city() -> void:
 		assert_false((w[kind] as Array).is_empty(), kind)
 	var e := int(w["steel"][0][0])
 	assert_true(view.stage.works.is_gate(e))
-	assert_null(view.stage.props.get_node_or_null("Wall%d" % e), "a gate is no roadblock")
+	assert_null(view.stage.props.walls.get_node_or_null("Wall%d" % e), "a gate is no roadblock")
 	watch_signals(view)
 	_click(view, view.model.middle(e)[0])
 	assert_signal_emitted_with_parameters(view, "played", [{"do": "gate", "street": e}])
@@ -610,7 +619,7 @@ func test_a_close_look_shows_the_trap_with_whom_it_meets_and_the_combo_clear_of_
 				continue
 			view.show_frame(i - 1, true)
 			view.show_frame(i)
-			var area := view._event_area(view.model.corners[n], n)
+			var area := view.event.area(view._frame, view.model.corners[n], n)
 			var who := (f["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0)
 			var near := who.any(func(u: Dictionary) -> bool: return view.model.corners[int(u["corner"])].distance_to(view.model.corners[n]) < NEAR_TRAP)
 			if who.is_empty():
@@ -668,10 +677,10 @@ func test_a_ram_is_seen_close() -> void:
 	assert_eq(view._goal, 1.0, "the camera goes there")
 	view.settle()
 	var debris := view.stage.props.debris
-	assert_true(view.stage.props._walls.has(37), "it stands while the truck runs up")
+	assert_true(view.stage.props.walls.standing.has(37), "it stands while the truck runs up")
 	for i in 60:
 		view.stage.props.advance(0.05, 1.0)
-	assert_false(view.stage.props._walls.has(37), "it is broken")
+	assert_false(view.stage.props.walls.standing.has(37), "it is broken")
 	var from := view.stage.props.at_street(37)
 	assert_gt(debris._stones.size(), 0)
 	for q: Dictionary in debris._stones:
@@ -726,7 +735,7 @@ func _run_on(view: RaidBoardView, seconds: float, ok: Callable = Callable()) -> 
 func _held_by(view: RaidBoardView, id: int) -> String:
 	for u: Dictionary in view.marks.frame()["units"]:
 		if int(u["id"]) == id:
-			return String(view.marks._held(u)["by"])
+			return String(view.marks.held(u)["by"])
 	return ""
 
 
@@ -766,7 +775,7 @@ func test_a_combo_is_played_in_the_order_of_what_happens() -> void:
 	assert_eq(_held_by(view, 0), "FOAM", "nothing has reached it yet")
 	_run_on(view, 3.0, func() -> bool: return _held_by(view, 0) == "FIRE")
 	assert_false((view.marks.get_node("ComboName") as RaidSticker).visible, "first the blow, then its name")
-	assert_almost_eq(_run_on(view, 1.0, func() -> bool: return (view.marks.get_node("ComboName") as RaidSticker).visible), view.look.name_after, 0.05)
+	assert_almost_eq(_run_on(view, 1.0, func() -> bool: return (view.marks.get_node("ComboName") as RaidSticker).visible), view.stage.figures.settles(view.look.settle_seconds) + view.look.name_after, 0.05, "once it has come to rest")
 	assert_eq(view.marks._edges.size(), 0, "then the loop")
 	assert_almost_eq(_run_on(view, 1.0, func() -> bool: return view.marks._edges.size() > 0), view.look.loop_after, 0.05)
 	assert_signal_not_emitted(view, "played_out")

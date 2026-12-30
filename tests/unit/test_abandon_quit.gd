@@ -86,6 +86,18 @@ func test_abandon_adds_the_death_heat_and_keeps_only_the_banked_loot() -> void:
 	assert_false(s.campaign.armory.has(&"turret"), "an unbanked asset is lost")
 
 
+func test_a_run_is_kept_in_the_persons_short_record() -> void:
+	var s := _looted()
+	s.run.combats_won = 3
+	s.run.elites_defeated = 1
+	s.abandon()
+	var op := OperativeState.from_dict(s.campaign.get_operative(&"op_1").to_dict())
+	assert_eq([op.fights_won, op.elites_beaten], [3, 1], "a lost person's last run counts too, and is saved")
+	var last := CampaignState.from_dict(s.campaign.to_dict()).last_run
+	assert_eq([String(last["operative"]), bool(last["survived"]), int(last["cycles"]), int(last["heat"])], ["op_1", false, s.run.cycles, s.run.heat_gained], "the last run, with the Heat of the death")
+	assert_gte(s.run.heat_gained, _cfg.death_heat_base)
+
+
 func test_abandon_mid_fight_ends_the_fight_with_the_run() -> void:
 	var s := _start()
 	s.enter_node(s.available_nodes()[0])

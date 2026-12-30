@@ -4,12 +4,17 @@ extends RefCounted
 ## all played out. The lists are look data (`RaidBoardLookData.shots`); every cue hangs on a fact, not on a clock: the view tells which facts
 ## came true, or in how many seconds they will, and asks what is due. No node and no camera in here.
 
-## The frame was asked for; the camera is there; the trap goes off; it reaches the first unit it catches; the last one; its name is down again; nobody walks any more.
-const FACTS: Array[String] = ["called", "there", "sprung", "contact", "last", "read", "walked"]
-## Move the camera; let the trap go off; the city steps back; the camera leaves; the frame has played out.
-const DOES: Array[String] = ["look", "spring", "hush", "leave", "out"]
-## The event as the board frames it by itself; whom it caught first; the trap; the two of them; all it caught.
-const LOOKS: Array[String] = ["event", "held", "trap", "both", "all"]
+## The frame was asked for; the camera is there; the trap goes off; it reaches the first unit it catches; the last one; the first one has come to
+## rest (thrown, boxed, stuck); the first one has turned round; the container is down; its name is down again; nobody walks any more.
+const FACTS: Array[String] = ["called", "there", "sprung", "contact", "last", "settled", "turned", "landed", "read", "walked"]
+## Move the camera; let the trap go off; the name comes down; the city steps back; the camera leaves; the frame has played out;
+## a part of the board does something (RaidBoardPart.cue).
+const DOES: Array[String] = ["look", "spring", "name", "hush", "leave", "out", "part"]
+## The event as the board frames it by itself; whom it caught first; the trap; the two of them; all it caught; where it happens; what did it (the
+## trap that went off, else that place); the nearest one on its way to the trap, when it is not far. Several, joined with "+", are seen together.
+const LOOKS: Array[String] = ["event", "held", "trap", "both", "all", "place", "cause", "near"]
+## A name never comes before what it names has come to rest.
+const NAMED_AFTER: Array[String] = ["settled", "last", "turned", "landed", "walked"]
 const EASES: Array[String] = ["both", "in", "out", "line"]
 const EASE_POWER := 2.0
 
@@ -95,12 +100,19 @@ static func faults(lists: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	for key: StringName in lists:
 		var ends := 0
+		var names := 0
 		for q: Dictionary in lists[key]:
 			if not q.get("on", "") in FACTS or not q.get("do", "") in DOES:
 				out.append("%s: a cue hangs on one of %s and does one of %s" % [key, FACTS, DOES])
-			if not q.get("look", "event") in LOOKS or not q.get("ease", "both") in EASES or not q.get("until", "last") in FACTS:
+			if not Array(String(q.get("look", "event")).split("+")).all(func(l: String) -> bool: return l in LOOKS) or not q.get("ease", "both") in EASES or not q.get("until", "last") in FACTS:
 				out.append("%s: no such look, ease or fact" % key)
 			ends += int(q.get("do", "") == "out")
+			if q.get("do", "") == "name":
+				names += 1
+				if not q.get("on", "") in NAMED_AFTER:
+					out.append("%s: the name comes after the movement: on one of %s" % [key, NAMED_AFTER])
 		if ends != 1:
 			out.append("%s: it plays out once" % key)
+		if names > 1:
+			out.append("%s: one name" % key)
 	return out

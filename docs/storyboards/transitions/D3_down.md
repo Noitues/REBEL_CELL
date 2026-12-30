@@ -1,12 +1,12 @@
 # D3 DOWN: a fight is lost, and somebody with it
-Drawn: `D3_down.jpg`. Length 3.9 s, plus the player's own wait.
+Drawn: `D3_down.jpg`. Length 3.6 s as built, plus the player's own wait. Text of 2026-12-30, evening: one ring, crossed photo (the drawing still shows two wheels and an empty photo).
 
 ## 1. Idea
-The moment belongs to the person, not to the score. The photo comes out of the dead wheel, and in front of the place that did it the face falls into 0s and 1s. At the end: *HEX is gone, the place is still theirs.*
+The moment belongs to the person, not to the score. The photo comes out of the dead ring, and in front of the place that did it the face goes dim and is crossed out. At the end: *HEX is gone, the place is still theirs.*
 
 ## 2. From and to
-- **From:** fight, HP 0, the replay has landed the last hit. Our wheel left, theirs right.
-- **To:** the street, camera pose DECISION on the room of the fight, all its lights out. In the middle an empty photo: name, DOWN, no face. Above it the Heat line. One verb: TO THE CITY. The eye rests on the hole.
+- **From:** fight, HP 0, the replay has landed the last hit. One ring in the middle, on the room's door (`fight_start_won_lost.md`, Lost).
+- **To:** the street, camera pose DECISION on the room of the fight, all its lights out. In the middle the photo as the city has it: dim, a red cross, the name by hand, DOWN. Above it the city's Heat line, on the city's place. One verb: TO THE CITY. The eye rests on the cross.
 - **Carries across:** the photo. It does not move by a pixel while fight becomes street.
 
 ## 3. Today
@@ -19,18 +19,18 @@ Films: `--demo-combat --demo-end=lose`, `--demo-end=died` (6 fps).
 ## 4. Shots
 | # | Time | What happens | Camera | Eye | Light | Effects | Marks | Quiet |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 0.0-0.5 | Last hit; our wheel stops dead, colour drains out of it from the top | still, one knock 6 px | our hub | our half to 40 %, theirs stays | drain (exists) | HP 0 | hand, their wheel |
-| 2 | 0.5-1.1 | The photo comes up out of the hub to the middle, 0.3 s. DOWN slaps on under the name at 0.85 | still | hub, photo, word | photo is the lightest thing | none | DOWN, red | everything |
+| 1 | 0.0-0.5 | Last hit; what is still ours drains from the top and is theirs; the ring stands. This is the fight's L1 | still, one knock 6 px | the ring's hub | room goes dark, to a third of its rest | drain (exists) | HP 0 | hand |
+| 2 | 0.5-1.1 | The photo comes up out of the ring's hub, 0.3 s: it is in the middle already and only grows. DOWN slaps on under the name at 0.85 | still | hub, photo, word | photo is the lightest thing | none | DOWN, red | everything |
 | - | wait | The player reads the last turn. Verb: CONTINUE, small, paper colour | still | photo | | | | all |
-| 3 | 1.1-1.5 | Press. Wheels and cards fall as bits and are gone; the street stands behind. Photo and word stay | cut hidden by the bits; DECISION | photo, unmoved | room's power goes in 2 frames; street 45 % | bits, downwards | | traffic |
-| 4 | 1.5-2.5 | The face breaks: white edge 0.08 s, then from the top it runs out of the frame as bits in its own colours | drift under 2 % | down with the bits | bits brightest, die on the road | bits (exist) | word stays | street |
-| 5 | 2.5-3.3 | The last bits go out on the wet road. The corp's name on the street comes back on, and its reflection on the wet road | still | hole in the photo, then sign | darkest frame of the game | none | none | all |
+| 3 | 1.1-1.5 | Press. Ring, collar and hand fall as bits; behind them the same place goes on: out of this room's window the street. Photo and word stay | the room's way out, no cut; to DECISION | photo, unmoved | room's power goes in 2 frames; street 45 % | bits, downwards | | traffic |
+| 4 | 1.5-2.1 | The face goes dim; one red stroke, then the other | drift under 2 % | the cross | the red is the brightest | none | word stays | street |
+| 5 | 2.5-3.3 | The lamps go out. The corp's name on the street comes back on, and its reflection on the wet road | still | cross, then sign | darkest frame of the game | none | none | all |
 | 6 | 3.3-3.9 | Heat line comes in with what this added; verb slaps on at 3.7 | still | line, verb | | none | Heat, verb | photo |
 
-Rhythm: blow, breath, word, (you), fall, dark, number.
-Between word and bits, and between bits and Heat, at least 0.15 s nothing starts.
+Rhythm: blow, breath, word, (you), fall, two strokes, dark, number.
+Between word and strokes, and between strokes and Heat, at least 0.15 s nothing starts.
 
-**Not in a fight** (caught by the front, an event, giving up): starts at shot 3, no wait. The room's page falls as bits instead of the wheels. 2.8 s.
+**Not in a fight** (caught by the front, an event, giving up): starts at shot 3, no wait. The room's page falls as bits instead of the ring. 2.5 s as built.
 
 ## 5. Repeats and skips
 About 3 to 5 times a campaign, never routine: no shorter version. A press in 1 or 2 shows the word at once; a press in 3 to 6 shows the end state and does nothing else. The next press goes. Reduce motion and headless: end state, no bits, no knock. Cycles and Schematics: on hover over the photo.
@@ -39,14 +39,13 @@ A panel (pause, HQ, crew) opened meanwhile: end state at once, then the panel. S
 ## 6. Build list
 - **MUST 1 (camera):** the street view of this run stands ready behind the fight and is not thrown away. Same view, same pose as the start of E1.
 - **MUST 2 (acting):** photo out of the hub; it becomes the carry `person` of the shared layer.
-- **MUST 3 (effects):** face to bits: `RaidBoardBits` and `BinaryBits` exist; new is the eaten edge of the print.
+- **MUST 3 (acting):** the cross, drawn in front of us: `CityHandPhoto.written`.
 - **MUST 4 (light):** power of one room off, street to 45 %, sign back on. The street's power cut on hover exists.
 - **MUST 5 (UI):** end state without the report page; Heat line in the city view's place and size.
-- NICE: the enemy's wheel turns one more tick in shot 1.
 - Reused: drain, sticker slap, `combat_enter` backwards.
 
 ## 7. Settled (2026-12-30)
-1. The word is DOWN, in red, on a photo without a face.
+1. The word is DOWN, in red, on a photo crossed out in red.
 2. The wait after the last hit stays.
 
 ## 8. Checks

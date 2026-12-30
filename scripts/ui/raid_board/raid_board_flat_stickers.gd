@@ -11,6 +11,8 @@ const HIGH := 1.7
 const ORDER := 4
 
 var look: RaidBoardLookData
+## Corner -> {key, draw: Callable(on, at, r)}: the sticker there is not whole, and drawn like this.
+var own: Dictionary = {}
 var _prints: Dictionary = {}  # kind and whether it rests -> SubViewport
 var _lie: Dictionary = {}  # corner -> {node, mat, key}
 var _glints: Dictionary = {}  # corner -> seconds it still glints
@@ -37,12 +39,12 @@ func lay(traps: Array, corners: PackedVector2Array, stands: Array, near: float) 
 	for t: Dictionary in traps:
 		var n := int(t["corner"])
 		there[n] = true
-		var key := "%s%d" % [t["kind"], int(int(t["cool"]) > 0)]
+		var key := "%s%d%s" % [t["kind"], int(int(t["cool"]) > 0), (own.get(n, {}) as Dictionary).get("key", "")]
 		if _lie.has(n) and _lie[n]["key"] == key:
 			continue
 		if _lie.has(n):
 			(_lie[n]["node"] as Node).queue_free()
-		_lie[n] = _put(t["kind"], int(t["cool"]) > 0, key, corners[n])
+		_lie[n] = _put(t["kind"], int(t["cool"]) > 0, key, corners[n], (own.get(n, {}) as Dictionary).get("draw", Callable()))
 	for n: int in _lie:
 		var trodden := stands.any(func(p: Vector2) -> bool: return p.distance_to(corners[n]) < look.flat_sticker * 2.0)
 		var light := look.flat_light if trodden else 1.0
@@ -68,7 +70,7 @@ func _process(delta: float) -> void:
 			_glints.erase(n)
 
 
-func _put(kind: String, rests: bool, key: String, at: Vector2) -> Dictionary:
+func _put(kind: String, rests: bool, key: String, at: Vector2, drawn: Callable) -> Dictionary:
 	var node := MeshInstance3D.new()
 	var card := PlaneMesh.new()
 	card.size = Vector2.ONE * look.flat_sticker / FILLS * look.metre
@@ -76,7 +78,7 @@ func _put(kind: String, rests: bool, key: String, at: Vector2) -> Dictionary:
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_texture = _print(kind, rests, key).get_texture()
+	mat.albedo_texture = _print(kind, rests, key, drawn).get_texture()
 	mat.no_depth_test = true
 	mat.render_priority = ORDER
 	node.material_override = mat
@@ -88,7 +90,7 @@ func _put(kind: String, rests: bool, key: String, at: Vector2) -> Dictionary:
 
 
 ## The print of a sticker, made once.
-func _print(kind: String, rests: bool, key: String) -> SubViewport:
+func _print(kind: String, rests: bool, key: String, drawn: Callable) -> SubViewport:
 	if _prints.has(key):
 		return _prints[key]
 	var out := SubViewport.new()
@@ -99,6 +101,9 @@ func _print(kind: String, rests: bool, key: String) -> SubViewport:
 	var ink := Control.new()
 	ink.size = Vector2.ONE * PRINT_PX
 	ink.draw.connect(func() -> void:
+		if drawn.is_valid():
+			drawn.call(ink, Vector2.ONE * PRINT_PX * 0.5, PRINT_PX * FILLS)
+			return
 		RaidBoardGlyphs.trap_sticker(ink, kind, Vector2.ONE * PRINT_PX * 0.5, PRINT_PX * FILLS, Palette.DISABLED if rests else look.trap_color(kind)))
 	out.add_child(ink)
 	add_child(out)

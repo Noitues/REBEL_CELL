@@ -111,6 +111,7 @@ func _init(p_look: RaidBoardLookData) -> void:
 	figures = RaidBoardFigures.new(look)
 	bits = RaidBoardBits.new(look)
 	figures.bits = bits
+	figures.pulled.connect(effects.tug)  # JOIN (acts): the foam stretches as one pulls at it
 	_view.add_child(figures)
 	_view.add_child(bits)
 	_all(&"far_light", look.far_light)
@@ -165,6 +166,21 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2) -> void:
 	stickers.clear()
 	unhush()
 	set_light({})
+
+
+## Something of a part stands in the city from now on.
+func add_to_city(node: Node3D) -> void:
+	_view.add_child(node)
+
+
+## Material `m` of a part is lit as the city is: the light, the dark, the camera's distance come to it with everyone else's.
+func add_material(key: StringName, m: ShaderMaterial) -> void:
+	_mats[String(key)] = m
+
+
+## The city is not drawn anew while something stands over the whole board (`on`).
+func freeze(on: bool) -> void:
+	_view.render_target_update_mode = SubViewport.UPDATE_DISABLED if on else SubViewport.UPDATE_WHEN_VISIBLE
 
 
 ## The torches of the units in a blackout: world x, z and the way they shine, each.
