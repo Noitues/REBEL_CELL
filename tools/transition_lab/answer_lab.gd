@@ -4,6 +4,7 @@ extends Control
 ##   bash tools/cloud/render.sh <out.avi> 12 res://tools/transition_lab/answer_lab.tscn -- --run=won
 ## `--stills=<seconds,...> --out=<dir>`: those seconds after the camera left the street as PNGs instead of the film. `--press=<seconds>`:
 ## then a place is pressed; as by hand, that ends all and acts.
+## `--from=<metres>`: where in the street the camera stands first, past the site.
 
 ## Still at the end, for the eye of who watches the film.
 const TAIL := 1.6
@@ -29,7 +30,7 @@ func _ready() -> void:
 		view.world().prepare_street(case.site, STREET_SEED)
 		while not view.world().has_street(case.site):
 			await get_tree().process_frame
-		view.come_from(view.world().street_pose(view.world().numbers.first_stand))
+		view.come_from(view.world().street_pose(float(args.get("from", view.world().numbers.first_stand))))
 		view.show_at(0.0)
 		await get_tree().process_frame
 	for n in view.told.news:

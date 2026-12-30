@@ -1,5 +1,5 @@
 # G2: A STICKER FOR /root, 0.35 + 0.5 + 0.35 s
-**The look changed after this board** (designer, 2026-12-30: `briefs/notebook.md`, `plates/notebook_root_wheel.jpg`); section 3b says what that means here. The beats stand. The sheet still shows the first page. The moves are built (section 9) and play on panels' page as it is today; its notebook page slips in under them.
+**The look changed after this board** (designer, 2026-12-30: `briefs/notebook.md`, `plates/notebook_root_wheel.jpg`); section 3b says what that means here. The beats stand. The sheet still shows the first page. The moves are built (section 9) and play on panels' notebook page: the wheel on the inside of the cover, the offers as notes on the right page, one below the other. A sticker in the hand is a scrap of torn paper; on the wheel it is a whole painted wedge.
 Sheet: `G2_root_sticker.jpg`. The page belongs to "panels" (HQ, leaf OURS). Here: the moment, the way there, the slap, the way back. An upgrade won in a run goes the same way.
 
 ## 1. Idea

@@ -34,6 +34,8 @@ extends Resource
 @export var fall := 0.16
 @export var fall_far := 460.0
 @export var stand := 0.12
+## The place where an upgrade lies from now on lights up this large.
+@export var slot := 54.0
 
 @export_group("Back")
 @export var home := 0.35

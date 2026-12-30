@@ -29,7 +29,7 @@ func _draw() -> void:
 	for spot: Array in state.get("waits", []):  # [site, px beside it]
 		_waits(stage.pixel(stage.at(int(spot[0]))) + (spot[1] as Vector2), (float(spot[2]) if spot.size() > 2 else 1.0) * (HOT if hot and int(spot[0]) == CityViewModel.HOME else 1.0))
 	if hot:
-		CityViewSigns.words(self, tr("CHOOSE"), stage.pixel(stage.at(CityViewModel.HOME)) + CHOOSE_AT, 22, Palette.CELL_ACID)  # TR
+		CityViewSigns.words(self, "CHOOSE", stage.pixel(stage.at(CityViewModel.HOME)) + CHOOSE_AT, 22, Palette.CELL_ACID)
 	if state.has("level_at"):
 		var l: Array = state["level_at"]
 		var at := stage.pixel(stage.at(int(l[0]))) + (l[1] as Vector2)

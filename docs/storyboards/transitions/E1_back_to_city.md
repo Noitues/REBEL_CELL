@@ -37,6 +37,7 @@ About 24 times a campaign: always 2.35 s. A press ends all that moves **and coun
 - DONE 1. One rise from the street's picture to the end pose, in `World`: PICKED on the site after a win, REST after a loss (`AnswerView.come_from`). 2.2 s, agreed with world.
 - WITH RUNEND: the first pose is the one their camera stands at as the verb is pressed (`world.shown()`). The lab starts at World's first stand, 40 m past the site.
 - WITH WORLD: while the street's piece is under the camera (about 0.9 s) its edge against the city's roads is a hard white line.
+- WITH WORLD: at PISTON GARAGE city houses stand in the run's street, one of them without a front. The films of `won` and `lost` start 90 m past the site for that reason (`--from=90`).
 
 **DATA**
 - DONE 3. The city opens with the state **last shown**, not the new one (`group_answer.md`, 2).

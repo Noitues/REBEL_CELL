@@ -32,6 +32,7 @@ var _hand: StickerHand = null
 var _from := Vector2.ZERO
 var _goal := Vector2.ZERO
 var _wedge := -1
+var _wheel_at := Vector2.ZERO
 var _falling: Array[Control] = []
 var _fall_from: Array[float] = []
 var _flash := Control.new()
@@ -226,7 +227,7 @@ func _draw_coin() -> void:
 func _offers() -> Array[PanelOffer]:
 	var out: Array[PanelOffer] = []
 	if _page() != null:
-		for c in _page().first.get_children():
+		for c in _page().rest.get_children():
 			if c is PanelOffer and not c.is_queued_for_deletion():
 				out.append(c)
 	return out
@@ -244,14 +245,16 @@ func _picked(of: StringName, at: Variant, id: String) -> void:
 	_clear_slap()
 	for o in _offers():
 		if of == &"root" or o.visible == false:
-			var c := PanelOffer.new(o.thing)
+			var c := PanelOffer.new(o.thing, o.n)
 			c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			c.position = o.position
-			c.modulate.a = HqPage.OFFER_GONE if String(o.thing["sign"]["id"]) == id else HqPage.OFFER_REST
+			c.lifted = of == &"root" and String(o.thing["sign"]["id"]) == id
+			c.modulate.v = 1.0 if c.lifted else HqPage.OFFER_REST
 			add_child(c)
 			UiTheme.apply(c)
 			_falling.append(c)
 			_fall_from.append(c.position.y)
+			o.visible = false
 	if of == &"root":
 		_wedge = int(at)
 		var thing: Dictionary = _hand.thing if is_instance_valid(_hand) else {"sign": {"of": "root", "id": id}}
@@ -269,9 +272,12 @@ func _picked(of: StringName, at: Variant, id: String) -> void:
 		_sticker = StickerHand.new(thing, -1, _from, _was.sticker_r())
 		move_child(_flash, -1)
 		add_child(_sticker)
-		p.first.visible = false
+		_wheel_at = p.wheel.position
+		p.wheel.visible = false
 	else:
-		_slot = Rect2(HqPage.UP_AT + Vector2(0, p.facts.carried.size() * HqPage.UP_STEP), Vector2.ONE * 96.0)
+		var n := p.facts.carried.size()
+		@warning_ignore("integer_division")
+		_slot = Rect2(HqPage.CARRY_AT + Vector2(n % 2 * HqPage.CARRY_STEP.x, 18 + n / 2 * HqPage.CARRY_STEP.y), Vector2.ONE * look.slot)
 	_hand = null
 	apply.call(of, at, id)
 	_begin(&"slam")
@@ -294,7 +300,8 @@ func _clear_slap() -> void:
 	_flash.visible = false
 	if _page() != null:
 		_page().position = Vector2.ZERO
-		_page().first.visible = true
+		if _page().wheel != null:
+			_page().wheel.visible = true
 
 
 func _draw_flash() -> void:
@@ -328,7 +335,7 @@ func _slap(t: float) -> void:
 		return
 	var out := _was.sticker_at(_wedge) - _was.size * 0.5
 	for w: RootWheel in [_now, _was]:
-		w.position = p.position + HqPage.WHEEL_AT + out.normalized() * look.give * force
+		w.position = p.position + _wheel_at + out.normalized() * look.give * force
 		w.rotation = deg_to_rad(look.turn) * force * (1.0 if out.x >= 0.0 else -1.0)
 	var change := clampf(after / look.change, 0.0, 1.0)
 	(_was.material as ShaderMaterial).set_shader_parameter(&"hole", _was.radius * change * 1.1)
