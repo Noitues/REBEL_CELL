@@ -10588,6 +10588,14 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   numbers of the way back (E1), of the front's edge and of the raid's dark beat; no rule and no order changed. Lab only: it plays on the real `CityView` (`AnswerView`).
 - After the designer's "no cut anywhere" the way back has no dark second any more: `CityNewsLookData.night` is gone, E1 is 1.45 s and the lab begins over the site; the street joins it with group "world".
 
+## 2026-12-30 - Pause, HQ and crew open in every mode, over a game that stands still
+- Three tabs hang at the top in the city, on the street and in a fight (the raid follows): PAUSE, HQ (H) and CREW (C). An open one stops the scene tree under a photo of its last frame; it goes on from the same frame and
+  the press that closes counts for nothing else. Shader TIME runs on, unseen, under the photo. A fight key the player has bound to H or C wins over the tab.
+- CREW takes the place of VIEW LOADOUT in the top bar. In a fight the bar's gear and class chip make way for the tabs.
+- New saved state, absent from the save at its default (an old save hashes as before) and read by no rule: `OperativeState.fights_won`, `elites_beaten`; `CampaignState.last_run`. CREW shows them.
+- The pages read one page of facts (`PanelFacts`). Today's rules fill what they have; the /root stickers, levels and raid stock come from the lab's fixture until those rules are in the game.
+- A choice that waits is made in the city only; elsewhere the open slot is shown. One sign for it everywhere: two lime chevrons (`ChoiceMark`).
+
 ## 2026-12-30 - How a netrun ends: TAKEN and DOWN on the street (storyboards D3, D4)
 - A won or lost run no longer ends on a page of numbers. Its last picture stands on the street of the run (`RunEndStage`): TAKEN when it
   was won (the house goes dark, then lights up ours, the runner's photo at the door), DOWN when the runner is lost (the photo runs empty).

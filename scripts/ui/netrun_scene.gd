@@ -108,7 +108,11 @@ var scrim: UiScrimPools
 var map_view: NetrunMapView = null
 var playout: RaidPlayoutPanel = null
 var _spoken_events: Dictionary = {}
-var _settings_panel: PauseMenu = null
+var _settings_panel: PauseMenu:
+	get:
+		return panels.pause_menu if panels != null else null
+## The panels always within reach (PAUSE, HQ, CREW).
+var panels: PanelLayer = null
 ## The route's node buttons (their key hints follow the device).
 var _route_buttons: Array[Button] = []
 ## W3-ROUTE (C7): the node a click on the map selected (&"" = none), whether the press now
@@ -165,6 +169,10 @@ func _ready() -> void:
 	# Capture variants (ANIM-6): --demo-set / --demo-speed tune a copy of the motion table.
 	MotionDemo.apply_args()
 	_build_ui()
+	panels = PanelLayer.mount(self, func() -> StringName: return &"fight" if combat_scene != null else &"street")
+	hud.make_way(PanelLayer.LOOK.tabs_at, panels.tabs)
+	panels.pause_at = func() -> Vector2:
+		return Vector2((size.x - PauseMenu.MENU_SIZE.x) / 2.0, SubtitleStrip.top_below(PAUSE_TOP))  # under the subtitle band (H22: the top bar grows with its words)
 	var args := OS.get_cmdline_user_args()
 	for a in args:
 		# Design review: portrait and slice-icon styles.
@@ -314,7 +322,7 @@ func enter_node(node_id: StringName) -> void:
 		_show_current()
 		return
 	_travelling = true
-	get_tree().create_timer(secs).timeout.connect(_end_travel)
+	get_tree().create_timer(secs, false).timeout.connect(_end_travel)
 
 
 ## ANIM-R2 R2 profiling: enters the first open Router (a fight), else the first open node.
@@ -814,6 +822,8 @@ func item_target(kind: String) -> Vector2:
 		"daemon":
 			if hud.daemon_button.is_visible_in_tree():
 				return hud.daemon_button.get_global_rect().get_center()
+	if hud.crew_tab().has_area():
+		return hud.crew_tab().get_center()
 	return hud.loadout_button.get_global_rect().get_center() if hud.loadout_button.is_visible_in_tree() else hud.get_global_rect().get_center()
 
 
@@ -3116,7 +3126,7 @@ func _on_combat_outcome_landed(report: Array[Dictionary]) -> void:
 
 ## The pause on the final combat state (`combat_end_hold`) before the netrun moves on.
 func _hold_then_show(generation: int = -1) -> void:
-	var timer := get_tree().create_timer(Motion.seconds(&"combat_end_hold"))
+	var timer := get_tree().create_timer(Motion.seconds(&"combat_end_hold"), false)
 	timer.timeout.connect(_leave_after_hold.bind(generation if generation >= 0 else _leave_generation))
 
 
@@ -6046,6 +6056,8 @@ func deck_rect() -> Rect2:
 			var xf := st.get_global_transform()
 			return Rect2(xf * rects[i].position, rects[i].size * xf.get_scale())
 	# B5 (review section f): a bar without CARDS (the Mainframe): the deck is behind VIEW LOADOUT.
+	if hud.crew_tab().has_area():
+		return hud.crew_tab()
 	if hud.loadout_button.is_visible_in_tree():
 		return hud.loadout_button.get_global_rect()
 	return Rect2()
@@ -6057,7 +6069,7 @@ func _add_bar_targets(accepts_deck: Array, accepts_daemons: Array) -> void:
 	if not accepts_deck.is_empty():
 		drops.add_target("deck", accepts_deck, "deck", null, deck_rect)
 	if not accepts_daemons.is_empty():
-		drops.add_target("daemons", accepts_daemons, "daemons", null, DropLayer.rect_of(hud.daemon_button))
+		drops.add_target("daemons", accepts_daemons, "daemons", null, hud.crew_tab if hud.crew_tab().has_area() else DropLayer.rect_of(hud.daemon_button))
 
 
 ## The slots of the small spinner `mini` as targets of `accepts` on `layer`.
@@ -6469,7 +6481,7 @@ func _refresh_status() -> void:
 	elif s != null and not s.run.is_over():
 		stats.pop_back()  # CREW: only the event's bar names it
 	hud.set_stats(stats, captions)
-	hud.loadout_button.visible = s != null and not s.run.is_over()
+	hud.show_loadout(s != null and not s.run.is_over())
 	if s != null and not s.run.is_over():
 		hud.set_daemons(s.run.operative.daemon_ids)
 	_show_theme_chip(s)
@@ -6599,16 +6611,8 @@ func _report(events: Array[Dictionary]) -> void:
 
 
 func open_settings() -> void:
-	if _settings_panel != null:
-		_settings_panel.queue_free()
-		_settings_panel = null
-		return
-	_settings_panel = PauseMenu.new()
-	_settings_panel.position = Vector2((size.x - PauseMenu.MENU_SIZE.x) / 2.0, SubtitleStrip.top_below(PAUSE_TOP))  # under the subtitle band (H22: the top bar grows with its words)
-	_settings_panel.resumed.connect(open_settings)
-	_settings_panel.quit_to_title.connect(func() -> void: open_settings(); RunManager.go_to_title())
-	add_child(_settings_panel)
-	get_tree().paused = false
+	if panels != null:
+		panels.toggle(&"pause")
 
 
 func _input(event: InputEvent) -> void:

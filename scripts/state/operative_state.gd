@@ -20,6 +20,9 @@ var ring_segment_ids: Array[StringName] = []
 var alive: bool = true
 ## Netruns survived with this operative (informational; Rank is the rule value).
 var runs_completed: int = 0
+## The short record the CREW panel shows: fights won and elites beaten on every run, the last one included.
+var fights_won: int = 0
+var elites_beaten: int = 0
 
 
 static func from_class(class_data: ClassData, p_id: StringName, p_name: String = "") -> OperativeState:
@@ -79,7 +82,7 @@ func duplicate_state() -> OperativeState:
 
 
 func to_dict() -> Dictionary:
-	return {
+	var out := {
 		"id": String(id), "name": name, "class_id": String(class_id), "rank": rank,
 		"hp": hp, "max_hp": max_hp,
 		"deck": _strings(deck), "slot_slice_ids": _strings(slot_slice_ids),
@@ -87,6 +90,11 @@ func to_dict() -> Dictionary:
 		"ring_segment_ids": _strings(ring_segment_ids),
 		"alive": alive, "runs_completed": runs_completed,
 	}
+	if fights_won > 0:  # CREW: additive, absent at default
+		out["fights_won"] = fights_won
+	if elites_beaten > 0:
+		out["elites_beaten"] = elites_beaten
+	return out
 
 
 static func from_dict(d: Dictionary) -> OperativeState:
@@ -104,6 +112,8 @@ static func from_dict(d: Dictionary) -> OperativeState:
 	o.ring_segment_ids = _names(d.get("ring_segment_ids", []))
 	o.alive = bool(d.get("alive", true))
 	o.runs_completed = int(d.get("runs_completed", 0))
+	o.fights_won = int(d.get("fights_won", 0))
+	o.elites_beaten = int(d.get("elites_beaten", 0))
 	return o
 
 

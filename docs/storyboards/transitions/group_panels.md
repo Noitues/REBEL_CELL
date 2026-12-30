@@ -21,6 +21,7 @@ What the browser rules add: GUNNER, SAPPER, HACKER, FIXER and what each brings; 
 | **CREW** "who we are" | who is this and what can they do? level, talents, deck, implants. where does everybody stand, who is locked, who is free? |
 
 - **The deck in play is the fighter's page in CREW**, not a fourth panel: the same cards, sorted into to come, in hand, played.
+- **What somebody has done is in CREW too** (ruling: the numbers of a run have no page of their own any more): under the photo runs, fights and elites. CREW has a second leaf, LOST: the photo, the same numbers, where it happened. Cycles and Heat of the last run stand there as well, for one line. LOST is there once somebody is lost, never in a raid.
 - **The raid kit is in HQ**, because places and people make it. The combo page is HQ's second sheet; the raid board's small sheet stays and opens the same one.
 - What comes first, per mode:
 
@@ -37,7 +38,7 @@ What the browser rules add: GUNNER, SAPPER, HACKER, FIXER and what each brings; 
 | Mode | Is the place free? How it was checked |
 |---|---|
 | Fight | Free: start, boss phases 2 and 3, worst clutter, won, lost. The turn plate ends at 815 to 823, "?" begins at 1137. Only the SAVED stamp passes there (1016 to 1128): it moves down to y 56 |
-| Raid | Free in 86 frames of the 8 recorded raids. The evidence bar ends at 920, the hand begins at 1081 |
+| Raid | Free in 118 frames of all 16 recorded raids, with order, evidence, cards and crew standing, planning to report. The evidence bar ends at 920, the hand begins at 1081 |
 | Street, rooms, reward, run end | Taken by the top bar. MENU, VIEW LOADOUT and D go, because these three replace them (278 px); the bar's other parts close up and leave the gap |
 | City | The old bar goes with the new city view. **"city": keep x 926 to 1078, y 0 to 52 free**, e.g. end the Heat line at 915 |
 
@@ -72,7 +73,7 @@ What will not stand by itself today: seven places with `create_timer`, ten scrip
 ## 6. Look
 - No window and no box: the stopped picture is dark, our things lie on it. Photos are people, green discs places, stickers traps and upgrades, pencil the headings. White liner only under the combos, as on the raid board. Nothing of theirs is in it.
 - Stills, on real screens: `panels_pause_*`, `panels_hq_*`, `panels_crew_*.jpg` for `fight`, `street`, `raid`. Made with `tools/panels_lab/panels_mock.tscn`.
-- **Stand-ins in them:** the four portraits (no art for the new classes yet), names of talents and implants, levels, the HQ's hearts, the deck, and PAUSE, which is today's menu.
+- **Stand-ins in them:** the four portraits (no art for the new classes yet), names of talents and implants, levels, records, the HQ's hearts, the deck, and PAUSE, which is today's menu.
 - **Fresh readers** saw only the pictures, in two rounds. Right in both: the HQ's health, what is held, who stands where, how far the next raid line is, who is free, which place is raided, that nothing can be changed, how to get back and out. Mended after the first: an order of cards to come that was not meant, counts too small to read, combos named in other words, an invisible Heat bar. PAUSE was read once and not changed.
 - **Still weak:** the rules on the cards are too small at this size (stage 2: the card under the pointer comes up large, as in a fight); the row "from" has signs without names; the second sign on some combo stickers is not known to a newcomer.
 
@@ -83,13 +84,14 @@ What will not stand by itself today: seven places with `create_timer`, ten scrip
 - "doors": owns the pause page (its top row is cut off a little in my stills). Panel keys are not a press for `MotionSkip`.
 - "rooms": the top bar loses three buttons and leaves the gap.
 - "city": keeps the place free and uses the same pages.
-- Raid board: its small combo sheet opens HQ's second leaf. `RaidBoardView._make_way` always finds the report visible, so paper and hand slide away in every phase; not mine, not touched.
+- Raid board: its small combo sheet opens HQ's second leaf.
+
+**Settled 2026-12-30:** place, keys, Esc in a fight as today, SAVED moves down, the top bar on the street is ours in stage 2. A posted person is locked "until the next raid is over".
 
 ## 8. Open questions, each with my default
 1. Upgrades name combos not yet landed. **Default:** the page says "combos with a container", and the names come once landed.
 2. May a fight show the cards still to come? **Default:** yes, sorted, as today outside a fight.
-3. Esc takes back the last play first. **Default:** it stays; the PAUSE tab always pauses.
-4. HQ opens on what matters now, or where I left it? **Default:** on what matters now, every time.
-5. How long is a posted person locked, and in which words? **Default:** "until after the next raid". The first wording, "until the raid is over", puzzled a reader while no raid ran.
+3. HQ opens on what matters now, or where I left it? **Default:** on what matters now, every time.
+4. Does the record count from the first day, or from this version on? **Default:** from the first run the save knows; no invented zeros.
 
 **Left out:** a panel for the city map, a log of the fight, enemies' files (theirs, on paper), search, sorting, any number that has to be worked out.

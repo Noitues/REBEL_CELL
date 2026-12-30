@@ -693,6 +693,7 @@ func change_scene(scene_path: String, plan: EdgePlan = null) -> void:
 	if scene_switching_enabled and _changed_frame == Engine.get_process_frames():
 		return
 	_changed_frame = Engine.get_process_frames()
+	get_tree().call_group(PanelLayer.GROUP, &"close_now")  # nothing stands still over a scene change
 	SignalBus.scene_change_requested.emit(scene_path)
 	if scene_switching_enabled:
 		if _warmed.erase(scene_path):
