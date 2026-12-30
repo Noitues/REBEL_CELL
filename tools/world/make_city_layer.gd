@@ -6,6 +6,10 @@ extends SceneTree
 const CITY := "res://content/city/city.json"
 const SITES := "res://content/city/districts.json"
 const THEIRS := CityViewModel.THEIRS
+## The street of the run at their HQ: the one that runs straight at the Core from the south (`HqPose`), whatever its worth.
+const AT_THEM := Vector2i(1426, 1)
+## Its run ends before the gate (run lengths past the Core).
+const AT_THEM_START := -1.48
 ## Metres: how far a street may be from its site, how long the run is, half the width of their HQ's plinth and what is kept free round it.
 const AWAY := 260.0
 const RUN := 420.0
@@ -13,6 +17,9 @@ const PLINTH := 118.0
 const METRE := 0.1
 const STEPS := 8.0
 const GOOD := 12.0
+## Metres a house needs for its shop and four rooms above each other; what the longest run asks of its steps (the rules' own most).
+const LOW := 60.0
+const NEED: Array[int] = [4, 4, 4, 4, 4, 4, 2]
 ## Streets a place has for the sites that share it, and how much of a front two of them may have in common.
 const STRETCHES := 3
 const SHARED := 0.15
@@ -39,6 +46,9 @@ func _init() -> void:
 				continue
 			var at := Vector2(s["x"], s["y"])
 			var best := _best(city, at, taken if stretch > 0 else {})
+			if int(s["id"]) == THEIRS:
+				best = AT_THEM
+				layer.starts[THEIRS] = AT_THEM_START
 			if best.x < 0:
 				print("NO STREET ", s["name"], " ", stretch)
 				continue
@@ -46,11 +56,13 @@ func _init() -> void:
 				layer.streets[int(s["id"])] = best
 			else:
 				layer.others[Vector2i(int(s["id"]), stretch)] = best
-			var plan := WorldStreetPlan.of(city, best.x, at, RUN, METRE, best.y == 1)
+			var plan := layer.plan_of(city, int(s["id"]), at, RUN, METRE, stretch)
 			var raised := 0
 			for h in plan.row:
 				if float(h["u"]) < plan.from_u - 160.0 or float(h["u"]) > plan.to_u + 160.0:
 					continue
+				if int(s["id"]) == THEIRS:  # the Core is looked at over their roofs
+					break
 				var up := _height(int(h["i"]), float(h["wide"]))
 				if up > float(h["high"]):
 					layer.heights[int(h["i"])] = maxf(up, layer.heights.get(int(h["i"]), 0.0))
@@ -81,11 +93,25 @@ func _best(city: RaidBoardCity, at: Vector2, taken: Dictionary) -> Vector2i:
 				var front := _front(plan)
 				if front.filter(func(h: Dictionary) -> bool: return taken.has(int(h["i"]))).size() > front.size() * SHARED:
 					continue
+				if not _fits(plan):
+					continue
 				var worth := _worth(plan) - way / AWAY * 1.5
 				if worth > most:
 					most = worth
 					best = Vector2i(i, other)
 	return best
+
+
+## Whether the longest run finds a house for every step here, once they are raised.
+func _fits(plan: WorldStreetPlan) -> bool:
+	for h in plan.row:
+		h["was"] = h["high"]
+		h["high"] = maxf(float(h["high"]), _height(int(h["i"]), float(h["wide"])))
+	var can := plan.places()
+	var out := not can.is_empty() and not WorldStreetPlan._pick(can, PackedInt32Array(NEED), StreetR2OneCity.floor_bu()).is_empty()
+	for h in plan.row:
+		h["high"] = h["was"]
+	return out
 
 
 ## The houses a run along `plan` passes.
@@ -115,9 +141,9 @@ func _worth(plan: WorldStreetPlan) -> float:
 	return 10.0 * bins.size() * 10.0 / (RUN + 80.0) + minf(plan.places().size(), STEPS) * 1.5 - off * 0.25
 
 
-## High enough for a shop and three lanes, some much higher; slender ones not.
+## High enough for a shop and the most rooms a step can have, some much higher; slender ones not.
 func _height(i: int, wide: float) -> float:
 	var luck := fposmod(i * 0.6180339887, 1.0)  # spread evenly over neighbours
-	if wide < 14.0:
+	if wide < WorldStreetPlan.STEP_WIDE:
 		return 30.0 + 20.0 * luck
-	return lerpf(52.0, 68.0, luck * 2.0) if luck < 0.5 else (lerpf(84.0, 112.0, (luck - 0.5) * 4.0) if luck < 0.75 else lerpf(125.0, 180.0, (luck - 0.75) * 4.0))
+	return lerpf(LOW, LOW + 14.0, luck * 2.0) if luck < 0.5 else (lerpf(84.0, 112.0, (luck - 0.5) * 4.0) if luck < 0.75 else lerpf(125.0, 180.0, (luck - 0.75) * 4.0))

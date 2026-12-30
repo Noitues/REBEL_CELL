@@ -34,8 +34,8 @@ const CONFIG_PATH := "res://content/config/world_look.tres"
 @export var street_pitch: float = 7.0
 @export var street_turn: float = 9.0
 @export var street_up: float = 31.0
-## Where the eye comes down first (metres past the site).
-@export var first_stand: float = 40.0
+## Where the eye comes down first (metres past the rooms of the run's first step).
+@export var first_stand: float = 36.0
 @export var run_across: float = 400.0
 
 @export_group("Building")

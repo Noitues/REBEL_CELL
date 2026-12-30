@@ -10695,6 +10695,17 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 
 - **Where a site lies in the city** (orchestrator's call; the campaign has about 30 sites, the city 13 places for them): by its district. A site takes a place of its own tier, and the sites of a tier go round its places in the order of their ids; two at one place take different stretches of its street (`RunWorld.place_of`).
 
+## 2026-12-30 - The three sequences round their HQ (storyboards H1, H3, H6)
+- `scripts/ui/hq_edge/`: `HqApproach` (to their HQ, long the first time, short after that), `HqWon` (the tower goes out, ours climbs, the whole city, the crew, OVERTHROWN) and `HqCaseFile` (won: their papers snow and the
+  report lands torn; lost and stopped: today's `AuditDossier` over the dark city). Each is a function of one clock (`HqEdge.seek`), so a press, reduce effects and headless end on the same picture.
+- New resource `HqEdgeLookData` (`content/config/hq_edge_look.tres`), checked in `tools/schema_smoke_checks.gd`. No existing schema changed.
+- Not joined to the campaign yet: the view reads a `HqFacts`. What the save must hold for it: per power out or not, by which site, won by whom, whether its strike was shown; everybody ever in the crew in the order they came, alive
+  or not; who fell at their HQ; who beat the boss.
+- `AuditDossier`: `seek`, `over_city`, `page_top` for this use; the screen of today is unchanged.
+- **Their HQ is THE GENOME CORE** (designer, evening of 2026-12-30). H1, H3 and H6 stand in the one `World`; the tower, the avenue and the city that were built for them are gone. The run at their HQ takes place in the street that runs straight at the Core from the south (street 1426 for site 12 in `world_city_layer.tres`, houses not raised; new field `starts`: that run ends before the gate, not under the Core), so the way in, the run and the end share one street. `GenomeCoreLookData` got `ours_light`, `ours_share`, `inner`.
+- Boss and powers are read from `HqFacts` (`boss`, `powers[].name`): five bosses are possible, the campaign chooses.
+- The city view borrows its meshes from `CityMeshes`. A district's power is a front that runs over it, and their HQ is a tower with one bar of light for each power of their boss.
+
 ## 2026-12-30 - A raid comes to hand over the city (F1, F7), and the holder of the city's meshes
 - `CityMeshes` (`scripts/ui/city_meshes/`) builds the city's meshes once for a session, on threads; everyone borrows and nobody changes them. Rules and numbers: `docs/storyboards/city_mesh.md`.
 - `RaidAtHandView` plays F1 and F7 over whatever shows the city: it is told the raid (start, places, ways, order) and asks the city for the rest with one signal. New config `content/config/raid_at_hand_look.tres`
@@ -10713,12 +10724,24 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - `CityMeshes` lays that layer on the city it builds and keeps a fourth set, HOME (`prepare_home`); a raid's near houses take their heights from the drawn city, so that a house has one height in every view.
 - THE GENOME CORE is 200 m wide (half of what the street's scale would give): at 400 m it would cover twelve streets, one of them a main road.
 - `WorldCityLayerData` gains `others`: two more streets for every place, for campaign sites that share it. IRON YARD and BOLT STATION run along fuller streets.
+- Every one of those streets holds the longest run the rules make (seven steps, four rooms above each other); `tools/world/make_city_layer.gd` takes no other, `test_world.gd` checks it. In the run's own strip nothing of the far city stands.
+- `CityView.raise_lamps()`: places that can be taken come up one after the other when a move gives the city back (`CityViewLookData.lamp_comes`). Between houses the gaps of the blocks are ground, no longer sea.
 - The city the game draws is content now: `content/city/city.json` (the same bytes as the raid recordings' `tools/raid_board_lab/fixtures/city.json`, tested), `districts.json`, `districts.png`. The export presets take both json files along.
 
 ## 2026-12-30 - One Genome Core
 - `GenomeCore` (`scripts/ui/city_view/genome_core.gd`) is the only double helix in the city, for title, city view, World and the end: the shipped compound model, unlit, 200 m wide on its plinth, with its beam and its light on the faces that look at it. The five powers of the boss are its five lengths, from the foot up. `WorldCore` went into it, and its width moved from `WorldLookData.core_wide` to `GenomeCoreLookData.wide`.
 - New resource `GenomeCoreLookData` (`content/config/genome_core_look.tres`), checked in `tools/schema_smoke_checks.gd`. No existing schema changed.
 
+
+## 2026-12-30 - The title stands in the city (group doors)
+- The title screen borrows the `World` where a city can be drawn (`TitleCity.takes`); headless, and in a build without the city's files, it keeps its old backdrop. Its stands and times: new resource `TitleCityLook`
+  (`content/config/title_city_look.tres`), checked in `tools/schema_smoke_checks.gd`. No existing schema changed.
+- The city, its districts and its places are read from `content/city/` (moved there by group world the same evening).
+- OVERTHROW no longer opens the HQ scene's start page: the camera flies to the Genome Core and `CampaignPage` opens beside it (target, ICE, home, crew, city seed; only what is open). MORE CHOICES leads to the old page, with the locked
+  things, today's run and share codes. START makes the campaign and then changes to the HQ scene, as before. The seed's default stays 1.
+- Whose light burns follows from the camera's pitch alone: from our roof every window, from above only our own ground. So the way back lights the city again, and no clock can get out of step.
+- The stickers of the title wear no lime outline any more when chosen; the corner peels (designer, 2026-12-11).
+- BREACH still changes the scene at once: its flight ends on the city view, which has no campaign rules behind it in the game yet.
 ## 2026-12-30 - Raid shots of package 1 (the clock): orchestrator
 - `RaidBoardOpening` and `RaidBoardRound` are on the board itself. The opening takes 5 s in a campaign's first raid, 3 s later, 6 s in the last one; "OPENING" in `event.seen` tells which, so the save keeps that list.
 - The last raid writes one line and knocks its three crosshairs in turn: the recordings hold one route.
@@ -10751,6 +10774,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - New work adds no pad input, focus rule, glyph or prompt, and no `# TR` mark, `tr()` or export of texts. Keyboard use stays as it is.
 - What is there already is taken out in one change after the designer's branches are joined (`docs/CURRENT.md`, last list). The GDD's platform line is corrected with the rest of it then.
 
+
 - The test that every tooltip is marked for translation is gone (`test_anim_r5_combat.gd`). The list of words is still exported until the one clean-up, because another test compares it.
 
 ## 2026-12-30 - Quitting from the title: the city's lights go out (group doors)
@@ -10766,3 +10790,5 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - **The doors of fight rooms open when the fight is won** (orchestrator, this replaces "they stay shut" of group "rooms").
 - **No schema change:** `StreetRouteConfigData.rooms` has the key `lock`, it is not required.
 - **Mended:** the street's grade shader lost the view's tint, so a room's light never fell behind its page and an elite's dark was never dark.
+
+- The stickers of `ConfirmDialog` wear no lime outline any more; the corner peels (designer, 2026-12-11).

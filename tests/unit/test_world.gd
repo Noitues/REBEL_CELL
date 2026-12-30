@@ -64,9 +64,16 @@ func test_every_site_has_a_street_for_three_lanes() -> void:
 			var which := layer.street_of(id, stretch)
 			assert_false(seen.has(which), "%s: stretch %d is a street of its own" % [_campaign.sites[id]["name"], stretch])
 			seen[which] = true
-			var plan := WorldStreetPlan.of(city, which.x, _campaign.sites[id]["at"], 420.0, 0.1, which.y == 1)
+			var plan := layer.plan_of(city, id, _campaign.sites[id]["at"], 420.0, 0.1, stretch)
 			plan.rooms(8, StreetR2OneCity.floor_bu(), 0.12)
 			assert_eq(plan.columns.size(), 8, "%s, %d: columns" % [_campaign.sites[id]["name"], stretch])
+			if id == CityViewModel.THEIRS:  # its houses stay low: the Core is looked at over their roofs
+				continue
+			var most := PackedInt32Array([4, 4, 4, 4, 4, 4, 2])  # the longest run the rules make
+			plan.rooms(8, StreetR2OneCity.floor_bu(), 0.12, most)
+			assert_eq(plan.columns.size(), most.size(), "%s, %d: steps" % [_campaign.sites[id]["name"], stretch])
+			for k in plan.columns.size():
+				assert_true(int(plan.columns[k]["lanes"]) >= most[k], "%s, %d: step %d holds its rooms" % [_campaign.sites[id]["name"], stretch, k])
 
 
 func test_the_games_city_is_the_rules_city() -> void:
@@ -95,7 +102,7 @@ func test_a_place_behind_the_eye_is_drawn_off_the_screen() -> void:
 	view.size = SCREEN
 	view.open(CityLabCampaign.CITY, CityLabCampaign.MAP, _campaign.from, _campaign.to, _campaign.model())
 	_world.prepare_street(SITE, 7)
-	_world.show_from(_world.street_pose(_world.numbers.first_stand))
+	_world.show_from(_world.first_pose())
 	var behind := 0
 	for id: int in _campaign.sites:
 		assert_true(view.marks.px(id).is_finite())

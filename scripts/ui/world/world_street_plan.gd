@@ -14,6 +14,7 @@ const SKIN := 1.8
 const STEP_WIDE := 15.0
 const STEP_HIGH := 24.0
 const OVER := 0.6
+const START := -0.12
 
 ## The middle of the street where `u` is 0 (metres), its direction and the direction of the far side.
 var at := Vector2.ZERO
@@ -31,8 +32,8 @@ var columns: Array[Dictionary] = []
 
 
 ## The street `street` of `city` past `site` (metres), `long` metres of it for the run.
-## `other`: the row on the site's own side of the street is not the one looked at.
-static func of(city: RaidBoardCity, street: int, site: Vector2, long: float, metre: float, other := false) -> WorldStreetPlan:
+## `other`: the row on the site's own side of the street is not the one looked at. `start`: where the run begins, in its lengths past the site.
+static func of(city: RaidBoardCity, street: int, site: Vector2, long: float, metre: float, other := false, start := START) -> WorldStreetPlan:
 	var out := WorldStreetPlan.new()
 	var line := city.courses[street]
 	out.along = (line[line.size() - 1] - line[0]).normalized()
@@ -52,8 +53,8 @@ static func of(city: RaidBoardCity, street: int, site: Vector2, long: float, met
 	out.row = out.row.filter(func(h: Dictionary) -> bool: return not _hidden(h, out.row))
 	out.row.sort_custom(by_u)
 	out.near_row.sort_custom(by_u)
-	out.from_u = -long * 0.12
-	out.to_u = long * 0.88
+	out.from_u = long * start
+	out.to_u = long * (start + 1.0)
 	return out
 
 
@@ -221,6 +222,15 @@ func house_of(id: String) -> Dictionary:
 ## The place of `u`, `v` (metres) in the city (metres).
 func point(u: float, v: float) -> Vector2:
 	return at + along * u + far * v
+
+
+## How far from the middle of the street the nearest house of the run's front row has its own middle (metres), a little less.
+func first_v() -> float:
+	var out := ROW
+	for h in row:
+		if float(h["u"]) >= from_u and float(h["u"]) <= to_u:
+			out = minf(out, float(h["v"]) + float(h["deep"]) * 0.5)
+	return out - 1.0
 
 
 ## A number from 0 to 1 that is always the same for `i`, spread evenly over neighbours.
