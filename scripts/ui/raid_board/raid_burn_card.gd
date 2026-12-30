@@ -15,13 +15,14 @@ const NAME_AT := 104.0
 const FLAMES := 7
 const FLAME := 15.0
 const SWAY := 9.0
-const BURN_SECONDS := 0.75
 
 var id: String
 ## How far (px) it stands out of the edge; the row eases it there.
 var out := 0.0
 var ready_to_burn := false
 var ash := -1.0  # 0 to 1 while it burns
+## Seconds it takes to burn.
+var burn_seconds := 0.5
 var _word: String
 var _t := 0.0
 
@@ -52,7 +53,7 @@ func _pressed() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	if ash >= 0.0:
-		ash = minf(1.0, ash + delta / BURN_SECONDS)
+		ash = minf(1.0, ash + delta / burn_seconds)
 		if ash >= 1.0:
 			queue_free()
 	if ash >= 0.0 or ready_to_burn:

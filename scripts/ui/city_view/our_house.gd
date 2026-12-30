@@ -23,6 +23,7 @@ var _needles: Array[MeshInstance3D] = []
 var _metre := 0.1
 var _light := 0.0
 var _room_k := 1.0
+var _faceless := true
 
 
 func _init(p_look: PracticeLookData, metre: float) -> void:
@@ -60,12 +61,15 @@ func set_room(level: float) -> void:
 
 ## What is drawn on the ring; null: bare metal.
 func set_face(face: Texture2D) -> void:
+	_faceless = face == null
 	_ring_mat.set_shader_parameter(&"face", face)
 	_ring_mat.set_shader_parameter(&"has_face", face != null)
 
 
 ## The ring folds out from its hub: 0 put away, 1 it stands, its needles in their places.
 func set_ring(share: float) -> void:
+	if _faceless:  # no fight has given it a face: it stays the empty ring
+		share = 0.0
 	_ring_mat.set_shader_parameter(&"open", share)
 	for i in _needles.size():
 		_needles[i].position = _ring_at() + _needle_way(i) * (look.ring_radius * 1.12 + (1.0 - CameraPath.eased(&"answer", clampf(share * 2.0 - 1.0, 0.0, 1.0))) * 0.5)

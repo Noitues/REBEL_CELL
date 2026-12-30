@@ -42,7 +42,7 @@ func _ready() -> void:
 	add_child(night)
 	add_child(_start)
 	_start.position = Vector2(430, 590)
-	WorldPanels.facts(view, _facts)
+	WorldPanels.here(self, &"city").facts = _facts
 	panels = WorldPanels.layer()
 	panels.picked.connect(_picked)
 	await get_tree().process_frame
@@ -82,6 +82,8 @@ func _facts(_mode: StringName) -> PanelFacts:
 	f.carried.clear()
 	f.combos.clear()
 	f.heat = 0
+	for q in f.powers:  # the first night: he has lost nothing yet
+		q["gone"] = false
 	f.health = 100
 	if not f.choice.is_empty():
 		f.choice["skip"] = false

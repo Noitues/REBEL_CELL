@@ -13,7 +13,11 @@ var house: Dictionary = {}
 var record: Dictionary = {}
 ## The hall the run ended in, where the camera stands; null when it stands in the street. It goes with this place.
 var room: WorldRoom = null
+## What the fight left lying over the room goes by a share of 0 .. 1 (`fight_lifts`); empty: nothing lies there.
+var lift := Callable()
 var _find_room := Callable()
+var _lit := 0.0  # the room's light and our lime in it as the run ended
+var _walked := 0.0
 var _way: CameraPath = null
 var _hold: Node3D = null  # the straight frame at the house's true place: everything of ours hangs in it
 var _from: WorldPose = null
@@ -70,6 +74,8 @@ func build() -> void:
 		_hang_name()
 		_hero = _frame(_look.world_down_at)
 	if room != null:
+		_lit = room.light()
+		_walked = room.walked()
 		_way = room.out_path(world, _hero)
 	_pose_in = WorldPose.from(_hero.leaned(1.0 - _look.creep))
 
@@ -210,11 +216,14 @@ func _show() -> void:
 		lamp = _look.name_color * (_look.name_shine * on)
 		up = _name_up * WorldStreetPlan.BU
 	_light(off, _k(&"ours_on") if edge == RunEndStage.TAKEN else 0.0, lamp, up)
+	if lift.is_valid():
+		# A room we took lights up before we leave it, a lost one stays dark. Before the room's own light: it can set that too.
+		lift.call(_k(&"room" if edge == RunEndStage.TAKEN else &"out"))
 	if room != null and is_instance_valid(room):
 		if edge == RunEndStage.TAKEN:
-			room.set_walked(_k(&"room"))
+			room.set_walked(lerpf(_walked, 1.0, _k(&"room")))
 		else:
-			room.dark(_k(&"room"))
+			room.dark(_k(&"room"), _lit)
 	if _way != null:
 		var out := _way.at(_k(&"out") * _way.seconds()) as WorldPose
 		world.show_from(out.mix(_pose_in, smoothstep(0.0, 1.0, _k(&"creep"))))
@@ -269,3 +278,19 @@ func _clear() -> void:
 func _light(dark: float, ours: float, lamp: Color, up: float) -> void:
 	world.street.set_front_light(room_id, dark, ours)
 	world.street.set_front_lamp(room_id, lamp, up)
+
+
+## What the way into a fight's room left over the picture of `view`, as something that lifts: its dimming, the dark behind the ring,
+## the street outside without power.
+static func fight_lifts(view: WorldRouteView) -> Callable:
+	var tint := view.modulate
+	var pool := view.passage_pool_now()
+	var power := view.passage_power_now()
+	return func(share: float) -> void:
+		if not is_instance_valid(view):
+			return
+		view.modulate = tint.lerp(Palette.NO_TINT, share)
+		if pool > 0.0:
+			view.passage_pool(pool * (1.0 - share))
+		if power > 0.0:
+			view.passage_power(power * (1.0 - share))

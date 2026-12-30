@@ -4,7 +4,7 @@ extends Control
 ## H1_first (two boards out), H1_none, H1_again (two fell here); H3 (two lost), H3_last (the winner is the last alive).
 ## H6_won, H6_lost, H6_stop.
 
-const LATE: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 13]
+const LATE: Array[int] = [0, 1, 2, 3, 6, 7, 8, 9, 11]
 const TWO_OUT := [true, true, false, false, true]
 ## Name, whose bust stands in for the photo (the four classes have none yet), class.
 const CREW := [["Hex", &"breaker", "HACKER"], ["Drift", &"ghost", "GUNNER"], ["Flint", &"rigger", "FIXER"], ["Onyx", &"wrecker", "SAPPER"], ["Moth", &"phantom", "GUNNER"], ["Rook", &"breaker", "SAPPER"]]
@@ -33,7 +33,7 @@ func _ready() -> void:
 	world.keep_home(world.at(CityViewModel.HOME))
 	world.finish_home()
 	var ground := {}
-	for id in range(1, 25):
+	for id in range(CityViewGround.MOST):
 		ground[id] = Vector4(1, 0, 0, 0) if id in LATE else Vector4(0, 0, 0, 0)
 	world.set_ground(ground)
 	world.set_spots([])

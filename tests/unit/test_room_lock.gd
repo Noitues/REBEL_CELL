@@ -4,6 +4,14 @@ extends GutTest
 var _take: Dictionary
 
 
+func before_each() -> void:
+	RunWorld.refused = true  # this suite is about the old street, which stays for a run the World cannot hold
+
+
+func after_each() -> void:
+	RunWorld.refused = false
+
+
 func before_all() -> void:
 	_take = StreetRouteConfigData.shipped().rooms["lock"]["take"]
 
