@@ -15,13 +15,13 @@ static func make(kind: String, elite: bool, corp_id: String) -> ShaderMaterial:
 	mat.shader = SHADER
 	mat.set_shader_parameter(&"energy", float(look["energy_idle"]))
 	mat.set_shader_parameter(&"door", int((look["doors"] as Dictionary).get(kind, 0)))
-	mat.set_shader_parameter(&"walked_light", _rgb(look["walked_light"]))
+	mat.set_shader_parameter(&"walked_light", rgb(look["walked_light"]))
 	var art := StreetRouteOverlay.art_for(kind, elite)
 	if art != null:
 		mat.set_shader_parameter(&"mark", art)
 	# In a fight room the lock hangs on that door, no sticker (board fight_rest of group "fight").
 	mat.set_shader_parameter(&"mark_k", 0.0 if kind == FIGHT_KIND else 1.0)
-	mat.set_shader_parameter(&"store_light", _rgb(look["store_light"]))
+	mat.set_shader_parameter(&"store_light", rgb(look["store_light"]))
 	mat.set_shader_parameter(&"store_gain", float(look["store_gain"]))
 	mat.set_shader_parameter(&"store_depth", float(look["store_depth"]))
 	var crest_at := String(look["crest"]) % corp_id
@@ -37,8 +37,9 @@ static func make(kind: String, elite: bool, corp_id: String) -> ShaderMaterial:
 ## The colour a `kind` room is lit in.
 static func color_of(kind: String, elite: bool) -> Color:
 	var look: Dictionary = StreetRouteConfigData.shipped().rooms
-	return _rgb(look["elite"] if elite and kind == FIGHT_KIND else look["colors"][kind])
+	return rgb(look["elite"] if elite and kind == FIGHT_KIND else look["colors"][kind])
 
 
-static func _rgb(a: Array) -> Color:
+## `a` ([r, g, b]) as a colour.
+static func rgb(a: Array) -> Color:
 	return Color(float(a[0]), float(a[1]), float(a[2]))

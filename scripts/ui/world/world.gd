@@ -121,6 +121,11 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 	_give(_shared, &"hand_map", _hand_map())
 
 
+## The city stands (somebody has opened it).
+func is_open() -> bool:
+	return _open
+
+
 ## Puts `node` into the world. It belongs to whoever puts it there, and goes when they free it.
 func add_place(node: Node3D) -> void:
 	_view.add_child(node)
