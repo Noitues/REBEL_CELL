@@ -5,6 +5,7 @@ extends "res://tools/visual_qa/review_pack.gd"
 ## Films, one per edge of docs/storyboards/transitions: PA opens, PB turns over, PC closes (prints where the film may be cut):
 ##   bash tools/cloud/render.sh out.avi 30 res://tools/transition_lab/panels_lab.tscn -- --out=<dir> --screens=combat_start --edge=PA
 ## --mode=raid tells the pages they are in that mode, whatever the screen is.
+## --waits=talent|upgrade|root: with --fixture, a choice waits there (it may be made in the city only).
 ## --lens=N puts the pointer on the Nth thing of the page.
 ## --fixture feeds the browser rules' facts (tools/transition_lab/panels_fixture.gd) in place of today's.
 
@@ -29,6 +30,8 @@ func _ready() -> void:
 			_edge = a.trim_prefix("--edge=")
 		elif a.begins_with("--mode="):
 			_mode = StringName(a.trim_prefix("--mode="))
+		elif a.begins_with("--waits="):
+			FIXTURE.waits = StringName(a.trim_prefix("--waits="))
 		elif a.begins_with("--lens="):
 			_lens = int(a.trim_prefix("--lens="))
 		elif a == "--fixture":
@@ -71,7 +74,7 @@ func _still(panels: PanelLayer, screen: String, what: String) -> void:
 	# crew.1 is the second leaf of CREW
 	var leaf := int(what.get_slice(".", 1)) if what.contains(".") else 0
 	if what != "none":
-		panels.open(StringName(what.get_slice(".", 0)))
+		panels.open(StringName(what.get_slice(".", 0)), {&"talent": &"flint", &"": null}.get(FIXTURE.waits, FIXTURE.waits))
 		if leaf > 0:
 			panels.page().turn_to(leaf)
 		panels.finish()

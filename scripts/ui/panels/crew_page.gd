@@ -22,9 +22,14 @@ const POST_PHOTO := Vector2(196, 242)
 const LOST_AT := Vector2(72, 96)
 const LOST_STEP := Vector2(236, 292)
 const WHEEL_SCALE := 1.7
+const SLOT_H := 42.0
+## From one talent or implant to the next, and the same when there are many.
+const THING_STEP := 62.0
+const THING_TIGHT := 52.0
 
 ## The one shown large.
 var chosen: StringName = &""
+var _step := THING_STEP
 
 
 func _names() -> Array[String]:
@@ -53,6 +58,12 @@ func _at() -> int:
 	return 0
 
 
+func fill(p_mode: StringName, p_facts: PanelFacts) -> void:
+	if start is StringName:
+		chosen = start
+	super(p_mode, p_facts)
+
+
 func _build() -> void:
 	if leaf == LOST:
 		_the_lost()
@@ -71,6 +82,8 @@ func _build() -> void:
 # --- one of them -------------------------------------------------------------------------------
 
 func _large(q: Dictionary) -> void:
+	var many: int = q["talents"].size() + q["implants"].size() + int(q.get("open", false))
+	_step = THING_STEP if many <= 4 else THING_TIGHT
 	_photo(q, PHOTO_AT, PHOTO, -2.5, first)
 	_paint_first.append(func() -> void:
 		var w := PanelKit.say(first, tr(String(q["job"])).to_upper(), Vector2(66, 372), 30, Palette.TEXT_HI)
@@ -86,6 +99,8 @@ func _large(q: Dictionary) -> void:
 			PanelKit.fit(first, tr(String(q["post"]["name"])), Vector2(98, 433), 180, 16, PanelKit.LOOK.border))
 	pencil(tr("So far"), Vector2(70, 446))
 	_paint.append(func() -> void: _record(q, Vector2(92, 502), 26.0))
+	if facts.choice.get("at", &"") == q["id"] and offers(&"talent", CARDS_AT + Vector2(0, 90), Vector2(RIGHT + 150, _slot_y(q) + 20)):
+		return
 	if mode == &"fight" and not (q["hand"] as Array).is_empty():
 		pencil(tr("In hand"), CARDS_AT, first)
 		cards(q["hand"], CARDS_AT + Vector2(0, 36), Vector2(CARDS_W, HAND_H), false, first)
@@ -108,9 +123,14 @@ func _right(q: Dictionary) -> void:
 	if not (q["wheel"] as Dictionary).is_empty() and mode != &"fight":
 		_wheel(q["wheel"], Vector2(RIGHT + 50, y + 8))
 		y += 220.0
-	if not (q["talents"] as Array).is_empty():
+	if not (q["talents"] as Array).is_empty() or q.get("open", false):
 		pencil(tr("Talents"), Vector2(RIGHT - 4, y))
-		y = _things(q["talents"], y + 52.0) + 12.0
+		y = _things(q["talents"], y + 52.0)
+		if q.get("open", false):
+			var slot := Rect2(RIGHT, y - 18.0, RIGHT_W, SLOT_H)
+			_paint.append(func() -> void: ChoiceMark.slot(rest, slot))
+			y += 58.0
+		y += 12.0
 	if not (q["implants"] as Array).is_empty():
 		pencil(tr("Implants"), Vector2(RIGHT - 4, y))
 		y = _things(q["implants"], y + 52.0) + 12.0
@@ -136,8 +156,13 @@ func _things(all: Array, from: float) -> float:
 			PanelKit.fit(rest, tr(String(q["name"])).to_upper(), Vector2(x, at), RIGHT_W - (x - RIGHT), 19, Palette.TEXT_HI)
 			PanelKit.block(rest, words, Vector2(x, at + 20), RIGHT_W - (x - RIGHT), 15, Palette.TEXT_MID, 2))
 		target(Rect2(RIGHT - 6, at - 20, RIGHT_W + 12, 58), q)
-		y += 62.0
+		y += _step
 	return y
+
+
+## Where the open slot under the talents begins.
+func _slot_y(q: Dictionary) -> float:
+	return 74.0 + 52.0 + _step * (q["talents"] as Array).size() - 18.0
 
 
 func _wheel(w: Dictionary, at: Vector2) -> void:
@@ -181,6 +206,8 @@ func _beside(q: Dictionary, at: Vector2, room: float) -> void:
 	if room < 60.0:
 		return
 	PanelKit.sign(rest, q["sign"], at + Vector2(4, 20), 15)
+	if q.get("open", false):
+		ChoiceMark.draw(rest, at + Vector2(-40, 0))
 	PanelKit.fit(rest, tr(String(q["job"])).to_upper(), at + Vector2(26, 27), room - 26.0, 18, Palette.TEXT_HI)
 	PanelKit.say(rest, tr(String(q["level"])), at + Vector2(-10, 54), 16, Palette.STICKER_FILL_YELLOW[0])
 	if q["out"] != "":

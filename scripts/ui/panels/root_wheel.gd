@@ -76,7 +76,9 @@ func _wedge(c: Vector2, i: int) -> void:
 	var base := Palette.CELL_PINK.darkened(0.45)
 	draw_colored_polygon(ring, Palette.DISABLED.darkened(0.6) if out else base if not thing.is_empty() else base.darkened(0.35))
 	var at := sticker_at(i)
-	if thing.is_empty():
+	if wedges[i].get("open", false):
+		ChoiceMark.round_slot(self, at, sticker_r())
+	elif thing.is_empty():
 		draw_arc(at, sticker_r(), 0, TAU, 30, Color(Palette.STICKER_DIE_CUT, 0.3), 2.0, true)
 	else:
 		PanelKit.sign(self, thing["sign"], at, sticker_r(), not out)

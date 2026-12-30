@@ -7,12 +7,11 @@ extends RefCounted
 
 # --- HQ ---
 ## The wheel /root: the health of the HQ in percent, and its wedges in the order they crack. A wedge is {"sticker": a thing or empty,
-## "cracks_at": percent}.
+## "cracks_at": percent, "open": a sticker may be chosen for it}.
 var health := 100
 var wedges: Array[Dictionary] = []
-## What the boss has lost so far (things), and how many there are to take (0: not told).
-var losses: Array[Dictionary] = []
-var losses_most := 0
+## What the boss can do (things with "gone": lost for good), in its own order.
+var powers: Array[Dictionary] = []
 ## The places that are ours: things with "count", "names" (each place's own), "down" (broken) and "who" (ids of the people there).
 var places: Array[Dictionary] = []
 var heat := 0
@@ -36,6 +35,13 @@ var people: Array[Dictionary] = []
 var lost: Array[Dictionary] = []
 ## The last run in one line, empty before the first.
 var last_run := ""
+
+# --- a choice that waits ---
+## What may be chosen now, empty when nothing may: {"of": &"talent", &"upgrade" or &"root", "at": the person's id or the wedge, "offers":
+## things}. Only the city gives this: from anywhere else the open slot is shown and stays open. A person with an open slot has "open".
+var choice: Dictionary = {}
+## An upgrade waits to be chosen.
+var upgrade_open := false
 
 
 ## Today's game, read from the scene that carries the panels and from RunManager.
@@ -75,10 +81,12 @@ func _read_hq(c: CampaignState, lookup: ContentLookup) -> void:
 	heat = c.heat
 	heat_most = cfg.heat_max
 	heat_marks = HeatRules.band_levels(c, cfg)
-	for t in c.exploits:
-		var tag := SiteMarker.exploit_tag(lookup.get_content(c.corporation_id) as CorporationData, t)
-		losses.append({"sign": {}, "name": String(tag.get("name", "")), "says": String(tag.get("effect", ""))})
-	losses_most = cfg.min_exploits_for_breach
+	# Today an Exploit is what weakens them at the breach.
+	var corp := lookup.get_content(c.corporation_id) as CorporationData
+	if corp != null:
+		for e in corp.exploits:
+			var tag := SiteMarker.exploit_tag(corp, int(e.exploit_type))
+			powers.append({"sign": {}, "name": String(tag.get("name", "")), "says": String(tag.get("effect", "")), "gone": c.exploits.has(int(e.exploit_type))})
 	if c.grid == null:
 		return
 	health = roundi(100.0 * c.grid.home_integrity / maxi(1, c.grid.home_max_integrity))
@@ -121,7 +129,7 @@ func set_wedges(stuck: Array[Dictionary]) -> void:
 	wedges.clear()
 	for i in RootWheel.WEDGES:
 		@warning_ignore("integer_division")
-		wedges.append({"sticker": stuck[i] if i < stuck.size() else {}, "cracks_at": 100 - (i + 1) * 100 / RootWheel.WEDGES})
+		wedges.append({"sticker": stuck[i] if i < stuck.size() else {}, "cracks_at": 100 - (i + 1) * 100 / RootWheel.WEDGES, "open": false})
 
 
 static func _asset(id: StringName, lookup: ContentLookup) -> Dictionary:

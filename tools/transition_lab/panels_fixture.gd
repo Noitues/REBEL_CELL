@@ -1,7 +1,6 @@
 extends RefCounted
 ## The browser rules' facts for the panels, so that their pages can be seen before the rules are here: one crew in the middle of a
-## campaign. The pieces of the raid come from the raid's book (tools/raid_board_lab/fixtures/book.json). The stickers of /root and what
-## the boss has lost are stand-ins: the repository does not say yet what they are.
+## campaign. The pieces of the raid come from the raid's book (tools/raid_board_lab/fixtures/book.json). The talents are stand-ins.
 
 const BOOK := "res://tools/raid_board_lab/fixtures/book.json"
 const CREW := [["CINDER", "GUNNER", 3, &"breaker", 60, 60, [6, 19, 4]], ["FLINT", "SAPPER", 2, &"wrecker", 58, 64, [4, 13, 2]], ["DRIFT", "HACKER", 2, &"ghost", 41, 52, [5, 15, 1]],
@@ -20,9 +19,21 @@ const HAND := [&"jolt", &"jolt", &"fine_tune", &"brute_spin", &"jolt"]
 const LEFT := [&"brute_spin", &"fine_tune", &"jolt", &"mirror_flip", &"overdrive"]
 const TALENTS := [["HARD REBOUND", "The first miss of a fight costs no RAM."], ["STEADY", "One more free nudge each turn."]]
 const IMPLANTS := [&"static_coat", &"overvolt"]
-const STAND_INS := [["STICKER ONE", "GRID", "Stand-in: what this sticker does is still to come from the rules."], ["STICKER TWO", "GRID", "Stand-in: what this sticker does is still to come from the rules."],
-	["STICKER THREE", "GRID", "Stand-in: what this sticker does is still to come from the rules."]]
+## /root begins empty; five milestones earn one sticker each, chosen from three.
+const ROOT := {"OPEN": ["OPEN SOURCE", "1 more card to choose from at every reward on the street."], "SUPPLY": ["SUPPLY LINES", "Whoever goes on a netrun first picks 1 of 3 cards for their deck."],
+	"BUDGET": ["BLACK BUDGET", "Everything at the HQ costs 2 credits less, at least 1."], "HARDLINE": ["HARDLINE", "HQ repairs cost half."],
+	"EARLY": ["EARLY WARNING", "A raid shows all its groups from the start."], "LEAK": ["LEAK", "The map shows which enemies wait in each netrun."],
+	"DISCIPLINE": ["CELL DISCIPLINE", "The first level you give somebody counts as two."], "BENCH": ["DEEP BENCH", "Recruits arrive with a level to spend."],
+	"SAFEHOUSE": ["SAFEHOUSE", "Your crew may be 5."], "SCORCHED": ["SCORCHED EARTH", "A lost site always turns into DMZ, even with evidence left."],
+	"ENTRENCH": ["ENTRENCH", "Keep 1 more best play after each raid."], "GHOST": ["GHOST PROTOCOL", "The first netrun after a raid adds no Heat, up to Heat 100."]}
+const STUCK := ["OPEN", "EARLY", "SAFEHOUSE"]
+## The five abilities of the boss "autoclave"; the first two are lost.
+const POWERS := [["SECOND BARRIER", "The 9 o'clock barrier is up from the start."], ["LONG SEALS", "Seals last one turn longer."], ["REGROWTH", "A cleansed corp wedge regains half its health."],
+	["FAST MENDING", "Sealed corp wedges mend twice as fast."], ["DEFUSING BARRIER", "A wedge that crosses a barrier loses its TIME BOMB, DELAY and charge."]]
+const OFFERS := {&"root": ["LEAK", "GHOST", "BENCH"], &"upgrade": ["GLUE", "WIRES", "STICKY"]}
 
+## What waits to be chosen: "" nothing, else talent, upgrade or root. The slot is open in every mode, the choice only in the city.
+static var waits := &""
 
 ## The facts for `mode`.
 static func read(mode: StringName) -> PanelFacts:
@@ -30,10 +41,11 @@ static func read(mode: StringName) -> PanelFacts:
 	f.book = RaidBoardBook.read(BOOK)
 	f.health = 76
 	var stuck: Array[Dictionary] = []
-	for q: Array in STAND_INS:
-		stuck.append({"sign": {"of": "root", "id": "TALK" if stuck.size() == 0 else "WIRES" if stuck.size() == 1 else "GLUE", "tone": [Palette.NOTE_YELLOW, Palette.NET_CYAN, Palette.CELL_ACID][stuck.size()]}, "name": q[0], "says": q[2]})
+	for id: String in STUCK:
+		stuck.append(_root(id))
 	f.set_wedges(stuck)
-	f.losses = [{"sign": {}, "name": "STAND-IN", "says": ""}]
+	for i in POWERS.size():
+		f.powers.append({"sign": {}, "name": POWERS[i][0], "says": POWERS[i][1], "gone": i < 2})
 	f.heat = 34
 	f.heat_marks = [25, 50, 75, 100]
 	for q: Array in HOLDS:
@@ -53,7 +65,35 @@ static func read(mode: StringName) -> PanelFacts:
 	var gone := _person(["SPARK", "SAPPER", 2, &"wrecker", 0, 60, [3, 9, 1]], mode, f.book)
 	f.lost.append(gone)
 	f.last_run = "Last run: CINDER, 340 Cycles, Heat +6"
+	_put_choice(f, mode)
 	return f
+
+
+static func _root(id: String) -> Dictionary:
+	return {"sign": {"of": "root", "id": id}, "name": ROOT[id][0], "says": ROOT[id][1]}
+
+
+static func _put_choice(f: PanelFacts, mode: StringName) -> void:
+	var at: Variant = null
+	var all: Array = []
+	match waits:
+		&"talent":
+			at = &"flint"
+			f.people[1]["open"] = true
+			for t: Array in [["SHORT FUSE", "The first card of a fight costs no RAM."], ["THICK SKIN", "10 more health."], ["LOUD ENTRY", "The first hit of a fight counts twice."]]:
+				all.append({"sign": f.people[1]["sign"], "name": t[0], "says": "Stand-in: " + t[1]})
+		&"upgrade":
+			f.carried.pop_back()
+			f.upgrade_open = true
+			for id: String in OFFERS[waits]:
+				all.append({"sign": {"of": "upgrade", "id": id}, "name": f.book.of("upgrades", id)["name"], "says": f.book.card_words(id, 1)})
+		&"root":
+			at = STUCK.size()
+			f.wedges[at]["open"] = true
+			for id: String in OFFERS[waits]:
+				all.append(_root(id))
+	if mode == &"city" and waits != &"":
+		f.choice = {"of": waits, "at": at, "offers": all}
 
 
 static func _from(who: String, book: RaidBoardBook) -> Dictionary:

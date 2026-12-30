@@ -14,6 +14,11 @@ var open: StringName = &"":
 	set(v):
 		open = v
 		queue_redraw()
+## The panels on which a choice waits: their tabs carry the sign, small.
+var waits: Array[StringName] = []:
+	set(v):
+		waits = v
+		queue_redraw()
 var _over := -1
 
 
@@ -90,6 +95,8 @@ func _draw() -> void:
 				RaidBoardGlyphs.site(self, "HQ", at, look.tab_sign, ink if lit else Palette.CELL_PINK)
 			&"crew":
 				_heads(at, ink, sb.bg_color)
+		if waits.has(IDS[i]):
+			ChoiceMark.draw(self, r.position + Vector2(look.tab_size.x - 9.0, 13.0), 0.55)
 		var words := InputPrompt.chip_text(ACTIONS[IDS[i]]).trim_prefix("[").trim_suffix("]")
 		var font := Palette.display()
 		var w := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, look.tab_letter).x

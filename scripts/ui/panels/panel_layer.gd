@@ -6,6 +6,8 @@ extends CanvasLayer
 
 signal opened(id: StringName)
 signal closed
+## Something was chosen on a page (PanelSheet.picked): the scene applies it, then calls `refresh`.
+signal picked(of: StringName, at: Variant, id: String)
 
 ## Every mounted layer: a scene change closes what is open.
 const GROUP := &"panel_layers"
@@ -119,8 +121,8 @@ func toggle(id: StringName) -> void:
 		open(id)
 
 
-## Opens `id` over the game, or turns over to it from the open one.
-func open(id: StringName) -> void:
+## Opens `id` over the game, or turns over to it from the open one. `at` is where on it: a person's id for CREW, &"root" or &"upgrade" for HQ.
+func open(id: StringName, at: Variant = null) -> void:
 	if not is_inside_tree() or not bool(usable.call()):
 		return
 	if Fx.transitioning():
@@ -141,7 +143,10 @@ func open(id: StringName) -> void:
 	move_child(tabs, -1)
 	UiTheme.apply(_page)
 	var mode: StringName = mode_of.call()
-	_page.fill(mode, facts_of.call(mode) if facts_of.is_valid() else PanelFacts.of_game(get_parent()))
+	if _page is PanelSheet:
+		(_page as PanelSheet).start = at
+		(_page as PanelSheet).picked.connect(func(of: StringName, where: Variant, what: String) -> void: picked.emit(of, where, what))
+	_page.fill(mode, _facts(mode))
 	_play(OPEN if from_game or _phase == CLOSE else SWITCH)
 	opened.emit(id)
 
@@ -155,6 +160,18 @@ func close() -> void:
 	pause_menu = null
 	_drop_old()
 	_play(CLOSE)
+
+
+func _facts(mode: StringName) -> PanelFacts:
+	return facts_of.call(mode) if facts_of.is_valid() else PanelFacts.of_game(get_parent())
+
+
+## Reads the facts again for the open page: something was chosen.
+func refresh() -> void:
+	if _page is PanelSheet:
+		var sheet := _page as PanelSheet
+		sheet.facts = _facts(sheet.mode)
+		sheet.build()
 
 
 ## The open page (null: none).

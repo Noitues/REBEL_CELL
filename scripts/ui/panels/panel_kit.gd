@@ -48,7 +48,7 @@ static func tone(sign_: Dictionary) -> Color:
 		"job":
 			return Palette.class_accent(StringName(sign_["id"]))
 		"root":
-			return sign_.get("tone", Palette.CELL_PINK)
+			return RootSign.tone(String(sign_["id"]))
 	return Palette.NET_CYAN
 
 
@@ -83,10 +83,21 @@ static func sign(on: CanvasItem, sign_: Dictionary, at: Vector2, r: float, alive
 		"asset":
 			_disc(on, at, r, Palette.NET_BG_OUTER)
 			AssetIcon.draw_icon(on, at, r * 0.62, StringName(id), false)
-		"root", "upgrade":
+		"root":
+			_disc(on, at, r, color)
+			RootSign.draw(on, id, at, r * 0.56, Palette.VINYL_INK)
+		"upgrade":
 			_disc(on, at, r, color)
 			if RaidBoardGlyphs.SIGNS.has(id):
 				RaidBoardGlyphs.solid(on, id, at, r * 0.66, Palette.VINYL_INK)
+
+
+## The red line through what is lost for good.
+static func slash(on: CanvasItem, r: Rect2) -> void:
+	var a := Vector2(r.position.x - 4.0, r.end.y + 2.0)
+	var b := Vector2(r.end.x + 4.0, r.position.y - 2.0)
+	on.draw_line(a, b, Palette.VINYL_EXTRUDE, 7.0, true)
+	on.draw_line(a, b, Palette.PENCIL_THREAT, 4.0, true)
 
 
 static func _disc(on: CanvasItem, at: Vector2, r: float, color: Color) -> void:

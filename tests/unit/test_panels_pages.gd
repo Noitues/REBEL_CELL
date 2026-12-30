@@ -123,3 +123,45 @@ func test_looking_changes_nothing() -> void:
 		for t in _targets(page):
 			t.mouse_entered.emit()
 	assert_eq(RunManager.campaign.state_hash(), before)
+
+
+func test_a_choice_waits_and_is_made_only_in_the_city() -> void:
+	var got: Array = []
+	_layer.picked.connect(func(of: StringName, at: Variant, id: String) -> void: got.append([of, at, id]))
+	for q: Array in [[&"crew", &"talent", &"flint", &"flint"], [&"hq", &"upgrade", &"upgrade", null], [&"hq", &"root", &"root", 3]]:
+		FIXTURE.waits = q[1]
+		for mode: StringName in [&"street", &"city"]:
+			_layer.close_now()
+			_layer.mode_of = func() -> StringName: return mode
+			_layer.facts_of = FIXTURE.read
+			_layer.open(q[0], q[2])
+			_layer.finish()
+			await get_tree().process_frame
+			var cards := _layer.page().find_children("*", "Control", true, false).filter(func(c: Node) -> bool: return c is PanelOffer)
+			assert_eq(cards.size(), 3 if mode == &"city" else 0, "%s in the %s" % [q[1], mode])
+			for c: PanelOffer in cards:
+				assert_true(SCREEN.encloses(c.get_global_rect()), "%s is seen whole (%s)" % [c.thing["name"], c.get_global_rect()])
+			if mode == &"city":
+				(cards[1] as PanelOffer).taken.emit()
+				(cards[2] as PanelOffer).taken.emit()
+				assert_eq(got.size(), 1, "one is taken, once")
+				assert_eq(got[0].slice(0, 2), [q[1], q[3]])
+				got.clear()
+	FIXTURE.waits = &""
+
+
+func test_root_begins_empty_and_every_sticker_has_its_own_colour_and_sign() -> void:
+	var f := PanelFacts.of_game(_host)
+	assert_eq(f.wedges.size(), RootWheel.WEDGES)
+	assert_eq(f.powers.filter(func(q: Dictionary) -> bool: return q["gone"]).size(), 0, "their boss has lost nothing yet")
+	assert_gt(f.powers.size(), 0)
+	for id: String in FIXTURE.ROOT:
+		assert_true(RootSign.TONES.has(id), id)
+	var sheet := Control.new()
+	sheet.draw.connect(func() -> void:
+		for id: String in FIXTURE.ROOT:
+			PanelKit.sign(sheet, {"of": "root", "id": id}, Vector2(100, 100), 40.0))
+	_host.add_child(sheet)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_engine_error_count(0, "all of them can be drawn")

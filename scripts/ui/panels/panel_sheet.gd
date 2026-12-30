@@ -10,6 +10,12 @@ const LEAF_GAP := 10.0
 const EYE_AT := Vector2(1112, 27)
 const CARD_GAP := 10.0
 const CARD_MOST := 1.3
+const OFFER_GAP := 10.0
+## Longer than any flight here: a skip steps this far.
+const SKIP := 10.0
+
+## One of the offers was taken: what for (PanelFacts.choice's "of" and "at") and its id.
+signal picked(of: StringName, at: Variant, id: String)
 
 var facts: PanelFacts
 var mode: StringName
@@ -18,6 +24,10 @@ var lens := PanelLens.new()
 var _paint: Array[Callable] = []
 var _paint_first: Array[Callable] = []
 var _leaves: Array[String] = []
+## Where it opens: a person's id for CREW, &"root" or &"upgrade" for HQ; null: where it always does.
+var start: Variant = null
+var _flying: Tween = null
+var _taken := false
 
 
 func _init() -> void:
@@ -38,6 +48,7 @@ func fill(p_mode: StringName, p_facts: PanelFacts) -> void:
 ## Builds the open leaf anew.
 func build() -> void:
 	lens.drop()
+	_taken = false
 	for box: Control in [first, rest]:
 		for c in box.get_children():
 			box.remove_child(c)
@@ -46,8 +57,9 @@ func build() -> void:
 	_paint_first.clear()
 	_build()
 	_put_leaves()
-	pencil(tr("Only looking"), Vector2(1136, 16))
-	_paint.append(_eye)
+	if facts.choice.is_empty():
+		pencil(tr("Only looking"), Vector2(1136, 16))
+		_paint.append(_eye)
 	first.queue_redraw()
 	rest.queue_redraw()
 	UiTheme.apply(self)
@@ -60,6 +72,9 @@ func turn_to(i: int) -> void:
 
 
 func take_key(event: InputEvent) -> bool:
+	if _flying != null and _flying.is_running() and MotionSkip.is_press(event):
+		_flying.custom_step(SKIP)  # one press ends what plays, no more
+		return true
 	if event is InputEventKey and event.is_pressed() and (event as InputEventKey).keycode == KEY_TAB:
 		if _leaves.size() > 1:
 			turn_to((leaf + 1) % _leaves.size())
@@ -160,6 +175,44 @@ func _number(on: Control, n: int, at: Vector2) -> void:
 		m.draw_circle(Vector2.ZERO, 13, Palette.STICKER_FILL_YELLOW[0], true, -1.0, true)
 		PanelKit.say(m, "x%d" % n, Vector2(0, 6), 16, Palette.VINYL_INK, 0.5))
 	on.add_child(m)
+
+
+## The things to choose from, in a row at `at`, when a choice for `of` waits here. A taken one flies to its slot (`into`). False: none.
+func offers(of: StringName, at: Vector2, into: Vector2) -> bool:
+	if facts.choice.get("of", &"") != of:
+		return false
+	pencil(tr("Choose one"), at - Vector2(0, 58), first)
+	var all: Array = facts.choice["offers"]
+	var row: Array[PanelOffer] = []
+	for i in all.size():
+		var o := PanelOffer.new(all[i])
+		o.position = at + Vector2(i * (PanelOffer.SIZE.x + OFFER_GAP), 0)
+		first.add_child(o)
+		row.append(o)
+		o.taken.connect(_take.bind(o, row, into))
+	return true
+
+
+func _take(o: PanelOffer, row: Array[PanelOffer], into: Vector2) -> void:
+	if _taken:
+		return
+	_taken = true
+	for other in row:
+		other.mouse_filter = MOUSE_FILTER_IGNORE
+		other.visible = other == o
+	_flying = create_tween()
+	if not Motion.animating() or not Motion.switched_on(PanelLayer.SWITCH):
+		_landed(o)
+		return
+	var s := Motion.seconds(PanelLayer.SWITCH)
+	_flying.tween_property(o, "position", into - PanelOffer.SIZE * 0.5, s).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	_flying.parallel().tween_property(o, "scale", Vector2.ONE * 0.3, s)
+	_flying.tween_callback(_landed.bind(o))
+
+
+func _landed(o: PanelOffer) -> void:
+	_flying = null
+	picked.emit(facts.choice["of"], facts.choice["at"], String(o.thing["sign"].get("id", o.thing["name"])))
 
 
 func _put_leaves() -> void:

@@ -7,7 +7,11 @@ const OURS := 0
 const RAID := 1
 const WHEEL_AT := Vector2(68, 106)
 const WHEEL_R := 210.0
-const LOSS_AT := Vector2(278, 622)
+const BOSS_AT := Vector2(278, 584)
+const BOSS_W := 460.0
+const BOSS_PX := 18
+const BOSS_LINE := 34.0
+const BOSS_GAP := 26.0
 const HEAT_AT := Vector2(600, 112)
 const HEAT_W := 610.0
 const PLACES_AT := Vector2(600, 196)
@@ -25,12 +29,16 @@ var wheel: RootWheel = null
 
 func _names() -> Array[String]:
 	var out: Array[String] = [TextDb.mark("OURS")]
-	if not facts.traps.is_empty() or not facts.carried.is_empty() or facts.book != null:
+	if facts.upgrade_open or not facts.traps.is_empty() or not facts.carried.is_empty() or facts.book != null:
 		out.append(TextDb.mark("FOR THE RAID"))
 	return out
 
 
 func _opens_at() -> int:
+	if start == &"upgrade":
+		return RAID
+	if start == &"root":
+		return OURS
 	return RAID if mode == &"raid" else OURS
 
 
@@ -53,8 +61,10 @@ func _ours() -> void:
 			continue
 		var r := wheel.sticker_r()
 		target(Rect2(WHEEL_AT + wheel.sticker_at(i) - Vector2(r, r), Vector2(r, r) * 2.0), q, first)
-	_losses()
+	_boss()
 	_paint.append(_heat)
+	if offers(&"root", PLACES_AT + Vector2(0, 56), WHEEL_AT + wheel.sticker_at(int(facts.choice.get("at", 0)))):
+		return
 	for i in facts.places.size():
 		@warning_ignore("integer_division")
 		_place(facts.places[i], PLACES_AT + Vector2(i % 2, i / 2) * PLACE)
@@ -62,13 +72,34 @@ func _ours() -> void:
 		pencil(tr("No place is ours yet"), PLACES_AT + Vector2(0, 20))
 
 
-func _losses() -> void:
-	var words := tr("The boss has lost %d of %d") % [facts.losses.size(), facts.losses_most] if facts.losses_most > 0 else tr("The boss has lost %d") % facts.losses.size()
-	var names := PackedStringArray(facts.losses.map(func(q: Dictionary) -> String: return tr(String(q["name"]))))
-	_paint.append(func() -> void:
-		PanelKit.say(rest, words, LOSS_AT, 20, Palette.TEXT_HI, 0.5)
-		if not names.is_empty():
-			PanelKit.fit(rest, " + ".join(names), LOSS_AT + Vector2(0, 26), 470.0, 18, Palette.HARM, 0.5))
+## What their boss can do, struck through where it has lost it for good.
+func _boss() -> void:
+	if facts.powers.is_empty():
+		return
+	var gone := facts.powers.filter(func(q: Dictionary) -> bool: return q["gone"]).size()
+	_paint.append(func() -> void: PanelKit.say(rest, tr("Their boss has lost %d of %d") % [gone, facts.powers.size()], BOSS_AT, 22, Palette.TEXT_HI, 0.5))
+	var rows: Array = [[]]
+	var x := 0.0
+	for q in facts.powers:
+		var w := Palette.display().get_string_size(tr(String(q["name"])).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, BOSS_PX).x
+		if x + w > BOSS_W and x > 0.0:
+			rows.append([])
+			x = 0.0
+		rows[-1].append([q, w])
+		x += w + BOSS_GAP
+	for k in rows.size():
+		var wide: float = rows[k].reduce(func(sum: float, e: Array) -> float: return sum + e[1] + BOSS_GAP, -BOSS_GAP)
+		var at := BOSS_AT + Vector2(-wide * 0.5, 34.0 + k * BOSS_LINE)
+		for e: Array in rows[k]:
+			var q: Dictionary = e[0]
+			var foot := at
+			var r := Rect2(foot - Vector2(0, BOSS_PX), Vector2(e[1], BOSS_PX + 4.0))
+			_paint.append(func() -> void:
+				PanelKit.say(rest, tr(String(q["name"])).to_upper(), foot, BOSS_PX, Palette.TEXT_LO if q["gone"] else Palette.TEXT_MID)
+				if q["gone"]:
+					PanelKit.slash(rest, r))
+			target(r.grow(4.0), q)
+			at.x += e[1] + BOSS_GAP
 
 
 func _place(q: Dictionary, at: Vector2) -> void:
@@ -123,7 +154,10 @@ func _for_the_raid() -> void:
 		any_from = _trap(facts.traps[i], TRAP_AT.x + i * TRAP_STEP) or any_from
 	if any_from:
 		pencil(tr("from"), Vector2(18, 322))
-	if facts.book != null:
+	var next := UP_AT + Vector2(0, facts.carried.size() * UP_STEP)
+	if facts.upgrade_open:
+		_paint.append(func() -> void: ChoiceMark.slot(rest, Rect2(next, Vector2(81, 81))))
+	if facts.book != null and not offers(&"upgrade", COMBO_AT - Vector2(0, 20), next + Vector2(40, 40)):
 		_combos()
 	if not facts.carried.is_empty():
 		pencil(tr("What we carry"), UP_AT + Vector2(-2, -44))

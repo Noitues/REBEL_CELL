@@ -1,0 +1,30 @@
+class_name ChoiceMark
+extends RefCounted
+## The one sign for "here you may choose": two lime chevrons on a black sticker. The same wherever it stands: at a photo, at our HQ, at an
+## open slot, on a tab.
+
+const R := 13.0
+const RIM := 2.5
+
+
+## Draws the sign at `at`, `k` times its usual size.
+static func draw(on: CanvasItem, at: Vector2, k: float = 1.0) -> void:
+	on.draw_circle(at, (R + RIM) * k, Palette.STICKER_DIE_CUT, true, -1.0, true)
+	on.draw_circle(at, R * k, Palette.VINYL_EXTRUDE, true, -1.0, true)
+	for y: float in [-2.5, 4.5]:
+		on.draw_polyline(PackedVector2Array([at + Vector2(-6, y + 2) * k, at + Vector2(0, y - 4) * k, at + Vector2(6, y + 2) * k]), Palette.CELL_ACID, 3.4 * k, true)
+
+
+## The dashed frame of a slot that is open, with the sign on it.
+static func slot(on: CanvasItem, r: Rect2) -> void:
+	var c := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
+	for i in 4:
+		on.draw_dashed_line(c[i], c[(i + 1) % 4], Palette.CELL_ACID, 3.0, 9.0, true, true)
+	draw(on, r.get_center())
+
+
+## The same for a round slot.
+static func round_slot(on: CanvasItem, at: Vector2, r: float) -> void:
+	for i in 12:
+		on.draw_arc(at, r, TAU * i / 12.0, TAU * (i + 0.6) / 12.0, 6, Palette.CELL_ACID, 3.0, true)
+	draw(on, at, maxf(1.0, r / 26.0))
