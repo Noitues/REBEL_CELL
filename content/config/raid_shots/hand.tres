@@ -11,6 +11,7 @@
 ; EXTRAS. TWIN_SLAP: DOUBLE UP comes down on the trap, TWIN_SLIDE its twin slides out. PEG: seconds a peg of a tripwire takes, WIRE_SNAP the wire, which is white WIRE_FLASH longer and hums WIRE_HUM, WIRE_SWING px far. GATE_LINE, BRIDGE_LINE: their line answers so long after a gate or a bridge.
 ; BURNED. ASH_BURN: seconds the card burns, ASH_FLY its ash is on its way; ASH_READY, ASH_HUSH: how far the city steps back while it stands ready and while it burns. ASH_WAVE: from the first it reaches to the last.
 ; SPIKE_OPEN: a strip snaps open, SPIKE_WHITE it shines, SPIKE_JOLT its symbol hops SPIKE_HOP px; SPIKE_STEPS: they are looked for so many frames back. FLIP: FALSE ALARM turns one round. KILL_DARK: its light is out, KILL_SHADE so dark, then it breaks for KILL_BITS and their line answers after KILL_LINE. CURL_APART: from trap to trap, REWIRE_CURL so far their corners stand up.
+; POWERS. POWER_FLASH: the light of whoever did it answers from foot to top, and fades in POWER_FADES; POWER_STILL: with reduced motion it is lit so long. BADGE_TURN: the FIXER's spanner turns, then the sticker slaps; BADGE_HOME: it flies back to their light, BADGE_OFF: the other badges go.
 [resource]
 script = ExtResource("1")
 lists = Dictionary[StringName, Array]({
@@ -81,5 +82,11 @@ numbers = Dictionary[StringName, float]({
 &"KILL_LINE": 0.15,
 &"KILL_BITS": 0.7,
 &"CURL_APART": 0.08,
-&"REWIRE_CURL": 0.24
+&"REWIRE_CURL": 0.24,
+&"POWER_FLASH": 0.12,
+&"POWER_FADES": 0.25,
+&"POWER_STILL": 0.4,
+&"BADGE_TURN": 0.18,
+&"BADGE_OFF": 0.3,
+&"BADGE_HOME": 0.28
 })

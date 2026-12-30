@@ -240,3 +240,37 @@ func test_spikes_reach_the_nearest_first_and_lie_until_the_hold_is_over() -> voi
 	assert_eq(ash._held_by_spikes.size(), 12, "found again when the board opens in between")
 	view.show_frame(8, true)
 	assert_eq(ash._held_by_spikes.size(), 0)
+
+
+func test_whoever_did_it_answers_before_the_piece_moves() -> void:
+	var view := _view("extras", 9)
+	var powers: RaidBoardPowers = _part(view, "RaidBoardPowers")
+	var posting: RaidBoardPosting = _part(view, "RaidBoardPosting")
+	var n := int(view.model.frames[9]["extras"]["again"][0][0])
+	view.show_frame(10)
+	assert_eq(powers._who, "FLINT")
+	assert_eq(powers._corner, n)
+	assert_eq(powers._others.size(), 1, "the other badge goes")
+	assert_true(posting._flashes.has("FLINT"))
+	assert_ne(posting.light_of("FLINT"), Vector2.INF)
+	assert_eq(view.marks.frame(), view.model.frames[9], "the spanner turns first")
+	for i in 7:
+		view._process(0.05)
+	assert_eq(view.marks.frame(), view.model.frames[10])
+	assert_true(view.marks._slaps.has(n), "a fresh sticker slaps over the print")
+	for i in 12:
+		view._process(0.05)
+	assert_eq(powers._t, INF)
+	view.show_frame(9, true)
+	view.show_frame(10)
+	powers.pressed()
+	assert_eq(view.marks.frame(), view.model.frames[10], "a press ends it")
+	view = _view("moved", 2)
+	posting = _part(view, "RaidBoardPosting")
+	view.show_frame(3)
+	assert_true(posting._flashes.has("DRIFT"), "the GUNNER's light, as the roadblock drives")
+	Settings.reduce_motion = true
+	view = _view("extras", 9)
+	view.show_frame(10)
+	assert_eq(view.marks.frame(), view.model.frames[10])
+	assert_true(_part(view, "RaidBoardPosting")._flashes.has("FLINT"), "lit, though nothing moves")

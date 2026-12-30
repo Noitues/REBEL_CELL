@@ -10801,3 +10801,4 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   The frames do not name the card, so the board tells it from what changed; the card the player pressed wins over that. REROUTE is in hand when the ash lands, not with the press.
 - ROAD SPIKES lie until each hold is over. ACCELERANT hangs a bead under the flame for each step it still burns double.
 - `corp_paper.gdshader` has `dim`: the order steps back with the other panels. The pencil has one ring at a time on the raid board: the last one goes at once.
+- Powers: the light of whoever does it answers first (0.12 s, their row in the list with it), then the piece moves. The FIXER's spanner turns, a fresh sticker slaps, the badge flies back to the light and the other badges go. The GUNNER's light answers when the frame says who moved the roadblock, not with the lift.
