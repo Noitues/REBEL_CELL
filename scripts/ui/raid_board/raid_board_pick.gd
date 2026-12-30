@@ -18,6 +18,14 @@ const STRIP := Vector2(420, 82)
 const TILT := [-1.6, 1.1, -0.7]
 const RISE := 360.0
 const RISE_SECONDS := 0.35
+## How the sheet comes up, and how the sticker that is picked flies to its place.
+const RISE_TRANS := Tween.TRANS_CUBIC
+const RISE_EASE := Tween.EASE_OUT
+const FLY_TRANS := Tween.TRANS_QUAD
+const FLY_EASE := Tween.EASE_IN
+const SHRINK_TRANS := Tween.TRANS_BACK
+## Longer than its motion: a skip steps this far.
+const SKIP := 10.0
 
 var sheet: LootSheet
 var offers: Dictionary = {}  # id -> RaidUpgradeSticker
@@ -25,6 +33,7 @@ var carried: Dictionary = {}  # id -> RaidUpgradeSticker
 var _look: RaidBoardLookData
 var _book: RaidBoardBook
 var _chosen := ""
+var _tween: Tween
 var _full: Dictionary = {}
 var _strip := Control.new()
 var _back := ColorRect.new()
@@ -98,8 +107,13 @@ func open(book: RaidBoardBook, f: Dictionary, jump: bool) -> void:
 		sheet.position.y += RISE
 		sheet.modulate.a = 0.0
 		var tw := create_tween().set_parallel()
-		tw.tween_property(sheet, "position:y", sheet.position.y - RISE, RISE_SECONDS).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_tween = tw
+		tw.tween_property(sheet, "position:y", sheet.position.y - RISE, RISE_SECONDS).set_trans(RISE_TRANS).set_ease(RISE_EASE)
 		tw.tween_property(sheet, "modulate:a", 1.0, RISE_SECONDS * 0.6)
+
+
+func _enter_tree() -> void:
+	MotionSkip.register_passive(self)
 
 
 func _place() -> void:
@@ -176,5 +190,18 @@ func _land(id: String) -> void:
 	b.position = from.global_position + from.size * 0.5 - _strip.global_position - b.size * 0.5
 	b.scale = Vector2.ONE * 2.6
 	var tw := create_tween().set_parallel()
-	tw.tween_property(b, "position", home, RISE_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_property(b, "scale", Vector2.ONE, RISE_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	_tween = tw
+	tw.tween_property(b, "position", home, RISE_SECONDS).set_trans(FLY_TRANS).set_ease(FLY_EASE)
+	tw.tween_property(b, "scale", Vector2.ONE, RISE_SECONDS).set_trans(SHRINK_TRANS).set_ease(FLY_EASE)
+
+
+## MotionSkip: true while the sheet comes up or a sticker flies.
+func motion_running() -> bool:
+	return _tween != null and _tween.is_valid() and _tween.is_running()
+
+
+## MotionSkip: it is there at once.
+func complete_motion() -> void:
+	if motion_running():
+		_tween.custom_step(SKIP)
+	_tween = null

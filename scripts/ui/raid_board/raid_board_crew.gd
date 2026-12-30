@@ -67,8 +67,8 @@ func _draw_row(b: Button, q: Dictionary) -> void:
 	if free or _held == q["sign"] or b.is_hovered() and not b.disabled:
 		b.draw_rect(Rect2(0, 1, ROW.x, ROW.y - 2), Color(look.border, 0.28 if _held == q["sign"] else 0.14))
 	var plate := Rect2(FACE, 3, ROW.x - FACE, ROW.y - 6)
-	b.draw_rect(plate, Palette.TERMINAL_BG)
-	b.draw_line(plate.position + Vector2(FACE, 0.5), Vector2(plate.end.x, plate.position.y + 0.5), Color(Palette.NET_CYAN, 0.3), 1.0)
+	b.draw_rect(plate, PaletteSkins.chrome(Palette.TERMINAL_BG))
+	b.draw_line(plate.position + Vector2(FACE, 0.5), Vector2(plate.end.x, plate.position.y + 0.5), PaletteSkins.chrome(Color(Palette.NET_CYAN, 0.3)), 1.0)
 	b.draw_line(Vector2(plate.end.x - 1.0, plate.position.y), plate.end - Vector2(1.0, 0), Color(c, 0.9), 2.0)
 	b.draw_circle(at, FACE, Palette.NET_BG_OUTER, true, -1.0, true)
 	RaidBoardGlyphs.solid(b, String(q["cls"]), at, FACE * 0.72, c)

@@ -16,7 +16,7 @@ const LIFT := 6.0
 ## Seconds from the paper to our sticker on it.
 const STICKER_AFTER := 0.5
 const TITLE := "RAID REPORT" # TR
-const SEIZED := "SEIZED" # TR
+const TAKEN := "TAKEN" # TR
 const BURNED := "ALL BURNED" # TR
 
 var paper: RaidPaper
@@ -44,7 +44,7 @@ func clear() -> void:
 func open(corporation: StringName, site: String, result: Dictionary, at: Vector2, jump: bool) -> void:
 	clear()
 	var clean: bool = result["clean"]
-	paper = RaidPaper.new(corporation, tr(TITLE), "" if clean else SEIZED)
+	paper = RaidPaper.new(corporation, tr(TITLE), "" if clean else TAKEN)
 	paper.custom_minimum_size = Vector2(WIDE, 0)
 	paper.set_sub(site)
 	paper.add_row(tr("EVIDENCE FOUND"), str(int(result["left"])), Palette.GAIN_INK if clean else Palette.HARM_INK) # TR

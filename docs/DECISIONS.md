@@ -10547,3 +10547,5 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - After round 20 (average 7.1): on the map the city is one slate blue mass, as in `round40_city_unified/raid_view_v3.jpg`, and its colour is light alone: a neon tube round one roof in five and round big ones, windows, shops along
   the streets. Before, the roofs themselves were tinted. A truck runs up to a roadblock from further back (`ram_charge` .95 s, `ram_back` 1.7 heights). Dust is soft and thin (facets are for foam, rubble and smoke), foam is paler
   mint, flames have less yellow and a red edge, fire lights houses in two steps and not far. A combo's loop is gone at once when the camera leaves (`PencilSet.drop`). Street lamps are amber.
+- House rules the raid's panels had broken, found by the tests linked to the branch: a site that was lost reads TAKEN on the raid report (ruling 6.2; it said SEIZED), the page tab, the combo stickers and the upgrade pick end with a skip
+  (`MotionSkip`) and name their curves, the crew's plates follow the skin.

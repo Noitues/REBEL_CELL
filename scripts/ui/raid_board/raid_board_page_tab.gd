@@ -4,14 +4,23 @@ extends Button
 
 const SIZE := Vector2(86, 64)
 const COLUMNS := 4
+## It jumps as a new combo lands: how large, how long, and how it comes to rest.
+const JUMP := 1.35
+const JUMP_SECONDS := 0.35
+const JUMP_TRANS := Tween.TRANS_BACK
+const JUMP_EASE := Tween.EASE_OUT
+## Longer than its motion: a skip steps this far.
+const SKIP := 10.0
 
 var _of := 0
 var _known := 0
 var _fresh := 0
+var _tween: Tween
 
 
 func _init() -> void:
 	name = "PageTab"
+	MotionSkip.register_passive(self)
 	accessibility_name = tr(RaidBoardPage.CAPTION)
 	flat = true
 	custom_minimum_size = SIZE
@@ -32,8 +41,22 @@ func show_count(known: int, of: int, fresh: int, jump: bool) -> void:
 	visible = of > 0
 	queue_redraw()
 	if more and not jump and not Settings.reduce_motion:
-		scale = Vector2.ONE * 1.35
-		create_tween().tween_property(self, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		scale = Vector2.ONE * JUMP
+		_tween = create_tween()
+		_tween.tween_property(self, "scale", Vector2.ONE, JUMP_SECONDS).set_trans(JUMP_TRANS).set_ease(JUMP_EASE)
+
+
+## MotionSkip: true while it jumps.
+func motion_running() -> bool:
+	return _tween != null and _tween.is_valid() and _tween.is_running()
+
+
+## MotionSkip: it is there at once.
+func complete_motion() -> void:
+	if motion_running():
+		_tween.custom_step(SKIP)
+	_tween = null
+
 
 
 func _draw() -> void:

@@ -15,7 +15,19 @@ var _look: RaidBoardLookData
 var _entry: Dictionary
 
 
+## How it falls on the page and springs back.
+const FALL_TRANS := Tween.TRANS_QUAD
+const FALL_EASE := Tween.EASE_IN
+const REST_TRANS := Tween.TRANS_BACK
+const REST_EASE := Tween.EASE_OUT
+## Longer than its motion: a skip steps this far.
+const SKIP := 10.0
+
+var _tween: Tween
+
+
 func _init(look: RaidBoardLookData, book: RaidBoardBook, p_id: String) -> void:
+	MotionSkip.register_passive(self)
 	_look = look
 	id = p_id
 	_entry = book.of("combos", id)
@@ -31,10 +43,23 @@ func slap(after: float) -> void:
 	scale = Vector2.ONE * 1.7
 	modulate.a = 0.0
 	var tw := create_tween()
+	_tween = tw
 	tw.tween_interval(after)
 	tw.tween_property(self, "modulate:a", 1.0, 0.04)
-	tw.parallel().tween_property(self, "scale", Vector2(1.08, 0.94), 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_property(self, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(self, "scale", Vector2(1.08, 0.94), 0.13).set_trans(FALL_TRANS).set_ease(FALL_EASE)
+	tw.tween_property(self, "scale", Vector2.ONE, 0.16).set_trans(REST_TRANS).set_ease(REST_EASE)
+
+
+## MotionSkip: true while it falls.
+func motion_running() -> bool:
+	return _tween != null and _tween.is_valid() and _tween.is_running()
+
+
+## MotionSkip: it is there at once.
+func complete_motion() -> void:
+	if motion_running():
+		_tween.custom_step(SKIP)
+	_tween = null
 
 
 func _draw() -> void:
