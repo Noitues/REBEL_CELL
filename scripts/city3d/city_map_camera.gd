@@ -209,14 +209,14 @@ static func shake(strength: float, secs: float) -> void:
 		return
 	_shake_strength = strength
 	_shake_secs = secs
-	_shake_t0 = Time.get_ticks_msec()
+	_shake_t0 = GameClock.msec()
 
 
 ## The frame offset (px) of the shake now: Vector2.ZERO when none runs. A fixed pattern of the elapsed time, no RNG.
 static func shake_offset() -> Vector2:
 	if _shake_strength <= 0.0:
 		return Vector2.ZERO
-	var t := float(Time.get_ticks_msec() - _shake_t0) / 1000.0
+	var t := float(GameClock.msec() - _shake_t0) / 1000.0
 	if t >= _shake_secs:
 		_shake_strength = 0.0
 		return Vector2.ZERO

@@ -5,7 +5,6 @@ extends TextureRect
 
 const SHADERS := {"soil": preload("res://shaders/city_view/city_view_soil.gdshader"), "road": preload("res://shaders/city_view/city_view_road.gdshader"),
 	"mass": preload("res://shaders/city_view/city_view_mass.gdshader")}
-const BEAM := preload("res://shaders/city_view/city_view_beam.gdshader")
 const SMOKE := preload("res://shaders/city_view/city_view_smoke.gdshader")
 ## How many districts, lamps and fires the shaders know (`city_view.gdshaderinc`, `raid_board.gdshaderinc`).
 const MOST := 32
@@ -22,7 +21,6 @@ var _mats: Array[ShaderMaterial] = []
 
 
 var _smoke := MultiMeshInstance3D.new()
-var _beam := MeshInstance3D.new()  # stands on their roof
 var _sites: Dictionary = {}
 var _map: Image
 var _map_from := 0.0
@@ -30,12 +28,12 @@ var _map_wide := 1.0
 var _fronts := PackedVector4Array()
 var _reach: Dictionary = {}
 ## Their HQ.
-var tower: CityViewTower
+var tower: GenomeCore
 
 
 func _init(p_look: CityViewLookData) -> void:
 	look = p_look
-	tower = CityViewTower.new(look)
+	tower = GenomeCore.new(look.metre)
 	_fronts.resize(MOST)
 	name = "Stage"
 	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -90,16 +88,6 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 	_all(&"front_late", look.front_late)
 	_all(&"front_hot", look.front_hot)
 	_view.add_child(tower)
-	var card := QuadMesh.new()
-	card.size = look.beam_size * look.metre
-	card.center_offset = Vector3(0, card.size.y * 0.5, 0)
-	var light := ShaderMaterial.new()
-	light.shader = BEAM
-	light.set_shader_parameter(&"strength", look.beam_strength)
-	card.material = light
-	_beam.name = "Beam"
-	_beam.mesh = card
-	_view.add_child(_beam)
 	var puff := QuadMesh.new()
 	puff.size = look.smoke_size * look.metre
 	puff.center_offset = Vector3(0, puff.size.y * 0.5, 0)
@@ -117,7 +105,6 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 func set_places(model: CityViewModel) -> void:
 	_sites = model.sites
 	tower.position = Vector3(self.at(CityViewModel.THEIRS).x, 0, self.at(CityViewModel.THEIRS).y) * look.metre
-	_beam.transform = Transform3D(camera.transform().basis, tower.position + Vector3(0, look.tower_size.y * 1.1, 0) * look.metre)
 	var at: Array[Vector3] = []  # x, z in metres, how thick
 	for id in model.fires:
 		for i in 3:
@@ -173,7 +160,7 @@ func set_seed(id: int, metres: float = 0.0) -> void:
 	_all(&"seed_spot", Vector4(p.x * look.metre, p.y * look.metre, metres * look.metre, id))
 
 
-## Their tower: which of its bars of light are on, from the foot up, and how far its gate is open (0 to 1).
+## Their HQ: which of its five lengths burn, from the foot up, and how far its gate is open (0 to 1).
 func set_tower(bars: Array[bool], gate: float) -> void:
 	tower.show_state(bars, gate)
 
@@ -264,7 +251,18 @@ func rest(model: CityViewModel) -> Vector3:
 	pts.append(pixel(at(CityViewModel.THEIRS)) - Vector2(0, look.tower_room))  # it stands clear of the Heat line
 	var box := PencilShapes.bounds(pts)
 	var wide := look.least_wide * maxf(1.0, maxf(box.size.x / look.room.size.x, box.size.y / look.room.size.y))
-	return _on(box.get_center(), wide, look.room.get_center())
+	var pose := _on(box.get_center(), wide, look.room.get_center())
+	if model.raid.is_empty() or (model.raid.get("way", PackedVector2Array()) as PackedVector2Array).is_empty():
+		return pose
+	for i in 3:  # a raid at hand: where they start and the wanted place's name too, which keep their px when the picture grows
+		stand(pose)
+		pts = PackedVector2Array([pixel(model.raid["way"][0]) + Vector2(0, look.raid_room.x), pixel(at(int(model.raid["to"]))) + Vector2(0, look.raid_room.y),
+			pixel(at(CityViewModel.THEIRS)) - Vector2(0, look.tower_room)])
+		for id in model.in_sight():
+			pts.append(pixel(at(id)))
+		box = PencilShapes.bounds(pts)
+		pose = _on(box.get_center(), pose.z * maxf(box.size.x / look.room.size.x, box.size.y / look.room.size.y), look.room.get_center())
+	return pose
 
 
 ## PICKED: place `id` from pose `from`, closer, and part of the way to the middle.

@@ -52,18 +52,21 @@ var _tip_at := Vector2.ZERO
 var _dirty := true
 
 
-func _init() -> void:
+## `ground`: the city it is drawn on, when somebody else holds it (the World); else it brings its own.
+func _init(ground: CityViewGround = null) -> void:
 	name = "CityView"
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_NONE
-	stage = CityViewGround.new(look)
+	stage = ground if ground != null else CityViewGround.new(look)
 	marks = CityViewSigns.new(stage, moves)
 	hand = CityHand.new(marks, moves, choice)
 	line = CityHeatLine.new(look)
 	_over.name = "Over"
 	_over.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_over.draw.connect(_draw_tip)
-	for c: Control in [stage, marks, _over, hand, line]:
+	if ground is World:
+		(ground as World).lend(self)
+	for c: Control in ([stage] if ground == null else []) + [marks, _over, hand, line]:
 		add_child(c)
 		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
@@ -272,6 +275,11 @@ func _raid() -> Dictionary:
 	return model.raid if not model.raid.is_empty() else model.raid_of(choice.site)
 
 
+## Somebody else draws the raid at hand: its way, its ring, the name.
+func _told() -> bool:
+	return model != null and model.raid.get("told", false)
+
+
 func _preview(add: int) -> void:
 	line.add = add
 	line.due = not model.raid.is_empty()
@@ -334,7 +342,7 @@ func _apply() -> void:
 		verb.pressed.connect(go)
 		verb.position = look.verb_at - Vector2(verb.size.x, verb.size.y * 0.5)
 		verb.slap()
-	marks.hit = int(_raid().get("to", CityViewModel.NOWHERE)) if moves.at("raid") >= 1.0 else CityViewModel.NOWHERE
+	marks.hit = int(_raid().get("to", CityViewModel.NOWHERE)) if moves.at("raid") >= 1.0 and not _told() else CityViewModel.NOWHERE
 	marks.held = hand.held != NOBODY
 	if moves.at("leaving") <= 0.0:
 		marks.leaving = CityViewModel.NOWHERE
@@ -342,7 +350,7 @@ func _apply() -> void:
 	marks.posts.clear()
 	for i in model.crew.size():
 		var post := int(model.crew[i].get("site", CityViewModel.NOWHERE))
-		if post != 0 and hand.photos.size() > i and hand.photos[i].posted:
+		if post != CityViewModel.NOWHERE and hand.photos.size() > i and hand.photos[i].posted:
 			marks.posts[post] = hand.photos[i].area().get_center()
 	marks.why.clear()
 	if _tip != "":
@@ -385,7 +393,7 @@ func _peel_name() -> void:
 
 func _draw_plan() -> void:
 	_pencil.begin()
-	var raid := _raid()
+	var raid := _raid() if not _told() else {}
 	var share := moves.at("raid")
 	if not raid.is_empty() and share > 0.0:
 		if _route_of != int(raid["to"]):
@@ -460,7 +468,7 @@ func _cut(way: PackedVector2Array) -> Array[PackedVector2Array]:
 
 
 func _draw_tip() -> void:
-	if not _dashes.is_empty() and _route_of != CityViewModel.NOWHERE and moves.at("raid") > 0.0:
+	if not _told() and not _dashes.is_empty() and _route_of != CityViewModel.NOWHERE and moves.at("raid") > 0.0:
 		RaidBoardGlyphs.unit(_over, "TROOPER", _dashes[0][0], 14.0, Palette.SIGN_RED)
 	if _tip != "":
 		CityViewSigns.words(_over, _tip, _tip_at, look.text_name, Palette.STICKER_SAFE)

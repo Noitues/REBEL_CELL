@@ -2195,6 +2195,7 @@ func _complete_run() -> void:
 	if run.kind == "netrun":
 		op.rank += 1
 	op.runs_completed += 1
+	_record(op)
 	for card in run.temp_cards:
 		op.deck.erase(card)
 	_replace_in_roster(op)
@@ -2207,6 +2208,7 @@ func _complete_run() -> void:
 	for e in _run_daemon_hooks(RC.Trigger.ON_NETRUN_COMPLETE):
 		if e.get("type", "") == "campaign_effect" and int(e.get("effect", -1)) == RC.EffectType.MODIFY_HEAT:
 			_add_heat(int(e["amount"]), String(e.get("source_id", "daemon")))
+	_note_last_run()
 	if corporation != null:
 		var done := CampaignRules.on_run_completed(campaign, corporation, config, run, lookup)
 		if run.kind != EVENT_KIND:
@@ -2226,6 +2228,18 @@ func _mark_hq_event_due() -> void:
 	campaign.venue_event_due = TerminalEventData.Venue.HQ_VIEW
 
 
+## The short record of who ran (the CREW panel): the run's won fights and elites. Shown, never a rule.
+func _record(op: OperativeState) -> void:
+	op.fights_won += run.combats_won
+	op.elites_beaten += run.elites_defeated
+
+
+## The run is over with all of its Heat: this is the last run now.
+func _note_last_run() -> void:
+	if run.kind != EVENT_KIND:
+		campaign.last_run = {"operative": String(run.operative.id), "survived": run.outcome == RunState.Outcome.COMPLETED, "cycles": run.cycles, "heat": run.heat_gained}
+
+
 ## Death (GDD 4.2): permadeath, unbanked loot lost, banked loot kept, Heat +10 + tier.
 func _die() -> void:
 	run.outcome = RunState.Outcome.DIED
@@ -2234,6 +2248,7 @@ func _die() -> void:
 	if op != null:
 		op.alive = false
 		op.hp = 0
+		_record(op)
 	CampaignRules.recall(campaign, run.operative.id)  # a dead operative frees its post
 	campaign.deaths += 1
 	campaign.schematics += run.banked_schematics
@@ -2242,6 +2257,7 @@ func _die() -> void:
 	run.unbanked_assets.clear()
 	last_events.append({"type": "run_died", "text": "%s is flatlined. Unbanked loot lost (%d Cycles, %d asset(s)); %d banked Schematics kept." % [run.operative.name, run.cycles, lost, run.banked_schematics]})
 	_add_heat(HeatRules.death_heat(campaign, config, run.tier), "operative death")
+	_note_last_run()
 	if corporation != null and run.kind != EVENT_KIND:  # the Infected Tide counts the netrun; a dead Genome Core run is a failed breach
 		last_events.append_array(CampaignRules.on_run_closed(campaign, corporation, config, lookup, run.kind == "boss" or run.kind == HQ_LADDER_KIND))
 	_eye_turn_end([] as Array[Dictionary])

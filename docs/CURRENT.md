@@ -30,8 +30,11 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | Part | Current version | Since | Where | Certainty |
 |---|---|---|---|---|
 | How we move between modes | **No cuts.** One camera in one real city, from the title to the raid | 30 Dec | `storyboards/PROGRAM.md` (four rulings), `briefs/world.md` | confirmed |
+| The one world | `World`: one node, one camera, title to street; every screen moves onto it | 30 Dec | `storyboards/WORLD.md` 5, `scripts/ui/world/` | confirmed |
 | Bar for polish | The netrun plates: street, HQ, city night | 30 Dec | `storyboards/plates/street_*`, `solace_hq_*`, `city_night`, `netrun_entry_sheet` | confirmed |
 | Fight screen | The spray-painted four-wedge ring | 30 Dec | plates `fight_*.jpg`; built in Godot on `port-campaign-b`, designer's computer | confirmed |
+| The one place behind every screen | `World` (`scripts/ui/world/`): the browser's city, one camera from the title to the street. No screen builds a city of its own | 30 Dec | `storyboards/WORLD.md` | in the labs; the game's screens move over one at a time |
+| Their HQ as a building | `GenomeCore`, one double helix for title, city, street and end; five lengths = the boss's five powers | 30 Dec | `scripts/ui/city_view/genome_core.gd` | confirmed |
 | Where the fight stands | The ring is the lock on the room's back door: seen from the street, entered by the window, splits open when won | 30 Dec | boards `fight_rest`, `fight_start_won_lost` (branch `claude/helper-fight`) | orchestrator, shown to the designer |
 | CREW, HQ, archive panels | **Composition notebook** | 30 Dec | `briefs/notebook.md`, plates `notebook_*.jpg`; built on `port-campaign-b`, designer's computer | confirmed |
 | `/root` wheel | DV8: torn paper wedges, spray and stencil on the marbled cover | early Dec | plate `notebook_root_wheel.jpg` | log |

@@ -22,17 +22,17 @@ All times, sizes and places: `content/config/city_view_look.tres`. The rules' st
 
 ## The light (judged beside `plates/city_night.jpg`: `city_plate.jpg`)
 Main roads and the ring are rivers of warm light, all others creeks. Thousands of small warm windows on both sides; tubes and signs only in the heart of a quarter, on our ground. Mean brightness of 255 at REST, signs and lamps left out: ours 69, theirs in open tiers 36, tiers not open yet 27, nobody's 25; red lamps on some high roofs, Solace green on the great blocks. The water has a net of light that moves; what is far off lies in haze; a green beam stands on their HQ.
-Not as good as the plate: no curved roads or bridges of light (the browser city has straight streets), their HQ is a stand-in (`CityViewTower`) until group end's building comes, the green of their district is only on its great blocks.
+Not as good as the plate: no curved roads or bridges of light (the browser city has straight streets), their HQ (`GenomeCore`, shared by all views, 200 m wide) is thin from here, so its five lengths are hard to tell apart, the green of their district is only on its great blocks.
 
 ## Districts
 `make_districts.py` reads `tools/raid_board_lab/fixtures/world_1.json` (written by the browser rules): 14 districts by the rules' number, our HQ = 0. `districts.png`: red = number + 1, 0 = nobody's; green = houses are near, only there a street has light. "No place" is `CityViewModel.NOWHERE`. Their HQ is no district there: number 30, placed by eye. The boss and its powers come with the model; which power hangs at which height of the tower is the lab's order (`POWERS`), not a rule.
-A tier 3 place shows its power's sign (`CityPowerSign`, 0 to 4 from the tower's foot up) beside its tier, and struck out among what it gives.
+A tier 3 place shows its power's sign (`CityPowerSign`, 0 to 4 from the helix's foot up) beside its tier, and struck out among what it gives.
 
 ## For the groups that show news in this city
 On `CityViewGround` (`view.stage`):
 - `set_front(id, from, share, wakes)`: `share` of a district's built ground is lit, the nearest to `from` first: streets white-hot, then houses a cluster at a time (group answer's front). Less share runs it back (F6). `wakes`: the same without heat turns shut ground into theirs (G3).
 - `keep(id)`: stays lit when all else goes dark. `set_seed(id, metres)`: lit round its site whatever the front does.
-- `set_tower(bars, gate)`: five bars of light from the foot up, each on or off; the gate 0 to 1.
+- `set_tower(bars, gate)`: the five lengths of `GenomeCore` from the foot up, each on or off; the gate 0 to 1.
 - `reach(id, from, share)`: how far from `from` that front stands, in metres.
 `model.raid = {to, way}`: a raid is at hand (F7). No place can be taken, all goes 25 % darker but the wanted district, its ring and way are drawn, the Heat line says RAID at the line that was crossed; the market stays open.
 While `view.news` is true the view leaves fronts and tower alone; otherwise it plays them itself after `show_model` (0.6 s, from the site, once the camera stands; ground that opens wakes from our side).

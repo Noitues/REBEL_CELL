@@ -297,7 +297,12 @@ func _fighter() -> void:
 		_say(p, "LEVEL 3", Vector2(170, 371), 20, Palette.display(), Palette.STICKER_FILL_YELLOW[0])
 		_heart(p, Vector2(78, 398), 11, Palette.CELL_ACID)
 		_say(p, "60 / 60", Vector2(98, 406), 22, Palette.display(), Palette.TEXT_HI)
-		_say(p, "ON THIS RUN", Vector2(66, 430), 14, Palette.mono(), Palette.NET_CYAN)
+		_say(p, "OUT NOW", Vector2(66, 430), 14, Palette.mono(), Palette.NET_CYAN)
+		var y0 := 500.0
+		for q: Array in [["6", "runs"], ["19", "fights"], ["4", "elites"]]:
+			_say(p, q[0], Vector2(92, y0), 20, Palette.display(), Palette.TEXT_HI, 1.0)
+			_say(p, q[1], Vector2(102, y0), 16, Palette.body_medium(), Palette.TEXT_HI)
+			y0 += 26.0
 		var y := 126.0
 		for q: Array in [["HARD REBOUND", "The first miss of a fight costs no RAM."], ["STEADY", "One more free nudge each turn."]]:
 			_say(p, q[0], Vector2(940, y), 19, Palette.display(), Palette.TEXT_HI)
@@ -325,7 +330,7 @@ func _fighter() -> void:
 				p.draw_circle(Vector2(x + 144, 622), 13, LOOK.border, true, -1.0, true)
 				RaidBoardGlyphs.site(p, at[0], Vector2(x + 144, 622), 7, Palette.VINYL_INK)
 				_say(p, at[1], Vector2(x + 164, 628), 15, Palette.display(), LOOK.border)
-				_say(p, "until after the next raid", Vector2(x + 128, 650), 13, Palette.body_medium(), Palette.TEXT_MID)
+				_say(p, "until the next raid is over", Vector2(x + 128, 650), 13, Palette.body_medium(), Palette.TEXT_MID)
 			x += 306.0)
 	if fight:
 		_pencil("In hand", Vector2(300, 86), -1.5)
@@ -336,6 +341,8 @@ func _fighter() -> void:
 		_pencil("Deck", Vector2(300, 86), -1.5)
 		_cards(HAND, Vector2(300, 122), 0.98)
 		_cards(LEFT, Vector2(300, 294), 0.98)
+	_pencil("So far", Vector2(70, 444), -1.5)
+	_leaf(["US", "LOST"], 0)
 	_pencil("Talents", Vector2(936, 74), -1.5)
 	_pencil("Implants", Vector2(936, 252), -1.5)
 	_pencil("At a place, in a raid", Vector2(936, 414), -1.5)

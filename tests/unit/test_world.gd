@@ -1,0 +1,154 @@
+extends GutTest
+## The one world (docs/storyboards/WORLD.md), tier fast: what is there follows from the pose, a street is built in pieces and waited for, the layer over
+## the city touches nothing of the rules', and the city view runs on it.
+
+const SCREEN := Vector2(1280, 720)
+const SITE := 1  # ANCHOR HARBOR
+
+var _campaign := CityLabCampaign.new()
+var _world: World
+
+
+func before_all() -> void:
+	CityMeshes.of_session().close()
+
+
+func after_each() -> void:
+	Motion.force_live = false
+	if is_instance_valid(_world):
+		_world.free()
+
+
+func after_all() -> void:
+	CityMeshes.of_session().close()
+
+
+func _open() -> World:
+	_world = World.new()
+	add_child(_world)
+	_world.size = SCREEN
+	_world.open(CityLabCampaign.CITY, CityLabCampaign.MAP, _campaign.from, _campaign.to, SCREEN)
+	_world.set_places(_campaign.model())
+	_world.stand(_world.rest(_campaign.model()))
+	return _world
+
+
+func test_numbers_are_sound() -> void:
+	assert_eq((load(WorldLookData.CONFIG_PATH) as WorldLookData).validate(), [] as Array[String])
+	assert_eq((load(WorldCityLayerData.CONFIG_PATH) as WorldCityLayerData).validate(), [] as Array[String])
+
+
+func test_layer_touches_only_houses() -> void:
+	var plain := RaidBoardCity.read(CityLabCampaign.CITY)
+	var laid := RaidBoardCity.read(CityLabCampaign.CITY)
+	var layer: WorldCityLayerData = load(WorldCityLayerData.CONFIG_PATH)
+	layer.lay_on(laid)
+	assert_eq(laid.courses, plain.courses, "streets are the rules'")
+	assert_eq(laid.corners, plain.corners, "crossings too")
+	assert_eq(laid.blocks, plain.blocks, "blocks too")
+	assert_eq(laid.footprints.size(), plain.footprints.size(), "every house keeps its number")
+	assert_true(range(plain.heights.size()).all(func(i: int) -> bool: return laid.heights[i] >= plain.heights[i]), "no house gets lower")
+	var other := RaidBoardCity.new()
+	layer.lay_on(other)
+	assert_eq(other.footprints.size(), 0, "it is laid on no other city")
+
+
+func test_every_site_has_a_street_for_three_lanes() -> void:
+	var city := RaidBoardCity.read(CityLabCampaign.CITY)
+	var layer: WorldCityLayerData = load(WorldCityLayerData.CONFIG_PATH)
+	layer.lay_on(city)
+	for id: int in _campaign.sites:
+		assert_true(layer.streets.has(id), "%s has a street" % _campaign.sites[id]["name"])
+		var which: Vector2i = layer.streets[id]
+		var plan := WorldStreetPlan.of(city, which.x, _campaign.sites[id]["at"], 420.0, 0.1, which.y == 1)
+		plan.rooms(8, StreetR2OneCity.floor_bu(), 0.12)
+		assert_eq(plan.columns.size(), 8, "%s: columns" % _campaign.sites[id]["name"])
+
+
+func test_a_mixed_pose_is_the_same_both_ways() -> void:
+	var up := WorldPose.new(Vector3(10, 0, 20), 135, 40, 500, 0)
+	var down := WorldPose.new(Vector3(50, 3, 60), 80, 7, 16, 52)
+	for k: float in [0.0, 0.2, 0.5, 0.8, 1.0]:
+		assert_true(up.mix(down, k).same_as(down.mix(up, 1.0 - k)), "share %s" % k)
+	assert_almost_eq(up.mix(down, 0.001).lens, WorldPose.LEAST, 0.01, "the lens opens from almost nothing")
+
+
+func test_shaders_have_every_place_to_add_to() -> void:
+	WorldShaders.missing.clear()
+	for part: String in ["mass", "soil", "road", "house"]:
+		assert_not_null(WorldShaders.of(part))
+	assert_eq(WorldShaders.missing, [] as Array[String])
+
+
+func test_city_view_runs_on_the_world() -> void:
+	_open()
+	var view := CityView.new(_world)
+	add_child_autofree(view)
+	view.size = SCREEN
+	view.open(CityLabCampaign.CITY, CityLabCampaign.MAP, _campaign.from, _campaign.to, _campaign.model())
+	assert_same(view.stage, _world)
+	assert_true(_world.visible, "lent to the view")
+	assert_almost_eq(_world.pixel(_world.at(6)), view.marks.px(6), Vector2(0.5, 0.5), "marks stand where the world draws")
+	remove_child(view)
+	assert_false(_world.visible, "back when the view goes")
+	add_child(view)
+
+
+func test_down_waits_for_the_street_and_a_press_does_not() -> void:
+	_open()
+	watch_signals(_world)
+	_world.prepare_street(SITE, 7)
+	assert_false(_world.has_street(SITE), "it takes a while")
+	var goal := _world.street_pose(40.0)
+	_world.descend(goal)  # headless: no motion, the last pose at once
+	assert_true(_world.has_street(SITE), "who jumps to the end finds the street standing")
+	assert_true(_world.shown().same_as(goal))
+	assert_true(_world.street.fronts.root.visible)
+	assert_signal_emitted(_world, "street_ready")
+	assert_eq(_world.street.fronts.rooms.size(), 24, "eight steps, three lanes")
+	_world.stand(_world.rest(_campaign.model()))
+	assert_false(_world.street.fronts.root.visible, "from above there are no fronts")
+	_world.drop_street()
+	assert_null(_world.street)
+
+
+func test_the_camera_waits_high_up_and_goes_on_by_itself() -> void:
+	Motion.force_live = true
+	_open()
+	_world.numbers = _world.numbers.duplicate()
+	_world.numbers.down_first = 0.4
+	_world.prepare_street(SITE, 7)
+	var goal := _world.street_pose(40.0)
+	var run := _world.descend(goal)
+	var lowest := INF
+	var frames := 0
+	while run != null and is_instance_valid(run) and run.running() and frames < 5000:
+		if not _world.has_street(SITE):
+			lowest = minf(lowest, _world.shown().wide / _world.look.metre)
+		frames += 1
+		await get_tree().process_frame
+	assert_true(_world.has_street(SITE))
+	assert_gt(lowest, _world.numbers.wait_across * 0.5, "it does not come near a street that is not there")
+	assert_true(_world.shown().same_as(goal), "and it arrives")
+
+
+func test_street_is_built_in_pieces() -> void:
+	_open()
+	_world.prepare_street(SITE, 7)
+	var street := _world.street
+	while street.fronts.waits():
+		await get_tree().process_frame
+	var pieces := 1
+	while not street.fronts.work():
+		pieces += 1
+	assert_gt(pieces, 60, "one house, room or sign at a time")
+	street.finish()
+	assert_true(street.is_done())
+
+
+func test_light_is_a_pool() -> void:
+	var light := WorldStreetLight.new()
+	light.pool(Vector2(0, 30), Vector2(20, 20), Color.WHITE, 1.0)
+	assert_gt(light.at(Vector2(1, 31)).x, 0.9)
+	assert_lt(light.at(Vector2(15, 31)).x, 0.3)
+	assert_eq(light.at(Vector2(40, 31)), Vector3.ZERO, "dark between")

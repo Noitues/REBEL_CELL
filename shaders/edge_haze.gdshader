@@ -41,13 +41,24 @@ uniform float roof_px;
 uniform vec2 roof_high;
 uniform vec2 window_px;
 uniform float window_lit;
+uniform float wisps;
+uniform float wisp_px;
+uniform float wisp_high;
 
-// The torn upper edge of bank `k` at `along` (px), 0 to 1.
+// Straight pieces between uneven corners, 0 to 1: how paper tears.
+float facets(float x, float k) {
+	float i = floor(x);
+	float corner = i + 0.7 * rcl_hash12(vec2(i, k));
+	i -= step(x, corner);
+	float from = i + 0.7 * rcl_hash12(vec2(i, k));
+	float to = i + 1.0 + 0.7 * rcl_hash12(vec2(i + 1.0, k));
+	return mix(rcl_hash12(vec2(i, k + 9.0)), rcl_hash12(vec2(i + 1.0, k + 9.0)), (x - from) / (to - from));
+}
+
+// The torn upper edge of bank `k` at `along` (px), 0 to 1: big slopes, broken by smaller ones and by rags.
 float torn(float along, float k) {
 	float x = along / billow_px + k * 13.7;
-	float low = rcl_fbm2(vec2(x, k * 3.1), 3);
-	float rag = abs(rcl_vnoise2(vec2(x * 4.3, k + 5.0)) * 2.0 - 1.0);
-	return clamp(low * 1.15 - 0.1 + rag * 0.16, 0.0, 1.0);
+	return facets(x * 1.7, k) * 0.62 + facets(x * 6.1, k + 31.0) * 0.26 + facets(x * 23.0, k + 47.0) * 0.12;
 }
 
 void fragment() {
@@ -109,6 +120,12 @@ void fragment() {
 			float strong = smoothstep(0.15, 0.5, 0.5 - abs(fract(stretch) - 0.5)) * step(0.45, rcl_hash12(vec2(floor(stretch), k + 67.0)));
 			float glow = strong * pow(1.0 - above / neon_high, 2.0);
 			banks += neon[clamp(hue, 0, NEONS - 1)].rgb * neon_seen * (glow > g ? 1.0 : 0.25 * glow);
+		}
+		// A few wisps: slivers torn off the edge, sprayed, hanging just over it.
+		float wisp = facets(side / wisp_px, k + 77.0) - (1.0 - wisps);
+		if (depth <= 0.0 && wisp > 0.0) {
+			float off = abs(above - wisp_high * (0.4 + facets(side / wisp_px * 2.3, k + 83.0))) / (wisp_high * 0.5 * wisp / wisps);
+			banks = off < g + 0.35 && off < 1.0 ? haze_2.rgb : banks;
 		}
 		if (depth > 0.0) {
 			float lit = 1.0 - depth / (bank_spray * (0.7 + 0.6 * rcl_vnoise2(vec2(along / billow_px * 2.0, k))));
