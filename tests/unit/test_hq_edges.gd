@@ -3,12 +3,12 @@ extends GutTest
 
 
 
-func _stage() -> CityViewStage:
-	var stage := CityViewStage.new(load("res://content/config/city_view_look.tres"))
+func _stage() -> EndStage:
+	var stage := EndStage.new(load("res://content/config/city_view_look.tres"))
 	add_child_autofree(stage)
 	stage.size = Vector2(1280, 720)
 	var campaign := CityLabCampaign.new()
-	stage.open(TheirHq.clear_ground(CityLabCampaign.city), CityLabCampaign.MAP, campaign.from, campaign.to, stage.size)
+	stage.open_end(campaign)
 	return stage
 
 

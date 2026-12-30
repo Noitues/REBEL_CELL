@@ -1,5 +1,5 @@
 # H6: THE CASE FILE, won 3.2 s, lost 2.4 s
-Sheet: `H6_case_file.jpg`.
+Sheet: `H6_case_file.jpg` (frames of the film). **Revised on the evening of 2026-12-30:** THE GENOME CORE; nothing covers a load; H7 as "doors" has it now.
 
 ## 1. Idea
 **Lost:** they close the file on us. It comes down on our dark city, flat and heavy, in order.
@@ -18,7 +18,7 @@ Filmed, both. One folder on a brown desk with cover, stamp and notes, 0.9 s to o
 **WON**
 | # | Time | What happens | Camera | Eye, and what leads it | Light and value | Effects | Marks | Quiet |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 0.00-0.60 | Verb, word and row go down; white specks burst from all storeys of the tower | still, H3's end | tower | city as it is | paper, small | none | city |
+| 1 | 0.00-0.60 | Verb, word and row go down; white specks burst from both towers of the helix | still, H3's end | tower | city as it is | paper, small | none | city |
 | 2 | 0.60-1.60 | They drift over the whole city and past us, larger and larger | still | with the nearest | white over neon | about 300 sheets, flat facets, two tones | none | tower |
 | 3 | 1.60-2.10 | One turns twice and lands before our eyes, 7 degrees off. No folder; a corner is torn off, and with it the signature | knock 3 px | the sheet | paper the lightest | the rest thins out | none | city 85 % |
 | 4 | 2.25-2.60 | CASE CLOSED slaps on: **our** sticker on **their** paper | knock 4 px | word | word | none | yellow sticker | all |
@@ -48,7 +48,7 @@ Once per campaign. A press ends it with the file open and does nothing else; but
 - MUST 3. The far city behind the file instead of the desk, in both.
 
 **CAMERA AND TIMING**
-- MUST 4. `PAPER` cover of "doors" with side above, below or none; one knock.
+- MUST 4. The folder comes from above or below **over** the living city; one knock. It hides no load.
 
 **DATA**
 - MUST 5. Prints come from the new city, no longer from `EndShot`.
@@ -56,7 +56,7 @@ Once per campaign. A press ends it with the file open and does nothing else; but
 NICE: the same sheets lie in the street of the title after a win.
 
 ## 7. Open rule questions
-1. H7 closes "the folder" and theirs is taken away "by them", then their tower goes dark. After H3 the tower is already ours. *Default: won, the sheets slide off downwards and our sticker with them; the change of light in H7 is their tower turning from dark to ours. Lost: H7 as approved.* It is a change to an approved board of "doors": please decide.
+1. *Decided with "doors":* won, the sheets slide off downwards and our sticker with them; **no light changes in H7**, the helix has been ours since H3. Then the camera flies from the far pose to the title's in about 1.2 s. For it: `HqCaseFile` is one Control with nothing but sheets, sticker and buttons; the city is another node under it, and at rest it stands exactly on `HqPose.far()`. Lost: H7 as approved.
 2. AT LARGE in the field STATUS when won? *Default: stays, it is their word for us.*
 3. The Cell's CASE CLOSED: do we want our word to be theirs? *Default: yes, that is the joke.*
 

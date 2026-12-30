@@ -1,6 +1,6 @@
 class_name TheirHqBuild
 extends RefCounted
-## Faces, boxes, beams and cables for their tower and its avenue (`TheirTowerMesher`, `TheirAvenueMesher`), in metres in the tower's own
+## Faces, boxes, beams and cables for their tower and its avenue (`GenomeCoreMesher`, `TheirAvenueMesher`), in metres in the tower's own
 ## frame: z runs from its front down the avenue, x to the right as one looks at the gate from the street. Pure geometry.
 ##
 ## Vertex data (`their_hq.gdshader`): UV = metres along the face and up; UV2 = part (`Part`), seed; CUSTOM0 = the face's length and height,

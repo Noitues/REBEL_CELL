@@ -7,9 +7,13 @@ extends Control
 
 const LATE: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 13]
 const TWO_OUT := [true, true, false, false, true]
-const CREW := [["Hex", &"breaker"], ["Drift", &"ghost"], ["Flint", &"rigger"], ["Onyx", &"wrecker"], ["Moth", &"phantom"], ["Rook", &"breaker"]]
-const PLACES := ["ORCHARD LAB", "COLD STORE", "GLASSWORKS", "PIER NINE", "OLD MINT"]
-const FIGHT := "res://docs/art_review/PARITY/fixes/B2_b_boss_start.png"
+## Name, whose bust stands in for the photo (the four classes have none yet), class.
+const CREW := [["Hex", &"breaker", "HACKER"], ["Drift", &"ghost", "GUNNER"], ["Flint", &"rigger", "FIXER"], ["Onyx", &"wrecker", "SAPPER"], ["Moth", &"phantom", "GUNNER"], ["Rook", &"breaker", "SAPPER"]]
+const WORLD := "res://tools/raid_board_lab/fixtures/world_1.json"
+const BOSSES := {"autoclave": "AUTOCLAVE", "bloom": "THE BLOOM", "triage": "TRIAGE", "consent": "INFORMED CONSENT", "helix": "HELIX"}
+## Stands in for the fight screen: a plate, with what hangs before the ring (px) taken off it.
+const FIGHT := "res://docs/storyboards/plates/fight_boss_midturn.jpg"
+const HUNG: Array[Rect2i] = [Rect2i(20, 10, 270, 440), Rect2i(20, 570, 225, 100), Rect2i(365, 585, 595, 110), Rect2i(1025, 30, 150, 130), Rect2i(936, 170, 344, 425), Rect2i(970, 585, 260, 110)]
 
 var stage: EndStage
 var campaign := CityLabCampaign.new()
@@ -26,8 +30,7 @@ func _ready() -> void:
 	add_child(stage)
 	stage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	await get_tree().process_frame
-	stage.open(TheirHq.clear_ground(CityLabCampaign.city), CityLabCampaign.MAP, campaign.from, campaign.to, size)
-	stage.hq = stage.put_hq()
+	stage.open_end(campaign)
 	stage.sharpen()
 	campaign.ours.assign(LATE)
 	stage.set_places(campaign.model())
@@ -53,7 +56,7 @@ func _way() -> void:
 		.to(HqPose.gate(), 0.8, &"answer").rest(0.6))
 	stage.hq.set_powers([])
 	stage.hq.set_light(-1, 2000, true)
-	stage.set_front(99999, 99999)
+	stage.set_end_front(99999, 99999)
 	await _run(CameraPath.new(HqPose.gate()).rest(0.7).to(HqPose.face(), 0.8).rest(0.8).to(HqPose.far(), 2.0).rest(1.2))
 
 
@@ -82,8 +85,13 @@ func _h3_last() -> void:
 
 func _won(f: HqFacts) -> void:
 	var e := HqWon.new()
-	var img := Image.load_from_file(ProjectSettings.globalize_path(FIGHT))
-	e.from_fight(ImageTexture.create_from_image(img), Rect2(200, 288, 98, 98))
+	var door := Image.load_from_file(ProjectSettings.globalize_path(FIGHT))
+	door.convert(Image.FORMAT_RGBA8)
+	var hung := Image.create(door.get_width(), door.get_height(), false, Image.FORMAT_RGBA8)
+	for r in HUNG:
+		hung.blit_rect(door, r, r.position)
+		door.fill_rect(r, door.get_pixel(320, 540))
+	e.from_fight(ImageTexture.create_from_image(door), ImageTexture.create_from_image(hung), Rect2(560, 230, 160, 160))
 	await _play(e, f)
 
 
@@ -111,7 +119,7 @@ func _file(end: HqCaseFile.End, f: HqFacts, before: Control = null) -> void:
 	d.abandoned = end == HqCaseFile.End.STOPPED
 	d.corporation_id = &"solace"
 	d.corporation_name = "Solace Biosystems"
-	d.boss_name = "The Genome Core"
+	d.boss_name = f.boss
 	d.cell_number = 3
 	d.runs_started = 24
 	d.runs_completed = 21
@@ -136,7 +144,7 @@ func _file(end: HqCaseFile.End, f: HqFacts, before: Control = null) -> void:
 	d.beats.assign([{"title": "Recall notice", "text": "The Genome Core goes dark and the recall notice ships itself: every batch of device polled the patch on the next check-in. Solace announces nothing."}])
 	for i in f.crew.size():
 		var c := f.crew[i]
-		d.crew.append({"id": c["id"], "name": c["name"], "class_id": c["class_id"], "class_name": String(c["class_id"]).capitalize(), "rank": 3 + i % 3, "alive": not c["lost"],
+		d.crew.append({"id": c["id"], "name": c["name"], "class_id": c["class_id"], "class_name": c["cls"], "rank": 3 + i % 3, "alive": not c["lost"],
 			"runs": 6 - i % 4, "post": "Pier Nine" if i == 1 else ""})
 		d.deaths += 1 if c["lost"] else 0
 	d.most_troublesome = d.crew[1]
@@ -160,9 +168,12 @@ func _facts(out: Array, lost: Array = []) -> HqFacts:
 	var f := HqFacts.new()
 	f.corp_name = "Solace"
 	f.corp_color = Color(0.59, 1.0, 0.27)
+	var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(WORLD))
+	f.boss = BOSSES[world["boss"]]
+	var takes: Array = world["districts"].filter(func(d: Dictionary) -> bool: return d["takes"] != "")
 	for i in 5:
 		var p := _one(i, false)
-		f.powers.append({"out": i in out, "by": p["name"] if i in out else "", "class_id": p["class_id"], "id": p["id"], "place": PLACES[i], "seen": true})
+		f.powers.append({"name": takes[i]["takes"], "out": i in out, "by": p["name"] if i in out else "", "class_id": p["class_id"], "id": p["id"], "place": takes[i]["name"], "seen": true})
 	for i in CREW.size():
 		f.crew.append(_one(i, i in lost))
 	f.who = f.crew[-1]
@@ -170,7 +181,7 @@ func _facts(out: Array, lost: Array = []) -> HqFacts:
 
 
 func _one(i: int, lost: bool) -> Dictionary:
-	return {"name": CREW[i][0], "class_id": CREW[i][1], "id": StringName("op_%d" % i), "lost": lost}
+	return {"name": CREW[i][0], "class_id": CREW[i][1], "cls": CREW[i][2], "id": StringName("op_%d" % i), "lost": lost}
 
 
 func _play(e: HqEdge, f: HqFacts) -> void:

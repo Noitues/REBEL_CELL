@@ -29,10 +29,9 @@ func _ready() -> void:
 	stage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	await get_tree().process_frame
 	var t := Time.get_ticks_msec()
-	stage.open(TheirHq.clear_ground(CityLabCampaign.city), CityLabCampaign.MAP, campaign.from, campaign.to, size)
+	stage.open_end(campaign)
 	print("CITY ", Time.get_ticks_msec() - t)
 	t = Time.get_ticks_msec()
-	stage.hq = stage.put_hq()
 	print("HQ ", Time.get_ticks_msec() - t)
 	stage.sharpen()
 	campaign.ours.assign(LATE)
@@ -44,6 +43,7 @@ func _ready() -> void:
 	stage.set_spots([])
 	stage.set_fires([])
 	stage.hq.set_gate(1.0)
+	stage.hq.set_names(["SHORT", "FEED", "MORE", "SHIELD", "DEEP"])
 	var all := poses()
 	stage.stand(stage.rest(campaign.model()))
 	var rest := HqPose.of_slant(stage.camera, stage.look.metre)
@@ -68,13 +68,13 @@ func _light(state: String) -> void:
 	match state:
 		"red":
 			stage.hq.set_light(9999, -1)
-			stage.set_front(0, 0)
+			stage.set_end_front(0, 0)
 		"dead":
 			stage.hq.set_light(-1, -1)
-			stage.set_front(2600, 0, 0.0)
+			stage.set_end_front(2600, 0, 0.0)
 		"climb":
 			stage.hq.set_light(-1, 430)
-			stage.set_front(2600, 420, 0.0)
+			stage.set_end_front(2600, 420, 0.0)
 		"won":
 			stage.hq.set_light(-1, 2000, true)
-			stage.set_front(99999, 1700)
+			stage.set_end_front(99999, 1700)

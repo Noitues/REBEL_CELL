@@ -1,6 +1,6 @@
 class_name HqEdge
 extends Control
-## The base of the sequences round their HQ (storyboards H1, H3, H6) over a `CityViewStage` with their HQ in it. The picture is a function
+## The base of the sequences round their HQ (storyboards H1, H3, H6) over a `CityViewGround` with their HQ in it. The picture is a function
 ## of one clock (`seek`), so that a press, reduce effects and headless all land on the same last picture. An open panel or pause lets the
 ## clock stand. View only: it is told the facts and says when it is over.
 
@@ -10,7 +10,7 @@ signal rested(skipped: bool)
 const LOOK: HqEdgeLookData = preload("res://content/config/hq_edge_look.tres")
 const STEP_MOST := 0.1
 
-var stage: CityViewStage
+var stage: CityViewGround
 var hq: TheirHq
 var facts: HqFacts
 var pencil: PencilSet
@@ -20,7 +20,7 @@ var _knocks: Array[Vector2] = []  # when, how strong
 
 
 ## Lays the sequence over `p_stage`; it stands on its first picture until `play`.
-func setup(p_stage: CityViewStage, p_hq: TheirHq, p_facts: HqFacts) -> void:
+func setup(p_stage: CityViewGround, p_hq: TheirHq, p_facts: HqFacts) -> void:
 	stage = p_stage
 	hq = p_hq
 	facts = p_facts
@@ -28,6 +28,7 @@ func setup(p_stage: CityViewStage, p_hq: TheirHq, p_facts: HqFacts) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hq.set_boss(facts.corp_color, facts.crest)
 	hq.set_powers(facts.burning())
+	hq.set_names(facts.names())
 	_build()
 	pencil = PencilSet.under(self)
 	MotionSkip.register(self)
@@ -138,8 +139,8 @@ func _px(p: Vector3) -> Vector2:
 
 ## The four corners of board `i` on the screen, from the upper left round.
 func _board(i: int) -> PackedVector2Array:
-	var m := TheirTowerMesher.board(i)
-	var b := TheirTowerMesher.BOARD
+	var m := GenomeCoreMesher.board(i)
+	var b := GenomeCoreMesher.BOARD
 	return PackedVector2Array([_px(m + Vector3(-b.x, b.y, 0)), _px(m + Vector3(b.x, b.y, 0)), _px(m + Vector3(b.x, -b.y, 0)), _px(m + Vector3(-b.x, -b.y, 0))])
 
 
@@ -148,5 +149,7 @@ func _strike(i: int, k: float) -> void:
 	if k <= 0.0:
 		return
 	var c := _board(i)
+	if c[0].distance_to(c[1]) < LOOK.strike_least:
+		return
 	var strokes: Array[PackedVector2Array] = [PackedVector2Array([c[3].lerp(c[1], -0.08), c[3].lerp(c[1], 1.08)]), PackedVector2Array([c[0].lerp(c[2], -0.05), c[0].lerp(c[2], 1.05)])]
 	pencil.stroke("board%d" % i, strokes, GreasePencilMark.Ink.PLAN, k, 0.0, false, i + 1, true)

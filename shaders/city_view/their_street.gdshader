@@ -98,18 +98,16 @@ void fragment() {
 		if (wall < front && hit.z > 222.0) seen = row(hit, sign(ray.x), state);
 		else {
 			hit = at + ray * front;
-			if (hit.y < FIRST) seen = hq_gate() * gate_open * step(abs(hit.x), 21.0) * step(hit.y, 46.0) * 1.1;
+			if (hit.y < 40.0) seen = hq_gate() * gate_open * step(abs(hit.x), 17.0) * step(hit.y, 34.0) * 1.1;
 			else {
-				int i = int((hit.y - FIRST) / STEP);
-				if (i < 5) {
-					float y = hit.y - FIRST - STEP * float(i), w = WIDE - THINNER * float(i);
-					vec3 c = hq_light(i, FIRST + STEP * float(i) + BOARD_UP);
-					vec2 q = abs(vec2(hit.x, y - BOARD_UP)) / BOARD_HALF;
-					if (abs(hit.x) < w) {
-						seen = max(q.x, q.y) < 1.0 ? c * (max(q.x, q.y) > 0.86 || length(q) < 0.62 ? 1.0 : 0.3) : (y > 123.0 && y < 134.0 ? c : vec3(0.0));
-						seen += (hit.y < our_top ? vec3(1.0, 0.56, 0.2) : vec3(0.3, 0.42, 0.7) * step(hit.y, their_top)) * step(0.7, rb_hash(floor(vec2(hit.x / 8.4, y / 9.0)))) * step(1.0, max(q.x, q.y)) * 0.25;
-					}
+				hit = at + ray * (m.y / -ray.z); // the helix stands on the avenue's end
+				for (int i = 0; i < 5; i++) {
+					vec2 q = abs(vec2(hit.x, hit.y - BOARDS[i])) / BOARD_HALF;
+					if (max(q.x, q.y) < 1.0) seen = hq_light(i, BOARDS[i]) * (max(q.x, q.y) > 0.86 || q.y < 0.5 ? 1.0 : 0.3);
 				}
+				float turn = hit.y * HELIX_TURN.x + HELIX_TURN.y, off = abs(abs(hit.x) - abs(cos(turn)) * 95.0);
+				float ring = max(step(0.8, fract(hit.y / 22.0)), step(25.0, off)); // its rings and its edges, the skin is black
+				if (off < 33.0 && hit.y < 860.0) seen = (hit.y < our_top ? vec3(1.0, 0.56, 0.2) : vec3(0.4, 0.95, 0.3) * step(hit.y, their_top)) * (0.06 + 0.5 * ring);
 			}
 		}
 	}

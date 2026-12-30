@@ -1,7 +1,7 @@
 class_name HqWon
 extends HqEdge
-## H3, the boss is beaten: the fight falls apart before their tower, the tower goes out from the top, a second of nothing, then our light
-## climbs it, runs through the whole city, and everybody who was ever with us hangs under it. Ends on one verb and stays there.
+## H3, the boss is beaten: their lock breaks in two and slides away, behind it the top of their tower; it goes out from there down and we go down
+## with the dark, a second of nothing in the street, then our light climbs it, runs through the whole city, and everybody who was ever with us hangs under it. Ends on one verb and stays there.
 
 ## The verb under the last picture was pressed: on to their file on us.
 signal file_asked
@@ -14,13 +14,16 @@ const WINNER := 1.33
 const ROW_MOST := 10
 const WALL_AT := Vector3(-66, 40, 0)
 
-## The last picture of the fight, and where our own wheel's hub is in it (px); without one the fight's part is left out.
+## The last picture of the fight: the door with the ring on it, what hangs before it (papers, cards), and where the ring's hub is (px); without
+## one the fight's part is left out.
 var fight: Texture2D
+var papers: Texture2D
 var hub := Rect2()
 var button: VinylButton
 var _hero: CrewPrint
 var _bits: FallingBits
-var _whole: TextureRect
+var _hung: TextureRect
+var _leaves: Array[TextureRect] = []
 var _taken: VinylSticker
 var _word_up: VinylSticker
 var _row: Array[CrewPrint] = []
@@ -28,24 +31,26 @@ var _path: CameraPath
 
 
 ## The fight as it was, for the first beats; before `setup`.
-func from_fight(picture: Texture2D, our_hub: Rect2) -> void:
-	fight = picture
+func from_fight(door: Texture2D, before_it: Texture2D, our_hub: Rect2) -> void:
+	fight = door
+	papers = before_it
 	hub = our_hub
 
 
 func _build() -> void:
 	hq.set_gate(1.0)
-	_path = CameraPath.new(HqPose.face()).rest(LOOK.way_out.x).to(HqPose.far(), LOOK.way_out.y - LOOK.way_out.x)
+	_path = CameraPath.new(HqPose.crown()).rest(LOOK.way_down.x).to(HqPose.face(), LOOK.way_down.y - LOOK.way_down.x).rest(LOOK.way_out.x - LOOK.way_down.y).to(HqPose.far(), LOOK.way_out.y - LOOK.way_out.x)
 	if fight != null:
+		var half := Vector2(fight.get_width() * 0.5, fight.get_height())
+		for i in 2:
+			var leaf := AtlasTexture.new()
+			leaf.atlas = fight
+			leaf.region = Rect2(Vector2(half.x * i, 0), half)
+			_leaves.append(_picture(leaf, Rect2(size.x * 0.5 * i, 0, size.x * 0.5, size.y)))
+		_hung = _picture(papers, Rect2(Vector2.ZERO, size))
 		_bits = FallingBits.new()
 		add_child(_bits)
-		_bits.setup(fight, Rect2(Vector2.ZERO, size), size.y, LOOK.bit_px)
-		_whole = TextureRect.new()
-		_whole.texture = fight
-		_whole.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		_whole.size = size
-		_whole.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(_whole)
+		_bits.setup(papers, Rect2(Vector2.ZERO, size), size.y, LOOK.bit_px)
 	var who := facts.row()
 	for i in who.size() - 1:
 		_row.append(CrewPrint.new(who[i], LOOK.photo, [-3.0, 2.0, -1.5, 3.0][i % 4], who[i].get("lost", false)))
@@ -57,7 +62,7 @@ func _build() -> void:
 	button = VinylButton.new(tr(VERB), VinylSticker.Fill.PINK, roundi(LOOK.verb_px))
 	button.pressed.connect(func() -> void: file_asked.emit())
 	add_child(button)
-	_knocks = [Vector2(0.02, LOOK.knock_px * 1.6), Vector2(LOOK.hero_slap.y, LOOK.knock_px), Vector2(LOOK.taken_slap.y, LOOK.knock_px), Vector2(LOOK.overthrown.y, LOOK.knock_px)]
+	_knocks = [Vector2(0.02, LOOK.knock_px * 1.6), Vector2(LOOK.leaves.x, LOOK.knock_px), Vector2(LOOK.hero_slap.y, LOOK.knock_px), Vector2(LOOK.taken_slap.y, LOOK.knock_px), Vector2(LOOK.overthrown.y, LOOK.knock_px)]
 
 
 func length() -> float:
@@ -81,9 +86,11 @@ func _show(t: float) -> void:
 
 ## Theirs from the top down, board by board, each as its own beat; then ours from the gate up, down the street, and over the city.
 func _light(t: float) -> void:
-	var top := TheirTowerMesher.FIRST + TheirTowerMesher.STEP * TheirTowerMesher.STOREYS
-	var out := floorf((t - LOOK.boards_out) / LOOK.board_step) + 1.0
-	var theirs := 99999.0 if t < LOOK.boards_out else maxf(top - TheirTowerMesher.STEP * out, 24.0)
+	var top := GenomeCoreMesher.TOP
+	var out := floori((t - LOOK.boards_out) / LOOK.board_step) + 1
+	var theirs := top * 2.0
+	if out > 0:
+		theirs = GenomeCoreMesher.board(maxi(GenomeCoreMesher.POWERS - out, 0)).y - GenomeCoreMesher.BOARD.y
 	if t >= LOOK.gate_out:
 		theirs = -1.0
 	var ours := -1.0
@@ -98,7 +105,7 @@ func _light(t: float) -> void:
 	if t >= LOOK.front.x:
 		var k := part(t, LOOK.front)
 		reach = LOOK.city_far * 2.0 if k >= 1.0 else lerpf(LOOK.street_far, LOOK.city_far, k * k * (1.6 - 0.6 * k))
-	stage.set_front(dark, reach)
+	stage.set_end_front(dark, reach)
 	# the second of nothing is the darkest picture of the campaign
 	stage.modulate = Palette.NO_TINT.darkened(LOOK.nothing_dark * part(t, Vector2(LOOK.gate_out, LOOK.gate_out + 0.1)) * (1.0 - part(t, LOOK.ours_gate)))
 
@@ -107,10 +114,24 @@ func _fight(t: float) -> void:
 	if fight == null:
 		return
 	var k := part(t, LOOK.fight_falls)
-	_whole.visible = k <= 0.0
+	_hung.visible = k <= 0.0
 	_bits.visible = k > 0.0 and k < 1.0
 	_bits.set_k(k)
-	_whole.modulate = Palette.NO_TINT.darkened(0.25 * part(t, LOOK.hero_out))
+	var o := part(t, LOOK.leaves)
+	for i in 2:  # it gives with a jerk, then runs
+		_leaves[i].visible = o < 1.0
+		_leaves[i].position.x = size.x * 0.5 * i + (i * 2 - 1) * size.x * 0.52 * (0.04 * minf(o * 6.0, 1.0) + 0.96 * o * o)
+
+
+func _picture(tex: Texture2D, at: Rect2) -> TextureRect:
+	var r := TextureRect.new()
+	r.texture = tex
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.position = at.position
+	r.size = at.size
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(r)
+	return r
 
 
 ## The winner: out of the hub to the left, onto the wall by the gate, there while we go back out, and last in the row.
@@ -126,12 +147,12 @@ func _hero_at(t: float) -> void:
 	if t < last - 0.2:
 		var s := part(t, LOOK.hero_slap)
 		# it hangs on their wall: it goes with the tower as we draw back
-		var wall := _px(WALL_AT + Vector3(0, 0, TheirTowerMesher.FOOT))
+		var wall := _px(WALL_AT + Vector3(0, 0, GenomeCoreMesher.FOOT))
 		var start := HqPose.face()
 		var share := clampf(start.reach() / (_path.at(t) as HqPose).reach() * tan(deg_to_rad(start.lens * 0.5)) / tan(deg_to_rad((_path.at(t) as HqPose).lens * 0.5)), 0.0, 1.0)
 		var at := LOOK.hero_at.lerp(LOOK.hero_wall, minf(s * 1.6, 1.0))
 		if t >= LOOK.way_out.x:
-			at = wall + (LOOK.hero_wall - _px_from(start, WALL_AT + Vector3(0, 0, TheirTowerMesher.FOOT))) * share
+			at = wall + (LOOK.hero_wall - _px_from(start, WALL_AT + Vector3(0, 0, GenomeCoreMesher.FOOT))) * share
 		_hero.slap(at, s, LOOK.drop_from, share)
 		_hero.visible = share > 0.12
 		return

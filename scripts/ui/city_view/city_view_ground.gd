@@ -64,7 +64,12 @@ func _init(p_look: CityViewLookData) -> void:
 func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2) -> void:
 	camera.viewport = screen
 	CityMeshes.of_session().open(path, RaidBoardView.LOOK)
-	var far := CityMeshes.of_session().borrow_far()
+	show_far(CityMeshes.of_session().borrow_far(), map, from, to, screen)
+
+
+## The same with the masses `far`.
+func show_far(far: CityFar, map: Texture2D, from: float, to: float, screen: Vector2) -> void:
+	camera.viewport = screen
 	var meshes := {"soil": far.soil, "road": far.road, "mass": far.mass}
 	_map = map.get_image()
 	_map_from = from
@@ -97,8 +102,8 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 	_view.add_child(_smoke)
 
 
-<<<<<<< HEAD:scripts/ui/city_view/city_view_stage.gd
-## Puts their HQ into the city as a building (`TheirHq`); the city must have been opened with `TheirHq.clear_ground`.
+## Puts their HQ into the city as a building (`TheirHq`); the city must have been shown with masses
+## built on `TheirHq.clear_ground` (`show_far`).
 func put_hq() -> TheirHq:
 	var hq := TheirHq.new(look.metre)
 	for m in hq.materials:
@@ -106,6 +111,14 @@ func put_hq() -> TheirHq:
 			m.set_shader_parameter(key, _mats[0].get_shader_parameter(key))
 		_mats.append(m)
 	_view.add_child(hq)
+	tower.visible = false
+	var moon := DirectionalLight3D.new()  # the city draws its own light; only the helix is lit
+	moon.rotation_degrees = look.hq_moon
+	moon.light_energy = look.hq_moon_bright
+	_view.add_child(moon)
+	_eye.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	_eye.environment.ambient_light_color = look.haze
+	_eye.environment.ambient_light_energy = look.hq_ambient
 	return hq
 
 
@@ -131,29 +144,11 @@ func stand_before_hq(pose: HqPose) -> void:
 
 
 ## A light that spreads from their tower: how far (metres) their light is out, how far ours has come; `keep`: our own ground stays lit.
-func set_front(theirs_out: float, ours_come: float, keep := true) -> void:
+func set_end_front(theirs_out: float, ours_come: float, keep := true) -> void:
 	_all(&"end_front", Vector4(TheirHq.FOOT.x, TheirHq.FOOT.y, theirs_out, ours_come) * look.metre)
 	_all(&"end_keep", 1.0 if keep else 0.0)
 
 
-## Lets the kept meshes go.
-static func forget() -> void:
-	_kept = {}
-
-
-func _build(city: RaidBoardCity) -> Dictionary:
-	var ground := RaidBoardModel.new()
-	ground.city = city
-	var none := []
-	none.resize(city.blocks.size())
-	none.fill(0)
-	ground.data = {"blocks": none}
-	return {"soil": RaidBoardMesher.new(RaidBoardView.LOOK).ground(ground, ALL), "mass": CityViewMesher.new(look.metre).masses(city),
-		"road": CityViewMesher.new(look.metre).streets(city, look.deck_height)}
-
-
-=======
->>>>>>> origin/claude/great-hopper-hlkzqz:scripts/ui/city_view/city_view_ground.gd
 ## The places of `model`, and smoke over our ground (thick and dark where it burns).
 func set_places(model: CityViewModel) -> void:
 	_sites = model.sites

@@ -1,8 +1,8 @@
 # H3: WON, 15 s, once
-Sheet: `H3_won.jpg`.
+Sheet: `H3_won.jpg` (frames of the film). **Revised on the evening of 2026-12-30:** THE GENOME CORE, the four-wedge fight, no cut.
 
 ## 1. Idea
-What we did to one house twenty times now happens to the tower, and then to the city. At the end the player sees the whole city in our light, who did it, and who is not here any more: where a face is gone, the lit city shines through the frame.
+What we did to one house twenty times now happens to the helix, and then to the city. At the end the player sees the whole city in our light, who did it, and who is not here any more: where a face is gone, the lit city shines through the frame.
 
 ## 2. From and to
 - **From:** the boss fight, their HP 0, the last hit has landed. The campaign is saved as won **before** the first frame.
@@ -15,11 +15,11 @@ Filmed (`--demo-campaign-end=won`): about 4 s of a grid with one pink sign, then
 ## 4. Shots
 | # | Time | What happens | Camera | Eye, and what leads it | Light and value | Effects | Marks | Quiet |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 0.00-0.70 | Last hit; their wheel stops dead. Winner's photo comes out of our hub (as D3) | one knock 8 px | their wheel | their half to 40 % | none | HP 0 | hand |
-| 2 | 0.70-1.50 | Both wheels and the cards run down as bits. Behind them the street and the tower, as in H1 | cut hidden by the bits; H1's pose 3 | bits, then tower | street dark, boards red | bits, downwards | none | photo |
-| 3 | 1.70-3.30 | Boards still on go out from the top, 0.3 s apart, windows with them; the gate last. With it every red lamp in the city | still | down the wall | red to black | none | none | photo |
-| 4 | 3.30-4.30 | **Nothing** | still | the black shape | the darkest picture of the game | rain | none | all |
-| 5 | 4.30-6.30 | Gate lights up warm, then storey by storey; each board and band in another of our colours; it runs down the wet street to us. Roof edge lime last | creep 2 % | up the wall | dark to the brightest | hard light on road and walls | none | photo |
+| 1 | 0.00-0.85 | The last wedge is ours. The winner's photo comes out of the ring's hub; papers, cards and hand run down as bits | one knock 8 px | hub, photo | ring as it is | bits, downwards | none | ring |
+| 2 | 0.85-1.40 | The ring was a lock: it breaks along the door's middle, the two leaves run apart with their halves. Outside is the night and the top of the helix, level with us | none; `HqPose.crown()` stands there from the first frame | the gap | the helix burns | none | none | photo |
+| 3 | 1.70-3.60 | Both towers go out from the top, bridge by bridge, 0.3 s apart; the gate last, and with it every lamp of theirs in the city | **down with the dark**, 700 m, to the street of H1 (`way_down`) | down the helix | red to black | none | none | photo |
+| 4 | 3.60-4.30 | **Nothing** | still | the black helix | the darkest picture of the game | none | none | all |
+| 5 | 4.30-6.30 | Gate lights up warm, then our light climbs both towers at once; each board in another of our colours; it runs down the wet street to us. The ring over the top last | still | up the helix | dark to the brightest | hard light on road and walls | none | photo |
 | 6 | 6.30-7.10 | Photo slaps on the wall by the gate, TAKEN under its name | knock 5 px each | photo, word | holds | none | TAKEN, yellow | lights |
 | 7 | 7.10-9.10 | Back and up the way we came in | H1's path reversed, `travel` | tower, held in the picture | their dark comes in from both sides | none | word peels first | tower |
 | 8 | 9.30-11.70 | One front of light from the tower, street by street, round our own ground and out to the shore | still; drift under 2 % | outward with the front | theirs black to ours | front, hard torn edge (E2's) | none | tower |
@@ -39,7 +39,7 @@ Once per campaign won. 15 s because it is the only payment for hours; the longes
 
 ## 6. Build list
 **LIGHT AND WORLD**
-- MUST 1. Tower with two heights: how far down their light is out, how far up ours has come (tried in the stills; two numbers in one shader).
+- MUST 1. Helix with two heights: how far down their light is out, how far up ours has come (tried in the stills; two numbers in one shader).
 - MUST 2. The front over the whole city from the tower (E2's front, with one centre).
 
 **CAMERA AND TIMING**
@@ -51,7 +51,6 @@ Once per campaign won. 15 s because it is the only payment for hours; the longes
 **DATA**
 - MUST 5. Who was ever in the crew, in order, alive or not; who won.
 
-NICE: rain stops in shot 8.
 
 ## 7. Open rule questions
 1. OVERTHROWN: the title's OVERTHROW is the button that began it. *Default: this word; the designer may have a better one.*

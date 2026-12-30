@@ -59,5 +59,29 @@ func test_the_way_back_is_the_way_in() -> void:
 
 
 func test_the_boards_are_where_the_camera_looks() -> void:
-	for i in TheirTowerMesher.STOREYS:
-		assert_eq(HqPose.board(i).target, TheirTowerMesher.board(i))
+	for i in GenomeCoreMesher.POWERS:
+		assert_eq(HqPose.board(i).target, GenomeCoreMesher.board(i))
+
+
+func test_the_shaders_know_where_the_boards_hang() -> void:
+	var code := FileAccess.get_file_as_string("res://shaders/city_view/their_boards.gdshaderinc")
+	var list := code.get_slice("BOARDS[5] = {", 1).get_slice("}", 0).split_floats(",")
+	assert_eq(list.size(), GenomeCoreMesher.POWERS)
+	for i in list.size():
+		assert_almost_eq(list[i], GenomeCoreMesher.board(i).y, 0.01, "board %d" % i)
+	assert_almost_eq(float(code.get_slice("BOARD_HALF = vec2(", 1).get_slice(",", 0)), GenomeCoreMesher.BOARD.x, 0.01)
+
+
+func test_the_boards_say_the_powers_of_whichever_boss() -> void:
+	var hq := TheirHq.new(METRE)
+	add_child_autofree(hq)
+	var names: Array[String] = ["ONE", "TWO", "THREE", "A LONG NAME", "FIVE"]
+	hq.set_names(names)
+	for i in names.size():
+		assert_eq((hq.get_node("Power%d" % i) as Label3D).text, names[i])
+
+
+func test_the_kits_own_page_is_not_changed() -> void:
+	var mats := HqSolaceMaterials.make("hq_sx_skin", null)
+	assert_null(mats.get_shader_parameter(&"core_on"), "only TheirHq switches it on")
+	assert_string_contains(FileAccess.get_file_as_string("res://shaders/city/hq_solace_core.gdshaderinc"), "uniform float core_on = 0.0;")

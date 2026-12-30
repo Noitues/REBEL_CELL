@@ -22,6 +22,8 @@ const PLACES: Array[String] = ["photo", "rider_at", "hero", "hero_at", "hero_wal
 @export var flare: float = 1.9
 @export var flare_seconds: float = 0.3
 @export var strike_seconds: float = 0.2
+## A board narrower than this (px) shows no strike: from the city it would be a blot.
+@export var strike_least: float = 12.0
 ## The whole tower stands so long before we go to the gate; the way there; the photo slaps on after it; then the street may open.
 @export var count_seconds: float = 0.7
 @export var gate_seconds: float = 0.5
@@ -37,7 +39,11 @@ const PLACES: Array[String] = ["photo", "rider_at", "hero", "hero_at", "hero_wal
 
 @export_group("H3: won")
 @export var hero_out := Vector2(0.1, 0.65)
-@export var fight_falls := Vector2(0.7, 1.55)
+## The papers and cards before the ring fall as bits; then the ring breaks along the door's middle and the leaves run apart.
+@export var fight_falls := Vector2(0.4, 1.15)
+@export var leaves := Vector2(0.85, 1.4)
+## From the tower's top down to the street, behind the dark.
+@export var way_down := Vector2(1.65, 3.6)
 @export var boards_out: float = 1.7
 @export var board_step: float = 0.3
 @export var gate_out: float = 3.2

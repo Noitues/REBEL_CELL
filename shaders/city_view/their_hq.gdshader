@@ -68,7 +68,7 @@ void fragment() {
 	// three tones, a moon from the upper left, and crooked facets
 	float lean = dot(way, vec3(-0.63, 0.5, 0.58));
 	float tone = way.y > 0.8 ? 1.7 : (way.y < -0.5 ? 0.22 : (lean > 0.6 ? 1.5 : (lean > 0.42 ? 1.0 : (lean > 0.0 ? 0.68 : 0.36))));
-	float wide = tower ? 27.0 : 7.5;
+	float wide = tower ? 15.0 : 7.5;
 	vec2 f = rb_facet(UV / wide + seed * 3.7, 5.0);
 	float luck = rb_hash(f + seed);
 	float grit = fine < wide * 0.4 ? 0.8 + 0.14 * floor(luck * 4.0) : 1.0;
@@ -151,9 +151,9 @@ void fragment() {
 	bool glows = false;
 	if (part == 2) {
 		vec2 q = (UV / size.xy - 0.5) * 2.0;
-		vec3 c = hq_light(st, FIRST + STEP * float(st) + BOARD_UP);
+		vec3 c = hq_light(st, BOARDS[max(st, 0)]);
 		float on = step(0.01, c.r + c.g + c.b), rim = step(0.93, max(abs(q.x) * 1.0, abs(q.y) * 0.985 + 0.0));
-		float g = clamp(glyph(q * vec2(size.x / size.y, 1.0) * 1.16, st), 0.0, 1.0);
+		float g = clamp(glyph(q * vec2(size.x / size.y, 1.0) * 1.16, st), 0.0, 1.0) * (1.0 - named[max(st, 0)]);
 		vec2 bulb = fract(UV / 2.3) - 0.5; // it is made of lamps, and some are dead
 		float dot_on = fine < 0.55 ? step(length(bulb), 0.4) : 0.85, dead = step(0.93, rb_hash(floor(UV / 2.3) + seed)) + step(0.94, rb_hash(floor(UV / vec2(20.7, 11.5)) + seed + 3.0)) * 0.7;
 		vec3 off = vec3(0.012, 0.012, 0.02) * (0.7 + 0.8 * step(0.5, luck)) + vec3(0.026, 0.026, 0.036) * max(g, rim) * dot_on;
@@ -162,7 +162,7 @@ void fragment() {
 		if (on < 0.5) col *= 1.0 - 0.5 * runs(UV, h, 5.0, seed);
 		glows = on > 0.5;
 	} else if (part == 6) {
-		vec3 c = hq_light(st, FIRST + STEP * float(st) + BOARD_UP);
+		vec3 c = hq_light(st, BOARDS[max(st, 0)]);
 		float seg = fract(UV.x / 13.0);
 		col = mix(vec3(0.01, 0.01, 0.016), c * 1.25, step(0.01, c.r + c.g + c.b) * step(0.04, seg) * step(0.2, UV.y / h) * step(UV.y / h, 0.8)) * (0.35 + 0.65 * step(0.3, tone));
 		glows = true;
@@ -226,26 +226,23 @@ void fragment() {
 		vec3 body = (stone * 6.0 + 0.09) * grit * (part == 10 ? 0.5 : 1.0);
 		float rough = 0.86 + 0.28 * rb_hash(f + 7.0);
 		if (tower && way.z > -0.2 && at.z < 240.0) for (int i = 0; i < 5; i++) {
-			vec3 m = vec3(0.0, FIRST + STEP * float(i) + BOARD_UP, WIDE - THINNER * float(i) + 9.0);
+			vec3 m = vec3(0.0, BOARDS[i], 3.0);
 			vec3 c = hq_light(i, m.y);
 			vec2 o = max(abs(at.xy - m.xy) - BOARD_HALF, 0.0);
 			float r = length(o) * rough + abs(at.z - m.z) * 0.6;
 			float b = r < 11.0 ? 1.0 : (r < 27.0 ? 0.42 : (r < 50.0 ? 0.14 : 0.0));
 			col += body * c * b * (abs(way.x) > 0.6 ? 0.4 : (way.z > 0.3 ? 0.42 : 0.75));
-			// the band over and under itself
-			float y = abs(up - (FIRST + STEP * float(i) + 128.0)) * rough;
-			col += body * c * (y < 9.0 ? 0.5 : (y < 20.0 ? 0.16 : 0.0)) * (abs(way.y) > 0.5 ? 1.0 : 0.6);
 		}
 		if (tower && up < 100.0 && way.z > 0.1 && at.z < 205.0) { // the masts' light: hard cones up the wall
 			vec3 lamp = (our_top > 10.0 ? vec3(1.0, 0.6, 0.26) : vec3(0.5, 0.68, 1.0) * step(40.0, their_top));
 			float cone = 0.0;
 			for (int k = 0; k < 4; k++) {
-				float x = abs(at.x - (k < 2 ? -1.0 : 1.0) * (k % 2 == 0 ? 70.0 : 126.0));
+				float x = abs(at.x - (k < 2 ? -1.0 : 1.0) * (k % 2 == 0 ? 66.0 : 100.0));
 				float in_it = 1.0 - x / (9.0 + max(up, 0.0) * 0.42);
 				cone = max(cone, in_it > 0.42 ? 1.0 : (in_it > 0.0 ? 0.45 : 0.0));
 			}
 			col += body * lamp * cone * (up < 34.0 ? 0.5 : (up < 62.0 ? 0.28 : 0.1)) * rough;
-			float gd = length(vec2(max(abs(at.x) - 21.0, 0.0), max(up - 46.0, 0.0))) * rough;
+			float gd = length(vec2(max(abs(at.x) - 17.0, 0.0), max(up - 34.0, 0.0))) * rough;
 			col += body * hq_gate() * gate_open * (gd < 6.0 ? 0.8 : (gd < 16.0 ? 0.25 : 0.0));
 		}
 		if (!tower) {
@@ -259,14 +256,13 @@ void fragment() {
 			// what shines at the avenue's end reaches the nearest houses
 			float near = at.z < 400.0 ? 0.055 : (at.z < 620.0 ? 0.02 : 0.0);
 			vec3 glare = vec3(0.0);
-			for (int i = 0; i < 2; i++) glare += hq_light(i, FIRST + STEP * float(i) + BOARD_UP) * 0.6;
+			for (int i = 0; i < 2; i++) glare += hq_light(i, BOARDS[i]) * 0.6;
 			col += body * glare * near * (way.z < -0.5 ? 3.0 : side);
 		}
 		// ink where faces meet
 		float e = min(min(UV.x, size.x - UV.x) / px.x, min(UV.y, h - UV.y) / px.y);
 		if (min(size.x / px.x, h / px.y) > 5.0) col = mix(vec3(0.003, 0.003, 0.008), col, smoothstep(0.5, 1.5, e));
 		else if (thin) col *= 0.7;
-		if (roof_ours > 0.5 && tower && part == 1 && up > 838.0 && up < 860.0) col = vec3(0.62, 1.0, 0.03) * 1.3;
 	}
 	ALBEDO = col * (1.0 - all_dark);
 }

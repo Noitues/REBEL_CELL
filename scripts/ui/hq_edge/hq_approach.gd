@@ -23,7 +23,7 @@ var _end := 0.0
 func _build() -> void:
 	again = not facts.fallen.is_empty()
 	_slant = HqPose.of_slant(stage.camera, stage.look.metre)
-	hq.set_light(TheirTowerMesher.TOP * 2.0, -1.0)
+	hq.set_light(GenomeCoreMesher.TOP * 2.0, -1.0)
 	hq.set_gate(1.0)
 	_plan()
 	_line.text = tr(LINE) % facts.corp_name.to_upper()
@@ -129,7 +129,7 @@ func _beside(i: int, t: float, at: Vector2) -> void:
 
 ## Where photo `i` hangs beside the gate: the fallen to its left in a row, the one who goes in now (-1) to its right.
 func _wall(i: int) -> Vector2:
-	var gate := _px(Vector3(0, 24, TheirTowerMesher.FOOT))
+	var gate := _px(Vector3(0, 24, GenomeCoreMesher.FOOT))
 	var wide := LOOK.photo.x + FALLEN_GAP
 	if i < 0:
 		return gate + Vector2(wide * 1.15, 30)

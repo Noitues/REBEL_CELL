@@ -126,6 +126,10 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 ## The haze between the houses where the camera has a horizon, and how thick it is at the street's own height (it thins out with distance).
 @export var haze: Color = Color("#0b1020")
 @export var haze_thick: float = 0.004
+## The moon on their helix, which is the only thing here that takes light (degrees; how bright), and the light that is everywhere.
+@export var hq_moon: Vector3 = Vector3(-35, 60, 0)
+@export var hq_moon_bright: float = 0.35
+@export var hq_ambient: float = 0.35
 
 
 ## What is wrong with these numbers, by name (empty when all is well).

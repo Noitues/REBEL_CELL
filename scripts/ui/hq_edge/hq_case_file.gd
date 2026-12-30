@@ -44,8 +44,8 @@ func _build() -> void:
 
 
 func _loosen() -> void:
-	hq.set_light(-1.0, TheirTowerMesher.TOP * 2.0, true)
-	stage.set_front(LOOK.all_out, LOOK.city_far * 2.0)
+	hq.set_light(-1.0, GenomeCoreMesher.TOP * 2.0, true)
+	stage.set_end_front(LOOK.all_out, LOOK.city_far * 2.0)
 	snow = PaperSnow.new()
 	add_child(snow)
 	snow.setup(hq, stage.camera, stage.look.metre, LOOK)
@@ -89,8 +89,8 @@ func _open_story() -> void:
 
 
 func _folder() -> void:
-	hq.set_light(TheirTowerMesher.TOP * 2.0, -1.0)
-	stage.set_front(LOOK.all_out, 0.0, false)
+	hq.set_light(GenomeCoreMesher.TOP * 2.0, -1.0)
+	stage.set_end_front(LOOK.all_out, 0.0, false)
 	_dust = Control.new()
 	_dust.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_dust.draw.connect(_draw_dust)

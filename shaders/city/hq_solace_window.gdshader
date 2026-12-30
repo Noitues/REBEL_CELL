@@ -4,6 +4,7 @@ render_mode cull_back;
 // LOOK Solace THE BLOOM (A Necrosis): the skin on the helix strands and the window light dying below the front (bl_mode 0 = the shader as before).
 #define BL_TUBE
 #include "res://shaders/city/bloom_necrosis.gdshaderinc"
+#include "res://shaders/city/hq_solace_core.gdshaderinc"
 uniform int bl_mode = 0;   // 1 the strand skin, 2 window light (BloomLook.apply by the material's name)
 // LOOK Solace HQ: interior mapping of the Solace helix windows (art-pass hq NOTES v4, "Godot port"): one flat oval patch per window
 // raycast into a box room. Vertex data: NORMAL = the window's outward normal, UV = (u, dz) in the window frame (u along the level
@@ -91,4 +92,6 @@ void fragment() {
 	if (bl_mode == 2) {
 		EMISSION = bl_dim_tube(w_pos, EMISSION);
 	}
+	ALBEDO *= core_body(w_pos);
+	EMISSION = core_light(w_pos, EMISSION, col * 0.3);
 }

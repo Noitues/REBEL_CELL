@@ -30,6 +30,11 @@ static func face() -> HqPose:
 	return HqPose.new(Vector3(20, 6, 980), Vector3(-8, 425, 0), 62.0)
 
 
+## Before the top of the helix, level with it: where the last fight was.
+static func crown() -> HqPose:
+	return HqPose.new(Vector3(26, 700, 330), Vector3(-4, 690, 0), 62.0)
+
+
 ## Close to the gate.
 static func gate() -> HqPose:
 	return HqPose.new(Vector3(28, 5, 430), Vector3(-20, 110, 0), 62.0)
@@ -37,7 +42,7 @@ static func gate() -> HqPose:
 
 ## From the street up at the board of power `i`, with a longer lens.
 static func board(i: int) -> HqPose:
-	return HqPose.new(face().eye, TheirTowerMesher.board(i), 17.0)
+	return HqPose.new(face().eye, GenomeCoreMesher.board(i), 12.0)
 
 
 ## The whole city with a horizon, the tower in it.

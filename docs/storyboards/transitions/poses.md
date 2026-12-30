@@ -22,6 +22,16 @@ Example, PISTON GARAGE at (2743, -1396): 5807 m across, the site on px (803, 444
 Our HQ or our nearest ground stays in the picture: it is a lean, not a dive.
 **Exception:** if the run crosses a raid line the camera stays at REST, because both their way in and our site must be seen.
 
+## THEIR HQ: poses with a horizon
+In code: `HqPose` (`scripts/ui/city_view/hq_pose.gd`), shown by `CityViewGround.stand_before_hq`; `city_pose()` gives the same as a `CityPose`. Metres in the tower's own frame: right, up, down the avenue. The foot is at city (-3141, -950) (`TheirHq.FOOT`), turned by pi / 4 + 0.33 (`TheirHq.TURN`); `TheirHq.spot(along, side)` gives a city point. Lens = degrees up and down. The ground under it has to be free of houses: `TheirHq.clear_ground(city)` before the masses are built.
+
+| Pose | Eye | Looks at | Lens | Used by |
+|---|---|---|---|---|
+| **far** | (250, 1250, 4700) | (560, 60, 0) | 40 | end of H3, all of H6, start of H7 |
+| face | (20, 6, 980) | (-8, 425, 0) | 62 | H1, H3: in the street, the whole helix |
+| gate | (28, 5, 430) | (-20, 110, 0) | 62 | end of H1, start of the HQ run |
+| crown | (26, 700, 330) | (-4, 690, 0) | 62 | start of H3, behind the last fight |
+
 ## Moves
 | Move | Seconds | Curve |
 |---|---|---|
