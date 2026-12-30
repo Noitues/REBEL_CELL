@@ -23,6 +23,9 @@ var signs: AnswerNews
 ## Seconds since the camera left the street.
 var clock := 0.0
 var playing := false
+## Where the run's end left the photo (its middle, size, tilt), and how dark its street is; none: `ON_WALL`, and a lost run's street all dark.
+var wall := Vector4.ZERO
+var street_dark := 1.0
 ## A choice waits at our HQ.
 var choosing := false
 var _way: CameraPath
@@ -271,7 +274,7 @@ func show_at(t: float) -> void:
 	var dies := case.lost and _dying(t - _dies_at) >= 0
 	var lit := (won and front < 1.0) or (dies and _dying(t - _dies_at) % 2 == 0)
 	stage.set_seed(case.site if lit else NOWHERE, lerpf(tell.light_reach.x, tell.light_reach.y, up))
-	world().set_dark(1.0 - smoothstep(tell.dark_until.x, tell.dark_until.y, up) if case.lost else 0.0)
+	world().set_dark((1.0 - smoothstep(tell.dark_until.x, tell.dark_until.y, up)) * street_dark if case.lost else 0.0)
 	if dies:
 		lamps.erase(case.site)
 	var seen := 1.0 - World.falls(pose.wide / _near.wide, world().numbers.screen_out) if up < 1.0 else 1.0
@@ -377,10 +380,10 @@ func _runner(up: float, pop: float, locked: bool, seen: float) -> void:
 		hand.photos[i].modulate.a = seen if i != case.runner else 1.0
 	var p := hand.photos[case.runner]
 	var at := marks.px(case.site)
-	var wall := ON_WALL_LOST if case.lost else ON_WALL
+	var hung := ON_WALL_LOST if case.lost else ON_WALL
+	var from := wall if wall.z > 0.0 else Vector4(hung.x, hung.y, tell.photo_lost_size if case.lost else tell.photo_size, hung.z)
 	if not Rect2(-size, size * 3.0).has_point(at):  # not in front of the camera yet
-		at = Vector2(wall.x, wall.y)
-	var from := Vector4(wall.x, wall.y, tell.photo_lost_size if case.lost else tell.photo_size, wall.z)
+		at = Vector2(from.x, from.y)
 	var goal := Vector4(at.x + look.posted_at.x, at.y + look.posted_at.y, look.posted_scale, 3.0 if case.site % 2 == 0 else -3.0)
 	if case.lost:
 		goal = hand._hand_at(case.before.in_hand().find(case.runner))
