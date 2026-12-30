@@ -18,8 +18,17 @@ uniform bool id_mode = false;
 uniform vec3 id_color = vec3(0.0);
 // The back wall: 0 = a plain wall, 1 = a door of two leaves, 2 = a roll shutter.
 uniform int door = 0;
+// A door of two leaves: how far each has slid into the wall (share of the wall's width), the store behind it (its light, its depth in
+// shares of the wall's width), the lamp over it and the corporation's crest printed on the walls (`crest_k` 0 = none).
+uniform float door_open = 0.0;
+uniform vec3 store_light : source_color = vec3(1.0, 0.72, 0.36);
+uniform float store_gain = 1.0;
+uniform float store_depth = 0.45;
+uniform sampler2D crest : source_color, filter_linear_mipmap, repeat_disable;
+uniform float crest_k = 0.0;
 // The kind's sticker on the door or the wall, and the Cell's own, slapped on every room we have been through.
 uniform sampler2D mark : source_color, filter_linear_mipmap, repeat_disable;
+uniform float mark_k = 1.0;
 uniform sampler2D mark_b : source_color, filter_linear_mipmap, repeat_disable;
 uniform float mark_b_aspect = 1.0;
 // A walked room's light (lime): colour and share.
@@ -57,6 +66,42 @@ float lamp_bands(vec2 f, vec2 uv, vec2 lamp, float reach) {
 	return d < 0.42 ? 1.5 : (d < 0.78 ? 0.95 : 0.46);
 }
 
+// The store behind the open door, seen through the wall at `uv` along `ray` (x along the wall, y up, z into it): shelves with what
+// they keep, lit from its ceiling. `half_w` = half its width, `deep` = its depth (BU).
+vec3 store(vec2 uv, vec3 ray, vec2 size, float half_w, float deep, float px) {
+	float x = uv.x - size.x * 0.5;
+	float top = size.y * 0.965;
+	vec3 r = vec3(ray.xy, max(ray.z, 0.001));
+	float tz = deep / r.z;
+	float tx = abs(r.x) < 0.0001 ? 1e6 : ((r.x > 0.0 ? half_w : -half_w) - x) / r.x;
+	float ty = abs(r.y) < 0.0001 ? 1e6 : ((r.y > 0.0 ? top : 0.0) - uv.y) / r.y;
+	float t = min(tz, min(tx, ty));
+	vec3 at = vec3(x, uv.y, 0.0) + r * t;
+	float glow = 0.55 + 0.65 * smoothstep(1.1, 0.1, length(vec2(at.x / half_w * 0.6, (top - at.y) / top)));
+	glow = floor(glow * 5.0 + 0.5) / 5.0;
+	vec3 c = store_light * glow;
+	if (t == tz) {
+		// Three boards; crates on them, dark with a lit lip.
+		float board = top * 0.27;
+		float row = floor(at.y / board);
+		float v = at.y - row * board;
+		float cw = half_w * 0.36;
+		float col = floor(at.x / cw);
+		float h = rcl_hash12(vec2(col + 7.0, row + 3.0));
+		float tall = board * (0.30 + 0.5 * h);
+		float inx = abs(fract(at.x / cw) - 0.5);
+		float crate = step(inx, 0.32 + 0.14 * h) * step(v, tall) * step(0.22, h) * step(row, 2.0);
+		c = mix(c, store_light * (0.10 + 0.16 * h), crate);
+		c = mix(c, store_light * 0.75, crate * step(tall - 0.03, v));
+		c = mix(c, ink * 2.0, line(v - 0.012, 0.020, px));
+	} else if (t == tx) {
+		c *= 0.42 + 0.1 * step(0.5, fract(at.z * 3.0));
+	} else {
+		c *= r.y > 0.0 ? 0.35 : 0.62;
+	}
+	return c * store_gain;
+}
+
 void fragment() {
 	int surf = int(face.x + 0.5);
 	vec2 size = max(face.yz, vec2(0.001));
@@ -64,6 +109,11 @@ void fragment() {
 	vec2 f = uv / size;
 	float px = max(max(length(dFdx(uv)), length(dFdy(uv))), 0.00001);
 	float fine = 1.0 - smoothstep(0.012, 0.045, px);
+	bool in_store = false;
+	vec2 duvx = dFdx(UV);
+	vec2 duvy = dFdy(UV);
+	vec3 dwx = dFdx(v_w);
+	vec3 dwy = dFdy(v_w);
 	vec3 c = COLOR.rgb;
 	if (surf == 4 || surf == 5) {
 		if (props_k < 1.0) {
@@ -105,6 +155,15 @@ void fragment() {
 	} else {
 		bool wall = surf == 0;
 		bool leaf = wall && door > 0;
+		if (wall && door == 1 && door_open > 0.0) {
+			// The leaves slide: every point of a leaf shows what lay `gap` nearer the seam.
+			float m0 = uv.x - size.x * 0.5;
+			float gap = door_open * size.x;
+			if (uv.y < size.y * 0.965 && abs(m0) < size.x * 0.46) {
+				in_store = abs(m0) < gap;
+				uv.x -= sign(m0) * min(gap, abs(m0));
+			}
+		}
 		vec2 lamp = surf == 1 ? vec2(0.5, 0.6) : vec2(0.5, 1.02);
 		c = (wall ? COLOR.rgb / mix(1.0, 0.55, f.y) : COLOR.rgb) * lamp_bands(f, uv, lamp, surf == 3 ? 1.25 : 1.05);
 		vec3 lit = c;
@@ -153,13 +212,16 @@ void fragment() {
 		}
 		if (leaf) {
 			float mid = uv.x - size.x * 0.5;
-			float hx = size.x * 0.46;
+			float hx = size.x * 0.46 - door_open * size.x;
 			if (door == 1) {
 				// Two leaves: the seam, a warning edge on both sides of it, a bar to pull on each.
 				float band = step(abs(mid), 0.15) * step(0.025, abs(mid));
 				float strip = step(0.5, fract((uv.y + abs(mid)) * 3.2));
 				c = mix(c, mix(ink * 2.0, vec3(0.95, 0.62, 0.05) * (0.35 + rcl_luma(lit)), strip), band * 0.85);
 				c = mix(c, ink, line(mid, 0.016, px));
+				// Light from the store stands in the seam and at the foot of the shut door.
+				float leak = max(line(mid, 0.004, px * 0.7), line(uv.y - 0.012, 0.006, px * 0.7) * step(abs(mid), hx));
+				c += store_light * leak * 1.4 * (1.0 - step(0.001, door_open));
 				float bar = (1.0 - smoothstep(0.022, 0.022 + px, abs(abs(mid) - 0.30))) * step(abs(f.y - 0.5), 0.11);
 				float bar_o = (1.0 - smoothstep(0.042, 0.042 + px, abs(abs(mid) - 0.30))) * step(abs(f.y - 0.5), 0.13);
 				c = mix(c, ink, bar_o);
@@ -185,11 +247,32 @@ void fragment() {
 		float side = size.y * 0.24;
 		float dim = 0.62 * lamp_bands(f, uv, vec2(0.5, 1.02), 1.05);
 		vec4 st = sticker(mark, uv, size * vec2(0.29, 0.60), vec2(side), 0.10);
-		c = mix(c, st.rgb * dim, st.a * gone * 0.94);
+		c = mix(c, st.rgb * dim, st.a * gone * 0.94 * mark_k);
 		if (walked_k > 0.0) {
 			vec4 sb = sticker(mark_b, uv, size * vec2(0.72, 0.38), vec2(side * 1.5, side * 1.5 / mark_b_aspect), 0.17);
 			c = mix(c, sb.rgb * dim, sb.a * 0.96);
 		}
+	}
+	if (surf == 3 && crest_k > 0.0) {
+		// The corporation's crest, printed clean on its walls and worn since.
+		vec4 cr = sticker(crest, uv, size * vec2(0.62, 0.62), vec2(size.y * 0.42), 0.0);
+		float worn = step(0.22, rcl_vnoise2(uv * 8.0 + 3.0));
+		c = mix(c, vec3(0.75, 0.88, 0.95) * (0.10 + rcl_luma(c) * 1.9), cr.a * worn * crest_k);
+	}
+	if (surf == 1 && door_open > 0.0) {
+		// The store's light falls out on the floor.
+		float from = (1.0 - f.y) * size.y;
+		float half_f = door_open * size.x + from * 0.35;
+		c += store_light * store_gain * 0.42 * step(abs(uv.x - size.x * 0.5), half_f) * smoothstep(size.y * 0.8, 0.0, from);
+	}
+	if (in_store) {
+		// The eye's way in the wall's own axes, from the picture's derivatives.
+		float det = duvx.x * duvy.y - duvx.y * duvy.x;
+		vec3 along = normalize((dwx * duvy.y - dwy * duvx.y) / (abs(det) < 1e-12 ? 1e-12 : det));
+		vec3 eye = normalize(v_w - CAMERA_POSITION_WORLD);
+		vec3 into = normalize(cross(vec3(0.0, 1.0, 0.0), along));
+		c = store(UV, vec3(dot(eye, along), eye.y, abs(dot(eye, into))), size, size.x * 0.40, size.x * store_depth, px);
+		c = mix(c, walked_light * rcl_luma(c) * 1.1, walked_k * 0.45);
 	}
 	c *= energy;
 	if (hp_ours(v_w)) {

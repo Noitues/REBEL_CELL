@@ -1411,7 +1411,7 @@ func _set_panel(p: Control, glass: bool = true, screen_as: String = "") -> void:
 		use_route_city(screen == "route" and (s == null or s.run.kind != "boss" or _grid_zoomed))  # ART-8 8w: an HQ run draws its own compound city
 	# LOOT-04 (designer 2026-10-05): the loot and event pages sit on the title's blurred city.
 	# B5 (D8 / D9): now on the run's Site close-up (the blurred city stays their fallback under it).
-	background.show_blurred_city(BLURRED_CITY_SCREENS.has(screen), BLURRED_CITY_LOOK,
+	background.show_blurred_city(BLURRED_CITY_SCREENS.has(screen) and not room_behind(), BLURRED_CITY_LOOK,
 		RunManager.campaign.corporation_id if RunManager.campaign != null else &"")
 	_show_site_backdrop(screen, s)
 	entering = screen != _shown_screen
@@ -3281,6 +3281,7 @@ func _on_combat_state_changed(state: CombatState, _events: Array[Dictionary]) ->
 		if held:
 			combat_scene.connect(&"outcome_landed", _on_combat_outcome_landed.bind(report), CONNECT_ONE_SHOT)
 		else:
+			_open_won_room()
 			_report(report)
 		# ANIM-R3 A6h: the fight's next step shows in SEND IT's place (LOOT when a payout
 		# waits, else CONTINUE; ANIM-R5 combat 2: JACK OUT when the operative flatlined);
@@ -3310,9 +3311,16 @@ func _on_combat_state_changed(state: CombatState, _events: Array[Dictionary]) ->
 			_hold_then_show(_leave_generation)
 
 
+## A won fight opens the door it was the lock of; a lost one leaves it shut.
+func _open_won_room() -> void:
+	if room_behind() and RunManager.netrun != null and not RunManager.netrun.run.is_over():
+		_street_kept.win_room()
+
+
 ## ANIM-R5 combat 1: the fight's outcome has landed: the top bar moves on and the run's
 ## report (a flatline's DISPATCH line) plays.
 func _on_combat_outcome_landed(report: Array[Dictionary]) -> void:
+	_open_won_room()
 	_refresh_status()
 	_report(report)
 

@@ -68,7 +68,9 @@ var _pass_inside: NetrunPose = null
 static func build_data(session: NetrunSession, corp: CorporationData) -> StreetRouteData:
 	var cfg := CityView3D.CONFIG
 	var model := CityModel.shared(cfg, CityPlan.current_seed())
-	return StreetRouteData.build(session, model, cfg, CityLayout.site_points(corp))
+	var out := StreetRouteData.build(session, model, cfg, CityLayout.site_points(corp))
+	out.corp_id = String(corp.id)
+	return out
 
 
 ## Builds the view for `p_data`; call once, after adding to the tree. `current` / `visited` / `options` are the run's position.
@@ -298,6 +300,7 @@ func _sync_energies() -> void:
 		rig.set_room_open(id, true)
 		rig.set_room_energy(id, _room_energy(id))
 		rig.set_room_walked(id, float(_cfg().rooms["walked_k"]) if is_walked(id) else 0.0)
+		rig.set_room_door(id, 1.0 if is_walked(id) else 0.0)  # a won fight leaves its door open
 
 
 ## True for a room the run has been through (the lime ring's rule); it keeps a lime light, so the run's way reads in the street.
@@ -468,6 +471,7 @@ func passage_begin(room: String, way_in: bool, stand: Dictionary = {}) -> void:
 		rig.set_pose(_pass_inside)
 		rig.set_room_props(room, 1.0)
 		rig.set_room_walked(room, float(_cfg().rooms["walked_k"]))  # it is ours before the first frame shows it
+		rig.set_room_door(room, 1.0)
 
 
 ## The room a passage goes to or comes from ("" = none).
@@ -562,6 +566,36 @@ func _find_inside(stand: Dictionary) -> void:
 		_pass_inside = RoomPath.before_ring(room, _pass_street, aspect, float(cm["ring"]["wall"]), float(cm["ring"]["mid_y"]))
 	else:
 		_pass_inside = RoomPath.inside(room, _pass_street, aspect, float(cm["margin"]), float(cm["deep"]))
+
+
+## The fight in this room is won: the room turns ours in two steps, then the lock gives and both leaves slide into the wall
+## (`room_won`; at once without motion). It stays so. Nothing of it waits for a press, and nothing has to wait for it.
+func win_room() -> void:
+	if _stood_in == "":
+		return
+	if _win_tween != null:
+		_win_tween.kill()
+	if not Motion.live(&"room_won"):
+		_show_won(1.0)
+		return
+	_win_tween = create_tween()
+	_win_tween.tween_method(_show_won, 0.0, 1.0, Motion.seconds(&"room_won"))
+
+
+var _win_tween: Tween = null
+
+
+## The room at share `u` of being won.
+func _show_won(u: float) -> void:
+	var look: Dictionary = _cfg().passages["common"]["won"]
+	var steps: Array = look["light"]
+	var k := 0.0 if u < float(steps[0]) else (0.5 if u < float(steps[1]) else 1.0)
+	rig.set_room_walked(_stood_in, float(_cfg().rooms["walked_k"]) * k)
+	var level := lerpf(float(_cfg().passages["in_fight"]["still_level"]), float(look["level"]), k)
+	modulate = Color(level, level, level)
+	passage_pool(1.0 - k)
+	var open: Array = look["door"]
+	rig.set_room_door(_stood_in, smoothstep(0.0, 1.0, clampf(inverse_lerp(float(open[0]), float(open[1]), u), 0.0, 1.0)))
 
 
 ## The dark behind a fight's ring: a pool in the middle of the picture, `k` of it there (0 = none); the room's edges keep their light.

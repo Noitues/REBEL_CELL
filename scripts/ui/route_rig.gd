@@ -258,6 +258,15 @@ func _mount_rooms() -> void:
 		var art := StreetRouteOverlay.art_for(kind, is_elite)
 		if art != null:
 			mat.set_shader_parameter(&"mark", art)
+		# In a fight room the lock hangs on that door, no sticker (docs/storyboards/transitions/fight_rest.md on the fight's branch).
+		mat.set_shader_parameter(&"mark_k", 0.0 if kind == FIGHT_KIND else 1.0)
+		mat.set_shader_parameter(&"store_light", _light_color(cfg.rooms["store_light"]))
+		mat.set_shader_parameter(&"store_gain", float(cfg.rooms["store_gain"]))
+		mat.set_shader_parameter(&"store_depth", float(cfg.rooms["store_depth"]))
+		var crest_at := String(cfg.rooms["crest"]) % data.corp_id
+		if ResourceLoader.exists(crest_at):
+			mat.set_shader_parameter(&"crest", load(crest_at))
+			mat.set_shader_parameter(&"crest_k", float(cfg.rooms["crest_k"]))
 		var ours := load(String(cfg.rooms["cell_sticker"])) as Texture2D
 		mat.set_shader_parameter(&"mark_b", ours)
 		mat.set_shader_parameter(&"mark_b_aspect", float(ours.get_width()) / maxf(1.0, float(ours.get_height())))
@@ -691,6 +700,24 @@ func set_room_walked(id: String, k: float) -> void:
 	var m: ShaderMaterial = _room_mats.get(id)
 	if m != null:
 		m.set_shader_parameter(&"walked_k", k)
+
+
+## The kind of room that is fought in: its door is the lock, and opens when the fight is won.
+const FIGHT_KIND := "router"
+
+
+## The door of fight room `id` stands open by `k` (0 = shut, 1 = both leaves in the wall, the store behind in the light).
+func set_room_door(id: String, k: float) -> void:
+	var m: ShaderMaterial = _room_mats.get(id)
+	if m != null and String(data.rooms()[id]["kind"]) == FIGHT_KIND:
+		m.set_shader_parameter(&"door_open", clampf(k, 0.0, 1.0) * float(StreetRouteConfigData.shipped().rooms["door_gap"]))
+
+
+## How far the door of room `id` stands open (0..1).
+func room_door_of(id: String) -> float:
+	var m: ShaderMaterial = _room_mats.get(id)
+	var at: Variant = m.get_shader_parameter(&"door_open") if m != null else null
+	return float(at) / float(StreetRouteConfigData.shipped().rooms["door_gap"]) if at != null else 0.0
 
 
 ## How far room `id` stands in the walked rooms' light (0..1).
