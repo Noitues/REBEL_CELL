@@ -567,6 +567,9 @@ func _name_combo(jump: bool) -> void:
 		_named.slap()
 
 
+## What of a machine its loop goes round up close, from its chest (its own heights): head and shoulders, feet, the beads under it. And so much wider.
+const LOOP_CLEARS: Array[Vector2] = [Vector2(-0.28, -0.62), Vector2(0.28, -0.62), Vector2(-0.4, 0.5), Vector2(0.4, 0.5), Vector2(-0.22, 0.85), Vector2(0.22, 0.85)]
+const LOOP_ROOM := 1.06
 ## Up close its word stands this far (of its own height) above the loop's edge: no head is under it.
 const CLEAR_OF_THEM := 1.35
 ## Or this far (of its own width) beside it.
@@ -666,10 +669,12 @@ func _loops_of(c: Dictionary) -> Array[Rect2]:
 	var due := PackedFloat32Array()
 	var ids := PackedInt32Array()
 	var pts := _met_by(c)
+	var seen := 0
 	for n in pts.size():
 		var ring := Rect2(pts[n] - Vector2(r, r * 0.8), Vector2(r, r * 0.8) * 2.0)
 		if not stage.room().grow(r).has_point(pts[n]):
 			continue  # the camera is not on that one
+		seen += 1
 		var joined := false
 		for i in out.size():
 			if out[i].intersects(ring):
@@ -681,8 +686,8 @@ func _loops_of(c: Dictionary) -> Array[Rect2]:
 			out.append(ring)
 			due.append(_met_since[n])
 			ids.append(n)
-	if out.is_empty():
-		out.append(whole)
+	if out.is_empty() or out.size() == 1 and seen == pts.size():  # all of them in one
+		out = [whole]
 	else:
 		_loop_since = due
 		_loop_ids = ids
@@ -697,8 +702,14 @@ func _loop_of(c: Dictionary) -> Rect2:
 		pts.append(place)
 	var box := PencilShapes.bounds(pts)
 	var half := box.size * 0.58 + Vector2.ONE * COMBO_R * k()
-	if stage.near() >= 0.5:  # whole machines, not their middles
-		half = half.max(box.size * 0.5 + Vector2.ONE * stage.px(look.body_high * stage.bulk))
+	if stage.near() >= 0.5:  # whole machines, not their middles, and what hangs under them: its line crosses no head and no foot
+		var body := stage.px(look.body_high * stage.bulk)
+		half = half.max(box.size * 0.5 + Vector2.ONE * body * 0.6) if pts.size() > 1 else half.max(Vector2.ONE * body)
+		var out := 0.0
+		for p in pts if pts.size() > 1 else PackedVector2Array():
+			for q: Vector2 in LOOP_CLEARS:
+				out = maxf(out, ((p + q * body - box.get_center()) / half).length())
+		half *= maxf(1.0, out * LOOP_ROOM)
 	if int(c["street"]) >= 0:  # round the whole container
 		half = half.max(Vector2(1.0, 0.8) * stage.px(look.box_size.x * stage.bulk * 0.95))
 	return Rect2(box.get_center() - half, half * 2.0).intersection(stage.room())
