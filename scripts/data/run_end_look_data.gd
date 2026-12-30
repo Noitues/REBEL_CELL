@@ -35,12 +35,12 @@ const PATH := "res://content/config/run_end_look.tres"
 @export var neon_size_bu := Vector2(1.8, 3.6)
 ## The lit rooms behind the blank street wall: bay and floor (BU), a pane's size, the first pane over the ground, the wall's free
 ## edge, how far panes stand out, and the share of bays that are lit.
-@export var pane_pitch := Vector2(1.75, 2.1)
-@export var pane_size := Vector2(1.0, 1.25)
+@export var pane_pitch := Vector2(1.15, 1.1)
+@export var pane_size := Vector2(0.62, 0.72)
 @export var pane_first := 0.9
 @export var pane_edge := 0.5
 @export var pane_out := 0.14
-@export var pane_lit := 0.74
+@export var pane_lit := 0.85
 
 @export_group("The camera")
 ## How far the camera creeps in while the house changes hands (share of its distance).

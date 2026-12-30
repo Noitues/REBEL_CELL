@@ -526,6 +526,8 @@ func _photo_at(ps: Vector2, px: float) -> Vector2:
 				var r := street.rig.room_box_px(id, _pose_in)
 				if r.has_area():
 					box = r if box.size == Vector2.ZERO else box.merge(r)
+	if not box.has_area():
+		return Vector2((size.x - ps.x) * 0.5, size.y * _look.down_photo_at - ps.y * 0.5)  # no house to stand beside
 	var gap := _look.photo_gap_px * px
 	var x := box.end.x + gap if box.get_center().x < size.x * 0.55 else box.position.x - gap - ps.x
 	return Vector2(clampf(x, gap, size.x - gap - ps.x), clampf(box.end.y - ps.y * 1.25, size.y * 0.12, size.y - ps.y * 1.4))
