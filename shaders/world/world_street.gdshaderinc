@@ -4,6 +4,13 @@ uniform vec4 street_front; // how far the light has run from the site (metres), 
 uniform vec4 street_haze : source_color = vec4(0.1, 0.135, 0.22, 1.0);
 uniform vec2 street_eye = vec2(100.0, 60.0); // the eye's distance from what it looks at, and how far the haze lets see (world units)
 uniform float street_near = 17.0; // metres the wet ground reaches to the near side
+uniform float street_dark = 0.0; // how far the street's lights are out (0 to 1)
+const float NIGHT = 0.13; // what is left then
+
+// `col` when the lights go out; `own`: this one thing's own share, whatever the street does (below 0: it stays lit).
+vec3 ws_night(vec3 col, float own) {
+	return col * mix(1.0, NIGHT, own < 0.0 ? 0.0 : max(street_dark, own));
+}
 
 vec2 ws_uv(vec2 p) {
 	vec2 d = p - street_at.xy, e = street_at.zw;

@@ -22,6 +22,7 @@ var _house: ShaderMaterial
 var _look: WorldLookData
 var _metre := 0.1
 var _done := false
+var _kept := {}  # boards that shine on their own
 
 
 func _init(p_site: int, p_plan: WorldStreetPlan, art_seed: int, house: ShaderMaterial, look: WorldLookData, metre: float) -> void:
@@ -61,6 +62,61 @@ func work(ms: float) -> bool:
 	if built and CityMeshes.of_session().is_spot_ready(_middle):
 		_join()
 	return _done
+
+
+## The front that room `id` ("r<step>_<lane>") is in: {uid, left, right (metres of the city, at its foot), high (metres), along, out (the way it looks)}.
+func front_of(id: String) -> Dictionary:
+	var h := plan.house_of(id)
+	if h.is_empty():
+		return {}
+	var v := float(h["v"]) - WorldStreetPlan.SKIN
+	var half := float(h["wide"]) * 0.5
+	return {"uid": h["uid"], "left": plan.point(float(h["u"]) - half, v), "right": plan.point(float(h["u"]) + half, v), "high": float(h["high"]), "along": plan.along, "out": -plan.far}
+
+
+## The boards that hang here and say `word` (a corporation's name), the nearest to room `id` first: see WorldStreetBuilder.signs.
+func signs_with(word: String, id: String) -> Array[Dictionary]:
+	var u := float(plan.house_of(id).get("u", 0.0))
+	var out: Array[Dictionary] = fronts.signs.filter(func(s: Dictionary) -> bool: return word.to_upper() in String(s["words"]))
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var da := absf(float(a["u"]) - u)
+		var db := absf(float(b["u"]) - u)
+		return da < db if da != db else String(a["id"]) < String(b["id"]))
+	return out
+
+
+## The front of room `id` alone: `dark` (0 to 1) its lights are out, `ours` (0 to 1) our own light has climbed it, in four steps from the door.
+func set_front_light(id: String, dark: float, ours: float) -> void:
+	var h := plan.house_of(id)
+	if h.is_empty():
+		return
+	var kept: Array[Node] = []
+	for s: Dictionary in fronts.signs:
+		if s["uid"] == h["uid"] and s["id"] in _kept:
+			kept.append_array(_boards(s))
+	fronts.on_house(h["uid"], &"dark", dark, kept)
+	fronts.on_house(h["uid"], &"ours", floorf(clampf(ours, 0.0, 1.0) * 4.0) * 0.25 * (float(h["high"]) + 2.0), kept)
+
+
+## Board `id` (WorldStreetBuilder.signs) shines whatever goes dark round it: `out` 0 full, 1 out. Below 0 it is one of the others again.
+func keep_sign(id: String, out: float) -> void:
+	for s: Dictionary in fronts.signs:
+		if s["id"] == id:
+			if out < 0.0:
+				_kept.erase(id)
+			else:
+				_kept[id] = true
+			for n: GeometryInstance3D in _boards(s):
+				n.set_instance_shader_parameter(&"dark", 0.0 if out < 0.0 else (-1.0 if out == 0.0 else out))
+
+
+func _boards(s: Dictionary) -> Array[Node]:
+	var n: Node = s["node"]
+	var out: Array[Node] = [n]
+	var wet := n.get_parent().get_node_or_null("Wet_" + n.name)
+	if wet != null:
+		out.append(wet)
+	return out
 
 
 ## Builds all that is left now.
