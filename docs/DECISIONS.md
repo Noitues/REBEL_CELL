@@ -10595,6 +10595,8 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - `CityNewsLookData` has two more look numbers for a loss: `photo_lost_size` and `dying` (the lost block's light goes out in a flicker). No rule reads them.
 - G2, the choice that waits at our HQ, plays in `tools/transition_lab/root_lab.tscn` on panels' real page. Lab only; it changes no state itself.
 - G1, a level is given, plays in `tools/transition_lab/level_lab.tscn` on panels' real CREW page: photo to page, the talent and its two small ones slapped in, the level ticks, photo home. Lab only. `CityNewsLookData` got `number_stays` and `number_goes`; no rule reads them.
+- G3, a new tier and their HQ opening, plays in `answer_lab.tscn` (`--run=tier2`, `--run=hq`). For their HQ the camera leaves the slant and leans in over the roofs of the street H1 uses; the five powers are named from the foot up, then the gate opens.
+  The news now hand over to the city view by themselves when all is told; before, the lab waited for a press. Lab only, no rule and no schema changed.
 
 ## 2026-12-30 - Pause, HQ and crew open in every mode, over a game that stands still
 - Three tabs hang at the top in the city, on the street and in a fight (the raid follows): PAUSE, HQ (H) and CREW (C). An open one stops the scene tree under a photo of its last frame; it goes on from the same frame and

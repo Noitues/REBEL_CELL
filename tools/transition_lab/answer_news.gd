@@ -3,6 +3,7 @@ extends Control
 ## Lab: the marks only the city's answers have, over the city view's own: a choice that waits (at a photo, at our HQ), a level's number.
 
 const WAITS := 13.0
+const LENGTH_SIGN := 13.0
 ## So much larger when the pointer is on it, and where its word stands from our house, and from a photo's place.
 const HOT := 1.3
 const CHOOSE_AT := Vector2(48, -16)
@@ -30,10 +31,15 @@ func show_state(p_state: Dictionary) -> void:
 func _draw() -> void:
 	if state.is_empty():
 		return
+	var here: float = state.get("here", 1.0)  # how much of the map is seen
 	for spot: Array in state.get("waits", []):  # [site, px beside it]
-		if int(spot[0]) == away:
+		if int(spot[0]) == away or here < 0.05:
 			continue
-		_waits(stage.pixel(stage.at(int(spot[0]))) + (spot[1] as Vector2), (float(spot[2]) if spot.size() > 2 else 1.0) * (HOT if int(spot[0]) == hot else 1.0))
+		_waits(stage.pixel(stage.at(int(spot[0]))) + (spot[1] as Vector2), here * (float(spot[2]) if spot.size() > 2 else 1.0) * (HOT if int(spot[0]) == hot else 1.0))
+	for l: Array in state.get("lengths", []):  # [its number from the foot, how far up (metres), px beside it, still theirs]
+		var by := stage.pixel(stage.at(CityViewModel.THEIRS), l[1]) + (l[2] as Vector2)
+		CityPowerSign.paint(self, int(l[0]), by, LENGTH_SIGN)
+		CityViewSigns.words(self, CityLabCampaign.POWERS[int(l[0])], by + Vector2(24, 9), 26, Palette.TEXT_HI if l[3] else Palette.TEXT_MID)
 	if hot != CityViewModel.NOWHERE:
 		CityViewSigns.words(self, "CHOOSE", stage.pixel(stage.at(hot)) + (CHOOSE_AT if hot == CityViewModel.HOME else CHOOSE_BY_PHOTO), 22, Palette.CELL_ACID)
 	for l: Array in state.get("levels", []):  # [site, px beside it, the new level]

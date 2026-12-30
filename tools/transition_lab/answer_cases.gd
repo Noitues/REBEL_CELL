@@ -3,7 +3,7 @@ extends RefCounted
 ## Lab: the runs whose end is shown, as the city stood before and as it stands after, with the browser rules' numbers.
 ## won = ROOK takes PISTON GARAGE, tier 2. lost = ROOK is lost there. raid = FLINT takes COIL STATION, tier 3: a power of the boss,
 ## something to choose, a recruit, and Heat crosses 75. all = the same without a raid. lamps = ROOK takes RAVEN MAST and new ground
-## opens. none = a visit.
+## opens. none = a visit. tier2 = the same with the tier told (G3). hq = FLINT takes the third tier 2 place: tier 3 opens and their HQ.
 
 const ONYX := {"sign": "ONYX", "cls": "HACKER", "site": CityViewModel.NOWHERE}
 const LATE: Array[int] = [0, 1, 2, 3, 4, 6, 8, 11, 12]
@@ -36,12 +36,16 @@ static func of(key: String) -> AnswerCases:
 		"all":
 			c._run(7, 3, LATE, [5, 7, 9, 10, 13, CityViewModel.THEIRS], 53, 63, [5, 9, 10, 13, CityViewModel.THEIRS], false)
 			c._late()
+		"tier2":
+			c._run(11, 2, FIRST, [11], 7, 14, [1, 4, 6], false, 2)
+		"hq":
+			c._run(4, 3, [0, 1, 2, 3, 6, 8, 11, 12] as Array[int], [4], 28, 36, [5, 7, 9, 10, 13, CityViewModel.THEIRS], false, 3)
 		"none":
 			c._run(CityViewModel.NOWHERE, 0, EARLY, [1, 4, 6], 21, 21, [1, 4, 6], false)
 	return c
 
 
-func _run(p_site: int, p_runner: int, ours: Array[int], free: Array, heat: int, to: int, then: Array, p_lost: bool) -> void:
+func _run(p_site: int, p_runner: int, ours: Array[int], free: Array, heat: int, to: int, then: Array, p_lost: bool, opens: int = 0) -> void:
 	site = p_site
 	runner = p_runner
 	lost = p_lost
@@ -50,9 +54,16 @@ func _run(p_site: int, p_runner: int, ours: Array[int], free: Array, heat: int, 
 	if 4 in ours:
 		campaign.crew[2]["site"] = 4
 		campaign.tier_open = 3
+	elif 6 in ours:
+		campaign.crew[2]["site"] = 6
 	elif not 11 in ours:
 		campaign.crew[1]["site"] = 12
 		campaign.tier_open = 1
+	if opens > 0:  # this run opens tier `opens`
+		campaign.tier_open = opens - 1
+		was.tier = opens - 1
+		now.tier = opens
+		now.hq_open = CityViewModel.THEIRS in then
 	campaign.ours = ours.duplicate()
 	campaign.free.assign(free)
 	campaign.heat = heat
@@ -64,6 +75,7 @@ func _run(p_site: int, p_runner: int, ours: Array[int], free: Array, heat: int, 
 	campaign.raid_due = now.raid_due
 	if 1 in then:
 		campaign.tier_open = maxi(campaign.tier_open, 2)
+	campaign.tier_open = maxi(campaign.tier_open, opens)
 	if site != CityViewModel.NOWHERE and not lost:
 		campaign.ours.append(site)
 		campaign.crew[runner]["site"] = site

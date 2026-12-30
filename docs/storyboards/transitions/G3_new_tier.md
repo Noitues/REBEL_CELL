@@ -62,5 +62,26 @@ Each once a campaign: no shorter version. With the news before it 4.55 s and at 
 2. Stopped at 1.3 s: is the new ground ours? No.
 3. At 4.9 s: where does the game end? At the tower.
 
-## 9. Test entry
-The sheet was drawn over stills of the first lab, which is gone. Stage 2: `--edge=G3_tier2`, `--edge=G3_hq`.
+## 9. As built
+`tools/transition_lab/answer_lab.tscn -- --run=tier2` and `--run=hq`: the whole way from the run's last picture, with G3 at its end. `Opening` says how far each thing is at a second, `OpeningLook` holds every number, `AnswerView` shows it. The sheet's pictures are still the drawn ones.
+
+**Tier 2, 2.8 s:** as the board has it. TIER 2 OPEN stands a second longer than the news and goes by itself; the city can be used already.
+
+**Tier 3 and their HQ, 5.6 s**
+| Time | What happens | Camera |
+|---|---|---|
+| 0.00-1.50 | Ground wakes, five lamps fall, no word | to the new REST |
+| 1.50-2.30 | The map's marks and photos step back; we lean to THE GENOME CORE | from the slant into depth, over the roofs of the street that runs at it |
+| 2.10-2.85 | Its five lengths flare one after the other from the foot up; beside each its sign and name: FEED, SHORT, MORE, SHIELD, DEEP | arrives, still |
+| 3.15-3.65 | On, down to its foot | `travel` |
+| 3.55-3.95 | The gate opens, cold white light | knock 5 px |
+| 3.90-4.10 | Our lamp falls on it, SOLACE HQ turns yellow | still |
+| 4.15-4.95 | THE WAY IN | still |
+| 4.95-5.60 | Back to REST, the word fades on the way | `travel` |
+
+**Different from the board, and why**
+- The lean goes into depth and has a second step. On the slant the houses before it hide the gate, and it is 10 px high. From the south, over the roofs, the whole helix faces us and the street leads to the gate. H1 comes in over the same roofs, so the way is known when it is taken.
+- The lengths flare from the foot up, not from the top, and say their names: the same order as everywhere else.
+- No dust at the gate: the light and the knock carry it.
+
+**A press** ends it at REST; while the camera is at their HQ only their HQ itself can be picked by it.
