@@ -68,7 +68,7 @@ func _nearest(ids: Array[int], p: Vector2, reach: float) -> int:
 func _draw() -> void:
 	if model == null:
 		return
-	if not model.open:
+	if not model.open and picked == CityViewModel.NOWHERE:  # else a picked place's own name may stand there
 		words(self, tr(THEIR_HQ), px(CityViewModel.THEIRS) + Vector2(24, -2), look.text_name, Palette.TEXT_MID)
 	for id in model.places():
 		_beam(px(id), moves.at("lamp%d" % id))
