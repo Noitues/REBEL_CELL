@@ -1,0 +1,178 @@
+extends GutTest
+## The city view, tier fast: one flow test for each edge of docs/storyboards/transitions (B1, B2, G5) on the lab's campaign. Headless all
+## motion is at its end at once; the one test of motion turns it on.
+
+const SCREEN := Vector2(1280, 720)
+const GARAGE := 6
+
+var _campaign: CityLabCampaign
+
+
+func after_all() -> void:
+	CityLabCampaign.city = null
+	CityViewStage.forget()
+
+
+func after_each() -> void:
+	Motion.force_live = false
+
+
+func _open(heat: int = 14) -> CityView:
+	_campaign = CityLabCampaign.new()
+	_campaign.heat = heat
+	var view := CityView.new()
+	add_child_autofree(view)
+	view.size = SCREEN
+	view.open(CityLabCampaign.city, CityLabCampaign.MAP, _campaign.from, _campaign.to, _campaign.model())
+	watch_signals(view)
+	return view
+
+
+func _mouse(view: CityView, at: Vector2, down: bool, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = button
+	e.pressed = down
+	e.position = at
+	view._gui_input(e)
+
+
+func _click(view: CityView, at: Vector2) -> void:
+	_mouse(view, at, true)
+	_mouse(view, at, false)
+	view._process(0.0)
+
+
+func _move(view: CityView, at: Vector2) -> void:
+	var e := InputEventMouseMotion.new()
+	e.position = at
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT
+	view._gui_input(e)
+	view._process(0.0)
+
+
+func _key(view: CityView, code: Key) -> void:
+	var e := InputEventKey.new()
+	e.keycode = code
+	e.pressed = true
+	view._unhandled_key_input(e)
+	view._process(0.0)
+
+
+func _card(view: CityView, slot: int) -> Vector2:
+	return view.look.hand_at + Vector2(slot * view.look.hand_step, 0) + view.look.card_size * 0.5
+
+
+func test_every_place_that_counts_is_on_the_free_part_of_the_screen_at_rest() -> void:
+	var view := _open()
+	for id in view.model.in_sight():
+		assert_true(view.look.room.grow(1.0).has_point(view.marks.px(id)), "%s in the room" % view.model.sites[id]["name"])
+
+
+func test_a_picked_place_shows_what_it_costs_and_the_way_back() -> void:
+	var view := _open()
+	var before := view.marks.px(GARAGE)
+	_click(view, before)
+	assert_eq(view.choice.site, GARAGE)
+	assert_eq(view.line.add, 7, "Heat of a tier 1 run")
+	assert_false(view.line.over, "21 brings no raid")
+	assert_ne(view.marks.px(GARAGE), before, "the city leaned")
+	assert_null(view.verb, "nobody goes yet")
+	_mouse(view, Vector2(5, 300), true, MOUSE_BUTTON_RIGHT)
+	view._process(0.0)
+	assert_eq(view.choice.site, 0)
+	assert_almost_eq(view.marks.px(GARAGE), before, Vector2.ONE, "back at rest")
+
+
+func test_a_run_over_a_raid_line_shows_the_raid_it_brings() -> void:
+	var view := _open(22)
+	var before := view.marks.px(GARAGE)
+	view.pick_site(GARAGE)
+	view._process(0.0)
+	assert_true(view.line.over)
+	assert_eq(view.marks.hit, _campaign.target, "the place they come for is named")
+	assert_almost_eq(view.marks.px(GARAGE), before, Vector2.ONE, "all of it stays in sight: no lean")
+	assert_gt(view._dashes.size(), 5, "their way is drawn")
+
+
+func test_somebody_is_sent_by_drag_by_click_and_by_key() -> void:
+	for how: String in ["drag", "click", "key"]:
+		var view := _open()
+		view.pick_site(GARAGE)
+		view._process(0.0)
+		match how:
+			"drag":
+				_mouse(view, _card(view, 0), true)
+				_move(view, view.marks.px(GARAGE) + Vector2(40, 0))
+				_mouse(view, view.marks.px(GARAGE) + Vector2(40, 0), false)
+				view._process(0.0)
+			"click":
+				_click(view, _card(view, 0))
+			"key":
+				_key(view, KEY_1)
+		assert_eq(view.choice.person, 2, "%s: ROOK goes, the first who is free" % how)
+		assert_not_null(view.verb, "%s: JACK IN is there" % how)
+		_key(view, KEY_ENTER)
+		assert_signal_emit_count(view, "jack_in", 1, how)
+		assert_eq((get_signal_parameters(view, "jack_in") as Array).slice(0, 2), [GARAGE, 2], how)
+
+
+func test_a_photo_put_down_on_a_place_chooses_both_and_elsewhere_goes_home() -> void:
+	var view := _open()
+	_mouse(view, _card(view, 1), true)
+	_move(view, view.marks.px(3))
+	_mouse(view, view.marks.px(3), false)
+	assert_eq(view.choice.person, CityViewChoice.NOBODY, "nobody is sent to our own ground")
+	_mouse(view, _card(view, 1), true)
+	_move(view, view.marks.px(GARAGE))
+	_mouse(view, view.marks.px(GARAGE), false)
+	assert_true(view.choice.ready())
+	_key(view, KEY_BACKSPACE)
+	assert_eq([view.choice.site, view.choice.person], [GARAGE, CityViewChoice.NOBODY], "back: first the person")
+
+
+func test_who_is_locked_can_only_be_pulled_out() -> void:
+	var view := _open()
+	_click(view, view.hand.photos[0].area().get_center())
+	assert_eq(view.pulling, 0)
+	assert_eq(view.line.add, 16, "what it costs is on the Heat line")
+	view._pull.pressed.emit()
+	assert_signal_emitted_with_parameters(view, "pulled_out", [0])
+	_key(view, KEY_BACKSPACE)
+	assert_eq(view.line.add, 0)
+
+
+func test_what_is_bought_arrives_and_what_cannot_be_paid_is_refused() -> void:
+	var view := _open()
+	view.bought.connect(func(kind: String) -> void:
+		_campaign.buy(kind)
+		view.show_model(_campaign.model(), kind))
+	_key(view, KEY_TAB)
+	assert_true(view.choice.market)
+	_key(view, KEY_1)
+	assert_eq([view.marks.health, view.hand.money], [8, 45], "repaired and paid")
+	_key(view, KEY_2)
+	assert_eq(view.model.crew.size(), 5)
+	assert_false(view.choice.market, "the new one is in the hand")
+	_key(view, KEY_TAB)
+	_key(view, KEY_1)
+	assert_signal_emit_count(view, "bought", 2, "no money, no deal")
+
+
+func test_a_press_never_waits_and_never_makes_the_picture_jump() -> void:
+	Motion.force_live = true
+	var view := _open()
+	view.pick_site(GARAGE)
+	view._process(0.15)
+	var there := view.marks.px(CityViewModel.HOME)
+	assert_true(view.moves.running())
+	view.pick_site(11)
+	view._process(0.0)
+	assert_almost_eq(view.marks.px(CityViewModel.HOME), there, Vector2.ONE, "it goes on from where it was")
+	view.send_person(2)
+	assert_true(view.go(), "the way there is only seen")
+	assert_false(view.moves.running(), "and at its end when the run starts")
+	view.undo()
+	view.undo()
+	view._process(0.1)
+	_click(view, Vector2(900, 300))
+	assert_false(view.moves.running(), "a press on nothing ends what moves")

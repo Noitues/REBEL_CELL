@@ -10569,6 +10569,19 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   with a hot core, and nothing neon is left on units. Flames keep off the unit they hold, which has a pale rim; its symbol stays red when it is hit. False orders are thrown on the road in lines. Foam is small lumps on
   big ones, darker away from where it burst. At the end their symbols fade and the site's name stands clear of the loop.
 
+
+## 2026-12-30 - The two shared pieces of the storyboards' edges (orchestrator)
+- `scripts/ui/transition/`: a camera path as pure maths (`CityPose`, `CameraPath`) with its player (`CameraRun`), and an edge layer in `Fx` (`EdgePlan`, `EdgeCarry`, `EdgeLayer`; asked by `Fx.cross` or
+  `RunManager.change_scene(path, plan)`). Interface and rules: `docs/storyboards/SHARED.md`. No screen of the game uses them yet: every edge waits for its board's review. Without a plan a scene changes as before.
+- New config: `content/config/edge_look.tres` (`EdgeLook`, checked by the schema smoke test); motion entries `edge_out`, `edge_in`.
+- **A panel's key or sticker is no press on a motion** (ruling 3: PAUSE, HQ and CREW hold what plays, they never skip it). One place: `MotionSkip.opens_panel`. So Esc no longer ends what plays: a raid step, a SEND IT replay, a
+  drop or typing goes on under the pause menu until the group "panels" makes an open panel hold it. Two tests said the opposite and now say this (`test_anim_r3_combat`, `test_anim_r4_combat`). Between two modes the edge ends at once
+  and the panel opens on the new screen.
+## 2026-12-30 - The city view: one picture for the choice of a netrun
+- New resource `CityViewLookData` (`content/config/city_view_look.tres`): look, places and times of `scripts/ui/city_view/`; checked in `tools/schema_smoke_checks.gd`. No existing schema changed.
+- The view is given a `CityViewModel` and works out no rule. It is not joined to the campaign yet: it runs on `tools/city_view_lab/city_lab_campaign.gd`, which carries the browser build's numbers (Heat 7 / 8 / 10 by tier, 12 for
+  a lost place, PULL OUT 16 / 24 / 32, REPAIR 15 for 6, RECRUIT 40 for 25). In the game they come from the rules. See `docs/storyboards/transitions/city_built.md`.
+
 ## 2026-12-30 - Going from room to room in a netrun (storyboard group "rooms")
 - **A room is entered and left by its camera, over one kept street.** The run's street view is built once and sleeps behind fights, loot and rooms (`NetrunScene.street_alive()`); it draws nothing while asleep. `RoomPassage`
   plays the way in (C1 fight, elite, rack; C3 shop; C5 rest, workshop; C8 cache) and out (C6, D2). It changes no rule and no save: the run's state is set before a passage starts, as before.

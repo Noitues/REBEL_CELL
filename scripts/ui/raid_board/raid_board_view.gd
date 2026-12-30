@@ -645,6 +645,7 @@ func _process(delta: float) -> void:
 	_make_way(delta)
 	_dim_go(delta)
 	_move_camera(delta)
+	marks.still = _in == _goal and _pan >= 1.0
 	_play(delta)
 
 

@@ -12,7 +12,14 @@ const FLAT := 0.8
 const SHAKES := 2.5
 ## A container is this much heavier than a trap.
 const HEAVY := 1.8
-const FOAM_FLUNG := 14
+const FOAM_FLUNG := 26
+## How hard the camera is knocked as a car goes up, and by the fire as it takes the first of them and those behind; the size of that light, and
+## how much of it there is, and its sparks.
+const CAR_KNOCK := 0.55
+const FLARE_KNOCKS: Array[float] = [1.0, 0.45]
+const FLARE_WIDE := 1.1
+const FLARE_LIGHT := 1.3
+const FLARE_SPARKS := 22
 
 var look: RaidBoardLookData
 var stage: RaidBoardStage
@@ -21,6 +28,7 @@ var model: RaidBoardModel
 var kick := Vector2.ZERO
 var _glow: GradientTexture2D
 var _list: Array[Dictionary] = []  # {kind, at: city metres, corner (-1 = none), t: seconds since it struck, less than 0 before}
+var _flares: Array[Dictionary] = []  # the fire takes a group: {at: city metres, t: as above, share: how hard}
 var _reached: Dictionary = {}  # unit id -> seconds since it was caught, less than 0 before
 
 
@@ -87,16 +95,43 @@ func strike(p_model: RaidBoardModel, before: Dictionary, now: Dictionary, walk: 
 			stage.quiet(at, look.effect_radius * 1.6)
 		if q["kind"] == "FOAM":
 			stage.props.debris.throw(Vector3(at.x, 0, at.y) * look.metre, FOAM_FLUNG, "FOAM")
+		var lit := {}
+		var stands := {}
 		for u: Dictionary in now["units"]:
 			var id := int(u["id"])
 			if (q["us"] as Array).has(id):
-				var wait := maxf(walk, look.hit_hold + (0.0 if q["kind"] == "ORDERS" else model.corners[int(u["corner"])].distance_to(at) / look.spread_speed))  # orders come by radio
+				stands[id] = int(u["corner"])
+				var far := model.corners[int(u["corner"])].distance_to(at)
+				var run := look.hit_hold + (0.0 if q["kind"] == "ORDERS" else far / look.spread_speed)  # orders come by radio
+				if q["kind"] in ["FOAM", "FIRE"]:
+					run = stage.effects.takes(q["kind"], far)
+				var wait := maxf(walk, run)
 				_reached[id] = -wait
 				stage.figures.knock(id, wait, q["kind"])
+				if q["kind"] == "FIRE":
+					lit[int(u["corner"])] = wait
+		var groups := lit.keys()
+		groups.sort_custom(func(a: int, b: int) -> bool: return lit[a] < lit[b] or (lit[a] == lit[b] and a < b))
+		for i in groups.size():
+			_flares.append({"at": model.corners[groups[i]], "t": -float(lit[groups[i]]), "corner": groups[i], "ids": (q["us"] as Array).filter(func(id: int) -> bool: return stands[id] == groups[i]), "share": FLARE_KNOCKS[mini(i, FLARE_KNOCKS.size() - 1)]})
+
+
+## Unit `id`, which one of these is on its way to, stands at city point `at`: there it is in `wait` seconds.
+func meet(id: int, wait: float, at: Vector2) -> void:
+	if not _reached.has(id) or not stage.figures.knocks.has(id):
+		return
+	_reached[id] = -wait
+	stage.figures.knocks[id]["after"] = wait
+	for q in _flares:
+		var ids: Array = q["ids"]
+		if ids.has(id) and ids.all(func(other: int) -> bool: return float(_reached[other]) <= -wait):  # the first of its group
+			q["t"] = -wait
+			q["at"] = at
 
 
 func clear() -> void:
 	_list.clear()
+	_flares.clear()
 	_reached.clear()
 	stage.figures.knocks.clear()
 	kick = Vector2.ZERO
@@ -133,19 +168,35 @@ func white(id: int) -> bool:
 func advance(delta: float) -> void:
 	for id: int in _reached:
 		_reached[id] += delta
-	if _list.is_empty():
+	if _list.is_empty() and _flares.is_empty():
 		return
 	kick = Vector2.ZERO
+	for q in _flares:
+		var was := float(q["t"])
+		q["t"] = was + delta
+		if was < 0.0 and float(q["t"]) >= 0.0:
+			var there := Vector3(q["at"].x, 0.0, q["at"].y) * look.metre
+			stage.props.debris.flash(there, FLARE_WIDE * float(q["share"]), look.fire)
+			stage.props.debris.sparks(there, roundi(FLARE_SPARKS * float(q["share"])), Vector3.ZERO)
+		var share := float(q["t"]) / look.hit_seconds
+		if share >= 0.0 and share < 1.0:
+			kick += Vector2(0.45, -1.0) * _swing(share) * float(q["share"])
+	_flares = _flares.filter(func(q: Dictionary) -> bool: return float(q["t"]) < look.hit_seconds)
 	for q in _list:
 		q["t"] += delta
 		var share := float(q["t"]) / look.hit_seconds
 		if share >= 0.0 and share < 1.0:
 			var way := Vector2(0.35, 1.0) if q["kind"] == "BOX" else Vector2.RIGHT.rotated(RaidBoardEffects.luck(int(q["corner"]) + 3) * TAU)
-			kick += way * cos(share * TAU * SHAKES) * pow(1.0 - share, 2.0) * look.hit_kick * size.y / 1080.0 * lerpf(0.5, 1.0, stage.near()) * (HEAVY if q["kind"] in ["BOX", "WALL"] else 1.0)
+			kick += way * _swing(share) * (HEAVY if q["kind"] in ["BOX", "WALL"] else CAR_KNOCK if q["kind"] == "FIRE" else 1.0)
 	_list = _list.filter(func(q: Dictionary) -> bool: return float(q["t"]) < look.hit_seconds)
-	if _list.is_empty():
+	if _list.is_empty() and _flares.is_empty():
 		kick = Vector2.ZERO
 	queue_redraw()
+
+
+## How far (px) the camera swings `share` (0 to 1) of the way through a hit.
+func _swing(share: float) -> float:
+	return cos(share * TAU * SHAKES) * pow(1.0 - share, 2.0) * look.hit_kick * size.y / 1080.0 * lerpf(0.5, 1.0, stage.near())
 
 
 # --- the light -----------------------------------------------------------------------------
@@ -163,9 +214,16 @@ func _draw() -> void:
 		_glow.fill_to = Vector2(1.0, 0.5)
 	for q in _list:
 		if float(q["t"]) >= 0.0 and q["kind"] in LIT:
-			var share := clampf((float(q["t"]) - look.hit_hold) / (look.hit_seconds - look.hit_hold), 0.0, 1.0)
-			var r := maxf(stage.px(look.hit_wide), look.trap_px * 3.0 * size.y / 1080.0) * lerpf(0.75, 1.2, share)
-			var tone := look.trap_color(q["kind"])
-			if share <= 0.0:
-				tone = tone.lerp(Palette.NO_TINT, 0.5)
-			draw_texture_rect(_glow, Rect2(stage.pixel(q["at"]) - Vector2(r, r * FLAT), Vector2(r, r * FLAT) * 2.0), false, Color(tone, look.hit_light * pow(1.0 - share, 2.0)))
+			_shine(q["at"], look.trap_color(q["kind"]), float(q["t"]), FLARE_LIGHT if q["kind"] == "FIRE" else 1.0)
+	for q in _flares:
+		if float(q["t"]) >= 0.0:
+			_shine(q["at"], look.fire, float(q["t"]), FLARE_LIGHT * float(q["share"]))
+
+
+## The light of a hit at city point `at`, `t` seconds after it, `much` times as strong as a trap's: white for a blink, then `tone`.
+func _shine(at: Vector2, tone: Color, t: float, much: float) -> void:
+	var share := clampf((t - look.hit_hold) / (look.hit_seconds - look.hit_hold), 0.0, 1.0)
+	var r := maxf(stage.px(look.hit_wide), look.trap_px * 3.0 * size.y / 1080.0) * lerpf(0.75, 1.2, share)
+	if share <= 0.0:
+		tone = tone.lerp(Palette.NO_TINT, 0.5)
+	draw_texture_rect(_glow, Rect2(stage.pixel(at) - Vector2(r, r * FLAT), Vector2(r, r * FLAT) * 2.0), false, Color(tone, minf(1.0, look.hit_light * much) * pow(1.0 - share, 2.0)))
