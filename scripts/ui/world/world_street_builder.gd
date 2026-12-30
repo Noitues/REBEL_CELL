@@ -71,7 +71,7 @@ func begin(p_street: WorldStreetPlan, art_seed: int, look: WorldLookData, kinds:
 			hold.transform = h["place"]
 			root.add_child(hold)
 			_holders[h["uid"]] = hold
-	_bays = street.rooms(look.run_steps, StreetR2OneCity.floor_bu(), 0.12)
+	_bays = street.rooms(look.run_steps, StreetR2OneCity.floor_bu(), 0.12, WorldStreetPlan.needs(_kinds))
 	if not _kinds.is_empty():  # where the run has no room the front stays whole
 		for id: String in _bays.keys():
 			if not _kinds.has(id):

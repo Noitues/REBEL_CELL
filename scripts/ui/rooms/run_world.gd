@@ -44,7 +44,7 @@ static func place_of(corp: CorporationData, id: StringName) -> Vector2i:
 	IdSort.sort_ids(here)
 	var ids: Array = []
 	for s in corp.city_grid.sites:
-		if s.tier == mine.tier:
+		if mine != null and s.tier == mine.tier:
 			ids.append(String(s.id))
 	IdSort.sort_ids(ids)
 	var i := maxi(0, ids.find(String(id)))
