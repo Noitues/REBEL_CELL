@@ -6,11 +6,6 @@ extends Control
 
 const FIXTURE := preload("res://tools/transition_lab/panels_fixture.gd")
 const STILLS := {&"night": [0.0, 0.7, 1.35, 1.6, 2.1, 2.4, 2.9, 3.2, 3.5, 4.0, 4.6, 5.0, 5.35, 5.95], &"morning": [0.2, 0.36, 0.6, 0.8, 1.0, 1.25, 1.7, 2.1, 2.7]}
-## Where A2 ends: the eye, what it looks at (metres: east, up, south) and where that stands on the screen (takes_lab.gd).
-const EYE := Vector3(-1000, 330, -500)
-const CORE := Vector3(-3141, 420, -950)
-const ON := Vector2(0.73, 0.49)
-const LENS := 50.0
 const READ := 1.6
 ## Where the first card's sign lies on the upgrade page, and the way to the next (px).
 const CARD := Vector2(170, 440)
@@ -78,13 +73,7 @@ func _ready() -> void:
 
 ## The pose A2 ends in.
 func start_pose() -> WorldPose:
-	var m := view.stage.look.metre
-	var d := CORE - EYE
-	var k := tan(deg_to_rad(LENS) * 0.5)
-	var yaw := atan2(-d.z, d.x) + atan((ON.x - 0.5) * 2.0 * k)
-	var pitch := asin(-d.y / d.length()) + atan((0.5 - ON.y) * 2.0 * k * size.y / size.x)
-	var way := Vector3(cos(yaw) * cos(pitch), -sin(pitch), -sin(yaw) * cos(pitch))
-	return WorldPose.new((EYE + way * d.length()) * m, rad_to_deg(yaw), rad_to_deg(pitch), 2.0 * d.length() * k * m, LENS)
+	return TitleCity.new().core
 
 
 func _facts(_mode: StringName) -> PanelFacts:

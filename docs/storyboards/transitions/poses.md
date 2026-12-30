@@ -22,6 +22,20 @@ Example, PISTON GARAGE at (2743, -1396): 5807 m across, the site on px (803, 444
 Our HQ or our nearest ground stays in the picture: it is a lean, not a dive.
 **Exception:** if the run crosses a raid line the camera stays at REST, because both their way in and our site must be seen.
 
+## THEIR HQ: poses with a horizon
+In code: `HqPose` (`scripts/ui/hq_edge/hq_pose.gd`), a stand of an eye; `HqPose.far().world_pose()` is the `WorldPose` for `World.show_from` and `World.go`. Read it, never copy it. Metres of the city: x east, y up, z south. Lens = degrees from side to side. The Core stands at (-3141, -950) (`GenomeCore.SITE`). All near stands are in the real street that runs straight at it from the south (street 1426 of the city file, middle x -3152, 25 m wide), and the run at their HQ takes place there (`world_city_layer.tres`, site 12).
+
+| Pose | Eye | Looks at | Lens | Used by |
+|---|---|---|---|---|
+| **far** | (1000, 1250, 2600) | (-2500, 60, -950) | 55 | end of H3, all of H6, start of H7 |
+| over | (-3080, 300, -150) | the Core, 110 up | 66 | H1, on the way down |
+| street | (-3149, 6, -492) | the Core, 48 up | 80 | H1: arrival |
+| face | the same | the Core, 325 up | 100 | H1, H3: the whole Core over the roofs |
+| gate | (-3149, 5, -700) | the Core, 40 up | 80 | end of H1, start of the HQ run |
+| crown | (-3080, 600, -480) | the Core, 640 up | 64 | start of H3, behind the last fight |
+
+Two things to know: a near stand names a point 90 m before the eye on its line of sight, because the World lights a street by how wide the picture is at what is looked at; the far one names a point 11 km off, because that thins the haze. The picture itself is the same.
+
 ## Moves
 | Move | Seconds | Curve |
 |---|---|---|
@@ -31,7 +45,7 @@ Our HQ or our nearest ground stays in the picture: it is a lean, not a dive.
 A press that chooses something sends the camera on from where it is; any other press ends the move at its end pose. Reduce motion: the end pose at once.
 
 ## What each neighbour takes over
-- **Dive into a netrun:** starts at PICKED (or REST for a run that crosses a line), at the site's px, never at the screen's middle. A return (E1) ends at **REST**, first frame with the site at its REST px.
+- **Dive into a netrun:** starts at PICKED (or REST for a run that crosses a line), at the site's px, never at the screen's middle. A return (E1) after a win ends at **PICKED** on the site, the picture we left with, and E2 draws back to REST; after a loss at **REST**.
 - **Raid (F2):** today `RaidBoardStage.arrive()` starts at yaw 135, pitch 40, but round the raid's own middle at 1.5 x its width. It must start at the city's REST city point and width instead, or the city jumps. End pose: the raid's own (`RaidBoardLookData.yaw_deg` 90, `pitch_deg` 58, `_fit`).
 - **Raid over (F6):** the same path backwards, to the REST of the NEW ground.
 - **Doors (A4), title haze:** come down to REST.

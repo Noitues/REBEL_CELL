@@ -6,12 +6,6 @@ extends Resource
 const CONFIG_PATH := "res://content/config/first_night_look.tres"
 
 @export_group("Camera")
-## Before our house, low; the same as the title's place (group "doors", TITLE): the eye (metres: east, up, south), turned and tilted by so many
-## degrees, seen through that lens.
-@export var us_eye: Vector3 = Vector3(1050, 190, -109)
-@export var us_yaw: float = 177.0
-@export var us_pitch: float = 3.0
-@export var us_lens: float = 50.0
 ## Back from their tower to us; how long it stands there; up to REST. Later campaigns: straight from there to REST.
 @export var back_seconds: float = 1.3
 @export var stand_seconds: float = 3.0
@@ -31,6 +25,8 @@ const CONFIG_PATH := "res://content/config/first_night_look.tres"
 ## Their tower lights storey by storey; then their lamps, outwards from it.
 @export var tower: Vector2 = Vector2(2.9, 3.35)
 @export var theirs: Vector2 = Vector2(3.1, 3.9)
+## How dark the near houses on ground that is not ours stay when their lamps are on, 0 to 1.
+@export_range(0.0, 1.0) var shut_dark: float = 0.55
 ## The same for later campaigns.
 @export var later_dark: Vector2 = Vector2(0.0, 0.5)
 @export var later_ours: Vector2 = Vector2(0.5, 1.1)
@@ -77,7 +73,7 @@ const CONFIG_PATH := "res://content/config/first_night_look.tres"
 ## What is wrong with it, by name (empty: nothing).
 func validate() -> Array[String]:
 	var out: Array[String] = []
-	for key in ["us_lens", "back_seconds", "up_seconds", "later_seconds", "house_lit", "house_reach", "lamp_seconds", "later_faster"]:
+	for key in ["back_seconds", "up_seconds", "later_seconds", "house_lit", "house_reach", "lamp_seconds", "later_faster"]:
 		if float(get(key)) <= 0.0:
 			out.append("%s: must be more than 0" % key)
 	for key in ["dark", "ours", "tower", "theirs", "later_dark", "later_ours", "later_theirs", "fly", "ring", "lines", "start_word", "loop", "end_word", "hand", "line_in"]:

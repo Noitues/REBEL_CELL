@@ -38,6 +38,8 @@ var playing := false
 ## The controls whose press leaves a way out running (the top bar: its menus open over a standing camera).
 var hold_for: Control = null
 
+## The light the room was left in (a way out starts from it).
+var _left_light := Palette.NO_TINT
 var _plan: Dictionary = {}
 var _common: Dictionary = {}
 var _t := 0.0
@@ -78,6 +80,7 @@ func start(p_view: StreetRouteView, p_room: String, p_id: String) -> void:
 	var cfg := StreetRouteConfigData.shipped()
 	_plan = cfg.passages[id]
 	_common = cfg.passages["common"]
+	_left_light = view.modulate
 	view.passage_begin(room, way == Way.IN, _plan)
 	if not plays(id):
 		_finish(false)
@@ -230,6 +233,8 @@ func _apply_out() -> void:
 	view.passage_light(lerpf(1.0, float(_common["leave_energy"]), near))
 	_lay_left(near)
 	view.passage_pool(minf(view.passage_pool_now(), 1.0 - _span("pool")))
+	# The room stood dimmed behind its page: its light comes back as the camera sets off.
+	view.modulate = _left_light.lerp(Palette.NO_TINT, _span("pool"))
 	# The street's power comes back in two hard steps.
 	var p := _span("power")
 	view.passage_power(float(_common["push_power"]) * (1.0 if p <= 0.0 else (0.5 if p < 1.0 else 0.0)))

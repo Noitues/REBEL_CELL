@@ -9,7 +9,7 @@ const LEFT := 24.0
 const TOP := 120.0
 const FONT := 16
 ## The keys of a passage that are not keyframes.
-const NOT_TIMES: Array[String] = ["motion"]
+const NOT_TIMES: Array[String] = ["motion", "still_level", "ring"]
 
 var _rows: Array[Dictionary] = []
 var _total := 0.0
@@ -21,6 +21,13 @@ func _init(motion: StringName) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var passages := StreetRouteConfigData.shipped().passages
+	if motion == &"room_won":
+		# The won room's table is in shares of its length.
+		_total = Motion.seconds(motion)
+		var won: Dictionary = passages["common"]["won"]
+		for key: String in ["light", "door"]:
+			_rows.append({"beat": key, "start": float(won[key][0]) * _total, "end": float(won[key][1]) * _total})
+		return
 	for id: String in passages:
 		var plan: Dictionary = passages[id]
 		if StringName(plan.get("motion", "")) != motion or not RoomPassage.plays(id):

@@ -254,3 +254,35 @@ func test_only_a_tier_3_place_takes_a_power_and_says_which() -> void:
 	assert_eq(int(m.free[7]["power"]), 0)
 	_campaign.win(7, 2)
 	assert_eq(_campaign.model().powers, [false, true, true, true, true] as Array[bool])
+
+
+func test_a_raid_that_another_tells_is_not_drawn_twice_and_its_start_is_in_the_picture() -> void:
+	var view := _open(27)
+	_campaign.raid_due = true
+	var m := _campaign.model()
+	m.raid["told"] = true
+	view.show_model(m)
+	view._process(0.0)
+	assert_eq(view.marks.hit, CityViewModel.NOWHERE, "no ring, no name")
+	assert_false(view.pick_site(GARAGE))
+	assert_true(view.line.due)
+	var start := view.stage.pixel((m.raid["way"] as PackedVector2Array)[0])
+	assert_true(view.look.room.grow(1.0).has_point(start), "where they start is seen")
+
+
+func test_who_stands_at_our_hq_is_tied_to_it_and_who_is_free_to_nothing() -> void:
+	var view := _open()
+	_campaign.crew[0]["site"] = CityViewModel.HOME
+	view.show_model(_campaign.model())
+	view._process(0.0)
+	assert_true(view.marks.posts.has(CityViewModel.HOME))
+	assert_false(view.marks.posts.has(CityViewModel.NOWHERE))
+
+
+func test_a_view_without_a_model_yet_waits_quietly() -> void:
+	var view: CityView = add_child_autofree(CityView.new())
+	view.size = Vector2(1280, 720)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_null(view.model)
+	assert_false(view._told())

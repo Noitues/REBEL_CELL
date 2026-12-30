@@ -61,7 +61,7 @@ func test_a_press_ends_one_part_and_the_choice_is_never_skipped() -> void:
 	_begin()
 	_night._process(0.1)
 	assert_true(_night.motion_running())
-	assert_eq(_night._stage.camera.fov_deg, _night.look.us_lens, "low, with a horizon")
+	assert_eq(_night._stage.camera.fov_deg, TitleCity.new().look.lens, "low, with a horizon")
 	_night.complete_motion()
 	assert_signal_emit_count(_night, "asks", 1)
 	_night.complete_motion()

@@ -10,8 +10,6 @@ varying vec3 way;
 varying vec4 wall; // its length, its height, metres under its foot
 varying vec3 house; // middle (world), half width
 varying float top;
-uniform vec4 hq_at = vec4(0.0); // their HQ as a building: x, z, cos and sin of its turn
-uniform vec3 hq_ground = vec3(0.0); // the houses it takes the place of: its yard, the avenue's half width and length (world units; 0: none)
 
 void vertex() {
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -19,12 +17,6 @@ void vertex() {
 	wall = CUSTOM0;
 	house = CUSTOM1.xyz;
 	top = CUSTOM1.w;
-	if (hq_ground.x > 0.0) {
-		vec2 off = house.xy - hq_at.xy, mine = vec2(off.x * hq_at.z - off.y * hq_at.w, off.x * hq_at.w + off.y * hq_at.z);
-		bool yard = max(abs(mine.x), abs(mine.y)) < hq_ground.x + house.z;
-		bool avenue = abs(mine.x) < hq_ground.y + house.z * 0.5 && mine.y > 0.0 && mine.y < hq_ground.z;
-		if (yard || avenue) VERTEX = vec3(0.0);
-	}
 }
 
 void fragment() {
@@ -54,7 +46,7 @@ void fragment() {
 		// windows: a grain, two pixels each, thick on the high houses and in the lively quarters
 		vec2 pitch = vec2(15.0, 13.0), w = vec2(px, py) / pitch;
 		vec3 lamp = cv_lamp(floor(UV / pitch), seed) * (left > 0.5 ? 1.0 : 0.7);
-		col += lamp * cv_grain(UV / pitch, 0.2 + 0.2 * high + 0.14 * lively, seed, w) * lit * 1.9;
+		col += lamp * cv_grain(UV / pitch, 0.2 + 0.2 * high + 0.14 * lively, seed, w) * lit * 1.25; // the main roads carry the light, not the windows
 		float few = cv_grain(UV / pitch, 0.1 + 0.12 * max(mid, great) + 0.05 * lively, seed, w);
 		col += lamp * few * awake * 1.15;
 		asleep = lamp * few * 0.55;
@@ -82,7 +74,7 @@ void fragment() {
 		float px = max(fwidth(UV.x), 0.01), rim = UV.x;
 		float line = 1.0 - smoothstep(px * 0.9, px * 1.6, rim), inner = smoothstep(px * 0.9, px * 1.6, rim) * (1.0 - smoothstep(px * 1.9, px * 2.6, rim));
 		vec3 edge = base * tone * 1.75;
-		float tubes = step(1.0 - 0.004 - 0.22 * heart - 0.03 * high, three);
+		float tubes = step(1.0 - 0.004 - 0.13 * heart - 0.03 * high, three);
 		edge = mix(edge, tube * 1.35, tubes * power);
 		edge = mix(edge, vec3(0.0085, 0.012, 0.024) * (1.0 + 0.8 * high), (1.0 - lit) * (1.0 - 0.55 * state.z)); // theirs is drawn in pale lines
 		col = mix(col, col * 0.55, inner * 0.8);
@@ -92,7 +84,7 @@ void fragment() {
 		// lamps and skylights: from above a city is a grain of small warm lights
 		vec2 grid = q / 13.0, gw = fwidth(grid);
 		vec3 lamp = cv_lamp(floor(grid), seed);
-		col += lamp * cv_grain(grid, 0.05 + 0.05 * lively, 3.0, gw) * lit * 1.6;
+		col += lamp * cv_grain(grid, 0.05 + 0.05 * lively, 3.0, gw) * lit * 1.05;
 		float few = cv_grain(grid, 0.06 + 0.03 * lively, 3.0, gw);
 		col += lamp * few * awake * 1.15;
 		asleep = lamp * few * 0.55;
@@ -103,7 +95,7 @@ void fragment() {
 		if (kind < 0.16) { // a row of lit skylights
 			float glass = step(max(abs(c.x) - 13.0, abs(c.y) - 5.5), 0.0) * cv_in(fract(c.x / 9.0), 0.15, 0.85, fwidth(c.x) / 9.0);
 			col = mix(col, vec3(1.0, 0.66, 0.3) * 0.62, glass * some);
-		} else if (kind < 0.16 + 0.2 * heart) { // a sign that lies on the roof
+		} else if (kind < 0.16 + 0.1 * heart) { // a sign that lies on the roof
 			float sign_box = max(abs(c.x) - 5.0, abs(c.y) - 15.0);
 			col = mix(col, tube * (sign_box > -3.0 ? 0.35 : 1.0), step(sign_box, 0.0) * some);
 		} else if (kind < 0.42) { // tanks
@@ -124,8 +116,8 @@ void fragment() {
 	col *= mix(1.0, 0.45, state.z * (1.0 - spot));
 	col += asleep * state.z * (1.0 - cv_cut(house.xy));
 	col *= 1.0 + 0.8 * state.w;
-	col = cv_home(at.xz, col, (roof ? 1.0 : (left > 0.5 ? 0.8 : 0.45)), up);
 	if (!roof) col += cv_hot(at.xz) * 0.22 * step(up, 14.0);
+	col = cv_home(at.xz, col, (roof ? 1.0 : (left > 0.5 ? 0.8 : 0.45)), up);
 	col = cv_haze(col, 1.0 - SCREEN_UV.y, at.xz);
 	ALBEDO = col * (1.0 - cv_hush(house.xy, spot)) + rb_fire(house.xy, rc_time(TIME)) * (roof ? 0.5 : 0.9);
 }

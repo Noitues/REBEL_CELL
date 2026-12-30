@@ -14,6 +14,7 @@ const SKIN := 1.8
 const STEP_WIDE := 15.0
 const STEP_HIGH := 24.0
 const OVER := 0.6
+const START := -0.12
 
 ## The middle of the street where `u` is 0 (metres), its direction and the direction of the far side.
 var at := Vector2.ZERO
@@ -31,8 +32,8 @@ var columns: Array[Dictionary] = []
 
 
 ## The street `street` of `city` past `site` (metres), `long` metres of it for the run.
-## `other`: the row on the site's own side of the street is not the one looked at.
-static func of(city: RaidBoardCity, street: int, site: Vector2, long: float, metre: float, other := false) -> WorldStreetPlan:
+## `other`: the row on the site's own side of the street is not the one looked at. `start`: where the run begins, in its lengths past the site.
+static func of(city: RaidBoardCity, street: int, site: Vector2, long: float, metre: float, other := false, start := START) -> WorldStreetPlan:
 	var out := WorldStreetPlan.new()
 	var line := city.courses[street]
 	out.along = (line[line.size() - 1] - line[0]).normalized()
@@ -52,8 +53,8 @@ static func of(city: RaidBoardCity, street: int, site: Vector2, long: float, met
 	out.row = out.row.filter(func(h: Dictionary) -> bool: return not _hidden(h, out.row))
 	out.row.sort_custom(by_u)
 	out.near_row.sort_custom(by_u)
-	out.from_u = -long * 0.12
-	out.to_u = long * 0.88
+	out.from_u = long * start
+	out.to_u = long * (start + 1.0)
 	return out
 
 
@@ -131,16 +132,24 @@ func places() -> Array[Dictionary]:
 	return out
 
 
-## Chooses `steps` columns for the run, left to right, one to three rooms above each other by what a house can hold, and returns the rooms for the rules.
-func rooms(steps: int, floor_bu: float, inset: float) -> Dictionary:
+## The rooms above each other a house can hold, its shop left out.
+static func holds(h: Dictionary, floor_bu: float) -> int:
+	return maxi(1, int(float(record(h)["h"]) / floor_bu) - 1)
+
+
+## Chooses the columns of the run, left to right and as even as the houses allow, and returns the rooms for the rules. `need`: how many rooms above each
+## other every step must have (`needs`); empty = `steps` columns of one to three rooms, by what a house holds.
+func rooms(steps: int, floor_bu: float, inset: float, need := PackedInt32Array()) -> Dictionary:
 	var can := places()
 	var out := {}
 	columns.clear()
-	for k in mini(steps, can.size()):
-		var at_place := can[roundi(float(k) * (can.size() - 1) / maxf(1.0, mini(steps, can.size()) - 1.0))]
+	var count := mini(steps if need.is_empty() else need.size(), can.size())
+	var picked := _pick(can, need, floor_bu) if need.size() == count and count > 0 else PackedInt32Array()
+	for k in count:
+		var at_place := can[picked[k] if not picked.is_empty() else roundi(float(k) * (can.size() - 1) / maxf(1.0, count - 1.0))]
 		var h: Dictionary = at_place["house"]
 		var r := record(h)
-		var lanes := clampi(int(float(r["h"]) / floor_bu) - 1, 1, 3)
+		var lanes := mini(holds(h, floor_bu), 3 if need.is_empty() else maxi(3, need[k]))
 		columns.append({"uid": h["uid"], "lanes": lanes, "u": at_place["u"]})
 		var wide := minf(float(at_place["wide"]) / BU - 2.0 * inset, floor_bu * 1.7)
 		var mid := float(at_place["u"]) / BU
@@ -150,6 +159,52 @@ func rooms(steps: int, floor_bu: float, inset: float) -> Dictionary:
 			var y := float(r["y0"])
 			out["r%d_%d" % [k, lane]] = {"front": [[mid - wide * 0.5, y, z0], [mid + wide * 0.5, y, z0], [mid + wide * 0.5, y, z1], [mid - wide * 0.5, y, z1]],
 				"bld_uid": h["uid"], "floor": 1 + lane, "span": 1, "column": k}
+	return out
+
+
+## What `kinds` (room id -> what stands in it) asks of every step: one more than its highest lane.
+static func needs(kinds: Dictionary) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for id: String in kinds:
+		var step := id.trim_prefix("r").get_slice("_", 0).to_int()
+		while out.size() <= step:
+			out.append(1)
+		out[step] = maxi(out[step], id.get_slice("_", 1).to_int() + 1)
+	return out
+
+
+## One place of `can` for every step, left to right, each high enough for its rooms, with the least distance from an even spread; empty when the street
+## has no such row of houses.
+static func _pick(can: Array[Dictionary], need: PackedInt32Array, floor_bu: float) -> PackedInt32Array:
+	var first := float(can[0]["u"])
+	var gap := (float(can[can.size() - 1]["u"]) - first) / maxf(1.0, need.size() - 1.0)
+	var cost: Array[PackedFloat32Array] = []
+	var from: Array[PackedInt32Array] = []
+	for k in need.size():
+		var c := PackedFloat32Array()
+		var f := PackedInt32Array()
+		var best := 0.0 if k == 0 else INF  # the cheapest way to have the steps before this one left of place i
+		var best_i := -1
+		for i in can.size():
+			if k > 0 and i > 0 and cost[k - 1][i - 1] < best:
+				best = cost[k - 1][i - 1]
+				best_i = i - 1
+			var off := (float(can[i]["u"]) - first - gap * k) / maxf(gap, 1.0)
+			c.append(best + off * off if holds(can[i]["house"], floor_bu) >= need[k] else INF)
+			f.append(best_i)
+		cost.append(c)
+		from.append(f)
+	var last := -1
+	for i in can.size():
+		if cost[-1][i] < INF and (last < 0 or cost[-1][i] < cost[-1][last]):
+			last = i
+	if last < 0:
+		return PackedInt32Array()
+	var out := PackedInt32Array()
+	out.resize(need.size())
+	for k in range(need.size() - 1, -1, -1):
+		out[k] = last
+		last = from[k][last]
 	return out
 
 
@@ -167,6 +222,15 @@ func house_of(id: String) -> Dictionary:
 ## The place of `u`, `v` (metres) in the city (metres).
 func point(u: float, v: float) -> Vector2:
 	return at + along * u + far * v
+
+
+## How far from the middle of the street the nearest house of the run's front row has its own middle (metres), a little less.
+func first_v() -> float:
+	var out := ROW
+	for h in row:
+		if float(h["u"]) >= from_u and float(h["u"]) <= to_u:
+			out = minf(out, float(h["v"]) + float(h["deep"]) * 0.5)
+	return out - 1.0
 
 
 ## A number from 0 to 1 that is always the same for `i`, spread evenly over neighbours.

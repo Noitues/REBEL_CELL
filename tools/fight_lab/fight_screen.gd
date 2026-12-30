@@ -3,16 +3,22 @@ extends Control
 ## What stands on the glass round the ring in the stand-in fight (1280 x 720): enemy top left, its paper right, us bottom left, the hand
 ## bottom centre, SEND IT bottom right, the needles, and the free place of the three panels. Shows `show_it`, decides nothing.
 
-const HUB := Vector2(640, 292)
-const RIM := 246.0
+const HUB := Vector2(640, 312)
+const RIM := 262.0
 
 var show_it: Dictionary = {}:
 	set(v):
 		show_it = v
 		queue_redraw()
 ## Share of the furniture that is in place (start and end of a fight), and whether the film mark is drawn.
-var shown := 1.0
-var needles := 1.0
+var shown := 1.0:
+	set(v):
+		shown = v
+		queue_redraw()
+var needles := 1.0:
+	set(v):
+		needles = v
+		queue_redraw()
 
 
 func _draw() -> void:
@@ -59,7 +65,7 @@ func _left(x: float) -> void:
 		draw_string(FightParts.plain(), Vector2(28 + x, y), "%s  %s %d%s" % [h["who"], String(h["cls"]).to_lower(), int(h["amount"]), "" if free else ", used"], HORIZONTAL_ALIGNMENT_LEFT, -1, 17,
 			Color(FightLook.PAPER, 1.0 if free else 0.45))
 		y += 24.0
-	draw_string(FightParts.plain(), Vector2(28 + x, 690), "UNDO  Z", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, FightLook.PAPER)
+	draw_string(FightParts.plain(), Vector2(170 + x, 690), "UNDO  Z", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, FightLook.PAPER)
 
 
 func _right(x: float) -> void:

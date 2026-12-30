@@ -2,15 +2,17 @@ extends "res://tools/transition_lab/rooms_today.gd"
 ## Plays one room edge of the storyboard group "rooms" from its start state, in the real netrun scene (stage 2).
 ## User args: --edge=C1|C1e|C1r|C3|C5|C5w|C6|C8|D2   --seed=<n>   --after=<seconds after the edge, default 0.8>
 ## --stills=0.1,0.3,...  --out=<dir>: instead of playing, a picture at each of these times of the edge (three frames each, so it is
-## quick on a machine without a GPU). --back=0.1,...: then the way out of the same room, its pictures as <edge>_back_<time>.png.
+## quick on a machine without a GPU). `won`: the door opening after a won fight, --bare=1 without the fight's page before it. --back=0.1,...: then the way out of the same room, its pictures as <edge>_back_<time>.png.
+## --world=1: the run stands on the World, not on the old city.
 ## --measure=1: what the kept street costs: memory with and without it, frame time on a room's page with it asleep. Dev tool.
 
 const EDGES := {"C1": ["router", "in"], "C1e": ["elite", "in"], "C1r": ["server_rack", "in"], "C3": ["mainframe", "in"],
-	"C5": ["rest", "in"], "C5w": ["workshop", "in"], "C8": ["cache", "in"], "C6": ["rest", "out"], "D2": ["router", "out"]}
+	"C5": ["rest", "in"], "C5w": ["workshop", "in"], "C8": ["cache", "in"], "C6": ["rest", "out"], "D2": ["router", "out"], "won": ["router", "won"]}
 const MEASURE_FRAMES := 20
 
 
 func _play() -> void:
+	RunWorld.forced = _args.has("world")
 	var edge: Array = EDGES.get(String(_args.get("edge", "C1")), EDGES["C1"])
 	_net = load(SCENE).instantiate()
 	add_child(_net)
@@ -35,10 +37,12 @@ func _play() -> void:
 	await _frames(3)
 	view.rig.complete_move()
 	await _wait(0.4)
-	if String(edge[1]) == "out" or _args.has("measure"):
+	if String(edge[1]) != "in" or _args.has("measure"):
 		await _go_in_at_once()
 	if _args.has("measure"):
 		await _measure()
+	elif String(edge[1]) == "won":
+		await _won(String(_args.get("stills", "")))
 	else:
 		if String(edge[1]) == "in":
 			_mark("press")
@@ -93,6 +97,29 @@ func _edge(as_name: String, stills: String) -> void:
 		await _frames(1)
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/%s_%03d.png" % [dir, as_name, int(round(float(at) * 100.0))])
+		_mark("still " + at)
+
+
+## The room of a won fight: the lock gives.
+func _won(stills: String) -> void:
+	var v: StreetRouteView = _net.street_alive()
+	if _args.has("bare"):
+		_net._panel_host.visible = false
+	await _wait(0.4)
+	_mark("won")
+	v.win_room()
+	if stills == "":
+		await _wait(Motion.seconds(&"room_won") + float(_args.get("after", "0.8")))
+		return
+	var tw := v._win_tween
+	tw.pause()
+	var dir := String(_args.get("out", "user://rooms_lab"))
+	DirAccess.make_dir_recursive_absolute(dir)
+	for at in stills.split(","):
+		v._show_won(clampf(float(at) / Motion.seconds(&"room_won"), 0.0, 1.0))
+		await _frames(3)
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("%s/won_%03d.png" % [dir, int(round(float(at) * 100.0))])
 		_mark("still " + at)
 
 

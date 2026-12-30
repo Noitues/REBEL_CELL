@@ -3,6 +3,17 @@
 
 Boards: `c1_door_in`, `c3_mainframe`, `c5_rest_workshop`, `c6_back_to_street`, `d2_next_block` (each `.md` + `.jpg`).
 
+**The door that opens (from group fight's boards).** A fight's camera stands in the room, not in its window: the door's wall is 825 px wide,
+its middle at (640, 312), the room at 0.42 of its light with 30 % of its colour out and a soft pool behind the ring (radius 330 px).
+| Won, seconds | What happens |
+|---|---|
+| 0.17 / 0.34 | the room turns ours in two steps, the pool goes |
+| 0.38 - 0.85 | both leaves slide behind the posts; the store behind is lit |
+| then | it stays open: under the loot, on the way out, in the street |
+
+Lab: `rooms_lab.tscn -- --edge=won`, with `--bare=1` without the fight's page. The ring on the door, its halves and the loot as things in the
+store are not built here (groups fight and runend).
+
 ## The language
 **In = through the window of the room you picked, to its back wall. The back wall is a door; how it opens says where you are.**
 
@@ -77,8 +88,17 @@ All five boards and all five defaults were approved, with these conditions:
 | Rest, workshop, cache | as before | the page | 0.8 |
 | Out, any room (C6, D2) | backwards out of the window and on to the next block | loot and the shop's board stay lying in the room and shrink with its wall | 0.8 |
 
-- Gone: `RoomDoor` and its shader, the leaves that shut in D2, the picture swapped behind a door, the second city behind a fight entered from the street. The doors on the back walls stay: they are scenery and stay shut.
+- Gone: `RoomDoor` and its shader, the leaves that shut in D2, the picture swapped behind a door, the second city behind a fight entered from the street. The doors on the back walls stay as scenery and stay shut, but for the one a won fight opens (below).
 - `NetrunScene.room_behind()` says that the room is the place of the page. Group "fight": `CombatScene.stand_in_room()` is where the ring comes in.
 - Houses that stand in the camera's way dissolve in front of it (`near_cut` in `city_building.gdshader`); the street does not. This is for the generated street only: on group "world"'s real blocks a room must have a free way to its window.
 - Without motion the same end state: the camera stands in the room, no flight.
 - Not reached from the street, so still with today's backdrop: a run resumed inside a room, an event that becomes a fight, HQ runs.
+
+## In the World
+The run's street and its rooms on the real city (`docs/storyboards/WORLD.md`). Pictures: `rooms_world_2.jpg` (choice, overview, way in), `rooms_world_C1.jpg` (the real run, C1, before the newest street), `rooms_after_3.jpg` (sheet 3: every way in and out beside the old one). On with `world.on` in `street_route.tres`; labs: `world_route_lab.tscn` (a graph of its own), `rooms_lab.tscn -- --edge=C1 --world=1` (the real run).
+
+| Who asks | What there is |
+|---|---|
+| fight | `room_now().hall` (mesh and material, the back wall is in it), `room()` for `StreetRoomKit.frame_of`, `ring_pose(aspect)`; what hangs in the room is a child of the `WorldRoom` |
+| runend | `dark(share)`, `out_path(world, to)`, `leave()`, `set_walked(k)`; `room_now()` is null in the street |
+| world | `WorldRouteData.kinds_of(graph)` for `prepare_street`, `RunWorld.place_of(corp, id)` (place, stretch) |

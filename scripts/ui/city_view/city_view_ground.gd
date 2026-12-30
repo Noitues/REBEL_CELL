@@ -5,8 +5,6 @@ extends TextureRect
 
 const SHADERS := {"soil": preload("res://shaders/city_view/city_view_soil.gdshader"), "road": preload("res://shaders/city_view/city_view_road.gdshader"),
 	"mass": preload("res://shaders/city_view/city_view_mass.gdshader")}
-const HQ_SKY := preload("res://shaders/city_view/night_sky.gdshader")
-const BEAM := preload("res://shaders/city_view/city_view_beam.gdshader")
 const SMOKE := preload("res://shaders/city_view/city_view_smoke.gdshader")
 ## How many districts, lamps and fires the shaders know (`city_view.gdshaderinc`, `raid_board.gdshaderinc`).
 const MOST := 32
@@ -23,7 +21,6 @@ var _mats: Array[ShaderMaterial] = []
 
 
 var _smoke := MultiMeshInstance3D.new()
-var _beam := MeshInstance3D.new()  # stands on their roof
 var _sites: Dictionary = {}
 var _map: Image
 var _map_from := 0.0
@@ -31,12 +28,12 @@ var _map_wide := 1.0
 var _fronts := PackedVector4Array()
 var _reach: Dictionary = {}
 ## Their HQ.
-var tower: CityViewTower
+var tower: GenomeCore
 
 
 func _init(p_look: CityViewLookData) -> void:
 	look = p_look
-	tower = CityViewTower.new(look)
+	tower = GenomeCore.new(look.metre)
 	_fronts.resize(MOST)
 	name = "Stage"
 	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -57,6 +54,8 @@ func _init(p_look: CityViewLookData) -> void:
 	_eye.projection = Camera3D.PROJECTION_ORTHOGONAL
 	_eye.keep_aspect = Camera3D.KEEP_WIDTH
 	_view.add_child(_eye)
+	_view.add_child(tower)
+	_view.add_child(_smoke)
 	camera.yaw_deg = look.yaw_deg
 	camera.pitch_deg = look.pitch_deg
 	camera.distance = look.distance
@@ -90,17 +89,6 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 	_all(&"front_cluster", look.front_cluster * look.metre)
 	_all(&"front_late", look.front_late)
 	_all(&"front_hot", look.front_hot)
-	_view.add_child(tower)
-	var card := QuadMesh.new()
-	card.size = look.beam_size * look.metre
-	card.center_offset = Vector3(0, card.size.y * 0.5, 0)
-	var light := ShaderMaterial.new()
-	light.shader = BEAM
-	light.set_shader_parameter(&"strength", look.beam_strength)
-	card.material = light
-	_beam.name = "Beam"
-	_beam.mesh = card
-	_view.add_child(_beam)
 	var puff := QuadMesh.new()
 	puff.size = look.smoke_size * look.metre
 	puff.center_offset = Vector3(0, puff.size.y * 0.5, 0)
@@ -111,65 +99,12 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 	_smoke.multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	_smoke.multimesh.use_custom_data = true
 	_smoke.multimesh.mesh = puff
-	_view.add_child(_smoke)
-
-
-## Puts their HQ into the city as a building (`TheirHq`), in place of the small tower and of the houses on its ground.
-func put_hq() -> TheirHq:
-	var hq := TheirHq.new(look.metre)
-	for m in hq.materials:
-		for key: StringName in [&"district_map", &"map_from", &"map_wide", &"metre"]:
-			m.set_shader_parameter(key, _mats[0].get_shader_parameter(key))
-		_mats.append(m)
-	var turn := TheirHq.TURN
-	_all(&"hq_at", Vector4(TheirHq.FOOT.x * look.metre, TheirHq.FOOT.y * look.metre, cos(turn), sin(turn)))
-	_all(&"hq_ground", Vector3(TheirHq.YARD, TheirHq.SIDE, TheirAvenueMesher.TO) * look.metre)
-	tower.visible = false
-	_view.add_child(hq)
-	return hq
-
-
-## Shows the city from `pose`, with a horizon: haze hides the more the nearer the street is, and the sky has clouds. `stand` ends it.
-func stand_before_hq(pose: HqPose) -> void:
-	var p := pose.city_pose(look.metre, camera.viewport.x / camera.viewport.y)
-	p.put(camera)
-	_eye.transform = camera.transform()
-	_eye.projection = Camera3D.PROJECTION_PERSPECTIVE
-	_eye.fov = p.lens
-	_eye.near = clampf(pose.eye.y * look.metre * 0.2, 0.08, 400.0)
-	_eye.far = pose.reach() * look.metre + 1600.0
-	_eye.environment.fog_enabled = true
-	_eye.environment.fog_light_color = look.haze
-	_eye.environment.fog_density = look.haze_thick * pow(HqPose.face().eye.z / maxf(pose.eye.z, 1.0), 1.5)
-	_eye.environment.fog_sky_affect = 0.0
-	_night_sky()
-
-
-func _night_sky() -> void:
-	if _eye.environment.sky == null:
-		_eye.environment.sky = Sky.new()
-		var m := ShaderMaterial.new()
-		m.shader = HQ_SKY
-		_eye.environment.sky.sky_material = m
-	_eye.environment.background_mode = Environment.BG_SKY
-
-
-## The city's power is cut, 0 to 1: shut ground burns nothing at all.
-func set_cut(share: float) -> void:
-	_all(&"power_cut", share)
-
-
-## A light that spreads from their tower: how far (metres) their light is out, how far ours has come; `keep`: our own ground stays lit.
-func set_end_front(theirs_out: float, ours_come: float, keep := true) -> void:
-	_all(&"end_front", Vector4(TheirHq.FOOT.x, TheirHq.FOOT.y, theirs_out, ours_come) * look.metre)
-	_all(&"end_keep", 1.0 if keep else 0.0)
 
 
 ## The places of `model`, and smoke over our ground (thick and dark where it burns).
 func set_places(model: CityViewModel) -> void:
 	_sites = model.sites
 	tower.position = Vector3(self.at(CityViewModel.THEIRS).x, 0, self.at(CityViewModel.THEIRS).y) * look.metre
-	_beam.transform = Transform3D(camera.transform().basis, tower.position + Vector3(0, look.tower_size.y * 1.1, 0) * look.metre)
 	var at: Array[Vector3] = []  # x, z in metres, how thick
 	for id in model.fires:
 		for i in 3:
@@ -204,6 +139,29 @@ func set_ground(state: Dictionary) -> void:
 	_all(&"ground_state", list)
 
 
+## How much of the smoke over our ground is there, 0 to 1.
+func set_smoke(share: float) -> void:
+	_smoke.transparency = 1.0 - share
+	_smoke.visible = share > 0.0
+
+
+## The city's power is cut, 0 to 1: shut ground burns nothing at all.
+func set_cut(share: float) -> void:
+	_all(&"power_cut", share)
+
+
+## The dark that runs out from their tower: how far (metres) it has come; 0: none.
+func set_end_front(metres: float) -> void:
+	_all(&"end_front", Vector3(GenomeCore.SITE.x, GenomeCore.SITE.y, metres) * look.metre)
+
+
+## Our light on the houses round our HQ, seen from low down: how far it reaches (metres), how strong.
+func set_home_light(metres: float, strength: float) -> void:
+	var p := at(CityViewModel.HOME)
+	_all(&"home_light", Vector4(p.x * look.metre, p.y * look.metre, metres * look.metre, strength))
+	_all(&"home_tint", Palette.CELL_PINK)
+
+
 ## The power of district `id` as a front that runs out from `from` (metres): `share` (0 to 1) of the district's ground is lit, the nearest
 ## first. By ground and not by distance: a few far blocks would make it race past all that is seen. The streets go first, white-hot, then
 ## the houses, a cluster at a time. Less share: it runs back. `wakes`: the same front, without the heat, turns shut ground into theirs.
@@ -215,8 +173,21 @@ func set_front(id: int, from: Vector2, share: float, wakes: bool = false) -> voi
 
 ## The same, the front `metres` from where it started: districts that share a front share the number.
 func run_front(id: int, from: Vector2, metres: float, wakes: bool = false) -> void:
-	_fronts[id] = Vector4(from.x, from.y, metres, 0.0) * look.metre
-	_fronts[id].w = 2.0 if wakes else 1.0
+	_fronts[id] = Vector4(from.x * look.metre, from.y * look.metre, metres * look.metre, 2.0 if wakes else 1.0)
+	_all(&"fronts", _fronts)
+
+
+## One front over many districts: the power of all `ids` has come `metres` far from `from`.
+func set_wide_front(ids: Array[int], from: Vector2, metres: float) -> void:
+	for id in ids:
+		_fronts[id] = Vector4(from.x, from.y, metres, 0.0) * look.metre + Vector4(0, 0, 0, 1)
+	_all(&"fronts", _fronts)
+
+
+## No front runs in `ids` any more: they are as `set_ground` says.
+func drop_fronts(ids: Array[int]) -> void:
+	for id in ids:
+		_fronts[id] = Vector4.ZERO
 	_all(&"fronts", _fronts)
 
 
@@ -231,7 +202,7 @@ func set_seed(id: int, metres: float = 0.0) -> void:
 	_all(&"seed_spot", Vector4(p.x * look.metre, p.y * look.metre, metres * look.metre, id))
 
 
-## Their tower: which of its bars of light are on, from the foot up, and how far its gate is open (0 to 1).
+## Their HQ: which of its five lengths burn, from the foot up, and how far its gate is open (0 to 1).
 func set_tower(bars: Array[bool], gate: float) -> void:
 	tower.show_state(bars, gate)
 
@@ -299,28 +270,11 @@ func _all(key: StringName, value: Variant) -> void:
 
 ## Shows the city from `pose`: the city point in the middle of the screen, and the metres across it.
 func stand(pose: Vector3) -> void:
-	_smoke.visible = true
 	camera.ortho = pose.z * look.metre
 	camera.target = Vector3(pose.x, 0, pose.y) * look.metre
 	_eye.transform = camera.transform()
 	_eye.size = camera.ortho
 	_eye.far = look.distance * 2.0
-	if _eye.projection != Camera3D.PROJECTION_ORTHOGONAL:
-		camera.fov_deg = 0.0
-		camera.yaw_deg = look.yaw_deg
-		camera.pitch_deg = look.pitch_deg
-		_eye.transform = camera.transform()
-		_eye.projection = Camera3D.PROJECTION_ORTHOGONAL
-		_eye.near = 0.05
-		_eye.environment.fog_enabled = false
-		_eye.environment.background_mode = Environment.BG_COLOR
-
-
-## Our light on the houses round our HQ: how far it reaches (metres) and how strong it is (0: out).
-func set_home_light(metres: float, strength: float) -> void:
-	var p := at(CityViewModel.HOME) * look.metre
-	_all(&"home_light", Vector4(p.x, p.y, metres * look.metre, strength))
-	_all(&"home_tint", Palette.CELL_PINK)
 
 
 ## The pose `share` of the way from `a` to `b`: a place slides on a straight line on the screen while the camera comes closer.
@@ -339,7 +293,18 @@ func rest(model: CityViewModel) -> Vector3:
 	pts.append(pixel(at(CityViewModel.THEIRS)) - Vector2(0, look.tower_room))  # it stands clear of the Heat line
 	var box := PencilShapes.bounds(pts)
 	var wide := look.least_wide * maxf(1.0, maxf(box.size.x / look.room.size.x, box.size.y / look.room.size.y))
-	return _on(box.get_center(), wide, look.room.get_center())
+	var pose := _on(box.get_center(), wide, look.room.get_center())
+	if model.raid.is_empty() or (model.raid.get("way", PackedVector2Array()) as PackedVector2Array).is_empty():
+		return pose
+	for i in 3:  # a raid at hand: where they start and the wanted place's name too, which keep their px when the picture grows
+		stand(pose)
+		pts = PackedVector2Array([pixel(model.raid["way"][0]) + Vector2(0, look.raid_room.x), pixel(at(int(model.raid["to"]))) + Vector2(0, look.raid_room.y),
+			pixel(at(CityViewModel.THEIRS)) - Vector2(0, look.tower_room)])
+		for id in model.in_sight():
+			pts.append(pixel(at(id)))
+		box = PencilShapes.bounds(pts)
+		pose = _on(box.get_center(), pose.z * maxf(box.size.x / look.room.size.x, box.size.y / look.room.size.y), look.room.get_center())
+	return pose
 
 
 ## PICKED: place `id` from pose `from`, closer, and part of the way to the middle.

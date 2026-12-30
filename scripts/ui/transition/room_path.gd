@@ -48,6 +48,18 @@ static func at(street: NetrunPose, inside_pose: NetrunPose, u: float, lead: floa
 	return p
 
 
+## The World's way in at share `u`: from `street` to before the `window` until `window_at` of the way, then straight on to `inside_pose`. How near one is
+## goes by ratio all the way, so the speed is one.
+static func through(street: WorldPose, window: WorldPose, inside_pose: WorldPose, u: float, window_at: float) -> WorldPose:
+	if u <= 0.0:
+		return street
+	if u >= 1.0:
+		return inside_pose
+	var turn := smoothstep(0.0, window_at, u)
+	var p := WorldPose.from(CameraPath.between(street, window, turn)) if u < window_at else WorldPose.from(CameraPath.between(window, inside_pose, (u - window_at) / (1.0 - window_at)))
+	return p
+
+
 ## Share of a way in at time share `t`: it starts at once, is fastest in the middle and slows a little at the wall.
 static func go_in(t: float) -> float:
 	var x := clampf(t, 0.0, 1.0)

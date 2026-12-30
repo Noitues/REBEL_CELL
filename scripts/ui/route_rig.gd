@@ -250,17 +250,7 @@ func _mount_rooms() -> void:
 		mi.name = "Room_%s" % id
 		mi.mesh = mesh
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var mat := ShaderMaterial.new()
-		mat.shader = load("res://shaders/city/route_room.gdshader")
-		mat.set_shader_parameter(&"energy", float(cfg.rooms["energy_idle"]))
-		mat.set_shader_parameter(&"door", int((cfg.rooms["doors"] as Dictionary).get(kind, 0)))
-		mat.set_shader_parameter(&"walked_light", _light_color(cfg.rooms["walked_light"]))
-		var art := StreetRouteOverlay.art_for(kind, is_elite)
-		if art != null:
-			mat.set_shader_parameter(&"mark", art)
-		var ours := load(String(cfg.rooms["cell_sticker"])) as Texture2D
-		mat.set_shader_parameter(&"mark_b", ours)
-		mat.set_shader_parameter(&"mark_b_aspect", float(ours.get_width()) / maxf(1.0, float(ours.get_height())))
+		var mat := RoomMaterial.make(kind, is_elite, data.corp_id)
 		var layer_i := int(room["layer"])
 		# G is the node's 1-based place in the run graph's order (layer, index): one value per room, so a check can box a room
 		# by G alone (the layer is in B).
@@ -496,6 +486,43 @@ func _build_dressing() -> void:
 ## Houses nearer to the camera than `depth` (BU) are not drawn (0 = all are): those before a room's window give way. The street stays.
 func set_near_cut(depth: float) -> void:
 	view.building_material().set_shader_parameter(&"near_cut", depth)
+	for m in _house_part_mats():
+		m.set_shader_parameter(&"near_cut", depth)
+
+
+## Nothing of a house (a neighbour's corner strip, a pipe) stands inside room `id` while the camera goes there ("" = off).
+func keep_clear(id: String) -> void:
+	var on := _room_slot.has(id)
+	for m in _house_part_mats():
+		m.set_shader_parameter(&"clear_box", _win_boxes[_room_slot[id]] if on else Vector4())
+		m.set_shader_parameter(&"clear_z", _win_zs[_room_slot[id]] if on else Vector2())
+
+
+var _part_mats: Array[ShaderMaterial] = []
+
+
+## The materials of the strips, pipes and props that hang on the street's houses (found once the frontage stands).
+func _house_part_mats() -> Array[ShaderMaterial]:
+	if _part_mats.is_empty() and frontage != null and frontage.root != null:
+		var seen := {}
+		for n: Node in frontage.root.find_children("*", "GeometryInstance3D", true, false):
+			var found: Array[Material] = [(n as GeometryInstance3D).material_override]
+			var mesh: Mesh = (n as MeshInstance3D).mesh if n is MeshInstance3D else ((n as MultiMeshInstance3D).multimesh.mesh if n is MultiMeshInstance3D and (n as MultiMeshInstance3D).multimesh != null else null)
+			if mesh != null:
+				for i in mesh.get_surface_count():
+					found.append(mesh.surface_get_material(i))
+			if n is MeshInstance3D:
+				for i in (n as MeshInstance3D).get_surface_override_material_count():
+					found.append((n as MeshInstance3D).get_surface_override_material(i))
+			for m in found:
+				var sm := m as ShaderMaterial
+				if sm != null and sm.shader != null and sm.shader.resource_path == HOUSE_PART_SHADER and not seen.has(sm):
+					seen[sm] = true
+					_part_mats.append(sm)
+	return _part_mats
+
+
+const HOUSE_PART_SHADER := "res://shaders/street_r2/street_r2_surface.gdshader"
 
 
 func _apply_pose() -> void:
@@ -693,6 +720,27 @@ func set_room_walked(id: String, k: float) -> void:
 		m.set_shader_parameter(&"walked_k", k)
 
 
+## The door of fight room `id` stands open by `k` (0 = shut, 1 = both leaves in the wall, the store behind in the light).
+func set_room_door(id: String, k: float) -> void:
+	var m: ShaderMaterial = _room_mats.get(id)
+	if m != null and String(data.rooms()[id]["kind"]) == RoomMaterial.FIGHT_KIND:
+		m.set_shader_parameter(&"door_open", clampf(k, 0.0, 1.0) * float(StreetRouteConfigData.shipped().rooms["door_gap"]))
+
+
+## Room `id` gives up `k` of its colour (a fight's papers and ring carry the colour then).
+func set_room_drain(id: String, k: float) -> void:
+	var m: ShaderMaterial = _room_mats.get(id)
+	if m != null:
+		m.set_shader_parameter(&"drain", k)
+
+
+## How far the door of room `id` stands open (0..1).
+func room_door_of(id: String) -> float:
+	var m: ShaderMaterial = _room_mats.get(id)
+	var at: Variant = m.get_shader_parameter(&"door_open") if m != null else null
+	return float(at) / float(StreetRouteConfigData.shipped().rooms["door_gap"]) if at != null else 0.0
+
+
 ## How far room `id` stands in the walked rooms' light (0..1).
 func room_walked_of(id: String) -> float:
 	var m: ShaderMaterial = _room_mats.get(id)
@@ -713,6 +761,27 @@ static func _light_color(rgb: Array) -> Color:
 ## The room mesh of node `id` (null when it could not be drawn).
 func room_mesh(id: String) -> MeshInstance3D:
 	return _rooms.get(id)
+
+
+## Room `id` without its props and details (`bare`), or whole again.
+func set_room_bare(id: String, bare: bool) -> void:
+	var m: MeshInstance3D = _rooms.get(id)
+	if m == null:
+		return
+	if not bare:
+		m.mesh = _whole.get(id, m.mesh)
+		return
+	_whole[id] = m.mesh
+	var cfg: Dictionary = StreetRouteConfigData.shipped().rooms
+	var room: Dictionary = data.rooms()[id]
+	var kind := String(room["kind"])
+	var elite := false
+	for n: Dictionary in data.run_graph["nodes"]:
+		elite = elite or String(n["id"]) == id and bool(n["elite"])
+	m.mesh = StreetRoomKit.build_mesh(room, kind, elite, _light_color(cfg["elite"] if elite and kind == "router" else cfg["colors"][kind]), cfg, true)
+
+
+var _whole: Dictionary = {}  # node id -> the mesh with everything in it, while the room is bare
 
 
 ## The node ids that have a drawn room.

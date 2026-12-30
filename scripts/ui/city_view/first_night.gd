@@ -81,12 +81,7 @@ func begin(view: CityView, from: WorldPose, first: bool) -> void:
 
 ## Low before our house, their tower behind it.
 func before_us() -> WorldPose:
-	var m := _stage.look.metre
-	var yaw := deg_to_rad(look.us_yaw)
-	var far := look.us_eye.y / sin(deg_to_rad(look.us_pitch))  # to where the middle of the picture meets the ground
-	var flat := far * cos(deg_to_rad(look.us_pitch))
-	var at := Vector3(look.us_eye.x + cos(yaw) * flat, 0, look.us_eye.z - sin(yaw) * flat)
-	return WorldPose.new(at * m, look.us_yaw, look.us_pitch, 2.0 * far * tan(deg_to_rad(look.us_lens) * 0.5) * m, look.us_lens)
+	return TitleCity.new().title
 
 
 ## The upgrade was picked: `sign` as PanelKit draws it, `from` where it lay on the screen (px).
@@ -161,6 +156,8 @@ func _finish(skipped: bool) -> void:
 	_view.process_mode = Node.PROCESS_MODE_INHERIT
 	_view.end_motion()
 	_stage.air_from = 0.0
+	_stage.end_of_lights(0.0)
+	_stage.set_smoke(1.0)
 	ended.emit(_skipped)
 
 
@@ -195,7 +192,7 @@ func _gone(span: Vector2, late: float = 0.0) -> float:
 
 func _lights(dark: Vector2, ours: Vector2, theirs: Vector2) -> void:
 	var out := _gone(dark)
-	_stage.set_end_front(FAR * out * out if out < 1.0 else 0.0, 0.0, false)
+	_stage.set_end_front(FAR * out * out if out < 1.0 else 0.0)
 	var up := smoothstep(0.0, 1.0, _gone(Vector2(_path.seconds() - look.up_seconds, _path.seconds())))
 	var ground := {}
 	var lit := lerpf(look.house_lit, _border + _stage.look.front_edge, _gone(ours)) if _house_on() else 0.0
@@ -216,6 +213,8 @@ func _lights(dark: Vector2, ours: Vector2, theirs: Vector2) -> void:
 			_stage.run_front(id, _tower, 0.0)
 	_stage.set_cut((1.0 - up) if out >= 1.0 else 0.0)
 	_stage.set_ground(ground)
+	_stage.end_of_lights(lerpf(1.0, look.shut_dark, _gone(theirs)))  # near houses on ground that is not ours
+	_stage.set_smoke(up * up)  # it belongs to the view from above
 	_stage.set_home_light(look.house_reach, (look.house_strength * (1.0 - up)) if _house_on() else 0.0)
 	_house.set_light(1.0 if _house_on() or FAR * out * out < _home.distance_to(_tower) else 0.0)
 	var span := look.tower if _first else theirs

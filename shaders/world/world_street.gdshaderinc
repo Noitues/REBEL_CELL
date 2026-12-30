@@ -6,14 +6,11 @@ uniform vec2 street_eye = vec2(100.0, 60.0); // the eye's distance from what it 
 uniform float street_near = 17.0; // metres the wet ground reaches to the near side
 uniform float street_dark = 0.0; // how far the street's lights are out (0 to 1)
 uniform vec3 street_fall = vec3(0.0, 1.0, 0.0); // round one house the lamps and what they throw are out: its u, how far (metres), how much
-uniform mat4 bay_in; // from the world into the straight frame of the house whose room is entered, and the box in it where nothing of the city stands
-uniform vec3 bay_from;
-uniform vec3 bay_to; // not beyond bay_from: no room is open
 const float NIGHT = 0.13; // what is left then
 
-// `col` when the lights go out; `own`: this one thing's own share, whatever the street does (below 0: it stays lit).
-vec3 ws_night(vec3 col, float own) {
-	return col * mix(1.0, NIGHT, own < 0.0 ? 0.0 : max(street_dark, own));
+// `col` when the lights go out; `mine`: this one thing's own share, whatever the street does (below 0: it stays lit).
+vec3 ws_night(vec3 col, float mine) {
+	return col * mix(1.0, NIGHT, mine < 0.0 ? 0.0 : max(street_dark, mine));
 }
 
 // What is left of the lamps' light at `u`.
@@ -21,11 +18,16 @@ float ws_fallen(float u) {
 	return 1.0 - street_fall.z * (1.0 - smoothstep(street_fall.y * 0.7, street_fall.y, abs(u - street_fall.x)));
 }
 
-// A room stands here instead.
-bool ws_in_bay(vec3 p) {
-	if (bay_to.x <= bay_from.x) return false;
-	vec3 q = (bay_in * vec4(p, 1.0)).xyz;
-	return all(greaterThan(q, bay_from)) && all(lessThan(q, bay_to));
+// The hole a room behind a window stands in (World.open_bay). From the world into the window's own box: x and y from its middle, z out of the house.
+uniform mat4 street_hole = mat4(1.0);
+uniform vec4 hole_half = vec4(0.0); // half the window (x, y), half the hall behind the wall (x, y); all 0 = no hole
+uniform vec3 hole_deep = vec3(0.0); // from where before the window, through the wall to here, to the hall's end (z)
+
+bool ws_hole(vec3 world) {
+	if (hole_half.x <= 0.0) return false;
+	vec3 p = (street_hole * vec4(world, 1.0)).xyz;
+	vec2 h = p.z > hole_deep.y ? hole_half.xy : hole_half.zw;
+	return p.z < hole_deep.x && p.z > hole_deep.z && abs(p.x) < h.x && abs(p.y) < h.y;
 }
 
 vec2 ws_uv(vec2 p) {
@@ -36,6 +38,14 @@ vec2 ws_uv(vec2 p) {
 // Metres of a front at `u` the light has climbed.
 float ws_lit(float u) {
 	return (street_front.x - abs(u - street_front.z)) * street_front.y;
+}
+
+uniform float street_power = 1000000.0; // so many metres round the site have light: less when a site loses its power
+
+// How much light there is at `p`; the edge of the power is torn and bright.
+float ws_power(vec2 p) {
+	float over = street_power - distance(p, street_at.xy) * 10.0 - fract(sin(dot(floor(p * 0.7), vec2(127.1, 311.7))) * 43758.5453) * 40.0;
+	return over < 0.0 ? 0.13 : (street_power < 5000.0 && over < 30.0 ? 1.7 : 1.0);
 }
 
 vec3 ws_haze(vec3 col, float z, float ws_up) {

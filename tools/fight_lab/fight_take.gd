@@ -25,6 +25,7 @@ const TURN := 0.36 ## the wheel turns
 const LAND := 0.26 ## their wedges under a needle: THREAT, all at once
 const DEAL := 0.3 ## the new hand; from LAND on the player can press
 const TAIL := 0.9
+const TAKEN_HP := 4 ## RULES.md: a wedge that falls changes sides with 4 health
 const FADE := 0.4 ## a line and a jumped number stay this long after their action
 
 var rec: FightRecord
@@ -41,6 +42,8 @@ func _init(record: FightRecord) -> void:
 			var i := left.find(c["card"])
 			left[i] = null
 			played.append({"hand": i, "on": rec.place_of[int(c["on"])]})
+	for p in played:
+		p["takes"] = rec.falls_after[p["on"]] and not _falls_in_play(p["on"])
 	send = LIFT + CARD * maxi(played.size() - 1, 0) + FLY + HOLD + LAY + THINK
 	var t := 0.0
 	var lens: Array[float] = []
@@ -53,6 +56,15 @@ func _init(record: FightRecord) -> void:
 		starts.append(t)
 		t += l * share
 	starts.append(t)
+
+
+## Wedge `i` changes sides during SEND IT. One that the preview has ours and that does not was taken by a "now" card (SPIKE), as it was laid.
+func _falls_in_play(i: int) -> bool:
+	for e in rec.acts:
+		for x: Dictionary in e["changes"]:
+			if x["id"] == i and x.has("side"):
+				return true
+	return false
 
 
 func _length(k: int) -> float:
@@ -120,6 +132,13 @@ func at(t: float) -> Dictionary:
 		var on := wedges[played[k]["on"]]
 		if t >= t0 and t < t0 + FLY + hold + LAY:
 			on["ring"] = 1.0
+		if bool(played[k]["takes"]) and t >= t0 + FLY + hold:
+			on["turned"] = run(t, t0 + FLY + hold, 0.24)
+			on["hp"] = TAKEN_HP
+			on["amount"] = 1
+			on["times"] = 1
+			on["plan"] = false
+			on["falls"] = false
 		on["carded"] = bool(on["carded"]) or (t >= t0 + FLY and t < zero + acting_s())
 	var lines: Array[Dictionary] = []
 	if held and t < last0 + FLY + HOLD + 0.5:

@@ -1,22 +1,29 @@
 # Group "end": their HQ, won and lost
 | Board | Length | In one line |
 |---|---|---|
-| `H1_their_hq` | 8.8 s, again 3.9 s | we do not go down, we go AT the tower, look up, and read our own work on its wall |
-| `H3_won` | 15 s, once | what we did to a house happens to the tower, then to the city; through the frames of the lost shines the city |
-| `H6_case_file` | 3.2 s won, 2.4 s lost | lost: their folder comes down on us. Won: their papers snow over the city, and we close the case |
+| `H1_their_hq` | 6.0 s, again 1.6 s | we do not go down on a place, we go AT the helix through a real street, and read our own work on its five lengths |
+| `H3_won` | 15 s, once | the lock breaks, we sink with the dark, then our light climbs both strands and takes the city; through the frames of the lost shines the city |
+| `H6_case_file` | 3.45 s won, 2.4 s lost | lost: their folder comes down on us. Won: their papers snow over the city, and we close the case |
 
-**One line through all three:** the avenue. In along it (H1), out along it (H3), and from its far end we see the file and the title (H6, H7).
+**One line through all three:** the street from the south. In through it (H1), out of it (H3), and from beyond it we see the file and the title (H6, H7).
+
+## 0. Where it stands (night of 2026-12-30)
+All three are built and filmed in the one `World` (`scripts/ui/world/`) with the one `GenomeCore`. The tower, the avenue and the city of my own are gone.
+- `HqEdge` (`HqApproach`, `HqWon`, `HqCaseFile`) takes the World and `HqFacts`. Name and powers come from `HqFacts`; the lab reads `world_1.json` (THE BLOOM: SHORT, FEED, MORE, SHIELD, DEEP; the browser's short keys, see 4.8).
+- What I added to shared things: `GenomeCore.set_ours`, `set_alarm`, the gate in the plinth; `World.finish_street`, `set_street_power`, and no house sinks out of the line of sight while the eye looks up; `CityViewGround.set_wide_front`, `drop_fronts`; site 12's street is the one from the south.
+- Stand-ins: the fight in H3 is a plate (so it says AUTOCLAVE), given as two pictures, the door with the ring and what hangs before it; old busts for the crew; the numbers in the file.
+- Not done: the flight from the gate into the first floor; the room behind the last ring (H3 opens straight on the night); people in the street.
 
 ## 1. Shared
 | Piece | Used by | State |
 |---|---|---|
-| **The tower as a building**: five storeys with board and band, gate, crown; per board red / out / ours; two heights for "their light ends here" and "ours has come to here" | H1, H3, H6, H7; G3 (its MUST 3) | tried: about 900 m high, 106 px at REST |
-| The avenue to its gate | H1, H3 | tried |
-| One far pose with a horizon | H3, H6, H7, title | tried: 4700 m from the tower, 1250 m up |
+| `GenomeCore`: per length theirs / alarm / out / ours; the bridges; the gate | H1, H3, H6, H7; G3 | built, "doors" owns it |
+| The street that runs at it | H1, the HQ run, H3 | built, "world" owns it |
+| One far pose with a horizon (`poses.md`) | H3, H6, H7 | built: 5500 m from the Core, 1250 m up |
 | The front over the city | H3 | "answer" builds it (E2); here from one centre |
 | Photos, empty frames, TAKEN | H1, H3 | "runend" (D3, D4) |
 
-How the stills were made: the city view of "city" as built (branch `claude/helper-city`), with a trial tower. The building itself is now `TheirHq`; its lab is `tools/transition_lab/end_lab.tscn`. Sheets: `make_end_sheets.py`.
+Lab: `tools/transition_lab/end_lab.tscn`. Films: branch `claude/helper-end-films`.
 
 ## 2. Order of building
 1. Tower and avenue, seen from REST and from the street; far pose. **Film first; all else stands on it.** G3 can use it at once.
@@ -38,13 +45,11 @@ How the stills were made: the city view of "city" as built (branch `claude/helpe
 ## 4. Open questions, with what I do meanwhile
 | # | Question | Default |
 |---|---|---|
-| 1 | Is the HQ run a street in Godot, or today's compound page? | street, tower at its end; today's fade until then |
+| 1 | The HQ run | decided: it climbs the helix, UP or ACROSS |
 | 2 | One tower for all five bosses, or five landmarks (bible 2.4)? | one body, boss's colour on crest and crown, **boards red for all**; landmarks NICE |
 | 3 | Does the save know which site took which power, and who won it? | store it at the win |
 | 4 | OVERTHROWN as the last word | yes |
-| 5 | H7 after a win (above) | tower turns ours, not dark |
+| 5 | H7 after a win | decided: no light changes, see `H6` 7.1 |
 | 6 | Tiers 2 and 3, or only tier 3, take a power? `PROGRAM.md` says both in different places | tier 3 only, as the latest ruling |
+| 8 | What are the five powers of each boss called for the player? The fixture has keys only (SHORT, FEED, ...); AUTOCLAVE's are on the plate (SECOND BARRIER, REGROWTH, FAST MENDING, DEFUSING BARRIER) | the key until somebody reads the words from the browser build |
 | 7 | Tier 3 and their HQ open together, so a first try with five red boards is possible | H1 plays it in 7.9 s, without strikes |
-
-## 5. What was filmed, and what not
-Filmed today: won and lost to the file (6 and 4 fps), HQ run page and gate (Meridian). **Not tried: any motion.** All times are intent. No reader but me has seen the sheets. Signs on the boards, crew and place names are stand-ins. The tower is plain at eye level: no grime, few props, no crest; that is the largest piece of work in stage 2.

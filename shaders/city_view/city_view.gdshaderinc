@@ -14,14 +14,9 @@ uniform vec4 seed_spot = vec4(0.0, 0.0, 0.0, -1.0); // x, z, reach, district: li
 uniform int keep_id = -1; // this district stays lit when all goes dark
 uniform float all_dark = 0.0;
 uniform float metre = 0.1;
-
-// A light that spreads from one place (their tower, H3): x, z, how far their light is out, how far ours has come (world units). 0, 0: none.
-uniform vec4 end_front = vec4(0.0);
-uniform float end_keep = 1.0; // our own ground stays lit while theirs goes out
+uniform vec3 end_front = vec3(0.0); // a power cut that runs out from one place: x, z, how far it has come (0: none)
 uniform float power_cut = 0.0; // the city's power is cut: shut ground burns nothing at all
-
-// Our own light on the houses round our HQ, seen from low down: x, z, reach, strength (world units; 0: none).
-uniform vec4 home_light = vec4(0.0);
+uniform vec4 home_light = vec4(0.0); // our light on the houses round our HQ, seen from low down: x, z, reach, strength (0: none)
 uniform vec3 home_tint : source_color = vec3(1.0, 0.31, 0.64);
 
 // `up`: metres over the street, where the light is.
@@ -31,6 +26,16 @@ vec3 cv_home(vec2 p, vec3 col, float face, float up) {
 	float k = r < 0.3 ? 1.0 : (r < 0.62 ? 0.5 : (r < 1.0 ? 0.2 : 0.0));
 	k *= up < 32.0 ? 1.0 : (up < 64.0 ? 0.45 : 0.12);
 	return col + home_tint * (min(dot(col, vec3(1.0)), 0.5) * 0.9 + 0.05 * face) * k * home_light.w;
+}
+
+// 1 where the running cut has come by.
+float cv_out(vec2 p) {
+	return end_front.z <= 0.0 ? 0.0 : step(distance(p, end_front.xy) * (0.87 + 0.16 * rb_noise(p * 0.05) + 0.1 * rb_noise(p * 0.21)), end_front.z);
+}
+
+// How much of what still burns on shut ground is out, too.
+float cv_cut(vec2 p) {
+	return max(power_cut, cv_out(p));
 }
 
 // Whose ground `p` is (-1: nobody's).
@@ -57,32 +62,16 @@ vec4 cv_state_after(vec2 p, float late) {
 		if (f.w < 1.5) s.z *= 1.0 - there; // power also opens ground that was shut
 		s.w = there * step(past, 0.8);
 	}
-	return s;
-}
-
-// `s` at `p` as the light of the one place (`end_front`) leaves it.
-vec4 cv_ended(vec2 p, vec4 s) {
-	if (end_front.z <= 0.0 && end_front.w <= 0.0) return s;
-	if (s.z > 0.5) return s; // the sea is nobody's
-	float torn = 1.0 + 0.16 * (rb_noise(p * 0.05) - 0.5) + 0.1 * (rb_noise(p * 0.21) - 0.5);
-	float d = distance(p, end_front.xy) * torn;
-	if (d < end_front.w) return vec4(1.0, 0.0, 0.0, 0.0);
-	if (d < end_front.z) return vec4(end_keep * s.x, 0.0, 1.0 - end_keep * s.x, 0.0);
-	return s;
+	return cv_out(p) > 0.5 ? vec4(0.0, 0.0, 1.0, 0.0) : s;
 }
 
 // The state of the ground, and of a house: houses come on after their street, a cluster at a time.
-// How much of what still burns on shut ground is out, too.
-float cv_cut(vec2 p) {
-	return max(power_cut, distance(p, end_front.xy) < end_front.z ? 1.0 - end_keep : 0.0);
-}
-
 vec4 cv_state(vec2 p) {
-	return cv_ended(p, cv_state_after(p, 0.0));
+	return cv_state_after(p, 0.0);
 }
 
 vec4 cv_house(vec2 p) {
-	return cv_ended(p, cv_state_after(p, 0.5 + front_late * rb_hash(floor(p / front_cluster))));
+	return cv_state_after(p, 0.5 + front_late * rb_hash(floor(p / front_cluster)));
 }
 
 // What the streets glow with while our front passes: white-hot for a step, warm for one more.

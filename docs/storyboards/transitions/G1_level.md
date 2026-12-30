@@ -33,7 +33,7 @@ About 18 times a campaign. A press in 4, 7, 8 or 9 ends the flight and counts. *
 
 ## 6. Build list
 **UI AND MARKS**
-- MUST 1. The sign "a choice waits": one class, used at photos, at our HQ and on the CREW and HQ tabs as a small dot.
+- DONE 1. The sign "a choice waits" is `ChoiceMark` of "panels": photos, our HQ, slots, tabs. The lab's own goes when that branch is joined.
 - MUST 2. In the city, a click on a photo with the sign opens CREW at that person; without it the second click does (B2).
 
 **ACTING**
@@ -43,7 +43,7 @@ About 18 times a campaign. A press in 4, 7, 8 or 9 ends the flight and counts. *
 - MUST 4. Choices come from the rules with the level, are saved, and are the same after closing and reopening.
 - MUST 5. "panels": an open slot and a row of choices on the page, only when the city says it may be filled.
 
-**The upgrade that waits at our HQ** works the same way with the HQ page: click on the house, the choices, it sticks to the row of upgrades.
+**The upgrade and the `/root` sticker that wait at our HQ:** see `G2_root_sticker.md`.
 
 ## 7. Open rule questions
 1. How many talents are offered, and can one be refused? *Default: what the browser's rules return; no refusing, but it may wait for ever.*
@@ -56,4 +56,4 @@ About 18 times a campaign. A press in 4, 7, 8 or 9 ends the flight and counts. *
 3. After 9: who got better, and where are they now?
 
 ## 9. Test entry
-Now: `answer_stills.tscn -- --shots=g1_waits,g1_hover,g1_done`. Stage 2: `--edge=G1`, `--edge=G1_two`.
+The sheet was drawn over stills of the first lab, which is gone. Stage 2: `--edge=G1`, `--edge=G1_two`.

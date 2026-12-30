@@ -68,7 +68,9 @@ var _pass_inside: NetrunPose = null
 static func build_data(session: NetrunSession, corp: CorporationData) -> StreetRouteData:
 	var cfg := CityView3D.CONFIG
 	var model := CityModel.shared(cfg, CityPlan.current_seed())
-	return StreetRouteData.build(session, model, cfg, CityLayout.site_points(corp))
+	var out := StreetRouteData.build(session, model, cfg, CityLayout.site_points(corp))
+	out.corp_id = String(corp.id)
+	return out
 
 
 ## Builds the view for `p_data`; call once, after adding to the tree. `current` / `visited` / `options` are the run's position.
@@ -76,7 +78,7 @@ func setup(p_data: StreetRouteData, model: CityModel, current: String, visited: 
 	data = p_data
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	rig = RouteRig.new()
+	rig = _make_rig()
 	rig.name = "Rig"
 	add_child(rig)
 	rig.setup(data, model)
@@ -100,6 +102,11 @@ func setup(p_data: StreetRouteData, model: CityModel, current: String, visited: 
 	resized.connect(_on_resized)
 	set_run_state(current, visited, options, false)
 	_on_resized()
+
+
+## The ground the route stands on.
+func _make_rig() -> RouteRig:
+	return RouteRig.new()
 
 
 func _cfg() -> StreetRouteConfigData:
@@ -170,11 +177,16 @@ func _apply_grade_uniforms() -> void:
 	g.set_shader_parameter(&"k", _hover_k)
 	g.set_shader_parameter(&"cut_level", float(h["cut_level"]))
 	g.set_shader_parameter(&"cut_desat", float(h["cut_desat"]))
-	g.set_shader_parameter(&"branch_boost", float(h["branch_boost"]))
+	g.set_shader_parameter(&"branch_boost", _branch_boost())
 	if _mask_img != null:
 		g.set_shader_parameter(&"mask_texel", Vector2(1.0 / float(_mask_img.get_width()), 1.0 / float(_mask_img.get_height())))
 		var ms := float(h["mask_scale"])
 		g.set_shader_parameter(&"blur", float(h["blur_px"]) * ms / 1.0)
+
+
+## How much brighter the hovered branch is than its own light.
+func _branch_boost() -> float:
+	return float(_cfg().hover["branch_boost"])
 
 
 # --- State ------------------------------------------------------------------------------------
@@ -275,7 +287,7 @@ func _refresh(animate: bool, seconds: float) -> void:
 	var st := _target_state()
 	var f := focus_id()
 	if not passage_active:
-		rig.move_to(st["pose"], seconds if animate else 0.0)
+		_move(st, seconds if animate else 0.0)
 	rig.set_occlusion(st["rec"])
 	_branch = StreetRouteRules.branch_of(data.run_graph, f) if f != "" else []
 	var cur := String(_state["current"])
@@ -293,11 +305,17 @@ func _refresh(animate: bool, seconds: float) -> void:
 		node_hovered.emit(hover_id)
 
 
+## The camera goes to state `st`.
+func _move(st: Dictionary, seconds: float) -> void:
+	rig.move_to(st["pose"], seconds)
+
+
 func _sync_energies() -> void:
 	for id: String in rig.room_ids():
 		rig.set_room_open(id, true)
 		rig.set_room_energy(id, _room_energy(id))
 		rig.set_room_walked(id, float(_cfg().rooms["walked_k"]) if is_walked(id) else 0.0)
+		rig.set_room_door(id, 1.0 if is_walked(id) else 0.0)  # a won fight leaves its door open
 
 
 ## True for a room the run has been through (the lime ring's rule); it keeps a lime light, so the run's way reads in the street.
@@ -447,11 +465,13 @@ func press_escape() -> int:
 ## `stand` with a `ring`: the camera stands where a fight needs it (`RoomPath.before_ring`). A way out starts where the way in ended.
 func passage_begin(room: String, way_in: bool, stand: Dictionary = {}) -> void:
 	passage_active = true
-	modulate = Palette.NO_TINT
+	if way_in:
+		modulate = Palette.NO_TINT
 	_pass_room = room
 	_pass_in = way_in
+	rig.keep_clear(room)
 	rig.complete_move()
-	_pass_street = rig.pose if way_in else _dec_state["pose"]
+	_keep_street_stand(way_in)
 	if way_in or _stood_in != room:
 		_find_inside(stand)
 	_pass_depth = float(StreetRoomKit.frame_of(data.rooms()[room]).get("depth", 0.0))
@@ -465,9 +485,20 @@ func passage_begin(room: String, way_in: bool, stand: Dictionary = {}) -> void:
 	if not way_in:
 		hover_id = ""
 		selected_id = ""
-		rig.set_pose(_pass_inside)
+		_stand_inside()
 		rig.set_room_props(room, 1.0)
 		rig.set_room_walked(room, float(_cfg().rooms["walked_k"]))  # it is ours before the first frame shows it
+		rig.set_room_door(room, 1.0)
+
+
+## The street's end of the passage: what the camera shows now, or the decision it goes back to.
+func _keep_street_stand(way_in: bool) -> void:
+	_pass_street = rig.pose if way_in else _dec_state["pose"]
+
+
+## The camera stands in the passage's room.
+func _stand_inside() -> void:
+	rig.set_pose(_pass_inside)
 
 
 ## The room a passage goes to or comes from ("" = none).
@@ -543,7 +574,7 @@ func passage_marks(share: float, link: float, pop: float) -> void:
 
 ## A way out has the street page behind it now: the camera goes to THIS decision (until then the view only knew the last one).
 func passage_find_street() -> void:
-	_pass_street = _dec_state["pose"]
+	_keep_street_stand(false)
 	if _stood_in != _pass_room:
 		_find_inside({})
 	_find_hidden()
@@ -564,8 +595,54 @@ func _find_inside(stand: Dictionary) -> void:
 		_pass_inside = RoomPath.inside(room, _pass_street, aspect, float(cm["margin"]), float(cm["deep"]))
 
 
-## The dark behind a fight's ring: a pool in the middle of the picture, `k` of it there (0 = none); the room's edges keep their light.
+## The fight in this room is won: the room turns ours in two steps, then the lock gives and both leaves slide into the wall
+## (`room_won`; at once without motion). It stays so. Nothing of it waits for a press, and nothing has to wait for it.
+func win_room() -> void:
+	if _stood_in == "":
+		return
+	if _win_tween != null:
+		_win_tween.kill()
+	if not Motion.live(&"room_won"):
+		_show_won(1.0)
+		return
+	MotionSkip.register_passive(self)
+	_win_tween = create_tween()
+	_win_tween.tween_method(_show_won, 0.0, 1.0, Motion.seconds(&"room_won"))
+
+
+var _win_tween: Tween = null
+
+
+## MotionSkip: the door is opening.
+func motion_running() -> bool:
+	return _win_tween != null and _win_tween.is_running()
+
+
+## A press something else takes opens it at once.
+func complete_motion() -> void:
+	if motion_running():
+		_win_tween.kill()
+		_show_won(1.0)
+
+
+## The room at share `u` of being won.
+func _show_won(u: float) -> void:
+	var look: Dictionary = _cfg().passages["common"]["won"]
+	var steps: Array = look["light"]
+	var k := 0.0 if u < float(steps[0]) else (0.5 if u < float(steps[1]) else 1.0)
+	rig.set_room_walked(_stood_in, float(_cfg().rooms["walked_k"]) * k)
+	var level := lerpf(float(_cfg().passages["in_fight"]["still_level"]), float(look["level"]), k)
+	modulate = Color(level, level, level)
+	passage_pool(1.0 - k)
+	var open: Array = look["door"]
+	rig.set_room_door(_stood_in, smoothstep(0.0, 1.0, clampf(inverse_lerp(float(open[0]), float(open[1]), u), 0.0, 1.0)))
+
+
+## The dark behind a fight's ring: a pool in the middle of the picture, `k` of it there (0 = none); the room's edges keep their light
+## and all of it gives up part of its colour.
 func passage_pool(k: float) -> void:
+	if _pass_room != "":
+		rig.set_room_drain(_pass_room, k * float(_cfg().passages["common"]["ring"]["drain"]))
 	if _pool == null:
 		if k <= 0.0:
 			return
@@ -629,6 +706,7 @@ func passage_end_street() -> void:
 	entry_active = false
 	_stood_in = ""
 	rig.set_near_cut(0.0)
+	rig.keep_clear("")
 	passage_pool(0.0)
 	modulate = Palette.NO_TINT
 	for id: String in rig.room_ids():
@@ -710,9 +788,7 @@ func entry_begin(rooms_open: bool = false) -> void:
 ## The dive at `u` (0 = the HQ page, 1 = the street OVERVIEW; PIPELINE_SPEC 6.3). Without an HQ pose the camera holds the OVERVIEW.
 func entry_dive(u: float) -> void:
 	overlay.intro = true
-	var ov: NetrunPose = data.overview_state()["pose"]
-	var hq := data.hq_pose()
-	rig.set_pose(NetrunCameraRig.dive_pose(u, hq, ov) if hq != null else ov)
+	_entry_from_hq(u, data.overview_state())
 	overlay.reveal_s = -1.0
 	overlay.mark_s = -1.0
 	_entry_occlusion(false)
@@ -720,10 +796,31 @@ func entry_dive(u: float) -> void:
 	overlay.mark_dirty()
 
 
+func _entry_stand(st: Dictionary) -> void:
+	rig.set_pose(st["pose"])
+
+
+func _entry_between(a: Dictionary, b: Dictionary, u: float) -> void:
+	rig.set_pose((a["pose"] as NetrunPose).mix(b["pose"], NetrunCameraRig.ease(u)))
+
+
+func _entry_from_hq(u: float, to: Dictionary) -> void:
+	var hq := data.hq_pose()
+	rig.set_pose(NetrunCameraRig.dive_pose(u, hq, to["pose"]) if hq != null else to["pose"])
+
+
+func _toggle_from_hq(u: float, to: Dictionary) -> void:
+	var hq := data.hq_pose()
+	if hq == null:
+		_entry_stand(to)
+	else:
+		rig.set_pose(hq.mix(to["pose"], NetrunCameraRig.ease(u)))
+
+
 ## REVEAL, `s` seconds in (of `total`): links write on and the rooms come up layer by layer.
 func entry_reveal(s: float, total: float) -> void:
 	overlay.intro = true
-	rig.set_pose(data.overview_state()["pose"])
+	_entry_stand(data.overview_state())
 	_entry_occlusion(true)
 	overlay.reveal_s = s
 	overlay.reveal_total = total
@@ -736,7 +833,7 @@ func entry_reveal(s: float, total: float) -> void:
 ## MARK, `s` seconds in: the route is drawn whole, the markers come in.
 func entry_mark(s: float) -> void:
 	overlay.intro = true
-	rig.set_pose(data.overview_state()["pose"])
+	_entry_stand(data.overview_state())
 	_entry_occlusion(true)
 	overlay.reveal_s = overlay.reveal_total
 	overlay.mark_s = s
@@ -746,13 +843,12 @@ func entry_mark(s: float) -> void:
 
 ## ZOOM at `u` (0 = OVERVIEW, 1 = DECISION): the camera eases between the two; the toggle flips at the midpoint.
 func entry_zoom(u: float) -> void:
-	var ov: NetrunPose = data.overview_state()["pose"]
 	var dec: Dictionary = _dec_state
 	overlay.intro = false
 	overlay.reveal_s = overlay.reveal_total
 	overlay.mark_s = Motion.seconds(&"entry_mark")
 	_entry_occlusion(true)
-	rig.set_pose(ov.mix(dec["pose"], NetrunCameraRig.ease(u)))
+	_entry_between(data.overview_state(), dec, u)
 	var to_dec := u >= 0.5
 	var want := StreetRouteRules.View.DECISION if to_dec else StreetRouteRules.View.OVERVIEW
 	if want != base_view:
@@ -767,12 +863,11 @@ func entry_zoom(u: float) -> void:
 ## open, the street's occlusion on, the overlay whole. Without an HQ pose the camera holds the DECISION.
 func entry_toggle(u: float) -> void:
 	var dec: Dictionary = _dec_state
-	var hq := data.hq_pose()
 	overlay.intro = false
 	overlay.reveal_s = overlay.reveal_total
 	overlay.mark_s = Motion.seconds(&"entry_mark")
 	_entry_occlusion(true)
-	rig.set_pose(hq.mix(dec["pose"], NetrunCameraRig.ease(u)) if hq != null else dec["pose"])
+	_toggle_from_hq(u, dec)
 	var want := StreetRouteRules.View.DECISION
 	if want != base_view:
 		base_view = want

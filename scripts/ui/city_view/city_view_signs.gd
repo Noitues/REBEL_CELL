@@ -2,6 +2,8 @@ class_name CityViewSigns
 extends Control
 ## What is drawn over the city itself: the places, the light on those that can be taken, both HQs, their names, what the picked place gives.
 
+## Where a place is drawn that lies behind the eye, down in the street: off the screen.
+const BEHIND := Vector2.ONE * -1e4
 const INKED := 3.0
 const TIER := "TIER %d" # TR
 const THEIR_HQ := "SOLACE HQ" # TR
@@ -17,6 +19,8 @@ var hot := CityViewModel.NOWHERE
 var hit := CityViewModel.NOWHERE
 ## Where the signs of what the picked place gives stand from its coin.
 var gives_at := Vector2.ZERO
+## Our HQ's coin and health are left out: another group shows the house itself on its way (G2).
+var hq_away := false
 ## The place whose name on its sticker is just peeling off.
 var leaving := CityViewModel.NOWHERE
 ## Where the photo of who is locked at a place stands: place -> px. From where to where a locked photo's dashes go (empty: none).
@@ -40,7 +44,8 @@ func _init(p_stage: CityViewGround, p_moves: CityMoves) -> void:
 
 ## Where place `id` is on the screen.
 func px(id: int) -> Vector2:
-	return stage.pixel(stage.at(id))
+	var at := stage.pixel(stage.at(id))
+	return at if at.is_finite() else BEHIND
 
 
 ## The place at screen px `p` that can be taken, within `reach` px (NOWHERE: none).
@@ -73,34 +78,34 @@ func _draw() -> void:
 	if not model.open and picked == CityViewModel.NOWHERE:  # else a picked place's own name may stand there
 		words(self, tr(THEIR_HQ), px(CityViewModel.THEIRS) + Vector2(24, -2), look.text_name, Palette.TEXT_MID)
 	for id in model.places():
-		if id in veiled:
-			continue
-		_beam(px(id), moves.at("lamp%d" % id))
+		_beam(px(id), moves.at("lamp%d" % id) * _here(id))
 	for id: int in posts:  # which place a photo belongs to
 		draw_line(px(id), posts[id], Palette.VINYL_EXTRUDE, 9.0, true)
 		draw_line(px(id), posts[id], Palette.STICKER_DIE_CUT, 4.0, true)
 	for id in model.ours:
 		if id != CityViewModel.HOME and px(id).y > look.heat_bar.end.y + 34.0:  # the Heat line stays clear
 			_coin(id, px(id), look.coin_ours, Palette.CELL_ACID)
-	_home(px(CityViewModel.HOME))
+	if not hq_away:
+		_home(px(CityViewModel.HOME))
 	for id in model.places():
-		if id in veiled:
-			continue
 		var c := px(id)
+		if _here(id) <= 0.0:
+			continue
 		if id != picked and id == hot:
 			draw_arc(c, look.coin + 9.0, 0, TAU, 40, Palette.STICKER_SAFE, 3.0, true)
 		if id != CityViewModel.THEIRS:
 			var back := picked != CityViewModel.NOWHERE and id != picked
-			_coin(id, c, look.coin * (0.8 if back else 1.0), Palette.STICKER_SAFE.darkened(0.35 if back and id != hot else 0.0))
+			_coin(id, c, look.coin * (0.8 if back else 1.0) * _here(id), Palette.STICKER_SAFE.darkened(0.35 if back and id != hot else 0.0))
 		if held and id == hot and id != picked:  # the photo hides what is beside the coin
 			words(self, tr(model.sites[id]["name"]), c + Vector2(0, -look.coin - 22.0), look.text_big, Palette.STICKER_SAFE, true)
 		elif (picked == CityViewModel.NOWHERE and id != leaving) or (id == hot and id != picked):
-			_label(id, c)
+			if _here(id) >= 1.0:
+				_label(id, c)
 	if hit != CityViewModel.NOWHERE:  # what they would come for
 		words(self, tr(model.sites[hit]["name"]), px(hit) + Vector2(look.coin_ours + 30.0, -10.0), look.text_name, Palette.TEXT_HI)
 	for id in model.gone:  # it was ours: no power, no colour
 		var c := px(id)
-		if not model.free.has(id):
+		if not model.free.has(id) or _here(id) <= 0.0:
 			_coin(id, c, look.coin_ours, Palette.DISABLED)  # the view crosses it out in pencil
 	if picked != CityViewModel.NOWHERE:
 		_gives(px(picked) + gives_at + (_aside() * moves.at("aside") if gives_at == look.gives_at else Vector2.ZERO))
@@ -132,6 +137,13 @@ func settle_gives() -> void:
 
 
 ## Name and tier of a place that can be taken.
+## How far place `id`, which can be taken, has come up (`CityView.raise_lamps`).
+func _here(id: int) -> float:
+	if id in veiled:
+		return 0.0
+	return moves.at("come%d" % id, 1.0)
+
+
 func _label(id: int, c: Vector2) -> void:
 	if id == CityViewModel.THEIRS:
 		words(self, tr(THEIR_HQ), c + Vector2(look.coin + 8.0, 0), look.text_big, Palette.STICKER_SAFE)

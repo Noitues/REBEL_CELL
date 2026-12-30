@@ -380,13 +380,17 @@ static func run_end_demo(args: PackedStringArray) -> String:
 	return ""
 
 
+const DEMO_DIED_AFTER := 3  # rooms
+
+
 ## ANIM-R5 capture (dev flag only): the demo run ends through the session's own ending
-## (`died`: the flatline, `completed`: the clean exit) and the run-end page shows.
+## (`died`: the flatline after a few rooms, `completed`: the clean exit from the TARGET) and the run-end page shows.
 func _demo_run_end(kind: String) -> void:
 	RunManager.save_slot = "demo"
 	new_campaign(1)
 	start_run(1)
 	var s := RunManager.netrun
+	DemoSetup.walk(s, s.run.map.layer_count() if kind == "completed" else DEMO_DIED_AFTER)
 	DemoSetup.end_run(s, kind)
 	_report(s.last_events)
 	_show_current()
@@ -1079,7 +1083,13 @@ func finish_run() -> void:
 		return
 	# NA-25b: the jack-out reverses from the end-of-run pages too (the street dive backwards, then the HQ side's CRT).
 	var street_back := false
-	if run_end != null and is_instance_valid(run_end) and street_view != null and is_instance_valid(street_view) and not _instant_playout():
+	if run_end != null and is_instance_valid(run_end) and run_end.place is EndWorld:
+		# The one city: up out of the street, the photo and the Heat line stay with us.
+		await RunWorld.up().ended
+		street_back = true
+		if not is_inside_tree():
+			return
+	elif run_end != null and is_instance_valid(run_end) and street_view != null and is_instance_valid(street_view) and not _instant_playout():
 		# The run's last picture stands on the street already: the dive goes back from it at once.
 		await play_entry(true)
 		street_back = true
@@ -1148,17 +1158,19 @@ func _build_end_street() -> void:
 	for id in s.run.visited:
 		visited.append(String(id))
 	street_view = _take_street()
-	if street_view != null:
+	if street_view is WorldRouteView and (street_view as WorldRouteView).room_now() != null:
+		street_view.stand_behind(1.0)  # the run ends in its room: the hall and the camera stay
+	elif street_view != null:
 		# The run's own street, kept behind its rooms: nothing is built again.
 		street_view.visible = false
 		street_view.set_run_state(String(s.run.current_node_id), visited, [], false)
 		street_view.wake_on_street()
 	else:
-		street_view = StreetRouteView.new()
+		street_view = _new_street()
 		street_view.name = "StreetRoute"
 		street_view.visible = false
 		background.add_child(street_view)
-		street_view.setup(_street_data, CityModel.shared(CityView3D.CONFIG, CityPlan.current_seed()), String(s.run.current_node_id), visited, [])
+		street_view.setup(_street_data, _street_model(), String(s.run.current_node_id), visited, [])
 	_sync_bloom()
 
 
@@ -1273,7 +1285,7 @@ func _play_way_in(id: String) -> bool:
 		return false
 	var node := RunManager.netrun.run.map.get_node(StringName(id))
 	var way := RoomPassage.way_in_of(String((street_view.data.rooms()[id] as Dictionary)["kind"]), bool(node.get("elite", false)))
-	if way == "" or not RoomPassage.plays(way) and not CityView3D.can_render():
+	if way == "" or not RoomPassage.plays(way) and not CityView3D.can_render() and not street_view is WorldRouteView:
 		return false
 	_begin_passage(street_view, id, way)  # without motion it ends at once: the camera stands in the room all the same
 	return true
@@ -1421,7 +1433,7 @@ func _set_panel(p: Control, glass: bool = true, screen_as: String = "") -> void:
 		use_route_city(screen == "route" and (s == null or s.run.kind != "boss" or _grid_zoomed))  # ART-8 8w: an HQ run draws its own compound city
 	# LOOT-04 (designer 2026-10-05): the loot and event pages sit on the title's blurred city.
 	# B5 (D8 / D9): now on the run's Site close-up (the blurred city stays their fallback under it).
-	background.show_blurred_city(BLURRED_CITY_SCREENS.has(screen), BLURRED_CITY_LOOK,
+	background.show_blurred_city(BLURRED_CITY_SCREENS.has(screen) and not room_behind(), BLURRED_CITY_LOOK,
 		RunManager.campaign.corporation_id if RunManager.campaign != null else &"")
 	_show_site_backdrop(screen, s)
 	entering = screen != _shown_screen
@@ -1977,13 +1989,31 @@ func _street_map_ok(s: NetrunSession) -> bool:
 		return false
 	var key := NetrunArtExport.run_id(s.run)
 	if _street_data == null or _street_key != key:
-		_street_data = StreetRouteView.build_data(s, RunManager.corporation)
+		_street_data = _route_of(s)
 		_street_key = key
 	_street_error = force_street_error if force_street_error != "" else _street_data.error
 	if _street_error != "":
 		push_warning("NetrunScene: the street route cannot be derived (%s); the transit page stays." % _street_error)
 		return false
 	return true
+
+
+## The route of `s` on its ground: the World's street, or the old city's (`StreetRouteConfigData.world.on`; also when it does not fit the World's).
+func _route_of(s: NetrunSession) -> StreetRouteData:
+	if RunWorld.is_on():
+		var there := RunWorld.route(s, RunManager.corporation, size)
+		if there.error == "":
+			return there
+		push_warning("NetrunScene: the run does not stand in the World (%s); the old street." % there.error)
+	return StreetRouteView.build_data(s, RunManager.corporation)
+
+
+func _new_street() -> StreetRouteView:
+	return WorldRouteView.new() if _street_data is WorldRouteData else StreetRouteView.new()
+
+
+func _street_model() -> CityModel:
+	return null if _street_data is WorldRouteData else CityModel.shared(CityView3D.CONFIG, CityPlan.current_seed())
 
 
 ## NA-23: the route page at street level. The ROUTE window (prompt, confirm, GRID VIEW, Save & quit), the node file and the key
@@ -2077,12 +2107,11 @@ func _show_street_map(s: NetrunSession) -> void:
 		visited.append(String(id))
 	var current := String(s.run.current_node_id)
 	if street_view == null:
-		var cfg := CityView3D.CONFIG
-		street_view = StreetRouteView.new()
+		street_view = _new_street()
 		street_view.name = "StreetRoute"
 		background.add_child(street_view)
 		street_view.tag_text = _street_tag
-		street_view.setup(_street_data, CityModel.shared(cfg, CityPlan.current_seed()), current, visited, options)
+		street_view.setup(_street_data, _street_model(), current, visited, options)
 		_sync_bloom()
 		street_view.node_hovered.connect(func(id: String) -> void:
 			if id != "":
@@ -3291,6 +3320,7 @@ func _on_combat_state_changed(state: CombatState, _events: Array[Dictionary]) ->
 		if held:
 			combat_scene.connect(&"outcome_landed", _on_combat_outcome_landed.bind(report), CONNECT_ONE_SHOT)
 		else:
+			_open_won_room()
 			_report(report)
 		# ANIM-R3 A6h: the fight's next step shows in SEND IT's place (LOOT when a payout
 		# waits, else CONTINUE; ANIM-R5 combat 2: JACK OUT when the operative flatlined);
@@ -3320,9 +3350,16 @@ func _on_combat_state_changed(state: CombatState, _events: Array[Dictionary]) ->
 			_hold_then_show(_leave_generation)
 
 
+## A won fight opens the door it was the lock of; a lost one leaves it shut.
+func _open_won_room() -> void:
+	if room_behind() and RunManager.netrun != null and not RunManager.netrun.run.is_over():
+		_street_kept.win_room()
+
+
 ## ANIM-R5 combat 1: the fight's outcome has landed: the top bar moves on and the run's
 ## report (a flatline's DISPATCH line) plays.
 func _on_combat_outcome_landed(report: Array[Dictionary]) -> void:
+	_open_won_room()
 	_refresh_status()
 	_report(report)
 
@@ -5883,6 +5920,7 @@ func _show_lost_fight() -> void:
 	run_end.photo_due.connect(func() -> void:
 		run_end.lay_fight(page, _screen_picture(), page.call(&"hub_box") as Rect2))
 	run_end.fell.connect(_clear_page_for_run_end)
+	run_end.fell.connect(func() -> void: _after_frames_here(1, _talk_under_heat))  # the fight gives its band back as it goes
 	run_end.play()
 
 
@@ -5896,13 +5934,49 @@ func _make_run_end(edge: StringName, sheet: Control = null) -> void:
 	add_child(run_end)
 	if sheet != null:
 		run_end.add_child(sheet)
-	var on: StreetRouteView = street_view if street_view != null and is_instance_valid(street_view) else null
-	run_end.setup(edge, on, {"class_id": op.class_id, "id": op.id, "name": op.name},
+	run_end.setup(edge, _end_place(edge), {"class_id": op.class_id, "id": op.id, "name": op.name},
 		{"from": maxi(0, c.heat - s.run.heat_gained), "to": c.heat, "max": cfg.heat_max, "marks": marks},
 		tr(RunManager.corporation.display_name) if RunManager.corporation != null else "", sheet)
 	run_end.photo.tooltip_text = UiTip.fold("\n".join([end_fate(s), run_numbers(s), heat_reason(s)]))
 	run_end.photo.mouse_filter = Control.MOUSE_FILTER_STOP
 	run_end.verb_pressed.connect(finish_run)
+	run_end.tree_exiting.connect(Dialogue.release_default_rect.bind(run_end))
+	if edge != RunEndStage.DOWN:
+		_talk_under_heat()
+
+
+## Where the run's end is seen: its room and house in the World, its house in the old street, or nowhere (null).
+func _end_place(edge: StringName) -> EndPlace:
+	if street_view == null or not is_instance_valid(street_view):
+		return null
+	var node := String(RunManager.netrun.run.current_node_id)
+	if not street_view is WorldRouteView:
+		return EndStreet.new(street_view, node)
+	var view := street_view as WorldRouteView
+	view.stand_behind(1.0)
+	if edge != RunEndStage.TAKEN:  # the route calls every room we went into walked: this one is not ours, and its door is shut
+		view.ground().set_room_walked(node, 0.0)
+		view.ground().set_room_door(node, 0.0)
+	return EndWorld.new(view.ground().world, String((view.data.rooms()[node] as Dictionary)["bay"]), func() -> WorldRoom:
+		return view.room_now() if edge == RunEndStage.DOWN_STREET or view.room_now() != null else _hall_of(view, node))
+
+
+## The hall of `node` with the camera in it (a run that was loaded inside a room never went in by the window).
+func _hall_of(view: WorldRouteView, node: String) -> WorldRoom:
+	var hall := view.ground().open_hall(node)
+	if hall != null:
+		view.ground().stand_at(hall.ring_pose(size.x / maxf(1.0, size.y)))
+	return hall
+
+
+## DISPATCH speaks under the Heat line of a run's end, not over it (after a lost fight: once its page is gone, which has its own band).
+func _talk_under_heat() -> void:
+	if run_end == null or not is_instance_valid(run_end):
+		return
+	var band := Dialogue.DEFAULT_DOCK
+	band.position.y = RunEndLookData.shipped().talk_px * size.y / 1080.0
+	Dialogue.set_default_rect(band, run_end)
+	Dialogue.dock_default()
 
 
 ## The run in numbers, on hover over the runner's photo.
@@ -5928,10 +6002,10 @@ func _clear_page_for_run_end() -> void:
 func _prewarm_end_street() -> void:
 	var s := RunManager.netrun
 	if (street_view != null and is_instance_valid(street_view)) or s == null or s.run.kind == "boss" or RunManager.corporation == null \
-			or force_street_error != "" or not CityView3D.can_render() or String(s.run.current_node_id) == "":
+			or force_street_error != "" or not (CityView3D.can_render() or RunWorld.is_on()) or String(s.run.current_node_id) == "":
 		return
 	if _street_data == null or _street_key != NetrunArtExport.run_id(s.run):
-		_street_data = StreetRouteView.build_data(s, RunManager.corporation)
+		_street_data = _route_of(s)
 		_street_key = NetrunArtExport.run_id(s.run)
 	if _street_data.error == "":
 		_build_end_street()
