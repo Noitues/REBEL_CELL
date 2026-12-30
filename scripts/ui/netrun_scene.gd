@@ -178,6 +178,7 @@ func _ready() -> void:
 	_build_ui()
 	panels = PanelLayer.mount(self, func() -> StringName: return &"fight" if combat_scene != null else &"street")
 	hud.make_way(PanelLayer.LOOK.tabs_at, panels.tabs)
+	panels.leave = _to_title
 	panels.pause_at = func() -> Vector2:
 		return Vector2((size.x - PauseMenu.MENU_SIZE.x) / 2.0, SubtitleStrip.top_below(PAUSE_TOP))  # under the subtitle band (H22: the top bar grows with its words)
 	var args := OS.get_cmdline_user_args()
@@ -1116,6 +1117,13 @@ func _on_run_abandoned(events: Array[Dictionary]) -> void:
 		open_settings()
 	_report(events)
 	_show_current()
+
+
+## QUIT TO MAIN MENU: from the run's street in the World the camera flies home (`RunBridge`); from anywhere else the title comes as before.
+func _to_title() -> void:
+	if RunManager.scene_change_pending() or passage == null and combat_scene == null and RunBridge.home(self, street_view):
+		return
+	RunManager.go_to_title()
 
 
 func save_and_quit() -> void:

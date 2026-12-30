@@ -154,13 +154,18 @@ func _sync_toggle() -> void:
 	_toggle_ov.set_pressed_no_signal(base_view == StreetRouteRules.View.OVERVIEW)
 
 
+## The part of a screen of `on` px that the page's windows leave free.
+static func usable_of(on: Vector2) -> Rect2:
+	var f := StreetRouteConfigData.shipped().frame
+	var kk := on.y / float(f["ref_h"])
+	return Rect2(Vector2(float(f["left_px"]) * kk, float(f["top_px"]) * kk),
+		Vector2(on.x - (float(f["left_px"]) + float(f["right_px"])) * kk, on.y - (float(f["top_px"]) + float(f["bottom_px"])) * kk))
+
+
 func _on_resized() -> void:
 	if rig == null:
 		return
-	var kk := size.y / float(_cfg().frame["ref_h"])
-	var f := _cfg().frame
-	overlay.usable = Rect2(Vector2(float(f["left_px"]) * kk, float(f["top_px"]) * kk),
-		Vector2(size.x - (float(f["left_px"]) + float(f["right_px"])) * kk, size.y - (float(f["top_px"]) + float(f["bottom_px"])) * kk))
+	overlay.usable = usable_of(size)
 	overlay.mark_dirty()
 	var ms := float(_cfg().hover["mask_scale"])
 	var want := Vector2i(maxi(2, int(size.x * ms)), maxi(2, int(size.y * ms)))

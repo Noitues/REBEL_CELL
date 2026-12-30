@@ -1,6 +1,6 @@
 extends Node
 ## Films what the game does today on the edges in and out (docs/storyboards/transitions), with the real scenes and scene
-## changes, in a private slot: `--edge=A1|A2|A4|A5|P1|P2|P3|P4|H7`. Prints the frame and the wall time of every step.
+## changes, in a private slot: `--edge=A1|A2|A4|A5|A5P2|P1|P2|P3|P4|H7`. Prints the frame and the wall time of every step.
 ##   bash tools/cloud/render.sh out.avi 12 res://tools/transition_lab/doors_today.tscn -- --edge=A4
 
 const SLOT := "gut_doors"
@@ -104,6 +104,7 @@ func _a4() -> void:
 
 
 func _a5() -> void:
+	RunWorld.forced = true  # the run's page on the World, whatever is shipped
 	_save(true)
 	var t: Node = await _title()
 	_say("press BREACH")
@@ -140,6 +141,25 @@ func _p2() -> void:
 	_say("QUIT TO MAIN MENU")
 	hq._settings_panel.quit_to_title.emit()
 	await _arrived(RunManager.TITLE_SCENE, 1.5)
+
+
+## A5 and P2 on the World, one after the other: into the run, out of it, and in again.
+func _a5p2() -> void:
+	RunWorld.forced = true
+	_save(true)
+	var t: Node = await _title()
+	_say("press BREACH")
+	t.load_slot(SLOT)
+	var net: Node = await _arrived(RunManager.NETRUN_SCENE, 2.0)
+	net.panels.open(&"pause")
+	await _stay(1.0)
+	_say("QUIT TO MAIN MENU")
+	RunManager.autosave()
+	net.panels.pause_menu.quit_to_title.emit()
+	t = await _arrived(RunManager.TITLE_SCENE, 4.5)
+	_say("press BREACH again")
+	t.load_slot(SLOT)
+	await _arrived(RunManager.NETRUN_SCENE, 1.0)
 
 
 func _p3() -> void:

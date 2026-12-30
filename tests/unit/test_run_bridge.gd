@@ -1,0 +1,113 @@
+extends GutTest
+## The flight between the title and an open run (A5, P2): it ends exactly where the run's page has its camera, takes only what stands in the World, and
+## gives everything back when it is over.
+
+const NETRUN := "res://scenes/netrun_map/netrun_scene.tscn"
+const SLOT := "gut_run_bridge"
+const SCREEN := Vector2(1280, 720)
+
+var _holder: Control
+
+
+func before_each() -> void:
+	RunWorld.forced = true
+	AudioDirector.muted = true
+	RunManager.scene_switching_enabled = false
+	RunManager.save_slot = SLOT
+	RunManager.delete_slot(SLOT)
+	RunManager.reset()
+	RunManager.new_campaign(7)
+	RunManager.start_run()
+	_holder = add_child_autofree(Control.new())
+	_holder.size = SCREEN
+
+
+func after_each() -> void:
+	RunWorld.forced = false
+	AudioDirector.muted = false
+	RunManager.delete_slot(SLOT)
+	RunManager.reset()
+	RunManager.save_slot = RunManager.DEFAULT_SLOT
+	RunManager.scene_switching_enabled = true
+	Fx.hold_saved(false)
+	World.of_session().drop_street()
+
+
+func after_all() -> void:
+	CityMeshes.of_session().close()
+
+
+func _city() -> TitleCity:
+	var c := TitleCity.new()
+	c.open(_holder)
+	return c
+
+
+func test_the_flight_ends_where_the_runs_page_has_its_camera() -> void:
+	var city := _city()
+	assert_true(RunBridge.down(_holder, city, Vector2(200, 200)))
+	await BoundedWait.until(get_tree(), func() -> bool: return RunBridge.under_way() == null, 10.0)
+	assert_null(RunBridge.under_way(), "it is gone when it is over")
+	var ended := WorldPose.from(city.world.shown())
+	assert_true(city.world.street.is_done(), "nobody arrives before the street stands")
+	var street := city.world.street
+	var page: Control = load(NETRUN).instantiate()
+	_holder.add_child(page)
+	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	await BoundedWait.until(get_tree(), func() -> bool: return page.street_view != null and page.street_view.rig.is_prepared(), 20.0)
+	assert_true(page.street_view is WorldRouteView)
+	assert_eq(city.world.street, street, "the page takes the street the flight has built")
+	assert_true(city.world.shown().same_as(ended), "no jump between the flight and the page")
+
+
+func test_only_a_choice_in_the_street_is_flown_to() -> void:
+	var s := RunManager.netrun
+	assert_true(RunBridge.takes(s))
+	assert_false(RunBridge.takes(null))
+	RunWorld.forced = false
+	assert_eq(RunBridge.takes(s), RunWorld.is_on(), "the old street has its old way")
+	RunWorld.forced = true
+	s.enter_node(s.available_nodes()[0])
+	assert_false(RunBridge.takes(s), "in a room: P3's")
+
+
+func test_home_the_camera_stands_at_the_title() -> void:
+	var city := _city()
+	var route := RunWorld.route(RunManager.netrun, RunManager.corporation, SCREEN)
+	city.world.finish_street()
+	city.show_from(RunBridge.stand_of(route, RunManager.netrun, SCREEN))
+	var path := city.from_run(route.site)
+	assert_true((path.last() as WorldPose).same_as(city.title))
+	var there := WorldPose.from(city.world.shown())
+	var again := TitleCity.new()
+	again.open(_holder, null, true)
+	assert_true(again.world.shown().same_as(there), "on the way home the title leaves the camera where it is")
+
+
+
+func test_resuming_that_way_changes_nothing_in_the_run() -> void:
+	RunManager.autosave()
+	var before := var_to_str(RunManager.netrun.run.to_dict())
+	assert_true(RunManager.resume())
+	assert_true(RunBridge.down(_holder, _city(), Vector2.ZERO))
+	await BoundedWait.until(get_tree(), func() -> bool: return RunBridge.under_way() == null, 10.0)
+	assert_eq(var_to_str(RunManager.netrun.run.to_dict()), before)
+
+
+func test_a_press_puts_the_slapped_stickers_in_their_places() -> void:
+	Motion.force_live = true
+	var row: Array[VerbSticker] = []
+	for word: String in ["BREACH", "SIMULATE", "OVERTHROW"]:
+		var v := VerbSticker.new(word, VerbSticker.Fill.PINK, 48, 0.0)
+		_holder.add_child(v)
+		row.append(v)
+	SlappedOn.play(row)
+	Motion.force_live = false
+	var s: SlappedOn = row[0].find_children("*", "SlappedOn", true, false)[0]
+	assert_true(s.motion_running())
+	assert_eq(row[2].modulate.a, 0.0, "not yet seen")
+	s.complete_motion()
+	assert_false(s.motion_running())
+	for v in row:
+		assert_eq(v.scale, Vector2.ONE)
+		assert_eq(v.modulate.a, 1.0)
