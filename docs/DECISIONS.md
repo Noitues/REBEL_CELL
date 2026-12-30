@@ -10899,3 +10899,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - An answer: the light comes back and the camera goes on to the next choice. A fight out of an event: the camera goes in at that room's window (`in_fight`). A resumed event,
   and a resumed event's fight, stand the same way. A reward out of an event lies over the same dimmed street.
 - Still an old city, not mended here: GRID VIEW, the raid in the middle of a run (setup, playout), a run in the corporation's HQ with its gate.
+
+## 2026-12-30 - A street never waits on the main thread for a model that still loads (orchestrator)
+
+- CONTINUE into an open run could stop the game for good: `WorldStreetBuilder` asked for its lamps and furniture before they had been loaded, and that load may need the thread that waits. `waits()` now asks for the rules and the models, `raise()` waits by asking, and a street that is thrown away early leaves what still loads to a later one.

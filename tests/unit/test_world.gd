@@ -275,6 +275,17 @@ func test_street_is_built_in_pieces() -> void:
 	assert_true(street.is_done())
 
 
+func test_a_street_thrown_away_while_it_loads_never_stops_the_next() -> void:
+	_open()
+	for site: int in [SITE, SITE + 1, SITE]:
+		_world.prepare_street(site, 7)
+	assert_true(_world.street.fronts.waits(), "nothing of it is there yet")
+	_world.street.fronts.raise()
+	assert_false(_world.street.fronts.waits())
+	_world.street.finish()
+	assert_true(_world.street.is_done())
+
+
 func test_light_is_a_pool() -> void:
 	var light := WorldStreetLight.new()
 	light.pool(Vector2(0, 30), Vector2(20, 20), Color.WHITE, 1.0)
