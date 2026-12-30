@@ -1,13 +1,87 @@
-"""Draws the boards of group "answer" over the stills of answer_stills.tscn: make_answer_sheets.py <folder of stills> [sheet ...].
-Layout and marks are those of tools/city_view_lab/make_sheets.py. Between two stills a front is drawn here (`front`)."""
+"""Draws the boards of group "answer" over stills: make_answer_sheets.py <folder of stills> [sheet ...].
+E1 and E2 stand on pictures of `answer_lab.tscn -- --run=<run> --stills=<seconds>` (named <run>_<seconds>.png) and on two frames of its film
+(street1, street2). G1, G2 and G3 were drawn on stills of the first lab, which is gone: their sheets stay until those edges are built.
+Panel = (still, crop or None, title, time, caption, marks). Marks are in px of the 1280x720 still:
+("eye", x, y, r), ("arrow", x0, y0, x1, y1, colour), ("say", x, y, words), ("box", x0, y0, x1, y1), ("no", x, y, r). Between two stills a front is drawn here (`front`)."""
+import math
 import sys
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "city_view_lab"))
-import make_sheets as ms
-from make_sheets import C, R, W, Y, ANTON, PLEX, OUT, font
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "docs/storyboards/transitions"
+Y, C, R, W = (252, 226, 42), (110, 230, 240), (240, 60, 70), (240, 240, 245)
+ANTON, PLEX = "Anton-Regular", "IBMPlexSansCondensed-Medium"
+KEY = "white dashed ring = the eye    arrows = motion    cyan box = where the frame ends up    (drawn over stills of the lab)"
+
+
+def font(name, px):
+    return ImageFont.truetype(str(ROOT / f"assets/fonts/{name}.ttf"), px)
+
+
+def arrow(d, a, b, col):
+    d.line([a, b], fill=(0, 0, 0), width=7)
+    d.line([a, b], fill=col, width=3)
+    t = math.atan2(b[1] - a[1], b[0] - a[0])
+    d.polygon([b] + [(b[0] - 15 * math.cos(t + s), b[1] - 15 * math.sin(t + s)) for s in (0.45, -0.45)], fill=col, outline=(0, 0, 0))
+
+
+def panel(src, p, w):
+    still, crop, _, _, _, marks = p
+    im = Image.open(src / f"{still}.png").convert("RGB")
+    x0, y0, x1, y1 = crop or (0, 0, 1280, 720)
+    k = w / (x1 - x0)
+    im = im.crop((x0, y0, x1, y1)).resize((w, round((y1 - y0) * k)), Image.LANCZOS)
+    d = ImageDraw.Draw(im)
+    at = lambda x, y: ((x - x0) * k, (y - y0) * k)
+    for m in marks:
+        if m[0] == "eye":
+            (x, y), r = at(m[1], m[2]), m[3] * k
+            for i in range(0, 360, 24):
+                d.arc((x - r, y - r, x + r, y + r), i, i + 14, fill=(255, 255, 255), width=3)
+        elif m[0] == "arrow":
+            arrow(d, at(m[1], m[2]), at(m[3], m[4]), m[5])
+        elif m[0] == "box":
+            d.rectangle((*at(m[1], m[2]), *at(m[3], m[4])), outline=C, width=2)
+        elif m[0] == "no":
+            (x, y), r = at(m[1], m[2]), m[3] * k
+            d.line((x - r, y + r, x + r, y - r), fill=R, width=7)
+        elif m[0] == "say":
+            f = font(PLEX, 15)
+            x, y = at(m[1], m[2])
+            b = d.textbbox((x, y), m[3], font=f)
+            d.rectangle((b[0] - 4, b[1] - 3, b[2] + 4, b[3] + 3), fill=(6, 8, 14))
+            d.text((x, y), m[3], font=f, fill=C)
+    return im
+
+
+def sheet(src, name, title, cols, panels):
+    gap, w = 7, (1600 - 7 * (cols + 1)) // cols
+    h = w * 9 // 16
+    row = h + 78
+    rows = -(-len(panels) // cols)
+    out = Image.new("RGB", (1600, 36 + rows * row), (13, 16, 24))
+    d = ImageDraw.Draw(out)
+    d.text((8, 2), title, font=font(ANTON, 22), fill=Y)
+    d.text((28 + d.textlength(title, font=font(ANTON, 22)), 8), KEY, font=font(PLEX, 15), fill=(190, 196, 206))
+    for i, p in enumerate(panels):
+        x, y = gap + i % cols * (w + gap), 36 + i // cols * row
+        out.paste(panel(src, p, w), (x, y))
+        d.text((x + 2, y + h + 3), p[2], font=font(ANTON, 19), fill=W)
+        t = font(PLEX, 16)
+        d.text((x + w - 2 - d.textlength(p[3], font=t), y + h + 7), p[3], font=t, fill=Y)
+        c = font(PLEX, 15)
+        lines = [""]
+        for word in p[4].split():
+            if d.textlength(lines[-1] + " " + word, font=c) > w - 4:
+                lines.append("")
+            lines[-1] = (lines[-1] + " " + word).strip()
+        assert len(lines) <= 2, (name, p[2], "caption too long")
+        d.multiline_text((x + 2, y + h + 32), "\n".join(lines), font=c, fill=(190, 196, 206), spacing=2)
+    out.save(OUT / f"{name}.jpg", quality=88)
+    print(name, out.size)
+
 
 LIME = (190, 240, 60)
 
@@ -25,21 +99,6 @@ def front(src, before, after, name, seeds, reach, glow, shut=1.0):
     edge = ((d < reach) & (d > reach - 16))[..., None] * changed
     out = out + edge * np.array(glow, float) * 0.55
     Image.fromarray(out.clip(0, 255).astype(np.uint8)).save(src / f"{name}.png")
-
-
-def street(src):
-    """The end picture of D4, from its approved board."""
-    d4 = Image.open(OUT / "D4_taken_out.jpg").convert("RGB")
-    d4.crop((537, 401, 1061, 693)).resize((1280, 720), Image.LANCZOS).save(src / "street.png")
-    im = Image.open(src / "street.png")
-    small = im.crop((60, 0, 1130, 720)).resize((535, 360), Image.LANCZOS)  # the street falls away under us
-    far = Image.new("RGB", (1280, 720), (8, 9, 18))
-    base = Image.open(src / "e1_over.png").convert("RGB")
-    far.paste(base.point(lambda v: int(v * 0.45)), (0, 0))
-    mask = Image.new("L", small.size, 0)
-    ImageDraw.Draw(mask).polygon([(60, 20), (475, 20), (520, 345), (15, 345)], fill=255)
-    far.paste(small, (560, 250), mask.filter(ImageFilter.GaussianBlur(9)))
-    far.save(src / "climb.png")
 
 
 def page(src):
@@ -139,26 +198,26 @@ def root(src):
 
 
 SHEETS = {
-    "E1_back_to_city": ("E1 BACK TO THE CITY, 1.6 s", 3, [
-        ("street", None, "1  THE VERB PEELS", "0.00-0.15 s", "End picture of D4 (its sheet calls ROOK HEX). Word and verb go; the photo comes off the wall.", [("eye", 700, 330, 150)]),
-        ("climb", None, "2  UP AND OUT", "0.15-0.60 s", "The locked dive backwards, faster. The lit house stays on one pixel. (montage)", [("eye", 700, 400, 120), ("arrow", 820, 640, 820, 470, C)]),
-        ("e1_held", None, "3  THE BLACK: LOAD HERE", "0.60-0.75 s", "All that is left: a light and a face. A finished still, so a long load does no harm.", [("eye", 935, 528, 130), ("say", 340, 74, "the Heat line never moves")]),
-        ("e1_over", None, "4  THE CITY ROUND THE SAME LIGHT", "0.75-0.90 s", "1300 m across. The house was here. Every other window is theirs.", [("eye", 935, 528, 110)]),
-        ("e1_rise", None, "5  RISE", "0.90-1.45 s", "The site keeps its pixel, the city shrinks round it, our own ground comes in.", [("eye", 935, 528, 100), ("arrow", 60, 120, 330, 280, C), ("arrow", 1240, 120, 1080, 280, C)]),
-        ("e1_rest", None, "6  REST: ONE BREATH", "1.45-1.60 s", "As we left it: ground still theirs, Heat still hatched. E2 starts here.", [("eye", 935, 528, 90)]),
-        ("e1_down", None, "6b  NOBODY CAME BACK", "after a loss", "The empty frame went to the hand. The lamp is on again: still to take.", [("eye", 90, 645, 75)]),
+    "E1_back_to_city": ("E1 BACK TO THE CITY, 1.6 s (as built)", 3, [
+        ("street1", None, "1  THE VERB PEELS", "0.00-0.15 s", "Word and verb go, the camera moves from the first frame. The photo stays with us.", [("eye", 650, 420, 150)]),
+        ("street2", None, "2  UP AND OUT", "0.15-0.60 s", "The dive backwards: over the roofs first, then away. The house slides to its place in the city.", [("eye", 700, 430, 130)]),
+        ("won_0.05", None, "3  THE NIGHT: LOAD HERE", "0.60-0.75 s", "All that is left: our block and a face. A finished still, so a long load does no harm.", [("eye", 870, 420, 190)]),
+        ("won_0.25", None, "4  THE CITY ROUND THE SAME LIGHT", "0.75-0.90 s", "1300 m across. One block is ours, every other window is theirs.", [("eye", 870, 420, 170)]),
+        ("won_0.5", None, "5  RISE", "0.75-1.45 s", "The block keeps its pixel, the photo shrinks beside it, our own ground comes in.", [("eye", 830, 430, 110), ("arrow", 60, 120, 330, 280, C)]),
+        ("won_1.0", None, "6  CLOSE: ONE BREATH", "1.45-1.60 s", "The picture we left with (B1). Ground still theirs, Heat still hatched. E2 starts here.", [("eye", 820, 435, 90)]),
+        ("lost_0.95", None, "6b  NOBODY CAME BACK", "after a loss", "The frame went to the hand, the camera to REST. The lamp is on again: still to take.", [("eye", 90, 645, 75)]),
     ]),
-    "E2_what_changed": ("E2 WHAT CHANGED: A usual win 1.9 s, B everything 3.2 s, C lost 0.3 s", 3, [
-        ("flood", None, "A1  WON: THE GROUND", "0.00-0.60 s", "Black for a breath, then our power runs out from the site, street by street.", [("eye", 935, 528, 110), ("arrow", 900, 480, 830, 400, Y), ("arrow", 1000, 560, 1110, 610, Y)]),
-        ("a2_person", None, "A2  WON: WHO HOLDS IT", "0.68-1.08 s", "Photo slaps down, padlock snaps shut, chevrons: a level waits (G1).", [("eye", 960, 500, 80)]),
-        ("a3_full", None, "A6  PAID: THE HEAT", "1.16-1.46 s", "What was hatched since the pick is filled. Same line, same place, every time.", [("eye", 462, 34, 62), ("arrow", 900, 460, 480, 70, C)]),
-        ("a4_lamp", None, "A7  NEXT: A NEW LAMP", "1.54-1.89 s", "What can be taken now and could not before. The eye ends on the next decision.", [("eye", 870, 315, 100), ("arrow", 480, 70, 800, 270, C)]),
-        ("b1_power", (170, 40, 650, 310), "B3  GOT: THE BOSS IS WEAKER", "1.16-1.56 s", "One bar of light on their tower breaks into bits and stays black. First win of a tier 3 site only.", [("eye", 370, 112, 50)]),
-        ("b2_upgrade", (400, 340, 880, 610), "B4  GOT: A CHOICE WAITS", "1.64-1.84 s", "The same chevrons on our HQ. One sign everywhere: here you may choose.", [("eye", 672, 438, 55)]),
-        ("b3_recruit", (0, 450, 480, 720), "B5  GOT: SOMEBODY JOINED", "1.92-2.17 s", "Dealt into the hand. No word: a face is enough.", [("eye", 90, 645, 85)]),
-        ("b4_crossed", None, "B6  PAID, AND OVER THE LINE", "2.25-2.55 s", "Heat runs past 75; from here all that follows is red.", [("eye", 735, 52, 85)]),
-        ("b5_raid", None, "B7  NEXT: THE RAID", "2.63-3.23 s", "Lamps out, city back: nothing can be taken now. F7 starts from this picture.", [("eye", 735, 52, 85), ("say", 700, 330, "new lamps wait until it is over (F6)")]),
-        ("c1_empty", None, "C  A LOST RUN", "0.00-0.30 s", "Only the price. The site's lamp burns on, the empty place stays until the next pick.", [("eye", 462, 34, 62), ("eye", 935, 528, 70)]),
+    "E2_what_changed": ("E2 WHAT CHANGED: A usual win 1.9 s, B everything 3.2 s, C lost 0.3 s (as built)", 3, [
+        ("won_1.25", None, "A1  WON: THE GROUND", "0.00-0.60 s", "Close. Our power runs out from our one block: streets white-hot, then in colour, houses behind.", [("eye", 803, 444, 200)]),
+        ("won_1.55", None, "A1  IT ARRIVES", "0.60 s", "The largest thing that happens in this edge. Only now the camera starts back.", [("eye", 803, 444, 250)]),
+        ("won_2.05", None, "A2  WON: WHO HOLDS IT", "0.68-1.08 s", "Padlock, then chevrons: a level waits (G1). The camera is on its way to REST.", [("eye", 935, 490, 80)]),
+        ("won_2.4", None, "A6  PAID: THE HEAT", "1.16-1.46 s", "What was hatched since the pick is filled. Same line, same place, every time.", [("eye", 462, 34, 62)]),
+        ("won_2.87", None, "A7  NEXT: A NEW LAMP", "1.54-1.89 s", "What can be taken now and could not before. The eye ends on the next decision.", [("eye", 865, 316, 100), ("arrow", 480, 70, 790, 270, C)]),
+        ("raid_2.3", None, "B3  GOT: THE BOSS IS WEAKER", "1.16-1.56 s", "One bar of light on their tower breaks into bits and stays black. First win of a tier 3 site only.", [("eye", 366, 130, 75)]),
+        ("raid_2.83", (420, 310, 900, 580), "B4  GOT: A CHOICE WAITS", "1.64-1.84 s", "The same chevrons on our HQ. One sign everywhere: here you may choose.", [("eye", 672, 430, 55)]),
+        ("raid_3.15", (0, 450, 480, 720), "B5  GOT: SOMEBODY JOINED", "1.92-2.17 s", "Dealt into the hand. No word: a face is enough.", [("eye", 90, 645, 85)]),
+        ("raid_3.85", None, "B7  NEXT: THE RAID", "2.63-3.23 s", "Heat crossed 75. Lamps out, the city falls to half for a beat; what they want stays lit.", [("eye", 735, 52, 85), ("eye", 518, 359, 70)]),
+        ("lost_1.35", None, "C  A LOST RUN", "0.00-0.30 s", "Only the price. The site's lamp burns on, the empty place stays until the next pick.", [("eye", 462, 34, 62), ("eye", 930, 528, 70)]),
     ]),
     "G1_level": ("G1 A LEVEL IS GIVEN", 3, [
         ("g1_waits", (720, 340, 1200, 610), "1  IT WAITS", "in E2, 0.10 s", "Two chevrons on the winner's photo. No page, no word, nothing is blocked.", [("eye", 955, 475, 50)]),
@@ -191,11 +250,13 @@ SHEETS = {
 
 if __name__ == "__main__":
     src = Path(sys.argv[1])
-    street(src)
-    page(src)
-    root(src)
-    front(src, "e1_rest", "a1_after", "flood", [(935, 528)], 95, (255, 235, 150))
-    front(src, "t1_wide", "t2_awake", "t_front", [(640, 420), (520, 380), (760, 440)], 330, (70, 90, 130), 0.3)
-    front(src, "t1_wide", "t2_awake", "t1_meant", [(0, 0)], -99, (0, 0, 0), 0.3)
-    for n in sys.argv[2:] or SHEETS:
-        ms.sheet(src, n, *SHEETS[n])
+    names = sys.argv[2:] or list(SHEETS)
+    if "G1_level" in names:
+        page(src)
+    if "G2_root_sticker" in names:
+        root(src)
+    if "G3_new_tier" in names:
+        front(src, "t1_wide", "t2_awake", "t_front", [(640, 420), (520, 380), (760, 440)], 330, (70, 90, 130), 0.3)
+        front(src, "t1_wide", "t2_awake", "t1_meant", [(0, 0)], -99, (0, 0, 0), 0.3)
+    for n in names:
+        sheet(src, n, *SHEETS[n])

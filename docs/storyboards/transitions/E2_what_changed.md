@@ -20,7 +20,7 @@ Only news that exist play, in this order. Between two: 0.08 s with nothing start
 | 1 | **WON: ground** | owner changed | 0.60 | **Close.** One held breath (0.08), then our power runs from our one block to the district's edge as a front: the streets white-hot for a step, warm for a step, then in their colours; the houses come on behind them in clusters. The coin turns from yellow to lime when it passes | site, outward |
 | 2 | **WON: person** | winner is locked there | 0.40 | Photo slaps down beside the coin (0.15), padlock snaps shut (0.10). **If a level is given:** two chevrons land on its corner (0.10). One place, one group | site |
 | 3 | **GOT: boss** | first win of a tier 3 site: its one power is gone for good | 0.40 | On their tower one bar of light flares white, breaks into 0s and 1s and stays black | up left, by the only flash |
-| 4 | **GOT: choice** | an upgrade or a `/root` sticker is to be chosen | 0.20 | The same chevrons land on our HQ. It never opens by itself here; the raid or the next run opens it first, once | HQ |
+| 4 | **GOT: choice** | an upgrade or a `/root` sticker is to be chosen | 0.20 | The same chevrons land on our HQ. It never opens by itself here; the raid or the next run opens it first and waits for it | HQ |
 | 5 | **GOT: recruit** | somebody joined | 0.25 | A new photo is dealt into the hand, last place | hand |
 | 6 | **PAID: Heat** | Heat changed | 0.30 | The hatched part fills solid, left to right; the number counts | top line |
 | 7a | **NEXT: lamps** | new sites are free, no raid | 0.35 | The camera is at the new REST already (it drew back under 2 to 6, 0.78 from the end of 1); the new lamps fall open, 0.06 apart, nearest first; names with them | lamps |

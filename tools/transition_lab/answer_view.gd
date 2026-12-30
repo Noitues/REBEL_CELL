@@ -166,8 +166,7 @@ func show_at(t: float) -> void:
 			K.HEAT:
 				moves.put("heat", lerpf(n.number, n.to, u))
 				line.add = n.to - roundi(moves.at("heat"))
-				line.over = line.over and u < 1.0
-				if u >= 1.0:
+				if u >= 1.0 and not case.now.raid_due:
 					line.next = case.after.next_line()
 			K.LAMPS:
 				for i in n.sites.size():

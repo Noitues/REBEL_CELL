@@ -63,4 +63,4 @@ Each once a campaign: no shorter version. With the news before it 4.55 s and at 
 3. At 4.9 s: where does the game end? At the tower.
 
 ## 9. Test entry
-Now: `answer_stills.tscn -- --shots=t0_before,t1_wide,t2_awake,t3_first,t4_all,h0_before,h1_lamps,h2_lean,h3_open,h4_rest`. Stage 2: `--edge=G3_tier2`, `--edge=G3_hq`.
+The sheet was drawn over stills of the first lab, which is gone. Stage 2: `--edge=G3_tier2`, `--edge=G3_hq`.

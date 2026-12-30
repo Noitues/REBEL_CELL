@@ -56,4 +56,4 @@ About 18 times a campaign. A press in 4, 7, 8 or 9 ends the flight and counts. *
 3. After 9: who got better, and where are they now?
 
 ## 9. Test entry
-Now: `answer_stills.tscn -- --shots=g1_waits,g1_hover,g1_done`. Stage 2: `--edge=G1`, `--edge=G1_two`.
+The sheet was drawn over stills of the first lab, which is gone. Stage 2: `--edge=G1`, `--edge=G1_two`.

@@ -28,11 +28,11 @@ In Godot nothing of this exists. "panels" has built the page: wheel, three offer
 
 **The weight is in 6 to 8** and needs nothing new: size, a knock, the swing. No bits, no sparks: this is glue, not electricity.
 **An upgrade:** 2 to 10 on the leaf FOR THE RAID. The coin flies to the tab H, which is its sign there; the sticker lands in the one open slot, so 5 falls away. The slot lights instead of the wedge.
-**Both wait:** upgrade first, then the page turns to the wheel. One way home.
+**Both wait:** the sticker first, then the page turns to the leaf FOR THE RAID with the upgrade. One way home.
 
 ## 5. Repeats and skips
 Five times a campaign, upgrades more often. A press in 2, 3 or 6 to 10 ends the motion and counts. Esc or a right click with a sticker in the hand puts it back; without one: home, chevrons stay.
-**When it opens by itself** (raid or run asked for): the same page, straight from the press, without 1. It opens once; whoever closes it without choosing goes on, and the chevrons stay.
+**When it opens by itself** (raid or run asked for): the same page, straight from the press, without 1. Closing it without choosing leads back to the city, not on: neither the raid nor a new run starts while a choice is open. The chevrons stay.
 Reduce motion: page, choice, sticker on the wedge, city.
 
 ## 6. Build list
@@ -44,13 +44,13 @@ Reduce motion: page, choice, sticker on the wedge, city.
 - NICE. The wedge lights from a point.
 **DATA**
 - MUST 4. Offers are drawn once, saved, and the same after closing.
-- MUST 5. "Go on" (posts, jack-in) asks for a waiting choice first, once.
+- MUST 5. "Go on" (posts, jack-in) opens a waiting choice first, and goes on only once it is made.
 
-## 7. Open rule questions
-1. May a sticker go on a wedge that is cracked now? *Default: yes, it sleeps until the HQ is repaired; its ring is grey.*
-2. How are stickers moved between raids? *Default: the same hand: lift one, put it down, two change places. No page of its own.*
-3. Closed without choosing before a raid: go on, or stay? *Default: go on (above); no one is locked in.*
-4. Is there a "none of these"? *Default: no for `/root`, yes for an upgrade, as its picking sheet has SKIP.*
+## 7. Rules (ruled in review)
+1. A cracked wedge takes a sticker: it sleeps until the HQ is repaired, its ring is grey. Only an occupied wedge is refused. The wedge at 0-20 % cracks last; its number is the brightest while the sticker is in the hand.
+2. Stickers are moved between raids only, with the same hand: two change places, or one goes onto a free wedge. No page of its own.
+3. Closing without choosing is allowed, and one may look round the city; the raid and the next run wait (section 5).
+4. There is no "none of these" for `/root`. An upgrade has SKIP.
 
 ## 8. Checks for a stranger
 1. Stopped at 0.2 s of 2: what is this circle? Our house.
@@ -59,4 +59,4 @@ Reduce motion: page, choice, sticker on the wedge, city.
 4. At the end: what is new on the wheel, without reading?
 
 ## 9. Test entry
-Now: `answer_stills.tscn -- --shots=g2_waits,g2_done`; the pages on the sheet are drawn over the picture of "panels". Stage 2: `--edge=G2`, `G2_upgrade`, `G2_both`.
+The sheet was drawn over stills of the first lab, which is gone; the pages on the sheet are drawn over the picture of "panels". Stage 2: `--edge=G2`, `G2_upgrade`, `G2_both`.
