@@ -10743,6 +10743,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - OVERTHROW no longer opens the HQ scene's start page: the camera flies to the Genome Core and `CampaignPage` opens beside it (target, ICE, home, crew, city seed; only what is open). MORE CHOICES leads to the old page, with the locked
   things, today's run and share codes. START makes the campaign and then changes to the HQ scene, as before. The seed's default stays 1.
 - Whose light burns follows from the camera's pitch alone: from our roof every window, from above only our own ground. So the way back lights the city again, and no clock can get out of step.
+- The stickers of the title wear no lime outline any more when chosen; the corner peels (designer, 2026-12-11).
 - BREACH still changes the scene at once: its flight ends on the city view, which has no campaign rules behind it in the game yet.
 ## 2026-12-30 - Raid shots of package 1 (the clock): orchestrator
 - `RaidBoardOpening` and `RaidBoardRound` are on the board itself. The opening takes 5 s in a campaign's first raid, 3 s later, 6 s in the last one; "OPENING" in `event.seen` tells which, so the save keeps that list.
@@ -10763,6 +10764,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - OVERTHROW no longer opens the HQ scene's start page: the camera flies to the Genome Core and `CampaignPage` opens beside it (target, ICE, home, crew, city seed; only what is open). MORE CHOICES leads to the old page, with the locked
   things, today's run and share codes. START makes the campaign and then changes to the HQ scene. The seed's default stays 1.
 - Whose light burns follows from the camera's pitch alone: from our roof every window, from above only our own ground. So the way back lights the city again, and no clock can get out of step.
+- The stickers of the title wear no lime outline any more when chosen; the corner peels (designer, 2026-12-11).
 - BREACH still changes the scene at once: its flight ends on the city view, which has no campaign rules behind it in the game yet.
 
 
@@ -10811,5 +10813,3 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The suites about the old street ask for it (`RunWorld.refused`); the player's rules (a press only ends the way in, a number key on the way out picks at once, pause holds the camera) are tested on the World too (`test_world_run_flow.gd`).
 - **Not on the World yet:** the Bloom's look of a Solace run (`WorldRouteView.set_bloom`); the state and its words are there.
 - **Mended (World):** the street's rules measure their sign texts on a thread with fonts of its own; with the shared ones the game could crash while a page was drawn (`world_street_builder.gd`).
-
-
