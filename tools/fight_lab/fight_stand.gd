@@ -1,6 +1,7 @@
 extends Node3D
 ## Tries how the ring of the four-wedge fight STANDS in the room of the run: grey-box, no look (group_fight.md, board 1).
-## User args: --out=<folder> writes one still per staging and moment and quits. a = the door in the back wall, b = the table on the
+## User args: --out=<folder> writes one still per staging and moment, and of the turn (FightTake), and quits; --film plays the turn once in real time and quits.
+## The look is a placeholder: FightLook and FightParts. a = the door in the back wall, b = the table on the
 ## floor, c = between us and the window we came in by. Every staging runs its camera from the window (0) to the rest pose (1).
 
 const R := 1.75 ## outer radius of the ring (metres)
@@ -13,7 +14,7 @@ const H := 4.9
 const Z_WIN := 9.0
 ## Per staging: where the ring is (origin), how it leans (degrees about x), its turn (about y), and the camera at rest: place, target, view.
 const STANDS := {
-	"a": {"at": Vector3(0, 2.15, 0.25), "lean": 0.0, "turn": 0.0, "eye": Vector3(0, 2.3, 8.4), "look": Vector3(0, 1.95, 0), "fov": 34.0},
+	"a": {"at": Vector3(0, 2.15, 0.25), "lean": 0.0, "turn": 0.0, "eye": Vector3(0, 1.635, 8.4), "look": Vector3(0, 1.635, 0), "fov": 37.4},
 	"b": {"at": Vector3(0, 1.15, 3.4), "lean": -48.0, "turn": 0.0, "eye": Vector3(0, 4.55, 7.9), "look": Vector3(0, 0.95, 3.3), "fov": 42.0},
 	"c": {"at": Vector3(0, 2.15, 7.2), "lean": -3.0, "turn": 180.0, "eye": Vector3(0, 2.3, 0.35), "look": Vector3(0, 1.95, 7.2), "fov": 40.0},
 }
@@ -24,19 +25,108 @@ const MOMENTS: Array = [["start_1", 0.72, 0.0, 0.0, -1], ["start_2", 0.88, 0.45,
 	["won_1", 1.0, 1.0, 0.0, 12], ["won_2", 1.0, 1.0, 0.45, 12], ["won_3", 1.0, 1.0, 1.0, 12], ["won_4", 0.25, 1.0, 1.0, 12],
 	["lost_1", 1.0, 1.0, 0.0, 0]]
 
-var _faces: Dictionary = {}
-var _face: ImageTexture
+## The moments of the turn that become panels of its board: name, second of the take (FightTake).
+const TURN_STILLS: Array = [["turn_01", 0.3], ["turn_02", 1.4], ["turn_03", 2.2], ["turn_04", 2.9], ["turn_05", 3.4], ["turn_06", 3.68],
+	["turn_07", 4.0], ["turn_08", 4.75], ["turn_09", 4.98], ["turn_10", 5.75], ["turn_11", 6.02], ["turn_12", 6.75]]
+
+var _face: ViewportTexture
+var _ring: FightFace
+var _screen: FightScreen
 var _leaves := 1.0
 var _open := 0.0
 var _cam: Camera3D
 var _skin: ShaderMaterial
+var _t := -1.0
 
 
 func _ready() -> void:
 	var out := ""
+	var film := false
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			out = a.trim_prefix("--out=")
+		film = film or a == "--film"
+	_stage()
+	if film:
+		add_child(_room("a"))
+		_pose("a", 1.0)
+		_t = 0.0
+		return
+	var rest := FightTake.at(0.3)
+	_ring.show_it = rest
+	for key: String in STANDS:
+		var room := _room(key)
+		add_child(room)
+		for step: float in [0.0, 0.55, 1.0]:
+			_pose(key, step)
+			await _shot(out, "stand_%s_%d" % [key, int(step * 100.0)])
+		room.queue_free()
+		await get_tree().process_frame
+	for m: Array in MOMENTS:
+		_leaves = m[2]
+		_open = m[3]
+		_ring.show_it = _all(rest, m[4])
+		_screen.show_it = _ring.show_it
+		_screen.shown = 0.0
+		_screen.needles = 0.0
+		_screen.visible = false
+		var room := _room("a")
+		add_child(room)
+		_pose("a", m[1])
+		await _shot(out, m[0])
+		room.queue_free()
+		await get_tree().process_frame
+	_leaves = 1.0
+	_open = 0.0
+	_screen.visible = true
+	_screen.shown = 1.0
+	_screen.needles = 1.0
+	add_child(_room("a"))
+	_pose("a", 1.0)
+	for m: Array in TURN_STILLS:
+		_show(m[1])
+		await _shot(out, m[0])
+	if out != "":
+		get_tree().quit()
+
+
+func _process(delta: float) -> void:
+	if _t < 0.0:
+		return
+	_show(_t)
+	_t += delta
+	if _t > FightTake.total():
+		get_tree().quit()
+
+
+func _show(t: float) -> void:
+	var now := FightTake.at(t)
+	_ring.show_it = now
+	_screen.show_it = now
+
+
+func _shot(out: String, file: String) -> void:
+	await _settle()
+	if out != "":
+		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, file])
+
+
+## `rest` with all twelve on one side: 12 ours, 0 theirs, -1 as it is.
+func _all(rest: Dictionary, ours: int) -> Dictionary:
+	if ours < 0:
+		return rest
+	var d := rest.duplicate(true)
+	for w: Dictionary in d["wedges"]:
+		w["us"] = ours == 12
+		w["plan"] = false
+		w["threat"] = 0.0
+		w["jam"] = 0
+	d["ours"] = ours
+	return d
+
+
+## Camera, ink, the ring's live face and the glass.
+func _stage() -> void:
 	_cam = Camera3D.new()
 	add_child(_cam)
 	var env := WorldEnvironment.new()
@@ -55,54 +145,24 @@ func _ready() -> void:
 	ink_mat.render_priority = 100
 	ink.material_override = ink_mat
 	add_child(ink)
-	for n: int in [-1, 0, 12]:
-		_faces[n] = await _draw_face(n)
-	_face = _faces[-1]
-	for key: String in STANDS:
-		var room := _room(key)
-		add_child(room)
-		for step: float in [0.0, 0.55, 1.0]:
-			_pose(key, step)
-			await _settle()
-			if out != "":
-				get_viewport().get_texture().get_image().save_png("%s/stand_%s_%d.png" % [out, key, int(step * 100.0)])
-		room.queue_free()
-		await get_tree().process_frame
-	for m: Array in MOMENTS:
-		_leaves = m[2]
-		_open = m[3]
-		_face = _faces[m[4]]
-		var room := _room("a")
-		add_child(room)
-		_pose("a", m[1])
-		await _settle()
-		if out != "":
-			get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, m[0]])
-		room.queue_free()
-		await get_tree().process_frame
-	if out != "":
-		get_tree().quit()
+	var port := SubViewport.new()
+	port.size = Vector2i(1000, 1000)
+	port.transparent_bg = true
+	port.msaa_2d = Viewport.MSAA_4X
+	port.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_ring = FightFace.new()
+	port.add_child(_ring)
+	add_child(port)
+	_face = port.get_texture()
+	var glass := CanvasLayer.new()
+	_screen = FightScreen.new()
+	glass.add_child(_screen)
+	add_child(glass)
 
 
 func _settle() -> void:
 	for i in range(3):
 		await RenderingServer.frame_post_draw
-
-
-func _draw_face(ours: int) -> ImageTexture:
-	var port := SubViewport.new()
-	port.size = Vector2i(1000, 1000)
-	port.transparent_bg = true
-	port.render_target_update_mode = SubViewport.UPDATE_ONCE
-	var ring := FightRingPlain.new()
-	ring.ours = ours
-	port.add_child(ring)
-	add_child(port)
-	await _settle()
-	var img := port.get_texture().get_image()
-	img.generate_mipmaps()
-	port.queue_free()
-	return ImageTexture.create_from_image(img)
 
 
 ## The camera a share `k` of the way from the window we come in by to its place at rest.
@@ -200,7 +260,7 @@ func _put_ring(key: String, kit: FightRoomKit, s: Dictionary, root: Node3D) -> v
 	kit.ring(put, 0.0, R * 0.98, -0.3, -0.02, PAINT_DARK)
 	for i in range(3):  # the needles are part of the frame: they stand, the wheel turns
 		var a := deg_to_rad(90.0 - 120.0 * i)
-		kit.box(put * Vector3(cos(a) * R * 1.13, sin(a) * R * 1.13, 0.12), Vector3(0.16, 0.42, 0.22), Color(0.9, 0.9, 0.86), put.basis * Basis(Vector3.BACK, a - PI / 2.0))
+		kit.box(put * Vector3(cos(a) * R * 1.13, sin(a) * R * 1.13, 0.0), Vector3(0.5, 0.2, 0.2), PAINT_DARK, put.basis * Basis(Vector3.BACK, a - PI / 2.0))
 	var at: Vector3 = s["at"]
 	if key == "a":
 		for x: float in [-1.0, 1.0]:  # hinges and bolts: it is a door
@@ -217,7 +277,7 @@ func _put_ring(key: String, kit: FightRoomKit, s: Dictionary, root: Node3D) -> v
 	# the face lies on it
 	var face := MeshInstance3D.new()
 	var quad := QuadMesh.new()
-	quad.size = Vector2.ONE * R * 2.0 * (500.0 / FightRingPlain.OUTER) * 0.98
+	quad.size = Vector2.ONE * R * 2.0 * 0.98
 	face.mesh = quad
 	face.transform = put * Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.03))
 	var mat := StandardMaterial3D.new()
