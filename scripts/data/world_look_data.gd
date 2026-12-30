@@ -42,8 +42,13 @@ const CONFIG_PATH := "res://content/config/world_look.tres"
 
 @export_group("Air and sky")
 @export var air: float = 0.7
-@export var air_color: Color = Color(0.13, 0.17, 0.3)
+@export var air_color: Color = Color(0.178, 0.22, 0.32)
 @export var street_sky: Color = Color(0.17, 0.2, 0.32)
+
+@export_group("Street")
+## What a sign without a colour of its own throws on the wall, and the paint of the cars (alpha 0: as the model is).
+@export var plain_sign: Color = Color(1.0, 0.72, 0.42)
+@export var car_paint: Color = Color(1, 1, 1, 0)
 
 
 ## What is wrong with these numbers, by name (empty when all is well).

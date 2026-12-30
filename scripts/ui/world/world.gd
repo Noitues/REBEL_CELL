@@ -108,7 +108,6 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 	_sky.shader = SKY
 	_sky.set_shader_parameter(&"plain", look.sky)
 	_sky.set_shader_parameter(&"street", numbers.street_sky)
-	_sky.set_shader_parameter(&"air", numbers.air_color)
 	_ink.name = "Ink"
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE

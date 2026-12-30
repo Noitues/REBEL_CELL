@@ -33,7 +33,7 @@ func _init(p_site: int, p_plan: WorldStreetPlan, art_seed: int, house: ShaderMat
 	_metre = metre
 	_middle = plan.point((plan.from_u + plan.to_u) * 0.5, 0.0)
 	CityMeshes.of_session().prepare_spot(_middle, look.run_long * 0.5 + look.run_rim)
-	fronts.begin(plan, art_seed, look.run_steps)
+	fronts.begin(plan, art_seed, look)
 	visible = false
 
 

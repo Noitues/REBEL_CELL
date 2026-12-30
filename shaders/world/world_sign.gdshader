@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
 // a sign board of the street rules; it comes on when the light reaches it.
+#include "res://shaders/lib/rc_common.gdshaderinc"
 #include "res://shaders/world/world_street.gdshaderinc"
 uniform sampler2D board : source_color, filter_linear_mipmap;
 uniform float emit = 1.0;
