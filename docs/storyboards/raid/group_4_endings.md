@@ -76,14 +76,16 @@ One read-only object, made when the raid is over; the city reads nothing else of
 | Field | Type | From |
 |---|---|---|
 | `pose` | centre (city metres), metres across, yaw, pitch | the stage's camera |
-| `marks` | list of {place name, city point (house's middle), kind: CROSS, LOOP or NONE} | `RaidBoardLot.middle()`; result `places` |
-| `places` | list of {name, taken, burned}: only the raid's targets | result `places`, filtered by `targets` |
+| `marks` | list of {id, name, city point (house's middle), kind: CROSS, LOOP or NONE, half: half width and half height on our last frame, px at 1280x720} | `RaidBoardLot.middle()`; result `places` |
+| `places` | list of {id, name, taken, burned}: only the raid's targets | result `places`, filtered by `targets` |
 | `holds` | bool | result |
 | `people` | list of {who, gone}: true = taken, false = stayed behind | result `people`; the ordinary raid's `who` is made one entry when it is lost |
 | `hq` | {before, cost, back, after} | result `hq` |
 | `lost_upgrade` | id or empty | result |
 | `works` | what was built and is kept, with its place | `built`, the plan's works |
 | `embers` | city points that still burn: the site when all was burned | the house's `fire` |
+
+**`id` is missing today:** the raid's data knows its places by name only (`targets`, `sites`, result `places`). The city view knows them by id only, so whoever starts the raid must put the id into `targets`.
 
 `taken` is true for burned places too: ask `burned` first. Who is *freed* the raid does not know; that comes from the campaign.
 
