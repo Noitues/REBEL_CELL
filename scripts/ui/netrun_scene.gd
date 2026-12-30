@@ -6011,6 +6011,8 @@ func _end_place(edge: StringName) -> EndPlace:
 	if not street_view is WorldRouteView:
 		return EndStreet.new(street_view, node)
 	var view := street_view as WorldRouteView
+	if not view.data.rooms().has(node):
+		return null  # it ends before its first room
 	var lift := EndWorld.fight_lifts(view)
 	view.stand_behind(view.modulate.r)
 	if edge != RunEndStage.TAKEN:  # the route calls every room we went into walked: this one is not ours, and its door is shut

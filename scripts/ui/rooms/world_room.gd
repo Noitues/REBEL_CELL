@@ -142,6 +142,8 @@ func _furnish() -> void:
 	_mat.set_shader_parameter(&"glow_rest", float(rest["light_rest"]))
 	_mat.set_shader_parameter(&"lamp_gain", 0.0)
 	_mat.set_shader_parameter(&"mark_k", 0.0)
+	if rest.has("ours_at"):
+		_mat.set_shader_parameter(&"mark_b_at", Vector2(rest["ours_at"][0], rest["ours_at"][1]))
 	if rest.has("opening"):
 		_open_wall(rest["opening"])
 	if rest.has("word"):

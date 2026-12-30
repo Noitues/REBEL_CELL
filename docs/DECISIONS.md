@@ -10787,6 +10787,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 
 
 
+
 ## 2026-12-30 - Slow-burn raid: the HQ falls, late units, LOST on the order, the board is left (group "raidend")
 - `RaidEndLookData` has new times for these four (`hq_rings`, `hq_digit`, `late_*`, `fell_*`, `leave_*`); `hq_over` is 3.4 s. Checked in its `validate()`. No rule changed: who comes late, what fell and what is lost is the raid's own data.
 - `RaidOverRecord` (`scripts/ui/raid_board/raid_over_record.gd`) is all the city gets to know of a raid; `RaidBoardView.leave_board()` makes it and `left` hands it over.
@@ -10797,6 +10798,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 
 ### Open questions for the designer
 - What does `burned` of a place in a raid's result mean when evidence was found there (`raid_found`: 53 % found, `burned` true)? Until that is said, cross or loop goes by whether anything was found.
+
 
 
 
@@ -10814,6 +10816,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 
 - The stickers of `ConfirmDialog` wear no lime outline any more; the corner peels (designer, 2026-12-11).
 
+
 ## 2026-12-30 - The fight's ring is the lock on the room's door (storyboard group "fight")
 - `RoomLock`, `LockKit`, `LockTake`, `LockGlass` (`scripts/ui/fight_room/`): collar, lamp, two leaves that part with half of the ring each, a store behind them. View only, no rule in it; it is not joined to the game before the
   four-wedge screen is. Interface and numbers: `docs/storyboards/transitions/fight_room_built.md`. Tests: `tests/unit/test_room_lock.gd`.
@@ -10824,6 +10827,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The stickers of `ConfirmDialog` wear no lime outline any more; the corner peels (designer, 2026-12-11).
 
 - The test that every tooltip is marked for translation is gone (`test_anim_r5_combat.gd`). The list of words is still exported until the one clean-up, because another test compares it.
+
 
 ## 2026-12-30 - The rooms at rest are places of their own (storyboard group "rooms")
 - Asked by the orchestrator: a netrun must not get duller by moving into the World. The shop's hall opens on the old page's back alley (`MainframeFacade` itself, live: sign, rain, takeover), its parts where the page had them, never by day.
@@ -10860,3 +10864,20 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - ROAD SPIKES lie until each hold is over. ACCELERANT hangs a bead under the flame for each step it still burns double.
 - `corp_paper.gdshader` has `dim`: the order steps back with the other panels. The pencil has one ring at a time on the raid board: the last one goes at once.
 - Powers: the light of whoever does it answers first (0.12 s, their row in the list with it), then the piece moves. The FIXER's spanner turns, a fresh sticker slaps, the badge flies back to the light and the other badges go. The GUNNER's light answers when the frame says who moved the roadblock, not with the lift.
+
+
+## 2026-12-30 - Runs are played in the World (storyboard group "rooms")
+- `StreetRouteConfigData.world.on` is true. A run whose street cannot hold it (`WorldRouteData.error`) keeps the old street (`NetrunScene._route_of`), so `StreetRouteView` stays until no run needs it.
+- The suites about the old street ask for it (`RunWorld.refused`); the player's rules (a press only ends the way in, a number key on the way out picks at once, pause holds the camera) are tested on the World too (`test_world_run_flow.gd`).
+- **Not on the World yet:** the Bloom's look of a Solace run (`WorldRouteView.set_bloom`); the state and its words are there.
+- **Mended (World):** the street's rules measure their sign texts on a thread with fonts of its own; with the shared ones the game could crash while a page was drawn (`world_street_builder.gd`).
+
+## 2026-12-30 - THE BLOOM grows on the World's street (storyboard group "rooms")
+- Asked by the orchestrator: vines and glow on the windows of the rooms its front has passed, in the World's own materials, nothing laid over the picture.
+- `WorldBloom` reads the front and the band of the rules (`BloomState`, look only) and tells the street's materials (`world_bloom.gdshaderinc`: fronts, shutters,
+  pavement). The front stands between the run's steps as the rules count them; when it has moved it creeps on (`street_route.tres`, `world.bloom`), with motion
+  reduced it is there at once. Rooms one can choose stay readable at CAUGHT; a walked room keeps lime in its middle until it is full.
+- **The shutters** come down one after another when the street comes into sight (`shutter_s`, `shutter_each`).
+- **Overview:** pitch 4 in place of 0.5: under 4 degrees the World does not let the near side bow out of the way (the finale looks up from there).
+- **Mended (World):** the sign thread's fonts are loaded for themselves; a `duplicate` shares the glyphs' picture (the number chips read N, O, C).
+- `test_run_end_stage`: a won run is seen in the World's street now (`EndWorld`); the test waits until that street stands.
