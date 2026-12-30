@@ -62,7 +62,7 @@ func _build(bay: AABB, p_kind: String, elite: bool, corp_id: String) -> void:
 	_mat.set_shader_parameter(&"lamp_k", 1.0)
 	_mat.set_shader_parameter(&"lamp_at", _wall + Vector3(0, h * float(look["lamp_up"]), 0))
 	_mat.set_shader_parameter(&"lamp_rest", float(look["lamp_rest"]))
-	_mat.set_shader_parameter(&"lamp_gain", float(look["lamp_gain"]))
+	_mat.set_shader_parameter(&"lamp_gain", float((look["lamp_gain_of"] as Dictionary).get(kind, look["lamp_gain"])))
 	_mat.set_shader_parameter(&"lamp_tint", RoomMaterial.color_of(kind, elite))
 	_room = {"front": front, "back": back}
 	hall = MeshInstance3D.new()
