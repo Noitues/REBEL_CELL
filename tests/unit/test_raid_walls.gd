@@ -119,6 +119,44 @@ func test_the_wall_breaks_as_the_truck_meets_it_and_the_truck_drives_on() -> voi
 	assert_gt(at.distance_to(view.model.middle(37)[0]), h * 0.3)
 
 
+func test_nobody_shares_a_trucks_ground_and_it_never_stands_still_behind_the_wall() -> void:
+	for raid: Array in [["wall", 5], ["gatebreak", 3], ["wipeout", 5]]:
+		var view := _view(raid[0], raid[1])
+		view.event.force = RaidBoardEvent.Length.FIRST
+		var rams := _part(view, RaidBoardRams) as RaidBoardRams
+		view.show_frame(int(raid[1]) + 1)
+		var least := INF
+		var last := {}
+		var fastest := 0.0
+		var stood := 0
+		for i in 130:
+			simulate(view, 1, 0.02)
+			if rams._ram == INF or view.stage.near() < 0.99:
+				last.clear()
+				continue
+			var h := view.look.body_high * view.stage.bulk
+			var us: Array = rams._break["us"]
+			var spots := view.marks.spots()
+			for id: int in spots:
+				if us.has(id):
+					continue
+				for truck: int in us:
+					least = minf(least, (spots[id] as Vector2).distance_to(spots[truck]) / h)
+				if last.has(id) and rams._aside.has(id):  # the others walk their step far from here
+					fastest = maxf(fastest, (spots[id] as Vector2).distance_to(last[id]) / h)
+			if rams._ram > rams.crash() + 0.1 and last.has(us[0]) and (spots[us[0]] as Vector2).distance_to(last[us[0]]) < 0.1:
+				stood += 1
+			last = spots.duplicate()
+		assert_gt(least, 0.9, "%s: nobody in a truck" % raid[0])
+		assert_lt(fastest, 0.6, "%s: nobody leaps, a step's own pace at most" % raid[0])
+		assert_eq(stood, 0, "%s: it rolls on" % raid[0])
+		for i in 100:
+			if view.stage.near() > 0.0:
+				simulate(view, 1, 0.02)
+		assert_eq(view.stage.near(), 0.0)
+		assert_eq(view.stage.props.walls.headlights.size(), 0, "%s: its lamps go with the picture" % raid[0])
+
+
 func test_a_ram_backs_up_aims_and_charges() -> void:
 	var times := Vector3(0.6, 0.2, 0.35)
 	var at := func(t: float) -> float: return RaidBoardRams.along_at(t, times, -20.0, -10.0, 60.0, 15.0, 0.67, 0.08)
@@ -160,7 +198,7 @@ func test_a_second_roadblock_in_a_turn_breaks_on_the_map_and_holds_nobody_up() -
 		simulate(view, 1, 0.02)
 		assert_false(view.at_event())
 		took += 0.02
-	assert_almost_eq(took, 0.7 + view.look.number(&"HOLD_FREE_WAITS"), 0.05)  # one is set free here: its bead pops first
+	assert_almost_eq(took, 0.7, 0.05)  # whoever is set free does not keep the trucks waiting
 
 
 func test_the_panel_key_stops_the_blow_and_loses_nothing() -> void:
@@ -189,6 +227,39 @@ func test_a_gate_ends_open_or_shut_however_it_is_seen() -> void:
 		for e: int in gates:
 			assert_eq(gates[e]["open"], q[3], "%s %d street %d" % [q[0], q[1], e])
 			assert_false(gates[e]["torn"])
+
+
+## A press on a gate in the planning: it is told to the raid, the gate opens and the red line goes through it. The recording's line stays where it
+## is, so the line of its second frame is put through the gate here (a mock, no rule says so).
+func test_a_gate_pressed_in_the_planning_opens_and_the_line_answers() -> void:
+	const THROUGH: Array[int] = [112, 91, 92, 93, 79, 81, 82, 83, 76, 57, 59, 58]
+	for reduced: bool in [false, true]:
+		Settings.reduce_motion = reduced
+		var view := _view("works", 0)
+		var e := 110
+		var next: Dictionary = view.model.frames[1].duplicate()
+		next["routes"] = [THROUGH.map(func(n: int) -> float: return n)]
+		view.model.frames[1] = next
+		watch_signals(view)
+		assert_true(view.press(view.stage.pixel(view.model.middle(e)[0])))
+		assert_signal_emitted_with_parameters(view, "played", [{"do": "gate", "street": e}])
+		view.show_frame(1)
+		simulate(view, 60, 0.02)
+		assert_signal_emitted(view, "played_out")
+		assert_eq(view.stage.works.gate(e)["open"], 1.0, "it is open")
+		assert_eq(view.marks.frame()["routes"][0], next["routes"][0], "and the line is the new one")
+		assert_false(view.at_event())
+	Settings.reduce_motion = false
+
+
+func test_a_gate_is_lower_than_the_houses_from_close() -> void:
+	var view := _view("gatebreak", 3)
+	var frame: Node3D = view.stage.works._gates[147]["frame"]
+	assert_almost_eq(frame.basis.y.length() / frame.basis.x.length(), 1.0, 0.01, "whole on the map")
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.show_frame(4)
+	simulate(view, 60, 0.02)
+	assert_almost_eq(frame.basis.y.length() / frame.basis.x.length(), RaidBoardWorks.LOW, 0.03)
 
 
 func test_the_second_gate_of_a_pair_follows_the_first_and_they_knock() -> void:

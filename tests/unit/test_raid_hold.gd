@@ -121,7 +121,7 @@ func _until_it_leaves(key: StringName) -> float:
 
 
 func test_each_trap_takes_as_long_as_its_board_says() -> void:
-	var boards := {&"FOAM": 3.2, &"FOAM_LATER": 2.3, &"FIRE_ALONE": 2.6, &"FIRE_ALONE_LATER": 2.0, &"JAM": 3.0, &"JAM_LATER": 2.2, &"JAM_ALONE": 2.4}
+	var boards := {&"FOAM": 2.9, &"FOAM_LATER": 2.3, &"FIRE_ALONE": 2.6, &"FIRE_ALONE_LATER": 2.0, &"JAM": 3.0, &"JAM_LATER": 2.2, &"JAM_ALONE": 2.4}
 	for key: StringName in boards:
 		assert_almost_eq(_until_it_leaves(key), boards[key], 0.01, key)
 
@@ -191,3 +191,82 @@ func test_on_the_map_nobody_has_beads_before_the_foam_is_there() -> void:
 	assert_gt(view.marks.caught.size(), 1)
 	for id in view.marks.caught:
 		assert_lte(view.marks.since(_unit(view, id)), 0.0, "unit %d: it is on its way" % id)
+
+
+func test_the_crossing_mirrors_the_light_of_its_jam_and_no_longer() -> void:
+	var view := _open("drop", 1)
+	var road := view.stage._mats["road"] as ShaderMaterial
+	view.stage.wet_crossing(0, true, view.look.enemy)
+	assert_eq((road.get_shader_parameter(&"crossing") as Vector4).w, 1.0)
+	assert_eq(road.get_shader_parameter(&"signal_tone"), view.look.enemy)
+	view.stage.wet_crossing(-1)
+	assert_eq((road.get_shader_parameter(&"crossing") as Vector4).w, 0.0)
+
+
+func _play_on(view: RaidBoardView, seconds: float) -> void:
+	for i in ceili(seconds / 0.05):
+		view._process(0.05)
+		view.marks._process(0.05)
+
+
+func test_the_camera_stays_while_the_second_half_of_a_combo_is_in_reach() -> void:
+	var view := _open("turn", 10)
+	view.event.off = false
+	view.show_frame(11)
+	_play_on(view, 6.0)
+	assert_true(view.at_event(), "FIRE lies in the foam: it stays")
+	assert_eq(view._stay, INF)
+	assert_eq(view._set_up().size(), 1)
+	for n: int in [70, 81]:
+		assert_true(view.stage.room().has_point(view.stage.pixel(view.model.corners[n])), "corner %d is in the picture" % n)
+	view.show_frame(12)
+	_play_on(view, 5.0)
+	assert_true(view.at_event(), "a step plays from there")
+	view._gui_input(_click(MOUSE_BUTTON_LEFT, Vector2(200, 400)))
+	assert_false(view.at_event(), "a press on empty ground leaves")
+
+
+func _click(button: MouseButton, p: Vector2) -> InputEventMouseButton:
+	var click := InputEventMouseButton.new()
+	click.button_index = button
+	click.pressed = true
+	click.position = p
+	return click
+
+
+## The view of raid "turn" where FOAM has gone off, all is played, and FIRE lies in it.
+func _at_the_foam() -> RaidBoardView:
+	var view := _open("turn", 10)
+	view.event.off = false
+	view.show_frame(11)
+	_play_on(view, 6.0)
+	return view
+
+
+func test_the_second_trap_is_pressed_where_it_lies_in_the_close_picture() -> void:
+	var view := _at_the_foam()
+	watch_signals(view)
+	view._gui_input(_click(MOUSE_BUTTON_LEFT, view.stage.pixel(view.model.corners[70])))
+	assert_signal_emitted_with_parameters(view, "played", [{"do": "spring", "trap": 70}])
+	assert_true(view.at_event(), "the camera is still there for what comes")
+	view.show_frame(12)
+	view.show_frame(13)
+	_play_on(view, 0.5)
+	assert_true(view.at_event(), "FLASHOVER plays without the map between")
+
+
+func test_the_wheel_leaves_a_combo_that_waits() -> void:
+	var view := _at_the_foam()
+	view._gui_input(_click(MOUSE_BUTTON_WHEEL_DOWN, Vector2(640, 360)))
+	assert_false(view.at_event())
+	_play_on(view, 3.0)
+	assert_lt(view.stage.near(), 0.5, "on the map, and it does not come back down")
+
+
+func test_the_camera_leaves_when_nothing_is_in_reach() -> void:
+	var view := _open("drop", 1)
+	view.event.off = false
+	view.show_frame(2)
+	assert_eq(view._set_up().size(), 0)
+	_play_on(view, 8.0)
+	assert_false(view.at_event())

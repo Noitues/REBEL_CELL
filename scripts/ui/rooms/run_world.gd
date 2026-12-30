@@ -66,7 +66,22 @@ static func _open(world: World, size: Vector2) -> void:
 	var look: Dictionary = StreetRouteConfigData.shipped().world
 	var d := _districts()
 	world.open(String(look["city"]), load(String(look["map"])), d["from"], d["to"], size)
+	world.set_places(_model())
+
+
+## The places of the city, all of them.
+static func _model() -> CityViewModel:
 	var model := CityViewModel.new()
-	for s: Dictionary in d["sites"]:
+	for s: Dictionary in _districts()["sites"]:
 		model.sites[int(s["id"])] = {"name": s["name"], "kind": s["kind"], "at": Vector2(s["x"], s["y"])}
-	world.set_places(model)
+	return model
+
+
+## The run is over: the camera goes up out of the street to the city view's own stand.
+static func up() -> CameraRun:
+	var world := World.of_session()
+	var now := world.shown()
+	world.stand(world.rest(_model()))
+	var over := world.shown()
+	world.show_from(now)
+	return world.ascend(over)

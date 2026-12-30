@@ -26,6 +26,7 @@ uniform vec4 stands[12]; // units (world x, z, reach): each in a pocket of low f
 varying float seed;
 varying float young; // 1 as the fire comes, 0 a blink later
 varying float strong; // 1 as it takes hold, 0 at rest
+varying float heart; // 1: right where that went up, for a blink: white
 varying float hot; // 1: in the flash of a flashover
 varying float dusk; // 1: behind a unit, its loop and its name
 
@@ -36,8 +37,9 @@ void vertex() {
 	bool in_boom = far < boom.z && !of_car;
 	float past = front - (in_boom ? min(INSTANCE_CUSTOM.x, blow) : INSTANCE_CUSTOM.x), since = front - blow; // all of it at once
 	hot = in_boom && since > 0.0 ? 1.0 - smoothstep(0.13, 0.28, since) : 0.0;
+	heart = in_boom && since > 0.0 && since < 0.1 && far < boom.z * 0.17 ? 1.0 : 0.0;
 	float map = smoothstep(0.55, 0.8, bulk);
-	young = 1.0 - smoothstep(0.04, 0.1, past);
+	young = 1.0 - (of_car && INSTANCE_CUSTOM.x <= 0.0 ? smoothstep(0.1, 0.18, past) : smoothstep(0.04, 0.1, past));
 	strong = 1.0 - smoothstep(0.2, flare.x, past);
 	float up = past <= 0.0 ? 0.0 : 1.0 - exp(-13.0 * past) * cos(11.0 * past); // it shoots up, too high, and stands
 	vec3 foot = MODEL_MATRIX[3].xyz;
@@ -49,7 +51,7 @@ void vertex() {
 	if (mass > 1.0 - near_size.z) there *= vec2(1.0, near_size.y) * mix(1.0, 1.25, vary); // a few tall tongues out of the low bed
 	vec2 size = mix(there * down, from_above, map) * up;
 	if (of_car) {
-		size = own * pow(bulk, 0.9) * up * (INSTANCE_CUSTOM.z < 1.0 || car.z < 0.5 ? mix(1.45, 2.5, car.z) * mix(1.0, mix(car_flare.x, 1.0, smoothstep(0.2, 0.2 + car_flare.y, past)), 1.0 - map) : 1.15);
+		size = own * pow(bulk, 0.9) * up * (INSTANCE_CUSTOM.x <= 0.0 ? 1.0 + (car_flare.x - 1.0) * (1.0 - smoothstep(0.16, 0.4, past)) : 1.0) * (INSTANCE_CUSTOM.z < 1.0 || car.z < 0.5 ? mix(1.45, 2.5, car.z) * mix(1.0, mix(car_flare.x, 1.0, smoothstep(0.2, 0.2 + car_flare.y, past)), 1.0 - map) : 1.15);
 		if (car.z > 0.0) foot = vec3(car.x, 0.0, car.y) + (foot - vec3(car.x, 0.0, car.y)) * bulk;
 	}
 	size *= 1.0 - out_share;
@@ -73,7 +75,7 @@ void vertex() {
 	for (int i = 0; i < 12; i++) {
 		if (stands[i].z <= 0.0) continue;
 		vec2 o = (seen.xy - (VIEW_MATRIX * vec4(stands[i].x, 0.0, stands[i].y, 1.0)).xy) / stands[i].z;
-		dusk = max(dusk, 1.0 - smoothstep(0.75, 1.25, length((o - vec2(0.0, 3.3)) / vec2(2.6, 3.4))));
+		dusk = max(dusk, 1.0 - smoothstep(0.75, 1.25, length((o - vec2(0.0, 2.7)) / vec2(1.9, 2.8))));
 	}
 	dusk *= (1.0 - hot) * (of_car ? 0.0 : dusks * (1.0 - map)) * smoothstep(0.12, 0.45, past);
 	POSITION = PROJECTION_MATRIX * (seen + vec4(0.0, 0.0, INSTANCE_CUSTOM.z + over * (1.0 - map), 0.0));
@@ -109,7 +111,7 @@ void fragment() {
 	if (body > px * 0.8 + 0.1) col = outer * mix(1.15, 0.72, dusk);
 	if (body > 0.24 + cool) col = middle * mix(1.18, 0.7, dusk);
 	if (body > 0.41 + 0.14 * seed + cool) col = core * mix(1.25, 0.8, dusk);
-	if (hot > 0.35 && a > 0.0) col = body > 0.34 ? vec3(1.75, 1.6, 1.2) : (body > 0.14 ? core * 1.25 : middle); // near white, then as ever
+	if (hot > 0.35 && a > 0.0) col = body > (heart > 0.5 ? 0.24 : 0.52) ? mix(vec3(1.05, 0.93, 0.52), vec3(1.6, 1.5, 1.15), heart) : (body > 0.3 ? core : (body > 0.12 ? middle : (body > px * 0.8 ? outer : edge))); // white only at its heart; round it pale yellow, yellow, orange
 	else if (young > 0.5 && a > 0.0) col = body > 0.3 ? vec3(1.15, 1.02, 0.62) : (body > 0.12 ? core : middle); // the front itself: a blink of pale yellow
 	vec2 e = vec2(p.x * 9.0, p.y * 9.0 - t * 2.6);
 	vec2 ec = floor(e);

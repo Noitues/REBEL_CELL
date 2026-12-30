@@ -30,6 +30,8 @@ var _rammed: Dictionary = {}  # street -> the way it is shoved
 var _t := 0.0
 ## Seconds from a frame to the crash in it (RaidBoardRams says so).
 var ram_after := 0.0
+## The lamps of the truck that rams one: world x, z and the way they shine, each (RaidBoardRams says so).
+var headlights := PackedVector4Array()
 var _still := -1  # the street whose roadblock is not shoved: the truck backs up for its last blow
 var _wrecks: Dictionary = {}  # street -> the wreck behind its roadblock
 var _shoved: Array[Dictionary] = []  # wrecks of broken ones: {node, way, from, t}
@@ -52,6 +54,7 @@ func open(p_model: RaidBoardModel) -> void:
 		d.clear()
 	_shoved.clear()
 	_still = -1
+	headlights.clear()
 	_lamp = null
 	_lamp_t = INF
 

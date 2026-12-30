@@ -22,6 +22,8 @@ const HANGS := Vector3(0.18, 1.15, 0.12)
 const FALLS := 0.22
 const CARRIED := 0.12
 const SHRINK := 0.5
+## From close a gate is so much of its height, still as wide as its street: lower than the houses.
+const LOW := 0.7
 const STONES := 6
 const STONE_STEP := 17.0
 const ARROWS := 1.6
@@ -36,7 +38,7 @@ var bulk := 1.0:
 				_lay(q, clampf(float(q["falls"]) / FALLS, 0.0, 1.0))
 		for c in get_children():
 			if c.has_meta("high"):  # on the map they lean to the camera, before the city; from close they stand on the road
-				(c as Node3D).basis = props.over_street(int(c.get_meta("street"))).scaled(Vector3.ONE * float(c.get_meta("high")) * look.metre * bulk)
+				(c as Node3D).basis = props.over_street(int(c.get_meta("street"))) * Basis.from_scale(_size(c, float(c.get_meta("high"))))
 				(c as Node3D).position = props.at_street(int(c.get_meta("street")))
 var props: RaidBoardProps
 var _model: RaidBoardModel
@@ -203,7 +205,7 @@ func _lay(q: Dictionary, share: float) -> void:
 	var side := ahead.cross(Vector3.UP)
 	var stands := Basis(side, Vector3.UP, side.cross(Vector3.UP)) * Basis(Vector3.BACK, 0.14)
 	var fallen := share * share
-	piece.basis = (Basis(Vector3.UP, 0.25 * fallen) * Basis(side, -PI * 0.5 * fallen) * stands).scaled(Vector3.ONE * high)
+	piece.basis = (Basis(Vector3.UP, 0.25 * fallen) * Basis(side, -PI * 0.5 * fallen) * stands) * Basis.from_scale(Vector3(1.0, _lowered(), 1.0) * high)
 	piece.position = props.world(q["at"]) + Vector3.UP * high * lerpf(CARRIED, 0.06, fallen)
 
 
@@ -220,11 +222,20 @@ func _whole(q: Dictionary) -> void:
 func _put(mesh: Mesh, e: int, high: float) -> MeshInstance3D:
 	var node := _node(mesh, high)
 	node.set_meta("street", e)
-	node.basis = props.over_street(e).scaled(Vector3.ONE * high * look.metre * bulk)
 	node.set_meta("high", high)
+	node.basis = props.over_street(e) * Basis.from_scale(_size(node, high))
 	node.position = props.at_street(e)
 	add_child(node)
 	return node
+
+
+## How large a work that is `high` metres high stands: a gate is lower from close than on the map.
+func _size(node: Node3D, high: float) -> Vector3:
+	return Vector3(1.0, _lowered() if node.has_meta("gate") else 1.0, 1.0) * high * look.metre * bulk
+
+
+func _lowered() -> float:
+	return remap(bulk, 1.0, lerpf(1.0, look.low_bulk, SHRINK), 1.0, LOW)
 
 
 func _node(mesh: Mesh, high: float) -> MeshInstance3D:
@@ -242,6 +253,7 @@ func _node(mesh: Mesh, high: float) -> MeshInstance3D:
 ## Two leaves of steel between two posts; the leaves wear a lit bar.
 func _gate(e: int) -> void:
 	var frame := _put(RaidBoardDebris.mesh_of(FRAME), e, look.gate_high)
+	frame.set_meta("gate", true)
 	var leaves: Array[Node3D] = []
 	for i in 2:
 		var n := _node(RaidBoardDebris.mesh_of(LEAF), look.gate_high)

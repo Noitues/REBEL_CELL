@@ -66,10 +66,6 @@ const TICKER_WORDS := ["PIRATE RADIO 88.1", "HALCYON RAISES FARES AGAIN"] # TR
 const CONFIRM_WORDS := ["keep going [B]"] # TR
 ## The verbs, their chips' labels and the page titles (keys, translated where they are shown).
 const PAGE_WORDS := ["BREACH", "SIMULATE", "OVERTHROW", "Continue", "Tutorial", "New campaign", "CAMPAIGN SLOTS", "CODEX", "STATS"] # TR
-## Overlay alpha of the loading dim.
-const LOADING_DIM_ALPHA := 0.85
-## Z index of the loading overlay.
-const LOADING_Z := 100
 ## Least width of a plain menu button (px).
 const BUTTON_MIN_W := 240
 ## The menu goes so fast (seconds) when the camera leaves the title.
@@ -1091,36 +1087,25 @@ func new_in_slot(slot: String) -> void:
 		return
 	RunManager.save_slot = slot
 	RunManager.reset()
-	# D-UX5: building the HQ takes about a second; say so at once, and let the overlay draw before the scene loads.
-	show_loading()
-	await get_tree().process_frame
-	await get_tree().process_frame
+	_to_hq(null)
+
+
+## The HQ scene, without a word of loading: the page goes, `verb` (null: none) is used up, and what is left stands still until the HQ has drawn itself.
+func _to_hq(verb: VerbSticker) -> void:
+	panel_name = "flight"
+	var used := StickerUsed.play(self, verb) if verb != null else null
+	ticker.visible = false
+	sub_foot.visible = false
+	var left := _leave(_panel)
+	if used != null:
+		await used.tree_exited
+	elif left.motion_running():
+		await _panel.hidden
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+	if HeldPicture.hold(self) == null:
+		Fx.hold_saved(false)
 	RunManager.change_scene(RunManager.HQ_SCENE)
-
-
-## D-UX5: a full-page dim with LOADING in the middle; it takes the clicks, so a second press does nothing.
-## Returns the overlay (one at a time).
-func show_loading() -> Control:
-	var old := get_node_or_null("LoadingOverlay")
-	if old != null:
-		return old as Control
-	var dim := ColorRect.new()
-	dim.name = "LoadingOverlay"
-	dim.color = Color(Palette.SCRIM, LOADING_DIM_ALPHA)
-	dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dim.z_index = LOADING_Z
-	var l := Label.new()
-	l.text = tr("LOADING...")
-	l.add_theme_font_override("font", HudSkin.mono())
-	l.add_theme_font_size_override("font_size", Chrome.px(MORE_STEP))
-	l.add_theme_color_override("font_color", Palette.TEXT_HI)
-	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	dim.add_child(l)
-	add_child(dim)
-	return dim
 
 
 ## OVERTHROW: a new campaign in the first empty slot (the slots page when all three hold one).
@@ -1168,15 +1153,12 @@ func choose_campaign(slot: String) -> void:
 
 
 ## The page that is left: out of the way at once, nothing on it can be pressed any more.
-func _leave(p: Control) -> void:
+func _leave(p: Control) -> LeavingPage:
 	scrim.hide()  # its shadows go with it
-	p.propagate_call(&"set_mouse_filter", [Control.MOUSE_FILTER_IGNORE])
 	var held := get_viewport().gui_get_focus_owner()
 	if held != null:
 		held.release_focus()
-	var t := p.create_tween()
-	t.tween_property(p, ^"modulate:a", 0.0, LEAVE_SECONDS)
-	t.tween_callback(p.hide)
+	return LeavingPage.start(p, LEAVE_SECONDS)
 
 
 func _open_choices() -> void:
@@ -1191,17 +1173,16 @@ func _open_choices() -> void:
 	var page := _page("NEW CAMPAIGN", choices, "NewPage")
 	choices.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_set_panel(page, "new")
+	RunManager.warm(RunManager.HQ_SCENE)
 
 
 ## The campaign of `plan` (CampaignPage.plan) begins, in the slot that was chosen.
 func start_campaign(plan: Dictionary) -> void:
-	if get_node_or_null("LoadingOverlay") != null:
+	if panel_name != "new":
 		return
+	Fx.hold_saved(true)  # not into the picture that is held
 	RunManager.new_campaign(plan["seed"], plan["corporation"], plan["ice"], plan["home"], plan["runner"])
-	show_loading()
-	await get_tree().process_frame
-	await get_tree().process_frame
-	RunManager.change_scene(RunManager.HQ_SCENE)
+	_to_hq((_panel.find_child("CampaignPage", true, false) as CampaignPage).start)
 
 
 func load_slot(slot: String) -> void:
@@ -1214,7 +1195,7 @@ func load_slot(slot: String) -> void:
 		if RunManager.has_active_run():
 			RunManager.go_to_netrun()
 		else:
-			RunManager.change_scene(RunManager.HQ_SCENE)
+			_to_hq(verbs[0] if panel_name == "main" else null)
 	else:
 		show_slots()
 
