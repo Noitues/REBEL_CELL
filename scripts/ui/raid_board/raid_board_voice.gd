@@ -56,7 +56,7 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 			if int(u["back"]) > 0 and int(RaidBoardRams.unit_of(before, int(u["id"])).get("back", 1)) == 0 and not u["out"]:
 				_touch[int(u["id"])] = true
 	for q in RaidBoardHits.between(before, now):
-		if q["kind"] != ORDERS or (q["us"] as Array).is_empty():
+		if q["kind"] != ORDERS or q.has("ran_in") or (q["us"] as Array).is_empty():
 			continue
 		_t = 0.0
 		var line := in_turn(view.model, now, int(q["corner"]), q["us"])
@@ -136,22 +136,27 @@ func places(spots: Dictionary, now: Dictionary) -> void:
 		var way := PencilShapes.trim(ahead, 0.0, _n(&"PACK_NOSE"))
 		way.reverse()
 		way.append_array(m.path([n, int(first["came"])]).slice(1))
-		var gap := view.look.body_high * view.stage.bulk * _n(&"PACK_GAP")
-		var gone := 0.0
-		var i := 0
-		while i < pack.size():
-			var alone: bool = _is_wide(now, pack[i]) or i + 1 >= pack.size() or _is_wide(now, pack[i + 1])
-			var row := pack.slice(i, i + (1 if alone else 2))
-			gone += gap * 0.25 if _is_wide(now, pack[i]) else 0.0
-			var at := RaidBoardMarks.along(way, gone)
-			var aside := (RaidBoardMarks.along(way, gone + 1.0) - RaidBoardMarks.along(way, maxf(0.0, gone - 1.0))).normalized().orthogonal()
-			for k in row.size():
-				spots[row[k]] = at + aside * gap * (0.0 if alone else k - 0.5)
-			gone += gap * (1.25 if _is_wide(now, pack[i]) else 1.0)
-			i += row.size()
+		rows(view, pack, way, now, spots)
 
 
-func _is_wide(now: Dictionary, id: int) -> bool:
+## Puts the units `pack` of frame `now` on `way` (city), the first at its beginning, two abreast; one as wide as a commander has a row to itself.
+static func rows(on: RaidBoardView, pack: Array, way: PackedVector2Array, now: Dictionary, spots: Dictionary) -> void:
+	var gap := on.look.body_high * on.stage.bulk * on.look.number(&"PACK_GAP")
+	var gone := 0.0
+	var i := 0
+	while i < pack.size():
+		var alone: bool = _is_wide(now, pack[i]) or i + 1 >= pack.size() or _is_wide(now, pack[i + 1])
+		var row := pack.slice(i, i + (1 if alone else 2))
+		gone += gap * 0.25 if _is_wide(now, pack[i]) else 0.0
+		var at := RaidBoardMarks.along(way, gone)
+		var aside := (RaidBoardMarks.along(way, gone + 1.0) - RaidBoardMarks.along(way, maxf(0.0, gone - 1.0))).normalized().orthogonal()
+		for k in row.size():
+			spots[row[k]] = at + aside * gap * (0.0 if alone else k - 0.5)
+		gone += gap * (1.25 if _is_wide(now, pack[i]) else 1.0)
+		i += row.size()
+
+
+static func _is_wide(now: Dictionary, id: int) -> bool:
 	return RaidBoardRams.unit_of(now, id)["kind"] in ["COMMANDER", TRUCK]
 
 

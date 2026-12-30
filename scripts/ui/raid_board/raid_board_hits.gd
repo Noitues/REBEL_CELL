@@ -6,6 +6,8 @@ extends Control
 
 ## What has a light of its own.
 const LIT := ["FOAM", "FIRE", "JAM", "ORDERS", "DARK"]
+## The combo whose trap strikes on a step and is not used up.
+const BACK := "BOOMERANG"
 ## Light on the street, as steep as the camera sees it.
 const FLAT := 0.8
 ## Knocks of the camera in one hit.
@@ -62,6 +64,8 @@ static func between(before: Dictionary, now: Dictionary) -> Array[Dictionary]:
 		var gone: bool = not cools.has(n) and now["did"] == "trap_sprung"
 		if gone or (int(t["cool"]) == 0 and int(cools.get(n, 0)) > 0):
 			out.append({"kind": t["kind"], "corner": n, "street": -1, "us": _caught(before, now, t["kind"])})
+		elif (now["combos"] as Array).any(func(c: Dictionary) -> bool: return c["word"] == BACK and int(c["corner"]) == n):  # they ran into it, and it stays
+			out.append({"kind": t["kind"], "corner": n, "street": -1, "us": _caught(before, now, t["kind"]), "ran_in": true})
 	var box := RaidBoardMarks.fresh_box(before, now)
 	if box >= 0:
 		out.append({"kind": "BOX", "corner": -1, "street": box, "us": []})
@@ -96,10 +100,10 @@ func strike(p_model: RaidBoardModel, before: Dictionary, now: Dictionary, walk: 
 	for q in between(before, now):
 		var box: bool = q["kind"] == "BOX"
 		var at: Vector2 = model.corners[int(q["corner"])] if int(q["corner"]) >= 0 else model.middle(int(q["street"]))[0]
-		_list.append({"kind": q["kind"], "at": at, "corner": q["corner"], "t": -look.drop_seconds if box else (-ram_after if q["kind"] == "WALL" else 0.0)})
+		_list.append({"kind": q["kind"], "at": at, "corner": q["corner"], "t": -look.drop_seconds if box else (-ram_after if q["kind"] == "WALL" else (-walk if q.has("ran_in") else 0.0))})
 		if q["kind"] in ["WALL", "BOX"]:
 			stage.quiet(at, look.effect_radius * 1.6)
-		if q["kind"] == "FOAM":
+		if q["kind"] == "FOAM" and not q.has("ran_in"):
 			stage.props.debris.throw(Vector3(at.x, 0, at.y) * look.metre, FOAM_FLUNG, "FOAM")
 		var lit := {}
 		var stands := {}

@@ -31,6 +31,22 @@ lists = Dictionary[StringName, Array]({
 {"on": "sprung", "after": 1.15, "do": "leave", "to": 0.55},
 {"on": "sprung", "after": 1.15, "do": "out"}
 ],
+&"BOOMERANG": [
+{"on": "called", "do": "look", "look": "place", "wide": 215.0, "at": Vector2(0.44, 0.71), "to": 0.55},
+{"on": "there", "do": "spring"},
+{"on": "contact", "do": "hush", "look": "place", "by": 0.45, "round": 85.0},
+{"on": "landed", "after": 0.3, "do": "name"},
+{"on": "read", "after": 0.4, "do": "leave", "to": 0.55},
+{"on": "read", "after": 0.4, "do": "out"}
+],
+&"BOOMERANG_LATER": [
+{"on": "called", "do": "look", "look": "place", "wide": 215.0, "at": Vector2(0.44, 0.71), "to": 0.4},
+{"on": "there", "do": "spring"},
+{"on": "contact", "do": "hush", "look": "place", "by": 0.45, "round": 85.0},
+{"on": "landed", "after": 0.15, "do": "name"},
+{"on": "read", "after": 0.1, "do": "leave", "to": 0.55},
+{"on": "read", "after": 0.1, "do": "out"}
+],
 &"STAMPEDE": [
 {"on": "called", "do": "look", "look": "all", "wide": 190.0, "at": Vector2(0.55, 0.46), "to": 0.55},
 {"on": "there", "do": "hush", "look": "all", "by": 0.45, "round": 75.0},
@@ -70,6 +86,14 @@ numbers = Dictionary[StringName, float]({
 &"JOSTLES": 3.5,
 &"JOSTLE_FAR": 0.8,
 &"JOSTLE_FAST": 5.0,
+&"RUN_IN": 0.8,
+&"BACK_NOSE": 34.0,
+&"FLY_AFTER": 0.4,
+&"FLY_TAKES": 0.7,
+&"FLY_TURNS": 2.0,
+&"FLY_BIG": 0.75,
+&"FLY_WIPES": 0.4,
+&"FLY_WIDE": 1.45,
 &"TOUCH": 90.0,
 &"TOUCH_DUST": 1.0,
 &"DARK_COMES": 0.55,

@@ -25,6 +25,8 @@ const WALLS := &"walls"
 const GATES := &"gates"
 const BRIDGES := &"bridges"
 const RIGS := &"rigs"
+## The yellow loop round a combo.
+const LOOP := &"loop"
 
 var view: RaidBoardView
 
@@ -93,6 +95,11 @@ func symbol(_u: Dictionary) -> Dictionary:
 ## Draws on layer `layer` of the map: &"under" over the works on the ground, &"pieces" where the roadblocks are, under sites and traps, &"over"
 ## over the traps, &"symbols" over the units.
 func draws(_layer: StringName, _on: Control) -> void:
+	pass
+
+
+## Lays marks of its own in yellow grease pencil, each time the marks lay theirs.
+func pencils(_call: PencilSet) -> void:
 	pass
 
 

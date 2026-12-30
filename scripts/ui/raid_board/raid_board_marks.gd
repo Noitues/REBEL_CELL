@@ -957,9 +957,11 @@ func _lay_pencil() -> void:
 		var begun := _edges.keys()
 		_edges.clear()
 		for i in loops.size():
-			if loops[i].has_area() and (still or begun.has("combo%d" % i)) and _word_wait <= -look.loop_after and _loop_since[i] >= look.loop_next:  # after the name, and when all in it are reached
+			if loops[i].has_area() and not _taken(RaidBoardPart.LOOP) and (still or begun.has("combo%d" % i)) and _word_wait <= -look.loop_after and _loop_since[i] >= look.loop_next:  # after the name, and when all in it are reached
 				_edges["combo%d" % i] = PencilShapes.hand_circle(loops[i].get_center(), loops[i].size * 0.5, 3 + i)
 				_call.circle("combo%d" % i, loops[i].get_center(), loops[i].size * 0.5, GreasePencilMark.Ink.PLAN, 3 + i, PencilSet.AUTO, stage.near() > 0.5)  # on the map a finer line: the ring is small there
+	for p in parts:
+		p.pencils(_call)
 	_lay_end()
 	if pointed["what"] != "":
 		var at := spot_of(pointed)
@@ -1380,9 +1382,14 @@ func _draw_edges() -> void:
 		if m == null or not m.visible:
 			continue
 		var line: PackedVector2Array = _edges[key]
-		var part := PencilShapes.trim(line, 0.0, PencilShapes.length_of(line) * m.progress)
+		var part := PencilShapes.trim(line, PencilShapes.length_of(line) * m.wiped_share, PencilShapes.length_of(line) * m.progress)
 		if part.size() > 1:
 			_over.draw_polyline(part, Palette.VINYL_EXTRUDE, m.width() + look.loop_edge * 2.0 * size.y / 1080.0, true)
+
+
+## Mark `key` of a part's pencil runs along `line` (px): the dark under it.
+func edge(key: String, line: PackedVector2Array) -> void:
+	_edges[key] = line
 
 
 ## The kind of the trap on `corner` ("" = none).
@@ -1610,7 +1617,8 @@ func _walker(u: Dictionary) -> void:
 
 ## The colour of a unit's symbol: the enemy's red; what is sent back wears your orders, what is in the dark stays red, only dimmer.
 func _tint(u: Dictionary) -> Color:
-	if hits.coming(int(u["id"])) or _told(u).get("waits", false):
+	var ran := int((_was.get(int(u["id"]), {}) as Dictionary).get("back", 0)) > 0  # it had its orders before
+	if (hits.coming(int(u["id"])) and not ran) or _told(u).get("waits", false):
 		return look.enemy
 	if int(u["back"]) > 0:
 		return look.orders
@@ -1678,6 +1686,16 @@ func _spread() -> Dictionary:
 	for q in parts:
 		q.places(out, _now)
 	return out
+
+
+## The way unit `u` of the frame at hand took to its corner, empty when it did not walk or the frame was shown at once.
+func way_in(u: Dictionary) -> PackedVector2Array:
+	return model.walked(_was.get(int(u["id"]), {}), u)
+
+
+## Seconds the walk of the frame at hand still takes, 0 when nobody walks.
+func walk_left() -> float:
+	return _walk_seconds * (1.0 - _walked)
 
 
 ## A part has moved unit `id` so far (city metres) from its spot: the walk that follows takes it up.
@@ -1841,7 +1859,7 @@ func _stand(delta: float) -> void:
 			var to := int((u["way_back"] as Array)[0])
 			if to != int(u["corner"]):
 				ahead = (model.corners[to] - model.corners[int(u["corner"])]).normalized()
-				if stage.near() > 0.5 and not Settings.reduce_motion and _word_wait <= 0.0:  # and are off, not all at once
+				if stage.near() > 0.5 and not Settings.reduce_motion and _word_wait <= 0.0 and int(u["hold"]) <= 0:  # and are off, not all at once
 					var ran: Vector2 = _crept.get(id, Vector2.ZERO)
 					if _t - _turned > CREEP_WAIT * (id % 4) and ran.length() < CREEP:  # into the street, whichever side of the corner they stood on
 						if floori(ran.length() / STRIDE) != floori((ran.length() - delta * CREEP_SPEED) / STRIDE):  # at every few steps
