@@ -476,7 +476,6 @@ func _build_dressing() -> void:
 	frontage = StreetR2Builder.build(data.city, data.derive, data.city["layout_seed"])
 	view.add_to_layer(&"props", frontage.root)
 	_extras.append(frontage.root)
-	_hide_near_shop_signs()
 	# the building's binary bits (the dissolve) run on the same clock
 	_clock_mats.append(view.building_material())
 	NetrunShaderKit.set_clock(_clock_mats, 0.0, 0.0)
@@ -685,17 +684,6 @@ func set_room_energy(id: String, energy: float) -> void:
 	var m: ShaderMaterial = _room_mats.get(id)
 	if m != null:
 		m.set_shader_parameter(&"energy", energy)
-
-
-## A shop's own sign is seen whole or not at all: nearer than where it fills `rooms.shop_sign_share` of the picture's width it is not
-## drawn (the camera on its way into the room above would cut it to a flat black band).
-func _hide_near_shop_signs() -> void:
-	var rig_cfg: Dictionary = NetrunArtConfigData.shipped().rig
-	var k := float(rig_cfg["lens_d"]) / float(rig_cfg["sensor_mm"]) / float(StreetRouteConfigData.shipped().rooms["shop_sign_share"])
-	for s: Dictionary in frontage.plan["signs"]:
-		var board := frontage.root.get_node_or_null("sign_" + String(s["id"])) as GeometryInstance3D if s["kind"] == "shopfront" else null
-		if board != null:
-			board.visibility_range_begin = (float(s["u1"]) - float(s["u0"])) * k
 
 
 ## Room `id` stands in the light of a walked room (lime) by `k` (0 = its kind's own light, 1 = lime).

@@ -44,7 +44,7 @@ static var _shipped: StreetRouteConfigData = null
 const REQUIRED: Dictionary = {
 	"rooms": ["colors", "elite", "wall_gain", "floor_gain", "ceil_gain", "side_gain", "prop", "frame", "frame_bu", "frame_gain",
 		"glass_pad_bu", "energy_idle", "energy_lit",
-		"energy_walked", "walked_light", "walked_k", "doors", "cell_sticker", "shop_sign_share"],
+		"energy_walked", "walked_light", "walked_k", "doors", "cell_sticker"],
 	"links": ["walked", "option", "ahead", "past", "wobble_px", "clear_pad_px", "ref_h"],
 	"stickers": ["radius_px", "anchor", "chip_px", "min_px_720", "ref_h"],
 	"target": ["switch_share", "hysteresis", "fade_s", "margin_px", "circle_pad_px"],

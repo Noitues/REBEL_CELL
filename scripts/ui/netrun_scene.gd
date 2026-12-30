@@ -3161,6 +3161,9 @@ func _show_combat() -> void:
 	combat_scene = scene
 	if room_behind():
 		scene.stand_in_room()
+		# No pane of glass between the fight and its room.
+		_panel_host.theme_type_variation = &""
+		_panel_glass.visible = false
 	elif scene.arena_backdrop != null and s.run.kind != "boss":
 		scene.arena_backdrop.store = close_up  # the run's one close-up, already built
 	scene.attach_netrun(s)

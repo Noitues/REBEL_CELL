@@ -205,6 +205,7 @@ func test_the_fight_stands_in_the_room_we_walked_into() -> void:
 	assert_false(fight._opening_held, "it deals")
 	_assert_room_behind()
 	assert_false(fight.arena_backdrop.is_visible_in_tree(), "no other place behind the fight")
+	assert_false(_scene._panel_glass.visible, "and no pane before the room")
 	assert_eq(_scene.street_alive().passage_pool_now(), 1.0, "dark behind the ring")
 
 
