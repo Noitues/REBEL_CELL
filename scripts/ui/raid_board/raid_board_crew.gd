@@ -66,6 +66,7 @@ func _draw_row(b: Button, q: Dictionary) -> void:
 	var at := Vector2(FACE + 4.0, ROW.y * 0.5)
 	if free or _held == q["sign"] or b.is_hovered() and not b.disabled:
 		b.draw_rect(Rect2(0, 1, ROW.x, ROW.y - 2), Color(look.border, 0.28 if _held == q["sign"] else 0.14))
+	b.draw_rect(Rect2(FACE, 3, ROW.x - FACE, ROW.y - 6), Color(Palette.NET_BG_OUTER, 0.78))
 	b.draw_circle(at, FACE, Palette.NET_BG_OUTER, true, -1.0, true)
 	RaidBoardGlyphs.solid(b, String(q["cls"]), at, FACE * 0.72, c)
 	b.draw_arc(at, FACE, 0, TAU, 28, c, 2.0, true)

@@ -348,7 +348,7 @@ func _put(jump: bool) -> void:
 		_hold("")
 	marks.show_frame(model, _frame, jump)
 	fuse.show_evidence(int(_frame["evidence"]), int(model.data["evidence"]), model.data["bands"], look.rush_seconds if not jump and not Settings.reduce_motion and (_frame["result"] as Dictionary).get("late", false) else 0.0)
-	_column.show_units(_frame["units"], int(_frame["round"]))
+	_column.show_units(_frame["units"], int(_frame["round"]), 0.0 if jump or Settings.reduce_motion else marks.hits.due())
 	var plan: bool = _frame["phase"] == "plan"
 	var used: Dictionary = _frame["used_up"]
 	for kind: String in cards:

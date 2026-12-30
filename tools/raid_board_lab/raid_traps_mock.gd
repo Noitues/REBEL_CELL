@@ -2,7 +2,7 @@ extends Control
 ## Mock of what raid_turn_mock.gd does not show, each in a short real turn of the browser build: a truck rams a
 ## ROADBLOCK open (after a container came down), containers on units, the two ends of a raid, BLACKOUT with a JAM (PINNED), a JAM with FALSE ORDERS (STAMPEDE). The board does the rest, its camera
 ## included; only the timing is staged, and for the ROADBLOCK the player's own closer look.
-##   godot --path . res://tools/raid_board_lab/raid_traps_mock.tscn -- --turn=wall|drop|found|burned|works|dark|orders [--stills=<dir>]
+##   godot --path . res://tools/raid_board_lab/raid_traps_mock.tscn -- --turn=wall|drop|found|burned|works|dark|orders [--stills=<dir>] [--near]
 
 const DIR := "res://tools/raid_board_lab/fixtures/"
 const STEP := 0.62
@@ -25,6 +25,7 @@ var _view := RaidBoardView.new()
 func _ready() -> void:
 	var turn := "wall"
 	var stills := ""
+	var near := OS.get_cmdline_user_args().has("--near")
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--turn="):
 			turn = a.trim_prefix("--turn=")
@@ -46,8 +47,9 @@ func _ready() -> void:
 				await RenderingServer.frame_post_draw
 				get_viewport().get_texture().get_image().save_png(stills.path_join("%s_%02d%s.png" % [turn, i, "a" if part < 0.5 else "b"]))
 		if LOOK_AT.has(turn) and LOOK_AT[turn][0] == i:
-			_view.look_closer(_view.stage.pixel(_view.model.middle(LOOK_AT[turn][1])[0]), true)
-			await get_tree().create_timer(1.6).timeout
+			for step in 3 if near else 1:
+				_view.look_closer(_view.stage.pixel(_view.model.middle(LOOK_AT[turn][1])[0]), true)
+				await get_tree().create_timer(0.8 if near else 1.6).timeout
 	_view.look_closer(Vector2.ZERO, false)
 	await get_tree().create_timer(1.1).timeout
 	print("MOCK DONE")

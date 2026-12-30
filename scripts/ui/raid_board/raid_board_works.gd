@@ -5,14 +5,25 @@ extends Node3D
 ## A gate's leaves slide open and shut; nothing else moves.
 
 const ORDER := 3
+const DEAD := preload("res://assets/raid/props/dead.glb")
+const FRAME := preload("res://assets/raid/props/gate_frame.glb")
+const LEAF := preload("res://assets/raid/props/gate_leaf.glb")
 ## Seconds a gate takes.
 const GATE_SECONDS := 0.6
 const GATE_LEAF := 1.5
+const SHRINK := 0.5
 const STONES := 6
 const STONE_STEP := 17.0
 const ARROWS := 1.6
 
 var look: RaidBoardLookData
+## What works are of their size on the map: smaller down in the street, but they still shut it.
+var bulk := 1.0:
+	set(v):
+		bulk = lerpf(1.0, v, SHRINK)
+		for c in get_children():
+			if c.has_meta("high"):
+				(c as Node3D).basis = (c.get_meta("basis") as Basis).scaled(Vector3.ONE * float(c.get_meta("high")) * look.metre * bulk)
 var props: RaidBoardProps
 var _model: RaidBoardModel
 var _gates: Dictionary = {}  # street -> {leaves, open: 0 to 1, want}
@@ -52,7 +63,7 @@ func add(kind: String, at: int, from: int = -1) -> void:
 		"STEEL":
 			_gate(at)
 		"DEAD":
-			_put(_dead(), at, look.dead_high)
+			_put(RaidBoardDebris.mesh_of(DEAD), at, look.dead_high)
 		"RUBBLE":
 			_rubble(at)
 		"ONEWAY":
@@ -84,21 +95,26 @@ func advance(delta: float) -> void:
 		q["open"] = move_toward(q["open"], q["want"], delta / GATE_SECONDS)
 		var leaves: Array = q["leaves"]
 		for i in leaves.size():
-			(leaves[i] as Node3D).position.x = (-1.0 if i == 0 else 1.0) * (0.5 + 0.85 * smoothstep(0.0, 1.0, q["open"])) * look.gate_high * look.metre * GATE_LEAF * 0.5
+			(leaves[i] as Node3D).position.x = (-1.0 if i == 0 else 1.0) * (0.5 + 0.85 * smoothstep(0.0, 1.0, q["open"])) * GATE_LEAF * 0.5
 
 
-func _put(mesh: ArrayMesh, e: int, high: float) -> MeshInstance3D:
+## The models are 1 high: they stand `high` metres in street `e`.
+func _put(mesh: Mesh, e: int, high: float) -> MeshInstance3D:
 	var node := _node(mesh, high)
-	node.basis = props.over_street(e)
+	node.set_meta("basis", props.over_street(e))
+	node.basis = props.over_street(e).scaled(Vector3.ONE * high * look.metre * bulk)
+	node.set_meta("high", high)
 	node.position = props.at_street(e)
 	add_child(node)
 	return node
 
 
-func _node(mesh: ArrayMesh, high: float) -> MeshInstance3D:
+func _node(mesh: Mesh, high: float) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
-	var mat := RaidBoardParts.skin(high * look.metre, ORDER)
+	var mat := RaidBoardParts.skin(high * look.metre, ORDER, true)
+	mat.set_shader_parameter(&"wear", 0.7)
+	mat.set_shader_parameter(&"stain", look.rust)
 	mat.set_shader_parameter(&"sign_color", look.border)
 	node.material_override = mat
 	return node
@@ -106,55 +122,46 @@ func _node(mesh: ArrayMesh, high: float) -> MeshInstance3D:
 
 ## Two leaves of steel between two posts; the leaves wear a lit bar.
 func _gate(e: int) -> void:
-	var h := look.gate_high * look.metre
-	var p := RaidBoardParts.new(h)
-	for x: float in [-1.0, 1.0]:
-		p.box(Vector3(x * GATE_LEAF * 0.55, 0.55, -0.1), Vector3(0.18, 1.12, 0.24), look.stone.darkened(0.2))
-		p.box(Vector3(x * GATE_LEAF * 0.55, 1.16, -0.1), Vector3(0.12, 0.12, 0.14), Color(look.border, RaidBoardParts.LAMP))
-	var frame := _put(p.commit(), e, look.gate_high)
-	var leaf := RaidBoardParts.new(h)
-	leaf.box(Vector3(0, 0.5, 0), Vector3(GATE_LEAF * 0.5, 0.9, 0.1), look.steel)
-	for i in 3:
-		leaf.box(Vector3((i - 1) * 0.22, 0.5, 0.07), Vector3(0.05, 0.84, 0.05), look.steel.darkened(0.35))
-	leaf.box(Vector3(0, 0.72, 0.1), Vector3(GATE_LEAF * 0.46, 0.13, 0.05), Color(Palette.STICKER_DIE_CUT, RaidBoardParts.SIGN))
-	var mesh := leaf.commit()
+	var frame := _put(RaidBoardDebris.mesh_of(FRAME), e, look.gate_high)
 	var leaves: Array[Node3D] = []
 	for i in 2:
-		var n := _node(mesh, look.gate_high)
+		var n := _node(RaidBoardDebris.mesh_of(LEAF), look.gate_high)
 		frame.add_child(n)
 		leaves.append(n)
 	_gates[e] = {"leaves": leaves, "open": 0.0, "want": 0.0}
-
-
-## A street that is walled up: courses of stone with a coping of our light.
-func _dead() -> ArrayMesh:
-	var p := RaidBoardParts.new(look.dead_high * look.metre)
-	for row in 4:
-		for i in 5:
-			p.box(Vector3((i - 2) * 0.44 + (0.11 if row % 2 == 0 else -0.11), 0.13 + row * 0.25, 0), Vector3(0.42, 0.23, 0.34), look.stone.darkened(0.1 + 0.25 * RaidBoardEffects.luck(row * 5 + i)))
-	p.box(Vector3(0, 1.1, 0.02), Vector3(2.3, 0.1, 0.4), Color(Palette.STICKER_DIE_CUT, RaidBoardParts.SIGN))
-	return p.commit()
 
 
 ## Stones all along street `e`: they slow whoever goes there.
 func _rubble(e: int) -> void:
 	var line := _model.course(e)
 	var long := PencilShapes.length_of(line)
-	var p := RaidBoardParts.new(look.metre)
+	var spots: Array[Transform3D] = []
 	var s := STONE_STEP
 	var i := e * 7
 	while s < long - STONE_STEP:
 		var part := PencilShapes.trim(line, s, s + 1.0)
 		for k in STONES if part.size() > 1 else 0:
 			i += 1
-			var big := 5.0 + 9.0 * RaidBoardEffects.luck(i)
+			var big := (4.0 + 9.0 * RaidBoardEffects.luck(i)) * look.metre
 			var at := part[0] + Vector2(RaidBoardEffects.luck(i + 31) - 0.5, RaidBoardEffects.luck(i + 57) - 0.5) * 30.0
-			p.box(Vector3(at.x, big * 0.35, at.y), Vector3(big, big * 0.8, big * 1.2), look.stone.darkened(0.3 * RaidBoardEffects.luck(i + 11)), Vector3(RaidBoardEffects.luck(i + 3), RaidBoardEffects.luck(i + 5) * 3.0, 0.4))
+			var turn := Basis.from_euler(Vector3(RaidBoardEffects.luck(i + 3) * 0.8, RaidBoardEffects.luck(i + 5) * TAU, 0.3))
+			spots.append(Transform3D(turn.scaled(Vector3(1.2, 0.75, 1.0) * big), Vector3(at.x * look.metre, big * 0.3, at.y * look.metre)))
 		s += STONE_STEP
-	if i == e * 7:
-		return
-	var node := _node(p.commit(), 1.0)
-	add_child(node)
+	for n in 3:  # broken plates and stones, a third of each
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = RaidBoardDebris.mesh_of(RaidBoardDebris.SLABS[e % 2] if n == 0 else RaidBoardDebris.LUMPS[n])
+		var mine := range(n, spots.size(), 3)
+		mm.instance_count = mine.size()
+		for k in mine.size():
+			mm.set_instance_transform(k, spots[mine[k]].scaled_local(Vector3.ONE * (1.7 if n == 0 else 0.6)))
+		var node := MultiMeshInstance3D.new()
+		node.multimesh = mm
+		node.material_override = RaidBoardParts.skin(look.metre * 9.0, ORDER, true)
+		(node.material_override as ShaderMaterial).set_shader_parameter(&"wear", 0.8)
+		if n > 0:
+			(node.material_override as ShaderMaterial).set_shader_parameter(&"paint_all", look.pavement)
+		add_child(node)
 
 
 ## Arrows painted down street `e` to corner `from`: nobody goes in there.

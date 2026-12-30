@@ -10458,3 +10458,12 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   the raid keeps its grit and takes some neon (one roof edge in twelve, mostly Solace green), and the other screens move towards it later; walls in the street are the grey and brown
   of their stone instead of violet (`raid_building.gdshader`); the container falls for 0.75 s from 230 m with a shadow gathering under it; the order and the candle rest at 72 % light until pointed at (`rest_light`).
 - The highway is a flyover with walls, piers and a shadow, and lots the city's plan leaves bare round the raid carry small houses (`RaidBoardMesher._fill`). For the eye only.
+
+## 2026-12-30 - Second pass after the art review
+- Designer: "Do it" to the rest of the review's list, then the same critics score it again. All of it is for the eye only.
+- CAR FIRE burns in hearths (`hearth_step`, `hearth_wide`, `hearth_flames`) with bare, scorched road between them, one round the car; up close the smoke is a few columns
+  instead of puffs everywhere, and the car is bigger and burnt brown (`burnt`).
+- Permanent works are models like the roadblock: a walled up street (`dead.glb`), gate posts and leaves (`gate_frame.glb`, `gate_leaf.glb`); rubble is broken plates and stones.
+- What a container breaks out of the street is slabs, not pebbles, and stays round the spot; stones lie 4 s. Each blow at a roadblock shoves it (`ram_shove`) and throws stones and dust.
+- In the street a trap's sign stands upright and is at most `low_sign` of its size on the map. Units grow by `wide_figures` in the widest shots. The raid's end goes into the street
+  (`door_wide`). The crew list has a dark backing. The order strikes a unit out as the container lands on it, not before.

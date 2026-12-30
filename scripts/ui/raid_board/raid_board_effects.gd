@@ -19,10 +19,15 @@ const OVER := 3
 const SMOKE_OVER := 11
 ## The burning car stands across the corner.
 const CAR_TURN := 0.7
-const BURNING := 1.7
+const BURNING := 2.1
+## Smoke up close: puffs in a column, and every which hearth has one.
+const PUFFS := 14
+const STACK_EACH := 5
+const SCORCH := preload("res://shaders/raid_board/raid_scorch.gdshader")
+const UNDER := 2
 const FOAM_LESS := 0.85
 ## How a wreck wears its paint: burnt, its lamps dead.
-const WRECK := {"hot": 1.0, "wear": 1.4, "dim": 0.5, "blink": 1.0}
+const WRECK := {"hot": 1.0, "wear": 1.2, "dim": 0.75, "blink": 1.0}
 
 var look: RaidBoardLookData
 var model: RaidBoardModel
@@ -51,7 +56,7 @@ func open(p_model: RaidBoardModel) -> void:
 func set_bulk(share: float) -> void:
 	_bulk = share
 	for q: Dictionary in _fires.values():
-		for m: ShaderMaterial in [q["mat"], q["smoke"]]:
+		for m: ShaderMaterial in [q["mat"], q["smoke"], q["scorch"]]:
 			m.set_shader_parameter(&"bulk", share)
 		(q["car"] as Node3D).scale = Vector3.ONE * look.car_long * look.metre * BURNING * share
 	for q: Dictionary in _foams.values():
@@ -170,25 +175,60 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 	var card := QuadMesh.new()
 	card.size = Vector2.ONE
 	card.center_offset = Vector3(0, 0.5, 0)
-	var pts := _points(z["area"], look.flame_step)
-	var rows := 2
-	var q := _swarm(card, FLAME, pts.size() * rows)
 	var from := model.corners[int(z["at"])]
-	for i in pts.size() * rows:
-		var p := pts[i / rows] + Vector2(luck(i + 11) - 0.5, luck(i + 311) - 0.5) * 1.7 * look.foam_wide
-		var h := lerpf(look.flame_high.x, look.flame_high.y, pow(luck(i + 71), 1.6)) * look.metre
-		(q["mm"] as MultiMesh).set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(h * 0.75, h, 1.0)), Vector3(p.x * look.metre, 0.3, p.y * look.metre)))
-		(q["mm"] as MultiMesh).set_instance_custom_data(i, Color(p.distance_to(from), luck(i + 5), 0.0))
-	_smoke(q, z, from)
+	var hearths := PackedVector2Array([from])
+	hearths.append_array(_points(z["area"], look.hearth_step))
+	var each := look.hearth_flames
+	var small := _points(z["area"], look.flame_step)
+	var q := _swarm(card, FLAME, hearths.size() * each + small.size())
+	var mm: MultiMesh = q["mm"]
+	for i in hearths.size() * each:
+		var n := i / each
+		var big := 1.5 if n == 0 else lerpf(0.55, 1.5, luck(n * 7 + 3))
+		var out := sqrt(luck(i + 11))
+		var p := hearths[n] + (Vector2.ZERO if n == 0 else Vector2(luck(n + 41) - 0.5, luck(n + 97) - 0.5) * look.foam_wide * 1.3)
+		p += Vector2.RIGHT.rotated(TAU * i / each + luck(i)) * out * look.hearth_wide * big * (0.7 if n == 0 else 1.0)
+		var h := lerpf(look.flame_high.x, look.flame_high.y, 1.0 - out) * big * look.metre
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(h * 0.7, h, 1.0)), Vector3(p.x * look.metre, 0.3, p.y * look.metre)))
+		mm.set_instance_custom_data(i, Color(p.distance_to(from), luck(i + 5) * 0.5, 0.0))
+	for i in small.size():  # and licks of it between them
+		var p := small[i] + Vector2(luck(i + 611) - 0.5, luck(i + 311) - 0.5) * 1.7 * look.foam_wide
+		var h := look.flame_high.x * lerpf(0.35, 0.8, luck(i + 71)) * look.metre
+		mm.set_instance_transform(hearths.size() * each + i, Transform3D(Basis.from_scale(Vector3(h * 0.8, h, 1.0)), Vector3(p.x * look.metre, 0.3, p.y * look.metre)))
+		mm.set_instance_custom_data(hearths.size() * each + i, Color(p.distance_to(from), luck(i + 5), 0.0))
+	_scorch(q, hearths, from)
+	_smoke(q, z, from, hearths)
 	if jump:
 		q["front"] = ALL
 	return q
 
 
-## What burns at the corner, and the smoke over all of fire `q`.
-func _smoke(q: Dictionary, z: Dictionary, from: Vector2) -> void:
+## The street is burnt black under every one of `hearths`.
+func _scorch(q: Dictionary, hearths: PackedVector2Array, from: Vector2) -> void:
+	var flat := PlaneMesh.new()
+	flat.size = Vector2.ONE * 2.0
+	var s := _swarm(flat, SCORCH, hearths.size(), UNDER)
+	for i in hearths.size():
+		var wide := look.hearth_wide * lerpf(1.5, 2.4, luck(i * 7 + 3)) * look.metre
+		(s["mm"] as MultiMesh).set_instance_transform(i, Transform3D(Basis(Vector3.UP, luck(i) * TAU).scaled(Vector3(wide * 1.3, 1.0, wide)), Vector3(hearths[i].x * look.metre, 0.25, hearths[i].y * look.metre)))
+		(s["mm"] as MultiMesh).set_instance_custom_data(i, Color(hearths[i].distance_to(from), luck(i + 5), 0.0))
+	(s["node"] as Node).reparent(q["node"], false)
+	q["scorch"] = s["mat"]
+
+
+## What burns at the corner, and the smoke over all of fire `q`: over all of it on the map, in columns over the car and a few hearths up close.
+func _smoke(q: Dictionary, z: Dictionary, from: Vector2, hearths: PackedVector2Array) -> void:
 	var pts := _points(z["area"], look.smoke_step)
-	var s := _swarm(RaidBoardDebris.mesh_of(RaidBoardDebris.LUMPS[1]), SMOKE, pts.size(), SMOKE_OVER)
+	var stacks := PackedVector2Array([from])
+	for n in range(3, hearths.size(), STACK_EACH):
+		stacks.append(hearths[n])
+	var s := _swarm(RaidBoardDebris.mesh_of(RaidBoardDebris.LUMPS[1]), SMOKE, pts.size() + stacks.size() * PUFFS, SMOKE_OVER)
+	for i in stacks.size() * PUFFS:
+		var n := i / PUFFS
+		var share := 1.0 if n == 0 else 0.6
+		var p := stacks[n]
+		(s["mm"] as MultiMesh).set_instance_transform(pts.size() + i, Transform3D(Basis.IDENTITY, Vector3(p.x + (luck(i + 3) - 0.5) * 8.0, 5.0, p.y) * look.metre))
+		(s["mm"] as MultiMesh).set_instance_custom_data(pts.size() + i, Color(p.distance_to(from), float(i % PUFFS) / PUFFS, look.smoke_high * 1.1 * look.metre * share, -look.smoke_big * 1.5 * look.metre * share))
 	for i in pts.size():
 		var far := pts[i].distance_to(from)
 		var share := lerpf(1.0, 0.55, clampf(far / look.jam_queue, 0.0, 1.0))
@@ -206,6 +246,7 @@ func _smoke(q: Dictionary, z: Dictionary, from: Vector2) -> void:
 	for key: String in WRECK:
 		skin.set_shader_parameter(key, WRECK[key])
 	skin.set_shader_parameter(&"fire_color", look.fire)
+	skin.set_shader_parameter(&"paint_all", look.burnt)
 	car.material_override = skin
 	car.transform = Transform3D(Basis(Vector3.UP, CAR_TURN).scaled(Vector3.ONE * long), Vector3(from.x, 0, from.y) * look.metre)
 	(q["node"] as Node).add_child(car)
@@ -232,8 +273,9 @@ func _sweep(delta: float) -> void:
 			q["front"] = float(q["front"]) + delta * look.spread_speed
 			mat.set_shader_parameter(&"front", q["front"])
 			if q.has("smoke"):
-				(q["smoke"] as ShaderMaterial).set_shader_parameter(&"front", q["front"])
-				(q["smoke"] as ShaderMaterial).set_shader_parameter(&"out_share", 1.0 - clampf(float(q["left"]) / GONE, 0.0, 1.0))
+				for m: ShaderMaterial in [q["smoke"], q["scorch"]]:
+					m.set_shader_parameter(&"front", q["front"])
+					m.set_shader_parameter(&"out_share", 1.0 - clampf(float(q["left"]) / GONE, 0.0, 1.0))
 			if q.get("burnt", -1.0) >= 0.0:
 				q["burnt"] = float(q["burnt"]) + delta * look.spread_speed
 				mat.set_shader_parameter(&"burnt", q["burnt"])

@@ -13,7 +13,7 @@ const ORDER := 5
 const CRACK_ORDER := 2
 const DUST_ORDER := 12
 ## Seconds stones lie before they go, and take to go; seconds the street takes to crack.
-const LIE := 1.6
+const LIE := 4.0
 const GO := 0.4
 const CRACKING := 0.12
 ## How much of its speed a stone keeps as it bounces.
@@ -74,13 +74,13 @@ func dust(at: Vector3, share: float = 1.0) -> void:
 	_clouds.append({"node": node, "mat": mat, "t": 0.0})
 
 
-## `count` pieces fly from world point `at`: "WALL" slabs with their steel and stones, "FOAM" lumps of it, else stones.
+## `count` pieces fly from world point `at`: "WALL" slabs with their steel and stones, "BOX" broken pavement, "RAM" stones only, "FOAM" lumps of it.
 func throw(at: Vector3, count: int, kind: String) -> void:
 	for i in count:
-		var slab := kind == "WALL" and i % 3 == 0
+		var slab := kind in ["WALL", "BOX"] and i % (3 if kind == "WALL" else 2) == 0
 		var b := MeshInstance3D.new()
-		b.mesh = mesh_of(SLABS[i / 3 % 3] if slab else LUMPS[i % 3])
-		var size := look.wall_high * bulk * look.metre * (0.62 if slab else lerpf(0.06, 0.2, pow(RaidBoardEffects.luck(i + 3), 2.0)) * (1.6 if kind == "FOAM" else 1.0))
+		b.mesh = mesh_of(SLABS[(i / 2) % 3] if slab else LUMPS[i % 3])
+		var size := look.wall_high * bulk * look.metre * ((0.62 if kind == "WALL" else 0.44) if slab else lerpf(0.06, 0.2, pow(RaidBoardEffects.luck(i + 3), 2.0)) * (1.6 if kind == "FOAM" else 1.0))
 		if kind == "FOAM":
 			var foam := ShaderMaterial.new()
 			foam.shader = FOAM
@@ -92,14 +92,14 @@ func throw(at: Vector3, count: int, kind: String) -> void:
 			b.material_override = RaidBoardParts.skin(size, ORDER, true)
 			(b.material_override as ShaderMaterial).set_shader_parameter(&"wear", 0.8)
 			if not slab:
-				(b.material_override as ShaderMaterial).set_shader_parameter(&"paint_all", look.stone)
+				(b.material_override as ShaderMaterial).set_shader_parameter(&"paint_all", look.pavement)
 		var way := Vector2.RIGHT.rotated(TAU * i / count + RaidBoardEffects.luck(i))
 		b.position = at + Vector3(way.x, 0.6, way.y) * 2.0
 		b.rotation = Vector3(i * 1.7, i * 2.3, i * 0.9)
 		b.scale = Vector3.ONE * size
 		add_child(b)
-		var far := lerpf(12.0, 34.0, RaidBoardEffects.luck(i + 60)) * (0.6 if slab else 1.0)
-		_stones.append({"node": b, "v": Vector3(way.x * far, lerpf(26.0, 74.0, RaidBoardEffects.luck(i + 20)) * (0.6 if slab else 1.0), way.y * far), "spin": Vector3(way.y, way.x, 1.0) * lerpf(4.0, 14.0, RaidBoardEffects.luck(i + 5)), "t": 0.0, "size": size})
+		var far := lerpf(12.0, 34.0, RaidBoardEffects.luck(i + 60)) * (0.6 if slab else 1.0) * lerpf(1.0, bulk * bulk, 0.9) * (0.5 if kind == "RAM" else 1.0)  # it stays round the place it came from
+		_stones.append({"node": b, "v": Vector3(way.x * far, lerpf(26.0, 74.0, RaidBoardEffects.luck(i + 20)) * (0.6 if slab else 1.0) * lerpf(1.0, bulk, 0.6), way.y * far), "spin": Vector3(way.y, way.x, 1.0) * lerpf(4.0, 14.0, RaidBoardEffects.luck(i + 5)), "t": 0.0, "size": size})
 
 
 ## The street is broken at world point `at`, for as long as `key` is not healed; `at_once` without its cracking.

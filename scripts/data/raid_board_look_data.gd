@@ -76,7 +76,13 @@ const ZONES := 3
 @export var spread_speed: float = 420.0
 ## Flames: metres between them, their height (least, most).
 @export var flame_step: float = 13.0
+## Fire gathers in hearths this far apart (metres), each as wide as this, some of them half as big again and some half.
+@export var hearth_step: float = 46.0
+@export var hearth_wide: float = 13.0
+@export var hearth_flames: int = 9
 @export var flame_high: Vector2 = Vector2(30, 66)
+## The paint of the car that burns.
+@export var burnt: Color = Color("#c98d68")
 ## The smoke over it: a puff every so many metres of street, how high it climbs, how big a puff gets (metres), its colour.
 @export var smoke_step: float = 9.0
 @export var smoke_high: float = 150.0
@@ -112,6 +118,10 @@ const ZONES := 3
 ## The object a trap leaves at its corner (metres high, and how far beside the way it stands).
 @export var prop_high: float = 120.0
 @export var prop_side: float = -95.0
+## The most a sign is of its size on the map once the camera is down in the street.
+@export var low_sign: float = 0.42
+## How much bigger units are in the widest shots, where they are smallest.
+@export var wide_figures: float = 1.35
 ## A JAM's traffic: a car's length, metres from one to the next, how far it queues down each street.
 @export var car_long: float = 46.0
 @export var car_step: float = 54.0
@@ -124,6 +134,7 @@ const ZONES := 3
 ## A roadblock as a barricade (metres high), the seconds between two hits of a ram, how many pieces it bursts into.
 @export var wall_high: float = 34.0
 @export var stone: Color = Color("#7d8296")
+@export var pavement: Color = Color("#8f897e")
 ## A STEEL GATE of ours: how high (metres), its metal.
 ## The way in from the city map: from where its camera looks (yaw, pitch), how much wider it starts, seconds.
 @export var arrive_from: Vector2 = Vector2(135, 40)
@@ -134,6 +145,8 @@ const ZONES := 3
 @export var dead_high: float = 52.0
 @export var steel: Color = Color("#a9b4cc")
 @export var ram_seconds: float = 0.7
+## How far (metres) a blow shoves a roadblock.
+@export var ram_shove: float = 5.0
 @export var chunks: int = 16
 ## How much the lights of the city and of the machines bloom.
 @export_range(0.0, 2.0) var bloom: float = 0.55
@@ -164,13 +177,13 @@ const ZONES := 3
 ## How wide (metres) what the player looks at is, a step of the wheel each.
 @export var look_steps: PackedFloat32Array = [1100.0, 560.0, 200.0]
 ## Down in the street: the camera sinks and turns when what it shows is narrower than y metres, and is all the way down at x.
-@export var low_wide: Vector2 = Vector2(620, 1250)
+@export var low_wide: Vector2 = Vector2(620, 1900)
 @export var low_pitch: float = 44.0
 @export var low_turn: float = 28.0
 ## What units and things there are of their size on the map, so they fit the streets.
 @export_range(0.1, 1.0) var low_bulk: float = 0.55
 ## That size when the look is x metres wide; full size again at y, where they would be too small to read.
-@export var bulk_wide: Vector2 = Vector2(300, 850)
+@export var bulk_wide: Vector2 = Vector2(300, 720)
 ## The raid's streets as places: half their width and half their roadway (metres). Buildings keep clear of them.
 @export var road_half: float = 27.0
 @export var road_lane: float = 18.0
@@ -179,7 +192,7 @@ const ZONES := 3
 @export var lamp_step: float = 64.0
 @export var lamp_high: float = 26.0
 ## At the site when a raid ends there: how wide the view is (metres), and where across it the site stands (0 to 1), beside the report.
-@export var door_wide: float = 620.0
+@export var door_wide: float = 400.0
 @export var door_at: float = 0.72
 ## How much closer than the whole raid the camera is when symbols begin to grow into models, and when they are.
 @export var near_zoom: Vector2 = Vector2(1.35, 2.1)

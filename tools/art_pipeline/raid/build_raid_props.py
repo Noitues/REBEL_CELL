@@ -18,6 +18,8 @@ FRAME = (0.55, 0.52, 0.49)
 CONCRETE = (0.62, 0.61, 0.58)
 YELLOW = (0.80, 0.68, 0.16)
 BLACK = (0.13, 0.13, 0.13)
+RUST = (0.42, 0.25, 0.16)
+SIGN = 0.25
 
 
 def dented(v):
@@ -122,6 +124,58 @@ def roadblock():
     for i, (x, z) in enumerate(((-.45, .42), (.52, .40), (-.62, .36), (.35, .46))):                            # stones at its foot
         m.add(lump(i + 3, 1, .5, .7), CONCRETE, put=at(x, .05, z, ry=i * 70, s=.09 - i * .012), grit=.12)
     return m
+
+
+def dead():
+    """A street walled up for good: rough blocks in courses, some knocked in, steel through them, a lit coping that is ours."""
+    m = Model("dead")
+    for row in range(4):
+        y, n = 0, 5
+        for i in range(n):
+            k = row * 5 + i
+            w = .43 + .05 * noise.noise(Vector((k * 1.7, 0, 0)))
+            x = (i - 2) * .45 + (.11 if row % 2 else -.11)
+            deep = .36 + .07 * noise.noise(Vector((0, k * 2.3, 0)))
+            if row == 3 and i in (1, 4):
+                continue
+            tone = .82 + .22 * noise.noise(Vector((k * .9, 5, 0)))
+            def chip(v, k=k):
+                return v + Vector((.03, .03, .035)) * noise.noise(v * 6 + Vector((k * 3, 0, 0)))
+            m.add(box(w, .235, deep, .97), tuple(c * tone for c in CONCRETE), put=at(x, .12 + row * .25, .03 * noise.noise(Vector((k, k, 0))), ry=4 * noise.noise(Vector((k * .7, 1, 1)))), bevel=.022, shape=chip, grit=.12)
+    for x, h in ((-.62, 1.16), (-.3, 1.08), (.86, 1.14), (.98, 1.05)):
+        m.add(limb((x, .8, .02), (x + .03, h, .05), .016, .014, 4), (.40, .27, .19))
+    for s in (1, -1):                                                                                      # two steel beams across it
+        m.add(cutbar((-1.14, .34, s * .24), (1.14, .42, s * .24), .085), IRON, bevel=.012)
+    for i in range(6):
+        x = -.92 + i * .3
+        m.add(slab([(x, -.05), (x + .13, -.05), (x + .19, .05), (x + .06, .05)], 0, .012), YELLOW, put=at(0, .405, .285), grit=.12, ink=9)
+    m.add(box(.5, .06, .1), (1, 1, 1), SIGN, put=at(.12, 1.07, .06), bevel=.01)
+    for i, (x, z) in enumerate(((-.8, .42), (-.35, .46), (.5, .4), (.95, .44), (-.6, -.4), (.3, -.44))):
+        m.add(lump(i + 5, 1, .5, .7), CONCRETE, put=at(x, .06, z, ry=i * 70, s=.13 - i * .012), grit=.12)
+    return m
+
+
+def gate():
+    """A steel gate of ours: two posts of cut concrete with lamps, and a leaf of patched plate."""
+    frame = Model("gate_frame")
+    for s in (-1, 1):
+        frame.add(box(.22, 1.16, .3, .82), CONCRETE, put=at(s * .84, .58, -.06), bevel=.03, grit=.1)
+        frame.add(box(.26, .12, .34), DARK, put=at(s * .84, .1, -.06), bevel=.015)
+        frame.add(slab(ngon(8, .07), 0, .12, .8), (.75, 1.0, .1), LAMP, put=at(s * .84, 1.16, -.06, rx=-90))
+    leaf = Model("gate_leaf")
+    leaf.add(box(.75, .9, .07), STEEL, put=at(0, .5, 0), bevel=.012, grit=.12)
+    for x in (-.35, .35):
+        leaf.add(box(.055, .94, .12), FRAME, put=at(x, .5, 0), bevel=.01)
+    for y in (.08, .5, .93):
+        leaf.add(box(.75, .055, .12), FRAME, put=at(0, y, 0), bevel=.01)
+    leaf.add(cutbar((-.32, .1, .05), (.32, .48, .05), .045), FRAME, bevel=.008)
+    leaf.add(box(.26, .2, .02), RUST, put=at(-.14, .3, .045, rz=6), bevel=.006, grit=.14)
+    leaf.add(box(.6, .1, .03), (1, 1, 1), SIGN, put=at(0, .72, .05), bevel=.008)
+    for s in (1, -1):
+        for i in range(4):
+            x = -.32 + i * .17
+            leaf.add(slab([(x, -.05), (x + .08, -.05), (x + .13, .05), (x + .05, .05)], 0, .01), YELLOW, put=at(0, .58, s * .04, ry=0 if s > 0 else 180), grit=.12, ink=9)
+    return [frame, leaf]
 
 
 def slabs():
@@ -237,6 +291,6 @@ def lumps():
 if __name__ == "__main__":
     OUT, only = sys.argv[1], sys.argv[2:]
     os.makedirs(OUT, exist_ok=True)
-    for m in [container(), roadblock(), car(), *signs(), *slabs(), *lumps()]:
+    for m in [container(), roadblock(), dead(), *gate(), car(), *signs(), *slabs(), *lumps()]:
         if not only or m.name in only:
             export(m, OUT)

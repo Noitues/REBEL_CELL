@@ -546,7 +546,7 @@ func test_what_a_blow_throws_up_settles_and_goes_and_the_street_stays_cracked_un
 	debris.throw(Vector3.ZERO, 3, "FOAM")
 	debris.crack(4, Vector3.ZERO, false)
 	assert_eq(debris.get_child_count(), 11, "a cloud, nine pieces and a crack")
-	for i in 60:
+	for i in ceili((RaidBoardDebris.LIE + RaidBoardDebris.GO + 0.5) / 0.05):
 		debris.advance(0.05)
 	await get_tree().process_frame
 	assert_eq(debris.get_child_count(), 1, "only the crack is left")
@@ -605,3 +605,18 @@ func test_a_close_look_shows_the_trap_with_whom_it_meets_and_the_combo_clear_of_
 			if not c.is_empty():
 				assert_true(view.stage.room().grow(1.0).encloses(view.marks._loop_of(c)), "%s %d: its loop is clear of the panels" % [raid, i])
 	assert_gt(looks, 3)
+
+
+func test_the_order_strikes_a_unit_out_when_the_container_is_down_on_it() -> void:
+	var column := RaidBoardColumn.new(RaidBoardView.LOOK)
+	add_child_autofree(column)
+	var units := [{"id": 1, "group": 0, "kind": "TRUCK", "out": false}, {"id": 2, "group": 0, "kind": "SCOUT", "out": true}]
+	column.show_units(units, 0)
+	assert_eq(column.stroke(2), 1.0, "who was out is struck out at once")
+	units[0]["out"] = true
+	column.show_units(units, 0, 1.0)
+	column._process(0.9)
+	assert_eq(column.stroke(1), 0.0, "not before it is hit")
+	assert_eq(column.stroke(2), 1.0)
+	column._process(0.3)
+	assert_eq(column.stroke(1), 1.0)

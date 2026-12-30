@@ -7,6 +7,8 @@ extends Node3D
 const CAR := preload("res://shaders/raid_board/raid_car.gdshader")
 const SEDAN := preload("res://assets/raid/props/car.glb")
 const WALL := preload("res://assets/raid/props/roadblock.glb")
+## Stones a blow at a roadblock throws.
+const RAM_STONES := 5
 const SIGNS := {"JAM": preload("res://assets/raid/props/sign_jam.glb"), "ORDERS": preload("res://assets/raid/props/sign_orders.glb"), "DARK": preload("res://assets/raid/props/sign_dark.glb")}
 ## How far a sign leans back to the camera (0: upright, 1: flat to it) and turns to show its side (radians).
 const SIGN_UP := 0.35
@@ -35,10 +37,12 @@ var _cars: Dictionary = {}  # corner -> {node, mat, front, dying, left}
 var _darks: Dictionary = {}  # corner -> metres it has run
 var _arrows: MeshInstance3D
 var _walls: Dictionary = {}  # street -> MeshInstance3D
-var _rammed: Dictionary = {}  # street -> seconds a ram goes on
+var _rammed: Dictionary = {}  # street -> the way it is shoved
 var _boxes: Dictionary = {}  # street -> {node, t: seconds until it is down, less than 0 when it is}
 ## Where dust and stones go.
 var debris: RaidBoardDebris
+## How far down in the street the camera is (0 to 1).
+var low := 0.0
 ## What things are of their size on the map: smaller down in the street.
 var bulk := 1.0:
 	set(v):
@@ -144,7 +148,15 @@ func advance(delta: float, near: float) -> void:
 		var w: MeshInstance3D = _walls[e]
 		w.visible = near > 0.01
 		w.scale = Vector3.ONE * maxf(0.01, near) * look.wall_high * bulk * look.metre
-		w.position = at_street(e) + (facing.x * sin(_t * 46.0) * 0.5 if _rammed.has(e) and fmod(_t, look.ram_seconds) < 0.18 else Vector3.ZERO)
+		w.position = at_street(e)
+		if _rammed.has(e) and not Settings.reduce_motion:
+			var beat := fmod(_t, look.ram_seconds)
+			var shove := exp(-beat * 9.0)
+			w.position += (_rammed[e] as Vector3) * look.ram_shove * look.metre * shove + facing.x * sin(_t * 46.0) * 0.5 * shove
+			w.position.y += 2.0 * look.metre * shove
+			if beat < delta and near > 0.5:  # a blow: its stones and dust
+				debris.throw(at_street(e), RAM_STONES, "RAM")
+				debris.dust(at_street(e), 0.28)
 	for e: int in _boxes:
 		_fall(e, delta)
 	debris.advance(delta)
@@ -175,8 +187,11 @@ func _put_sign(kind: String, n: int) -> MeshInstance3D:
 func _lean(node: Node3D, n: int, tall: float) -> void:
 	var upright := Basis(facing.x, Vector3.UP, facing.x.cross(Vector3.UP))
 	var turned := upright.get_rotation_quaternion().slerp(facing.get_rotation_quaternion(), SIGN_UP) * Quaternion(Vector3.UP, SIGN_TURN)
-	node.basis = Basis(turned).scaled(Vector3.ONE * tall * look.prop_high * bulk * bulk * look.metre)
-	node.position = _world(_model.corners[n]) + facing.x * look.prop_side * bulk * bulk * look.metre + facing.z * IN_FRONT
+	if low > 0.0:
+		turned = turned.slerp(upright.get_rotation_quaternion() * Quaternion(Vector3.UP, SIGN_TURN), low)  # in the street it stands
+	var share := lerpf(bulk * bulk, minf(bulk * bulk, look.low_sign), low)
+	node.basis = Basis(turned).scaled(Vector3.ONE * tall * look.prop_high * share * look.metre)
+	node.position = _world(_model.corners[n]) + facing.x * look.prop_side * share * look.metre + facing.z * IN_FRONT
 
 
 # --- traffic -------------------------------------------------------------------------------
@@ -334,7 +349,8 @@ func _wall_news(f: Dictionary, before: Dictionary, jump: bool) -> void:
 	_rammed.clear()
 	for u: Dictionary in f["units"]:
 		if int(u["smash"]) >= 0 and not u["out"]:
-			_rammed[int(u["smash"])] = true
+			var way := _model.middle(int(u["smash"]))[0] - _model.corners[int(u["corner"])]
+			_rammed[int(u["smash"])] = Vector3(way.x, 0, way.y).normalized()
 	for e: int in _walls.keys():
 		if stands.has(e):
 			continue

@@ -176,9 +176,11 @@ func _sink(share: float, small: float) -> void:
 	camera.yaw_deg = look.yaw_deg + look.low_turn * share
 	camera.pitch_deg = lerpf(look.pitch_deg, look.low_pitch, share)
 	_all(&"low", share)
+	props.low = share
 	props.bulk = bulk
+	works.bulk = bulk
 	props.debris.bulk = bulk
-	figures.bulk = bulk
+	figures.bulk = bulk * lerpf(1.0, look.wide_figures, share * (1.0 - small))
 	effects.set_bulk(bulk)
 
 
