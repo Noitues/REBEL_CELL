@@ -10529,3 +10529,6 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - After round 14 (average 7.1): a trooper that stands faces the camera (`STAND_TURN`) with level feet, wider hips and a higher head: from this height a leg that was set back was hidden by the body, which read as one leg. From above every
   house has one tone with its own edge and the light of a quarter ends at its walls. Foam has three values far apart and is dark away from the burst; smoke is one opaque body that wears away by shrinking. Fire light falls off in steps.
   Nothing is parked under a container (`KEPT` 12); its landing light lasts longer; no house is narrower than `thin_least`. What holds a unit is told by vinyl pips with a white edge.
+- After round 15 (average 7.4): up close smoke is one plume to a card (`raid_plume.gdshader`), its billows joined and its underside lit; the loose puffs remain for the map. Foam is lit as one body with hills wider than a lump, and lump against
+  lump is a fold, not an outline. Fire light falls off in torn steps and goes red outwards; flames hold their height longer. Units under a container are seen pressed flat as it lands, and only then are gone. A stampede is framed on its largest
+  crowd (`turn_most`). Roofs from above come in three values; our own works are worn and darker; a street's mark under a crowd is pale.

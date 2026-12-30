@@ -24,7 +24,11 @@ const WIDE := 0.85
 const CAR_HIGH := 0.12
 ## So far are the flames on a car drawn before it (world units).
 const BEFORE_CAR := 8.0
-const PUFFS := 18
+## A plume up close: how high its card is (shares of `smoke_high`), how wide of that, and how far to the lee of its foot.
+const PLUME := preload("res://shaders/raid_board/raid_plume.gdshader")
+const PLUME_HIGH := 1.25
+const PLUME_WIDE := 0.72
+const PLUME_LEAN := 0.14
 const STACK_EACH := 7
 const SCORCH := preload("res://shaders/raid_board/raid_scorch.gdshader")
 const UNDER := 2
@@ -74,7 +78,7 @@ func open(p_model: RaidBoardModel) -> void:
 func set_bulk(share: float) -> void:
 	_bulk = share
 	for q: Dictionary in _fires.values():
-		for m: ShaderMaterial in [q["mat"], q["smoke"], q["scorch"]]:
+		for m: ShaderMaterial in [q["mat"], q["smoke"], q["scorch"], q["plumes"]]:
 			m.set_shader_parameter(&"bulk", share)
 		if q.has("car"):
 			(q["car"] as Node3D).scale = Vector3.ONE * look.car_long * look.metre * BURNING * share
@@ -299,13 +303,18 @@ func _smoke(q: Dictionary, z: Dictionary, from: Vector2, hearths: PackedVector2A
 	for n in range(3, hearths.size(), STACK_EACH):
 		if Array(_standing).all(func(p: Vector2) -> bool: return p.distance_to(hearths[n]) > UNSMOKED):  # none before a unit
 			stacks.append(hearths[n])
-	var s := _swarm(RaidBoardDebris.mesh_of(RaidBoardDebris.LUMPS[1]), SMOKE, pts.size() + stacks.size() * PUFFS, SMOKE_OVER)
-	for i in stacks.size() * PUFFS:
-		var n := i / PUFFS
-		var share := 1.0 if n == 0 else 0.68
-		var p := stacks[n]
-		(s["mm"] as MultiMesh).set_instance_transform(pts.size() + i, Transform3D(Basis.IDENTITY, Vector3(p.x + (luck(i + 3) - 0.5) * 8.0, 5.0, p.y) * look.metre))
-		(s["mm"] as MultiMesh).set_instance_custom_data(pts.size() + i, Color(p.distance_to(from), float(i % PUFFS) / PUFFS, look.smoke_high * 1.7 * look.metre * share, -look.smoke_big * 1.45 * look.metre * share))
+	var s := _swarm(RaidBoardDebris.mesh_of(RaidBoardDebris.LUMPS[1]), SMOKE, pts.size(), SMOKE_OVER)
+	var card := QuadMesh.new()
+	card.size = Vector2.ONE
+	card.center_offset = Vector3(PLUME_LEAN, 0.5, 0)
+	var plumes := _swarm(card, PLUME, stacks.size(), SMOKE_OVER)
+	for n in stacks.size():
+		var high := look.smoke_high * look.metre * (PLUME_HIGH if n == 0 else PLUME_HIGH * lerpf(0.55, 0.85, luck(n + 3)))
+		(plumes["mm"] as MultiMesh).set_instance_transform(n, Transform3D(Basis.from_scale(Vector3(high * PLUME_WIDE, high, 1.0)), Vector3(stacks[n].x, 5.0, stacks[n].y) * look.metre))
+		(plumes["mm"] as MultiMesh).set_instance_custom_data(n, Color(stacks[n].distance_to(from), luck(n + 17), 0.0))
+	(plumes["mat"] as ShaderMaterial).set_shader_parameter(&"tone", look.smoke_color)
+	(plumes["node"] as Node).reparent(q["node"], false)
+	q["plumes"] = plumes["mat"]
 	for i in pts.size():
 		var far := pts[i].distance_to(from)
 		var share := lerpf(1.0, 0.55, clampf(far / look.jam_queue, 0.0, 1.0))
@@ -362,7 +371,7 @@ func _sweep(delta: float) -> void:
 			q["front"] = float(q["front"]) + delta * look.spread_speed
 			mat.set_shader_parameter(&"front", q["front"])
 			if q.has("smoke"):
-				for m: ShaderMaterial in [q["smoke"], q["scorch"]]:
+				for m: ShaderMaterial in [q["smoke"], q["scorch"], q["plumes"]]:
 					m.set_shader_parameter(&"front", q["front"])
 					m.set_shader_parameter(&"out_share", 1.0 - clampf(float(q["left"]) / GONE, 0.0, 1.0))
 			if q.get("burnt", -1.0) >= 0.0:

@@ -952,7 +952,7 @@ func _draw_over() -> void:
 			continue
 		if live.has(i):
 			_armed(stage.pixel(m[0]), 14.0 * s)
-		RaidBoardGlyphs.feature(_over, f["type"], stage.pixel(m[0]), 11.0 * s, look.plan_line, used.has(float(i)))
+		RaidBoardGlyphs.feature(_over, f["type"], stage.pixel(m[0]), 11.0 * s, look.plan_line, used.has(float(i)) or _crowded(stage.pixel(m[0])))
 	if stage.near() < 0.95:
 		for e: float in _now["roadblocks"]:
 			if stage.works.is_gate(int(e)) or (hands.held == RaidBoardHands.DRIVE and hands.from == int(e)):

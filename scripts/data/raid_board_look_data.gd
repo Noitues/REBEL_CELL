@@ -191,6 +191,8 @@ const ZONES := 3
 @export var arrive_from: Vector2 = Vector2(135, 40)
 @export var arrive_wide: float = 1.5
 @export var arrive_seconds: float = 1.3
+## Our works are scrap: greyer and darker than what drives past them.
+@export var works_paint: Color = Color(0.78, 0.75, 0.72)
 @export var gate_high: float = 60.0
 ## A street walled up for good.
 @export var dead_high: float = 52.0
@@ -237,7 +239,7 @@ const ZONES := 3
 @export var open_wide: float = 38.0
 @export var event_most: Vector2 = Vector2(105, 80)
 ## So far apart when a crowd turns round.
-@export var turn_most: Vector2 = Vector2(265, 180)
+@export var turn_most: Vector2 = Vector2(150, 110)
 ## How wide (metres) what the player looks at is, a step of the wheel each.
 @export var look_steps: PackedFloat32Array = [1100.0, 560.0, 200.0]
 ## Down in the street: the camera sinks and turns when what it shows is narrower than y metres, and is all the way down at x.

@@ -113,7 +113,8 @@ func _node(mesh: Mesh, high: float) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
 	var mat := RaidBoardParts.skin(high * look.metre, ORDER, true)
-	mat.set_shader_parameter(&"wear", 0.7)
+	mat.set_shader_parameter(&"wear", 0.95)
+	mat.set_shader_parameter(&"paint_all", look.works_paint)
 	mat.set_shader_parameter(&"stain", look.rust)
 	mat.set_shader_parameter(&"sign_color", look.border)
 	node.material_override = mat
@@ -142,7 +143,7 @@ func _rubble(e: int) -> void:
 		var part := PencilShapes.trim(line, s, s + 1.0)
 		for k in STONES if part.size() > 1 else 0:
 			i += 1
-			var big := (4.0 + 9.0 * RaidBoardEffects.luck(i)) * look.metre
+			var big := (5.0 + 17.0 * pow(RaidBoardEffects.luck(i), 2.0)) * look.metre
 			var at := part[0] + Vector2(RaidBoardEffects.luck(i + 31) - 0.5, RaidBoardEffects.luck(i + 57) - 0.5) * 30.0
 			var turn := Basis.from_euler(Vector3(RaidBoardEffects.luck(i + 3) * 0.8, RaidBoardEffects.luck(i + 5) * TAU, 0.3))
 			spots.append(Transform3D(turn.scaled(Vector3(1.2, 0.75, 1.0) * big), Vector3(at.x * look.metre, big * 0.3, at.y * look.metre)))
@@ -160,7 +161,7 @@ func _rubble(e: int) -> void:
 		node.material_override = RaidBoardParts.skin(look.metre * 9.0, ORDER, true)
 		(node.material_override as ShaderMaterial).set_shader_parameter(&"wear", 0.8)
 		if n > 0:
-			(node.material_override as ShaderMaterial).set_shader_parameter(&"paint_all", look.pavement)
+			(node.material_override as ShaderMaterial).set_shader_parameter(&"paint_all", look.pavement * look.works_paint)
 		add_child(node)
 
 

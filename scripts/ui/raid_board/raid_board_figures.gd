@@ -23,6 +23,9 @@ const MODELS := {
 ## How much of a model the foam hides (share of its height).
 ## No two of them walk in step (radians of the gait).
 ## Who stands keeps so much of the way it looked: from so high up a leg that is further off goes behind the body.
+## Under a container a unit is pressed so much wider, and is seen for so many seconds as it lands.
+const SPREAD := 1.25
+const UNDER_FOR := 0.16
 const STAND_TURN := 0.12
 const OUT_OF_STEP := 2.1
 const SUNK := 0.16
@@ -169,8 +172,7 @@ func break_up(id: int, kind: String, tint: Color, flat: float = 1.0) -> bool:
 		return false
 	var b: Node3D = _bodies[id]
 	var model: Node3D = b.get_node("Model")
-	b.scale_object_local(Vector3(1.0, flat, 1.0))
-	model.visible = flat >= 1.0
+	b.scale_object_local(Vector3(1.0 if flat >= 1.0 else SPREAD, flat, 1.0 if flat >= 1.0 else SPREAD))
 	if not _surfaces.has(kind):
 		_surfaces[kind] = RaidBoardBits.surface_of(model.get_children(), look.model_bits)
 	var spots: Array[Dictionary] = []
@@ -192,7 +194,7 @@ func break_up(id: int, kind: String, tint: Color, flat: float = 1.0) -> bool:
 		spots.append({"at": at, "color": tint if paint.a > 0.1 and paint.a < 0.9 else Color(paint, 1.0), "after": after, "way": thrown})
 	bits.burst(spots, look.model_bit_high * look.body_high * bulk * look.metre, look.body_high * bulk * look.metre * 0.6)
 	(b.get_node("Pool") as Node3D).visible = false
-	_breaking.append({"body": b, "mat": _states[id]["mat"], "age": 0.0})
+	_breaking.append({"body": b, "mat": _states[id]["mat"], "age": 0.0, "boxed": flat < 1.0})
 	_bodies.erase(id)
 	_states.erase(id)
 	return true
@@ -203,7 +205,9 @@ func _come_apart(delta: float) -> void:
 		q["age"] += delta
 		var share := clampf((q["age"] - look.break_flash) / look.break_seconds, 0.0, 1.0)
 		var mat: ShaderMaterial = q["mat"]
-		mat.set_shader_parameter(&"flash", 1.0 if q["age"] < look.break_flash else 0.0)
+		mat.set_shader_parameter(&"flash", 1.0 if q["age"] < look.break_flash and not q["boxed"] else 0.0)
+		if q["boxed"] and q["age"] > UNDER_FOR:  # it is all under the container now
+			(q["body"] as Node3D).visible = false
 		for m: ShaderMaterial in [mat, mat.next_pass]:
 			m.set_shader_parameter(&"gone", share)
 		if share >= 1.0:

@@ -199,7 +199,7 @@ void fragment() {
 		vec3 ground = rb_linear(COLOR.rgb);
 		vec3 quarter = mix(ground / max(max(ground.r, ground.g), max(ground.b, 0.001)), vec3(0.62, 0.55, 0.9), 0.5);
 		float busy = rb_busy(at.xz), one = rb_hash(vec2(UV2.x, 3.0));
-		vec3 roof = rb_quarter(ground, at.xz - from_mid.xy * metre, unlit) * mix(1.0, 1.7, mark); // every roof has one tone, and its edge ends it
+		vec3 roof = rb_quarter(ground, at.xz - from_mid.xy * metre, unlit) * (one > 0.72 ? 1.75 : (one > 0.36 ? 1.1 : 0.62)) * mix(1.0, 1.5, mark); // every roof has one tone, and its edge ends it
 		float hue = rb_noise(at.xz * 0.05 + 21.0);
 		vec3 glow_up = hue > 0.56 ? vec3(0.9, 0.12, 0.42) : (hue > 0.44 ? vec3(0.95, 0.45, 0.15) : vec3(0.08, 0.5, 0.6));
 		vec3 from_up = roof;
@@ -211,7 +211,7 @@ void fragment() {
 			from_up = quarter * (out_dir.z > 0.6 ? 0.023 : (out_dir.x < 0.0 ? 0.03 : 0.018)) * (1.0 + 0.6 * busy);
 			from_up = mix(roof * 0.8, from_up * 1.25, mark); // small houses are one mass, only the big ones have walls to see
 			vec2 lot = vec2(UV.x, up) / vec2(26.0, 22.0), in_lot = fract(lot);
-			float lit_up = step(1.0 - 0.05 * busy - 0.03 * mark, rb_hash(floor(lot) + UV2.x)) * step(0.18, in_lot.x) * step(in_lot.x, 0.82) * step(0.25, in_lot.y) * step(in_lot.y, 0.8);
+			float lit_up = step(1.0 - 0.03 * busy - 0.02 * mark, rb_hash(floor(lot) + UV2.x)) * step(0.18, in_lot.x) * step(in_lot.x, 0.82) * step(0.25, in_lot.y) * step(in_lot.y, 0.8);
 			from_up += mix(vec3(1.0, 0.56, 0.2), vec3(1.0, 0.36, 0.5), step(0.82, one)) * lit_up * 0.6 * mark * (1.0 - unlit);
 			float shops = step(0.3, rb_hash(vec2(floor(UV.x / 26.0), UV2.x))) * step(up, 9.0) * step(0.5, busy); // the light of its shops lies along the street
 			from_up += glow_up * shops * mix(0.2, 0.7, mark) * (0.5 + 0.5 * busy) * (1.0 - unlit);

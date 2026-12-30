@@ -26,7 +26,7 @@ const DUST_AT := 0.08
 const STAY := 4.0
 const CRACKING := 0.12
 ## The light of a landing, seconds.
-const FLASHING := 0.8
+const FLASHING := 0.5
 const FLASH := preload("res://shaders/raid_board/raid_flash.gdshader")
 ## How much of its speed a stone keeps as it bounces.
 const BOUNCE := 0.32
