@@ -24,7 +24,7 @@ Raid houses stand within 350 m of our HQ, masses everywhere else. In the lab a b
 
 **P3 Resume in a room, fight or raid:** the end of A5 goes on through the room's window or door ("rooms"), or from REST by the raid's tilt ("cityraid"). What was done before is never played again.
 
-**H7 The file closes.** Lost: the folder shuts over the **living** city, small enough that the city is seen round it, and is taken away; our light goes out. Won: our sheets slide off. Then in both the camera flies from the end's far pose to TITLE, about 1.2 s, and the sign comes on when it has landed. So the end may keep its own far pose, and the sign never has to stand in front of the tower.
+**H7 The file closes.** Lost: the folder shuts over the **living** city, small enough that the city is seen round it, and is taken away; our light goes out. Won: our sheets slide off. Then in both the camera flies from the end's far pose to TITLE, about 1.2 s, and the sign comes on when it has landed. So the end may keep its own far pose, and the sign never has to stand in front of the tower. From group end (2026-12-30, on `claude/helper-end`): the far pose is `HqPose.far()`, as a `CityPose` `HqPose.city_pose()`; it may still move when the real Genome Core stands there, so read it, never copy it. `HqCaseFile` is one Control without a city, so the sheets slide off as they are.
 
 **A1 Launch.** The program starts on a picture of TITLE with every light out, made from the same city. The real city takes its place behind it, still dark, at the same pose, so nothing is seen to change. Then the lights come on from our feet to the Core, the sign strikes, the stickers slap on. If the city is late the dark picture stays and the menu works.
 
