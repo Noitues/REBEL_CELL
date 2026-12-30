@@ -69,7 +69,7 @@ void fragment() {
 	float y = abs(UV.y), left = min(COLOR.r > 0.5 ? UV.x : 1000.0, COLOR.g > 0.5 ? UV2.y - UV.x : 1000.0);
 	vec3 col;
 	if (kind == POST) col = vec3(0.016, 0.018, 0.024) * (NORMAL.y > 0.5 ? 1.5 : 1.0);
-	else if (kind == LAMP) col = lamp * 10.0 * (1.0 - dark) + 0.02;
+	else if (kind == LAMP) col = lamp * vec3(7.0, 4.4, 2.0) * (1.0 - dark) + 0.02;
 	else {
 		if (kind == WALK) {
 			vec2 slab = abs(fract(UV / 6.5) - 0.5) * 6.5;

@@ -30,14 +30,15 @@ void fragment() {
 	p.y = -p.y;
 	vec2 c = rb_facet(p * 4.2 + seed * 13.0, seed) / 4.2 - seed * 13.0 / 4.2; // the flat facet this is a part of
 	float gone = pow(age, 1.3) * 0.85; // it wears away from its edges and does not fade
-	float left = puff(mix(p, c, 0.65)) - gone;
+	c = mix(p, c, 0.3); // broken, but a cloud: hard facets are for what is hard
+	float left = puff(c) - gone;
 	if (left < 0.0) discard;
 	vec2 lump = c * 1.15 + (vec2(rb_noise(c * 1.9 + seed * 5.0), rb_noise(c * 1.9 + seed * 5.0 + 8.0)) - 0.5) * 0.9; // a round cloud with smaller ones on it
 	vec3 way = normalize(vec3(lump, 0.6));
 	float light = dot(way, normalize(vec3(-0.45, 0.8, 0.3)));
 	vec3 col = tone * (light > 0.6 ? vec3(1.1, 0.97, 0.82) : (light > 0.08 ? vec3(0.72, 0.63, 0.56) : vec3(0.36, 0.31, 0.31)));
-	col += rb_neon(rb_noise(at * 0.12 + 5.0)) * col * 0.22 * step(0.5, abs(way.x)) * (1.0 - rb_dark(at)); // the shops beside it
-	col = mix(tone * 0.13, col, step(0.045, left)); // lined where it stands before the street or another
+	col += rb_neon(rb_noise(at * 0.12 + 5.0)) * col * 0.38 * step(0.35, abs(way.x)) * (1.0 - rb_dark(at)); // the shops beside it
+	col = mix(tone * 0.2, col, step(0.028, left)); // lined where it stands before the street or another
 	ALBEDO = (col + rb_fire(at, rc_time(TIME)) * 0.4) * mix(1.0, 0.45, rb_dark(at));
-	ALPHA = 0.97;
+	ALPHA = 0.9 * (1.0 - 0.75 * smoothstep(0.35, 1.0, age)) * smoothstep(0.0, 0.05 + 0.25 * age, left); // thin at its edge, thinner as it settles
 }

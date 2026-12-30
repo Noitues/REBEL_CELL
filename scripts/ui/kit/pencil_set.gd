@@ -190,6 +190,15 @@ func end() -> void:
 			_words.erase(key)
 
 
+## Takes every mark whose key begins with `start` away at once, without the cloth (the ground under it moves).
+func drop(start: String) -> void:
+	for key: String in _marks.keys():
+		if key.begins_with(start):
+			(_marks[key] as Node).queue_free()
+			_marks.erase(key)
+			_keys.erase(key)
+
+
 ## Wipes every mark and word off (the view closed its pencil).
 func wipe_all() -> void:
 	begin()

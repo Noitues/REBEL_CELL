@@ -297,6 +297,7 @@ func set_event(share: float) -> void:
 ## The last combo's name and loop are gone before the camera leaves them.
 func drop_combo() -> void:
 	_word_left = 0.0
+	_call.drop("combo")  # at once: a cloth would wipe it in the picture while the city moves on under it
 	if _named != null:
 		_named.queue_free()
 		_named = null

@@ -21,7 +21,7 @@ void vertex() {
 	grown *= 1.0 + 0.6 * sin(clamp(grown, 0.0, 1.0) * 3.14159);
 	float past = front - INSTANCE_CUSTOM.x;
 	grown *= 1.0 + 0.7 * step(0.8, bulk + 0.5) * smoothstep(20.0, 60.0, past) * (1.0 - smoothstep(300.0, 520.0, past)); // it flares up as it takes hold
-	grown *= 1.0 + 0.9 * (1.0 - step(0.8, bulk)) * smoothstep(25.0, 60.0, past) * (1.0 - smoothstep(90.0, 210.0, past)); // a wall of fire runs with its front
+	grown *= 1.0 + 0.55 * (1.0 - step(0.8, bulk)) * smoothstep(25.0, 60.0, past) * (1.0 - smoothstep(90.0, 210.0, past)); // a wall of fire runs with its front
 	if (INSTANCE_CUSTOM.z > 0.0) grown = max(grown, 1.45 * smoothstep(20.0, 60.0, past) * (1.0 - out_share));
 	vec3 foot = MODEL_MATRIX[3].xyz;
 	vec2 size = vec2(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz)) * grown * pow(bulk, 0.9) * (INSTANCE_CUSTOM.z > 0.0 ? 1.0 : step(seed, bulk + 0.05));
@@ -61,10 +61,10 @@ void fragment() {
 	vec3 col = vec3(0.0);
 	float px = clamp(fwidth(body) * 2.2, 0.012, 0.045); // a big flame has no thicker an edge than a small one
 	float a = 0.0, off = smoothstep(25.0, 120.0, away); // hottest where it began, deep red out along the streets
-	if (body > px * 0.6) { col = mix(outer, middle, 0.45) * mix(1.0, 0.75, off); a = 1.0; } // thin at its edge: it is light, no outline
-	if (body > px * 1.3) col = mix(middle, mix(outer, middle, 0.7), off);
-	if (body > 0.22) col = mix(mix(middle, core, 0.7) * 1.15, mix(middle, core, 0.25), off);
-	if (body > 0.38 + 0.14 * seed) col = mix(core * 1.45, mix(middle, core, 0.75), off);
+	if (body > px * 0.6) { col = mix(outer, middle, 0.15) * mix(1.0, 0.75, off); a = 1.0; } // thin at its edge: it is light, no outline
+	if (body > px * 0.8 + 0.09) col = mix(middle, mix(outer, middle, 0.7), off);
+	if (body > 0.34) col = mix(mix(middle, core, 0.7) * 1.15, mix(middle, core, 0.25), off);
+	if (body > 0.56 + 0.16 * seed) col = mix(core * 1.45, mix(middle, core, 0.75), off);
 	vec2 e = vec2(p.x * 9.0, p.y * 9.0 - t * 2.6);
 	vec2 ec = floor(e);
 	float ember = step(0.93, rb_hash(ec + seed)) * step(length(fract(e) - 0.5), 0.13) * step(0.3, p.y) * step(p.y, 0.95);

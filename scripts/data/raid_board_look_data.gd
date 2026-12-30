@@ -201,9 +201,9 @@ const ZONES := 3
 ## How far (metres) a blow shoves a roadblock.
 @export var ram_shove: float = 5.0
 ## The blow that breaks a roadblock: seconds from the run-up to the crash, how far back it starts (body heights), how long the camera stays.
-@export var ram_charge: float = 0.7
-@export var ram_back: float = 0.7
-@export var ram_stay: float = 2.2
+@export var ram_charge: float = 0.95
+@export var ram_back: float = 1.7
+@export var ram_stay: float = 2.6
 @export var ram_look: Vector2 = Vector2(110, 69)
 @export var chunks: int = 26
 ## How much the lights of the city and of the machines bloom.

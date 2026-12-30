@@ -68,11 +68,9 @@ func _draw() -> void:
 	if not big:
 		RaidBoardGlyphs.solid(self, id, box.get_center() - Vector2(0, size.y * 0.09), size.x * SIGN_SMALL, Palette.VINYL_INK)
 		_dots(Vector2(box.get_center().x, box.end.y - size.y * 0.17), size.x * 0.0115, Palette.VINYL_INK, Palette.VINYL_INK)
-		if struck:
-			var a := box.position + Vector2(-5, box.size.y + 4)
-			var b := box.position + Vector2(box.size.x + 5, -4)
-			draw_line(a, b, Palette.PENCIL_SHADOW, 9.0, true)
-			draw_line(a, b, Palette.PENCIL_THREAT, 6.0, true)
+		var a := box.position + Vector2(-5, box.size.y + 4)
+		var b := box.position + Vector2(box.size.x + 5, -4)
+		PencilSet.show_on(self, [PackedVector2Array([a, (a + b) * 0.5, b])] if struck else [], GreasePencilMark.Ink.THREAT)
 		return
 	var art := Rect2(box.position + Vector2(EDGE, EDGE), Vector2(size.x - EDGE * 2.0, ART_HIGH - EDGE))
 	draw_rect(art, tone)

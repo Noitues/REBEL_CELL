@@ -65,7 +65,7 @@ void fragment() {
 	vec3 hill = normalize(vec3(here - swell(at.xz + vec2(e, 0.0)), 0.16, here - swell(at.xz + vec2(0.0, e))));
 	vec3 own_way = normalize(mix(way, normalize(round_way), 0.45));
 	float lit = dot(normalize(mix(own_way, hill, bulk < 0.8 ? 0.6 : 0.0)), normalize(vec3(-0.5, 0.75, 0.42)));
-	vec3 col = tone * (lit > 0.74 ? vec3(0.8, 0.92, 0.88) : (lit > 0.42 ? vec3(0.36, 0.53, 0.52) : (lit > 0.0 ? vec3(0.13, 0.24, 0.28) : vec3(0.06, 0.12, 0.16))));
+	vec3 col = tone * (lit > 0.74 ? vec3(0.98, 1.0, 0.96) : (lit > 0.42 ? vec3(0.45, 0.62, 0.6) : (lit > 0.0 ? vec3(0.13, 0.24, 0.28) : vec3(0.06, 0.12, 0.16))));
 	float each = fract(seed * 7.0 + dot(floor(way * 9.0), vec3(3.17, 5.71, 2.37)));
 	col *= 0.8 + 0.4 * each; // no two facets alike, some of them cream
 	col = mix(col, col * vec3(1.03, 1.0, 0.96), step(0.72, each));

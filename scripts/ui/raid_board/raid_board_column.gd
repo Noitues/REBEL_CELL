@@ -13,6 +13,7 @@ const STROKE := 0.16
 var look: RaidBoardLookData
 var _units: Array = []
 var _round := 0
+var _wax: PencilSet
 var _out: Dictionary = {}  # unit id -> seconds until its stroke is done
 
 
@@ -20,6 +21,7 @@ func _init(p_look: RaidBoardLookData) -> void:
 	look = p_look
 	name = "Column"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_wax = PencilSet.under(self)
 
 
 ## Shows `units` (the frame's) in round `round_now`; who went out only now is struck through after `wait` seconds (0: is so already).
@@ -51,6 +53,7 @@ func stroke(id: int) -> float:
 
 
 func _draw() -> void:
+	var strikes := {}  # unit id -> the middle of its mark
 	var at := {}
 	var counts := {}
 	for u: Dictionary in _units:
@@ -71,4 +74,14 @@ func _draw() -> void:
 		else:
 			RaidBoardGlyphs.outline(self, ring, Palette.PAPER_INK_SOFT, 2.0)
 		if struck > 0.0:
-			draw_line(p + Vector2(-MARK, MARK) * 1.2, p + Vector2(MARK, -MARK) * 1.2 * (2.0 * struck - 1.0), Palette.PENCIL_THREAT, 3.0, true)
+			strikes[int(u["id"])] = p
+	_strike.call_deferred(strikes)
+
+
+## Lays the red strokes through the marks of who is out, as far as each is drawn.
+func _strike(strikes: Dictionary) -> void:
+	_wax.begin()
+	for id: int in strikes:
+		var p: Vector2 = strikes[id]
+		_wax.stroke("out%d" % id, [PackedVector2Array([p + Vector2(-MARK, MARK) * 1.2, p, p + Vector2(MARK, -MARK) * 1.2])] as Array[PackedVector2Array], GreasePencilMark.Ink.THREAT, stroke(id), 0.0, false, id)
+	_wax.end()

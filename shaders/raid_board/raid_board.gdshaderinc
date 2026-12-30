@@ -76,8 +76,9 @@ vec3 rb_fire_on(vec3 at, vec3 way, float time) {
 		if (fire_spots[i].w <= 0.0) continue;
 		vec2 to = fire_spots[i].xy - at.xz;
 		float l = length(to), face = dot(way, normalize(vec3(to.x, 0.35 * l + 0.5, to.y)));
-		f += fire_spots[i].w * exp(-1.1 * pow(l / fire_spots[i].z, 2.0)) * (face > 0.55 ? 1.0 : (face > 0.1 ? 0.4 : 0.0));
+		f += fire_spots[i].w * exp(-2.0 * pow(l / fire_spots[i].z, 2.0)) * (face > 0.55 ? 1.0 : (face > 0.1 ? 0.4 : 0.0));
 	}
+	f = f > 0.55 ? f : (f > 0.2 ? 0.3 : 0.0); // near, far, and the night
 	return fire_color * min(f, 1.6) * (0.9 + 0.1 * sin(time * 9.0));
 }
 
@@ -157,14 +158,14 @@ bool rb_decked(vec3 at, vec4 line, float half_wide, float under) {
 vec3 rb_pool(vec2 p) {
 	float hue = rb_noise(p * 0.05 + 21.0), much = rb_noise(p * 0.085 + 60.0) + 0.16 * rb_busy(p);
 	vec3 c = mix(mix(vec3(0.06, 0.34, 0.42), vec3(0.8, 0.4, 0.12), smoothstep(0.36, 0.44, hue)), vec3(0.75, 0.1, 0.34), smoothstep(0.6, 0.66, hue));
-	return c * (0.02 * smoothstep(0.4, 0.6, much) + 0.07 * smoothstep(0.62, 0.78, much) + 0.1 * smoothstep(0.82, 0.95, much));
+	return c * (0.035 * smoothstep(0.4, 0.6, much) + 0.13 * smoothstep(0.62, 0.78, much) + 0.17 * smoothstep(0.82, 0.95, much));
 }
 
 // A quarter of the city from above, on ground of the colour `ground` (linear): one tone, and the light over it.
 vec3 rb_quarter(vec3 ground, vec2 p, float unlit) {
 	vec3 own = mix(ground / max(max(ground.r, ground.g), max(ground.b, 0.001)), vec3(0.5, 0.5, 0.95), 0.55);
-	own = mix(vec3(dot(own, vec3(0.3, 0.55, 0.15))), own, 0.38);
-	return own * 0.036 + rb_pool(p) * (1.0 - unlit);
+	own = mix(vec3(dot(own, vec3(0.3, 0.55, 0.15))), own, 0.25);
+	return own * 0.045 + rb_pool(p) * (1.0 - unlit);
 }
 
 // Soft clouds, 0 to 1.

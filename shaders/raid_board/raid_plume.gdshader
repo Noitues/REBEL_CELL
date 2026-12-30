@@ -40,12 +40,12 @@ float bulge(vec2 p, float t) {
 }
 
 void fragment() {
-	float t = rc_time(TIME) * 0.34, y = 1.0 - UV.y;
+	float t = rc_time(TIME) * 0.6, y = 1.0 - UV.y;
 	if (ran < 0.02) discard;
 	vec2 p = vec2(UV.x - 0.36, y), climbs = vec2(0.0, t / 5.5);
 	vec2 c = rb_facet((p - climbs) * 25.0, seed * 7.0) / 25.0 + climbs; // the flat facet this is a part of, that climbs with it
 	float torn = (rb_noise((p - climbs) * 34.0) - 0.5) * 0.012;
-	float body = bulge(mix(p, c, 0.6), t) + torn - 0.012 - 0.05 * smoothstep(0.1, 0.0, y);
+	float body = bulge(mix(p, c, 0.6), t) + torn - 0.012;
 	if (body < 0.0) discard;
 	vec2 e = vec2(0.012, 0.0);
 	float mid = bulge(c, t);
@@ -57,5 +57,5 @@ void fragment() {
 	col += vec3(0.95, 0.27, 0.035) * hot * (under > 0.6 ? 1.0 : (under > 0.1 ? 0.5 : 0.08));
 	col = mix(mix(ink, col, 0.7 * smoothstep(0.4, 0.8, y)), col, smoothstep(0.004, 0.0075, body)); // one line round all of it
 	ALBEDO = col * mix(1.0, 0.6, rb_dark(NODE_POSITION_WORLD.xz));
-	ALPHA = 0.97 * (1.0 - 0.7 * smoothstep(0.6, 1.0, y / max(ran, 0.01) + 0.2 * (one - 0.5)));
+	ALPHA = 0.95 * smoothstep(0.0, 0.13, y + 0.05 * (one - 0.5)) * (1.0 - 0.7 * smoothstep(0.6, 1.0, y / max(ran, 0.01) + 0.2 * (one - 0.5)));
 }
