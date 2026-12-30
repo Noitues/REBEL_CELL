@@ -10592,7 +10592,13 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - New saved state, absent from the save at its default (an old save hashes as before) and read by no rule: `OperativeState.fights_won`, `elites_beaten`; `CampaignState.last_run`. CREW shows them.
 - The pages read one page of facts (`PanelFacts`). Today's rules fill what they have; the /root stickers, levels and raid stock come from the lab's fixture until those rules are in the game.
 - A choice that waits is made in the city only; elsewhere the open slot is shown. One sign for it everywhere: two lime chevrons (`ChoiceMark`).
-
+- Over the raid board (`RaidPanels`, mounted beside it): an open panel holds the board (`RaidBoardView.hold`). HQ and CREW take traps left, posts, combos and upgrades from the shown
+  frame, the rest from the campaign. Esc closes the page of combos first, then asks for PAUSE. The board of today's auto-battle raid gets no panels: it is retired.
+- HQ and CREW are spreads of the cell's composition notebook (board PN, plates `notebook_*.jpg`); PAUSE stays as it was. What is drawn is a stand-in until the art kit is pushed: every picture, colour, place and time
+  of the book is in `NotebookLook` (`content/config/notebook_look.tres`), drawn by `NotebookKit`; a texture set there takes the place of the drawing.
+- The left page is what is looked at (the /root wheel, or the person with the talent wheel), the right page what belongs to it. A choice that waits takes the right page. What their boss lost for good is a black bar.
+- The talent wheel's places are the levels' places: middle = level 2, then per level one large and two small ones; a level offers a large one with its two small ones. Rarity is a halo behind the sticker, no word.
+- Open questions for the designer: the families of the talents the plate's table does not have are proposed (`family_proposed`, with the class's own cards among them).
 
 ## 2026-12-30 - Slow-burn raid: how it ends (group "raidend", boards `docs/storyboards/raid/group_4_endings.md`)
 - New schema `scripts/data/raid_end_look_data.gd` (`RaidEndLookData`, `content/config/raid_end_look.tres`; rule 8, smoke check `_raid_end_look`): sizes, colours and times of a raid's end. It is apart from `RaidBoardLookData` because that
@@ -10666,9 +10672,19 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - `GenomeCore` (`scripts/ui/city_view/genome_core.gd`) is the only double helix in the city, for title, city view, World and the end: the shipped compound model, unlit, 200 m wide on its plinth, with its beam and its light on the faces that look at it. The five powers of the boss are its five lengths, from the foot up. `WorldCore` went into it, and its width moved from `WorldLookData.core_wide` to `GenomeCoreLookData.wide`.
 - New resource `GenomeCoreLookData` (`content/config/genome_core_look.tres`), checked in `tools/schema_smoke_checks.gd`. No existing schema changed.
 
+## 2026-12-30 - Raid shots of package 1 (the clock): orchestrator
+- `RaidBoardOpening` and `RaidBoardRound` are on the board itself. The opening takes 5 s in a campaign's first raid, 3 s later, 6 s in the last one; "OPENING" in `event.seen` tells which, so the save keeps that list.
+- The last raid writes one line and knocks its three crosshairs in turn: the recordings hold one route.
+- A round that ends while the camera is at an event is told once the map is back.
+
 ## 2026-12-30 - Raid shots of packages 3 (walls) and 4 (what is held): orchestrator
 - Parts on the board itself: `RaidBoardHold`, `RaidBoardRams`, `RaidBoardGates`, `RaidBoardRough`, `RaidBoardBridge`. Joining a second part of one kind takes the first one's place.
 - Where several are held at one corner, a hold of more than 2 steps is one bead with its number on the map.
 - The unit that waits before a shut corner is in the picture up to 200 m away.
 - The truck drives through the wall in the shot, but stands at its corner on the map. A broken gate uses the shot of a broken wall; the torn leaf goes with the plough, its twin stays shut. Another wall of the same turn breaks on the map in 0.7 s.
 - The car of a gridlock blinks once, after the map is back. A raised bridge is a mark on the map, larger than its true scale, and counts down in lime beads.
+
+## 2026-12-30 - No gamepad, English only (designer)
+- "Two rules: no gamepad support and no other language but english support." Before this, gamepad was deferred until gameplay is final (2026-10-13) and translation was planned (GDD 10); both are dropped for good.
+- New work adds no pad input, focus rule, glyph or prompt, and no `# TR` mark, `tr()` or export of texts. Keyboard use stays as it is.
+- What is there already is taken out in one change after the designer's branches are joined (`docs/CURRENT.md`, last list). The GDD's platform line is corrected with the rest of it then.

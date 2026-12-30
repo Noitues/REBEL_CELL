@@ -314,7 +314,8 @@ Assets,Assets
 "Assist mode (new campaigns: %s free nudge a turn, %s%% HP. No ICE records or achievements.)","Assist mode (new campaigns: %s free nudge a turn, %s%% HP. No ICE records or achievements.)"
 Assisted wins,Assisted wins
 At 0 HP you lose the fight.,At 0 HP you lose the fight.
-"At a place, in a raid","At a place, in a raid"
+"At a place, in a raid: %s","At a place, in a raid: %s"
+At their posts,At their posts
 Audio,Audio
 Automatic (match the pad),Automatic (match the pad)
 BACK,BACK
@@ -376,6 +377,7 @@ Bridge: the other tower's next rung; free with the Breach key.,Bridge: the other
 Bridge: the other tower's next rung; the front gains extra pace.,Bridge: the other tower's next rung; the front gains extra pace.
 Bring %s back from %s.,Bring %s back from %s.
 Bring its HP to 0 to win the fight.,Bring its HP to 0 to win the fight.
+Brings,Brings
 Broken,Broken
 Buy,Buy
 Buy it at the HQ Black Market with campaign Schematics (%d).,Buy it at the HQ Black Market with campaign Schematics (%d).
@@ -429,7 +431,6 @@ CODEX // WHAT THE CELL KNOWS,CODEX // WHAT THE CELL KNOWS
 COLOR-BLIND CORRECTION,COLOR-BLIND CORRECTION
 COMBATS,COMBATS
 COMBOS,COMBOS
-COMBOS WE LANDED,COMBOS WE LANDED
 COMMIT,COMMIT
 COMMON,COMMON
 COMMON · one pip,COMMON · one pip
@@ -633,7 +634,6 @@ Central Server (star): the corporation's core.,Central Server (star): the corpor
 Central Server: the corporation's core,Central Server: the corporation's core
 Chips go into:,Chips go into:
 Choose,Choose
-Choose one,Choose one
 "City seed (same seed, same city):","City seed (same seed, same city):"
 "Civic Order 7/88: network assets taken, operatives reclassified.","Civic Order 7/88: network assets taken, operatives reclassified."
 Claimed: part of your network.,Claimed: part of your network.
@@ -683,6 +683,7 @@ Codex,Codex
 Cold Exit and Fault Tolerance look for this.,Cold Exit and Fault Tolerance look for this.
 Color-blind correction (patterns and glyphs stay the main cue),Color-blind correction (patterns and glyphs stay the main cue)
 "Combat energy. Gain +4 each turn, max 12. Spent on cards, extra nudges (1 each) and respins (4). Drains stop at 0; there is no RAM debt.","Combat energy. Gain +4 each turn, max 12. Spent on cards, extra nudges (1 each) and respins (4). Drains stop at 0; there is no RAM debt."
+Combos we landed,Combos we landed
 Come Back Soon,Come Back Soon
 Continue,Continue
 Continue the current run,Continue the current run
@@ -1865,6 +1866,7 @@ LineSetData.dj_solace.lines.3,"Collections is on the move. If your links light u
 LineSetData.dj_solace.lines.4,Somebody sold Solace patient data before Solace lost it. Think about that order of operations.
 Living operatives in the Cell.,Living operatives in the Cell.
 Load the campaign in slot %s.,Load the campaign in slot %s.
+Lost,Lost
 MAINFRAME // CLERK,MAINFRAME // CLERK
 MAINFRAME SHOP,MAINFRAME SHOP
 MANIFEST MF-0041-C,MANIFEST MF-0041-C
@@ -2099,6 +2101,7 @@ Or pick it up and move it onto any of your nodes.,Or pick it up and move it onto
 Or pick it up and move it onto the CARDS tag: the card goes into your deck.,Or pick it up and move it onto the CARDS tag: the card goes into your deck.
 Or pick it up and move it onto the DAEMONS icon: the Daemon is installed.,Or pick it up and move it onto the DAEMONS icon: the Daemon is installed.
 "Orange ring: a corporate Site you can run now. Clear it, then claim it to grow your network.","Orange ring: a corporate Site you can run now. Clear it, then claim it to grow your network."
+Our places,Our places
 Out of reach from here.,Out of reach from here.
 "Overwrite a slot of your spinner with this slice. Price: %s Cycles%s (you have %d).
 ","Overwrite a slot of your spinner with this slice. Price: %s Cycles%s (you have %d).
@@ -2159,6 +2162,7 @@ Pick a response first.,Pick a response first.
 "Pick a slice, then the wheel slot it replaces.","Pick a slice, then the wheel slot it replaces."
 "Pick it up and move it onto a node's row to deploy it there (or press it, then pick the row).","Pick it up and move it onto a node's row to deploy it there (or press it, then pick the row)."
 "Pick it up and move it onto a slot to overwrite that slot (or press it, then pick the slot).","Pick it up and move it onto a slot to overwrite that slot (or press it, then pick the slot)."
+Pick one,Pick one
 Pick up,Pick up
 Pick up Firmware or a slice and move it onto a slot to put it there.,Pick up Firmware or a slice and move it onto a slot to put it there.
 Pick up the campaign saved most recently.,Pick up the campaign saved most recently.
@@ -2796,7 +2800,6 @@ Slices,Slices
 Slot %d (%s),Slot %d (%s)
 Slot %d: %s%s,Slot %d: %s%s
 "Slot %s: %s. Heat %d, ICE %d, %d runs completed. Campaign %s%s.","Slot %s: %s. Heat %d, ICE %d, %d runs completed. Campaign %s%s."
-So far,So far
 Socket %s into slot %d?,Socket %s into slot %d?
 Something opens at ICE %d everywhere (%d/%d).,Something opens at ICE %d everywhere (%d/%d).
 Spread: the Tide moves on,Spread: the Tide moves on
@@ -3299,7 +3302,6 @@ Taken Raid Strength,Taken Raid Strength
 "Taken: %s, socketed in slot %d.","Taken: %s, socketed in slot %d."
 Taken: %s.,Taken: %s.
 Taking this Exploit fixes the Eye here for %d turns.,Taking this Exploit fixes the Eye here for %d turns.
-Talents,Talents
 Target,Target
 Target:,Target:
 Target: the lime brackets mark the wheel your attacks and aimed cards hit.,Target: the lime brackets mark the wheel your attacks and aimed cards hit.
@@ -3865,12 +3867,15 @@ half power,half power
 handshake ... ok,handshake ... ok
 harder rules,harder rules
 hardest hitter,hardest hitter
+has helped,has helped
 heal,heal
+health %d / %d,health %d / %d
 heat,heat
 heat obj.,heat obj.
 heat reached %d. why weren't we told?,heat reached %d. why weren't we told?
 held %d   down %d   taken %d,held %d   down %d   taken %d
 held for response,held for response
+helps once:,helps once:
 highest-value node,highest-value node
 hits %s,hits %s
 home server  %d / %d,home server  %d / %d

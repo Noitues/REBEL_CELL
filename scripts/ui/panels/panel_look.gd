@@ -17,10 +17,10 @@ extends Resource
 
 @export_group("Picture behind")
 ## How dark the still picture is under a panel, and after the first of its two steps.
-@export_range(0.0, 1.0) var dim := 0.82
-@export_range(0.0, 1.0) var dim_first := 0.42
+@export_range(0.0, 1.0) var dim := 0.7
+@export_range(0.0, 1.0) var dim_first := 0.36
 ## The share of the opening at which the first and the second step come, and of the closing at which the light comes back.
-@export var dim_steps := Vector2(0.12, 0.34)
+@export var dim_steps := Vector2(0.12, 0.36)
 @export var light_steps := Vector2(0.42, 0.72)
 
 @export_group("Things")
