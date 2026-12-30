@@ -6,15 +6,15 @@
 script = ExtResource("1")
 lists = Dictionary[StringName, Array]({
 &"FOAM": [
-{"on": "called", "do": "look", "look": "held", "wide": 260.0, "at": Vector2(0.46, 0.56), "to": 0.6},
+{"on": "called", "do": "look", "look": "both", "wide": 260.0, "at": Vector2(0.46, 0.56), "to": 0.6},
 {"on": "there", "after": 0.1, "do": "spring"},
 {"on": "sprung", "after": 0.2, "do": "hush", "look": "held", "by": 0.45, "round": 62.0},
-{"on": "sprung", "after": 0.7, "do": "look", "look": "held", "wide": 250.0, "at": Vector2(0.46, 0.56), "to": 0.8, "ease": "out"},
+{"on": "sprung", "after": 0.7, "do": "look", "look": "both", "wide": 250.0, "at": Vector2(0.46, 0.56), "to": 0.8, "ease": "out"},
 {"on": "sprung", "after": 1.9, "do": "leave", "to": 0.6},
 {"on": "sprung", "after": 1.9, "do": "out"}
 ],
 &"FOAM_LATER": [
-{"on": "called", "do": "look", "look": "held", "wide": 260.0, "at": Vector2(0.46, 0.56), "to": 0.5},
+{"on": "called", "do": "look", "look": "both", "wide": 260.0, "at": Vector2(0.46, 0.56), "to": 0.5},
 {"on": "there", "after": 0.1, "do": "spring"},
 {"on": "sprung", "after": 0.2, "do": "hush", "look": "held", "by": 0.45, "round": 62.0},
 {"on": "sprung", "after": 1.1, "do": "leave", "to": 0.6},

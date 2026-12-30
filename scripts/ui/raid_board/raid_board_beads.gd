@@ -248,6 +248,7 @@ func below(on: CanvasItem, u: Dictionary, at: Vector2, r: float) -> bool:
 func _tick(on: CanvasItem, u: Dictionary, at: Vector2, r: float, open: float) -> void:
 	var way := _marks.model.path([int(u["corner"]), int(u["next"])])
 	var d := (_marks.stage.pixel(way[1]) - _marks.stage.pixel(_marks.model.corners[int(u["corner"])])).normalized() * (-1.0 if int(u["back"]) > 0 else 1.0)
+	d = _marks._told(u).get("tick", d)
 	var bar: float = _bars.get(int(u["id"]), _bar_goal(u))
 	var side := d.orthogonal() * r * open
 	var tip := at + d * r * TICK_AT
