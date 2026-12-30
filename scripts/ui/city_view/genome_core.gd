@@ -1,55 +1,48 @@
 class_name GenomeCore
 extends Node3D
-## THE GENOME CORE, Solace's HQ: the one double helix of the game. Its origin is the middle of its foot, on the ground; put it at `SITE`.
-## The boss's five powers are its five lengths, from the foot up. It shows what it is told.
+## THE GENOME CORE, Solace's HQ: the one double helix of the game, on a plinth over its cleared ground. Its origin is the middle of its foot, on the
+## ground; put it at `SITE`. The boss's five powers are its five lengths, from the foot up. It shows what it is told and shines by itself.
 
 const MODEL := preload("res://assets/city/hq_compounds/solace/solace_compound.glb")
-const POWER := preload("res://shaders/city_view/genome_core_power.gdshader")
+const SHADER := preload("res://shaders/city_view/genome_core.gdshader")
 const BEAM := preload("res://shaders/city_view/genome_core_beam.gdshader")
-const CORP := &"solace"
 const POWERS := 5
 ## Where it stands in the browser city (metres: east, south).
 const SITE := Vector2(-3141, -950)
-## The model was made for a city of this many units a metre.
-const MODEL_METRE := 0.1
-## Metres above its foot: where the lowest length begins and the highest ends (the ring), and how wide the helix is.
-const FROM := 23.0
-const TOP := 885.0
-const WIDE := 246.0
+## What the model's materials are to the shader: 0 stone, 1 tube, 2 window, 3 dark metal.
+const KINDS := {"hq_sx_neon": 1, "hq_sx_win": 2, "hq_sx_office": 2, "hq_sx_metal": 3, "hq_sx_glass": 3}
 
 var look: GenomeCoreLookData
-var _metre := MODEL_METRE
+var _metre := 0.1
+var _high := 0.0
 var _levels := PackedFloat32Array([1.0, 1.0, 1.0, 1.0, 1.0])
-var _power := ShaderMaterial.new()
+var _mats: Array[ShaderMaterial] = []
 var _beam := ShaderMaterial.new()
 var _lit: Array[ShaderMaterial] = []
 
 
 ## `metre`: how many units of the scene one metre is.
-func _init(metre := MODEL_METRE, p_look: GenomeCoreLookData = null) -> void:
+func _init(metre := 0.1, p_look: GenomeCoreLookData = null) -> void:
 	name = "GenomeCore"
 	look = p_look if p_look != null else load(GenomeCoreLookData.CONFIG_PATH) as GenomeCoreLookData
 	_metre = metre
 	position = Vector3(SITE.x, 0, SITE.y) * metre
-	var body := MODEL.instantiate() as Node3D
-	body.scale = Vector3.ONE * metre / MODEL_METRE
-	HqSolaceMaterials.apply(body, CORP, HqCompoundStage.manifest(CORP))
-	_power.shader = POWER
-	_power.set_shader_parameter(&"body", Vector2(FROM, TOP) * MODEL_METRE)
-	_power.set_shader_parameter(&"left", look.out)
-	_power.set_shader_parameter(&"burns", look.burns)
-	_power.set_shader_parameter(&"cut", Vector3(look.gap * MODEL_METRE, look.edge * MODEL_METRE, look.front))
-	for part: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
-		part.material_overlay = _power
-	add_child(body)
+	_add_helix()
+	_add_plinth()
 	_add_beam()
+	set_notify_local_transform(true)
 	set_levels([1.0, 1.0, 1.0, 1.0, 1.0])
 
 
-## The metres above its foot where length `i` (0 the lowest) begins and ends.
-static func length_of(i: int) -> Vector2:
-	var each := (TOP - FROM) / POWERS
-	return Vector2(FROM + each * i, FROM + each * (i + 1))
+## Metres above the ground where its highest length ends.
+func top() -> float:
+	return look.plinth.y + _high
+
+
+## The metres above the ground where length `i` (0 the lowest) begins and ends.
+func length_of(i: int) -> Vector2:
+	var each := _high / POWERS
+	return Vector2(look.plinth.y + each * i, look.plinth.y + each * (i + 1))
 
 
 ## Which of the boss's five powers still burn, from the foot up.
@@ -64,15 +57,23 @@ func set_powers(burning: Array) -> void:
 func set_levels(levels: Array[float]) -> void:
 	for i in POWERS:
 		_levels[i] = maxf(0.0, levels[i]) if i < levels.size() else 0.0
-	_power.set_shader_parameter(&"levels", _levels)
+	for m in _mats:
+		m.set_shader_parameter(&"levels", _levels)
 	_beam.set_shader_parameter(&"power", strength())
 	for m in _lit:
 		_tell(m)
 
 
-## The same call as the city view's tower: which powers burn. It has no gate of its own, `_gate` changes nothing.
-func show_state(bars: Array[bool], _gate: float) -> void:
+## How far its gate is open, 0 to 1.
+func set_gate(open: float) -> void:
+	for m in _mats:
+		m.set_shader_parameter(&"gate", open)
+
+
+## The same call as the city view's tower: which powers burn, how far the gate is open.
+func show_state(bars: Array[bool], gate: float) -> void:
 	set_powers(bars)
+	set_gate(gate)
 
 
 ## How much of its light is left, 0 to 1: that of its beam and on the houses round it.
@@ -87,12 +88,66 @@ func strength() -> float:
 func light_up(material: ShaderMaterial) -> void:
 	_lit.append(material)
 	material.set_shader_parameter(&"core_light", look.light)
-	material.set_shader_parameter(&"core_on", Vector2(look.on_roofs, look.on_walls))
 	_tell(material)
 
 
+## Its materials, for the numbers a whole world shares.
+func materials() -> Array[ShaderMaterial]:
+	return _mats
+
+
 func _tell(material: ShaderMaterial) -> void:
-	material.set_shader_parameter(&"core_at", Vector4(position.x, position.z, look.reach * _metre, strength()))
+	var at := Vector4(position.x, position.z, look.reach * _metre, strength() * look.on_houses)
+	material.set_shader_parameter(&"core_at", at)
+	material.set_shader_parameter(&"core_high", top() * 0.5 * _metre)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_LOCAL_TRANSFORM_CHANGED:
+		for m in _lit:
+			_tell(m)
+
+
+func _add_helix() -> void:
+	var helix := MODEL.instantiate() as Node3D
+	var parts := helix.find_children("*", "MeshInstance3D", true, false)
+	var box := (parts[0] as MeshInstance3D).get_aabb()
+	for m: MeshInstance3D in parts:
+		box = box.merge(m.get_aabb())
+	var k := look.wide * _metre / maxf(box.size.x, box.size.z)
+	_high = box.size.y * k / _metre
+	helix.scale = Vector3.ONE * k
+	helix.position.y = look.plinth.y * _metre - box.position.y * k
+	for m: MeshInstance3D in parts:
+		for s in m.mesh.get_surface_count():
+			var from := m.mesh.surface_get_material(s)
+			m.set_surface_override_material(s, _material(KINDS.get(from.resource_name if from != null else "", 0)))
+	add_child(helix)
+
+
+func _add_plinth() -> void:
+	var plinth := MeshInstance3D.new()
+	plinth.name = "Plinth"
+	var slab := BoxMesh.new()
+	slab.size = Vector3(look.wide * look.plinth.x, look.plinth.y, look.wide * look.plinth.x) * _metre
+	plinth.mesh = slab
+	plinth.position.y = slab.size.y * 0.5
+	plinth.material_override = _material(3)
+	add_child(plinth)
+
+
+func _material(kind: int) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = SHADER
+	m.set_shader_parameter(&"kind", kind)
+	m.set_shader_parameter(&"foot", look.plinth.y * _metre)
+	m.set_shader_parameter(&"high", _high * _metre)
+	m.set_shader_parameter(&"gap", look.gap * _metre)
+	m.set_shader_parameter(&"edge", look.edge * _metre)
+	m.set_shader_parameter(&"front", look.front)
+	m.set_shader_parameter(&"burns", look.burns)
+	_mats.append(m)
+	return m
 
 
 func _add_beam() -> void:
@@ -107,6 +162,6 @@ func _add_beam() -> void:
 	node.name = "Beam"
 	node.mesh = ray
 	node.material_override = _beam
-	node.position.y = TOP * _metre
+	node.position.y = top() * _metre
 	node.extra_cull_margin = ray.size.x  # it turns to the eye in its shader
 	add_child(node)

@@ -28,7 +28,7 @@ static func of_raid(model: RaidBoardModel, look: RaidBoardLookData, far: CityFar
 	var b: Array = model.data["box"]
 	var box := Rect2(b[0], b[1], b[2] - b[0], b[3] - b[1]).grow(look.detail_far)
 	var out := CityNear.new()
-	var mesher := out._houses(model, look, far.blocks, far.blocks.blocks_in(box))
+	var mesher := out._houses(model, look, far, far.blocks.blocks_in(box))
 	out.ground = mesher.ground(model, CityFar.ALL)
 	out.streets = mesher.streets(model, CityFar.ALL)
 	out.plan = mesher.plan(model, box)
@@ -49,12 +49,13 @@ static func of_spot(at: Vector2, reach: float, look: RaidBoardLookData, far: Cit
 		if far.blocks.middles[i].distance_to(at) <= reach or (here >= 0 and far.blocks.groups[i] == far.blocks.groups[here]):
 			list.append(i)
 	var out := CityNear.new()
-	out._houses(bare, look, far.blocks, list)
+	out._houses(bare, look, far, list)
 	return out
 
 
-## Builds the houses of the blocks `list` and returns the mesher that did it.
-func _houses(model: RaidBoardModel, look: RaidBoardLookData, map: CityBlockMap, list: PackedInt32Array) -> RaidBoardMesher:
+## Builds the houses of the blocks `list`, as high as `far` draws them, and returns the mesher that did it.
+func _houses(model: RaidBoardModel, look: RaidBoardLookData, far: CityFar, list: PackedInt32Array) -> RaidBoardMesher:
+	var map := far.blocks
 	quarter = list
 	var mesher := RaidBoardMesher.new(look)
 	if list.is_empty():
@@ -68,7 +69,7 @@ func _houses(model: RaidBoardModel, look: RaidBoardLookData, map: CityBlockMap, 
 	box = box.grow(RIM)
 	var part := RaidBoardModel.new()
 	part.corners = model.corners
-	part.city = _only(model.city, look, map, list)
+	part.city = _only(far.city, look, map, list)
 	part.data = model.data.duplicate()
 	var small := box.grow(-look.detail_far)  # the mesher adds that again; a small box turns inside out and comes back
 	part.data["box"] = [small.position.x, small.position.y, small.end.x, small.end.y]

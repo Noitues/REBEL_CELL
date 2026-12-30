@@ -1,9 +1,11 @@
-// The Genome Core's light on a house whose middle is `gc_mid` (world x, z), in steps. Set by GenomeCore.light_up().
+// The Genome Core's light on what stands round it: only on faces that look at it, in steps, less with distance. Set by GenomeCore.light_up().
 uniform vec4 core_at; // world x, z, how far it reaches, how strong (0: no Core)
+uniform float core_high = 36.0; // where its middle is
 uniform vec3 core_light : source_color;
-uniform vec2 core_on = vec2(0.3, 0.24); // roofs, walls
 
-vec3 core_glow(vec2 gc_mid, bool gc_roof) {
-	float gc_near = clamp(1.0 - distance(gc_mid, core_at.xy) / max(core_at.z, 0.001), 0.0, 1.0);
-	return core_light * floor(gc_near * gc_near * 5.0 + 0.5) / 5.0 * (gc_roof ? core_on.x : core_on.y) * core_at.w;
+vec3 core_glow(vec3 gc_at, vec3 gc_way) {
+	vec3 gc_to = vec3(core_at.x, core_high, core_at.y) - gc_at;
+	float gc_near = clamp(1.0 - length(gc_to.xz) / max(core_at.z, 0.001), 0.0, 1.0);
+	float gc_face = max(0.0, dot(normalize(gc_to), gc_way));
+	return core_light * floor(gc_near * gc_near * gc_face * 6.0 + 0.5) / 6.0 * core_at.w;
 }

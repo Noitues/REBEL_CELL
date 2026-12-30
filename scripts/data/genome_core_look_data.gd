@@ -4,19 +4,22 @@ extends Resource
 
 const CONFIG_PATH := "res://content/config/genome_core_look.tres"
 
+@export_group("Size")
+## Metres from wall to wall of the helix: what its cleared ground has room for (docs/storyboards/WORLD.md 5). Its height follows.
+@export var wide := 200.0
+## Its plinth: how much wider than the helix, and how high (metres).
+@export var plinth := Vector2(1.12, 14.0)
+
 @export_group("Light")
 ## The colour it throws on the houses round it, and of its beam.
 @export var light: Color
-## How far it reaches (metres), on roofs and on walls.
-@export var reach := 950.0
-@export var on_roofs := 0.3
-@export var on_walls := 0.24
+## How far it reaches (metres), and how strong it is on a wall that looks at it.
+@export var reach := 1100.0
+@export var on_houses := 0.42
 
 @export_group("Power")
-## What is left of a length whose power is out (1 = nothing is taken).
-@export_range(0.0, 1.0) var out := 0.1
-## How much brighter than the bare model a length with power is.
-@export var burns := 1.7
+## How bright a length with power burns.
+@export var burns := 1.25
 ## Metres between two lengths that stay dark, and how sharp the edge of a power is while it runs.
 @export var gap := 15.0
 @export var edge := 14.0
@@ -25,7 +28,7 @@ const CONFIG_PATH := "res://content/config/genome_core_look.tres"
 
 @export_group("Beam")
 ## Metres: how wide at its top, how high.
-@export var beam_size := Vector2(460, 4200)
+@export var beam_size := Vector2(380, 3600)
 @export_range(0.0, 1.0) var beam_foot := 0.16
 @export var beam_strength := 0.75
 
@@ -35,6 +38,8 @@ func validate() -> PackedStringArray:
 	var bad := PackedStringArray()
 	if light.get_luminance() <= 0.0:
 		bad.append("light: it gives none")
+	if wide <= 0.0:
+		bad.append("wide: not above 0")
 	if reach <= 0.0:
 		bad.append("reach: not above 0")
 	if gap < 0.0 or edge <= 0.0:
