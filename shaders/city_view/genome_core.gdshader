@@ -44,6 +44,7 @@ void fragment() {
 	if ((bridge ? ours.y : ours.x) <= 0.0) climbs = -1.0;
 	if (climbs > 0.0) { // ours: each length in another colour of our streets, its rooms warm, the head where it climbs almost white
 		on = 1.0;
+		between = 0.0; // told apart by their colours
 		runs = ours.x < 1.0 || ours.y < 1.0 ? 1.0 - smoothstep(0.0, edge * 1.6, climbs) : 0.0;
 		tube = n < 0.5 ? vec3(1.0, 0.55, 0.05) : (n < 1.5 ? vec3(0.05, 0.75, 1.0) : (n < 2.5 ? vec3(1.0, 0.09, 0.45) : (n < 3.5 ? vec3(0.62, 1.0, 0.08) : vec3(1.0, 0.55, 0.05))));
 		if (bridge) tube = vec3(1.0, 0.86, 0.5);

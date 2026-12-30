@@ -24,6 +24,12 @@ const NOBODY := CityViewChoice.NOBODY
 
 ## While true somebody else plays the news: the view leaves the fronts and the tower on `stage` alone.
 var news := false
+## How strong the lamps on the places shine: they are signs too, and go when the eye comes down.
+var lamp_share := 1.0:
+	set(value):
+		if lamp_share != value:
+			lamp_share = value
+			_lamps()
 var look: CityViewLookData = load(CityViewLookData.CONFIG_PATH)
 var model: CityViewModel
 var choice := CityViewChoice.new()
@@ -337,11 +343,7 @@ func _apply() -> void:
 		stage.keep(int(model.raid.get("to", CityViewModel.NOWHERE)))
 	if not news:
 		stage.set_tower(model.powers, moves.at("gate"))
-	var lamps := []
-	for id in model.places():
-		var p := stage.at(id)
-		lamps.append(Vector4(p.x, p.y, look.lamp_reach, moves.at("lamp%d" % id) * moves.at("come%d" % id, 1.0)))
-	stage.set_spots(lamps)
+	_lamps()
 	stage.set_fires(model.fires.map(func(id: int) -> Vector4: return Vector4(stage.at(id).x, stage.at(id).y, look.fire.x, look.fire.y)))
 	stage.set_hush(moves.at("dark"))
 	line.heat = moves.at("heat")
@@ -379,6 +381,16 @@ func _apply() -> void:
 	marks.queue_redraw()
 	_draw_plan()
 	_over.queue_redraw()
+
+
+func _lamps() -> void:
+	if model == null:
+		return
+	var out := []
+	for id in model.places():
+		var p := stage.at(id)
+		out.append(Vector4(p.x, p.y, look.lamp_reach, moves.at("lamp%d" % id) * moves.at("come%d" % id, 1.0) * lamp_share))
+	stage.set_spots(out)
 
 
 func _sticker(word: String, step: int, fill: StringName, tilt: float) -> RaidSticker:
