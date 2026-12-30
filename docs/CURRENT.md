@@ -69,7 +69,7 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | CONTINUE and coming back | The camera goes straight to the street, or through the window into the very room and fight that was left | 30 Dec | `scripts/ui/netrun_scene.gd` | in the game |
 | Raid: the hand | Traps, roadblocks and posts are placed by hand on the map; the thing lifts, slams down and stays | 30 Dec | `raid_board_placing.gd`, `raid_board_posting.gd` | in the labs |
 | Raid: named combos | Each has a scene of its own: FLASHOVER, STAMPEDE, BOOMERANG, BLIND PANIC, MUTINY, WIPEOUT | 30 Dec | `raid_board_hold.gd` and the parts beside it | in the labs; STAMPEDE and WIPEOUT approved, FLASHOVER (7.3 of 10) and MUTINY get another round |
-| Our HQ falls | The camera goes to our own house, its lamps go out, then the campaign's end | 30 Dec | `HqLost` | in the labs |
+| Our HQ falls | The camera goes to our own house, its lamps go out, up over the dark city, their file comes down | 30 Dec | `CityRound.close_file` (`HqLost`, `HqCaseFile`) | in the labs |
 | Pause menu's look | Today's stickers on a terminal panel | Oct | in the game | confirmed |
 
 ## Where the code is

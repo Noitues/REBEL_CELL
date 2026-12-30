@@ -10899,3 +10899,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - **After a loss the houses round us go dark on the title too**, not only the streets: `World.end_of_lights(false)` takes that back, `TitleCity.open` does so. `World.glow_front(false)`: a front that goes out does not glow white-hot.
 - `TitleCityLook` has five new times ("After a campaign"), checked by its `validate`.
 - For the designer: how long does the title stay dark after a loss? Default: until a new campaign starts.
+
+## 2026-12-30 - From our fallen HQ to the case file (storyboard group "end")
+- `CityRound.raid_on` does not leave the board when our HQ has fallen: `hq_fell` comes with the camera still at the black door, and `close_file(facts, file)` plays `HqLost` and H6 from there. H4 is left out (orchestrator).
+- Labs of the whole end in one take: `end_to_title.tscn` (won), `lost_to_title.tscn` (lost).
