@@ -177,11 +177,16 @@ func _apply_grade_uniforms() -> void:
 	g.set_shader_parameter(&"k", _hover_k)
 	g.set_shader_parameter(&"cut_level", float(h["cut_level"]))
 	g.set_shader_parameter(&"cut_desat", float(h["cut_desat"]))
-	g.set_shader_parameter(&"branch_boost", float(h["branch_boost"]))
+	g.set_shader_parameter(&"branch_boost", _branch_boost())
 	if _mask_img != null:
 		g.set_shader_parameter(&"mask_texel", Vector2(1.0 / float(_mask_img.get_width()), 1.0 / float(_mask_img.get_height())))
 		var ms := float(h["mask_scale"])
 		g.set_shader_parameter(&"blur", float(h["blur_px"]) * ms / 1.0)
+
+
+## How much brighter the hovered branch is than its own light.
+func _branch_boost() -> float:
+	return float(_cfg().hover["branch_boost"])
 
 
 # --- State ------------------------------------------------------------------------------------
