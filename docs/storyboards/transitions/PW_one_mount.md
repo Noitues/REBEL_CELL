@@ -51,12 +51,11 @@ Opening stops the tree and `GameClock`, as today. The World, its `CameraRun`, th
 ## 6. As built
 | Place | Its line |
 |---|---|
-| `CityView`, `RaidAtHandView`, `RunEndStage`, `CityRunWay` (down, street, up) | in, on the hub |
-| HQ screen, run, fight, raid board (`RaidPanels`) | in, moved over from their own mounts |
-| `WorldRouteView` | `WorldPanels.here(self, &"run")` in `_ready` |
-| `RoomPassage` | `here(self, &"moving")` when it starts, `left(self)` when it is over |
-| The way to the posts, `RaidOver` | the same two lines |
-| `HqEdge`, case file | `here(self, &"city")` in `_ready` |
+| `CityView`, `RaidAtHandView`, `HqEdge` (its approach, the win, the case file) | `here(self, &"city")` in `_ready` |
+| `CityRunWay` | `moving` down, `run` in the street, `moving` up, then `left` |
+| `RoomPassage`, `RaidToPosts`, `RaidOver` | `moving` when it starts; it goes with the node, or `left` at the end |
+| HQ screen, run, fight, raid board (`RaidPanels`), `RunEndStage` | `city`, `run`, `fight`, `raid`, `run` |
+| `WorldRouteView` | nothing of its own: the run's screen says `run` for it. The street is also built behind a fight that is still going on, and must not take the word from it |
 | Title and its flight | nothing |
 
 - **A fault found on the way, and mended:** a page that had landed ended every motion of the game, not only its own; the dive jumped to its end under the open panel. It hit fights and streets too. Now it ends its own (`PanelPage.be_still`).
