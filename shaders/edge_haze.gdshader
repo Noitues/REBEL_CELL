@@ -1,11 +1,12 @@
 shader_type canvas_item;
-// The city's night haze over a screen that changes (docs/storyboards/SHARED.md 2): banks of dark violet that come up from one side in
+// The city's night haze over a screen that changes (docs/storyboards/SHARED.md 2): banks of blue-black that come up from one side in
 // three hard steps, their edges torn, sprayed in grains and inked, never a soft fade. `front` 0 = the bare screen, 1 = a full, still
-// cover. The brightest windows go under last. The grain belongs to the screen's pixels and nothing moves by itself: no clock is read.
+// cover: roofs with lit windows stand between the banks and the streets' neon glows at their feet. The brightest windows go under last. The grain belongs to the screen's pixels and nothing moves by itself: no clock is read.
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "res://addons/rc_look/shaders/rc_hash.gdshaderinc"
 
 const int BANKS = 7;
+const int NEONS = 4;
 
 uniform sampler2D screen_tex : hint_screen_texture, filter_nearest;
 uniform sampler2D still_tex : source_color, filter_linear;
@@ -31,6 +32,15 @@ uniform vec2 windows;
 uniform float bank_high;
 uniform float bank_spray;
 uniform float slide;
+uniform vec4 neon[NEONS] : source_color;
+uniform float neon_seen;
+uniform float neon_high;
+uniform vec4 roof : source_color;
+uniform vec4 window : source_color;
+uniform float roof_px;
+uniform vec2 roof_high;
+uniform vec2 window_px;
+uniform float window_lit;
 
 // The torn upper edge of bank `k` at `along` (px), 0 to 1.
 float torn(float along, float k) {
@@ -67,12 +77,39 @@ void fragment() {
 	cover = mix(cover, hides.y, in_step.y);
 	cover = mix(cover, hides.z, in_step.z);
 
-	// The full cover: banks behind banks, each lit at its torn edge and sprayed dark below it.
+	// The full cover, from the farthest bank to the nearest: roofs, then the bank they stand in, lit at its torn edge and sprayed dark
+	// below it. Between two banks the streets glow.
 	vec3 banks = haze_3.rgb;
 	float far = 1.0 - across + front * slide;
 	for (int i = 0; i < BANKS; i++) {
 		float k = float(i);
 		float depth = far - slide - (k - 0.6) * bank_high + (torn(along + k * 311.0, k + 3.0) - 0.5) * billow;
+		float above = -depth * 720.0;
+		// A roof line of blocks; each has its own height, its windows and an inked edge.
+		float side = along + k * 173.0;
+		float shift = rcl_hash12(vec2(floor(side / (roof_px * 5.0)), k)) * 3.0;
+		float house = floor(side / roof_px + shift);
+		float high = mix(roof_high.x, roof_high.y, pow(rcl_hash12(vec2(house, k + 11.0)), 2.0)) * step(0.35, rcl_hash12(vec2(floor(house / 4.0), k + 23.0)));
+		// It stands upright on the bank's edge at its own middle.
+		float middle = (house + 0.5 - shift) * roof_px - k * 173.0;
+		float floor_at = -(far - slide - (k - 0.6) * bank_high + (torn(middle + k * 311.0, k + 3.0) - 0.5) * billow) * 720.0;
+		if (depth <= 0.0 && high > 0.0 && floor_at < high) {
+			vec2 at = vec2(side, high - floor_at);
+			vec2 pane = floor(at / window_px);
+			vec2 in_pane = fract(at / window_px);
+			float lamp = step(1.0 - window_lit, rcl_hash12(pane + k * 57.0)) * step(0.3, in_pane.x) * step(0.35, in_pane.y) * step(window_px.y * 0.6, at.y);
+			vec3 lit_as = rcl_hash12(pane + 5.0) > 0.8 ? neon[1].rgb : window.rgb;
+			banks = mix(roof.rgb, lit_as, lamp * (0.45 + 0.55 * rcl_hash12(pane + 31.0)));
+			banks *= 1.0 - ink * step(at.y, 1.5);
+		}
+		if (depth <= 0.0 && above < neon_high) {
+			// The colour of the street below, stretch by stretch, sprayed: dense at the bank's edge, single grains higher up.
+			float stretch = along / (billow_px * 0.8) + k * 5.3;
+			int hue = int(floor(rcl_hash12(vec2(floor(stretch), k + 41.0)) * float(NEONS)));
+			float strong = smoothstep(0.15, 0.5, 0.5 - abs(fract(stretch) - 0.5)) * step(0.45, rcl_hash12(vec2(floor(stretch), k + 67.0)));
+			float glow = strong * pow(1.0 - above / neon_high, 2.0);
+			banks += neon[clamp(hue, 0, NEONS - 1)].rgb * neon_seen * (glow > g ? 1.0 : 0.25 * glow);
+		}
 		if (depth > 0.0) {
 			float lit = 1.0 - depth / (bank_spray * (0.7 + 0.6 * rcl_vnoise2(vec2(along / billow_px * 2.0, k))));
 			banks = lit > g ? (lit * 0.8 > g2 ? haze_1.rgb : haze_2.rgb) : haze_3.rgb;

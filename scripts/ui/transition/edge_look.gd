@@ -6,7 +6,7 @@ extends Resource
 
 @export_group("Haze")
 ## The three steps of the haze, thin to full, and how much of the screen each one hides.
-@export var haze: PackedColorArray = PackedColorArray([Color("#372c47"), Color("#261f36"), Color("#181424")])
+@export var haze: PackedColorArray = PackedColorArray([Color("#1c2842"), Color("#111a2d"), Color("#080d1a")])
 @export var hides: Vector3 = Vector3(0.55, 0.86, 1.0)
 ## How far each step stands behind the one before it, and how high its billows are (shares of the screen's height).
 @export var step_gap: float = 0.13
@@ -27,6 +27,17 @@ extends Resource
 @export var bank_spray: float = 0.15
 ## How far the banks still rise while the cover closes (share of the height).
 @export var slide: float = 0.35
+## The streets' neon at the banks' feet: its colours (never our pink, which is only ours), how strong and how high it glows (px).
+@export var neon: PackedColorArray = PackedColorArray([Color("#ff9a3c"), Color("#3fd0d8"), Color("#e0413a"), Color("#8fd14a")])
+@export var neon_seen: float = 0.5
+@export var neon_high: float = 34.0
+## The roofs between the banks: their colour, a house's width, their lowest and highest (px), their windows (px, how many are lit).
+@export var roof: Color = Color("#0a1020")
+@export var window: Color = Color("#ffd58a")
+@export var roof_px: float = 26.0
+@export var roof_high: Vector2 = Vector2(16, 92)
+@export var window_px: Vector2 = Vector2(5, 7)
+@export var window_lit: float = 0.2
 ## STILL: how much of the thin step lies over the picture.
 @export var still_hides: float = 0.62
 
@@ -57,10 +68,12 @@ func validate() -> PackedStringArray:
 	var errors := PackedStringArray()
 	if haze.size() != 3:
 		errors.append("Edge look: haze needs three steps.")
+	if neon.size() != 4:
+		errors.append("Edge look: neon needs four colours.")
 	if hides.z < 1.0:
 		errors.append("Edge look: the last step of the haze must hide the screen (hides.z = 1).")
-	if grain_px <= 0.0 or billow_px <= 0.0:
-		errors.append("Edge look: grain_px and billow_px must be above 0.")
+	if grain_px <= 0.0 or billow_px <= 0.0 or roof_px <= 0.0 or window_px.x <= 0.0 or window_px.y <= 0.0:
+		errors.append("Edge look: grain_px, billow_px, roof_px and window_px must be above 0.")
 	if longest_step <= 0.0 or show_frames < 1:
 		errors.append("Edge look: longest_step must be above 0 and show_frames at least 1.")
 	return errors

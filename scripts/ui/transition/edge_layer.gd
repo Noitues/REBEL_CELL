@@ -67,7 +67,8 @@ func set_look(look: EdgeLook) -> void:
 	for i in 3:
 		m.set_shader_parameter("haze_%d" % (i + 1), look.haze[i])
 	for key: StringName in [&"hides", &"step_gap", &"billow", &"billow_px", &"spray", &"grain_px", &"grain", &"ink_wide", &"ink", &"windows",
-			&"bank_high", &"bank_spray", &"slide", &"still_hides"]:
+			&"bank_high", &"bank_spray", &"slide", &"still_hides", &"neon", &"neon_seen", &"neon_high", &"roof", &"window",
+			&"roof_px", &"roof_high", &"window_px", &"window_lit"]:
 		m.set_shader_parameter(key, look.get(key))
 
 
