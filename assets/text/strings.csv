@@ -1938,6 +1938,8 @@ NO SLOT,NO SLOT
 NODE BUILT,NODE BUILT
 NODES AT THE END,NODES AT THE END
 NODES DOWN (REPAIR),NODES DOWN (REPAIR)
+NOT SAVED,NOT SAVED
+NOT SAVED. TRY AGAIN,NOT SAVED. TRY AGAIN
 NOTHING YET,NOTHING YET
 NUDGE,NUDGE
 NUDGE CARDS: every card whose effect is a nudge.,NUDGE CARDS: every card whose effect is a nudge.
@@ -2219,6 +2221,7 @@ Protan (red-weak),Protan (red-weak)
 Purge Threshold,Purge Threshold
 Puts every setting on every tab back to its default.,Puts every setting on every tab back to its default.
 QUIT,QUIT
+QUIT ANYWAY,QUIT ANYWAY
 Quit,Quit
 Quit REBEL_CELL?,Quit REBEL_CELL?
 Quit to Main Menu,Quit to Main Menu
@@ -3268,6 +3271,7 @@ TIER DOWN,TIER DOWN
 TITLE,TITLE
 TLE OC-55 / DECAY,TLE OC-55 / DECAY
 TO THE CITY,TO THE CITY
+TO THE POSTS,TO THE POSTS
 TO: ALL TIER LEADS    FROM: %s    REF: INTERNAL,TO: ALL TIER LEADS    FROM: %s    REF: INTERNAL
 TO: CELL OPERATIVE    FROM: DISPATCH    REF: VOICE LOG,TO: CELL OPERATIVE    FROM: DISPATCH    REF: VOICE LOG
 TODAY'S RUN,TODAY'S RUN
@@ -3598,6 +3602,7 @@ The corp leans to route %s,The corp leans to route %s
 The corporation's core. The breach needs %d Exploits.,The corporation's core. The breach needs %d Exploits.
 The crew still standing.,The crew still standing.
 The deck deals %d cards. A gold edge marks the card a Heat level adds.,The deck deals %d cards. A gold edge marks the card a Heat level adds.
+The disk refused the save. What you did since the last one is lost if you leave now.,The disk refused the save. What you did since the last one is lost if you leave now.
 "The dots: ●○○ half power (a needle near a slice's edge), ●●○ good aim, ●●● perfect aim (dead center).","The dots: ●○○ half power (a needle near a slice's edge), ●●○ good aim, ●●● perfect aim (dead center)."
 "The empty slice. Landing on it is the only miss, since there is no miss tier. Fault Tolerance, Cold Exit and CORRUPTED react to it.","The empty slice. Landing on it is the only miss, since there is no miss tier. Fault Tolerance, Cold Exit and CORRUPTED react to it."
 The ghost is not available.,The ghost is not available.
