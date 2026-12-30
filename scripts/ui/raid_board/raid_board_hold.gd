@@ -31,6 +31,7 @@ func advance(delta: float) -> void:
 	if not is_same(f, _shown):
 		_shown = f
 		_owes.clear()
+		_gnaw(f)
 		if view.marks.caught.size() > 0 and not Settings.reduce_motion:
 			for u: Dictionary in f["units"]:
 				if int(u["id"]) == view.marks.caught[0] and int(u["hold"]) > 0:
@@ -39,3 +40,24 @@ func advance(delta: float) -> void:
 		for i in _owes:
 			view.marks.site_beat(i)
 		_owes.clear()
+
+
+## The stickers on the road that a scout has bitten into, for the camera down there.
+func _gnaw(f: Dictionary) -> void:
+	var own := {}
+	var yaw := deg_to_rad(view.look.yaw_deg + view.look.low_turn)
+	var right := Vector3(sin(yaw), 0.0, cos(yaw))
+	var lies := Basis(right, Vector3.UP, right.cross(Vector3.UP)) * Basis(Vector3.UP, view.look.flat_turn)  # as RaidBoardFlatStickers lays them
+	for u: Dictionary in f["units"]:
+		var n := int(u["corner"])
+		var bites := RaidBoardBeads.bites_at(f, n, int(view.look.number(&"HOLD_CUT_STEPS"))) if u.has("cut") and n >= 0 else 0
+		if bites == 0:
+			continue
+		var from := view.model.corners[int(u["came"])] - view.model.corners[n] if int(u["came"]) >= 0 else Vector2.LEFT
+		var way := lies.inverse() * Vector3(from.x, 0.0, from.y)
+		for t: Dictionary in f["traps"]:
+			if int(t["corner"]) == n:
+				var kind: String = t["kind"]
+				own[n] = {"key": " %d" % bites, "draw": func(on: Control, at: Vector2, r: float) -> void:
+					RaidBoardBeads.bitten(on, kind, at, r, view.look.trap_color(kind), bites, Vector2(way.x, way.z).normalized())}
+	view.stage.stickers.own = own
