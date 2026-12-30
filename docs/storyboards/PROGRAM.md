@@ -33,8 +33,8 @@ The orchestrator reviews and approves; nothing is built from an unapproved board
 | rooms: room to room | C1, C3, C5, C6, D2 | helper rooms | listed |
 | runend: how a run ends | D3, D4, H5 | helper runend | approved |
 | doors: into and out of the game, the shared pieces | A1, A2, A4, A5, P1 to P4, H7 | helper doors | listed |
-| answer: the city answers | E1, E2, G1, G3 | after city | listed |
-| cityraid: city and raid | F1, F2, F6, F7 | after city | listed |
+| answer: the city answers | E1, E2, G1, G3 | helper answer | listed |
+| cityraid: city and raid | F1, F2, F6, F7 | helper cityraid | listed |
 | firstnight: the start of a campaign | A3, A6, B4 | after city | listed |
 | end: won and lost | H1, H3, H6 | after city | listed |
 | stickers | G2 | after city | listed |
