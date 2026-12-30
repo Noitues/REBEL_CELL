@@ -66,6 +66,8 @@ var style: CorpHouseStyle = null
 ## The house name as printed (translated), the home server's integrity and the network's
 ## node count (the notice's fields).
 var house_shown: String = ""
+## Why the station is lost when no home server fell (translated; H5 NOBODY LEFT); "" = the house's own line. Set before `setup`.
+var reason: String = ""
 var home_now: int = 0
 var home_max: int = 0
 ## () -> Array[Dictionary] {"at": Vector2 (global), "home": bool}: where every node of the
@@ -257,7 +259,7 @@ func _build_notice() -> void:
 	head.name = "Head"
 	UiWrap.whole_words(head)  # whole words, never mid-word (ART-0 F)
 	words.add_child(head)
-	var sub := _label(tr(style.sub), Palette.body(), UiTheme.BODY, style.color())
+	var sub := _label(tr(style.sub) if reason == "" else reason, Palette.body(), UiTheme.BODY, style.color())
 	sub.name = "Sub"
 	UiWrap.whole_words(sub)  # whole words, never mid-word (ART-0 F)
 	words.add_child(sub)
