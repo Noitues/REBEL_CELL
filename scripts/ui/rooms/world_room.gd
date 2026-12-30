@@ -7,6 +7,7 @@ extends Node3D
 ## The hall's shape, `passages.common.hall`.
 var look: Dictionary = {}
 var kind := ""
+var _elite := false
 ## World's name of its bay, "r<step>_<lane>".
 var id := ""
 var _mat: ShaderMaterial = null
@@ -37,6 +38,7 @@ func _build(bay: AABB, p_kind: String, elite: bool, corp_id: String) -> void:
 	var cfg := StreetRouteConfigData.shipped()
 	look = cfg.passages["common"]["hall"]
 	kind = p_kind
+	_elite = elite
 	window = Vector3(bay.get_center().x, bay.get_center().y, bay.end.z)
 	window_size = Vector2(bay.size.x, bay.size.y)
 	var w := float(look["wide"])
@@ -54,6 +56,11 @@ func _build(bay: AABB, p_kind: String, elite: bool, corp_id: String) -> void:
 	rooms["frame_bu"] = 0.0
 	rooms["prop_depth"] = float(look["props"])
 	_mat = RoomMaterial.make(kind, elite, corp_id)
+	_mat.set_shader_parameter(&"lamp_k", 1.0)
+	_mat.set_shader_parameter(&"lamp_at", _wall + Vector3(0, h * float(look["lamp_up"]), 0))
+	_mat.set_shader_parameter(&"lamp_rest", float(look["lamp_rest"]))
+	_mat.set_shader_parameter(&"lamp_gain", float(look["lamp_gain"]))
+	_mat.set_shader_parameter(&"lamp_tint", RoomMaterial.color_of(kind, elite))
 	var hall := MeshInstance3D.new()
 	hall.name = "Hall"
 	hall.mesh = StreetRoomKit.build_mesh({"front": front, "back": back}, kind, elite, RoomMaterial.color_of(kind, elite), rooms)
@@ -124,6 +131,7 @@ func set_pool(k: float) -> void:
 ## The hall stands in the walked rooms' lime by `k`.
 func set_walked(k: float) -> void:
 	_mat.set_shader_parameter(&"walked_k", k)
+	_mat.set_shader_parameter(&"lamp_tint", RoomMaterial.color_of(kind, _elite).lerp(RoomMaterial.rgb(StreetRouteConfigData.shipped().rooms["walked_light"]), k))
 
 
 ## A fight room's door stands open by `k` (0 to 1).

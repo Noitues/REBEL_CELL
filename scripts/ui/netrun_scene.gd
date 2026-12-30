@@ -1154,11 +1154,11 @@ func _build_end_street() -> void:
 		street_view.set_run_state(String(s.run.current_node_id), visited, [], false)
 		street_view.wake_on_street()
 	else:
-		street_view = StreetRouteView.new()
+		street_view = _new_street()
 		street_view.name = "StreetRoute"
 		street_view.visible = false
 		background.add_child(street_view)
-		street_view.setup(_street_data, CityModel.shared(CityView3D.CONFIG, CityPlan.current_seed()), String(s.run.current_node_id), visited, [])
+		street_view.setup(_street_data, _street_model(), String(s.run.current_node_id), visited, [])
 	_sync_bloom()
 
 
@@ -1273,7 +1273,7 @@ func _play_way_in(id: String) -> bool:
 		return false
 	var node := RunManager.netrun.run.map.get_node(StringName(id))
 	var way := RoomPassage.way_in_of(String((street_view.data.rooms()[id] as Dictionary)["kind"]), bool(node.get("elite", false)))
-	if way == "" or not RoomPassage.plays(way) and not CityView3D.can_render():
+	if way == "" or not RoomPassage.plays(way) and not CityView3D.can_render() and not street_view is WorldRouteView:
 		return false
 	_begin_passage(street_view, id, way)  # without motion it ends at once: the camera stands in the room all the same
 	return true
@@ -1977,13 +1977,31 @@ func _street_map_ok(s: NetrunSession) -> bool:
 		return false
 	var key := NetrunArtExport.run_id(s.run)
 	if _street_data == null or _street_key != key:
-		_street_data = StreetRouteView.build_data(s, RunManager.corporation)
+		_street_data = _route_of(s)
 		_street_key = key
 	_street_error = force_street_error if force_street_error != "" else _street_data.error
 	if _street_error != "":
 		push_warning("NetrunScene: the street route cannot be derived (%s); the transit page stays." % _street_error)
 		return false
 	return true
+
+
+## The route of `s` on its ground: the World's street, or the old city's (`StreetRouteConfigData.world.on`; also when it does not fit the World's).
+func _route_of(s: NetrunSession) -> StreetRouteData:
+	if RunWorld.is_on():
+		var there := RunWorld.route(s, RunManager.corporation, size)
+		if there.error == "":
+			return there
+		push_warning("NetrunScene: the run does not stand in the World (%s); the old street." % there.error)
+	return StreetRouteView.build_data(s, RunManager.corporation)
+
+
+func _new_street() -> StreetRouteView:
+	return WorldRouteView.new() if _street_data is WorldRouteData else StreetRouteView.new()
+
+
+func _street_model() -> CityModel:
+	return null if _street_data is WorldRouteData else CityModel.shared(CityView3D.CONFIG, CityPlan.current_seed())
 
 
 ## NA-23: the route page at street level. The ROUTE window (prompt, confirm, GRID VIEW, Save & quit), the node file and the key
@@ -2077,12 +2095,11 @@ func _show_street_map(s: NetrunSession) -> void:
 		visited.append(String(id))
 	var current := String(s.run.current_node_id)
 	if street_view == null:
-		var cfg := CityView3D.CONFIG
-		street_view = StreetRouteView.new()
+		street_view = _new_street()
 		street_view.name = "StreetRoute"
 		background.add_child(street_view)
 		street_view.tag_text = _street_tag
-		street_view.setup(_street_data, CityModel.shared(cfg, CityPlan.current_seed()), current, visited, options)
+		street_view.setup(_street_data, _street_model(), current, visited, options)
 		_sync_bloom()
 		street_view.node_hovered.connect(func(id: String) -> void:
 			if id != "":
@@ -5939,7 +5956,7 @@ func _prewarm_end_street() -> void:
 			or force_street_error != "" or not CityView3D.can_render() or String(s.run.current_node_id) == "":
 		return
 	if _street_data == null or _street_key != NetrunArtExport.run_id(s.run):
-		_street_data = StreetRouteView.build_data(s, RunManager.corporation)
+		_street_data = _route_of(s)
 		_street_key = NetrunArtExport.run_id(s.run)
 	if _street_data.error == "":
 		_build_end_street()

@@ -71,6 +71,7 @@ func _show(s: String, room: String) -> void:
 			p.start(view, room, q[0])
 			p.set_process(false)
 			p._process(float(q[1]))
+	view.rig._process(5.0)
 	for i in 3:
 		await get_tree().process_frame
 
