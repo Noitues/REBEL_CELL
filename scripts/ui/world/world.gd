@@ -216,6 +216,12 @@ func street_pose(u: float, across: float = 0.0) -> WorldPose:
 		(across if across > 0.0 else numbers.street_across) * look.metre, numbers.street_lens)
 
 
+## Where the way down from the city ends: before the run's first rooms, with the next ones coming into the picture.
+func first_pose() -> WorldPose:
+	var columns := street.plan.columns
+	return street_pose(numbers.first_stand + (float(columns[0]["u"]) if not columns.is_empty() else 0.0))
+
+
 ## The stand from which the whole run is seen.
 func run_pose() -> WorldPose:
 	return street_pose((street.plan.from_u + street.plan.to_u) * 0.5, numbers.run_across)

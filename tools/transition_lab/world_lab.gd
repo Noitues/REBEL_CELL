@@ -186,7 +186,7 @@ func _poses() -> void:
 	var r := world.rest(campaign.model())
 	rest = _slant(r)
 	picked = _slant(world.leaned(r, site))
-	before = world.street_pose(40.0)
+	before = world.first_pose()
 	on = world.street_pose(78.0)
 	on.yaw -= 2.0
 	var there := world.at(THEIRS)

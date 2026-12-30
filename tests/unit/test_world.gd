@@ -100,7 +100,7 @@ func test_a_place_behind_the_eye_is_drawn_off_the_screen() -> void:
 	view.size = SCREEN
 	view.open(CityLabCampaign.CITY, CityLabCampaign.MAP, _campaign.from, _campaign.to, _campaign.model())
 	_world.prepare_street(SITE, 7)
-	_world.show_from(_world.street_pose(_world.numbers.first_stand))
+	_world.show_from(_world.first_pose())
 	var behind := 0
 	for id: int in _campaign.sites:
 		assert_true(view.marks.px(id).is_finite())
