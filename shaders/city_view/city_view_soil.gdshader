@@ -26,8 +26,10 @@ void fragment() {
 		float slab = floor(across / 11.0), band = rb_noise(vec2(slab * 3.7, along * 0.012 + time * 0.03)), near = 0.0;
 		for (int i = 1; i < 9; i++) near = max(near, cv_state(at.xz - to_eye * float(i) * (sea ? 7.0 : 5.0)).x * (1.0 - float(i) * 0.11));
 		if (sea) near *= near * 0.75;
-		col = vec3(0.004, 0.009, 0.02) + vec3(0.006, 0.011, 0.02) * step(0.62, rb_noise(m * vec2(0.03, 0.11) + time * 0.06));
+		col = vec3(0.0025, 0.006, 0.0135) + vec3(0.004, 0.008, 0.015) * step(0.62, rb_noise(m * vec2(0.03, 0.11) + time * 0.06));
 		col += cv_tube(at.xz - to_eye * 20.0, rb_hash(vec2(slab, 5.0))) * step(sea ? 0.66 : 0.6, band) * step(0.25, fract(along / 9.0 + band * 3.0)) * near * 0.6;
 	}
+	if (UV2.x < 2.5 && !sea) col *= mix(1.0, 0.2, state.z * (1.0 - spot));
+	col = cv_haze(col * (1.0 + 0.8 * state.w), 1.0 - SCREEN_UV.y, at.xz);
 	ALBEDO = col * (1.0 - all_dark * (1.0 - spot)) + rb_fire(at.xz, time) * 0.7;
 }

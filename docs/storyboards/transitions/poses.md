@@ -5,7 +5,7 @@ One pose = **[city point in metres, metres across the screen, the px at 1280x720
 
 ## REST: nothing picked
 A fit, not a fixed number, because our ground grows.
-1. Take every site that is ours, was just lost or can be taken, and their HQ (plus 80 px above its foot, for the tower).
+1. Take every site that is ours, was just lost or can be taken, and their HQ (plus 96 px above its foot, for the tower, whose top may stand higher).
 2. They must lie inside px rect **x 130 to 1090, y 100 to 670**. The Heat line is above it, the hand lower left, JACK IN lower right.
 3. Never closer than **7600 m** across. The middle of the sites' box stands on **px (610, 385)**.
 4. It is worked out again only when ground changes hands, and eases there in 0.6 s as part of that news (E2, F6). Picking, hovering and buying never move it.

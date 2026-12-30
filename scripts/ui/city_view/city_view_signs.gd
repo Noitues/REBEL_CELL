@@ -63,9 +63,8 @@ func _nearest(ids: Array[int], p: Vector2, reach: float) -> int:
 func _draw() -> void:
 	if model == null:
 		return
-	_tower(px(CityViewModel.THEIRS), model.open)
 	if not model.open:
-		words(self, tr(THEIR_HQ), px(CityViewModel.THEIRS) + Vector2(20, -2), look.text_small, Palette.TEXT_LO)
+		words(self, tr(THEIR_HQ), px(CityViewModel.THEIRS) + Vector2(24, -2), look.text_name, Palette.TEXT_MID)
 	for id in model.places():
 		_beam(px(id), moves.at("lamp%d" % id))
 	for id in model.ours:
@@ -168,6 +167,7 @@ func _gives(at: Vector2) -> void:
 
 ## Our HQ: a pink house, its health as blocks under it.
 func _home(at: Vector2) -> void:
+	at = at.round()  # the bars are too small for half pixels
 	var gain := moves.at("gain")
 	var r := look.coin_home
 	if gain > 0.0:  # something arrived
@@ -184,19 +184,6 @@ func _home(at: Vector2) -> void:
 		draw_rect(box, Palette.CELL_PINK.lerp(Palette.TEXT_HI, gain if i == health - 1 else 0.0) if full else Palette.VINYL_EXTRUDE)
 		if not full:
 			draw_rect(box, Palette.PENCIL_THREAT, false, 1.5)
-
-
-## Their HQ: a dark tower with a red crown, larger and brighter when it can be stormed.
-func _tower(at: Vector2, open: bool) -> void:
-	var k := 1.0 if open else 0.8
-	var body := PackedVector2Array([at + Vector2(-17, 6) * k, at + Vector2(-11, -66) * k, at + Vector2(11, -66) * k, at + Vector2(17, 6) * k])
-	draw_colored_polygon(body, Palette.PENCIL_THREAT.darkened(0.9))
-	draw_colored_polygon(PackedVector2Array([at + Vector2(2, 6) * k, at + Vector2(2, -66) * k, at + Vector2(11, -66) * k, at + Vector2(17, 6) * k]), Palette.PENCIL_THREAT.darkened(0.95))
-	for i in 5:
-		draw_line(at + Vector2(-11.0 - i, -58.0 + i * 12.0) * k, at + Vector2(-1.0, -58.0 + i * 12.0) * k, Color(Palette.PENCIL_THREAT, 0.85 if open else 0.45), 2.0)
-	draw_polyline(body, Palette.VINYL_EXTRUDE, 2.0, true)
-	draw_rect(Rect2(at + Vector2(-13, -72) * k, Vector2(26, 7) * k), Palette.PENCIL_THREAT)
-	draw_line(at + Vector2(0, -72) * k, at + Vector2(0, -90) * k, Palette.PENCIL_THREAT, 2.0)
 
 
 ## The light a place stands in, from above: two hard bands.
