@@ -105,6 +105,13 @@ func _hang_windows(push: float, boards: Array, rooms: Array[Rect2]) -> void:
 	var z := _house.ground + _look.pane_first
 	var floor_i := 0
 	while z + _look.pane_size.y < _house.roof - _look.pane_edge:
+		# A floor stands where the wall is free: past a sign or an open room the rows start anew.
+		var free := 0
+		for i in n:
+			free += 0 if _hits(Rect2(left + pitch.x * (float(i) + 0.5) - _look.pane_size.x * 0.5, z, _look.pane_size.x, _look.pane_size.y), boards, rooms) else 1
+		if free == 0:
+			z += _look.pane_step
+			continue
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var any := false
@@ -115,7 +122,7 @@ func _hang_windows(push: float, boards: Array, rooms: Array[Rect2]) -> void:
 				continue
 			any = true
 			var c := _look.warm_windows[int(_chance(i + 31, floor_i) * 3.999)].srgb_to_linear()
-			var g := _look.window_gain * lerpf(0.45, 1.0, _chance(i + 77, floor_i))
+			var g := _look.pane_gain * lerpf(0.45, 1.0, _chance(i + 77, floor_i))
 			# The lamp hangs low: a pane is brighter at its foot, and one in three has a blind half down.
 			var top := lerpf(r.position.y, r.end.y, 0.55 if _chance(i + 13, floor_i) < 0.33 else 1.0)
 			_quad(st, r.position.x, r.end.x, r.position.y, top, Color(c.r * g, c.g * g, c.b * g), 0.55)

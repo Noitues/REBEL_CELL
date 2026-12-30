@@ -24,7 +24,7 @@ const PATH := "res://content/config/run_end_look.tres"
 @export var sign_gain := 1.0
 ## The lamp over our door: colour, energy, reach (BU), how far in front of the wall and over the ground (BU).
 @export var door_color := Color.WHITE
-@export var door_energy := 30.0
+@export var door_energy := 17.0
 @export var door_range := 26.0
 @export var door_out := 4.0
 @export var door_up := 3.0
@@ -36,11 +36,15 @@ const PATH := "res://content/config/run_end_look.tres"
 ## The lit rooms behind the blank street wall: bay and floor (BU), a pane's size, the first pane over the ground, the wall's free
 ## edge, how far panes stand out, and the share of bays that are lit.
 @export var pane_pitch := Vector2(1.15, 1.1)
-@export var pane_size := Vector2(0.62, 0.72)
+@export var pane_size := Vector2(0.78, 0.74)
 @export var pane_first := 0.9
 @export var pane_edge := 0.5
 @export var pane_out := 0.14
-@export var pane_lit := 0.85
+@export var pane_lit := 0.9
+## How far a row of panes climbs to clear a sign (BU).
+@export var pane_step := 0.1
+## How bright those panes are.
+@export var pane_gain := 14.0
 
 @export_group("The camera")
 ## How far the camera creeps in while the house changes hands (share of its distance).

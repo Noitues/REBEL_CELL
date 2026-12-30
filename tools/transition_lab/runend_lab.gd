@@ -74,6 +74,7 @@ func _start(s: NetrunSession) -> void:
 	if fight != null:
 		_lose(fight)
 		_press_on.call_deferred()
+	stage.rested.connect(_end_film)
 	stage.play()
 
 
@@ -94,6 +95,13 @@ func _loot(s: NetrunSession) -> Control:
 	sheet.reset_size()
 	sheet.position = (size - sheet.size) * 0.5
 	return sheet
+
+
+## The film stays on the end state for a moment, then stops.
+func _end_film() -> void:
+	await get_tree().create_timer(READ * 1.5).timeout
+	print("RUNEND end frame %d" % Engine.get_process_frames())
+	get_tree().quit()
 
 
 ## The player reads the lost fight for a moment, then goes on.
