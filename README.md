@@ -14,3 +14,5 @@
 | jam_held_first, jam_held_later, jam_map | jamheld 4 |
 | jam_empty_first_old_new | orders 6 |
 | flashover_camera_stays | turn, from START to the end (raid_turn_mock --part=run): the camera stays between foam and fire; a trial, the lines are not on the branch yet |
+| flashover_whole | turn, from START to the end (raid_turn_mock --part=run): scout and troopers act, with the proposed times (first trooper struck in the picture) |
+| flashover_acting_old_new | the same, left the hub 217e5bf with the camera that stays, right the new acting and times |
