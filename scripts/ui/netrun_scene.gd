@@ -5667,10 +5667,7 @@ func _make_run_end(edge: StringName, sheet: Control = null) -> void:
 	var op := s.run.operative
 	var c := s.campaign
 	var cfg := RunManager.config()
-	var marks: Array[int] = []
-	for t in cfg.heat_thresholds:
-		if t != null:
-			marks.append(t.heat)
+	var marks := HeatRules.band_levels(c, cfg)
 	run_end = RunEndStage.new()
 	add_child(run_end)
 	if sheet != null:
