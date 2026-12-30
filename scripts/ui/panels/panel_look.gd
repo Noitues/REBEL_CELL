@@ -27,6 +27,8 @@ extends Resource
 ## A thing starts this far above its place and this much larger.
 @export var drop := 26.0
 @export var loom := 0.05
+## So far it overshoots its place before it lies still (px).
+@export var over := 2.0
 ## The share of the opening over which the first beat and the second beat land.
 @export var beat_first := Vector2(0.14, 0.68)
 @export var beat_rest := Vector2(0.42, 1.0)

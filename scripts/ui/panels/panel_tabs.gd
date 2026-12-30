@@ -5,7 +5,7 @@ extends Control
 signal pressed(id: StringName)
 
 const IDS: Array[StringName] = [&"pause", &"hq", &"crew"]
-const ACTIONS := {&"pause": &"open_settings", &"hq": &"open_hq_panel", &"crew": &"open_crew_panel"}
+const ACTIONS := {&"pause": &"open_settings", &"hq": &"open_hq", &"crew": &"open_crew"}
 const RIM := 3
 const CORNER := 10
 

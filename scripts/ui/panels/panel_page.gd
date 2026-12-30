@@ -52,4 +52,4 @@ func _put(c: Control, share: float, look: PanelLook) -> void:
 	c.modulate.a = clampf(share * 1.6, 0.0, 1.0)
 	c.pivot_offset = size * 0.5
 	c.scale = Vector2.ONE * (1.0 + look.loom * (1.0 - share))
-	c.position.y = -look.drop * (1.0 - share)
+	c.position.y = -look.drop * (1.0 - share) + look.over * sin(PI * share) * share

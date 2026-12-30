@@ -88,12 +88,12 @@ static func _put_choice(f: PanelFacts, mode: StringName) -> void:
 			for id: String in OFFERS[waits]:
 				all.append({"sign": {"of": "upgrade", "id": id}, "name": f.book.of("upgrades", id)["name"], "says": f.book.card_words(id, 1)})
 		&"root":
-			at = STUCK.size()
-			f.wedges[at]["open"] = true
+			f.root_open = true
 			for id: String in OFFERS[waits]:
 				all.append(_root(id))
+	f.may_move = mode == &"city"
 	if mode == &"city" and waits != &"":
-		f.choice = {"of": waits, "at": at, "offers": all}
+		f.choice = {"of": waits, "at": at, "offers": all, "skip": waits == &"upgrade"}
 
 
 static func _from(who: String, book: RaidBoardBook) -> Dictionary:
