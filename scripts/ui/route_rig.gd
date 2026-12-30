@@ -182,7 +182,20 @@ func _resize_view() -> void:
 ## so a 1080p window draws the 3D at 1920 x 1080, not 1280 x 720 scaled up).
 func render_px() -> Vector2i:
 	var st := get_viewport().get_final_transform().get_scale().x if is_inside_tree() else 1.0
-	return Vector2i((size * maxf(st, 1.0)).round()).max(Vector2i(2, 2))
+	return Vector2i((size * maxf(st, 1.0) * _render_share).round()).max(Vector2i(2, 2))
+
+
+## The share of its full size the city is drawn at (a sleeping street gives most of its picture memory back).
+var _render_share := 1.0
+
+
+## Draws the city at `share` of its size from now on.
+func set_render_share(share: float) -> void:
+	if is_equal_approx(share, _render_share):
+		return
+	_render_share = share
+	if view != null:
+		_resize_view()
 
 
 func _instant() -> bool:
@@ -240,6 +253,14 @@ func _mount_rooms() -> void:
 		var mat := ShaderMaterial.new()
 		mat.shader = load("res://shaders/city/route_room.gdshader")
 		mat.set_shader_parameter(&"energy", float(cfg.rooms["energy_idle"]))
+		mat.set_shader_parameter(&"door", int((cfg.rooms["doors"] as Dictionary).get(kind, 0)))
+		mat.set_shader_parameter(&"walked_light", _light_color(cfg.rooms["walked_light"]))
+		var art := StreetRouteOverlay.art_for(kind, is_elite)
+		if art != null:
+			mat.set_shader_parameter(&"mark", art)
+		var ours := load(String(cfg.rooms["cell_sticker"])) as Texture2D
+		mat.set_shader_parameter(&"mark_b", ours)
+		mat.set_shader_parameter(&"mark_b_aspect", float(ours.get_width()) / maxf(1.0, float(ours.get_height())))
 		var layer_i := int(room["layer"])
 		# G is the node's 1-based place in the run graph's order (layer, index): one value per room, so a check can box a room
 		# by G alone (the layer is in B).
@@ -430,6 +451,10 @@ func _build_atmosphere() -> void:
 	fm.set_shader_parameter(&"front_sym", float(atm["front_sym"]))
 	# One fog density on both framings (art-pass 2026-10-22: the OVERVIEW / DECISION pair was equal).
 	fm.set_shader_parameter(&"density_mul", float(atm["density"]))
+	# The night air's one colour (blue-black, as the raid board and the city view have it; the city's own fog leans violet).
+	var air: Array = atm["air"]
+	for tint: StringName in [&"scatter", &"tint_c"]:
+		fm.set_shader_parameter(tint, Vector3(float(air[0]), float(air[1]), float(air[2])))
 	fm.set_shader_parameter(&"haze_mul", float(atm["haze_mul"]))
 	# The street's value-band solve (12.1, both seeds' OVERVIEW) with the dressing on: the exposure of this view.
 	view.set_aaa_exposure(float(atm["exposure"]))
@@ -467,6 +492,11 @@ func _build_dressing() -> void:
 
 
 # --- Camera -----------------------------------------------------------------------------------
+
+## Houses nearer to the camera than `depth` (BU) are not drawn (0 = all are): those before a room's window give way. The street stays.
+func set_near_cut(depth: float) -> void:
+	view.building_material().set_shader_parameter(&"near_cut", depth)
+
 
 func _apply_pose() -> void:
 	# NA-25: the dive starts on the HQ page pose, farther than FAR (3833 BU): the far plane follows the camera.
@@ -654,6 +684,30 @@ func set_room_energy(id: String, energy: float) -> void:
 	var m: ShaderMaterial = _room_mats.get(id)
 	if m != null:
 		m.set_shader_parameter(&"energy", energy)
+
+
+## Room `id` stands in the light of a walked room (lime) by `k` (0 = its kind's own light, 1 = lime).
+func set_room_walked(id: String, k: float) -> void:
+	var m: ShaderMaterial = _room_mats.get(id)
+	if m != null:
+		m.set_shader_parameter(&"walked_k", k)
+
+
+## How far room `id` stands in the walked rooms' light (0..1).
+func room_walked_of(id: String) -> float:
+	var m: ShaderMaterial = _room_mats.get(id)
+	return float(m.get_shader_parameter(&"walked_k")) if m != null and m.get_shader_parameter(&"walked_k") != null else 0.0
+
+
+## The share of room `id`'s props still drawn (1 = all): a camera going in takes them out of its way at the end.
+func set_room_props(id: String, k: float) -> void:
+	var m: ShaderMaterial = _room_mats.get(id)
+	if m != null:
+		m.set_shader_parameter(&"props_k", k)
+
+
+static func _light_color(rgb: Array) -> Color:
+	return Color(float(rgb[0]), float(rgb[1]), float(rgb[2]))
 
 
 ## The room mesh of node `id` (null when it could not be drawn).
