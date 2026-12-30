@@ -75,12 +75,14 @@ func _init(ground: CityViewGround = null) -> void:
 
 ## Opens on the city in JSON file `city` with `p_model`. `map`, `from`, `to`: see CityViewGround.open.
 func open(city: String, map: Texture2D, from: float, to: float, p_model: CityViewModel) -> void:
+	var stood := (stage as World).shown() if stage is World else null
 	stage.open(city, map, from, to, size)
 	_pencil = PencilSet.under(_over)
 	show_model(p_model)
 	moves.finish()
 	_pose = _to
 	_apply()
+	FirstNight.over(self, stood)  # a new campaign: it opens with the lights going out
 
 
 ## The campaign after what was done. What changed comes to where it counts: `by` is the good that did it ("repair", "recruit").

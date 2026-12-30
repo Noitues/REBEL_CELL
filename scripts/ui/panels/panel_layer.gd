@@ -169,6 +169,11 @@ func close() -> void:
 	_play(CLOSE)
 
 
+## What the panels tell now.
+func facts() -> PanelFacts:
+	return _facts(mode_of.call())
+
+
 func _facts(mode: StringName) -> PanelFacts:
 	return facts_of.call(mode) if facts_of.is_valid() else PanelFacts.of_game(get_parent())
 

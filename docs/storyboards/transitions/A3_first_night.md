@@ -80,4 +80,4 @@ Film: branch `claude/helper-firstnight-films`, `films/A3_first.mp4`, `films/A3_l
 - **It runs on the World** (WORLD.md): its camera, its houses, and the Genome Core, whose five lengths light from the foot up.
 - **The first night has two ways out**, the rules' two tier 1 places (NORTH MAST, RAVEN MAST), not three as drawn.
 - Smoke is off while the camera is low. Later campaigns: 1.5 s up, then the pick, then 1.2 s.
-- Not joined to the game: who is new, the three upgrades and the crew come from outside.
+- Joined behind a switch (`on` in `first_night_look.tres`, off): START, then the first `CityView` that opens. Still from outside: who is new, the three upgrades and the crew come from outside.
