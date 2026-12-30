@@ -10909,3 +10909,6 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - QUIT TO MAIN MENU in a room of the World's street leaves by the window, as the way out of a room does (`room_out`), then flies home. The page fades over its own room first; its screen stands still meanwhile, so nothing changes after the save. A press is for the whole way.
 - What the run's page hung in the street (hall, shutters, Bloom) stays until the camera is home: `WorldRouteRig.leave_standing`. Before, the shutters went when the scene changed, in sight.
 - `TitleCity.forced`: tests take the way home without a screen.
+- The light that follows the camera on the title's flights has no glowing rim (`World.glow_front`); it is back when a flight lands anywhere but at the title, for power that comes.
+- SAVED (`SavedWord`) stands bottom right on every way out, while the picture stands, and is gone before the camera moves. `TitleCityLook.quit_says_at` is gone.
+- A new campaign from the title clears the last light front of the one before.

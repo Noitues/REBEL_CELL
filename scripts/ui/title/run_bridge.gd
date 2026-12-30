@@ -1,7 +1,7 @@
 class_name RunBridge
 extends CanvasLayer
 ## The flight between the title and the street of a run that is open (storyboards A5, P2): one camera, one city, and the scene changes under the World's own
-## living picture while the camera stands. Down, the runner's photo comes along; up, the word SAVED stands at our house. It outlives both screens.
+## living picture while the camera stands. Down, the runner's photo comes along; up, the word SAVED is said before the camera sets off. It outlives both screens.
 
 ## The camera is at the title and the menu may come.
 signal landed
@@ -16,15 +16,12 @@ const CLEAR := 0.3
 const LONGEST := 8.0
 ## Over the high stand by so much the camera waits for a street that is not built yet.
 const WAIT_OVER := 1.12
+## So little of the way out of a room is left when the camera as good as stands.
+const NEARLY_OUT := 0.05
 const PHOTO_SMALL := 0.4
 const PHOTO_TILT := Vector2(4.0, -2.0)
 const PHOTO_TRANS := Tween.TRANS_CUBIC
 const PHOTO_EASE := Tween.EASE_IN_OUT
-const WORD_OFF := Vector2(24, -14)
-const WORD_EDGE := Vector2(24, 24)
-const WORD_OUTLINE := 10
-const WORD_IN := 0.2
-const WORD_STAYS := 0.5
 
 static var _now: RunBridge
 
@@ -36,13 +33,16 @@ var crosses := false
 var model: CityViewModel = null
 
 var _city: TitleCity
+var _world: World
 var _route: WorldRouteData
 var _goal: WorldPose
 var _run: CameraRun
 var _picture := TextureRect.new()
 var _photo: RunnerPhoto
-var _word: Label
+var _word: SavedWord
+var _said := false
 var _to := ""  # the scene that is waited for
+var _last := ""
 var _then := Callable()
 var _waited := 0.0
 var _seen := 0
@@ -53,7 +53,7 @@ var _left_light := Palette.NO_TINT
 var _left_cut := 0.0
 var _left_at := 1.0
 var _pressed := false
-var _small: Tween  # what moves besides the camera: the photo, the cover, the word
+var _small: Tween  # what moves besides the camera: the photo, the cover
 
 
 ## The bridge that is under way, or null.
@@ -174,6 +174,7 @@ static func _begin(screen: Control, city: TitleCity) -> RunBridge:
 	b.layer = OVER_ALL
 	b._city = city
 	var world := World.of_session()
+	b._world = world
 	b._picture.texture = world.texture
 	b._picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	b._picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -188,13 +189,15 @@ static func _begin(screen: Control, city: TitleCity) -> RunBridge:
 
 ## MotionSkip: something small still moves (the camera answers for itself).
 func motion_running() -> bool:
-	return _clear >= 0.0 or _small != null and _small.is_running()
+	return _clear >= 0.0 or is_instance_valid(_word) or _small != null and _small.is_running()
 
 
 ## MotionSkip: it is where it goes.
 func complete_motion() -> void:
 	if _small != null and _small.is_running():
 		_small.custom_step(LONGEST)
+	if is_instance_valid(_word):
+		_word.done()
 	if _clear >= 0.0:
 		queue_free()
 
@@ -206,6 +209,8 @@ func give(city: TitleCity) -> void:
 
 func _exit_tree() -> void:
 	Fx.hold_saved(false)
+	if _last != RunManager.TITLE_SCENE and is_instance_valid(_world):
+		_world.glow_front(true)  # where power comes the streets glow again
 	_clear_street()
 
 
@@ -276,6 +281,8 @@ func _show_leaving(t: float) -> void:
 	var plan: Dictionary = cfg[RoomPassage.OUT]
 	var near := _left_at * RoomPath.go_out(_part(plan["camera"], t))
 	_leaves.passage_camera(near)
+	if near < NEARLY_OUT and t < 1.0:
+		_say_saved()
 	_leaves.passage_light(lerpf(1.0, float(cfg["common"]["arrive_energy"]), near))
 	var p := _part(plan["power"], t)
 	_leaves.passage_power(_left_cut * (1.0 if p <= 0.0 else (0.5 if p < 1.0 else 0.0)))
@@ -298,14 +305,11 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	_pressed = true
-	if _to == "":
-		complete_motion()
+	complete_motion()
 
 
 func _fly_home() -> void:
 	_picture.visible = false  # the World itself is under the title
-	if not Fx.saved_failed and Motion.animating():
-		_word = _saved()
 	_run = CameraRun.start(self, _city.from_run(_route.site) if _route != null else _city.to_title(), _show_home)
 	_run.ended.connect(_home, CONNECT_ONE_SHOT)
 	_leaves = null
@@ -315,47 +319,24 @@ func _fly_home() -> void:
 
 func _show_home(p: WorldPose) -> void:
 	_city.show_from(p)
-	if _word == null:
-		return
-	var w := _city.world
-	var screen := _picture.get_viewport_rect()
-	var at := w.pixel(w.at(CityViewModel.HOME))
-	if not _word.visible and at.is_finite() and screen.has_point(at):
-		_word.visible = true
-		_word.create_tween().tween_property(_word, ^"visible_ratio", 1.0, WORD_IN)
-	if _word.visible and at.is_finite():  # at our house, and at last where quitting says it too
-		var near := smoothstep(_city.look.run_pitch, _city.title.pitch, p.pitch)
-		_word.position = (at + WORD_OFF).lerp(screen.size * _city.look.quit_says_at, near).clamp(Vector2.ZERO, screen.size - _word.size - WORD_EDGE)
 
 
 func _home(_skipped: bool) -> void:
 	_clear_street()
-	if _word != null:
-		Fx.saved_queued = false  # it has been said, at our house
+	if _said:
+		Fx.saved_queued = false
 	_now = null  # BREACH may be pressed again
 	landed.emit()
-	if _word == null:
-		queue_free()
+	queue_free()
+
+
+## The word, once, while the camera stands for the change of scene.
+func _say_saved() -> void:
+	if _said or Fx.saved_failed or not Motion.animating():
 		return
-	_small = create_tween()
-	var t := _small
-	t.tween_interval(WORD_STAYS)
-	t.tween_property(_word, ^"modulate:a", 0.0, WORD_IN)
-	t.tween_callback(queue_free)
-
-
-func _saved() -> Label:
-	var l := Label.new()
-	l.text = "> SAVED"
-	l.add_theme_font_override(&"font", Palette.mono())
-	l.add_theme_font_size_override(&"font_size", EdgeLayer.LOOK.said_px)
-	l.add_theme_color_override(&"font_color", PaletteSkins.chrome(Palette.NET_CYAN))
-	l.add_theme_color_override(&"font_outline_color", Palette.INK)
-	l.add_theme_constant_override(&"outline_size", WORD_OUTLINE)
-	l.visible_ratio = 0.0
-	l.visible = false
-	add_child(l)
-	return l
+	_said = true
+	_word = SavedWord.on(self, _picture.get_viewport_rect().size)
+	_word.say()
 
 
 # --- The change of scene ------------------------------------------------------------------------
@@ -364,7 +345,10 @@ func _change(scene: String, then: Callable) -> void:
 	_picture.visible = true
 	_picture.modulate = Palette.NO_TINT
 	_to = scene
+	_last = scene
 	_then = then
+	if scene == RunManager.TITLE_SCENE:
+		_say_saved()
 	RunManager.change_scene(scene)
 	if not RunManager.scene_switching_enabled:
 		queue_free()
@@ -378,7 +362,7 @@ func _process(delta: float) -> void:
 		if not _there():
 			return
 		_seen += 1
-		if _seen > DRAWN:
+		if _seen > DRAWN and not is_instance_valid(_word):
 			_to = ""
 			_then.call()
 	elif _clear >= 0.0:

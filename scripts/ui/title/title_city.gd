@@ -73,6 +73,7 @@ func take(model: CityViewModel) -> void:
 	world.finish_home()
 	world.set_spots([])
 	world.end_of_lights(0.0)
+	world.glow_front(false)  # the light follows the camera; that is not power that comes
 	var stood := world.shown()
 	var r := world.rest(_model)  # it moves the camera to measure
 	rest = WorldPose.new(Vector3(r.x, 0, r.y) * world.look.metre, world.look.yaw_deg, world.look.pitch_deg, r.z * world.look.metre, 0.0)

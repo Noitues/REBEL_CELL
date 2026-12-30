@@ -1149,7 +1149,7 @@ func put_out(done: Callable) -> bool:
 	ticker.visible = false
 	sub_foot.visible = false
 	_leave(_panel)
-	LightsOut.start(self, city.look.quit_seconds, city.look.quit_says_at, city.go_dark, done)
+	LightsOut.start(self, city.look.quit_seconds, city.go_dark, done)
 	return true
 
 
@@ -1201,12 +1201,19 @@ func _open_choices() -> void:
 	RunManager.warm(RunManager.HQ_SCENE)
 
 
+func _exit_tree() -> void:
+	if city != null and RunBridge.under_way() == null and is_instance_valid(city.world):
+		city.world.glow_front(true)  # a flight does it when it has landed
+
+
 ## The campaign of `plan` (CampaignPage.plan) begins, in the slot that was chosen.
 func start_campaign(plan: Dictionary) -> void:
 	if panel_name != "new":
 		return
 	FirstNight.expect(RunManager.profile.campaigns_started == 0)
 	Fx.hold_saved(true)  # not into the picture that is held
+	if city != null:
+		city.world.drop_fronts(HqFacts.everywhere())  # the last light that ran through the city was the ended campaign's
 	RunManager.new_campaign(plan["seed"], plan["corporation"], plan["ice"], plan["home"], plan["runner"])
 	_to_hq((_panel.find_child("CampaignPage", true, false) as CampaignPage).start)
 
