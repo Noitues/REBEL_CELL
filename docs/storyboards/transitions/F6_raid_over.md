@@ -16,10 +16,10 @@ We straighten up from the table and see what it cost, on the ground itself. At t
 Only what changed is played.
 | # | Time (s) | What happens | Camera | Eye, and what leads it | Light and value | Marks and UI | Only if |
 |---|---|---|---|---|---|---|---|
-| 1 | 0.0-1.1 | The tilt back | F2 backwards, to REST | The mark, down its line | Our lights come home from the edges to the site | One mark; Heat line returns 1.0-1.25 | always |
-| 2 | 1.2-1.7 | **Found:** the quarter goes dark from the site outwards. **All burned:** the same, but fire glows on | Still, to the end | The mark | 92 to 25; embers 60 | Cross becomes the struck coin; the loop stays | site lost |
-| 3 | 1.2-1.5 | Who was taken goes out with the lights | Still | At the site already | Photo dark | Crossed photo; it lies crossed in the hand | somebody taken |
-| 4 | 1.75-2.05 | HQ bars break, 0.1 s each | Still | Up to the pink house | Bars red, then empty | Bars | HQ lost health |
+| 1 | 0.0-0.65 | The tilt back, down beside the site | To the city's slant, 5000 m across, site at px (660, 390) | The mark, down its line | Our lights come home from the edges to the site; the plan fades | One mark | always |
+| 2 | 0.7-1.25 | **Found:** the quarter dies back into their dark, outer streets first. **All burned:** the same, but fire glows on | Still, beside it | The mark, alone in the dark | 92 to 25; embers 60 | Cross becomes a dark coin with a red rim; the loop stays | site lost |
+| 3 | 1.0-1.25 | Who was taken goes out with the lights | Still | At the site already | Photo dark | Crossed photo; it lies crossed in the hand | somebody taken |
+| 4 | 1.25-2.1 | It draws back to REST; HQ bars break on the way, 1.9-2.2 | Up, site on its line | From the hole in our lights to the pink house | Bars red, then empty | Heat line 1.75-2.0; bars | HQ lost health |
 | 5 | 2.1-2.7 | Padlocks open, people walk into the hand, 0.1 s apart | Still | Left, down to the hand | City back to full light | Photos on one arc, 0.4 s each | somebody was locked |
 | 6 | 2.7-3.0 | Lamps on, the lost site's too | Still | From hand to lamps | Lamps 163 | Coins, names, tiers | always |
 
@@ -31,7 +31,7 @@ Only what changed is played.
 | Last raid, some places fell | beat 2 once per place, 0.3 s each | as each fell | bars gone | up to 4.0 |
 | HQ fell | not played: campaign's end | | | |
 
-Owners change after landing: two changes at once hide each other.
+Nothing lost: beats 2 to 4 fall away and the tilt goes straight to REST in 1.1 s. The owner changes while the camera stands still: two changes at once hide each other.
 
 ## 5. Repeats and skips
 About four times a campaign. After the first raid beats 2 to 5 run at 0.7: 2.6 s. A press: end picture at once, and it acts if it is on a photo, a coin or the hand, because all of that is true already. Reduce motion: end picture. A panel opened in the middle stops time; the crew panel already tells the state after the raid.
@@ -40,8 +40,8 @@ News that waited for the raid (F7) come with beat 6; a level or a new tier plays
 
 ## 6. Build list
 - **DATA. MUST 1:** the hand-over record of `leave_board` (width, middle, angle, mark's px and kind, new owner), plus who is freed, who is taken, HQ before and after.
-- **LIGHT. MUST 2:** a quarter's power goes out as a front from its site (`answer` turns one on the same way: one function).
-- **CAMERA. MUST 3:** F2's path backwards, to the new REST.
+- **LIGHT. MUST 2:** a quarter's power goes out as a front from its site (the city view's `set_front`, falling share).
+- **CAMERA. MUST 3:** `HeldPose` in one `CameraPath`: beside the site, rest, REST.
 - **UI. MUST 4:** photos from site to hand; padlock opens; the crossed photo.
 - **WORLD. MUST 5:** what we built in the raid and keep is not shown in the city view; it goes with the light front.
 
@@ -54,7 +54,7 @@ News that waited for the raid (F7) come with beat 6; a level or a new tier plays
 1. "What did you lose?" They point at the dark quarter (and name who is missing).
 2. "What did the HQ lose?" Within one bar.
 3. Found and all burned are told apart in one still, in grey.
-4. A finger on the mark at 0.0 s is on the same house at 1.1 s.
+4. A finger on the mark at 0.0 s is on the same house at 2.1 s.
 
 ## 9. Test entry
 Lab, ground of `raid_works` with the result of `raid_found` (CHROME GARAGE found, DRIFT taken). The HQ's loss (three bars) is a stand-in: the recording says only that 53 % was found.

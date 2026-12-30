@@ -14,6 +14,10 @@ const LONG := {"F1": 3.0, "F2": 1.5, "F6": 3.4, "F6b": 3.0, "F7": 3.6}
 const WON := 10  # the site the run took, in F7
 const HOLD := 0.7  # the last picture stands
 const TILT := 1.1  # seconds of the camera's move, both ways
+## F6: down beside the site first (at NEAR_PX, so many metres across), still while its lights die, then up to REST: seconds of the three.
+const BACK := Vector3(0.65, 0.6, 0.85)
+const NEAR_PX := Vector2(660, 390)
+const NEAR_WIDE := 5000.0
 const PIECES := 48
 const FULL := 8999.0  # metres of the light front: it has passed everything the raid shows
 const SLOTS := ["DRIFT", "HEX", "ROOK", "FLINT"]
@@ -46,6 +50,7 @@ var _aim := 0.0  # how far the crosshair is on the site, for `_draw_over`
 var _dead := 0.0
 var _cross := 0.0
 var _bang := 0.0
+var _lost := false  # the site is no longer ours and cannot be tried yet
 var _start := Vector2.INF  # where their line begins on the screen
 
 
@@ -205,7 +210,10 @@ func _pose(from: Vector3, t: float, back: bool) -> void:
 	city.stand(from)
 	var there := HeldPose.of(city.camera, held)
 	var here := HeldPose.of(home, held)
-	var path := CameraPath.new(here).to(there, TILT, &"travel") if back else CameraPath.new(there).to(here, TILT, &"answer")
+	var path := CameraPath.new(there).to(here, TILT, &"answer")
+	if back:
+		var beside := HeldPose.new(held, NEAR_PX, city.look.yaw_deg, city.look.pitch_deg, NEAR_WIDE * city.look.metre)
+		path = CameraPath.new(here).to(beside, BACK.x).rest(BACK.y).to(there, BACK.z)
 	(path.at(t) as HeldPose).put(raid.camera)
 	city.look_with(raid.camera)
 	city.face_smoke()
@@ -279,6 +287,7 @@ func _edge_marks(edge: String, t: float) -> void:
 	_dead = 0.0
 	_bang = 0.0
 	_start = Vector2.INF
+	_lost = false
 	var line := 0.0  # how much of their line is solid
 	var drop := 0.0  # how far it has fallen into the streets
 	paper.visible = false
@@ -307,10 +316,10 @@ func _edge_marks(edge: String, t: float) -> void:
 			paper.scale = Vector2.ONE
 		"F6":
 			q["heat"] = 52
-			q["hq"] = 10 if burned else 10 - roundi(3.0 * _part(t, 1.75, 2.05))
+			q["hq"] = 10 if burned else 10 - roundi(3.0 * _part(t, 1.9, 2.2))
 			city.set_hush(city.look.raid_dark * (1.0 - _part(t, 2.0, 2.4)))
 			_cross = 1.0
-			_dead = _part(t, 1.2, 1.7)
+			_dead = _part(t, BACK.x + 0.05, BACK.x + BACK.y)
 	world.plan(1.0 - _part(t, 0.0, 0.4) if edge == "F6" else 1.0)
 	var from := rest if edge != "F6" else rest_after
 	if edge == "F1":  # makes room for their start
@@ -321,7 +330,7 @@ func _edge_marks(edge: String, t: float) -> void:
 		_front(_reach(t))
 		_things(_part(t, 0.8, 1.05))
 	elif edge == "F6":
-		_front(_reach(0.9 - t))
+		_front(_reach(0.9 * (1.0 - t / BACK.x)))
 		_things(1.0 - _part(t, 0.0, 0.3))
 	var free := FREE.duplicate()
 	if edge == "F2" or (edge == "F6" and t < 2.7):
@@ -331,7 +340,7 @@ func _edge_marks(edge: String, t: float) -> void:
 	if edge == "F6" and _dead >= 1.0:
 		q["ours"] = OURS.filter(func(id: int) -> bool: return id != SITE)
 		if t < 2.7:
-			q["gone"] = [SITE]
+			_lost = true
 		else:  # it can be tried again
 			free[SITE] = 1
 	if won < 1.0:
@@ -357,9 +366,9 @@ func _edge_marks(edge: String, t: float) -> void:
 		var c := city.pixel(city.at(SITE))
 		pencil.cross("cross", Rect2(c - Vector2.ONE * 24.0, Vector2.ONE * 48.0), GreasePencilMark.Ink.THREAT, 0.0, 3, 1.0)
 	pencil.end()
-	_people(edge, t if not burned or t < 1.7 else t + 0.35, burned)
+	_people(edge, t if not burned or t < 1.9 else t + 0.2, burned)
 	# the Heat line makes room for the raid's own bar, and comes back
-	var gone := _part(t, 0.0, 0.25) if edge == "F2" else (1.0 - _part(t, 1.0, 1.25) if edge == "F6" else 0.0)
+	var gone := _part(t, 0.0, 0.25) if edge == "F2" else (1.0 - _part(t, 1.75, 2.0) if edge == "F6" else 0.0)
 	hud.position.y = -80.0 * gone
 	hud.visible = gone < 1.0
 
@@ -404,7 +413,9 @@ func _people(edge: String, t: float, burned: bool) -> void:
 		var lost := edge == "F6" and s == "DRIFT" and not burned
 		var now := post.lerp(Vector4(into.x, into.y, 1.0, [-2.5, 1.5, -1.0, 2.0][i % 4]), share)
 		now.y -= sin(share * PI) * 40.0
-		p.visible = shrink < 1.0 and not (edge == "F6" and t < TILT)
+		if edge == "F6":  # out of their coins again
+			shrink = 1.0 - _part(t, BACK.x - 0.12, BACK.x)
+		p.visible = shrink < 1.0
 		p.posted = share <= 0.0 and not lost
 		p.person["lost"] = lost and _dead >= 0.6
 		p.stand(Vector2(now.x, now.y) - look.posted_at * shrink, now.z * maxf(1.0 - shrink, 0.01), now.w)
@@ -415,6 +426,10 @@ func _draw_over() -> void:
 	if _start != Vector2.INF:
 		RaidBoardGlyphs.unit(over, "TROOPER", _start, 15.0, Palette.PENCIL_THREAT)
 	var at := city.pixel(city.at(SITE))
+	if _lost:  # their dark, a red rim: never brighter than what is ours
+		over.draw_circle(at, city.look.coin_ours + 3.0, Palette.PENCIL_THREAT, true, -1.0, true)
+		over.draw_circle(at, city.look.coin_ours, Palette.VINYL_INK, true, -1.0, true)
+		RaidBoardGlyphs.site(over, campaign.sites[SITE]["kind"], at, city.look.coin_ours * 0.62, Palette.PENCIL_THREAT)
 	if _aim > 0.0:
 		var r := lerpf(60.0, 27.0, ease(_aim, 0.4))
 		for pass_color: Array in [[Palette.VINYL_EXTRUDE, 8.0], [Palette.PENCIL_THREAT, 4.0]]:
