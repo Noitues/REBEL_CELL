@@ -17,6 +17,11 @@ const SHADERS := {
 const MEASURE := 1000.0
 ## City drawn past the edges of the screen (metres), so a tower's foot off screen still shows its top.
 const OVERDRAW := 160.0
+## The blueprint is out of the picture when so much of the city is what it is made of.
+const PLAN_GONE := 0.9
+## In `hush_in` seconds the city is there but for e to the minus this.
+const HUSH_FOLLOW := 3.0
+const HUSH_COMES := 4.0  # a second, for a passing one
 
 var look: RaidBoardLookData
 var camera := CityIsoCamera.new()
@@ -27,6 +32,8 @@ var props: RaidBoardProps
 var works: RaidBoardWorks
 var figures: RaidBoardFigures
 var bits: RaidBoardBits
+## The traps' stickers on the road, for when the camera is down there.
+var stickers: RaidBoardFlatStickers
 var _view := SubViewport.new()
 var _eye := Camera3D.new()
 var _mats: Dictionary = {}
@@ -35,6 +42,9 @@ var _home_ortho := MEASURE
 var _home := Vector3.ZERO
 var _hush := Vector4.ZERO
 var _hush_left := 0.0
+## How far, how wide and round what a cue has the city step back, for as long as it wants to.
+var _hush_goal := Vector4.ZERO
+var _hush_kept := false
 ## How far down in the street the camera is: 0 above the map, 1 all the way; and what things are of their size there.
 var low := 0.0
 ## The room of the screen the raid keeps to (px at 1080p): less than all of it while panels stand there.
@@ -94,6 +104,8 @@ func _init(p_look: RaidBoardLookData) -> void:
 	_view.add_child(effects)
 	props = RaidBoardProps.new(look)
 	_view.add_child(props)
+	stickers = RaidBoardFlatStickers.new(look)
+	_view.add_child(stickers)
 	works = RaidBoardWorks.new(look, props)
 	_view.add_child(works)
 	figures = RaidBoardFigures.new(look)
@@ -150,6 +162,8 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2) -> void:
 	works.open(model)
 	figures.clear()
 	bits.clear()
+	stickers.clear()
+	unhush()
 	set_light({})
 
 
@@ -217,6 +231,7 @@ func _sink(share: float, small: float, stuff: float = 1.0) -> void:
 	camera.yaw_deg = look.yaw_deg + look.low_turn * share
 	camera.pitch_deg = lerpf(look.pitch_deg, look.low_pitch, share)
 	_all(&"low", share)
+	(_meshes["plan"] as Node3D).visible = share * stuff < PLAN_GONE  # down there no blueprint crosses the picture
 	(_air.material as ShaderMaterial).set_shader_parameter(&"shade", look.edge_shade)
 	_air.visible = share > 0.01
 	(_air.material as ShaderMaterial).set_shader_parameter(&"rain", Color(look.rain, 0.0) if Settings.reduce_motion or Settings.reduce_effects else look.rain)
@@ -254,6 +269,35 @@ func area_with(at: Vector2, wide: float, to: float) -> Rect2:
 	var right := (city_point(Vector2(1, 0)) - city_point(Vector2.ZERO)).normalized()
 	var box := Vector2(wide, wide * room.size.y / room.size.x)
 	return Rect2(at - right * wide * (to - 0.5) - box * 0.5, box)
+
+
+## The city's rectangle that puts the middle of `pts` (city metres) on `to` of the picture (0 to 1 across and down it) with `wide` metres of city
+## across the picture, or more when they would not all be in the room otherwise, for the camera down in the street.
+func area_round(pts: PackedVector2Array, wide: float, to: Vector2) -> Rect2:
+	var was := camera
+	camera = was.copy()
+	camera.yaw_deg = look.yaw_deg + look.low_turn
+	camera.pitch_deg = look.low_pitch
+	camera.ortho = wide * look.metre
+	var free := _room(camera.viewport)
+	var on := PackedVector2Array()
+	for p in pts:
+		on.append(pixel(p))
+	var box := PencilShapes.bounds(on)
+	var mid := to * camera.viewport
+	var half := (mid - free.position).min(free.end - mid).max(Vector2.ONE)
+	var more := maxf(1.0, maxf(box.size.x * 0.5 / half.x, box.size.y * 0.5 / half.y))
+	camera.ortho *= more
+	var there := city_point(box.get_center() if more <= 1.0 else camera.viewport * 0.5 + (box.get_center() - camera.viewport * 0.5) / more)
+	there += city_point(free.get_center()) - city_point(mid)
+	var unit := Rect2(there - Vector2(0.5, 0.5 * free.size.y / free.size.x), Vector2(1.0, free.size.y / free.size.x))
+	on.clear()
+	for p: Vector2 in [unit.position, Vector2(unit.end.x, unit.position.y), unit.end, Vector2(unit.position.x, unit.end.y)]:
+		on.append(pixel(p))
+	box = PencilShapes.bounds(on)
+	camera = was
+	var by := 1.0 / maxf(box.size.x / free.size.x, box.size.y / free.size.y)
+	return Rect2(there - unit.size * by * 0.5, unit.size * by)
 
 
 ## The camera `share` of the way (0 to 1) from the whole raid to the city's rectangle `area` (metres) filling the screen.
@@ -301,16 +345,39 @@ func open_up(at: Vector2, reach: float, share: float) -> void:
 
 ## The city steps back from the event at `at`, `reach` metres round it, for `seconds`.
 func quiet(at: Vector2, reach: float, seconds: float = look.hush_seconds) -> void:
+	if _hush_kept:
+		return
 	_hush = Vector4(at.x * look.metre, at.y * look.metre, reach * look.metre, 0.0)
 	_hush_left = seconds
 
 
+## The same by `share`, until the next one or `unhush`.
+func hush_round(at: Vector2, reach: float, share: float) -> void:
+	_hush_goal = Vector4(at.x * look.metre, at.y * look.metre, reach * look.metre, share)
+	if _hush.w <= 0.0:
+		_hush = Vector4(_hush_goal.x, _hush_goal.y, _hush_goal.z, 0.0)
+	_hush_kept = true
+
+
+## The city comes back.
+func unhush() -> void:
+	if _hush_kept:
+		_hush_goal.w = _hush.w
+	_hush_kept = false
+	_hush_left = 0.0
+
+
 func _process(delta: float) -> void:
 	works.advance(delta)
+	if _hush_kept:
+		var share := 1.0 if Settings.reduce_motion else 1.0 - exp(-delta * HUSH_FOLLOW / look.hush_in)
+		_hush = _hush.lerp(_hush_goal, share)
+		_all(&"hush", _hush)
+		return
 	if _hush_left <= 0.0 and _hush.w <= 0.0:
 		return
 	_hush_left -= delta
-	_hush.w = move_toward(_hush.w, look.hush if _hush_left > 0.0 else 0.0, delta * 4.0)
+	_hush.w = move_toward(_hush.w, look.hush if _hush_left > 0.0 else 0.0, delta * (HUSH_COMES if _hush_left > 0.0 else maxf(_hush_goal.w, look.hush) / look.hush_out))
 	_all(&"hush", _hush)
 
 
