@@ -17,6 +17,7 @@ uniform mat4 from_world = mat4(1.0); // world -> the figure as it stands, for wh
 uniform float whole = 0.0; // 1: the mesh is one part of a figure, so its height comes from `from_world`
 uniform vec3 sign_color : source_color = vec3(1.0, 0.27, 0.2);
 uniform float gone = 0.0; // how much of it has come apart, from the ground up, block by block
+uniform vec4 gone_way = vec4(0.0, 0.7407, 0.0, 0.0); // which end of it goes first (rb_left)
 uniform float flash = 0.0;
 uniform float high = 1.0; // world units of a length of 1 on the model, for meshes that are not scaled
 uniform float wear = 0.5; // how much of its paint is chipped or stained
@@ -65,7 +66,7 @@ vec2 patches(vec3 p) {
 
 void fragment() {
 	if (up < sunk || rb_decked(at, deck, deck_size.x, deck_size.y)) discard;
-	float left = rb_left(fig) - gone;
+	float left = rb_left(fig, gone_way) - gone;
 	if (gone > 0.0 && left < 0.0) discard;
 	vec3 col;
 	if (COLOR.a > 0.87) {

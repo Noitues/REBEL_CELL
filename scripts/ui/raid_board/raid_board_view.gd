@@ -470,6 +470,9 @@ func _points_of(what: String) -> PackedVector2Array:
 			"near":
 				if _trap >= 0:
 					out.append_array(marks.near_to(_trap, look.number(&"NEAR")))
+			"victim", "maker":
+				for p in _parts:
+					out.append_array(p.looks(one, marks.coming()))
 	return out
 
 

@@ -78,9 +78,27 @@ func finishes() -> void:
 	pass
 
 
-## Where the models stand just now (unit id -> {unit, at: city metres, look: the way it goes, ram}), as the marks have it: a part may change it.
+## Where the models stand just now (unit id -> {unit, at: city metres, look: the way it goes, ram}), as the marks have it: a part may change it,
+## and say more: flat, place (Transform3D: the whole model about the ground it stands on, in its own heights).
 func stands(_units: Dictionary, _delta: float) -> void:
 	pass
+
+
+## How unit `u`, that frame `frame` puts out, goes to pieces down in the street, when that is not at once: {in: seconds until it does, to: how far it
+## slides on meanwhile (city metres, Vector2), takes: seconds, bits: how many digits, lasts: seconds each is there, way: from the end of it (own heights, as its model is built)
+## that goes first to the last}. Empty: as the marks have it.
+func falls(_u: Dictionary, _frame: Dictionary) -> Dictionary:
+	return {}
+
+
+## Where a cue looks when it says `what`: "victim" (whom the event takes out) or "maker" (what did it): city points. `frame` is the one it is about.
+func looks(_what: String, _frame: Dictionary) -> PackedVector2Array:
+	return PackedVector2Array()
+
+
+## What the loop of combo `combo` goes round down in the street (city points), when that is not the units that are still there.
+func loop_round(_combo: Dictionary) -> PackedVector2Array:
+	return PackedVector2Array()
 
 
 ## How the map shows unit `u` just now, where that is not as the marks have it: {at: its place (city metres), by: so far off it (px), tick: the way its
