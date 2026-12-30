@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="RunEndLookData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/run_end_look_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+times = {
+"taken": {"sheet": [0.0, 0.3], "theirs_off": [0.3, 0.5], "ours_on": [0.5, 1.1], "creep": [0.3, 1.5], "photo": [1.1, 1.24], "word": [1.35, 1.47], "heat": [1.5, 2.1], "verb": [2.1, 2.4]},
+"down": {"photo": [0.5, 0.8], "word": [0.85, 0.97], "wait": [1.1, 1.1], "fall": [1.1, 1.6], "theirs_off": [1.1, 1.4], "dim": [1.1, 1.4], "face": [1.5, 2.5], "dark": [1.5, 2.6], "sign": [2.6, 3.1], "heat": [3.3, 3.7], "verb": [3.7, 3.9]},
+"down_street": {"photo": [0.0, 0.14], "word": [0.24, 0.36], "theirs_off": [0.0, 0.3], "dim": [0.0, 0.3], "face": [0.4, 1.4], "dark": [0.4, 1.5], "sign": [1.5, 2.0], "heat": [2.2, 2.6], "verb": [2.6, 2.8]}
+}
+warm_windows = Array[Color]([Color(1, 0.72, 0.36, 1), Color(1, 0.6, 0.26, 1), Color(1, 0.86, 0.62, 1), Color(1, 0.45, 0.4, 1)])
+window_gain = 5.0
+trim_gain = 5.0
+door_color = Color(1, 0.7, 0.38, 1)
+empty_print = Color(0.07, 0.065, 0.08, 1)
+neon_colors = Array[Color]([Color(1, 0.24, 0.66, 1), Color(0.36, 0.88, 1, 1), Color(0.83, 1, 0, 1)])

@@ -1,0 +1,123 @@
+class_name RunEndLookData
+extends Resource
+## How a run ends (storyboards D3 DOWN, D4 TAKEN, H5 NOBODY LEFT): every time and look number of the run-end stage. The shipped
+## values live in `content/config/run_end_look.tres`. Read-only at runtime.
+
+const PATH := "res://content/config/run_end_look.tres"
+
+## Edge id -> part id -> [start, end] in seconds. A part eases from 0 to 1 between the two; `end` is when the edge is at rest.
+@export var times: Dictionary = {}
+
+@export_group("The house")
+## BU round the house that its signs and facade kits stand out by.
+@export var house_pad := 1.6
+## BU of its side walls' own depth (never as far as the neighbour).
+@export var house_side := 0.12
+## One floor (BU): lights change floor by floor.
+@export var floor_bu := 1.9
+## Our windows: mostly lamp light, one cooler, one pink room.
+@export var warm_windows: Array[Color] = []
+@export var window_gain := 1.0
+@export var trim_gain := 1.0
+## What is left of a light that is out, and how strong the last corporate sign burns.
+@export var out_share := 0.03
+@export var sign_gain := 1.0
+## The lamp over our door: colour, energy, reach (BU), how far in front of the wall and over the ground (BU).
+@export var door_color := Color.WHITE
+@export var door_energy := 30.0
+@export var door_range := 26.0
+@export var door_out := 4.0
+@export var door_up := 3.0
+## Our neon: one colour per sign, the tube's thickness and strength, the least and the greatest size of a sign (BU).
+@export var neon_colors: Array[Color] = []
+@export var neon_tube_bu := 0.16
+@export var neon_gain := 4.0
+@export var neon_size_bu := Vector2(1.8, 3.6)
+## The lit rooms behind the blank street wall: bay and floor (BU), a pane's size, the first pane over the ground, the wall's free
+## edge, how far panes stand out, and the share of bays that are lit.
+@export var pane_pitch := Vector2(1.75, 2.1)
+@export var pane_size := Vector2(1.0, 1.25)
+@export var pane_first := 0.9
+@export var pane_edge := 0.5
+@export var pane_out := 0.14
+@export var pane_lit := 0.74
+
+@export_group("The camera")
+## How far the camera creeps in while the house changes hands (share of its distance).
+@export var creep := 0.05
+
+## A lost run: how bright the street is once the fight has fallen away, and at the end (shares of its own brightness).
+@export var dark_first := 0.45
+@export var dark_last := 0.16
+
+@export_group("The person")
+## The photo (px at 1080 lines), its tilt, its gap to the door, the size it drops from.
+@export var photo_px := Vector2(250, 306)
+@export var photo_tilt := -5.0
+@export var photo_gap_px := 70.0
+@export var drop_from := 1.35
+## The word under the name: lettering step, tilt, how far its middle hangs under the photo's foot (px at 1080).
+@export var word_px := 64.0
+@export var word_tilt := 3.0
+@export var word_under_px := 58.0
+## How far a landing knocks the picture (px at 1080) and for how long (s).
+@export var knock_px := 4.0
+@export var knock_s := 0.12
+
+## A lost runner's photo: where its middle stands (share of the height), the empty print, the face's picture (px) and its bits.
+@export var down_photo_at := 0.44
+@export var empty_print := Color.BLACK
+@export var face_px := 256
+@export var face_cell_px := 11.0
+## Where the road is that the bits die on (share of the height), and the bits of the falling fight.
+@export var road_at := 0.93
+@export var fight_cell_px := 30.0
+
+@export_group("The words round it")
+## The verb's room from the lower right corner (px at 1080).
+@export var verb_margin_px := Vector2(70, 60)
+## The Heat gauge's place (px at 1080): the first slot of the top bar.
+@export var heat_at_px := Vector2(196, 9)
+
+static var _shipped: RunEndLookData = null
+
+
+## The shipped look (loaded once, then cached).
+static func shipped() -> RunEndLookData:
+	if _shipped == null:
+		_shipped = load(PATH) as RunEndLookData
+	return _shipped
+
+
+## How far part `part` of edge `edge` is at `t` seconds: 0 before it, 1 after it (also when the edge has no such part: 0).
+func part(edge: StringName, part_id: StringName, t: float) -> float:
+	var row: Dictionary = times.get(String(edge), {})
+	if not row.has(String(part_id)):
+		return 0.0
+	var w: Array = row[String(part_id)]
+	if t >= float(w[1]):
+		return 1.0
+	return clampf((t - float(w[0])) / maxf(float(w[1]) - float(w[0]), 0.0001), 0.0, 1.0)
+
+
+## When edge `edge` is at rest (s).
+func length(edge: StringName) -> float:
+	var out := 0.0
+	for w: Array in (times.get(String(edge), {}) as Dictionary).values():
+		out = maxf(out, float(w[1]))
+	return out
+
+
+## Problems of this look. Empty when sound.
+func validate() -> PackedStringArray:
+	var errs := PackedStringArray()
+	for edge: String in times:
+		for p: String in times[edge]:
+			var w: Array = times[edge][p]
+			if w.size() != 2 or float(w[1]) < float(w[0]):
+				errs.append("times.%s.%s is not [start, end]" % [edge, p])
+	if warm_windows.size() != 4:
+		errs.append("warm_windows needs 4 colours")
+	if neon_colors.is_empty():
+		errs.append("neon_colors is empty")
+	return errs

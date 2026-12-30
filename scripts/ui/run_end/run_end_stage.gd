@@ -1,0 +1,533 @@
+class_name RunEndStage
+extends Control
+## The last picture of a netrun, over the street the run went through (storyboards D3, D4). The whole edge is a function of one
+## clock (`seek`), so a press, reduce effects and headless all land on the same end state (`complete`). View only: it is told who
+## ran, how it ended and what the Heat was, and says when its verb is pressed; it never touches the run.
+
+## The verb was pressed (after the edge is at rest).
+signal verb_pressed
+## The edge is at rest.
+signal rested
+## Nothing is left of the lost fight: its page can go.
+signal fell
+## The photo is about to come out of the wheel: the owner answers with `lay_fight` (the screen still shows the drained fight alone).
+signal photo_due
+
+const TAKEN := &"taken"
+## Lost in a fight: the photo comes out of the wheel's hub and waits for the player before the fight falls away.
+const DOWN := &"down"
+## Lost outside a fight (caught, an event, giving up): the street goes dark at once.
+const DOWN_STREET := &"down_street"
+
+const WORDS := {TAKEN: "TAKEN", DOWN: "DOWN", DOWN_STREET: "DOWN"} # TR
+const VERB := "TO THE CITY" # TR
+const VERB_WAIT := "CONTINUE" # TR
+
+var edge: StringName = TAKEN
+var street: StreetRouteView = null
+var house: HousePower = null
+var photo: Polaroid = null
+var word: VinylSticker = null
+var gauge: HeatGauge = null
+var verb: VinylButton = null
+## The page that leaves first (the loot sheet of the last fight); the stage moves it, its owner frees it.
+var sheet: Control = null
+## Where the photo comes from (global px): the hub of the runner's own wheel. Empty: it lands from the front.
+var hub := Rect2()
+## The lost fight as a still picture, over the street and under the photo; falls as bits. Null outside a fight.
+var fight: FallingBits = null
+## The lost fight itself; it stands until its picture falls.
+var fight_page: CanvasItem = null
+## The corporation's name, as its signs say it.
+var corp := ""
+var _look: RunEndLookData = null
+var _heat: Dictionary = {}
+var _t := 0.0
+var _playing := false
+var _pose: NetrunPose = null
+var _pose_in: NetrunPose = null
+var _lamp: OmniLight3D = null
+var _ours: HouseOurs = null
+var _corp_sign: ShaderMaterial = null
+var _corp_emit := 0.0
+var _face: FallingBits = null
+var _shade: ColorRect = null
+var _print: SubViewport = null
+var _go: VinylButton = null
+var _waiting := false
+var _asked := false
+var _called := false
+var _fell := false
+var _late := false
+var _expo := 0.0
+
+
+## Builds the edge `p_edge` over `p_street` (ready to show, standing at the run's last room). `who`: `class_id`, `id`, `name` of the
+## runner. `heat`: `from`, `to`, `max`, `marks` (what the run did to it). `p_corp`: the corporation's name. `loot`: the page that drops away first, or null.
+func setup(p_edge: StringName, p_street: StreetRouteView, who: Dictionary, heat: Dictionary, p_corp: String = "", loot: Control = null) -> void:
+	name = "RunEndStage"
+	edge = p_edge
+	street = p_street
+	_heat = heat
+	sheet = loot
+	corp = p_corp
+	if street != null:
+		street.set_picture_only(true)
+	_look = RunEndLookData.shipped()
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	MotionSkip.register(self)
+	if street == null and edge != TAKEN:
+		# No street under this run (an HQ run, or it could not be drawn): the picture behind still goes dark.
+		_shade = ColorRect.new()
+		_shade.color = Palette.DESK_DARK
+		_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_shade)
+	if street != null and street.rig != null and not street.rig.is_prepared():
+		street.ready_to_show.connect(_street_ready, CONNECT_ONE_SHOT)
+	else:
+		_build_house()
+	_build_person(who)
+	_build_words()
+	resized.connect(_lay)
+	_lay()
+	seek(0.0)
+
+
+## The lost fight under the photo: `page` is its live page, `picture` the screen as it stands, `p_hub` the runner's wheel hub
+## (global px). Answers `photo_due`.
+func lay_fight(page: CanvasItem, picture: Texture2D, p_hub: Rect2) -> void:
+	hub = p_hub
+	fight_page = page
+	fight = FallingBits.new()
+	fight.name = "FightFalls"
+	add_child(fight)
+	move_child(fight, 0)
+	if picture == null:
+		picture = photo.portrait  # headless: nothing to see, the clock still runs
+	fight.setup(picture, Rect2(Vector2.ZERO, size), size.y, _look.fight_cell_px * _px())
+	fight.visible = false
+
+
+## Plays the edge; at once at its end under reduce effects or headless.
+func play() -> void:
+	if _instant():
+		complete_motion()
+		return
+	_playing = true
+	set_process(true)
+
+
+## True while the edge plays (MotionSkip).
+func motion_running() -> bool:
+	return _playing
+
+
+## The end state at once (MotionSkip: any press while it plays).
+func complete_motion() -> void:
+	if _wait_at() > _t and not _asked:
+		_hold()
+		return
+	_rest()
+
+
+## True while the lost fight stands behind the photo and the player has not gone on.
+func waiting() -> bool:
+	return _waiting
+
+
+## The player goes on from the lost fight (CONTINUE).
+func go_on() -> void:
+	if not _waiting:
+		return
+	if street != null and is_instance_valid(street) and street.rig != null and not street.rig.is_prepared():
+		_late = true  # the fight stands until there is a street to fall on
+		_go.disabled = true
+		return
+	_waiting = false
+	_asked = true
+	_go.visible = false
+	if _instant():
+		_rest()
+		return
+	_playing = true
+	set_process(true)
+
+
+## Where the edge waits for the player (s); 0 = nowhere.
+func _wait_at() -> float:
+	var row: Dictionary = _look.times[String(edge)]
+	return float(row["wait"][0]) if row.has("wait") else 0.0
+
+
+## Asks the owner for the picture of the lost fight, once, just before the photo shows.
+func _call_photo(next: float) -> void:
+	if edge == DOWN and not _called and next >= float(_look.times[String(edge)]["photo"][0]):
+		_called = true
+		photo_due.emit()
+
+
+func _street_ready() -> void:
+	_build_house()
+	_lay()
+	seek(_t)
+	if _late:
+		go_on()
+
+
+func _hold() -> void:
+	_call_photo(_wait_at())
+	_playing = false
+	_waiting = true
+	seek(_wait_at())
+	_go.visible = true
+	_go.grab_focus()
+
+
+func _rest() -> void:
+	_playing = false
+	_asked = true
+	seek(_look.length(edge))
+	var marks: Array[int] = []
+	marks.assign(_heat.get("marks", []))
+	gauge.set_heat(int(_heat.get("to", 0)), int(_heat.get("max", 100)), marks)  # the game's one Heat memory: no screen counts it again
+	gauge.complete_motion()
+	verb.grab_focus()
+	rested.emit()
+
+
+## The stage goes with the dive back to the city, 0 .. 1: its photo and words fade, the street gets its own light back.
+func leave(k: float) -> void:
+	modulate.a = 1.0 - k
+	if street != null and is_instance_valid(street) and street.rig != null and edge != TAKEN:
+		street.rig.exposure_override = 0.0 if k >= 1.0 else lerpf(_expo * _look.dark_last, _expo, k)
+
+
+## Shows the edge at `t` seconds.
+func seek(t: float) -> void:
+	_t = t
+	_seek_house()
+	_seek_dark()
+	_seek_person()
+	_seek_words()
+
+
+## Seconds into the edge.
+func clock() -> float:
+	return _t
+
+
+func _ready() -> void:
+	set_process(_playing)
+
+
+func _process(delta: float) -> void:
+	if not _playing:
+		return
+	var next := _t + delta
+	_call_photo(next)
+	if not _asked and _wait_at() > 0.0 and next >= _wait_at():
+		_hold()
+	elif next >= _look.length(edge):
+		_rest()
+	else:
+		seek(next)
+
+
+func _input(event: InputEvent) -> void:
+	if _playing:
+		MotionSkip.handle(event, self)
+
+
+func _instant() -> bool:
+	return not Motion.animating()
+
+
+func _k(part: StringName) -> float:
+	return _look.part(edge, part, _t)
+
+
+## Screen px of the 1080-line board.
+func _px() -> float:
+	return size.y / 1080.0
+
+
+# --- The house --------------------------------------------------------------------------------
+
+func _build_house() -> void:
+	if street == null or street.rig == null:
+		return
+	var rig := street.rig
+	_pose = rig.pose
+	_expo = rig.view.aaa_exposure()
+	_pose_in = NetrunPose.make(_pose.F, _pose.yaw, _pose.pitch, _pose.dist * (1.0 - _look.creep), _pose.lens, _pose.sx, _pose.sy)
+	var room := _last_room()
+	if room.is_empty():
+		return
+	house = HousePower.of(rig, String(room["bld"]), _look, StreetRoomKit.frame_of(room))
+	if edge != TAKEN:
+		_find_corp_sign(room)
+	var fr := StreetRoomKit.frame_of(_door_room(String(room["bld"])))
+	if house == null or fr.is_empty() or edge != TAKEN:
+		return
+	var at: Vector2 = (fr["origin"] as Vector2) - (fr["t"] as Vector2) * _look.door_out
+	_lamp = OmniLight3D.new()
+	_lamp.name = "OurDoor"
+	_lamp.position = Vector3(at.x, house.ground + _look.door_up, -at.y)
+	_lamp.light_color = _look.door_color
+	_lamp.omni_range = _look.door_range
+	_lamp.shadow_enabled = false
+	_lamp.light_energy = 0.0
+	rig.view.add_to_layer(&"props", _lamp)
+	_ours = HouseOurs.new()
+	_ours.build(rig, String(room["bld"]), fr, house, _look)
+	rig.view.add_to_layer(&"props", _ours)
+
+
+## The corporation's own name on the street, the sign nearest to the room the run ended in: the last light. Without one, the
+## largest sign there is.
+func _find_corp_sign(room: Dictionary) -> void:
+	var front := street.rig.frontage
+	if front == null:
+		return
+	var q: Array = room["front"][0]
+	var best := INF
+	var pick := ""
+	for s: Dictionary in front.plan["signs"]:
+		var c: Array = s["centre"]
+		var at := street.rig.to_screen([float(c[0]), float(c[1]), float(c[2])])
+		if not Rect2(Vector2.ZERO, size).has_point(at):
+			continue
+		var far := Vector2(float(c[0]) - float(q[0]), float(c[1]) - float(q[1])).length()
+		var named := false
+		for w: String in s.get("words", []):
+			named = named or (corp != "" and corp.to_upper().contains(w.to_upper()))
+		var cost := far if named else 10000.0 - float(s["u1"]) + float(s["u0"])
+		if cost < best:
+			best = cost
+			pick = String(s["id"])
+	var node := front.root.get_node_or_null(NodePath("sign_" + pick)) as MeshInstance3D
+	if node != null:
+		_corp_sign = node.mesh.surface_get_material(0) as ShaderMaterial
+		_corp_sign.set_shader_parameter(HousePower.PARAM, Vector4())  # also when it hangs on this very house
+		_corp_emit = float(_corp_sign.get_shader_parameter(&"emit"))
+
+
+## The room the run stands in (the last one, or where it ended).
+func _last_room() -> Dictionary:
+	return street.data.rooms().get(String(street.run_state().get("current", "")), {})
+
+
+## The lowest room of building `bid`: its door side.
+func _door_room(bid: String) -> Dictionary:
+	var best := {}
+	var low := INF
+	for id: String in street.rig.room_ids():
+		var r: Dictionary = street.data.rooms()[id]
+		var fr := StreetRoomKit.frame_of(r)
+		if String(r["bld"]) == bid and not fr.is_empty() and float(fr["z0"]) < low:
+			low = float(fr["z0"])
+			best = r
+	return best
+
+
+func _seek_house() -> void:
+	if house == null:
+		return
+	var theirs := 1.0 - _k(&"theirs_off")
+	var ours := _k(&"ours_on")
+	house.set_shares(theirs, ours)
+	if _lamp != null:
+		_lamp.light_energy = _look.door_energy * ours
+	if _ours != null:
+		_ours.set_height(ours)
+	if street.overlay != null:
+		street.overlay.modulate.a = theirs
+	street.rig.set_pose(_pose.mix(_pose_in, smoothstep(0.0, 1.0, _k(&"creep"))))
+	if edge != TAKEN:
+		# The last thing that burns on the dark street, and its light on the wet road.
+		if _corp_sign != null:
+			var on := _flicker(_k(&"sign"))
+			_corp_sign.set_shader_parameter(&"emit", _corp_emit * lerpf(1.0 - _k(&"dim"), _look.sign_gain, on))
+	if sheet != null and is_instance_valid(sheet):
+		var s := _k(&"sheet")
+		sheet.position.y = size.y * 1.1 * s * s
+		sheet.rotation_degrees = 5.0 * s
+		sheet.visible = s < 1.0
+
+
+## The street goes dark behind a lost runner, in one breath; the exposure takes the fog and the reflections with it.
+func _seek_dark() -> void:
+	if _shade != null:
+		_shade.modulate.a = 1.0 - lerpf(1.0, _look.dark_first, _k(&"dim")) * lerpf(1.0, _look.dark_last / _look.dark_first, _k(&"dark"))
+	if street == null or street.rig == null or edge == TAKEN or _pose == null:
+		return
+	var level := lerpf(1.0, _look.dark_first, _k(&"dim")) * lerpf(1.0, _look.dark_last / _look.dark_first, _k(&"dark"))
+	street.rig.exposure_override = _expo * level
+	street.rig.set_pose(street.rig.pose)
+
+
+## A tube that comes back on: two short tries, then it holds.
+static func _flicker(k: float) -> float:
+	if k <= 0.0 or k >= 1.0:
+		return clampf(k, 0.0, 1.0)
+	return 1.0 if (k > 0.1 and k < 0.2) or (k > 0.38 and k < 0.52) or k > 0.7 else 0.12
+
+
+# --- The person -------------------------------------------------------------------------------
+
+func _build_person(who: Dictionary) -> void:
+	photo = Polaroid.new(String(who.get("name", "")), "[PORTRAIT]", _look.photo_tilt)
+	photo.name = "RunnerPhoto"
+	photo.set_operative(StringName(who.get("class_id", &"")), StringName(who.get("id", &"")))
+	add_child(photo)
+	word = VinylSticker.new()
+	word.name = "RunEndWord"
+	word.text = tr(WORDS[edge])
+	word.fill = VinylSticker.Fill.YELLOW if edge == TAKEN else VinylSticker.Fill.RED
+	word.font_step = roundi(_look.word_px)
+	word.tilt_deg = _look.word_tilt
+	add_child(word)
+	if edge != TAKEN:
+		_build_face()
+
+
+## The face as a picture of its own: it runs out of the photo, which stays, empty.
+func _build_face() -> void:
+	_print = SubViewport.new()
+	_print.size = Vector2i.ONE * _look.face_px
+	_print.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(_print)
+	var pic := Control.new()
+	pic.size = _print.size
+	pic.draw.connect(func() -> void: PortraitArt.draw(pic, Rect2(Vector2.ZERO, pic.size), photo.subject))
+	_print.add_child(pic)
+	var blank := GradientTexture1D.new()
+	blank.width = 2
+	blank.gradient = Gradient.new()
+	blank.gradient.colors = PackedColorArray([_look.empty_print, _look.empty_print])
+	photo.portrait = blank
+	_face = FallingBits.new()
+	_face.name = "FaceRunsOut"
+	photo.add_child(_face)
+
+
+## A landing: big and clear, then flat on the wall. `k` 0 .. 1.
+func _slap(node: Control, k: float, tilt: float, from: float) -> void:
+	node.visible = k > 0.0
+	var fall := k * k
+	node.scale = Vector2.ONE * lerpf(from, 1.0, fall)
+	node.rotation_degrees = tilt * lerpf(2.2, 1.0, fall)
+	node.modulate.a = clampf(k * 3.0, 0.0, 1.0)
+
+
+func _seek_person() -> void:
+	if edge == DOWN and hub.has_area():
+		_rise(_k(&"photo"))
+	else:
+		_slap(photo, _k(&"photo"), _look.photo_tilt, _look.drop_from)
+	if _face != null:
+		_face.set_k(_k(&"face"))
+	if fight != null:
+		var gone := _k(&"fall")
+		fight.set_k(gone)
+		fight.visible = gone > 0.0 and gone < 1.0
+		if fight_page != null and is_instance_valid(fight_page):
+			fight_page.visible = gone <= 0.0
+		if gone > 0.0 and not _fell:
+			_fell = true
+			fell.emit()
+	_slap(word, _k(&"word"), _look.word_tilt, _look.drop_from)
+	var shift := _knock(&"photo") + _knock(&"word")
+	position = shift
+	if street != null:
+		street.position = shift
+
+
+## The photo out of the hub of the runner's own wheel to its place.
+func _rise(k: float) -> void:
+	photo.visible = k > 0.0
+	var e := 1.0 - pow(1.0 - k, 3.0)
+	var rest := _photo_at(photo.size, _px())
+	var from := hub.get_center() - photo.size * 0.5
+	photo.position = from.lerp(rest, e)
+	photo.scale = Vector2.ONE * lerpf(hub.size.y / photo.size.y, 1.0, e)
+	photo.rotation_degrees = _look.photo_tilt * e
+	photo.modulate.a = clampf(k * 6.0, 0.0, 1.0)
+
+
+## The knock of the landing of `part`: down, then back.
+func _knock(part: StringName) -> Vector2:
+	var row: Dictionary = _look.times[String(edge)]
+	if not row.has(String(part)):
+		return Vector2.ZERO
+	var since := (_t - float(row[String(part)][1])) / _look.knock_s
+	if since < 0.0 or since >= 1.0:
+		return Vector2.ZERO
+	return Vector2(0.0, _look.knock_px * _px() * cos(since * PI * 1.5) * (1.0 - since))
+
+
+# --- The words round it -----------------------------------------------------------------------
+
+func _build_words() -> void:
+	gauge = HeatGauge.new()
+	add_child(gauge)
+	verb = VinylButton.new(VERB, VinylSticker.Fill.PINK, UiTheme.TITLE)
+	verb.name = "ToTheCity"
+	verb.pressed.connect(func() -> void: verb_pressed.emit())
+	add_child(verb)
+	_go = VinylButton.new(VERB_WAIT, VinylSticker.Fill.WHITE, UiTheme.HEADING)
+	_go.name = "GoOn"
+	_go.visible = false
+	_go.pressed.connect(go_on)
+	add_child(_go)
+
+
+func _seek_words() -> void:
+	var h := _k(&"heat")
+	gauge.visible = h > 0.0
+	gauge.modulate.a = clampf(h * 5.0, 0.0, 1.0)
+	if h > 0.0:
+		gauge.heat = int(_heat.get("to", 0))
+		gauge.heat_max = int(_heat.get("max", 100))
+		gauge.shown_heat = lerpf(float(_heat.get("from", 0)), float(_heat.get("to", 0)), smoothstep(0.0, 1.0, h))
+		gauge.queue_redraw()
+	var v := _k(&"verb")
+	verb.visible = v > 0.0
+	verb.modulate.a = v
+	verb.disabled = v < 1.0
+
+
+func _lay() -> void:
+	if photo == null or verb == null:
+		return
+	var px := _px()
+	photo.size = _look.photo_px * px
+	photo.pivot_offset = photo.size * 0.5
+	photo.position = _photo_at(photo.size, px)
+	word.place_center(photo.position + Vector2(photo.size.x * 0.5, photo.size.y + _look.word_under_px * px))
+	gauge.position = _look.heat_at_px * px
+	if _face != null:
+		var side: float = photo.caption_layout()["image"]
+		var at := Rect2(Vector2((photo.size.x - side) * 0.5, Polaroid.CAPTION_INSET), Vector2.ONE * side)
+		_face.setup(_print.get_texture(), at, size.y * _look.road_at - photo.position.y, _look.face_cell_px * px)
+	_go.position = Vector2(photo.position.x + (photo.size.x - _go.size.x) * 0.5, size.y - _look.verb_margin_px.y * px - _go.size.y)
+	verb.position = size - _look.verb_margin_px * px - verb.size
+
+
+## Beside our door, on the side with more room.
+func _photo_at(ps: Vector2, px: float) -> Vector2:
+	if edge != TAKEN:
+		return Vector2((size.x - ps.x) * 0.5, size.y * _look.down_photo_at - ps.y * 0.5)
+	var box := Rect2(size * 0.5, Vector2.ZERO)
+	if street != null and street.rig != null and not _last_room().is_empty():
+		var bid := String(_last_room()["bld"])
+		for id: String in street.rig.room_ids():
+			if String(street.data.rooms()[id]["bld"]) == bid:
+				var r := street.rig.room_box_px(id, _pose_in)
+				if r.has_area():
+					box = r if box.size == Vector2.ZERO else box.merge(r)
+	var gap := _look.photo_gap_px * px
+	var x := box.end.x + gap if box.get_center().x < size.x * 0.55 else box.position.x - gap - ps.x
+	return Vector2(clampf(x, gap, size.x - gap - ps.x), clampf(box.end.y - ps.y * 1.25, size.y * 0.12, size.y - ps.y * 1.4))
