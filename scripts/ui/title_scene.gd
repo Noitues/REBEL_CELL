@@ -1170,13 +1170,10 @@ func choose_campaign(slot: String) -> void:
 ## The page that is left: out of the way at once, nothing on it can be pressed any more.
 func _leave(p: Control) -> void:
 	scrim.hide()  # its shadows go with it
-	p.propagate_call(&"set_mouse_filter", [Control.MOUSE_FILTER_IGNORE])
 	var held := get_viewport().gui_get_focus_owner()
 	if held != null:
 		held.release_focus()
-	var t := p.create_tween()
-	t.tween_property(p, ^"modulate:a", 0.0, LEAVE_SECONDS)
-	t.tween_callback(p.hide)
+	LeavingPage.start(p, LEAVE_SECONDS)
 
 
 func _open_choices() -> void:
@@ -1191,16 +1188,24 @@ func _open_choices() -> void:
 	var page := _page("NEW CAMPAIGN", choices, "NewPage")
 	choices.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_set_panel(page, "new")
+	RunManager.warm(RunManager.HQ_SCENE)
 
 
 ## The campaign of `plan` (CampaignPage.plan) begins, in the slot that was chosen.
 func start_campaign(plan: Dictionary) -> void:
-	if get_node_or_null("LoadingOverlay") != null:
+	if panel_name != "new":
 		return
+	panel_name = "flight"
+	Fx.hold_saved(true)  # not into the picture that is held
 	RunManager.new_campaign(plan["seed"], plan["corporation"], plan["ice"], plan["home"], plan["runner"])
-	show_loading()
-	await get_tree().process_frame
-	await get_tree().process_frame
+	var used := StickerUsed.play(self, (_panel.find_child("CampaignPage", true, false) as CampaignPage).start)
+	sub_foot.visible = false
+	_leave(_panel)
+	if used != null:
+		await used.tree_exited
+		await RenderingServer.frame_post_draw
+	if HeldPicture.hold(self) == null:
+		Fx.hold_saved(false)
 	RunManager.change_scene(RunManager.HQ_SCENE)
 
 

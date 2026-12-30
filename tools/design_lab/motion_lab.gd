@@ -682,7 +682,7 @@ func _play() -> void:
 		"jack_out":
 			Fx.jack_out(func() -> void: pass, -1.0, JACK_DESTINATION)
 		"edge":
-			Fx.cross(EdgePlan.new(&"lab"), func() -> void: pass)
+			Fx.cross(EdgePlan.new(&"quit" if _id == &"edge_quit_out" else &"lab"), func() -> void: pass)
 		"jack_reduced":
 			_play_jack_reduced()
 		"jack_link":

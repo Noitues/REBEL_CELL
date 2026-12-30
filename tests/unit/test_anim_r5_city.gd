@@ -405,7 +405,7 @@ func test_the_pause_menu_is_as_tall_as_what_it_shows() -> void:
 	hq.open_settings()
 	await _frames(3)
 	var menu: PauseMenu = hq._settings_panel
-	var want := menu._panel.get_combined_minimum_size().y + menu._host.get_combined_minimum_size().y
+	var want := menu._panel.get_combined_minimum_size().y + menu._room.get_combined_minimum_size().y
 	assert_almost_eq(menu.size.y, maxf(want, PauseMenu.FIT_MIN_H), 1.5, "sized to its lines")
 	assert_lt(menu.size.y, PauseMenu.MENU_SIZE.y - 100.0, "well under the old 520 px box: the city shows round it")
 	var short := menu.size.y

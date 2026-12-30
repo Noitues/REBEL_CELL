@@ -5,6 +5,9 @@ extends Control
 
 const LIFT := 1.16
 const SLAM := 0.09
+## It hits hard.
+const SLAM_TRANS := Tween.TRANS_QUAD
+const SLAM_EASE := Tween.EASE_IN
 const APART := 0.45
 const CELL := 7.0
 const FALL := 90.0
@@ -31,7 +34,7 @@ static func play(layer: Control, sticker: VerbSticker) -> StickerUsed:
 	u._bits.setup(pic["texture"], Rect2(-at.size * 0.5, at.size), at.size.y * 0.5 + FALL, CELL)
 	u.scale = Vector2.ONE * LIFT
 	u._tween = u.create_tween()
-	u._tween.tween_property(u, ^"scale", Vector2.ONE, SLAM).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	u._tween.tween_property(u, ^"scale", Vector2.ONE, SLAM).set_trans(SLAM_TRANS).set_ease(SLAM_EASE)
 	u._tween.tween_method(u._bits.set_k, 0.0, 1.0, APART)
 	u._tween.tween_callback(u.queue_free)
 	MotionSkip.register_passive(u)
