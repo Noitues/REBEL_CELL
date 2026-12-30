@@ -26,6 +26,7 @@ var state: Dictionary = {}
 
 var _rig: RouteRig
 var _view: StreetRouteView
+var _framed := true
 var _mat: ShaderMaterial
 var _cfg: Dictionary
 var _leaves: Array[Node3D] = []
@@ -40,12 +41,14 @@ var _door_was := 0
 
 
 ## Hangs a lock on room `id` of `view`; `stand` is the passage that will bring the camera (its `ring`, or its `margin` and `deep`). A boss's door has `bars` across it, one for each time it will change.
-static func hang(view: StreetRouteView, id: String, stand: Dictionary, bars: int = 0) -> RoomLock:
+## `framed` = false: the fight screen brings its own frame and none is built (`rooms.lock.frame` false says so for every screen).
+static func hang(view: StreetRouteView, id: String, stand: Dictionary, bars: int = 0, framed: bool = true) -> RoomLock:
 	var lock := RoomLock.new()
 	lock.name = "RoomLock"
 	lock.room = id
 	lock._rig = view.rig
 	lock._view = view
+	lock._framed = framed
 	lock._build(view, stand, bars)
 	return lock
 
@@ -102,6 +105,11 @@ func put(s: Dictionary) -> void:
 	_rig.set_room_energy(room, _energy * float(s["level"]))
 	_mat.set_shader_parameter(&"door_open", _way() / _wall.x)  # the floor before it takes the store's light
 	var ours := float(s["lime"])
+	if ours > 0.0:
+		# The fight's dimming lies over the finished picture, so the room cannot shine through it: it goes as the room turns ours.
+		var ways: Dictionary = StreetRouteConfigData.shipped().passages
+		var light := lerpf(float(ways["in_fight"]["still_level"]), float(ways["common"]["won"]["level"]), ours)
+		_view.modulate = Color(light, light, light)
 	if _view.passage_pool_now() > 1.0 - ours:
 		_view.passage_pool(1.0 - ours)  # nothing dark lies before an open store
 	_rig.set_room_walked(room, float(s["lime"]) * float(StreetRouteConfigData.shipped().rooms["walked_k"]))
@@ -119,6 +127,16 @@ func put_light(s: Dictionary) -> void:
 ## The light the room has at rest (the passage's last `set_room_energy`): `put` takes its share of it.
 func hold_light() -> void:
 	_energy = float(_mat.get_shader_parameter(&"energy"))
+
+
+## How many bars still lie across the door.
+func bars_up() -> int:
+	return _bars.filter(func(b: MeshInstance3D) -> bool: return b.visible).size()
+
+
+## Whether `m` is one of the door's bars.
+func is_bar(m: MeshInstance3D) -> bool:
+	return m in _bars
 
 
 ## `left` bars still hold; the next one is `k` of its way down (0..1), then it is gone.
@@ -213,7 +231,7 @@ func _leaf(side: float, wall: Color, near: float) -> void:
 	var ink := Palette.INK.srgb_to_linear()
 	var collar := float(_cfg["collar_px"]) * _px * near
 	kit.half_ring(_mid, side, 0.0, _r * 1.01, FACE_Z - 0.02, ink, false)
-	if bool(_cfg["frame"]):
+	if _framed and bool(_cfg["frame"]):
 		_frame(kit, side, collar)
 	_mesh(kit, leaf)
 	var m := MeshInstance3D.new()

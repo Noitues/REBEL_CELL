@@ -12,7 +12,7 @@ They paint a door that opens on a painted store, for today's fights in the runni
 ## The one interface (`RoomLock`, `scripts/ui/fight_room/`)
 | The fight screen needs | Call |
 |---|---|
-| Hang the lock | `RoomLock.hang(street_view, room_id, passages["in_fight"], bars)`, `bars` = how often a boss changes, else 0, before the way in starts |
+| Hang the lock | `RoomLock.hang(street_view, room_id, passages["in_fight"], bars, framed)`: `bars` = how often a boss changes, else 0; `framed` false = the screen brings its own frame, before the way in starts |
 | Where to draw the ring | `ring_px()` gives `center`, `radius`: (640, 312) and 250 at 1280x720, in every room |
 | Show the ring on the door | `face` = a square texture of the ring; `on_glass` = true while the screen draws it itself |
 | Light, won, lost, boss phase | `put(LockTake.rest / won / lost / phase(...))` once a frame with the seconds since it began |

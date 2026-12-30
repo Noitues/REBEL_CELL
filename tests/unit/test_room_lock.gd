@@ -86,11 +86,24 @@ func test_the_lock_hangs_where_the_ring_is_drawn_and_leaves_the_room_as_it_was()
 		for n: int in [1, 3, 5]:
 			for box in lock.loot_px(n):
 				assert_true(Rect2(Vector2.ZERO, v.size).encloses(box), "%d things to take are in the picture" % n)
+		lock.put(LockTake.won(_take, LockTake.won_seconds(_take)))
+		var won: Dictionary = StreetRouteConfigData.shipped().passages["common"]["won"]
+		assert_almost_eq(v.modulate.r, float(won["level"]), 0.001, "a won room comes out of the fight's half dark")
 		v.passage_end()
 		v.passage_end_street()
 		lock.take_down()
 		assert_eq(m.mesh, whole, "the room has its things back")
 		assert_eq((m.material_override as ShaderMaterial).get_shader_parameter(&"door"), door)
+	var some := String(v.data.rooms().keys().filter(func(r: String) -> bool: return String(v.data.rooms()[r]["kind"]) == "router")[0])
+	var steel: Array[int] = []
+	for framed: bool in [true, false]:
+		var lock := RoomLock.hang(v, some, plan, 3 if framed else 0, framed)
+		assert_eq(lock.bars_up(), 3 if framed else 0, "as many bars as the boss will change")
+		lock.set_bars(1)
+		assert_eq(lock.bars_up(), 1 if framed else 0)
+		steel.append(_corners(lock))
+		lock.take_down()
+	assert_true(steel[1] < steel[0], "a screen with its own frame gets none from the lock")
 	RunManager.delete_save()
 	DirAccess.remove_absolute(RunManager.profile_path())
 	CityBakeCache.shutdown()
@@ -98,3 +111,12 @@ func test_the_lock_hangs_where_the_ring_is_drawn_and_leaves_the_room_as_it_was()
 	RunManager.reset()
 	RunManager.scene_switching_enabled = true
 	AudioDirector.muted = false
+
+
+func _corners(lock: RoomLock) -> int:
+	var n := 0
+	for m: MeshInstance3D in lock.find_children("*", "MeshInstance3D", true, false):
+		for i in m.mesh.get_surface_count():
+			if not lock.is_bar(m):
+				n += (m.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	return n

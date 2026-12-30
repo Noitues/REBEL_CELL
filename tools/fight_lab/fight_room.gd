@@ -57,7 +57,7 @@ func _play() -> void:
 	if fight in ["lost", "boss"]:
 		await _lost(end)
 	else:
-		await _won(_ours_all(end))
+		await _opens(_ours_all(end))
 		await _out()
 	_mark("end")
 	RunManager.delete_save()
@@ -199,7 +199,7 @@ func _boss_phase(next: FightTake) -> void:
 	step.call(LockTake.phase_seconds(cfg))
 
 
-func _won(end: Dictionary) -> void:
+func _opens(end: Dictionary) -> void:
 	_show(end)
 	var cfg: Dictionary = StreetRouteConfigData.shipped().rooms["lock"]["take"]
 	var step := func(t: float) -> void:
