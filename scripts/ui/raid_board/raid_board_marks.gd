@@ -427,7 +427,9 @@ func since(u: Dictionary) -> float:
 			out = stage.effects.fire_at(at)
 		"FOAM":
 			out = stage.effects.foam_at(at)
-	if out == -INF:
+	if out == -INF:  # its symbol stands beside the road: as it reaches its corner
+		out = float(hits._reached.get(id, INF))
+	if out == INF:
 		return INF
 	return minf(out, (_walked - 1.0) * _walk_seconds) if _walked < 1.0 else out
 

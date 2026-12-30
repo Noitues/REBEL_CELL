@@ -23,6 +23,7 @@ const FLARE_LIGHT := 0.8
 const BLINK := 0.5
 const FIRE_BLINK := 0.15
 const FLARE_SPARKS := 22
+const JAM_SPARKS := 12
 
 var look: RaidBoardLookData
 var stage: RaidBoardStage
@@ -96,7 +97,7 @@ func strike(p_model: RaidBoardModel, before: Dictionary, now: Dictionary, walk: 
 	for q in between(before, now):
 		var box: bool = q["kind"] == "BOX"
 		var at: Vector2 = model.corners[int(q["corner"])] if int(q["corner"]) >= 0 else model.middle(int(q["street"]))[0]
-		_list.append({"kind": q["kind"], "at": at, "corner": q["corner"], "t": -look.drop_seconds if box else (-ram_after if q["kind"] == "WALL" else 0.0)})
+		_list.append({"kind": q["kind"], "at": at, "corner": q["corner"], "t": -look.drop_seconds if box else (-ram_after if q["kind"] == "WALL" else (-stage.props.jam.contact() if q["kind"] == "JAM" else 0.0))})
 		if q["kind"] in ["WALL", "BOX"]:
 			stage.quiet(at, look.effect_radius * 1.6)
 		if q["kind"] == "FOAM":
@@ -111,6 +112,8 @@ func strike(p_model: RaidBoardModel, before: Dictionary, now: Dictionary, walk: 
 				var run := look.hit_hold + (0.0 if q["kind"] == "ORDERS" else far / look.spread_speed)  # orders come by radio
 				if q["kind"] in ["FOAM", "FIRE"]:
 					run = stage.effects.takes(q["kind"], far)
+				elif q["kind"] == "JAM":
+					run = stage.props.jam.contact() + far / look.spread_speed
 				var wait := maxf(walk, run)
 				_reached[id] = -wait
 				stage.figures.knock(id, wait, q["kind"], at)  # JOIN (acts): where it comes from
@@ -189,6 +192,8 @@ func advance(delta: float) -> void:
 			kick += Vector2(0.45, -1.0) * _swing(share) * float(q["share"])
 	_flares = _flares.filter(func(q: Dictionary) -> bool: return float(q["t"]) < look.hit_seconds)
 	for q in _list:
+		if q["kind"] == "JAM" and float(q["t"]) < 0.0 and float(q["t"]) + delta >= 0.0:
+			stage.props.debris.sparks(Vector3(q["at"].x, 0.0, q["at"].y) * look.metre, JAM_SPARKS, Vector3.ZERO)
 		q["t"] += delta
 		var share := float(q["t"]) / look.hit_seconds
 		if share >= 0.0 and share < 1.0:
