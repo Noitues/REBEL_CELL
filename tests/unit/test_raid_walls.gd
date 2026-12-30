@@ -119,6 +119,44 @@ func test_the_wall_breaks_as_the_truck_meets_it_and_the_truck_drives_on() -> voi
 	assert_gt(at.distance_to(view.model.middle(37)[0]), h * 0.3)
 
 
+func test_nobody_shares_a_trucks_ground_and_it_never_stands_still_behind_the_wall() -> void:
+	for raid: Array in [["wall", 5], ["gatebreak", 3], ["wipeout", 5]]:
+		var view := _view(raid[0], raid[1])
+		view.event.force = RaidBoardEvent.Length.FIRST
+		var rams := _part(view, RaidBoardRams) as RaidBoardRams
+		view.show_frame(int(raid[1]) + 1)
+		var least := INF
+		var last := {}
+		var fastest := 0.0
+		var stood := 0
+		for i in 130:
+			simulate(view, 1, 0.02)
+			if rams._ram == INF or view.stage.near() < 0.99:
+				last.clear()
+				continue
+			var h := view.look.body_high * view.stage.bulk
+			var us: Array = rams._break["us"]
+			var spots := view.marks.spots()
+			for id: int in spots:
+				if us.has(id):
+					continue
+				for truck: int in us:
+					least = minf(least, (spots[id] as Vector2).distance_to(spots[truck]) / h)
+				if last.has(id) and rams._aside.has(id):  # the others walk their step far from here
+					fastest = maxf(fastest, (spots[id] as Vector2).distance_to(last[id]) / h)
+			if rams._ram > rams.crash() + 0.1 and last.has(us[0]) and (spots[us[0]] as Vector2).distance_to(last[us[0]]) < 0.1:
+				stood += 1
+			last = spots.duplicate()
+		assert_gt(least, 0.9, "%s: nobody in a truck" % raid[0])
+		assert_lt(fastest, 0.6, "%s: nobody leaps, a step's own pace at most" % raid[0])
+		assert_eq(stood, 0, "%s: it rolls on" % raid[0])
+		for i in 100:
+			if view.stage.near() > 0.0:
+				simulate(view, 1, 0.02)
+		assert_eq(view.stage.near(), 0.0)
+		assert_eq(view.stage.props.walls.headlights.size(), 0, "%s: its lamps go with the picture" % raid[0])
+
+
 func test_a_ram_backs_up_aims_and_charges() -> void:
 	var times := Vector3(0.6, 0.2, 0.35)
 	var at := func(t: float) -> float: return RaidBoardRams.along_at(t, times, -20.0, -10.0, 60.0, 15.0, 0.67, 0.08)
