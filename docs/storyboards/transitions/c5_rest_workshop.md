@@ -10,7 +10,7 @@ Nobody shoots at me in here. **Rest** is the one door that does not open: we jus
 - **Carries across:** the kind sticker. It leaves the map and lands as the stamp on the page (today the page already uses the same art).
 
 ## 3. Today
-(film being made; text follows)
+Film, kind rest: a cut from the street to a terminal on **black**; it slides in over 0.22 s, the sticker REST and the house beside it. The room we chose, violet with its lamp, is gone. No workshop appears in tier 1 maps, so it was not filmed; same page class in the code.
 
 ## 4. Shots
 | # | Time | What happens | Camera | Eye, led by | Light and value | Marks, UI | Quiet |

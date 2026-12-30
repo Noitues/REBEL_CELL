@@ -46,6 +46,11 @@ func _wait(s: float) -> void:
 
 ## Puts the run one step before the first room of the wanted kind; false when the run has none.
 func _stand_before(s: NetrunSession, kind: String) -> StringName:
+	if kind == "workshop":  # none below tier 2: the demo run's first rest room becomes one
+		for n in s.run.map.all_nodes():
+			if int(n["type"]) == RC.InfilNodeType.REST:
+				n["type"] = RC.InfilNodeType.WORKSHOP
+				break
 	for n in s.run.map.all_nodes():
 		if int(n["type"]) != int(KINDS[kind]) or (kind == "elite") != bool(n["elite"]) and kind != "server_rack":
 			continue

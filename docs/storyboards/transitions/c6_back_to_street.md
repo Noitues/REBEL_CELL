@@ -10,7 +10,7 @@ Out the way I came, and the street has moved on by one room. The player sees whe
 - **Carries across:** the room we were in. It is the last thing seen from inside and the lime ring outside.
 
 ## 3. Today
-(film being made; text follows)
+Film (after shop and rest): a cut. The street is built again each time: about 11 frames pass before it is ready, and the first two shown have dark, half-built houses. Then the camera simply stands at the new room; the token has jumped, the lime link is there. The player has to find themselves.
 
 ## 4. Shots
 | # | Time | What happens | Camera | Eye, led by | Light and value | Marks, UI | Quiet |

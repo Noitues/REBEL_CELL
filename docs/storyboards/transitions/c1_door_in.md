@@ -2,7 +2,7 @@
 Drawn: `c1_door_in.jpg`. Lengths: fight 0.95 s, elite 1.2 s, rack 1.2 s (ceiling 1.2).
 
 ## 1. Idea
-**Fight:** I picked that window, so I go in through it, and the fight is what stands behind its back door. **Elite:** the door makes me wait one heartbeat: this one is different. **Rack:** the whole building notices me.
+**Fight:** I picked that window, so I go in through it, and the fight is what stands behind its back door. **Elite:** the door makes me wait one heartbeat: this one is different. **Rack:** the whole building notices me (some racks stand in mid-run; only the last one is the TARGET).
 
 ## 2. From and to
 - **From:** the street, DECISION, one room selected (the rest without power, 0.20), press on Enter or CONFIRM.
@@ -10,7 +10,7 @@ Drawn: `c1_door_in.jpg`. Lengths: fight 0.95 s, elite 1.2 s, rack 1.2 s (ceiling
 - **Carries across:** the doorway. The lit back wall of the room is the hole in which the fight appears.
 
 ## 3. Today (film `rooms_today`, kind router)
-The fight fades up in 0.25 s. In the film the place behind the wheels stays bare night blue for the 1.5 s we look: every fight builds its Site close-up after it opens (`backdrop_city_wait_s`: up to 2.0 s, then a still). Wrong: no way in, the place comes after the fight, an elite differs only by the collar on its wheel.
+The fight fades up in 0.25 s. In the film the place behind the wheels stays bare night blue for the 1.5 s we look: every fight builds its Site close-up after it opens; how long on a player's machine is not measured (`backdrop_city_wait_s`: up to 2.0 s, then a still). Wrong: no way in, the place comes after the fight, an elite differs only by the collar on its wheel.
 
 ## 4. Shots
 **Fight**
@@ -32,7 +32,7 @@ The fight fades up in 0.25 s. In the film the place behind the wheels stays bare
 **Rack** (replaces 1 and 3)
 | # | Time | What happens | Camera | Eye, led by | Light | Marks, UI |
 |---|---|---|---|---|---|---|
-| R1 | 0.00-0.30 | Every window of the building goes on, floor by floor, upward | Starts at once, 3 degrees up | The building | Three hard steps, amber | The red TARGET ring wipes off: we are here |
+| R1 | 0.00-0.30 | Every window of the building goes on, floor by floor, upward | Starts at once, 3 degrees up | The building | Three hard steps, amber | At the last rack the red TARGET ring wipes off: we are here |
 | R3 | 0.80-1.05 | A shutter goes UP, not two leaves aside | Slows | The rising edge | Amber under the edge | Then as 4 |
 
 ## 5. Repeats and skips

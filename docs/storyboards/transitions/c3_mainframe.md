@@ -10,7 +10,7 @@ A friendly door in a hostile street: the shutter goes up for me. I feel "I can b
 - **Carries across:** the top bar with the Cycles does not move or blink.
 
 ## 3. Today
-(film being made; text follows)
+Film, kind mainframe: a cut to the shop street with its sign dark; one frame later the board of goods slides in over it (0.22 s) and the sign, the wheel and the notes settle until about 1.4 s. The page is lovely; nothing says that we walked in. Building it held this slow machine for 1.4 s in one frame, the longest of all rooms: here the shut door matters most.
 
 ## 4. Shots
 | # | Time | What happens | Camera | Eye, led by | Light and value | Effects | Marks, UI | Quiet |

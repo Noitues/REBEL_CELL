@@ -10,7 +10,7 @@ C6, with a win in it: the room behind us is ours, its light stays on, and the st
 - **Carries across:** the won room; the top bar with the new Cycles.
 
 ## 3. Today
-(film being made; text follows)
+Film, kind router: from the loot page (on near black in our film) a cut to the street, two half-built frames as in C6, then all is there at once. After a win the same as after leaving a shop.
 
 ## 4. Shots
 | # | Time | What happens | Camera | Eye, led by | Light and value | Marks, UI | Quiet |
