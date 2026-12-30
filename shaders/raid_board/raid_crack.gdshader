@@ -27,11 +27,12 @@ void fragment() {
 	vec2 big = plates(vec2(turn * 1.9099, log(r + 0.12) * 1.7)); // longer the farther out
 	vec2 small = plates(p * 7.0);
 	float reach = grown * (0.55 + 0.45 * rb_hash(vec2(floor(turn * 2.2), seed)));
-	float wide = mix(0.16, 0.02, smoothstep(0.0, reach, r));
+	float wide = mix(0.24, 0.025, smoothstep(0.0, reach, r));
 	float line = (1.0 - smoothstep(wide * 0.5, wide, big.x)) * step(r, reach);
 	float near = 1.0 - smoothstep(0.2, 0.52, r / max(grown, 0.01) + 0.12 * small.y);
 	line = max(line, near * (1.0 - smoothstep(0.05, 0.1, small.x)));
 	float plate = near * (0.35 + 0.65 * small.y);
+	plate *= 1.0 + 1.6 * step(small.x, 0.17) * step(0.5, small.y); // some stand up: their edges catch the light
 	ALBEDO = mix(stone * plate, vec3(0.004, 0.005, 0.01), line);
 	ALPHA = max(line * 0.95, near * 0.6) * (1.0 - gone);
 }

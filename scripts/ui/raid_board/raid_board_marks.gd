@@ -28,6 +28,7 @@ const LOT_WAYS := 16
 const LOT_NEAR := 400.0
 ## The site's sign stands this high over its fire (metres).
 const FLAMES_HIGH := 34.0
+const BADGE_HIGH := 56.0
 ## A unit is still there for this long (seconds) after a container is on it: the blow is seen.
 const UNDER := 0.05
 ## Seen from the street a step takes this much longer: they run, they do not jump.
@@ -49,7 +50,9 @@ const RAM_GAP := 1.1
 ## Where a TRUCK's plough meets the wall: heights before the middle of it.
 const NOSE := 1.14
 ## Small marks go this near a unit (shares of its symbol's size).
-const CROWD := 2.2
+const CROWD := 3.0
+## How often the symbols on the map are looked over so that none covers another.
+const ASIDE_TURNS := 8
 ## The fuse at the top takes this much of the screen (px of 1080).
 const TOP_BAR := 80.0
 ## Metres a machine keeps from the edge of the highway over its street.
@@ -924,7 +927,7 @@ func _draw_over() -> void:
 	_holds()
 	for q in _peels:
 		var gone: float = q["t"] / look.peel_seconds
-		RaidBoardGlyphs.trap_sticker(_over, q["kind"], _at(q["corner"]) + Vector2(-70, -150) * s * gone * gone, look.trap_px * s * (1.0 + 0.8 * sin(gone * PI * 0.6)), look.trap_color(q["kind"]), gone, clampf(gone * 1.25, 0.0, 0.96), 1.0 - smoothstep(0.75, 1.0, gone))
+		RaidBoardGlyphs.trap_sticker(_over, q["kind"], _at(q["corner"]) + Vector2(-70, -150) * s * gone * gone, look.trap_px * s * (1.0 + 0.15 * sin(gone * PI)) * (1.0 - 0.45 * gone), look.trap_color(q["kind"]), gone, clampf(gone * 0.8, 0.0, 0.62), 1.0 - smoothstep(0.7, 1.0, gone))
 	_plays()
 	if carried == Vector2.INF:
 		return
@@ -1046,7 +1049,7 @@ func lot_by(n: int) -> Vector2:
 
 ## At the raid's end the site's sign hangs over the units that stand there, not on them.
 func _lift() -> Vector2:
-	var over := FLAMES_HIGH if stage.effects.pyre != Vector2.INF else look.body_high * stage.bulk * 3.0
+	var over := BADGE_HIGH if stage.effects.pyre != Vector2.INF else look.body_high * stage.bulk * 3.0
 	return Vector2(0, -stage.px(over)) if _over_now and stage.near() >= 0.5 else Vector2.ZERO
 
 
@@ -1114,6 +1117,8 @@ func _units() -> void:
 		(stacks[c][key] as Array).append(u)
 	for q in _doomed:
 		_unit(q["unit"], stage.pixel(_fated(q)), 1)
+	var shown: Array[Array] = []  # [unit, how many, its corner]
+	var at := PackedVector2Array()
 	for c: int in stacks:
 		var l: Array = (stacks[c] as Dictionary).values()
 		l.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]["kind"] == "COMMANDER") < int(b[0]["kind"] == "COMMANDER"))  # it is drawn last
@@ -1123,7 +1128,27 @@ func _units() -> void:
 		for i in l.size():
 			var row := i / ROW_OF
 			var here := mini(ROW_OF, l.size() - row * ROW_OF)
-			_unit(l[i][0], _at(c) + Vector2((i % ROW_OF - (here - 1) * 0.5) * step, (row - (rows - 1) * 0.5) * step), (l[i] as Array).size())
+			shown.append([l[i][0], (l[i] as Array).size(), c])
+			at.append(_at(c) + Vector2((i % ROW_OF - (here - 1) * 0.5) * step, (row - (rows - 1) * 0.5) * step))
+	at = _aside(at, look.unit_px * STACK_STEP * k())
+	for i in shown.size():
+		_unit(shown[i][0], at[i], shown[i][1])
+
+
+## Points `at` (px) moved apart until none is nearer than `least` to another, each no further than that from where it was.
+static func _aside(at: PackedVector2Array, least: float) -> PackedVector2Array:
+	var out := at.duplicate()
+	for turn in ASIDE_TURNS:
+		for i in out.size():
+			for j in range(i + 1, out.size()):
+				var way := out[j] - out[i]
+				var short := least - way.length()
+				if short <= 0.0:
+					continue
+				var push := (way.normalized() if way.length() > 0.01 else Vector2.RIGHT) * short * 0.5
+				out[i] = at[i] + (out[i] - push - at[i]).limit_length(least)
+				out[j] = at[j] + (out[j] + push - at[j]).limit_length(least)
+	return out
 
 
 func _walker(u: Dictionary) -> void:

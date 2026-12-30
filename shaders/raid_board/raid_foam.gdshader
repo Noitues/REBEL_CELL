@@ -40,8 +40,9 @@ void vertex() {
 		float before = max(0.0, dot(o, eye));
 		at.y *= mix(0.12, 1.0, smoothstep(0.8, 1.7, length(o - eye * before * 0.55) / stands[i].z));
 	}
-	way = normalize(mat3(MODEL_MATRIX) * NORMAL);
-	round_way = normalize(mat3(MODEL_MATRIX) * vec3(UV, UV2.x));
+	vec3 wide = vec3(dot(MODEL_MATRIX[0], MODEL_MATRIX[0]), dot(MODEL_MATRIX[1], MODEL_MATRIX[1]), dot(MODEL_MATRIX[2], MODEL_MATRIX[2])); // a tongue is longer than it is high
+	way = normalize(mat3(MODEL_MATRIX) * (NORMAL / wide));
+	round_way = normalize(mat3(MODEL_MATRIX) * (vec3(UV, UV2.x) / wide));
 	vec4 seen = VIEW_MATRIX * vec4(at, 1.0);
 	seen.z += over;
 	POSITION = PROJECTION_MATRIX * seen;
@@ -49,27 +50,27 @@ void vertex() {
 
 void fragment() {
 	// facets lie on a round heap, so the bands follow the heap and not every stone of it
-	float lit = dot(normalize(mix(way, normalize(round_way), 0.6)), normalize(vec3(-0.5, 0.75, 0.42)));
-	vec3 col = tone * (lit > 0.62 ? vec3(1.55, 1.5, 1.5) : (lit > 0.2 ? vec3(0.72, 0.92, 0.92) : (lit > -0.2 ? vec3(0.22, 0.42, 0.47) : vec3(0.09, 0.25, 0.31))));
+	float lit = dot(normalize(mix(way, normalize(round_way), 0.42)), normalize(vec3(-0.5, 0.75, 0.42)));
+	vec3 col = tone * (lit > 0.62 ? vec3(0.92, 1.02, 0.95) : (lit > 0.22 ? vec3(0.4, 0.64, 0.62) : (lit > -0.2 ? vec3(0.11, 0.24, 0.27) : vec3(0.05, 0.13, 0.16))));
 	float each = fract(seed * 7.0 + dot(floor(way * 9.0), vec3(3.17, 5.71, 2.37)));
-	col *= 0.91 + 0.18 * each; // no two facets alike, some of them cream
+	col *= 0.8 + 0.4 * each; // no two facets alike, some of them cream
 	col = mix(col, col * vec3(1.05, 1.0, 0.94), step(0.72, each));
-	float low = smoothstep(2.0, 0.0, at.y); // it clings to the street, and is grey there
+	float low = smoothstep(0.35, 0.0, at.y); // it clings to the street, and is grey there
 	col *= mix(1.0, 0.5, low);
 	col = mix(col, stain * (lit > 0.28 ? 0.6 : 0.25), step(0.8, rb_noise(at.xz * 1.1 + at.y * 1.3)) * 0.25);
 	float beside = dot(way.xz, normalize(INV_VIEW_MATRIX[0].xz)); // the street's tubes on its flanks
 	col += rb_neon(beside > 0.0 ? 0.1 : 0.6) * 0.13 * step(0.5, abs(beside)) * (1.0 - rb_dark(at.xz)) * (1.0 - heat);
-	col = mix(col, tone * (0.5 + 0.7 * max(lit, 0.0)), young * 0.6); // fresh foam is wet and bright
+	col = mix(col, tone * (0.5 + 0.7 * max(lit, 0.0)), young * 0.4); // fresh foam is wet and bright
 	vec3 char_col = (lit > 0.4 ? vec3(0.1, 0.07, 0.06) : vec3(0.03, 0.025, 0.03)) + fire_color * step(0.62, rb_noise(at.xz * 3.0 + rc_time(TIME) * 0.8)) * (1.0 - smoothstep(0.7, 1.0, heat)) * 0.9;
 	col = mix(col, char_col, step(0.12 + 0.2 * seed, heat));
 	col = mix(ink, col, smoothstep(0.12, 0.19, 0.4 * (1.0 - bulk) + dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));
 	col += rb_fire(at.xz, rc_time(TIME)) * 0.3 * step(-0.15, lit);
-	float near = 1.0, out_there = smoothstep(30.0, 110.0, away);
+	float near = 9.0, out_there = smoothstep(30.0, 110.0, away);
 	col *= mix(vec3(1.0), vec3(0.7, 0.82, 0.86), floor(out_there * 3.0 + 0.4 * seed) / 3.0); // brightest where it burst
 	for (int i = 0; i < 12; i++) {
 		if (stands[i].z > 0.0) near = min(near, distance(at.xz, stands[i].xy) / stands[i].z);
 	}
-	col *= near < 0.75 ? 0.4 : (near < 1.15 ? 0.66 : 1.0);
+	col *= near + (each - 0.5) * 0.5 < 0.95 ? 0.32 : (near + (each - 0.5) * 0.6 < 1.4 ? 0.6 : 1.0);
 	ALBEDO = col * mix(0.9, 1.0, young) * rb_hush(at.xz) * mix(1.0, 0.45, rb_dark(at.xz));
 	ALPHA = 1.0; // drawn after the blueprint, which shows through walls
 }

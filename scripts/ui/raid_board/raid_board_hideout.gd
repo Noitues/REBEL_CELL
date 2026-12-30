@@ -16,11 +16,12 @@ var _mast: MeshInstance3D
 var _age := 0.0
 
 
-## Builds it: the shed `high` and the mast `mast_high` (world units), drawn at `order`, before its flames.
-func build(look: RaidBoardLookData, high: float, mast_high: float, order: int) -> void:
+## Builds it: the shed `high` and the mast `mast_high` (world units), drawn at `order`, before its flames; the mast at
+## `mast_order`, black against the smoke.
+func build(look: RaidBoardLookData, high: float, mast_high: float, order: int, mast_order: int) -> void:
 	var shed := _part(SHED, high, look, order)
 	shed.scale = Vector3.ONE * high
-	_mast = _part(MAST, mast_high, look, order)
+	_mast = _part(MAST, mast_high, look, mast_order)
 	_mast.scale = Vector3.ONE * mast_high
 	_mast.position = FOOT * high
 

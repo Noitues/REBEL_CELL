@@ -102,6 +102,6 @@ void fragment() {
 	else if (COLOR.a < 0.62) col = rb_linear(sign_color) * 1.7;
 	else col = mix(rb_linear(sign_color), vec3(1.0), 0.6) * 3.4;
 	if (gone > 0.0 && left < 0.07) col = vec3(1.4); // it breaks off white-hot
-	ALBEDO = mix(col, col * 2.6 + 0.22, flash); // a hard light on it, its shape stays
+	ALBEDO = mix(col, col * 2.1 + 0.05, flash); // a hard light on it, its shape stays
 	ALPHA = 1.0; // drawn after the blueprint, which shows through walls
 }

@@ -42,7 +42,7 @@ func _draw() -> void:
 	var up := -3.0 if is_hovered() or has_focus() else 0.0
 	var box := Rect2(Vector2(0, up), SIZE)
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Palette.LINER
+	sb.bg_color = Palette.PAPER_ALT
 	sb.set_corner_radius_all(5)
 	sb.shadow_color = Palette.SHADOW
 	sb.shadow_size = 4

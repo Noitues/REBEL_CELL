@@ -523,7 +523,8 @@ func _fall(e: int, delta: float) -> void:
 	var node: Node3D = q["node"]
 	var hop := clampf(-float(q["t"]) / HOP, 0.0, 1.0)
 	node.visible = float(q["t"]) <= look.drop_seconds
-	node.basis = _box_way(e).scaled(Vector3.ONE * look.box_size.y * bulk * look.metre)
+	var tilt := Basis(Vector3(1.0, 0.0, 0.5).normalized(), look.box_tilt * (hop if up <= 0.0 else -0.6))
+	node.basis = (tilt * _box_way(e)).scaled(Vector3.ONE * look.box_size.y * bulk * look.metre)
 	node.position = at_street(e) + Vector3.UP * look.metre * (look.drop_high * (1.0 - (1.0 - up) * (1.0 - up)) + HOP_HIGH * sin(PI * hop) - look.box_size.y * bulk * look.box_sunk * float(up <= 0.0))
 	if up > 0.0 and node.visible:
 		if not q.has("shade"):

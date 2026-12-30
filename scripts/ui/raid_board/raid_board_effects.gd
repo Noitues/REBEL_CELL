@@ -164,7 +164,7 @@ func _swarm(mesh: Mesh, shader: Shader, count: int, over: int = OVER) -> Diction
 func _spill(z: Dictionary, jump: bool) -> Dictionary:
 	var ball := RaidBoardDebris.mesh_of(RaidBoardDebris.LUMPS[int(z["at"]) % 3])
 	var pts := _points(z["area"], look.foam_step)
-	var rows := 14
+	var rows := 9
 	var q := _swarm(ball, FOAM, pts.size() * rows)
 	var from := model.corners[int(z["at"])]
 	var spots := PackedVector2Array()
@@ -182,12 +182,12 @@ func _spill(z: Dictionary, jump: bool) -> Dictionary:
 		elif kind < 5:  # flat tongues of it that run out over the kerb
 			side *= 1.35
 			r = most * lerpf(0.3, 0.55, luck(i + 37))
-			turned = Basis(Vector3.UP, atan2(-side.y, side.x) + (luck(i + 61) - 0.5) * 0.9).scaled_local(Vector3(2.4, 0.45, 0.8))
-		else:  # and heads on heads of it, high in the middle of the street, small on top
+			turned = Basis(Vector3.UP, atan2(-side.y, side.x) + (luck(i + 61) - 0.5) * 0.9).scaled_local(Vector3(3.2, 0.5, 0.7))
+		else:  # and heads on heads of it, high in the middle of the street
 			side *= 0.95
 			var high := 1.0 - pow(side.length() / (look.foam_wide * 1.4), 2.0)
-			r = maxf(look.foam_bubble.x, most * (lerpf(0.75, 1.15, luck(i + 37)) if kind < 9 else lerpf(0.2, 0.42, luck(i + 37))))
-			up = most * high * (0.22 if kind < 9 else 0.66)
+			r = maxf(look.foam_bubble.x, most * lerpf(0.6, 1.3, luck(i + 37)))
+			up = most * high * 0.24
 		var p := pts[i / rows] + side
 		spots.append(p)
 		(q["mm"] as MultiMesh).set_instance_transform(i, Transform3D(turned.scaled(Vector3.ONE * r * look.metre), Vector3(p.x, up, p.y) * look.metre))
@@ -262,7 +262,7 @@ func bonfire(at: Vector2) -> void:
 			spots.append(at - away * look.road_half * 0.42 + away.orthogonal() * side * look.road_half * 0.6)
 		_fires[PYRE] = _light_up({"at": PYRE, "area": [], "spot": at, "spots": spots}, false)
 		var hideout := RaidBoardHideout.new()
-		hideout.build(look, SHED_HIGH * look.metre, MAST_HIGH * look.metre, OVER - 3)
+		hideout.build(look, SHED_HIGH * look.metre, MAST_HIGH * look.metre, OVER - 3, SMOKE_OVER + 1)
 		hideout.position = Vector3(at.x, 0, at.y) * look.metre
 		hideout.rotation.y = yaw + SHED_TURN
 		(_fires[PYRE]["node"] as Node).add_child(hideout)

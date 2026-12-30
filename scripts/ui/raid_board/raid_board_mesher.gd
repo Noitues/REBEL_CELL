@@ -292,7 +292,7 @@ func _furnish(foot: PackedVector2Array, n: int) -> void:
 	var first := _verts.size()
 	var id := float(n % 997)
 	var kind := RaidBoardEffects.luck(n + 51)
-	if kind < 0.45:
+	if kind < 0.6:
 		yard_cars.append([mid, d if n % 2 == 0 else -d])
 		return
 	if kind < 0.75:

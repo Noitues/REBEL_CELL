@@ -148,9 +148,9 @@ void fragment() {
 				back = -back;
 				float x = UV.x - to.x * back + 0.9 * (rb_noise(vec2(back * 0.45, UV.x * 0.04)) - 0.5);
 				vec2 seen = shop_at(x, side, COLOR.b);
-				float bars = step(0.6, rb_noise(vec2(x * 0.8, back * 0.03 + 3.0))) * step(0.24, rb_noise(vec2(x * 0.2, back * 0.5)));
+				float bars = step(0.5, rb_noise(vec2(x * 0.3, back * 0.02 + 3.0))) * step(0.3, rb_noise(vec2(x * 0.12, back * 0.3)));
 				float far = back < 24.0 ? 1.0 : (back < 33.0 ? 0.45 : 0.0);
-				if (seen.x >= 0.0) col += mix(rb_neon(seen.x), vec3(1.0), 0.08) * power * 0.34 * bars * far * step(seen.y, 11.0) * (0.45 + 0.55 * step(0.47, worn));
+				if (seen.x >= 0.0) col += mix(rb_neon(seen.x), vec3(1.0), 0.08) * power * 0.2 * bars * far * step(seen.y, 11.0) * (0.45 + 0.55 * step(0.47, worn));
 			}
 		}
 	}

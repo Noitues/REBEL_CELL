@@ -29,6 +29,9 @@ void vertex() {
 	own = VERTEX;
 	way = spin * NORMAL;
 	round_way = spin * vec3(UV, UV2.x);
+	float torn = rb_hash(floor(round_way.xz * 2.6 + seed * 17.0) + floor(round_way.y * 2.6)); // no ball: its outline is ragged
+	vec3 body = VERTEX * mix(0.82, 1.2, torn);
+	body.y *= 1.0 + 0.55 * stack;
 	vec3 foot = MODEL_MATRIX[3].xyz;
 	size *= bulk * (column ? 1.0 : smoothstep(0.8, 1.0, bulk));
 	vec3 climb = vec3(0.32 * age * age + 0.05 * sin(age * 9.0 + seed * 30.0), 0.12 + age, -0.1 * age) * INSTANCE_CUSTOM.z * (column ? mix(1.0, bulk, 0.55) : bulk);
@@ -41,16 +44,16 @@ void vertex() {
 		vec3 q = mid - eye * ((mid.y - stands[i].z * 0.7) / eye.y); // where it is seen against a unit
 		size *= smoothstep(0.9, 1.9, max(0.0, distance(q.xz, stands[i].xy) - size * 0.6) / stands[i].z + 0.3);
 	}
-	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(foot + climb + spin * VERTEX * size, 1.0);
+	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(foot + climb + spin * body * size, 1.0);
 }
 
 void fragment() {
-	float wearing = smoothstep(mix(0.45, 0.72, stack), 1.0, age);
+	float wearing = smoothstep(mix(0.45, 0.5, stack), 1.0, age);
 	if (rb_noise(own.xy * 3.0 + seed * 9.0) * 0.6 + rb_noise(own.zy * 5.0 + 3.0) * 0.4 < wearing * 0.95) discard;
 	float lit = dot(way, normalize(vec3(-0.5, 0.75, 0.42)));
 	vec3 col = mix(tone * vec3(1.9, 1.35, 1.1), tone, smoothstep(0.0, 0.45, age)) * (lit > 0.6 ? 2.6 : (lit > 0.1 ? 1.45 : 0.7));
 	float hot = (1.0 - smoothstep(0.0, 0.5, age)) * smoothstep(0.55, -0.4, way.y);
-	col += mix(vec3(0.0), vec3(0.62, 0.19, 0.045), stack * (age < 0.2 ? 1.0 : (age < 0.42 ? 0.5 : (age < 0.6 ? 0.18 : 0.0))) * (way.y < 0.25 ? 1.0 : 0.3)); // lit from below
+	col += mix(vec3(0.0), vec3(0.62, 0.19, 0.045), stack * (age < 0.14 ? 1.0 : (age < 0.28 ? 0.45 : (age < 0.42 ? 0.15 : 0.0))) * (way.y < 0.25 ? 1.0 : 0.3)); // lit from below
 	col += fire_color * hot * (lit > 0.1 ? 0.35 : 0.6);
 	col *= mix(mix(0.85, 0.6, max(bulk, stack)), 1.0, smoothstep(0.08, 0.16, dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));
 	ALBEDO = col;

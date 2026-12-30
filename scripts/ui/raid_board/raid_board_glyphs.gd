@@ -127,7 +127,7 @@ static func trap_sticker(ci: CanvasItem, kind: String, at: Vector2, r: float, co
 			over.append(p - fold * 2.0 * (p.dot(fold) - keep) * 0.8)
 		ci.draw_colored_polygon(put.call(over, Vector2(0.08, 0.12) * r, 1.2), Color(Palette.VINYL_EXTRUDE, 0.5 * alpha))
 		var back: PackedVector2Array = put.call(over, Vector2.ZERO, 1.2)
-		ci.draw_colored_polygon(back, Color(Palette.PAPER_ALT.darkened(0.12), alpha))
+		ci.draw_colored_polygon(back, Color(Palette.PAPER_ALT.darkened(0.3), alpha))
 		var up := fold.rotated(tilt)
 		for band: Vector2 in [Vector2(0.0, 0.42), Vector2(0.24, 0.5)]:  # it rolls: darker in two hard steps towards the fold
 			var dark := PackedVector2Array()

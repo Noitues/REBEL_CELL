@@ -10507,3 +10507,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - After round 8 (average 7.1): on the map only the largest houses keep a lit edge and windows are few; the light lies along the busy streets instead. A lamp's light falls off in many small steps. A container presses
   whoever it comes down on flat before they break up. No parked car stands where a jam or a unit is. The highway is cut away over a jam as houses are (`open_wide` 38 m). Seen from the street a step takes 1.8 times
   as long, so units run and do not jump.
+- After round 9 (average 7.0): FLASHOVER is a wall of fire for a moment as it runs through the foam (`raid_flame`), then patches; foam is light mint in three clear tones and dark only round the unit it holds
+  (that shade had been laid over all of it by mistake); the smoke of a car climbs in torn, stretched puffs. FALSE ORDERS arrows are lit; a turned crowd that does not fit is seen by one unit (`turn_most` 250 x 170 m).
+  A container stands tilted where the street gave way (`box_tilt`). On the map a block's roofs share one tone, the land without houses has sheds and tracks, halls have bays and a landing circle, and
+  symbols move apart until none covers another. Empty lots are car parks. The peeling sticker shrinks as it leaves.

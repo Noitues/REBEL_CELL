@@ -35,14 +35,25 @@ void fragment() {
 		col += rb_linear(hatch) * (1.0 - smoothstep(3.0, 3.0 + px, s)) * 0.022 * (1.0 - stuff);
 	}
 	vec2 g = abs(fract(m / 100.0 - 0.5) - 0.5) * 100.0;
-	if (UV2.x < 2.5) col += vec3(0.05, 0.12, 0.16) * (1.0 - smoothstep(0.0, px * 1.2, min(g.x, g.y))) * 0.25 * (1.0 - stuff);
+	if (UV2.x < 2.5) col += vec3(0.05, 0.12, 0.16) * (1.0 - smoothstep(0.0, px * 1.2, min(g.x, g.y))) * 0.1 * (1.0 - stuff);
+	if (UV2.x < 0.5) { // low sheds, tanks and tracks where the city thins out: no house of it is known, but it is not nothing
+		vec2 b = m / vec2(38.0, 24.0), i = floor(b), f = abs(fract(b) - 0.5);
+		float one = rb_hash(i + 3.0), size = 0.24 + 0.2 * rb_hash(i + 11.0);
+		float there = step(0.35, one) * step(max(f.x, f.y), size);
+		vec3 shed = mix(vec3(0.024, 0.027, 0.042), vec3(0.036, 0.034, 0.045), one);
+		float rail = step(0.62, rb_noise(m * 0.004 + 40.0)) * (1.0 - step(1.2, abs(fract(m.y / 11.0) - 0.5) * 11.0 - 0.4 * px));
+		col += (rail > 0.5 ? vec3(0.028, 0.028, 0.036) : shed * there * step(rb_noise(m * 0.004 + 40.0), 0.62)) * (1.0 - stuff);
+	}
 	if (UV2.x < 2.5) {
 		vec2 slab = abs(fract(m / 9.0) - 0.5) * 9.0;
-		vec3 yard = mix(vec3(0.055), rb_linear(COLOR.rgb), 0.35) * (0.7 + 0.8 * rb_cloud(m * 0.06)) * (1.0 - 0.4 * smoothstep(4.5 - max(0.3, px), 4.5, max(slab.x, slab.y)));
+		vec3 yard = mix(vec3(0.055), rb_linear(COLOR.rgb), 0.35) * (0.7 + 0.8 * rb_cloud(m * 0.06)) * (1.0 - 0.4 * 0.55 * smoothstep(4.5 - max(0.3, px), 4.5, max(slab.x, slab.y)));
 		float wet = rb_cloud(m * 0.035 + 9.0); // puddles, weeds and rubble in the yards
 		yard = mix(yard, yard * 0.4 + rb_neon(rb_hash(floor(m / 60.0))) * 0.022 * (1.0 - rb_dark(at.xz)) * step(0.45, rb_noise(m * vec2(0.3, 0.12))) + vec3(0.004, 0.01, 0.017), smoothstep(0.58, 0.6, wet)); // a puddle has some sign in it
 		yard = mix(yard, vec3(0.03, 0.045, 0.018), step(0.7, rb_noise(m * 0.5)) * step(wet, 0.42));
-		yard *= 0.75 + 0.5 * step(0.5, rb_hash(floor(m / 9.0)));
+		yard *= 0.88 + 0.24 * step(0.5, rb_hash(floor(m / 9.0)));
+		float park = step(0.42, rb_hash(floor(m / 120.0) + 5.0)); // some are car parks
+		float bay = max(1.0 - smoothstep(0.3, 0.3 + px, abs(fract(m.x / 11.0) - 0.5) * 11.0), 1.0 - smoothstep(0.3, 0.3 + px, abs(mod(m.y, 48.0) - 11.0)));
+		yard += vec3(0.17, 0.15, 0.1) * park * bay * step(mod(m.y, 48.0), 22.0) * step(0.34, rb_noise(m * 0.9));
 		col = mix(col, yard, stuff);
 	}
 	float torch = rb_torch(at.xz);

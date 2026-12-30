@@ -43,7 +43,7 @@ const ZONES := 3
 @export_range(0.0, 1.0) var fill_open: float = 0.14
 ## And what stands in the yards that are left: a place for it (metres), and how many stay empty.
 @export var yard_step: Vector2 = Vector2(15, 24)
-@export_range(0.0, 1.0) var yard_open: float = 0.34
+@export_range(0.0, 1.0) var yard_open: float = 0.16
 ## Bins there, and how wide the wall of the river is (metres).
 @export var bins: PackedColorArray = [Color("#2c4a3a"), Color("#33414f"), Color("#5a3a2a")]
 @export var quay: float = 5.0
@@ -129,6 +129,8 @@ const ZONES := 3
 @export var crack_wide: float = 240.0
 ## Plates of the street that stay lifted round a container, and how deep it sinks in (shares of its height).
 @export var plates: int = 11
+## A container that has landed stands on its corner by this much (radians): the street gave way under it.
+@export var box_tilt: float = 0.11
 @export var box_sunk: float = 0.14
 ## How tall a TROOPER stands (metres: bigger than life, so it reads; the others in proportion), and between two units.
 @export var body_high: float = 84.0
@@ -227,7 +229,7 @@ const ZONES := 3
 @export var open_wide: float = 38.0
 @export var event_most: Vector2 = Vector2(105, 80)
 ## So far apart when a crowd turns round.
-@export var turn_most: Vector2 = Vector2(340, 230)
+@export var turn_most: Vector2 = Vector2(250, 170)
 ## How wide (metres) what the player looks at is, a step of the wheel each.
 @export var look_steps: PackedFloat32Array = [1100.0, 560.0, 200.0]
 ## Down in the street: the camera sinks and turns when what it shows is narrower than y metres, and is all the way down at x.
@@ -258,7 +260,7 @@ const ZONES := 3
 @export var near_zoom: Vector2 = Vector2(1.35, 2.1)
 ## Seconds a sticker takes to slap down, and to peel off when it is sprung.
 @export var slap_seconds: float = 0.22
-@export var peel_seconds: float = 0.45
+@export var peel_seconds: float = 0.32
 ## A hit: how long its light stands before the effect runs (seconds), how long it all takes, how wide the light falls (metres), how far
 ## it knocks the camera (px at 1080).
 @export var hit_hold: float = 0.09

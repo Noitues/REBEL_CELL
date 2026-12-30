@@ -11,6 +11,8 @@ const RISE_SECONDS := 0.4
 const STICKER_TILT := -7.0
 ## Room under the rows for our sticker (px).
 const FOOT := 92.0
+## Our sticker clears the last printed line by this much (px).
+const LIFT := 26.0
 ## Seconds from the paper to our sticker on it.
 const STICKER_AFTER := 0.5
 const TITLE := "RAID REPORT" # TR
@@ -71,7 +73,7 @@ func _fit() -> void:
 	_move()
 	if sticker != null:
 		sticker.reset_size()
-		sticker.position = Vector2(_at.x - sticker.size.x * 0.5, _home.y + paper.size.y - (FOOT + sticker.size.y) * 0.5)
+		sticker.position = Vector2(_at.x - sticker.size.x * 0.5, _home.y + paper.size.y - (FOOT + sticker.size.y) * 0.5 - LIFT)
 
 
 func _process(delta: float) -> void:

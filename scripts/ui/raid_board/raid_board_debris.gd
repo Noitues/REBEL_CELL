@@ -18,6 +18,8 @@ const CRACK_ORDER := 2
 const DUST_ORDER := 12
 ## Seconds stones lie before they go, and take to go; seconds the street takes to crack.
 const LIE := 4.0
+## Seconds foam that was flung about is seen.
+const FLUNG := 0.8
 const GO := 0.4
 const DUST_AT := 0.05
 ## What is left of a roadblock lies this much longer.
@@ -149,7 +151,7 @@ func throw(at: Vector3, count: int, kind: String, along: Vector3 = Vector3.ZERO)
 		var far := lerpf(12.0, 34.0, RaidBoardEffects.luck(i + 60)) * (0.6 if slab else 1.0) * lerpf(1.0, bulk * bulk, 0.9) * (0.5 if kind == "RAM" else 1.0) * (0.75 if along != Vector3.ZERO else 1.0)  # it stays round the place it came from
 		if half:  # heavy: a short hop and a slide
 			far = HALF_FAR * (1.0 + 0.35 * (i % 2)) * bulk
-		_stones.append({"node": b, "v": Vector3(way.x * far, lerpf(26.0, 74.0, RaidBoardEffects.luck(i + 20)) * (0.45 if half else 0.6 if slab else 1.0) * lerpf(1.0, bulk, 0.6), way.y * far), "spin": Vector3(way.y, way.x, 1.0) * lerpf(4.0, 14.0, RaidBoardEffects.luck(i + 5)) * (0.4 if half else 1.0), "t": -STAY if kind == "WALL" else 0.0, "size": size, "rest": 0.24 if half else 0.5, "floor": at.y})
+		_stones.append({"node": b, "v": Vector3(way.x * far, lerpf(26.0, 74.0, RaidBoardEffects.luck(i + 20)) * (0.45 if half else 0.6 if slab else 1.0) * lerpf(1.0, bulk, 0.6), way.y * far), "spin": Vector3(way.y, way.x, 1.0) * lerpf(4.0, 14.0, RaidBoardEffects.luck(i + 5)) * (0.4 if half else 1.0), "t": -STAY if kind == "WALL" else LIE - FLUNG if kind == "FOAM" else 0.0, "size": size, "rest": 0.24 if half else 0.5, "floor": at.y})
 
 
 ## Paint for a piece `size` big: the smaller it is, the thinner its lines.
@@ -207,7 +209,7 @@ func crack(key: int, at: Vector3, at_once: bool) -> void:
 		b.mesh = mesh_of(SLABS[i % 3])
 		var turn := TAU * i / look.plates + RaidBoardEffects.luck(i + key) * 0.4
 		var way := Vector2(cos(turn), sin(turn) * 0.75) * look.box_size.x * lerpf(0.52, 0.66, RaidBoardEffects.luck(i + 9)) * bulk * look.metre
-		var size := look.box_size.y * bulk * look.metre * lerpf(0.26, 0.5, RaidBoardEffects.luck(i + key + 3))
+		var size := look.box_size.y * bulk * look.metre * lerpf(0.16, 0.72, pow(RaidBoardEffects.luck(i + key + 3), 1.6))
 		b.material_override = _thin(RaidBoardParts.skin(size, CRACK_ORDER + 1, true), size)
 		b.position = Vector3(way.x, size * 0.12, way.y)
 		b.basis = (Basis(Vector3.UP, -turn) * Basis(Vector3.BACK, lerpf(0.25, 0.6, RaidBoardEffects.luck(i + 40))) * Basis(Vector3.RIGHT, PI * 0.5)).scaled(Vector3.ONE * size)

@@ -16,7 +16,7 @@ void vertex() {
 
 void fragment() {
 	float wave = fract(UV.x / 170.0 - rc_time(TIME) * 1.3);
-	ALBEDO = mix(tone * 0.55, vec3(0.8), step(0.82, wave) * 0.45);
+	ALBEDO = tone * tone * mix(1.1, 2.4, step(0.7, wave)); // lit, not painted
 	float grit = rb_cloud(at.xz * 1.6);
-	ALPHA = mix(0.5, 1.0, step(0.55, wave)) * smoothstep(0.36, 0.4, grit) * (0.75 + 0.15 * step(0.55, grit)); // paint on rough asphalt
+	ALPHA = mix(0.72, 1.0, step(0.55, wave)) * smoothstep(0.22, 0.26, grit) * (0.75 + 0.15 * step(0.55, grit)); // paint on rough asphalt
 }
