@@ -6,7 +6,7 @@ extends Control
 ##
 ## Input: click a place, click or drag a photo, Enter or JACK IN to go; right click, Backspace or empty ground to take back; 1 to 5 the
 ## hand, Tab the market, left and right the next place. A press never waits: what is on its way is sent on from where it is. A press
-## that means nothing here ends what moves. Escape, H and C belong to the panels; whoever opens one calls `end_motion` first.
+## that means nothing here ends what moves. Escape, H and C belong to the panels; whoever opens one calls `hold` first and again after it.
 
 ## The run starts: from place `site` with person `person` of the model; `photo` and `coin` are where they stand on the screen.
 signal jack_in(site: int, person: int, photo: Rect2, coin: Vector2)
@@ -20,12 +20,14 @@ const PULL_OUT := "PULL OUT  +%d HEAT" # TR
 const HOLDS := "HOLDS %s" # TR
 const NOBODY := CityViewChoice.NOBODY
 
+## While true somebody else plays the news: the view leaves the fronts and the tower on `stage` alone.
+var news := false
 var look: CityViewLookData = load(CityViewLookData.CONFIG_PATH)
 var model: CityViewModel
 var choice := CityViewChoice.new()
 var moves := CityMoves.new()
-var stage: CityViewStage
-var marks: CityViewMarks
+var stage: CityViewGround
+var marks: CityViewSigns
 var hand: CityHand
 var line: CityHeatLine
 var verb: RaidSticker
@@ -41,6 +43,7 @@ var _pose := Vector3.ZERO
 var _from := Vector3.ZERO
 var _to := Vector3.ZERO
 var _down := NOBODY
+var _wakes: Dictionary = {}  # district -> where its waking starts (metres)
 var _down_at := Vector2.ZERO
 var _route_of := 0
 var _dashes: Array[PackedVector2Array] = []
@@ -53,8 +56,8 @@ func _init() -> void:
 	name = "CityView"
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_NONE
-	stage = CityViewStage.new(look)
-	marks = CityViewMarks.new(stage, moves)
+	stage = CityViewGround.new(look)
+	marks = CityViewSigns.new(stage, moves)
 	hand = CityHand.new(marks, moves, choice)
 	line = CityHeatLine.new(look)
 	_over.name = "Over"
@@ -65,8 +68,8 @@ func _init() -> void:
 		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
-## Opens on `city` with `p_model`. `map`, `from`, `to`: see CityViewStage.open.
-func open(city: RaidBoardCity, map: Texture2D, from: float, to: float, p_model: CityViewModel) -> void:
+## Opens on the city in JSON file `city` with `p_model`. `map`, `from`, `to`: see CityViewGround.open.
+func open(city: String, map: Texture2D, from: float, to: float, p_model: CityViewModel) -> void:
 	stage.open(city, map, from, to, size)
 	_pencil = PencilSet.under(_over)
 	show_model(p_model)
@@ -89,7 +92,12 @@ func show_model(p_model: CityViewModel, by: String = "") -> void:
 			card = g
 	hand.deal(model, card)
 	for id: int in model.sites:
-		moves.go("own%d" % id, 1.0 if id in model.ours else 0.0, look.gain_seconds)
+		var took := id in model.ours
+		moves.go("own%d" % id, 1.0 if took else 0.0, look.front_seconds, look.shift_seconds)  # once the camera stands
+		if (took or id in model.near or model.free.has(id)) and moves.at("wake%d" % id) < 1.0:
+			_wakes[id] = stage.edge_towards(id, stage.at(CityViewModel.HOME))
+			moves.go("wake%d" % id, 1.0, look.front_seconds, look.shift_seconds + look.front_seconds * 0.5)
+	moves.go("gate", 1.0 if model.open else 0.0, look.front_seconds, look.shift_seconds + look.front_seconds * 0.5)
 	if before == null:
 		hand.settle()
 		marks.health = model.health
@@ -181,6 +189,15 @@ func end_motion() -> void:
 			s.vinyl.complete_motion()
 
 
+## A panel lies over the city (`on`): all stands still where it is, and goes on afterwards. Only a photo in the air by hand goes home.
+func hold(on: bool) -> void:
+	if on:
+		_let_go()
+		if model != null:
+			_apply()
+	process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
+
+
 func _instant() -> bool:
 	return Settings.reduce_motion or Settings.reduce_effects or (DisplayServer.get_name() == "headless" and not Motion.force_live)
 
@@ -268,13 +285,23 @@ func _process(dt: float) -> void:
 
 ## Draws all as `moves` and `choice` stand.
 func _apply() -> void:
-	_pose = CityViewStage.between(_from, _to, moves.at("cam", 1.0))
+	_pose = CityViewGround.between(_from, _to, moves.at("cam", 1.0))
 	stage.stand(_pose)
 	var ground := {}
 	for id: int in model.sites:
 		var free := model.free.has(id)
-		ground[id] = Vector4(moves.at("own%d" % id), 1.0 if free else 0.0, 0.0 if free or id in model.ours or id in model.near else 1.0, 0.0)
+		ground[id] = Vector4(1.0 if id in model.ours else 0.0, 1.0 if free else 0.0, 1.0 if moves.at("wake%d" % id) <= 0.0 else 0.0, 0.0)
+		if news:
+			continue
+		var own := moves.at("own%d" % id)
+		var wake := moves.at("wake%d" % id)
+		if own <= 0.0 and wake > 0.0 and wake < 1.0:
+			stage.set_front(id, _wakes[id], wake, true)
+		else:
+			stage.set_front(id, stage.at(id), own)
 	stage.set_ground(ground)
+	if not news:
+		stage.set_tower(model.powers, moves.at("gate"))
 	var lamps := []
 	for id in model.places():
 		var p := stage.at(id)
@@ -399,7 +426,7 @@ func _draw_tip() -> void:
 	if not _dashes.is_empty() and _route_of != 0 and moves.at("raid") > 0.0:
 		RaidBoardGlyphs.unit(_over, "TROOPER", _dashes[0][0], 14.0, Palette.PENCIL_THREAT)
 	if _tip != "":
-		CityViewMarks.words(_over, _tip, _tip_at, look.text_name, Palette.TEXT_HI, true)
+		CityViewSigns.words(_over, _tip, _tip_at, look.text_name, Palette.TEXT_HI, true)
 
 
 # ---- PULL OUT: only on the photo of who is locked at a place

@@ -29,7 +29,7 @@ Godot: a photo hand on the same page; a click marks a card as the runner, nothin
 ## 5. Repeats and skips
 About 24 times a campaign. With keys, 0.25 s after the pick the verb already takes Enter: **input is open from the frame the photo is chosen**, the flight is only seen. Reduce motion: photo and verb in place on the next frame.
 A run that crosses a raid line plays the same; the photo is 0.8 of its size, as the camera did not lean.
-**Panels** (Esc, H, C): a flying photo lands at once, a dragged one goes home; closing gives the same state back.
+**Panels** (Esc, H, C): a flying photo stops in the air and flies on after closing; a dragged one goes home.
 
 ## 6. Build list
 **UI AND MARKS**
