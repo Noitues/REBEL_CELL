@@ -114,7 +114,6 @@ func _p2() -> void:
 	view.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	view.open(city.look.city, CityLabCampaign.MAP, campaign.from, campaign.to, campaign.model())
 	process_mode = PROCESS_MODE_ALWAYS
-	WorldPanels.here(self, &"city")
 	var panels := WorldPanels.layer()
 	await _wait(0.8)
 	panels.open(&"pause")
