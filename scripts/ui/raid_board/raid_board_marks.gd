@@ -40,11 +40,12 @@ const NAME_CLEAR := 26.0
 ## Seconds after a blow until its name slaps on.
 const ROUTE_GRAIN := 0.6
 ## Who was turned round runs so far (metres) at once, at so many metres a second, each so many seconds after the one before.
-const CREEP := 36.0
-const CREEP_SPEED := 62.0
+const CREEP := 40.0
+const CREEP_SPEED := 27.0
 const CREEP_WAIT := 0.07
 ## The dust their feet throw up as they set off (a share of a container's).
 const CREEP_DUST := 0.12
+const STRIDE := 9.0
 ## How much of a distance away from the camera does not count between two of them.
 const STACKED := 0.3
 ## No car is parked nearer to where a machine goes than this share of a trooper's height, and round where it stands so many metres more.
@@ -331,6 +332,10 @@ func _name_combo(jump: bool) -> void:
 		_named.slap()
 
 
+## Up close its word stands this far (of its own height) above the loop's edge: no head is under it.
+const CLEAR_OF_THEM := 1.35
+
+
 ## The combo's word goes on the upper edge of its loop, where the camera has it now.
 func _put_name() -> void:
 	var c := _circled()
@@ -341,7 +346,7 @@ func _put_name() -> void:
 	if at.y - _named.size.y * 0.8 < TOP_BAR * k() * 0.75 and loop.size.y > _named.size.y * 3.0:  # no room above a large one: on its lower edge, not on who is in it
 		at.y = loop.end.y + _named.size.y * 0.3
 	var room := stage.room()
-	_named.position = (at - _named.size * Vector2(0.5, 0.8)).clamp(Vector2(room.position.x, TOP_BAR * k()), (room.end - _named.size).max(room.position))
+	_named.position = (at - _named.size * Vector2(0.5, CLEAR_OF_THEM if stage.near() > 0.5 else 0.8)).clamp(Vector2(room.position.x, TOP_BAR * k()), (room.end - _named.size).max(room.position))
 
 
 ## How far (metres) a unit that turned round will have run when its combo is read: the loop waits for it there.
@@ -366,7 +371,14 @@ func _met_by(c: Dictionary) -> PackedVector2Array:
 	for u: Dictionary in _now["units"]:
 		var too: bool = turned and int(u["back"]) > 0 and stage.near() >= 0.5 and _spots.has(int(u["id"])) and stage.room().grow(stage.px(look.body_high * stage.bulk)).has_point(stage.pixel(_spots[int(u["id"])]))
 		if ((c["us"] as Array).has(u["id"]) or too) and int(u["corner"]) >= 0 and not u["out"]:  # and whoever else turned round with them
-			pts.append(_at(int(u["corner"])) if stage.near() < 0.5 or not _spots.has(int(u["id"])) else stage.pixel((_spots[int(u["id"])] as Vector2) + _runs_to(u)) - Vector2(0, stage.px(look.body_high * stage.bulk * 0.4)))
+			var chest := Vector2(0, stage.px(look.body_high * stage.bulk * 0.4))
+			if stage.near() < 0.5 or not _spots.has(int(u["id"])):
+				pts.append(_at(int(u["corner"])) - chest)
+				continue
+			var at: Vector2 = _spots[int(u["id"])]
+			pts.append(stage.pixel(at + _runs_to(u)) - chest)
+			if _runs_to(u) != Vector2.ZERO:  # and from where it set off
+				pts.append(stage.pixel(at) - chest)
 	return pts
 
 
@@ -1489,7 +1501,7 @@ func _stand(delta: float) -> void:
 				if stage.near() > 0.5 and not Settings.reduce_motion and _word_wait <= 0.0:  # and are off, not all at once
 					var ran: Vector2 = _crept.get(id, Vector2.ZERO)
 					if _t - _turned > CREEP_WAIT * (id % 4) and ran.length() < CREEP:  # into the street, whichever side of the corner they stood on
-						if ran == Vector2.ZERO:
+						if floori(ran.length() / STRIDE) != floori((ran.length() - delta * CREEP_SPEED) / STRIDE):  # at every few steps
 							stage.props.debris.dust(Vector3(at.x, 0.0, at.y) * look.metre, CREEP_DUST)
 						var goes := (_run_goal(u, to) - at).normalized()
 						_crept[id] = ran + goes * delta * CREEP_SPEED

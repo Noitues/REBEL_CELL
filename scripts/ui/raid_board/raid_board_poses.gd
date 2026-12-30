@@ -18,7 +18,7 @@ const TURNED := 0.0
 const STEP_LIFT := 0.09
 const BOB := 0.03
 ## From a trooper's hip to its knee, for the leg on +x (as build_raid_units.py places them).
-const THIGH := Vector3(0.035, -0.275, 0.045)
+const THIGH := Vector3(0.04, -0.295, 0.045)
 ## Radians a wheel turns for one of the gait: a model covers GAIT_LONG heights in a full turn of it.
 const GAIT_LONG := 1.3
 const WHEEL_R := {"BIKE": 0.245, "TRUCK": 0.155}
@@ -70,7 +70,7 @@ static func _own(kind: String, s: Dictionary) -> Transform3D:
 			shift.y = 0.03 * s["ram"]
 		"TROOPER":
 			tilt.z = 0.05 * sin(s["gait"]) * s["go"] + 0.05 * sin(s["t"] * 6.0) * s["held"]
-			tilt.x = 0.17 * s["go"]
+			tilt.x = 0.08 * s["go"]
 			tilt.y = TURNED * (1.0 - s["go"])
 			shift.y = BOB * (absf(cos(s["gait"])) - 1.0) * s["go"] - CROUCH * (1.0 - s["go"])
 		_:

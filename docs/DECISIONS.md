@@ -10559,4 +10559,9 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   the walls beside it higher up, not the roofs. On the map roofs are nearer to charcoal with fewer lit dots, and the streets in play are filled brighter. A container's street is empty before the camera comes, and at a
   container or a JAM the event begins at 70% of the camera's way (`EARLY`), so no street lies empty. A turned crowd runs (`CREEP` 36 m at 62 m/s, with dust at its feet), and its loop waits where it will be; on the map
   the pencil's loop is a finer line. The report's black bars stand clear of its footer.
+- After round 24 (average 7.1; three of four critics: the map is speckle): whole blocks of the map share one dark tone, a step from the next, with plain edges; lit windows and the light of shops keep to the busy streets,
+  amber or pink by district. The smoke of a fire is many round clouds in soot that rise one after another from what burns (`PUFFS`), the dust's shapes, lit from below; no other column stands in the street. The trooper is
+  built closer: shoulders at the body, arms that hang from them, both hands on the rifle, longer legs. A STAMPEDE runs as long as it is looked at, its loop takes in where they came from and where they go, and the name
+  stands clear of heads. Where a house is out of the way nothing of it is left but paving. Lamps and headlights are amber, and units take the colour of the fires and signs beside them. No billboard stands before an
+  event.
 

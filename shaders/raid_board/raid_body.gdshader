@@ -82,7 +82,7 @@ void fragment() {
 		paint += bare * lamp_color * lamp_at.w * (1.0 - rb_dark(at.xz)) * (to_lamp > 0.6 ? 0.48 : (to_lamp > 0.2 ? 0.2 : 0.0));
 		vec3 flames = rb_fire_on(at, way, rc_time(TIME)), all_round = rb_fire(at.xz, rc_time(TIME));
 		paint *= mix(vec3(1.0), vec3(0.75, 0.4, 0.34), clamp(dot(all_round, vec3(1.2)), 0.0, 1.0)); // beside a fire what it does not reach is dark and red
-		paint += (bare + 0.05) * flames * 3.0;
+		paint += (bare + 0.05) * flames * 4.6;
 		// ink along the hard edges, never thinner than a pixel can show
 		if (far.w > 0.5) {
 			vec3 px = max(fwidth(far.xyz), vec3(1e-6));
@@ -97,7 +97,7 @@ void fragment() {
 		vec2 across = normalize(INV_VIEW_MATRIX[0].xz);
 		float side = dot(way.xz, across);
 		vec3 tube = rb_neon(side > 0.0 ? 0.1 : 0.6);
-		paint += tube * (0.05 + bare * 0.55) * step(0.52, abs(side)) * step(way.y, 0.6) * (0.35 + 0.65 * step(0.5, edge)) * 0.42 * neon * (1.0 - rb_dark(at.xz)) * (1.0 - hot);
+		paint += tube * (0.05 + bare * 0.55) * step(0.52, abs(side)) * step(way.y, 0.6) * (0.35 + 0.65 * step(0.5, edge)) * 0.8 * neon * (1.0 - rb_dark(at.xz)) * (1.0 - hot);
 		col = mix(paint, paint * 0.85 + vec3(1.0, 0.56, 0.2) * 0.7 * smoothstep(0.5, 0.75, edge) * step(-0.2, -way.y) + fire_color * (0.05 + 0.08 * sin(rc_time(TIME) * 11.0 + at.x)) * max(0.2, -way.y + 0.8), hot);
 	} else if (COLOR.a < 0.12) col = rb_linear(COLOR.rgb) * 1.9 * (1.0 - blink * step(0.5, fract(rc_time(TIME) * 1.4))) * (UV2.y > 0.1 && fract(rc_time(TIME) * 1.5 + UV2.y) > 0.5 ? 0.3 : 1.0);
 	else if (COLOR.a < 0.37) col = sign_color.b > sign_color.r ? mix(sign_color, vec3(1.0), 0.22) * 1.3 : sign_color * sign_color * vec3(2.1, 1.1, 1.0); // the symbol is a lamp: it shines the same in any light

@@ -51,7 +51,7 @@ void fragment() {
 		float wall = step(0.35, one) * step(abs(f.x), size) * step(abs(fract(b.y) - 0.5 - 0.12), size); // it has a side and a shadow, as every house
 		vec2 yard_lamp = fract(b * 2.0 + one) - 0.5;
 		vec3 low_town = mix(vec3(0.007, 0.006, 0.016), vec3(0.012, 0.011, 0.028), wall);
-		low_town = mix(low_town, mix(vec3(0.026, 0.025, 0.06), vec3(0.038, 0.034, 0.08), rb_hash(i + 23.0)), there);
+		low_town = mix(low_town, mix(vec3(0.014, 0.013, 0.036), vec3(0.02, 0.018, 0.048), rb_hash(i + 23.0)), there);
 		low_town += vec3(0.9, 0.42, 0.12) * step(length(yard_lamp * vec2(29.0, 20.0)), 2.2) * step(0.78, rb_hash(i + 31.0));
 		col = mix(low_town, col, stuff);
 	}
@@ -68,6 +68,6 @@ void fragment() {
 		col = mix(col, yard, stuff);
 	}
 	float torch = rb_torch(at.xz);
-	col = col * mix(1.0, 0.25, rb_dark(at.xz) * (1.0 - torch)) * mix(vec3(1.0), torch > 0.9 ? vec3(8.5, 5.6, 2.4) : (torch > 0.4 ? vec3(4.3, 3.2, 2.1) : vec3(2.0, 1.8, 1.65)), step(0.1, torch) * stuff) * rb_focus(at.xz) * rb_hush(at.xz);
+	col = col * mix(1.0, 0.25, rb_dark(at.xz) * (1.0 - torch)) * mix(vec3(1.0), torch > 0.9 ? vec3(9.0, 5.0, 1.5) : (torch > 0.4 ? vec3(4.6, 2.8, 1.2) : vec3(1.7, 1.4, 1.2)), step(0.1, torch) * stuff) * rb_focus(at.xz) * rb_hush(at.xz);
 	ALBEDO = mix(col + rb_fire(at.xz, rc_time(TIME)) * 0.4, rb_burning(col, at.xz, rc_time(TIME)), stuff);
 }

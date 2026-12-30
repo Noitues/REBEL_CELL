@@ -18,26 +18,21 @@ const SMOKE_OVER := 11
 ## The burning car shows its side to the camera, turned this much from it.
 const CAR_TURN := 0.35
 const BURNING := 2.1
-## Smoke up close: puffs in a column, and every which hearth has one.
 ## A flame is this wide (shares of its height), and stands this high on a burning car (shares of its length).
 const WIDE := 0.85
 const CAR_HIGH := 0.12
 ## So far are the flames on a car drawn before it (world units).
 const BEFORE_CAR := 8.0
-## A plume up close: how high its card is (shares of `smoke_high`), how wide of that, and how far to the lee of its foot.
+## The smoke up close: so many clouds, that rise so high (shares of `smoke_high`).
 const PLUME := preload("res://shaders/raid_board/raid_plume.gdshader")
 const PLUME_HIGH := 1.25
-const PLUME_WIDE := 0.9
-const PLUME_LEAN := 0.14
-const STACK_EACH := 13
+const PUFFS := 26
 ## The smoke of the burning car rises so many of its lengths behind it.
-const BEHIND := 0.9
+const BEHIND := 0.35
 const SCORCH := preload("res://shaders/raid_board/raid_scorch.gdshader")
 const UNDER := 2
 const FOAM_ROWS := 11
 const FOAM_LESS := 0.85
-## No column of smoke rises this near a unit (metres).
-const UNSMOKED := 45.0
 ## How a wreck wears its paint: burnt, its lamps dead.
 const WRECK := {"hot": 1.0, "wear": 1.2, "dim": 0.75, "blink": 1.0}
 
@@ -53,7 +48,6 @@ const MAST_HIGH := 95.0
 const ON_ROOF := 0.7
 const SHED_TURN := 0.5
 
-var _standing: PackedVector2Array = []  # where the units stand (city metres)
 var _foams: Dictionary = {}  # corner -> {node, mat, front, burnt, melt, dying}
 var _fires: Dictionary = {}  # corner -> {node, mat, front, dying}
 
@@ -95,10 +89,6 @@ func set_bulk(share: float) -> void:
 ## Shows frame `f`; `jump` with every effect as it is, not as it comes.
 func show_frame(f: Dictionary, jump: bool) -> void:
 	jump = jump or Settings.reduce_motion
-	_standing.clear()
-	for u: Dictionary in f["units"]:
-		if not u["out"] and int(u["corner"]) >= 0:
-			_standing.append(model.corners[int(u["corner"])])
 	var fires := {}
 	for z: Dictionary in f["fires"]:
 		fires[int(z["at"])] = z
@@ -261,7 +251,7 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 		mm.set_instance_transform(hearths.size() * each + i, Transform3D(Basis.from_scale(Vector3(h * WIDE, h, 1.0)), Vector3(p.x * look.metre, 0.3, p.y * look.metre)))
 		mm.set_instance_custom_data(hearths.size() * each + i, Color(p.distance_to(from), luck(i + 5) * 0.34, 0.0))
 	_scorch(q, hearths, from)
-	_smoke(q, z, from, hearths)
+	_smoke(q, z, from)
 	if jump:
 		q["front"] = ALL
 	return q
@@ -302,33 +292,18 @@ func _scorch(q: Dictionary, hearths: PackedVector2Array, from: Vector2) -> void:
 	q["scorch"] = s["mat"]
 
 
-## What burns at the corner, and the smoke over all of fire `q`: over all of it on the map, in columns over the car and a few hearths up close.
-## Whether a unit at `p` is seen beside the plume that stands at `foot` and leans to the right.
-func _clear_of_smoke(p: Vector2, foot: Vector2) -> bool:
-	var yaw := deg_to_rad(look.yaw_deg + look.low_turn)
-	var up := Vector2(cos(yaw), -sin(yaw))
-	var d := p - foot
-	var above := d.dot(up)
-	var beside := d.dot(-up.orthogonal())
-	return above < -UNSMOKED * 0.3 or absf(beside) > UNSMOKED * (1.0 + maxf(0.0, above) / 120.0)
-
-
-func _smoke(q: Dictionary, z: Dictionary, from: Vector2, hearths: PackedVector2Array) -> void:
+## What burns at the corner, and the smoke over all of fire `q`: over all of it on the map, one column over what burns there up close.
+func _smoke(q: Dictionary, z: Dictionary, from: Vector2) -> void:
 	var pts := _points(z["area"], look.smoke_step)
 	var yaw := deg_to_rad(look.yaw_deg + look.low_turn)
-	var stacks := PackedVector2Array([from + Vector2(cos(yaw), -sin(yaw)) * look.car_long * BEHIND])  # behind the car: it burns before its smoke
-	for n in range(3, hearths.size(), STACK_EACH):
-		if Array(_standing).all(_clear_of_smoke.bind(hearths[n])):  # none before a unit
-			stacks.append(hearths[n])
+	var foot := from + Vector2(cos(yaw), -sin(yaw)) * look.car_long * BEHIND  # behind the car: it burns before its smoke
 	var s := _swarm(RaidBoardDebris.mesh_of(RaidBoardDebris.LUMPS[1]), SMOKE, pts.size(), SMOKE_OVER)
 	var card := QuadMesh.new()
 	card.size = Vector2.ONE
-	card.center_offset = Vector3(PLUME_LEAN, 0.5, 0)
-	var plumes := _swarm(card, PLUME, stacks.size(), SMOKE_OVER)
-	for n in stacks.size():
-		var high := look.smoke_high * look.metre * (PLUME_HIGH if n == 0 else PLUME_HIGH * lerpf(0.5, 1.0, luck(n + 3)))
-		(plumes["mm"] as MultiMesh).set_instance_transform(n, Transform3D(Basis.from_scale(Vector3(high * PLUME_WIDE, high, 1.0)), Vector3(stacks[n].x, 5.0, stacks[n].y) * look.metre))
-		(plumes["mm"] as MultiMesh).set_instance_custom_data(n, Color(stacks[n].distance_to(from), luck(n + 17), 0.0))
+	var plumes := _swarm(card, PLUME, PUFFS, SMOKE_OVER)
+	for n in PUFFS:
+		(plumes["mm"] as MultiMesh).set_instance_transform(n, Transform3D(Basis.IDENTITY, Vector3(foot.x, 5.0, foot.y) * look.metre))
+		(plumes["mm"] as MultiMesh).set_instance_custom_data(n, Color(foot.distance_to(from), luck(n + 17), float(n) / PUFFS, look.smoke_high * look.metre * PLUME_HIGH))
 	(plumes["mat"] as ShaderMaterial).set_shader_parameter(&"tone", look.smoke_color)
 	(plumes["node"] as Node).reparent(q["node"], false)
 	q["plumes"] = plumes["mat"]

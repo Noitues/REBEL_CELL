@@ -71,7 +71,7 @@ void fragment() {
 	col = mix(col, col * vec3(1.03, 1.0, 0.96), step(0.72, each));
 	float low = smoothstep(0.35, 0.0, at.y); // it clings to the street, and is grey there
 	col *= mix(1.0, 0.62, low);
-	col = mix(col, stain * (lit > 0.28 ? 0.6 : 0.25), step(0.8, rb_noise(at.xz * 1.1 + at.y * 1.3)) * 0.25);
+	col = mix(col, stain * (lit > 0.28 ? 0.6 : 0.25), step(0.72, rb_noise(at.xz * 1.1 + at.y * 1.3)) * 0.4);
 	float beside = dot(way.xz, normalize(INV_VIEW_MATRIX[0].xz)); // the street's tubes on its flanks
 	col += (beside > 0.0 ? vec3(1.0, 0.28, 0.2) : rb_neon(0.6)) * 0.11 * step(0.5, abs(beside)) * step(0.5, rb_noise(at.xz * 0.12 + 5.0)) * (1.0 - rb_dark(at.xz)) * (1.0 - heat);
 	col = mix(col, tone * (0.5 + 0.7 * max(lit, 0.0)), young * 0.4); // fresh foam is wet and bright
@@ -80,7 +80,7 @@ void fragment() {
 	vec3 char_col = own_heat < 0.22 ? vec3(1.9, 1.25, 0.42) : (own_heat < 0.36 ? vec3(1.25, 0.42, 0.045) : (own_heat < 0.54 ? vec3(0.42, 0.07, 0.015) : vec3(0.055, 0.038, 0.036)));
 	col = mix(col, char_col * shade, step(0.1, own_heat) * step(0.01, heat));
 	col += vec3(0.9, 0.3, 0.04) * col * (ahead < 9.0 ? 1.2 : (ahead < 20.0 ? 0.45 : 0.0)) * step(own_heat, 0.1); // its light on what is next
-	vec3 fold = mix(ink, col * 0.45, bulk < 0.8 ? 0.15 : 0.0); // lump against lump is a fold, no outline
+	vec3 fold = mix(ink, col * 0.45, bulk < 0.8 ? 0.4 : 0.0); // lump against lump is a fold, no outline
 	col = mix(fold, col, smoothstep(0.1, 0.17, 0.5 * flat_one + dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));
 	col += rb_fire(at.xz, rc_time(TIME)) * 0.3 * step(-0.15, lit);
 	float near = 9.0, out_there = smoothstep(25.0, 85.0, away);
@@ -88,7 +88,7 @@ void fragment() {
 	for (int i = 0; i < 12; i++) {
 		if (stands[i].z > 0.0) near = min(near, distance(at.xz, stands[i].xy) / stands[i].z);
 	}
-	col *= near + (each - 0.5) * 0.5 < 0.95 ? 0.5 : (near + (each - 0.5) * 0.6 < 1.3 ? 0.75 : 1.0);
+	col *= near + (each - 0.5) * 0.5 < 1.05 ? 0.36 : (near + (each - 0.5) * 0.6 < 1.5 ? 0.66 : 1.0);
 	ALBEDO = col * mix(0.9, 1.0, young) * rb_hush(at.xz) * mix(1.0, 0.45, rb_dark(at.xz));
 	ALPHA = 1.0; // drawn after the blueprint, which shows through walls
 }

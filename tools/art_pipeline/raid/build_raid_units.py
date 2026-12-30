@@ -14,9 +14,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from raid_kit import *  # noqa: E402,F403
 
-HIP, KNEE = (.12, .61, -.01), (.155, .335, .035)
+HIP, KNEE = (.125, .65, -.01), (.165, .355, .035)
 # What stands on a trooper's hips is built this much lower than it stands: long legs show under its rifle, seen from above.
-LIFT = .08
+LIFT = .12
 
 
 def aerial(m, foot, tip):
@@ -36,7 +36,7 @@ def trooper():
         m.add(plated(hip.lerp(knee, .12) + Vector((s * .012, 0, .008)), hip.lerp(knee, .88) + Vector((s * .012, 0, .008)), .125, .105, .135), SHELL, bevel=.012)
         m.add(slab(ngon(8, .05), -.07, .07), IRON, put=at(*knee, ry=90), bevel=.008)
         m.part(f"shin{i}", knee)
-        foot = Vector((s * .21, .075, -.02 + s * .06))
+        foot = Vector((s * .225, .075, -.02 + s * .06))
         m.add(limb(knee, foot, .04, .036), DARK)
         m.add(plated(knee + Vector((0, -.015, .015)), foot + Vector((0, .015, .008)), .15, .135, .165), SHELL, bevel=.012)
         m.add(box(.10, .07, .05, .8), SHELL_2, put=at(knee.x, knee.y + .005, knee.z + .065, rx=-12), bevel=.01)
@@ -50,25 +50,25 @@ def trooper():
     front = lambda y: .205 - (y - .71) * .8
     back = lambda y: -.16 + (y - .71) * .28
     ring = lambda w, y: cut(w, front(y) - back(y), y, (front(y) + back(y)) / 2, .42, .88)
-    m.add(loft([cut(.19, .18, .645, .01, .4), ring(.40, .71), ring(.49, .83), ring(.40, .905), cut(.22, .16, .925, 0, .4)]), SHELL, bevel=.014)
-    m.panel(trap(.33, .15), at(0, .805, front(.805) + .003, rx=-38.7), rim=.014)
+    m.add(loft([cut(.19, .18, .645, .01, .4), ring(.36, .71), ring(.45, .83), ring(.37, .905), cut(.22, .16, .925, 0, .4)]), SHELL, bevel=.014)
+    m.panel(trap(.32, .15), at(0, .805, front(.805) + .003, rx=-38.7), rim=.014)
     m.panel(trap(.29, .145), at(0, .80, back(.80) - .002, ry=180, rx=-15.6), rim=.013)
     m.add(box(.16, .035, .03), DARK, put=at(0, .672, .145), bevel=.006)
     for s in (-1, 1):
         m.add(box(.055, .10, .05, .8), IRON, put=at(s * .14, .915, -.09), bevel=.008)                       # the joints of the shoulders
-        m.add(limb((s * .19, .84, 0), (s * .32, .825, 0), .05, .045, 8), DARK)
-        pad = at(s * .345, .845, 0, rz=-s * 20)
+        m.add(limb((s * .17, .83, 0), (s * .30, .815, 0), .06, .055, 8), DARK)
+        pad = at(s * .30, .855, 0, rz=-s * 20)
         m.add(loft([cut(.07, .14, -.105, 0, .2), cut(.105, .205, -.045, 0, .2), cut(.105, .20, .055, 0, .2), cut(.06, .13, .085, 0, .2)]), SHELL, put=pad, bevel=.012)
         m.panel(trap(.2, .135), pad @ at(s * .0545, .005, 0, ry=s * 90), rim=.012)
-        m.add(box(.03, .045, .12, .7), SHELL_2, put=at(s * .255, .925, -.02, rz=s * 14), bevel=.008)
+        m.add(box(.03, .045, .12, .7), SHELL_2, put=at(s * .225, .925, -.02, rz=s * 14), bevel=.008)
     m.part("arm", (0, .74, .05))
-    for s, hand in ((-1, (-.17, .585, .24)), (1, (.14, .615, .33))):
-        elbow = Vector((s * .375, .64, .02))
-        m.add(limb((s * .335, .78, 0), elbow, .045, .04), DARK)
-        m.add(plated(Vector((s * .345, .75, 0)), elbow, .085, .075, .095), SHELL_2, bevel=.008)
+    for s, hand in ((-1, (-.13, .60, .21)), (1, (.215, .635, .405))):
+        elbow = Vector((s * .335, .60, .03))
+        m.add(limb((s * .30, .81, 0), elbow, .055, .05), DARK)
+        m.add(plated(Vector((s * .31, .745, .005)), elbow.lerp(Vector((s * .31, .745, .005)), .2), .1, .09, .11), SHELL_2, bevel=.008)
         m.add(slab(ngon(8, .045), -.05, .05), IRON, put=at(*elbow, ry=90), bevel=.008)
-        m.add(plated(elbow + Vector((0, 0, .01)), elbow.lerp(Vector(hand), .8), .105, .09, .11), SHELL, bevel=.012)
-        m.add(box(.07, .07, .07), DARK, put=at(*hand), bevel=.014)
+        m.add(plated(elbow + Vector((0, 0, .01)), elbow.lerp(Vector(hand), .9), .105, .085, .11), SHELL, bevel=.012)
+        m.add(box(.085, .085, .085), SHELL_2, put=at(*hand), bevel=.018)
     gun = at(.04, .60, .31, rz=7, ry=-32, s=1.18)
     m.add(box(.34, .07, .055), DARK, put=gun, bevel=.01)
     m.add(box(.17, .045, .07), IRON, put=gun @ at(-.02, .05, 0), bevel=.008)
