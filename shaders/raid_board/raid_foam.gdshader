@@ -38,9 +38,9 @@ void vertex() {
 
 void fragment() {
 	float lit = dot(way, normalize(vec3(-0.5, 0.75, 0.42)));
-	vec3 col = tone * (lit > 0.66 ? vec3(mix(1.35, 1.0, bulk)) : (lit > 0.28 ? vec3(0.62, 0.68, 0.7) : (lit > -0.15 ? vec3(0.33, 0.4, 0.44) : vec3(0.15, 0.2, 0.24))));
+	vec3 col = tone * (lit > 0.66 ? vec3(mix(1.35, 1.0, bulk)) : (lit > 0.28 ? vec3(0.58, 0.66, 0.68) : (lit > -0.15 ? vec3(0.24, 0.32, 0.37) : vec3(0.11, 0.16, 0.2))));
 	col *= 0.86 + 0.28 * COLOR.r * fract(seed * 7.0 + dot(way, vec3(3.1, 5.7, 2.3)));
-	float low = smoothstep(1.5, 0.0, at.y); // it clings to the street, and is grey there
+	float low = smoothstep(2.0, 0.0, at.y); // it clings to the street, and is grey there
 	col *= mix(1.0, 0.5, low);
 	col = mix(col, stain * (lit > 0.28 ? 0.6 : 0.25), step(0.68, rb_noise(at.xz * 1.7 + at.y * 1.3)) * 0.5);
 	col = mix(col, tone * (0.5 + 0.7 * max(lit, 0.0)), young * 0.6); // fresh foam is wet and bright

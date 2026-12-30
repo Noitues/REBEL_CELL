@@ -24,6 +24,11 @@ const INK := 2.0
 const RIM := 3.0
 const PLANT := 4.0
 const PLANT_SIDE := 5.0
+const METAL := 6.0
+const TANK := 7.0
+const GLASS := 8.0
+## Kinds of roof: fans, a water tank, a hut with an aerial, skylights, fans again.
+const ROOFS := 5
 ## A road's parts, as `raid_road.gdshader` reads them, and their heights.
 const WALK := 0.0
 const ROAD := 1.0
@@ -185,7 +190,7 @@ func buildings(model: RaidBoardModel, area: Rect2) -> Array[ArrayMesh]:
 		for v in range(first, _verts.size()):
 			_colors[v].a = cut
 		while _light.size() < _verts.size():
-			_light.append(look.window_light[z])
+			_light.append(Color(look.window_light[z], up / CUT_MOST))
 	for line in model.city.decks:
 		for k in line.size() - 1:
 			if area.has_point(line[k]) and line[k].distance_to(line[k + 1]) > 0.1:
@@ -284,13 +289,55 @@ func _roof_boxes(poly: PackedVector2Array, up: float, color: Color, id: float, i
 	var box := PencilShapes.bounds(poly)
 	if minf(box.size.x, box.size.y) < look.roof_box.x * 2.4:
 		return
-	for n in 2 + i % 2:
+	var spots: Array[Vector2] = []
+	for n in 3:
 		var at := box.position + box.size * Vector2(0.25 + 0.5 * absf(sin(i * 1.7 + n * 2.1)), 0.25 + 0.5 * absf(sin(i * 2.9 + n)))
-		var half := look.roof_box.x * Vector2.ONE * (0.4 + 0.25 * absf(sin(i * 0.7 + n)))
-		var ring := PackedVector2Array([at - half, at + Vector2(half.x, -half.y), at + half, at + Vector2(-half.x, half.y)])
-		if Array(ring).any(func(p: Vector2) -> bool: return not Geometry2D.is_point_in_polygon(p, poly)):
-			continue
-		_box(ring, up, up + look.roof_box.y, color, id, PLANT, PLANT_SIDE)
+		if Array(_square(at, Vector2.ONE * look.roof_box.x * 0.65)).all(func(p: Vector2) -> bool: return Geometry2D.is_point_in_polygon(p, poly)) \
+				and spots.all(func(p: Vector2) -> bool: return p.distance_to(at) > look.roof_box.x * 1.3):
+			spots.append(at)
+	var kind := int(RaidBoardEffects.luck(i * 3 + 1) * ROOFS)
+	for n in spots.size():
+		var at := spots[n]
+		var half := look.roof_box.x * (0.4 + 0.25 * absf(sin(i * 0.7 + n)))
+		var tall := look.roof_box.y
+		if n == 0 and kind == 1:  # a water tank on legs
+			var t := look.roof_tank
+			for leg: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+				_box(_square(at + leg * t.x * 0.6, Vector2.ONE * 0.5), up, up + t.z, color, id, METAL, METAL)
+			_prism(at, t.x, t.x, up + t.z, up + t.z + t.y, color, id, TANK)
+			_prism(at, t.x * 1.12, 0.05, up + t.z + t.y, up + t.z + t.y + t.x * 0.7, color, id, METAL)
+		elif n == 0 and kind == 2:  # the hut of the stairs, an aerial beside it
+			_box(_square(at, Vector2(half * 1.2, half * 0.8)), up, up + tall * 1.4, color, id, METAL, PLANT_SIDE)
+			_box(_square(at + Vector2(half * 1.6, 0), Vector2.ONE * 0.35), up, up + tall * 3.4, color, id, METAL, METAL)
+			for bar in 3:
+				_box(_square(at + Vector2(half * 1.6, 0), Vector2(2.6 - bar * 0.6, 0.25)), up + tall * (2.3 + bar * 0.4), up + tall * (2.36 + bar * 0.4), color, id, METAL, METAL)
+		elif n == 0 and kind == 3:  # skylights in a row
+			for q in 3:
+				var on := at + Vector2((q - 1) * half * 1.2, 0)
+				_box(_square(on, Vector2(half * 0.42, half * 0.9)), up, up + 1.6, color, id, GLASS, METAL)
+		elif n > 0 and kind > 0:  # a duct, not another fan
+			if n == 1:
+				_box(_square(at, Vector2(half * 1.3, 1.3) if i % 2 == 0 else Vector2(1.3, half * 1.3)), up + 0.6, up + 3.2, color, id, METAL, METAL)
+				_box(_square(at + (Vector2(half * 1.3, 0) if i % 2 == 0 else Vector2(0, half * 1.3)), Vector2.ONE * 1.8), up, up + 4.4, color, id, METAL, METAL)
+		else:
+			_box(_square(at, Vector2.ONE * half), up, up + tall, color, id, PLANT, PLANT_SIDE)
+
+
+## A rectangle round `at`, `half` its size, as `_box` wants it.
+static func _square(at: Vector2, half: Vector2) -> PackedVector2Array:
+	return PackedVector2Array([at - half, at + Vector2(half.x, -half.y), at + half, at + Vector2(-half.x, half.y)])
+
+
+## Something round on a roof: eight sides from radius `from` at height `low` to radius `to` at `high`.
+func _prism(at: Vector2, from: float, to: float, low: float, high: float, color: Color, id: float, side: float) -> void:
+	for k in 8:
+		var a := Vector2.RIGHT.rotated(TAU * k / 8.0)
+		var b := Vector2.RIGHT.rotated(TAU * (k + 1) / 8.0)
+		var n := (a + b).normalized()
+		var first := _verts.size()
+		for q: Array in [[at + a * from, low, Vector2(-1, 0)], [at + b * from, low, Vector2(1, 0)], [at + b * to, high, Vector2(1, 1)], [at + a * to, high, Vector2(-1, 1)]]:
+			_vertex(world(q[0], q[1]), Vector3(n.x, 0, n.y), color, q[2], Vector2(id, side))
+		_index.append_array(PackedInt32Array([first, first + 1, first + 2, first, first + 2, first + 3]))
 
 
 ## A box on the ground `ring` (counter-clockwise seen from above) from `low` to `high` metres; its faces tell the shader what they are.

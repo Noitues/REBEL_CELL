@@ -10472,3 +10472,6 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   streets and houses before a street are lower (`low_roof`); between 520 and 1000 m wide the city keeps the map's colours (`stuff_wide`, `stuff_least`), so the middle zoom is map, not mush.
 - Also: roof neon at a third of its strength and never cyan (cyan = streets in play); headlights fade out; beads on a dark pill; a container sinks in among lifted plates and its digits fly
   as it lands; at the raid's end the site's sign hangs over the units. The order and the candle rest at 88 % light instead of 72 %.
+- Then the first two open points of that review: roofs of five kinds (fans, a water tank, a stair hut with an aerial, skylights, ducts), three kinds of wall (plain, long bands of glass,
+  narrow windows between piers) with cornices and drain pipes, brick, ochre and slate; and air in the close look (`raid_air.gdshader`: haze towards the far side, rain, none with reduced
+  motion or effects) and shop signs that lie on the wet road. The planning map stays clear and dark.

@@ -5,6 +5,7 @@ extends TextureRect
 ## a CAR FIRE lights the walls. It also holds the camera every mark is placed with.
 
 const SPOTS := 12
+const AIR := preload("res://shaders/raid_board/raid_air.gdshader")
 const SHADERS := {
 	"ground": preload("res://shaders/raid_board/raid_ground.gdshader"), "building": preload("res://shaders/raid_board/raid_building.gdshader"),
 	"shadow": preload("res://shaders/raid_board/raid_shadow.gdshader"), "street": preload("res://shaders/raid_board/raid_street.gdshader"),
@@ -35,6 +36,7 @@ var _hush_left := 0.0
 ## How far down in the street the camera is: 0 above the map, 1 all the way; and what things are of their size there.
 var low := 0.0
 var bulk := 1.0
+var _air := ColorRect.new()
 
 
 func _init(p_look: RaidBoardLookData) -> void:
@@ -47,6 +49,16 @@ func _init(p_look: RaidBoardLookData) -> void:
 	_view.own_world_3d = true
 	add_child(_view)
 	texture = _view.get_texture()
+	_air.name = "Air"
+	_air.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_air.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var air := ShaderMaterial.new()
+	air.shader = AIR
+	air.set_shader_parameter(&"haze", look.haze)
+	air.set_shader_parameter(&"rain", look.rain)
+	_air.material = air
+	_air.visible = false
+	add_child(_air)
 	resized.connect(_sharpen)
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
@@ -177,6 +189,10 @@ func _sink(share: float, small: float, stuff: float = 1.0) -> void:
 	camera.yaw_deg = look.yaw_deg + look.low_turn * share
 	camera.pitch_deg = lerpf(look.pitch_deg, look.low_pitch, share)
 	_all(&"low", share)
+	_air.visible = share > 0.01
+	(_air.material as ShaderMaterial).set_shader_parameter(&"rain", Color(look.rain, 0.0) if Settings.reduce_motion or Settings.reduce_effects else look.rain)
+	(_air.material as ShaderMaterial).set_shader_parameter(&"low", share)
+	(_air.material as ShaderMaterial).set_shader_parameter(&"size", size)
 	_all(&"stuff", share * lerpf(look.stuff_least, 1.0, stuff))
 	props.low = share
 	props.bulk = bulk

@@ -49,6 +49,11 @@ const ZONES := 3
 @export var ink_m: float = 2.2
 @export var rim_m: float = 1.8
 @export var roof_box: Vector2 = Vector2(9, 6)
+## Water tanks on roofs: radius, height of the tank, of its legs.
+@export var roof_tank: Vector3 = Vector3(5.5, 11, 6)
+## The air of the close look: haze towards the far side, rain (alpha = how much).
+@export var haze: Color = Color(0.1, 0.17, 0.24, 0.26)
+@export var rain: Color = Color(0.62, 0.74, 0.85, 0.34)
 @export var detail_far: float = 350.0
 @export var shadow: Vector2 = Vector2(0.75, -0.4)
 ## How much of its light the city keeps far from the raid's streets, and over how many metres it falls to that.

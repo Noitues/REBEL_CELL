@@ -68,6 +68,12 @@ void fragment() {
 			col += lamp * (0.035 + 2.2 * col) * exp(-dot(d, d) / 420.0) * (1.0 - dark);
 		}
 	}
+	if (kind == ROAD || kind == WALK) { // some shop's sign lies on the wet street before it
+		float n = floor(UV.x / 118.0), h = rb_hash(vec2(n, COLOR.b * 91.0 + 5.0));
+		vec2 d = vec2((UV.x - (n + 0.5) * 118.0) * 0.55, UV.y - (h > 0.87 ? 1.0 : -1.0) * (road_half + 9.0));
+		vec3 sign_light = h > 0.93 ? vec3(0.75, 0.12, 0.6) : (h > 0.84 ? vec3(0.1, 0.7, 0.55) : vec3(0.35, 0.8, 0.12));
+		col += sign_light * (0.03 + 1.6 * col) * exp(-dot(d, d) / 520.0) * step(0.74, h) * (1.0 - dark) * (0.65 + 0.7 * step(0.5, worn));
+	}
 	if (kind == CORNER) col += lamp * (0.02 + 1.5 * col) * 0.16 * (1.0 - dark);
 	col = mix(rb_linear(far_tone) * (kind == WALK ? 1.5 : 1.0), col, stuff);
 	ALBEDO = col * rb_focus(at.xz) * rb_hush(at.xz) * mix(1.0, 0.35, dark) + rb_fire(at.xz, rc_time(TIME)) * mix(0.7, 0.35 + 3.0 * col.g, stuff);

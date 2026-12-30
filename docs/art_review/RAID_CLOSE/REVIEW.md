@@ -38,7 +38,7 @@ Unit designs and red symbols; container; saloon cars; building kit; foam; fire r
 Done since (not scored again): closer looks that frame the units; loop round the units; units on the roadway, lower houses before it; the map's colours at the middle zoom; weaker roof neon;
 fading headlights; larger beads; the container among lifted plates; the site's sign over the units at the end. `second_pass.jpg`.
 
-Open, in order:
+Open, in order (1 and 2 done the same day: `third_pass.jpg`):
 1. Buildings are one kit: more roof types (water tanks, pipes, signs, no fans on every roof) and facades; no two alike side by side (W, HIGH).
 2. Atmosphere: rain, haze towards the top of the picture, one shop light per view that spills on the street (W).
 3. Smoke in 3-4 tall columns lit from below, drifting one way; foam in three clear tones with tapered ends and dirt at its foot (E H).
