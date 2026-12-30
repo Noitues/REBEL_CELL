@@ -7,6 +7,7 @@ const DIR := "res://tools/raid_board_lab/fixtures/"
 const TICK := 0.02
 
 static var _city: RaidBoardCity
+static var _places: Dictionary = {}  # panel -> [whether it is there, where], on a board that is simply there
 
 var _motion := false
 
@@ -215,3 +216,174 @@ func test_a_card_can_be_taken_while_the_round_ends() -> void:
 	assert_eq(view.marks.hands.held, "FOAM")
 	assert_eq((view.cards["WALL"] as RaidBoardCard)._count, 4, "all of the hand is there")
 	assert_true(view.go.visible)
+
+
+# --- raid_open ------------------------------------------------------------------------------
+
+## The board as raid `raid` is opened: with the camera's way in, or (`city`) going on from the city's; `length`: RaidBoardEvent.Length.
+func _opened(raid: String, length: int, city: bool = false) -> RaidBoardView:
+	var view := RaidBoardView.new()
+	add_child_autofree(view)
+	view.set_process(false)
+	view.marks.set_process(false)
+	view.size = Vector2(1280, 720)
+	var part := RaidBoardOpening.new()
+	view.join(part)
+	view.event.force = length
+	part.from_city = city
+	view.open(RaidBoardModel.read(DIR + "raid_%s.json" % raid, _city, RaidBoardBook.read(DIR + "book.json")), 0, not city)
+	return view
+
+
+func _panels(view: RaidBoardView) -> Dictionary[String, Control]:
+	return {"paper": view._paper, "fuse": view.fuse, "crew": view.crew, "hand": view._hand, "page": view.page_tab, "carried": view._carried, "extra": view._extra, "go": view.go}
+
+
+## Everything that the opening holds back is there, where it stands when no opening plays.
+func _assert_all_there(view: RaidBoardView, why: String) -> void:
+	if _places.is_empty():
+		var plain := _view("hand", 0, RaidBoardRound.new())
+		var stand := _panels(plain)
+		for key: String in stand:
+			_places[key] = [stand[key].visible, stand[key].position, stand[key].rotation]
+	assert_eq(view.marks.missing, [] as Array[StringName], why + ": the map is whole")
+	assert_true(view.marks.sizes.is_empty() and view.marks.crosses.is_empty(), why + ": at their size")
+	assert_eq(view.marks.route.drawn, -1.0, why + ": the line is as any other")
+	assert_true(view.marks._pencil.visible, why + ": the pencil shows")
+	assert_eq(view.fuse._filled, 1.0, why + ": the stack is whole")
+	assert_true(view._paper.paper.stamp_slot.visible, why + ": stamped")
+	assert_eq(view._paper.scale, Vector2.ONE)
+	assert_almost_eq(view._paper.rotation, _places["paper"][2], 0.001)
+	var panels := _panels(view)
+	for key: String in panels:
+		assert_eq(panels[key].visible, _places[key][0], "%s: %s is there or not" % [why, key])
+		assert_almost_eq(panels[key].position, _places[key][1], Vector2.ONE * 0.5, "%s: %s in its place" % [why, key])
+	assert_eq(view.stage.zoom(), 1.0, why + ": the camera is still")
+	assert_almost_eq(view.stage.camera.yaw_deg, view.look.yaw_deg, 0.01)
+
+
+func test_the_board_opens_one_thing_after_another() -> void:
+	var view := _opened("hand", RaidBoardEvent.Length.FIRST)
+	watch_signals(view)
+	assert_eq(view.marks.modulate.a, 1.0, "the raided site is there from the first frame")
+	assert_eq(view.marks.missing.size(), 5, "and nothing else on the map")
+	for c: Control in [view._paper, view.fuse, view.crew, view._hand]:
+		assert_false(c.visible, "nor round it: %s" % c.name)
+	var plan: MeshInstance3D = view.stage._meshes["plan"]
+	assert_false(plan.visible, "no blueprint yet")
+	_run(view, 1.3)
+	assert_eq(view.stage.zoom(), 1.0)
+	assert_true(plan.visible)
+	_run(view, 0.3)
+	assert_true(view._paper.visible, "their order")
+	assert_false(view._paper.paper.stamp_slot.visible, "not stamped yet")
+	_run(view, 0.3)
+	assert_true(view._paper.paper.stamp_slot.visible)
+	assert_eq(float(view.marks.sizes[0]), 0.0, "nobody yet")
+	_run(view, 0.45)
+	assert_true(view.marks.sizes.is_empty(), "they are here")
+	assert_true(view.marks.missing.has(RaidBoardMarks.ROUTES))
+	_run(view, 0.5)
+	assert_between(view.marks.route.drawn, 0.2, 0.8, "their line is being written")
+	assert_false(view.fuse.visible)
+	_run(view, 0.5)
+	assert_gt(float(view.marks.crosses[0]), 1.0, "it is for this site")
+	_run(view, 0.7)
+	assert_true(view.fuse.visible, "what they are after")
+	assert_lt(view.fuse._filled, 1.0)
+	assert_false(view.crew.visible)
+	assert_signal_not_emitted(view, "played_out")
+	_run(view, 1.1)
+	assert_signal_emitted(view, "played_out", "5 seconds in all")
+	_assert_all_there(view, "played out")
+
+
+func test_later_raids_open_in_three_seconds() -> void:
+	var view := _opened("hand", -1)
+	assert_true(view.event.seen.is_empty())
+	_run(view, 1.4)
+	assert_true(view.event.seen.has("OPENING"), "the campaign remembers that it has seen it")
+	view = _opened("hand", RaidBoardEvent.Length.LATER)
+	watch_signals(view)
+	_run(view, 2.8)
+	assert_signal_not_emitted(view, "played_out")
+	_run(view, 0.3)
+	assert_signal_emitted(view, "played_out")
+	_assert_all_there(view, "later")
+
+
+func test_a_press_opens_the_board_at_once_and_does_nothing_else() -> void:
+	for at: float in [0.0, 0.7, 1.7, 2.8, 4.0]:
+		var view := _opened("hand", RaidBoardEvent.Length.FIRST)
+		watch_signals(view)
+		_run(view, at)
+		var press := InputEventMouseButton.new()
+		press.button_index = MOUSE_BUTTON_LEFT
+		press.pressed = true
+		press.position = view.marks.site_pixel(0)
+		view._gui_input(press)
+		_assert_all_there(view, "pressed at %.1f" % at)
+		assert_signal_not_emitted(view, "played")
+		assert_false(view.cues.running())
+		_run(view, 1.0)
+		_assert_all_there(view, "a second after %.1f" % at)
+		assert_false(view._parts.any(func(p: RaidBoardPart) -> bool: return p.pressed()), "the next press is for the board")
+
+
+func test_it_goes_on_from_the_city() -> void:
+	var view := _opened("hand", RaidBoardEvent.Length.FIRST, true)
+	watch_signals(view)
+	assert_true(view._paper.visible and view._paper.paper.stamp_slot.visible, "the order lies there")
+	assert_eq(view.marks.missing, [RaidBoardMarks.RINGS, RaidBoardMarks.PLACES, RaidBoardMarks.PIECES, RaidBoardMarks.POSTS] as Array[StringName], "and the line")
+	assert_eq(float(view.marks.sizes[0]), 0.0, "nobody stands there yet")
+	assert_false(view.fuse.visible or view.crew.visible or view._hand.visible)
+	_run(view, 2.3)
+	assert_signal_emitted(view, "played_out")
+	_assert_all_there(view, "from the city")
+	view.open(view.model, 0)
+	assert_true(view.crew.visible, "only once: the next raid is simply there")
+
+
+func test_the_way_in_starts_where_the_city_looked() -> void:
+	var view := _opened("hand", RaidBoardEvent.Length.FIRST)
+	var from := view.stage.camera.copy()
+	from.ortho *= 2.0
+	from.target += Vector3(40, 0, 10)
+	(view._parts.back() as RaidBoardOpening).from_pose = from
+	view.open(view.model, 0, true)
+	assert_almost_eq(view.stage.camera.ortho, from.ortho, 0.01)
+	assert_almost_eq(view.stage.camera.target, from.target, Vector3.ONE * 0.01)
+	_run(view, 1.4)
+	assert_eq(view.stage.zoom(), 1.0, "and ends over the raid")
+	view.open(view.model, 0, true)
+	assert_eq(view.stage.camera.yaw_deg, view.look.arrive_from.x, "that was for one raid")
+
+
+func test_the_last_raid_marks_all_it_is_after() -> void:
+	var view := _opened("last", RaidBoardEvent.Length.LATER)
+	watch_signals(view)
+	_run(view, 1.3)
+	assert_false(view.go.visible, "START waits")
+	for i in 3:
+		_run(view, 2.1 if i == 0 else 0.4)
+		assert_true(view.marks.crosses.has(i), "site %d is meant" % i)
+		assert_eq(view.marks.crosses.size(), 1, "one after another")
+	_run(view, 2.0)
+	assert_signal_emitted(view, "played_out", "6 seconds")
+	assert_true(view.go.visible)
+
+
+func test_the_raid_goes_on_over_the_opening() -> void:
+	var view := _opened("hand", RaidBoardEvent.Length.FIRST)
+	_run(view, 0.5)
+	view.show_frame(1, true)
+	assert_eq(view.marks.missing, [] as Array[StringName])
+	assert_true(view._paper.visible and view.crew.visible and view.fuse.visible)
+	assert_false(view.cues.running())
+
+
+func test_without_motion_the_board_is_there() -> void:
+	Settings.reduce_motion = true
+	for city: bool in [false, true]:
+		var view := _opened("hand", RaidBoardEvent.Length.FIRST, city)
+		_assert_all_there(view, "no motion")

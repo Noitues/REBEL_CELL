@@ -34,6 +34,7 @@ var _fast := false  # it burns double
 var _alight := 0  # so many more sheets would burn now
 var _lit := false  # it burns, though no sheet is gone yet
 var _flare := INF  # seconds since the match was at it
+var _filled := 1.0  # how much of the stack has been laid, from its left
 var _pages: Array[Vector2] = []  # burning pages: where each left the bar (x), its age (y)
 
 
@@ -62,6 +63,17 @@ func light(flare: bool) -> void:
 	_lit = true
 	_flare = 0.0 if flare and not Settings.reduce_motion else INF
 	queue_redraw()
+
+
+## The stack is laid, `share` (0 to 1) of it from its left; the number stands there once all of it is.
+func fill(share: float) -> void:
+	_filled = share
+	queue_redraw()
+
+
+## Where on it (px, from its corner) the sheet lies that is `share` of the way along.
+func place_of(share: float) -> Vector2:
+	return Vector2(lerpf(NUMBER_ROOM, size.x, share), HEIGHT * 0.5)
 
 
 ## Nothing burns yet.
@@ -108,7 +120,7 @@ func _draw() -> void:
 	var step := bar.size.x / _all
 	for i in _all:
 		var l := bar.position.x + step * i
-		if l + step <= x:
+		if l + step <= x or i >= _all * _filled:
 			continue
 		var from := maxf(l, x)
 		draw_rect(Rect2(from, 0, l + step - from - 1.0, HEIGHT), Palette.PAPER_ALT if i % 2 == 0 else Palette.PAPER)
@@ -119,10 +131,14 @@ func _draw() -> void:
 				draw_line(Vector2(from + 1.5, 5 + q * 5), Vector2(l + step - 2.5, 5 + q * 5), Color(Palette.INK, 0.35), 1.0)
 	for i in _marks.size():
 		var mx := bar.end.x - bar.size.x * float(_marks[i]) / _all
+		if (mx - bar.position.x) / bar.size.x > _filled:
+			continue
 		var saved := _left <= int(_marks[i])
 		draw_line(Vector2(mx, -4), Vector2(mx, HEIGHT + 4), Palette.VINYL_EXTRUDE, 4.0)
 		draw_line(Vector2(mx, -4), Vector2(mx, HEIGHT + 4), Palette.GAIN if saved else Palette.HARM, 2.0)
 		_heart(Vector2(mx, HEIGHT + HEART * 1.4), HEART, Palette.GAIN if saved else Palette.HARM, saved)
+	if _filled < 1.0:
+		return
 	_heart(Vector2(bar.end.x - HEART, HEIGHT + HEART * 1.4), HEART, Palette.GAIN if _left <= 0 else Palette.HARM, _left <= 0)
 	if _shown > 0.0 and (_shown < _all or _lit):
 		var up := maxf(0.0, 1.0 - _flare / FLARE_SECONDS)
