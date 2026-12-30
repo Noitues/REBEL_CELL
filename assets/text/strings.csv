@@ -386,6 +386,7 @@ CAMPAIGN END,CAMPAIGN END
 CAMPAIGN SLOTS,CAMPAIGN SLOTS
 CAMPAIGNS,CAMPAIGNS
 CAN BE YOUR NODE,CAN BE YOUR NODE
+CAN HELP: %s,CAN HELP: %s
 CANCEL,CANCEL
 CANNOT UNDO,CANNOT UNDO
 CAR FIRE,CAR FIRE
@@ -1169,6 +1170,7 @@ Guarded by %s (%d HP): it takes hits aimed at this slice.,Guarded by %s (%d HP):
 HACK,HACK
 HACK: it harms the target or plants a status on it.,HACK: it harms the target or plants a status on it.
 HALCYON RAISES FARES AGAIN,HALCYON RAISES FARES AGAIN
+HAS HELPED,HAS HELPED
 HEALS,HEALS
 HEAT,HEAT
 "HEAT  %s   (operative death, tier %d)","HEAT  %s   (operative death, tier %d)"
@@ -1411,6 +1413,7 @@ INTERNAL MEMO,INTERNAL MEMO
 Implants,Implants
 In force: %s.,In force: %s.
 In hand,In hand
+"In the fights of others, once","In the fights of others, once"
 Infection contained. Please remain calm while we sterilize your network.,Infection contained. Please remain calm while we sterilize your network.
 Installed at the HQ map after this step.,Installed at the HQ map after this step.
 Instant (results at once),Instant (results at once)
