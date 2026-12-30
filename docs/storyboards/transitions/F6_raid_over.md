@@ -18,7 +18,7 @@ Only what changed is played.
 |---|---|---|---|---|---|---|---|
 | 1 | 0.0-1.1 | The tilt back | F2 backwards, to REST | The mark, down its line | Our lights come home from the edges to the site | One mark; Heat line returns 1.0-1.25 | always |
 | 2 | 1.2-1.7 | **Found:** the quarter goes dark from the site outwards. **All burned:** the same, but fire glows on | Still, to the end | The mark | 92 to 25; embers 60 | Cross becomes the struck coin; the loop stays | site lost |
-| 3 | 1.2-1.5 | Who was taken goes out with the lights | Still | At the site already | Photo dark | Crossed photo, then an empty place in the hand | somebody taken |
+| 3 | 1.2-1.5 | Who was taken goes out with the lights | Still | At the site already | Photo dark | Crossed photo; it lies crossed in the hand | somebody taken |
 | 4 | 1.75-2.05 | HQ bars break, 0.1 s each | Still | Up to the pink house | Bars red, then empty | Bars | HQ lost health |
 | 5 | 2.1-2.7 | Padlocks open, people walk into the hand, 0.1 s apart | Still | Left, down to the hand | City back to full light | Photos on one arc, 0.4 s each | somebody was locked |
 | 6 | 2.7-3.0 | Lamps on, the lost site's too | Still | From hand to lamps | Lamps 163 | Coins, names, tiers | always |
@@ -42,12 +42,12 @@ News that waited for the raid (F7) come with beat 6; a level or a new tier plays
 - **DATA. MUST 1:** the hand-over record of `leave_board` (width, middle, angle, mark's px and kind, new owner), plus who is freed, who is taken, HQ before and after.
 - **LIGHT. MUST 2:** a quarter's power goes out as a front from its site (`answer` turns one on the same way: one function).
 - **CAMERA. MUST 3:** F2's path backwards, to the new REST.
-- **UI. MUST 4:** photos from site to hand; padlock opens; empty place.
+- **UI. MUST 4:** photos from site to hand; padlock opens; the crossed photo.
 - **WORLD. MUST 5:** what we built in the raid and keep is not shown in the city view; it goes with the light front.
 
 ## 7. Open rule questions
 1. Can a site that was *found* be tried again at once, as one that burned? The rules say every lost site can, for 12 Heat. *Default: yes, both get a lamp; "contested" is the loop and the embers, nothing else.*
-2. The empty place in the hand: for how long? *Default: until the next run starts.*
+2. The crossed photo in the hand (as the city view has it): for how long? *Default: until the next run starts.*
 3. Are all people freed after every raid? *Default: yes, "here until the raid is over" as the city board has it.*
 
 ## 8. Checks for a stranger

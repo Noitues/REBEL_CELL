@@ -35,7 +35,7 @@ The orchestrator reviews and approves; nothing is built from an unapproved board
 | doors: into and out of the game, the shared pieces | A1, A2, A4, A5, P1 to P4, H7 | helper doors | approved |
 | answer: the city answers | E1, E2, G1, G3 | helper answer | approved |
 | cityraid: city and raid | F1, F2, F6, F7 | helper cityraid | approved |
-| firstnight: the start of a campaign | A3, A6, B4 | helper firstnight | boarding |
+| firstnight: the start of a campaign | A3, A6, B4 | helper firstnight | A3 approved, building; A6 revised (a real flight); B4 shelved (no hub events in the rules) |
 | end: won and lost | H1, H3, H6 | helper end | approved |
 | stickers | G2 | helper answer | approved |
 | world: one city, never left | all edges | helper world | boarding |
@@ -99,7 +99,7 @@ G2 approved: our house on the map IS the wheel of `/root`. A sticker comes befor
 
 ## The designer's four rulings of 2026-12-30, evening. They go before everything above
 1. **The first corp is Solace.** Their HQ is THE GENOME CORE, the double helix (`plates/solace_hq_*.jpg`). Every board, still and film that shows a corp shows Solace.
-2. **A netrun fight is the four-wedge fight** of the browser build: ONE ring of 12 wedges, ours and theirs in turn, four kinds, three needles (rules: `plates/browser_four_wedge_fight.jpg`; LOOK: `plates/fight_v3_*.jpg`, "Deface v3", approved). The two wheels are over; no new work on them. Group "fight" makes its look.
+2. **A netrun fight is the four-wedge fight** of the browser build: ONE ring of 12 wedges, ours and theirs in turn, four kinds, three needles (rules: `plates/browser_four_wedge_fight.jpg`; LOOK: `plates/fight_*.jpg`, confirmed; the Godot screen exists on `port-campaign-b`). The two wheels are over; no new work on them. Group "fight" makes its look.
 3. **The bar for polish is the netrun plates** (`plates/`), for the street, the HQ, the city and the raid alike. A film is judged beside its plate.
 4. **No cut anywhere.** From the title to the raid it is one camera in one real city: it flies out of and into real streets and buildings. Nothing fades, wipes, shuts, collapses or fogs over to load something else.
 

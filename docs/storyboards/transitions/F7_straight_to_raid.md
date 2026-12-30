@@ -28,9 +28,9 @@ Browser: the page "what changed" with the line that the raid comes now. Godot: n
 | Level | a dot on the crew sticker, no moment | G1's moment |
 | Next lamps, a new tier, their HQ opens | no | beat 6, then G3 if there is one |
 | Boss weaker | no | with the lamps |
-| Runner lost | the empty photo, 0.4 s, in place of beat 2 | |
+| Runner lost | the crossed photo, 0.4 s, in place of beat 2 | |
 
-**A lost run** can cross the line too: beat 2 is the empty photo, the site stays dark, the rest is the same.
+**A lost run** can cross the line too: beat 2 is the crossed photo, the site stays dark, the rest is the same.
 
 ## 5. Repeats and skips
 Not a fifth sequence but the usual way into F1: a raid comes only from a run's Heat. F1 without a run before it is seen when a saved game is opened with the raid at hand (then the end picture at once) and after a costly rescue (16 to 32 Heat, bought in the city). So about four times a campaign: first 3.6 s, later 2.2 s. A press: the end picture. Reduce motion: the end picture.
