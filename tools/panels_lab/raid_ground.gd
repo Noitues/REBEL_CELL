@@ -1,11 +1,11 @@
 extends Control
 ## Lab for the panels always within reach: the raid board with its own panels where they stand, and a list of what covers the screen in
 ## every recorded frame. The place for our three tabs has to be free of all of it.
-##   godot --headless --path . res://tools/panels_lab/raid_ground.tscn -- --rects=<file.json>
+##   godot --headless --path . res://tools/panels_lab/raid_ground.tscn -- --rects=<file.json> [--raids=first,dark]
 ##   (windowed) ... -- --out=<dir> --shots=middle:20,hand:7
 
 const DIR := "res://tools/raid_board_lab/fixtures/"
-const RAIDS := ["first", "middle", "last", "hand", "works", "stay", "spoils", "extras"]
+const RAIDS := ["first", "middle", "last", "hand", "works", "stay", "spoils", "extras", "cut", "dark", "found", "turn", "wall", "burned", "drop", "orders"]
 const SETTLE := 24
 ## Every frame of a raid moves the same panels; one in so many is enough.
 const EVERY := 3
@@ -17,6 +17,7 @@ func _ready() -> void:
 	var out := ""
 	var rects := ""
 	var shots := ""
+	var only := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			out = a.trim_prefix("--out=")
@@ -24,17 +25,18 @@ func _ready() -> void:
 			rects = a.trim_prefix("--rects=")
 		elif a.begins_with("--shots="):
 			shots = a.trim_prefix("--shots=")
+		elif a.begins_with("--raids="):
+			only = a.trim_prefix("--raids=")
 	var city := RaidBoardCity.read(DIR + "city.json")
 	var book := RaidBoardBook.read(DIR + "book.json")
 	await get_tree().process_frame
 	if rects != "":
 		var all := {}
-		for raid: String in RAIDS:
+		for raid: String in (only.split(",") if only != "" else PackedStringArray(RAIDS)):
 			var model := RaidBoardModel.read(DIR + "raid_%s.json" % raid, city, book)
 			_open(model, 0)
 			for i in range(0, model.frames.size(), EVERY):
 				_view.show_frame(i, true)
-				_view.report.visible = model.frames[i]["phase"] == "done"
 				for n in 2:
 					await get_tree().process_frame
 				all["%s:%d" % [raid, i]] = _covers()
@@ -60,8 +62,6 @@ func _open(model: RaidBoardModel, at: int) -> void:
 	_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_view.marks.hold_words = true
 	_view.open(model, at)
-	# The report counts as open from the start in this version of the board, and drives its panels off the screen; here they stand.
-	_view.report.visible = false
 
 
 ## What stands on the screen now: name -> [x, y, w, h].
