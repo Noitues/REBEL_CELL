@@ -132,3 +132,17 @@ func test_the_street_chooses_houses_that_hold_every_room_of_the_run() -> void:
 			assert_true(rooms.has(id), id)
 		for k in range(1, plan.columns.size()):
 			assert_gt(float(plan.columns[k]["u"]), float(plan.columns[k - 1]["u"]), "left to right")
+
+
+func test_the_word_target_lies_on_no_room_one_can_choose() -> void:
+	var ink: StreetRouteOverlay = _view.overlay
+	var rooms: Array[Rect2] = []
+	for id: String in ink.state["options"]:
+		rooms.append(_view.rig.room_box_px(id))
+	assert_gt(rooms.size(), 0)
+	var at := rooms[0].get_center()
+	var mark := Rect2(at - Vector2(40, 20), Vector2(80, 40))
+	var by := ink._clear_of_rooms(mark, true)
+	assert_ne(by, Vector2.ZERO, "it lay on a room")
+	assert_eq(by.x, 0.0, "along its edge")
+	assert_false(rooms.any(func(b: Rect2) -> bool: return b.intersects(Rect2(mark.position + by, mark.size))))
