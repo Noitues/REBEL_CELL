@@ -1,4 +1,5 @@
 shader_type sky;
+#include "res://shaders/lib/rc_common.gdshaderinc"
 // The night behind the city: its light on the haze at the horizon, dark above; below the horizon it is the tone the air takes on far off (`WorldLookData.air_color`), so the map ends in haze. It is no thing in the
 // world: however far off the eye stands, nothing of the city can be behind it. `deep`: how much of it there is; with none it is the slant's plain night.
 uniform vec3 plain : source_color = vec3(0.02, 0.024, 0.05);

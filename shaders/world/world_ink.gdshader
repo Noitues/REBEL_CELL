@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, depth_test_disabled, depth_draw_never;
+#include "res://shaders/lib/rc_common.gdshaderinc"
 // ink where one thing ends before another, once the eye is low: drawn over the whole picture from its depth, in the world's own pass.
 uniform sampler2D depth_texture : hint_depth_texture, filter_nearest;
 uniform float low = 0.0;
