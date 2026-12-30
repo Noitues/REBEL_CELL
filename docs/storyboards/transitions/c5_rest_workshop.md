@@ -10,7 +10,7 @@ Nobody shoots at me in here. **Rest** is the one door that does not open: we jus
 - **Carries across:** the kind sticker. It leaves the map and lands as the stamp on the page (today the page already uses the same art).
 
 ## 3. Today
-Film, kind rest: a cut from the street to a terminal on **black**; it slides in over 0.22 s, the sticker REST and the house beside it. The room we chose, violet with its lamp, is gone. No workshop appears in tier 1 maps, so it was not filmed; same page class in the code.
+Film, kind rest: a cut from the street to a terminal on **black**; it slides in over 0.22 s, the sticker REST and the house beside it. The room we chose, violet with its lamp, is gone. Workshop: the same, on black. (Workshops start at tier 2; the tool turned the demo run's rest room into one.)
 
 ## 4. Shots
 | # | Time | What happens | Camera | Eye, led by | Light and value | Marks, UI | Quiet |
@@ -20,7 +20,7 @@ Film, kind rest: a cut from the street to a terminal on **black**; it slides in 
 | 3 | 0.55-0.80 | The terminal comes on over the room; the sticker lands | Still; the room stays behind the page, soft and at 0.35 | Sticker lands at 0.62, then the terminal's first line | Room steps back behind the page | Page lines are readable at 0.8 | Room still |
 
 ## 5. Repeats and skips
-Rest about 9 times a campaign (counted as in C1); no workshop in those tier 1 maps, so it is rarer or later. Same length. A press ends it and does nothing else. PAUSE, HQ or CREW (sticker or key): the edge ends at once, then the panel opens. Reduce motion: the page, sticker in place.
+Rest about 9 times a campaign (counted as in C1); workshops start at tier 2, at most one a run. Same length. A press ends it and does nothing else. PAUSE, HQ or CREW (sticker or key): the edge ends at once, then the panel opens. Reduce motion: the page, sticker in place.
 
 ## 6. Build list
 - **MUST 1.** `RoomDoor` with "no door": the path ends in the room, the street view stays as the page's background, its drawing stopped after the last frame.
