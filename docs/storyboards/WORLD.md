@@ -109,6 +109,16 @@ world.pixel(metres, height)                  # where a point is on the screen, f
 
 `change_scene` stays inside `RunManager` until step 6 as the switch of layers; from step 2 on no player sees it.
 
+**The whole game once round in one World:** `tools/transition_lab/whole_loop.tscn` (by hand, or `--auto` for a film): title, city, street, two rooms, city, raid, city, every page the real one, no loading screen and no cut. What the game itself still does otherwise, joint by joint:
+
+| Joint | In the game today |
+|---|---|
+| Title to city | the title stands in the World; then `RunManager.change_scene` to `hq_scene.gd`, which draws its own city (`CyberdeckBackground`, `WireframeBackground`) and does not use `CityView` |
+| City to street | another scene change, to `netrun_scene.gd`; its street is in the World only when `street_route.tres` has `world.on` (off), else `RouteRig` builds a `CityView3D`; `hq_run_view.gd` builds one too |
+| Street to room to fight | `WorldRouteView` is ready behind the same switch; `combat_backdrop.gd` and `combat_scene.gd` still build their own city |
+| Street to city | scene change back to `hq_scene.gd` |
+| City to raid and back | the raid in the game is not `RaidBoardView` yet; `RaidAtHandCity`, `RaidToPosts` and `RaidOver` run in the labs only |
+
 **Of `Fx.cross`** the carried things stay (photos and coins that fly), and so do the gate for presses and the reduced path. COLLAPSE, HAZE and every other cover go, each with the step that replaces it.
 
 ## 6. Budget
