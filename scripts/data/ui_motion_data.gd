@@ -168,7 +168,7 @@ const REQUIRED_IDS: Array[StringName] = [
 	# ABANDON-QUIT (designer ruling 2026-10-05): the hold on an abandon dialog's verb (AbandonDialog).
 	&"dialog_hold_confirm",
 	# The storyboards' shared edge layer (docs/storyboards/SHARED.md): the cover closing, the cover lifting.
-	&"edge_out", &"edge_in",
+	&"edge_out", &"edge_in", &"edge_quit_out",
 ]
 
 ## ANIM-R5: what switching an entry off (`enabled = false`) does, by kind of entry.

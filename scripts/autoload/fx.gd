@@ -202,6 +202,7 @@ func _ready() -> void:
 	add_child(saved_label)
 	if has_node("/root/SignalBus"):
 		get_node("/root/SignalBus").save_completed.connect(func(_path: String) -> void: show_saved())
+		get_node("/root/SignalBus").save_failed.connect(func(_path: String, _error: int) -> void: show_saved(true))
 	Settings.changed.connect(apply_settings)
 	apply_settings()
 	input_gate = JackInputGate.new()
@@ -277,19 +278,25 @@ func _process(_delta: float) -> void:
 ## laid out (a save runs before its new page is built, so the stamp was placed on the old
 ## page's geometry: over the Daemons button after a new campaign), and placed again every
 ## frame while it shows. Holds and fades per the `saved_stamp` motion entry
-## (Animation pass).
-func show_saved() -> void:
+## (Animation pass). `failed`: it says NOT SAVED, in HARM; a save that works while that stands (the profile's, right after the
+## campaign's) does not wipe it away.
+func show_saved(failed: bool = false) -> void:
+	if not failed and saved_failed and (_saved_waits or saved_showing() or (saved_held and saved_queued)):
+		return
+	saved_failed = failed
 	if saved_held:
 		saved_queued = true  # NA-25b r5: the jack-in transition owns the screen; the stamp waits for the hub to burn open
 		return
-	saved_label.text = SAVED_PROMPT + tr("SAVED")
+	saved_label.text = SAVED_PROMPT + (tr("NOT SAVED") if failed else tr("SAVED"))
 	saved_label.visible_characters = -1
 	saved_label.modulate.a = 0.0
 	_saved_look()
 	if _saved_tween != null and _saved_tween.is_valid():
 		_saved_tween.kill()
 	_saved_live = false
+	_saved_waits = true
 	await get_tree().process_frame
+	_saved_waits = false
 	if saved_held:  # a jack transition began while this waited a frame: it queues like a save that came in during it
 		saved_queued = true
 		return
@@ -326,7 +333,7 @@ func show_saved() -> void:
 ## least HighContrast.outline_px thick (the pink, lifted to 7:1 on black, read 4.3:1 on the city).
 func _saved_look() -> void:
 	var hc := HighContrast.on()
-	saved_label.add_theme_color_override("font_color", HighContrast.TEXT if hc else HudSkin.TERMINAL_TEXT)
+	saved_label.add_theme_color_override("font_color", HighContrast.TEXT if hc else (Palette.HARM if saved_failed else HudSkin.TERMINAL_TEXT))
 
 
 ## The stamp is up and follows the layout (H24 S7), and its fade.
@@ -350,12 +357,15 @@ func hold_saved(on: bool) -> void:
 		_saved_live = false
 	elif was and saved_queued:
 		saved_queued = false
-		show_saved()
+		show_saved(saved_failed)
 
 
 ## True while a jack transition holds the stamp, and whether a save is waiting behind it.
 var saved_held: bool = false
 var saved_queued: bool = false
+## Whether the stamp (up, or waiting) says NOT SAVED, and whether it waits for the page to lay out.
+var saved_failed: bool = false
+var _saved_waits: bool = false
 ## How many times the stamp has been put up (tests).
 var saved_shown: int = 0
 
@@ -1096,6 +1106,34 @@ func cross(plan: EdgePlan, on_switch: Callable) -> void:
 		await _cross_reduced(plan, on_switch)
 
 
+## Lights out (docs/storyboards/transitions/P4_quit.md): everything is saved; the night closes over the picture with SAVED on it, then
+## `on_dark` once, which closes the window. A press closes at once; so do reduce motion or effects and headless. Never over
+## `EdgeLook.quit_most`.
+func lights_out(on_dark: Callable) -> void:
+	if _jacking or not effects_enabled() or not Motion.camera_moves_allowed() or (DisplayServer.get_name() == "headless" and not Motion.force_live):
+		on_dark.call()
+		return
+	hold_saved(true)  # the word stands in the middle, not in the corner
+	for asked in PageTransition.open_modals(self):
+		asked.visible = false  # the question is answered: gone with the press
+	for panels: PanelLayer in get_tree().get_nodes_in_group(PanelLayer.GROUP):
+		if panels.page() != null:
+			panels.page().visible = false  # the dark picture under it stays
+	var plan := EdgePlan.new(&"quit")
+	plan.says = tr("SAVED")
+	plan.says_on_the_way = true
+	_leaving = true
+	cross(plan, on_dark)
+	_leaving = false
+	get_tree().create_timer(EdgeLayer.LOOK.quit_most, true, false, true).timeout.connect(func() -> void:
+		if edge.plan == plan:
+			edge.end())
+
+
+## True while `lights_out` begins: the open panel stays, so the game stands still until the window closes.
+var _leaving := false
+
+
 ## The edge layer: the cover is full (the scene may change) or lifts (the arriving screen has its presses).
 func edge_covered(on: bool) -> void:
 	_cover_opaque = on
@@ -1273,7 +1311,7 @@ func _wait_arrival(tick: Callable = Callable()) -> void:
 ## Jacking on / off (ANIM-R1 M1): the cover takes the mouse and `_input` swallows every
 ## other press while a jack runs, so the page under it (or arriving) takes no input.
 func _set_jacking(on: bool) -> void:
-	if on:
+	if on and not _leaving:
 		get_tree().call_group(PanelLayer.GROUP, &"close_now")
 	_jacking = on
 	# ANIM-R2 R3: the gate sees every press before the scene's own `_input` handlers.

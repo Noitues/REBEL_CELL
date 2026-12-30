@@ -57,7 +57,7 @@ func stay_last() -> void:
 func _input(event: InputEvent) -> void:
 	if blocking and not (event is InputEventMouseMotion):
 		stopped += 1
-		# A panel's key never skips: it opens when the arriving screen can be seen. An edge keeps it itself.
+		# A panel's key never skips a jack: it opens when the arriving screen can be seen. An edge keeps it itself (`keep`): it ends first.
 		if not keep.is_valid() and PanelLayer.remember(event):
 			get_viewport().set_input_as_handled()
 			return

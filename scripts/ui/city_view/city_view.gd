@@ -11,6 +11,8 @@ extends Control
 ## The run starts: from place `site` with person `person` of the model; `photo` and `coin` are where they stand on the screen.
 signal jack_in(site: int, person: int, photo: Rect2, coin: Vector2)
 signal bought(kind: String)
+## A place is chosen (0: none any more).
+signal site_picked(site: int)
 signal pulled_out(person: int)
 ## A photo that is already chosen was clicked again: the crew panel's file.
 signal person_opened(person: int)
@@ -52,18 +54,21 @@ var _tip_at := Vector2.ZERO
 var _dirty := true
 
 
-func _init() -> void:
+## `ground`: the city it is drawn on, when somebody else holds it (the World); else it brings its own.
+func _init(ground: CityViewGround = null) -> void:
 	name = "CityView"
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_NONE
-	stage = CityViewGround.new(look)
+	stage = ground if ground != null else CityViewGround.new(look)
 	marks = CityViewSigns.new(stage, moves)
 	hand = CityHand.new(marks, moves, choice)
 	line = CityHeatLine.new(look)
 	_over.name = "Over"
 	_over.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_over.draw.connect(_draw_tip)
-	for c: Control in [stage, marks, _over, hand, line]:
+	if ground is World:
+		(ground as World).lend(self)
+	for c: Control in ([stage] if ground == null else []) + [marks, _over, hand, line]:
 		add_child(c)
 		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
@@ -209,6 +214,8 @@ func _follow(seconds: float) -> void:
 	var far := choice.site != 0 and not raid.is_empty()
 	_from = _pose if _pose != Vector3.ZERO else _rest
 	_to = _rest if choice.site == 0 or far else stage.leaned(_rest, choice.site)
+	if marks.picked != choice.site:
+		site_picked.emit.call_deferred(choice.site)
 	marks.picked = choice.site
 	stage.stand(_to)
 	marks.settle_gives()
