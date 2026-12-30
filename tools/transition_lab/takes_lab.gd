@@ -46,9 +46,11 @@ func _ready() -> void:
 	world.set_spots([])
 	var r := world.rest(m)
 	rest = WorldPose.new(Vector3(r.x, 0, r.y) * world.look.metre, world.look.yaw_deg, world.look.pitch_deg, r.z * world.look.metre, 0.0)
+	world.show_from(title)
+	for i in 3:  # the city stands before the title is shown
+		await RenderingServer.frame_post_draw
 	_menu()
 	_page()
-	world.show_from(title)
 	var take := "a2"
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--take="):

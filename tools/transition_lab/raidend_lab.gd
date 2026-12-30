@@ -253,7 +253,7 @@ func _play_gain(called: String) -> void:
 ## The whole end of a recorded raid on the real board, from the step before it to its last frame; whoever plays reads for a moment and presses
 ## on. `--press=<seconds>`: a press so long after it is over. Prints when what begins.
 func _play_end(called: String) -> void:
-	var model := _raid(called) if called != "hqfalls" else _hq_falls()
+	var model := _raid(called)
 	var at := _frame_of(model, "stay")
 	at = (at if at >= 0 else _frame_of(model, "done")) - 1
 	_view.open(model, at)
@@ -294,7 +294,7 @@ func _play_end(called: String) -> void:
 		match String(model.frames[shown]["phase"]):
 			"stay":
 				if waited > 0.8:
-					var yes: bool = model.frames[shown + 1]["result"]["stayed"]
+					var yes: bool = model.frames[shown + 1]["result"].get("stayed", false)
 					(_view.choice.stay if yes else _view.choice.leave).pressed.emit()
 			"keep":
 				if waited > 0.7 * (pointed + 1) and pointed + 1 < spoils.plays.size():
@@ -314,20 +314,6 @@ func _play_end(called: String) -> void:
 		_view.leave_board()
 		await _view.left
 	await _wait(0.8)
-
-
-## The last raid as it is recorded, but the HQ has nothing left after it. Only until a raid that ends so is recorded.
-func _hq_falls() -> RaidBoardModel:
-	if FileAccess.file_exists("res://tools/raid_board_lab/fixtures/raid_hqfalls.json"):
-		return _raid("hqfalls")
-	var model := _raid("last")
-	for f: Dictionary in model.frames:
-		var r: Dictionary = f["result"]
-		if not r.is_empty():
-			r["holds"] = false
-			r["share"] = 100
-			r["hq"]["after"] = 0
-	return model
 
 
 ## A place falls and the last raid goes on: from the step before it.

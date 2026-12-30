@@ -113,5 +113,3 @@ One read-only object, made when the raid is over; the city reads nothing else of
 
 **Not there yet:**
 - The stickers' shared behaviour (peel, lift, slam into bits). It plugs in at `RaidBoardChoice.open`, `RaidBoardSpoils.point` and `.keep`, and the pick's `leaves`.
-
-**Staged:** the HQ's fall is `raid_last` with nothing left of the HQ, until `raid_hqfalls.json` is there; the lab (`--raid=hqfalls`) takes that file as soon as it is.

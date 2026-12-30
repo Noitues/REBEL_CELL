@@ -26,7 +26,7 @@ The city is the map: what is ours has its lights on, what is theirs is dark, wha
 | 3 | Heat, next raid | One line at the top; the raid's own red sign on it, only the next one has words |
 | 4 | Free or locked | Photo in the hand, or on the map with a padlock |
 | 5 | Heat of this run | Yellow hatching on that line and "+7" under the number |
-| 6 | What it gives | A sign and a word each, no frames: the place's own help, LEVEL UP; tier 2 and 3 also UPGRADE and BOSS -1 |
+| 6 | What it gives | A sign and a word each, no frames: the place's own help, LEVEL UP; tier 2 and 3 also UPGRADE; tier 3 also the power the boss loses, by its sign |
 | 7 | The raid it draws | Red dashed pencil from their start to our site, which gets its name |
 | 8 | HQ health | Ten bars under the house |
 | 9 | Their HQ, shut ground | Red tower with its name in grey; plain dark |

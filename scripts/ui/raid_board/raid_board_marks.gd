@@ -429,7 +429,9 @@ func since(u: Dictionary) -> float:
 			out = stage.effects.fire_at(at)
 		"FOAM":
 			out = stage.effects.foam_at(at)
-	if out == -INF:
+	if out == -INF:  # its symbol stands beside the road: as it reaches its corner
+		out = float(hits._reached.get(id, INF))
+	if out == INF:
 		return INF
 	return minf(out, (_walked - 1.0) * _walk_seconds) if _walked < 1.0 else out
 
@@ -1599,7 +1601,7 @@ func _units() -> void:
 		var c := int(u["corner"])
 		if not stacks.has(c):
 			stacks[c] = {}
-		var key := "%s/%d/%s/%s" % [u["kind"], int(u["hold"]), int(u["back"]) > 0, u["dark"]]
+		var key := "%s/%d/%s/%s%s" % [u["kind"], int(u["hold"]), int(u["back"]) > 0, u["dark"], _told(u).get("at", "")]
 		if not (stacks[c] as Dictionary).has(key):
 			stacks[c][key] = []
 		(stacks[c][key] as Array).append(u)
@@ -1649,7 +1651,7 @@ func _walker(u: Dictionary) -> void:
 	var share := share_of(int(u["id"]))
 	var big := 1.0 if not _is_new(int(u["id"])) else smoothstep(0.0, COMES_IN, share)
 	if big > 0.0:
-		_unit(u, stage.pixel(along(way, PencilShapes.length_of(way) * share)), 1, big)
+		_unit(u, stage.pixel(_told(u).get("at", along(way, PencilShapes.length_of(way) * share))), 1, big)
 
 
 ## The colour of a unit's symbol: the enemy's red; what is sent back wears your orders, what is in the dark stays red, only dimmer.

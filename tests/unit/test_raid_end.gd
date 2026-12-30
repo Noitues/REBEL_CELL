@@ -392,11 +392,8 @@ func test_a_place_that_falls_is_crossed_out_and_stamped_after_the_question() -> 
 
 
 func test_an_hq_with_nothing_left_goes_dark_and_hands_over() -> void:
-	var view := _board_at("last", 0)
+	var view := _board_at("hqfalls", 0)
 	var i := _over_at(view.model)
-	var result: Dictionary = view.model.frames[i]["result"]
-	result["holds"] = false
-	result["hq"]["after"] = 0
 	view.show_frame(i - 1, true)
 	watch_signals(view)
 	view.show_frame(i)

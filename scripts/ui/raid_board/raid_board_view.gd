@@ -138,7 +138,8 @@ func _init(p_look: RaidBoardLookData = LOOK) -> void:
 	for c: Control in [page, tip]:  # what is told over the board goes on while the board is held
 		c.process_mode = Node.PROCESS_MODE_ALWAYS
 	join(RaidBoardEndings.new())
-	join(RaidBoardHold.new())
+	for part: RaidBoardPart in [RaidBoardHold.new(), RaidBoardRams.new(), RaidBoardGates.new(), RaidBoardRough.new(), RaidBoardBridge.new(), RaidBoardOpening.new(), RaidBoardRound.new()]:
+		join(part)
 	marks.raid_over.connect(func(jump: bool) -> void:
 		_go_to_the_door(jump)
 		var at_once := jump or Settings.reduce_motion
@@ -193,6 +194,10 @@ func open(p_model: RaidBoardModel, at: int = 0, arrive: bool = false, seen: Arra
 
 ## Part `p` belongs to the board from now on: before a raid is opened.
 func join(p: RaidBoardPart) -> void:
+	for old: RaidBoardPart in _parts.filter(func(q: RaidBoardPart) -> bool: return q.get_script() == p.get_script()):  # one of a kind: the new one takes its place
+		_parts.erase(old)
+		remove_child(old)
+		old.queue_free()
 	p.view = self
 	var called := String((p.get_script() as Script).get_global_name())
 	if called != "":
@@ -530,6 +535,8 @@ func _go_look(q: Dictionary) -> void:
 
 ## What a cue shows (city metres).
 func _area_of(q: Dictionary) -> Rect2:
+	if q.get("look", "") == "same":
+		return Rect2(_close.get_center() - _close.size * float(q["share"]) * 0.5, _close.size * float(q["share"]))
 	var pts := _points_of(q.get("look", "event"))
 	return _event_rect if pts.is_empty() else stage.area_round(pts, q["wide"], q["at"])
 
