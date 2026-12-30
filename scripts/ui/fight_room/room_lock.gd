@@ -7,7 +7,6 @@ extends Node3D
 const FACE_Z := 0.075  ## the ring's face and the collar's front stand this far off the door (BU)
 const COLLAR_Z := 0.09
 const LEAF_THICK := 0.05
-const BARS := 2  ## a boss's door is barred twice: a bar falls with each of its phases after the first
 
 ## The ring's picture (square, the ring filling it), or null.
 var face: Texture2D = null:
@@ -26,6 +25,7 @@ var room := ""
 var state: Dictionary = {}
 
 var _rig: RouteRig
+var _view: StreetRouteView
 var _mat: ShaderMaterial
 var _cfg: Dictionary
 var _leaves: Array[Node3D] = []
@@ -39,13 +39,14 @@ var _energy := 1.0
 var _door_was := 0
 
 
-## Hangs a lock on room `id` of `view`; the camera will stand at `stand` ({`margin`, `deep`} of a passage). `barred` = a boss's.
-static func hang(view: StreetRouteView, id: String, stand: Dictionary, barred: bool = false) -> RoomLock:
+## Hangs a lock on room `id` of `view`; `stand` is the passage that will bring the camera (its `ring`, or its `margin` and `deep`). A boss's door has `bars` across it, one for each time it will change.
+static func hang(view: StreetRouteView, id: String, stand: Dictionary, bars: int = 0) -> RoomLock:
 	var lock := RoomLock.new()
 	lock.name = "RoomLock"
 	lock.room = id
 	lock._rig = view.rig
-	lock._build(view, stand, barred)
+	lock._view = view
+	lock._build(view, stand, bars)
 	return lock
 
 
@@ -99,6 +100,10 @@ func put(s: Dictionary) -> void:
 		_leaves[i].position.x = (-1.0 if i == 0 else 1.0) * _way()
 	put_light(s)
 	_rig.set_room_energy(room, _energy * float(s["level"]))
+	_mat.set_shader_parameter(&"door_open", _way() / _wall.x)  # the floor before it takes the store's light
+	var ours := float(s["lime"])
+	if _view.passage_pool_now() > 1.0 - ours:
+		_view.passage_pool(1.0 - ours)  # nothing dark lies before an open store
 	_rig.set_room_walked(room, float(s["lime"]) * float(StreetRouteConfigData.shipped().rooms["walked_k"]))
 
 
@@ -137,7 +142,7 @@ func _screen(local: Vector3) -> Vector2:
 	return _rig.to_screen([w.x, -w.z, w.y])
 
 
-func _build(view: StreetRouteView, stand: Dictionary, barred: bool) -> void:
+func _build(view: StreetRouteView, stand: Dictionary, bars: int) -> void:
 	_cfg = StreetRouteConfigData.shipped().rooms["lock"]
 	var r: Dictionary = view.data.rooms()[room]
 	var f := StreetRoomKit.frame_of(r)
@@ -148,14 +153,17 @@ func _build(view: StreetRouteView, stand: Dictionary, barred: bool) -> void:
 	transform = Transform3D(Basis(Vector3(s.x, 0.0, -s.y), Vector3.UP, Vector3(-t.x, 0.0, t.y)), Vector3(o.x, float(f["z0"]), -o.y))
 	_wall = Vector2(float(f["width"]), float(f["z1"]) - float(f["z0"]))
 	var from: NetrunPose = view.rig.pose
-	var pose := RoomPath.inside(r, from, view.size.x / maxf(view.size.y, 1.0), float(stand["margin"]), float(stand["deep"]))
+	var aspect := view.size.x / maxf(view.size.y, 1.0)
+	var at: Dictionary = StreetRouteConfigData.shipped().passages["common"]
+	var pose := RoomPath.before_ring(r, from, aspect, float(at["ring"]["wall"]), float(at["ring"]["mid_y"])) if stand.has("ring") \
+		else RoomPath.inside(r, from, aspect, float(stand.get("margin", at["margin"])), float(stand.get("deep", at["deep"])))
 	# Square to the wall a px at `ref_h` is this much of it: the ring has one size on the screen in every room.
 	var a := view.rig.to_screen([o.x, o.y, f["z0"]], pose)
 	var b := view.rig.to_screen([o.x, o.y, f["z1"]], pose)
 	_px = _wall.y / absf(a.y - b.y) * view.size.y / float(_cfg["ref_h"])
 	var near := 1.0 - FACE_Z / pose.dist  # it stands nearer than the wall
 	_r = float(_cfg["ring_px"]) * _px * near
-	_mid = Vector3(0.0, _wall.y * 0.5 + float(_cfg["up_px"]) * _px * near, 0.0)
+	_mid = Vector3(0.0, _wall.y * 0.5, 0.0)  # where the camera looks: near or far, it stands in the middle of the ring
 	_mat = (view.rig.room_mesh(room) as MeshInstance3D).material_override as ShaderMaterial
 	view.rig.set_room_bare(room, true)
 	_mat.set_shader_parameter(&"locked", true)
@@ -174,8 +182,8 @@ func _build(view: StreetRouteView, stand: Dictionary, barred: bool) -> void:
 	_store()
 	_dress(float(f["depth"]))
 	_lamp()
-	if barred:
-		_bar_door(near)
+	if bars > 0:
+		_bar_door(near, bars)
 	state = LockTake.rest(_cfg["take"])
 	put_light(state)
 
@@ -201,22 +209,12 @@ func _leaf(side: float, wall: Color, near: float) -> void:
 		StreetRoomKit.Surface.WALL, LockKit.LEAF, Vector2(x0 + _wall.x * 0.5, 0.0), _wall)
 	var steel := _rgb(_cfg["steel"])
 	kit.box(Vector3(side * 0.012, h * 0.5, z - LEAF_THICK * 0.5), Vector3(0.024, h, LEAF_THICK), steel * 0.8)
-	# The lock: a shadow on the door, a dark plate, the collar with its bolts, two lugs that hold it to the leaf.
+	# The lock: a dark plate for the ring to lie on, and its frame.
 	var ink := Palette.INK.srgb_to_linear()
 	var collar := float(_cfg["collar_px"]) * _px * near
-	for y: float in [-1.0, 1.0]:
-		var lug := _mid + Vector3(side, y, 0.0) * collar * 0.74
-		kit.box(lug + Vector3(0.0, 0.0, 0.03), Vector3(0.24, 0.24, 0.06), steel * 0.7)
-		kit.box(lug + Vector3(side * 0.05, y * 0.05, 0.07), Vector3(0.05, 0.05, 0.03), steel * 1.5)
-	kit.half_ring(_mid + Vector3(0.0, -0.06, 0.0), side, 0.0, collar * 1.03, 0.012, ink, false)
 	kit.half_ring(_mid, side, 0.0, _r * 1.01, FACE_Z - 0.02, ink, false)
-	kit.half_ring(_mid, side, _r * 1.0, collar, COLLAR_Z, steel, true)
-	kit.half_ring(_mid, side, _r * 1.0, _r + (collar - _r) * 0.16, COLLAR_Z + 0.004, ink, false)
-	kit.half_ring(_mid, side, collar - (collar - _r) * 0.10, collar, COLLAR_Z + 0.004, ink, false)
-	for i in 12:
-		var a := PI * 0.5 - side * PI * (float(i) + 0.5) / 12.0
-		var at := _mid + Vector3(cos(a), sin(a), 0.0) * (_r + collar) * 0.5 + Vector3(0.0, 0.0, COLLAR_Z + 0.012)
-		kit.box(at, Vector3(0.040, 0.040, 0.024), steel * 1.25)
+	if bool(_cfg["frame"]):
+		_frame(kit, side, collar)
 	_mesh(kit, leaf)
 	var m := MeshInstance3D.new()
 	m.mesh = _half_face(side)
@@ -229,6 +227,23 @@ func _leaf(side: float, wall: Color, near: float) -> void:
 	m.visible = false
 	leaf.add_child(m)
 	_faces.append(m)
+
+
+## The ring's frame: thin steel with small bolts and four lugs. `rooms.lock.frame` false leaves it to a fight screen that brings its own.
+func _frame(kit: LockKit, side: float, collar: float) -> void:
+	var ink := Palette.INK.srgb_to_linear()
+	var steel := _rgb(_cfg["steel"])
+	for y: float in [-1.0, 1.0]:
+		var lug := _mid + Vector3(side, y, 0.0) * collar * 0.73
+		kit.box(lug + Vector3(0.0, 0.0, 0.03), Vector3(0.18, 0.18, 0.06), steel * 0.7)
+		kit.box(lug + Vector3(side * 0.045, y * 0.045, 0.07), Vector3(0.04, 0.04, 0.03), steel * 1.5)
+	kit.half_ring(_mid + Vector3(0.0, -0.05, 0.0), side, _r, collar * 1.03, 0.012, ink, false)
+	kit.half_ring(_mid, side, _r, collar, COLLAR_Z, steel, true)
+	kit.half_ring(_mid, side, collar - (collar - _r) * 0.18, collar, COLLAR_Z + 0.004, ink, false)
+	for i in 12:
+		var a := PI * 0.5 - side * PI * (float(i) + 0.5) / 12.0
+		var at := _mid + Vector3(cos(a), sin(a), 0.0) * (_r + collar) * 0.5 + Vector3(0.0, 0.0, COLLAR_Z + 0.012)
+		kit.box(at, Vector3(0.024, 0.024, 0.02), steel * 1.4)
 
 
 ## Half of the ring's square picture.
@@ -315,12 +330,12 @@ func _lamp() -> void:
 
 
 ## A boss's door: bars across it, above and below the ring's middle.
-func _bar_door(near: float) -> void:
+func _bar_door(near: float, bars: int) -> void:
 	var steel := _rgb(_cfg["steel"])
 	var collar := float(_cfg["collar_px"]) * _px * near
-	for i in BARS:
+	for i in bars:
 		var kit := LockKit.new()
-		var y := _mid.y + (0.86 if i == 0 else -0.86) * collar
+		var y := _mid.y + (1.0 if i % 2 == 0 else -1.0) * (0.86 - 0.3 * floorf(i / 2.0)) * collar
 		kit.box(Vector3(0.0, y, 0.15), Vector3(_wall.x * 0.96, 0.15, 0.10), steel * 0.95)
 		for x in range(-4, 5):
 			kit.box(Vector3(float(x) * _wall.x * 0.115, y, 0.21), Vector3(0.05, 0.05, 0.02), steel * 1.5)

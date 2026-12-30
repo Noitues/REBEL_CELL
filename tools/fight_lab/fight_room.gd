@@ -25,7 +25,7 @@ var _photo := 0.0
 var _room := ""
 var _stills := ""
 var _red := 0.0
-var _held := 0.0
+var _glass_from := 0.6
 
 
 func _play() -> void:
@@ -38,8 +38,8 @@ func _play() -> void:
 		return
 	_hide_the_rest()
 	var elite := fight == "elite" or fight == "boss"
-	var plan := "in_lock_elite" if elite else "in_lock"
-	_lock = RoomLock.hang(_view, _room, StreetRouteConfigData.shipped().passages[plan], fight == "boss")
+	var plan := "in_elite" if elite else "in_fight"
+	_lock = RoomLock.hang(_view, _room, StreetRouteConfigData.shipped().passages[plan], PHASE_AT.size() if fight == "boss" else 0)
 	_mount_stand_in()
 	var last := _turns(String(FIGHTS[fight]))
 	var from := int(_args.get("from", str(maxi(1, last - 1))))
@@ -132,6 +132,7 @@ func _in(plan: String) -> void:
 		_glass.grown = foe
 		_glass.level = lerpf(0.55, 1.0, level))
 	p.start(_view, _room, plan)
+	_glass_from = float(StreetRouteConfigData.shipped().passages[plan]["page"]) + 0.05
 	var needles := float(StreetRouteConfigData.shipped().passages[plan]["hand"])
 	_screen.visible = true
 	_screen.shown = 0.0
@@ -148,7 +149,7 @@ func _in(plan: String) -> void:
 			await _still("s1_in_%03d" % int(at * 100.0))
 		p._process(5.0)
 	_lock.on_glass = true
-	_level(float(StreetRouteConfigData.shipped().rooms["lock"]["take"]["rest_level"]))
+	_lock.hold_light()
 	_glass.grown = 1.0
 	_glass.level = 1.0
 	_screen.needles = 1.0
@@ -160,21 +161,8 @@ func _in(plan: String) -> void:
 
 ## The ring goes from the door to the glass when the camera stands; needles bite just before the hand comes.
 func _settle_in(t: float, needles: float) -> void:
-	_lock.on_glass = t >= 0.6
-	# The street's light falls to the fight's in two steps as the camera comes to stand.
-	if t >= 0.5:
-		if _held == 0.0:
-			_held = 1.0
-			_lock.hold_light()
-		var rest := float(StreetRouteConfigData.shipped().rooms["lock"]["take"]["rest_level"])
-		_level(lerpf(1.0, rest, 0.5) if t < needles - 0.12 else rest)
+	_lock.on_glass = t >= _glass_from
 	_screen.needles = clampf((t - needles + 0.15) / 0.15, 0.0, 1.0)
-
-
-func _level(k: float) -> void:
-	var s := LockTake.rest(StreetRouteConfigData.shipped().rooms["lock"]["take"])
-	s["level"] = k
-	_lock.put(s)
 
 
 func _turn(take: FightTake, n: int) -> void:
@@ -201,7 +189,7 @@ func _boss_phase(next: FightTake) -> void:
 	var step := func(t: float) -> void:
 		var s := LockTake.phase(cfg, t, red, _red)
 		_lock.put(s)
-		_lock.set_bars(RoomLock.BARS - was, float(s["bar"]))
+		_lock.set_bars(PHASE_AT.size() - was, float(s["bar"]))
 	if _stills == "":
 		await _run(LockTake.phase_seconds(cfg), step)
 	else:

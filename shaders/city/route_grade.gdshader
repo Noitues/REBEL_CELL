@@ -13,7 +13,7 @@ uniform float branch_boost = 1.35;
 uniform vec2 mask_texel = vec2(0.004, 0.007);
 uniform float blur = 1.0;
 
-// The view's own tint (`modulate`: a room's light falls, an elite's dark): writing COLOR would lose it.
+// The page's own light on this picture (its modulate): the grade writes COLOR anew, so it has to be carried over.
 varying vec4 tint;
 
 void vertex() {

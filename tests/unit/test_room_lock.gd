@@ -68,7 +68,7 @@ func test_the_lock_hangs_where_the_ring_is_drawn_and_leaves_the_room_as_it_was()
 	var v: StreetRouteView = scene.street_view
 	assert_not_null(v, "seed 1 has a street")
 	var cfg: Dictionary = StreetRouteConfigData.shipped().rooms["lock"]
-	var plan: Dictionary = StreetRouteConfigData.shipped().passages["in_lock"]
+	var plan: Dictionary = StreetRouteConfigData.shipped().passages["in_fight"]
 	for id: String in v.data.rooms():
 		if String(v.data.rooms()[id]["kind"]) not in ["router", "server_rack"]:
 			continue
@@ -82,7 +82,7 @@ func test_the_lock_hangs_where_the_ring_is_drawn_and_leaves_the_room_as_it_was()
 		var k := v.size.y / float(cfg["ref_h"])
 		assert_almost_eq(float(at["radius"]), float(cfg["ring_px"]) * k, 1.0, "one ring size in every room (%s)" % id)
 		assert_almost_eq((at["center"] as Vector2).x, v.size.x * 0.5, 1.0, id)
-		assert_almost_eq((at["center"] as Vector2).y, v.size.y * 0.5 - float(cfg["up_px"]) * k, 1.0, id)
+		assert_almost_eq((at["center"] as Vector2).y, 312.0 * k, 1.0, id)
 		for n: int in [1, 3, 5]:
 			for box in lock.loot_px(n):
 				assert_true(Rect2(Vector2.ZERO, v.size).encloses(box), "%d things to take are in the picture" % n)

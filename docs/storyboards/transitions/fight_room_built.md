@@ -6,38 +6,53 @@ The wedges' art is not touched: today a PLACEHOLDER ring stands where the real f
 `tools/fight_lab/fight_room.tscn -- --fight=router|elite|server_rack|lost|boss --from=<turn> [--out=<dir> [--only=<name>]]`
 Real street, real ways in and out, recorded fights. `--out` writes stills of every moment.
 
+## With group "rooms"
+They paint a door that opens on a painted store, for today's fights in the running game (`win_room`). Where a `RoomLock` hangs it stands in for that; without one theirs plays. When the real screen joins, one of the two should go. Proposal: theirs, as only real leaves can carry the ring's halves.
+
 ## The one interface (`RoomLock`, `scripts/ui/fight_room/`)
 | The fight screen needs | Call |
 |---|---|
-| Hang the lock | `RoomLock.hang(street_view, room_id, passages["in_lock"], is_boss)`, before the way in starts |
+| Hang the lock | `RoomLock.hang(street_view, room_id, passages["in_fight"], bars)`, `bars` = how often a boss changes, else 0, before the way in starts |
 | Where to draw the ring | `ring_px()` gives `center`, `radius`: (640, 312) and 250 at 1280x720, in every room |
 | Show the ring on the door | `face` = a square texture of the ring; `on_glass` = true while the screen draws it itself |
 | Light, won, lost, boss phase | `put(LockTake.rest / won / lost / phase(...))` once a frame with the seconds since it began |
 | The halves that part | `LockGlass` draws them from `face`: give it the ring's last picture |
 | Things to take | `loot_px(n)`: rectangles as large as a hand card; from 4 things on two rows |
-| A boss's bars | `set_bars(left, share)` |
+| A boss's bars | `set_bars(left, share)`: whoever knows the boss says when one falls |
 | Leave | `take_down()` when the street view goes or is used for the next room |
 
-`RoomLock` knows no rule: it is told the phase, the end and the ring's picture. Numbers: `rooms.lock` in `content/config/street_route.tres`. Ways in: `passages.in_lock`, `in_lock_elite`.
+`RoomLock` knows no rule: it is told the phase, the end and the ring's picture. Numbers: `rooms.lock` in `content/config/street_route.tres`. Ways in, camera, room light and the soft dark behind the ring are group "rooms"' (`passages.in_fight`, `in_elite`, `common.ring`).
 
 ## What is seen
 | Moment | Seen |
 |---|---|
-| Rest | Solace's print and cyan band on dirty steel, a lamp over the ring, cabinets along the side walls. Light at 0.55 of the arriving light |
+| Rest | Solace's print and cyan band on dirty steel, a lamp over the ring, cabinets along the side walls. Light 0.42 of the full one |
 | Elite, boss | red dark, the ring alone at 1.25, it settles |
 | Won, 1.10 s | papers off, room ours in two steps, 0.25 s nothing, the ring breaks, the store with three stands |
 | Out | the door stands open and lit as long as the street shows it |
 | Lost, 0.50 s | what was ours goes out from the top, the room to 0.16; the runner's photo, red cross, out of the hub |
 | Boss's phase, 0.55 s | the room drops to 0.2, one of two bars falls off the door, the light comes back redder |
 
+## One staging for five bosses
+Same door, ring, camera and light for all. A bar on the door stands for "it will change once more" and falls when it does; nothing in it is AUTOCLAVE's. Read from the rules' one-line texts, seen for AUTOCLAVE only:
+| Boss | What the lock needs that the recording does not show |
+|---|---|
+| THE BLOOM | One health for the whole mass, and it ends at 0 while the ring may still show theirs: the ring must turn all ours first, in one sweep, then break. When it changes, so how many bars, is not in the text |
+| TRIAGE | Patients on their way to a wedge need a place outside the ring: the side walls, x 230-360 and 920-1050. TURN AWAY hits the corp's HQ: something of theirs outside the ring has to take it |
+| INFORMED CONSENT | Phase 3 takes our weakest wedges at once, one for each offer we took: the bar falls first, then they turn, one after the other |
+| HELIX | Pairs straight across: a line through the hub, on the ring (the screen's). When it changes is not in the text |
+| All five | five powers, the lost ones as black bars on the memo (the screen's) |
+
+A recording of each would settle the bars and the ends.
+
 ## Changed in files of group "rooms"
-- `route_grade.gdshader`: it overwrote the view's tint, so `still_level` and the elite's dark had never reached the screen. **Every room is darker behind its page now, as `passages` always said.**
+- `route_grade.gdshader` lost the view's tint: "rooms" and we mended it at the same time, the same way.
 - `route_room.gdshader`: `locked` door, lamp, seam, print, band. Without a lock the picture is as before.
 - `RouteRig.set_room_bare`, `StreetRoomKit.build_mesh(..., bare)`: a room without its props, which stood before the door.
 
 ## Not done
 - Not joined to the game: the old fight still runs there. It joins with the real screen.
-- Phase 3 of the boss is in no recording: only phase 2 has been seen. Barriers and SEALED belong to the screen.
+- AUTOCLAVE's phase 3 is in no recording: only its phase 2 has been seen. Barriers and SEALED belong to the screen.
 - A boss stands in an elite's room: its own hall is not made.
 - D3 from the photo on, sound, the forecast legend that folds away (the screen's).
 - Speed on a real machine: only a software renderer here.

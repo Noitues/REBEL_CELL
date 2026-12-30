@@ -184,6 +184,7 @@ func test_the_camera_path_is_pure_and_ends_square_to_the_wall() -> void:
 func _assert_room_behind() -> void:
 	var v: StreetRouteView = _scene.street_alive()
 	assert_true(_scene.room_behind(), "the room is the page's place")
+	assert_true(_scene.node_backdrop == null or not _scene.node_backdrop.visible, "no second picture of a room over it")
 	assert_true(v.is_visible_in_tree())
 	assert_false(v.rig.view.covered)
 	assert_false(_scene.site_backdrop.visible)
@@ -207,6 +208,9 @@ func test_the_fight_stands_in_the_room_we_walked_into() -> void:
 	assert_false(fight.arena_backdrop.is_visible_in_tree(), "no other place behind the fight")
 	assert_false(_scene._panel_glass.visible, "and no pane before the room")
 	assert_eq(_scene.street_alive().passage_pool_now(), 1.0, "dark behind the ring")
+	var wall: Rect2 = _scene.street_alive().passage_wall()
+	assert_almost_eq(wall.size.x, 825.0, 1.0, "the wall is as wide in every room (agreed with group fight)")
+	assert_almost_eq(wall.get_center(), Vector2(640, 312), Vector2(1, 1), "and the ring's middle is its middle")
 
 
 func test_a_skipped_way_in_ends_as_a_played_one() -> void:
@@ -356,3 +360,45 @@ func test_a_street_nobody_sees_is_drawn_small() -> void:
 	assert_lt(v.rig.render_px().x, whole.x, "headless plays no way in: the street sleeps")
 	v.set_asleep(false)
 	assert_eq(v.rig.render_px(), whole, "awake it is whole")
+
+
+func test_a_won_fight_opens_the_door_and_it_stays_open() -> void:
+	Motion.force_live = true
+	_enter(RC.InfilNodeType.ROUTER)
+	_play(3.0)
+	var v: StreetRouteView = _scene.street_alive()
+	var room := String(RunManager.netrun.run.current_node_id)
+	assert_eq(v.rig.room_door_of(room), 0.0, "shut while it is fought for")
+	v.win_room()
+	assert_eq(v.rig.room_door_of(room), 0.0, "it opens, it is not swapped")
+	v._win_tween.custom_step(Motion.seconds(&"room_won") * 0.75)
+	assert_between(v.rig.room_door_of(room), 0.05, 0.95, "on its way")
+	v._win_tween.custom_step(1.0)
+	assert_almost_eq(v.rig.room_door_of(room), 1.0, 0.001)
+	assert_eq(v.passage_pool_now(), 0.0, "nothing dark over the store")
+	v.passage_begin(room, false)
+	assert_almost_eq(v.rig.room_door_of(room), 1.0, 0.001, "open while the camera leaves")
+	var at := v.run_state().duplicate()
+	v.set_run_state(room, (at["visited"] as Array) + [room], [], false)
+	v.passage_end()
+	assert_almost_eq(v.rig.room_door_of(room), 1.0, 0.001, "and in the street")
+
+
+func test_only_a_fight_room_has_a_door_that_opens() -> void:
+	_enter(RC.InfilNodeType.REST)
+	var v: StreetRouteView = _scene.street_alive()
+	var room := String(RunManager.netrun.run.current_node_id)
+	v.rig.set_room_door(room, 1.0)
+	assert_eq(v.rig.room_door_of(room), 0.0)
+
+
+func test_nothing_of_a_house_stands_inside_the_room_we_fly_to() -> void:
+	Motion.force_live = true
+	_enter(RC.InfilNodeType.CACHE)
+	var v: StreetRouteView = _scene.street_alive()
+	var parts := v.rig._house_part_mats()
+	assert_gt(parts.size(), 0, "the houses' strips are found")
+	var z: Vector2 = parts[0].get_shader_parameter(&"clear_z")
+	assert_gt(z.y, z.x, "the room is kept clear")
+	v.wake_on_street()
+	assert_eq(parts[0].get_shader_parameter(&"clear_z"), Vector2(), "the street is whole again")
