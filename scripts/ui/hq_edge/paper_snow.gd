@@ -1,6 +1,6 @@
 class_name PaperSnow
 extends Control
-## Their papers over our city (H6, won): they leave every storey of the tower, drift out over the roofs and past us. A function of the
+## Their papers over our city (H6, won): they leave every storey of the Core, drift out over the roofs and past us. A function of the
 ## second it is shown at; the order is drawn from a seed. View only.
 
 const SEED := 6106
@@ -19,24 +19,24 @@ var _t := 0.0
 var _look: HqEdgeLookData
 
 
-## `count` sheets from tower `hq`, seen by `cam`, which must stand where it will stand.
-func setup(hq: TheirHq, cam: CityIsoCamera, metre: float, look: HqEdgeLookData) -> void:
+## The look's number of sheets from the Core of `world`, whose camera must stand where it will stand.
+func setup(world: World, look: HqEdgeLookData) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_cam = cam
-	_metre = metre
+	_cam = world.camera
+	_metre = world.look.metre
 	_look = look
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED
 	var eye := HqPose.far().eye
-	var ahead := (HqPose.far().target - eye).normalized()
+	var ahead := HqPose.far().way
 	var side := ahead.cross(Vector3.UP).normalized()
 	var high := side.cross(ahead)
 	for i in look.sheets:
-		var from := Vector3(rng.randf_range(-90, 90), rng.randf_range(100, 830), 110)
+		var from := Vector3(GenomeCore.SITE.x, rng.randf_range(0.12, 0.95) * world.core.top(), GenomeCore.SITE.y) + side * rng.randf_range(-0.45, 0.45) * world.core.look.wide
 		var deep := NEAR * pow(FAR / NEAR, pow(rng.randf(), 0.62))
 		var to := eye + (ahead + side * rng.randf_range(-0.72, 0.72) - high * rng.randf_range(0.44, 0.7)) * deep
-		_sheets.append({"from": hq.world(from), "to": hq.world(to), "lift": rng.randf_range(-0.03, 0.17), "at": rng.randf() * look.snow_tail if i % 7 == 0 else pow(rng.randf(), 1.7) * look.snow_leaves,
+		_sheets.append({"from": from * _metre, "to": to * _metre, "lift": rng.randf_range(-0.03, 0.17), "at": rng.randf() * look.snow_tail if i % 7 == 0 else pow(rng.randf(), 1.7) * look.snow_leaves,
 			"long": look.snow_falls * rng.randf_range(1.0, 1.9), "turn": rng.randf() * TAU, "spin": rng.randf_range(-5.0, 5.0), "tumble": rng.randf_range(3.0, 8.0),
 			"sway": rng.randf_range(0.01, 0.06), "deep": deep})
 	_sheets.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["deep"] > b["deep"])
@@ -55,7 +55,7 @@ func seek(t: float) -> void:
 
 func _draw() -> void:
 	var share := size / _cam.viewport
-	var tall := _cam.viewport.y * share.y * 0.5 / tan(deg_to_rad(HqPose.far().lens) * 0.5)
+	var tall := _cam.viewport.x * share.x * 0.5 / tan(deg_to_rad(HqPose.far().lens) * 0.5)
 	var eye := _cam.eye()
 	for s in _sheets:
 		var k := (_t - float(s["at"])) / float(s["long"])

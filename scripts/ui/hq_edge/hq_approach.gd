@@ -1,19 +1,19 @@
 class_name HqApproach
 extends HqEdge
-## H1, the city to their HQ: at the tower along the avenue, up its wall board by board (what is out is our work, what burns is the fight to
-## come), and to the gate. The second time short: straight to the gate, where everybody who fell here hangs as an empty frame.
+## H1, the city to their HQ: down into the street that runs at THE GENOME CORE, up its five lengths (what is dark is our work, what burns is the fight
+## to come), and to the gate. The second time short: straight to the gate, where everybody who fell here hangs as an empty frame.
 
 const LINE := "jack --to %s_HQ" # TR
 const FALLEN_GAP := 14.0
 
 ## Somebody was here before.
 var again := false
-var _slant: HqPose
-var _path: CameraPath
+var _in: CameraPath  # from where the city view stands, in the World's own way
+var _path: CameraPath  # from there on
 var _line := Label.new()
 var _rider: CrewPrint
-var _halts: Array[Vector2] = []  # per board: when the look rests on it, until when
-var _photos: Array[CrewPrint] = []  # per board
+var _halts: Array[Vector2] = []  # per power: when the look rests on it, until when
+var _photos: Array[CrewPrint] = []  # per power
 var _frames: Array[CrewPrint] = []
 var _slap_at := 0.0
 var _end := 0.0
@@ -22,9 +22,9 @@ var _end := 0.0
 ## Where the city view's camera stands is where it starts.
 func _build() -> void:
 	again = not facts.fallen.is_empty()
-	_slant = HqPose.of_slant(stage.camera, stage.look.metre)
-	hq.set_light(GenomeCoreMesher.TOP * 2.0, -1.0)
-	hq.set_gate(1.0)
+	world.core.set_ours(0.0)
+	world.core.set_gate(1.0)
+	world.set_street_power(World.POWER_ALL)
 	_plan()
 	_line.text = tr(LINE) % facts.corp_name.to_upper()
 	_line.add_theme_font_override(&"font", Palette.mono())
@@ -55,35 +55,47 @@ func length() -> float:
 
 func _plan() -> void:
 	_halts.clear()
-	_path = CameraPath.new(_slant)
+	var beat := LOOK.again_in if again else LOOK.way_in
+	var first := HqPose.gate() if again else HqPose.street()
+	var over := lerpf(beat.x, beat.y, LOOK.way_over)
+	_in = CameraPath.new(world.shown()).rest(beat.x).to(HqPose.over().world_pose(world.look.metre), over - beat.x, &"fall")
+	_path = CameraPath.new(HqPose.over()).to(first, beat.y - over, &"land")
 	if again:
-		_path.rest(LOOK.again_in.x).to(HqPose.gate(), LOOK.again_in.y - LOOK.again_in.x)
 		_slap_at = LOOK.again_slap
 		_end = LOOK.again_end
 		return
-	_path.rest(LOOK.way_in.x).to(HqPose.face(), LOOK.way_in.y - LOOK.way_in.x).rest(LOOK.up_at - LOOK.way_in.y)
+	_path.rest(LOOK.up_at - LOOK.way_in.y)
 	var t := LOOK.up_at
 	for i in facts.powers.size():
 		var move := LOOK.up_step if i > 0 else LOOK.up_first
 		var halt := LOOK.halt_out if facts.powers[i].get("out", false) else LOOK.halt_red
-		_path.to(HqPose.board(i), move).rest(halt)
+		_path.to(HqPose.length(world.core, i), move).rest(halt)
 		_halts.append(Vector2(t + move, t + move + halt))
 		t += move + halt
 	_path.to(HqPose.face(), LOOK.up_back).rest(LOOK.count_seconds).to(HqPose.gate(), LOOK.gate_seconds)
-	_slap_at = _path.seconds() + 0.1
+	_slap_at = _in.seconds() + _path.seconds()
 	_end = _slap_at + LOOK.slap_seconds + LOOK.end_hold
 
 
+func waits_at() -> float:
+	return length() if world.has_street(CityViewModel.THEIRS) else _in.seconds() * LOOK.waits
+
+
 func _show(t: float) -> void:
-	stage.stand_before_hq(_path.at(t))
+	if t < _in.seconds():
+		world.show_from(_in.at(t))
+	else:
+		world.show_from((_path.at(t - _in.seconds()) as HqPose).world_pose(world.look.metre))
 	_line.visible = not again and t < LOOK.line_goes.y
 	_line.visible_ratio = part(t, LOOK.line_types)
 	_line.modulate.a = 1.0 - part(t, LOOK.line_goes)
 	var levels: Array[float] = []
+	var alarm: Array[float] = []
 	pencil.begin()
 	for i in facts.powers.size():
 		var out: bool = facts.powers[i].get("out", false)
 		levels.append(0.0 if out else 1.0)
+		alarm.append(0.0)
 		if again:
 			if out:
 				_strike(i, 1.0 if facts.powers[i].get("seen", true) else part(t, Vector2(LOOK.fallen_at - LOOK.strike_seconds * 1.5, LOOK.fallen_at)))
@@ -95,8 +107,11 @@ func _show(t: float) -> void:
 		elif t >= at.x - 0.05:
 			var k := 1.0 - part(t, Vector2(at.x - 0.05, at.x - 0.05 + LOOK.flare_seconds))
 			levels[i] = lerpf(1.0, LOOK.flare, k) * (0.25 if k > 0.55 and k < 0.72 else 1.0)  # it stutters as we look at it
+			alarm[i] = 1.0
+			_named(i, t, at)
 	pencil.end()
-	hq.set_levels(levels)
+	world.core.set_levels(levels)
+	world.core.set_alarm(alarm)
 	for i in _frames.size():
 		var k := part(t, Vector2(LOOK.fallen_at + LOOK.fallen_step * i, LOOK.fallen_at + LOOK.fallen_step * i + LOOK.slap_seconds))
 		_frames[i].slap(_wall(i), k, LOOK.drop_from)
@@ -108,9 +123,21 @@ func _show(t: float) -> void:
 	_knocks = [Vector2(_slap_at + LOOK.slap_seconds, LOOK.knock_px)]
 
 
-## Who put board `i` out and where, beside it while we look at it.
+## What power `i`, which still burns, is called, beside it while we look at it.
+func _named(i: int, t: float, at: Vector2) -> void:
+	var on := part(t, Vector2(at.x - 0.05, at.x + 0.05))
+	var off := part(t, Vector2(at.y + 0.02, at.y + LOOK.up_step * 0.8))
+	if off >= 1.0:
+		return
+	var c := _length(i)
+	var w := pencil.word("name%d" % i, String(facts.powers[i].get("name", "")), Vector2(maxf(c[1].x, c[2].x) + 90.0, (c[1].y + c[2].y) * 0.5), UiTheme.HEADING, GreasePencilMark.Ink.THREAT, 1.0, on, 0.0, 0.04)
+	if w != null:
+		w.modulate.a = 1.0 - off
+
+
+## Who put power `i` out and where, beside it while we look at it.
 func _beside(i: int, t: float, at: Vector2) -> void:
-	var c := _board(i)
+	var c := _length(i)
 	var on := part(t, Vector2(at.x, at.x + 0.12))
 	var off := part(t, Vector2(at.y + 0.02, at.y + LOOK.up_step * 0.7))
 	var photo := _photos[i]
@@ -129,7 +156,7 @@ func _beside(i: int, t: float, at: Vector2) -> void:
 
 ## Where photo `i` hangs beside the gate: the fallen to its left in a row, the one who goes in now (-1) to its right.
 func _wall(i: int) -> Vector2:
-	var gate := _px(Vector3(0, 24, GenomeCoreMesher.FOOT))
+	var gate := _px(world.core.look.plinth.y * 0.6)
 	var wide := LOOK.photo.x + FALLEN_GAP
 	if i < 0:
 		return gate + Vector2(wide * 1.15, 30)

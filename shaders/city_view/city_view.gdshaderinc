@@ -10,11 +10,7 @@ uniform float front_wide = 26.0; // how deep its bright edge is
 uniform float all_dark = 0.0;
 uniform float metre = 0.1;
 
-// A light that spreads from one place (their tower, H3): x, z, how far their light is out, how far ours has come (world units). 0, 0: none.
-uniform vec4 end_front = vec4(0.0);
-uniform float end_keep = 1.0; // our own ground stays lit while theirs goes out
-
-vec4 cv_own(vec2 p) {
+vec4 cv_state(vec2 p) {
 	vec2 uv = (p - map_from) / map_wide;
 	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return vec4(0.0, 0.0, 1.0, 0.0);
 	int id = int(texture(district_map, uv).r * 255.0 + 0.5);
@@ -29,19 +25,6 @@ vec4 cv_own(vec2 p) {
 	}
 	return s;
 }
-
-// Ground in state `s` at `p`, once the light that spreads has come so far.
-vec4 cv_front(vec4 s, vec2 p) {
-	if (end_front.z <= 0.0 && end_front.w <= 0.0) return s;
-	if (s.z > 0.5) return s; // the sea is nobody's
-	float torn = 1.0 + 0.16 * (rb_noise(p * 0.05) - 0.5) + 0.1 * (rb_noise(p * 0.21) - 0.5);
-	float d = distance(p, end_front.xy) * torn;
-	if (d < end_front.w) return vec4(1.0, 0.0, 0.0, 0.0);
-	if (d < end_front.z) return vec4(end_keep * s.x, 0.0, 1.0 - end_keep * s.x, 0.0);
-	return s;
-}
-
-vec4 cv_state(vec2 p) { return cv_front(cv_own(p), p); }
 
 // The light on a place that can be taken: three hard rings with a torn edge, 0 to 1.
 float cv_spot(vec2 p) {

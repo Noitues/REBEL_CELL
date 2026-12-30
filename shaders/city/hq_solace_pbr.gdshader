@@ -5,7 +5,6 @@ render_mode cull_disabled;
 // LOOK Solace THE BLOOM (A Necrosis): the skin on the helix strands and the window light dying below the front (bl_mode 0 = the shader as before).
 #define BL_TUBE
 #include "res://shaders/city/bloom_necrosis.gdshaderinc"
-#include "res://shaders/city/hq_solace_core.gdshaderinc"
 uniform int bl_mode = 0;   // 1 the strand skin, 2 window light (BloomLook.apply by the material's name)
 // LOOK Solace HQ: the AAA-2 "Realistic night" PBR of the v5 plates (art-owned). One shader for every opaque role of the compound
 // (hq_sx_*): vertex colour = base colour; alpha = emission gain on the lit roles. The strand skin is a lime glossy body with a
@@ -76,6 +75,4 @@ void fragment() {
 	} else if (bl_mode == 2) {
 		EMISSION = bl_dim_tube(bl_w, EMISSION);
 	}
-	EMISSION = core_light(bl_w, EMISSION, ALBEDO * 0.8 + 0.02);
-	ALBEDO *= core_body(bl_w);
 }

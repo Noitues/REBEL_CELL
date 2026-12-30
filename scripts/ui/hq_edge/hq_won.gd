@@ -1,7 +1,7 @@
 class_name HqWon
 extends HqEdge
-## H3, the boss is beaten: their lock breaks in two and slides away, behind it the top of their tower; it goes out from there down and we go down
-## with the dark, a second of nothing in the street, then our light climbs it, runs through the whole city, and everybody who was ever with us hangs under it. Ends on one verb and stays there.
+## H3, the boss is beaten: their lock breaks in two and slides away, behind it the head of THE GENOME CORE; it goes out from there down and we go down
+## with the dark, a second of nothing in the street, then our light climbs it length by length, its bridges last, runs through the whole city, and everybody who was ever with us hangs under it. Ends on one verb and stays there.
 
 ## The verb under the last picture was pressed: on to their file on us.
 signal file_asked
@@ -12,7 +12,6 @@ const VERB := "THEIR FILE" # TR
 ## The winner's photo in the row against the others.
 const WINNER := 1.33
 const ROW_MOST := 10
-const WALL_AT := Vector3(-66, 40, 0)
 
 ## The last picture of the fight: the door with the ring on it, what hangs before it (papers, cards), and where the ring's hub is (px); without
 ## one the fight's part is left out.
@@ -28,6 +27,8 @@ var _taken: VinylSticker
 var _word_up: VinylSticker
 var _row: Array[CrewPrint] = []
 var _path: CameraPath
+var _core_from_face := 1.0  # how high the Core stands on the screen from the street, and where
+var _foot_from_face := Vector2.ZERO
 
 
 ## The fight as it was, for the first beats; before `setup`.
@@ -38,8 +39,12 @@ func from_fight(door: Texture2D, before_it: Texture2D, our_hub: Rect2) -> void:
 
 
 func _build() -> void:
-	hq.set_gate(1.0)
+	world.finish_street()
+	world.core.set_gate(1.0)
 	_path = CameraPath.new(HqPose.crown()).rest(LOOK.way_down.x).to(HqPose.face(), LOOK.way_down.y - LOOK.way_down.x).rest(LOOK.way_out.x - LOOK.way_down.y).to(HqPose.far(), LOOK.way_out.y - LOOK.way_out.x)
+	world.show_from(HqPose.face().world_pose(world.look.metre))
+	_core_from_face = _core_px()
+	_foot_from_face = _px(LOOK.hero_up)
 	if fight != null:
 		var half := Vector2(fight.get_width() * 0.5, fight.get_height())
 		for i in 2:
@@ -70,7 +75,7 @@ func length() -> float:
 
 
 func _show(t: float) -> void:
-	stage.stand_before_hq(_path.at(t))
+	world.show_from((_path.at(t) as HqPose).world_pose(world.look.metre))
 	_light(t)
 	_fight(t)
 	_hero_at(t)
@@ -84,30 +89,33 @@ func _show(t: float) -> void:
 	button.position = LOOK.verb_at - button.size * 0.5
 
 
-## Theirs from the top down, board by board, each as its own beat; then ours from the gate up, down the street, and over the city.
+## Theirs from the top down, each length that still burns as its own beat, then the gate and the street; then ours from the gate up, down the street, and
+## over the city.
 func _light(t: float) -> void:
-	var top := GenomeCoreMesher.TOP
-	var out := floori((t - LOOK.boards_out) / LOOK.board_step) + 1
-	var theirs := top * 2.0
-	if out > 0:
-		theirs = GenomeCoreMesher.board(maxi(GenomeCoreMesher.POWERS - out, 0)).y - GenomeCoreMesher.BOARD.y
-	if t >= LOOK.gate_out:
-		theirs = -1.0
-	var ours := -1.0
-	if t >= LOOK.ours_gate.x:
-		ours = lerpf(1.0, 60.0, part(t, LOOK.ours_gate))
-	if t >= LOOK.ours_climb.x:
-		ours = maxf(ours, lerpf(60.0, top + 60.0, part(t, LOOK.ours_climb)))
-	hq.set_light(theirs, ours, t >= LOOK.roof_at)
+	var levels: Array[float] = []
+	var beat := LOOK.lengths_out
+	var on := facts.burning()
+	levels.resize(on.size())
+	for i in range(on.size() - 1, -1, -1):
+		levels[i] = 0.0
+		if on[i]:
+			levels[i] = 1.0 - part(t, Vector2(beat, beat + LOOK.length_step))
+			beat += LOOK.length_step
+	world.core.set_levels(levels)
+	world.core.set_ours(part(t, Vector2(LOOK.ours_gate.x, LOOK.ours_climb.y)), part(t, LOOK.bridges))
+	world.core.set_gate(1.0 if t < LOOK.gate_out or t >= LOOK.ours_gate.x else 0.0)
 	var street := part(t, LOOK.street_ours)
-	var dark := LOOK.all_out if t >= LOOK.gate_out else 0.0
+	var power := World.POWER_ALL
+	if t >= LOOK.gate_out and street < 1.0:
+		power = LOOK.street_far * (1.0 - part(t, Vector2(LOOK.gate_out, LOOK.gate_out + LOOK.dark_seconds)) if t < LOOK.ours_gate.x else street)
+	world.set_street_power(power)
 	var reach := LOOK.street_far * street
 	if t >= LOOK.front.x:
 		var k := part(t, LOOK.front)
-		reach = LOOK.city_far * 2.0 if k >= 1.0 else lerpf(LOOK.street_far, LOOK.city_far, k * k * (1.6 - 0.6 * k))
-	stage.set_end_front(dark, reach)
+		reach = lerpf(LOOK.street_far, LOOK.city_far, k * k * (1.6 - 0.6 * k))
+	world.set_wide_front(facts.theirs(), GenomeCore.SITE, reach)
 	# the second of nothing is the darkest picture of the campaign
-	stage.modulate = Palette.NO_TINT.darkened(LOOK.nothing_dark * part(t, Vector2(LOOK.gate_out, LOOK.gate_out + 0.1)) * (1.0 - part(t, LOOK.ours_gate)))
+	world.modulate = Palette.NO_TINT.darkened(LOOK.nothing_dark * part(t, Vector2(LOOK.gate_out, LOOK.gate_out + 0.1)) * (1.0 - part(t, LOOK.ours_gate)))
 
 
 func _fight(t: float) -> void:
@@ -146,26 +154,21 @@ func _hero_at(t: float) -> void:
 		return
 	if t < last - 0.2:
 		var s := part(t, LOOK.hero_slap)
-		# it hangs on their wall: it goes with the tower as we draw back
-		var wall := _px(WALL_AT + Vector3(0, 0, GenomeCoreMesher.FOOT))
-		var start := HqPose.face()
-		var share := clampf(start.reach() / (_path.at(t) as HqPose).reach() * tan(deg_to_rad(start.lens * 0.5)) / tan(deg_to_rad((_path.at(t) as HqPose).lens * 0.5)), 0.0, 1.0)
+		# it hangs in their street: it goes with the Core as we draw back
+		var now := _px(LOOK.hero_up)
+		var share := clampf(_core_px() / _core_from_face, 0.0, 1.0)
 		var at := LOOK.hero_at.lerp(LOOK.hero_wall, minf(s * 1.6, 1.0))
 		if t >= LOOK.way_out.x:
-			at = wall + (LOOK.hero_wall - _px_from(start, WALL_AT + Vector3(0, 0, GenomeCoreMesher.FOOT))) * share
+			at = now + (LOOK.hero_wall - _foot_from_face) * share
 		_hero.slap(at, s, LOOK.drop_from, share)
 		_hero.visible = share > 0.12
 		return
 	_hero.slap(home, part(t, Vector2(last - 0.2, last)), LOOK.drop_from)
 
 
-## Where tower point `p` is on the screen when the camera stands at `pose`; the camera stays where it is now.
-func _px_from(pose: HqPose, p: Vector3) -> Vector2:
-	var now: HqPose = _path.at(_t)
-	stage.stand_before_hq(pose)
-	var out := _px(p)
-	stage.stand_before_hq(now)
-	return out
+## How high the Core is on the screen (px).
+func _core_px() -> float:
+	return _px(world.core.top()).distance_to(_px(0.0))
 
 
 func _row_at(t: float) -> void:

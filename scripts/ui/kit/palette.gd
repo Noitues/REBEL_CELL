@@ -738,17 +738,3 @@ const TIDE_INFECT_EDGE := Color(1.0, 0.24, 0.66, 0.8)
 const TIDE_INFECT_CRACK := Color(1.0, 0.7, 0.88, 1.0)
 const TIDE_FRONT_FILL := Color(1.0, 0.24, 0.66, 0.14)
 const TIDE_TAKEN_FILL := Color(0.24, 0.42, 1.0, 0.28)
-## Their HQ and its avenue (genome_core_mesher.gd, their_avenue_mesher.gd): what the lamps and signs of the walls burn in, before the shader.
-const HQ_TUBE_PINK := Color(1.0, 0.08, 0.42)
-const HQ_TUBE_CYAN := Color(0.05, 0.7, 1.0)
-const HQ_TUBE_ORANGE := Color(1.0, 0.45, 0.05)
-const HQ_TUBE_GREEN := Color(0.1, 0.9, 0.5)
-const HQ_TUBE_LIME := Color(0.75, 1.0, 0.05)
-const HQ_COLD := Color(0.7, 0.88, 1.0)
-const HQ_FLOOD := Color(0.8, 0.93, 1.0)
-const HQ_WARN := Color(1.0, 0.05, 0.05)
-const HQ_TAIL_LAMP := Color(1.0, 0.1, 0.06)
-const HQ_GATE_SIGN := Color(0.3, 1.0, 0.06)
-## A power's name on its board: put out, and in our light from the lowest board up (`hq_tube` in their_boards.gdshaderinc).
-const HQ_BOARD_OUT := Color(0.05, 0.05, 0.07)
-const HQ_OURS: Array[Color] = [Color(1.0, 0.5, 0.06), Color(0.08, 0.72, 1.0), Color(1.0, 0.1, 0.45), Color(0.62, 1.0, 0.06), Color(1.0, 0.3, 0.06)]

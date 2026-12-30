@@ -2,20 +2,19 @@ class_name HqFacts
 extends RefCounted
 ## What the sequences round their HQ are told of the campaign; the view reads it and never writes it.
 ##   boss     what the boss is called; five are possible, the campaign says which
-##   powers   the boss's five, from the lowest board up: {name, out, by (name), class_id, id, place, seen (its strike was shown before)};
+##   powers   the boss's five, from the lowest length of the Core up: {name, out, by (name), class_id, id, place, seen (its strike was shown before)};
 ##            `by` and `class_id` are empty when nobody knows who won the site
 ##   crew     everybody who was ever in it, in the order they came: {name, class_id, id, lost}
 ##   fallen   who fell at their HQ in earlier tries, in that order: the same keys
+##   ours     the districts that are ours, by id
 ##   who      the one who goes in, or who has beaten the boss: the same keys
 
 var corp_name := ""
-var corp_color := Palette.NO_TINT
 var boss := ""
-## The corporation's crest on the tower, 0 to 4.
-var crest := 0
 var powers: Array[Dictionary] = []
 var crew: Array[Dictionary] = []
 var fallen: Array[Dictionary] = []
+var ours: Array[int] = []
 var who: Dictionary = {}
 
 
@@ -27,11 +26,12 @@ func burning() -> Array[bool]:
 	return out
 
 
-## What the powers are called, for the boards.
-func names() -> Array[String]:
-	var out: Array[String] = []
-	for p in powers:
-		out.append(String(p.get("name", "")))
+## The districts that are not ours.
+func theirs() -> Array[int]:
+	var out: Array[int] = []
+	for id in range(1, CityViewGround.MOST):
+		if not id in ours:
+			out.append(id)
 	return out
 
 

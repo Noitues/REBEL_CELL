@@ -1,9 +1,8 @@
 extends Control
 ## Plays the edges of group "end" from their start state.
-##   bash tools/cloud/render.sh out.avi 12 res://tools/transition_lab/end_lab.tscn -- --edge=way
+##   bash tools/cloud/render.sh out.avi 12 res://tools/transition_lab/end_lab.tscn -- --edge=H3
 ## H1_first (two boards out), H1_none, H1_again (two fell here); H3 (two lost), H3_last (the winner is the last alive).
 ## H6_won, H6_lost, H6_stop.
-## way: only the building, the avenue and the poses, in both lights (the ground everything else stands on).
 
 const LATE: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 13]
 const TWO_OUT := [true, true, false, false, true]
@@ -15,49 +14,35 @@ const BOSSES := {"autoclave": "AUTOCLAVE", "bloom": "THE BLOOM", "triage": "TRIA
 const FIGHT := "res://docs/storyboards/plates/fight_boss_midturn.jpg"
 const HUNG: Array[Rect2i] = [Rect2i(20, 10, 270, 440), Rect2i(20, 570, 225, 100), Rect2i(365, 585, 595, 110), Rect2i(1025, 30, 150, 130), Rect2i(936, 170, 344, 425), Rect2i(970, 585, 260, 110)]
 
-var stage: EndStage
+var world := World.of_session()
 var campaign := CityLabCampaign.new()
-var _rest := Vector3.ZERO
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var edge := "way"
+	var edge := "H1_first"
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--edge="):
 			edge = a.trim_prefix("--edge=")
-	stage = EndStage.new(load("res://content/config/city_view_look.tres"))
-	add_child(stage)
-	stage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	await get_tree().process_frame
-	stage.open_end(campaign)
-	stage.sharpen()
+	world.lend(self)
 	campaign.ours.assign(LATE)
-	stage.set_places(campaign.model())
+	world.open(CityLabCampaign.CITY, CityLabCampaign.MAP, campaign.from, campaign.to, size)
+	world.set_places(campaign.model())
+	world.keep_home(world.at(CityViewModel.HOME))
+	world.finish_home()
 	var ground := {}
 	for id in range(1, 25):
 		ground[id] = Vector4(1, 0, 0, 0) if id in LATE else Vector4(0, 0, 0, 0)
-	stage.set_ground(ground)
-	stage.set_spots([])
-	stage.set_fires([])
-	stage.hq.set_gate(1.0)
-	stage.hq.set_powers(TWO_OUT)
-	_rest = stage.rest(campaign.model())
-	stage.stand(_rest)
+	world.set_ground(ground)
+	world.set_spots([])
+	world.set_fires([])
+	world.core.set_powers(TWO_OUT)
+	world.prepare_street(CityViewModel.THEIRS, HqEdge.ART)
+	world.finish_street()
+	world.stand(world.rest(campaign.model()))
 	await call("_" + edge.to_lower())
 	get_tree().quit()
-
-
-func _way() -> void:
-	await _wait(0.5)
-	var start := HqPose.of_slant(stage.camera, stage.look.metre)
-	var board := HqPose.board(0)
-	await _run(CameraPath.new(start).to(HqPose.face(), 2.4, &"travel").rest(0.5).to(board, 0.4).to(HqPose.board(4), 1.6).to(HqPose.face(), 0.7).rest(0.4)
-		.to(HqPose.gate(), 0.8, &"answer").rest(0.6))
-	stage.hq.set_powers([])
-	stage.hq.set_light(-1, 2000, true)
-	stage.set_end_front(99999, 99999)
-	await _run(CameraPath.new(HqPose.gate()).rest(0.7).to(HqPose.face(), 0.8).rest(0.8).to(HqPose.far(), 2.0).rest(1.2))
 
 
 func _h1_first() -> void:
@@ -99,7 +84,7 @@ func _h6_won() -> void:
 	var f := _facts([2, 3], [0, 3])
 	var before := HqWon.new()
 	add_child(before)
-	before.setup(stage, stage.hq, f)
+	before.setup(world, f)
 	before.seek(before.length())
 	await _wait(0.3)
 	await _file(HqCaseFile.End.WON, f, before)
@@ -167,7 +152,7 @@ func _file(end: HqCaseFile.End, f: HqFacts, before: Control = null) -> void:
 func _facts(out: Array, lost: Array = []) -> HqFacts:
 	var f := HqFacts.new()
 	f.corp_name = "Solace"
-	f.corp_color = Color(0.59, 1.0, 0.27)
+	f.ours.assign(LATE)
 	var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(WORLD))
 	f.boss = BOSSES[world["boss"]]
 	var takes: Array = world["districts"].filter(func(d: Dictionary) -> bool: return d["takes"] != "")
@@ -186,15 +171,11 @@ func _one(i: int, lost: bool) -> Dictionary:
 
 func _play(e: HqEdge, f: HqFacts) -> void:
 	add_child(e)
-	e.setup(stage, stage.hq, f)
+	e.setup(world, f)
 	await _wait(0.4)
 	e.play()
 	await e.rested
 	await _wait(1.2)
-
-
-func _run(path: CameraPath) -> void:
-	await CameraRun.start(self, path, stage.stand_before_hq).ended
 
 
 func _wait(seconds: float) -> void:

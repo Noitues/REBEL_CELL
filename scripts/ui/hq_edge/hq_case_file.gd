@@ -1,7 +1,7 @@
 class_name HqCaseFile
 extends HqEdge
 ## H6, the case file over the city seen from afar. Lost: their folder comes down on our dark city, is opened and stamped (`AuditDossier`,
-## today's file). Stopped: the same, from below, for we lay it there ourselves. Won: nobody files anything any more, their tower
+## today's file). Stopped: the same, from below, for we lay it there ourselves. Won: nobody files anything any more, the Core
 ## empties its papers over our lights, the report about us lands loose and torn, and we close the case. The same facts in all three.
 
 signal main_menu_pressed
@@ -34,8 +34,8 @@ func with_file(p_end: End, p_facts: DossierFacts, prints: Array[Dictionary]) -> 
 
 
 func _build() -> void:
-	stage.stand_before_hq(HqPose.far())
-	hq.set_gate(1.0)
+	world.show_from(HqPose.far().world_pose(world.look.metre))
+	world.core.set_gate(1.0)
 	_buttons = [file.main_menu_button, file.new_campaign_button]
 	if end == End.WON:
 		_loosen()
@@ -44,11 +44,12 @@ func _build() -> void:
 
 
 func _loosen() -> void:
-	hq.set_light(-1.0, GenomeCoreMesher.TOP * 2.0, true)
-	stage.set_end_front(LOOK.all_out, LOOK.city_far * 2.0)
+	world.core.set_powers([])
+	world.core.set_ours(1.0, 1.0)
+	world.set_wide_front(facts.theirs(), GenomeCore.SITE, LOOK.city_far)
 	snow = PaperSnow.new()
 	add_child(snow)
-	snow.setup(hq, stage.camera, stage.look.metre, LOOK)
+	snow.setup(world, LOOK)
 	(file.report.find_child("Signature", true, false) as Label).text = ""
 	_beside = [LooseSheet.new(file.annex, LOOK.crew_at, LOOK.crew_wide, 1.5, false), LooseSheet.new(file.personnel, LOOK.crew_at, LOOK.crew_wide, -2.0, false)]
 	for s in _beside:
@@ -89,8 +90,8 @@ func _open_story() -> void:
 
 
 func _folder() -> void:
-	hq.set_light(GenomeCoreMesher.TOP * 2.0, -1.0)
-	stage.set_end_front(LOOK.all_out, 0.0, false)
+	world.core.set_ours(0.0)
+	world.set_wide_front(facts.ours, GenomeCore.SITE, 0.0)  # nothing is ours any more
 	_dust = Control.new()
 	_dust.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_dust.draw.connect(_draw_dust)
@@ -115,7 +116,7 @@ func _show(t: float) -> void:
 	if end == End.WON:
 		snow.seek(t + _late)
 		_report.land(part(t, LOOK.sheet_lands), 1.0, Vector2(-180, -520))
-		stage.modulate = Palette.NO_TINT.darkened(LOOK.under_sheets * part(t, LOOK.sheet_lands))
+		world.modulate = Palette.NO_TINT.darkened(LOOK.under_sheets * part(t, LOOK.sheet_lands))
 		_slap(_closed, part(t, LOOK.sticker_slap))
 		for i in _beside.size():
 			_beside[i].land(part(t, LOOK.rest_lands - Vector2.ONE * 0.08 * i), 0.0, Vector2(-160, 60))
