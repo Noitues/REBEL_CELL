@@ -10682,3 +10682,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - **The doors of fight rooms open when the fight is won** (orchestrator, this replaces "they stay shut" of group "rooms").
 - **No schema change:** `StreetRouteConfigData.rooms` has the key `lock`, it is not required.
 - **Mended:** the street's grade shader lost the view's tint, so a room's light never fell behind its page and an elite's dark was never dark.
+
+## 2026-12-30 - The lab's fight is drawn after its plates; the hall and a boss's bars are lighter (storyboard group "fight")
+- `tools/fight_lab`: ring, papers and cards after `plates/fight_*.jpg` behind the same interface, until the real pieces come from `port-campaign-b` (table in `fight_room_built.md`). Lab only, no rule in it.
+- `street_route.tres`, `rooms.lock`: `hall_rest` 0.5 -> 0.65; new `bar_rim` 3.4, the store's light on the edges of a boss's bars (orchestrator). No schema change.

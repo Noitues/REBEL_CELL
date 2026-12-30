@@ -207,6 +207,7 @@ func _build(view: StreetRouteView, stand: Dictionary, bars: int) -> void:
 	_mat.set_shader_parameter(&"print_mid", _mid.y)
 	_mat.set_shader_parameter(&"livery", _rgb(_cfg["livery"]))
 	_mat.set_shader_parameter(&"livery_k", float(_cfg["livery_k"]))
+	_mat.set_shader_parameter(&"bar_rim", float(_cfg["bar_rim"]))
 	_energy = float(_mat.get_shader_parameter(&"energy"))
 	if _hall != null:
 		_hall.add_child(self)
@@ -370,7 +371,7 @@ func _bar_door(near: float, bars: int) -> void:
 	for i in bars:
 		var kit := LockKit.new()
 		var y := _mid.y + (1.0 if i % 2 == 0 else -1.0) * (0.86 - 0.3 * floorf(i / 2.0)) * collar
-		kit.box(Vector3(0.0, y, 0.15), Vector3(_wall.x * 0.96, 0.15, 0.10), steel * 0.95)
+		kit.box(Vector3(0.0, y, 0.15), Vector3(_wall.x * 0.96, 0.15, 0.10), steel * 0.95, LockKit.STEEL, LockKit.BAR)
 		for x in range(-4, 5):
 			kit.box(Vector3(float(x) * _wall.x * 0.115, y, 0.21), Vector3(0.05, 0.05, 0.02), steel * 1.5)
 		for x: float in [-0.44, 0.44]:
