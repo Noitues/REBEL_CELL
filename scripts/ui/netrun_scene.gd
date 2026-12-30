@@ -5686,7 +5686,7 @@ func _make_run_end(edge: StringName, sheet: Control = null) -> void:
 	add_child(run_end)
 	if sheet != null:
 		run_end.add_child(sheet)
-	var on: StreetRouteView = street_view if street_view != null and is_instance_valid(street_view) else null
+	var on: EndPlace = EndStreet.new(street_view) if street_view != null and is_instance_valid(street_view) else null
 	run_end.setup(edge, on, {"class_id": op.class_id, "id": op.id, "name": op.name},
 		{"from": maxi(0, c.heat - s.run.heat_gained), "to": c.heat, "max": cfg.heat_max, "marks": marks},
 		tr(RunManager.corporation.display_name) if RunManager.corporation != null else "", sheet)
