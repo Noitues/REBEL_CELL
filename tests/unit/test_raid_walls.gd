@@ -10,3 +10,274 @@ func test_its_lists_are_whole_and_on_the_board() -> void:
 	assert_eq(RaidBoardCues.faults(SHOTS.lists), [] as Array[String])
 	for key: StringName in SHOTS.lists:
 		assert_eq(RaidBoardView.LOOK.list(key), SHOTS.lists[key], "%s stands in no other file" % key)
+
+
+const DIR := "res://tools/raid_board_lab/fixtures/"
+
+static var _city: RaidBoardCity
+
+
+func before_all() -> void:
+	_city = RaidBoardCity.read(DIR + "city.json")
+
+
+func after_all() -> void:
+	_city = null
+
+
+func after_each() -> void:
+	Settings.reduce_motion = false
+
+
+## The board with this package's parts, at frame `at` of recorded raid `raid`.
+func _view(raid: String, at: int, last_first: bool = false) -> RaidBoardView:
+	var view := RaidBoardView.new()
+	add_child_autofree(view)
+	view.size = Vector2(1280, 720)
+	var parts: Array[RaidBoardPart] = [RaidBoardRams.new(), RaidBoardGates.new(), RaidBoardRough.new(), RaidBoardBridge.new()]
+	if last_first:
+		parts.reverse()
+	for part in parts:
+		view.join(part)
+	view.open(RaidBoardModel.read(DIR + "raid_%s.json" % raid, _city, RaidBoardBook.read(DIR + "book.json")), at)
+	return view
+
+
+func _part(view: RaidBoardView, of: Script) -> RaidBoardPart:
+	return view._parts.filter(func(p: RaidBoardPart) -> bool: return is_same(p.get_script(), of))[0]
+
+
+## Everything of this package that stands or lies on the board just now.
+func _state(view: RaidBoardView) -> Dictionary:
+	var walls := view.stage.props.walls.standing.keys()
+	walls.sort()
+	var gates := {}
+	for g: Dictionary in view.marks.frame()["gates"]:
+		for e: float in g["streets"]:
+			gates[int(e)] = view.stage.works.gate(int(e)).duplicate()
+	var bridges := {}
+	for e: int in (_part(view, RaidBoardBridge) as RaidBoardBridge)._spans:
+		if float((_part(view, RaidBoardBridge) as RaidBoardBridge)._spans[e]["up"]) > 0.0:
+			bridges[e] = (_part(view, RaidBoardBridge) as RaidBoardBridge)._spans[e]["up"]
+	var symbols := {}
+	for u: Dictionary in view.marks.frame()["units"]:
+		if not u["out"]:
+			var told := view.marks._told(u)
+			symbols[int(u["id"])] = [(told["at"] as Vector2).round() if told.has("at") else Vector2.INF, (told.get("by", Vector2.ZERO) as Vector2).round(), told.has("tick")]
+	return {"walls": walls, "gates": gates, "bridges": bridges, "symbols": symbols, "event": view.at_event(), "plays": view.cues.running()}
+
+
+## Frame `at` of `raid` played to its end, pressed away in the middle and with reduced motion ends the same; gives back what it ends in.
+func _ends_the_same(raid: String, at: int) -> Dictionary:
+	var out: Array[Dictionary] = []
+	for way: String in ["played", "pressed", "reduced"]:
+		Settings.reduce_motion = way == "reduced"
+		var view := _view(raid, at - 1)
+		view.show_frame(at)
+		simulate(view, 12, 0.04)
+		if way == "pressed":
+			view.finish()
+			view._leave(0.1)
+		simulate(view, 90 if way == "played" else 30, 0.05)
+		out.append(_state(view))
+		assert_false(view.at_event(), "%s %d %s: the camera is back" % [raid, at, way])
+		assert_false(view.cues.running(), "%s %d %s: its cues end" % [raid, at, way])
+		view.free()
+	Settings.reduce_motion = false
+	assert_eq(out[1], out[0], "%s %d: a press ends it as it would have ended" % [raid, at])
+	assert_eq(out[2], out[0], "%s %d: reduced motion shows that end" % [raid, at])
+	return out[0]
+
+
+# --- roadblock ------------------------------------------------------------------------------
+
+func test_a_truck_breaks_a_roadblock_and_the_end_is_the_same_however_it_is_seen() -> void:
+	assert_does_not_have(_ends_the_same("wall", 6)["walls"], 37, "it is gone")
+
+
+func test_a_roadblock_that_is_moved_or_slapped_down_is_there_in_the_end() -> void:
+	var walls: Array = _ends_the_same("hand", 13)["walls"]
+	assert_has(walls, 0)
+	assert_does_not_have(walls, 13, "and not where it was")
+	assert_has(_ends_the_same("hand", 15)["walls"], 35)
+
+
+func test_the_wall_breaks_as_the_truck_meets_it_and_the_truck_drives_on() -> void:
+	var view := _view("wall", 5)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	var rams := _part(view, RaidBoardRams) as RaidBoardRams
+	view.show_frame(6)
+	var broke := INF
+	for i in 80:
+		simulate(view, 1, 0.02)
+		if broke == INF and not view.stage.props.walls.standing.has(37):
+			broke = rams._ram
+	assert_almost_eq(broke, rams.crash(), 0.021, "in the tick in which its plough is there")
+	var h := view.look.body_high * view.stage.bulk
+	var at: Vector2 = view.marks.spots()[6]
+	assert_gt((at - view.model.middle(37)[0]).dot(rams._break["way"][1] - rams._break["way"][0]), 0.0, "beyond the wreck")
+	assert_gt(at.distance_to(view.model.middle(37)[0]), h * 0.3)
+
+
+func test_a_ram_backs_up_aims_and_charges() -> void:
+	var times := Vector3(0.6, 0.2, 0.35)
+	var at := func(t: float) -> float: return RaidBoardRams.along_at(t, times, -20.0, -10.0, 60.0, 15.0, 0.67, 0.08)
+	assert_almost_eq(at.call(0.0), -20.0, 0.01, "from where it stood")
+	assert_almost_eq(at.call(0.7), -70.0, 0.01, "it waits")
+	assert_almost_eq(at.call(1.15), -10.0, 0.01, "at the wall")
+	assert_almost_eq(at.call(1.2), -10.0, 0.01, "in which it sticks")
+	assert_almost_eq(at.call(3.0), 15.0, 0.01, "and then beyond it")
+
+
+func test_a_roadblock_wears_a_stripe_for_every_step_a_truck_needs() -> void:
+	var view := _view("found", 1)
+	var rams := _part(view, RaidBoardRams) as RaidBoardRams
+	assert_eq(rams.stripes(), 4, "two more with a GARAGE")
+	var left: Array[int] = []
+	for i in [0, 1, 3, 4]:
+		left.append(RaidBoardRams.left_of(view.model.frames[i], 15, rams.stripes()))
+	assert_eq(left, [4, 3, 2, 1] as Array[int])
+	assert_eq(RaidBoardRams.broken(view.model.frames[4], view.model.frames[5]), [15] as Array[int])
+	assert_lt(RaidBoardWallMarks.length_of(1, 4), RaidBoardWallMarks.length_of(3, 4), "it gets shorter")
+	assert_eq((_part(_view("wall", 5), RaidBoardRams) as RaidBoardRams).stripes(), 2)
+
+
+func test_a_roadblock_that_is_moved_goes_along_the_streets() -> void:
+	var view := _view("hand", 12)
+	var way := RaidBoardRams.way_between(view.model, 13, 0)
+	assert_eq(way[0], view.model.middle(13)[0])
+	assert_eq(way[-1], view.model.middle(0)[0])
+	assert_gt(way.size(), 2, "not straight over the roofs")
+
+
+func test_a_second_roadblock_in_a_turn_breaks_on_the_map_and_holds_nobody_up() -> void:
+	var view := _view("wall", 5)
+	view.event.force = RaidBoardEvent.Length.AGAIN
+	watch_signals(view)
+	view.show_frame(6)
+	var took := 0.0
+	while get_signal_emit_count(view, "played_out") == 0 and took < 3.0:
+		simulate(view, 1, 0.02)
+		assert_false(view.at_event())
+		took += 0.02
+	assert_almost_eq(took, 0.7, 0.05)
+
+
+func test_the_panel_key_stops_the_blow_and_loses_nothing() -> void:
+	var view := _view("wall", 5)
+	var rams := _part(view, RaidBoardRams) as RaidBoardRams
+	view.show_frame(6)
+	simulate(view, 10, 0.05)
+	var was := rams._ram
+	assert_ne(was, INF, "the truck is at it")
+	view.hold(true)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_eq(rams._ram, was)
+	view.hold(false)
+	simulate(view, 90, 0.05)
+	assert_false(view.at_event())
+	assert_does_not_have(_state(view)["walls"], 37)
+
+
+# --- works ----------------------------------------------------------------------------------
+
+func test_a_gate_ends_open_or_shut_however_it_is_seen() -> void:
+	for q: Array in [["works", 1, [], 1.0], ["works", 11, [], 0.0], ["gatecrowd", 4, [54, 55], 0.0]]:
+		var gates: Dictionary = _ends_the_same(q[0], q[1])["gates"]
+		assert_gt(gates.size(), 0)
+		for e: int in gates:
+			assert_eq(gates[e]["open"], q[3], "%s %d street %d" % [q[0], q[1], e])
+			assert_false(gates[e]["torn"])
+
+
+func test_the_second_gate_of_a_pair_follows_the_first_and_they_knock() -> void:
+	var view := _view("gatecrowd", 3)
+	watch_signals(view.stage.works)
+	view.show_frame(4)
+	var least := 1.0
+	for i in 40:
+		simulate(view, 1, 0.02)
+		var a: float = view.stage.works.gate(54)["open"]
+		var b: float = view.stage.works.gate(55)["open"]
+		assert_true(a <= b, "the first is never behind")
+		least = minf(least, a - b)
+	assert_lt(least, -0.2, "and is ahead for a while")
+	assert_signal_emit_count(view.stage.works, "met", 2)
+
+
+func test_a_truck_tears_a_leaf_off_a_gate_and_its_twin_stays_shut() -> void:
+	var gates: Dictionary = _ends_the_same("gatebreak", 4)["gates"]
+	assert_true(gates[147]["torn"])
+	assert_false(gates[146]["torn"])
+	assert_eq(gates[146]["open"], 0.0)
+	var view := _view("gatebreak", 2)
+	var one: float = view.stage.works.gate(147)["bent"]
+	view.show_frame(3, true)
+	assert_gt(view.stage.works.gate(147)["bent"], one, "every blow bends it further")
+	view.show_frame(4, true)
+	assert_true(view.stage.works.gate(147)["torn"])
+	view.show_frame(3, true)
+	assert_false(view.stage.works.gate(147)["torn"], "going back mends it")
+
+
+func test_the_leaf_goes_as_the_plough_is_there_whichever_part_is_joined_first() -> void:
+	for last_first: bool in [false, true]:
+		var view := _view("gatebreak", 3, last_first)
+		view.event.force = RaidBoardEvent.Length.FIRST
+		var rams := _part(view, RaidBoardRams) as RaidBoardRams
+		view.show_frame(4)
+		var torn := INF
+		for i in 70:
+			simulate(view, 1, 0.02)
+			if torn == INF and view.stage.works.gate(147)["torn"]:
+				torn = rams._ram
+		assert_almost_eq(torn, rams.crash(), 0.045, "joined last first: %s" % last_first)
+
+
+func test_who_climbs_over_rubble_stands_part_way_and_never_goes_back() -> void:
+	_ends_the_same("middle", 71)
+	var view := _view("middle", 69)
+	var long := PencilShapes.length_of(view.model.course(1))
+	var from := view.model.corners[0]
+	var was := 0.0
+	for i in [70, 71, 72, 73]:
+		view.show_frame(i)
+		for n in 20:
+			simulate(view, 1, 0.05)
+			var u := RaidBoardRams.unit_of(view.marks.frame(), 15)
+			var told := view.marks._told(u)
+			var gone := from.distance_to(told["at"]) if told.has("at") else (from.distance_to(view.model.corners[int(u["corner"])]))
+			assert_gt(gone, was - 0.5, "frame %d" % i)
+			was = maxf(was, gone)
+		if i == 70:
+			assert_between(was, long * 0.2, long * 0.45, "a third of the way")
+	assert_almost_eq(was, from.distance_to(view.model.corners[4]), 1.0, "it is over")
+
+
+func test_a_car_blinks_once_at_who_gets_stuck_in_a_gridlock() -> void:
+	_ends_the_same("grid", 4)
+	var view := _view("grid", 3)
+	var rough := _part(view, RaidBoardRough) as RaidBoardRough
+	view.show_frame(4)
+	simulate(view, 12, 0.05)
+	assert_eq(rough._stuck, [54] as Array[int])
+	assert_eq(rough._blink, 0.0, "not while the camera is down at a roadblock")
+	simulate(view, 90, 0.05)
+	assert_gt(rough._blink, RaidBoardRough.BLINKS, "but as soon as the map is back")
+	view.show_frame(5)
+	assert_eq(rough._stuck, [] as Array[int])
+
+
+# --- a bridge -------------------------------------------------------------------------------
+
+func test_a_bridge_stands_up_for_two_steps_and_lies_down_again() -> void:
+	assert_eq(_ends_the_same("middle", 29)["bridges"], {75: 1.0})
+	assert_eq(_ends_the_same("middle", 31)["bridges"], {})
+	var view := _view("middle", 28)
+	var bridge := _part(view, RaidBoardBridge) as RaidBoardBridge
+	assert_eq(bridge.left(75), 0)
+	view.show_frame(29)
+	assert_eq(bridge.left(75), 2, "a bead for each step")
+	view.show_frame(30)
+	assert_eq(bridge.left(75), 1)
