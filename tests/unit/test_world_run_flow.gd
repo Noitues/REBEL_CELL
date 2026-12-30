@@ -43,7 +43,7 @@ func _stands() -> void:
 func _enter(type: int) -> String:
 	var id: StringName = RunManager.netrun.available_nodes()[0]
 	RunManager.netrun.run.map.get_node(id)["type"] = type
-	_scene.street_view.data.rooms()[String(id)]["kind"] = {RC.InfilNodeType.REST: "rest", RC.InfilNodeType.ROUTER: "router"}[type]
+	_scene.street_view.data.rooms()[String(id)]["kind"] = {RC.InfilNodeType.REST: "rest", RC.InfilNodeType.ROUTER: "router", RC.InfilNodeType.TERMINAL: "terminal"}[type]
 	_scene.enter_node(id)
 	return String(id)
 
@@ -77,6 +77,52 @@ func test_out_of_a_room_the_next_choice_stands_on_the_same_street() -> void:
 
 
 ## The way home from a lost fight: the end starts in the hall of the fight, goes out to the front, and gives everything back.
+func test_an_event_lies_over_the_street_and_no_other_city_comes() -> void:
+	var before := World.of_session().shown()
+	_enter(RC.InfilNodeType.TERMINAL)
+	await get_tree().process_frame
+	assert_eq(_scene._shown_screen, "event")
+	var kept := _scene.street_alive() as WorldRouteView
+	assert_true(kept.visible, "the street stands behind the page")
+	assert_null(kept.room_now(), "the camera is still in the street")
+	assert_true(World.of_session().shown().same_as(before), "and has not moved")
+	assert_false(_scene.background.on_blurred_city() or _scene.site_backdrop.visible or _scene.site_dim.visible, "no second city")
+	assert_true(_scene.node_backdrop == null or not _scene.node_backdrop.visible, "no picture of a room")
+	assert_almost_eq(kept.passage_power_now(), float(StreetRouteConfigData.shipped().passages["in_page"]["cut"]), 0.001, "only the event's room keeps its light")
+	RunManager.netrun.run.phase = RunState.Phase.MAP
+	_scene._show_current()
+	assert_eq(_scene.street_view, kept)
+	assert_eq([kept.passage_power_now(), kept.modulate, kept.overlay.modulate.a], [0.0, Palette.NO_TINT, 1.0], "the street has its light and its pencil back")
+
+
+func test_a_resumed_event_lies_over_the_street_too() -> void:
+	_enter(RC.InfilNodeType.TERMINAL)
+	await get_tree().process_frame
+	_scene._panel.free()
+	_scene._panel = null
+	_scene._drop_kept_street()
+	await get_tree().process_frame
+	assert_true(await _scene._resume_in_room())
+	assert_eq(_scene._shown_screen, "event")
+	assert_true(_scene.room_behind())
+	assert_null((_scene.street_alive() as WorldRouteView).room_now())
+	assert_false(_scene.background.on_blurred_city() or _scene.site_backdrop.visible, "no second city")
+
+
+func test_an_events_fight_goes_in_at_its_window() -> void:
+	_enter(RC.InfilNodeType.TERMINAL)
+	await get_tree().process_frame
+	var fight := EventFightData.new()
+	fight.enemy_id = &"collections_agent"
+	RunManager.netrun._start_event_fight(fight)
+	_scene._show_current()
+	await get_tree().process_frame
+	assert_not_null(_scene.combat_scene)
+	var hall := (_scene.street_alive() as WorldRouteView).room_now()
+	assert_not_null(hall, "the hall behind the terminal's window")
+	assert_true(World.of_session().shown().same_as(hall.ring_pose(_scene.size.x / _scene.size.y)), "the camera stands where the ring hangs")
+
+
 func test_a_lost_fight_ends_in_its_hall_then_before_its_house() -> void:
 	var id := _enter(RC.InfilNodeType.ROUTER)
 	await get_tree().process_frame

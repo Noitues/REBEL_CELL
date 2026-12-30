@@ -1239,7 +1239,7 @@ func _set_entry_ui(k: float) -> void:
 # --- Panels --------------------------------------------------------------------------
 
 func _show_current() -> void:
-	if _play_way_out():
+	if _play_way_out() or _play_way_deeper():
 		return
 	_show_current_now()
 
@@ -1302,7 +1302,7 @@ func _play_way_in(id: String) -> bool:
 			or street_view.rig == null or not street_view.rig.is_prepared() or not street_view.data.rooms().has(id):
 		return false
 	var node := RunManager.netrun.run.map.get_node(StringName(id))
-	var way := RoomPassage.way_in_of(String((street_view.data.rooms()[id] as Dictionary)["kind"]), bool(node.get("elite", false)))
+	var way := RoomPassage.way_in_of(String((street_view.data.rooms()[id] as Dictionary)["kind"]), bool(node.get("elite", false)), street_view is WorldRouteView)
 	if way == "" or not RoomPassage.plays(way) and not CityView3D.can_render() and not street_view is WorldRouteView:
 		return false
 	_begin_passage(street_view, id, way)  # without motion it ends at once: the camera stands in the room all the same
@@ -1320,7 +1320,9 @@ func _resume_in_room() -> bool:
 	_street_key = NetrunArtExport.run_id(s.run)
 	if _street_data.error != "" or not _street_data is WorldRouteData:
 		return false
-	var way := RoomPassage.way_in_of(String((_street_data.rooms()[id] as Dictionary)["kind"]), false)  # an elite has made its entrance
+	var way := RoomPassage.way_in_of(String((_street_data.rooms()[id] as Dictionary)["kind"]), false, true)  # an elite has made its entrance
+	if s.run.phase == RunState.Phase.COMBAT and way == "in_page":
+		way = "in_fight"  # an event's fight
 	_build_end_street()
 	await _wait_street_ready()
 	if _panel != null:  # a page was asked for while the street was built: it stands
@@ -1333,6 +1335,16 @@ func _resume_in_room() -> bool:
 	street_view.visible = true
 	hud.visible = false  # it has nothing to say yet; the page brings its own
 	_begin_passage(street_view, id, way)
+	return true
+
+
+## An event turned into a fight: its page lay over the World's street, now the camera goes in at that room's window. False: it is not that.
+func _play_way_deeper() -> bool:
+	var s := RunManager.netrun
+	if passage != null or s == null or s.run.phase != RunState.Phase.COMBAT or _shown_screen != "event" or not room_behind() \
+			or PageTransition.modal_open(self) or not _street_kept is WorldRouteView or (_street_kept as WorldRouteView).room_now() != null:
+		return false
+	_begin_passage(_street_kept, String(s.run.current_node_id), "in_fight")
 	return true
 
 
@@ -1384,7 +1396,7 @@ const LEFT_IN_ROOM: Array[String] = ["loot", "shop"]
 
 
 func _show_page_of_passage() -> void:
-	if passage.way == RoomPassage.Way.OUT and _shown_screen in LEFT_IN_ROOM and _panel != null:
+	if passage.way == RoomPassage.Way.OUT and _shown_screen in LEFT_IN_ROOM and _panel != null and passage.view.passage_wall().has_area():
 		passage.carry(_panel)
 		_panel = null
 	_show_current_now()
@@ -4426,7 +4438,10 @@ func _show_event() -> void:
 	# B5 (D9): the CAM feed shows the run's Site close-up itself (never an empty box, never the dimmed page behind).
 	var cam := box.find_child("CamFeed", true, false) as CamFeed
 	if cam != null and not cam.voice_only:
-		cam.show_picture(site_picture())
+		if room_behind() and _street_kept is WorldRouteView:
+			cam.show_picture(World.of_session().texture, (_street_kept as WorldRouteView).room_uv(String(RunManager.netrun.run.current_node_id)))
+		else:
+			cam.show_picture(site_picture())
 	_register_event_drops(ev, options)
 	# W2-A4 (R4): hovering a choice's icons says the same as its sticker.
 	for i in ev.choices.size():

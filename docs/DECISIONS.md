@@ -10891,3 +10891,11 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 
 - `World.prepare_street` and `prepare_home` open `CityMeshes` again if someone closed it since; a street that waited for the closed meshes goes. Only tests close it.
 - `NetrunScene._resume_in_room`: a page that was asked for while the street was built stands; the fight is not built a second time.
+
+## 2026-12-30 - The event page lies over the World's street (storyboard group "rooms")
+
+- A run in the World: entering a terminal, the camera stays where it is, the street gives up its light but for the event's room (`passages.in_page`), the page lies over it.
+  No blurred city, no Site close-up, no still of a room. Its CAM shows that very room, live, from the World's own picture.
+- An answer: the light comes back and the camera goes on to the next choice. A fight out of an event: the camera goes in at that room's window (`in_fight`). A resumed event,
+  and a resumed event's fight, stand the same way. A reward out of an event lies over the same dimmed street.
+- Still an old city, not mended here: GRID VIEW, the raid in the middle of a run (setup, playout), a run in the corporation's HQ with its gate.

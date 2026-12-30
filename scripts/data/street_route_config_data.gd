@@ -61,7 +61,7 @@ const REQUIRED: Dictionary = {
 	"atmosphere": ["air", "density", "exposure", "front_sym", "glow_count", "glow_energy", "glow_range", "glow_height", "glow_side", "haze_mul"],
 	"look": ["building", "lane", "haze", "exposure", "frame", "ground", "hide_a2_features", "post", "wash_zoom", "post_zoom"],
 	"world": ["on", "city", "districts", "map", "branch_boost", "energy_most", "overview_least", "overview_pitch", "overview_up", "decision_least", "room_air", "hover_lean", "window_at", "shutter_in", "shutter_s", "shutter_each", "slit", "bloom"],
-	"passages": ["common", "in_fight", "in_elite", "in_rack", "in_shop", "in_still", "out"],
+	"passages": ["common", "in_fight", "in_elite", "in_rack", "in_shop", "in_still", "in_page", "out"],
 }
 
 
