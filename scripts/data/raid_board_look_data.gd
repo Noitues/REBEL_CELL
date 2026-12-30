@@ -131,11 +131,17 @@ const ZONES := 3
 ## Metres of foam before the running fire that glow already.
 @export var fire_glow: float = 20.0
 ## Up close: a flame's height there (share of its height on the map), how many times that the few tall ones are, and how many are (share of all).
-@export var flame_close: Vector3 = Vector3(0.8, 1.6, 0.1)
+@export var flame_close: Vector3 = Vector3(0.7, 1.35, 0.06)
 ## How high they stand by the seconds since the fire came: full until x, `flare_low` of it at y, `flare_rest` of it from z on.
 @export var flare_seconds: Vector3 = Vector3(1.8, 2.7, 4.2)
 @export_range(0.0, 1.0) var flare_low: float = 0.6
 @export_range(0.0, 1.0) var flare_rest: float = 0.42
+## Fire that comes to foam goes up at once: how far round where that burst (metres), how much higher than later the flames stand for that blink (1 =
+## twice), how strong its light is (times a fire's), and how far its push of air runs (metres).
+@export var boom_wide: float = 130.0
+@export var boom_high: float = 1.15
+@export var boom_light: float = 2.1
+@export var boom_ring: float = 95.0
 ## The car burns at its bonnet for so long (seconds) before all of it does; its flames then: so many times their own height, and for how long.
 @export var car_catch: float = 0.3
 @export var car_flare: Vector2 = Vector2(1.7, 0.95)
@@ -156,11 +162,14 @@ const ZONES := 3
 @export var smoke_big: float = 21.0
 @export var smoke_color: Color = Color("#4a3d38")
 ## A unit that has burnt (RaidBoardFigures): what is left of its paint, the stains on it, and what those are before.
-@export var soot: Color = Color("#dbc9ba")
+@export var soot: Color = Color("#f2e4d4")
 @export var soot_stain: Color = Color("#332b28")
 @export var soot_first: Color = Color("#996b45")
 ## Up close a column of it stands over the street at every so many-th hearth, this high (share of the car's), from how many clouds.
-@export var street_smoke: Vector3 = Vector3(3, 0.8, 11)
+@export var street_smoke: Vector3 = Vector3(2, 0.85, 16)
+## Where it begins, over the street: in the tips of the flames (metres); how far (metres) smoke on the map keeps from a unit and from a route.
+@export var smoke_tip: float = 12.0
+@export var smoke_clear: Vector2 = Vector2(75, 38)
 ## What stays on the street where foam has molten.
 @export var foam_skin: Color = Color("#5d7672")
 ## The dust of concrete: its colour, how far it rolls (metres), how long it hangs (seconds), how many clouds.

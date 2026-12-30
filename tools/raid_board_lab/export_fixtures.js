@@ -1,6 +1,6 @@
 // Plays raids of the browser build with its own rules and writes what a raid board has to draw, frame by frame.
 //   node tools/raid_board_lab/export_fixtures.js <folder with the browser build's .js files> <output folder> [raids | turn | dark | orders | wall | cut | drop | found | burned | spoils | stay | hand | extras | works | book
-//   | fell | held | hq0 | two | jamheld | gatecrowd | gatebreak | grid | world | backfire | boomerang | busy | crush | good | marketday | mutiny | panic | spill
+//   | fell | held | hq0 | hqfalls | moved | two | jamheld | gatecrowd | gatebreak | grid | world | backfire | boomerang | busy | crush | good | marketday | mutiny | panic | spill
 //   | stampede | wipeout | site_freight | site_harbor | site_market
 //   | card_spike | card_ghost | card_overclock | card_rewire | card_kill]
 //   world: world_1.json, the districts of one campaign. id = the rules' number, blocks = indices into city.json's blocks, takes = what of the boss a won tier 3 site switches off, tier 0 = no netrun there.
@@ -337,6 +337,9 @@ function byHand(s) {
 }
 const mOf = s => S.mapOf(s);
 RICH = true; pick('hand', { seeds: 5, ways: ONCE, first: true, go: byHand });
+/** A GUNNER on duty drives a roadblock elsewhere, and the frame says who did it. */
+const gunner = c => { c.crew = c.crew.map((q, i) => i ? q : Object.assign({}, q, { kind: 'GUNNER' })); };
+pick('moved', { seeds: 12, ways: ONCE, built: gunner, go: s => { const f = byHand(s); if (!f) return null; const i = f.findIndex(q => q.did === 'moved' && (q.by || []).some(b => b.act === 'moved')); return i < 3 ? null : f.slice(i - 3, i + 4); } });
 /** What is in hand besides roadblocks and traps, one frame each: a trap doubled, one wired, a container dropped, a sprung trap set again, a card burned and the two traps it moves. */
 function extraPieces(s) {
   board(s, ''); const f = [], shot = (ev, did) => f.push(frame(s, ev, did)); for (const q of s.crew.slice().sort((a, b) => (b.kind === 'FIXER') - (a.kind === 'FIXER'))) { if (s.phase !== 'crew') break; const p = s.places.find(x => !S.staffed(s, x.d)); if (p) S.post(s, p.d, q.sign); }
@@ -383,6 +386,8 @@ pick('fell', { seeds: 12, ways: ONCE, raids: LAST, go: s => round(s, (q, p) => q
 pick('held', { seeds: 12, ways: [[60], [75], [90]], raids: LAST, go: (s, w) => { s.ev = w[0]; const l = ended(s, r => r.clean); return l && !l.slice(3, 7).some(q => ['', 'roadblock', 'trap', 'start'].includes(q.did)) ? l : null; } });
 /** The HQ goes down: the campaign is set up with one percent of it left, the rest is the rules'. */
 pick('hq0', { seeds: 12, ways: ONCE, built: c => { c.hq = 1; }, go: s => { const f = play(s), e = f[f.length - 1].result; return e.hq && e.hq.after === 0 ? f.slice(-7) : null; } });
+/** The last raid is lost and the HQ goes down with it: few percent of it are left before the raid, the rest is the rules'. */
+pick('hqfalls', { seeds: 12, ways: ONCE, raids: LAST, built: c => { c.hq = 5; }, go: s => { const f = play(s), e = f[f.length - 1].result; return e && e.hq && e.hq.after === 0 && f[f.length - 1].fell.some(x => x) ? f.slice(-9) : null; } });
 /** A hard raid burned clean: two upgrades, then two works. */
 pick('two', { seeds: 12, ways: [[24], [32], [40]], go: (s, w) => { if (!s.hard) return null; s.ev = w[0]; two = true; try { const l = ended(s, r => r.clean && s.result.up > 1 && s.result.leaves > 1); return l && l.filter(q => q.phase === 'gain').length > 1 && l.filter(q => q.phase === 'keep').length > 1 ? l : null; } finally { two = false; } } });
 

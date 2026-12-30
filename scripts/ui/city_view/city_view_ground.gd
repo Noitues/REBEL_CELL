@@ -54,6 +54,8 @@ func _init(p_look: CityViewLookData) -> void:
 	_eye.projection = Camera3D.PROJECTION_ORTHOGONAL
 	_eye.keep_aspect = Camera3D.KEEP_WIDTH
 	_view.add_child(_eye)
+	_view.add_child(tower)
+	_view.add_child(_smoke)
 	camera.yaw_deg = look.yaw_deg
 	camera.pitch_deg = look.pitch_deg
 	camera.distance = look.distance
@@ -87,7 +89,6 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 	_all(&"front_cluster", look.front_cluster * look.metre)
 	_all(&"front_late", look.front_late)
 	_all(&"front_hot", look.front_hot)
-	_view.add_child(tower)
 	var puff := QuadMesh.new()
 	puff.size = look.smoke_size * look.metre
 	puff.center_offset = Vector3(0, puff.size.y * 0.5, 0)
@@ -98,7 +99,6 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 	_smoke.multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	_smoke.multimesh.use_custom_data = true
 	_smoke.multimesh.mesh = puff
-	_view.add_child(_smoke)
 
 
 ## The places of `model`, and smoke over our ground (thick and dark where it burns).
@@ -146,6 +146,20 @@ func set_front(id: int, from: Vector2, share: float, wakes: bool = false) -> voi
 	var behind := look.front_edge * (1.5 + look.front_late)  # so that the last houses are lit at the end
 	var far := 1e6 if share >= 1.0 else (reach(id, from, share) + behind * share) * look.metre if share > 0.0 else 0.0
 	_fronts[id] = Vector4(from.x * look.metre, from.y * look.metre, far, 2.0 if wakes else 1.0)
+	_all(&"fronts", _fronts)
+
+
+## One front over many districts: the power of all `ids` has come `metres` far from `from`.
+func set_wide_front(ids: Array[int], from: Vector2, metres: float) -> void:
+	for id in ids:
+		_fronts[id] = Vector4(from.x, from.y, metres, 0.0) * look.metre + Vector4(0, 0, 0, 1)
+	_all(&"fronts", _fronts)
+
+
+## No front runs in `ids` any more: they are as `set_ground` says.
+func drop_fronts(ids: Array[int]) -> void:
+	for id in ids:
+		_fronts[id] = Vector4.ZERO
 	_all(&"fronts", _fronts)
 
 

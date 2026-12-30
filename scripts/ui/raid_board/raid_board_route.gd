@@ -22,6 +22,8 @@ var _marks: RaidBoardMarks
 ## walk), old (the way before, empty when all of it is right), kept (how many corners at its start and end are the same), whole (nothing of it is: the one before
 ## is wiped by its own clock, and this one is there once it is written), t (seconds since it changed).
 var _lines: Array[Dictionary] = []
+var _next: Array = []  # the ways it turns to
+var _next_in := 0.0  # in so many seconds; 0: it has
 
 
 func _init(p_marks: RaidBoardMarks) -> void:
@@ -44,8 +46,24 @@ static func change(was: Array, now: Array) -> Dictionary:
 	return {"gone": gone, "head": head, "tail": tail}
 
 
-## The routes are `ways` from this frame on; `jump`: they are there at once.
-func turn_to(ways: Array, jump: bool) -> void:
+## The routes are `ways` from this frame on; `jump`: they are there at once; `wait`: seconds the old ones still stand.
+func turn_to(ways: Array, jump: bool, wait: float = 0.0) -> void:
+	_change()
+	if wait > 0.0 and not jump:
+		_next = ways
+		_next_in = wait
+		return
+	_turn(ways, jump)
+
+
+## What it waited with happens now.
+func _change() -> void:
+	if _next_in > 0.0:
+		_next_in = 0.0
+		_turn(_next, false)
+
+
+func _turn(ways: Array, jump: bool) -> void:
 	var before := _lines
 	_lines = []
 	for i in ways.size():
@@ -70,10 +88,15 @@ func turn_to(ways: Array, jump: bool) -> void:
 
 ## Whether it changes just now: then it has to be laid again.
 func moving() -> bool:
-	return _lines.any(func(q: Dictionary) -> bool: return not (q["old"] as Array).is_empty() or int(q["passes"]) > 0)
+	return _next_in > 0.0 or _lines.any(func(q: Dictionary) -> bool: return not (q["old"] as Array).is_empty() or int(q["passes"]) > 0)
 
 
 func advance(delta: float) -> void:
+	if _next_in > 0.0:
+		if delta < _next_in:
+			_next_in -= delta
+			return
+		_change()
 	for q in _lines:
 		q["t"] = float(q["t"]) + delta
 		if float(q["t"]) >= look.route_wipe + look.route_write:
@@ -98,7 +121,7 @@ func _write(pencil: PencilSet, i: int, q: Dictionary) -> void:
 	var way: Array = q["way"]
 	var gone := int(q["gone"])
 	var ahead := gone + int(q["passes"])
-	if way.size() - ahead < 2 or _sent_back(int(way[ahead])):
+	if way.size() - ahead < 2 or (_next_in <= 0.0 and _sent_back(int(way[ahead]))):
 		return  # sent back: the arrows on the street say where it goes
 	var from := 0.0
 	var walked := 0.0

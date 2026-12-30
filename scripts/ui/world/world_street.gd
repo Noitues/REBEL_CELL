@@ -9,6 +9,9 @@ const LONG := 900.0
 const ACROSS := Vector2(16, -420)
 
 var site: int
+## Which of the streets that share this place, and what the run has where, as it was asked for.
+var stretch := 0
+var kinds: Dictionary
 var plan: WorldStreetPlan
 var fronts := WorldStreetBuilder.new()
 ## Everything that needs the numbers the World shares.
@@ -25,7 +28,8 @@ var _done := false
 var _kept := {}  # boards that shine on their own
 
 
-func _init(p_site: int, p_plan: WorldStreetPlan, art_seed: int, house: ShaderMaterial, look: WorldLookData, metre: float, kinds: Dictionary = {}) -> void:
+func _init(p_site: int, p_plan: WorldStreetPlan, art_seed: int, house: ShaderMaterial, look: WorldLookData, metre: float, p_kinds: Dictionary = {}) -> void:
+	kinds = p_kinds
 	name = "Street"
 	site = p_site
 	plan = p_plan

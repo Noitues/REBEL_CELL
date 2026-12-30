@@ -8,9 +8,9 @@ uniform float street_dark = 0.0; // how far the street's lights are out (0 to 1)
 uniform vec3 street_fall = vec3(0.0, 1.0, 0.0); // round one house the lamps and what they throw are out: its u, how far (metres), how much
 const float NIGHT = 0.13; // what is left then
 
-// `col` when the lights go out; `own`: this one thing's own share, whatever the street does (below 0: it stays lit).
-vec3 ws_night(vec3 col, float own) {
-	return col * mix(1.0, NIGHT, own < 0.0 ? 0.0 : max(street_dark, own));
+// `col` when the lights go out; `mine`: this one thing's own share, whatever the street does (below 0: it stays lit).
+vec3 ws_night(vec3 col, float mine) {
+	return col * mix(1.0, NIGHT, mine < 0.0 ? 0.0 : max(street_dark, mine));
 }
 
 // What is left of the lamps' light at `u`.
@@ -38,6 +38,14 @@ vec2 ws_uv(vec2 p) {
 // Metres of a front at `u` the light has climbed.
 float ws_lit(float u) {
 	return (street_front.x - abs(u - street_front.z)) * street_front.y;
+}
+
+uniform float street_power = 1000000.0; // so many metres round the site have light: less when a site loses its power
+
+// How much light there is at `p`; the edge of the power is torn and bright.
+float ws_power(vec2 p) {
+	float over = street_power - distance(p, street_at.xy) * 10.0 - fract(sin(dot(floor(p * 0.7), vec2(127.1, 311.7))) * 43758.5453) * 40.0;
+	return over < 0.0 ? 0.13 : (street_power < 5000.0 && over < 30.0 ? 1.7 : 1.0);
 }
 
 vec3 ws_haze(vec3 col, float z, float ws_up) {

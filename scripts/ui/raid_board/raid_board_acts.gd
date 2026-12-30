@@ -12,6 +12,8 @@ extends RefCounted
 ##   heaves  when it pulls at what holds it (seconds): whoever draws that may stretch it
 ##   vary    this one or that one so much more or less so, from the blow on
 ##   settles the machine is down and still for the first time (seconds from the blow): a name may come
+##   or      acts that others of its kind do instead: they take turns by their number
+##   steps   so many seconds later for each of them, before and after the blow
 ##   late    up to so many seconds later for this one or that one, after the blow
 
 const TABLE: Array[Dictionary] = [RaidBoardActsHold.ACTS]
@@ -29,10 +31,11 @@ const VARY_IN := 0.5
 
 
 ## The name of the act of a machine of `kind` that `what` happens to: its own, else the one of any hold; "" when it does nothing.
-static func named(kind: String, what: String) -> String:
+static func named(kind: String, what: String, id: int = 0) -> String:
 	for key: String in ["%s_%s" % [kind, what], what]:
 		if not of(key).is_empty():
-			return key
+			var n := posmod(id, (of(key).get("or", []) as Array).size() + 1)
+			return key if n == 0 else String(of(key)["or"][n - 1])
 	return ""
 
 
@@ -101,7 +104,7 @@ static func _at(a: Dictionary, i: int, id: int) -> float:
 
 
 static func _late(a: Dictionary, t: float, id: int) -> float:
-	return t + float(a.get("late", 0.0)) * RaidBoardEffects.luck(id + 29) * smoothstep(0.0, 0.3, t)
+	return t + float(a.get("steps", 0.0)) * posmod(id, 3) * smoothstep(-0.3, 0.0, t) + float(a.get("late", 0.0)) * RaidBoardEffects.luck(id + 29) * smoothstep(0.0, 0.3, t)
 
 
 static func _keyed(a: Dictionary, t: float, from: Dictionary, id: int) -> Dictionary:

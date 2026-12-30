@@ -23,9 +23,12 @@ const KEPT := 12
 ## Headlights reach so far (share) when the first cars stand, and their full way after the jam has run this much further (metres).
 const LAMP_LEAST := 0.55
 const LAMPS_COME := 160.0
+## Which way a car of the street goes, as raid_car.gdshader has it: up to the crossing, or out of it.
+const UP := 2.0
+const OUT := 3.0
 
 var look: RaidBoardLookData
-## Corner -> {node, mat, front: metres it has run, dying, left}.
+## Corner -> {node, mat, front: metres it has run, age: seconds since the trap went off, contact: when its first cars touch, dying, left}.
 var piles: Dictionary = {}
 var _props: RaidBoardProps
 var _model: RaidBoardModel
@@ -74,7 +77,7 @@ func keep_off(units: PackedVector4Array) -> void:
 		var at := _model.corners[n] * look.metre
 		out.append(Vector4(at.x, at.y, look.jam_queue * QUEUE * look.metre, 0.0))
 	for e: int in _props.boxes.down:
-		var at := _props.at_street(e)
+		var at := _props.boxes.at(e)
 		out.append(Vector4(at.x, at.z, look.box_size.x * 0.75 * _props.bulk * look.metre, 0.0))
 	for u in units:
 		if u.z > 0.0:
@@ -99,6 +102,18 @@ func clear_ways(ways: Array[PackedVector2Array], reach: float, anew: bool) -> vo
 					gone = true
 		was.a = 1.0 if gone else 0.0
 		mm.set_instance_custom_data(i, was)
+
+
+## Seconds from the trap to the first bumpers that touch: in the street the light turns green first.
+func contact() -> float:
+	return look.number(&"JAM_CONTACT") if _props.low > 0.5 else look.number(&"JAM_CONTACT_MAP")
+
+
+## What the traffic light at corner `n` shows: nothing before the trap, green for all until they touch, red while it is jammed, green as it clears.
+func lamp(n: int) -> Color:
+	if not piles.has(n):
+		return look.asphalt
+	return look.enemy if float(piles[n]["age"]) >= float(piles[n]["contact"]) and not piles[n]["dying"] else look.border
 
 
 ## The headlights of the cars that stand in a JAM: world x, z and the way they shine, each.
@@ -138,6 +153,8 @@ func pile(z: Dictionary, jump: bool) -> Dictionary:
 				gone += look.car_step * (0.8 + 0.4 * RaidBoardEffects.luck(spots.size() + 60))
 	if _car == null:
 		_car = RaidBoardDebris.mesh_of(SEDAN)
+	for q in spots:
+		q.append(1.0)
 	var afar := spots.size()  # those show on the map; from close they are small, so others stand bumper to bumper
 	for n: float in z["area"]:
 		_gridlock(int(n), spots)
@@ -154,17 +171,19 @@ func pile(z: Dictionary, jump: bool) -> Dictionary:
 	for i in spots.size():
 		var d: Vector2 = spots[i][1]
 		mm.set_instance_transform(i, Transform3D(Basis(Vector3(d.y, 0, -d.x), Vector3.UP, Vector3(d.x, 0, d.y)).scaled(Vector3.ONE * look.car_long * look.metre), _props.world(spots[i][0], 1.4)))
-		mm.set_instance_custom_data(i, Color(spots[i][2], RaidBoardEffects.luck(i + 7), 1.0 if i < afar else 2.0, 0))
+		mm.set_instance_custom_data(i, Color(spots[i][2], RaidBoardEffects.luck(i + 7), spots[i][3], 0))
 	var mat := ShaderMaterial.new()
 	mat.shader = CAR
 	mat.render_priority = RaidBoardProps.ORDER
 	mat.set_shader_parameter(&"hazard", look.jam)
+	mat.set_shader_parameter(&"contact", contact())
+	mat.set_shader_parameter(&"age", RaidBoardProps.ALL if jump else 0.0)
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = mm
 	node.material_override = mat
 	node.custom_aabb = AABB(Vector3.ONE * -2000.0, Vector3.ONE * 4000.0)
 	add_child(node)
-	return {"node": node, "mat": mat, "shine": shine, "front": RaidBoardProps.ALL if jump else -look.hit_hold * look.spread_speed, "dying": false, "left": RaidBoardProps.POP}
+	return {"node": node, "mat": mat, "shine": shine, "front": RaidBoardProps.ALL if jump else -look.hit_hold * look.spread_speed, "age": RaidBoardProps.ALL if jump else 0.0, "contact": contact(), "dying": false, "left": RaidBoardProps.POP}
 
 
 ## The jam at corner `n` as it is from close, added to `spots` as pile() has them: four that met in the middle, and full lanes behind them.
@@ -174,7 +193,7 @@ func _gridlock(n: int, spots: Array[Array]) -> void:
 	var from := spots.size()
 	for i in 4:
 		var turn := i * TAU / 4.0 + 0.35 + 0.5 * RaidBoardEffects.luck(i + n)
-		spots.append([at + Vector2.RIGHT.rotated(turn) * long * 1.0, -Vector2.RIGHT.rotated(turn + 0.45), 20.0])
+		spots.append([at + Vector2.RIGHT.rotated(turn) * long * 1.0, -Vector2.RIGHT.rotated(turn + 0.45), 20.0, UP])
 	for s in (_model.data["streets"] as Array).size():
 		var q: Dictionary = _model.data["streets"][s]
 		if (int(q["a"]) != n and int(q["b"]) != n) or q["kind"] == "tunnel":
@@ -189,7 +208,7 @@ func _gridlock(n: int, spots: Array[Array]) -> void:
 				var d := (part[part.size() - 1] - part[0]).normalized() if part.size() > 1 else Vector2.ZERO
 				var there := part[0] + d.orthogonal() * side * look.road_lane * 0.45 if part.size() > 1 else Vector2.INF
 				if d != Vector2.ZERO and spots.slice(from).all(func(o: Array) -> bool: return (o[0] as Vector2).distance_to(there) > long):  # none in another
-					spots.append([there, -d.rotated((RaidBoardEffects.luck(spots.size()) - 0.5) * 0.4) * (1.0 if side < 0.0 else -1.0), gone if side < 0.0 else look.jam_queue - gone])  # who leaves stopped first at the far end
+					spots.append([there, -d.rotated((RaidBoardEffects.luck(spots.size()) - 0.5) * 0.4) * (1.0 if side < 0.0 else -1.0), gone if side < 0.0 else look.jam_queue - gone, UP if side < 0.0 else OUT])  # who leaves stopped first at the far end
 				gone += long * lerpf(1.12, 1.5, RaidBoardEffects.luck(spots.size() + 60))
 
 
@@ -226,7 +245,7 @@ func _park(yards: Array[Array]) -> void:
 	mat.shader = CAR
 	mat.render_priority = RaidBoardProps.ORDER - 2
 	mat.set_shader_parameter(&"hazard", look.asphalt)
-	mat.set_shader_parameter(&"front", RaidBoardProps.ALL)
+	mat.set_shader_parameter(&"age", RaidBoardProps.ALL)
 	mat.set_shader_parameter(&"lit", 0.0)
 	mat.set_shader_parameter(&"over", 0.0)
 	_parked = MultiMeshInstance3D.new()
@@ -241,7 +260,8 @@ func advance(delta: float) -> void:
 	for n: int in piles.keys():
 		var q: Dictionary = piles[n]
 		q["front"] = float(q["front"]) + delta * look.spread_speed
-		(q["mat"] as ShaderMaterial).set_shader_parameter(&"front", q["front"])
+		q["age"] = float(q["age"]) + delta
+		(q["mat"] as ShaderMaterial).set_shader_parameter(&"age", q["age"])
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"bulk", _props.bulk)
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"over", lerpf(OVER, 0.4, _props.low))  # down there roofs do hide it
 		if q["dying"]:

@@ -19,11 +19,17 @@ func run() -> int:
 		+ _b082_tide_look() \
 		+ _raid_board_look() \
 		+ _run_end_look() \
+		+ _city_news_look() \
 		+ _edge_look() \
 		+ _city_view_look() \
 		+ _raid_at_hand_look() \
+		+ _raid_over_look() \
 		+ _genome_core_look() \
-		+ _world()
+		+ _world() \
+		+ _raid_to_posts_look() \
+		+ _title_city_look() \
+		+ _raid_end_look() \
+		+ _hq_edge_look()
 
 
 ## Plan 2 WH-02: CampaignConfigData's "Corp theme" section ships the WH-01 tables' defaults
@@ -1439,6 +1445,30 @@ func _raid_board_look() -> int:
 	return fails
 
 
+## RaidEndLookData (how a raid ends): the shipped one validates, a bad value is refused by name.
+func _raid_end_look() -> int:
+	var fails := 0
+	var lk: RaidEndLookData = load("res://content/config/raid_end_look.tres")
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := RaidEndLookData.new()
+	bad.site_size = Vector2.ZERO
+	bad.bay = 0.0
+	print("Raid end look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
+## CityNewsLookData (the city's news after a run): the shipped one validates, a bad value is refused by name.
+func _city_news_look() -> int:
+	var lk: CityNewsLookData = load(CityNewsLookData.CONFIG_PATH)
+	var bad := CityNewsLookData.new()
+	bad.heat = 0.0
+	print("City news look, bad values (expect 1): ", bad.validate().size())
+	return (0 if lk != null and lk.validate().is_empty() else 1) + (0 if bad.validate().size() == 1 else 1)
+
+
 ## RunEndLookData (how a run ends): the shipped one validates, bad values are refused by name.
 func _run_end_look() -> int:
 	var fails := 0
@@ -1497,6 +1527,21 @@ func _city_view_look() -> int:
 	return fails
 
 
+## HqEdgeLookData (the sequences round their HQ): the shipped one validates, a bad value is refused by name.
+func _hq_edge_look() -> int:
+	var fails := 0
+	var lk: HqEdgeLookData = load("res://content/config/hq_edge_look.tres")
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := HqEdgeLookData.new()
+	bad.way_in = Vector2(2.0, 1.0)
+	bad.knock_px = 0.0
+	print("HQ edge look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
 ## RaidAtHandLook (a raid comes to hand, F1 / F7): the shipped one validates, bad values are refused by name.
 func _raid_at_hand_look() -> int:
 	var fails := 0
@@ -1507,6 +1552,21 @@ func _raid_at_hand_look() -> int:
 	bad.line = Vector2(1.0, 1.0)
 	bad.ends = 1.0
 	print("Raid at hand look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
+## RaidOverLook (F6): the shipped one validates, a bad value is refused by name.
+func _raid_over_look() -> int:
+	var fails := 0
+	var lk: RaidOverLook = load("res://content/config/raid_over_look.tres")
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := RaidOverLook.new()
+	bad.home = Vector2(1.0, 1.0)
+	bad.dies = Vector2(0.2, 1.0)
+	print("Raid over look, bad values (expect 2): ", bad.validate().size())
 	if bad.validate().size() != 2:
 		fails += 1
 	return fails
@@ -1526,5 +1586,35 @@ func _world() -> int:
 	bad_layer.gone = PackedInt32Array([5])
 	print("World, bad values (expect 3): ", bad.validate().size() + bad_layer.validate().size())
 	if bad.validate().size() + bad_layer.validate().size() != 3:
+		fails += 1
+	return fails
+
+
+## RaidToPostsLook (F2): the shipped one validates, a bad value is refused by name.
+func _raid_to_posts_look() -> int:
+	var fails := 0
+	var lk: RaidToPostsLook = load("res://content/config/raid_to_posts_look.tres")
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := RaidToPostsLook.new()
+	bad.light = Vector2(0.5, 0.5)
+	bad.tilt = 9.0
+	print("To the posts look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
+## The title's stands in the city.
+func _title_city_look() -> int:
+	var fails := 0
+	var lk: TitleCityLook = load(TitleCityLook.CONFIG_PATH)
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := TitleCityLook.new()  # an eye in the Core, no lens
+	bad.core_eye = bad.core
+	bad.lens = 0.0
+	print("Title city look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
 		fails += 1
 	return fails

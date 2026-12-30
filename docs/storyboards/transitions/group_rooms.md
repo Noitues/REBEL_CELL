@@ -95,10 +95,10 @@ All five boards and all five defaults were approved, with these conditions:
 - Not reached from the street, so still with today's backdrop: a run resumed inside a room, an event that becomes a fight, HQ runs.
 
 ## In the World
-The run's street and its rooms on the real city (`docs/storyboards/WORLD.md`). Pictures: `rooms_world_2.jpg` (choice, overview, way in), `rooms_world_C1.jpg` (the real run, C1). On with `world.on` in `street_route.tres`; labs: `world_route_lab.tscn` (a graph of its own), `rooms_lab.tscn -- --edge=C1 --world=1` (the real run).
+The run's street and its rooms on the real city (`docs/storyboards/WORLD.md`). Pictures: `rooms_world_2.jpg` (choice, overview, way in), `rooms_world_C1.jpg` (the real run, C1, before the newest street), `rooms_after_3.jpg` (sheet 3: every way in and out beside the old one). On with `world.on` in `street_route.tres`; labs: `world_route_lab.tscn` (a graph of its own), `rooms_lab.tscn -- --edge=C1 --world=1` (the real run).
 
 | Who asks | What there is |
 |---|---|
 | fight | `room_now().hall` (mesh and material, the back wall is in it), `room()` for `StreetRoomKit.frame_of`, `ring_pose(aspect)`; what hangs in the room is a child of the `WorldRoom` |
 | runend | `dark(share)`, `out_path(world, to)`, `leave()`, `set_walked(k)`; `room_now()` is null in the street |
-| world | `WorldRouteData.kinds_of(graph)` for `prepare_street`, `site_of(world, corp, id)` |
+| world | `WorldRouteData.kinds_of(graph)` for `prepare_street`, `RunWorld.place_of(corp, id)` (place, stretch) |

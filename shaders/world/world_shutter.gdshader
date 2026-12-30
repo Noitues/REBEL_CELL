@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
 // the roll shutter before a room of the run nobody can go to now: dark slats, worn, ink between them; some stand open a hand's breadth on a lit slit.
+#include "res://shaders/lib/rc_common.gdshaderinc"
 #include "res://shaders/world/world_street.gdshaderinc"
 uniform vec3 steel : source_color = vec3(0.17, 0.175, 0.24);
 instance uniform float mirror = 0.0;

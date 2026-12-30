@@ -2,19 +2,27 @@
 // whole, as on a lift; it comes up again when the camera rises. No clock: where the camera is says how low each one stands.
 uniform vec4 sight = vec4(1.0, 6.0, 0.0, 15.0); // climb of the line of sight, metres kept free under it, how much of this holds (0 to 1), metres to the far fronts
 uniform float metre_up = 0.1;
+uniform float street_first = 6.0; // metres from the middle of the street to the middle of the nearest house of its front row: nothing before it may hide them
 
 varying float ws_bowed; // how far this house is out of the way
 
 vec3 ws_bow(vec3 v, vec2 mid, float half_wide, float high, out float bowed) { // half_wide and high in metres
 	bowed = 0.0;
 	if (sight.z <= 0.0) return v;
-	float d = sight.w - ws_uv(mid).y - half_wide * 0.6;
-	if (d < 12.0) return v;
+	float at_v = ws_uv(mid).y;
+	if (at_v > street_first) return v;
+	float d = sight.w - at_v - half_wide * 0.6;
 	float over = clamp(high - max(0.0, d * sight.x - sight.y), 0.0, high) * sight.z;
 	if (over > high - 0.5) return vec3(0.0);
 	bowed = over / max(high, 1.0);
 	v.y -= over * metre_up;
 	return v;
+}
+
+// Whether a plain mass with its middle at `mid` stands where the run's street has its own houses: it goes with the rest, on whose block ever it is.
+float ws_strip(vec2 mid) {
+	vec2 s = abs(ws_uv(mid));
+	return s.x < 500.0 && s.y < 60.0 ? 1.0 : 0.0;
 }
 
 bool ws_open(vec2 p) { // the wet street lies here instead

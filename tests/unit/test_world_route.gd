@@ -124,9 +124,50 @@ func test_a_fights_lock_hangs_in_the_hall_where_the_ring_is_drawn() -> void:
 	assert_false(is_instance_valid(lock), "the lock is gone with it")
 
 
-func test_a_campaign_site_always_has_the_same_street() -> void:
+func test_every_campaign_site_has_a_stretch_of_street_of_its_own() -> void:
 	var corp: CorporationData = load("res://content/corporations/solace.tres")
+	var seen := {}
 	for s in corp.city_grid.sites:
-		var there := WorldRouteData.site_of(_world, corp, s.id)
-		assert_eq(there, WorldRouteData.site_of(_world, corp, s.id))
-		assert_false(there in [CityViewModel.HOME, CityViewModel.THEIRS])
+		var there := RunWorld.place_of(corp, s.id)
+		assert_eq(there, RunWorld.place_of(corp, s.id))
+		assert_false(there.x in [CityViewModel.HOME, CityViewModel.THEIRS])
+		assert_true(_world.layer.streets.has(there.x))
+		var key := "%d %s" % [mini(s.tier, 3), there]
+		assert_false(seen.has(key) and s.tier < 4, "%s and %s" % [s.id, seen.get(key)])
+		seen[key] = s.id
+
+
+func test_the_street_chooses_houses_that_hold_every_room_of_the_run() -> void:
+	var need := PackedInt32Array([4, 4, 4, 4, 4, 4, 2])  # the most rooms the rules give a step, all the way
+	var kinds := {}
+	for step in need.size():
+		for lane in need[step]:
+			kinds["r%d_%d" % [step, lane]] = {"kind": "router", "elite": false}
+	assert_eq(WorldStreetPlan.needs(kinds), need)
+	var look: Dictionary = StreetRouteConfigData.shipped().world
+	var city := RaidBoardCity.read(String(look["city"]))
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(String(look["districts"])))
+	for s: Dictionary in d["sites"]:
+		if int(s["id"]) != 3:
+			continue
+		var which := _world.layer.streets[3]
+		var plan := WorldStreetPlan.of(city, which.x, Vector2(s["x"], s["y"]), 420.0, 0.1, which.y == 1)
+		var rooms := plan.rooms(8, StreetR2OneCity.floor_bu(), 0.12, need)
+		for id: String in kinds:
+			assert_true(rooms.has(id), id)
+		for k in range(1, plan.columns.size()):
+			assert_gt(float(plan.columns[k]["u"]), float(plan.columns[k - 1]["u"]), "left to right")
+
+
+func test_the_word_target_lies_on_no_room_one_can_choose() -> void:
+	var ink: StreetRouteOverlay = _view.overlay
+	var rooms: Array[Rect2] = []
+	for id: String in ink.state["options"]:
+		rooms.append(_view.rig.room_box_px(id))
+	assert_gt(rooms.size(), 0)
+	var at := rooms[0].get_center()
+	var mark := Rect2(at - Vector2(40, 20), Vector2(80, 40))
+	var by := ink._clear_of_rooms(mark, true)
+	assert_ne(by, Vector2.ZERO, "it lay on a room")
+	assert_eq(by.x, 0.0, "along its edge")
+	assert_false(rooms.any(func(b: Rect2) -> bool: return b.intersects(Rect2(mark.position + by, mark.size))))

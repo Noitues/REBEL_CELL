@@ -2,16 +2,28 @@ class_name RaidBoardWorks
 extends Node3D
 ## What the cell has built into the city for good, or what earlier raids left there: a STEEL GATE over a street, a walled up street,
 ## rubble, a one way street, gridlock. Real things in the street; the flat marks of RaidBoardMarks say the same from afar.
-## A gate's leaves slide open and shut; nothing else moves.
+## A gate's leaves run open and shut, are bent by every blow of a truck and at last torn off; nothing else moves. RaidBoardGates says when.
+
+## Both leaves of the gate over street `street` have met.
+signal met(street: int)
 
 const ORDER := 3
 const DEAD := preload("res://assets/raid/props/dead.glb")
 const FRAME := preload("res://assets/raid/props/gate_frame.glb")
 const LEAF := preload("res://assets/raid/props/gate_leaf.glb")
-## Seconds a gate takes.
-const GATE_SECONDS := 0.6
 const GATE_LEAF := 1.5
+## Half a leaf, and how far from the middle its post is (heights of the gate).
+const LEAF_HALF := 0.375
+const POST := 0.75
+## How far (radians) a leaf is turned on its post by the last blow but one, and one that is left when the other is torn off.
+const BENT := 0.6
+const HANGS := Vector3(0.18, 1.15, 0.12)
+## A leaf that was torn off falls flat ahead of the plough in so many seconds; how high it is carried (heights of the gate).
+const FALLS := 0.22
+const CARRIED := 0.12
 const SHRINK := 0.5
+## From close a gate is so much of its height, still as wide as its street: lower than the houses.
+const LOW := 0.7
 const STONES := 6
 const STONE_STEP := 17.0
 const ARROWS := 1.6
@@ -21,12 +33,16 @@ var look: RaidBoardLookData
 var bulk := 1.0:
 	set(v):
 		bulk = lerpf(1.0, v, SHRINK)
+		for q: Dictionary in _gates.values():
+			if q["piece"] != null:
+				_lay(q, clampf(float(q["falls"]) / FALLS, 0.0, 1.0))
 		for c in get_children():
-			if c.has_meta("high"):
-				(c as Node3D).basis = (c.get_meta("basis") as Basis).scaled(Vector3.ONE * float(c.get_meta("high")) * look.metre * bulk)
+			if c.has_meta("high"):  # on the map they lean to the camera, before the city; from close they stand on the road
+				(c as Node3D).basis = props.over_street(int(c.get_meta("street"))) * Basis.from_scale(_size(c, float(c.get_meta("high"))))
+				(c as Node3D).position = props.at_street(int(c.get_meta("street")))
 var props: RaidBoardProps
 var _model: RaidBoardModel
-var _gates: Dictionary = {}  # street -> {leaves, open: 0 to 1, want}
+var _gates: Dictionary = {}  # street -> {frame, leaves, open: 0 to 1, from, want, t: seconds since it was told to move, takes, bent: 0 to 1, blow: way (city), torn, piece: the leaf that was torn off, falls: seconds since the plough lost it}
 var _mats: Array[ShaderMaterial] = []
 
 
@@ -79,34 +95,147 @@ func is_gate(e: int) -> bool:
 	return _gates.has(e)
 
 
-## The gates as frame `f` has them; `jump` at once.
+## How gate `e` is just now: {open: 0 to 1, bent: 0 to 1, blow: the way (city) it is bent, torn, lit: 0 to 1, how bright its bars are}.
+func gate(e: int) -> Dictionary:
+	var q: Dictionary = _gates[e]
+	var pressed := float(q["t"]) < look.number(&"GATE_PRESS") + float(q["wait"])
+	return {"open": q["open"], "bent": q["bent"], "blow": q["blow"], "torn": q["torn"], "lit": 1.0 if pressed else lerpf(1.0, 0.25, q["open"])}
+
+
+## The gates as frame `f` has them; `jump` at once. A pair moves one after the other; one that is shut and no roadblock was broken by a truck.
 func show_frame(f: Dictionary, jump: bool) -> void:
 	for g: Dictionary in f["gates"]:
+		var after := 0.0
 		for e: float in g["streets"]:
-			if _gates.has(int(e)):
-				_gates[int(e)]["want"] = 1.0 if g["open"] else 0.0
-				if jump:
-					_gates[int(e)]["open"] = _gates[int(e)]["want"]
+			if not _gates.has(int(e)):
+				continue
+			var q: Dictionary = _gates[int(e)]
+			var want := 1.0 if g["open"] else 0.0
+			if jump or want != q["want"]:
+				q["want"] = want
+				q["from"] = q["open"]
+				q["wait"] = after
+				q["takes"] = look.number(&"GATE_OPEN" if g["open"] else &"GATE_SHUT")
+				q["t"] = INF if jump else 0.0
+			if jump:
+				q["open"] = want
+				_whole(q)
+				if not g["open"] and not (f["roadblocks"] as Array).has(e):
+					tear(int(e), Vector2.ZERO)
+			after += look.number(&"GATE_TWIN")
 	advance(0.0)
 
 
 func advance(delta: float) -> void:
-	for q: Dictionary in _gates.values():
-		q["open"] = move_toward(q["open"], q["want"], delta / GATE_SECONDS)
-		var leaves: Array = q["leaves"]
-		for i in leaves.size():
-			(leaves[i] as Node3D).position.x = (-1.0 if i == 0 else 1.0) * (0.5 + 0.85 * smoothstep(0.0, 1.0, q["open"])) * GATE_LEAF * 0.5
+	for e: int in _gates:
+		var q: Dictionary = _gates[e]
+		q["t"] = float(q["t"]) + delta
+		if q["open"] != q["want"]:
+			var share := clampf((float(q["t"]) - float(q["wait"]) - look.number(&"GATE_PRESS")) / float(q["takes"]), 0.0, 1.0)
+			share = share * share if q["want"] == 0.0 else 1.0 - pow(1.0 - share, 2.0)  # it falls shut, and is dragged open
+			q["open"] = lerpf(q["from"], q["want"], share)
+			if share >= 1.0 and q["want"] == 0.0:
+				met.emit(e)
+		_put_leaves(q)
+		if q["piece"] != null and float(q["falls"]) >= 0.0 and float(q["falls"]) < FALLS:
+			q["falls"] = float(q["falls"]) + delta
+			_lay(q, clampf(float(q["falls"]) / FALLS, 0.0, 1.0))
+
+
+func _put_leaves(q: Dictionary) -> void:
+	var frame: Node3D = q["frame"]
+	var blow: Vector2 = q["blow"]
+	var way := signf(frame.basis.z.dot(Vector3(blow.x, 0, blow.y))) if blow != Vector2.ZERO else 1.0
+	for i in 2:
+		var side := -1.0 if i == 0 else 1.0
+		var leaf: Node3D = q["leaves"][i]
+		var turn := Vector3(0, BENT * float(q["bent"]), 0)
+		if q["torn"]:
+			leaf.visible = i == 1
+			turn = HANGS
+		leaf.rotation = Vector3(turn.x, side * way * turn.y, side * turn.z)
+		var post := side * (POST + (0.85 * GATE_LEAF * 0.5) * float(q["open"]))
+		leaf.position = Vector3(post, 0, 0) - leaf.basis.x * side * LEAF_HALF
+
+
+## The leaves of gate `e` are bent `share` (0 to 1) along `blow`, the way (city) a truck drives at them.
+func bend(e: int, share: float, blow: Vector2) -> void:
+	_gates[e]["bent"] = share
+	_gates[e]["blow"] = blow
+
+
+## A truck that drives along `blow` (city) has torn the first leaf off gate `e`; the other hangs on its post.
+func tear(e: int, blow: Vector2) -> void:
+	var q: Dictionary = _gates[e]
+	q["torn"] = true
+	if blow != Vector2.ZERO:
+		q["blow"] = blow
+	if q["piece"] == null:
+		var piece := _node(RaidBoardDebris.mesh_of(LEAF), look.gate_high)
+		add_child(piece)
+		q["piece"] = piece
+	q["falls"] = FALLS
+	var way: Vector2 = q["blow"] if q["blow"] != Vector2.ZERO else _model.middle(e)[1]
+	carry(e, _model.middle(e)[0] + way * look.gate_high * bulk * 0.8, way)
+	q["falls"] = FALLS
+	_lay(q, 1.0)
+	_put_leaves(q)
+
+
+## The torn leaf of gate `e` hangs on a plough at city point `at` that goes along `way`.
+func carry(e: int, at: Vector2, way: Vector2) -> void:
+	var q: Dictionary = _gates[e]
+	q["falls"] = -1.0
+	q["at"] = at
+	q["way"] = way
+	_lay(q, 0.0)
+
+
+## The plough loses it: it falls flat beside its way.
+func drop(e: int) -> void:
+	_gates[e]["falls"] = 0.0
+
+
+## The leaf that was torn off, `share` of its fall done.
+func _lay(q: Dictionary, share: float) -> void:
+	var piece: Node3D = q["piece"]
+	var way: Vector2 = q["way"]
+	var high := look.gate_high * look.metre * bulk
+	var ahead := Vector3(way.x, 0, way.y)
+	var side := ahead.cross(Vector3.UP)
+	var stands := Basis(side, Vector3.UP, side.cross(Vector3.UP)) * Basis(Vector3.BACK, 0.14)
+	var fallen := share * share
+	piece.basis = (Basis(Vector3.UP, 0.25 * fallen) * Basis(side, -PI * 0.5 * fallen) * stands) * Basis.from_scale(Vector3(1.0, _lowered(), 1.0) * high)
+	piece.position = props.world(q["at"]) + Vector3.UP * high * lerpf(CARRIED, 0.06, fallen)
+
+
+## Gate `q` is as it was built.
+func _whole(q: Dictionary) -> void:
+	q["torn"] = false
+	(q["leaves"][0] as Node3D).visible = true
+	if q["piece"] != null:
+		(q["piece"] as Node).queue_free()
+		q["piece"] = null
 
 
 ## The models are 1 high: they stand `high` metres in street `e`.
 func _put(mesh: Mesh, e: int, high: float) -> MeshInstance3D:
 	var node := _node(mesh, high)
-	node.set_meta("basis", props.over_street(e))
-	node.basis = props.over_street(e).scaled(Vector3.ONE * high * look.metre * bulk)
+	node.set_meta("street", e)
 	node.set_meta("high", high)
+	node.basis = props.over_street(e) * Basis.from_scale(_size(node, high))
 	node.position = props.at_street(e)
 	add_child(node)
 	return node
+
+
+## How large a work that is `high` metres high stands: a gate is lower from close than on the map.
+func _size(node: Node3D, high: float) -> Vector3:
+	return Vector3(1.0, _lowered() if node.has_meta("gate") else 1.0, 1.0) * high * look.metre * bulk
+
+
+func _lowered() -> float:
+	return remap(bulk, 1.0, lerpf(1.0, look.low_bulk, SHRINK), 1.0, LOW)
 
 
 func _node(mesh: Mesh, high: float) -> MeshInstance3D:
@@ -124,12 +253,13 @@ func _node(mesh: Mesh, high: float) -> MeshInstance3D:
 ## Two leaves of steel between two posts; the leaves wear a lit bar.
 func _gate(e: int) -> void:
 	var frame := _put(RaidBoardDebris.mesh_of(FRAME), e, look.gate_high)
+	frame.set_meta("gate", true)
 	var leaves: Array[Node3D] = []
 	for i in 2:
 		var n := _node(RaidBoardDebris.mesh_of(LEAF), look.gate_high)
 		frame.add_child(n)
 		leaves.append(n)
-	_gates[e] = {"leaves": leaves, "open": 0.0, "want": 0.0}
+	_gates[e] = {"frame": frame, "leaves": leaves, "open": 0.0, "from": 0.0, "want": 0.0, "t": INF, "wait": 0.0, "takes": 1.0, "bent": 0.0, "blow": Vector2.ZERO, "torn": false, "piece": null, "falls": -1.0, "at": Vector2.ZERO, "way": Vector2.RIGHT}
 
 
 ## Stones all along street `e`: they slow whoever goes there.

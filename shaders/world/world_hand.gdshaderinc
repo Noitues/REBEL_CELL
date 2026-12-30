@@ -8,18 +8,38 @@ uniform sampler2D hand_quarter : filter_nearest, repeat_disable, hint_default_bl
 uniform sampler2D home_quarter : filter_nearest, repeat_disable, hint_default_black;
 uniform vec4 hand_home = vec4(0.0, 0.0, 0.0, 200.0); // HOME (world x, z), metres round it that have near houses now, metres a block takes to change
 uniform float hand_plan = 1.0; // how much of the raid's blueprint is left
+// A raid that is on: its board's ground, streets and houses stand behind a front of its own, far masses go down to a third.
+uniform vec4 raid_site = vec4(0.0, 0.0, 0.0, 800.0); // as hand_site
+uniform sampler2D raid_quarter : filter_nearest, repeat_disable, hint_default_black;
+uniform float raid_plan = 1.0; // how much of its blueprint is left
 const float TORN = 700.0;
 
 float cr_rand(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
 
-// How far the block at `p` has changed (0 to 1).
-float cr_turn(vec2 p) {
+float cr_front(vec2 p, vec4 site) {
 	vec2 mid = texture(block_map, (p - hand_map.xy) / hand_map.z).rg;
 	if (mid == vec2(0.0)) mid = floor(p / 15.0) * 15.0;
-	float cr_way = distance(mid, hand_site.xy) * hand_map.w + cr_rand(floor(mid)) * TORN;
-	return clamp((hand_site.z - cr_way) / hand_site.w, 0.0, 1.0);
+	float cr_way = distance(mid, site.xy) * hand_map.w + cr_rand(floor(mid)) * TORN;
+	return clamp((site.z - cr_way) / site.w, 0.0, 1.0);
+}
+
+// How far the block at `p` has changed (0 to 1).
+float cr_turn(vec2 p) {
+	return cr_front(p, hand_site);
+}
+
+// The same for the raid.
+float wr_turn(vec2 p) {
+	return raid_site.z <= 0.0 ? 0.0 : cr_front(p, raid_site);
+}
+
+// How far the raid's own house stands at `p`.
+float wr_house(vec2 p) {
+	if (raid_site.z <= 0.0) return 0.0;
+	float n = texture(block_map, (p - hand_map.xy) / hand_map.z).b;
+	return n > 0.5 && texelFetch(raid_quarter, ivec2(int(n + 0.5) - 1, 0), 0).r > 0.5 ? wr_turn(p) : 0.0;
 }
 
 float cr_quarter(vec2 p) {
