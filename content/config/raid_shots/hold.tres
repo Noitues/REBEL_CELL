@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="RaidShotsData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_shots_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+lists = Dictionary[StringName, Array]({
+&"FOAM": [
+{"on": "called", "do": "look", "look": "held", "wide": 230.0, "at": Vector2(0.46, 0.56), "to": 0.75},
+{"on": "there", "do": "hush", "look": "held", "by": 0.45, "round": 34.0},
+{"on": "there", "after": 0.3, "do": "spring"},
+{"on": "sprung", "after": 0.5, "do": "look", "look": "held", "wide": 224.0, "at": Vector2(0.46, 0.56), "to": 1.1, "ease": "line"},
+{"on": "sprung", "after": 1.1, "do": "out"},
+{"on": "sprung", "after": 2.6, "do": "leave", "to": 0.7}
+]
+})
+numbers = Dictionary[StringName, float]({})
