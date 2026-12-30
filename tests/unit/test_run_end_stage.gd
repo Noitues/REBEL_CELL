@@ -51,15 +51,23 @@ func _ended(kind: String) -> Control:
 	return net
 
 
+## A lost runner's photo is dim and crossed out; one who came home keeps theirs whole.
+func _check_print(stage: RunEndStage, crossed: bool) -> void:
+	assert_eq(stage.photo.crossed, 1.0 if crossed else 0.0, "%s: the photo is %s" % [stage.edge, "crossed out" if crossed else "whole"])
+
+
 func test_a_won_run_says_taken_and_goes_home() -> void:
 	var net := await _ended("completed")
 	var stage: RunEndStage = net.run_end
 	assert_eq(stage.edge, RunEndStage.TAKEN)
 	assert_true(stage.word.visible and stage.photo.visible and stage.verb.visible, "the end state shows at once without motion")
 	assert_eq(stage.photo.caption, RunManager.netrun.run.operative.name, "the photo is the runner's")
-	assert_eq(StringName(stage.photo.subject["class_id"]), RunManager.netrun.run.operative.class_id, "and their class's face")
+	assert_eq(stage.photo.class_id, RunManager.netrun.run.operative.class_id, "and their class's face")
+	_check_print(stage, false)
 	assert_false(stage.waiting(), "nothing to wait for")
 	assert_false(stage.verb.disabled)
+	stage.verb.grab_focus()
+	assert_false(stage.verb.sticker.focus_halo, "no outline on a sticker, its corner peels")
 	stage.verb.pressed.emit()
 	await _frames()
 	assert_null(RunManager.netrun, "TO THE CITY leaves the run")
@@ -69,6 +77,7 @@ func test_a_run_lost_outside_a_fight_says_down_without_a_wait() -> void:
 	var net := await _ended("died")
 	var stage: RunEndStage = net.run_end
 	assert_eq(stage.edge, RunEndStage.DOWN_STREET)
+	_check_print(stage, true)
 	assert_false(stage.waiting())
 	assert_true(stage.verb.visible)
 	assert_string_contains(stage.photo.tooltip_text, RunManager.netrun.run.operative.name, "the numbers are on hover over the photo")
@@ -87,6 +96,7 @@ func test_a_lost_fight_waits_then_falls() -> void:
 	assert_eq(stage.edge, RunEndStage.DOWN)
 	assert_true(stage.waiting(), "the player reads the lost fight")
 	assert_not_null(net.combat_scene, "the fight still stands")
+	_check_print(stage, false)  # not before the player has read the fight
 	assert_false(net.combat_scene.continue_shown(), "the fight offers the dead no next step")
 	assert_false(stage.verb.visible)
 	stage.go_on()
@@ -94,6 +104,7 @@ func test_a_lost_fight_waits_then_falls() -> void:
 	assert_false(stage.waiting())
 	assert_null(net.combat_scene, "the fight is gone")
 	assert_true(stage.verb.visible, "and the way home is there")
+	_check_print(stage, true)
 
 
 func test_played_and_skipped_end_the_same() -> void:
@@ -108,9 +119,9 @@ func test_played_and_skipped_end_the_same() -> void:
 					stage.seek(look.length(edge) * float(i) / 25.0)
 			stage.complete_motion()
 			pictures.append([stage.photo.position, stage.photo.scale, stage.photo.rotation_degrees, stage.word.scale, stage.verb.modulate.a,
-				stage.gauge.heat, stage.gauge.owed, stage.position])
+				stage.gauge.heat, stage.gauge.add, stage.photo.crossed, stage.position])
 		assert_eq(pictures[0], pictures[1], "%s: one end state" % edge)
-		assert_eq([pictures[1][5], pictures[1][6]], [6, 8], "%s: the Heat line waits at the old Heat with this run's part hatched" % edge)
+		assert_eq([int(pictures[1][5]), pictures[1][6]], [6, 8], "%s: the Heat line waits at the old Heat with this run's part hatched" % edge)
 
 
 func test_a_press_ends_the_edge() -> void:
@@ -126,9 +137,53 @@ func test_a_press_ends_the_edge() -> void:
 	assert_signal_not_emitted(stage, "verb_pressed", "the press that ends it does nothing else")
 
 
+func test_the_pressed_verb_goes_once_and_ends_at_once_when_skipped() -> void:
+	Motion.force_live = true
+	var stage: RunEndStage = add_child_autofree(RunEndStage.new())
+	stage.setup(RunEndStage.TAKEN, null, {"class_id": &"breaker", "id": &"op", "name": "HEX"}, {"from": 6, "to": 14, "max": 100})
+	stage.complete_motion()
+	watch_signals(stage)
+	stage.verb.pressed.emit()
+	assert_true(stage.verb.motion_running(), "it lifts and slams")
+	stage.verb.pressed.emit()
+	assert_signal_emit_count(stage, "verb_pressed", 1, "a second press asks for nothing again")
+	stage.verb.complete_motion()
+	assert_false(stage.verb.motion_running())
+	assert_eq(stage.verb.sticker.scale, Vector2.ONE, "down on the wall")
+
+
 func test_the_look_is_sound() -> void:
 	var look := RunEndLookData.shipped()
 	assert_eq(Array(look.validate()), [])
 	assert_almost_eq(look.length(RunEndStage.TAKEN), 2.2, 0.001)
 	assert_almost_eq(look.length(RunEndStage.DOWN), 3.6, 0.001)
 	assert_almost_eq(look.length(RunEndStage.DOWN_STREET), 2.5, 0.001)
+
+
+func test_our_ground_goes_dark_from_the_outside_in_and_the_hq_last() -> void:
+	var campaign := CityLabCampaign.new()
+	var city: CityViewGround = add_child_autofree(CityViewGround.new(load(CityViewLookData.CONFIG_PATH) as CityViewLookData))
+	city.size = Vector2(1280, 720)
+	city.open(CityLabCampaign.CITY, CityLabCampaign.MAP, campaign.from, campaign.to, city.size)
+	var ground := LastGround.new(city, campaign.model(), RunEndLookData.shipped())
+	var order := ground.order()
+	assert_eq(order.size(), campaign.ours.size(), "every district of ours")
+	assert_eq(order[-1], CityViewModel.HOME, "the HQ is the last one")
+	for i in order.size():
+		assert_eq(ground.power(i, 0.0), 1.0, "all burn at first")
+		assert_eq(ground.power(i, 1.0), 0.0, "all are dark in the end")
+		if i > 0:
+			assert_gte(ground.power(i, 0.5), ground.power(i - 1, 0.5), "never dark before one that lies farther out")
+	for edge: StringName in [LastLightsStage.LAST, LastLightsStage.STOP]:
+		var ends: Array = []
+		for skip in [false, true]:
+			var lights: LastLightsStage = add_child_autofree(LastLightsStage.new())
+			lights.setup(edge, ground, [{"class_id": &"breaker", "id": &"a", "name": "HEX"}, {"class_id": &"breaker", "id": &"b", "name": "JAX"}] as Array[Dictionary])
+			watch_signals(lights)
+			if not skip:
+				for i in 20:
+					lights.seek(RunEndLookData.shipped().length(edge) * i / 20.0)
+			lights.complete_motion()
+			assert_signal_emitted(lights, "rested")
+			ends.append([(lights.row.get_child(0) as Control).position.snappedf(0.01), lights.clock(), ground.home().snappedf(0.01)])
+		assert_eq(ends[0], ends[1], "%s: played and skipped end the same" % edge)

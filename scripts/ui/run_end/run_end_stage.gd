@@ -28,9 +28,9 @@ const HERO_TURNS := 10
 var edge: StringName = TAKEN
 var street: StreetRouteView = null
 var house: HousePower = null
-var photo: Polaroid = null
+var photo: RunnerPhoto = null
 var word: VinylSticker = null
-var gauge: HeatGauge = null
+var gauge: CityHeatLine = null
 var verb: VinylButton = null
 ## The page that leaves first (the loot sheet of the last fight); the stage moves it, its owner frees it.
 var sheet: Control = null
@@ -63,12 +63,11 @@ var _heads: Dictionary = {}
 ## The lamp posts under the word: which one -> how it stands (int -> Transform3D).
 var _poles: Dictionary = {}
 var _poles_away := false
-var _face: FallingBits = null
 var _shade: ColorRect = null
-var _print: SubViewport = null
 var _go: VinylButton = null
 var _waiting := false
 var _asked := false
+var _left := false
 var _called := false
 var _fell := false
 var _late := false
@@ -120,7 +119,7 @@ func lay_fight(page: CanvasItem, picture: Texture2D, p_hub: Rect2) -> void:
 	add_child(fight)
 	move_child(fight, 0)
 	if picture == null:
-		picture = photo.portrait  # headless: nothing to see, the clock still runs
+		picture = PlaceholderTexture2D.new()  # headless: nothing to see, the clock still runs
 	fight.setup(picture, Rect2(Vector2.ZERO, size), size.y, _look.fight_cell_px * _px())
 	fight.visible = false
 
@@ -204,12 +203,14 @@ func _rest() -> void:
 	_playing = false
 	_asked = true
 	seek(_look.length(edge))
-	var marks: Array[int] = []
-	marks.assign(_heat.get("marks", []))
-	gauge.set_heat(_heat_before(), int(_heat.get("max", 100)), marks)  # the game's one Heat memory stays at the old Heat: the city counts it
-	gauge.complete_motion()
+	HeatPoster.remember(_heat_before())  # the city counts from the old Heat
 	verb.grab_focus()
 	rested.emit()
+
+
+## The pose the street's camera rests in at the end (null without a street): a path out of the street and up starts here.
+func last_pose() -> NetrunPose:
+	return _pose_in
 
 
 ## The stage goes with the dive back to the city, 0 .. 1: its photo and words fade, the street gets its own light back.
@@ -595,9 +596,8 @@ static func _flicker(k: float) -> float:
 # --- The person -------------------------------------------------------------------------------
 
 func _build_person(who: Dictionary) -> void:
-	photo = Polaroid.new(String(who.get("name", "")), "[PORTRAIT]", _look.photo_tilt)
+	photo = RunnerPhoto.new(who)
 	photo.name = "RunnerPhoto"
-	photo.set_operative(StringName(who.get("class_id", &"")), StringName(who.get("id", &"")))
 	add_child(photo)
 	word = VinylSticker.new()
 	word.name = "RunEndWord"
@@ -606,24 +606,6 @@ func _build_person(who: Dictionary) -> void:
 	word.font_step = roundi(_look.word_px)
 	word.tilt_deg = _look.word_tilt
 	add_child(word)
-	if edge != TAKEN:
-		_build_face()
-
-
-## The face as a picture of its own: it runs out of the photo, which stays, empty.
-func _build_face() -> void:
-	_print = SubViewport.new()
-	_print.size = Vector2i.ONE * _look.face_px
-	_print.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	add_child(_print)
-	var pic := Control.new()
-	pic.size = _print.size
-	pic.draw.connect(func() -> void: PortraitArt.draw(pic, Rect2(Vector2.ZERO, pic.size), photo.subject))
-	_print.add_child(pic)
-	photo.portrait = PeopleRow.empty_print(_look)
-	_face = FallingBits.new()
-	_face.name = "FaceRunsOut"
-	photo.add_child(_face)
 
 
 ## A landing: big and clear, then flat on the wall. `k` 0 .. 1.
@@ -640,8 +622,8 @@ func _seek_person() -> void:
 		_rise(_k(&"photo"))
 	else:
 		_slap(photo, _k(&"photo"), _look.photo_tilt, _look.drop_from)
-	if _face != null:
-		_face.set_k(_k(&"face"))
+	if edge != TAKEN:
+		photo.crossed = _k(&"cross")
 	if fight != null:
 		var gone := _k(&"fall")
 		fight.set_k(gone)
@@ -684,32 +666,52 @@ func _knock(part: StringName) -> Vector2:
 # --- The words round it -----------------------------------------------------------------------
 
 func _build_words() -> void:
-	gauge = HeatGauge.new()
+	# The city's own Heat line, on its own place: it stays where it is when the city takes over.
+	gauge = CityHeatLine.new(load(CityViewLookData.CONFIG_PATH) as CityViewLookData)
+	gauge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	gauge.lines.assign(_heat.get("marks", []))
+	gauge.heat = _heat_before()
+	gauge.add = int(_heat.get("to", 0)) - _heat_before()
+	gauge.drawn = 1.0  # it does not count here: this run's part hangs on it hatched, and the city fills it
+	gauge.next = int(_heat.get("max", 100))
+	for line in gauge.lines:
+		if line > gauge.heat:
+			gauge.next = line
+			break
+	gauge.over = gauge.add > 0 and gauge.heat + gauge.add >= gauge.next
 	add_child(gauge)
 	verb = VinylButton.new(VERB, VinylSticker.Fill.PINK, UiTheme.TITLE)
 	verb.name = "ToTheCity"
-	verb.pressed.connect(func() -> void: verb_pressed.emit())
+	verb.sticker.outlined = false
+	verb.pressed.connect(_leave_by_verb)
 	add_child(verb)
 	verb.sticker.fit_fold_room(verb.sticker.text)  # (in the tree only) its corner lifts under the focus: never over a letter
 	_go = VinylButton.new(VERB_WAIT, VinylSticker.Fill.WHITE, UiTheme.HEADING)
 	_go.name = "GoOn"
 	_go.visible = false
+	_go.sticker.outlined = false
 	_go.pressed.connect(go_on)
 	add_child(_go)
 	_go.sticker.fit_fold_room(_go.sticker.text)
+
+
+## Home: the way starts with the press, while the sticker slams down and falls apart.
+func _leave_by_verb() -> void:
+	if _left:
+		return
+	_left = true
+	var bits := BinaryBits.new()
+	bits.name = "VerbBits"
+	add_child(bits)
+	var at := verb.get_global_rect().get_center()
+	verb.slam_away(bits, Vector2(at.x, size.y), _look.press_lift_s, _look.press_slam_s, _look.press_grow)
+	verb_pressed.emit()
 
 
 func _seek_words() -> void:
 	var h := _k(&"heat")
 	gauge.visible = h > 0.0
 	gauge.modulate.a = h
-	if h > 0.0:
-		# It does not count here: this run's part hangs on it hatched, and the city fills it.
-		gauge.heat = _heat_before()
-		gauge.heat_max = int(_heat.get("max", 100))
-		gauge.shown_heat = gauge.heat
-		gauge.owed = int(_heat.get("to", 0)) - gauge.heat
-		gauge.queue_redraw()
 	var v := _k(&"verb")
 	verb.visible = v > 0.0
 	verb.modulate.a = v
@@ -729,11 +731,6 @@ func _lay() -> void:
 	photo.pivot_offset = photo.size * 0.5
 	photo.position = _photo_at(photo.size, px)
 	word.place_center(photo.position + Vector2(photo.size.x * 0.5, photo.size.y + _look.word_under_px * px))
-	gauge.position = _look.heat_at_px * px
-	if _face != null:
-		var side: float = photo.caption_layout()["image"]
-		var at := Rect2(Vector2((photo.size.x - side) * 0.5, Polaroid.CAPTION_INSET), Vector2.ONE * side)
-		_face.setup(_print.get_texture(), at, size.y * _look.road_at - photo.position.y, _look.face_cell_px * px)
 	_go.position = Vector2(photo.position.x + (photo.size.x - _go.size.x) * 0.5, size.y - _look.verb_margin_px.y * px - _go.size.y)
 	verb.position = size - _look.verb_margin_px * px - verb.size
 

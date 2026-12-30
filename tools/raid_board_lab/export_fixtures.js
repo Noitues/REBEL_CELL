@@ -1,8 +1,9 @@
 // Plays raids of the browser build with its own rules and writes what a raid board has to draw, frame by frame.
 //   node tools/raid_board_lab/export_fixtures.js <folder with the browser build's .js files> <output folder> [raids | turn | dark | orders | wall | cut | drop | found | burned | spoils | stay | hand | extras | works | book
-//   | fell | held | hq0 | two | jamheld | gatecrowd | gatebreak | grid | backfire | boomerang | busy | crush | good | marketday | mutiny | panic | spill
+//   | fell | held | hq0 | two | jamheld | gatecrowd | gatebreak | grid | world | backfire | boomerang | busy | crush | good | marketday | mutiny | panic | spill
 //   | stampede | wipeout | site_freight | site_harbor | site_market
 //   | card_spike | card_ghost | card_overclock | card_rewire | card_kill]
+//   world: world_1.json, the districts of one campaign. id = the rules' number, blocks = indices into city.json's blocks, takes = what of the boss a won tier 3 site switches off, tier 0 = no netrun there.
 // Output: city.json (streets, blocks, buildings, river: the same for every raid) and one raid_*.json per raid.
 // The frames follow RaidBoardModel (scripts/ui/raid_board/raid_board_model.gd). The GDScript core has to fill the
 // same fields later, so these files are also its first golden record.
@@ -256,6 +257,14 @@ function turn(s, at) {
     shot(S.step(s), 'step');
   }
   return f;
+}
+/** One campaign's whole city: every district with its number in the rules, what its site is, its tier and which blocks are its ground. */
+if (wants('world')) {
+  const g = J.begin(1, false), c = g.c, w = S.G.worldOf(c.seed), t = g.city;
+  write('world_1.json', {
+    build: J.BUILD, campaign_seed: 1, world: c.seed, home: w.home, start: w.start, held: c.held, boss: t.boss,
+    districts: w.districts.map(d => ({ id: d.i, kind: d.i === w.home ? 'HQ' : d.kind, name: d.i === w.home ? 'HQ' : S.siteName(c.seed, d.i), x: C.nodes[d.site][0], y: C.nodes[d.site][1], corner: d.site, house: d.house, tier: t.tier[d.i] || 0, takes: t.off[d.i] || '', next: d.next, blocks: d.lots })),
+  });
 }
 if (wants('turn')) { const s = setUp(1, false, 0), f = turn(s, 5), o = board(s, 'turn'); o.campaign_seed = 1; o.frames = f; write('raid_turn.json', o); console.log('  combos', [].concat(...f.map(q => q.combos.map(c => c.kind))).join(' ')); }
 

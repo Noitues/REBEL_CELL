@@ -22,7 +22,7 @@ In Godot the order is one paper among others on the HQ page; the old raid then r
 | 5 | 1.7-2.2 | Their order slaps down top left; stamp at 2.0 | Still | The brightest thing on the screen | Paper lightest | Order at px (12, 12): its place in the raid | Site |
 | 6 | 2.5 | The verb slaps on where JACK IN hangs | Still | Lower right | none | TO THE POSTS | All; waits |
 
-**Making room.** REST is a fit of our ground, and their start lies outside it: in this example the site stood on the bottom edge (y 670), its name cut off. While a raid is at hand the fit also takes their start (24 px room) and the site's name (60 px): 8798 becomes 10227 m across. It must be the same fit for the dashes in B1.
+**Making room.** REST is a fit of our ground, and their start lies outside it: in this example the site stood on the bottom edge (y 670), its name cut off. While a raid is at hand the fit also takes their start (24 px room) and the site's name (60 px): 9012 becomes 10611 m across. 
 
 **Last raid (two sites, then the HQ):** beats 3 and 4 once per target, 0.4 s each, the HQ last: 3.6 s.
 
@@ -39,7 +39,7 @@ About four times a campaign. First raid 3.0 s; later 1.6 s: 2 and 3 together, or
 - **DATA. MUST 5:** the raid at hand (start, targets, route, order) before the raid's board exists.
 - NICE: paper and stamp sound; the order's third row as a black bar (ruling on raid group 1).
 
-Reused: `CityViewStage`, `CityHeatLine`, `PencilSet`, `RaidPaper`, `RaidBoardColumn`, `RaidSticker`.
+**Built:** `RaidAtHandView`, `RaidAtHandPlan`, `RaidLine` (`scripts/ui/transition/`), numbers in `content/config/raid_at_hand_look.tres`. The city gives a function from metres to pixels and answers one signal.
 
 ## 7. Open rule questions
 1. May the player still buy, level and look before the posts? *Default: yes, everything but a new run.*

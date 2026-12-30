@@ -113,7 +113,11 @@ var grid_target: TargetEdgeMarker = null
 const GRID_LEAN_MIN := 1.0
 ## The map drawn on the city (Grid, raids); freed when another panel opens.
 var city_overlay: CityMapOverlay = null
-var _settings_panel: PauseMenu = null
+var _settings_panel: PauseMenu:
+	get:
+		return panels.pause_menu if panels != null else null
+## The panels always within reach (PAUSE, HQ, CREW).
+var panels: PanelLayer = null
 var _last_warned_raid: String = ""
 ## Site picked on the Grid map (its card and actions show in the side column) or the
 ## raid target node.
@@ -142,6 +146,12 @@ func _ready() -> void:
 	# Subtitles sit in the top band, clear of every control on these screens (H20).
 	Dialogue.dock_default()
 	_build_ui()
+	panels = PanelLayer.mount(self, func() -> StringName: return &"city")
+	hud.make_way(PanelLayer.LOOK.tabs_at, panels.tabs)
+	panels.pause_at = func() -> Vector2:
+		return Vector2((size.x - PauseMenu.MENU_SIZE.x) / 2.0, SubtitleStrip.top_below(PAUSE_TOP))  # under the subtitle band (H22: the top bar grows with its words)
+	# ART-0 F (ported from art-pass W8a, §10 rule 6): the open modals close before the title.
+	panels.leave = func() -> void: PageTransition.after_modals(self, RunManager.go_to_title)
 	var args := OS.get_cmdline_user_args()
 	for a in args:
 		# Design review: portrait and slice-icon styles.
@@ -1280,17 +1290,8 @@ func open_codex() -> void:
 
 
 func open_settings() -> void:
-	if _settings_panel != null:
-		_settings_panel.queue_free()
-		_settings_panel = null
-		return
-	_settings_panel = PauseMenu.new()
-	_settings_panel.position = Vector2((size.x - PauseMenu.MENU_SIZE.x) / 2.0, SubtitleStrip.top_below(PAUSE_TOP))  # under the subtitle band (H22: the top bar grows with its words)
-	_settings_panel.resumed.connect(open_settings)
-	# ART-0 F (ported from art-pass W8a, §10 rule 6): the open modals close before the title.
-	_settings_panel.quit_to_title.connect(func() -> void: open_settings(); PageTransition.after_modals(self, RunManager.go_to_title))
-	add_child(_settings_panel)
-	get_tree().paused = false
+	if panels != null:
+		panels.toggle(&"pause")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -3109,7 +3110,7 @@ func _place_hq() -> void:
 			var fold := hq_legend.fit_size()
 			# Top level: the page's scroll would clip it in the bar (a top-level item draws on the canvas).
 			hq_legend.top_level = true
-			var right := hud.daemon_button.get_global_rect().position.x if hud.daemon_button.is_visible_in_tree() else band.end.x
+			var right := hud.daemon_button.get_global_rect().position.x if hud.daemon_button.is_visible_in_tree() else (PanelLayer.LOOK.tabs_at.position.x if panels != null else band.end.x)
 			hq_legend.global_position = Vector2(right - HqLayout.GAP - fold.x, band.get_center().y - fold.y * 0.5)
 		else:
 			hq_legend.position = Vector2(area.x - HqLayout.MARGIN - ls.x, top)
@@ -7353,7 +7354,7 @@ func _refresh_status() -> void:
 		# YOUR NETWORK is its terminal for the Cell's state (Heat settles on the raid report).
 		hud.hide_heat()
 		hud.set_stats([], [])
-		hud.loadout_button.visible = false
+		hud.show_loadout(false)
 		hud.set_daemons([] as Array[StringName])
 		return
 	# HQ-B (Q1): Heat is the gauge in the bar's first slot (the HEAT stat tag gave it its place);
@@ -7376,7 +7377,7 @@ func _refresh_status() -> void:
 		# H24 S16: whose numbers these are (a run adds its own group).
 		[[0, tr("CAMPAIGN"), tr("The campaign's numbers: they stay between runs.")]])
 	var op := selected_op()
-	hud.loadout_button.visible = op != null
+	hud.show_loadout(op != null)
 	if op != null:
 		hud.set_daemons(op.daemon_ids)
 

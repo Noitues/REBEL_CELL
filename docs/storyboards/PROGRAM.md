@@ -19,6 +19,9 @@ The orchestrator reviews and approves; nothing is built from an unapproved board
 | Sequence | Stage | Notes |
 |---|---|---|
 | raid: FLASHOVER | approved, being built | the pilot |
+| raid package 0 (split, shared pieces) | joined 2026-12-30 | `raid/BUILD_PLAN.md` |
+| raid packages 1 clock, 3 walls, 4 hold | building | helper sessions `claude/helper-raid-clock`, `-walls`, `-hold`; brief `briefs/raidpack.md` |
+| raid group 4, endings | building | helper raidend |
 
 ## Rulings of the orchestrator on the flow map (2026-12-30; the designer can overrule any of them)
 1. The spine is option 1 of `FLOW.md`: ONE CITY, DOWN IS IN. No cuts between modes. Place crosses city edges, person crosses netrun edges.
@@ -40,8 +43,8 @@ The orchestrator reviews and approves; nothing is built from an unapproved board
 | firstnight: the start of a campaign | A3, A6, B4 | helper firstnight | A3 approved, building; A6 revised (a real flight); B4 shelved (no hub events in the rules) |
 | end: won and lost | H1, H3, H6 | helper end | approved |
 | stickers | G2 | helper answer | approved |
-| world: one city, never left | all edges | helper world | boarding |
-| fight: the four-wedge fight | C1, D1 | helper fight | boarding |
+| world: one city, never left | all edges | helper world | `World` is on the hub: one city, one camera, title to street (`WORLD.md`); its screens move over one at a time |
+| fight: the four-wedge fight | C1, D1 | helper fight | approved: the ring is the lock on the room's door |
 
 ## Always within reach (designer, 2026-12-30)
 The designer confirmed "down is in" and added: "Several UI aspects should be always available like the pause menu, like the HQ panel, crew panel, etc. they all provide information necessary for players to understand their power, abilities, and options during raids, netrun combats. Only not available while in the title screen."
