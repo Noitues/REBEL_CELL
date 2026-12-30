@@ -15,6 +15,7 @@ const SKY := preload("res://shaders/world/world_sky.gdshader")
 const INK := preload("res://shaders/world/world_ink.gdshader")
 ## Metres the light front runs until every house it means has changed.
 const FULL := 2300.0
+const GLOW_FROM := 0.95
 const REACH := 800.0
 ## A block round HOME may have its middle so much farther out than `home_reach` (great blocks come whole).
 const HOME_RIM := 400.0
@@ -27,6 +28,7 @@ var numbers: WorldLookData = load(WorldLookData.CONFIG_PATH)
 var layer: WorldCityLayerData = load(WorldCityLayerData.CONFIG_PATH)
 var core: GenomeCore
 var street: WorldStreet
+var raid: WorldRaid
 var _far: CityFar
 var _pose: WorldPose
 var _open := false
@@ -88,6 +90,9 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 		var m := (_view.get_node(part.capitalize()) as MeshInstance3D).material_override as ShaderMaterial
 		m.shader = WorldShaders.of(part)
 		_shared.append(m)
+	var puff := (_smoke.multimesh.mesh as QuadMesh).material as ShaderMaterial
+	puff.shader = WorldShaders.of("smoke")
+	_shared.append(puff)
 	_house = _house_like(_mats[0])
 	_home_house = _house_like(_mats[0])
 	_home_house.set_shader_parameter(&"home_house", 1.0)
@@ -160,6 +165,17 @@ func open_bay(id: String, into := Transform3D.IDENTITY, half := Vector4.ZERO, de
 		_give(list, &"street_hole", Projection(into))
 		_give(list, &"hole_half", Vector4.ZERO if id == "" else half)
 		_give(list, &"hole_deep", deep)
+
+
+## The raid that `stage` shows stands in the World from now on, with the houses of `near` (CityMeshes.borrow_near); its light front has not left the site yet
+## (`WorldRaid.front`). A raid that stands already stays as it is. The stage's camera is the World's for so long. The one before leaves.
+func open_raid(stage: RaidBoardStage, near: CityNear) -> WorldRaid:
+	if raid != null and raid.stage == stage:
+		return raid
+	if raid != null:
+		raid.leave()
+	raid = WorldRaid.new(self, stage, near)
+	return raid
 
 
 ## True when the street of `site` stands.
@@ -318,6 +334,17 @@ func on_slant(pose: Vector3) -> WorldPose:
 ## The stand the player sees now.
 func shown() -> WorldPose:
 	return _pose
+
+
+## The picture stands still while a panel lies over all of it (`on`).
+func freeze(on: bool) -> void:
+	_view.render_target_update_mode = SubViewport.UPDATE_DISABLED if on else SubViewport.UPDATE_WHEN_VISIBLE
+
+
+## What shines blooms as the city view has it, `share` of the way to `intensity`, from `threshold` on.
+func set_glow(share: float, intensity: float, threshold: float) -> void:
+	_eye.environment.glow_intensity = lerpf(look.bloom, intensity, share)
+	_eye.environment.glow_hdr_threshold = lerpf(GLOW_FROM, threshold, share)
 
 
 ## The camera stands at `pose`; everything else follows from it.

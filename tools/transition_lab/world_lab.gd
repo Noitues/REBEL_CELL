@@ -6,13 +6,17 @@ extends Control
 ##   --edge=jack: the real city view: a place, a person, JACK IN, down, and up again
 ##   ... world_lab.tscn -- --out=<dir> --stills=down:0.0,down:3.0,run:0,title:0     (single frames)     --measure     (what it costs on this machine)
 
-const LONG := {"down": 9.6, "up": 4.0, "title": 3.2, "on": 3.0}
+const LONG := {"raid": 1.8, "down": 9.6, "up": 4.0, "title": 3.2, "on": 3.0}
+const RAIDED := 6
 const THEIRS := CityViewModel.THEIRS
 const MEASURED := ["title:0", "core:0", "city:0", "down:2.5", "down:4.0", "down:5.2", "down:7.0", "run:0"]
 const FRAMES := 180
 
 var world := World.of_session()
 var campaign := CityLabCampaign.new()
+var board: RaidBoardView
+var raid_from: HeldPose
+var raid_end: HeldPose
 var site := 1
 var picked: WorldPose
 var rest: WorldPose
@@ -51,6 +55,8 @@ func _ready() -> void:
 	print("TOOK street ms ", Time.get_ticks_msec() - t, " longest piece ", world.street.longest, " ", world.street.fronts.summary, " columns ", world.street.plan.columns, " missing ", WorldShaders.missing)
 	_facts()
 	_poses()
+	if arg.has("raid"):
+		_raid_in()
 	if arg.get("edge", "") == "jack":
 		await _jack()
 		return
@@ -70,6 +76,32 @@ func _ready() -> void:
 		return
 	_edge = arg.get("edge", "down")
 	show_at(_edge, 0.0)
+
+
+## A recorded raid (6) in the World, as F2 brings it.
+func _raid_in() -> void:
+	var fix := "res://tools/raid_board_lab/fixtures/"
+	var model := RaidBoardModel.read(fix + "raid_works.json", RaidBoardCity.read(fix + "city.json"), RaidBoardBook.read(fix + "book.json"))
+	var t := Time.get_ticks_msec()
+	CityMeshes.of_session().prepare_near("works", model)
+	var near := CityMeshes.of_session().borrow_near("works")
+	print("TOOK raid near ms ", Time.get_ticks_msec() - t)
+	t = Time.get_ticks_msec()
+	board = RaidBoardView.new()
+	add_child(board)
+	board.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	board.open(model, 0, false, [], near)
+	raid_end = HeldPose.of(board.stage.camera, _held())
+	world.open_raid(board.stage, near)
+	print("TOOK raid in the World ms ", Time.get_ticks_msec() - t, " missing ", WorldShaders.missing)
+	world.show_from(rest)
+	raid_from = HeldPose.of(world.camera, _held())
+	world.lend(board)
+
+
+func _held() -> Vector3:
+	var p := world.at(RAIDED)
+	return Vector3(p.x, 0, p.y) * world.look.metre
 
 
 func _jack() -> void:
@@ -201,6 +233,11 @@ func show_at(edge: String, t: float) -> void:
 			world.street.set_front_light(id, 1.0, t)
 		"core":
 			world.show_from(core)
+		"raid":  # F2, the World's part of it
+			board.stage.look_from(raid_from.mix(raid_end, 1.0 - pow(1.0 - clampf(t / 1.1, 0.0, 1.0), 3.0)))
+			var lit := clampf((t - 0.05) / 0.8, 0.0, 1.0)
+			world.raid.front(world.at(RAIDED), WorldRaid.FULL * pow(lit, 2.2))
+			board.marks.modulate.a = smoothstep(1.0, 1.2, t)
 		"city":
 			world.show_from(rest)
 
