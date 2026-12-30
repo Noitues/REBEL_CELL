@@ -10805,3 +10805,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The stickers of `ConfirmDialog` wear no lime outline any more; the corner peels (designer, 2026-12-11).
 
 - The test that every tooltip is marked for translation is gone (`test_anim_r5_combat.gd`). The list of words is still exported until the one clean-up, because another test compares it.
+
+## 2026-12-30 - The lab's fight is drawn after its plates; the hall and a boss's bars are lighter (storyboard group "fight")
+- `tools/fight_lab`: ring, papers and cards after `plates/fight_*.jpg` behind the same interface, until the real pieces come from `port-campaign-b` (table in `fight_room_built.md`). Lab only, no rule in it.
+- `street_route.tres`, `rooms.lock`: `hall_rest` 0.5 -> 0.65; new `bar_rim` 3.4, the store's light on the edges of a boss's bars (orchestrator). No schema change.

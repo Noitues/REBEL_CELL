@@ -123,7 +123,8 @@ func at(t: float) -> Dictionary:
 		var w := rec.wedges[i]
 		wedges.append({"us": w["side"] == "yours", "kind": String(w["kind"]).to_lower(), "hp": int(w["health"]), "after": rec.after[i] if held else rec.before[i],
 			"falls": rec.falls_after[i] if held else rec.falls_before[i], "amount": int(w["amount"]), "times": int(w["acts"]), "block": int(w["block"]),
-			"statuses": (w["statuses"] as Dictionary).duplicate(), "plan": t < send, "hot": 0.0, "dim": 0.0, "turned": 0.0, "hit": 0.0, "carded": false, "ring": 0.0, "threat": 0.0, "fell": false})
+			"statuses": (w["statuses"] as Dictionary).duplicate(), "plan": t < send, "hot": 0.0, "dim": 0.0, "turned": 0.0, "hit": 0.0, "carded": false, "ring": 0.0, "threat": 0.0, "fell": false,
+			"id": int(w["id"]), "asleep": bool(w["sleeping"]), "tags": (w["buffs"] as Array).map(func(b: Variant) -> String: return String(b)) if t < zero + acting_s() else []})
 	var cards: Array[Dictionary] = []
 	for k in range(played.size()):
 		var t0 := LIFT + CARD * k
@@ -139,6 +140,8 @@ func at(t: float) -> Dictionary:
 			on["times"] = 1
 			on["plan"] = false
 			on["falls"] = false
+		if t >= t0 + FLY + hold and t < zero + acting_s() and not bool(played[k]["takes"]):
+			(on["tags"] as Array).append(String((rec.turn["hand"] as Array)[played[k]["hand"]]))
 		on["carded"] = bool(on["carded"]) or (t >= t0 + FLY and t < zero + acting_s())
 	var lines: Array[Dictionary] = []
 	if held and t < last0 + FLY + HOLD + 0.5:
@@ -173,7 +176,8 @@ func at(t: float) -> Dictionary:
 		"energy": int(rec.next["energy"]) if next else (int(rec.turn["energy_left"]) if laid else int(rec.turn["energy"])), "cards": cards,
 		"hand": rec.next["hand"] if next else rec.turn["hand"], "press": clampf(1.0 - absf(t - send - 0.08) / 0.1, 0.0, 1.0),
 		"gone": run(t, send, 0.2) * (1.0 - run(t, land0 + 0.1, DEAL)), "new_hand": next, "live": 1.0 - run(t, send, 0.2) + run(t, land0, 0.2),
-		"land": clampf(1.0 - (t - land0) / 0.35, 0.0, 1.0) if next else 0.0, "health": health, "enemy": rec.enemy, "rule": rec.rule, "helpers": rec.turn["helpers"]}
+		"land": clampf(1.0 - (t - land0) / 0.35, 0.0, 1.0) if next else 0.0, "health": health, "enemy": rec.enemy, "rule": rec.rule, "helpers": rec.turn["helpers"],
+		"shields": int(rec.turn["you"]["shields"]), "energy_max": int(rec.next["energy"]) if next else int(rec.turn["energy"]), "signature": rec.signature, "asleep": "SEALED" if rec.rule.contains("sealed") else "ASLEEP"}
 
 
 static func shown_ours(w: Dictionary) -> bool:
@@ -192,6 +196,7 @@ func _take_next(w: Dictionary, id: int, plan: bool) -> void:
 			w["amount"] = int(n["amount"])
 			w["times"] = int(n["acts"])
 			w["statuses"] = n["statuses"]
+			w["asleep"] = bool(n["sleeping"])
 			w["plan"] = plan
 			w["after"] = int(rec.next["preview_before_cards"]["wedge_health"][id])
 			w["falls"] = rec.next["preview_before_cards"]["sides"][id] != n["side"]

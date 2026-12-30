@@ -113,6 +113,7 @@ func _mount_stand_in() -> void:
 	layer.add_child(_glass)
 	_screen = FightScreen.new()
 	_screen.visible = false
+	_screen.phase = 1 if String(_args.get("fight", "")) == "boss" else 0
 	layer.add_child(_screen)
 	_over = Control.new()
 	_over.draw.connect(_draw_over)
@@ -187,6 +188,7 @@ func _boss_phase(next: FightTake) -> void:
 	var cfg: Dictionary = StreetRouteConfigData.shipped().rooms["lock"]["take"]
 	var red := _red
 	_red = now / 2.0
+	_screen.phase = now + 1
 	var step := func(t: float) -> void:
 		var s := LockTake.phase(cfg, t, red, _red)
 		_lock.put(s)
@@ -317,6 +319,7 @@ static func _drained(end: Dictionary, k: float) -> Dictionary:
 		var from_top := absf(float(i if i <= 6 else 12 - i)) / 6.0
 		if bool(w["us"]):
 			w["turned"] = clampf(k * 1.6 - from_top * 0.6, 0.0, 1.0)
+	d["ours"] = (d["wedges"] as Array).filter(func(w: Dictionary) -> bool: return FightTake.shown_ours(w)).size()
 	return d
 
 
