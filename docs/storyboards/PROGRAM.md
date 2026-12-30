@@ -31,7 +31,7 @@ The orchestrator reviews and approves; nothing is built from an unapproved board
 |---|---|---|---|
 | city: the city view and netrun choice itself | B1, B2, G5 | helper city | listed |
 | rooms: room to room | C1, C3, C5, C6, D2 | helper rooms | listed |
-| runend: how a run ends | D3, D4, H5 | helper runend | listed |
+| runend: how a run ends | D3, D4, H5 | helper runend | approved |
 | doors: into and out of the game, the shared pieces | A1, A2, A4, A5, P1 to P4, H7 | helper doors | listed |
 | answer: the city answers | E1, E2, G1, G3 | after city | listed |
 | cityraid: city and raid | F1, F2, F6, F7 | after city | listed |
@@ -51,3 +51,6 @@ Every board leaves their fixed place on the screen free and says what happens wh
 ## Rulings on raid group 1, opening and walking (2026-12-30)
 Boards in `raid/` (`group_1_opening.md` first). Approved as drafts; the check of all raid boards together comes before building.
 Bridges follow the rules (raised only while they walk). What the order hides stays hidden: a black bar for group 3 and no ring until group 2 has come. START takes the first step. Holding STEP runs. The line that brings the next group sooner is not drawn. KILL SWITCH may hit a unit that is not on the map yet.
+
+## Rulings on group runend (2026-12-30)
+D3, D4 and H5 are approved. The browser rules say of giving up: the runner "is lost for good". So giving up plays DOWN without the fight (2.8 s); OUT is not built. The report page goes, its numbers are on hover and in the crew panel. Group rooms keeps the street alive behind the rooms.
