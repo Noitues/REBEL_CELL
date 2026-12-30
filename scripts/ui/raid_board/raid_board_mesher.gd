@@ -359,9 +359,11 @@ func _under_deck(a: Vector2, b: Vector2) -> PackedVector2Array:
 
 ## Whether house `foot` would stand in the highway.
 func _in_deck(foot: PackedVector2Array, model: RaidBoardModel) -> bool:
+	var room := PencilShapes.bounds(foot).grow(look.deck_half + look.deck_clear)
 	for line in model.city.decks:
 		for k in line.size() - 1:
-			if line[k].distance_to(line[k + 1]) > 0.1 and not Geometry2D.intersect_polygons(foot, _under_deck(line[k], line[k + 1])).is_empty():
+			var on := Rect2(line[k], Vector2.ZERO).expand(line[k + 1])
+			if room.intersects(on, true) and line[k].distance_to(line[k + 1]) > 0.1 and not Geometry2D.intersect_polygons(foot, _under_deck(line[k], line[k + 1])).is_empty():
 				return true
 	return false
 
