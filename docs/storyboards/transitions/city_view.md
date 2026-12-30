@@ -32,7 +32,7 @@ The city is the map: what is ours has its lights on, what is theirs is dark, wha
 | 9 | Their HQ, shut ground | Red tower with its name in grey; plain dark |
 
 ## 5. Three-second test
-Seventeen fresh readers (subagents, one still each), seven of them on the fixed stills. They stand in for people; a human should repeat it.
+Seventeen fresh readers (subagents, one still each), seven of them on the fixed stills. A human should repeat it.
 | Asked | Result on the final stills |
 |---|---|
 | What is ours | all asked, sure 8-9 of 10 |
