@@ -459,9 +459,21 @@ func _room(id: String) -> void:
 	rooms[id] = node
 
 
-## The quad of room `id` for the rules ({front, bld_uid, column}), empty when there is none.
-func bay_of(id: String) -> Dictionary:
-	return _bays.get(id, {})
+## Bay `id` before anything of it is built: {front, back (the rules' corners, the bay standing out of its front), place, house, u: metres past the site};
+## empty when the street has no such bay.
+func bay(id: String) -> Dictionary:
+	if not _bays.has(id):
+		return {}
+	var r: Dictionary = _bays[id]
+	var front: Array = (r["front"] as Array).map(func(p: Array) -> Array: return [p[0], float(p[1]) - ROOM_OUT, p[2]])
+	return {"front": front, "back": (r["front"] as Array).map(func(p: Array) -> Array: return [p[0], float(p[1]) - 0.02, p[2]]),
+		"place": (_holders[r["bld_uid"]] as Node3D).transform, "house": r["bld_uid"], "u": (float(front[0][0]) + float(front[1][0])) * 0.5 * WorldStreetPlan.BU}
+
+
+## Room `id` is ours by `share`: it stands in our lime.
+func make_ours(id: String, share: float) -> void:
+	if rooms.has(id):
+		(rooms[id] as MeshInstance3D).set_instance_shader_parameter(&"walked", share)
 
 
 ## How strongly room `id` shines: 0 as one of many, 1 chosen.

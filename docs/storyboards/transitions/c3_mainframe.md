@@ -1,4 +1,6 @@
 # C3: room choice to the Mainframe shop
+> **Superseded in part** (2026-12-30, evening): no door opens or shuts onto another picture. See "One room, no cut" in `group_rooms.md`.
+
 Drawn: `c3_mainframe.jpg`. Length 0.85 s (ceiling 1.0).
 
 ## 1. Idea

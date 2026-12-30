@@ -1,0 +1,224 @@
+class_name WorldRouteRig
+extends RouteRig
+## `RouteRig` on the `World`: the picture is the World's, the camera is the World's one camera, a room is a lit bay of its street until the camera goes there;
+## then the hall behind that bay is built (`WorldRoom`), and it stands until the camera is back in the street. View only.
+
+var world: World = null
+## The hall the camera goes to, is in, or comes from (null in the street).
+var hall: WorldRoom = null
+var _hall_id := ""
+var _walked: Dictionary = {}
+var _light: Dictionary = {}
+
+
+## `model` is not used: there is one city.
+func setup(p_data: StreetRouteData, _model: CityModel) -> void:
+	data = p_data
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	world = World.of_session()
+	world.lend(self)
+	_grade = ShaderMaterial.new()
+	_grade.shader = load("res://shaders/city/route_grade.gdshader")
+	_tex = TextureRect.new()
+	_tex.name = "WorldPicture"
+	_tex.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tex.texture = world.texture
+	_tex.material = _grade
+	add_child(_tex)
+	pose = NetrunPose.new()  # the old camera's; nothing here is seen from it
+	set_process(true)
+
+
+func _process(delta: float) -> void:
+	if not _built and world.has_street(route().site):
+		_built = true
+		for id: String in _light:
+			_show_room(id)
+		prepared.emit()
+	if moving():
+		_gone += delta / _lasts
+		if _gone >= 1.0:
+			stand_at(_goal)
+		else:
+			world.show_from(_start.mix(_goal, NetrunCameraRig.ease(_gone)))
+			pose_changed.emit()
+
+
+func _exit_tree() -> void:
+	close_hall()
+
+
+## The data as what it is.
+func route() -> WorldRouteData:
+	return data as WorldRouteData
+
+
+# --- Camera -----------------------------------------------------------------------------------
+
+## The camera stands at `p` now.
+func stand_at(p: WorldPose) -> void:
+	_goal = null
+	world.show_from(p)
+	pose_changed.emit()
+
+
+## The camera goes to `p` in `seconds`; at once headless and with effects reduced. No press ends it and it eats none: the number keys work while it leans
+## (that is why it is no `CameraRun`).
+func go_to(p: WorldPose, seconds: float) -> void:
+	if _instant() or seconds <= 0.0 or not _built:
+		stand_at(p)
+		return
+	_start = world.shown()
+	_goal = p
+	_gone = 0.0
+	_lasts = seconds
+
+
+var _start: WorldPose = null
+var _goal: WorldPose = null
+var _gone := 0.0
+var _lasts := 1.0
+
+
+func moving() -> bool:
+	return _goal != null
+
+
+func complete_move() -> void:
+	if moving():
+		stand_at(_goal)
+
+
+# --- Rooms ------------------------------------------------------------------------------------
+
+## Builds the hall of node `id` behind its bay.
+func open_hall(id: String) -> WorldRoom:
+	if _hall_id == id and is_instance_valid(hall):
+		return hall
+	close_hall()
+	var r: Dictionary = data.rooms()[id]
+	hall = WorldRoom.behind(world.street, r["bay"], r["kind"], r["elite"], data.corp_id)
+	if hall != null:
+		_hall_id = id
+		hall.open_in(world)
+		_show_room(id)
+	return hall
+
+
+## The hall goes; its bay is on the front again.
+func close_hall() -> void:
+	if is_instance_valid(hall):
+		hall.leave()
+	hall = null
+	_hall_id = ""
+
+
+func room_ids() -> Array:
+	var out: Array = data.rooms().keys()
+	IdSort.sort_ids(out)
+	return out
+
+
+func set_room_energy(id: String, energy: float) -> void:
+	_light[id] = energy
+	_show_room(id)
+
+
+func set_room_walked(id: String, k: float) -> void:
+	_walked[id] = k
+	_show_room(id)
+
+
+func room_walked_of(id: String) -> float:
+	return float(_walked.get(id, 0.0))
+
+
+func set_room_door(id: String, k: float) -> void:
+	_doors[id] = k
+	if id == _hall_id and is_instance_valid(hall):
+		hall.set_door(k)
+
+
+func room_door_of(id: String) -> float:
+	return float(_doors.get(id, 0.0))
+
+
+func set_room_drain(id: String, k: float) -> void:
+	_drain = k
+	_show_room(id)
+
+
+var _doors: Dictionary = {}
+var _drain := 0.0
+
+
+func _show_room(id: String) -> void:
+	var lit := float(_light.get(id, 0.0)) / float(StreetRouteConfigData.shipped().rooms["energy_lit"])
+	if id == _hall_id and is_instance_valid(hall):
+		hall.set_light(lit, _drain)
+		hall.set_walked(room_walked_of(id))
+		hall.set_door(room_door_of(id))
+	if _built:
+		world.street.fronts.choose(data.rooms()[id]["bay"], clampf(lit, 0.0, 1.0))
+		world.street.fronts.make_ours(data.rooms()[id]["bay"], room_walked_of(id))
+
+
+func room_mesh(_id: String) -> MeshInstance3D:
+	return null
+
+
+# --- Projection: a point is a world point [x, y, z] ----------------------------------------------
+
+func to_screen(p: Array, _at: NetrunPose = null) -> Vector2:
+	return _px(Vector3(p[0], p[1], p[2]))
+
+
+func _px(p: Vector3) -> Vector2:
+	return world.camera.project(p) * size / world.camera.viewport
+
+
+func room_corners_px(id: String, _at: NetrunPose = null) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p: Vector3 in (data.rooms().get(id, {}) as Dictionary).get("corners", PackedVector3Array()):
+		var s := _px(p)
+		if not s.is_finite():
+			return PackedVector2Array()
+		out.append(s)
+	return out
+
+
+# --- What only the old city has -------------------------------------------------------------------
+
+func set_near_cut(_depth: float) -> void:
+	pass
+
+
+func keep_clear(_id: String) -> void:
+	pass
+
+
+func set_occlusion(_rec: Dictionary) -> void:
+	pass
+
+
+func set_room_open(_id: String, _open: bool) -> void:
+	pass
+
+
+func set_room_dissolve(_id: String, _k: float) -> void:
+	pass
+
+
+func set_room_props(_id: String, _k: float) -> void:
+	pass
+
+
+func set_pose(_p: NetrunPose) -> void:
+	pose_changed.emit()
+
+
+func move_to(_p: NetrunPose, _seconds: float) -> void:
+	pose_changed.emit()

@@ -91,10 +91,8 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 	_house = _house_like(_mats[0])
 	_home_house = _house_like(_mats[0])
 	_home_house.set_shader_parameter(&"home_house", 1.0)
-	tower.visible = false
-	core = GenomeCore.new(look.metre)
+	core = tower
 	_shared.append_array(core.materials())
-	add_place(core)
 	for part: ShaderMaterial in [_mats[SHADERS.keys().find("mass")], _house, _home_house]:
 		core.light_up(part)
 	var env := _eye.environment
@@ -149,6 +147,21 @@ func prepare_street(site: int, art_seed: int, kinds: Dictionary = {}) -> void:
 	add_place(street)
 
 
+## A hole in the street for a room behind the window of bay `id`, one at a time ("" = none). `into` takes a point of the world into the window's own box
+## (x and y from its middle, z out of the house); `half`: half the window, half the hall behind the wall; `deep`: from where before the window, through
+## the wall to here, to the hall's end (z). Front, signs and house draw nothing in it, and World's own shallow bay is not seen.
+func open_bay(id: String, into := Transform3D.IDENTITY, half := Vector4.ZERO, deep := Vector3.ZERO) -> void:
+	if street == null:
+		return
+	for one: String in street.fronts.rooms:
+		(street.fronts.rooms[one] as MeshInstance3D).visible = one != id
+	var lists: Array[Array] = [_shared, street.mats]
+	for list: Array[ShaderMaterial] in lists:
+		_give(list, &"street_hole", Projection(into))
+		_give(list, &"hole_half", Vector4.ZERO if id == "" else half)
+		_give(list, &"hole_deep", deep)
+
+
 ## True when the street of `site` stands.
 func has_street(site: int) -> bool:
 	return street != null and street.site == site and street.is_done()
@@ -162,7 +175,7 @@ func drop_street() -> void:
 	street.queue_free()
 	street = null
 	set_dark(0.0)
-	open_bay("", false)
+	open_bay("")
 	_levels()
 
 
@@ -192,17 +205,6 @@ func descend(pose: WorldPose) -> CameraRun:
 ## Up out of the street to `pose` over the city, in `seconds` (none: as the World has it).
 func ascend(pose: WorldPose, seconds: float = 0.0) -> CameraRun:
 	return go(CameraPath.new(shown()).to(pose, seconds if seconds > 0.0 else numbers.up_seconds))
-
-
-## Room `id` of the street stands open (`on`): in its box, from a little before the front to deep in the house, nothing of the city is drawn, so that
-## a real room can stand there. One at a time.
-func open_bay(id: String, on: bool) -> void:
-	var box: Array = street.bay_box(id) if on and street != null else []
-	for list: Array[ShaderMaterial] in [_shared] + ([street.mats] if street != null else []):
-		_give(list, &"bay_from", box[1] if on and not box.is_empty() else Vector3.ZERO)
-		_give(list, &"bay_to", box[2] if on and not box.is_empty() else Vector3.ZERO)
-		if not box.is_empty():
-			_give(list, &"bay_in", Projection(box[0]))
 
 
 ## The lights of the street and of all that is seen from it: 0 on, 1 out. What shines on its own: `WorldStreet.set_front_light`, `keep_sign`.
@@ -296,16 +298,6 @@ func _house_like(like: ShaderMaterial) -> ShaderMaterial:
 static func _give(list: Array[ShaderMaterial], key: StringName, value: Variant) -> void:
 	for m in list:
 		m.set_shader_parameter(key, value)
-
-
-## Their HQ stands where `model` has it. See CityViewGround.
-func set_places(model: CityViewModel) -> void:
-	super(model)
-	core.position = tower.position
-
-
-func set_tower(bars: Array[bool], gate: float) -> void:
-	core.show_state(bars, gate)
 
 
 func set_ground(state: Dictionary) -> void:
