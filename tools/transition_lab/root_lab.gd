@@ -39,8 +39,8 @@ func _ready() -> void:
 	view.process_mode = PROCESS_MODE_PAUSABLE
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_queue.assign({"G2_upgrade": [&"upgrade"], "G2_both": [&"root", &"upgrade"]}.get(edge, [&"root"]))
-	panels = PanelLayer.mount(self, func() -> StringName: return &"city")
-	panels.facts_of = _facts
+	WorldPanels.facts(view, _facts)
+	panels = WorldPanels.layer()
 	choice = RootChoice.mount(panels)
 	choice.apply = _apply
 	choice.coin_at = func() -> Vector2: return view.marks.px(CityViewModel.HOME).round()
@@ -60,7 +60,7 @@ func _ready() -> void:
 	_pointer.draw.connect(_draw_pointer)
 	_pointer.position = Vector2(760, 560)
 	await get_tree().process_frame
-	view.open_case(AnswerCases.of("all"))
+	AnswerCases.named("all").open_in(view)
 	view.play()
 	view.end_news()
 	await get_tree().process_frame

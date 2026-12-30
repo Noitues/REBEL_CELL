@@ -345,3 +345,143 @@ func test_two_plays_are_kept_one_after_the_other() -> void:
 	await wait_process_frames(2)
 	assert_eq(ends.spoils.plays.size(), (view.model.frames[i + 2]["keep"] as Array).size())
 	assert_true(view.go.visible)
+
+
+func _run_on(view: RaidBoardView, seconds: float) -> void:
+	for n in ceili(seconds / 0.05):
+		view.marks._process(0.05)
+		view._process(0.05)
+
+
+func test_those_who_come_too_late_come_after_the_fire() -> void:
+	var view := _board("spoils")
+	var ends := _endings(view)
+	view.show_frame(view._index + 1)
+	_until(view, RaidBoardPart.ENDING)
+	var all := {}
+	for u: Dictionary in view._frame["units"]:
+		if not u["out"]:
+			all[int(u["id"])] = {"unit": u, "at": Vector2(5, 5), "look": Vector2.ZERO}
+	var now := all.duplicate(true)
+	ends.stands(now, 0.0)
+	assert_eq(now.size(), 0, "nobody is there when it catches fire")
+	ends._age = INF
+	now = all.duplicate(true)
+	ends.stands(now, 0.0)
+	assert_eq(now.size(), RaidBoardSpoils.LOOK.late_seen, "a few of them watch")
+	for id: int in now:
+		assert_eq(now[id]["at"], Vector2(5, 5), "where the rules have them")
+
+
+func test_a_place_that_falls_is_crossed_out_and_stamped_after_the_question() -> void:
+	var view := _board_at("fell", 3)
+	assert_eq(view.stamps.size(), 3, "the order says all they go for")
+	view.show_frame(4)
+	_run_on(view, 3.0)
+	assert_eq(view.stamps[0].share, 0.0, "first the one who holds it is asked")
+	assert_true(view.marks.houses[0]["wait"])
+	view.show_frame(5)
+	_run_on(view, 4.0)
+	assert_eq(view.stamps[0].share, 1.0)
+	assert_false(view.marks.houses[0]["wait"])
+	assert_eq(view.stamps[1].share, 0.0)
+	view.show_frame(3, true)
+	assert_eq(view.stamps[0].share, 0.0, "a step back takes it off")
+	view.show_frame(5, true)
+	assert_eq(view.stamps[0].share, 1.0, "and it is there at once when it is not played")
+
+
+func test_an_hq_with_nothing_left_goes_dark_and_hands_over() -> void:
+	var view := _board_at("hqfalls", 0)
+	var i := _over_at(view.model)
+	view.show_frame(i - 1, true)
+	watch_signals(view)
+	view.show_frame(i)
+	_until(view, RaidBoardPart.ENDING)
+	assert_eq(_endings(view)._how, RaidBoardEndings.How.HQ_FELL)
+	_until(view, RaidBoardPart.REPORT)
+	await wait_process_frames(2)
+	assert_null(view.report.paper)
+	assert_false(view.go.visible)
+	assert_signal_emit_count(view, "go_pressed", 1, "the campaign's end goes on")
+
+
+func test_the_fallen_hq_goes_up_to_where_the_case_file_starts() -> void:
+	var campaign := CityLabCampaign.new()
+	CityMeshes.of_session().open(CityLabCampaign.CITY, RaidBoardView.LOOK)
+	var world := World.of_session()
+	world.open(CityLabCampaign.CITY, CityLabCampaign.MAP, campaign.from, campaign.to, Vector2(1280, 720))
+	world.set_places(campaign.model())
+	var view := _board("hqfalls", 0)
+	view.show_frame(view.model.frames.size() - 1, true)
+	CityMeshes.of_session().prepare_near("hqfalls", view.model)
+	var stands := CityPose.of(view.stage.camera)
+	assert_gt(view.stage.near(), 0.9, "at the door")
+	var lost := HqLost.new()
+	add_child_autofree(lost)
+	watch_signals(lost)
+	Motion.force_live = true
+	lost.play(world, view, "hqfalls", [0, 1] as Array[int])
+	assert_true(lost.motion_running())
+	assert_null(world.raid, "the board shows its own picture until the World has been drawn")
+	assert_true(view.stage.is_visible_in_tree() and view.stage.texture != null)
+	for i in HqLost.WARM:
+		lost._process(0.0)
+	assert_true(world.shown().same_as(WorldPose.from(stands)), "the first picture is the board's last")
+	var was := world.shown().wide
+	for i in 40:
+		lost.show_at(lost.seconds() * i / 40.0)
+		assert_gt(world.shown().wide, was - 0.01, "only ever up")
+		was = world.shown().wide
+	lost.complete_motion()
+	lost.complete_motion()
+	Motion.force_live = false
+	assert_signal_emit_count(lost, "ended", 1)
+	assert_true(world.shown().same_as(HqPose.far().world_pose(world.look.metre)), "where H6 stands")
+	assert_null(world.raid, "the raid has left the World")
+	assert_false(view.visible)
+
+
+func test_the_board_is_left_with_what_the_city_needs() -> void:
+	for raid: String in ["found", "spoils", "held", "stay"]:
+		var view := _board(raid, 0)
+		view.show_frame(view.model.frames.size() - 1, true)
+		var got: Array[RaidOverRecord] = []
+		view.left.connect(func(r: RaidOverRecord) -> void: got.append(r))
+		view.leave_board()
+		view.leave_board()
+		if not Settings.reduce_motion:
+			_run_on(view, 0.2)
+			assert_eq(got.size(), 0, "not at once")
+		_run_on(view, 3.0)
+		assert_eq(got.size(), 1, raid)
+		if got.is_empty():
+			continue
+		var r := got[0]
+		var last := r.marks.back() as Dictionary
+		assert_eq(last["kind"], RaidOverRecord.Mark.CROSS if raid in ["found", "stay"] else RaidOverRecord.Mark.LOOP, raid)
+		assert_gt((last["half"] as Vector2).x, 0.0)
+		assert_eq(last["at"], view.marks.houses[r.marks.size() - 1]["middle"])
+		assert_eq(r.embers.size(), 1 if raid == "spoils" else 0)
+		assert_eq(r.holds, raid == "held")
+		assert_eq(r.people.size(), 1 if raid in ["found", "stay"] else 0)
+		assert_almost_eq(float(r.pose["pitch"]), view.look.pitch_deg, 0.01, "from the map, not the door")
+		assert_eq(view.marks.modulate.a, 0.0)
+		assert_false(view.leaving())
+
+
+func test_a_press_leaves_the_board_at_once() -> void:
+	var view := _board("found", 0)
+	watch_signals(view)
+	view.leave_board()
+	_endings(view).complete_motion()
+	assert_signal_emit_count(view, "left", 1)
+	assert_eq(view.stage.near(), 0.0)
+
+
+func _board_at(raid: String, i: int) -> RaidBoardView:
+	var view := RaidBoardView.new()
+	add_child_autofree(view)
+	view.size = Vector2(1280, 720)
+	view.open(RaidBoardModel.read(DIR + "raid_%s.json" % raid, _city, _book), i)
+	return view

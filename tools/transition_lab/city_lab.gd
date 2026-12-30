@@ -55,6 +55,9 @@ func _ready() -> void:
 	view.open(CityLabCampaign.CITY, CityLabCampaign.MAP, campaign.from, campaign.to, campaign.model())
 	if edge == "":
 		return
+	if edge == "measure":
+		await _measure()
+		return
 	add_child(_pointer)
 	_pointer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_pointer.position = _at
@@ -275,3 +278,43 @@ func _key(code: Key) -> void:
 	e.pressed = true
 	get_viewport().push_input(e)
 	await get_tree().process_frame
+
+
+## What the view costs, by moment (`--edge=measure`): the lines that start with MEASURED. In software only the scripts' time and the counts say something.
+func _measure() -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	var soft := RenderingServer.get_video_adapter_name().contains("llvmpipe")
+	print("MEASURED on ", RenderingServer.get_video_adapter_name(), " at ", size)
+	await _cost("rest", soft)
+	view.pick_site(6)
+	await _cost("moving", soft)
+	await _wait(2.0)
+	await _cost("picked", soft)
+	campaign.heat = 27
+	campaign.raid_due = true
+	view.show_model(campaign.model())
+	await _wait(2.0)
+	await _cost("raid", soft)
+	get_tree().quit()
+
+
+func _cost(what: String, soft: bool) -> void:
+	var rid := view.stage._view.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(rid, true)
+	var frames := 6 if soft else 60
+	var gpu: Array[float] = []
+	var cpu: Array[float] = []
+	for i in frames:
+		await RenderingServer.frame_post_draw
+		gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
+		var from := Time.get_ticks_usec()
+		view._process(0.0)
+		cpu.append((Time.get_ticks_usec() - from) / 1000.0)
+	IdSort.sort_ids(gpu)
+	IdSort.sort_ids(cpu)
+	var info := func(which: RenderingServer.ViewportRenderInfo) -> int:
+		return RenderingServer.viewport_get_render_info(rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, which)
+	print("MEASURED %-7s card middle %8.2f ms, worst %8.2f; scripts middle %5.2f ms, worst %5.2f; city %d draw calls, %d triangles; whole frame %d draw calls" % [what,
+		gpu[frames / 2], gpu[-1], cpu[frames / 2], cpu[-1], info.call(RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
+		info.call(RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])

@@ -68,6 +68,8 @@ One camera, one city, no cut (`../WORLD.md`). Row `down_room` in `content/config
 | 2.4-2.8 | The lamps of **this** house go out: windows, shop, wall, its light on the road. The city's night stays lit | |
 | 3.2-3.7 | The corporation's name on that house comes on, two tries, then it holds; its light falls down the dark front in hard steps | still |
 | 3.8-4.2 | Heat line, then the verb | still |
-| press | The verb falls apart, the camera goes up out of the street over the same city; photo and Heat line stay | `RunWorld.up` |
+| press | Verb and word fall off; the city view has photo and Heat line from this frame on, where they hang (`RunEndStage.hand_over`). The camera rises from where it stands to the campaign's city, our ground lit, the coin at home; the photo comes down into the hand, crossed | E1 (`AnswerView.come_from(world.shown())`), then E2 |
 
 Outside a room (given up on the street) the camera is there already: row `down_street`.
+
+**As one flight, on the real pieces:** `runend_flight.tscn -- --fight=lost`: the last SEND IT of a recorded fight on the ring on the door, this page, E1, E2. The room starts at the light the fight left it (`WorldRoom.light`), and the dimming a fight has over the street's picture lifts on the way out (`EndWorld.lift`). In the game the city view does not stand on the World yet: there `RunWorld.up` flies and the HQ page follows it.

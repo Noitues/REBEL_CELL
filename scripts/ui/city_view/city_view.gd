@@ -24,6 +24,12 @@ const NOBODY := CityViewChoice.NOBODY
 
 ## While true somebody else plays the news: the view leaves the fronts and the tower on `stage` alone.
 var news := false
+## How strong the lamps on the places shine: they are signs too, and go when the eye comes down.
+var lamp_share := 1.0:
+	set(value):
+		if lamp_share != value:
+			lamp_share = value
+			_lamps()
 var look: CityViewLookData = load(CityViewLookData.CONFIG_PATH)
 var model: CityViewModel
 var choice := CityViewChoice.new()
@@ -73,14 +79,20 @@ func _init(ground: CityViewGround = null) -> void:
 		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
+func _ready() -> void:
+	WorldPanels.here(self, &"city")
+
+
 ## Opens on the city in JSON file `city` with `p_model`. `map`, `from`, `to`: see CityViewGround.open.
 func open(city: String, map: Texture2D, from: float, to: float, p_model: CityViewModel) -> void:
+	var stood := (stage as World).shown() if stage is World else null
 	stage.open(city, map, from, to, size)
 	_pencil = PencilSet.under(_over)
 	show_model(p_model)
 	moves.finish()
 	_pose = _to
 	_apply()
+	FirstNight.over(self, stood)  # a new campaign: it opens with the lights going out
 
 
 ## The campaign after what was done. What changed comes to where it counts: `by` is the good that did it ("repair", "recruit").
@@ -182,9 +194,13 @@ func go() -> bool:
 	return true
 
 
-## Everything stands at its end at once; a photo in the air by hand goes home.
+## Everything stands at its end at once; a photo in the air by hand goes home, a sticker that comes off is gone.
 func end_motion() -> void:
 	_let_go()
+	for s: RaidSticker in _leaving:
+		if is_instance_valid(s):
+			s.queue_free()
+	_leaving.clear()
 	moves.finish()
 	_apply()
 	moves.finish()  # what set out as things arrived
@@ -333,11 +349,7 @@ func _apply() -> void:
 		stage.keep(int(model.raid.get("to", CityViewModel.NOWHERE)))
 	if not news:
 		stage.set_tower(model.powers, moves.at("gate"))
-	var lamps := []
-	for id in model.places():
-		var p := stage.at(id)
-		lamps.append(Vector4(p.x, p.y, look.lamp_reach, moves.at("lamp%d" % id) * moves.at("come%d" % id, 1.0)))
-	stage.set_spots(lamps)
+	_lamps()
 	stage.set_fires(model.fires.map(func(id: int) -> Vector4: return Vector4(stage.at(id).x, stage.at(id).y, look.fire.x, look.fire.y)))
 	stage.set_hush(moves.at("dark"))
 	line.heat = moves.at("heat")
@@ -377,12 +389,25 @@ func _apply() -> void:
 	_over.queue_redraw()
 
 
+func _lamps() -> void:
+	if model == null:
+		return
+	var out := []
+	for id in model.places():
+		var p := stage.at(id)
+		out.append(Vector4(p.x, p.y, look.lamp_reach, moves.at("lamp%d" % id) * moves.at("come%d" % id, 1.0) * lamp_share))
+	stage.set_spots(out)
+
+
 func _sticker(word: String, step: int, fill: StringName, tilt: float) -> RaidSticker:
 	var s := RaidSticker.new(word, step, fill, tilt)
 	s.focus_mode = Control.FOCUS_NONE  # Enter, Tab and the arrows are the city's
 	add_child(s)
 	s.reset_size()
 	return s
+
+
+var _leaving: Array[RaidSticker] = []
 
 
 ## The sticker comes off and is gone.
@@ -392,7 +417,10 @@ func _drop(s: RaidSticker) -> void:
 	if moves.instant or s.peel() <= 0.0:
 		s.queue_free()
 	else:
-		s.vinyl.motion_finished.connect(func(_k: StringName) -> void: s.queue_free(), CONNECT_ONE_SHOT)
+		_leaving.append(s)
+		s.vinyl.motion_finished.connect(func(_k: StringName) -> void:
+			_leaving.erase(s)
+			s.queue_free(), CONNECT_ONE_SHOT)
 
 
 func _peel_name() -> void:

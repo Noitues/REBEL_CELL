@@ -21,7 +21,7 @@ void fragment() {
 	strong *= 1.0 + 0.7 * busy;
 	hue = mix(hue, hue + vec3(0.12, 0.07, 0.03), busy);
 	vec3 col = mix(vec3(0.005, 0.006, 0.013), hue * strong * (y < 0.45 ? 1.0 : 0.42), power);
-	col = mix(col, mix(vec3(0.09, 0.05, 0.03), vec3(1.25, 0.56, 0.18), max(power, 0.6 * max(awake, state.z))) * (y < 0.5 ? 1.0 : 0.35), deck);
+	col = mix(col, mix(vec3(0.09, 0.05, 0.03), vec3(1.25, 0.56, 0.18), max(power, 0.6 * max(awake, state.z * (1.0 - cv_cut(at.xz))))) * (y < 0.5 ? 1.0 : 0.35), deck);
 	col += vec3(0.72, 0.31, 0.1) * awake * (0.05 + 0.75 * big) * step(y, 0.55); // their main roads: the same rivers, low
 	col += vec3(0.16, 0.075, 0.03) * state.z * big * cv_beside(at.xz) * step(y, 0.5) * 2.0;
 	// traffic: tail lights one way, head lights the other
@@ -32,6 +32,7 @@ void fragment() {
 	col *= mix(1.0, 0.6, state.z);
 	col *= 1.0 + 0.8 * state.w;
 	col += cv_hot(at.xz) * step(y, 0.8);
+	col = cv_home(at.xz, col, 1.2, 0.0);
 	col = cv_haze(col, 1.0 - SCREEN_UV.y, at.xz);
 	ALBEDO = col * (1.0 - cv_hush(at.xz, spot)) + rb_fire(at.xz, rc_time(TIME)) * 0.7;
 }

@@ -73,6 +73,11 @@ func aftermath(_frame: Dictionary, _jump: bool) -> void:
 	pass
 
 
+## The board is being left (RaidBoardView.leave_board).
+func leaves_board() -> void:
+	pass
+
+
 ## The camera has come to rest where `phase` has it: at the event, at the door, over the map.
 func arrived(_phase: StringName) -> void:
 	pass
@@ -97,10 +102,28 @@ func places(_spots: Dictionary, _now: Dictionary) -> void:
 	pass
 
 
-## Where the models stand just now (unit id -> {unit, at: city metres, look: the way it goes, ram}), as the marks have it: a part may change it.
+## Where the models stand just now (unit id -> {unit, at: city metres, look: the way it goes, ram}), as the marks have it: a part may change it,
+## and say more: flat, place (Transform3D: the whole model about the ground it stands on, in its own heights).
 ## Two that both have "packed" are not moved apart.
 func stands(_units: Dictionary, _delta: float) -> void:
 	pass
+
+
+## How unit `u`, that frame `frame` puts out, goes to pieces down in the street, when that is not at once: {in: seconds until it does, to: how far it
+## slides on meanwhile (city metres, Vector2), takes: seconds, bits: how many digits, lasts: seconds each is there, way: from the end of it (own heights, as its model is built)
+## that goes first to the last}. Empty: as the marks have it.
+func falls(_u: Dictionary, _frame: Dictionary) -> Dictionary:
+	return {}
+
+
+## Where a cue looks when it says `what`: "victim" (whom the event takes out) or "maker" (what did it): city points. `frame` is the one it is about.
+func looks(_what: String, _frame: Dictionary) -> PackedVector2Array:
+	return PackedVector2Array()
+
+
+## What the loop of combo `combo` goes round down in the street (city points), when that is not the units that are still there.
+func loop_round(_combo: Dictionary) -> PackedVector2Array:
+	return PackedVector2Array()
 
 
 ## The city points a cue means by `look` `what`, for a word the view does not know.

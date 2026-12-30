@@ -2,9 +2,9 @@
 // `low_eye`: 0 from above, 1 low. Comes after city_view.gdshaderinc and genome_core_glow.gdshaderinc.
 uniform float low_eye = 0.0;
 
-// How much a place belongs to the Core's own quarter, 0 to 1. It goes dark with the Core.
+// How much a place belongs to the Core's own quarter, 0 to 1. It goes dark with the Core, and is as any other when the Core is ours.
 float wl_core(vec2 p) {
-	return smoothstep(0.12, 0.5, 1.0 - distance(p, core_at.xy) / max(core_at.z, 0.001)) * step(0.001, core_at.w);
+	return smoothstep(0.12, 0.5, 1.0 - distance(p, core_at.xy) / max(core_at.z, 0.001)) * step(0.001, core_at.w) * (1.0 - core_ours.x);
 }
 
 float wl_cross(vec2 p, float arm) { // Solace's sign
@@ -41,7 +41,7 @@ vec3 wl_house(vec3 col, vec2 uv, vec2 size, vec2 mid, float wide, float wl_up, f
 		if (core > 0.15 && two > 0.7 && wide > 22.0) now = mix(now, teal * 0.9, wl_cross(mid, wide * 0.24) * core);
 		else if (core > 0.15) now += teal * 0.35 * core * step(uv.x, 1.6) * step(0.45, one);
 	}
-	return mix(col, now, low_eye);
+	return mix(col, now, low_eye) * (1.0 + core_ours.x * core_ours.y * power);
 }
 
 // A road: `uv` metres along, -1 to 1 across; `p` world x, z; `eye` world x, z.
@@ -66,5 +66,5 @@ vec3 wl_road(vec3 col, vec2 uv, vec2 p, vec2 eye, float seed, float big, vec3 hu
 	now += vec3(1.0, 0.9, 0.7) * some * (pair * smoothstep(soft, 0.0, abs(f - 13.9)) * 1.6 + 0.32 * smoothstep(0.42, 0.1, lane) * step(14.2, f) * smoothstep(28.0, 14.0, f));
 	now += vec3(1.0, 0.09, 0.05) * some * (pair * smoothstep(soft, 0.0, abs(f - 8.8)) * 1.5 + 0.28 * smoothstep(0.36, 0.1, lane) * step(f, 8.6) * smoothstep(1.0, 8.6, f));
 	now = mix(now, col * 0.5, smoothstep(2.5, 9.0, m)); // too far off for lamps
-	return mix(col, now, low_eye);
+	return mix(col, now, low_eye) * (1.0 + core_ours.x * core_ours.y * power);
 }

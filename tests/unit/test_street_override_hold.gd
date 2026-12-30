@@ -12,6 +12,7 @@ var _scene: Control = null
 
 
 func before_each() -> void:
+	RunWorld.refused = true  # this suite is about the old street, which stays for a run the World cannot hold
 	Motion.force_live = true
 	AudioDirector.muted = true
 	RunManager.save_slot = "gut_street_hold"
@@ -32,6 +33,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	RunWorld.refused = false
 	Motion.force_live = false
 	CityBakeCache.shutdown()
 	AudioDirector.muted = false

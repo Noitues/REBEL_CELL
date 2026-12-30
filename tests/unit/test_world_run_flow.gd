@@ -26,6 +26,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	RunWorld.forced = false
+	Motion.force_live = false
 	AudioDirector.muted = false
 	RunManager.delete_save()
 	DirAccess.remove_absolute(RunManager.profile_path())
@@ -36,10 +37,7 @@ func after_each() -> void:
 
 
 func _stands() -> void:
-	var left := 1200
-	while left > 0 and (_scene.street_view == null or not _scene.street_view.rig.is_prepared()):
-		left -= 1
-		await get_tree().process_frame
+	await BoundedWait.until(get_tree(), func() -> bool: return _scene.street_view != null and _scene.street_view.rig.is_prepared(), 60.0)
 
 
 func _enter(type: int) -> String:
@@ -83,6 +81,10 @@ func test_a_lost_fight_ends_in_its_hall_then_before_its_house() -> void:
 	var id := _enter(RC.InfilNodeType.ROUTER)
 	await get_tree().process_frame
 	var hall: WorldRoom = (_scene.street_alive() as WorldRouteView).room_now()
+	var behind: StreetRouteView = _scene.street_alive()
+	behind.passage_power(0.8)  # as the way in leaves it where it is played
+	behind.passage_pool(1.0)
+	assert_almost_eq(behind.passage_power_now(), 0.8, 0.001)
 	_scene._demo_combat_end("lose")
 	await BoundedWait.until(get_tree(), func() -> bool: return _scene.run_end != null, 8.0)
 	var stage: RunEndStage = _scene.run_end
@@ -105,6 +107,8 @@ func test_a_lost_fight_ends_in_its_hall_then_before_its_house() -> void:
 	assert_almost_eq(stage.clock(), RunEndLookData.shipped().length(&"down_room"), 0.001)
 	var front := world.shown()
 	assert_gt(front.wide, hall.ring_pose(_scene.size.x / _scene.size.y).wide * 2.0, "out before the house")
+	var view := _scene.street_view as WorldRouteView
+	assert_eq([view.passage_power_now(), view.passage_pool_now(), view.modulate], [0.0, 0.0, Palette.NO_TINT], "nothing of the fight's dark lies over the street")
 	stage.seek(stage.clock() - 0.001)
 	stage.complete_motion()
 	assert_true(world.shown().same_as(front), "played or skipped: one end")
@@ -131,3 +135,60 @@ func test_a_won_run_ends_in_its_last_room() -> void:
 	assert_eq(place.row(), &"taken_room")
 	assert_eq(place.room_id, String(_scene.street_view.data.rooms()[id]["bay"]))
 	assert_true(place.home_box().has_area(), "the house is on the screen")
+
+
+func test_a_run_the_street_cannot_hold_keeps_the_old_street() -> void:
+	assert_true(bool(StreetRouteConfigData.shipped().world["on"]), "runs are played in the World")
+	var s := RunManager.netrun
+	assert_true(_scene._route_of(s) is WorldRouteData)
+	# More rooms in one step than any house has floors.
+	var layer := s.run.map.nodes_in_layer(2)
+	for i in 60:
+		var n: Dictionary = (layer[0] as Dictionary).duplicate(true)
+		n["index"] = layer.size()
+		n["id"] = MapGraph.make_id(2, layer.size())
+		layer.append(n)
+	assert_ne(RunWorld.route(s, RunManager.corporation, Vector2(1280, 720)).error, "", "it says that it does not fit")
+	assert_false(_scene._route_of(s) is WorldRouteData, "the run is played on the old street")
+
+
+func _key(code: int) -> InputEventKey:
+	var e := InputEventKey.new()
+	e.keycode = code
+	e.pressed = true
+	return e
+
+
+func test_a_press_on_the_way_in_only_ends_it() -> void:
+	Motion.force_live = true
+	_enter(RC.InfilNodeType.REST)
+	assert_not_null(_scene.passage, "the way in plays")
+	get_viewport().push_input(_key(KEY_1))
+	assert_null(_scene.passage)
+	assert_eq(_scene._shown_screen, "rest", "the room is there")
+	assert_eq(RunManager.netrun.run.phase, RunState.Phase.REST, "and the press did nothing else")
+	assert_eq((_scene.street_alive() as WorldRouteView).passage_power_now(), 0.0, "the room stands in all of its light, as after the whole way")
+
+
+func test_a_number_key_on_the_way_out_picks_that_room_at_once() -> void:
+	_enter(RC.InfilNodeType.REST)
+	Motion.force_live = true
+	_scene._node_step(RunManager.netrun.leave_rest())
+	assert_not_null(_scene.passage, "the way out plays")
+	_scene.passage._process(0.1)
+	get_viewport().push_input(_key(KEY_1))
+	assert_null(_scene.passage, "the key ends it in the same frame")
+	assert_eq(_scene.street_view.selected_id, String(RunManager.netrun.available_nodes()[0]), "and picks the room")
+
+
+func test_an_open_pause_menu_holds_the_way_out() -> void:
+	_enter(RC.InfilNodeType.REST)
+	Motion.force_live = true
+	_scene._node_step(RunManager.netrun.leave_rest())
+	_scene.passage._process(0.2)
+	var at: float = _scene.passage.elapsed()
+	_scene.open_settings()
+	assert_not_null(_scene._settings_panel, "the menu opens")
+	_scene.passage._process(1.0)
+	assert_almost_eq(_scene.passage.elapsed(), at, 0.0001, "the camera stands")
+	_scene.open_settings()
