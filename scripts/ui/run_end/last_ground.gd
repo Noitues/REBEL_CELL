@@ -3,17 +3,17 @@ extends RefCounted
 ## Our ground in the city view when a campaign ends (storyboard H5): the camera rises over it to its pose at
 ## rest, and our districts go dark one after another, the farthest from the HQ first, the HQ last. View only.
 
-var stage: CityViewStage = null
+var stage: CityViewGround = null
 var _look: RunEndLookData = null
 var _model: CityViewModel = null
 var _order: Array[int] = []
 var _rest := Vector3.ZERO
-## Where the rise starts: a pose of the same city (`CityViewStage`), given by whoever ends the run.
+## Where the rise starts: a pose of the same city (`CityViewGround`), given by whoever ends the run.
 var from := Vector3.ZERO
 
 
 ## `p_stage` is open; `model` says whose ground is whose.
-func _init(p_stage: CityViewStage, model: CityViewModel, look: RunEndLookData) -> void:
+func _init(p_stage: CityViewGround, model: CityViewModel, look: RunEndLookData) -> void:
 	stage = p_stage
 	_model = model
 	_look = look
@@ -37,7 +37,7 @@ func order() -> Array[int]:
 
 ## The camera on its one way up, from `from` (0) to the city's pose at rest (1).
 func rise(k: float) -> void:
-	stage.stand(CityViewStage.between(from, _rest, k))
+	stage.stand(CityViewGround.between(from, _rest, k))
 
 
 ## `k` (0 .. 1) of our ground is dark. A district goes in hard steps, as a house does.

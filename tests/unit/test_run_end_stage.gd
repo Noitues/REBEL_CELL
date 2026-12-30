@@ -51,17 +51,9 @@ func _ended(kind: String) -> Control:
 	return net
 
 
-## A lost runner's frame holds nothing but the blank print; one who came home keeps their face.
-func _check_print(stage: RunEndStage, empty: bool) -> void:
-	assert_eq(stage.print_is_empty(), empty, "%s: the print is %s" % [stage.edge, "empty" if empty else "not empty"])
-	var blank := stage.photo.portrait as GradientTexture1D
-	if not empty:
-		assert_null(stage.photo.portrait, "nothing lies over the drawn face")
-		return
-	assert_not_null(blank, "the blank print lies over the drawn face")
-	if blank != null:
-		var tone := RunEndLookData.shipped().empty_print
-		assert_eq(blank.gradient.colors, PackedColorArray([tone, tone]), "one flat tone")
+## A lost runner's photo is dim and crossed out; one who came home keeps theirs whole.
+func _check_print(stage: RunEndStage, crossed: bool) -> void:
+	assert_eq(stage.photo.crossed, 1.0 if crossed else 0.0, "%s: the photo is %s" % [stage.edge, "crossed out" if crossed else "whole"])
 
 
 func test_a_won_run_says_taken_and_goes_home() -> void:
@@ -70,7 +62,7 @@ func test_a_won_run_says_taken_and_goes_home() -> void:
 	assert_eq(stage.edge, RunEndStage.TAKEN)
 	assert_true(stage.word.visible and stage.photo.visible and stage.verb.visible, "the end state shows at once without motion")
 	assert_eq(stage.photo.caption, RunManager.netrun.run.operative.name, "the photo is the runner's")
-	assert_eq(StringName(stage.photo.subject["class_id"]), RunManager.netrun.run.operative.class_id, "and their class's face")
+	assert_eq(stage.photo.class_id, RunManager.netrun.run.operative.class_id, "and their class's face")
 	_check_print(stage, false)
 	assert_false(stage.waiting(), "nothing to wait for")
 	assert_false(stage.verb.disabled)
@@ -102,7 +94,7 @@ func test_a_lost_fight_waits_then_falls() -> void:
 	assert_eq(stage.edge, RunEndStage.DOWN)
 	assert_true(stage.waiting(), "the player reads the lost fight")
 	assert_not_null(net.combat_scene, "the fight still stands")
-	assert_false(stage.print_is_empty(), "their face is still there while the player reads")
+	_check_print(stage, false)  # not before the player has read the fight
 	assert_false(net.combat_scene.continue_shown(), "the fight offers the dead no next step")
 	assert_false(stage.verb.visible)
 	stage.go_on()
@@ -125,9 +117,9 @@ func test_played_and_skipped_end_the_same() -> void:
 					stage.seek(look.length(edge) * float(i) / 25.0)
 			stage.complete_motion()
 			pictures.append([stage.photo.position, stage.photo.scale, stage.photo.rotation_degrees, stage.word.scale, stage.verb.modulate.a,
-				stage.gauge.heat, stage.gauge.owed, stage.position])
+				stage.gauge.heat, stage.gauge.add, stage.photo.crossed, stage.position])
 		assert_eq(pictures[0], pictures[1], "%s: one end state" % edge)
-		assert_eq([pictures[1][5], pictures[1][6]], [6, 8], "%s: the Heat line waits at the old Heat with this run's part hatched" % edge)
+		assert_eq([int(pictures[1][5]), pictures[1][6]], [6, 8], "%s: the Heat line waits at the old Heat with this run's part hatched" % edge)
 
 
 func test_a_press_ends_the_edge() -> void:
@@ -153,9 +145,9 @@ func test_the_look_is_sound() -> void:
 
 func test_our_ground_goes_dark_from_the_outside_in_and_the_hq_last() -> void:
 	var campaign := CityLabCampaign.new()
-	var city: CityViewStage = add_child_autofree(CityViewStage.new(load(CityViewLookData.CONFIG_PATH) as CityViewLookData))
+	var city: CityViewGround = add_child_autofree(CityViewGround.new(load(CityViewLookData.CONFIG_PATH) as CityViewLookData))
 	city.size = Vector2(1280, 720)
-	city.open(CityLabCampaign.city, CityLabCampaign.MAP, campaign.from, campaign.to, city.size)
+	city.open(CityLabCampaign.CITY, CityLabCampaign.MAP, campaign.from, campaign.to, city.size)
 	var ground := LastGround.new(city, campaign.model(), RunEndLookData.shipped())
 	var order := ground.order()
 	assert_eq(order.size(), campaign.ours.size(), "every district of ours")
@@ -176,5 +168,5 @@ func test_our_ground_goes_dark_from_the_outside_in_and_the_hq_last() -> void:
 					lights.seek(RunEndLookData.shipped().length(edge) * i / 20.0)
 			lights.complete_motion()
 			assert_signal_emitted(lights, "rested")
-			ends.append([lights.row.get_child(0).get(&"position"), lights.clock(), ground.home()])
+			ends.append([(lights.row.get_child(0) as Control).position.snappedf(0.01), lights.clock(), ground.home().snappedf(0.01)])
 		assert_eq(ends[0], ends[1], "%s: played and skipped end the same" % edge)

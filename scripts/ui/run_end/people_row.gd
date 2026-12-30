@@ -1,16 +1,16 @@
 class_name PeopleRow
 extends Control
-## The crew as a row of photos (storyboard H5): the lost ones empty but named, coming in from both sides to the one that has just
+## The crew as a row of photos (storyboard H5): the lost ones crossed out, coming in from both sides to the one that has just
 ## gone out; or the living ones, whole, walking out to the left. A function of the numbers it is given; view only.
 
 ## Where the row hangs (its middle, share of the height).
 var high := 0.0
 var _look: RunEndLookData = null
-var _photos: Array[Polaroid] = []
+var _photos: Array[RunnerPhoto] = []
 var _new: int = -1
 
 
-## `people`: `class_id`, `id`, `name` each, the newest last. `lost`: their prints are empty. More than the row holds: the newest.
+## `people`: `class_id`, `id`, `name` each, the newest last. `lost`: they are crossed out. More than the row holds: the newest.
 func setup(people: Array[Dictionary], lost: bool, look: RunEndLookData) -> void:
 	name = "PeopleRow"
 	_look = look
@@ -18,10 +18,8 @@ func setup(people: Array[Dictionary], lost: bool, look: RunEndLookData) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for who in people.slice(maxi(0, people.size() - look.row_most)):
-		var p := Polaroid.new(String(who.get("name", "")), "[PORTRAIT]", look.photo_tilt)
-		p.set_operative(StringName(who.get("class_id", &"")), StringName(who.get("id", &"")))
-		if lost:
-			p.portrait = empty_print(look)
+		var p := RunnerPhoto.new(who)
+		p.crossed = 1.0 if lost else 0.0
 		add_child(p)
 		_photos.append(p)
 	# The one that has just gone out stands in the middle; the others fill the row to both sides of it.
@@ -30,15 +28,6 @@ func setup(people: Array[Dictionary], lost: bool, look: RunEndLookData) -> void:
 		_photos.insert(_new, _photos.pop_back())
 	resized.connect(_lay)
 	_lay()
-
-
-## The print of a runner who is gone.
-static func empty_print(look: RunEndLookData) -> Texture2D:
-	var blank := GradientTexture1D.new()
-	blank.width = 2
-	blank.gradient = Gradient.new()
-	blank.gradient.colors = PackedColorArray([look.empty_print, look.empty_print])
-	return blank
 
 
 ## How many photos the row shows.
@@ -89,7 +78,7 @@ func _tilt(i: int) -> float:
 	return _look.photo_tilt * 0.4 + _look.row_lean * (RaidBoardEffects.luck(i * 31 + 7) * 2.0 - 1.0)
 
 
-func _put(p: Polaroid, middle: Vector2, by: float, tilt: float, a: float) -> void:
+func _put(p: RunnerPhoto, middle: Vector2, by: float, tilt: float, a: float) -> void:
 	p.position = middle - p.size * 0.5
 	p.scale = Vector2.ONE * by
 	p.rotation_degrees = tilt
