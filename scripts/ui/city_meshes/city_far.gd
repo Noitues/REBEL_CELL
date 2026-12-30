@@ -21,7 +21,7 @@ static func build(p_city: RaidBoardCity, look: RaidBoardLookData) -> CityFar:
 	bare.city = p_city
 	bare.data = {"blocks": nobodys(p_city), "streets": [], "targets": [], "box": [0, 0, 0, 0]}
 	out.soil = RaidBoardMesher.new(look).ground(bare, ALL)
-	out.mass = CityViewMesher.new(look.metre).masses(p_city)
+	out.mass = CityViewMesher.new(look.metre).masses(p_city, out.blocks)
 	out.road = CityViewMesher.new(look.metre).streets(p_city, look.deck_height)
 	return out
 

@@ -56,6 +56,10 @@ func _process(delta: float) -> void:
 	if shutters != null:
 		shutters.roll(minf(delta, LONGEST_FRAME), _instant())
 		bloom.creep(minf(delta, LONGEST_FRAME), _instant())
+		var fronts := world.street.fronts if world.street != null else null
+		var back := float(asks)
+		if fronts != null and fronts.back() != back:
+			fronts.windows_back(back if _instant() else move_toward(fronts.back(), back, minf(delta, LONGEST_FRAME) / world.numbers.window_back_seconds))
 	if moving():
 		_gone += delta / _lasts
 		if _gone >= 1.0:
@@ -179,6 +183,8 @@ func set_room_drain(id: String, k: float) -> void:
 	_show_room(id)
 
 
+## A choice is open: the street's ordinary windows stand back behind the rooms.
+var asks := false
 var _doors: Dictionary = {}
 var _drain := 0.0
 
