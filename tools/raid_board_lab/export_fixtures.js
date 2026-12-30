@@ -1,7 +1,8 @@
 // Plays raids of the browser build with its own rules and writes what a raid board has to draw, frame by frame.
 //   node tools/raid_board_lab/export_fixtures.js <folder with the browser build's .js files> <output folder> [raids | turn | dark | orders | wall | cut | drop | found | burned | spoils | stay | hand | extras | works | book
 //   | fell | held | hq0 | two | jamheld | gatecrowd | gatebreak | grid | backfire | boomerang | busy | crush | good | marketday | mutiny | panic | spill
-//   | stampede | wipeout | site_freight | site_harbor | site_market]
+//   | stampede | wipeout | site_freight | site_harbor | site_market
+//   | card_spike | card_ghost | card_overclock | card_rewire | card_kill]
 // Output: city.json (streets, blocks, buildings, river: the same for every raid) and one raid_*.json per raid.
 // The frames follow RaidBoardModel (scripts/ui/raid_board/raid_board_model.gd). The GDScript core has to fill the
 // same fields later, so these files are also its first golden record.
@@ -22,6 +23,9 @@
 //   by [{act, who?, site?, names?}]: who did what since the last frame: act again (FIXER), moved (GUNNER; outside the
 //     last raid the rules do not say whose move it was, `who` is the GUNNER in the crew), boat (HARBOR), stall (MARKET),
 //     container (FREIGHT); names: the staffed places of that kind.
+//   groups_known (every frame): the groups the player knows of, by the rules' `known`: those on the streets and the next to
+//     come; a group stays known when all of it is out.
+//   targets[].id (top of the file): the district's number in the rules' world of this campaign (your HQ 0).
 //   stalls: the streets where the MARKET has thrown a stall. event (top of the file): the frame the recording is about.
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -127,7 +131,7 @@ function board(s, name) {
     box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], blocks: Array.from(g.lots),
     corners: m.nodes.map(n => [n.x, n.y, m.zone[n.i], n.tunnel >= 0 ? 1 : 0]), streets: m.edges.map(e => ({ a: e.a, b: e.b, kind: e.kind, city: e.city, zone: m.lane[e.i] })),
     entry: m.entry, joins: m.joins, start: house ? S.siteName(s.world, house.i) : '',
-    targets: s.goals ? s.goals.map(q => ({ corner: q.n, kind: q.kind, name: S.siteName(s.world, q.d) })).concat({ corner: m.exit, kind: 'HQ', name: 'HQ' }) : [{ corner: m.exit, kind: site.kind, name: S.siteName(s.world, site.i) }],
+    targets: s.goals ? s.goals.map(q => ({ corner: q.n, kind: q.kind, name: S.siteName(s.world, q.d), id: q.d })).concat({ corner: m.exit, kind: 'HQ', name: 'HQ', id: w.home }) : [{ corner: m.exit, kind: site.kind, name: S.siteName(s.world, site.i), id: site.i }],
     sites: mine.map(d => ({ x: C.nodes[w.districts[d].site][0], y: C.nodes[w.districts[d].site][1], kind: d === w.home ? 'HQ' : w.districts[d].kind, name: S.siteName(s.world, d) })), places: s.places.map(p => ({ site: mine.indexOf(p.d), must: !!p.must })),
     works: works(m),
     crew: s.crew.map(q => ({ sign: q.sign, cls: q.kind })), features: m.features.map(f => ({ type: f.type, street: f.edges[0] })), steel: [...m.steel],
@@ -152,6 +156,7 @@ function frame(s, ev, did) {
   const thrown = [].concat(...(ev || []).filter(e => e.type === 'combo' && (e.combo.kind === 'BACKFIRE' || e.combo.kind === 'WIPEOUT')).map(e => e.combo.us.map(i => { const u = s.units[i]; return { unit: i, combo: e.combo.kind, corner: u.n, came: u.trail && u.trail.p ? u.trail.p.n : -1, street: u.smash ? u.smash.e : -1 }; })));
   return {
     ...(did9.length ? { by: did9 } : {}), ...(along.length ? { along } : {}), ...(boat ? { boat: { took: boat.by, round: s.round } } : {}), ...(thrown.length ? { thrown } : {}), ...((s.thrown || []).length ? { stalls: s.thrown.slice() } : {}),
+    groups_known: [...new Set(S.known(Object.assign({}, s, { units: s.units.map(u => Object.assign({}, u, { out: false })) })).map(u => u.from))].sort(),
     phase: s.phase, round: s.round, step: s.steps, evidence: s.ev, stock: { roadblocks: S.blocksLeft(s), traps: Object.assign({}, s.kit) }, routes: heads.map(u => S.route(s, u)),
     units: s.units.map(where), roadblocks: s.blocks.slice(), traps: s.traps.map(t => ({ corner: t.n, kind: t.kind, wired: !!t.wired, cool: t.cool || 0, twin: !!t.twin, found: !!t.found })), used: s.used.slice(), wrecks: s.wrecks.slice(), containers: s.shut.slice(),
     closed_corners: shut(s.closedN), closed_streets: shut(s.closedE), jams: areas(s.jams.concat(s.doors)), foams: areas(s.foams), fires: areas(s.fires), dark: areas(s.dark).map((z, i) => Object.assign(z, { left: z.left - (s.dark[i].age || 0) })),
@@ -498,3 +503,31 @@ if (wants('site_harbor')) (() => {
   }
   console.log('site_harbor nothing');
 })();
+
+// The five command cards (docs/storyboards/raid/burn_card.md): one state in the second round of a middle raid with many
+// on the streets, each card burned in it. The hand is set up so that it holds the card; what it does is the rules'.
+const CARD_IDS = ['SPIKE', 'GHOST', 'OVERCLOCK', 'REWIRE', 'KILL'];
+/** A middle raid walked to that state: {s, f: its frames, shot}, or null. */
+function atCards(seed, k) {
+  let s; try { s = setUp(seed, 'raid2', 1); } catch (e) { return null; } if (!s) return null; board(s, ''); const f = [], shot = (ev, did) => f.push(frame(s, ev, did));
+  s.cards = CARD_IDS.filter(q => q !== k).slice(0, 2).concat(k);
+  s.crew.forEach(q => { const p = s.places.find(x => !S.staffed(s, x.d)); if (p && s.phase === 'crew') S.post(s, p.d, q.sign); });
+  if (s.phase !== 'plan') return null; const way = S.route(s, S.front(s)); let laid = 0; for (let i = 5; i < way.length - 1 && laid < 2; i += 3) { const t = ['FOAM', 'JAM', 'FIRE', 'DARK', 'ORDERS'].filter(q => s.kit[q] > 0)[laid]; if (t && !S.trap(s, way[i], t)) laid++; }
+  if (S.start(s)) return null; shot(null, 'start');
+  for (let g = 0; g < 60 && s.phase !== 'done' && s.phase !== 'stay' && !(s.phase === 'run' && s.round >= 1 && S.onMap(s).length >= 10); g++) { if (s.phase === 'plan') { S.start(s); shot(null, 'start'); } else shot(S.step(s), 'step'); }
+  return s.phase === 'run' && s.traps.some(t => !t.cool) ? { s, f, shot } : null;
+}
+let cardSeed = 0; // the campaign whose state has the most kinds and units on the streets
+function bestCardSeed() {
+  let best = null; for (let seed = 1; seed <= 6 && !cardSeed; seed++) { const q = atCards(seed, CARD_IDS[0]); if (!q) continue; const on = S.onMap(q.s), v = new Set(on.map(u => u.kind)).size * 5 + on.length; if (!best || v > best.v) best = { v, seed }; }
+  return cardSeed || (cardSeed = best ? best.seed : -1);
+}
+RICH = true; // the frames have to say which cards are in hand
+CARD_IDS.forEach(k => {
+  const name = 'card_' + k.toLowerCase(); if (!wants(name)) return;
+  const seed = bestCardSeed(), q = atCards(seed, k); if (!q) return console.log(name, 'nothing'); const { s, f, shot } = q;
+  const r = S.sacrifice(s, k); if (r.err) return console.log(name, r.err); shot(null, 'burned'); const burn = f.length - 1;
+  if (k === 'REWIRE') { const m = extras(s, mOf(s)).reroute.from[0]; if (m && !S.rewire(s, m[0], m[1][Math.floor(m[1].length / 2)])) shot(null, 'rerouted'); }
+  for (let i = 0; i < 10 && (s.phase === 'run' || s.phase === 'plan'); i++) { if (s.phase === 'plan') { if (S.start(s)) break; shot(null, 'start'); } else shot(S.step(s), 'step'); }
+  const from = Math.max(0, burn - 3); moment(name, s, seed, f.slice(from), burn - from);
+});

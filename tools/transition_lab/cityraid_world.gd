@@ -5,9 +5,6 @@ extends RefCounted
 ## the two screens, unchanged on disk: a few lines are put in front of their `vertex` and `fragment` here.
 
 const INC := "#include \"res://tools/transition_lab/cityraid_hand.gdshaderinc\"\n"
-const STEP := 25.0  # metres a texel of the block map is
-const FROM := -6500.0
-const WIDE := 13000.0
 ## Metres of the front in which a block changes.
 const TURN := 800.0
 const PASSED := "\tcr_at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;\n"
@@ -16,6 +13,10 @@ const MASS := "\tfloat cr = cr_turn(CUSTOM1.xy) * cr_quarter(CUSTOM1.xy);\n\tif 
 const HOUSE := "\tfloat cr = cr_turn(CUSTOM1.xy) * cr_quarter(CUSTOM1.xy);\n\tif (cr <= 0.0) VERTEX = vec3(0.0); else VERTEX.y *= cr;\n"
 ## Beyond the quarter the masses stay, also in the raid; there they take the raid's far light.
 const DIM := "\tALBEDO *= mix(1.0, 0.3, cr_turn(house.xy));\n"
+## The blueprint sinks into the dark of its streets.
+const LEFT := "\tALPHA *= hand_plan;\n"
+## Smoke is gone where the front has been.
+const SMOKE := "\tVERTEX *= 1.0 - cr_turn(MODEL_MATRIX[3].xz);\n"
 const OLD := "\tif (cr_turn(cr_at) >= 0.5) discard;\n"
 const NEW := "\tif (cr_turn(cr_at) < 0.5) discard;\n"
 
@@ -33,17 +34,21 @@ func _init(city: CityRaidCity, p_stage: RaidBoardStage) -> void:
 		city._view.remove_child(node)
 		node.name = "Far" + key
 		stage._view.add_child(node)
-		_put(node.material_override, MASS if key == "Mass" else PASSED, "" if key == "Mass" else OLD)
+		_put(node.material_override, MASS if key == "Mass" else PASSED, "" if key == "Mass" else OLD, DIM if key == "Mass" else "")
+	city._view.remove_child(city._smoke)
+	stage._view.add_child(city._smoke)
+	_put((city._smoke.multimesh.mesh as QuadMesh).material, SMOKE, "", "")
 	for key: String in stage._mats:
-		_put(stage._mats[key], HOUSE if key == "building" else PASSED, "" if key == "building" else NEW)
-	var b: Array = city.model.data["box"]
-	var box := Rect2(b[0], b[1], b[2] - b[0], b[3] - b[1]).grow(city.look.detail_far)
-	_all(&"hand_box", Vector4(box.position.x, box.position.y, box.end.x, box.end.y) * _metre)
-	_all(&"hand_map", Vector4(FROM * _metre, FROM * _metre, WIDE * _metre, 1.0 / _metre))
-	_all(&"block_map", block_map(city.model.city, _metre))
+		_put(stage._mats[key], HOUSE if key == "building" else PASSED, "" if key == "building" else NEW, LEFT if key == "plan" else "")
+	var near := city.near
+	for q: Array in [["building", near.houses], ["shadow", near.shades], ["ground", near.ground], ["street", near.streets], ["plan", near.plan], ["road", near.roads]]:
+		(stage._meshes[q[0]] as MeshInstance3D).mesh = q[1]
+	_all(&"hand_quarter", near.texture())
+	_all(&"hand_map", Vector4(CityBlockMap.FROM * _metre, CityBlockMap.FROM * _metre, CityBlockMap.WIDE * _metre, 1.0 / _metre))
+	_all(&"block_map", city.far.blocks.texture())
 
 
-func _put(m: ShaderMaterial, vertex: String, fragment: String) -> void:
+func _put(m: ShaderMaterial, vertex: String, fragment: String, after: String) -> void:
 	var sh := Shader.new()
 	var code := m.shader.code
 	for i in 2:  # a shader without a file cannot follow a relative include, and streets keep their functions in one
@@ -53,9 +58,8 @@ func _put(m: ShaderMaterial, vertex: String, fragment: String) -> void:
 	var head := "varying vec2 cr_at;\n" if vertex == PASSED else ""
 	code = code.replace("void vertex() {\n", INC + head + "void vertex() {\n" + vertex)
 	code = code.replace("void fragment() {\n", "void fragment() {\n" + fragment)
-	if vertex == MASS:
-		var end := code.rfind("}")
-		code = code.substr(0, end) + DIM + code.substr(end)
+	var end := code.rfind("}")
+	code = code.substr(0, end) + after + code.substr(end)
 	if not code.contains(INC):
 		push_error("no vertex() in %s" % m.shader.resource_path)
 	sh.code = code
@@ -73,17 +77,9 @@ func front(site: Vector2, metres: float) -> void:
 	_all(&"hand_site", Vector4(site.x * _metre, site.y * _metre, metres, TURN))
 
 
-## Every block's middle, drawn into the block's ground.
-static func block_map(city: RaidBoardCity, metre: float) -> ImageTexture:
-	var n := int(WIDE / STEP)
-	var im := Image.create_empty(n, n, false, Image.FORMAT_RGF)
-	for block in city.blocks:
-		var box := PencilShapes.bounds(block)
-		var mid := box.get_center() * metre
-		var a := Vector2i(((box.position - Vector2.ONE * FROM) / STEP).floor()).clamp(Vector2i.ZERO, Vector2i.ONE * (n - 1))
-		var z := Vector2i(((box.end - Vector2.ONE * FROM) / STEP).floor()).clamp(Vector2i.ZERO, Vector2i.ONE * (n - 1))
-		for x in range(a.x, z.x + 1):
-			for y in range(a.y, z.y + 1):
-				if Geometry2D.is_point_in_polygon((Vector2(x, y) + Vector2.ONE * 0.5) * STEP + Vector2.ONE * FROM, block):
-					im.set_pixel(x, y, Color(mid.x, mid.y, 0))
-	return ImageTexture.create_from_image(im)
+## How much of the raid's blueprint is left (1 to 0). With less than all of it the raid's roads, black from this high up, are left out, so that what is left
+## are streets like all others.
+func plan(left: float) -> void:
+	_all(&"hand_plan", left)
+	(stage._meshes["plan"] as MeshInstance3D).visible = left > 0.0
+	(stage._meshes["road"] as MeshInstance3D).visible = left >= 1.0

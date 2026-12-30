@@ -3,5 +3,5 @@ Approved "golden plates" of the art pass (reduced copies; originals: branch `art
 - `street_*`: the street of a run. `netrun_entry_sheet`: the dive from city to street in one take.
 - `solace_hq_*`: their HQ, THE GENOME CORE: two strands, the run climbs UP or ACROSS.
 - `city_night`: the whole city: light trails, points of light by the thousand, a beam over each corp HQ, living water.
-- The look of the four-wedge fight: MISSING here, see `../briefs/fight.md`.
+- `fight_*`: THE FOUR-WEDGE FIGHT as it looks (confirmed by the designer): boss mid-turn and at the start, forecast, a turn playing, NULL wedge, wedges and cards close up. Already built in Godot on `port-campaign-b` (pushed later).
 - `browser_four_wedge_fight`, `browser_netrun_map`: the browser build, for the RULES only: one ring of 12 wedges, 6 ours and 6 theirs between them, four kinds (ATTACK, DEFEND, HEAL, STATUS), three needles.

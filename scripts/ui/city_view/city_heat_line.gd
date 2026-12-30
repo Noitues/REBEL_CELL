@@ -57,4 +57,4 @@ func _draw() -> void:
 
 
 func _text(words: String, at: Vector2, px: int, color: Color) -> void:
-	CityViewMarks.words(self, words, at, px, color)
+	CityViewSigns.words(self, words, at, px, color)
