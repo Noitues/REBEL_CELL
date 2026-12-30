@@ -21,6 +21,11 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export_range(0.0, 1.0) var pull: float = 0.45
 @export var pull_to: Vector2 = Vector2(640, 340)
 @export var sky: Color = Color("#05060d")
+## Low down with a horizon (`CityViewGround.stand_at`): the nearest and farthest the eye sees (world units, the farthest beyond what it looks
+## at), and how thick the air is on the way to what it looks at.
+@export var low_near: float = 1.0
+@export var low_far: float = 3000.0
+@export_range(0.0, 1.0) var low_air: float = 0.3
 @export var bloom: float = 0.55
 @export var deck_height: float = 19.0
 

@@ -10601,3 +10601,9 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The view is given a `CityViewModel` and works out no rule. It is not joined to the campaign yet: it runs on `tools/city_view_lab/city_lab_campaign.gd`, which carries the browser build's numbers (Heat 7 / 8 / 10 by tier, 12 for
   a lost place, PULL OUT 16 / 24 / 32, REPAIR 15 for 6, RECRUIT 40 for 25). In the game they come from the rules. See `docs/storyboards/transitions/city_built.md`.
 - The city view borrows its meshes from `CityMeshes`. A district's power is a front that runs over it, and their HQ is a tower with one bar of light for each power of their boss.
+
+## 2026-12-30 - The first night (A3): a new campaign as one take
+- New resource `FirstNightLookData` (`content/config/first_night_look.tres`): places, times and words' places of `scripts/ui/city_view/first_night.gd`; checked in `tools/schema_smoke_checks.gd`. `CityViewLookData` gets `low_near`,
+  `low_far`, `low_air` for a camera low down (`CityViewGround.stand_at`).
+- It shows and decides nothing: which campaign is the profile's first, the three upgrades and the crew come from outside. Not joined to the game yet, it runs in `tools/transition_lab/firstnight_lab.tscn`.
+- Words US, THEIRS, START HERE, END THERE (set 1 of the board) are proposals until the designer has seen the film.

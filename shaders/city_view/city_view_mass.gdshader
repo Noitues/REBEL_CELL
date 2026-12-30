@@ -101,6 +101,7 @@ void fragment() {
 	}
 	col *= mix(1.0, 0.2, state.z * (1.0 - spot));
 	col *= 1.0 + 0.8 * state.w;
+	col = cv_home(at.xz, col, (roof ? 1.0 : (left > 0.5 ? 0.8 : 0.45)), up);
 	col = cv_haze(col, 1.0 - SCREEN_UV.y, at.xz);
 	ALBEDO = col * (1.0 - all_dark * (1.0 - spot)) + rb_fire(house.xy, rc_time(TIME)) * (roof ? 0.5 : 0.9);
 }

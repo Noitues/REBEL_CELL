@@ -28,6 +28,7 @@ void fragment() {
 	col = mix(col, vec3(0.75, 0.55, 0.26), spot * 0.8);
 	col *= mix(1.0, 0.2, state.z);
 	col *= 1.0 + 0.8 * state.w;
+	col = cv_home(at.xz, col, 1.2, 0.0);
 	col = cv_haze(col, 1.0 - SCREEN_UV.y, at.xz);
 	ALBEDO = col * (1.0 - all_dark * (1.0 - spot)) + rb_fire(at.xz, rc_time(TIME)) * 0.7;
 }

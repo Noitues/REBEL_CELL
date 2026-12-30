@@ -125,6 +125,10 @@ func stand_before_hq(pose: HqPose) -> void:
 	_eye.environment.fog_light_color = look.haze
 	_eye.environment.fog_density = look.haze_thick * pow(HqPose.face().eye.z / maxf(pose.eye.z, 1.0), 1.5)
 	_eye.environment.fog_sky_affect = 0.0
+	_night_sky()
+
+
+func _night_sky() -> void:
 	if _eye.environment.sky == null:
 		_eye.environment.sky = Sky.new()
 		var m := ShaderMaterial.new()
@@ -180,9 +184,13 @@ func set_ground(state: Dictionary) -> void:
 ## The power of district `id` as a front: it has run `share` (0 to 1) of the way from `from` (metres) to the district's farthest edge, with a
 ## torn edge that is brighter than what lies behind it. Less share: it runs back. `wakes`: the same front turns shut ground into theirs.
 func set_front(id: int, from: Vector2, share: float, wakes: bool = false) -> void:
-	var edge := look.front_edge * look.metre
-	var far := share * (reach(id, from) * look.metre + edge) if share < 1.0 else 1e6
-	_fronts[id] = Vector4(from.x * look.metre, from.y * look.metre, far, 2.0 if wakes else 1.0)
+	run_front(id, from, share * (reach(id, from) + look.front_edge) if share < 1.0 else 1e7, wakes)
+
+
+## The same, the front `metres` from where it started: districts that share a front share the number.
+func run_front(id: int, from: Vector2, metres: float, wakes: bool = false) -> void:
+	_fronts[id] = Vector4(from.x, from.y, metres, 0.0) * look.metre
+	_fronts[id].w = 2.0 if wakes else 1.0
 	_all(&"fronts", _fronts)
 
 
@@ -247,6 +255,7 @@ func _all(key: StringName, value: Variant) -> void:
 
 ## Shows the city from `pose`: the city point in the middle of the screen, and the metres across it.
 func stand(pose: Vector3) -> void:
+	_smoke.visible = true
 	camera.ortho = pose.z * look.metre
 	camera.target = Vector3(pose.x, 0, pose.y) * look.metre
 	_eye.transform = camera.transform()
@@ -261,6 +270,38 @@ func stand(pose: Vector3) -> void:
 		_eye.near = 0.05
 		_eye.environment.fog_enabled = false
 		_eye.environment.background_mode = Environment.BG_COLOR
+
+
+## Shows the city from any `pose`, also low down with a horizon: the air is thin, bluer with distance, and hides nothing.
+func stand_at(pose: CityPose) -> void:
+	if pose.lens <= 0.0:
+		stand(Vector3(pose.target.x, pose.target.z, pose.wide) / look.metre)
+		return
+	pose.put(camera)
+	_smoke.visible = false  # its puffs are made for the slant, low down one covers the picture
+	_eye.transform = camera.transform()
+	_eye.projection = Camera3D.PROJECTION_PERSPECTIVE
+	_eye.fov = pose.lens
+	_eye.near = look.low_near
+	_eye.far = camera.eye_distance() + look.low_far
+	var env := _eye.environment
+	env.fog_enabled = true
+	env.fog_light_color = look.haze
+	env.fog_density = look.low_air * smoothstep(look.pitch_deg, 0.0, pose.pitch) / camera.eye_distance()
+	env.fog_sky_affect = 0.0
+	_night_sky()
+
+
+## The pose of `stand` as one that `CameraPath` can move from and to.
+func as_pose(p: Vector3) -> CityPose:
+	return CityPose.new(Vector3(p.x, 0, p.y) * look.metre, look.yaw_deg, look.pitch_deg, p.z * look.metre)
+
+
+## Our light on the houses round our HQ: how far it reaches (metres) and how strong it is (0: out).
+func set_home_light(metres: float, strength: float) -> void:
+	var p := at(CityViewModel.HOME) * look.metre
+	_all(&"home_light", Vector4(p.x, p.y, metres * look.metre, strength))
+	_all(&"home_tint", Palette.CELL_PINK)
 
 
 ## The pose `share` of the way from `a` to `b`: a place slides on a straight line on the screen while the camera comes closer.

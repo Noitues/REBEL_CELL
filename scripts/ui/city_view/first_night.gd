@@ -1,0 +1,343 @@
+class_name FirstNight
+extends Control
+## A new campaign begins (docs/storyboards/transitions/A3_first_night.md), one take over the one city: the lights go out, our house comes on, our
+## districts, then all the rest is theirs; up to REST, where the first upgrade is chosen; then the first ways out, the end of the way, the crew.
+##
+## Use: put it over an opened `CityView`, `begin`; on `asks` open the choice; `chosen` with what was picked; on `ended` the view is live. Its words
+## stay until the first place is picked, then it frees itself. A press ends the part that runs. It changes nothing but the picture.
+
+## Our house waits for the first upgrade: open the choice.
+signal asks
+## The city is the player's; `skipped`: a press ended it.
+signal ended(skipped: bool)
+
+enum Part { NONE, NIGHT, CHOICE, MORNING, WORDS }
+
+const US := "US" # TR
+const THEIRS := "THEIRS" # TR
+const BEGIN := "START HERE" # TR
+const END := "END THERE" # TR
+const POWERS := 5
+## Farther than any district (metres).
+const FAR := 9000.0
+const HAND_UNDER := 210.0
+
+var look: FirstNightLookData = load(FirstNightLookData.CONFIG_PATH)
+## Their HQ as a building, when the city has it; else the small tower of the view is told.
+var hq: TheirHq
+var part := Part.NONE
+
+var _view: CityView
+var _stage: CityViewGround
+var _model: CityViewModel
+var _first := true
+var _path: CameraPath
+var _t := 0.0
+var _rest: CityPose
+var _home := Vector2.ZERO
+var _tower := Vector2.ZERO
+var _pencil: PencilSet
+var _sign: Dictionary = {}
+var _sign_from := Vector2.ZERO
+var _border := 0.0
+var _skipped := false
+
+
+func _init() -> void:
+	name = "FirstNight"
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+## Starts over `view` with the camera at `from`; `first`: the profile's first campaign, with words; later ones are short.
+func begin(view: CityView, from: CityPose, first: bool) -> void:
+	_view = view
+	_stage = view.stage
+	_model = view.model
+	_first = first
+	_pencil = PencilSet.under(self)
+	_home = _stage.at(CityViewModel.HOME)
+	_tower = _stage.at(CityViewModel.THEIRS)
+	for id in _model.ours:
+		_border = maxf(_border, _stage.reach(id, _home))
+	view.end_motion()
+	view.news = true
+	view.process_mode = Node.PROCESS_MODE_DISABLED
+	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rest = _stage.as_pose(_stage.rest(_model))
+	_path = CameraPath.new(from)
+	if first:
+		_path.to(before_us(), look.back_seconds).rest(look.stand_seconds).to(_rest, look.up_seconds)
+	else:
+		_path.to(_rest, look.later_seconds)
+	view.marks.veiled = _model.places()
+	for c: Control in [view.marks, view.hand, view.line]:
+		c.visible = false
+	_stage.set_spots([])
+	_stage.set_fires([])
+	_go(Part.NIGHT)
+
+
+## Low before our house, their tower behind it.
+func before_us() -> CityPose:
+	var m := _stage.look.metre
+	var yaw := deg_to_rad(look.us_yaw)
+	var far := look.us_eye.y / sin(deg_to_rad(look.us_pitch))  # to where the middle of the picture meets the ground
+	var flat := far * cos(deg_to_rad(look.us_pitch))
+	var at := Vector3(look.us_eye.x + cos(yaw) * flat, 0, look.us_eye.z - sin(yaw) * flat)
+	return CityPose.new(at * m, look.us_yaw, look.us_pitch, 2.0 * far * tan(deg_to_rad(look.us_lens) * 0.5) * m, look.us_lens)
+
+
+## The upgrade was picked: `sign` as PanelKit draws it, `from` where it lay on the screen (px).
+func chosen(sign: Dictionary, from: Vector2) -> void:
+	if part != Part.CHOICE:
+		return
+	_sign = sign
+	_sign_from = from
+	_go(Part.MORNING)
+
+
+func _go(next: Part) -> void:
+	part = next
+	_t = 0.0
+	if Motion.animating() and Motion.camera_moves_allowed():
+		MotionSkip.register(self)
+		_show()
+	else:
+		_finish.call_deferred(false)
+
+
+func _length() -> float:
+	if part == Part.NIGHT:
+		return _path.seconds() + look.ask_after
+	return maxf(look.hand.y + look.hand_step * _model.crew.size(), look.line_in.y)
+
+
+func _process(dt: float) -> void:
+	if part == Part.WORDS and (_view.choice.site != 0 or _view.model != _model):
+		part = Part.NONE
+		_pencil.wipe_all()
+		get_tree().create_timer(1.0).timeout.connect(queue_free)
+	if not motion_running() or MotionSkip.pause_open(self):
+		return
+	_t += minf(dt, CameraRun.LOOK.longest_step) * (look.later_faster if part == Part.MORNING and not _first else 1.0)
+	if _t >= _length():
+		_finish(false)
+	else:
+		_show()
+
+
+## MotionSkip: a part runs.
+func motion_running() -> bool:
+	return part == Part.NIGHT or part == Part.MORNING
+
+
+## MotionSkip: a press ends it.
+func complete_motion() -> void:
+	if motion_running():
+		_finish(true)
+
+
+func _input(event: InputEvent) -> void:
+	if motion_running():
+		MotionSkip.handle(event, self)
+
+
+func _finish(skipped: bool) -> void:
+	if not motion_running():
+		return
+	_t = _length()
+	_show()
+	_skipped = _skipped or skipped
+	if part == Part.NIGHT:
+		part = Part.CHOICE
+		asks.emit()
+		return
+	part = Part.WORDS
+	_view.marks.veiled = []
+	_view.news = false
+	_view.mouse_filter = Control.MOUSE_FILTER_STOP
+	_view.process_mode = Node.PROCESS_MODE_INHERIT
+	_view.end_motion()
+	ended.emit(_skipped)
+
+
+## All as it is `_t` seconds into the part.
+func _show() -> void:
+	_pencil.begin()
+	if part == Part.NIGHT:
+		_stage.stand_at(_path.at(_t))
+		if _first:
+			_lights(look.dark, look.ours, look.theirs)
+			_say_whose()
+		else:
+			_lights(look.later_dark, look.later_ours, look.later_theirs)
+		var landed := _t >= _path.seconds()
+		_view.marks.visible = landed
+		_view.marks.queue_redraw()
+	else:
+		_ways_out()
+		_ends_there()
+		_people()
+	_pencil.end()
+	queue_redraw()
+
+
+## How far (0 to 1) `span` has gone.
+func _gone(span: Vector2, late: float = 0.0) -> float:
+	return clampf((_t - late - span.x) / (span.y - span.x), 0.0, 1.0)
+
+
+func _lights(dark: Vector2, ours: Vector2, theirs: Vector2) -> void:
+	var out := _gone(dark)
+	_stage.set_end_front(FAR * out * out if out < 1.0 else 0.0, 0.0, false)
+	var up := smoothstep(0.0, 1.0, _gone(Vector2(_path.seconds() - look.up_seconds, _path.seconds())))
+	var ground := {}
+	var lit := lerpf(look.house_lit, _border + _stage.look.front_edge, _gone(ours)) if _house_on() else 0.0
+	for id: int in _model.sites:
+		var is_ours := id in _model.ours
+		if out < 1.0:
+			ground[id] = Vector4(1, 0, 0, 0)
+			_stage.run_front(id, _home, 1e7)
+			continue
+		if is_ours:
+			ground[id] = Vector4(0, 0, 1, 0)
+			_stage.run_front(id, _home, lit)
+		elif up <= 0.0:
+			ground[id] = Vector4(0, 0, 1, 0)
+			_stage.run_front(id, _tower, FAR * _gone(theirs), true)
+		else:  # ground that is not in play yet grows darker as we rise: so the city view has it
+			ground[id] = Vector4(0, 0, 0.0 if _view.moves.at("wake%d" % id) > 0.0 else up, 0)
+			_stage.run_front(id, _tower, 0.0)
+	_stage.set_ground(ground)
+	_stage.set_home_light(look.house_reach, (look.house_strength * (1.0 - up)) if _house_on() else 0.0)
+	var span := look.tower if _first else theirs
+	var lamps := 0 if out < 1.0 and _t < span.x else ceili(POWERS * _gone(span))
+	var burn: Array[bool] = []
+	for i in POWERS:
+		burn.append(_model.powers[i] and (i < lamps or out < 0.05))
+	if hq != null:
+		hq.set_powers(burn)
+		hq.set_light(FAR if out < 0.05 else 1000.0 * _gone(span), -1.0)
+	else:
+		_stage.set_tower(burn, 0.0)
+
+
+func _house_on() -> bool:
+	if not _first:
+		return _t >= look.later_ours.x
+	return _t >= look.house[2] or (_t >= look.house[0] and _t < look.house[1])
+
+
+func _say_whose() -> void:
+	var us := _stage.pixel(_home) + look.us_word_at
+	var them := _stage.pixel(_tower, _stage.look.tower_size.y * 0.5) + look.theirs_word_at
+	for w: Array in [["us", US, us, look.us_word, GreasePencilMark.Ink.PLAN], ["theirs", THEIRS, them, look.theirs_word, GreasePencilMark.Ink.THREAT]]:
+		var span: Vector4 = w[3]
+		if _t > span.x and _t < span.w:
+			_pencil.word(w[0], tr(w[1]), w[2], UiTheme.DISPLAY, w[4], look.whose_size, _gone(Vector2(span.x, span.y)), _gone(Vector2(span.z, span.w)))
+
+
+## The ring over our ground, and where it crosses the border a lamp each, with a line to it.
+func _ways_out() -> void:
+	var lamps := []
+	var veiled: Array[int] = []
+	var home := _stage.pixel(_home)
+	for id in _model.places():
+		var lit := clampf((_t - _crossed(id)) / look.lamp_seconds, 0.0, 1.0)
+		if lit <= 0.0:
+			veiled.append(id)
+		var k := lit * _stage.look.lamp_rest
+		_view.moves.put("lamp%d" % id, k)
+		lamps.append(Vector4(_stage.at(id).x, _stage.at(id).y, _stage.look.lamp_reach, k))
+		var to := _stage.pixel(_stage.at(id))
+		var way := home.direction_to(to)
+		var a := home + way * look.line_off
+		var b := to - way * look.line_off
+		if _gone(look.lines) > 0.0:
+			_pencil.stroke("way%d" % id, [_arrow(a, b)], GreasePencilMark.Ink.PLAN, _gone(look.lines), 0.0, false, id)
+	_view.marks.veiled = veiled
+	_view.marks.visible = true
+	_view.marks.queue_redraw()
+	_stage.set_spots(lamps)
+	if _first and _gone(look.start_word) > 0.0:
+		_pencil.word("begin", tr(BEGIN), home + look.start_word_at, UiTheme.DISPLAY, GreasePencilMark.Ink.PLAN, 1.0, _gone(look.start_word))
+
+
+## When the ring reaches place `id`.
+func _crossed(id: int) -> float:
+	return lerpf(look.ring.x, look.ring.y, clampf(_home.distance_to(_stage.at(id)) / _ring_end(), 0.0, 1.0))
+
+
+func _ring_end() -> float:
+	var far := 1.0
+	for id in _model.places():
+		far = maxf(far, _home.distance_to(_stage.at(id)))
+	return far
+
+
+func _arrow(a: Vector2, b: Vector2) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var side := (b - a).orthogonal() * look.line_bend
+	for i in 13:
+		var k := i / 12.0
+		out.append(a.lerp(b, k) + side * sin(k * PI))
+	var back := (out[10] - b).normalized() * 13.0
+	out.append_array([b + back.rotated(0.55), b, b + back.rotated(-0.55)])
+	return out
+
+
+func _ends_there() -> void:
+	if not _first:
+		return
+	var foot := _stage.pixel(_tower)
+	var top := _stage.pixel(_tower, _stage.look.tower_size.y)
+	var tall := (foot.y - top.y) * 0.5
+	var mid := (foot + top) * 0.5
+	if _gone(look.loop) > 0.0:
+		_pencil.circle("end", mid, Vector2(tall * 0.3, tall) + look.loop_room, GreasePencilMark.Ink.THREAT, 7, _gone(look.loop))
+	if _gone(look.end_word) > 0.0:
+		_pencil.word("end_word", tr(END), mid + look.end_word_at, UiTheme.DISPLAY, GreasePencilMark.Ink.THREAT, 1.0, _gone(look.end_word))
+
+
+func _people() -> void:
+	var hand := _view.hand
+	hand.visible = _t > look.hand.x
+	hand.position.y = HAND_UNDER * (1.0 - CameraPath.eased(&"answer", _gone(Vector2(look.hand.x, look.hand.x + 0.2))))
+	for i in _model.in_hand().size():
+		_view.moves.put("p%d" % i, CameraPath.eased(&"answer", _gone(look.hand, i * look.hand_step)))
+	hand.arrange()
+	_view.line.visible = _t > look.line_in.x
+	_view.line.position.y = -90.0 * (1.0 - CameraPath.eased(&"answer", _gone(look.line_in)))
+	_view.line.queue_redraw()
+
+
+func _draw() -> void:
+	var home := _stage.pixel(_home) if _stage != null else Vector2.ZERO
+	var seat := home + Vector2(24, -22)
+	if part == Part.CHOICE or (part == Part.NIGHT and _t >= _path.seconds()):  # here you may choose
+		draw_circle(seat, 15.0, Palette.STICKER_DIE_CUT, true, -1.0, true)
+		draw_circle(seat, 12.0, Palette.VINYL_EXTRUDE, true, -1.0, true)
+		for y: float in [-2.0, 5.0]:
+			draw_polyline(PackedVector2Array([seat + Vector2(-6, y + 2), seat + Vector2(0, y - 4), seat + Vector2(6, y + 2)]), Palette.CELL_ACID, 3.0, true)
+	if part != Part.MORNING:
+		return
+	var out := _gone(look.ring)
+	if out > 0.0 and out < 1.0:
+		_ring(_ring_end() * out, 1.0 - out * 0.6)
+	if not _sign.is_empty() and out < 0.5:
+		var k := CameraPath.eased(&"travel", _gone(look.fly))
+		var slap := 1.0 + 0.25 * sin(clampf((_t - look.fly.y) / 0.1, 0.0, 1.0) * PI)
+		var at := _sign_from.lerp(seat, k) - Vector2(0, sin(k * PI) * 40.0)
+		PanelKit.sign(self, _sign, at, lerpf(look.fly_size.x, look.fly_size.y, k) * slap)
+
+
+## A circle on the ground round our house, `metres` wide, its edge torn.
+func _ring(metres: float, strong: float) -> void:
+	var line := PackedVector2Array()
+	for i in 97:
+		var turn := TAU * (i % 96) / 96.0
+		var torn := 1.0 + 0.05 * (RaidBoardEffects.luck(i % 96 + 11) - 0.5)
+		line.append(_stage.pixel(_home + Vector2.from_angle(turn) * metres * torn))
+	draw_polyline(line, Palette.VINYL_EXTRUDE, 9.0 * strong, true)
+	draw_polyline(line, Palette.CELL_PINK, 5.0 * strong, true)

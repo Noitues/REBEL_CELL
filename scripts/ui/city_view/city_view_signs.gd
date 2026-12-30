@@ -19,6 +19,8 @@ var hit := 0
 var gives_at := Vector2.ZERO
 ## A photo is in the air.
 var held := false
+## Places that can be taken but are not shown yet (the first night lights them one after another).
+var veiled: Array[int] = []
 ## HQ health as shown: a tenth that was bought is still in the air.
 var health := 10
 
@@ -66,12 +68,16 @@ func _draw() -> void:
 	if not model.open:
 		words(self, tr(THEIR_HQ), px(CityViewModel.THEIRS) + Vector2(24, -2), look.text_name, Palette.TEXT_MID)
 	for id in model.places():
+		if id in veiled:
+			continue
 		_beam(px(id), moves.at("lamp%d" % id))
 	for id in model.ours:
 		if id != CityViewModel.HOME and px(id).y > look.heat_bar.end.y + 34.0:  # the Heat line stays clear
 			_coin(id, px(id), look.coin_ours, Palette.CELL_ACID)
 	_home(px(CityViewModel.HOME))
 	for id in model.places():
+		if id in veiled:
+			continue
 		var c := px(id)
 		if id != picked and id == hot:
 			draw_arc(c, look.coin + 9.0, 0, TAU, 40, Palette.PENCIL_PLAN, 3.0, true)

@@ -14,6 +14,19 @@ uniform float metre = 0.1;
 uniform vec4 end_front = vec4(0.0);
 uniform float end_keep = 1.0; // our own ground stays lit while theirs goes out
 
+// Our own light on the houses round our HQ, seen from low down: x, z, reach, strength (world units; 0: none).
+uniform vec4 home_light = vec4(0.0);
+uniform vec3 home_tint : source_color = vec3(1.0, 0.31, 0.64);
+
+// `up`: metres over the street, where the light is.
+vec3 cv_home(vec2 p, vec3 col, float face, float up) {
+	if (home_light.w <= 0.0) return col;
+	float r = distance(p, home_light.xy) / home_light.z * (0.82 + 0.36 * rb_noise(p * 0.4));
+	float k = r < 0.3 ? 1.0 : (r < 0.62 ? 0.5 : (r < 1.0 ? 0.2 : 0.0));
+	k *= up < 32.0 ? 1.0 : (up < 64.0 ? 0.45 : 0.12);
+	return col + home_tint * (min(dot(col, vec3(1.0)), 0.5) * 0.9 + 0.05 * face) * k * home_light.w;
+}
+
 vec4 cv_own(vec2 p) {
 	vec2 uv = (p - map_from) / map_wide;
 	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return vec4(0.0, 0.0, 1.0, 0.0);
@@ -24,7 +37,10 @@ vec4 cv_own(vec2 p) {
 		float behind = f.z - distance(p, f.xy) - (rb_noise(p * 0.12) - 0.5) * front_wide * 1.6; // torn, not a circle
 		float there = step(0.0, behind) * step(0.001, f.z);
 		if (f.w > 1.5) s.z = 1.0 - there;
-		else s.x = there;
+		else {
+			s.x = there;
+			s.z *= 1.0 - there; // power also opens ground that was shut
+		}
 		s.w = there * step(behind, front_wide); // the front itself
 	}
 	return s;
