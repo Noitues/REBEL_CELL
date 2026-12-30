@@ -73,7 +73,7 @@ extends RefCounted
 ##   so. Between two modes the edge layer asks `opens_panel` itself: the edge ends at once, then the panel opens (`EdgeLayer`).
 
 ## The keys of the panels (an action that does not exist yet is left out) and the group of their stickers.
-const PANEL_ACTIONS: Array[StringName] = [&"open_settings", &"open_hq_panel", &"open_crew_panel"]
+const PANEL_ACTIONS: Array[StringName] = [&"open_settings", &"open_hq", &"open_crew"]
 const PANEL_STICKERS := &"panel_stickers"
 ## The group of every helper whose motion one press completes (ANIM-R5).
 const GROUP := &"motion_skip_helpers"

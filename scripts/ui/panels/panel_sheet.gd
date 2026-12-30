@@ -17,9 +17,12 @@ const CARD_MOST := 1.3
 const OFFER_GAP := 10.0
 ## Longer than any flight here: a skip steps this far.
 const SKIP := 10.0
+const SKIP_SIZE := Vector2(70, 32)
 
 ## One of the offers was taken: what for (PanelFacts.choice's "of" and "at") and its id.
 signal picked(of: StringName, at: Variant, id: String)
+## A sticker of /root was moved from one wedge to another; two change places.
+signal moved(from: int, to: int)
 
 var facts: PanelFacts
 var mode: StringName
@@ -79,8 +82,12 @@ func turn_to(i: int) -> void:
 		build()
 
 
-## Ends the flight of a taken offer, if one flies: it lands now.
-func end_flight() -> bool:
+## Asked before anything else: true when `event` belongs to what is under way (a card that flies lands now, a sticker in the hand).
+func ends(event: InputEvent) -> bool:
+	return MotionSkip.pressed(event) and _end_flight()
+
+
+func _end_flight() -> bool:
 	if _flying == null or not _flying.is_running():
 		return false
 	_flying.custom_step(SKIP)
@@ -198,12 +205,29 @@ func offers(of: StringName, at: Vector2, into: Vector2) -> bool:
 	var all: Array = facts.choice["offers"]
 	var row: Array[PanelOffer] = []
 	for i in all.size():
-		var o := PanelOffer.new(all[i])
+		var thing: Dictionary = (all[i] as Dictionary).duplicate()
+		thing["says"] = facts.known_words(tr(String(thing["says"])))
+		var o := PanelOffer.new(thing)
 		o.position = at + Vector2(i * (PanelOffer.SIZE.x + OFFER_GAP), 0)
 		first.add_child(o)
 		row.append(o)
-		o.taken.connect(_take.bind(o, row, into))
+		o.taken.connect(_on_offer.bind(o, row, into))
+	if facts.choice.get("skip", false):
+		_skip(at + Vector2(all.size() * (PanelOffer.SIZE.x + OFFER_GAP) - SKIP_SIZE.x - OFFER_GAP, -SKIP_SIZE.y - 14.0))
 	return true
+
+
+## None of these.
+func _skip(at: Vector2) -> void:
+	_paint_first.append(func() -> void:
+		first.draw_style_box(_leaf_box(false), Rect2(at, SKIP_SIZE))
+		PanelKit.say(first, tr("SKIP"), at + Vector2(SKIP_SIZE.x * 0.5, 23), LEAF_PX, Palette.TEXT_HI, 0.5))
+	target(Rect2(at, SKIP_SIZE), {}, first, Callable(), func() -> void: picked.emit(facts.choice["of"], facts.choice["at"], ""))
+
+
+## An offer was pressed: it flies to its slot. /root's hangs at the pointer instead (HqPage).
+func _on_offer(o: PanelOffer, row: Array[PanelOffer], into: Vector2) -> void:
+	_take(o, row, into)
 
 
 func _take(o: PanelOffer, row: Array[PanelOffer], into: Vector2) -> void:
@@ -213,10 +237,10 @@ func _take(o: PanelOffer, row: Array[PanelOffer], into: Vector2) -> void:
 	for other in row:
 		other.mouse_filter = MOUSE_FILTER_IGNORE
 		other.visible = other == o
-	_flying = create_tween()
 	if not Motion.animating() or not Motion.switched_on(PanelLayer.SWITCH):
 		_landed(o)
 		return
+	_flying = create_tween()
 	var s := Motion.seconds(PanelLayer.SWITCH)
 	_flying.tween_property(o, "position", into - PanelOffer.SIZE * 0.5, s).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	_flying.parallel().tween_property(o, "scale", Vector2.ONE * 0.3, s)
@@ -228,6 +252,15 @@ func _landed(o: PanelOffer) -> void:
 	picked.emit(facts.choice["of"], facts.choice["at"], String(o.thing["sign"].get("id", o.thing["name"])))
 
 
+func _leaf_box(on: bool) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Palette.STICKER_FILL_YELLOW[0] if on else Palette.VINYL_INK
+	sb.border_color = Palette.STICKER_DIE_CUT
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(6)
+	return sb
+
+
 func _put_leaves() -> void:
 	var x := LEAF_AT.x
 	for i in _leaves.size():
@@ -235,12 +268,7 @@ func _put_leaves() -> void:
 		var r := Rect2(x, LEAF_AT.y, w, LEAF_HIGH)
 		var on := i == leaf
 		_paint.append(func() -> void:
-			var sb := StyleBoxFlat.new()
-			sb.bg_color = Palette.STICKER_FILL_YELLOW[0] if on else Palette.VINYL_INK
-			sb.border_color = Palette.STICKER_DIE_CUT
-			sb.set_border_width_all(2)
-			sb.set_corner_radius_all(6)
-			rest.draw_style_box(sb, r)
+			rest.draw_style_box(_leaf_box(on), r)
 			PanelKit.say(rest, tr(_leaves[i]), r.position + Vector2(13, 23), LEAF_PX, Palette.VINYL_INK if on else Palette.TEXT_HI))
 		target(r, {}, null, Callable(), turn_to.bind(i))
 		x += w + LEAF_GAP

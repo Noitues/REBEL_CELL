@@ -14,6 +14,9 @@ const BOSS_LINE := 34.0
 const BOSS_GAP := 26.0
 ## The red slash, a share of the pencil's width.
 const SLASH_W := 0.6
+## How strong the offers stay while one hangs at the pointer, and what is left of the taken one.
+const OFFER_REST := 0.6
+const OFFER_GONE := 0.25
 const HEAT_AT := Vector2(600, 112)
 const HEAT_W := 610.0
 const PLACES_AT := Vector2(600, 196)
@@ -27,6 +30,8 @@ const UP_AT := Vector2(868, 112)
 const UP_STEP := 132.0
 
 var wheel: RootWheel = null
+var hand: StickerHand = null
+var _row: Array[PanelOffer] = []
 
 
 func _names() -> Array[String]:
@@ -45,6 +50,8 @@ func _opens_at() -> int:
 
 
 func _build() -> void:
+	hand = null
+	_row = []
 	if leaf == RAID:
 		_for_the_raid()
 	else:
@@ -56,22 +63,99 @@ func _build() -> void:
 func _ours() -> void:
 	wheel = RootWheel.new(facts.health, facts.wedges, WHEEL_R)
 	wheel.position = WHEEL_AT
+	wheel.open = facts.root_open
 	first.add_child(wheel)
 	for i in facts.wedges.size():
 		var q: Dictionary = facts.wedges[i]["sticker"]
 		if q.is_empty():
 			continue
 		var r := wheel.sticker_r()
-		target(Rect2(WHEEL_AT + wheel.sticker_at(i) - Vector2(r, r), Vector2(r, r) * 2.0), q, first)
+		target(Rect2(WHEEL_AT + wheel.sticker_at(i) - Vector2(r, r), Vector2(r, r) * 2.0), q, first, Callable(), _lift.bind(q, i) if facts.may_move else Callable())
 	_boss()
 	_paint.append(_heat)
-	if offers(&"root", PLACES_AT + Vector2(0, 56), WHEEL_AT + wheel.sticker_at(int(facts.choice.get("at", 0)))):
+	if offers(&"root", PLACES_AT + Vector2(0, 56), Vector2.ZERO):
 		return
 	for i in facts.places.size():
 		@warning_ignore("integer_division")
 		_place(facts.places[i], PLACES_AT + Vector2(i % 2, i / 2) * PLACE)
 	if facts.places.is_empty():
 		pencil(tr("No place is ours yet"), PLACES_AT + Vector2(0, 20))
+
+
+# --- a sticker in the hand -----------------------------------------------------------------------
+
+func _on_offer(o: PanelOffer, row: Array[PanelOffer], into: Vector2) -> void:
+	if facts.choice["of"] != &"root":
+		super(o, row, into)
+		return
+	_row = row
+	_lift(o.thing, -1)
+	for other in row:
+		other.modulate = Color(1, 1, 1, OFFER_REST)
+	o.modulate = Color(1, 1, 1, OFFER_GONE)
+
+
+func _lift(thing: Dictionary, from: int) -> void:
+	_put_back()
+	lens.drop()
+	hand = StickerHand.new(thing, from, get_local_mouse_position(), wheel.sticker_r())
+	add_child(hand)
+	wheel.calling = true
+	wheel.lifted = from
+
+
+func _put_back() -> void:
+	if hand == null:
+		return
+	hand.queue_free()
+	hand = null
+	wheel.calling = false
+	wheel.lifted = -1
+	for o in _row:
+		o.modulate = Color.WHITE
+
+
+## Puts what is in the hand on wedge `i`: an offer on a free one, a sticker of the wheel on any other.
+func put_on(i: int) -> void:
+	var from := hand.from
+	if i < 0 or i == from or (from < 0 and not (facts.wedges[i]["sticker"] as Dictionary).is_empty()):
+		return
+	var id := String(hand.thing["sign"]["id"])
+	_put_back()
+	if from < 0:
+		picked.emit(&"root", i, id)
+	else:
+		moved.emit(from, i)
+
+
+func ends(event: InputEvent) -> bool:
+	if hand == null:
+		return super(event)
+	if event is InputEventMouseMotion:
+		hand.at = (event as InputEventMouseMotion).position
+		return true
+	var b := event as InputEventMouseButton
+	if b == null:
+		if event.is_action_pressed(&"open_settings") or event.is_action_pressed(&"ui_cancel"):
+			_put_back()
+			return true
+		return false
+	hand.at = b.position
+	var i := wheel.wedge_at(b.position - wheel.global_position)
+	if b.button_index == MOUSE_BUTTON_RIGHT and b.pressed:
+		_put_back()
+	elif b.button_index != MOUSE_BUTTON_LEFT:
+		return true
+	elif i >= 0:
+		put_on(i)
+	elif b.pressed:
+		_put_back()  # beside the wheel; another card is taken with the same press
+		return false if _over_offer(b.position) else true
+	return true
+
+
+func _over_offer(at: Vector2) -> bool:
+	return _row.any(func(o: PanelOffer) -> bool: return o.get_global_rect().has_point(at))
 
 
 ## What their boss can do, struck through where it has lost it for good.
@@ -230,5 +314,5 @@ func _upgrade(q: Dictionary, at: Vector2) -> void:
 	rest.add_child(s)
 	_paint.append(func() -> void:
 		PanelKit.fit(rest, "%s %d" % [tr(String(q["name"])), int(q["rank"])], at + Vector2(98, 26), 290.0, 24, Palette.TEXT_HI)
-		PanelKit.block(rest, tr(String(q.get("short", q["says"]))), at + Vector2(98, 48), 290.0, 15, Palette.TEXT_MID, 3))
-	target(Rect2(at, Vector2(390, 96)), {"sign": q["sign"], "name": "%s %d" % [tr(String(q["name"])), int(q["rank"])], "says": q["says"]})
+		PanelKit.block(rest, facts.known_words(tr(String(q.get("short", q["says"])))), at + Vector2(98, 48), 290.0, 15, Palette.TEXT_MID, 3))
+	target(Rect2(at, Vector2(390, 96)), {"sign": q["sign"], "name": "%s %d" % [tr(String(q["name"])), int(q["rank"])], "says": facts.known_words(tr(String(q["says"])))})

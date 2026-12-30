@@ -8,6 +8,8 @@ signal opened(id: StringName)
 signal closed
 ## Something was chosen on a page (PanelSheet.picked): the scene applies it, then calls `refresh`.
 signal picked(of: StringName, at: Variant, id: String)
+## A sticker of /root was moved (PanelSheet.moved): the same.
+signal moved(from: int, to: int)
 
 ## Every mounted layer: a scene change closes what is open.
 const GROUP := &"panel_layers"
@@ -146,6 +148,7 @@ func open(id: StringName, at: Variant = null) -> void:
 	if _page is PanelSheet:
 		(_page as PanelSheet).start = at
 		(_page as PanelSheet).picked.connect(func(of: StringName, where: Variant, what: String) -> void: picked.emit(of, where, what))
+		(_page as PanelSheet).moved.connect(func(a: int, b: int) -> void: moved.emit(a, b))
 	_page.fill(mode, _facts(mode))
 	_play(OPEN if from_game or _phase == CLOSE else SWITCH)
 	opened.emit(id)
@@ -342,7 +345,7 @@ func _input(event: InputEvent) -> void:
 			close_now()
 			_input_closed(event)
 		return
-	if _page is PanelSheet and MotionSkip.pressed(event) and (_page as PanelSheet).end_flight():
+	if _page is PanelSheet and (_page as PanelSheet).ends(event):
 		_take(event)  # one press ends what plays, no more
 		return
 	var id := _asked(event)

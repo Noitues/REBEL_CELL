@@ -6,6 +6,7 @@ extends "res://tools/visual_qa/review_pack.gd"
 ##   bash tools/cloud/render.sh out.avi 30 res://tools/transition_lab/panels_lab.tscn -- --out=<dir> --screens=combat_start --edge=PA
 ## --mode=raid tells the pages they are in that mode, whatever the screen is.
 ## --waits=talent|upgrade|root: with --fixture, a choice waits there (it may be made in the city only).
+## --hand: with --waits=root, the second offer hangs at the pointer, over the last wedge but one.
 ## --lens=N puts the pointer on the Nth thing of the page.
 ## --fixture feeds the browser rules' facts (tools/transition_lab/panels_fixture.gd) in place of today's.
 
@@ -19,6 +20,7 @@ var _edge := ""
 var _fixture := false
 var _mode := &""
 var _lens := -1
+var _hand := false
 
 
 func _ready() -> void:
@@ -32,6 +34,8 @@ func _ready() -> void:
 			_mode = StringName(a.trim_prefix("--mode="))
 		elif a.begins_with("--waits="):
 			FIXTURE.waits = StringName(a.trim_prefix("--waits="))
+		elif a == "--hand":
+			_hand = true
 		elif a.begins_with("--lens="):
 			_lens = int(a.trim_prefix("--lens="))
 		elif a == "--fixture":
@@ -81,6 +85,10 @@ func _still(panels: PanelLayer, screen: String, what: String) -> void:
 	for i in SETTLE_FRAMES:
 		await get_tree().process_frame
 	MotionSkip.complete_all(panels, null)
+	if _hand and panels.page() is HqPage:
+		var hq := panels.page() as HqPage
+		(hq.find_children("*", "Control", true, false).filter(func(c: Node) -> bool: return c is PanelOffer)[1] as PanelOffer).taken.emit()
+		hq.hand.at = hq.wheel.global_position + hq.wheel.sticker_at(3) + Vector2(70, 40)
 	if _lens >= 0 and panels.page() is PanelSheet:
 		var at := panels.page().find_children("*", "Control", true, false).filter(func(c: Control) -> bool: return c.get_script() == null and not c.mouse_entered.get_connections().is_empty())
 		if _lens < at.size():

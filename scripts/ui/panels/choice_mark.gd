@@ -23,8 +23,8 @@ static func slot(on: CanvasItem, r: Rect2) -> void:
 	draw(on, r.get_center())
 
 
-## The same for a round slot.
-static func round_slot(on: CanvasItem, at: Vector2, r: float) -> void:
+## The same for a round slot; `ink` is the ring's (grey: open, but asleep).
+static func round_slot(on: CanvasItem, at: Vector2, r: float, ink: Color = Palette.CELL_ACID) -> void:
 	for i in 12:
-		on.draw_arc(at, r, TAU * i / 12.0, TAU * (i + 0.6) / 12.0, 6, Palette.CELL_ACID, 3.0, true)
+		on.draw_arc(at, r, TAU * i / 12.0, TAU * (i + 0.6) / 12.0, 6, ink, 3.0, true)
 	draw(on, at, maxf(1.0, r / 26.0))
