@@ -1,11 +1,13 @@
 class_name RaidBoardMutiny
 extends RaidBoardPart
-## Package 5 of the raid board, MUTINY: in our dark the commander points on, and those round it turn their backs on it, one after another, and
-## run; it looks after them; last of all its own sign turns, and goes dim. When the camera leaves, everybody else turns too, from the star
+## Package 5 of the raid board, MUTINY: in our dark the commander points on, and those round it turn on it: they run at it, stop and aim at it; it
+## rears back a step, its forelegs up, and its star flickers and is yours, last of all. One light is on them. When the camera leaves, everybody else turns too, from the star
 ## outwards. Its lists and times are in content/config/raid_shots/voice.tres. View only.
 
 const WORD := "MUTINY"
 const NEVER := 1.0e4
+## Its star is violet, red, violet and stays so: far from three flashes a second.
+const BLINKS := 2
 
 var _t := INF  # seconds since the order went out; INF: none is on
 var _star := -1
@@ -13,6 +15,9 @@ var _points := INF  # seconds since it raised its leg
 var _hears: Dictionary = {}  # unit id -> seconds after the order at which it turns; NEVER: once the camera leaves
 var _near: Array[int] = []  # those round the star, the nearest first
 var _rest_of: Array[int] = []  # the others, the nearest first
+var _spared := 0.0  # so many of the windows round it are lit in the dark
+var _spared_at := Vector2.ZERO
+var _steps: Dictionary = {}  # unit id -> its dust so far
 var _ahead: Dictionary = {}  # unit id -> the way (city) it was going
 
 
@@ -32,6 +37,7 @@ func _end() -> void:
 	_near.clear()
 	_rest_of.clear()
 	_ahead.clear()
+	_steps.clear()
 
 
 ## That combo of frame `now`, empty when it has none.
@@ -51,6 +57,9 @@ func cue(q: Dictionary) -> void:
 				if u["kind"] == "COMMANDER" and int(u["corner"]) == int(view.what().get("corner", -1)) and not u["out"]:
 					_star = int(u["id"])
 					_points = 0.0
+					_spared = _n(&"LIT_SHARE")
+					_spared_at = view.model.corners[int(u["corner"])]
+					view.stage.spare(_spared_at, _n(&"LIT_FROM"), _spared)
 		"WIDE":
 			if _t < INF:
 				_outwards(_n(&"WIDE_FIRST"))
@@ -98,7 +107,7 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 		_hears[_near[i]] = _n(&"BACK_FIRST") + i * _n(&"BACK_APART")
 	for id in _rest_of:
 		_hears[id] = NEVER
-	_hears[_star] = (float(_hears[_near[-1]]) if not _near.is_empty() else 0.0) + _n(&"STAR_AFTER") if view.at_event() else 0.0
+	_hears[_star] = (float(_hears[_near[-1]]) if not _near.is_empty() else 0.0) + _n(&"BACK_TURN") + _n(&"CHARGE_TAKES") + _n(&"STAR_AFTER") if view.at_event() else 0.0
 	for id in line:  # nobody waits for the last of them: the name is the star's
 		view.marks.hits.meet(id, minf(float(_hears[id]), float(_hears[_star])) if view.at_event() else 0.0, view.marks.spots().get(id, there))
 	if not view.at_event():  # on the map it all goes out from the star
@@ -106,11 +115,14 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 
 
 func facts() -> Dictionary:
-	return {} if _t == INF else {"turned": float(_hears[_star]) + _n(&"STAR_DIMS") - _t}
+	return {} if _t == INF else {"turned": float(_hears[_star]) + _n(&"BLINK") * BLINKS - _t}
 
 
 func advance(delta: float) -> void:
 	_points += delta
+	if _spared > 0.0 and _t == INF and _points == INF:  # it is over: they go out one after another
+		_spared = maxf(0.0, _spared - delta * _n(&"LIT_SHARE") / _n(&"LIT_GOES"))
+		view.stage.spare(_spared_at, _n(&"LIT_FROM"), _spared)
 	if _t == INF:
 		return
 	_t += delta
@@ -138,47 +150,77 @@ func stands(units: Dictionary, _delta: float) -> void:
 			continue
 		var q: Dictionary = units[id]
 		var since := _t - float(_hears[id])
-		if since < 0.0 or id == _star:  # the star stays, and looks on
+		if id == _star:
+			_rears(q)
+		elif since < 0.0:
 			q["at"] = view.marks.spots().get(id, q["at"])
 			view.marks.crept_to(id, Vector2.ZERO)
 			if _ahead.has(id):
 				q["look"] = _ahead[id]
 		elif _near.has(id):
-			_runs(id, q, since - _n(&"BACK_TURN"))
+			_turns_on(id, q, since)
 
 
-## Unit `id` has run for `t` seconds, back the way it came: past the star on its own side of it.
-func _runs(id: int, q: Dictionary, t: float) -> void:
-	var u: Dictionary = q["unit"]
-	var back: Array = u.get("way_back", [])
-	var way := view.model.path([int(u["corner"])] + back) if not back.is_empty() else PackedVector2Array()
-	if way.size() < 2:
-		return
+## Unit `id` turned `since` seconds ago: it runs at the commander, stops in the street before it, those behind the first a little aside, and
+## aims at it.
+func _turns_on(id: int, q: Dictionary, since: float) -> void:
 	var spot: Vector2 = view.marks.spots().get(id, q["at"])
-	var star: Vector2 = view.marks.spots().get(_star, way[0])
-	var gone := clampf(t * _n(&"BACK_SPEED"), 0.0, _n(&"BACK_FAR"))
-	var on := (RaidBoardMarks.along(way, gone + 2.0) - RaidBoardMarks.along(way, maxf(0.0, gone - 2.0))).normalized()
-	var by := RaidBoardMarks.along(way, gone) - way[0]
-	var at := spot + by
-	var side := 1.0 if (at - star).dot(on.orthogonal()) > 0.0 or ((at - star).dot(on.orthogonal()) == 0.0 and id % 2 == 0) else -1.0
-	var room := view.look.body_high * view.stage.bulk * _n(&"STAR_ROOM")
-	var beside := absf((at - star).dot(on.orthogonal()))
-	at += on.orthogonal() * side * maxf(0.0, room - beside) * (1.0 - smoothstep(room * 0.5, room * 2.0, absf((at - star).dot(on))))
+	var star: Vector2 = view.marks.spots().get(_star, spot)
+	var i := _near.find(id)
+	var way := view.model.path([int(q["unit"]["corner"]), int(RaidBoardRams.unit_of(view.marks.frame(), _star)["corner"])])
+	var at := spot
+	if way.size() > 1:
+		var far := maxf(0.0, PencilShapes.length_of(way) - _n(&"AIM_FROM") - i * _n(&"AIM_GAP"))
+		var share := 1.0 - pow(1.0 - clampf((since - _n(&"BACK_TURN")) / _n(&"CHARGE_TAKES"), 0.0, 1.0), 1.6)
+		var on := (way[way.size() - 1] - way[way.size() - 2]).normalized()
+		var aside := on.orthogonal() * _n(&"AIM_ASIDE") * (1.0 if i % 2 == 0 else -1.0)
+		at = RaidBoardMarks.along(way, far * share) + (spot - way[0]).lerp(aside, share)
+		if far > 0.0:
+			var steps := floori(far * share / _n(&"WAKE_EVERY"))
+			if steps > int(_steps.get(id, 0)):
+				_steps[id] = steps
+				view.stage.props.debris.dust(Vector3(at.x, 0.0, at.y) * view.look.metre, _n(&"WAKE"))
 	q["at"] = at
-	q["look"] = on
+	q["look"] = (star - at).normalized()
+	q["torch"] = q["look"]
+	q["lit"] = 1.0
 	view.marks.crept_to(id, at - spot)
+	var aims := smoothstep(0.0, _n(&"AIM_TAKES"), since - _n(&"BACK_TURN") - _n(&"CHARGE_TAKES") * 0.7)
+	q["pose"] = {"gun": Vector3(-_n(&"AIM_UP"), -_n(&"AIM_ROUND"), 0.0) * aims, "hip": Vector3(0.0, -0.06, 0.05) * aims, "turn": Vector3(0.1, 0.0, 0.0) * aims}
 
 
-## The commander's one gesture: a foreleg up and on; then it sinks, as it looks after those that leave; and its sign goes dim.
+## The commander before those who turned on it: a step back, up on its hind legs, and it does not come all the way down again.
+func _rears(q: Dictionary) -> void:
+	var spot: Vector2 = view.marks.spots().get(_star, q["at"])
+	var to: Vector2 = _ahead.get(_star, q["look"])
+	var by := Vector2.ZERO
+	if not _near.is_empty() and view.at_event():
+		var first := (view.marks.spots().get(_near[0], spot + to) as Vector2) - spot
+		if first.length() > 1.0:
+			to = first.normalized()
+		by = -to * _n(&"STEP_BACK") * _rearing()
+		q["lit"] = smoothstep(0.0, 0.2, _t - float(_hears[_near[0]]))
+	q["at"] = spot + by
+	q["look"] = to
+	view.marks.crept_to(_star, by)
+
+
+## How far (0 to 1) the commander has shied back.
+func _rearing() -> float:
+	return 0.0 if _near.is_empty() or _t == INF else smoothstep(0.0, _n(&"REAR_TAKES"), _t - float(_hears[_star]) + _n(&"REAR_BEFORE"))
+
+
+## The commander's gestures: a foreleg up and on; then both of them up, against its own.
 func _acts(q: Dictionary) -> void:
 	var up := smoothstep(0.0, _n(&"POINT_TAKES"), _points)
-	var after := 0.0
-	var dim := 0.0
+	var back := 0.0
 	if _t < INF:
-		var sees := float(_hears[_near[0]]) + _n(&"BACK_TURN") if not _near.is_empty() else 0.0
-		after = smoothstep(sees, sees + _n(&"LOOKS_TAKES"), _t)
-		dim = clampf((_t - float(_hears[_star])) / _n(&"STAR_DIMS"), 0.0, 1.0)
-	up *= 1.0 - smoothstep(0.3, 1.0, after)
-	q["pose"] = {"lead": Vector3(0.0, _n(&"POINT_UP"), _n(&"POINT_ON")) * up, "hip": Vector3(0.0, 0.04 * up - 0.12 * after, 0.05 * up),
-		"turn": Vector3(-0.08 * up, _n(&"LOOKS_ROUND") * after * (1.0 - dim), 0.0), "head": Vector3(0.35 * dim, 0.7 * after * (1.0 - dim), 0.0)}
-	q["tint"] = (q["tint"] as Color).darkened(_n(&"STAR_DIM") * dim)
+		if not _near.is_empty():
+			up *= 1.0 - smoothstep(0.0, _n(&"LOOKS_TAKES"), _t - float(_hears[_near[0]]) - _n(&"BACK_TURN"))
+			var down := smoothstep(0.0, _n(&"SINK_TAKES"), _t - float(_hears[_star]) - _n(&"BLINK") * BLINKS)
+			back = _rearing() * lerpf(1.0, _n(&"REAR_KEEPS"), down)
+		var blink := floori((_t - float(_hears[_star])) / _n(&"BLINK"))
+		if view.at_event() and blink >= 0 and blink < BLINKS and blink % 2 == 1:
+			q["tint"] = view.look.enemy
+	q["pose"] = {"lead": Vector3(0.0, _n(&"POINT_UP"), _n(&"POINT_ON")) * up, "fore": Vector3(0.12, _n(&"REAR_UP"), _n(&"REAR_ON")) * back,
+		"hip": Vector3(0.0, 0.04 * up + 0.1 * back, 0.05 * up - 0.16 * back), "turn": Vector3(-0.08 * up - _n(&"REAR_TIP") * back, 0.0, 0.0)}

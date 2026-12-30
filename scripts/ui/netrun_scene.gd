@@ -180,7 +180,7 @@ func _ready() -> void:
 	# Capture variants (ANIM-6): --demo-set / --demo-speed tune a copy of the motion table.
 	MotionDemo.apply_args()
 	_build_ui()
-	var here := WorldPanels.here(self, &"run")
+	var here := WorldPanels.here(self, &"run", Callable(), true)
 	here.own_esc = true
 	here.leave = _to_title
 	hud.make_way(PanelLayer.LOOK.tabs_at, panels.tabs)
@@ -1256,6 +1256,11 @@ func _show_current_now() -> void:
 	if s == null:
 		_show_start()
 		return
+	if s.put_off_tide_raid():
+		# An older save: its raid is fought from HQ, and the run waits there to be gone on with.
+		RunManager.after_step()
+		_when_ready(func() -> bool: return not RunManager.scene_change_pending(), RunManager.go_to_hq)
+		return
 	if s.is_event_session() and s.run.is_over():
 		# EV-02 hosts: a hub event (after a raid win, or at the HQ) has no run-end page; it ends back at the HQ.
 		RunManager.go_to_hq()
@@ -1526,6 +1531,8 @@ func _set_panel(p: Control, glass: bool = true, screen_as: String = "") -> void:
 			PageTransition.enter(p, PageTransition.look_of(p), _settle_page.bind(p))
 		else:
 			_settle_page(p)
+			if _back_here:
+				_written_before.call_deferred(p)  # after its layout, which draws the arrows
 	_title_screen(s, screen)
 	set_page_prompts([] if p.has_method("attach_netrun") else prompts_for(s))
 	# H24 S15: lines tied to the screen being left end here.
@@ -1559,6 +1566,15 @@ func _settle_page(p: Control) -> void:
 		get_tree().process_frame.connect(_poll_settle)
 		return
 	_focus_page(p)
+
+
+## P3: what the pencil wrote on `p` was written before the run was left: it stands there, whole.
+func _written_before(p: Control) -> void:
+	if not is_instance_valid(p):
+		return
+	for kind in ["GreasePencilWord", "GreasePencilMark"]:
+		for n in p.find_children("*", kind, true, false):
+			n.call(&"complete_motion")
 
 
 ## True while words type on screen (a page's or the subtitle's).

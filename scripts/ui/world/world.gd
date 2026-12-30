@@ -44,6 +44,7 @@ var _borrowers: Array[Node] = []
 var _shared: Array[ShaderMaterial] = []  # all that take the World's numbers
 var _house: ShaderMaterial
 var _home_house: ShaderMaterial
+var _harbour: ShaderMaterial
 var _home := Vector2.INF
 var _sky := ShaderMaterial.new()
 var _ink := MeshInstance3D.new()
@@ -108,6 +109,9 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 	_house = _house_like(_mats[0])
 	_home_house = _house_like(_mats[0])
 	_home_house.set_shader_parameter(&"home_house", 1.0)
+	_harbour = _house_like(_mats[0])
+	_harbour.shader = WorldHarbour.SHADER
+	add_place(WorldHarbour.build(layer.harbour, look.metre, _harbour))
 	core = tower
 	_shared.append_array(core.materials())
 	for part: ShaderMaterial in [_mats[SHADERS.keys().find("mass")], _mats[SHADERS.keys().find("road")], _house, _home_house]:
@@ -376,10 +380,15 @@ func _house_like(like: ShaderMaterial) -> ShaderMaterial:
 	return m
 
 
-## The game ends: from now on near houses go dark with the front of their ground as well. `share`: how dark; 0 takes it
+## The game ends, or a campaign was lost: from now on near houses go dark with the front of their ground as well. `share`: how dark; 0 takes it
 ## back, after a power cut that was not the end (the first night).
 func end_of_lights(share: float = 1.0) -> void:
 	_give([_house, _home_house] as Array[ShaderMaterial], &"lights_out", share)
+
+
+## Whether the streets glow where a front runs, as they do when power comes; light that goes out for good does not.
+func glow_front(on: bool) -> void:
+	_all(&"front_hot", look.front_hot if on else 0.0)
 
 
 static func _give(list: Array[ShaderMaterial], key: StringName, value: Variant) -> void:
@@ -474,7 +483,8 @@ func _levels() -> void:
 		_give(list, &"street_front", Vector4(RUN_LIGHT * run * run, 0.3, 0.0, low))
 		_give(list, &"street_power", _power)
 		_give(list, &"street_eye", Vector2(camera.eye_distance() if _pose.lens > 0.0 else look.distance, 24.0))
-		_give(list, &"street_near", lerpf(17.0, 400.0, falls(wide, Vector2(800, 420))))
+		_give(list, &"street_near", lerpf(17.0, 400.0, falls(wide, numbers.wet)))
+		_give(list, &"street_wet", RUN_LIGHT * pow(falls(wide, numbers.wet) * here, 2.0))
 		_give(list, &"sight", Vector4(tan(deg_to_rad(_pose.pitch)) * lerpf(1.0, 0.3, low), 6.0, falls(wide, numbers.bow) * here * smoothstep(0.0, 4.0, _pose.pitch), 15.0))
 	if low > 0.0 or wide < numbers.spot_out.x:
 		var ground := {}

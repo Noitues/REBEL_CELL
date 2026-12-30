@@ -177,7 +177,8 @@ func _loop() -> void:
 	await coming.to_the_posts
 	var opens := _edge == "opens"
 	var model := _raid("raid_works" if opens else "raid_found")
-	_board(model, 0 if opens else model.frames.size() - 2)
+	var over_at := model.frames.find_custom(func(f: Dictionary) -> bool: return f["phase"] == "done")  # their report comes with it
+	_board(model, 0 if opens else over_at - 1)
 	posts = RaidToPosts.new()
 	_add(posts)
 	posts.play(coming, board, CityMeshes.of_session().borrow_near(String(model.data["name"])), city.stage.at(SITE))
@@ -187,9 +188,9 @@ func _loop() -> void:
 		_after(1.0, get_tree().quit)
 		return
 	await get_tree().create_timer(1.0).timeout
-	board.show_frame(model.frames.size() - 1)
+	board.show_frame(over_at)
 	if _edge == "auto":
-		_after(4.0, board.go_pressed.emit)
+		board.report.told_all.connect(func() -> void: _after(1.0, board.go_pressed.emit), CONNECT_ONE_SHOT)
 	await board.go_pressed
 	board.stage.push(Rect2(Vector2.ZERO, Vector2.ONE * 1000.0), 0.0)  # the endings will leave it over the map
 	coming.let_go(_facts(52, 10, OURS, FREE, false))
