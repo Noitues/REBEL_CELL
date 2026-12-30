@@ -21,6 +21,11 @@ All times, sizes and places: `content/config/city_view_look.tres`. The rules' st
 3. Whoever opens a panel calls `hold(true)`, and `hold(false)` after it: a move stops where it is and goes on; only a photo held by hand goes home. The panel's own photo of the screen hides what shaders still move.
 4. `CityMeshes.of_session().open(city, look)` at game start; the view borrows the city from it.
 
+## Their city
+Cold windows and main roads, red lamps, green (Solace) on their great blocks and a few tall houses. It gives 28 % of the light ours does (mean brightness 41 to 74 of 255), shut ground 13. Every district is one piece round its site; a street has light only where houses stand (`districts.png`, second channel).
+A tier 3 place shows its power's sign (`CityPowerSign`, 0 to 4 from the tower's foot up) beside its tier, and struck out among what it gives.
+Their tower here (`CityViewTower`) is a stand-in until group end's building comes.
+
 ## For the groups that show news in this city
 On `CityViewGround` (`view.stage`):
 - `set_front(id, from, share, wakes)`: a district's power has run `share` of the way from `from` to its farthest edge; torn edge, brighter in front; less share runs it back (F6). `wakes`: the same front turns shut ground into theirs (G3).
@@ -38,9 +43,9 @@ The older lab (`tools/city_view_lab/city_view_lab.tscn` with `CityViewStage`, `C
 - **A photo in the air** shows the name of the place under it above the coin: the photo hid it.
 - Red slash only over a place where nobody can be sent, not over all other ground.
 
-## Fresh readers (three subagents, one still each)
+## Fresh readers (subagents)
 Named by all who were asked: whose ground is whose (8), who goes where (8), who is free (8), money and RECRUIT's price (10), what REPAIR changes (8), PULL OUT with its price and the raid it causes (8).
-Weak: the raid read as "only if I act" at 6, so the line now says BRINGS A RAID; "+1 BLOCK" was unclear and is ROADBLOCK now. Neither change was read again, nor were the look's last changes (tower, haze, darker shut ground). Still open: why somebody has a padlock (5; words on hover), what TIER means.
+Weak: the raid read as "only if I act" at 6, so the line now says BRINGS A RAID; "+1 BLOCK" was unclear and is ROADBLOCK now. Round 3, four more readers on the changed look: why and until when somebody is locked (9, was 5); which place a locked photo belongs to (8 with the white line, 4 to 5 without); BOSS LOSES is good for us (8, it was red and looked like a penalty at 5). Still open: their ground reads as inhabited but asleep, not as hostile; near and shut ground are told apart, the reason is guessed; what the boss loses, what TIER, UPGRADE and the pyramids are.
 
 ## Not done
 The real campaign; sounds; the order paper; a return from a run (E1) and the raid (F2, F6), which are other groups'. The panels' stickers are not drawn here; their room is free. No human reader yet.

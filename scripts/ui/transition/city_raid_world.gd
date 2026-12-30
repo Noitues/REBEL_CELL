@@ -39,6 +39,7 @@ func _init(p_ground: CityViewGround, near: CityNear, p_stage: RaidBoardStage) ->
 		_lend(node)
 		_put(node.material_override, MASS if key == "Mass" else PASSED, "" if key == "Mass" else OLD, DIM if key == "Mass" else "")
 	_lend(_ground.tower)
+	_lend(_ground._beam)
 	_lend(_ground._smoke)
 	_put((_ground._smoke.multimesh.mesh as QuadMesh).material, SMOKE, "", "")
 	for key: String in ["building", "shadow", "ground", "street", "plan", "road"]:

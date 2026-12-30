@@ -147,7 +147,7 @@ func _draw_pencil() -> void:
 		for key: String in parts:
 			var drawn: Array[PackedVector2Array] = []
 			drawn.assign(parts[key])
-			_pencil.stroke("%s_%d" % [key, i], drawn, GreasePencilMark.Ink.THREAT, 1.0, 0.0, false, 5, true).width_share = LOOK.bold
+			_pencil.stroke("%s_%d" % [key, i], drawn, GreasePencilMark.Ink.THREAT, 1.0, 0.0, false, 5, true).width_share = lerpf(LOOK.bold, 1.0, laid)
 		var shut: float = _state["aims"][i]
 		if shut > 0.0:
 			_pencil.stroke("aim_%d" % i, _cross(pixel.call(_targets[i]["at"]), lerpf(LOOK.cross.x, LOOK.cross.y, ease(shut, 0.4))), GreasePencilMark.Ink.THREAT, 1.0, 0.0, false, 5)

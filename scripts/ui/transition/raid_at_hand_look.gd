@@ -42,8 +42,6 @@ extends Resource
 ## Near it: where it is on the screen (px), and metres across.
 @export var near_px: Vector2 = Vector2(660, 390)
 @export var near_wide: float = 5000.0
-## How much darker the whole city is under their line (0 to 1). More than the city view's own `raid_dark`: this raid is real.
-@export_range(0.0, 1.0) var hush: float = 0.44
 ## Something slaps on: seconds, and its size at first.
 @export var slap: float = 0.18
 @export var slap_from: float = 1.35
@@ -53,7 +51,7 @@ extends Resource
 @export var clear: Vector2 = Vector2(22, 46)
 @export var dash: Vector2 = Vector2(22, 56)
 @export var head: float = 46.0
-## The line and its head, in widths of the kit's hero stroke: it is the news.
+## The line and its head, in widths of the kit's hero stroke: it is the news. Laid into the streets (F2) it is one width, as the board has it.
 @export var bold: float = 2.0
 @export var start_sign: float = 15.0
 ## The crosshair, wide and closed; the place's name under it.
@@ -64,7 +62,7 @@ extends Resource
 ## The ring of the knock grows from, to.
 @export var ring: Vector2 = Vector2(18, 68)
 ## Where their order lies, in the raid too; right edge and middle of the verb.
-@export var order_at: Vector2 = Vector2(12, 12)
+@export var order_at: Vector2 = Vector2(18, 18)
 @export var verb_at: Vector2 = Vector2(1236, 648)
 @export var verb_tilt: float = -2.0
 

@@ -12,6 +12,7 @@ const LOOK: RaidOverLook = preload("res://content/config/raid_over_look.tres")
 const EDGE: EdgeLook = preload("res://content/config/edge_look.tres")
 ## The raid's light runs back fast at first, then slows down towards the site.
 const FRONT := 2.2
+const NONE := CityViewModel.NOWHERE
 
 ## The city is the player's; the board may go.
 signal ended
@@ -175,11 +176,12 @@ func _show_city(t: float) -> void:
 		lit[id] = 1.0 - dead
 	var facts := CityQuiet.facts(_after if dead >= 1.0 else _before, [], _taken if dead >= 1.0 else ([] as Array[int]))
 	_quiet.light(facts, lit)
+	city.stage.keep(NONE)
 	city.stage.set_hush(city.look.raid_dark * (1.0 - part(t, LOOK.lifts)))
 	var fires := _after.fires if dead > 0.0 else ([] as Array[int])
 	city.stage.set_fires(fires.map(func(id: int) -> Vector4: return Vector4(city.stage.at(id).x, city.stage.at(id).y, city.look.fire.x, city.look.fire.y)))
 	_quiet.mark(facts, roundi(lerpf(_before.health, _after.health, part(t, LOOK.bars))))
-	_quiet.warm(_before.heat, _before.next_line(), 1.0 - part(t, LOOK.heat))
+	_quiet.warm(_before.heat, _before.next_line(), false, 1.0 - part(t, LOOK.heat))
 	city.hand.self_modulate.a = part(t, LOOK.heat)  # its two words; the photos are children
 	_draw_marks(dead)
 	_people(t, dead)
@@ -201,7 +203,7 @@ func _draw_marks(dead: float) -> void:
 func _walkers() -> Array[int]:
 	var out: Array[int] = []
 	for i in mini(_before.crew.size(), _after.crew.size()):
-		if int(_before.crew[i].get("site", 0)) != 0 and int(_after.crew[i].get("site", 0)) == 0:
+		if int(_before.crew[i].get("site", NONE)) != NONE and int(_after.crew[i].get("site", NONE)) == NONE:
 			out.append(i)
 	return out
 
@@ -217,7 +219,7 @@ func _people(t: float, dead: float) -> void:
 		var k := walks.find(i)
 		var share := 1.0
 		var from := home
-		if int(_before.crew[i].get("site", 0)) != 0:
+		if int(_before.crew[i].get("site", NONE)) != NONE:
 			from = city.hand._goal(i, 0, "post%d" % int(_before.crew[i]["site"]))
 			share = ease(part(t, LOOK.home + Vector2.ONE * LOOK.next * k), -1.8) if k >= 0 else 0.0
 		var now := from.lerp(home, share)
@@ -230,11 +232,14 @@ func _people(t: float, dead: float) -> void:
 		p.visible = out > 0.0
 		p.stand(Vector2(now.x, now.y) - look.posted_at * (1.0 - out) * (1.0 - share), now.z * maxf(out, 0.01), now.w)
 		p.queue_redraw()
+	_quiet.tie()
 
 
+## Smoke and the beam over their HQ are cards: they turn with the camera.
 func _face_smoke() -> void:
 	var puffs := city.stage._smoke.multimesh
 	var face := city.stage.camera.transform().basis
 	for i in puffs.instance_count:
 		var was := puffs.get_instance_transform(i)
 		puffs.set_instance_transform(i, Transform3D(face.scaled(Vector3.ONE * was.basis.x.length()), was.origin))
+	city.stage._beam.transform.basis = face

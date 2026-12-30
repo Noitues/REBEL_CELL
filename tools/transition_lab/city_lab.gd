@@ -1,6 +1,6 @@
 extends Control
 ## Plays the edges of group "city" on the real view, from their start state, with a drawn pointer; without `--edge` it is there to be
-## tried by hand (a run is won after a second). Edges: b1, b1_cross, b2 (drag), b2_keys, b2_person (person first), g5, win (new ground lights up), all.
+## tried by hand (a run is won after a second). Edges: b1, b1_cross, b2 (drag), b2_keys, b2_person (person first), g5, win (new ground lights up), raid (one is at hand), all.
 ##   bash tools/cloud/render.sh out.avi 12 res://tools/transition_lab/city_lab.tscn -- --edge=b1
 ## `--stills=<dir>` writes a picture of each step's end instead.
 
@@ -67,7 +67,7 @@ func _ready() -> void:
 func _run(site: int, person: int, _photo: Rect2, _coin: Vector2) -> void:
 	await _wait(1.0)
 	campaign.win(site, person)
-	view.choice.site = 0
+	view.choice.site = CityViewModel.NOWHERE
 	view.choice.person = CityViewChoice.NOBODY
 	view.show_model(campaign.model())
 
@@ -77,7 +77,7 @@ func _b1() -> void:
 	await _wait(0.4)
 	await _click()
 	await _hold("b1_picked")
-	await _to(view.marks.px(11), 0.5)
+	await _to(view.marks.px(1), 0.5)
 	await _click()
 	await _hold("b1_other")
 	await _key(KEY_LEFT)  # three in a second: none is lost, none jumps
@@ -91,7 +91,7 @@ func _b1() -> void:
 
 
 func _b1_cross() -> void:
-	await _to(view.marks.px(11), 0.5)
+	await _to(view.marks.px(1), 0.5)
 	await _click()
 	await _hold("cross_picked")
 	await _to(view.marks.px(6), 0.5)
@@ -135,7 +135,7 @@ func _b2_person() -> void:
 	await _to(view.marks.px(3), 0.5)  # ours: nobody can be sent there
 	await _shot("person_no")
 	await _wait(0.4)
-	await _to(view.marks.px(7) + Vector2(10, -10), 0.5)
+	await _to(view.marks.px(4) + Vector2(10, -10), 0.5)
 	await _shot("person_over")
 	await _press(false)
 	await _hold("person_sent")
@@ -152,6 +152,11 @@ func _b2_person() -> void:
 
 
 func _win() -> void:
+	campaign.tier_open = 3
+	campaign.free.assign([1, 4, 7])  # a tier 3 place: it takes a power of the boss
+	view.show_model(campaign.model())
+	view.end_motion()
+	await _hold("win_known")
 	view.pick_site(7)
 	view.send_person(3)
 	await _hold("win_before")
@@ -163,18 +168,29 @@ func _win() -> void:
 	view.hold(true)
 	await _wait(0.1)
 	view.hold(false)
-	campaign.free.assign([6, 9, 12])
-	campaign.ours.append(11)
+	campaign.free.assign([4, 5, CityViewModel.THEIRS])
+	campaign.ours.append(1)
 	view.show_model(campaign.model())
 	await _wait(2.0)
 	await _shot("win_open")
+
+
+func _raid() -> void:
+	campaign.heat = 27
+	campaign.raid_due = true
+	view.show_model(campaign.model())
+	await _wait(1.0)
+	await _hold("raid_at_hand")
+	await _to(view.marks.px(4), 0.5)  # nobody can be sent now
+	await _click()
+	await _hold("raid_no_run")
 
 
 func _g5() -> void:
 	await _to(view.hand._tab(1).get_center(), 0.4)
 	await _click()
 	await _hold("g5_market")
-	await _to(Vector2(90, 650), 0.4)
+	await _to(Vector2(122, 600), 0.4)  # the pointer leaves the price free
 	await _wait(0.5)
 	await _shot("g5_aim")
 	await _click()

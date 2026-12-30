@@ -64,17 +64,28 @@ func light(model: CityViewModel, lit: Dictionary[int, float] = {}) -> void:
 ## Draws the marks of `model` where the camera stands now.
 func mark(model: CityViewModel, health: int) -> void:
 	city.marks.model = model
-	city.marks.picked = 0
-	city.marks.hit = 0
+	city.marks.picked = CityViewModel.NOWHERE
+	city.marks.hit = CityViewModel.NOWHERE
 	city.marks.health = health
 	city.marks.queue_redraw()
 
 
-## The Heat line at `heat`, with the raid's sign at `next`, lifted out of the picture by `gone` (0 to 1).
-func warm(heat: float, next: int, gone: float = 0.0) -> void:
+## The strings between the photos on the map and the places they hold, where both are now.
+func tie() -> void:
+	city.marks.posts.clear()
+	for i in city.hand.photos.size():
+		var p := city.hand.photos[i]
+		var site := int(city.hand.model.crew[i].get("site", CityViewModel.NOWHERE))
+		if site != CityViewModel.NOWHERE and p.visible and p.posted:
+			city.marks.posts[site] = p.area().get_center()
+
+
+## The Heat line at `heat`, with the raid's sign at `next` (`due`: that raid is at hand), lifted out of the picture by `gone` (0 to 1).
+func warm(heat: float, next: int, due: bool = false, gone: float = 0.0) -> void:
 	city.line.heat = heat
 	city.line.add = 0
 	city.line.next = next
+	city.line.due = due
 	city.line.position.y = -LIFT * gone
 	city.line.visible = gone < 1.0
 	city.line.queue_redraw()

@@ -53,23 +53,26 @@ func set_raid(model: CityViewModel, start: Vector2, targets: Array[int], ways: A
 	hand.set_raid(start, list, order)
 
 
-## Plays it from what the city shows. `first`: the campaign's first raid; `heat`: before what brought them; `won`: what a run has just won (F7; else 0).
-func play(first: bool, heat: float, won: int = 0) -> void:
+## Plays it from what the city shows. `first`: the campaign's first raid; `heat`: before what brought them; `won`: what a run has just won (F7; else NOWHERE).
+func play(first: bool, heat: float, won: int = CityViewModel.NOWHERE) -> void:
 	prepare(heat, won)
-	hand.play(first, won != 0)
+	hand.play(first, won != CityViewModel.NOWHERE)
 
 
 ## All but the clock: `hand.set_plan` and `hand.show_at` then show any second of it.
-func prepare(heat: float, won: int = 0) -> void:
+func prepare(heat: float, won: int = CityViewModel.NOWHERE) -> void:
 	_quiet = CityQuiet.new(city)
 	city.marks.model = _model
 	city.stage.set_places(_model)
+	city.hand.deal(_model)  # who made the run stands at what they won
+	city.hand.arrange()
+	city.moves.finish()
 	_heat = heat
-	_won.assign([won] if won != 0 else [])
+	_won.assign([won] if won != CityViewModel.NOWHERE else [])
 	_line = _model.next_line(int(heat))
 	_rest = city.stage.rest(_model)
 	_room = _with_them(_rest)
-	_near = CityQuiet.near(city.stage, city.stage.at(won), hand.LOOK.near_px, hand.LOOK.near_wide) if won != 0 else _rest
+	_near = CityQuiet.near(city.stage, city.stage.at(won), hand.LOOK.near_px, hand.LOOK.near_wide) if won != CityViewModel.NOWHERE else _rest
 	hand.mark_at = Vector2(city.line.x_of(_line), city.look.heat_bar.get_center().y)
 
 
@@ -103,7 +106,8 @@ func _show(state: Dictionary) -> void:
 	var from := CityViewGround.between(_rest, _near, smoothstep(0.0, 1.0, state["near"]))
 	city.stage.stand(CityViewGround.between(from, _room, smoothstep(0.0, 1.0, state["room"])))
 	var dark: float = state["dark"]
-	city.stage.set_hush(hand.LOOK.hush * dark)
+	city.stage.set_hush(city.look.raid_dark * dark)
+	city.stage.keep(_targets.back())
 	var lit: Dictionary[int, float] = {}
 	for id in _won:
 		lit[id] = state["won"]
@@ -113,6 +117,7 @@ func _show(state: Dictionary) -> void:
 		facts.free = city.model.free
 	_quiet.light(facts, lit)
 	_quiet.mark(facts, _model.health)
-	_quiet.warm(roundf(lerpf(_heat, _model.heat, state["heat"])), _line)
+	_quiet.warm(roundf(lerpf(_heat, _model.heat, state["heat"])), _line, float(state["heat"]) >= 1.0)
 	city.hand.arrange()
+	_quiet.tie()
 
