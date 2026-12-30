@@ -177,11 +177,12 @@ func run_front(id: int, from: Vector2, metres: float, wakes: bool = false) -> vo
 	_all(&"fronts", _fronts)
 
 
-## One front over many districts and over the ground that is nobody's: the power of all `ids` has come `metres` far from `from`.
-func set_wide_front(ids: Array[int], from: Vector2, metres: float) -> void:
+## One front over many districts: the power of all `ids` has come `metres` far from `from`. `rest`: also over the ground that is nobody's (the whole city is won);
+## without it that stays dark (only what was ours goes out).
+func set_wide_front(ids: Array[int], from: Vector2, metres: float, rest: bool = true) -> void:
 	for id in ids:
 		_fronts[id] = Vector4(from.x, from.y, metres, 0.0) * look.metre + Vector4(0, 0, 0, 1)
-	_all(&"front_rest", Vector4(from.x, from.y, metres, 0.0) * look.metre + Vector4(0, 0, 0, 1))
+	_all(&"front_rest", Vector4(from.x, from.y, metres, 0.0) * look.metre + Vector4(0, 0, 0, 1) if rest else Vector4.ZERO)
 	_all(&"fronts", _fronts)
 
 
