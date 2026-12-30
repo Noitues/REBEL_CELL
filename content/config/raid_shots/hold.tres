@@ -10,8 +10,8 @@ lists = Dictionary[StringName, Array]({
 {"on": "there", "after": 0.1, "do": "spring"},
 {"on": "sprung", "after": 0.2, "do": "hush", "look": "held", "by": 0.45, "round": 62.0},
 {"on": "sprung", "after": 0.7, "do": "look", "look": "same", "share": 0.96, "to": 0.8, "ease": "out"},
-{"on": "sprung", "after": 1.9, "do": "leave", "to": 0.6},
-{"on": "sprung", "after": 1.9, "do": "out"}
+{"on": "sprung", "after": 1.6, "do": "leave", "to": 0.6},
+{"on": "sprung", "after": 1.6, "do": "out"}
 ],
 &"FOAM_LATER": [
 {"on": "called", "do": "look", "look": "both", "wide": 260.0, "at": Vector2(0.46, 0.56), "to": 0.5},
@@ -60,7 +60,12 @@ numbers = Dictionary[StringName, float]({
 &"NEAR": 200.0,
 &"JAM_CONTACT": 0.65,
 &"JAM_CONTACT_MAP": 0.45,
-&"HOLD_BEADS": 6.0,
+&"JAM_WET": 30.0,
+&"SET_UP_WIDE": 330.0,
+&"SET_UP_TAKES": 0.7,
+&"JAM_MIRROR_RIGHT": -11.0,
+&"JAM_MIRROR_NEAR": -6.0,
+&"HOLD_BEADS": 3.0,
 &"HOLD_BEADS_CROWD": 2.0,
 &"HOLD_BEAD_COMES": 0.12,
 &"HOLD_POP": 0.2,
