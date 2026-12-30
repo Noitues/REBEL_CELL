@@ -264,7 +264,7 @@ func _cross_chain(ups: Array[int]) -> void:
 	_cross(ups[0], ups.size() == 1)
 	_chain_rest.assign(ups.slice(1))
 	if not _chain_rest.is_empty() and is_inside_tree():
-		get_tree().create_timer(Motion.seconds(&"heat_pulse")).timeout.connect(_chain_on)
+		get_tree().create_timer(Motion.seconds(&"heat_pulse"), false).timeout.connect(_chain_on)
 
 
 ## Crossings the chain has still to play, and the timer's step to the next one.

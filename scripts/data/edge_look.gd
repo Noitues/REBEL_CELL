@@ -38,6 +38,14 @@ extends Resource
 @export var roof_high: Vector2 = Vector2(16, 92)
 @export var window_px: Vector2 = Vector2(5, 7)
 @export var window_lit: float = 0.2
+## Slivers torn off the banks' edges: how much of an edge has one (0 to 1), how long and how high over it they hang (px).
+@export var wisps: float = 0.34
+@export var wisp_px: float = 84.0
+@export var wisp_high: float = 16.0
+## A word said on the way (`EdgePlan.says_on_the_way`), in the middle of the picture (px of a 720 high screen).
+@export var said_px: float = 40.0
+## The way out of the game never holds the window longer than this (s).
+@export var quit_most: float = 0.6
 ## STILL: how much of the thin step lies over the picture.
 @export var still_hides: float = 0.62
 
@@ -72,8 +80,8 @@ func validate() -> PackedStringArray:
 		errors.append("Edge look: neon needs four colours.")
 	if hides.z < 1.0:
 		errors.append("Edge look: the last step of the haze must hide the screen (hides.z = 1).")
-	if grain_px <= 0.0 or billow_px <= 0.0 or roof_px <= 0.0 or window_px.x <= 0.0 or window_px.y <= 0.0:
-		errors.append("Edge look: grain_px, billow_px, roof_px and window_px must be above 0.")
+	if grain_px <= 0.0 or billow_px <= 0.0 or roof_px <= 0.0 or wisps <= 0.0 or wisp_px <= 0.0 or wisp_high <= 0.0 or window_px.x <= 0.0 or window_px.y <= 0.0:
+		errors.append("Edge look: grain_px, billow_px, roof_px, window_px and the wisps' numbers must be above 0.")
 	if longest_step <= 0.0 or show_frames < 1:
 		errors.append("Edge look: longest_step must be above 0 and show_frames at least 1.")
 	return errors
