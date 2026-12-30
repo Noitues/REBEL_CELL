@@ -30,6 +30,18 @@ uniform float drain = 0.0;
 // The dark behind a fight's ring, in the picture itself: `pool_k` of it; its middle and radius in shares of the picture's height, how dark, how far full.
 uniform float pool_k = 0.0;
 uniform vec4 pool = vec4(0.4333, 0.4583, 0.5, 0.75);
+// A hall in the World: one lamp at `lamp_at` (the mesh's own axes) throws its cone down on the back wall; all else falls into the dark, and the room's colour is
+// the lamp's light, not paint. From far off the whole room glows (`lamp_far`: from where to where the eye sees it as a glow, BU): that is how one finds it.
+uniform float lamp_k = 0.0;
+uniform vec3 lamp_at = vec3(0.0);
+uniform vec2 lamp_far = vec2(6.0, 18.0);
+uniform float lamp_rest = 0.1;
+uniform float lamp_gain = 1.7;
+uniform vec3 lamp_tint : source_color = vec3(1.0);
+// A hall behind a window: from outside only what is seen through the window is there (the hall is wider than it, and may stand beside an alley).
+// Its middle and half its size, the mesh's own axes; 0 = no window.
+uniform vec3 window_mid = vec3(0.0);
+uniform vec2 window_half = vec2(0.0);
 // The kind's sticker on the door or the wall, and the Cell's own, slapped on every room we have been through.
 uniform sampler2D mark : source_color, filter_linear_mipmap, repeat_disable;
 uniform float mark_k = 1.0;
@@ -45,9 +57,15 @@ uniform vec3 ink : source_color = vec3(0.012, 0.01, 0.022);
 
 varying flat vec4 face;
 varying vec3 v_w;
+varying vec3 v_l;
+varying flat vec3 v_eye;
+varying flat float v_bu;
 
 void vertex() {
 	face = CUSTOM0;
+	v_l = VERTEX;
+	v_eye = (inverse(MODEL_MATRIX) * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz;
+	v_bu = length(MODEL_MATRIX[0].xyz);
 	v_w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
@@ -123,6 +141,12 @@ vec3 store(vec2 uv, vec3 ray, vec2 size, float half_w, float deep, float px) {
 
 void fragment() {
 	int surf = int(face.x + 0.5);
+	if (window_half.x > 0.0 && v_eye.z > window_mid.z && v_l.z < window_mid.z - 0.03) {
+		vec2 through = mix(v_eye, v_l, (v_eye.z - window_mid.z) / (v_eye.z - v_l.z)).xy - window_mid.xy;
+		if (abs(through.x) > window_half.x || abs(through.y) > window_half.y) {
+			discard;
+		}
+	}
 	vec2 size = max(face.yz, vec2(0.001));
 	vec2 uv = UV;
 	vec2 f = uv / size;
@@ -298,6 +322,23 @@ void fragment() {
 		vec3 into = normalize(cross(vec3(0.0, 1.0, 0.0), along));
 		c = store(UV, vec3(dot(eye, along), eye.y, abs(dot(eye, into))), size, size.x * 0.40, size.x * store_depth, px);
 		c = mix(c, walked_light * rcl_luma(c) * 1.1, walked_k * 0.45);
+	}
+	if (lamp_k > 0.0 && !in_store) {
+		float near = lamp_k * (1.0 - smoothstep(lamp_far.x, lamp_far.y, length(CAMERA_POSITION_WORLD - v_w) / v_bu));
+		vec3 to = v_l - lamp_at;
+		float off = length(to.xz * vec2(1.0, 0.55)) / max(0.22 - to.y * 0.62, 0.05) + (rcl_vnoise2(v_l.xy * 3.1 + v_l.z) - 0.5) * 0.12;
+		float cone = off < 0.55 ? 1.0 : (off < 0.86 ? 0.55 : (off < 1.2 ? 0.2 : 0.0));
+		cone *= to.y > 0.12 ? 0.0 : 1.0 / (1.0 + 0.05 * dot(to, to));
+		float grey = rcl_luma(c);
+		vec3 cold = mix(vec3(0.80, 0.86, 1.0) * grey, c, 0.3);
+		vec3 lit = surf == 5 ? c * 0.8 : cold * lamp_rest * (surf == 6 ? 3.0 : 1.0) + mix(cold, lamp_tint * grey * 1.35, 0.6) * cone * lamp_gain;
+		// the lamp itself: a short tube in a dark tray
+		if (surf == 0) {
+			vec2 q = abs(v_l.xy - lamp_at.xy);
+			lit = mix(lit, ink, step(q.x, 0.52) * step(q.y, 0.075));
+			lit = mix(lit, mix(vec3(1.0), lamp_tint, 0.35) * 1.5, step(q.x, 0.44) * step(q.y, 0.03));
+		}
+		c = mix(c, lit, near);
 	}
 	// Behind a fight the room gives up part of its colour.
 	c = mix(c, vec3(rcl_luma(c)), drain);

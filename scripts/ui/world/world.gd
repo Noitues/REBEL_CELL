@@ -132,6 +132,11 @@ func _drawn_once() -> void:
 	self_modulate.a = 1.0
 
 
+## The city stands (somebody has opened it).
+func is_open() -> bool:
+	return _open
+
+
 ## Puts `node` into the world. It belongs to whoever puts it there, and goes when they free it.
 func add_place(node: Node3D) -> void:
 	_view.add_child(node)

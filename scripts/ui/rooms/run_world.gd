@@ -1,0 +1,72 @@
+class_name RunWorld
+extends RefCounted
+## Brings the `World` to a run: the city open, the street of the run's site asked for, the run's route laid on it. Until the city view opens the World itself
+## (WORLD.md, moving over, step 1) the first run of a session does it here.
+
+
+## Tests and labs: played on the World whatever the look data says.
+static var forced := false
+static var _kinds: Dictionary = {}
+
+
+## True when runs are played on the World (`StreetRouteConfigData.world.on`).
+static func is_on() -> bool:
+	return forced or bool(StreetRouteConfigData.shipped().world["on"])
+
+
+## The route of `session`'s run on the World's street, seen on a screen of `size`; `error` is set when it cannot stand there.
+static func route(session: NetrunSession, corp: CorporationData, size: Vector2) -> WorldRouteData:
+	var world := World.of_session()
+	_open(world, size)
+	var site := place_of(corp, session.run.site_id).x
+	var graph := NetrunArtExport.run_graph_json(session.run.map, NetrunArtExport.run_id(session.run))
+	var kinds := WorldRouteData.kinds_of(graph)
+	if world.street != null and _kinds != kinds:
+		world.drop_street()  # another run at the same place has other rooms
+	_kinds = kinds
+	world.prepare_street(site, hash(String(session.run.site_id)), kinds)
+	return WorldRouteData.of_graph(world, site, graph, String(corp.id))
+
+
+## Where campaign site `id` of `corp` lies in the city: (the city's place, which stretch of its street, from 0). By its district: a place of its own tier, or the
+## nearest tier that has any; the sites of a tier go round its places in the order of their ids, so two in one district take different stretches.
+static func place_of(corp: CorporationData, id: StringName) -> Vector2i:
+	var mine := corp.city_grid.get_site(id)
+	var places := {}  # tier of the campaign -> the city's places
+	for s: Dictionary in _districts()["sites"]:
+		if not int(s["id"]) in [CityViewModel.HOME, CityViewModel.THEIRS]:
+			var tier := maxi(1, int(s["tier"]))  # the city counts from 0, its first two are the first ring
+			if not places.has(tier):
+				places[tier] = []
+			(places[tier] as Array).append(int(s["id"]))
+	var tier := clampi(mine.tier if mine != null else 1, 1, int(places.keys().max()))
+	var here: Array = places[tier]
+	here.sort()
+	var ids: Array = []
+	for s in corp.city_grid.sites:
+		if s.tier == mine.tier:
+			ids.append(String(s.id))
+	IdSort.sort_ids(ids)
+	var i := maxi(0, ids.find(String(id)))
+	return Vector2i(here[i % here.size()], i / here.size())
+
+
+static func _districts() -> Dictionary:
+	if _sites.is_empty():
+		_sites = JSON.parse_string(FileAccess.get_file_as_string(String(StreetRouteConfigData.shipped().world["districts"])))
+	return _sites
+
+
+static var _sites: Dictionary = {}
+
+
+static func _open(world: World, size: Vector2) -> void:
+	if world.is_open():
+		return
+	var look: Dictionary = StreetRouteConfigData.shipped().world
+	var d := _districts()
+	world.open(String(look["city"]), load(String(look["map"])), d["from"], d["to"], size)
+	var model := CityViewModel.new()
+	for s: Dictionary in d["sites"]:
+		model.sites[int(s["id"])] = {"name": s["name"], "kind": s["kind"], "at": Vector2(s["x"], s["y"])}
+	world.set_places(model)

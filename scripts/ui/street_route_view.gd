@@ -600,11 +600,24 @@ func win_room() -> void:
 	if not Motion.live(&"room_won"):
 		_show_won(1.0)
 		return
+	MotionSkip.register_passive(self)
 	_win_tween = create_tween()
 	_win_tween.tween_method(_show_won, 0.0, 1.0, Motion.seconds(&"room_won"))
 
 
 var _win_tween: Tween = null
+
+
+## MotionSkip: the door is opening.
+func motion_running() -> bool:
+	return _win_tween != null and _win_tween.is_running()
+
+
+## A press something else takes opens it at once.
+func complete_motion() -> void:
+	if motion_running():
+		_win_tween.kill()
+		_show_won(1.0)
 
 
 ## The room at share `u` of being won.
