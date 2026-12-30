@@ -101,4 +101,4 @@ The run's street and its rooms on the real city (`docs/storyboards/WORLD.md`). P
 |---|---|
 | fight | `room_now().hall` (mesh and material, the back wall is in it), `room()` for `StreetRoomKit.frame_of`, `ring_pose(aspect)`; what hangs in the room is a child of the `WorldRoom` |
 | runend | `dark(share)`, `out_path(world, to)`, `leave()`, `set_walked(k)`; `room_now()` is null in the street |
-| world | `WorldRouteData.kinds_of(graph)` for `prepare_street`, `site_of(world, corp, id)` |
+| world | `WorldRouteData.kinds_of(graph)` for `prepare_street`, `RunWorld.place_of(corp, id)` (place, stretch) |

@@ -10652,7 +10652,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - **A room is a hall behind its bay** (`WorldRoom`): built when the camera sets off, gone when it is back in the street or when whoever holds it calls `leave()`. One lamp over the back wall lights it, the kind's colour is that lamp's light. From outside only what the window shows is drawn.
 - **Shutters** are down before every room the run cannot go to now, half of them a hand's breadth open; they roll up where it can go or has been.
 - A run whose rooms do not fit the street of its site is played on the old street, with a warning.
-- Open question for the designer: the campaign has about 30 sites, the city 13 for them. Until there is a list, a site's place is its number in the sorted list of sites, counted round (`WorldRouteData.site_of`): always the same one, but two sites can share a street.
+- **Where a site lies in the city** (orchestrator's call; the campaign has about 30 sites, the city 13 places for them): by its district. A site takes a place of its own tier, and the sites of a tier go round its places in the order of their ids; two at one place take different stretches of its street (`RunWorld.place_of`).
 
 ## 2026-12-30 - A raid comes to hand over the city (F1, F7), and the holder of the city's meshes
 - `CityMeshes` (`scripts/ui/city_meshes/`) builds the city's meshes once for a session, on threads; everyone borrows and nobody changes them. Rules and numbers: `docs/storyboards/city_mesh.md`.

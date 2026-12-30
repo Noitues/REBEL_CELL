@@ -99,9 +99,14 @@ func test_the_hall_stands_until_the_street_is_back_and_a_won_door_stays_open() -
 	assert_true((_world.street.fronts.rooms["r2_1"] as Node3D).visible)
 
 
-func test_a_campaign_site_always_has_the_same_street() -> void:
+func test_every_campaign_site_has_a_stretch_of_street_of_its_own() -> void:
 	var corp: CorporationData = load("res://content/corporations/solace.tres")
+	var seen := {}
 	for s in corp.city_grid.sites:
-		var there := WorldRouteData.site_of(_world, corp, s.id)
-		assert_eq(there, WorldRouteData.site_of(_world, corp, s.id))
-		assert_false(there in [CityViewModel.HOME, CityViewModel.THEIRS])
+		var there := RunWorld.place_of(corp, s.id)
+		assert_eq(there, RunWorld.place_of(corp, s.id))
+		assert_false(there.x in [CityViewModel.HOME, CityViewModel.THEIRS])
+		assert_true(_world.layer.streets.has(there.x))
+		var key := "%d %s" % [mini(s.tier, 3), there]
+		assert_false(seen.has(key) and s.tier < 4, "%s and %s" % [s.id, seen.get(key)])
+		seen[key] = s.id
