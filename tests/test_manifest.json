@@ -1805,6 +1805,10 @@
 			"seconds": 20.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_notebook.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_panels_pages.gd": {
 			"seconds": 20.0,
 			"tier": "fast"

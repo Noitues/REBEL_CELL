@@ -10584,7 +10584,13 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - New saved state, absent from the save at its default (an old save hashes as before) and read by no rule: `OperativeState.fights_won`, `elites_beaten`; `CampaignState.last_run`. CREW shows them.
 - The pages read one page of facts (`PanelFacts`). Today's rules fill what they have; the /root stickers, levels and raid stock come from the lab's fixture until those rules are in the game.
 - A choice that waits is made in the city only; elsewhere the open slot is shown. One sign for it everywhere: two lime chevrons (`ChoiceMark`).
-
+- Over the raid board (`RaidPanels`, mounted beside it): an open panel holds the board (`RaidBoardView.hold`). HQ and CREW take traps left, posts, combos and upgrades from the shown
+  frame, the rest from the campaign. Esc closes the page of combos first, then asks for PAUSE. The board of today's auto-battle raid gets no panels: it is retired.
+- HQ and CREW are spreads of the cell's composition notebook (board PN, plates `notebook_*.jpg`); PAUSE stays as it was. What is drawn is a stand-in until the art kit is pushed: every picture, colour, place and time
+  of the book is in `NotebookLook` (`content/config/notebook_look.tres`), drawn by `NotebookKit`; a texture set there takes the place of the drawing.
+- The left page is what is looked at (the /root wheel, or the person with the talent wheel), the right page what belongs to it. A choice that waits takes the right page. What their boss lost for good is a black bar.
+- The talent wheel's places are the levels' places: middle = level 2, then per level one large and two small ones; a level offers a large one with its two small ones. Rarity is a halo behind the sticker, no word.
+- Open questions for the designer: the families of the talents the plate's table does not have are proposed (`family_proposed`, with the class's own cards among them).
 
 ## 2026-12-30 - How a netrun ends: TAKEN and DOWN on the street (storyboards D3, D4)
 - A won or lost run no longer ends on a page of numbers. Its last picture stands on the street of the run (`RunEndStage`): TAKEN when it

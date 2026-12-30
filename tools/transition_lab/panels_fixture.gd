@@ -17,8 +17,8 @@ const CARRIED := [["NIGHT", 1, "BLACKOUT is wider and lasts 10 steps."], ["LIFT"
 const LANDED: Array[String] = ["CRUSH", "WIPEOUT", "PANIC"]
 ## The four-wedge fight, read from the browser build: cards, talents, implants, help, health, decks.
 const FACTS := "res://tools/fight_lab/fixtures/crew_facts.json"
-## Who has which talents (one a level after the first) and implants, by their ids.
-const TALENTS := {"CINDER": ["W_DEADSHOT", "AP"], "FLINT": [], "DRIFT": [], "LATCH": [], "SPARK": []}
+## Who has which talents (level 2: one of the class's own, then each level a large one and two small ones) and implants, by their ids.
+const TALENTS := {"CINDER": ["W_DEADSHOT", "AP", "SHOT", "W_ACID"], "FLINT": ["CQB"], "DRIFT": ["STATIC"], "LATCH": [], "SPARK": ["SHRAPNEL"]}
 const IMPLANTS := {"CINDER": ["I_ACIDTIP", "I_ANTIBODY"], "FLINT": ["I_AUTODOC"]}
 ## Cards of the runner's deck that are in the hand; the rest is still to come.
 const IN_HAND := 5
@@ -26,7 +26,8 @@ const HELP_NAME := {"GUNNER": "SHOT %d", "SAPPER": "CHARGE %d", "HACKER": "JAM %
 ## The fight counts health on this scale, whatever the class.
 const HEALTH := 15
 ## A card that acts at once: the facts list only the buffs (tools/fight_lab/RULES.md).
-const SPIKE := {"id": "SPIKE", "name": "SPIKE", "cost": 1, "words": "2 damage to a corp wedge now.", "words_by_wedge_kind": null}
+const WON := {"FLINT": ["SALVO"]}  # cards picked up on the way: one that is not common
+const SPIKE := {"id": "SPIKE", "name": "SPIKE", "cost": 1, "rarity": "common", "words": "2 damage to a corp wedge now.", "words_by_wedge_kind": null}
 static var _facts: Dictionary = {}
 ## /root begins empty; five milestones earn one sticker each, chosen from three.
 const ROOT := {"OPEN": ["OPEN SOURCE", "1 more card to choose from at every reward on the street."], "SUPPLY": ["SUPPLY LINES", "Whoever goes on a netrun first picks 1 of 3 cards for their deck."],
@@ -39,6 +40,8 @@ const STUCK := ["OPEN", "EARLY", "SAFEHOUSE"]
 ## The five abilities of the boss "autoclave"; the first two are lost.
 const POWERS := [["SECOND BARRIER", "The 9 o'clock barrier is up from the start."], ["LONG SEALS", "Seals last one turn longer."], ["REGROWTH", "A cleansed corp wedge regains half its health."],
 	["FAST MENDING", "Sealed corp wedges mend twice as fast."], ["DEFUSING BARRIER", "A wedge that crosses a barrier loses its TIME BOMB, DELAY and charge."]]
+## The level offered: a large talent and its two small ones each.
+const LEVEL_OFFERS := [["CHAINB", "W_FUSE", "W_PATCH"], ["AFTER", "SHORTF", "DEEP"], ["RESON", "W_TRACER", "SKEET"]]
 const OFFERS := {&"root": ["LEAK", "GHOST", "BENCH"], &"upgrade": ["GLUE", "WIRES", "STICKY"]}
 
 ## What waits to be chosen: "" nothing, else talent, upgrade or root. The slot is open in every mode, the choice only in the city.
@@ -89,8 +92,10 @@ static func _put_choice(f: PanelFacts, mode: StringName) -> void:
 		&"talent":
 			at = &"flint"
 			f.people[1]["open"] = true
-			for t: Dictionary in _of_class(CREW[1][1]).slice(3, 6):
-				all.append({"sign": f.people[1]["sign"], "name": t["name"], "says": t["street_words"]})
+			for ids: Array in LEVEL_OFFERS:
+				var set_of := ids.map(_talent)
+				set_of[0]["minors"] = set_of.slice(1)
+				all.append(set_of[0])
 		&"upgrade":
 			f.carried.pop_back()
 			f.upgrade_open = true
@@ -123,10 +128,10 @@ static func _person(q: Array, mode: StringName, book: RaidBoardBook) -> Dictiona
 		for t: Array in TRAPS:
 			if t[0] == id:
 				brings.append({"sign": {"of": "trap", "id": id}, "name": t[1], "says": TRAP_SAYS[id]})
-	var deck: Array = _read()["starting_deck"][q[1]]
+	var deck: Array = _read()["starting_deck"][q[1]] + WON.get(q[0], [])
 	return {"id": StringName(q[0].to_lower()), "name": q[0], "face": q[3], "sign": {"of": "class", "id": q[1]}, "job": q[1], "level": "LEVEL %d" % q[2], "hp": q[4], "hp_most": q[5],
 		"out": "OUT NOW" if out else "", "deck": _cards(deck), "hand": _cards(deck.slice(deck.size() - IN_HAND)) if out and mode == &"fight" else [], "to_come": _cards(deck.slice(0, deck.size() - IN_HAND)), "wheel": {},
-		"talents": _talents(q), "implants": _named("implants", IMPLANTS.get(q[0], [])), "helps": _help(q), "post": post, "brings": brings, "says": job["says"],
+		"talents": (TALENTS.get(q[0], []) as Array).map(_talent), "implants": _named("implants", IMPLANTS.get(q[0], [])), "helps": _help(q), "post": post, "brings": brings, "says": job["says"],
 		"record": [[q[6][0], "runs"], [q[6][1], "fights"], [q[6][2], "elites"]]}
 
 
@@ -141,7 +146,7 @@ static func _cards(ids: Array) -> Array:
 	for id: String in ids:
 		for q: Dictionary in _read()["buff_cards"] + [SPIKE]:
 			if q["id"] == id:
-				out.append({"id": id, "name": q["name"], "says": _card_words(q), "cost": int(q["cost"]), "marks": 0})
+				out.append({"id": id, "name": q["name"], "says": _card_words(q), "cost": int(q["cost"]), "rarity": q["rarity"], "marks": 0})
 	return out
 
 
@@ -164,25 +169,17 @@ static func _named(list: String, ids: Array) -> Array:
 	for id: String in ids:
 		for q: Dictionary in _read()[list]:
 			if q["id"] == id:
-				out.append({"sign": {}, "name": q["name"], "says": q["words"]})
+				out.append({"sign": {"of": "implant", "id": id, "name": q["name"]}, "name": q["name"], "says": q["words"]})
 	return out
 
 
-## The talents of `q`: the chosen ones, else the first of the class for each level.
-static func _talents(q: Array) -> Array:
-	var all := _of_class(q[1])
-	var chosen: Array = TALENTS.get(q[0], [])
-	if not chosen.is_empty():
-		return all.filter(func(t: Dictionary) -> bool: return chosen.has(t["id"])).map(_talent)
-	return all.slice(0, int(q[2]) - 1).map(_talent)
-
-
-static func _of_class(job: String) -> Array:
-	return (_read()["talents"]["changes_the_signature_card_level_2"] + _read()["talents"]["majors"]).filter(func(t: Dictionary) -> bool: return t["class"] == job)
-
-
-static func _talent(t: Dictionary) -> Dictionary:
-	return {"sign": {}, "name": t["name"], "says": "%s\nIn a raid: %s" % [t["street_words"], t["raid_words"]]}
+static func _talent(id: String) -> Dictionary:
+	var kinds := {"changes_the_signature_card_level_2": TalentWheel.CORE, "majors": TalentWheel.MAJOR, "minors": TalentWheel.MINOR}
+	for list: String in kinds:
+		for t: Dictionary in _read()["talents"][list]:
+			if t["id"] == id:
+				return {"sign": {"of": "talent", "id": id, "name": t["name"]}, "size": kinds[list], "name": t["name"], "says": "%s\nIn a raid: %s" % [t["street_words"], t["raid_words"]]}
+	return {}
 
 
 static func _help(q: Array) -> Dictionary:

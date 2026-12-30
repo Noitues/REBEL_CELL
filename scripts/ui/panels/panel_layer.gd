@@ -45,6 +45,8 @@ var _page: PanelPage = null
 var _old: PanelPage = null
 var _phase: StringName = &""
 var _t := 0.0
+## The new page lies further on in the book than the old one.
+var _onward := true
 var _focus: Control = null
 var _mouse := 0
 ## The SAVED stamp lies over everything (Fx): it waits too.
@@ -92,6 +94,7 @@ func _init() -> void:
 	_wall.mouse_filter = Control.MOUSE_FILTER_STOP
 	_wall.focus_mode = Control.FOCUS_NONE
 	tabs = PanelTabs.new(LOOK)
+	tabs.z_index = 2  # over a page that stands on edge
 	for c: Control in [_photo, _scrim, _wall]:
 		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		c.visible = false
@@ -138,6 +141,7 @@ func open(id: StringName, at: Variant = null) -> void:
 		_old = _page
 		_page = null
 	pause_menu = null
+	_onward = PanelTabs.IDS.find(id) > PanelTabs.IDS.find(current)
 	current = id
 	tabs.open = id
 	_page = _make(id)
@@ -279,7 +283,6 @@ func _process(delta: float) -> void:
 
 
 func _show() -> void:
-	var gone := 1.0 - clampf(_t / LOOK.gone_by, 0.0, 1.0)
 	match _phase:
 		OPEN:
 			_dark(LOOK.dim if _t >= LOOK.dim_steps.y else LOOK.dim_first if _t >= LOOK.dim_steps.x else 0.0)
@@ -288,11 +291,13 @@ func _show() -> void:
 		CLOSE:
 			_dark(0.0 if _t >= LOOK.light_steps.y else LOOK.dim_first if _t >= LOOK.light_steps.x else LOOK.dim)
 			if _page != null:
-				_page.land(gone, gone, LOOK)
-	if _phase != CLOSE and _page != null:
-		_page.land(_ease(LOOK.beat_first), _ease(LOOK.beat_rest), LOOK)
-	if _old != null:
-		_old.land(gone, gone, LOOK)
+				_page.go(_t, LOOK)
+	if _phase == SWITCH and _old is PanelSheet and _page is PanelSheet:
+		PanelSheet.turn_over(_old as PanelSheet, _page as PanelSheet, _t, _onward)  # two pages of one book
+	elif _phase != CLOSE and _page != null:
+		_page.arrive(_t, LOOK)
+		if _old != null:
+			_old.go(_t, LOOK)
 	if _t < 1.0:
 		return
 	_drop_old()
@@ -302,11 +307,6 @@ func _show() -> void:
 		_phase = &""
 		# All is quiet when the page has landed: the pencil is done writing too.
 		MotionSkip.complete_all(_page, null)
-
-
-func _ease(span: Vector2) -> float:
-	var x := clampf((_t - span.x) / (span.y - span.x), 0.0, 1.0)
-	return 1.0 - pow(1.0 - x, 3.0)
 
 
 func _dark(dim: float) -> void:

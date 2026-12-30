@@ -63,3 +63,10 @@ Time marks on cards, help strokes I and II, words for AMP, RANGE and GLITCH.
 3. Is every word that must be read readable at 1280x720 without pointing?
 4. Is the first look the wheel in HQ and the person in CREW?
 5. Does the frame after closing equal the frame before opening?
+
+## 9. As built (30 December)
+- The talents wheel follows the plate (LOOK B): the two small ones of a level are the thin arcs outside its large one, one of them turned by a third, so the arcs overlap. The places are the rules' places as in section 3.
+- From US to LOST the whole leaf goes over to the left; in HQ the cover stays and only the right page goes.
+- What their boss lost is a black bar. A level's offer shows its large talent with all its words and its two small ones; those are read under the pointer.
+- Question 1: the inside of the cover, as drawn. Question 2: the plate's table; the others are proposed in `NotebookLook.family_proposed`.
+- No sounds yet: the game has no paper sound.

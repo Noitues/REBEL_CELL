@@ -20,7 +20,7 @@ extends Resource
 @export_range(0.0, 1.0) var dim := 0.7
 @export_range(0.0, 1.0) var dim_first := 0.36
 ## The share of the opening at which the first and the second step come, and of the closing at which the light comes back.
-@export var dim_steps := Vector2(0.12, 0.34)
+@export var dim_steps := Vector2(0.12, 0.36)
 @export var light_steps := Vector2(0.42, 0.72)
 
 @export_group("Things")
@@ -34,5 +34,3 @@ extends Resource
 @export var beat_rest := Vector2(0.42, 1.0)
 ## The share of a switch or of the closing in which the old things are gone.
 @export_range(0.0, 1.0) var gone_by := 0.35
-## Light of what stands beside the main thing on CREW: the crew below, the lists at the right.
-@export_range(0.0, 1.0) var aside := 0.72

@@ -229,7 +229,7 @@ func test_a_sticker_hangs_at_the_pointer_until_it_is_on_a_free_wedge() -> void:
 	assert_null(page.hand, "Esc puts it back")
 	assert_eq(_layer.current, &"hq", "and no more")
 	(cards[1] as PanelOffer).taken.emit()
-	_button(Vector2(700, 690), true)
+	_button(Vector2(640, 690), true)
 	assert_null(page.hand, "a press beside the wheel puts it back")
 	assert_eq(_layer.current, &"hq")
 	(cards[1] as PanelOffer).taken.emit()

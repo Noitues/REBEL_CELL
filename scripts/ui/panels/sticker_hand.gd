@@ -18,6 +18,7 @@ var at := Vector2.ZERO:
 
 
 func _init(p_thing: Dictionary, p_from: int, p_at: Vector2, p_radius: float) -> void:
+	texture_repeat = TEXTURE_REPEAT_ENABLED  # marble and spray are tiled
 	name = "StickerHand"
 	thing = p_thing
 	from = p_from
@@ -27,5 +28,5 @@ func _init(p_thing: Dictionary, p_from: int, p_at: Vector2, p_radius: float) -> 
 
 
 func _draw() -> void:
-	draw_circle(at + SHADE, radius, Palette.SHADOW, true, -1.0, true)
-	PanelKit.sign(self, thing["sign"], at, radius)
+	draw_circle(at + SHADE, radius * 0.9, Palette.SHADOW, true, -1.0, true)
+	NotebookKit.scrap(self, thing, at, radius)

@@ -13,6 +13,7 @@ var _tilt := 0.0
 
 
 func _init(p_card: Dictionary, p_scale: float, n: int) -> void:
+	texture_repeat = TEXTURE_REPEAT_ENABLED  # marble and spray are tiled
 	card = p_card
 	k = p_scale
 	name = "BuffCard"
@@ -24,6 +25,7 @@ func _init(p_card: Dictionary, p_scale: float, n: int) -> void:
 func _draw() -> void:
 	var half := look.size * 0.5
 	draw_set_transform(half * k, _tilt, Vector2.ONE * k)
+	NotebookKit.halo(self, StringName(String(card.get("rarity", ""))), Vector2.ZERO, half * 0.9)
 	var picture := look.pictures.get(StringName(String(card["id"]))) as Texture2D
 	if picture != null:
 		var room := look.size / picture.get_size()
@@ -38,14 +40,24 @@ func _draw() -> void:
 	_time(int(card["marks"]))
 
 
+## The space for the picture, and the name along its foot.
 func _plain(half: Vector2) -> void:
+	var tones := NotebookKit.look.card_tones
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Palette.VINYL_INK
+	sb.bg_color = tones[posmod(String(card["id"]).hash() >> 5, tones.size())]
 	sb.border_color = Palette.STICKER_DIE_CUT
 	sb.set_border_width_all(look.edge)
 	sb.set_corner_radius_all(look.corner)
-	draw_style_box(sb, Rect2(-half * Vector2(0.92, 0.8), half * 2.0 * Vector2(0.92, 0.8)))
-	PanelKit.fit(self, tr(String(card["name"])), Vector2(0, look.name_px * 0.4), look.size.x * NAME_ROOM, look.name_px, Palette.TEXT_HI, 0.5)
+	sb.shadow_color = Palette.SHADOW
+	sb.shadow_size = 3
+	sb.shadow_offset = Vector2(3, 5)
+	var r := Rect2(-half * Vector2(0.92, 0.86), half * 2.0 * Vector2(0.92, 0.86))
+	draw_style_box(sb, r)
+	var inside := r.grow(-look.edge - 3.0)
+	NotebookKit.polygon(self, PackedVector2Array([inside.position, Vector2(inside.end.x, inside.position.y), inside.end, Vector2(inside.position.x, inside.end.y)]), NotebookKit.look.spray, 1.0, sb.bg_color)
+	var band := Rect2(r.position.x - 2.0, r.end.y - look.name_px - 14.0, r.size.x + 4.0, look.name_px + 8.0)
+	draw_rect(band, Palette.VINYL_INK)
+	PanelKit.fit(self, tr(String(card["name"])), Vector2(0, band.end.y - look.name_px * 0.36), look.size.x * NAME_ROOM, look.name_px, Palette.STICKER_FILL_YELLOW[0], 0.5)
 
 
 ## One chevron to the right, or two downwards.
