@@ -3,7 +3,7 @@ extends Control
 ## down, taken back and set down again, traps are laid, then a roadblock is driven elsewhere, one more goes up and a trap is sprung.
 ## --part=stay: they stand at the site, STAY is weighed and chosen, and after the report a play is kept. The pointer does it all through the board's own input; what the
 ## board says was played must be what the record did next, or the mock says so.
-##   godot --path . res://tools/raid_board_lab/raid_hands_mock.tscn -- --part=hand|stay
+##   godot --path . res://tools/raid_board_lab/raid_hands_mock.tscn -- --part=hand|stay [--from=4 --to=9: only these frames of the hand]
 
 const DIR := "res://tools/raid_board_lab/fixtures/"
 const ARROW := [Vector2(0, 0), Vector2(0, 26), Vector2(6, 20), Vector2(11, 30), Vector2(16, 28), Vector2(11, 18), Vector2(19, 18)]
@@ -14,6 +14,7 @@ var _pointer := Control.new()
 var _at := Vector2(640, 600)
 var _frame := 0
 var _said: Dictionary = {}
+var _last := 999
 
 
 func _ready() -> void:
@@ -21,6 +22,10 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--part="):
 			part = a.trim_prefix("--part=")
+		elif a.begins_with("--from="):
+			_frame = int(a.trim_prefix("--from="))
+		elif a.begins_with("--to="):
+			_last = int(a.trim_prefix("--to="))
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for c: Control in [_view, _pointer]:
 		add_child(c)
@@ -29,8 +34,8 @@ func _ready() -> void:
 	_pointer.draw.connect(_draw_pointer)
 	_view.played.connect(func(q: Dictionary) -> void: _said = q)
 	await get_tree().process_frame
-	_view.open(RaidBoardModel.read(DIR + "raid_%s.json" % part, RaidBoardCity.read(DIR + "city.json"), RaidBoardBook.read(DIR + "book.json")), 0, part == "hand")
-	await _wait(_view.look.arrive_seconds + 0.6 if part == "hand" else 0.6)
+	_view.open(RaidBoardModel.read(DIR + "raid_%s.json" % part, RaidBoardCity.read(DIR + "city.json"), RaidBoardBook.read(DIR + "book.json")), _frame, part == "hand" and _frame == 0)
+	await _wait(_view.look.arrive_seconds + 0.6 if part == "hand" and _frame == 0 else 0.6)
 	if part == "stay":
 		await _stay()
 	else:
@@ -94,7 +99,7 @@ func _street(e: int) -> Vector2:
 
 func _hand() -> void:
 	var m := _view.model
-	while _frame + 1 < m.frames.size():
+	while _frame + 1 < mini(m.frames.size(), _last + 1):
 		var then: Dictionary = m.frames[_frame + 1]
 		match then["did"]:
 			"post":
@@ -108,6 +113,8 @@ func _hand() -> void:
 				_view._hold(RaidBoardHands.WALL)
 				if _frame < 5:  # first where it may not go
 					await _go(_view.stage.pixel(m.corners[int(m.data["entry"])]), 0.6)
+					await _wait(0.3)
+					_view.press(_at)  # it stays in hand
 					await _wait(0.5)
 				await _go(_street(_new_street()), 0.6)
 				await _press("wall")

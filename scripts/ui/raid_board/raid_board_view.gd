@@ -102,6 +102,8 @@ var _ending_due := false  # the raid is over; how it ended is shown once the cam
 var _event := false  # the camera is at an event of its own accord: the panels make way
 var _away := 0.0  # how far they are gone
 var _homes: Dictionary = {}  # panel -> where it stands
+## The order, the evidence and the big sticker rest at so much of their light: a part turns them down while they have no say.
+var hushed := 1.0
 var _lands_in := 0.0  # seconds until the frame at hand is on the board (a part's `waits`); 0: it is
 
 
@@ -133,7 +135,7 @@ func _init(p_look: RaidBoardLookData = LOOK) -> void:
 	for c: Control in [page, tip]:  # what is told over the board goes on while the board is held
 		c.process_mode = Node.PROCESS_MODE_ALWAYS
 	join(RaidBoardEndings.new())
-	for part: RaidBoardPart in [RaidBoardHold.new(), RaidBoardRams.new(), RaidBoardGates.new(), RaidBoardRough.new(), RaidBoardBridge.new(), RaidBoardOpening.new(), RaidBoardRound.new()]:
+	for part: RaidBoardPart in [RaidBoardHold.new(), RaidBoardRams.new(), RaidBoardGates.new(), RaidBoardRough.new(), RaidBoardBridge.new(), RaidBoardOpening.new(), RaidBoardRound.new(), RaidBoardPlacing.new()]:
 		join(part)
 	marks.raid_over.connect(func(jump: bool) -> void:
 		_go_to_the_door(jump)
@@ -772,8 +774,10 @@ func _dim_go(delta: float) -> void:
 ## The order and the candle rest dimmer than the board, and light up under the pointer.
 func _light_panels(delta: float) -> void:
 	for c: Control in [_paper, fuse]:
-		var to := 1.0 if c.get_global_rect().has_point(get_global_mouse_position()) else look.rest_light
+		var to := 1.0 if c.get_global_rect().has_point(get_global_mouse_position()) else look.rest_light * hushed
 		c.modulate.v = move_toward(c.modulate.v, to, delta * 4.0)
+	if not _go_dim:
+		go.modulate.a = move_toward(go.modulate.a, 1.0 if go.is_hovered() else maxf(hushed, look.go_rest), delta * 4.0)
 
 
 ## While the camera is at an event the cards and the crew slide off and the order up, all but its head; they are back with the map.

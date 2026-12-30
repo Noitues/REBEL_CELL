@@ -96,6 +96,7 @@ func advance(delta: float) -> void:
 		if delta < _next_in:
 			_next_in -= delta
 			return
+		delta -= _next_in
 		_change()
 	for q in _lines:
 		q["t"] = float(q["t"]) + delta

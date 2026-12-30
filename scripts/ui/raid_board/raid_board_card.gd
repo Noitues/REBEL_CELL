@@ -58,6 +58,12 @@ func set_count(n: int, jump: bool = true) -> void:
 	queue_redraw()
 
 
+## Those that are on their way in come so many `seconds` later: something brings them.
+func come_late(seconds: float) -> void:
+	if _landing > 0:
+		_since = -seconds
+
+
 func _process(delta: float) -> void:
 	_since += delta
 	if _since >= PIP_APART * (_landing - 1) + PIP_SECONDS:
