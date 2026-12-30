@@ -16,6 +16,8 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var least_wide: float = 7600.0
 ## Room their HQ's tower needs above its foot (px).
 @export var tower_room: float = 96.0
+## With a raid at hand: room under the place they start from and under the wanted one, for their signs (px).
+@export var raid_room: Vector2 = Vector2(24, 60)
 ## PICKED: closer by this share, the place this share of the way to that px.
 @export_range(0.2, 1.0) var lean: float = 0.66
 @export_range(0.0, 1.0) var pull: float = 0.45
@@ -30,6 +32,8 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export_range(0.0, 1.0) var lamp_other: float = 0.4
 @export var lamp_hot: float = 1.2
 @export var lamp_rest: float = 0.95
+## The places that can be taken come up one after the other (`CityView.raise_lamps`): seconds each, seconds apart.
+@export var lamp_comes: Vector2 = Vector2(0.35, 0.12)
 ## How much darker the city is while a raid would be drawn, and while the market is open.
 @export_range(0.0, 1.0) var raid_dark: float = 0.25
 @export_range(0.0, 1.0) var market_dark: float = 0.1
@@ -39,11 +43,6 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var smokes: int = 12
 @export var smoke_size: Vector2 = Vector2(300, 640)
 
-## Their tower: how wide and how high to its roof (metres).
-@export var tower_size: Vector2 = Vector2(190, 960)
-## The beam in their colour over it: how wide and high its card is (metres), how bright.
-@export var beam_size: Vector2 = Vector2(1500, 3000)
-@export var beam_strength: float = 0.6
 ## A front over new ground: one step of its edge (metres); its streets are white-hot for one step and warm for one more, so bright; its houses
 ## come up to so many steps later, in clusters so wide (metres); how long it all runs (seconds).
 @export var front_edge: float = 150.0

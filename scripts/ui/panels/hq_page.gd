@@ -8,15 +8,9 @@ const OURS := 0
 const RAID := 1
 const WHEEL_AT := Vector2(356, 292)
 const WHEEL_R := 184.0
-const BOSS := Rect2(102, 554, 508, 136)
-const BOSS_PX := 17
-const BOSS_LINE := 27.0
-const BOSS_COLUMNS := 2
-const BAR := Vector2(7, 5)
-const TILT := 0.8
-## How strong the offers stay while one hangs at the pointer, and what is left of the taken one.
+const BOSS := Rect2(102, 506, 508, 184)
+## The light left on the other offers while one hangs at the pointer.
 const OFFER_REST := 0.6
-const OFFER_GONE := 0.25
 const HEAT_AT := Vector2(1040, 104)
 const HEAT_W := 140.0
 const PLACES_AT := Vector2(694, 134)
@@ -43,9 +37,9 @@ var _row: Array[PanelOffer] = []
 
 
 func _names() -> Array[String]:
-	var out: Array[String] = [TextDb.mark("OURS")]
+	var out: Array[String] = ["OURS"]
 	if facts.upgrade_open or not facts.traps.is_empty() or not facts.carried.is_empty() or facts.book != null:
-		out.append(TextDb.mark("FOR THE RAID"))
+		out.append("FOR THE RAID")
 	return out
 
 
@@ -125,8 +119,8 @@ func _on_offer(o: PanelOffer, row: Array[PanelOffer], into: Vector2) -> void:
 	_row = row
 	_lift(o.thing, -1)
 	for other in row:
-		other.modulate.a = OFFER_REST
-	o.modulate.a = OFFER_GONE
+		other.modulate.v = 1.0 if other == o else OFFER_REST
+	o.lifted = true
 
 
 func _lift(thing: Dictionary, from: int) -> void:
@@ -146,7 +140,8 @@ func _put_back() -> void:
 	wheel.calling = false
 	wheel.lifted = -1
 	for o in _row:
-		o.modulate.a = 1.0
+		o.modulate.v = 1.0
+		o.lifted = false
 
 
 ## Puts what is in the hand on wedge `i`: an offer on a free one, a sticker of the wheel on any other.
@@ -196,34 +191,11 @@ func _over_offer(at: Vector2) -> bool:
 func _boss() -> void:
 	if facts.powers.is_empty():
 		return
-	var gone := facts.powers.filter(func(q: Dictionary) -> bool: return q["gone"]).size()
-	var turn := deg_to_rad(TILT)
-	_paint_first.append(func() -> void:
-		first.draw_set_transform(BOSS.get_center(), turn)
-		var b := Rect2(-BOSS.size * 0.5, BOSS.size)
-		first.draw_rect(Rect2(b.position + Vector2(4, 6), b.size), Palette.SHADOW)
-		first.draw_rect(b, NotebookKit.look.printed)
-		PanelKit.say(first, "Their boss has lost %d of %d" % [gone, facts.powers.size()], b.position + Vector2(18, 28), BOSS_PX, Palette.INK, 0.0, Palette.mono())
-		first.draw_line(b.position + Vector2(16, 37), b.position + Vector2(b.size.x - 16, 37), Palette.INK, 1.5)
-		first.draw_set_transform(Vector2.ZERO))
+	var memo := PanelMemo.new(facts.corp, facts.powers, BOSS)
+	first.add_child(memo)
 	for i in facts.powers.size():
-		var q := facts.powers[i]
-		@warning_ignore("integer_division")
-		var at := BOSS.position + Vector2(18 + i % BOSS_COLUMNS * (BOSS.size.x - 26) / BOSS_COLUMNS, 62 + i / BOSS_COLUMNS * BOSS_LINE)
-		var words := String(q["name"]).to_upper()
-		var room := (BOSS.size.x - 44) / BOSS_COLUMNS
-		var px := BOSS_PX
-		while px > 11 and Palette.mono().get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
-			px -= 1
-		var w := Palette.mono().get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-		_paint_first.append(func() -> void:
-			PanelKit.say(first, words, at, px, Palette.INK, 0.0, Palette.mono())
-			if q["gone"]:
-				first.draw_rect(Rect2(at - Vector2(BAR.x, px * 0.86), Vector2(w + BAR.x * 2.0, px + BAR.y)), Palette.INK))
-		target(Rect2(at - Vector2(4, px), Vector2(w + 8, px + 8)), q, first)
-	_paint_first.append(func() -> void:
-		NotebookKit.tape(first, BOSS.position + Vector2(8, 4), -38.0)
-		NotebookKit.tape(first, Vector2(BOSS.end.x - 8, BOSS.position.y + 8), 36.0))
+		var r := memo.line_rect(i)
+		target(Rect2(BOSS.position + r.position, r.size), facts.powers[i], first)
 
 
 func _place(q: Dictionary, n: int, at: Vector2, tight: bool) -> void:

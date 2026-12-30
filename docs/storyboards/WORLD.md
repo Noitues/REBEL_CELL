@@ -18,7 +18,7 @@ Design by group "world", stage 1. The proof runs in `tools/transition_lab/world_
 | Street of a run | The same `CityView3D`, a "section" cut out of it | As above | BU, 1 = 5.8 m by the finding above | About 82 s here until the first picture, 2.3 s a frame |
 | Room | Boxes behind the street's fronts (`StreetRoomKit`) | Vertex colours | BU | With the street |
 | Fight | 2D, on a drawn close-up (`CombatBackdrop`) | Drawn | Screen | - |
-| Raid (new, not in the game yet) | NEAR houses of the browser city | Unshaded | As the city view | 1.7 to 2.5 s, 44 to 89 MB |
+| Raid (on `World`, not in the game yet) | NEAR houses of the browser city | Unshaded | As the city view | 1.7 to 2.5 s, 44 to 89 MB |
 | Their HQ | `HqCompoundStage` in `CityView3D` | Lamps, own materials | BU, own place in the generated city | Not measured alone |
 
 **What clashes:** two cities (generated and real), two kinds of light (lamps and post, or unshaded), two units. City view and raid already agree in all three. So everything moves to theirs: **browser city, unshaded, 1 m = 0.1, y up.**
@@ -86,14 +86,16 @@ world.pixel(metres, height)                  # where a point is on the screen, f
 - **No level is switched by hand.** Houses, fronts, bow, wet road and haze follow from the pose.
 - **Screens are Controls over it**, with no background of their own. They call `lend` and nothing else is needed when they go.
 - **Rooms:** `world.street.fronts.rooms["r<step>_<lane>"]` is the bay; `fronts.choose(id, share)` lights it. Unchosen rooms are darker than the signs.
-- **City view and street:** `CityRunWay.new(view, world, seed_of)` joins them. It prepares the street when a place is picked, `down(site)` goes in (`arrived`), `up(to, seconds)` comes back (`returned`). The view's signs go and come with the width of the picture.
+- **City view and street:** `CityRunWay.new(view, world, seed_of)` joins them. It prepares the street when a place is picked (`run_of`: kinds and stretch of that run), `down(site)` goes in (`arrived`), `up(to, seconds)` comes back (`returned`). The view's signs go and come with the width of the picture.
 - **One front, one sign:** `world.street.front_of(room)` gives corners and height, `set_front_light(room, dark, ours)` darkens it and lets our light climb it in four steps, `signs_with("SOLACE", room)` finds the corporation's boards, `keep_sign(id, 0)` leaves one lit in the dark.
-- **A room you can enter:** `world.open_bay(room, true)` draws nothing of the city in its box (0.7 BU before the front to 2.7 behind), so a real room can stand there; one at a time. `prepare_street(site, seed, kinds)` takes what the run has where: `{"r2_1": {"kind": "router", "elite": true}}`; where it has nothing the front stays whole.
+- **A room you can enter:** `WorldRoom.behind(...)` builds the hall and `open_in(world)` cuts its hole (`World.open_bay`: the window, then the wider hall; one at a time). `prepare_street(site, seed, kinds, stretch)` takes what the run has where, and which of the place's three streets (0 to 2, for sites of the campaign that share a place): `{"r2_1": {"kind": "router", "elite": true}}`; where it has nothing the front stays whole.
+- **A raid:** `CityMeshes.prepare_near(id, model)` early, `board.open(model, 0, false, seen, near)`, then `world.open_raid(board.stage, near)` gives a `WorldRaid`: `front(site, metres)` is its light front (0 none, 9000 all),
+  `things(share)` what stands in the streets, `plan(left)` the blueprint, `leave()`. The board goes on as ever: its stage's camera is followed, also down into the street. City to board is `RaidToPosts`, back is `RaidOver`. A `RaidBoardOpening` told `from_city` goes on where `RaidToPosts` ends. A board that is freed takes its raid with it.
 - **HOME:** the near houses round it go back to masses from outside in as the eye rises (`home_eye`).
 - **Their HQ** is `world.core`, a `GenomeCore`: 200 m wide, about 720 m high; `set_tower(bars, gate)` lights its five parts, `core.set_levels([...])` lets a power run or flare.
 - **It never** saves, loads or changes state (rule 4 of CLAUDE.md).
 
-**The layer over the city** (`content/config/world_city_layer.tres`, made by `tools/world/make_city_layer.gd`): which street each site uses (the rules' own numbers), 141 front houses raised, 37 houses gone under the Core. The browser's file is not changed: streets, crossings, blocks, sites and house numbers stay as they are (tested). `CityMeshes` lays it on, so every view sees the same city.
+**The layer over the city** (`content/config/world_city_layer.tres`, made by `tools/world/make_city_layer.gd`): which street each site uses (the rules' own numbers), which two more its other sites use (`others`), 368 front houses raised, 37 houses gone under the Core. The browser's file is not changed: streets, crossings, blocks, sites and house numbers stay as they are (tested). `CityMeshes` lays it on, so every view sees the same city.
 
 **Solace's ground, checked:** 400 m would take 12 streets away, one of them a main road. At 200 m the Core stands on the crossing where its own four side streets meet and covers their last 100 m, in the picture only. No recorded raid comes nearer than 308 m.
 

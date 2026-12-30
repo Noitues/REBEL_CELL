@@ -711,6 +711,7 @@ Covers %d%% of this slice: it acts on the whole slice.,Covers %d%% of this slice
 Crew,Crew
 Crew:,Crew:
 Crew: %d (Stationed: %d),Crew: %d (Stationed: %d)
+"Crew: who we are, deck and talents","Crew: who we are, deck and talents"
 Cycle Price,Cycle Price
 Cycle target,Cycle target
 Cycles,Cycles
@@ -1065,7 +1066,6 @@ FLATLINE,FLATLINE
 FLATLINED,FLATLINED
 "FLIP: mirrors the wheel, so each slice swaps with the one opposite.","FLIP: mirrors the wheel, so each slice swaps with the one opposite."
 FOAM,FOAM
-FOR THE RAID,FOR THE RAID
 FORECAST,FORECAST
 FREE,FREE
 FREE NUDGE,FREE NUDGE
@@ -1244,6 +1244,7 @@ HQ BOSS,HQ BOSS
 HQ MECHANIC,HQ MECHANIC
 HQ STEP,HQ STEP
 HQ: %s,HQ: %s
+HQ: what is ours,HQ: what is ours
 HUB,HUB
 HUB BREACH,HUB BREACH
 HUB CORE,HUB CORE
@@ -1457,7 +1458,6 @@ LINK,LINK
 LINKS,LINKS
 LIVE RAID FEED,LIVE RAID FEED
 LOAD,LOAD
-LOADING...,LOADING...
 LOADOUT // %s // DECK,LOADOUT // %s // DECK
 LOADOUT // %s // SPINNER // %d SLICES,LOADOUT // %s // SPINNER // %d SLICES
 LOADOUT SHEET  //  %d STICKERS,LOADOUT SHEET  //  %d STICKERS
@@ -1930,8 +1930,6 @@ NO SLOT,NO SLOT
 NODE BUILT,NODE BUILT
 NODES AT THE END,NODES AT THE END
 NODES DOWN (REPAIR),NODES DOWN (REPAIR)
-NOT SAVED,NOT SAVED
-NOT SAVED. TRY AGAIN,NOT SAVED. TRY AGAIN
 NUDGE,NUDGE
 NUDGE CARDS: every card whose effect is a nudge.,NUDGE CARDS: every card whose effect is a nudge.
 NUDGE: moves a ring one tick either way; resistance can refuse it.,NUDGE: moves a ring one tick either way; resistance can refuse it.
@@ -2049,15 +2047,14 @@ OPERATIONS,OPERATIONS
 OPERATIVE,OPERATIVE
 OPTIONS,OPTIONS
 ORDERS,ORDERS
-OURS,OURS
 OURS NOW,OURS NOW
-OUT NOW,OUT NOW
 OUTCOME,OUTCOME
 OUTER,OUTER
 OUTPUT DOWN,OUTPUT DOWN
 OVERCLOCKED,OVERCLOCKED
 OVERFLOW,OVERFLOW
 OVERTHROW,OVERTHROW
+OVERTHROWN,OVERTHROWN
 OVERVIEW,OVERVIEW
 OVERWRITTEN,OVERWRITTEN
 OVFL,OVFL
@@ -2208,7 +2205,6 @@ Protan (red-weak),Protan (red-weak)
 Purge Threshold,Purge Threshold
 Puts every setting on every tab back to its default.,Puts every setting on every tab back to its default.
 QUIT,QUIT
-QUIT ANYWAY,QUIT ANYWAY
 Quit,Quit
 Quit REBEL_CELL?,Quit REBEL_CELL?
 Quit to Main Menu,Quit to Main Menu
@@ -2252,7 +2248,6 @@ RAM FORECAST,RAM FORECAST
 RAM%s,RAM%s
 RAM: what cards cost to play; it refills each turn.,RAM: what cards cost to play; it refills each turn.
 RANK,RANK
-RANK %d,RANK %d
 RARE,RARE
 "RARE · three pips, holo die-cut","RARE · three pips, holo die-cut"
 RC1-corporation-ice-seed-home-class,RC1-corporation-ice-seed-home-class
@@ -3247,6 +3242,7 @@ THE RAID,THE RAID
 THE TAGS,THE TAGS
 THE TARGET,THE TARGET
 THE WHEEL,THE WHEEL
+THEIR FILE,THEIR FILE
 THIS RUN,THIS RUN
 THIS TURN,THIS TURN
 THREAT INTEL // SCAN,THREAT INTEL // SCAN
@@ -3587,7 +3583,6 @@ The corp leans to route %s,The corp leans to route %s
 The corporation's core. The breach needs %d Exploits.,The corporation's core. The breach needs %d Exploits.
 The crew still standing.,The crew still standing.
 The deck deals %d cards. A gold edge marks the card a Heat level adds.,The deck deals %d cards. A gold edge marks the card a Heat level adds.
-The disk refused the save. What you did since the last one is lost if you leave now.,The disk refused the save. What you did since the last one is lost if you leave now.
 "The dots: ●○○ half power (a needle near a slice's edge), ●●○ good aim, ●●● perfect aim (dead center).","The dots: ●○○ half power (a needle near a slice's edge), ●●○ good aim, ●●● perfect aim (dead center)."
 "The empty slice. Landing on it is the only miss, since there is no miss tier. Fault Tolerance, Cold Exit and CORRUPTED react to it.","The empty slice. Landing on it is the only miss, since there is no miss tier. Fault Tolerance, Cold Exit and CORRUPTED react to it."
 The ghost is not available.,The ghost is not available.
@@ -3687,7 +3682,6 @@ UPGRADE %s: one level up from level %d (%d Schematics).,UPGRADE %s: one level up
 UPGRADE A SLICE // INSTALL %s,UPGRADE A SLICE // INSTALL %s
 UPGRADES // PICK 1 OF %d,UPGRADES // PICK 1 OF %d
 UPGRADES: %s,UPGRADES: %s
-US,US
 "Undo back to the last random event (free, unlimited this turn).","Undo back to the last random event (free, unlimited this turn)."
 Unlocks: %s,Unlocks: %s
 V-sync,V-sync
@@ -3817,7 +3811,6 @@ done,done
 double,double
 down,down
 elite,elite
-elites,elites
 empty,empty
 erase slot %s [A],erase slot %s [A]
 events can heal; the run's end heals fully,events can heal; the run's end heals fully
@@ -3829,7 +3822,6 @@ exploits,exploits
 falls,falls
 falls: no sentry,falls: no sentry
 fewer,fewer
-fights,fights
 "filed by: %s, AUDIT %d","filed by: %s, AUDIT %d"
 firmware,firmware
 first in path,first in path
@@ -3859,6 +3851,7 @@ in a run,in a run
 inner ring,inner ring
 install,install
 it costs you %s,it costs you %s
+jack --to %s_HQ,jack --to %s_HQ
 jack in from the HQ: each run you finish logs a line here,jack in from the HQ: each run you finish logs a line here
 keep,keep
 keep fighting [B],keep fighting [B]
@@ -3934,7 +3927,6 @@ routing via border link ... ok,routing via border link ... ok
 run,run
 run %d,run %d
 run: %s,run: %s
-runs,runs
 saved to profile,saved to profile
 schematics,schematics
 select,select

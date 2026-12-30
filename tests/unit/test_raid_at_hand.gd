@@ -13,7 +13,7 @@ func test_the_order_of_the_beats_and_the_end() -> void:
 			for run: bool in [false, true]:
 				var plan := RaidAtHandPlan.new(LOOK, first, n, run)
 				var seen := {}
-				for i in 260:
+				for i in 290:
 					var t := i / 60.0
 					var s := plan.at(t)
 					for key: String in ["won", "heat", "dark", "room"]:
@@ -32,7 +32,7 @@ func test_the_order_of_the_beats_and_the_end() -> void:
 				assert_eq([end["won"], end["heat"], end["dark"], end["room"], end["knock"], end["order"], end["verb"], end["stamp"]], [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, true])
 				assert_eq(end["lines"].count(1.0) + end["aims"].count(1.0), 2 * n)
 	assert_almost_eq(RaidAtHandPlan.new(LOOK, true).seconds(), 3.0, 0.001)
-	assert_almost_eq(RaidAtHandPlan.new(LOOK, true, 1, true).seconds(), 3.6, 0.001)
+	assert_almost_eq(RaidAtHandPlan.new(LOOK, true, 1, true).seconds(), 4.1, 0.001)
 	assert_almost_eq(RaidAtHandPlan.new(LOOK, false, 1, true).seconds(), 2.2, 0.001)
 
 
