@@ -19,8 +19,8 @@ vec4 cv_own(vec2 p) {
 	return id == 0 ? vec4(0.0, 0.0, 1.0, 0.0) : ground_state[min(id, 31)];
 }
 
-vec4 cv_state(vec2 p) {
-	vec4 s = cv_own(p);
+// Ground in state `s` at `p`, once the light that spreads has come so far.
+vec4 cv_front(vec4 s, vec2 p) {
 	if (end_front.z <= 0.0 && end_front.w <= 0.0) return s;
 	if (s.z > 0.5) return s; // the sea is nobody's
 	float torn = 1.0 + 0.16 * (rb_noise(p * 0.05) - 0.5) + 0.1 * (rb_noise(p * 0.21) - 0.5);
@@ -29,6 +29,8 @@ vec4 cv_state(vec2 p) {
 	if (d < end_front.z) return vec4(end_keep * s.x, 0.0, 1.0 - end_keep * s.x, 0.0);
 	return s;
 }
+
+vec4 cv_state(vec2 p) { return cv_front(cv_own(p), p); }
 
 // The light on a place that can be taken: three hard rings with a torn edge, 0 to 1.
 float cv_spot(vec2 p) {

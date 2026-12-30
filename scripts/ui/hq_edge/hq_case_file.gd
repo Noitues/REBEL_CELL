@@ -1,0 +1,160 @@
+class_name HqCaseFile
+extends HqEdge
+## H6, the case file over the city seen from afar. Lost: their folder comes down on our dark city, is opened and stamped (`AuditDossier`,
+## today's file). Stopped: the same, from below, for we lay it there ourselves. Won: nobody files anything any more, their tower
+## empties its papers over our lights, the report about us lands loose and torn, and we close the case. The same facts in all three.
+
+signal main_menu_pressed
+signal new_campaign_pressed
+
+enum End { WON, LOST, STOPPED }
+
+const CLOSED := "CASE CLOSED" # TR
+const DROP := 760.0
+
+var end := End.LOST
+var file: AuditDossier
+var snow: PaperSnow
+## What still lies over the city from the edge before (H3's word and row): it goes down in the first beat.
+var leaving: Control
+var _report: LooseSheet
+var _beside: Array[LooseSheet] = []
+var _closed: VinylSticker
+var _buttons: Array[VinylButton] = []
+var _dust: Control
+var _late := 0.0  # seconds since it came to rest: the last papers still fall
+
+
+## Which end it is, what the file says and its prints; before `setup`.
+func with_file(p_end: End, p_facts: DossierFacts, prints: Array[Dictionary]) -> void:
+	end = p_end
+	file = AuditDossier.new(p_facts, prints)
+	file.main_menu_pressed.connect(func() -> void: main_menu_pressed.emit())
+	file.new_campaign_pressed.connect(func() -> void: new_campaign_pressed.emit())
+
+
+func _build() -> void:
+	stage.stand_before_hq(HqPose.far())
+	hq.set_gate(1.0)
+	_buttons = [file.main_menu_button, file.new_campaign_button]
+	if end == End.WON:
+		_loosen()
+	else:
+		_folder()
+
+
+func _loosen() -> void:
+	hq.set_light(-1.0, TheirTowerMesher.TOP * 2.0, true)
+	stage.set_front(LOOK.all_out, LOOK.city_far * 2.0)
+	snow = PaperSnow.new()
+	add_child(snow)
+	snow.setup(hq, stage.camera, stage.look.metre, LOOK)
+	(file.report.find_child("Signature", true, false) as Label).text = ""
+	_beside = [LooseSheet.new(file.annex, LOOK.crew_at, LOOK.crew_wide, 1.5, false), LooseSheet.new(file.personnel, LOOK.crew_at, LOOK.crew_wide, -2.0, false)]
+	for s in _beside:
+		add_child(s)
+		s.resized.connect(_stack)
+	if file.story_view != null:
+		_open_story.call_deferred()
+	_report = LooseSheet.new(file.report, LOOK.report_at, LOOK.report_wide, LOOK.report_turn, true)
+	add_child(_report)
+	file.case_stamp.get_parent().remove_child(file.case_stamp)
+	_report.add_child(file.case_stamp)
+	file.case_stamp.position = Vector2(LOOK.report_wide - file.case_stamp.size.x - 14.0, 84.0)
+	_closed = _word(tr(CLOSED), VinylSticker.Fill.YELLOW, LOOK.word_px * 1.15, LOOK.case_closed_at, -6.0)
+	var right := LOOK.buttons_at
+	for b: VinylButton in [_buttons[1], _buttons[0]]:
+		b.get_parent().remove_child(b)
+		add_child(b)
+		b.refit()
+		b.position = right - b.size
+		right.y -= b.size.y + 12.0
+	_knocks = [Vector2(LOOK.sheet_lands.y, LOOK.knock_px * 0.6), Vector2(LOOK.sticker_slap.y, LOOK.knock_px * 0.8)]
+
+
+## The crew's sheet from its place down, the story's under it.
+func _stack() -> void:
+	var crew := _beside[1]
+	var story := _beside[0]
+	crew.middle = LOOK.crew_at + Vector2(0, crew.size.y * 0.5)
+	story.middle = Vector2(LOOK.crew_at.x + 8.0, LOOK.crew_at.y + crew.size.y + story.size.y * 0.5 + LOOK.story_under)
+	_show(_t)
+
+
+## A loose sheet is as long as its story, as long as that fits.
+func _open_story() -> void:
+	var whole := (file.story_view.get_child(0) as Control).get_combined_minimum_size().y
+	file.story_hint.set_view_min(minf(whole, LOOK.story_high))
+	file.story_hint.refresh()
+
+
+func _folder() -> void:
+	hq.set_light(TheirTowerMesher.TOP * 2.0, -1.0)
+	stage.set_front(LOOK.all_out, 0.0, false)
+	_dust = Control.new()
+	_dust.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dust.draw.connect(_draw_dust)
+	add_child(_dust)
+	file.over_city = true
+	file.held = true
+	add_child(file)
+	file.size.x = LOOK.folder_wide
+	file.page_top = LOOK.folder_at.y
+	_knocks = [Vector2(LOOK.folder_drops.y, LOOK.knock_px * 1.2), Vector2(LOOK.stamp_seen(), LOOK.knock_px * 0.6)]
+
+
+func length() -> float:
+	return LOOK.won_buttons.y if end == End.WON else LOOK.lost_buttons.y
+
+
+func _show(t: float) -> void:
+	if leaving != null and is_instance_valid(leaving):
+		var gone := part(t, LOOK.words_go)
+		leaving.position.y = 420.0 * gone * gone
+		leaving.visible = gone < 1.0
+	if end == End.WON:
+		snow.seek(t + _late)
+		_report.land(part(t, LOOK.sheet_lands), 1.0, Vector2(-180, -520))
+		stage.modulate = Palette.NO_TINT.darkened(LOOK.under_sheets * part(t, LOOK.sheet_lands))
+		_slap(_closed, part(t, LOOK.sticker_slap))
+		for i in _beside.size():
+			_beside[i].land(part(t, LOOK.rest_lands - Vector2.ONE * 0.08 * i), 0.0, Vector2(-160, 60))
+	else:
+		var k := part(t, LOOK.folder_drops)
+		var fall := k * k if end == End.LOST else 1.0 - pow(1.0 - k, 3.0)
+		file.visible = k > 0.0
+		file.position = LOOK.folder_at + Vector2(0.0, (-DROP if end == End.LOST else DROP) * (1.0 - fall))
+		file.seek(part(t, LOOK.folder_plays))
+		if file.story_hint != null:
+			file.story_hint.modulate.a = 1.0 if t >= LOOK.stamp_seen() else 0.0
+		_dust.queue_redraw()
+	var v := part(t, LOOK.won_buttons if end == End.WON else LOOK.lost_buttons)
+	for b in _buttons:
+		b.modulate.a = v
+		b.disabled = v < 1.0
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	if snow != null and not motion_running() and _t >= length() and Motion.animating() and _late < snow.length() and not MotionSkip.pause_open(self):
+		_late += minf(delta, STEP_MOST)
+		snow.seek(_t + _late)
+
+
+## A flat line of dust that runs out from under the folder as it lands.
+func _draw_dust() -> void:
+	var k := part(_t, Vector2(LOOK.folder_drops.y, LOOK.folder_drops.y + LOOK.dust_seconds))
+	if k <= 0.0 or k >= 1.0:
+		return
+	var r := Rect2(file.position + Vector2(12, 0), Vector2(file.size.x - 24.0, file.folder.size.y))
+	for i in 22:
+		var side := -1.0 if i % 2 else 1.0
+		var out := (24.0 + 13.0 * (i * 7 % 11)) * (1.0 - pow(1.0 - k, 3.0))
+		var at := Vector2(r.position.x if side < 0.0 else r.end.x, r.end.y - 6.0 - (i * 5 % 13) * 3.0) + Vector2(side * out, 0)
+		var high := (3.0 + i % 5 * 2.0) * (1.0 - k)
+		_dust.draw_rect(Rect2(at - Vector2(high * 2.0, high * 0.5), Vector2(high * 4.0, high)), Color(Palette.PAPER.darkened(0.45), 0.8))
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(file) and file.get_parent() == null:
+		file.free()

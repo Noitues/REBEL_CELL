@@ -17,8 +17,8 @@ const LANE_EACH := 165.0
 ## Half the yard round the tower, and how high the road lies.
 const YARD := 214.0
 const ROAD_UP := 0.8
-const TUBES: Array[Color] = [Color(1.0, 0.08, 0.42), Color(0.05, 0.7, 1.0), Color(1.0, 0.45, 0.05), Color(0.1, 0.9, 0.5), Color(0.75, 1.0, 0.05)]
-const COLD := Color(0.7, 0.88, 1.0)
+const TUBES: Array[Color] = [Palette.HQ_TUBE_PINK, Palette.HQ_TUBE_CYAN, Palette.HQ_TUBE_ORANGE, Palette.HQ_TUBE_GREEN, Palette.HQ_TUBE_LIME]
+const COLD := Palette.HQ_COLD
 
 
 func _init(p_metre: float) -> void:
@@ -135,7 +135,7 @@ func _roof(mid: Vector2, w: float, up: float, n: int) -> void:
 			for q: Vector2 in [Vector2(-3, -3), Vector2(3, -3), Vector2(3, 3), Vector2(-3, 3)]:
 				beam(Vector3(mid.x + q.x, up, mid.y + q.y), Vector3(mid.x + q.x, up + 5, mid.y + q.y), 0.6)
 			box(mid, Vector2(4.2, 4.2), up + 5, up + 11)
-			box(mid, Vector2(2.9, 2.9), up + 11, up + 13, Part.METAL, Part.METAL, Color.WHITE, 0.78)
+			box(mid, Vector2(2.9, 2.9), up + 11, up + 13, Part.METAL, Part.METAL, Palette.NO_TINT, 0.78)
 		1:
 			box(mid + Vector2(0, w * 0.3), Vector2(6, 4), up, up + 5.5, Part.WALL, Part.ROOF)
 			beam(Vector3(mid.x, up + 5, mid.y), Vector3(mid.x, up + 19, mid.y), 0.5)
@@ -192,7 +192,7 @@ func _about() -> void:
 				_block(Vector2(side * (47.5 - k * 0.7), z + k * 6.4), 0.08 * k)
 		else:
 			box(Vector2(side * 57.0, z), Vector2(1.5, 3.0), 1.2, 3.8, Part.VENT)
-			box(Vector2(side * 56.4, z + 4.6), Vector2(0.9, 1.0), 1.2, 2.7, Part.METAL, Part.METAL, Color.WHITE, 0.4)
+			box(Vector2(side * 56.4, z + 4.6), Vector2(0.9, 1.0), 1.2, 2.7, Part.METAL, Part.METAL, Palette.NO_TINT, 0.4)
 
 
 	_before()
@@ -206,7 +206,7 @@ func _before() -> void:
 	for k in 4:
 		_block(Vector2(26.5 + k * 1.6, 962.0 - k * 6.6), 0.2 - k * 0.12)
 	for k in 5:
-		box(Vector2(-17.0 - 2.1 * k, 948.0 + 3.0 * luck(k + 5)), Vector2(0.8, 0.7), 0.6, 1.5 + 1.4 * luck(k + 9), Part.METAL, Part.METAL, Color.WHITE, luck(k + 3))
+		box(Vector2(-17.0 - 2.1 * k, 948.0 + 3.0 * luck(k + 5)), Vector2(0.8, 0.7), 0.6, 1.5 + 1.4 * luck(k + 9), Part.METAL, Part.METAL, Palette.NO_TINT, luck(k + 3))
 	for k in 4:  # posts with a chain
 		var a := Vector3(8.0 + k * 4.0, 0.6, 944.0 - k * 1.5)
 		beam(a, a + Vector3(0, 2.0, 0), 0.5)
@@ -220,14 +220,14 @@ func _car(at: Vector2, turn: float, n: int) -> void:
 	box(at, Vector2(1.7, 4.0), 0.9, 1.1 + high, Part.METAL, Part.METAL, tone, turn)
 	box(at + Vector2(0, -0.4).rotated(turn), Vector2(1.4, 2.0), 1.1 + high, 2.4 + high, Part.VENT, Part.METAL, tone, turn)
 	for q: float in [-1.0, 1.0]:
-		box(at + Vector2(q * 1.1, 4.0).rotated(turn), Vector2(0.4, 0.15), 1.5, 2.0, Part.LAMP, Part.LAMP, Color(1.0, 0.1, 0.06), turn)
+		box(at + Vector2(q * 1.1, 4.0).rotated(turn), Vector2(0.4, 0.15), 1.5, 2.0, Part.LAMP, Part.LAMP, Palette.HQ_TAIL_LAMP, turn)
 		for w: float in [-2.5, 2.5]:
-			box(at + Vector2(q * 1.55, w).rotated(turn), Vector2(0.3, 0.8), 0.2, 1.7, Part.METAL, Part.METAL, Color.BLACK, turn)
+			box(at + Vector2(q * 1.55, w).rotated(turn), Vector2(0.3, 0.8), 0.2, 1.7, Part.METAL, Part.METAL, Palette.TIDE_BLACK, turn)
 
 
 func _block(at: Vector2, turn: float) -> void:
-	box(at, Vector2(1.1, 3.0), 0.2, 0.9, Part.METAL, Part.METAL, Color.WHITE, turn)
-	box(at, Vector2(0.5, 2.9), 0.9, 2.6, Part.METAL, Part.METAL, Color.WHITE, turn)
+	box(at, Vector2(1.1, 3.0), 0.2, 0.9, Part.METAL, Part.METAL, Palette.NO_TINT, turn)
+	box(at, Vector2(0.5, 2.9), 0.9, 2.6, Part.METAL, Part.METAL, Palette.NO_TINT, turn)
 
 
 ## Their post before the gate: two huts, raised bars, blocks in a zigzag, a wall on both sides.
@@ -238,8 +238,8 @@ func _post() -> void:
 	for side: float in [-1.0, 1.0]:
 		box(Vector2(side * 27, 330), Vector2(4.5, 6), 0.8, 8.5, Part.SHOP, Part.ROOF)
 		box(Vector2(side * 27, 330), Vector2(5.6, 7.2), 8.5, 9.6)
-		box(Vector2(side * 27, 337.4), Vector2(4.0, 0.3), 9.6, 11.4, Part.SIGN, Part.METAL, Color(0.3, 1.0, 0.06))
-		beam(Vector3(side * 21, 3, 338), Vector3(side * 5, 17, 338), 0.9, Part.LAMP, Color(1.0, 0.05, 0.05))
+		box(Vector2(side * 27, 337.4), Vector2(4.0, 0.3), 9.6, 11.4, Part.SIGN, Part.METAL, Palette.HQ_GATE_SIGN)
+		beam(Vector3(side * 21, 3, 338), Vector3(side * 5, 17, 338), 0.9, Part.LAMP, Palette.HQ_WARN)
 		beam(Vector3(side * 21, 0, 338), Vector3(side * 21, 4, 338), 2.0)
 		beam(Vector3(side * 34, 0, 334), Vector3(side * 34, 26, 334), 1.0)
 		box(Vector2(side * 34, 334.8), Vector2(2.6, 0.8), 24, 26.5, Part.LAMP, Part.METAL, COLD)

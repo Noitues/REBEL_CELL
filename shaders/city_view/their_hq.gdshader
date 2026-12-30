@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
 // The walls of their tower and of the avenue to it (vertex data: their_hq_build.gd): three hard tones on crooked facets, ink at every edge,
 // dirt that runs down from the ledges, windows in clusters, tubes; and the light that boards, masts and lamps throw on what is near them.
+#include "res://shaders/lib/rc_common.gdshaderinc"
 #include "their_hq.gdshaderinc"
 varying vec3 at; // metres, the tower's frame
 varying vec3 way;

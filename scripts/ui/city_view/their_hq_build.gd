@@ -48,7 +48,7 @@ func mesh() -> ArrayMesh:
 
 
 ## A face from corner `at` along `along` and up `up` (both with their lengths).
-func face(at: Vector3, along: Vector3, up: Vector3, part: Part, tint := Color.WHITE) -> void:
+func face(at: Vector3, along: Vector3, up: Vector3, part: Part, tint := Palette.NO_TINT) -> void:
 	var size := Vector2(along.length(), up.length())
 	var normal := along.cross(up).normalized()
 	for q: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]:
@@ -56,7 +56,7 @@ func face(at: Vector3, along: Vector3, up: Vector3, part: Part, tint := Color.WH
 
 
 ## A triangle; its UV are metres from `a`.
-func facet(a: Vector3, b: Vector3, c: Vector3, part: Part, tint := Color.WHITE) -> void:
+func facet(a: Vector3, b: Vector3, c: Vector3, part: Part, tint := Palette.NO_TINT) -> void:
 	var normal := (b - a).cross(c - a).normalized()
 	var x := (b - a).normalized()
 	var y := normal.cross(x)
@@ -66,7 +66,7 @@ func facet(a: Vector3, b: Vector3, c: Vector3, part: Part, tint := Color.WHITE) 
 
 
 ## A box about (x, z), `half` wide each way, from `low` to `up`; `sides` and `top` are the parts of its faces. `turn`: round its middle.
-func box(at: Vector2, half: Vector2, low: float, up: float, sides := Part.METAL, top := Part.METAL, tint := Color.WHITE, turn := 0.0) -> void:
+func box(at: Vector2, half: Vector2, low: float, up: float, sides := Part.METAL, top := Part.METAL, tint := Palette.NO_TINT, turn := 0.0) -> void:
 	var r := Vector2(half.x, 0).rotated(turn)
 	var f := Vector2(0, half.y).rotated(turn)
 	var x := Vector3(r.x, 0, r.y)
@@ -82,7 +82,7 @@ func box(at: Vector2, half: Vector2, low: float, up: float, sides := Part.METAL,
 
 
 ## A beam of four sides from `a` to `b`, `thick` metres.
-func beam(a: Vector3, b: Vector3, thick: float, part := Part.METAL, tint := Color.WHITE) -> void:
+func beam(a: Vector3, b: Vector3, thick: float, part := Part.METAL, tint := Palette.NO_TINT) -> void:
 	var way := (b - a).normalized()
 	var side := way.cross(Vector3.UP if absf(way.y) < 0.9 else Vector3.RIGHT).normalized() * thick * 0.5
 	var over := side.cross(way).normalized() * thick * 0.5

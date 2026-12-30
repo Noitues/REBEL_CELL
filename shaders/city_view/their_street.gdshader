@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
 // The road to their gate: wet asphalt in worn facets, lines, lids and puddles, and in it, broken by the wet, what burns at its end and
 // along its sides (looked up where the mirrored ray meets the tower's front or a row of houses).
+#include "res://shaders/lib/rc_common.gdshaderinc"
 #include "their_hq.gdshaderinc"
 varying vec3 at;
 varying flat vec3 eye;

@@ -75,9 +75,17 @@ static func spot(along: float, side: float = 0.0) -> Vector2:
 
 ## Which of the boss's five powers still burn.
 func set_powers(burning: Array) -> void:
+	var levels: Array[float] = []
+	for on: bool in burning:
+		levels.append(1.0 if on else 0.0)
+	set_levels(levels)
+
+
+## How bright each power burns, from the lowest board up: 0 out, 1 as ever, more: it flares.
+func set_levels(levels: Array[float]) -> void:
 	var list := PackedFloat32Array()
 	for i in TheirTowerMesher.STOREYS:
-		list.append(1.0 if i < burning.size() and burning[i] else 0.0)
+		list.append(levels[i] if i < levels.size() else 0.0)
 	_all(&"powers", list)
 
 

@@ -10581,3 +10581,11 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - New resource `CityViewLookData` (`content/config/city_view_look.tres`): look, places and times of `scripts/ui/city_view/`; checked in `tools/schema_smoke_checks.gd`. No existing schema changed.
 - The view is given a `CityViewModel` and works out no rule. It is not joined to the campaign yet: it runs on `tools/city_view_lab/city_lab_campaign.gd`, which carries the browser build's numbers (Heat 7 / 8 / 10 by tier, 12 for
   a lost place, PULL OUT 16 / 24 / 32, REPAIR 15 for 6, RECRUIT 40 for 25). In the game they come from the rules. See `docs/storyboards/transitions/city_built.md`.
+
+## 2026-12-30 - The three sequences round their HQ (storyboards H1, H3, H6)
+- `scripts/ui/hq_edge/`: `HqApproach` (to their HQ, long the first time, short after that), `HqWon` (the tower goes out, ours climbs, the whole city, the crew, OVERTHROWN) and `HqCaseFile` (won: their papers snow and the
+  report lands torn; lost and stopped: today's `AuditDossier` over the dark city). Each is a function of one clock (`HqEdge.seek`), so a press, reduce effects and headless end on the same picture.
+- New resource `HqEdgeLookData` (`content/config/hq_edge_look.tres`), checked in `tools/schema_smoke_checks.gd`. No existing schema changed.
+- Not joined to the campaign yet: the view reads a `HqFacts`. What the save must hold for it: per power out or not, by which site, won by whom, whether its strike was shown; everybody ever in the crew in the order they came, alive
+  or not; who fell at their HQ; who beat the boss.
+- `AuditDossier`: `seek`, `over_city`, `page_top` for this use; the screen of today is unchanged.

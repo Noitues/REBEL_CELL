@@ -62,15 +62,15 @@ func _foot() -> void:
 			beam(at, at + Vector3(0, 30, 0), 2.0)
 			beam(at + Vector3(-5, 30, 0), at + Vector3(5, 30, 0), 2.6)
 			for l in 3:
-				box(Vector2(at.x - 4 + l * 4, at.z - 1.5), Vector2(1.5, 1.2), 30, 33, Part.LAMP, Part.LAMP, Color(0.8, 0.93, 1.0))
+				box(Vector2(at.x - 4 + l * 4, at.z - 1.5), Vector2(1.5, 1.2), 30, 33, Part.LAMP, Part.LAMP, Palette.HQ_FLOOD)
 	# the gate: a portal of three steps with a lintel, and the door deep in it
 	for side: float in [-1.0, 1.0]:
 		box(Vector2(side * 27, FOOT + 8), Vector2(6, 9), 0, 54, Part.WALL)
 		box(Vector2(side * 35, FOOT + 5), Vector2(3, 6), 0, 46)
-		box(Vector2(side * 21.6, FOOT + 14), Vector2(0.9, 3.2), 0, GATE.y, Part.LAMP, Part.LAMP, Color(1.0, 0.05, 0.05))
+		box(Vector2(side * 21.6, FOOT + 14), Vector2(0.9, 3.2), 0, GATE.y, Part.LAMP, Part.LAMP, Palette.HQ_WARN)
 	box(Vector2(0, FOOT + 9), Vector2(36, 11), 54, 62, Part.WALL)
 	box(Vector2(0, FOOT + 12), Vector2(26, 11), 47, 54)
-	box(Vector2(0, FOOT + 18), Vector2(22, 1.2), 47.6, 49.4, Part.LAMP, Part.LAMP, Color(1.0, 0.05, 0.05))
+	box(Vector2(0, FOOT + 18), Vector2(22, 1.2), 47.6, 49.4, Part.LAMP, Part.LAMP, Palette.HQ_WARN)
 	face(Vector3(-GATE.x, 0, FOOT + 1), Vector3(GATE.x * 2, 0, 0), Vector3(0, GATE.y, 0), Part.GATE)
 	for k in 3:
 		box(Vector2(0, FOOT + 22 + k * 5), Vector2(34 + k * 5, 6), 0, 3.0 - k)
@@ -132,7 +132,7 @@ func _storey(i: int) -> void:
 		for side: float in [-1.0, 1.0]:
 			cable(Vector3(side * w * 0.8, top - 6, w + 6), Vector3(side * w * 0.55, low + STEP + 14, w - 4), 9, 1.3)
 	for side: float in [-1.0, 1.0]:  # red lamps on the slab's corners
-		box(Vector2(side * (w + 7), w + 7), Vector2(1.6, 1.6), top + 19, top + 23, Part.LAMP, Part.LAMP, Color(1.0, 0.05, 0.05))
+		box(Vector2(side * (w + 7), w + 7), Vector2(1.6, 1.6), top + 19, top + 23, Part.LAMP, Part.LAMP, Palette.HQ_WARN)
 
 
 ## The board of power `i`: a box on struts before the wall, a walkway under it, lamps over it, cables down.
@@ -192,7 +192,7 @@ func _crown() -> void:
 		beam(Vector3(s, y, s), Vector3(-s, y + 17, s * 0.86), 1.0)
 	for k in 3:
 		beam(Vector3(-11 + k * 3, a + 60 + k * 26, 0), Vector3(11 - k * 3, a + 60 + k * 26, 0), 1.6)
-		box(Vector2(0, 0), Vector2(2.4, 2.4), a + 62 + k * 32, a + 67 + k * 32, Part.LAMP, Part.LAMP, Color(1.0, 0.05, 0.05))
+		box(Vector2(0, 0), Vector2(2.4, 2.4), a + 62 + k * 32, a + 67 + k * 32, Part.LAMP, Part.LAMP, Palette.HQ_WARN)
 	for side: float in [-1.0, 1.0]:
 		cable(Vector3(0, a + 104, 0), Vector3(side * w, low + 34, w), 5, 1.0)
 
