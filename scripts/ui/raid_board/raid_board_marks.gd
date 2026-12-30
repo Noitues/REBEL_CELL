@@ -175,6 +175,8 @@ var _call: PencilSet
 ## The pencil line of their way in; the beads that count how long they are held.
 var route: RaidBoardRoute
 var beads: RaidBoardBeads
+## In the next frame that is shown the red line changes so many seconds later (a part's `waits`).
+var line_waits := 0.0
 ## The moment something strikes.
 var hits: RaidBoardHits
 ## How long (seconds) the name of the next frame's combo is up.
@@ -296,7 +298,8 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 	if _was.is_empty():  # all of it at once
 		_word_wait = minf(_word_wait, -look.loop_after)
 	_name_combo(jump)
-	route.turn_to(f["routes"], jump or Settings.reduce_motion)
+	route.turn_to(f["routes"], jump or Settings.reduce_motion, line_waits)
+	line_waits = 0.0
 	_ending = f["phase"] == "done" or model.lost(f) != _lost
 	if jump or f["phase"] != "done":
 		_over_now = false
@@ -1103,6 +1106,14 @@ func _told(u: Dictionary) -> Dictionary:
 	return out
 
 
+## How the parts want the sticker of trap `t` shown on the map.
+func _told_trap(t: Dictionary) -> Dictionary:
+	var out := {}
+	for p in parts:
+		out.merge(p.sticker(t))
+	return out
+
+
 func _draw_under() -> void:
 	if _now.is_empty():
 		return
@@ -1224,7 +1235,7 @@ func _bar(e: int, color: Color, apart: float) -> void:
 
 ## Where what is in hand may go: corners for a trap, streets for a roadblock, sites for a person.
 func _free_places() -> void:
-	if missing.has(PLACES):
+	if missing.has(PLACES) or _taken(RaidBoardPart.SLOTS):
 		return
 	match hands.held:
 		RaidBoardHands.POST:
@@ -1320,7 +1331,10 @@ func _draw_over() -> void:
 	_sites()
 	var rigs := not _taken(RaidBoardPart.RIGS)
 	for t: Dictionary in _now["traps"] if stage.near() < 0.5 else []:  # down there they lie on the road
-		var at := _at(int(t["corner"]))
+		var told := _told_trap(t)
+		if told.get("hide", false):
+			continue
+		var at: Vector2 = _at(int(t["corner"])) + told.get("by", Vector2.ZERO)
 		_over.draw_set_transform(at * Vector2(0.0, 1.0 - _tipped()), 0.0, Vector2(1.0, _tipped()))
 		if _eventful > 0.5 and at.y < look.trap_px * s + TOP_BAR * s:
 			continue  # half under the fuse it says nothing
@@ -1333,10 +1347,14 @@ func _draw_over() -> void:
 			_wire(at, look.trap_px * s)
 		if t["twin"] and rigs:
 			RaidBoardGlyphs.trap_sticker(_over, t["kind"], at + TWIN_AT * look.trap_px * s, look.trap_px * s * big, look.trap_color(t["kind"]).darkened(0.25) if int(t["cool"]) == 0 else Palette.DISABLED)
+		if told.has("curl"):
+			RaidBoardGlyphs.trap_sticker(_over, t["kind"], at, look.trap_px * s * big, look.trap_color(t["kind"]) if int(t["cool"]) == 0 else Palette.DISABLED, 1.0 - down, told["curl"], 0.35 if lifted else 1.0)
+			continue
 		beads.trap(_over, t, at, look.trap_px * s * big, look.trap_color(t["kind"]) if int(t["cool"]) == 0 else Palette.DISABLED, 1.0 - down, 0.35 if lifted else 1.0)
 	_over.draw_set_transform(Vector2.ZERO)
 	_draw_edges()
-	_set_again()
+	if not _taken(RaidBoardPart.AGAIN):
+		_set_again()
 	beads.under_models(_over)
 	for q in _peels:
 		var gone: float = q["t"] / look.peel_seconds
@@ -1346,7 +1364,7 @@ func _draw_over() -> void:
 		RaidBoardGlyphs.trap_sticker(_over, q["kind"], _at(q["corner"]) + off, look.trap_px * s * (1.0 + 0.15 * sin(gone * PI)) * (1.0 - 0.45 * gone), look.trap_color(q["kind"]), gone, clampf(gone * 0.8, 0.0, 0.62), 1.0 - smoothstep(0.7, 1.0, gone))
 	_parts_draw(&"over", _over)
 	_plays()
-	if carried == Vector2.INF:
+	if carried == Vector2.INF or _taken(RaidBoardPart.HAND):
 		return
 	match hands.held:
 		"":
@@ -1439,6 +1457,7 @@ func _sites() -> void:
 		targets[model.corners[int(g["corner"])]] = _lost.has(i)
 		which[model.corners[int(g["corner"])]] = i
 	var sites: Array = model.data["sites"]
+	var own_posts := not _taken(RaidBoardPart.POSTS)
 	for i in sites.size():
 		var q: Dictionary = sites[i]
 		var beat := 1.0 + beat_of(i)
@@ -1459,8 +1478,9 @@ func _sites() -> void:
 			continue
 		var lost: bool = targets.get(city_at, false)
 		if who != "" and not (aimed and (lost or _over_now)):
-			_beacon(at - Vector2(0, r * 0.6), who, beat)
-		elif crewing:
+			if own_posts:
+				_beacon(at - Vector2(0, r * 0.6), who, beat)
+		elif crewing and own_posts:
 			_empty_post(at, r)
 		_over.draw_circle(at + Vector2(0, 4) * k(), r, Palette.VINYL_EXTRUDE, true, -1.0, true)
 		_over.draw_circle(at, r, Palette.STICKER_DIE_CUT, true, -1.0, true)
@@ -1921,6 +1941,8 @@ func _unit(u: Dictionary, at: Vector2, count: int, big: float = 1.0) -> void:
 	if r < 1.0:  # nothing to see yet
 		return
 	var told := _told(u)
+	if told.get("before", false):
+		u = _was.get(id, u)
 	at += told.get("by", Vector2.ZERO)
 	for i in 3:  # each symbol is a lamp: it glows on the map too
 		_icons.draw_circle(at, r * (2.3 - i * 0.4), Color(_tint(u), 0.07 + 0.03 * i), true, -1.0, true)

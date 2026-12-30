@@ -25,6 +25,12 @@ const WALLS := &"walls"
 const GATES := &"gates"
 const BRIDGES := &"bridges"
 const RIGS := &"rigs"
+## And of the hand: the small rings where what is in hand may go; what hangs at the pointer, with the sign beside a red slash; who stands at a site and
+## the posts nobody has taken; the print and the spanner of a trap that can be set again. The part draws them in `draws`, posts on &"pieces".
+const SLOTS := &"slots"
+const HAND := &"hand"
+const POSTS := &"posts"
+const AGAIN := &"again"
 
 var view: RaidBoardView
 
@@ -79,8 +85,25 @@ func stands(_units: Dictionary, _delta: float) -> void:
 
 
 ## How the map shows unit `u` just now, where that is not as the marks have it: {at: its place (city metres), by: so far off it (px), tick: the way its
-## white tick points}. Empty: as it is.
+## white tick points, before: true while it still is as in the frame before}. Empty: as it is.
 func symbol(_u: Dictionary) -> Dictionary:
+	return {}
+
+
+## How the map shows the sticker of trap `t` just now: {by: so far off its corner (px), curl: how far its corner stands up (0 to 1), hide: true}.
+## Empty: as it is.
+func sticker(_t: Dictionary) -> Dictionary:
+	return {}
+
+
+## A click with something in hand did nothing: `target` (RaidBoardHands.aim) does not take it.
+func refused(_target: Dictionary) -> void:
+	pass
+
+
+## What waits when frame `now` follows on `before` on the map, in seconds: {line: the red line, for what changes it; all: the whole frame, and `shown`
+## with it, for what brings it about}. `shows` comes at once.
+func waits(_before: Dictionary, _now: Dictionary) -> Dictionary:
 	return {}
 
 
