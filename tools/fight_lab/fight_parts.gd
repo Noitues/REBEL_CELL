@@ -10,9 +10,9 @@ const BRIDGES := {
 	"0": [Rect2(0.43, 0.0, 0.14, 0.2), Rect2(0.43, 0.8, 0.14, 0.2)], "2": [Rect2(0.43, 0.0, 0.14, 0.2)], "3": [Rect2(0.43, 0.0, 0.14, 0.2), Rect2(0.43, 0.8, 0.14, 0.2)],
 	"4": [Rect2(0.56, 0.62, 0.12, 0.2)], "5": [Rect2(0.43, 0.8, 0.14, 0.2)], "6": [Rect2(0.43, 0.0, 0.14, 0.2), Rect2(0.43, 0.8, 0.14, 0.2)],
 	"8": [Rect2(0.43, 0.0, 0.14, 0.24), Rect2(0.43, 0.76, 0.14, 0.24)], "9": [Rect2(0.43, 0.0, 0.14, 0.2), Rect2(0.43, 0.8, 0.14, 0.2)],
-	"S": [Rect2(0.43, 0.0, 0.13, 0.22), Rect2(0.43, 0.78, 0.13, 0.22)], "E": [Rect2(0.43, 0.0, 0.07, 1.0)], "N": [Rect2(0.345, 0.0, 0.05, 0.4), Rect2(0.6, 0.6, 0.05, 0.4)],
+	"S": [Rect2(0.43, 0.0, 0.13, 0.22), Rect2(0.43, 0.78, 0.13, 0.22)], "E": [Rect2(0.43, 0.0, 0.07, 1.0)],
 	"D": [Rect2(0.43, 0.0, 0.11, 0.22), Rect2(0.43, 0.78, 0.11, 0.22)], "T": [Rect2(0.0, 0.165, 1.0, 0.05)], "O": [Rect2(0.43, 0.0, 0.14, 0.2), Rect2(0.43, 0.8, 0.14, 0.2)],
-	"U": [Rect2(0.43, 0.8, 0.14, 0.2)], "R": [Rect2(0.42, 0.0, 0.1, 0.6)],
+	"A": [Rect2(0.45, 0.0, 0.1, 0.24)], "K": [Rect2(0.42, 0.0, 0.08, 1.0)], "U": [Rect2(0.43, 0.8, 0.14, 0.2)], "R": [Rect2(0.42, 0.0, 0.1, 0.6)],
 }
 
 static var _faces: Dictionary = {}
@@ -217,14 +217,10 @@ static func tag(c: CanvasItem, at: Vector2, card_name: String, tilt: float, us: 
 	c.draw_set_transform(Vector2.ZERO)
 
 
-## Cream tape with a word of ours on it.
-static func tape(c: CanvasItem, at: Vector2, s: String, tilt: float, size: int, alpha: float) -> void:
-	var w := bold().get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x * 0.5 + size * 0.5
-	var h := size * 0.62
+## Our word on a wedge we won, sprayed in orange through the stencil.
+static func taken(c: CanvasItem, at: Vector2, tilt: float, alpha: float) -> void:
 	c.draw_set_transform(at, tilt)
-	torn(c, quad(Rect2(-w + 4, -h + 5, w * 2.0, h * 2.0)), Color(0, 0, 0, 0.45 * alpha), 2.0, 5.0)
-	torn(c, quad(Rect2(-w, -h, w * 2.0, h * 2.0)), Color(FightLook.TAPE, alpha), 2.6, 5.0)
-	stencil(c, Vector2.ZERO, s, size, Color(FightLook.INK, alpha), Color(FightLook.TAPE, alpha), false)
+	stencil(c, Vector2.ZERO, "TAKEN", 66, Color(FightLook.OURS, alpha), Color(FightLook.INK, 0.8 * alpha))
 	c.draw_set_transform(Vector2.ZERO)
 
 

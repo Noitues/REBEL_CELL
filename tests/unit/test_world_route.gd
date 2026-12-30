@@ -64,6 +64,45 @@ func test_shutters_are_down_where_the_run_cannot_go() -> void:
 		assert_lt(up.call(id), 0.5, id)
 
 
+func test_the_shutters_come_down_one_after_another() -> void:
+	var some := WorldShutters.new(_world.street, {})
+	assert_eq(some.up_of("r7_1"), 1.0, "rolled up when the street comes into sight")
+	for i in 3:
+		some.roll(0.05, false)
+	assert_lt(some.up_of("r0_0"), 1.0, "the first falls")
+	assert_eq(some.up_of("r7_1"), 1.0, "the last still waits")
+	var rest := WorldShutters.new(_world.street, {})
+	rest.roll(0.0, true)
+	for i in 60:
+		some.roll(0.05, false)
+	for bay: String in _world.street.fronts.rooms:
+		assert_eq(some.up_of(bay), rest.up_of(bay), "both end shut: " + bay)
+	some.clear()
+	rest.clear()
+
+
+func test_the_bloom_overgrows_what_its_front_has_passed() -> void:
+	var b := BloomState.new()
+	b.enabled = true
+	b.front_milli = 1500
+	b.layer_milli = 3000
+	var cfg := load("res://content/config/campaign_config.tres") as CampaignConfigData
+	var look := _view.set_bloom(b, cfg)
+	assert_eq(look["strength"], 1.0)
+	assert_eq(look["band"], int(BloomRules.band_for_gap(1500, cfg)))
+	var passed := func(id: String) -> bool: return _view.ground().bloom.has_passed(_view.data.rooms()[id]["u"])
+	assert_true(passed.call("L1_0"), "behind the front")
+	assert_false(passed.call("L4_1"), "ahead of it")
+	b.front_milli = 4500
+	_view.set_bloom(b, cfg)
+	assert_false(passed.call("L4_1"), "it creeps there")
+	_view.rig._process(0.05)
+	assert_true(passed.call("L4_1"), "without motion it is there at once")
+	b.enabled = false
+	assert_eq(_view.set_bloom(b, cfg)["strength"], 0.0, "another corporation has none")
+	assert_false(passed.call("L1_0"))
+
+
 func test_the_way_into_a_fight_ends_where_the_ring_hangs() -> void:
 	_view.passage_begin("L3_1", true, {"ring": true})
 	_view.passage_camera(1.0)

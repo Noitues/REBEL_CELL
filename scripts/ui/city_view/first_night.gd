@@ -22,6 +22,12 @@ const POWERS := 5
 const FAR := 9000.0
 const HAND_UNDER := 210.0
 
+## Tests and labs: played whatever the look data says.
+static var forced := false
+## A campaign was started and its map has not been shown yet; whether it is the profile's first one.
+static var waits := false
+static var _is_first := true
+
 var look: FirstNightLookData = load(FirstNightLookData.CONFIG_PATH)
 var part := Part.NONE
 
@@ -47,6 +53,45 @@ func _init() -> void:
 	name = "FirstNight"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+## True when START leads into the first night (`FirstNightLookData.on`).
+static func is_on() -> bool:
+	return forced or (load(FirstNightLookData.CONFIG_PATH) as FirstNightLookData).on
+
+
+## START was pressed: the next map that opens on the World begins with it. `first`: the profile's first campaign.
+static func expect(first: bool) -> void:
+	waits = is_on()
+	_is_first = first
+
+
+## The map `view` has opened and the camera stood at `from` before: the first night plays over it if a new campaign waits for it (else null).
+## The choice is opened on the panels of the scene; where none waits it goes on by itself.
+static func over(view: CityView, from: WorldPose) -> FirstNight:
+	if not waits or not view.stage is World or from == null:
+		return null
+	waits = false
+	var night := FirstNight.new()
+	view.add_sibling(night)
+	night.asks.connect(night._offer.bind(WorldPanels.layer()))
+	night.begin(view, from, _is_first)
+	return night
+
+
+func _offer(panels: PanelLayer) -> void:
+	if WorldPanels.place() == null or WorldPanels.read(&"city").choice.get("of", &"") != &"upgrade":
+		chosen({}, Vector2.ZERO)
+		return
+	panels.picked.connect(_offered.bind(panels), CONNECT_ONE_SHOT)
+	panels.open(&"hq", &"upgrade")
+
+
+func _offered(_of: StringName, _at: Variant, id: String, panels: PanelLayer) -> void:
+	panels.close()
+	if panels.standing():
+		await panels.closed
+	chosen({"of": "upgrade", "id": id} if id != "" else {}, look.picked_at)
 
 
 ## Starts over `view` with the camera at `from`; `first`: the profile's first campaign, with words; later ones are short.
@@ -110,7 +155,7 @@ func _length() -> float:
 
 
 func _process(dt: float) -> void:
-	if part == Part.WORDS and (_view.choice.site != 0 or _view.model != _model):
+	if part == Part.WORDS and (_view.choice.site != CityViewModel.NOWHERE or _view.model != _model):
 		part = Part.NONE
 		_pencil.wipe_all()
 		get_tree().create_timer(1.0).timeout.connect(queue_free)
