@@ -49,6 +49,10 @@
 			"seconds": 40.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_whole_loop.gd": {
+			"seconds": 11.0,
+			"tier": "full"
+		},
 		"res://tests/unit/test_world.gd": {
 			"seconds": 5.0,
 			"tier": "fast"
@@ -139,6 +143,10 @@
 		},
 		"res://tests/unit/test_tide_fx_seam.gd": {
 			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_tide_raid_waits.gd": {
+			"seconds": 8.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_tide_raid_screen.gd": {

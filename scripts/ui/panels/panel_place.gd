@@ -7,6 +7,8 @@ extends RefCounted
 var node: Node
 ## One of PanelLayer.MODES.
 var mode: StringName
+## Asked for while its scene still comes into the tree (`WorldPanels.here`).
+var arriving := false
 ## `func(on: bool) -> void`: stops it and lets it go on, where the stopped tree is not enough. Never taken from the place below.
 var hold := Callable()
 ## `func(mode: StringName) -> PanelFacts`: what the pages say. Nobody has one: today's game.
