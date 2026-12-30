@@ -18,6 +18,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	Motion.force_live = false
 	AudioDirector.muted = false
 	RunManager.delete_slot(SLOT)
 	RunManager.reset()
@@ -123,3 +124,38 @@ func test_back_from_the_page_is_the_title() -> void:
 	assert_true(RunManager.slot_summary(SLOT).is_empty(), "nothing was saved")
 	for v: VerbSticker in t.verbs:
 		assert_eq(v.modulate.a, 1.0, "every sticker is there again")
+
+
+func test_the_lights_go_out_from_the_core_to_our_feet() -> void:
+	var c := TitleCity.new()
+	var screen: Control = add_child_autofree(Control.new())
+	screen.size = SCREEN
+	c.open(screen, _campaign.model())
+	c.go_dark(c.look.quit_core)
+	assert_eq(c.world.core.strength(), 0.0, "the Core is out first")
+	var ours := c.world.reach(CityViewModel.HOME, c.world.at(CityViewModel.HOME)) * c.world.look.metre
+	assert_gt(c.world._fronts[CityViewModel.HOME].z, ours * 0.5, "ours still burns")
+	c.go_dark(1.0)
+	for id: int in _campaign.sites:
+		assert_eq(c.world._fronts[id].z, 0.0, "%d is out" % id)
+
+
+func test_the_game_ends_once_in_the_dark_and_at_once_on_a_press() -> void:
+	Motion.force_live = true
+	for press: bool in [false, true]:
+		var screen: Control = add_child_autofree(Control.new())
+		var ended := [0]
+		var shown := [0.0]
+		LightsOut.start(screen, 0.2, Vector2.ZERO, func(share: float) -> void: shown[0] = share, func() -> void: ended[0] += 1)
+		await wait_process_frames(1)
+		assert_eq(ended[0], 0, "it is dark first")
+		if press:
+			var key := InputEventKey.new()
+			key.keycode = KEY_K
+			key.pressed = true
+			get_viewport().push_input(key)
+			assert_eq(ended[0], 1, "a press closes at once")
+		assert_true(await BoundedWait.until(get_tree(), func() -> bool: return ended[0] > 0, 4.0))
+		await wait_process_frames(3)
+		assert_eq(ended[0], 1)
+		assert_eq(shown[0], 1.0)

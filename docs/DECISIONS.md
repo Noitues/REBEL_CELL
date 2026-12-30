@@ -10681,13 +10681,16 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - A run whose rooms do not fit the street of its site is played on the old street, with a warning.
 - Open question for the designer: the campaign has about 30 sites, the city 13 for them. Until there is a list, a site's place is its number in the sorted list of sites, counted round (`WorldRouteData.site_of`): always the same one, but two sites can share a street.
 
+- **Where a site lies in the city** (orchestrator's call; the campaign has about 30 sites, the city 13 places for them): by its district. A site takes a place of its own tier, and the sites of a tier go round its places in the order of their ids; two at one place take different stretches of its street (`RunWorld.place_of`).
+
 ## 2026-12-30 - A raid comes to hand over the city (F1, F7), and the holder of the city's meshes
 - `CityMeshes` (`scripts/ui/city_meshes/`) builds the city's meshes once for a session, on threads; everyone borrows and nobody changes them. Rules and numbers: `docs/storyboards/city_mesh.md`.
 - `RaidAtHandView` plays F1 and F7 over whatever shows the city: it is told the raid (start, places, ways, order) and asks the city for the rest with one signal. New config `content/config/raid_at_hand_look.tres`
   (`RaidAtHandLook`, checked by the schema smoke test). Later raids play in 1.6 s, the first in 3.0. It is not joined to the campaign yet.
 - F1, F6 and F7 run on the real `CityView` and `RaidBoardView` (`RaidAtHandCity`, `RaidOver`, lab `tools/transition_lab/cityraid_joined.tscn`). F7 goes near the won place first (+0.5 s in the first raid only).
 - `RaidOver` is told no list of losses: it compares the city before and after, and only gets the mark of each place (cross or loop). New config `content/config/raid_over_look.tres` (`RaidOverLook`, in the smoke test).
-- `CityRaidWorld` lends the city's nodes to the raid stage's 3D world and gives them back; it goes when the raid stands in `World`.
+- The raid stands in `World` (`WorldRaid`): the raid stage hangs what it built there (`RaidBoardStage.hang_in`) and its camera is the World's for so long (`aimed`). `RaidToPosts` (F2) and `RaidOver` (F6) play on it; the bridge between two 3D worlds is gone.
+  `RaidBoardView.open` takes houses built before (`near`). New resource `RaidToPostsLook` (`content/config/raid_to_posts_look.tres`), checked in `tools/schema_smoke_checks.gd`.
 - When F1 or F7 has ended the city view is its own again, with `raid.told`: the player can buy and look, no place is offered, and line and crosshair stay the raid's.
 
 ## 2026-12-30 - The one world that is never left (group "world")
@@ -10697,6 +10700,8 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   only: the city file and every rule that reads it are untouched. No existing schema changed; both are checked in `tools/schema_smoke_checks.gd`.
 - `CityMeshes` lays that layer on the city it builds and keeps a fourth set, HOME (`prepare_home`); a raid's near houses take their heights from the drawn city, so that a house has one height in every view.
 - THE GENOME CORE is 200 m wide (half of what the street's scale would give): at 400 m it would cover twelve streets, one of them a main road.
+- `WorldCityLayerData` gains `others`: two more streets for every place, for campaign sites that share it. IRON YARD and BOLT STATION run along fuller streets.
+- The city the game draws is content now: `content/city/city.json` (the same bytes as the raid recordings' `tools/raid_board_lab/fixtures/city.json`, tested), `districts.json`, `districts.png`. The export presets take both json files along.
 
 ## 2026-12-30 - One Genome Core
 - `GenomeCore` (`scripts/ui/city_view/genome_core.gd`) is the only double helix in the city, for title, city view, World and the end: the shipped compound model, unlit, 200 m wide on its plinth, with its beam and its light on the faces that look at it. The five powers of the boss are its five lengths, from the foot up. `WorldCore` went into it, and its width moved from `WorldLookData.core_wide` to `GenomeCoreLookData.wide`.
@@ -10713,10 +10718,11 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The unit that waits before a shut corner is in the picture up to 200 m away.
 - The truck drives through the wall in the shot, but stands at its corner on the map. A broken gate uses the shot of a broken wall; the torn leaf goes with the plough, its twin stays shut. Another wall of the same turn breaks on the map in 0.7 s.
 - The car of a gridlock blinks once, after the map is back. A raised bridge is a mark on the map, larger than its true scale, and counts down in lime beads.
+
 ## 2026-12-30 - The title stands in the city (group doors)
 - The title screen borrows the `World` where a city can be drawn (`TitleCity.takes`); headless, and in a build without the city's files, it keeps its old backdrop. Its stands and times: new resource `TitleCityLook`
   (`content/config/title_city_look.tres`), checked in `tools/schema_smoke_checks.gd`. No existing schema changed.
-- The city, its districts and its places are still read from `tools/`, which an export leaves out. **An exported build therefore shows the old backdrop until those three files move to `content/`.**
+- The city, its districts and its places are read from `content/city/` (moved there by group world the same evening).
 - OVERTHROW no longer opens the HQ scene's start page: the camera flies to the Genome Core and `CampaignPage` opens beside it (target, ICE, home, crew, city seed; only what is open). MORE CHOICES leads to the old page, with the locked
   things, today's run and share codes. START makes the campaign and then changes to the HQ scene, as before. The seed's default stays 1.
 - Whose light burns follows from the camera's pitch alone: from our roof every window, from above only our own ground. So the way back lights the city again, and no clock can get out of step.
@@ -10729,3 +10735,8 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - What is there already is taken out in one change after the designer's branches are joined (`docs/CURRENT.md`, last list). The GDD's platform line is corrected with the rest of it then.
 
 - The test that every tooltip is marked for translation is gone (`test_anim_r5_combat.gd`). The list of words is still exported until the one clean-up, because another test compares it.
+
+## 2026-12-30 - Quitting from the title: the city's lights go out (group doors)
+- P4 as ruled: `Fx.lights_out` asks a screen over the living city first (group `Fx.LIGHTS`, `put_out(done)`); the title answers with `LightsOut`, 0.45 s, the Core first and ours last. Every other screen keeps the night that closes over the
+  picture until it stands in the World. A press, and `EdgeLook.quit_most`, close at once as before. Its numbers are in `TitleCityLook`, group Quit.
+- The stickers of `ConfirmDialog` wear no lime outline any more; the corner peels (designer, 2026-12-11).

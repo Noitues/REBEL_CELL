@@ -91,6 +91,7 @@ func redraw() -> void:
 		return
 	var big: float = _state["order"]
 	order.visible = big > 0.0
+	order.reset_size()  # it was laid out before it had its own letters
 	order.position = LOOK.order_at
 	order.pivot_offset = order.size * 0.5
 	order.scale = Vector2.ONE * maxf(big, 0.01)

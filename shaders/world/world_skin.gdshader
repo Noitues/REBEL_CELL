@@ -25,12 +25,35 @@ uniform sampler2D wall_light : filter_linear, repeat_disable, hint_default_black
 varying vec3 at;
 varying vec3 way;
 varying vec4 tint;
+varying flat vec4 face; // a room's surface: what it is, its size in BU (StreetRoomKit)
 
 void vertex() {
 	tint = INSTANCE_CUSTOM;
+	face = CUSTOM0;
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	way = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	if (mirror > 0.5) VERTEX = (inverse(MODEL_MATRIX) * vec4(at.x, -at.y, at.z, 1.0)).xyz;
+}
+
+// A room behind its window as one sees it from the street: one lamp under its ceiling, dark towards its edges, two tones, plates and what ran down them.
+vec3 ws_room(vec3 c, vec2 uv, vec4 what) {
+	int surf = int(what.x + 0.5);
+	if (surf == 6) return c; // the window's frame
+	vec2 size = max(what.yz, vec2(0.001)), f = uv / size;
+	float px = max(fwidth(uv.x), fwidth(uv.y)), fine = 1.0 - smoothstep(0.02, 0.07, px), seed = floor(size.x * 37.0) + floor(size.y * 91.0);
+	if (surf == 4) { // a thing in it: dark, its upper edge lit
+		float edge = 1.0 - smoothstep(0.02, 0.02 + px, size.y - uv.y);
+		return c * (0.7 + 0.6 * step(0.5, ws_noise(uv * 2.0 + seed))) + vec3(0.09, 0.09, 0.14) * edge + vec3(0.016, 0.015, 0.03);
+	}
+	if (surf == 5) return c * (0.85 + 0.35 * step(0.45, fract(uv.y * 9.0)) * fine);
+	float d = length((f - vec2(0.5, surf == 1 ? 0.8 : 1.02)) * vec2(1.55, 0.95)) + (ws_noise(uv * 3.0 + seed) - 0.5) * 0.22;
+	float band = d < 0.34 ? 1.45 : (d < 0.66 ? 0.72 : (d < 0.95 ? 0.27 : 0.1));
+	vec2 plate = uv / vec2(0.62, 0.46), pf = fract(plate);
+	band *= 0.84 + 0.3 * ws_hash(floor(plate) + seed);
+	band *= 1.0 - 0.4 * step(0.58, ws_noise(vec2(uv.x * 9.0 + seed, uv.y * 0.9))) * smoothstep(1.0, 0.3, f.y);
+	band *= 1.0 - 0.7 * fine * max(step(pf.x, 0.03), step(pf.y, 0.04));
+	vec3 cold = vec3(0.7, 0.74, 1.0) * dot(c, vec3(0.3, 0.5, 0.2));
+	return mix(cold, c, clamp(0.35 + band * 0.55, 0.0, 1.0)) * band;
 }
 
 void fragment() {
@@ -43,6 +66,7 @@ void fragment() {
 	vec2 n = vec2(street_at.w, -street_at.z); // away from the street
 	vec3 col, takes = vec3(0.0); // what it gives back of a lamp's light
 	if (emit > 0.0) {
+		if (is_room > 0.5) c = ws_room(c, UV, face);
 		col = c * min(emit, 5.0) * (use_tint > 0.5 ? 1.1 : 0.95) * mix(1.0, mix(0.3, 1.0, chosen), is_room);
 		col = mix(col, vec3(0.58, 0.87, 0.045) * dot(col, vec3(0.4, 0.4, 0.2)) * 1.6, walked * is_room);
 	} else {

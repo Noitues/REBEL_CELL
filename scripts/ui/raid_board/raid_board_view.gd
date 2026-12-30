@@ -151,8 +151,9 @@ func _init(p_look: RaidBoardLookData = LOOK) -> void:
 
 
 ## Opens the raid `p_model` at frame `at`; `arrive` comes from the city map, whose camera looks from the side.
+## `near`: its houses and streets, built before.
 ## `seen`: the names and traps this campaign has shown before (`event.seen`, from the save).
-func open(p_model: RaidBoardModel, at: int = 0, arrive: bool = false, seen: Array = []) -> void:
+func open(p_model: RaidBoardModel, at: int = 0, arrive: bool = false, seen: Array = [], near: CityNear = null) -> void:
 	model = p_model
 	marks.model = model
 	_enter(&"")
@@ -176,7 +177,7 @@ func open(p_model: RaidBoardModel, at: int = 0, arrive: bool = false, seen: Arra
 		p.opening(model)
 	marks.own_pyre = not _taken(RaidBoardPart.PYRE)  # after `opening`: whether a part can depends on the raid
 	marks.own_plays = not _taken(RaidBoardPart.KEEP)
-	stage.show_raid(model, size)
+	stage.show_raid(model, size, near)
 	for p in _parts:
 		p.built(stage)
 	_build_hud()

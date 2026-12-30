@@ -1,5 +1,8 @@
 // the raid's houses in the city view's light. From high up one looks as the mass did that stood here a moment ago: cold and drawn in pale
 // lines without power, tubes and lit streets with it. Down in the street what it is made of takes over (`stuff`).
+// 1 while the city's lights go out for good (the game ends): then a near house goes dark with its ground too.
+uniform float lights_out = 0.0;
+
 vec3 wh_from_up(vec2 house, vec2 p, vec3 way, vec2 uv, float part, float seed, float ws_up, float tall_m, vec3 now, float s) {
 	float power = cv_state(house).x, one = rb_hash(vec2(seed, 3.0)), two = rb_hash(vec2(seed, 29.0)), lively = cv_lively(house);
 	vec3 stone = mix(vec3(0.05, 0.047, 0.078), vec3(0.075, 0.062, 0.082), step(0.5, one)) * 0.5 * (0.82 + 0.36 * floor(two * 3.0) / 2.0);
@@ -41,5 +44,6 @@ vec3 wh_from_up(vec2 house, vec2 p, vec3 way, vec2 uv, float part, float seed, f
 			} else if (one > 0.12) now += cv_tube(house, one) * 0.12 * smoothstep(16.0, 4.0, length(vec2(q.x, max(0.0, abs(q.y) - 17.0))));
 		}
 	}
+	now = mix(now, mix(now, vec3(0.0035, 0.004, 0.009), 0.96), lights_out * (1.0 - power));
 	return mix(col, now, s);
 }

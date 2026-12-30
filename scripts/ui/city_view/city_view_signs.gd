@@ -2,6 +2,8 @@ class_name CityViewSigns
 extends Control
 ## What is drawn over the city itself: the places, the light on those that can be taken, both HQs, their names, what the picked place gives.
 
+## Where a place is drawn that lies behind the eye, down in the street: off the screen.
+const BEHIND := Vector2.ONE * -1e4
 const INKED := 3.0
 const TIER := "TIER %d" # TR
 const THEIR_HQ := "SOLACE HQ" # TR
@@ -38,7 +40,8 @@ func _init(p_stage: CityViewGround, p_moves: CityMoves) -> void:
 
 ## Where place `id` is on the screen.
 func px(id: int) -> Vector2:
-	return stage.pixel(stage.at(id))
+	var at := stage.pixel(stage.at(id))
+	return at if at.is_finite() else BEHIND
 
 
 ## The place at screen px `p` that can be taken, within `reach` px (NOWHERE: none).

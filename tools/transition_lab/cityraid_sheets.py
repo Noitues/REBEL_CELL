@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import board_sheet as m  # noqa: E402
 
 Y, C, R, W = m.Y, m.C, m.R, m.W
-m.KEY = "white dashed ring = the eye    arrows = motion    (drawn over stills of tools/transition_lab/cityraid_joined; F2: cityraid_lab)"
+m.KEY = "white dashed ring = the eye    arrows = motion    (drawn over stills of tools/transition_lab/cityraid_joined)"
 
 SHEETS = {
     "F1_raid_at_hand": ("F1 THE RAID IS AT HAND, 3.0 s, later 1.6", 3, [

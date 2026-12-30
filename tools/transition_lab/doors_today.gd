@@ -160,7 +160,10 @@ func _p4() -> void:
 	var t: Node = await _title()
 	_say("QUIT")
 	t.confirm_quit()
-	await _stay(1.5)
+	await _stay(0.8)
+	_say("YES")
+	Fx.lights_out(_say.bind("CLOSED"))
+	await _stay(0.8)
 
 
 func _h7() -> void:

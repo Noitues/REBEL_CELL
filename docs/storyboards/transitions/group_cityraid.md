@@ -1,5 +1,5 @@
 # Group "cityraid": what the four boards share
-Boards: `F1_raid_at_hand`, `F2_city_to_posts`, `F6_raid_over`, `F7_straight_to_raid`. The joint: `../city_mesh.md`. F1, F6, F7 on the real screens: `tools/transition_lab/cityraid_joined.tscn -- --edge=F1|F7|F6|F6b|loop|auto`; F2 still in the prototype `cityraid_lab.tscn -- --edge=F2|today`; sheets: `cityraid_sheets.py <stills>`.
+Boards: `F1_raid_at_hand`, `F2_city_to_posts`, `F6_raid_over`, `F7_straight_to_raid`. The joint: `../city_mesh.md`. F1, F6, F7 on the real screens: `tools/transition_lab/cityraid_joined.tscn -- --edge=F1|F2|F7|F6|F6b|loop|auto`; sheets: `cityraid_sheets.py <stills>`.
 
 ## 1. One sentence
 **Netrun goes in, the raid looks on:** the camera tips over the same streets, and the raided house never leaves the eye.
@@ -33,7 +33,7 @@ F7 is over its budget by 1.1 s in the first raid only: it contains F1 whole and 
 Judged by me from films at 10 fps on a software renderer. No fresh reader yet, no real graphics card.
 
 ## 4. Order of building
-**Built:** 1; F1, F7 (`RaidAtHandCity`), F6 (`RaidOver`), the shared ground (`CityRaidWorld`, a bridge until the raid stands in `World`). **Waits:** F2 on `raid_open`; F6's start on `leave_board`; the campaign on all of them.
+**Built:** 1; F1, F7 (`RaidAtHandCity`), F2 (`RaidToPosts`), F6 (`RaidOver`), all on the one world (`WorldRaid`). **Waits:** the units' entry on `raid_open`; F6's start on `leave_board`; the campaign on all of them.
 
 1. After "joined": the changes in `../city_mesh.md`, 5; holder, threads, tests.
 2. Camera path with a held point (with "doors"), F2, then F6's way back.

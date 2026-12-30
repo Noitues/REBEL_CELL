@@ -83,6 +83,18 @@ func _stands() -> void:
 	ready_to_go.emit()
 
 
+## The city stands still once more, for whoever moves it on from here (F2). `let_go` ends it.
+func hold_city() -> void:
+	if _quiet == null:
+		_quiet = CityQuiet.new(city)
+
+
+## The strings follow the photos.
+func tie() -> void:
+	if _quiet != null:
+		_quiet.tie()
+
+
 ## The raid is off the picture, the city shows `model`.
 func let_go(model: CityViewModel) -> void:
 	hand.hide()

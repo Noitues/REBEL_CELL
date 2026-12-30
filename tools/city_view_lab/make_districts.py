@@ -13,6 +13,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "..", "..", "content", "city")
 FIXTURES = os.path.join(HERE, "..", "raid_board_lab", "fixtures")
 SIZE, FROM, TO = 1024, -5120.0, 5120.0
 BESIDE = 45.0  # a street this close (metres) to a house has light
@@ -80,9 +81,9 @@ def main():
         if len(foot) > 2:
             draw.polygon([tuple((p - FROM) * SIZE / (TO - FROM)) for p in foot], fill=255)
     near = near.filter(ImageFilter.MaxFilter(2 * round(BESIDE * SIZE / (TO - FROM)) + 1))
-    Image.merge("RGB", (paper, near, Image.new("L", (SIZE, SIZE)))).save(os.path.join(HERE, "districts.png"))
+    Image.merge("RGB", (paper, near, Image.new("L", (SIZE, SIZE)))).save(os.path.join(OUT, "districts.png"))
     keep = ("id", "kind", "name", "x", "y", "tier", "takes", "next")
-    with open(os.path.join(HERE, "districts.json"), "w") as f:
+    with open(os.path.join(OUT, "districts.json"), "w") as f:
         json.dump({"from": FROM, "to": TO, "start": world["start"], "boss": world["boss"], "sites": [{k: s[k] for k in keep if k in s} for s in sites]}, f, indent=1)
     for s in sites:
         print(s["id"], s["kind"], s["name"], int((whose == s["id"] + 1).sum()), "blocks")

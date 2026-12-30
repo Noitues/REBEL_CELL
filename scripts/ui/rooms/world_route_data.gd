@@ -29,19 +29,6 @@ static func of_graph(world: World, p_site: int, graph: Dictionary, corp: String)
 	return d
 
 
-## Which site of the World's city campaign site `id` of `corp` is: always the same one, never either HQ.
-static func site_of(world: World, corp: CorporationData, id: StringName) -> int:
-	var ids: Array = []
-	for s in corp.city_grid.sites:
-		ids.append(String(s.id))
-	IdSort.sort_ids(ids)
-	var there: Array = world.layer.streets.keys()
-	IdSort.sort_ids(there)
-	there.erase(CityViewModel.HOME)
-	there.erase(CityViewModel.THEIRS)
-	return there[maxi(0, ids.find(String(id))) % there.size()]
-
-
 ## The picture the stands are for: its shape, and the part of it no window covers.
 func set_picture(size: Vector2, usable: Rect2) -> void:
 	_aspect = size.x / maxf(1.0, size.y)
@@ -112,7 +99,10 @@ static func _link(a: PackedVector3Array, b: PackedVector3Array) -> Array:
 ## The whole run: {stand: WorldPose, rec}.
 func overview_state() -> Dictionary:
 	if not _states.has("ov"):
-		_states["ov"] = {"stand": _stand(rooms().keys(), float(_look()["overview_least"])), "rec": {}}
+		var all := _stand(rooms().keys(), float(_look()["overview_least"]))  # low: the street lies flat, the route stands in the middle of the picture
+		all.pitch = float(_look()["overview_pitch"])
+		all.target.y = float(_look()["overview_up"]) * _world.look.metre
+		_states["ov"] = {"stand": all, "rec": {}}
 	return _states["ov"]
 
 

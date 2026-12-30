@@ -38,11 +38,18 @@ const CONFIG_PATH := "res://content/config/title_city_look.tres"
 ## Under 1 the dark comes on slower where it is near to us: that is where one looks.
 @export var out_slow: float = 0.55
 
+@export_group("Quit")
+## Seconds from the press to the dark (`EdgeLook.quit_most` closes the window whatever happens), the share of them after which the Core is out,
+## and where SAVED is said (0 to 1 of the screen): beside our light.
+@export var quit_seconds: float = 0.45
+@export_range(0.0, 1.0) var quit_core: float = 0.3
+@export var quit_says_at: Vector2 = Vector2(0.54, 0.84)
+
 
 ## What is wrong with these numbers, by name (empty when all is well).
 func validate() -> Array[String]:
 	var out: Array[String] = []
-	for key in ["lens", "to_over", "from_core", "to_rest", "from_rest", "page_before", "out_from", "out_by", "out_slow"]:
+	for key in ["lens", "to_over", "from_core", "to_rest", "from_rest", "page_before", "out_from", "out_by", "out_slow", "quit_seconds", "quit_core"]:
 		if float(get(key)) <= 0.0:
 			out.append("title_city_look.%s: more than 0" % key)
 	for key in ["title_eye", "over_eye", "core_eye"]:
