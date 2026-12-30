@@ -15,14 +15,14 @@ const HUB := 0.56  # the ring's empty middle, of its radius
 
 var _view_up := AnswerView.new()
 var _stage: RunEndStage
+var _under := CanvasLayer.new()
 
 
 func _play() -> void:
-	var under := CanvasLayer.new()
-	under.layer = 2
-	add_child(under)
+	_under.layer = 2
+	add_child(_under)
 	_view_up.visible = false
-	under.add_child(_view_up)
+	_under.add_child(_view_up)
 	_view_up.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	await super()
 
@@ -131,6 +131,7 @@ func _home(lost: bool) -> void:
 	_view_up.come_from(stands)
 	_view_up.show_at(0.0)
 	_view_up.visible = true
+	_under.visible = true  # the old screens were hidden, this with them
 	_net.visible = false
 	_view_up.play()
 	await _wait(_view_up.way_seconds())

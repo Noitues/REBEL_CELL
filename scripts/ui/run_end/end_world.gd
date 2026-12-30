@@ -217,7 +217,8 @@ func _show() -> void:
 		up = _name_up * WorldStreetPlan.BU
 	_light(off, _k(&"ours_on") if edge == RunEndStage.TAKEN else 0.0, lamp, up)
 	if lift.is_valid():
-		lift.call(_k(&"out"))  # before the room's own light: it can set that too
+		# A room we took lights up before we leave it, a lost one stays dark. Before the room's own light: it can set that too.
+		lift.call(_k(&"room" if edge == RunEndStage.TAKEN else &"out"))
 	if room != null and is_instance_valid(room):
 		if edge == RunEndStage.TAKEN:
 			room.set_walked(lerpf(_walked, 1.0, _k(&"room")))
@@ -279,13 +280,17 @@ func _light(dark: float, ours: float, lamp: Color, up: float) -> void:
 	world.street.set_front_lamp(room_id, lamp, up)
 
 
-## The dimming a fight has over the picture of `view`, and the dark behind its ring, as something that lifts.
+## What the way into a fight's room left over the picture of `view`, as something that lifts: its dimming, the dark behind the ring,
+## the street outside without power.
 static func fight_lifts(view: WorldRouteView) -> Callable:
 	var tint := view.modulate
 	var pool := view.passage_pool_now()
+	var power := view.passage_power_now()
 	return func(share: float) -> void:
 		if not is_instance_valid(view):
 			return
 		view.modulate = tint.lerp(Palette.NO_TINT, share)
 		if pool > 0.0:
 			view.passage_pool(pool * (1.0 - share))
+		if power > 0.0:
+			view.passage_power(power * (1.0 - share))
