@@ -14,6 +14,14 @@ const PAGE_FALL := 74.0
 const PAGE_SECONDS := 0.95
 ## Seconds between two pages when the rest burns in one go.
 const PAGE_EVERY := 0.16
+## The flare as the stack is lit: how long (seconds), how high (px), how far along the bar (a share of it) its light goes, in so many steps.
+const FLARE_SECONDS := 0.45
+const FLARE_HIGH := 46.0
+const FLARE_REACH := 0.16
+const FLARE_BANDS := 3
+## Where its one spark flies (px), and how much of that it falls again.
+const SPARK_TO := Vector2(-46, -16)
+const SPARK_FALL := 60.0
 
 var _left := 0
 var _all := 1
@@ -24,6 +32,8 @@ var _pace := 0.0  # sheets a second, 0 = by how many are due
 var _due := 0.0
 var _fast := false  # it burns double
 var _alight := 0  # so many more sheets would burn now
+var _lit := false  # it burns, though no sheet is gone yet
+var _flare := INF  # seconds since the match was at it
 var _pages: Array[Vector2] = []  # burning pages: where each left the bar (x), its age (y)
 
 
@@ -47,6 +57,20 @@ func show_evidence(left: int, all: int, marks: Array, seconds: float = 0.0) -> v
 	queue_redraw()
 
 
+## The end of the stack catches fire, with a flare when `flare`; it burns from then on.
+func light(flare: bool) -> void:
+	_lit = true
+	_flare = 0.0 if flare and not Settings.reduce_motion else INF
+	queue_redraw()
+
+
+## Nothing burns yet.
+func put_out() -> void:
+	_lit = false
+	_flare = INF
+	queue_redraw()
+
+
 ## Burns with a bigger flame while each step burns double.
 func set_fast(on: bool) -> void:
 	_fast = on
@@ -62,6 +86,7 @@ func set_alight(n: int) -> void:
 func _process(delta: float) -> void:
 	if not Settings.reduce_effects:
 		_t += delta
+	_flare += delta
 	if _shown != float(_left):
 		_shown = move_toward(_shown, _left, delta * (_pace if _pace > 0.0 else maxf(6.0, absf(_shown - _left) * 4.0)))
 		_due -= delta
@@ -99,10 +124,13 @@ func _draw() -> void:
 		draw_line(Vector2(mx, -4), Vector2(mx, HEIGHT + 4), Palette.GAIN if saved else Palette.HARM, 2.0)
 		_heart(Vector2(mx, HEIGHT + HEART * 1.4), HEART, Palette.GAIN if saved else Palette.HARM, saved)
 	_heart(Vector2(bar.end.x - HEART, HEIGHT + HEART * 1.4), HEART, Palette.GAIN if _left <= 0 else Palette.HARM, _left <= 0)
-	if _shown > 0.0 and _shown < _all:
+	if _shown > 0.0 and (_shown < _all or _lit):
+		var up := maxf(0.0, 1.0 - _flare / FLARE_SECONDS)
+		if up > 0.0:
+			_flare_up(bar, x, up)
 		for i in 7:
 			var y := HEIGHT * (i + 0.5) / 7.0
-			var r := EMBER * (2.0 if _fast else 1.0) * (0.7 + 0.35 * sin(_t * 8.0 + i * 1.9))
+			var r := EMBER * (2.0 if _fast else 1.0) * (1.0 + up) * (0.7 + 0.35 * sin(_t * 8.0 + i * 1.9))
 			draw_circle(Vector2(x, y), r, Color(Palette.HEAT_FLAGGED, 0.55), true, -1.0, true)
 			draw_circle(Vector2(x + 1, y), r * 0.5, Palette.RESIST_GOLD, true, -1.0, true)
 	for p in _pages:
@@ -110,6 +138,22 @@ func _draw() -> void:
 			_page(bar.position.x + bar.size.x * p.x, p.y / PAGE_SECONDS)
 	var font := Palette.display()
 	draw_string(font, Vector2(0, HEIGHT + 2), str(ceili(_shown) if _pace > 0.0 else _left), HORIZONTAL_ALIGNMENT_RIGHT, NUMBER_ROOM - 10, UiTheme.font_px(UiTheme.HEADING), Palette.TEXT_HI)
+
+
+## The match at the end of the stack: its light on the first sheets, tongues above it and one spark that flies off; `up` 1 to 0.
+func _flare_up(bar: Rect2, x: float, up: float) -> void:
+	for i in FLARE_BANDS:  # hard steps of light, no blur
+		draw_rect(Rect2(x, 0, bar.size.x * FLARE_REACH * (i + 1) / FLARE_BANDS * up, HEIGHT), Color(Palette.RESIST_GOLD, 0.2))
+	for i in 5:
+		var h := FLARE_HIGH * up * (0.55 + 0.45 * absf(sin(_t * 11.0 + i * 2.3))) * (1.0 - absf(i - 2) * 0.22)
+		var fx := x + (i - 2) * EMBER
+		for tone: Array in [[1.0, Palette.HEAT_FLAGGED], [0.55, Palette.RESIST_GOLD]]:
+			var s: float = tone[0]
+			draw_colored_polygon(PackedVector2Array([Vector2(fx - EMBER * s, HEIGHT * 0.6), Vector2(fx + EMBER * 0.3, HEIGHT * 0.6 - h * s), Vector2(fx + EMBER * s, HEIGHT * 0.6)]), tone[1])
+	var gone := 1.0 - up
+	var at := Vector2(x, 0) + SPARK_TO * gone + Vector2(0, SPARK_FALL * gone * gone)
+	draw_line(at, at - (SPARK_TO + Vector2(0, SPARK_FALL * 2.0 * gone)).normalized() * 9.0, Palette.HEAT_FLAGGED, 4.0, true)
+	draw_circle(at, 2.5, Palette.TEXT_HI, true, -1.0, true)
 
 
 ## A page that came off the bar at `x`, `age` (0 to 1) of its fall: it turns as it drops and the flame eats it upward.

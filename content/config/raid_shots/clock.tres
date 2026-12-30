@@ -2,7 +2,49 @@
 
 [ext_resource type="Script" path="res://scripts/data/raid_shots_data.gd" id="1"]
 
+; START: the button peels, `light` the stack catches fire, `set_off` the first step. TURN_END runs from the last step on: `ring` wiped, `order` inked, `bar` off the row that can be read now, `next` ring drawn, `hand` filled, `go` START comes on; _LAST: no group follows.
+; NEAR: corners to the site from where its crosshair knocks. APART: seconds between two who set off, APART_MOST the last of them. RING_FIRST: from the last step to the new ones. HOLD_AFTER: STEP held this long walks on.
 [resource]
 script = ExtResource("1")
-lists = Dictionary[StringName, Array]({})
-numbers = Dictionary[StringName, float]({})
+lists = Dictionary[StringName, Array]({
+&"START": [
+{"on": "called", "after": 0.2, "do": "part", "what": "light"},
+{"on": "called", "after": 0.6, "do": "part", "what": "set_off"},
+{"on": "called", "after": 0.6, "do": "out"}
+],
+&"START_LATER": [
+{"on": "called", "after": 0.05, "do": "part", "what": "light"},
+{"on": "called", "after": 0.5, "do": "part", "what": "set_off"},
+{"on": "called", "after": 0.5, "do": "out"}
+],
+&"STILL": [
+{"on": "called", "after": 0.25, "do": "out"}
+],
+&"TURN_END": [
+{"on": "called", "after": 0.45, "do": "part", "what": "ring"},
+{"on": "called", "after": 1.0, "do": "part", "what": "order"},
+{"on": "called", "after": 1.15, "do": "part", "what": "bar"},
+{"on": "called", "after": 1.3, "do": "part", "what": "next"},
+{"on": "called", "after": 1.6, "do": "part", "what": "hand"},
+{"on": "called", "after": 1.8, "do": "part", "what": "go"},
+{"on": "called", "after": 2.0, "do": "out"}
+],
+&"TURN_END_LAST": [
+{"on": "called", "after": 0.45, "do": "part", "what": "ring"},
+{"on": "called", "after": 0.85, "do": "part", "what": "order"},
+{"on": "called", "after": 1.0, "do": "part", "what": "hand"},
+{"on": "called", "after": 1.2, "do": "part", "what": "go"},
+{"on": "called", "after": 1.4, "do": "out"}
+]
+})
+numbers = Dictionary[StringName, float]({
+&"APART": 0.02,
+&"APART_MOST": 0.1,
+&"NEAR": 3.0,
+&"KNOCK_FROM": 1.15,
+&"KNOCK_SECONDS": 0.12,
+&"RING_FIRST": 0.1,
+&"HOLD_AFTER": 0.3,
+&"INK_SECONDS": 0.15,
+&"BAR_SECONDS": 0.15
+})
