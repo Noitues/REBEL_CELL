@@ -17,7 +17,7 @@ Boards: `c1_door_in`, `c3_mainframe`, `c5_rest_workshop`, `c6_back_to_street`, `
 It is a push of a few metres, never a dive: the dive stays the jack-in's alone.
 
 ## Why it can work: tried on the real street
-The pushes on the sheets are real frames: the camera of the street view driven into the room, nothing painted but the page in the door, arrows and marks. They also show the weak spot: from close by, the room is plain (few props, no ink on them). At 0.4 s of travel it holds; a stop inside (elite, rest, workshop) needs better props. That is a NICE for elite and a MUST for rest.
+The pushes on the sheets are real frames: the camera of the street view driven into the room, nothing painted but the page in the door, arrows and marks. The test path brings the room to the middle too late (sheet C1, 3); the real one centres it by a third of the way. They also show the weak spot: from close by, the room is plain (few props, no ink on them). At 0.4 s of travel it holds; a stop inside (elite, rest, workshop) needs better props. That is a NICE for elite and a MUST for rest.
 
 ## Shared pieces, in building order
 1. **The street stays alive in a room.** Today `_clear_route` frees it and every way back builds it again; the film shows two half-built frames and `CityView3D` needs about 12 frames to draw its blocks. Hidden and not drawn instead; freed with the scene. "runend" builds on this too, so it comes first. Cost to check: memory on a Deck.
