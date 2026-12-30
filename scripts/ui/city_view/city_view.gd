@@ -260,6 +260,18 @@ func _after_person() -> void:
 	_light()
 
 
+## The places that can be taken come up one after the other, lamp, coin and name: when the city is given back after something that hid them.
+func raise_lamps() -> void:
+	moves.instant = _instant()
+	var n := 0
+	for id in model.places():
+		moves.put("come%d" % id, 0.0)
+		moves.go("come%d" % id, 1.0, look.lamp_comes.x, n * look.lamp_comes.y)
+		n += 1
+	_dirty = true
+	_apply()
+
+
 ## The lamps, and how dark the rest is.
 func _light() -> void:
 	for id in model.places():
@@ -277,6 +289,11 @@ func _light() -> void:
 ## The raid to be shown: the one at hand, else the one the picked place would bring (empty: none).
 func _raid() -> Dictionary:
 	return model.raid if not model.raid.is_empty() else model.raid_of(choice.site)
+
+
+## Somebody else draws the raid at hand: its way, its ring, the name.
+func _told() -> bool:
+	return model != null and model.raid.get("told", false)
 
 
 func _preview(add: int) -> void:
@@ -319,7 +336,7 @@ func _apply() -> void:
 	var lamps := []
 	for id in model.places():
 		var p := stage.at(id)
-		lamps.append(Vector4(p.x, p.y, look.lamp_reach, moves.at("lamp%d" % id)))
+		lamps.append(Vector4(p.x, p.y, look.lamp_reach, moves.at("lamp%d" % id) * moves.at("come%d" % id, 1.0)))
 	stage.set_spots(lamps)
 	stage.set_fires(model.fires.map(func(id: int) -> Vector4: return Vector4(stage.at(id).x, stage.at(id).y, look.fire.x, look.fire.y)))
 	stage.set_hush(moves.at("dark"))
@@ -341,7 +358,7 @@ func _apply() -> void:
 		verb.pressed.connect(go)
 		verb.position = look.verb_at - Vector2(verb.size.x, verb.size.y * 0.5)
 		verb.slap()
-	marks.hit = int(_raid().get("to", CityViewModel.NOWHERE)) if moves.at("raid") >= 1.0 else CityViewModel.NOWHERE
+	marks.hit = int(_raid().get("to", CityViewModel.NOWHERE)) if moves.at("raid") >= 1.0 and not _told() else CityViewModel.NOWHERE
 	marks.held = hand.held != NOBODY
 	if moves.at("leaving") <= 0.0:
 		marks.leaving = CityViewModel.NOWHERE
@@ -349,7 +366,7 @@ func _apply() -> void:
 	marks.posts.clear()
 	for i in model.crew.size():
 		var post := int(model.crew[i].get("site", CityViewModel.NOWHERE))
-		if post != 0 and hand.photos.size() > i and hand.photos[i].posted:
+		if post != CityViewModel.NOWHERE and hand.photos.size() > i and hand.photos[i].posted:
 			marks.posts[post] = hand.photos[i].area().get_center()
 	marks.why.clear()
 	if _tip != "":
@@ -392,7 +409,7 @@ func _peel_name() -> void:
 
 func _draw_plan() -> void:
 	_pencil.begin()
-	var raid := _raid()
+	var raid := _raid() if not _told() else {}
 	var share := moves.at("raid")
 	if not raid.is_empty() and share > 0.0:
 		if _route_of != int(raid["to"]):
@@ -467,7 +484,7 @@ func _cut(way: PackedVector2Array) -> Array[PackedVector2Array]:
 
 
 func _draw_tip() -> void:
-	if not _dashes.is_empty() and _route_of != CityViewModel.NOWHERE and moves.at("raid") > 0.0:
+	if not _told() and not _dashes.is_empty() and _route_of != CityViewModel.NOWHERE and moves.at("raid") > 0.0:
 		RaidBoardGlyphs.unit(_over, "TROOPER", _dashes[0][0], 14.0, Palette.SIGN_RED)
 	if _tip != "":
 		CityViewSigns.words(_over, _tip, _tip_at, look.text_name, Palette.STICKER_SAFE)

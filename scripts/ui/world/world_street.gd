@@ -9,6 +9,9 @@ const LONG := 900.0
 const ACROSS := Vector2(16, -420)
 
 var site: int
+## Which of the streets that share this place, and what the run has where, as it was asked for.
+var stretch := 0
+var kinds: Dictionary
 var plan: WorldStreetPlan
 var fronts := WorldStreetBuilder.new()
 ## Everything that needs the numbers the World shares.
@@ -25,7 +28,8 @@ var _done := false
 var _kept := {}  # boards that shine on their own
 
 
-func _init(p_site: int, p_plan: WorldStreetPlan, art_seed: int, house: ShaderMaterial, look: WorldLookData, metre: float, kinds: Dictionary = {}) -> void:
+func _init(p_site: int, p_plan: WorldStreetPlan, art_seed: int, house: ShaderMaterial, look: WorldLookData, metre: float, p_kinds: Dictionary = {}) -> void:
+	kinds = p_kinds
 	name = "Street"
 	site = p_site
 	plan = p_plan
@@ -74,17 +78,6 @@ func front_of(id: String) -> Dictionary:
 	return {"uid": h["uid"], "left": plan.point(float(h["u"]) - half, v), "right": plan.point(float(h["u"]) + half, v), "high": float(h["high"]), "along": plan.along, "out": -plan.far}
 
 
-## Where room `id` stands: [world to the straight frame of its house (Transform3D), the box's corners in that frame (BU)]; empty when there is none.
-func bay_box(id: String) -> Array:
-	var h := plan.house_of(id)
-	var r: Dictionary = fronts.bay_of(id)
-	if h.is_empty() or r.is_empty():
-		return []
-	var q: Array = r["front"]
-	var out := Vector2(_look.bay_deep.x, _look.bay_deep.y)
-	return [(h["place"] as Transform3D).affine_inverse(), Vector3(q[0][0], q[0][2], -float(q[0][1]) - out.y), Vector3(q[1][0], q[2][2], -float(q[0][1]) + out.x)]
-
-
 ## The boards that hang here and say `word` (a corporation's name), the nearest to room `id` first: see WorldStreetBuilder.signs.
 func signs_with(word: String, id: String) -> Array[Dictionary]:
 	var u := float(plan.house_of(id).get("u", 0.0))
@@ -109,6 +102,16 @@ func set_front_light(id: String, dark: float, ours: float) -> void:
 			kept.append_array(_boards(s))
 	fronts.on_house(h["uid"], &"dark", dark, kept)
 	fronts.on_house(h["uid"], &"ours", floorf(clampf(ours, 0.0, 1.0) * 4.0) * 0.25 * (float(h["high"]) + 2.0), kept)
+
+
+## One lamp on the front of room `id`, `up` metres high, that shines on it in hard steps whatever is dark; black: none.
+func set_front_lamp(id: String, color: Color, up: float) -> void:
+	var h := plan.house_of(id)
+	if h.is_empty():
+		return
+	for m: ShaderMaterial in mats:
+		m.set_shader_parameter(&"front_lamp", Vector4(h["u"], float(h["wide"]) * 0.5, up, _look.lamp_reach))
+		m.set_shader_parameter(&"front_lamp_light", color)
 
 
 ## Board `id` (WorldStreetBuilder.signs) shines whatever goes dark round it: `out` 0 full, 1 out. Below 0 it is one of the others again.

@@ -180,6 +180,10 @@ uniform float haze_h = 30.0;
 uniform float haze_hi = 0.15;
 // LOOK L5 (whole city): the view distance (BU) the haze starts at (0 = at the eye); the whole-city pose sets its target's.
 uniform float haze_d0 = 0.0;
+// A netrun camera on its way into a room that houses hide: walls nearer than this (BU of view depth) are not drawn, the last
+// `near_cut_soft` BU of them dissolve. 0 = off.
+uniform float near_cut = 0.0;
+uniform float near_cut_soft = 3.0;
 // The id pass (PIPELINE_SPEC 12.0): unlit class colour in R, G = 255 and B = 0 for a cut / ghosted / dissolved building.
 uniform bool id_mode = false;
 uniform float id_class = 2.0;
@@ -322,6 +326,9 @@ void fragment() {
 	float v_crest = float(iw & 1);
 	// Cut share, ghost code (16 - drawn Bayer levels), edge strength, dissolve share; none below look_blend > 0.
 	vec4 v_occ = look_blend > 0.0 ? vec4(float(bits & 511) / 511.0, float((bits >> 9) & 31), float((bits >> 14) & 7) / 7.0, float((bits >> 17) & 31) / 16.0) : vec4(0.0);
+	if (near_cut > 0.0 && float(bayer4(ivec2(FRAGCOORD.xy))) >= (-VERTEX.z - near_cut) / near_cut_soft * 16.0) {
+		discard;
+	}
 	float zl = v_world.y - v_h0;
 	int hp_kind = HP_TRIM;
 	float hp_key = 0.0;

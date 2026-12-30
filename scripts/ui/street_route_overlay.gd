@@ -15,6 +15,10 @@ const TARGET_SQUASH := 0.86
 const TARGET_FONT := 20
 ## Share of the TARGET word's width kept free round it by the safe-frame test (its -0.12 rad tilt, the pencil wobble).
 const TARGET_WORD_PAD := 0.15
+## Places tried along the edge of the frame for an arrow that would lie on a room.
+const ARROW_TRIES := 41
+## Kept free between the arrow and a room, px.
+const ARROW_AIR := 8.0
 const HEAD_PX := 20.0
 const SHAFT_PX := 64.0
 const WORD_BACK := 30.0
@@ -74,6 +78,10 @@ var reveal_s := -1.0
 var reveal_total := 0.0
 var mark_s := -1.0
 var _intro_index: Dictionary = {}
+## The way out of a room: how far the links to the next rooms are written (0..1), and the scale of the next rooms' stickers and
+## numbers (0 = not there yet). 1 / 1 outside a passage.
+var next_k := 1.0
+var next_pop := 1.0
 
 
 func _ready() -> void:
@@ -233,20 +241,21 @@ func _draw() -> void:
 	for id: String in ids:
 		if not _stick_px.has(id):
 			continue
-		if not intro:
+		if not intro and (next_pop == 1.0 or not options.has(id)):
 			_draw_sticker(id, _stick_px[id], r, kk)
 			continue
-		var sc := EntryBeats.slap_scale(_intro_idx(id), mark_s) if mark_s >= 0.0 else 0.0
+		var sc := next_pop if not intro else EntryBeats.slap_scale(_intro_idx(id), mark_s) if mark_s >= 0.0 else 0.0
 		if sc > 0.0:
 			var at: Vector2 = _stick_px[id]
 			draw_set_transform(at * (1.0 - sc), 0.0, Vector2(sc, sc))
 			_draw_sticker(id, at, r, kk)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	if not intro or mark_s >= 0.0 and EntryBeats.numbers_on(mark_s):
+	if not intro and next_pop > 0.0 or intro and mark_s >= 0.0 and EntryBeats.numbers_on(mark_s):
 		for i in options.size():
 			var oid := String(options[i])
 			if _chip_rects.has(oid):
 				_draw_chip(_chip_rects[oid], i + 1, kk)
+	if not intro or mark_s >= 0.0 and EntryBeats.numbers_on(mark_s):
 		_draw_token(r, kk)
 	if not intro:
 		_draw_tags(kk, r)
@@ -378,6 +387,10 @@ func _collect_links(kk: float, r: float) -> Array:
 			if wk <= 0.0:
 				continue
 			rs = rs.slice(0, maxi(2, ceili(float(rs.size()) * wk)))
+		elif next_k < 1.0 and st == StreetRouteRules.LINK_OPTION:
+			if next_k <= 0.0:
+				continue
+			rs = rs.slice(0, maxi(2, ceili(float(rs.size()) * next_k)))
 		var wobbled := PackedVector2Array()
 		for i in rs.size():
 			var j := _wobble(String(row[1]), i) * wob
@@ -491,6 +504,12 @@ func _art_of(kind_id: String, past: bool) -> Texture2D:
 	if not _art.has(name):
 		_art[name] = load(ART_DIR + name + ".png") as Texture2D
 	return _art[name]
+
+
+## The sticker of a room of derive kind `kind` ("router", ...; an elite's own), as the room's back wall wears it; null = none.
+static func art_for(kind: String, elite: bool) -> Texture2D:
+	var node := "elite" if elite and kind == "router" else String(ART_OF.get(kind, ""))
+	return load("%snode_%s.png" % [ART_DIR, node]) as Texture2D if node != "" else null
 
 
 static func _kind_to_type(kind_id: String) -> String:
@@ -707,16 +726,33 @@ func _lay_arrow(tid: String, kk: float) -> void:
 		e = TargetEdgeMarker.edge_point(usable, cc + d * usable.size.length(), margin)
 	var at: Vector2 = e["at"]
 	var dir: Vector2 = e["dir"]
+	var wsize := _arrow_word.global_rect().size
+	at += _clear_of_rooms(Rect2(at, Vector2.ZERO).expand(at - dir * (SHAFT_PX + WORD_BACK) * kk).grow_individual(0.0, wsize.y * 0.5, 0.0, wsize.y * 0.5)
+		.merge(Rect2(at - dir * (SHAFT_PX + WORD_BACK) * kk - wsize * 0.5, wsize)), absf(dir.x) >= absf(dir.y))
 	var tail := at - dir * SHAFT_PX * kk
 	_arrow_mark.clear()
 	for s in PencilShapes.arrow(PackedVector2Array([tail, tail.lerp(at, 0.5), at]), HEAD_PX * kk, ARROW_SEED):
 		_arrow_mark.add_stroke(s)
-	var wsize := _arrow_word.global_rect().size
 	_arrow_word.position = tail - dir * WORD_BACK * kk - wsize * 0.5
 	_arrow_mark.visible = true
 	_arrow_word.visible = true
 	_arrow_mark.modulate.a = _arrow_k
 	_arrow_word.modulate.a = _arrow_k
+
+
+## How far the arrow with its word (`mark`) moves along its edge of the frame, up and down or (`upright` false) sideways, to lie on no room one can choose:
+## the shortest way, up or left first; zero when there is no free place.
+func _clear_of_rooms(mark: Rect2, upright: bool) -> Vector2:
+	var rooms: Array[Rect2] = []
+	for id: String in state["options"]:
+		rooms.append(rig.room_box_px(id).grow(ARROW_AIR * k()))
+	var step := Vector2(0.0, mark.size.y * 0.25) if upright else Vector2(mark.size.x * 0.25, 0.0)
+	for i in ARROW_TRIES:
+		var by := step * float((i + 1) / 2) * (-1.0 if i % 2 == 1 else 1.0)
+		var there := Rect2(mark.position + by, mark.size)
+		if (i == 0 or usable.encloses(there)) and not rooms.any(func(b: Rect2) -> bool: return b.intersects(there)):
+			return by
+	return Vector2.ZERO
 
 
 ## The pencil rects (px in this control) the wax occupies: the arrow's box and its word (the "wax clear of UI" test reads them).
