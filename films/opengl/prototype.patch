@@ -1,0 +1,127 @@
+diff --git a/scripts/ui/city_view/city_view_ground.gd b/scripts/ui/city_view/city_view_ground.gd
+index f05777e90..171f2c044 100644
+--- a/scripts/ui/city_view/city_view_ground.gd
++++ b/scripts/ui/city_view/city_view_ground.gd
+@@ -43,6 +43,7 @@ func _init(p_look: CityViewLookData) -> void:
+ 	_view.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+ 	add_child(_view)
+ 	texture = _view.get_texture()
++	GlLight.all()
+ 	var env := Environment.new()
+ 	env.background_mode = Environment.BG_COLOR
+ 	env.background_color = look.sky
+diff --git a/scripts/ui/raid_board/raid_board_stage.gd b/scripts/ui/raid_board/raid_board_stage.gd
+index f09da3308..48a3fb6d6 100644
+--- a/scripts/ui/raid_board/raid_board_stage.gd
++++ b/scripts/ui/raid_board/raid_board_stage.gd
+@@ -88,6 +88,7 @@ func _init(p_look: RaidBoardLookData) -> void:
+ 	_air.visible = false
+ 	add_child(_air)
+ 	resized.connect(_sharpen)
++	GlLight.all()
+ 	var env := Environment.new()
+ 	env.background_mode = Environment.BG_COLOR
+ 	env.background_color = look.sky
+diff --git a/scripts/ui/world/gl_light.gd b/scripts/ui/world/gl_light.gd
+new file mode 100644
+index 000000000..4b9f072f1
+--- /dev/null
++++ b/scripts/ui/world/gl_light.gd
+@@ -0,0 +1,74 @@
++class_name GlLight
++extends RefCounted
++## Prototype. On OpenGL (Compatibility) the engine hands `source_color` inputs over in sRGB and wants ALBEDO in sRGB; our shaders reckon in linear light.
++
++const HELP := "\nvec3 gl_lin3(vec3 c) { c = max(c, vec3(0.0)); return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c)); }\nvec4 gl_lin4(vec4 c) { return vec4(gl_lin3(c.rgb), c.a); }\nvec3 gl_srgb(vec3 c) { c = max(c, vec3(0.0)); return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c)); }\nvec3 gl_undo(vec3 s) { vec3 y = pow((s + 0.055) / 1.055, vec3(2.4)); vec3 x = max(s, vec3(0.02)); for (int i = 0; i < 3; i++) x -= (x * (x * (x * 0.305306011 + 0.682171111) + 0.012522878) - y) / (x * (x * 0.915918033 + 1.364342222) + 0.012522878); return x; }\nvec3 gl_out(vec3 c) { return gl_undo(gl_undo(gl_srgb(c))); }\n"
++const FOLDERS := ["world", "city_view", "raid_board", "run_end", "city", "street_r2", "kit"]
++static var _was := {}
++static var log: Array[String] = []
++
++static func on() -> bool:
++	return RenderingServer.get_current_rendering_method() == "gl_compatibility"
++
++static func source(s: Shader) -> String:
++	return _was.get(s.resource_path, s.code)
++
++static func all() -> void:
++	if not on() or not _was.is_empty() or OS.has_environment("GL_RAW"):
++		return
++	for f: String in FOLDERS:
++		for n in DirAccess.get_files_at("res://shaders/" + f):
++			if n.ends_with(".gdshader"):
++				var s: Shader = load("res://shaders/%s/%s" % [f, n])
++				if (s.code.contains("shader_type spatial") or s.code.contains("shader_type sky")):
++					_was[s.resource_path] = s.code
++					s.code = patched(s.code, s.resource_path.get_base_dir())
++
++static func patched(code: String, folder: String) -> String:
++	if not on() or OS.has_environment("GL_RAW"):
++		return code
++	for i in 6:
++		for m in RegEx.create_from_string("(?m)^\\s*#include \"([^\"]+)\".*$").search_all(code):
++			var p := m.get_string(1)
++			if not p.begins_with("res://"): p = folder.path_join(p)
++			code = code.replace(m.get_string(0), _inc(p))
++	var bare := RegEx.create_from_string("//[^\n]*").sub(code, "", true)
++	code = bare
++	for m in RegEx.create_from_string("(?m)^\\s*(?:instance )?uniform (vec3|vec4|sampler2D) (\\w+)\\s*:[^;]*(?:source_color|hint_screen_texture)[^;]*;").search_all(bare):
++		var kind := m.get_string(1); var name := m.get_string(2); var decl := m.get_string(0)
++		code = code.replace(decl, "@@DECL@@")
++		if kind == "sampler2D":
++			code = _wrap(code, name)
++		else:
++			code = RegEx.create_from_string("(?<![\\w.])(?<!vec3 )(?<!vec4 )(?<!float )%s\\b(?!\\s*=[^=])" % name).sub(code, "gl_lin%s(%s)" % [kind[3], name], true)
++		code = code.replace("@@DECL@@", decl)
++	var at := code.find("render_mode"); if at < 0: at = code.find("shader_type")
++	at = code.find(";", at) + 1
++	code = code.insert(at, HELP)
++	var end := code.rfind("}")
++	var last := "\tALBEDO = gl_out(ALBEDO);\n"
++	if code.contains("shader_type sky"): last = "\tCOLOR = %s(COLOR);\n" % OS.get_environment("SKYF") if OS.has_environment("SKYF") else "\tCOLOR = gl_out(COLOR);\n"
++	elif code.contains("blend_premul_alpha"): last = "\tALBEDO = gl_srgb(ALBEDO / max(ALPHA, 0.001)) * ALPHA;\n"
++	elif code.contains("blend_add"): last = "\tALBEDO = gl_srgb(ALBEDO);\n"
++	return code.substr(0, end) + last + code.substr(end)
++
++static func _inc(p: String) -> String:
++	return "\n// from " + p + "\n" + "\n".join(Array(FileAccess.get_file_as_string(p).split("\n")).map(func(l: String) -> String:
++		return l.replace("#include \"", "#include \"" + p.get_base_dir() + "/") if l.begins_with("#include \"") and not l.contains("res://") else l))
++
++static func _wrap(code: String, name: String) -> String:
++	var r := RegEx.create_from_string("\\b(texture|textureLod|textureGrad)\\(%s\\b" % name)
++	var from := 0
++	while true:
++		var m := r.search(code, from)
++		if m == null: return code
++		var i := m.get_start() + m.get_string(1).length(); var depth := 0
++		while true:
++			if code[i] == "(": depth += 1
++			elif code[i] == ")":
++				depth -= 1
++				if depth == 0: break
++			i += 1
++		code = code.insert(i + 1, ")").insert(m.get_start(), "gl_lin4(")
++		from = i + 8
++	return code
+diff --git a/scripts/ui/world/world_shaders.gd b/scripts/ui/world/world_shaders.gd
+index 893e06bdc..9357519f2 100644
+--- a/scripts/ui/world/world_shaders.gd
++++ b/scripts/ui/world/world_shaders.gd
+@@ -64,7 +64,8 @@ static func of(part: String) -> Shader:
+ 
+ 
+ static func _with(shader: Shader, vertex: String, fragment: String, after: String) -> Shader:
+-	var code := shader.code
++	GlLight.all()
++	var code := GlLight.source(shader)
+ 	var folder := shader.resource_path.get_base_dir()
+ 	if vertex == HOUSE:  # it needs the districts too
+ 		code = _swap(code, "#include \"raid_board.gdshaderinc\"", "#include \"res://shaders/city_view/city_view.gdshaderinc\"", shader)
+@@ -82,7 +83,7 @@ static func _with(shader: Shader, vertex: String, fragment: String, after: Strin
+ 		code = _swap(code, "void vertex() {\n", "varying flat float ws_number;\nvoid vertex() {\n\tws_number = UV2.x;\n", shader)
+ 	var end := code.rfind("}")
+ 	var out := Shader.new()
+-	out.code = code.substr(0, end) + after + code.substr(end)
++	out.code = GlLight.patched(code.substr(0, end) + after + code.substr(end), folder)
+ 	return out
+ 
+ 
