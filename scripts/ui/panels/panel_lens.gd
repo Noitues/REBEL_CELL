@@ -39,7 +39,7 @@ func tell(on: Rect2, p_thing: Dictionary, own: Control = null) -> void:
 		pic = s.y + PAD
 	elif not (thing.get("sign", {}) as Dictionary).is_empty():
 		pic = PICTURE
-	var words := tr(String(thing.get("says", "")))
+	var words := String(thing.get("says", ""))
 	var font := Palette.body_medium()
 	var text_high := font.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, WIDE - PAD * 2.0, WORDS_PX).y if words != "" else 0.0
 	_high = pic
@@ -77,9 +77,9 @@ func _draw() -> void:
 		PanelKit.sign(self, thing["sign"], Vector2(WIDE * 0.5, PAD + SIGN_R), SIGN_R)
 	var y := _high + PAD + NAME_PX * 0.72
 	if _own == null:
-		PanelKit.fit(self, tr(String(thing.get("name", ""))), Vector2(PAD, y), WIDE - PAD * 2.0, NAME_PX, Palette.STICKER_FILL_YELLOW[0])
+		PanelKit.fit(self, String(thing.get("name", "")), Vector2(PAD, y), WIDE - PAD * 2.0, NAME_PX, Palette.STICKER_FILL_YELLOW[0])
 	else:
 		y = _high
-	var words := tr(String(thing.get("says", "")))
+	var words := String(thing.get("says", ""))
 	if words != "":
 		PanelKit.block(self, words, Vector2(PAD, y + PAD * 0.5 + WORDS_PX), WIDE - PAD * 2.0, WORDS_PX, Palette.TEXT_HI)

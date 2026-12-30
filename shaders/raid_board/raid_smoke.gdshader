@@ -8,6 +8,7 @@ uniform vec3 tone : source_color = vec3(0.17, 0.14, 0.14);
 uniform float front = 0.0;
 uniform float bulk = 1.0; // of its size on the map
 uniform float out_share = 0.0;
+uniform vec3 clear_of[24]; // what is read on the map (world x, z, how far round): it is thin there
 uniform vec4 stands[12]; // units (world x, z, reach): it blows past them, not before them
 varying float age;
 varying float stack; // 1: one of a column
@@ -44,6 +45,11 @@ void vertex() {
 		if (stands[i].z <= 0.0) continue;
 		vec3 q = mid - eye * ((mid.y - stands[i].z * 0.7) / eye.y); // where it is seen against a unit
 		size *= smoothstep(0.9, 1.9, max(0.0, distance(q.xz, stands[i].xy) - size * 0.6) / stands[i].z + 0.3);
+	}
+	for (int i = 0; i < 24; i++) {
+		if (clear_of[i].z <= 0.0) continue;
+		vec3 on = mid - eye * (mid.y / eye.y);
+		size *= smoothstep(0.75, 1.5, (distance(on.xz, clear_of[i].xy) - size * 0.4) / clear_of[i].z);
 	}
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(foot + climb + spin * body * size, 1.0);
 }

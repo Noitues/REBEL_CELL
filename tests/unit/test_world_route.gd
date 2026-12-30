@@ -110,3 +110,25 @@ func test_every_campaign_site_has_a_stretch_of_street_of_its_own() -> void:
 		var key := "%d %s" % [mini(s.tier, 3), there]
 		assert_false(seen.has(key) and s.tier < 4, "%s and %s" % [s.id, seen.get(key)])
 		seen[key] = s.id
+
+
+func test_the_street_chooses_houses_that_hold_every_room_of_the_run() -> void:
+	var need := PackedInt32Array([4, 4, 4, 4, 4, 4, 2])  # the most rooms the rules give a step, all the way
+	var kinds := {}
+	for step in need.size():
+		for lane in need[step]:
+			kinds["r%d_%d" % [step, lane]] = {"kind": "router", "elite": false}
+	assert_eq(WorldStreetPlan.needs(kinds), need)
+	var look: Dictionary = StreetRouteConfigData.shipped().world
+	var city := RaidBoardCity.read(String(look["city"]))
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(String(look["districts"])))
+	for s: Dictionary in d["sites"]:
+		if int(s["id"]) != 3:
+			continue
+		var which := _world.layer.streets[3]
+		var plan := WorldStreetPlan.of(city, which.x, Vector2(s["x"], s["y"]), 420.0, 0.1, which.y == 1)
+		var rooms := plan.rooms(8, StreetR2OneCity.floor_bu(), 0.12, need)
+		for id: String in kinds:
+			assert_true(rooms.has(id), id)
+		for k in range(1, plan.columns.size()):
+			assert_gt(float(plan.columns[k]["u"]), float(plan.columns[k - 1]["u"]), "left to right")

@@ -41,6 +41,21 @@ func holds(at: Vector2) -> bool:
 	return false
 
 
+## The page comes onto the picture: `t` of the opening is over.
+func arrive(t: float, look: PanelLook) -> void:
+	land(_ease(t, look.beat_first), _ease(t, look.beat_rest), look)
+
+
+## The page goes: `t` of a turn to another panel or of the closing is over.
+func go(t: float, look: PanelLook) -> void:
+	var gone := 1.0 - clampf(t / look.gone_by, 0.0, 1.0)
+	land(gone, gone, look)
+
+
+static func _ease(t: float, span: Vector2) -> float:
+	return 1.0 - pow(1.0 - clampf((t - span.x) / (span.y - span.x), 0.0, 1.0), 3.0)
+
+
 ## Moves the things: 0 is not here, 1 is landed, for the first beat and for the rest.
 func land(one: float, two: float, look: PanelLook) -> void:
 	_put(first, one, look)

@@ -74,7 +74,7 @@ func _draw() -> void:
 	if not model.open and picked == CityViewModel.NOWHERE:  # else a picked place's own name may stand there
 		words(self, tr(THEIR_HQ), px(CityViewModel.THEIRS) + Vector2(24, -2), look.text_name, Palette.TEXT_MID)
 	for id in model.places():
-		_beam(px(id), moves.at("lamp%d" % id))
+		_beam(px(id), moves.at("lamp%d" % id) * _here(id))
 	for id: int in posts:  # which place a photo belongs to
 		draw_line(px(id), posts[id], Palette.VINYL_EXTRUDE, 9.0, true)
 		draw_line(px(id), posts[id], Palette.STICKER_DIE_CUT, 4.0, true)
@@ -84,20 +84,23 @@ func _draw() -> void:
 	_home(px(CityViewModel.HOME))
 	for id in model.places():
 		var c := px(id)
+		if _here(id) <= 0.0:
+			continue
 		if id != picked and id == hot:
 			draw_arc(c, look.coin + 9.0, 0, TAU, 40, Palette.STICKER_SAFE, 3.0, true)
 		if id != CityViewModel.THEIRS:
 			var back := picked != CityViewModel.NOWHERE and id != picked
-			_coin(id, c, look.coin * (0.8 if back else 1.0), Palette.STICKER_SAFE.darkened(0.35 if back and id != hot else 0.0))
+			_coin(id, c, look.coin * (0.8 if back else 1.0) * _here(id), Palette.STICKER_SAFE.darkened(0.35 if back and id != hot else 0.0))
 		if held and id == hot and id != picked:  # the photo hides what is beside the coin
 			words(self, tr(model.sites[id]["name"]), c + Vector2(0, -look.coin - 22.0), look.text_big, Palette.STICKER_SAFE, true)
 		elif (picked == CityViewModel.NOWHERE and id != leaving) or (id == hot and id != picked):
-			_label(id, c)
+			if _here(id) >= 1.0:
+				_label(id, c)
 	if hit != CityViewModel.NOWHERE:  # what they would come for
 		words(self, tr(model.sites[hit]["name"]), px(hit) + Vector2(look.coin_ours + 30.0, -10.0), look.text_name, Palette.TEXT_HI)
 	for id in model.gone:  # it was ours: no power, no colour
 		var c := px(id)
-		if not model.free.has(id):
+		if not model.free.has(id) or _here(id) <= 0.0:
 			_coin(id, c, look.coin_ours, Palette.DISABLED)  # the view crosses it out in pencil
 	if picked != CityViewModel.NOWHERE:
 		_gives(px(picked) + gives_at + (_aside() * moves.at("aside") if gives_at == look.gives_at else Vector2.ZERO))
@@ -129,6 +132,11 @@ func settle_gives() -> void:
 
 
 ## Name and tier of a place that can be taken.
+## How far place `id`, which can be taken, has come up (`CityView.raise_lamps`).
+func _here(id: int) -> float:
+	return moves.at("come%d" % id, 1.0)
+
+
 func _label(id: int, c: Vector2) -> void:
 	if id == CityViewModel.THEIRS:
 		words(self, tr(THEIR_HQ), c + Vector2(look.coin + 8.0, 0), look.text_big, Palette.STICKER_SAFE)

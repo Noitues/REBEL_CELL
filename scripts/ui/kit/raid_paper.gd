@@ -81,6 +81,10 @@ var body: VBoxContainer
 ## 1B's sheet under the words, and the layer the Cell's view of it draws on.
 var paper: CorpPaperPanel
 var _deco_node: Control
+## A larger print for the rows added after it is set (0 = the sizes of a small sheet): the height of a row, of its label, of its value (px at 1.0).
+var row_high: float = 0.0
+var row_label_px: int = 0
+var row_value_px: int = 0
 var title_label: Label
 var sub_label: Label
 var _k: float = 1.0
@@ -193,10 +197,11 @@ func add_row(label: String, value: String, value_col: Color = Palette.INK, value
 	row.name = "Row_%d" % body.get_child_count()
 	row.add_theme_constant_override("separation", roundi(ROW_SEPARATION * _k))
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.custom_minimum_size.y = row_high * _k
 	var l := Label.new()
 	l.text = label
 	l.add_theme_font_override("font", Palette.paper())
-	l.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
+	l.add_theme_font_size_override("font_size", UiTheme.font_px(row_label_px if row_label_px > 0 else UiTheme.CAPTION))
 	l.add_theme_color_override("font_color", Palette.INK.lerp(Palette.PAPER, ROW_LABEL_FADE))
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -208,7 +213,7 @@ func add_row(label: String, value: String, value_col: Color = Palette.INK, value
 		v.name = value_name
 	v.text = value
 	v.add_theme_font_override("font", Palette.display())
-	v.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.BODY))
+	v.add_theme_font_size_override("font_size", UiTheme.font_px(row_value_px if row_value_px > 0 else UiTheme.BODY))
 	v.add_theme_color_override("font_color", value_col)
 	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	v.size_flags_vertical = Control.SIZE_SHRINK_CENTER

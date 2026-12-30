@@ -260,6 +260,18 @@ func _after_person() -> void:
 	_light()
 
 
+## The places that can be taken come up one after the other, lamp, coin and name: when the city is given back after something that hid them.
+func raise_lamps() -> void:
+	moves.instant = _instant()
+	var n := 0
+	for id in model.places():
+		moves.put("come%d" % id, 0.0)
+		moves.go("come%d" % id, 1.0, look.lamp_comes.x, n * look.lamp_comes.y)
+		n += 1
+	_dirty = true
+	_apply()
+
+
 ## The lamps, and how dark the rest is.
 func _light() -> void:
 	for id in model.places():
@@ -324,7 +336,7 @@ func _apply() -> void:
 	var lamps := []
 	for id in model.places():
 		var p := stage.at(id)
-		lamps.append(Vector4(p.x, p.y, look.lamp_reach, moves.at("lamp%d" % id)))
+		lamps.append(Vector4(p.x, p.y, look.lamp_reach, moves.at("lamp%d" % id) * moves.at("come%d" % id, 1.0)))
 	stage.set_spots(lamps)
 	stage.set_fires(model.fires.map(func(id: int) -> Vector4: return Vector4(stage.at(id).x, stage.at(id).y, look.fire.x, look.fire.y)))
 	stage.set_hush(moves.at("dark"))

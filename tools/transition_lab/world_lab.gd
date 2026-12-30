@@ -167,7 +167,7 @@ func _measure() -> void:
 			await get_tree().process_frame
 			gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
 		var whole := (Time.get_ticks_usec() - start) / 1000.0 / frames
-		gpu.sort()
+		IdSort.sort_ids(gpu)
 		print("MEASURED %-9s frame %7.2f ms, card middle %7.2f ms, worst %7.2f ms,%s" % [s, whole, gpu[gpu.size() / 2], gpu[-1], _counts()])
 	get_tree().quit()
 
@@ -186,7 +186,7 @@ func _poses() -> void:
 	var r := world.rest(campaign.model())
 	rest = _slant(r)
 	picked = _slant(world.leaned(r, site))
-	before = world.street_pose(40.0)
+	before = world.first_pose()
 	on = world.street_pose(78.0)
 	on.yaw -= 2.0
 	var there := world.at(THEIRS)
@@ -224,6 +224,8 @@ func show_at(edge: String, t: float) -> void:
 			world.show_from(title.mix(rest, smoothstep(0.0, 1.0, (t - 0.5) / 2.0)))
 		"run":
 			world.show_from(world.run_pose())
+		"stand":  # t: metres along the street
+			world.show_from(world.street_pose(t))
 		"fallen":  # t 0: dark but for the corporation's name; 1: ours has climbed the house
 			world.show_from(before)
 			world.set_dark(1.0)

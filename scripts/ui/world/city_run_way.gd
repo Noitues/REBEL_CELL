@@ -41,7 +41,7 @@ func down(p_site: int) -> void:
 	_back = world.shown()
 	_prepare(site)
 	view.hold(true)
-	world.descend(world.street_pose(world.numbers.first_stand)).ended.connect(func(_skipped: bool) -> void:
+	world.descend(world.first_pose()).ended.connect(func(_skipped: bool) -> void:
 		_fade()
 		arrived.emit(), CONNECT_ONE_SHOT)
 

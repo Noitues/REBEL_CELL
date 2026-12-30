@@ -6,7 +6,10 @@ render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_always;
 // CUSTOM0.xyz = how far the point is from each hard edge of its triangle, .w = 1 when it says so (raid_kit.py).
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "raid_board.gdshaderinc"
+uniform vec4 door_at = vec4(0.0); // the searchers' light out of a house (RaidBoardHouse.shine_on): world x, y, z, how far it reaches; none = 0
+uniform vec3 door_color = vec3(0.0);
 uniform float hot = 0.0;
+uniform vec3 rim_color : source_color = vec3(1.0, 0.66, 0.26);
 uniform float dim = 1.0; // what a blackout leaves of its paint
 uniform float sunk = -100.0; // what stands in the foam does not show
 uniform float blink = 0.0; // its lamps blink
@@ -81,8 +84,14 @@ void fragment() {
 		float to_lamp = dot(way, normalize(lamp_at.xyz - at));
 		paint += bare * lamp_color * lamp_at.w * (1.0 - rb_dark(at.xz)) * (to_lamp > 0.6 ? 0.48 : (to_lamp > 0.2 ? 0.2 : 0.0));
 		vec3 flames = rb_fire_on(at, way, rc_time(TIME)), all_round = rb_fire(at.xz, rc_time(TIME));
-		paint *= mix(vec3(1.0), vec3(0.75, 0.4, 0.34), clamp(dot(all_round, vec3(1.2)), 0.0, 1.0)); // beside a fire what it does not reach is dark and red
+		paint *= mix(vec3(1.0), vec3(0.75, 0.4, 0.34), clamp(dot(all_round, vec3(1.2)), 0.0, 1.0) * (1.0 - 0.75 * hot)); // beside a fire what it does not reach is dark and red
 		paint += (bare + 0.05) * flames * 4.6;
+		if (door_at.w > 0.0) {
+			vec3 to = door_at.xyz - at;
+			float near = 1.0 - length(to.xz) / door_at.w, face = dot(way, normalize(to));
+			float rim = step(0.6, 1.0 - abs(dot(way, normalize(INV_VIEW_MATRIX[2].xyz)))) * step(-0.35, face); // it stands behind them: their edges take it
+			paint += (bare + 0.06) * door_color * (near > 0.45 ? 1.0 : (near > 0.0 ? 0.5 : 0.0)) * ((face > 0.45 ? 1.0 : (face > -0.1 ? 0.45 : 0.0)) + 1.6 * rim);
+		}
 		// ink along the hard edges, never thinner than a pixel can show
 		if (far.w > 0.5) {
 			vec3 px = max(fwidth(far.xyz), vec3(1e-6));
@@ -92,18 +101,21 @@ void fragment() {
 		}
 		paint *= dim;
 		paint = mix(paint, vec3(0.75, 0.5, 0.3) * (0.4 + bare), hot * step(0.68, 1.0 - abs(dot(way, normalize(INV_VIEW_MATRIX[2].xyz)))) * step(0.0, way.y)); // against the flames it stands out by a pale rim
-		paint += sign_color * sign_color * UV2.y * UV2.y * 0.55 * (0.3 + bright);
+		paint += sign_color * sign_color * UV2.y * UV2.y * (0.55 - 0.35 * hot) * (0.3 + bright);
 		float edge = 1.0 - abs(dot(way, normalize(INV_VIEW_MATRIX[2].xyz)));
 		paint += vec3(0.07, 0.1, 0.13) * step(0.74, edge) * step(-0.1, way.y); // a cold line of sky light
 		vec2 across = normalize(INV_VIEW_MATRIX[0].xz);
 		float side = dot(way.xz, across);
 		vec3 tube = rb_neon(side > 0.0 ? 0.1 : 0.6);
 		paint += tube * (0.05 + bare * 0.55) * step(0.52, abs(side)) * step(way.y, 0.6) * (0.35 + 0.65 * step(0.5, edge)) * 0.6 * neon * (1.0 - rb_dark(at.xz)) * (1.0 - hot);
-		col = mix(paint, paint * 0.85 + vec3(1.0, 0.56, 0.2) * 0.7 * smoothstep(0.5, 0.75, edge) * step(-0.2, -way.y) + fire_color * (0.05 + 0.08 * sin(rc_time(TIME) * 11.0 + at.x)) * max(0.2, -way.y + 0.8), hot);
+		col = mix(paint, paint * 0.95 + bare * 0.06 + vec3(1.0, 0.56, 0.2) * 0.7 * smoothstep(0.5, 0.75, edge) * step(-0.2, -way.y) + fire_color * (0.05 + 0.08 * sin(rc_time(TIME) * 11.0 + at.x)) * max(0.2, -way.y + 0.8), hot);
+		vec3 eye = INV_VIEW_MATRIX[2].xyz;
+		vec3 beyond = normalize(vec3(-eye.x, 0.55 * length(eye.xz), -eye.z)); // who burns has the fire behind it: a warm rim on what looks away from us
+		col += rim_color * hot * (step(0.56, dot(way, beyond)) + 0.6 * step(0.62, edge) * step(-0.1, way.y)) * (0.62 + bare * 0.3);
 	} else if (COLOR.a < 0.12) col = rb_linear(COLOR.rgb) * 1.9 * (1.0 - blink * step(0.5, fract(rc_time(TIME) * 1.4))) * (UV2.y > 0.1 && fract(rc_time(TIME) * 1.5 + UV2.y) > 0.5 ? 0.3 : 1.0);
 	else if (COLOR.a < 0.37) col = sign_color.b > sign_color.r ? mix(sign_color, vec3(1.0), 0.22) * 1.3 : sign_color * sign_color * vec3(1.35, 0.5, 0.45); // the symbol is a lamp: it shines the same in any light
-	else if (COLOR.a < 0.62) col = rb_linear(sign_color) * 1.7;
-	else col = mix(rb_linear(sign_color), vec3(1.0), 0.6) * 3.4;
+	else if (COLOR.a < 0.62) col = rb_linear(sign_color) * (1.7 - 0.35 * hot);
+	else col = mix(rb_linear(sign_color), vec3(1.0), 0.6) * (3.4 - 1.9 * hot); // no glow over the red while it burns
 	if (gone > 0.0 && left < 0.07) col = vec3(1.4); // it breaks off white-hot
 	ALBEDO = mix(col, col * 2.1 + 0.05, flash * step(0.87, COLOR.a)); // a hard light on it, its shape stays
 	ALPHA = 1.0; // drawn after the blueprint, which shows through walls

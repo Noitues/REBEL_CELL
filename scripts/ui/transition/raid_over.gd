@@ -137,6 +137,7 @@ func close() -> void:
 	city.hand.self_modulate.a = 1.0
 	_quiet.warm(_after.heat, _after.next_line())
 	_quiet.let_go(_after)
+	city.raise_lamps()
 
 
 ## The raided place goes straight across the screen: from where the board has it to beside us, then to its place in the city at rest.

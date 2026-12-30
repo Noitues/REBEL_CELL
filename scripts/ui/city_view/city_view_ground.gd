@@ -149,6 +149,20 @@ func set_front(id: int, from: Vector2, share: float, wakes: bool = false) -> voi
 	_all(&"fronts", _fronts)
 
 
+## One front over many districts: the power of all `ids` has come `metres` far from `from`.
+func set_wide_front(ids: Array[int], from: Vector2, metres: float) -> void:
+	for id in ids:
+		_fronts[id] = Vector4(from.x, from.y, metres, 0.0) * look.metre + Vector4(0, 0, 0, 1)
+	_all(&"fronts", _fronts)
+
+
+## No front runs in `ids` any more: they are as `set_ground` says.
+func drop_fronts(ids: Array[int]) -> void:
+	for id in ids:
+		_fronts[id] = Vector4.ZERO
+	_all(&"fronts", _fronts)
+
+
 ## District `id` stays as bright as it is when all else goes dark (NOWHERE: none).
 func keep(id: int) -> void:
 	_all(&"keep_id", id)
