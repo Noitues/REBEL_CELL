@@ -361,7 +361,11 @@ func _start_launched(operative_id: StringName, site_id: StringName) -> void:
 	if s == null:
 		return
 	_report(s.last_events)
-	# H24 S15: the briefing belongs to the run's route (it ends when the player leaves it).
+	_brief(site_id)
+
+
+## H24 S15: the briefing belongs to the run's route (it ends when the player leaves it).
+func _brief(site_id: StringName) -> void:
 	Dialogue.briefing(RunManager.campaign.corporation_id, site_id, RunManager.campaign.campaign_seed, "route")
 
 
@@ -1912,7 +1916,9 @@ func show_city(by: String = "") -> void:
 	city_map = map
 	map.send = _send_from_city
 	map.stand = _stand_of_run
-	map.in_street.connect(func() -> void: RunBridge.across(self, RunManager.NETRUN_SCENE))
+	map.in_street.connect(func() -> void:
+		_brief(resume_site())
+		RunBridge.across(self, RunManager.NETRUN_SCENE))
 	map.bought.connect(_buy_in_city)
 	map.recalled.connect(recall)
 	map.person_opened.connect(func(id: StringName) -> void: open_loadout(RunManager.campaign.get_operative(id)))
@@ -1925,6 +1931,9 @@ func show_city(by: String = "") -> void:
 	var bridge := RunBridge.under_way()
 	if bridge == null or not bridge.crosses:
 		map.open(facts, urgent)
+		if bridge != null:
+			map.wait()
+			bridge.there.connect(map.rise, CONNECT_ONE_SHOT)
 		return
 	var turn: CityTurn = CityRunMemory.take(facts, RunManager.corporation) if not RunManager.has_active_run() else null
 	if turn == null:
@@ -1958,10 +1967,10 @@ func _send_from_city(site_id: StringName, operative_id: StringName) -> bool:
 		return false
 	var before := city_map.facts
 	AudioDirector.play_sfx("jack_in")
-	_start_launched(operative_id, site_id)
+	_report(RunManager.start_run(operative_id, site_id).last_events)
 	CityRunMemory.keep(RunManager.netrun, before)
 	if _stand_of_run() == null:
-		RunManager.go_to_netrun(Callable(), site_id)
+		RunManager.go_to_netrun(_brief.bind(site_id), site_id)
 		return false
 	return true
 

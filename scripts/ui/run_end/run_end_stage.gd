@@ -194,6 +194,16 @@ func leave(k: float) -> void:
 		place.leave(k)
 
 
+## Goes on under `parent`, with all its lights: the next screen takes it along.
+func carry_to(parent: Node) -> void:
+	var there := place as EndWorld
+	if there != null:
+		there.carried = true
+	reparent(parent)
+	if there != null:
+		there.carried = false
+
+
 ## The city takes the photo and the Heat line over, now and where they are: returns the photo's middle (px), its size as a `CityHandPhoto` and its tilt.
 ## The word falls off; the verb is gone with its press.
 func hand_over() -> Vector4:

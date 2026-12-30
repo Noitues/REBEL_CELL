@@ -87,10 +87,25 @@ func show_facts(p_facts: CityCampaign, by: String = "", urgent: String = "") -> 
 	_urge(urgent)
 
 
+## Another screen's picture still hides the city, whose lamps would shine through it: no signs until `rise`.
+func wait() -> void:
+	round.view.modulate.a = 0.0
+	round.view.lamp_share = 0.0
+	_signs(false)
+
+
+## The city can be seen: the places come up one after the other.
+func rise() -> void:
+	round.view.modulate.a = 1.0
+	round.view.lamp_share = 1.0
+	round.view.raise_lamps()
+	_signs(true)
+
+
 ## The run is over, `end` shows its last picture: up out of the street to the city, which tells `turn`. `end` null: the run was left open.
 func tell(turn: CityTurn, end: RunEndStage) -> void:
 	if end != null:
-		end.reparent(self)
+		end.carry_to(self)
 	round.view.answer(turn)
 	round.view.take_over(end)
 	round.view.play()
@@ -103,6 +118,7 @@ func resume(place: int) -> void:
 
 func _urge(word: String) -> void:
 	if word == _word:
+		_place()
 		return
 	_word = word
 	if _urgent != null:

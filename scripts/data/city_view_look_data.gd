@@ -148,6 +148,9 @@ func validate() -> Array[String]:
 		var v: Vector2 = get(key)
 		if v.y <= v.x:
 			out.append("%s: must end after it starts" % key)
+	for key in ["network_at", "to_city_at"]:
+		if not Rect2(0, 0, 1280, 720).has_point(get(key)):
+			out.append("%s: must lie on the screen" % key)
 	if heat_bar.end.x > 915.0:
 		out.append("heat_bar: must end by 915, the panels' stickers hang right of it")
 	return out

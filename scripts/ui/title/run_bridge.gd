@@ -121,7 +121,7 @@ static func to_city(screen: Control, city: TitleCity, facts: CityViewModel) -> b
 	city.take(facts)
 	RunManager.warm(RunManager.HQ_SCENE)
 	b._run = CameraRun.start(b, city.to_rest(), city.show_from)
-	b._run.ended.connect(func(_skipped: bool) -> void: b._change(RunManager.HQ_SCENE, b._clear_up), CONNECT_ONE_SHOT)
+	b._run.ended.connect(func(_skipped: bool) -> void: b._change(RunManager.HQ_SCENE, b._across), CONNECT_ONE_SHOT)
 	return true
 
 
@@ -144,7 +144,7 @@ static func across(screen: Control, scene: String, end: RunEndStage = null) -> b
 	b.crosses = true
 	if end != null:
 		b.brings = end
-		end.reparent(b)
+		end.carry_to(b)
 	b._change(scene, b._across)
 	return true
 
@@ -235,7 +235,10 @@ func _clear_up() -> void:
 
 func _across() -> void:
 	there.emit()
-	_clear_up()
+	if brings != null:  # the photo is the city's from here: the same World is under the picture, nothing to fade
+		queue_free()
+	else:
+		_clear_up()
 
 
 # --- Home ---------------------------------------------------------------------------------------
