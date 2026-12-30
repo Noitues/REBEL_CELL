@@ -117,6 +117,12 @@ func falls(_u: Dictionary, _frame: Dictionary) -> Dictionary:
 	return {}
 
 
+## Seconds since what holds unit `u` in the frame on the board has it (less than 0: so many still to go; until then it is shown as in the frame
+## before). INF: as the marks have it.
+func met(_u: Dictionary) -> float:
+	return INF
+
+
 ## Where a cue looks when it says `what`: "victim" (whom the event takes out) or "maker" (what did it): city points. `frame` is the one it is about.
 func looks(_what: String, _frame: Dictionary) -> PackedVector2Array:
 	return PackedVector2Array()
