@@ -84,6 +84,7 @@ uniform vec3 ink : source_color = vec3(0.012, 0.01, 0.022);
 // and the back wall has a hole where they stand; `door_lamp` = the lamp over the door, `crack` = the light of the store at the seam
 // (rgb, a = how much of it), `print_tex` = the owner's print round it.
 uniform bool locked = false;
+uniform bool night_behind = false;  // no store behind the leaves: one looks out
 uniform float door_lamp = 0.0;
 uniform float bar_rim = 0.0;  // how much of the store's light (`crack`) the edges of a boss's bars catch
 uniform float lamp_y = 0.0;
@@ -250,7 +251,7 @@ void fragment() {
 	bool on_leaf = surf == 0 && face.w > 0.5;
 	if (locked && surf == 0 && !on_leaf && abs(uv.x - size.x * 0.5) < size.x * 0.46 && uv.y < size.y * 0.965) {
 		// Between the leaves lies the store, the same one a room without a lock shows; behind a leaf nothing of the wall is left.
-		if (abs(uv.x - size.x * 0.5) >= door_open * size.x) {
+		if (night_behind || abs(uv.x - size.x * 0.5) >= door_open * size.x) {
 			discard;
 		}
 		in_store = true;
@@ -457,7 +458,7 @@ void fragment() {
 		float worn = step(0.22, rcl_vnoise2(uv * 8.0 + 3.0));
 		c = mix(c, vec3(0.75, 0.88, 0.95) * (0.10 + rcl_luma(c) * 1.9), cr.a * worn * crest_k);
 	}
-	if (surf == 1 && door_open > 0.0) {
+	if (surf == 1 && door_open > 0.0 && !night_behind) {
 		// The store's light falls out on the floor.
 		float from = (1.0 - f.y) * size.y;
 		float half_f = door_open * size.x + from * 0.35;

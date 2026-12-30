@@ -1,0 +1,325 @@
+class_name RaidBoardBusy
+extends RaidBoardPart
+## BUSY HANDS (docs/storyboards/raid/busy_hands.md), package 7 of the raid board: a SCOUT cuts one of our traps, another one goes off close by, a spark
+## runs down the street from that to this and through its own cutters. It falls to 0s and 1s in a ring round the trap it was cutting, which is whole
+## again. The same for every kind of trap. View only; its clock runs from the moment the other trap goes off.
+
+const BRANCHES := 3
+const JAGS := 6
+## The spark and the arc have another shape so many times a second.
+const FLICKERS := 24.0
+## Heights over the street of what runs down it, and of the cutters (own heights).
+const LOW := 0.06
+const CUTTERS := 0.16
+const ALONG := 12
+## Bent over its work; and as the spark goes through it.
+const WORKS := {"hip": Vector3(0, -0.13, 0.12), "turn": Vector3(0.2, 0, 0), "feet": -0.06, "lead": Vector3(-0.3, 0.05, 0.16), "head": Vector3(0.45, 0, 0)}
+const STIFF := {"hip": Vector3(0, 0.24, -0.02), "turn": Vector3(-0.16, 0, 0), "feet": -0.42, "loose": 0.5, "lead": Vector3(0.12, 0.34, 0.16), "rear": Vector3(0.12, 0.26, -0.16), "others": Vector3(0.12, 0.3, 0), "head": Vector3(-0.5, 0, 0), "whip": Vector3(-0.9, 0, 0), "shake": 0.09}
+
+var trails := RaidBoardTrails.new()
+var _run: Dictionary = {}  # what is on: {frame, us: ids, saved: id -> corner of the trap it cuts, from: id -> city point, way: id -> the street from the other trap to it, hits: id -> second}
+var _t := -1.0  # seconds since the other trap went off, less than 0 before
+var _works := 0.0  # seconds they have been seen at it
+var _bitten: Dictionary = {}  # corner -> how the bitten sticker there is drawn, until it is whole again
+var _done: Dictionary = {}
+var _over := false
+var _kept: Dictionary = {}  # unit id -> metres it keeps off the trap
+
+
+func built(stage: RaidBoardStage) -> void:
+	trails.over = true  # over the stickers on the road
+	if trails.get_parent() == null:
+		stage.add_to_city(trails)
+
+
+func opening(_model: RaidBoardModel) -> void:
+	_clear()
+
+
+func leave(phase: StringName) -> void:
+	if phase == EVENT:
+		_clear()
+
+
+func finishes() -> void:
+	_over = true
+	_heal()
+	trails.clear()
+
+
+func _clear() -> void:
+	_heal()
+	_run = {}
+	_t = -1.0
+	_works = 0.0
+	_done.clear()
+	_kept.clear()
+	_over = false
+	trails.clear()
+
+
+func _n(name: StringName) -> float:
+	return view.look.number(name)
+
+
+func _high() -> float:
+	return view.look.body_high * view.look.low_bulk
+
+
+## The scouts that `frame` puts out at their work, the nearest to the trap that goes off first; empty when there are none.
+func _plan(frame: Dictionary) -> Dictionary:
+	var trap := int(view.what().get("trap", -1))
+	var caught := {}
+	for c: Dictionary in frame["combos"]:
+		if c["kind"] == "BUSY":
+			for id: Variant in c["us"]:
+				caught[int(id)] = true
+	if caught.is_empty() or trap < 0:
+		return {}
+	var front := RaidBoardFront.even(view.model, trap, 1.0)
+	var us: Array[int] = []
+	var saved := {}
+	var from := {}
+	var way := {}
+	for u: Dictionary in view.marks.frame()["units"]:
+		var id := int(u["id"])
+		var n := int(u["corner"])
+		if not caught.has(id) or u["out"] or n < 0:
+			continue
+		us.append(id)
+		saved[id] = n
+		from[id] = view.marks.spots()[id] if view.stage.near() > 0.5 and view.marks.spots().has(id) else view.marks.out_from_under(view.model.corners[n], n)
+		way[id] = _street(front, trap, n)
+	us.sort_custom(func(a: int, b: int) -> bool:
+		var far_a := front.far_to(saved[a])
+		var far_b := front.far_to(saved[b])
+		return a < b if is_equal_approx(far_a, far_b) else far_a < far_b)
+	return {"frame": frame, "us": us, "saved": saved, "from": from, "way": way, "hits": {}} if not us.is_empty() else {}
+
+
+## The way down the streets from corner `from`, where `front` starts, to corner `to`.
+func _street(front: RaidBoardFront, from: int, to: int) -> PackedVector2Array:
+	var way: Array[int] = [to]
+	var streets: Array = view.model.data["streets"]
+	while way[0] != from and way.size() <= streets.size():
+		var best := -1
+		for i in streets.size():
+			var a := int(streets[i]["a"])
+			var b := int(streets[i]["b"])
+			var next := b if a == way[0] else a if b == way[0] else -1
+			if next >= 0 and front.far_to(next) < front.far_to(way[0]) and (best < 0 or front.far_to(next) < front.far_to(best) or (front.far_to(next) == front.far_to(best) and next < best)):
+				best = next
+		if best < 0:
+			return PackedVector2Array([view.model.corners[from], view.model.corners[to]])  # no street joins them
+		way.push_front(best)
+	return view.model.path(way) if way.size() > 1 else PackedVector2Array([view.model.corners[from], view.model.corners[to]])
+
+
+## "victim": the scout and the trap it cuts; "maker": that trap alone.
+func looks(what: String, frame: Dictionary) -> PackedVector2Array:
+	var q := _run if not _run.is_empty() else _plan(frame)
+	if q.is_empty() or not what in ["victim", "maker"]:
+		return PackedVector2Array()
+	var first: int = q["us"][0]
+	var out := PackedVector2Array([view.model.corners[q["saved"][first]]])
+	if what == "victim":
+		out.append(q["from"][first])
+	return out
+
+
+## Cue {do: "part", what: "work"}: they are at it.
+func cue(q: Dictionary) -> void:
+	if q.get("what", "") != "work" or Settings.reduce_motion:
+		return
+	_clear()
+	_run = _plan(view.marks.coming())
+	_note_bites()
+
+
+## How the traps they cut look by now (package 4 draws the bites).
+func _note_bites() -> void:
+	for n: int in _run.get("saved", {}).values():
+		if view.stage.stickers.own.has(n):
+			_bitten[n] = view.stage.stickers.own[n]
+
+
+## The other trap goes off.
+func _spring() -> void:
+	if _t >= 0.0:
+		return
+	_t = 0.0
+	var first := _long(_run["way"][_run["us"][0]])
+	for id: int in _run["us"]:
+		_run["hits"][id] = _n(&"BUSY_WAITS") + _n(&"BUSY_RUNS") * _long(_run["way"][id]) / maxf(1.0, first)
+
+
+func _long(way: PackedVector2Array) -> float:
+	return PencilShapes.length_of(way)
+
+
+func falls(u: Dictionary, frame: Dictionary) -> Dictionary:
+	var id := int(u["id"])
+	if _run.is_empty() or not is_same(frame, _run["frame"]) or not _run["saved"].has(id):
+		return {}
+	_spring()
+	var at: Vector2 = view.model.corners[_run["saved"][id]]
+	return {"in": float(_run["hits"][id]) + _n(&"BUSY_STIFF"), "to": Vector2.ZERO, "takes": _n(&"BUSY_FALLS"), "bits": int(_n(&"BUSY_BITS")), "lasts": _n(&"BUSY_LASTS"),
+		"way": [Vector3(0.0, 1.1, 0.0), Vector3.ZERO] as Array[Vector3], "round": at, "ring": _n(&"BUSY_RING")}
+
+
+func shown(_before: Dictionary, frame: Dictionary, _jump: bool) -> void:
+	if not _run.is_empty() and not is_same(frame, _run["frame"]):
+		_clear()
+		return
+	if not _run.is_empty():
+		_spring()
+
+
+## When the spark is in its cutters; its digits lie a little later.
+func facts() -> Dictionary:
+	if _run.is_empty() or _t < 0.0:
+		return {}
+	var hit: float = _run["hits"][_run["us"][0]] - _t
+	return {"contact": hit, "settled": hit + _n(&"BUSY_STIFF") + _n(&"BUSY_FALLS")}
+
+
+func loop_round(combo: Dictionary) -> PackedVector2Array:
+	if _run.is_empty() or combo["kind"] != "BUSY":
+		return PackedVector2Array()
+	var at: Vector2 = view.model.corners[_run["saved"][_run["us"][0]]]
+	var r := _high() * _n(&"BUSY_LOOP")
+	return PackedVector2Array([at + Vector2(r, 0), at - Vector2(r, 0), at + Vector2(0, r), at - Vector2(0, r)])
+
+
+func stands(units: Dictionary, _delta: float) -> void:
+	if _run.is_empty() or view.stage.near() < 0.01:
+		return
+	for id: int in units:  # nobody else walks over the trap we keep while it is what this is about
+		if not _run["saved"].has(id):
+			for n: int in _run["saved"].values():
+				var off: Vector2 = units[id]["at"] - view.model.corners[n]
+				if not _kept.has(id):  # no nearer than it was, however near that is
+					_kept[id] = clampf(off.length(), _high() * _n(&"BUSY_ROOM") * 0.5, _high() * _n(&"BUSY_ROOM"))
+				var room: float = _kept[id]
+				if off.length() < room:
+					units[id]["at"] = view.model.corners[n] + (off.normalized() if off.length() > 0.1 else Vector2.RIGHT) * room
+	if _over:
+		return
+	for id: int in _run["us"]:
+		if not units.has(id):
+			continue
+		var q: Dictionary = units[id]
+		var to: Vector2 = view.model.corners[_run["saved"][id]] - _run["from"][id]
+		if to.length() > 1.0:
+			q["look"] = to.normalized()
+		var hit: float = _t - _run["hits"][id] if _t >= 0.0 else -1.0
+		if hit >= 0.0:
+			q["pose"] = STIFF
+			q["white"] = true
+		else:
+			var pose := WORKS.duplicate()
+			var beat := _works * 7.0 + id
+			pose["lead"] = WORKS["lead"] + Vector3(0.0, 0.03 * absf(sin(beat)), 0.05 * sin(beat * 0.6))
+			pose["head"] = WORKS["head"] + Vector3(0.0, 0.12 * sin(beat * 0.35), 0.0)
+			q["pose"] = pose
+
+
+func advance(delta: float) -> void:
+	if not _run.is_empty() and view.stage.near() < 0.01 and _t >= 0.0:  # the camera is back over the map
+		_clear()
+	if _run.is_empty() or _over:
+		return
+	_works += delta
+	if _t >= 0.0:
+		_t += delta
+		for n: int in _bitten:  # it is whole on the board, but not to the eye yet
+			view.stage.stickers.own[n] = _bitten[n]
+	else:
+		_note_bites()
+	var beat := floori(_works * FLICKERS)
+	for id: int in _run["us"]:
+		var hit: float = _t - _run["hits"][id] if _t >= 0.0 else -1.0
+		var at: Vector2 = view.model.corners[_run["saved"][id]]
+		_cutters(id, at, beat, hit)
+		_spark(id, beat)
+		_arc(id, at, beat, hit)
+		if hit >= 0.0 and not _done.has("%d hit" % id):
+			_done["%d hit" % id] = true
+			view.marks.hits.knock(Vector2(0.6, -0.8), _n(&"BUSY_KNOCK"))
+			view.stage.props.debris.flash(_world(at, 0.0), _n(&"BUSY_FLASH"), _blue())
+		if hit >= _n(&"BUSY_STIFF") + _n(&"BUSY_FALLS") and not _done.has("%d saved" % id):
+			_done["%d saved" % id] = true
+			_heal()
+			view.stage.stickers.glint(_run["saved"][id])
+
+
+## The trap they cut is whole again.
+func _heal() -> void:
+	for n: int in _bitten:
+		view.stage.stickers.own.erase(n)
+	_bitten.clear()
+
+
+func _blue() -> Color:
+	return view.look.trap_color("FOAM")
+
+
+func _world(p: Vector2, high: float) -> Vector3:
+	return Vector3(p.x, high * _high(), p.y) * view.look.metre
+
+
+## A line that is never straight, from `from` to `to` (world): it bends to both sides by up to `wide` (world units), otherwise at every `beat`.
+static func jagged(from: Vector3, to: Vector3, wide: float, beat: int, points: int = JAGS) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var side := (to - from).cross(Vector3.UP).normalized()
+	for k in points:
+		var share := k / float(points - 1)
+		var off := (RaidBoardEffects.luck(beat * 31 + k * 7) - 0.5) * 2.0 * wide * sin(PI * share)
+		out.append(from.lerp(to, share) + side * off + Vector3.UP * absf(off) * 0.4)
+	return out
+
+
+## Line `key` twice: white in the middle of blue.
+func _light(key: String, points: PackedVector3Array, wide: float) -> void:
+	var eye := view.stage.figures.facing.z
+	trails.draw(key + " blue", points, wide * 2.6, _blue(), eye)
+	trails.draw(key, points, wide, Palette.STICKER_DIE_CUT, eye, 1)
+
+
+## Little sparks at its cutters while it works, not all the time.
+func _cutters(id: int, at: Vector2, beat: int, hit: float) -> void:
+	for i in 2:
+		var on := hit < 0.0 and RaidBoardEffects.luck(beat / 2 * 13 + i * 5 + id) < 0.55
+		var way := Vector2.RIGHT.rotated(TAU * RaidBoardEffects.luck(beat / 2 + i * 41)) * _high() * 0.28
+		var from := _world(at, CUTTERS)
+		_light("cut %d %d" % [id, i], jagged(from, from + Vector3(way.x, _high() * 0.12, way.y) * view.look.metre, _high() * 0.05 * view.look.metre, beat) if on else PackedVector3Array(), _n(&"BUSY_WIDE") * 0.5 * _high() * view.look.metre)
+
+
+## The spark on its way down the street to scout `id`.
+func _spark(id: int, beat: int) -> void:
+	var way: PackedVector2Array = _run["way"][id]
+	var long := _long(way)
+	var pts := PackedVector3Array()
+	var ran := _t - _n(&"BUSY_WAITS")
+	if _t >= 0.0 and ran > 0.0 and _t < float(_run["hits"][id]) + 0.04:
+		var takes := maxf(0.01, float(_run["hits"][id]) - _n(&"BUSY_WAITS"))
+		var head := long * pow(clampf(ran / takes, 0.0, 1.0), 1.3)
+		var tail := maxf(0.0, head - _n(&"BUSY_TAIL"))
+		for k in ALONG:
+			var d := lerpf(head, tail, k / float(ALONG - 1))
+			var p := RaidBoardMarks.along(way, d)
+			var side := (RaidBoardMarks.along(way, minf(long, d + 1.0)) - RaidBoardMarks.along(way, maxf(0.0, d - 1.0))).normalized().orthogonal()
+			var off := (RaidBoardEffects.luck(beat * 17 + k * 5) - 0.5) * _high() * 0.3 * (0.0 if k == 0 else 1.0)
+			pts.append(_world(p + side * off, LOW))
+	_light("spark %d" % id, pts, _n(&"BUSY_WIDE") * 3.0 * _high() * view.look.metre)
+
+
+## The arc through its cutters, in three branches.
+func _arc(id: int, at: Vector2, beat: int, hit: float) -> void:
+	var on := hit >= 0.0 and hit < _n(&"BUSY_ARC")
+	for i in BRANCHES:
+		var pts := PackedVector3Array()
+		if on:
+			var way := Vector2.RIGHT.rotated(TAU * (i + 0.3 * RaidBoardEffects.luck(beat / 2 + i)) / BRANCHES + 0.5) * _high() * _n(&"BUSY_REACH")
+			pts = jagged(_world(at, CUTTERS), _world(at + way, 0.05 + 0.5 * float(i == 1)), _high() * 0.2 * view.look.metre, beat + i * 11)
+		_light("arc %d %d" % [id, i], pts, _n(&"BUSY_WIDE") * 1.6 * _high() * view.look.metre)

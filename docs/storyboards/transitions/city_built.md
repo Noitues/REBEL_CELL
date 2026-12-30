@@ -20,7 +20,7 @@ Lab: `tools/transition_lab/round_lab.tscn -- --edge=run|lost|raid`.
 2. `sent(site, person)`: make the run. `in_street`: the camera is the run's; what the run has where goes into `round.way.run_of`.
 3. The run's end: give `run_over(CityTurn.of(site, person, lost, before, after), end)` the `RunEndStage`. Its verb leads up, the news are played, then `free`.
 4. A raid at hand after `free`: `RaidAtHandCity`, `RaidToPosts`. Its board: `raid_on(board, prepared_id, after_of)`; NEXT on its last picture leaves it, then `free`.
-5. `hq_fell(record)`: the raid took our HQ. Board and picture stay; H5 and H6 go on from there.
+5. `hq_fell(record)`: the raid took our HQ. Board and picture stay at the black door; the campaign answers with `close_file(facts, file)`: `HqLost` goes up over the city and `file` (H6, `with_file`) comes down there. `file` says what is pressed; H7 takes it (`FileLeaves.start`). Lab: `lost_to_title.tscn`.
 6. A panel calls `view.hold(true)`, and `hold(false)` after it.
 
 ## The light (judged beside `plates/city_night.jpg`: `city_plate.jpg`)

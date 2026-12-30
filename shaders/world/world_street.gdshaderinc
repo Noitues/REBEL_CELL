@@ -3,6 +3,7 @@ uniform vec4 street_at; // the middle of the street at u = 0 (world x, z), its d
 uniform vec4 street_front; // how far the light has run from the site (metres), metres it has climbed per metre it is ahead, the site's u, how low the eye is (0 to 1)
 uniform vec4 street_haze : source_color = vec4(0.1, 0.135, 0.22, 1.0);
 uniform vec2 street_eye = vec2(100.0, 60.0); // the eye's distance from what it looks at, and how far the haze lets see (world units)
+uniform float street_wet = 100000.0; // metres the wet ground has come along the street, either way from the site: it comes when the city's own road is as dark
 uniform float street_near = 17.0; // metres the wet ground reaches to the near side
 uniform float street_dark = 0.0; // how far the street's lights are out (0 to 1)
 uniform vec3 street_fall = vec3(0.0, 1.0, 0.0); // round one house the lamps and what they throw are out: its u, how far (metres), how much
