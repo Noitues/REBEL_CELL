@@ -10931,6 +10931,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - `CityRound.raid_on` does not leave the board when our HQ has fallen: `hq_fell` comes with the camera still at the black door, and `close_file(facts, file)` plays `HqLost` and H6 from there. H4 is left out (orchestrator).
 - Labs of the whole end in one take: `end_to_title.tscn` (won), `lost_to_title.tscn` (lost).
 
+
 ## 2026-12-30 - The event page lies over the World's street (storyboard group "rooms")
 
 - A run in the World: entering a terminal, the camera stays where it is, the street gives up its light but for the event's room (`passages.in_page`), the page lies over it.
@@ -10947,3 +10948,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The panel layer hangs itself up a moment later for a scene that asks in its own `_ready` (`WorldPanels.here`, `arriving`): its parent takes no child then.
 
 - The same for a page that was asked for early (`RunManager.warm`): `change_scene` asks for its state until it is there. Counted from a cold start before the mending of the street: 4 of 11 CONTINUEs stopped for good; after it 0 of 8.
+
+## 2026-12-30 - A street never waits on the main thread for a model that still loads (orchestrator)
+
+- CONTINUE into an open run could stop the game for good: `WorldStreetBuilder` asked for its lamps and furniture before they had been loaded, and that load may need the thread that waits. `waits()` now asks for the rules and the models, `raise()` waits by asking, and a street that is thrown away early leaves what still loads to a later one.
