@@ -404,7 +404,7 @@ func _many(node_name: String, mesh: Mesh, shader: Shader, list: Array[Array]) ->
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.use_custom_data = true
 	many.mesh = mesh
-	many.instance_count = list.size()
+	GlLight.fill(many, list.size())
 	for i in list.size():
 		var p: Vector2 = list[i][0]
 		many.set_instance_transform(i, Transform3D(list[i][1], Vector3(p.x, 0.0, p.y) * METRE))
@@ -460,7 +460,7 @@ func _steam() -> void:
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.use_custom_data = true
 	many.mesh = quad
-	many.instance_count = _look.steam_columns
+	GlLight.fill(many, _look.steam_columns)
 	var e := Vector3(street.along.x, 0, street.along.y)
 	var side := Vector3(-e.z, 0, e.x)
 	for i in many.instance_count:

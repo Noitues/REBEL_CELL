@@ -10906,12 +10906,6 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - `World.prepare_street` and `prepare_home` open `CityMeshes` again if someone closed it since; a street that waited for the closed meshes goes. Only tests close it.
 - `NetrunScene._resume_in_room`: a page that was asked for while the street was built stands; the fight is not built a second time.
 
-
-
-## 2026-12-30 - A street never waits on the main thread for a model that still loads (orchestrator)
-
-- CONTINUE into an open run could stop the game for good: `WorldStreetBuilder` asked for its lamps and furniture before they had been loaded, and that load may need the thread that waits. `waits()` now asks for the rules and the models, `raise()` waits by asking, and a street that is thrown away early leaves what still loads to a later one.
-
 ## 2026-12-30 - The last fight's room is a fight's room; the Core's plinth has a ground (storyboard group "end")
 - `WorldRoom.alone` makes a hall that is in no house, `RoomLock.hang_in` hangs the lock in it without a street view; `night_behind` (`route_room.gdshader`, off by default) leaves the store out. Used by `HqLastRoom` (H3).
 - `GenomeCoreDeck`: stairs beside each gate, a wall at the rim, a stepped middle with Solace's cross, lines of light, lamps, parked cars. It burns with the lowest power, in our colour once the Core is ours. Numbers: `GenomeCoreLookData`, group Plinth.
@@ -10925,6 +10919,10 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 
 
 - F6 at NEXT: the report goes down and every panel over its nearest edge in 0.25 s while the camera already moves (`RaidOverLook.papers`); reduced motion: at once.
+
+## 2026-12-30 - A street never waits on the main thread for a model that still loads (orchestrator)
+
+- CONTINUE into an open run could stop the game for good: `WorldStreetBuilder` asked for its lamps and furniture before they had been loaded, and that load may need the thread that waits. `waits()` now asks for the rules and the models, `raise()` waits by asking, and a street that is thrown away early leaves what still loads to a later one.
 
 ## 2026-12-30 - From our fallen HQ to the case file (storyboard group "end")
 - `CityRound.raid_on` does not leave the board when our HQ has fallen: `hq_fell` comes with the camera still at the black door, and `close_file(facts, file)` plays `HqLost` and H6 from there. H4 is left out (orchestrator).
@@ -10947,3 +10945,9 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 
 - The same for a page that was asked for early (`RunManager.warm`): `change_scene` asks for its state until it is there. Counted from a cold start before the mending of the street: 4 of 11 CONTINUEs stopped for good; after it 0 of 8.
 
+## 2026-12-30 - The city on a computer without Vulkan (group "end", orchestrator's order)
+- On OpenGL Godot hands colour inputs over in sRGB and wants ALBEDO and the sky in sRGB; our shaders reckon in linear light, so the city was nearly black. `GlLight.all` (called by `Settings` before the first scene) adds the conversion to the text of our 3D shaders, only when `gl_compatibility` runs. With Vulkan no shader is touched.
+- Found by folder (`shaders/world`, `city_view`, `raid_board`, `run_end`) plus two named files; `test_gl_light.gd` fails for a 3D shader used in `scripts/ui` that is in neither. The old city's shaders stay as they are.
+- A MultiMesh with custom data and no colours is black on OpenGL (the raid's parked cars): `GlLight.fill` sets the count and gives white there.
+- `NoVulkanLine`: one line on the title, only on OpenGL, gone with the first key or click.
+- `RaidFxLayer` and `assets/raid/bits/bits.png` stay: the raid playouts of HQ and of a run still make that layer (`RaidPlayoutPanel.attach_fx`). They go with the old raid.
