@@ -109,11 +109,21 @@ func of(before: Dictionary, now: Dictionary) -> Dictionary:
 	if q["what"] in [TRAP, WALL]:
 		q["length"] = Length.LATER if seen.has(String(q["name"])) else Length.FIRST
 	q["cause"] = _model.corners[trap] if trap >= 0 else q["place"]
+	if q["what"] == WALL:
+		q["cause"] = _from_where(before, int(q["street"]))
 	if force >= 0 and q["what"] != BOX:
 		q["length"] = force
 	q["dives"] = q["length"] != Length.AGAIN and (q["what"] == NAME or _spent != int(now["round"]))
 	q["list"] = _list_of(q, before, now)
 	return q
+
+
+## Where the truck comes from that rams street `e` in frame `f`: half way from its corner to the wall.
+func _from_where(f: Dictionary, e: int) -> Vector2:
+	for u: Dictionary in f["units"]:
+		if int(u["smash"]) == e and int(u["corner"]) >= 0:
+			return _model.corners[int(u["corner"])].lerp(_model.middle(e)[0], 0.5)
+	return _model.middle(e)[0]
 
 
 ## Event `q` of frame `now` is shown: it counts from now on.

@@ -96,6 +96,7 @@ var _carried: VBoxContainer
 var phase := &""
 var held := false
 var _parts: Array[RaidBoardPart] = []
+var _shown: RaidBoardModel  # the raid the marks have shown a frame of
 var _rested := false  # the camera has come to rest in this phase
 var _ending_due := false  # the raid is over; how it ended is shown once the camera is there
 var _event := false  # the camera is at an event of its own accord: the panels make way
@@ -167,6 +168,7 @@ func open(p_model: RaidBoardModel, at: int = 0, arrive: bool = false, seen: Arra
 	_looked.clear()
 	marks.own_pyre = not _taken(RaidBoardPart.PYRE)
 	marks.own_plays = not _taken(RaidBoardPart.KEEP)
+	marks.parts = _parts
 	for p in _parts:
 		p.opening(model)
 	stage.show_raid(model, size)
@@ -214,6 +216,11 @@ func right_is_free(at: Vector2) -> bool:
 
 func _taken(what: StringName) -> bool:
 	return _parts.any(func(p: RaidBoardPart) -> bool: return p.takes(what))
+
+
+## What the frame at hand is about (RaidBoardEvent.of).
+func what() -> Dictionary:
+	return _what
 
 
 func _lets_next(to: StringName) -> bool:
@@ -499,6 +506,8 @@ func finish(tell: bool = true) -> void:
 	_pan = 1.0
 	stage.push(_close, _in)
 	marks.finish()
+	for p in _parts:
+		p.finishes()
 	_stay = minf(_stay, LOOKED)
 	_stop()
 	_rests = 0.0
@@ -770,6 +779,9 @@ func _put(jump: bool) -> void:
 	var words := {"plan": "START", "run": "STEP", "done": "NEXT", "gain": "SKIP", "gained": "NEXT", "keep": "KEEP NONE", "kept": "NEXT"} # TR
 	_say_go(words.get(_frame["phase"], "START"))
 	go.visible = words.has(_frame["phase"]) and not _frame["phase"] == "done" and _lets_next(phase)  # before the marks: at the end of a raid they call the report, which shows it
+	for p in _parts:
+		p.shows(marks.frame() if not marks.frame().is_empty() and _shown == model else {}, _frame, jump)
+	_shown = model
 	marks.show_frame(model, _frame, jump)
 	fuse.show_evidence(int(_frame["evidence"]), int(model.data["evidence"]), model.data["bands"], look.rush_seconds if not jump and not Settings.reduce_motion and (_frame["result"] as Dictionary).get("late", false) else 0.0)
 	_column.show_units(_frame["units"], int(_frame["round"]), 0.0 if jump or Settings.reduce_motion else marks.hits.due())
