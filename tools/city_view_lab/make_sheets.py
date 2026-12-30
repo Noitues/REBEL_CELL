@@ -119,6 +119,31 @@ SHEETS = {
     ]),
 }
 
-if __name__ == "__main__":
+def looks(src, raid):
+    """The three looks of the city at rest, each whole, close and in grey, beside the raid board's own picture."""
+    names = [("look0", "1  NIGHT MASS", "The raid map's slate roofs. Calm, but ours and theirs differ least."),
+             ("look1", "2  LIGHT FROM BELOW   (my pick)", "Dark roofs; light climbs out of the streets, tubes keep to quarters. Closest to the raid's street shots."),
+             ("look2", "3  QUARTERS", "Brick, ochre, slate, plum. Most variety, but by day paint, not by night light.")]
+    out = Image.new("RGB", (1600, 1500), (13, 16, 24))
+    d = ImageDraw.Draw(out)
+    d.text((8, 2), "THE CITY AT REST: three looks", font=font(ANTON, 22), fill=Y)
+    for i, (key, title, words) in enumerate(names):
+        im, y = Image.open(src / f"{key}.png").convert("RGB"), 40 + i * 400
+        out.paste(im.resize((640, 360), Image.LANCZOS), (8, y))
+        out.paste(im.crop((560, 230, 880, 410)).resize((640, 360), Image.NEAREST), (656, y))
+        out.paste(im.crop((240, 80, 1240, 642)).convert("L").resize((288, 162), Image.LANCZOS), (1304, y))
+        d.text((10, y + 362), title, font=font(ANTON, 19), fill=W)
+        d.text((330, y + 366), words, font=font(PLEX, 16), fill=(190, 196, 206))
+        d.text((1304, y + 166), "in grey", font=font(PLEX, 15), fill=C)
+    for x, (path, words) in zip((8, 656), ((raid / "wall_05a.png", "the raid board, far"), (raid / "wall_06a.png", "the raid board, close"))):
+        im = Image.open(path).convert("RGB")
+        out.paste(im.resize((448, 252), Image.LANCZOS), (x, 1240))
+        d.text((x + 456, 1240), words, font=font(PLEX, 16), fill=C)
+    out.save(OUT / "city_looks.jpg", quality=90)
+
+
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[2] == "looks":
+    looks(Path(sys.argv[1]), Path(sys.argv[3]))
+elif __name__ == "__main__":
     for n in sys.argv[2:] or SHEETS:
         sheet(Path(sys.argv[1]), n, *SHEETS[n])
