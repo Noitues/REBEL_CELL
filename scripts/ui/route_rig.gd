@@ -240,6 +240,14 @@ func _mount_rooms() -> void:
 		var mat := ShaderMaterial.new()
 		mat.shader = load("res://shaders/city/route_room.gdshader")
 		mat.set_shader_parameter(&"energy", float(cfg.rooms["energy_idle"]))
+		mat.set_shader_parameter(&"door", int((cfg.rooms["doors"] as Dictionary).get(kind, 0)))
+		mat.set_shader_parameter(&"walked_light", _light_color(cfg.rooms["walked_light"]))
+		var art := StreetRouteOverlay.art_for(kind, is_elite)
+		if art != null:
+			mat.set_shader_parameter(&"mark", art)
+		var ours := load(String(cfg.rooms["cell_sticker"])) as Texture2D
+		mat.set_shader_parameter(&"mark_b", ours)
+		mat.set_shader_parameter(&"mark_b_aspect", float(ours.get_width()) / maxf(1.0, float(ours.get_height())))
 		var layer_i := int(room["layer"])
 		# G is the node's 1-based place in the run graph's order (layer, index): one value per room, so a check can box a room
 		# by G alone (the layer is in B).
@@ -654,6 +662,30 @@ func set_room_energy(id: String, energy: float) -> void:
 	var m: ShaderMaterial = _room_mats.get(id)
 	if m != null:
 		m.set_shader_parameter(&"energy", energy)
+
+
+## Room `id` stands in the light of a walked room (lime) by `k` (0 = its kind's own light, 1 = lime).
+func set_room_walked(id: String, k: float) -> void:
+	var m: ShaderMaterial = _room_mats.get(id)
+	if m != null:
+		m.set_shader_parameter(&"walked_k", k)
+
+
+## How far room `id` stands in the walked rooms' light (0..1).
+func room_walked_of(id: String) -> float:
+	var m: ShaderMaterial = _room_mats.get(id)
+	return float(m.get_shader_parameter(&"walked_k")) if m != null and m.get_shader_parameter(&"walked_k") != null else 0.0
+
+
+## The share of room `id`'s props still drawn (1 = all): a camera going in takes them out of its way at the end.
+func set_room_props(id: String, k: float) -> void:
+	var m: ShaderMaterial = _room_mats.get(id)
+	if m != null:
+		m.set_shader_parameter(&"props_k", k)
+
+
+static func _light_color(rgb: Array) -> Color:
+	return Color(float(rgb[0]), float(rgb[1]), float(rgb[2]))
 
 
 ## The room mesh of node `id` (null when it could not be drawn).
