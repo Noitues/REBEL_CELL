@@ -138,13 +138,14 @@ func keep_home(at: Vector2) -> void:
 
 ## Starts to build the street of the run at `site`, whose place the city view has set (`set_places`); as soon as it is picked, not when it is needed.
 ## The one before goes, unless it is the same.
-func prepare_street(site: int, art_seed: int) -> void:
+## `kinds`: what stands in the rooms, id ("r<step>_<lane>") -> {kind (StreetRoomKit), elite}; where the run has none the front stays whole. None at all: by column.
+func prepare_street(site: int, art_seed: int, kinds: Dictionary = {}) -> void:
 	if street != null and street.site == site or not layer.streets.has(site):
 		return
 	drop_street()
 	var which := layer.streets[site]
 	var plan := WorldStreetPlan.of(_far.city, which.x, at(site), numbers.run_long, look.metre, which.y == 1)
-	street = WorldStreet.new(site, plan, art_seed, _house, numbers, look.metre)
+	street = WorldStreet.new(site, plan, art_seed, _house, numbers, look.metre, kinds)
 	add_place(street)
 
 
@@ -161,6 +162,7 @@ func drop_street() -> void:
 	street.queue_free()
 	street = null
 	set_dark(0.0)
+	open_bay("", false)
 	_levels()
 
 
@@ -190,6 +192,17 @@ func descend(pose: WorldPose) -> CameraRun:
 ## Up out of the street to `pose` over the city, in `seconds` (none: as the World has it).
 func ascend(pose: WorldPose, seconds: float = 0.0) -> CameraRun:
 	return go(CameraPath.new(shown()).to(pose, seconds if seconds > 0.0 else numbers.up_seconds))
+
+
+## Room `id` of the street stands open (`on`): in its box, from a little before the front to deep in the house, nothing of the city is drawn, so that
+## a real room can stand there. One at a time.
+func open_bay(id: String, on: bool) -> void:
+	var box: Array = street.bay_box(id) if on and street != null else []
+	for list: Array[ShaderMaterial] in [_shared] + ([street.mats] if street != null else []):
+		_give(list, &"bay_from", box[1] if on and not box.is_empty() else Vector3.ZERO)
+		_give(list, &"bay_to", box[2] if on and not box.is_empty() else Vector3.ZERO)
+		if not box.is_empty():
+			_give(list, &"bay_in", Projection(box[0]))
 
 
 ## The lights of the street and of all that is seen from it: 0 on, 1 out. What shines on its own: `WorldStreet.set_front_light`, `keep_sign`.

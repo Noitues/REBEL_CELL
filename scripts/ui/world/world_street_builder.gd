@@ -5,8 +5,9 @@ extends StreetR2Builder
 
 const METRE := 0.1
 const LAMP_GAP := 35.0
-const CAR := "ground_car"
-const CARS := 34
+const CAR := preload("res://assets/raid/props/car.glb")
+const CAR_SHADER := preload("res://shaders/world/world_car.gdshader")
+const PEOPLE := preload("res://shaders/world/world_people.gdshader")
 ## Lamps and cars: dark steel.
 const STREET_THINGS := Vector2(0.7, 0.75)
 ## So many signs are loud and stand so far apart (metres); the rest are small ones, nearer to each other.
@@ -22,6 +23,7 @@ const KINDS: Array[String] = ["terminal", "router", "server_rack", "rest", "rout
 var street: WorldStreetPlan
 var mats := WorldStreetMaterials.new()
 var _look: WorldLookData
+var _kinds := {}  # what stands in each room, from outside
 var _loads := PackedStringArray()  # models asked for and not collected yet
 var _models: Array[Resource] = []  # held, or each piece would load its model again
 var _holders: Dictionary = {}
@@ -36,6 +38,7 @@ var _props_of: WorldStreetProps
 var _room_look: Dictionary = {}
 var _room_lit: ShaderMaterial
 ## The run's rooms: id (r<step>_<lane>) -> its node.
+var _shops := PackedVector2Array()  # places before the shops (metres)
 var rooms: Dictionary = {}
 ## The boards that hang: {id, uid (its house), words, u and up (metres along the street and above it), wide, high, node}.
 var signs: Array[Dictionary] = []
@@ -44,8 +47,9 @@ var light := WorldStreetLight.new()
 
 
 ## Starts on the fronts of `p_street` with a run of `look.run_steps` steps; `work` builds them piece by piece, `raise` at once.
-func begin(p_street: WorldStreetPlan, art_seed: int, look: WorldLookData) -> void:
+func begin(p_street: WorldStreetPlan, art_seed: int, look: WorldLookData, kinds: Dictionary = {}) -> void:
 	street = p_street
+	_kinds = kinds
 	_look = look
 	_mats = mats
 	_seed = art_seed
@@ -68,6 +72,10 @@ func begin(p_street: WorldStreetPlan, art_seed: int, look: WorldLookData) -> voi
 			root.add_child(hold)
 			_holders[h["uid"]] = hold
 	_bays = street.rooms(look.run_steps, StreetR2OneCity.floor_bu(), 0.12)
+	if not _kinds.is_empty():  # where the run has no room the front stays whole
+		for id: String in _bays.keys():
+			if not _kinds.has(id):
+				_bays.erase(id)
 	_fonts = StreetR2SignCanvas.load_fonts()
 	_props_of = WorldStreetProps.new(_mats)
 	var derive := _derive(_bays)
@@ -105,7 +113,7 @@ func waits() -> bool:
 ## The models of the street's furniture.
 static func _kit_files() -> PackedStringArray:
 	var props := StreetR2RenderConfigData.shipped().props
-	var out := PackedStringArray([CAR, String(props["lamp"])])
+	var out := PackedStringArray([String(props["lamp"])])
 	for file: String in (props["kits"] as Dictionary).values():
 		if not file in out:
 			out.append(file)
@@ -153,6 +161,8 @@ func _planned() -> void:
 	_todo.append(_frames_up)
 	_todo.append(_street_props)
 	_todo.append(_steam)
+	_todo.append(_cars)
+	_todo.append(_people)
 	for id: String in _bays:
 		_todo.append(_room.bind(id))
 	for uid: String in _holders:
@@ -231,6 +241,10 @@ func _in_run(s: Dictionary) -> bool:
 	return u > street.from_u and u < street.to_u
 
 
+static func half_of(s: Dictionary) -> float:
+	return (float(s["u1"]) - float(s["u0"])) * 0.5 * WorldStreetPlan.BU
+
+
 static func _size(s: Dictionary) -> float:
 	return (float(s["u1"]) - float(s["u0"])) * (float(s["z1"]) - float(s["z0"]))
 
@@ -254,11 +268,18 @@ func _sign(s: Dictionary) -> void:
 		StreetR2Geometry.add(_frames[key], "solid", StreetR2SignBoards.frame_faces(s, SIGN_OUT))
 	var bu := WorldStreetPlan.BU
 	var at := Vector2(float(s["u0"]) + float(s["u1"]), float(s["z0"]) + float(s["z1"])) * 0.5 * bu
+	if shop:
+		for h in street.row:
+			if h["uid"] == key:
+				_shops.append(street.point(at.x + half_of(s) * 0.4, float(h["v"]) - WorldStreetPlan.SKIN - SIGN_OUT * WorldStreetPlan.BU - 0.9))
 	var half := Vector2(float(s["u1"]) - float(s["u0"]), float(s["z1"]) - float(s["z0"])) * 0.5 * bu
 	var tex: Dictionary = s["tex"]
 	signs.append({"id": String(s["id"]), "uid": key, "words": " ".join([tex.get("word", ""), tex.get("sub", ""), tex.get("ad", "")]).to_upper(), "u": at.x, "up": at.y,
 		"wide": half.x * 2.0, "high": half.y * 2.0, "node": hold.get_node("sign_" + String(s["id"]))})
 	var tint := _color_of(s)
+	var told := _toned(tint, s, signs[-1]["words"])
+	((signs[-1]["node"] as MeshInstance3D).mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter(&"tone", Color(told, 0.0 if told == tint else 1.0))
+	tint = told
 	light.pool(at, half + (Vector2(9, 8) if shop else Vector2(24, 26)), tint, 0.4 if shop else 1.0)
 
 
@@ -275,6 +296,16 @@ func _color_of(s: Dictionary) -> Color:
 					most = c.s * c.v
 					best = c
 	return best
+
+
+## The colour a sign gets in this street: the corporation's boards are its own green; pink and violet stay on few houses, or all walls are violet.
+func _toned(own: Color, s: Dictionary, words: String) -> Color:
+	if _look.corp_word in words:
+		return _look.corp_sign
+	if own.h < 0.68 or own.h > 0.97 or own.s < 0.25:
+		return own
+	var luck := StreetR2Rng.stream(_seed, "tone", [s["key"]]).random()
+	return own if luck < _look.pink_share else (_look.plain_sign if luck < 0.5 + _look.pink_share * 0.5 else _look.corp_sign)
 
 
 func _frames_up() -> void:
@@ -294,13 +325,60 @@ func _street_props() -> void:
 	_props_of.place = Transform3D(Basis(Vector3(e.x, 0, e.y) * s, Vector3(0, s, 0), Vector3(-e.y, 0, e.x) * s), Vector3(street.at.x, 0, street.at.y) * METRE)
 	for u in _lamp_places():
 		_props_of.add_lamp({"pos": [u / bu, 8.6 / bu, 0.0], "col": _lamp_color(u)}, 0, 0.0, 2.3)
-	for i in CARS:  # parked along both kerbs and out in the foreground, where the near houses stood
-		var luck := WorldStreetPlan.luck(i)
-		var u := lerpf(street.from_u - 60.0, street.to_u + 60.0, (i + 0.8 * luck) / CARS)
-		var v: float = [5.6, -12.0, -31.0, -58.0][i % 4] + (0.0 if i % 4 < 1 else 7.0 * WorldStreetPlan.luck(i + 90))
-		var turned := Basis(Vector3.UP, PI * 0.5 if luck < 0.5 else -PI * 0.5)
-		_props_of.add(CAR, Transform3D(turned, Vector3(u / bu, 0.0, -v / bu)), _look.car_paint)
 	_props_of.flush(root)
+
+
+## Many of one thing on the ground: `list` of [place (metres of the city), turn (Basis in world units), luck].
+func _many(node_name: String, mesh: Mesh, shader: Shader, list: Array[Array]) -> void:
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.use_custom_data = true
+	many.mesh = mesh
+	many.instance_count = list.size()
+	for i in list.size():
+		var p: Vector2 = list[i][0]
+		many.set_instance_transform(i, Transform3D(list[i][1], Vector3(p.x, 0.0, p.y) * METRE))
+		many.set_instance_custom_data(i, Color(list[i][2], 0, 0, 0))
+	var node := MultiMeshInstance3D.new()
+	node.name = node_name
+	node.multimesh = many
+	node.material_override = mats.other(shader)
+	root.add_child(node)
+
+
+## Parked cars: few, along both kerbs and out in the foreground.
+func _cars() -> void:
+	var model := CAR.instantiate()
+	var body: Mesh = (model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+	model.free()
+	var e := Vector3(street.along.x, 0, street.along.y)
+	var list: Array[Array] = []
+	var u := street.from_u - 60.0
+	while u < street.to_u + 60.0:
+		var i := list.size()
+		var luck := WorldStreetPlan.luck(i)
+		var long := _look.car_long * METRE
+		var turn := Basis(Vector3.UP.cross(e), Vector3.UP, e) if luck < 0.5 else Basis(-Vector3.UP.cross(e), Vector3.UP, -e)
+		list.append([street.point(u, [6.4, -26.0, 6.4][i % 3]), turn * Basis.from_scale(Vector3.ONE * long), WorldStreetPlan.luck(i + 5)])
+		u += _look.car_gap * (0.7 + 0.6 * luck)
+	_many("Cars", body, CAR_SHADER, list)
+
+
+## One or two people before some of the shops.
+func _people() -> void:
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.62, 1.0)
+	quad.center_offset = Vector3(0, 0.5, 0)
+	var e := Vector3(street.along.x, 0, street.along.y)
+	var list: Array[Array] = []
+	for i in _shops.size():
+		if i % 2 > 0:
+			continue
+		for k in 1 + int(WorldStreetPlan.luck(i + 11) > 0.45):
+			var luck := WorldStreetPlan.luck(i * 3 + k)
+			var high := _look.person_high * (0.92 + 0.12 * luck) * METRE
+			list.append([_shops[i] + street.along * (k * 3.6 + luck * 2.0), Basis(e * high, Vector3(0, high, 0), Vector3(-e.z, 0, e.x) * high), luck])
+	_many("People", quad, PEOPLE, list)
 
 
 ## Steam from the ground before the fronts and out in the foreground.
@@ -370,14 +448,20 @@ func _room(id: String) -> void:
 	for p: Array in r["front"]:
 		(q["front"] as Array).append([p[0], float(p[1]) - ROOM_OUT, p[2]])
 		(q["back"] as Array).append([p[0], float(p[1]) - 0.02, p[2]])
-	var kind := KINDS[int(r["column"]) % KINDS.size()]
+	var told: Dictionary = _kinds.get(id, {})
+	var kind := String(told.get("kind", KINDS[int(r["column"]) % KINDS.size()]))
 	var c: Array = _room_look["colors"][kind]
 	var node := MeshInstance3D.new()
 	node.name = "room_" + id
-	node.mesh = StreetRoomKit.build_mesh(q, kind, false, Color(c[0], c[1], c[2]), _room_look)
+	node.mesh = StreetRoomKit.build_mesh(q, kind, bool(told.get("elite", false)), Color(c[0], c[1], c[2]), _room_look)
 	node.material_override = _room_lit
 	(_holders[r["bld_uid"]] as Node3D).add_child(node)
 	rooms[id] = node
+
+
+## The quad of room `id` for the rules ({front, bld_uid, column}), empty when there is none.
+func bay_of(id: String) -> Dictionary:
+	return _bays.get(id, {})
 
 
 ## How strongly room `id` shines: 0 as one of many, 1 chosen.
@@ -406,3 +490,5 @@ func _mirror(hold: Node3D) -> void:
 		var home := _home(hold.name) if hold != root else STREET_THINGS
 		for g: GeometryInstance3D in [n, twin]:
 			g.set_instance_shader_parameter(&"home", home)
+			if hold == root:
+				g.set_instance_shader_parameter(&"loose", 1.0)
