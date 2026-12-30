@@ -10569,3 +10569,12 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   with a hot core, and nothing neon is left on units. Flames keep off the unit they hold, which has a pale rim; its symbol stays red when it is hit. False orders are thrown on the road in lines. Foam is small lumps on
   big ones, darker away from where it burst. At the end their symbols fade and the site's name stands clear of the loop.
 
+## 2026-12-30 - Going from room to room in a netrun (storyboard group "rooms")
+- **A room is entered and left by its camera, over one kept street.** The run's street view is built once and sleeps behind fights, loot and rooms (`NetrunScene.street_alive()`); it draws nothing while asleep. `RoomPassage`
+  plays the way in (C1 fight, elite, rack; C3 shop; C5 rest, workshop; C8 cache) and out (C6, D2). It changes no rule and no save: the run's state is set before a passage starts, as before.
+- **Presses.** On a way in any press ends it and is used up, so no card is played unseen. On a way out a number key ends it and picks that room at once; other presses only end it; an open menu holds it. Reduce effects and
+  headless: the end state at once. Tests: `tests/unit/test_room_passages.gd`.
+- **One Site close-up a run** (`BackdropCityStore`) instead of one a fight: a fight's place is there with its first frame. A boss keeps its own. If it is late, the fight shows its still and the close-up goes on building for the next.
+- **The first hand deals when the door is open** (it was dealt before anything could be seen). An elite's word stays on its fight.
+- **Schema:** `StreetRouteConfigData` gains `passages` (keyframes) and room keys (`energy_walked, walked_light, walked_k, doors, cell_sticker`); `validate()` and the smoke checks refuse a span that ends before it starts.
+- **Open questions for the designer.** Is the elite's 0.23 s of dark still welcome the thirtieth time in a campaign? It is the same length every time now.

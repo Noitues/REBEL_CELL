@@ -30,14 +30,14 @@ The page is built in the first frame after the press has been answered. In our f
 
 ## Input
 - **Way in:** a press ends it and does nothing else; otherwise a fast finger plays a card it has not seen.
-- **Way out:** number keys and Enter work at once and end it; other presses only end it.
+- **Way out:** number keys pick that room at once and end it; any other press, Enter too, only ends it (nothing is chosen yet, so Enter has nothing to confirm).
 
 ## Conflicts
 - **doors** (`SHARED.md` draft 1): we use their edge layer with cover `NONE` for the one thing we carry (key `kind`, the sticker, C5), their ease names (`answer` in and out) and `CameraRun`. Their path holds `CityPose`; the street camera has `NetrunPose` with a lens shift. **Wish:** a path over any pose with a `mix`. Else `RoomDoor` drives `CameraRun` as a plain share 0 to 1. A5 (Continue into a room) can call `RoomDoor` from the street: agreed end state is "the page, hole at full size".
 - **runend** owns what comes after the last fight. The rack has a way in here and no way out; `_show_end` is theirs. **Their call:** `NetrunScene.street_alive() -> StreetRouteView`: the run's one view, prepared, hidden, camera where the last room left it; they show it and it stays until the scene goes. No rebuild, no wait of up to 600 frames. Any pose they need goes through the view.
-- **panels:** their stickers (x 926 to 1078, y 0 to 52) lie over `RoomDoor` and never move. Opened in the middle of an edge: the edge ends at once, then the panel opens. C3, C5, C6 and D2 keep the top bar still; if "panels" removes it, the Cycles stay wherever they put them.
+- **panels:** their stickers (x 926 to 1078, y 0 to 52) lie over `RoomDoor` and never move. Opened on a way in: the edge ends at once, then the panel opens. Opened on a way out (C6, D2): the camera stands where it is and goes on after the panel closes (`group_panels.md`, 5). C3, C5, C6 and D2 keep the top bar still; if "panels" removes it, the Cycles stay wherever they put them.
 - **C4** (event) keeps its paper. It gets no door; only its way back is C6.
-- `combat_scene.gd`: only "start C2 when told". `combat_backdrop.gd`: keep the view between fights; not in our file list, so please confirm.
+- `combat_scene.gd`: only "start C2 when told". `combat_backdrop.gd`: keep the view between fights (approved).
 
 ## Not on the map
 - **Cache** opens straight onto the loot page. No edge number. Default: way in as rest (no door), way out as D2.
@@ -52,3 +52,13 @@ The page is built in the first frame after the press has been answered. In our f
 | 3 | Lime light on every walked room, or on won fights only? | Every walked room, as the lime ring |
 | 4 | May we change `combat_backdrop.gd` (one close-up a run)? | Yes, unless you name another owner |
 | 5 | Cache: number and owner? | C8, ours, built as above |
+
+## As approved and built (stage 2)
+All five boards and all five defaults were approved, with these conditions:
+- **No flat colour.** Door, walls and props carry plates, rivets, rust, scratches, stickers, a wobbly ink edge and a lamp with hard bands (`route_room.gdshader`, `StreetRoomKit.DETAILS`). A walked room wears our OVERTHROW sticker.
+- **The city stays alive at the edges** during the push: power falls to `common.push_power`, never to black.
+- **Panels:** ends a way in, holds a way out.
+- **Rooms without a door** (rest, workshop, cache): the camera stops in the plane of the window, and bed, lamp and chest stay behind the page.
+- **One close-up a run** (`BackdropCityStore`): built while the player looks at the first street, lent to the fight and the loot page.
+- **The elite** is `in_elite` in `content/config/street_route.tres`; its word stays on the fight, top right.
+- Times: `passages` in `street_route.tres`, lengths in `ui_motion.tres` (`room_*`). See it: `rooms_lab.tscn -- --edge=C1|C1e|C1r|C3|C5|C5w|C6|C8|D2`.
