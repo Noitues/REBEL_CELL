@@ -21,6 +21,12 @@ var _tone: Color
 var _count := 0
 var _landing := 0  # so many of the last ones are on their way in
 var _since := 0.0  # seconds since the first of them came
+## Grey although it can be pressed: the hand wakes card by card.
+var asleep := false:
+	set(on):
+		asleep = on
+		queue_redraw()
+var _gift := 0.0  # seconds it still shows its colour, for what has come to it while the hand rests
 
 
 ## How askew a card lies (degrees).
@@ -64,11 +70,20 @@ func come_late(seconds: float) -> void:
 		_since = -seconds
 
 
+## A piece comes in `after` seconds while the hand rests: the card shows its colour for `shows` seconds then.
+func gift(after: float, shows: float) -> void:
+	if _landing > 0:
+		come_late(after)
+		_gift = after + shows
+		set_process(true)
+
+
 func _process(delta: float) -> void:
 	_since += delta
+	_gift = maxf(0.0, _gift - delta)
 	if _since >= PIP_APART * (_landing - 1) + PIP_SECONDS:
 		_landing = 0
-		set_process(false)
+		set_process(_gift > 0.0)
 	queue_redraw()
 
 
@@ -82,8 +97,10 @@ func _draw() -> void:
 	var turn := deg_to_rad(TILT) * (1.0 if kind.length() % 2 == 0 else -0.7)  # stuck on by hand
 	draw_set_transform(size * 0.5 - (size * 0.5).rotated(turn), turn)
 	var lift := -6.0 if button_pressed else (-3.0 if is_hovered() or has_focus() else 0.0)
+	if _gift > 0.0 and _landing > 0:
+		lift -= sin(clampf(landed(_count - _landing), 0.0, 1.0) * PI) * PIP_HOP
 	var box := Rect2(Vector2(0, lift), size)
-	var off := disabled
+	var off := (disabled or asleep) and not (_gift > 0.0 and (_landing == 0 or landed(_count - _landing) > 0.0))
 	var sb := StyleBoxFlat.new()
 	sb.set_corner_radius_all(RADIUS)
 	sb.bg_color = Palette.VINYL_INK

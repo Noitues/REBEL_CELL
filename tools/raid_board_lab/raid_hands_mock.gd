@@ -36,10 +36,12 @@ func _ready() -> void:
 	await get_tree().process_frame
 	_view.open(RaidBoardModel.read(DIR + "raid_%s.json" % part, RaidBoardCity.read(DIR + "city.json"), RaidBoardBook.read(DIR + "book.json")), _frame, part == "hand" and _frame == 0)
 	await _wait(_view.look.arrive_seconds + 0.6 if part == "hand" and _frame == 0 else 0.6)
+	_view._part_pressed()  # what comes on by itself is there
 	if part == "stay":
 		await _stay()
 	else:
 		await _hand()
+	await _wait(1.6 if _last < 999 else 0.0)
 	print("MOCK DONE")
 	get_tree().quit()
 

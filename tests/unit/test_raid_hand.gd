@@ -123,3 +123,53 @@ func test_with_reduced_motion_a_piece_is_simply_there() -> void:
 	assert_eq(placing._flights.size(), 0)
 	var card: RaidBoardCard = view.cards["WALL"]
 	assert_eq(card.landed(card._count - 1), 1.0)
+
+
+func test_somebody_goes_to_a_post_and_what_they_bring_comes_to_the_hand() -> void:
+	var view := _view("hand", 0)
+	var posting: RaidBoardPosting = _part(view, "RaidBoardPosting")
+	assert_true(view._taken(RaidBoardPart.POSTS))
+	view._hold(RaidBoardHands.POST, -1, "ONYX")
+	view.carry(view.marks.site_pixel(3))
+	view._process(_n(&"PICK"))
+	assert_eq(posting._at, view.marks.site_pixel(3))
+	view.show_frame(1)
+	assert_true(posting._going.has(3), "the sign falls on the post")
+	assert_eq(posting._gifts.size(), 1)
+	var card: RaidBoardCard = view.cards["ORDERS"]
+	assert_lt(card.landed(3), 0.0, "the fourth is on its way")
+	card._process(_n(&"GIFT") + RaidBoardCard.PIP_SECONDS)
+	assert_eq(card.landed(3), 1.0)
+	assert_gt(card._gift, 0.0, "in colour, though the hand rests")
+	view._process(_n(&"GIFT"))
+	assert_eq(posting._gifts.size(), 0)
+	view._hold(RaidBoardHands.POST, -1, "ONYX")
+	view._process(_n(&"POST_SINK"))
+	assert_eq(posting._sunk.get(3), 1.0, "taken in hand again: their light is down")
+	view._hold("")
+	view._process(_n(&"POST_SINK"))
+	assert_true(posting._sunk.is_empty(), "and up again")
+
+
+func test_after_the_last_one_the_hand_wakes_and_a_press_wakes_it_at_once() -> void:
+	var view := _view("hand", 3)
+	var posting: RaidBoardPosting = _part(view, "RaidBoardPosting")
+	view.show_frame(4)
+	var card: RaidBoardCard = view.cards["WALL"]
+	assert_true(card.asleep and not card.disabled, "grey, but it can be pressed")
+	assert_false(view.go.visible)
+	assert_gt(posting._ghosts.size(), 2, "what waited at the edge is still there")
+	for i in 30:
+		view._process(0.05)
+	assert_false(card.asleep)
+	assert_true(view.go.visible)
+	assert_eq(posting._ghosts.size(), 0)
+	view.show_frame(3, true)
+	view.show_frame(4)
+	card.pressed.emit()
+	assert_false(card.asleep, "a card that is taken shows all of it")
+	assert_true(view.go.visible)
+	Settings.reduce_motion = true
+	view.show_frame(3, true)
+	view.show_frame(4)
+	assert_true(view.go.visible and not card.asleep and posting._going.is_empty())
