@@ -60,6 +60,8 @@ Stills: `tools/transition_lab/answer_stills.tscn`; sheets: `make_answer_sheets.p
 | Heat from 100 | every netrun draws a raid: the bar stays full, the number counts on |
 | Retaken site | plays as a usual win; no new step of tier or boss |
 
-## 6. Not done
-No motion was tried: all times are intent. No reader but me has seen the stills. The front on the sheets is painted over two stills. Talents are stand-ins. Sites 11 and up have stand-in shapes; which sites open after which is made up for the stills.
-Filmed today: the return after a won and a lost run. Not filmed: today's levels, tiers, a won site on the map (my demo run wins no ground).
+## 6. State
+**In the lab, in motion:** E2, all five cases (`answer_lab.tscn`). The order and times come from `CityNews`, `CityNewsRun` and `CityNewsLookData` (tested); the picture takes the city view's shaders as they are and adds the front.
+**Not in the game:** it needs the browser rules' campaign and the new city view as a screen.
+**Waits:** E1 for the shared camera path and edge layer; G1 for "panels"; G3 for the tower as a building.
+**Stand-ins:** talents, sites 11 and up, which site opens after which. "Quick after ten runs" was judged from frames, not by a player.

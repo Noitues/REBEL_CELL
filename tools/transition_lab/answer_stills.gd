@@ -65,6 +65,7 @@ func _show(q: Dictionary) -> void:
 		spots.append(_spot(id, 330.0, float((q.get("lamp", {}) as Dictionary).get(id, 1.0))))
 	for id: int in q.get("spots", []):
 		spots.append(_spot(id, float(q.get("spot_reach", 330.0)), 1.0))
+	stage.set_look(1)  # light from below, as chosen
 	stage.set_ground(ground)
 	stage.set_spots(spots)
 	stage.set_fires([])

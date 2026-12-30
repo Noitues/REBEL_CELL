@@ -54,7 +54,7 @@ static var ALL := {
 	"b_all": _with(B0, {"waits": [[10, LOCK], [1, Vector2(24, -22)]], "crew": _more(B0, [ONYX]), "heat": 63, "add": 0, "free": {17: 2, 16: 3, 12: 0, 24: 3},
 		"awake": [2, 3, 4, 5, 6, 7, 8, 9, 11, 13, 14, 15, 17, 10, 16, 12, 24], "fit": B0["fit"] + [24]}),
 	# E2 C, a lost run
-	"c1_empty": _with(A0, {"dead": "ROOK", "free": {6: 1, 7: 2, 11: 1}, "crew": [DRIFT, HEX, F], "heat": 21, "add": 0}),
+	"c1_empty": _with(A0, {"dead": "ROOK", "free": {6: 1, 7: 2, 11: 1}, "crew": [DRIFT, HEX, {"sign": "ROOK", "cls": "SAPPER", "held": true}, F], "over": 6, "held_at": Vector2(-3000, 0), "heat": 21, "add": 0}),
 	# G1, the level
 	"g1_waits": _with(_with(A0, A_HOME), {"heat": 21, "add": 0, "waits": [[6, LOCK]], "free": {7: 2, 11: 1, 9: 2}, "fit": A_FIT}),
 	"g1_hover": _with(_with(A0, A_HOME), {"heat": 21, "add": 0, "waits": [[6, LOCK, 1.35]], "free": {7: 2, 11: 1, 9: 2}, "fit": A_FIT}),
