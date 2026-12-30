@@ -3,7 +3,7 @@ extends "res://tools/city_view_lab/city_view_lab.gd"
 ## tools/city_view_lab in the states between two news. Nothing moves here; `make_answer_sheets.py` draws the boards over them.
 ##   bash tools/cloud/render.sh <f.avi> 6 res://tools/transition_lab/answer_stills.tscn -- --out=<dir> [--shots=a,b]
 
-var news: AnswerNews
+var signs: AnswerNews
 
 
 func _ready() -> void:
@@ -21,8 +21,8 @@ func _ready() -> void:
 	await get_tree().process_frame
 	stage.open(size)
 	marks = CityViewMarks.new(stage)
-	news = AnswerNews.new(stage)
-	for c: Control in [marks, hud, _over, news]:
+	signs = AnswerNews.new(stage)
+	for c: Control in [marks, hud, _over, signs]:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(c)
 		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -45,11 +45,13 @@ func _show(q: Dictionary) -> void:
 	var seen: Array = q.get("fit", (q["ours"] as Array) + (q["free"] as Dictionary).keys() + [CityViewMarks.THEIRS])
 	var pose := stage.fit(seen, CityViewShots.ROOM, CityViewShots.LEAST)
 	stage.aim(pose[0], pose[1], pose[2])
+	if q.has("fit_to"):  # on the way to a new REST: [sites, how far 0 to 1]
+		var to := stage.fit(q["fit_to"][0], CityViewShots.ROOM, CityViewShots.LEAST)
+		pose = [(pose[0] as Vector2).lerp(to[0], q["fit_to"][1]), lerpf(pose[1], to[1], q["fit_to"][1]), to[2]]
 	if q.has("wide"):
 		var id := int(q["about"])
 		pose = [stage.at(id), float(q["wide"]), stage.pixel(stage.at(id)).lerp(q.get("to", Vector2(640, 340)), float(q.get("pull", 0.0)))]
 	stage.aim(pose[0], pose[1], pose[2])
-	print("POSE ", pose)
 	var ground := {}
 	for id in range(1, stage.sites.size() + 1):
 		ground[id] = Vector4(0, 0, 0 if id in (q.get("awake", CityViewShots.NEAR) as Array) else 1, 0)
@@ -77,7 +79,7 @@ func _show(q: Dictionary) -> void:
 	pencil.begin()
 	_photos(q)
 	pencil.end()
-	news.show_state(q)
+	signs.show_state(q)
 
 
 func _spot(id: int, reach: float, strength: float) -> Vector4:

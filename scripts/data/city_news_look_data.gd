@@ -6,8 +6,8 @@ extends Resource
 const CONFIG_PATH := "res://content/config/city_news_look.tres"
 
 @export_group("Seconds")
-## Nothing starts for this long between two news.
-@export var gap: float = 0.15
+## Nothing starts for this long between two news. Filmed: 0.15 left dead frames, below 0.08 two news read as one.
+@export var gap: float = 0.08
 ## Their light goes out, then our power runs from the site to the district's edge.
 @export var ground: float = 0.6
 @export var black: float = 0.08
@@ -30,7 +30,7 @@ const CONFIG_PATH := "res://content/config/city_news_look.tres"
 
 @export_group("Look")
 ## New ground is this much brighter where the front is, over this many metres.
-@export var front_bright: float = 1.3
+@export var front_bright: float = 2.2
 @export var front_wide: float = 190.0
 ## The city is this much darker while a raid is at hand.
 @export_range(0.0, 1.0) var raid_dark: float = 0.25

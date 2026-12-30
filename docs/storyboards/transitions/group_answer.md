@@ -2,7 +2,7 @@
 | Board | Length | In one line |
 |---|---|---|
 | `E1_back_to_city` | 1.6 s | the street shrinks to one light, and the light is a place in the city |
-| `E2_what_changed` | 0.3 to 4.0 s | the city pays out: WON, GOT, PAID, NEXT |
+| `E2_what_changed` | 0.3 to 3.6 s | the city pays out: WON, GOT, PAID, NEXT |
 | `G1_level` | 0.1 s, then on the player's wish | a level waits on the photo; choosing is face to face |
 | `G3_new_tier` | 2.8 s and 5.6 s, once each | the dark turns into city; the tower has a door |
 

@@ -1,4 +1,4 @@
-# E2: WHAT CHANGED, 0.3 to 4.0 s
+# E2: WHAT CHANGED, 0.3 to 3.6 s
 Sheet: `E2_what_changed.jpg`. A = the usual win, B = everything at once, C = a lost run.
 
 ## 1. Idea
@@ -13,7 +13,7 @@ The city itself pays out, and only then comes the price. The order never changes
 Filmed after E1: the city page appears with its new numbers. Nothing on the map changes before the eye.
 
 ## 4. Shots
-Only news that exist play, in this order. Between two: 0.15 s with nothing starting.
+Only news that exist play, in this order. Between two: 0.08 s with nothing starting (0.15 left dead frames when filmed).
 
 | # | News | Exists when | Length | What happens | Eye |
 |---|---|---|---|---|---|
@@ -30,11 +30,11 @@ Only news that exist play, in this order. Between two: 0.15 s with nothing start
 
 | Run | Plays | Ends at |
 |---|---|---|
-| Usual win, tier 1 | 1, 2, 6, 7a | 2.10 s |
-| Tier 2, no raid, wider REST | 1 to 7a without 5 | 3.60 |
-| **Everything with a raid** | 1, 2, 3, 4, 5, 6, 7b | **3.65** |
-| Everything with lamps and a wider REST | 1 to 7a | 4.00 |
-| Lost | 6 | 0.30; with 7b 1.05 |
+| Usual win, tier 1 | 1, 2, 6, 7a | 1.89 s |
+| Tier 2 with a choice, no raid, wider REST | 1, 2, 4, 6, 7a | 2.77 |
+| **Everything with a raid** | 1, 2, 3, 4, 5, 6, 7b | **3.23** |
+| Everything with lamps and a wider REST | 1 to 7a | 3.58 |
+| Lost | 6 | 0.30; with 7b 0.98 |
 | Visit, load, nothing changed | none | 0 |
 
 **Together:** coin with 1; name with its lamp; lamps out with the red line. Nothing else. Camera still but in 7a.
@@ -42,7 +42,7 @@ Only news that exist play, in this order. Between two: 0.15 s with nothing start
 **Light:** new ground flashes to 130 % at the front, rests at the value of "ours".
 
 ## 5. Repeats and skips
-About 24 times a campaign, mostly 2.1 s or less. **Never blocks:** the new state is true from frame 1; a press on a site or photo ends all news *and* acts; any other press only ends them. What was missed stays readable on the map. Reduce motion and headless: end state at once.
+About 24 times a campaign, mostly 1.9 s or less. **Never blocks:** the new state is true from frame 1; a press on a site or photo ends all news *and* acts; any other press only ends them. What was missed stays readable on the map. Reduce motion and headless: end state at once.
 **Panels:** the news stand still and go on after closing.
 
 ## 6. Build list
@@ -50,7 +50,7 @@ About 24 times a campaign, mostly 2.1 s or less. **Never blocks:** the new state
 - MUST 1. `CityNews`: pure, from two states of the rules to an ordered list with times. Tested without a scene.
 
 **LIGHT AND WORLD**
-- MUST 2. A district's power as a **front**: distance from its site, 0 to 1 (today one value for all of it). F6 needs it backwards.
+- MUST 2. A district's power as a **front**: share of its ground lit from its site outwards, 0 to 1; by distance, a few far blocks make it rush (today one value for all of it). F6 needs it backwards.
 
 **UI AND MARKS**
 - MUST 3. Photo, padlock and chevrons in turn; one sign "a choice waits", at a photo and at our HQ.
@@ -68,4 +68,4 @@ None left; the rulings are in `group_answer.md`, 5.
 5. Lost run: "what did we get?" Nothing.
 
 ## 9. Test entry
-Now: `answer_stills.tscn -- --shots=e1_rest,a1_after,a2_person,a3_full,a4_lamp,b1_power,b2_upgrade,b3_recruit,b4_crossed,b5_raid,c1_empty`. Stage 2: `--edge=E2_win`, `E2_all`, `E2_raid`, `E2_lost`, `E2_none`.
+Now: `answer_stills.tscn -- --shots=e1_rest,a1_after,a2_person,a3_full,a4_lamp,b1_power,b2_upgrade,b3_recruit,b4_crossed,b5_raid,c1_empty`. In motion: `answer_lab.tscn -- --edge=E2_win`, `E2_all`, `E2_raid`, `E2_lost`, `E2_none`; `--still` = reduce motion.

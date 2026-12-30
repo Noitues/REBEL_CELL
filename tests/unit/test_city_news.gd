@@ -41,7 +41,7 @@ func test_a_usual_win_is_won_paid_next() -> void:
 	assert_eq([news[1].person, news[1].site, news[1].level], [&"rook", &"garage", true])
 	assert_eq([news[2].number, news[2].to], [14, 21])
 	assert_eq(news[3].sites, [&"dynamo"] as Array[StringName], "only what was not free before")
-	assert_almost_eq(CityNews.seconds(news), 2.1, 0.001, "the board's length")
+	assert_almost_eq(CityNews.seconds(news), 1.89, 0.001, "the board's length")
 
 
 func test_no_change_no_news() -> void:
@@ -114,3 +114,20 @@ func test_the_states_are_not_changed() -> void:
 	CityNews.between(a, b, _look)
 	CityNews.shown_after(a, b)
 	assert_eq([a.to_dict(), b.to_dict()], was)
+
+
+func test_a_press_ends_the_telling_a_panel_holds_it_and_reduce_motion_skips_it() -> void:
+	var run := CityNewsRun.new(CityNews.between(_before(), _won(), _look))
+	assert_eq(run.share(run.news[0]), 0.0)
+	run.tick(run.news[0].end())
+	assert_almost_eq(run.share(run.news[0]), 1.0, 0.0001)
+	assert_lt(run.into(run.news[1]), 0.0, "the second has not begun")
+	run.held = true
+	run.tick(5.0)
+	assert_almost_eq(run.time, run.news[0].end(), 0.0001, "nothing passes under a panel")
+	assert_false(run.over())
+	run.end()
+	assert_true(run.over())
+	assert_eq(run.share(run.news[-1]), 1.0, "all told")
+	assert_true(CityNewsRun.new(run.news, true).over(), "reduce motion: the end at once")
+	assert_true(CityNewsRun.new([] as Array[CityNewsItem]).over(), "nothing changed: nothing to wait for")
