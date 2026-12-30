@@ -51,6 +51,19 @@ func _ended(kind: String) -> Control:
 	return net
 
 
+## A lost runner's frame holds nothing but the blank print; one who came home keeps their face.
+func _check_print(stage: RunEndStage, empty: bool) -> void:
+	assert_eq(stage.print_is_empty(), empty, "%s: the print is %s" % [stage.edge, "empty" if empty else "not empty"])
+	var blank := stage.photo.portrait as GradientTexture1D
+	if not empty:
+		assert_null(stage.photo.portrait, "nothing lies over the drawn face")
+		return
+	assert_not_null(blank, "the blank print lies over the drawn face")
+	if blank != null:
+		var tone := RunEndLookData.shipped().empty_print
+		assert_eq(blank.gradient.colors, PackedColorArray([tone, tone]), "one flat tone")
+
+
 func test_a_won_run_says_taken_and_goes_home() -> void:
 	var net := await _ended("completed")
 	var stage: RunEndStage = net.run_end
@@ -58,6 +71,7 @@ func test_a_won_run_says_taken_and_goes_home() -> void:
 	assert_true(stage.word.visible and stage.photo.visible and stage.verb.visible, "the end state shows at once without motion")
 	assert_eq(stage.photo.caption, RunManager.netrun.run.operative.name, "the photo is the runner's")
 	assert_eq(StringName(stage.photo.subject["class_id"]), RunManager.netrun.run.operative.class_id, "and their class's face")
+	_check_print(stage, false)
 	assert_false(stage.waiting(), "nothing to wait for")
 	assert_false(stage.verb.disabled)
 	stage.verb.pressed.emit()
@@ -69,6 +83,7 @@ func test_a_run_lost_outside_a_fight_says_down_without_a_wait() -> void:
 	var net := await _ended("died")
 	var stage: RunEndStage = net.run_end
 	assert_eq(stage.edge, RunEndStage.DOWN_STREET)
+	_check_print(stage, true)
 	assert_false(stage.waiting())
 	assert_true(stage.verb.visible)
 	assert_string_contains(stage.photo.tooltip_text, RunManager.netrun.run.operative.name, "the numbers are on hover over the photo")
@@ -87,6 +102,7 @@ func test_a_lost_fight_waits_then_falls() -> void:
 	assert_eq(stage.edge, RunEndStage.DOWN)
 	assert_true(stage.waiting(), "the player reads the lost fight")
 	assert_not_null(net.combat_scene, "the fight still stands")
+	assert_false(stage.print_is_empty(), "their face is still there while the player reads")
 	assert_false(net.combat_scene.continue_shown(), "the fight offers the dead no next step")
 	assert_false(stage.verb.visible)
 	stage.go_on()
@@ -94,6 +110,7 @@ func test_a_lost_fight_waits_then_falls() -> void:
 	assert_false(stage.waiting())
 	assert_null(net.combat_scene, "the fight is gone")
 	assert_true(stage.verb.visible, "and the way home is there")
+	_check_print(stage, true)
 
 
 func test_played_and_skipped_end_the_same() -> void:
