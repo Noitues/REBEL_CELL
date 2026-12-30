@@ -131,6 +131,7 @@ func materials() -> Array[ShaderMaterial]:
 func _tell(material: ShaderMaterial) -> void:
 	var at := Vector4(position.x, position.z, look.reach * _metre, maxf(strength(), maxf(_ours.x * look.ours_share, _ours.y)) * look.on_houses)
 	material.set_shader_parameter(&"core_at", at)
+	material.set_shader_parameter(&"core_ours", Vector2(_ours.y, look.city_ours))
 	material.set_shader_parameter(&"core_high", top() * 0.5 * _metre)
 
 
@@ -168,6 +169,23 @@ func _add_plinth() -> void:
 	plinth.position.y = slab.size.y * 0.5
 	plinth.material_override = _material(3)
 	add_child(plinth)
+	var lamps := PackedVector2Array()
+	for x: float in [-1.0, 1.0]:
+		for y: float in [-1.0, 1.0]:
+			lamps.append(Vector2(x, y) * look.lamp_at)
+			lamps.append(Vector2(x * look.lamp_at.y, y * look.lamp_at.x))
+	var deck := MeshInstance3D.new()
+	deck.name = "Deck"
+	deck.mesh = GenomeCoreDeck.mesh(look, lamps)
+	deck.scale = Vector3.ONE * _metre
+	deck.position.y = slab.size.y
+	deck.material_override = _material(4)
+	add_child(deck)
+	for m: ShaderMaterial in [plinth.material_override, deck.material_override]:
+		m.set_shader_parameter(&"metre", _metre)
+		m.set_shader_parameter(&"lamps", lamps)
+		m.set_shader_parameter(&"deck_look", Vector4(look.lamp_pool, look.lamp_light, look.deck_burns, look.dais * 0.5))
+		m.set_shader_parameter(&"bay", look.bay)
 
 
 func _material(kind: int) -> ShaderMaterial:

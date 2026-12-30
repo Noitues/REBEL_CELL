@@ -1,6 +1,6 @@
 extends Control
 ## The run's street page on the World (group "rooms"), without a run: a graph of its own. Stills of a state or of a passage at a time.
-##   ... world_route_lab.tscn -- --out=<dir> --stills=street,hover,overview,in_fight:0.3,out:0.2 [--site=1] [--room=<id>]
+##   ... world_route_lab.tscn -- --out=<dir> --stills=street,hover,overview,in_fight:0.3,out:0.2 [--site=1] [--room=<id>] [--bloom=<layers>:<band>]
 
 const KINDS := [["router"], ["router", "cache", "router"], ["terminal", "router", "rest"], ["mainframe", "router", "router"], ["rest", "server_rack"],
 	["router", "workshop", "router"], ["router", "rest"], ["server_rack"]]
@@ -32,6 +32,9 @@ func _ready() -> void:
 	while not world.has_street(site):
 		await get_tree().process_frame
 	await get_tree().process_frame
+	if arg.has("bloom"):
+		var told := String(arg["bloom"]).split(":")
+		view.ground().show_bloom(float(told[0]), int(told[1]), 1.0)
 	for s: String in String(arg.get("stills", "street")).split(","):
 		await _show(s, String(arg.get("room", "L3_1")))
 		await RenderingServer.frame_post_draw

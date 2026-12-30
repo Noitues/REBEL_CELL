@@ -67,6 +67,7 @@ uniform sampler2D mark : source_color, filter_linear_mipmap, repeat_disable;
 uniform float mark_k = 1.0;
 uniform sampler2D mark_b : source_color, filter_linear_mipmap, repeat_disable;
 uniform float mark_b_aspect = 1.0;
+uniform vec2 mark_b_at = vec2(0.69, 0.24);  // shares of the back wall, from its foot
 // A walked room's light (lime): colour and share.
 uniform vec3 walked_light : source_color = vec3(0.0);
 uniform float walked_k = 0.0;
@@ -83,6 +84,7 @@ uniform vec3 ink : source_color = vec3(0.012, 0.01, 0.022);
 // and the back wall has a hole where they stand; `door_lamp` = the lamp over the door, `crack` = the light of the store at the seam
 // (rgb, a = how much of it), `print_tex` = the owner's print round it.
 uniform bool locked = false;
+uniform bool night_behind = false;  // no store behind the leaves: one looks out
 uniform float door_lamp = 0.0;
 uniform float bar_rim = 0.0;  // how much of the store's light (`crack`) the edges of a boss's bars catch
 uniform float lamp_y = 0.0;
@@ -249,7 +251,7 @@ void fragment() {
 	bool on_leaf = surf == 0 && face.w > 0.5;
 	if (locked && surf == 0 && !on_leaf && abs(uv.x - size.x * 0.5) < size.x * 0.46 && uv.y < size.y * 0.965) {
 		// Between the leaves lies the store, the same one a room without a lock shows; behind a leaf nothing of the wall is left.
-		if (abs(uv.x - size.x * 0.5) >= door_open * size.x) {
+		if (night_behind || abs(uv.x - size.x * 0.5) >= door_open * size.x) {
 			discard;
 		}
 		in_store = true;
@@ -446,7 +448,7 @@ void fragment() {
 			c = mix(c, vec3(0.75, 0.88, 0.95) * (0.06 + rcl_luma(c) * 1.8), cr.a * worn * crest_k);
 		}
 		if (walked_k > 0.0) {
-			vec4 sb = sticker(mark_b, uv, size * (locked ? vec2(0.75, 0.125) : vec2(0.69, 0.24)), vec2(side * 1.25, side * 1.25 / mark_b_aspect), 0.17);
+			vec4 sb = sticker(mark_b, uv, size * (locked ? vec2(0.75, 0.125) : mark_b_at), vec2(side * 1.25, side * 1.25 / mark_b_aspect), 0.17);
 			c = mix(c, sb.rgb * dim, sb.a * 0.96);
 		}
 	}
@@ -456,7 +458,7 @@ void fragment() {
 		float worn = step(0.22, rcl_vnoise2(uv * 8.0 + 3.0));
 		c = mix(c, vec3(0.75, 0.88, 0.95) * (0.10 + rcl_luma(c) * 1.9), cr.a * worn * crest_k);
 	}
-	if (surf == 1 && door_open > 0.0) {
+	if (surf == 1 && door_open > 0.0 && !night_behind) {
 		// The store's light falls out on the floor.
 		float from = (1.0 - f.y) * size.y;
 		float half_f = door_open * size.x + from * 0.35;

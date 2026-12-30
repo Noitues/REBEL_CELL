@@ -1334,6 +1334,8 @@ func _resume_in_room() -> bool:
 	var way := RoomPassage.way_in_of(String((_street_data.rooms()[id] as Dictionary)["kind"]), false)  # an elite has made its entrance
 	_build_end_street()
 	await _wait_street_ready()
+	if _panel != null:  # a page was asked for while the street was built: it stands
+		return true
 	if way == "" or not is_inside_tree() or street_view == null or not street_view.rig.is_prepared():
 		return false
 	if s.run.phase == RunState.Phase.REWARD:  # it was won: the room is ours and its lock is open
@@ -1523,6 +1525,8 @@ func _set_panel(p: Control, glass: bool = true, screen_as: String = "") -> void:
 			PageTransition.enter(p, PageTransition.look_of(p), _settle_page.bind(p))
 		else:
 			_settle_page(p)
+			if _back_here:
+				_written_before.call_deferred(p)  # after its layout, which draws the arrows
 	_title_screen(s, screen)
 	set_page_prompts([] if p.has_method("attach_netrun") else prompts_for(s))
 	# H24 S15: lines tied to the screen being left end here.
@@ -1556,6 +1560,15 @@ func _settle_page(p: Control) -> void:
 		get_tree().process_frame.connect(_poll_settle)
 		return
 	_focus_page(p)
+
+
+## P3: what the pencil wrote on `p` was written before the run was left: it stands there, whole.
+func _written_before(p: Control) -> void:
+	if not is_instance_valid(p):
+		return
+	for kind in ["GreasePencilWord", "GreasePencilMark"]:
+		for n in p.find_children("*", kind, true, false):
+			n.call(&"complete_motion")
 
 
 ## True while words type on screen (a page's or the subtitle's).
@@ -6022,6 +6035,8 @@ func _end_place(edge: StringName) -> EndPlace:
 	if not street_view is WorldRouteView:
 		return EndStreet.new(street_view, node)
 	var view := street_view as WorldRouteView
+	if not view.data.rooms().has(node):
+		return null  # it ends before its first room
 	var lift := EndWorld.fight_lifts(view)
 	view.stand_behind(view.modulate.r)
 	if edge != RunEndStage.TAKEN:  # the route calls every room we went into walked: this one is not ours, and its door is shut

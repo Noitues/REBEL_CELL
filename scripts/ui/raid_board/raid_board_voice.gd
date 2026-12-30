@@ -13,7 +13,10 @@ var _hears: Dictionary = {}  # unit id -> seconds after that at which it hears i
 var _ahead: Dictionary = {}  # unit id -> the way (city) it was going
 var _backing: Dictionary = {}  # of the trucks among them, until the next frame: they back away and never turn in the street
 var _pack: Array[int] = []  # who of them stood packed before a way that is shut, the front first
-var _back := Vector2.ZERO  # where such a crowd runs
+var _ran: Array = []  # who ran as a crowd in the frame before: they walk on as one
+var _file: Dictionary = {}  # unit id -> how far along the way it stood, and aside
+var _run_way := PackedVector2Array()  # the way (city) such a crowd runs, from what is in its way
+var _stride: Dictionary = {}  # unit id -> its dust so far
 var _shove := INF  # seconds since the one in front shoved at what is in its way
 var _panics := false  # it is dark where they are: they do not know where it comes from
 var _glances := -1  # whose torch swings aside before the order, and since when
@@ -35,6 +38,8 @@ func _rest() -> void:
 	_hears.clear()
 	_ahead.clear()
 	_pack.clear()
+	_file.clear()
+	_stride.clear()
 	_shove = INF
 	_panics = false
 	_glances = -1
@@ -56,6 +61,7 @@ static func in_turn(m: RaidBoardModel, now: Dictionary, corner: int, us: Array) 
 
 
 func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
+	_ran = _pack.duplicate()
 	_rest()
 	_backing.clear()
 	view.stage.props.arrows.written = INF
@@ -74,7 +80,10 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 		for pack in packs(view.model, now):
 			if pack.all(func(id: int) -> bool: return line.has(id)) and _pack.is_empty():
 				_pack = pack
-				_back = _way_of(RaidBoardRams.unit_of(now, pack[0]))
+				var first := RaidBoardRams.unit_of(now, pack[0])
+				var back: Array = first.get("way_back", [])
+				_run_way = _file_way(first, back if not back.is_empty() else [int(first["came"])])
+				_file = rows(view, pack, _run_way, now, {})
 		if not _pack.is_empty():  # it runs through the crowd from what is in its way
 			line = _pack + line.filter(func(id: int) -> bool: return not _pack.has(id))
 		var apart := minf(_n(&"HEAR_APART" if _pack.is_empty() else &"PACK_APART"), _n(&"HEAR_ALL") / maxi(1, line.size()))
@@ -112,11 +121,40 @@ func swing(id: int, since: float) -> float:
 func facts() -> Dictionary:
 	if _t == INF:
 		return {}
-	return {"turned": turned() - _t} if _pack.is_empty() else {"turned": turned() - _t, "settled": turned() + _n(&"SURGE_TAKES") - _t}
+	return {"turned": turned() - _t} if _pack.is_empty() else {"turned": turned() - _t, "settled": turned() + _n(&"RUN_STARTS") - _t}
 
 
 func takes(what: StringName) -> bool:
-	return what == RUNS and _panics
+	return what == RUNS and _panics or what == CROWD and running()
+
+
+## Whether such a crowd is on the run.
+func running() -> bool:
+	return not _pack.is_empty() and _t < INF and _t > turned()
+
+
+## How far (metres) unit `id` of the crowd has run at `t` seconds after they turned: the last to leave stumbles, and makes up for it.
+func ran(id: int, t: float) -> float:
+	var i := _pack.find(id)
+	var since := t - (_pack.size() - 1 - i) * _n(&"RUN_APART")  # whoever is the farthest from the block has the road before it
+	if since <= 0.0:
+		return 0.0
+	var gone := _n(&"RUN_SPEED") * (since - _n(&"RUN_STARTS") * (1.0 - exp(-since / _n(&"RUN_STARTS"))))
+	return gone - (_n(&"TRIP_LOSES") * trip(since) if i == 0 else 0.0)
+
+
+## How far down (0 to 1) the last one is `since` seconds after it set off.
+func trip(since: float) -> float:
+	return sin(PI * clampf((since - _n(&"TRIP_AFTER")) / _n(&"TRIP_TAKES"), 0.0, 1.0))
+
+
+## "ahead": where the crowd will be when half its run is over.
+func points(what: String) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if what == "ahead" and not _pack.is_empty():
+		for id in _pack:
+			out.append(_on_way(_run_way, (_file[id] as Vector2) + Vector2(_n(&"RUN_SEEN"), 0.0)))
+	return out
 
 
 func cue(q: Dictionary) -> void:
@@ -129,7 +167,7 @@ func cue(q: Dictionary) -> void:
 				_glances = int(u["id"])
 
 
-## Which units of frame `now` stand packed before a way that is shut to them: groups of ids, the front first; the commander in their middle.
+## Which units of frame `now` stand packed before a way that is shut to them: groups of ids, the front first; the commander in their middle. Whoever is held stays where it was caught.
 func packs(m: RaidBoardModel, now: Dictionary) -> Array[Array]:
 	var shut := {}
 	for q: Array in now["closed_corners"]:
@@ -138,7 +176,7 @@ func packs(m: RaidBoardModel, now: Dictionary) -> Array[Array]:
 	for u: Dictionary in now["units"]:
 		var n := int(u["corner"])
 		var to := int(u["next"])
-		if u["out"] or n < 0 or to < 0 or to == n or int(u["came"]) < 0 or int(u["came"]) == to or int(u["smash"]) >= 0:
+		if u["out"] or n < 0 or to < 0 or to == n or int(u["came"]) < 0 or int(u["came"]) == to or int(u["smash"]) >= 0 or int(u["hold"]) > 0:
 			continue
 		if shut.has(to) or (now["closed_streets"] as Array).any(func(q: Array) -> bool: return m.street_between(n, to) == int(q[0])):
 			(groups.get_or_add(Vector2i(n, to), []) as Array).append([int(u["kind"] == "COMMANDER"), int(u["id"])])
@@ -161,48 +199,51 @@ func packs(m: RaidBoardModel, now: Dictionary) -> Array[Array]:
 	return out
 
 
-## The packed stand nose to what is in their way, two abreast, along the way they came by; one as wide as a commander has a row to itself.
+## The packed stand nose to what is in their way, one behind another down the street they came by.
 func places(spots: Dictionary, now: Dictionary) -> void:
 	if view.stage.near() < 0.5:
 		return
 	var m := view.model
 	for pack in packs(m, now):
-		var first := RaidBoardRams.unit_of(now, pack[0])
-		var n := int(first["corner"])
-		var ahead := m.path([n, int(first["next"])])
-		var way := PencilShapes.trim(ahead, 0.0, _n(&"PACK_NOSE"))
-		way.reverse()
-		way.append_array(m.path([n, int(first["came"])]).slice(1))
-		rows(view, pack, way, now, spots)
+		rows(view, pack, _file_way(RaidBoardRams.unit_of(now, pack[0]), [int(RaidBoardRams.unit_of(now, pack[0])["came"])]), now, spots)
 
 
-## Puts the units `pack` of frame `now` on `way` (city), the first at its beginning, two abreast; one as wide as a commander has a row to itself.
-static func rows(on: RaidBoardView, pack: Array, way: PackedVector2Array, now: Dictionary, spots: Dictionary) -> void:
+## The way (city) the packed stand on whose first is `first`: from what is in its way over its corner and on through the corners `back`.
+func _file_way(first: Dictionary, back: Array) -> PackedVector2Array:
+	var n := int(first["corner"])
+	var way := PencilShapes.trim(view.model.path([n, int(first["next"])]), 0.0, _n(&"PACK_NOSE"))
+	way.reverse()
+	way.append_array(view.model.path([n] + back).slice(1))
+	return way
+
+
+## Puts the units `pack` of frame `now` on `way` (city), the first at its beginning, one behind another and a little to the left and the right in
+## turn, so that all their feet are in the street; one as wide as a commander keeps to the middle and has more room. Gives how far along the way each
+## stands and how far aside: unit id -> Vector2.
+static func rows(on: RaidBoardView, pack: Array, way: PackedVector2Array, now: Dictionary, spots: Dictionary) -> Dictionary:
 	var gap := on.look.body_high * on.stage.bulk * on.look.number(&"PACK_GAP")
+	var out := {}
 	var gone := 0.0
-	var i := 0
-	while i < pack.size():
-		var alone: bool = _is_wide(now, pack[i]) or i + 1 >= pack.size() or _is_wide(now, pack[i + 1])
-		var row := pack.slice(i, i + (1 if alone else 2))
-		gone += gap * 0.25 if _is_wide(now, pack[i]) else 0.0
-		var at := RaidBoardMarks.along(way, gone)
-		var aside := (RaidBoardMarks.along(way, gone + 1.0) - RaidBoardMarks.along(way, maxf(0.0, gone - 1.0))).normalized().orthogonal()
-		for k in row.size():
-			spots[row[k]] = at + aside * gap * (0.0 if alone else k - 0.5)
-		gone += gap * (1.25 if _is_wide(now, pack[i]) else 1.0)
-		i += row.size()
+	for i in pack.size():
+		var wide := _is_wide(now, pack[i])
+		if i > 0:
+			gone += gap * (on.look.number(&"PACK_WIDE") if wide or _is_wide(now, pack[i - 1]) else 1.0)
+		out[pack[i]] = Vector2(gone, 0.0 if wide else on.look.number(&"PACK_ASIDE") * (1.0 if i % 2 == 0 else -1.0))
+		spots[pack[i]] = _on_way(way, out[pack[i]])
+	return out
+
+
+## The place on `way` `q.x` along it and `q.y` aside.
+static func _on_way(way: PackedVector2Array, q: Vector2) -> Vector2:
+	return RaidBoardMarks.along(way, q.x) + _heads(way, q.x).orthogonal() * q.y
+
+
+static func _heads(way: PackedVector2Array, far: float) -> Vector2:
+	return (RaidBoardMarks.along(way, far + 4.0) - RaidBoardMarks.along(way, maxf(0.0, far - 4.0))).normalized()
 
 
 static func _is_wide(now: Dictionary, id: int) -> bool:
 	return RaidBoardRams.unit_of(now, id)["kind"] in ["COMMANDER", TRUCK]
-
-
-## The way (city) unit `u` runs that was sent back.
-func _way_of(u: Dictionary) -> Vector2:
-	var back: Array = u.get("way_back", [])
-	var to := int(back[0]) if not back.is_empty() else int(u["came"])
-	var way := view.model.path([int(u["corner"]), to])
-	return (RaidBoardMarks.along(way, 20.0) - way[0]).normalized() if way.size() > 1 else Vector2.ZERO
 
 
 func advance(delta: float) -> void:
@@ -213,7 +254,7 @@ func advance(delta: float) -> void:
 	_t += delta
 	var first: float = _hears.values().min()
 	view.stage.props.arrows.written = _n(&"ARROWS_LONG") * clampf((_t - first - _turn() + _n(&"TURN_ABOUT") * 0.5) / _n(&"ARROWS_WRITE"), 0.0, 1.0)
-	if _t > turned() + _n(&"ARROWS_WRITE") + (RaidBoardMarks.CREEP / _n(&"WALK_OFF") if _pack.is_empty() else _n(&"SURGE_TAKES") + _n(&"JOSTLES")):
+	if _t > turned() + _n(&"ARROWS_WRITE") + (RaidBoardMarks.CREEP / _n(&"WALK_OFF") if _pack.is_empty() else _n(&"RUN_TAKES")):
 		finishes()
 
 
@@ -237,6 +278,10 @@ func stands(units: Dictionary, _delta: float) -> void:
 			var way := view.model.path([int(u["corner"]), int(u["next"])])
 			if units.has(pack[0]) and way.size() > 1:
 				units[pack[0]]["at"] += (way[1] - way[0]).normalized() * _n(&"SHOVE_FAR") * sin(PI * _shove / _n(&"SHOVE_TAKES"))
+	if view.marks.walk_left() > 0.0:
+		for id: int in _ran + _pack:
+			if units.has(id):
+				units[id]["packed"] = true
 	if _glance < _n(&"GLANCE_TAKES") and units.has(_glances):
 		units[_glances]["torch"] = (units[_glances]["look"] as Vector2).rotated(deg_to_rad(_n(&"GLANCE_FAR")) * sin(PI * _glance / _n(&"GLANCE_TAKES")))
 	for id: int in _hears:
@@ -246,13 +291,8 @@ func stands(units: Dictionary, _delta: float) -> void:
 		var q: Dictionary = units[id]
 		var spot: Vector2 = view.marks.spots().get(id, q["at"])
 		var since := _t - float(_hears[id]) - _turn()
-		if _pack.has(id):  # all of them at once, once the last has turned
-			var share := clampf((_t - turned()) / _n(&"SURGE_TAKES"), 0.0, 1.0)
-			var by := _back * _n(&"SURGE_FAR") * share + (_back.rotated(id * 2.4) * _n(&"JOSTLE_FAR") * sin((_t - turned()) * _n(&"JOSTLE_FAST") + id) if share >= 1.0 else Vector2.ZERO)
-			q["at"] = spot + by
-			view.marks.crept_to(id, by)
-			if share > 0.0:
-				q["look"] = _back
+		if _pack.has(id):
+			_flees(id, q, spot)
 		else:
 			q["at"] = spot + ((q["at"] as Vector2) - spot).limit_length(maxf(0.0, since) * _n(&"WALK_OFF"))
 		if _ahead.has(id) and _t < float(_hears[id]):
@@ -263,6 +303,34 @@ func stands(units: Dictionary, _delta: float) -> void:
 			if q["unit"]["kind"] != TRUCK:
 				q["look"] = (_ahead[id] as Vector2).rotated(swing(id, heard - _n(&"PANIC_LATE")))
 				q["at"] += (q["look"] as Vector2) * _n(&"PANIC_STUMBLE") * maxf(0.0, sin(PI * heard / _n(&"PANIC_TAKES"))) if heard > 0.0 else Vector2.ZERO
+
+
+## Unit `id` of the crowd runs down the street, its feet between the houses; behind the commander the dust and the litter fly.
+func _flees(id: int, q: Dictionary, spot: Vector2) -> void:
+	var t := _t - turned()
+	var gone := ran(id, t)
+	if gone <= 0.0:
+		view.marks.crept_to(id, Vector2.ZERO)
+		q["at"] = spot
+		return
+	var place: Vector2 = _file[id]
+	var at := _on_way(_run_way, Vector2(place.x + gone, place.y + _n(&"JOSTLE_FAR") * sin(t * _n(&"JOSTLE_FAST") + id * 2.4)))
+	q["at"] = at
+	q["look"] = _heads(_run_way, place.x + gone)
+	view.marks.crept_to(id, at - spot)
+	if _pack[0] == id:
+		var down := trip(t - (_pack.size() - 1) * _n(&"RUN_APART"))
+		if down > 0.0:
+			q["pose"] = {"hip": Vector3(0.0, -0.3, 0.12) * down, "turn": Vector3(0.75, 0.0, 0.25) * down}
+	var big: bool = q["unit"]["kind"] == "COMMANDER"
+	var steps := floori(gone / _n(&"WAKE_EVERY"))
+	if steps > int(_stride.get(id, 0)):
+		_stride[id] = steps
+		var on := Vector3(at.x, 0.0, at.y) * view.look.metre
+		view.stage.props.debris.dust(on, _n(&"WAKE_BIG") if big else _n(&"WAKE"))
+		if big:
+			var way: Vector2 = q["look"]
+			view.stage.props.debris.throw(on, int(_n(&"LITTER")), "RAM", Vector3(-way.x, 0.0, -way.y))
 
 
 ## Whoever those who run meet on this step turns at the touch, not before: a puff of dust, and it is one of them.

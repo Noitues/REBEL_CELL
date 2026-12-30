@@ -1,8 +1,8 @@
 class_name FightScreen
 extends Control
 ## What stands on the glass round the ring in the fight (1280 x 720), as on the plates: the enemy top left, what we stole about it right,
-## our bench left, us bottom left, the hand bottom centre, SEND IT bottom right, needles and stickers at the rim, and the free place of
-## the three panels. Shows `show_it`, decides nothing.
+## our bench left, us bottom left, the hand bottom centre, SEND IT bottom right, needles and stickers at the rim. Top right of the
+## middle stays free for the shared switch of the panels (`WorldPanels`). Shows `show_it`, decides nothing.
 
 const HUB := Vector2(640, 312)
 const RIM := 256.0
@@ -34,8 +34,6 @@ func _draw() -> void:
 	if shown <= 0.0:
 		return
 	var off := (1.0 - shown) * 360.0
-	draw_rect(Rect2(926, -off, 152, 40), Color(0.02, 0.03, 0.05, 0.7))
-	FightParts.text(self, Vector2(1002, 20 - off), "PAUSE  HQ  CREW", 15, FightLook.MUTED, Color.TRANSPARENT, FightParts.mono())
 	FightPapers.enemy(self, -off, show_it)
 	FightPapers.bench(self, -off, show_it["helpers"])
 	FightPapers.operative(self, -off, show_it)
@@ -43,7 +41,8 @@ func _draw() -> void:
 	FightPapers.document(self, off, show_it, phase)
 	_hand(off)
 	FightParts.send(self, Vector2(1096, 640) + Vector2(0, off), show_it["press"], show_it["live"])
-	FightParts.text(self, Vector2(1096, 704 + off), "UNDO  Z", 13, FightLook.MUTED, Color.TRANSPARENT, FightParts.mono())
+	draw_rect(Rect2(1048, 693 + off, 96, 24), Color(0.02, 0.03, 0.05, 0.85))
+	FightParts.text(self, Vector2(1096, 705 + off), "UNDO  Z", 19, FightLook.PAPER, Color.TRANSPARENT, FightParts.mono())
 
 
 ## The three needles, what they mean for the wedge below, and the stickers of the cards on our wedges.

@@ -10,6 +10,27 @@ const CONFIG_PATH := "res://content/config/genome_core_look.tres"
 ## Its plinth: how much wider than the helix, and how high (metres).
 @export var plinth := Vector2(1.12, 14.0)
 
+@export_group("Plinth")
+## The wall round its rim: how thick and how high (metres).
+@export var rim := Vector2(2.2, 1.7)
+## Beside each gate a flight of stairs leads up: how many steps, how far its middle is from the gate's, how wide (metres).
+@export var stairs := 12
+@export var stairs_at := 21.0
+@export var stairs_wide := 16.0
+## The stepped middle: how wide at its foot, how many steps, how deep and high each (metres).
+@export var dais := 84.0
+@export var dais_steps := 4
+@export var dais_step := Vector2(3.0, 0.9)
+## Its lamps: how high, how far from the middle along and across (each stands eight times), how wide their light on the ground (metres), and how strong.
+@export var lamp_high := 9.0
+@export var lamp_at := Vector2(56.0, 97.0)
+@export var lamp_pool := 24.0
+@export var lamp_light := 1.6
+## The parking places: how broad one is, how far from the middle (metres).
+@export var bay := Vector2(6.4, 74.0)
+## How bright the lines of light in the ground and the lamps burn.
+@export var deck_burns := 0.9
+
 @export_group("Light")
 ## The colour it throws on the houses round it, and of its beam.
 @export var light: Color
@@ -35,8 +56,20 @@ const CONFIG_PATH := "res://content/config/genome_core_look.tres"
 ## Our light on the houses and in the beam, and how much of it there is on the houses before the bridges burn.
 @export var ours_light := Color(1.0, 0.62, 0.16)
 @export_range(0.0, 1.0) var ours_share := 0.6
+## How much brighter the lit city is, seen from low, once the Core is all ours (0: not at all).
+@export var city_ours := 0.9
 ## What lies nearer to its middle than this share of its half width is a bridge, no strand.
 @export_range(0.0, 1.0) var inner := 0.62
+
+@export_group("Deck")
+## What stands on the plinth. Alpha 0: it burns with the lowest power.
+@export var deck_stone := Color(0.2, 0.235, 0.25)
+@export var deck_metal := Color(0.05, 0.058, 0.07)
+@export var deck_glass := Color(0.02, 0.03, 0.04)
+## Of the parked cars, in turn.
+@export var deck_paint: Array[Color] = [Color(0.16, 0.17, 0.19), Color(0.3, 0.32, 0.33), Color(0.05, 0.09, 0.12), Color(0.22, 0.05, 0.06)]
+@export var deck_lamp := Color(1, 1, 1, 0)
+@export var deck_tail := Color(1.0, 0.08, 0.05, 0)
 
 @export_group("Beam")
 ## Metres: how wide at its top, how high.

@@ -158,10 +158,9 @@ func _wedge(i: int, w: Dictionary) -> void:
 	elif float(w["ring"]) > 0.0:
 		_outline(a, FightLook.OURS, i)
 	if turned >= 0.5:
-		var tilt := 0.0
 		if us:
-			tilt = wrapf(a + PI * 0.5, -PI * 0.5, PI * 0.5) * 0.5 - 0.16
-			FightParts.tape(self, _on(a, Vector2(352.0, 2.0)), "OURS", tilt, 58, minf(1.0, (turned - 0.5) * 4.0))
+			# along the wedge, never upside down
+			FightParts.taken(self, _on(a, Vector2(372.0, 1.0)), wrapf(a, -PI * 0.5, PI * 0.5) - 0.12, minf(1.0, (turned - 0.5) * 4.0))
 		else:
 			FightParts.stamp(self, _on(a, Vector2(345.0, 4.0)), minf(1.0, (turned - 0.5) * 2.0))
 	if float(w["hit"]) > 0.0 and turned <= 0.0:

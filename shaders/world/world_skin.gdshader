@@ -4,6 +4,7 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 // COLOR = what the rules gave the piece; `emit` > 0: it shines by itself. The same mesh drawn again upside down (`mirror`) is what lies in the wet ground.
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "res://shaders/world/world_street.gdshaderinc"
+#include "res://shaders/world/world_bloom.gdshaderinc"
 uniform float albedo_k = 1.0;
 uniform float emit = 0.0;
 uniform float use_tint = 0.0;
@@ -89,7 +90,7 @@ void fragment() {
 		vec3 body = stone * (0.35 + 1.5 * grey) * home.y;
 		vec3 shine = texture(wall_light, vec2(s.x / 1024.0 + 0.5, up / 128.0)).rgb;
 		shine *= shine * 2.0 * ws_fallen(s.x);
-		float dusk = 0.05 + 0.05 * smoothstep(20.0, 110.0, up);
+		float dusk = 0.17 + 0.05 * smoothstep(20.0, 110.0, up);
 		col = body * (vec3(0.75, 0.9, 1.35) * dusk + shine * 1.5) * tone + shine * 0.05 * tone;
 		col *= grit;
 		takes = (body * 1.5 + 0.05) * tone * grit;
@@ -108,6 +109,9 @@ void fragment() {
 	col = ws_night(col, mine ? -1.0 : dark);
 	float off = length(vec2(max(0.0, abs(s.x - front_lamp.x) - front_lamp.y * 0.6), (up - front_lamp.z) * 0.8)) / front_lamp.w;
 	col += takes * front_lamp_light * floor(clamp(1.0 - off, 0.0, 1.0) * 6.0 + 0.5) / 6.0;
+	float metres = max(fwidth(s.x + s.y), fwidth(up)); // of a pixel
+	if (is_room > 0.5 && emit > 0.0) col = wb_room(col, vec2(s.x, up), metres);
+	else if (emit <= 0.0) col = wb_wall(col, takes, vec2(s.x, up), metres);
 	float edge = lit - up;
 	if (street_front.x < 900.0) col += vec3(1.0, 0.75, 0.55) * (1.0 - smoothstep(0.0, 5.0, edge)) * 0.12;
 	ALBEDO = ws_haze(col * ws_power(at.xz), VERTEX.z, up);

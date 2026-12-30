@@ -114,7 +114,7 @@ func _p2() -> void:
 	view.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	view.open(city.look.city, CityLabCampaign.MAP, campaign.from, campaign.to, campaign.model())
 	process_mode = PROCESS_MODE_ALWAYS
-	var panels := PanelLayer.mount(self, func() -> StringName: return &"city")
+	var panels := WorldPanels.layer()
 	await _wait(0.8)
 	panels.open(&"pause")
 	await _wait(1.2)
@@ -150,6 +150,9 @@ func _p2() -> void:
 ## BREACH with a run open: over our roofs and down into the street where they stand. Their photo is what one looks at all the way.
 func _a5() -> void:
 	var site := campaign.model().free.keys().filter(func(id: int) -> bool: return campaign.sites[id]["kind"] != "HARBOR")[0] as int
+	for one in OS.get_cmdline_user_args():
+		if one.begins_with("--site="):
+			site = int(one.trim_prefix("--site="))
 	var w := city.world
 	w.prepare_street(site, 7)
 	while not w.has_street(site):  # while the title is read

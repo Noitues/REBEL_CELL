@@ -29,6 +29,7 @@ var _lost: Array[int] = []
 var _taken: Array[int] = []  # of these, what they found: what we burned ourselves gets no stroke of theirs
 var _path: CameraPath
 var _site := Vector2.ZERO
+var _papers: Dictionary = {}  # what lay over the board at the end -> where it lay
 var _t := 0.0
 var _on := false
 
@@ -63,8 +64,13 @@ func open(p_city: CityView, p_board: RaidBoardView, raid: String, before: CityVi
 	_taken.assign(_lost.filter(func(id: int) -> bool: return ends.get(id, Mark.CROSS) != Mark.LOOP))
 	board.process_mode = Node.PROCESS_MODE_DISABLED  # not `hold`: that would stop the picture too
 	for c in board.get_children():
-		if c is CanvasItem and c != board.stage:
+		if c is CanvasItem and not c in [board.stage, board._hud, board.report]:
 			(c as CanvasItem).hide()
+	_papers.clear()
+	for c: Node in [board.report as Node] + board._hud.get_children():
+		if c is Control and (c as Control).is_visible_in_tree():
+			_papers[c] = (c as Control).position
+			c.z_index = 1  # over the city's marks, which are back already
 	_quiet = CityQuiet.new(city)
 	_raid = (city.stage as World).open_raid(board.stage, CityMeshes.of_session().borrow_near(raid))
 	if city.get_parent() == board.get_parent() and city.get_index() < board.get_index():  # its marks lie over the raid's picture
@@ -83,12 +89,35 @@ func seconds() -> float:
 ## The picture `t` seconds in.
 func show_at(t: float) -> void:
 	board.stage.look_from(_path.at(t))
+	_put_away(part(t, LOOK.papers))
 	_face_smoke()
 	var lit := ease(1.0 - part(t, LOOK.light), FRONT)
 	_raid.front(_site, LOOK.reach * lit)
 	_raid.plan(1.0 - part(t, LOOK.plan))
 	_raid.things(1.0 - part(t, LOOK.things))
 	_show_city(t)
+
+
+## Their report goes down, every panel over the edge it is nearest to: `share` of the way off the screen.
+func _put_away(share: float) -> void:
+	for c: Control in _papers:
+		c.position = (_papers[c] as Vector2) + _way_out(c) * ease(share, 2.0)
+		c.visible = share < 1.0
+	board.report._dark.self_modulate.a = 1.0 - share
+
+
+## How far `c` goes until it is off the screen (px).
+func _way_out(c: Control) -> Vector2:
+	var lay := Rect2(_papers[c], c.get_combined_minimum_size().max(c.size))
+	if c == board.report or lay.size.x >= board.size.x:
+		return Vector2(0, board.size.y)
+	var mid := lay.get_center() / board.size
+	var least := minf(minf(mid.x, 1.0 - mid.x), minf(mid.y, 1.0 - mid.y))
+	if least == mid.y:
+		return Vector2(0, -lay.end.y - LOOK.clear)
+	if least == 1.0 - mid.y:
+		return Vector2(0, board.size.y - lay.position.y + LOOK.clear)
+	return Vector2(-lay.end.x - LOOK.clear if least == mid.x else board.size.x - lay.position.x + LOOK.clear, 0)
 
 
 ## The share of `beat` (from, to) that is over at `t`.
@@ -132,6 +161,7 @@ func _finish() -> void:
 ## The city takes its things back and shows the campaign after the raid; the board is out of the picture.
 func close() -> void:
 	_raid.leave()
+	_put_away(1.0)
 	board.hide()
 	hide()
 	city.stage.camera.yaw_deg = city.look.yaw_deg

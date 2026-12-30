@@ -332,15 +332,32 @@ func _tape(at: Vector2, tilt: float, box: Control, s: float = 1.0) -> void:
 
 # --- pieces ------------------------------------------------------------------------------------
 
+## The name on the white under photo `f`, as on the map: large, by hand, in the middle. `s`: how small the photo is shown.
+func _name_under(on: Control, f: Polaroid, who: String, s: float) -> void:
+	var edge := Polaroid.CAPTION_INSET
+	var foot: float = edge + f.caption_layout()["image"]
+	var room := f.size.x - edge
+	var px := roundi(maxf(NotebookKit.WORDS_PX / s, f.size.x * NotebookKit.look.name_share))
+	var hand := Palette.hand()
+	while hand.get_string_size(who, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room and px * s > NotebookKit.WORDS_PX:
+		px -= 1
+	var base := (foot + f.size.y + hand.get_ascent(px) - hand.get_descent(px)) * 0.5
+	on.draw_string(hand, Vector2(edge * 0.5, base), who, HORIZONTAL_ALIGNMENT_CENTER, room, px, Palette.INK)
+
+
 func _photo(q: Dictionary, at: Vector2, of: Vector2, tilt: float, box: Control) -> Polaroid:
 	var f := Polaroid.new(String(q["name"]), "", tilt)
 	f.set_operative(q["face"], q["id"])
-	f.caption = String(q["name"])
+	f.caption = ""  # the name is ours to write
 	f.position = at
 	var least := f.custom_minimum_size
 	var s := minf(1.0, of.x / least.x)
 	f.custom_minimum_size = of / s
 	f.size = of / s
+	var over := Control.new()  # what a photo draws itself would cover it
+	over.mouse_filter = MOUSE_FILTER_IGNORE
+	over.draw.connect(_name_under.bind(over, f, String(q["name"]), s))
+	f.add_child(over)
 	if s < 1.0:  # it is never smaller than its own least size: so it is scaled, about a corner of its own
 		f.position = Vector2.ZERO
 		var small := Control.new()

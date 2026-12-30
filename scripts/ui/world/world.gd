@@ -26,6 +26,8 @@ const POWER_ALL := 1000000.0
 
 static var _session: World
 
+var _path := ""  # of the city's file, once open
+
 var numbers: WorldLookData = load(WorldLookData.CONFIG_PATH)
 var layer: WorldCityLayerData = load(WorldCityLayerData.CONFIG_PATH)
 var core: GenomeCore
@@ -42,6 +44,7 @@ var _borrowers: Array[Node] = []
 var _shared: Array[ShaderMaterial] = []  # all that take the World's numbers
 var _house: ShaderMaterial
 var _home_house: ShaderMaterial
+var _harbour: ShaderMaterial
 var _home := Vector2.INF
 var _sky := ShaderMaterial.new()
 var _ink := MeshInstance3D.new()
@@ -92,6 +95,7 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 		return
 	super(path, map, from, to, screen)
 	_open = true
+	_path = path
 	self_modulate.a = 0.0  # what is in the picture before it was drawn once is not ours
 	RenderingServer.frame_post_draw.connect(_drawn_once, CONNECT_ONE_SHOT)
 	_far = CityMeshes.of_session().borrow_far()
@@ -105,6 +109,9 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 	_house = _house_like(_mats[0])
 	_home_house = _house_like(_mats[0])
 	_home_house.set_shader_parameter(&"home_house", 1.0)
+	_harbour = _house_like(_mats[0])
+	_harbour.shader = WorldHarbour.SHADER
+	add_place(WorldHarbour.build(layer.harbour, look.metre, _harbour))
 	core = tower
 	_shared.append_array(core.materials())
 	for part: ShaderMaterial in [_mats[SHADERS.keys().find("mass")], _mats[SHADERS.keys().find("road")], _house, _home_house]:
@@ -154,7 +161,15 @@ func keep_home(at: Vector2) -> void:
 	if _home == at:
 		return
 	_home = at
+	_meshes_stand()
 	CityMeshes.of_session().prepare_home(at, numbers.home_reach)
+
+
+## The session's meshes may have been closed since we opened: they are opened again, and a street that waits for the old ones goes.
+func _meshes_stand() -> void:
+	if _path != "" and not CityMeshes.of_session().is_open():
+		drop_street()
+		CityMeshes.of_session().open(_path, RaidBoardView.LOOK)
 
 
 ## Starts to build the street of the run at `site`, whose place the city view has set (`set_places`); as soon as it is picked, not when it is needed.
@@ -162,6 +177,7 @@ func keep_home(at: Vector2) -> void:
 ## `stretch`: which of the streets that share the place (0 to 2, `WorldCityLayerData.others`). A street with other rooms than the one that stands is built anew.
 ## `kinds`: what stands in the rooms, id ("r<step>_<lane>") -> {kind (StreetRoomKit), elite}; where the run has none the front stays whole. None at all: by column.
 func prepare_street(site: int, art_seed: int, kinds: Dictionary = {}, stretch: int = 0) -> void:
+	_meshes_stand()
 	var which := layer.street_of(site, stretch)
 	if which.x < 0 or street != null and street.site == site and street.stretch == stretch and (kinds.is_empty() or street.kinds == kinds):
 		return
@@ -364,10 +380,15 @@ func _house_like(like: ShaderMaterial) -> ShaderMaterial:
 	return m
 
 
-## The game ends: from now on near houses go dark with the front of their ground as well. `share`: how dark; 0 takes it
+## The game ends, or a campaign was lost: from now on near houses go dark with the front of their ground as well. `share`: how dark; 0 takes it
 ## back, after a power cut that was not the end (the first night).
 func end_of_lights(share: float = 1.0) -> void:
 	_give([_house, _home_house] as Array[ShaderMaterial], &"lights_out", share)
+
+
+## Whether the streets glow where a front runs, as they do when power comes; light that goes out for good does not.
+func glow_front(on: bool) -> void:
+	_all(&"front_hot", look.front_hot if on else 0.0)
 
 
 static func _give(list: Array[ShaderMaterial], key: StringName, value: Variant) -> void:

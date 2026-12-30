@@ -63,6 +63,7 @@ func _scene_for(corp_id: StringName) -> Control:
 
 
 func before_each() -> void:
+	RunWorld.refused = true  # this suite is about the old street, which stays for a run the World cannot hold
 	Motion.force_live = false
 	AudioDirector.muted = true
 	RunManager.save_slot = "gut_bloom_wiring"
@@ -74,6 +75,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	RunWorld.refused = false
 	SCRIPT.force_street_error = ""
 	CityBakeCache.shutdown()
 	AudioDirector.muted = false
