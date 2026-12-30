@@ -1,7 +1,8 @@
 extends Control
 ## Lab of the group "raidend": how a raid ends, each sequence from its start state.
-##   godot --path . res://tools/transition_lab/raidend_lab.tscn -- --edge=house|hq|report [--raid=found] [--wide=160] [--stills=<dir>] [--light=amber|cold|fire|off]
+##   godot --path . res://tools/transition_lab/raidend_lab.tscn -- --edge=house|hq|report|keep|gain|choice [--raid=found] [--wide=160] [--stills=<dir>] [--light=amber|cold|fire|off]
 ## `--edge=report`: `--holds`, `--people`, `--lost=<upgrade>`, `--again` as the last raid, a lost upgrade, a later raid have it; `--press=<seconds>` presses then.
+## `--edge=keep`: `--none` keeps none, `--quick` as the player knows it; `--edge=gain`: `--room` for a raid with room for it.
 ## `--stills`: only pictures, one per state, instead of playing it.
 
 const DIR := "res://tools/raid_board_lab/fixtures/"
@@ -23,6 +24,12 @@ func _ready() -> void:
 	match String(_args.get("edge", "house")):
 		"hq":
 			await _play_house(_args.get("raid", "last"), int(_args.get("wide", "240")))
+		"keep":
+			await _play_keep(_args.get("raid", "burned"))
+		"gain":
+			await _play_gain("burned" if _args.has("room") else "spoils")
+		"choice":
+			await _play_choice()
 		"report":
 			await _play_report(_args.get("raid", "found"), int(_args.get("wide", "160")))
 		_:
@@ -149,6 +156,98 @@ func _play_report(called: String, wide: float) -> void:
 		press.pressed = true
 		Input.parse_input_event(press)
 	await _wait(3.2)
+
+
+func _raid(called: String) -> RaidBoardModel:
+	return RaidBoardModel.read(DIR + "raid_%s.json" % called, RaidBoardCity.read(DIR + "city.json"), RaidBoardBook.read(DIR + "book.json"))
+
+
+func _frame_of(model: RaidBoardModel, phase: String) -> int:
+	for i in model.frames.size():
+		if model.frames[i]["phase"] == phase:
+			return i
+	return -1
+
+
+func _next_sticker(word: String) -> RaidSticker:
+	var b := RaidSticker.new(word, UiTheme.DISPLAY)
+	add_child(b)
+	b.reset_size()
+	b.position = size - b.size - Vector2(60, 34)
+	b.hide()
+	return b
+
+
+## The plays come back on the map, one is pointed at, one is kept (its places are drawn by the board's own marks).
+func _play_keep(called: String) -> void:
+	var model := _raid(called)
+	var at := _frame_of(model, "keep")
+	var plays: Array = model.frames[at]["keep"]
+	model.frames[at]["keep"] = []
+	for q: Dictionary in plays:  # what the recordings do not say yet
+		q["piece"] = {"GRID": "DARK", "RUBBLE": "FOAM", "ONEWAY": "ORDERS", "DEAD": "YARD", "STEEL": "BLOCK"}[q["kind"]]
+	_view.open(model, 0)
+	_view.show_frame(at, true)
+	_view.go.hide()
+	var spoils := RaidBoardSpoils.new(_view.look)
+	add_child(spoils)
+	spoils.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var none := _next_sticker("KEEP NONE") # TR
+	spoils.dealt.connect(func() -> void:
+		none.show()
+		none.slap())
+	var show_work := func(q: Variant) -> void:
+		if q == null:
+			_view.marks._now.erase("built")
+		else:
+			_view.marks._now["built"] = q
+		_view.marks.queue_redraw()
+		_view.marks._under.queue_redraw()
+	spoils.pointed_at.connect(func(i: int) -> void: show_work.call(plays[i] if i >= 0 else null))
+	await _wait(0.6)
+	spoils.open(plays, func(kind: String, id: int) -> Vector2: return _view.stage.pixel(model.corners[id] if kind == "GRID" else model.middle(id)[0]), false, _args.has("quick"))
+	await _wait(1.3)
+	for i in plays.size():
+		spoils.point(i)
+		await _wait(1.0)
+	none.peel()
+	if _args.has("none"):
+		spoils.keep_none()
+	else:
+		spoils.keep(plays.size() - 1)
+		show_work.call(plays.back())
+	await _wait(1.5)
+
+
+## An upgrade: with room one press; without, the pick and what goes for it.
+func _play_gain(called: String) -> void:
+	var model := _raid(called)
+	var at := _frame_of(model, "gain")
+	_view.open(model, 0)
+	_view.pick.leaves = true
+	_view.show_frame(at)
+	await _wait(1.0)
+	var took: Dictionary = model.frames[at + 1]["took"]
+	if String(took["drop"]) != "":
+		(_view.pick.offers[took["id"]] as Button).pressed.emit()
+		await _wait(0.6)
+		_view.pick._weigh(_view.pick.carried[took["drop"]], true)
+		await _wait(0.7)
+	_view.show_frame(at + 1)
+	_view.go.hide()
+	await _wait(2.4)
+
+
+## GET OUT, then STAY, before the house.
+func _play_choice() -> void:
+	_open("stay")
+	_look_at_door(160.0)
+	await _wait(0.8)
+	var choice := RaidBoardChoice.new()
+	add_child(choice)
+	choice.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	choice.open(_view.stage.pixel(_lot.middle()) - Vector2(170, 0))
+	await _wait(1.5)
 
 
 func _turn(was: RaidBoardHouse.Light, now: RaidBoardHouse.Light, seconds: float, most: float) -> void:

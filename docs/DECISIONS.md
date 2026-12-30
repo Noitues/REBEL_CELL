@@ -10579,3 +10579,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - It is not in the raid's view yet: `RaidBoardHideout` stands until FLASHOVER is joined. Seen in `tools/transition_lab/raidend_lab.tscn -- --edge=house|hq`.
 - The raid report is 460 px wide with large rows and is told on one clock (`report_*` in `RaidEndLookData`): paper, evidence counted while its sheets land, HQ, people and places, verdict, a lost upgrade; then `told_all` (what leads on may come). A press shows
   the end. It reads four fields the recordings do not have yet: `people` ([{who, gone}]), `places` ([{name, taken}]), `holds` (the HQ was the target and stands); a lost upgrade comes through `lose()`.
+- Spoils. What stays is `RaidBoardSpoils`, a layer of its own over the map: each play lands as the piece that did it (`keep[].piece`, not in the recordings yet; without it the work comes at once), turns over into its work, and while it is pointed at a yellow
+  ring goes round every place it takes. A press that ends the dealing never chooses. Stickers whose places are close lie beside each other. The upgrade pick now does what its foot says: what is not picked falls off, what is given up drops out and the new one
+  lies in its gap, a higher rank lands on the one below. With `leaves` the sheet goes by itself (`over`), without NEXT. At the door STAY comes 0.2 s after GET OUT.
+- These parts are ready but the view does not use `RaidBoardSpoils`, `leaves` and `told_all` until FLASHOVER is joined.

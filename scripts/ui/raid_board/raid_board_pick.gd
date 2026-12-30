@@ -7,6 +7,10 @@ extends Control
 signal picked(id: String, drop: String)
 ## What a carried sticker is, while it is pointed at (null = nothing).
 signal told(on: Control, title: String, words: String)
+## The sheet has dropped after the pick: it goes on (only when it `leaves` by itself).
+signal over
+
+const LOOK: RaidEndLookData = preload("res://content/config/raid_end_look.tres")
 
 const SHEET := "UPGRADES // PICK 1 OF %d" # TR
 const FOOT := "UNPICKED STICKERS FALL OFF" # TR
@@ -26,12 +30,20 @@ const FLY_EASE := Tween.EASE_IN
 const SHRINK_TRANS := Tween.TRANS_BACK
 ## Longer than its motion: a skip steps this far.
 const SKIP := 10.0
+## How far what falls off falls (px) and turns (degrees).
+const FALL := 330.0
+const FALL_TURN := 24.0
 
 var sheet: LootSheet
 var offers: Dictionary = {}  # id -> RaidUpgradeSticker
 var carried: Dictionary = {}  # id -> RaidUpgradeSticker
 var _look: RaidBoardLookData
 var _book: RaidBoardBook
+## After a pick the sheet drops by itself and says it is `over`; else it stays until it is cleared.
+var leaves := false
+var _order: Array = []  # what was carried before the pick, as it lay on the strip
+var _ranks: Dictionary = {}  # id -> its rank then
+var _rests := INF  # seconds until the sheet drops
 var _chosen := ""
 var _tween: Tween
 var _full: Dictionary = {}
@@ -57,11 +69,12 @@ func clear() -> void:
 	if sheet != null:
 		sheet.queue_free()
 	sheet = null
-	for b: RaidUpgradeSticker in carried.values():
-		b.queue_free()
 	offers.clear()
 	carried.clear()
 	_full.clear()
+	for c in _strip.get_children():
+		c.queue_free()
+	_rests = INF
 	_chosen = ""
 
 
@@ -70,9 +83,11 @@ func open(book: RaidBoardBook, f: Dictionary, jump: bool) -> void:
 	clear()
 	show()
 	_book = book
+	_back.modulate.a = 1.0
 	_back.color = Color(_look.sky, _look.panel_shade)
 	var took: Dictionary = f.get("took", {})
 	var list: Array = f["offer"]
+	var moves := not jump and not Settings.reduce_motion
 	sheet = LootSheet.new(tr(SHEET) % list.size(), "", tr(FOOT))
 	sheet.row.add_theme_constant_override("separation", GAP)
 	add_child(sheet)
@@ -89,8 +104,8 @@ func open(book: RaidBoardBook, f: Dictionary, jump: bool) -> void:
 		sheet.row.add_child(b)
 		if not took.is_empty():
 			b.disabled = true
-			b.modulate.a = 0.0 if took["id"] == q["id"] else 0.35
-	for q: Dictionary in f["carried"]:
+			b.modulate.a = 1.0 if moves else 0.0  # the one that is taken has left, the others fall off
+	for q: Dictionary in _in_order(f["carried"], took):
 		var b := RaidUpgradeSticker.new(_look, book, q["id"], int(q["rank"]))
 		b.had = int(q["rank"])
 		b.pressed.connect(_peel.bind(String(q["id"])))
@@ -101,9 +116,12 @@ func open(book: RaidBoardBook, f: Dictionary, jump: bool) -> void:
 		carried[q["id"]] = b
 		_strip.add_child(b)
 	_place()
-	if not took.is_empty() and not jump and not Settings.reduce_motion:
-		_land(String(took["id"]))
-	elif not jump and not Settings.reduce_motion:
+	if not took.is_empty():
+		if moves:
+			_land(String(took["id"]), String(took.get("drop", "")))
+		elif leaves:
+			_rests = LOOK.gain_rest
+	elif moves:
 		sheet.position.y += RISE
 		sheet.modulate.a = 0.0
 		var tw := create_tween().set_parallel()
@@ -175,12 +193,40 @@ func _weigh(b: RaidUpgradeSticker, on: bool) -> void:
 	told.emit(b if on else null, b.accessibility_name, _book.upgrade_words(b.id, b.rank))
 
 
-## The sticker flies from its slot on the sheet to its place on the strip.
-func _land(id: String) -> void:
+## What is carried, as it lies on the strip: the new one in the gap the old one left.
+func _in_order(list: Array, took: Dictionary) -> Array:
+	var before := _order
+	_order = list.map(func(q: Dictionary) -> String: return q["id"])
+	for q: Dictionary in list:
+		_ranks[q["id"]] = int(q["rank"])
+	var gap := before.find(took.get("drop", "")) if String(took.get("drop", "")) != "" else -1
+	var new := _order.find(took.get("id", ""))
+	if gap < 0 or new < 0:
+		return list
+	var out := list.duplicate()
+	out.insert(mini(gap, out.size() - 1), out.pop_at(new))
+	return out
+
+
+## The sticker flies from its slot on the sheet to its place on the strip, after what it takes the place of has dropped out; then what
+## was not picked falls off.
+func _land(id: String, drop: String) -> void:
 	var b: RaidUpgradeSticker = carried.get(id)
 	var from: RaidUpgradeSticker = offers.get(id)
 	if b == null or from == null:
 		return
+	b.modulate.a = 0.0
+	from.modulate.a = 0.0
+	var old: RaidUpgradeSticker = null
+	if drop != "" or b.rank > 1:  # what lies there until then: the one given up, or the rank below
+		old = RaidUpgradeSticker.new(_look, _book, drop if drop != "" else id, int(_ranks.get(drop, 1)) if drop != "" else b.rank - 1)
+		old.had = old.rank
+		old.disabled = true
+		old.position = b.position
+		old.pivot_offset = RaidUpgradeSticker.SMALL * 0.5
+		_strip.add_child(old)
+		_strip.move_child(old, 0)
+	b.had = b.rank - 1
 	await get_tree().process_frame
 	if not is_instance_valid(b) or not is_instance_valid(from):
 		return
@@ -189,10 +235,42 @@ func _land(id: String) -> void:
 	b.pivot_offset = b.size * 0.5
 	b.position = from.global_position + from.size * 0.5 - _strip.global_position - b.size * 0.5
 	b.scale = Vector2.ONE * 2.6
+	b.modulate.a = 1.0
+	var tw := create_tween()
+	_tween = tw
+	if drop != "":
+		_drop_off(tw, old, LOOK.gain_give)
+	tw.tween_property(b, "position", home, RISE_SECONDS).set_trans(FLY_TRANS).set_ease(FLY_EASE)
+	tw.parallel().tween_property(b, "scale", Vector2.ONE, RISE_SECONDS).set_trans(SHRINK_TRANS).set_ease(FLY_EASE)
+	if old != null:
+		tw.tween_callback(old.queue_free)
+	tw.tween_interval(0.0)
+	var others := offers.values().filter(func(o: RaidUpgradeSticker) -> bool: return o != from)
+	for i in others.size():
+		_drop_off(tw, others[i], LOOK.gain_fall, i > 0, -1.0 if i % 2 == 0 else 1.0)
+	tw.tween_callback(func() -> void: _rests = LOOK.gain_rest if leaves else INF)
+
+
+## Sticker `b` lets go and drops out of the picture; `with` the one before it in `tw`.
+func _drop_off(tw: Tween, b: Control, seconds: float, with: bool = false, side: float = 1.0) -> void:
+	(tw.parallel() if with else tw).tween_property(b, "position:y", b.position.y + FALL, seconds).set_trans(FLY_TRANS).set_ease(FLY_EASE)
+	tw.parallel().tween_property(b, "rotation_degrees", b.rotation_degrees + FALL_TURN * side, seconds).set_trans(FLY_TRANS).set_ease(FLY_EASE)
+	tw.parallel().tween_property(b, "modulate:a", 0.0, seconds).set_trans(FLY_TRANS).set_ease(FLY_EASE)
+
+
+func _process(delta: float) -> void:
+	if _rests == INF:
+		return
+	_rests -= delta
+	if _rests > 0.0:
+		return
+	_rests = INF
 	var tw := create_tween().set_parallel()
 	_tween = tw
-	tw.tween_property(b, "position", home, RISE_SECONDS).set_trans(FLY_TRANS).set_ease(FLY_EASE)
-	tw.tween_property(b, "scale", Vector2.ONE, RISE_SECONDS).set_trans(SHRINK_TRANS).set_ease(FLY_EASE)
+	for c: Control in [sheet, _strip]:
+		tw.tween_property(c, "position:y", c.position.y + size.y, LOOK.gain_drop).set_trans(FLY_TRANS).set_ease(FLY_EASE)
+	tw.tween_property(_back, "modulate:a", 0.0, LOOK.gain_drop)
+	tw.chain().tween_callback(over.emit)
 
 
 ## MotionSkip: true while the sheet comes up or a sticker flies.

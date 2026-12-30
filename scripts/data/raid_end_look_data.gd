@@ -99,6 +99,31 @@ extends Resource
 @export var report_dim: float = 0.5
 @export var report_lit: float = 230.0
 
+@export_group("Spoils")
+## What may stay: half a sticker's side, the pencil's ring round a place it takes (px), and how many widths apart two at one place lie.
+@export var keep_px: float = 19.0
+@export var keep_ring: float = 19.0
+@export var keep_apart: float = 1.5
+## How strong the others are while one is pointed at.
+@export var keep_rest: float = 0.6
+## Seconds: from one sticker to the next, how long one lands, when the first turns over, how long that takes, when all lie there.
+@export var keep_deal: float = 0.1
+@export var keep_slap: float = 0.12
+@export var keep_turn: float = 0.35
+@export var keep_flip: float = 0.25
+@export var keep_dealt: float = 0.65
+## Seconds: the kept one goes flat, its work stands there, the others peel off.
+@export var keep_press: float = 0.16
+@export var keep_build: float = 0.4
+@export var keep_peel: float = 0.3
+## After an upgrade is picked: how long what was not picked falls, what was given up falls, how long the sheet rests then, and how long it drops (seconds).
+@export var gain_fall: float = 0.2
+@export var gain_give: float = 0.2
+@export var gain_rest: float = 0.5
+@export var gain_drop: float = 0.25
+## At the door: how long after GET OUT the other choice comes (seconds).
+@export var choice_next: float = 0.2
+
 
 ## What is wrong with these numbers, by name (empty when all is well).
 func validate() -> Array[String]:
@@ -111,6 +136,8 @@ func validate() -> Array[String]:
 		out.append("bay: must be more than 0")
 	if not (0.0 < report_up and report_up < report_counted and report_counted <= report_cost and report_cost < report_verdict and report_verdict < report_lost and report_lost < report_told):
 		out.append("report times are not in order")
+	if keep_turn + keep_flip > keep_dealt or keep_flip <= 0.0 or keep_slap <= 0.0:
+		out.append("keep times are not in order")
 	if report_again < 1.0:
 		out.append("report_again")
 	return out

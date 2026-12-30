@@ -127,3 +127,73 @@ func test_a_lost_upgrade_is_clipped_to_the_report() -> void:
 	assert_true(Rect2(r.paper.position, r.paper.size).has_point(r.lost.position + r.lost.size * 0.5), "it lies on their paper")
 	r.clear()
 	assert_null(r.lost)
+
+
+func _spoils(jump: bool) -> RaidBoardSpoils:
+	var m := _model("burned")
+	var plays: Array = m.frames.filter(func(f: Dictionary) -> bool: return f["phase"] == "keep")[0]["keep"].duplicate(true)
+	plays[0]["piece"] = "ORDERS"
+	var s := RaidBoardSpoils.new(RaidBoardView.LOOK)
+	add_child_autofree(s)
+	s.size = Vector2(1280, 720)
+	watch_signals(s)
+	s.open(plays, func(_kind: String, id: int) -> Vector2: return Vector2(100 + id * 7 % 1000, 300), jump)
+	return s
+
+
+func test_plays_come_back_and_turn_into_what_they_leave() -> void:
+	var s := _spoils(false)
+	s._process(RaidBoardSpoils.LOOK.keep_slap)
+	assert_true(s._stickers[0].visible and not s._stickers.back().visible, "one after the other")
+	assert_true(s._stickers[0].get_meta(&"front", true), "first the trap that did it")
+	s.point(0)
+	assert_eq(s.pointed, -1, "nothing to choose yet")
+	s.complete_motion()
+	assert_signal_emit_count(s, "dealt", 1)
+	assert_signal_not_emitted(s, "chosen", "a press that deals them never chooses")
+	assert_false(s._stickers[0].get_meta(&"front", true), "then the work it leaves")
+	for i in s.plays.size():
+		assert_eq(s.at(s.seat(i)), i, "no sticker lies on another")
+
+
+func test_pointing_rings_every_place_and_one_is_kept() -> void:
+	var s := _spoils(true)
+	s.point(1)
+	assert_eq(s._wax._marks.size(), (s.plays[1]["all"] as Array).size(), "a ring for every place it takes")
+	assert_almost_eq(s._stickers[0].modulate.a, RaidBoardSpoils.LOOK.keep_rest, 0.01, "the others step back")
+	s.keep(1, true)
+	s.complete_motion()
+	assert_eq(s._wax._marks.size(), 0, "the pencil is wiped")
+	assert_signal_not_emitted(s, "over", "a second one may be kept")
+	assert_eq(s.gone.keys(), [1])
+	s.keep(0)
+	s._process(RaidBoardSpoils.LOOK.keep_build + 0.01)
+	assert_signal_emit_count(s, "over", 1)
+	assert_eq(s.gone.size(), s.plays.size())
+
+
+func test_keep_none_takes_all_of_them_away() -> void:
+	var s := _spoils(true)
+	s.keep_none()
+	s._process(RaidBoardSpoils.LOOK.keep_peel + 0.01)
+	assert_signal_emit_count(s, "over", 1)
+	assert_false(s.motion_running())
+
+
+func test_a_picked_upgrade_lies_in_the_gap_of_the_old_one() -> void:
+	var m := _model("spoils")
+	var pick := RaidBoardPick.new(RaidBoardView.LOOK)
+	add_child_autofree(pick)
+	pick.size = Vector2(1280, 720)
+	pick.leaves = true
+	watch_signals(pick)
+	var gain: Dictionary = m.frames.filter(func(f: Dictionary) -> bool: return f["phase"] == "gain")[0]
+	var gained: Dictionary = m.frames.filter(func(f: Dictionary) -> bool: return f["phase"] == "gained")[0]
+	pick.open(m.book, gain, true)
+	assert_eq(pick.carried.keys()[0], "LOOSE")
+	pick.open(m.book, gained, true)
+	assert_eq(pick.carried.keys(), ["LIGHTS", "NIGHT", "TALK", "ROADS"])
+	assert_true(pick.offers.values().all(func(b: Control) -> bool: return b.modulate.a == 0.0), "what was not picked has fallen off")
+	pick._process(RaidBoardPick.LOOK.gain_rest)
+	pick.complete_motion()
+	assert_signal_emit_count(pick, "over", 1, "it goes on by itself")
