@@ -12,20 +12,26 @@ const PULL := {1: 16, 2: 24, 3: 32}
 const REPAIR := [15, 6]
 const RECRUIT := [40, 25]
 const HQ_MOST := 60
-const NEAR := [2, 3, 4, 5, 6, 7, 8, 9, 11, 13, 15]
-const TIERS := {6: 1, 7: 2, 9: 2, 10: 3, 11: 1, 12: 3, 13: 1, 14: 1, 15: 2, 16: 3, 17: 2}
-## Which of the boss's powers a tier 3 place takes, as counted on their tower from the foot up.
-const TAKES := {10: 2, 16: 3}
+## The districts of the tiers that are open at the start.
+const NEAR := [0, 1, 2, 3, 4, 6, 8, 11, 12]
+## The boss of campaign 1, and its powers by the rules' names in the order of the tower's bars, from the foot up.
+const BOSS := "THE BLOOM"
+const POWERS := ["FEED", "SHORT", "MORE", "SHIELD", "DEEP"]
 const GIVES := {"GARAGE": "ROADBLOCK", "HARBOR": "BOAT", "MARKET": "ROADBLOCK", "POWER": "+1 STEP", "RADIO": "+2 TRAPS", "FREIGHT": "CRANE"} # TR
 const FRESH := [["ONYX", "HACKER"], ["MOTH", "GUNNER"], ["JAX", "SAPPER"]]
 
 var sites: Dictionary = {}
+## Tier of a place by its number (0: ours from the start), the districts beside it, and which power it takes (its place in POWERS).
+var tiers: Dictionary = {}
+var beside: Dictionary = {}
+var takes: Dictionary = {}
+var tier_open := 2
 var from := 0.0
 var to := 0.0
-var ours: Array[int] = [1, 2, 3, 4, 5, 8]
-var free: Array[int] = [6, 7, 11]
+var ours: Array[int] = [0, 2, 3, 8, 11, 12]
+var free: Array[int] = [1, 4, 6]
 var gone: Array[int] = []
-var crew: Array[Dictionary] = [{"sign": "DRIFT", "cls": "GUNNER", "site": 4}, {"sign": "HEX", "cls": "HACKER", "site": 5},
+var crew: Array[Dictionary] = [{"sign": "DRIFT", "cls": "GUNNER", "site": 3}, {"sign": "HEX", "cls": "HACKER", "site": 11},
 	{"sign": "ROOK", "cls": "SAPPER", "site": CityViewModel.NOWHERE}, {"sign": "FLINT", "cls": "FIXER", "site": CityViewModel.NOWHERE}]
 var heat := 14
 var money := 60
@@ -33,7 +39,9 @@ var hq := 42
 var powers: Array[bool] = [true, true, true, true, true]
 ## The next raid, known before the run: where it sets out and which place it wants.
 var start := Vector2(1818, 2121)
-var target := 8
+var target := 2
+## It is on its way: nobody can be sent.
+var raid_due := false
 var _way: PackedVector2Array = []
 
 
@@ -43,6 +51,10 @@ func _init() -> void:
 	to = d["to"]
 	for s: Dictionary in d["sites"]:
 		sites[int(s["id"])] = {"name": s["name"], "kind": s["kind"], "at": Vector2(s["x"], s["y"]), "gives": GIVES.get(s["kind"], "")}
+		tiers[int(s["id"])] = int(s["tier"])
+		beside[int(s["id"])] = s.get("next", [])
+		if s["takes"] != "":
+			takes[int(s["id"])] = POWERS.find(s["takes"])
 
 
 ## The facts as the city view wants them.
@@ -51,7 +63,7 @@ func model() -> CityViewModel:
 	m.sites = sites
 	m.ours = ours.duplicate()
 	m.gone = gone.duplicate()
-	m.near.assign(NEAR)
+	m.near.assign(tiers.keys().filter(func(id: int) -> bool: return tiers[id] <= tier_open and id != CityViewModel.THEIRS))
 	m.crew = crew.duplicate(true)
 	for p in m.crew:
 		if int(p["site"]) != CityViewModel.NOWHERE:
@@ -60,23 +72,25 @@ func model() -> CityViewModel:
 	m.lines = LINES
 	m.money = money
 	m.health = ceili(hq * 10.0 / HQ_MOST)
-	m.open = 12 in free
+	m.open = CityViewModel.THEIRS in free
+	m.boss = BOSS
+	m.raid = {"to": target, "way": _route()} if raid_due else {}
 	m.powers = powers.duplicate()
 	for id in free:
-		var tier: int = 1 if id in gone else TIERS.get(id, 1)
+		var tier: int = 1 if id in gone else maxi(1, tiers[id])
 		var add: int = _heat_of(id)
 		var gives: Array = ["place", "level"] if tier < 2 else ["place", "level", "upgrade"]
-		if tier == 3 and TAKES.has(id):
+		if tier == 3 and takes.has(id):
 			gives.append("boss")
 		m.free[id] = {"tier": tier, "heat": add, "gives": gives, "raid": {"to": target, "way": _route()} if heat + add >= m.next_line() else {}}
 		if gives.has("boss"):
-			m.free[id]["power"] = TAKES[id]
+			m.free[id]["power"] = takes[id]
 	m.goods = [{"do": "repair", "price": REPAIR[0], "can": hq < HQ_MOST}, {"do": "recruit", "price": RECRUIT[0], "can": crew.size() < 5}]
 	return m
 
 
 func _heat_of(id: int) -> int:
-	return AGAIN if id in gone else int(ADDS[TIERS.get(id, 1)])
+	return AGAIN if id in gone else int(ADDS[maxi(1, tiers[id])])
 
 
 func _act() -> int:
@@ -98,15 +112,17 @@ func buy(kind: String) -> void:
 ## The run at `site` is won by crew member `i`.
 func win(site: int, i: int) -> void:
 	heat = mini(heat + _heat_of(site), 100)
-	if TAKES.has(site) and not site in gone:
-		powers[TAKES[site]] = false
+	if takes.has(site) and not site in gone:
+		powers[takes[site]] = false
 	free.erase(site)
 	gone.erase(site)
 	ours.append(site)
 	crew[i]["site"] = site
 	money += 20
-	for id: int in [13, 14, 15, 9, 10, 17]:
-		if free.size() < 3 and not id in free and not id in ours:
+	if tiers[site] == 2:  # lab: one tier 2 place opens tier 3
+		tier_open = 3
+	for id: int in tiers:
+		if free.size() < 3 and not id in free and not id in ours and id != CityViewModel.THEIRS and tiers[id] <= tier_open and beside[id].any(func(n: float) -> bool: return int(n) in ours):
 			free.append(id)
 
 

@@ -108,6 +108,16 @@ func test_a_sprung_trap_becomes_a_thing_in_the_city() -> void:
 	view.show_frame(i)
 	view.settle()
 	assert_eq((view.marks.get_node("ComboName") as RaidSticker).text, "FLASHOVER", "a combo's name is a sticker")
+	var fx := view.stage.effects
+	assert_eq(fx._stains.size(), 1, "the skin of the foam it burnt stays on the street")
+	var out := i
+	while not (view.model.frames[out]["fires"] as Array).is_empty():
+		out += 1
+		view.show_frame(out)
+	view.settle()
+	assert_eq(fx._stains.size(), 2, "and so does its soot")
+	view.show_frame(i - 1, true)
+	assert_eq(fx._stains.size(), 0, "but not before it was there")
 
 
 func test_a_hit_plays_when_something_strikes_and_leaves_the_same_end() -> void:

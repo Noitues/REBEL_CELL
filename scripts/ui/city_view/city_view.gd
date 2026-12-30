@@ -205,8 +205,7 @@ func _instant() -> bool:
 ## The camera, the lights, the name, the Heat line and their raid go to what is chosen now.
 func _follow(seconds: float) -> void:
 	moves.instant = _instant()
-	var raid := model.raid_of(choice.site)
-	var far := choice.site != CityViewModel.NOWHERE and not raid.is_empty()
+	var far := not _raid().is_empty()
 	_from = _pose if _pose != Vector3.ZERO else _rest
 	_to = _rest if choice.site == CityViewModel.NOWHERE or far else stage.leaned(_rest, choice.site)
 	marks.picked = choice.site
@@ -226,13 +225,13 @@ func _follow(seconds: float) -> void:
 	_route_of = CityViewModel.NOWHERE
 	marks.hit = CityViewModel.NOWHERE
 	_preview(model.free[choice.site]["heat"] if choice.site != CityViewModel.NOWHERE else 0)
+	if far:
+		moves.go("raid", 1.0, look.raid_after.y - look.raid_after.x, maxf(look.raid_after.x, seconds))
 	if choice.site != CityViewModel.NOWHERE:
 		moves.go("name", 1.0, 0.01, look.name_after)
 		moves.go("heat+", 1.0, look.heat_after.y - look.heat_after.x, look.heat_after.x)
 		for i in (model.free[choice.site]["gives"] as Array).size():
 			moves.go("gift%d" % i, 1.0, look.gives_step * 2.0, look.gives_after + i * look.gives_step)
-		if far:
-			moves.go("raid", 1.0, look.raid_after.y - look.raid_after.x, maxf(look.raid_after.x, seconds))
 		if choice.person == NOBODY and not choice.market:  # once: these are who could go
 			moves.put("ask", 0.0)
 			moves.go("ask", 1.0, look.ask_after.y - look.ask_after.x, look.ask_after.x)
@@ -263,14 +262,20 @@ func _light() -> void:
 		if id == marks.hot:
 			k = look.lamp_hot
 		moves.go("lamp%d" % id, k, 0.1)
-	var dark := look.raid_dark if not model.raid_of(choice.site).is_empty() else 0.0
+	var dark := look.raid_dark if not _raid().is_empty() else 0.0
 	moves.go("dark", maxf(dark, look.market_dark if choice.market else 0.0), look.dark_seconds)
 	_dirty = true
 
 
+## The raid to be shown: the one at hand, else the one the picked place would bring (empty: none).
+func _raid() -> Dictionary:
+	return model.raid if not model.raid.is_empty() else model.raid_of(choice.site)
+
+
 func _preview(add: int) -> void:
 	line.add = add
-	line.next = model.next_line()
+	line.due = not model.raid.is_empty()
+	line.next = model.last_line() if line.due else model.next_line()
 	line.over = add > 0 and model.heat + add >= line.next
 
 
@@ -301,6 +306,8 @@ func _apply() -> void:
 			stage.set_front(id, stage.at(id), own)
 	stage.set_ground(ground)
 	if not news:
+		stage.keep(int(model.raid.get("to", CityViewModel.NOWHERE)))
+	if not news:
 		stage.set_tower(model.powers, moves.at("gate"))
 	var lamps := []
 	for id in model.places():
@@ -327,7 +334,7 @@ func _apply() -> void:
 		verb.pressed.connect(go)
 		verb.position = look.verb_at - Vector2(verb.size.x, verb.size.y * 0.5)
 		verb.slap()
-	marks.hit = int(model.raid_of(choice.site).get("to", CityViewModel.NOWHERE)) if moves.at("raid") >= 1.0 else CityViewModel.NOWHERE
+	marks.hit = int(_raid().get("to", CityViewModel.NOWHERE)) if moves.at("raid") >= 1.0 else CityViewModel.NOWHERE
 	marks.held = hand.held != NOBODY
 	if moves.at("leaving") <= 0.0:
 		marks.leaving = CityViewModel.NOWHERE
@@ -378,12 +385,12 @@ func _peel_name() -> void:
 
 func _draw_plan() -> void:
 	_pencil.begin()
-	var raid := model.raid_of(choice.site)
+	var raid := _raid()
 	var share := moves.at("raid")
 	if not raid.is_empty() and share > 0.0:
-		if _route_of != choice.site:
-			_route_of = choice.site
-			_dashes = _cut(raid["way"])
+		if _route_of != int(raid["to"]):
+			_route_of = int(raid["to"])
+			_dashes = _cut(raid.get("way", PackedVector2Array()))
 		var n := ceili(share * _dashes.size())
 		for i in n:
 			var dash: Array[PackedVector2Array] = [_dashes[i]]
@@ -595,7 +602,7 @@ func _release(at: Vector2) -> void:
 	choice.send(model, i)
 	if site != was:
 		choice.pick(model, site)
-		_follow(look.lean_seconds if was == 0 else look.shift_seconds)
+		_follow(look.lean_seconds if was == CityViewModel.NOWHERE else look.shift_seconds)
 	else:
 		_after_person()
 

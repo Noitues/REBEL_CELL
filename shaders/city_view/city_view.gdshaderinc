@@ -6,24 +6,61 @@ uniform float map_wide = 1024.0;
 uniform vec4 ground_state[32]; // per district: power, free, shut, 0
 uniform vec4 spots[8]; // x, z, reach, strength
 uniform vec4 fronts[32]; // per district: x, z it runs from, how far it has come, 1 = power, 2 = wakes shut ground (0: no front)
-uniform float front_wide = 26.0; // how deep its bright edge is
+uniform float front_wide = 15.0; // one step of its edge
+uniform float front_cluster = 14.0;
+uniform float front_late = 2.0; // the last houses follow this many steps behind the street
+uniform float front_hot = 2.4;
+uniform vec4 seed_spot = vec4(0.0, 0.0, 0.0, -1.0); // x, z, reach, district: lit whatever its front does
+uniform int keep_id = -1; // this district stays lit when all goes dark
 uniform float all_dark = 0.0;
 uniform float metre = 0.1;
 
-vec4 cv_state(vec2 p) {
+// Whose ground `p` is (-1: nobody's).
+int cv_id(vec2 p) {
 	vec2 uv = (p - map_from) / map_wide;
-	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return vec4(0.0, 0.0, 1.0, 0.0);
-	int id = int(texture(district_map, uv).r * 255.0 + 0.5) - 1; // 0: nobody's
+	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return -1;
+	return min(int(texture(district_map, uv).r * 255.0 + 0.5) - 1, 31);
+}
+
+// How far the front `f` is past `p`, in steps (below 0: not there yet); its edge is torn.
+float cv_past(vec2 p, vec4 f) {
+	return f.z <= 0.0 ? -1.0 : (f.z - distance(p, f.xy) - (rb_noise(p * 0.3) - 0.5) * front_wide) / front_wide;
+}
+
+// The state at `p`, `late` steps after the front came by; w = it has just come on.
+vec4 cv_state_after(vec2 p, float late) {
+	int id = cv_id(p);
 	if (id < 0) return vec4(0.0, 0.0, 1.0, 0.0);
-	vec4 s = ground_state[min(id, 31)], f = fronts[min(id, 31)];
+	vec4 s = ground_state[id], f = fronts[id];
 	if (f.w > 0.5) {
-		float behind = f.z - distance(p, f.xy) - (rb_noise(p * 0.12) - 0.5) * front_wide * 1.6; // torn, not a circle
-		float there = step(0.0, behind) * step(0.001, f.z);
+		float past = cv_past(p, f) - late, there = step(0.0, past);
 		if (f.w > 1.5) s.z = 1.0 - there;
-		else s.x = there;
-		s.w = there * step(behind, front_wide); // the front itself
+		else s.x = id == int(seed_spot.w) && distance(p, seed_spot.xy) < seed_spot.z ? 1.0 : there;
+		s.w = there * step(past, 0.8);
 	}
 	return s;
+}
+
+// The state of the ground, and of a house: houses come on after their street, a cluster at a time.
+vec4 cv_state(vec2 p) {
+	return cv_state_after(p, 0.0);
+}
+
+vec4 cv_house(vec2 p) {
+	return cv_state_after(p, 0.5 + front_late * rb_hash(floor(p / front_cluster)));
+}
+
+// What the streets glow with while our front passes: white-hot for a step, warm for one more.
+vec3 cv_hot(vec2 p) {
+	int id = cv_id(p);
+	if (id < 0 || fronts[id].w < 0.5 || fronts[id].w > 1.5) return vec3(0.0);
+	float past = cv_past(p, fronts[id]);
+	return past < 0.0 || past > 2.0 ? vec3(0.0) : (past < 1.0 ? vec3(1.0, 0.97, 0.9) : vec3(0.45, 0.315, 0.16)) * front_hot;
+}
+
+// How dark the hush makes `p`: not where the light of a place is, nor in the district that is kept.
+float cv_hush(vec2 p, float spot) {
+	return keep_id >= 0 && cv_id(p) == keep_id ? 0.0 : all_dark * (1.0 - spot);
 }
 
 // 1 where houses stand near `p`: a street without any has no light.

@@ -12,7 +12,7 @@ var market := false
 
 ## Takes place `id` of `m`. False when it cannot be taken or already is.
 func pick(m: CityViewModel, id: int) -> bool:
-	if not m.free.has(id) or id == site:
+	if not m.can_take(id) or id == site:
 		return false
 	site = id
 	return true
@@ -44,7 +44,7 @@ func ready() -> bool:
 
 ## Keeps what is still possible in `m`.
 func fit(m: CityViewModel) -> void:
-	if not m.free.has(site):
+	if not m.can_take(site):
 		site = CityViewModel.NOWHERE
 	if not person in m.at_hand():
 		person = NOBODY

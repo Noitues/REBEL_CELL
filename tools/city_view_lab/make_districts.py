@@ -1,11 +1,9 @@
-"""Works out whose block is whose for the city view lab: districts.json and districts.png (grey level = the district's id + 1, 0 is nobody's).
+"""Whose block is whose in one campaign of the browser build, as the city view wants it: districts.json (the places, by the rules' own
+number, our HQ = 0) and districts.png (red: the district's number + 1, 0 = nobody's; green: houses are near, only there a street has light).
 
-The browser build's districts are not in city.json. Two recorded raids are of ONE campaign (HQ at 373, -296): raid_turn
-(before the second run) and raid_works (its next raid). Their `blocks` say which blocks were ours each time, their `sites`
-where each district's site is. A block goes to the nearest site of the group that took it then. Ground nobody took yet goes to the
-nearest known site of any recorded raid: those shapes are stand-ins, the sites are real places of the city.
-A stand-in site that would lie on ground of a real one is moved to free ground near our border. Every district is made one piece: a bit that
-hangs loose goes to the neighbour it touches most. The picture's second channel says where houses are near: only there a street has light.
+All of it is read from tools/raid_board_lab/fixtures/world_1.json, which the browser build's rules wrote. Only their HQ is no district
+there: it stands where docs/storyboards/city_directions.jpg has it, on nobody's blocks, as number 30. (`drawn_up.*` beside this is the
+map of before, with drawn-up districts and other numbers: only the first lab of stage 1 still reads it.)
     python3 tools/city_view_lab/make_districts.py
 """
 import json
@@ -18,25 +16,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FIXTURES = os.path.join(HERE, "..", "raid_board_lab", "fixtures")
 SIZE, FROM, TO = 1024, -5120.0, 5120.0
 BESIDE = 45.0  # a street this close (metres) to a house has light
-ROOM = 1000.0  # a moved stand-in site is at least this far from every other
 FAR = 900.0  # beyond this from any block there is no city
-# Sites that are not of that campaign, fixed so that ids never change: the free harbour and their HQ read off docs/storyboards/city_directions.jpg,
-# which was drawn from the browser build, the rest from other recorded raids.
-STAND_INS = [
-    ("HARBOR", "HERON HARBOR", -1868, -729),
-    ("CORP", "SOLACE", -3141, -950),
-    ("HARBOR", "TAR HARBOR", -1692, 241),
-    ("GARAGE", "MAPLE GARAGE", 788, 727),
-    ("RADIO", "MOON MAST", 1576, -727),
-    ("FREIGHT", "SMOKE YARD", -1394, -1879),
-    ("FREIGHT", "COPPER YARD", -2492, 1322),
-    ("MARKET", "PLUM MARKET", 2909, 2121),
-    ("GARAGE", "OLD CHROME GARAGE", 1818, 2121),
-    ("RADIO", "OLD NORTH MAST", 4051, 2271),
-    ("MARKET", "OLD PEPPER MARKET", 2639, 3532),
-    ("FREIGHT", "OLD CRANE YARD", 3515, -606),
-    ("GARAGE", "RUBBER GARAGE", -2602, 2970),
-    ("GARAGE", "CLUTCH GARAGE", -3479, -1935)]
+THEIRS = {"id": 30, "kind": "CORP", "name": "SOLACE", "x": -3141, "y": -950, "tier": 3, "takes": ""}
+YARD = 800.0  # nobody's blocks this close to their HQ are its ground
 
 
 def load(name):
@@ -69,86 +51,41 @@ def nearest(points, grid):
     return far, best
 
 
-def footprints(city):
-    return [q for q in (np.array(b[1:], float).reshape(-1, 2) for b in city["buildings"]) if len(q) > 2]
-
-
-def one_piece(out, at):
-    """Gives every bit of a district that does not hang together with the part nearest its site to the neighbour it touches most."""
-    for _ in range(3):
-        label, parts = np.zeros(out.shape, int), []
-        for y0, x0 in zip(*np.nonzero(out)):
-            if label[y0, x0]:
-                continue
-            n, me, todo, spots, touch = len(parts) + 1, out[y0, x0], [(y0, x0)], [], {}
-            label[y0, x0] = n
-            while todo:
-                y, x = todo.pop()
-                spots.append((y, x))
-                for a, b in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
-                    if 0 <= a < SIZE and 0 <= b < SIZE:
-                        if out[a, b] == me:
-                            if not label[a, b]:
-                                label[a, b] = n
-                                todo.append((a, b))
-                        elif out[a, b]:
-                            touch[out[a, b]] = touch.get(out[a, b], 0) + 1
-            spots = np.array(spots)
-            site = (at[me - 1] - FROM) * SIZE / (TO - FROM)
-            parts.append((me, spots, touch, np.hypot(spots[:, 1] - site[0], spots[:, 0] - site[1]).min(), len(spots)))
-        moved = 0
-        for me in {p[0] for p in parts}:
-            mine = sorted((p for p in parts if p[0] == me), key=lambda p: (p[3] > 3.0, -p[4]))
-            for p in mine[1:]:
-                if p[2]:
-                    out[p[1][:, 0], p[1][:, 1]] = max(p[2], key=p[2].get)
-                    moved += 1
-        if not moved:
-            return
-
-
 def main():
-    city, first, second = load("city.json"), load("raid_turn.json"), load("raid_works.json")
-    sites = [(s["kind"], s["name"], s["x"], s["y"]) for s in second["sites"]] + STAND_INS
-    early = {s["name"] for s in first["sites"]}
-    at = np.array([s[2:] for s in sites], float)
-    known = len(second["sites"])
-    group = {"early": [i for i in range(known) if sites[i][1] in early], "late": [i for i in range(known) if sites[i][1] not in early],
-             "rest": list(range(known, len(sites)))}
-    mids = np.array([np.array(b, float).reshape(-1, 2).mean(0) for b in city["blocks"]])
-    taken = np.array([first["blocks"][i] == 2 or second["blocks"][i] == 2 for i in range(len(mids))])
-    middle = at[0]
-    for i in group["rest"]:  # stand-ins that lie on ground of others
-        if taken[np.argmin(np.hypot(*(mids - at[i]).T))] and sites[i][0] != "CORP":
-            others = np.delete(at, i, 0)
-            free = [m for m, t in zip(mids, taken) if not t and np.hypot(*(others - m).T).min() > ROOM]
-            at[i] = np.round(min(free, key=lambda m: np.hypot(*(m - middle))))
-            sites[i] = (*sites[i][:2], int(at[i][0]), int(at[i][1]))
-    mids, owner = [], []
-    for i, b in enumerate(city["blocks"]):
-        c = np.array(b, float).reshape(-1, 2).mean(0)
-        g = group["early" if first["blocks"][i] == 2 else "late" if second["blocks"][i] == 2 else "rest"]
-        mids.append(c)
-        owner.append(g[int(np.argmin(np.hypot(*(at[g] - c).T)))])
-    # the map: each point belongs to its nearest block corner's district, so that streets are somebody's too
-    corners = np.concatenate([np.concatenate([p := np.array(b, float).reshape(-1, 2), p * 0.5 + p.mean(0) * 0.5, p.mean(0)[None]]) for b in city["blocks"]])
-    whose = np.concatenate([[o] * (2 * (len(b) // 2) + 1) for o, b in zip(owner, city["blocks"])])
+    city, world = load("city.json"), load("world_1.json")
+    blocks = [np.array(b, float).reshape(-1, 2) for b in city["blocks"]]
+    sites = world["districts"] + [THEIRS]
+    whose = np.zeros(len(blocks), int)  # number + 1
+    for s in world["districts"]:
+        whose[s["blocks"]] = s["id"] + 1
+    for i, b in enumerate(blocks):
+        if not whose[i] and np.hypot(*(b.mean(0) - (THEIRS["x"], THEIRS["y"]))) < YARD:
+            whose[i] = THEIRS["id"] + 1
+    # each point belongs to its nearest block, so that streets are somebody's too
+    corners = np.concatenate([np.concatenate([b, b * 0.5 + b.mean(0) * 0.5, b.mean(0)[None]]) for b in blocks])
+    owner = np.repeat(whose, [2 * len(b) + 1 for b in blocks])
     axis = FROM + (np.arange(SIZE) + 0.5) * (TO - FROM) / SIZE
     grid = np.stack(np.meshgrid(axis, axis), -1).reshape(-1, 2)
     far, best = nearest(corners, grid)
-    out = np.where(far < FAR, whose[best] + 1, 0).astype(np.uint8).reshape(SIZE, SIZE)
-    one_piece(out, at)
+    out = np.where(far < FAR, owner[best], 0).reshape(SIZE, SIZE)
+    paper = Image.new("L", (SIZE, SIZE))  # the blocks themselves are exactly the rules'
+    paper.putdata(out.astype(np.uint8).ravel().tolist())
+    draw = ImageDraw.Draw(paper)
+    for b, o in zip(blocks, whose):
+        draw.polygon([tuple((p - FROM) * SIZE / (TO - FROM)) for p in b], fill=int(o))
     near = Image.new("L", (SIZE, SIZE))
     draw = ImageDraw.Draw(near)
-    for foot in footprints(city):
-        draw.polygon([tuple((p - FROM) * SIZE / (TO - FROM)) for p in foot], fill=255)
-    near = np.asarray(near.filter(ImageFilter.MaxFilter(2 * round(BESIDE * SIZE / (TO - FROM)) + 1)))
-    out = np.where(out > 0, out + 1, 0).astype(np.uint8)  # one more than the id: 0 is nobody's
-    Image.fromarray(np.dstack([out, near, np.zeros_like(out)]), "RGB").save(os.path.join(HERE, "districts.png"))
+    for b in city["buildings"]:
+        foot = np.array(b[1:], float).reshape(-1, 2)
+        if len(foot) > 2:
+            draw.polygon([tuple((p - FROM) * SIZE / (TO - FROM)) for p in foot], fill=255)
+    near = near.filter(ImageFilter.MaxFilter(2 * round(BESIDE * SIZE / (TO - FROM)) + 1))
+    Image.merge("RGB", (paper, near, Image.new("L", (SIZE, SIZE)))).save(os.path.join(HERE, "districts.png"))
+    keep = ("id", "kind", "name", "x", "y", "tier", "takes", "next")
     with open(os.path.join(HERE, "districts.json"), "w") as f:
-        json.dump({"from": FROM, "to": TO, "sites": [{"id": i + 1, "kind": s[0], "name": s[1], "x": s[2], "y": s[3], "blocks": owner.count(i), "real": i < known} for i, s in enumerate(sites)]}, f, indent=1)
-    for i, s in enumerate(sites):
-        print(i + 1, s, owner.count(i))
+        json.dump({"from": FROM, "to": TO, "start": world["start"], "boss": world["boss"], "sites": [{k: s[k] for k in keep if k in s} for s in sites]}, f, indent=1)
+    for s in sites:
+        print(s["id"], s["kind"], s["name"], int((whose == s["id"] + 1).sum()), "blocks")
 
 
 main()

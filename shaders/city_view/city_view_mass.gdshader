@@ -20,7 +20,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec4 state = cv_state(house.xy);
+	vec4 state = cv_house(house.xy);
 	float seed = UV2.x, one = rb_hash(vec2(seed, 3.0)), two = rb_hash(vec2(seed, 29.0)), three = rb_hash(vec2(seed, 51.0));
 	float power = state.x, spot = cv_spot(house.xy), up = at.y / metre, m = fwidth(at.x + at.z) / metre;
 	float lively = cv_lively(house.xy), high = top > 95.0 ? 1.0 : 0.0, mid = top > 48.0 ? 1.0 : 0.0;
@@ -116,6 +116,7 @@ void fragment() {
 	col *= mix(1.0, 0.45, state.z * (1.0 - spot));
 	col += asleep * state.z;
 	col *= 1.0 + 0.8 * state.w;
+	if (!roof) col += cv_hot(at.xz) * 0.22 * step(up, 14.0);
 	col = cv_haze(col, 1.0 - SCREEN_UV.y, at.xz);
-	ALBEDO = col * (1.0 - all_dark * (1.0 - spot)) + rb_fire(house.xy, rc_time(TIME)) * (roof ? 0.5 : 0.9);
+	ALBEDO = col * (1.0 - cv_hush(house.xy, spot)) + rb_fire(house.xy, rc_time(TIME)) * (roof ? 0.5 : 0.9);
 }
