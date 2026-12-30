@@ -67,6 +67,7 @@ var _shade: ColorRect = null
 var _go: VinylButton = null
 var _waiting := false
 var _asked := false
+var _left := false
 var _called := false
 var _fell := false
 var _late := false
@@ -681,15 +682,30 @@ func _build_words() -> void:
 	add_child(gauge)
 	verb = VinylButton.new(VERB, VinylSticker.Fill.PINK, UiTheme.TITLE)
 	verb.name = "ToTheCity"
-	verb.pressed.connect(func() -> void: verb_pressed.emit())
+	verb.sticker.outlined = false
+	verb.pressed.connect(_leave_by_verb)
 	add_child(verb)
 	verb.sticker.fit_fold_room(verb.sticker.text)  # (in the tree only) its corner lifts under the focus: never over a letter
 	_go = VinylButton.new(VERB_WAIT, VinylSticker.Fill.WHITE, UiTheme.HEADING)
 	_go.name = "GoOn"
 	_go.visible = false
+	_go.sticker.outlined = false
 	_go.pressed.connect(go_on)
 	add_child(_go)
 	_go.sticker.fit_fold_room(_go.sticker.text)
+
+
+## Home: the way starts with the press, while the sticker slams down and falls apart.
+func _leave_by_verb() -> void:
+	if _left:
+		return
+	_left = true
+	var bits := BinaryBits.new()
+	bits.name = "VerbBits"
+	add_child(bits)
+	var at := verb.get_global_rect().get_center()
+	verb.slam_away(bits, Vector2(at.x, size.y), _look.press_lift_s, _look.press_slam_s, _look.press_grow)
+	verb_pressed.emit()
 
 
 func _seek_words() -> void:

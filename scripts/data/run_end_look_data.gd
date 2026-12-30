@@ -121,6 +121,10 @@ const PATH := "res://content/config/run_end_look.tres"
 @export_group("The words round it")
 ## The verb's room from the lower right corner (px at 1080).
 @export var verb_margin_px := Vector2(70, 60)
+## The verb pressed: seconds up, seconds down, and its size at the top.
+@export var press_lift_s := 0.09
+@export var press_slam_s := 0.06
+@export var press_grow := 1.14
 
 @export_group("Nobody left, we stop")
 ## The row of photos: how many at most, a photo's scale in it, the gap between two (share of a photo), where it stands (share of the

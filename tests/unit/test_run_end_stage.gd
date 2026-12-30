@@ -66,6 +66,8 @@ func test_a_won_run_says_taken_and_goes_home() -> void:
 	_check_print(stage, false)
 	assert_false(stage.waiting(), "nothing to wait for")
 	assert_false(stage.verb.disabled)
+	stage.verb.grab_focus()
+	assert_false(stage.verb.sticker.focus_halo, "no outline on a sticker, its corner peels")
 	stage.verb.pressed.emit()
 	await _frames()
 	assert_null(RunManager.netrun, "TO THE CITY leaves the run")
