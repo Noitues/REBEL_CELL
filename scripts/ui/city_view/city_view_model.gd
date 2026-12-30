@@ -5,7 +5,7 @@ extends RefCounted
 ##   sites   id -> {name, kind, at: Vector2 in metres}
 ##   ours, gone   ids; gone: lost in the last raid
 ##   free    id -> {tier, heat, gives: Array of "place" | "level" | "upgrade" | "boss", raid: {} or {from, to, way: PackedVector2Array}};
-##           heat is what a run there adds, raid the one it would bring
+##           heat is what a run there adds, raid the one it would bring; with "boss" also power: which of the boss's five it takes
 ##   crew    [{sign, cls, site (0: free), lost, pull_out (Heat)}]
 ##   goods   [{do: "repair" | "recruit", price}]
 

@@ -13,7 +13,7 @@ void vertex() {
 void fragment() {
 	vec4 state = cv_state(at.xz);
 	float kind = UV2.y, big = (kind > 0.5 && kind < 1.5) || kind > 2.5 ? 1.0 : 0.0, deck = step(8.5, kind);
-	float spot = cv_spot(at.xz), y = abs(UV.y), lively = cv_lively(at.xz), power = state.x;
+	float spot = cv_spot(at.xz), y = abs(UV.y), lively = cv_lively(at.xz), power = state.x * cv_beside(at.xz), awake = (1.0 - state.x) * (1.0 - state.z) * cv_beside(at.xz);
 	vec3 sodium = vec3(0.95, 0.42, 0.1), hue = mix(sodium, cv_tube(at.xz, 0.5), 0.75);
 	float strong = big > 0.5 ? 1.35 : 0.55 + 0.4 * lively;
 	float busy = step(0.66, rb_noise(at.xz * 0.055 + 3.0)) * step(0.4, lively); // the busiest crossings: so bright that they bloom
@@ -21,10 +21,11 @@ void fragment() {
 	hue = mix(hue, hue + vec3(0.12, 0.07, 0.03), busy);
 	vec3 col = mix(vec3(0.005, 0.006, 0.013), hue * strong * (y < 0.45 ? 1.0 : 0.42), power);
 	col = mix(col, vec3(0.03, 0.032, 0.05) + sodium * 0.22 * power * step(0.6, y), deck);
+	col += vec3(0.11, 0.15, 0.24) * awake * (0.25 + 0.75 * big) * step(y, 0.5); // their main roads: cold lamps
 	// traffic: tail lights one way, head lights the other
 	float side = sign(UV.y), run = UV.x * side - rc_time(TIME) * (deck > 0.5 ? 60.0 : 24.0) + UV2.x * 731.0, slot = floor(run / 62.0), f = run - slot * 62.0;
-	float car = step(mix(0.95, big > 0.5 ? 0.35 : 0.75, max(power, deck * 0.8)), rb_hash(vec2(slot, UV2.x + side))) * step(f, 15.0) * step(y, 0.85);
-	col = mix(col, (side > 0.0 ? vec3(1.0, 0.9, 0.68) : vec3(1.0, 0.12, 0.06)) * mix(0.35, 1.1, max(power, deck * 0.7)), car);
+	float car = step(mix(0.95, big > 0.5 ? 0.35 : 0.75, max(max(power, deck * 0.8), awake * big * 0.9)), rb_hash(vec2(slot, UV2.x + side))) * step(f, 15.0) * step(y, 0.85);
+	col = mix(col, (side > 0.0 ? vec3(1.0, 0.9, 0.68) : vec3(1.0, 0.12, 0.06)) * mix(0.35, 1.1, max(max(power, deck * 0.7), awake * 0.6)), car);
 	col = mix(col, vec3(0.75, 0.55, 0.26), spot * 0.8);
 	col *= mix(1.0, 0.2, state.z);
 	col *= 1.0 + 0.8 * state.w;

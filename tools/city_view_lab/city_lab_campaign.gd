@@ -12,8 +12,10 @@ const PULL := {1: 16, 2: 24, 3: 32}
 const REPAIR := [15, 6]
 const RECRUIT := [40, 25]
 const HQ_MOST := 60
-const NEAR := [2, 3, 4, 5, 6, 7, 8, 11, 13, 14, 15]
+const NEAR := [2, 3, 4, 5, 6, 7, 8, 9, 11, 13, 15]
 const TIERS := {6: 1, 7: 2, 9: 2, 10: 3, 11: 1, 12: 3, 13: 1, 14: 1, 15: 2, 16: 3, 17: 2}
+## Which of the boss's powers a tier 3 place takes, as counted on their tower from the foot up.
+const TAKES := {10: 2, 16: 3}
 const GIVES := {"GARAGE": "ROADBLOCK", "HARBOR": "BOAT", "MARKET": "ROADBLOCK", "POWER": "+1 STEP", "RADIO": "+2 TRAPS", "FREIGHT": "CRANE"} # TR
 const FRESH := [["ONYX", "HACKER"], ["MOTH", "GUNNER"], ["JAX", "SAPPER"]]
 
@@ -63,8 +65,12 @@ func model() -> CityViewModel:
 	for id in free:
 		var tier: int = 1 if id in gone else TIERS.get(id, 1)
 		var add: int = _heat_of(id)
-		var gives := ["place", "level"] if tier < 2 else ["place", "level", "upgrade", "boss"]
+		var gives: Array = ["place", "level"] if tier < 2 else ["place", "level", "upgrade"]
+		if tier == 3 and TAKES.has(id):
+			gives.append("boss")
 		m.free[id] = {"tier": tier, "heat": add, "gives": gives, "raid": {"to": target, "way": _route()} if heat + add >= m.next_line() else {}}
+		if gives.has("boss"):
+			m.free[id]["power"] = TAKES[id]
 	m.goods = [{"do": "repair", "price": REPAIR[0], "can": hq < HQ_MOST}, {"do": "recruit", "price": RECRUIT[0], "can": crew.size() < 5}]
 	return m
 
@@ -92,8 +98,8 @@ func buy(kind: String) -> void:
 ## The run at `site` is won by crew member `i`.
 func win(site: int, i: int) -> void:
 	heat = mini(heat + _heat_of(site), 100)
-	if TIERS.get(site, 1) > 1 and true in powers:
-		powers[powers.rfind(true)] = false
+	if TAKES.has(site) and not site in gone:
+		powers[TAKES[site]] = false
 	free.erase(site)
 	gone.erase(site)
 	ours.append(site)

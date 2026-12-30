@@ -152,7 +152,11 @@ func _b2_person() -> void:
 
 
 func _win() -> void:
-	view.pick_site(7)
+	campaign.free.assign([7, 11, 16])  # a tier 3 place: it takes a power of the boss
+	view.show_model(campaign.model())
+	view.end_motion()
+	await _hold("win_known")
+	view.pick_site(16)
 	view.send_person(3)
 	await _hold("win_before")
 	await _key(KEY_ENTER)
@@ -163,7 +167,7 @@ func _win() -> void:
 	view.hold(true)
 	await _wait(0.1)
 	view.hold(false)
-	campaign.free.assign([6, 9, 12])
+	campaign.free.assign([6, 10, 12])
 	campaign.ours.append(11)
 	view.show_model(campaign.model())
 	await _wait(2.0)
@@ -174,7 +178,7 @@ func _g5() -> void:
 	await _to(view.hand._tab(1).get_center(), 0.4)
 	await _click()
 	await _hold("g5_market")
-	await _to(Vector2(90, 650), 0.4)
+	await _to(Vector2(122, 600), 0.4)  # the pointer leaves the price free
 	await _wait(0.5)
 	await _shot("g5_aim")
 	await _click()

@@ -156,7 +156,8 @@ func reach(id: int, from: Vector2) -> float:
 		var step := _map_wide / _map.get_width()
 		for y in range(0, _map.get_height(), 4):
 			for x in range(0, _map.get_width(), 4):
-				if roundi(_map.get_pixel(x, y).r * 255.0) == id:
+				var c := _map.get_pixel(x, y)
+				if c.g > 0.5 and roundi(c.r * 255.0) == id:  # where houses are
 					far = maxf(far, from.distance_to(Vector2(_map_from + x * step, _map_from + y * step)))
 		_reach[key] = far
 	return _reach[key]

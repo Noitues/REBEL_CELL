@@ -98,7 +98,7 @@
    "name": "HERON HARBOR",
    "x": -1868,
    "y": -729,
-   "blocks": 8,
+   "blocks": 7,
    "real": false
   },
   {
@@ -107,7 +107,7 @@
    "name": "SOLACE",
    "x": -3141,
    "y": -950,
-   "blocks": 42,
+   "blocks": 31,
    "real": false
   },
   {
@@ -116,34 +116,34 @@
    "name": "TAR HARBOR",
    "x": -1692,
    "y": 241,
-   "blocks": 9,
+   "blocks": 7,
    "real": false
   },
   {
    "id": 14,
    "kind": "GARAGE",
    "name": "MAPLE GARAGE",
-   "x": 788,
-   "y": 727,
-   "blocks": 0,
+   "x": 2182,
+   "y": -2554,
+   "blocks": 105,
    "real": false
   },
   {
    "id": 15,
    "kind": "RADIO",
    "name": "MOON MAST",
-   "x": 1576,
-   "y": -727,
-   "blocks": 41,
+   "x": -2781,
+   "y": 124,
+   "blocks": 24,
    "real": false
   },
   {
    "id": 16,
    "kind": "FREIGHT",
    "name": "SMOKE YARD",
-   "x": -1394,
-   "y": -1879,
-   "blocks": 44,
+   "x": -1988,
+   "y": -1776,
+   "blocks": 25,
    "real": false
   },
   {
@@ -152,7 +152,7 @@
    "name": "COPPER YARD",
    "x": -2492,
    "y": 1322,
-   "blocks": 43,
+   "blocks": 32,
    "real": false
   },
   {
@@ -197,7 +197,7 @@
    "name": "OLD CRANE YARD",
    "x": 3515,
    "y": -606,
-   "blocks": 72,
+   "blocks": 31,
    "real": false
   },
   {
@@ -215,7 +215,7 @@
    "name": "CLUTCH GARAGE",
    "x": -3479,
    "y": -1935,
-   "blocks": 64,
+   "blocks": 61,
    "real": false
   }
  ]

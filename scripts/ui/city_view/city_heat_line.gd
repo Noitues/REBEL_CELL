@@ -53,6 +53,7 @@ func _draw() -> void:
 	_text(tr(HEAT), Vector2(bar.position.x - 104, bar.end.y - 1), look.text_name, Palette.TEXT_MID)
 	_text(str(roundi(heat)), Vector2(bar.position.x - 56, bar.end.y + 4), look.text_heat, Palette.HEAT_FLAGGED)
 	if add > 0 and drawn > 0.0:
+		draw_rect(Rect2(bar.position.x - 60, bar.end.y + 8, 40, 23), Palette.VINYL_EXTRUDE)
 		_text("+%d" % add, Vector2(bar.position.x - 54, bar.end.y + 28), look.text_big, Palette.PENCIL_PLAN)
 
 

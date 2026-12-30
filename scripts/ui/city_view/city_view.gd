@@ -17,7 +17,7 @@ signal person_opened(person: int)
 
 const GO := "JACK IN" # TR
 const PULL_OUT := "PULL OUT  +%d HEAT" # TR
-const HOLDS := "HOLDS %s" # TR
+const LOCKED := "HERE UNTIL AFTER THE NEXT RAID" # TR
 const NOBODY := CityViewChoice.NOBODY
 
 ## While true somebody else plays the news: the view leaves the fronts and the tower on `stage` alone.
@@ -329,8 +329,19 @@ func _apply() -> void:
 		verb.slap()
 	marks.hit = int(model.raid_of(choice.site).get("to", 0)) if moves.at("raid") >= 1.0 else 0
 	marks.held = hand.held != NOBODY
-	marks.queue_redraw()
+	if moves.at("leaving") <= 0.0:
+		marks.leaving = 0
 	hand.arrange()
+	marks.posts.clear()
+	for i in model.crew.size():
+		var post := int(model.crew[i].get("site", 0))
+		if post != 0 and hand.photos.size() > i and hand.photos[i].posted:
+			marks.posts[post] = hand.photos[i].area().get_center()
+	marks.why.clear()
+	if _tip != "":
+		var r := hand.photos[hand.hot_posted].area()
+		marks.why = PackedVector2Array([Vector2(r.get_center().x, r.position.y - 4.0), Vector2(line.x_of(model.next_line()), look.heat_bar.end.y + 36.0)])
+	marks.queue_redraw()
 	_draw_plan()
 	_over.queue_redraw()
 
@@ -355,6 +366,9 @@ func _drop(s: RaidSticker) -> void:
 
 func _peel_name() -> void:
 	if _name != null:
+		marks.leaving = _named
+		moves.put("leaving", 1.0)
+		moves.go("leaving", 0.0, look.gain_seconds)
 		_drop(_name)
 	_name = null
 	_named = 0
@@ -426,7 +440,9 @@ func _draw_tip() -> void:
 	if not _dashes.is_empty() and _route_of != 0 and moves.at("raid") > 0.0:
 		RaidBoardGlyphs.unit(_over, "TROOPER", _dashes[0][0], 14.0, Palette.PENCIL_THREAT)
 	if _tip != "":
-		CityViewSigns.words(_over, _tip, _tip_at, look.text_name, Palette.TEXT_HI, true)
+		var mark := Vector2(line.x_of(model.next_line()), look.heat_bar.end.y + 19.0)
+		_over.draw_arc(mark, 17.0, 0, TAU, 32, Palette.PENCIL_PLAN, 3.5, true)
+		CityViewSigns.words(_over, _tip, _tip_at, look.text_name, Palette.PENCIL_PLAN)
 
 
 # ---- PULL OUT: only on the photo of who is locked at a place
@@ -497,8 +513,8 @@ func _point(e: InputEventMouseMotion) -> void:
 		_tip = ""
 		if hand.hot_posted >= 0 and pulling == NOBODY:
 			var r := hand.photos[hand.hot_posted].area()
-			_tip = tr(HOLDS) % tr(model.sites[int(model.crew[hand.hot_posted]["site"])]["name"])
-			_tip_at = Vector2(clampf(r.get_center().x, 80.0, size.x - 80.0), r.end.y + 18.0)
+			_tip = tr(LOCKED)
+			_tip_at = Vector2(minf(r.get_center().x + 14.0, size.x - 230.0), r.position.y - 16.0)  # beside the dashes: under the photo are signs
 		if posted < 0 and hand.hot < 0:
 			hot = marks.free_at(e.position, look.point_reach)
 	if hot != marks.hot:

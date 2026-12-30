@@ -82,7 +82,7 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var ask_lift: float = 6.0
 ## A photo at a place where somebody is locked, as a share of the hand's, and how far from its coin.
 @export var posted_scale: float = 0.52
-@export var posted_at: Vector2 = Vector2(40, -26)
+@export var posted_at: Vector2 = Vector2(50, -30)
 @export var sent_scale: float = 1.0
 ## The same when a raid is drawn as well and the camera has not leaned in.
 @export var sent_scale_far: float = 0.8

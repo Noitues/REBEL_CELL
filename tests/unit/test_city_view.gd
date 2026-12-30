@@ -216,3 +216,24 @@ func test_the_view_leaves_front_and_tower_alone_while_another_plays_the_news() -
 	view.news = false
 	view.end_motion()
 	assert_ne(view.stage._fronts[GARAGE].z, half, "and it takes them back")
+
+
+func test_a_locked_photo_says_until_when_and_leaves_its_place_free() -> void:
+	var view := _open()
+	var photo := view.hand.photos[1].area()
+	var coin := view.marks.px(5)
+	assert_false(photo.grow(view.look.coin_ours).has_point(coin), "the photo stands beside its place's sign")
+	var e := InputEventMouseMotion.new()
+	e.position = photo.get_center()
+	view._gui_input(e)
+	assert_eq(view._tip, view.tr(CityView.LOCKED))
+
+
+func test_only_a_tier_3_place_takes_a_power_and_says_which() -> void:
+	_open()
+	_campaign.free.assign([7, 16])
+	var m := _campaign.model()
+	assert_false((m.free[7]["gives"] as Array).has("boss"), "tier 2 takes none")
+	assert_eq(int(m.free[16]["power"]), 3)
+	_campaign.win(16, 2)
+	assert_eq(_campaign.model().powers, [true, true, true, false, true] as Array[bool])

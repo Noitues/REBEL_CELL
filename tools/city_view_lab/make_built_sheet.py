@@ -5,9 +5,9 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
-PANELS = [("b1/*b1_back", "REST: places in a lamp can be taken"), ("b1/*b1_picked", "B1: picked. Name, Heat, gifts"),
+PANELS = [("b1/*b1_back", "REST: places in a lamp can be taken"), ("win/*win_before", "B2: a tier 3 place takes one power of the boss"),
     ("b1_cross/*cross_picked", "B1: this run brings a raid, along its streets"), ("b2_person/*person_over", "B2: person first, over a place"),
-    ("b2_person/*person_sent", "B2: sent, JACK IN is there"), ("b2_person/*person_pull", "Locked: PULL OUT and its Heat"),
+    ("b2_person/*person_sent", "B2: sent, JACK IN is there"), ("b2_person/*person_locked", "Locked: until when"),
     ("g5/*g5_aim", "G5: what REPAIR would change"), ("win/*win_open", "Their HQ can be stormed: one power gone, the gate open")]
 W, GAP = 960, 8
 

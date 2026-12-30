@@ -5,7 +5,7 @@ extends Control
 const INKED := 3.0
 const TIER := "TIER %d" # TR
 const THEIR_HQ := "SOLACE HQ" # TR
-const GIFTS := {"level": "LEVEL UP", "upgrade": "UPGRADE", "boss": "BOSS -1"} # TR
+const GIFTS := {"level": "LEVEL UP", "upgrade": "UPGRADE", "boss": "BOSS LOSES"} # TR
 
 var stage: CityViewGround
 var look: CityViewLookData
@@ -17,6 +17,11 @@ var hot := 0
 var hit := 0
 ## Where the signs of what the picked place gives stand from its coin.
 var gives_at := Vector2.ZERO
+## The place whose name on its sticker is just peeling off.
+var leaving := 0
+## Where the photo of who is locked at a place stands: place -> px. From where to where a locked photo's dashes go (empty: none).
+var posts: Dictionary = {}
+var why := PackedVector2Array()
 ## A photo is in the air.
 var held := false
 ## HQ health as shown: a tenth that was bought is still in the air.
@@ -67,6 +72,12 @@ func _draw() -> void:
 		words(self, tr(THEIR_HQ), px(CityViewModel.THEIRS) + Vector2(24, -2), look.text_name, Palette.TEXT_MID)
 	for id in model.places():
 		_beam(px(id), moves.at("lamp%d" % id))
+	if why.size() == 2:  # why the photo pointed at is locked: dashes to the next raid on the Heat line
+		draw_dashed_line(why[0], why[1], Palette.VINYL_EXTRUDE, 8.0, 12.0)
+		draw_dashed_line(why[0], why[1], Palette.PENCIL_PLAN, 3.5, 12.0)
+	for id: int in posts:  # which place a photo belongs to
+		draw_line(px(id), posts[id], Palette.VINYL_EXTRUDE, 9.0, true)
+		draw_line(px(id), posts[id], Palette.STICKER_DIE_CUT, 4.0, true)
 	for id in model.ours:
 		if id != CityViewModel.HOME and px(id).y > look.heat_bar.end.y + 34.0:  # the Heat line stays clear
 			_coin(id, px(id), look.coin_ours, Palette.CELL_ACID)
@@ -80,7 +91,7 @@ func _draw() -> void:
 			_coin(id, c, look.coin * (0.8 if back else 1.0), Palette.PENCIL_PLAN.darkened(0.35 if back and id != hot else 0.0))
 		if held and id == hot and id != picked:  # the photo hides what is beside the coin
 			words(self, tr(model.sites[id]["name"]), c + Vector2(0, -look.coin - 22.0), look.text_big, Palette.PENCIL_PLAN, true)
-		elif picked == 0 or (id == hot and id != picked):
+		elif (picked == 0 and id != leaving) or (id == hot and id != picked):
 			_label(id, c)
 	if hit != 0:  # what they would come for
 		words(self, tr(model.sites[hit]["name"]), px(hit) + Vector2(look.coin_ours + 30.0, -10.0), look.text_name, Palette.TEXT_HI)
@@ -91,7 +102,13 @@ func _draw() -> void:
 		draw_line(c + Vector2(-17, 14), c + Vector2(17, -14), Palette.VINYL_EXTRUDE, 8.0, true)
 		draw_line(c + Vector2(-17, 14), c + Vector2(17, -14), Palette.PENCIL_THREAT, 4.5, true)
 	if picked != 0:
-		_gives(px(picked) + gives_at + look.gives_aside * moves.at("aside") * float(gives_at == look.gives_at))
+		_gives(px(picked) + gives_at + (_aside() * moves.at("aside") if gives_at == look.gives_at else Vector2.ZERO))
+
+
+## How far the signs under the coin go to the left, so that they are never under the photo.
+func _aside() -> Vector2:
+	var many := (model.free[picked]["gives"] as Array).size()
+	return look.gives_aside - Vector2(maxi(many - 2, 0) * 0.5 * look.gives_gap, 0)
 
 
 ## Finds the signs of the picked place a spot that hides no other place, with the camera where it stands now: under the coin, else
@@ -103,9 +120,11 @@ func settle_gives() -> void:
 	var wide := (model.free[picked]["gives"] as Array).size() * look.gives_gap
 	for at: Vector2 in [look.gives_at, Vector2(-look.coin - 24.0 - wide * 0.5, 0), Vector2(0, look.name_at.y - 62.0)]:
 		var room := Rect2(px(picked) + at - Vector2(wide * 0.5, 22), Vector2(wide, 60))
+		if at == look.gives_at:  # and where it stands once somebody is sent
+			room = room.merge(Rect2(room.position + _aside(), room.size))
 		var free := room.position.x > 8.0 and room.position.y > 80.0
 		for id: int in model.ours + model.places() + model.gone:
-			free = free and (id == picked or not room.grow(look.coin_ours).has_point(px(id)))
+			free = free and (id == picked or not room.grow(look.coin).has_point(px(id)))
 		if free:
 			gives_at = at
 			return
@@ -118,6 +137,8 @@ func _label(id: int, c: Vector2) -> void:
 		return
 	words(self, tr(model.sites[id]["name"]), c + Vector2(look.coin + 10.0, 2.0), look.text_name, Palette.TEXT_HI)
 	words(self, tr(TIER) % int(model.free[id]["tier"]), c + Vector2(look.coin + 10.0, 18.0), look.text_small, Palette.PENCIL_PLAN)
+	if model.free[id].has("power"):  # known from the start: which power of the boss it takes
+		CityPowerSign.paint(self, int(model.free[id]["power"]), c + Vector2(look.coin + 62.0, 12.0), 7.0)
 
 
 ## A disc with the place's sign.
@@ -140,7 +161,6 @@ static func words(ci: CanvasItem, text: String, at: Vector2, font_px: int, color
 ## What the picked place gives: a sign and a word each.
 func _gives(at: Vector2) -> void:
 	var gives: Array = model.free[picked]["gives"]
-	at.x -= maxi(gives.size() - 2, 0) * 0.5 * look.gives_gap * moves.at("aside")  # never under the photo
 	for i in gives.size():
 		var share := moves.at("gift%d" % i)
 		if share <= 0.0:
@@ -149,7 +169,7 @@ func _gives(at: Vector2) -> void:
 		var kind := String(gives[i])
 		draw_circle(c, 17.0 * lerpf(1.25, 1.0, share), Palette.VINYL_EXTRUDE, true, -1.0, true)
 		var word := tr(String(GIFTS.get(kind, model.sites[picked].get("gives", ""))))
-		words(self, word, c + Vector2(0, 32), look.text_small, Palette.PENCIL_THREAT if kind == "boss" else Palette.CELL_ACID, true)
+		words(self, word, c + Vector2(0, 32), look.text_small, Palette.CELL_ACID, true)
 		match kind:
 			"place":
 				RaidBoardGlyphs.site(self, model.sites[picked]["kind"], c, 10.0, Palette.CELL_ACID)
@@ -159,10 +179,8 @@ func _gives(at: Vector2) -> void:
 			"upgrade":
 				draw_line(c + Vector2(0, -10), c + Vector2(0, 10), Palette.CELL_ACID, 5.0)
 				draw_line(c + Vector2(-10, 0), c + Vector2(10, 0), Palette.CELL_ACID, 5.0)
-			"boss":  # their tower, going down
-				draw_colored_polygon(PackedVector2Array([c + Vector2(-10, 11), c + Vector2(-7, -11), c + Vector2(0, -11), c + Vector2(3, 11)]), Palette.PENCIL_THREAT)
-				draw_line(c + Vector2(9, -9), c + Vector2(9, 4), Palette.TEXT_HI, 3.0)
-				draw_colored_polygon(PackedVector2Array([c + Vector2(4, 2), c + Vector2(14, 2), c + Vector2(9, 10)]), Palette.TEXT_HI)
+			"boss":
+				CityPowerSign.paint(self, int(model.free[picked]["power"]), c, 13.0, true)
 
 
 ## Our HQ: a pink house, its health as blocks under it.

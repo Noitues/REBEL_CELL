@@ -26,6 +26,14 @@ vec4 cv_state(vec2 p) {
 	return s;
 }
 
+// 1 where houses stand near `p`: a street without any has no light.
+float cv_beside(vec2 p) {
+	return step(0.5, texture(district_map, (p - map_from) / map_wide).g);
+}
+
+// Their own light: leaf green, never our lime.
+const vec3 CV_THEIRS = vec3(0.16, 0.72, 0.1);
+
 // The light on a place that can be taken: three hard rings with a torn edge, 0 to 1.
 float cv_spot(vec2 p) {
 	float most = 0.0;

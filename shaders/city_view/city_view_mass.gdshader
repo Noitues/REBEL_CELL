@@ -32,7 +32,8 @@ void fragment() {
 	float quarter = floor(rb_noise(house.xy * 0.022 + 77.0) * 2.99); // two or three tones, one to a quarter
 	stone = mix(stone, quarter < 0.5 ? vec3(0.078, 0.05, 0.047) : (quarter < 1.5 ? vec3(0.05, 0.053, 0.082) : vec3(0.07, 0.056, 0.082)), 0.65);
 	stone *= 0.42 * (0.82 + 0.36 * floor(two * 3.0) / 2.0);
-	vec3 cold = vec3(0.0046, 0.0064, 0.0145) * (0.8 + 0.4 * two);
+	vec3 cold = vec3(0.0028, 0.004, 0.0092) * (0.55 + 0.9 * floor(two * 3.0) / 2.0);
+	float awake = (1.0 - power) * (1.0 - state.z), great = step(120.0, house.z);
 	vec3 base = mix(cold, stone, power);
 	base = mix(base, vec3(0.3, 0.23, 0.12) * (0.7 + 0.5 * two), spot * 0.85);
 	float tone = roof ? 1.55 + 0.5 * mid + 0.5 * high : (left > 0.5 ? 0.95 : 0.42);
@@ -47,7 +48,13 @@ void fragment() {
 		float h = rb_hash(cell + seed), share = 0.03 + 0.26 * high + 0.16 * lively;
 		vec3 lamp = rb_hash(cell * 1.7 + seed) > 0.84 ? vec3(0.4, 0.9, 1.0) : vec3(1.0, 0.68, 0.3);
 		col += lamp * pane * step(1.0 - share, h) * (left > 0.5 ? 1.15 : 0.75) * lit * step(16.0, up);
-		col += vec3(0.5, 0.58, 0.75) * pane * step(0.955, h) * (1.0 - power) * (1.0 - state.z) * mid;
+		col += vec3(0.62, 0.74, 1.0) * pane * step(mix(0.88, 0.72, max(mid, great)), h) * awake * (left > 0.5 ? 1.0 : 0.6);
+		if (great > 0.5) { // the corporation's own block: a green line round each step, a long sign at its foot
+			col += CV_THEIRS * awake * cv_in(head, 2.0, 7.0, py) * 0.75;
+			float bar = abs(UV.x - wall.x * 0.5) / wall.x;
+			if (wall.z < 1.0 && bar < 0.16 && up > 10.0 && up < 26.0) col = mix(col, CV_THEIRS * (0.5 + 0.9 * step(0.35, fract(UV.x / 26.0))), awake);
+		} else if (three > 0.985 - 0.16 * mid && left > 0.5 && wall.x > 24.0 && abs(UV.x - wall.x * 0.5) < max(5.0, px * 1.2) && head > 1.0 && head < 30.0)
+			col = mix(col, CV_THEIRS * 0.95, awake); // a sign down a wall
 		// the street's light climbs its walls in two steps
 		if (wall.z < 1.0) {
 			float reach = 38.0;
@@ -68,7 +75,7 @@ void fragment() {
 		vec3 edge = base * tone * 1.75;
 		float tubes = step(1.0 - 0.015 - 0.06 * lively - 0.22 * high, three);
 		edge = mix(edge, tube * 1.15, tubes * power);
-		edge = mix(edge, vec3(0.046, 0.058, 0.1) * (1.0 + 0.6 * high), (1.0 - lit) * (1.0 - 0.55 * state.z)); // theirs is drawn in pale lines
+		edge = mix(edge, vec3(0.02, 0.027, 0.05) * (1.0 + 0.6 * high), (1.0 - lit) * (1.0 - 0.55 * state.z)); // theirs is drawn in pale lines
 		col = mix(col, col * 0.55, inner * 0.8);
 		// patches of felt and tar, so that a roof is no blank sheet
 		vec2 q = at.xz / metre;
@@ -89,7 +96,14 @@ void fragment() {
 		}
 		col *= 1.0 - 0.3 * step(0.6, rb_noise(q * 0.045 + seed)) * power; // grime
 		col = mix(col, edge, line);
-		if (high > 0.5 && up > top - 3.0 && length(b) < max(6.0, px * 1.4)) col = mix(vec3(1.0, 0.06, 0.04), tube, power * 0.6) * (0.55 + 0.45 * step(0.4, fract(rc_time(TIME) * 0.5 + one))) * 1.3;
+		// a roof of theirs that works at night: a cold skylight, seldom a green board
+		vec2 r = abs(at.xz - house.xy) / metre;
+		if (great < 0.5 && kind > 0.66 && house.z > 14.0 && r.x < 5.0 && r.y < 9.0) col = mix(col, kind > 0.985 ? CV_THEIRS * 0.9 : vec3(0.26, 0.34, 0.48), awake);
+		if (great > 0.5 && up > 120.0) { // their sign on its top: a leaf
+			vec2 g = (at.xz - house.xy) / metre * mat2(vec2(0.7, 0.7), vec2(-0.7, 0.7)) / 34.0;
+			col = mix(col, CV_THEIRS * 1.2, step(length(g - vec2(0.75, 0.0)), 1.25) * step(length(g + vec2(0.75, 0.0)), 1.25) * step(0.1, abs(g.x)) * awake);
+		}
+		if (high > 0.5 && up > top - 3.0 && length(b) < max(6.0, px * 1.4)) col = mix(vec3(1.0, 0.06, 0.04) * (1.0 + 0.7 * awake), tube, power * 0.6) * (0.55 + 0.45 * step(0.4, fract(rc_time(TIME) * 0.5 + one))) * 1.3;
 	}
 	col *= mix(1.0, 0.2, state.z * (1.0 - spot));
 	col *= 1.0 + 0.8 * state.w;
