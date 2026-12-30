@@ -18,7 +18,7 @@ Raid houses stand within 350 m of our HQ, masses everywhere else. In the lab a b
 
 **A4 Continue: UP, AND THERE IT ALL IS (2.4 s, back 1.6 s).** On the way up theirs goes dark from the edge inward; what stays lit is ours. Last frame = the city view's first (`TitleCity`). TITLE to REST in one `travel`: over the roofs, the slant opens, the lens goes flat. Panels land in reading order in the last 0.4 s. Changed: it is a rise, no longer a fall through haze.
 
-**P2 To the title:** A4 backwards, after the save is written. From a run: up out of the street first, by the way "world" and B3 give, then on to TITLE without a stop. SAVED is said beside our light in the first 0.5 s, over the city.
+**P2 To the title:** A4 backwards, after the save is written. From a run: up out of the street first, by the way "world" and B3 give, then on to TITLE without a stop. SAVED is written at our house and stays with it down to our roof; BREACH slaps on first. Filmed in the lab (`--take=p2`, 1.6 s); in the game with A4.
 
 **A5 Continue a run: DOWN TO WHERE THEY STAND.** TITLE, over the roofs to the run's site, down into its street, the photo carried over the world. **Needs the street at its real site ("world"); not tried.** Until then no film can be honest. Length to be found, aim under 3 s.
 

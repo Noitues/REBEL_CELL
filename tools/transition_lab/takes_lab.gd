@@ -99,6 +99,67 @@ func _a4() -> void:
 	await _wait(0.8)
 
 
+## QUIT TO MAIN MENU: A4 backwards. SAVED is written at our house and stays with it all the way down to our roof.
+func _p2() -> void:
+	SaveService.save_dir = "user://saves/takes_lab"
+	RunManager.scene_switching_enabled = false
+	Fx.hold_saved(true)  # SAVED is said at our house, not in the corner
+	RunManager.new_campaign(7)
+	_sign.modulate.a = 0.0
+	for w: String in _words:
+		_words[w].modulate.a = 0.0
+	city.show_from(city.rest)
+	var view := CityView.new(city.world)
+	add_child(view)
+	view.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	view.open(city.look.city, CityLabCampaign.MAP, campaign.from, campaign.to, campaign.model())
+	process_mode = PROCESS_MODE_ALWAYS
+	var panels := PanelLayer.mount(self, func() -> StringName: return &"city")
+	await _wait(0.8)
+	panels.open(&"pause")
+	await _wait(1.2)
+	panels.close_now()
+	panels.visible = false  # its tabs go with the screen they belong to
+	var gone := view.create_tween()
+	gone.tween_property(view, "modulate:a", 0.0, 0.12)
+	gone.tween_callback(view.queue_free)
+	city.world.set_spots([])
+	var saved := Label.new()
+	saved.text = "> SAVED"
+	saved.add_theme_font_override(&"font", Palette.mono())
+	saved.add_theme_font_size_override(&"font_size", EdgeLayer.LOOK.said_px)
+	saved.add_theme_color_override(&"font_color", PaletteSkins.chrome(Palette.NET_CYAN))
+	saved.add_theme_color_override(&"font_outline_color", Palette.INK)
+	saved.add_theme_constant_override(&"outline_size", 10)
+	saved.visible_ratio = 0.0
+	add_child(saved)
+	saved.position = _our_house() + Vector2(24, -14)
+	saved.create_tween().tween_property(saved, "visible_ratio", 1.0, 0.2)
+	await CameraRun.start(self, city.to_title(), func(pose: WorldPose) -> void:
+		city.show_from(pose)
+		saved.position = (_our_house() + Vector2(24, -14)).clamp(Vector2.ZERO, size - saved.size - Vector2(24, 24))).ended
+	saved.create_tween().tween_property(saved, "modulate:a", 0.0, 0.2).set_delay(0.5)
+	_sign.create_tween().tween_property(_sign, "modulate:a", 1.0, 0.1)
+	for w: String in _words:  # BREACH first: that is where the campaign waits
+		_slap(_words[w])
+		await _wait(0.16 if w == "BREACH" else 0.05)
+	await _wait(1.0)
+	SaveService._remove_tree("user://saves/takes_lab")
+
+
+func _our_house() -> Vector2:
+	return city.world.pixel(city.world.at(CityViewModel.HOME))
+
+
+func _slap(s: VerbSticker) -> void:
+	s.position = s.get_meta("home")
+	s.pivot_offset = s.size * 0.5
+	s.scale = Vector2.ONE * 1.35
+	var t := s.create_tween().set_parallel()
+	t.tween_property(s, "modulate:a", 1.0, 0.04)
+	t.tween_property(s, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+
+
 func _menu() -> void:
 	add_child(_sign)
 	_sign.position = Vector2(56, 34)
