@@ -66,7 +66,7 @@ vec3 rb_fire(vec2 p, float time) {
 	}
 	f = min(f, 1.5);
 	float band = mix(f, floor(f * 3.0 + 0.45) / 3.0, 0.88); // three hard steps, and the night is blue again beyond them
-	return fire_color * mix(vec3(0.75, 0.3, 0.1), vec3(1.25, 1.1, 1.0), smoothstep(0.3, 0.9, f)) * band; // the further, the redder
+	return fire_color * mix(vec3(0.9, 0.62, 0.35), vec3(1.25, 1.1, 1.0), smoothstep(0.3, 0.9, f)) * band; // the further, the redder
 }
 
 // The fire's light on a face at `at` that looks along `way`: hard, and only on the side to the flames.
@@ -76,9 +76,22 @@ vec3 rb_fire_on(vec3 at, vec3 way, float time) {
 		if (fire_spots[i].w <= 0.0) continue;
 		vec2 to = fire_spots[i].xy - at.xz;
 		float l = length(to), face = dot(way, normalize(vec3(to.x, 0.35 * l + 0.5, to.y)));
-		f += fire_spots[i].w * exp(-2.2 * pow(l / fire_spots[i].z, 2.0)) * (face > 0.55 ? 1.0 : (face > 0.1 ? 0.4 : 0.0));
+		f += fire_spots[i].w * exp(-1.1 * pow(l / fire_spots[i].z, 2.0)) * (face > 0.55 ? 1.0 : (face > 0.1 ? 0.4 : 0.0));
 	}
 	return fire_color * min(f, 1.6) * (0.9 + 0.1 * sin(time * 9.0));
+}
+
+// The middle of the crooked facet that `p` lies in, of facets about 1 wide.
+vec2 rb_facet(vec2 p, float salt) {
+	vec2 cell = floor(p), best = p;
+	float least = 9.0;
+	for (int i = 0; i < 9; i++) {
+		vec2 c = cell + vec2(float(i % 3) - 1.0, float(i / 3) - 1.0);
+		vec2 at = c + 0.1 + 0.8 * vec2(rb_hash(c + salt), rb_hash(c + salt + 19.7));
+		float far = distance(p, at);
+		if (far < least) { least = far; best = at; }
+	}
+	return best;
 }
 
 float rb_focus(vec2 p) {
@@ -143,16 +156,15 @@ bool rb_decked(vec3 at, vec4 line, float half_wide, float under) {
 // The light that hangs over the city at `p`, seen from above: wide pools of its signs' colours, brightest where it is busy.
 vec3 rb_pool(vec2 p) {
 	float hue = rb_noise(p * 0.05 + 21.0), much = rb_noise(p * 0.085 + 60.0) + 0.16 * rb_busy(p);
-	vec3 c = hue > 0.56 ? vec3(0.62, 0.12, 0.4) : (hue > 0.44 ? vec3(0.7, 0.36, 0.15) : vec3(0.1, 0.38, 0.5));
-	return c * (much > 0.84 ? 0.13 : (much > 0.72 ? 0.055 : 0.0));
+	vec3 c = mix(mix(vec3(0.06, 0.34, 0.42), vec3(0.8, 0.4, 0.12), smoothstep(0.36, 0.44, hue)), vec3(0.75, 0.1, 0.34), smoothstep(0.6, 0.66, hue));
+	return c * (0.02 * smoothstep(0.4, 0.6, much) + 0.07 * smoothstep(0.62, 0.78, much) + 0.1 * smoothstep(0.82, 0.95, much));
 }
 
 // A quarter of the city from above, on ground of the colour `ground` (linear): one tone, and the light over it.
 vec3 rb_quarter(vec3 ground, vec2 p, float unlit) {
 	vec3 own = mix(ground / max(max(ground.r, ground.g), max(ground.b, 0.001)), vec3(0.5, 0.5, 0.95), 0.55);
 	own = mix(vec3(dot(own, vec3(0.3, 0.55, 0.15))), own, 0.38);
-	float block = rb_noise(p * 0.11 + 7.0); // blocks, not houses, are light or dark
-	return own * (block > 0.6 ? 0.07 : (block > 0.4 ? 0.055 : 0.042)) + rb_pool(p) * (1.0 - unlit);
+	return own * 0.036 + rb_pool(p) * (1.0 - unlit);
 }
 
 // Soft clouds, 0 to 1.

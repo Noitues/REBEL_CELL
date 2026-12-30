@@ -34,7 +34,7 @@ varying float top; // metres from here to the top of its walls
 void vertex() {
 	float cut = COLOR.a * CUT_MOST * low;
 	up = max(0.0, UV.y - cut);
-	mark = max(step(4.6, CUSTOM1.z) * step(3.0, CUSTOM1.w), step(8.0, CUSTOM1.w));
+	mark = max(step(5.6, CUSTOM1.z) * step(3.5, CUSTOM1.w), step(10.5, CUSTOM1.w));
 	laid = (1.0 - mark) * (1.0 - smoothstep(0.0, 0.55, low));
 	VERTEX.y = max(0.0, VERTEX.y - cut * metre) * mix(1.0, 0.06, laid); // on the map a quarter of small houses is a plate; they rise as the camera comes down
 	sunk = 0.0;
@@ -199,22 +199,22 @@ void fragment() {
 		vec3 ground = rb_linear(COLOR.rgb);
 		vec3 quarter = mix(ground / max(max(ground.r, ground.g), max(ground.b, 0.001)), vec3(0.62, 0.55, 0.9), 0.5);
 		float busy = rb_busy(at.xz), one = rb_hash(vec2(UV2.x, 3.0));
-		vec3 roof = rb_quarter(ground, at.xz - from_mid.xy * metre, unlit) * mix(0.97, 1.05, one) * mix(1.0, 1.5, mark); // every roof has one tone, and its edge ends it
+		vec3 roof = rb_quarter(ground, at.xz - from_mid.xy * metre, unlit) * mix(1.0, one > 0.6 ? 2.3 : 1.75, mark); // every roof has one tone, and its edge ends it
 		float hue = rb_noise(at.xz * 0.05 + 21.0);
 		vec3 glow_up = hue > 0.56 ? vec3(0.9, 0.12, 0.42) : (hue > 0.44 ? vec3(0.95, 0.45, 0.15) : vec3(0.08, 0.5, 0.6));
 		vec3 from_up = roof;
 		if (UV2.y > 2.5 && UV2.y < 3.5) { // the edge: a paler line, a tube on the big houses alone
 			vec3 crest = rb_hash(vec2(UV2.x, 13.0)) < 0.6 ? vec3(0.85, 0.12, 0.5) : (rb_hash(vec2(UV2.x, 13.0)) < 0.8 ? vec3(0.9, 0.42, 0.1) : vec3(0.2, 0.75, 0.55));
-			from_up = mix(roof * mix(0.86, 1.6, mark), crest * 0.85 * (1.0 - unlit), step(0.7, one) * mark);
-		} else if (UV2.y > 1.5 && UV2.y < 3.5) from_up = roof * 0.94;
+			from_up = mix(roof * mix(1.0, 1.5, mark), crest * 0.85 * (1.0 - unlit), step(0.55, one) * mark);
+		} else if (UV2.y > 1.5 && UV2.y < 3.5) from_up = roof * mix(1.0, 0.5, mark);
 		else if (UV2.y < 0.75) {
 			from_up = quarter * (out_dir.z > 0.6 ? 0.023 : (out_dir.x < 0.0 ? 0.03 : 0.018)) * (1.0 + 0.6 * busy);
-			from_up = mix(roof * 0.8, from_up * 1.25, mark); // small houses are one mass, only the big ones have walls to see
+			from_up = mix(roof * 0.72, from_up * 1.25, mark); // small houses are one mass, only the big ones have walls to see
 			vec2 lot = vec2(UV.x, up) / vec2(26.0, 22.0), in_lot = fract(lot);
 			float lit_up = step(1.0 - 0.012 * busy - 0.02 * mark, rb_hash(floor(lot) + UV2.x)) * step(0.18, in_lot.x) * step(in_lot.x, 0.82) * step(0.25, in_lot.y) * step(in_lot.y, 0.8);
 			from_up += mix(vec3(1.0, 0.56, 0.2), vec3(1.0, 0.36, 0.5), step(0.82, one)) * lit_up * 0.6 * mark * (1.0 - unlit);
 			float shops = step(0.3, rb_hash(vec2(floor(UV.x / 26.0), UV2.x))) * step(up, 9.0) * step(0.5, busy); // the light of its shops lies along the street
-			from_up += glow_up * shops * mix(0.6, 1.1, mark) * (0.5 + 0.5 * busy) * (1.0 - unlit);
+			from_up += glow_up * shops * mix(0.16, 1.2, mark) * (0.5 + 0.5 * busy) * (1.0 - unlit);
 		} else if (UV2.y > 8.5) from_up = roof * 1.05;
 		else if (UV2.y > 3.5) from_up = roof * 1.04;
 		if (UV2.y > 0.75 && UV2.y < 1.5 && from_mid.z > 55.0) { // the roof of a hall: a rim, bays, skylights and a landing circle
@@ -227,7 +227,7 @@ void fragment() {
 	}
 	col *= mix(1.0, mix(0.07, 0.16, stuff), dark) * rb_focus(at.xz) * rb_hush(at.xz);
 	// from close a fire lights the sides that look at it, and what is painted on them stays; on the map its glow lies over all
-	vec3 near_fire = (rb_fire_on(at, normalize(out_dir), rc_time(TIME)) * 1.1 + rb_fire(at.xz, rc_time(TIME)) * 0.25) * (col * 5.0 + 0.012);
+	vec3 near_fire = (rb_fire_on(at, normalize(out_dir), rc_time(TIME)) * 1.3 + rb_fire(at.xz, rc_time(TIME)) * 0.25) * (min(col, vec3(0.12)) * 8.0 + 0.03);
 	if (UV2.y < 2.5 && sunk > 0.0) { // where a house was taken out of the way: paving as in any yard
 		vec2 m = at.xz / metre, slab = abs(fract(m / 9.0) - 0.5) * 9.0;
 		vec3 paving = vec3(0.05, 0.051, 0.056) * (0.65 + 0.7 * rb_cloud(m * 0.06)) * (0.85 + 0.3 * step(0.5, rb_hash(floor(m / 9.0)))) * (1.0 - 0.4 * smoothstep(4.0, 4.5, max(slab.x, slab.y)));

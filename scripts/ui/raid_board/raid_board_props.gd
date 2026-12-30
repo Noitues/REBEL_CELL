@@ -16,6 +16,8 @@ const SIGN_TURN := 0.38
 ## Parked cars: how far from a corner they begin (metres), and the share of places that are taken.
 const PARK_FROM := 52.0
 const PARKED := 0.45
+## They stand this far out from the middle of the street, in shares of road_lane: a TRUCK gets by.
+const KERBSIDE := 0.98
 const BOX := preload("res://assets/raid/props/container.glb")
 const ARROW := preload("res://shaders/raid_board/raid_arrow.gdshader")
 const ORDER := 3
@@ -372,7 +374,7 @@ func _park(yards: Array[Array]) -> void:
 			var part := PencilShapes.trim(line, at, at + 1.0)
 			if part.size() > 1 and RaidBoardEffects.luck(n) < PARKED:
 				var d := (part[part.size() - 1] - part[0]).normalized() * (1.0 if RaidBoardEffects.luck(n + 1) < 0.5 else -1.0)
-				spots.append(Transform3D(Basis(Vector3(d.y, 0, -d.x), Vector3.UP, Vector3(d.x, 0, d.y)).scaled(Vector3.ONE * look.car_long * look.metre), _world(part[0] - d.orthogonal() * look.road_lane * 0.78, 1.4)))
+				spots.append(Transform3D(Basis(Vector3(d.y, 0, -d.x), Vector3.UP, Vector3(d.x, 0, d.y)).scaled(Vector3.ONE * look.car_long * look.metre), _world(part[0] - d.orthogonal() * look.road_lane * KERBSIDE, 1.4)))
 				at += look.car_step * 0.3
 			at += look.car_step * (0.4 + RaidBoardEffects.luck(n + 2))
 	var mm := MultiMesh.new()

@@ -20,41 +20,42 @@ void vertex() {
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(p, 1.0);
 }
 
-// The billow of row size `n` that lies foremost at `p`: xy = from its middle (1 = its rim), z = how high it bulges there (0 outside), w = its number. They climb
-// the plume, swell as they do and part from each other; `wide` = half the plume there.
-vec4 billow(vec2 p, float n, float t, float salt) {
-	vec4 best = vec4(0.0);
-	float climb = p.y * n - t;
+// How high the smoke bulges towards who looks at `p` (y = 0 at its foot to 1): lumps of very different size, sheared by the wind, that climb, swell and grow into each other.
+float bulge(vec2 p, float t) {
+	float high = 0.0, climb = p.y * 5.5 - t;
 	for (int i = -2; i <= 2; i++) {
 		float row = floor(climb) + float(i);
-		for (int k = 0; k < 3; k++) {
-			float own = rb_hash(vec2(row * 1.7 + salt, float(k) * 9.0 + seed * 23.0)), other = rb_hash(vec2(row * 3.1 + salt + 5.0, float(k) + seed * 41.0));
-			float y = (row + 0.5 + (own - 0.5) * 0.7 + t) / n; // where its middle is now
-			if (y < -0.03) continue;
-			float wide = 0.03 + 0.2 * pow(max(y, 0.0), 0.85), r = wide * mix(0.42, 0.95, other * other) * (1.0 - 0.55 * smoothstep(0.62, 1.05, y / max(ran, 0.01)));
-			vec2 o = (p - vec2(0.31 * y * (0.35 + 0.65 * y) + (float(k) - 1.0) * wide * mix(0.45, 1.0, own), y)) / max(r, 0.001);
-			float turn = atan(o.y, o.x) + own * 6.0, side = 6.2832 / 9.0;
-			float far = length(o) * mix(1.0, cos(mod(turn, side) - side * 0.5), 0.8) * (0.9 + 0.26 * rb_noise(vec2(turn * 2.2 + own * 30.0, own * 17.0))); // nine-sided: round, and yet cut
-			float high = far > 1.0 ? 0.0 : (0.15 + sqrt(1.0 - far * far)) * r / wide + rb_hash(vec2(row, float(k) + salt)) * 0.7; // some lie before the others
-			if (high > best.z) best = vec4(o, high, own);
+		for (int k = 0; k < 2; k++) {
+			float own = rb_hash(vec2(row * 1.7, float(k) * 9.0 + seed * 23.0)), other = rb_hash(vec2(row * 3.1 + 5.0, float(k) + seed * 41.0));
+			float y = (row + 0.5 + (own - 0.5) * 0.9 + t) / 5.5, up = max(y, 0.0);
+			if (y < -0.1) continue;
+			float wide = 0.07 + 0.18 * pow(up, 0.8), r = wide * mix(0.6, 1.25, other) * (1.0 - 0.6 * smoothstep(0.6, 1.05, y / max(ran, 0.01)));
+			vec2 o = p - vec2(0.31 * up * (0.35 + 0.65 * up) + (float(k) - 0.5) * wide * mix(0.3, 1.5, own), y);
+			o.x -= o.y * 0.45; // sheared
+			o.y *= 1.25;
+			high += pow(max(0.0, 1.0 - dot(o, o) / (r * r)), 1.4) * r;
 		}
 	}
-	return best;
+	return high;
 }
 
 void fragment() {
-	float t = rc_time(TIME) * 0.42, y = 1.0 - UV.y;
-	vec2 p = vec2(UV.x - 0.36, y);
-	vec4 b = billow(p, 7.0, t, 0.0), s = billow(p * vec2(1.0, 1.0) + vec2(0.012, 0.0), 11.0, t * 1.5, 40.0);
-	if (ran < 0.02 || b.z <= 0.0 || y > ran * 1.1) discard;
-	vec3 out_way = normalize(vec3(b.xy + s.xy * 0.35 * step(0.05, s.z), 0.75)); // round heaps, small ones on the large
-	float cut = floor(atan(b.y, b.x) * 1.45 + b.w * 6.0), ring = step(0.55, length(b.xy));
-	float light = dot(out_way, normalize(vec3(-0.5, 0.75, 0.35))) + (rb_hash(vec2(cut + ring * 7.0, b.w * 31.0)) - 0.5) * 0.28; // in flat facets
-	vec3 col = tone * (light > 0.62 ? vec3(2.0, 1.88, 1.85) : (light > 0.12 ? vec3(1.15, 1.08, 1.1) : vec3(0.5, 0.46, 0.52)));
-	float hot = 1.0 - smoothstep(0.02, 0.36, y + 0.2 * (b.w - 0.5)); // the fire below it, on their undersides
-	float under = -out_way.y * 0.8 + 0.25;
-	col += vec3(0.85, 0.24, 0.03) * hot * (under > 0.55 ? 1.0 : (under > 0.1 ? 0.45 : 0.06));
-	col = mix(mix(ink, col, 0.35 + 0.4 * smoothstep(0.4, 0.9, y)), col, 1.0 - smoothstep(0.9, 0.94, length(b.xy))); // a line round each, softer higher up
+	float t = rc_time(TIME) * 0.34, y = 1.0 - UV.y;
+	if (ran < 0.02) discard;
+	vec2 p = vec2(UV.x - 0.36, y), climbs = vec2(0.0, t / 5.5);
+	vec2 c = rb_facet((p - climbs) * 25.0, seed * 7.0) / 25.0 + climbs; // the flat facet this is a part of, that climbs with it
+	float torn = (rb_noise((p - climbs) * 34.0) - 0.5) * 0.012;
+	float body = bulge(mix(p, c, 0.6), t) + torn - 0.012 - 0.05 * smoothstep(0.1, 0.0, y);
+	if (body < 0.0) discard;
+	vec2 e = vec2(0.012, 0.0);
+	float mid = bulge(c, t);
+	vec3 way = normalize(vec3(mid - bulge(c + e.xy, t), mid - bulge(c + e.yx, t), 0.011));
+	float one = rb_hash(floor((c - climbs) * 211.0)), light = dot(way, normalize(vec3(-0.5, 0.78, 0.3))) + (one - 0.5) * 0.22;
+	vec3 col = tone * (light > 0.55 ? vec3(1.75, 1.62, 1.6) : (light > 0.02 ? vec3(1.0, 0.93, 0.96) : vec3(0.45, 0.41, 0.47)));
+	float hot = 1.0 - smoothstep(0.03, 0.27, y + 0.12 * (one - 0.5)); // the fire below it, on what looks down at it
+	float under = 0.35 - way.y;
+	col += vec3(0.95, 0.27, 0.035) * hot * (under > 0.6 ? 1.0 : (under > 0.1 ? 0.5 : 0.08));
+	col = mix(mix(ink, col, 0.7 * smoothstep(0.4, 0.8, y)), col, smoothstep(0.004, 0.0075, body)); // one line round all of it
 	ALBEDO = col * mix(1.0, 0.6, rb_dark(NODE_POSITION_WORLD.xz));
-	ALPHA = 0.97 * (1.0 - 0.75 * smoothstep(0.55, 1.0, y / max(ran, 0.01) + 0.25 * (b.w - 0.5)));
+	ALPHA = 0.97 * (1.0 - 0.7 * smoothstep(0.6, 1.0, y / max(ran, 0.01) + 0.2 * (one - 0.5)));
 }

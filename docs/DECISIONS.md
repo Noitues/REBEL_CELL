@@ -10541,3 +10541,6 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - After round 18 (average 7.25; the glow I gave the foam's burning edge had lit all of the foam): that glow reaches 20 metres. Smoke is round billows that climb, with the fire on their undersides. A fire's light shows the road it falls on
   instead of covering it. Troopers are taller in the leg and stand narrower. Parked cars are gone from a way before a machine takes it (`clear_ways`). Who was turned round by a STAMPEDE runs at once (`CREEP`), into the street. On the map
   roofs differ less from each other, and more big houses have a lit edge.
+- After round 19 (average 7.0): smoke and dust are made of flat facets that grow into each other, as the foam is (`rb_facet`), with one line round all of it. On the map only big houses stand out from the blocks (one lit edge, a few hues), and
+  light gathers in pools. A FLASHOVER runs as a wall of flames, and fire lights the fronts beside it. Parked cars stand nearer to the kerb and are gone from the ways units take before the camera is there. Who walks keeps clear of others
+  (`_keep_apart`). A JAM under a highway cuts more of it away. The close look aims a little higher, for the turn bar. The order, the cards and the crew make way for the report.

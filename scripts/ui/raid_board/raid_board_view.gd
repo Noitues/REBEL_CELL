@@ -21,6 +21,8 @@ const WALL_SAYS := "Nobody walks through it. A truck rams it open." # TR
 ## What can be in hand besides, and what explains it: [kind, name, its place in `extras`, group and entry of the book].
 ## A crowd that turns round is seen from so much further off than others: its circle stays under the bar.
 const CROWD_ROOM := 1.15
+## The close look aims so far (metres) above what it is about, as the turn bar covers the top of the picture.
+const UNDER_BAR := 11.0
 const EXTRAS := [["DOUBLE", "DOUBLE UP", "double", "upgrades", "DOUBLE"], ["WIRE", "TRIPWIRES", "wire", "upgrades", "WIRES"], ["YARD", "CONTAINER", "yard", "sites", "FREIGHT"], ["REROUTE", "REROUTE", "reroute", "cards", "REWIRE"]] # TR
 const EDGE := 18.0
 const PAPER_W := 196.0
@@ -300,7 +302,9 @@ func _crowd_area() -> Rect2:
 func _roomy(box: Rect2, least: Vector2 = look.close_least) -> Rect2:
 	box = Rect2(box.position - look.close_grow, box.size + look.close_grow * 2.0)
 	var more := (least - box.size).max(Vector2.ZERO)
-	return Rect2(box.position - more * 0.5, box.size + more)
+	box = Rect2(box.position - more * 0.5, box.size + more)
+	var yaw := deg_to_rad(look.yaw_deg + look.low_turn)
+	return Rect2(box.position + Vector2(-cos(yaw), sin(yaw)) * -UNDER_BAR, box.size)  # a little further up the picture is seen: nobody stands behind the turn bar
 
 
 ## `box` with point `p` in it, or as it was if it would be larger than `most`.
@@ -436,7 +440,7 @@ func _light_panels(delta: float) -> void:
 
 ## While the camera is at an event the cards and the crew slide off and the order up, all but its head; they are back with the map.
 func _make_way(delta: float) -> void:
-	var to := 1.0 if _event and _goal > 0.0 else 0.0
+	var to := 1.0 if (_event and _goal > 0.0) or report.visible else 0.0  # nor do they lie under the report
 	if _away == to and (to > 0.0 or not _homes.is_empty()):
 		return
 	_away = to if Settings.reduce_motion else move_toward(_away, to, delta / look.yield_seconds)

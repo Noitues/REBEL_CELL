@@ -28,13 +28,16 @@ float puff(vec2 p) {
 void fragment() {
 	vec2 p = (UV - 0.5) * 2.0;
 	p.y = -p.y;
-	float d = puff(p);
-	float left = d - pow(age, 1.3) * 0.85; // it wears away from its edges and does not fade
-	float a = step(0.0, left);
-	float light = dot(p, vec2(-0.5, 0.75)) + (rb_noise(p * 2.2 + seed * 9.0) - 0.5) * 0.5; // a ball of it: light above, dark below
-	vec2 cut = floor(vec2(p.x * 3.0 + p.y * 1.3, p.y * 3.4 - p.x * 0.9) + seed * 13.0);
-	light += (rb_hash(cut) - 0.5) * 0.34; // cut into facets
-	vec3 col = tone * (light > 0.2 ? vec3(1.12, 1.0, 0.86) : (light > -0.18 ? vec3(0.62, 0.56, 0.52) : vec3(0.29, 0.26, 0.29)));
+	vec2 c = rb_facet(p * 4.2 + seed * 13.0, seed) / 4.2 - seed * 13.0 / 4.2; // the flat facet this is a part of
+	float gone = pow(age, 1.3) * 0.85; // it wears away from its edges and does not fade
+	float left = puff(mix(p, c, 0.65)) - gone;
+	if (left < 0.0) discard;
+	vec2 lump = c * 1.15 + (vec2(rb_noise(c * 1.9 + seed * 5.0), rb_noise(c * 1.9 + seed * 5.0 + 8.0)) - 0.5) * 0.9; // a round cloud with smaller ones on it
+	vec3 way = normalize(vec3(lump, 0.6));
+	float light = dot(way, normalize(vec3(-0.45, 0.8, 0.3)));
+	vec3 col = tone * (light > 0.6 ? vec3(1.1, 0.97, 0.82) : (light > 0.08 ? vec3(0.72, 0.63, 0.56) : vec3(0.36, 0.31, 0.31)));
+	col += rb_neon(rb_noise(at * 0.12 + 5.0)) * col * 0.22 * step(0.5, abs(way.x)) * (1.0 - rb_dark(at)); // the shops beside it
+	col = mix(tone * 0.13, col, step(0.045, left)); // lined where it stands before the street or another
 	ALBEDO = (col + rb_fire(at, rc_time(TIME)) * 0.4) * mix(1.0, 0.45, rb_dark(at));
-	ALPHA = a * (left < 0.05 ? 0.55 : 0.95); // a body, thin only at its very edge
+	ALPHA = 0.97;
 }

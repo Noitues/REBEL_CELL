@@ -44,8 +44,12 @@ const CREEP := 26.0
 const CREEP_SPEED := 20.0
 const CREEP_WAIT := 0.12
 ## No car is parked nearer to where a machine goes than this share of a trooper's height, and round where it stands so many metres more.
-const ROOM_MADE_BY := 0.62
-const ROOM_MADE := 9.0
+const ROOM_MADE_BY := 0.6
+const ROOM_MADE := 14.0
+## They run this far (metres) to the left or right of the middle of the street, in turn.
+const ABREAST := 9.0
+## Who walks keeps this share of the room that those who stand have.
+const PASSING := 0.9
 const WORD_LATE := 0.2
 ## Seen from the street a step takes this much longer: they run, they do not jump.
 const NEAR_PACE := 1.8
@@ -1383,6 +1387,25 @@ func _down_street(p: Vector2, n: int, ahead: Vector2) -> Vector2:
 	return out
 
 
+## Nobody walks through another: those of `out` who come too near to each other give way, each by half.
+func _keep_apart(out: Dictionary) -> void:
+	var ids := out.keys()
+	ids.sort()
+	for tries in 3:
+		for a in ids.size():
+			for b in range(a + 1, ids.size()):
+				var p: Dictionary = out[ids[a]]
+				var q: Dictionary = out[ids[b]]
+				if p.has("flat") or q.has("flat"):
+					continue
+				var d: Vector2 = q["at"] - p["at"]
+				var room := look.body_gap * stage.bulk * PASSING * (float(look.girth.get(StringName(p["unit"]["kind"]), 1.0)) + float(look.girth.get(StringName(q["unit"]["kind"]), 1.0))) * 0.5
+				if d.length() < room:
+					var way := d.normalized() if d.length() > 0.5 else Vector2.RIGHT
+					p["at"] -= way * (room - d.length()) * 0.5
+					q["at"] += way * (room - d.length()) * 0.5
+
+
 ## Parked cars make room before anybody walks, not as they are run into.
 func _clear_ways() -> void:
 	_cleared = true
@@ -1393,6 +1416,11 @@ func _clear_ways() -> void:
 		if _walks.has(id):
 			ways.append(_road(_walks[id], _left.get(id, (_walks[id] as PackedVector2Array)[0]), at))
 		ways.append(PackedVector2Array([at - Vector2(ROOM_MADE, 0), at + Vector2(ROOM_MADE, 0)]))
+		ways.append(PackedVector2Array([at - Vector2(0, ROOM_MADE), at + Vector2(0, ROOM_MADE)]))
+	if stage.near() < 0.01:  # and where they go next, before the camera is there to see it
+		for u: Dictionary in _now["units"]:
+			if not u["out"] and int(u["corner"]) >= 0 and int(u["next"]) >= 0 and int(u["next"]) != int(u["corner"]):
+				ways.append(model.path([int(u["corner"]), int(u["next"])]))
 	for q in _doomed:
 		ways.append(PackedVector2Array([q["from"], q["to"]]))
 	stage.props.clear_ways(ways, look.body_high * look.low_bulk * ROOM_MADE_BY, stage.near() < 0.01)
@@ -1429,7 +1457,8 @@ func _stand(delta: float) -> void:
 				if stage.near() > 0.5 and not Settings.reduce_motion and _word_wait <= 0.0:  # and are off, not all at once
 					var ran: Vector2 = _crept.get(id, Vector2.ZERO)
 					if _t - _turned > CREEP_WAIT * (id % 4) and ran.length() < CREEP:  # into the street, whichever side of the corner they stood on
-						var goes := (_along(model.path([int(u["corner"]), to]), CREEP + look.road_half) - at).normalized()
+						var goal := _along(model.path([int(u["corner"]), to]), CREEP + look.road_half)
+						var goes := (goal + ahead.orthogonal() * ABREAST * (id % 3 - 1) - at).normalized()
 						_crept[id] = ran + goes * delta * CREEP_SPEED
 						ahead = goes
 		elif _walked >= 1.0:
@@ -1464,6 +1493,8 @@ func _stand(delta: float) -> void:
 	for q in _doomed:
 		var u: Dictionary = q["unit"]
 		out[int(u["id"])] = {"unit": u, "at": _fated(q), "tint": _tint(u), "look": ((q["to"] as Vector2) - (q["from"] as Vector2)).normalized(), "ram": 0.0, "flat": _pressed(q)}
+	if stage.near() > 0.5 and _walked < 1.0 or not _crept.is_empty():
+		_keep_apart(out)
 	stage.figures.place(out, stage.near(), delta)
 	var shine := stage.figures.torches.duplicate()
 	shine.append_array(stage.props.headlights())
