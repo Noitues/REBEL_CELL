@@ -420,7 +420,8 @@ func reaches() -> Vector2:
 ## to rest; has turned round; the container is down.
 func facts() -> Dictionary:
 	var due := reaches()
-	var out := {"contact": due.x, "last": due.y, "settled": due.x + look.settle_seconds, "turned": due.x}
+	var out := {"contact": due.x, "last": due.y, "turned": due.x}
+	out["settled"] = due.x + stage.figures.settles(look.settle_seconds)  # JOIN (acts)
 	var falls := INF
 	for q: Dictionary in stage.props.boxes.down.values():
 		if float(q["t"]) > 0.0:
