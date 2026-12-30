@@ -112,6 +112,8 @@ var _bridge: RunBridge = null
 var verbs: Array[VerbSticker] = []
 ## The city the title stands in (null: the old backdrop, where the city cannot be drawn).
 var city: TitleCity = null
+## The way home from practice, while it lasts (null: none).
+var _flight: PracticeFlight = null
 ## The slot the page of choices is for, while the camera is on its way there ("" = none).
 var _page_for: String = ""
 
@@ -129,6 +131,8 @@ func _ready() -> void:
 		city.open(self, null, _bridge != null)
 		if _bridge != null:
 			_bridge.give(city)
+		if PracticeFlight.is_on():
+			city.world.build_house().set_light(1.0)  # our own light, from the start
 		background.visible = false
 		background.process_mode = Node.PROCESS_MODE_DISABLED
 	else:
@@ -234,7 +238,9 @@ func _ready() -> void:
 	else:
 		show_main()
 	add_to_group(Fx.LIGHTS)
+	FirstNight.waits = false
 	if city != null:
+		come_from_practice()
 		_after_city()
 
 
@@ -248,6 +254,8 @@ func _after_city() -> void:
 	else:
 		for i in 2:
 			await RenderingServer.frame_post_draw
+	if _flight != null and _flight.motion_running():
+		await _flight.home
 	scrim.show()
 	for c: CanvasItem in [margin, ticker]:
 		c.modulate.a = 1.0
@@ -1189,6 +1197,7 @@ func _open_choices() -> void:
 func start_campaign(plan: Dictionary) -> void:
 	if panel_name != "new":
 		return
+	FirstNight.expect(RunManager.profile.campaigns_started == 0)
 	Fx.hold_saved(true)  # not into the picture that is held
 	RunManager.new_campaign(plan["seed"], plan["corporation"], plan["ice"], plan["home"], plan["runner"])
 	_to_hq((_panel.find_child("CampaignPage", true, false) as CampaignPage).start)
@@ -1255,8 +1264,41 @@ func start_tutorial() -> void:
 	if PageTransition.modal_open(self):
 		PageTransition.after_modals(self, start_tutorial)
 		return
+	if city != null and PracticeFlight.is_on():
+		if panel_name == "main":
+			_fly_to_practice()
+		return
 	RunManager.pending_tutorial = true
 	RunManager.change_scene(RunManager.COMBAT_SCENE)
+
+
+## SIMULATE over the city: the menu goes, its sticker comes along, and the practice fight begins when the camera stands before our ring.
+func _fly_to_practice() -> void:
+	panel_name = "flight"
+	ticker.visible = false
+	sub_foot.visible = false
+	var flight := PracticeFlight.new()
+	add_child(flight)
+	verbs[1].reparent(flight)
+	verbs[1].set_mouse_filter(Control.MOUSE_FILTER_IGNORE)
+	_leave(_panel)
+	flight.arrived.connect(func(_skipped: bool) -> void:
+		PracticeFlight.away = true
+		RunManager.pending_tutorial = true
+		RunManager.change_scene(RunManager.COMBAT_SCENE))
+	flight.go_in(city.world, city.title, verbs[1])
+
+
+## Practice was left: the title begins before our ring and flies home; its menu waits for that.
+func come_from_practice() -> void:
+	var was := PracticeFlight.away
+	PracticeFlight.away = false
+	if not was or not PracticeFlight.is_on():
+		return
+	_flight = PracticeFlight.new()
+	add_child(_flight)
+	_flight.home.connect(func(_skipped: bool) -> void: _flight.queue_free())
+	_flight.come_home(city.world, city.title)
 
 
 ## Opens the confirm: `verb` and `what` are keys (the dialog translates them), `question` and

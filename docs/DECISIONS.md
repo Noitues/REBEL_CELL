@@ -10473,6 +10473,11 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   of their stone instead of violet (`raid_building.gdshader`); the container falls for 0.75 s from 230 m with a shadow gathering under it; the order and the candle rest at 72 % light until pointed at (`rest_light`).
 - The highway is a flyover with walls, piers and a shadow, and lots the city's plan leaves bare round the raid carry small houses (`RaidBoardMesher._fill`). For the eye only.
 
+## 2026-12-30 - The first night and practice are joined behind switches
+- Two switches, both off: `first_night_look.tres` `on` (START, A3) and `practice_look.tres` `on` (SIMULATE, A6). Off, both buttons do what they did.
+- A3: START calls `FirstNight.expect`; the next `CityView` that opens on the World begins with it (`FirstNight.over`, called by `CityView.open`). It opens the upgrade that waits on the scene's panels; where none waits it goes on by itself. Switch it on when `CityView` is the game's map.
+- A6: `TitleScene.start_tutorial` flies first and then opens the tutorial; the title that comes after it begins before our ring and flies home. Switch it on with the four-wedge fight, which then sets the ring's face (`OurHouse.set_face`) and stands in our room.
+
 ## 2026-12-30 - The first night (A3): a new campaign as one take
 - New resource `FirstNightLookData` (`content/config/first_night_look.tres`): places, times and words' places of `scripts/ui/city_view/first_night.gd`; checked in `tools/schema_smoke_checks.gd`. It flies the World's
   one camera (`World.show_from`); their HQ is `World.core`, whose five lengths light one after the other. The near houses round our HQ go dark with their district (`WorldShaders.OURS`).

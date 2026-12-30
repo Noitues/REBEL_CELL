@@ -80,4 +80,4 @@ Film: branch `claude/helper-firstnight-films`, `films/A6.mp4`. Lab: `practice_la
 - **The ring** folds out from its hub wedge by wedge and is folded away before we leave. In a real fight it is the lock on their door; here it hangs on our own wall, so nothing opens when it is won.
 - **The tag** SIMULATE hangs at px (400, 32), beside the enemy's name, not in the corner: the name has that place.
 - **The fight in the film is the stand-in** (a recorded turn, six and six, and a painted "all twelve"). MUST 4 and MUST 5 wait for the real fight; the lessons' words are in the code (`LESSONS`), `lesson(key, at)` writes one.
-- Not joined to the game: the start page still opens today's tutorial. Focus on OVERTHROW (BREACH when a campaign runs) is the start page's to set on `home`.
+- Joined behind a switch (`on` in `practice_look.tres`, off): SIMULATE flies home, then opens the tutorial; the title after it flies back. Focus on OVERTHROW (BREACH when a campaign runs) is the start page's to set on `home`.
