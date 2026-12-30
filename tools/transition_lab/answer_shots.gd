@@ -59,6 +59,9 @@ static var ALL := {
 	"g1_waits": _with(_with(A0, A_HOME), {"heat": 21, "add": 0, "waits": [[6, LOCK]], "free": {7: 2, 11: 1, 9: 2}, "fit": A_FIT}),
 	"g1_hover": _with(_with(A0, A_HOME), {"heat": 21, "add": 0, "waits": [[6, LOCK, 1.35]], "free": {7: 2, 11: 1, 9: 2}, "fit": A_FIT}),
 	"g1_done": _with(_with(A0, A_HOME), {"heat": 21, "add": 0, "level_at": [6, LOCK, 2], "free": {7: 2, 11: 1, 9: 2}, "fit": A_FIT}),
+	# G2, a sticker for /root waits at our HQ, then it is on
+	"g2_waits": _with(_with(A0, A_HOME), {"heat": 21, "add": 0, "waits": [[1, Vector2(24, -22)]], "free": {7: 2, 11: 1, 9: 2}, "fit": A_FIT}),
+	"g2_done": _with(_with(A0, A_HOME), {"heat": 21, "add": 0, "free": {7: 2, 11: 1, 9: 2}, "fit": A_FIT}),
 	# G3, tier 2 opens
 	"t0_before": T0,
 	"t1_wide": _with(T0, {"fit": [1, 2, 3, 8, 4, 5, 6, 11, 12]}),

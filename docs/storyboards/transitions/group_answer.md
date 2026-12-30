@@ -4,6 +4,7 @@
 | `E1_back_to_city` | 1.6 s | the street shrinks to one light, and the light is a place in the city |
 | `E2_what_changed` | 0.3 to 3.6 s | the city pays out: WON, GOT, PAID, NEXT |
 | `G1_level` | 0.1 s, then on the player's wish | a level waits on the photo; choosing is face to face |
+| `G2_root_sticker` | 1.2 s and the player's choice, five times | our house on the map is the wheel; we press something of ours onto it |
 | `G3_new_tier` | 2.8 s and 5.6 s, once each | the dark turns into city; the tower has a door |
 
 Stills: `tools/transition_lab/answer_stills.tscn`; sheets: `make_answer_sheets.py <dir>`; today: `answer_today.tscn`. The city view's lab is used, not changed.
@@ -63,5 +64,6 @@ Stills: `tools/transition_lab/answer_stills.tscn`; sheets: `make_answer_sheets.p
 ## 6. State
 **In the lab, in motion:** E2, all five cases (`answer_lab.tscn`). The order and times come from `CityNews`, `CityNewsRun` and `CityNewsLookData` (tested); the picture takes the city view's shaders as they are and adds the front.
 **Not in the game:** it needs the browser rules' campaign and the new city view as a screen.
+**Board only, for review:** G2.
 **Waits:** E1 for the shared camera path and edge layer; G1 for "panels"; G3 for the tower as a building.
 **Stand-ins:** talents, sites 11 and up, which site opens after which. "Quick after ten runs" was judged from frames, not by a player.

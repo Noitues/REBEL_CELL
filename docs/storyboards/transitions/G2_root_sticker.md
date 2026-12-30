@@ -1,0 +1,62 @@
+# G2: A STICKER FOR /root, 0.35 + 0.5 + 0.35 s
+Sheet: `G2_root_sticker.jpg`. The page belongs to "panels" (HQ, leaf OURS). Here: the moment, the way there, the slap, the way back. An upgrade won in a run goes the same way.
+
+## 1. Idea
+Our house on the map IS the wheel. We open it, press something of ours onto it with the flat hand, and a piece of it starts to glow.
+
+## 2. From and to
+- **From:** E2, news 4: chevrons on our HQ. Or: TO THE POSTS or JACK IN was pressed while a choice waits.
+- **To:** the city as it was, without chevrons. Or what was asked for: F2, or the jack-in.
+- **Carries across:** the HQ's round coin, which is the wheel; then the sticker in the hand.
+
+## 3. Today
+In Godot nothing of this exists. "panels" has built the page: wheel, three offers, and a taken card that shrinks into one wedge fixed beforehand. The other cards vanish.
+
+## 4. Shots
+| # | Time | What happens | Camera | Eye | Light and value | Marks | Quiet |
+|---|---|---|---|---|---|---|---|
+| 1 | in E2, 0.20 | Chevrons slap onto our HQ. Hover: it lifts, CHOOSE | still, all through | HQ | none | chevrons | all |
+| 2 | 0.00-0.35 | Press: the coin grows into the wheel at its place on the page (278, 316); the house becomes the hub's number | still | with the coin, to the left | city to 18 %, two steps | none | tabs |
+| 3 | 0.20-0.35 | Three offers are dealt beside it, 0.05 apart | page | wheel, then offers | offers brightest | CHOOSE ONE | the boss's lines |
+| 4 | as long as wanted | Hover lifts an offer | page | offer | none | none | all |
+| 5 | at once | Press or drag: the round sticker comes off its card and hangs at the pointer, 1.35 as large. **Every free wedge calls**: dashed ring, its number large | page | to the wheel | wheel +10 %, offers 60 % | dashed rings | Heat, boss |
+| 6 | 0.00-0.08 | Let go or press over a wedge: pressed flat, 1.35 to 0.95 | page | sticker | none | none | all |
+| 7 | 0.08-0.16 | **Contact.** The wheel gives 6 px that way and turns 3 degrees; stop 0.05 | knock 4 px | sticker | wedge white, 1 frame | none | all |
+| 8 | 0.16-0.40 | The wedge lights from the sticker outwards, dull plum to pink; the wheel swings back. The other two fall, one after the other | page | wedge | wedge brightest | rings go | hub |
+| 9 | 0.40-0.50 | Stands | page | wedge | rest | none | all |
+| 10 | 0.50-0.85 | The wheel shrinks back into the coin on the map; it beats once | page, then city | HQ | city back, two steps | none | all |
+
+**The weight is in 6 to 8** and needs nothing new: size, a knock, the swing. No bits, no sparks: this is glue, not electricity.
+**An upgrade:** 2 to 10 on the leaf FOR THE RAID. The coin flies to the tab H, which is its sign there; the sticker lands in the one open slot, so 5 falls away. The slot lights instead of the wedge.
+**Both wait:** upgrade first, then the page turns to the wheel. One way home.
+
+## 5. Repeats and skips
+Five times a campaign, upgrades more often. A press in 2, 3 or 6 to 10 ends the motion and counts. Esc or a right click with a sticker in the hand puts it back; without one: home, chevrons stay.
+**When it opens by itself** (raid or run asked for): the same page, straight from the press, without 1. It opens once; whoever closes it without choosing goes on, and the chevrons stay.
+Reduce motion: page, choice, sticker on the wedge, city.
+
+## 6. Build list
+**ACTING**
+- MUST 1. Coin to wheel and back: one round picture that changes size. Shared with G1's photo flight.
+- MUST 2. The slap: size, knock, swing, one stop. Reused for talents and upgrades.
+**UI AND MARKS**
+- MUST 3. "panels": all free wedges open instead of one; a sticker that hangs at the pointer; `picked` names the wedge. `ChoiceMark` stays the sign.
+- NICE. The wedge lights from a point.
+**DATA**
+- MUST 4. Offers are drawn once, saved, and the same after closing.
+- MUST 5. "Go on" (posts, jack-in) asks for a waiting choice first, once.
+
+## 7. Open rule questions
+1. May a sticker go on a wedge that is cracked now? *Default: yes, it sleeps until the HQ is repaired; its ring is grey.*
+2. How are stickers moved between raids? *Default: the same hand: lift one, put it down, two change places. No page of its own.*
+3. Closed without choosing before a raid: go on, or stay? *Default: go on (above); no one is locked in.*
+4. Is there a "none of these"? *Default: no for `/root`, yes for an upgrade, as its picking sheet has SKIP.*
+
+## 8. Checks for a stranger
+1. Stopped at 0.2 s of 2: what is this circle? Our house.
+2. With the sticker in the hand: where can it go, and what is the difference between the places? (the number)
+3. Stopped at 0.12 s of the slap: is it light or heavy?
+4. At the end: what is new on the wheel, without reading?
+
+## 9. Test entry
+Now: `answer_stills.tscn -- --shots=g2_waits,g2_done`; the pages on the sheet are drawn over the picture of "panels". Stage 2: `--edge=G2`, `G2_upgrade`, `G2_both`.

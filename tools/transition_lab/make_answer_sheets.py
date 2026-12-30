@@ -75,6 +75,69 @@ def page(src):
         im.save(src / ("page_done.png" if done else "page.png"))
 
 
+def root(src):
+    """The HQ page of group "panels" with a sticker that waits (their sheet, third picture), and what is done with it. Needs their
+    `panels_built_3_hq.jpg` beside the stills or in the storyboards' folder."""
+    own = src / "panels_built_3_hq.jpg"
+    if not own.exists() and not (OUT / own.name).exists():
+        print("G2 left out: no", own.name)
+        SHEETS.pop("G2_root_sticker")
+        return
+    page = Image.open(own if own.exists() else OUT / own.name).convert("RGB").crop((1624, 34, 2424, 484)).resize((1280, 720), Image.LANCZOS)
+    page.save(src / "g2_page.png")
+    cx, cy, r, deep = 278, 316, 210, page.getpixel((800, 545))
+    left, top, gone = (138, 362), (194, 195), (802, 244, 1006, 520)
+
+    def disc(im, at, k):  # GHOST PROTOCOL's sign
+        d = round(94 * k)
+        sign = page.crop((859, 268, 953, 362)).resize((d, d), Image.LANCZOS)
+        mask = Image.new("L", (d, d), 0)
+        ImageDraw.Draw(mask).ellipse((2, 2, d - 3, d - 3), fill=255)
+        im.paste((0, 0, 0), (at[0] - d // 2 + 5, at[1] - d // 2 + 9), mask.point(lambda v: v // 2))
+        im.paste(sign, (at[0] - d // 2, at[1] - d // 2), mask)
+
+    def dashed(im, at):
+        for k in range(12):
+            ImageDraw.Draw(im).arc((at[0] - 46, at[1] - 46, at[0] + 46, at[1] + 46), k * 30, k * 30 + 18, fill=LIME, width=4)
+
+    def lit(im, reach):  # the wedge between 40 and 20, `reach` px round the sticker
+        yy, xx = np.mgrid[0:720, 0:1280]
+        ang = (np.degrees(np.arctan2(yy - cy, xx - cx)) + 90) % 360
+        rad = np.hypot(xx - cx, yy - cy)
+        on = (ang > 218) & (ang < 286) & (rad > 84) & (rad < r - 6) & (np.hypot(xx - left[0], yy - left[1]) < reach)
+        a = np.asarray(im, float)
+        a[on] = a[on] * 0.5 + np.array((255, 60, 150)) * 0.62
+        return Image.fromarray(a.clip(0, 255).astype(np.uint8))
+
+    held = page.copy()
+    ImageDraw.Draw(held).rectangle(gone, fill=deep)
+    for at in (left, top):
+        dashed(held, at)
+    disc(held, (610, 330), 1.35)
+    held.save(src / "g2_held.png")
+
+    hit = page.copy()
+    d = ImageDraw.Draw(hit)
+    d.ellipse((left[0] - 50, left[1] - 50, left[0] + 50, left[1] + 50), fill=(84, 24, 60))
+    hit = lit(hit, 400)
+    rest = [page.crop(b).rotate(a, expand=True, fillcolor=deep, resample=Image.BICUBIC) for b, a in (((600, 252, 794, 514), 9), ((1018, 252, 1214, 514), -11))]
+    ImageDraw.Draw(hit).rectangle((590, 244, 1226, 524), fill=deep)
+    for im, x in zip(rest, (590, 1010)):
+        hit.paste(im.point(lambda v: int(v * 0.6)), (x, 420))
+    disc(hit, left, 1.12)
+    hit.save(src / "g2_hit.png")
+
+    grow = Image.open(src / "g2_waits.png").convert("RGB").point(lambda v: int(v * 0.5))
+    for k, w in ((0.3, 0.30), (0.62, 0.62)):  # the coin on its way
+        big = page.crop((cx - r - 9, cy - r - 9, cx + r + 9, cy + r + 9))
+        n = round((2 * r + 18) * w)
+        mask = Image.new("L", (n, n), 0)
+        ImageDraw.Draw(mask).ellipse((1, 1, n - 2, n - 2), fill=130 if w < 0.5 else 255)
+        at = (round(577 + (cx - 577) * k), round(444 + (cy - 444) * k))
+        grow.paste(big.resize((n, n), Image.LANCZOS), (at[0] - n // 2, at[1] - n // 2), mask)
+    grow.save(src / "g2_grow.png")
+
+
 SHEETS = {
     "E1_back_to_city": ("E1 BACK TO THE CITY, 1.6 s", 3, [
         ("street", None, "1  THE VERB PEELS", "0.00-0.15 s", "End picture of D4 (its sheet calls ROOK HEX). Word and verb go; the photo comes off the wall.", [("eye", 700, 330, 150)]),
@@ -105,6 +168,14 @@ SHEETS = {
         ("page_done", None, "7-8  IT STICKS, LEVEL 2", "0.00-0.35 s", "The choice flies into the slot, the others drop, then the number ticks.", [("eye", 1068, 160, 90), ("arrow", 960, 220, 260, 350, C)]),
         ("g1_done", (720, 340, 1200, 610), "9  HOME AGAIN", "0.35-0.70 s", "Back to the same place on the map, with the new number for a moment.", [("eye", 955, 475, 50)]),
     ]),
+    "G2_root_sticker": ("G2 A STICKER FOR /root: 0.35 there, 0.5 the slap, 0.35 home", 3, [
+        ("g2_waits", (337, 270, 817, 540), "1  IT WAITS AT OUR HQ", "in E2, 0.20 s", "The same chevrons. Hover: the house lifts, one word, CHOOSE.", [("eye", 588, 436, 52)]),
+        ("g2_grow", None, "2  THE HOUSE IS THE WHEEL", "0.00-0.35 s", "The coin on the map grows into /root: one thing, near or far. The city steps back.", [("eye", 392, 365, 150), ("arrow", 690, 520, 600, 462, C), ("arrow", 330, 330, 285, 316, C)]),
+        ("g2_page", None, "3  ONE OF THREE", "as long as wanted", "The page of group panels. The wheel stays, the offers lie beside it.", [("eye", 906, 380, 150)]),
+        ("g2_held", None, "4  IN THE HAND", "at once", "A press or a drag takes it off its card. Every free wedge calls; the numbers say when each cracks.", [("eye", 166, 285, 135), ("arrow", 560, 335, 225, 355, Y)]),
+        ("g2_hit", None, "5  SLAP", "0.00-0.50 s", "Pressed flat, the wheel gives under it, the wedge lights from the sticker outwards. The others fall.", [("eye", 138, 362, 85), ("arrow", 700, 380, 690, 640, C), ("arrow", 1110, 380, 1120, 640, C)]),
+        ("g2_done", None, "6  HOME, OR ON", "0.50-0.85 s", "The wheel is the house again. If the raid or a run was asked for, that comes instead.", [("eye", 577, 444, 60)]),
+    ]),
     "G3_new_tier": ("G3 A NEW TIER 2.8 s, THEIR HQ OPENS 5.6 s", 3, [
         ("t0_before", None, "BEFORE", "", "Two sites of tier 1 are ours. All round us it is only dark.", []),
         ("t1_meant", None, "1  WE STEP BACK", "0.00-0.60 s", "To the REST of the larger ground. (1, 2: the dark as deep as it is meant)", [("box", 130, 100, 1090, 670)]),
@@ -122,6 +193,7 @@ if __name__ == "__main__":
     src = Path(sys.argv[1])
     street(src)
     page(src)
+    root(src)
     front(src, "e1_rest", "a1_after", "flood", [(935, 528)], 95, (255, 235, 150))
     front(src, "t1_wide", "t2_awake", "t_front", [(640, 420), (520, 380), (760, 440)], 330, (70, 90, 130), 0.3)
     front(src, "t1_wide", "t2_awake", "t1_meant", [(0, 0)], -99, (0, 0, 0), 0.3)
