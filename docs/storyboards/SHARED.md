@@ -1,4 +1,4 @@
-# The two shared pieces: interface, draft 1
+# The two shared pieces: interface, draft 2
 Owner: group "doors". Names and calls below are what the other groups write their boards against. **Nothing here is built yet**; it is built first in stage 2, after the orchestrator's yes. Wishes go through the orchestrator.
 
 | Piece | Files (planned) | Job |
@@ -25,6 +25,7 @@ CityPose.of(cam: CityIsoCamera) -> CityPose          # what it shows now
 pose.put(cam: CityIsoCamera) -> void                 # writes the five fields, nothing else
 pose.leaned(share_wide, d_yaw, d_pitch) -> CityPose  # the same place, a little closer or lower
 ```
+The title's stand-in: our HQ, yaw 135, pitch 9, 2600 m wide, **lens 50** (a skyline needs a horizon).
 Poses with names live in `transitions/poses.md`. Never copy its numbers into a script: they go into look data.
 
 ### Path
@@ -71,7 +72,7 @@ Fx.edge.end()                                              # as if a press came
 | `EdgePlan` | Values | Meaning |
 |---|---|---|
 | `id` | `&"A4"` | its entries in `ui_motion.tres`: `edge_A4_out`, `edge_A4_in` |
-| `cover` | `HAZE`, `PAPER`, `COLLAPSE`, `NONE` | see below |
+| `cover` | `HAZE`, `STILL`, `PAPER`, `COLLAPSE`, `NONE` | see below |
 | `from_side` | screen point or side | where the cover comes from |
 | `carry` | `Array[EdgeCarry]` | what crosses; usually one, never more than two |
 | `keep_press` | `false` | `true` = after the switch a press only ends the edge, see below |
@@ -79,6 +80,7 @@ Fx.edge.end()                                              # as if a press came
 | Cover | Look | For |
 |---|---|---|
 | `HAZE` | the city's own night haze, dark violet, three hard steps, rises from the streets; the brightest windows go last | city to city |
+| `STILL` | a picture of the leaving screen without its panels, under the first step of haze; the same city stands behind the arriving page | a page laid over the city (A2) |
 | `PAPER` | the arriving sheet itself comes up and covers the screen | to a sheet of theirs |
 | `COLLAPSE` | the jack's collapse. Not mine: `Fx.jack_in_link` / `jack_out_link` keep it. A plan with it only adds the carries | into a run and back |
 | `NONE` | no scene change (rooms inside `netrun_scene`): only the carries fly | room to room |
@@ -125,6 +127,7 @@ Reduce motion or effects: the short fade that exists (`jack_fade_reduced`), no c
 The layer never saves, loads or changes state. What must be saved is saved **before** `Fx.cross` is called; the arriving scene reads finished state. Closing the window at any moment of an edge loses nothing.
 
 ## 3. What I need from others
+0. **city, raid:** a yes to one holder that keeps the city's finished meshes for the session (`transitions/group_doors.md`, 3).
 1. **raid:** `RaidBoardStage` keeps `_aim` and `_sink` to itself. For F1, F2, F6: one public call that takes a camera and draws it (about four lines, by whoever owns that file). Until then `arrive(share)` is enough.
 2. **raid / city:** `RaidBoardStage.show_raid` only builds the houses the straight-down view sees. From the slant the far side is empty. One mesh for both views must cover both.
 3. **city:** the poses, and which block is "our HQ" on the screen (for `place`).
