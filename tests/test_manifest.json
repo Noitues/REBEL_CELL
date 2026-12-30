@@ -1884,6 +1884,14 @@
 		"res://tests/unit/test_room_passages.gd": {
 			"seconds": 25.0,
 			"tier": "fast"
+		},
+		"res://tests/unit/test_notebook.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_panels_raid.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
 		}
 	}
 }

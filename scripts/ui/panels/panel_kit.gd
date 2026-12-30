@@ -47,8 +47,8 @@ static func tone(sign_: Dictionary) -> Color:
 			return LOOK.border
 		"job":
 			return Palette.class_accent(StringName(sign_["id"]))
-		"root":
-			return RootSign.tone(String(sign_["id"]))
+		"root", "talent":
+			return NotebookKit.tone(sign_)
 	return Palette.NET_CYAN
 
 
@@ -83,9 +83,10 @@ static func sign(on: CanvasItem, sign_: Dictionary, at: Vector2, r: float, alive
 		"asset":
 			_disc(on, at, r, Palette.NET_BG_OUTER)
 			AssetIcon.draw_icon(on, at, r * 0.62, StringName(id), false)
-		"root":
-			_disc(on, at, r, color)
-			RootSign.draw(on, id, at, r * 0.56, Palette.VINYL_INK)
+		"root", "talent":
+			NotebookKit.scrap(on, {"sign": sign_, "name": sign_.get("name", id)}, at, r, alive)
+		"implant":
+			NotebookKit.chip(on, {"sign": sign_, "name": sign_.get("name", id)}, at, r)
 		"upgrade":
 			_disc(on, at, r, color)
 			if RaidBoardGlyphs.SIGNS.has(id):

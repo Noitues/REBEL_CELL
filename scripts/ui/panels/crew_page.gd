@@ -1,39 +1,46 @@
 class_name CrewPage
 extends PanelSheet
-## CREW: who we are. One person large with the photo, the hand or the deck, the wheel or the talents, and the others below; a press or an
-## arrow key takes the next one. In a raid all of them stand side by side at their posts. The second leaf is those who did not come back.
+## CREW: who we are. The left page is one person: photo, class, health, the wheel of the talents. The right page is what they have in hand,
+## their implants, and the others; a press or an arrow key takes the next one. In a raid all of them stand side by side at their posts. The
+## second leaf is those who did not come back.
 
 const US := 0
 const LOST := 1
-const PHOTO_AT := Vector2(64, 92)
-const PHOTO := Vector2(190, 236)
-const CARDS_AT := Vector2(300, 86)
-const CARDS_W := 612.0
-const DECK_H := 412.0
-const HAND_H := 146.0
-const COME_H := 192.0
-const RIGHT := 940.0
-const RIGHT_W := 300.0
-const OTHERS_AT := Vector2(300, 566)
-const OTHERS_W := 920.0
-const OTHER := Vector2(88, 112)
-const POST_STEP := 296.0
-const POST_PHOTO := Vector2(196, 242)
-const LOST_AT := Vector2(72, 96)
-const LOST_STEP := Vector2(236, 292)
-const WHEEL_SCALE := 1.7
-const SLOT_H := 42.0
-## From one talent or implant to the next, and the same when there are many.
-const THING_STEP := 62.0
-const THING_TIGHT := 52.0
+const PHOTO_AT := Vector2(110, 98)
+const PHOTO := Vector2(196, 232)
+const BESIDE := 336.0
+const BESIDE_W := 252.0
+const TALENTS_AT := Vector2(346, 516)
+const TALENTS_R := 164.0
+const WHEEL_SCALE := 2.1
+const CARDS_AT := Vector2(694, 134)
+const CARDS_W := 494.0
+const DECK_H := 246.0
+const HAND_H := 122.0
+const COME_AT := 288.0
+const COME_H := 92.0
+const IMPLANTS_AT := Vector2(694, 418)
+const IMPLANT_STEP := 252.0
+const IMPLANT_NOTE := Vector2(200, 98)
+const CHIP_R := 27.0
+const CHIP_STEP := 62.0
+const OTHERS_AT := Vector2(694, 568)
+const OTHERS_W := 504.0
+const OTHER := Vector2(68, 92)
+const POSTS_AT: Array[float] = [226.0, 480.0, 806.0, 1060.0]
+const POST_PHOTO := Vector2(188, 226)
+const LOST_STEP := Vector2(180, 292)
+const LOST_PHOTO := Vector2(136, 168)
 
 ## The one shown large.
 var chosen: StringName = &""
-var _step := THING_STEP
+var _talent_wheel: TalentWheel = null
+## Person id -> {"node", "rect", "scale"}: where their photo lies.
+var _spots: Dictionary = {}
 
 
 func _names() -> Array[String]:
-	return [TextDb.mark("US"), TextDb.mark("LOST")]
+	return ["US", "LOST"]
 
 
 func take_key(event: InputEvent) -> bool:
@@ -46,9 +53,34 @@ func take_key(event: InputEvent) -> bool:
 
 ## Shows `id` large.
 func choose(id: StringName) -> void:
-	if id != chosen:
-		chosen = id
-		build()
+	if id == chosen:
+		return
+	_end_flight()
+	var from := {}
+	for who: StringName in _spots:
+		from[who] = _spots[who]["rect"]
+	var last := chosen
+	chosen = id
+	build()
+	if not Motion.animating() or not Motion.switched_on(PanelLayer.SWITCH):
+		return
+	var two := [id, last].filter(func(who: StringName) -> bool: return from.has(who) and _spots.has(who))
+	_swap(0.0, two, from)
+	_fly(_swap.bind(two, from), NotebookKit.look.swap_share)
+
+
+## The photos of `two` people are `t` of their way from where they lay to where they lie.
+func _swap(t: float, two: Array, from: Dictionary) -> void:
+	var far := 1.0 - t
+	for who: StringName in two:
+		var spot: Dictionary = _spots[who]
+		var c: Control = spot["node"]
+		var lies: Rect2 = spot["rect"]
+		var was: Rect2 = from[who]
+		c.scale = Vector2.ONE * float(spot["scale"]) * lerpf(1.0, was.size.x / lies.size.x, far)
+		var half: Vector2 = lies.size * 0.5 / float(spot["scale"])
+		c.position = lies.get_center().lerp(was.get_center(), far) - c.pivot_offset - (half - c.pivot_offset) * c.scale
+		c.z_index = 1 if t < 1.0 else 0
 
 
 func _at() -> int:
@@ -65,111 +97,105 @@ func fill(p_mode: StringName, p_facts: PanelFacts) -> void:
 
 
 func _build() -> void:
+	_spots = {}
 	if leaf == LOST:
 		_the_lost()
 	elif facts.people.is_empty():
-		pencil(tr("Nobody is here yet"), PHOTO_AT)
+		title("Nobody is here yet", PHOTO_AT + Vector2(0, 30), first)
 	elif mode == &"raid":
 		_at_their_posts()
 	else:
 		var q := facts.people[_at()]
 		chosen = q["id"]
-		_large(q)
-		_right(q)
+		_person(q)
+		if facts.choice.get("at", &"") == q["id"] and offers(&"talent", _open_at()):
+			return
+		_have(q)
+		_implants(q["implants"])
 		_others()
 
 
 # --- one of them -------------------------------------------------------------------------------
 
-func _large(q: Dictionary) -> void:
-	var many: int = q["talents"].size() + q["implants"].size() + int(q.get("open", false))
-	_step = THING_STEP if many <= 4 else THING_TIGHT
-	_photo(q, PHOTO_AT, PHOTO, -2.5, first)
+func _person(q: Dictionary) -> void:
+	_photo(q, PHOTO_AT, PHOTO, 2.5, first)
+	_tape(PHOTO_AT + Vector2(PHOTO.x * 0.5, 2), -4.0, first)
+	title(String(q["job"]).to_upper(), Vector2(BESIDE, 128), first, 38 if String(q["job"]).length() < 9 else 28)
+	var look := NotebookKit.look
 	_paint_first.append(func() -> void:
-		var w := PanelKit.say(first, tr(String(q["job"])).to_upper(), Vector2(66, 374), 36, Palette.TEXT_HI)
-		PanelKit.say(first, tr(String(q["level"])), Vector2(76 + w, 373), 20, Palette.STICKER_FILL_YELLOW[0])
-		_heart(Vector2(78, 398), 11, Palette.CELL_ACID)
-		PanelKit.say(first, "%d / %d" % [q["hp"], q["hp_most"]], Vector2(98, 406), 22, Palette.TEXT_HI)
+		NotebookKit.pen(first, String(q["level"]), Vector2(BESIDE + 2, 172), 22)
+		NotebookKit.pen(first, "health %d / %d" % [q["hp"], q["hp_most"]], Vector2(BESIDE + 2, 206), 22, look.pen_red)
 		if q["out"] != "":
-			PanelKit.say(first, tr(String(q["out"])), Vector2(66, 432), 16, Palette.NET_CYAN)
+			NotebookKit.pen(first, String(q["out"]), Vector2(BESIDE + 2, 238), 18)
 		elif q["post"].is_empty():
-			PanelKit.say(first, tr("FREE, AT HQ"), Vector2(66, 432), 16, PanelKit.LOOK.border)
+			NotebookKit.pen(first, "FREE, AT HQ", Vector2(BESIDE + 2, 238), 18)
 		else:
-			PanelKit.sign(first, q["post"]["sign"], Vector2(78, 427), 12)
-			PanelKit.fit(first, tr(String(q["post"]["name"])), Vector2(98, 433), 180, 16, PanelKit.LOOK.border))
-	pencil(tr("So far"), Vector2(70, 446))
-	_paint.append(func() -> void: _record(q, Vector2(92, 502), 26.0))
-	if facts.choice.get("at", &"") == q["id"] and offers(&"talent", CARDS_AT + Vector2(0, 90), Vector2(RIGHT + 150, _slot_y(q) + 20)):
-		return
+			PanelKit.sign(first, q["post"]["sign"], Vector2(BESIDE + 14, 232), 13)
+			NotebookKit.pen_fit(first, String(q["post"]["name"]), Vector2(BESIDE + 34, 238), BESIDE_W - 34.0, 18)
+		var words := PackedStringArray()
+		for r: Array in q["record"]:
+			words.append("%d %s" % [r[0], String(r[1])])
+		NotebookKit.read(first, ", ".join(words), Vector2(BESIDE + 2, 264), BESIDE_W, 1)
+		var brings := String(q["says"])
+		if brings != "":
+			NotebookKit.read(first, "At a place, in a raid: %s" % brings, Vector2(BESIDE + 2, 288), BESIDE_W, 3))
+	if not (q["wheel"] as Dictionary).is_empty():
+		_wheel(q["wheel"], TALENTS_AT)
+	elif not (q["talents"] as Array).is_empty() or q.get("open", false):
+		_talents(q)
+
+
+
+func _talents(q: Dictionary) -> void:
+	_talent_wheel = TalentWheel.new(q["talents"], q.get("open", false), TALENTS_R)
+	_talent_wheel.position = TALENTS_AT - _talent_wheel.size * 0.5
+	first.add_child(_talent_wheel)
+	for t: Array in _talent_wheel.filled():
+		var side := Vector2.ONE * TALENTS_R * (0.4 if t[1] < 2 else 0.3)
+		target(Rect2(_talent_wheel.position + _talent_wheel.middle(t[1], t[2]) - side * 0.5, side), t[0], first)
+
+
+## Where a taken talent goes.
+func _open_at() -> Vector2:
+	var all := _talent_wheel.opens() if _talent_wheel != null else []
+	return _talent_wheel.position + _talent_wheel.middle(all[0][0], all[0][1]) if not all.is_empty() else TALENTS_AT
+
+
+## The hand and what is still to come, or the deck.
+func _have(q: Dictionary) -> void:
 	if mode == &"fight" and not (q["hand"] as Array).is_empty():
-		pencil(tr("In hand"), CARDS_AT, first)
-		cards(q["hand"], CARDS_AT + Vector2(0, 36), Vector2(CARDS_W, HAND_H), false, first)
-		pencil(tr("To come, shuffled"), CARDS_AT + Vector2(0, 206))
-		cards(q["to_come"], CARDS_AT + Vector2(0, 246), Vector2(CARDS_W, COME_H), true)
+		title("In hand", TITLE_AT)
+		cards(q["hand"], CARDS_AT, Vector2(CARDS_W, HAND_H), false)
+		_paint.append(func() -> void: NotebookKit.pen(rest, "To come, shuffled", Vector2(CARDS_AT.x, COME_AT - 10), 18))
+		cards(q["to_come"], Vector2(CARDS_AT.x, COME_AT), Vector2(CARDS_W, COME_H), true)
 	else:
-		pencil(tr("Deck"), CARDS_AT, first)
-		cards(q["deck"], CARDS_AT + Vector2(0, 36), Vector2(CARDS_W, DECK_H), true, first)
+		title("Deck", TITLE_AT)
+		cards(q["deck"], CARDS_AT, Vector2(CARDS_W, DECK_H), true)
 
 
-func _record(q: Dictionary, at: Vector2, step: float) -> void:
-	for i in (q["record"] as Array).size():
-		var r: Array = q["record"][i]
-		PanelKit.say(rest, str(r[0]), at + Vector2(0, i * step), 20, Palette.TEXT_HI, 1.0)
-		PanelKit.say(rest, tr(String(r[1])), at + Vector2(10, i * step), 16, Palette.TEXT_HI, 0.0, Palette.body_medium())
-
-
-func _right(q: Dictionary) -> void:
-	var y := 74.0
-	if not (q["wheel"] as Dictionary).is_empty() and mode != &"fight":
-		_wheel(q["wheel"], Vector2(RIGHT + 50, y + 8))
-		y += 220.0
-	if not (q["talents"] as Array).is_empty() or q.get("open", false):
-		pencil(tr("Talents"), Vector2(RIGHT - 4, y))
-		y = _things(q["talents"], y + 52.0)
-		if q.get("open", false):
-			var slot := Rect2(RIGHT, y - 18.0, RIGHT_W, SLOT_H)
-			_paint.append(func() -> void: ChoiceMark.slot(rest, slot))
-			y += 58.0
-		y += 12.0
-	if not (q["implants"] as Array).is_empty():
-		pencil(tr("Implants"), Vector2(RIGHT - 4, y))
-		y = _things(q["implants"], y + 52.0) + 12.0
-	var helps: Dictionary = q.get("helps", {})
-	if q["out"] == "" and not helps.is_empty():
-		pencil(tr("In the fights of others, once"), Vector2(RIGHT - 4, y))
-		y = _things([helps], y + 52.0) + 12.0
-	elif q["says"] != "":
-		pencil(tr("At a place, in a raid"), Vector2(RIGHT - 4, y))
-		var words := tr(String(q["says"]))
+## Two implants have a note each; more of them are chips with their names on asking.
+func _implants(all: Array) -> void:
+	if all.is_empty():
+		return
+	title("Implants", IMPLANTS_AT, null, 24)
+	if all.size() > 2:
+		for i in all.size():
+			var c := IMPLANTS_AT + Vector2(CHIP_R + i * minf(CHIP_STEP, CARDS_W / all.size()), 58)
+			_paint.append(func() -> void: NotebookKit.chip(rest, all[i], c, CHIP_R))
+			target(Rect2(c - Vector2.ONE * CHIP_R, Vector2.ONE * CHIP_R * 2.0), all[i])
+		return
+	for i in all.size():
+		var at := IMPLANTS_AT + Vector2(i * IMPLANT_STEP, 20)
+		var paper := Rect2(at + Vector2(42, 0), IMPLANT_NOTE)
 		_paint.append(func() -> void:
-			PanelKit.sign(rest, q["sign"], Vector2(RIGHT + 16, y + 56), 16)
-			PanelKit.block(rest, words, Vector2(RIGHT + 44, y + 52), RIGHT_W - 44.0, 15, Palette.TEXT_HI))
+			NotebookKit.note(rest, paper, i, [-1.2, 1.4][i], String(all[i]["name"]), PanelKit.first_line(String(all[i]["says"])), Vector2(20, 22))
+			NotebookKit.tape(rest, Vector2(paper.position.x + 166, paper.position.y), -8.0)
+			NotebookKit.chip(rest, all[i], at + Vector2(CHIP_R, 34), CHIP_R))
+		target(Rect2(at, Vector2(paper.end.x - at.x, paper.size.y)), all[i])
 
 
-## Things as names with one line each; all of their words come up under the pointer. Returns where the next group may begin.
-func _things(all: Array, from: float) -> float:
-	var y := from
-	for q: Dictionary in all:
-		var has_sign: bool = not (q["sign"] as Dictionary).is_empty()
-		var x := RIGHT + (44.0 if has_sign else 0.0)
-		var words := tr(PanelKit.first_line(String(q["says"])))
-		var at := y
-		_paint.append(func() -> void:
-			if has_sign:
-				PanelKit.sign(rest, q["sign"], Vector2(RIGHT + 17, at + 4), 16)
-			PanelKit.fit(rest, tr(String(q["name"])).to_upper(), Vector2(x, at), RIGHT_W - (x - RIGHT), 18, Palette.TEXT_MID)
-			PanelKit.block(rest, words, Vector2(x, at + 19), RIGHT_W - (x - RIGHT), 14, Palette.TEXT_LO, 2))
-		target(Rect2(RIGHT - 6, at - 20, RIGHT_W + 12, 58), q)
-		y += _step
-	return y
-
-
-## Where the open slot under the talents begins.
-func _slot_y(q: Dictionary) -> float:
-	return 74.0 + 52.0 + _step * (q["talents"] as Array).size() - 18.0
-
-
-func _wheel(w: Dictionary, at: Vector2) -> void:
+## Today's wheel of slices.
+func _wheel(w: Dictionary, mid: Vector2) -> void:
 	var slices: Array[StringName] = []
 	slices.assign(w["slices"])
 	var chips: Array[StringName] = []
@@ -177,8 +203,9 @@ func _wheel(w: Dictionary, at: Vector2) -> void:
 	var lookup := RunManager.lookup()
 	var mini_wheel := SpinnerMini.new(slices, chips, lookup)
 	mini_wheel.scale = Vector2.ONE * WHEEL_SCALE
+	first.add_child(mini_wheel)
+	var at := mid - mini_wheel.get_combined_minimum_size().max(mini_wheel.size) * WHEEL_SCALE * 0.5
 	mini_wheel.position = at
-	rest.add_child(mini_wheel)
 	for k in slices.size():
 		var s := lookup.get_content(slices[k]) as SliceData
 		if s == null:
@@ -188,102 +215,119 @@ func _wheel(w: Dictionary, at: Vector2) -> void:
 		if chip != null:
 			words += "\n%s: %s" % [TextDb.t(chip, "display_name"), TextDb.t(chip, "description")]
 		var pad := mini_wheel.pad(k)
-		var side := pad.size * WHEEL_SCALE
-		target(Rect2(at + pad.position * WHEEL_SCALE, side), {"sign": {}, "name": TextDb.t(s, "display_name"), "says": words})
+		target(Rect2(at + pad.position * WHEEL_SCALE, pad.size * WHEEL_SCALE), {"sign": {}, "name": TextDb.t(s, "display_name"), "says": words}, first)
 
 
 func _others() -> void:
 	var others := facts.people.filter(func(q: Dictionary) -> bool: return q["id"] != chosen)
 	if others.is_empty():
 		return
-	pencil(tr("The others"), Vector2(70, OTHERS_AT.y + 4))
-	var step := minf(306.0, OTHERS_W / others.size())
+	title("The others", OTHERS_AT, null, 24)
+	var step := minf(168.0, OTHERS_W / others.size())
 	for i in others.size():
 		var q: Dictionary = others[i]
-		var x := OTHERS_AT.x + i * step
-		_photo(q, Vector2(x, OTHERS_AT.y - 6), OTHER, 1.5, rest).modulate.a = PanelLayer.LOOK.aside
-		_paint.append(func() -> void: _beside(q, Vector2(x + OTHER.x + 40, OTHERS_AT.y), step - OTHER.x - 48.0))
-		target(Rect2(x, OTHERS_AT.y - 6, step - 8.0, OTHER.y + 8), {}, null, Callable(), choose.bind(q["id"]))
+		var at := Vector2(OTHERS_AT.x + i * step, OTHERS_AT.y + 22)
+		_photo(q, at, OTHER, [-2.5, 2.0, -1.5][i % 3], rest)
+		_tape(at + Vector2(OTHER.x * 0.5, 1), [-6.0, 5.0][i % 2], rest, 0.7)
+		_paint.append(_beside.bind(q, at + Vector2(OTHER.x + 8, 0), step - OTHER.x - 14.0))
+		target(Rect2(at, Vector2(step - 6.0, OTHER.y)), {}, null, Callable(), choose.bind(q["id"]))
 
 
+## What stands beside a small photo: who, and what they can do for the fight or where they are.
 func _beside(q: Dictionary, at: Vector2, room: float) -> void:
-	if room < 60.0:
-		return
-	PanelKit.sign(rest, q["sign"], at + Vector2(4, 20), 15)
 	if q.get("open", false):
-		ChoiceMark.draw(rest, at + Vector2(-40, 0))
-	PanelKit.fit(rest, tr(String(q["job"])).to_upper(), at + Vector2(26, 27), room - 26.0, 17, Palette.TEXT_MID)
-	PanelKit.say(rest, tr(String(q["level"])), at + Vector2(-10, 54), 15, Palette.TEXT_MID)
-	if q["out"] != "":
-		PanelKit.say(rest, tr(String(q["out"])), at + Vector2(-10, 80), 16, Palette.NET_CYAN)
-	elif q["post"].is_empty():
-		PanelKit.say(rest, tr("FREE, AT HQ"), at + Vector2(-10, 80), 16, PanelKit.LOOK.border)
-	else:
-		PanelKit.sign(rest, q["post"]["sign"], at + Vector2(2, 74), 13)
-		PanelKit.fit(rest, tr(String(q["post"]["name"])), at + Vector2(22, 80), room - 22.0, 15, PanelKit.LOOK.border)
-		if q["post"]["says"] != "" and (q.get("helps", {}) as Dictionary).is_empty():
-			PanelKit.say(rest, tr(String(q["post"]["says"])), at + Vector2(-10, 100), 13, Palette.TEXT_MID, 0.0, Palette.body_medium())
+		ChoiceMark.draw(rest, at + Vector2(-8, 6))
+	if room < 40.0:
+		return
+	NotebookKit.pen_fit(rest, String(q["job"]).to_upper(), at + Vector2(4, 22), room, 17)
+	NotebookKit.read(rest, String(q["level"]).to_lower(), at + Vector2(4, 40), room, 1)
 	var helps: Dictionary = q.get("helps", {})
-	if q["out"] == "" and not helps.is_empty():
+	if q["out"] != "":
+		NotebookKit.pen_fit(rest, String(q["out"]), at + Vector2(4, 62), room, 15)
+	elif not helps.is_empty():
 		var used: bool = helps.get("used", false)
-		PanelKit.fit(rest, tr("HAS HELPED") if used else tr("CAN HELP: %s") % tr(String(helps["name"])), at + Vector2(-10, 104), room + 10.0, 16, Palette.TEXT_LO if used else Palette.STICKER_FILL_YELLOW[0])
+		NotebookKit.read(rest, "has helped" if used else "helps once:", at + Vector2(4, 60), room, 1)
+		if not used:
+			NotebookKit.pen_fit(rest, String(helps["name"]), at + Vector2(4, 80), room, 17, NotebookKit.look.pen_red)
+	elif q["post"].is_empty():
+		NotebookKit.pen_fit(rest, "FREE, AT HQ", at + Vector2(4, 62), room, 15)
+	else:
+		PanelKit.sign(rest, q["post"]["sign"], at + Vector2(16, 62), 12)
 
 
 # --- in a raid ---------------------------------------------------------------------------------
 
 func _at_their_posts() -> void:
-	var step := minf(POST_STEP, 1184.0 / facts.people.size())
-	for i in facts.people.size():
+	title("At their posts", Vector2(104, 114), first)
+	var n := facts.people.size()
+	for i in n:
 		var q := facts.people[i]
-		var x := 72.0 + i * step
-		_photo(q, Vector2(x, 158), POST_PHOTO, [-2.0, 1.4, -1.2, 1.8][i % 4], first)
-		_paint_first.append(_post_over.bind(q, x))
-		_paint.append(_brings_under.bind(q, x, step - 30.0))
-		for k in (q["brings"] as Array).size():
-			target(Rect2(x, 474 + k * 40, 200, 34), q["brings"][k])
+		var x: float = POSTS_AT[i] if n <= POSTS_AT.size() else lerpf(160.0, 1110.0, i / (n - 1.0))
+		var wide := 208.0 if n <= POSTS_AT.size() else 940.0 / n
+		var left := x < NotebookKit.look.spine()
+		var on := first if left else rest
+		var of := POST_PHOTO * minf(1.0, wide / 200.0)
+		_photo(q, Vector2(x - of.x * 0.5, 186), of, [2.0, -1.5, 1.4, -2.0][i % 4], on)
+		_tape(Vector2(x, 188), [-5.0, 4.0][i % 2], on)
+		(_paint_first if left else _paint).append(_post.bind(q, i, on, x, wide, of))
+		target(Rect2(x - wide * 0.5, 476, wide, 170), {"sign": q["sign"], "name": q["name"], "says": _brings(q)}, on)
 
 
-func _post_over(q: Dictionary, x: float) -> void:
+func _brings(q: Dictionary) -> String:
+	var all := (q["brings"] as Array).map(func(b: Dictionary) -> String: return String(b["name"]))
+	var words := ", ".join(PackedStringArray(all))
+	return "%s%s" % [words + ". " if words != "" else "", String(q["says"])]
+
+
+func _post(q: Dictionary, i: int, on: Control, x: float, wide: float, of: Vector2) -> void:
 	var post: Dictionary = q["post"]
+	var look := NotebookKit.look
+	var hit: bool = post.get("hit", false)
 	if post.is_empty():
-		PanelKit.say(first, tr("FREE, AT HQ"), Vector2(x, 125), 20, PanelKit.LOOK.border)
-		return
-	PanelKit.sign(first, post["sign"], Vector2(x + 18, 118), 18)
-	PanelKit.fit(first, tr(String(post["name"])), Vector2(x + 44, 125), 210, 20, PanelKit.LOOK.border)
-	if post.get("hit", false):
-		PanelKit.say(first, tr("RAID HERE"), Vector2(x, 90), 20, Palette.HARM)
-		first.draw_arc(Vector2(x + 18, 118), 24, 0, TAU, 32, Palette.HARM, 3.0, true)
-
-
-func _brings_under(q: Dictionary, x: float, wide: float) -> void:
-	PanelKit.sign(rest, q["sign"], Vector2(x + 18, 434), 17)
-	var w := PanelKit.say(rest, tr(String(q["job"])).to_upper(), Vector2(x + 44, 443), 24, Palette.TEXT_HI)
-	PanelKit.say(rest, tr(String(q["level"])), Vector2(x + 54 + w, 442), 18, Palette.STICKER_FILL_YELLOW[0])
-	var brings: Array = q["brings"]
-	for k in brings.size():
-		PanelKit.sign(rest, brings[k]["sign"], Vector2(x + 18, 488 + k * 40), 15)
-		PanelKit.say(rest, tr(String(brings[k]["name"])), Vector2(x + 46, 495 + k * 40), 18, PanelKit.tone(brings[k]["sign"]))
-	PanelKit.block(rest, tr(String(q["says"])), Vector2(x, 488 + brings.size() * 40 + 8), wide, 16, Palette.TEXT_HI)
+		NotebookKit.pen_fit(on, "FREE, AT HQ", Vector2(x - wide * 0.46, 166), wide * 0.9, 20)
+	else:
+		PanelKit.sign(on, post["sign"], Vector2(x - wide * 0.41, 159), 14)
+		NotebookKit.pen_fit(on, String(post["name"]), Vector2(x - wide * 0.32, 166), wide * 0.78, 20, look.pen_red if hit else look.pen)
+	if hit:
+		NotebookKit.pen(on, "RAID HERE", Vector2(x + wide * 0.46, 132), 18, look.pen_red, 1.0)
+		on.draw_set_transform(Vector2(x, 160), 0.0, Vector2(1.0, 0.2))
+		on.draw_arc(Vector2.ZERO, wide * 0.51, 0.2, TAU + 0.05, 48, look.pen_red, 4.0, true)
+		on.draw_set_transform(Vector2.ZERO)
+	NotebookKit.pen_fit(on, "%s, %s" % [String(q["job"]).to_upper(), String(q["level"]).to_lower()], Vector2(x - wide * 0.46, 186 + of.y + 40), wide * 0.92, 20)
+	NotebookKit.note(on, Rect2(x - wide * 0.5, 478, wide, 160), i, [-1.2, 1.0, -0.8, 1.4][i % 4], "Brings", _brings(q))
 
 
 # --- those who did not come back ---------------------------------------------------------------
 
 func _the_lost() -> void:
+	title("Lost", Vector2(104, 114), first)
 	if facts.lost.is_empty():
-		pencil(tr("Nobody. Keep it that way."), LOST_AT)
-	for i in facts.lost.size():
+		_paint_first.append(func() -> void: NotebookKit.pen(first, "Nobody. Keep it that way.", Vector2(106, 170), 22))
+	for i in mini(12, facts.lost.size()):
 		var q := facts.lost[i]
+		var left := i % 6 < 3
+		var on := first if left else rest
 		@warning_ignore("integer_division")
-		var at := LOST_AT + Vector2(i % 5, i / 5) * LOST_STEP
-		_photo(q, at, Vector2(140, 176), [-2.0, 1.4, -1.2, 1.8][i % 4], first).kia = true
-		_paint.append(func() -> void:
-			PanelKit.fit(rest, "%s, %s" % [tr(String(q["job"])).to_upper(), tr(String(q["level"]))], at + Vector2(2, 208), 210, 18, Palette.TEXT_HI)
+		var at := Vector2((104.0 if left else 690.0) + i % 3 * LOST_STEP.x, 134.0 + i / 6 * LOST_STEP.y)
+		_photo(q, at, LOST_PHOTO, [-2.0, 1.4, -1.2, 1.8][i % 4], on).kia = true
+		(_paint_first if left else _paint).append(func() -> void:
+			NotebookKit.pen_fit(on, "%s, %s" % [String(q["job"]).to_upper(), String(q["level"]).to_lower()], at + Vector2(2, 194), LOST_STEP.x - 12.0, 17)
 			var words := PackedStringArray()
 			for r: Array in q["record"]:
-				words.append("%s %d" % [tr(String(r[1])), r[0]])
-			PanelKit.block(rest, ", ".join(words), at + Vector2(2, 230), 220, 15, Palette.TEXT_MID))
+				words.append("%d %s" % [r[0], String(r[1])])
+			NotebookKit.read(on, ", ".join(words), at + Vector2(2, 216), LOST_STEP.x - 14.0, 2))
 	if facts.last_run != "":
-		_paint.append(func() -> void: PanelKit.say(rest, facts.last_run, Vector2(72, 690), 18, Palette.TEXT_HI, 0.0, Palette.body_medium()))
+		_paint.append(func() -> void: NotebookKit.pen_fit(rest, facts.last_run, Vector2(694, 688), 490.0, 18))
+
+
+## A strip of tape over a photo.
+func _tape(at: Vector2, tilt: float, box: Control, s: float = 1.0) -> void:
+	var t := Control.new()
+	t.mouse_filter = MOUSE_FILTER_IGNORE
+	t.position = at
+	t.scale = Vector2.ONE * s
+	t.draw.connect(func() -> void: NotebookKit.tape(t, Vector2.ZERO, tilt))
+	box.add_child(t)
 
 
 # --- pieces ------------------------------------------------------------------------------------
@@ -293,16 +337,21 @@ func _photo(q: Dictionary, at: Vector2, of: Vector2, tilt: float, box: Control) 
 	f.set_operative(q["face"], q["id"])
 	f.caption = String(q["name"])
 	f.position = at
-	f.size = of
-	f.custom_minimum_size = of
+	var least := f.custom_minimum_size
+	var s := minf(1.0, of.x / least.x)
+	f.custom_minimum_size = of / s
+	f.size = of / s
+	if s < 1.0:  # it is never smaller than its own least size: so it is scaled, about a corner of its own
+		f.position = Vector2.ZERO
+		var small := Control.new()
+		small.mouse_filter = MOUSE_FILTER_IGNORE
+		small.position = at
+		small.scale = Vector2.ONE * s
+		small.add_child(f)
+		box.add_child(small)
+		_spots[q["id"]] = {"node": small, "rect": Rect2(at, of), "scale": s}
+		return f
 	f.mouse_filter = MOUSE_FILTER_IGNORE
 	box.add_child(f)
+	_spots[q["id"]] = {"node": f, "rect": Rect2(at, of), "scale": 1.0}
 	return f
-
-
-func _heart(at: Vector2, r: float, c: Color) -> void:
-	var ring := PackedVector2Array()
-	for i in 24:
-		var t := TAU * i / 24.0
-		ring.append(at + Vector2(16.0 * pow(sin(t), 3.0), -(13.0 * cos(t) - 5.0 * cos(2.0 * t) - 2.0 * cos(3.0 * t) - cos(4.0 * t))) * r / 16.0)
-	first.draw_colored_polygon(ring, c)

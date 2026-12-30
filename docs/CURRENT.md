@@ -38,7 +38,7 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | The one place behind every screen | `World` (`scripts/ui/world/`): the browser's city, one camera from the title to the street. No screen builds a city of its own | 30 Dec | `storyboards/WORLD.md` | in the labs; the game's screens move over one at a time |
 | Their HQ as a building | `GenomeCore`, one double helix for title, city, street and end; five lengths = the boss's five powers | 30 Dec | `scripts/ui/city_view/genome_core.gd` | confirmed |
 | Where the fight stands | The ring is the lock on the room's back door: seen from the street, entered by the window, splits open when won | 30 Dec | boards `fight_rest`, `fight_start_won_lost` (branch `claude/helper-fight`) | orchestrator, shown to the designer |
-| CREW, HQ, archive panels | **Composition notebook** | 30 Dec | `briefs/notebook.md`, plates `notebook_*.jpg`; built on `port-campaign-b`, designer's computer | confirmed |
+| CREW, HQ, archive panels | **Composition notebook** | 30 Dec | `briefs/notebook.md`, plates `notebook_*.jpg`; built on `port-campaign-b`, designer's computer; stand-in with exchangeable pieces on `claude/helper-panels` (`NotebookLook`) | confirmed |
 | `/root` wheel | DV8: torn paper wedges, spray and stencil on the marbled cover | early Dec | plate `notebook_root_wheel.jpg` | log |
 | Talent wheel | NF18 **Look B**, then its spray refined to NF21 C (NF22 kit), one family colour per talent | 10 Dec | plate `notebook_talent_wheel.jpg` (Look B, before the refined spray) | log |
 | Implants | 63 green chip stickers (NF42) | 12 Dec | plate `notebook_implant_stickers.jpg` | log |
