@@ -1,0 +1,222 @@
+{
+ "from": -5120.0,
+ "to": 5120.0,
+ "sites": [
+  {
+   "id": 1,
+   "kind": "HQ",
+   "name": "HQ",
+   "x": 373,
+   "y": -296,
+   "blocks": 11,
+   "real": true
+  },
+  {
+   "id": 2,
+   "kind": "MARKET",
+   "name": "PEPPER MARKET",
+   "x": 0,
+   "y": -1394,
+   "blocks": 17,
+   "real": true
+  },
+  {
+   "id": 3,
+   "kind": "FREIGHT",
+   "name": "CRANE YARD",
+   "x": 1333,
+   "y": -1394,
+   "blocks": 11,
+   "real": true
+  },
+  {
+   "id": 4,
+   "kind": "RADIO",
+   "name": "NORTH MAST",
+   "x": 1333,
+   "y": 182,
+   "blocks": 21,
+   "real": true
+  },
+  {
+   "id": 5,
+   "kind": "RADIO",
+   "name": "RAVEN MAST",
+   "x": -303,
+   "y": 788,
+   "blocks": 5,
+   "real": true
+  },
+  {
+   "id": 6,
+   "kind": "GARAGE",
+   "name": "PISTON GARAGE",
+   "x": 2743,
+   "y": -1396,
+   "blocks": 18,
+   "real": true
+  },
+  {
+   "id": 7,
+   "kind": "GARAGE",
+   "name": "CHROME GARAGE",
+   "x": 2687,
+   "y": 797,
+   "blocks": 31,
+   "real": true
+  },
+  {
+   "id": 8,
+   "kind": "HARBOR",
+   "name": "FOG HARBOR",
+   "x": -946,
+   "y": -242,
+   "blocks": 15,
+   "real": true
+  },
+  {
+   "id": 9,
+   "kind": "POWER",
+   "name": "DYNAMO STATION",
+   "x": 788,
+   "y": -2667,
+   "blocks": 27,
+   "real": true
+  },
+  {
+   "id": 10,
+   "kind": "POWER",
+   "name": "COIL STATION",
+   "x": -1210,
+   "y": -3049,
+   "blocks": 23,
+   "real": true
+  },
+  {
+   "id": 11,
+   "kind": "HARBOR",
+   "name": "HERON HARBOR",
+   "x": -1868,
+   "y": -729,
+   "blocks": 7,
+   "real": false
+  },
+  {
+   "id": 12,
+   "kind": "CORP",
+   "name": "SOLACE",
+   "x": -3141,
+   "y": -950,
+   "blocks": 31,
+   "real": false
+  },
+  {
+   "id": 13,
+   "kind": "HARBOR",
+   "name": "TAR HARBOR",
+   "x": -1692,
+   "y": 241,
+   "blocks": 7,
+   "real": false
+  },
+  {
+   "id": 14,
+   "kind": "GARAGE",
+   "name": "MAPLE GARAGE",
+   "x": 2182,
+   "y": -2554,
+   "blocks": 105,
+   "real": false
+  },
+  {
+   "id": 15,
+   "kind": "RADIO",
+   "name": "MOON MAST",
+   "x": -2781,
+   "y": 124,
+   "blocks": 24,
+   "real": false
+  },
+  {
+   "id": 16,
+   "kind": "FREIGHT",
+   "name": "SMOKE YARD",
+   "x": -1988,
+   "y": -1776,
+   "blocks": 25,
+   "real": false
+  },
+  {
+   "id": 17,
+   "kind": "FREIGHT",
+   "name": "COPPER YARD",
+   "x": -2492,
+   "y": 1322,
+   "blocks": 32,
+   "real": false
+  },
+  {
+   "id": 18,
+   "kind": "MARKET",
+   "name": "PLUM MARKET",
+   "x": 2909,
+   "y": 2121,
+   "blocks": 11,
+   "real": false
+  },
+  {
+   "id": 19,
+   "kind": "GARAGE",
+   "name": "OLD CHROME GARAGE",
+   "x": 1818,
+   "y": 2121,
+   "blocks": 8,
+   "real": false
+  },
+  {
+   "id": 20,
+   "kind": "RADIO",
+   "name": "OLD NORTH MAST",
+   "x": 4051,
+   "y": 2271,
+   "blocks": 9,
+   "real": false
+  },
+  {
+   "id": 21,
+   "kind": "MARKET",
+   "name": "OLD PEPPER MARKET",
+   "x": 2639,
+   "y": 3532,
+   "blocks": 17,
+   "real": false
+  },
+  {
+   "id": 22,
+   "kind": "FREIGHT",
+   "name": "OLD CRANE YARD",
+   "x": 3515,
+   "y": -606,
+   "blocks": 31,
+   "real": false
+  },
+  {
+   "id": 23,
+   "kind": "GARAGE",
+   "name": "RUBBER GARAGE",
+   "x": -2602,
+   "y": 2970,
+   "blocks": 29,
+   "real": false
+  },
+  {
+   "id": 24,
+   "kind": "GARAGE",
+   "name": "CLUTCH GARAGE",
+   "x": -3479,
+   "y": -1935,
+   "blocks": 61,
+   "real": false
+  }
+ ]
+}

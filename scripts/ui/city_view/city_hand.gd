@@ -121,9 +121,9 @@ func arrange() -> void:
 		var where := "hand"
 		if i == held:
 			where = "held"
-		elif int(model.crew[i].get("site", 0)) != 0:
+		elif int(model.crew[i].get("site", CityViewModel.NOWHERE)) != CityViewModel.NOWHERE:
 			where = "post%d" % int(model.crew[i]["site"])
-		elif i == choice.person and choice.site != 0:
+		elif i == choice.person and choice.site != CityViewModel.NOWHERE:
 			where = "sent%d" % choice.site
 		elif i == choice.person:
 			where = "up"
@@ -258,7 +258,7 @@ func _draw() -> void:
 	var in_hand := model.in_hand()
 	for s in in_hand.size():  # where somebody was taken from
 		var i := in_hand[s]
-		if not choice.market and (i == held or (i == choice.person and choice.site != 0)):
+		if not choice.market and (i == held or (i == choice.person and choice.site != CityViewModel.NOWHERE)):
 			_slot(Rect2(look.hand_at + Vector2(s * look.hand_step, 0), look.card_size), model.crew[i]["sign"])
 
 

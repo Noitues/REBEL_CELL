@@ -10600,6 +10600,27 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The talent wheel's places are the levels' places: middle = level 2, then per level one large and two small ones; a level offers a large one with its two small ones. Rarity is a halo behind the sticker, no word.
 - Open questions for the designer: the families of the talents the plate's table does not have are proposed (`family_proposed`, with the class's own cards among them).
 
+## 2026-12-30 - Slow-burn raid: how it ends (group "raidend", boards `docs/storyboards/raid/group_4_endings.md`)
+- New schema `scripts/data/raid_end_look_data.gd` (`RaidEndLookData`, `content/config/raid_end_look.tres`; rule 8, smoke check `_raid_end_look`): sizes, colours and times of a raid's end. It is apart from `RaidBoardLookData` because that
+  file was being changed for FLASHOVER at the same time.
+- The house at the site is `RaidBoardHouse` (built by `RaidHouseKit`), on a lot that `RaidBoardLot.find` takes beside the streets of the raid: always the same one, clear of every street, its front to the street or its end to it with a yard.
+  `RaidBoardModel.lots` keeps that ground free of the city's own houses; with no lots the city is as before. One house per kind of site; the HQ is the tallest and has the pink sign.
+- Its windows tell the end: amber = ours, cold white = they are inside, orange = we burned it, dark = nobody. Whole floors turn, from the street up; a share is never rounded to none or to all. Its fire lights the road paler than it burns, as red is theirs.
+- It is not in the raid's view yet: `RaidBoardHideout` stands until FLASHOVER is joined. Seen in `tools/transition_lab/raidend_lab.tscn -- --edge=house|hq`.
+- The raid report is 460 px wide with large rows and is told on one clock (`report_*` in `RaidEndLookData`): paper, evidence counted while its sheets land, HQ, people and places, verdict, a lost upgrade; then `told_all` (what leads on may come). A press shows
+  the end. It reads four fields the recordings do not have yet: `people` ([{who, gone}]), `places` ([{name, taken}]), `holds` (the HQ was the target and stands); a lost upgrade comes through `lose()`.
+- Spoils. What stays is `RaidBoardSpoils`, a layer of its own over the map: each play lands as the piece that did it (`keep[].piece`, not in the recordings yet; without it the work comes at once), turns over into its work, and while it is pointed at a yellow
+  ring goes round every place it takes. A press that ends the dealing never chooses. Stickers whose places are close lie beside each other. The upgrade pick now does what its foot says: what is not picked falls off, what is given up drops out and the new one
+  lies in its gap, a higher rank lands on the one below. With `leaves` the sheet goes by itself (`over`), without NEXT. At the door STAY comes 0.2 s after GET OUT.
+- Burning is told apart from amber by more than colour: flames out of its windows and smoke off its roof (`RaidHouseFire`, with the board's flame and smoke shaders), walls gone black, a restless street. The searchers' white falls on the street and, through
+  `raid_body.gdshader`'s new `door_at` / `door_color` (0 = as before), on the units at the door.
+- The report has rows only for the places the last raid went for, though a result names every place; the HQ row is what it had against what it has; who stayed behind is told so (STAYED BEHIND), an HQ at nothing reads 0% LEFT.
+- A person's row in the report has their photo (CAUGHT is a person, LOST a place and their stamp; TAKEN only ever means ours); the paper keeps 20 px off the house; the upgrade pick leaves 45 % of the raid visible; at the end no BLACKOUT hides the house (`RaidBoardHouse.end_dark`).
+- `RaidBoardEndings` joins them to the raid's view: every site a raid goes for has its house from the start (a raid without room for one at its last site ends as before), the camera lands on it, and one clock tells found, burned, held, HQ hurt or HQ fallen before the report. A press shows the end of it with the whole report.
+- With a house up close, the round site sign, the digits of the lost site and the marks' own cross or loop are not drawn: the house says it. An HQ that stands is no longer crossed out.
+- When the HQ is at 0 there is no report, only NEXT; the campaign's end tells it.
+- After KEEP the board goes on by itself once the kept play stands or all are gone; the plays are pressed on their stickers, no longer on the map's marks.
+
 ## 2026-12-30 - How a netrun ends: TAKEN and DOWN on the street (storyboards D3, D4)
 - A won or lost run no longer ends on a page of numbers. Its last picture stands on the street of the run (`RunEndStage`): TAKEN when it
   was won (the house goes dark, then lights up ours, the runner's photo at the door), DOWN when the runner is lost (the photo runs empty).
@@ -10630,7 +10651,9 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - New resource `CityViewLookData` (`content/config/city_view_look.tres`): look, places and times of `scripts/ui/city_view/`; checked in `tools/schema_smoke_checks.gd`. No existing schema changed.
 - The view is given a `CityViewModel` and works out no rule. It is not joined to the campaign yet: it runs on `tools/city_view_lab/city_lab_campaign.gd`, which carries the browser build's numbers (Heat 7 / 8 / 10 by tier, 12 for
   a lost place, PULL OUT 16 / 24 / 32, REPAIR 15 for 6, RECRUIT 40 for 25). In the game they come from the rules. See `docs/storyboards/transitions/city_built.md`.
-- The city view borrows its meshes from `CityMeshes`. A district's power is a front that runs over it, and their HQ is a tower with one bar of light for each power of their boss.
+- The city view borrows its meshes from `CityMeshes`. A district's power is a front that runs over it, and their HQ is a tower with one bar of light for each power of their boss. Only a tier 3 place takes one, and says which from the start.
+- The city view uses the rules' own district numbers (`world_1.json`; our HQ = 0, "no place" = -1). With a raid at hand no place can be taken and the market stays open (the browser's rule). Its light follows the plate `city_night.jpg`:
+  roads as rivers, warm windows on both sides, neon only in the hearts of our quarters. Coins, power boards and the Heat line use sticker and sign colours; everything drawn in pencil is the wax material.
 
 ## 2026-12-30 - A raid comes to hand over the city (F1, F7), and the holder of the city's meshes
 - `CityMeshes` (`scripts/ui/city_meshes/`) builds the city's meshes once for a session, on threads; everyone borrows and nobody changes them. Rules and numbers: `docs/storyboards/city_mesh.md`.
@@ -10649,7 +10672,20 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - `GenomeCore` (`scripts/ui/city_view/genome_core.gd`) is the only double helix in the city, for title, city view, World and the end: the shipped compound model, unlit, 200 m wide on its plinth, with its beam and its light on the faces that look at it. The five powers of the boss are its five lengths, from the foot up. `WorldCore` went into it, and its width moved from `WorldLookData.core_wide` to `GenomeCoreLookData.wide`.
 - New resource `GenomeCoreLookData` (`content/config/genome_core_look.tres`), checked in `tools/schema_smoke_checks.gd`. No existing schema changed.
 
+## 2026-12-30 - Raid shots of package 1 (the clock): orchestrator
+- `RaidBoardOpening` and `RaidBoardRound` are on the board itself. The opening takes 5 s in a campaign's first raid, 3 s later, 6 s in the last one; "OPENING" in `event.seen` tells which, so the save keeps that list.
+- The last raid writes one line and knocks its three crosshairs in turn: the recordings hold one route.
+- A round that ends while the camera is at an event is told once the map is back.
+
+## 2026-12-30 - Raid shots of packages 3 (walls) and 4 (what is held): orchestrator
+- Parts on the board itself: `RaidBoardHold`, `RaidBoardRams`, `RaidBoardGates`, `RaidBoardRough`, `RaidBoardBridge`. Joining a second part of one kind takes the first one's place.
+- Where several are held at one corner, a hold of more than 2 steps is one bead with its number on the map.
+- The unit that waits before a shut corner is in the picture up to 200 m away.
+- The truck drives through the wall in the shot, but stands at its corner on the map. A broken gate uses the shot of a broken wall; the torn leaf goes with the plough, its twin stays shut. Another wall of the same turn breaks on the map in 0.7 s.
+- The car of a gridlock blinks once, after the map is back. A raised bridge is a mark on the map, larger than its true scale, and counts down in lime beads.
+
 ## 2026-12-30 - No gamepad, English only (designer)
 - "Two rules: no gamepad support and no other language but english support." Before this, gamepad was deferred until gameplay is final (2026-10-13) and translation was planned (GDD 10); both are dropped for good.
 - New work adds no pad input, focus rule, glyph or prompt, and no `# TR` mark, `tr()` or export of texts. Keyboard use stays as it is.
 - What is there already is taken out in one change after the designer's branches are joined (`docs/CURRENT.md`, last list). The GDD's platform line is corrected with the rest of it then.
+- The test that every tooltip is marked for translation is gone (`test_anim_r5_combat.gd`). The list of words is still exported until the one clean-up, because another test compares it.
