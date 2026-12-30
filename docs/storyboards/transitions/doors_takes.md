@@ -14,9 +14,9 @@ Films (branch `claude/helper-doors-films`): `take_A2.mp4`, `take_A4.mp4`. Lab: `
 Raid houses stand within 350 m of our HQ, masses everywhere else. In the lab a block shows one or the other for good; nothing changes in flight.
 
 ## 2. The takes
-**A2 New campaign: TOWARDS THEM (2.4 s, back 1.4 s).** OVERTHROW is pressed, slams down in its place and dissolves into bits (designer, 2026-12-30; the lab film still flies it to the top left); the page brings its own title; the other stickers slide off, the sign goes dark; the camera starts in the same frame. TITLE to OVER (`fall`, 1.1 s), OVER to CORE (`land`, 1.3 s): up out of our roofs, over the city, to the tower. In the last 0.9 s the page types open beside it, TARGET first: the name stands next to the thing. Esc: the same way back. Changed on purpose: the old board kept the camera still. Now the choice of a target is made in front of the target. Another corp in the list: the camera turns to its tower (later).
+**A2 New campaign: TOWARDS THEM (2.4 s, back 1.4 s).** OVERTHROW is pressed, slams down in its place and dissolves into bits (designer, 2026-12-30; so in the game, the lab still flies it to the top left); the page brings its own title; the other stickers slide off, the sign goes dark; the camera starts in the same frame. TITLE to OVER (`fall`, 1.1 s), OVER to CORE (`land`, 1.3 s): up out of our roofs, over the city, to the tower. In the last 0.9 s the page types open beside it, TARGET first: the name stands next to the thing. Esc: the same way back. Changed on purpose: the old board kept the camera still. Now the choice of a target is made in front of the target. Another corp in the list: the camera turns to its tower (later).
 
-**A4 Continue: UP, AND THERE IT ALL IS (2.0 s, back 1.6 s).** TITLE to REST in one `travel`: over the roofs, the slant opens, the lens goes flat. Panels land in reading order in the last 0.4 s. Changed: it is a rise, no longer a fall through haze.
+**A4 Continue: UP, AND THERE IT ALL IS (2.4 s, back 1.6 s).** On the way up theirs goes dark from the edge inward; what stays lit is ours. Last frame = the city view's first (`TitleCity`). TITLE to REST in one `travel`: over the roofs, the slant opens, the lens goes flat. Panels land in reading order in the last 0.4 s. Changed: it is a rise, no longer a fall through haze.
 
 **P2 To the title:** A4 backwards, after the save is written. From a run: up out of the street first, by the way "world" and B3 give, then on to TITLE without a stop. SAVED is said beside our light in the first 0.5 s, over the city.
 
@@ -49,7 +49,7 @@ Measured on the filming machine, once per session, in the background: whole city
 2. The city's map ends: beyond it the sea is painted on the sky's lower half. Now a plain sea plane lies under the map and the sky starts in the air's own colour: no line in TITLE, OVER and CORE.
 3. Near houses were bare violet boxes: the raid board's houses need `stuff` = 1 when the camera is low (brick, signs, tanks, neon edges), 0 from above. Mended in the lab; "world" needs the same.
 4. The plates are far richer: wet streets, signs, light trails, beams. This is a proof of the move, not of the look.
-5. The page in A2 is a stand-in.
+5. The page in A2 was a stand-in in the lab. In the game since the evening of 2026-12-30: `CampaignPage`.
 6. The first TITLE had our own HQ below the picture's edge. Now house and Core are both in it, as A3 needs.
 
 ## 6. Questions, both answered on 2026-12-30: the defaults, yes

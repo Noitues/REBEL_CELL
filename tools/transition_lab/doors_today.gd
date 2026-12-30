@@ -80,10 +80,19 @@ func _a1() -> void:
 
 
 func _a2() -> void:
-	var t: Node = await _title()
+	var t: Node = await _title(1.5)
 	_say("press OVERTHROW")
-	t.new_in_slot(SLOT)
-	await _arrived(RunManager.HQ_SCENE, 1.2)
+	t.choose_campaign(SLOT)
+	await _stay(4.2)
+	_say("back")
+	t.show_main()
+	await _stay(2.4)
+	_say("press OVERTHROW again")
+	t.choose_campaign(SLOT)
+	await _stay(3.2)
+	_say("START")
+	t.find_child("CampaignPage", true, false).start.pressed.emit()
+	await _arrived(RunManager.HQ_SCENE, 0.6)
 
 
 func _a4() -> void:
