@@ -19,6 +19,8 @@ var frames: Array = []
 ## Corners of the raid's streets (metres) and whose ground each is on.
 var corners: PackedVector2Array = []
 var zones: PackedInt32Array = []
+## Ground the city's own houses leave free: the lots of the raid's sites (RaidBoardLot.free), where their house is built.
+var lots: Array[PackedVector2Array] = []
 ## Raid street index for the two corners it joins (Vector2i, smaller first).
 var _street_of: Dictionary = {}
 

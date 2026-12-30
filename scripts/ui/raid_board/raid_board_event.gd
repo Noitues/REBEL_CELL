@@ -179,7 +179,10 @@ func area(now: Dictionary, at: Vector2, n: int) -> Rect2:
 				var there: Vector2 = _stands_at.call(_model.corners[int(u["corner"])], int(u["corner"]))  # where it will be seen
 				var caught: bool = int(u["hold"]) > 0 or int(u["back"]) > 0 or u["dark"]
 				met.append([0 if named.has(int(u["id"])) else (1 if caught else 2), there.distance_to(at), int(u["id"]), there])
-		met.sort()
+		met.sort_custom(func(a: Array, b: Array) -> bool:
+			if int(a[0]) != int(b[0]):
+				return int(a[0]) < int(b[0])
+			return float(a[1]) < float(b[1]) if float(a[1]) != float(b[1]) else int(a[2]) < int(b[2]))
 		if (now["units"] as Array).any(func(u: Dictionary) -> bool: return named.has(int(u["id"])) and int(u["back"]) > 0):
 			return _roomy(_crowd_area(now), look.close_least * CROWD_ROOM)
 		var jam := (now["jams"] as Array).any(func(z: Dictionary) -> bool: return int(z["at"]) == n) and named.is_empty()  # there the traffic is what happens

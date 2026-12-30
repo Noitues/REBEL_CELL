@@ -146,6 +146,7 @@ func _middle(way: Array, kept: Vector2i, long: float) -> Vector2:
 
 
 func _lay(pencil: PencilSet, key: String, strokes: Array[PackedVector2Array], i: int, progress: float = PencilSet.AUTO, wiped: float = 0.0) -> GreasePencilMark:
+	strokes = strokes.filter(func(s: PackedVector2Array) -> bool: return s.size() > 1)
 	var line := pencil.stroke(key, round_models(strokes), GreasePencilMark.Ink.THREAT, progress, wiped, false, i + 1, i == 0)
 	line.edge_grain = ROUTE_GRAIN  # wax, as our own yellow is
 	line.core_break = ROUTE_GRAIN

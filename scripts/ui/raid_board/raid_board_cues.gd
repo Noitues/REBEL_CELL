@@ -7,8 +7,9 @@ extends RefCounted
 ## The frame was asked for; the camera is there; the trap goes off; it reaches the first unit it catches; the last one; the first one has come to
 ## rest (thrown, boxed, stuck); the first one has turned round; the container is down; its name is down again; nobody walks any more.
 const FACTS: Array[String] = ["called", "there", "sprung", "contact", "last", "settled", "turned", "landed", "read", "walked"]
-## Move the camera; let the trap go off; the name comes down; the city steps back; the camera leaves; the frame has played out.
-const DOES: Array[String] = ["look", "spring", "name", "hush", "leave", "out"]
+## Move the camera; let the trap go off; the name comes down; the city steps back; the camera leaves; the frame has played out;
+## a part of the board does something (RaidBoardPart.cue).
+const DOES: Array[String] = ["look", "spring", "name", "hush", "leave", "out", "part"]
 ## The event as the board frames it by itself; whom it caught first; the trap; the two of them; all it caught; where it happens; what did it (the
 ## trap that went off, else that place). Several, joined with "+", are seen together.
 const LOOKS: Array[String] = ["event", "held", "trap", "both", "all", "place", "cause"]

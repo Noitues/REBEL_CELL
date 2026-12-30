@@ -160,6 +160,9 @@ var beads: RaidBoardBeads
 var hits: RaidBoardHits
 ## How long (seconds) the name of the next frame's combo is up.
 var name_seconds := 0.0
+## A part of the board shows the fire at the end, or what may be kept: then the marks do not.
+var own_pyre := true
+var own_plays := true
 ## The cue list says when the combo of the next frame is named (`name_now`), not the blow.
 var cued := false
 var _is_cued := false
@@ -702,7 +705,7 @@ func _end(jump: bool) -> void:
 	_lose_person(jump)
 	if _now["phase"] == "done" and not _over_now:
 		_over_now = true
-		if _now["result"].get("late", false) and not jump and not Settings.reduce_effects:  # our files burn, not theirs to find
+		if _now["result"].get("late", false) and own_pyre and not jump and not Settings.reduce_effects:  # our files burn, not theirs to find
 			var lot := lot_by(int(model.data["targets"][-1]["corner"]))
 			stage.effects.bonfire(lot)
 			stage.quiet(lot, look.pyre_light * 0.8, INF)
@@ -739,7 +742,7 @@ func site_beat(i: int) -> void:
 
 ## How much larger the sign of site `i` is just now (0: as it is).
 func beat_of(i: int) -> float:
-	return sin(clampf(float(_beats.get(i, look.beat_seconds)) / look.beat_seconds, 0.0, 1.0) * PI) * look.beat_by
+	return sin(float(_beats[i]) / look.beat_seconds * PI) * look.beat_by if _beats.has(i) else 0.0
 
 
 ## The frame on the board.
@@ -1033,6 +1036,8 @@ func play_pixel(i: int) -> Vector2:
 
 ## The plays that may be kept, as stickers of the work each would leave.
 func _plays() -> void:
+	if not own_plays:
+		return
 	var plays: Array = _now.get("keep", [])
 	for i in plays.size():
 		var at := play_pixel(i)
@@ -1615,7 +1620,7 @@ func _keep_apart(out: Dictionary) -> void:
 	var yaw := deg_to_rad(look.yaw_deg + look.low_turn)
 	var up := Vector2(cos(yaw), -sin(yaw))
 	var ids := out.keys()
-	ids.sort()
+	IdSort.sort_ids(ids)
 	for tries in 3:
 		for a in ids.size():
 			for b in range(a + 1, ids.size()):
