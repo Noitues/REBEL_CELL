@@ -1,5 +1,5 @@
 # G2: A STICKER FOR /root, 0.35 + 0.5 + 0.35 s
-**The look changed after this board** (designer, 2026-12-30: `briefs/notebook.md`, `plates/notebook_root_wheel.jpg`); section 3b says what that means here. The beats stand. The sheet still shows the first page. **Built only when panels' notebook page stands.**
+**The look changed after this board** (designer, 2026-12-30: `briefs/notebook.md`, `plates/notebook_root_wheel.jpg`); section 3b says what that means here. The beats stand. The sheet still shows the first page. The moves are built (section 9) and play on panels' page as it is today; its notebook page slips in under them.
 Sheet: `G2_root_sticker.jpg`. The page belongs to "panels" (HQ, leaf OURS). Here: the moment, the way there, the slap, the way back. An upgrade won in a run goes the same way.
 
 ## 1. Idea
@@ -67,4 +67,12 @@ Reduce motion: page, choice, sticker on the wedge, city.
 4. At the end: what is new on the wheel, without reading?
 
 ## 9. Test entry
-The sheet was drawn over stills of the first lab, which is gone; the pages on the sheet are drawn over the picture of "panels". Stage 2: `--edge=G2`, `G2_upgrade`, `G2_both`.
+`tools/transition_lab/root_lab.tscn -- --edge=G2`, `G2_upgrade`, `G2_both`, `G2_later` (closed without choosing); a scripted hand plays them. The moves are `RootChoice`, every number is in `RootChoiceLook`. The sheet was drawn before any of it.
+
+**As built**
+- The wheel that flies and the two that take the slap are second copies of panels' `RootWheel`; its page is not changed. The old wheel lies over the new one and a torn hole opens in the wedge, so whatever art the wheel has, the bare wedge turns into the full one.
+- While the slap plays, the page shows only its frame (Heat, boss). What else belongs on it comes when it is opened again.
+- The sticker lies on the white wedge in the frame of contact: it is never gone from sight.
+- An upgrade flies into its slot by panels' own move; the white frame and the knock are ours.
+- OPEN, for "city": while the house is away as the wheel, the map still shows it. It needs a way to leave our HQ's coin out.
+- OPEN, for the joining: "go on opens the choice first" (MUST 5) waits for the rules.

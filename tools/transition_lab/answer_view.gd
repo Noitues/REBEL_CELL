@@ -4,6 +4,9 @@ extends CityView
 ## goes dark) and E2 (what changed). What is told and when comes from `CityNews` and `CityNewsLookData`; here one clock shows it (`show_at`), so any second can
 ## be looked at. A press ends it and acts, as everywhere in the city view.
 
+## Our HQ was pressed while a choice waits there.
+signal home_pressed
+
 const K := CityNewsItem.Kind
 ## Where the waiting sign stands: at a photo's upper left corner, at our HQ.
 const AT_PHOTO := Vector2(14, -58)
@@ -20,6 +23,8 @@ var signs: AnswerNews
 ## Seconds since the flight came in over the site.
 var clock := 0.0
 var playing := false
+## A choice waits at our HQ.
+var choosing := false
 var _way: CameraPath
 var _back: CameraPath
 var _shown := ""
@@ -87,7 +92,16 @@ func _process(dt: float) -> void:
 ## A press counts for what stood under it as it was made, not for what the camera's jump to its end puts there.
 func _gui_input(event: InputEvent) -> void:
 	var b := event as InputEventMouseButton
-	if case == null:
+	var home := choosing and event is InputEventMouse and marks.px(CityViewModel.HOME).distance_to((event as InputEventMouse).position) < look.coin_home * 1.4
+	if signs != null and signs.hot != home:
+		signs.hot = home
+		signs.queue_redraw()
+	if case == null and home and b != null:
+		if b.is_pressed() and b.button_index == MOUSE_BUTTON_LEFT:
+			signs.hot = false  # the page comes between it and the pointer
+			home_pressed.emit()
+		accept_event()
+	elif case == null:
 		super(event)
 	elif b != null and b.is_pressed():
 		var site := marks.free_at(b.position, look.point_reach) if marks.modulate.a > 0.5 else 0
@@ -104,6 +118,24 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_give_over()
 	if case == null:
 		super(event)
+
+
+## Straight to the end of the news.
+func end_news() -> void:
+	_give_over()
+
+
+## What waited at our HQ is chosen: the sign goes.
+func chosen() -> void:
+	choosing = false
+	signs.hot = false
+	signs.state["waits"] = signs.state["waits"].filter(func(w: Array) -> bool: return w[0] != CityViewModel.HOME)
+	signs.queue_redraw()
+
+
+## The house beats once: something came home.
+func beat() -> void:
+	_mended()
 
 
 ## All is told: from here on it is the city view and nothing else, with the signs of what waits.
@@ -123,6 +155,7 @@ func _give_over() -> void:
 	_ring.begin()
 	_ring.end()
 	var c := case
+	choosing = c.now.choices > c.was.choices
 	case = null
 	show_model(c.after)
 	end_motion()

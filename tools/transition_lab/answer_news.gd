@@ -4,11 +4,16 @@ extends Control
 ## their boss has lost, the Heat line at the moment it is crossed, a level's number.
 
 const WAITS := 13.0
+## So much larger when the pointer is on it, and where its word stands from the house.
+const HOT := 1.3
+const CHOOSE_AT := Vector2(48, -16)
 ## A tower's bar `bar` hangs in the middle of its storey; the foot below takes this share of the height (see `CityViewTower`).
 const FOOT := 0.16
 
 var stage: CityViewGround
 var state: Dictionary = {}
+## The pointer is on our HQ while a choice waits there.
+var hot := false
 
 
 func _init(p_stage: CityViewGround) -> void:
@@ -39,7 +44,9 @@ func _draw() -> void:
 			var at := c + Vector2((i - 2.5) * (5.0 + 12.0 * fly), 5.0 - (i % 3) * 9.0 * fly + 26.0 * fly * fly)
 			draw_string(Palette.display(), at, str(i % 2), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Palette.PENCIL_THREAT)
 	for spot: Array in state.get("waits", []):  # [site, px beside it]
-		_waits(stage.pixel(stage.at(int(spot[0]))) + (spot[1] as Vector2), float(spot[2]) if spot.size() > 2 else 1.0)
+		_waits(stage.pixel(stage.at(int(spot[0]))) + (spot[1] as Vector2), (float(spot[2]) if spot.size() > 2 else 1.0) * (HOT if hot and int(spot[0]) == CityViewModel.HOME else 1.0))
+	if hot:
+		CityViewSigns.words(self, tr("CHOOSE"), stage.pixel(stage.at(CityViewModel.HOME)) + CHOOSE_AT, 22, Palette.CELL_ACID)  # TR
 	if state.has("level_at"):
 		var l: Array = state["level_at"]
 		var at := stage.pixel(stage.at(int(l[0]))) + (l[1] as Vector2)
