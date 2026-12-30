@@ -27,6 +27,14 @@ func sign_board(tex: Texture2D, emit: float) -> ShaderMaterial:
 	return m
 
 
+## A material of the street with a shader of its own.
+func other(shader: Shader) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = shader
+	all.append(m)
+	return m
+
+
 ## The rooms: they shine by themselves in their own colours.
 func room() -> ShaderMaterial:
 	var m := _make("neon", 0.0, 1.0)
@@ -46,6 +54,7 @@ func _make(mat: String, use_tint: float, emit_override: float) -> ShaderMaterial
 	m.shader = SKIN
 	m.set_shader_parameter(&"albedo_k", float(row["albedo"]))
 	m.set_shader_parameter(&"emit", float(row["emit"]) * float(SHARE.get(mat, 1.0)) if emit_override < 0.0 else emit_override)
+	m.set_shader_parameter(&"panes", 1.0 if mat == "win" else 0.0)
 	m.set_shader_parameter(&"use_tint", use_tint)
 	m.set_shader_parameter(&"glassy", 1.0 if mat == "glass" else 0.0)
 	all.append(m)

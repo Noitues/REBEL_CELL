@@ -23,7 +23,7 @@ Godot: a photo hand on the same page; a click marks a card as the runner, nothin
 | 5 | 0.45-0.60 | JACK IN slaps on, lower right | still | Verb | Pink is the loudest thing | none | Verb sticker | All |
 
 **Changing your mind.** Another photo: the two swap in the air, 0.25 s, the verb stays. Right click or Backspace: photo home in 0.2 s, verb peels. (Escape is the pause panel.)
-**Not allowed.** Over ground that is not free: red slash on the photo, no words. Let go: home in 0.2 s. A locked photo on the map cannot be picked up: pointed at it says what it HOLDS, clicked it offers PULL OUT with its Heat (16, 24 or 32), shown on the Heat line too.
+**Not allowed.** Over ground that is not free: red slash on the photo, no words. Let go: home in 0.2 s. A locked photo on the map cannot be picked up: pointed at it says HERE UNTIL AFTER THE NEXT RAID, with dashes to that raid on the Heat line; clicked it offers PULL OUT with its Heat (16, 24 or 32), shown on the Heat line too.
 **Person first.** With no site picked, taking a photo lights every free lamp; dropping it on one is B1 and B2 together: the lean starts at the drop, 0.6 s in all.
 
 ## 5. Repeats and skips

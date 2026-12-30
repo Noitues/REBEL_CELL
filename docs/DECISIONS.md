@@ -10624,9 +10624,11 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - New resource `CityViewLookData` (`content/config/city_view_look.tres`): look, places and times of `scripts/ui/city_view/`; checked in `tools/schema_smoke_checks.gd`. No existing schema changed.
 - The view is given a `CityViewModel` and works out no rule. It is not joined to the campaign yet: it runs on `tools/city_view_lab/city_lab_campaign.gd`, which carries the browser build's numbers (Heat 7 / 8 / 10 by tier, 12 for
   a lost place, PULL OUT 16 / 24 / 32, REPAIR 15 for 6, RECRUIT 40 for 25). In the game they come from the rules. See `docs/storyboards/transitions/city_built.md`.
-
-
-- The city view borrows its meshes from `CityMeshes`. A district's power is a front that runs over it, and their HQ is a tower with one bar of light for each power of their boss.
+- The city view borrows its meshes from `CityMeshes`. A district's power is a front that runs over it, and their HQ is a tower with one bar of light for each power of their boss. Only a tier 3 place takes one, and says which from the start.
+- The city view uses the rules' own district numbers (`world_1.json`; our HQ = 0, "no place" = -1). With a raid at hand no place can be taken and the market stays open (the browser's rule). Its light follows the plate `city_night.jpg`:
+  roads as rivers, warm windows on both sides, neon only in the hearts of our quarters. Coins, power boards and the Heat line use sticker and sign colours; everything drawn in pencil is the wax material.
+- `CityViewModel.raid.told`: another group draws the raid's way, ring and name; the view keeps the rest. With a raid at hand REST takes in where they start. `world_city_layer.tres` was made again for the rules' 14 districts and their HQ = 30.
+  Their HQ here is `GenomeCore`; the stand-in tower and the city view's own beam are gone.
 
 ## 2026-12-30 - Going from room to room in a netrun (storyboard group "rooms")
 - **A room is entered and left by its camera, over one kept street.** The run's street view is built once and sleeps behind fights, loot and rooms (`NetrunScene.street_alive()`); it draws nothing while asleep. `RoomPassage`
@@ -10663,3 +10665,8 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 ## 2026-12-30 - One Genome Core
 - `GenomeCore` (`scripts/ui/city_view/genome_core.gd`) is the only double helix in the city, for title, city view, World and the end: the shipped compound model, unlit, 200 m wide on its plinth, with its beam and its light on the faces that look at it. The five powers of the boss are its five lengths, from the foot up. `WorldCore` went into it, and its width moved from `WorldLookData.core_wide` to `GenomeCoreLookData.wide`.
 - New resource `GenomeCoreLookData` (`content/config/genome_core_look.tres`), checked in `tools/schema_smoke_checks.gd`. No existing schema changed.
+
+## 2026-12-30 - No gamepad, English only (designer)
+- "Two rules: no gamepad support and no other language but english support." Before this, gamepad was deferred until gameplay is final (2026-10-13) and translation was planned (GDD 10); both are dropped for good.
+- New work adds no pad input, focus rule, glyph or prompt, and no `# TR` mark, `tr()` or export of texts. Keyboard use stays as it is.
+- What is there already is taken out in one change after the designer's branches are joined (`docs/CURRENT.md`, last list). The GDD's platform line is corrected with the rest of it then.

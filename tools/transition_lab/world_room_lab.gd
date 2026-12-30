@@ -1,6 +1,6 @@
 extends Control
 ## The halls behind the windows of a run's street in the World (group "rooms"): stills at a time of the way in. A frame depends on the time alone.
-##   ... world_room_lab.tscn -- --out=<dir> --stills=0.0,0.3,0.6 [--room=r2_1] [--kind=router] [--elite=1] [--site=13]
+##   ... world_room_lab.tscn -- --out=<dir> --stills=0.0,0.3,0.6 [--room=r2_1] [--kind=router] [--elite=1] [--site=1]
 
 var world := World.of_session()
 var campaign := CityLabCampaign.new()
@@ -14,7 +14,7 @@ func _ready() -> void:
 		arg[q[0]] = q[1] if q.size() > 1 else ""
 	await get_tree().process_frame
 	world.lend(self)
-	var site := int(arg.get("site", "13"))
+	var site := int(arg.get("site", "1"))
 	world.open(CityLabCampaign.CITY, CityLabCampaign.MAP, campaign.from, campaign.to, size)
 	world.set_places(campaign.model())
 	world.prepare_street(site, 7)

@@ -1,6 +1,6 @@
 extends Control
 ## The run's street page on the World (group "rooms"), without a run: a graph of its own. Stills of a state or of a passage at a time.
-##   ... world_route_lab.tscn -- --out=<dir> --stills=street,hover,overview,in_fight:0.3,out:0.2 [--site=13] [--room=<id>]
+##   ... world_route_lab.tscn -- --out=<dir> --stills=street,hover,overview,in_fight:0.3,out:0.2 [--site=1] [--room=<id>]
 
 const KINDS := [["router"], ["router", "cache", "router"], ["terminal", "router", "rest"], ["mainframe", "router", "router"], ["rest", "server_rack"],
 	["router", "workshop", "router"], ["router", "rest"], ["server_rack"]]
@@ -17,7 +17,7 @@ func _ready() -> void:
 		var q := a.trim_prefix("--").split("=")
 		arg[q[0]] = q[1] if q.size() > 1 else ""
 	await get_tree().process_frame
-	var site := int(arg.get("site", "13"))
+	var site := int(arg.get("site", "1"))
 	world.lend(self)
 	world.open(CityLabCampaign.CITY, CityLabCampaign.MAP, campaign.from, campaign.to, size)
 	world.set_places(campaign.model())

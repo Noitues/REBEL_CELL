@@ -146,7 +146,7 @@ func _mass(piece: PackedVector2Array, houses: Dictionary, n: int) -> void:
 					found.append(h[1])
 	if found.is_empty():
 		return  # a yard, a square
-	found.sort()
+	IdSort.sort_ids(found)
 	var tall := found[int(found.size() * 0.8)] / 60.0
 	var up := 12.0 + 24.0 * tall * lerpf(0.45, 1.5, RaidBoardEffects.luck(n + 9))
 	if tall > 1.25 and RaidBoardEffects.luck(n + 41) < TOWERS:
