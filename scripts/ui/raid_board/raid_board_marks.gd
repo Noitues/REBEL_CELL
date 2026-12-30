@@ -552,6 +552,8 @@ func _name_combo(jump: bool) -> void:
 
 ## Up close its word stands this far (of its own height) above the loop's edge: no head is under it.
 const CLEAR_OF_THEM := 1.35
+## Or this far (of its own width) beside it.
+const BESIDE := 0.06
 
 
 ## The combo's word goes on the upper edge of its loop, where the camera has it now.
@@ -566,6 +568,9 @@ func _put_name() -> void:
 		at.y = loop.end.y + _named.size.y * 0.3
 	var room := stage.room()
 	var goes := at - _named.size * Vector2(0.5, CLEAR_OF_THEM if stage.near() > 0.5 else 0.8)
+	if stage.near() > 0.5 and goes.y < bar:  # no room above its loop: it goes beside it as the picture moves, not onto who is in it
+		var beside := loop.end.x + _named.size.x * BESIDE if loop.get_center().x < room.get_center().x else loop.position.x - _named.size.x * (1.0 + BESIDE)
+		goes.x = lerpf(goes.x, beside, smoothstep(0.0, 0.5, (bar - goes.y) / _named.size.y))
 	var stays := goes.clamp(Vector2(room.position.x, bar), (room.end - _named.size).max(room.position))
 	if _named.visible and -_word_wait >= name_seconds and absf(goes.x - stays.x) > _named.size.x * 0.5:
 		end_combo()  # it has been read, and what it names leaves the picture: it does not slide along the edge
@@ -1011,9 +1016,11 @@ func _lay_pencil() -> void:
 		var begun := _edges.keys()
 		_edges.clear()
 		for i in loops.size():
-			if loops[i].has_area() and (still or begun.has("combo%d" % i)) and _word_wait <= -look.loop_after and _loop_since[i] >= look.loop_next:  # after the name, and when all in it are reached
+			if loops[i].has_area() and not _taken(RaidBoardPart.LOOP) and (still or begun.has("combo%d" % i)) and _word_wait <= -look.loop_after and _loop_since[i] >= look.loop_next:  # after the name, and when all in it are reached
 				_edges["combo%d" % i] = PencilShapes.hand_circle(loops[i].get_center(), loops[i].size * 0.5, 3 + i)
 				_call.circle("combo%d" % i, loops[i].get_center(), loops[i].size * 0.5, GreasePencilMark.Ink.PLAN, 3 + i, PencilSet.AUTO, stage.near() > 0.5)  # on the map a finer line: the ring is small there
+	for p in parts:
+		p.pencils(_call)
 	_lay_end()
 	if pointed["what"] != "":
 		var at := spot_of(pointed)
@@ -1461,9 +1468,14 @@ func _draw_edges() -> void:
 		if m == null or not m.visible:
 			continue
 		var line: PackedVector2Array = _edges[key]
-		var part := PencilShapes.trim(line, 0.0, PencilShapes.length_of(line) * m.progress)
+		var part := PencilShapes.trim(line, PencilShapes.length_of(line) * m.wiped_share, PencilShapes.length_of(line) * m.progress)
 		if part.size() > 1:
 			_over.draw_polyline(part, Palette.VINYL_EXTRUDE, m.width() + look.loop_edge * 2.0 * size.y / 1080.0, true)
+
+
+## Mark `key` of a part's pencil runs along `line` (px): the dark under it.
+func edge(key: String, line: PackedVector2Array) -> void:
+	_edges[key] = line
 
 
 ## The kind of the trap on `corner` ("" = none).
@@ -1705,7 +1717,8 @@ func _walker(u: Dictionary) -> void:
 
 ## The colour of a unit's symbol: the enemy's red; what is sent back wears your orders, what is in the dark stays red, only dimmer.
 func _tint(u: Dictionary) -> Color:
-	if hits.coming(int(u["id"])):
+	var ran := int((_was.get(int(u["id"]), {}) as Dictionary).get("back", 0)) > 0  # it had its orders before
+	if (hits.coming(int(u["id"])) and not ran) or _told(u).get("waits", false):
 		return look.enemy
 	if int(u["back"]) > 0:
 		return look.orders
@@ -1774,7 +1787,24 @@ func _spread() -> Dictionary:
 	var out := {}
 	for i in ids.size():
 		out[ids[i]] = at[i]
+	for q in parts:
+		q.places(out, _now)
 	return out
+
+
+## The way unit `u` of the frame at hand took to its corner, empty when it did not walk or the frame was shown at once.
+func way_in(u: Dictionary) -> PackedVector2Array:
+	return model.walked(_was.get(int(u["id"]), {}), u)
+
+
+## Seconds the walk of the frame at hand still takes, 0 when nobody walks.
+func walk_left() -> float:
+	return _walk_seconds * (1.0 - _walked)
+
+
+## A part has moved unit `id` so far (city metres) from its spot: the walk that follows takes it up.
+func crept_to(id: int, by: Vector2) -> void:
+	_crept[id] = by
 
 
 ## `p`, or the nearest place to it on the roadway of a street of corner `n`: a machine does not stand among the houses.
@@ -1865,7 +1895,7 @@ func _keep_apart(out: Dictionary) -> void:
 			for b in range(a + 1, ids.size()):
 				var p: Dictionary = out[ids[a]]
 				var q: Dictionary = out[ids[b]]
-				if p.has("flat") or q.has("flat"):
+				if p.has("flat") or q.has("flat") or (p.has("packed") and q.has("packed")):  # a crowd stands shoulder to shoulder
 					continue
 				var d: Vector2 = q["at"] - p["at"]
 				var room := look.body_gap * stage.bulk * PASSING * (float(look.girth.get(StringName(p["unit"]["kind"]), 1.0)) + float(look.girth.get(StringName(q["unit"]["kind"]), 1.0))) * 0.5
@@ -1935,7 +1965,7 @@ func _stand(delta: float) -> void:
 			var to := int((u["way_back"] as Array)[0])
 			if to != int(u["corner"]):
 				ahead = (model.corners[to] - model.corners[int(u["corner"])]).normalized()
-				if stage.near() > 0.5 and not Settings.reduce_motion and _word_wait <= 0.0:  # and are off, not all at once
+				if stage.near() > 0.5 and not Settings.reduce_motion and _word_wait <= 0.0 and int(u["hold"]) <= 0:  # and are off, not all at once
 					var ran: Vector2 = _crept.get(id, Vector2.ZERO)
 					if _t - _turned > CREEP_WAIT * (id % 4) and ran.length() < CREEP:  # into the street, whichever side of the corner they stood on
 						if floori(ran.length() / STRIDE) != floori((ran.length() - delta * CREEP_SPEED) / STRIDE):  # at every few steps

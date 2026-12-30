@@ -79,6 +79,10 @@ func _init(ground: CityViewGround = null) -> void:
 		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
+func _ready() -> void:
+	WorldPanels.here(self, &"city")
+
+
 ## Opens on the city in JSON file `city` with `p_model`. `map`, `from`, `to`: see CityViewGround.open.
 func open(city: String, map: Texture2D, from: float, to: float, p_model: CityViewModel) -> void:
 	stage.open(city, map, from, to, size)

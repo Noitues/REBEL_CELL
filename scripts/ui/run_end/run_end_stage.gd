@@ -210,6 +210,7 @@ func clock() -> float:
 
 
 func _ready() -> void:
+	WorldPanels.here(self, &"run")
 	set_process(_playing)
 
 
