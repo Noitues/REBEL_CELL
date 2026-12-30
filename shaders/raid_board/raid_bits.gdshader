@@ -7,6 +7,7 @@ render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never, depth_t
 uniform sampler2D atlas : source_color, filter_linear_mipmap;
 uniform float age = 0.0;
 uniform float life = 0.8;
+uniform float rises = 1.0; // how much of its drift upwards it has
 uniform float hot = 0.09; // seconds it is white-hot
 uniform float flip = 0.12;
 uniform float far = 6.0; // world units it flies
@@ -23,7 +24,7 @@ void vertex() {
 	float size = length(MODEL_MATRIX[0].xyz) * step(0.0, since) * (1.0 + 0.2 * smoothstep(hot, 0.0, since)) * (1.0 - smoothstep(0.55, 1.0, t));
 	vec2 way = (INSTANCE_CUSTOM.zw - 0.5) * 2.0;
 	float gone = 1.0 - pow(1.0 - t, 2.5); // thrown out, then it drifts up
-	vec2 at = way * gone * far + vec2(sin(seed * 40.0 + t * 5.0) * 0.12 * t, t * t * 0.9) * far;
+	vec2 at = way * gone * far + vec2(sin(seed * 40.0 + t * 5.0) * 0.12 * t, t * t * 0.9 * rises) * far;
 	float turn = (rb_hash(vec2(seed, 3.0)) - 0.5) * 1.4 + (seed - 0.5) * 1.3 * t;
 	vec2 v = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn))) * VERTEX.xy * size + at;
 	vec3 p = MODEL_MATRIX[3].xyz + INV_VIEW_MATRIX[0].xyz * v.x + INV_VIEW_MATRIX[1].xyz * v.y;

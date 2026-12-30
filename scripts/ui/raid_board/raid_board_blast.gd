@@ -8,6 +8,8 @@ const TRAIL_POINTS := 14
 const AT_TRAP := 45.0
 ## So far beside the first the next one comes down (metres).
 const LANE := 9.0
+## The picture has room for so much (own heights) behind where they stand.
+const BEHIND := 1.0
 const LANDS_WIDE := 0.7
 const LUMPS := 9
 ## Whoever slides comes apart from its tail to its front (own heights): so its digits lie along the road like a skid mark. The other way round both
@@ -107,7 +109,7 @@ func looks(what: String, frame: Dictionary) -> PackedVector2Array:
 		return PackedVector2Array()
 	var out := PackedVector2Array()
 	for id: int in q["us"]:
-		out.append(q["from"][id])
+		out.append(q["from"][id] - q["way"][id] * _high() * BEHIND)
 		out.append(_end_of(q, id))
 	return out
 

@@ -483,7 +483,8 @@ func _levels() -> void:
 		_give(list, &"street_front", Vector4(RUN_LIGHT * run * run, 0.3, 0.0, low))
 		_give(list, &"street_power", _power)
 		_give(list, &"street_eye", Vector2(camera.eye_distance() if _pose.lens > 0.0 else look.distance, 24.0))
-		_give(list, &"street_near", lerpf(17.0, 400.0, falls(wide, Vector2(800, 420))))
+		_give(list, &"street_near", lerpf(17.0, 400.0, falls(wide, numbers.wet)))
+		_give(list, &"street_wet", RUN_LIGHT * pow(falls(wide, numbers.wet) * here, 2.0))
 		_give(list, &"sight", Vector4(tan(deg_to_rad(_pose.pitch)) * lerpf(1.0, 0.3, low), 6.0, falls(wide, numbers.bow) * here * smoothstep(0.0, 4.0, _pose.pitch), 15.0))
 	if low > 0.0 or wide < numbers.spot_out.x:
 		var ground := {}

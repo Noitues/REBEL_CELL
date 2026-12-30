@@ -30,8 +30,8 @@ func flying() -> int:
 
 
 ## Throws one digit from each of `spots` ({at: world place, color, after: seconds until it breaks off, way: where it is
-## thrown, 1 long}), `high` world units tall, `far` world units wide; each is there for `lasts` seconds.
-func burst(spots: Array[Dictionary], high: float, far: float, lasts: float = look.bit_seconds) -> void:
+## thrown, 1 long}), `high` world units tall, `far` world units wide; each is there for `lasts` seconds and drifts up in the end, `rises` of the usual.
+func burst(spots: Array[Dictionary], high: float, far: float, lasts: float = look.bit_seconds, rises: float = 1.0) -> void:
 	if spots.is_empty():
 		return
 	var card := QuadMesh.new()
@@ -56,6 +56,7 @@ func burst(spots: Array[Dictionary], high: float, far: float, lasts: float = loo
 	mat.set_shader_parameter(&"atlas", ATLAS)
 	mat.set_shader_parameter(&"frames", float(BinaryBits.FRAMES))
 	mat.set_shader_parameter(&"life", lasts)
+	mat.set_shader_parameter(&"rises", rises)
 	mat.set_shader_parameter(&"far", far)
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = mm
