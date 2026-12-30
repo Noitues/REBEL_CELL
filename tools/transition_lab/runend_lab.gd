@@ -145,6 +145,9 @@ func _loot(s: NetrunSession) -> Control:
 ## The film stays on the end state for a moment, then stops.
 func _end_film() -> void:
 	await get_tree().create_timer(READ * 1.5).timeout
+	if stage != null and stage.verb != null:  # the way home begins: here only the press itself is seen
+		stage.verb.pressed.emit()
+		await get_tree().create_timer(READ).timeout
 	print("RUNEND end frame %d" % Engine.get_process_frames())
 	get_tree().quit()
 
