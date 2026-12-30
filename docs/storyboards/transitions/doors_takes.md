@@ -20,7 +20,7 @@ Raid houses stand within 350 m of our HQ, masses everywhere else. In the lab a b
 
 **P2 To the title:** A4 backwards, after the save is written. From a run: up out of the street first, by the way "world" and B3 give, then on to TITLE without a stop. SAVED is written at our house and stays with it down to our roof; BREACH slaps on first. Filmed in the lab (`--take=p2`, 1.6 s); in the game with A4.
 
-**A5 Continue a run: DOWN TO WHERE THEY STAND.** TITLE, over the roofs to the run's site, down into its street, the photo carried over the world. **Needs the street at its real site ("world"); not tried.** Until then no film can be honest. Length to be found, aim under 3 s.
+**A5 Continue a run: DOWN TO WHERE THEY STAND.** TITLE, over the roofs to the run's site, down into its street, the photo carried over the world. Filmed in the lab on World's street (`--take=a5`): TITLE to 700 m over the site (`fall`, 1.2 s), down to the street's first stand (`land`, 1.4 s), 2.6 s in all. The photo comes off BREACH's chip, stands in the middle all the way and lands in its place. The street is built while the title is read. In the game with the run's screens on World.
 
 **P3 Resume in a room, fight or raid:** the end of A5 goes on through the room's window or door ("rooms"), or from REST by the raid's tilt ("cityraid"). What was done before is never played again.
 
