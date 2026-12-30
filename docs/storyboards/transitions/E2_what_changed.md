@@ -19,8 +19,8 @@ Only news that exist play, in this order. Between two: 0.15 s with nothing start
 |---|---|---|---|---|---|
 | 1 | **WON: ground** | owner changed | 0.60 | Their last light goes out (0.08 black), then our power runs from the site to the district's edge as a front, street by street. The coin turns from yellow to lime when it passes | site, outward |
 | 2 | **WON: person** | winner is locked there | 0.40 | Photo slaps down beside the coin (0.15), padlock snaps shut (0.10). **If a level is given:** two chevrons land on its corner (0.10). One place, one group | site |
-| 3 | **GOT: boss** | a power is gone | 0.40 | On their tower one bar of light flares white, breaks into 0s and 1s and stays black | up left, by the only flash |
-| 4 | **GOT: upgrade** | a choice waits | 0.20 | The same chevrons land on our HQ | HQ |
+| 3 | **GOT: boss** | first win of a tier 3 site: its one power is gone for good | 0.40 | On their tower one bar of light flares white, breaks into 0s and 1s and stays black | up left, by the only flash |
+| 4 | **GOT: choice** | an upgrade or a `/root` sticker is to be chosen | 0.20 | The same chevrons land on our HQ. It never opens by itself here; the raid or the next run opens it first, once | HQ |
 | 5 | **GOT: recruit** | somebody joined | 0.25 | A new photo is dealt into the hand, last place | hand |
 | 6 | **PAID: Heat** | Heat changed | 0.30 | The hatched part fills solid, left to right; the number counts | top line |
 | 7a | **NEXT: lamps** | new sites are free, no raid | 0.35 (+0.60 if REST changes) | Camera eases to the new REST, then the new lamps fall open, 0.06 apart, nearest first; names with them | lamps |
@@ -58,7 +58,7 @@ About 24 times a campaign, mostly 2.1 s or less. **Never blocks:** the new state
 - MUST 5. Their tower: one bar of light per power, on or off by the rules.
 
 ## 7. Open rule questions
-See `group_answer.md`, 5.
+None left; the rulings are in `group_answer.md`, 5.
 
 ## 8. Checks for a stranger
 1. Stopped at 0.6 s: what is new?

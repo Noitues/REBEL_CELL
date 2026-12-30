@@ -43,7 +43,7 @@ About 18 times a campaign. A press in 4, 7, 8 or 9 ends the flight and counts. *
 - MUST 4. Choices come from the rules with the level, are saved, and are the same after closing and reopening.
 - MUST 5. "panels": an open slot and a row of choices on the page, only when the city says it may be filled.
 
-**The upgrade that waits at our HQ** works the same way with the HQ page: click on the house, the choices, it sticks to the row of upgrades.
+**The upgrade that waits at our HQ** works the same way with the HQ page: click on the house, the choices, it sticks to the row of upgrades. A `/root` sticker too. Unlike a level it cannot wait for ever: who goes on to the raid or sends somebody without choosing gets this choice first, once, then what they asked for.
 
 ## 7. Open rule questions
 1. How many talents are offered, and can one be refused? *Default: what the browser's rules return; no refusing, but it may wait for ever.*

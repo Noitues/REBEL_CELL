@@ -28,7 +28,7 @@ A changed number (code, flow map).
 |---|---|---|---|---|---|---|---|---|
 | 6 | 0.00-1.40 | As 1 to 3, quicker, without a word | to new REST | lamps | as above | front | coins, names | tower |
 | 7 | 1.60-2.30 | We lean towards the tower | width x 0.5, tower to the upper middle, `travel` | tower | city -25 % | none | other names off | lamps dim |
-| 8 | 2.45-2.95 | Its bars blink once, from the top; black ones stay black | still | counts what is left | red bars the only colour | none | none | all |
+| 8 | 2.45-2.95 | Its five bars blink once, from the top; all burn, each tier 3 site puts out one | still | counts what is to be taken | red bars the only colour | none | none | all |
 | 9 | 3.10-3.50 | The foot of the tower splits: a gate, cold light on the road in front of it | still, knock 5 px | down to the gate | white light, first in their ground | dust, two puffs | none | bars |
 | 10 | 3.65-4.05 | Our lamp falls on it; its name turns yellow | still | lamp to name | lamp 163 | none | SOLACE HQ, yellow | gate |
 | 11 | 4.20-4.90 | THE WAY IN slaps on, is read | still | word | none | none | yellow sticker | all |
