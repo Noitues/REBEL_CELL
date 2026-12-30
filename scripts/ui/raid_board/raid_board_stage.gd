@@ -286,6 +286,11 @@ func spare(at: Vector2, reach: float, share: float) -> void:
 	_all(&"spared", Vector4(at.x * look.metre, at.y * look.metre, reach * look.metre, share))
 
 
+## The lamps and skylights on flat roofs are on (0 to 1), seen from the street.
+func light_roofs(share: float) -> void:
+	_all(&"roofs_lit", share)
+
+
 ## The part of the screen no panel covers.
 func room() -> Rect2:
 	return _room(camera.viewport)

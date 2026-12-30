@@ -223,6 +223,7 @@ func test_a_stampede_turns_from_the_block_and_all_of_them_run_down_the_street() 
 	var order: Array[int] = []
 	var ran := {}
 	var named_at := INF
+	var roofs := false
 	var seen := 0
 	while get_signal_emit_count(view, "played_out") == 0 and seen < 500:
 		simulate(view, 1, 0.02)
@@ -240,9 +241,13 @@ func test_a_stampede_turns_from_the_block_and_all_of_them_run_down_the_street() 
 			if part._t < part.turned():
 				assert_eq(gone, 0.0, "nobody runs before the last has turned")
 			ran[id] = gone
+		roofs = roofs or part._roofs == 1.0
 		if view.marks.named() and view.marks._word_wait <= 0.0 and named_at == INF:
 			named_at = part._t
 			assert_true(part.running(), "the name comes while they run")
+	assert_true(roofs, "the roofs beside them are lit")
+	simulate(view, 40, 0.05)
+	assert_eq(part._roofs, 0.0, "and dark on the map")
 	assert_lt(seen, 280)
 	assert_eq(order.size(), 5)
 	assert_eq(order[0], 5, "from the block backwards")
