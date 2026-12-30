@@ -18,3 +18,6 @@
 | flashover_whole | 1920x1080: turn, from START to the end (raid_turn_mock --part=run), code 43030336 on hub 156c17c8 |
 | flashover_street | the same take without the map before and after |
 | flashover_peak, flashover_troopers (jpg) | stills of that take: 7.2 s and 10.5 s |
+| crush_first | 1920x1080: crush 8, first |
+| crush_later | 1920x1080: crush 8, later |
+| crush_drop | 1920x1080: drop 4, first (nobody held where it lands: CRUSH_FAR) |
