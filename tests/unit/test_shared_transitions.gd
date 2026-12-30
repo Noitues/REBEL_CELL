@@ -320,6 +320,66 @@ func test_a_panel_key_ends_an_edge_and_opens_the_panel_on_the_new_screen() -> vo
 			assert_eq(_switches, 1)
 
 
+func test_hq_asked_for_during_an_edge_ends_it_and_opens_on_the_new_screen() -> void:
+	Motion.force_live = true
+	RunManager.new_campaign(7)
+	var a := _arrival()
+	var panels := PanelLayer.mount(a, func() -> StringName: return &"city")
+	Fx.cross(_plan(a), _switch)
+	await wait_process_frames(2)
+	assert_true(Fx.transitioning())
+	get_viewport().push_input(_key(KEY_H))
+	for i in 600:  # by hand: the open panel stops the tree, and the test's own waits with it
+		if panels.current != &"":
+			break
+		await get_tree().process_frame
+	assert_eq(_switches, 1)
+	assert_eq(panels.current, &"hq")
+	assert_false(Fx.edge.running(), "the edge is over, not standing under the panel")
+	panels.close_now()
+	RunManager.reset()
+
+
+func test_lights_out_ends_in_the_dark_once_and_at_once_on_a_press() -> void:
+	Fx.lights_out(_switch)
+	assert_eq(_switches, 1, "headless: at once")
+	Motion.force_live = true
+	for press in [false, true]:
+		_switches = 0
+		Fx.lights_out(_switch)
+		assert_eq(_switches, 0, "it is dark first")
+		await wait_process_frames(2)
+		assert_true(Fx.edge.says.visible, "SAVED is said")
+		var frames := Engine.get_process_frames()
+		if press:
+			get_viewport().push_input(_key(KEY_K))
+		await wait_until(func() -> bool: return _switches > 0, 5.0)
+		if press:
+			assert_lt(Engine.get_process_frames() - frames, 6, "a press closes at once")
+		await _until_over()
+		assert_eq(_switches, 1)
+	Fx.hold_saved(false)
+
+
+func test_lights_out_leaves_the_game_standing_under_its_panel() -> void:
+	Motion.force_live = true
+	RunManager.new_campaign(7)
+	var panels := PanelLayer.mount(_arrival(), func() -> StringName: return &"city")
+	panels.open(&"pause")
+	Fx.lights_out(func() -> void:
+		_switches += 1
+		assert_true(panels.standing(), "nothing played on after the save")
+		panels.close_now())
+	for i in 900:  # by hand: the tree stands
+		if _switches > 0:
+			break
+		await get_tree().process_frame
+	assert_eq(_switches, 1)
+	await _until_over()
+	Fx.hold_saved(false)
+	RunManager.reset()
+
+
 func test_a_plan_may_keep_the_press() -> void:
 	Motion.force_live = true
 	var a := _arrival()

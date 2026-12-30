@@ -1517,6 +1517,10 @@
 			"seconds": 4.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_pause_page.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_save_safety.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
@@ -1791,6 +1795,14 @@
 		},
 		"res://tests/unit/test_raid_setup_station.gd": {
 			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_panels_pages.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_panels_stand_still.gd": {
+			"seconds": 25.0,
 			"tier": "fast"
 		}
 	}

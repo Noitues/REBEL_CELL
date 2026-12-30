@@ -132,9 +132,11 @@ Load time is not in anyone's budget: budgets count 1 and 4. To shorten 3: `RunMa
 | In (default) | the house rule, `MotionSkip.verdict`: on a usable button it ends the edge **and** acts, anywhere else it only ends it. The new screen's buttons are live from the first frame of "in" |
 | In, `keep_press = true` | only ends the edge. For edges of 2 s and more, so that a skip never confirms something |
 
-**A panel's key or sticker (PAUSE, HQ, CREW), one rule:** between two modes the edge ends at once, then the panel opens on the new screen. Pressed during "out" or "held" it is remembered until that screen stands. Inside a mode it is not a press at all: what plays is held, never skipped. Both rules hang on one question, `MotionSkip.opens_panel(event)`: the actions in `MotionSkip.PANEL_ACTIONS` (`open_settings`; `open_hq` and `open_crew` as soon as they exist) and every control in the group `MotionSkip.PANEL_STICKERS`. The group "panels" puts its three stickers in that group and holds what plays while a panel is open (`CameraRun` already stands still while a node of `MotionSkip.PAUSE_GROUP` is open).
+**A panel's key or sticker (PAUSE, HQ, CREW), one rule:** between two modes the edge ends at once, then the panel opens on the new screen. Pressed during "out" or "held" it is remembered until that screen stands. Inside a mode it is not a press at all: what plays is held, never skipped. Both rules hang on one question, `MotionSkip.opens_panel(event)`: the actions in `MotionSkip.PANEL_ACTIONS` (`open_settings`, `open_hq_panel`, `open_crew_panel`) and every control in the group `MotionSkip.PANEL_STICKERS`. The three stickers (`PanelTabs`) are in that group, and `PanelLayer` holds what plays while a panel is open (`CameraRun` already stands still while a node of `MotionSkip.PAUSE_GROUP` is open).
 
 During "out" and "held" `Fx.transitioning()` is true; during "in" it is false again (else `MotionSkip` would ignore the press). While it is true no second scene change starts, as today.
+
+**Out of the game:** `Fx.lights_out(on_dark)` is an edge of its own (P4); `plan.says_on_the_way` puts `plan.says` in the middle from the press on.
 
 ### Reduce motion, reduce effects, headless
 Reduce motion or effects: the short fade that exists (`jack_fade_reduced`), no carry flies, end poses. Headless: `on_switch` at once in the same frame, `edge_done` after it; so the tests of today keep passing without waiting.

@@ -537,6 +537,9 @@ const META_SAVED_AVOID := &"saved_avoid"
 func avoid_rects(root: Node) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	_collect_avoid(root, out)
+	for p in get_tree().get_nodes_in_group(PanelLayer.GROUP):
+		if (p as PanelLayer).tabs.is_visible_in_tree():
+			out.append(PanelLayer.LOOK.tabs_at)
 	return out
 
 
@@ -1103,6 +1106,34 @@ func cross(plan: EdgePlan, on_switch: Callable) -> void:
 		await _cross_reduced(plan, on_switch)
 
 
+## Lights out (docs/storyboards/transitions/P4_quit.md): everything is saved; the night closes over the picture with SAVED on it, then
+## `on_dark` once, which closes the window. A press closes at once; so do reduce motion or effects and headless. Never over
+## `EdgeLook.quit_most`.
+func lights_out(on_dark: Callable) -> void:
+	if _jacking or not effects_enabled() or not Motion.camera_moves_allowed() or (DisplayServer.get_name() == "headless" and not Motion.force_live):
+		on_dark.call()
+		return
+	hold_saved(true)  # the word stands in the middle, not in the corner
+	for asked in PageTransition.open_modals(self):
+		asked.visible = false  # the question is answered: gone with the press
+	for panels: PanelLayer in get_tree().get_nodes_in_group(PanelLayer.GROUP):
+		if panels.page() != null:
+			panels.page().visible = false  # the dark picture under it stays
+	var plan := EdgePlan.new(&"quit")
+	plan.says = tr("SAVED")
+	plan.says_on_the_way = true
+	_leaving = true
+	cross(plan, on_dark)
+	_leaving = false
+	get_tree().create_timer(EdgeLayer.LOOK.quit_most, true, false, true).timeout.connect(func() -> void:
+		if edge.plan == plan:
+			edge.end())
+
+
+## True while `lights_out` begins: the open panel stays, so the game stands still until the window closes.
+var _leaving := false
+
+
 ## The edge layer: the cover is full (the scene may change) or lifts (the arriving screen has its presses).
 func edge_covered(on: bool) -> void:
 	_cover_opaque = on
@@ -1280,6 +1311,8 @@ func _wait_arrival(tick: Callable = Callable()) -> void:
 ## Jacking on / off (ANIM-R1 M1): the cover takes the mouse and `_input` swallows every
 ## other press while a jack runs, so the page under it (or arriving) takes no input.
 func _set_jacking(on: bool) -> void:
+	if on and not _leaving:
+		get_tree().call_group(PanelLayer.GROUP, &"close_now")
 	_jacking = on
 	# ANIM-R2 R3: the gate sees every press before the scene's own `_input` handlers.
 	if input_gate != null:

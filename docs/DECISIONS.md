@@ -10581,5 +10581,9 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 ## 2026-12-30 - A save is never risked, a failed one is said (orchestrator, group doors)
 - `SaveService.save_dict` writes beside the old file (`.new`), reads it back, keeps the last good file as `.bak`, then renames. A broken file gives way to `.bak`; a crash between the renames is finished at the next look. The format is
   unchanged. A file deleted by hand stays deleted (a lone `.bak` is never used); `delete_save` removes all three. A file of a refused version is still refused, without falling back.
-- A failed save shows `> NOT SAVED` in the stamp's place. Quit to title and quit to desktop stay and ask (`ExitDialogs.not_saved`: STAY, QUIT ANYWAY). Closing the window still closes it, saved or not: open.
+- A failed save shows `> NOT SAVED` in the stamp's place. Quit to title and quit to desktop stay and ask (`ExitDialogs.not_saved`: STAY, QUIT ANYWAY). Closing the window by its cross saves and closes, without a question (P4).
 - The engine's empty frame between two scenes (one per scene change, plain grey) has the night's colour now: `rendering/environment/defaults/default_clear_color` in `project.godot`.
+- P1 and P4 of the storyboards (group doors): the pause menu stands from its first frame, no entrance, also for Options and Codex; its stickers have room inside the scroll (RESUME was cut off). A quit from a menu ends in `Fx.lights_out`:
+  saved first, then the night closes over the dark picture with SAVED on it (motion entry `edge_quit_out`; never over `EdgeLook.quit_most` = 0.6 s; a press, reduce motion or effects close at once), the game standing still until the window
+  is gone. The window's own cross saves and closes without a picture.
+- Panels and edges joined: `MotionSkip.PANEL_ACTIONS` names `open_hq_panel` and `open_crew_panel`, `PanelTabs` is in `PANEL_STICKERS`; under an edge's cover the edge keeps a panel's key itself, ends, and gives it to the new screen.

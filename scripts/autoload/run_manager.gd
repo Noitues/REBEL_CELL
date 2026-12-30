@@ -588,7 +588,10 @@ func quit_game(anyway: bool = false) -> bool:
 	if not saved and not anyway:
 		return false
 	if scene_switching_enabled:
-		get_tree().quit()
+		if saved:
+			Fx.lights_out(get_tree().quit)
+		else:
+			get_tree().quit()
 	return true
 
 
@@ -696,6 +699,7 @@ func change_scene(scene_path: String, plan: EdgePlan = null) -> void:
 	if scene_switching_enabled and _changed_frame == Engine.get_process_frames():
 		return
 	_changed_frame = Engine.get_process_frames()
+	get_tree().call_group(PanelLayer.GROUP, &"close_now")  # nothing stands still over a scene change
 	SignalBus.scene_change_requested.emit(scene_path)
 	if scene_switching_enabled:
 		if _warmed.erase(scene_path):

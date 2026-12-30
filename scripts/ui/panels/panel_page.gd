@@ -1,0 +1,55 @@
+class_name PanelPage
+extends Control
+## One page of the panels always within reach. What lands first goes into `first`, everything else into `rest`; PanelLayer moves both.
+## A page shows, it never changes the game.
+
+var first := Control.new()
+var rest := Control.new()
+
+
+func _init() -> void:
+	mouse_filter = MOUSE_FILTER_IGNORE
+	for c: Control in [rest, first]:
+		c.mouse_filter = MOUSE_FILTER_IGNORE
+		c.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+		add_child(c)
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+
+
+## Builds the page for `mode` (PanelLayer.MODES) from the facts. Called once, in the tree.
+func fill(_mode: StringName, _facts: PanelFacts) -> void:
+	pass
+
+
+## A key while the page is open. True when it was the page's own.
+func take_key(_event: InputEvent) -> bool:
+	return false
+
+
+## Turns to leaf `i` of the page, when it has leaves.
+func turn_to(_i: int) -> void:
+	pass
+
+
+## True where a press belongs to the page and must not close it.
+func holds(at: Vector2) -> bool:
+	for box: Control in [first, rest]:
+		for c in box.get_children():
+			if c is Control and (c as Control).is_visible_in_tree() and (c as Control).mouse_filter != MOUSE_FILTER_IGNORE \
+					and (c as Control).get_global_rect().has_point(at):
+				return true
+	return false
+
+
+## Moves the things: 0 is not here, 1 is landed, for the first beat and for the rest.
+func land(one: float, two: float, look: PanelLook) -> void:
+	_put(first, one, look)
+	_put(rest, two, look)
+
+
+func _put(c: Control, share: float, look: PanelLook) -> void:
+	c.visible = share > 0.0
+	c.modulate.a = clampf(share * 1.6, 0.0, 1.0)
+	c.pivot_offset = size * 0.5
+	c.scale = Vector2.ONE * (1.0 + look.loom * (1.0 - share))
+	c.position.y = -look.drop * (1.0 - share)

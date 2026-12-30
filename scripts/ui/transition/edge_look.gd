@@ -42,6 +42,10 @@ extends Resource
 @export var wisps: float = 0.34
 @export var wisp_px: float = 84.0
 @export var wisp_high: float = 16.0
+## A word said on the way (`EdgePlan.says_on_the_way`), in the middle of the picture (px of a 720 high screen).
+@export var said_px: float = 40.0
+## The way out of the game never holds the window longer than this (s).
+@export var quit_most: float = 0.6
 ## STILL: how much of the thin step lies over the picture.
 @export var still_hides: float = 0.62
 

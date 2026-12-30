@@ -278,9 +278,9 @@ func _dress() -> void:
 	m.set_shader_parameter(&"from_side", plan.from_side)
 	m.set_shader_parameter(&"still", 0.0)
 	says.text = "> " + plan.says
-	says.add_theme_font_size_override(&"font_size", roundi(LOOK.says_px * screen.y / 720.0))
+	says.add_theme_font_size_override(&"font_size", roundi((LOOK.said_px if plan.says_on_the_way else LOOK.says_px) * screen.y / 720.0))
 	says.reset_size()
-	says.position = screen * LOOK.says_at - says.size * 0.5
+	says.position = screen * (Vector2.ONE * 0.5 if plan.says_on_the_way else LOOK.says_at) - says.size * 0.5
 	carries.carry(plan.carry)
 	if plan.cover == EdgePlan.Cover.STILL:
 		_take_still()
@@ -328,7 +328,7 @@ func _paint() -> void:
 		elif part == Part.OUT or part == Part.RIDE:
 			c.lift(out)
 	carries.refresh()
-	says.visible = part == Part.HELD and plan.says != "" and (plan.says_at_once or (_switched and _t >= LOOK.says_after))
+	says.visible = plan.says != "" and (part == Part.OUT and plan.says_on_the_way or part == Part.HELD and (plan.says_at_once or plan.says_on_the_way or (_switched and _t >= LOOK.says_after)))
 
 
 func _landing(key: StringName) -> Rect2:

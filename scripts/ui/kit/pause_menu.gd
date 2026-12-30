@@ -46,6 +46,7 @@ var _other_notes: bool = true
 ## The campaign code field (null without a campaign).
 var code_field: CodeField = null
 var _host: VBoxContainer
+var _room: MarginContainer
 var resume_button: HoloSticker
 ## ABANDON-QUIT: the destructive rows (null when the menu has none) and the open exit dialog.
 var abandon_run_button: Button = null
@@ -63,6 +64,8 @@ const MENU_SIZE := Vector2(760, 520)
 const RESUME_PX := 34
 const ROW_PX := 22
 const STICKER_SCALE_MAX := 1.5
+## Room round the stickers inside the scroll (px).
+const STICKER_ROOM := int(VinylSticker.FOCUS_HALO_PX + ConfirmDialog.FOCUS_ROOM * 0.5)
 ## The grease-pencil notes: type step and tilt (deg) under Resume, the abandon sticker and quit.
 const NOTE_STEP := UiTheme.LABEL
 const RESUME_NOTE_TILT := -2.0
@@ -98,7 +101,14 @@ func _init() -> void:
 	panel.body.add_child(scroll)
 	_host = VBoxContainer.new()
 	_host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(_host)
+	# The scroll clips what it holds: room round it for a focused sticker's tilt, grow and lime halo (RESUME was cut off at the top).
+	_room = MarginContainer.new()
+	_room.name = "StickerRoom"
+	_room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for side in [&"margin_left", &"margin_top", &"margin_right", &"margin_bottom"]:
+		_room.add_theme_constant_override(side, STICKER_ROOM)
+	scroll.add_child(_room)
+	_room.add_child(_host)
 	_menu = VBoxContainer.new()
 	_menu.name = "Menu"
 	_host.add_child(_menu)
@@ -121,6 +131,7 @@ func _init() -> void:
 	resume_chip.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	resume_hint = InputPrompt.chip_label(resume_chip)
 	var resume_box := resume_cell.get_parent().get_parent()  # the cell: [sticker + note beside], hint, note below
+	resume_box.add_theme_constant_override(&"separation", int(VinylSticker.FOCUS_HALO_PX))  # the key hint clear of the halo
 	resume_box.add_child(resume_chip)
 	_resume_beside = _notes[0]
 	_resume_below = PencilWords.new(_resume_beside.words, RESUME_NOTE_TILT)
@@ -188,7 +199,7 @@ func _fit_height() -> void:
 	var w := menu_width() if is_inside_tree() else MENU_SIZE.x  # (its header's words are styled in the tree)
 	custom_minimum_size.x = w
 	size.x = w
-	var want := _panel.get_combined_minimum_size().y + _host.get_combined_minimum_size().y
+	var want := _panel.get_combined_minimum_size().y + _room.get_combined_minimum_size().y
 	var most := MENU_SIZE.y
 	if is_inside_tree():
 		most = minf(most, get_viewport_rect().size.y - global_position.y - FIT_MARGIN)
@@ -227,7 +238,7 @@ const HEADER_SLACK := 8.0
 ## notes sit below their stickers and drop with it. Returns the menu's wanted height with the notes as set.
 func _fit_notes(want: float, most: float) -> float:
 	var bare := want - _notes_extra_h(note_mode, _other_notes)
-	var budget := maxf(MENU_SIZE.x, custom_minimum_size.x) - UiTheme.SP_XL  # M14 12Q-MENUS: the width the header took
+	var budget := maxf(MENU_SIZE.x, custom_minimum_size.x) - UiTheme.SP_XL - STICKER_ROOM * 2.0  # M14 12Q-MENUS: the width the header took
 	var modes: Array = [[NoteMode.BESIDE, true], [NoteMode.BELOW, true], [NoteMode.NONE, false]]
 	var pick: Array = modes[2]
 	for m in modes:
@@ -326,7 +337,7 @@ static func code_line() -> String:
 		TranslationServer.translate(" (local: REBEL_CELL is built from your profile)") if RunManager.corporation.generated_from_profile else ""]
 
 
-## The menu's glass (it drops in when the menu opens, Animation pass ANIM-6).
+## The menu's glass.
 var _panel: CrtWindow = null
 
 
@@ -341,7 +352,7 @@ func _notification(what: int) -> void:
 		# width: fitted again after the first layout.
 		if not get_tree().process_frame.is_connected(_fit_height):
 			get_tree().process_frame.connect(_fit_height, CONNECT_ONE_SHOT)
-		PageTransition.enter(_panel, PageTransition.Look.GLASS)
+		# No entrance (docs/storyboards/transitions/P1_pause.md): the menu stands and works from its first frame.
 	if what == NOTIFICATION_VISIBILITY_CHANGED or what == NOTIFICATION_READY:
 		if is_visible_in_tree():
 			_cover_screen.call_deferred()
@@ -355,6 +366,11 @@ func _notification(what: int) -> void:
 	elif what == NOTIFICATION_PREDELETE or what == NOTIFICATION_EXIT_TREE:
 		if _return_focus != null and is_instance_valid(_return_focus) and _return_focus.is_inside_tree():
 			_return_focus.grab_focus.call_deferred()
+
+
+## The menu lies on the layer of the panels, which keeps the picture behind dark: its own backdrop only stops the clicks.
+func lies_on_panels() -> void:
+	_backdrop.self_modulate.a = 0.0
 
 
 ## Stretches the backdrop over the whole viewport, wherever the menu sits.
@@ -593,7 +609,6 @@ func _open_sub(page: Control) -> void:
 	page.minimum_size_changed.connect(_place_sub_host)
 	_place_sub_host()
 	_panel.visible = false
-	PageTransition.enter(page, PageTransition.Look.GLASS)
 	UiWrap.fit(page)
 	UiFocus.trap.call_deferred(page)
 	UiFocus.focus_first(page)
