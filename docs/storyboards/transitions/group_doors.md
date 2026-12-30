@@ -14,7 +14,7 @@ Boards: A1, A2, A4, A5, P1, P2, P3, P4, H7. Interface of the shared pieces: `../
 | P2 to title | slant to far | our block, or photo to light | 1.3 |
 | P3 resume | end of A4 or A5 | block or photo | last 0.6 of those |
 | P4 quit | none | our light, last | 0.45 |
-| H7 file to title | stays far | the city behind the paper | 1.9 |
+| H7 file to title | stays far | the city behind the paper | lost 1.55, won 1.25, and the load |
 
 ## 2. What the films of today show (nine edges, 6 fps, software renderer)
 1. **One plain grey frame (75, 75, 75)** at A4, P2 and H7: the engine's empty window between two scenes.
