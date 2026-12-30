@@ -86,8 +86,8 @@ func _large(q: Dictionary) -> void:
 	_step = THING_STEP if many <= 4 else THING_TIGHT
 	_photo(q, PHOTO_AT, PHOTO, -2.5, first)
 	_paint_first.append(func() -> void:
-		var w := PanelKit.say(first, tr(String(q["job"])).to_upper(), Vector2(66, 372), 30, Palette.TEXT_HI)
-		PanelKit.say(first, tr(String(q["level"])), Vector2(76 + w, 371), 20, Palette.STICKER_FILL_YELLOW[0])
+		var w := PanelKit.say(first, tr(String(q["job"])).to_upper(), Vector2(66, 374), 36, Palette.TEXT_HI)
+		PanelKit.say(first, tr(String(q["level"])), Vector2(76 + w, 373), 20, Palette.STICKER_FILL_YELLOW[0])
 		_heart(Vector2(78, 398), 11, Palette.CELL_ACID)
 		PanelKit.say(first, "%d / %d" % [q["hp"], q["hp_most"]], Vector2(98, 406), 22, Palette.TEXT_HI)
 		if q["out"] != "":
@@ -134,7 +134,11 @@ func _right(q: Dictionary) -> void:
 	if not (q["implants"] as Array).is_empty():
 		pencil(tr("Implants"), Vector2(RIGHT - 4, y))
 		y = _things(q["implants"], y + 52.0) + 12.0
-	if q["says"] != "":
+	var helps: Dictionary = q.get("helps", {})
+	if q["out"] == "" and not helps.is_empty():
+		pencil(tr("In the fights of others, once"), Vector2(RIGHT - 4, y))
+		y = _things([helps], y + 52.0) + 12.0
+	elif q["says"] != "":
 		pencil(tr("At a place, in a raid"), Vector2(RIGHT - 4, y))
 		var words := tr(String(q["says"]))
 		_paint.append(func() -> void:
@@ -153,8 +157,8 @@ func _things(all: Array, from: float) -> float:
 		_paint.append(func() -> void:
 			if has_sign:
 				PanelKit.sign(rest, q["sign"], Vector2(RIGHT + 17, at + 4), 16)
-			PanelKit.fit(rest, tr(String(q["name"])).to_upper(), Vector2(x, at), RIGHT_W - (x - RIGHT), 19, Palette.TEXT_HI)
-			PanelKit.block(rest, words, Vector2(x, at + 20), RIGHT_W - (x - RIGHT), 15, Palette.TEXT_MID, 2))
+			PanelKit.fit(rest, tr(String(q["name"])).to_upper(), Vector2(x, at), RIGHT_W - (x - RIGHT), 18, Palette.TEXT_MID)
+			PanelKit.block(rest, words, Vector2(x, at + 19), RIGHT_W - (x - RIGHT), 14, Palette.TEXT_LO, 2))
 		target(Rect2(RIGHT - 6, at - 20, RIGHT_W + 12, 58), q)
 		y += _step
 	return y
@@ -197,7 +201,7 @@ func _others() -> void:
 	for i in others.size():
 		var q: Dictionary = others[i]
 		var x := OTHERS_AT.x + i * step
-		_photo(q, Vector2(x, OTHERS_AT.y - 6), OTHER, 1.5, rest)
+		_photo(q, Vector2(x, OTHERS_AT.y - 6), OTHER, 1.5, rest).modulate.a = PanelLayer.LOOK.aside
 		_paint.append(func() -> void: _beside(q, Vector2(x + OTHER.x + 40, OTHERS_AT.y), step - OTHER.x - 48.0))
 		target(Rect2(x, OTHERS_AT.y - 6, step - 8.0, OTHER.y + 8), {}, null, Callable(), choose.bind(q["id"]))
 
@@ -208,8 +212,8 @@ func _beside(q: Dictionary, at: Vector2, room: float) -> void:
 	PanelKit.sign(rest, q["sign"], at + Vector2(4, 20), 15)
 	if q.get("open", false):
 		ChoiceMark.draw(rest, at + Vector2(-40, 0))
-	PanelKit.fit(rest, tr(String(q["job"])).to_upper(), at + Vector2(26, 27), room - 26.0, 18, Palette.TEXT_HI)
-	PanelKit.say(rest, tr(String(q["level"])), at + Vector2(-10, 54), 16, Palette.STICKER_FILL_YELLOW[0])
+	PanelKit.fit(rest, tr(String(q["job"])).to_upper(), at + Vector2(26, 27), room - 26.0, 17, Palette.TEXT_MID)
+	PanelKit.say(rest, tr(String(q["level"])), at + Vector2(-10, 54), 15, Palette.TEXT_MID)
 	if q["out"] != "":
 		PanelKit.say(rest, tr(String(q["out"])), at + Vector2(-10, 80), 16, Palette.NET_CYAN)
 	elif q["post"].is_empty():
@@ -217,8 +221,12 @@ func _beside(q: Dictionary, at: Vector2, room: float) -> void:
 	else:
 		PanelKit.sign(rest, q["post"]["sign"], at + Vector2(2, 74), 13)
 		PanelKit.fit(rest, tr(String(q["post"]["name"])), at + Vector2(22, 80), room - 22.0, 15, PanelKit.LOOK.border)
-		if q["post"]["says"] != "":
+		if q["post"]["says"] != "" and (q.get("helps", {}) as Dictionary).is_empty():
 			PanelKit.say(rest, tr(String(q["post"]["says"])), at + Vector2(-10, 100), 13, Palette.TEXT_MID, 0.0, Palette.body_medium())
+	var helps: Dictionary = q.get("helps", {})
+	if q["out"] == "" and not helps.is_empty():
+		var used: bool = helps.get("used", false)
+		PanelKit.fit(rest, tr("HAS HELPED") if used else tr("CAN HELP: %s") % tr(String(helps["name"])), at + Vector2(-10, 104), room + 10.0, 16, Palette.TEXT_LO if used else Palette.STICKER_FILL_YELLOW[0])
 
 
 # --- in a raid ---------------------------------------------------------------------------------

@@ -266,3 +266,16 @@ func test_what_the_crew_did_is_saved_and_absent_at_its_default() -> void:
 	assert_false(c.to_dict().has("last_run"))
 	c.last_run = {"name": "A", "heat": 6}
 	assert_eq(int(CampaignState.from_dict(c.to_dict()).last_run["heat"]), 6)
+
+
+func test_a_card_of_the_four_wedge_fight_comes_up_large_with_its_words() -> void:
+	_layer.mode_of = func() -> StringName: return &"fight"
+	_layer.facts_of = FIXTURE.read
+	_layer.open(&"crew")
+	_layer.finish()
+	await get_tree().process_frame
+	var all := _layer.page().find_children("*", "Control", true, false).filter(func(c: Node) -> bool: return c is BuffCard)
+	assert_eq(all.size(), 8, "five in hand, three piles to come")
+	for c: BuffCard in all:
+		assert_true(SCREEN.encloses(c.get_global_rect()), c.card["name"])
+	assert_eq(_layer.page().find_children("*", "Control", true, false).filter(func(c: Node) -> bool: return c is SpinnerMini or c is ZineCard).size(), 0, "no wheel of one's own, no card of the old fight")

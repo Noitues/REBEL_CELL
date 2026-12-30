@@ -14,6 +14,7 @@ const EYE_STEPS := 12
 const EYE_W := 0.4
 const CARD_GAP := 10.0
 const CARD_MOST := 1.3
+const BUFF_LARGE := 1.9
 const OFFER_GAP := 10.0
 ## Longer than any flight here: a skip steps this far.
 const SKIP := 10.0
@@ -149,6 +150,9 @@ func target(r: Rect2, thing: Dictionary, box: Control = null, own: Callable = Ca
 ## Cards `ids` in rows from `at`, as large as `room` lets them be; the same ones lie together with their number when `gather`.
 func cards(ids: Array, at: Vector2, room: Vector2, gather: bool, box: Control = null) -> void:
 	var piles: Array = []
+	if not ids.is_empty() and ids[0] is Dictionary:
+		_buffs(ids, at, room, gather, box if box != null else rest)
+		return
 	for id: StringName in ids:
 		if gather and piles.any(func(q: Array) -> bool: return q[0] == id):
 			for q: Array in piles:
@@ -158,7 +162,7 @@ func cards(ids: Array, at: Vector2, room: Vector2, gather: bool, box: Control = 
 			piles.append([id, 1])
 	if piles.is_empty():
 		return
-	var s := _card_scale(piles.size(), room)
+	var s := _card_scale(piles.size(), room, ZineCard.STICKER_SIZE)
 	var step := ZineCard.STICKER_SIZE * s + Vector2.ONE * CARD_GAP
 	var across := maxi(1, floori((room.x + CARD_GAP) / step.x))
 	for i in piles.size():
@@ -176,10 +180,34 @@ func cards(ids: Array, at: Vector2, room: Vector2, gather: bool, box: Control = 
 			_number(c, piles[i][1], Vector2(ZineCard.STICKER_SIZE.x * s - 6.0, 8.0))
 
 
-static func _card_scale(n: int, room: Vector2) -> float:
+## The same for the cards of the four-wedge fight.
+func _buffs(all: Array, at: Vector2, room: Vector2, gather: bool, box: Control) -> void:
+	var piles: Array = []
+	for q: Dictionary in all:
+		var i := piles.find_custom(func(p: Array) -> bool: return p[0]["id"] == q["id"]) if gather else -1
+		if i >= 0:
+			piles[i][1] += 1
+		else:
+			piles.append([q, 1])
+	var of := BuffCard.LOOK.size
+	var s := _card_scale(piles.size(), room, of)
+	var step := of * s + Vector2.ONE * CARD_GAP
+	var across := maxi(1, floori((room.x + CARD_GAP) / step.x))
+	for i in piles.size():
+		var q: Dictionary = piles[i][0]
+		var c := BuffCard.new(q, s, i)
+		@warning_ignore("integer_division")
+		c.position = at + Vector2(i % across, i / across) * step
+		box.add_child(c)
+		if piles[i][1] > 1:
+			_number(c, piles[i][1], of * s - Vector2(14, 18))
+		target(Rect2(c.position, c.size), {"sign": {}, "name": q["name"], "says": q["says"]}, box, func() -> Control: return BuffCard.new(q, BUFF_LARGE, 0))
+
+
+static func _card_scale(n: int, room: Vector2, of: Vector2) -> float:
 	var s := CARD_MOST
 	while s > 0.5:
-		var step := ZineCard.STICKER_SIZE * s + Vector2.ONE * CARD_GAP
+		var step := of * s + Vector2.ONE * CARD_GAP
 		if floori((room.x + CARD_GAP) / step.x) * floori((room.y + CARD_GAP) / step.y) >= n:
 			break
 		s -= 0.04
