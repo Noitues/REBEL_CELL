@@ -193,6 +193,8 @@ var houses: Dictionary = {}
 ## The cue list says when the combo of the next frame is named (`name_now`), not the blow.
 var cued := false
 var _is_cued := false
+var _loop_ids := PackedInt32Array()  # which of the combo's units each loop begins with: a loop keeps its line when another leaves the picture
+var _name_by := -1  # the loop the name was put to
 var _word_wait := 0.0  # seconds until a combo is named: what made it is down first
 
 
@@ -389,8 +391,14 @@ func end_combo() -> void:
 	if _now.is_empty():
 		return
 	_lay_pencil()
-	if _named != null and _named.visible:
-		_named.peel()
+	if _named != null and _named.visible and _name_by != GONE:
+		_drop_name()
+
+
+## The name peels off by itself; the loops stay.
+func _drop_name() -> void:
+	_name_by = GONE
+	_named.peel()
 
 
 # --- when it reaches whom ------------------------------------------------------------------
@@ -541,6 +549,7 @@ func _name_combo(jump: bool) -> void:
 		_named.queue_free()
 	_named = RaidSticker.new(word, UiTheme.DISPLAY, RaidSticker.YELLOW, -5.0).stamp_only()
 	_named.name = "ComboName"
+	_name_by = -1
 	add_child(_named)
 	_named.reset_size()
 	_put_name()
@@ -554,6 +563,8 @@ func _name_combo(jump: bool) -> void:
 const CLEAR_OF_THEM := 1.35
 ## Or this far (of its own width) beside it.
 const BESIDE := 0.06
+## `_name_by` once the name has peeled off.
+const GONE := -2
 
 
 ## The combo's word goes on the upper edge of its loop, where the camera has it now.
@@ -562,6 +573,11 @@ func _put_name() -> void:
 	if c.is_empty():
 		return
 	var loop := _loops_of(c)[0]
+	if _name_by >= 0 and _named.visible and _loop_ids[0] != _name_by:
+		_drop_name()  # its loop has left the picture
+	if _name_by == GONE:
+		return
+	_name_by = _loop_ids[0]
 	var at := Vector2(loop.get_center().x, loop.position.y)
 	var bar := TOP_BAR * (k() if stage.near() < 0.5 else size.y / 1080.0)
 	if at.y - _named.size.y * 0.8 < bar * 0.75 and loop.size.y > _named.size.y * 3.0:  # no room above a large one: on its lower edge, not on who is in it
@@ -573,7 +589,7 @@ func _put_name() -> void:
 		goes.x = lerpf(goes.x, beside, smoothstep(0.0, 0.5, (bar - goes.y) / _named.size.y))
 	var stays := goes.clamp(Vector2(room.position.x, bar), (room.end - _named.size).max(room.position))
 	if _named.visible and -_word_wait >= name_seconds and absf(goes.x - stays.x) > _named.size.x * 0.5:
-		end_combo()  # it has been read, and what it names leaves the picture: it does not slide along the edge
+		_drop_name()  # it has been read, and what it names leaves the picture: it does not slide along the edge
 		return
 	_named.position = stays
 
@@ -617,11 +633,13 @@ func _met_by(c: Dictionary) -> PackedVector2Array:
 func _loops_of(c: Dictionary) -> Array[Rect2]:
 	var whole := _loop_of(c)
 	_loop_since = PackedFloat32Array([Array(_met_since).min() if not _met_since.is_empty() else INF])
+	_loop_ids = [0]
 	var r := stage.px(look.body_high * stage.bulk) * RING_R
 	if stage.near() < 0.5 or int(c["street"]) >= 0 or (whole.size.x < r * 6.0 and PencilShapes.bounds(_met_by(c)).size.x < r * 4.0):
 		return [whole]
 	var out: Array[Rect2] = []
 	var due := PackedFloat32Array()
+	var ids := PackedInt32Array()
 	var pts := _met_by(c)
 	for n in pts.size():
 		var ring := Rect2(pts[n] - Vector2(r, r * 0.8), Vector2(r, r * 0.8) * 2.0)
@@ -637,12 +655,14 @@ func _loops_of(c: Dictionary) -> Array[Rect2]:
 		if not joined:
 			out.append(ring)
 			due.append(_met_since[n])
+			ids.append(n)
 	for i in out.size():
 		out[i] = out[i].intersection(Rect2(Vector2.ZERO, size).grow(-RING_EDGE))
 	if out.is_empty():
 		out.append(whole)
 	else:
 		_loop_since = due
+		_loop_ids = ids
 	return out
 
 
@@ -1000,9 +1020,10 @@ func _lay_pencil() -> void:
 		var begun := _edges.keys()
 		_edges.clear()
 		for i in loops.size():
-			if loops[i].has_area() and (still or begun.has("combo%d" % i)) and _word_wait <= -look.loop_after and _loop_since[i] >= look.loop_next:  # after the name, and when all in it are reached
-				_edges["combo%d" % i] = PencilShapes.hand_circle(loops[i].get_center(), loops[i].size * 0.5, 3 + i)
-				_call.circle("combo%d" % i, loops[i].get_center(), loops[i].size * 0.5, GreasePencilMark.Ink.PLAN, 3 + i, PencilSet.AUTO, stage.near() > 0.5)  # on the map a finer line: the ring is small there
+			var n := _loop_ids[i]
+			if loops[i].has_area() and (still or begun.has("combo%d" % n)) and _word_wait <= -look.loop_after and _loop_since[i] >= look.loop_next:  # after the name, and when all in it are reached
+				_edges["combo%d" % n] = PencilShapes.hand_circle(loops[i].get_center(), loops[i].size * 0.5, 3 + n)
+				_call.circle("combo%d" % n, loops[i].get_center(), loops[i].size * 0.5, GreasePencilMark.Ink.PLAN, 3 + n, PencilSet.AUTO, stage.near() > 0.5)  # on the map a finer line: the ring is small there
 	_lay_end()
 	if pointed["what"] != "":
 		var at := spot_of(pointed)

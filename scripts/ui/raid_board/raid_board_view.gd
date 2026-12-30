@@ -471,6 +471,9 @@ func _points_of(what: String) -> PackedVector2Array:
 				out.append_array(_points_of("held+trap"))
 			"all":
 				out.append_array(marks.held_at())
+			"rest":  # all but the first, whom the camera has seen
+				var at := marks.held_at()
+				out.append_array(at.slice(mini(1, at.size() - 1)) if not at.is_empty() else at)
 			"place", "cause":
 				out.append(_what[one])
 			"near":
