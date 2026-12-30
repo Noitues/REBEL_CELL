@@ -38,3 +38,12 @@ The orchestrator reviews and approves; nothing is built from an unapproved board
 | firstnight: the start of a campaign | A3, A6, B4 | after city | listed |
 | end: won and lost | H1, H3, H6 | after city | listed |
 | stickers | G2 | after city | listed |
+
+## Always within reach (designer, 2026-12-30)
+The designer confirmed "down is in" and added: "Several UI aspects should be always available like the pause menu, like the HQ panel, crew panel, etc. they all provide information necessary for players to understand their power, abilities, and options during raids, netrun combats. Only not available while in the title screen."
+So everywhere but the title: pause, HQ, crew (and what else the group "panels" finds) open over whatever is going on, from the same place on the screen and the same key, and close back to exactly the same state. They are things laid over the city, not places: the camera stays, nothing cuts. In a fight, a netrun and a raid they inform; what may be changed where follows the rules, never the panel.
+Every board leaves their fixed place on the screen free and says what happens when one is opened in the middle of it.
+
+| Group | Edges | Who | Stage |
+|---|---|---|---|
+| panels: always within reach | HQ, crew, deck and powers, Heat and raid, pause (P1 with doors), from every mode | helper panels | listed |
