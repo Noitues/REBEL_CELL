@@ -24,7 +24,7 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | Raid | **Slow Burn 13**: a column walks real streets in 3 groups, we place roadblocks and spring 5 traps by hand and burn evidence; 5 unit kinds, 6 site kinds | 28 Dec | rules and gaps: `handoff/raid_reintegration/ROADMAP.md`; recordings `tools/raid_board_lab/fixtures/` | confirmed |
 | Who can be destroyed in a raid | Only by the container, WIPEOUT, BACKFIRE and BUSY HANDS. A truck that rams a wall drives on | 29 Dec | as above | confirmed |
 | Campaign | Free city map in 3 tiers, Heat marks at 25 / 50 / 75 / 100, five tier 3 sites that each switch off one boss ability, `/root` wheel of five stickers, corp HQ | 28 Dec | facts in `storyboards/PROGRAM.md` | confirmed |
-| Boss of the Solace HQ | AUTOCLAVE, three phases | 10 Dec | `tools/fight_lab/fixtures/solace_boss*` | confirmed |
+| Bosses of the HQ | Five, chosen by the number of the campaign: **AUTOCLAVE, THE BLOOM, TRIAGE, INFORMED CONSENT, HELIX**; each has five powers, every tier 3 site we win switches one off for good. The recorded boss fight is AUTOCLAVE (three phases); the city fixture `world_1.json` is a campaign of THE BLOOM | 28 Dec | browser build, `joined.js` / `fw.js`; `tools/fight_lab/fixtures/solace_boss*` | confirmed (read in the build) |
 
 ## The look
 | Part | Current version | Since | Where | Certainty |
