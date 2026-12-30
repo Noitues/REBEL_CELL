@@ -24,12 +24,16 @@ const MEASURE := 1000.0
 const OVERDRAW := 160.0
 ## The blueprint is out of the picture when so much of the city is what it is made of.
 const PLAN_GONE := 0.9
+## On the way in from the city the blueprint comes up in this last share of it.
+const PLAN_RISES := 0.31
 ## In `hush_in` seconds the city is there but for e to the minus this.
 const HUSH_FOLLOW := 3.0
 const HUSH_COMES := 4.0  # a second, for a passing one
 
 var look: RaidBoardLookData
 var camera := CityIsoCamera.new()
+## Where the camera of the city stood as the way in began; null: as the look says.
+var arrive_pose: CityIsoCamera
 var model: RaidBoardModel
 ## What the raid does to the city: foam and flames; the objects of the other traps; the units as models.
 var effects: RaidBoardEffects
@@ -375,10 +379,21 @@ func push(area: Rect2, share: float) -> void:
 ## The way in from the city map: `share` 0 looks as the map's camera does, wider; 1 is the whole raid from above.
 func arrive(share: float) -> void:
 	var s := smoothstep(0.0, 1.0, share)
-	camera.yaw_deg = lerp_angle(deg_to_rad(look.arrive_from.x), deg_to_rad(look.yaw_deg), s) * 180.0 / PI
-	camera.pitch_deg = lerpf(look.arrive_from.y, look.pitch_deg, s)
-	camera.ortho = _home_ortho * lerpf(look.arrive_wide, 1.0, s)
-	camera.target = _home
+	var from := arrive_pose
+	if from == null:
+		from = camera.copy()
+		from.yaw_deg = look.arrive_from.x
+		from.pitch_deg = look.arrive_from.y
+		from.ortho = _home_ortho * look.arrive_wide
+		from.target = _home
+	camera.yaw_deg = lerp_angle(deg_to_rad(from.yaw_deg), deg_to_rad(look.yaw_deg), s) * 180.0 / PI
+	camera.pitch_deg = lerpf(from.pitch_deg, look.pitch_deg, s)
+	camera.ortho = lerpf(from.ortho, _home_ortho, s)
+	camera.target = from.target.lerp(_home, s)
+	var plan := smoothstep(1.0 - PLAN_RISES, 1.0, share)  # the blueprint gives way to the city as it does down in the street
+	(_meshes["plan"] as Node3D).visible = plan > 0.0
+	(_meshes["road"] as Node3D).visible = share >= 1.0  # its road bed is one dark tone from above: until then the city's own lit streets are seen
+	(_mats["plan"] as ShaderMaterial).set_shader_parameter(&"stuff", 1.0 - plan)
 	_aim()
 
 
