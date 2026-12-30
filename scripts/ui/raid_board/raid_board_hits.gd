@@ -18,7 +18,10 @@ const FOAM_FLUNG := 26
 const CAR_KNOCK := 0.55
 const FLARE_KNOCKS: Array[float] = [1.0, 0.45]
 const FLARE_WIDE := 1.1
-const FLARE_LIGHT := 1.3
+const FLARE_LIGHT := 0.8
+## How far any light starts from white, and that of fire: it stays yellow.
+const BLINK := 0.5
+const FIRE_BLINK := 0.15
 const FLARE_SPARKS := 22
 
 var look: RaidBoardLookData
@@ -26,6 +29,8 @@ var stage: RaidBoardStage
 var model: RaidBoardModel
 ## Where the camera is knocked to now (px).
 var kick := Vector2.ZERO
+## Seconds from a frame to the crash of the roadblock that breaks in it.
+var ram_after := 0.0
 var _glow: GradientTexture2D
 var _list: Array[Dictionary] = []  # {kind, at: city metres, corner (-1 = none), t: seconds since it struck, less than 0 before}
 var _flares: Array[Dictionary] = []  # the fire takes a group: {at: city metres, t: as above, share: how hard}
@@ -36,6 +41,7 @@ func _init(p_look: RaidBoardLookData, p_stage: RaidBoardStage) -> void:
 	look = p_look
 	stage = p_stage
 	name = "Hits"
+	ram_after = look.ram_charge
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -59,7 +65,7 @@ static func between(before: Dictionary, now: Dictionary) -> Array[Dictionary]:
 	var box := RaidBoardMarks.fresh_box(before, now)
 	if box >= 0:
 		out.append({"kind": "BOX", "corner": -1, "street": box, "us": []})
-	for e: float in before["roadblocks"]:
+	for e: float in before["roadblocks"] if not now["did"] in ["moved", "gate"] else []:  # lifted or opened, not broken
 		if (now["roadblocks"] as Array).has(e) or (now["containers"] as Array).has(e):
 			continue
 		if (before["units"] as Array).any(func(u: Dictionary) -> bool: return int(u["smash"]) == int(e)):
@@ -90,7 +96,7 @@ func strike(p_model: RaidBoardModel, before: Dictionary, now: Dictionary, walk: 
 	for q in between(before, now):
 		var box: bool = q["kind"] == "BOX"
 		var at: Vector2 = model.corners[int(q["corner"])] if int(q["corner"]) >= 0 else model.middle(int(q["street"]))[0]
-		_list.append({"kind": q["kind"], "at": at, "corner": q["corner"], "t": -look.drop_seconds if box else (-look.ram_charge if q["kind"] == "WALL" else 0.0)})
+		_list.append({"kind": q["kind"], "at": at, "corner": q["corner"], "t": -look.drop_seconds if box else (-ram_after if q["kind"] == "WALL" else 0.0)})
 		if q["kind"] in ["WALL", "BOX"]:
 			stage.quiet(at, look.effect_radius * 1.6)
 		if q["kind"] == "FOAM":
@@ -107,7 +113,7 @@ func strike(p_model: RaidBoardModel, before: Dictionary, now: Dictionary, walk: 
 					run = stage.effects.takes(q["kind"], far)
 				var wait := maxf(walk, run)
 				_reached[id] = -wait
-				stage.figures.knock(id, wait, q["kind"])
+				stage.figures.knock(id, wait, q["kind"], at)  # JOIN (acts): where it comes from
 				if q["kind"] == "FIRE":
 					lit[int(u["corner"])] = wait
 		var groups := lit.keys()
@@ -225,5 +231,5 @@ func _shine(at: Vector2, tone: Color, t: float, much: float) -> void:
 	var share := clampf((t - look.hit_hold) / (look.hit_seconds - look.hit_hold), 0.0, 1.0)
 	var r := maxf(stage.px(look.hit_wide), look.trap_px * 3.0 * size.y / 1080.0) * lerpf(0.75, 1.2, share)
 	if share <= 0.0:
-		tone = tone.lerp(Palette.NO_TINT, 0.5)
+		tone = tone.lerp(Palette.NO_TINT, FIRE_BLINK if tone == look.fire else BLINK)
 	draw_texture_rect(_glow, Rect2(stage.pixel(at) - Vector2(r, r * FLAT), Vector2(r, r * FLAT) * 2.0), false, Color(tone, minf(1.0, look.hit_light * much) * pow(1.0 - share, 2.0)))

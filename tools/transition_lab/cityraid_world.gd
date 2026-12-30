@@ -35,6 +35,8 @@ func _init(city: CityRaidCity, p_stage: RaidBoardStage) -> void:
 		node.name = "Far" + key
 		stage._view.add_child(node)
 		_put(node.material_override, MASS if key == "Mass" else PASSED, "" if key == "Mass" else OLD, DIM if key == "Mass" else "")
+	city._view.remove_child(city.tower)
+	stage._view.add_child(city.tower)
 	city._view.remove_child(city._smoke)
 	stage._view.add_child(city._smoke)
 	_put((city._smoke.multimesh.mesh as QuadMesh).material, SMOKE, "", "")
