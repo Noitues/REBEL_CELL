@@ -15,6 +15,7 @@ uniform vec3 flare = vec3(1.8, 2.7, 4.2); // seconds since the fire came: until 
 uniform float flare_low = 0.6;
 uniform float flare_rest = 0.42;
 uniform float over = 0.7; // up close it is drawn this far before what stands there (world units): the foam it burns swells as far
+uniform float car_wide = 1.25; // and how much wider than the others they are
 uniform vec2 car_flare = vec2(2.6, 0.55);
 uniform float front = 0.0;
 uniform float bulk = 1.0; // of its size on the map
@@ -43,7 +44,7 @@ void vertex() {
 	float high = (mass > 0.92 ? close_high.z : (mass > 0.76 ? close_high.y : (mass > 0.4 ? close_high.x : 0.0))) * mix(0.6, 1.4, vary);
 	vec2 size = mix(vec2(high * mix(0.78, 1.05, fract(vary * 7.0)), high) * up * stage_high, from_above, map);
 	if (car) {
-		size = own * vec2(1.25, 1.0) * pow(bulk, 0.9) * up * 1.45 * mix(1.0, mix(seed > 0.2 ? car_flare.x : 0.5, 1.0, smoothstep(0.12, 0.12 + car_flare.y, past)), 1.0 - map);
+		size = own * vec2(car_wide, 1.0) * pow(bulk, 0.9) * up * 1.45 * mix(1.0, mix(seed > 0.2 ? car_flare.x : 0.5, 1.0, smoothstep(0.12, 0.12 + car_flare.y, past)), 1.0 - map);
 		great = 1.0;
 	}
 	size *= life;
@@ -52,7 +53,7 @@ void vertex() {
 		if (stands[i].z <= 0.0) continue;
 		vec2 o = foot.xz - stands[i].xy;
 		float reach = stands[i].z, before = dot(o, normalize(eye.xz)), beside = abs(dot(o, right.xz));
-		if (length(o) < reach * 0.62) size = vec2(0.0); // the street is bare and black under it
+		if (length(o) < reach * 0.74) size = vec2(0.0); // the street is bare and black under it
 		else if (before > -0.15 * reach && beside < reach * 0.55 + size.x * 0.3) { // a flame before it never reaches past its knees
 			float less = min(1.0, max(0.18 * reach, before * eye.y - 0.1 * reach) / max(size.y, 0.001));
 			size *= less < 0.6 && vary > 0.3 ? 0.0 : less; // and no lawn of little ones there
@@ -84,7 +85,7 @@ void fragment() {
 		float lean = 0.26 * p.y * p.y + k * 0.17 + (own - 0.5) * 0.08 + (shard(vec2(k * 5.1, p.y * 2.2 - t * 1.2)) - 0.5) * 0.24 * p.y;
 		body = max(body, 1.0 - p.y / high - abs(p.x - lean) / (0.14 + 0.07 * own + 0.07 * step(0.8, high)));
 	}
-	body += (tear - 0.5) * (0.24 + 0.6 * p.y) - 0.5 * smoothstep(0.4, 0.5, abs(p.x));
+	body += (tear - 0.5) * (0.24 + 0.6 * p.y) - 1.3 * smoothstep(0.36, 0.5, abs(p.x)) - smoothstep(0.88, 1.0, p.y); // never cut by its card
 	body -= smoothstep(0.05 + 0.16 * shard(vec2(p.x * 8.0 + seed * 7.0, seed)), 0.0, p.y) * 1.3; // no straight foot: it curls in where it stands
 	body += (rb_hash(floor(vec2(p.x * 11.0 + p.y * 5.0, p.y * 6.0 - t * 1.1)) + seed) - 0.5) * 0.08; // broken into facets
 	vec3 col = vec3(0.0);

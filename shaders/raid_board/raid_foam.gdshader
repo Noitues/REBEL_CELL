@@ -94,7 +94,7 @@ void fragment() {
 	vec3 hill = normalize(vec3(here - swell(at.xz + vec2(e, 0.0)), 0.16, here - swell(at.xz + vec2(0.0, e))));
 	vec3 own_way = normalize(mix(way, normalize(round_way), 0.72));
 	float lit = dot(normalize(mix(own_way, hill, 0.6 * close)), normalize(vec3(-0.5, 0.75, 0.42)));
-	vec3 held = lit > 0.7 ? vec3(0.74, 0.74, 0.76) : (lit > 0.36 ? vec3(0.3, 0.33, 0.365) : (lit > -0.05 ? vec3(0.12, 0.145, 0.18) : vec3(0.04, 0.04, 0.056)));
+	vec3 held = lit > 0.7 ? vec3(0.56, 0.58, 0.605) : (lit > 0.36 ? vec3(0.2, 0.23, 0.262) : (lit > -0.05 ? vec3(0.1, 0.122, 0.155) : vec3(0.04, 0.04, 0.056)));
 	vec3 col = tone * mix(lit > 0.74 ? vec3(1.08, 1.06, 1.02) : (lit > 0.42 ? vec3(0.4, 0.57, 0.57) : (lit > 0.0 ? vec3(0.1, 0.2, 0.25) : vec3(0.04, 0.09, 0.13))), held, close);
 	float each = fract(seed * 7.0 + dot(floor(way * 9.0), vec3(3.17, 5.71, 2.37)));
 	col *= 0.8 + 0.4 * each; // no two facets alike, some of them cream
@@ -115,7 +115,7 @@ void fragment() {
 	col = mix(fold, col, smoothstep(0.1, 0.17, 0.5 * flat_one + dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));
 	col += rb_fire(at.xz, rc_time(TIME)) * 0.3 * step(-0.15, lit);
 	float near = 9.0, out_there = smoothstep(18.0, 62.0, away);
-	col *= mix(vec3(1.0), vec3(0.3, 0.4, 0.5), floor(out_there * 3.0 + 0.4 * seed) / 3.0 * (1.0 - 0.6 * young)); // brightest where it burst
+	col *= mix(vec3(1.0), vec3(0.27, 0.37, 0.46), floor(out_there * 3.0 + 0.4 * seed) / 3.0 * (1.0 - 0.6 * young)); // brightest where it burst
 	for (int i = 0; i < 12; i++) {
 		if (stands[i].z > 0.0) near = min(near, distance(at.xz, stands[i].xy) / (stands[i].z * shuts));
 	}

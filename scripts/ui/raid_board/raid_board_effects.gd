@@ -333,7 +333,9 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 	mat.set_shader_parameter(&"flare", look.flare_seconds)
 	mat.set_shader_parameter(&"flare_low", look.flare_low)
 	mat.set_shader_parameter(&"flare_rest", look.flare_rest)
-	mat.set_shader_parameter(&"car_flare", look.car_flare)
+	mat.set_shader_parameter(&"car_flare", look.car_flare if not z.has("spot") else Vector2(1.0, look.car_flare.y))
+	if z.has("spot"):
+		mat.set_shader_parameter(&"car_wide", 1.0)
 	q["from"] = from
 	q["road"] = hearths
 	_scorch(q, hearths, from)

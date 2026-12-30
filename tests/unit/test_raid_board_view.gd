@@ -667,3 +667,32 @@ func test_a_ram_is_seen_close() -> void:
 	assert_gt(debris._stones.size(), 0)
 	for q: Dictionary in debris._stones:
 		assert_gte((q["node"] as Node3D).position.y, from.y - 0.01, "nothing falls through the street")
+
+
+func test_fire_and_foam_reach_a_place_when_they_say() -> void:
+	var view := _open("turn")
+	var m := view.model
+	var fx := view.stage.effects
+	var f := _frame_with(m, func(q: Dictionary) -> bool: return not (q["fires"] as Array).is_empty())
+	assert_eq(fx.fire_at(m.corners[81]), -INF, "no fire yet")
+	view.show_frame(f - 1, true)
+	assert_gt(fx.foam_at(m.corners[81]), 60.0, "a jump shows the foam as it is in the end")
+	view.show_frame(f)
+	view.settle()
+	var hits := view.marks.hits
+	assert_almost_eq(fx.fire_at(m.corners[81]), -1.2, 0.01, "the scout: 0.4 s for the car, 0.8 s for the street")
+	assert_almost_eq(fx.fire_at(m.corners[90]) - fx.fire_at(m.corners[81]), -2.1, 0.02, "the troopers 2.1 s later")
+	assert_eq(fx.fire_at(m.corners[114]), -INF, "it does not come there")
+	assert_almost_eq(float(hits._reached[0]), fx.fire_at(m.corners[81]), 0.001, "the blow is when it is there")
+	for i in 13:
+		fx._sweep(0.1)
+		hits.advance(0.1)
+	assert_almost_eq(fx.fire_at(m.corners[81]), 0.1, 0.01)
+	assert_true(hits.jolt(0) > 0.0, "and it has the scout")
+	assert_lt(hits.jolt(1), 0.01, "not yet a trooper")
+	var last := -1.0
+	for metres in range(0, 400, 10):
+		assert_gte(fx.takes("FIRE", metres), last, "a front never runs back")
+		last = fx.takes("FIRE", metres)
+	fx.settle()
+	assert_gt(fx.fire_at(m.corners[90]), 60.0, "and at once, when it is not waited for")
