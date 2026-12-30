@@ -1449,7 +1449,7 @@ func _units() -> void:
 		var c := int(u["corner"])
 		if not stacks.has(c):
 			stacks[c] = {}
-		var key := "%s/%d/%s/%s" % [u["kind"], int(u["hold"]), int(u["back"]) > 0, u["dark"]]
+		var key := "%s/%d/%s/%s%s" % [u["kind"], int(u["hold"]), int(u["back"]) > 0, u["dark"], _told(u).get("at", "")]
 		if not (stacks[c] as Dictionary).has(key):
 			stacks[c][key] = []
 		(stacks[c][key] as Array).append(u)
@@ -1496,7 +1496,7 @@ static func _aside(at: PackedVector2Array, least: float) -> PackedVector2Array:
 
 func _walker(u: Dictionary) -> void:
 	var way: PackedVector2Array = _walks[int(u["id"])]
-	_unit(u, stage.pixel(along(way, PencilShapes.length_of(way) * smoothstep(0.0, 1.0, _walked))), 1)
+	_unit(u, stage.pixel(_told(u).get("at", along(way, PencilShapes.length_of(way) * smoothstep(0.0, 1.0, _walked)))), 1)
 
 
 ## The colour of a unit's symbol: the enemy's red; what is sent back wears your orders, what is in the dark stays red, only dimmer.
