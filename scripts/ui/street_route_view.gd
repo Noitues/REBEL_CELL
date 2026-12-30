@@ -558,6 +558,7 @@ func passage_end() -> void:
 	passage_camera(1.0 if _pass_in else 0.0)
 	if _pass_in:
 		passage_active = false
+		draw_small()
 		return
 	passage_end_street()
 
@@ -588,7 +589,17 @@ func set_asleep(on: bool) -> void:
 	process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
 	if rig != null and rig.view != null:
 		rig.view.covered = on
-		rig.set_render_share(float(_cfg().passages["common"]["asleep_px"]) if on else 1.0)
+		if not on:
+			rig.set_render_share(1.0)
+		elif not passage_active:
+			draw_small()
+
+
+## A sleeping street gives most of its picture memory back. Not while a passage plays: its door is cut from the street's last
+## picture, and a new size empties that (`RoomPassage` calls this when its door is gone).
+func draw_small() -> void:
+	if not visible and rig != null and rig.view != null:
+		rig.set_render_share(float(_cfg().passages["common"]["asleep_px"]))
 
 
 ## Awake again as the street page with no way out played: the decision of the run's position, whole, with its keys.

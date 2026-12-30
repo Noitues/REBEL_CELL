@@ -276,3 +276,20 @@ func test_a_house_before_a_window_is_seen_as_hiding_it() -> void:
 	assert_false(RoomPath.is_hidden(room, at.call(-8.0, 90.0, "x"), 20.0), "behind the room")
 	assert_false(RoomPath.is_hidden(room, at.call(5.0, 90.0, String(room["bld"])), 20.0), "its own house")
 	assert_false(RoomPath.is_hidden(room, at.call(5.0, float(f["z0"]) * 0.5, "x"), 20.0), "a low one")
+
+
+func test_a_sleeping_street_shrinks_only_when_the_door_no_longer_shows_it() -> void:
+	Motion.force_live = true
+	var rig: RouteRig = _scene.street_view.rig
+	var whole := rig.render_px()
+	_enter(RC.InfilNodeType.ROUTER)
+	var kept := false
+	while _scene.passage != null:
+		if _scene.street_view == null:
+			kept = true
+			assert_eq(rig.render_px(), whole, "the leaves are cut from this picture")
+		_scene.passage._process(FRAME)
+	assert_true(kept, "the page came while the passage played")
+	assert_lt(rig.render_px().x, whole.x, "asleep it is small")
+	_scene.street_alive().set_asleep(false)
+	assert_eq(rig.render_px(), whole, "awake it is whole")
