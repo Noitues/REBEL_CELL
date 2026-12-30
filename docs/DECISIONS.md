@@ -10745,3 +10745,9 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - **The doors of fight rooms open when the fight is won** (orchestrator, this replaces "they stay shut" of group "rooms").
 - **No schema change:** `StreetRouteConfigData.rooms` has the key `lock`, it is not required.
 - **Mended:** the street's grade shader lost the view's tint, so a room's light never fell behind its page and an elite's dark was never dark.
+
+## 2026-12-30 - The rooms at rest are places of their own (storyboard group "rooms")
+- Asked by the orchestrator: a netrun must not get duller by moving into the World. The shop's hall opens on the old page's back alley (`MainframeFacade` itself, live: sign, rain, takeover), its parts where the page had them, never by day.
+  The cache has an open safe lit in our yellow and OURS NOW on its wall; the rest room a lamp, a mattress, a chair and a window on the city (`assets/backdrops/netrun/window_city.jpg`, taken from the World by `tools/transition_lab/window_city_bake.tscn`).
+- One light and one colour a room (`passages.common.hall.at_rest`); a kind without an entry (fights, rack, event) stays as it was. **No schema change** (keys inside `passages`).
+- **Mended:** a way in that a press ended early left the room in the light of its first moment (power cut, arrival light).

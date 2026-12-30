@@ -99,6 +99,24 @@ func test_the_hall_stands_until_the_street_is_back_and_a_won_door_stays_open() -
 	assert_true((_world.street.fronts.rooms["r2_1"] as Node3D).visible)
 
 
+func test_a_room_at_rest_shows_its_own_place_through_its_wall() -> void:
+	var rest: Dictionary = StreetRouteConfigData.shipped().passages["common"]["hall"]["at_rest"]
+	for kind: String in rest:
+		var hall := WorldRoom.behind(_world.street, "r2_1", kind, false, "solace")
+		assert_not_null(hall, kind)
+		hall.show_alley("a visit", Vector2(1280, 720), Vector2i(1280, 720))
+		assert_eq(hall.alley != null, kind == "mainframe", "only the shop has the alley: " + kind)
+		if hall.alley != null:
+			# The page finds the sign where the old shop page has it.
+			assert_almost_eq(hall.alley.alley.plate_rect().position.x, MainframeFacade.PLATE.position.x, 1.0)
+			assert_ne(hall.alley.alley.state, &"day", "the World stands at night")
+		var word: RoomPicture = null
+		for c in hall.get_children():
+			word = c if c.name == &"Word" else word
+		assert_eq(word != null, kind == "cache", "OURS NOW stands on the cache's wall: " + kind)
+		hall.free()
+
+
 func test_a_fights_lock_hangs_in_the_hall_where_the_ring_is_drawn() -> void:
 	var cfg: Dictionary = StreetRouteConfigData.shipped().rooms["lock"]
 	var plan: Dictionary = StreetRouteConfigData.shipped().passages["in_fight"]
