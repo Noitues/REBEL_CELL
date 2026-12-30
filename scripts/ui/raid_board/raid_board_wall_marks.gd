@@ -28,6 +28,8 @@ static func length_of(left: int, full: int) -> float:
 
 ## A roadblock at `at` (px) across a street that runs along `dir`, `length` px long when it is whole, with `left` of its `full` stripes.
 static func bar(ci: CanvasItem, at: Vector2, dir: Vector2, length: float, left: int, full: int, color: Color, k: float) -> void:
+	if not RaidBoardGlyphs.is_seen(at, dir, length):
+		return
 	var a := dir.orthogonal() * length * 0.5
 	var t := dir * length * DEEP
 	var long := length_of(left, full)
@@ -56,6 +58,8 @@ static func _plate(ci: CanvasItem, box: PackedVector2Array, color: Color, k: flo
 
 ## The same broken in two: `share` (0 to 1) of the way its halves skid along `blow`, the way the truck drove.
 static func halves(ci: CanvasItem, at: Vector2, dir: Vector2, blow: Vector2, length: float, share: float, color: Color, k: float) -> void:
+	if not RaidBoardGlyphs.is_seen(at, dir, length):
+		return
 	var gone := 1.0 - pow(1.0 - clampf(share, 0.0, 1.0), 2.0)
 	for side: float in [-1.0, 1.0]:
 		var a := dir.orthogonal() * length * 0.17
@@ -85,6 +89,8 @@ static func print_of(ci: CanvasItem, at: Vector2, dir: Vector2, length: float, g
 
 ## The wreck chained behind it, `back` px along `dir` from it: a car on its side of the street, and the chain to the bar.
 static func wreck(ci: CanvasItem, at: Vector2, dir: Vector2, back: float, length: float, k: float) -> void:
+	if not RaidBoardGlyphs.is_seen(at, dir, length):
+		return
 	var mid := at + dir * back
 	var a := dir.orthogonal().rotated(0.22) * length * 0.3
 	var t := dir.rotated(0.22) * length * 0.14

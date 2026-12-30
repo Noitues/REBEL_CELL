@@ -139,20 +139,49 @@ func set_ground(state: Dictionary) -> void:
 	_all(&"ground_state", list)
 
 
+## How much of the smoke over our ground is there, 0 to 1.
+func set_smoke(share: float) -> void:
+	_smoke.transparency = 1.0 - share
+	_smoke.visible = share > 0.0
+
+
+## The city's power is cut, 0 to 1: shut ground burns nothing at all.
+func set_cut(share: float) -> void:
+	_all(&"power_cut", share)
+
+
+## The dark that runs out from their tower: how far (metres) it has come; 0: none.
+func set_end_front(metres: float) -> void:
+	_all(&"end_front", Vector3(GenomeCore.SITE.x, GenomeCore.SITE.y, metres) * look.metre)
+
+
+## Our light on the houses round our HQ, seen from low down: how far it reaches (metres), how strong.
+func set_home_light(metres: float, strength: float) -> void:
+	var p := at(CityViewModel.HOME)
+	_all(&"home_light", Vector4(p.x * look.metre, p.y * look.metre, metres * look.metre, strength))
+	_all(&"home_tint", Palette.CELL_PINK)
+
+
 ## The power of district `id` as a front that runs out from `from` (metres): `share` (0 to 1) of the district's ground is lit, the nearest
 ## first. By ground and not by distance: a few far blocks would make it race past all that is seen. The streets go first, white-hot, then
 ## the houses, a cluster at a time. Less share: it runs back. `wakes`: the same front, without the heat, turns shut ground into theirs.
 func set_front(id: int, from: Vector2, share: float, wakes: bool = false) -> void:
 	var behind := look.front_edge * (1.5 + look.front_late)  # so that the last houses are lit at the end
 	var far := 1e6 if share >= 1.0 else (reach(id, from, share) + behind * share) * look.metre if share > 0.0 else 0.0
-	_fronts[id] = Vector4(from.x * look.metre, from.y * look.metre, far, 2.0 if wakes else 1.0)
+	run_front(id, from, far / look.metre, wakes)
+
+
+## The same, the front `metres` from where it started: districts that share a front share the number.
+func run_front(id: int, from: Vector2, metres: float, wakes: bool = false) -> void:
+	_fronts[id] = Vector4(from.x * look.metre, from.y * look.metre, metres * look.metre, 2.0 if wakes else 1.0)
 	_all(&"fronts", _fronts)
 
 
-## One front over many districts: the power of all `ids` has come `metres` far from `from`.
+## One front over many districts and over the ground that is nobody's: the power of all `ids` has come `metres` far from `from`.
 func set_wide_front(ids: Array[int], from: Vector2, metres: float) -> void:
 	for id in ids:
 		_fronts[id] = Vector4(from.x, from.y, metres, 0.0) * look.metre + Vector4(0, 0, 0, 1)
+	_all(&"front_rest", Vector4(from.x, from.y, metres, 0.0) * look.metre + Vector4(0, 0, 0, 1))
 	_all(&"fronts", _fronts)
 
 
@@ -160,6 +189,7 @@ func set_wide_front(ids: Array[int], from: Vector2, metres: float) -> void:
 func drop_fronts(ids: Array[int]) -> void:
 	for id in ids:
 		_fronts[id] = Vector4.ZERO
+	_all(&"front_rest", Vector4.ZERO)
 	_all(&"fronts", _fronts)
 
 

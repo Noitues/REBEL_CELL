@@ -9,6 +9,7 @@ uniform float sunk = -100.0;
 uniform mat4 from_world = mat4(1.0);
 uniform float whole = 0.0;
 uniform float gone = 0.0;
+uniform vec4 gone_way = vec4(0.0, 0.7407, 0.0, 0.0); // which end of it goes first (rb_left)
 uniform vec4 deck = vec4(0.0);
 uniform vec2 deck_size = vec2(1.5, 1.0);
 varying vec3 at;
@@ -25,7 +26,7 @@ void vertex() {
 }
 
 void fragment() {
-	if (up < sunk || rb_decked(at, deck, deck_size.x, deck_size.y) || (gone > 0.0 && rb_left(fig) < gone)) discard;
+	if (up < sunk || rb_decked(at, deck, deck_size.x, deck_size.y) || (gone > 0.0 && rb_left(fig, gone_way) < gone)) discard;
 	ALBEDO = ink;
 	ALPHA = 1.0; // drawn after the blueprint, which shows through walls
 }

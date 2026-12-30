@@ -46,6 +46,11 @@ func open(path: String, p_look: RaidBoardLookData) -> void:
 		return CityFar.build(city, p_look) if city != null else null)
 
 
+## `open` was called, and `close` not since.
+func is_open() -> bool:
+	return _path != ""
+
+
 func is_far_ready() -> bool:
 	return _have.has("far")
 

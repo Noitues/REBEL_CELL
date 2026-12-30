@@ -4,7 +4,7 @@ extends Control
 ## H1_first (two boards out), H1_none, H1_again (two fell here); H3 (two lost), H3_last (the winner is the last alive).
 ## H6_won, H6_lost, H6_stop.
 
-const LATE: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 13]
+const LATE: Array[int] = [0, 1, 2, 3, 6, 7, 8, 9, 11]
 const TWO_OUT := [true, true, false, false, true]
 ## Name, whose bust stands in for the photo (the four classes have none yet), class.
 const CREW := [["Hex", &"breaker", "HACKER"], ["Drift", &"ghost", "GUNNER"], ["Flint", &"rigger", "FIXER"], ["Onyx", &"wrecker", "SAPPER"], ["Moth", &"phantom", "GUNNER"], ["Rook", &"breaker", "SAPPER"]]
@@ -12,6 +12,7 @@ const WORLD := "res://tools/raid_board_lab/fixtures/world_1.json"
 const BOSSES := {"autoclave": "AUTOCLAVE", "bloom": "THE BLOOM", "triage": "TRIAGE", "consent": "INFORMED CONSENT", "helix": "HELIX"}
 ## Stands in for the fight screen: a plate, with what hangs before the ring (px) taken off it.
 const FIGHT := "res://docs/storyboards/plates/fight_boss_midturn.jpg"
+const RING := Rect2i(340, 10, 600, 600)
 const HUNG: Array[Rect2i] = [Rect2i(20, 10, 270, 440), Rect2i(20, 570, 225, 100), Rect2i(365, 585, 595, 110), Rect2i(1025, 30, 150, 130), Rect2i(936, 170, 344, 425), Rect2i(970, 585, 260, 110)]
 
 var world := World.of_session()
@@ -32,7 +33,7 @@ func _ready() -> void:
 	world.keep_home(world.at(CityViewModel.HOME))
 	world.finish_home()
 	var ground := {}
-	for id in range(1, 25):
+	for id in range(CityViewGround.MOST):
 		ground[id] = Vector4(1, 0, 0, 0) if id in LATE else Vector4(0, 0, 0, 0)
 	world.set_ground(ground)
 	world.set_spots([])
@@ -46,18 +47,31 @@ func _ready() -> void:
 
 
 func _h1_first() -> void:
-	await _play(HqApproach.new(), _facts([2, 3]))
+	await _to(_facts([2, 3]))
 
 
 func _h1_none() -> void:
-	await _play(HqApproach.new(), _facts([]))
+	await _to(_facts([]))
 
 
 func _h1_again() -> void:
 	var f := _facts([1, 2, 3])
 	f.fallen.assign([_one(0, true), _one(3, true)])
 	f.powers[1]["seen"] = false
-	await _play(HqApproach.new(), f)
+	await _to(f)
+
+
+## To the gate, and on to the first rooms.
+func _to(f: HqFacts) -> void:
+	var e := HqApproach.new()
+	add_child(e)
+	e.setup(world, f)
+	await _wait(0.4)
+	e.play()
+	await e.rested
+	e.go_in()
+	await e.rested
+	await _wait(1.0)
 
 
 func _h3() -> void:
@@ -76,7 +90,12 @@ func _won(f: HqFacts) -> void:
 	for r in HUNG:
 		hung.blit_rect(door, r, r.position)
 		door.fill_rect(r, door.get_pixel(320, 540))
-	e.from_fight(ImageTexture.create_from_image(door), ImageTexture.create_from_image(hung), Rect2(560, 230, 160, 160))
+	var ring := door.get_region(RING)
+	for y in ring.get_height():
+		for x in ring.get_width():
+			if Vector2(x, y).distance_to(Vector2(ring.get_size()) * 0.5) > ring.get_width() * 0.5:
+				ring.set_pixel(x, y, Color(0, 0, 0, 0))
+	e.from_fight(ImageTexture.create_from_image(ring), ImageTexture.create_from_image(hung), Rect2(560, 230, 160, 160))
 	await _play(e, f)
 
 
@@ -155,7 +174,7 @@ func _facts(out: Array, lost: Array = []) -> HqFacts:
 	f.ours.assign(LATE)
 	var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(WORLD))
 	f.boss = BOSSES[world["boss"]]
-	var takes: Array = world["districts"].filter(func(d: Dictionary) -> bool: return d["takes"] != "")
+	var takes: Array = CityLabCampaign.POWERS.map(func(p: String) -> Dictionary: return world["districts"].filter(func(d: Dictionary) -> bool: return d["takes"] == p)[0])
 	for i in 5:
 		var p := _one(i, false)
 		f.powers.append({"name": takes[i]["takes"], "out": i in out, "by": p["name"] if i in out else "", "class_id": p["class_id"], "id": p["id"], "place": takes[i]["name"], "seen": true})

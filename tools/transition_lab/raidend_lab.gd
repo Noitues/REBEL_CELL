@@ -11,6 +11,7 @@ var _view := RaidBoardView.new()
 var _args := {}
 var _house: RaidBoardHouse
 var _lot: RaidBoardLot
+var _ours: Array[int] = []
 
 
 func _ready() -> void:
@@ -256,6 +257,9 @@ func _play_end(called: String) -> void:
 	var model := _raid(called)
 	var at := _frame_of(model, "stay")
 	at = (at if at >= 0 else _frame_of(model, "done")) - 1
+	if _args.has("file"):
+		_open_world(model)
+		at = model.frames.size() - 3
 	_view.open(model, at)
 	await _wait(0.6)
 	var began := Time.get_ticks_msec()
@@ -309,11 +313,79 @@ func _play_end(called: String) -> void:
 					frames[0] += 1
 	print("%5.2f over" % t)
 	var end: Dictionary = model.frames.filter(func(f: Dictionary) -> bool: return not (f["result"] as Dictionary).is_empty()).front()["result"]
-	if not RaidBoardEndings.hq_gone(end):
+	if RaidBoardEndings.hq_gone(end) and _args.has("file"):
+		await _play_file()
+	elif not RaidBoardEndings.hq_gone(end):
 		_view.left.connect(func(record: RaidOverRecord) -> void: print("LEFT ", record.pose, record.marks, record.places, record.people, record.works.size()))
 		_view.leave_board()
 		await _view.left
 	await _wait(0.8)
+
+
+## `--file`: our HQ has fallen, and it goes on into the case file (H6), over the one World. Facts as in end_lab.
+func _play_file() -> void:
+	var world := World.of_session()
+	var lost := HqLost.new()
+	add_child(lost)
+	lost.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	lost.play(world, _view, "hqfalls", _ours)
+	await lost.ended
+	print("up")
+	var file := HqCaseFile.new()
+	var d := DossierFacts.new()
+	d.corporation_id = &"solace"
+	d.corporation_name = "Solace Biosystems"
+	d.boss_name = "THE BLOOM"
+	d.cell_number = 3
+	d.runs_started = 24
+	d.runs_completed = 21
+	d.raids_won = 5
+	d.raids_lost = 2
+	d.exploits_total = 5
+	d.down = 1
+	d.taken = 13
+	d.home_max = 50
+	d.heat = 97
+	d.heat_max = 100
+	d.heat_marks.assign([25, 50, 75])
+	d.heat_levels.assign([25, 50, 75])
+	for who: String in ["Relay", "Fuse", "Rook", "Hex"]:
+		d.crew.append({"id": StringName(who), "name": who, "class_id": &"ghost", "class_name": "GUNNER", "rank": 3, "alive": who != "Rook", "runs": 5, "post": ""})
+	d.deaths = 1
+	d.most_troublesome = d.crew[1]
+	file.with_file(HqCaseFile.End.LOST, d, [] as Array[Dictionary])
+	var facts := HqFacts.new()
+	facts.corp_name = "Solace"
+	facts.ours = _ours
+	for i in 5:
+		facts.powers.append({"name": CityLabCampaign.POWERS[i], "out": false})
+	add_child(file)
+	file.setup(world, facts)
+	file.play()
+	await file.rested
+	await _wait(1.2)
+
+
+## The World as the campaign has it before this raid's end; for the film: the recording's HQ stands in another district than campaign 1's.
+func _open_world(model: RaidBoardModel) -> void:
+	var world := World.of_session()
+	var campaign := CityLabCampaign.new()
+	CityMeshes.of_session().open(CityLabCampaign.CITY, RaidBoardView.LOOK)
+	world.open(CityLabCampaign.CITY, CityLabCampaign.MAP, campaign.from, campaign.to, size)
+	world.set_places(campaign.model())
+	var home := model.target_at((model.data["targets"] as Array).size() - 1)
+	var ground := {}
+	for id: int in campaign.sites:
+		if world.at(id).distance_to(home) < 2600.0:
+			_ours.append(id)
+	for id in range(1, 25):
+		ground[id] = Vector4(1.0 if id in _ours else 0.0, 0, 0, 0)
+	world.set_ground(ground)
+	world.set_spots([])
+	world.set_fires([])
+	world.core.set_powers([true, true, true, true, true])
+	CityMeshes.of_session().prepare_near("hqfalls", model)
+	print("ours ", _ours)
 
 
 ## A place falls and the last raid goes on: from the step before it.

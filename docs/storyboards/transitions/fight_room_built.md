@@ -63,3 +63,20 @@ A recording of each would settle the bars and the ends.
 - **One store:** behind the leaves is "rooms"' own store; ours is gone. **Decided:** this door stays, their painted one plays until the real screen joins.
 - **Changed in "rooms"' files for it:** `world_room.gd` (`set_bare`), `world_route_rig.gd` (`set_room_bare`), `route_room.gdshader` (`seat`, `door_lamp`, `lime_run`, `plate_k`; the store in a locked door).
 - **Lost:** last frame: drained ring, shut dark door, empty hub; the photo is "runend"'s (agreed by the orchestrator; the lab still shows a stand-in photo).
+
+## The ring's real drawing (30 December, in the lab)
+The stand-in is gone from `tools/fight_lab`: ring, papers, needles, hand and SEND IT are drawn after the plates `fight_*.jpg`, behind the same `show_it`. The take, the lock and the room did not change, so the pieces of `port-campaign-b` go in one by one.
+
+| Piece | File | From the plates |
+|---|---|---|
+| Wedges, spray, torn edge, signs, NULL | `look/ring.gdshader` | places of sign, number, health and chip measured on `fight_boss_start` |
+| Numbers, chips, pen (TAKE, LOSE, struck health, arrows), hub | `fight_face.gd` | |
+| Stencil, pen, torn paper, needle, card, SEND IT | `fight_parts.gd` | Anton with bridges cut in: the plates' stencil face is not in the repository |
+| OPERATIVE, BENCH ASSIST, Solace's document with black bars | `fight_papers.gd` | the AUTOCLAVE's five lines and NOW / THEN / AFTER are the plate's own, not data |
+| AMP, RANGE, VIRUS, FORTIFY, AIM | `look/card_*.png` | cut out of `fight_wedges_cards_close` |
+| SPIKE, OVERCLOCK | `fight_parts.gd` | redrawn, too small on the plates to cut |
+| All other cards | `fight_parts.gd` | the plate's plain card with a name |
+
+- A wedge we won carries TAKEN in orange, as on `fight_turn_strip` (orchestrator: the designer's word); one we lost has the plate's red LOST stamp.
+- Alone on dark, beside the plates, in seconds: `tools/fight_lab/fight_sheet.tscn -- --out=<dir>`.
+- The room: `rooms.lock.hall_rest` 0.65, and `bar_rim`: the store's light on the edges of a boss's bars.

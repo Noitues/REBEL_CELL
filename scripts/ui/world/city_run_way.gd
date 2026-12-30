@@ -34,15 +34,15 @@ func _picked(id: int) -> void:
 		_prepare(id)
 
 
-## Down from the city view as it stands into the street of `p_site`.
-func down(p_site: int) -> void:
+## Down from the city view as it stands into the street of `p_site`, to `to` (none: before the run's first rooms; the run's page may have its own stand).
+func down(p_site: int, to: WorldPose = null) -> void:
 	site = p_site
 	_down = true
 	WorldPanels.here(self, &"moving")
 	_back = world.shown()
 	_prepare(site)
 	view.hold(true)
-	world.descend(world.first_pose()).ended.connect(func(_skipped: bool) -> void:
+	world.descend(to if to != null else world.first_pose()).ended.connect(func(_skipped: bool) -> void:
 		_fade()
 		WorldPanels.here(self, &"run")  # until the street's own view says so itself
 		arrived.emit(), CONNECT_ONE_SHOT)
@@ -58,6 +58,14 @@ func up(to: WorldPose = null, seconds: float = 0.0) -> void:
 	_up = true
 	WorldPanels.here(self, &"moving")
 	world.ascend(to if to != null else _back, seconds).ended.connect(_over, CONNECT_ONE_SHOT)
+
+
+## The street is somebody else's from now on, who brings the camera up again by themselves: the view is whole and awake, and may be put to sleep.
+func hand_over() -> void:
+	_down = false
+	view.modulate.a = 1.0
+	view.visible = true
+	view.hold(false)
 
 
 func _over(_skipped: bool) -> void:
@@ -79,3 +87,7 @@ func _process(_delta: float) -> void:
 func _fade() -> void:
 	view.modulate.a = 1.0 - World.falls(world.shown().wide / _back.wide, world.numbers.screen_out) if _down else 1.0
 	view.visible = view.modulate.a > 0.0
+	view.lamp_share = view.modulate.a
+	if view.visible and _down:  # what hangs on places goes with the camera
+		view.hand.arrange()
+		view.marks.queue_redraw()

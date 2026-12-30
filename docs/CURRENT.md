@@ -35,7 +35,7 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | The one world | `World`: one node, one camera, title to street; every screen moves onto it | 30 Dec | `storyboards/WORLD.md` 5, `scripts/ui/world/` | confirmed |
 | Bar for polish | The netrun plates: street, HQ, city night | 30 Dec | `storyboards/plates/street_*`, `solace_hq_*`, `city_night`, `netrun_entry_sheet` | confirmed |
 | Fight screen | The spray-painted four-wedge ring | 30 Dec | plates `fight_*.jpg`; built in Godot on `port-campaign-b`, designer's computer | confirmed |
-| The one place behind every screen | `World` (`scripts/ui/world/`): the browser's city, one camera from the title to the street. No screen builds a city of its own | 30 Dec | `storyboards/WORLD.md` | in the labs; the game's screens move over one at a time |
+| The one place behind every screen | `World` (`scripts/ui/world/`): the browser's city, one camera from the title to the street. No screen builds a city of its own | 30 Dec | `storyboards/WORLD.md` | in the labs, all of it in one go (`tools/transition_lab/whole_loop.tscn`); in the game the title stands in it, the other screens move over one at a time |
 | Their HQ as a building | `GenomeCore`, one double helix for title, city, street and end; five lengths = the boss's five powers | 30 Dec | `scripts/ui/city_view/genome_core.gd` | confirmed |
 | Where the fight stands | The ring is the lock on the room's back door: seen from the street, entered by the window, splits open when won | 30 Dec | boards `fight_rest`, `fight_start_won_lost` (branch `claude/helper-fight`) | orchestrator, shown to the designer |
 | CREW, HQ, archive panels | **Composition notebook** | 30 Dec | `briefs/notebook.md`, plates `notebook_*.jpg`; built on `port-campaign-b`, designer's computer; stand-in here with exchangeable pieces (`NotebookLook`) | confirmed |
@@ -57,11 +57,19 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | Raid: FALSE ORDERS and BLACKOUT | Their loudspeakers say the wrong way; a district's lamps go out house by house | 30 Dec | `raid_board_voice.gd`, `raid_board_dark.gd` | orchestrator, shown to the designer |
 | Title | The city itself, no picture: from there the camera goes down (CONTINUE) or a new campaign begins, without a LOADING page | 30 Dec | `scripts/ui/world/`, `title_city` | in the game |
 | City between runs | One calm height, our ground lit, their towers in beams; the helix counts what is left of the boss from above | 30 Dec | `scripts/ui/city_view/`, `storyboards/transitions/city_built.md` | in the labs |
-| Netrun rooms | Real rooms in the houses of the street | 30 Dec | `scripts/ui/rooms/world_room.gd`, `world_route_view.gd`; `world.on` in `content/config/street_route.tres` | built, still switched off: the rooms must first be as lit as the pages they replace |
+| City: a round of the campaign | Every crew's result is told on the city itself, one after the other, no report page | 30 Dec | `city_round.gd`, `tools/transition_lab/` | in the labs |
+| Netrun rooms | Real rooms in the houses of the street, their light on the walls and the wet road | 30 Dec | `scripts/ui/rooms/world_room.gd`, `world_route_view.gd`; `world.on` in `content/config/street_route.tres` | **in the game** (switched on 30 Dec) |
 | How a run ends | In the street, up to the city in one flight (D3, D4); the photo comes down on the site (E1, E2) | 30 Dec | `EndWorld`, `city_view` | in the labs |
 | Raids at their HQ, end of a campaign | Up the helix, one length per power of the boss, **from the foot up: FEED, SHORT, MORE, SHIELD, DEEP**; H1, H3, H6 | 30 Dec | `scripts/ui/world/`, `helix` data | in the labs |
 | Words | A site we won is **TAKEN**, a runner lost in a netrun is **DOWN** (designer). A person caught in a raid is CAUGHT, a place we lose is LOST (orchestrator, so that TAKEN is only ever ours) | 30 Dec | | confirmed |
 | Pause, HQ, crew | Always within reach, except on the title | 30 Dec | `storyboards/PROGRAM.md` | confirmed |
+| PAUSE, HQ and CREW buttons | `WorldPanels`: one row of tabs and one notebook over every place; each place tells it what it is (`WorldPanels.here`). No screen draws its own | 30 Dec | `scripts/ui/panels/` | in the game; the notebook's look is a stand-in until `port-campaign-b` |
+| First night of a campaign | The power goes out, our block lights up (US), theirs answers (THEIRS), up to the city; pick one, START HERE, END THERE | 30 Dec | `tools/transition_lab/`, board A3 | in the labs, orchestrator, shown to the designer |
+| Practice (SIMULATE) | One flight from the title into a room of ours and back out | 30 Dec | board A6 | in the labs; its fight is a stand-in |
+| CONTINUE and coming back | The camera goes straight to the street, or through the window into the very room and fight that was left | 30 Dec | `scripts/ui/netrun_scene.gd` | in the game |
+| Raid: the hand | Traps, roadblocks and posts are placed by hand on the map; the thing lifts, slams down and stays | 30 Dec | `raid_board_placing.gd`, `raid_board_posting.gd` | in the labs |
+| Raid: named combos | Each has a scene of its own: FLASHOVER, STAMPEDE, BOOMERANG, BLIND PANIC, MUTINY, WIPEOUT | 30 Dec | `raid_board_hold.gd` and the parts beside it | in the labs; STAMPEDE and WIPEOUT approved, FLASHOVER (7.3 of 10) and MUTINY get another round |
+| Our HQ falls | The camera goes to our own house, its lamps go out, then the campaign's end | 30 Dec | `HqLost` | in the labs |
 | Pause menu's look | Today's stickers on a terminal panel | Oct | in the game | confirmed |
 
 ## Where the code is

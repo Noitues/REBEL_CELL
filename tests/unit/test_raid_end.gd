@@ -406,6 +406,42 @@ func test_an_hq_with_nothing_left_goes_dark_and_hands_over() -> void:
 	assert_signal_emit_count(view, "go_pressed", 1, "the campaign's end goes on")
 
 
+func test_the_fallen_hq_goes_up_to_where_the_case_file_starts() -> void:
+	var campaign := CityLabCampaign.new()
+	CityMeshes.of_session().open(CityLabCampaign.CITY, RaidBoardView.LOOK)
+	var world := World.of_session()
+	world.open(CityLabCampaign.CITY, CityLabCampaign.MAP, campaign.from, campaign.to, Vector2(1280, 720))
+	world.set_places(campaign.model())
+	var view := _board("hqfalls", 0)
+	view.show_frame(view.model.frames.size() - 1, true)
+	CityMeshes.of_session().prepare_near("hqfalls", view.model)
+	var stands := CityPose.of(view.stage.camera)
+	assert_gt(view.stage.near(), 0.9, "at the door")
+	var lost := HqLost.new()
+	add_child_autofree(lost)
+	watch_signals(lost)
+	Motion.force_live = true
+	lost.play(world, view, "hqfalls", [0, 1] as Array[int])
+	assert_true(lost.motion_running())
+	assert_null(world.raid, "the board shows its own picture until the World has been drawn")
+	assert_true(view.stage.is_visible_in_tree() and view.stage.texture != null)
+	for i in HqLost.WARM:
+		lost._process(0.0)
+	assert_true(world.shown().same_as(WorldPose.from(stands)), "the first picture is the board's last")
+	var was := world.shown().wide
+	for i in 40:
+		lost.show_at(lost.seconds() * i / 40.0)
+		assert_gt(world.shown().wide, was - 0.01, "only ever up")
+		was = world.shown().wide
+	lost.complete_motion()
+	lost.complete_motion()
+	Motion.force_live = false
+	assert_signal_emit_count(lost, "ended", 1)
+	assert_true(world.shown().same_as(HqPose.far().world_pose(world.look.metre)), "where H6 stands")
+	assert_null(world.raid, "the raid has left the World")
+	assert_false(view.visible)
+
+
 func test_the_board_is_left_with_what_the_city_needs() -> void:
 	for raid: String in ["found", "spoils", "held", "stay"]:
 		var view := _board(raid, 0)

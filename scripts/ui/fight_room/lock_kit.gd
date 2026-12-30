@@ -4,6 +4,7 @@ extends RefCounted
 ## window. Surfaces, UV and CUSTOM0 are those of `StreetRoomKit`, so `route_room.gdshader` dresses them with the room. Pure geometry.
 
 const STEEL := 7  ## the shader's surface: light in the vertex colour, rust and scratches on it
+const BAR := 9.0  ## CUSTOM0.w of a bar's front: the store's light catches its edges (`bar_rim`)
 const LEAF := 1.0  ## CUSTOM0.w of a leaf of the door
 const DOOR_HALF := 0.46  ## the door's half width and its height, as `route_room.gdshader` draws it (shares of the wall)
 const DOOR_TALL := 0.965
@@ -43,8 +44,8 @@ func quad(q: PackedVector3Array, col: Array, surface: int, mark: float = 0.0, uv
 		_f.append_array(PackedFloat32Array([float(surface), s.x, s.y, mark]))
 
 
-## A steel box: lit on top, dark below.
-func box(at: Vector3, size: Vector3, tone: Color, surface: int = STEEL) -> void:
+## A steel box: lit on top, dark below. `front` = the CUSTOM0.w of its front.
+func box(at: Vector3, size: Vector3, tone: Color, surface: int = STEEL, front: float = 0.0) -> void:
 	var a := at - size * 0.5
 	var b := at + size * 0.5
 	var v := func(x: int, y: int, z: int) -> Vector3: return Vector3(b.x if x else a.x, b.y if y else a.y, b.z if z else a.z)
@@ -57,7 +58,7 @@ func box(at: Vector3, size: Vector3, tone: Color, surface: int = STEEL) -> void:
 			q.append(v.call(f[i][0], f[i][1], f[i][2]))
 		var k: float = f[4] if surface == STEEL else 1.0
 		var c := Color(tone.r * k, tone.g * k, tone.b * k)
-		quad(q, [c, c, c, c], surface, PROP_FACE[n] if surface != STEEL else 0.0)
+		quad(q, [c, c, c, c], surface, PROP_FACE[n] if surface != STEEL else (front if n == 0 else 0.0))
 
 
 ## Half of a flat ring round `mid` (`side` -1 left, 1 right) from `r0` to `r1`, its front at `z`, thick to the wall. `lit` = its tones follow
