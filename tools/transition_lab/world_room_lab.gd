@@ -1,0 +1,46 @@
+extends Control
+## The halls behind the windows of a run's street in the World (group "rooms"): stills at a time of the way in. A frame depends on the time alone.
+##   ... world_room_lab.tscn -- --out=<dir> --stills=0.0,0.3,0.6 [--room=r2_1] [--kind=router] [--elite=1] [--site=13] [--hide=1]
+
+var world := World.of_session()
+var campaign := CityLabCampaign.new()
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var arg := {}
+	for a in OS.get_cmdline_user_args():
+		var q := a.trim_prefix("--").split("=")
+		arg[q[0]] = q[1] if q.size() > 1 else ""
+	await get_tree().process_frame
+	world.lend(self)
+	var site := int(arg.get("site", "13"))
+	world.open(CityLabCampaign.CITY, CityLabCampaign.MAP, campaign.from, campaign.to, size)
+	world.set_places(campaign.model())
+	world.prepare_street(site, 7)
+	world.street.finish()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var id := String(arg.get("room", "r2_1"))
+	var kind := String(arg.get("kind", "router"))
+	var room := WorldRoom.behind(world.street, id, kind, arg.has("elite"), "solace")
+	var bay: MeshInstance3D = world.street.fronts.rooms[id]
+	bay.visible = false
+	if arg.has("hide"):  # until World has a hole for the hall: the house goes
+		for n: Node in bay.get_parent().get_children():
+			if n is GeometryInstance3D:
+				(n as GeometryInstance3D).visible = false
+	var aspect := size.x / size.y
+	var u := float(world.street.plan.columns[int(id.substr(1, 1))]["u"])
+	var goal := room.ring_pose(aspect) if kind == RoomMaterial.FIGHT_KIND else room.whole_pose(aspect)
+	print("ROOM ", id, " window ", room.window_size, " columns ", world.street.plan.columns)
+	var path := CameraPath.new(world.street_pose(u)).to(room.window_pose(aspect, float(room.look["air"])), 0.45).to(goal, 0.3)
+	room.set_light(1.0, 0.0)
+	for s: String in String(arg.get("stills", "0.0")).split(","):
+		world.show_from(path.at(float(s)))
+		for i in 3:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(String(arg["out"]).path_join("%s_%03d.png" % [kind, roundi(float(s) * 100)]))
+		print("STILL ", s)
+	get_tree().quit()

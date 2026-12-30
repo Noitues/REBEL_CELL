@@ -27,6 +27,9 @@ uniform float store_depth = 0.45;
 uniform sampler2D crest : source_color, filter_linear_mipmap, repeat_disable;
 uniform float crest_k = 0.0;
 uniform float drain = 0.0;
+// The dark behind a fight's ring, in the picture itself: `pool_k` of it; its middle and radius in shares of the picture's height, how dark, how far full.
+uniform float pool_k = 0.0;
+uniform vec4 pool = vec4(0.4333, 0.4583, 0.5, 0.75);
 // The kind's sticker on the door or the wall, and the Cell's own, slapped on every room we have been through.
 uniform sampler2D mark : source_color, filter_linear_mipmap, repeat_disable;
 uniform float mark_k = 1.0;
@@ -299,6 +302,10 @@ void fragment() {
 	// Behind a fight the room gives up part of its colour.
 	c = mix(c, vec3(rcl_luma(c)), drain);
 	c *= energy;
+	if (pool_k > 0.0) {
+		vec2 q = (FRAGCOORD.xy - vec2(VIEWPORT_SIZE.x * 0.5, VIEWPORT_SIZE.y * pool.x)) / (VIEWPORT_SIZE.y * pool.y);
+		c *= 1.0 - pool_k * pool.z * (1.0 - smoothstep(pool.w, 1.0, length(q)));
+	}
 	if (hp_ours(v_w)) {
 		// Our people are in: the room keeps its light and shade in one warm colour.
 		c = hp_warm[0] * hp_gain * max(max(c.r, c.g), c.b);
