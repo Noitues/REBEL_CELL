@@ -6,21 +6,15 @@ extends Control
 
 const FIXTURE := preload("res://tools/transition_lab/panels_fixture.gd")
 const TAIL := 1.2
-## How long the hand takes from one place to the next, and how long it waits there.
-const REACH := 0.45
-const REST := 0.3
 const WEDGE := 4
 
 var view := AnswerView.new()
 var panels: PanelLayer
 var choice: RootChoice
-var _pointer := Control.new()
+var hand: LabHand
 var _stuck: Dictionary = {}
 var _carried: Array[Dictionary] = []
 var _queue: Array[StringName] = []
-var _clock := 0.0
-var _stills: Array = []
-var _out := ""
 
 
 func _ready() -> void:
@@ -30,8 +24,6 @@ func _ready() -> void:
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else ""
 	var edge: String = args.get("edge", "G2")
-	_stills = Array(String(args.get("stills", "")).split(",", false))
-	_out = args.get("out", "user://root")
 	process_mode = PROCESS_MODE_ALWAYS
 	CityMeshes.of_session().open(CityLabCampaign.CITY, RaidBoardView.LOOK)
 	await get_tree().process_frame
@@ -48,47 +40,41 @@ func _ready() -> void:
 	choice.done.connect(_back)
 	choice.leaving.connect(func(made: bool) -> void:
 		if made:
-			view.chosen())
-	view.home_pressed.connect(func() -> void:
+			view.chosen(CityViewModel.HOME))
+	view.waiting_pressed.connect(func(site: int) -> void:
+		if site != CityViewModel.HOME:
+			return
 		choice.open(_queue[0])
 		_house_away(choice.phase != &""))
-	var top := CanvasLayer.new()
-	top.layer = PanelLayer.LAYER + 5
-	add_child(top)
-	top.add_child(_pointer)
-	_pointer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_pointer.draw.connect(_draw_pointer)
-	_pointer.position = Vector2(760, 560)
+	hand = LabHand.new(PanelLayer.LAYER + 5, Vector2(760, 560))
+	hand.word = "ROOT"
+	add_child(hand)
 	await get_tree().process_frame
 	view.open_case(AnswerCases.of("all"))
 	view.play()
 	view.end_news()
 	await get_tree().process_frame
-	_clock = 0.0
-	_film_stills()
-	await _wait(REST)
-	await _go(choice.coin_at.call())
-	_say("press on HQ")
-	_press()
-	await _wait(choice._seconds() + REST)
+	hand.clock = 0.0
+	hand.film_stills(Array(String(args.get("stills", "")).split(",", false)), args.get("out", "user://root"))
+	await hand.wait(LabHand.REST)
+	await hand.go(choice.coin_at.call())
+	hand.press("press on HQ")
+	await hand.wait(choice.seconds() + LabHand.REST)
 	if edge == "G2_later":
-		await _go(Vector2(1230, 660))
-		_say("closed")
-		_press()
+		await hand.go(Vector2(1230, 660))
+		hand.press("closed")
 	for i in _queue.size() if edge != "G2_later" else 0:
 		var root := _queue[0] == &"root"
 		var o := choice._offers()[1]
-		await _go(o.get_global_rect().get_center())
-		_say("press on an offer")
-		_press()
+		await hand.go(o.get_global_rect().get_center())
+		hand.press("press on an offer")
 		if root:
 			var w := choice._page().wheel
-			await _go(w.global_position + w.sticker_at(WEDGE) + Vector2(14, 10))
-			_say("let go")
-			_press()
-		await _wait(1.0)
-	await _wait(TAIL)
-	_say("end")
+			await hand.go(w.global_position + w.sticker_at(WEDGE) + Vector2(14, 10))
+			hand.press("let go")
+		await hand.wait(1.0)
+	await hand.wait(TAIL)
+	hand.say("end")
 	get_tree().quit()
 
 
@@ -115,7 +101,7 @@ func _apply(of: StringName, at: Variant, id: String) -> void:
 
 func _back(made: bool) -> void:
 	_house_away(false)
-	_say("home, %s" % ("chosen" if made else "still waiting"))
+	hand.say("home, %s" % ("chosen" if made else "still waiting"))
 	if made:
 		view.beat()
 
@@ -124,56 +110,3 @@ func _back(made: bool) -> void:
 func _house_away(on: bool) -> void:
 	view.marks.hq_away = on
 	view.marks.queue_redraw()
-
-
-func _process(dt: float) -> void:
-	_clock += dt
-
-
-func _film_stills() -> void:
-	for s: String in _stills:
-		while _clock < s.to_float():
-			await get_tree().process_frame
-		await RenderingServer.frame_post_draw
-		DirAccess.make_dir_recursive_absolute(_out)
-		get_viewport().get_texture().get_image().save_png(_out.path_join("%s.png" % s))
-
-
-func _wait(seconds: float) -> void:
-	var until := _clock + seconds
-	while _clock < until:
-		await get_tree().process_frame
-
-
-func _go(to: Vector2) -> void:
-	var from := _pointer.position
-	var start := _clock
-	while _clock < start + REACH:
-		await get_tree().process_frame
-		_pointer.position = to if _clock >= start + REACH else from.lerp(to, smoothstep(0.0, 1.0, (_clock - start) / REACH))
-		var m := InputEventMouseMotion.new()
-		m.position = _pointer.position
-		m.global_position = m.position
-		get_viewport().push_input(m, true)
-	await _wait(REST)
-
-
-func _press() -> void:
-	for down: bool in [true, false]:
-		var b := InputEventMouseButton.new()
-		b.button_index = MOUSE_BUTTON_LEFT
-		b.pressed = down
-		b.position = _pointer.position
-		b.global_position = b.position
-		get_viewport().push_input(b, true)
-
-
-func _draw_pointer() -> void:
-	var pts := PackedVector2Array([Vector2.ZERO, Vector2(0, 22), Vector2(5, 17), Vector2(9, 25), Vector2(13, 23), Vector2(9, 15), Vector2(16, 15)])
-	_pointer.draw_colored_polygon(pts, Palette.TEXT_HI)
-	pts.append(pts[0])
-	_pointer.draw_polyline(pts, Palette.VINYL_EXTRUDE, 2.0, true)
-
-
-func _say(what: String) -> void:
-	print("ROOT %.2f frame %d: %s" % [_clock, Engine.get_process_frames(), what])

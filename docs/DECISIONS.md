@@ -10594,6 +10594,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The street has joined: E1 is one path of `World` from the street to the lean on the site (after a loss to REST), 2.2 s and a breath. Front, first block and "a raid is at hand" are the city view's; `AnswerLight` and its shader are gone. `CityNewsLookData` lost `fall`, `first_wide`, the `front_*` numbers, `road_beside` and `raid_dark` and got `peel` (the word under the photo), `photo_shrinks`, `dying_from`, `flare`; `photo_size` is gone too, the photo is as large as run end left it. The lab's runs use the rules' own places (`world_1.json`).
 - `CityNewsLookData` has two more look numbers for a loss: `photo_lost_size` and `dying` (the lost block's light goes out in a flicker). No rule reads them.
 - G2, the choice that waits at our HQ, plays in `tools/transition_lab/root_lab.tscn` on panels' real page. Lab only; it changes no state itself.
+- G1, a level is given, plays in `tools/transition_lab/level_lab.tscn` on panels' real CREW page: photo to page, the talent and its two small ones slapped in, the level ticks, photo home. Lab only. `CityNewsLookData` got `number_stays` and `number_goes`; no rule reads them.
 
 ## 2026-12-30 - Pause, HQ and crew open in every mode, over a game that stands still
 - Three tabs hang at the top in the city, on the street and in a fight (the raid follows): PAUSE, HQ (H) and CREW (C). An open one stops the scene tree under a photo of its last frame; it goes on from the same frame and
@@ -10731,11 +10732,6 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 ## 2026-12-30 - One Genome Core
 - `GenomeCore` (`scripts/ui/city_view/genome_core.gd`) is the only double helix in the city, for title, city view, World and the end: the shipped compound model, unlit, 200 m wide on its plinth, with its beam and its light on the faces that look at it. The five powers of the boss are its five lengths, from the foot up. `WorldCore` went into it, and its width moved from `WorldLookData.core_wide` to `GenomeCoreLookData.wide`.
 - New resource `GenomeCoreLookData` (`content/config/genome_core_look.tres`), checked in `tools/schema_smoke_checks.gd`. No existing schema changed.
-
-## 2026-12-30 - A raid comes to hand over the city (F1, F7), and the holder of the city's meshes
-- `CityMeshes` (`scripts/ui/city_meshes/`) builds the city's meshes once for a session, on threads; everyone borrows and nobody changes them. Rules and numbers: `docs/storyboards/city_mesh.md`.
-- `RaidAtHandView` plays F1 and F7 over whatever shows the city: it is told the raid (start, places, ways, order) and asks the city for the rest with one signal. New config `content/config/raid_at_hand_look.tres`
-  (`RaidAtHandLook`, checked by the schema smoke test). Later raids play in 1.6 s, the first in 3.0. It is not joined to the campaign yet: it runs in `tools/transition_lab/cityraid_lab.tscn`.
 
 ## 2026-12-30 - The title stands in the city (group doors)
 - The title screen borrows the `World` where a city can be drawn (`TitleCity.takes`); headless, and in a build without the city's files, it keeps its old backdrop. Its stands and times: new resource `TitleCityLook`

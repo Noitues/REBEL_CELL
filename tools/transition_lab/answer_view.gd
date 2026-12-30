@@ -3,8 +3,8 @@ extends CityView
 ## Lab: the real city view on the World while it answers a run: E1's flight (out of the street of the run up to the lean on its site; no cut) and E2 (what changed). What is told and when comes from `CityNews` and `CityNewsLookData`; here one clock shows it (`show_at`), so any second can
 ## be looked at. A press ends it and acts, as everywhere in the city view.
 
-## Our HQ was pressed while a choice waits there.
-signal home_pressed
+## A place was pressed where a choice waits: our HQ, or that of somebody's photo.
+signal waiting_pressed(site: int)
 
 const K := CityNewsItem.Kind
 ## Where the waiting sign stands: at a photo's upper left corner, at our HQ.
@@ -20,8 +20,6 @@ var signs: AnswerNews
 ## Seconds since the camera left the street.
 var clock := 0.0
 var playing := false
-## A choice waits at our HQ.
-var choosing := false
 var _way: CameraPath
 var _back: CameraPath
 var _near: WorldPose
@@ -121,14 +119,17 @@ func _process(dt: float) -> void:
 ## A press counts for what stood under it as it was made, not for what the camera's jump to its end puts there.
 func _gui_input(event: InputEvent) -> void:
 	var b := event as InputEventMouseButton
-	var home := choosing and event is InputEventMouse and marks.px(CityViewModel.HOME).distance_to((event as InputEventMouse).position) < look.coin_home * 1.4
-	if signs != null and signs.hot != home:
-		signs.hot = home
+	var calls := _waits_under((event as InputEventMouse).position) if case == null and event is InputEventMouse else NOWHERE
+	if signs != null and signs.hot != calls:
+		signs.hot = calls
 		signs.queue_redraw()
-	if case == null and home and b != null:
+	if calls != NOWHERE and b == null:  # one word is enough there: the place's own stay away
+		_calm()
+		accept_event()
+	elif calls != NOWHERE and b != null:
 		if b.is_pressed() and b.button_index == MOUSE_BUTTON_LEFT:
-			signs.hot = false  # the page comes between it and the pointer
-			home_pressed.emit()
+			signs.hot = NOWHERE  # the page comes between it and the pointer
+			waiting_pressed.emit(calls)
 		accept_event()
 	elif case == null:
 		super(event)
@@ -154,12 +155,84 @@ func end_news() -> void:
 	_give_over()
 
 
-## What waited at our HQ is chosen: the sign goes.
-func chosen() -> void:
-	choosing = false
-	signs.hot = false
-	signs.state["waits"] = signs.state["waits"].filter(func(w: Array) -> bool: return w[0] != CityViewModel.HOME)
+## Nothing of the view's own is pointed at.
+func _calm() -> void:
+	hand.hot_posted = -1
+	hand.hot = -1
+	marks.hot = NOWHERE
+	_tip = ""
+	_light()
+
+
+## The place under `px` where a choice waits, NOWHERE: none.
+func _waits_under(px: Vector2) -> int:
+	for w: Array in signs.state.get("waits", []):
+		var id := int(w[0])
+		var i := _holder(id)
+		if marks.px(id).distance_to(px) < look.coin_home * 1.4 if id == CityViewModel.HOME else i != NOBODY and hand.photos[i].area().has_point(px):
+			return id
+	return NOWHERE
+
+
+## Who of the crew stands at place `site`.
+func _holder(site: int) -> int:
+	return model.crew.find_custom(func(p: Dictionary) -> bool: return int(p.get("site", NOWHERE)) == site)
+
+
+func who_holds(site: int) -> String:
+	return model.crew[_holder(site)]["sign"]
+
+
+func _by_sign(who: String) -> int:
+	return model.crew.find_custom(func(p: Dictionary) -> bool: return p["sign"] == who)
+
+
+## Where `who`'s photo is on the screen: its middle, its size as a share of a card in the hand, its tilt.
+func photo_place(who: String) -> Vector4:
+	var p := hand.photos[_by_sign(who)]
+	var mid := p.position + p.size * 0.5
+	return Vector4(mid.x, mid.y, p.scale.y, p.rotation_degrees)
+
+
+## The photo again, for the way to a page.
+func photo_copy(who: String) -> CityHandPhoto:
+	var p := hand.photos[_by_sign(who)]
+	var c := CityHandPhoto.new(p.person, look)
+	c.posted = p.posted
+	return c
+
+
+## `who`'s photo is on its way or on a page: the map does not show it a second time. "": everybody is here.
+func away(who: String) -> void:
+	var gone := _by_sign(who) if who != "" else NOBODY
+	for i in hand.photos.size():
+		hand.photos[i].modulate.a = 0.0 if i == gone else 1.0
+	signs.away = int(model.crew[gone].get("site", NOWHERE)) if gone != NOBODY else NOWHERE
 	signs.queue_redraw()
+
+
+## Something is to be chosen at the photo at `site`.
+func wait_at(site: int) -> void:
+	signs.state["waits"].append([site, AT_PHOTO])
+
+
+## What waited at `site` is chosen: the sign goes.
+func chosen(site: int) -> void:
+	signs.hot = NOWHERE
+	signs.state["waits"] = signs.state["waits"].filter(func(w: Array) -> bool: return w[0] != site)
+	signs.queue_redraw()
+
+
+## `who` has level `n` now: the number stands where the sign stood, for a moment.
+func levelled(who: String, n: int) -> void:
+	var site := int(model.crew[_by_sign(who)].get("site", NOWHERE))
+	chosen(site)
+	signs.state["levels"] = signs.state.get("levels", []) + [[site, AT_PHOTO, n]]
+	signs.number = 1.0
+	var fade := signs.create_tween()  # it stands still with the city while a page is open
+	fade.tween_interval(tell.number_stays)
+	fade.tween_property(signs, ^"number", 0.0, tell.number_goes)
+	fade.tween_callback(func() -> void: signs.state["levels"] = [])
 
 
 ## The house beats once: something came home.
@@ -183,7 +256,6 @@ func _give_over() -> void:
 	choice.site = NOWHERE
 	choice.person = NOBODY
 	var c := case
-	choosing = c.now.choices > c.was.choices
 	case = null
 	show_model(c.after)
 	end_motion()

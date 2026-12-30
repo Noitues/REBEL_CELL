@@ -64,6 +64,6 @@ Stills: `answer_lab.tscn -- --stills=`; sheets: `make_answer_sheets.py <dir>`; t
 ## 6. State
 **In the lab, in motion:** E1 and E2 as one piece, five runs (`answer_lab.tscn`), on the real `CityView`. E1 begins in the street of the run. The order and times come from `CityNews`, `CityNewsRun` and `CityNewsLookData` (tested); the picture is the city view's own, on `World`: front, first block, raid at hand.
 **Not in the game:** it needs the browser rules' campaign and the new city view as a screen.
-**Board approved, next:** G2, then G1.
+**Built:** E1, E2, G2, G1. **Next:** G3.
 **Waits:** G3 for Solace's helix as their HQ (group end); E1's street half for group world.
 **Stand-ins:** talents, sites 11 and up, which site opens after which. "Quick after ten runs" was judged from frames, not by a player.
