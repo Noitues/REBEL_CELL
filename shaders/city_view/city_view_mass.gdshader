@@ -25,6 +25,7 @@ void fragment() {
 	float power = state.x, spot = cv_spot(house.xy), up = at.y / metre, m = fwidth(at.x + at.z) / metre;
 	float lively = cv_lively(house.xy), high = top > 95.0 ? 1.0 : 0.0, mid = top > 48.0 ? 1.0 : 0.0;
 	bool roof = UV2.y > 0.5;
+	float life = their_life * (1.0 - cv_cut(house.xy));
 	float left = way.x < -0.4 ? 1.0 : 0.0; // the side the moon is on
 	vec3 tube = cv_tube(house.xy, one), street = cv_tube(at.xz, 0.5);
 	// what it is built of
@@ -47,15 +48,26 @@ void fragment() {
 		vec2 pitch = vec2(15.0, 13.0), w = vec2(px, py) / pitch;
 		vec3 lamp = cv_lamp(floor(UV / pitch), seed) * (left > 0.5 ? 1.0 : 0.7);
 		col += lamp * cv_grain(UV / pitch, 0.2 + 0.2 * high + 0.14 * lively, seed, w) * lit * 1.25; // the main roads carry the light, not the windows
-		float few = cv_grain(UV / pitch, 0.1 + 0.12 * max(mid, great) + 0.05 * lively, seed, w);
-		col += lamp * few * awake * 1.15;
-		asleep = lamp * few * 0.55;
+		float few = cv_grain(UV / pitch, 0.1 + 0.12 * max(mid, great) + 0.05 * lively + (0.07 + 0.07 * lively) * life, seed, w);
+		lamp = mix(lamp, cv_cool(floor(UV / pitch), seed) * (left > 0.5 ? 1.0 : 0.7), life);
+		col += lamp * few * awake * (1.15 + 0.4 * life);
+		asleep = lamp * few * (0.55 + 0.65 * life);
+		// a small sign of theirs, on few walls
+		if (great < 0.5 && life > 0.0 && one > 0.9 - 0.1 * lively && left > 0.5 && wall.x > 20.0 && abs(UV.x - wall.x * 0.3) < max(5.0, px * 1.3) && head > 3.0 && head < 34.0) {
+			col = mix(col, cv_cool_tube(two) * 1.05, awake * life);
+			asleep = cv_cool_tube(two) * 0.95 * life;
+		}
 		if (great > 0.5) { // the corporation's own block: a green line round each step, a long sign at its foot
 			col += CV_THEIRS * awake * cv_in(head, 2.0, 7.0, py) * 0.75;
 			float bar = abs(UV.x - wall.x * 0.5) / wall.x;
 			if (wall.z < 1.0 && bar < 0.16 && up > 10.0 && up < 26.0) col = mix(col, CV_THEIRS * (0.5 + 0.9 * step(0.35, fract(UV.x / 26.0))), awake);
 		} else if (three > 0.985 - 0.16 * mid && left > 0.5 && wall.x > 24.0 && abs(UV.x - wall.x * 0.5) < max(5.0, px * 1.2) && head > 1.0 && head < 30.0)
 			col = mix(col, CV_THEIRS * 0.95, awake); // a sign down a wall
+		if (wall.z < 1.0 && up < 16.0) { // their street lamps are cold
+			vec3 foot = vec3(0.03, 0.12, 0.13) * (0.35 + 0.65 * lively) * (left > 0.5 ? 1.0 : 0.6) * life;
+			col += foot * awake;
+			asleep += foot * 0.8;
+		}
 		// the street's light climbs its walls in two steps
 		if (wall.z < 1.0) {
 			float reach = 38.0;
@@ -85,9 +97,10 @@ void fragment() {
 		vec2 grid = q / 13.0, gw = fwidth(grid);
 		vec3 lamp = cv_lamp(floor(grid), seed);
 		col += lamp * cv_grain(grid, 0.05 + 0.05 * lively, 3.0, gw) * lit * 1.05;
-		float few = cv_grain(grid, 0.06 + 0.03 * lively, 3.0, gw);
-		col += lamp * few * awake * 1.15;
-		asleep = lamp * few * 0.55;
+		float few = cv_grain(grid, 0.06 + 0.03 * lively + (0.03 + 0.03 * lively) * life, 3.0, gw);
+		lamp = mix(lamp, cv_cool(floor(grid), seed), life);
+		col += lamp * few * awake * (1.15 + 0.4 * life);
+		asleep = lamp * few * (0.55 + 0.55 * life);
 		vec2 b = (at.xz - house.xy) / metre - (vec2(one, three) - 0.5) * house.z * 0.7;
 		if (house.z > 17.0 && max(abs(b.x), abs(b.y)) < 6.5) col = b.x > 0.0 ? base * 0.5 : base * 3.0; // a hut
 		vec2 c = (at.xz - house.xy) / metre - (vec2(two, one) - 0.5) * house.z * 0.5;
