@@ -125,6 +125,8 @@ const PATH := "res://content/config/run_end_look.tres"
 @export var press_lift_s := 0.09
 @export var press_slam_s := 0.06
 @export var press_grow := 1.14
+## What is said while the run ends stands so far down (px of the 1080-line board): under the Heat line.
+@export var talk_px := 114.0
 
 @export_group("Nobody left, we stop")
 ## The row of photos: how many at most, a photo's scale in it, the gap between two (share of a photo), where it stands (share of the

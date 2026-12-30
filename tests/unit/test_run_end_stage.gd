@@ -45,6 +45,8 @@ func _netrun() -> Control:
 
 func _ended(kind: String) -> Control:
 	var net := await _netrun()
+	DemoSetup.walk(RunManager.netrun, RunManager.netrun.run.map.layer_count())
+	assert_eq(RunManager.netrun.run.current_node_id, RunManager.netrun.run.map.final_node_id(), "the run stands at its TARGET")
 	DemoSetup.end_run(RunManager.netrun, kind)
 	net._show_current()
 	await _frames()

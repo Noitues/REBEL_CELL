@@ -377,8 +377,8 @@ func _find_lamps(mid: Vector3) -> void:
 			_near[l] = l.light_energy
 
 
-## The corporation's own name on the street, the sign nearest to the room the run ended in: the last light. Without one, the
-## largest sign there is.
+## The corporation's own name on the street, the sign nearest to the room the run ended in, wherever it hangs: the last light, and
+## the camera goes to it. Without one, the largest sign in the picture that is no shop's window.
 func _find_corp_sign(room: Dictionary) -> void:
 	var front := street.rig.frontage
 	if front == null:
@@ -388,13 +388,12 @@ func _find_corp_sign(room: Dictionary) -> void:
 	var pick := ""
 	for s: Dictionary in front.plan["signs"]:
 		var c: Array = s["centre"]
-		var at := street.rig.to_screen([float(c[0]), float(c[1]), float(c[2])])
-		if not Rect2(Vector2.ZERO, size).has_point(at):
-			continue
 		var far := Vector2(float(c[0]) - float(q[0]), float(c[1]) - float(q[1])).length()
 		var named := false
 		for w: String in s.get("words", []):
 			named = named or (corp != "" and corp.to_upper().contains(w.to_upper()))
+		if not named and (s["kind"] == "shopfront" or not Rect2(Vector2.ZERO, size).has_point(street.rig.to_screen([float(c[0]), float(c[1]), float(c[2])]))):
+			continue
 		var cost := far if named else 10000.0 - float(s["u1"]) + float(s["u0"])
 		if cost < best:
 			best = cost
@@ -531,6 +530,8 @@ func _door_room(bid: String) -> Dictionary:
 
 
 func _seek_house() -> void:
+	if street != null and is_instance_valid(street) and street.overlay != null:
+		street.overlay.modulate.a = 1.0 - _k(&"theirs_off")  # the route's marks, also when no house is there to take
 	if house == null:
 		return
 	var theirs := 1.0 - _k(&"theirs_off")
@@ -545,8 +546,6 @@ func _seek_house() -> void:
 		_ours.set_height(ours, float(w[1]) - float(w[0]))
 	for l: Light3D in _near:
 		l.light_energy = float(_near[l]) * lerpf(1.0, _look.near_lamps, 1.0 - theirs if edge == TAKEN else _k(&"dark"))
-	if street.overlay != null:
-		street.overlay.modulate.a = theirs
 	# Behind a lost fight the street already stands as it will be seen.
 	var near := 1.0 if edge == DOWN else smoothstep(0.0, 1.0, _k(&"push"))
 	var from := _pose if _hero == null else _pose.mix(_hero, near)

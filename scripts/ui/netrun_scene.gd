@@ -372,13 +372,17 @@ static func run_end_demo(args: PackedStringArray) -> String:
 	return ""
 
 
+const DEMO_DIED_AFTER := 3  # rooms
+
+
 ## ANIM-R5 capture (dev flag only): the demo run ends through the session's own ending
-## (`died`: the flatline, `completed`: the clean exit) and the run-end page shows.
+## (`died`: the flatline after a few rooms, `completed`: the clean exit from the TARGET) and the run-end page shows.
 func _demo_run_end(kind: String) -> void:
 	RunManager.save_slot = "demo"
 	new_campaign(1)
 	start_run(1)
 	var s := RunManager.netrun
+	DemoSetup.walk(s, s.run.map.layer_count() if kind == "completed" else DEMO_DIED_AFTER)
 	DemoSetup.end_run(s, kind)
 	_report(s.last_events)
 	_show_current()
@@ -5689,6 +5693,12 @@ func _make_run_end(edge: StringName, sheet: Control = null) -> void:
 	run_end.photo.tooltip_text = UiTip.fold("\n".join([end_fate(s), run_numbers(s), heat_reason(s)]))
 	run_end.photo.mouse_filter = Control.MOUSE_FILTER_STOP
 	run_end.verb_pressed.connect(finish_run)
+	# DISPATCH speaks under the Heat line, not over it.
+	var band := Dialogue.default_rect
+	band.position.y = RunEndLookData.shipped().talk_px * size.y / 1080.0
+	Dialogue.set_default_rect(band, run_end)
+	run_end.tree_exiting.connect(Dialogue.release_default_rect.bind(run_end))
+	Dialogue.dock_default()
 
 
 ## The run in numbers, on hover over the runner's photo.
