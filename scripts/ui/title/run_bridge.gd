@@ -124,7 +124,7 @@ static func home(screen: Control, view: StreetRouteView) -> bool:
 		b._leaves = there
 		b._left_light = Color(there.modulate, 1.0)
 		b._left_cut = there.power_cut_now()
-		b._left_at = there.passage_at()
+		b._left_at = there.passage_at() if there.room_now() != null else 0.0
 		b._show_leaving(0.0)
 		t.tween_method(b._show_leaving, 0.0, 1.0, Motion.seconds(&"room_out") if Motion.animating() else 0.0)
 	t.tween_callback(b._in_street.bind(there))
