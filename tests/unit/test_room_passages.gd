@@ -235,3 +235,17 @@ func test_a_rack_opens_with_a_shutter_onto_its_fight() -> void:
 	assert_null(_scene.passage)
 	assert_not_null(_scene.combat_scene)
 	assert_null(_scene.combat_scene.elite_sticker, "a rack is no elite")
+
+
+func test_the_way_out_never_jumps_at_its_end() -> void:
+	_enter(RC.InfilNodeType.REST)
+	Motion.force_live = true
+	_scene._node_step(RunManager.netrun.leave_rest())
+	var v: StreetRouteView = _scene.street_alive()
+	var before: NetrunPose = null
+	while _scene.passage != null:
+		before = v.rig.pose
+		_scene.passage._process(FRAME)
+	assert_almost_eq(before.dist, v.rig.pose.dist, v.rig.pose.dist * 0.02)
+	assert_almost_eq(float(before.F[0]), float(v.rig.pose.F[0]), 0.5, "it goes to this decision, not to the last one")
+	assert_almost_eq(before.yaw, v.rig.pose.yaw, 0.5)

@@ -287,6 +287,8 @@ func _send_page() -> void:
 			door.show_from(view, _kind, _light, view.passage_boost())
 			door.set_open(0.0, float(_common["door_open"]), 1.0, 0.0)
 	page_due.emit()
+	if way == Way.OUT and is_instance_valid(view):
+		view.passage_find_street()
 
 
 ## Ends it as if it had never played: no signal, no page (another page is taking over).

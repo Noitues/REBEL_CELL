@@ -182,7 +182,20 @@ func _resize_view() -> void:
 ## so a 1080p window draws the 3D at 1920 x 1080, not 1280 x 720 scaled up).
 func render_px() -> Vector2i:
 	var st := get_viewport().get_final_transform().get_scale().x if is_inside_tree() else 1.0
-	return Vector2i((size * maxf(st, 1.0)).round()).max(Vector2i(2, 2))
+	return Vector2i((size * maxf(st, 1.0) * _render_share).round()).max(Vector2i(2, 2))
+
+
+## The share of its full size the city is drawn at (a sleeping street gives most of its picture memory back).
+var _render_share := 1.0
+
+
+## Draws the city at `share` of its size from now on.
+func set_render_share(share: float) -> void:
+	if is_equal_approx(share, _render_share):
+		return
+	_render_share = share
+	if view != null:
+		_resize_view()
 
 
 func _instant() -> bool:
@@ -438,6 +451,10 @@ func _build_atmosphere() -> void:
 	fm.set_shader_parameter(&"front_sym", float(atm["front_sym"]))
 	# One fog density on both framings (art-pass 2026-10-22: the OVERVIEW / DECISION pair was equal).
 	fm.set_shader_parameter(&"density_mul", float(atm["density"]))
+	# The night air's one colour (blue-black, as the raid board and the city view have it; the city's own fog leans violet).
+	var air: Array = atm["air"]
+	for tint: StringName in [&"scatter", &"tint_c"]:
+		fm.set_shader_parameter(tint, Vector3(float(air[0]), float(air[1]), float(air[2])))
 	fm.set_shader_parameter(&"haze_mul", float(atm["haze_mul"]))
 	# The street's value-band solve (12.1, both seeds' OVERVIEW) with the dressing on: the exposure of this view.
 	view.set_aaa_exposure(float(atm["exposure"]))
@@ -459,6 +476,7 @@ func _build_dressing() -> void:
 	frontage = StreetR2Builder.build(data.city, data.derive, data.city["layout_seed"])
 	view.add_to_layer(&"props", frontage.root)
 	_extras.append(frontage.root)
+	_hide_near_shop_signs()
 	# the building's binary bits (the dissolve) run on the same clock
 	_clock_mats.append(view.building_material())
 	NetrunShaderKit.set_clock(_clock_mats, 0.0, 0.0)
@@ -662,6 +680,17 @@ func set_room_energy(id: String, energy: float) -> void:
 	var m: ShaderMaterial = _room_mats.get(id)
 	if m != null:
 		m.set_shader_parameter(&"energy", energy)
+
+
+## A shop's own sign is seen whole or not at all: nearer than where it fills `rooms.shop_sign_share` of the picture's width it is not
+## drawn (the camera on its way into the room above would cut it to a flat black band).
+func _hide_near_shop_signs() -> void:
+	var rig_cfg: Dictionary = NetrunArtConfigData.shipped().rig
+	var k := float(rig_cfg["lens_d"]) / float(rig_cfg["sensor_mm"]) / float(StreetRouteConfigData.shipped().rooms["shop_sign_share"])
+	for s: Dictionary in frontage.plan["signs"]:
+		var board := frontage.root.get_node_or_null("sign_" + String(s["id"])) as GeometryInstance3D if s["kind"] == "shopfront" else null
+		if board != null:
+			board.visibility_range_begin = (float(s["u1"]) - float(s["u0"])) * k
 
 
 ## Room `id` stands in the light of a walked room (lime) by `k` (0 = its kind's own light, 1 = lime).

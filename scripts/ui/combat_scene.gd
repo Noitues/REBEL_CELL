@@ -286,9 +286,9 @@ func place_ready() -> bool:
 
 
 ## ELITE FIGHT: its lettering (px), its tilt and its place from the top right corner (px).
-const ELITE_WORD_PX := 24
+const ELITE_WORD_PX := 19
 const ELITE_WORD_TILT := 0.07
-const ELITE_WORD_AT := Vector2(-14.0, 58.0)
+const ELITE_WORD_AT := Vector2(-6.0, 64.0)
 
 ## The first hand waits off the table until the door of the room is open (`play_opening`, edge C1 into C2).
 var _opening_held := false
@@ -322,6 +322,9 @@ func play_opening(skipped: bool) -> void:
 
 ## The fight's things that are not the enemy's wheel, each with the tint it had, while an elite stands in its door.
 var _elite_dimmed: Dictionary = {}
+## The vinyl stickers among them (SEND IT): vinyl keeps its own light, so it stays off until the light is half back.
+var _elite_vinyl: Array = []
+const ELITE_VINYL_FROM := 0.5
 ## ELITE FIGHT, small, over the enemy's wheel for the whole fight (null: no elite).
 var elite_sticker: HoloSticker = null
 
@@ -337,8 +340,12 @@ func elite_stands(foe: float, level: float) -> void:
 		if is_instance_valid(c):
 			var was: Color = _elite_dimmed[c]
 			(c as CanvasItem).modulate = Color(was.r * level, was.g * level, was.b * level, was.a)
+	for v: Variant in _elite_vinyl:
+		if is_instance_valid(v):
+			(v as CanvasItem).visible = level >= ELITE_VINYL_FROM
 	if level >= 1.0:
 		_elite_dimmed.clear()
+		_elite_vinyl.clear()
 
 
 ## Every canvas item under `node` that neither is nor holds an enemy's wheel.
@@ -350,6 +357,7 @@ func _collect_not_foe(node: Node) -> void:
 			_collect_not_foe(c)
 		else:
 			_elite_dimmed[c] = (c as CanvasItem).modulate
+			_elite_vinyl.append_array(c.find_children("*", "VinylSticker", true, false).filter(func(v: Node) -> bool: return (v as CanvasItem).visible))
 
 
 ## Puts the elite's word `text` on the fight; hidden until `name_elite` when `waits`.

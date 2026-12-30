@@ -532,6 +532,13 @@ func passage_marks(share: float, link: float, pop: float) -> void:
 	overlay.mark_dirty()
 
 
+## A way out has the street page behind it now: the camera goes to THIS decision (until then the view only knew the last one).
+func passage_find_street() -> void:
+	_pass_street = _dec_state["pose"]
+	_pass_inside = RoomPath.inside(data.rooms()[_pass_room], _pass_street, size.x / maxf(size.y, 1.0), float(_cfg().passages["common"]["margin"]),
+		float(_cfg().passages["common"]["deep" if _pass_has_door() else "deep_still"]))
+
+
 ## Ends a passage: out, the decision with everything on it; in, the camera rests in the room and the view waits for its next call.
 func passage_end() -> void:
 	if not passage_active:
@@ -568,6 +575,7 @@ func set_asleep(on: bool) -> void:
 	process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
 	if rig != null and rig.view != null:
 		rig.view.covered = on
+		rig.set_render_share(float(_cfg().passages["common"]["asleep_px"]) if on else 1.0)
 
 
 ## Awake again as the street page with no way out played: the decision of the run's position, whole, with its keys.

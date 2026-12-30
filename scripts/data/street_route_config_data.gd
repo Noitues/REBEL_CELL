@@ -44,13 +44,13 @@ static var _shipped: StreetRouteConfigData = null
 const REQUIRED: Dictionary = {
 	"rooms": ["colors", "elite", "wall_gain", "floor_gain", "ceil_gain", "side_gain", "prop", "frame", "frame_bu", "frame_gain",
 		"glass_pad_bu", "energy_idle", "energy_lit",
-		"energy_walked", "walked_light", "walked_k", "doors", "cell_sticker"],
+		"energy_walked", "walked_light", "walked_k", "doors", "cell_sticker", "shop_sign_share"],
 	"links": ["walked", "option", "ahead", "past", "wobble_px", "clear_pad_px", "ref_h"],
 	"stickers": ["radius_px", "anchor", "chip_px", "min_px_720", "ref_h"],
 	"target": ["switch_share", "hysteresis", "fade_s", "margin_px", "circle_pad_px"],
 	"hover": ["cut_level", "cut_desat", "branch_boost", "type_glow", "grow_px", "blur_px", "mask_scale"],
 	"frame": ["top_px", "bottom_px", "left_px", "right_px", "ref_h"],
-	"atmosphere": ["density", "exposure", "front_sym", "glow_count", "glow_energy", "glow_range", "glow_height", "glow_side", "haze_mul"],
+	"atmosphere": ["air", "density", "exposure", "front_sym", "glow_count", "glow_energy", "glow_range", "glow_height", "glow_side", "haze_mul"],
 	"look": ["building", "lane", "haze", "exposure", "frame", "ground", "hide_a2_features", "post", "wash_zoom", "post_zoom"],
 	"passages": ["common", "in_fight", "in_elite", "in_rack", "in_shop", "in_still", "out", "out_won"],
 }
