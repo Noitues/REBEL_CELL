@@ -59,7 +59,7 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | City between runs | One calm height, our ground lit, their towers in beams; the helix counts what is left of the boss from above | 30 Dec | `scripts/ui/city_view/`, `storyboards/transitions/city_built.md` | in the labs |
 | Netrun rooms | Real rooms in the houses of the street | 30 Dec | `scripts/ui/rooms/world_room.gd`, `world_route_view.gd`; `world.on` in `content/config/street_route.tres` | built, still switched off: the rooms must first be as lit as the pages they replace |
 | How a run ends | In the street, up to the city in one flight (D3, D4); the photo comes down on the site (E1, E2) | 30 Dec | `EndWorld`, `city_view` | in the labs |
-| Raids at their HQ, end of a campaign | Up the helix, one length per power of the boss, **from the foot up: FEED, SHORT, MORE, SHIELD, DEEP**; H1, H3, H6 | 30 Dec | `scripts/ui/world/`, `helix` data | in the labs |
+| Raids at their HQ, end of a campaign | Up the helix, one length per power of the boss, **from the foot up: FEED, SHORT, MORE, SHIELD, DEEP**; H1, H3, H6 | 30 Dec | `scripts/ui/hq_edge/`, `scripts/ui/city_view/genome_core.gd`, `scripts/ui/world/` | in the labs |
 | Words | A site we won is **TAKEN**, a runner lost in a netrun is **DOWN** (designer). A person caught in a raid is CAUGHT, a place we lose is LOST (orchestrator, so that TAKEN is only ever ours) | 30 Dec | | confirmed |
 | Pause, HQ, crew | Always within reach, except on the title | 30 Dec | `storyboards/PROGRAM.md` | confirmed |
 | Pause menu's look | Today's stickers on a terminal panel | Oct | in the game | confirmed |
