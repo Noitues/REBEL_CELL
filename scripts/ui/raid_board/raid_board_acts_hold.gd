@@ -41,8 +41,8 @@ const ACTS := {
 		"pull": {"every": 2.2, "takes": 1.1, "pose": {"away": 0.15, "lean": 0.12, "hip": Vector3(0, 0.05, 0), "shake": 0.02, "others": Vector3(0, 0.0, -0.04)}},
 		"breath": {"hip": Vector3(0, 0.01, 0), "head": Vector3(0, 0.2, 0)},
 	},
-	# it sees the fire light, sets its legs wide (BRACED) and strains the other way; is thrown back, feet and all; drops flat, its legs folded out
-	# (COLLAPSED), and trembles; now and then it gets half up on them
+	# it sees the fire light, sets its legs wide (BRACED) and strains the other way; is thrown back, feet and all; gets up on its legs, and the one in
+	# front gives way under it, twice; it hangs on that side (COLLAPSED) and heaves itself half up, again and again, for as long as it burns
 	"SCOUT_FIRE": {
 		"settles": 0.48,
 		"keys": [
@@ -54,12 +54,18 @@ const ACTS := {
 			[0.0, "both", {"away": 0.21, "lean": 0.16}],
 			[0.08, "out", {"slide": 0.08, "away": 0.2, "lean": 0.4, "hip": Vector3(0, 0.12, 0), "lead": Vector3(0.05, 0.26, 0.05), "rear": Vector3(0.05, 0, -0.05), "others": Vector3(0.05, 0.1, 0), "shake": 0.0, "look": 0.3, "whip": Vector3(-0.8, 0, 0)}],
 			[0.18, "both", {"slide": 0.12}],
-			[0.34, "in", {"away": 0.02, "lean": 0.0, "hip": Vector3(0, -0.19, 0), "feet": -0.36, "lead": Vector3(0.08, 0, 0.03), "rear": Vector3(-0.05, 0, 0.12), "others": Vector3.ZERO, "look": 0.0, "head": Vector3(0.3, 0, 0), "whip": Vector3(0.5, 0, 0)}],
-			[0.48, "out", {"hip": Vector3(0, -0.14, 0), "whip": Vector3.ZERO, "shake": 0.03}],
-			[0.7, "both", {"hip": Vector3(0, -0.185, 0), "feet": -0.32, "turn": Vector3(0.0, 0, 0.06), "shake": 0.04}],
-			[1.7, "both", {"turn": Vector3(0.0, 0, 0.09), "head": Vector3(0.35, 0.1, 0), "shake": 0.0}],
+			[0.34, "in", {"away": 0.02, "lean": 0.0, "hip": Vector3(0, -0.16, 0), "feet": -0.24, "lead": Vector3(0.0, 0, 0.0), "rear": Vector3(-0.05, 0, 0.12), "others": Vector3.ZERO, "look": 0.0, "head": Vector3(0.3, 0, 0), "whip": Vector3(0.5, 0, 0)}],
+			[0.48, "out", {"hip": Vector3(0, -0.08, 0), "whip": Vector3.ZERO, "shake": 0.03}],
+			[0.66, "out", {"hip": Vector3(-0.08, 0.16, -0.04), "feet": 0.05, "turn": Vector3(-0.08, 0, 0.14), "head": Vector3(-0.4, 0, 0), "shake": 0.05}],
+			[0.84, "in", {"hip": Vector3(0.24, -0.2, 0.08), "turn": Vector3(0.1, 0.16, -0.4), "lead": Vector3(0.42, 0, 0.2), "rear": Vector3(0.0, 0.42, 0.12), "head": Vector3(0.4, 0, 0), "shake": 0.0, "whip": Vector3(0.7, 0, 0)}],
+			[0.98, "in", {"hip": Vector3(0.23, -0.15, 0.08), "rear": Vector3(-0.1, 0, 0.12), "whip": Vector3.ZERO}],
+			[1.06, "both", {}],
+			[1.28, "out", {"hip": Vector3(-0.06, 0.06, -0.05), "turn": Vector3(-0.05, -0.16, -0.04), "lead": Vector3(0.2, 0.3, 0.2), "head": Vector3(-0.4, 0.3, 0), "shake": 0.05}],
+			[1.4, "both", {"hip": Vector3(-0.07, 0.07, -0.05)}],
+			[1.56, "in", {"hip": Vector3(0.2, -0.21, 0.05), "turn": Vector3(0.05, 0.08, -0.34), "lead": Vector3(0.42, 0, 0.2), "head": Vector3(0.45, 0, 0), "shake": 0.0}],
+			[1.68, "out", {"hip": Vector3(0.19, -0.17, 0.05)}],
 		],
-		"pull": {"every": 1.9, "takes": 1.2, "pose": {"hip": Vector3(0, 0.09, 0), "away": 0.05, "feet": 0.2, "lead": Vector3(0, 0.06, 0.05), "shake": 0.02, "head": Vector3(-0.4, 0.2, 0), "turn": Vector3(0, 0, -0.08)}},
+		"pull": {"every": 1.25, "takes": 1.0, "pose": {"hip": Vector3(-0.22, 0.24, -0.06), "away": 0.05, "rear": Vector3(0, 0.3, 0.05), "shake": 0.04, "head": Vector3(-0.7, 0.3, 0), "turn": Vector3(-0.06, -0.2, 0.32)}},
 		"breath": {"hip": Vector3(0, 0.008, 0)},
 	},
 	# both feet in it: he sinks, wrenches one knee up, then the other, and stands bowed
@@ -98,9 +104,9 @@ const ACTS := {
 		"pull": {"every": 2.3, "takes": 1.2, "pose": {"hip": Vector3(0, 0.03, 0.02), "turn": Vector3(-0.12, 0.12, 0), "shield": -0.12, "head": Vector3(-0.2, 0.2, 0)}},
 		"breath": {"turn": Vector3(0.03, 0, 0.02), "shield": 0.04},
 	},
-	# one is driven back: a long step, thrown upright, the rifle flung aside; he catches himself and leans away from it
+	# one stumbles: driven back a long step, he overbalances, gets the other foot behind him, pitches forward over it and catches himself, bent low
 	"TROOPER_FIRE_BACK": {
-		"settles": 0.55,
+		"settles": 1.12,
 		"steps": 0.2,
 		"vary": {"turn": Vector3(0.05, 0.14, 0.04), "head": Vector3(0.05, -0.1, 0)},
 		"keys": [
@@ -109,11 +115,14 @@ const ACTS := {
 			[-0.15, "both", {"gun": Vector3(0.1, 0, 0)}],
 			[0.08, "out", {"lean": 0.42, "away": 0.1, "gun": Vector3(-0.35, -0.55, 0), "head": Vector3(-0.2, 0, 0), "whip": Vector3(-0.7, 0, 0)}],
 			[0.2, "out", {"rear": Vector3(0.06, 0.14, -0.16), "slide": 0.08}],
-			[0.36, "in", {"rear": Vector3(0.1, 0, -0.3), "slide": 0.16, "hip": Vector3(0, -0.09, -0.14), "lean": 0.3, "whip": Vector3(0.4, 0, 0)}],
-			[0.55, "out", {"lean": 0.22, "hip": Vector3(0, -0.05, -0.13), "whip": Vector3.ZERO}],
-			[1.2, "both", {"lean": 0.18, "hip": Vector3(0, -0.07, -0.13), "gun": Vector3(0.0, -0.4, 0), "head": Vector3(0.1, 0, 0)}],
+			[0.36, "in", {"rear": Vector3(0.1, 0, -0.3), "slide": 0.16, "hip": Vector3(0, -0.09, -0.14), "lean": 0.34, "whip": Vector3(0.4, 0, 0)}],
+			[0.52, "out", {"lean": 0.5, "hip": Vector3(0.05, -0.03, -0.22), "lead": Vector3(0.05, 0.2, -0.12), "shield": 0.7, "gun": Vector3(-0.5, -0.7, 0), "slide": 0.2}],
+			[0.7, "in", {"lean": 0.3, "hip": Vector3(0.04, -0.14, -0.26), "lead": Vector3(0.14, 0, -0.42), "slide": 0.26, "whip": Vector3(-0.4, 0, 0)}],
+			[0.92, "in", {"lean": -0.1, "hip": Vector3(0, -0.2, -0.2), "turn": Vector3(0.5, 0.15, 0), "shield": 0.0, "gun": Vector3(0.5, 0, 0), "head": Vector3(0.4, 0, 0), "look": 0.0, "whip": Vector3(0.6, 0, 0)}],
+			[1.12, "out", {"hip": Vector3(0, -0.12, -0.24), "turn": Vector3(0.3, 0.1, 0), "whip": Vector3.ZERO}],
+			[1.5, "both", {"hip": Vector3(0, -0.16, -0.22), "turn": Vector3(0.4, 0.05, 0), "lean": 0.0, "head": Vector3(0.1, 0, 0)}],
 		],
-		"pull": {"every": 2.5, "takes": 1.2, "pose": {"hip": Vector3(0, 0.02, 0.06), "lean": -0.16, "head": Vector3(0.1, 0.3, 0)}},
+		"pull": {"every": 2.0, "takes": 1.2, "pose": {"hip": Vector3(0, 0.08, 0.03), "turn": Vector3(-0.3, -0.1, 0), "head": Vector3(-0.2, 0.3, 0)}},
 		"breath": {"turn": Vector3(0.03, 0, 0.02)},
 	},
 	# one goes down on a knee and holds on to the rifle, his head bowed
