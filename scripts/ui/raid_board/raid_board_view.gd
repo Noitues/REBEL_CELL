@@ -11,8 +11,6 @@ signal played(move: Dictionary)
 ## What the frame shows has all played out: whoever plays a raid by itself may show the next one.
 signal played_out
 
-## A combo's close look may be this much wider: it is about more than one of them.
-const COMBO_ROOM := 1.35
 ## An event is looked at this long at least (seconds), even when everyone has left it.
 const LOOKED := 1.2
 ## A jam is told sooner than the rest.
@@ -22,13 +20,9 @@ const NUDGE := 5.0
 const LOOK := preload("res://content/config/raid_board_look.tres")
 const CARDS := [["WALL", "ROADBLOCK"], ["JAM", "JAM"], ["FOAM", "FOAM"], ["ORDERS", "FALSE ORDERS"], ["FIRE", "CAR FIRE"], ["DARK", "BLACKOUT"]] # TR
 const WALL_SAYS := "Nobody walks through it. A truck rams it open." # TR
-## What can be in hand besides, and what explains it: [kind, name, its place in `extras`, group and entry of the book].
-## A crowd that turns round is seen from so much further off than others: its circle stays under the bar.
-const CROWD_ROOM := 1.15
 ## Under a container and at a JAM it begins when the camera is this far on its way (0 to 1), so no street lies empty.
 const EARLY := 0.7
-## The close look aims so far (metres) above what it is about, as the turn bar covers the top of the picture.
-const UNDER_BAR := 14.0
+## What can be in hand besides, and what explains it: [kind, name, its place in `extras`, group and entry of the book].
 const EXTRAS := [["DOUBLE", "DOUBLE UP", "double", "upgrades", "DOUBLE"], ["WIRE", "TRIPWIRES", "wire", "upgrades", "WIRES"], ["YARD", "CONTAINER", "yard", "sites", "FREIGHT"], ["REROUTE", "REROUTE", "reroute", "cards", "REWIRE"]] # TR
 const EDGE := 18.0
 const PAPER_W := 196.0
@@ -49,6 +43,8 @@ var fuse: RaidBoardFuse
 var go: RaidSticker
 var cards: Dictionary = {}  # kind -> RaidBoardCard
 var model: RaidBoardModel
+## Which frame is an event, and what of it is shown.
+var event: RaidBoardEvent
 var report := RaidBoardReport.new()
 var choice := RaidBoardChoice.new()
 var crew: RaidBoardCrew
@@ -108,6 +104,7 @@ func _init(p_look: RaidBoardLookData = LOOK) -> void:
 	UiTheme.apply(self)
 	stage = RaidBoardStage.new(look)
 	marks = RaidBoardMarks.new(look, stage)
+	event = RaidBoardEvent.new(look)
 	pick = RaidBoardPick.new(look)
 	page = RaidBoardPage.new(look)
 	for c: Control in [stage, marks, burn, pick, _hud, report, choice, page]:
@@ -136,6 +133,7 @@ func _init(p_look: RaidBoardLookData = LOOK) -> void:
 ## Opens the raid `p_model` at frame `at`; `arrive` comes from the city map, whose camera looks from the side.
 func open(p_model: RaidBoardModel, at: int = 0, arrive: bool = false) -> void:
 	model = p_model
+	event.open(model, marks.out_from_under)
 	_frame = {}
 	_in = 0.0
 	_pan = 1.0
@@ -189,16 +187,16 @@ func show_frame(i: int, jump: bool = false) -> void:
 		if _frame.has("offer"):
 			pick.open(model.book, _frame, jump)
 		return
-	var sprung := sprung_corner(before, _frame) if not jump else -1
+	var sprung := RaidBoardEvent.sprung_corner(before, _frame) if not jump else -1
 	var box := RaidBoardMarks.fresh_box(before, _frame) if not jump and not (_frame["combos"] as Array).is_empty() else -1
-	if (sprung >= 0 or box >= 0) and not Settings.reduce_motion and wants_close_look(_frame, _seen_round):
+	if (sprung >= 0 or box >= 0) and not Settings.reduce_motion and RaidBoardEvent.wants_close_look(_frame, _seen_round):
 		_seen_round = int(_frame["round"])
-		_open_on = model.corners[sprung] if _is_jam(sprung) else (model.middle(box)[0] if box >= 0 and sprung < 0 else Vector2.INF)  # a highway over it is cut away
+		_open_on = model.corners[sprung] if RaidBoardEvent.is_jam(_frame, sprung) else (model.middle(box)[0] if box >= 0 and sprung < 0 else Vector2.INF)  # a highway over it is cut away
 		if box >= 0:
 			marks.empty_street(box)
-		_begin(_shots_of(before, _frame, sprung), _event_area(model.corners[sprung] if sprung >= 0 else model.middle(box)[0], sprung), sprung)
+		_begin(event.list_of(before, _frame, sprung), event.area(_frame, model.corners[sprung] if sprung >= 0 else model.middle(box)[0], sprung), sprung)
 		if _stay != INF:
-			_stay = look.close_seconds * (JAM_STAY if _is_jam(sprung) else 1.0)
+			_stay = look.close_seconds * (JAM_STAY if RaidBoardEvent.is_jam(_frame, sprung) else 1.0)
 		return
 	elif not jump and not Settings.reduce_motion and _zoom < 0:
 		for q in RaidBoardHits.between(before, _frame):
@@ -213,7 +211,7 @@ func show_frame(i: int, jump: bool = false) -> void:
 		var down := _event and _goal > 0.0
 		if down and _stay == INF:  # the list that would have sent the camera back is over
 			_stay = look.close_seconds
-		cues.begin(look.shots[&"HELD" if down else &"STEP"])
+		cues.begin(look.list(&"HELD" if down else &"STEP"))
 		cues.know("sprung")
 		_idle = 0.0
 		_look_ahead()
@@ -221,20 +219,12 @@ func show_frame(i: int, jump: bool = false) -> void:
 	marks.closing = false
 
 
+## The corner of the trap that was sprung between frames `before` and `now`, or -1 (RaidBoardEvent).
+static func sprung_corner(before: Dictionary, now: Dictionary) -> int:
+	return RaidBoardEvent.sprung_corner(before, now)
+
+
 # --- the cue list ---------------------------------------------------------------------------
-
-## The list of an event: that of its combo's name, else of the trap's kind when it caught somebody, else the one of any trap.
-func _shots_of(before: Dictionary, now: Dictionary, sprung: int) -> StringName:
-	if sprung < 0 or _is_jam(sprung):
-		return &"TRAP"
-	for c: Dictionary in now["combos"]:
-		if String(c["word"]) != "":
-			return StringName(c["word"]) if look.shots.has(StringName(c["word"])) and not marks.caught_in(before, now).is_empty() else &"TRAP"
-	for t: Dictionary in before["traps"]:
-		if int(t["corner"]) == sprung and look.shots.has(StringName(t["kind"])) and not marks.caught_in(before, now).is_empty():
-			return StringName(t["kind"])
-	return &"TRAP"
-
 
 ## Plays list `key` for the frame at hand: an event the board would frame as `area`, of the trap of corner `trap` (-1: none).
 func _begin(key: StringName, area: Rect2, trap: int) -> void:
@@ -244,10 +234,10 @@ func _begin(key: StringName, area: Rect2, trap: int) -> void:
 	_waits = true
 	marks.expect(marks.frame(), _frame)
 	marks.drop_combo()
-	if not (look.shots[key] as Array).any(func(q: Dictionary) -> bool: return q["do"] == "hush"):
+	if not look.list(key).any(func(q: Dictionary) -> bool: return q["do"] == "hush"):
 		stage.unhush()
-	cues.begin(look.shots[key])
-	_stay = INF if (look.shots[key] as Array).any(func(q: Dictionary) -> bool: return q["do"] == "leave") else 0.0
+	cues.begin(look.list(key))
+	_stay = INF if look.list(key).any(func(q: Dictionary) -> bool: return q["do"] == "leave") else 0.0
 	_run_cues()
 	_see_if_there()
 	_run_cues()
@@ -364,14 +354,14 @@ func _look_ahead() -> void:
 	if _goal > 0.0 or _in > 0.0 or _zoom >= 0 or Settings.reduce_motion or not _more_to_see():
 		return
 	var next: Dictionary = model.frames[_index + 1]
-	var n := sprung_corner(_frame, next)
-	var key := _shots_of(_frame, next, n)
-	if not look.shots.has(key) or key == &"TRAP":
+	var n := RaidBoardEvent.sprung_corner(_frame, next)
+	var key := event.list_of(_frame, next, n)
+	if not look.has_list(key) or key == &"TRAP":
 		return
 	_trap = n
 	marks.expect(_frame, next)
 	marks.closing = true
-	for q: Dictionary in look.shots[key]:
+	for q: Dictionary in look.list(key):
 		if q["do"] == "look":
 			_go_look(q)
 			break
@@ -443,101 +433,7 @@ func _more_to_see() -> bool:
 	if _index + 1 >= model.frames.size():
 		return false
 	var next: Dictionary = model.frames[_index + 1]
-	return sprung_corner(_frame, next) >= 0 and wants_close_look(next, _seen_round)
-
-
-## Whether the trap sprung at corner `n` jams it with traffic.
-func _is_jam(n: int) -> bool:
-	return n >= 0 and (_frame["jams"] as Array).any(func(z: Dictionary) -> bool: return int(z["at"]) == n)
-
-
-## The corner of the trap that was sprung between frames `before` and `now`, or -1.
-static func sprung_corner(before: Dictionary, now: Dictionary) -> int:
-	if before.is_empty() or now["did"] != "trap_sprung":
-		return -1
-	var left := {}
-	for t: Dictionary in now["traps"]:
-		left[int(t["corner"])] = true
-	for t: Dictionary in before["traps"]:
-		if not left.has(int(t["corner"])):
-			return int(t["corner"])
-	return -1
-
-
-## The camera goes in only for the first trap of a turn and for combos (designer 2026-12-29), so it stays an event.
-static func wants_close_look(now: Dictionary, seen_round: int) -> bool:
-	return int(now["round"]) != seen_round or not (now["combos"] as Array).is_empty()
-
-
-## What a close look at the event at city point `at` shows (metres): the place and whom it meets, never the place alone. The units of a
-## named combo come first, else the nearest one it caught, else the nearest one there is; more of them, and the reach of the trap of corner
-## `n` in a combo, as long as the look stays close. Under a container (`n` = -1) lie the units it met: the place says it all.
-func _event_area(at: Vector2, n: int) -> Rect2:
-	var box := Rect2(at, Vector2.ZERO)
-	var most := look.event_most
-	if n >= 0:
-		var named := {}
-		for c: Dictionary in _frame["combos"]:
-			if String(c["word"]) != "":
-				for id: Variant in c["us"]:
-					named[int(id)] = true
-		var met: Array[Array] = []  # [how much it matters, metres away, id, where]
-		for u: Dictionary in _frame["units"]:
-			if not u["out"] and int(u["corner"]) >= 0:
-				var there := marks.out_from_under(model.corners[int(u["corner"])], int(u["corner"]))  # where it will be seen
-				var caught: bool = int(u["hold"]) > 0 or int(u["back"]) > 0 or u["dark"]
-				met.append([0 if named.has(int(u["id"])) else (1 if caught else 2), there.distance_to(at), int(u["id"]), there])
-		met.sort()
-		if (_frame["units"] as Array).any(func(u: Dictionary) -> bool: return named.has(int(u["id"])) and int(u["back"]) > 0):
-			return _roomy(_crowd_area(), look.close_least * CROWD_ROOM)
-		var jam := (_frame["jams"] as Array).any(func(z: Dictionary) -> bool: return int(z["at"]) == n) and named.is_empty()  # there the traffic is what happens
-		if jam:
-			most = look.close_most
-		elif not met.is_empty() and int(met[0][0]) < 2:  # whom it caught, then the place itself if it is near enough
-			box = Rect2(met[0][3], Vector2.ZERO)
-		for q in (met.slice(0, 1) if not jam else [] as Array[Array]) + met.filter(func(m: Array) -> bool: return int(m[0]) == 0) + [[0, 0, 0, at]] + met.filter(func(m: Array) -> bool: return int(m[0]) == 1):
-			box = _with(box, q[3], most if int(q[0]) != 1 else (look.close_most if named.is_empty() else most * COMBO_ROOM))
-		for z: Dictionary in ((_frame["foams"] as Array) + (_frame["fires"] as Array)) if not (_frame["combos"] as Array).is_empty() else []:
-			if int(z["at"]) == n:
-				for c: float in z["area"]:
-					box = _with(box, model.corners[int(c)], look.close_most)
-	return _roomy(box, look.close_least if n >= 0 else look.drop_least)
-
-
-## Where the most of those who turn round can be seen as one crowd (metres).
-func _crowd_area() -> Rect2:
-	var at := PackedVector2Array()
-	for u: Dictionary in _frame["units"]:
-		if int(u["back"]) > 0 and not u["out"] and int(u["corner"]) >= 0:
-			at.append(marks.out_from_under(model.corners[int(u["corner"])], int(u["corner"])))
-	var best := Rect2()
-	var seen := 0
-	for first in at:
-		var box := Rect2(first, Vector2.ZERO)
-		var near := Array(at)
-		near.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_squared_to(first) < b.distance_squared_to(first))
-		for p: Vector2 in near:
-			box = _with(box, p, look.turn_most)
-		var n := near.filter(func(p: Vector2) -> bool: return box.grow(0.1).has_point(p)).size()
-		if n > seen:
-			seen = n
-			best = box
-	return best
-
-
-## `box` with room round it, and never smaller than `least`.
-func _roomy(box: Rect2, least: Vector2 = look.close_least) -> Rect2:
-	box = Rect2(box.position - look.close_grow, box.size + look.close_grow * 2.0)
-	var more := (least - box.size).max(Vector2.ZERO)
-	box = Rect2(box.position - more * 0.5, box.size + more)
-	var yaw := deg_to_rad(look.yaw_deg + look.low_turn)
-	return Rect2(box.position + Vector2(-cos(yaw), sin(yaw)) * -UNDER_BAR, box.size)  # a little further up the picture is seen: nobody stands behind the turn bar
-
-
-## `box` with point `p` in it, or as it was if it would be larger than `most`.
-static func _with(box: Rect2, p: Vector2, most: Vector2) -> Rect2:
-	var wide := box.expand(p)
-	return wide if wide.size.x <= most.x and wide.size.y <= most.y else box
+	return RaidBoardEvent.sprung_corner(_frame, next) >= 0 and RaidBoardEvent.wants_close_look(next, _seen_round)
 
 
 func _go_close(area: Rect2, event: bool = true) -> void:

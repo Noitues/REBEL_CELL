@@ -403,44 +403,42 @@ func validate() -> Array[String]:
 	for key in ["metre", "distance", "far_fall", "plan_half", "unit_px", "trap_px", "site_px", "step_seconds", "effect_radius"]:
 		if float(get(key)) <= 0.0:
 			out.append("%s: must be more than 0" % key)
-	out.append_array(RaidBoardCues.faults(shots))
+	var named := {}
+	for q in shot_files:
+		out.append_array(RaidBoardCues.faults(q.lists))
+		for key: StringName in q.lists.keys() + q.numbers.keys():
+			if named.has(key):
+				out.append("%s: it stands in two shot files" % key)
+			named[key] = true
 	return out
+
+
+## Whether there is a cue list `key`.
+func has_list(key: StringName) -> bool:
+	return shot_files.any(func(q: RaidShotsData) -> bool: return q.lists.has(key))
+
+
+## Cue list `key` (empty: there is none).
+func list(key: StringName) -> Array:
+	for q in shot_files:
+		if q.lists.has(key):
+			return q.lists[key]
+	return []
+
+
+## Number `key` of a sequence.
+func number(key: StringName) -> float:
+	for q in shot_files:
+		if q.numbers.has(key):
+			return q.numbers[key]
+	push_error("No number %s in content/config/raid_shots" % key)
+	return 0.0
 
 
 # --- the sequence of an event (camera, timing, marks) ---------------------------------------
 @export_group("Shots")
-## What a frame of the raid shows, in cues that hang on facts (RaidBoardCues): `on` a fact, `after` so many seconds (less than 0: before it),
-## `do` something. A combo looks for a list under its name, a trap under its kind; the others take TRAP. STEP is a frame seen from the map,
-## HELD one that comes while the camera is down at an event.
-## look: the camera goes to `look` (event, held, trap, both, all) in `to` seconds, or `until` a fact, with an `ease` (both, in, out, line), `wide`
-## metres of city across the picture and its middle `at` that place of it (0 to 1). hush: the city round `look` steps back by `by`, from
-## `round` metres on, or comes back (0). spring: the trap goes off. leave: the camera goes back in `to` seconds. out: the frame has played out.
-@export var shots: Dictionary[StringName, Array] = {
-	&"STEP": [{"on": "walked", "do": "out"}],
-	&"HELD": [{"on": "sprung", "after": 0.5, "do": "out"}, {"on": "sprung", "after": 1.6, "do": "leave"}],
-	&"TRAP": [{"on": "called", "do": "look"}, {"on": "there", "do": "spring"}, {"on": "sprung", "after": 1.6, "do": "out"}],
-	&"FOAM": [
-		{"on": "called", "do": "look", "look": "held", "wide": 230.0, "at": Vector2(0.46, 0.56), "to": 0.75},
-		{"on": "there", "do": "hush", "look": "held", "by": 0.45, "round": 34.0},
-		{"on": "there", "after": 0.3, "do": "spring"},
-		{"on": "sprung", "after": 0.5, "do": "look", "look": "held", "wide": 224.0, "at": Vector2(0.46, 0.56), "to": 1.1, "ease": "line"},
-		{"on": "sprung", "after": 1.1, "do": "out"},
-		{"on": "sprung", "after": 2.6, "do": "leave", "to": 0.7},
-	],
-	&"FLASHOVER": [
-		{"on": "called", "do": "hush", "look": "both", "by": 0.45, "round": 95.0},
-		{"on": "called", "do": "look", "look": "both", "wide": 340.0, "at": Vector2(0.5, 0.52), "to": 0.55},
-		{"on": "there", "after": 0.15, "do": "spring"},
-		{"on": "sprung", "do": "hush", "look": "trap", "by": 0.5, "round": 48.0},
-		{"on": "contact", "after": -0.8, "do": "look", "look": "held", "wide": 250.0, "at": Vector2(0.46, 0.6), "until": "contact", "ease": "in"},
-		{"on": "contact", "after": -0.3, "do": "hush", "look": "held", "by": 0.5, "round": 62.0},
-		{"on": "contact", "do": "look", "look": "held", "wide": 230.0, "at": Vector2(0.46, 0.6), "to": 0.1, "ease": "out"},
-		{"on": "contact", "after": 1.4, "do": "hush", "by": 0.0},
-		{"on": "contact", "after": 1.4, "do": "look", "look": "all", "wide": 440.0, "at": Vector2(0.46, 0.59), "to": 0.9},
-		{"on": "read", "after": 0.4, "do": "leave", "to": 0.7},
-		{"on": "read", "after": 0.4, "do": "out"},
-	],
-}
+## The cue lists of the sequences and their numbers, a file for each builder (RaidShotsData).
+@export var shot_files: Array[RaidShotsData] = []
 ## A step in which nobody walks lasts this long (seconds).
 @export var tick_seconds: float = 0.6
 ## In how many seconds the city steps back for a cue, and comes back.

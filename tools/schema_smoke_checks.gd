@@ -1406,6 +1406,8 @@ func _raid_board_look() -> int:
 	var lk: RaidBoardLookData = load(RaidBoardLookData.CONFIG_PATH)
 	if lk == null or not lk.validate().is_empty():
 		fails += 1
+	if lk != null and (not lk.has_list(&"STEP") or lk.list(&"FLASHOVER").is_empty()):  # the lists are in content/config/raid_shots
+		fails += 1
 	var bad := RaidBoardLookData.new()
 	bad.ground = PackedColorArray()
 	bad.metre = 0.0
