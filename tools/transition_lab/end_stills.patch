@@ -1,0 +1,436 @@
+diff --git a/shaders/city_view/city_view.gdshaderinc b/shaders/city_view/city_view.gdshaderinc
+index ebaedb9f..630ffea6 100644
+--- a/shaders/city_view/city_view.gdshaderinc
++++ b/shaders/city_view/city_view.gdshaderinc
+@@ -8,13 +8,28 @@ uniform vec4 spots[8]; // x, z, reach, strength
+ uniform float all_dark = 0.0;
+ uniform float metre = 0.1;
+ 
+-vec4 cv_state(vec2 p) {
++uniform float end_keep = 0.0;
++uniform float end_shut = 0.0;
++uniform vec4 end_front; // x, z, how far their light is out, how far ours has come
++
++vec4 cv_far(vec2 p) {
+ 	vec2 uv = (p - map_from) / map_wide;
+ 	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return vec4(0.0, 0.0, 1.0, 0.0);
+ 	int id = int(texture(district_map, uv).r * 255.0 + 0.5);
+ 	return id == 0 ? vec4(0.0, 0.0, 1.0, 0.0) : ground_state[min(id, 31)];
+ }
+ 
++vec4 cv_state(vec2 p) {
++	float torn = 1.0 + 0.16 * (rb_noise(p * 0.05) - 0.5) + 0.1 * (rb_noise(p * 0.21) - 0.5);
++	float d = distance(p, end_front.xy) * torn;
++	vec4 s = cv_far(p);
++	if (s.z > 0.5) return s; // the sea is nobody's
++	if (d < end_front.w) return vec4(1.0, 0.0, 0.0, 0.0);
++	if (d < end_front.z) return vec4(end_keep * s.x, 0.0, end_shut * (1.0 - end_keep * s.x), 0.0);
++	return s;
++}
++
++
+ // The light on a place that can be taken: three hard rings with a torn edge, 0 to 1.
+ float cv_spot(vec2 p) {
+ 	float most = 0.0;
+diff --git a/shaders/city_view/end_tower.gdshader b/shaders/city_view/end_tower.gdshader
+new file mode 100644
+index 00000000..ed321240
+--- /dev/null
++++ b/shaders/city_view/end_tower.gdshader
+@@ -0,0 +1,76 @@
++shader_type spatial;
++render_mode unshaded, cull_disabled, shadows_disabled;
++// Lab: their tower. UV = metres across the face from its middle, metres up; UV2 = part, storey (0 to 4, or -1); COLOR.r = 1 on the front.
++#include "res://shaders/lib/rc_common.gdshaderinc"
++uniform float bars[5]; // their five lights, 1 on
++uniform float bars_ours[5];
++uniform float their_top = 9999.0; // their windows burn below this height (metres)
++uniform float our_top = -1.0; // ours burn below this height
++uniform float gate = 0.0;
++uniform float roof_ours = 0.0;
++uniform float hurt = 0.0;
++varying vec3 at;
++varying vec3 way;
++varying float half_w;
++float h1(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
++void vertex() { at = VERTEX; way = NORMAL; half_w = CUSTOM0.x; }
++float glyph(vec2 q, int i) { // -1 to 1
++	float r = length(q);
++	if (i == 0) return step(abs(r - 0.62), 0.16) + step(r, 0.2);
++	if (i == 1) return step(abs(q.x) + abs(q.y), 0.9) - step(abs(q.x) + abs(q.y), 0.5);
++	if (i == 2) return step(min(abs(q.x), abs(q.y)), 0.2) * step(max(abs(q.x), abs(q.y)), 0.75);
++	if (i == 3) return step(abs(fract((q.y - abs(q.x) * 0.8) * 1.3 + 0.5) - 0.5), 0.2) * step(abs(q.x), 0.75) * step(abs(q.y), 0.85);
++	return step(q.y, 0.75) * step(-0.65, q.y) * step(abs(q.x), (0.75 - q.y) * 0.55) - step(q.y, 0.35) * step(-0.4, q.y) * step(abs(q.x), (0.35 - q.y) * 0.45);
++}
++vec3 tube(int i) { return i == 0 ? vec3(1.0, 0.62, 0.08) : (i == 1 ? vec3(0.1, 0.8, 1.0) : (i == 2 ? vec3(1.0, 0.12, 0.5) : (i == 3 ? vec3(0.72, 1.0, 0.1) : vec3(1.0, 0.36, 0.08)))); }
++void fragment() {
++	float part = UV2.x; int st = int(UV2.y + 0.5);
++	float up = at.y / 0.1, front = COLOR.r, shade = front > 0.5 ? 1.0 : 0.5;
++	vec2 fac = floor(vec2(UV.x + UV.y * 0.6, UV.y - UV.x * 0.35) / vec2(46.0, 61.0));
++	vec3 stone = vec3(0.022, 0.024, 0.042) * (0.7 + 0.7 * h1(fac)) * shade;
++	bool ours = up < our_top, theirs = up < their_top && !ours;
++	if (ours) stone = vec3(0.13, 0.066, 0.03) * (0.75 + 0.5 * h1(fac)) * shade * (0.7 + 0.5 * h1(floor(vec2(up / 40.0, 1.0))));
++	vec3 col = stone;
++	float px = max(fwidth(UV.x), 0.02), py = max(fwidth(UV.y), 0.02), edge = half_w - abs(UV.x);
++	if (part < 0.5) { // a wall with windows
++		vec2 pitch = vec2(9.5, 12.0), cell = floor(UV / pitch), f = fract(UV / pitch);
++		float pane = step(0.2, f.x) * step(f.x, 0.74) * step(0.22, f.y) * step(f.y, 0.7), h = h1(cell + float(st) * 7.0 + front);
++		if (ours) col += (h1(cell * 1.7) > 0.86 ? vec3(0.4, 0.9, 1.0) : vec3(1.0, 0.62, 0.22)) * pane * step(0.42, h) * (0.55 + 0.6 * h1(cell + 3.0)) * shade;
++		else if (theirs) col += vec3(0.62, 0.75, 1.0) * pane * step(0.86, h) * 0.75 * shade;
++		else col += vec3(0.012, 0.014, 0.026) * pane;
++		if (st >= 0 && front > 0.5) { // the board of one power
++			vec2 q = (UV - vec2(0.0, 48.0)) / 40.0;
++			if (max(abs(q.x) * 0.72, abs(q.y)) < 1.0) {
++				float rim = step(0.92, max(abs(q.x) * 0.72, abs(q.y)));
++				float g = clamp(glyph(q * 1.15, st), 0.0, 1.0);
++				float on = bars[st] * (theirs ? 1.0 : 0.0);
++				vec3 red = vec3(1.0, 0.05, 0.05);
++				vec3 board = vec3(0.012, 0.01, 0.018) + on * vec3(0.16, 0.0, 0.012);
++				board = mix(board, on * red * 1.5 + (1.0 - on) * vec3(0.035, 0.03, 0.042), g);
++				board = mix(board, on * red * 1.1 + (1.0 - on) * vec3(0.05, 0.045, 0.06), rim);
++				if (ours) board = mix(vec3(0.04, 0.02, 0.05), tube(st) * 1.4, max(g, rim));
++				col = board;
++			}
++		}
++	} else if (part < 1.5) { // the band of light round a storey
++		float on = bars[st] * (theirs ? 1.0 : 0.0);
++		col = mix(vec3(0.014, 0.012, 0.02), vec3(1.0, 0.045, 0.05) * 1.35, on) * (0.55 + 0.45 * shade);
++		if (ours) col = tube(st) * 1.35 * (0.55 + 0.45 * shade);
++	} else if (part < 2.5) { // the crown
++		float on = theirs ? 1.0 : 0.0;
++		col = mix(vec3(0.02), vec3(0.8, 0.03, 0.04), on) * (0.5 + 0.5 * shade);
++		if (roof_ours > 0.5) col = vec3(0.13, 0.07, 0.035) * shade + vec3(0.76, 1.0, 0.0) * 1.3 * (1.0 - step(5.0, mod(UV.y, 60.0)));
++	} else { // the foot with its gate
++		vec2 q = vec2(UV.x, UV.y);
++		if (front > 0.5) {
++			float door = step(abs(q.x), 21.0) * step(q.y, 46.0), frame = step(abs(q.x), 27.0) * step(q.y, 54.0) - door;
++			vec3 open = our_top > 0.0 ? vec3(1.0, 0.72, 0.3) * 1.3 : vec3(0.8, 0.92, 1.0) * 1.25;
++			vec3 shut = vec3(0.03, 0.033, 0.05) + vec3(0.05) * step(0.5, fract(q.y / 7.0));
++			col = mix(col, step(abs(q.x), 21.0 * gate) > 0.5 ? open * (0.75 + 0.25 * step(q.y, 30.0)) : shut, door);
++			col = mix(col, our_top > 0.0 ? vec3(0.76, 1.0, 0.0) : (their_top > 10.0 ? vec3(0.9, 0.05, 0.05) : vec3(0.03)), frame);
++		}
++		col += vec3(0.05, 0.055, 0.08) * step(0.9, fract(UV.y / 18.0)) * (their_top > 10.0 ? 1.0 : 0.3);
++	}
++	col = mix(vec3(0.003, 0.003, 0.008), col, smoothstep(px * 0.5, px * 1.3, edge)); // ink
++	ALBEDO = col;
++}
+diff --git a/shaders/city_view/end_tower.gdshader.uid b/shaders/city_view/end_tower.gdshader.uid
+new file mode 100644
+index 00000000..448ef348
+--- /dev/null
++++ b/shaders/city_view/end_tower.gdshader.uid
+@@ -0,0 +1 @@
++uid://dwm1c4f45gj57
+diff --git a/shaders/city_view/end_yard.gdshader b/shaders/city_view/end_yard.gdshader
+new file mode 100644
+index 00000000..aab226a5
+--- /dev/null
++++ b/shaders/city_view/end_yard.gdshader
+@@ -0,0 +1,24 @@
++shader_type spatial;
++render_mode unshaded, cull_disabled, shadows_disabled;
++// Lab: the wet yard before their gate, with what burns above it drawn long in it.
++#include "res://shaders/lib/rc_common.gdshaderinc"
++uniform vec3 foot; uniform vec3 eye;
++uniform vec3 glow : source_color = vec3(1.0, 0.05, 0.05);
++uniform float strong = 0.6; uniform float door = 0.0; uniform vec3 door_glow = vec3(0.7, 0.85, 1.0);
++varying vec3 at;
++float h1(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
++void vertex() { at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
++void fragment() {
++	vec2 m = at.xz / 0.1, to = normalize(eye.xz - foot.xz), o = at.xz - foot.xz;
++	float along = dot(o, to) / 0.1, side = dot(o, vec2(-to.y, to.x)) / 0.1;
++	vec3 col = vec3(0.007, 0.008, 0.016) * (0.7 + 0.6 * h1(floor(m / 23.0)));
++	float line = step(0.94, max(fract(m.x / 23.0), fract(m.y / 23.0)));
++	col *= 1.0 - 0.5 * line;
++	float strip = h1(vec2(floor(side / 5.0), 3.0)), brk = step(0.35, h1(floor(vec2(side / 5.0, along / 13.0))));
++	float near = clamp(1.0 - max(along - 60.0, 0.0) / 700.0, 0.0, 1.0) * step(0.0, along);
++	float wide = step(abs(side), 110.0 + along * 0.1);
++	col += glow * step(0.45, strip) * brk * near * wide * strong * 0.4;
++	float beam = step(abs(side), 18.0 + max(along, 0.0) * 0.16) * step(0.0, along) * (along < 190.0 ? 0.55 : (along < 340.0 ? 0.24 : 0.0));
++	col += door_glow * beam * door * (0.7 + 0.3 * brk);
++	ALBEDO = col;
++}
+diff --git a/shaders/city_view/end_yard.gdshader.uid b/shaders/city_view/end_yard.gdshader.uid
+new file mode 100644
+index 00000000..da9e3efc
+--- /dev/null
++++ b/shaders/city_view/end_yard.gdshader.uid
+@@ -0,0 +1 @@
++uid://cqp05vtw3agd2
+diff --git a/tools/transition_lab/end_stage.gd b/tools/transition_lab/end_stage.gd
+new file mode 100644
+index 00000000..7a3e0229
+--- /dev/null
++++ b/tools/transition_lab/end_stage.gd
+@@ -0,0 +1,111 @@
++class_name EndStage
++extends CityViewStage
++## Lab: the city view's city with their tower standing in it as a building, seen from the slant or from the street.
++
++const FOOT := Vector2(-3141, -950)
++const YARD := 420.0
++const TURN := 0.33
++var tower: ShaderMaterial
++var yard: ShaderMaterial
++
++
++func raise() -> void:
++	tower = ShaderMaterial.new()
++	tower.shader = load("res://shaders/city_view/end_tower.gdshader")
++	var node := MeshInstance3D.new()
++	node.mesh = _tower()
++	node.material_override = tower
++	node.position = Vector3(FOOT.x, 0, FOOT.y) * 0.1
++	node.rotation.y = PI * 0.25 + TURN
++	_view.add_child(node)
++	yard = ShaderMaterial.new()
++	yard.shader = load("res://shaders/city_view/end_yard.gdshader")
++	yard.set_shader_parameter(&"foot", node.position)
++	var plane := PlaneMesh.new()
++	plane.size = Vector2(YARD, YARD) * 0.2
++	var y := MeshInstance3D.new()
++	y.mesh = plane
++	y.material_override = yard
++	y.position = node.position + Vector3(0, 0.03, 0)
++	y.rotation.y = PI * 0.25 + TURN
++	_view.add_child(y)
++
++
++func _tower() -> ArrayMesh:
++	var st := SurfaceTool.new()
++	st.begin(Mesh.PRIMITIVE_TRIANGLES)
++	st.set_custom_format(0, SurfaceTool.CUSTOM_RGBA_FLOAT)
++	_frustum(st, 150, 146, 0, 70, 3, -1)
++	_frustum(st, 128, 126, 70, 96, 3, -1)
++	var low := 96.0
++	var w := 112.0
++	for i in 5:
++		_frustum(st, w, w - 7, low, low + 118, 0, i)
++		_frustum(st, w + 5, w + 5, low + 118, low + 142, 1, i)
++		low += 150.0
++		w -= 11.0
++	_frustum(st, w + 6, w - 8, low - 8, low + 60, 2, -1)
++	_frustum(st, w - 22, w - 30, low + 60, low + 100, 2, -1)
++	_frustum(st, 5, 2, low + 100, low + 260, 2, -1)
++	return st.commit()
++
++
++## A box `a` half wide at `low` and `b` at `up` metres.
++func _frustum(st: SurfaceTool, a: float, b: float, low: float, up: float, part: int, storey: int) -> void:
++	for k in 4:
++		var turn := Basis(Vector3.UP, k * PI * 0.5)
++		var q := [[-a, low], [a, low], [b, up], [-a, low], [b, up], [-b, up]]
++		for p: Array in q:
++			var deep := a if p[1] == low else b
++			st.set_color(Color(1 if k == 0 else 0, 0, 0))
++			st.set_uv(Vector2(p[0], float(p[1]) - (low if part != 3 else 0.0)))
++			st.set_uv2(Vector2(part, storey))
++			st.set_custom(0, Color(deep, 0, 0, 0))
++			st.set_normal(turn * Vector3(0, 0, 1))
++			st.add_vertex(turn * Vector3(p[0], p[1], deep) * 0.1)
++	for p: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, 1), Vector2(-1, 1)]:
++		st.set_color(Color(0, 0, 0))
++		st.set_uv(p * b)
++		st.set_uv2(Vector2(9, 0))
++		st.set_custom(0, Color(b, 0, 0, 0))
++		st.set_normal(Vector3.UP)
++		st.add_vertex(Vector3(p.x * b, up, p.y * b) * 0.1)
++
++
++## A camera with a horizon: eye and target as (city x, metres up, city y).
++func look_from(from: Vector3, to: Vector3, lens: float, fog: float = 0.0) -> void:
++	_eye.projection = Camera3D.PROJECTION_PERSPECTIVE
++	_eye.fov = lens
++	_eye.keep_aspect = Camera3D.KEEP_HEIGHT
++	_eye.near = 0.2
++	_eye.far = 3000.0
++	_eye.position = from * 0.1
++	_eye.look_at(to * 0.1)
++	yard.set_shader_parameter(&"eye", from * 0.1)
++	var env := _eye.environment
++	env.fog_enabled = fog > 0.0
++	env.fog_light_color = Color("#0b1020")
++	env.fog_density = fog
++
++
++func slant(pose: Vector3) -> void:
++	_eye.projection = Camera3D.PROJECTION_ORTHOGONAL
++	_eye.keep_aspect = Camera3D.KEEP_WIDTH
++	_eye.near = 0.05
++	_eye.environment.fog_enabled = false
++	stand(pose)
++	yard.set_shader_parameter(&"eye", Vector3(FOOT.x, 0, FOOT.y) * 0.1 + Vector3(50, 0, 50))
++
++
++## The px of the point `up` metres over the tower's middle, or of city point `p`.
++func px(p: Vector2, up: float) -> Vector2:
++	return _eye.unproject_position(Vector3(p.x, up, p.y) * 0.1)
++
++
++## Where board `i` stands on the screen: its corners from the upper left round.
++func board(i: int) -> Array[Vector2]:
++	var out: Array[Vector2] = []
++	var turn := Basis(Vector3.UP, PI * 0.25 + TURN)
++	for c: Vector2 in [Vector2(-52, 86), Vector2(52, 86), Vector2(52, 10), Vector2(-52, 10)]:
++		out.append(_eye.unproject_position((turn * Vector3(c.x, 96.0 + 150.0 * i + c.y, 109.0 - 11.0 * i) + Vector3(FOOT.x, 0, FOOT.y)) * 0.1))
++	return out
+diff --git a/tools/transition_lab/end_stage.gd.uid b/tools/transition_lab/end_stage.gd.uid
+new file mode 100644
+index 00000000..33d26f6c
+--- /dev/null
++++ b/tools/transition_lab/end_stage.gd.uid
+@@ -0,0 +1 @@
++uid://cqrhryjd7e510
+diff --git a/tools/transition_lab/end_stills.gd b/tools/transition_lab/end_stills.gd
+new file mode 100644
+index 00000000..8ae356a3
+--- /dev/null
++++ b/tools/transition_lab/end_stills.gd
+@@ -0,0 +1,129 @@
++extends Control
++## Lab: the stills under the boards of group "end" (H1, H3, H6).
++##   bash tools/cloud/render.sh <f.avi> 6 res://tools/transition_lab/end_stills.tscn -- --out=<dir> [--shots=a,b]
++
++const F := EndStage.FOOT
++var stage: EndStage
++var campaign: CityLabCampaign
++
++
++static func gate_eye(d: float, side: float, up: float) -> Vector3:
++	var dir := Vector2(1, 1).rotated(-EndStage.TURN).normalized()
++	var p := F + dir * d + dir.orthogonal() * side
++	return Vector3(p.x, up, p.y)
++
++
++func shots() -> Dictionary:
++	var late := [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 13]
++	var b := {"ours": late, "bars": [1, 1, 0, 0, 1], "gate": 1.0, "front": [2100, 0]}
++	var foot := {"eye": gate_eye(420, 60, 8), "to": gate_eye(0, -30, 110), "lens": 62.0, "fog": 0.004}
++	var up := {"eye": gate_eye(235, 40, 6), "to": gate_eye(0, 0, 420), "lens": 84.0, "fog": 0.003}
++	var face := {"eye": gate_eye(980, 26, 14), "to": gate_eye(0, -90, 420), "lens": 62.0, "fog": 0.003}
++	var dead := {"shut": 1.0, "front": [2100, 0], "their_top": -1.0, "bars": [0, 0, 0, 0, 0], "gate": 1.0, "strong": 0.0}
++	var won := {"front": [2100, 1500], "their_top": -1.0, "our_top": 2000.0, "roof": 1.0, "gate": 1.0, "glow": Color(1.0, 0.5, 0.2), "strong": 1.0, "lit_yard": true}
++	var wide := {"rest": true, "ours": late}
++	var all := {
++		"rest": _w(b, {"rest": true, "lamp": true, "front": [0, 0]}),
++		"dive1": _w(b, {"eye": gate_eye(3300, 200, 2100), "to": gate_eye(0, 0, 200), "lens": 50.0, "fog": 0.0006, "front": [0, 0]}),
++		"dive2": _w(b, {"eye": gate_eye(2050, 150, 620), "to": gate_eye(0, 0, 330), "lens": 52.0, "fog": 0.0012}),
++		"dive3": _w(b, _w(face, {"eye": gate_eye(1500, 20, 150), "to": gate_eye(0, -30, 400)})),
++		"face": _w(b, face), "up": _w(b, up), "foot": _w(b, foot),
++		"tele": _w(b, _w(face, {"to": gate_eye(0, 0, 505), "lens": 21.0})), "rest1": _w(b, {"rest": true, "front": [0, 0]}),
++		"up5": _w(b, _w(up, {"bars": [1, 1, 1, 1, 1]})),
++		"dead": _w(_w(b, face), dead),
++		"half_off": _w(_w(b, face), {"their_top": 420.0}),
++		"climb": _w(_w(_w(b, face), dead), {"our_top": 430.0, "front": [2100, 330], "glow": Color(1.0, 0.5, 0.2), "strong": 0.7, "lit_yard": true}),
++		"won": _w(_w(b, face), won), "won_foot": _w(_w(b, foot), won), "won_up": _w(_w(b, up), won),
++		"rise": _w(_w(b, won), {"eye": gate_eye(2050, 150, 1500), "to": gate_eye(0, 0, 330), "lens": 52.0, "fog": 0.0008, "front": [2600, 800]}),
++	}
++	for k: Array in [["w0", 60, 40], ["w1", 2200, 1500], ["w2", 5200, 4300], ["w3", 99999, 99999]]:
++		all[k[0]] = _w(_w(b, won), {"rest": true, "wider": 1.12, "front": [k[1], k[2]]})
++	var far := {"eye": gate_eye(4700, 250, 1250), "to": gate_eye(0, 560, 60), "lens": 40.0, "fog": 0.0006}
++	for k: Array in [["f0", 99999, 700, 1.0], ["f1", 99999, 1900, 1.0], ["f2", 99999, 3900, 1.0], ["f3", 99999, 99999, 0.0]]:
++		all[k[0]] = _w(_w(b, won), _w(far, {"front": [k[1], k[2]], "shut": k[3], "keep": 1.0}))
++	all["f_red"] = _w(b, _w(far, {"front": [0, 0]}))
++	all["f_lost"] = _w(b, _w(far, {"front": [99999, 0], "bars": [1, 1, 0, 1, 1]}))
++	return all
++
++
++func _w(a: Dictionary, m: Dictionary) -> Dictionary:
++	return a.merged(m, true)
++
++
++func _ready() -> void:
++	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
++	var out := "user://end"
++	var want := []
++	for a in OS.get_cmdline_user_args():
++		if a.begins_with("--out="):
++			out = a.trim_prefix("--out=")
++		elif a.begins_with("--shots="):
++			want = Array(a.trim_prefix("--shots=").split(","))
++	DirAccess.make_dir_recursive_absolute(out)
++	campaign = CityLabCampaign.new()
++	var keep: Array[PackedVector2Array] = []
++	for bl in CityLabCampaign.city.blocks:
++		if PencilShapes.bounds(bl).get_center().distance_to(F) > EndStage.YARD * 1.05:
++			keep.append(bl)
++	CityLabCampaign.city.blocks = keep
++	var dir := Vector2(1, 1).rotated(-EndStage.TURN).normalized()
++	for i in [-1, 0, 1]:  # the avenue that leads to their gate
++		CityLabCampaign.city.courses.append(PackedVector2Array([F + dir * 170 + dir.orthogonal() * 40 * i, F + dir * 1900 + dir.orthogonal() * 40 * i]))
++		CityLabCampaign.city.kinds.append(RaidBoardCity.Kind.AVENUE)
++	stage = EndStage.new(load("res://content/config/city_view_look.tres"))
++	add_child(stage)
++	stage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
++	await get_tree().process_frame
++	stage.open(CityLabCampaign.city, CityLabCampaign.MAP, campaign.from, campaign.to, size)
++	stage.raise()
++	stage.sharpen()
++	var all := shots()
++	for key: String in (all.keys() if want.is_empty() else want):
++		_show(all[key])
++		for i in 3:
++			await get_tree().process_frame
++		await RenderingServer.frame_post_draw
++		get_viewport().get_texture().get_image().save_png(out.path_join(key + ".png"))
++		print("BOARDS ", stage.board(2), stage.board(3))
++		print("SHOT %s foot %s top %s" % [key, stage.px(F, 0), stage.px(F, 950)])
++	get_tree().quit()
++
++
++func _show(q: Dictionary) -> void:
++	campaign.ours.assign(q["ours"])
++	campaign.free.assign([10, 12, 16, 17] if q.get("lamp", false) else [12])
++	var m := campaign.model()
++	stage.set_places(m)
++	if q.has("eye"):
++		stage.look_from(q["eye"], q["to"], q["lens"], q["fog"])
++	else:
++		var p := stage.rest(m)
++		p.z *= q.get("wider", 1.0)
++		stage.slant(p)
++	var ground := {}
++	for id in range(1, 25):
++		ground[id] = Vector4(1, 0, 0, 0) if id in q["ours"] else Vector4(0, 0, 0, 0)
++	stage.set_ground(ground)
++	var spots := []
++	if q.get("lamp", false):
++		for id in campaign.free:
++			var a := stage.at(id)
++			spots.append(Vector4(a.x, a.y, 330, 1))
++	if q.get("lit_yard", false):
++		spots.append(Vector4(F.x, F.y, 900, 0.55))
++	stage.set_spots(spots)
++	stage.set_fires([])
++	var fr: Array = q.get("front", [0, 0])
++	stage._all(&"end_front", Vector4(F.x * 0.1, F.y * 0.1, fr[0] * 0.1, fr[1] * 0.1))
++	stage._all(&"end_keep", q.get("keep", 0.0))
++	stage._all(&"end_shut", q.get("shut", 0.0))
++	var t := stage.tower
++	t.set_shader_parameter(&"bars", PackedFloat32Array(q["bars"]))
++	t.set_shader_parameter(&"their_top", q.get("their_top", 9999.0))
++	t.set_shader_parameter(&"our_top", q.get("our_top", -1.0))
++	t.set_shader_parameter(&"gate", q["gate"])
++	t.set_shader_parameter(&"roof_ours", q.get("roof", 0.0))
++	stage.yard.set_shader_parameter(&"glow", q.get("glow", Color(1, 0.05, 0.05)))
++	stage.yard.set_shader_parameter(&"strong", q.get("strong", 0.8))
++	stage.yard.set_shader_parameter(&"door", q["gate"])
++	stage.yard.set_shader_parameter(&"door_glow", Vector3(1, 0.7, 0.3) if q.has("our_top") else Vector3(0.7, 0.85, 1))
+diff --git a/tools/transition_lab/end_stills.gd.uid b/tools/transition_lab/end_stills.gd.uid
+new file mode 100644
+index 00000000..1514aa5e
+--- /dev/null
++++ b/tools/transition_lab/end_stills.gd.uid
+@@ -0,0 +1 @@
++uid://byblbret57v7f
+diff --git a/tools/transition_lab/end_stills.tscn b/tools/transition_lab/end_stills.tscn
+new file mode 100644
+index 00000000..459afb2a
+--- /dev/null
++++ b/tools/transition_lab/end_stills.tscn
+@@ -0,0 +1,4 @@
++[gd_scene load_steps=2 format=3]
++[ext_resource type="Script" path="res://tools/transition_lab/end_stills.gd" id="1"]
++[node name="EndStills" type="Control"]
++script = ExtResource("1")

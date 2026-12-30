@@ -10570,6 +10570,13 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   big ones, darker away from where it burst. At the end their symbols fade and the site's name stands clear of the loop.
 
 
+## 2026-12-30 - The two shared pieces of the storyboards' edges (orchestrator)
+- `scripts/ui/transition/`: a camera path as pure maths (`CityPose`, `CameraPath`) with its player (`CameraRun`), and an edge layer in `Fx` (`EdgePlan`, `EdgeCarry`, `EdgeLayer`; asked by `Fx.cross` or
+  `RunManager.change_scene(path, plan)`). Interface and rules: `docs/storyboards/SHARED.md`. No screen of the game uses them yet: every edge waits for its board's review. Without a plan a scene changes as before.
+- New config: `content/config/edge_look.tres` (`EdgeLook`, checked by the schema smoke test); motion entries `edge_out`, `edge_in`.
+- **A panel's key or sticker is no press on a motion** (ruling 3: PAUSE, HQ and CREW hold what plays, they never skip it). One place: `MotionSkip.opens_panel`. So Esc no longer ends what plays: a raid step, a SEND IT replay, a
+  drop or typing goes on under the pause menu until the group "panels" makes an open panel hold it. Two tests said the opposite and now say this (`test_anim_r3_combat`, `test_anim_r4_combat`). Between two modes the edge ends at once
+  and the panel opens on the new screen.
 ## 2026-12-30 - The city view: one picture for the choice of a netrun
 - New resource `CityViewLookData` (`content/config/city_view_look.tres`): look, places and times of `scripts/ui/city_view/`; checked in `tools/schema_smoke_checks.gd`. No existing schema changed.
 - The view is given a `CityViewModel` and works out no rule. It is not joined to the campaign yet: it runs on `tools/city_view_lab/city_lab_campaign.gd`, which carries the browser build's numbers (Heat 7 / 8 / 10 by tier, 12 for

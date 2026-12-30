@@ -1,5 +1,7 @@
 // Plays raids of the browser build with its own rules and writes what a raid board has to draw, frame by frame.
-//   node tools/raid_board_lab/export_fixtures.js <folder with the browser build's .js files> <output folder> [raids | turn | dark | orders | wall | cut | drop | found | burned | spoils | stay | hand | extras | works | book]
+//   node tools/raid_board_lab/export_fixtures.js <folder with the browser build's .js files> <output folder> [raids | turn | dark | orders | wall | cut | drop | found | burned | spoils | stay | hand | extras | works | book
+//   | fell | held | hq0 | two | jamheld | gatecrowd | gatebreak | grid | backfire | boomerang | busy | crush | good | marketday | mutiny | panic | spill
+//   | stampede | wipeout | site_freight | site_harbor | site_market]
 // Output: city.json (streets, blocks, buildings, river: the same for every raid) and one raid_*.json per raid.
 // The frames follow RaidBoardModel (scripts/ui/raid_board/raid_board_model.gd). The GDScript core has to fill the
 // same fields later, so these files are also its first golden record.
@@ -12,6 +14,15 @@
 //     people [{who, gone}]: the crew who are no longer there: gone = true when taken, false when they stayed behind.
 //   keep[].piece, built.piece: what made the play: JAM, FOAM, ORDERS, FIRE, DARK, YARD (any dropped container: the
 //     rules' BOX), BLOCK (their WALL), GATE, BRIDGE.
+// Fields of the moments in the streets (only on frames where there is something to say):
+//   thrown [{unit, combo, corner, came, street}]: the truck of BACKFIRE and the bike of WIPEOUT. The rules put them out
+//     where they are and hold no landing place: corner = where, came = the corner it drove from, street = the roadblock
+//     it was ramming (-1 none).
+//   along [{by, us}]: units a runner took along (rules' `along`). boat {took, round}: evidence the HARBOR boat took.
+//   by [{act, who?, site?, names?}]: who did what since the last frame: act again (FIXER), moved (GUNNER; outside the
+//     last raid the rules do not say whose move it was, `who` is the GUNNER in the crew), boat (HARBOR), stall (MARKET),
+//     container (FREIGHT); names: the staffed places of that kind.
+//   stalls: the streets where the MARKET has thrown a stall. event (top of the file): the frame the recording is about.
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const src = path.resolve(process.argv[2]), out = path.resolve(process.argv[3]);
@@ -59,6 +70,20 @@ function ending(s) {
     people: camp.crew.filter(q => !c.crew.some(x => x.sign === q.sign)).map(q => ({ who: q.sign, gone: !s.left.some(x => x.sign === q.sign) })),
   };
   ends.set(s, o); return o;
+}
+const before = new WeakMap();
+/** Who did what since the last frame of this raid, from what the rules noted. */
+function doers(s, ev) {
+  const now = { mended: (s.mended || []).length, gunned: (s.gunned || []).length, rearmed: !!s.rearmed, moved: s.moved || 0, thrown: (s.thrown || []).length, yard: s.yard || 0, shut: s.shut.length }, was = before.get(s), l = [];
+  before.set(s, now);
+  const cls = k => s.crew.find(q => q.kind === k), site = (act, k) => ({ act, site: k, names: s.places.filter(p => p.kind === k && S.staffed(s, p.d)).map(p => S.siteName(s.world, p.d)) });
+  if ((ev || []).some(e => e.type === 'boat')) l.push(site('boat', 'HARBOR'));
+  if (!was) return l;
+  if (now.mended > was.mended) l.push({ act: 'again', who: s.mended[now.mended - 1] }); else if (now.rearmed && !was.rearmed && cls('FIXER')) l.push({ act: 'again', who: cls('FIXER').sign });
+  if (now.gunned > was.gunned) l.push({ act: 'moved', who: s.gunned[now.gunned - 1] }); else if (now.moved > was.moved && !s.goals && cls('GUNNER')) l.push({ act: 'moved', who: cls('GUNNER').sign });
+  if (now.thrown > was.thrown) l.push(site('stall', 'MARKET'));
+  if (now.yard < was.yard && now.shut > was.shut) l.push(site('container', 'FREIGHT'));
+  return l;
 }
 /** The question when they stand at a site: who may stay, what it burns, and whether they are lost in any case. */
 function ask(s, m) {
@@ -123,7 +148,10 @@ function frame(s, ev, did) {
     slow: u.goo || 0, smash: u.smash ? u.smash.e : -1, ...(u.smash ? { smash_left: u.smash.left } : {}), ...(u.jam > 0 ? { stuck: u.jam } : {}), ...(u.cut ? { cut: u.cut } : {}), dark: u.n >= 0 && s.dark.some(z => z.area.includes(u.n)), cuts: !!u.cut, next: (() => { if (u.out || u.n < 0) return -1; const r = S.route(s, u); return r.length > 1 ? r[1] : -1; })(),
   });
   const heads = [lead].concat(s.goals ? [1, 2].map(g => P.find(u => u.from === g && u.n >= 0)) : []).filter((u, i, l) => u && l.indexOf(u) === i);
+  const did9 = doers(s, ev), along = (ev || []).filter(e => e.type === 'along').map(e => ({ by: e.u, us: e.us.slice() })), boat = (ev || []).find(e => e.type === 'boat');
+  const thrown = [].concat(...(ev || []).filter(e => e.type === 'combo' && (e.combo.kind === 'BACKFIRE' || e.combo.kind === 'WIPEOUT')).map(e => e.combo.us.map(i => { const u = s.units[i]; return { unit: i, combo: e.combo.kind, corner: u.n, came: u.trail && u.trail.p ? u.trail.p.n : -1, street: u.smash ? u.smash.e : -1 }; })));
   return {
+    ...(did9.length ? { by: did9 } : {}), ...(along.length ? { along } : {}), ...(boat ? { boat: { took: boat.by, round: s.round } } : {}), ...(thrown.length ? { thrown } : {}), ...((s.thrown || []).length ? { stalls: s.thrown.slice() } : {}),
     phase: s.phase, round: s.round, step: s.steps, evidence: s.ev, stock: { roadblocks: S.blocksLeft(s), traps: Object.assign({}, s.kit) }, routes: heads.map(u => S.route(s, u)),
     units: s.units.map(where), roadblocks: s.blocks.slice(), traps: s.traps.map(t => ({ corner: t.n, kind: t.kind, wired: !!t.wired, cool: t.cool || 0, twin: !!t.twin, found: !!t.found })), used: s.used.slice(), wrecks: s.wrecks.slice(), containers: s.shut.slice(),
     closed_corners: shut(s.closedN), closed_streets: shut(s.closedE), jams: areas(s.jams.concat(s.doors)), foams: areas(s.foams), fires: areas(s.fires), dark: areas(s.dark).map((z, i) => Object.assign(z, { left: z.left - (s.dark[i].age || 0) })),
@@ -381,3 +409,92 @@ const leaves = s => [].concat(...S.mapOf(s).leaves);
 pick('gatebreak', { seeds: 12, ways: ONCE, raids: RAIDS_WITH_WORKS, built: build, go: s => { const es = leaves(s); return around(play(s), (q, p) => es.some(e => p.roadblocks.includes(e) && !q.roadblocks.includes(e) && p.units.some(u => u.kind === 'TRUCK' && u.smash === e))); } });
 /** A unit comes to a stop in a gridlock. */
 pick('grid', { seeds: 12, ways: ONCE, raids: RAIDS_WITH_WORKS, built: build, go: s => { const at = [...S.mapOf(s).jam]; return around(play(s), (q, p) => q.units.some(u => !u.out && u.stuck && at.includes(u.corner) && !p.units[u.id].stuck)); } });
+
+// The moments of the combos and of the sites (docs/storyboards/raid/group_3_combos.md): a raid with the pieces that one
+// combo needs, laid and sprung by chance from a fixed draw, until the rules call it.
+let R0 = 1; const rnd = () => (R0 = (R0 * 48271) % 2147483647) / 2147483647;
+const kit = o => Object.assign({ FOAM: 0, JAM: 0, DARK: 0, FIRE: 0, ORDERS: 0 }, o);
+// what each needs (walls: roadblocks first; yard, market: the site's piece in hand; held: roadblocks held back for a late
+// one), then the campaign seed, the raid and the draw that are played, and the frames kept before the moment
+const COMBOS = {
+  BACKFIRE: { kit: kit({ FIRE: 3 }), walls: 4 }, WIPEOUT: { kit: kit({ FOAM: 3 }), walls: 2 }, STAMPEDE: { kit: kit({ JAM: 2, ORDERS: 2 }), walls: 2 },
+  BOOMERANG: { kit: kit({ FOAM: 2, ORDERS: 3 }), walls: 2 }, PANIC: { kit: kit({ DARK: 2, ORDERS: 3 }), walls: 2 }, MARKETDAY: { kit: kit({ JAM: 3 }), walls: 1, market: 1 },
+  SPILL: { kit: kit({ JAM: 1 }), walls: 1, held: 3 }, BUSY: { kit: kit({ JAM: 3 }), walls: 2 }, MUTINY: { kit: kit({ DARK: 2, ORDERS: 3 }), walls: 2 },
+  CRUSH: { kit: kit({ FOAM: 3 }), walls: 2, yard: 1 }, GOOD: { kit: kit({ JAM: 1 }), walls: 2, yard: 1 },
+};
+const AT = { BACKFIRE: [4, 2, 1, 8], WIPEOUT: [1, 1, 1, 8], STAMPEDE: [3, 2, 5, 8], BOOMERANG: [7, 1, 1, 8], PANIC: [6, 1, 5, 5], MARKETDAY: [2, 1, 2, 5], SPILL: [4, 2, 2, 8], BUSY: [7, 2, 5, 5], MUTINY: [1, 2, 1, 8], CRUSH: [2, 2, 3, 8], GOOD: [6, 1, 3, 8] };
+const edgesOf = s => S.mapOf(s).edges.map(e => e.i), newCombos = (s, n) => (s.combo || []).slice(n).map(c => ({ type: 'combo', combo: c }));
+const passed = (s, e) => { const q = S.mapOf(s).edges[e]; return s.units.some(u => !u.out && u.n >= 0 && (u.n === q.a || u.n === q.b)); };
+/** The raid of combo K with draw r: {f: its frames, at: the frame of the combo}, or null. */
+function aim(s, K, r) {
+  const P = COMBOS[K]; R0 = r * 7919 + 17; board(s, ''); const f = [], shot = (ev, d) => f.push(frame(s, ev, d));
+  s.crew.forEach(q => { const p = s.places.find(x => !S.staffed(s, x.d)); if (p && s.phase === 'crew') S.post(s, p.d, q.sign); }); if (s.phase !== 'plan') return null;
+  const plan = () => {
+    Object.assign(s.kit, P.kit); if (s.bag) s.bag = [].concat(...Object.keys(P.kit).map(k => Array(P.kit[k]).fill({ kind: k, who: s.crew[0].sign }))); if (P.market) { s.sites = Object.assign({}, s.sites, { MARKET: 1 }); s.market = 1; } if (P.yard) s.yard = 1;
+    for (let k = 0; k < P.walls; k++) { const b = S.bestStreet(s), e = b && (b.street !== undefined ? b.street : b.e); if (e === undefined || e === null || e < 0 || S.block(s, e)) break; }
+    const way = S.route(s, S.front(s)), kinds = [].concat(...Object.keys(P.kit).map(k => Array(P.kit[k]).fill(k))).sort(() => rnd() - 0.5); let i = 2 + Math.floor(rnd() * 3);
+    for (const k of kinds) { if (i >= way.length - 1) break; S.trap(s, way[i], k); i += 1 + Math.floor(rnd() * 2); }
+    if (S.start(s)) return false; shot(null, 'start'); return true;
+  };
+  if (!plan()) return null;
+  const E = edgesOf(s), on = () => { for (let k = 0; k < 6 && s.phase === 'run'; k++) shot(S.step(s), 'step'); };
+  for (let g = 0; g < 160 && (s.phase === 'run' || s.phase === 'plan'); g++) {
+    if (s.phase === 'plan' && !plan()) return null;
+    const acts = S.watch(s).map(q => q.x); if (P.yard && s.yard > 0) E.forEach(e => { if (!S.why(s, { yard: e })) acts.push({ yard: e }); }); if (P.held && !S.noHand(s, 'block')) E.forEach(e => { if (!S.canBlock(s, e)) acts.push({ wall: e }); });
+    let best = null;
+    for (const x of acts) { const c = S.copy(s); c.combo = []; try { if (x.wall !== undefined) { if (S.block(c, x.wall)) continue; } else if (S.fire(c, x).err) continue; } catch (e) { continue; } const l = c.combo.filter(q => q.kind === K); if (l.length && (!best || l[0].us.length > best.v)) best = { x, v: l[0].us.length }; }
+    if (best && K !== 'BOOMERANG') { const x = best.x, n = (s.combo || []).length; if (x.wall !== undefined) S.block(s, x.wall); else S.fire(s, x); shot(newCombos(s, n), x.wall !== undefined ? 'roadblock' : x.yard !== undefined ? 'container' : x.feature !== undefined ? 'feature' : 'trap_sprung'); const at = f.length - 1; on(); return { f, at }; }
+    // not yet: a stall for MARKET DAY, or one of the traps that may help
+    if (P.market && s.market > 0) { const T = s.traps.filter(t => !t.cool); for (const e of E.filter(e => T.some(t => S.reach(s, t).includes(S.mapOf(s).edges[e].a) || S.reach(s, t).includes(S.mapOf(s).edges[e].b)))) if (!S.canBlock(s, e) && passed(s, e)) { S.block(s, e); shot(null, 'roadblock'); break; } }
+    const kindAt = q => s.traps.find(t => t.n === q.x.trap).kind, w = S.watch(s).filter(q => q.x.trap !== undefined && !(K === 'BOOMERANG' && kindAt(q) !== 'ORDERS') && !(['PANIC', 'MUTINY', 'STAMPEDE'].includes(K) && kindAt(q) === 'ORDERS') && !['WIPEOUT', 'BACKFIRE', 'BUSY', 'MARKETDAY', 'SPILL'].includes(K));
+    if (w.length && rnd() < 0.55) { const n = (s.combo || []).length; if (!S.fire(s, w[0].x).err) shot(newCombos(s, n), 'trap_sprung'); if (s.phase !== 'run') continue; }
+    const ev = S.step(s); shot(ev, 'step'); if ((ev || []).some(e => e.type === 'combo' && e.combo.kind === K)) { const at = f.length - 1; on(); return { f, at }; }
+  }
+  return null;
+}
+const moment = (name, s, seed, f, event) => { const o = board(s, name); o.campaign_seed = seed; o.event = event; o.frames = f; write('raid_' + name + '.json', o); };
+RICH = false;
+Object.keys(COMBOS).forEach(K => {
+  const name = K.toLowerCase(), a = AT[K]; if (!wants(name) || !a) return;
+  const [seed, raid, r, keep] = a, s = setUp(seed, 'raid2', raid), q = s && aim(s, K, r); if (!q) return console.log(name, 'nothing');
+  const from = Math.max(0, q.at - keep); moment(name, s, seed, q.f.slice(from), q.at - from);
+});
+
+/** The raids, as [seed, jump, raid], that have each kind of site with somebody on it. */
+function withSite(kind) {
+  const l = [];
+  for (const [jump, raid] of [[false, 0], ['raid2', 1], ['raid2', 2], ['last', 3]]) for (let seed = 1; seed <= SEEDS; seed++) { let s; try { s = setUp(seed, jump, raid); } catch (e) { continue; } if (!s) continue; board(s, ''); s.crew.forEach(q => { const p = s.places.find(x => !S.staffed(s, x.d)); if (p && s.phase === 'crew') S.post(s, p.d, q.sign); }); if (s.sites[kind]) l.push([seed, jump, raid]); }
+  return l;
+}
+/** A raid that has started, for a site's moment: go(s, f, shot, done) calls done(the frame of the moment) when it is there. */
+function siteMoment(name, kind, go) {
+  if (!wants(name)) return;
+  for (const [seed, jump, raid] of withSite(kind)) {
+    const s = setUp(seed, jump, raid); board(s, ''); const f = [], shot = (ev, did) => f.push(frame(s, ev, did)); let found = -1;
+    s.crew.forEach(q => { const p = s.places.find(x => !S.staffed(s, x.d)); if (p && s.phase === 'crew') S.post(s, p.d, q.sign); }); if (S.start(s)) continue; shot(null, 'start');
+    go(s, f, shot, at => { found = at; }); if (found < 0) continue;
+    const from = Math.max(0, found - 4); return moment(name, s, seed, f.slice(from), found - from);
+  }
+  console.log(name, 'nothing');
+}
+/** A container or a late roadblock at once, three steps after it. */
+const then = (s, f, shot, done, did) => { shot(null, did); const at = f.length - 1; for (let k = 0; k < 3; k++) shot(S.step(s), 'step'); done(at); };
+siteMoment('site_market', 'MARKET', (s, f, shot, done) => {
+  for (let g = 0; g < 30 && s.phase === 'run'; g++) {
+    if (g > 3) for (const e of edgesOf(s)) { const q = S.mapOf(s).edges[e]; if (!S.canBlock(s, e) && s.units.filter(u => !u.out && u.n >= 0 && [q.a, q.b].includes(u.n)).length >= 2) { S.block(s, e); return then(s, f, shot, done, 'roadblock'); } }
+    shot(S.step(s), 'step');
+  }
+});
+siteMoment('site_freight', 'FREIGHT', (s, f, shot, done) => {
+  for (let g = 0; g < 30 && (s.phase === 'run' || s.phase === 'plan' && !S.start(s)); g++) {
+    if (g > 2) for (const e of edgesOf(s)) if (s.yard > 0 && !S.why(s, { yard: e }) && S.victims(s, e).length === 1 && s.units[S.victims(s, e)[0].id].kind === 'TROOPER') { S.fire(s, { yard: e }); return then(s, f, shot, done, 'container'); }
+    shot(S.step(s), 'step');
+  }
+});
+if (wants('site_harbor')) (() => {
+  for (const [seed, jump, raid] of withSite('HARBOR')) {
+    const s = setUp(seed, jump, raid), f = play(s), i = f.findIndex((q, k) => k >= 6 && q.round > f[k - 1].round && q.did === 'step');
+    if (i >= 0) return moment('site_harbor', s, seed, f.slice(i - 5, i + 4), 5);
+  }
+  console.log('site_harbor nothing');
+})();
