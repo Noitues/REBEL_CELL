@@ -64,7 +64,7 @@ func _picture(c: EdgeCarry) -> void:
 		var under := Transform2D(0.0, LOOK.lift_shadow * lifted * _scale()) * quad
 		draw_colored_polygon(under, Color(Palette.INK, 0.8 * c.seen))
 	if c.texture != null:
-		draw_polygon(quad, PackedColorArray([Color(1, 1, 1, c.seen)]), c.uv, c.texture)
+		draw_polygon(quad, PackedColorArray([Color(Palette.NO_TINT, c.seen)]), c.uv, c.texture)
 	else:
 		draw_colored_polygon(quad, Color(Palette.PAPER, c.seen))
 
@@ -76,7 +76,7 @@ func _place(c: EdgeCarry) -> void:
 		draw_colored_polygon(_block(at, size * LOOK.place_rings[i]), Color(LOOK.place_light, LOOK.place_rings_seen[i] * c.seen * lifted))
 	var b := _block(at, size)
 	for i in 3:
-		var tone := LOOK.place_light.lerp(Color.WHITE if FACES[i] > 0.0 else Palette.INK, absf(FACES[i]))
+		var tone := LOOK.place_light.lerp(Palette.NO_TINT if FACES[i] > 0.0 else Palette.INK, absf(FACES[i]))
 		var first := 3 - i * 2 + (6 if i == 2 else 0)
 		draw_colored_polygon(PackedVector2Array([at, b[first % 6], b[(first + 1) % 6], b[(first + 2) % 6]]), Color(tone, c.seen))
 

@@ -1,0 +1,57 @@
+# Doors without a cut
+Ruling 4 of 2026-12-30: one camera, one city, nothing hides a change. This page **replaces the shots, the covers and the loads** of A1, A2, A4, A5, P2, P3 and H7. What those boards say about ideas, skips, saves, words and checks stands unless it is changed here.
+Films (branch `claude/helper-doors-films`): `take_A2.mp4`, `take_A4.mp4`. Lab: `tools/transition_lab/takes_lab.tscn -- --take=a2|a4`. Filmed: A2 and A4, both ways. Everything else on this page is a plan.
+
+## 1. The title is a place
+| Name | Eye (metres: east, south, up) | Looks at | On the screen |
+|---|---|---|---|
+| **TITLE** | 1050, -109, **190**: between the roofs of our own quarter, looking slightly down | THE GENOME CORE at -3141, -950, height 420 | the Core at 66 % across, whole, clear of the sign; our HQ right under it at (943, 605); lens 50 |
+| OVER | -100, -420, 270 | the same | 66 %, 42 % |
+| **CORE** | -1000, -500, 330 | the same | 73 %, 49 %: whole tower, left half free for the page |
+| REST | the city view's own (`poses.md`) | | the Core stays in the picture |
+
+**One line through all doors: the Core never leaves the picture.** The title shows from the first second whom the game is about, and every way in keeps it in sight. Our own light stands in front of it, at our feet.
+Raid houses stand within 350 m of our HQ, masses everywhere else. In the lab a block shows one or the other for good; nothing changes in flight.
+
+## 2. The takes
+**A2 New campaign: TOWARDS THEM (2.4 s, back 1.4 s).** OVERTHROW is pressed, slams down in its place and dissolves into bits (designer, 2026-12-30; the lab film still flies it to the top left); the page brings its own title; the other stickers slide off, the sign goes dark; the camera starts in the same frame. TITLE to OVER (`fall`, 1.1 s), OVER to CORE (`land`, 1.3 s): up out of our roofs, over the city, to the tower. In the last 0.9 s the page types open beside it, TARGET first: the name stands next to the thing. Esc: the same way back. Changed on purpose: the old board kept the camera still. Now the choice of a target is made in front of the target. Another corp in the list: the camera turns to its tower (later).
+
+**A4 Continue: UP, AND THERE IT ALL IS (2.0 s, back 1.6 s).** TITLE to REST in one `travel`: over the roofs, the slant opens, the lens goes flat. Panels land in reading order in the last 0.4 s. Changed: it is a rise, no longer a fall through haze.
+
+**P2 To the title:** A4 backwards, after the save is written. From a run: up out of the street first, by the way "world" and B3 give, then on to TITLE without a stop. SAVED is said beside our light in the first 0.5 s, over the city.
+
+**A5 Continue a run: DOWN TO WHERE THEY STAND.** TITLE, over the roofs to the run's site, down into its street, the photo carried over the world. **Needs the street at its real site ("world"); not tried.** Until then no film can be honest. Length to be found, aim under 3 s.
+
+**P3 Resume in a room, fight or raid:** the end of A5 goes on through the room's window or door ("rooms"), or from REST by the raid's tilt ("cityraid"). What was done before is never played again.
+
+**H7 The file closes.** Lost: the folder shuts over the **living** city, small enough that the city is seen round it, and is taken away; our light goes out. Won: our sheets slide off. Then in both the camera flies from the end's far pose to TITLE, about 1.2 s, and the sign comes on when it has landed. So the end may keep its own far pose, and the sign never has to stand in front of the tower. From group end (2026-12-30, on `claude/helper-end`): the far pose is `HqPose.far()`, as a `CityPose` `HqPose.city_pose()`; it may still move when the real Genome Core stands there, so read it, never copy it. `HqCaseFile` is one Control without a city, so the sheets slide off as they are.
+
+**A1 Launch.** The program starts on a picture of TITLE with every light out, made from the same city. The real city takes its place behind it, still dark, at the same pose, so nothing is seen to change. Then the lights come on from our feet to the Core, the sign strikes, the stickers slap on. If the city is late the dark picture stays and the menu works.
+
+## 3. What is loaded, and when
+Measured on the filming machine, once per session, in the background: whole city 1.3 s, houses round our HQ 0.3 s more, first picture 0.6 s. Not measured: a player's machine, the frame rate, and the memory.
+
+| Needed for | Built while |
+|---|---|
+| TITLE, CORE, REST | the dark picture of A1 stands |
+| the page of choices, the panels of the city | the title is read |
+| the site of a run that is open | the title is read: the save is known |
+| the street | the flight over the roofs; late = the camera takes the longer way round, it never waits in front of nothing |
+
+## 4. What goes, what stays
+- **Goes as a changer of scenes:** haze, still picture, paper and collapse of `EdgeLayer`; the word on a still cover.
+- **Stays:** `CameraPath`, `CameraRun`, what flies over the world (`EdgeCarry`), the press rule, a panel's key ends the move and opens the panel, reduce motion = the end pose.
+- **Air:** thin, only near the ground, by distance, gone from above. It makes what is far bluer. It never hides.
+- **In the game today** scenes still change. Until "world" stands these takes live in the lab; today's covers stay so that nothing is broken.
+
+## 5. Found while filming
+1. A narrow lens stands very far off: the sky was in front of the city for some frames. The sky has to grow with the eye's distance ("world" should know this).
+2. The city's map ends: beyond it the sea is painted on the sky's lower half. Now a plain sea plane lies under the map and the sky starts in the air's own colour: no line in TITLE, OVER and CORE.
+3. Near houses were bare violet boxes: the raid board's houses need `stuff` = 1 when the camera is low (brick, signs, tanks, neon edges), 0 from above. Mended in the lab; "world" needs the same.
+4. The plates are far richer: wet streets, signs, light trails, beams. This is a proof of the move, not of the look.
+5. The page in A2 is a stand-in.
+6. The first TITLE had our own HQ below the picture's edge. Now house and Core are both in it, as A3 needs.
+
+## 6. Questions, both answered on 2026-12-30: the defaults, yes
+1. P4, quitting: the night still closes over the picture before the window shuts. It hides no load, but it is a curtain. **Default: change it: the city's lights go out from the Core to our feet, 0.45 s, ours last.**
+2. Does the title always look at the Core, or at the corp of the campaign last played? **Default: the last one played; Solace before the first.**

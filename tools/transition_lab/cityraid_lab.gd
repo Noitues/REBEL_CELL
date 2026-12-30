@@ -14,7 +14,10 @@ const LONG := {"F1": 3.0, "F2": 1.5, "F6": 3.4, "F6b": 3.0, "F7": 3.6}
 const WON := 10  # the site the run took, in F7
 const HOLD := 0.7  # the last picture stands
 const TILT := 1.1  # seconds of the camera's move, both ways
-const PIECES := 48
+## F6: down beside the site first (at NEAR_PX, so many metres across), still while its lights die, then up to REST: seconds of the three.
+const BACK := Vector3(0.65, 0.6, 0.85)
+const NEAR_PX := Vector2(660, 390)
+const NEAR_WIDE := 5000.0
 const FULL := 8999.0  # metres of the light front: it has passed everything the raid shows
 const SLOTS := ["DRIFT", "HEX", "ROOK", "FLINT"]
 const POSTS := {"DRIFT": 7, "HEX": 2, "ROOK": 3, "FLINT": 4}
@@ -25,28 +28,24 @@ var city := CityRaidCity.new(load(CityViewLookData.CONFIG_PATH))
 var raid: RaidBoardStage
 var world: CityRaidWorld
 var model: RaidBoardModel
-var marks: CityViewMarks
+var marks: CityViewSigns
 var moves := CityMoves.new()
 var campaign := CityLabCampaign.new()
 var hud: CityHeatLine
 var pencil: PencilSet
-var paper: RaidPaper
-var verb := RaidSticker.new("TO THE POSTS", UiTheme.DISPLAY)
+var hand := RaidAtHandView.new()  # F1 and F7, and their line and order through F2
 var over := Control.new()
 var things := Control.new()  # paper, photos and the verb, which keep their place on the screen
 var photos := {}
-var line_city: PackedVector2Array
-var line_raid: PackedVector2Array
-var rest: Vector3  # REST with their start in the picture, and without it (a pose of CityViewStage)
+var rest: Vector3  # REST with their start in the picture, and without it (a pose of CityViewGround)
 var rest_after: Vector3
 var home := CityIsoCamera.new()  # the raid's own pose
 var _edge := ""
 var _t := 0.0
-var _aim := 0.0  # how far the crosshair is on the site, for `_draw_over`
 var _dead := 0.0
+var _now: Dictionary = {}  # what `hand` asks of the city
 var _cross := 0.0
-var _bang := 0.0
-var _start := Vector2.INF  # where their line begins on the screen
+var _lost := false  # the site is no longer ours and cannot be tried yet
 
 
 func _ready() -> void:
@@ -66,12 +65,12 @@ func _ready() -> void:
 		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	city.self_modulate.a = 0.0  # it only holds the camera and the districts' light
 	city.prepare(model, "works", FIX + "city.json")
-	city.open(model.city, CityLabCampaign.MAP, campaign.from, campaign.to, size)
+	city.open(FIX + "city.json", CityLabCampaign.MAP, campaign.from, campaign.to, size)
 	raid.show_raid(model, size)
 	raid.set_light(model.frames[0])
 	home = raid.camera.copy()
 	world = CityRaidWorld.new(city, raid)
-	marks = CityViewMarks.new(city, moves)
+	marks = CityViewSigns.new(city, moves)
 	hud = CityHeatLine.new(city.look)
 	hud.lines = LINES
 	hud.next = 50
@@ -81,24 +80,26 @@ func _ready() -> void:
 		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	over.draw.connect(_draw_over)
 	pencil = PencilSet.under(marks)
-	paper = RaidPaper.new(raid.look.corporation, "CHROME GARAGE")
+	var paper := RaidPaper.new(raid.look.corporation, "CHROME GARAGE")
 	paper.custom_minimum_size = Vector2(170, 0)
 	paper.add_row("FROM", model.data["start"])
 	var column := RaidBoardColumn.new(raid.look)
 	paper.body.add_child(column)
-	things.add_child(paper)
-	things.add_child(verb)
+	hand.pixel = city.pixel
+	things.add_child(hand)
+	hand.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hand.moved.connect(func(state: Dictionary) -> void: _now = state)
 	column.show_units(model.frames[0]["units"], 0)
 	for s: String in SLOTS:
-		var p := CityPhoto.new({"sign": s, "cls": CLASSES[s]}, city.look)
+		var p := CityHandPhoto.new({"sign": s, "cls": CLASSES[s]}, city.look)
 		photos[s] = p
 		things.add_child(p)
-	verb.rotation_degrees = -2.0
 	_facts(OURS, FREE)
 	rest_after = _rest(false)
 	city.stand(rest_after)
 	city.set_places(marks.model)
-	_lines()
+	var targets: Array[Dictionary] = [{"at": city.at(SITE), "name": campaign.sites[SITE]["name"], "way": model.path(model.frames[0]["routes"][0])}]
+	hand.set_raid(START, targets, paper)
 	rest = _rest(true)
 	print("REST ", rest_after, " with their start ", rest, " raid pose at ", raid.city_point(size * 0.5), " wide ", home.ortho / raid.look.metre)
 	if arg.has("count"):
@@ -173,28 +174,6 @@ func _rest(coming: bool) -> Vector3:
 	return pose
 
 
-## Their way, as the city view draws it (one stroke) and as the streets have it, point for point.
-func _lines() -> void:
-	var to := city.at(SITE)
-	line_raid = _even(model.path(model.frames[0]["routes"][0]))
-	var bow := (to - START).orthogonal() * 0.12
-	line_city = _even(PencilShapes.bezier(START, (START + to) * 0.5 + bow, to))
-
-
-static func _even(line: PackedVector2Array) -> PackedVector2Array:
-	var out := PackedVector2Array()
-	var long := PencilShapes.length_of(line)
-	var k := 0
-	var gone := 0.0
-	for i in PIECES + 1:
-		var want := long * i / PIECES
-		while k < line.size() - 2 and gone + line[k].distance_to(line[k + 1]) < want:
-			gone += line[k].distance_to(line[k + 1])
-			k += 1
-		out.append(line[k].move_toward(line[k + 1], want - gone))
-	return out
-
-
 ## The camera `t` seconds into its way between REST `from` and the raid's pose, on the shared path. The raided site goes straight across the screen from
 ## where it was to where it will be; the width changes by ratio, so nothing seems to stop or rush.
 func _pose(from: Vector3, t: float, back: bool) -> void:
@@ -205,7 +184,10 @@ func _pose(from: Vector3, t: float, back: bool) -> void:
 	city.stand(from)
 	var there := HeldPose.of(city.camera, held)
 	var here := HeldPose.of(home, held)
-	var path := CameraPath.new(here).to(there, TILT, &"travel") if back else CameraPath.new(there).to(here, TILT, &"answer")
+	var path := CameraPath.new(there).to(here, TILT, &"answer")
+	if back:
+		var beside := HeldPose.new(held, NEAR_PX, city.look.yaw_deg, city.look.pitch_deg, NEAR_WIDE * city.look.metre)
+		path = CameraPath.new(here).to(beside, BACK.x).rest(BACK.y).to(there, BACK.z)
 	(path.at(t) as HeldPose).put(raid.camera)
 	city.look_with(raid.camera)
 	city.face_smoke()
@@ -237,10 +219,6 @@ static func _part(t: float, from: float, to: float) -> float:
 	return clampf((t - from) / (to - from), 0.0, 1.0)
 
 
-static func _slap(t: float, from: float) -> float:
-	return 0.0 if t < from else lerpf(1.35, 1.0, ease(_part(t, from, from + 0.18), 0.35))
-
-
 func _ground(ours: Array, free: Array, dead: float = 0.0, won: float = 1.0) -> void:
 	var ground := {}
 	var spots := []
@@ -249,12 +227,13 @@ func _ground(ours: Array, free: Array, dead: float = 0.0, won: float = 1.0) -> v
 		moves.put("lamp%d" % id, city.look.lamp_rest if id in free else 0.0)
 	for id: int in ours:
 		ground[id] = Vector4(1, 0, 0, 0)
-	ground[WON] = Vector4(won, 0, 0, 0)
+	city.set_front(WON, city.at(WON), won)
 	for id: int in free:
 		ground[id] = Vector4(0, 1, 0, 0)
 		spots.append(Vector4(city.at(id).x, city.at(id).y, city.look.lamp_reach, city.look.lamp_rest))
 	if dead > 0.0:
-		ground[SITE] = Vector4(1.0 - dead, 1 if SITE in free else 0, 0, 0)
+		ground[SITE] = Vector4(1.0 if dead < 1.0 else 0.0, 1 if SITE in free else 0, 0, 0)
+	city.set_front(SITE, city.at(SITE), 1.0 - dead)  # the outer streets first
 	city.set_ground(ground)
 	city.set_spots(spots)
 
@@ -267,71 +246,59 @@ func show_at(edge: String, t: float) -> void:
 func _edge_marks(edge: String, t: float) -> void:
 	var q := {"ours": OURS, "gone": [], "heat": 44.0, "hq": 10}
 	var won := 1.0
-	if edge == "F7":  # the site they come from first, then as F1
-		won = _part(t, 0.15, 0.55)
-		t = maxf(0.0, t - 0.6)
+	hand.visible = edge != "F6" and edge != "F6b"
+	if edge == "F1" or edge == "F7":
+		hand.set_plan(true, edge == "F7")
+		hand.show_at(t)
+		won = _now["won"]
 		edge = "F1"
 	var burned := edge == "F6b"
 	if burned:
 		edge = "F6"
-	_aim = 0.0
 	_cross = 0.0
 	_dead = 0.0
-	_bang = 0.0
-	_start = Vector2.INF
-	var line := 0.0  # how much of their line is solid
-	var drop := 0.0  # how far it has fallen into the streets
-	paper.visible = false
-	verb.visible = false
+	_lost = false
 	match edge:
 		"F1":
-			q["heat"] = roundf(lerpf(44, 52, _part(t, 0.0, 0.3)))
-			_bang = 1.0 - _part(t, 0.3, 0.55) if t >= 0.3 else 0.0
-			city.set_hush(city.look.raid_dark * _part(t, 0.3, 0.5))
-			line = _part(t, 0.75, 1.35)
-			_aim = _part(t, 1.35, 1.55)
-			paper.visible = t >= 1.7
-			paper.scale = Vector2.ONE * maxf(_slap(t, 1.7), 0.01)
-			paper.stamp_word = RaidPaper.STAMP_INTERCEPTED if t >= 2.0 else ""
-			verb.visible = t >= 2.5
-			verb.scale = Vector2.ONE * maxf(_slap(t, 2.5), 0.01)
+			q["heat"] = roundf(lerpf(44, 52, _now["heat"]))
+			city.set_hush(city.look.raid_dark * float(_now["dark"]))
+			hand.laid = 0.0
 			_front(0.0)
 			_things(0.0)
 		"F2":
 			q["heat"] = 52
 			city.set_hush(city.look.raid_dark)
-			line = 1.0
-			drop = _part(t, 0.1, 0.9)
-			_aim = 1.0
-			paper.visible = true
-			paper.scale = Vector2.ONE
+			hand.set_plan(true)
+			hand.show_at(hand.seconds())
+			hand.verb.visible = false
+			hand.laid = _part(t, 0.1, 0.9)
 		"F6":
 			q["heat"] = 52
-			q["hq"] = 10 if burned else 10 - roundi(3.0 * _part(t, 1.75, 2.05))
+			q["hq"] = 10 if burned else 10 - roundi(3.0 * _part(t, 1.9, 2.2))
 			city.set_hush(city.look.raid_dark * (1.0 - _part(t, 2.0, 2.4)))
 			_cross = 1.0
-			_dead = _part(t, 1.2, 1.7)
+			_dead = _part(t, BACK.x + 0.05, BACK.x + BACK.y)
 	world.plan(1.0 - _part(t, 0.0, 0.4) if edge == "F6" else 1.0)
 	var from := rest if edge != "F6" else rest_after
 	if edge == "F1":  # makes room for their start
-		var k := smoothstep(0.0, 1.0, _part(t, 0.0, 0.6))
-		from = CityViewStage.between(rest_after, rest, k)
+		var k := smoothstep(0.0, 1.0, _now["room"])
+		from = CityViewGround.between(rest_after, rest, k)
 	_pose(from, t if edge != "F1" else 0.0, edge == "F6")
 	if edge == "F2":
 		_front(_reach(t))
 		_things(_part(t, 0.8, 1.05))
 	elif edge == "F6":
-		_front(_reach(0.9 - t))
+		_front(_reach(0.9 * (1.0 - t / BACK.x)))
 		_things(1.0 - _part(t, 0.0, 0.3))
 	var free := FREE.duplicate()
 	if edge == "F2" or (edge == "F6" and t < 2.7):
 		free.clear()
-	elif edge == "F1" and t > 0.3:
+	elif edge == "F1" and float(_now["dark"]) > 0.0:
 		free.clear()
 	if edge == "F6" and _dead >= 1.0:
 		q["ours"] = OURS.filter(func(id: int) -> bool: return id != SITE)
 		if t < 2.7:
-			q["gone"] = [SITE]
+			_lost = true
 		else:  # it can be tried again
 			free[SITE] = 1
 	if won < 1.0:
@@ -344,48 +311,21 @@ func _edge_marks(edge: String, t: float) -> void:
 	hud.heat = q["heat"]
 	hud.next = 75 if edge == "F6" else 50  # the mark that brings a raid keeps its sign until the raid is over
 	hud.queue_redraw()
-	paper.position = Vector2(12, 12)
-	paper.pivot_offset = paper.size * 0.5
-	verb.pivot_offset = verb.size * 0.5
-	verb.position = city.look.verb_at - Vector2(verb.size.x, verb.size.y * 0.5)
+	hand.mark_at = Vector2(hud.x_of(50.0), 32)
+	hand.redraw()
+	hand.verb.visible = hand.verb.visible and edge == "F1"
 	pencil.begin()
-	if edge != "F6":
-		_their_line(line, drop, edge)
 	if burned:
 		pencil.circle("loop", city.pixel(city.at(SITE)), Vector2(44, 34), GreasePencilMark.Ink.PLAN, 3, 1.0)
 	elif _cross > 0.0 and _dead < 1.0:
 		var c := city.pixel(city.at(SITE))
 		pencil.cross("cross", Rect2(c - Vector2.ONE * 24.0, Vector2.ONE * 48.0), GreasePencilMark.Ink.THREAT, 0.0, 3, 1.0)
 	pencil.end()
-	_people(edge, t if not burned or t < 1.7 else t + 0.35, burned)
+	_people(edge, t if not burned or t < 1.9 else t + 0.2, burned)
 	# the Heat line makes room for the raid's own bar, and comes back
-	var gone := _part(t, 0.0, 0.25) if edge == "F2" else (1.0 - _part(t, 1.0, 1.25) if edge == "F6" else 0.0)
+	var gone := _part(t, 0.0, 0.25) if edge == "F2" else (1.0 - _part(t, 1.75, 2.0) if edge == "F6" else 0.0)
 	hud.position.y = -80.0 * gone
 	hud.visible = gone < 1.0
-
-
-func _their_line(solid: float, drop: float, edge: String) -> void:
-	var px := PackedVector2Array()
-	for i in PIECES + 1:
-		var u := float(i) / PIECES
-		px.append(city.pixel(line_city[i].lerp(line_raid[i], smoothstep(0.0, 1.0, clampf(drop * 1.6 - u * 0.6, 0.0, 1.0)))))
-	_start = px[0]
-	var long := PencilShapes.length_of(px)
-	px = PencilShapes.trim(px, 20.0, long - 34.0)
-	long = PencilShapes.length_of(px)
-	if solid < 1.0:  # known since the run was picked, not begun yet
-		var run := solid * long
-		var n := 0
-		while run + 8.0 < long:
-			pencil.stroke("dash%d" % n, [PencilShapes.trim(px, run, minf(run + 24.0, long))], GreasePencilMark.Ink.THREAT, 1.0, 0.0, false, 5, true)
-			run += 40.0
-			n += 1
-	if solid > 0.02:
-		var done := PencilShapes.trim(px, 0.0, long * solid)
-		var drawn: Array[PackedVector2Array] = [done]
-		if solid >= 1.0:
-			drawn = PencilShapes.arrow(done, 22.0, 5)
-		pencil.stroke("come", drawn, GreasePencilMark.Ink.THREAT, 1.0, 0.0, false, 5, true)
 
 
 ## Everybody: locked at a site, on the way, or in the hand, where the city view has them.
@@ -393,7 +333,7 @@ func _people(edge: String, t: float, burned: bool) -> void:
 	var look := city.look
 	for i in SLOTS.size():
 		var s: String = SLOTS[i]
-		var p: CityPhoto = photos[s]
+		var p: CityHandPhoto = photos[s]
 		var id: int = POSTS[s]
 		var at := city.pixel(city.at(id)) + look.posted_at
 		at.x = maxf(at.x, look.card_size.x * look.posted_scale * 0.5 + 12.0)
@@ -404,7 +344,9 @@ func _people(edge: String, t: float, burned: bool) -> void:
 		var lost := edge == "F6" and s == "DRIFT" and not burned
 		var now := post.lerp(Vector4(into.x, into.y, 1.0, [-2.5, 1.5, -1.0, 2.0][i % 4]), share)
 		now.y -= sin(share * PI) * 40.0
-		p.visible = shrink < 1.0 and not (edge == "F6" and t < TILT)
+		if edge == "F6":  # out of their coins again
+			shrink = 1.0 - _part(t, BACK.x - 0.12, BACK.x)
+		p.visible = shrink < 1.0
 		p.posted = share <= 0.0 and not lost
 		p.person["lost"] = lost and _dead >= 0.6
 		p.stand(Vector2(now.x, now.y) - look.posted_at * shrink, now.z * maxf(1.0 - shrink, 0.01), now.w)
@@ -412,22 +354,11 @@ func _people(edge: String, t: float, burned: bool) -> void:
 
 
 func _draw_over() -> void:
-	if _start != Vector2.INF:
-		RaidBoardGlyphs.unit(over, "TROOPER", _start, 15.0, Palette.PENCIL_THREAT)
 	var at := city.pixel(city.at(SITE))
-	if _aim > 0.0:
-		var r := lerpf(60.0, 27.0, ease(_aim, 0.4))
-		for pass_color: Array in [[Palette.VINYL_EXTRUDE, 8.0], [Palette.PENCIL_THREAT, 4.0]]:
-			for i in 4:
-				var a := TAU * i / 4.0
-				over.draw_arc(at, r, a + 0.22, a + TAU / 4.0 - 0.22, 14, pass_color[0], pass_color[1], true)
-				var d := Vector2.RIGHT.rotated(a)
-				over.draw_line(at + d * r * 0.8, at + d * r * 1.3, pass_color[0], pass_color[1], true)
-		over.draw_string_outline(Palette.display(), at + Vector2(-60, 54), "CHROME GARAGE", HORIZONTAL_ALIGNMENT_CENTER, 120, 17, 7, Palette.VINYL_EXTRUDE)
-		over.draw_string(Palette.display(), at + Vector2(-60, 54), "CHROME GARAGE", HORIZONTAL_ALIGNMENT_CENTER, 120, 17, Palette.TEXT_HI)
-	if _bang > 0.0:
-		var c := Vector2(hud.x_of(50.0), 32)
-		over.draw_arc(c, 18.0 + 50.0 * (1.0 - _bang), 0, TAU, 32, Color(Palette.PENCIL_THREAT, _bang), 5.0, true)
+	if _lost:  # their dark, a red rim: never brighter than what is ours
+		over.draw_circle(at, city.look.coin_ours + 3.0, Palette.PENCIL_THREAT, true, -1.0, true)
+		over.draw_circle(at, city.look.coin_ours, Palette.VINYL_INK, true, -1.0, true)
+		RaidBoardGlyphs.site(over, campaign.sites[SITE]["kind"], at, city.look.coin_ours * 0.62, Palette.PENCIL_THREAT)
 
 
 ## The hand-over in numbers: blocks of the quarter, how long each takes to change, how many change at once, and how high both builds are.

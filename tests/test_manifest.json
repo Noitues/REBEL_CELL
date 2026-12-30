@@ -1,16 +1,32 @@
 {
 	"about": "Measured seconds per test script (median of runs) for tools/run_tests.py shard balancing, and each script's tier: fast = the iteration tier, full = only in the full suite, deferred = text scale > 1.0 / high contrast / gamepad / colour-blind scripts, skipped by every default run (run_tests.py --tier deferred runs only them). Every test script is listed exactly once (test_suite_integrity.gd). See docs/TEST_SUITE.md.",
 	"scripts": {
+		"res://tests/unit/test_raid_board_acts.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_city_meshes.gd": {
 			"seconds": 9.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_at_hand.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_world.gd": {
+			"seconds": 5.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_held_pose.gd": {
 			"seconds": 1.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_genome_core.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_shared_transitions.gd": {
-			"seconds": 20.0,
+			"seconds": 40.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_hq_edges.gd": {
@@ -1541,6 +1557,14 @@
 			"seconds": 4.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_pause_page.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_save_safety.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_save_migration_v3.gd": {
 			"seconds": 5.0,
 			"tier": "fast"
@@ -1811,6 +1835,14 @@
 		},
 		"res://tests/unit/test_raid_setup_station.gd": {
 			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_panels_pages.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_panels_stand_still.gd": {
+			"seconds": 25.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_event.gd": {
