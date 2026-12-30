@@ -5,6 +5,9 @@ extends Node3D
 
 const BOX := preload("res://assets/raid/props/container.glb")
 const SHADE := preload("res://shaders/raid_board/raid_shade.gdshader")
+const UNDER := preload("res://shaders/raid_board/raid_pool.gdshader")
+## Its shadow while it hangs over them is drawn over the units and under the dust.
+const SHADE_ORDER := 11
 ## A container's one bounce: seconds, metres.
 const HOP := 0.16
 const HOP_HIGH := 2.5
@@ -110,7 +113,15 @@ func _shade(e: int, q: Dictionary) -> void:
 	shade.visible = there > 0.0
 	shade.basis = Basis(Vector3.UP, atan2(-way.z, way.x)).scaled(Vector3(size.x, 1.0, size.y))
 	shade.position = at(e) + (_props.facing.x * Vector3(1, 0, 1) + _props.facing.z * Vector3(1, 0, 1)).normalized() * look.box_size.y * _props.bulk * look.metre * THROWN * float(t <= 0.0)
-	(shade.material_override as ShaderMaterial).set_shader_parameter(&"strength", look.number(&"DROP_DARK") if t > 0.0 else LIES)
+	var mat := shade.material_override as ShaderMaterial
+	if t > 0.0:
+		mat.set_shader_parameter(&"strength", look.number(&"DROP_DARK"))
+	elif mat.shader != UNDER:  # it stands: its shadow lies on the road
+		mat.shader = UNDER
+		mat.render_priority = RaidBoardProps.ORDER - 1
+		mat.set_shader_parameter(&"strength", 0.0)
+		mat.set_shader_parameter(&"span", 0.56)
+		mat.set_shader_parameter(&"shade", LIES)
 
 
 func _shade_of() -> MeshInstance3D:
@@ -120,7 +131,7 @@ func _shade_of() -> MeshInstance3D:
 	node.mesh = flat
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADE
-	mat.render_priority = RaidBoardProps.ORDER - 1
+	mat.render_priority = SHADE_ORDER
 	node.material_override = mat
 	add_child(node)
 	return node

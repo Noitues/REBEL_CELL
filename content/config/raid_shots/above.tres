@@ -6,7 +6,7 @@
 script = ExtResource("1")
 lists = Dictionary[StringName, Array]({
 &"CRUSH": [
-{"on": "called", "do": "look", "look": "place", "wide": 116.0, "at": Vector2(0.5, 0.56), "to": 0.55},
+{"on": "called", "do": "look", "look": "place", "wide": 116.0, "at": Vector2(0.5, 0.64), "to": 0.55},
 {"on": "there", "do": "spring"},
 {"on": "landed", "after": 0.5, "do": "name"},
 {"on": "landed", "after": 0.5, "do": "hush", "look": "place", "by": 0.32, "round": 46.0},
@@ -15,14 +15,14 @@ lists = Dictionary[StringName, Array]({
 {"on": "landed", "after": 2.4, "do": "out"}
 ],
 &"CRUSH_FAR": [
-{"on": "called", "do": "look", "look": "place", "wide": 116.0, "at": Vector2(0.5, 0.56), "to": 0.55},
+{"on": "called", "do": "look", "look": "place", "wide": 116.0, "at": Vector2(0.5, 0.64), "to": 0.55},
 {"on": "there", "do": "spring"},
 {"on": "landed", "after": 0.4, "do": "leave", "to": 0.55},
 {"on": "landed", "after": 1.5, "do": "name"},
 {"on": "landed", "after": 2.9, "do": "out"}
 ],
 &"CRUSH_LATER": [
-{"on": "called", "do": "look", "look": "place", "wide": 116.0, "at": Vector2(0.5, 0.56), "to": 0.4},
+{"on": "called", "do": "look", "look": "place", "wide": 116.0, "at": Vector2(0.5, 0.64), "to": 0.4},
 {"on": "there", "do": "spring"},
 {"on": "landed", "after": 0.4, "do": "name"},
 {"on": "landed", "after": 0.4, "do": "hush", "look": "place", "by": 0.32, "round": 46.0},
@@ -38,5 +38,5 @@ numbers = Dictionary[StringName, float]({
 &"DROP_FALLS": 0.25,
 &"DROP_SHADE": 0.55,
 &"DROP_SHADE_FROM": 0.3,
-&"DROP_DARK": 0.72
+&"DROP_DARK": 0.6
 })
