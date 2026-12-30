@@ -28,5 +28,9 @@ All times, sizes and places: `content/config/city_view_look.tres`. The rules' st
 - **A photo in the air** shows the name of the place under it above the coin: the photo hid it.
 - Red slash only over a place where nobody can be sent, not over all other ground.
 
+## Fresh readers (three subagents, one still each)
+Named by all who were asked: whose ground is whose (8), who goes where (8), who is free (8), money and RECRUIT's price (10), what REPAIR changes (8), PULL OUT with its price and the raid it causes (8).
+Weak: the raid read as "only if I act" at 6, so the line now says BRINGS A RAID; "+1 BLOCK" was unclear and is ROADBLOCK now. Neither change was read again. Still open: why somebody has a padlock (5; words on hover), what TIER means.
+
 ## Not done
 The real campaign; sounds; the order paper; a return from a run (E1) and the raid (F2, F6), which are other groups'. The panels' stickers are not drawn here; their room is free. No human reader yet.

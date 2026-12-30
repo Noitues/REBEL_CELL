@@ -4,6 +4,7 @@ extends Control
 
 const HEAT := "HEAT" # TR
 const RAID_AT := "RAID AT %d" # TR
+const BRINGS := "BRINGS A RAID" # TR
 
 var look: CityViewLookData
 var heat := 0.0
@@ -44,7 +45,9 @@ func _draw() -> void:
 		if here:  # the raid's own sign, as on the raid board
 			var m := Vector2(x, bar.end.y + 19)
 			RaidBoardGlyphs.unit(self, "TROOPER", m, 9.0, Palette.PENCIL_THREAT)
-			_text(tr(RAID_AT) % l, m + Vector2(17 if l < 100 else -106, 7), look.text_name, Palette.PENCIL_THREAT if over and drawn >= 1.0 else Palette.TEXT_HI)
+			var says := tr(BRINGS) if over and drawn >= 1.0 else tr(RAID_AT) % l
+			var wide := Palette.display().get_string_size(says, HORIZONTAL_ALIGNMENT_LEFT, -1, look.text_name).x
+			_text(says, m + Vector2(17.0 if x + 17.0 + wide < bar.end.x else -17.0 - wide, 7), look.text_name, Palette.PENCIL_THREAT if over and drawn >= 1.0 else Palette.TEXT_HI)
 		elif l > heat:
 			RaidBoardGlyphs.unit(self, "TROOPER", Vector2(x, bar.end.y + 16), 5.0, Palette.PENCIL_THREAT.darkened(0.35))
 	_text(tr(HEAT), Vector2(bar.position.x - 104, bar.end.y - 1), look.text_name, Palette.TEXT_MID)

@@ -14,7 +14,7 @@ const RECRUIT := [40, 25]
 const HQ_MOST := 60
 const NEAR := [2, 3, 4, 5, 6, 7, 8, 11, 13, 14, 15]
 const TIERS := {6: 1, 7: 2, 9: 2, 10: 3, 11: 1, 12: 3, 13: 1, 14: 1, 15: 2, 16: 3, 17: 2}
-const GIVES := {"GARAGE": "+1 BLOCK", "HARBOR": "BOAT", "MARKET": "+1 BLOCK", "POWER": "+1 STEP", "RADIO": "+2 TRAPS", "FREIGHT": "CRANE"} # TR
+const GIVES := {"GARAGE": "ROADBLOCK", "HARBOR": "BOAT", "MARKET": "ROADBLOCK", "POWER": "+1 STEP", "RADIO": "+2 TRAPS", "FREIGHT": "CRANE"} # TR
 const FRESH := [["ONYX", "HACKER"], ["MOTH", "GUNNER"], ["JAX", "SAPPER"]]
 
 static var city: RaidBoardCity
