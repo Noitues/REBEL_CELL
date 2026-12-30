@@ -706,7 +706,7 @@ func test_fire_and_foam_reach_a_place_when_they_say() -> void:
 	view.settle()
 	var hits := view.marks.hits
 	assert_almost_eq(fx.fire_at(m.corners[81]), -1.2, 0.01, "the scout: 0.4 s for the car, 0.8 s for the street")
-	assert_almost_eq(fx.fire_at(m.corners[90]) - fx.fire_at(m.corners[81]), -1.9, 0.03, "the troopers about two seconds later")
+	assert_almost_eq(fx.fire_at(m.corners[90]) - fx.fire_at(m.corners[81]), -2.34, 0.03, "the troopers more than two seconds later: the camera is with them by then")
 	assert_eq(fx.fire_at(m.corners[114]), -INF, "it does not come there")
 	for u: Dictionary in m.frames[f]["units"]:
 		if int(u["hold"]) > 0:

@@ -9,8 +9,8 @@ enum Mark { NONE, CROSS, LOOP }
 var pose: Dictionary = {}
 ## One for each site they went for: {id, name, at: city metres, kind: Mark, half: half its size on the last frame, px at 1280x720}.
 var marks: Array[Dictionary] = []
-## The same sites: {id, name, taken, burned}, as the raid's result has them. `burned` can be true though evidence was found: whether all
-## burned say the mark (LOOP) and `embers`.
+## The same sites: {id, name, taken, burned}, as the raid's result has them. taken: lost to us; burned: its blocks are nobody's
+## ground now (false: the corp's). How much was found is another matter: whether all burned say the mark (LOOP) and `embers`.
 var places: Array[Dictionary] = []
 var holds := false
 ## Who is lost: {who, gone}: caught, or stayed behind.

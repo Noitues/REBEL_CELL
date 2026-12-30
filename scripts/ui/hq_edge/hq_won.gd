@@ -13,16 +13,15 @@ const VERB := "THEIR FILE" # TR
 const WINNER := 1.33
 const ROW_MOST := 10
 
-## The last picture of the fight: the door with the ring on it, what hangs before it (papers, cards), and where the ring's hub is (px); without
-## one the fight's part is left out.
-var fight: Texture2D
+## The ring as the fight left it (square), what hangs before it (papers, cards), and where the ring's hub is (px); without one the door is bare.
+var ring: Texture2D
 var papers: Texture2D
 var hub := Rect2()
 var button: VinylButton
 var _hero: CrewPrint
 var _bits: FallingBits
 var _hung: TextureRect
-var _leaves: Array[TextureRect] = []
+var _room: HqLastRoom
 var _taken: VinylSticker
 var _word_up: VinylSticker
 var _row: Array[CrewPrint] = []
@@ -32,8 +31,8 @@ var _foot_from_face := Vector2.ZERO
 
 
 ## The fight as it was, for the first beats; before `setup`.
-func from_fight(door: Texture2D, before_it: Texture2D, our_hub: Rect2) -> void:
-	fight = door
+func from_fight(its_ring: Texture2D, before_it: Texture2D, our_hub: Rect2) -> void:
+	ring = its_ring
 	papers = before_it
 	hub = our_hub
 
@@ -41,17 +40,13 @@ func from_fight(door: Texture2D, before_it: Texture2D, our_hub: Rect2) -> void:
 func _build() -> void:
 	world.finish_street()
 	world.core.set_gate(1.0)
-	_path = CameraPath.new(HqPose.crown()).rest(LOOK.way_down.x).to(HqPose.face(), LOOK.way_down.y - LOOK.way_down.x).rest(LOOK.way_out.x - LOOK.way_down.y).to(HqPose.far(), LOOK.way_out.y - LOOK.way_out.x)
+	_path = CameraPath.new(HqPose.last(LOOK.room_before)).rest(LOOK.way_through).to(HqPose.crown(), LOOK.way_down.x - LOOK.way_through, &"fall").to(HqPose.face(), LOOK.way_down.y - LOOK.way_down.x).rest(LOOK.way_out.x - LOOK.way_down.y).to(HqPose.far(), LOOK.way_out.y - LOOK.way_out.x)
 	world.show_from(HqPose.face().world_pose(world.look.metre))
 	_core_from_face = _core_px()
 	_foot_from_face = _px(LOOK.hero_up)
-	if fight != null:
-		var half := Vector2(fight.get_width() * 0.5, fight.get_height())
-		for i in 2:
-			var leaf := AtlasTexture.new()
-			leaf.atlas = fight
-			leaf.region = Rect2(Vector2(half.x * i, 0), half)
-			_leaves.append(_picture(leaf, Rect2(size.x * 0.5 * i, 0, size.x * 0.5, size.y)))
+	_room = HqLastRoom.new(HqPose.last(LOOK.room_before), ring, world.look.metre)
+	world.add_place(_room)
+	if papers != null:
 		_hung = _picture(papers, Rect2(Vector2.ZERO, size))
 		_bits = FallingBits.new()
 		add_child(_bits)
@@ -68,6 +63,11 @@ func _build() -> void:
 	button.pressed.connect(func() -> void: file_asked.emit())
 	add_child(button)
 	_knocks = [Vector2(0.02, LOOK.knock_px * 1.6), Vector2(LOOK.leaves.x, LOOK.knock_px), Vector2(LOOK.hero_slap.y, LOOK.knock_px), Vector2(LOOK.taken_slap.y, LOOK.knock_px), Vector2(LOOK.overthrown.y, LOOK.knock_px)]
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_room):
+		_room.queue_free()
 
 
 func length() -> float:
@@ -119,16 +119,15 @@ func _light(t: float) -> void:
 
 
 func _fight(t: float) -> void:
-	if fight == null:
+	_room.visible = t < LOOK.way_down.x
+	var o := part(t, LOOK.leaves)
+	_room.put(0.04 * minf(o * 6.0, 1.0) + 0.96 * o * o, part(t, LOOK.hero_out))  # it gives with a jerk, then runs
+	if papers == null:
 		return
 	var k := part(t, LOOK.fight_falls)
 	_hung.visible = k <= 0.0
 	_bits.visible = k > 0.0 and k < 1.0
 	_bits.set_k(k)
-	var o := part(t, LOOK.leaves)
-	for i in 2:  # it gives with a jerk, then runs
-		_leaves[i].visible = o < 1.0
-		_leaves[i].position.x = size.x * 0.5 * i + (i * 2 - 1) * size.x * 0.52 * (0.04 * minf(o * 6.0, 1.0) + 0.96 * o * o)
 
 
 func _picture(tex: Texture2D, at: Rect2) -> TextureRect:
@@ -149,7 +148,7 @@ func _hero_at(t: float) -> void:
 	if t < LOOK.hero_slap.x:
 		var k := part(t, LOOK.hero_out)
 		var e := 1.0 - pow(1.0 - k, 3.0)
-		var from := hub.get_center() if fight != null else LOOK.hero_at
+		var from := hub.get_center() if hub.has_area() else LOOK.hero_at
 		_hero.slap(from.lerp(LOOK.hero_at, e), 1.0 if k > 0.0 else 0.0, 1.0, lerpf(0.4, 1.0, e))
 		return
 	if t < last - 0.2:

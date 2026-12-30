@@ -41,9 +41,15 @@ func _fit() -> void:
 		(data as WorldRouteData).set_picture(size, overlay.usable)
 
 
-## The Bloom's look belongs to the old street's surfaces.
-func set_bloom(_b: BloomState, _campaign_cfg: CampaignConfigData) -> Dictionary:
-	return {}
+## The Bloom as it grows on the World's street (`WorldBloom`); the same words in the answer as on the old street, `front` in layers of the run.
+func set_bloom(b: BloomState, campaign_cfg: CampaignConfigData) -> Dictionary:
+	bloom = BloomLook.off()
+	if b != null and b.enabled:
+		bloom["strength"] = 1.0
+		bloom["band"] = int(BloomRules.band_for_gap(BloomRules.gap_milli(b), campaign_cfg))
+		bloom["front"] = float(b.front_milli) / 1000.0
+	ground().show_bloom(bloom["front"], bloom["band"], bloom["strength"])
+	return bloom
 
 
 func _move(st: Dictionary, seconds: float) -> void:
@@ -61,6 +67,7 @@ func _find_inside(stand: Dictionary) -> void:
 		_window_stand = _street_stand
 		return
 	var aspect := size.x / maxf(size.y, 1.0)
+	hall.show_alley("%s %s" % [ground().data.corp_id, _pass_room], size, Vector2i((size * get_viewport().get_final_transform().get_scale()).round()))
 	_window_stand = hall.window_pose(aspect, float(hall.look["air"]))
 	_room_stand = hall.ring_pose(aspect) if stand.has("ring") else hall.whole_pose(aspect)
 

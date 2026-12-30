@@ -6,7 +6,7 @@ extends RefCounted
 ##   ours, gone   ids; gone: lost in the last raid
 ##   free    id -> {tier, heat, gives: Array of "place" | "level" | "upgrade" | "boss", raid: {} or {from, to, way: PackedVector2Array}};
 ##           heat is what a run there adds, raid the one it would bring; with "boss" also power: which of the boss's five it takes
-##   crew    [{sign, cls, site (NOWHERE: free), lost, pull_out (Heat)}]
+##   crew    [{sign, cls, site (NOWHERE: free), lost, level (one waits to be chosen), pull_out (Heat)}]
 ##   raid    {} or {to, way, told}: the one that is at hand now. Until it is over no place can be taken. told: another draws its way and ring
 ##   goods   [{do: "repair" | "recruit", price}]
 
@@ -31,6 +31,8 @@ var money := 0
 ## Our HQ's health in tenths.
 var health := 10
 var open := false
+## Things to be chosen at our HQ (an upgrade, a sticker).
+var choices := 0
 var raid: Dictionary = {}
 ## Who waits in their HQ, one of five by the campaign's number; the powers they still have, as bars of light on the tower, from the foot up.
 var boss := ""
@@ -100,3 +102,32 @@ func in_sight() -> Array[int]:
 		out.append(int(raid["to"]))
 	out.append(THEIRS)
 	return out
+
+
+## The same facts as the city's memory keeps them, to be compared with the next ones (`CityNews`). The tier is left out: ground of a new tier is told as
+## new places.
+func shown() -> CityShown:
+	var out := CityShown.new()
+	out.ours.assign(ours.map(_name))
+	out.free.assign(free.keys().map(_name))
+	for p in crew:
+		if p.get("lost", false):
+			continue
+		var who := StringName(p["sign"])
+		out.crew.append(who)
+		if int(p.get("site", NOWHERE)) != NOWHERE:
+			out.locked[who] = _name(p["site"])
+		if p.get("level", false):
+			out.levels.append(who)
+	for i in powers.size():
+		if not powers[i]:
+			out.powers_lost.append(i)
+	out.hq_open = open
+	out.choices = choices
+	out.heat = heat
+	out.raid_due = not raid.is_empty()
+	return out
+
+
+static func _name(id: int) -> StringName:
+	return StringName(str(id))

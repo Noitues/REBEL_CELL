@@ -28,6 +28,8 @@ var posts: Dictionary = {}
 var why := PackedVector2Array()
 ## A photo is in the air.
 var held := false
+## Places that can be taken but are not shown yet (the first night lights them one after another).
+var veiled: Array[int] = []
 ## HQ health as shown: a tenth that was bought is still in the air.
 var health := 10
 
@@ -137,6 +139,8 @@ func settle_gives() -> void:
 ## Name and tier of a place that can be taken.
 ## How far place `id`, which can be taken, has come up (`CityView.raise_lamps`).
 func _here(id: int) -> float:
+	if id in veiled:
+		return 0.0
 	return moves.at("come%d" % id, 1.0)
 
 
