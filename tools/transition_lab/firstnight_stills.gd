@@ -68,7 +68,10 @@ func _show(q: Dictionary) -> void:
 	if q.has("low"):  # between the title's pose (0) and rest (1)
 		var k: float = q["low"]
 		var end := stage.pixel(home)
-		stage.low(home, FirstnightShots.TITLE_WIDE * pow(pose.z / FirstnightShots.TITLE_WIDE, k), FirstnightShots.TITLE_ON.lerp(end, k), lerpf(9.0, look.pitch_deg, k), lerpf(50.0, 0.0, k))
+		stage.low(home, FirstnightShots.TITLE_WIDE * pow(pose.z / FirstnightShots.TITLE_WIDE, k), FirstnightShots.TITLE_ON.lerp(end, k), lerpf(6.0, look.pitch_deg, k), lerpf(50.0, 0.0, k), lerpf(FirstnightShots.TITLE_TURN, 0.0, k))
+		if q.has("pose"):  # [metres from our HQ, metres across, px, pitch, lens, degrees turned from the slant]
+			var a: Array = q["pose"]
+			stage.low(home + (a[0] as Vector2), a[1], a[2], a[3], a[4], a[5])
 	elif q.has("wide"):
 		stage.low(home, float(q["wide"]), q["to"], look.pitch_deg, 0.0)
 	var lit := []

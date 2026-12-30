@@ -105,22 +105,60 @@ def load(src, name):
     return Image.open(src / f"{name}.png").convert("RGB")
 
 
-def bits(a, b, share, seed=3):
-    """`b` stands in cells of 0 and 1 already, the rest is still `a`: `share` of the cells have turned."""
-    rng, cell = np.random.default_rng(seed), 20
-    out, small = a.copy(), b.resize((1280 // cell, 720 // cell), Image.BILINEAR)
-    d, f = ImageDraw.Draw(out), font("ShareTechMono-Regular", 20)
-    for y in range(720 // cell):
-        for x in range(1280 // cell):
-            r = rng.random() * 0.8 + abs(x - 32) / 32 * 0.35  # from the middle outwards
-            box = (x * cell, y * cell, (x + 1) * cell, (y + 1) * cell)
-            if r < share - 0.25:
-                out.paste(b.crop(box), box[:2])
-            elif r < share:
-                p = small.getpixel((x, y))
-                d.rectangle(box, fill=(4, 6, 12))
-                d.text((box[0] + 5, box[1] - 1), "01"[int(rng.integers(2))], font=f, fill=tuple(min(255, int(v * 1.6) + 40) for v in p))
-    return out
+def ring(im, mid, r):
+    """PLACEHOLDER for the four-wedge fight: 12 wedges, ours and theirs in turn, three needles; no look, only what is where."""
+    d = ImageDraw.Draw(im)
+    x, y = mid
+    for i in range(12):
+        ours = i % 2 == 0
+        edge, fill = ((255, 180, 50), (58, 40, 12)) if ours else ((90, 200, 215), (14, 44, 52))
+        d.pieslice((x - r, y - r, x + r, y + r), i * 30 - 104, i * 30 - 76, fill=fill, outline=edge, width=3)
+        a = math.radians(i * 30 - 90)
+        d.text((x + math.cos(a) * r * 0.74, y + math.sin(a) * r * 0.74), "8" if ours else "12", font=font(ANTON, r // 7), fill=(240, 240, 245), anchor="mm")
+    d.ellipse((x - r * 0.45, y - r * 0.45, x + r * 0.45, y + r * 0.45), fill=(8, 9, 16), outline=(70, 74, 90), width=2)
+    for k in range(3):
+        a = math.radians(k * 120 - 90)
+        p, q = (x + math.cos(a) * r * 1.03, y + math.sin(a) * r * 1.03), (math.cos(a), math.sin(a))
+        d.polygon([p, (p[0] + q[0] * 20 - q[1] * 12, p[1] + q[1] * 20 + q[0] * 12), (p[0] + q[0] * 20 + q[1] * 12, p[1] + q[1] * 20 - q[0] * 12)], fill=W)
+    d.text((x, y), "PLACEHOLDER", font=font(ANTON, max(12, r // 8)), fill=R, anchor="mm")
+
+
+def room(src, fight=True):
+    """A room in our house (stand-in): its far window looks out on the same city and the same helix."""
+    im = Image.new("RGB", (1280, 720), (17, 13, 22))
+    d = ImageDraw.Draw(im)
+    far = (250, 110, 1030, 470)
+    for quad, col in (([(0, 0), far[:2], (far[0], far[3]), (0, 720)], (38, 20, 36)), ([(1280, 0), (far[2], far[1]), far[2:], (1280, 720)], (27, 16, 30)),
+                      ([(0, 720), (far[0], far[3]), far[2:], (1280, 720)], (24, 16, 22)), ([(0, 0), far[:2], (far[2], far[1]), (1280, 0)], (12, 10, 17))):
+        d.polygon(quad, fill=col)
+    out = load(src, "a6_out").resize((far[2] - far[0], (far[2] - far[0]) * 9 // 16), Image.LANCZOS).crop((0, 0, far[2] - far[0], far[3] - far[1]))
+    im.paste(out, far[:2])
+    for x in range(far[0], far[2] + 1, 195):
+        d.line((x, far[1], x, far[3]), fill=(8, 8, 12), width=9)
+    d.rectangle(far, outline=(8, 8, 12), width=11)
+    d.line([(0, 60), (250, 134)], fill=(255, 90, 170), width=6)  # our tube of light
+    if fight:
+        im = im.point(lambda v: v * 62 // 100)
+        ring(im, (640, 285), 215)
+        d = ImageDraw.Draw(im)
+        for i in range(5):
+            d.rounded_rectangle((300 + i * 138, 560, 428 + i * 138, 715), 8, fill=(22, 24, 34), outline=(255, 180, 50), width=3)
+    return im
+
+
+def through(src):
+    """The room seen in a real window of our house."""
+    wall, inside = load(src, "a6_wall"), room(src, False)
+    quad = [(541, 195), (805, 322), (788, 707), (547, 504)]
+    rows = []
+    for (x, y), (u, v) in zip(quad, [(0, 0), (1280, 0), (1280, 720), (0, 720)]):
+        rows += [[x, y, 1, 0, 0, 0, -u * x, -u * y], [0, 0, 0, x, y, 1, -v * x, -v * y]]
+    k = np.linalg.solve(np.array(rows, float), np.array([0, 0, 1280, 0, 1280, 720, 0, 720], float))
+    mask = Image.new("L", wall.size, 0)
+    ImageDraw.Draw(mask).polygon(quad, fill=255)
+    wall.paste(inside.transform(wall.size, Image.PERSPECTIVE, tuple(k), Image.BICUBIC), (0, 0), mask)
+    ImageDraw.Draw(wall).polygon(quad, outline=(255, 120, 190), width=6)
+    return wall
 
 
 def tag(im, sticker, at=TAG, width=132):
@@ -134,18 +172,8 @@ def practice(src):
     title = ImageChops.lighter(city, menu.point(lambda v: max(0, v - 26) * 255 // 229))
     sticker = menu.crop((114, 296, 304, 378))
     title.save(src / "p_title.png")
-    still = city.point(lambda v: v * 45 // 100)
-    tag(still.copy(), sticker, (300, 170), 170).save(src / "p_fly.png")
-    begin, street = (Image.open(OUT / f"{n}.jpg").convert("RGB").crop(box).resize((1280, 720), Image.LANCZOS)
-                     for n, box in (("A5_continue_run", (537, 405, 1062, 700)), ("D4_taken_out", (537, 401, 1061, 693))))  # from approved boards
-    for im in (begin, street):
-        ImageDraw.Draw(im).rectangle((0, 0, 1280, 60), fill=(8, 9, 18))
-    tag(bits(still, begin, 0.8), sticker).save(src / "p_bits.png")
-    tag(begin.copy(), sticker).save(src / "p_street.png")
-    tag(street.copy(), sticker).save(src / "p_end.png")
-    tag(load(src, "fight_today"), sticker).save(src / "p_fight.png")
-    home = bits(street, title, 0.75, 5)
-    tag(home, sticker, (120, 180), 160).save(src / "p_home.png")
+    for name, still in (("p_near", load(src, "a6_near")), ("p_house", load(src, "a6_house")), ("p_window", through(src)), ("p_room", room(src)), ("p_teach", room(src)), ("p_won", room(src, False))):
+        tag(still, sticker).save(src / f"{name}.png")
 
 
 def terminal(src, chosen=False):
@@ -181,30 +209,30 @@ def event(src):
 
 
 SHEETS = {
-    "A3_first_night": ("A3 THE FIRST NIGHT, 8 s once", 3, [
+    "A3_first_night": ("A3 THE FIRST NIGHT, 8 s once, one take", 3, [
         ("page_today", None, "TODAY", "0.22 s", "A page slides in. No target, no reason, nothing says what is ours.", []),
-        ("a3_dim", None, "1  START: THE GLASS FALLS AWAY", "0.0-0.5 s", "Behind the start page stood the city all along. It is dark.", [("eye", 700, 420, 200)]),
+        ("a3_dim", None, "1  START: THE GLASS FALLS AWAY", "0.0-0.5 s", "The city we have seen since the title, its lights still out as A2 left it.", [("eye", 700, 420, 200)]),
         ("a3_us", None, "2  ONE LIGHT: US", "0.5-1.3 s", "One house flickers on, pink, near us: the only warm thing in the city.", [("eye", 930, 560, 170)]),
         ("a3_three", None, "3  OUR THREE SWITCH ON", "1.3-1.9 s", "Harbor, market, mast: district after district from the house outwards.", [("arrow", 900, 480, 560, 400, Y), ("arrow", 980, 470, 1080, 330, Y), ("arrow", 1010, 600, 1180, 660, Y)]),
-        ("theirs_front", None, "4a  FIVE BARS, THEN THEIR LAMPS", "2.1-2.6 s", "The tower lights bar by bar; red lamps run out from it and stop at our border.", [("eye", 100, 190, 120), ("arrow", 230, 260, 560, 300, R), ("arrow", 190, 330, 330, 560, R)]),
+        ("theirs_front", None, "4a  FIVE RUNGS, THEN THEIR LAMPS", "2.1-2.6 s", "Solace's helix lights rung by rung; red lamps run out from it to our border.", [("eye", 100, 190, 120), ("arrow", 230, 260, 560, 300, R), ("arrow", 190, 330, 330, 560, R)]),
         ("a3_theirs", None, "4b  ALL THE REST: THEIRS", "2.6-3.2 s", "Two words, two colours of light. Nothing in the picture is anybody else's.", [("eye", 440, 205, 130)]),
-        ("a3_down", None, "5  UP, OVER OUR CITY", "3.2-4.5 s", "Words wiped, one camera move. Tower and house never leave the picture.", [("eye", 800, 560, 100), ("arrow", 330, 120, 290, 200, C)]),
+        ("a3_down", None, "5  UP, OVER OUR CITY", "3.2-4.5 s", "The same take goes on, out of the title's height. House and helix stay in sight.", [("eye", 800, 560, 100), ("arrow", 330, 120, 290, 200, C)]),
         ("a3_choose", None, "6  THE FIRST THING WE DO", "4.5-4.9 s, then the player's time", "Chevrons on our house, and the choice opens. (stand-in for the page of group panels)", [("eye", 657, 540, 60), ("arrow", 655, 480, 645, 400, Y)]),
         ("a3_stuck", None, "7  IT GOES ON THE HOUSE", "0.00-0.35 s after the pick", "The sticker flies home and slaps on: a ring runs out to our border.", [("eye", 657, 530, 60), ("arrow", 640, 300, 660, 470, Y)]),
         ("a3_lamps", None, "8  START HERE", "0.50-1.20 s", "Where the ring crosses the border, lamps fall. One line to each: no advice.", [("eye", 657, 530, 70)]),
-        ("a3_end", None, "9  END THERE", "1.35-1.95 s", "Red pencil round the same tower that has stood there all the time.", [("eye", 330, 150, 130)]),
+        ("a3_end", None, "9  END THERE", "1.35-1.95 s", "Red pencil round the same helix that has stood there all the time.", [("eye", 330, 150, 130)]),
         ("a3_done", None, "10  THE HAND", "1.95-2.55 s", "Three people are dealt, Heat comes in at 0. B1 begins. The words stay until the first pick.", [("eye", 200, 640, 180)]),
     ]),
-    "A6_tutorial": ("A6 PRACTICE AND BACK: 1.3 s in, 1.2 s home", 3, [
+    "A6_tutorial": ("A6 PRACTICE AT HOME: 1.9 s in, 1.5 s back, one take", 3, [
         ("fight_today", None, "TODAY", "0.25 s", "One grey frame, then a fight with a page of text over it. Its place comes later.", []),
-        ("p_title", None, "1  THE TITLE", "before", "SIMULATE is a sticker on a row. (montage: today's menu on the coming city)", [("eye", 205, 337, 110)]),
-        ("p_fly", None, "2  THE STICKER COMES OFF", "0.00-0.35 s", "All else goes, the city sinks to a still. The camera does not move. LOAD HERE.", [("eye", 385, 205, 110), ("arrow", 290, 175, 160, 55, Y)]),
-        ("p_bits", None, "3  A STREET MADE OF BITS", "0.35-1.10 s", "Not down into the city: 0 and 1 stand up in front of it. (montage)", [("eye", 640, 380, 200), ("arrow", 760, 380, 1050, 380, C), ("arrow", 520, 380, 230, 380, C)]),
-        ("p_street", None, "4  A STREET LIKE ANY OTHER", "1.10-1.30 s", "The tag stays top left for the whole run, where Heat is in a real one.", [("eye", 84, 34, 85)]),
-        ("p_fight", None, "5  DOORS, ROOMS, FIGHT", "C1, D1, C6 unchanged", "Same doors, same times. Only the tag is new. (12 pages of text: open question)", [("eye", 84, 34, 85), ("box", 926, 0, 1078, 52)]),
-        ("p_end", None, "6  THE END OF THE RUN", "D3 / D4, 1.0 s", "Their end picture, no Heat, no lock. The photo always stays: nobody dies here.", [("eye", 700, 330, 170)]),
-        ("p_home", None, "7  IT FALLS APART", "0.00-0.85 s", "The tag peels off first, the street drops as bits, the title stood behind it. (montage)", [("eye", 200, 215, 110), ("arrow", 100, 60, 190, 180, Y)]),
-        ("p_title", (60, 200, 700, 560), "8  THE NEXT STICKER", "0.85-1.20 s", "SIMULATE is back on its row; the focus goes to OVERTHROW: now for real.", [("eye", 220, 410, 95), ("arrow", 330, 340, 330, 405, C)]),
+        ("p_title", None, "1  THE TITLE", "before", "The real city seen low; our house is the pink light. (montage: today's menu)", [("eye", 205, 337, 110)]),
+        ("p_near", None, "2  WE FLY HOME", "0.15-0.90 s", "Not into their ground: to our own house. SIMULATE comes along as a tag.", [("eye", 740, 420, 120), ("arrow", 1120, 640, 860, 480, C), ("arrow", 300, 640, 600, 480, C)]),
+        ("p_house", None, "3  ONE WINDOW IS LIT PINK", "0.90-1.35 s", "The same house all the way; it grows till it fills the picture.", [("eye", 740, 330, 90)]),
+        ("p_window", None, "4  IN BY THE WINDOW", "1.35-1.70 s", "The room stands behind the glass before we are there. (room: stand-in)", [("eye", 670, 430, 150)]),
+        ("p_room", None, "5  A ROOM OF OURS", "1.70-1.90 s", "Out of its far window: the same city, the same helix. (ring: PLACEHOLDER)", [("eye", 640, 285, 240), ("box", 926, 0, 1078, 52)]),
+        ("p_teach", (300, 40, 980, 422), "6  ONE FACT AT A TIME", "the player's time", "Pencil at the wedge it is about, never a page over the ring. (words: proposal)", [("arrow", 420, 95, 490, 178, Y), ("say", 312, 62, "HITS BOTH NEIGHBOURS")]),
+        ("p_won", None, "7  WON: OUT THE SAME WAY", "0.00-1.10 s", "The ring is put away, the camera goes back by the window and up. Nothing is kept.", [("arrow", 640, 380, 640, 640, C)]),
+        ("p_title", (60, 200, 700, 560), "8  THE NEXT STICKER", "1.10-1.50 s", "SIMULATE is back on its row; the focus goes to OVERTHROW: now for real.", [("eye", 220, 410, 95), ("arrow", 330, 340, 330, 405, C)]),
     ]),
     "B4_hub_event": ("B4 SOMEBODY AT OUR DOOR: 0.8 s in, 0.7 s out", 3, [
         ("event_today", None, "TODAY", "0.25 s and a dive back", "A page on black, a blind camera, SOLACE in its head, and a pencil that gives advice.", [("no", 1135, 240, 60)]),

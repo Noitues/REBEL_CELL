@@ -7,7 +7,7 @@ Something has come to our house, and we look at it from our own city without lea
 ## 2. From and to
 - **From:** city view at REST, all news told (E2, or F6 after a raid). An event is due.
 - **To:** REST, one thing changed, hand and lamps free.
-- **Carries across:** our house. It never leaves the picture, and a wire ties the page to it.
+- **Carries across:** the whole city; no cut. Our house never leaves the picture, a wire ties the page to it.
 
 ## 3. Today
 Filmed (`firstnight_today.tscn -- --edge=B4`, 6 fps), event "Unmarked crate at the loading door":
@@ -54,7 +54,7 @@ Several times a campaign: after a won raid, and every so many runs. Always this 
 ## 7. Open rule questions
 1. The browser rules have no hub events; today's two stay, at our HQ (orchestrator).
 2. May it wait? *Default: yes, until somebody is sent. If it must come first: shot 2 starts by itself after the news.*
-3. "Trace the sender" leads into a fight. *Default: today's change of scene, until "rooms" has a door for it: C1 at our own door would fit.*
+3. "Trace the sender" leads into a fight. No cut: from the lean the camera goes on into our house by its window, as in A6, and the fight stands in that room. *Default: that; today's change of scene until "world" is there.*
 4. HP and "a stationed operative" are words of today's rules. *Default: shown as the rules return them.*
 
 ## 8. Checks for a stranger

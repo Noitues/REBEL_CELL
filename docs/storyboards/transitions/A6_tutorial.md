@@ -1,71 +1,73 @@
-# A6: TITLE TO THE TUTORIAL AND BACK, 1.3 s in, 1.2 s home
-Sheet: `A6_tutorial.jpg`.
+# A6: TITLE TO PRACTICE AND BACK, one take, 1.9 s in, 1.5 s home
+Sheet: `A6_tutorial.jpg`. **The ring on it is a PLACEHOLDER** (12 wedges in plain colours); its look comes from group "fight".
 
 ## 1. Idea
-Practice is not going in. So the camera does not go down to our light: a street of 0 and 1 stands up in front of the city, and falls down again after the run. The player knows that nothing here counts, and at the end that the next one does.
+Practice is at home. A real run goes into THEIR ground; this flight goes to our own pink light, in by our own window. The player knows that nothing here counts, and at the end that the next one does.
 
 ## 2. From and to
-- **From:** title, SIMULATE focused.
-- **To (in):** the street at the start of a run, first rooms lit, can be pressed. **To (home):** title, focus on OVERTHROW.
-- **Carries across:** the SIMULATE sticker. It is the tag of the whole run, top left, where a real run has its Heat.
+- **From:** title, SIMULATE focused: the real city seen low.
+- **To (in):** a room in our house, the ring in it, first card can be taken. **To (home):** title, focus on OVERTHROW.
+- **Carries across:** the city and our house, never out of sight; the SIMULATE sticker as a tag, top left, where a real run has its Heat.
 
 ## 3. Today
 Filmed (`firstnight_today.tscn -- --edge=A6`, 6 fps):
-- In: title on an empty brown ground, one plain grey frame, then a **single fight**; its place appears later. A box of text (1/12) covers the middle.
-- Back: grey frame, brown frame, title; the focus is on SIMULATE again.
-- The row promises "a practice run in a simulated net". There is no run.
+- In: title on an empty brown ground, one plain grey frame, a fight; its place appears later. A box of text (1/12) covers the middle.
+- Back: grey frame, brown frame, title; focus on SIMULATE again.
 
 ## 4. Shots
-**In**
-
 | # | Time | What happens | Camera | Eye, and what leads it | Light and value | Effects | Marks | Quiet |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 0.00-0.10 | Sticker pressed flat, comes off its row | title pose, still | the sticker | unchanged | none | as A2 | rest |
-| 2 | 0.10-0.35 | It flies top left and shrinks; menu out | still | follows it | city sinks to 45 % (`STILL`) | none | tag lands 0.33 | city |
-| 3 | load | Held still. After 1.2 s `> opening the file`, as A2 | still | the tag | still picture | none | none | all |
-| 4 | 0.35-1.10 | The street stands up in cells of 0 and 1, from the middle outwards; each turns into picture | still | the middle | street comes up over the still | bits: something loads | none | tag |
-| 5 | 1.10-1.30 | First rooms light up | street, start pose | the rooms | lamps on | none | route, as in a run | tag |
+| 1 | 0.00-0.15 | Sticker comes off its row, flies top left; menu slides out | starts slowly | the sticker, then the pink light | city as it was | none | tag lands 0.35 | city |
+| 2 | 0.15-0.90 | We fly over the roofs to our house | `fall`, one curve | pink light, held near the middle | streets brighter as they come near | none | none | tag |
+| 3 | 0.90-1.35 | One window of the house is lit pink | slower, turns to face it | the window | pink on the wall | none | none | tag |
+| 4 | 1.35-1.70 | In through the window; the room stood behind the glass all the while | `land` | through the frame | cold outside, warm inside | the frame passes the edges | none | all |
+| 5 | 1.70-1.90 | The ring unfolds, cards are dealt. In the far window: same city, same helix | still | the ring | room darker, ring brightest | none | first pencil | window |
+| 6 | the player's time | The fight, one fact at a time (below) | still | where the pencil points | as in every fight | none | one line at a time | room |
+| 7 | 0.00-1.10 | Won or lost: the ring is put away; back out by the window and up | the way in, backwards | window, then the house growing small | as 4 to 2 | none | none | tag |
+| 8 | 1.10-1.50 | The tag lands on its row, menu in, focus slides to OVERTHROW | settles | sticker, one row down | OVERTHROW brightest | none | focus | city |
 
-**The run** uses C1, C6, D1 to D4 as they are. Differences: no Heat line, no padlock, and the photo is never lost, for nobody dies in a simulation. The end picture's verb reads BACK (proposal) in place of TO THE CITY.
+**If the room is not ready** in 3, the camera is slower on the way to the window; it never waits before a wall.
 
-**Home**
+## What a first fight has to teach
+From the rules of the four-wedge fight; one fact a time, at the thing itself, eight words at most, gone as soon as it is done. Words: proposals.
 
-| # | Time | What happens | Camera | Eye, and what leads it | Light and value | Effects | Marks | Quiet |
-|---|---|---|---|---|---|---|---|---|
-| 6 | 0.00-0.15 | Verb, word and photo go; the tag peels | still | the tag | street as it was | none | none | street |
-| 7 | 0.15-0.85 | The street falls down as 0 and 1. The title city stood behind it | still, title pose | the tag on its way to its row | dark street to dark city | bits: something ends | none | city |
-| 8 | 0.85-1.20 | SIMULATE lands on its row, menu in, focus slides to OVERTHROW | still | sticker, one row down | OVERTHROW brightest | none | focus | city |
+| Turn | Fact | Words |
+|---|---|---|
+| 1 | the ring is the fight: all 12 ours = won | TAKE ALL TWELVE |
+| 1 | ATTACK reaches the next enemy on both sides | HITS BOTH NEIGHBOURS |
+| 1 | a card is laid on a wedge; the result is shown before | PUT IT ON ONE OF OURS |
+| 1 | SEND IT: all wedges act, then the ring turns | SEND IT |
+| 2 | a wedge at 0 changes sides | NOW IT IS OURS |
+| 2 | a needle: acts twice | TWICE |
+| 3 | theirs under a needle: THREAT | THIS ONE HITS TWICE |
+| 3 | DEFEND and HEAL help neighbours of ours | BLOCK FOR BOTH |
+| 3 | a wedge lost costs 2 health | THAT COST US |
+| 4 | their one rule, in its own sentence | (the enemy's own) |
 
-If the title is not ready, 7 stops when the last bits have gone: the dark still with the tag in it.
+**Not in the first fight:** STATUS and its names, crew help (JAM, charge), enrage, implants, talents, a card that waits.
+It needs a fixed fight in which these things happen in this order: a fixture, not a new rule.
 
 ## 5. Repeats and skips
-Once or twice per player, so nothing here is long. A press in 4 or 5 is taken as a press on the street; in 7 or 8 the title is there at once. **Left early** (PAUSE, to title): the same way home from wherever it was. Reduce motion: cross-fade 0.2 s; tag and focus as described.
-**Panels:** PAUSE and CREW as in every run, at their place; no HQ tab, nothing is ours here. Pressed in 2 to 4: remembered, opens on the first frame of 5. In 7 and 8: ignored, the title has none.
+Once or twice per player. A press ends the move: room or title at once. Skip tutorial: 7 from wherever it is. Reduce motion: the end pose at once.
+**Panels:** PAUSE and CREW at their place; no HQ tab. Pressed in 1 to 4: the camera stands still, goes on after it. In 7 and 8 PAUSE does nothing.
 
 ## 6. Build list
-**EFFECTS**
-- MUST 1. One front of 0 and 1 between two still pictures, both directions (`COLLAPSE`'s bits, other order).
-
-**UI AND MARKS**
-- MUST 2. SIMULATE as a carry that stays as a tag over all scenes of the run.
-- MUST 3. Focus on OVERTHROW after the way home.
-
-**DATA**
-- MUST 4. A run with a flag "practice": fixed seed, no save, no Heat, no loss, end leads to the title.
-
-**CAMERA:** none. Exists: `STILL` cover, A2's sticker flight, all edges inside the run.
+- **CAMERA** MUST 1: path title, house, window, room, and back, in the world of group "world".
+- **WORLD** MUST 2: a room in our house behind a real window, with the city outside.
+- **UI** MUST 3: SIMULATE as a tag; focus on OVERTHROW after it.
+- **DATA** MUST 4: practice flag (no save, no Heat, no loss). MUST 5: the fixed first fight.
 
 ## 7. Open rule questions
-1. A short run, nothing kept (orchestrator). Today's rules know only one fight, so **a run needs a rules change**. *Until then the two edges stand round today's fight; what it teaches is not touched.*
-2. The box with 12 pages of text over the fight. *Not changed; whoever owns it should know that it hides the place of every blow.*
-3. Does losing in practice end it? *Default: yes, same way home, no word of blame.*
-4. A campaign is already running: is the focus on BREACH then? *Default: yes.*
+1. **Practice in our own house instead of a street of theirs?** *Default: yes. If it is to be a run of several rooms: floors of our house.*
+2. One fight, or a short run? A run needs a rules change. *Default: one fight.*
+3. Losing: *default: same way home, no word of blame.*
+4. A campaign is running: focus on BREACH then. *Default: yes.*
 
 ## 8. Checks for a stranger
-1. At any moment inside: "does this count?" No, and they point at the tag.
-2. "Did you go down into the city?" No.
-3. Back on the title: "what next?" OVERTHROW.
-4. No frame is plain grey or empty.
+1. "Where are you?" In our house. "Does it count?" No; they point at the tag.
+2. "Where was the cut?" There is none.
+3. After the fight: "how do you win?" All twelve.
+4. Back on the title: "what next?" OVERTHROW.
 
 ## 9. Test entry
-`--edge=A6_in`, `--edge=A6_home` (stage 2). Now: `firstnight_today.tscn -- --edge=A6`; the sheet's pictures are montages (`make_firstnight_sheets.py`).
+`--edge=A6_in`, `--edge=A6_home` (stage 2). Now: `firstnight_stills.tscn -- --shots=title_ours,a6_near,a6_house,a6_wall,a6_out`.

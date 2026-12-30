@@ -6,6 +6,8 @@ extends RefCounted
 ## The title's pose, a stand-in (docs/storyboards/SHARED.md): metres across at our HQ, and the px our HQ is on.
 const TITLE_WIDE := 2600.0
 const TITLE_ON := Vector2(960, 600)
+## Degrees it is turned from the city view, so that both our house and their helix are in it.
+const TITLE_TURN := 5.0
 const CREW: Array[Dictionary] = [{"sign": "DRIFT", "cls": "GUNNER", "site": 0}, {"sign": "HEX", "cls": "HACKER", "site": 0}, {"sign": "ROOK", "cls": "SAPPER", "site": 0}]
 const LATER: Array[Dictionary] = [{"sign": "DRIFT", "cls": "GUNNER", "site": 4}, {"sign": "HEX", "cls": "HACKER", "site": 5}, {"sign": "ROOK", "cls": "SAPPER", "site": 0}, {"sign": "FLINT", "cls": "FIXER", "site": 0}]
 const OURS: Array[int] = [1, 2, 4, 8]
@@ -33,6 +35,10 @@ static var ALL := {
 	"a3_done": _with(LAMPS, {"target": true, "pencil": [LAMPS["pencil"][0], END], "crew": CREW, "hud": true}),
 	"title": LOW,
 	"title_ours": _with(LOW, {"on": [1, 2, 4, 8], "light": 1.0, "reach": 150.0}),
+	"a6_near": _with(LOW, {"on": [1, 2, 4, 8], "light": 1.2, "reach": 230.0, "pose": [Vector2.ZERO, 1100.0, Vector2(760, 440), 13.0, 50.0, 3.0]}),
+	"a6_house": _with(LOW, {"on": [1, 2, 4, 8], "light": 0.7, "reach": 200.0, "pose": [Vector2.ZERO, 380.0, Vector2(660, 400), 20.0, 50.0, 0.0]}),
+	"a6_wall": _with(LOW, {"on": [1, 2, 4, 8], "pose": [Vector2.ZERO, 110.0, Vector2(640, 380), 22.0, 50.0, 0.0]}),
+	"a6_out": _with(LOW, {"on": [1, 2, 4, 8], "pose": [Vector2(-1434, -438), 1400.0, Vector2(640, 440), 8.0, 50.0, 28.0]}),
 	"b4_rest": CITY,
 	"b4_waits": _with(CITY, {"came": true}),
 	"b4_lean": _with(CITY, {"wide": 3000.0, "to": Vector2(215, 400)}),

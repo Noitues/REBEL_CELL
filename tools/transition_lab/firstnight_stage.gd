@@ -1,12 +1,16 @@
 class_name FirstnightStage
 extends CityViewStage
 ## Lab: the city view's stage with what the first night needs besides: a camera that can also stand low with a horizon (the title's
-## pose), and Solace's tower as a building (a stand-in for the one group "end" builds, `end_stills.patch`).
+## pose), and Solace's HQ, the helix of the Genome Core, as a building (a stand-in for the one group "end" builds, `end_stills.patch`).
 
 const TOWER := "res://tools/transition_lab/firstnight_tower.gdshader"
 ## Metres: how high the tower stands and how wide half its foot is.
-const HIGH := 900.0
-const FOOT := 150.0
+const HIGH := 820.0
+const FOOT := 120.0
+const THICK := 24.0
+const TURNS := 0.95
+const STEPS := 48
+const RUNGS: Array[float] = [0.12, 0.3, 0.46, 0.68, 0.86]
 
 var tower := ShaderMaterial.new()
 
@@ -27,7 +31,8 @@ func smoke(on: bool) -> void:
 
 
 ## City point `p` (metres) on px `on`, the picture `wide` metres across there; `lens` 0 = as the city view.
-func low(p: Vector2, wide: float, on: Vector2, pitch: float, lens: float) -> void:
+func low(p: Vector2, wide: float, on: Vector2, pitch: float, lens: float, turned: float = 0.0) -> void:
+	camera.yaw_deg = look.yaw_deg + turned
 	camera.pitch_deg = pitch
 	camera.fov_deg = lens
 	camera.ortho = wide * look.metre
@@ -42,31 +47,35 @@ func low(p: Vector2, wide: float, on: Vector2, pitch: float, lens: float) -> voi
 	_eye.far = 5200.0
 
 
-## Five steps, each narrower; UV = 0 to 1 along a side, share of its height.
+## Two strands and five rungs between them, one for every power their boss has. UV = share of its height, part (0 strand, 1 to 5 rung, 6 crown).
 func _tower() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var low := 0.0
-	var half := FOOT
-	for share: float in [0.16, 0.24, 0.24, 0.2, 0.16]:
-		var up := low + HIGH * share
-		var top := half * 0.9
-		for k in 4:
-			var a := Vector2(half, half).rotated(PI * 0.5 * k)
-			var b := Vector2(half, half).rotated(PI * 0.5 * (k + 1))
-			var c := b * top / half
-			var d := a * top / half
-			var n := ((a + b) * 0.5).normalized()
-			for v: Array in [[a, low, 0.0], [b, low, 1.0], [c, up, 1.0], [a, low, 0.0], [c, up, 1.0], [d, up, 0.0]]:
-				_put(st, v[0], v[1], Vector3(n.x, 0, n.y), v[2])
-			for v: Vector2 in [d, c, Vector2.ZERO]:
-				_put(st, v, up, Vector3.UP, 0.5)
-		low = up
-		half = top * 0.8
+	for side in 2:
+		for i in STEPS:
+			_tube(st, _strand(float(i) / STEPS, side), _strand(float(i + 1) / STEPS, side), THICK, 0.0)
+	for i in 5:
+		var t := RUNGS[i]
+		_tube(st, _strand(t, 0), _strand(t, 1), THICK * 0.62, i + 1.0)
+	_tube(st, _strand(1.0, 0), _strand(1.0, 1), THICK * 1.5, 6.0)
 	return st.commit()
 
 
-func _put(st: SurfaceTool, p: Vector2, up: float, normal: Vector3, along: float) -> void:
-	st.set_normal(normal)
-	st.set_uv(Vector2(along, up / HIGH))
-	st.add_vertex(Vector3(p.x, up, p.y) * look.metre)
+func _strand(share: float, side: int) -> Vector3:
+	var turn := share * TURNS * TAU + PI * side + 0.6
+	return Vector3(cos(turn) * FOOT, share * HIGH, sin(turn) * FOOT)
+
+
+## A six-sided pipe from `a` to `b` (metres).
+func _tube(st: SurfaceTool, a: Vector3, b: Vector3, r: float, part: float) -> void:
+	var along := a.direction_to(b)
+	var u := along.cross(Vector3.UP if absf(along.y) < 0.9 else Vector3.RIGHT).normalized()
+	var v := along.cross(u)
+	for k in 6:
+		var n0 := (u * cos(TAU * k / 6.0) + v * sin(TAU * k / 6.0))
+		var n1 := (u * cos(TAU * (k + 1) / 6.0) + v * sin(TAU * (k + 1) / 6.0))
+		for q: Array in [[a, n0], [b, n0], [b, n1], [a, n0], [b, n1], [a, n1]]:
+			var p: Vector3 = (q[0] as Vector3) + (q[1] as Vector3) * r
+			st.set_normal(q[1])
+			st.set_uv(Vector2((q[0] as Vector3).y / HIGH, part))
+			st.add_vertex(p * look.metre)
