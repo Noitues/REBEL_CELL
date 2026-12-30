@@ -8685,7 +8685,6 @@ _(Claude Code: add questions here instead of guessing on design.)_
   queue pumped). `NeonCity` frees its submitted chunk canvas items on PREDELETE (the leaked
   RIDs). No change to how the city looks. Test: `tests/unit/test_fix_bake.gd` (fast tier).
 
-
 ## Parity fix — jack, daemon tray, panel_in scan band (designer group ruling)
 
 Rulings 2026-10-05: netrun pages match the concepts; motion: add the scan band to `panel_in`, keep everything else as main.
@@ -8987,7 +8986,6 @@ after; `D24_route.jpg` the route dossier before | after; `D24_crop.jpg` a paper 
 - **Partial cover:** the active segment's clockwise end cap draws cream (`Palette.RING_CREAM`, 3 px) while its wedge
   covers under 100 % of the slice (`seg_partial` mask, `WheelView.partial_segments`).
 - Sheet: `docs/art_review/PLAN1/W2R2_POLISH.jpg` (tool: `tools/design_lab/w2r2_polish_capture.tscn`).
-
 
 ## 2026-10-13 - plan1 W3B-FLOW (B3 / B5 / B9)
 - **B3 (Implementation decisions):** cause found by reading, not reproduced in real play (headless playback is always
@@ -10574,6 +10572,8 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   choice at our HQ, recruit, Heat, then new lamps / tier / their HQ or a raid, never both. Only what changed is told; the state is true before it is told.
 - New schema `scripts/data/city_news_look_data.gd` (`CityNewsLookData`, rule 8; smoke check `_city_news_look`) with every time and look number; `content/config/city_news_look.tres`. No rule depends on it.
 - Not in the game yet: only `tools/transition_lab/answer_lab.tscn` plays it.
+- After its review: the way back from a won run ends close on the place; the ground is told there and the camera draws back to REST in `draw_back` seconds under the news that follow, so no news waits for it. `CityNewsLookData` got the
+  numbers of the way back (E1), of the front's edge and of the raid's dark beat; no rule and no order changed. Lab only: it plays on the real `CityView` (`AnswerView`).
 
 ## 2026-12-30 - The two shared pieces of the storyboards' edges (orchestrator)
 - `scripts/ui/transition/`: a camera path as pure maths (`CityPose`, `CameraPath`) with its player (`CameraRun`), and an edge layer in `Fx` (`EdgePlan`, `EdgeCarry`, `EdgeLayer`; asked by `Fx.cross` or
@@ -10582,6 +10582,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - **A panel's key or sticker is no press on a motion** (ruling 3: PAUSE, HQ and CREW hold what plays, they never skip it). One place: `MotionSkip.opens_panel`. So Esc no longer ends what plays: a raid step, a SEND IT replay, a
   drop or typing goes on under the pause menu until the group "panels" makes an open panel hold it. Two tests said the opposite and now say this (`test_anim_r3_combat`, `test_anim_r4_combat`). Between two modes the edge ends at once
   and the panel opens on the new screen.
+
 ## 2026-12-30 - The city view: one picture for the choice of a netrun
 - New resource `CityViewLookData` (`content/config/city_view_look.tres`): look, places and times of `scripts/ui/city_view/`; checked in `tools/schema_smoke_checks.gd`. No existing schema changed.
 - The view is given a `CityViewModel` and works out no rule. It is not joined to the campaign yet: it runs on `tools/city_view_lab/city_lab_campaign.gd`, which carries the browser build's numbers (Heat 7 / 8 / 10 by tier, 12 for

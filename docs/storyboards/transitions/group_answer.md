@@ -2,16 +2,16 @@
 | Board | Length | In one line |
 |---|---|---|
 | `E1_back_to_city` | 1.6 s | the street shrinks to one light, and the light is a place in the city |
-| `E2_what_changed` | 0.3 to 3.6 s | the city pays out: WON, GOT, PAID, NEXT |
+| `E2_what_changed` | 0.3 to 3.2 s | the city pays out: WON, GOT, PAID, NEXT |
 | `G1_level` | 0.1 s, then on the player's wish | a level waits on the photo; choosing is face to face |
 | `G2_root_sticker` | 1.2 s and the player's choice, five times | our house on the map is the wheel; we press something of ours onto it |
 | `G3_new_tier` | 2.8 s and 5.6 s, once each | the dark turns into city; the tower has a door |
 
-Stills: `tools/transition_lab/answer_stills.tscn`; sheets: `make_answer_sheets.py <dir>`; today: `answer_today.tscn`. The city view's lab is used, not changed.
+Stills: `answer_lab.tscn -- --stills=`; sheets: `make_answer_sheets.py <dir>`; today: `answer_today.tscn`. The city view is used, not changed.
 
 ## 1. Shared
 - **One order, always:** gains, then price, then what is next. After ten runs the player reads it without looking.
-- **One thing moves at a time**, 0.15 s of quiet between two news.
+- **One thing moves at a time**, 0.08 s of quiet between two news.
 - **One sign for "you may choose here":** two lime chevrons, on a photo (talent) or on our HQ (upgrade).
 - **The news are true before they are told.** Every press works from the first frame.
 - **A raid shuts the door on "next":** lamps, tiers and their HQ wait for F6.
@@ -62,8 +62,8 @@ Stills: `tools/transition_lab/answer_stills.tscn`; sheets: `make_answer_sheets.p
 | Retaken site | plays as a usual win; no new step of tier or boss |
 
 ## 6. State
-**In the lab, in motion:** E2, all five cases (`answer_lab.tscn`). The order and times come from `CityNews`, `CityNewsRun` and `CityNewsLookData` (tested); the picture takes the city view's shaders as they are and adds the front.
+**In the lab, in motion:** E1 and E2 as one piece, five runs (`answer_lab.tscn`), on the real `CityView`. The order and times come from `CityNews`, `CityNewsRun` and `CityNewsLookData` (tested); the picture takes the city view's shaders as they are and adds the front (`AnswerLight`).
 **Not in the game:** it needs the browser rules' campaign and the new city view as a screen.
-**Board only, for review:** G2.
-**Waits:** E1 for the shared camera path and edge layer; G1 for "panels"; G3 for the tower as a building.
+**Board approved, next:** G2, then G1.
+**Waits:** G3 for the tower as a building.
 **Stand-ins:** talents, sites 11 and up, which site opens after which. "Quick after ten runs" was judged from frames, not by a player.

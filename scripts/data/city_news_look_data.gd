@@ -27,25 +27,49 @@ const CONFIG_PATH := "res://content/config/city_news_look.tres"
 @export var tier: float = 2.8
 @export var hq_open: float = 5.6
 @export var raid: float = 0.6
+## The news begin close, at the place won: the camera goes back to REST in this time once the ground is told, under what follows.
+@export var draw_back: float = 0.78
+
+@export_group("Way back (E1)")
+## The photo leaves the wall; the street falls away; nothing but the light and the photo; the city rises round them; a breath.
+@export var peel: float = 0.15
+@export var fall: float = 0.45
+@export var night: float = 0.15
+@export var rise: float = 0.7
+@export var breath: float = 0.15
+## Metres across the picture when the city opens, and how far (metres) the one lit block reaches then and at the end:
+## it grows a little, or the picture leaves nothing of it.
+@export var first_wide: float = 1300.0
+@export var light_reach: Vector2 = Vector2(130, 300)
+## The photo's size beside its light while all is dark, as a share of a card in the hand.
+@export var photo_size: float = 1.5
 
 @export_group("Look")
-## New ground is this much brighter where the front is, over this many metres.
-@export var front_bright: float = 2.2
-@export var front_wide: float = 190.0
-## The city is this much darker while a raid is at hand.
+## The front: a step of its edge is this wide (metres). Streets are white-hot for one step and warm for one more; houses follow up to
+## `front_late` steps behind, in clusters this wide (metres), and flash as they come on.
+@export var front_wide: float = 150.0
+@export var front_hot: float = 2.4
+@export var front_late: float = 2.0
+@export var front_cluster: float = 140.0
+@export var front_bright: float = 1.6
+## A road is lit by the houses beside it, no further than this from their walls (metres).
+@export var road_beside: float = 55.0
+## A raid is at hand: the city is this much darker for a beat, then for as long as it waits. The place they want stays lit.
+@export_range(0.0, 1.0) var raid_beat: float = 0.72
 @export_range(0.0, 1.0) var raid_dark: float = 0.25
 
 
 ## What is wrong with the numbers, one line each; empty = fine.
 func validate() -> PackedStringArray:
 	var out := PackedStringArray()
-	for key: StringName in [&"ground", &"photo", &"padlock", &"chevrons", &"power", &"choice", &"recruit", &"heat", &"lamps", &"rest", &"tier", &"hq_open", &"raid"]:
+	for key: StringName in [&"ground", &"photo", &"padlock", &"chevrons", &"power", &"choice", &"recruit", &"heat", &"lamps", &"rest", &"tier", &"hq_open", &"raid", &"draw_back", &"rise"]:
 		if float(get(key)) <= 0.0:
 			out.append("%s must be longer than 0 seconds" % key)
 	if gap < 0.0:
 		out.append("gap must not be negative")
 	if black < 0.0 or black >= ground:
 		out.append("black must be shorter than ground")
-	if front_wide <= 0.0:
-		out.append("front_wide must be more than 0 metres")
+	for key: StringName in [&"front_wide", &"front_cluster", &"first_wide"]:
+		if float(get(key)) <= 0.0:
+			out.append("%s must be more than 0 metres" % key)
 	return out

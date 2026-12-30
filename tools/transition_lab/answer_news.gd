@@ -24,7 +24,7 @@ func show_state(p_state: Dictionary) -> void:
 func _draw() -> void:
 	if state.is_empty():
 		return
-	var foot := stage.pixel(stage.at(CityViewMarks.THEIRS))
+	var foot := stage.pixel(stage.at(CityViewModel.THEIRS))
 	var k := 1.0 if state.get("open", false) else 0.8
 	for i in int(state.get("powers_lost", 0)):  # from the top down; the last one may be going right now
 		var a := foot + Vector2(-12.0 - i, -58.0 + i * 12.0) * k
@@ -47,8 +47,8 @@ func _draw() -> void:
 		draw_circle(at, WAITS, Palette.VINYL_EXTRUDE, true, -1.0, true)
 		draw_string(Palette.display(), at + Vector2(-13, 7), str(l[2]), HORIZONTAL_ALIGNMENT_CENTER, 26, 18, Palette.CELL_ACID)
 	if state.has("crossed"):
-		var x := CityViewHud.BAR.position.x + CityViewHud.BAR.size.x * float(state["crossed"]) / 100.0
-		var y := CityViewHud.BAR
+		var x := stage.look.heat_bar.position.x + stage.look.heat_bar.size.x * float(state["crossed"]) / 100.0
+		var y := stage.look.heat_bar
 		var grow := float(state.get("crossed_size", 1.0))
 		draw_line(Vector2(x, y.position.y - 12.0 * grow), Vector2(x, y.end.y + 12.0 * grow), Palette.VINYL_EXTRUDE, 12.0 * grow)
 		draw_line(Vector2(x, y.position.y - 10.0 * grow), Vector2(x, y.end.y + 10.0 * grow), Palette.PENCIL_THREAT, 7.0 * grow)
