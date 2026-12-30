@@ -3,6 +3,8 @@ extends Control
 ## The crew as a row of photos (storyboard H5): the lost ones empty but named, coming in from both sides to the one that has just
 ## gone out; or the living ones, whole, walking out to the left. A function of the numbers it is given; view only.
 
+## Where the row hangs (its middle, share of the height).
+var high := 0.0
 var _look: RunEndLookData = null
 var _photos: Array[Polaroid] = []
 var _new: int = -1
@@ -12,6 +14,7 @@ var _new: int = -1
 func setup(people: Array[Dictionary], lost: bool, look: RunEndLookData) -> void:
 	name = "PeopleRow"
 	_look = look
+	high = _look.row_at
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for who in people.slice(maxi(0, people.size() - look.row_most)):
@@ -96,7 +99,7 @@ func _put(p: Polaroid, middle: Vector2, by: float, tilt: float, a: float) -> voi
 
 func _place(i: int) -> Vector2:
 	var step := _look.photo_px.x * _px() * _look.row_scale * (1.0 + _look.row_gap)
-	return Vector2(size.x * 0.5 + (float(i) - (_photos.size() - 1) * 0.5) * step, size.y * _look.row_at)
+	return Vector2(size.x * 0.5 + (float(i) - (_photos.size() - 1) * 0.5) * step, size.y * high)
 
 
 func _px() -> float:

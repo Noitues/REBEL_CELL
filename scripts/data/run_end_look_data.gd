@@ -141,9 +141,12 @@ const PATH := "res://content/config/run_end_look.tres"
 ## district of ours goes dark.
 @export var city_close := 0.2
 @export var district_steps := 3.0
-## Our last lit window: its size (px at 1080), its halo's radius (px at 1080).
-@export var last_window_px := Vector2(16, 20)
-@export var last_halo_px := 90.0
+## Where the row of the lost hangs once the city lies under it (share of the height): clear of our ground.
+@export var last_row_at := 0.15
+## The last house with light: half its width and its height, the radius of its light on the streets (px at 1080) and how strong that is.
+@export var last_house_px := Vector2(10, 17)
+@export var last_halo_px := 80.0
+@export var last_halo := 0.1
 
 static var _shipped: RunEndLookData = null
 

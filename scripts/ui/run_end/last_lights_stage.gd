@@ -73,6 +73,7 @@ func complete_motion() -> void:
 func seek(t: float) -> void:
 	_t = t
 	if edge == LAST:
+		row.high = lerpf(_look.row_at, _look.last_row_at, smoothstep(0.0, 1.0, _k(&"rise")))
 		if _k(&"drop") > 0.0:
 			row.drop(_k(&"drop"))
 		else:
@@ -128,10 +129,19 @@ func _draw_window() -> void:
 	if on <= 0.0 or ground == null:
 		return
 	var px := size.y / 1080.0
-	var at := ground.home()
+	var foot := ground.home()
+	var w := _look.last_house_px.x * px
+	var h := _look.last_house_px.y * px
+	var side := Vector2(w, -w * 0.5)  # a street of this city runs two across for one up
 	var warm := _look.door_color
+	# Its light lies flat on the streets round it.
+	_window.draw_set_transform(foot, 0.0, Vector2(1.0, 0.5))
 	for i in 3:
-		_window.draw_circle(at, _look.last_halo_px * px * (1.0 - 0.3 * i), Color(warm, 0.07 * on))
-	var pane := _look.last_window_px * px
-	_window.draw_rect(Rect2(at - pane * 0.5 - Vector2.ONE * 2.0 * px, pane + Vector2.ONE * 4.0 * px), Color(Palette.DESK_DARK, on))
-	_window.draw_rect(Rect2(at - pane * 0.5, pane), Color(warm.lightened(0.35), on))
+		_window.draw_circle(Vector2.ZERO, _look.last_halo_px * px * (1.0 - 0.3 * i), Color(warm, _look.last_halo * on))
+	_window.draw_set_transform(Vector2.ZERO)
+	var up := Vector2(0.0, -h)
+	var left := foot + Vector2(-side.x, side.y)
+	var right := foot + side
+	_window.draw_colored_polygon(PackedVector2Array([left, foot, foot + up, left + up]), Color(warm.lightened(0.45), on))
+	_window.draw_colored_polygon(PackedVector2Array([foot, right, right + up, foot + up]), Color(warm.darkened(0.15), on))
+	_window.draw_colored_polygon(PackedVector2Array([left + up, foot + up, right + up, foot + up + Vector2(0.0, side.y * 2.0)]), Color(Palette.DESK_DARK, on))
