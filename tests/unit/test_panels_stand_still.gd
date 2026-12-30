@@ -112,7 +112,7 @@ func test_a_street_and_its_fight_stand_still() -> void:
 	scene.enter_node(RunManager.netrun.available_nodes()[0])
 	await _frames()
 	assert_same(scene.combat_scene.panels, scene.panels, "a run and its fight share one layer")
-	assert_eq(scene.panels.mode_of.call(), &"fight")
+	assert_eq(WorldPanels.place().mode, &"fight")
 	await _stands(scene, run, "a run's fight")
 
 

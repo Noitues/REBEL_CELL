@@ -60,6 +60,7 @@ func test_to_their_hq() -> void:
 	var first := HqApproach.new()
 	await _play(first, _facts())
 	assert_false(first.again)
+	assert_eq(WorldPanels.place().mode, &"city", "PAUSE, HQ and CREW are within reach here too")
 	var f := _facts()
 	f.fallen.append(f.crew[0])
 	var second := HqApproach.new()
