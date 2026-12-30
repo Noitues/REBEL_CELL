@@ -134,6 +134,8 @@ const PATH := "res://content/config/run_end_look.tres"
 @export var word_px := 64.0
 @export var word_tilt := 3.0
 @export var word_under_px := 76.0
+## The word falls out of the picture in this long as the camera goes up to the city (s).
+@export var word_off_s := 0.4
 ## How far a landing knocks the picture (px at 1080) and for how long (s).
 @export var knock_px := 4.0
 @export var knock_s := 0.12
