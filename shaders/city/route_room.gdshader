@@ -67,6 +67,7 @@ uniform sampler2D mark : source_color, filter_linear_mipmap, repeat_disable;
 uniform float mark_k = 1.0;
 uniform sampler2D mark_b : source_color, filter_linear_mipmap, repeat_disable;
 uniform float mark_b_aspect = 1.0;
+uniform vec2 mark_b_at = vec2(0.69, 0.24);  // shares of the back wall, from its foot
 // A walked room's light (lime): colour and share.
 uniform vec3 walked_light : source_color = vec3(0.0);
 uniform float walked_k = 0.0;
@@ -441,7 +442,7 @@ void fragment() {
 			c = mix(c, vec3(0.75, 0.88, 0.95) * (0.06 + rcl_luma(c) * 1.8), cr.a * worn * crest_k);
 		}
 		if (walked_k > 0.0) {
-			vec4 sb = sticker(mark_b, uv, size * (locked ? vec2(0.75, 0.125) : vec2(0.69, 0.24)), vec2(side * 1.25, side * 1.25 / mark_b_aspect), 0.17);
+			vec4 sb = sticker(mark_b, uv, size * (locked ? vec2(0.75, 0.125) : mark_b_at), vec2(side * 1.25, side * 1.25 / mark_b_aspect), 0.17);
 			c = mix(c, sb.rgb * dim, sb.a * 0.96);
 		}
 	}
