@@ -10786,6 +10786,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 ### Open questions for the designer
 - What does `burned` of a place in a raid's result mean when evidence was found there (`raid_found`: 53 % found, `burned` true)? Until that is said, cross or loop goes by whether anything was found.
 
+
 - The test that every tooltip is marked for translation is gone (`test_anim_r5_combat.gd`). The list of words is still exported until the one clean-up, because another test compares it.
 
 ## 2026-12-30 - Quitting from the title: the city's lights go out (group doors)
@@ -10794,6 +10795,8 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The stickers of `ConfirmDialog` and `HoloSticker` (pause page, LEAVE) wear no lime outline any more; the corner peels (designer, 2026-12-11).
 - START, BREACH and MORE CHOICES say no LOADING (`TitleScene._to_hq`; a run that is open still goes in by the jack until A5 is in the game): the sticker is used up, the page goes, and the city stands as a still (`HeldPicture`) until the old HQ scene has drawn itself; then it lets that through. As soon as A4 is in the game START ends on
   the city view instead and `HeldPicture` goes (orchestrator).
+
+- The stickers of `ConfirmDialog` wear no lime outline any more; the corner peels (designer, 2026-12-11).
 
 ## 2026-12-30 - The fight's ring is the lock on the room's door (storyboard group "fight")
 - `RoomLock`, `LockKit`, `LockTake`, `LockGlass` (`scripts/ui/fight_room/`): collar, lamp, two leaves that part with half of the ring each, a store behind them. View only, no rule in it; it is not joined to the game before the
@@ -10805,3 +10808,9 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The stickers of `ConfirmDialog` wear no lime outline any more; the corner peels (designer, 2026-12-11).
 
 - The test that every tooltip is marked for translation is gone (`test_anim_r5_combat.gd`). The list of words is still exported until the one clean-up, because another test compares it.
+
+## 2026-12-30 - The rooms at rest are places of their own (storyboard group "rooms")
+- Asked by the orchestrator: a netrun must not get duller by moving into the World. The shop's hall opens on the old page's back alley (`MainframeFacade` itself, live: sign, rain, takeover), its parts where the page had them, never by day.
+  The cache has an open safe lit in our yellow and OURS NOW on its wall; the rest room a lamp, a mattress, a chair and a window on the city (`assets/backdrops/netrun/window_city.jpg`, taken from the World by `tools/transition_lab/window_city_bake.tscn`).
+- One light and one colour a room (`passages.common.hall.at_rest`); a kind without an entry (fights, rack, event) stays as it was. **No schema change** (keys inside `passages`).
+- **Mended:** a way in that a press ended early left the room in the light of its first moment (power cut, arrival light).

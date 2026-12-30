@@ -542,6 +542,11 @@ func passage_power(k: float) -> void:
 	_push_grade()
 
 
+## How much of the street's power is gone now.
+func passage_power_now() -> float:
+	return _hover_k
+
+
 ## The passage's room answers: `k` times its resting light.
 func passage_light(k: float) -> void:
 	rig.set_room_energy(_pass_room, _room_energy(_pass_room) * k)

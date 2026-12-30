@@ -4967,10 +4967,12 @@ func _show_shop() -> void:
 ## The Mainframe's facade behind the page and its sign's light on the wheel; null when the shop's own room stands there (no second
 ## picture of a street).
 func _shop_sign_light(s: NetrunSession, root: Control, spill: Variant) -> MainframeFacade:
-	if room_behind():
+	var facade := _shop_alley()
+	if facade == null and room_behind():
 		_drop_shop_backdrop()
 		return null
-	var facade := _shop_backdrop(s)
+	if facade == null:
+		facade = _shop_backdrop(s)
 	var follow := func() -> void:
 		if is_instance_valid(spill) and is_instance_valid(facade):
 			var lv := facade.sign.spill()
@@ -5083,9 +5085,21 @@ func _shop_backdrop(s: NetrunSession) -> MainframeFacade:
 	return _shop_facade
 
 
-## Takes the facade away (another screen shows; the city comes back).
+## The alley behind the opening in the shop's own hall (it stands in the World, the page only knows where its sign is); null without one.
+func _shop_alley() -> MainframeFacade:
+	var view := _street_kept as WorldRouteView if room_behind() else null
+	var hall := view.room_now() if view != null else null
+	if hall == null or hall.alley == null:
+		return null
+	if _shop_facade != hall.alley.alley:
+		_drop_shop_backdrop()
+	_shop_facade = hall.alley.alley
+	return _shop_facade
+
+
+## Takes the facade away (another screen shows; the city comes back). The one in a hall goes with its hall.
 func _drop_shop_backdrop() -> void:
-	if _shop_facade != null and is_instance_valid(_shop_facade):
+	if _shop_facade != null and is_instance_valid(_shop_facade) and _shop_facade.get_parent() == self:
 		_shop_facade.queue_free()
 	_shop_facade = null
 	_shop_facade_key = ""
