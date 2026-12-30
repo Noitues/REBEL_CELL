@@ -5,6 +5,9 @@ extends Control
 ##   ... whole_loop.tscn                                                                            (by hand; in a room and in the raid any click goes on)
 ##   --from=title|city|run|raid: where it begins
 
+## A part of the loop is reached (for the flow test).
+signal reached(part: String)
+
 const FIX := "res://tools/raid_board_lab/fixtures/"
 const RAID := "raid_found"
 const OURS := [0, 2, 3, 4, 5, 6, 7, 8, 11, 12]
@@ -27,11 +30,12 @@ var campaign := CityLabCampaign.new()
 var world := World.of_session()
 var city: CityView
 var auto := false
+## Where it begins (`--from`).
+var from := "title"
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var from := "title"
 	for a in OS.get_cmdline_user_args():
 		if a == "--auto":
 			auto = true
@@ -48,7 +52,8 @@ func _ready() -> void:
 		await _run()
 	await _raid()
 	print("LOOP DONE")
-	if auto:
+	came_to("DONE")
+	if auto and get_tree().current_scene == self:
 		await _wait(1.5)
 		get_tree().quit()
 
@@ -68,6 +73,7 @@ func _title() -> void:
 	for c in go.pressed.get_connections():
 		go.pressed.disconnect(c["callable"])
 	print("TITLE")
+	came_to("TITLE")
 	if auto:
 		_after(2.0, go.pressed.emit)
 	await go.pressed
@@ -140,6 +146,7 @@ func _run() -> void:
 	way.down(site, stand)
 	await way.arrived
 	print("STREET")
+	came_to("STREET")
 	route.process_mode = Node.PROCESS_MODE_INHERIT
 	for i in 3:  # its marks find their places first
 		await get_tree().process_frame
@@ -151,6 +158,7 @@ func _run() -> void:
 			_after(THINKS * 2.0, route.confirm)
 		var room: String = await _confirmed(route)
 		print("ROOM ", room)
+		came_to("ROOM")
 		walked.append(room)
 		await _room(route, room, walked)
 	await _wait(THINKS)
@@ -165,6 +173,7 @@ func _run() -> void:
 	way.up(_rest_of(city.model))
 	await way.returned
 	print("UP")
+	came_to("UP")
 	route.queue_free()
 	way.queue_free()
 
@@ -234,6 +243,7 @@ func _raid() -> void:
 	coming.play(true, HEAT[0], WON)
 	await coming.to_the_posts
 	print("TO THE POSTS")
+	came_to("RAID")
 	var board := RaidBoardView.new()
 	_add(board)
 	var opening := RaidBoardOpening.new()
@@ -243,9 +253,12 @@ func _raid() -> void:
 	board.open(model, 0, false, [], near)
 	var posts := RaidToPosts.new()
 	_add(posts)
+	var said := {}
+	board.played_out.connect(func() -> void: said["out"] = true, CONNECT_ONE_SHOT)
 	posts.play(coming, board, near, city.stage.at(SITE))
 	await posts.ended
-	await board.played_out
+	while not said.has("out"):  # it may have come during the flight
+		await get_tree().process_frame
 	for i in range(1, model.frames.size()):
 		await _next(board)
 		print("STEP ", i)
@@ -255,6 +268,7 @@ func _raid() -> void:
 		await board.played_out
 	await _next(board, REPORT)
 	print("RAID OVER")
+	came_to("OVER")
 	coming.let_go(_after_run())
 	var before := city.model
 	var after := _facts(HEAT[1], 5, OURS.filter(func(id: int) -> bool: return id != SITE), FREE + [SITE], true, "DRIFT")
@@ -301,6 +315,10 @@ func _input(event: InputEvent) -> void:
 func _go_on() -> void:
 	if not auto:
 		await _clicked
+
+
+func came_to(part: String) -> void:
+	reached.emit(part)
 
 
 func _wait(seconds: float) -> void:
