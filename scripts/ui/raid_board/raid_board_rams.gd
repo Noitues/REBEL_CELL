@@ -9,6 +9,14 @@ const NOSE := 1.14
 const TAIL := 0.82
 ## Trucks behind the first one keep this far apart (body heights).
 const QUEUE := 2.1
+## Who is on foot keeps so far behind the last truck's tail, from each other and, where there is no road behind it, beside it (body heights).
+const CLEAR := 0.6
+const APART := 0.9
+const BESIDE := 1.0
+## A truck's two headlamps: so far before its middle and beside it (body heights), and how far they shine (1: a torch; squared).
+const LAMP_FORE := 1.0
+const LAMP_SIDE := 0.3
+const SHINES := 0.8
 ## What kinds of frame move a roadblock without breaking it.
 const LIFTED := ["moved", "gate"]
 const TRUCK := "TRUCK"
@@ -21,6 +29,7 @@ var _ram := INF  # seconds since a truck set about its last blow; INF: none does
 var _tick_of := 0.0  # seconds of the last tick: this part hears of it before the walls do
 var _times := Vector3.ZERO  # how long it backs up, aims and charges
 var _break: Dictionary = {}  # that blow: {street, us: the trucks, way: their way (city metres), mid: how far along it the wall is, from: where each stood on it}
+var _aside: Array[int] = []  # who has to keep off the ground of its trucks (unit ids)
 var _broken: Dictionary = {}  # street -> {blow: the way the truck drove (city), after: seconds until it breaks, old: since the frame before}
 var _fresh: Dictionary = {}  # street -> seconds until its bar comes down
 var _drive: Dictionary = {}  # {from: street, to: street, way: city metres}
@@ -93,6 +102,7 @@ func opening(_model: RaidBoardModel) -> void:
 func _rest() -> void:
 	_ram = INF
 	_break = {}
+	_dim()
 	_fresh.clear()
 	_drive = {}
 	_ticks.clear()
@@ -284,14 +294,15 @@ func _begin(e: int, times: Vector3, f: Dictionary) -> void:
 		way = longer
 	_break = {"street": e, "us": us, "way": way, "mid": mid, "from": {}}
 	_times = times
+	_aside.clear()
 	_ram = 0.0
 	view.stage.props.walls.hold_still(e)
 
 
 ## Where the middle of the first truck is, in metres past the wall it breaks, `t` seconds after it set about it: `times` it backs up, aims and
 ## charges; `from` where it stood, `hit` where its plough meets the wall, `run` how far it backs up from there, `past` where it stops, `on` in how
-## many seconds; `hold` seconds it sticks in the wall.
-static func along_at(t: float, times: Vector3, from: float, hit: float, run: float, past: float, on: float, hold: float) -> float:
+## many seconds; `hold` seconds it sticks in the wall; `roll` metres a second it never falls under once it is through.
+static func along_at(t: float, times: Vector3, from: float, hit: float, run: float, past: float, on: float, hold: float, roll: float = 0.0) -> float:
 	var back := hit - run if times.x > 0.0 else from
 	if t < times.x:
 		return lerpf(from, back, smoothstep(0.0, 1.0, t / times.x))
@@ -301,7 +312,7 @@ static func along_at(t: float, times: Vector3, from: float, hit: float, run: flo
 	if t < times.z:
 		return lerpf(back, hit, pow(t / times.z, 2.0))
 	t -= times.z + hold
-	return lerpf(hit, past, 1.0 - pow(1.0 - clampf(t / on, 0.0, 1.0), 2.0))
+	return lerpf(hit, past, 1.0 - pow(1.0 - clampf(t / on, 0.0, 1.0), 2.0)) + roll * maxf(0.0, t)
 
 
 ## Seconds from its first move to the crash.
@@ -312,6 +323,7 @@ func crash() -> float:
 ## The trucks of the blow are where it has them, as long as the camera is down there.
 func stands(units: Dictionary, _delta: float) -> void:
 	if _ram == INF or _break.is_empty() or view.stage.near() < 0.01:
+		_dim()
 		return
 	var h := view.look.body_high * view.stage.bulk
 	var way: PackedVector2Array = _break["way"]
@@ -319,6 +331,8 @@ func stands(units: Dictionary, _delta: float) -> void:
 	var us: Array = _break["us"]
 	var hold := _n(&"RAM_STICK")
 	var past := h * TAIL + _n(&"RAM_PAST")
+	var tail := INF  # of the last truck, now and when it has backed up (metres along the way)
+	var least := INF
 	for i in us.size():
 		if not units.has(us[i]):
 			continue
@@ -327,12 +341,63 @@ func stands(units: Dictionary, _delta: float) -> void:
 		if not from.has(us[i]):
 			from[us[i]] = _along(way, at) - float(_break["mid"])
 		var behind := i * h * QUEUE
-		var s := along_at(_ram, _times, minf(float(from[us[i]]) + behind, -h * NOSE), -h * NOSE, _n(&"RAM_RUN"), past, _n(&"RAM_ON"), hold) - behind
+		var s := along_at(_ram, _times, minf(float(from[us[i]]) + behind, -h * NOSE), -h * NOSE, _n(&"RAM_RUN"), past, _n(&"RAM_ON"), hold, _n(&"RAM_ROLL")) - behind
 		var d := maxf(0.0, float(_break["mid"]) + s)
 		q["at"] = RaidBoardMarks.along(way, d)
 		q["look"] = (RaidBoardMarks.along(way, d + 4.0) - RaidBoardMarks.along(way, maxf(0.0, d - 4.0))).normalized()
 		q["ram"] = _tilt() if i == 0 else 0.0
 		view.marks.spots()[us[i]] = q["at"]  # its next step begins there
+		tail = minf(tail, float(_break["mid"]) + s - h * TAIL)
+		var back := minf(float(from[us[i]]), -h * NOSE - behind)
+		if _times.x > 0.0:
+			back = minf(back, -h * NOSE - _n(&"RAM_RUN") - behind)
+		least = minf(least, float(_break["mid"]) + back - h * TAIL)
+		if i == 0:
+			_shine(q["at"], q["look"], h)
+	if tail < INF:
+		_make_room(units, h, tail, least)
+
+
+## Nobody shares a truck's ground: who stands where the trucks back up, wait and charge is behind them from the start, and comes up when they are
+## through. `tail` is where the last one ends now, `least` where it ends when it has backed up.
+func _make_room(units: Dictionary, h: float, tail: float, least: float) -> void:
+	var way: PackedVector2Array = _break["way"]
+	var ids := units.keys()
+	IdSort.sort_ids(ids)
+	var n := 0
+	for id: int in ids:
+		var q: Dictionary = units[id]
+		if (_break["us"] as Array).has(id) or q.has("flat"):
+			continue
+		var d := _along(way, q["at"])
+		var on := RaidBoardMarks.along(way, d)
+		var off: Vector2 = q["at"] - on
+		if not _aside.has(id):
+			if off.length() > h * BESIDE or d < least - h * CLEAR or d > float(_break["mid"]) + h * NOSE:
+				continue
+			_aside.append(id)
+		var behind := h * (CLEAR + n * APART)
+		n += 1
+		if least - behind < 0.0:  # no road behind it
+			var ahead := (RaidBoardMarks.along(way, d + 4.0) - RaidBoardMarks.along(way, maxf(0.0, d - 4.0))).normalized()
+			q["at"] = on + ahead.orthogonal() * h * BESIDE * (1.0 if n % 2 == 1 else -1.0)
+		else:
+			var comes := smoothstep(0.0, _n(&"RAM_FOLLOW"), _ram - crash())
+			q["at"] = RaidBoardMarks.along(way, minf(lerpf(least - behind, d, comes), tail - behind)) + off * comes
+		view.marks.spots()[id] = q["at"]
+
+
+## The first truck's headlamps shine on the road before it, and go with it.
+func _shine(at: Vector2, ahead: Vector2, h: float) -> void:
+	var out := PackedVector4Array()
+	for side: float in [-LAMP_SIDE, LAMP_SIDE]:
+		var lamp := (at + ahead * h * LAMP_FORE + ahead.orthogonal() * h * side) * view.look.metre
+		out.append(Vector4(lamp.x, lamp.y, ahead.x * SHINES, ahead.y * SHINES))
+	view.stage.props.walls.headlights = out
+
+
+func _dim() -> void:
+	view.stage.props.walls.headlights = PackedVector4Array()
 
 
 ## How the first truck dips: nose down as it charges, hard as it hits, once more as its tail comes over the last slab.
@@ -385,13 +450,14 @@ func leave(phase_was: StringName) -> void:
 	if phase_was == EVENT:
 		_ram = INF
 		_break = {}
+		_dim()
 
 
 # --- on the map -----------------------------------------------------------------------------
 
 ## What this part draws or does instead of the marks.
 func takes(what: StringName) -> bool:
-	return what == &"walls"
+	return what == WALLS or what == PACE and _ram != INF  # the trucks need the ground: who is set free walks at once
 
 
 ## How unit `u` stands on the map now: {by: px off its place, tick: the way its white tick points}.

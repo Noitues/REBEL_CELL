@@ -4,12 +4,15 @@ extends RaidBoardPart
 ## It gives the beads (RaidBoardBeads) their clock, and says which POWER STATION a trap got its last step from. View only.
 
 var _shown: Dictionary = {}  # the frame that was looked at last
+var _wet := -1  # the corner of the JAM that is looked at from close
 var _owes: Array[int] = []  # sites that answer once the last bead is there
 
 
 func opening(_model: RaidBoardModel) -> void:
 	view.marks.beads.ticks = true
 	_shown = {}
+	_wet = -1
+	view.stage.wet_crossing(_wet)
 	_owes.clear()
 
 
@@ -23,9 +26,12 @@ func symbol(u: Dictionary) -> Dictionary:
 func enter(phase: StringName, frame: Dictionary, _jump: bool) -> void:
 	if phase != EVENT:
 		return
+	_wet = -1
 	for z: Dictionary in frame["jams"]:
 		if int(z["at"]) == int(view._what["trap"]):
-			view.stage.props.ready_lamp(int(z["at"]))
+			_wet = int(z["at"])
+			view.stage.props.ready_lamp(_wet)
+	view.stage.wet_crossing(_wet)
 
 
 func draws(layer: StringName, on: Control) -> void:
@@ -36,6 +42,9 @@ func draws(layer: StringName, on: Control) -> void:
 func advance(delta: float) -> void:
 	var beads := view.marks.beads
 	beads.advance(delta)
+	if _wet >= 0:
+		var jam := view.stage.props.jam
+		view.stage.wet_crossing(_wet, jam.piles.has(_wet), jam.lamp(_wet))
 	var f := view.marks.frame()
 	if not is_same(f, _shown):
 		_shown = f
