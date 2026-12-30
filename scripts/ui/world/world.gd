@@ -16,6 +16,8 @@ const INK := preload("res://shaders/world/world_ink.gdshader")
 ## Metres the light front runs until every house it means has changed.
 const FULL := 2300.0
 const REACH := 800.0
+## A block round HOME may have its middle so much farther out than `home_reach` (great blocks come whole).
+const HOME_RIM := 400.0
 ## Metres the line of light runs along the street until it has climbed the highest front of the run.
 const RUN_LIGHT := 1800.0
 
@@ -158,6 +160,7 @@ func drop_street() -> void:
 	CityMeshes.of_session().drop_spot(street.middle())
 	street.queue_free()
 	street = null
+	set_dark(0.0)
 	_levels()
 
 
@@ -184,9 +187,16 @@ func descend(pose: WorldPose) -> CameraRun:
 	return _run
 
 
-## Up out of the street to `pose` over the city.
-func ascend(pose: WorldPose) -> CameraRun:
-	return go(CameraPath.new(shown()).to(pose, numbers.up_seconds))
+## Up out of the street to `pose` over the city, in `seconds` (none: as the World has it).
+func ascend(pose: WorldPose, seconds: float = 0.0) -> CameraRun:
+	return go(CameraPath.new(shown()).to(pose, seconds if seconds > 0.0 else numbers.up_seconds))
+
+
+## The lights of the street and of all that is seen from it: 0 on, 1 out. What shines on its own: `WorldStreet.set_front_light`, `keep_sign`.
+func set_dark(share: float) -> void:
+	_give(_shared, &"street_dark", share)
+	if street != null:
+		_give(street.mats, &"street_dark", share)
 
 
 ## Runs `path` (of `WorldPose`s) with the one camera; start it from `shown()`.
@@ -292,7 +302,12 @@ func set_ground(state: Dictionary) -> void:
 
 ## See CityViewGround: the city view's own stand, on the slant.
 func stand(pose: Vector3) -> void:
-	show_from(WorldPose.new(Vector3(pose.x, 0, pose.y) * look.metre, look.yaw_deg, look.pitch_deg, pose.z * look.metre, 0.0))
+	show_from(on_slant(pose))
+
+
+## A stand of the city view (`rest`, `leaned`) as a pose of the World.
+func on_slant(pose: Vector3) -> WorldPose:
+	return WorldPose.new(Vector3(pose.x, 0, pose.y) * look.metre, look.yaw_deg, look.pitch_deg, pose.z * look.metre, 0.0)
 
 
 ## The stand the player sees now.
@@ -338,6 +353,10 @@ func _levels() -> void:
 	_ink_mat.set_shader_parameter(&"eye", camera.eye_distance())
 	_home_house.set_shader_parameter(&"stuff", deep)
 	_house.set_shader_parameter(&"stuff", falls(wide, numbers.stuff))
+	if _home != Vector2.INF:
+		var eye := _eye.position.y / look.metre if _pose.lens > 0.0 else INF
+		var share := 1.0 if eye <= numbers.home_eye.y else (0.0 if eye >= numbers.home_eye.x else falls(eye, numbers.home_eye))
+		_give(_shared, &"hand_home", Vector4(_home.x * look.metre, _home.y * look.metre, (numbers.home_reach + HOME_RIM + numbers.home_turn) * share, numbers.home_turn))
 	var lists: Array[Array] = [_shared]
 	if street != null:
 		street.visible = here > 0.0

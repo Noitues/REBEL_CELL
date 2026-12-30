@@ -153,6 +153,17 @@ func rooms(steps: int, floor_bu: float, inset: float) -> Dictionary:
 	return out
 
 
+## The house of the row that room `id` ("r<step>_<lane>") is in; empty when there is none.
+func house_of(id: String) -> Dictionary:
+	var k := id.trim_prefix("r").get_slice("_", 0).to_int()
+	if k < 0 or k >= columns.size():
+		return {}
+	for h in row:
+		if h["uid"] == columns[k]["uid"]:
+			return h
+	return {}
+
+
 ## The place of `u`, `v` (metres) in the city (metres).
 func point(u: float, v: float) -> Vector2:
 	return at + along * u + far * v

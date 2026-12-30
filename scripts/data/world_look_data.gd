@@ -11,6 +11,11 @@ const CONFIG_PATH := "res://content/config/world_look.tres"
 @export var bow: Vector2 = Vector2(2300, 750)
 @export var fronts: Vector2 = Vector2(1000, 260)
 @export var low: Vector2 = Vector2(1300, 380)
+## Metres the eye is above the ground when the houses round our HQ begin and end to go back to masses, and how many metres of blocks change at once.
+@export var home_eye: Vector2 = Vector2(900, 260)
+@export var home_turn: float = 160.0
+## The city view's own signs and cards on the way down: whole, and gone, at this share of the width the picture had.
+@export var screen_out: Vector2 = Vector2(0.98, 0.72)
 @export var spot_out: Vector2 = Vector2(4200, 1800)
 ## The street counts while the eye looks at it: within this share of the picture's width plus so many metres, and out of it at the second pair.
 @export var at_street: Vector2 = Vector2(0.25, 150)
@@ -29,6 +34,8 @@ const CONFIG_PATH := "res://content/config/world_look.tres"
 @export var street_pitch: float = 7.0
 @export var street_turn: float = 9.0
 @export var street_up: float = 31.0
+## Where the eye comes down first (metres past the site).
+@export var first_stand: float = 40.0
 @export var run_across: float = 400.0
 
 @export_group("Building")
@@ -49,16 +56,19 @@ const CONFIG_PATH := "res://content/config/world_look.tres"
 ## What a sign without a colour of its own throws on the wall, and the paint of the cars (alpha 0: as the model is).
 @export var plain_sign: Color = Color(1.0, 0.72, 0.42)
 @export var car_paint: Color = Color(1, 1, 1, 0)
+@export var steam_columns: int = 12
+## Metres high, the lowest and the highest.
+@export var steam_high: Vector2 = Vector2(12, 34)
 
 
 ## What is wrong with these numbers, by name (empty when all is well).
 func validate() -> Array[String]:
 	var out: Array[String] = []
-	for key in ["houses", "stuff", "bow", "fronts", "low", "spot_out"]:
+	for key in ["houses", "stuff", "bow", "fronts", "low", "spot_out", "home_eye", "screen_out"]:
 		var v: Vector2 = get(key)
 		if v.y <= 0.0 or v.x <= v.y:
 			out.append("%s: must begin wider than it ends" % key)
-	for key in ["down_first", "down_again", "up_seconds", "build_ms", "run_long", "run_steps", "street_across", "street_lens", "home_reach"]:
+	for key in ["down_first", "down_again", "up_seconds", "build_ms", "run_long", "run_steps", "street_across", "street_lens", "home_reach", "home_turn"]:
 		if float(get(key)) <= 0.0:
 			out.append("%s: must be more than 0" % key)
 	if wait_across <= bow.y:

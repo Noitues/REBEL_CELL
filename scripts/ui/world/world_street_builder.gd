@@ -16,6 +16,7 @@ const QUIET_GAP := 38.0
 ## How far a room's bay stands out of its front (BU): farther than any relief of the rules.
 const ROOM_OUT := 0.62
 const SIGN_OUT := 0.5
+const STEAM := preload("res://shaders/world/world_steam.gdshader")
 const KINDS: Array[String] = ["terminal", "router", "server_rack", "rest", "router", "workshop", "terminal", "mainframe"]
 
 var street: WorldStreetPlan
@@ -36,6 +37,8 @@ var _room_look: Dictionary = {}
 var _room_lit: ShaderMaterial
 ## The run's rooms: id (r<step>_<lane>) -> its node.
 var rooms: Dictionary = {}
+## The boards that hang: {id, uid (its house), words, u and up (metres along the street and above it), wide, high, node}.
+var signs: Array[Dictionary] = []
 ## What the lamps, shops and signs throw on the walls.
 var light := WorldStreetLight.new()
 
@@ -149,6 +152,7 @@ func _planned() -> void:
 		_todo.append(_sign.bind(s))
 	_todo.append(_frames_up)
 	_todo.append(_street_props)
+	_todo.append(_steam)
 	for id: String in _bays:
 		_todo.append(_room.bind(id))
 	for uid: String in _holders:
@@ -242,6 +246,7 @@ func _cut(s: Dictionary) -> bool:
 func _sign(s: Dictionary) -> void:
 	var key := String(s["key"])
 	StreetR2SignBoards.new(_holders[key], _mats, _fonts).add(s, specs[s["id"]], SIGN_OUT)
+	var hold: Node3D = _holders[key]
 	var shop: bool = s["kind"] == "shopfront"
 	if not shop:
 		if not _frames.has(key):
@@ -250,6 +255,9 @@ func _sign(s: Dictionary) -> void:
 	var bu := WorldStreetPlan.BU
 	var at := Vector2(float(s["u0"]) + float(s["u1"]), float(s["z0"]) + float(s["z1"])) * 0.5 * bu
 	var half := Vector2(float(s["u1"]) - float(s["u0"]), float(s["z1"]) - float(s["z0"])) * 0.5 * bu
+	var tex: Dictionary = s["tex"]
+	signs.append({"id": String(s["id"]), "uid": key, "words": " ".join([tex.get("word", ""), tex.get("sub", ""), tex.get("ad", "")]).to_upper(), "u": at.x, "up": at.y,
+		"wide": half.x * 2.0, "high": half.y * 2.0, "node": hold.get_node("sign_" + String(s["id"]))})
 	var tint := _color_of(s)
 	light.pool(at, half + (Vector2(9, 8) if shop else Vector2(24, 26)), tint, 0.4 if shop else 1.0)
 
@@ -293,6 +301,34 @@ func _street_props() -> void:
 		var turned := Basis(Vector3.UP, PI * 0.5 if luck < 0.5 else -PI * 0.5)
 		_props_of.add(CAR, Transform3D(turned, Vector3(u / bu, 0.0, -v / bu)), _look.car_paint)
 	_props_of.flush(root)
+
+
+## Steam from the ground before the fronts and out in the foreground.
+func _steam() -> void:
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	quad.center_offset = Vector3(0, 0.5, 0)
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.use_custom_data = true
+	many.mesh = quad
+	many.instance_count = _look.steam_columns
+	var e := Vector3(street.along.x, 0, street.along.y)
+	var side := Vector3(-e.z, 0, e.x)
+	for i in many.instance_count:
+		var luck := WorldStreetPlan.luck(i + 40)
+		var u := lerpf(street.from_u - 40.0, street.to_u + 40.0, (i + luck) / many.instance_count)
+		var p := street.point(u, 9.0 if i % 3 > 0 else -34.0)
+		var high := lerpf(_look.steam_high.x, _look.steam_high.y, WorldStreetPlan.luck(i + 7)) * METRE
+		many.set_instance_transform(i, Transform3D(Basis(e * high * 0.62, Vector3(0, high, 0), side), Vector3(p.x, 0.0, p.y) * METRE))
+		many.set_instance_custom_data(i, Color(luck, 0.55 + 0.45 * WorldStreetPlan.luck(i + 3), 0, 0))
+	var node := MultiMeshInstance3D.new()
+	node.name = "Steam"
+	node.multimesh = many
+	var m := mats.other(STEAM)
+	m.render_priority = 2  # over the wet road, which reads back what is drawn before it
+	node.material_override = m
+	root.add_child(node)
 
 
 func _lamp_places() -> PackedFloat32Array:
@@ -350,10 +386,17 @@ func choose(id: String, share: float) -> void:
 		(rooms[id] as MeshInstance3D).set_instance_shader_parameter(&"chosen", share)
 
 
+## Sets instance number `key` on all that hangs on house `uid` (and its picture in the wet ground), but not on the signs in `but`.
+func on_house(uid: String, key: StringName, value: Variant, but: Array[Node]) -> void:
+	for n: Node in (_holders[uid] as Node3D).get_children():
+		if n is GeometryInstance3D and not n in but:
+			(n as GeometryInstance3D).set_instance_shader_parameter(key, value)
+
+
 ## What stands on `hold` a second time under the ground, for the wet street.
 func _mirror(hold: Node3D) -> void:
 	for n: Node in hold.get_children():
-		if not n is GeometryInstance3D:
+		if not n is GeometryInstance3D or n.name == &"Steam":
 			continue
 		var twin := n.duplicate() as GeometryInstance3D
 		twin.name = "Wet_" + n.name
