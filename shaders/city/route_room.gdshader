@@ -35,6 +35,10 @@ uniform float mark_b_aspect = 1.0;
 // A walked room's light (lime): colour and share.
 uniform vec3 walked_light : source_color = vec3(0.0);
 uniform float walked_k = 0.0;
+// Behind a lock (`locked`) the lime does not lie on the plates: it runs out of the ring along the door's bars and round its posts, `lime_run` of the way.
+uniform float lime_run = 0.0;
+// Behind a lock: the share of its light a wall, the floor and the props keep (a won room brightens for its bars and its store alone).
+uniform float plate_k = 1.0;
 // The props' share still there: the last steps of a way in take them out of the camera's way (Bayer).
 uniform float props_k = 1.0;
 uniform vec3 rust : source_color = vec3(0.42, 0.16, 0.05);
@@ -298,8 +302,32 @@ void fragment() {
 		vec2 e = min(uv, size - uv) + wob + (on_leaf ? 1.0 : 0.0);
 		c = mix(c, ink, 1.0 - smoothstep(0.016, 0.016 + px * 1.5, min(e.x, e.y)));
 	}
-	if (surf != 6) {
+	if (locked && surf < 6 && face.w < 1.5) {
+		c *= plate_k;
+	}
+	if (locked && surf == 0 && face.w < 1.5) {
+		// Three bars across the door from the ring, then down and up its posts: how far along them a point lies, in shares of the way.
+		vec2 p = uv - size * 0.5;
+		float half_w = size.x * 0.455;
+		float bar_y = size.y * 0.27;
+		float long = half_w + size.y * 0.5;
+		float d_bar = min(abs(p.y), abs(abs(p.y) - bar_y));
+		float d_post = abs(abs(p.x) - half_w);
+		bool post = d_post < d_bar;
+		float d = post ? d_post : d_bar;
+		float way = (post ? half_w + abs(p.y) * 0.6 : abs(p.x)) / long;
+		float wet = step(way, lime_run) * step(abs(p.x), half_w + 0.12);
+		float edge = (rcl_vnoise2(uv * 6.0 + 17.0) - 0.5) * 0.03;
+		float head = 1.0 + 0.8 * (1.0 - smoothstep(0.0, 0.10, lime_run - way)) * step(lime_run, 0.999);
+		float glow = d < 0.014 ? 1.0 : (d + edge < 0.060 ? 0.30 : (d + edge < 0.15 ? 0.09 : 0.0));
+		c = mix(c, ink, (1.0 - smoothstep(0.026, 0.026 + px, d)) * step(abs(p.x), half_w + 0.03));
+		c += walked_light * glow * wet * head;
+	}
+	if (surf != 6 && !locked) {
 		c = mix(c, walked_light * (rcl_luma(c) * 1.25), walked_k * (surf == 4 || surf == 7 || face.w > 1.5 && surf < 4 ? 0.35 : 1.0));
+	} else if (locked && surf != 0) {
+		// Steel, floor and props take only its shine.
+		c = mix(c, walked_light * (rcl_luma(c) * 1.25), walked_k * (surf == 7 ? 0.7 : 0.22));
 	}
 	if (surf == 0) {
 		float gone = step(0.14, rcl_vnoise2(uv * 11.0 + 40.0));  // paper torn off in places

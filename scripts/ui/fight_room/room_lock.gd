@@ -56,6 +56,8 @@ static func hang(view: StreetRouteView, id: String, stand: Dictionary, bars: int
 ## Takes the lock off: the door is the wall's own again.
 func take_down() -> void:
 	_mat.set_shader_parameter(&"locked", false)
+	_mat.set_shader_parameter(&"lime_run", 0.0)
+	_mat.set_shader_parameter(&"plate_k", 1.0)
 	_mat.set_shader_parameter(&"livery_k", 0.0)
 	_mat.set_shader_parameter(&"door", _door_was)
 	_rig.set_room_bare(room, false)
@@ -105,22 +107,27 @@ func put(s: Dictionary) -> void:
 	_rig.set_room_energy(room, _energy * float(s["level"]))
 	_mat.set_shader_parameter(&"door_open", _way() / _wall.x)  # the floor before it takes the store's light
 	var ours := float(s["lime"])
+	_mat.set_shader_parameter(&"plate_k", 1.0)
 	if ours > 0.0:
 		# The fight's dimming lies over the finished picture, so the room cannot shine through it: it goes as the room turns ours.
 		var ways: Dictionary = StreetRouteConfigData.shipped().passages
 		var light := lerpf(float(ways["in_fight"]["still_level"]), float(ways["common"]["won"]["level"]), ours)
 		_view.modulate = Color(light, light, light)
+		var brighter := light / float(ways["in_fight"]["still_level"]) * float(s["level"]) / float(_cfg["take"]["rest_level"])
+		_mat.set_shader_parameter(&"plate_k", 1.0 / brighter)  # the plates stay as dark as in the fight
 	if _view.passage_pool_now() > 1.0 - ours:
 		_view.passage_pool(1.0 - ours)  # nothing dark lies before an open store
+	_mat.set_shader_parameter(&"lime_run", float(s["run"]))
 	_rig.set_room_walked(room, float(s["lime"]) * float(StreetRouteConfigData.shipped().rooms["walked_k"]))
 
 
 ## Only the lock's own lights of a state: lamp and seam. The room's light stays whose it is (a passage's, on the way in).
 func put_light(s: Dictionary) -> void:
 	var red := float(s["red"])
+	var lamp := _rgb(_cfg["crack"]).lerp(_rgb(StreetRouteConfigData.shipped().rooms["walked_light"]), float(s["lime"]))
 	var crack := _rgb(_cfg["crack"]).lerp(_rgb(_cfg["crack_red"]), red)
 	_mat.set_shader_parameter(&"lamp_k", float(s["lamp"]))
-	_mat.set_shader_parameter(&"lamp_col", _rgb(_cfg["crack"]).lerp(_rgb(_cfg["crack_red"]), red * 0.75))
+	_mat.set_shader_parameter(&"lamp_col", lamp.lerp(_rgb(_cfg["crack_red"]), red * 0.75))
 	_mat.set_shader_parameter(&"crack", Color(crack.r, crack.g, crack.b, float(s["crack"])))
 
 

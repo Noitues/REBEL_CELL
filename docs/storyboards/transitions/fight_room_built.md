@@ -57,3 +57,8 @@ A recording of each would settle the bars and the ends.
 - D3 from the photo on, sound, the forecast legend that folds away (the screen's).
 - Speed on a real machine: only a software renderer here.
 - Built on "rooms" up to `c457ee9c`; their hall behind a bay of the World came after it and is not merged.
+
+## After the approval (30 Dec)
+- **Won:** our lime runs out of the ring along three bars across the door and round its posts (0 to 0.42 s, `take.run`), the lamp turns lime; the plates stay as dark as in the fight.
+- **Decided:** this door stays; "rooms"' painted one plays until the real screen joins. The store behind it takes the look of `WorldRoom`'s (one lamp, 0.42 dark): with the merge of the hub, not built yet.
+- **Lost:** last frame proposed to "runend": drained ring, shut dark door, empty hub; the photo is theirs. No answer yet.

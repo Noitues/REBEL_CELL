@@ -25,6 +25,7 @@ func test_won_goes_one_way_and_in_order() -> void:
 		if last > 0.0:
 			assert_eq(s["glass"], 0.0, "papers and hand are gone before the ring breaks")
 			assert_eq(s["lime"], 1.0, "the room is ours before the ring breaks")
+			assert_eq(s["run"], 1.0, "and our lime has run all the way")
 		if float(s["loot"]) > 0.0:
 			assert_eq(last, 1.0, "loot rises in an open store")
 

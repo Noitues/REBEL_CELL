@@ -3,11 +3,11 @@ extends RefCounted
 ## The lock's moments as numbers (storyboards fight_rest, fight_start_won_lost): what the door, its lamp and the room show `t` seconds
 ## after a fight is won, lost, or its boss gets to the next phase. Pure: no node, no clock. Numbers: `StreetRouteConfigData.rooms.lock.take`.
 
-## One state: `open` 0..1 of the leaves' way, `lamp`, `crack` (the store's light at the seam), `lime` 0..1 (the room is ours), `level` of
+## One state: `open` 0..1 of the leaves' way, `lamp`, `crack` (the store's light at the seam), `lime` 0..1 (the room is ours), `run` 0..1 (how far our lime has run out of the ring), `level` of
 ## the room's light, `drain` 0..1 (what was ours on the ring goes out), `loot` 0..1 (what there is to take has risen), `glass` 0..1
 ## (needles, papers and hand are in place), `bar` 0..1 (the way of the bar that falls), `red` 0..1.
 static func rest(take: Dictionary, red: float = 0.0) -> Dictionary:
-	return {"open": 0.0, "lamp": float(take["lamp"]), "crack": float(take["crack"]), "lime": 0.0, "level": float(take["rest_level"]), "drain": 0.0, "loot": 0.0,
+	return {"open": 0.0, "lamp": float(take["lamp"]), "crack": float(take["crack"]), "lime": 0.0, "run": 0.0, "level": float(take["rest_level"]), "drain": 0.0, "loot": 0.0,
 		"glass": 1.0, "bar": 0.0, "red": red}
 
 
@@ -18,6 +18,7 @@ static func won(take: Dictionary, t: float) -> Dictionary:
 	var part: Array = take["part"]
 	s["glass"] = 1.0 - _share(t, 0.0, float(take["hush"]))
 	s["lime"] = 0.0 if t <= float(lime[0]) else (0.5 if t < float(lime[1]) else 1.0)
+	s["run"] = _share(t, float(take["run"][0]), float(take["run"][1]))
 	s["open"] = _away(_share(t, float(part[0]), float(part[1])))
 	s["level"] = lerpf(float(take["rest_level"]), float(take["won_level"]), float(s["lime"]))
 	s["crack"] = 1.0 if t >= float(lime[0]) else s["crack"]
