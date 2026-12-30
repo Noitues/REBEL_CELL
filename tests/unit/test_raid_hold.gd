@@ -164,3 +164,30 @@ func test_the_bead_that_power_adds_comes_last_and_its_station_answers() -> void:
 	view.show_frame(2, true)
 	beads.advance(0.0)
 	assert_eq(view.marks.since(_unit(view, id)), INF, "shown at once nothing is on its way: all beads are drawn")
+
+
+func test_rows_of_beads_that_would_run_together_are_numbers() -> void:
+	var view := _open("drop", 2)
+	var beads := view.marks.beads
+	beads.advance(0.0)
+	var held := (view.marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return int(u["hold"]) > 0)
+	assert_gt(held.size(), 1)
+	assert_eq(beads._most(held[0]), int(view.look.number(&"HOLD_BEADS_CROWD")), "others are held beside it")
+	var alone: Dictionary = (held[0] as Dictionary).duplicate()
+	alone["corner"] = -2
+	assert_eq(beads._most(alone), int(view.look.number(&"HOLD_BEADS")))
+
+
+func test_the_camera_draws_nearer_without_a_step_aside() -> void:
+	var view := _open("drop", 1)
+	view._close = Rect2(10, 20, 100, 60)
+	assert_eq(view._area_of({"look": "same", "share": 0.5}), Rect2(35, 35, 50, 30))
+
+
+func test_on_the_map_nobody_has_beads_before_the_foam_is_there() -> void:
+	var view := _open("drop", 1)
+	view.show_frame(2)
+	view.marks.beads.advance(0.0)
+	assert_gt(view.marks.caught.size(), 1)
+	for id in view.marks.caught:
+		assert_lte(view.marks.since(_unit(view, id)), 0.0, "unit %d: it is on its way" % id)

@@ -267,7 +267,7 @@ func _row(on: CanvasItem, u: Dictionary, held: Dictionary, at: Vector2, gap: flo
 	var fresh := not _was.is_empty() and new != INF and new >= 0.0
 	var late := _late(u) if fresh else INF  # seconds since POWER's bead came
 	var shown := n - 1 if fresh and late < 0.0 else n
-	var most := int(look.number(&"HOLD_BEADS"))
+	var most := _most(u)
 	var gone := _age if not fresh and not _freed.has(id) and _was.has(id) and int(_was[id]["hold"]) == n + 1 else INF
 	var popping := gone < look.number(&"HOLD_POP")
 	var flick := late >= 0.0 and late < look.number(&"HOLD_POWER_LIGHT")
@@ -301,6 +301,14 @@ func _row(on: CanvasItem, u: Dictionary, held: Dictionary, at: Vector2, gap: flo
 		_pop(on, at + Vector2((n - (wide - 1.0) * 0.5) * gap, 0), big, c, gone)
 
 
+## How many beads unit `u` has at most before one bead with the number in it stands for them: fewer on the map where others are held at the same
+## corner, whose rows would run into its own.
+func _most(u: Dictionary) -> int:
+	var crowd := _marks.stage.near() < 0.5 and (_now["units"] as Array).any(func(o: Dictionary) -> bool:
+		return int(o["id"]) != int(u["id"]) and int(o["corner"]) == int(u["corner"]) and int(o["hold"]) > 0 and not o["out"])
+	return int(look.number(&"HOLD_BEADS_CROWD" if crowd else &"HOLD_BEADS"))
+
+
 ## How big a bead is `since` seconds after it came: it overshoots a little.
 func _come(since: float) -> float:
 	var s := clampf(since / look.number(&"HOLD_BEAD_COMES"), 0.0, 1.0)
@@ -310,7 +318,7 @@ func _come(since: float) -> float:
 ## All the beads of `held` are gone at once, `since` seconds ago.
 func _burst(on: CanvasItem, held: Dictionary, at: Vector2, gap: float, big: float, since: float) -> void:
 	var n := int(held["hold"])
-	if n > int(look.number(&"HOLD_BEADS")):
+	if n > _most(held):
 		_pop(on, at, big * COUNTED, color_of(held), since)
 		return
 	for i in n:

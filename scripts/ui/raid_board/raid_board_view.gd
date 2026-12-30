@@ -427,6 +427,8 @@ func _go_look(q: Dictionary) -> void:
 
 ## What a cue shows (city metres).
 func _area_of(q: Dictionary) -> Rect2:
+	if q.get("look", "") == "same":
+		return Rect2(_close.get_center() - _close.size * float(q["share"]) * 0.5, _close.size * float(q["share"]))
 	var pts := _points_of(q.get("look", "event"))
 	return _event_rect if pts.is_empty() else stage.area_round(pts, q["wide"], q["at"])
 
