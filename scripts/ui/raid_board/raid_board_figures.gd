@@ -27,8 +27,10 @@ const MODELS := {
 const SPREAD := 1.25
 const UNDER_FOR := 0.16
 const STAND_TURN := 0.12
+## And stands half turned, one this way, one that.
+const STAND_ASIDE := 0.42
 const WALK_TURN := 0.5
-const LOOK_APART := 0.4
+const LOOK_APART := 0.8
 const OUT_OF_STEP := 2.09
 const SUNK := 0.16
 const SUNK_LOW := 0.06
@@ -249,7 +251,7 @@ func _live(id: int, q: Dictionary, delta: float) -> Dictionary:
 	var goal := _yaw(q, st["way"])
 	st["way"] = goal
 	if went <= 0.01 and q["unit"]["kind"] == "TROOPER":  # who stands looks about, more or less to us: from there it has two legs
-		goal = wrapf(goal, -PI, PI) * lerpf(1.0, STAND_TURN, low)
+		goal = wrapf(goal, -PI, PI) * lerpf(1.0, STAND_TURN, low) + STAND_ASIDE * low * [1.0, -1.0, 0.35][floori(RaidBoardEffects.luck(id + 17) * 3.0) % 3]
 	if q["unit"]["kind"] == "TROOPER":  # no two look quite the same way
 		goal += (RaidBoardEffects.luck(id + 61) - 0.5) * LOOK_APART
 	if q["unit"]["kind"] == "TROOPER":  # who walks across the picture is half turned to us, or its far leg is lost behind it

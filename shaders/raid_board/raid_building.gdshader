@@ -201,21 +201,22 @@ void fragment() {
 		float busy = rb_busy(at.xz), one = rb_hash(vec2(UV2.x, 3.0));
 		vec2 house = at.xz - from_mid.xy * metre;
 		vec3 felt = vec3(0.033, 0.036, 0.066) * (0.72 + 0.56 * floor(one * 4.0) / 3.0); // the whole city is one slate blue mass in four tones: colour is for the light
-		vec3 roof = (mix(rb_quarter(ground, house, 1.0), felt, 0.93) + rb_pool(house) * 0.22 * (1.0 - unlit)) * mix(1.0, one > 0.6 ? 1.6 : 1.3, mark); // every roof has one tone, and its edge ends it
+		vec3 roof = (mix(rb_quarter(ground, house, 1.0), felt, 0.93) + rb_pool(house) * 0.45 * (1.0 - unlit)) * mix(1.0, one > 0.6 ? 1.6 : 1.3, mark); // every roof has one tone, and its edge ends it
 		float hue = rb_noise(at.xz * 0.05 + 21.0);
-		vec3 glow_up = hue > 0.56 ? vec3(0.9, 0.12, 0.42) : (hue > 0.44 ? vec3(0.95, 0.45, 0.15) : vec3(0.08, 0.5, 0.6));
+		vec3 glow_up = hue > 0.56 ? vec3(0.9, 0.12, 0.42) : (hue > 0.44 ? vec3(0.95, 0.45, 0.15) : vec3(0.8, 0.3, 0.16));
 		vec3 from_up = roof;
 		if (UV2.y > 2.5 && UV2.y < 3.5) { // the edge: a paler line, a tube on the big houses alone
-			vec3 crest = rb_hash(vec2(UV2.x, 13.0)) < 0.38 ? vec3(0.85, 0.12, 0.5) : (rb_hash(vec2(UV2.x, 13.0)) < 0.68 ? vec3(0.95, 0.45, 0.1) : vec3(0.12, 0.75, 0.75));
-			float tube = max(step(0.45, one) * mark, step(0.8 - 0.14 * busy, rb_hash(vec2(UV2.x, 29.0)))); // one house in five wears a tube round its roof
-			from_up = mix(roof * mix(1.2, 1.5, mark), crest * mix(1.0, 1.8, mark) * (1.0 - unlit), tube);
+			vec3 crest = rb_hash(vec2(UV2.x, 13.0)) < 0.38 ? vec3(0.85, 0.12, 0.5) : (rb_hash(vec2(UV2.x, 13.0)) < 0.68 ? vec3(0.95, 0.45, 0.1) : vec3(0.75, 0.2, 0.16));
+			float lively = smoothstep(0.5, 0.75, rb_noise(house * 0.06 + 40.0)); // tubes keep together: a few lively quarters in a quiet city
+			float tube = max(step(0.8 - 0.35 * lively, one) * mark, step(0.985 - 0.2 * lively, rb_hash(vec2(UV2.x, 29.0))));
+			from_up = mix(roof * mix(1.2, 1.5, mark), crest * mix(0.6, 1.0, mark) * (1.0 - unlit), tube);
 		} else if (UV2.y > 1.5 && UV2.y < 3.5) from_up = roof * mix(1.0, 0.5, mark);
 		else if (UV2.y < 0.75) {
 			from_up = quarter * (out_dir.z > 0.6 ? 0.023 : (out_dir.x < 0.0 ? 0.03 : 0.018)) * (1.0 + 0.6 * busy);
 			from_up = mix(roof * 0.6, from_up * 1.25, mark); // small houses are one mass, only the big ones have walls to see
 			vec2 lot = vec2(UV.x, up) / vec2(26.0, 22.0), in_lot = fract(lot);
 			float lit_up = step(1.0 - 0.02 * busy - 0.05 * mark, rb_hash(floor(lot) + UV2.x)) * step(0.18, in_lot.x) * step(in_lot.x, 0.82) * step(0.25, in_lot.y) * step(in_lot.y, 0.8);
-			from_up += mix(vec3(1.0, 0.62, 0.24), vec3(0.3, 0.85, 1.0), step(0.82, one)) * lit_up * mix(0.7, 1.1, mark) * (1.0 - unlit);
+			from_up += mix(vec3(1.0, 0.62, 0.24), vec3(1.0, 0.45, 0.5), step(0.82, one)) * lit_up * mix(0.7, 1.1, mark) * (1.0 - unlit);
 			float shops = step(0.3, rb_hash(vec2(floor(UV.x / 26.0), UV2.x))) * step(up, 9.0) * step(0.5, busy); // the light of its shops lies along the street
 			from_up += glow_up * shops * mix(0.6, 1.7, mark) * (0.5 + 0.5 * busy) * (1.0 - unlit);
 		} else if (UV2.y > 8.5) from_up = roof * 1.05;

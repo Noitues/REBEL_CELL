@@ -119,21 +119,21 @@ const ZONES := 3
 @export var smoke_step: float = 9.0
 @export var smoke_high: float = 210.0
 @export var smoke_big: float = 21.0
-@export var smoke_color: Color = Color("#3a302d")
+@export var smoke_color: Color = Color("#4a3d38")
 ## The dust of concrete: its colour, how far it rolls (metres), how long it hangs (seconds), how many clouds.
 ## The light of a heavy landing, and the ink round a small stone (world units).
 @export var impact: Color = Color("#ffe9c0")
 @export var chip_line: float = 0.06
 @export var dust_color: Color = Color("#a3968a")
 @export var dust_wide: float = 88.0
-@export var dust_seconds: float = 1.3
+@export var dust_seconds: float = 1.9
 @export var dust_clouds: int = 26
 ## How wide the street cracks under a container (metres).
 @export var crack_wide: float = 240.0
 ## Plates of the street that stay lifted round a container, and how deep it sinks in (shares of its height).
 @export var plates: int = 11
 ## A container that has landed stands on its corner by this much (radians): the street gave way under it.
-@export var box_paint: Color = Color(1.3, 1.24, 1.16)
+@export var box_paint: Color = Color(0.95, 0.84, 0.74)
 @export var box_tilt: float = 0.11
 @export var box_sunk: float = 0.14
 ## How tall a TROOPER stands (metres: bigger than life, so it reads; the others in proportion), and between two units.

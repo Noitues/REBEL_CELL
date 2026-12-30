@@ -37,7 +37,7 @@ void fragment() {
 	vec3 way = normalize(vec3(lump, 0.6));
 	float light = dot(way, normalize(vec3(-0.45, 0.8, 0.3)));
 	vec3 col = tone * (light > 0.6 ? vec3(1.1, 0.97, 0.82) : (light > 0.08 ? vec3(0.72, 0.63, 0.56) : vec3(0.36, 0.31, 0.31)));
-	col += rb_neon(rb_noise(at * 0.12 + 5.0)) * col * 0.38 * step(0.35, abs(way.x)) * (1.0 - rb_dark(at)); // the shops beside it
+	col += rb_neon(rb_noise(at * 0.12 + 5.0)) * col * 0.14 * step(0.35, abs(way.x)) * (1.0 - rb_dark(at)); // the shops beside it
 	col = mix(tone * 0.2, col, step(0.028, left)); // lined where it stands before the street or another
 	ALBEDO = (col + rb_fire(at, rc_time(TIME)) * 0.4) * mix(1.0, 0.45, rb_dark(at));
 	ALPHA = 0.9 * (1.0 - 0.75 * smoothstep(0.35, 1.0, age)) * smoothstep(0.0, 0.05 + 0.25 * age, left); // thin at its edge, thinner as it settles

@@ -14,7 +14,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from raid_kit import *  # noqa: E402,F403
 
-HIP, KNEE = (.12, .53, -.01), (.175, .285, .035)
+HIP, KNEE = (.12, .61, -.01), (.155, .335, .035)
+# What stands on a trooper's hips is built this much lower than it stands: long legs show under its rifle, seen from above.
+LIFT = .08
 
 
 def aerial(m, foot, tip):
@@ -34,7 +36,7 @@ def trooper():
         m.add(plated(hip.lerp(knee, .12) + Vector((s * .012, 0, .008)), hip.lerp(knee, .88) + Vector((s * .012, 0, .008)), .125, .105, .135), SHELL, bevel=.012)
         m.add(slab(ngon(8, .05), -.07, .07), IRON, put=at(*knee, ry=90), bevel=.008)
         m.part(f"shin{i}", knee)
-        foot = Vector((s * .265, .075, -.02 + s * .06))
+        foot = Vector((s * .21, .075, -.02 + s * .06))
         m.add(limb(knee, foot, .04, .036), DARK)
         m.add(plated(knee + Vector((0, -.015, .015)), foot + Vector((0, .015, .008)), .15, .135, .165), SHELL, bevel=.012)
         m.add(box(.10, .07, .05, .8), SHELL_2, put=at(knee.x, knee.y + .005, knee.z + .065, rx=-12), bevel=.01)
@@ -83,6 +85,13 @@ def trooper():
     m.add(box(.135, .042, .034), GREEN, LAMP, put=skull @ at(0, .987, .132))
     m.add(box(.08, .04, .04), SHELL_2, put=skull @ at(0, .942, .118), bevel=.008)
     aerial(m, (-.14, .91, -.12), (-.18, 1.22, -.16))
+    up = Vector((0, LIFT, 0))
+    legs = ("leg", "shin")
+    m.lamps = [p + up for p in m.lamps]
+    m.tris = [t if t[1].startswith(legs) else ([(p + up, *rest) for p, *rest in t[0]], *t[1:]) for t in m.tris]
+    for name in m.pivots:
+        if not name.startswith(legs):
+            m.pivots[name] = m.pivots[name] + up
     return m
 
 

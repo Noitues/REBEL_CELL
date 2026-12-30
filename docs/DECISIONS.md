@@ -10549,3 +10549,5 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   mint, flames have less yellow and a red edge, fire lights houses in two steps and not far. A combo's loop is gone at once when the camera leaves (`PencilSet.drop`). Street lamps are amber.
 - House rules the raid's panels had broken, found by the tests linked to the branch: a site that was lost reads TAKEN on the raid report (ruling 6.2; it said SEIZED), the page tab, the combo stickers and the upgrade pick end with a skip
   (`MotionSkip`) and name their curves, the crew's plates follow the skin.
+- After round 21 (average 7.0): neon tubes on the map keep to a few lively quarters and are never cyan, and the streets in play are brighter than anything of the city, in a blackout too. Troopers have longer legs, a narrower stance and stand
+  half turned (`LIFT`, `STAND_ASIDE`). A highway over a falling container is cut away as over a JAM. Dust stays longer and is the colour of concrete, the container is darker and rustier, FALSE ORDERS' arrows break up on the wet road.

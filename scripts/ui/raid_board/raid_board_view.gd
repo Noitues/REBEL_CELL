@@ -22,7 +22,7 @@ const WALL_SAYS := "Nobody walks through it. A truck rams it open." # TR
 ## A crowd that turns round is seen from so much further off than others: its circle stays under the bar.
 const CROWD_ROOM := 1.15
 ## The close look aims so far (metres) above what it is about, as the turn bar covers the top of the picture.
-const UNDER_BAR := 11.0
+const UNDER_BAR := 14.0
 const EXTRAS := [["DOUBLE", "DOUBLE UP", "double", "upgrades", "DOUBLE"], ["WIRE", "TRIPWIRES", "wire", "upgrades", "WIRES"], ["YARD", "CONTAINER", "yard", "sites", "FREIGHT"], ["REROUTE", "REROUTE", "reroute", "cards", "REWIRE"]] # TR
 const EDGE := 18.0
 const PAPER_W := 196.0
@@ -172,7 +172,7 @@ func show_frame(i: int, jump: bool = false) -> void:
 	if (sprung >= 0 or box >= 0) and not Settings.reduce_motion and wants_close_look(_frame, _seen_round):
 		_seen_round = int(_frame["round"])
 		_go_close(_event_area(model.corners[sprung] if sprung >= 0 else model.middle(box)[0], sprung))
-		_open_on = model.corners[sprung] if _is_jam(sprung) else Vector2.INF
+		_open_on = model.corners[sprung] if _is_jam(sprung) else (model.middle(box)[0] if box >= 0 and sprung < 0 else Vector2.INF)  # a highway over it is cut away
 		_stay = look.close_seconds * (JAM_STAY if _is_jam(sprung) else 1.0)
 		if _in < 1.0 or _pan < 1.0:
 			_waits = true

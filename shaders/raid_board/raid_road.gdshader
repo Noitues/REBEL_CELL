@@ -116,7 +116,7 @@ void fragment() {
 			float fall = 1.08 * exp(-dot(d, d) / 360.0);
 			fall *= smoothstep(lamp_step * 0.5, lamp_step * 0.34, abs(d.x)) * ends;
 			float lies = 0.5 * clamp(fall, 0.0, 1.0) + 0.5 * floor(clamp(fall + 0.06 * (fine - 0.5), 0.0, 1.0) * 3.0 + 0.3) / 3.0; // half in three steps, half as light falls: rings only would be a stain
-			col += vec3(1.0, 0.62, 0.26) * (0.015 + 2.5 * col) * lies * lies * 1.3 * (1.0 - dark) * smoothstep(road_half + 1.0, road_half + 9.0, left);
+			col += vec3(1.0, 0.62, 0.26) * (0.015 + 2.5 * col) * lies * lies * 0.95 * (1.0 - dark) * smoothstep(road_half + 1.0, road_half + 9.0, left);
 			// and its image in the wet, a broken streak towards the camera
 			vec2 ax = dFdx(at.xz), ay = dFdy(at.xz), ux = dFdx(UV), uy = dFdy(UV);
 			float det = ax.x * ay.y - ax.y * ay.x;
@@ -127,7 +127,7 @@ void fragment() {
 				float along = dot(d, to), across = abs(dot(d, vec2(-to.y, to.x)));
 				float wave = rb_noise(vec2(along * 0.4, 3.0 + n + step(0.0, dot(d, vec2(-to.y, to.x))) * 9.0));
 				float image = step(4.0, along) * step(along, 36.0) * step(across, (0.7 + 0.7 * wave) * (1.0 - along / 44.0)) * step(0.3, rb_noise(vec2(along * 0.9 + n * 7.0, 2.0))) * (1.0 - along / 40.0);
-				col += lamp * 0.24 * image * (1.0 - dark) * (kind == ROAD ? 1.0 : 0.35) * (0.45 + 0.55 * step(0.5, worn));
+				col += lamp * 0.15 * image * (1.0 - dark) * (kind == ROAD ? 1.0 : 0.35) * (0.45 + 0.55 * step(0.5, worn));
 			}
 		}
 	}
@@ -149,7 +149,7 @@ void fragment() {
 				vec2 seen = shop_at(x, side, COLOR.b);
 				float bars = step(0.5, rb_noise(vec2(x * 0.3, back * 0.02 + 3.0))) * step(0.3, rb_noise(vec2(x * 0.12, back * 0.3)));
 				float far = back < 13.0 ? 1.0 : (back < 21.0 ? 0.4 : 0.0);
-				if (seen.x >= 0.0) col += mix(rb_neon(seen.x), vec3(1.0), 0.08) * power * 0.13 * bars * far * step(seen.y, 11.0) * (0.45 + 0.55 * step(0.47, worn));
+				if (seen.x >= 0.0) col += mix(rb_neon(seen.x), vec3(1.0), 0.08) * power * 0.2 * bars * far * step(seen.y, 11.0) * (0.45 + 0.55 * step(0.47, worn));
 			}
 		}
 	}
@@ -157,8 +157,8 @@ void fragment() {
 
 	if (kind != LAMP) col = rb_cap(col, 0.42);
 	col = mix(rb_linear(far_tone) * (kind == WALK ? 1.5 : 1.0), col, stuff);
-	vec3 seen = col * (kind == LAMP ? 1.0 : rb_focus(at.xz) * rb_hush(at.xz)) * mix(1.0, 0.35, dark * (1.0 - torch)) * mix(vec3(1.0), vec3(5.6, 4.8, 3.1), torch * stuff);
+	vec3 seen = col * (kind == LAMP ? 1.0 : rb_focus(at.xz) * rb_hush(at.xz)) * mix(1.0, 0.35, dark * (1.0 - torch)) * mix(vec3(1.0), vec3(6.3, 4.5, 2.2), torch * stuff);
 	if (kind != LAMP && stuff > 0.5) seen = rb_cap(seen, 0.33);
-	if (cut_off < 0.04) seen = vec3(0.012);
+	if (cut_off < 0.012) seen = vec3(0.012);
 	ALBEDO = seen + rb_fire(at.xz, rc_time(TIME)) * mix(0.7, 0.1 + 5.0 * col.g, stuff);
 }
