@@ -107,7 +107,7 @@ func strike(p_model: RaidBoardModel, before: Dictionary, now: Dictionary, walk: 
 					run = stage.effects.takes(q["kind"], far)
 				var wait := maxf(walk, run)
 				_reached[id] = -wait
-				stage.figures.knock(id, wait, q["kind"])
+				stage.figures.knock(id, wait, q["kind"], at)  # JOIN (acts): where it comes from
 				if q["kind"] == "FIRE":
 					lit[int(u["corner"])] = wait
 		var groups := lit.keys()

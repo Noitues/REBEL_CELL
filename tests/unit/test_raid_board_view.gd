@@ -188,14 +188,19 @@ func test_a_model_wears_the_symbol_of_the_map() -> void:
 func test_a_model_walks_by_the_way_it_covers_and_every_part_has_a_pose() -> void:
 	var rest := RaidBoardPoses.rest()
 	var walking := rest.merged({"gait": 1.0, "go": 1.0}, true)
-	var caught := rest.merged({"held": 1.0, "hit": 1.0, "ram": 1.0, "t": 0.3}, true)
+	var caught := rest.merged({"hit": 1.0, "ram": 1.0, "t": 0.3}, true)
 	for kind: String in RaidBoardFigures.MODELS:
 		var model: Node3D = (RaidBoardFigures.MODELS[kind] as PackedScene).instantiate()
 		var moved := 0
+		var built := {}
 		for part: Node3D in model.get_children():
-			for s: Dictionary in [rest, walking, caught]:
-				assert_true(RaidBoardPoses.part(kind, part.name, s).is_finite(), "%s %s" % [kind, part.name])
-			moved += int(not RaidBoardPoses.part(kind, part.name, walking).is_equal_approx(RaidBoardPoses.part(kind, part.name, rest)))
+			built[part.name] = part.position
+		var stands := RaidBoardRig.solve(kind, built, rest, {})
+		var walks := RaidBoardRig.solve(kind, built, walking, {})
+		for part: Node3D in model.get_children():
+			for at: Dictionary in [stands, walks, RaidBoardRig.solve(kind, built, caught, {})]:
+				assert_true((at[part.name] as Transform3D).is_finite(), "%s %s" % [kind, part.name])
+			moved += int(not (walks[part.name] as Transform3D).is_equal_approx(stands[part.name]))
 		assert_gt(moved, 1, "%s moves its parts as it walks" % kind)
 		assert_false(RaidBoardPoses.root(kind, caught).is_equal_approx(RaidBoardPoses.root(kind, rest)), "%s takes the blow" % kind)
 		model.free()

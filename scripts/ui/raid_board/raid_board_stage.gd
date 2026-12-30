@@ -111,6 +111,7 @@ func _init(p_look: RaidBoardLookData) -> void:
 	figures = RaidBoardFigures.new(look)
 	bits = RaidBoardBits.new(look)
 	figures.bits = bits
+	figures.pulled.connect(effects.tug)  # JOIN (acts): the foam stretches as one pulls at it
 	_view.add_child(figures)
 	_view.add_child(bits)
 	_all(&"far_light", look.far_light)

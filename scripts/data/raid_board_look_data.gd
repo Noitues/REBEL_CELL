@@ -154,6 +154,10 @@ const ZONES := 3
 @export var smoke_high: float = 210.0
 @export var smoke_big: float = 21.0
 @export var smoke_color: Color = Color("#4a3d38")
+## A unit that has burnt (RaidBoardFigures): what is left of its paint, the stains on it, and what those are before.
+@export var soot: Color = Color("#dbc9ba")
+@export var soot_stain: Color = Color("#332b28")
+@export var soot_first: Color = Color("#996b45")
 ## The dust of concrete: its colour, how far it rolls (metres), how long it hangs (seconds), how many clouds.
 ## The light of a heavy landing, and the ink round a small stone (world units).
 @export var impact: Color = Color("#ffe9c0")

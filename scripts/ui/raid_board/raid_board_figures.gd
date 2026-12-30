@@ -2,8 +2,11 @@ class_name RaidBoardFigures
 extends Node3D
 ## The units as models, for when the camera is close: Solace's machines in worn ivory plate, after
 ## docs/art_reference/raid/gemini_target/units.jpg. Each wears its map symbol as a red light built into its armour, and goes the way it
-## faces. Built by tools/art_pipeline/raid/build_raid_units.py, a trooper 1 high, in parts that RaidBoardPoses moves. View only: the
-## marks say who stands where.
+## faces. Built by tools/art_pipeline/raid/build_raid_units.py, a trooper 1 high, in parts that RaidBoardRig hangs on each other: they walk by
+## RaidBoardPoses and act by RaidBoardActs. View only: the marks say who stands where.
+
+## Who stands at city point `at` heaves at what holds it.
+signal pulled(at: Vector2)
 
 const BODY := preload("res://shaders/raid_board/raid_body.gdshader")
 const INK := preload("res://shaders/raid_board/raid_body_ink.gdshader")
@@ -37,6 +40,8 @@ const SUNK_LOW := 0.06
 const ORDER := 6
 ## Where flames cling to a unit (shares of its height).
 const BURNS: Array[Vector3] = [Vector3(-0.3, 0.62, 0.15), Vector3(0.28, 0.4, 0.2), Vector3(0.05, 0.05, 0.3), Vector3(-0.2, 0.1, 0.25)]
+## A low machine has them lower.
+const BURNS_AT := {"SCOUT": 0.3, "BIKE": 0.6, "TROOPER": 0.7}
 ## How far a model leans back to the camera (0 upright, 1 flat to it); its light leans the rest.
 const LEAN := 0.5
 ## Seconds a trap's hit takes to pass, and to get going or stop.
@@ -46,6 +51,23 @@ const START := 0.12
 const TURN := 9.0
 const UNDER_BOX := 4
 const AT_REST := 0.6
+## Seconds an act takes to have a unit, or to leave it to itself.
+const ACT_TAKES := 0.12
+## How far (radians) a unit turns to a danger at most, and how near (its own heights) one is that is under its own foot.
+const FACE_MOST := 1.2
+const UNDERFOOT := 1.2
+## The soot on a unit that has burnt (its colours: look.soot, look.soot_stain): how much of it, and seconds until it is all there; how high its smoke is (heights).
+const SOOT_WEAR := 0.85
+const WEAR := 0.5
+const SOOT_SECONDS := 0.7
+const FUMES := 11
+## Not before the fire round it has fallen (seconds): against high flames it is only dark spots.
+const FUMES_AFTER := 2.4
+const FUME_HIGH := 1.7
+const FUME_WIDE := 0.17
+const FUME_BULK := 0.7
+## It rises behind what burns: its symbol stays in sight.
+const FUME_FROM := Vector2(0.75, -0.6)
 
 var look: RaidBoardLookData
 ## The highways over the streets (city metres).
@@ -57,7 +79,7 @@ var low := 0.0
 ## The street lamps (city metres): the nearest one lights a unit.
 var lamps: PackedVector2Array = []
 var _bodies: Dictionary = {}  # unit id -> Node3D: its parts under "Model", its beam and its pool of light
-var _states: Dictionary = {}  # unit id -> RaidBoardPoses state, plus at (metres), yaw (0 = at the camera), mat, rest
+var _states: Dictionary = {}  # unit id -> RaidBoardPoses state, plus at (metres), yaw (0 = at the camera), mat, rest; its act: name, since (seconds from the blow), from (the pose it began in), pose (now), to (the danger), lead, held, soot (0 to 1), new
 ## Where the digits of a unit that breaks up go.
 var bits: RaidBoardBits
 ## Units a hit is about to reach, or has: id -> {after: seconds until then, by: the piece, white: seconds it stays white}.
@@ -101,9 +123,9 @@ func _deck_by(p: Vector2) -> Vector4:
 	return out
 
 
-## A hit by piece `by` reaches unit `id` in `after` seconds: until then it stands as it did.
-func knock(id: int, after: float, by: String) -> void:
-	knocks[id] = {"after": after, "by": by, "white": look.hit_hold}
+## A hit by piece `by` that comes from city point `from` reaches unit `id` in `after` seconds: until then it stands as it did, or sees it come.
+func knock(id: int, after: float, by: String, from: Vector2 = Vector2.INF) -> void:
+	knocks[id] = {"after": after, "by": by, "white": look.hit_hold, "from": from}
 
 
 ## Whether a model stands in `area` (city metres).
@@ -119,6 +141,8 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 	visible = near > 0.01
 	if not visible:
 		knocks.clear()
+		for st: Dictionary in _states.values():
+			st["new"] = true  # whatever happens meanwhile has happened when they are seen again
 		return
 	for id: int in _bodies.keys():
 		if not units.has(id):
@@ -137,10 +161,11 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		var st := _live(id, q, delta)
 		b.transform = Transform3D(stand.scaled(Vector3.ONE * maxf(near, 0.01) * look.body_high * bulk * look.metre), Vector3(q["at"].x, ROAD * low, q["at"].y) * look.metre + facing.z * IN_FRONT * maxf(0.0, 1.0 - low * 8.0))
 		var model: Node3D = b.get_node("Model")
-		model.transform = Transform3D(Basis(Vector3.UP, st["yaw"]).scaled(Vector3(1.0, q.get("flat", 1.0), 1.0)), Vector3.ZERO) * RaidBoardPoses.root(u["kind"], st)
+		var turned: float = st["yaw"] + clampf(st["to"], -FACE_MOST, FACE_MOST) * float(st["pose"].get("face", 0.0))
+		var places := RaidBoardRig.solve(u["kind"], st["rest"], st, st["pose"], st["to"], st["lead"])
+		model.transform = Transform3D(Basis(Vector3.UP, turned).scaled(Vector3(1.0, q.get("flat", 1.0), 1.0)), Vector3.ZERO) * (places["root"] as Transform3D)
 		for part: Node3D in model.get_children():
-			var home: Vector3 = st["rest"][part.name]
-			part.transform = Transform3D(Basis.IDENTITY, home) * RaidBoardPoses.part(u["kind"], part.name, st)
+			part.transform = places[part.name]
 		var mat: ShaderMaterial = st["mat"]
 		mat.set_shader_parameter(&"sign_color", q["tint"])
 		mat.set_shader_parameter(&"fire_color", look.fire)
@@ -150,6 +175,10 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		mat.set_shader_parameter(&"flash", 1.0 if knocks.has(id) and not free and float(knocks[id]["white"]) > 0.0 else 0.0)
 		mat.set_shader_parameter(&"hot", 1.0 if not free and u["by"] == "FIRE" and int(u["hold"]) > 0 else 0.0)
 		mat.set_shader_parameter(&"dim", look.dark_body if u["dark"] else 1.0)
+		if st["soot"] > 0.0:
+			mat.set_shader_parameter(&"paint_all", Palette.NO_TINT.lerp(look.soot, st["soot"]))
+			mat.set_shader_parameter(&"stain", look.soot_first.lerp(look.soot_stain, st["soot"]))
+			mat.set_shader_parameter(&"wear", lerpf(WEAR, SOOT_WEAR, st["soot"]))
 		var over := _deck_by(q["at"]) if low > 0.5 else Vector4.ZERO
 		for m: ShaderMaterial in [mat, mat.next_pass]:
 			m.set_shader_parameter(&"deck", over)
@@ -166,7 +195,8 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		var nose := model.global_transform.basis.z
 		under.set_shader_parameter(&"way", Vector2(nose.x, nose.z).normalized())
 		_torch(q, near)
-		_alight(b, not free and u["by"] == "FIRE" and int(u["hold"]) > 0)
+		_alight(b, not free and u["by"] == "FIRE" and int(u["hold"]) > 0, BURNS_AT.get(u["kind"], 1.0))
+		_fume(b, not free and u["by"] == "FIRE" and int(u["hold"]) > 0, BURNS_AT.get(u["kind"], 1.0), float(st["since"]) >= RaidBoardActs.ALL * 0.5, delta)
 
 
 ## Unit `id` of `kind` is out: its model stands white for a moment, then comes apart into digits. Without a model of it
@@ -222,32 +252,23 @@ func _come_apart(delta: float) -> void:
 ## Moves the state of unit `id` on by `delta` and the way it went since the last time.
 func _live(id: int, q: Dictionary, delta: float) -> Dictionary:
 	var st: Dictionary = _states[id]
+	var kind: String = q["unit"]["kind"]
 	var went: float = (q["at"] as Vector2).distance_to(st["at"])
 	st["at"] = q["at"]
 	var held := 1.0 if int(q["unit"]["hold"]) > 0 else 0.0
 	if Settings.reduce_motion:
+		var act := _holds(kind, q["unit"]["by"]) if held > 0.0 else ""
 		st.merge(RaidBoardPoses.rest(), true)
-		st["held"] = held
+		st.merge({"held": held, "name": act, "since": RaidBoardActs.ALL, "act": held, "new": true, "soot": 1.0 if held > 0.0 and q["unit"]["by"] == "FIRE" else st["soot"]}, true)
+		st["pose"] = _mirrored(RaidBoardActs.end_pose(act, id), st["lead"]) if act != "" else {}
 		st["yaw"] = _yaw(q, st["yaw"])
 		return st
-	if knocks.has(id):
-		var k: Dictionary = knocks[id]
-		if float(k["after"]) > 0.0:
-			k["after"] -= delta
-			held = 0.0
-			if float(k["after"]) <= 0.0:
-				st["hit"] = 1.0
-				st["by"] = k["by"]
-		else:
-			k["white"] -= delta
-	elif held > st["held"] and delta > 0.0:
-		st["hit"] = 1.0
-	st["held"] = held
-	st["hit"] = move_toward(st["hit"], 0.0, delta / HIT)
-	st["gait"] = fmod(st["gait"] + went / (look.body_high * bulk * RaidBoardPoses.GAIT_LONG) * TAU, TAU * 1000.0)
+	var stops: bool = st["go"] > 0.5 and went <= 0.01 and low > 0.5 and delta > 0.0
+	st["gait"] = fmod(st["gait"] + went / (look.body_high * bulk * float(RaidBoardPoses.GAIT_LONG[kind])) * TAU, TAU * 1000.0)
 	st["go"] = move_toward(st["go"], 1.0 if went > 0.01 and float(q.get("ram", 0.0)) <= 0.0 else 0.0, delta / START)
 	st["ram"] = q.get("ram", 0.0)
 	st["t"] = _t + id * 1.9
+	_act(id, q, st, held, went > 0.01, stops, delta)
 	var goal := _yaw(q, st["way"])
 	st["way"] = goal
 	if went <= 0.01 and q["unit"]["kind"] == "TROOPER":  # who stands looks about, more or less to us: from there it has two legs
@@ -259,6 +280,93 @@ func _live(id: int, q: Dictionary, delta: float) -> Dictionary:
 		goal = side * lerpf(1.0, lerpf(WALK_TURN, 1.0, smoothstep(1.3, 2.9, absf(side))), low)
 	st["yaw"] = rotate_toward(st["yaw"], goal, delta * TURN)
 	return st
+
+
+## What unit `id` does about what happens to it: the act that is on, `delta` later.
+func _act(id: int, q: Dictionary, st: Dictionary, held: float, walks: bool, stops: bool, delta: float) -> void:
+	var kind: String = q["unit"]["kind"]
+	var before := float(st["since"])
+	st["since"] = minf(before + delta, RaidBoardActs.ALL)
+	for heave: float in RaidBoardActs.heaves(st["name"]):
+		if before < heave and st["since"] >= heave:
+			pulled.emit(q["at"])
+	st["hit"] = move_toward(st["hit"], 0.0, delta / HIT)
+	if knocks.has(id):
+		var k: Dictionary = knocks[id]
+		var act := RaidBoardActs.named(kind, k["by"]) if held > 0.0 else ""
+		var waits: bool = float(k["after"]) > 0.0
+		if waits:
+			k["after"] = float(k["after"]) - delta
+			held = 0.0 if float(k["after"]) > 0.0 else held
+			if float(k["after"]) <= 0.0 and act == "":
+				st["hit"] = 1.0
+				st["by"] = k["by"]
+		else:
+			k["white"] -= delta
+		if act != "" and -float(k["after"]) >= RaidBoardActs.begins(act) and not k.has("on"):
+			k["on"] = true
+			_danger(id, q, st, k)
+			_begin(st, act, 0.0)
+		if k.has("on") and waits:  # it counts from the blow, whose moment may yet shift
+			st["since"] = -float(k["after"])
+	if held > st["held"] and not knocks.has(id) and (delta > 0.0 or st["new"]):
+		_begin(st, _holds(kind, q["unit"]["by"]), RaidBoardActs.ALL if st["new"] or Settings.reduce_effects else 0.0)
+	elif held > 0.0 and held > st["held"] and knocks.has(id) and not knocks[id].has("on"):
+		_begin(st, RaidBoardActs.HELD, 0.0)
+	elif held < st["held"] and not knocks.has(id):
+		_begin(st, RaidBoardActs.FREE, RaidBoardActs.ALL if st["new"] else 0.0)
+	elif held <= 0.0 and not (knocks.has(id) and knocks[id].has("on")):
+		if stops:
+			_begin(st, RaidBoardActs.named(kind, RaidBoardActs.STOP), 0.0)
+		elif walks and st["name"] != "" and st["name"] != RaidBoardActs.GO:
+			_begin(st, RaidBoardActs.GO, 0.0)
+	if st["name"] in [RaidBoardActs.FREE, RaidBoardActs.GO] and st["since"] >= RaidBoardActs.ends(st["name"], id):
+		st["name"] = ""
+	st["held"] = held
+	if delta > 0.0:
+		st["new"] = false
+	st["pose"] = _mirrored(RaidBoardActs.pose(st["name"], st["since"], st["from"], id), st["lead"])
+	st["act"] = move_toward(st["act"], 0.0 if st["name"] in ["", RaidBoardActs.GO] else 1.0, delta / ACT_TAKES) if float(st["since"]) < RaidBoardActs.ALL * 0.5 else 1.0
+	st["spun"] = fmod(float(st["spun"]) + float(st["pose"].get("spin", 0.0)) * delta, TAU * 1000.0)
+	if held > 0.0 and q["unit"]["by"] == "FIRE":
+		st["soot"] = move_toward(st["soot"], 1.0, delta / SOOT_SECONDS) if float(st["since"]) < RaidBoardActs.ALL * 0.5 else 1.0
+
+
+## The act of a unit of `kind` that `by` holds: any hold has one.
+func _holds(kind: String, by: String) -> String:
+	var own := RaidBoardActs.named(kind, by) if by != "" else ""
+	return own if own != "" else RaidBoardActs.HELD
+
+
+## Act `act` begins, `since` seconds after its blow, in the pose the unit is in.
+func _begin(st: Dictionary, act: String, since: float) -> void:
+	st["from"] = _mirrored(st["pose"], st["lead"])
+	st["name"] = act
+	st["since"] = since
+
+
+## Acts are written for a unit that leads with its left; `lead` 0 leads with its right.
+func _mirrored(pose: Dictionary, lead: int) -> Dictionary:
+	if lead == 1:
+		return pose
+	var out := pose.duplicate()
+	for c: String in ["hip", "turn", "whole", "head"]:
+		if out.has(c):
+			var v: Vector3 = out[c]
+			out[c] = Vector3(-v.x, v.y, v.z) if c == "hip" else Vector3(v.x, -v.y, -v.z)
+	return out
+
+
+## Where what is about to strike unit `id` comes from: what is right under it has it by its lead foot.
+func _danger(id: int, q: Dictionary, st: Dictionary, k: Dictionary) -> void:
+	var from: Vector2 = k.get("from", Vector2.INF)
+	var way := from - (q["at"] as Vector2)
+	if from == Vector2.INF or way.length() < look.body_high * bulk * UNDERFOOT:
+		var feet: Array = RaidBoardRig.FEET.get(q["unit"]["kind"], [Vector3.BACK, Vector3.BACK])
+		var foot: Vector3 = feet[int(RaidBoardRig.LEADS.get(q["unit"]["kind"], [0, 0])[st["lead"]])] if q["unit"]["kind"] == "SCOUT" else Vector3.BACK
+		st["to"] = atan2(foot.x, foot.z)
+		return
+	st["to"] = wrapf(_yaw({"look": way.normalized()}, 0.0) - float(st["yaw"]), -PI, PI)
 
 
 ## The way it faces: where it goes, or as it did.
@@ -279,7 +387,7 @@ func _lamp_by(at: Vector2) -> Vector4:
 
 
 ## Flames cling to a unit the fire holds.
-func _alight(b: Node3D, on: bool) -> void:
+func _alight(b: Node3D, on: bool, tall: float) -> void:
 	var fire := b.get_node_or_null("Flames") as MultiMeshInstance3D
 	if not on or Settings.reduce_effects:
 		if fire != null:
@@ -297,7 +405,7 @@ func _alight(b: Node3D, on: bool) -> void:
 	mm.instance_count = BURNS.size()
 	var from := 0.0  # it burns at once
 	for i in BURNS.size():
-		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(0.3, 0.42 - 0.05 * i, 1.0)), BURNS[i]))
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(0.3, 0.42 - 0.05 * i, 1.0)), BURNS[i] * Vector3(1.0, tall, 1.0)))
 		mm.set_instance_custom_data(i, Color(from, RaidBoardEffects.luck(i + int(b.get_instance_id() % 50)) * 0.5, 0.0))
 	fire = MultiMeshInstance3D.new()
 	fire.name = "Flames"
@@ -308,6 +416,42 @@ func _alight(b: Node3D, on: bool) -> void:
 	mat.set_shader_parameter(&"front", 1000.0)
 	fire.material_override = mat
 	b.add_child(fire)
+
+
+## Smoke rises from a unit the fire holds, as long as it does.
+func _fume(b: Node3D, on: bool, tall: float, at_once: bool, delta: float) -> void:
+	var smoke := b.get_node_or_null("Fumes") as MultiMeshInstance3D
+	if not on or Settings.reduce_effects:
+		if smoke != null:
+			smoke.queue_free()
+			smoke.name = "Blown"
+		return
+	if smoke == null:
+		var card := QuadMesh.new()
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_custom_data = true
+		mm.mesh = card
+		mm.instance_count = FUMES
+		for i in FUMES:
+			mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3((RaidBoardEffects.luck(i + 3) - 0.5) * 0.35, FUME_FROM.x * tall, FUME_FROM.y)))
+			mm.set_instance_custom_data(i, Color(FUMES_AFTER, RaidBoardEffects.luck(i + 17), float(i) / FUMES, FUME_HIGH * look.body_high * bulk * look.metre))
+		smoke = MultiMeshInstance3D.new()
+		smoke.name = "Fumes"
+		smoke.multimesh = mm
+		smoke.custom_aabb = AABB(Vector3.ONE * -3.0, Vector3.ONE * 6.0)
+		var mat := ShaderMaterial.new()
+		mat.shader = RaidBoardEffects.PLUME
+		mat.render_priority = ORDER + 2
+		mat.set_shader_parameter(&"tone", look.smoke_color)
+		mat.set_shader_parameter(&"wide", FUME_WIDE)
+		mat.set_shader_parameter(&"thin", FUME_WIDE * 0.35)
+		mat.set_shader_parameter(&"bulk", FUME_BULK)
+		smoke.material_override = mat
+		b.add_child(smoke)
+	var age := float(smoke.get_meta(&"age", FUMES_AFTER * 2.0 if at_once else 0.0)) + delta
+	smoke.set_meta(&"age", age)
+	(smoke.material_override as ShaderMaterial).set_shader_parameter(&"front", age)
 
 
 ## In a BLACKOUT they go by torchlight, on the street the way they look: the street itself draws it.
@@ -337,7 +481,8 @@ func _add(id: int, kind: String, at: Vector2) -> void:
 	node.add_child(pool)
 	add_child(node)
 	_bodies[id] = node
-	_states[id] = RaidBoardPoses.rest().merged({"at": at, "gait": id * OUT_OF_STEP, "way": 0.0, "yaw": AT_REST * (1.0 if id % 2 == 0 else -1.0), "mat": mat, "rest": rest}, true)
+	_states[id] = RaidBoardPoses.rest().merged({"at": at, "gait": id * OUT_OF_STEP, "way": 0.0, "yaw": AT_REST * (1.0 if id % 2 == 0 else -1.0), "mat": mat, "rest": rest,
+		"name": "", "since": 0.0, "from": {}, "pose": {}, "to": 0.0, "held": 0.0, "soot": 0.0, "new": true, "lead": int(RaidBoardEffects.luck(id + 7) * 2.0)}, true)
 
 
 func _on_street(called: String, mesh: Mesh, shader: Shader, order: int) -> MeshInstance3D:
