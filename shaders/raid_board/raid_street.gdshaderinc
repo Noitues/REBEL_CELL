@@ -26,7 +26,7 @@ void fragment() {
 	if (gap < 0.0) discard;
 	float a = 1.0, dark = rb_dark(at.xz);
 	if (kind == CITY || kind == DECK) {
-		col = rb_linear(asphalt) * (kind == DECK ? 2.2 : 1.0) + line * smoothstep(1.0 - 0.22 - aa, 1.0 - 0.22, y) * (kind == DECK ? 0.35 : 0.08) * (1.0 - low) + mix(vec3(0.9, 0.42, 0.14), vec3(0.85, 0.14, 0.42), step(0.6, rb_hash(vec2(UV2.y, 4.0)))) * max(rb_busy(at.xz), 0.08) * (kind == DECK ? 0.45 : 0.8) * (0.4 + 0.4 * step(0.5, rb_noise(at.xz * 0.4))) * (1.0 - dark) * (1.0 - stuff); // on the map the shops of a busy street light all of it
+		col = rb_linear(asphalt) * (kind == DECK ? 2.2 : 1.0) + line * smoothstep(1.0 - 0.22 - aa, 1.0 - 0.22, y) * (kind == DECK ? 0.35 : 0.08) * (1.0 - low) + mix(vec3(0.9, 0.42, 0.14), vec3(0.85, 0.14, 0.42), step(0.6, rb_hash(vec2(UV2.y, 4.0)))) * max(rb_busy(at.xz), 0.08) * (kind == DECK ? 0.25 : 0.5) * (0.4 + 0.4 * step(0.5, rb_noise(at.xz * 0.4))) * (1.0 - dark) * (1.0 - stuff); // on the map the shops of a busy street light all of it
 		col += cars(UV, UV2.y, rc_time(TIME)) * (1.0 - dark) * 0.75;
 		// down there: the asphalt and lines of any street; the highway is pale concrete with kerbs of its own
 		float grit = 0.75 + 0.5 * rb_cloud(at.xz * 0.9);

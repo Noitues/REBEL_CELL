@@ -31,9 +31,11 @@ void fragment() {
 	float d = puff(p);
 	float left = d - pow(age, 1.3) * 0.85; // it wears away from its edges and does not fade
 	float a = step(0.0, left);
-	float light = dot(p, vec2(-0.5, 0.75)) + (rb_noise(p * 2.2 + seed * 9.0) - 0.5) * 0.3; // a ball of it: light above, dark below
-	vec3 col = tone * (light > 0.1 ? vec3(1.0, 0.98, 0.95) : (light > -0.3 ? vec3(0.74, 0.72, 0.7) : vec3(0.48, 0.47, 0.49)));
-	col *= 1.0;
+	vec2 grid = p * mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * 3.2 + seed * 13.0, cell = floor(grid), in_cell = fract(grid);
+	float light = dot(p, vec2(-0.5, 0.75)) + (rb_noise(p * 2.2 + seed * 9.0) - 0.5) * 0.3 + (rb_hash(cell + step(in_cell.x, in_cell.y) * 0.37) - 0.5) * 0.24; // a ball of it, in facets: light above, dark below
+	vec3 col = tone * (light > 0.1 ? vec3(1.25, 1.18, 1.06) : (light > -0.3 ? vec3(0.72, 0.68, 0.64) : vec3(0.34, 0.33, 0.36)));
+	col += rb_neon(p.x > 0.0 ? 0.1 : 0.6) * 0.1 * step(0.55, abs(p.x)) * (1.0 - rb_dark(at));
+	col *= left < 0.05 ? 0.4 : 1.0;
 	ALBEDO = (col + rb_fire(at, rc_time(TIME)) * 0.4) * mix(1.0, 0.45, rb_dark(at));
-	ALPHA = a * 0.72;
+	ALPHA = a * 0.94;
 }

@@ -126,9 +126,9 @@ void fragment() {
 				vec2 k = vec2(e.x * ay.y - e.y * ay.x, e.y * ax.x - e.x * ax.y) / det;
 				vec2 to = normalize(ux * k.x + uy * k.y);
 				float along = dot(d, to), across = abs(dot(d, vec2(-to.y, to.x)));
-				float wave = rb_noise(vec2(along * 0.75, 3.0 + n)) * 2.4;
-				float image = step(4.0, along) * step(along, 34.0) * step(across, 0.5 + wave * (1.0 - along / 40.0)) * step(0.36, rb_noise(vec2(along * 0.55 + n * 7.0, across * 0.3)));
-				col += lamp * 0.2 * image * (1.0 - dark) * (kind == ROAD ? 1.0 : 0.35) * (0.45 + 0.55 * step(0.5, worn));
+				float wave = rb_noise(vec2(along * 0.4, 3.0 + n + step(0.0, dot(d, vec2(-to.y, to.x))) * 9.0));
+				float image = step(4.0, along) * step(along, 36.0) * step(across, (0.7 + 0.7 * wave) * (1.0 - along / 44.0)) * step(0.3, rb_noise(vec2(along * 0.9 + n * 7.0, 2.0))) * (1.0 - along / 40.0);
+				col += lamp * 0.24 * image * (1.0 - dark) * (kind == ROAD ? 1.0 : 0.35) * (0.45 + 0.55 * step(0.5, worn));
 			}
 		}
 	}
@@ -158,7 +158,7 @@ void fragment() {
 
 	if (kind != LAMP) col = rb_cap(col, 0.42);
 	col = mix(rb_linear(far_tone) * (kind == WALK ? 1.5 : 1.0), col, stuff);
-	vec3 seen = col * (kind == LAMP ? 1.0 : rb_focus(at.xz) * rb_hush(at.xz)) * mix(1.0, 0.35, dark * (1.0 - torch)) * mix(vec3(1.0), vec3(4.4, 4.1, 3.4), torch * stuff);
+	vec3 seen = col * (kind == LAMP ? 1.0 : rb_focus(at.xz) * rb_hush(at.xz)) * mix(1.0, 0.35, dark * (1.0 - torch)) * mix(vec3(1.0), vec3(4.9, 4.4, 3.0), torch * stuff);
 	if (kind != LAMP && stuff > 0.5) seen = rb_cap(seen, 0.45);
 	if (cut_off < 0.04) seen = vec3(0.012);
 	ALBEDO = seen + rb_fire(at.xz, rc_time(TIME)) * mix(0.7, 0.35 + 3.0 * col.g, stuff);

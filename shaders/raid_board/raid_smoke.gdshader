@@ -51,10 +51,10 @@ void fragment() {
 	float wearing = smoothstep(mix(0.45, 0.5, stack), 1.0, age);
 	if (rb_noise(own.xy * 3.0 + seed * 9.0) * 0.6 + rb_noise(own.zy * 5.0 + 3.0) * 0.4 < wearing * 0.95) discard;
 	float lit = dot(way, normalize(vec3(-0.5, 0.75, 0.42)));
-	vec3 col = mix(tone * vec3(1.9, 1.35, 1.1), tone, smoothstep(0.0, 0.45, age)) * (lit > 0.6 ? 2.6 : (lit > 0.1 ? 1.45 : 0.7));
+	vec3 col = mix(tone * vec3(1.35, 1.1, 1.0), tone, smoothstep(0.0, 0.45, age)) * (lit > 0.6 ? 2.6 : (lit > 0.1 ? 1.45 : 0.7));
 	float hot = (1.0 - smoothstep(0.0, 0.5, age)) * smoothstep(0.55, -0.4, way.y);
-	col += mix(vec3(0.0), vec3(0.62, 0.19, 0.045), stack * (age < 0.14 ? 1.0 : (age < 0.28 ? 0.45 : (age < 0.42 ? 0.15 : 0.0))) * (way.y < 0.25 ? 1.0 : 0.3)); // lit from below
-	col += fire_color * hot * (lit > 0.1 ? 0.35 : 0.6);
+	col += mix(vec3(0.0), vec3(0.62, 0.19, 0.045), stack * (age < 0.14 ? 1.0 : (age < 0.28 ? 0.45 : (age < 0.42 ? 0.15 : 0.0))) * (way.y < 0.1 ? 1.0 : 0.08)); // lit from below
+	col += fire_color * hot * (lit > 0.1 ? 0.35 : 0.6) * mix(1.0, 0.45, stack);
 	col *= mix(mix(0.85, 0.6, max(bulk, stack)), 1.0, smoothstep(0.08, 0.16, dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));
 	ALBEDO = col;
 	ALPHA = 1.0;

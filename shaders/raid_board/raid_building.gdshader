@@ -197,35 +197,42 @@ void fragment() {
 		vec3 ground = rb_linear(COLOR.rgb);
 		vec3 quarter = mix(ground / max(max(ground.r, ground.g), max(ground.b, 0.001)), vec3(0.62, 0.55, 0.9), 0.5);
 		float busy = rb_busy(at.xz), block = rb_noise(at.xz * 0.11 + 7.0), one = rb_hash(vec2(UV2.x, 3.0));
-		vec3 roof = quarter * (0.038 + 0.014 * step(0.5, block) + 0.004 * step(0.6, one) + 0.06 * mark) * (1.0 + 0.7 * busy);
+		vec3 roof = quarter * (0.04 + 0.009 * step(0.5, block) + 0.035 * mark) * (1.0 + 0.7 * busy);
 		float hue = rb_noise(at.xz * 0.05 + 21.0);
 		vec3 glow_up = hue > 0.58 ? vec3(0.9, 0.12, 0.42) : (hue > 0.42 ? vec3(0.95, 0.45, 0.15) : vec3(0.08, 0.5, 0.6));
-		roof += glow_up * (1.0 - unlit) * (busy > 0.9 ? 0.05 : (busy > 0.5 ? 0.022 : 0.0)); // a busy quarter's signs light the air over it
+		roof += glow_up * (1.0 - unlit) * 0.11 * smoothstep(0.5, 0.86, rb_noise(at.xz * 0.16 + 60.0)) * (0.35 + busy); // a busy quarter's signs light the air over it
 		vec3 from_up = roof;
 		if (UV2.y > 2.5 && UV2.y < 3.5) { // the edge: a paler line, a tube on the big houses alone
 			vec3 crest = rb_hash(vec2(UV2.x, 13.0)) < 0.6 ? vec3(0.62, 0.1, 0.42) : vec3(0.75, 0.36, 0.09);
 			from_up = mix(roof * mix(1.0, 1.5, mark), crest * 0.5 * (1.0 - unlit), step(0.86, one) * mark);
-		} else if (UV2.y > 1.5 && UV2.y < 3.5) from_up = roof * 0.88;
+		} else if (UV2.y > 1.5 && UV2.y < 3.5) from_up = roof * 0.94;
 		else if (UV2.y < 0.75) {
-			from_up = quarter * (out_dir.z > 0.6 ? 0.021 : (out_dir.x < 0.0 ? 0.032 : 0.014)) * (1.0 + 0.6 * busy);
+			from_up = quarter * (out_dir.z > 0.6 ? 0.023 : (out_dir.x < 0.0 ? 0.03 : 0.018)) * (1.0 + 0.6 * busy);
+			from_up = mix(roof * (out_dir.z > 0.6 ? 0.62 : 0.8), from_up, mark); // small houses are one mass, only the big ones have walls to see
 			vec2 lot = vec2(UV.x, up) / vec2(17.0, 13.0), in_lot = fract(lot);
-			float lit_up = step(1.0 - 0.1 * busy - 0.07 * mark, rb_hash(floor(lot) + UV2.x)) * step(0.18, in_lot.x) * step(in_lot.x, 0.82) * step(0.25, in_lot.y) * step(in_lot.y, 0.8);
-			from_up += mix(vec3(1.0, 0.56, 0.2), vec3(1.0, 0.36, 0.5), step(0.82, one)) * lit_up * 0.55 * (1.0 - unlit);
+			float lit_up = step(1.0 - 0.05 * busy - 0.05 * mark, rb_hash(floor(lot) + UV2.x)) * step(0.18, in_lot.x) * step(in_lot.x, 0.82) * step(0.25, in_lot.y) * step(in_lot.y, 0.8);
+			from_up += mix(vec3(1.0, 0.56, 0.2), vec3(1.0, 0.36, 0.5), step(0.82, one)) * lit_up * mix(0.3 * step(0.6, busy), 0.75, mark) * (1.0 - unlit);
 			float shops = step(0.3, rb_hash(vec2(floor(UV.x / 26.0), UV2.x))) * step(up, 9.0) * step(0.5, busy); // the light of its shops lies along the street
 			from_up += glow_up * shops * (0.7 + 0.5 * busy) * (1.0 - unlit);
-		} else if (UV2.y > 8.5) from_up = roof * 1.2;
-		else if (UV2.y > 3.5) from_up = roof * 1.12;
+		} else if (UV2.y > 8.5) from_up = roof * 1.05;
+		else if (UV2.y > 3.5) from_up = roof * 1.04;
 		if (UV2.y > 0.75 && UV2.y < 1.5 && from_mid.z > 55.0) { // the roof of a hall: a rim, bays, skylights and a landing circle
 			vec2 q = abs(from_mid.xy), bay = abs(fract(from_mid.xy / 34.0) - 0.5) * 34.0;
 			float w = max(fwidth(from_mid.x), 0.5), r = length(from_mid.xy);
-			from_up *= max(bay.x, bay.y) > 17.0 - w ? 0.6 : (rb_hash(floor(from_mid.xy / 34.0) + UV2.x) > 0.7 && max(bay.x, bay.y) < 10.0 ? 1.7 : 1.0);
-			if (r < 30.0 && from_mid.z > 85.0) from_up = roof * (abs(r - 24.0) < 1.6 || (abs(q.x - 7.0) < 1.6 && q.y < 11.0) || (q.y < 1.6 && q.x < 7.0) ? 4.0 : 0.7);
+			from_up *= max(bay.x, bay.y) > 17.0 - w ? 0.75 : (rb_hash(floor(from_mid.xy / 34.0) + UV2.x) > 0.8 && max(bay.x, bay.y) < 10.0 ? 1.35 : 1.0);
+			if (r < 30.0 && from_mid.z > 85.0) from_up = roof * (abs(r - 24.0) < 1.6 || (abs(q.x - 7.0) < 1.6 && q.y < 11.0) || (q.y < 1.6 && q.x < 7.0) ? 3.0 : 0.8);
 		}
 		col = mix(from_up, col, stuff);
 	}
 	col *= mix(1.0, 0.16, dark) * rb_focus(at.xz) * rb_hush(at.xz);
 	// from close a fire lights the sides that look at it, and what is painted on them stays; on the map its glow lies over all
 	vec3 near_fire = (rb_fire_on(at, normalize(out_dir), rc_time(TIME)) * 1.1 + rb_fire(at.xz, rc_time(TIME)) * 0.25) * (col * 5.0 + 0.012);
-	if (UV2.y < 2.5) col = mix(col, vec3(0.022, 0.023, 0.028) * (UV2.y > 0.75 ? 1.0 : 0.4), sunk);
+	if (UV2.y < 2.5 && sunk > 0.0) { // where a house was taken out of the way: paving as in any yard
+		vec2 m = at.xz / metre, slab = abs(fract(m / 9.0) - 0.5) * 9.0;
+		vec3 paving = vec3(0.05, 0.051, 0.056) * (0.65 + 0.7 * rb_cloud(m * 0.06)) * (0.85 + 0.3 * step(0.5, rb_hash(floor(m / 9.0)))) * (1.0 - 0.4 * smoothstep(4.0, 4.5, max(slab.x, slab.y)));
+		paving = mix(paving, rb_neon(rb_hash(floor(m / 60.0))) * 0.05 * (1.0 - dark) + vec3(0.006, 0.013, 0.02), smoothstep(0.58, 0.6, rb_cloud(m * 0.035 + 9.0)));
+		paving *= mix(1.0, 0.35, dark * (1.0 - rb_torch(at.xz))) * (1.0 + 5.0 * rb_torch(at.xz));
+		col = mix(col, paving * (UV2.y > 0.75 ? 1.0 : 0.4), sunk);
+	}
 	ALBEDO = col + mix(rb_fire(at.xz, rc_time(TIME)) * glow, near_fire, stuff);
 }

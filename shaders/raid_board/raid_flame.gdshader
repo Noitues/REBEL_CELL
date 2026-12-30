@@ -21,14 +21,15 @@ void vertex() {
 	grown *= 1.0 + 0.6 * sin(clamp(grown, 0.0, 1.0) * 3.14159);
 	float past = front - INSTANCE_CUSTOM.x;
 	grown *= 1.0 + 1.1 * step(0.8, bulk + 0.5) * smoothstep(20.0, 60.0, past) * (1.0 - smoothstep(140.0, 330.0, past)); // it flares up as it takes hold
+	if (INSTANCE_CUSTOM.z > 0.0) grown = max(grown, 1.45 * smoothstep(20.0, 60.0, past) * (1.0 - out_share));
 	vec3 foot = MODEL_MATRIX[3].xyz;
 	vec2 size = vec2(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz)) * grown * pow(bulk, 0.9) * (INSTANCE_CUSTOM.z > 0.0 ? 1.0 : step(seed, bulk + 0.05));
 	float mass = rb_hash(vec2(seed * 91.0, 9.0)); // up close fewer of them, and larger
-	if (INSTANCE_CUSTOM.z <= 0.0) size *= mix(max(step(0.55, mass), 1.0 - smoothstep(140.0, 330.0, past)) * mix(1.0, 1.75, fract(mass * 7.0)), step(0.5, mass) * 1.55, step(0.8, bulk));
+	if (INSTANCE_CUSTOM.z <= 0.0) size *= mix(max(step(0.55, mass), step(0.28, mass) * (1.0 - smoothstep(140.0, 330.0, past))) * mix(1.0, 1.75, fract(mass * 7.0)), step(0.5, mass) * 1.55, step(0.8, bulk));
 	for (int i = 0; i < 12; i++) {
 		if (stands[i].z <= 0.0) continue;
 		vec2 o = foot.xz - stands[i].xy;
-		if (length(o) < stands[i].z * 1.5 && dot(o, INV_VIEW_MATRIX[2].xz) > -0.2 * stands[i].z) size *= 0.32;
+		if (length(o) < stands[i].z * 1.5 && dot(o, INV_VIEW_MATRIX[2].xz) > -0.2 * stands[i].z) size *= length(o) < stands[i].z * 0.8 ? 0.0 : 0.32;
 	}
 	vec3 right = INV_VIEW_MATRIX[0].xyz, up = normalize(INV_VIEW_MATRIX[1].xyz + vec3(0.12, 0.0, 0.0));
 	vec3 p = foot + right * VERTEX.x * size.x + up * VERTEX.y * size.y;

@@ -10511,3 +10511,6 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   (that shade had been laid over all of it by mistake); the smoke of a car climbs in torn, stretched puffs. FALSE ORDERS arrows are lit; a turned crowd that does not fit is seen by one unit (`turn_most` 250 x 170 m).
   A container stands tilted where the street gave way (`box_tilt`). On the map a block's roofs share one tone, the land without houses has sheds and tracks, halls have bays and a landing circle, and
   symbols move apart until none covers another. Empty lots are car parks. The peeling sticker shrinks as it leaves.
+- After round 10 (average 7.1): a machine walks its street's real course and never cuts a corner over a lot (`_road`); one that has just come drives in from out of the picture when the camera is down there
+  (`_way_on`, `COMES_FROM` 130 m). From above small houses are one quiet mass; only big ones have walls, windows and lit edges; pools of sign light lie over busy quarters. Where a house is taken out of the way there
+  is paving. Foam takes the signs' light on its flanks and has deep shade; dust is inked and in facets. The TROOPER stands wider and has a larger visor. The report leaves room for our sticker.

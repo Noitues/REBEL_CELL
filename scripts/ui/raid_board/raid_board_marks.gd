@@ -29,6 +29,9 @@ const LOT_NEAR := 400.0
 ## The site's sign stands this high over its fire (metres).
 const FLAMES_HIGH := 34.0
 const BADGE_HIGH := 56.0
+## A machine that has just come drives this far (metres), and looks this far ahead on its way.
+const COMES_FROM := 130.0
+const LOOK_ON := 9.0
 ## A unit is still there for this long (seconds) after a container is on it: the blow is seen.
 const UNDER := 0.05
 ## Seen from the street a step takes this much longer: they run, they do not jump.
@@ -166,6 +169,8 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 			was[int(u["id"])] = u
 		for u: Dictionary in f["units"]:
 			var way := model.walked(was.get(int(u["id"]), {}), u)
+			if way.size() < 2 and stage.near() > 0.5 and not was.has(int(u["id"])) and int(u["corner"]) >= 0:
+				way = _way_on(u)
 			if way.size() > 1:
 				_walks[int(u["id"])] = way
 				_walked = 0.0
@@ -209,6 +214,28 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 	_lay_pencil()
 	_under.queue_redraw()
 	_over.queue_redraw()
+
+
+## The way a machine that has just come drives in, from out of the picture: along the street of its corner that runs most nearly straight on.
+func _way_on(u: Dictionary) -> PackedVector2Array:
+	var n := int(u["corner"])
+	var ahead := (model.corners[int(u["next"])] - model.corners[n]).normalized() if int(u["next"]) >= 0 else Vector2.ZERO
+	var out := PackedVector2Array()
+	var best := INF
+	for i in (model.data["streets"] as Array).size():
+		var s: Dictionary = model.data["streets"][i]
+		if int(s["a"]) != n and int(s["b"]) != n:
+			continue
+		var line := model.course(i)
+		if line[0].distance_to(model.corners[n]) > line[line.size() - 1].distance_to(model.corners[n]):
+			line.reverse()
+		line = PencilShapes.trim(line, 0.0, COMES_FROM)
+		var turn := (line[line.size() - 1] - line[0]).normalized().dot(ahead)
+		if line.size() > 1 and turn < best:
+			best = turn
+			out = line
+	out.reverse()
+	return out
 
 
 ## Which stickers came down since the frame before, and which were sprung and peel off.
@@ -1317,10 +1344,10 @@ func _stand(delta: float) -> void:
 		var ahead := Vector2.ZERO
 		var ram := 0.0
 		if _walks.has(id) and _walked < 1.0:
-			var way: PackedVector2Array = _walks[id]
-			var off: Vector2 = _left.get(id, way[0]) - way[0]
-			at = _along(way, PencilShapes.length_of(way) * share) + off.lerp(at - way[way.size() - 1], share)
-			ahead = (way[way.size() - 1] - way[0]).normalized()
+			var way := _road(_walks[id], _left.get(id, (_walks[id] as PackedVector2Array)[0]), at)
+			var gone := PencilShapes.length_of(way) * share
+			at = _along(way, gone)
+			ahead = (_along(way, gone + LOOK_ON) - _along(way, gone - 1.0)).normalized()
 		elif _left.has(id) and _walked < 1.0:
 			at = (_left[id] as Vector2).lerp(at, share)
 		if ahead == Vector2.ZERO and int(u["next"]) >= 0:
@@ -1349,7 +1376,7 @@ func _stand(delta: float) -> void:
 			else:
 				at = stands.lerp(at, 1.0 - exp(-(run - 1.0) * 3.0))
 				ram = maxf(0.001, exp(-(run - 1.0) * look.ram_charge * 4.0))
-		if stage.near() > 0.5 and int(u["smash"]) < 0 and not _charges.has(id):
+		if stage.near() > 0.5 and int(u["smash"]) < 0 and not _charges.has(id) and not (_walks.has(id) and _walked < 1.0):
 			ahead = _down_street(at, int(u["corner"]), ahead)
 		out[id] = {"unit": u, "at": at, "tint": _tint(u), "look": ahead, "ram": ram}
 	for q in _doomed:
@@ -1360,6 +1387,21 @@ func _stand(delta: float) -> void:
 	shine.append_array(stage.props.headlights())
 	stage.set_torches(shine)
 	stage.stand_in(_spots.values() if stage.near() > 0.5 else [])
+
+
+## The way `way` for one who stands at `from` and will stand at `to`: beside its corners, and never back to a corner it has passed.
+func _road(way: PackedVector2Array, from: Vector2, to: Vector2) -> PackedVector2Array:
+	var out := way.duplicate()
+	if out.size() > 1 and Geometry2D.get_closest_point_to_segment(from, out[0], out[1]).distance_to(from) < look.road_half:
+		out.remove_at(0)
+	var n := out.size()
+	if n > 0:
+		var before := out[n - 2] if n > 1 else from
+		if Geometry2D.get_closest_point_to_segment(to, before, out[n - 1]).distance_to(to) < look.road_half:
+			out.remove_at(n - 1)
+	out.insert(0, from)
+	out.append(to)
+	return out
 
 
 static func _along(way: PackedVector2Array, d: float) -> Vector2:

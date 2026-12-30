@@ -60,6 +60,7 @@ Four fresh critics each round, same brief, not told the goal or earlier scores.
 | 7 | 7 | 6.5 | 7 | 7 | 6.9 |
 | 8 | 7.5 | 7 | 7 | 7 | 7.1 |
 | 9 | 7 | 7 | 7 | 7 | 7.0 |
+| 10 | 7 | 7 | 7 | 7.5 | 7.1 |
 
 Round 4 is the first with the designer's note of 2026-12-30: everything stands on the road, takes the light of the place, and its symbol shines.
 Round 6 is the first with the designer's second note of that day: a neon city that lights itself.
