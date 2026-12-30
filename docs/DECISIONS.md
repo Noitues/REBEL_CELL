@@ -10538,3 +10538,6 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - After round 17 (average 7.4): the fire's front in the foam is facet by facet white-hot, orange, red and char, and lights the foam beside it. A trooper that walks across the picture is half turned to us (`WALK_TURN`), or its far leg is lost. The red
   route has the wax grain of our yellow. Plumes come out of the flames without a foot. A combo's word keeps to its loop as the camera moves, and goes on the lower edge of a large one. A blackout is darker from above; fire light is stronger and
   ends sooner.
+- After round 18 (average 7.25; the glow I gave the foam's burning edge had lit all of the foam): that glow reaches 20 metres. Smoke is round billows that climb, with the fire on their undersides. A fire's light shows the road it falls on
+  instead of covering it. Troopers are taller in the leg and stand narrower. Parked cars are gone from a way before a machine takes it (`clear_ways`). Who was turned round by a STAMPEDE runs at once (`CREEP`), into the street. On the map
+  roofs differ less from each other, and more big houses have a lit edge.

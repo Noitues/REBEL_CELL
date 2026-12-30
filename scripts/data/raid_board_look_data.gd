@@ -192,7 +192,7 @@ const ZONES := 3
 @export var arrive_wide: float = 1.5
 @export var arrive_seconds: float = 1.3
 ## Our works are scrap: greyer and darker than what drives past them.
-@export var works_paint: Color = Color(0.78, 0.75, 0.72)
+@export var works_paint: Color = Color(1.05, 1.0, 0.94)
 @export var gate_high: float = 60.0
 ## A street walled up for good.
 @export var dead_high: float = 52.0
@@ -217,7 +217,7 @@ const ZONES := 3
 ## How askew it lies (radians, about the way across the street).
 @export var box_askew: float = 0.42
 @export var drop_high: float = 230.0
-@export var drop_seconds: float = 0.75
+@export var drop_seconds: float = 0.95
 @export var drop_next: float = 0.14
 @export_range(0.05, 1.0) var crushed: float = 0.4
 ## The end: how long they run to the site when the rest still burns, and how long the site stands alone before the report.
@@ -254,7 +254,7 @@ const ZONES := 3
 ## What units and things there are of their size on the map, so they fit the streets.
 @export_range(0.1, 1.0) var low_bulk: float = 0.31
 ## That size when the look is x metres wide; full size again at y, where they would be too small to read.
-@export var bulk_wide: Vector2 = Vector2(400, 1000)
+@export var bulk_wide: Vector2 = Vector2(560, 1300)
 ## The raid's streets as places: half their width and half their roadway (metres). Buildings keep clear of them.
 @export var road_half: float = 27.0
 @export var road_lane: float = 18.0

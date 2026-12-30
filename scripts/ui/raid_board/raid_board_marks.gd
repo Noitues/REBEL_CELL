@@ -39,6 +39,13 @@ const HAND_DRIFT := 2.2
 const NAME_CLEAR := 26.0
 ## Seconds after a blow until its name slaps on.
 const ROUTE_GRAIN := 0.6
+## Who was turned round runs so far (metres) at once, at so many metres a second, each so many seconds after the one before.
+const CREEP := 26.0
+const CREEP_SPEED := 20.0
+const CREEP_WAIT := 0.12
+## No car is parked nearer to where a machine goes than this share of a trooper's height, and round where it stands so many metres more.
+const ROOM_MADE_BY := 0.62
+const ROOM_MADE := 9.0
 const WORD_LATE := 0.2
 ## Seen from the street a step takes this much longer: they run, they do not jump.
 const NEAR_PACE := 1.8
@@ -104,6 +111,9 @@ var _walked := 1.0
 var _eventful := 0.0  # 1: the camera is at an event
 var _charges: Dictionary = {}  # unit id -> {street, t}: it breaks through the roadblock there
 var _walk_seconds := 1.0
+var _turned := 0.0  # when this frame began (as _t)
+var _cleared := false  # parked cars are out of the way of this frame's walks
+var _crept: Dictionary = {}  # id -> how far (metres) one that was turned round has already run
 var _doomed: Array[Dictionary] = []  # units that are out: {unit, from, to (metres), t, hit: seconds until they break, boxed}
 var _ending := false  # the end is due once the last of them has walked
 var _over_now := false  # and has come
@@ -167,6 +177,7 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 	_before = _now
 	_now = f
 	_walks.clear()
+	_cleared = false
 	_walked = 1.0
 	_walk_seconds = look.step_seconds
 	if not jump and not _before.is_empty() and not Settings.reduce_motion:
@@ -406,7 +417,7 @@ func _doom(before: Dictionary, f: Dictionary) -> void:
 		var to := from
 		if box >= 0:
 			var m := model.middle(box)
-			to = m[0] + Vector2((_doomed.size() % 3 - 1) * look.box_size.x * stage.bulk * 0.42, (_doomed.size() / 3) * 26.0)
+			to = m[0] + Vector2((_doomed.size() % 3 - 1) * look.box_size.x * stage.bulk * 0.27, (_doomed.size() / 3) * 8.0)
 		if stage.near() > 0.5:
 			from = _spots.get(id, from)
 			to = from if box < 0 else to
@@ -1372,12 +1383,29 @@ func _down_street(p: Vector2, n: int, ahead: Vector2) -> Vector2:
 	return out
 
 
+## Parked cars make room before anybody walks, not as they are run into.
+func _clear_ways() -> void:
+	_cleared = true
+	_turned = _t
+	var ways: Array[PackedVector2Array] = []
+	for id: int in _spots:
+		var at: Vector2 = _spots[id]
+		if _walks.has(id):
+			ways.append(_road(_walks[id], _left.get(id, (_walks[id] as PackedVector2Array)[0]), at))
+		ways.append(PackedVector2Array([at - Vector2(ROOM_MADE, 0), at + Vector2(ROOM_MADE, 0)]))
+	for q in _doomed:
+		ways.append(PackedVector2Array([q["from"], q["to"]]))
+	stage.props.clear_ways(ways, look.body_high * look.low_bulk * ROOM_MADE_BY, stage.near() < 0.01)
+
+
 ## Puts the models where their units are now: on the walk, at rest, or on the run at a wall.
 func _stand(delta: float) -> void:
 	var out := {}
 	if not is_equal_approx(_bulk, stage.bulk):  # they are smaller down in the street, and stand closer
 		_spots = _spread()
 	var share := smoothstep(0.0, 1.0, _walked)
+	if not _cleared:
+		_clear_ways()
 	for u: Dictionary in _now["units"]:
 		var id := int(u["id"])
 		if not _spots.has(id):
@@ -1398,6 +1426,18 @@ func _stand(delta: float) -> void:
 			var to := int((u["way_back"] as Array)[0])
 			if to != int(u["corner"]):
 				ahead = (model.corners[to] - model.corners[int(u["corner"])]).normalized()
+				if stage.near() > 0.5 and not Settings.reduce_motion and _word_wait <= 0.0:  # and are off, not all at once
+					var ran: Vector2 = _crept.get(id, Vector2.ZERO)
+					if _t - _turned > CREEP_WAIT * (id % 4) and ran.length() < CREEP:  # into the street, whichever side of the corner they stood on
+						var goes := (_along(model.path([int(u["corner"]), to]), CREEP + look.road_half) - at).normalized()
+						_crept[id] = ran + goes * delta * CREEP_SPEED
+						ahead = goes
+		elif _walked >= 1.0:
+			_crept.erase(id)
+		if _crept.has(id):  # the walk that follows takes it up
+			at += (_crept[id] as Vector2) * (1.0 if _walked >= 1.0 else 1.0 - share)
+			if _walked < 1.0 and share > 0.98:
+				_crept.erase(id)
 		if int(u["smash"]) >= 0 and _walked >= 1.0 and not Settings.reduce_motion:
 			var way := (model.middle(int(u["smash"]))[0] - model.corners[int(u["corner"])]).normalized()
 			var beat := fmod(_t, look.ram_seconds) / look.ram_seconds

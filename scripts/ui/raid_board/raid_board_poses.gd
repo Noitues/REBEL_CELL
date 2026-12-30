@@ -13,12 +13,12 @@ const STEP_SWING := 0.36
 const KNEE_BEND := 0.55
 ## A trooper that stands has both feet about level: a foot that is set back goes behind the body, seen from so high up.
 const STAND: Array[float] = [-0.1, 0.06]
-const CROUCH := 0.05
+const CROUCH := 0.0
 const TURNED := 0.0
 const STEP_LIFT := 0.09
 const BOB := 0.03
 ## From a trooper's hip to its knee, for the leg on +x (as build_raid_units.py places them).
-const THIGH := Vector3(0.1, -0.225, 0.06)
+const THIGH := Vector3(0.055, -0.245, 0.045)
 ## Radians a wheel turns for one of the gait: a model covers GAIT_LONG heights in a full turn of it.
 const GAIT_LONG := 1.3
 const WHEEL_R := {"BIKE": 0.245, "TRUCK": 0.155}

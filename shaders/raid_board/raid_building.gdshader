@@ -199,13 +199,13 @@ void fragment() {
 		vec3 ground = rb_linear(COLOR.rgb);
 		vec3 quarter = mix(ground / max(max(ground.r, ground.g), max(ground.b, 0.001)), vec3(0.62, 0.55, 0.9), 0.5);
 		float busy = rb_busy(at.xz), one = rb_hash(vec2(UV2.x, 3.0));
-		vec3 roof = rb_quarter(ground, at.xz - from_mid.xy * metre, unlit) * mix(0.9, 1.12, one) * mix(1.0, 1.55, mark); // every roof has one tone, and its edge ends it
+		vec3 roof = rb_quarter(ground, at.xz - from_mid.xy * metre, unlit) * mix(0.97, 1.05, one) * mix(1.0, 1.5, mark); // every roof has one tone, and its edge ends it
 		float hue = rb_noise(at.xz * 0.05 + 21.0);
 		vec3 glow_up = hue > 0.56 ? vec3(0.9, 0.12, 0.42) : (hue > 0.44 ? vec3(0.95, 0.45, 0.15) : vec3(0.08, 0.5, 0.6));
 		vec3 from_up = roof;
 		if (UV2.y > 2.5 && UV2.y < 3.5) { // the edge: a paler line, a tube on the big houses alone
-			vec3 crest = rb_hash(vec2(UV2.x, 13.0)) < 0.6 ? vec3(0.62, 0.1, 0.42) : vec3(0.75, 0.36, 0.09);
-			from_up = mix(roof * mix(0.72, 1.6, mark), crest * 0.5 * (1.0 - unlit), step(0.86, one) * mark);
+			vec3 crest = rb_hash(vec2(UV2.x, 13.0)) < 0.6 ? vec3(0.85, 0.12, 0.5) : (rb_hash(vec2(UV2.x, 13.0)) < 0.8 ? vec3(0.9, 0.42, 0.1) : vec3(0.2, 0.75, 0.55));
+			from_up = mix(roof * mix(0.86, 1.6, mark), crest * 0.85 * (1.0 - unlit), step(0.7, one) * mark);
 		} else if (UV2.y > 1.5 && UV2.y < 3.5) from_up = roof * 0.94;
 		else if (UV2.y < 0.75) {
 			from_up = quarter * (out_dir.z > 0.6 ? 0.023 : (out_dir.x < 0.0 ? 0.03 : 0.018)) * (1.0 + 0.6 * busy);
@@ -214,7 +214,7 @@ void fragment() {
 			float lit_up = step(1.0 - 0.012 * busy - 0.02 * mark, rb_hash(floor(lot) + UV2.x)) * step(0.18, in_lot.x) * step(in_lot.x, 0.82) * step(0.25, in_lot.y) * step(in_lot.y, 0.8);
 			from_up += mix(vec3(1.0, 0.56, 0.2), vec3(1.0, 0.36, 0.5), step(0.82, one)) * lit_up * 0.6 * mark * (1.0 - unlit);
 			float shops = step(0.3, rb_hash(vec2(floor(UV.x / 26.0), UV2.x))) * step(up, 9.0) * step(0.5, busy); // the light of its shops lies along the street
-			from_up += glow_up * shops * mix(0.34, 0.8, mark) * (0.5 + 0.5 * busy) * (1.0 - unlit);
+			from_up += glow_up * shops * mix(0.6, 1.1, mark) * (0.5 + 0.5 * busy) * (1.0 - unlit);
 		} else if (UV2.y > 8.5) from_up = roof * 1.05;
 		else if (UV2.y > 3.5) from_up = roof * 1.04;
 		if (UV2.y > 0.75 && UV2.y < 1.5 && from_mid.z > 55.0) { // the roof of a hall: a rim, bays, skylights and a landing circle

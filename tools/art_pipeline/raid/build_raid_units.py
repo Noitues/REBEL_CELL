@@ -14,7 +14,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from raid_kit import *  # noqa: E402,F403
 
-HIP, KNEE = (.135, .53, -.01), (.235, .305, .05)
+HIP, KNEE = (.12, .53, -.01), (.175, .285, .035)
 
 
 def aerial(m, foot, tip):
@@ -34,7 +34,7 @@ def trooper():
         m.add(plated(hip.lerp(knee, .12) + Vector((s * .012, 0, .008)), hip.lerp(knee, .88) + Vector((s * .012, 0, .008)), .125, .105, .135), SHELL, bevel=.012)
         m.add(slab(ngon(8, .05), -.07, .07), IRON, put=at(*knee, ry=90), bevel=.008)
         m.part(f"shin{i}", knee)
-        foot = Vector((s * .355, .075, -.02 + s * .06))
+        foot = Vector((s * .265, .075, -.02 + s * .06))
         m.add(limb(knee, foot, .04, .036), DARK)
         m.add(plated(knee + Vector((0, -.015, .015)), foot + Vector((0, .015, .008)), .15, .135, .165), SHELL, bevel=.012)
         m.add(box(.10, .07, .05, .8), SHELL_2, put=at(knee.x, knee.y + .005, knee.z + .065, rx=-12), bevel=.01)

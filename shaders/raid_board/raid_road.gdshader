@@ -160,5 +160,5 @@ void fragment() {
 	vec3 seen = col * (kind == LAMP ? 1.0 : rb_focus(at.xz) * rb_hush(at.xz)) * mix(1.0, 0.35, dark * (1.0 - torch)) * mix(vec3(1.0), vec3(5.6, 4.8, 3.1), torch * stuff);
 	if (kind != LAMP && stuff > 0.5) seen = rb_cap(seen, 0.33);
 	if (cut_off < 0.04) seen = vec3(0.012);
-	ALBEDO = seen + rb_fire(at.xz, rc_time(TIME)) * mix(0.7, 0.35 + 3.0 * col.g, stuff);
+	ALBEDO = seen + rb_fire(at.xz, rc_time(TIME)) * mix(0.7, 0.1 + 5.0 * col.g, stuff);
 }

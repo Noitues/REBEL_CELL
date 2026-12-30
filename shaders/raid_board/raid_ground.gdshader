@@ -64,5 +64,5 @@ void fragment() {
 	}
 	float torch = rb_torch(at.xz);
 	col = col * mix(1.0, 0.25, rb_dark(at.xz) * (1.0 - torch)) * mix(vec3(1.0), vec3(6.4, 5.7, 4.2), torch * stuff) * rb_focus(at.xz) * rb_hush(at.xz);
-	ALBEDO = col + rb_fire(at.xz, rc_time(TIME)) * mix(0.6, 0.35, stuff);
+	ALBEDO = col + rb_fire(at.xz, rc_time(TIME)) * mix(0.6, 0.1 + 5.0 * col.g, stuff);
 }

@@ -158,6 +158,24 @@ func dark_front(n: int) -> float:
 	return float(_darks.get(n, ALL))
 
 
+## No car is parked where a machine comes along one of `ways` (city metres), nearer to it than `reach`. `anew` = those that were cleared before are back.
+func clear_ways(ways: Array[PackedVector2Array], reach: float, anew: bool) -> void:
+	if _parked == null:
+		return
+	var mm := _parked.multimesh
+	for i in mm.instance_count:
+		var was := mm.get_instance_custom_data(i)
+		var gone := was.a > 0.5 and not anew
+		var there := mm.get_instance_transform(i).origin / look.metre
+		var p := Vector2(there.x, there.z)
+		for way in ways:
+			for k in way.size() - 1:
+				if not gone and Geometry2D.get_closest_point_to_segment(p, way[k], way[k + 1]).distance_to(p) < reach:
+					gone = true
+		was.a = 1.0 if gone else 0.0
+		mm.set_instance_custom_data(i, was)
+
+
 ## The headlights of the cars that stand in a JAM: world x, z and the way they shine, each.
 func headlights() -> PackedVector4Array:
 	var out := PackedVector4Array()

@@ -20,37 +20,41 @@ void vertex() {
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(p, 1.0);
 }
 
-// The billow nearest to `p`: xy = from its middle, z = how far that is, w = its number.
-vec4 billow(vec2 p) {
-	vec2 cell = floor(p);
-	vec4 best = vec4(0.0, 0.0, 9.0, 0.0);
-	for (int i = 0; i < 9; i++) {
-		vec2 c = cell + vec2(float(i % 3) - 1.0, float(i / 3) - 1.0);
-		float n = rb_hash(c + seed * 19.0);
-		vec2 o = p - c - vec2(0.2 + 0.6 * n, 0.2 + 0.6 * rb_hash(c + 7.3 + seed * 11.0));
-		vec2 a = abs(o);
-		float far = max(max(a.x, a.y), (a.x + a.y) * 0.72) / (0.75 + 0.6 * n); // eight-sided, no two as big
-		if (far < best.z) best = vec4(o, far, n);
+// The billow of row size `n` that lies foremost at `p`: xy = from its middle (1 = its rim), z = how high it bulges there (0 outside), w = its number. They climb
+// the plume, swell as they do and part from each other; `wide` = half the plume there.
+vec4 billow(vec2 p, float n, float t, float salt) {
+	vec4 best = vec4(0.0);
+	float climb = p.y * n - t;
+	for (int i = -2; i <= 2; i++) {
+		float row = floor(climb) + float(i);
+		for (int k = 0; k < 3; k++) {
+			float own = rb_hash(vec2(row * 1.7 + salt, float(k) * 9.0 + seed * 23.0)), other = rb_hash(vec2(row * 3.1 + salt + 5.0, float(k) + seed * 41.0));
+			float y = (row + 0.5 + (own - 0.5) * 0.7 + t) / n; // where its middle is now
+			if (y < -0.03) continue;
+			float wide = 0.03 + 0.2 * pow(max(y, 0.0), 0.85), r = wide * mix(0.42, 0.95, other * other) * (1.0 - 0.55 * smoothstep(0.62, 1.05, y / max(ran, 0.01)));
+			vec2 o = (p - vec2(0.31 * y * (0.35 + 0.65 * y) + (float(k) - 1.0) * wide * mix(0.45, 1.0, own), y)) / max(r, 0.001);
+			float turn = atan(o.y, o.x) + own * 6.0, side = 6.2832 / 9.0;
+			float far = length(o) * mix(1.0, cos(mod(turn, side) - side * 0.5), 0.8) * (0.9 + 0.26 * rb_noise(vec2(turn * 2.2 + own * 30.0, own * 17.0))); // nine-sided: round, and yet cut
+			float high = far > 1.0 ? 0.0 : (0.15 + sqrt(1.0 - far * far)) * r / wide + rb_hash(vec2(row, float(k) + salt)) * 0.7; // some lie before the others
+			if (high > best.z) best = vec4(o, high, own);
+		}
 	}
 	return best;
 }
 
 void fragment() {
-	float t = rc_time(TIME), y = 1.0 - UV.y, x = UV.x - 0.36;
-	x -= 0.31 * y * (0.35 + 0.65 * y) + 0.018 * sin(y * 9.0 - t * 1.6 + seed * 20.0) * y; // it leans with the wind
-	vec4 b = billow(vec2(x * mix(8.5, 5.0, y), y * 7.0 - t * 0.7));
-	vec4 s = billow(vec2(x * mix(19.0, 12.0, y) + 5.0, y * 17.0 - t * 1.5));
-	float body = 0.02 + 0.25 * pow(y, 1.1) - abs(x) + (0.62 - b.z) * (0.04 + 0.13 * y) + (0.6 - s.z) * 0.03;
-	body -= smoothstep(0.07, 0.0, y) * 0.12 * (0.4 + b.w); // no straight foot
-	body -= smoothstep(0.5, 1.0, y / max(ran, 0.01)) * (0.05 + 0.3 * b.w); // its head comes apart into puffs
-	if (body < 0.0 || ran < 0.02) discard;
-	float turn = floor(atan(b.y, b.x) * 1.6 + b.w * 6.0); // flat facets round each billow
-	float light = dot(b.xy, vec2(-0.55, 0.8)) + (rb_hash(vec2(turn, b.w * 31.0)) - 0.5) * 0.3 + dot(s.xy, vec2(-0.3, 0.4)) * 0.3;
-	vec3 col = tone * (light > 0.17 ? vec3(2.7, 2.5, 2.4) : (light > -0.16 ? vec3(1.35, 1.25, 1.25) : vec3(0.55, 0.5, 0.56)));
-	float hot = 1.0 - smoothstep(0.1, 0.62, y + 0.16 * b.w); // the fire below it
-	float step_hot = floor(hot * 3.0 + 0.5) / 3.0;
-	col += vec3(0.62, 0.19, 0.035) * step_hot * (light < -0.12 ? 1.0 : (light < 0.14 ? 0.42 : 0.1));
-	col = mix(mix(ink, col, max(smoothstep(0.35, 0.75, y), smoothstep(0.3, 0.15, y))), col, smoothstep(0.004, 0.009, body)); // one line round all of it, that is lost higher up
+	float t = rc_time(TIME) * 0.42, y = 1.0 - UV.y;
+	vec2 p = vec2(UV.x - 0.36, y);
+	vec4 b = billow(p, 7.0, t, 0.0), s = billow(p * vec2(1.0, 1.0) + vec2(0.012, 0.0), 11.0, t * 1.5, 40.0);
+	if (ran < 0.02 || b.z <= 0.0 || y > ran * 1.1) discard;
+	vec3 out_way = normalize(vec3(b.xy + s.xy * 0.35 * step(0.05, s.z), 0.75)); // round heaps, small ones on the large
+	float cut = floor(atan(b.y, b.x) * 1.45 + b.w * 6.0), ring = step(0.55, length(b.xy));
+	float light = dot(out_way, normalize(vec3(-0.5, 0.75, 0.35))) + (rb_hash(vec2(cut + ring * 7.0, b.w * 31.0)) - 0.5) * 0.28; // in flat facets
+	vec3 col = tone * (light > 0.62 ? vec3(2.0, 1.88, 1.85) : (light > 0.12 ? vec3(1.15, 1.08, 1.1) : vec3(0.5, 0.46, 0.52)));
+	float hot = 1.0 - smoothstep(0.02, 0.36, y + 0.2 * (b.w - 0.5)); // the fire below it, on their undersides
+	float under = -out_way.y * 0.8 + 0.25;
+	col += vec3(0.85, 0.24, 0.03) * hot * (under > 0.55 ? 1.0 : (under > 0.1 ? 0.45 : 0.06));
+	col = mix(mix(ink, col, 0.35 + 0.4 * smoothstep(0.4, 0.9, y)), col, 1.0 - smoothstep(0.9, 0.94, length(b.xy))); // a line round each, softer higher up
 	ALBEDO = col * mix(1.0, 0.6, rb_dark(NODE_POSITION_WORLD.xz));
-	ALPHA = mix(0.97, 0.8, smoothstep(0.55, 1.0, y)) * smoothstep(0.02, 0.2, y + 0.1 * (b.w - 0.5)); // it comes out of the flames
+	ALPHA = 0.97 * (1.0 - 0.75 * smoothstep(0.55, 1.0, y / max(ran, 0.01) + 0.25 * (b.w - 0.5)));
 }
