@@ -1,49 +1,89 @@
-# One city for both views
-The hardest joint of F2 and F6: the slant (city view) and the raid's view from above must stand on the same houses. Design by group "cityraid"; measured, tried in `tools/transition_lab/cityraid_lab`, **not built into the game**.
+# One city for all views: the holder and the hand-over
+The hardest joint of F2 and F6, and the holder that "doors" asked for. Design by group "cityraid"; measured and tried in `tools/transition_lab/cityraid_lab`, **not built into the game**. Second draft: the city view's look is LIGHT FROM BELOW, which has masses of its own (`CityViewMesher`).
 
 ## 1. What it costs, measured
-`tools/transition_lab/city_mesh_probe.tscn`, 22 497 houses, headless on the filming machine (4 cores, up to three probes at once, so times are high rather than low). Memory = vertex and index data.
+`tools/transition_lab/city_mesh_probe.tscn`, headless on the filming machine (4 cores, often shared with other work, so times are high rather than low). Memory = vertex and index data.
 
 | Case | Vertices | Build | Memory |
 |---|---|---|---|
-| City view today (detail in a 7.3 x 5.2 km box) | 6 020 000 | 11.8 s | 350 MB |
+| City view before the new look | 6 020 000 | 11.8 s | 350 MB |
 | Raid today, raid 1 / last raid | 1 820 000 / 1 310 000 | 3.4 / 2.1 s | 105 / 74 MB |
 | Every street and roof of the city in raid detail | 8 000 000 | 23.4 s | 450 MB |
-| **Far city:** every house plain (walls, roof, roof edge) | **1 200 000** | **2.7 s** | **71 MB** |
-| **Quarter:** the raid's box + 350 m in detail, with roads and plan (three raids) | **830 000 to 1 670 000** | **1.9 to 2.4 s** | **47 to 95 MB** |
-| The far city's houses read back from a finished file (77 MB) | | 0.05 s | |
-| The quarter's houses built on a worker thread | 708 000 | 1.3 s, longest frame meanwhile 7 ms | |
+| Every raid house of the city, plain (first draft's far level) | 1 200 000 | 2.7 s | 71 MB |
+| **FAR: masses, soil, streets, all of the city** | **436 000** | **1.2 s** | **26.5 MB** |
+| **NEAR: the raid's quarter, with roads and plan (three raids)** | **830 000 to 1 670 000** | **1.9 to 2.4 s** | **47 to 95 MB** |
+| **SPOT: near houses 350 m round one place** | **39 000** | **0.08 s** | **2.4 MB** |
 
-The last two ran headless with a warm disk cache: **upload to a graphics card is not in them**, and nothing here was timed on a player's machine.
+On a worker thread, longest frame of the game meanwhile: masses 1.1 s, 10 ms; quarter's houses 1.8 s (smallest) and 3.4 s (largest), 16 ms. As files: masses 26 MB, read back in 9 ms; the largest quarter 95 MB in 41 ms, both from a warm disk cache.
 
-## 2. The design: a far city, and one quarter in detail
-1. **Far city.** Built once, on a thread at the first launch, kept as a file under `user://` (named after a hash of `city.json`, look and mesher), held by one object for the whole session. Title, city view, raid and dive all borrow it. This is the holder that group "doors" asks for: **yes from here.**
-2. **Quarter.** The rules know the next raid before the run. So it is built on a thread when a run that crosses a raid line starts; the run is its loading time. Without a run (rescue, opened save) it starts with F1, which lasts 3 s. Freed at the end of F6.
-3. **Both stand in one world,** drawn by one camera. The raid's stage adds its things (plan, roads, props, units) to it and takes nothing away.
+**Not measured:** upload to a graphics card, and anything on a player's machine.
 
-**The exchange.** Detailed houses are cut back from the raid's streets and have lots filled between them, so they are not the plain ones with more on top. Changed at REST in one frame, 17 to 40 % of the pixels over the busy part of the quarter jump by more than 16 of 255 (elsewhere under 2 %): **a visible pop.** So each house changes when F2's light front passes it: its light changes at that moment anyway. In the vertex shader, no second mesh: a plain house of the quarter shrinks to nothing once the front has passed its middle, a detailed one stands only from then on. F6 runs the front back.
+## 2. Two builds, not one
+| Build | Is | Used for |
+|---|---|---|
+| **FAR** | Masses: a block cut into a few boxes, high ones drawn higher and thinner | City view, title, the haze, the raid **beyond its quarter** |
+| **NEAR** | The raid's houses: true outlines, roofs, awnings, shops | The raid's quarter; a spot round one place |
 
-**One material.** The lab draws both looks in two viewports and tears one away. In the game there is one house shader: the raid's, plus the city view's power map (`ground_state`, `district_map`). That is also what the ruling on the city's look asks for (the raid's night city instead of a green carpet).
+**Rule by distance:** FAR down to 3.5 m a pixel (the raid's own pose; tried only dimmed, at its edges), NEAR for all that is closer. **By tilt:** none of its own; the raid's pose is where both meet.
 
-## 3. What has to change in the raid board's files
-After the word "joined", by whoever is told to; small, in this order.
+They share blocks, streets and river to the metre. They do not share houses: in the first raid's quarter 615 masses stand for 2113 houses, half of them under 44 m and 50 m, the highest 243 m and 170 m. Changed in one frame, that is a pop.
+
+## 3. The hand-over
+In F2 the raid's light runs outwards from the site. **A block changes when that front passes its middle:** its mass sinks into the ground while its houses rise out of it. The higher one is seen, so a block is never empty; its light changes at the same moment, so the eye reads "the light has come here".
+
+| In the lab | Value |
+|---|---|
+| Blocks in the first raid's quarter | 69 of 576 |
+| They change | from 0.33 to 0.63 s of the tilt, while the city turns fastest |
+| One block takes | 4 frames of 1/60 s or more |
+| At once | at most 42 |
+| Beyond the quarter | masses stay, at 0.3 of their light |
+
+F6 runs it backwards. Both builds stand in **one world, one camera**. No fade, no second picture, no doubled edges. Cost: one small map (520 x 520, each texel holds its block's middle) and three lines in the vertex shaders.
+
+**Seen in stills 0.05 s apart:** no hole, no doubled house, nothing torn through the middle of a house. A corporation's great block is a stepped pyramid as a mass and flat roofs as houses; that is the largest jump of shape. It should be stepped in both.
+
+**If NEAR is not ready** the tilt runs all the same, over masses; the front waits at the site.
+
+## 4. The holder
+One object for the whole session, `CityMeshes`, not a scene. Scenes borrow; nobody else builds.
+
+| It keeps | From | Until |
+|---|---|---|
+| FAR and the block map | Game start, on a thread, 1.1 s | Quit |
+| One NEAR quarter | The start of a run that crosses a raid line (the rules know the next raid); with F1 if there was no run | The end of F6 |
+| One SPOT | A site is picked (B1) | The dive has landed |
+
+- **No file, neither shipped nor saved.** At 1.1 s beside a running game the masses need none. The question about 77 MB on the player's disk is gone.
+- `far_ready`, `near_ready(raid)`: a signal each; "doors" waits for them with its haze. Asked too early, it builds at once and the caller waits.
+- Meshes carry no owner, power or Heat: those are uniforms of whoever draws. So no change of ground makes a new mesh.
+- **Most at one time:** FAR + largest NEAR = 2.1 million vertices, 122 MB.
+
+| Who | Borrows |
+|---|---|
+| Title (A4), returns | FAR |
+| City view, B1, B2, E1 | FAR |
+| Dive (B3) | FAR, then SPOT; they change inside the haze |
+| F2, raid, F6 | FAR + NEAR |
+
+## 5. What has to change in the raid board's files
+After the word "joined", in this order.
 | # | File | Change |
 |---|---|---|
-| 1 | `raid_board_mesher.gd` | A house belongs to the quarter by its **middle** (the shader knows that), not by its first corner; otherwise houses on the border are doubled or missing |
-| 2 | `raid_board_mesher.gd`, `raid_building`, `raid_ground` | Whose ground a house stands on comes from the district map, not from vertex colour and `CUSTOM0`: the far city outlives every change of owner |
-| 3 | `raid_building.gdshader` and the four flat ones | `front` (x, z, metres) and the quarter's box |
-| 4 | `raid_board_stage.gd` | `show_raid` borrows the far city and the finished quarter; one public call that takes a camera |
+| 1 | `raid_board_mesher.gd` | The quarter is a set of whole **blocks**, not a box that cuts houses by their first corner; plain houses beyond it are no longer built |
+| 2 | `raid_building` and the flat shaders | The hand-over's lines and the block map, as in `cityraid_hand.gdshaderinc` |
+| 3 | `raid_board_stage.gd` | `show_raid` borrows; FAR stands in its world; one public call that takes a camera |
 
-## 4. Peak load
-F2 and the raid: 1.2 + 1.67 = 2.9 million vertices at worst, today 6.0 (city) and 1.8 (raid). If that is too much for the raid, the far city is cut into 16 pieces, so that the camera skips those it does not see: about a quarter of it lies in the raid's picture, so near 2.0 million. *That figure is an estimate.* To be measured on a real card first.
+And in the city view's: its three nodes can stand in another stage's world.
 
-## 5. Rejected
+## 6. Rejected
 | Idea | Why |
 |---|---|
-| Full detail everywhere | 450 MB, 23 s |
-| The raid's mesh, only wider | Built anew for every raid, and gone in the city |
-| Cross-fade of two pictures | Doubled edges on every house for a second; fades are not our language |
-| Change under a cover (haze, paper) | Then it is another place, and F2 loses its meaning |
+| One set of triangles for all | Masses are mush in the street, houses are noise at 7 m a pixel |
+| Raid houses everywhere | 450 MB, 23 s |
+| Cross-fade | Doubled edges on every house for a second |
+| Change under a cover | Then it is another place, and F2 loses its meaning |
+| Change at REST, before the tilt | Seen at once: nothing else moves |
 
-## 6. Tests to come
-Every house is in exactly one part of the union (quarter + far city outside it); the exchange at front 0 and front "all" gives the plain and the detailed city exactly; same city file, same meshes; a missing or old file is built anew; the thread's result equals the direct one.
+## 7. Tests to come
+Every block is drawn by exactly one build at front 0 and at front "all"; same city file, same meshes; the thread's result equals the direct one; the holder builds each thing once however often it is asked; NEAR is freed after F6.

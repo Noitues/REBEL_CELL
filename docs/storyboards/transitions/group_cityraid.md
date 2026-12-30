@@ -16,7 +16,7 @@ F7 is over its budget by 0.6 s in the first raid only: it contains F1 whole.
 ## 2. Shared
 - **The red line has one life:** dashed at the pick (B1), solid in F1, in the streets in F2, used up by their steps in the raid.
 - **What the raid needs arrives in its raid place:** the order lands top left already in the city.
-- **The light front** from the site: out in F2, back in F6; with it go the houses' exchange and the plan's streets.
+- **The light front** from the site: out in F2, back in F6; with it each block changes from the city view's masses to the raid's houses, and the plan's streets go on.
 - **The site's pixel leads the camera,** both ways.
 - **REST takes in their start** while a raid is at hand.
 - **Good news waits** until the raid is over (F7's table).
@@ -27,29 +27,30 @@ F7 is over its budget by 0.6 s in the first raid only: it contains F1 whole.
 - An ease-in start felt dead on the press; "answer" repairs it.
 - Photos flying during the tilt were a second thing to look at: they drop into their coins instead.
 - The embers after ALL BURNED can hardly be seen at REST; only the loop tells it from FOUND. They must be stronger in the build.
-- The city's green ground against the raid's violet is the loudest thing in F2. With one look for both it becomes quieter; the front must then still be seen.
+- With LIGHT FROM BELOW both views are one night city; the front is still seen, because tubes go out and cyan streets go on.
+- Masses and houses change inside the front without a hole (stills 0.05 s apart). The great blocks jump most: a pyramid becomes flat roofs.
 
 Judged by me from films at 10 fps on a software renderer. No fresh reader yet, no real graphics card.
 
 ## 4. Order of building
-1. After "joined": the four changes in `../city_mesh.md`, 3; holder, file, thread, tests.
+1. After "joined": the changes in `../city_mesh.md`, 5; holder, threads, tests.
 2. Camera path with a held point (with "doors"), F2, then F6's way back.
 3. The line's life (B1, F1, F2).
 4. F1 on the city view; F6's beats; F7 with "answer".
 5. Raid board takes over order, line and crosshair; `raid_open` shortened.
 
-1 can be prepared now in new files (holder, file, thread) without touching the raid board.
+1 can be prepared now in new files (holder, threads) without touching the raid board.
 
 ## 5. Conflicts
 | With | About | Proposal |
 |---|---|---|
 | raid group 1 (`raid_open`) | Its beats 1, 2, 4 happen in F1 and F2 | It starts at beat 3; opened without the city (lab, resume) it plays as boarded |
 | city (`city_view.md`, `poses.md`) | Order right; Heat line never leaves | Order top left; the Heat line lifts out for the raid only, because the evidence bar stands there |
-| city's look | Two shaders for one city | The raid's shader with the power map |
+| city's look | Two builds and two shaders for one city | Both stay; handed over block by block (`../city_mesh.md`, 3) |
 | answer (E2, G1, G3) | News before a raid | F7's table; a quarter's light on and off is one function |
 | raidend (`leave_board`) | Handover | Its record plus who is freed or taken, HQ before and after |
-| doors | `CameraPath` | `hold(point, from_px, to_px)`; and yes to one holder |
-| panels | Stickers at x 926 to 1078, y 0 to 52 | Kept free. The Heat line moves to x 340 to 900 on "city"'s branch; the lab still shows the older place |
+| doors | `CameraPath` | `hold(point, from_px, to_px)`; and yes to one holder, with `far_ready` (`../city_mesh.md`, 4) |
+| panels | Stickers at x 926 to 1078, y 0 to 52 | Kept free |
 
 ## 6. Open questions, with what we do meanwhile
 | # | Question | Default |
@@ -60,4 +61,4 @@ Judged by me from films at 10 fps on a software renderer. No fresh reader yet, n
 | 4 | Does a level's moment wait until the raid is over? | Yes; it counts at once, a dot says so |
 | 5 | Is a found site as open to a new try as a burned one? | Yes, for 12 Heat; they differ by cold dark or embers and loop |
 | 6 | Two raid marks crossed by one run | One raid |
-| 7 | May a file of about 77 MB be kept on the player's disk? | Yes, built at the first launch, not shipped |
+| 7 | A corporation's great block is a pyramid as a mass, flat roofs in the raid. Which one is true? | The pyramid, in both |

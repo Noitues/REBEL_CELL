@@ -3,7 +3,7 @@ extends Control
 ## the time, so a film and a still of the same moment are the same picture. The campaign is that of raid_works / raid_found: CHROME GARAGE is raided.
 ##   bash tools/cloud/render.sh <out.avi> 6 res://tools/transition_lab/cityraid_lab.tscn -- --edge=F1|F2|F6|F6b|F7|today      (F6 found, F6b all burned)
 ##   ... cityraid_lab.tscn -- --out=<dir> --stills=F1:0.0,F2:0.6,F6:3.0      (single frames)
-##   ... cityraid_lab.tscn -- --out=<dir> --swap        (what is seen of the change from plain to detailed houses, in numbers)
+##   ... cityraid_lab.tscn -- --count        (the hand-over from masses to houses in numbers)
 
 const FIX := "res://tools/raid_board_lab/fixtures/"
 const SITE := 7
@@ -15,12 +15,14 @@ const WON := 10  # the site the run took, in F7
 const HOLD := 0.7  # the last picture stands
 const TILT := 1.1  # seconds of the camera's move, both ways
 const PIECES := 48
+const FULL := 8999.0  # metres of the light front: it has passed everything the raid shows
 const SLOTS := ["DRIFT", "HEX", "ROOK", "FLINT"]
 const POSTS := {"DRIFT": 7, "HEX": 2, "ROOK": 3, "FLINT": 4}
 const CLASSES := {"DRIFT": "GUNNER", "HEX": "HACKER", "ROOK": "SAPPER", "FLINT": "FIXER"}
 
 var city := CityRaidCity.new()
 var raid: RaidBoardStage
+var world: CityRaidWorld
 var model: RaidBoardModel
 var marks: CityViewMarks
 var hud := CityViewHud.new()
@@ -59,24 +61,18 @@ func _ready() -> void:
 	for c: Control in [raid, city]:
 		add_child(c)
 		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	city.self_modulate.a = 0.0  # it only holds the camera and the districts' light
 	city.prepare(model, "works")
 	city.open(size)
-	city.add_patch()
-	city._view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	city.set_look(1)
 	raid.show_raid(model, size)
 	raid.set_light(model.frames[0])
-	(raid._meshes["building"] as MeshInstance3D).mesh = city.patch
+	(raid._meshes["building"] as MeshInstance3D).mesh = city.near
 	(raid._meshes["shadow"] as MeshInstance3D).mesh = city.shades
 	(raid._meshes["ground"] as MeshInstance3D).mesh = city.land
 	(raid._meshes["street"] as MeshInstance3D).mesh = city.roads
-	var far := MeshInstance3D.new()
-	far.mesh = city.far
-	far.material_override = (raid._meshes["building"] as MeshInstance3D).material_override
-	raid._view.add_child(far)
 	home = raid.camera.copy()
-	var front := ShaderMaterial.new()
-	front.shader = preload("res://tools/transition_lab/cityraid_front.gdshader")
-	city.material = front
+	world = CityRaidWorld.new(city, raid)
 	marks = CityViewMarks.new(city)
 	for c: Control in [marks, over, hud, things]:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -101,8 +97,8 @@ func _ready() -> void:
 	rest_after = rest
 	rest = _rest(OURS + FREE.keys(), true)
 	print("REST ", rest_after, " with their start ", rest, " raid pose at ", raid.city_point(size * 0.5), " wide ", home.ortho / raid.look.metre)
-	if arg.has("swap"):
-		await _swap(arg["out"])
+	if arg.has("count"):
+		_count()
 	elif arg.has("stills"):
 		for s: String in (arg["stills"] as String).split(","):
 			var q := s.split(":")
@@ -214,17 +210,20 @@ func _put(cam: CityIsoCamera, at: Vector2, on: Vector2) -> void:
 	cam.target += cam.target - cam.unproject(on)
 
 
-## How far the raid's light has come from the site (metres).
+## How far the raid's light has come from the site (metres), and with it the change from masses to houses.
 func _front(metres: float) -> void:
-	var m := city.material as ShaderMaterial
-	var o := city.camera.unproject(Vector2.ZERO) / city.look.metre
-	var x := city.camera.unproject(Vector2(size.x, 0)) / city.look.metre
-	var y := city.camera.unproject(Vector2(0, size.y)) / city.look.metre
-	m.set_shader_parameter(&"from", Vector2(o.x, o.z))
-	m.set_shader_parameter(&"across", Vector2(x.x - o.x, x.z - o.z))
-	m.set_shader_parameter(&"down", Vector2(y.x - o.x, y.z - o.z))
-	m.set_shader_parameter(&"site", city.at(SITE))
-	m.set_shader_parameter(&"front", metres)
+	world.front(city.at(SITE), metres)
+	for c: Node3D in [raid.props, raid.works, raid.effects, raid.figures]:
+		c.visible = metres > FULL
+	var env := raid._eye.environment
+	var k := clampf(metres / FULL, 0.0, 1.0)
+	env.glow_intensity = lerpf(0.8, raid.look.bloom, k)
+	env.glow_hdr_threshold = lerpf(0.95, 1.0, k)
+
+
+## The light front in F2 at time `t` (metres).
+static func _reach(t: float) -> float:
+	return ease(_part(t, 0.1, 0.95), 2.2) * 9000.0
 
 
 static func _part(t: float, from: float, to: float) -> float:
@@ -311,7 +310,6 @@ func _edge_marks(edge: String, t: float) -> void:
 			city.set_hush(0.28 * (1.0 - _part(t, 2.0, 2.4)))
 			_cross = 1.0
 			_dead = _part(t, 1.2, 1.7)
-	city.set_detail(false)  # the plain houses go block by block with the light: the detailed ones stand under the raid's
 	(raid._meshes["plan"] as MeshInstance3D).visible = edge != "F6"
 	var from := rest if edge != "F6" else rest_after
 	if edge == "F1":  # makes room for their start
@@ -319,9 +317,9 @@ func _edge_marks(edge: String, t: float) -> void:
 		from = [(rest_after[0] as Vector2).lerp(rest[0], k), lerpf(rest_after[1], rest[1], k), rest[2]]
 	_pose(from, s)
 	if edge == "F2":
-		_front(ease(_part(t, 0.1, 0.95), 1.6) * 9000.0)
+		_front(_reach(t))
 	elif edge == "F6":
-		_front((1.0 - ease(_part(t, 0.1, 0.9), 0.7)) * 9000.0)
+		_front(_reach(1.05 - t))
 	var free := FREE.duplicate()
 	if edge == "F2" or (edge == "F6" and t < 2.7):
 		free.clear()
@@ -344,7 +342,7 @@ func _edge_marks(edge: String, t: float) -> void:
 	paper.position = Vector2(12, 12)
 	paper.pivot_offset = paper.size * 0.5
 	verb.pivot_offset = verb.size * 0.5
-	verb.position = Vector2(1255 - verb.size.x, 640)
+	verb.position = Vector2(1245 - verb.size.x, 616)
 	pencil.begin()
 	if edge != "F6":
 		_their_line(line, drop, edge)
@@ -401,6 +399,7 @@ func _people(edge: String, t: float, burned: bool) -> void:
 		p.visible = not (edge == "F6" and t < 1.1)
 		p.posted = share <= 0.0
 		p.lost = edge == "F6" and s == "DRIFT" and not burned
+		p.empty = false
 		p.scale = Vector2.ONE * lerpf(0.52, 1.0, share) * maxf(1.0 - shrink, 0.01)
 		p.pivot_offset = Vector2.ZERO
 		if p.lost:  # goes out with the site; an empty place in the hand is left
@@ -432,20 +431,46 @@ func _draw_over() -> void:
 		over.draw_arc(c, 18.0 + 50.0 * (1.0 - _bang), 0, TAU, 32, Color(Palette.PENCIL_THREAT, _bang), 5.0, true)
 
 
-## At REST, the picture with plain houses against the one with the quarter in detail.
-func _swap(to: String) -> void:
-	DirAccess.make_dir_recursive_absolute(to)
-	show_at("F1", 0.0)
-	for c: Control in [marks, hud, over, things]:
-		c.visible = false
-	var shot: Array[Image] = []
-	for on: bool in [false, true]:
-		city.set_detail(on)
-		for i in 3:
-			await get_tree().process_frame
-		await RenderingServer.frame_post_draw
-		var im := city._view.get_texture().get_image()
-		im.convert(Image.FORMAT_RGB8)
-		im.save_png(to.path_join("swap_%s.png" % ("detail" if on else "plain")))
-		shot.append(im)
-	print("SWAP DONE")
+## The hand-over in numbers: blocks of the quarter, how long each takes to change, how many change at once, and how high both builds are.
+func _count() -> void:
+	var metre := city.look.metre
+	var b: Array = model.data["box"]
+	var box := Rect2(b[0], b[1], b[2] - b[0], b[3] - b[1]).grow(city.look.detail_far)
+	var ways: Array[float] = []
+	for block in model.city.blocks:
+		var mid := PencilShapes.bounds(block).get_center()
+		if box.has_point(mid):
+			ways.append(mid.distance_to(city.at(SITE)) + 350.0)  # half of the torn edge
+	ways.sort()
+	var frames := 0
+	var most := 0
+	var fastest := 99
+	var first := -1
+	var last := 0
+	var busy := {}
+	for f in 91:
+		var front := _reach(f / 60.0)
+		var now := 0
+		for i in ways.size():
+			var k := (front - ways[i]) / CityRaidWorld.TURN
+			if k > 0.0 and k < 1.0:
+				now += 1
+				busy[i] = int(busy.get(i, 0)) + 1
+		most = maxi(most, now)
+		if now > 0:
+			frames += 1
+			first = f if first < 0 else first
+			last = f
+	for i: int in busy:
+		fastest = mini(fastest, busy[i])
+	print("COUNT %d of %d blocks in the quarter; they change from %.2f to %.2f s, each in %d frames of 1/60 s or more, at most %d at once" % [ways.size(), model.city.blocks.size(), first / 60.0, last / 60.0, fastest, most])
+	for q: Array in [["masses", (raid._view.get_node("FarMass") as MeshInstance3D).mesh, 1.0], ["houses", city.near, 1.0 / metre]]:
+		var a := (q[1] as ArrayMesh).surface_get_arrays(0)
+		var who: PackedFloat32Array = a[Mesh.ARRAY_CUSTOM1]
+		var ups := {}
+		for i in range(0, who.size(), 4):
+			if box.has_point(Vector2(who[i], who[i + 1]) / metre) and who[i + 3] > 0.0:
+				ups[Vector2(who[i], who[i + 1])] = who[i + 3] * float(q[2])
+		var list := ups.values()
+		list.sort()
+		print("COUNT %s in the quarter: %d, height half under %.0f m, nine in ten under %.0f m, highest %.0f m; whole mesh %d vertices" % [q[0], list.size(), list[list.size() / 2], list[int(list.size() * 0.9)], list[-1], (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()])

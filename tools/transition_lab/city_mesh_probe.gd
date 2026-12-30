@@ -1,8 +1,8 @@
 extends Node
 ## Lab: what the browser city's meshes cost: vertices, build time, memory. One case per run, so that no case pays for another.
-##   godot --headless --path . res://tools/transition_lab/city_mesh_probe.tscn -- --case=<city|plain|raid|patch|full|thread> [--raid=turn]
-## city = what the city view draws today; plain = the same city, houses without roof plant, awnings, stairs, shadows; raid = what RaidBoardStage.show_raid builds; patch = only the raid's detailed box;
-## thread = patch, built beside a running game: how long it takes and the longest frame meanwhile; full = every street of the city handled as a street of a raid, detail everywhere.
+##   godot --headless --path . res://tools/transition_lab/city_mesh_probe.tscn -- --case=<mass|masses|city|plain|raid|patch|full|thread|spot> [--raid=turn]
+## mass = the city view's far level (look LIGHT FROM BELOW); city = what the city view drew before it; plain = the same city, houses without roof plant, awnings, stairs, shadows; raid = what RaidBoardStage.show_raid builds; patch = only the raid's detailed box;
+## spot = near houses round one place only, for a dive; thread = patch, masses = the masses, built beside a running game: how long it takes and the longest frame meanwhile, then as a file; full = every street of the city handled as a street of a raid, detail everywhere.
 
 const DIR := "res://tools/raid_board_lab/fixtures/"
 const ALL := Rect2(-6500, -6500, 13000, 13000)
@@ -47,7 +47,24 @@ func _ready() -> void:
 		"full":
 			_whole(model, city)
 	if what == "thread":
-		await _beside(model, look)
+		var b: Array = model.data["box"]
+		var quarter := Rect2(b[0], b[1], b[2] - b[0], b[3] - b[1]).grow(look.detail_far)
+		await _beside(func() -> ArrayMesh: return RaidBoardMesher.new(look).buildings(model, quarter)[0])
+		return
+	if what == "masses":
+		await _beside(func() -> ArrayMesh: return CityViewMesher.new(look.metre).masses(city))
+		return
+	if what == "mass":
+		model.data = {"blocks": _none(city), "streets": [], "targets": [], "box": [0, 0, 0, 0]}
+		_count("soil", func() -> Array: return [RaidBoardMesher.new(look).ground(model, ALL)])
+		_count("masses", func() -> Array: return [CityViewMesher.new(look.metre).masses(city)])
+		_count("streets", func() -> Array: return [CityViewMesher.new(look.metre).streets(city, look.deck_height)])
+		print("TOTAL mass: %d vertices, %.0f ms, %.1f MB" % [_verts, _ms, _bytes / 1048576.0])
+		get_tree().quit()
+		return
+	if what == "spot":
+		model.data = {"blocks": _none(city), "streets": [], "targets": [], "box": [2237.0, 877.0, 2238.0, 878.0]}
+		await _beside(func() -> ArrayMesh: return RaidBoardMesher.new(look).buildings(model, Rect2(2237.0, 877.0, 1.0, 1.0).grow(look.detail_far))[0])
 		return
 	var mesher := RaidBoardMesher.new(look)
 	if what != "patch":
@@ -88,26 +105,24 @@ func _count(tag: String, build: Callable) -> void:
 		for s in m.get_surface_count():
 			var a := m.surface_get_arrays(s)
 			var n := (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
-			var each := 12 + 4 + 4 + 8 + 8  # place, normal, colour, UV, UV2
-			each += 4 if a[Mesh.ARRAY_CUSTOM0] != null else 0
+			var each := 12 + 4 + 8 + 8 + (4 if a[Mesh.ARRAY_COLOR] != null else 0)  # place, normal, UV, UV2, colour
+			each += (16 if a[Mesh.ARRAY_CUSTOM0] is PackedFloat32Array else 4) if a[Mesh.ARRAY_CUSTOM0] != null else 0
 			each += 16 if a[Mesh.ARRAY_CUSTOM1] != null else 0
 			verts += n
-			bytes += n * each + (a[Mesh.ARRAY_INDEX] as PackedInt32Array).size() * 4
+			bytes += n * each + (a[Mesh.ARRAY_INDEX].size() * 4 if a[Mesh.ARRAY_INDEX] != null else 0)
 	print("  %-18s %8d vertices %7.0f ms %6.1f MB" % [tag, verts, ms, bytes / 1048576.0])
 	_verts += verts
 	_bytes += bytes
 	_ms += ms
 
 
-## The quarter's houses on a worker thread while frames go on.
-func _beside(model: RaidBoardModel, look: RaidBoardLookData) -> void:
-	var b: Array = model.data["box"]
-	var area := Rect2(b[0], b[1], b[2] - b[0], b[3] - b[1]).grow(look.detail_far)
+## `build` on a worker thread while frames go on; then the mesh written to a file and read back.
+func _beside(build: Callable) -> void:
 	for i in 10:
 		await get_tree().process_frame
 	var t := Time.get_ticks_usec()
 	var made: Array[ArrayMesh] = []
-	var task := WorkerThreadPool.add_task(func() -> void: made.assign(RaidBoardMesher.new(look).buildings(model, area)))
+	var task := WorkerThreadPool.add_task(func() -> void: made.append(build.call()))
 	var longest := 0
 	var last := t
 	while not WorkerThreadPool.is_task_completed(task):
@@ -115,6 +130,15 @@ func _beside(model: RaidBoardModel, look: RaidBoardLookData) -> void:
 		longest = maxi(longest, Time.get_ticks_usec() - last)
 		last = Time.get_ticks_usec()
 	WorkerThreadPool.wait_for_task_completion(task)
+	var ms := (Time.get_ticks_usec() - t) / 1000.0
 	var n := (made[0].surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
-	print("THREAD %d vertices in %.0f ms, longest frame meanwhile %.1f ms" % [n, (Time.get_ticks_usec() - t) / 1000.0, longest / 1000.0])
+	print("THREAD %d vertices in %.0f ms, longest frame meanwhile %.1f ms" % [n, ms, longest / 1000.0])
+	var file := "user://city_mesh_probe.res"
+	ResourceSaver.save(made[0], file)
+	var size := FileAccess.get_file_as_bytes(file).size()
+	made.clear()
+	t = Time.get_ticks_usec()
+	var back := ResourceLoader.load(file, "", ResourceLoader.CACHE_MODE_IGNORE) as ArrayMesh
+	print("FILE %.1f MB, read back in %.0f ms (%d surfaces)" % [size / 1048576.0, (Time.get_ticks_usec() - t) / 1000.0, back.get_surface_count()])
+	DirAccess.remove_absolute(file)
 	get_tree().quit()

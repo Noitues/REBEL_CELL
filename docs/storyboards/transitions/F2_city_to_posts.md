@@ -7,7 +7,7 @@ A netrun goes in; the raid **looks on**. The player leans over the city they kno
 ## 2. From and to
 - **From:** the end of F1. Yaw 135, pitch 40, about 10000 m across, site on px (691, 610) in the example.
 - **To:** the raid's own pose (90 / 58, 4508 m, site on px (724, 285)), first frame of `raid_open` beat 3. Order, red line, crosshair and name are there already.
-- **Carries across:** four things, none of them leaves the screen: the site with its crosshair, the red line, the order (does not move a pixel), the houses.
+- **Carries across:** four things, none of them leaves the screen: the site with its crosshair, the red line, the order (does not move a pixel), the streets.
 
 ## 3. Today
 `RaidBoardStage.arrive`, 1.3 s, filmed. The turn is right and stays. Wrong:
@@ -21,7 +21,7 @@ A netrun goes in; the raid **looks on**. The player leans over the city they kno
 |---|---|---|---|---|---|---|---|
 | 1 | 0.0-0.15 | Press | Under way in the first frame | The site's crosshair | none | Verb peels; photos drop into their coins; tabs go | Order, line |
 | 2 | 0.0-1.1 | The city tips and turns under us | See below | The site, straight up the picture | none | Heat line lifts out, 0.25 s | Order |
-| 3 | 0.1-0.95 | The raid's light spreads from the site, block by block | on its way | Outwards and back | Power light out, map light and cyan streets in; hard, torn edge, no fade | Plan only behind the front | Site |
+| 3 | 0.1-0.95 | The raid's light spreads from the site, block by block | on its way | Outwards and back | Power light out, map light and cyan streets in; each block's masses sink, its houses rise; torn edge, no fade | Plan only behind the front | Site |
 | 4 | 0.1-0.9 | The one stroke lies down into the streets they will walk, from their end to ours | on its way | Along the line | Red | The line bends; it is never wiped | Crosshair |
 | 5 | 1.1-1.5 | Still | Dead still | The site | Map light | none | All |
 
@@ -35,7 +35,7 @@ Every raid, about four times. Same length every time: it is short, and the lesso
 **A panel opened in the middle:** time stops, the city stands half tipped behind it, then goes on. The stickers at x 926 to 1078 stay through it all.
 
 ## 6. Build list
-- **WORLD. MUST 1:** one city for both views (`../city_mesh.md`, steps 1 to 3).
+- **WORLD. MUST 1:** the holder, and the hand-over from masses to houses (`../city_mesh.md`, 3 to 5).
 - **LIGHT. MUST 2:** the front as one uniform, from the site, both ways (F6 uses it back).
 - **CAMERA. MUST 3:** a path that holds a city point on a screen line. Wish to "doors": `CameraPath.hold(point, from_px, to_px)`; `RaidBoardStage` needs one public call that takes a camera.
 - **MARKS. MUST 4:** the line bends from the city's stroke to the streets' course (48 pieces, matched by share of length).
@@ -48,7 +48,7 @@ None. For the orchestrator: the raid looks down at 58 degrees, not 90. *Default:
 ## 8. Checks for a stranger
 1. Put a finger on the raided house at 0.0 s and follow it. Does the finger ever have to jump?
 2. "Is this the same city?" Yes, without being asked twice. "Did we go in?" No.
-3. Stopped at 0.5 s: no hole, no missing houses, no doubled houses.
+3. Stopped at 0.5 s: no hole, no empty block, no doubled houses.
 4. The order has not moved.
 
 ## 9. Test entry
