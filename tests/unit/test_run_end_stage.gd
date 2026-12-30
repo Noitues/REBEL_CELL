@@ -162,10 +162,16 @@ func test_the_look_is_sound() -> void:
 
 func test_our_ground_goes_dark_from_the_outside_in_and_the_hq_last() -> void:
 	var campaign := CityLabCampaign.new()
-	var city: CityViewGround = add_child_autofree(CityViewGround.new(load(CityViewLookData.CONFIG_PATH) as CityViewLookData))
+	var city: World = add_child_autofree(World.new())
 	city.size = Vector2(1280, 720)
 	city.open(CityLabCampaign.CITY, CityLabCampaign.MAP, campaign.from, campaign.to, city.size)
+	city.set_places(campaign.model())
+	city.stand(Vector3(500, 300, 400))
+	var fell := city.shown()
 	var ground := LastGround.new(city, campaign.model(), RunEndLookData.shipped())
+	ground.rise(0.0)
+	assert_true(city.shown().same_as(fell), "the rise starts where the run ended, without a jump")
+	ground.rise(1.0)
 	var order := ground.order()
 	assert_eq(order.size(), campaign.ours.size(), "every district of ours")
 	assert_eq(order[-1], CityViewModel.HOME, "the HQ is the last one")

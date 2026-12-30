@@ -11,6 +11,9 @@ const EDGES := {"D4_taken": RunEndStage.TAKEN, "D3": RunEndStage.DOWN, "D3_map":
 	"H5_last": LastLightsStage.LAST, "H5_stop": LastLightsStage.STOP}
 ## The lost of the H5 fixture, first to last; the run's own runner is the newest.
 const LOST := [["VESPER", &"ghost"], ["ROOK", &"breaker"], ["MOTH", &"ghost"], ["JAX", &"breaker"]]
+## The site whose street the last run of H5 ended in, and how far along it (metres).
+const FELL_AT := 13
+const FELL_ALONG := 40.0
 const LIVING := [["DRIFT", &"breaker"], ["HEX", &"ghost"], ["ONYX", &"breaker"]]
 
 var street: StreetRouteView = null
@@ -28,6 +31,10 @@ func _ready() -> void:
 	RunManager.save_slot = "lab_runend"
 	RunManager.new_campaign(int(_args.get("seed", "1")))
 	var s := RunManager.start_run()
+	if String(_args.get("edge", "")).begins_with("H5"):  # stands in the World, not in today's street
+		await get_tree().process_frame
+		_start(s)
+		return
 	var data := StreetRouteView.build_data(s, RunManager.corporation)
 	if data.error != "":
 		push_error("runend lab: %s" % data.error)
@@ -95,7 +102,6 @@ func _h5(edge: StringName, op: OperativeState) -> void:
 	if edge == LastLightsStage.LAST:
 		var newest := {"class_id": op.class_id, "id": op.id, "name": op.name}
 		people.append(newest)
-	street.visible = false  # the street has no place in the real city yet (group world): the take starts over our HQ
 	if edge == LastLightsStage.STOP:
 		paper = Control.new()
 		paper.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -104,14 +110,20 @@ func _h5(edge: StringName, op: OperativeState) -> void:
 		sheet.position = Vector2(size.x * 0.2, size.y * 0.06)
 		sheet.size = Vector2(size.x * 0.6, size.y)
 	var campaign := CityLabCampaign.new()
-	var city := CityViewGround.new(load(CityViewLookData.CONFIG_PATH) as CityViewLookData)
-	city.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(city)
-	city.open(CityLabCampaign.CITY, CityLabCampaign.MAP, campaign.from, campaign.to, size)
-	city.sharpen()
+	var world := World.of_session()
+	world.lend(self)
+	world.open(CityLabCampaign.CITY, CityLabCampaign.MAP, campaign.from, campaign.to, size)
+	world.set_places(campaign.model())
+	world.keep_home(world.at(CityViewModel.HOME))
+	world.finish_home()
+	if edge == LastLightsStage.LAST:  # the last runner fell in this street
+		world.prepare_street(FELL_AT, int(_args.get("seed", "1")))
+		while not world.has_street(FELL_AT):
+			await get_tree().process_frame
+		world.show_from(world.street_pose(FELL_ALONG))
 	lights = LastLightsStage.new()
 	add_child(lights)
-	lights.setup(edge, LastGround.new(city, campaign.model(), RunEndLookData.shipped()), people, paper)
+	lights.setup(edge, LastGround.new(world, campaign.model(), RunEndLookData.shipped()), people, paper)
 	for i in SETTLE:
 		await get_tree().process_frame
 	if _args.has("stills"):
