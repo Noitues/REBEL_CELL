@@ -10585,8 +10585,11 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - Burning is told apart from amber by more than colour: flames out of its windows and smoke off its roof (`RaidHouseFire`, with the board's flame and smoke shaders), walls gone black, a restless street. The searchers' white falls on the street and, through
   `raid_body.gdshader`'s new `door_at` / `door_color` (0 = as before), on the units at the door.
 - The report has rows only for the places the last raid went for, though a result names every place; the HQ row is what it had against what it has; who stayed behind is told so (STAYED BEHIND), an HQ at nothing reads 0% LEFT.
-- A person's row in the report has their photo (TAKEN there is a person, the stamp is the place); the paper keeps 20 px off the house; the upgrade pick leaves 45 % of the raid visible; at the end no BLACKOUT hides the house (`RaidBoardHouse.end_dark`).
-- These parts are ready but the view does not use `RaidBoardSpoils`, `leaves` and `told_all` until FLASHOVER is joined.
+- A person's row in the report has their photo (CAUGHT is a person, LOST a place and their stamp; TAKEN only ever means ours); the paper keeps 20 px off the house; the upgrade pick leaves 45 % of the raid visible; at the end no BLACKOUT hides the house (`RaidBoardHouse.end_dark`).
+- `RaidBoardEndings` joins them to the raid's view: every site a raid goes for has its house from the start (a raid without room for one at its last site ends as before), the camera lands on it, and one clock tells found, burned, held, HQ hurt or HQ fallen before the report. A press shows the end of it with the whole report.
+- With a house up close, the round site sign, the digits of the lost site and the marks' own cross or loop are not drawn: the house says it. An HQ that stands is no longer crossed out.
+- When the HQ is at 0 there is no report, only NEXT; the campaign's end tells it.
+- After KEEP the board goes on by itself once the kept play stands or all are gone; the plays are pressed on their stickers, no longer on the map's marks.
 
 ## 2026-12-30 - How a netrun ends: TAKEN and DOWN on the street (storyboards D3, D4)
 - A won or lost run no longer ends on a page of numbers. Its last picture stands on the street of the run (`RunEndStage`): TAKEN when it

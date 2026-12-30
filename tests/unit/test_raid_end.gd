@@ -6,14 +6,17 @@ const DIR := "res://tools/raid_board_lab/fixtures/"
 const RAIDS := ["burned", "found", "stay", "last", "middle", "first", "wall", "turn", "cut"]
 
 static var _city: RaidBoardCity
+static var _book: RaidBoardBook
 
 
 func before_all() -> void:
 	_city = RaidBoardCity.read(DIR + "city.json")
+	_book = RaidBoardBook.read(DIR + "book.json")
 
 
 func after_all() -> void:
 	_city = null
+	_book = null
 
 
 func _model(raid: String) -> RaidBoardModel:
@@ -114,7 +117,7 @@ func test_the_last_report_names_every_person_and_target() -> void:
 	var r := _report()
 	r.open(&"solace", "HQ", _result({"share": 30, "back": 5, "holds": true, "hq": {"before": 80, "after": 55}, "people": [{"who": "KITE", "gone": true}, {"who": "DRIFT", "gone": false}],
 		"places": [{"name": "CRANE YARD", "taken": true}, {"name": "CHROME GARAGE", "taken": false}, {"name": "PLUM MARKET", "taken": false}]}), Vector2(300, 360), true, ["CRANE YARD", "CHROME GARAGE"])
-	assert_eq(_values(r), ["47", "-25%", "TAKEN", "STAYED BEHIND", "TAKEN", "HELD OUT"], "no word of a place they did not go for")
+	assert_eq(_values(r), ["47", "-25%", "CAUGHT", "STAYED BEHIND", "LOST", "HELD OUT"], "no word of a place they did not go for")
 	assert_string_contains(((r._rows[1]["row"] as Control).get_child(0) as Label).text, "5%", "what the HQ won back is said")
 	assert_eq(r.sticker.text, "CELL HOLDS")
 	await wait_process_frames(3)  # its words wrap once they are laid out
@@ -122,7 +125,7 @@ func test_the_last_report_names_every_person_and_target() -> void:
 
 
 func test_the_recorded_raids_have_their_report() -> void:
-	var want := {"found": ["47", "-53%", "TAKEN"], "burned": ["0", "NO DAMAGE", "GOT AWAY"], "held": ["0", "+2%", "GOT AWAY"], "hq0": ["28", "0% LEFT", "TAKEN"]}
+	var want := {"found": ["47", "-53%", "CAUGHT"], "burned": ["0", "NO DAMAGE", "GOT AWAY"], "held": ["0", "+2%", "GOT AWAY"], "hq0": ["28", "0% LEFT", "CAUGHT"]}
 	for raid: String in want:
 		var r := _report()
 		var done: Dictionary = _model(raid).frames.filter(func(f: Dictionary) -> bool: return f["phase"] == "done")[0]["result"]
@@ -177,11 +180,11 @@ func test_pointing_rings_every_place_and_one_is_kept() -> void:
 	s.keep(1, true)
 	s.complete_motion()
 	assert_eq(s._wax._marks.size(), 0, "the pencil is wiped")
-	assert_signal_not_emitted(s, "over", "a second one may be kept")
-	assert_eq(s.gone.keys(), [1])
+	assert_signal_emit_count(s, "over", 1, "it stands there: it goes on")
+	assert_eq(s.gone.keys(), [1], "a second one may be kept")
 	s.keep(0)
 	s._process(RaidBoardSpoils.LOOK.keep_build + 0.01)
-	assert_signal_emit_count(s, "over", 1)
+	assert_signal_emit_count(s, "over", 2)
 	assert_eq(s.gone.size(), s.plays.size())
 
 
@@ -242,3 +245,101 @@ func test_only_a_person_has_a_photo() -> void:
 	r.faces = {"KITE": &"wrecker"}
 	r.open(&"solace", "HQ", _result({"people": [{"who": "KITE", "gone": true}], "places": [{"name": "CRANE YARD", "taken": true}]}), Vector2(300, 360), true, ["CRANE YARD"])
 	assert_eq(r._rows.map(func(q: Dictionary) -> bool: return (q["row"] as Node).has_node("Photo")), [false, false, true, false])
+
+
+## The board on `raid`, `before` frames before the one that is over.
+func _board(raid: String, before: int = 1) -> RaidBoardView:
+	var view := RaidBoardView.new()
+	add_child_autofree(view)
+	view.size = Vector2(1280, 720)
+	var m := RaidBoardModel.read(DIR + "raid_%s.json" % raid, _city, _book)
+	view.open(m, _over_at(m) - before)
+	return view
+
+
+func _over_at(m: RaidBoardModel) -> int:
+	for i in m.frames.size():
+		if m.frames[i]["phase"] == "done":
+			return i
+	return -1
+
+
+func _endings(view: RaidBoardView) -> RaidBoardEndings:
+	return view._parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardEndings)[0]
+
+
+func _until(view: RaidBoardView, phase: StringName) -> void:
+	for n in 300:
+		if view.phase == phase:
+			return
+		view.marks._process(0.05)
+		view._process(0.05)
+
+
+func test_each_result_has_its_own_ending() -> void:
+	for q: Array in [["found", RaidBoardEndings.How.FOUND], ["stay", RaidBoardEndings.How.FOUND], ["spoils", RaidBoardEndings.How.BURNED],
+			["last", RaidBoardEndings.How.HQ_HURT], ["held", RaidBoardEndings.How.HELD]]:
+		var view := _board(q[0], 0)
+		var ends := _endings(view)
+		assert_eq(ends._how, q[1], q[0])
+		assert_eq(ends.houses.size(), (view.model.data["targets"] as Array).size(), "a house at every site they go for")
+		assert_not_null(view.report.paper, q[0])
+		assert_eq(ends._wax._marks.size(), 0 if q[0] == "last" else 1, "%s: an HQ that stands is not crossed out" % q[0])
+		assert_true(view.go.visible)
+
+
+func test_an_ending_is_told_before_the_report() -> void:
+	var view := _board("found")
+	var ends := _endings(view)
+	view.show_frame(view._index + 1)
+	_until(view, RaidBoardPart.ENDING)
+	assert_eq(view.phase, RaidBoardPart.ENDING)
+	assert_true(ends.motion_running())
+	assert_null(view.report.paper, "first the house")
+	assert_eq(ends._wax._marks.size(), 0, "nothing is crossed out yet")
+	_until(view, RaidBoardPart.REPORT)
+	assert_not_null(view.report.paper)
+	assert_eq(ends._wax._marks.size(), 1)
+	assert_false(view.go.visible, "not before it has told all")
+	view.report.complete_motion()
+	assert_true(view.go.visible)
+
+
+func test_a_press_shows_the_end_of_it_with_their_report() -> void:
+	var view := _board("found")
+	view.show_frame(view._index + 1)
+	_until(view, RaidBoardPart.ENDING)
+	_endings(view).complete_motion()
+	assert_eq(view.phase, RaidBoardPart.REPORT)
+	assert_false(_endings(view).motion_running() or view.report.motion_running())
+	assert_true(view.go.visible)
+	await wait_process_frames(3)
+	var slot := view.report.paper.paper.stamp_slot
+	assert_almost_eq(slot.position.y, view.report.paper.size.y - RaidBoardReport.VERDICT.y - CorpPaperPanel.STAMP_SLOT.y * 0.5, 1.0, "the stamp is in its place")
+
+
+func test_nobody_reports_on_a_cell_that_is_gone() -> void:
+	var view := _board("hq0", 0)
+	assert_eq(int(view._frame["result"]["hq"]["after"]), 0)
+	assert_null(view.report.paper)
+	assert_true(view.go.visible, "but it goes on")
+
+
+func test_two_plays_are_kept_one_after_the_other() -> void:
+	var view := _board("two", 0)
+	var ends := _endings(view)
+	watch_signals(view)
+	var i := view._index
+	while view.model.frames[i]["phase"] != "keep":
+		i += 1
+	view.show_frame(i, true)
+	assert_eq(ends.spoils.plays.size(), (view.model.frames[i]["keep"] as Array).size())
+	ends.spoils.chosen.emit(0)
+	assert_signal_emitted_with_parameters(view, "played", [{"do": "keep", "play": 0}])
+	view.show_frame(i + 1)
+	ends.spoils.complete_motion()
+	assert_signal_emit_count(view, "go_pressed", 1, "it stands: on to the next")
+	view.show_frame(i + 2)
+	await wait_process_frames(2)
+	assert_eq(ends.spoils.plays.size(), (view.model.frames[i + 2]["keep"] as Array).size())
+	assert_true(view.go.visible)

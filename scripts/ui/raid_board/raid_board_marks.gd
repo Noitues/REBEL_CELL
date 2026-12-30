@@ -163,6 +163,8 @@ var name_seconds := 0.0
 ## A part of the board shows the fire at the end, or what may be kept: then the marks do not.
 var own_pyre := true
 var own_plays := true
+## The house of target `i`: {middle: city point, roof: where whoever holds it stands (world units)}. Up close it says what the site's sign says on the map.
+var houses: Dictionary = {}
 ## The cue list says when the combo of the next frame is named (`name_now`), not the blow.
 var cued := false
 var _is_cued := false
@@ -695,7 +697,7 @@ func _end(jump: bool) -> void:
 	var was := _lost
 	_lost = model.lost(_now)
 	for i in _lost:
-		if was.has(i) or jump or Settings.reduce_motion or Settings.reduce_effects:
+		if not own_pyre or was.has(i) or jump or Settings.reduce_motion or Settings.reduce_effects:
 			continue
 		var r := look.site_px * k() / stage.px(1.0) * look.metre
 		var disc := RaidBoardParts.ring(16, 1.0)
@@ -715,7 +717,7 @@ func _end(jump: bool) -> void:
 ## Whoever stayed behind, or was taken, ends in digits over the site.
 func _lose_person(jump: bool) -> void:
 	var result: Dictionary = _now["result"]
-	if result.is_empty() or _over_now or jump or Settings.reduce_motion or Settings.reduce_effects or not (result["gone"] or result["stayed"]):
+	if not own_pyre or result.is_empty() or _over_now or jump or Settings.reduce_motion or Settings.reduce_effects or not (result["gone"] or result["stayed"]):
 		return
 	var r := look.beacon_px * 0.35 * k() / stage.px(1.0) * look.metre
 	var at := _world(stage.city_point(stage.pixel(model.target_at((model.data["targets"] as Array).size() - 1)) - Vector2(0, look.beacon_px * k())))
@@ -724,13 +726,18 @@ func _lose_person(jump: bool) -> void:
 
 ## Their red cross on what is lost; our yellow ring on a site we burned clean: its blocks stay contested, we come back.
 func _lay_end() -> void:
+	if not own_pyre and (stage.near() > 0.5 or _now["phase"] == "done"):
+		return  # up close it stands on the house, once it is told
 	var r := look.site_px * 1.8 * k() * (0.6 if stage.near() > 0.5 else 1.0)
 	for i in _lost:
-		var at := _at(int(model.data["targets"][i]["corner"])) + _lift()
+		var at := stage.pixel(houses[i]["middle"]) if houses.has(i) and _over_now else _at(int(model.data["targets"][i]["corner"])) + _lift()
 		_call.cross("lost%d" % i, Rect2(at - Vector2.ONE * r, Vector2.ONE * r * 2.0), GreasePencilMark.Ink.THREAT, 0.0, i + 1)
 	if _over_now and _now["result"]["clean"]:
 		var burns := stage.effects.pyre != Vector2.INF and stage.near() >= 0.5  # then the loop goes round the fire
-		var at := stage.pixel(stage.effects.pyre) + _lift() * 0.45 if burns else _at(int((model.data["targets"] as Array).back()["corner"])) + _lift()
+		var last := (model.data["targets"] as Array).size() - 1
+		var at := stage.pixel(stage.effects.pyre) + _lift() * 0.45 if burns else _at(int(model.data["targets"][last]["corner"])) + _lift()
+		if houses.has(last):
+			at = stage.pixel(houses[last]["middle"])
 		_call.circle("back", at, Vector2(1.0, 0.85) * stage.px(FLAMES_HIGH) * 1.25 if burns else Vector2.ONE * r * 1.4, GreasePencilMark.Ink.PLAN, 4, PencilSet.AUTO, true)
 
 
@@ -870,9 +877,18 @@ func _lay_pencil() -> void:
 	if struck != "":
 		for i in (model.data["sites"] as Array).size():
 			if RaidBoardModel.who_at(_now, i) == struck:
-				_slash("struck", site_pixel(i) - Vector2(0, look.beacon_px * k()), look.beacon_px * 0.45 * k())
+				_slash("struck", _held_at(i) - Vector2(0, look.beacon_px * k()), look.beacon_px * 0.45 * k())
 	_pencil.end()
 	_call.end()
+
+
+## Where whoever holds site `i` stands (px): over its sign, or up close on the roof of its house.
+func _held_at(i: int) -> Vector2:
+	if stage.near() > 0.5:
+		for t: int in houses:
+			if model.data["targets"][t]["name"] == model.data["sites"][i]["name"]:
+				return stage.camera.project(houses[t]["roof"])
+	return site_pixel(i)
 
 
 func _slash(key: String, at: Vector2, r: float) -> void:
@@ -1305,9 +1321,12 @@ func _barrier(street: int, color: Color, share: float = 1.0) -> void:
 func _sites() -> void:
 	var still_r := look.site_px * k() * (0.6 if _over_now and stage.near() > 0.5 else 1.0)
 	var targets := {}
+	var with_house := {}
 	for i in (model.data["targets"] as Array).size():
 		var g: Dictionary = model.data["targets"][i]
 		targets[model.corners[int(g["corner"])]] = _lost.has(i)
+		if houses.has(i):
+			with_house[model.corners[int(g["corner"])]] = houses[i]
 	var sites: Array = model.data["sites"]
 	for i in sites.size():
 		var q: Dictionary = sites[i]
@@ -1318,9 +1337,17 @@ func _sites() -> void:
 		var post := (model.data["places"] as Array).any(func(p: Dictionary) -> bool: return int(p["site"]) == i)
 		var crewing: bool = _now["phase"] == "crew" and post
 		var at := site_pixel(i) if crewing else stage.pixel(city_at if not _over_now or stage.effects.pyre == Vector2.INF or not targets.has(city_at) else stage.effects.pyre) + _lift()
+		var aimed := targets.has(city_at)
+		if with_house.has(city_at) and stage.near() > 0.5:
+			var roof := stage.camera.project(with_house[city_at]["roof"])
+			var seen := Rect2(Vector2.ZERO, size).has_point(roof - Vector2(0, look.beacon_px * 0.5 * k()))  # no name without its light
+			if who != "" and seen and not _over_now and not targets[city_at]:
+				_beacon(roof, who, beat)
+			continue
+		if with_house.has(city_at) and _over_now:
+			at = stage.pixel(with_house[city_at]["middle"])
 		if not Rect2(Vector2.ZERO, size).grow(-r).has_point(at):
 			continue
-		var aimed := targets.has(city_at)
 		if aimed and _over_now and stage.near() > 0.5 and stage.effects.pyre != Vector2.INF:
 			continue  # it burns, and is circled: that says it
 		if not aimed and not crewing and keep_clear.any(func(r2: Rect2) -> bool: return r2.grow(r).has_point(at)):

@@ -30,6 +30,8 @@ func _ready() -> void:
 			await _play_gain("burned" if _args.has("room") else "spoils")
 		"choice":
 			await _play_choice()
+		"end":
+			await _play_end(_args.get("raid", "found"))
 		"report":
 			await _play_report(_args.get("raid", "found"), int(_args.get("wide", "160")))
 		_:
@@ -244,6 +246,67 @@ func _play_gain(called: String) -> void:
 	_view.show_frame(at + 1)
 	_view.go.hide()
 	await _wait(2.4)
+
+
+## The whole end of a recorded raid on the real board, from the step before it to its last frame; whoever plays reads for a moment and presses
+## on. `--press=<seconds>`: a press so long after it is over. Prints when what begins.
+func _play_end(called: String) -> void:
+	var model := _raid(called)
+	var at := _frame_of(model, "stay")
+	at = (at if at >= 0 else _frame_of(model, "done")) - 1
+	_view.open(model, at)
+	await _wait(0.6)
+	var began := Time.get_ticks_msec()
+	var frames := [at]
+	var next := func() -> void: frames[0] += 1
+	_view.go_pressed.connect(next)
+	_view.played.connect(func(_move: Dictionary) -> void: frames[0] += 1)
+	frames[0] += 1
+	var shown := at
+	var t := 0.0
+	var waited := 0.0
+	var pointed := -1
+	var phase := &""
+	var pressed := not _args.has("press")
+	while frames[0] < model.frames.size() and t < 40.0:
+		if frames[0] != shown:
+			shown = frames[0]
+			waited = 0.0
+			pointed = -1
+			_view.show_frame(shown)
+		if _view.phase != phase:
+			phase = _view.phase
+			print("%5.2f %s" % [t, phase])
+		await get_tree().process_frame
+		var d := get_process_delta_time()
+		t += d
+		if not pressed and t >= float(_args["press"]):
+			pressed = true
+			var press := InputEventKey.new()
+			press.keycode = KEY_SPACE
+			press.pressed = true
+			Input.parse_input_event(press)
+		var spoils: RaidBoardSpoils = _view.find_child("Spoils", true, false)
+		var ready_ := _view.go.visible or _view.choice.stay != null and _view.choice.stay.visible
+		waited = waited + d if ready_ and not spoils.motion_running() else 0.0
+		match String(model.frames[shown]["phase"]):
+			"stay":
+				if waited > 0.8:
+					var yes: bool = model.frames[shown + 1]["result"]["stayed"]
+					(_view.choice.stay if yes else _view.choice.leave).pressed.emit()
+			"keep":
+				if waited > 0.7 * (pointed + 1) and pointed + 1 < spoils.plays.size():
+					pointed += 1
+					spoils.point(pointed)
+				elif waited > 0.7 * (spoils.plays.size() + 1):
+					spoils.chosen.emit(0)
+			"gained", "kept":
+				pass
+			_:
+				if waited > 1.2:
+					frames[0] += 1
+	print("%5.2f over" % t)
+	await _wait(0.5)
 
 
 ## GET OUT, then STAY, before the house.

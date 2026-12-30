@@ -82,6 +82,45 @@ extends Resource
 	"slab": Color("#77736e"),
 }
 
+@export_group("Ending")
+## At the door: how much of the city is in the picture (metres; the HQ), and where across it the house stands (0 to 1).
+@export var door_wide: float = 160.0
+@export var door_wide_hq: float = 240.0
+@export var door_at: float = 0.66
+## Round the house everything holds back, so far (metres).
+@export var door_quiet: float = 34.0
+## Seconds from the camera's landing. Found: the windows turn, how long that takes, the cross, the report.
+@export var found_turn: float = 0.2
+@export var found_takes: float = 0.6
+@export var found_cross: float = 0.9
+@export var found_report: float = 1.3
+## The HQ: the light climbs, for so long, the report; when none of it is left: the last light goes, it breaks up, for so long, and it goes on.
+@export var hq_turn: float = 0.4
+@export var hq_takes: float = 1.0
+@export var hq_report: float = 1.7
+@export var hq_out: float = 1.4
+@export var hq_falls: float = 1.8
+@export var hq_falling: float = 1.0
+@export var hq_over: float = 3.0
+## Burned: the windows blow out, how long the fire takes hold, our loop, the report. `burned_lit`: how much of it burns before.
+@export var burned_blow: float = 0.3
+@export var burned_takes: float = 0.4
+@export var burned_loop: float = 1.0
+@export var burned_report: float = 1.4
+@export var burned_lit: float = 0.12
+## Held: our loop, the report.
+@export var held_loop: float = 0.3
+@export var held_report: float = 0.9
+## Somebody stayed, or was caught: first what they still burn, then they go; how long that takes before the rest begins.
+@export var person_burns: float = 0.4
+@export var person_goes: float = 0.5
+@export var person_takes: float = 1.5
+## Our loop and their cross on the house (shares of its height on the screen).
+@export var end_loop: float = 0.62
+@export var end_cross: float = 0.34
+## The choice stands this far from the house (px).
+@export var choice_gap: float = 36.0
+
 @export_group("Report")
 ## Their report on the raid (px at 1280 x 720): how wide, how high a row, its label and its value.
 @export var report_wide: float = 460.0
@@ -153,6 +192,8 @@ func validate() -> Array[String]:
 		out.append("report times are not in order")
 	if keep_turn + keep_flip > keep_dealt or keep_flip <= 0.0 or keep_slap <= 0.0:
 		out.append("keep times are not in order")
+	if found_turn + found_takes > found_cross or found_cross >= found_report or hq_turn + hq_takes > hq_report or burned_loop >= burned_report or held_loop >= held_report:
+		out.append("ending times are not in order")
 	if report_again < 1.0:
 		out.append("report_again")
 	return out

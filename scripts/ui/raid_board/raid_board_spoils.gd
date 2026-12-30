@@ -10,7 +10,7 @@ signal pointed_at(i: int)
 signal chosen(i: int)
 ## All stickers lie there: KEEP NONE may come.
 signal dealt
-## Nothing is left to see: it goes on.
+## What was kept stands there, or nothing was: it goes on.
 signal over
 
 const LOOK: RaidEndLookData = preload("res://content/config/raid_end_look.tres")
@@ -55,6 +55,7 @@ func _enter_tree() -> void:
 ## Takes all of it away.
 func clear() -> void:
 	for c in _stickers:
+		c.hide()  # it may still be asked to draw this frame
 		c.queue_free()
 	_stickers.clear()
 	plays = []
@@ -154,6 +155,8 @@ func _input(event: InputEvent) -> void:
 		MotionSkip.handle(event, self)
 	elif event is InputEventMouseMotion:
 		point(at((event as InputEventMouseMotion).position))
+		if pointed >= 0:
+			get_viewport().set_input_as_handled()  # the map under it is not pointed at
 	elif event is InputEventMouseButton and event.is_pressed() and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		var i := at((event as InputEventMouseButton).position)
 		if i >= 0:
@@ -206,7 +209,7 @@ func _end() -> void:
 	else:
 		for i in plays.size():
 			gone[i] = true
-		over.emit()
+	over.emit()
 	_show()
 
 

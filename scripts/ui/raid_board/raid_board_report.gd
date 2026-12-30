@@ -29,7 +29,9 @@ const LINES := 4
 ## Where the sheets come from when nobody says: the middle of the top edge, where the bar is (px under it).
 const BAR_LOW := 34.0
 const TITLE := "RAID REPORT" # TR
-const TAKEN := "TAKEN" # TR
+## TAKEN is only ever ours, for a site we won: what they get is LOST, whom they get is CAUGHT (CURRENT.md).
+const LOST_WORD := "LOST" # TR
+const CAUGHT := "CAUGHT" # TR
 const BURNED := "ALL BURNED" # TR
 const HOLDS := "CELL HOLDS" # TR
 const HELD_OUT := "HELD OUT" # TR
@@ -116,7 +118,7 @@ func open(corporation: StringName, site: String, result: Dictionary, at: Vector2
 	_clean = result["clean"]
 	var holds: bool = result.get("holds", false)
 	var ours := _clean or holds
-	paper = RaidPaper.new(corporation, tr(TITLE), "" if ours else TAKEN)
+	paper = RaidPaper.new(corporation, tr(TITLE), "" if ours else LOST_WORD)
 	paper.custom_minimum_size = Vector2(LOOK.report_wide, 0)
 	paper.row_high = LOOK.report_row
 	paper.row_label_px = LOOK.report_label_px
@@ -131,6 +133,7 @@ func open(corporation: StringName, site: String, result: Dictionary, at: Vector2
 	_at = at
 	paper.minimum_size_changed.connect(_fit)
 	add_child(paper)
+	paper.paper.resized.connect(_show)  # the panel puts its stamp back to its own place then
 	if ours:
 		sticker = RaidSticker.new(tr(HOLDS if holds else BURNED), UiTheme.DISPLAY, RaidSticker.YELLOW, STICKER_TILT).stamp_only()
 		add_child(sticker)
@@ -185,13 +188,13 @@ func _tell(result: Dictionary, targets: Array) -> void:
 	var then := LOOK.report_cost + LOOK.report_next_row
 	var people: Array = result.get("people", [])
 	for q: Dictionary in people:  # all of them are lost to us
-		_photo(_row(q["who"], tr(TAKEN if q["gone"] else BEHIND), false, then), q["who"])
+		_photo(_row(q["who"], tr(CAUGHT if q["gone"] else BEHIND), false, then), q["who"])
 	if people.is_empty() and String(result["who"]) != "":
 		var out: bool = result["gone"] or result["stayed"]
-		_photo(_row(result["who"], tr(TAKEN) if out else tr("GOT AWAY"), not out, then), result["who"]) # TR
+		_photo(_row(result["who"], tr(CAUGHT) if out else tr("GOT AWAY"), not out, then), result["who"]) # TR
 	for q: Dictionary in result.get("places", []):
 		if q["name"] in targets:
-			_row(q["name"], tr(TAKEN) if q["taken"] else tr(HELD_OUT), not q["taken"], then)
+			_row(q["name"], tr(LOST_WORD) if q["taken"] else tr(HELD_OUT), not q["taken"], then)
 
 
 func _row(label: String, value: String, good: bool, at: float) -> Label:
@@ -200,7 +203,7 @@ func _row(label: String, value: String, good: bool, at: float) -> Label:
 	return v
 
 
-## The photo of `who` goes before their name in the row of `value`: TAKEN there is a person, the stamp is the place.
+## The photo of `who` goes before their name in the row of `value`: the row is a person, the stamp is the place.
 func _photo(value: Label, who: String) -> void:
 	if not faces.has(who):
 		return
@@ -223,6 +226,8 @@ func _photo(value: Label, who: String) -> void:
 
 ## The words wrap only once they are laid out: the sheet is as high as they need then.
 func _fit() -> void:
+	if paper == null:
+		return  # one that was taken away still says how large it is
 	paper.reset_size()
 	var least := Vector2(EDGE, EDGE)
 	_home = (_at - paper.size * 0.5).clamp(least, (size - paper.size - least).max(least))
@@ -262,6 +267,8 @@ func _end() -> void:
 
 ## Everything as it is at this moment of the telling.
 func _show() -> void:
+	if paper == null:
+		return
 	var up := _part(0.0, LOOK.report_up)
 	var knock := _part(LOOK.report_verdict, LOOK.report_stamp.x * 2.0)
 	paper.position = _home + Vector2(0, (size.y - _home.y) * pow(1.0 - up, 3.0) + LOOK.report_knock * (sin(knock * PI) if knock < 1.0 else 0.0))
