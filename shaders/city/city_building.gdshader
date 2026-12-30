@@ -17,6 +17,8 @@ render_mode cull_disabled, specular_disabled;
 // LOOK Solace THE BLOOM (A Necrosis): the skin over the street's buildings and ground (strength 0 = the shader as before).
 #define BL_STREET
 #include "res://shaders/city/bloom_necrosis.gdshaderinc"
+// How a run ends: whose lights burn in one house (hp_box empty = the shader as before).
+#include "res://shaders/city/house_power.gdshaderinc"
 // LOOK-TOOLBOX module 11 (designer DIRECTION_REVIEW f4678fca, b727956a): each neon tube's hot core, rcl_neon_hot. Values =
 // addons/rc_look/config/look_sign.tres "hot" (pinned by test_rc_look_sign).
 uniform float neon_hot = 0.90;
@@ -328,6 +330,8 @@ void fragment() {
 		discard;
 	}
 	float zl = v_world.y - v_h0;
+	int hp_kind = HP_TRIM;
+	float hp_key = 0.0;
 	bool occ_cut = v_occ.x > 0.0;
 	bool ghosted = v_occ.y > 0.0;
 	bool dissolved = v_occ.w > 0.0;
@@ -543,6 +547,10 @@ void fragment() {
 						share = max(share, win_hot_lit);
 					}
 				}
+				bool hp_mine = hp_ours(v_world);
+				if (hp_mine) {
+					share = max(share, 0.72);
+				}
 				if (r < share) {
 					int ci = int(hash1(key + 17.0) * 6.0) % 6;
 					vec3 wc = v_crest > 0.5 && hash1(key + 5.0) < 0.8 ? vec3(0.95, 0.24, 0.22) : window_colors[ci];
@@ -557,6 +565,8 @@ void fragment() {
 						em = mix(em, mix(wc, vec3(1.0), win_hot_white) * window_gain * win_emit * win_hot_k, look_blend);
 					}
 					base = wc * s * 0.25;
+					hp_kind = HP_WINDOW;
+					hp_key = hash1(key + 23.0);
 				}
 			}
 		}
@@ -636,6 +646,7 @@ void fragment() {
 			base = mix(base, bc * 0.3, bb);
 		}
 	}
+	em = hp_apply(v_world, em, hp_kind, hp_key);
 	if (plinth_w > 0.0) {
 		// Plinth rule (5.3): near-black wet block, no trims, no emission.
 		base = mix(base, vec3(plinth_albedo, plinth_albedo, plinth_albedo * plinth_blue), plinth_w);

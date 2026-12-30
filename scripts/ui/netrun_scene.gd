@@ -1069,13 +1069,22 @@ func finish_run() -> void:
 		return
 	# NA-25b: the jack-out reverses from the end-of-run pages too (the street dive backwards, then the HQ side's CRT).
 	var street_back := false
-	if _street_reverse_possible():
+	if run_end != null and is_instance_valid(run_end) and street_view != null and is_instance_valid(street_view) and not _instant_playout():
+		# The run's last picture stands on the street already: the dive goes back from it at once.
+		await play_entry(true)
+		street_back = true
+		if not is_inside_tree():
+			return
+	elif _street_reverse_possible():
 		await _street_reverse_from_page()
 		street_back = true
 		if not is_inside_tree():
 			return
 	RunManager.clear_run()
 	RunManager.go_to_hq(street_back)
+	if run_end != null and is_instance_valid(run_end):
+		run_end.queue_free()
+	run_end = null
 	_show_start()
 
 
@@ -1114,13 +1123,23 @@ func _street_reverse_possible() -> bool:
 ## NA-25b: the street view rebuilt behind an end-of-run page (the run's last room, no options), then the entry played backwards over it.
 ## The page fades out with the markers (`_set_entry_ui`). A view that never prepares (bounded wait) is dropped and the jack-out goes on.
 func _street_reverse_from_page() -> void:
+	_build_end_street()
+	await _wait_street_ready()
+	if street_view == null or not is_instance_valid(street_view):
+		return
+	street_view.visible = true
+	await play_entry(true)
+
+
+## The street of this run behind its last page: hidden, standing in the room the run ended in, no way on.
+func _build_end_street() -> void:
 	var s := RunManager.netrun
 	var visited: Array = []
 	for id in s.run.visited:
 		visited.append(String(id))
-	var cfg := CityView3D.CONFIG
 	street_view = _take_street()
 	if street_view != null:
+		# The run's own street, kept behind its rooms: nothing is built again.
 		street_view.visible = false
 		street_view.set_run_state(String(s.run.current_node_id), visited, [], false)
 		street_view.wake_on_street()
@@ -1129,13 +1148,8 @@ func _street_reverse_from_page() -> void:
 		street_view.name = "StreetRoute"
 		street_view.visible = false
 		background.add_child(street_view)
-		street_view.setup(_street_data, CityModel.shared(cfg, CityPlan.current_seed()), String(s.run.current_node_id), visited, [])
+		street_view.setup(_street_data, CityModel.shared(CityView3D.CONFIG, CityPlan.current_seed()), String(s.run.current_node_id), visited, [])
 	_sync_bloom()
-	await _wait_street_ready()
-	if street_view == null or not is_instance_valid(street_view):
-		return
-	street_view.visible = true
-	await play_entry(true)
 
 
 ## Waits (bounded, a frame at a time) until the street view's city is drawn.
@@ -1174,6 +1188,8 @@ func play_entry(reverse: bool, beats: Array = EntryBeats.STREET_BEATS) -> void:
 func _set_entry_ui(k: float) -> void:
 	if _panel_host != null and is_instance_valid(_panel_host):
 		_panel_host.modulate.a = k
+	if run_end != null and is_instance_valid(run_end):
+		run_end.leave(1.0 - k)
 	# The page's darkening pools and shadows (UiScrimPools) belong to the page: they go with it (a soft dark rectangle stayed over the
 	# dive back from an end page).
 	if scrim != null and is_instance_valid(scrim):
@@ -3272,8 +3288,14 @@ func _on_combat_state_changed(state: CombatState, _events: Array[Dictionary]) ->
 			var phase := RunManager.netrun.run.phase if RunManager.netrun != null else RunState.Phase.MAP
 			var next := TextDb.mark("LOOT") if phase == RunState.Phase.REWARD else TextDb.mark("CONTINUE")
 			if state.outcome == CombatState.Outcome.DEFEAT:
-				next = TextDb.mark("JACK OUT")
-			combat_scene.call(&"show_continue", next)
+				# D3: a lost fight says DOWN itself, with the runner's photo; nobody jacks out.
+				combat_scene.call(&"leave_down_to_run")
+				if held:
+					combat_scene.connect(&"outcome_landed", _show_lost_fight, CONNECT_ONE_SHOT)
+				else:
+					_show_lost_fight.call_deferred()
+			else:
+				combat_scene.call(&"show_continue", next)
 		# Leave the final combat state visible for a moment, then move on: once the combat
 		# replay (the last hits, the break, VICTORY) has played out or been skipped.
 		_leave_generation += 1
@@ -5818,13 +5840,123 @@ func _end_photo(photo: Polaroid, verdict: Control) -> Control:
 	return box
 
 
+## How a run ends (storyboards D3, D4): the last picture of the run, over its street (null while the run goes on).
+var run_end: RunEndStage = null
+
+
 func _show_end() -> void:
+	if RunManager.netrun.run.outcome == RunState.Outcome.ABORTED:
+		_show_end_page()  # HOME FELL keeps its page (the raid in a run is not boarded)
+		return
+	if run_end != null and is_instance_valid(run_end):
+		return  # a lost fight has it up already
+	var sheet := _picture_of(_panel.find_child("LootSheet", true, false) as Control) if _panel != null and is_instance_valid(_panel) else null
+	var edge := RunEndStage.TAKEN if RunManager.netrun.run.outcome == RunState.Outcome.COMPLETED else RunEndStage.DOWN_STREET
+	_prewarm_end_street()
+	if street_view != null and is_instance_valid(street_view) and not street_view.rig.is_prepared():
+		await _wait_street_ready()
+		if not is_inside_tree() or RunManager.netrun == null:
+			return
+	_make_run_end(edge, sheet)
+	_clear_page_for_run_end()
+	run_end.play()
+
+
+## A lost fight ends its run where it stands: the stage comes up over the fight, which falls away once the player goes on.
+func _show_lost_fight() -> void:
+	if run_end != null or combat_scene == null or RunManager.netrun == null or not RunManager.netrun.run.is_over():
+		return
+	_prewarm_end_street()
+	_make_run_end(RunEndStage.DOWN)
+	var page := combat_scene as Control
+	run_end.photo_due.connect(func() -> void:
+		run_end.lay_fight(page, _screen_picture(), page.call(&"hub_box") as Rect2))
+	run_end.fell.connect(_clear_page_for_run_end)
+	run_end.play()
+
+
+func _make_run_end(edge: StringName, sheet: Control = null) -> void:
 	var s := RunManager.netrun
-	var won := s.run.outcome == RunState.Outcome.COMPLETED
-	var aborted := s.run.outcome == RunState.Outcome.ABORTED
-	var col := Palette.NET_CYAN if won else Palette.HARM
-	var title := tr("NETRUN COMPLETE") if won else (tr("NETRUN ABORTED - the home server fell") if aborted else tr("NETRUN FAILED - operative lost"))
-	var report := TerminalWindow.new(title, col)
+	var op := s.run.operative
+	var c := s.campaign
+	var cfg := RunManager.config()
+	var marks := HeatRules.band_levels(c, cfg)
+	run_end = RunEndStage.new()
+	add_child(run_end)
+	if sheet != null:
+		run_end.add_child(sheet)
+	var on: StreetRouteView = street_view if street_view != null and is_instance_valid(street_view) else null
+	run_end.setup(edge, on, {"class_id": op.class_id, "id": op.id, "name": op.name},
+		{"from": maxi(0, c.heat - s.run.heat_gained), "to": c.heat, "max": cfg.heat_max, "marks": marks},
+		tr(RunManager.corporation.display_name) if RunManager.corporation != null else "", sheet)
+	run_end.photo.tooltip_text = UiTip.fold("\n".join([end_fate(s), run_numbers(s), heat_reason(s)]))
+	run_end.photo.mouse_filter = Control.MOUSE_FILTER_STOP
+	run_end.verb_pressed.connect(finish_run)
+
+
+## The run in numbers, on hover over the runner's photo.
+static func run_numbers(s: NetrunSession) -> String:
+	return TranslationServer.translate("Fights %d, elites %d, Cycles %d, Schematics banked %d.") % [s.run.combats_won, s.run.elites_defeated, s.run.cycles, s.run.banked_schematics]
+
+
+## The page under the stage goes; the street (or the city, without one) stands there.
+func _clear_page_for_run_end() -> void:
+	var page := Control.new()
+	page.name = "RunEndPage"
+	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_keep_street = true
+	_set_panel(page, false)
+	_keep_street = false
+	background.visible = true
+	hud.visible = false
+	if street_view != null and is_instance_valid(street_view):
+		street_view.visible = true
+
+
+## The street behind the run's end starts to build as soon as the end is known (a fight that ended the run, its last loot).
+func _prewarm_end_street() -> void:
+	var s := RunManager.netrun
+	if (street_view != null and is_instance_valid(street_view)) or s == null or s.run.kind == "boss" or RunManager.corporation == null \
+			or force_street_error != "" or not CityView3D.can_render() or String(s.run.current_node_id) == "":
+		return
+	if _street_data == null or _street_key != NetrunArtExport.run_id(s.run):
+		_street_data = StreetRouteView.build_data(s, RunManager.corporation)
+		_street_key = NetrunArtExport.run_id(s.run)
+	if _street_data.error == "":
+		_build_end_street()
+
+
+## The screen as it stands (null headless).
+func _screen_picture() -> Texture2D:
+	if DisplayServer.get_name() == "headless":
+		return null
+	return ImageTexture.create_from_image(get_viewport().get_texture().get_image())
+
+
+## A still picture of `c` in its place on the screen (null headless or without `c`): it can leave after its page is gone.
+func _picture_of(c: Control) -> Control:
+	var tex := _screen_picture() if c != null and c.is_visible_in_tree() else null
+	if tex == null:
+		return null
+	var k := Vector2(tex.get_size()) / get_viewport_rect().size
+	var at := c.get_global_rect()
+	var part := AtlasTexture.new()
+	part.atlas = tex
+	part.region = Rect2(at.position * k, at.size * k)
+	var pic := TextureRect.new()
+	pic.name = "LeavingSheet"
+	pic.texture = part
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pic.position = at.position
+	pic.size = at.size
+	return pic
+
+
+## HOME FELL: the report page of a run the campaign's end cut short.
+func _show_end_page() -> void:
+	var s := RunManager.netrun
+	var report := TerminalWindow.new(tr("NETRUN ABORTED - the home server fell"), Palette.HARM)
 	report.name = "RunReport"
 	report.custom_minimum_size.x = END_WIDTH * minf(Settings.text_scale, END_GROW)
 	# Parity END-01 / END-02 (the M13 build's run end, art pass W8c, reworked in v2): beside the
@@ -5837,7 +5969,7 @@ func _show_end() -> void:
 	var stamp := VinylSticker.new()
 	stamp.name = "ResultStamp"
 	stamp.text = tr(end_verdict(s.run.outcome))
-	stamp.fill = VinylSticker.Fill.YELLOW if won else VinylSticker.Fill.RED
+	stamp.fill = VinylSticker.Fill.RED
 	stamp.font_step = END_VERDICT_STEP
 	stamp.focus_mode = Control.FOCUS_NONE
 	stamp.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -5849,7 +5981,6 @@ func _show_end() -> void:
 	photo.name = "RunEndPolaroid"
 	photo.custom_minimum_size = END_PHOTO * minf(Settings.text_scale, END_GROW)
 	photo.set_operative(op.class_id, op.id)
-	photo.kia = s.run.outcome == RunState.Outcome.DIED
 	var side_col := VBoxContainer.new()
 	side_col.name = "RunEndSide"
 	side_col.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -5911,16 +6042,15 @@ func _show_end() -> void:
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	if not won:
-		var grey := ColorRect.new()
-		grey.name = "GreyCity"
-		grey.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var mat := ShaderMaterial.new()
-		mat.shader = END_GREY_SHADER
-		mat.set_shader_parameter(&"dim", END_GREY_DIM)
-		grey.material = mat
-		page.add_child(grey)
-		grey.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var grey := ColorRect.new()
+	grey.name = "GreyCity"
+	grey.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mat := ShaderMaterial.new()
+	mat.shader = END_GREY_SHADER
+	mat.set_shader_parameter(&"dim", END_GREY_DIM)
+	grey.material = mat
+	page.add_child(grey)
+	grey.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var wrap := CenterContainer.new()
 	wrap.name = "RunEnd"
 	wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -5947,20 +6077,20 @@ func _slap_verdict(stamp: VinylSticker) -> void:
 static func end_verdict(outcome: int) -> String:
 	match outcome:
 		RunState.Outcome.COMPLETED:
-			return "JACKED OUT" # TR
+			return "TAKEN" # TR
 		RunState.Outcome.ABORTED:
 			return "HOME FELL" # TR
-	return "FLATLINED" # TR
+	return "DOWN" # TR
 
 
 ## ANIM-R6 B5: the run end's top bar title, as its verdict says it (a key).
 static func end_title(outcome: int) -> String:
 	match outcome:
 		RunState.Outcome.COMPLETED:
-			return "NETRUN // JACK OUT" # TR
+			return "NETRUN // TAKEN" # TR
 		RunState.Outcome.ABORTED:
 			return "NETRUN // HOME FELL" # TR
-	return "NETRUN // FLATLINED" # TR
+	return "NETRUN // DOWN" # TR
 
 
 ## ANIM-R5 B3: what the run's end means for the operative, in words (translated): a

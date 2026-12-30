@@ -185,11 +185,13 @@ func test_every_stat_tag_has_its_icon_on_every_screen() -> void:
 	assert_eq(Array(names), NetrunScript.bar_keys(RunManager.netrun), "B5 section f: the same keys")
 	assert_eq(run_tags.icon_of(names.find("CYCLES")), StatIcon.CYCLES)
 	assert_eq(run_tags.icon_of(names.find("HP")), StatIcon.HP)
-	RunManager.netrun.run.outcome = RunState.Outcome.COMPLETED
+	# D3 / D4 (storyboards): only the end by a fallen home server keeps the page with the tag strip.
+	RunManager.netrun.run.outcome = RunState.Outcome.ABORTED
 	RunManager.netrun.run.phase = RunState.Phase.ENDED
 	scene._show_end()
 	await _frames()
 	var end_tags := scene._panel.find_child("RunTags", true, false) as HudStats
+	assert_not_null(end_tags, "the page of a fallen home server has its tags")
 	for i in end_tags.items.size():
 		assert_true(StatIcon.ALL.has(end_tags.icon_of(i)), "run end tag %s has an icon" % end_tags.items[i][0])
 	var title := _open(TITLE)

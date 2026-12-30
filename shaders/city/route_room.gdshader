@@ -8,6 +8,8 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 // running down from them, rust, scratches, stickers, and on the back wall the door (`door`) that the room passages go through.
 // `energy` brightens it all (the hovered branch, the options). Detail finer than about two pixels fades out, so the far street
 // keeps calm. Sizes are in BU (the mesh's UV), numbers of the look in `StreetRouteConfigData.rooms`.
+// How a run ends: whose lights burn in one house (hp_box empty = the shader as before).
+#include "res://shaders/city/house_power.gdshaderinc"
 // The id pass (PIPELINE_SPEC 12.0) draws the flat `id_color` (R = class 5, G = room index, B = layer, bytes / 255).
 uniform float energy = 1.0;
 // NA-23c: the frame bars (vertex alpha < 0.75) scale with the zoom: half at OVERVIEW, full at DECISION (`look.frame`).
@@ -29,9 +31,11 @@ uniform vec3 rust : source_color = vec3(0.42, 0.16, 0.05);
 uniform vec3 ink : source_color = vec3(0.012, 0.01, 0.022);
 
 varying flat vec4 face;
+varying vec3 v_w;
 
 void vertex() {
 	face = CUSTOM0;
+	v_w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 float line(float d, float half_w, float px) {
@@ -187,5 +191,12 @@ void fragment() {
 			c = mix(c, sb.rgb * dim, sb.a * 0.96);
 		}
 	}
-	ALBEDO = id_mode ? rcl_to_lin(id_color) : c * energy;
+	c *= energy;
+	if (hp_ours(v_w)) {
+		// Our people are in: the room keeps its light and shade in one warm colour.
+		c = hp_warm[0] * hp_gain * max(max(c.r, c.g), c.b);
+	} else {
+		c = hp_apply(v_w, c, HP_TRIM, 0.0);
+	}
+	ALBEDO = id_mode ? rcl_to_lin(id_color) : c;
 }

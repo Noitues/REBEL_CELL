@@ -444,7 +444,7 @@ func press_escape() -> int:
 
 ## Starts a way into `room` (`way_in`) from what the camera shows now, or out of it to the decision of the run's position. On the way
 ## in the view takes no input; on the way out its keys work from the first frame (`RoomPassage` ends the passage first).
-## `stand` is where the camera stands in there: {`margin`, `deep`} as in `RoomPath.inside`; a way out starts where the way in ended.
+## `stand` with a `ring`: the camera stands where a fight needs it (`RoomPath.before_ring`). A way out starts where the way in ended.
 func passage_begin(room: String, way_in: bool, stand: Dictionary = {}) -> void:
 	passage_active = true
 	modulate = Palette.NO_TINT
@@ -556,7 +556,12 @@ var _stood_in := ""
 ## Where the camera stands in the passage's room.
 func _find_inside(stand: Dictionary) -> void:
 	var cm: Dictionary = _cfg().passages["common"]
-	_pass_inside = RoomPath.inside(data.rooms()[_pass_room], _pass_street, size.x / maxf(size.y, 1.0), float(stand.get("margin", cm["margin"])), float(stand.get("deep", cm["deep"])))
+	var room: Dictionary = data.rooms()[_pass_room]
+	var aspect := size.x / maxf(size.y, 1.0)
+	if stand.has("ring"):
+		_pass_inside = RoomPath.before_ring(room, _pass_street, aspect, float(cm["ring"]["wall"]), float(cm["ring"]["mid_y"]))
+	else:
+		_pass_inside = RoomPath.inside(room, _pass_street, aspect, float(cm["margin"]), float(cm["deep"]))
 
 
 ## The dark behind a fight's ring: a pool in the middle of the picture, `k` of it there (0 = none); the room's edges keep their light.
@@ -565,6 +570,10 @@ func passage_pool(k: float) -> void:
 		if k <= 0.0:
 			return
 		_pool = _make_pool()
+	var look: Dictionary = _cfg().passages["common"]["ring"]
+	var r := float(look["radius"]) * size.y
+	_pool.size = Vector2(r, r) * 2.0
+	_pool.position = Vector2(size.x * 0.5 - r, size.y * float(look["mid_y"]) - r)
 	_pool.visible = k > 0.0
 	_pool.modulate.a = k
 
@@ -578,10 +587,10 @@ var _pool: TextureRect = null
 
 
 func _make_pool() -> TextureRect:
-	var look: Dictionary = _cfg().passages["common"]["pool"]
+	var look: Dictionary = _cfg().passages["common"]["ring"]
 	var g := Gradient.new()
 	g.offsets = PackedFloat32Array([0.0, float(look["full"]), 1.0])
-	g.colors = PackedColorArray([Color(Palette.NIGHT_SKY, float(look["dark"])), Color(Palette.NIGHT_SKY, float(look["dark"])), Color(Palette.NIGHT_SKY, float(look["edge"]))])
+	g.colors = PackedColorArray([Color(Palette.NIGHT_SKY, float(look["dark"])), Color(Palette.NIGHT_SKY, float(look["dark"])), Color(Palette.NIGHT_SKY, 0.0)])
 	var tex := GradientTexture2D.new()
 	tex.gradient = g
 	tex.fill = GradientTexture2D.FILL_RADIAL
@@ -594,7 +603,6 @@ func _make_pool() -> TextureRect:
 	out.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	add_child(out)
 	move_child(out, rig.get_index() + 1)
-	out.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	return out
 
 
@@ -662,6 +670,14 @@ func stand_behind(level: float) -> void:
 	if _toggle_box != null:
 		_toggle_box.visible = false
 	modulate = Color(level, level, level)
+
+
+## The street as a picture (the run's end stands on it): no toggle, no presses on rooms.
+func set_picture_only(on: bool) -> void:
+	if _toggle_box != null:
+		_toggle_box.visible = not on
+	if _hit != null:
+		_hit.mouse_filter = Control.MOUSE_FILTER_IGNORE if on else Control.MOUSE_FILTER_STOP
 
 
 # --- Entry sequence (NA-25) -------------------------------------------------------------------

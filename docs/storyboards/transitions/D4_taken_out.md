@@ -1,5 +1,6 @@
 # D4 TAKEN and OUT: a run is won, or given up
-Drawn: `D4_taken_out.jpg`, top TAKEN, then OUT, last the three ends side by side. 2.4 s each. Which side "back" is follows the street; it is always away from the TARGET.
+**OUT is not built** (ruling 2026-12-30: giving up costs the runner). Shots 6-9 stay on file; giving up plays D3 from shot 3.
+Drawn: `D4_taken_out.jpg`, top TAKEN, then OUT, last the three ends side by side. 2.4 s each. "Back" is always away from the TARGET.
 
 ## 1. Idea
 **TAKEN** belongs to the place: its lights change hands and our photo stays on its wall. "This is ours now, and HEX stands here."
@@ -23,7 +24,7 @@ Film: `--demo-end=completed`. A city map, a terminal page, a photo with JACKED O
 |---|---|---|---|---|---|---|---|---|
 | 1 | 0.0-0.3 | Press. The loot sheet drops off the lower edge; the house stands there | DECISION, still | follows the sheet down to the door | street as played | none | | street |
 | 2 | 0.3-0.5 | Corp sign and windows go out, floor by floor from the top | still | roof to door | house black: the breath | none | | all else |
-| 3 | 0.5-1.1 | Lights come on from the door up: warm windows; only roof edge and canopy in our lime, never the outline (no wireframe); it spills on road and next houses | creep in 2 % | door to roof | dark to brightest in 0.6 s | light spill, no bits | | traffic |
+| 3 | 0.5-1.1 | Lights come on from the door up: warm windows of a few tones and three neon signs in different colours over their dead boards; lime only on the roof edge (no wireframe); it spills on road and next houses | creep in 2 % | door to roof | dark to brightest in 0.6 s | light spill, no bits | | traffic |
 | 4 | 1.1-1.5 | Photo slaps on the wall beside the door (1.1), TAKEN under its name (1.35) | knock 4 px on each | roof, down to photo | photo and word lightest | none | TAKEN, yellow | lights |
 | 5 | 1.5-2.4 | Heat line comes in and grows by this run; verb at 2.1 | still | Heat, verb | holds | none | Heat, verb | house |
 
@@ -44,7 +45,8 @@ Film: `--demo-end=completed`. A city map, a terminal page, a photo with JACKED O
 | Word | yellow | white | red |
 
 ## 5. Repeats and skips
-TAKEN about 18 times a campaign, OUT perhaps 3. Any press goes to the end state; one more goes to the city: two presses, no waiting, on the hundredth time. Reduce motion and headless: end state. Cycles turned into Schematics, fights and elites: on hover over the photo.
+TAKEN about 18 times a campaign, OUT perhaps 3. Any press goes to the end state; one more goes to the city: two presses. Reduce motion and headless: end state. Numbers: on hover over the photo.
+A panel opened meanwhile: end state at once, then the panel; closed, the end state is there.
 
 ## 6. Build list
 - **MUST 1 (camera):** street view alive behind the reward page (as D3).
@@ -54,7 +56,7 @@ TAKEN about 18 times a campaign, OUT perhaps 3. Any press goes to the end state;
 - **MUST 5 (UI):** the shared end state (see `group_runend.md`).
 
 ## 7. Open rule questions
-1. **Is giving up free of death?** Brief: we got out. Godot and GDD 4.5: the runner dies. Default: build OUT, play it only when the rule returns "out"; today's abandon plays D3 from shot 3.
+1. Giving up: settled, the runner dies (GDD 4.5).
 2. A winner is locked at the site: so the photo stays on the house and is there in the city view. Old rules send them home; the picture is then wrong. Default: browser rule.
 3. Raid mark TAKEN means *they* took it. Default: ours is a yellow sticker, theirs a violet mark.
 
@@ -66,4 +68,4 @@ TAKEN about 18 times a campaign, OUT perhaps 3. Any press goes to the end state;
 5. The three end pictures at 320 px in grey: named right by a stranger.
 
 ## 9. Test entry
-`--edge=D4_taken`: demo run on its final Rack, last offer open. `--edge=D4_out`: the same run three rooms in, pause menu open, outcome given by the lab.
+`--edge=D4_taken`: demo run on its final Rack, last offer open.

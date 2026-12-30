@@ -207,6 +207,9 @@ func test_the_fight_stands_in_the_room_we_walked_into() -> void:
 	assert_false(fight.arena_backdrop.is_visible_in_tree(), "no other place behind the fight")
 	assert_false(_scene._panel_glass.visible, "and no pane before the room")
 	assert_eq(_scene.street_alive().passage_pool_now(), 1.0, "dark behind the ring")
+	var wall: Rect2 = _scene.street_alive().passage_wall()
+	assert_almost_eq(wall.size.x, 825.0, 1.0, "the wall is as wide in every room (agreed with group fight)")
+	assert_almost_eq(wall.get_center(), Vector2(640, 312), Vector2(1, 1), "and the ring's middle is its middle")
 
 
 func test_a_skipped_way_in_ends_as_a_played_one() -> void:

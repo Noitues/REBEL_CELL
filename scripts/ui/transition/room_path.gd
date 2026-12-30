@@ -26,6 +26,18 @@ static func inside(room: Dictionary, from: NetrunPose, aspect: float, margin: fl
 	return NetrunPose.make([wall.x, wall.y, (z0 + z1) * 0.5], yaw, 0.0, dist, from.lens)
 
 
+## The pose square before `room`'s back wall where a fight's ring stands: in every room the wall is `share` of the picture's width, and
+## its middle lies at `mid_y` (share of the picture's height, from the top).
+static func before_ring(room: Dictionary, from: NetrunPose, aspect: float, share: float, mid_y: float) -> NetrunPose:
+	var out := inside(room, from, aspect, 1.0, 1.0)
+	var f := StreetRoomKit.frame_of(room)
+	if f.is_empty():
+		return out
+	out.dist = float(f["width"]) / share * from.lens / float(NetrunArtConfigData.shipped().rig["sensor_mm"])
+	out.sy = (mid_y - 0.5) / aspect  # the lens shift is counted in picture widths
+	return out
+
+
 ## The pose at share `u` (0..1) of the way from `street` to `inside`. The look turns to the room `lead` times sooner than the
 ## camera comes near, so the room stands in the middle long before it fills the picture.
 static func at(street: NetrunPose, inside_pose: NetrunPose, u: float, lead: float) -> NetrunPose:

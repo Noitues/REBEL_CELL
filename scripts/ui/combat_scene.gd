@@ -2942,6 +2942,19 @@ func _land_outcome(instant: bool = false) -> void:
 	outcome_landed.emit()
 
 
+## How a run ends (D3): a lost fight inside a run says DOWN itself, with the runner's photo out of the hub: the wheel only drains,
+## and no next step is offered to the dead.
+func leave_down_to_run() -> void:
+	_player_view.flatline_word = false
+	_continue_label = ""
+
+
+## The runner's wheel hub (global px): where the photo comes out of.
+func hub_box() -> Rect2:
+	var r := _player_view.hub_radius()
+	return Rect2(_player_view.global_center() - Vector2(r, r), Vector2(r, r) * 2.0)
+
+
 ## True while a fight's outcome waits for its replay to land it (the netrun holds its top
 ## bar until `outcome_landed`).
 func outcome_pending() -> bool:
