@@ -45,6 +45,9 @@ var _hush_left := 0.0
 ## How far, how wide and round what a cue has the city step back, for as long as it wants to.
 var _hush_goal := Vector4.ZERO
 var _hush_kept := false
+var _ways: RaidBoardLitWays  # the streets that may take what is in hand
+var _ways_share := 0.0
+var _ways_least := 0.0
 ## How far down in the street the camera is: 0 above the map, 1 all the way; and what things are of their size there.
 var low := 0.0
 ## The room of the screen the raid keeps to (px at 1080p): less than all of it while panels stand there.
@@ -165,12 +168,31 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2) -> void:
 	bits.clear()
 	stickers.clear()
 	unhush()
+	if _ways != null:
+		_ways.clear()
+	_ways_share = 0.0
 	set_light({})
 
 
 ## Something of a part stands in the city from now on.
 func add_to_city(node: Node3D) -> void:
 	_view.add_child(node)
+
+
+## The streets `streets` shine by `share` (0 to 1) and those at `corners` for `reach` metres from there; by the same share all others step back to `least`
+## of their light. Share 0: the plan as it was.
+func light_ways(corners: Array[int], streets: Array[int], share: float, least: float, reach: float) -> void:
+	if _ways == null:
+		if share <= 0.0:
+			return
+		_ways = RaidBoardLitWays.new(_mats["plan"])
+		add_material(&"ways", _ways.material)
+		add_to_city(_ways)
+	_ways_share = clampf(share, 0.0, 1.0)
+	_ways_least = least
+	_ways.visible = share > 0.0
+	if share > 0.0:
+		_ways.lay(model, look, corners, streets, reach)
 
 
 ## Material `m` of a part is lit as the city is: the light, the dark, the camera's distance come to it with everyone else's.
@@ -425,8 +447,15 @@ func px(metres: float) -> float:
 func set_light(f: Dictionary) -> void:
 	_all(&"dark_spots", _spots(f.get("dark", [])))
 	_all(&"fire_spots", _glow(f.get("fires", [])))
-	_all(&"heeds", _heeds(f))
-	_all(&"heed_least", look.heed_least)
+	var heeds := _heeds(f)
+	if _ways_share > 0.0:  # now the turn is about where the piece may go
+		for i in heeds.size():
+			heeds[i].z *= 1.0 - _ways_share
+	var least := lerpf(look.heed_least, _ways_least, _ways_share)
+	_all(&"heeds", heeds)
+	_all(&"heed_least", least)
+	if _ways != null:
+		_ways.material.set_shader_parameter(&"heed_least", lerpf(least, 1.0, _ways_share))
 
 
 ## What frame `f` is about: where units and traps are, and the site they go for (world x, z, reach).
