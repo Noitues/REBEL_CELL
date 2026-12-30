@@ -67,6 +67,11 @@ func aftermath(_frame: Dictionary, _jump: bool) -> void:
 	pass
 
 
+## The board is being left (RaidBoardView.leave_board).
+func leaves_board() -> void:
+	pass
+
+
 ## The camera has come to rest where `phase` has it: at the event, at the door, over the map.
 func arrived(_phase: StringName) -> void:
 	pass

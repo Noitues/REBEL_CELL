@@ -10775,6 +10775,14 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - What is there already is taken out in one change after the designer's branches are joined (`docs/CURRENT.md`, last list). The GDD's platform line is corrected with the rest of it then.
 
 
+## 2026-12-30 - Slow-burn raid: the HQ falls, late units, LOST on the order, the board is left (group "raidend")
+- `RaidEndLookData` has new times for these four (`hq_rings`, `hq_digit`, `late_*`, `fell_*`, `leave_*`); `hq_over` is 3.4 s. Checked in its `validate()`. No rule changed: who comes late, what fell and what is lost is the raid's own data.
+- `RaidOverRecord` (`scripts/ui/raid_board/raid_over_record.gd`) is all the city gets to know of a raid; `RaidBoardView.leave_board()` makes it and `left` hands it over.
+- The fallen HQ's walls stay, black: the campaign's end starts from that picture. After it nothing is pressed, the end goes on by itself.
+
+### Open questions for the designer
+- What does `burned` of a place in a raid's result mean when evidence was found there (`raid_found`: 53 % found, `burned` true)? Until that is said, cross or loop goes by whether anything was found.
+
 - The test that every tooltip is marked for translation is gone (`test_anim_r5_combat.gd`). The list of words is still exported until the one clean-up, because another test compares it.
 
 ## 2026-12-30 - Quitting from the title: the city's lights go out (group doors)
