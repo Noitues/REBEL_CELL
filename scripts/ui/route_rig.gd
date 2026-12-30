@@ -715,6 +715,27 @@ func room_mesh(id: String) -> MeshInstance3D:
 	return _rooms.get(id)
 
 
+## Room `id` without its props and details (`bare`), or whole again.
+func set_room_bare(id: String, bare: bool) -> void:
+	var m: MeshInstance3D = _rooms.get(id)
+	if m == null:
+		return
+	if not bare:
+		m.mesh = _whole.get(id, m.mesh)
+		return
+	_whole[id] = m.mesh
+	var cfg: Dictionary = StreetRouteConfigData.shipped().rooms
+	var room: Dictionary = data.rooms()[id]
+	var kind := String(room["kind"])
+	var elite := false
+	for n: Dictionary in data.run_graph["nodes"]:
+		elite = elite or String(n["id"]) == id and bool(n["elite"])
+	m.mesh = StreetRoomKit.build_mesh(room, kind, elite, _light_color(cfg["elite"] if elite and kind == "router" else cfg["colors"][kind]), cfg, true)
+
+
+var _whole: Dictionary = {}  # node id -> the mesh with everything in it, while the room is bare
+
+
 ## The node ids that have a drawn room.
 func room_ids() -> Array:
 	var out: Array = _rooms.keys()

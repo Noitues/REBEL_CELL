@@ -155,7 +155,8 @@ static func volume(room: Dictionary, pad: float) -> Dictionary:
 
 ## The interior mesh of `room` (derive dict) as a kind `kind` room of colour `col` in world space (x, z up, -y), or null when
 ## the kind is unknown or the quads are degenerate. `cfg` is `StreetRouteConfigData.rooms`.
-static func build_mesh(room: Dictionary, kind: String, elite: bool, col: Color, cfg: Dictionary) -> ArrayMesh:
+## `bare` leaves its props and details out (a room whose door carries the fight's lock stands free before it).
+static func build_mesh(room: Dictionary, kind: String, elite: bool, col: Color, cfg: Dictionary, bare: bool = false) -> ArrayMesh:
 	if not is_kind(kind):
 		return null
 	var fr := frame_of(room)
@@ -193,7 +194,7 @@ static func build_mesh(room: Dictionary, kind: String, elite: bool, col: Color, 
 	v["s"] = Surface.SIDE
 	for sx: float in [-0.5, 0.5]:
 		_quad(v, at.call(sx, 0.0, 0.0), at.call(sx, 1.0, 0.0), at.call(sx, 1.0, 1.0), at.call(sx, 0.0, 1.0), side_c * 0.8, side_c * 0.6, side_c * 0.45, side_c * 0.6)
-	for b: Array in props(kind, elite) + DETAILS:
+	for b: Array in ([] if bare else props(kind, elite) + DETAILS):
 		var c := col * 1.1 if int(b[6]) == 1 else prop
 		c.a = 1.0
 		v["s"] = Surface.LIT if int(b[6]) == 1 else Surface.PROP

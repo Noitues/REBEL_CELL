@@ -30,6 +30,20 @@ uniform float props_k = 1.0;
 uniform vec3 rust : source_color = vec3(0.42, 0.16, 0.05);
 uniform vec3 ink : source_color = vec3(0.012, 0.01, 0.022);
 
+// Group "fight": a lock hangs on this room's door (`RoomLock`). `locked` = the door's leaves are their own meshes (surface 0, face 1)
+// and the back wall has a hole where they stand; `lamp_k` = the lamp over the door, `crack` = the light of the store at the seam
+// (rgb, a = how much of it), `print_tex` = the owner's print round it.
+uniform bool locked = false;
+uniform float lamp_k = 0.0;
+uniform float lamp_y = 0.0;
+uniform vec4 crack = vec4(0.0);
+uniform vec3 lamp_col : source_color = vec3(1.0, 0.86, 0.62);
+uniform sampler2D print_tex : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform vec2 print_size = vec2(1.0);  // BU the print covers, its middle at the ring's
+uniform float print_mid = 0.0;
+uniform vec3 livery : source_color = vec3(0.6);
+uniform float livery_k = 0.0;
+
 varying flat vec4 face;
 varying vec3 v_w;
 
@@ -74,9 +88,18 @@ void fragment() {
 			}
 		}
 	}
+	bool on_leaf = surf == 0 && face.w > 0.5;
+	if (locked && surf == 0 && !on_leaf && abs(uv.x - size.x * 0.5) < size.x * 0.46 && uv.y < size.y * 0.965) {
+		discard;
+	}
 	float seed = floor(size.x * 37.0) + floor(size.y * 91.0);
 	if (surf == 6) {
 		c *= frame_k * (0.86 + 0.14 * step(0.35, rcl_vnoise2(uv * 7.0 + seed)));
+	} else if (surf == 7) {
+		// The lock's steel: its light is in the vertex colour; here rust, scratches and the ink of its edge.
+		float ru = rcl_vnoise2(uv * 9.0 + 3.0) * 0.6 + rcl_vnoise2(uv * 31.0) * 0.4;
+		c *= 0.88 + 0.24 * step(0.5, rcl_vnoise2(uv * 4.0 + 9.0));
+		c = mix(c, rust * (0.3 + rcl_luma(c)), step(0.70, ru) * 0.75 * max(fine, 0.3));
 	} else if (surf == 5) {
 		// A screen or a tube: a hot middle, scan lines, an ink rim.
 		vec2 e = min(uv, size - uv);
@@ -173,14 +196,34 @@ void fragment() {
 			c = mix(c, ink, max(line(abs(mid) - hx, 0.022, px), line(uv.y - size.y * 0.965, 0.022, px)));
 			c *= abs(mid) > hx || uv.y > size.y * 0.965 ? 0.45 : 1.0;
 		}
+		if (livery_k > 0.0 && (surf == 0 || surf == 3) && face.w < 1.5) {
+			// The owner's band runs round the room, printed clean on dirty steel.
+			float worn = step(0.20, rcl_vnoise2(uv * 6.0 + 21.0));
+			float b = step(abs(f.y - 0.17), 0.030) + step(abs(f.y - 0.218), 0.005);
+			c = mix(c, livery * (0.25 + rcl_luma(lit) * 1.6), min(b, 1.0) * worn * livery_k);
+		}
+		if (locked && surf == 0) {
+			vec2 q2 = vec2(0.5, 0.5) + vec2(uv.x - size.x * 0.5, print_mid - uv.y) / print_size;
+			vec4 pr = texture(print_tex, q2) * step(0.0, min(min(q2.x, 1.0 - q2.x), min(q2.y, 1.0 - q2.y)));
+			c = mix(c, pr.rgb * (0.12 + rcl_luma(lit) * 1.7), pr.a * step(0.11, rcl_vnoise2(uv * 8.0 + 40.0)) * 0.92);
+			// The lamp over the door throws a cone down it in hard steps.
+			vec2 l = vec2((uv.x - size.x * 0.5) / size.x, (lamp_y - uv.y) / size.x);
+			float wide = abs(l.x) / (0.20 + l.y * 0.62) + (rcl_vnoise2(uv * 2.2 + 7.0) - 0.5) * 0.12;
+			float cone = wide < 0.55 ? 1.0 : (wide < 0.85 ? 0.55 : (wide < 1.1 ? 0.2 : 0.0));
+			c += (c * 2.2 + 0.012) * lamp_col * lamp_k * cone * step(0.0, l.y) * mix(1.0, 0.35, smoothstep(0.0, 0.8, l.y));
+			float seam = abs(uv.x - size.x * 0.5);
+			float edge = (rcl_vnoise2(vec2(uv.y * 7.0, 2.0)) - 0.5) * 0.05;
+			c = mix(c, crack.rgb * 1.6, (1.0 - smoothstep(0.012, 0.012 + px, seam)) * crack.a);
+			c += crack.rgb * crack.a * (seam + edge < 0.07 ? 0.34 : (seam + edge < 0.17 ? 0.12 : 0.0));
+		}
 		// The room's own edges are drawn: ink in every corner.
-		vec2 e = min(uv, size - uv) + wob;
+		vec2 e = min(uv, size - uv) + wob + (on_leaf ? 1.0 : 0.0);
 		c = mix(c, ink, 1.0 - smoothstep(0.016, 0.016 + px * 1.5, min(e.x, e.y)));
 	}
 	if (surf != 6) {
-		c = mix(c, walked_light * (rcl_luma(c) * 1.25), walked_k * (surf == 4 ? 0.35 : 1.0));
+		c = mix(c, walked_light * (rcl_luma(c) * 1.25), walked_k * (surf == 4 || surf == 7 || face.w > 1.5 && surf < 4 ? 0.35 : 1.0));
 	}
-	if (surf == 0) {
+	if (surf == 0 && !locked) {
 		float gone = step(0.14, rcl_vnoise2(uv * 11.0 + 40.0));  // paper torn off in places
 		float side = size.y * 0.24;
 		float dim = 0.62 * lamp_bands(f, uv, vec2(0.5, 1.02), 1.05);

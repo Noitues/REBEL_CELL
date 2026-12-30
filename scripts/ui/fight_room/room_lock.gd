@@ -1,0 +1,342 @@
+class_name RoomLock
+extends Node3D
+## The fight's ring as the lock on a room's back door (group "fight", docs/storyboards/transitions/fight_rest.md): collar, lamp, the two
+## leaves that part with half of the ring each, and the store behind them. It knows nothing of the fight. Whoever draws the ring asks
+## `ring_px()` where it stands and gives the ring's picture as `face`; whoever tells the fight gives it a `LockTake` state (`put`).
+
+const FACE_Z := 0.075  ## the ring's face and the collar's front stand this far off the door (BU)
+const COLLAR_Z := 0.09
+const LEAF_THICK := 0.05
+const BARS := 2  ## a boss's door is barred twice: a bar falls with each of its phases after the first
+
+## The ring's picture (square, the ring filling it), or null.
+var face: Texture2D = null:
+	set(v):
+		face = v
+		for m in _faces:
+			(m.material_override as ShaderMaterial).set_shader_parameter(&"face", v)
+			m.visible = v != null and not on_glass
+## The ring is drawn on the glass before the room (`LockGlass`) and not on the door: while the camera stands.
+var on_glass := false:
+	set(v):
+		on_glass = v
+		face = face
+var room := ""
+## The last state given to `put`.
+var state: Dictionary = {}
+
+var _rig: RouteRig
+var _mat: ShaderMaterial
+var _cfg: Dictionary
+var _leaves: Array[Node3D] = []
+var _faces: Array[MeshInstance3D] = []
+var _bars: Array[MeshInstance3D] = []
+var _wall := Vector2.ZERO  # the back wall's size (BU)
+var _mid := Vector3.ZERO  # the ring's middle on the door
+var _r := 0.0
+var _px := 0.0  # BU of a px at `ref_h` when the camera stands
+var _energy := 1.0
+var _door_was := 0
+
+
+## Hangs a lock on room `id` of `view`; the camera will stand at `stand` ({`margin`, `deep`} of a passage). `barred` = a boss's.
+static func hang(view: StreetRouteView, id: String, stand: Dictionary, barred: bool = false) -> RoomLock:
+	var lock := RoomLock.new()
+	lock.name = "RoomLock"
+	lock.room = id
+	lock._rig = view.rig
+	lock._build(view, stand, barred)
+	return lock
+
+
+## Takes the lock off: the door is the wall's own again.
+func take_down() -> void:
+	_mat.set_shader_parameter(&"locked", false)
+	_mat.set_shader_parameter(&"livery_k", 0.0)
+	_mat.set_shader_parameter(&"door", _door_was)
+	_rig.set_room_bare(room, false)
+	queue_free()
+
+
+## Where the ring stands on the screen now: `center`, `radius` (px of the street view's control).
+func ring_px() -> Dictionary:
+	var c := _screen(_mid + Vector3(0.0, 0.0, FACE_Z))
+	return {"center": c, "radius": c.distance_to(_screen(_mid + Vector3(0.0, _r, FACE_Z)))}
+
+
+## How far each half of the ring has gone (px), and between which x of the screen it can be seen: the side walls hide the rest.
+func parted_px() -> Dictionary:
+	var c := _screen(_mid + Vector3(0.0, 0.0, FACE_Z))
+	return {"by": _screen(_mid + Vector3(_way(), 0.0, FACE_Z)).x - c.x,
+		"from": _screen(Vector3(-_wall.x * 0.5, _mid.y, FACE_Z)).x, "to": _screen(Vector3(_wall.x * 0.5, _mid.y, FACE_Z)).x}
+
+
+## The places of `n` things to take in the open store (px), as large as cards in the hand; two rows from five on.
+func loot_px(n: int) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var look: Array = _cfg["loot_px"]
+	var k := _rig.size.y / float(_cfg["ref_h"])
+	var card := Vector2(float(look[0]), float(look[1])) * k
+	var gap := float(look[2]) * k
+	var mid: Vector2 = ring_px()["center"]
+	var rows := 1 if n <= 3 else 2
+	var per := ceili(float(n) / rows)
+	if rows == 2:
+		card *= 0.8
+	for i in n:
+		var row := i / per
+		var here := mini(per, n - row * per)
+		var x := (float(i - row * per) - float(here - 1) * 0.5) * (card.x + gap)
+		var y := (float(row) - float(rows - 1) * 0.5) * (card.y + gap)
+		out.append(Rect2(mid + Vector2(x, y) - card * 0.5, card))
+	return out
+
+
+## Shows a `LockTake` state.
+func put(s: Dictionary) -> void:
+	state = s
+	for i in _leaves.size():
+		_leaves[i].position.x = (-1.0 if i == 0 else 1.0) * _way()
+	put_light(s)
+	_rig.set_room_energy(room, _energy * float(s["level"]))
+	_rig.set_room_walked(room, float(s["lime"]) * float(StreetRouteConfigData.shipped().rooms["walked_k"]))
+
+
+## Only the lock's own lights of a state: lamp and seam. The room's light stays whose it is (a passage's, on the way in).
+func put_light(s: Dictionary) -> void:
+	var red := float(s["red"])
+	var crack := _rgb(_cfg["crack"]).lerp(_rgb(_cfg["crack_red"]), red)
+	_mat.set_shader_parameter(&"lamp_k", float(s["lamp"]))
+	_mat.set_shader_parameter(&"lamp_col", _rgb(_cfg["crack"]).lerp(_rgb(_cfg["crack_red"]), red * 0.75))
+	_mat.set_shader_parameter(&"crack", Color(crack.r, crack.g, crack.b, float(s["crack"])))
+
+
+## The light the room has at rest (the passage's last `set_room_energy`): `put` takes its share of it.
+func hold_light() -> void:
+	_energy = float(_mat.get_shader_parameter(&"energy"))
+
+
+## `left` bars still hold; the next one is `k` of its way down (0..1), then it is gone.
+func set_bars(left: int, k: float = 0.0) -> void:
+	for i in _bars.size():
+		_bars[i].visible = i < left
+		_bars[i].position = Vector3.ZERO
+		_bars[i].rotation = Vector3.ZERO
+		if i == left - 1 and k > 0.0:
+			_bars[i].position = Vector3(0.0, -k * _wall.y, 0.12 * k)
+			_bars[i].rotation.z = -0.5 * k
+			_bars[i].visible = k < 1.0
+
+
+func _way() -> float:
+	return float(state.get("open", 0.0)) * float((_cfg["take"] as Dictionary)["open"]) * _wall.x
+
+
+func _screen(local: Vector3) -> Vector2:
+	var w := transform * local
+	return _rig.to_screen([w.x, -w.z, w.y])
+
+
+func _build(view: StreetRouteView, stand: Dictionary, barred: bool) -> void:
+	_cfg = StreetRouteConfigData.shipped().rooms["lock"]
+	var r: Dictionary = view.data.rooms()[room]
+	var f := StreetRoomKit.frame_of(r)
+	var o: Vector2 = Vector2(f["origin"]) + Vector2(f["t"]) * float(f["depth"])
+	var s: Vector2 = f["s"]
+	var t: Vector2 = f["t"]
+	print_verbose("RoomLock frame ", f)
+	transform = Transform3D(Basis(Vector3(s.x, 0.0, -s.y), Vector3.UP, Vector3(-t.x, 0.0, t.y)), Vector3(o.x, float(f["z0"]), -o.y))
+	_wall = Vector2(float(f["width"]), float(f["z1"]) - float(f["z0"]))
+	var from: NetrunPose = view.rig.pose
+	var pose := RoomPath.inside(r, from, view.size.x / maxf(view.size.y, 1.0), float(stand["margin"]), float(stand["deep"]))
+	# Square to the wall a px at `ref_h` is this much of it: the ring has one size on the screen in every room.
+	var a := view.rig.to_screen([o.x, o.y, f["z0"]], pose)
+	var b := view.rig.to_screen([o.x, o.y, f["z1"]], pose)
+	_px = _wall.y / absf(a.y - b.y) * view.size.y / float(_cfg["ref_h"])
+	var near := 1.0 - FACE_Z / pose.dist  # it stands nearer than the wall
+	_r = float(_cfg["ring_px"]) * _px * near
+	_mid = Vector3(0.0, _wall.y * 0.5 + float(_cfg["up_px"]) * _px * near, 0.0)
+	_mat = (view.rig.room_mesh(room) as MeshInstance3D).material_override as ShaderMaterial
+	view.rig.set_room_bare(room, true)
+	_mat.set_shader_parameter(&"locked", true)
+	_door_was = int(_mat.get_shader_parameter(&"door"))
+	_mat.set_shader_parameter(&"door", 1)  # a rack's roll shutter has no seam to break at
+	_mat.set_shader_parameter(&"print_tex", load(String(_cfg["print"])))
+	_mat.set_shader_parameter(&"print_size", Vector2(float(_cfg["print_px"][0]), float(_cfg["print_px"][1])) * _px)
+	_mat.set_shader_parameter(&"print_mid", _mid.y)
+	_mat.set_shader_parameter(&"livery", _rgb(_cfg["livery"]))
+	_mat.set_shader_parameter(&"livery_k", float(_cfg["livery_k"]))
+	_energy = float(_mat.get_shader_parameter(&"energy"))
+	view.rig.view.add_to_layer(&"props", self)
+	var colour := _wall_colour()
+	for side: float in [-1.0, 1.0]:
+		_leaf(side, colour, near)
+	_store()
+	_dress(float(f["depth"]))
+	_lamp()
+	if barred:
+		_bar_door(near)
+	state = LockTake.rest(_cfg["take"])
+	put_light(state)
+
+
+## The back wall's own colour at the floor (as `StreetRoomKit.build_mesh` has it), read from its mesh.
+func _wall_colour() -> Color:
+	var arrays := (_rig.room_mesh(room).mesh as ArrayMesh).surface_get_arrays(0)
+	return (arrays[Mesh.ARRAY_COLOR] as PackedColorArray)[0]
+
+
+func _leaf(side: float, wall: Color, near: float) -> void:
+	var leaf := Node3D.new()
+	leaf.name = "LeafLeft" if side < 0.0 else "LeafRight"
+	add_child(leaf)
+	_leaves.append(leaf)
+	var kit := LockKit.new()
+	var x0 := minf(0.0, side * LockKit.DOOR_HALF * _wall.x)
+	var x1 := maxf(0.0, side * LockKit.DOOR_HALF * _wall.x)
+	var h := LockKit.DOOR_TALL * _wall.y
+	var z := -0.01
+	var top := wall.lerp(wall * 0.55, LockKit.DOOR_TALL)
+	kit.quad(PackedVector3Array([Vector3(x0, 0, z), Vector3(x1, 0, z), Vector3(x1, h, z), Vector3(x0, h, z)]), [wall, wall, top, top],
+		StreetRoomKit.Surface.WALL, LockKit.LEAF, Vector2(x0 + _wall.x * 0.5, 0.0), _wall)
+	var steel := _rgb(_cfg["steel"])
+	kit.box(Vector3(side * 0.012, h * 0.5, z - LEAF_THICK * 0.5), Vector3(0.024, h, LEAF_THICK), steel * 0.8)
+	# The lock: a shadow on the door, a dark plate, the collar with its bolts, two lugs that hold it to the leaf.
+	var ink := Palette.INK.srgb_to_linear()
+	var collar := float(_cfg["collar_px"]) * _px * near
+	for y: float in [-1.0, 1.0]:
+		var lug := _mid + Vector3(side, y, 0.0) * collar * 0.74
+		kit.box(lug + Vector3(0.0, 0.0, 0.03), Vector3(0.24, 0.24, 0.06), steel * 0.7)
+		kit.box(lug + Vector3(side * 0.05, y * 0.05, 0.07), Vector3(0.05, 0.05, 0.03), steel * 1.5)
+	kit.half_ring(_mid + Vector3(0.0, -0.06, 0.0), side, 0.0, collar * 1.03, 0.012, ink, false)
+	kit.half_ring(_mid, side, 0.0, _r * 1.01, FACE_Z - 0.02, ink, false)
+	kit.half_ring(_mid, side, _r * 1.0, collar, COLLAR_Z, steel, true)
+	kit.half_ring(_mid, side, _r * 1.0, _r + (collar - _r) * 0.16, COLLAR_Z + 0.004, ink, false)
+	kit.half_ring(_mid, side, collar - (collar - _r) * 0.10, collar, COLLAR_Z + 0.004, ink, false)
+	for i in 12:
+		var a := PI * 0.5 - side * PI * (float(i) + 0.5) / 12.0
+		var at := _mid + Vector3(cos(a), sin(a), 0.0) * (_r + collar) * 0.5 + Vector3(0.0, 0.0, COLLAR_Z + 0.012)
+		kit.box(at, Vector3(0.040, 0.040, 0.024), steel * 1.25)
+	_mesh(kit, leaf)
+	var m := MeshInstance3D.new()
+	m.mesh = _half_face(side)
+	m.position = _mid + Vector3(0.0, 0.0, FACE_Z)
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/city/lock_face.gdshader")
+	mat.set_shader_parameter(&"gain", float(_cfg["face_gain"]))
+	m.material_override = mat
+	m.visible = false
+	leaf.add_child(m)
+	_faces.append(m)
+
+
+## Half of the ring's square picture.
+func _half_face(side: float) -> ArrayMesh:
+	var x0 := minf(0.0, side * _r)
+	var x1 := maxf(0.0, side * _r)
+	var u0 := 0.0 if side < 0.0 else 0.5
+	var a: Array = []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(x0, -_r, 0), Vector3(x1, -_r, 0), Vector3(x1, _r, 0), Vector3(x0, -_r, 0), Vector3(x1, _r, 0), Vector3(x0, _r, 0)])
+	a[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2(u0, 1), Vector2(u0 + 0.5, 1), Vector2(u0 + 0.5, 0), Vector2(u0, 1), Vector2(u0 + 0.5, 0), Vector2(u0, 0)])
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	return mesh
+
+
+## What they kept there: a shallow lit store, full shelves down both sides and along the back, a stand for each thing to take.
+func _store() -> void:
+	var kit := LockKit.new()
+	var c := _rgb(_cfg["store"])
+	var low := c * 0.22
+	var dim := c * 0.12
+	var w := LockKit.DOOR_HALF * _wall.x
+	var h := LockKit.DOOR_TALL * _wall.y
+	var z := -float(_cfg["store_deep"])
+	var near := -LEAF_THICK - 0.02
+	var side := StreetRoomKit.Surface.SIDE
+	kit.quad(PackedVector3Array([Vector3(-w, 0, z), Vector3(w, 0, z), Vector3(w, h, z), Vector3(-w, h, z)]), [low, low, c, c], side, LockKit.STORE)
+	kit.quad(PackedVector3Array([Vector3(-w, 0, near), Vector3(-w, 0, z), Vector3(-w, h, z), Vector3(-w, h, near)]), [dim, low, c, low], side, LockKit.STORE)
+	kit.quad(PackedVector3Array([Vector3(w, 0, z), Vector3(w, 0, near), Vector3(w, h, near), Vector3(w, h, z)]), [low, dim, low, c], side, LockKit.STORE)
+	kit.quad(PackedVector3Array([Vector3(-w, 0, near), Vector3(w, 0, near), Vector3(w, 0, z), Vector3(-w, 0, z)]), [dim, dim, low, low], StreetRoomKit.Surface.FLOOR, LockKit.STORE)
+	kit.quad(PackedVector3Array([Vector3(-w, h, near), Vector3(w, h, near), Vector3(w, h, z), Vector3(-w, h, z)]), [dim, dim, low, low], StreetRoomKit.Surface.CEILING, LockKit.STORE)
+	var steel := _rgb(_cfg["steel"])
+	var lamp := StreetRoomKit.Surface.LIT
+	kit.box(Vector3(0.0, h * 0.93, z + 0.12), Vector3(w * 1.2, 0.05, 0.08), c * 1.5, lamp)
+	# Shelves along the back with what lies on them: crates of three sizes, never two alike side by side.
+	for row in 4:
+		var y := h * (0.20 + 0.19 * row)
+		kit.box(Vector3(0.0, y, z + 0.14), Vector3(w * 1.96, 0.035, 0.26), steel * 0.8)
+		for i in 9:
+			var k := posmod(i * 5 + row * 7, 11)
+			if k < 2:
+				continue
+			var tall := h * (0.055 + 0.012 * (k % 5))
+			var tone := steel * (0.35 + 0.13 * (k % 4)) if k % 3 != 0 else _rgb(_cfg["livery"]) * 0.30
+			kit.box(Vector3(w * (-0.88 + 0.22 * i), y + 0.018 + tall * 0.5, z + 0.16), Vector3(w * (0.13 + 0.012 * (k % 4)), tall, 0.18), tone)
+	# Three stands in the light: what there is to take stands over them.
+	for i: int in [-1, 0, 1]:
+		var x := float(i) * (float(_cfg["loot_px"][0]) + float(_cfg["loot_px"][2])) * _px
+		var top := _mid.y - (float(_cfg["loot_px"][1]) * 0.5 + 8.0) * _px
+		kit.box(Vector3(x, top * 0.5, z * 0.3), Vector3(w * 0.24, top, 0.24), steel * 0.45)
+		kit.box(Vector3(x, top, z * 0.3), Vector3(w * 0.34, 0.05, 0.32), steel * 1.2)
+		kit.box(Vector3(x, top - 0.045, z * 0.3 + 0.15), Vector3(w * 0.26, 0.018, 0.02), _rgb(_cfg["livery"]), lamp)
+	_mesh(kit, self)
+
+
+## The room's own things stand along its side walls, out of the way of the door: cabinets with their small lights, a duct, cables.
+func _dress(depth: float) -> void:
+	var kit := LockKit.new()
+	var prop := _rgb(StreetRouteConfigData.shipped().rooms["prop"])
+	var solid := StreetRoomKit.Surface.PROP
+	for side: float in [-1.0, 1.0]:
+		for i in 3:
+			var tall := _wall.y * (0.46 + 0.09 * posmod(i * 2 + (1 if side > 0.0 else 0), 3))
+			var z := depth * (0.16 + 0.24 * i)
+			kit.box(Vector3(side * _wall.x * 0.455, tall * 0.5, z), Vector3(_wall.x * 0.09, tall, depth * 0.17), prop, solid)
+		kit.box(Vector3(side * _wall.x * 0.44, _wall.y * 0.90, depth * 0.5), Vector3(_wall.x * 0.07, _wall.y * 0.07, depth), prop, solid)
+		kit.box(Vector3(side * _wall.x * 0.485, _wall.y * 0.45, 0.05), Vector3(0.05, _wall.y * 0.9, 0.05), prop, solid)
+	_mesh(kit, self)
+
+
+## The lamp over the door: a hood with a hot tube under it, hung on two rods just over the ring, so that the fight has it in the picture.
+func _lamp() -> void:
+	var kit := LockKit.new()
+	var steel := _rgb(_cfg["steel"])
+	var wide := float(_cfg["lamp_px"][0]) * _px
+	var y := _mid.y + float(_cfg["lamp_px"][1]) * _px
+	kit.box(Vector3(0.0, y + 0.03, 0.22), Vector3(wide * 1.12, 0.05, 0.16), steel * 0.6)
+	kit.box(Vector3(0.0, y - 0.012, 0.23), Vector3(wide, 0.030, 0.08), _rgb(_cfg["crack"]) * 1.4, StreetRoomKit.Surface.LIT)
+	for x: float in [-0.4, 0.4]:
+		kit.box(Vector3(x * wide, (y + _wall.y) * 0.5, 0.22), Vector3(0.02, _wall.y - y, 0.02), steel * 0.5)
+	_mat.set_shader_parameter(&"lamp_y", y)
+	_mesh(kit, self)
+
+
+## A boss's door: bars across it, above and below the ring's middle.
+func _bar_door(near: float) -> void:
+	var steel := _rgb(_cfg["steel"])
+	var collar := float(_cfg["collar_px"]) * _px * near
+	for i in BARS:
+		var kit := LockKit.new()
+		var y := _mid.y + (0.86 if i == 0 else -0.86) * collar
+		kit.box(Vector3(0.0, y, 0.15), Vector3(_wall.x * 0.96, 0.15, 0.10), steel * 0.95)
+		for x in range(-4, 5):
+			kit.box(Vector3(float(x) * _wall.x * 0.115, y, 0.21), Vector3(0.05, 0.05, 0.02), steel * 1.5)
+		for x: float in [-0.44, 0.44]:
+			kit.box(Vector3(x * _wall.x, y, 0.12), Vector3(0.14, 0.26, 0.24), steel * 0.6)
+		_bars.append(_mesh(kit, self))
+
+
+func _mesh(kit: LockKit, to: Node3D) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.mesh = kit.commit()
+	m.material_override = _mat
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	to.add_child(m)
+	return m
+
+
+static func _rgb(a: Array) -> Color:
+	return Color(float(a[0]), float(a[1]), float(a[2]))
