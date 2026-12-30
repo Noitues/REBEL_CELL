@@ -19,9 +19,9 @@ Digits burst over the sign while the site bursts too, the cross is laid and the 
 | A3 | 1.0-1.5 | An empty roof | Still | Where they stood | Dark | none | **none** | Everything |
 | B1 | 0.0-0.4 | They reach one of the three places | Map, still | The unit entering the crosshair | as in play | none | Crosshair | Others walk on |
 | B2 | 0.4-0.8 | It is crossed out, its beacon already gone | Still | The cross | Sign grey | none | Red cross, the same two strokes | Units |
-| B3 | 0.8-1.6 | Its line on their work order is stamped TAKEN; then the red route draws on to the HQ | Still | Left to the paper, then back along the route | Order lit while stamped | none | Stamp, then route 0.4 s | Bar |
+| B3 | 0.8-1.6 | Its line on their work order is stamped LOST; then the red route draws on to the HQ | Still | Left to the paper, then back along the route | Order lit while stamped | none | Stamp, then route 0.4 s | Bar |
 
-The word TAKEN is never in the city: it is what **they** write, so it stands on their paper.
+The word LOST is never in the city: it is what **they** write, so it stands on their paper.
 
 ## 5. Repeats and skips
 A: perhaps once a campaign, some campaigns never. B: up to twice, in the last raid only. A is never shortened: 1.5 s. B is 1.6 s, the second time 1.0 s. A press jumps to the end of the whole ending. Reduce motion: no beacon, no digits; the report's row says TAKEN.
@@ -39,7 +39,7 @@ A: perhaps once a campaign, some campaigns never. B: up to twice, in the last ra
 
 ## 7. Open rule questions
 - **DOWN has no use in this raid's rules** (the rules book has no such state). Default: not shown anywhere in the raid.
-- "Lost for good" may mean dead or caught. Default: the picture does not say; the word is TAKEN.
+- "Lost for good" may mean dead or caught. Default: the picture does not say; the word is CAUGHT.
 - B while somebody held the place: the question comes first, so the camera is at the door. Default: then the cross is laid there, the camera pulls back, B3 follows on the map.
 - B when nobody held it: is that worth the door shot? Default: no, the map.
 

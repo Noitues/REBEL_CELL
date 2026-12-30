@@ -41,8 +41,15 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 
 ## Their tower: how wide and how high to its roof (metres).
 @export var tower_size: Vector2 = Vector2(190, 960)
-## How deep the bright edge of a front is (metres), and how long it runs over new ground (seconds).
-@export var front_edge: float = 260.0
+## The beam in their colour over it: how wide and high its card is (metres), how bright.
+@export var beam_size: Vector2 = Vector2(1500, 3000)
+@export var beam_strength: float = 0.6
+## A front over new ground: one step of its edge (metres); its streets are white-hot for one step and warm for one more, so bright; its houses
+## come up to so many steps later, in clusters so wide (metres); how long it all runs (seconds).
+@export var front_edge: float = 150.0
+@export var front_hot: float = 2.4
+@export var front_late: float = 2.0
+@export var front_cluster: float = 140.0
 @export var front_seconds: float = 0.6
 
 @export_group("Marks (px)")
@@ -82,7 +89,7 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var ask_lift: float = 6.0
 ## A photo at a place where somebody is locked, as a share of the hand's, and how far from its coin.
 @export var posted_scale: float = 0.52
-@export var posted_at: Vector2 = Vector2(40, -26)
+@export var posted_at: Vector2 = Vector2(50, -30)
 @export var sent_scale: float = 1.0
 ## The same when a raid is drawn as well and the camera has not leaned in.
 @export var sent_scale_far: float = 0.8
@@ -126,7 +133,7 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 ## What is wrong with these numbers, by name (empty when all is well).
 func validate() -> Array[String]:
 	var out: Array[String] = []
-	for key in ["metre", "distance", "least_wide", "lamp_reach", "coin", "coin_ours", "coin_home", "hand_step", "lean_seconds", "shift_seconds",
+	for key in ["metre", "distance", "least_wide", "lamp_reach", "front_edge", "front_cluster", "coin", "coin_ours", "coin_home", "hand_step", "lean_seconds", "shift_seconds",
 			"take_seconds", "fly_seconds", "land_seconds", "home_seconds", "swap_out", "buy_seconds", "gain_seconds", "shake_seconds", "dark_seconds"]:
 		if float(get(key)) <= 0.0:
 			out.append("%s: must be more than 0" % key)

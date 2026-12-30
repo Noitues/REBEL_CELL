@@ -261,8 +261,10 @@ func test_a_raid_ends_with_their_report() -> void:
 		view.show_frame(last)
 		assert_null(view.report.paper, "first they get there")
 		view.marks._process(view.look.rush_seconds)
-		view._process(view.look.report_seconds)
+		for n in 60:
+			view._process(0.05)
 		assert_not_null(view.report.paper)
+		view.report.complete_motion()
 		assert_eq(view.report.sticker != null, raid == "burned", "our sticker is on it only when all was burned")
 		assert_eq(view.marks._lost.size(), 1 if raid == "found" else 0, "the site is crossed out when they found something")
 		view.show_frame(last - 1, true)
@@ -394,7 +396,7 @@ func test_a_play_of_the_raid_is_kept_on_the_map() -> void:
 	assert_eq(view.go.text, "KEEP NONE")
 	watch_signals(view)
 	for n in (view.model.frames[i]["keep"] as Array).size():
-		view.press(view.marks.play_pixel(n))
+		(view.find_child("Spoils", true, false) as RaidBoardSpoils).chosen.emit(n)
 		assert_signal_emitted_with_parameters(view, "played", [{"do": "keep", "play": n}])
 	var before := view.stage.works.get_child_count()
 	view.show_frame(i + 1, true)
@@ -407,7 +409,7 @@ func test_the_raid_is_entered_from_the_map() -> void:
 	view.size = SCREEN
 	view.open(RaidBoardModel.read(DIR + "raid_first.json", _city), 0, true)
 	assert_eq(view.stage.camera.yaw_deg, view.look.arrive_from.x)
-	assert_eq(view.marks.modulate.a, 0.0, "first the city")
+	assert_true(RaidBoardMarks.ROUTES in view.marks.missing and RaidBoardMarks.PIECES in view.marks.missing, "first the city, with only the raided site marked")
 	view._process(view.look.arrive_seconds)
 	assert_almost_eq(view.stage.camera.yaw_deg, view.look.yaw_deg, 0.01)
 	assert_eq(view.stage.zoom(), 1.0)

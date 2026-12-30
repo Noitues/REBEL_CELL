@@ -21,6 +21,13 @@ const FLARE_WIDE := 1.1
 const FLARE_LIGHT := 0.8
 ## How far any light starts from white, and that of fire: it stays yellow.
 const BLINK := 0.5
+## In a flashover: how hard the camera is knocked (times a fire's), its light, how far that starts from white, how far (metres) it reaches from where the
+## foam burst, and the bits of foam it throws.
+const BOOM_KNOCK := 1.7
+const BOOM_LIGHT := 1.9
+const BOOM_BLINK := 0.75
+const BOOM_NEAR := 40.0
+const BOOM_FLUNG := 34
 const FIRE_BLINK := 0.15
 const FLARE_SPARKS := 22
 const JAM_SPARKS := 12
@@ -187,6 +194,11 @@ func advance(delta: float) -> void:
 			var there := Vector3(q["at"].x, 0.0, q["at"].y) * look.metre
 			stage.props.debris.flash(there, FLARE_WIDE * float(q["share"]), look.fire)
 			stage.props.debris.sparks(there, roundi(FLARE_SPARKS * float(q["share"])), Vector3.ZERO)
+			if stage.effects.booms(q["at"], BOOM_NEAR):
+				q["boom"] = true
+				q["share"] = BOOM_KNOCK
+				stage.props.debris.ring(there, look.boom_ring * look.metre, look.lamp)
+				stage.props.debris.throw(there, BOOM_FLUNG, "EMBERS")
 		var share := float(q["t"]) / look.hit_seconds
 		if share >= 0.0 and share < 1.0:
 			kick += Vector2(0.45, -1.0) * _swing(share) * float(q["share"])
@@ -225,16 +237,16 @@ func _draw() -> void:
 		_glow.fill_to = Vector2(1.0, 0.5)
 	for q in _list:
 		if float(q["t"]) >= 0.0 and q["kind"] in LIT:
-			_shine(q["at"], look.trap_color(q["kind"]), float(q["t"]), FLARE_LIGHT if q["kind"] == "FIRE" else 1.0)
+			_shine(q["at"], look.trap_color(q["kind"]), float(q["t"]), FLARE_LIGHT if q["kind"] == "FIRE" else 1.0, FIRE_BLINK if q["kind"] == "FIRE" else BLINK)
 	for q in _flares:
 		if float(q["t"]) >= 0.0:
-			_shine(q["at"], look.fire, float(q["t"]), FLARE_LIGHT * float(q["share"]))
+			_shine(q["at"], look.fire, float(q["t"]), BOOM_LIGHT if q.has("boom") else FLARE_LIGHT * float(q["share"]), BOOM_BLINK if q.has("boom") else FIRE_BLINK)
 
 
-## The light of a hit at city point `at`, `t` seconds after it, `much` times as strong as a trap's: white for a blink, then `tone`.
-func _shine(at: Vector2, tone: Color, t: float, much: float) -> void:
+## The light of a hit at city point `at`, `t` seconds after it, `much` times as strong as a trap's: `blink` of the way to white for a moment, then `tone`.
+func _shine(at: Vector2, tone: Color, t: float, much: float, blink: float = BLINK) -> void:
 	var share := clampf((t - look.hit_hold) / (look.hit_seconds - look.hit_hold), 0.0, 1.0)
 	var r := maxf(stage.px(look.hit_wide), look.trap_px * 3.0 * size.y / 1080.0) * lerpf(0.75, 1.2, share)
 	if share <= 0.0:
-		tone = tone.lerp(Palette.NO_TINT, FIRE_BLINK if tone == look.fire else BLINK)
+		tone = tone.lerp(Palette.NO_TINT, blink)
 	draw_texture_rect(_glow, Rect2(stage.pixel(at) - Vector2(r, r * FLAT), Vector2(r, r * FLAT) * 2.0), false, Color(tone, minf(1.0, look.hit_light * much) * pow(1.0 - share, 2.0)))

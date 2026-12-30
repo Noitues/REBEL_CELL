@@ -385,7 +385,7 @@ func under_models(on: CanvasItem) -> void:
 		var bursts := _was.has(id) and _free_since(u) < look.number(&"HOLD_POP")
 		if (int(held["hold"]) <= 0 and not bursts) or not _marks.spots().has(id) or (_marks.walks(id) and not bursts):
 			continue
-		var at := _marks.stage.pixel(_marks.spots()[id]) + Vector2(0, BEAD.y * 0.8 * k)
+		var at := _marks.stage.pixel(_marks.spots()[id]) + Vector2(0, BEAD.y * 0.5 * k + _marks.stage.figures.below(id) * _marks.stage.px(1.0))  # clear of its feet
 		if Array(told).any(func(p: Vector2) -> bool: return p.distance_to(at) < BEAD.y * 2.4 * k):
 			continue  # one tag tells it for all who stand together
 		told.append(at)
