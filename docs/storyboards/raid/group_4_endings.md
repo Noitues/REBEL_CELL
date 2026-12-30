@@ -92,5 +92,5 @@ One read-only object, made when the raid is over; the city reads nothing else of
 - Cityraid: no second cross or loop drawn on; it takes ours over at the same pixel, same size.
 
 ## Open
-1. At 0% HQ the board (`end_hq` 6b) has no report. The film `film_report_hq0.jpg` shows what it would say if one is wanted. *Default: none.*
+1. HQ at 0%: **decided, no report** (`end_hq` 6b). The fall of the HQ goes over to group "end", `transitions/H6_case_file.md`: their folder comes down on the dark city. `film_report_hq0.jpg` stays only as a record of what was tried.
 2. Smoke over an all-burned site is as high as the house twice over and hardly seen at 4400 m. F6 found its embers too weak too. *Default: the city view draws its own, larger glow from `embers`.*
