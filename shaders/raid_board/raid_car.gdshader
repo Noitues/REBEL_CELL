@@ -13,12 +13,19 @@ uniform float line = 0.009;
 uniform float over = 6.0; // low roofs beside the street do not hide it (world units towards the camera)
 uniform vec4 kept_off[8]; // no parked car stands here (world x, z, how far round)
 varying float seed;
+varying float taxi;
+varying float extra; // 1: a sign or tube of its own, that is lit parked or not
 varying vec3 at;
 varying vec3 way;
 varying vec4 far;
 
 void vertex() {
 	seed = INSTANCE_CUSTOM.y;
+	float kind = fract(seed * 13.7), part = floor(VERTEX.y * 0.5 + 0.2); // a van, a taxi, one with lit sills, or just a car
+	VERTEX.y -= part * 2.0;
+	if ((part > 0.5 && part < 1.5 && kind > 0.24) || (part > 1.5 && part < 2.5 && (kind < 0.24 || kind > 0.42)) || (part > 2.5 && (kind < 0.42 || kind > 0.7))) VERTEX *= 0.0;
+	taxi = step(0.24, kind) * step(kind, 0.42);
+	extra = step(1.5, part);
 	float come = 1.0 - smoothstep(0.0, 150.0, front - INSTANCE_CUSTOM.x);
 	VERTEX *= step(come, 0.985) * (1.0 - gone);
 	VERTEX.z -= come * come * 3.6;
@@ -36,6 +43,7 @@ void vertex() {
 void fragment() {
 	float sun = dot(way, normalize(vec3(-0.45, 0.8, 0.4)));
 	vec3 paint = seed < 0.35 ? vec3(0.62, 0.59, 0.53) : (seed < 0.6 ? vec3(0.46, 0.3, 0.18) : (seed < 0.8 ? vec3(0.24, 0.38, 0.42) : vec3(0.34, 0.33, 0.4)));
+	paint = mix(paint, vec3(0.86, 0.6, 0.1), taxi);
 	bool body = min(COLOR.r, min(COLOR.g, COLOR.b)) > 0.3;
 	vec3 col = rb_linear(body ? paint * COLOR.rgb : COLOR.rgb) * (sun > 0.62 ? 0.72 : (sun > 0.05 ? 0.4 : 0.16));
 	if (body && rb_noise(at.xz * 2.6 + seed * 40.0) > 0.68) col *= vec3(0.55, 0.42, 0.34);
@@ -43,7 +51,7 @@ void fragment() {
 	vec3 in_line = (1.0 - smoothstep(vec3(line), vec3(line) + px, far.xyz)) * clamp(vec3(line) / px * 1.6, 0.2, 1.0);
 	col *= 1.0 - 0.9 * max(in_line.x, max(in_line.y, in_line.z));
 	col *= mix(1.0, 0.45, rb_dark(at.xz)) * mix(0.62, 1.0, lit); // a parked one steps back
-	if (COLOR.a < 0.12) col = rb_linear(COLOR.rgb) * mix(0.25, 2.6, lit);
+	if (COLOR.a < 0.12) col = rb_linear(COLOR.rgb) * mix(0.25, 2.6, max(lit, 0.75 * extra * (1.0 - rb_dark(at.xz))));
 	else if (COLOR.a < 0.37) col = hazard * mix(0.12, 1.8, step(0.5, fract(rc_time(TIME) * 1.3 + seed)));
 	ALBEDO = (col + rb_linear(paint) * rb_fire_on(at, way, rc_time(TIME)) * step(0.5, COLOR.a)) * rb_hush(at.xz);
 	ALPHA = 1.0; // drawn after the blueprint, which shows through walls

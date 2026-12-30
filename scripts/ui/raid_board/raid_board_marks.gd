@@ -35,6 +35,10 @@ const LOOK_ON := 9.0
 ## A route is drawn in lengths of this and drifts by this (px at 1080p).
 const HAND_STEP := 22.0
 const HAND_DRIFT := 2.2
+## A name keeps this far under the top bar.
+const NAME_CLEAR := 26.0
+## Seconds after a blow until its name slaps on.
+const WORD_LATE := 0.2
 ## Seen from the street a step takes this much longer: they run, they do not jump.
 const NEAR_PACE := 1.8
 ## So flat is what a container has come down on (shares of its height).
@@ -188,7 +192,7 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 		hits.clear()
 	else:
 		hits.strike(model, _before, f, _walk_seconds if _walked < 1.0 else 0.0)
-	_word_wait = hits.due()
+	_word_wait = hits.due() + (WORD_LATE if hits.striking() else 0.0)  # the blow first
 	stage.effects.show_frame(f, jump)
 	stage.figures.decks = model.city.decks
 	stage.props.stands.clear()
@@ -392,7 +396,7 @@ func _doom(before: Dictionary, f: Dictionary) -> void:
 		var to := from
 		if box >= 0:
 			var m := model.middle(box)
-			to = m[0] + Vector2((_doomed.size() % 3 - 1) * look.box_size.x * stage.bulk * 0.3, (_doomed.size() / 3) * 8.0)
+			to = m[0] + Vector2((_doomed.size() % 3 - 1) * look.box_size.x * stage.bulk * 0.42, (_doomed.size() / 3) * 26.0)
 		if stage.near() > 0.5:
 			from = _spots.get(id, from)
 			to = from if box < 0 else to
@@ -1059,6 +1063,8 @@ func _sites() -> void:
 		if not Rect2(Vector2.ZERO, size).grow(-r).has_point(at):
 			continue
 		var aimed := targets.has(city_at)
+		if aimed and _over_now and stage.near() > 0.5 and stage.effects.pyre != Vector2.INF:
+			continue  # it burns, and is circled: that says it
 		if not aimed and not crewing and keep_clear.any(func(r2: Rect2) -> bool: return r2.grow(r).has_point(at)):
 			continue
 		var lost: bool = targets.get(city_at, false)
@@ -1124,6 +1130,8 @@ func _name(at: Vector2, text: String, color: Color) -> void:
 	var px := roundi(UiTheme.font_px(UiTheme.LABEL) * k())
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px)
 	var p := at + Vector2(-w.x * 0.5, w.y * 0.3)
+	p.y = maxf(p.y, (TOP_BAR + NAME_CLEAR) * k())  # clear of the fuse
+	_over.draw_rect(Rect2(p + Vector2(-5.0 * k(), -font.get_ascent(px) - 1.0 * k()), Vector2(w.x + 10.0 * k(), w.y + 1.0 * k())), Color(Palette.VINYL_EXTRUDE, 0.72))
 	_over.draw_string_outline(font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, roundi(7 * k()), Palette.VINYL_EXTRUDE)
 	_over.draw_string(font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, color)
 

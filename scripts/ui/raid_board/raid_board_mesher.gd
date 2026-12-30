@@ -286,7 +286,7 @@ static func _along_wall(at: Vector2, d: Vector2, out: Vector2, half: Vector2) ->
 	return ring
 
 
-## What stands in a yard on `foot`: bins, a stack of crates, or a car.
+## What stands in a yard on `foot`: bins, drinks machines, a stall, a stack of crates, or a car.
 func _furnish(foot: PackedVector2Array, n: int) -> void:
 	var mid := (foot[0] + foot[2]) * 0.5
 	var d := (foot[3] - foot[0]).normalized()
@@ -294,13 +294,21 @@ func _furnish(foot: PackedVector2Array, n: int) -> void:
 	var first := _verts.size()
 	var id := float(n % 997)
 	var kind := RaidBoardEffects.luck(n + 51)
-	if kind < 0.6:
+	if kind < 0.42:
 		yard_cars.append([mid, d if n % 2 == 0 else -d])
 		return
-	if kind < 0.75:
+	if kind < 0.7:  # machines that sell drinks: they never go out while there is power
+		for k in 3:
+			var side := (k - 1) * 4.3
+			if k == 2 and n % 3 == 0:
+				continue
+			_box(_along_wall(mid + d * side, d, out, Vector2(1.9, 1.6)), 0.6, 8.4, look.bins[(n + k) % look.bins.size()].darkened(0.2), id + k, METAL, METAL)
+			for front: float in [-1.8, 1.8]:
+				_box(_along_wall(mid + d * side + out * front, d, out, Vector2(1.7, 0.2)), 1.6, 8.0, look.bins[(n + k) % look.bins.size()], id + k, METAL, BOARD)
+	elif kind < 0.78:
 		for k in 2:
 			_box(_along_wall(mid + d * (k * 7.4 - 3.7), d, out, Vector2(3.1, 2.0)), 0.6, 4.6, look.bins[(n + k) % look.bins.size()], id + k, METAL, METAL)
-	elif kind < 0.86:  # a stall under a cloth, its lamp on
+	elif kind < 0.92:  # a stall under a cloth, its lamp on
 		var cloth: Color = look.bins[n % look.bins.size()].lightened(0.25)
 		_box(_along_wall(mid, d, out, Vector2(5.2, 1.6)), 0.6, 3.6, look.rust.darkened(0.3), id, METAL, METAL)
 		for side: float in [-5.0, 5.0]:

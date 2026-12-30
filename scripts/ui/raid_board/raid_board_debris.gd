@@ -21,12 +21,12 @@ const LIE := 4.0
 ## Seconds foam that was flung about is seen.
 const FLUNG := 0.8
 const GO := 0.4
-const DUST_AT := 0.05
+const DUST_AT := 0.08
 ## What is left of a roadblock lies this much longer.
 const STAY := 4.0
 const CRACKING := 0.12
 ## The light of a landing, seconds.
-const FLASHING := 0.34
+const FLASHING := 0.4
 const FLASH := preload("res://shaders/raid_board/raid_flash.gdshader")
 ## How much of its speed a stone keeps as it bounces.
 const BOUNCE := 0.32
@@ -101,7 +101,7 @@ func flash(at: Vector3, share: float) -> void:
 		return
 	var node := MeshInstance3D.new()
 	var flat := PlaneMesh.new()
-	flat.size = Vector2.ONE * look.dust_wide * 3.8 * bulk * share * look.metre
+	flat.size = Vector2.ONE * look.dust_wide * 5.0 * bulk * share * look.metre
 	node.mesh = flat
 	node.position = at + Vector3.UP * 0.3
 	var mat := ShaderMaterial.new()

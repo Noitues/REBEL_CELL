@@ -5,7 +5,7 @@ extends Node3D
 ## its sticker's glyph as its light, as the units wear their symbols. View only: it shows the frame it is given.
 
 const CAR := preload("res://shaders/raid_board/raid_car.gdshader")
-const SEDAN := preload("res://assets/raid/props/car.glb")
+const SEDAN := preload("res://assets/raid/props/traffic.glb")
 const WALL := preload("res://assets/raid/props/roadblock.glb")
 ## Stones a blow at a roadblock throws.
 const RAM_STONES := 5

@@ -98,8 +98,7 @@ void fragment() {
 			float drawn = 0.0, gold = 0.0;
 			if (kind == ROAD) {
 				float open_road = smoothstep(33.0, 33.5, left);
-				gold = band(y, road_half - 2.6, road_half - 1.8) * open_road + band(y, 0.35, 1.0) * step(left, 60.0) * open_road;
-				drawn = band(y, 0.0, 0.7) * step(fract(UV.x / 17.0), 0.5) * step(60.0, left);
+				gold = band(y, road_half - 2.6, road_half - 1.8) * open_road + band(y, 0.45, 1.15) * open_road;
 				float bars = step(fract((UV.y + road_half) / 4.5), 0.52) * step(y, road_half - 2.0);
 				drawn = max(drawn, bars * band(left, road_half + 2.5, road_half + 10.5));
 				drawn = max(drawn, band(left, road_half + 13.0, road_half + 14.3) * step(y, road_half - 2.0));
@@ -116,7 +115,7 @@ void fragment() {
 			vec2 d = vec2(UV.x - (n + 0.5) * lamp_step, UV.y - (mod(n, 2.0) < 0.5 ? 1.0 : -1.0) * (road_half - 3.0));
 			float fall = 1.08 * exp(-dot(d, d) / 360.0);
 			fall *= smoothstep(lamp_step * 0.5, lamp_step * 0.34, abs(d.x)) * ends;
-			float lies = floor(clamp(fall + 0.1 * (fine - 0.5), 0.0, 1.0) * 7.0) / 7.0; // many small steps: it is light and not a stain
+			float lies = 0.5 * clamp(fall, 0.0, 1.0) + 0.5 * floor(clamp(fall + 0.06 * (fine - 0.5), 0.0, 1.0) * 3.0 + 0.3) / 3.0; // half in three steps, half as light falls: rings only would be a stain
 			col += vec3(1.0, 0.62, 0.26) * (0.015 + 2.5 * col) * lies * lies * 1.3 * (1.0 - dark) * smoothstep(road_half + 1.0, road_half + 9.0, left);
 			// and its image in the wet, a broken streak towards the camera
 			vec2 ax = dFdx(at.xz), ay = dFdy(at.xz), ux = dFdx(UV), uy = dFdy(UV);

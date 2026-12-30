@@ -147,7 +147,7 @@ void fragment() {
 		float h = rb_hash(cell + UV2.x);
 		float slow = step(0.5, fract(h * 17.0 + rc_time(TIME) * 0.03));
 		float pane = step(0.2, f.x) * step(f.x, 0.8) * step(0.25, f.y) * step(f.y, 0.8);
-		float on = step(1.0 - window_share * mix(0.75, 1.75, stuff), h) * mix(0.6, 1.0, slow) * pane;
+		float on = step(1.0 - window_share * mix(0.42, 1.6, stuff), h) * mix(0.6, 1.0, slow) * pane;
 		float hue = rb_hash(cell * 1.7 + UV2.x);
 		if (stuff < 0.5) hue = 0.5 * step(0.2, hue); // from above they are all lamplight
 		vec3 lamp = hue > 0.84 ? cool : (hue > 0.3 ? warm : (hue > 0.14 ? home : mix(rb_neon(hue * 7.0), vec3(1.0), 0.15)));

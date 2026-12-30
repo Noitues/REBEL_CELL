@@ -53,9 +53,9 @@ void fragment() {
 	float lit = dot(way, normalize(vec3(-0.5, 0.75, 0.42)));
 	vec3 col = mix(tone * vec3(1.35, 1.1, 1.0), tone, smoothstep(0.0, 0.45, age)) * (lit > 0.6 ? 2.5 : (lit > 0.1 ? 1.4 : 0.8));
 	float hot = (1.0 - smoothstep(0.0, 0.5, age)) * smoothstep(0.55, -0.4, way.y);
-	col += mix(vec3(0.0), vec3(0.6, 0.17, 0.035), stack * (age < 0.16 ? 1.0 : (age < 0.32 ? 0.5 : (age < 0.5 ? 0.2 : 0.0))) * (way.y < 0.0 ? 1.0 : (way.y < 0.5 ? 0.5 : 0.06))); // lit from below
+	col += mix(vec3(0.0), vec3(0.75, 0.22, 0.04), stack * (age < 0.2 ? 1.0 : (age < 0.42 ? 0.6 : (age < 0.62 ? 0.25 : 0.0))) * (way.y < 0.0 ? 1.0 : (way.y < 0.5 ? 0.5 : 0.06))); // lit from below
 	col += fire_color * hot * (lit > 0.1 ? 0.35 : 0.6) * mix(1.0, 0.45, stack);
 	col *= mix(mix(0.85, 0.6, max(bulk, stack)), 1.0, smoothstep(0.08, 0.16, dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));
 	ALBEDO = col;
-	ALPHA = mix(0.92, 0.55, smoothstep(0.25, 0.9, age)); // it thins as it climbs
+	ALPHA = mix(0.97, 0.7, smoothstep(0.5, 1.0, age)); // it thins as it climbs
 }

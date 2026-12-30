@@ -45,7 +45,7 @@ const ZONES := 3
 @export_range(0.0, 1.0) var fill_open: float = 0.14
 ## And what stands in the yards that are left: a place for it (metres), and how many stay empty.
 @export var yard_step: Vector2 = Vector2(15, 24)
-@export_range(0.0, 1.0) var yard_open: float = 0.16
+@export_range(0.0, 1.0) var yard_open: float = 0.08
 ## Bins there, and how wide the wall of the river is (metres).
 @export var bins: PackedColorArray = [Color("#2c4a3a"), Color("#33414f"), Color("#5a3a2a")]
 @export var quay: float = 5.0
@@ -99,11 +99,11 @@ const ZONES := 3
 @export_range(0.0, 1.0) var hush: float = 0.22
 @export var hush_seconds: float = 1.7
 ## Foam: metres between its bubbles along a street, how wide it spreads, bubble radius (least, most), metres a second.
-@export var foam_step: float = 7.0
+@export var foam_step: float = 9.0
 @export var foam_wide: float = 20.0
-@export var foam_bubble: Vector2 = Vector2(4, 15)
+@export var foam_bubble: Vector2 = Vector2(4, 16)
 ## The foam itself, set hard and dirty (its sticker keeps the brighter `foam`).
-@export var foam_body: Color = Color("#def5ee")
+@export var foam_body: Color = Color("#d2f7ec")
 @export var spread_speed: float = 420.0
 ## Flames: metres between them, their height (least, most).
 @export var flame_step: float = 4.0
@@ -138,7 +138,7 @@ const ZONES := 3
 @export var body_high: float = 84.0
 @export var body_gap: float = 122.0
 ## How much room a kind takes beside another, in shares of that.
-@export var girth: Dictionary[StringName, float] = {&"TROOPER": 1.1, &"SCOUT": 1.15, &"BIKE": 1.0, &"TRUCK": 1.9, &"COMMANDER": 1.5}
+@export var girth: Dictionary[StringName, float] = {&"TROOPER": 1.3, &"SCOUT": 1.15, &"BIKE": 1.0, &"TRUCK": 1.9, &"COMMANDER": 1.5}
 ## A unit that is out: seconds it stands white, seconds it takes to come apart, seconds a digit of it flies; how many
 ## digits a model and a symbol on the map make, and how tall one is (shares of the model's height, the symbol's radius).
 @export var break_flash: float = 0.1
@@ -158,6 +158,8 @@ const ZONES := 3
 @export var pool_color: Color = Color(0.42, 1.0, 0.16)
 @export var pool_wide: float = 92.0
 @export_range(0.0, 1.0) var pool_strength: float = 0.05
+## The same of a unit our orders have turned round: it takes their violet with it.
+@export_range(0.0, 1.0) var pool_turned: float = 0.3
 ## The object a trap leaves at its corner (metres high, and how far beside the way it stands).
 @export var prop_high: float = 120.0
 @export var prop_side: float = -95.0
@@ -216,7 +218,9 @@ const ZONES := 3
 @export_range(0.05, 1.0) var crushed: float = 0.4
 ## The end: how long they run to the site when the rest still burns, and how long the site stands alone before the report.
 @export var rush_seconds: float = 2.2
-@export var report_seconds: float = 1.1
+@export var report_seconds: float = 1.7
+## Seconds until what burns at the end of a raid flares up: the camera is on its way.
+@export var pyre_wait: float = 0.5
 ## The camera goes in for the first trap of a turn and for combos: how long it takes, how long it stays, how much city
 ## (metres) it keeps round the event.
 @export var zoom_seconds: float = 0.55

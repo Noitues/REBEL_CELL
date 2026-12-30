@@ -28,6 +28,7 @@ const PUFFS := 18
 const STACK_EACH := 7
 const SCORCH := preload("res://shaders/raid_board/raid_scorch.gdshader")
 const UNDER := 2
+const FOAM_ROWS := 11
 const FOAM_LESS := 0.85
 ## No column of smoke rises this near a unit (metres).
 const UNSMOKED := 45.0
@@ -38,6 +39,7 @@ var look: RaidBoardLookData
 var model: RaidBoardModel
 ## The key of the fire that is no trap's.
 const PYRE := -1
+const PYRE_BIG := 1.25
 ## Our hideout in it: how high its shed and its mast are (metres on the map), and how it is turned to the camera.
 const SHED_HIGH := 36.0
 const MAST_HIGH := 95.0
@@ -164,7 +166,7 @@ func _swarm(mesh: Mesh, shader: Shader, count: int, over: int = OVER) -> Diction
 func _spill(z: Dictionary, jump: bool) -> Dictionary:
 	var ball := RaidBoardDebris.mesh_of(RaidBoardDebris.LUMPS[int(z["at"]) % 3])
 	var pts := _points(z["area"], look.foam_step)
-	var rows := 14
+	var rows := FOAM_ROWS
 	var q := _swarm(ball, FOAM, pts.size() * rows)
 	var from := model.corners[int(z["at"])]
 	var spots := PackedVector2Array()
@@ -179,17 +181,17 @@ func _spill(z: Dictionary, jump: bool) -> Dictionary:
 			side *= 1.15
 			r = most * lerpf(0.7, 1.0, luck(i + 37))
 			turned = Basis(Vector3.UP, luck(i + 7) * TAU).scaled(Vector3(1.0, 0.45, 1.0))
-		elif kind < 5:  # flat tongues of it that run out over the kerb
+		elif kind < 4:  # flat tongues of it that run out over the kerb
 			side *= 1.35
 			r = most * lerpf(0.3, 0.55, luck(i + 37))
 			turned = Basis(Vector3.UP, atan2(-side.y, side.x) + (luck(i + 61) - 0.5) * 0.9).scaled_local(Vector3(3.2, 0.5, 0.7))
 		else:  # and heads on heads of it, high in the middle of the street
-			side *= 0.95
+			side *= 0.8
 			var high := 1.0 - pow(side.length() / (look.foam_wide * 1.4), 2.0)
-			if kind >= 8:  # small ones that sit on the big one before them
-				r = lerpf(look.foam_bubble.x, most * 0.55, luck(i + 37))
-				var on := i - kind + 5 + kind % 3
-				side = Vector2(luck(on) - 0.5, luck(on + 991) - 0.5) * 1.9 * look.foam_wide + Vector2.RIGHT.rotated(TAU * luck(i + 83)) * most * 0.75
+			if kind >= 7:  # small ones that sit on the big one before them
+				r = lerpf(look.foam_bubble.x, most * 0.5, pow(luck(i + 37), 1.5))
+				var on := i - kind + 4 + kind % 3
+				side = Vector2(luck(on) - 0.5, luck(on + 991) - 0.5) * 1.6 * look.foam_wide + Vector2.RIGHT.rotated(TAU * luck(i + 83)) * most * 0.7
 				up = most * (0.2 + 0.4 * luck(i + 53)) * maxf(0.0, high)
 			else:
 				r = most * lerpf(0.7, 1.15, luck(i + 37))
@@ -232,11 +234,11 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 	var toward := Vector2(-cos(yaw), sin(yaw))  # the camera
 	for i in hearths.size() * each:
 		var n := i / each
-		var big := (1.9 if z.has("spot") else 0.8) if n == 0 else lerpf(0.45, 1.75, luck(n * 7 + 3))
+		var big := (1.9 if z.has("spot") else 0.8) if n == 0 else lerpf(0.6, 1.3, luck(n * 7 + 3))
 		var out := sqrt(luck(i + 11))
 		var p := hearths[n] + (Vector2.ZERO if n == 0 else Vector2(luck(n + 41) - 0.5, luck(n + 97) - 0.5) * look.foam_wide * 1.3)
 		p += Vector2.RIGHT.rotated(TAU * i / each + luck(i)) * out * look.hearth_wide * big * (0.7 if n == 0 else 1.0)
-		var h := lerpf(look.flame_high.x, look.flame_high.y, 1.0 - out) * big * look.metre
+		var h := lerpf(look.flame_high.x, look.flame_high.y, 1.0 - out) * big * look.metre * (PYRE_BIG if z.has("spot") else 1.0)
 		var foot := 0.3
 		if n == 0 and not z.has("spot"):  # out of the car itself, and before it
 			p = from + toward * look.car_long * (0.35 if i % 2 == 0 else 0.1) + toward.orthogonal() * (luck(i + 23) - 0.5) * look.car_long * 1.2
@@ -273,6 +275,7 @@ func bonfire(at: Vector2) -> void:
 		hideout.rotation.y = yaw + SHED_TURN
 		(_fires[PYRE]["node"] as Node).add_child(hideout)
 		_fires[PYRE]["hideout"] = hideout
+		_fires[PYRE]["front"] = -look.pyre_wait * look.spread_speed  # it flares up when the camera is there
 		set_bulk(_bulk)
 
 

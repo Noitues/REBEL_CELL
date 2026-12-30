@@ -140,6 +140,7 @@ bool rb_decked(vec3 at, vec4 line, float half_wide, float under) {
 
 // The light that hangs over the city at `p`, seen from above: wide pools of its signs' colours, brightest where it is busy.
 vec3 rb_pool(vec2 p) {
+	p = floor(p / 2.6) * 2.6 + 1.3; // it ends at walls, as light between houses does
 	float hue = rb_noise(p * 0.05 + 21.0), much = rb_noise(p * 0.085 + 60.0) + 0.16 * rb_busy(p);
 	vec3 c = hue > 0.56 ? vec3(0.9, 0.12, 0.42) : (hue > 0.44 ? vec3(0.95, 0.42, 0.12) : vec3(0.06, 0.42, 0.56));
 	return c * (much > 0.84 ? 0.13 : (much > 0.72 ? 0.06 : 0.0));

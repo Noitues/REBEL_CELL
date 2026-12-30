@@ -21,6 +21,8 @@ const MODELS := {
 	"COMMANDER": preload("res://assets/raid/units/commander.glb"),
 }
 ## How much of a model the foam hides (share of its height).
+## No two of them walk in step (radians of the gait).
+const OUT_OF_STEP := 2.1
 const SUNK := 0.16
 const SUNK_LOW := 0.06
 const ORDER := 6
@@ -150,6 +152,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		pool.visible = true
 		var under: ShaderMaterial = pool.material_override
 		under.set_shader_parameter(&"sign_color", q["tint"])
+		under.set_shader_parameter(&"strength", look.pool_turned if int(u["back"]) > 0 else look.pool_strength)
 		under.set_shader_parameter(&"foot", FEET.get(u["kind"], Vector2(0.5, 0.4)))
 		var nose := model.global_transform.basis.z
 		under.set_shader_parameter(&"way", Vector2(nose.x, nose.z).normalized())
@@ -180,7 +183,7 @@ func break_up(id: int, kind: String, tint: Color, flat: float = 1.0) -> bool:
 		var thrown := RaidBoardBits.thrown(Vector2(own.x, own.y - 0.5), i)
 		if flat < 1.0:  # they fly out from under its edges, as it lands
 			var out := Vector3.RIGHT.rotated(Vector3.UP, TAU * RaidBoardEffects.luck(i + 23))
-			at = b.global_position + out * look.box_size.x * lerpf(0.5, 0.62, RaidBoardEffects.luck(i + 29)) * bulk * look.metre
+			at = b.global_position + out * look.box_size.x * lerpf(0.62, 0.8, RaidBoardEffects.luck(i + 29)) * bulk * look.metre
 			thrown = Vector2(out.dot(facing.x), out.dot(facing.y)) * lerpf(0.55, 1.6, RaidBoardEffects.luck(i + 37))
 			paint = Color(tint, 0.5) if i % (UNDER_BOX * 2) == 0 else paint
 		var after := RaidBoardEffects.luck(i + 5) * 0.05 if flat < 1.0 else look.break_flash + look.break_seconds * (clampf(own.y / 1.35, 0.0, 1.0) * 0.7 + 0.3 * RaidBoardEffects.luck(i))
@@ -315,7 +318,7 @@ func _add(id: int, kind: String, at: Vector2) -> void:
 	node.add_child(pool)
 	add_child(node)
 	_bodies[id] = node
-	_states[id] = RaidBoardPoses.rest().merged({"at": at, "yaw": AT_REST * (1.0 if id % 2 == 0 else -1.0), "mat": mat, "rest": rest})
+	_states[id] = RaidBoardPoses.rest().merged({"at": at, "gait": id * OUT_OF_STEP, "yaw": AT_REST * (1.0 if id % 2 == 0 else -1.0), "mat": mat, "rest": rest}, true)
 
 
 func _on_street(called: String, mesh: Mesh, shader: Shader, order: int) -> MeshInstance3D:

@@ -20,12 +20,12 @@ void vertex() {
 	float grown = smoothstep(0.0, 60.0, front - INSTANCE_CUSTOM.x) * (1.0 - out_share);
 	grown *= 1.0 + 0.6 * sin(clamp(grown, 0.0, 1.0) * 3.14159);
 	float past = front - INSTANCE_CUSTOM.x;
-	grown *= 1.0 + 1.1 * step(0.8, bulk + 0.5) * smoothstep(20.0, 60.0, past) * (1.0 - smoothstep(140.0, 330.0, past)); // it flares up as it takes hold
+	grown *= 1.0 + 0.7 * step(0.8, bulk + 0.5) * smoothstep(20.0, 60.0, past) * (1.0 - smoothstep(140.0, 330.0, past)); // it flares up as it takes hold
 	if (INSTANCE_CUSTOM.z > 0.0) grown = max(grown, 1.45 * smoothstep(20.0, 60.0, past) * (1.0 - out_share));
 	vec3 foot = MODEL_MATRIX[3].xyz;
 	vec2 size = vec2(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz)) * grown * pow(bulk, 0.9) * (INSTANCE_CUSTOM.z > 0.0 ? 1.0 : step(seed, bulk + 0.05));
 	float mass = rb_hash(vec2(seed * 91.0, 9.0)); // up close fewer of them, and larger
-	if (INSTANCE_CUSTOM.z <= 0.0) size *= mix(max(step(0.55, mass), step(0.28, mass) * (1.0 - smoothstep(140.0, 330.0, past))) * mix(1.0, 1.75, fract(mass * 7.0)), step(0.5, mass) * 1.55, step(0.8, bulk));
+	if (INSTANCE_CUSTOM.z <= 0.0) size *= mix(max(step(0.55, mass), step(0.28, mass) * (1.0 - smoothstep(140.0, 330.0, past))) * mix(0.95, 1.3, fract(mass * 7.0)), step(0.5, mass) * 1.35, step(0.8, bulk));
 	for (int i = 0; i < 12; i++) {
 		if (stands[i].z <= 0.0) continue;
 		vec2 o = foot.xz - stands[i].xy;
@@ -54,16 +54,15 @@ void fragment() {
 		float lean = 0.3 * p.y * p.y + (k - 2.0) * 0.135 + (own - 0.5) * 0.1 + (shard(vec2(k * 5.1, p.y * 2.4 - t * 1.3)) - 0.5) * 0.3 * p.y;
 		body = max(body, 1.0 - p.y / high - abs(p.x - lean) / (0.1 + 0.07 * own));
 	}
-	body += (tear - 0.5) * (0.25 + 0.55 * p.y) - 0.5 * smoothstep(0.38, 0.5, abs(p.x));
+	body += (tear - 0.5) * (0.4 + 0.75 * p.y) - 0.5 * smoothstep(0.38, 0.5, abs(p.x));
 	body -= smoothstep(0.05 + 0.16 * shard(vec2(p.x * 8.0 + seed * 7.0, seed)), 0.0, p.y) * 1.3; // no straight foot: it curls in where it stands
 	body += (rb_hash(floor(vec2(p.x * 13.0 + p.y * 5.0, p.y * 7.0 - t * 1.1)) + seed) - 0.5) * 0.09; // broken into facets
 	vec3 col = vec3(0.0);
 	float a = 0.0, off = smoothstep(25.0, 120.0, away); // hottest where it began, deep red out along the streets
-	if (body > 0.0) { col = outer * vec3(0.3, 0.2, 0.2); a = 0.9; } // the sooty rim
-	if (body > 0.05) { col = outer * mix(1.0, 0.72, off); a = 1.0; }
-	if (body > 0.17) col = mix(middle, mix(outer, middle, 0.55), off);
-	if (body > 0.34) col = mix(mix(middle, core, 0.65) * 1.15, middle, off);
-	if (body > 0.5 + 0.14 * seed) col = mix(core * 1.45, mix(middle, core, 0.6), off);
+	if (body > 0.03) { col = mix(outer, middle, 0.45) * mix(1.0, 0.75, off); a = 1.0; } // thin at its edge: it is light, no outline
+	if (body > 0.09) col = mix(middle, mix(outer, middle, 0.7), off);
+	if (body > 0.22) col = mix(mix(middle, core, 0.7) * 1.15, mix(middle, core, 0.25), off);
+	if (body > 0.38 + 0.14 * seed) col = mix(core * 1.45, mix(middle, core, 0.75), off);
 	vec2 e = vec2(p.x * 9.0, p.y * 9.0 - t * 2.6);
 	vec2 ec = floor(e);
 	float ember = step(0.93, rb_hash(ec + seed)) * step(length(fract(e) - 0.5), 0.13) * step(0.3, p.y) * step(p.y, 0.95);

@@ -234,6 +234,24 @@ def car():
     return m
 
 
+def traffic():
+    """What stands about and jams: the car, and what makes a van, a taxi or a car with lit sills of it. Those parts are built 2, 4 and 6
+    higher than they stand: raid_car.gdshader takes them down for the cars that have them and drops them for the others."""
+    m = car()
+    m.name = "traffic"
+    sec = lambda z, w, lo, hi: [(-w, lo, z), (-w, hi - .03, z), (-w * .9, hi, z), (w * .9, hi, z), (w, hi - .03, z), (w, lo, z)]
+    m.add(loft([sec(-.5, .205, 2.09, 2.50), sec(.12, .212, 2.09, 2.50), sec(.27, .205, 2.09, 2.27)]), WHITE, bevel=.012)
+    m.add(loft([[(-.165, 2.30, .262), (.165, 2.30, .262), (.165, 2.30, .235), (-.165, 2.30, .235)], [(-.165, 2.46, .165), (.165, 2.46, .165), (.165, 2.46, .13), (-.165, 2.46, .13)]]), GLASS)
+    for s in (-1, 1):
+        m.add(box(.02, .11, .13), GLASS, put=at(s * .206, 2.37, .06))
+        m.add(box(.02, .025, .60), DARK, put=at(s * .209, 2.21, -.19))
+        m.add(box(.02, .30, .012), DARK, put=at(s * .209, 2.31, -.10))
+        m.add(box(.02, .022, .62), (.3, 1.0, .95), LAMP, put=at(s * .205, 6.075, 0))
+    m.add(box(.30, .04, .16), IRON, put=at(0, 2.515, -.25), bevel=.008)
+    m.add(box(.20, .05, .07), (1.0, .78, .2), LAMP, put=at(0, 4.392, -.09))
+    return m
+
+
 def framed(m, w, h, y, z):
     """A panel of lit glass in a steel frame, bolted at its corners."""
     m.add(box(w, h, .10), DARK, put=at(0, y, z), bevel=.02)
@@ -346,6 +364,6 @@ def lumps():
 if __name__ == "__main__":
     OUT, only = sys.argv[1], sys.argv[2:]
     os.makedirs(OUT, exist_ok=True)
-    for m in [container(), roadblock(), *broken(), dead(), *gate(), car(), shed(), mast(), *signs(), *slabs(), *lumps()]:
+    for m in [container(), roadblock(), *broken(), dead(), *gate(), car(), traffic(), shed(), mast(), *signs(), *slabs(), *lumps()]:
         if not only or m.name in only:
             export(m, OUT)

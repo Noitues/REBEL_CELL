@@ -12,7 +12,7 @@ varying vec2 at;
 
 void vertex() {
 	seed = INSTANCE_CUSTOM.z;
-	float out_way = 1.0 - pow(1.0 - clamp(age * (1.15 - 0.3 * seed), 0.0, 1.0), 4.0);
+	float out_way = 1.0 - pow(1.0 - clamp(age * (1.15 - 0.3 * seed), 0.0, 1.0), 6.0);
 	float size = INSTANCE_CUSTOM.w * (0.35 + 0.85 * out_way);
 	vec3 p = MODEL_MATRIX[3].xyz + vec3(INSTANCE_CUSTOM.x, 0.0, INSTANCE_CUSTOM.y) * out_way * wide;
 	p.y += size * 0.28 + age * 1.4 * seed;
