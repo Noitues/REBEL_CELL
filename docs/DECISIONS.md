@@ -10895,6 +10895,9 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - **Overview:** pitch 4 in place of 0.5: under 4 degrees the World does not let the near side bow out of the way (the finale looks up from there).
 - **Mended (World):** the sign thread's fonts are loaded for themselves; a `duplicate` shares the glyphs' picture (the number chips read N, O, C).
 - `test_run_end_stage`: a won run is seen in the World's street now (`EndWorld`); the test waits until that street stands.
+- **Rooms hidden by their own front, mended:** the panels of the kit houses stand out up to 0.23 BU, a room's back wall began at 0.02: such rooms showed only their
+  things on a dark wall. A room's bay now goes from 0.26 to 0.74 BU (`WorldStreetBuilder.ROOM_BACK`, `ROOM_OUT`; test in `test_world_route`).
+- The Bloom's creep takes `creep_s` seconds however far it goes. Its cost on the software renderer: 1.02 times the frame in the street, 1.0 in the overview.
 
 ## 2026-12-30 - The World opens the city's meshes again when they were closed (orchestrator, batch 8)
 
@@ -10922,3 +10925,11 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 ## 2026-12-30 - From our fallen HQ to the case file (storyboard group "end")
 - `CityRound.raid_on` does not leave the board when our HQ has fallen: `hq_fell` comes with the camera still at the black door, and `close_file(facts, file)` plays `HqLost` and H6 from there. H4 is left out (orchestrator).
 - Labs of the whole end in one take: `end_to_title.tscn` (won), `lost_to_title.tscn` (lost).
+
+## 2026-12-30 - The event page lies over the World's street (storyboard group "rooms")
+
+- A run in the World: entering a terminal, the camera stays where it is, the street gives up its light but for the event's room (`passages.in_page`), the page lies over it.
+  No blurred city, no Site close-up, no still of a room. Its CAM shows that very room, live, from the World's own picture.
+- An answer: the light comes back and the camera goes on to the next choice. A fight out of an event: the camera goes in at that room's window (`in_fight`). A resumed event,
+  and a resumed event's fight, stand the same way. A reward out of an event lies over the same dimmed street.
+- Still an old city, not mended here: GRID VIEW, the raid in the middle of a run (setup, playout), a run in the corporation's HQ with its gate.
