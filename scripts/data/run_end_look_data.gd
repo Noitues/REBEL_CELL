@@ -101,7 +101,7 @@ const PATH := "res://content/config/run_end_look.tres"
 
 @export_group("The person")
 ## The photo (px at 1080 lines), its tilt, its gap to the door, the size it drops from.
-@export var photo_px := Vector2(250, 306)
+@export var photo_px := Vector2(250, 310)
 @export var photo_tilt := -5.0
 @export var photo_gap_px := 70.0
 @export var drop_from := 1.35
@@ -113,20 +113,18 @@ const PATH := "res://content/config/run_end_look.tres"
 @export var knock_px := 4.0
 @export var knock_s := 0.12
 
-## A lost runner's photo: where its middle stands (share of the height), the empty print, the face's picture (px) and its bits.
+## A lost runner's photo: where its middle stands (share of the height).
 @export var down_photo_at := 0.44
-@export var empty_print := Color.BLACK
-@export var face_px := 256
-@export var face_cell_px := 11.0
-## Where the road is that the bits die on (share of the height), and the bits of the falling fight.
-@export var road_at := 0.93
+## The bits of the falling fight (px at 1080).
 @export var fight_cell_px := 30.0
 
 @export_group("The words round it")
 ## The verb's room from the lower right corner (px at 1080).
 @export var verb_margin_px := Vector2(70, 60)
-## The Heat gauge's place (px at 1080): the first slot of the top bar.
-@export var heat_at_px := Vector2(196, 9)
+## The verb pressed: seconds up, seconds down, and its size at the top.
+@export var press_lift_s := 0.09
+@export var press_slam_s := 0.06
+@export var press_grow := 1.14
 
 @export_group("Nobody left, we stop")
 ## The row of photos: how many at most, a photo's scale in it, the gap between two (share of a photo), where it stands (share of the
@@ -137,14 +135,16 @@ const PATH := "res://content/config/run_end_look.tres"
 @export var row_at := 0.4
 @export var row_lean := 3.5
 @export var row_slide_px := 900.0
-## The room the city keeps round our ground (metres), how close the camera comes up out of the street (share of the whole view), and
-## how far a block's dark reaches past its edge onto its streets (metres).
-@export var city_room := 500.0
-@export var city_close := 0.12
-@export var block_reach := 14.0
-## Our last lit window: its size (px at 1080), its halo's radius (px at 1080).
-@export var last_window_px := Vector2(16, 20)
-@export var last_halo_px := 90.0
+## How close over our HQ the camera comes up out of the street (share of the city view's width at rest), and the hard steps in which a
+## district of ours goes dark.
+@export var city_close := 0.2
+@export var district_steps := 3.0
+## Where the row of the lost hangs once the city lies under it (share of the height): clear of our ground.
+@export var last_row_at := 0.15
+## The last house with light: half its width and its height, the radius of its light on the streets (px at 1080) and how strong that is.
+@export var last_house_px := Vector2(10, 17)
+@export var last_halo_px := 80.0
+@export var last_halo := 0.1
 
 static var _shipped: RunEndLookData = null
 
