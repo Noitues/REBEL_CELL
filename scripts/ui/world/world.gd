@@ -85,6 +85,8 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 		return
 	super(path, map, from, to, screen)
 	_open = true
+	self_modulate.a = 0.0  # what is in the picture before it was drawn once is not ours
+	RenderingServer.frame_post_draw.connect(_drawn_once, CONNECT_ONE_SHOT)
 	_far = CityMeshes.of_session().borrow_far()
 	for part: String in SHADERS:
 		var m := (_view.get_node(part.capitalize()) as MeshInstance3D).material_override as ShaderMaterial
@@ -98,7 +100,7 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 	_home_house.set_shader_parameter(&"home_house", 1.0)
 	core = tower
 	_shared.append_array(core.materials())
-	for part: ShaderMaterial in [_mats[SHADERS.keys().find("mass")], _house, _home_house]:
+	for part: ShaderMaterial in [_mats[SHADERS.keys().find("mass")], _mats[SHADERS.keys().find("road")], _house, _home_house]:
 		core.light_up(part)
 	var env := _eye.environment
 	env.background_mode = Environment.BG_SKY
@@ -124,6 +126,10 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 	add_place(_ink)
 	_give(_shared, &"block_map", _far.blocks.texture())
 	_give(_shared, &"hand_map", _hand_map())
+
+
+func _drawn_once() -> void:
+	self_modulate.a = 1.0
 
 
 ## Puts `node` into the world. It belongs to whoever puts it there, and goes when they free it.
@@ -311,6 +317,11 @@ func _house_like(like: ShaderMaterial) -> ShaderMaterial:
 	return m
 
 
+## The game ends: from now on near houses go dark with the front of their ground as well. Never taken back.
+func end_of_lights() -> void:
+	_give([_house, _home_house] as Array[ShaderMaterial], &"lights_out", 1.0)
+
+
 static func _give(list: Array[ShaderMaterial], key: StringName, value: Variant) -> void:
 	for m in list:
 		m.set_shader_parameter(key, value)
@@ -379,6 +390,7 @@ func _levels() -> void:
 	var run := falls(wide, numbers.fronts) * here
 	_eye.environment.fog_density = numbers.air * deep * (1.0 - low) / camera.eye_distance()
 	_sky.set_shader_parameter(&"deep", deep)
+	_give(_shared, &"low_eye", deep)
 	_sky.set_shader_parameter(&"low", low)
 	_ink.visible = low > 0.0
 	_ink_mat.set_shader_parameter(&"low", low)
