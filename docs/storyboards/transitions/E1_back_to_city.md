@@ -34,7 +34,8 @@ About 24 times a campaign: always 1.45 s. A press ends all that moves **and coun
 
 ## 6. Build list
 **CAMERA AND TIMING**
-- MUST 1. The street at the site as a place in the city, down to the end page's picture: group "world". Then shots 1 and 2 are one more pose before `_way` in `AnswerView`.
+- MUST 1. One rise from the end page's picture to the end pose, in `World` (`WORLD.md`, their film `world_up`): PICKED on the site after a win, REST after a loss. Their near houses are masses again from 4300 m, so E2 starts on the same city it has now. `AnswerView` then keeps photo, signs, Heat and light, and gives its camera path to `World.go`.
+- OPEN with world: the time. Theirs takes 6.4 s, this board 1.3 s; proposed 2.2 s.
 - DONE 2. City path with the site pinned to its px (`CameraPath`, `land`).
 
 **DATA**

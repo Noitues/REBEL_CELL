@@ -1,4 +1,5 @@
 # G2: A STICKER FOR /root, 0.35 + 0.5 + 0.35 s
+**The look changed after this board** (designer, 2026-12-30: `briefs/notebook.md`, `plates/notebook_root_wheel.jpg`); section 3b says what that means here. The beats stand. The sheet still shows the first page. **Built only when panels' notebook page stands.**
 Sheet: `G2_root_sticker.jpg`. The page belongs to "panels" (HQ, leaf OURS). Here: the moment, the way there, the slap, the way back. An upgrade won in a run goes the same way.
 
 ## 1. Idea
@@ -12,6 +13,13 @@ Our house on the map IS the wheel. We open it, press something of ours onto it w
 ## 3. Today
 In Godot nothing of this exists. "panels" has built the page: wheel, three offers, and a taken card that shrinks into one wedge fixed beforehand. The other cards vanish.
 
+## 3b. On the notebook
+- The wheel is the one painted on the marbled cover. The HQ's coin grows into it **from the coin's exact place**; the cover comes in round it, lying over the darkened city.
+- **The sticker** has no outline. Its rarity is the colour of the halo behind it. Hover: a corner peels. Picked: it lifts. Let go over a wedge: it slams down.
+- **The wedge** is bare cover before; from the sticker outwards it becomes torn paper with spray and stencil (shot 8, in place of plum to pink).
+- The slap is the loud thing. The two others fall quickly and quietly, together.
+- Where the page's own numbers differ from the table (place and size of the wheel), the page wins.
+
 ## 4. Shots
 | # | Time | What happens | Camera | Eye | Light and value | Marks | Quiet |
 |---|---|---|---|---|---|---|---|
@@ -22,7 +30,7 @@ In Godot nothing of this exists. "panels" has built the page: wheel, three offer
 | 5 | at once | Press or drag: the round sticker comes off its card and hangs at the pointer, 1.35 as large. **Every free wedge calls**: dashed ring, its number large | page | to the wheel | wheel +10 %, offers 60 % | dashed rings | Heat, boss |
 | 6 | 0.00-0.08 | Let go or press over a wedge: pressed flat, 1.35 to 0.95 | page | sticker | none | none | all |
 | 7 | 0.08-0.16 | **Contact.** The wheel gives 6 px that way and turns 3 degrees; stop 0.05 | knock 4 px | sticker | wedge white, 1 frame | none | all |
-| 8 | 0.16-0.40 | The wedge lights from the sticker outwards, dull plum to pink; the wheel swings back. The other two fall, one after the other | page | wedge | wedge brightest | rings go | hub |
+| 8 | 0.16-0.40 | The wedge lights from the sticker outwards, dull plum to pink; the wheel swings back. The other two fall, quick and quiet | page | wedge | wedge brightest | rings go | hub |
 | 9 | 0.40-0.50 | Stands | page | wedge | rest | none | all |
 | 10 | 0.50-0.85 | The wheel shrinks back into the coin on the map; it beats once | page, then city | HQ | city back, two steps | none | all |
 

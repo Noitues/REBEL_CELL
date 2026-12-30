@@ -1078,6 +1078,7 @@ FROZEN,FROZEN
 Fast-forward the resolve (hold),Fast-forward the resolve (hold)
 Fight,Fight
 Fight: win it for Cycles and loot,Fight: win it for Cycles and loot
+"Fights %d, elites %d, Cycles %d, Schematics banked %d.","Fights %d, elites %d, Cycles %d, Schematics banked %d."
 Fights won,Fights won
 Fights won this run.,Fights won this run.
 Files sit in %s  //  autosaved as you play,Files sit in %s  //  autosaved as you play
@@ -1417,7 +1418,6 @@ JACK IN,JACK IN
 "JACK IN to %s for a patrol with %s: loot, Heat and Rank from the run, no objective.","JACK IN to %s for a patrol with %s: loot, Heat and Rank from the run, no objective."
 JACK IN to %s: start a %s here with %s.,JACK IN to %s: start a %s here with %s.
 JACK IN: back into the run you left.,JACK IN: back into the run you left.
-JACK OUT,JACK OUT
 JACKED OUT,JACKED OUT
 JAM,JAM
 JAM flips the pick: route %s,JAM flips the pick: route %s
@@ -1886,13 +1886,11 @@ Music volume,Music volume
 NEED %d,NEED %d
 NEED %d · HAVE %d,NEED %d · HAVE %d
 NETRUN,NETRUN
-NETRUN // FLATLINED,NETRUN // FLATLINED
+NETRUN // DOWN,NETRUN // DOWN
 NETRUN // HOME FELL,NETRUN // HOME FELL
-NETRUN // JACK OUT,NETRUN // JACK OUT
 NETRUN // RAID,NETRUN // RAID
+NETRUN // TAKEN,NETRUN // TAKEN
 NETRUN ABORTED - the home server fell,NETRUN ABORTED - the home server fell
-NETRUN COMPLETE,NETRUN COMPLETE
-NETRUN FAILED - operative lost,NETRUN FAILED - operative lost
 NETRUNNER,NETRUNNER
 NETWORK AT CLOSURE,NETWORK AT CLOSURE
 NEVER SLEEP,NEVER SLEEP
@@ -3246,6 +3244,7 @@ TIER %d,TIER %d
 TIER DOWN,TIER DOWN
 TITLE,TITLE
 TLE OC-55 / DECAY,TLE OC-55 / DECAY
+TO THE CITY,TO THE CITY
 TO: ALL TIER LEADS    FROM: %s    REF: INTERNAL,TO: ALL TIER LEADS    FROM: %s    REF: INTERNAL
 TO: CELL OPERATIVE    FROM: DISPATCH    REF: VOICE LOG,TO: CELL OPERATIVE    FROM: DISPATCH    REF: VOICE LOG
 TODAY'S RUN,TODAY'S RUN
