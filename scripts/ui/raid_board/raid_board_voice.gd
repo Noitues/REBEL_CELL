@@ -299,7 +299,7 @@ func stands(units: Dictionary, _delta: float) -> void:
 			q["look"] = _ahead[id]
 		var heard := _t - float(_hears[id])
 		if _panics and heard < _n(&"PANIC_TAKES") and _ahead.has(id):  # the light first, the body after it
-			q["torch"] = (_ahead[id] as Vector2).rotated(swing(id, heard))
+			q["torch"] = (_ahead[id] as Vector2).rotated(swing(id, heard)) * lerpf(1.0, _n(&"PANIC_SHORT"), sin(PI * clampf(heard / _n(&"PANIC_TAKES"), 0.0, 1.0)))  # drawn in, so that not all of them cross on one spot
 			if q["unit"]["kind"] != TRUCK:
 				q["look"] = (_ahead[id] as Vector2).rotated(swing(id, heard - _n(&"PANIC_LATE")))
 				q["at"] += (q["look"] as Vector2) * _n(&"PANIC_STUMBLE") * maxf(0.0, sin(PI * heard / _n(&"PANIC_TAKES"))) if heard > 0.0 else Vector2.ZERO

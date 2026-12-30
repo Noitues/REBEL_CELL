@@ -281,6 +281,11 @@ func set_torches(torches: PackedVector4Array) -> void:
 	_all(&"torches", torches)
 
 
+## In a blackout `share` of the windows farther than `reach` metres from city point `at` stay lit, seen from the street; 0: none.
+func spare(at: Vector2, reach: float, share: float) -> void:
+	_all(&"spared", Vector4(at.x * look.metre, at.y * look.metre, reach * look.metre, share))
+
+
 ## The part of the screen no panel covers.
 func room() -> Rect2:
 	return _room(camera.viewport)

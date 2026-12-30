@@ -60,7 +60,10 @@ float facets(vec2 p, float seed) {
 	return rb_hash(c + step(f.x, f.y) * 0.37);
 }
 
+uniform vec4 spared; // x, z, how far from there windows stay lit in a blackout, how many of them
+
 void fragment() {
+	vec3 kept = vec3(0.0);
 	if ((sunk > 0.6 && UV2.y > 3.5) || (stuff < 0.1 && UV2.y > 3.5 && UV2.y < 8.5)) discard; // nothing stands on a foot
 	if (stuff > 0.5 && UV2.y > 8.5 && UV2.y < 9.5 && hush.w > 0.02 && distance(at.xz, hush.xy) < hush.z * 0.6) discard; // no billboard before what happens
 	float dark = rb_dark(at.xz), unlit = rb_out(at.xz, low);
@@ -185,6 +188,7 @@ void fragment() {
 		// a lit room: bright under its ceiling, somebody's things before the glass, a blind half down here and there
 		float blind = step(0.7, rb_hash(cell * 3.1 + UV2.x)) * step(0.52, f.y), things = step(f.y, 0.3 + 0.16 * rb_hash(vec2(floor(f.x * 6.0), h * 91.0)));
 		col += lamp * on * (1.0 - unlit) * mix(1.5, (f.y > 0.62 ? 1.12 : (f.y > 0.4 ? 0.8 : 0.52)) * (1.0 - 0.6 * blind) * (1.0 - 0.55 * things) * neon, stuff);
+		kept = lamp * pane * unlit * stuff * (1.0 - 0.6 * blind) * (1.0 - 0.55 * things) * step(rb_hash(cell * 2.3 + UV2.x), spared.w) * step(spared.z, distance(at.xz, spared.xy));
 		// shops: a lit front, a tube over it, and their light up the wall
 		vec3 trade = rb_neon(rb_hash(vec2(front, UV2.x + 3.0)));
 		float open = step(kind, 0.78) * (1.0 - unlit) * stuff * neon;
@@ -238,6 +242,7 @@ void fragment() {
 		col = mix(from_up, col, stuff);
 	}
 	col *= mix(1.0, mix(0.07, 0.16, stuff), dark) * rb_focus(at.xz) * rb_hush(at.xz);
+	col += kept;
 	// from close a fire lights the sides that look at it, and what is painted on them stays; on the map its glow lies over all
 	vec3 near_fire = (rb_fire_on(at, normalize(out_dir), rc_time(TIME)) * 2.4 + rb_fire(at.xz, rc_time(TIME)) * 0.25) * (min(col, vec3(0.12)) * 8.0 + 0.03);
 	if (UV2.y < 3.5 && sunk > 0.0) { // where a house was taken out of the way: paving as in any yard
