@@ -88,6 +88,7 @@ func start(p_view: StreetRouteView, p_room: String, p_id: String) -> void:
 	_total = Motion.seconds(StringName(_plan["motion"]))
 	_scale = _total / maxf(Motion.entry(StringName(_plan["motion"])).duration, 0.001)  # keyframes are at 1x speed
 	playing = true
+	WorldPanels.here(self, &"moving")  # it goes with this node
 	_apply()
 
 

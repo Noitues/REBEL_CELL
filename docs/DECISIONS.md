@@ -10604,6 +10604,9 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - A choice that waits is made in the city only; elsewhere the open slot is shown. One sign for it everywhere: two lime chevrons (`ChoiceMark`).
 - Over the raid board (`RaidPanels`, mounted beside it): an open panel holds the board (`RaidBoardView.hold`). HQ and CREW take traps left, posts, combos and upgrades from the shown
   frame, the rest from the campaign. Esc closes the page of combos first, then asks for PAUSE. The board of today's auto-battle raid gets no panels: it is retired.
+- **One mount for every place but the title** (designer: PAUSE, HQ and CREW are within reach everywhere): each place says one line,
+  `WorldPanels.here(self, mode)`; the last that said it counts. Also in the middle of a flight, which goes on from the same moment. The campaign's
+  end may open HQ, to look only. A landed page ends its own motions and no longer those of the game that stands under it.
 - HQ and CREW are spreads of the cell's composition notebook (board PN, plates `notebook_*.jpg`); PAUSE stays as it was. What is drawn is a stand-in until the art kit is pushed: every picture, colour, place and time
   of the book is in `NotebookLook` (`content/config/notebook_look.tres`), drawn by `NotebookKit`; a texture set there takes the place of the drawing.
 - The left page is what is looked at (the /root wheel, or the person with the talent wheel), the right page what belongs to it. A choice that waits takes the right page. Their boss stands on the corporation's own paper (`PanelMemo`), one line for each thing it can do; what it lost for good is barred over.
@@ -10775,6 +10778,14 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - What is there already is taken out in one change after the designer's branches are joined (`docs/CURRENT.md`, last list). The GDD's platform line is corrected with the rest of it then.
 
 
+## 2026-12-30 - Slow-burn raid: the HQ falls, late units, LOST on the order, the board is left (group "raidend")
+- `RaidEndLookData` has new times for these four (`hq_rings`, `hq_digit`, `late_*`, `fell_*`, `leave_*`); `hq_over` is 3.4 s. Checked in its `validate()`. No rule changed: who comes late, what fell and what is lost is the raid's own data.
+- `RaidOverRecord` (`scripts/ui/raid_board/raid_over_record.gd`) is all the city gets to know of a raid; `RaidBoardView.leave_board()` makes it and `left` hands it over.
+- The fallen HQ's walls stay, black: the campaign's end starts from that picture. After it nothing is pressed, the end goes on by itself.
+
+### Open questions for the designer
+- What does `burned` of a place in a raid's result mean when evidence was found there (`raid_found`: 53 % found, `burned` true)? Until that is said, cross or loop goes by whether anything was found.
+
 - The test that every tooltip is marked for translation is gone (`test_anim_r5_combat.gd`). The list of words is still exported until the one clean-up, because another test compares it.
 
 ## 2026-12-30 - Quitting from the title: the city's lights go out (group doors)
@@ -10792,3 +10803,5 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - **Mended:** the street's grade shader lost the view's tint, so a room's light never fell behind its page and an elite's dark was never dark.
 
 - The stickers of `ConfirmDialog` wear no lime outline any more; the corner peels (designer, 2026-12-11).
+
+- The test that every tooltip is marked for translation is gone (`test_anim_r5_combat.gd`). The list of words is still exported until the one clean-up, because another test compares it.

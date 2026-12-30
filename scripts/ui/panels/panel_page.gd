@@ -68,3 +68,10 @@ func _put(c: Control, share: float, look: PanelLook) -> void:
 	c.pivot_offset = size * 0.5
 	c.scale = Vector2.ONE * (1.0 + look.loom * (1.0 - share))
 	c.position.y = -look.drop * (1.0 - share) + look.over * sin(PI * share) * share
+
+
+## Everything that moves on this page is at its end. Only here: what stands still under the panel goes on when it closes.
+func be_still() -> void:
+	for h in MotionSkip.running(self):
+		if h == self or is_ancestor_of(h):
+			h.call(&"complete_motion")

@@ -33,6 +33,8 @@ const POSTS := &"posts"
 const AGAIN := &"again"
 ## When those who walk set off: nobody waits for anything else.
 const PACE := &"pace"
+## The yellow loop round a combo.
+const LOOP := &"loop"
 
 var view: RaidBoardView
 
@@ -67,6 +69,11 @@ func aftermath(_frame: Dictionary, _jump: bool) -> void:
 	pass
 
 
+## The board is being left (RaidBoardView.leave_board).
+func leaves_board() -> void:
+	pass
+
+
 ## The camera has come to rest where `phase` has it: at the event, at the door, over the map.
 func arrived(_phase: StringName) -> void:
 	pass
@@ -86,13 +93,19 @@ func finishes() -> void:
 	pass
 
 
+## Where the models of frame `now` have their place (unit id -> city metres), before anything moves: a part may give them another one.
+func places(_spots: Dictionary, _now: Dictionary) -> void:
+	pass
+
+
 ## Where the models stand just now (unit id -> {unit, at: city metres, look: the way it goes, ram}), as the marks have it: a part may change it.
+## Two that both have "packed" are not moved apart.
 func stands(_units: Dictionary, _delta: float) -> void:
 	pass
 
 
 ## How the map shows unit `u` just now, where that is not as the marks have it: {at: its place (city metres), by: so far off it (px), tick: the way its
-## white tick points, before: true while it still is as in the frame before}. Empty: as it is.
+## white tick points, before: true while it still is as in the frame before, waits: it is still red, its orders are on their way}. Empty: as it is.
 func symbol(_u: Dictionary) -> Dictionary:
 	return {}
 
@@ -117,6 +130,11 @@ func waits(_before: Dictionary, _now: Dictionary) -> Dictionary:
 ## Draws on layer `layer` of the map: &"under" over the works on the ground, &"pieces" where the roadblocks are, under sites and traps, &"over"
 ## over the traps, &"symbols" over the units.
 func draws(_layer: StringName, _on: Control) -> void:
+	pass
+
+
+## Lays marks of its own in yellow grease pencil, each time the marks lay theirs.
+func pencils(_call: PencilSet) -> void:
 	pass
 
 
