@@ -66,6 +66,16 @@ func _stills(dir: String) -> void:
 		for i in 3:
 			await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_jpg(dir.path_join(k + ".jpg"), 0.9)
+	# the Core alone: its powers go out from the top down, and one comes back
+	for c: CanvasItem in get_children():
+		c.visible = c == city
+	city.show_pose(framed(Vector3(-1150, 420, -650), CORE, Vector2(0.5, 0.52)))
+	var steps: Array[Array] = [[1.0, 1.0, 1.0, 1.0, 1.0], [1.0, 1.0, 1.0, 1.0, 0.0], [1.0, 0.0, 1.0, 0.5, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0]]
+	for i in steps.size():
+		city.helix.set_levels(Array(steps[i], TYPE_FLOAT, &"", null))
+		for k in 3:
+			await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_jpg(dir.path_join("powers_%d.jpg" % i), 0.9)
 	print("TAKES DONE")
 	get_tree().quit()
 

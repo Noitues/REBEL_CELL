@@ -4,7 +4,6 @@ extends CityViewGround
 ## camera that goes anywhere; near houses round our HQ, THE GENOME CORE where the city has the corp's site.
 
 const PATH := "res://tools/raid_board_lab/fixtures/city.json"
-const COMPOUND := "res://assets/city/hq_compounds/solace/solace_compound.glb"
 const M := 0.1
 ## How thick the air is from the eye to what it looks at, near the ground; from above there is none.
 const AIR := 0.45
@@ -13,7 +12,6 @@ const HOME := Vector2(373, -296)
 ## Where near houses stand: round the title's eye and our HQ.
 const NEAR_AT := Vector2(720, -200)
 const NEAR_REACH := 620.0
-const THEIRS := Vector2(-3141, -950)
 ## The night over the city: haze over the horizon with the city's light in it, two torn banks of cloud lit from below, dark above. At the horizon it
 ## is the air's own colour, so that sea and sky meet without a line.
 const SKY := """shader_type spatial;
@@ -39,9 +37,8 @@ void fragment() {
 const SEA := """shader_type spatial;
 render_mode unshaded, shadows_disabled;
 void fragment() { ALBEDO = vec3(0.004, 0.009, 0.019); }"""
-## The Core's light: on what stands round it, and straight up.
-const GLOW := "uniform vec3 core_at; // x, z (world), reach\nuniform vec3 core_light : source_color;\n"
-const GLOWS := "\tfloat cl = clamp(1.0 - distance(house.xy, core_at.xy) / core_at.z, 0.0, 1.0);\n\tALBEDO += core_light * floor(cl * cl * 5.0 + 0.5) / 5.0 * (roof ? 0.3 : 0.24);\n"
+const GLOW := "#include \"res://shaders/city_view/genome_core_glow.gdshaderinc\"\n"
+const GLOWS := "\tALBEDO += core_glow(house.xy, roof);\n"
 ## Close to the eye a road is wet asphalt with the tubes' light drawn long in it, not a band of colour.
 const WET := """
 	float wl = 1.0 - smoothstep(60.0, 190.0, length(VERTEX));
@@ -50,15 +47,6 @@ const WET := """
 	float ws = step(0.62, rb_noise(wq)) * 0.6 + step(0.74, rb_noise(wq * vec2(2.3, 1.7) + 9.0)) * 0.7;
 	ALBEDO = mix(ALBEDO, vec3(0.006, 0.007, 0.013) + ALBEDO * (0.07 + ws * 0.75), wl);
 """
-const BEAM := """shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, shadows_disabled, depth_draw_never, fog_disabled;
-uniform vec3 core_light : source_color;
-void fragment() {
-	float up = 1.0 - UV.y, wide = mix(0.16, 1.0, up), side = 1.0 - abs(UV.x * 2.0 - 1.0) / wide;
-	float ray = step(0.8, side) * 0.55 + step(0.45, side) * 0.22 + step(0.0, side) * 0.16;
-	ALBEDO = core_light * ray * pow(1.0 - up, 1.8) * 0.75;
-}"""
-const TEAL := Color("#35e6c0")
 const AIR_COLOR := Color(0.085, 0.115, 0.2)
 const INC := "#include \"res://tools/transition_lab/cityraid_hand.gdshaderinc\"\n"
 ## In the blocks that have near houses the masses are not drawn.
@@ -66,11 +54,10 @@ const GONE := "\tif (cr_quarter(CUSTOM1.xy) > 0.5) VERTEX = vec3(0.0);\n"
 
 var far: CityFar
 var near: CityNear
-var helix: Node3D
+var helix: GenomeCore
 var _houses: Array[ShaderMaterial] = []
 var _took := {}
 var _dome: MeshInstance3D
-var _beam: MeshInstance3D
 
 
 ## Borrows and builds the picture; prints how long each part took.
@@ -105,8 +92,6 @@ func _masses() -> void:
 	code = code.replace("void vertex() {\n", INC + GLOW + "void vertex() {\n" + GONE)
 	var end := code.rfind("}")
 	sh.code = code.substr(0, end) + GLOWS + code.substr(end)
-	m.set_shader_parameter(&"core_at", Vector3(THEIRS.x * M, THEIRS.y * M, 95.0))
-	m.set_shader_parameter(&"core_light", TEAL)
 	m.shader = sh
 	m.set_shader_parameter(&"block_map", far.blocks.texture())
 	m.set_shader_parameter(&"hand_map", Vector4(CityBlockMap.FROM * M, CityBlockMap.FROM * M, CityBlockMap.WIDE * M, 1.0 / M))
@@ -140,9 +125,8 @@ func _near_houses() -> void:
 
 
 func _core() -> void:
-	helix = (load(COMPOUND) as PackedScene).instantiate() as Node3D
-	HqSolaceMaterials.apply(helix, &"solace", HqCompoundStage.manifest(&"solace"))
-	helix.position = Vector3(THEIRS.x, 0, THEIRS.y) * M
+	helix = GenomeCore.new(M)
+	helix.light_up((_view.get_node("Mass") as MeshInstance3D).material_override as ShaderMaterial)
 	_view.add_child(helix)
 	var dome := MeshInstance3D.new()
 	var ball := SphereMesh.new()
@@ -167,18 +151,6 @@ func _core() -> void:
 	sea.material_override = wet
 	sea.position.y = -1.5
 	_view.add_child(sea)
-	_beam = MeshInstance3D.new()
-	var ray := QuadMesh.new()
-	ray.size = Vector2(46, 420)
-	ray.center_offset = Vector3(0, 210, 0)
-	var shine := ShaderMaterial.new()
-	shine.shader = Shader.new()
-	shine.shader.code = BEAM
-	shine.set_shader_parameter(&"core_light", TEAL)
-	_beam.mesh = ray
-	_beam.material_override = shine
-	_beam.position = helix.position + Vector3(0, 86, 0)
-	_view.add_child(_beam)
 	var key := DirectionalLight3D.new()
 	key.rotation_degrees = Vector3(-35, 60, 0)
 	key.light_color = Palette.TEXT_HI
@@ -207,7 +179,6 @@ func show_pose(pose: CityPose) -> void:
 	_dome.position = camera.eye()
 	_dome.scale = Vector3.ONE * (camera.eye_distance() + 9000.0)  # always behind the city, however far a narrow lens stands off
 	_dome.visible = pose.lens > 0.0
-	_beam.rotation.y = atan2(-camera.forward().x, -camera.forward().z)
 	_eye.near = 0.5
 	# low down the near houses show what they are built of; from above whose ground it is
 	for m in _houses:
