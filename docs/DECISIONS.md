@@ -10904,3 +10904,8 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 
 - `World.prepare_street` and `prepare_home` open `CityMeshes` again if someone closed it since; a street that waited for the closed meshes goes. Only tests close it.
 - `NetrunScene._resume_in_room`: a page that was asked for while the street was built stands; the fight is not built a second time.
+
+## 2026-12-30 - P2 out of a room or a fight (storyboard group "doors")
+- QUIT TO MAIN MENU in a room of the World's street leaves by the window, as the way out of a room does (`room_out`), then flies home. The page fades over its own room first; its screen stands still meanwhile, so nothing changes after the save. A press is for the whole way.
+- What the run's page hung in the street (hall, shutters, Bloom) stays until the camera is home: `WorldRouteRig.leave_standing`. Before, the shutters went when the scene changed, in sight.
+- `TitleCity.forced`: tests take the way home without a screen.

@@ -1138,9 +1138,13 @@ func _on_run_abandoned(events: Array[Dictionary]) -> void:
 	_show_current()
 
 
-## QUIT TO MAIN MENU: from the run's street in the World the camera flies home (`RunBridge`); from anywhere else the title comes as before.
+## QUIT TO MAIN MENU: from the run's street in the World, a room or a fight in it, the camera flies home (`RunBridge`); from anywhere else the title comes as before.
 func _to_title() -> void:
-	if RunManager.scene_change_pending() or passage == null and combat_scene == null and RunBridge.home(self, street_view):
+	if RunManager.scene_change_pending():
+		return
+	if RunBridge.home(self, street_alive()):
+		if passage != null:
+			passage.stop_here()
 		return
 	RunManager.go_to_title()
 

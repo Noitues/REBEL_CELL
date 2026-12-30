@@ -47,6 +47,12 @@ var _then := Callable()
 var _waited := 0.0
 var _seen := 0
 var _clear := -1.0  # seconds the picture has been going
+var _leaves: WorldRouteView  # the street whose room is being left
+var _take_down := Callable()  # what the page left standing in the street
+var _left_light := Palette.NO_TINT
+var _left_cut := 0.0
+var _left_at := 1.0
+var _pressed := false
 var _small: Tween  # what moves besides the camera: the photo, the cover, the word
 
 
@@ -96,19 +102,32 @@ static func down(screen: Control, city: TitleCity, from: Vector2) -> bool:
 	return true
 
 
-## From the street of `view` home to the title. False: the camera is in a room, or the street does not stand.
+## From the street of `view` home to the title; out of a room of it by the window first. `screen` stands still from now on: it is saved, and nothing
+## may change behind the picture. False: the street does not stand here.
 static func home(screen: Control, view: StreetRouteView) -> bool:
 	var there := view as WorldRouteView
-	if there == null or not there.visible or there.room_now() != null or not there.rig.is_prepared() or under_way() != null or not TitleCity.takes():
+	if there == null or not there.visible or not there.rig.is_prepared() or under_way() != null or not TitleCity.takes():
 		return false
 	var b := _begin(screen, TitleCity.new())
 	b._route = there.data as WorldRouteData
 	RunManager.warm(RunManager.TITLE_SCENE)
 	b._picture.visible = true
 	b._picture.modulate.a = 0.0
+	screen.process_mode = Node.PROCESS_MODE_DISABLED
+	var owner := screen.get_viewport().gui_get_focus_owner()
+	if owner != null:
+		owner.release_focus()
 	b._small = b.create_tween()
 	var t := b._small
 	t.tween_property(b._picture, ^"modulate:a", 1.0, COVER if Motion.animating() else 0.0)
+	if there.room_now() != null:
+		b._leaves = there
+		b._left_light = Color(there.modulate, 1.0)
+		b._left_cut = there.power_cut_now()
+		b._left_at = there.passage_at()
+		b._show_leaving(0.0)
+		t.tween_method(b._show_leaving, 0.0, 1.0, Motion.seconds(&"room_out") if Motion.animating() else 0.0)
+	t.tween_callback(b._in_street.bind(there))
 	t.tween_callback(b._change.bind(RunManager.TITLE_SCENE, b._fly_home))
 	return true
 
@@ -187,6 +206,13 @@ func give(city: TitleCity) -> void:
 
 func _exit_tree() -> void:
 	Fx.hold_saved(false)
+	_clear_street()
+
+
+func _clear_street() -> void:
+	if _take_down.is_valid():
+		_take_down.call()
+	_take_down = Callable()
 
 
 # --- Down ---------------------------------------------------------------------------------------
@@ -243,12 +269,48 @@ func _across() -> void:
 
 # --- Home ---------------------------------------------------------------------------------------
 
+## Out by the window, as the way out of a room goes (`RoomPassage`), without the street's page: `t` runs 0..1. It starts where the camera is, on a way
+## in or out too.
+func _show_leaving(t: float) -> void:
+	var cfg := StreetRouteConfigData.shipped().passages
+	var plan: Dictionary = cfg[RoomPassage.OUT]
+	var near := _left_at * RoomPath.go_out(_part(plan["camera"], t))
+	_leaves.passage_camera(near)
+	_leaves.passage_light(lerpf(1.0, float(cfg["common"]["arrive_energy"]), near))
+	var p := _part(plan["power"], t)
+	_leaves.passage_power(_left_cut * (1.0 if p <= 0.0 else (0.5 if p < 1.0 else 0.0)))
+	var light := _left_light.lerp(Palette.NO_TINT, _part(plan["pool"], t))
+	_picture.modulate = Color(light, _picture.modulate.a)
+
+
+## The camera is in the street. It stays as it is, the room lit in its window, until the camera is home.
+func _in_street(view: WorldRouteView) -> void:
+	_take_down = view.ground().leave_standing()
+
+
+static func _part(span: Array, t: float) -> float:
+	return clampf(inverse_lerp(float(span[0]), float(span[1]), t), 0.0, 1.0)
+
+
+## A press on the way out of a room is for the whole way: the screen that would hear it stands still.
+func _input(event: InputEvent) -> void:
+	if _leaves == null or not MotionSkip.is_press(event):
+		return
+	get_viewport().set_input_as_handled()
+	_pressed = true
+	if _to == "":
+		complete_motion()
+
+
 func _fly_home() -> void:
 	_picture.visible = false  # the World itself is under the title
 	if not Fx.saved_failed and Motion.animating():
 		_word = _saved()
 	_run = CameraRun.start(self, _city.from_run(_route.site) if _route != null else _city.to_title(), _show_home)
 	_run.ended.connect(_home, CONNECT_ONE_SHOT)
+	_leaves = null
+	if _pressed and _run.running():
+		_run.end()
 
 
 func _show_home(p: WorldPose) -> void:
@@ -267,6 +329,7 @@ func _show_home(p: WorldPose) -> void:
 
 
 func _home(_skipped: bool) -> void:
+	_clear_street()
 	if _word != null:
 		Fx.saved_queued = false  # it has been said, at our house
 	_now = null  # BREACH may be pressed again
@@ -299,7 +362,7 @@ func _saved() -> Label:
 
 func _change(scene: String, then: Callable) -> void:
 	_picture.visible = true
-	_picture.modulate.a = 1.0
+	_picture.modulate = Palette.NO_TINT
 	_to = scene
 	_then = then
 	RunManager.change_scene(scene)

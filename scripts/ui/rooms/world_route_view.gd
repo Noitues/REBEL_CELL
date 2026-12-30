@@ -6,6 +6,7 @@ extends StreetRouteView
 var _street_stand: WorldPose = null
 var _room_stand: WorldPose = null
 var _window_stand: WorldPose = null
+var _at := 1.0
 
 
 func _make_rig() -> RouteRig:
@@ -73,6 +74,7 @@ func _find_inside(stand: Dictionary) -> void:
 
 
 func _stand_inside() -> void:
+	_at = 1.0
 	ground().stand_at(_room_stand)
 
 
@@ -84,7 +86,13 @@ func _find_hidden() -> void:
 func passage_camera(u: float) -> void:
 	if _street_stand == null or _room_stand == null:
 		return
+	_at = u
 	ground().stand_at(RoomPath.through(_street_stand, _window_stand, _room_stand, u, float(_cfg().world["window_at"])))
+
+
+## Where the camera is on that way now: 1 in the room, 0 in the street.
+func passage_at() -> float:
+	return _at
 
 
 func passage_wall() -> Rect2:

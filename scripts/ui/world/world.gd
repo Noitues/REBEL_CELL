@@ -495,5 +495,9 @@ static func falls(wide: float, pair: Vector2) -> float:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE and _session == self:
+	if what != NOTIFICATION_PREDELETE:
+		return
+	if _ink.get_parent() == null:  # it was never opened
+		_ink.free()
+	if _session == self:
 		_session = null
