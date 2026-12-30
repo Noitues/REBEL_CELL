@@ -291,6 +291,7 @@ func _run(seconds: float, step: Callable) -> void:
 	while _t - t0 < seconds:
 		step.call(_t - t0)
 		await get_tree().process_frame
+	step.call(seconds)
 
 
 func _still(as_name: String) -> void:
