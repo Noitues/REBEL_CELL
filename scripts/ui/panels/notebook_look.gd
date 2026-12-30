@@ -31,14 +31,14 @@ extends Resource
 
 @export_group("Colours")
 @export var paper := Palette.PAPER
-@export var line := Palette.NET_CYAN
+@export var line := Palette.PAPER_INK_SOFT
 @export var margin := Palette.HARM
 @export var pen := Palette.END_BALLPOINT
 ## Words to read, in type.
 @export var ink := Palette.INK
 @export var pen_red := Palette.HARM_INK
 @export var highlighter := Palette.CELL_ACID
-@export var post_its: Array[Color] = [Palette.NOTE_YELLOW, Palette.STICKER_PINK, Palette.CELL_ACID, Palette.NET_CYAN]
+@export var post_its: Array[Color] = [Palette.NOTE_YELLOW, Palette.STICKER_PINK, Palette.CELL_ACID, Palette.NOTE_PAPER]
 ## A card without its picture yet: the space for it stands in one of these.
 @export var card_tones: Array[Color] = [Palette.STICKER_PINK]
 @export var tape := Palette.NOTE_TAPE
