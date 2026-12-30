@@ -131,3 +131,18 @@ func test_a_won_run_ends_in_its_last_room() -> void:
 	assert_eq(place.row(), &"taken_room")
 	assert_eq(place.room_id, String(_scene.street_view.data.rooms()[id]["bay"]))
 	assert_true(place.home_box().has_area(), "the house is on the screen")
+
+
+func test_a_run_the_street_cannot_hold_keeps_the_old_street() -> void:
+	assert_true(bool(StreetRouteConfigData.shipped().world["on"]), "runs are played in the World")
+	var s := RunManager.netrun
+	assert_true(_scene._route_of(s) is WorldRouteData)
+	# More rooms in one step than a front has lanes.
+	var layer := s.run.map.nodes_in_layer(2)
+	for i in 6:
+		var n: Dictionary = (layer[0] as Dictionary).duplicate(true)
+		n["index"] = layer.size()
+		n["id"] = MapGraph.make_id(2, layer.size())
+		layer.append(n)
+	assert_ne(RunWorld.route(s, RunManager.corporation, Vector2(1280, 720)).error, "", "it says that it does not fit")
+	assert_false(_scene._route_of(s) is WorldRouteData, "the run is played on the old street")
