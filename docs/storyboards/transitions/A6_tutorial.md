@@ -34,7 +34,7 @@ From the rules of the four-wedge fight; one fact a time, at the thing itself, ei
 | Turn | Fact | Words |
 |---|---|---|
 | 1 | the ring is the fight: all 12 ours = won | TAKE ALL TWELVE |
-| 1 | ATTACK reaches the next enemy on both sides | HITS BOTH NEIGHBOURS |
+| 1 | ATTACK reaches the next enemy on both sides | HITS BOTH NEIGHBORS |
 | 1 | a card is laid on a wedge; the result is shown before | PUT IT ON ONE OF OURS |
 | 1 | SEND IT: all wedges act, then the ring turns | SEND IT |
 | 2 | a wedge at 0 changes sides | NOW IT IS OURS |

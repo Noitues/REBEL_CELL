@@ -56,6 +56,8 @@ func begin(view: CityView, from: WorldPose, first: bool) -> void:
 	_house = _stage.build_house()
 	_model = view.model
 	_first = first
+	if not first:  # it climbs away at once: the air stays as it was before their HQ and does not close in
+		_stage.air_from = from.wide * 0.5 / tan(deg_to_rad(from.lens) * 0.5) if from.lens > 0.0 else 0.0
 	_pencil = PencilSet.under(self)
 	_home = _stage.at(CityViewModel.HOME)
 	_tower = _stage.at(CityViewModel.THEIRS)
@@ -160,6 +162,7 @@ func _finish(skipped: bool) -> void:
 	_view.mouse_filter = Control.MOUSE_FILTER_STOP
 	_view.process_mode = Node.PROCESS_MODE_INHERIT
 	_view.end_motion()
+	_stage.air_from = 0.0
 	ended.emit(_skipped)
 
 

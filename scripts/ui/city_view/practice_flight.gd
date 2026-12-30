@@ -16,7 +16,7 @@ enum Part { NONE, IN, INSIDE, HOME }
 ## What a first fight says, one fact at a time at the thing itself (`lesson`), in the order the board has them.
 const LESSONS := {
 	&"goal": "TAKE ALL TWELVE",
-	&"attack": "HITS BOTH NEIGHBOURS",
+	&"attack": "HITS BOTH NEIGHBORS",
 	&"card": "PUT IT ON ONE OF OURS",
 	&"send": "SEND IT",
 	&"turned": "NOW IT IS OURS",
@@ -33,6 +33,7 @@ var _world: World
 var _house: OurHouse
 var _from: WorldPose
 var _t := 0.0
+var _said := &""
 var _tag: Control
 var _tag_from := Vector2.ZERO
 var _pencil: PencilSet
@@ -62,6 +63,7 @@ func go_in(world: World, from: WorldPose, tag: Control = null) -> void:
 func go_home() -> void:
 	if part != Part.INSIDE:
 		return
+	_said = &""
 	_pencil.wipe_all()
 	_go(Part.HOME)
 
@@ -70,6 +72,12 @@ func go_home() -> void:
 func lesson(key: StringName, at: Vector2 = Vector2.ZERO) -> void:
 	if _pencil == null or part != Part.INSIDE:
 		return
+	if key == _said:
+		return
+	_said = key
+	if key != &"":
+		for old in _pencil.shown():  # the next one is written in the same place: the one before is gone at once
+			old.visible = false
 	_pencil.begin()
 	if key != &"":
 		_pencil.word(String(key), LESSONS[key], at, UiTheme.DISPLAY, GreasePencilMark.Ink.PLAN)
