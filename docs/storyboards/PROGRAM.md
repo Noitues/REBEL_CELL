@@ -19,6 +19,9 @@ The orchestrator reviews and approves; nothing is built from an unapproved board
 | Sequence | Stage | Notes |
 |---|---|---|
 | raid: FLASHOVER | approved, being built | the pilot |
+| raid package 0 (split, shared pieces) | joined 2026-12-30 | `raid/BUILD_PLAN.md` |
+| raid packages 1 clock, 3 walls, 4 hold | building | helper sessions `claude/helper-raid-clock`, `-walls`, `-hold`; brief `briefs/raidpack.md` |
+| raid group 4, endings | building | helper raidend |
 
 ## Rulings of the orchestrator on the flow map (2026-12-30; the designer can overrule any of them)
 1. The spine is option 1 of `FLOW.md`: ONE CITY, DOWN IS IN. No cuts between modes. Place crosses city edges, person crosses netrun edges.

@@ -45,7 +45,7 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | Raid: the city's drawing | Real night city with lit windows and neon, gritty; streets in play as cyan blueprint | 30 Dec | `storyboards/LOOK_SHEET.md` | **open 1** |
 | Raid: enemy symbols | Red, lit, part of the 3D model: TROOPER inverted trapezoid, SCOUT triangle, BIKE sideways 8, TRUCK square, COMMANDER star | 29 Dec | `storyboards/LOOK_SHEET.md` | confirmed |
 | Raid: trap hits | No sound | 29 Dec | | confirmed |
-| Words | A won site is **TAKEN**, a lost runner is **DOWN** | 30 Dec | | confirmed |
+| Words | A site we won is **TAKEN**, a runner lost in a netrun is **DOWN** (designer). A person caught in a raid is CAUGHT, a place we lose is LOST (orchestrator, so that TAKEN is only ever ours) | 30 Dec | | confirmed |
 | Pause, HQ, crew | Always within reach, except on the title | 30 Dec | `storyboards/PROGRAM.md` | confirmed |
 | Pause menu's look | Today's stickers on a terminal panel | Oct | in the game | **open 2** |
 
