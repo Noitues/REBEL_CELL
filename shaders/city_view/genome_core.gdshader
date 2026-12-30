@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
 // THE GENOME CORE in the city's own light: porcelain in hard tones, its tubes green, a fifth of its height for each power of their boss: a dead fifth has no
-// light. `kind`: 0 stone, 1 tube, 2 window, 3 dark metal. COLOR = what its maker gave the piece.
+// light. `kind`: 0 stone, 1 tube, 2 window, 3 dark metal (the plinth), 4 what stands on the plinth (COLOR: its own, alpha 0: it burns).
 #include "res://shaders/world/world_street.gdshaderinc"
 #include "res://shaders/lib/rc_common.gdshaderinc"
 uniform float levels[5]; // each power, from the foot up: 0 out, 1 as ever, between: it has run that far up its fifth; more: it flares
@@ -20,8 +20,46 @@ uniform float inner = 6.0; // nearer to the middle: a bridge
 uniform float foot = 0.2; // world units
 uniform float high = 70.0;
 uniform int kind = 0;
+uniform float metre = 0.1; // for the plinth's ground: world units
+uniform vec2 lamps[8]; // metres from the middle
+uniform vec4 deck_look = vec4(24.0, 0.55, 0.9, 42.0); // how wide a lamp's light is, how strong; how bright its lines burn; half the stepped middle
+uniform vec2 bay = vec2(6.4, 74.0);
 varying vec3 at;
 varying vec3 way;
+
+float line_at(float d, float w) { // a line `w` metres wide, thinner than a px it fades
+	float px = max(fwidth(d), 0.001);
+	return (1.0 - smoothstep(w * 0.5, w * 0.5 + px, abs(d))) * min(1.0, w / px);
+}
+
+// The plinth's ground and what stands on it: `p` metres from the middle, `own` the piece's colour, `hot` it burns, `lit` how much of the power is there.
+vec3 deck(vec2 p, vec3 own, float hot, float tone, bool ground, float lit, vec3 glow) {
+	vec2 a = abs(p);
+	float far = max(a.x, a.y);
+	vec3 c = own * tone * mix(0.25, 0.6, lit);
+	if (ground) {
+		vec2 g = p / 14.0;
+		vec2 seam = (fract(g) - 0.5) * 14.0;
+		c *= 0.7 + 0.5 * ws_hash(floor(g) + 7.0);
+		c *= 1.0 - 0.7 * max(line_at(7.0 - abs(seam.x), 0.5), line_at(7.0 - abs(seam.y), 0.5));
+		float row = step(abs(a.y - bay.y), 4.2) * step(a.x, bay.x * 6.1); // the parking places
+		c = mix(c, vec3(0.42, 0.44, 0.44) * mix(0.3, 0.8, lit), row * line_at((fract(p.x / bay.x + 0.5) - 0.5) * bay.x, 0.3));
+	}
+	float pool = 0.0;
+	for (int i = 0; i < 8; i++) {
+		float d = distance(p, lamps[i]) / deck_look.x;
+		pool += d < 0.3 ? 1.0 : (d < 0.62 ? 0.5 : (d < 1.0 ? 0.18 : 0.0)); // hard steps, as everywhere
+	}
+	c += (own * 1.4 + 0.03) * mix(vec3(1.0, 0.9, 0.72), glow, 0.25) * pool * deck_look.y * lit;
+	if (ground) {
+		float half_w = deck_look.w, rim = line_at(far - half_w - 5.0, 0.8); // round the middle, and to it from each gate
+		float ways = line_at(min(a.x, a.y) - 5.0, 0.8) * step(half_w + 5.0, far);
+		c += glow * max(rim, ways) * deck_look.z * lit;
+		float cross_on = step(far, half_w * 0.44) * step(min(a.x, a.y), half_w * 0.14); // Solace's sign on the stepped middle
+		c = mix(c, vec3(0.7, 0.8, 0.78) * mix(0.18, 0.75, lit), cross_on);
+	}
+	return mix(c, own * mix(vec3(1.0), glow, 0.35) * (0.08 + 1.6 * deck_look.z * lit), hot);
+}
 
 void vertex() {
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -71,11 +109,19 @@ void fragment() {
 			col = mix(col, mix(vec3(1.0, 0.93, 0.8), vec3(1.0, 0.62, 0.22), climbs > 0.0 ? 1.0 : 0.0) * (0.75 + 0.5 * bar) * 1.2, way_in);
 			col += vec3(0.75, 0.68, 0.55) * gate * (1.0 - smoothstep(2.4, 7.0, side)) * step(2.4, side) * 0.25;
 		}
-		if (at.y > foot + 0.02) col += vec3(1.0, 0.55, 0.2) * gate * (1.0 - smoothstep(0.0, 6.0, at.y - foot)) * 0.8;
+		if (at.y > foot + 0.02 && kind != 4) col += vec3(1.0, 0.55, 0.2) * gate * (1.0 - smoothstep(0.0, 6.0, at.y - foot)) * 0.8;
 	}
 	vec3 cold = vec3(0.17, 0.19, 0.23) * (way.x < -0.35 ? 1.0 : 0.6);
 	vec3 seen = mix(cold, max(col, tube * more * far_fill), on) * (1.0 - between);
-	col = mix(col, seen, far * step(foot + 0.02, at.y));
+	if (kind != 4) col = mix(col, seen, far * step(foot + 0.02, at.y));
 	if (climbs > 0.0) col *= 1.5;
+	bool ground = way.y > 0.6;
+	if (kind == 4 || kind == 3 && at.y < foot + 0.02 && ground) {
+		float taken = step(0.001, ours.x), tone = ground ? 1.0 : (way.x < -0.35 ? 0.9 : (way.z > 0.3 ? 0.5 : 0.28));
+		vec3 glow = mix(mix(vec3(0.16, 1.0, 0.62), vec3(1.0, 0.07, 0.05), alarm[0]), vec3(1.0, 0.62, 0.16), taken);
+		vec2 p = (at.xz - middle) / metre;
+		vec4 own = kind == 4 ? COLOR : vec4(0.13, 0.15, 0.165, 1.0);
+		col = deck(p, own.rgb, 1.0 - own.a, tone, ground && own.g > 0.12 && own.g < 0.24, max(taken, min(levels[0], 1.0)), glow);
+	}
 	ALBEDO = mix(col, ws_haze(col, VERTEX.z, at.y * 10.0), climbs > 0.0 ? 0.15 : 0.5); // it shines through the haze of the street
 }
