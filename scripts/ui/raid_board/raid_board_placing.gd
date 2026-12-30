@@ -83,6 +83,8 @@ func shown(before: Dictionary, frame: Dictionary, jump: bool) -> void:
 	for key: String in placed(frame):
 		if not placed(before).has(key):
 			_fresh[key] = true
+	if frame["did"] == "rerouted":  # it was carried there, not thrown away
+		view.marks._peels.clear()
 	if frame["did"] == "taken_back":
 		_take_back(before, frame)
 	_top.queue_redraw()
@@ -100,6 +102,11 @@ func waits(before: Dictionary, frame: Dictionary) -> Dictionary:
 			return {"line": _n(&"WALL_DRIVE") + _n(&"LINE_AFTER")}
 		"taken_back":
 			return {"line": _n(&"LINE_BACK")}
+		"gate":
+			return {"line": _n(&"GATE_LINE")}
+		"feature":  # a bridge that went up
+			if (frame["closed_streets"] as Array).size() > (before["closed_streets"] as Array).size():
+				return {"line": _n(&"BRIDGE_LINE")}
 	return {}
 
 
@@ -202,7 +209,8 @@ func _follow(delta: float) -> void:
 	_pull = float(near) if Settings.reduce_motion else move_toward(_pull, float(near), delta / _n(&"MAGNET_SECONDS"))
 	if _held == RaidBoardHands.YARD and _from >= 0:  # it hangs over its street; the pointer chooses the roadblock that goes
 		_at = _home(_held, _from)
-	elif marks.carried == Vector2.INF:
+	elif marks.carried == Vector2.INF:  # it lies on its card, which may only just have come
+		_picked_at = _home(_held, _from)
 		_at = _picked_at
 	else:
 		var to := marks.carried

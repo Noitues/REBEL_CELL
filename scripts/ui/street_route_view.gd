@@ -547,6 +547,11 @@ func passage_power(k: float) -> void:
 	_push_grade()
 
 
+## How much of the street's power is gone now, whoever took it (a room under the pointer too).
+func power_cut_now() -> float:
+	return _hover_k
+
+
 ## How far the street round the passage's room is without power now.
 func passage_power_now() -> float:
 	return _hover_k if _pass_room != "" else 0.0

@@ -182,8 +182,8 @@ func _ready() -> void:
 	_build_ui()
 	var here := WorldPanels.here(self, &"run")
 	here.own_esc = true
-	hud.make_way(PanelLayer.LOOK.tabs_at, panels.tabs)
 	here.leave = _to_title
+	hud.make_way(PanelLayer.LOOK.tabs_at, panels.tabs)
 	here.pause_at = func() -> Vector2:
 		return Vector2((size.x - PauseMenu.MENU_SIZE.x) / 2.0, SubtitleStrip.top_below(PAUSE_TOP))  # under the subtitle band (H22: the top bar grows with its words)
 	var args := OS.get_cmdline_user_args()
@@ -1323,6 +1323,8 @@ func _resume_in_room() -> bool:
 	var way := RoomPassage.way_in_of(String((_street_data.rooms()[id] as Dictionary)["kind"]), false)  # an elite has made its entrance
 	_build_end_street()
 	await _wait_street_ready()
+	if _panel != null:  # a page was asked for while the street was built: it stands
+		return true
 	if way == "" or not is_inside_tree() or street_view == null or not street_view.rig.is_prepared():
 		return false
 	if s.run.phase == RunState.Phase.REWARD:  # it was won: the room is ours and its lock is open
@@ -5008,10 +5010,12 @@ func _show_shop() -> void:
 ## The Mainframe's facade behind the page and its sign's light on the wheel; null when the shop's own room stands there (no second
 ## picture of a street).
 func _shop_sign_light(s: NetrunSession, root: Control, spill: Variant) -> MainframeFacade:
-	if room_behind():
+	var facade := _shop_alley()
+	if facade == null and room_behind():
 		_drop_shop_backdrop()
 		return null
-	var facade := _shop_backdrop(s)
+	if facade == null:
+		facade = _shop_backdrop(s)
 	var follow := func() -> void:
 		if is_instance_valid(spill) and is_instance_valid(facade):
 			var lv := facade.sign.spill()
@@ -5124,9 +5128,21 @@ func _shop_backdrop(s: NetrunSession) -> MainframeFacade:
 	return _shop_facade
 
 
-## Takes the facade away (another screen shows; the city comes back).
+## The alley behind the opening in the shop's own hall (it stands in the World, the page only knows where its sign is); null without one.
+func _shop_alley() -> MainframeFacade:
+	var view := _street_kept as WorldRouteView if room_behind() else null
+	var hall := view.room_now() if view != null else null
+	if hall == null or hall.alley == null:
+		return null
+	if _shop_facade != hall.alley.alley:
+		_drop_shop_backdrop()
+	_shop_facade = hall.alley.alley
+	return _shop_facade
+
+
+## Takes the facade away (another screen shows; the city comes back). The one in a hall goes with its hall.
 func _drop_shop_backdrop() -> void:
-	if _shop_facade != null and is_instance_valid(_shop_facade):
+	if _shop_facade != null and is_instance_valid(_shop_facade) and _shop_facade.get_parent() == self:
 		_shop_facade.queue_free()
 	_shop_facade = null
 	_shop_facade_key = ""
@@ -5997,6 +6013,8 @@ func _end_place(edge: StringName) -> EndPlace:
 	if not street_view is WorldRouteView:
 		return EndStreet.new(street_view, node)
 	var view := street_view as WorldRouteView
+	if not view.data.rooms().has(node):
+		return null  # it ends before its first room
 	var lift := EndWorld.fight_lifts(view)
 	view.stand_behind(view.modulate.r)
 	if edge != RunEndStage.TAKEN:  # the route calls every room we went into walked: this one is not ours, and its door is shut

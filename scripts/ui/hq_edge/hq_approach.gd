@@ -17,12 +17,16 @@ var _photos: Array[CrewPrint] = []  # per power
 var _frames: Array[CrewPrint] = []
 var _slap_at := 0.0
 var _end := 0.0
+var _going := false
+var _on: CameraPath  # from the gate to the first rooms
+var _gate_px := 1.0
 
 
 ## Where the city view's camera stands is where it starts.
 func _build() -> void:
 	again = not facts.fallen.is_empty()
 	world.core.set_ours(0.0)
+	world.drop_fronts(HqFacts.everywhere())
 	world.core.set_gate(1.0)
 	world.set_street_power(World.POWER_ALL)
 	_plan()
@@ -49,8 +53,20 @@ func _build() -> void:
 	add_child(_rider)
 
 
+## On from the gate, once it has `rested` there: back along the street, past every room between us and them, to the first ones, where a run begins
+## (`World.first_pose`). It rests a second time when it is there.
+func go_in() -> void:
+	if not world.has_street(CityViewModel.THEIRS):
+		world.finish_street()
+	var first := HqPose.of(world.first_pose(), world.look.metre)
+	_on = CameraPath.new(HqPose.gate()).to(HqPose.back(first, LOOK.in_high), LOOK.in_seconds * LOOK.in_over, &"fall").to(first, LOOK.in_seconds * (1.0 - LOOK.in_over), &"land")
+	_gate_px = _gate_wide()
+	_going = true
+	play()
+
+
 func length() -> float:
-	return _end
+	return _end + (LOOK.in_seconds if _going else 0.0)
 
 
 func _plan() -> void:
@@ -82,7 +98,15 @@ func waits_at() -> float:
 
 
 func _show(t: float) -> void:
-	if t < _in.seconds():
+	var on := maxf(0.0, t - _end) if _going else 0.0
+	var share := 1.0
+	var crosses := true
+	if on > 0.0:
+		var now := _on.at(on) as HqPose
+		world.show_from(now.world_pose(world.look.metre))
+		crosses = now.at_core() > LOOK.in_least
+		share = _gate_wide() / _gate_px if crosses else 0.0
+	elif t < _in.seconds():
 		world.show_from(_in.at(t))
 	else:
 		world.show_from((_path.at(t - _in.seconds()) as HqPose).world_pose(world.look.metre))
@@ -93,6 +117,10 @@ func _show(t: float) -> void:
 	var alarm: Array[float] = []
 	pencil.begin()
 	for i in facts.powers.size():
+		if not crosses:
+			alarm.append(0.0 if again or facts.powers[i].get("out", false) else 1.0)
+			levels.append(0.0 if facts.powers[i].get("out", false) else 1.0)
+			continue
 		var out: bool = facts.powers[i].get("out", false)
 		levels.append(0.0 if out else 1.0)
 		alarm.append(0.0)
@@ -114,9 +142,11 @@ func _show(t: float) -> void:
 	world.core.set_alarm(alarm)
 	for i in _frames.size():
 		var k := part(t, Vector2(LOOK.fallen_at + LOOK.fallen_step * i, LOOK.fallen_at + LOOK.fallen_step * i + LOOK.slap_seconds))
-		_frames[i].slap(_wall(i), k, LOOK.drop_from)
+		_frames[i].slap(_wall(i, share), k if share > LOOK.in_least else 0.0, LOOK.drop_from, share)
 	var s := part(t, Vector2(_slap_at, _slap_at + LOOK.slap_seconds))
-	if s <= 0.0:
+	if on > 0.0:
+		_rider.slap(_wall(-1).lerp(LOOK.rider_at, smoothstep(0.0, 1.0, on / LOOK.in_seconds)) if crosses else LOOK.rider_at, 1.0, 1.0)
+	elif s <= 0.0:
 		_rider.slap(LOOK.rider_at, 1.0, 1.0)
 	else:
 		_rider.slap(LOOK.rider_at.lerp(_wall(-1), minf(s * 1.6, 1.0)), s, LOOK.drop_from)
@@ -155,9 +185,14 @@ func _beside(i: int, t: float, at: Vector2) -> void:
 
 
 ## Where photo `i` hangs beside the gate: the fallen to its left in a row, the one who goes in now (-1) to its right.
-func _wall(i: int) -> Vector2:
+func _wall(i: int, share := 1.0) -> Vector2:
 	var gate := _px(world.core.look.plinth.y * 0.6)
-	var wide := LOOK.photo.x + FALLEN_GAP
+	var wide := (LOOK.photo.x + FALLEN_GAP) * share
 	if i < 0:
 		return gate + Vector2(wide * 1.15, 30)
-	return gate + Vector2(-wide * (1.15 + i % 4), 30 - (LOOK.photo.y + 8.0) * floorf(i / 4.0) + (6.0 if i % 2 else 0.0))
+	return gate + Vector2(-wide * (1.15 + i % 4), (30 - (LOOK.photo.y + 8.0) * floorf(i / 4.0) + (6.0 if i % 2 else 0.0)) * share)
+
+
+## How wide the gate is on the screen (px).
+func _gate_wide() -> float:
+	return maxf(1.0, _px(0.0, 20.0).distance_to(_px(0.0, -20.0)))

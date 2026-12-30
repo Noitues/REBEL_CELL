@@ -1,6 +1,6 @@
 // Plays raids of the browser build with its own rules and writes what a raid board has to draw, frame by frame.
 //   node tools/raid_board_lab/export_fixtures.js <folder with the browser build's .js files> <output folder> [raids | turn | dark | orders | wall | cut | drop | found | burned | spoils | stay | hand | extras | works | book
-//   | fell | held | hq0 | hqfalls | moved | two | jamheld | gatecrowd | gatebreak | grid | world | backfire | boomerang | busy | crush | good | marketday | mutiny | panic | spill
+//   | fell | held | hq0 | hqfalls | moved | two | jamheld | gatecrowd | gateplan | gatebreak | grid | world | backfire | boomerang | busy | crush | good | marketday | mutiny | panic | spill
 //   | stampede | wipeout | site_freight | site_harbor | site_market
 //   | card_spike | card_ghost | card_overclock | card_rewire | card_kill]
 //   world: world_1.json, the districts of one campaign. id = the rules' number, blocks = indices into city.json's blocks, takes = what of the boss a won tier 3 site switches off, tier 0 = no netrun there.
@@ -424,6 +424,11 @@ const RAIDS_WITH_WORKS = [['raid2', 1], ['raid2', 2]];
 const openAll = (s, shot) => s.gates.slice().forEach(g => { if (!g.open && !S.gate(s, g.es[0])) shot(null, 'gate'); });
 const shutOnCrowd = (s, shot) => { for (const g of s.gates.slice()) { if (!g.open) continue; const c = S.copy(s), n = (s.combo || []).length; c.ghost = true; c.combo = []; if (S.gate(c, g.es[0]) || !c.combo.some(q => q.kind === 'GATEJAM')) continue; S.gate(s, g.es[0]); shot((s.combo || []).slice(n).map(q => ({ type: 'combo', combo: q })), 'gate'); return; } };
 pick('gatecrowd', { seeds: 12, ways: ONCE, raids: RAIDS_WITH_WORKS, built: build, go: s => around(walk(s, openAll, shutOnCrowd), q => q.did === 'gate' && q.combos.some(c => c.kind === 'GATEJAM')) });
+/** Gates worked in the planning, twice at most, and only where the line of a group then runs another way. */
+const roads = s => JSON.stringify(frame(S.copy(s), null, '').routes);
+const gatesPlanned = (s, shot) => { let n = 0; for (const g of s.gates.slice()) { if (n >= 2) return; const c = S.copy(s); if (S.gate(c, g.es[0]) || roads(c) === roads(s) || S.gate(s, g.es[0])) continue; n++; shot(null, 'gate'); } };
+const gatedPlan = f => { const i = f ? f.findIndex((q, k) => k && q.phase === 'plan' && q.did === 'gate' && JSON.stringify(q.routes) !== JSON.stringify(f[k - 1].routes)) : -1; return i < 1 ? null : f.slice(i - 1, i + 6); };
+pick('gateplan', { seeds: 12, ways: ONCE, raids: RAIDS_WITH_WORKS, built: build, go: s => gatedPlan(walk(s, gatesPlanned)), worth: f => f.filter(q => q.did === 'gate').length * 100 });
 /** A truck breaks a shut gate open. */
 const leaves = s => [].concat(...S.mapOf(s).leaves);
 pick('gatebreak', { seeds: 12, ways: ONCE, raids: RAIDS_WITH_WORKS, built: build, go: s => { const es = leaves(s); return around(play(s), (q, p) => es.some(e => p.roadblocks.includes(e) && !q.roadblocks.includes(e) && p.units.some(u => u.kind === 'TRUCK' && u.smash === e))); } });

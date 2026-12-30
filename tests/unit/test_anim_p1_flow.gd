@@ -108,7 +108,7 @@ func test_a_fight_dissolves_in_over_the_route_and_the_city_goes_when_it_is_whole
 	assert_true(whole, "the dissolve ends")
 	await BoundedWait.frozen_frames(get_tree(), 1)
 	assert_eq(scene.combat_scene.modulate.a, 1.0, "whole")
-	assert_false(scene.background.visible, "the arena draws its own world once it is whole")
+	assert_eq(scene.background.visible, scene.room_behind(), "without its room the arena draws its own world once it is whole")
 
 
 func test_a_fight_is_whole_at_once_without_motion() -> void:
@@ -118,7 +118,7 @@ func test_a_fight_is_whole_at_once_without_motion() -> void:
 	assert_not_null(scene.combat_scene)
 	assert_false(scene.combat_entering(), "headless never waits")
 	assert_eq(scene.combat_scene.modulate.a, 1.0)
-	assert_false(scene.background.visible, "the end state in 0 frames")
+	assert_eq(scene.background.visible, scene.room_behind(), "the end state in 0 frames: the city only where the fight stands in its room")
 	Settings.set_reduce_effects(true)
 	Fx.apply_settings()
 	Motion.force_live = true  # a real display with reduce effects on

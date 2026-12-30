@@ -9,10 +9,11 @@
 
 ## 0. Where it stands (night of 2026-12-30)
 All three are built and filmed in the one `World` (`scripts/ui/world/`) with the one `GenomeCore`. The tower, the avenue and the city of my own are gone.
-- `HqEdge` (`HqApproach`, `HqWon`, `HqCaseFile`) takes the World and `HqFacts`. Name and powers come from `HqFacts`; the lab reads `world_1.json` (THE BLOOM: SHORT, FEED, MORE, SHIELD, DEEP; the browser's short keys, see 4.8).
-- What I added to shared things: `GenomeCore.set_ours`, `set_alarm`, the gate in the plinth; `World.finish_street`, `set_street_power`, and no house sinks out of the line of sight while the eye looks up; `CityViewGround.set_wide_front`, `drop_fronts`; site 12's street is the one from the south.
+- `HqEdge` (`HqApproach`, `HqWon`, `HqCaseFile`) takes the World and `HqFacts`. Name and powers come from `HqFacts`; the lab reads `world_1.json` (THE BLOOM: FEED, SHORT, MORE, SHIELD, DEEP; the browser's short keys, see 4.8).
+- What I added to shared things: `GenomeCore.set_ours`, `set_alarm`, the gate in the plinth; `World.finish_street`, `set_street_power`, and no house sinks out of the line of sight while the eye looks up; `CityViewGround.set_wide_front`, `drop_fronts`; their HQ's street is the one from the south.
 - Stand-ins: the fight in H3 is a plate (so it says AUTOCLAVE), given as two pictures, the door with the ring and what hangs before it; old busts for the crew; the numbers in the file.
-- Not done: the flight from the gate into the first floor; the room behind the last ring (H3 opens straight on the night); people in the street.
+- Built as stand-ins: the way from the gate to the run's first rooms (`HqApproach.go_in`), the room behind the last ring (`HqLastRoom`).
+- Not done: people in the street; the joining to the campaign.
 
 ## 1. Shared
 | Piece | Used by | State |
