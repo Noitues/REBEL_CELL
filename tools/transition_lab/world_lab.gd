@@ -2,6 +2,7 @@ extends Control
 ## The World (docs/storyboards/WORLD.md) from the title over the city down into the street before a real place, and back. A frame depends only on the edge
 ## and the time.
 ##   bash tools/cloud/render.sh <out.avi> 12 res://tools/transition_lab/world_lab.tscn -- --edge=down|up|title|on     [--site=<id>]
+##   --edge=up --seconds=2.2: the way up in another time
 ##   --edge=jack: the real city view: a place, a person, JACK IN, down, and up again
 ##   ... world_lab.tscn -- --out=<dir> --stills=down:0.0,down:3.0,run:0,title:0     (single frames)     --measure     (what it costs on this machine)
 
@@ -19,6 +20,7 @@ var before: WorldPose
 var on: WorldPose
 var title: WorldPose
 var core: WorldPose
+var up := 0.0  # seconds of the way up, when it is not the World's own
 var _edge := ""
 var _t := 0.0
 
@@ -32,6 +34,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	world.lend(self)
 	site = int(arg.get("site", "13"))
+	up = float(arg.get("seconds", "0"))
 	if not site in campaign.free:
 		campaign.free.append(site)
 	campaign.ours.erase(site)
@@ -180,7 +183,7 @@ func show_at(edge: String, t: float) -> void:
 			else:
 				world.show_from(picked.mix(before, smoothstep(0.0, 1.0, (t - 0.6) / n.down_first)))
 		"up":
-			world.show_from(before.mix(picked, smoothstep(0.0, 1.0, (t - 0.3) / n.up_seconds)))
+			world.show_from(before.mix(picked, smoothstep(0.0, 1.0, (t - 0.3) / (up if up > 0.0 else n.up_seconds))))
 		"on":
 			world.show_from(before.mix(on, smoothstep(0.0, 1.0, (t - 0.2) / 2.6)))
 		"title":
