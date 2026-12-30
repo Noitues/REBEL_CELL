@@ -64,6 +64,16 @@ static func uses_tide(corp: CorporationData) -> bool:
 	return corp != null and corp.uses_tide()
 
 
+## A tide raid waits: it is fought from HQ, and no run starts before it is over (orchestrator 2026-12-30). Raids of the old model come as an
+## interlude in the run.
+static func tide_raid_waits(campaign: CampaignState, corp: CorporationData) -> bool:
+	return campaign != null and uses_tide(corp) and SolaceTideCampaign.active(campaign) and not campaign.pending_raids.is_empty()
+
+
+## Why nobody can be sent while a tide raid waits.
+const TIDE_RAID_WAITS := "A raid is coming for us. Nobody goes out before it is over: defend first."
+
+
 ## The Site's objective for this campaign (NONE when ICE switched it off).
 static func site_objective(campaign: CampaignState, site: SiteData) -> int:
 	if site == null:
@@ -232,6 +242,8 @@ static func launch_error(campaign: CampaignState, corp: CorporationData, config:
 		return "The campaign is over."
 	if run_in_progress:
 		return RUN_IN_PROGRESS
+	if tide_raid_waits(campaign, corp):
+		return TIDE_RAID_WAITS
 	if op == null or not op.alive:
 		return "That operative is not available."
 	var allowed := is_patrol(campaign, site)

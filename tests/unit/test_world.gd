@@ -20,6 +20,7 @@ func after_each() -> void:
 
 
 func after_all() -> void:
+	World.of_session().free()  # a World of an earlier suite must not go on without the meshes it stands on
 	CityMeshes.of_session().close()
 
 
@@ -303,6 +304,17 @@ func test_windows_stand_in_rows_and_keep_clear() -> void:
 		assert_true(Rect2(0.0, 1.9, 9.0, 12.1).encloses(w["rect"]), "all on the wall, over the shop")
 	assert_false(one.stairs.intersects(keep[0]))
 	assert_eq(WorldStreetWindows.of(house, 7, 1.9, look, keep).list, one.list, "the same house has the same windows")
+
+
+func test_a_street_thrown_away_while_it_loads_never_stops_the_next() -> void:
+	_open()
+	for site: int in [SITE, SITE + 1, SITE]:
+		_world.prepare_street(site, 7)
+	assert_true(_world.street.fronts.waits(), "nothing of it is there yet")
+	_world.street.fronts.raise()
+	assert_false(_world.street.fronts.waits())
+	_world.street.finish()
+	assert_true(_world.street.is_done())
 
 
 func test_light_is_a_pool() -> void:

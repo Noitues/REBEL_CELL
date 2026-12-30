@@ -15,7 +15,9 @@ const LOUD := 9
 const LOUD_GAP := 46.0
 const QUIET_GAP := 22.0
 ## How far a room's bay stands out of its front (BU): farther than any relief of the rules.
-const ROOM_OUT := 0.62
+const ROOM_OUT := 0.74
+## Where its back wall is: before the panels that stand out of the kit houses' fronts, or they hide it.
+const ROOM_BACK := 0.26
 const SIGN_OUT := 0.5
 ## A lit tile of the rules is a loose one between these lengths (BU): thinner is a tube, longer a lit storey.
 const LOOSE := Vector2(0.14, 2.4)
@@ -110,12 +112,13 @@ func work() -> bool:
 
 ## Whether there is nothing to do yet: the rules still plan, or the street's furniture still loads.
 func waits() -> bool:
-	if _task >= 0:
-		return not WorkerThreadPool.is_task_completed(_task)
-	for file in _kit_files():
-		if ResourceLoader.load_threaded_get_status(StreetR2Props.KIT_DIR + file + ".glb") == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			return true
-	return false
+	if _task >= 0 and not WorkerThreadPool.is_task_completed(_task):
+		return true
+	return Array(_loads).any(_loading)
+
+
+static func _loading(path: String) -> bool:
+	return ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS
 
 
 ## The models of the street's furniture.
@@ -130,6 +133,8 @@ static func _kit_files() -> PackedStringArray:
 
 ## Builds all that is left now.
 func raise() -> void:
+	while waits():  # asked for before it is there, a model stops the main thread, which its own load may need
+		OS.delay_msec(1)
 	while not work():
 		pass
 
@@ -144,11 +149,21 @@ func stop() -> void:
 	_todo.clear()
 
 
-## Takes over the models that were loaded on the side; one that nobody collects is never let go.
+## Takes over the models that were loaded on the side; one that nobody collects is never let go. Never waits for one: what still loads (this was thrown
+## away early) is collected by a later street.
 func _collect() -> void:
+	_loads.append_array(_late)
+	_late.clear()
 	for path in _loads:
-		_models.append(ResourceLoader.load_threaded_get(path))
+		if _loading(path):
+			_late.append(path)
+		else:
+			_models.append(ResourceLoader.load_threaded_get(path))
 	_loads.clear()
+
+
+## Models that still loaded when their street was thrown away.
+static var _late := PackedStringArray()
 
 
 ## The rules are done: what has to be built, one piece to a call.
@@ -502,7 +517,7 @@ func _room(id: String) -> void:
 	var q := {"front": [], "back": []}
 	for p: Array in r["front"]:
 		(q["front"] as Array).append([p[0], float(p[1]) - ROOM_OUT, p[2]])
-		(q["back"] as Array).append([p[0], float(p[1]) - 0.02, p[2]])
+		(q["back"] as Array).append([p[0], float(p[1]) - ROOM_BACK, p[2]])
 	var told: Dictionary = _kinds.get(id, {})
 	var kind := String(told.get("kind", KINDS[int(r["column"]) % KINDS.size()]))
 	var c: Array = _room_look["colors"][kind]
@@ -521,7 +536,7 @@ func bay(id: String) -> Dictionary:
 		return {}
 	var r: Dictionary = _bays[id]
 	var front: Array = (r["front"] as Array).map(func(p: Array) -> Array: return [p[0], float(p[1]) - ROOM_OUT, p[2]])
-	return {"front": front, "back": (r["front"] as Array).map(func(p: Array) -> Array: return [p[0], float(p[1]) - 0.02, p[2]]),
+	return {"front": front, "back": (r["front"] as Array).map(func(p: Array) -> Array: return [p[0], float(p[1]) - ROOM_BACK, p[2]]),
 		"place": (_holders[r["bld_uid"]] as Node3D).transform, "house": r["bld_uid"], "u": (float(front[0][0]) + float(front[1][0])) * 0.5 * WorldStreetPlan.BU}
 
 

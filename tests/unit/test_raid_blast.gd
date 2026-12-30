@@ -69,6 +69,7 @@ func _view(raid: String, at: int) -> RaidBoardView:
 	view.size = Vector2(1280, 720)
 	add_child_autofree(view)
 	view.join(RaidBoardBlast.new())
+	view.join(RaidBoardBusy.new())
 	view.event.force = RaidBoardEvent.Length.FIRST
 	view.open(RaidBoardModel.read(DIR + "raid_%s.json" % raid, _city, RaidBoardBook.read(DIR + "book.json")), at)
 	return view
@@ -90,6 +91,15 @@ func _run_until(view: RaidBoardView, until: Callable, most: float = 8.0) -> floa
 	return -1.0
 
 
+## Its loop is drawn within the picture, and the name lies on it.
+func _assert_named_by_its_loop(view: RaidBoardView) -> void:
+	simulate(view, 14, TICK)
+	assert_true(view.marks._edges.has("combo0"), "there is a loop")
+	var loop: Rect2 = view.marks._loops_of(view.marks._circled())[0]
+	assert_true(Rect2(Vector2.ZERO, view.size).encloses(loop))
+	assert_true(loop.grow(view.marks._named.size.x * 0.6).intersects(Rect2(view.marks._named.position, view.marks._named.size)), "with its name")
+
+
 func test_wipeout_has_its_own_lists_and_ends() -> void:
 	for raid: Array in [["first", 32], ["wipeout", 7]]:
 		for length: RaidBoardEvent.Length in [RaidBoardEvent.Length.FIRST, RaidBoardEvent.Length.LATER]:
@@ -102,6 +112,7 @@ func test_wipeout_has_its_own_lists_and_ends() -> void:
 			var blast := _blast(view)
 			assert_gt(blast._t, blast._run["meets"][blast._run["us"][0]] + blast._tumble.lands(), "named after the bike is down")
 			assert_gt(named, 0.0)
+			_assert_named_by_its_loop(view)
 			assert_ne(_run_until(view, func() -> bool: return not view.cues.running()), -1.0, "it plays out")
 			assert_signal_emit_count(view, "played_out", 1)
 			if raid[0] == "first":
@@ -182,3 +193,73 @@ func test_an_open_panel_loses_nothing_of_it() -> void:
 	assert_eq(blast._t, was)
 	view.hold(false)
 	assert_ne(_run_until(view, func() -> bool: return not view.cues.running()), -1.0)
+
+
+# --- BUSY HANDS -----------------------------------------------------------------------------
+
+func _busy(view: RaidBoardView) -> RaidBoardBusy:
+	for p in view._parts:
+		if p is RaidBoardBusy:
+			return p
+	return null
+
+
+func test_busy_hands_goes_from_the_other_trap_to_this_one() -> void:
+	for length: RaidBoardEvent.Length in [RaidBoardEvent.Length.FIRST, RaidBoardEvent.Length.LATER]:
+		var view := _view("busy", 4)
+		view.event.force = length
+		watch_signals(view)
+		var busy := _busy(view)
+		view.show_frame(5)
+		assert_eq(view.what()["list"], &"BUSY HANDS" if length == RaidBoardEvent.Length.FIRST else &"BUSY HANDS_LATER")
+		assert_ne(_run_until(view, func() -> bool: return busy._t > 0.0), -1.0)
+		var way: PackedVector2Array = busy._run["way"][0]
+		assert_eq(way[0], view.model.corners[139], "from the one that went off")
+		assert_eq(way[way.size() - 1], view.model.corners[138], "to the one it cuts")
+		assert_true(view.stage.stickers.own.has(138), "still bitten")
+		_run_until(view, func() -> bool: return busy.trails.has("spark 0"))
+		assert_true(view.stage.figures._bodies.has(0), "it works on while the spark comes")
+		_run_until(view, func() -> bool: return busy.trails.has("arc 0 0"))
+		assert_true(view.stage.figures._bodies.has(0), "and is there as it is hit")
+		_run_until(view, func() -> bool: return busy._bitten.is_empty())
+		assert_false(view.stage.figures._bodies.has(0), "then it is gone")
+		assert_false(view.stage.stickers.own.has(138), "and the trap is whole")
+		_run_until(view, func() -> bool: return view.marks._named != null and view.marks._named.visible)
+		_assert_named_by_its_loop(view)
+		var loop: Rect2 = view.marks._loops_of(view.marks._circled())[0]
+		assert_true(loop.has_point(view.stage.pixel(view.model.corners[138])), "the loop holds the one we keep")
+		assert_false(loop.has_point(view.stage.pixel(view.model.corners[139])))
+		assert_ne(_run_until(view, func() -> bool: return not view.cues.running()), -1.0)
+		assert_signal_emit_count(view, "played_out", 1)
+
+
+func test_nobody_steps_on_the_trap_we_keep() -> void:
+	var view := _view("busy", 4)
+	view.show_frame(5)
+	var busy := _busy(view)
+	_run_until(view, func() -> bool: return busy._t > 0.0)
+	var at := view.model.corners[138]
+	var least := INF
+	while view.cues.running():
+		simulate(view, 1, TICK)
+		for id: int in view.stage.figures._bodies:
+			if id != 0 and not busy._run.is_empty():
+				least = minf(least, view.stage.figures._states[id]["at"].distance_to(at))
+	assert_gt(least, view.look.body_high * view.look.low_bulk * view.look.number(&"BUSY_ROOM") * 0.49)
+
+
+func test_busy_hands_ends_the_same_pressed_or_still() -> void:
+	for way: String in ["pressed", "still", "jumped"]:
+		Settings.reduce_motion = way == "still"
+		var view := _view("busy", 4)
+		view.show_frame(5, way == "jumped")
+		if way == "pressed":
+			simulate(view, 30, TICK)
+			view.finish()
+			simulate(view, 1, TICK)
+			assert_eq(_busy(view).trails._ribbons.size(), 0)
+		simulate(view, 30, TICK)
+		assert_false(view.stage.figures._bodies.has(0), way)
+		assert_false(view.stage.stickers.own.has(138), way)
+		assert_true((view.marks.frame()["traps"] as Array).any(func(t: Dictionary) -> bool: return int(t["corner"]) == 138), way)
+		Settings.reduce_motion = false

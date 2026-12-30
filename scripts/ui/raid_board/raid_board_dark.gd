@@ -8,7 +8,7 @@ const DARK := "DARK"
 ## A spot is black this far inside its edge (shares of it, raid_board.gdshaderinc).
 const EDGE := 1.3
 ## A torch flickers so often as it clicks on.
-const FLICKS := 2.5
+const FLICKS := 1.5
 
 var _t := INF  # seconds since the trap was sprung; INF: all of it has happened
 var _corner := -1

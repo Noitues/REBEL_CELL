@@ -10,10 +10,9 @@ const TWO_OUT := [true, true, false, false, true]
 const CREW := [["Hex", &"breaker", "HACKER"], ["Drift", &"ghost", "GUNNER"], ["Flint", &"rigger", "FIXER"], ["Onyx", &"wrecker", "SAPPER"], ["Moth", &"phantom", "GUNNER"], ["Rook", &"breaker", "SAPPER"]]
 const WORLD := "res://tools/raid_board_lab/fixtures/world_1.json"
 const BOSSES := {"autoclave": "AUTOCLAVE", "bloom": "THE BLOOM", "triage": "TRIAGE", "consent": "INFORMED CONSENT", "helix": "HELIX"}
-## Stands in for the fight screen: a plate, with what hangs before the ring (px) taken off it.
-const FIGHT := "res://docs/storyboards/plates/fight_boss_midturn.jpg"
-const RING := Rect2i(340, 10, 600, 600)
-const HUNG: Array[Rect2i] = [Rect2i(20, 10, 270, 440), Rect2i(20, 570, 225, 100), Rect2i(365, 585, 595, 110), Rect2i(1025, 30, 150, 130), Rect2i(936, 170, 344, 425), Rect2i(970, 585, 260, 110)]
+## The fight lab's screen stands in for the fight's: its last picture of this recorded fight, all twelve wedges ours.
+const FIGHT := "solace_boss"
+const Fight := preload("res://tools/fight_lab/fight_room.gd")
 
 var world := World.of_session()
 var campaign := CityLabCampaign.new()
@@ -84,19 +83,41 @@ func _h3_last() -> void:
 
 func _won(f: HqFacts) -> void:
 	var e := HqWon.new()
-	var door := Image.load_from_file(ProjectSettings.globalize_path(FIGHT))
-	door.convert(Image.FORMAT_RGBA8)
-	var hung := Image.create(door.get_width(), door.get_height(), false, Image.FORMAT_RGBA8)
-	for r in HUNG:
-		hung.blit_rect(door, r, r.position)
-		door.fill_rect(r, door.get_pixel(320, 540))
-	var ring := door.get_region(RING)
-	for y in ring.get_height():
-		for x in ring.get_width():
-			if Vector2(x, y).distance_to(Vector2(ring.get_size()) * 0.5) > ring.get_width() * 0.5:
-				ring.set_pixel(x, y, Color(0, 0, 0, 0))
-	e.from_fight(ImageTexture.create_from_image(ring), ImageTexture.create_from_image(hung), Rect2(560, 230, 160, 160))
+	var take := FightTake.new(FightRecord.new(FIGHT, Fight._turns(FIGHT)))
+	var end := Fight._ours_all(take.at(take.send + FightTake.PRESS + take.acting_s() + FightTake.REST * 0.9))
+	for w: Dictionary in end["wedges"]:
+		w["us"] = true
+		w["asleep"] = false
+		w["statuses"] = {}
+		w["tags"] = []
+	end["ours"] = 12
+	end["health"] = 5
+	var face := FightFace.new()
+	face.show_it = end
+	var glass := FightScreen.new()
+	glass.show_it = end
+	glass.phase = 3
+	world.visible = false  # nothing is shown before the fight is drawn
+	e.from_fight(await _drawn(face, Vector2i(1000, 1000)), await _drawn(glass, Vector2i(1280, 720)), Rect2(FightScreen.HUB - Vector2(80, 80), Vector2(160, 160)))
+	world.visible = true
 	await _play(e, f)
+
+
+## `what` as a picture.
+func _drawn(what: Control, px: Vector2i) -> Texture2D:
+	var port := SubViewport.new()
+	port.size = px
+	port.transparent_bg = true
+	port.msaa_2d = Viewport.MSAA_4X
+	port.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	what.size = px
+	port.add_child(what)
+	add_child(port)
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var out := ImageTexture.create_from_image(port.get_texture().get_image())
+	port.queue_free()
+	return out
 
 
 func _h6_won() -> void:

@@ -703,6 +703,9 @@ func change_scene(scene_path: String, plan: EdgePlan = null) -> void:
 	SignalBus.scene_change_requested.emit(scene_path)
 	if scene_switching_enabled:
 		if _warmed.erase(scene_path):
+			# Asked in turns, never taken before it is there: a load may need the thread that waits for it, and asking lets it go on.
+			while ResourceLoader.load_threaded_get_status(scene_path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				OS.delay_msec(1)
 			var scene := ResourceLoader.load_threaded_get(scene_path) as PackedScene
 			if scene != null:
 				get_tree().change_scene_to_packed(scene)
