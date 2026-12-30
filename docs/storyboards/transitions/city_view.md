@@ -12,7 +12,7 @@ The city is the map: what is ours has its lights on, what is theirs is dark, wha
 | **C SEND SOMEBODY** | Who and where are one move | Sites cannot be compared until somebody is held. Empty slots said nothing |
 
 ## 3. Recommendation
-**The expected answer holds: A is the ground, C the gesture, B only for a run that crosses a raid line.** Changed on the way:
+**The expected answer holds: A is the ground, C the gesture, B only for a run that crosses a raid line.** Changed:
 - **B's yellow arrow goes.** The photo on the site already says "we go here". Only the red remains, **dashed**, because it has not begun.
 - **Locked people leave the hand** and stand on their site with a padlock.
 - **JACK IN exists only when site and person are both chosen.** An empty corner means "not finished".
@@ -63,11 +63,12 @@ What each showed:
 | Map key | words on hover |
 | Share codes, daily run | title screen |
 | Credits | MARKET only |
-| Decks, implants, talents | the person's file: click a photo twice (G1) |
+| Decks, implants, talents | CREW panel (C) |
+| Upgrades, what each place gives, raid kit | HQ panel (H) |
 | `/root` stickers | their own view (G2) |
 | Blocks gained | hover on the first sign |
 | Who waits inside (LEAK) | the site's green file, on hover, only if owned |
 | Order paper | right side, y 100 to 600; not drawn yet |
 
 ## 8. Placeholders, not rules
-Heat +8, prices, $200, crew names, and sites 13 and up (their shapes are stand-ins) are lab values. HERON HARBOR and SOLACE HQ are placed by eye.
+Heat +8, prices, $200, crew names, and sites 13 and up are lab values. HERON HARBOR and SOLACE HQ are placed by eye.
