@@ -374,6 +374,19 @@ func open_up(at: Vector2, reach: float, share: float) -> void:
 	_all(&"open_at", Vector4(at.x * look.metre, at.y * look.metre, reach * look.metre, share))
 
 
+## The crossing at corner `n` is wet and mirrors its traffic light, which shows `tone` if it is `lit`. -1: none is.
+func wet_crossing(n: int, lit: bool = false, tone: Color = look.asphalt) -> void:
+	var road := _mats["road"] as ShaderMaterial
+	if n < 0:
+		road.set_shader_parameter(&"crossing", Vector4.ZERO)
+		return
+	var at := props.world(model.corners[n])
+	road.set_shader_parameter(&"crossing", Vector4(at.x, at.z, look.number(&"JAM_WET") * look.metre, 1.0))
+	road.set_shader_parameter(&"signal", Vector2(look.number(&"JAM_MIRROR_RIGHT"), look.number(&"JAM_MIRROR_NEAR")))
+	road.set_shader_parameter(&"signal_tone", tone)
+	road.set_shader_parameter(&"signal_lit", 1.0 if lit else 0.0)
+
+
 ## The city steps back from the event at `at`, `reach` metres round it, for `seconds`.
 func quiet(at: Vector2, reach: float, seconds: float = look.hush_seconds) -> void:
 	if _hush_kept:
