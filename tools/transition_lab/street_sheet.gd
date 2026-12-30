@@ -22,7 +22,7 @@ func _ready() -> void:
 	if arg.has("sites"):
 		sites = Array((arg["sites"] as String).split(",")).map(func(s: String) -> int: return int(s))
 	sites = sites.filter(func(id: int) -> bool: return id != CityViewModel.HOME)
-	sites.sort()
+	IdSort.sort_ids(sites)
 	var sheet := Image.create(SMALL.x * COLUMNS, SMALL.y * ceili(sites.size() / float(COLUMNS)), false, Image.FORMAT_RGB8)
 	for i in sites.size():
 		world.prepare_street(sites[i], int(arg.get("seed", "7")), {}, int(arg.get("stretch", "0")))
