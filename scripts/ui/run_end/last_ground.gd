@@ -1,6 +1,6 @@
 class_name LastGround
 extends RefCounted
-## Our ground in the city view when a campaign ends (storyboard H5): the city rises under the picture from our HQ to its pose at
+## Our ground in the city view when a campaign ends (storyboard H5): the camera rises over it to its pose at
 ## rest, and our districts go dark one after another, the farthest from the HQ first, the HQ last. View only.
 
 var stage: CityViewStage = null
@@ -8,7 +8,8 @@ var _look: RunEndLookData = null
 var _model: CityViewModel = null
 var _order: Array[int] = []
 var _rest := Vector3.ZERO
-var _close := Vector3.ZERO
+## Where the rise starts: a pose of the same city (`CityViewStage`), given by whoever ends the run.
+var from := Vector3.ZERO
 
 
 ## `p_stage` is open; `model` says whose ground is whose.
@@ -24,8 +25,8 @@ func _init(p_stage: CityViewStage, model: CityViewModel, look: RunEndLookData) -
 		var y := stage.at(b).distance_squared_to(mid)
 		return x > y if x != y else a < b)
 	_rest = stage.rest(model)
-	_close = Vector3(mid.x, mid.y, _rest.z * look.city_close)
-	rise(1.0, 1.0)
+	from = Vector3(mid.x, mid.y, _rest.z * look.city_close)
+	rise(1.0)
 	set_out(0.0)
 
 
@@ -34,10 +35,9 @@ func order() -> Array[int]:
 	return _order.duplicate()
 
 
-## The city between our HQ from near (0) and its pose at rest (1); it is `seen` that much.
-func rise(k: float, seen: float) -> void:
-	stage.modulate.a = seen
-	stage.stand(CityViewStage.between(_close, _rest, k))
+## The camera on its one way up, from `from` (0) to the city's pose at rest (1).
+func rise(k: float) -> void:
+	stage.stand(CityViewStage.between(from, _rest, k))
 
 
 ## `k` (0 .. 1) of our ground is dark. A district goes in hard steps, as a house does.

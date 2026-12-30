@@ -7,8 +7,6 @@ extends Control
 const SETTLE := 14
 const HOLD := 0.5
 const READ := 0.8
-## How far D3 has come when H5 takes over: the face has just run out (seconds).
-const BEFORE := 1.45
 const EDGES := {"D4_taken": RunEndStage.TAKEN, "D3": RunEndStage.DOWN, "D3_map": RunEndStage.DOWN_STREET,
 	"H5_last": LastLightsStage.LAST, "H5_stop": LastLightsStage.STOP}
 ## The lost of the H5 fixture, first to last; the run's own runner is the newest.
@@ -97,12 +95,8 @@ func _h5(edge: StringName, op: OperativeState) -> void:
 	if edge == LastLightsStage.LAST:
 		var newest := {"class_id": op.class_id, "id": op.id, "name": op.name}
 		people.append(newest)
-		stage = RunEndStage.new()
-		add_child(stage)
-		stage.setup(RunEndStage.DOWN_STREET, street, newest, {})
-		stage.seek(BEFORE)
-	else:
-		street.visible = false
+	street.visible = false  # the street has no place in the real city yet (group world): the take starts over our HQ
+	if edge == LastLightsStage.STOP:
 		paper = Control.new()
 		paper.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		var sheet := PaperSheet.new()
@@ -117,7 +111,7 @@ func _h5(edge: StringName, op: OperativeState) -> void:
 	city.sharpen()
 	lights = LastLightsStage.new()
 	add_child(lights)
-	lights.setup(edge, LastGround.new(city, campaign.model(), RunEndLookData.shipped()), people, stage, paper)
+	lights.setup(edge, LastGround.new(city, campaign.model(), RunEndLookData.shipped()), people, paper)
 	for i in SETTLE:
 		await get_tree().process_frame
 	if _args.has("stills"):

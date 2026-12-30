@@ -17,8 +17,6 @@ var row: PeopleRow = null
 var ground: LastGround = null
 ## The case file (WE STOP), or null: it comes up from below and stays.
 var paper: Control = null
-## The end of the lost run under the row (NOBODY LEFT), or null: it sinks away as the city comes up.
-var before: RunEndStage = null
 var _look: RunEndLookData = null
 var _window: Control = null
 var _t := 0.0
@@ -27,11 +25,10 @@ var _playing := false
 
 ## `p_ground`: our ground in the city that stands under this view. `people`: the lost in the order they went (NOBODY LEFT) or the
 ## living (WE STOP), as PeopleRow takes them.
-func setup(p_edge: StringName, p_ground: LastGround, people: Array[Dictionary], p_before: RunEndStage = null, p_paper: Control = null) -> void:
+func setup(p_edge: StringName, p_ground: LastGround, people: Array[Dictionary], p_paper: Control = null) -> void:
 	name = "LastLightsStage"
 	edge = p_edge
 	ground = p_ground
-	before = p_before
 	paper = p_paper
 	_look = RunEndLookData.shipped()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -48,9 +45,6 @@ func setup(p_edge: StringName, p_ground: LastGround, people: Array[Dictionary], 
 	row.setup(people, edge == LAST, _look)
 	if paper != null:
 		add_child(paper)
-	if before != null:
-		before.photo.visible = false  # the row carries it on from here, on the same spot
-		before.word.visible = false
 	seek(0.0)
 
 
@@ -116,16 +110,12 @@ func _input(event: InputEvent) -> void:
 		MotionSkip.handle(event, self)
 
 
-## Out of the street, straight up: the street sinks and fades while the city opens round our HQ; then our ground goes dark.
+## One take in one city: up from where the run ended to the pose at rest, then our ground goes dark. Nothing is faded over.
 func _seek_city() -> void:
 	if ground == null:
 		return
-	var up := _k(&"rise") if edge == LAST else 1.0
-	ground.rise(smoothstep(0.0, 1.0, up), smoothstep(0.1, 0.45, up))
+	ground.rise(smoothstep(0.0, 1.0, _k(&"rise")) if edge == LAST else 1.0)
 	ground.set_out(_k(&"ground"))
-	if before != null and is_instance_valid(before):
-		before.modulate.a = 1.0 - smoothstep(0.1, 0.45, up)
-		before.visible = up < 0.45
 
 
 func _k(part: StringName) -> float:
