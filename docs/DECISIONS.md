@@ -10815,3 +10815,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   The cache has an open safe lit in our yellow and OURS NOW on its wall; the rest room a lamp, a mattress, a chair and a window on the city (`assets/backdrops/netrun/window_city.jpg`, taken from the World by `tools/transition_lab/window_city_bake.tscn`).
 - One light and one colour a room (`passages.common.hall.at_rest`); a kind without an entry (fights, rack, event) stays as it was. **No schema change** (keys inside `passages`).
 - **Mended:** a way in that a press ended early left the room in the light of its first moment (power cut, arrival light).
+
+## 2026-12-30 - The lab's fight is drawn after its plates; the hall and a boss's bars are lighter (storyboard group "fight")
+- `tools/fight_lab`: ring, papers and cards after `plates/fight_*.jpg` behind the same interface, until the real pieces come from `port-campaign-b` (table in `fight_room_built.md`). Lab only, no rule in it.
+- `street_route.tres`, `rooms.lock`: `hall_rest` 0.5 -> 0.65; new `bar_rim` 3.4, the store's light on the edges of a boss's bars (orchestrator). No schema change.

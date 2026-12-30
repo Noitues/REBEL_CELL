@@ -84,6 +84,7 @@ uniform vec3 ink : source_color = vec3(0.012, 0.01, 0.022);
 // (rgb, a = how much of it), `print_tex` = the owner's print round it.
 uniform bool locked = false;
 uniform float door_lamp = 0.0;
+uniform float bar_rim = 0.0;  // how much of the store's light (`crack`) the edges of a boss's bars catch
 uniform float lamp_y = 0.0;
 uniform vec4 crack = vec4(0.0);
 uniform vec3 lamp_col : source_color = vec3(1.0, 0.86, 0.62);
@@ -421,6 +422,10 @@ void fragment() {
 		float glow = d < 0.014 ? 1.0 : (d + edge < 0.060 ? 0.30 : (d + edge < 0.15 ? 0.09 : 0.0));
 		c = mix(c, ink, (1.0 - smoothstep(0.026, 0.026 + px, d)) * step(abs(p.x), half_w + 0.03));
 		shine += walked_light * glow * wet * head;
+	}
+	if (locked && surf == 7 && face.w > 8.5) {
+		float e = min(uv.y, size.y - uv.y);
+		shine += crack.rgb * crack.a * bar_rim * (e < 0.014 ? 1.0 : (e < 0.034 ? 0.22 : 0.0));
 	}
 	if (surf != 6 && !locked) {
 		c = mix(c, walked_light * (rcl_luma(c) * 1.25), walked_k * (surf == 4 || surf > 6 || face.w > 1.5 && surf < 4 ? 0.35 : 1.0));

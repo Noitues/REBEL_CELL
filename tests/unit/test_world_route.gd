@@ -131,7 +131,13 @@ func test_a_fights_lock_hangs_in_the_hall_where_the_ring_is_drawn() -> void:
 	assert_almost_eq(float(at["radius"]), float(cfg["ring_px"]), 1.0)
 	assert_almost_eq((at["center"] as Vector2).x, 640.0, 1.0)
 	assert_almost_eq((at["center"] as Vector2).y, 312.0, 1.0)
+	lock.hold_light()
+	var mat: ShaderMaterial = _view.room_now().hall.material_override
+	var rest := float(mat.get_shader_parameter(&"energy"))
+	lock.put(LockTake.rest(cfg["take"]))
+	assert_almost_eq(float(mat.get_shader_parameter(&"energy")), rest, 0.001, "at rest the lock leaves the hall its light")
 	lock.put(LockTake.won(cfg["take"], LockTake.won_seconds(cfg["take"])))
+	assert_almost_eq(float(mat.get_shader_parameter(&"energy")), rest * float(cfg["take"]["won_level"]), 0.001, "an open store shines past a hall's most")
 	assert_gt(float(lock.parted_px()["by"]), 200.0, "the halves have gone with the leaves")
 	for box in lock.loot_px(3):
 		assert_true(Rect2(0, 0, 1280, 720).encloses(box))
