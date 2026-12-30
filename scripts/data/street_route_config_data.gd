@@ -52,7 +52,7 @@ const REQUIRED: Dictionary = {
 	"frame": ["top_px", "bottom_px", "left_px", "right_px", "ref_h"],
 	"atmosphere": ["air", "density", "exposure", "front_sym", "glow_count", "glow_energy", "glow_range", "glow_height", "glow_side", "haze_mul"],
 	"look": ["building", "lane", "haze", "exposure", "frame", "ground", "hide_a2_features", "post", "wash_zoom", "post_zoom"],
-	"passages": ["common", "in_fight", "in_elite", "in_rack", "in_shop", "in_still", "out", "out_won"],
+	"passages": ["common", "in_fight", "in_elite", "in_rack", "in_shop", "in_still", "out"],
 }
 
 
