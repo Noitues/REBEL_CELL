@@ -636,6 +636,9 @@ func _met_by(c: Dictionary) -> PackedVector2Array:
 				pts.append(_at(int(u["corner"])) - chest)
 				continue
 			var at: Vector2 = _spots[int(u["id"])]
+			if _taken(RaidBoardPart.CROWD):
+				pts.append(stage.pixel(at + (_crept.get(int(u["id"]), Vector2.ZERO) as Vector2)) - chest)
+				continue
 			pts.append(stage.pixel(at + _runs_to(u) * (0.0 if alone else 0.6)) - chest)  # the most of the way they run lies round this
 	return pts
 
@@ -655,7 +658,7 @@ func _loops_of(c: Dictionary) -> Array[Rect2]:
 	var whole := _loop_of(c)
 	_loop_since = PackedFloat32Array([Array(_met_since).min() if not _met_since.is_empty() else INF])
 	var r := stage.px(look.body_high * stage.bulk) * RING_R
-	if stage.near() < 0.5 or int(c["street"]) >= 0 or (whole.size.x < r * 6.0 and PencilShapes.bounds(_met_by(c)).size.x < r * 4.0):
+	if stage.near() < 0.5 or int(c["street"]) >= 0 or _taken(RaidBoardPart.CROWD) or (whole.size.x < r * 6.0 and PencilShapes.bounds(_met_by(c)).size.x < r * 4.0):
 		return [whole]
 	var out: Array[Rect2] = []
 	var due := PackedFloat32Array()
@@ -1063,7 +1066,7 @@ func _lay_pencil() -> void:
 		_edges.clear()
 		for i in loops.size():
 			var n := _loop_ids[i]
-			if loops[i].has_area() and not _taken(RaidBoardPart.LOOP) and (still or begun.has("combo%d" % n)) and _word_wait <= -look.loop_after and _loop_since[i] >= look.loop_next:  # after the name, and when all in it are reached
+			if loops[i].has_area() and not _taken(RaidBoardPart.LOOP) and (still or _taken(RaidBoardPart.CROWD) or begun.has("combo%d" % n)) and _word_wait <= -look.loop_after and _loop_since[i] >= look.loop_next:  # after the name, and when all in it are reached
 				_edges["combo%d" % n] = PencilShapes.hand_circle(loops[i].get_center(), loops[i].size * 0.5, 3 + n)
 				_call.circle("combo%d" % n, loops[i].get_center(), loops[i].size * 0.5, GreasePencilMark.Ink.PLAN, 3 + n, PencilSet.AUTO, stage.near() > 0.5)  # on the map a finer line: the ring is small there
 	for p in parts:
@@ -1854,9 +1857,11 @@ func walk_left() -> float:
 	return _walk_seconds * (1.0 - _walked)
 
 
-## A part has moved unit `id` so far (city metres) from its spot: the walk that follows takes it up.
+## A part has moved unit `id` so far (city metres) from its spot: the walk that follows takes it up. Once that walk has begun, its spot is
+## another one, and what it had run stays as it was.
 func crept_to(id: int, by: Vector2) -> void:
-	_crept[id] = by
+	if _walked >= 1.0:
+		_crept[id] = by
 
 
 ## `p`, or the nearest place to it on the roadway of a street of corner `n`: a machine does not stand among the houses.

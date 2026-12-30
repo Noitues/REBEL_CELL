@@ -584,6 +584,9 @@ func _points_of(what: String) -> PackedVector2Array:
 			"victim", "maker":
 				for p in _parts:
 					out.append_array(p.looks(one, marks.coming()))
+			_:
+				for p in _parts:
+					out.append_array(p.points(one))
 	return out
 
 
