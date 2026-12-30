@@ -1,14 +1,18 @@
 extends Control
 ## Lab: the way back from a run (E1) and what the city tells then (E2), as one piece. Runs: `won`, `lost`, `raid`, `all`, `none`
-## `lamps` (`AnswerCases`). It begins in the street of the run, where its last picture stands.
+## `lamps` (`AnswerCases`). It begins with the end of group
+## runend's own last picture (`RunEndStage` on `EndWorld`); its verb is pressed, and the camera goes on from there.
 ##   bash tools/cloud/render.sh <out.avi> 12 res://tools/transition_lab/answer_lab.tscn -- --run=won
 ## `--stills=<seconds,...> --out=<dir>`: those seconds after the camera left the street as PNGs instead of the film. `--press=<seconds>`:
 ## then a place is pressed; as by hand, that ends all and acts.
-## `--from=<metres>`: where in the street the camera stands first, past the site.
+## `--room=r<step>_<lane>`: the room the run ended in.
 
 ## Still at the end, for the eye of who watches the film.
 const TAIL := 1.6
 const STREET_SEED := 7
+## So much of the run's end is in the film, and so long it is read before the press.
+const BEFORE := 1.0
+const READ := 0.5
 
 var view := AnswerView.new()
 
@@ -30,9 +34,7 @@ func _ready() -> void:
 		view.world().prepare_street(case.site, STREET_SEED)
 		while not view.world().has_street(case.site):
 			await get_tree().process_frame
-		view.come_from(view.world().street_pose(float(args.get("from", view.world().numbers.first_stand))))
-		view.show_at(0.0)
-		await get_tree().process_frame
+		await _run_end(case, String(args.get("room", "r2_1")), args.get("out", ""), args.has("stills"))
 	for n in view.told.news:
 		print("NEWS %s %.2f-%.2f" % [CityNewsItem.Kind.keys()[n.kind], n.at, n.end()])
 	if args.has("stills"):
@@ -42,8 +44,32 @@ func _ready() -> void:
 	get_tree().quit()
 
 
+## The run's own end, over the World in its street, up to the press on TO THE CITY.
+func _run_end(case: AnswerCases, room: String, out: String, still: bool) -> void:
+	view.sleep()
+	var world := view.world()
+	world.show_from(world.street_pose(world.street.plan.house_of(room).get("u", 0.0)))
+	var who: Dictionary = case.before.crew[case.runner]
+	var end := RunEndStage.new()
+	add_child(end)
+	end.setup(RunEndStage.DOWN_STREET if case.lost else RunEndStage.TAKEN, EndWorld.new(world, room), {"class_id": CityHandPhoto.FACES[who["cls"]], "name": who["sign"]},
+		{"from": case.before.heat, "to": case.after.heat, "max": 100, "marks": case.before.lines}, "SOLACE")
+	var all := RunEndLookData.shipped().length(end.place.row())
+	end.verb_pressed.connect(view.take_over.bind(end))
+	if still:
+		end.complete_motion()
+		await _shoot(out.path_join("end.png"))
+	else:
+		end.seek(all - BEFORE)
+		_say("in the street")
+		end.play()
+		await end.rested
+		await _wait(READ)
+	_say("TO THE CITY")
+	end.verb.pressed.emit()
+
+
 func _film(press: float) -> void:
-	_say("in the street")
 	view.play()
 	var all := view.seconds() + TAIL
 	if press > 0.0:
@@ -73,7 +99,12 @@ func _stills(times: String, out: String) -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	for s in times.split(","):
 		view.clock = s.to_float()
-		for i in 3:
-			await get_tree().process_frame
-		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png(out.path_join("%s.png" % s))
+		await _shoot(out.path_join("%s.png" % s))
+
+
+func _shoot(path: String) -> void:
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	for i in 3:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(path)

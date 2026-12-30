@@ -10,9 +10,6 @@ const K := CityNewsItem.Kind
 ## Where the waiting sign stands: at a photo's upper left corner, at our HQ.
 const AT_PHOTO := Vector2(14, -58)
 const AT_HOME := Vector2(24, -22)
-## Where the runner's photo hangs as the camera leaves the street (px), and how it is turned; who is lost hangs in the middle.
-const ON_WALL := Vector3(820, 330, -5)
-const ON_WALL_LOST := Vector3(640, 317, -5)
 const NOWHERE := CityViewModel.NOWHERE
 
 var tell: CityNewsLookData = load(CityNewsLookData.CONFIG_PATH)
@@ -29,6 +26,11 @@ var _way: CameraPath
 var _back: CameraPath
 var _near: WorldPose
 var _dies_at := 0.0
+## The run's end, whose last picture the flight takes over; its lights in the street stay until the street goes.
+var _end: RunEndStage = null
+var _slept: Array[CanvasItem] = []
+## Where its photo hangs: the middle (px), its size as a share of a card in the hand, its tilt.
+var _wall := Vector4.ZERO
 var _shown := ""
 var _crossed := 0
 
@@ -64,9 +66,26 @@ func world() -> World:
 	return stage as World
 
 
-## The flight begins at `street`, where the run's last picture stood.
-func come_from(street: WorldPose) -> void:
-	_way = CameraPath.new(street).to(_near, tell.rise)
+## The run is still in its street: of all this only the World is seen, and its camera belongs to the run.
+func sleep() -> void:
+	for c in get_children():
+		if c is CanvasItem and c != stage and (c as CanvasItem).visible:
+			_slept.append(c)
+			(c as CanvasItem).hide()
+
+
+## The verb of `end` was pressed: camera, photo and Heat line go on from where they stand.
+func take_over(end: RunEndStage) -> void:
+	_end = end
+	var p := end.photo
+	var mid := p.position + p.size * 0.5
+	_wall = Vector4(mid.x, mid.y, p.size.y / look.card_size.y, p.rotation_degrees)
+	p.hide()
+	end.gauge.hide()
+	for c in _slept:
+		c.show()
+	_slept.clear()
+	_way = CameraPath.new(world().shown()).to(_near, tell.rise)
 	while _dies_at < tell.rise and (_way.at(_dies_at) as WorldPose).wide < tell.dying_from * look.metre:
 		_dies_at += 0.01
 
@@ -86,6 +105,8 @@ func play() -> void:
 
 
 func _process(dt: float) -> void:
+	if not _slept.is_empty():
+		return
 	if case == null:
 		super(dt)
 		if signs != null:
@@ -150,8 +171,11 @@ func beat() -> void:
 func _give_over() -> void:
 	clock = seconds()
 	show_at(clock)
+	if _end != null:
+		_end.leave(1.0)
+		_end.queue_free()
+		_end = null
 	world().drop_street()
-	world().set_dark(0.0)
 	stage.set_seed(NOWHERE)
 	news = false
 	for p in hand.photos:
@@ -271,7 +295,8 @@ func show_at(t: float) -> void:
 	var dies := case.lost and _dying(t - _dies_at) >= 0
 	var lit := (won and front < 1.0) or (dies and _dying(t - _dies_at) % 2 == 0)
 	stage.set_seed(case.site if lit else NOWHERE, lerpf(tell.light_reach.x, tell.light_reach.y, up))
-	world().set_dark(1.0 - smoothstep(tell.dark_until.x, tell.dark_until.y, up) if case.lost else 0.0)
+	if _end != null:
+		_end.word.modulate.a = 1.0 - clampf(t / tell.peel, 0.0, 1.0)
 	if dies:
 		lamps.erase(case.site)
 	var seen := 1.0 - World.falls(pose.wide / _near.wide, world().numbers.screen_out) if up < 1.0 else 1.0
@@ -371,16 +396,20 @@ func _lights(on: bool, won: bool, lamps: Dictionary) -> void:
 
 ## The photo of who comes back: on the wall, then small at the place, where it is locked. Who is lost goes to the hand.
 func _runner(up: float, pop: float, locked: bool, seen: float) -> void:
-	if case.site == NOWHERE:
+	if case.site == NOWHERE or _wall == Vector4.ZERO:
 		return
 	for i in hand.photos.size():
 		hand.photos[i].modulate.a = seen if i != case.runner else 1.0
 	var p := hand.photos[case.runner]
 	var at := marks.px(case.site)
-	var wall := ON_WALL_LOST if case.lost else ON_WALL
 	if not Rect2(-size, size * 3.0).has_point(at):  # not in front of the camera yet
-		at = Vector2(wall.x, wall.y)
-	var from := Vector4(wall.x, wall.y, tell.photo_lost_size if case.lost else tell.photo_size, wall.z)
+		at = Vector2(_wall.x, _wall.y)
+	var from := _wall
+	if case.lost:  # it crosses our lit city and must not hide it
+		from.z = lerpf(_wall.z, tell.photo_lost_size, smoothstep(0.0, tell.photo_shrinks, up))
+	elif up < 1.0:  # the place lies outside the picture for a moment: the photo waits at its edge
+		var half := look.card_size * 0.5
+		at = at.clamp(half - look.posted_at, size - half - look.posted_at)
 	var goal := Vector4(at.x + look.posted_at.x, at.y + look.posted_at.y, look.posted_scale, 3.0 if case.site % 2 == 0 else -3.0)
 	if case.lost:
 		goal = hand._hand_at(case.before.in_hand().find(case.runner))
