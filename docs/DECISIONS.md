@@ -10818,7 +10818,8 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - `FileLeaves` (`scripts/ui/title/file_leaves.gd`): their folder is taken away or our sheets slide down, and the camera flies from the end's far pose to the title over one city. In the lab only (`tools/transition_lab/title_from_end.tscn`), because H3 and H6 are not in the game yet.
 - **After a loss the houses round us go dark on the title too**, not only the streets: `World.end_of_lights(0.0)` takes that back, `TitleCity.open` does so. `World.glow_front(false)`: a front that goes out does not glow white-hot.
 - `TitleCityLook` has five new times ("After a campaign"), checked by its `validate`.
-- For the designer: how long does the title stay dark after a loss? Default: until a new campaign starts.
+- The title stays dark after a loss until a new campaign starts (orchestrator).
+- CASE CLOSED stays (`AuditDossier.stamped`) until the cover falls over it, then hits the shut cover and goes with it. **Mended:** a press that ended H6 early left its notes and its stamp in the wrong places.
 
 ## 2026-12-30 - The rooms at rest are places of their own (storyboard group "rooms")
 - Asked by the orchestrator: a netrun must not get duller by moving into the World. The shop's hall opens on the old page's back alley (`MainframeFacade` itself, live: sign, rain, takeover), its parts where the page had them, never by day.
