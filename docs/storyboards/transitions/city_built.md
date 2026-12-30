@@ -21,7 +21,7 @@ All times, sizes and places: `content/config/city_view_look.tres`. The rules' st
 4. `CityMeshes.of_session().open(city, look)` at game start; the view borrows the city from it.
 
 ## The light (judged beside `plates/city_night.jpg`: `city_plate.jpg`)
-Main roads and the ring are rivers of warm light, all others creeks. Thousands of small warm windows on both sides; tubes and signs only in the heart of a quarter, on our ground. Mean brightness of 255 at REST, signs and lamps left out: ours 69, theirs in open tiers 36, tiers not open yet 27, nobody's 25; red lamps on some high roofs, Solace green on the great blocks. The water has a net of light that moves; what is far off lies in haze; a green beam stands on their HQ.
+Main roads and the ring are rivers of warm light, all others creeks. Thousands of small warm windows on both sides; tubes and signs only in the heart of a quarter, on our ground. Mean brightness of 255 at REST, signs and lamps left out: ours 66, theirs in open tiers 36, tiers not open yet 26, nobody's 25; red lamps on some high roofs, Solace green on the great blocks. The water has a net of light that moves; what is far off lies in haze; a green beam stands on their HQ.
 Not as good as the plate: no curved roads or bridges of light (the browser city has straight streets), their HQ (`GenomeCore`, shared by all views, 200 m wide) is thin from here, so its five lengths are hard to tell apart, the green of their district is only on its great blocks.
 
 ## Districts
