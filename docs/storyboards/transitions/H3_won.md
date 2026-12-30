@@ -25,7 +25,7 @@ Filmed (`--demo-campaign-end=won`): about 4 s of a grid with one pink sign, then
 | 6 | 6.30-7.60 | Photo slaps on the wall by the gate, TAKEN under its name | knock 5 px each | photo, word | holds | none | TAKEN, yellow | lights |
 | 7 | 7.60-9.60 | Back and up the way we came in | H1's path reversed, `travel` | Core, held in the picture | their dark comes in from both sides | none | word peels first | Core |
 | 8 | 9.80-12.20 | One front of light from the Core, street by street, round our own ground and out to the shore | still; drift under 2 % | outward with the front | theirs black to ours | front, hard torn edge (E2's) | none | Core |
-| 9 | 12.40-14.20 | Everybody who was ever with us, in the order they came, 0.12 s apart at most. Alive: whole. Lost: a frame without a middle. The winner last, a third larger | still | along the row, into the holes | the city through the frames | none | names | city |
+| 9 | 12.40-14.20 | Everybody who was ever with us, in the order they came, 0.12 s apart at most. Alive: whole. Lost: dim, crossed out in red. The winner last, a third larger | still | along the row, into the holes | the city through the frames | none | names | city |
 | 10 | 14.40-14.80 | OVERTHROWN slaps on | knock 4 px | word | word lightest | none | yellow sticker | all |
 | 11 | 15.30-15.50 | THEIR FILE | still | verb | holds | traffic, smoke, water live on | verb | all |
 
