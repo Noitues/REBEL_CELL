@@ -19,17 +19,23 @@ uniform vec3 car = vec3(0.0); // where it stands (world x, z), 1: there is one, 
 uniform float front = 0.0;
 uniform float bulk = 1.0; // of its size on the map
 uniform float out_share = 0.0;
+uniform vec4 boom = vec4(0.0); // a flashover: where (world x, z), how far round (0 = none), seconds since the fire began
+uniform float blast = 1.15; // so much higher than later they stand in it
 uniform float dusks = 1.0; // how dark it is behind them
 uniform vec4 stands[12]; // units (world x, z, reach): each in a pocket of low flames, and what burns behind it is dark
 varying float seed;
 varying float young; // 1 as the fire comes, 0 a blink later
 varying float strong; // 1 as it takes hold, 0 at rest
+varying float hot; // 1: in the flash of a flashover
 varying float dusk; // 1: behind a unit, its loop and its name
 
 void vertex() {
 	seed = INSTANCE_CUSTOM.y;
-	float past = front - INSTANCE_CUSTOM.x;
 	bool of_car = INSTANCE_CUSTOM.z > 0.0;
+	float far = distance(MODEL_MATRIX[3].xz, boom.xy), blow = boom.w + 0.15 * far / max(boom.z, 0.001);
+	bool in_boom = far < boom.z && !of_car;
+	float past = front - (in_boom ? min(INSTANCE_CUSTOM.x, blow) : INSTANCE_CUSTOM.x), since = front - blow; // all of it at once
+	hot = in_boom && since > 0.0 ? 1.0 - smoothstep(0.13, 0.28, since) : 0.0;
 	float map = smoothstep(0.55, 0.8, bulk);
 	young = 1.0 - smoothstep(0.04, 0.1, past);
 	strong = 1.0 - smoothstep(0.2, flare.x, past);
@@ -55,20 +61,21 @@ void vertex() {
 		if (length(o) < reach * 0.74) size = vec2(0.0); // the street is bare and black under it
 		else {
 			float most = 9.0; // and round it they are low, those before it no higher than its knees
-			if (before > -0.15 * reach && beside < reach * 0.6 + size.x * 0.3) most = max(0.2, before / reach * eye.y - 0.1);
-			else most = mix(0.6, 2.6, smoothstep(0.9, 2.6, length(o) / reach));
+			if (before > -0.15 * reach && beside < reach * 0.6 + size.x * 0.3) most = max(0.2, (1.0 - 0.5 * hot) * before / reach * eye.y - 0.1);
+			else most = mix(0.6, 2.4, smoothstep(0.9, 2.6, length(o) / reach)) + 9.0 * smoothstep(2.6, 5.0, length(o) / reach);
 			size *= min(1.0, most * reach / max(size.y, 0.001));
 		}
 	}
+	size *= vec2(1.0 + 0.6 * blast * hot, 1.0 + blast * hot);
 	vec3 p = foot + right * VERTEX.x * size.x + normalize(rise + vec3(0.1, 0.0, 0.0)) * VERTEX.y * size.y;
 	vec4 seen = VIEW_MATRIX * vec4(p, 1.0);
 	dusk = 0.0;
 	for (int i = 0; i < 12; i++) {
 		if (stands[i].z <= 0.0) continue;
 		vec2 o = (seen.xy - (VIEW_MATRIX * vec4(stands[i].x, 0.0, stands[i].y, 1.0)).xy) / stands[i].z;
-		dusk = max(dusk, 1.0 - smoothstep(0.75, 1.25, length((o - vec2(0.0, 3.3)) / vec2(2.9, 3.6))));
+		dusk = max(dusk, 1.0 - smoothstep(0.75, 1.25, length((o - vec2(0.0, 3.3)) / vec2(2.6, 3.4))));
 	}
-	dusk *= (of_car ? 0.0 : dusks * (1.0 - map)) * smoothstep(0.12, 0.45, past);
+	dusk *= (1.0 - hot) * (of_car ? 0.0 : dusks * (1.0 - map)) * smoothstep(0.12, 0.45, past);
 	POSITION = PROJECTION_MATRIX * (seen + vec4(0.0, 0.0, INSTANCE_CUSTOM.z + over * (1.0 - map), 0.0));
 }
 
@@ -97,12 +104,13 @@ void fragment() {
 	body += (rb_hash(floor(vec2(p.x * 13.0 + p.y * 5.0, p.y * 7.0 - t * 1.1)) + seed) - 0.5) * 0.09; // broken into facets
 	vec3 col = vec3(0.0);
 	float px = clamp(fwidth(body) * 2.2, 0.012, 0.045); // a big flame has no thicker an edge than a small one
-	float a = 0.0, cool = 0.05 * (1.0 - strong) + 0.34 * dusk;
+	float a = 0.0, cool = 0.03 * (1.0 - strong) + 0.17 * dusk - 0.12 * hot;
 	if (body > px * 0.6) { col = mix(edge, outer, 0.35 * (1.0 - dusk)); a = 1.0; }
 	if (body > px * 0.8 + 0.1) col = outer * mix(1.15, 0.72, dusk);
 	if (body > 0.24 + cool) col = middle * mix(1.18, 0.7, dusk);
-	if (body > 0.41 + 0.14 * seed + cool) col = core * mix(1.25, 0.75, dusk);
-	if (young > 0.5 && a > 0.0) col = body > 0.3 ? vec3(1.15, 1.02, 0.62) : (body > 0.12 ? core : middle); // the front itself: a blink of pale yellow
+	if (body > 0.41 + 0.14 * seed + cool) col = core * mix(1.25, 0.8, dusk);
+	if (hot > 0.35 && a > 0.0) col = body > 0.34 ? vec3(1.75, 1.6, 1.2) : (body > 0.14 ? core * 1.25 : middle); // near white, then as ever
+	else if (young > 0.5 && a > 0.0) col = body > 0.3 ? vec3(1.15, 1.02, 0.62) : (body > 0.12 ? core : middle); // the front itself: a blink of pale yellow
 	vec2 e = vec2(p.x * 9.0, p.y * 9.0 - t * 2.6);
 	vec2 ec = floor(e);
 	float ember = step(0.93, rb_hash(ec + seed)) * step(length(fract(e) - 0.5), 0.13) * step(0.3, p.y) * step(p.y, 0.95);
