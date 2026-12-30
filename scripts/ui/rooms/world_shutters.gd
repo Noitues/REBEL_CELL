@@ -9,10 +9,12 @@ var _nodes: Dictionary = {}  # bay -> [mesh, its reflection]
 var _up: Dictionary = {}
 var _goal: Dictionary = {}
 var _slit: Dictionary = {}
+## Seconds until each may come down for the first time: they fall one after another along the street as it comes into sight.
+var _wait: Dictionary = {}
 var _mat := ShaderMaterial.new()
 
 
-## Hangs one before every bay of `street`; `kinds`: bay -> the kind of its room, for the colour of the slit.
+## Hangs one before every bay of `street`, rolled up; `kinds`: bay -> the kind of its room, for the colour of the slit.
 func _init(street: WorldStreet, kinds: Dictionary) -> void:
 	var look: Dictionary = StreetRouteConfigData.shipped().world
 	_mat.shader = SHUTTER
@@ -44,7 +46,8 @@ func _init(street: WorldStreet, kinds: Dictionary) -> void:
 		_nodes[ids[i]] = [node, twin]
 		_slit[ids[i]] = lerpf(float(look["slit"][0]), float(look["slit"][1]), luck) if ajar else 0.0
 		_goal[ids[i]] = _slit[ids[i]]
-		_hang(ids[i], _slit[ids[i]])
+		_wait[ids[i]] = i * float(look["shutter_each"])
+		_hang(ids[i], 1.0)
 
 
 ## The room behind bay `id` can be seen from now on, or not any more.
@@ -55,8 +58,10 @@ func open(id: String, on: bool) -> void:
 ## Rolls them on by `delta` seconds; `at_once` without motion.
 func roll(delta: float, at_once: bool) -> void:
 	for id: String in _goal:
-		if _up[id] != _goal[id]:
-			_hang(id, _goal[id] if at_once else move_toward(_up[id], _goal[id], delta / float(StreetRouteConfigData.shipped().world["shutter_s"])))
+		var late := maxf(0.0, delta - float(_wait[id]))
+		_wait[id] = 0.0 if at_once else maxf(0.0, float(_wait[id]) - delta)
+		if _up[id] != _goal[id] and (at_once or late > 0.0):
+			_hang(id, _goal[id] if at_once else move_toward(_up[id], _goal[id], late / float(StreetRouteConfigData.shipped().world["shutter_s"])))
 
 
 ## How far the one before bay `id` is up (0 to 1).
@@ -78,4 +83,5 @@ func clear() -> void:
 			if is_instance_valid(n):
 				(n as Node).queue_free()
 	_nodes.clear()
+	_wait.clear()
 	_goal.clear()

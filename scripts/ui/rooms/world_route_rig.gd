@@ -7,6 +7,8 @@ var world: World = null
 ## The hall the camera goes to, is in, or comes from (null in the street).
 var hall: WorldRoom = null
 var _hall_id := ""
+## Seconds a frame counts for a shutter at most: the frame that raised the street is a long one, and they are seen coming down after it.
+const LONGEST_FRAME := 0.1
 var _walked: Dictionary = {}
 ## Before the rooms the run cannot go to now (null until the street stands).
 var shutters: WorldShutters = null
@@ -44,10 +46,10 @@ func _process(delta: float) -> void:
 		world.show_from(world.shown())  # the shutters take the World's numbers too
 		for id: String in _light:
 			_show_room(id)
-		shutters.roll(0.0, true)
+		shutters.roll(0.0, _instant())
 		prepared.emit()
 	if shutters != null:
-		shutters.roll(delta, _instant())
+		shutters.roll(minf(delta, LONGEST_FRAME), _instant())
 	if moving():
 		_gone += delta / _lasts
 		if _gone >= 1.0:

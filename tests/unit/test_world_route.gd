@@ -64,6 +64,23 @@ func test_shutters_are_down_where_the_run_cannot_go() -> void:
 		assert_lt(up.call(id), 0.5, id)
 
 
+func test_the_shutters_come_down_one_after_another() -> void:
+	var some := WorldShutters.new(_world.street, {})
+	assert_eq(some.up_of("r7_1"), 1.0, "rolled up when the street comes into sight")
+	for i in 3:
+		some.roll(0.05, false)
+	assert_lt(some.up_of("r0_0"), 1.0, "the first falls")
+	assert_eq(some.up_of("r7_1"), 1.0, "the last still waits")
+	var rest := WorldShutters.new(_world.street, {})
+	rest.roll(0.0, true)
+	for i in 60:
+		some.roll(0.05, false)
+	for bay: String in _world.street.fronts.rooms:
+		assert_eq(some.up_of(bay), rest.up_of(bay), "both end shut: " + bay)
+	some.clear()
+	rest.clear()
+
+
 func test_the_way_into_a_fight_ends_where_the_ring_hangs() -> void:
 	_view.passage_begin("L3_1", true, {"ring": true})
 	_view.passage_camera(1.0)
