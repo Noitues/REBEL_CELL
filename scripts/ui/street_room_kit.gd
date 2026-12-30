@@ -194,11 +194,13 @@ static func build_mesh(room: Dictionary, kind: String, elite: bool, col: Color, 
 	v["s"] = Surface.SIDE
 	for sx: float in [-0.5, 0.5]:
 		_quad(v, at.call(sx, 0.0, 0.0), at.call(sx, 1.0, 0.0), at.call(sx, 1.0, 1.0), at.call(sx, 0.0, 1.0), side_c * 0.8, side_c * 0.6, side_c * 0.45, side_c * 0.6)
+	# In a hall deeper than a room (`prop_depth`) the things stand as near its back wall as in a room.
+	var near := float(cfg.get("prop_depth", d)) / d
 	for b: Array in ([] if bare else props(kind, elite) + DETAILS):
 		var c := col * 1.1 if int(b[6]) == 1 else prop
 		c.a = 1.0
 		v["s"] = Surface.LIT if int(b[6]) == 1 else Surface.PROP
-		_box(v, at, float(b[0]), float(b[1]), float(b[2]), float(b[3]), float(b[4]), float(b[5]), c)
+		_box(v, at, float(b[0]), float(b[1]), float(b[2]), float(b[3]), 1.0 - (1.0 - float(b[4])) * near, 1.0 - (1.0 - float(b[5])) * near, c)
 	# The frame round the window: four bars in the opening plane, flush with the room edges.
 	var fb: float = float(cfg["frame_bu"])
 	var fs: float = fb / w
@@ -209,6 +211,29 @@ static func build_mesh(room: Dictionary, kind: String, elite: bool, col: Color, 
 	_box(v, at, -0.5, 0.5, 0.0, fv, -ft, ft, frame_c)
 	_box(v, at, -0.5, -0.5 + fs, 0.0, 1.0, -ft, ft, frame_c)
 	_box(v, at, 0.5 - fs, 0.5, 0.0, 1.0, -ft, ft, frame_c)
+	return _mesh(v)
+
+
+## A window through a wall: its middle at plan x `x`, its frame in the plane plan y `y_out`, its reveal back to `y_in`, its foot at `z0`, `size` large;
+## `bar` = how broad the frame is. Same axes and faces as `build_mesh`.
+static func window_mesh(x: float, y_out: float, y_in: float, z0: float, size: Vector2, bar: float, cfg: Dictionary) -> ArrayMesh:
+	var v := {"p": PackedVector3Array(), "c": PackedColorArray(), "u": PackedVector2Array(), "f": PackedFloat32Array(), "s": Surface.PROP}
+	var d := y_in - y_out
+	var at := func(ss: float, tt: float, vv: float) -> Vector3: return Vector3(x + ss * size.x, z0 + vv * size.y, -(y_out + tt * d))
+	var dark := _rgb(cfg["prop"])
+	var lit := _rgb(cfg["frame"]) * float(cfg["frame_gain"])
+	lit.a = FRAME_ALPHA
+	var fs := bar / size.x
+	var fv := bar / size.y
+	for side: Array in [[-0.5, 0.5, 1.0 - fv, 1.0], [-0.5, 0.5, 0.0, fv], [-0.5, -0.5 + fs, 0.0, 1.0], [0.5 - fs, 0.5, 0.0, 1.0]]:
+		v["s"] = Surface.PROP
+		_box(v, at, side[0], side[1], side[2], side[3], 0.02, 1.0, dark)
+		v["s"] = Surface.FRAME
+		_box(v, at, side[0], side[1], side[2], side[3], -0.02, 0.02, lit)
+	return _mesh(v)
+
+
+static func _mesh(v: Dictionary) -> ArrayMesh:
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = v["p"]

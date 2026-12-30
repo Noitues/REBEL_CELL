@@ -43,8 +43,8 @@ The orchestrator reviews and approves; nothing is built from an unapproved board
 | firstnight: the start of a campaign | A3, A6, B4 | helper firstnight | A3 approved, building; A6 revised (a real flight); B4 shelved (no hub events in the rules) |
 | end: won and lost | H1, H3, H6 | helper end | approved |
 | stickers | G2 | helper answer | approved |
-| world: one city, never left | all edges | helper world | stage 1 approved (city to street in one take, `WORLD.md` on its branch); building |
-| fight: the four-wedge fight | C1, D1 | helper fight | boarding |
+| world: one city, never left | all edges | helper world | `World` is on the hub: one city, one camera, title to street (`WORLD.md`); its screens move over one at a time |
+| fight: the four-wedge fight | C1, D1 | helper fight | approved: the ring is the lock on the room's door |
 
 ## Always within reach (designer, 2026-12-30)
 The designer confirmed "down is in" and added: "Several UI aspects should be always available like the pause menu, like the HQ panel, crew panel, etc. they all provide information necessary for players to understand their power, abilities, and options during raids, netrun combats. Only not available while in the title screen."

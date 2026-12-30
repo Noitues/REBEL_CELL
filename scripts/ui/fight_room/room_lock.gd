@@ -1,8 +1,9 @@
 class_name RoomLock
 extends Node3D
 ## The fight's ring as the lock on a room's back door (group "fight", docs/storyboards/transitions/fight_rest.md): collar, lamp, the two
-## leaves that part with half of the ring each, and the store behind them. It knows nothing of the fight. Whoever draws the ring asks
-## `ring_px()` where it stands and gives the ring's picture as `face`; whoever tells the fight gives it a `LockTake` state (`put`).
+## leaves that part with half of the ring each. It knows nothing of the fight. Whoever draws the ring asks
+## `ring_px()` where it stands and gives the ring's picture as `face`; whoever tells the fight gives it a `LockTake` state (`put`). It hangs in a hall of
+## the World (`WorldRoom`, whose child it is) or in a room of the old street; what lies behind its leaves is the room's own store.
 
 const FACE_Z := 0.075  ## the ring's face and the collar's front stand this far off the door (BU)
 const COLLAR_Z := 0.09
@@ -26,6 +27,7 @@ var state: Dictionary = {}
 
 var _rig: RouteRig
 var _view: StreetRouteView
+var _hall: WorldRoom = null  # in the World
 var _framed := true
 var _mat: ShaderMaterial
 var _cfg: Dictionary
@@ -35,12 +37,14 @@ var _bars: Array[MeshInstance3D] = []
 var _wall := Vector2.ZERO  # the back wall's size (BU)
 var _mid := Vector3.ZERO  # the ring's middle on the door
 var _r := 0.0
+var _down := 0.0  # the hall's camera looks a little under the wall's middle: a ring that stands off the wall hangs so much lower (BU)
 var _px := 0.0  # BU of a px at `ref_h` when the camera stands
 var _energy := 1.0
 var _door_was := 0
 
 
 ## Hangs a lock on room `id` of `view`; `stand` is the passage that will bring the camera (its `ring`, or its `margin` and `deep`). A boss's door has `bars` across it, one for each time it will change.
+## In the World the hall is built with it. Null when the room cannot be shown.
 ## `framed` = false: the fight screen brings its own frame and none is built (`rooms.lock.frame` false says so for every screen).
 static func hang(view: StreetRouteView, id: String, stand: Dictionary, bars: int = 0, framed: bool = true) -> RoomLock:
 	var lock := RoomLock.new()
@@ -49,6 +53,10 @@ static func hang(view: StreetRouteView, id: String, stand: Dictionary, bars: int
 	lock._rig = view.rig
 	lock._view = view
 	lock._framed = framed
+	if view is WorldRouteView:
+		lock._hall = (view as WorldRouteView).ground().open_hall(id)
+		if lock._hall == null:
+			return null  # this room has no place in the World's street
 	lock._build(view, stand, bars)
 	return lock
 
@@ -103,9 +111,8 @@ func put(s: Dictionary) -> void:
 	state = s
 	for i in _leaves.size():
 		_leaves[i].position.x = (-1.0 if i == 0 else 1.0) * _way()
-	put_light(s)
+		_seat(_leaves[i])
 	_rig.set_room_energy(room, _energy * float(s["level"]))
-	_mat.set_shader_parameter(&"door_open", _way() / _wall.x)  # the floor before it takes the store's light
 	var ours := float(s["lime"])
 	_mat.set_shader_parameter(&"plate_k", 1.0)
 	if ours > 0.0:
@@ -119,6 +126,8 @@ func put(s: Dictionary) -> void:
 		_view.passage_pool(1.0 - ours)  # nothing dark lies before an open store
 	_mat.set_shader_parameter(&"lime_run", float(s["run"]))
 	_rig.set_room_walked(room, float(s["lime"]) * float(StreetRouteConfigData.shipped().rooms["walked_k"]))
+	_mat.set_shader_parameter(&"door_open", _way() / _wall.x)  # after the rig, which has its own door in there
+	put_light(s)
 
 
 ## Only the lock's own lights of a state: lamp and seam. The room's light stays whose it is (a passage's, on the way in).
@@ -126,8 +135,14 @@ func put_light(s: Dictionary) -> void:
 	var red := float(s["red"])
 	var lamp := _rgb(_cfg["crack"]).lerp(_rgb(StreetRouteConfigData.shipped().rooms["walked_light"]), float(s["lime"]))
 	var crack := _rgb(_cfg["crack"]).lerp(_rgb(_cfg["crack_red"]), red)
-	_mat.set_shader_parameter(&"lamp_k", float(s["lamp"]))
-	_mat.set_shader_parameter(&"lamp_col", lamp.lerp(_rgb(_cfg["crack_red"]), red * 0.75))
+	if _hall == null:
+		_mat.set_shader_parameter(&"door_lamp", float(s["lamp"]))
+		_mat.set_shader_parameter(&"lamp_col", lamp.lerp(_rgb(_cfg["crack_red"]), red * 0.75))
+	else:
+		# One lamp in a hall: this one, with the hall's own light.
+		var tint := RoomMaterial.color_of(_hall.kind, bool(_view.data.rooms()[room]["elite"])).lerp(_rgb(StreetRouteConfigData.shipped().rooms["walked_light"]), float(s["lime"]))
+		_mat.set_shader_parameter(&"lamp_gain", float(_hall.look["lamp_gain"]) * float(s["lamp"]))
+		_mat.set_shader_parameter(&"lamp_tint", tint.lerp(_rgb(_cfg["crack_red"]), red * 0.75))
 	_mat.set_shader_parameter(&"crack", Color(crack.r, crack.g, crack.b, float(s["crack"])))
 
 
@@ -164,32 +179,25 @@ func _way() -> float:
 
 func _screen(local: Vector3) -> Vector2:
 	var w := transform * local
+	if _hall != null:
+		w = _hall.global_transform * w
+		return _rig.to_screen([w.x, w.y, w.z])
 	return _rig.to_screen([w.x, -w.z, w.y])
 
 
 func _build(view: StreetRouteView, stand: Dictionary, bars: int) -> void:
 	_cfg = StreetRouteConfigData.shipped().rooms["lock"]
-	var r: Dictionary = view.data.rooms()[room]
+	var r: Dictionary = view.data.rooms()[room] if _hall == null else _hall.room()
 	var f := StreetRoomKit.frame_of(r)
 	var o: Vector2 = Vector2(f["origin"]) + Vector2(f["t"]) * float(f["depth"])
 	var s: Vector2 = f["s"]
 	var t: Vector2 = f["t"]
-	print_verbose("RoomLock frame ", f)
 	transform = Transform3D(Basis(Vector3(s.x, 0.0, -s.y), Vector3.UP, Vector3(-t.x, 0.0, t.y)), Vector3(o.x, float(f["z0"]), -o.y))
 	_wall = Vector2(float(f["width"]), float(f["z1"]) - float(f["z0"]))
-	var from: NetrunPose = view.rig.pose
-	var aspect := view.size.x / maxf(view.size.y, 1.0)
-	var at: Dictionary = StreetRouteConfigData.shipped().passages["common"]
-	var pose := RoomPath.before_ring(r, from, aspect, float(at["ring"]["wall"]), float(at["ring"]["mid_y"])) if stand.has("ring") \
-		else RoomPath.inside(r, from, aspect, float(stand.get("margin", at["margin"])), float(stand.get("deep", at["deep"])))
-	# Square to the wall a px at `ref_h` is this much of it: the ring has one size on the screen in every room.
-	var a := view.rig.to_screen([o.x, o.y, f["z0"]], pose)
-	var b := view.rig.to_screen([o.x, o.y, f["z1"]], pose)
-	_px = _wall.y / absf(a.y - b.y) * view.size.y / float(_cfg["ref_h"])
-	var near := 1.0 - FACE_Z / pose.dist  # it stands nearer than the wall
+	var near := _measure(view, r, f, stand)
 	_r = float(_cfg["ring_px"]) * _px * near
-	_mid = Vector3(0.0, _wall.y * 0.5, 0.0)  # where the camera looks: near or far, it stands in the middle of the ring
-	_mat = (view.rig.room_mesh(room) as MeshInstance3D).material_override as ShaderMaterial
+	_mid = Vector3(0.0, _wall.y * 0.5 - _down, 0.0)
+	_mat = _body().material_override as ShaderMaterial
 	view.rig.set_room_bare(room, true)
 	_mat.set_shader_parameter(&"locked", true)
 	_door_was = int(_mat.get_shader_parameter(&"door"))
@@ -200,22 +208,60 @@ func _build(view: StreetRouteView, stand: Dictionary, bars: int) -> void:
 	_mat.set_shader_parameter(&"livery", _rgb(_cfg["livery"]))
 	_mat.set_shader_parameter(&"livery_k", float(_cfg["livery_k"]))
 	_energy = float(_mat.get_shader_parameter(&"energy"))
-	view.rig.view.add_to_layer(&"props", self)
+	if _hall != null:
+		_hall.add_child(self)
+	else:
+		view.rig.view.add_to_layer(&"props", self)
 	var colour := _wall_colour()
 	for side: float in [-1.0, 1.0]:
 		_leaf(side, colour, near)
-	_store()
-	_dress(float(f["depth"]))
+	_dress(float(f["depth"]) if _hall == null else float(_hall.look["props"]))
 	_lamp()
 	if bars > 0:
 		_bar_door(near, bars)
+	_seat(self)
+	for leaf in _leaves:
+		_seat(leaf)
 	state = LockTake.rest(_cfg["take"])
 	put_light(state)
 
 
+## How large a px is when the camera stands (`_px`); returns how much smaller a thing at the ring's face is there than on the wall.
+func _measure(view: StreetRouteView, r: Dictionary, f: Dictionary, stand: Dictionary) -> float:
+	var at: Dictionary = StreetRouteConfigData.shipped().passages["common"]
+	var aspect := view.size.x / maxf(view.size.y, 1.0)
+	if _hall != null:
+		_px = _wall.x / (float(at["ring"]["wall"]) * aspect * float(_cfg["ref_h"]))
+		var pose := _hall.ring_pose(aspect)
+		var off := pose.wide * 0.5 / tan(deg_to_rad(pose.lens) * 0.5) / _hall.global_basis.x.length()
+		_down = (0.5 - float(at["ring"]["mid_y"])) * _wall.x / (float(at["ring"]["wall"]) * aspect) * FACE_Z / off
+		return 1.0 - FACE_Z / off
+	var o: Vector2 = Vector2(f["origin"]) + Vector2(f["t"]) * float(f["depth"])
+	var from: NetrunPose = view.rig.pose
+	var pose := RoomPath.before_ring(r, from, aspect, float(at["ring"]["wall"]), float(at["ring"]["mid_y"])) if stand.has("ring") \
+		else RoomPath.inside(r, from, aspect, float(stand.get("margin", at["margin"])), float(stand.get("deep", at["deep"])))
+	# Square to the wall a px at `ref_h` is this much of it: the ring has one size on the screen in every room.
+	var a := view.rig.to_screen([o.x, o.y, f["z0"]], pose)
+	var b := view.rig.to_screen([o.x, o.y, f["z1"]], pose)
+	_px = _wall.y / absf(a.y - b.y) * view.size.y / float(_cfg["ref_h"])
+	return 1.0 - FACE_Z / pose.dist
+
+
+## The room's own mesh.
+func _body() -> MeshInstance3D:
+	return _hall.hall if _hall != null else _rig.room_mesh(room)
+
+
+## Tells the meshes of `n` where they stand in the hall.
+func _seat(n: Node3D) -> void:
+	for m in n.get_children():
+		if m is MeshInstance3D and (m as MeshInstance3D).material_override == _mat:
+			(m as MeshInstance3D).set_instance_shader_parameter(&"seat", position + (n.position if n != self else Vector3.ZERO))
+
+
 ## The back wall's own colour at the floor (as `StreetRoomKit.build_mesh` has it), read from its mesh.
 func _wall_colour() -> Color:
-	var arrays := (_rig.room_mesh(room).mesh as ArrayMesh).surface_get_arrays(0)
+	var arrays := (_body().mesh as ArrayMesh).surface_get_arrays(0)
 	return (arrays[Mesh.ARRAY_COLOR] as PackedColorArray)[0]
 
 
@@ -285,46 +331,6 @@ func _half_face(side: float) -> ArrayMesh:
 	return mesh
 
 
-## What they kept there: a shallow lit store, full shelves down both sides and along the back, a stand for each thing to take.
-func _store() -> void:
-	var kit := LockKit.new()
-	var c := _rgb(_cfg["store"])
-	var low := c * 0.22
-	var dim := c * 0.12
-	var w := LockKit.DOOR_HALF * _wall.x
-	var h := LockKit.DOOR_TALL * _wall.y
-	var z := -float(_cfg["store_deep"])
-	var near := -LEAF_THICK - 0.02
-	var side := StreetRoomKit.Surface.SIDE
-	kit.quad(PackedVector3Array([Vector3(-w, 0, z), Vector3(w, 0, z), Vector3(w, h, z), Vector3(-w, h, z)]), [low, low, c, c], side, LockKit.STORE)
-	kit.quad(PackedVector3Array([Vector3(-w, 0, near), Vector3(-w, 0, z), Vector3(-w, h, z), Vector3(-w, h, near)]), [dim, low, c, low], side, LockKit.STORE)
-	kit.quad(PackedVector3Array([Vector3(w, 0, z), Vector3(w, 0, near), Vector3(w, h, near), Vector3(w, h, z)]), [low, dim, low, c], side, LockKit.STORE)
-	kit.quad(PackedVector3Array([Vector3(-w, 0, near), Vector3(w, 0, near), Vector3(w, 0, z), Vector3(-w, 0, z)]), [dim, dim, low, low], StreetRoomKit.Surface.FLOOR, LockKit.STORE)
-	kit.quad(PackedVector3Array([Vector3(-w, h, near), Vector3(w, h, near), Vector3(w, h, z), Vector3(-w, h, z)]), [dim, dim, low, low], StreetRoomKit.Surface.CEILING, LockKit.STORE)
-	var steel := _rgb(_cfg["steel"])
-	var lamp := StreetRoomKit.Surface.LIT
-	kit.box(Vector3(0.0, h * 0.93, z + 0.12), Vector3(w * 1.2, 0.05, 0.08), c * 1.5, lamp)
-	# Shelves along the back with what lies on them: crates of three sizes, never two alike side by side.
-	for row in 4:
-		var y := h * (0.20 + 0.19 * row)
-		kit.box(Vector3(0.0, y, z + 0.14), Vector3(w * 1.96, 0.035, 0.26), steel * 0.8)
-		for i in 9:
-			var k := posmod(i * 5 + row * 7, 11)
-			if k < 2:
-				continue
-			var tall := h * (0.055 + 0.012 * (k % 5))
-			var tone := steel * (0.35 + 0.13 * (k % 4)) if k % 3 != 0 else _rgb(_cfg["livery"]) * 0.30
-			kit.box(Vector3(w * (-0.88 + 0.22 * i), y + 0.018 + tall * 0.5, z + 0.16), Vector3(w * (0.13 + 0.012 * (k % 4)), tall, 0.18), tone)
-	# Three stands in the light: what there is to take stands over them.
-	for i: int in [-1, 0, 1]:
-		var x := float(i) * (float(_cfg["loot_px"][0]) + float(_cfg["loot_px"][2])) * _px
-		var top := _mid.y - (float(_cfg["loot_px"][1]) * 0.5 + 8.0) * _px
-		kit.box(Vector3(x, top * 0.5, z * 0.3), Vector3(w * 0.24, top, 0.24), steel * 0.45)
-		kit.box(Vector3(x, top, z * 0.3), Vector3(w * 0.34, 0.05, 0.32), steel * 1.2)
-		kit.box(Vector3(x, top - 0.045, z * 0.3 + 0.15), Vector3(w * 0.26, 0.018, 0.02), _rgb(_cfg["livery"]), lamp)
-	_mesh(kit, self)
-
-
 ## The room's own things stand along its side walls, out of the way of the door: cabinets with their small lights, a duct, cables.
 func _dress(depth: float) -> void:
 	var kit := LockKit.new()
@@ -334,7 +340,7 @@ func _dress(depth: float) -> void:
 		for i in 3:
 			var tall := _wall.y * (0.46 + 0.09 * posmod(i * 2 + (1 if side > 0.0 else 0), 3))
 			var z := depth * (0.16 + 0.24 * i)
-			kit.box(Vector3(side * _wall.x * 0.455, tall * 0.5, z), Vector3(_wall.x * 0.09, tall, depth * 0.17), prop, solid)
+			kit.box(Vector3(side * _wall.x * 0.465, tall * 0.5, z), Vector3(_wall.x * 0.07, tall, depth * 0.17), prop, solid)
 		kit.box(Vector3(side * _wall.x * 0.44, _wall.y * 0.90, depth * 0.5), Vector3(_wall.x * 0.07, _wall.y * 0.07, depth), prop, solid)
 		kit.box(Vector3(side * _wall.x * 0.485, _wall.y * 0.45, 0.05), Vector3(0.05, _wall.y * 0.9, 0.05), prop, solid)
 	_mesh(kit, self)
@@ -351,6 +357,9 @@ func _lamp() -> void:
 	for x: float in [-0.4, 0.4]:
 		kit.box(Vector3(x * wide, (y + _wall.y) * 0.5, 0.22), Vector3(0.02, _wall.y - y, 0.02), steel * 0.5)
 	_mat.set_shader_parameter(&"lamp_y", y)
+	if _hall != null:
+		_mat.set_shader_parameter(&"lamp_rest", float(_cfg["hall_rest"]))
+		_mat.set_shader_parameter(&"lamp_at", position + Vector3(0.0, y, 0.0))
 	_mesh(kit, self)
 
 

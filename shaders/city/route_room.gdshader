@@ -27,6 +27,21 @@ uniform float store_depth = 0.45;
 uniform sampler2D crest : source_color, filter_linear_mipmap, repeat_disable;
 uniform float crest_k = 0.0;
 uniform float drain = 0.0;
+// The dark behind a fight's ring, in the picture itself: `pool_k` of it; its middle and radius in shares of the picture's height, how dark, how far full.
+uniform float pool_k = 0.0;
+uniform vec4 pool = vec4(0.4333, 0.4583, 0.5, 0.75);
+// A hall in the World: one lamp at `lamp_at` (the mesh's own axes) throws its cone down on the back wall; all else falls into the dark, and the room's colour is
+// the lamp's light, not paint. From far off the whole room glows (`lamp_far`: from where to where the eye sees it as a glow, BU): that is how one finds it.
+uniform float lamp_k = 0.0;
+uniform vec3 lamp_at = vec3(0.0);
+uniform vec2 lamp_far = vec2(6.0, 18.0);
+uniform float lamp_rest = 0.1;
+uniform float lamp_gain = 1.7;
+uniform vec3 lamp_tint : source_color = vec3(1.0);
+// A hall behind a window: from outside only what is seen through the window is there (the hall is wider than it, and may stand beside an alley).
+// Its middle and half its size, the mesh's own axes; 0 = no window.
+uniform vec3 window_mid = vec3(0.0);
+uniform vec2 window_half = vec2(0.0);
 // The kind's sticker on the door or the wall, and the Cell's own, slapped on every room we have been through.
 uniform sampler2D mark : source_color, filter_linear_mipmap, repeat_disable;
 uniform float mark_k = 1.0;
@@ -45,10 +60,10 @@ uniform vec3 rust : source_color = vec3(0.42, 0.16, 0.05);
 uniform vec3 ink : source_color = vec3(0.012, 0.01, 0.022);
 
 // Group "fight": a lock hangs on this room's door (`RoomLock`). `locked` = the door's leaves are their own meshes (surface 0, face 1)
-// and the back wall has a hole where they stand; `lamp_k` = the lamp over the door, `crack` = the light of the store at the seam
+// and the back wall has a hole where they stand; `door_lamp` = the lamp over the door, `crack` = the light of the store at the seam
 // (rgb, a = how much of it), `print_tex` = the owner's print round it.
 uniform bool locked = false;
-uniform float lamp_k = 0.0;
+uniform float door_lamp = 0.0;
 uniform float lamp_y = 0.0;
 uniform vec4 crack = vec4(0.0);
 uniform vec3 lamp_col : source_color = vec3(1.0, 0.86, 0.62);
@@ -60,9 +75,17 @@ uniform float livery_k = 0.0;
 
 varying flat vec4 face;
 varying vec3 v_w;
+// Where a mesh that hangs in the hall stands, in the hall's own axes (`RoomLock`): the hall's lamp and window are counted in them.
+instance uniform vec3 seat = vec3(0.0);
+varying vec3 v_l;
+varying flat vec3 v_eye;
+varying flat float v_bu;
 
 void vertex() {
 	face = CUSTOM0;
+	v_l = VERTEX + seat;
+	v_eye = (inverse(MODEL_MATRIX) * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz + seat;
+	v_bu = length(MODEL_MATRIX[0].xyz);
 	v_w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
@@ -138,12 +161,19 @@ vec3 store(vec2 uv, vec3 ray, vec2 size, float half_w, float deep, float px) {
 
 void fragment() {
 	int surf = int(face.x + 0.5);
+	if (window_half.x > 0.0 && v_eye.z > window_mid.z && v_l.z < window_mid.z - 0.03) {
+		vec2 through = mix(v_eye, v_l, (v_eye.z - window_mid.z) / (v_eye.z - v_l.z)).xy - window_mid.xy;
+		if (abs(through.x) > window_half.x || abs(through.y) > window_half.y) {
+			discard;
+		}
+	}
 	vec2 size = max(face.yz, vec2(0.001));
 	vec2 uv = UV;
 	vec2 f = uv / size;
 	float px = max(max(length(dFdx(uv)), length(dFdy(uv))), 0.00001);
 	float fine = 1.0 - smoothstep(0.012, 0.045, px);
 	bool in_store = false;
+	vec3 shine = vec3(0.0);  // what glows by itself on a locked door: no lamp and no dark changes it
 	vec2 duvx = dFdx(UV);
 	vec2 duvy = dFdy(UV);
 	vec3 dwx = dFdx(v_w);
@@ -160,7 +190,11 @@ void fragment() {
 	}
 	bool on_leaf = surf == 0 && face.w > 0.5;
 	if (locked && surf == 0 && !on_leaf && abs(uv.x - size.x * 0.5) < size.x * 0.46 && uv.y < size.y * 0.965) {
-		discard;
+		// Between the leaves lies the store, the same one a room without a lock shows; behind a leaf nothing of the wall is left.
+		if (abs(uv.x - size.x * 0.5) >= door_open * size.x) {
+			discard;
+		}
+		in_store = true;
 	}
 	float seed = floor(size.x * 37.0) + floor(size.y * 91.0);
 	if (surf == 6) {
@@ -292,11 +326,11 @@ void fragment() {
 			vec2 l = vec2((uv.x - size.x * 0.5) / size.x, (lamp_y - uv.y) / size.x);
 			float wide = abs(l.x) / (0.20 + l.y * 0.62) + (rcl_vnoise2(uv * 2.2 + 7.0) - 0.5) * 0.12;
 			float cone = wide < 0.55 ? 1.0 : (wide < 0.85 ? 0.55 : (wide < 1.1 ? 0.2 : 0.0));
-			c += (c * 2.2 + 0.012) * lamp_col * lamp_k * cone * step(0.0, l.y) * mix(1.0, 0.35, smoothstep(0.0, 0.8, l.y));
+			c += (c * 2.2 + 0.012) * lamp_col * door_lamp * cone * step(0.0, l.y) * mix(1.0, 0.35, smoothstep(0.0, 0.8, l.y));
 			float seam = abs(uv.x - size.x * 0.5);
 			float edge = (rcl_vnoise2(vec2(uv.y * 7.0, 2.0)) - 0.5) * 0.05;
-			c = mix(c, crack.rgb * 1.6, (1.0 - smoothstep(0.012, 0.012 + px, seam)) * crack.a);
-			c += crack.rgb * crack.a * (seam + edge < 0.07 ? 0.34 : (seam + edge < 0.17 ? 0.12 : 0.0));
+			shine += crack.rgb * 1.6 * (1.0 - smoothstep(0.012, 0.012 + px, seam)) * crack.a;
+			shine += crack.rgb * crack.a * (seam + edge < 0.07 ? 0.34 : (seam + edge < 0.17 ? 0.12 : 0.0));
 		}
 		// The room's own edges are drawn: ink in every corner.
 		vec2 e = min(uv, size - uv) + wob + (on_leaf ? 1.0 : 0.0);
@@ -321,7 +355,7 @@ void fragment() {
 		float head = 1.0 + 0.8 * (1.0 - smoothstep(0.0, 0.10, lime_run - way)) * step(lime_run, 0.999);
 		float glow = d < 0.014 ? 1.0 : (d + edge < 0.060 ? 0.30 : (d + edge < 0.15 ? 0.09 : 0.0));
 		c = mix(c, ink, (1.0 - smoothstep(0.026, 0.026 + px, d)) * step(abs(p.x), half_w + 0.03));
-		c += walked_light * glow * wet * head;
+		shine += walked_light * glow * wet * head;
 	}
 	if (surf != 6 && !locked) {
 		c = mix(c, walked_light * (rcl_luma(c) * 1.25), walked_k * (surf == 4 || surf == 7 || face.w > 1.5 && surf < 4 ? 0.35 : 1.0));
@@ -342,7 +376,7 @@ void fragment() {
 			c = mix(c, vec3(0.75, 0.88, 0.95) * (0.06 + rcl_luma(c) * 1.8), cr.a * worn * crest_k);
 		}
 		if (walked_k > 0.0) {
-			vec4 sb = sticker(mark_b, uv, size * vec2(0.69, 0.24), vec2(side * 1.25, side * 1.25 / mark_b_aspect), 0.17);
+			vec4 sb = sticker(mark_b, uv, size * (locked ? vec2(0.75, 0.125) : vec2(0.69, 0.24)), vec2(side * 1.25, side * 1.25 / mark_b_aspect), 0.17);
 			c = mix(c, sb.rgb * dim, sb.a * 0.96);
 		}
 	}
@@ -367,9 +401,31 @@ void fragment() {
 		c = store(UV, vec3(dot(eye, along), eye.y, abs(dot(eye, into))), size, size.x * 0.40, size.x * store_depth, px);
 		c = mix(c, walked_light * rcl_luma(c) * 1.1, walked_k * 0.45);
 	}
+	if (lamp_k > 0.0 && !in_store) {
+		float near = lamp_k * (1.0 - smoothstep(lamp_far.x, lamp_far.y, length(CAMERA_POSITION_WORLD - v_w) / v_bu));
+		vec3 to = v_l - lamp_at;
+		float off = length(to.xz * vec2(1.0, 0.55)) / max(0.22 - to.y * 0.62, 0.05) + (rcl_vnoise2(v_l.xy * 3.1 + v_l.z) - 0.5) * 0.12;
+		float cone = off < 0.55 ? 1.0 : (off < 0.86 ? 0.55 : (off < 1.2 ? 0.2 : 0.0));
+		cone *= to.y > 0.12 ? 0.0 : 1.0 / (1.0 + 0.05 * dot(to, to));
+		float grey = rcl_luma(c);
+		vec3 cold = mix(vec3(0.80, 0.86, 1.0) * grey, c, 0.3);
+		vec3 lit = surf == 5 ? c * 0.8 : cold * lamp_rest * (surf == 6 ? 3.0 : 1.0) + mix(cold, lamp_tint * grey * 1.35, 0.6) * cone * lamp_gain;
+		// the lamp itself: a short tube in a dark tray
+		if (surf == 0) {
+			vec2 q = abs(v_l.xy - lamp_at.xy);
+			lit = mix(lit, ink, step(q.x, 0.52) * step(q.y, 0.075));
+			lit = mix(lit, mix(vec3(1.0), lamp_tint, 0.35) * 1.5, step(q.x, 0.44) * step(q.y, 0.03));
+		}
+		c = mix(c, lit, near);
+	}
+	c += in_store ? vec3(0.0) : shine;
 	// Behind a fight the room gives up part of its colour.
 	c = mix(c, vec3(rcl_luma(c)), drain);
 	c *= energy;
+	if (pool_k > 0.0) {
+		vec2 q = (FRAGCOORD.xy - vec2(VIEWPORT_SIZE.x * 0.5, VIEWPORT_SIZE.y * pool.x)) / (VIEWPORT_SIZE.y * pool.y);
+		c *= 1.0 - pool_k * pool.z * (1.0 - smoothstep(pool.w, 1.0, length(q)));
+	}
 	if (hp_ours(v_w)) {
 		// Our people are in: the room keeps its light and shade in one warm colour.
 		c = hp_warm[0] * hp_gain * max(max(c.r, c.g), c.b);

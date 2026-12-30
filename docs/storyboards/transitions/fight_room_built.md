@@ -56,9 +56,10 @@ A recording of each would settle the bars and the ends.
 - A boss stands in an elite's room: its own hall is not made.
 - D3 from the photo on, sound, the forecast legend that folds away (the screen's).
 - Speed on a real machine: only a software renderer here.
-- Built on "rooms" up to `c457ee9c`; their hall behind a bay of the World came after it and is not merged.
 
 ## After the approval (30 Dec)
 - **Won:** our lime runs out of the ring along three bars across the door and round its posts (0 to 0.42 s, `take.run`), the lamp turns lime; the plates stay as dark as in the fight.
-- **Decided:** this door stays; "rooms"' painted one plays until the real screen joins. The store behind it takes the look of `WorldRoom`'s (one lamp, 0.42 dark): with the merge of the hub, not built yet.
-- **Lost:** last frame proposed to "runend": drained ring, shut dark door, empty hub; the photo is theirs. No answer yet.
+- **In the World:** the lock hangs in `WorldRoom` as its child and goes with it (`RoomLock.hang` with a `WorldRouteView` builds the hall itself); one lamp, the lock's, with the hall's light (`rooms.lock.hall_rest` = how much the door keeps outside its cone). The way out is World's lit street. The old street works as before (`--old=1` in the lab).
+- **One store:** behind the leaves is "rooms"' own store; ours is gone. **Decided:** this door stays, their painted one plays until the real screen joins.
+- **Changed in "rooms"' files for it:** `world_room.gd` (`set_bare`), `world_route_rig.gd` (`set_room_bare`), `route_room.gdshader` (`seat`, `door_lamp`, `lime_run`, `plate_k`; the store in a locked door).
+- **Lost:** last frame: drained ring, shut dark door, empty hub; the photo is "runend"'s (agreed by the orchestrator; the lab still shows a stand-in photo).

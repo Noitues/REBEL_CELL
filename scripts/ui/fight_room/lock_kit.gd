@@ -5,7 +5,6 @@ extends RefCounted
 
 const STEEL := 7  ## the shader's surface: light in the vertex colour, rust and scratches on it
 const LEAF := 1.0  ## CUSTOM0.w of a leaf of the door
-const STORE := 2.0  ## and of the store behind it, which keeps its own light
 const DOOR_HALF := 0.46  ## the door's half width and its height, as `route_room.gdshader` draws it (shares of the wall)
 const DOOR_TALL := 0.965
 const TURNS := 72

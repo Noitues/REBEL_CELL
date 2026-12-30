@@ -1,4 +1,6 @@
 # A2 Title to new campaign: THE LIGHTS GO DOWN
+> **Changed by ruling 4 (no cut anywhere): the shots, the cover and the load of this board are replaced by `doors_takes.md`.** The rest stands.
+
 Sheet: `A2_new_campaign.jpg`.
 
 ## 1. Idea

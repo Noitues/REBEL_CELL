@@ -19,7 +19,7 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
-	if lock == null or lock.face == null or not lock.on_glass:
+	if not is_instance_valid(lock) or lock.face == null or not lock.on_glass:
 		return
 	var at := lock.ring_px()
 	var r := float(at["radius"]) * grown

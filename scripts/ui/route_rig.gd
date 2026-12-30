@@ -250,26 +250,7 @@ func _mount_rooms() -> void:
 		mi.name = "Room_%s" % id
 		mi.mesh = mesh
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var mat := ShaderMaterial.new()
-		mat.shader = load("res://shaders/city/route_room.gdshader")
-		mat.set_shader_parameter(&"energy", float(cfg.rooms["energy_idle"]))
-		mat.set_shader_parameter(&"door", int((cfg.rooms["doors"] as Dictionary).get(kind, 0)))
-		mat.set_shader_parameter(&"walked_light", _light_color(cfg.rooms["walked_light"]))
-		var art := StreetRouteOverlay.art_for(kind, is_elite)
-		if art != null:
-			mat.set_shader_parameter(&"mark", art)
-		# In a fight room the lock hangs on that door, no sticker (docs/storyboards/transitions/fight_rest.md on the fight's branch).
-		mat.set_shader_parameter(&"mark_k", 0.0 if kind == FIGHT_KIND else 1.0)
-		mat.set_shader_parameter(&"store_light", _light_color(cfg.rooms["store_light"]))
-		mat.set_shader_parameter(&"store_gain", float(cfg.rooms["store_gain"]))
-		mat.set_shader_parameter(&"store_depth", float(cfg.rooms["store_depth"]))
-		var crest_at := String(cfg.rooms["crest"]) % data.corp_id
-		if ResourceLoader.exists(crest_at):
-			mat.set_shader_parameter(&"crest", load(crest_at))
-			mat.set_shader_parameter(&"crest_k", float(cfg.rooms["crest_k"]))
-		var ours := load(String(cfg.rooms["cell_sticker"])) as Texture2D
-		mat.set_shader_parameter(&"mark_b", ours)
-		mat.set_shader_parameter(&"mark_b_aspect", float(ours.get_width()) / maxf(1.0, float(ours.get_height())))
+		var mat := RoomMaterial.make(kind, is_elite, data.corp_id)
 		var layer_i := int(room["layer"])
 		# G is the node's 1-based place in the run graph's order (layer, index): one value per room, so a check can box a room
 		# by G alone (the layer is in B).
@@ -739,14 +720,10 @@ func set_room_walked(id: String, k: float) -> void:
 		m.set_shader_parameter(&"walked_k", k)
 
 
-## The kind of room that is fought in: its door is the lock, and opens when the fight is won.
-const FIGHT_KIND := "router"
-
-
 ## The door of fight room `id` stands open by `k` (0 = shut, 1 = both leaves in the wall, the store behind in the light).
 func set_room_door(id: String, k: float) -> void:
 	var m: ShaderMaterial = _room_mats.get(id)
-	if m != null and String(data.rooms()[id]["kind"]) == FIGHT_KIND:
+	if m != null and String(data.rooms()[id]["kind"]) == RoomMaterial.FIGHT_KIND:
 		m.set_shader_parameter(&"door_open", clampf(k, 0.0, 1.0) * float(StreetRouteConfigData.shipped().rooms["door_gap"]))
 
 

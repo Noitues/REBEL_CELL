@@ -110,7 +110,11 @@ var scrim: UiScrimPools
 var map_view: NetrunMapView = null
 var playout: RaidPlayoutPanel = null
 var _spoken_events: Dictionary = {}
-var _settings_panel: PauseMenu = null
+var _settings_panel: PauseMenu:
+	get:
+		return panels.pause_menu if panels != null else null
+## The panels always within reach (PAUSE, HQ, CREW).
+var panels: PanelLayer = null
 ## The route's node buttons (their key hints follow the device).
 var _route_buttons: Array[Button] = []
 ## W3-ROUTE (C7): the node a click on the map selected (&"" = none), whether the press now
@@ -172,6 +176,10 @@ func _ready() -> void:
 	# Capture variants (ANIM-6): --demo-set / --demo-speed tune a copy of the motion table.
 	MotionDemo.apply_args()
 	_build_ui()
+	panels = PanelLayer.mount(self, func() -> StringName: return &"fight" if combat_scene != null else &"street")
+	hud.make_way(PanelLayer.LOOK.tabs_at, panels.tabs)
+	panels.pause_at = func() -> Vector2:
+		return Vector2((size.x - PauseMenu.MENU_SIZE.x) / 2.0, SubtitleStrip.top_below(PAUSE_TOP))  # under the subtitle band (H22: the top bar grows with its words)
 	var args := OS.get_cmdline_user_args()
 	for a in args:
 		# Design review: portrait and slice-icon styles.
@@ -322,7 +330,7 @@ func enter_node(node_id: StringName) -> void:
 			_show_current()
 		return
 	_travelling = true
-	get_tree().create_timer(secs).timeout.connect(_end_travel)
+	get_tree().create_timer(secs, false).timeout.connect(_end_travel)
 
 
 ## ANIM-R2 R2 profiling: enters the first open Router (a fight), else the first open node.
@@ -822,6 +830,8 @@ func item_target(kind: String) -> Vector2:
 		"daemon":
 			if hud.daemon_button.is_visible_in_tree():
 				return hud.daemon_button.get_global_rect().get_center()
+	if hud.crew_tab().has_area():
+		return hud.crew_tab().get_center()
 	return hud.loadout_button.get_global_rect().get_center() if hud.loadout_button.is_visible_in_tree() else hud.get_global_rect().get_center()
 
 
@@ -1144,11 +1154,11 @@ func _build_end_street() -> void:
 		street_view.set_run_state(String(s.run.current_node_id), visited, [], false)
 		street_view.wake_on_street()
 	else:
-		street_view = StreetRouteView.new()
+		street_view = _new_street()
 		street_view.name = "StreetRoute"
 		street_view.visible = false
 		background.add_child(street_view)
-		street_view.setup(_street_data, CityModel.shared(CityView3D.CONFIG, CityPlan.current_seed()), String(s.run.current_node_id), visited, [])
+		street_view.setup(_street_data, _street_model(), String(s.run.current_node_id), visited, [])
 	_sync_bloom()
 
 
@@ -1263,7 +1273,7 @@ func _play_way_in(id: String) -> bool:
 		return false
 	var node := RunManager.netrun.run.map.get_node(StringName(id))
 	var way := RoomPassage.way_in_of(String((street_view.data.rooms()[id] as Dictionary)["kind"]), bool(node.get("elite", false)))
-	if way == "" or not RoomPassage.plays(way) and not CityView3D.can_render():
+	if way == "" or not RoomPassage.plays(way) and not CityView3D.can_render() and not street_view is WorldRouteView:
 		return false
 	_begin_passage(street_view, id, way)  # without motion it ends at once: the camera stands in the room all the same
 	return true
@@ -1967,13 +1977,31 @@ func _street_map_ok(s: NetrunSession) -> bool:
 		return false
 	var key := NetrunArtExport.run_id(s.run)
 	if _street_data == null or _street_key != key:
-		_street_data = StreetRouteView.build_data(s, RunManager.corporation)
+		_street_data = _route_of(s)
 		_street_key = key
 	_street_error = force_street_error if force_street_error != "" else _street_data.error
 	if _street_error != "":
 		push_warning("NetrunScene: the street route cannot be derived (%s); the transit page stays." % _street_error)
 		return false
 	return true
+
+
+## The route of `s` on its ground: the World's street, or the old city's (`StreetRouteConfigData.world.on`; also when it does not fit the World's).
+func _route_of(s: NetrunSession) -> StreetRouteData:
+	if RunWorld.is_on():
+		var there := RunWorld.route(s, RunManager.corporation, size)
+		if there.error == "":
+			return there
+		push_warning("NetrunScene: the run does not stand in the World (%s); the old street." % there.error)
+	return StreetRouteView.build_data(s, RunManager.corporation)
+
+
+func _new_street() -> StreetRouteView:
+	return WorldRouteView.new() if _street_data is WorldRouteData else StreetRouteView.new()
+
+
+func _street_model() -> CityModel:
+	return null if _street_data is WorldRouteData else CityModel.shared(CityView3D.CONFIG, CityPlan.current_seed())
 
 
 ## NA-23: the route page at street level. The ROUTE window (prompt, confirm, GRID VIEW, Save & quit), the node file and the key
@@ -2067,12 +2095,11 @@ func _show_street_map(s: NetrunSession) -> void:
 		visited.append(String(id))
 	var current := String(s.run.current_node_id)
 	if street_view == null:
-		var cfg := CityView3D.CONFIG
-		street_view = StreetRouteView.new()
+		street_view = _new_street()
 		street_view.name = "StreetRoute"
 		background.add_child(street_view)
 		street_view.tag_text = _street_tag
-		street_view.setup(_street_data, CityModel.shared(cfg, CityPlan.current_seed()), current, visited, options)
+		street_view.setup(_street_data, _street_model(), current, visited, options)
 		_sync_bloom()
 		street_view.node_hovered.connect(func(id: String) -> void:
 			if id != "":
@@ -3327,7 +3354,7 @@ func _on_combat_outcome_landed(report: Array[Dictionary]) -> void:
 
 ## The pause on the final combat state (`combat_end_hold`) before the netrun moves on.
 func _hold_then_show(generation: int = -1) -> void:
-	var timer := get_tree().create_timer(Motion.seconds(&"combat_end_hold"))
+	var timer := get_tree().create_timer(Motion.seconds(&"combat_end_hold"), false)
 	timer.timeout.connect(_leave_after_hold.bind(generation if generation >= 0 else _leave_generation))
 
 
@@ -5929,7 +5956,7 @@ func _prewarm_end_street() -> void:
 			or force_street_error != "" or not CityView3D.can_render() or String(s.run.current_node_id) == "":
 		return
 	if _street_data == null or _street_key != NetrunArtExport.run_id(s.run):
-		_street_data = StreetRouteView.build_data(s, RunManager.corporation)
+		_street_data = _route_of(s)
 		_street_key = NetrunArtExport.run_id(s.run)
 	if _street_data.error == "":
 		_build_end_street()
@@ -6268,6 +6295,8 @@ func deck_rect() -> Rect2:
 			var xf := st.get_global_transform()
 			return Rect2(xf * rects[i].position, rects[i].size * xf.get_scale())
 	# B5 (review section f): a bar without CARDS (the Mainframe): the deck is behind VIEW LOADOUT.
+	if hud.crew_tab().has_area():
+		return hud.crew_tab()
 	if hud.loadout_button.is_visible_in_tree():
 		return hud.loadout_button.get_global_rect()
 	return Rect2()
@@ -6279,7 +6308,7 @@ func _add_bar_targets(accepts_deck: Array, accepts_daemons: Array) -> void:
 	if not accepts_deck.is_empty():
 		drops.add_target("deck", accepts_deck, "deck", null, deck_rect)
 	if not accepts_daemons.is_empty():
-		drops.add_target("daemons", accepts_daemons, "daemons", null, DropLayer.rect_of(hud.daemon_button))
+		drops.add_target("daemons", accepts_daemons, "daemons", null, hud.crew_tab if hud.crew_tab().has_area() else DropLayer.rect_of(hud.daemon_button))
 
 
 ## The slots of the small spinner `mini` as targets of `accepts` on `layer`.
@@ -6691,7 +6720,7 @@ func _refresh_status() -> void:
 	elif s != null and not s.run.is_over():
 		stats.pop_back()  # CREW: only the event's bar names it
 	hud.set_stats(stats, captions)
-	hud.loadout_button.visible = s != null and not s.run.is_over()
+	hud.show_loadout(s != null and not s.run.is_over())
 	if s != null and not s.run.is_over():
 		hud.set_daemons(s.run.operative.daemon_ids)
 	_show_theme_chip(s)
@@ -6821,16 +6850,8 @@ func _report(events: Array[Dictionary]) -> void:
 
 
 func open_settings() -> void:
-	if _settings_panel != null:
-		_settings_panel.queue_free()
-		_settings_panel = null
-		return
-	_settings_panel = PauseMenu.new()
-	_settings_panel.position = Vector2((size.x - PauseMenu.MENU_SIZE.x) / 2.0, SubtitleStrip.top_below(PAUSE_TOP))  # under the subtitle band (H22: the top bar grows with its words)
-	_settings_panel.resumed.connect(open_settings)
-	_settings_panel.quit_to_title.connect(func() -> void: open_settings(); RunManager.go_to_title())
-	add_child(_settings_panel)
-	get_tree().paused = false
+	if panels != null:
+		panels.toggle(&"pause")
 
 
 func _input(event: InputEvent) -> void:

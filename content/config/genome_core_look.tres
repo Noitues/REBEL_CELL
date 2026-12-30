@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="GenomeCoreLookData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/genome_core_look_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+light = Color(0.207843, 0.901961, 0.752941, 1)

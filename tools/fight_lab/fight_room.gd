@@ -4,7 +4,7 @@ extends "res://tools/transition_lab/rooms_lab.gd"
 ## papers and hand are the PLACEHOLDER of this lab, in the place where the real fight screen goes.
 ## User args: --fight=router|elite|server_rack|lost|boss   --from=<first turn, default the last but one>   --seed=<n>
 ## --out=<dir>: writes stills of the named moments (fast without a GPU) and quits; without it the fight plays once in real time.
-## --only=<part of a name>: only those stills.
+## --only=<part of a name>: only those stills. --old=1: on the old street, not in the World.
 
 const FIGHTS := {"router": "solace_router", "elite": "solace_elite", "server_rack": "solace_server_rack", "lost": "solace_lost", "boss": "solace_boss"}
 const ROOM_OF := {"router": "router", "elite": "elite", "server_rack": "server_rack", "lost": "router", "boss": "elite"}
@@ -31,6 +31,7 @@ var _glass_from := 0.6
 func _play() -> void:
 	var fight := String(_args.get("fight", "router"))
 	_stills = String(_args.get("out", ""))
+	RunWorld.forced = not _args.has("old")
 	if _stills != "":
 		DirAccess.make_dir_recursive_absolute(_stills)
 	if not await _street(String(ROOM_OF[fight])):

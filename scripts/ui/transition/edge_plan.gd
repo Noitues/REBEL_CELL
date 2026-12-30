@@ -21,6 +21,8 @@ var keep_press := false
 var says := ""
 ## True: the line stands there from the first still frame (a load known to be long); false: only after `EdgeLook.says_after`.
 var says_at_once := false
+## True: the line stands there from the press on, while the cover still closes.
+var says_on_the_way := false
 ## STILL: what is hidden while the picture is taken (the leaving screen's panels).
 var without: Array[CanvasItem] = []
 ## PAPER: `func() -> Control`, the sheet, laid out for the whole screen.

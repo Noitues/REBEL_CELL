@@ -161,7 +161,11 @@ func test_an_open_pause_menu_holds_the_way_out() -> void:
 	_play(1.0)
 	assert_almost_eq(_scene.passage.elapsed(), at, 0.0001, "the camera stands")
 	_scene.open_settings()
-	await get_tree().process_frame
+	var left := 240  # the panel has a way out of its own; the camera waits for it
+	while _scene.passage.held() and left > 0:
+		left -= 1
+		await get_tree().process_frame
+	assert_false(_scene.passage.held(), "the menu is gone")
 	_play(0.1)
 	assert_gt(_scene.passage.elapsed(), at, "and goes on after it: it was not skipped")
 

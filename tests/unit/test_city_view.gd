@@ -73,13 +73,13 @@ func test_a_picked_place_shows_what_it_costs_and_the_way_back() -> void:
 	var before := view.marks.px(GARAGE)
 	_click(view, before)
 	assert_eq(view.choice.site, GARAGE)
-	assert_eq(view.line.add, 7, "Heat of a tier 1 run")
-	assert_false(view.line.over, "21 brings no raid")
+	assert_eq(view.line.add, 8, "Heat of a tier 2 run")
+	assert_false(view.line.over, "22 brings no raid")
 	assert_ne(view.marks.px(GARAGE), before, "the city leaned")
 	assert_null(view.verb, "nobody goes yet")
 	_mouse(view, Vector2(5, 300), true, MOUSE_BUTTON_RIGHT)
 	view._process(0.0)
-	assert_eq(view.choice.site, 0)
+	assert_eq(view.choice.site, CityViewModel.NOWHERE)
 	assert_almost_eq(view.marks.px(GARAGE), before, Vector2.ONE, "back at rest")
 
 
@@ -165,7 +165,7 @@ func test_a_press_never_waits_and_never_makes_the_picture_jump() -> void:
 	view._process(0.15)
 	var there := view.marks.px(CityViewModel.HOME)
 	assert_true(view.moves.running())
-	view.pick_site(11)
+	view.pick_site(1)
 	view._process(0.0)
 	assert_almost_eq(view.marks.px(CityViewModel.HOME), there, Vector2.ONE, "it goes on from where it was")
 	view.send_person(2)
@@ -202,7 +202,24 @@ func test_a_front_runs_from_its_place_to_the_far_edge_of_its_district() -> void:
 	view.stage.set_front(GARAGE, at, 0.5)
 	var half := view.stage._fronts[GARAGE].z
 	view.stage.set_front(GARAGE, at, 0.25)
-	assert_almost_eq(view.stage._fronts[GARAGE].z, half * 0.5, 0.01, "it runs back the same way")
+	assert_between(view.stage._fronts[GARAGE].z, 0.1, half - 0.1, "it runs back the same way")
+	var built := view.stage.reach(GARAGE, at, 0.5)
+	assert_lt(built, view.stage.reach(GARAGE, at), "half the ground lies nearer than its last block")
+
+
+func test_with_a_raid_at_hand_no_place_can_be_taken_and_what_they_want_is_marked() -> void:
+	var view := _open(27)
+	view.pick_site(GARAGE)
+	_campaign.raid_due = true
+	view.show_model(_campaign.model())
+	view._process(0.0)
+	assert_eq(view.choice.site, CityViewModel.NOWHERE, "the choice falls")
+	assert_false(view.pick_site(GARAGE))
+	assert_eq(view.marks.hit, _campaign.target)
+	assert_eq(view.line.next, 25, "the line that was crossed, not the next one")
+	assert_almost_eq(view.moves.at("dark"), view.look.raid_dark, 0.001)
+	view.show_market(true)
+	assert_true(view.choice.market, "the market stays open")
 
 
 func test_the_view_leaves_front_and_tower_alone_while_another_plays_the_news() -> void:
@@ -216,3 +233,56 @@ func test_the_view_leaves_front_and_tower_alone_while_another_plays_the_news() -
 	view.news = false
 	view.end_motion()
 	assert_ne(view.stage._fronts[GARAGE].z, half, "and it takes them back")
+
+
+func test_a_locked_photo_says_until_when_and_leaves_its_place_free() -> void:
+	var view := _open()
+	var photo := view.hand.photos[1].area()
+	var coin := view.marks.px(11)
+	assert_false(photo.grow(view.look.coin_ours).has_point(coin), "the photo stands beside its place's sign")
+	var e := InputEventMouseMotion.new()
+	e.position = photo.get_center()
+	view._gui_input(e)
+	assert_eq(view._tip, view.tr(CityView.LOCKED))
+
+
+func test_only_a_tier_3_place_takes_a_power_and_says_which() -> void:
+	_open()
+	_campaign.free.assign([4, 7])
+	var m := _campaign.model()
+	assert_false((m.free[4]["gives"] as Array).has("boss"), "tier 2 takes none")
+	assert_eq(int(m.free[7]["power"]), 0)
+	_campaign.win(7, 2)
+	assert_eq(_campaign.model().powers, [false, true, true, true, true] as Array[bool])
+
+
+func test_a_raid_that_another_tells_is_not_drawn_twice_and_its_start_is_in_the_picture() -> void:
+	var view := _open(27)
+	_campaign.raid_due = true
+	var m := _campaign.model()
+	m.raid["told"] = true
+	view.show_model(m)
+	view._process(0.0)
+	assert_eq(view.marks.hit, CityViewModel.NOWHERE, "no ring, no name")
+	assert_false(view.pick_site(GARAGE))
+	assert_true(view.line.due)
+	var start := view.stage.pixel((m.raid["way"] as PackedVector2Array)[0])
+	assert_true(view.look.room.grow(1.0).has_point(start), "where they start is seen")
+
+
+func test_who_stands_at_our_hq_is_tied_to_it_and_who_is_free_to_nothing() -> void:
+	var view := _open()
+	_campaign.crew[0]["site"] = CityViewModel.HOME
+	view.show_model(_campaign.model())
+	view._process(0.0)
+	assert_true(view.marks.posts.has(CityViewModel.HOME))
+	assert_false(view.marks.posts.has(CityViewModel.NOWHERE))
+
+
+func test_a_view_without_a_model_yet_waits_quietly() -> void:
+	var view: CityView = add_child_autofree(CityView.new())
+	view.size = Vector2(1280, 720)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_null(view.model)
+	assert_false(view._told())

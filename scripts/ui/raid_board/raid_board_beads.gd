@@ -15,9 +15,24 @@ func _init(p_marks: RaidBoardMarks) -> void:
 	look = p_marks.look
 
 
-## The colour of what holds unit `held`.
+## The colour of what holds unit `held`: a trap's own; a wall, a gate or a stall is ours, and lime.
 func color_of(held: Dictionary) -> Color:
-	return look.trap_color(String(held["by"])) if String(held["by"]) != "" else look.jam
+	return look.trap_color(String(held["by"])) if String(held["by"]) != "" else look.border
+
+
+## What stands under the symbol of unit `_u` at `_at` (px), `_r` big. False: the beads or the tick, as the marks draw them.
+func below(_on: CanvasItem, _u: Dictionary, _at: Vector2, _r: float) -> bool:
+	return false
+
+
+## The sticker of trap `t` on the map at `at` (px), `r` big.
+func trap(on: CanvasItem, t: Dictionary, at: Vector2, r: float, color: Color, lift: float, alpha: float) -> void:
+	RaidBoardGlyphs.trap_sticker(on, t["kind"], at, r, color, lift, 0.0, alpha)
+
+
+## The corners whose trap does not peel off between frames `_before` and `_now`: it was not sprung, a scout cut it through.
+static func cut_through(_before: Dictionary, _now: Dictionary) -> Array[int]:
+	return []
 
 
 ## On the map: under the symbol of unit `held` at `at` (px), `r` big.
