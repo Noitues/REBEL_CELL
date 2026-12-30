@@ -42,7 +42,7 @@ func _ready() -> void:
 	add_child(night)
 	add_child(_start)
 	_start.position = Vector2(430, 590)
-	WorldPanels.facts(view, _facts)
+	WorldPanels.here(self, &"city").facts = _facts
 	panels = WorldPanels.layer()
 	panels.picked.connect(_picked)
 	await get_tree().process_frame

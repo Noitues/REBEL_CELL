@@ -5,7 +5,7 @@ Made from `tools/transition_lab/all_transitions.json` by `tools/transition_lab/a
 
 **Film one:** `bash tools/cloud/render.sh <out.avi> 12 res://tools/transition_lab/all_transitions.tscn -- --play <id> --quit [--version "<version>"]`; on the designer's computer the same scene and arguments behind `python tools/run_windowed.py --log <file> --`.
 
-In the game 26, lab only 67, missing 15. "In the game": the game plays it today. "Lab only": built, not joined to the game. "Missing": not built on this branch; where it can be played all the same, it shows what stands there today.
+In the game 26, lab only 68, missing 15. "In the game": the game plays it today. "Lab only": built, not joined to the game. "Missing": not built on this branch; where it can be played all the same, it shows what stands there today.
 
 ## Title and doors
 | Id | What | State | Versions | Note |
@@ -34,23 +34,23 @@ In the game 26, lab only 67, missing 15. "In the game": the game plays it today.
 ## Into a room
 | Id | What | State | Versions | Note |
 |---|---|---|---|---|
-| C1 | Street into a fight | in the game | now, in the World | the World is still switched off in the game |
-| C1e | Street into an elite fight | in the game | now, in the World |  |
-| C1r | Street into a server rack | in the game | now, in the World |  |
+| C1 | Street into a fight | in the game | now | the netrun is played in the World |
+| C1e | Street into an elite fight | in the game | now |  |
+| C1r | Street into a server rack | in the game | now |  |
 | C2 | Fight: from the door to the last turn | lab only | router, elite | the four-wedge screen is a stand-in |
-| C3 | Street into the mainframe | in the game | now, in the World |  |
+| C3 | Street into the mainframe | in the game | now |  |
 | C4 | Street to a terminal event and back | in the game | now |  |
-| C5 | Street to the rest room | in the game | now, in the World |  |
-| C5w | Street to the workshop | in the game | now, in the World |  |
+| C5 | Street to the rest room | in the game | now |  |
+| C5w | Street to the workshop | in the game | now |  |
 | C7 | Street to the grid view and back | missing | nothing to play | in the game (key Z in the street), but no lab plays it alone |
-| C8 | Street to the cache | in the game | now, in the World |  |
+| C8 | Street to the cache | in the game | now |  |
 
 ## Out of a room, end of a run
 | Id | What | State | Versions | Note |
 |---|---|---|---|---|
-| C6 | A room back to the street | in the game | now, in the World |  |
-| D1 | Fight won, the door opens | in the game | now, in the World |  |
-| D2 | Reward to the next room | in the game | now, in the World |  |
+| C6 | A room back to the street | in the game | now |  |
+| D1 | Fight won, the door opens | in the game | now |  |
+| D2 | Reward to the next room | in the game | now |  |
 | D3 | DOWN: a fight is lost | in the game | now, in the World |  |
 | D3s | DOWN: given up in the street | in the game | now, in the World |  |
 | D4 | TAKEN: a run is won | in the game | now, in the World, from inside the room |  |
@@ -62,9 +62,9 @@ In the game 26, lab only 67, missing 15. "In the game": the game plays it today.
 |---|---|---|---|---|
 | E1 | Back to the city, and what changed: won | lab only | tier 2, tier 3 | E1 and E2 are one piece |
 | E1l | Back to the city: somebody lost | lab only | now |  |
+| E1f | A run's end as one flight, from the fight's last turn to the city | lab only | lost, won | D3 or D4, then E1, E2 |
 | E1r | Back to the city: the run draws a raid | lab only | now |  |
 | E1n | Back to the city: a visit, nothing changed | lab only | now |  |
-| E0 | The round: a runner goes, the run ends, the city | lab only | won, lost, a raid | the run itself is left out |
 | G1 | A level is given | missing | nothing to play | built on claude/helper-answer, not on this branch yet; the chevrons on the photo are in E1 |
 | G2 | A sticker for /root | lab only | sticker, then an upgrade, closed without choosing |  |
 | G2u | An upgrade is chosen | lab only | now |  |
@@ -80,6 +80,7 @@ In the game 26, lab only 67, missing 15. "In the game": the game plays it today.
 | F6 | Raid over, back to the city: a place is lost | lab only | now |  |
 | F6b | Raid over, back to the city: we burned it | lab only | now |  |
 | Fx | F7, F2, the end and F6 in one go | lab only | now |  |
+| E0 | The round: a runner goes, the run ends, the city | lab only | won, lost, a raid | the run itself is left out |
 | LOOP | The whole game once round: title, run, city, raid, city | lab only | now | about a minute and a half |
 | F3 | Posts, plan, walk, site | lab only | a whole turn | one by one in the raid groups |
 | F8 | Raid in the middle of a run | missing | nothing to play | dropped with the old rules |
