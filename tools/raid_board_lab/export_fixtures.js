@@ -11,7 +11,8 @@
 //   result (frames of a raid that is over, and the spoils frames after it), beside the old ones: what closeRaid does,
 //   run on a copy of the campaign:
 //     hq {before, cost, back, after}; lost_upgrade: the id of the upgrade lost, or '';
-//     places [{name, taken, burned, fell_step}], in the order of `places`: taken = not held after; fell_step only in the
+//     places [{name, taken, burned, fell_step}], in the order of `places`: taken = not held after; burned = its ground is
+//     nobody's after the raid (false: the corp's), which says nothing of how much was found; fell_step only in the
 //     last raid (the rules keep no step elsewhere); holds: true when the HQ was a target (last raid) and still stands;
 //     people [{who, gone}]: the crew who are no longer there: gone = true when taken, false when they stayed behind.
 //   keep[].piece, built.piece: what made the play: JAM, FOAM, ORDERS, FIRE, DARK, YARD (any dropped container: the

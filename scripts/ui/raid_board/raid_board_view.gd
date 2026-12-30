@@ -258,6 +258,11 @@ func leave_board() -> void:
 		leave_now()
 
 
+## The part of the city (metres) the camera is on when it is close.
+func closest() -> Rect2:
+	return _close
+
+
 ## Whether the board is just being left.
 func leaving() -> bool:
 	return _leaving >= 0.0 and _leaving < INF
