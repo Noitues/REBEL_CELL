@@ -193,7 +193,7 @@ func test_the_run_end_stands_over_the_city_with_a_verdict_and_reasons() -> void:
 		assert_string_contains(said, s.run.operative.name)
 		assert_string_contains(said, "Heat %s" % TextDb.signed(s.run.heat_gained), "the reason names the Heat the gauge moved by")
 		assert_string_contains(said, "flatlined")
-		assert_eq(stage.gauge.heat + stage.gauge.owed, s.campaign.heat, "%.1f: the gauge's Heat and its hatched part are the campaign's Heat" % scale)
+		assert_eq(int(stage.gauge.heat) + stage.gauge.add, s.campaign.heat, "%.1f: the gauge's Heat and its hatched part are the campaign's Heat" % scale)
 		for c: Control in [stage.photo, stage.verb]:
 			assert_true(SCREEN.encloses(c.get_global_rect()), "%.1f: on screen: %s" % [scale, c.name])
 		assert_eq(get_viewport().gui_get_focus_owner(), stage.verb, "TO THE CITY has the focus")
