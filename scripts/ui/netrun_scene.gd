@@ -5673,6 +5673,7 @@ func _show_lost_fight() -> void:
 	run_end.photo_due.connect(func() -> void:
 		run_end.lay_fight(page, _screen_picture(), page.call(&"hub_box") as Rect2))
 	run_end.fell.connect(_clear_page_for_run_end)
+	run_end.fell.connect(func() -> void: _after_frames_here(1, _talk_under_heat))  # the fight gives its band back as it goes
 	run_end.play()
 
 
@@ -5693,11 +5694,18 @@ func _make_run_end(edge: StringName, sheet: Control = null) -> void:
 	run_end.photo.tooltip_text = UiTip.fold("\n".join([end_fate(s), run_numbers(s), heat_reason(s)]))
 	run_end.photo.mouse_filter = Control.MOUSE_FILTER_STOP
 	run_end.verb_pressed.connect(finish_run)
-	# DISPATCH speaks under the Heat line, not over it.
-	var band := Dialogue.default_rect
+	run_end.tree_exiting.connect(Dialogue.release_default_rect.bind(run_end))
+	if edge != RunEndStage.DOWN:
+		_talk_under_heat()
+
+
+## DISPATCH speaks under the Heat line of a run's end, not over it (after a lost fight: once its page is gone, which has its own band).
+func _talk_under_heat() -> void:
+	if run_end == null or not is_instance_valid(run_end):
+		return
+	var band := Dialogue.DEFAULT_DOCK
 	band.position.y = RunEndLookData.shipped().talk_px * size.y / 1080.0
 	Dialogue.set_default_rect(band, run_end)
-	run_end.tree_exiting.connect(Dialogue.release_default_rect.bind(run_end))
 	Dialogue.dock_default()
 
 

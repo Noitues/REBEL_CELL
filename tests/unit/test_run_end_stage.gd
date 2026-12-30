@@ -111,6 +111,7 @@ func test_a_lost_fight_waits_then_falls() -> void:
 	assert_false(stage.waiting())
 	assert_null(net.combat_scene, "the fight is gone")
 	assert_true(stage.verb.visible, "and the way home is there")
+	assert_eq(Dialogue.default_owner(), stage, "what is said stands under the Heat line")
 	_check_print(stage, true)
 
 

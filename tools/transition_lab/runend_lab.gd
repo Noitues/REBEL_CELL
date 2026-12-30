@@ -1,24 +1,27 @@
 extends Control
 ## Lab of how a run ends (group runend), with the street kept alive behind it from the start:
 ##   bash tools/cloud/render.sh <out.avi> 12 --quit-after <N> res://tools/transition_lab/runend_lab.tscn -- --edge=D4_taken
-## User args: --edge=<id> (D4_taken); --seed=<n> the campaign's city (1); --stills=<t,t,..> --out=<dir>: PNGs of those seconds
+## User args: --edge=<id> (D4_taken; W3, W3_map, W4: the same in the World's street, with --site=<id> --room=r<step>_<lane>); --seed=<n> the campaign's city (1); --stills=<t,t,..> --out=<dir>: PNGs of those seconds
 ## instead of the film. The film holds HOLD seconds before the edge and stays at its end.
 
 const SETTLE := 14
 const HOLD := 0.5
 const READ := 0.8
 const EDGES := {"D4_taken": RunEndStage.TAKEN, "D3": RunEndStage.DOWN, "D3_map": RunEndStage.DOWN_STREET,
+	"W3": RunEndStage.DOWN, "W3_map": RunEndStage.DOWN_STREET, "W4": RunEndStage.TAKEN,
 	"H5_last": LastLightsStage.LAST, "H5_stop": LastLightsStage.STOP}
 ## The lost of the H5 fixture, first to last; the run's own runner is the newest.
 const LOST := [["VESPER", &"ghost"], ["ROOK", &"breaker"], ["MOTH", &"ghost"], ["JAX", &"breaker"]]
 ## The site whose street the last run of H5 ended in, and how far along it (metres).
-const FELL_AT := 13
+const FELL_AT := 1
 const FELL_ALONG := 40.0
 const LIVING := [["DRIFT", &"breaker"], ["HEX", &"ghost"], ["ONYX", &"breaker"]]
 
 var street: StreetRouteView = null
 var stage: RunEndStage = null
 var lights: LastLightsStage = null
+var world: World = null
+var campaign := CityLabCampaign.new()
 var _args: Dictionary = {}
 
 
@@ -31,7 +34,7 @@ func _ready() -> void:
 	RunManager.save_slot = "lab_runend"
 	RunManager.new_campaign(int(_args.get("seed", "1")))
 	var s := RunManager.start_run()
-	if String(_args.get("edge", "")).begins_with("H5"):  # stands in the World, not in today's street
+	if String(_args.get("edge", "")).left(1) in ["H", "W"]:  # stands in the World, not in today's street
 		await get_tree().process_frame
 		_start(s)
 		return
@@ -77,7 +80,13 @@ func _start(s: NetrunSession) -> void:
 	var loot: Control = null
 	if edge == RunEndStage.TAKEN:
 		loot = await _loot(s)
-	stage.setup(edge, EndStreet.new(street, String(street.run_state()["current"])), {"class_id": op.class_id, "id": op.id, "name": op.name},
+	var place: EndPlace = null
+	if String(_args["edge"]).begins_with("W"):
+		await _open_world(true)
+		place = EndWorld.new(world, String(_args.get("room", "r2_1")))
+	else:
+		place = EndStreet.new(street, String(street.run_state()["current"]))
+	stage.setup(edge, place, {"class_id": op.class_id, "id": op.id, "name": op.name},
 		{"from": 6, "to": 14, "max": cfg.heat_max, "marks": [25, 50, 75]}, tr(RunManager.corporation.display_name), loot)
 	if fight != null:
 		stage.photo_due.connect(func() -> void: stage.lay_fight(fight, ImageTexture.create_from_image(get_viewport().get_texture().get_image()), fight.call(&"hub_box") as Rect2))
@@ -109,18 +118,7 @@ func _h5(edge: StringName, op: OperativeState) -> void:
 		paper.add_child(sheet)
 		sheet.position = Vector2(size.x * 0.2, size.y * 0.06)
 		sheet.size = Vector2(size.x * 0.6, size.y)
-	var campaign := CityLabCampaign.new()
-	var world := World.of_session()
-	world.lend(self)
-	world.open(CityLabCampaign.CITY, CityLabCampaign.MAP, campaign.from, campaign.to, size)
-	world.set_places(campaign.model())
-	world.keep_home(world.at(CityViewModel.HOME))
-	world.finish_home()
-	if edge == LastLightsStage.LAST:  # the last runner fell in this street
-		world.prepare_street(FELL_AT, int(_args.get("seed", "1")))
-		while not world.has_street(FELL_AT):
-			await get_tree().process_frame
-		world.show_from(world.street_pose(FELL_ALONG))
+	await _open_world(edge == LastLightsStage.LAST)  # the last runner fell in the street
 	lights = LastLightsStage.new()
 	add_child(lights)
 	lights.setup(edge, LastGround.new(world, campaign.model(), RunEndLookData.shipped()), people, paper)
@@ -133,6 +131,21 @@ func _h5(edge: StringName, op: OperativeState) -> void:
 	print("RUNEND start frame %d" % Engine.get_process_frames())
 	lights.rested.connect(_end_film)
 	lights.play()
+
+
+## The one city, over it or (`in_street`) in the street of the run.
+func _open_world(in_street: bool) -> void:
+	world = World.of_session()
+	world.lend(self)
+	world.open(CityLabCampaign.CITY, CityLabCampaign.MAP, campaign.from, campaign.to, size)
+	world.set_places(campaign.model())
+	world.keep_home(world.at(CityViewModel.HOME))
+	world.finish_home()
+	if in_street:
+		world.prepare_street(int(_args.get("site", str(FELL_AT))), int(_args.get("seed", "1")))
+		while not world.street.is_done():
+			await get_tree().process_frame
+		world.show_from(world.street_pose(FELL_ALONG))
 
 
 ## The last fight's loot, one sticker taken: the sheet the run leaves behind.
@@ -159,9 +172,22 @@ func _end_film() -> void:
 	await get_tree().create_timer(READ * 1.5).timeout
 	if stage != null and stage.verb != null:  # the way home begins: here only the press itself is seen
 		stage.verb.pressed.emit()
+		if world != null:  # up out of the street in the same city; the photo and the Heat line stay
+			var up := world.ascend(_over_the_city())
+			await get_tree().create_timer(world.numbers.up_seconds).timeout
+			print("RUNEND up ", up != null)
 		await get_tree().create_timer(READ).timeout
 	print("RUNEND end frame %d" % Engine.get_process_frames())
 	get_tree().quit()
+
+
+## The city view's own stand.
+func _over_the_city() -> WorldPose:
+	var now := world.shown()
+	world.stand(world.rest(campaign.model()))
+	var rest := world.shown()
+	world.show_from(now)
+	return rest
 
 
 ## The player reads the lost fight for a moment, then goes on.
