@@ -122,6 +122,11 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var gain_seconds: float = 0.20
 @export var shake_seconds: float = 0.25
 
+@export_group("Before their tower")
+## The haze between the houses where the camera has a horizon, and how thick it is at the street's own height (it thins out with distance).
+@export var haze: Color = Color("#0b1020")
+@export var haze_thick: float = 0.004
+
 
 ## What is wrong with these numbers, by name (empty when all is well).
 func validate() -> Array[String]:

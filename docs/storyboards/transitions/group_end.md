@@ -16,7 +16,7 @@
 | The front over the city | H3 | "answer" builds it (E2); here from one centre |
 | Photos, empty frames, TAKEN | H1, H3 | "runend" (D3, D4) |
 
-How the stills were made: the city view of "city" as built (branch `claude/helper-city`), with a trial tower. That city is not in this branch yet, so the lab lies here as a patch: `tools/transition_lab/end_stills.patch` (apply it on that branch). Sheets: `make_end_sheets.py`.
+How the stills were made: the city view of "city" as built (branch `claude/helper-city`), with a trial tower. The building itself is now `TheirHq`; its lab is `tools/transition_lab/end_lab.tscn`. Sheets: `make_end_sheets.py`.
 
 ## 2. Order of building
 1. Tower and avenue, seen from REST and from the street; far pose. **Film first; all else stands on it.** G3 can use it at once.

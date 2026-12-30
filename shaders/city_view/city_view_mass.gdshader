@@ -10,6 +10,8 @@ varying vec3 way;
 varying vec4 wall; // its length, its height, metres under its foot
 varying vec3 house; // middle (world), half width
 varying float top;
+uniform vec4 hq_at = vec4(0.0); // their HQ as a building: x, z, cos and sin of its turn
+uniform vec3 hq_ground = vec3(0.0); // the houses it takes the place of: its yard, the avenue's half width and length (world units; 0: none)
 
 void vertex() {
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -17,6 +19,12 @@ void vertex() {
 	wall = CUSTOM0;
 	house = CUSTOM1.xyz;
 	top = CUSTOM1.w;
+	if (hq_ground.x > 0.0) {
+		vec2 off = house.xy - hq_at.xy, mine = vec2(off.x * hq_at.z - off.y * hq_at.w, off.x * hq_at.w + off.y * hq_at.z);
+		bool yard = max(abs(mine.x), abs(mine.y)) < hq_ground.x + house.z;
+		bool avenue = abs(mine.x) < hq_ground.y + house.z * 0.5 && mine.y > 0.0 && mine.y < hq_ground.z;
+		if (yard || avenue) VERTEX = vec3(0.0);
+	}
 }
 
 void fragment() {
