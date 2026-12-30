@@ -61,6 +61,7 @@ func open(screen: Control, model: CityViewModel = null, stay: bool = false) -> v
 	world.keep_home(world.at(CityViewModel.HOME))
 	world.finish_home()
 	world.set_spots([])
+	world.end_of_lights(0.0)
 	var r := world.rest(_model)
 	rest = WorldPose.new(Vector3(r.x, 0, r.y) * world.look.metre, world.look.yaw_deg, world.look.pitch_deg, r.z * world.look.metre, 0.0)
 	show_from(now)
@@ -135,3 +136,10 @@ func from_run(site: int) -> CameraPath:
 func _high(site: int, turned: CityPose) -> WorldPose:
 	var at := world.at(site) * world.look.metre
 	return WorldPose.new(Vector3(at.x, 0.0, at.y), turned.yaw, look.run_pitch, look.run_wide * world.look.metre, look.lens)
+
+
+## The title's stand as the end of a campaign knows stands (`HqPose`): the same picture.
+func stand() -> HqPose:
+	var yaw := deg_to_rad(title.yaw)
+	var pitch := deg_to_rad(title.pitch)
+	return HqPose.new(look.title_eye, Vector3(cos(yaw) * cos(pitch), -sin(pitch), -sin(yaw) * cos(pitch)), look.lens, look.title_eye.distance_to(look.core))

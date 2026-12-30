@@ -27,6 +27,7 @@ func after_each() -> void:
 
 
 func after_all() -> void:
+	World.of_session().free()  # it stands on these meshes
 	CityMeshes.of_session().close()
 
 

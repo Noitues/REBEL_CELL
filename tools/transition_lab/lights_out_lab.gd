@@ -25,8 +25,8 @@ func _ready() -> void:
 	await _rest()
 	panels.pause_menu.confirm_quit()
 	await _rest()
-	RunManager.scene_switching_enabled = true  # from here on it really closes
 	panels.pause_menu.exit_dialog.yes_button.pressed.emit()
+	Fx.lights_out(get_tree().quit)  # as `RunManager.quit_game` does; asked here, so that a lab may stand in another tool
 	print("LIGHTS OUT from frame %d" % Engine.get_process_frames())
 
 

@@ -98,6 +98,16 @@ func test_the_raid_over_gives_the_city_back_whole() -> void:
 	assert_true(city.get_index() > board.get_index(), "the city's marks lie over the raid's picture")
 	var held := over._path.at(0.0) as HeldPose
 	assert_lt(city.stage.pixel(city.stage.at(SITE)).distance_to(held.px), 1.0, "the first frame is the board's own")
+	var lay := board.report.position
+	var order := board._paper.position
+	over.show_at(RaidOver.LOOK.papers.y * 0.5)
+	assert_gt(board.report.position.y, lay.y, "the report is put away, not gone at once")
+	assert_true(board.report.visible)
+	assert_ne(board._paper.position, order, "and the panels with it")
+	over.show_at(RaidOver.LOOK.papers.y)
+	assert_false(board.report.visible)
+	for c: Control in over._papers:
+		assert_false(Rect2(c.position, c.size).intersects(Rect2(Vector2.ZERO, board.size)) and c.visible)
 	over.show_at(RaidOver.LOOK.down + 0.01)
 	assert_lt(city.stage.pixel(city.stage.at(SITE)).distance_to(RaidOver.LOOK.near_px), 1.0)
 	assert_true(SITE in city.marks.model.ours, "ours for one last moment")

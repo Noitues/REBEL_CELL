@@ -16,6 +16,11 @@ extends Resource
 @export var near_px: Vector2 = Vector2(660, 390)
 @export var near_wide: float = 5000.0
 
+@export_group("Papers")
+## Their report is put away: down; the panels over the nearest edge, so many px beyond it.
+@export var papers: Vector2 = Vector2(0.0, 0.25)
+@export var clear: float = 40.0
+
 @export_group("City")
 ## The blueprint fades; what stood in the streets sinks; the raid's light runs back to the site (metres it starts from).
 @export var plan: Vector2 = Vector2(0.0, 0.4)
@@ -47,7 +52,7 @@ extends Resource
 ## Problems with the numbers (empty when valid).
 func validate() -> PackedStringArray:
 	var errors := PackedStringArray()
-	for key in ["plan", "things", "light", "dies", "lifts", "heat", "bars", "photos", "home"]:
+	for key in ["papers", "plan", "things", "light", "dies", "lifts", "heat", "bars", "photos", "home"]:
 		var v: Vector2 = get(key)
 		if v.y <= v.x:
 			errors.append("Raid over: %s must end after it starts." % key)
