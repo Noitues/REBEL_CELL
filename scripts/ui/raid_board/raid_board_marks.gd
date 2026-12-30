@@ -114,8 +114,6 @@ var hands := RaidBoardHands.new(self)
 var struck := ""
 ## Where the pointer carries the held sticker (none while INF).
 var carried := Vector2.INF
-## The camera is on its way down to them: they walk as long as they do down there.
-var closing := false
 ## The camera rests: only then is a loop begun.
 var still := true
 ## Whom the event at hand catches, or is about to (unit ids), the first one first.
@@ -259,7 +257,7 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 				if u.has("way_in"):
 					_walk_seconds = look.rush_seconds
 	_went = _walked < 1.0
-	if stage.near() > 0.5 or closing:
+	if stage.near() > 0.5:
 		_walk_seconds *= NEAR_PACE
 	if not (f["combos"] as Array).is_empty():
 		_word_left = name_seconds

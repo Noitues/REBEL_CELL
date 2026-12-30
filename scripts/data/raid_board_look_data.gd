@@ -281,8 +281,6 @@ const ZONES := 3
 ## (metres) it keeps round the event.
 @export var zoom_seconds: float = 0.55
 @export var close_seconds: float = 2.6
-## It waits this long down there for another event that comes right after.
-@export var linger: float = 1.0
 @export var close_grow: Vector2 = Vector2(20, 15)
 @export var close_least: Vector2 = Vector2(116, 72)
 ## The same under a container: nearer, its landing fills the picture.

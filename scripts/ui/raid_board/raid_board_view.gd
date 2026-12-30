@@ -430,9 +430,7 @@ func show_frame(i: int, jump: bool = false) -> void:
 		cues.begin(look.list(&"HELD" if down else (q["list"] if q.get("length", 0) == RaidBoardEvent.Length.AGAIN else &"STEP")))
 		cues.know("sprung")
 		_idle = 0.0
-		_look_ahead()
 	_put(jump, not jump and not ends and not Settings.reduce_motion)
-	marks.closing = false
 
 
 ## The corner of the trap that was sprung between frames `before` and `now`, or -1 (RaidBoardEvent).
@@ -492,7 +490,7 @@ func _run_cues() -> void:
 					stage.unhush()
 			"leave":
 				_stay = 0.0
-				if _event and not _more_to_see() and not _waits_for_more():
+				if _event and not _waits_for_more():
 					_leave(q.get("to", look.zoom_seconds))
 			"out":
 				_rests = 0.0
@@ -598,25 +596,6 @@ func _middle_of(what: String) -> Vector2:
 	return _event_rect.get_center() if pts.is_empty() else PencilShapes.bounds(pts).get_center()
 
 
-## With the last step before an event the camera is on its way there already, so it is down when they arrive.
-func _look_ahead() -> void:
-	if _goal > 0.0 or _in > 0.0 or _zoom >= 0 or Settings.reduce_motion or _index + 1 >= model.frames.size():
-		return
-	var next: Dictionary = model.frames[_index + 1]
-	var q := event.of(_frame, next)
-	if q.is_empty() or not q["dives"] or q["list"] == &"TRAP":
-		return
-	_what = q
-	_trap = int(q["trap"])
-	marks.expect(_frame, next)
-	marks.closing = true
-	for c: Dictionary in look.list(q["list"]):
-		if c["do"] == "look":
-			_go_look(c)
-			break
-	_stay = look.close_seconds
-
-
 ## Whether the camera is at an event, or on its way there.
 func at_event() -> bool:
 	return _event and _goal > 0.0
@@ -680,11 +659,6 @@ func settle() -> void:
 		stage.push(_close, _in)
 		cues.know("there")
 		_spring()
-
-
-## Whether the very next thing that happens is seen from close too: then the camera stays down for it, and does not go out and in again.
-func _more_to_see() -> bool:
-	return _index + 1 < model.frames.size() and event.of(_frame, model.frames[_index + 1]).get("dives", false)
 
 
 ## The traps that are laid, and ready, within reach of the one that went off here (city points): a combo is set up.
@@ -890,7 +864,7 @@ func _move_camera(delta: float) -> void:
 		var here := _event and stage.figures.any_in(_close)
 		var left := _peopled and not here and _stay < look.close_seconds - LOOKED  # they have gone: so does the camera
 		_peopled = _event and (_peopled or here) and (_frame["units"] as Array).any(func(u: Dictionary) -> bool: return int(u["back"]) > 0)
-		if (left or _stay <= 0.0 and (not _event or _stay < -look.linger or not _more_to_see())) and not _waits_for_more():
+		if (left or _stay <= 0.0) and not _waits_for_more():
 			if marks.named():  # the pencil is wiped before the city moves under it
 				marks.end_combo()
 				_wipes = look.wipe_seconds
