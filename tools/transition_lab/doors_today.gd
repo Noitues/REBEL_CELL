@@ -162,9 +162,9 @@ func _a5p2() -> void:
 	await _arrived(RunManager.NETRUN_SCENE, 1.0)
 
 
-## P2 out of a room of the World's street: a fight, then a shop, each left by the pause menu; and into the shop again.
+## P2 out of a room of the World's street: a fight, a shop, an event, each left by the pause menu.
 func _p2r() -> void:
-	for type: int in [RC.InfilNodeType.ROUTER, RC.InfilNodeType.MAINFRAME]:
+	for type: int in [RC.InfilNodeType.ROUTER, RC.InfilNodeType.MAINFRAME, RC.InfilNodeType.TERMINAL]:
 		_save(true)
 		var id: StringName = RunManager.netrun.available_nodes()[0]
 		RunManager.netrun.run.map.get_node(id)["type"] = type

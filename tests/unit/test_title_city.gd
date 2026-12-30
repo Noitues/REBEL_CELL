@@ -192,6 +192,7 @@ func test_saved_is_said_in_the_corner_and_then_gone() -> void:
 	var w := SavedWord.on(add_child_autofree(Control.new()), SCREEN)
 	assert_eq(w.position + w.size + SavedWord.EDGE, SCREEN)
 	w.say()
-	w.done()
+	assert_true(w.motion_running())
+	w.complete_motion()
 	await get_tree().process_frame
 	assert_false(is_instance_valid(w))

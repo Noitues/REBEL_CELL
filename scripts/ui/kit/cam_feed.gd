@@ -44,13 +44,16 @@ func _init(p_caption: String = "", p_tint: Color = Palette.CORP_SOLACE, p_voice_
 
 ## B5 (review D9: never an empty CAM box): the feed shows `tex` (the run's Site close-up: its still or its city's
 ## texture) through the CAM look, a ZOOM-magnified crop round PICTURE_AIM of it, instead of the screen copy.
-func show_picture(tex: Texture2D) -> void:
+## `aim`: what stands in the middle of the crop (UV).
+func show_picture(tex: Texture2D, aim: Vector2 = PICTURE_AIM) -> void:
 	picture = tex
+	_aim = aim
 	_fit()
 
 
 ## The close-up the feed shows (null: the screen copy behind the page).
 var picture: Texture2D = null
+var _aim := PICTURE_AIM
 ## Where the feed aims on a picture (UV; the close-ups frame their target a little above the middle).
 const PICTURE_AIM := Vector2(0.5, 0.45)
 
@@ -67,7 +70,7 @@ func _fit() -> void:
 		var aspect := (size.x / maxf(size.y, 1.0)) / maxf(float(picture.get_width()) / maxf(float(picture.get_height()), 1.0), 0.01)
 		var w := clampf(1.0 / ZOOM * maxf(aspect, 1.0), 0.05, 1.0)
 		var h := clampf(w / maxf(aspect, 0.01), 0.05, 1.0)
-		mat.set_shader_parameter(&"src", Vector4(clampf(PICTURE_AIM.x - w * 0.5, 0.0, 1.0 - w), clampf(PICTURE_AIM.y - h * 0.5, 0.0, 1.0 - h), w, h))
+		mat.set_shader_parameter(&"src", Vector4(clampf(_aim.x - w * 0.5, 0.0, 1.0 - w), clampf(_aim.y - h * 0.5, 0.0, 1.0 - h), w, h))
 		return
 	# the city behind the feed, magnified about its centre (screen UV)
 	var vp := get_viewport_rect().size if is_inside_tree() else Vector2(1280, 720)

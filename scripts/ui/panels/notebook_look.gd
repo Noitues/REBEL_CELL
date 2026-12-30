@@ -77,6 +77,8 @@ extends Resource
 @export_range(0.0, 1.0) var page_shade := 0.55
 ## A leaf inside a panel turns in this share of the time from panel to panel.
 @export_range(0.0, 1.0) var leaf_share := 0.62
+## How large the name under a photo is, as a share of the photo's width: the same as on the map (`CityViewLookData.text_name` on `card_size`).
+@export_range(0.0, 0.5) var name_share := 0.17
 ## Two photos change places in this share of it, when another person is looked at.
 @export_range(0.0, 1.0) var swap_share := 0.87
 

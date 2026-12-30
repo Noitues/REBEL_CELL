@@ -62,6 +62,10 @@ func _keep_street_stand(way_in: bool) -> void:
 
 
 func _find_inside(stand: Dictionary) -> void:
+	if bool(stand.get("stays", false)):
+		_room_stand = _street_stand
+		_window_stand = _street_stand
+		return
 	var hall := ground().open_hall(_pass_room)
 	if hall == null:
 		_room_stand = _street_stand
@@ -87,7 +91,13 @@ func passage_camera(u: float) -> void:
 	if _street_stand == null or _room_stand == null:
 		return
 	_at = u
-	ground().stand_at(RoomPath.through(_street_stand, _window_stand, _room_stand, u, float(_cfg().world["window_at"])))
+	# Without a hall the whole way is from one stand in the street to another.
+	ground().stand_at(RoomPath.through(_street_stand, _window_stand, _room_stand, u, float(_cfg().world["window_at"]) if room_now() != null else 1.0))
+
+
+## Where the middle of `room` is in the World's own picture (0..1 each way): there the event page's CAM looks.
+func room_uv(room: String) -> Vector2:
+	return rig.room_box_px(room).get_center() / size
 
 
 ## Where the camera is on that way now: 1 in the room, 0 in the street.

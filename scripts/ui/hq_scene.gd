@@ -662,9 +662,7 @@ const TIDE_FREE_MARGIN := 16.0
 
 ## True when the campaign plays the Infected Tide and a raid is pending: the raid is played on the tide screen, not the resolver's.
 func tide_raid_pending() -> bool:
-	var c := RunManager.campaign
-	return c != null and RunManager.corporation != null and CampaignRules.uses_tide(RunManager.corporation) \
-		and SolaceTideCampaign.active(c) and not RunManager.pending_raid().is_empty()
+	return CampaignRules.tide_raid_waits(RunManager.campaign, RunManager.corporation)
 
 
 ## Opens the pending Solace raid on the tide screen: DECAY, DRAW, PLAN, FORECAST, REVEAL, RESPONSE, the playout, the aftermath and the HQ step.
@@ -2746,6 +2744,8 @@ func _verb_slot(site: SiteData, launchable: Array[SiteData], raid_mode: bool = f
 			sticker.disabled = not CampaignRules.can_deploy(c, RunManager.corporation, RunManager.config(), RunManager.lookup(), site)
 			if CampaignRules.needs_crew(c):
 				sticker.tooltip_text = UiTip.fold(tr(WHY_CREW))
+			elif tide_raid_pending():
+				sticker.tooltip_text = UiTip.fold(CampaignRules.TIDE_RAID_WAITS)
 	else:
 		sticker.tooltip_text = UiTip.fold(verb_tip(v, site))
 		sticker.pressed.connect(press_verb.bind(v, sid))
@@ -2791,7 +2791,9 @@ func _verb_slot(site: SiteData, launchable: Array[SiteData], raid_mode: bool = f
 	slot.add_child(plate)
 	# Q3: a raid pending fires mid-run (the rule kept). B4 (art director: the pink line repeated
 	# the INTERCEPTED toast): it is said in the system word's and JACK IN's tooltips, not on the map.
-	if not resume and not c.pending_raids.is_empty():
+	if not resume and tide_raid_pending():
+		word.tooltip_text = UiTip.fold(CampaignRules.TIDE_RAID_WAITS)
+	elif not resume and not c.pending_raids.is_empty():
 		word.tooltip_text = UiTip.fold("%s\n> %s\n%s" % [word.text, tr(RAID_MID_RUN),
 			tr("A raid is pending: JACK IN now and it hits your network as an interlude in the run (or defend first: RAID SETUP).")])
 	return slot

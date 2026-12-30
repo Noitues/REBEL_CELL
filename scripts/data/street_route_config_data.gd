@@ -38,14 +38,15 @@ static var _shipped: StreetRouteConfigData = null
 ## whole length) and its keyframes in seconds, each a span [from, to] or a moment. `common` holds what they share: the camera's
 ## lead (the room is centred by this share of the way), the power cut left during the push, the light a room keeps behind its page,
 ## and from where to where on the way out (share of nearness) what we left in the room goes.
+## `stays` (`in_page`, an event in the World): the camera does not go in, the page lies over the street.
 @export var passages: Dictionary = {}
 ## The route on the World's street (`WorldRouteView`): `on` (the run's page stands on it, not on the old city), `city`, `districts`, `map` (the browser's city, its places, whose ground is whose),
 ## `overview_least`, `decision_least` (least
 ## metres of street across the picture), `branch_boost` (the hovered branch), `energy_most` (the most a hall shines, whatever its page asks), `overview_pitch`, `overview_up` (degrees the overview looks down, how high above the street it looks at), (the halls' own numbers are `passages.common.hall`, there `lamp_gain_of` = a stronger lamp for a kind whose things stand dark before it; `at_rest[kind]` = what makes a room nobody fights in a place of its own, places in shares of the picture at rest: `margin`, one `light` at `light_at` (its third number BU from the wall), `light_gain`, `light_reach` BU, `light_rest` beyond it, `opening` through the back wall: `at`, `thick`, `deep`, `panes`, `gain` and what lies behind: `alley`, `picture` or a lit `store`; `word` written there; `ours_at` = where our sticker goes on the wall (shares of it, from its foot); `things` [left, top, right, foot, from, to BU off the wall, StreetRoomKit.Surface, colour]), `room_air` (metres kept round the rooms shown), `hover_lean` (share of the way the camera leans to a room),
 ## `window_at` (share of the way in at which the camera is before the window),
 ## `shutter_in` (BU the shutters hang behind a window), `shutter_each` (seconds between one shutter and the next when they first come down), `shutter_s` (seconds one takes to roll up), `slit` (how far the ones ajar are up, least and most),
-## `bloom` (THE BLOOM there: `reach` metres its vines grow from a window along and up, `full` metres behind its front until a house is overgrown, `speed` metres a
-## second the front creeps, `glow` its light in each band of `BloomRules.Band`).
+## `bloom` (THE BLOOM there: `reach` metres its vines grow from a window along and up, `full` metres behind its front until a house is overgrown, `creep_s` seconds
+## the front creeps when it has moved, `glow` its light in each band of `BloomRules.Band`).
 @export var world: Dictionary = {}
 
 ## Keys each Dictionary field must hold.
@@ -61,7 +62,7 @@ const REQUIRED: Dictionary = {
 	"atmosphere": ["air", "density", "exposure", "front_sym", "glow_count", "glow_energy", "glow_range", "glow_height", "glow_side", "haze_mul"],
 	"look": ["building", "lane", "haze", "exposure", "frame", "ground", "hide_a2_features", "post", "wash_zoom", "post_zoom"],
 	"world": ["on", "city", "districts", "map", "branch_boost", "energy_most", "overview_least", "overview_pitch", "overview_up", "decision_least", "room_air", "hover_lean", "window_at", "shutter_in", "shutter_s", "shutter_each", "slit", "bloom"],
-	"passages": ["common", "in_fight", "in_elite", "in_rack", "in_shop", "in_still", "out"],
+	"passages": ["common", "in_fight", "in_elite", "in_rack", "in_shop", "in_still", "in_page", "out"],
 }
 
 

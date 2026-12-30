@@ -120,7 +120,7 @@ static func home(screen: Control, view: StreetRouteView) -> bool:
 	b._small = b.create_tween()
 	var t := b._small
 	t.tween_property(b._picture, ^"modulate:a", 1.0, COVER if Motion.animating() else 0.0)
-	if there.room_now() != null:
+	if there.room_now() != null or there.passage_power_now() > 0.0:  # an event's page dims the street and leaves the camera in it
 		b._leaves = there
 		b._left_light = Color(there.modulate, 1.0)
 		b._left_cut = there.power_cut_now()
@@ -197,7 +197,7 @@ func complete_motion() -> void:
 	if _small != null and _small.is_running():
 		_small.custom_step(LONGEST)
 	if is_instance_valid(_word):
-		_word.done()
+		_word.complete_motion()
 	if _clear >= 0.0:
 		queue_free()
 

@@ -31,6 +31,7 @@ static func on(under: Node, screen: Vector2) -> SavedWord:
 
 ## It is written, stands and is gone again.
 func say() -> void:
+	MotionSkip.register_passive(self)
 	visible_ratio = 0.0
 	_tween = create_tween()
 	_tween.tween_property(self, ^"visible_ratio", 1.0, COMES)
@@ -39,8 +40,13 @@ func say() -> void:
 	_tween.tween_callback(queue_free)
 
 
-## Gone at once.
-func done() -> void:
+## MotionSkip: it is being said.
+func motion_running() -> bool:
+	return _tween != null and _tween.is_running()
+
+
+## MotionSkip: gone at once.
+func complete_motion() -> void:
 	if _tween != null:
 		_tween.kill()
 	queue_free()
