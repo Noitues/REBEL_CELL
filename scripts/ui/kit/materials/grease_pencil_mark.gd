@@ -92,7 +92,12 @@ const WIPE_DRAG := Vector2(-0.6, 0.8)
 		_sync()
 ## RAID-FIX C2: the share of the kit's one width this stroke keeps (1 = the kit's; the white-hot core of a
 ## threat route is a third, laid over the cobalt stroke, with no under-shadow of its own).
-@export var width_share: float = 1.0
+@export var width_share: float = 1.0:
+	set(v):
+		if v == width_share:
+			return
+		width_share = v
+		_apply()
 @export var dashed: bool = false:
 	set(v):
 		if v == dashed:

@@ -1,0 +1,240 @@
+class_name RaidOver
+extends Control
+## The raid is over: from the board back to the city, one camera, one world (F6; docs/storyboards/transitions/F6_raid_over.md). It is given both views, the
+## campaign before and after, and how each raided place ended; it changes no state. What was lost, who was taken, who comes home and what our HQ
+## has left is what differs between the two models. A press ends it at once; an open panel holds it; reduce effects and headless show the end.
+## At the end the city view is its own again, with the new model; the board shows nothing any more and may be freed.
+
+## How a raided place ended: they found something (red cross), all was burned (our yellow loop), it held.
+enum Mark { NONE, CROSS, LOOP }
+
+const LOOK: RaidOverLook = preload("res://content/config/raid_over_look.tres")
+const EDGE: EdgeLook = preload("res://content/config/edge_look.tres")
+## The raid's light runs back fast at first, then slows down towards the site.
+const FRONT := 2.2
+
+## The city is the player's; the board may go.
+signal ended
+
+var city: CityView
+var board: RaidBoardView
+var _world: CityRaidWorld
+var _quiet: CityQuiet
+var _pencil: PencilSet
+var _before: CityViewModel
+var _after: CityViewModel
+var _marks: Dictionary[int, Mark] = {}
+var _lost: Array[int] = []
+var _taken: Array[int] = []  # of these, what they found: what we burned ourselves gets no stroke of theirs
+var _path: CameraPath
+var _site := Vector2.ZERO
+var _glow := Vector2.ZERO  # how the raid's lights bloom: how much, from how bright on
+var _t := 0.0
+var _on := false
+
+
+func _init() -> void:
+	name = "RaidOver"
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+## Plays it. `p_city` was open before the raid and still has the model `before`; `p_board` stands over the whole raid (its map pose); `raid`: the id its
+## houses were prepared under (`CityMeshes.prepare_near`). `ends`: how each raided place (district number) ended, the last one last.
+func play(p_city: CityView, p_board: RaidBoardView, raid: String, before: CityViewModel, after: CityViewModel, ends: Dictionary[int, Mark]) -> void:
+	open(p_city, p_board, raid, before, after, ends)
+	_t = 0.0
+	_on = true
+	if not Motion.animating():
+		_finish()
+		return
+	MotionSkip.register(self)
+	show_at(0.0)
+
+
+## Puts both into one world without playing: `show_at` then shows any second of it.
+func open(p_city: CityView, p_board: RaidBoardView, raid: String, before: CityViewModel, after: CityViewModel, ends: Dictionary[int, Mark]) -> void:
+	city = p_city
+	board = p_board
+	_before = before
+	_after = after
+	_marks = ends
+	_lost.assign(before.ours.filter(func(id: int) -> bool: return not id in after.ours))
+	_taken.assign(_lost.filter(func(id: int) -> bool: return ends.get(id, Mark.CROSS) != Mark.LOOP))
+	board.process_mode = Node.PROCESS_MODE_DISABLED  # not `hold`: that would stop the picture too
+	for c in board.get_children():
+		if c is CanvasItem and c != board.stage:
+			(c as CanvasItem).hide()
+	_quiet = CityQuiet.new(city)
+	_world = CityRaidWorld.new(city.stage, CityMeshes.of_session().borrow_near(raid), board.stage)
+	_glow = Vector2(board.stage._eye.environment.glow_intensity, board.stage._eye.environment.glow_hdr_threshold)
+	if city.get_parent() == board.get_parent() and city.get_index() < board.get_index():  # its marks lie over the raid's picture
+		city.get_parent().move_child(city, board.get_index())
+	city.stage.hide()  # its camera and its districts' light are still asked for
+	city.show()
+	_pencil = PencilSet.under(self)
+	_site = city.stage.at(ends.keys().back())
+	_plan_camera()
+
+
+## The whole length, for so many photos on their way home.
+func seconds() -> float:
+	return LOOK.home.y + LOOK.next * maxi(0, _walkers().size() - 1) + LOOK.ends_after
+
+
+## The picture `t` seconds in.
+func show_at(t: float) -> void:
+	var stage := board.stage
+	(_path.at(t) as HeldPose).put(stage.camera)
+	stage._aim()
+	var cam := city.stage.camera
+	cam.yaw_deg = stage.camera.yaw_deg
+	cam.pitch_deg = stage.camera.pitch_deg
+	cam.ortho = stage.camera.ortho
+	cam.target = stage.camera.target
+	_face_smoke()
+	var lit := ease(1.0 - part(t, LOOK.light), FRONT)
+	_world.front(_site, LOOK.reach * lit)
+	_world.plan(1.0 - part(t, LOOK.plan))
+	var env := stage._eye.environment
+	env.glow_intensity = lerpf(city.stage._eye.environment.glow_intensity, _glow.x, lit)
+	env.glow_hdr_threshold = lerpf(city.stage._eye.environment.glow_hdr_threshold, _glow.y, lit)
+	var up := 1.0 - part(t, LOOK.things)
+	for c: Node3D in [stage.props, stage.works, stage.effects, stage.figures]:
+		c.visible = up > 0.0
+		c.scale.y = maxf(up, 0.01)
+	_show_city(t)
+
+
+## The share of `beat` (from, to) that is over at `t`.
+static func part(t: float, beat: Vector2) -> float:
+	return clampf((t - beat.x) / (beat.y - beat.x), 0.0, 1.0)
+
+
+## MotionSkip: it runs.
+func motion_running() -> bool:
+	return _on
+
+
+## MotionSkip: a press ends it.
+func complete_motion() -> void:
+	if _on:
+		_finish()
+
+
+func _process(delta: float) -> void:
+	if not _on or MotionSkip.pause_open(self):
+		return
+	_t += minf(delta, EDGE.longest_step)
+	if _t >= seconds():
+		_finish()
+	else:
+		show_at(_t)
+
+
+func _input(event: InputEvent) -> void:
+	if _on:
+		MotionSkip.handle(event, self)
+
+
+func _finish() -> void:
+	_on = false
+	close()
+	ended.emit()
+
+
+## The city takes its things back and shows the campaign after the raid; the board is out of the picture.
+func close() -> void:
+	_world.give_back()
+	board.hide()
+	hide()
+	city.stage.camera.yaw_deg = city.look.yaw_deg
+	city.stage.camera.pitch_deg = city.look.pitch_deg
+	city.stage.show()
+	city.hand.self_modulate.a = 1.0
+	_quiet.warm(_after.heat, _after.next_line())
+	_quiet.let_go(_after)
+
+
+## The raided place goes straight across the screen: from where the board has it to beside us, then to its place in the city at rest.
+func _plan_camera() -> void:
+	var ground := city.stage
+	var look := city.look
+	var held := Vector3(_site.x, 0, _site.y) * look.metre
+	ground.camera.yaw_deg = look.yaw_deg
+	ground.camera.pitch_deg = look.pitch_deg
+	ground.stand(ground.rest(_after))
+	var rest := HeldPose.of(ground.camera, held)
+	var beside := HeldPose.new(held, LOOK.near_px, look.yaw_deg, look.pitch_deg, LOOK.near_wide * look.metre)
+	_path = CameraPath.new(HeldPose.of(board.stage.camera, held)).to(beside, LOOK.down).rest(LOOK.still).to(rest, LOOK.back)
+
+
+func _show_city(t: float) -> void:
+	var dead := part(t, LOOK.dies)
+	var lit: Dictionary[int, float] = {}
+	for id in _lost:
+		lit[id] = 1.0 - dead
+	var facts := CityQuiet.facts(_after if dead >= 1.0 else _before, [], _taken if dead >= 1.0 else ([] as Array[int]))
+	_quiet.light(facts, lit)
+	city.stage.set_hush(city.look.raid_dark * (1.0 - part(t, LOOK.lifts)))
+	var fires := _after.fires if dead > 0.0 else ([] as Array[int])
+	city.stage.set_fires(fires.map(func(id: int) -> Vector4: return Vector4(city.stage.at(id).x, city.stage.at(id).y, city.look.fire.x, city.look.fire.y)))
+	_quiet.mark(facts, roundi(lerpf(_before.health, _after.health, part(t, LOOK.bars))))
+	_quiet.warm(_before.heat, _before.next_line(), 1.0 - part(t, LOOK.heat))
+	city.hand.self_modulate.a = part(t, LOOK.heat)  # its two words; the photos are children
+	_draw_marks(dead)
+	_people(t, dead)
+
+
+## Our pencil and theirs on the raided places. The cross goes when the place is gone: from then on the city says so itself.
+func _draw_marks(dead: float) -> void:
+	_pencil.begin()
+	for id: int in _marks:
+		var c := city.stage.pixel(city.stage.at(id))
+		if _marks[id] == Mark.LOOP:
+			_pencil.circle("loop%d" % id, c, LOOK.loop, GreasePencilMark.Ink.PLAN, 3, 1.0)
+		elif _marks[id] == Mark.CROSS and not (dead >= 1.0 and id in _lost):
+			_pencil.cross("cross%d" % id, Rect2(c - Vector2.ONE * LOOK.cross, Vector2.ONE * LOOK.cross * 2.0), GreasePencilMark.Ink.THREAT, 0.0, 3, 1.0)
+	_pencil.end()
+
+
+## Who stood at a place and is in the hand afterwards, free or taken.
+func _walkers() -> Array[int]:
+	var out: Array[int] = []
+	for i in mini(_before.crew.size(), _after.crew.size()):
+		if int(_before.crew[i].get("site", 0)) != 0 and int(_after.crew[i].get("site", 0)) == 0:
+			out.append(i)
+	return out
+
+
+## Everybody: at their place, on the way, or in the hand, where the city view has them.
+func _people(t: float, dead: float) -> void:
+	var look := city.look
+	var walks := _walkers()
+	var slots := _after.in_hand()
+	for i in city.hand.photos.size():
+		var p := city.hand.photos[i]
+		var home := city.hand._hand_at(maxi(slots.find(i), 0))
+		var k := walks.find(i)
+		var share := 1.0
+		var from := home
+		if int(_before.crew[i].get("site", 0)) != 0:
+			from = city.hand._goal(i, 0, "post%d" % int(_before.crew[i]["site"]))
+			share = ease(part(t, LOOK.home + Vector2.ONE * LOOK.next * k), -1.8) if k >= 0 else 0.0
+		var now := from.lerp(home, share)
+		now.y -= sin(share * PI) * LOOK.arc
+		var out := part(t, LOOK.photos)
+		var taken: bool = _after.crew[i].get("lost", false) and not _before.crew[i].get("lost", false)
+		p.person = _after.crew[i] if taken and dead >= LOOK.taken_at else _before.crew[i]
+		p.posted = share <= 0.0 and not taken
+		p.lit = false
+		p.visible = out > 0.0
+		p.stand(Vector2(now.x, now.y) - look.posted_at * (1.0 - out) * (1.0 - share), now.z * maxf(out, 0.01), now.w)
+		p.queue_redraw()
+
+
+func _face_smoke() -> void:
+	var puffs := city.stage._smoke.multimesh
+	var face := city.stage.camera.transform().basis
+	for i in puffs.instance_count:
+		var was := puffs.get_instance_transform(i)
+		puffs.set_instance_transform(i, Transform3D(face.scaled(Vector3.ONE * was.basis.x.length()), was.origin))

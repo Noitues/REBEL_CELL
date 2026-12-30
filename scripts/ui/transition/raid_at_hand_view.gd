@@ -9,7 +9,7 @@ const LOOK: RaidAtHandLook = preload("res://content/config/raid_at_hand_look.tre
 const EDGE: EdgeLook = preload("res://content/config/edge_look.tres")
 const GO := "TO THE POSTS" # TR
 
-## What the city shows now: `won`, `heat`, `dark`, `room`, each 0 to 1 (`RaidAtHandPlan.at`).
+## What the city shows now: `near`, `won`, `heat`, `dark`, `room`, each 0 to 1 (`RaidAtHandPlan.at`).
 signal moved(state: Dictionary)
 ## All stands and waits for the player.
 signal ready_to_go
@@ -147,7 +147,7 @@ func _draw_pencil() -> void:
 		for key: String in parts:
 			var drawn: Array[PackedVector2Array] = []
 			drawn.assign(parts[key])
-			_pencil.stroke("%s_%d" % [key, i], drawn, GreasePencilMark.Ink.THREAT, 1.0, 0.0, false, 5, true)
+			_pencil.stroke("%s_%d" % [key, i], drawn, GreasePencilMark.Ink.THREAT, 1.0, 0.0, false, 5, true).width_share = LOOK.bold
 		var shut: float = _state["aims"][i]
 		if shut > 0.0:
 			_pencil.stroke("aim_%d" % i, _cross(pixel.call(_targets[i]["at"]), lerpf(LOOK.cross.x, LOOK.cross.y, ease(shut, 0.4))), GreasePencilMark.Ink.THREAT, 1.0, 0.0, false, 5)
