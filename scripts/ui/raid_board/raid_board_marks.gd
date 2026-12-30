@@ -116,6 +116,8 @@ var struck := ""
 var carried := Vector2.INF
 ## The camera is on its way down to them: they walk as long as they do down there.
 var closing := false
+## The camera rests: only then is a loop begun.
+var still := true
 ## Whom the event at hand catches, or is about to (unit ids), the first one first.
 var caught: Array[int] = []
 var _due: Dictionary = {}  # the frame that catches them
@@ -255,6 +257,9 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 	_spots = _spread()
 	_stand(0.0)
 	expect(_before if not jump else {}, f)
+	for u: Dictionary in f["units"]:
+		if String(u["by"]) in ["FIRE", "FOAM"] and since(u) < 0.0:  # the blow is where it stands, not at its corner
+			hits.meet(int(u["id"]), -since(u), _spots.get(int(u["id"]), model.corners[int(u["corner"])]))
 	_looped = 0
 	_count_word(0.0)
 	if _was.is_empty():  # all of it at once
@@ -397,9 +402,9 @@ func since(u: Dictionary) -> float:
 	var out := float(hits._reached.get(id, INF))
 	match String(u["by"]):
 		"FIRE":
-			out = RaidBoardCues.fire_at(stage.effects, at)
+			out = stage.effects.fire_at(at)
 		"FOAM":
-			out = RaidBoardCues.foam_at(stage.effects, at)
+			out = stage.effects.foam_at(at)
 	if out == -INF:
 		return INF
 	return minf(out, (_walked - 1.0) * _walk_seconds) if _walked < 1.0 else out
@@ -447,6 +452,7 @@ func _loops_due() -> int:
 ## The end of the frame at once: everybody is reached, the combo is named and circled.
 func finish() -> void:
 	_was = {}
+	still = true
 	_walked = 1.0
 	hits.clear()
 	stage.effects.show_frame(_now, true)
@@ -763,7 +769,7 @@ func _process(delta: float) -> void:
 		_aim = Transform2D(Vector2(stage.camera.ortho, 0), Vector2.ZERO, Vector2(stage.camera.target.x, stage.camera.target.z))
 		_lay_pencil()
 	var looped := _loops_due()
-	if looped != _looped:
+	if looped != _looped and still:
 		_looped = looped
 		_lay_pencil()
 	if _word_left > 0.0 and _word_wait <= 0.0 and not hold_words:
@@ -800,9 +806,10 @@ func _lay_pencil() -> void:
 			loops = _loops_of(c)
 			if _named != null and stage.near() > 0.5:
 				_put_name()  # it keeps to its loop as the camera moves
+		var begun := _edges.keys()
 		_edges.clear()
 		for i in loops.size():
-			if loops[i].has_area() and _word_wait <= -look.loop_after and _loop_since[i] >= look.loop_next:  # after the name, and when all in it are reached
+			if loops[i].has_area() and (still or begun.has("combo%d" % i)) and _word_wait <= -look.loop_after and _loop_since[i] >= look.loop_next:  # after the name, and when all in it are reached
 				_edges["combo%d" % i] = PencilShapes.hand_circle(loops[i].get_center(), loops[i].size * 0.5, 3 + i)
 				_call.circle("combo%d" % i, loops[i].get_center(), loops[i].size * 0.5, GreasePencilMark.Ink.PLAN, 3 + i, PencilSet.AUTO, stage.near() > 0.5)  # on the map a finer line: the ring is small there
 	_lay_end()

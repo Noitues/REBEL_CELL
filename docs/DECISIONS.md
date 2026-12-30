@@ -10587,3 +10587,8 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   saved first, then the night closes over the dark picture with SAVED on it (motion entry `edge_quit_out`; never over `EdgeLook.quit_most` = 0.6 s; a press, reduce motion or effects close at once), the game standing still until the window
   is gone. The window's own cross saves and closes without a picture.
 - Panels and edges joined: `MotionSkip.PANEL_ACTIONS` names `open_hq_panel` and `open_crew_panel`, `PanelTabs` is in `PANEL_STICKERS`; under an edge's cover the edge keeps a panel's key itself, ends, and gives it to the new screen.
+
+## 2026-12-30 - The city view: one picture for the choice of a netrun
+- New resource `CityViewLookData` (`content/config/city_view_look.tres`): look, places and times of `scripts/ui/city_view/`; checked in `tools/schema_smoke_checks.gd`. No existing schema changed.
+- The view is given a `CityViewModel` and works out no rule. It is not joined to the campaign yet: it runs on `tools/city_view_lab/city_lab_campaign.gd`, which carries the browser build's numbers (Heat 7 / 8 / 10 by tier, 12 for
+  a lost place, PULL OUT 16 / 24 / 32, REPAIR 15 for 6, RECRUIT 40 for 25). In the game they come from the rules. See `docs/storyboards/transitions/city_built.md`.

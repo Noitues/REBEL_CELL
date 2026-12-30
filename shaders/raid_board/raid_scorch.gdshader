@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, shadows_disabled, depth_draw_never, depth_test_disabled;
-// Soot on the street where a fire stood. INSTANCE_CUSTOM: metres from where it began, a seed. `front` as in raid_flame.gdshader.
+// Soot on the street where a fire stood. INSTANCE_CUSTOM: seconds the fire takes to it, a seed. `front` as in raid_flame.gdshader.
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "raid_board.gdshaderinc"
 uniform float front = 0.0;
@@ -11,8 +11,8 @@ varying float seed;
 
 void vertex() {
 	seed = INSTANCE_CUSTOM.y;
-	there = smoothstep(20.0, 110.0, front - INSTANCE_CUSTOM.x) * (1.0 - out_share) * smoothstep(1.0, 0.8, bulk);
-	VERTEX.xz *= bulk;
+	there = smoothstep(0.05, 0.3, front - INSTANCE_CUSTOM.x) * (1.0 - out_share) * smoothstep(1.0, 0.8, bulk);
+	VERTEX.xz *= bulk > 0.0 ? bulk : 1.0; // 0: it is as big as it is
 }
 
 void fragment() {

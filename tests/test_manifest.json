@@ -1,8 +1,13 @@
 {
 	"about": "Measured seconds per test script (median of runs) for tools/run_tests.py shard balancing, and each script's tier: fast = the iteration tier, full = only in the full suite, deferred = text scale > 1.0 / high contrast / gamepad / colour-blind scripts, skipped by every default run (run_tests.py --tier deferred runs only them). Every test script is listed exactly once (test_suite_integrity.gd). See docs/TEST_SUITE.md.",
 	"scripts": {
+<<<<<<< HEAD
 		"res://tests/unit/test_shared_transitions.gd": {
 			"seconds": 20.0,
+=======
+		"res://tests/unit/test_city_view.gd": {
+			"seconds": 5.0,
+>>>>>>> dfb0444afc4b9b89e37e778b1d2a128baf3bc6c9
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_board_view.gd": {
