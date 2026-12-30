@@ -235,11 +235,10 @@ func _people(t: float, dead: float) -> void:
 	_quiet.tie()
 
 
-## Smoke and the beam over their HQ are cards: they turn with the camera.
+## Smoke is on cards: they turn with the camera.
 func _face_smoke() -> void:
 	var puffs := city.stage._smoke.multimesh
 	var face := city.stage.camera.transform().basis
 	for i in puffs.instance_count:
 		var was := puffs.get_instance_transform(i)
 		puffs.set_instance_transform(i, Transform3D(face.scaled(Vector3.ONE * was.basis.x.length()), was.origin))
-	city.stage._beam.transform.basis = face

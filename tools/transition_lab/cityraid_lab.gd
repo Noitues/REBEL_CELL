@@ -255,7 +255,7 @@ func _count() -> void:
 	for b in city.near.quarter:
 		ways.append(city.far.blocks.middles[b].distance_to(city.at(SITE)) + 350.0)  # half of the torn edge
 		box = box.merge(PencilShapes.bounds(model.city.blocks[b]))
-	ways.sort()
+	IdSort.sort_ids(ways)
 	var frames := 0
 	var most := 0
 	var fastest := 99
@@ -286,5 +286,5 @@ func _count() -> void:
 			if box.has_point(Vector2(who[i], who[i + 1]) / metre) and who[i + 3] > 0.0:
 				ups[Vector2(who[i], who[i + 1])] = who[i + 3] * float(q[2])
 		var list := ups.values()
-		list.sort()
+		IdSort.sort_ids(list)
 		print("COUNT %s in the quarter: %d, height half under %.0f m, nine in ten under %.0f m, highest %.0f m; whole mesh %d vertices" % [q[0], list.size(), list[list.size() / 2], list[int(list.size() * 0.9)], list[-1], (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()])

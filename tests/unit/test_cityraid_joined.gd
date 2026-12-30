@@ -54,7 +54,16 @@ func test_a_run_brings_the_raid_to_hand_and_the_city_waits() -> void:
 	assert_true(WON in city.marks.model.ours)
 	var room := Rect2(Vector2.ZERO, city.size)
 	assert_true(room.has_point(city.stage.pixel(Vector2(1818, 2121))), "where they come from is in the picture")
-	assert_true(room.has_point(city.stage.pixel(city.stage.at(SITE)) + Vector2(0, RaidAtHandCity.NAME_ROOM)))
+	assert_true(room.has_point(city.stage.pixel(city.stage.at(SITE)) + Vector2(0, city.look.raid_room.y)), "and the name of what they want")
+	assert_eq(city.process_mode, Node.PROCESS_MODE_INHERIT, "the player can buy and look")
+	assert_eq(city.marks.hit, NONE, "ring and line are drawn once, by the raid")
+	var stands := city.stage.pixel(city.stage.at(SITE))
+	city.show_market(true)
+	assert_true(city.choice.market)
+	city.show_market(false)
+	city.end_motion()
+	assert_lt(city.stage.pixel(city.stage.at(SITE)).distance_to(stands), 1.0, "the picture stays under their line")
+	hand.prepare(44, WON)
 	hand.hand.show_at(RaidAtHandView.LOOK.won_takes)
 	var at := city.stage.pixel(city.stage.at(WON))
 	assert_lt(at.distance_to(RaidAtHandView.LOOK.near_px), 1.0, "near what was won")
@@ -77,7 +86,7 @@ func test_the_raid_over_gives_the_city_back_whole() -> void:
 	var after := _facts(52, [0, 7], [1, 6], NONE, true)
 	after.health = 5
 	var kept := {}
-	for node: Node in [city.stage._view.get_node("Mass"), city.stage._smoke, city.stage.tower, city.stage._beam]:
+	for node: Node in [city.stage._view.get_node("Mass"), city.stage._smoke, city.stage.tower]:
 		kept[node] = String(node.name)
 	var shader := (city.stage._view.get_node("Mass") as MeshInstance3D).material_override.get("shader") as Shader
 	var over := RaidOver.new()
