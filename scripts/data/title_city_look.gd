@@ -58,6 +58,15 @@ const CONFIG_PATH := "res://content/config/title_city_look.tres"
 @export var photo_in: float = 0.45
 @export var photo_out: float = 0.4
 
+@export_group("After a campaign")
+## Seconds [from, to] of the way from the last picture of a campaign to the title. Lost: the folder shuts, they take it away; won: our sheets go down.
+## The camera flies; lost: our last light goes out.
+@export var file_shuts := Vector2(0.0, 0.35)
+@export var file_goes := Vector2(0.45, 0.9)
+@export var sheets_go := Vector2(0.15, 0.6)
+@export var end_flies := Vector2(0.7, 1.9)
+@export var last_light := Vector2(2.0, 2.45)
+
 
 ## What is wrong with these numbers, by name (empty when all is well).
 func validate() -> Array[String]:
@@ -68,4 +77,7 @@ func validate() -> Array[String]:
 	for key in ["title_eye", "over_eye", "core_eye"]:
 		if (get(key) as Vector3).distance_to(core) < 100.0:
 			out.append("title_city_look.%s: too near the Core" % key)
+	for key in ["file_shuts", "file_goes", "sheets_go", "end_flies", "last_light"]:
+		if (get(key) as Vector2).x < 0.0 or (get(key) as Vector2).y <= (get(key) as Vector2).x:
+			out.append("title_city_look.%s: it ends after it begins" % key)
 	return out
