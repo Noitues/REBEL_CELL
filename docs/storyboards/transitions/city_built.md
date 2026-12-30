@@ -1,6 +1,5 @@
 # The city view as built (stage 2)
 Sheet: `city_built.jpg` (stills of the running view). Films: branch `claude/helper-city-films`, `films/city_*.mp4`.
-B1 and B2 in motion: `city_motion.jpg`.
 Try it: `tools/transition_lab/city_lab.tscn`; with `-- --edge=b1|b1_cross|b2|b2_keys|b2_person|g5|win|raid` it plays by itself.
 
 ## Parts (`scripts/ui/city_view/`)
