@@ -85,6 +85,7 @@ var _goal := 0.0
 var _open_on := Vector2.INF
 var _peopled := false  # someone is, or was, in the picture of this event
 var _stay := 0.0  # seconds until it goes back (INF: the player looks)
+var _combo_open := false  # the camera stays for the second half of a combo
 var _index := 0
 var _waits := false  # a frame to show once the camera is there
 ## Their stamp on each line of the order; none when they go for one site only.
@@ -406,7 +407,7 @@ func show_frame(i: int, jump: bool = false) -> void:
 		event.took(q, _frame)
 		marks.name_seconds = look.name_seconds[int(q["length"])]
 	if not jump:
-		if at_event() and not _frame["did"] in ["step", "trap_sprung"]:  # the player does something else
+		if at_event() and _combo_open and not _frame["did"] in ["step", "trap_sprung"]:  # it waited for the second trap, and the player does something else
 			_leave(look.zoom_seconds)
 		var down := _event and _goal > 0.0
 		if down and _stay == INF:  # the list that would have sent the camera back is over
@@ -428,6 +429,7 @@ static func sprung_corner(before: Dictionary, now: Dictionary) -> int:
 
 ## Plays event `q` of the frame at hand, which the board would frame as `area`.
 func _begin(q: Dictionary, area: Rect2) -> void:
+	_combo_open = false
 	var list := look.list(q["list"])
 	_what = q
 	_enter(RaidBoardPart.EVENT)
@@ -603,6 +605,7 @@ func _seen() -> Rect2:
 
 
 func _leave(seconds: float) -> void:
+	_combo_open = false
 	_goal = 0.0
 	_in_takes = seconds
 	marks.end_combo()
@@ -692,6 +695,7 @@ func _waits_for_more() -> bool:
 		_ease = "both"
 	stage.unhush()
 	_stay = INF
+	_combo_open = true
 	return true
 
 
@@ -1283,7 +1287,7 @@ func _gui_input(e: InputEvent) -> void:
 		elif _scene and (cues.running() or _waits):
 			finish()
 		elif not press(b.position) and marks.hands.held == "":
-			if _stay == INF and not _set_up().is_empty():
+			if _combo_open and at_event():
 				_leave(look.zoom_seconds)
 			else:
 				_drag = b.position

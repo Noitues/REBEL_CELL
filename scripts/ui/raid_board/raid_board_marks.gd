@@ -552,6 +552,8 @@ func _name_combo(jump: bool) -> void:
 
 ## Up close its word stands this far (of its own height) above the loop's edge: no head is under it.
 const CLEAR_OF_THEM := 1.35
+## Or this far (of its own width) beside it.
+const BESIDE := 0.06
 
 
 ## The combo's word goes on the upper edge of its loop, where the camera has it now.
@@ -566,6 +568,9 @@ func _put_name() -> void:
 		at.y = loop.end.y + _named.size.y * 0.3
 	var room := stage.room()
 	var goes := at - _named.size * Vector2(0.5, CLEAR_OF_THEM if stage.near() > 0.5 else 0.8)
+	if stage.near() > 0.5 and goes.y < bar:  # no room above its loop: it goes beside it as the picture moves, not onto who is in it
+		var beside := loop.end.x + _named.size.x * BESIDE if loop.get_center().x < room.get_center().x else loop.position.x - _named.size.x * (1.0 + BESIDE)
+		goes.x = lerpf(goes.x, beside, smoothstep(0.0, 0.5, (bar - goes.y) / _named.size.y))
 	var stays := goes.clamp(Vector2(room.position.x, bar), (room.end - _named.size).max(room.position))
 	if _named.visible and -_word_wait >= name_seconds and absf(goes.x - stays.x) > _named.size.x * 0.5:
 		end_combo()  # it has been read, and what it names leaves the picture: it does not slide along the edge
