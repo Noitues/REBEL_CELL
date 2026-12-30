@@ -7,31 +7,30 @@ extends Node
 const CARDS := RaidBoardView.CARDS
 
 var board: RaidBoardView
-var panels: PanelLayer
+var panels: PanelLayer:
+	get:
+		return WorldPanels.layer()
 ## (mode) -> PanelFacts: what the campaign knows (people, HQ, places); the raid's own facts are laid over it.
 var campaign := Callable()
 
 var _was_held := false
-var _holding := false
 
 
-## Puts the panels over `p_board` in `scene`. `p_campaign`: see `campaign`; empty: today's game.
+## Lets the panels know of `p_board` in `scene`. `p_campaign`: see `campaign`; empty: today's game.
 static func mount(scene: Node, p_board: RaidBoardView, p_campaign: Callable = Callable()) -> RaidPanels:
 	var r := RaidPanels.new()
 	r.name = "RaidPanels"
 	r.board = p_board
 	r.campaign = p_campaign
 	scene.add_child(r)
-	r.panels = PanelLayer.mount(scene, func() -> StringName: return &"raid")
-	r.panels.facts_of = r.facts
-	r.panels.opened.connect(func(_id: StringName) -> void: r._hold())
-	r.panels.closed.connect(r._let_go)
+	WorldPanels.here(r, &"raid", r._hold).own_esc = true
+	WorldPanels.facts(r, r.facts)
 	return r
 
 
 ## Esc nobody else wanted. It closes the page of combos first: the board itself hears nothing while that page holds it.
 func _unhandled_input(event: InputEvent) -> void:
-	if not event.is_action_pressed(&"ui_cancel") or board == null or panels.standing():
+	if not event.is_action_pressed(&"ui_cancel") or board == null or panels.standing() or WorldPanels.place().node != self:
 		return
 	get_viewport().set_input_as_handled()
 	if board.page.visible:
@@ -40,19 +39,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		panels.open(&"pause")
 
 
-## The page of combos holds the board too: under it the board stays held when a panel closes.
-func _hold() -> void:
-	if _holding:
+## The page of combos holds the board too: under it the board stays held when a panel closes. On the way to the posts and back another place has
+## the screen, so this is not asked: there the board is switched off by whoever flies.
+func _hold(on: bool) -> void:
+	if not is_instance_valid(board):
 		return
-	_holding = true
-	_was_held = board.held
-	board.hold(true)
-
-
-func _let_go() -> void:
-	if _holding and is_instance_valid(board):
-		board.hold(_was_held)
-	_holding = false
+	if on:
+		_was_held = board.held
+	board.hold(on or _was_held)
 
 
 ## What the campaign knows, with what the board shows now laid over it.

@@ -52,15 +52,15 @@ func _capture(screen: String, method: String, _what: String) -> void:
 	Callable(self, &"_run_screen").call(method)
 	while not _done and (Time.get_ticks_msec() - since) / 1000.0 < screen_timeout:
 		await get_tree().process_frame
-	var layers := get_tree().get_nodes_in_group(PanelLayer.GROUP)
-	if layers.is_empty():
+	var place := WorldPanels.place()
+	if place == null:
 		print("panels_lab: %s has no panels" % screen)
 		return
-	var panels := layers[0] as PanelLayer
+	var panels := WorldPanels.layer()
 	if _fixture:
-		panels.facts_of = FIXTURE.read
+		place.facts = FIXTURE.read
 	if _mode != &"":
-		panels.mode_of = func() -> StringName: return _mode
+		place.mode = _mode
 	process_mode = PROCESS_MODE_ALWAYS
 	if _edge != "":
 		await _film(panels)

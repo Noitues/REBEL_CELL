@@ -1109,11 +1109,12 @@ func _play_screen(what: String) -> void:
 			# The panels always within reach: HQ opens, turns over to CREW, lets the game go on.
 			var under := Control.new()
 			_screen_host.add_child(under)
-			var panels := PanelLayer.mount(under, func() -> StringName: return &"city")
+			WorldPanels.here(under, &"city")
+			var panels := WorldPanels.layer()
 			panels.open(&"hq")
 			for id: StringName in [&"panel_open", &"panel_switch"]:
 				await get_tree().create_timer(Motion.seconds(id) + LOOP_GAP).timeout
-				if not is_instance_valid(panels):
+				if not is_instance_valid(under):
 					return
 				if id == &"panel_open" and what != "panel_open":
 					panels.open(&"crew")

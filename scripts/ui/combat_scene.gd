@@ -167,7 +167,9 @@ var _settings_panel: PauseMenu:
 	get:
 		return panels.pause_menu if panels != null else null
 ## The panels always within reach (PAUSE, HQ, CREW).
-var panels: PanelLayer = null
+var panels: PanelLayer:
+	get:
+		return WorldPanels.layer()
 var _settings_button: Button
 ## W2-A3: the legend chip beside Settings, and the legend while it is open.
 var _legend_button: Button
@@ -258,9 +260,7 @@ func _ready() -> void:
 	UiTheme.apply(self)
 	MotionSkip.register(self)  # ANIM-R5: the replay completes with every other motion
 	_build_ui()
-	panels = PanelLayer.of(get_parent())  # a run's fight uses the run's
-	if panels == null:
-		panels = PanelLayer.mount(self, func() -> StringName: return &"fight")
+	WorldPanels.here(self, &"fight").own_esc = true
 	engine.state_changed.connect(_on_state_changed)
 	engine.action_refused.connect(_on_action_refused)
 	engine.fight_ended.connect(_on_fight_ended)

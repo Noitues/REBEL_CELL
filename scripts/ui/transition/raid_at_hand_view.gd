@@ -42,6 +42,10 @@ func _init() -> void:
 	verb.pressed.connect(func() -> void: to_the_posts.emit())
 
 
+func _ready() -> void:
+	WorldPanels.here(self, &"city")
+
+
 ## They come from `start` (metres) for `targets` = [{at: Vector2 in metres, name, way: PackedVector2Array of metres, may be empty}], in their order.
 ## `p_order`: their paper, without its stamp.
 func set_raid(start: Vector2, targets: Array[Dictionary], p_order: RaidPaper) -> void:

@@ -112,7 +112,9 @@ var _settings_panel: PauseMenu:
 	get:
 		return panels.pause_menu if panels != null else null
 ## The panels always within reach (PAUSE, HQ, CREW).
-var panels: PanelLayer = null
+var panels: PanelLayer:
+	get:
+		return WorldPanels.layer()
 ## The route's node buttons (their key hints follow the device).
 var _route_buttons: Array[Button] = []
 ## W3-ROUTE (C7): the node a click on the map selected (&"" = none), whether the press now
@@ -169,9 +171,10 @@ func _ready() -> void:
 	# Capture variants (ANIM-6): --demo-set / --demo-speed tune a copy of the motion table.
 	MotionDemo.apply_args()
 	_build_ui()
-	panels = PanelLayer.mount(self, func() -> StringName: return &"fight" if combat_scene != null else &"street")
+	var here := WorldPanels.here(self, &"run")
+	here.own_esc = true
 	hud.make_way(PanelLayer.LOOK.tabs_at, panels.tabs)
-	panels.pause_at = func() -> Vector2:
+	here.pause_at = func() -> Vector2:
 		return Vector2((size.x - PauseMenu.MENU_SIZE.x) / 2.0, SubtitleStrip.top_below(PAUSE_TOP))  # under the subtitle band (H22: the top bar grows with its words)
 	var args := OS.get_cmdline_user_args()
 	for a in args:

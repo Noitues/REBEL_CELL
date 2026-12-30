@@ -35,17 +35,20 @@ func _picked(id: int) -> void:
 func down(p_site: int) -> void:
 	site = p_site
 	_down = true
+	WorldPanels.here(self, &"moving")
 	_back = world.shown()
 	world.prepare_street(site, seed_of.call(site))
 	view.hold(true)
 	world.descend(world.street_pose(world.numbers.first_stand)).ended.connect(func(_skipped: bool) -> void:
 		_fade()
+		WorldPanels.here(self, &"run")  # until the street's own view says so itself
 		arrived.emit(), CONNECT_ONE_SHOT)
 
 
 ## Up again from where the camera stands, to `to` (none: the stand it left the city from), in `seconds` (none: as the World has it).
 func up(to: WorldPose = null, seconds: float = 0.0) -> void:
 	_up = true
+	WorldPanels.here(self, &"moving")
 	world.ascend(to if to != null else _back, seconds).ended.connect(_over, CONNECT_ONE_SHOT)
 
 
@@ -55,6 +58,7 @@ func _over(_skipped: bool) -> void:
 	world.drop_street()
 	_fade()
 	view.hold(false)
+	WorldPanels.left(self)
 	returned.emit()
 
 
