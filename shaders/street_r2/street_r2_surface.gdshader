@@ -36,6 +36,13 @@ uniform float face_var = 0.0;
 // 1 = this material is lit window panes (a house that changes hands turns them warm; its neon only goes out).
 uniform float hp_pane = 0.0;
 
+// A camera flying into a room (`RouteRig.set_near_cut`, `keep_clear`): a house's strips and props go with its wall, and nothing of a
+// house stands inside the room (plan x0, y0, x1, y1 with plan y = -world z; height range). 0 = off.
+uniform float near_cut = 0.0;
+uniform float near_cut_soft = 3.0;
+uniform vec4 clear_box = vec4(0.0);
+uniform vec2 clear_z = vec2(0.0);
+
 varying vec3 v_col;
 varying vec3 v_wpos;
 
@@ -47,6 +54,17 @@ void vertex() {
 }
 
 void fragment() {
+	if (near_cut > 0.0) {
+		ivec2 b = ivec2(FRAGCOORD.xy) & ivec2(3);
+		float th = (float((b.x ^ b.y) * 4 + b.y * 2 + (b.x >> 1)) + 0.5) / 18.0;
+		if (th >= (-VERTEX.z - near_cut) / near_cut_soft) {
+			discard;
+		}
+	}
+	if (clear_z.y > clear_z.x && v_wpos.y > clear_z.x && v_wpos.y < clear_z.y && v_wpos.x > clear_box.x && v_wpos.x < clear_box.z
+			&& -v_wpos.z > clear_box.y && -v_wpos.z < clear_box.w) {
+		discard;
+	}
 	ALBEDO = v_col * albedo_k;
 	ROUGHNESS = rough;
 	METALLIC = metal;

@@ -199,9 +199,6 @@ func show_at(edge: String, t: float) -> void:
 			if not names.is_empty():
 				world.street.keep_sign(names[0]["id"], 0.0)
 			world.street.set_front_light(id, 1.0, t)
-		"bay":  # the hole a room will stand in
-			world.show_from(world.street_pose(world.street.plan.house_of("r2_1")["u"], 90.0))
-			world.open_bay("r2_1", true)
 		"core":
 			world.show_from(core)
 		"city":

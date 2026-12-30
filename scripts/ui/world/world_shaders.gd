@@ -18,8 +18,8 @@ const LONG_LOW := "float along = dot(m, to_eye) * mix(1.0, 0.3, low_eye),"
 const LOW_ROAD := "\tALBEDO = wl_road(ALBEDO, UV, at.xz, CAMERA_POSITION_WORLD.xz, UV2.x, big, mix(vec3(0.95, 0.42, 0.1), cv_tube(at.xz, 0.5), 0.75), power, wl_core(at.xz));\n"
 const CORE_HOUSE := "\tALBEDO += core_glow(at, out_dir);\n"
 const LIGHT := "\tALBEDO = wh_from_up(at.xz - from_mid.xy * metre, at.xz, out_dir, UV, UV2.y, ws_number, up, tall, ALBEDO, stuff) * mix(1.0, 0.25, ws_bowed);\n"
+const HOLE := "\tif (ws_hole(at)) discard;\n"
 const OPEN := "\tif (ws_open(cr_at)) discard;\n"
-const IN_BAY := "\tif (ws_in_bay(at)) discard;\n"
 const HAZE := "\tALBEDO = ws_haze(ws_night(ALBEDO, 0.0), VERTEX.z, at.y * 10.0);\n"
 const SOIL := "\tALBEDO = ws_haze(ws_night(mix(ALBEDO, ws_paving(at.xz), street_front.w), 0.0), VERTEX.z, 0.0);\n"
 const ROAD := "\tALBEDO = ws_haze(ws_night(mix(ALBEDO, ALBEDO * 0.13 + ws_paving(at.xz) * 0.5, street_front.w), 0.0), VERTEX.z, 0.0);\n"
@@ -40,7 +40,7 @@ static func of(part: String) -> Shader:
 			"road":
 				_made[part] = _with(CityViewGround.SHADERS["road"], PASSED, OPEN, LOW_ROAD + ROAD)
 			"house":
-				_made[part] = _with(RaidBoardStage.SHADERS["building"], HOUSE, IN_BAY, LIGHT + CORE_HOUSE + HAZE)
+				_made[part] = _with(RaidBoardStage.SHADERS["building"], HOUSE, HOLE, LIGHT + CORE_HOUSE + HAZE)
 	return _made[part]
 
 

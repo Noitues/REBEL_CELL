@@ -1597,6 +1597,18 @@
 			"seconds": 45.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_room_passages.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_world_route.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_world_run_flow.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_na26_route_port.gd": {
 			"seconds": 25.0,
 			"tier": "fast"
