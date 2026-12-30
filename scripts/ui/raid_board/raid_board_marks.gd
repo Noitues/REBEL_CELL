@@ -224,6 +224,10 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 		_word_left = look.word_seconds
 	elif jump:
 		_word_left = 0.0
+	elif _word_left > 0.0:  # the next frame is on: what was named is over
+		_word_left = 0.0
+		if _named != null and _named.visible:
+			_named.peel()
 	_sticker_news(jump)
 	if jump or Settings.reduce_motion or Settings.reduce_effects:
 		hits.clear()
