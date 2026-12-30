@@ -38,7 +38,7 @@ func _init(p_thing: Dictionary, p_n: int = 0) -> void:
 
 ## Whether its note holds all its words.
 func says_all() -> bool:
-	var words := tr(String(thing["says"]))
+	var words := String(thing["says"])
 	return NotebookKit.shown(words, NOTE, NOTE_PAD) == words
 
 
@@ -59,13 +59,13 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	NotebookKit.note(self, NOTE, n, [-1.0, 0.8, -0.6][n % 3], tr(String(thing["name"])), tr(String(thing["says"])), NOTE_PAD)
+	NotebookKit.note(self, NOTE, n, [-1.0, 0.8, -0.6][n % 3], String(thing["name"]), String(thing["says"]), NOTE_PAD)
 	NotebookKit.tape(self, Vector2(NOTE.position.x + NOTE.size.x * 0.55, NOTE.position.y), -4.0)
 	var small: Array = thing.get("minors", [])
 	for i in small.size():
 		var at := SMALL_AT + Vector2(i * SMALL_STEP, 0)
 		NotebookKit.scrap(self, small[i], at, SMALL_R)
-		NotebookKit.pen_fit(self, NotebookKit.tr_name(small[i]), at + Vector2(SMALL_R + 8.0, 6), SMALL_ROOM, 16)
+		NotebookKit.pen_fit(self, String(small[i]["name"]), at + Vector2(SMALL_R + 8.0, 6), SMALL_ROOM, 16)
 	var up := Vector2(0, -LIFT if _over else 0.0)
 	var at := STICKER_AT + up
 	if String(thing["sign"].get("of", "")) in ["root", "talent"]:

@@ -78,7 +78,7 @@ static func of_game(scene: Node) -> PanelFacts:
 			f.people.append(q)
 	if not c.last_run.is_empty():
 		var who := c.get_operative(StringName(String(c.last_run["operative"])))
-		f.last_run = scene.tr("Last run: %s, %d Cycles, Heat +%d") % [who.name if who != null else "", int(c.last_run["cycles"]), int(c.last_run["heat"])]
+		f.last_run = "Last run: %s, %d Cycles, Heat +%d" % [who.name if who != null else "", int(c.last_run["cycles"]), int(c.last_run["heat"])]
 	return f
 
 

@@ -106,14 +106,14 @@ func _peels(t: Control, r: float) -> void:
 func _ours() -> void:
 	if offers(&"root", Vector2.ZERO):
 		return
-	title(tr("Our places"), TITLE_AT)
+	title("Our places", TITLE_AT)
 	_paint.append(_heat)
 	var rows := ceili(facts.places.size() / 2.0)
 	for i in facts.places.size():
 		@warning_ignore("integer_division")
 		_place(facts.places[i], i, PLACES_AT + Vector2(i % 2 * PLACE_STEP.x, i / 2 * minf(PLACE_STEP.y, PLACE_STEP.y * 3.0 / maxi(1, rows))), rows > 3)
 	if facts.places.is_empty():
-		_paint.append(func() -> void: NotebookKit.pen(rest, tr("No place is ours yet"), PLACES_AT + Vector2(0, 40), 22))
+		_paint.append(func() -> void: NotebookKit.pen(rest, "No place is ours yet", PLACES_AT + Vector2(0, 40), 22))
 
 
 # --- a sticker in the hand -----------------------------------------------------------------------
@@ -203,14 +203,14 @@ func _boss() -> void:
 		var b := Rect2(-BOSS.size * 0.5, BOSS.size)
 		first.draw_rect(Rect2(b.position + Vector2(4, 6), b.size), Palette.SHADOW)
 		first.draw_rect(b, NotebookKit.look.printed)
-		PanelKit.say(first, tr("Their boss has lost %d of %d") % [gone, facts.powers.size()], b.position + Vector2(18, 28), BOSS_PX, Palette.INK, 0.0, Palette.mono())
+		PanelKit.say(first, "Their boss has lost %d of %d" % [gone, facts.powers.size()], b.position + Vector2(18, 28), BOSS_PX, Palette.INK, 0.0, Palette.mono())
 		first.draw_line(b.position + Vector2(16, 37), b.position + Vector2(b.size.x - 16, 37), Palette.INK, 1.5)
 		first.draw_set_transform(Vector2.ZERO))
 	for i in facts.powers.size():
 		var q := facts.powers[i]
 		@warning_ignore("integer_division")
 		var at := BOSS.position + Vector2(18 + i % BOSS_COLUMNS * (BOSS.size.x - 26) / BOSS_COLUMNS, 62 + i / BOSS_COLUMNS * BOSS_LINE)
-		var words := tr(String(q["name"])).to_upper()
+		var words := String(q["name"]).to_upper()
 		var room := (BOSS.size.x - 44) / BOSS_COLUMNS
 		var px := BOSS_PX
 		while px > 11 and Palette.mono().get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
@@ -231,14 +231,14 @@ func _place(q: Dictionary, n: int, at: Vector2, tight: bool) -> void:
 	var c := at + (Vector2(r + 2, TIGHT_NOTE.y * 0.5 + 4) if tight else Vector2(54, r + 2))
 	var paper := Rect2(at + (Vector2(6, 4) if tight else Vector2(4, r + 18)), TIGHT_NOTE if tight else PLACE_NOTE)
 	_paint.append(func() -> void:
-		var says := tr("Broken") if q["down"] else tr(PanelKit.first_line(String(q["says"])))
-		NotebookKit.note(rest, paper, n + int(n / 2.0), [-1.2, 1.4, 0.9, -1.1][n % 4], tr(String(q["name"])).to_upper(), says, Vector2(r * 2.0 + 6, 24) if tight else Vector2(12, 41))
+		var says := "Broken" if q["down"] else PanelKit.first_line(String(q["says"]))
+		NotebookKit.note(rest, paper, n + int(n / 2.0), [-1.2, 1.4, 0.9, -1.1][n % 4], String(q["name"]).to_upper(), says, Vector2(r * 2.0 + 6, 24) if tight else Vector2(12, 41))
 		PanelKit.sign(rest, q["sign"], c, r, not q["down"])
 		if q["count"] > 1:
 			NotebookKit.pen(rest, "x%d" % q["count"], c + (Vector2(-4, r + 12) if tight else Vector2(r + 10, 8)), 18 if tight else 26))
 	var more := q.duplicate()
 	if not (q["names"] as Array).is_empty():
-		more["says"] = "%s\n%s" % [", ".join(q["names"]), tr(String(q["says"]))]
+		more["says"] = "%s\n%s" % [", ".join(q["names"]), String(q["says"])]
 	target(Rect2(at, Vector2(PLACE_NOTE.x + 6, paper.end.y - at.y)), more)
 	var here := 0
 	for id: StringName in q["who"]:
@@ -258,7 +258,7 @@ func _who(who: Dictionary, at: Vector2) -> void:
 func _heat() -> void:
 	var most := float(maxi(1, facts.heat_most))
 	var look := NotebookKit.look
-	NotebookKit.pen(rest, tr("HEAT %d") % facts.heat, HEAT_AT + Vector2(-14, 8), 22, look.pen_red, 1.0)
+	NotebookKit.pen(rest, "HEAT %d" % facts.heat, HEAT_AT + Vector2(-14, 8), 22, look.pen_red, 1.0)
 	rest.draw_line(HEAT_AT + Vector2(0, 1), HEAT_AT + Vector2(HEAT_W, 1), look.pen, 2.0)
 	rest.draw_line(HEAT_AT, HEAT_AT + Vector2(HEAT_W * minf(1.0, facts.heat / most), 0), Palette.HEAT_FLAGGED, 10.0)
 	var named := false
@@ -267,7 +267,7 @@ func _heat() -> void:
 		rest.draw_line(Vector2(x, HEAT_AT.y - 10), Vector2(x, HEAT_AT.y + 11), look.pen, 2.5)
 		if m > facts.heat and not named:
 			named = true
-			NotebookKit.pen(rest, tr("RAID %d") % m, Vector2(minf(x, HEAT_AT.x + HEAT_W - 24), HEAT_AT.y - 15), 15, look.pen, 0.5)
+			NotebookKit.pen(rest, "RAID %d" % m, Vector2(minf(x, HEAT_AT.x + HEAT_W - 24), HEAT_AT.y - 15), 15, look.pen, 0.5)
 
 
 # --- for the raid ------------------------------------------------------------------------------
@@ -279,17 +279,17 @@ func _for_the_raid() -> void:
 				_carried_small(facts.carried[i], OPEN_AT - Vector2((facts.carried.size() - i) * 46.0, 0))
 			_paint.append(func() -> void: ChoiceMark.round_slot(rest, OPEN_AT, 19.0))
 			return
-	title(tr("Left for this raid") if mode == &"raid" else tr("What we can lay"), TITLE_AT)
+	title("Left for this raid" if mode == &"raid" else "What we can lay", TITLE_AT)
 	if facts.traps.is_empty():
-		_paint.append(func() -> void: NotebookKit.pen(rest, tr("NOTHING YET"), TRAP_AT + Vector2(0, 40), 22))
+		_paint.append(func() -> void: NotebookKit.pen(rest, "NOTHING YET", TRAP_AT + Vector2(0, 40), 22))
 	var step := minf(TRAP_STEP, 500.0 / maxi(1, facts.traps.size()))
 	var any_from := false
 	for i in facts.traps.size():
 		any_from = _trap(facts.traps[i], TRAP_AT.x + i * step, step) or any_from
 	if any_from:
-		_paint.append(func() -> void: NotebookKit.pen(rest, tr("from"), Vector2(TRAP_AT.x - 8, TRAP_AT.y + 146), 15, NotebookKit.look.pen, 1.0))
+		_paint.append(func() -> void: NotebookKit.pen(rest, "from", Vector2(TRAP_AT.x - 8, TRAP_AT.y + 146), 15, NotebookKit.look.pen, 1.0))
 	if not facts.carried.is_empty() or facts.upgrade_open:
-		title(tr("What we carry"), CARRY_AT, null, 24)
+		title("What we carry", CARRY_AT, null, 24)
 	for i in facts.carried.size():
 		@warning_ignore("integer_division")
 		_upgrade(facts.carried[i], CARRY_AT + Vector2(i % 2 * CARRY_STEP.x, 18 + i / 2 * CARRY_STEP.y))
@@ -319,7 +319,7 @@ func _trap(q: Dictionary, x: float, step: float) -> bool:
 	_paint.append(func() -> void:
 		if not card_like:
 			PanelKit.sign(rest, q["sign"], Vector2(mid, TRAP_AT.y + 34), 30, left > 0)
-			NotebookKit.pen_fit(rest, tr(String(q["name"])), Vector2(mid, TRAP_AT.y + 80), step - 6.0, 15, NotebookKit.look.pen, 0.5)
+			NotebookKit.pen_fit(rest, String(q["name"]), Vector2(mid, TRAP_AT.y + 80), step - 6.0, 15, NotebookKit.look.pen, 0.5)
 		NotebookKit.pen(rest, str(left), Vector2(mid, TRAP_AT.y + 114), 30, NotebookKit.look.pen if left > 0 else Palette.PAPER_INK_SOFT, 0.5))
 	target(Rect2(x, TRAP_AT.y, minf(step, RaidBoardCard.SIZE.x * TRAP_SCALE), 118), q)
 	var from: Array = q["from"]
@@ -331,7 +331,7 @@ func _trap(q: Dictionary, x: float, step: float) -> bool:
 
 
 func _combos() -> void:
-	title("%s %d / %d" % [tr("Combos we landed"), facts.combos.size(), facts.book.combos.size()], COMBO_AT, null, 24)
+	title("%s %d / %d" % ["Combos we landed", facts.combos.size(), facts.book.combos.size()], COMBO_AT, null, 24)
 	var all := facts.book.combos
 	for i in all.size():
 		var q: Dictionary = all[i]
@@ -372,12 +372,12 @@ func _upgrade_sticker(q: Dictionary, at: Vector2, s: float) -> void:
 
 
 func _told(q: Dictionary) -> Dictionary:
-	return {"sign": q["sign"], "name": "%s %d" % [tr(String(q["name"])), int(q["rank"])], "says": facts.known_words(tr(String(q["says"])))}
+	return {"sign": q["sign"], "name": "%s %d" % [String(q["name"]), int(q["rank"])], "says": facts.known_words(String(q["says"]))}
 
 
 func _upgrade(q: Dictionary, at: Vector2) -> void:
 	_upgrade_sticker(q, at, 0.96)
-	_paint.append(func() -> void: NotebookKit.pen_fit(rest, "%s %d" % [tr(String(q["name"])), int(q["rank"])], at + Vector2(62, 34), CARRY_STEP.x - 70.0, 20))
+	_paint.append(func() -> void: NotebookKit.pen_fit(rest, "%s %d" % [String(q["name"]), int(q["rank"])], at + Vector2(62, 34), CARRY_STEP.x - 70.0, 20))
 	target(Rect2(at, CARRY_STEP - Vector2(8, 6)), _told(q))
 
 

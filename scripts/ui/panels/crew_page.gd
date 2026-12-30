@@ -66,14 +66,12 @@ func choose(id: StringName) -> void:
 		return
 	var two := [id, last].filter(func(who: StringName) -> bool: return from.has(who) and _spots.has(who))
 	_swap(0.0, two, from)
-	_flying = create_tween()
-	_flying.tween_method(_swap.bind(two, from), 0.0, 1.0, Motion.seconds(PanelLayer.SWITCH) * NotebookKit.look.swap_share)
-	_flying.tween_callback(func() -> void: _flying = null)
+	_fly(_swap.bind(two, from), NotebookKit.look.swap_share)
 
 
 ## The photos of `two` people are `t` of their way from where they lay to where they lie.
 func _swap(t: float, two: Array, from: Dictionary) -> void:
-	var far := pow(1.0 - t, 3.0)
+	var far := 1.0 - t
 	for who: StringName in two:
 		var spot: Dictionary = _spots[who]
 		var c: Control = spot["node"]
@@ -103,7 +101,7 @@ func _build() -> void:
 	if leaf == LOST:
 		_the_lost()
 	elif facts.people.is_empty():
-		title(tr("Nobody is here yet"), PHOTO_AT + Vector2(0, 30), first)
+		title("Nobody is here yet", PHOTO_AT + Vector2(0, 30), first)
 	elif mode == &"raid":
 		_at_their_posts()
 	else:
@@ -122,25 +120,25 @@ func _build() -> void:
 func _person(q: Dictionary) -> void:
 	_photo(q, PHOTO_AT, PHOTO, 2.5, first)
 	_tape(PHOTO_AT + Vector2(PHOTO.x * 0.5, 2), -4.0, first)
-	title(tr(String(q["job"])).to_upper(), Vector2(BESIDE, 128), first, 38 if tr(String(q["job"])).length() < 9 else 28)
+	title(String(q["job"]).to_upper(), Vector2(BESIDE, 128), first, 38 if String(q["job"]).length() < 9 else 28)
 	var look := NotebookKit.look
 	_paint_first.append(func() -> void:
-		NotebookKit.pen(first, tr(String(q["level"])), Vector2(BESIDE + 2, 172), 22)
-		NotebookKit.pen(first, tr("health %d / %d") % [q["hp"], q["hp_most"]], Vector2(BESIDE + 2, 206), 22, look.pen_red)
+		NotebookKit.pen(first, String(q["level"]), Vector2(BESIDE + 2, 172), 22)
+		NotebookKit.pen(first, "health %d / %d" % [q["hp"], q["hp_most"]], Vector2(BESIDE + 2, 206), 22, look.pen_red)
 		if q["out"] != "":
-			NotebookKit.pen(first, tr(String(q["out"])), Vector2(BESIDE + 2, 238), 18)
+			NotebookKit.pen(first, String(q["out"]), Vector2(BESIDE + 2, 238), 18)
 		elif q["post"].is_empty():
-			NotebookKit.pen(first, tr("FREE, AT HQ"), Vector2(BESIDE + 2, 238), 18)
+			NotebookKit.pen(first, "FREE, AT HQ", Vector2(BESIDE + 2, 238), 18)
 		else:
 			PanelKit.sign(first, q["post"]["sign"], Vector2(BESIDE + 14, 232), 13)
-			NotebookKit.pen_fit(first, tr(String(q["post"]["name"])), Vector2(BESIDE + 34, 238), BESIDE_W - 34.0, 18)
+			NotebookKit.pen_fit(first, String(q["post"]["name"]), Vector2(BESIDE + 34, 238), BESIDE_W - 34.0, 18)
 		var words := PackedStringArray()
 		for r: Array in q["record"]:
-			words.append("%d %s" % [r[0], tr(String(r[1]))])
+			words.append("%d %s" % [r[0], String(r[1])])
 		NotebookKit.read(first, ", ".join(words), Vector2(BESIDE + 2, 264), BESIDE_W, 1)
-		var brings := tr(String(q["says"]))
+		var brings := String(q["says"])
 		if brings != "":
-			NotebookKit.read(first, tr("At a place, in a raid: %s") % brings, Vector2(BESIDE + 2, 288), BESIDE_W, 3))
+			NotebookKit.read(first, "At a place, in a raid: %s" % brings, Vector2(BESIDE + 2, 288), BESIDE_W, 3))
 	if not (q["wheel"] as Dictionary).is_empty():
 		_wheel(q["wheel"], TALENTS_AT)
 	elif not (q["talents"] as Array).is_empty() or q.get("open", false):
@@ -166,12 +164,12 @@ func _open_at() -> Vector2:
 ## The hand and what is still to come, or the deck.
 func _have(q: Dictionary) -> void:
 	if mode == &"fight" and not (q["hand"] as Array).is_empty():
-		title(tr("In hand"), TITLE_AT)
+		title("In hand", TITLE_AT)
 		cards(q["hand"], CARDS_AT, Vector2(CARDS_W, HAND_H), false)
-		_paint.append(func() -> void: NotebookKit.pen(rest, tr("To come, shuffled"), Vector2(CARDS_AT.x, COME_AT - 10), 18))
+		_paint.append(func() -> void: NotebookKit.pen(rest, "To come, shuffled", Vector2(CARDS_AT.x, COME_AT - 10), 18))
 		cards(q["to_come"], Vector2(CARDS_AT.x, COME_AT), Vector2(CARDS_W, COME_H), true)
 	else:
-		title(tr("Deck"), TITLE_AT)
+		title("Deck", TITLE_AT)
 		cards(q["deck"], CARDS_AT, Vector2(CARDS_W, DECK_H), true)
 
 
@@ -179,7 +177,7 @@ func _have(q: Dictionary) -> void:
 func _implants(all: Array) -> void:
 	if all.is_empty():
 		return
-	title(tr("Implants"), IMPLANTS_AT, null, 24)
+	title("Implants", IMPLANTS_AT, null, 24)
 	if all.size() > 2:
 		for i in all.size():
 			var c := IMPLANTS_AT + Vector2(CHIP_R + i * minf(CHIP_STEP, CARDS_W / all.size()), 58)
@@ -190,7 +188,7 @@ func _implants(all: Array) -> void:
 		var at := IMPLANTS_AT + Vector2(i * IMPLANT_STEP, 20)
 		var paper := Rect2(at + Vector2(42, 0), IMPLANT_NOTE)
 		_paint.append(func() -> void:
-			NotebookKit.note(rest, paper, i, [-1.2, 1.4][i], tr(String(all[i]["name"])), tr(PanelKit.first_line(String(all[i]["says"]))), Vector2(20, 22))
+			NotebookKit.note(rest, paper, i, [-1.2, 1.4][i], String(all[i]["name"]), PanelKit.first_line(String(all[i]["says"])), Vector2(20, 22))
 			NotebookKit.tape(rest, Vector2(paper.position.x + 166, paper.position.y), -8.0)
 			NotebookKit.chip(rest, all[i], at + Vector2(CHIP_R, 34), CHIP_R))
 		target(Rect2(at, Vector2(paper.end.x - at.x, paper.size.y)), all[i])
@@ -224,7 +222,7 @@ func _others() -> void:
 	var others := facts.people.filter(func(q: Dictionary) -> bool: return q["id"] != chosen)
 	if others.is_empty():
 		return
-	title(tr("The others"), OTHERS_AT, null, 24)
+	title("The others", OTHERS_AT, null, 24)
 	var step := minf(168.0, OTHERS_W / others.size())
 	for i in others.size():
 		var q: Dictionary = others[i]
@@ -241,18 +239,18 @@ func _beside(q: Dictionary, at: Vector2, room: float) -> void:
 		ChoiceMark.draw(rest, at + Vector2(-8, 6))
 	if room < 40.0:
 		return
-	NotebookKit.pen_fit(rest, tr(String(q["job"])).to_upper(), at + Vector2(4, 22), room, 17)
-	NotebookKit.read(rest, tr(String(q["level"])).to_lower(), at + Vector2(4, 40), room, 1)
+	NotebookKit.pen_fit(rest, String(q["job"]).to_upper(), at + Vector2(4, 22), room, 17)
+	NotebookKit.read(rest, String(q["level"]).to_lower(), at + Vector2(4, 40), room, 1)
 	var helps: Dictionary = q.get("helps", {})
 	if q["out"] != "":
-		NotebookKit.pen_fit(rest, tr(String(q["out"])), at + Vector2(4, 62), room, 15)
+		NotebookKit.pen_fit(rest, String(q["out"]), at + Vector2(4, 62), room, 15)
 	elif not helps.is_empty():
 		var used: bool = helps.get("used", false)
-		NotebookKit.read(rest, tr("has helped") if used else tr("helps once:"), at + Vector2(4, 60), room, 1)
+		NotebookKit.read(rest, "has helped" if used else "helps once:", at + Vector2(4, 60), room, 1)
 		if not used:
-			NotebookKit.pen_fit(rest, tr(String(helps["name"])), at + Vector2(4, 80), room, 17, NotebookKit.look.pen_red)
+			NotebookKit.pen_fit(rest, String(helps["name"]), at + Vector2(4, 80), room, 17, NotebookKit.look.pen_red)
 	elif q["post"].is_empty():
-		NotebookKit.pen_fit(rest, tr("FREE, AT HQ"), at + Vector2(4, 62), room, 15)
+		NotebookKit.pen_fit(rest, "FREE, AT HQ", at + Vector2(4, 62), room, 15)
 	else:
 		PanelKit.sign(rest, q["post"]["sign"], at + Vector2(16, 62), 12)
 
@@ -260,7 +258,7 @@ func _beside(q: Dictionary, at: Vector2, room: float) -> void:
 # --- in a raid ---------------------------------------------------------------------------------
 
 func _at_their_posts() -> void:
-	title(tr("At their posts"), Vector2(104, 114), first)
+	title("At their posts", Vector2(104, 114), first)
 	var n := facts.people.size()
 	for i in n:
 		var q := facts.people[i]
@@ -276,9 +274,9 @@ func _at_their_posts() -> void:
 
 
 func _brings(q: Dictionary) -> String:
-	var all := (q["brings"] as Array).map(func(b: Dictionary) -> String: return tr(String(b["name"])))
+	var all := (q["brings"] as Array).map(func(b: Dictionary) -> String: return String(b["name"]))
 	var words := ", ".join(PackedStringArray(all))
-	return "%s%s" % [words + ". " if words != "" else "", tr(String(q["says"]))]
+	return "%s%s" % [words + ". " if words != "" else "", String(q["says"])]
 
 
 func _post(q: Dictionary, i: int, on: Control, x: float, wide: float, of: Vector2) -> void:
@@ -286,25 +284,25 @@ func _post(q: Dictionary, i: int, on: Control, x: float, wide: float, of: Vector
 	var look := NotebookKit.look
 	var hit: bool = post.get("hit", false)
 	if post.is_empty():
-		NotebookKit.pen_fit(on, tr("FREE, AT HQ"), Vector2(x - wide * 0.46, 166), wide * 0.9, 20)
+		NotebookKit.pen_fit(on, "FREE, AT HQ", Vector2(x - wide * 0.46, 166), wide * 0.9, 20)
 	else:
 		PanelKit.sign(on, post["sign"], Vector2(x - wide * 0.41, 159), 14)
-		NotebookKit.pen_fit(on, tr(String(post["name"])), Vector2(x - wide * 0.32, 166), wide * 0.78, 20, look.pen_red if hit else look.pen)
+		NotebookKit.pen_fit(on, String(post["name"]), Vector2(x - wide * 0.32, 166), wide * 0.78, 20, look.pen_red if hit else look.pen)
 	if hit:
-		NotebookKit.pen(on, tr("RAID HERE"), Vector2(x + wide * 0.46, 132), 18, look.pen_red, 1.0)
+		NotebookKit.pen(on, "RAID HERE", Vector2(x + wide * 0.46, 132), 18, look.pen_red, 1.0)
 		on.draw_set_transform(Vector2(x, 160), 0.0, Vector2(1.0, 0.2))
 		on.draw_arc(Vector2.ZERO, wide * 0.51, 0.2, TAU + 0.05, 48, look.pen_red, 4.0, true)
 		on.draw_set_transform(Vector2.ZERO)
-	NotebookKit.pen_fit(on, "%s, %s" % [tr(String(q["job"])).to_upper(), tr(String(q["level"])).to_lower()], Vector2(x - wide * 0.46, 186 + of.y + 40), wide * 0.92, 20)
-	NotebookKit.note(on, Rect2(x - wide * 0.5, 478, wide, 160), i, [-1.2, 1.0, -0.8, 1.4][i % 4], tr("Brings"), _brings(q))
+	NotebookKit.pen_fit(on, "%s, %s" % [String(q["job"]).to_upper(), String(q["level"]).to_lower()], Vector2(x - wide * 0.46, 186 + of.y + 40), wide * 0.92, 20)
+	NotebookKit.note(on, Rect2(x - wide * 0.5, 478, wide, 160), i, [-1.2, 1.0, -0.8, 1.4][i % 4], "Brings", _brings(q))
 
 
 # --- those who did not come back ---------------------------------------------------------------
 
 func _the_lost() -> void:
-	title(tr("Lost"), Vector2(104, 114), first)
+	title("Lost", Vector2(104, 114), first)
 	if facts.lost.is_empty():
-		_paint_first.append(func() -> void: NotebookKit.pen(first, tr("Nobody. Keep it that way."), Vector2(106, 170), 22))
+		_paint_first.append(func() -> void: NotebookKit.pen(first, "Nobody. Keep it that way.", Vector2(106, 170), 22))
 	for i in mini(12, facts.lost.size()):
 		var q := facts.lost[i]
 		var left := i % 6 < 3
@@ -313,10 +311,10 @@ func _the_lost() -> void:
 		var at := Vector2((104.0 if left else 690.0) + i % 3 * LOST_STEP.x, 134.0 + i / 6 * LOST_STEP.y)
 		_photo(q, at, LOST_PHOTO, [-2.0, 1.4, -1.2, 1.8][i % 4], on).kia = true
 		(_paint_first if left else _paint).append(func() -> void:
-			NotebookKit.pen_fit(on, "%s, %s" % [tr(String(q["job"])).to_upper(), tr(String(q["level"])).to_lower()], at + Vector2(2, 194), LOST_STEP.x - 12.0, 17)
+			NotebookKit.pen_fit(on, "%s, %s" % [String(q["job"]).to_upper(), String(q["level"]).to_lower()], at + Vector2(2, 194), LOST_STEP.x - 12.0, 17)
 			var words := PackedStringArray()
 			for r: Array in q["record"]:
-				words.append("%d %s" % [r[0], tr(String(r[1]))])
+				words.append("%d %s" % [r[0], String(r[1])])
 			NotebookKit.read(on, ", ".join(words), at + Vector2(2, 216), LOST_STEP.x - 14.0, 2))
 	if facts.last_run != "":
 		_paint.append(func() -> void: NotebookKit.pen_fit(rest, facts.last_run, Vector2(694, 688), 490.0, 18))

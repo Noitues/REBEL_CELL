@@ -57,7 +57,7 @@ func _plain(half: Vector2) -> void:
 	NotebookKit.polygon(self, PackedVector2Array([inside.position, Vector2(inside.end.x, inside.position.y), inside.end, Vector2(inside.position.x, inside.end.y)]), NotebookKit.look.spray, 1.0, sb.bg_color)
 	var band := Rect2(r.position.x - 2.0, r.end.y - look.name_px - 14.0, r.size.x + 4.0, look.name_px + 8.0)
 	draw_rect(band, Palette.VINYL_INK)
-	PanelKit.fit(self, tr(String(card["name"])), Vector2(0, band.end.y - look.name_px * 0.36), look.size.x * NAME_ROOM, look.name_px, Palette.STICKER_FILL_YELLOW[0], 0.5)
+	PanelKit.fit(self, String(card["name"]), Vector2(0, band.end.y - look.name_px * 0.36), look.size.x * NAME_ROOM, look.name_px, Palette.STICKER_FILL_YELLOW[0], 0.5)
 
 
 ## One chevron to the right, or two downwards.

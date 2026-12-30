@@ -268,13 +268,9 @@ static func stencil(on: CanvasItem, thing: Dictionary, at: Vector2, r: float) ->
 		RootSign.draw(on, id, at, r, look.stencil)
 	elif of == "talent":
 		var px := roundi(r * 1.25)
-		PanelKit.say(on, letters(tr_name(thing)), at + Vector2(0, px * 0.38), px, look.stencil, 0.5)
+		PanelKit.say(on, letters(String(thing["name"])), at + Vector2(0, px * 0.38), px, look.stencil, 0.5)
 	else:
 		PanelKit.sign(on, sign_, at, r * 1.2)
-
-
-static func tr_name(thing: Dictionary) -> String:
-	return TranslationServer.translate(String(thing["name"]))
 
 
 ## The first letters of up to two words: what stands on a sticker whose picture is not here yet.
@@ -304,4 +300,4 @@ static func chip(on: CanvasItem, thing: Dictionary, at: Vector2, r: float) -> vo
 		DaemonSigil.draw_sigil(on, at, r * 0.6, id)
 	else:
 		var px := roundi(r * 0.95)
-		PanelKit.say(on, letters(tr_name(thing)), at + Vector2(0, px * 0.37), px, Palette.STICKER_DIE_CUT, 0.5)
+		PanelKit.say(on, letters(String(thing["name"])), at + Vector2(0, px * 0.37), px, Palette.STICKER_DIE_CUT, 0.5)

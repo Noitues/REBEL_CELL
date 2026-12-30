@@ -101,7 +101,7 @@ func _draw() -> void:
 			_ink(_shape(ring, third), k)
 	for q: Array in filled():
 		if q[1] >= 2:
-			_tag(NotebookKit.tr_name(q[0]), q[1], q[2], NotebookKit.tone(q[0]["sign"]))
+			_tag(String(q[0]["name"]), q[1], q[2], NotebookKit.tone(q[0]["sign"]))
 		else:
 			NotebookKit.stencil(self, q[0], middle(q[1], q[2]), radius * PICTURE)
 	for q: Array in opens():

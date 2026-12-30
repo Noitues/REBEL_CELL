@@ -23,6 +23,8 @@ const BUFF_LARGE := 1.9
 const TITLE_AT := Vector2(694, 114)
 const OFFERS_AT := Vector2(690, 118)
 const OFFER_STEP := 189.0
+## How large a taken offer still is when it lands in its slot.
+const OFFER_LANDS := 0.3
 const SKIP_AT := Vector2(1108, 82)
 ## Longer than any flight here: a skip steps this far.
 const SKIP := 10.0
@@ -108,7 +110,7 @@ func build() -> void:
 	_build()
 	_put_leaves()
 	if facts.choice.is_empty():
-		pencil(tr("Only looking"), Vector2(1136, 16), edge)
+		pencil("Only looking", Vector2(1136, 16), edge)
 		_eye()
 	first.queue_redraw()
 	rest.queue_redraw()
@@ -136,9 +138,7 @@ func turn_to(i: int) -> void:
 	_draw_pages()
 	build()
 	_turn_leaf(0.0, onward)
-	_flying = create_tween()
-	_flying.tween_method(_turn_leaf.bind(onward), 0.0, 1.0, Motion.seconds(PanelLayer.SWITCH) * NotebookKit.look.leaf_share)
-	_flying.tween_callback(_leaf_lies)
+	_fly(_turn_leaf.bind(onward), NotebookKit.look.leaf_share, _leaf_lies)
 
 
 func _new_page() -> Control:
@@ -254,6 +254,30 @@ func holds(at: Vector2) -> bool:
 ## Asked before anything else: true when `event` belongs to what is under way (a card that flies lands now, a sticker in the hand).
 func ends(event: InputEvent) -> bool:
 	return MotionSkip.pressed(event) and _end_flight()
+
+
+## Something of the page moves by `step` (0 to 1) in this share of the time from panel to panel; then `lands`.
+func _fly(step: Callable, share: float, lands: Callable = Callable()) -> void:
+	var how := Motion.entry(PanelLayer.SWITCH)
+	_flying = create_tween()
+	_flying.tween_method(step, 0.0, 1.0, Motion.seconds(PanelLayer.SWITCH) * share).set_trans(how.trans).set_ease(how.ease)
+	_flying.tween_callback(func() -> void:
+		_flying = null
+		if lands.is_valid():
+			lands.call())
+
+
+## For MotionSkip: a press that another motion takes ends this one too.
+func motion_running() -> bool:
+	return _flying != null and _flying.is_running()
+
+
+func complete_motion() -> void:
+	_end_flight()
+
+
+func _ready() -> void:
+	MotionSkip.register_passive(self)
 
 
 func _end_flight() -> bool:
@@ -404,12 +428,12 @@ func _number(on: Control, n: int, at: Vector2) -> void:
 func offers(of: StringName, into: Vector2) -> bool:
 	if facts.choice.get("of", &"") != of:
 		return false
-	title(tr("Pick one"), TITLE_AT)
+	title("Pick one", TITLE_AT)
 	var all: Array = facts.choice["offers"]
 	var row: Array[PanelOffer] = []
 	for i in all.size():
 		var thing: Dictionary = (all[i] as Dictionary).duplicate()
-		thing["says"] = facts.known_words(tr(String(thing["says"])))
+		thing["says"] = facts.known_words(String(thing["says"]))
 		var o := PanelOffer.new(thing, i)
 		o.position = OFFERS_AT + Vector2(0, i * OFFER_STEP)
 		rest.add_child(o)
@@ -431,7 +455,7 @@ func offers(of: StringName, into: Vector2) -> bool:
 func _skip(at: Vector2) -> void:
 	_paint.append(func() -> void:
 		rest.draw_style_box(_leaf_box(false), Rect2(at, SKIP_SIZE))
-		PanelKit.say(rest, tr("SKIP"), at + Vector2(SKIP_SIZE.x * 0.5, 23), LEAF_PX, Palette.TEXT_HI, 0.5))
+		PanelKit.say(rest, "SKIP", at + Vector2(SKIP_SIZE.x * 0.5, 23), LEAF_PX, Palette.TEXT_HI, 0.5))
 	target(Rect2(at, SKIP_SIZE), {}, rest, Callable(), func() -> void: picked.emit(facts.choice["of"], facts.choice["at"], ""))
 
 
@@ -450,11 +474,10 @@ func _take(o: PanelOffer, row: Array[PanelOffer], into: Vector2) -> void:
 	if not Motion.animating() or not Motion.switched_on(PanelLayer.SWITCH):
 		_landed(o)
 		return
-	_flying = create_tween()
-	var s := Motion.seconds(PanelLayer.SWITCH)
-	_flying.tween_property(o, "position", into - PanelOffer.SIZE * 0.5, s).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	_flying.parallel().tween_property(o, "scale", Vector2.ONE * 0.3, s)
-	_flying.tween_callback(_landed.bind(o))
+	var from := o.position
+	_fly(func(t: float) -> void:
+		o.position = from.lerp(into - PanelOffer.SIZE * 0.5, t)
+		o.scale = Vector2.ONE * lerpf(1.0, OFFER_LANDS, t), 1.0, _landed.bind(o))
 
 
 func _landed(o: PanelOffer) -> void:
@@ -474,12 +497,12 @@ func _leaf_box(on: bool) -> StyleBoxFlat:
 func _put_leaves() -> void:
 	var x := LEAF_AT.x
 	for i in _leaves.size():
-		var w := Palette.display().get_string_size(tr(_leaves[i]), HORIZONTAL_ALIGNMENT_LEFT, -1, LEAF_PX).x + 26.0
+		var w := Palette.display().get_string_size(_leaves[i], HORIZONTAL_ALIGNMENT_LEFT, -1, LEAF_PX).x + 26.0
 		var on := i == leaf
 		var r := Rect2(x, LEAF_AT.y - (LEAF_UP if on else 0.0), w, LEAF_HIGH)
 		_paint_edge.append(func() -> void:
 			edge.draw_style_box(_leaf_box(on), r)
-			PanelKit.say(edge, tr(_leaves[i]), r.position + Vector2(13, 23), LEAF_PX, Palette.VINYL_INK if on else Palette.TEXT_HI))
+			PanelKit.say(edge, _leaves[i], r.position + Vector2(13, 23), LEAF_PX, Palette.VINYL_INK if on else Palette.TEXT_HI))
 		target(Rect2(r.position, Vector2(w, LEAF_SEEN)), {}, edge, Callable(), turn_to.bind(i))
 		x += w + LEAF_GAP
 
