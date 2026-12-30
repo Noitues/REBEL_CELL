@@ -75,14 +75,14 @@ void fragment() {
 		paint *= 0.9 + 0.2 * fine.x;
 		if (big.x + 0.35 * fine.x < wear * (0.45 + 0.4 * low) && fine.y > 0.05) paint = mix(paint, rb_linear(stain) * (0.35 + bright), 0.35 + 0.35 * fine.x);
 		if (fine.x > 1.0 - 0.1 * wear && big.x > 0.5) paint *= 0.4;
-		paint *= lit > 0.62 ? vec3(1.02, 1.04, 1.08) : (lit > 0.0 ? vec3(0.6, 0.63, 0.68) : vec3(0.15, 0.17, 0.235));
+		paint *= lit > 0.62 ? vec3(1.38, 1.38, 1.38) : (lit > 0.0 ? vec3(0.76, 0.8, 0.86) : vec3(0.19, 0.22, 0.3));
 		// a night street: the sky gives little, the nearest lamp and the fires the rest, in hard steps
 		vec3 bare = rb_linear(COLOR.rgb) * paint_all;
 		float to_lamp = dot(way, normalize(lamp_at.xyz - at));
 		paint += bare * lamp_color * lamp_at.w * (1.0 - rb_dark(at.xz)) * (to_lamp > 0.6 ? 0.48 : (to_lamp > 0.2 ? 0.2 : 0.0));
 		vec3 flames = rb_fire_on(at, way, rc_time(TIME)), all_round = rb_fire(at.xz, rc_time(TIME));
 		paint *= mix(vec3(1.0), vec3(0.75, 0.4, 0.34), clamp(dot(all_round, vec3(1.2)), 0.0, 1.0)); // beside a fire what it does not reach is dark and red
-		paint += (bare + 0.05) * flames * 1.9;
+		paint += (bare + 0.05) * flames * 3.0;
 		// ink along the hard edges, never thinner than a pixel can show
 		if (far.w > 0.5) {
 			vec3 px = max(fwidth(far.xyz), vec3(1e-6));

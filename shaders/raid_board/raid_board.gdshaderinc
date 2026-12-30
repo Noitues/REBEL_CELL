@@ -150,7 +150,9 @@ vec3 rb_pool(vec2 p) {
 // A quarter of the city from above, on ground of the colour `ground` (linear): one tone, and the light over it.
 vec3 rb_quarter(vec3 ground, vec2 p, float unlit) {
 	vec3 own = mix(ground / max(max(ground.r, ground.g), max(ground.b, 0.001)), vec3(0.5, 0.5, 0.95), 0.55);
-	return own * (0.056 + 0.014 * step(0.5, rb_noise(p * 0.07 + 7.0))) + rb_pool(p) * (1.0 - unlit);
+	own = mix(vec3(dot(own, vec3(0.3, 0.55, 0.15))), own, 0.38);
+	float block = rb_noise(p * 0.11 + 7.0); // blocks, not houses, are light or dark
+	return own * (block > 0.6 ? 0.092 : (block > 0.4 ? 0.06 : 0.04)) + rb_pool(p) * (1.0 - unlit);
 }
 
 // Soft clouds, 0 to 1.

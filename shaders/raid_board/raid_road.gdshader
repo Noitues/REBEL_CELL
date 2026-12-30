@@ -148,8 +148,8 @@ void fragment() {
 				float x = UV.x - to.x * back + 0.9 * (rb_noise(vec2(back * 0.45, UV.x * 0.04)) - 0.5);
 				vec2 seen = shop_at(x, side, COLOR.b);
 				float bars = step(0.5, rb_noise(vec2(x * 0.3, back * 0.02 + 3.0))) * step(0.3, rb_noise(vec2(x * 0.12, back * 0.3)));
-				float far = back < 24.0 ? 1.0 : (back < 33.0 ? 0.45 : 0.0);
-				if (seen.x >= 0.0) col += mix(rb_neon(seen.x), vec3(1.0), 0.08) * power * 0.2 * bars * far * step(seen.y, 11.0) * (0.45 + 0.55 * step(0.47, worn));
+				float far = back < 13.0 ? 1.0 : (back < 21.0 ? 0.4 : 0.0);
+				if (seen.x >= 0.0) col += mix(rb_neon(seen.x), vec3(1.0), 0.08) * power * 0.13 * bars * far * step(seen.y, 11.0) * (0.45 + 0.55 * step(0.47, worn));
 			}
 		}
 	}
@@ -158,7 +158,7 @@ void fragment() {
 	if (kind != LAMP) col = rb_cap(col, 0.42);
 	col = mix(rb_linear(far_tone) * (kind == WALK ? 1.5 : 1.0), col, stuff);
 	vec3 seen = col * (kind == LAMP ? 1.0 : rb_focus(at.xz) * rb_hush(at.xz)) * mix(1.0, 0.35, dark * (1.0 - torch)) * mix(vec3(1.0), vec3(5.6, 4.8, 3.1), torch * stuff);
-	if (kind != LAMP && stuff > 0.5) seen = rb_cap(seen, 0.45);
+	if (kind != LAMP && stuff > 0.5) seen = rb_cap(seen, 0.33);
 	if (cut_off < 0.04) seen = vec3(0.012);
 	ALBEDO = seen + rb_fire(at.xz, rc_time(TIME)) * mix(0.7, 0.35 + 3.0 * col.g, stuff);
 }

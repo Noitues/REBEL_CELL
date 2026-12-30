@@ -270,7 +270,7 @@ func _event_area(at: Vector2, n: int) -> Rect2:
 			if int(z["at"]) == n:
 				for c: float in z["area"]:
 					box = _with(box, model.corners[int(c)], look.close_most)
-	return _roomy(box)
+	return _roomy(box, look.close_least if n >= 0 else look.drop_least)
 
 
 ## Where the most of those who turn round can be seen as one crowd (metres).
@@ -294,10 +294,10 @@ func _crowd_area() -> Rect2:
 	return best
 
 
-## `box` with room round it, and never smaller than a close look is.
-func _roomy(box: Rect2) -> Rect2:
+## `box` with room round it, and never smaller than `least`.
+func _roomy(box: Rect2, least: Vector2 = look.close_least) -> Rect2:
 	box = Rect2(box.position - look.close_grow, box.size + look.close_grow * 2.0)
-	var more := (look.close_least - box.size).max(Vector2.ZERO)
+	var more := (least - box.size).max(Vector2.ZERO)
 	return Rect2(box.position - more * 0.5, box.size + more)
 
 

@@ -37,19 +37,20 @@ vec4 billow(vec2 p) {
 
 void fragment() {
 	float t = rc_time(TIME), y = 1.0 - UV.y, x = UV.x - 0.36;
-	x -= 0.26 * y * y + 0.018 * sin(y * 9.0 - t * 1.6 + seed * 20.0) * y; // it leans with the wind
+	x -= 0.31 * y * (0.35 + 0.65 * y) + 0.018 * sin(y * 9.0 - t * 1.6 + seed * 20.0) * y; // it leans with the wind
 	vec4 b = billow(vec2(x * mix(8.5, 5.0, y), y * 7.0 - t * 0.7));
 	vec4 s = billow(vec2(x * mix(19.0, 12.0, y) + 5.0, y * 17.0 - t * 1.5));
-	float body = 0.03 + 0.2 * pow(y, 0.8) - abs(x) + (0.62 - b.z) * (0.04 + 0.13 * y) + (0.6 - s.z) * 0.03;
+	float body = 0.02 + 0.25 * pow(y, 1.1) - abs(x) + (0.62 - b.z) * (0.04 + 0.13 * y) + (0.6 - s.z) * 0.03;
+	body -= smoothstep(0.07, 0.0, y) * 0.12 * (0.4 + b.w); // no straight foot
 	body -= smoothstep(0.5, 1.0, y / max(ran, 0.01)) * (0.05 + 0.3 * b.w); // its head comes apart into puffs
 	if (body < 0.0 || ran < 0.02) discard;
 	float turn = floor(atan(b.y, b.x) * 1.6 + b.w * 6.0); // flat facets round each billow
 	float light = dot(b.xy, vec2(-0.55, 0.8)) + (rb_hash(vec2(turn, b.w * 31.0)) - 0.5) * 0.3 + dot(s.xy, vec2(-0.3, 0.4)) * 0.3;
-	vec3 col = tone * (light > 0.17 ? 1.75 : (light > -0.16 ? 1.05 : 0.58));
-	float hot = 1.0 - smoothstep(0.05, 0.5, y + 0.12 * b.w); // the fire below it
+	vec3 col = tone * (light > 0.17 ? vec3(2.7, 2.5, 2.4) : (light > -0.16 ? vec3(1.35, 1.25, 1.25) : vec3(0.55, 0.5, 0.56)));
+	float hot = 1.0 - smoothstep(0.1, 0.62, y + 0.16 * b.w); // the fire below it
 	float step_hot = floor(hot * 3.0 + 0.5) / 3.0;
 	col += vec3(0.62, 0.19, 0.035) * step_hot * (light < -0.12 ? 1.0 : (light < 0.14 ? 0.42 : 0.1));
-	col = mix(ink, col, smoothstep(0.004, 0.009, body)); // one line, round all of it
+	col = mix(mix(ink, col, smoothstep(0.35, 0.75, y)), col, smoothstep(0.004, 0.009, body)); // one line round all of it, that is lost higher up
 	ALBEDO = col * mix(1.0, 0.6, rb_dark(NODE_POSITION_WORLD.xz));
 	ALPHA = mix(0.96, 0.8, smoothstep(0.55, 1.0, y));
 }

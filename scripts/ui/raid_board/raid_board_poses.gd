@@ -9,8 +9,8 @@ extends RefCounted
 ##   by    the piece that hit it: fire throws it up, a jam pitches it forward, orders spin it round, the dark makes it duck.
 ##   ram   1 as it strikes a wall, falling to 0.
 
-const STEP_SWING := 0.5
-const KNEE_BEND := 0.9
+const STEP_SWING := 0.36
+const KNEE_BEND := 0.55
 ## A trooper that stands has both feet about level: a foot that is set back goes behind the body, seen from so high up.
 const STAND: Array[float] = [-0.1, 0.06]
 const CROUCH := 0.05

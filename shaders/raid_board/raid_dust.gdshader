@@ -32,7 +32,9 @@ void fragment() {
 	float left = d - pow(age, 1.3) * 0.85; // it wears away from its edges and does not fade
 	float a = step(0.0, left);
 	float light = dot(p, vec2(-0.5, 0.75)) + (rb_noise(p * 2.2 + seed * 9.0) - 0.5) * 0.5; // a ball of it: light above, dark below
-	vec3 col = tone * (light > 0.18 ? vec3(0.95, 0.9, 0.84) : (light > -0.22 ? vec3(0.62, 0.58, 0.54) : vec3(0.36, 0.34, 0.34)));
+	vec2 cut = floor(vec2(p.x * 3.0 + p.y * 1.3, p.y * 3.4 - p.x * 0.9) + seed * 13.0);
+	light += (rb_hash(cut) - 0.5) * 0.34; // cut into facets
+	vec3 col = tone * (light > 0.2 ? vec3(1.12, 1.0, 0.86) : (light > -0.18 ? vec3(0.62, 0.56, 0.52) : vec3(0.29, 0.26, 0.29)));
 	ALBEDO = (col + rb_fire(at, rc_time(TIME)) * 0.4) * mix(1.0, 0.45, rb_dark(at));
-	ALPHA = a * (left < 0.09 ? 0.25 : (left < 0.22 ? 0.5 : 0.72)) * (1.0 - 0.6 * smoothstep(0.5, 1.0, age)); // thin at its edges, in steps
+	ALPHA = a * (left < 0.05 ? 0.55 : 0.95); // a body, thin only at its very edge
 }

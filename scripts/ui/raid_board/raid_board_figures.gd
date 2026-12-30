@@ -27,6 +27,7 @@ const MODELS := {
 const SPREAD := 1.25
 const UNDER_FOR := 0.16
 const STAND_TURN := 0.12
+const LOOK_APART := 0.4
 const OUT_OF_STEP := 2.1
 const SUNK := 0.16
 const SUNK_LOW := 0.06
@@ -176,7 +177,7 @@ func break_up(id: int, kind: String, tint: Color, flat: float = 1.0) -> bool:
 	if not _surfaces.has(kind):
 		_surfaces[kind] = RaidBoardBits.surface_of(model.get_children(), look.model_bits)
 	var spots: Array[Dictionary] = []
-	var i := 0
+	var i := id * 180 if flat < 1.0 else 0  # those that stood together do not throw the same
 	for q: Dictionary in _surfaces[kind]:
 		i += 1
 		if flat < 1.0 and i % UNDER_BOX != 0:
@@ -248,6 +249,8 @@ func _live(id: int, q: Dictionary, delta: float) -> Dictionary:
 	st["way"] = goal
 	if went <= 0.01 and q["unit"]["kind"] == "TROOPER":  # who stands looks about, more or less to us: from there it has two legs
 		goal = wrapf(goal, -PI, PI) * lerpf(1.0, STAND_TURN, low)
+	if q["unit"]["kind"] == "TROOPER":  # no two look quite the same way
+		goal += (RaidBoardEffects.luck(id + 61) - 0.5) * LOOK_APART
 	st["yaw"] = rotate_toward(st["yaw"], goal, delta * TURN)
 	return st
 

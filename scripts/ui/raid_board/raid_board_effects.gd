@@ -27,9 +27,9 @@ const BEFORE_CAR := 8.0
 ## A plume up close: how high its card is (shares of `smoke_high`), how wide of that, and how far to the lee of its foot.
 const PLUME := preload("res://shaders/raid_board/raid_plume.gdshader")
 const PLUME_HIGH := 1.25
-const PLUME_WIDE := 0.72
+const PLUME_WIDE := 0.9
 const PLUME_LEAN := 0.14
-const STACK_EACH := 7
+const STACK_EACH := 13
 const SCORCH := preload("res://shaders/raid_board/raid_scorch.gdshader")
 const UNDER := 2
 const FOAM_ROWS := 11
@@ -297,11 +297,21 @@ func _scorch(q: Dictionary, hearths: PackedVector2Array, from: Vector2) -> void:
 
 
 ## What burns at the corner, and the smoke over all of fire `q`: over all of it on the map, in columns over the car and a few hearths up close.
+## Whether a unit at `p` is seen beside the plume that stands at `foot` and leans to the right.
+func _clear_of_smoke(p: Vector2, foot: Vector2) -> bool:
+	var yaw := deg_to_rad(look.yaw_deg + look.low_turn)
+	var up := Vector2(cos(yaw), -sin(yaw))
+	var d := p - foot
+	var above := d.dot(up)
+	var beside := d.dot(-up.orthogonal())
+	return above < -UNSMOKED * 0.3 or absf(beside) > UNSMOKED * (1.0 + maxf(0.0, above) / 120.0)
+
+
 func _smoke(q: Dictionary, z: Dictionary, from: Vector2, hearths: PackedVector2Array) -> void:
 	var pts := _points(z["area"], look.smoke_step)
 	var stacks := PackedVector2Array([from])
 	for n in range(3, hearths.size(), STACK_EACH):
-		if Array(_standing).all(func(p: Vector2) -> bool: return p.distance_to(hearths[n]) > UNSMOKED):  # none before a unit
+		if Array(_standing).all(_clear_of_smoke.bind(hearths[n])):  # none before a unit
 			stacks.append(hearths[n])
 	var s := _swarm(RaidBoardDebris.mesh_of(RaidBoardDebris.LUMPS[1]), SMOKE, pts.size(), SMOKE_OVER)
 	var card := QuadMesh.new()
@@ -309,7 +319,7 @@ func _smoke(q: Dictionary, z: Dictionary, from: Vector2, hearths: PackedVector2A
 	card.center_offset = Vector3(PLUME_LEAN, 0.5, 0)
 	var plumes := _swarm(card, PLUME, stacks.size(), SMOKE_OVER)
 	for n in stacks.size():
-		var high := look.smoke_high * look.metre * (PLUME_HIGH if n == 0 else PLUME_HIGH * lerpf(0.55, 0.85, luck(n + 3)))
+		var high := look.smoke_high * look.metre * (PLUME_HIGH if n == 0 else PLUME_HIGH * lerpf(0.5, 1.0, luck(n + 3)))
 		(plumes["mm"] as MultiMesh).set_instance_transform(n, Transform3D(Basis.from_scale(Vector3(high * PLUME_WIDE, high, 1.0)), Vector3(stacks[n].x, 5.0, stacks[n].y) * look.metre))
 		(plumes["mm"] as MultiMesh).set_instance_custom_data(n, Color(stacks[n].distance_to(from), luck(n + 17), 0.0))
 	(plumes["mat"] as ShaderMaterial).set_shader_parameter(&"tone", look.smoke_color)

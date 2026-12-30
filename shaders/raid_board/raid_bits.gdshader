@@ -33,6 +33,6 @@ void vertex() {
 void fragment() {
 	float digit = mod(floor(since / flip + seed * 7.0), 2.0);
 	vec4 mark = texture(atlas, vec2((UV.x + digit) / frames, UV.y));
-	ALBEDO = mix(vec3(2.2, 1.9, 1.5), rb_linear(tone) * 1.5, smoothstep(0.0, hot, since));
+	ALBEDO = mix(vec3(2.2, 1.9, 1.5), rb_linear(tone) * mix(2.6, 0.9, clamp(since / life, 0.0, 1.0)), smoothstep(0.0, hot, since));
 	ALPHA = smoothstep(0.45, 0.75, mark.a); // thinner than it is drawn, so a 0 keeps its hole
 }

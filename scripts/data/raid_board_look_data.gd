@@ -90,7 +90,7 @@ const ZONES := 3
 @export_group("Blueprint")
 @export var plan_half: float = 13.0
 @export var plan_line: Color = Color("#5ce1ff")
-@export var plan_fill: Color = Color("#07101f")
+@export var plan_fill: Color = Color("#0c2836")
 @export var border: Color = Color("#d4ff00")
 @export var border_dmz: Color = Color("#ffb000")
 @export var border_half: float = 5.0
@@ -233,6 +233,8 @@ const ZONES := 3
 @export var linger: float = 1.0
 @export var close_grow: Vector2 = Vector2(20, 15)
 @export var close_least: Vector2 = Vector2(116, 72)
+## The same under a container: nearer, its landing fills the picture.
+@export var drop_least: Vector2 = Vector2(88, 55)
 ## It shows the place and whom it meets, the units first, up to `event_most` metres apart, and more of the raid as long as that stays within `close_most`.
 @export var close_most: Vector2 = Vector2(222, 150)
 ## Round a jam what hides it is cut away this far (metres).
