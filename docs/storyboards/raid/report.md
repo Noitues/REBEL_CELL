@@ -19,12 +19,12 @@ Their paper about our night, and it must be read in one glance: what they got, w
 | 1 | 0.0-0.35 | The paper comes up on the dark half | Still | Its head | City to 50 %, house stays | none | Empty rows; bar still there | City |
 | 2 | 0.35-0.75 | EVIDENCE FOUND: the number runs to what the bar showed | Still | Right end of row 1 | Paper brightest | Sheets land (only if any are left) | Bar goes when empty | Rest |
 | 3 | 0.75-1.15 | CELL HQ, then the person, each in one blow, 0.2 s apart | Still | Down the right edge | same | none | Loss red, gain green, always with a word or sign | Rest |
-| 4a | 1.3-1.5 | Found: their stamp TAKEN | Knock 3 px | Stamp | same | none | Stamp | Rows |
+| 4a | 1.3-1.5 | Found: their stamp LOST | Knock 3 px | Stamp | same | none | Stamp | Rows |
 | 4b | 1.3-1.5 | Burned or held: our sticker, same place | Knock 3 px | Sticker | same | none | ALL BURNED or CELL HOLDS | Rows |
 | 4c | 1.5-1.8 | Rare: the upgrade we lose flies in and is clipped to the paper | Still | The sticker, lower left | same | none | Its sticker, struck in red | Rows |
 | 5 | 1.8 | NEXT slaps on | Still | NEXT | same | none | NEXT | All |
 
-**Fixed order, always:** evidence, HQ, people, places. Ordinary raid: three rows. Last raid: one row per person lost, then one per place (TAKEN or HELD OUT), all in one blow at 1.15.
+**Fixed order, always:** evidence, HQ, people, places. Ordinary raid: three rows. Last raid: one row per person lost, then one per place (LOST or HELD OUT), all in one blow at 1.15.
 
 ## 5. Repeats and skips
 Every raid, about four times a campaign: 1.8 s, later raids 1.2 s (rows 0.1 s apart). A press at any time shows all of it with NEXT; **the next press** leaves. Reduce motion: complete at once.

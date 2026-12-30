@@ -124,6 +124,7 @@ func test_a_part_takes_the_report_over_and_says_when_it_goes_on() -> void:
 	probe.mine = [RaidBoardPart.REPORT, RaidBoardPart.PYRE, RaidBoardPart.KEEP]
 	probe.next = false
 	var view := _view(probe)
+	view._parts.assign([probe])  # in place of the endings
 	var m := _model("first")
 	view.open(m, _frame_of(m, "done"))
 	assert_eq(probe.heard.slice(-3), ["door", "ending", "report"] as Array[String])
@@ -158,13 +159,14 @@ func test_a_panel_stops_every_clock_at_once() -> void:
 	assert_false(view.held)
 
 
-func test_the_endings_have_their_place_and_change_nothing_yet() -> void:
+func test_the_endings_have_their_place() -> void:
 	var view := _view()
 	var ends := view._parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardEndings)
 	assert_eq(ends.size(), 1)
+	assert_false(view._taken(RaidBoardPart.PYRE), "no raid, no house")
+	view.open(_model("first"), 0)
 	for what: StringName in RaidBoardPart.PHASES + ([RaidBoardPart.PYRE] as Array[StringName]):
-		assert_false(view._taken(what))
-		assert_true(view._lets_next(what))
+		assert_eq(view._taken(what), what in [RaidBoardPart.PYRE, RaidBoardPart.CHOICE, RaidBoardPart.REPORT, RaidBoardPart.GAIN, RaidBoardPart.KEEP], what)
 
 
 func test_a_site_beats_once() -> void:

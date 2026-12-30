@@ -72,6 +72,7 @@ var lamps: PackedVector2Array = []
 ## Places in yards where a car stands: [city point, the way it faces] each.
 var yard_cars: Array[Array] = []
 var _yard: Array[Array] = []  # what else stands there: [its foot, its number]
+var _lots: Array[PackedVector2Array] = []  # the houses of the raid's sites: they stay in sight too
 var _near: Dictionary = {}  # cell -> the raid's streets through it: [line, the ground it takes]
 
 
@@ -174,6 +175,9 @@ func buildings(model: RaidBoardModel, area: Rect2) -> Array[ArrayMesh]:
 	_find_streets(model)
 	var stand: Array[Array] = []  # [its foot, its height, its number]
 	var houses := {}  # cell -> the feet in it, near the raid
+	_lots = model.lots
+	for lot in model.lots:
+		_take(houses, lot)
 	for i in model.city.footprints.size():
 		var foot := model.city.footprints[i]
 		if foot.size() < 3 or not area.has_point(foot[0]):
@@ -403,6 +407,8 @@ func _fill(model: RaidBoardModel, detail: Rect2, stand: Array[Array]) -> Array[A
 	for q in stand:
 		if detail.has_point((q[0] as PackedVector2Array)[0]):
 			_take(taken, q[0])
+	for lot in model.lots:
+		_take(taken, lot)
 	for line in model.city.decks:  # nothing stands under the highway
 		for k in line.size() - 1:
 			if detail.has_point(line[k]) and line[k].distance_to(line[k + 1]) > 0.1:
@@ -665,7 +671,7 @@ static func _area_of(poly: PackedVector2Array) -> float:
 	return absf(sum) * 0.5
 
 
-## How high building `poly` may be in the close look: a street of the raid behind it stays in sight.
+## How high building `poly` may be in the close look: a street of the raid and the house of its site behind it stay in sight.
 func _low_roof(poly: PackedVector2Array) -> float:
 	var yaw := deg_to_rad(look.yaw_deg + look.low_turn)
 	var away := Vector2(cos(yaw), -sin(yaw))
@@ -685,6 +691,9 @@ func _low_roof(poly: PackedVector2Array) -> float:
 				if Geometry2D.is_point_in_polygon(on, q[1]):
 					most = minf(most, look.low_roof.x + (far - SIGHT_STEP) * rise * SIGHT_LESS)
 					break
+			for lot in _lots:
+				if Geometry2D.is_point_in_polygon(on, lot):
+					most = minf(most, look.low_roof.x + (far - SIGHT_STEP) * rise * SIGHT_LESS)
 			far += SIGHT_STEP
 	return most
 

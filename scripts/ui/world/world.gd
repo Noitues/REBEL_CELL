@@ -95,7 +95,7 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 	core = GenomeCore.new(look.metre)
 	_shared.append_array(core.materials())
 	add_place(core)
-	for part: ShaderMaterial in [_mats[SHADERS.keys().find("mass")], _house, _home_house]:
+	for part: ShaderMaterial in [_mats[SHADERS.keys().find("mass")], _mats[SHADERS.keys().find("road")], _house, _home_house]:
 		core.light_up(part)
 	var env := _eye.environment
 	env.background_mode = Environment.BG_SKY
@@ -360,6 +360,7 @@ func _levels() -> void:
 	var run := falls(wide, numbers.fronts) * here
 	_eye.environment.fog_density = numbers.air * deep * (1.0 - low) / camera.eye_distance()
 	_sky.set_shader_parameter(&"deep", deep)
+	_give(_shared, &"low_eye", deep)
 	_sky.set_shader_parameter(&"low", low)
 	_ink.visible = low > 0.0
 	_ink_mat.set_shader_parameter(&"low", low)

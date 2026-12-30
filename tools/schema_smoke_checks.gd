@@ -24,7 +24,8 @@ func run() -> int:
 		+ _raid_at_hand_look() \
 		+ _raid_over_look() \
 		+ _genome_core_look() \
-		+ _world()
+		+ _world() \
+		+ _raid_end_look()
 
 
 ## Plan 2 WH-02: CampaignConfigData's "Corp theme" section ships the WH-01 tables' defaults
@@ -1428,6 +1429,21 @@ func _raid_board_look() -> int:
 	bad.ground = PackedColorArray()
 	bad.metre = 0.0
 	print("Raid board look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
+## RaidEndLookData (how a raid ends): the shipped one validates, a bad value is refused by name.
+func _raid_end_look() -> int:
+	var fails := 0
+	var lk: RaidEndLookData = load("res://content/config/raid_end_look.tres")
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := RaidEndLookData.new()
+	bad.site_size = Vector2.ZERO
+	bad.bay = 0.0
+	print("Raid end look, bad values (expect 2): ", bad.validate().size())
 	if bad.validate().size() != 2:
 		fails += 1
 	return fails

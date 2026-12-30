@@ -60,6 +60,11 @@ func enter(_phase: StringName, _frame: Dictionary, _jump: bool) -> void:
 	pass
 
 
+## A frame after the raid (gain, gained, keep, kept) is on the board; two in a row are in one phase, so `enter` does not tell them apart.
+func aftermath(_frame: Dictionary, _jump: bool) -> void:
+	pass
+
+
 ## The camera has come to rest where `phase` has it: at the event, at the door, over the map.
 func arrived(_phase: StringName) -> void:
 	pass
