@@ -23,7 +23,7 @@ static var _session: World
 
 var numbers: WorldLookData = load(WorldLookData.CONFIG_PATH)
 var layer: WorldCityLayerData = load(WorldCityLayerData.CONFIG_PATH)
-var core: WorldCore
+var core: GenomeCore
 var street: WorldStreet
 var _far: CityFar
 var _pose: WorldPose
@@ -90,9 +90,11 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 	_home_house = _house_like(_mats[0])
 	_home_house.set_shader_parameter(&"home_house", 1.0)
 	tower.visible = false
-	core = WorldCore.new(numbers.core_wide, look.metre)
+	core = GenomeCore.new(look.metre)
 	_shared.append_array(core.materials())
 	add_place(core)
+	for part: ShaderMaterial in [_mats[SHADERS.keys().find("mass")], _house, _home_house]:
+		core.light_up(part)
 	var env := _eye.environment
 	env.background_mode = Environment.BG_SKY
 	env.sky = Sky.new()

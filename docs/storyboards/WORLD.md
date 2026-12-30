@@ -83,7 +83,7 @@ world.pixel(metres, height)                  # where a point is on the screen, f
 - **No level is switched by hand.** Houses, fronts, bow, wet road and haze follow from the pose.
 - **Screens are Controls over it**, with no background of their own. They call `lend` and nothing else is needed when they go.
 - **Rooms:** `world.street.fronts.rooms["r<step>_<lane>"]` is the bay; `fronts.choose(id, share)` lights it. Unchosen rooms are darker than the signs.
-- **Their HQ** is `world.core`: 200 m wide, 700 m high; `set_tower(bars, gate)` lights its five parts.
+- **Their HQ** is `world.core`, a `GenomeCore`: 200 m wide, about 720 m high; `set_tower(bars, gate)` lights its five parts, `core.set_levels([...])` lets a power run or flare.
 - **It never** saves, loads or changes state (rule 4 of CLAUDE.md).
 
 **The layer over the city** (`content/config/world_city_layer.tres`, made by `tools/world/make_city_layer.gd`): which street each of the 24 sites uses, 213 front houses raised, 37 houses gone under the Core. The browser's file is not changed: streets, crossings, blocks, sites and house numbers stay as they are (tested). `CityMeshes` lays it on, so every view sees the same city.

@@ -1,4 +1,6 @@
 # P2 Pause to title: LEAVE THE LIGHT ON
+> **Changed by ruling 4 (no cut anywhere): the shots, the cover and the load of this board are replaced by `doors_takes.md`.** The rest stands.
+
 Sheet: `P2_pause_title.jpg`. A4 backwards.
 
 ## 1. Idea

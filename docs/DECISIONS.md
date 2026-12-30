@@ -10577,6 +10577,14 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   with a hot core, and nothing neon is left on units. Flames keep off the unit they hold, which has a pale rim; its symbol stays red when it is hit. False orders are thrown on the road in lines. Foam is small lumps on
   big ones, darker away from where it burst. At the end their symbols fade and the site's name stands clear of the loop.
 
+## 2026-12-30 - Pause, HQ and crew open in every mode, over a game that stands still
+- Three tabs hang at the top in the city, on the street and in a fight (the raid follows): PAUSE, HQ (H) and CREW (C). An open one stops the scene tree under a photo of its last frame; it goes on from the same frame and
+  the press that closes counts for nothing else. Shader TIME runs on, unseen, under the photo. A fight key the player has bound to H or C wins over the tab.
+- CREW takes the place of VIEW LOADOUT in the top bar. In a fight the bar's gear and class chip make way for the tabs.
+- New saved state, absent from the save at its default (an old save hashes as before) and read by no rule: `OperativeState.fights_won`, `elites_beaten`; `CampaignState.last_run`. CREW shows them.
+- The pages read one page of facts (`PanelFacts`). Today's rules fill what they have; the /root stickers, levels and raid stock come from the lab's fixture until those rules are in the game.
+- A choice that waits is made in the city only; elsewhere the open slot is shown. One sign for it everywhere: two lime chevrons (`ChoiceMark`).
+
 
 ## 2026-12-30 - How a netrun ends: TAKEN and DOWN on the street (storyboards D3, D4)
 - A won or lost run no longer ends on a page of numbers. Its last picture stands on the street of the run (`RunEndStage`): TAKEN when it
@@ -10593,11 +10601,23 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - **A panel's key or sticker is no press on a motion** (ruling 3: PAUSE, HQ and CREW hold what plays, they never skip it). One place: `MotionSkip.opens_panel`. So Esc no longer ends what plays: a raid step, a SEND IT replay, a
   drop or typing goes on under the pause menu until the group "panels" makes an open panel hold it. Two tests said the opposite and now say this (`test_anim_r3_combat`, `test_anim_r4_combat`). Between two modes the edge ends at once
   and the panel opens on the new screen.
+
+## 2026-12-30 - A save is never risked, a failed one is said (orchestrator, group doors)
+- `SaveService.save_dict` writes beside the old file (`.new`), reads it back, keeps the last good file as `.bak`, then renames. A broken file gives way to `.bak`; a crash between the renames is finished at the next look. The format is
+  unchanged. A file deleted by hand stays deleted (a lone `.bak` is never used); `delete_save` removes all three. A file of a refused version is still refused, without falling back.
+- A failed save shows `> NOT SAVED` in the stamp's place. Quit to title and quit to desktop stay and ask (`ExitDialogs.not_saved`: STAY, QUIT ANYWAY). Closing the window by its cross saves and closes, without a question (P4).
+- The engine's empty frame between two scenes (one per scene change, plain grey) has the night's colour now: `rendering/environment/defaults/default_clear_color` in `project.godot`.
+- P1 and P4 of the storyboards (group doors): the pause menu stands from its first frame, no entrance, also for Options and Codex; its stickers have room inside the scroll (RESUME was cut off). A quit from a menu ends in `Fx.lights_out`:
+  saved first, then the night closes over the dark picture with SAVED on it (motion entry `edge_quit_out`; never over `EdgeLook.quit_most` = 0.6 s; a press, reduce motion or effects close at once), the game standing still until the window
+  is gone. The window's own cross saves and closes without a picture.
+- Panels and edges joined: `MotionSkip.PANEL_ACTIONS` names `open_hq` and `open_crew`, `PanelTabs` is in `PANEL_STICKERS`; under an edge's cover the edge keeps a panel's key itself, ends, and gives it to the new screen.
+
 ## 2026-12-30 - The city view: one picture for the choice of a netrun
 - New resource `CityViewLookData` (`content/config/city_view_look.tres`): look, places and times of `scripts/ui/city_view/`; checked in `tools/schema_smoke_checks.gd`. No existing schema changed.
 - The view is given a `CityViewModel` and works out no rule. It is not joined to the campaign yet: it runs on `tools/city_view_lab/city_lab_campaign.gd`, which carries the browser build's numbers (Heat 7 / 8 / 10 by tier, 12 for
   a lost place, PULL OUT 16 / 24 / 32, REPAIR 15 for 6, RECRUIT 40 for 25). In the game they come from the rules. See `docs/storyboards/transitions/city_built.md`.
 - The city view borrows its meshes from `CityMeshes`. A district's power is a front that runs over it, and their HQ is a tower with one bar of light for each power of their boss.
+
 ## 2026-12-30 - The one world that is never left (group "world")
 - `scripts/ui/world/`: `World` is a `CityViewGround` held for the session; a screen borrows it (`lend`), it is drawn only while one does. Interface: `docs/storyboards/WORLD.md` 5. `CityView.new(world)` runs on it. No screen of the
   game does yet.
@@ -10605,3 +10625,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   only: the city file and every rule that reads it are untouched. No existing schema changed; both are checked in `tools/schema_smoke_checks.gd`.
 - `CityMeshes` lays that layer on the city it builds and keeps a fourth set, HOME (`prepare_home`); a raid's near houses take their heights from the drawn city, so that a house has one height in every view.
 - THE GENOME CORE is 200 m wide (half of what the street's scale would give): at 400 m it would cover twelve streets, one of them a main road.
+
+## 2026-12-30 - One Genome Core
+- `GenomeCore` (`scripts/ui/city_view/genome_core.gd`) is the only double helix in the city, for title, city view, World and the end: the shipped compound model, unlit, 200 m wide on its plinth, with its beam and its light on the faces that look at it. The five powers of the boss are its five lengths, from the foot up. `WorldCore` went into it, and its width moved from `WorldLookData.core_wide` to `GenomeCoreLookData.wide`.
+- New resource `GenomeCoreLookData` (`content/config/genome_core_look.tres`), checked in `tools/schema_smoke_checks.gd`. No existing schema changed.
