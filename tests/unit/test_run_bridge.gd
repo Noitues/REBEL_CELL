@@ -34,6 +34,7 @@ func after_each() -> void:
 
 
 func after_all() -> void:
+	World.of_session().get_parent().free()  # it must not stay open without its meshes: the next script gets a new one
 	CityMeshes.of_session().close()
 
 
