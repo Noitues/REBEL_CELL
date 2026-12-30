@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
 // a house front of the street rules on a house of the city: hard tones, grit, the light of the street climbing it in steps.
 // COLOR = what the rules gave the piece; `emit` > 0: it shines by itself. The same mesh drawn again upside down (`mirror`) is what lies in the wet ground.
+#include "res://shaders/lib/rc_common.gdshaderinc"
 #include "res://shaders/world/world_street.gdshaderinc"
 uniform float albedo_k = 1.0;
 uniform float emit = 0.0;

@@ -77,6 +77,7 @@ world.pixel(metres, height)                  # where a point is on the screen, f
 
 **The rules of living in it**
 - **Units:** 1 m = 0.1, x east, z south, y up. In the street 1 unit of the kit (BU) = 5.8 m = 0.58.
+- **Low eye:** `low_eye` (0 from above, 1 low) redraws far houses and roads with windows, shops, wet asphalt and cars (`shaders/world/world_low.gdshaderinc`), and Solace's quarter round the Core. It goes over by the pitch, so nothing switches.
 - **No lamps, no fog, no picture effect.** What you add must shine by itself (unshaded). `shaders/world/world_street.gdshaderinc` has the haze.
 - **Poses are `WorldPose`**, never plain `CityPose`: it opens the slant into depth without a jerk.
 - **One camera.** Start every path from `world.shown()`. Nobody else moves it.
