@@ -147,7 +147,7 @@ func throw(at: Vector3, count: int, kind: String, along: Vector3 = Vector3.ZERO)
 		if along != Vector3.ZERO:  # ahead of what struck, fanned to both sides
 			var turn := (float(i) / maxf(1.0, HALVES - 1.0) - 0.5) * 2.0 if half else (RaidBoardEffects.luck(i + 70) - 0.5) * 2.4
 			way = Vector2(along.x, along.z).rotated(turn * 1.15)
-		b.position = at + Vector3(way.x, 0.6, way.y) * 2.0
+		b.position = at + Vector3(way.x, 0.6, way.y) * (2.0 if kind != "FOAM" else lerpf(0.5, 1.6, RaidBoardEffects.luck(i + 11)))
 		b.rotation = Vector3(i * 1.7, i * 2.3, i * 0.9) if not half else Vector3(0.3 * (i % 3), i * 2.3, 0.25 * (i % 2))
 		b.scale = Vector3.ONE * size
 		add_child(b)

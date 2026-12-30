@@ -18,7 +18,7 @@ const FOAM_FLUNG := 26
 const CAR_KNOCK := 0.55
 const FLARE_KNOCKS: Array[float] = [1.0, 0.45]
 const FLARE_WIDE := 1.1
-const FLARE_LIGHT := 2.2
+const FLARE_LIGHT := 1.3
 const FLARE_SPARKS := 22
 
 var look: RaidBoardLookData

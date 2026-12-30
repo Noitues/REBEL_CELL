@@ -14,7 +14,7 @@ uniform vec3 close_high = vec3(0.7, 1.9, 4.2); // up close: how high a low, a mi
 uniform vec3 flare = vec3(1.8, 2.7, 4.2); // seconds since the fire came: until then full, `flare_low` of it, `flare_rest` of it
 uniform float flare_low = 0.6;
 uniform float flare_rest = 0.42;
-uniform float over = 1.1; // up close it is drawn this far before what stands there (world units): the foam it burns swells as far
+uniform float over = 0.7; // up close it is drawn this far before what stands there (world units): the foam it burns swells as far
 uniform vec2 car_flare = vec2(2.6, 0.55);
 uniform float front = 0.0;
 uniform float bulk = 1.0; // of its size on the map
@@ -40,7 +40,7 @@ void vertex() {
 	vec2 from_above = own * bulk * step(seed, bulk + 0.05) * mix(1.0, 1.35, step(0.5, mass)) * up * (1.0 + 0.55 * (1.0 - smoothstep(0.5, 1.4, past)));
 	float stage_high = past < flare.y ? mix(1.0, flare_low, smoothstep(flare.x, flare.y, past)) : mix(flare_low, flare_rest, smoothstep(flare.y, flare.z, past));
 	great = step(0.92, mass);
-	float high = (mass > 0.92 ? close_high.z : (mass > 0.76 ? close_high.y : (mass > 0.26 ? close_high.x : 0.0))) * mix(0.72, 1.28, vary);
+	float high = (mass > 0.92 ? close_high.z : (mass > 0.76 ? close_high.y : (mass > 0.4 ? close_high.x : 0.0))) * mix(0.6, 1.4, vary);
 	vec2 size = mix(vec2(high * mix(0.78, 1.05, fract(vary * 7.0)), high) * up * stage_high, from_above, map);
 	if (car) {
 		size = own * vec2(1.25, 1.0) * pow(bulk, 0.9) * up * 1.45 * mix(1.0, mix(seed > 0.2 ? car_flare.x : 0.5, 1.0, smoothstep(0.12, 0.12 + car_flare.y, past)), 1.0 - map);
@@ -55,9 +55,9 @@ void vertex() {
 		if (length(o) < reach * 0.62) size = vec2(0.0); // the street is bare and black under it
 		else if (before > -0.15 * reach && beside < reach * 0.55 + size.x * 0.3) { // a flame before it never reaches past its knees
 			float less = min(1.0, max(0.18 * reach, before * eye.y - 0.1 * reach) / max(size.y, 0.001));
-			size *= less < 0.4 && vary > 0.4 ? 0.0 : less; // and no lawn of little ones there
+			size *= less < 0.6 && vary > 0.3 ? 0.0 : less; // and no lawn of little ones there
 		}
-		else if (before < 0.0 && before > -2.2 * reach && beside < 2.4 * reach && !car) size *= mix(1.0, 1.35, strong); // behind it they stand as a wall
+		else if (before < 0.0 && before > -2.2 * reach && beside < 2.4 * reach && !car) size *= mix(1.0, 1.22, strong); // behind it they stand as a wall
 	}
 	vec3 p = foot + right * VERTEX.x * size.x + normalize(rise + vec3(0.12, 0.0, 0.0)) * VERTEX.y * size.y;
 	POSITION = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(p, 1.0) + vec4(0.0, 0.0, INSTANCE_CUSTOM.z + over * (1.0 - map), 0.0));

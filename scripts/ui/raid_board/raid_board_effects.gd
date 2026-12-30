@@ -237,22 +237,22 @@ func _spill(z: Dictionary, jump: bool) -> Dictionary:
 		var up := 0.0
 		if kind < 3:  # a sheet of it that closes the street
 			side *= 1.15
-			r = most * lerpf(0.7, 1.0, luck(i + 37))
-			turned = Basis(Vector3.UP, luck(i + 7) * TAU).scaled(Vector3(1.0, 0.45, 1.0))
+			r = most * lerpf(0.55, 0.9, luck(i + 37))
+			turned = Basis(Vector3.UP, luck(i + 7) * TAU).scaled(Vector3(1.0, 0.42, 1.0))
 		elif kind < 4:  # flat tongues of it that run out over the kerb
 			side *= 1.35
 			r = most * lerpf(0.3, 0.55, luck(i + 37))
-			turned = Basis(Vector3.UP, atan2(-side.y, side.x) + (luck(i + 61) - 0.5) * 0.9).scaled_local(Vector3(3.2, 0.5, 0.7))
+			turned = Basis(Vector3.UP, atan2(-side.y, side.x) + (luck(i + 61) - 0.5) * 0.9).scaled_local(Vector3(2.0, 0.5, 0.85))
 		else:  # and heads on heads of it, high in the middle of the street
 			side *= 0.8
 			var high := 1.0 - pow(side.length() / (look.foam_wide * 1.4), 2.0)
 			if kind >= 7:  # small ones that sit on the big one before them
-				r = lerpf(look.foam_bubble.x * 0.7, most * 0.42, pow(luck(i + 37), 2.2))
+				r = lerpf(look.foam_bubble.x, most * 0.6, pow(luck(i + 37), 1.7))
 				var on := i - kind + 4 + kind % 3
 				side = Vector2(luck(on) - 0.5, luck(on + 991) - 0.5) * 1.6 * look.foam_wide + Vector2.RIGHT.rotated(TAU * luck(i + 83)) * most * 0.7
 				up = most * (0.2 + 0.4 * luck(i + 53)) * maxf(0.0, high)
 			else:
-				r = most * lerpf(0.45, 1.15, pow(luck(i + 37), 1.6))
+				r = most * lerpf(0.55, 1.15, luck(i + 37))
 				up = most * high * 0.24
 		var p := pts[i / rows] + side
 		spots.append(p)
@@ -321,7 +321,7 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 		var h := look.flame_high.x * lerpf(0.55, 1.5, pow(luck(i + 71), 2.0)) * look.metre
 		list.append([p.dot(toward), p, 0.3, h, Color(takes("FIRE", p.distance_to(from)), luck(i + 5) * 0.34, 0.0, p.distance_to(from))])
 	list.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))  # the nearer over the farther: one bed
-	var q := _swarm(card, FLAME, list.size())
+	var q := _swarm(card, FLAME, list.size(), OVER + 1)
 	var mm: MultiMesh = q["mm"]
 	for i in list.size():
 		var p: Vector2 = list[i][1]

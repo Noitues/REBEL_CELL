@@ -112,10 +112,10 @@ const ZONES := 3
 @export var foam_body: Color = Color("#d2f7ec")
 @export var spread_speed: float = 420.0
 ## When the foam is there: (seconds since it burst, metres from there), rising; between them it runs evenly, past the last as fast as before it.
-@export var foam_front: PackedVector2Array = [Vector2(0.0, 0.0), Vector2(0.1, 16.0), Vector2(0.4, 100.0), Vector2(1.0, 304.0)]
+@export var foam_front: PackedVector2Array = [Vector2(-0.09, 0.0), Vector2(0.0, 26.0), Vector2(0.4, 110.0), Vector2(1.0, 304.0)]
 ## Up close: a lump's size there (share of `foam_bubble`, before the look's own bulk), how wide the hollow round a unit is (share of the room it
 ## asks for), and the height of the foam in it (share of that room).
-@export_range(0.1, 1.0) var foam_lump: float = 0.44
+@export_range(0.1, 1.0) var foam_lump: float = 0.47
 @export_range(0.1, 1.5) var foam_hollow: float = 0.6
 @export_range(0.0, 1.0) var foam_knee: float = 0.2
 ## The first burst of it: how high its crown jumps (metres), from how far round (metres), and the seconds until it has closed round the legs.
@@ -132,7 +132,7 @@ const ZONES := 3
 @export var fire_glow: float = 20.0
 ## Up close, how high a low, a middling and a great flame are (metres), and how high they stand by the seconds since the fire came: full until x,
 ## `flare_low` of it at y, `flare_rest` of it from z on.
-@export var flame_close: Vector3 = Vector3(8, 21, 46)
+@export var flame_close: Vector3 = Vector3(8, 21, 52)
 @export var flare_seconds: Vector3 = Vector3(1.8, 2.7, 4.2)
 @export_range(0.0, 1.0) var flare_low: float = 0.6
 @export_range(0.0, 1.0) var flare_rest: float = 0.42
