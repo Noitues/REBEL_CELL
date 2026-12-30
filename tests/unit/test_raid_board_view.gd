@@ -142,12 +142,6 @@ func test_reduced_motion_has_no_hits() -> void:
 	Settings.reduce_motion = was
 
 
-func test_the_camera_goes_in_for_the_first_trap_of_a_turn_and_for_combos_only() -> void:
-	assert_true(RaidBoardEvent.wants_close_look({"round": 1, "combos": []}, 0), "the first of a new turn")
-	assert_false(RaidBoardEvent.wants_close_look({"round": 1, "combos": []}, 1), "the next one of that turn")
-	assert_true(RaidBoardEvent.wants_close_look({"round": 1, "combos": [{}]}, 1), "a combo always")
-
-
 func test_the_other_traps_leave_their_objects_and_a_rammed_wall_goes() -> void:
 	for q: Array in [["dark", "dark", 1], ["orders", "jams", 2]]:  # a sign; a sign and its traffic
 		var view := _open(q[0])
@@ -766,7 +760,7 @@ func test_a_combo_is_played_in_the_order_of_what_happens() -> void:
 	assert_eq(_held_by(view, 0), "FOAM", "nothing has reached it yet")
 	_run_on(view, 3.0, func() -> bool: return _held_by(view, 0) == "FIRE")
 	assert_false((view.marks.get_node("ComboName") as RaidSticker).visible, "first the blow, then its name")
-	assert_almost_eq(_run_on(view, 1.0, func() -> bool: return (view.marks.get_node("ComboName") as RaidSticker).visible), view.look.name_after, 0.05)
+	assert_almost_eq(_run_on(view, 1.0, func() -> bool: return (view.marks.get_node("ComboName") as RaidSticker).visible), view.look.settle_seconds + view.look.name_after, 0.05, "once it has come to rest")
 	assert_eq(view.marks._edges.size(), 0, "then the loop")
 	assert_almost_eq(_run_on(view, 1.0, func() -> bool: return view.marks._edges.size() > 0), view.look.loop_after, 0.05)
 	assert_signal_not_emitted(view, "played_out")

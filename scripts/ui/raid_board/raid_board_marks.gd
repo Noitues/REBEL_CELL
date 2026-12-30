@@ -157,6 +157,8 @@ var route: RaidBoardRoute
 var beads: RaidBoardBeads
 ## The moment something strikes.
 var hits: RaidBoardHits
+## How long (seconds) the name of the next frame's combo is up.
+var name_seconds := 0.0
 ## The cue list says when the combo of the next frame is named (`name_now`), not the blow.
 var cued := false
 var _is_cued := false
@@ -165,6 +167,7 @@ var _word_wait := 0.0  # seconds until a combo is named: what made it is down fi
 
 func _init(p_look: RaidBoardLookData, p_stage: RaidBoardStage) -> void:
 	look = p_look
+	name_seconds = look.name_seconds[0]
 	stage = p_stage
 	name = "Marks"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -222,7 +225,7 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 	if stage.near() > 0.5 or closing:
 		_walk_seconds *= NEAR_PACE
 	if not (f["combos"] as Array).is_empty():
-		_word_left = look.word_seconds
+		_word_left = name_seconds
 	elif jump:
 		_word_left = 0.0
 	elif _word_left > 0.0:  # the next frame is on: what was named is over
@@ -482,11 +485,7 @@ func _show_name() -> void:
 
 ## A combo's name slaps on as a sticker over the units it caught.
 func _name_combo(jump: bool) -> void:
-	var word := ""
-	for c: Dictionary in _now["combos"]:
-		if String(c["word"]) != "":
-			word = tr(String(c["word"]))
-			break
+	var word := tr(String(_circled().get("word", "")))
 	if word == "":
 		return
 	if _named != null:
@@ -605,10 +604,8 @@ func _loop_of(c: Dictionary) -> Rect2:
 
 ## The combo that is circled: the one that is named (a loop without a name says nothing).
 func _circled() -> Dictionary:
-	for c: Dictionary in _now["combos"]:
-		if String(c["word"]) != "":
-			return c
-	return {}
+	var named_ones := RaidBoardEvent.names(look, _now)
+	return {} if named_ones.is_empty() else named_ones[0]
 
 
 # --- units that are out --------------------------------------------------------------------

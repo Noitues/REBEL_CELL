@@ -10,7 +10,20 @@ const CROWD_ROOM := 1.15
 ## The close look aims so far (metres) above what it is about, as the turn bar covers the top of the picture.
 const UNDER_BAR := 14.0
 
+const NAME := &"NAME"
+const TRAP := &"TRAP"
+const WALL := &"WALL"
+const BOX := &"BOX"
+## The first time in a campaign; later; the same name again in one raid, on the map.
+enum Length {FIRST, LATER, AGAIN}
+
 var look: RaidBoardLookData
+## What this campaign has shown by now (names and kinds of traps): it comes from the save with `open`, and goes back there.
+var seen: Array[String] = []
+## Labs: every event has this length (-1: as the rules say).
+var force := -1
+var _told: Dictionary = {}  # the names this raid has shown
+var _spent := -1  # the turn that has had its close look
 var _model: RaidBoardModel
 var _stands_at: Callable
 
@@ -19,10 +32,14 @@ func _init(p_look: RaidBoardLookData) -> void:
 	look = p_look
 
 
-## A raid begins. `stands_at` (city point, corner) says where one who stands there is seen: next to the highway, not under it.
-func open(p_model: RaidBoardModel, stands_at: Callable) -> void:
+## A raid begins. `stands_at` (city point, corner) says where one who stands there is seen: next to the highway, not under it. `p_seen`: what
+## this campaign has shown before.
+func open(p_model: RaidBoardModel, stands_at: Callable, p_seen: Array = []) -> void:
 	_model = p_model
 	_stands_at = stands_at
+	seen.assign(p_seen)
+	_told.clear()
+	_spent = -1
 
 
 ## The corner of the trap that was sprung between frames `before` and `now`, or -1.
@@ -38,22 +55,85 @@ static func sprung_corner(before: Dictionary, now: Dictionary) -> int:
 	return -1
 
 
-## The camera goes in only for the first trap of a turn and for combos (designer 2026-12-29), so it stays an event.
-static func wants_close_look(now: Dictionary, seen_round: int) -> bool:
-	return int(now["round"]) != seen_round or not (now["combos"] as Array).is_empty()
+## The combos of frame `now` that have a name, in the order they go before each other (look.name_order; of two not in it the first told).
+static func names(p_look: RaidBoardLookData, now: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for name: StringName in p_look.name_order:
+		out.append_array((now["combos"] as Array).filter(func(c: Dictionary) -> bool: return String(c["word"]) == name))
+	out.append_array((now["combos"] as Array).filter(func(c: Dictionary) -> bool: return String(c["word"]) != "" and not p_look.name_order.has(StringName(c["word"]))))
+	return out
 
 
-## The list of an event: that of its combo's name, else of the trap's kind when it caught somebody, else the one of any trap.
-func list_of(before: Dictionary, now: Dictionary, sprung: int) -> StringName:
-	if sprung < 0 or is_jam(now, sprung):
-		return &"TRAP"
-	for c: Dictionary in now["combos"]:
-		if String(c["word"]) != "":
-			return StringName(c["word"]) if look.has_list(StringName(c["word"])) and not caught_in(_model, before, now).is_empty() else &"TRAP"
-	for t: Dictionary in before["traps"]:
-		if int(t["corner"]) == sprung and look.has_list(StringName(t["kind"])) and not caught_in(_model, before, now).is_empty():
-			return StringName(t["kind"])
-	return &"TRAP"
+## What frame `now` is about, as it follows on `before`; empty when it is a plain step. what: NAME, TRAP, WALL or BOX; name: the combo's, or the
+## trap's kind; length: FIRST in a campaign, LATER, AGAIN in this raid; dives: whether the camera goes down for it; list: the cue list; trap: the
+## corner whose trap went off, -1; corner: that, or the one a combo is at; street: that of the container or the wall, -1; place: where it is; cause: what did it.
+## A named combo goes before everything. Without a name only the first trap or broken wall of a turn has the camera, and none after a name.
+func of(before: Dictionary, now: Dictionary) -> Dictionary:
+	if before.is_empty() or _model == null:
+		return {}
+	var trap := sprung_corner(before, now)
+	var street := RaidBoardMarks.fresh_box(before, now)
+	var named := names(look, now)
+	var q := {"what": NAME, "name": &"", "length": Length.FIRST, "dives": true, "list": &"TRAP", "trap": trap, "corner": trap, "street": street, "place": Vector2.ZERO, "cause": Vector2.ZERO}
+	var wall := {}
+	for hit in RaidBoardHits.between(before, now):
+		if hit["kind"] == "WALL" and wall.is_empty():
+			wall = hit
+	if not named.is_empty():
+		var c := named[0]
+		q["name"] = StringName(c["word"])
+		q["length"] = Length.AGAIN if _told.has(q["name"]) else (Length.LATER if seen.has(String(q["name"])) else Length.FIRST)
+		if street < 0:
+			q["street"] = int(c["street"])
+		if trap < 0 and int(q["street"]) < 0:
+			q["corner"] = int(c["corner"])
+		q["place"] = _model.corners[trap] if trap >= 0 and street < 0 else (_model.middle(int(q["street"]))[0] if int(q["street"]) >= 0 else _model.corners[int(c["corner"])])
+	elif trap >= 0:
+		q["what"] = TRAP
+		for t: Dictionary in before["traps"]:
+			if int(t["corner"]) == trap:
+				q["name"] = StringName(t["kind"])
+		q["place"] = _model.corners[trap]
+	elif not wall.is_empty():
+		q["what"] = WALL
+		q["name"] = &"WALL"
+		q["street"] = int(wall["street"])
+		q["place"] = _model.middle(int(wall["street"]))[0]
+	elif street >= 0 and not (now["combos"] as Array).is_empty():
+		q["what"] = BOX
+		q["place"] = _model.middle(street)[0]
+	else:
+		return {}
+	if q["what"] in [TRAP, WALL]:
+		q["length"] = Length.LATER if seen.has(String(q["name"])) else Length.FIRST
+	q["cause"] = _model.corners[trap] if trap >= 0 else q["place"]
+	if force >= 0 and q["what"] != BOX:
+		q["length"] = force
+	q["dives"] = q["length"] != Length.AGAIN and (q["what"] == NAME or _spent != int(now["round"]))
+	q["list"] = _list_of(q, before, now)
+	return q
+
+
+## Event `q` of frame `now` is shown: it counts from now on.
+func took(q: Dictionary, now: Dictionary) -> void:
+	if q["what"] == NAME:
+		_told[q["name"]] = true
+	if q["dives"] or q["what"] == NAME:
+		_spent = int(now["round"])
+	if String(q["name"]) != "" and not seen.has(String(q["name"])):
+		seen.append(String(q["name"]))
+
+
+## The cue list of event `q`: NAME, NAME_LATER or NAME_AGAIN (the longer one when there is no shorter), TRAP for what has none of its own.
+func _list_of(q: Dictionary, before: Dictionary, now: Dictionary) -> StringName:
+	var own: StringName = q["name"]
+	if q["length"] == Length.AGAIN:
+		return StringName(own + "_AGAIN") if look.has_list(StringName(own + "_AGAIN")) else &"AGAIN"
+	if q["what"] == TRAP and caught_in(_model, before, now).is_empty():
+		return &"TRAP"  # nobody to look at
+	if q["length"] == Length.LATER and look.has_list(StringName(own + "_LATER")):
+		return StringName(own + "_LATER")
+	return own if look.has_list(own) else &"TRAP"
 
 
 ## The units (ids) that frame `now` holds, sends back or puts in the dark and frame `before` did not: the nearest to what did it first.
@@ -88,10 +168,9 @@ func area(now: Dictionary, at: Vector2, n: int) -> Rect2:
 	var most := look.event_most
 	if n >= 0:
 		var named := {}
-		for c: Dictionary in now["combos"]:
-			if String(c["word"]) != "":
-				for id: Variant in c["us"]:
-					named[int(id)] = true
+		for c in names(look, now).slice(0, 1):
+			for id: Variant in c["us"]:
+				named[int(id)] = true
 		var met: Array[Array] = []  # [how much it matters, metres away, id, where]
 		for u: Dictionary in now["units"]:
 			if not u["out"] and int(u["corner"]) >= 0:
@@ -149,3 +228,10 @@ func _roomy(box: Rect2, least: Vector2 = look.close_least) -> Rect2:
 static func _with(box: Rect2, p: Vector2, most: Vector2) -> Rect2:
 	var wide := box.expand(p)
 	return wide if wide.size.x <= most.x and wide.size.y <= most.y else box
+
+
+## The part of the city (metres) event `q` of frame `now` is looked at in.
+func room(q: Dictionary, now: Dictionary) -> Rect2:
+	if q["what"] == WALL:
+		return Rect2((q["place"] as Vector2) - look.ram_look * 0.5, look.ram_look)
+	return area(now, q["place"], int(q["corner"]))

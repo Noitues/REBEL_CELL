@@ -332,9 +332,12 @@ const ZONES := 3
 @export var site_px: float = 24.0
 @export var beacon_px: float = 74.0
 @export var barrier_px: float = 40.0
-## Seconds a unit takes to walk one step, and a combo word stays.
+## Seconds a unit takes to walk one step, and a combo's name stays: the first time in a campaign, later, again in the same raid.
 @export var step_seconds: float = 0.45
-@export var word_seconds: float = 2.4
+@export var name_seconds: PackedFloat32Array = [1.7, 1.2, 0.9]
+## When several combos land at once this one is named: the first of these that is there. MUTINY says more than BLIND PANIC, CRUSH than the
+## roadblock under it.
+@export var name_order: Array[StringName] = [&"MUTINY", &"BLIND PANIC", &"CRUSH", &"ROADBLOCK FOR GOOD", &"BACKFIRE", &"FLASHOVER", &"SPILL", &"WIPEOUT", &"STAMPEDE", &"BOOMERANG", &"BUSY HANDS", &"MARKET DAY"]
 ## The reach of one corner's effect on the ground.
 @export var effect_radius: float = 62.0
 ## A fire lights the walls this many times as far as it burns.
