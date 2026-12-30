@@ -4,10 +4,16 @@ extends Node3D
 ## and how a thing lies across it.
 
 const BOX := preload("res://assets/raid/props/container.glb")
-const SHADE := preload("res://shaders/raid_board/raid_pool.gdshader")
+const SHADE := preload("res://shaders/raid_board/raid_shade.gdshader")
+const UNDER := preload("res://shaders/raid_board/raid_pool.gdshader")
+## Its shadow while it hangs over them is drawn over the units and under the dust.
+const SHADE_ORDER := 11
 ## A container's one bounce: seconds, metres.
 const HOP := 0.16
 const HOP_HIGH := 2.5
+## Its shadow lies so far (share of its height) to the lower right once it is down, as the city's do.
+const THROWN := 0.16
+const LIES := 0.55
 
 var look: RaidBoardLookData
 ## Street -> {node, t: seconds until it is down, less than 0 when it is, shade}.
@@ -38,10 +44,10 @@ func show_frame(f: Dictionary, jump: bool) -> void:
 		there[e] = true
 		if down.has(e):
 			continue
-		down[e] = {"node": _container(e), "t": 0.0 if jump else look.drop_seconds + look.drop_next * late}
+		down[e] = {"spot": RaidBoardDrops.spot(_model, e, look.number(&"DROP_IN")), "node": _container(e), "t": 0.0 if jump else look.drop_seconds + look.drop_next * late}
 		late += 1
 		if jump:
-			_props.debris.crack(e, _props.world(_model.middle(e)[0]), true)
+			_props.debris.crack(e, _props.world(spot(e)), true)
 		_fall(e, 0.0)
 	for e: int in down.keys():
 		if not there.has(e):
@@ -51,54 +57,82 @@ func show_frame(f: Dictionary, jump: bool) -> void:
 			down.erase(e)
 
 
-## Container `e` falls on; it bounces once and throws up stones.
+## Where container `e` lies (city metres).
+func spot(e: int) -> Vector2:
+	return down[e]["spot"]
+
+
+## City points along the containers that are down or about to be: what lies on the road makes room there.
+func ground() -> Array:
+	var out: Array = []
+	for e: int in down:
+		if float(down[e]["t"]) > look.number(&"DROP_FALLS"):
+			continue
+		var way := _box_way(e).x
+		for i: float in [-0.4, 0.0, 0.4]:
+			out.append(spot(e) + Vector2(way.x, way.z) * look.box_size.x * _props.bulk * i)
+	return out
+
+
+## The same in the world.
+func at(e: int) -> Vector3:
+	return _props.world(spot(e)) + _props.ahead()
+
+
+## Container `e` falls on. First only its shadow is there, and grows; then it comes through the top of the picture, bounces once and throws up stones.
 func _fall(e: int, delta: float) -> void:
 	var q: Dictionary = down[e]
 	var was: float = q["t"]
 	q["t"] = was - delta
-	var up := clampf(q["t"] / look.drop_seconds, 0.0, 1.0)
+	var t: float = q["t"]
+	var up := clampf(t / look.number(&"DROP_FALLS"), 0.0, 1.0)
 	var node: Node3D = q["node"]
-	var hop := clampf(-float(q["t"]) / HOP, 0.0, 1.0)
-	node.visible = float(q["t"]) <= look.drop_seconds
+	var hop := clampf(-t / HOP, 0.0, 1.0)
+	node.visible = up < 1.0
 	var tilt := Basis(Vector3(1.0, 0.0, 0.5).normalized(), look.box_tilt * (hop if up <= 0.0 else -0.6))
 	node.basis = (tilt * _box_way(e)).scaled(Vector3.ONE * look.box_size.y * _props.bulk * look.metre)
-	node.position = _props.at_street(e) + Vector3.UP * look.metre * (look.drop_high * (1.0 - (1.0 - up) * (1.0 - up)) + HOP_HIGH * sin(PI * hop) - look.box_size.y * _props.bulk * look.box_sunk * float(up <= 0.0))
-	if up > 0.0 and node.visible:
-		if not q.has("shade"):
-			q["shade"] = _shade_of(e)
-		var grown := (1.0 - up) * (1.0 - up)  # it gathers as the container comes near
-		var shade: MeshInstance3D = q["shade"]
-		shade.scale = Vector3(look.box_size.x, 1.0, look.box_size.x * 0.6) * lerpf(0.5, 1.15, grown) * _props.bulk * look.metre
-		(shade.material_override as ShaderMaterial).set_shader_parameter(&"shade", lerpf(0.25, 0.85, grown))
-	else:
-		if not q.has("shade"):
-			q["shade"] = _shade_of(e)
-		var under: MeshInstance3D = q["shade"]  # it stands in its own shadow
-		under.scale = Vector3(look.box_size.x, 1.0, look.box_size.x * 0.62) * 0.8 * _props.bulk * look.metre
-		(under.material_override as ShaderMaterial).set_shader_parameter(&"shade", 0.6 * float(node.visible))
+	node.position = at(e) + Vector3.UP * look.metre * (look.drop_high * (1.0 - (1.0 - up) * (1.0 - up)) + HOP_HIGH * sin(PI * hop) - look.box_size.y * _props.bulk * look.box_sunk * float(up <= 0.0))
+	_shade(e, q)
 	if was > 0.0 and up <= 0.0:
-		var at := _props.at_street(e)
-		_props.debris.crack(e, _props.world(_model.middle(e)[0]), false)
-		_props.debris.flash(_props.world(_model.middle(e)[0]), 1.0)
-		_props.debris.throw(at, look.chunks, "BOX")
-		_props.debris.dust(at)
+		var middle := _props.world(spot(e))
+		_props.debris.crack(e, middle, false)
+		_props.debris.flash(middle, 1.0)
+		_props.debris.throw(at(e), look.chunks, "BOX")
+		_props.debris.dust(at(e))
 
 
-## The shadow on the street under a container that is still in the air.
-func _shade_of(e: int) -> MeshInstance3D:
+## The shadow of container `q` of street `e` as it is now: it opens before the container is seen.
+func _shade(e: int, q: Dictionary) -> void:
+	if not q.has("shade"):
+		q["shade"] = _shade_of()
+	var t: float = q["t"]
+	var there := 1.0 - clampf((t - look.number(&"DROP_FALLS")) / look.number(&"DROP_SHADE"), 0.0, 1.0)
+	var shade: MeshInstance3D = q["shade"]
+	var way := _box_way(e).x
+	var size := Vector2(look.box_size.x, look.box_size.z) * _props.bulk * look.metre * lerpf(look.number(&"DROP_SHADE_FROM"), 1.0, smoothstep(0.0, 1.0, there))
+	shade.visible = there > 0.0
+	shade.basis = Basis(Vector3.UP, atan2(-way.z, way.x)).scaled(Vector3(size.x, 1.0, size.y))
+	shade.position = at(e) + (_props.facing.x * Vector3(1, 0, 1) + _props.facing.z * Vector3(1, 0, 1)).normalized() * look.box_size.y * _props.bulk * look.metre * THROWN * float(t <= 0.0)
+	var mat := shade.material_override as ShaderMaterial
+	if t > 0.0:
+		mat.set_shader_parameter(&"strength", look.number(&"DROP_DARK"))
+	elif mat.shader != UNDER:  # it stands: its shadow lies on the road
+		mat.shader = UNDER
+		mat.render_priority = RaidBoardProps.ORDER - 1
+		mat.set_shader_parameter(&"strength", 0.0)
+		mat.set_shader_parameter(&"span", 0.56)
+		mat.set_shader_parameter(&"shade", LIES)
+
+
+func _shade_of() -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	var flat := PlaneMesh.new()
-	flat.size = Vector2.ONE * 2.0
+	flat.size = Vector2.ONE
 	node.mesh = flat
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADE
-	mat.render_priority = RaidBoardProps.ORDER - 1
-	mat.set_shader_parameter(&"strength", 0.0)
-	mat.set_shader_parameter(&"span", 0.56)
+	mat.render_priority = SHADE_ORDER
 	node.material_override = mat
-	node.position = _props.at_street(e)
-	var across := _props.over_street(e).x
-	node.rotation.y = atan2(-across.z, across.x)
 	add_child(node)
 	return node
 

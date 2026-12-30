@@ -241,6 +241,8 @@ def isolate(scripts: list[str], out: Path, args, not_run: list[str] | None = Non
             alone_fails = res["failures"] if res is not None else None
             if alone_fails is None:
                 print(f"  ALONE {r['s']}: {why} (log {r['dir'] / 'gut.log'})")
+            elif res["tests"] == 0:
+                print(f"  ALONE {r['s']}: ran no test alone either (does it parse? log {r['dir'] / 'gut.log'})")
             elif alone_fails:
                 print(f"  ALONE {r['s']}: fails alone too ({len(alone_fails)} failing)")
             elif r["s"] in not_run:

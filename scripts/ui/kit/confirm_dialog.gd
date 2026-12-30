@@ -117,6 +117,8 @@ func _init(question: String, yes_text: String = "YES", no_text: String = "CANCEL
 func _sticker(row: Container, word: String, note: String, paint: Color) -> Button:  # ART-10 4C: AbandonDialog overrides it
 	var b := SendItSticker.new(word, "", paint, STICKER_FONT)
 	b.system_word = ""
+	if b.art != null:
+		b.art.outlined = false  # designer, 2026-12-11: the corner peels, no outline
 	b.fold_room = true  # 1B-STICKER F2: every verb sticker keeps its fold room
 	b.system_line = note
 	b.caption_room = CAPTION_ROOM * Settings.text_scale if note != "" else 0.0

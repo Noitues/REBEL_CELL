@@ -1,4 +1,6 @@
 # C1: room choice to fight, elite, server rack
+> **Superseded in part** (2026-12-30, evening): no door opens or shuts onto another picture. See "One room, no cut" in `group_rooms.md`.
+
 Drawn: `c1_door_in.jpg`. Lengths: fight 0.95 s, elite 1.2 s, rack 1.2 s (ceiling 1.2).
 
 ## 1. Idea

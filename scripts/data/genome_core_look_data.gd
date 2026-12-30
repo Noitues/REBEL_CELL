@@ -26,6 +26,13 @@ const CONFIG_PATH := "res://content/config/genome_core_look.tres"
 ## How much brighter the front of a power is while it runs.
 @export var front := 2.2
 
+@export_group("Ours")
+## Our light on the houses and in the beam, and how much of it there is on the houses before the bridges burn.
+@export var ours_light := Color(1.0, 0.62, 0.16)
+@export_range(0.0, 1.0) var ours_share := 0.6
+## What lies nearer to its middle than this share of its half width is a bridge, no strand.
+@export_range(0.0, 1.0) var inner := 0.62
+
 @export_group("Beam")
 ## Metres: how wide at its top, how high.
 @export var beam_size := Vector2(380, 3600)

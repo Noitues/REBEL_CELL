@@ -34,8 +34,8 @@ const CONFIG_PATH := "res://content/config/world_look.tres"
 @export var street_pitch: float = 7.0
 @export var street_turn: float = 9.0
 @export var street_up: float = 31.0
-## Where the eye comes down first (metres past the site).
-@export var first_stand: float = 40.0
+## Where the eye comes down first (metres past the rooms of the run's first step).
+@export var first_stand: float = 36.0
 @export var run_across: float = 400.0
 
 @export_group("Building")
@@ -65,8 +65,8 @@ const CONFIG_PATH := "res://content/config/world_look.tres"
 @export var person_high: float = 4.0
 ## So far beyond the walls of a house whose lights are out (WorldStreet.set_front_light) the lamps are out too (metres).
 @export var fall_reach: float = 25.0
-## An open room: BU before the front, and behind it, where nothing of the city is drawn.
-@export var bay_deep: Vector2 = Vector2(0.7, 2.7)
+## How far the lamp of WorldStreet.set_front_lamp shines (metres).
+@export var lamp_reach: float = 46.0
 @export var steam_columns: int = 12
 ## Metres high, the lowest and the highest.
 @export var steam_high: Vector2 = Vector2(12, 34)
