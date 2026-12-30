@@ -587,6 +587,9 @@ func _relayout() -> void:
 
 func _process(delta: float) -> void:
 	if held:
+		if over_city and _place_left > 0:  # a press can end H6 before the pages have their size
+			_place_left -= 1
+			_place_overlays()
 		return
 	var end := motion_end()
 	var moving := elapsed < end
@@ -627,12 +630,15 @@ func release() -> void:
 func seek(share: float) -> void:
 	held = true
 	elapsed = motion_end() * share
+	_place_left = PLACE_FRAMES
 	_place_overlays()
 
 
 ## H6: the city lies under the folder instead of the desk; `page_top`: where the folder comes to rest (screen px, it falls there).
 var over_city: bool = false
 var page_top: float = 0.0
+## H7: the file is shut again (`seek` backwards), and what was stamped stays stamped.
+var stamped: bool = false
 ## H6: a note may hang so far over the folder's right edge (px at 1.0), clear of the stamp.
 const NOTE_OVER := Vector2(72, 34)
 
@@ -737,7 +743,7 @@ func _place_overlays() -> void:
 	var rep := _rect_in_self(report)
 	var per := _rect_in_self(personnel)
 	# The stamp beside the report's head values; the notes over the right edges of the two sheets.
-	var sp := phase(STAMP)
+	var sp := 1.0 if stamped else phase(STAMP)
 	case_stamp.visible = sp > 0.0
 	case_stamp.position = stamp_spot()
 	var amp := Motion.amplitude(STAMP)

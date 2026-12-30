@@ -203,7 +203,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		var free: bool = knocks.has(id) and float(knocks[id]["after"]) > 0.0
 		mat.set_shader_parameter(&"flash", 1.0 if q.get("white", false) or knocks.has(id) and not free and float(knocks[id]["white"]) > 0.0 else 0.0)
 		mat.set_shader_parameter(&"hot", 1.0 if not free and u["by"] == "FIRE" and int(u["hold"]) > 0 else 0.0)
-		mat.set_shader_parameter(&"dim", lerpf(look.dark_body, 1.0, _shone_on(q["at"], shine)) if u["dark"] else 1.0)
+		mat.set_shader_parameter(&"dim", lerpf(look.dark_body, 1.0, maxf(_shone_on(q["at"], shine), float(q.get("lit", 0.0)))) if u["dark"] else 1.0)
 		if st["soot"] > 0.0:
 			mat.set_shader_parameter(&"paint_all", Palette.NO_TINT.lerp(look.soot, st["soot"]))
 			mat.set_shader_parameter(&"stain", look.soot_first.lerp(look.soot_stain, st["soot"]))
@@ -541,7 +541,7 @@ func _shone_on(at: Vector2, shine: PackedVector4Array) -> float:
 ## In a BLACKOUT they go by torchlight, on the street the way they look: the street itself draws it.
 func _torch(q: Dictionary, near: float) -> void:
 	if q["unit"]["dark"] and q["look"] != Vector2.ZERO and near > 0.5 and torches.size() < 12:
-		var d: Vector2 = (q.get("torch", q["look"]) as Vector2).rotated(sin(_t * 1.7 + int(q["unit"]["id"])) * 0.22)
+		var d: Vector2 = (q.get("torch", q["look"]) as Vector2).rotated(sin(_t * 1.7 + int(q["unit"]["id"])) * 0.22 * (1.0 - float(q.get("lit", 0.0))))
 		torches.append(Vector4(q["at"].x * look.metre, q["at"].y * look.metre, d.x, d.y))
 
 

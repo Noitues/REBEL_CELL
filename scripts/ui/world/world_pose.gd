@@ -5,6 +5,8 @@ extends CityPose
 
 ## The narrowest lens the slant opens from (degrees): the slant's own picture, to the pixel.
 const LEAST := 0.1
+## From this share of the way on the eye lies down: early enough to see walls, signs and streets on the way and not roofs only.
+const LIES := 0.18
 
 
 ## `pose` as one of these.
@@ -23,6 +25,6 @@ func mix(other: CityPose, share: float) -> CityPose:
 	if lens > 0.0:
 		return from(other).mix(self, 1.0 - share)
 	var p := from(CameraPath.between(self, other, share))
-	p.pitch = lerpf(pitch, other.pitch, smoothstep(0.42, 1.0, share))
+	p.pitch = lerpf(pitch, other.pitch, smoothstep(LIES, 1.0, share))
 	p.lens = LEAST * pow(other.lens / LEAST, smoothstep(0.0, 0.9, share))
 	return p

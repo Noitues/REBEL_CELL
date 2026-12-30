@@ -150,6 +150,9 @@ func _p2() -> void:
 ## BREACH with a run open: over our roofs and down into the street where they stand. Their photo is what one looks at all the way.
 func _a5() -> void:
 	var site := campaign.model().free.keys().filter(func(id: int) -> bool: return campaign.sites[id]["kind"] != "HARBOR")[0] as int
+	for one in OS.get_cmdline_user_args():
+		if one.begins_with("--site="):
+			site = int(one.trim_prefix("--site="))
 	var w := city.world
 	w.prepare_street(site, 7)
 	while not w.has_street(site):  # while the title is read

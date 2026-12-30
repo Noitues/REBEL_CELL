@@ -61,11 +61,11 @@ func _houses(model: RaidBoardModel, look: RaidBoardLookData, far: CityFar, list:
 	if list.is_empty():
 		houses = ArrayMesh.new()
 		shades = ArrayMesh.new()
-		_mark(model.city.blocks.size())
+		_mark(far.city.blocks.size())
 		return mesher
-	var box := PencilShapes.bounds(model.city.blocks[list[0]])
+	var box := PencilShapes.bounds(far.city.blocks[list[0]])
 	for i in list:
-		box = box.merge(PencilShapes.bounds(model.city.blocks[i]))
+		box = box.merge(PencilShapes.bounds(far.city.blocks[i]))
 	box = box.grow(RIM)
 	var part := RaidBoardModel.new()
 	part.corners = model.corners
@@ -89,7 +89,7 @@ func _houses(model: RaidBoardModel, look: RaidBoardLookData, far: CityFar, list:
 	for i in list:
 		if groups.has(map.groups[i]):
 			quarter.append(i)
-	_mark(model.city.blocks.size())
+	_mark(far.city.blocks.size())
 	return mesher
 
 
