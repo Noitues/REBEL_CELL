@@ -13,7 +13,7 @@ const FRAMES := 180
 
 var world := World.of_session()
 var campaign := CityLabCampaign.new()
-var site := 1  # ANCHOR HARBOR
+var site := 1
 var picked: WorldPose
 var rest: WorldPose
 var before: WorldPose

@@ -1,4 +1,6 @@
 # D2: reward to the next room choice
+> **Superseded in part** (2026-12-30, evening): no door opens or shuts onto another picture. See "One room, no cut" in `group_rooms.md`.
+
 Drawn: `d2_next_block.jpg`. Length 0.9 s (ceiling 1.2). The most seen edge of the game.
 
 ## 1. Idea

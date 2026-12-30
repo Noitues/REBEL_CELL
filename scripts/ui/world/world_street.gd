@@ -25,7 +25,7 @@ var _done := false
 var _kept := {}  # boards that shine on their own
 
 
-func _init(p_site: int, p_plan: WorldStreetPlan, art_seed: int, house: ShaderMaterial, look: WorldLookData, metre: float) -> void:
+func _init(p_site: int, p_plan: WorldStreetPlan, art_seed: int, house: ShaderMaterial, look: WorldLookData, metre: float, kinds: Dictionary = {}) -> void:
 	name = "Street"
 	site = p_site
 	plan = p_plan
@@ -34,7 +34,7 @@ func _init(p_site: int, p_plan: WorldStreetPlan, art_seed: int, house: ShaderMat
 	_metre = metre
 	_middle = plan.point((plan.from_u + plan.to_u) * 0.5, 0.0)
 	CityMeshes.of_session().prepare_spot(_middle, look.run_long * 0.5 + look.run_rim)
-	fronts.begin(plan, art_seed, look)
+	fronts.begin(plan, art_seed, look, kinds)
 	visible = false
 
 
@@ -85,17 +85,29 @@ func signs_with(word: String, id: String) -> Array[Dictionary]:
 	return out
 
 
-## The front of room `id` alone: `dark` (0 to 1) its lights are out, `ours` (0 to 1) our own light has climbed it, in four steps from the door.
+## The front of room `id` alone: `dark` (0 to 1) its lights are out, and the lamps before it with what they throw, `ours` (0 to 1) our own light has climbed it, in four steps from the door.
 func set_front_light(id: String, dark: float, ours: float) -> void:
 	var h := plan.house_of(id)
 	if h.is_empty():
 		return
+	for m: ShaderMaterial in mats:
+		m.set_shader_parameter(&"street_fall", Vector3(h["u"], float(h["wide"]) * 0.5 + _look.fall_reach, dark))
 	var kept: Array[Node] = []
 	for s: Dictionary in fronts.signs:
 		if s["uid"] == h["uid"] and s["id"] in _kept:
 			kept.append_array(_boards(s))
 	fronts.on_house(h["uid"], &"dark", dark, kept)
 	fronts.on_house(h["uid"], &"ours", floorf(clampf(ours, 0.0, 1.0) * 4.0) * 0.25 * (float(h["high"]) + 2.0), kept)
+
+
+## One lamp on the front of room `id`, `up` metres high, that shines on it in hard steps whatever is dark; black: none.
+func set_front_lamp(id: String, color: Color, up: float) -> void:
+	var h := plan.house_of(id)
+	if h.is_empty():
+		return
+	for m: ShaderMaterial in mats:
+		m.set_shader_parameter(&"front_lamp", Vector4(h["u"], float(h["wide"]) * 0.5, up, _look.lamp_reach))
+		m.set_shader_parameter(&"front_lamp_light", color)
 
 
 ## Board `id` (WorldStreetBuilder.signs) shines whatever goes dark round it: `out` 0 full, 1 out. Below 0 it is one of the others again.

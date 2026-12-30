@@ -12,6 +12,7 @@ const RUN := 420.0
 const PLINTH := 118.0
 const METRE := 0.1
 const STEPS := 8.0
+const GOOD := 10.0
 
 
 func _init() -> void:
@@ -32,18 +33,21 @@ func _init() -> void:
 		var at := Vector2(s["x"], s["y"])
 		var best := Vector2i(-1, 0)
 		var most := -1e9
-		for i in city.courses.size():
-			var line := city.courses[i]
-			if line[0].distance_to(line[line.size() - 1]) < 60.0:
-				continue
-			var way := at.distance_to(Geometry2D.get_closest_point_to_segment(at, line[0], line[line.size() - 1]))
-			if way > AWAY:
-				continue
-			for other in 2:
-				var worth := _worth(WorldStreetPlan.of(city, i, at, RUN, METRE, other == 1)) - way / AWAY * 1.5
-				if worth > most:
-					most = worth
-					best = Vector2i(i, other)
+		for reach: float in [AWAY, AWAY * 2.0]:  # farther off only when there is nothing good near
+			if most >= GOOD:
+				break
+			for i in city.courses.size():
+				var line := city.courses[i]
+				if line[0].distance_to(line[line.size() - 1]) < 60.0:
+					continue
+				var way := at.distance_to(Geometry2D.get_closest_point_to_segment(at, line[0], line[line.size() - 1]))
+				if way > reach:
+					continue
+				for other in 2:
+					var worth := _worth(WorldStreetPlan.of(city, i, at, RUN, METRE, other == 1)) - way / AWAY * 1.5
+					if worth > most:
+						most = worth
+						best = Vector2i(i, other)
 		if best.x < 0:
 			print("NO STREET ", s["name"])
 			continue
@@ -57,6 +61,10 @@ func _init() -> void:
 			if up > float(h["high"]):
 				layer.heights[int(h["i"])] = maxf(up, layer.heights.get(int(h["i"]), 0.0))
 				raised += 1
+		var deep := INF
+		for q in plan.places():
+			deep = minf(deep, float((q["house"] as Dictionary)["deep"]))
+		print("least depth %.0f m, places %d  " % [deep, plan.places().size()])
 		print("%-20s street %5d side %d worth %.1f houses %d raised %d" % [s["name"], best.x, best.y, most, plan.row.size(), raised])
 	print("raised ", layer.heights.size(), " gone ", layer.gone.size(), " saved ", ResourceSaver.save(layer, WorldCityLayerData.CONFIG_PATH))
 	quit()
@@ -75,6 +83,12 @@ func _worth(plan: WorldStreetPlan) -> float:
 			if k * 10.0 >= plan.from_u - 40.0 and k * 10.0 <= plan.to_u + 40.0:
 				bins[k] = true
 		off += absf(float(h["v"]) - 15.0) * float(h["wide"]) / 100.0
+	var gap := 0
+	var most := 0
+	for k in range(floori(plan.from_u / 10.0), ceili(plan.to_u / 10.0)):
+		gap = 0 if bins.has(k) else gap + 1
+		most = maxi(most, gap)
+	off += 0.5 * maxi(0, most - 2) * 4.0  # a crossing is well, an open field in the middle of a run is not
 	return 10.0 * bins.size() * 10.0 / (RUN + 80.0) + minf(plan.places().size(), STEPS) * 1.5 - off * 0.25
 
 
@@ -83,4 +97,4 @@ func _height(i: int, wide: float) -> float:
 	var luck := fposmod(i * 0.6180339887, 1.0)  # spread evenly over neighbours
 	if wide < 14.0:
 		return 30.0 + 20.0 * luck
-	return lerpf(52.0, 88.0, luck) if luck < 0.8 else lerpf(96.0, 150.0, (luck - 0.8) * 5.0)
+	return lerpf(52.0, 68.0, luck * 2.0) if luck < 0.5 else (lerpf(84.0, 112.0, (luck - 0.5) * 4.0) if luck < 0.75 else lerpf(125.0, 180.0, (luck - 0.75) * 4.0))

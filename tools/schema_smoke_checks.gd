@@ -257,6 +257,13 @@ func _na23_street_route_config() -> int:
 	var bad: StreetRouteConfigData = cfg.duplicate(true)
 	bad.hover["cut_level"] = 2.0
 	if not ",".join(bad.validate()).contains("hover.cut_level"): fails += 1
+	# Storyboard group "rooms": a passage's keyframe that ends before it starts, and one with no motion entry, are refused by name.
+	var back: StreetRouteConfigData = cfg.duplicate(true)
+	back.passages["in_fight"]["camera"] = [0.6, 0.0]
+	if not ",".join(back.validate()).contains("in_fight.camera"): fails += 1
+	var still: StreetRouteConfigData = cfg.duplicate(true)
+	still.passages["out"].erase("motion")
+	if not ",".join(still.validate()).contains("out.motion"): fails += 1
 	return fails
 
 

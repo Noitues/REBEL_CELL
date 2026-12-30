@@ -11,7 +11,7 @@ extends Control
 ## The run starts: from place `site` with person `person` of the model; `photo` and `coin` are where they stand on the screen.
 signal jack_in(site: int, person: int, photo: Rect2, coin: Vector2)
 signal bought(kind: String)
-## A place is chosen (0: none any more).
+## A place is chosen (CityViewModel.NOWHERE: none any more).
 signal site_picked(site: int)
 signal pulled_out(person: int)
 ## A photo that is already chosen was clicked again: the crew panel's file.

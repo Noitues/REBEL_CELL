@@ -3,7 +3,7 @@ extends GutTest
 ## the city touches nothing of the rules', and the city view runs on it.
 
 const SCREEN := Vector2(1280, 720)
-const SITE := 1  # ANCHOR HARBOR
+const SITE := 1
 
 var _campaign := CityLabCampaign.new()
 var _world: World
@@ -189,6 +189,27 @@ func test_street_goes_dark_but_for_one_front_and_one_sign() -> void:
 	assert_almost_eq(float(room.get_instance_shader_parameter(&"ours")), 0.5 * (float(front["high"]) + 2.0), 0.01, "in whole steps")
 	_world.drop_street()
 	assert_eq(_world._house.get_shader_parameter(&"street_dark"), 0.0, "the city is lit again")
+
+
+func test_a_room_opens_in_its_house_and_the_run_says_what_stands_where() -> void:
+	_open()
+	_world.prepare_street(SITE, 7, {"r0_0": {"kind": "terminal"}, "r2_1": {"kind": "router", "elite": true}})
+	_world.street.finish()
+	_world._joined()
+	assert_eq(_world.street.fronts.rooms.keys(), ["r0_0", "r2_1"], "only the run's rooms, the rest of the front is whole")
+	assert_true(_world.street.fronts.bay("r1_0").is_empty())
+	assert_false(_world.street.fronts.bay("r2_1").is_empty(), "known before it is built, too")
+	var room: MeshInstance3D = _world.street.fronts.rooms["r2_1"]
+	_world.open_bay("r2_1", Transform3D.IDENTITY, Vector4.ONE, Vector3(1, 0, -3))
+	assert_false(room.visible)
+	assert_eq(_world._house.get_shader_parameter(&"hole_half"), Vector4.ONE)
+	_world.open_bay("")
+	assert_true(room.visible, "and closed again")
+	assert_eq(_world._house.get_shader_parameter(&"hole_half"), Vector4.ZERO)
+	_world.street.set_front_lamp("r2_1", Color.GREEN, 40.0)
+	assert_eq((_world.street.mats[0].get_shader_parameter(&"front_lamp") as Vector4).z, 40.0)
+	_world.street.set_front_light("r2_1", 0.5, 0.0)
+	assert_eq((_world.street.mats[0].get_shader_parameter(&"street_fall") as Vector3).z, 0.5, "the lamps before it go with it")
 
 
 func test_street_is_built_in_pieces() -> void:

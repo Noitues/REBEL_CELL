@@ -13,9 +13,14 @@ instance uniform float mirror = 0.0;
 instance uniform vec2 home = vec2(0.2, 1.0); // what it is built of, how light
 instance uniform float chosen = 0.0;
 instance uniform float dark = 0.0; // see ws_night
+instance uniform float loose = 0.0; // 1: it stands in the street, its lamps go out with the pools
 instance uniform float ours = 0.0; // metres of the house our own light has climbed
 uniform vec3 our_light : source_color = vec3(1.0, 0.62, 0.26);
+instance uniform float walked = 0.0; // a room we went through
+uniform vec4 front_lamp = vec4(0.0, 1.0, 0.0, 46.0); // one lamp that shines down a dark front: its u, half the front, how high it hangs, how far it reaches (metres)
+uniform vec3 front_lamp_light : source_color = vec3(0.0);
 uniform float is_room = 0.0;
+uniform float panes = 0.0; // 1: a lit storey, behind frames, some of it dark
 uniform sampler2D wall_light : filter_linear, repeat_disable, hint_default_black; // WorldStreetLight: along the street, up; its root
 varying vec3 at;
 varying vec3 way;
@@ -31,14 +36,15 @@ void vertex() {
 void fragment() {
 	vec2 s = ws_uv(at.xz);
 	float up = at.y * 10.0, lit = ws_lit(s.x);
-	if (up > lit) discard;
+	if (up > lit || ws_hole(at)) discard;
 	vec3 c = COLOR.rgb;
 	if (use_tint > 0.5 && tint.a > 0.5) c = tint.rgb;
 	if (light_color.a > 0.5) c = light_color.rgb;
 	vec2 n = vec2(street_at.w, -street_at.z); // away from the street
-	vec3 col;
+	vec3 col, takes = vec3(0.0); // what it gives back of a lamp's light
 	if (emit > 0.0) {
 		col = c * min(emit, 5.0) * (use_tint > 0.5 ? 1.1 : 0.95) * mix(1.0, mix(0.3, 1.0, chosen), is_room);
+		col = mix(col, vec3(0.58, 0.87, 0.045) * dot(col, vec3(0.4, 0.4, 0.2)) * 1.6, walked * is_room);
 	} else {
 		float to_eye = dot(way, normalize(vec3(street_at.z * -0.35 - n.x * 0.8, 0.45, street_at.w * -0.35 - n.y * 0.8)));
 		float tone = to_eye > 0.6 ? 1.0 : (to_eye > 0.2 ? 0.55 : 0.24);
@@ -58,15 +64,26 @@ void fragment() {
 		vec3 stone = home.x < 0.36 ? vec3(0.3, 0.17, 0.135) : (home.x < 0.62 ? vec3(0.225, 0.225, 0.245) : (home.x < 0.8 ? vec3(0.13, 0.15, 0.2) : vec3(0.1, 0.235, 0.235)));
 		vec3 body = stone * (0.35 + 1.5 * grey) * home.y;
 		vec3 shine = texture(wall_light, vec2(s.x / 1024.0 + 0.5, up / 128.0)).rgb;
-		shine *= shine * 2.0;
+		shine *= shine * 2.0 * ws_fallen(s.x);
 		float dusk = 0.05 + 0.05 * smoothstep(20.0, 110.0, up);
 		col = body * (vec3(0.75, 0.9, 1.35) * dusk + shine * 1.5) * tone + shine * 0.05 * tone;
 		col *= grit;
+		takes = (body * 1.5 + 0.05) * tone * grit;
 		col = mix(col, col * 0.5 + shine * 0.12, glassy * step(0.5, fract((w.x * 0.6 + up) / 23.0)));
 	}
+	if (panes > 0.5) {
+		vec2 cell = vec2((s.x + s.y) / 4.4, up / 5.5), f = fract(cell), w = max(fwidth(cell), vec2(0.001));
+		float h = ws_hash(floor(cell) + 3.0), near = 1.0 - smoothstep(0.12, 0.4, w.x);
+		float frame = max(step(f.x, 0.09), max(step(f.y, 0.08), step(abs(f.x - 0.54), 0.03)));
+		col *= mix(0.55, h < 0.42 ? 0.12 : (h < 0.7 ? 0.45 : 1.0), near) * (1.0 - 0.85 * frame * near);
+		col *= 1.0 - 0.45 * near * step(0.62, ws_hash(floor(cell) + 11.0)) * step(0.5, f.y) * step(0.4, fract(f.y * 9.0)); // blinds
+	}
+	if (emit > 0.0 && loose > 0.5) col *= ws_fallen(s.x);
 	bool mine = up < ours;
 	if (mine) col = emit > 0.0 ? our_light * (0.25 + 0.9 * dot(col, vec3(0.333))) : col + our_light * 0.035 * (0.5 + dot(col, vec3(0.333)) * 6.0);
 	col = ws_night(col, mine ? -1.0 : dark);
+	float off = length(vec2(max(0.0, abs(s.x - front_lamp.x) - front_lamp.y * 0.6), (up - front_lamp.z) * 0.8)) / front_lamp.w;
+	col += takes * front_lamp_light * floor(clamp(1.0 - off, 0.0, 1.0) * 6.0 + 0.5) / 6.0;
 	float edge = lit - up;
 	if (street_front.x < 900.0) col += vec3(1.0, 0.75, 0.55) * (1.0 - smoothstep(0.0, 5.0, edge)) * 1.1;
 	ALBEDO = ws_haze(col, VERTEX.z, up);

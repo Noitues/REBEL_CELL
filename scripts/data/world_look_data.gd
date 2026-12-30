@@ -53,9 +53,20 @@ const CONFIG_PATH := "res://content/config/world_look.tres"
 @export var street_sky: Color = Color(0.17, 0.2, 0.32)
 
 @export_group("Street")
-## What a sign without a colour of its own throws on the wall, and the paint of the cars (alpha 0: as the model is).
+## What a sign without a colour of its own throws on the wall, and the corporation's own colour.
 @export var plain_sign: Color = Color(1.0, 0.72, 0.42)
-@export var car_paint: Color = Color(1, 1, 1, 0)
+@export var corp_sign: Color = Color(0.1, 0.92, 0.66)
+@export var corp_word: String = "SOLACE"
+## The share of the pink and violet signs that stay so.
+@export var pink_share: float = 0.2
+## Metres long, and from one to the next.
+@export var car_long: float = 10.5
+@export var car_gap: float = 58.0
+@export var person_high: float = 4.0
+## So far beyond the walls of a house whose lights are out (WorldStreet.set_front_light) the lamps are out too (metres).
+@export var fall_reach: float = 25.0
+## How far the lamp of WorldStreet.set_front_lamp shines (metres).
+@export var lamp_reach: float = 46.0
 @export var steam_columns: int = 12
 ## Metres high, the lowest and the highest.
 @export var steam_high: Vector2 = Vector2(12, 34)
@@ -68,7 +79,7 @@ func validate() -> Array[String]:
 		var v: Vector2 = get(key)
 		if v.y <= 0.0 or v.x <= v.y:
 			out.append("%s: must begin wider than it ends" % key)
-	for key in ["down_first", "down_again", "up_seconds", "build_ms", "run_long", "run_steps", "street_across", "street_lens", "home_reach", "home_turn"]:
+	for key in ["down_first", "down_again", "up_seconds", "build_ms", "run_long", "run_steps", "street_across", "street_lens", "home_reach", "home_turn", "car_long", "car_gap"]:
 		if float(get(key)) <= 0.0:
 			out.append("%s: must be more than 0" % key)
 	if wait_across <= bow.y:
