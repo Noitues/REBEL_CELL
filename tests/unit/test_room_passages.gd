@@ -390,3 +390,15 @@ func test_only_a_fight_room_has_a_door_that_opens() -> void:
 	var room := String(RunManager.netrun.run.current_node_id)
 	v.rig.set_room_door(room, 1.0)
 	assert_eq(v.rig.room_door_of(room), 0.0)
+
+
+func test_nothing_of_a_house_stands_inside_the_room_we_fly_to() -> void:
+	Motion.force_live = true
+	_enter(RC.InfilNodeType.CACHE)
+	var v: StreetRouteView = _scene.street_alive()
+	var parts := v.rig._house_part_mats()
+	assert_gt(parts.size(), 0, "the houses' strips are found")
+	var z: Vector2 = parts[0].get_shader_parameter(&"clear_z")
+	assert_gt(z.y, z.x, "the room is kept clear")
+	v.wake_on_street()
+	assert_eq(parts[0].get_shader_parameter(&"clear_z"), Vector2(), "the street is whole again")

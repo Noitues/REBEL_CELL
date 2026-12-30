@@ -505,6 +505,43 @@ func _build_dressing() -> void:
 ## Houses nearer to the camera than `depth` (BU) are not drawn (0 = all are): those before a room's window give way. The street stays.
 func set_near_cut(depth: float) -> void:
 	view.building_material().set_shader_parameter(&"near_cut", depth)
+	for m in _house_part_mats():
+		m.set_shader_parameter(&"near_cut", depth)
+
+
+## Nothing of a house (a neighbour's corner strip, a pipe) stands inside room `id` while the camera goes there ("" = off).
+func keep_clear(id: String) -> void:
+	var on := _room_slot.has(id)
+	for m in _house_part_mats():
+		m.set_shader_parameter(&"clear_box", _win_boxes[_room_slot[id]] if on else Vector4())
+		m.set_shader_parameter(&"clear_z", _win_zs[_room_slot[id]] if on else Vector2())
+
+
+var _part_mats: Array[ShaderMaterial] = []
+
+
+## The materials of the strips, pipes and props that hang on the street's houses (found once the frontage stands).
+func _house_part_mats() -> Array[ShaderMaterial]:
+	if _part_mats.is_empty() and frontage != null and frontage.root != null:
+		var seen := {}
+		for n: Node in frontage.root.find_children("*", "GeometryInstance3D", true, false):
+			var found: Array[Material] = [(n as GeometryInstance3D).material_override]
+			var mesh: Mesh = (n as MeshInstance3D).mesh if n is MeshInstance3D else ((n as MultiMeshInstance3D).multimesh.mesh if n is MultiMeshInstance3D and (n as MultiMeshInstance3D).multimesh != null else null)
+			if mesh != null:
+				for i in mesh.get_surface_count():
+					found.append(mesh.surface_get_material(i))
+			if n is MeshInstance3D:
+				for i in (n as MeshInstance3D).get_surface_override_material_count():
+					found.append((n as MeshInstance3D).get_surface_override_material(i))
+			for m in found:
+				var sm := m as ShaderMaterial
+				if sm != null and sm.shader != null and sm.shader.resource_path == HOUSE_PART_SHADER and not seen.has(sm):
+					seen[sm] = true
+					_part_mats.append(sm)
+	return _part_mats
+
+
+const HOUSE_PART_SHADER := "res://shaders/street_r2/street_r2_surface.gdshader"
 
 
 func _apply_pose() -> void:
@@ -711,6 +748,13 @@ func set_room_door(id: String, k: float) -> void:
 	var m: ShaderMaterial = _room_mats.get(id)
 	if m != null and String(data.rooms()[id]["kind"]) == FIGHT_KIND:
 		m.set_shader_parameter(&"door_open", clampf(k, 0.0, 1.0) * float(StreetRouteConfigData.shipped().rooms["door_gap"]))
+
+
+## Room `id` gives up `k` of its colour (a fight's papers and ring carry the colour then).
+func set_room_drain(id: String, k: float) -> void:
+	var m: ShaderMaterial = _room_mats.get(id)
+	if m != null:
+		m.set_shader_parameter(&"drain", k)
 
 
 ## How far the door of room `id` stands open (0..1).

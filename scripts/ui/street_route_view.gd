@@ -453,6 +453,7 @@ func passage_begin(room: String, way_in: bool, stand: Dictionary = {}) -> void:
 	modulate = Palette.NO_TINT
 	_pass_room = room
 	_pass_in = way_in
+	rig.keep_clear(room)
 	rig.complete_move()
 	_pass_street = rig.pose if way_in else _dec_state["pose"]
 	if way_in or _stood_in != room:
@@ -598,8 +599,11 @@ func _show_won(u: float) -> void:
 	rig.set_room_door(_stood_in, smoothstep(0.0, 1.0, clampf(inverse_lerp(float(open[0]), float(open[1]), u), 0.0, 1.0)))
 
 
-## The dark behind a fight's ring: a pool in the middle of the picture, `k` of it there (0 = none); the room's edges keep their light.
+## The dark behind a fight's ring: a pool in the middle of the picture, `k` of it there (0 = none); the room's edges keep their light
+## and all of it gives up part of its colour.
 func passage_pool(k: float) -> void:
+	if _pass_room != "":
+		rig.set_room_drain(_pass_room, k * float(_cfg().passages["common"]["ring"]["drain"]))
 	if _pool == null:
 		if k <= 0.0:
 			return
@@ -663,6 +667,7 @@ func passage_end_street() -> void:
 	entry_active = false
 	_stood_in = ""
 	rig.set_near_cut(0.0)
+	rig.keep_clear("")
 	passage_pool(0.0)
 	modulate = Palette.NO_TINT
 	for id: String in rig.room_ids():

@@ -26,6 +26,7 @@ uniform float store_gain = 1.0;
 uniform float store_depth = 0.45;
 uniform sampler2D crest : source_color, filter_linear_mipmap, repeat_disable;
 uniform float crest_k = 0.0;
+uniform float drain = 0.0;
 // The kind's sticker on the door or the wall, and the Cell's own, slapped on every room we have been through.
 uniform sampler2D mark : source_color, filter_linear_mipmap, repeat_disable;
 uniform float mark_k = 1.0;
@@ -77,27 +78,42 @@ vec3 store(vec2 uv, vec3 ray, vec2 size, float half_w, float deep, float px) {
 	float ty = abs(r.y) < 0.0001 ? 1e6 : ((r.y > 0.0 ? top : 0.0) - uv.y) / r.y;
 	float t = min(tz, min(tx, ty));
 	vec3 at = vec3(x, uv.y, 0.0) + r * t;
-	float glow = 0.55 + 0.65 * smoothstep(1.1, 0.1, length(vec2(at.x / half_w * 0.6, (top - at.y) / top)));
-	glow = floor(glow * 5.0 + 0.5) / 5.0;
+	// One tube under its ceiling: hard steps of light downwards, brushed at their borders.
+	float far = length(vec2(at.x / half_w * 0.55, (top - at.y) / top)) + (rcl_vnoise2(vec2(at.x, at.y) * 3.0) - 0.5) * 0.18;
+	float glow = far < 0.28 ? 1.15 : (far < 0.58 ? 0.72 : (far < 0.88 ? 0.42 : 0.24));
 	vec3 c = store_light * glow;
+	float grime = rcl_vnoise2(vec2(at.x * 11.0, at.y * 1.6));
+	c *= 1.0 - 0.32 * step(0.60, grime);
 	if (t == tz) {
-		// Three boards; crates on them, dark with a lit lip.
+		// Three boards on two posts; crates and drums on them, each with a lid, a label and an ink edge.
 		float board = top * 0.27;
 		float row = floor(at.y / board);
 		float v = at.y - row * board;
-		float cw = half_w * 0.36;
-		float col = floor(at.x / cw);
+		float cw = half_w * 0.40;
+		float cx = at.x / cw + 0.37 * row;
+		float col = floor(cx);
 		float h = rcl_hash12(vec2(col + 7.0, row + 3.0));
-		float tall = board * (0.30 + 0.5 * h);
-		float inx = abs(fract(at.x / cw) - 0.5);
-		float crate = step(inx, 0.32 + 0.14 * h) * step(v, tall) * step(0.22, h) * step(row, 2.0);
-		c = mix(c, store_light * (0.10 + 0.16 * h), crate);
-		c = mix(c, store_light * 0.75, crate * step(tall - 0.03, v));
-		c = mix(c, ink * 2.0, line(v - 0.012, 0.020, px));
+		float h2 = rcl_hash12(vec2(col + 31.0, row + 11.0));
+		float tall = board * (0.34 + 0.44 * h);
+		float hw = cw * (0.30 + 0.15 * h2);
+		float dx = (fract(cx) - 0.5) * cw;
+		float has = step(0.18, h) * step(row, 2.0);
+		float edge = max(abs(dx) - hw, v - tall);
+		float crate = has * step(edge, 0.0);
+		vec3 body = store_light * glow * mix(vec3(0.30, 0.26, 0.34), vec3(0.16, 0.24, 0.30), step(0.5, h2));
+		body *= dx < -hw * 0.35 ? 1.35 : 1.0;
+		body = mix(body, body * 2.4, step(tall - 0.035, v));
+		body = mix(body, vec3(0.72, 0.80, 0.84) * glow * 0.6, step(abs(dx + hw * 0.1), hw * 0.42) * step(abs(v - tall * 0.5), tall * 0.13) * step(0.45, h2));
+		c *= 0.72;
+		c = mix(c, body, crate);
+		c = mix(c, ink, has * line(edge, 0.010, px) * step(v, tall + 0.03));
+		c = mix(c, ink * 2.5, line(v - 0.014, 0.020, px));
+		c += store_light * 0.5 * line(v - 0.042, 0.005, px) * glow;
+		c = mix(c, ink, line(abs(at.x) - half_w * 0.94, 0.022, px));
 	} else if (t == tx) {
-		c *= 0.42 + 0.1 * step(0.5, fract(at.z * 3.0));
+		c *= 0.34 + 0.10 * step(0.5, fract(at.z * 3.0));
 	} else {
-		c *= r.y > 0.0 ? 0.35 : 0.62;
+		c *= r.y > 0.0 ? 0.30 : 0.55;
 	}
 	return c * store_gain;
 }
@@ -248,13 +264,20 @@ void fragment() {
 		float dim = 0.62 * lamp_bands(f, uv, vec2(0.5, 1.02), 1.05);
 		vec4 st = sticker(mark, uv, size * vec2(0.29, 0.60), vec2(side), 0.10);
 		c = mix(c, st.rgb * dim, st.a * gone * 0.94 * mark_k);
+		if (crest_k > 0.0 && mark_k == 0.0) {
+			// The corporation's crest, printed clean in the upper corner of each leaf (or of the wall) and worn since: the lock leaves it free.
+			vec2 half_c = vec2(abs(uv.x - size.x * 0.5), uv.y);
+			vec4 cr = sticker(crest, vec2(half_c.x * sign(uv.x - size.x * 0.5), uv.y), vec2(sign(uv.x - size.x * 0.5) * size.x * 0.305, size.y * 0.855), vec2(size.y * 0.13), 0.0);
+			float worn = step(0.30, rcl_vnoise2(uv * 14.0 + 3.0));
+			c = mix(c, vec3(0.75, 0.88, 0.95) * (0.06 + rcl_luma(c) * 1.8), cr.a * worn * crest_k);
+		}
 		if (walked_k > 0.0) {
-			vec4 sb = sticker(mark_b, uv, size * vec2(0.72, 0.38), vec2(side * 1.5, side * 1.5 / mark_b_aspect), 0.17);
+			vec4 sb = sticker(mark_b, uv, size * vec2(0.69, 0.24), vec2(side * 1.25, side * 1.25 / mark_b_aspect), 0.17);
 			c = mix(c, sb.rgb * dim, sb.a * 0.96);
 		}
 	}
-	if (surf == 3 && crest_k > 0.0) {
-		// The corporation's crest, printed clean on its walls and worn since.
+	if (surf == 3 && crest_k > 0.0 && mark_k > 0.0) {
+		// In the rooms nobody fights in it stands large on both side walls (a fight's camera is too near to see it whole there).
 		vec4 cr = sticker(crest, uv, size * vec2(0.62, 0.62), vec2(size.y * 0.42), 0.0);
 		float worn = step(0.22, rcl_vnoise2(uv * 8.0 + 3.0));
 		c = mix(c, vec3(0.75, 0.88, 0.95) * (0.10 + rcl_luma(c) * 1.9), cr.a * worn * crest_k);
@@ -274,6 +297,8 @@ void fragment() {
 		c = store(UV, vec3(dot(eye, along), eye.y, abs(dot(eye, into))), size, size.x * 0.40, size.x * store_depth, px);
 		c = mix(c, walked_light * rcl_luma(c) * 1.1, walked_k * 0.45);
 	}
+	// Behind a fight the room gives up part of its colour.
+	c = mix(c, vec3(rcl_luma(c)), drain);
 	c *= energy;
 	if (hp_ours(v_w)) {
 		// Our people are in: the room keeps its light and shade in one warm colour.
