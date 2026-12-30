@@ -74,17 +74,6 @@ func front_of(id: String) -> Dictionary:
 	return {"uid": h["uid"], "left": plan.point(float(h["u"]) - half, v), "right": plan.point(float(h["u"]) + half, v), "high": float(h["high"]), "along": plan.along, "out": -plan.far}
 
 
-## Where room `id` stands: [world to the straight frame of its house (Transform3D), the box's corners in that frame (BU)]; empty when there is none.
-func bay_box(id: String) -> Array:
-	var h := plan.house_of(id)
-	var r: Dictionary = fronts.bay_of(id)
-	if h.is_empty() or r.is_empty():
-		return []
-	var q: Array = r["front"]
-	var out := Vector2(_look.bay_deep.x, _look.bay_deep.y)
-	return [(h["place"] as Transform3D).affine_inverse(), Vector3(q[0][0], q[0][2], -float(q[0][1]) - out.y), Vector3(q[1][0], q[2][2], -float(q[0][1]) + out.x)]
-
-
 ## The boards that hang here and say `word` (a corporation's name), the nearest to room `id` first: see WorldStreetBuilder.signs.
 func signs_with(word: String, id: String) -> Array[Dictionary]:
 	var u := float(plan.house_of(id).get("u", 0.0))

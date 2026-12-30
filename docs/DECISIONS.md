@@ -10628,6 +10628,25 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The city view uses the rules' own district numbers (`world_1.json`; our HQ = 0, "no place" = -1). With a raid at hand no place can be taken and the market stays open (the browser's rule). Its light follows the plate `city_night.jpg`:
   roads as rivers, warm windows on both sides, neon only in the hearts of our quarters. Coins, power boards and the Heat line use sticker and sign colours; everything drawn in pencil is the wax material.
 
+## 2026-12-30 - Going from room to room in a netrun (storyboard group "rooms")
+- **A room is entered and left by its camera, over one kept street.** The run's street view is built once and sleeps behind fights, loot and rooms (`NetrunScene.street_alive()`); it draws nothing while asleep. `RoomPassage`
+  plays the way in (C1 fight, elite, rack; C3 shop; C5 rest, workshop; C8 cache) and out (C6, D2). It changes no rule and no save: the run's state is set before a passage starts, as before.
+- **Presses.** On a way in any press ends it and is used up, so no card is played unseen. On a way out a number key ends it and picks that room at once; other presses only end it; an open menu holds it. Reduce effects and
+  headless: the end state at once. Tests: `tests/unit/test_room_passages.gd`.
+- **One Site close-up a run** (`BackdropCityStore`) instead of one a fight: a fight's place is there with its first frame. A boss keeps its own. If it is late, the fight shows its still and the close-up goes on building for the next.
+- **The first hand deals when the door is open** (it was dealt before anything could be seen). An elite's word stays on its fight.
+- **Schema:** `StreetRouteConfigData` gains `passages` (keyframes) and room keys (`energy_walked, walked_light, walked_k, doors, cell_sticker`); `validate()` and the smoke checks refuse a span that ends before it starts.
+- **Changed the same evening (designer: no cut anywhere, a fight stands in the room).** The camera stops in the room and stays there; fight, loot and shop lie over that room (`room_behind()`), without motion too. The way out is one
+  flight (`out`) for every room; loot and the shop's board stay lying in the room. The sliding doors, `out_won` and, for rooms entered from the street, the Site close-up behind a fight and the Mainframe's painted facade are gone. OURS NOW
+  is not written there: its place was that close-up. The dissolve into a fight is left for fights not reached from the street.
+- **The fight room's door is the fight's lock** (group fight's approved board). The camera stops where that door's wall is 825 px wide and its
+  middle lies at (640, 312) of 1280x720, the same in every room. A won fight opens it (`room_won`, 0.85 s): the room turns lime, both leaves
+  slide into the wall, a lit store stands behind; it stays open, in the street too. A lost fight leaves it shut. The kind's sticker is off
+  that door; the corporation's crest is printed on the walls.
+- **A room is dimmed by its page's light.** `route_grade.gdshader` threw the view's modulate away, so no page ever dimmed the street; fixed.
+- **Nothing covers the room we walked into:** no blurred city, dressed still, shop facade or pane of glass behind loot, shop or fight.
+- **Open questions for the designer.** Is the elite's 0.23 s of dark still welcome the thirtieth time in a campaign? It is the same length every time now.
+
 ## 2026-12-30 - A raid comes to hand over the city (F1, F7), and the holder of the city's meshes
 - `CityMeshes` (`scripts/ui/city_meshes/`) builds the city's meshes once for a session, on threads; everyone borrows and nobody changes them. Rules and numbers: `docs/storyboards/city_mesh.md`.
 - `RaidAtHandView` plays F1 and F7 over whatever shows the city: it is told the raid (start, places, ways, order) and asks the city for the rest with one signal. New config `content/config/raid_at_hand_look.tres`

@@ -16,6 +16,7 @@ instance uniform float dark = 0.0; // see ws_night
 instance uniform float loose = 0.0; // 1: it stands in the street, its lamps go out with the pools
 instance uniform float ours = 0.0; // metres of the house our own light has climbed
 uniform vec3 our_light : source_color = vec3(1.0, 0.62, 0.26);
+instance uniform float walked = 0.0; // a room we went through
 uniform float is_room = 0.0;
 uniform float panes = 0.0; // 1: a lit storey, behind frames, some of it dark
 uniform sampler2D wall_light : filter_linear, repeat_disable, hint_default_black; // WorldStreetLight: along the street, up; its root
@@ -33,7 +34,7 @@ void vertex() {
 void fragment() {
 	vec2 s = ws_uv(at.xz);
 	float up = at.y * 10.0, lit = ws_lit(s.x);
-	if (up > lit || ws_in_bay(at)) discard;
+	if (up > lit || ws_hole(at)) discard;
 	vec3 c = COLOR.rgb;
 	if (use_tint > 0.5 && tint.a > 0.5) c = tint.rgb;
 	if (light_color.a > 0.5) c = light_color.rgb;
@@ -41,6 +42,7 @@ void fragment() {
 	vec3 col;
 	if (emit > 0.0) {
 		col = c * min(emit, 5.0) * (use_tint > 0.5 ? 1.1 : 0.95) * mix(1.0, mix(0.3, 1.0, chosen), is_room);
+		col = mix(col, vec3(0.58, 0.87, 0.045) * dot(col, vec3(0.4, 0.4, 0.2)) * 1.6, walked * is_room);
 	} else {
 		float to_eye = dot(way, normalize(vec3(street_at.z * -0.35 - n.x * 0.8, 0.45, street_at.w * -0.35 - n.y * 0.8)));
 		float tone = to_eye > 0.6 ? 1.0 : (to_eye > 0.2 ? 0.55 : 0.24);
