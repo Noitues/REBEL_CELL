@@ -140,7 +140,7 @@ const ZONES := 3
 ## twice), how strong its light is (times a fire's), and how far its push of air runs (metres).
 @export var boom_wide: float = 130.0
 @export var boom_high: float = 1.15
-@export var boom_light: float = 2.6
+@export var boom_light: float = 2.1
 @export var boom_ring: float = 95.0
 ## The car burns at its bonnet for so long (seconds) before all of it does; its flames then: so many times their own height, and for how long.
 @export var car_catch: float = 0.3
@@ -148,7 +148,7 @@ const ZONES := 3
 ## The street is burnt black round a unit in the fire, this far (share of the room it asks for).
 @export var char_wide: float = 1.35
 ## Flames: metres between them, their height (least, most).
-@export var flame_step: float = 5.0
+@export var flame_step: float = 4.0
 ## Fire gathers in hearths this far apart (metres), each as wide as this, some of them half as big again and some half.
 @export var hearth_step: float = 34.0
 @export var hearth_wide: float = 13.0
