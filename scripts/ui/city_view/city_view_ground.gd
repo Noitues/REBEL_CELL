@@ -5,14 +5,12 @@ extends TextureRect
 
 const SHADERS := {"soil": preload("res://shaders/city_view/city_view_soil.gdshader"), "road": preload("res://shaders/city_view/city_view_road.gdshader"),
 	"mass": preload("res://shaders/city_view/city_view_mass.gdshader")}
-const SKY := preload("res://shaders/city_view/night_sky.gdshader")
+const HQ_SKY := preload("res://shaders/city_view/night_sky.gdshader")
 const SMOKE := preload("res://shaders/city_view/city_view_smoke.gdshader")
 ## How many districts, lamps and fires the shaders know (`city_view.gdshaderinc`, `raid_board.gdshaderinc`).
 const MOST := 32
 const LAMPS := 8
 const FIRES := 12
-## The nearest thing that is drawn, as a share of the way to what is looked at (low down, close to it).
-const CLOSE := 0.05
 
 var look: CityViewLookData
 var camera := CityIsoCamera.new()
@@ -134,7 +132,7 @@ func _night_sky() -> void:
 	if _eye.environment.sky == null:
 		_eye.environment.sky = Sky.new()
 		var m := ShaderMaterial.new()
-		m.shader = SKY
+		m.shader = HQ_SKY
 		_eye.environment.sky.sky_material = m
 	_eye.environment.background_mode = Environment.BG_SKY
 
@@ -272,45 +270,6 @@ func stand(pose: Vector3) -> void:
 		_eye.near = 0.05
 		_eye.environment.fog_enabled = false
 		_eye.environment.background_mode = Environment.BG_COLOR
-
-
-## Puts our house into the city as a building with a room in it, where our HQ is marked.
-func put_home() -> OurHouse:
-	var house := OurHouse.new(load(PracticeLookData.CONFIG_PATH), look.metre)
-	var p := (at(CityViewModel.HOME) + house.look.stands) * look.metre
-	house.position = Vector3(p.x, 0, p.y)
-	for m in house.materials:
-		m.set_shader_parameter(&"metre", look.metre)
-		m.set_shader_parameter(&"home_tint", Palette.CELL_PINK)
-		_mats.append(m)
-	_view.add_child(house)
-	return house
-
-
-## Shows the city from any `pose`, also low down with a horizon: the air is thin, bluer with distance, and hides nothing. `air`: the distance
-## (world units) its thickness is measured by, for a camera that comes close to something (0: the pose's own).
-func stand_at(pose: CityPose, air: float = 0.0) -> void:
-	if pose.lens <= 0.0:
-		stand(Vector3(pose.target.x, pose.target.z, pose.wide) / look.metre)
-		return
-	pose.put(camera)
-	_smoke.visible = false  # its puffs are made for the slant, low down one covers the picture
-	_eye.transform = camera.transform()
-	_eye.projection = Camera3D.PROJECTION_PERSPECTIVE
-	_eye.fov = pose.lens
-	_eye.near = minf(look.low_near, camera.eye_distance() * CLOSE)
-	_eye.far = camera.eye_distance() + look.low_far
-	var env := _eye.environment
-	env.fog_enabled = true
-	env.fog_light_color = look.haze
-	env.fog_density = look.low_air * smoothstep(look.pitch_deg, 0.0, pose.pitch) / (air if air > 0.0 else camera.eye_distance())
-	env.fog_sky_affect = 0.0
-	_night_sky()
-
-
-## The pose of `stand` as one that `CameraPath` can move from and to.
-func as_pose(p: Vector3) -> CityPose:
-	return CityPose.new(Vector3(p.x, 0, p.y) * look.metre, look.yaw_deg, look.pitch_deg, p.z * look.metre)
 
 
 ## Our light on the houses round our HQ: how far it reaches (metres) and how strong it is (0: out).

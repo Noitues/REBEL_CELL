@@ -16,7 +16,8 @@ const READ := 1.6
 const CARD := Vector2(170, 440)
 const CARD_STEP := 208.0
 
-var view := CityView.new()
+var world := World.of_session()
+var view := CityView.new(world)
 var night := FirstNight.new()
 var campaign := CityLabCampaign.new()
 var panels: PanelLayer
@@ -49,10 +50,9 @@ func _ready() -> void:
 	panels.facts_of = _facts
 	panels.picked.connect(_picked)
 	await get_tree().process_frame
-	CityMeshes.of_session().open(CityLabCampaign.CITY, RaidBoardView.LOOK)
 	view.open(CityLabCampaign.CITY, CityLabCampaign.MAP, campaign.from, campaign.to, campaign.model())
-	night.hq = view.stage.put_hq()
-	night.house = view.stage.put_home()
+	world.keep_home(world.at(CityViewModel.HOME))
+	world.finish_home()
 	night.asks.connect(_ask.bind(edge != ""))
 	night.begin(view, start_pose(), edge != "A3_later")
 	if _stills != "":
@@ -76,14 +76,14 @@ func _ready() -> void:
 
 
 ## The pose A2 ends in.
-func start_pose() -> CityPose:
+func start_pose() -> WorldPose:
 	var m := view.stage.look.metre
 	var d := CORE - EYE
 	var k := tan(deg_to_rad(LENS) * 0.5)
 	var yaw := atan2(-d.z, d.x) + atan((ON.x - 0.5) * 2.0 * k)
 	var pitch := asin(-d.y / d.length()) + atan((0.5 - ON.y) * 2.0 * k * size.y / size.x)
 	var way := Vector3(cos(yaw) * cos(pitch), -sin(pitch), -sin(yaw) * cos(pitch))
-	return CityPose.new((EYE + way * d.length()) * m, rad_to_deg(yaw), rad_to_deg(pitch), 2.0 * d.length() * k * m, LENS)
+	return WorldPose.new((EYE + way * d.length()) * m, rad_to_deg(yaw), rad_to_deg(pitch), 2.0 * d.length() * k * m, LENS)
 
 
 func _facts(_mode: StringName) -> PanelFacts:

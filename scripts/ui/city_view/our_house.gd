@@ -2,7 +2,7 @@ class_name OurHouse
 extends Node3D
 ## Our house as a real building in the city (docs/storyboards/transitions/A6_tutorial.md): old brick, on its roof the room we live in, with one
 ## wide window to the camera's side. The room is there all the time; a flight goes in by that window. On its back wall hangs the ring we
-## practise on, beside it a window over the city with their HQ in it. In metres, put into the city's world by `CityViewGround.put_home`.
+## practise on, beside it a window over the city with their HQ in it. In metres, put into the city's world by `World.build_house`.
 
 const SHADER := preload("res://shaders/city_view/our_house.gdshader")
 const ROOM_SHADER := preload("res://shaders/city/route_room.gdshader")

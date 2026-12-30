@@ -91,8 +91,8 @@ func _on_offer(o: PanelOffer, row: Array[PanelOffer], into: Vector2) -> void:
 	_row = row
 	_lift(o.thing, -1)
 	for other in row:
-		other.modulate = Color(1, 1, 1, OFFER_REST)
-	o.modulate = Color(1, 1, 1, OFFER_GONE)
+		other.modulate.a = OFFER_REST
+	o.modulate.a = OFFER_GONE
 
 
 func _lift(thing: Dictionary, from: int) -> void:
@@ -112,7 +112,7 @@ func _put_back() -> void:
 	wheel.calling = false
 	wheel.lifted = -1
 	for o in _row:
-		o.modulate = Color.WHITE
+		o.modulate.a = 1.0
 
 
 ## Puts what is in the hand on wedge `i`: an offer on a free one, a sticker of the wheel on any other.

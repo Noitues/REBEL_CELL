@@ -76,7 +76,7 @@ Settled by the orchestrator: HQ and three neighbours of three kinds; one upgrade
 ## 10. As built (stage 2). Where it differs, this counts
 Film: branch `claude/helper-firstnight-films`, `films/A3_first.mp4`, `films/A3_later.mp4`. Lab: `firstnight_lab.tscn -- --edge=A3_first|A3_later`. Code: `scripts/ui/city_view/first_night.gd`, numbers `content/config/first_night_look.tres`.
 - **It starts before their tower** (A2's CORE), not on the title: START is a power cut that runs out from the tower, and in the dark the camera flies home to TITLE (1.3 s). Then 2 to 10 as drawn.
-- **Our house is a real building** (`OurHouse`): its window is the first light, the same window A6 flies in by. It stands near px (1020, 620).
-- The tower is group "end"'s `TheirHq`, today a tower with five red boards, not the double helix yet; whatever it becomes is told the same five lights.
+- **Our house is a real building** (`OurHouse`): its window is the first light, the same window A6 flies in by. It stands near px (828, 540), "US" right over it, on one line with their HQ.
+- **It runs on the World** (WORLD.md): its camera, its houses, and the Genome Core, whose five lengths light from the foot up.
 - Smoke is off while the camera is low. Later campaigns: 1.5 s up, then the pick, then 1.2 s.
 - Not joined to the game: who is new, the three upgrades and the crew come from outside.

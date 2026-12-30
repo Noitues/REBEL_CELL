@@ -3,7 +3,7 @@ extends Control
 ## Practice is at home (docs/storyboards/transitions/A6_tutorial.md): from the start page over the roofs to our own light, in by our own window
 ## to the ring on the wall, and the same way back. One camera in the one city; the room was behind the glass all the while.
 ##
-## Use: put it over a `CityViewGround` with `put_home`; `go_in`; on `arrived` the fight may deal; `go_home` when it is over; on `home` the
+## Use: put it over a `World`; `go_in`; on `arrived` the fight may deal; `go_home` when it is over; on `home` the
 ## start page takes over. A press ends the move that runs. While it stands inside, SIMULATE hangs top left as a tag: nothing here counts.
 
 ## The camera stands before the ring; `skipped`: a press ended it.
@@ -29,10 +29,9 @@ const LESSONS := {
 var look: PracticeLookData = load(PracticeLookData.CONFIG_PATH)
 var part := Part.NONE
 
-var _ground: CityViewGround
+var _world: World
 var _house: OurHouse
-var _from: CityPose
-var _air := 0.0
+var _from: WorldPose
 var _t := 0.0
 var _tag: Control
 var _tag_from := Vector2.ZERO
@@ -45,12 +44,12 @@ func _init() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
-## Sets off from the start page's place `from`. `tag`: the sticker that was pressed, a child of this node; it goes along as the tag and comes back.
-func go_in(ground: CityViewGround, house: OurHouse, from: CityPose, tag: Control = null) -> void:
-	_ground = ground
-	_house = house
+## Sets off from the start page's place `from` over `world`. `tag`: the sticker that was pressed, a child of this node; it goes along as the tag and comes back.
+func go_in(world: World, from: WorldPose, tag: Control = null) -> void:
+	_world = world
+	_house = world.build_house()
 	_from = from
-	_air = _dist(from)
+	world.air_from = _dist(from)
 	_tag = tag
 	_pencil = PencilSet.under(self)
 	if tag != null:
@@ -96,7 +95,7 @@ static func _dist(pose: CityPose) -> float:
 ## The camera at share `u` of the way in (0 the start page, 1 before the ring): the same flight as into every room (`RoomPath`): the look
 ## turns to the window first, the distance falls by ratio, so that the window grows evenly. It comes down the free line from the start page
 ## to our window, and only before the house does it swing round to look in square.
-func pose_at(u: float) -> CityPose:
+func pose_at(u: float) -> WorldPose:
 	if u <= 0.0:
 		return _from
 	var to := _house.rest_pose()
@@ -111,7 +110,7 @@ func pose_at(u: float) -> CityPose:
 	var yaw := lerpf(_from.yaw, side, turn)
 	var pitch := lerpf(_from.pitch, down, turn)
 	var lens := lerpf(_from.lens, to.lens, swung)
-	return CityPose.new(at + _way(yaw, pitch) * far, yaw, pitch, 2.0 * far * tan(deg_to_rad(lens) * 0.5), lens)
+	return WorldPose.new(at + _way(yaw, pitch) * far, yaw, pitch, 2.0 * far * tan(deg_to_rad(lens) * 0.5), lens)
 
 
 func _go(next: Part) -> void:
@@ -164,6 +163,7 @@ func _finish(skipped: bool) -> void:
 		arrived.emit(skipped)
 	else:
 		part = Part.NONE
+		_world.air_from = 0.0
 		home.emit(skipped)
 
 
@@ -175,7 +175,7 @@ func _gone(span: Vector2) -> float:
 func _show() -> void:
 	var inside := part == Part.IN
 	var u := RoomPath.go_in(_t / look.in_seconds) if inside else RoomPath.go_out(_t / look.home_seconds)
-	_ground.stand_at(pose_at(u), _air)
+	_world.show_from(pose_at(u))
 	_house.set_room(lerpf(look.level_far, look.level_still, _gone(look.dim)) if inside else lerpf(look.level_still, look.level_far, _gone(look.ring_home)))
 	_house.set_ring(_gone(look.ring) if inside else 1.0 - _gone(look.ring_home))
 	if _tag != null:

@@ -8,11 +8,12 @@ const CONFIG_PATH := "res://content/config/practice_look.tres"
 
 @export_group("House")
 ## The way one looks from our window to the back wall, as a camera's yaw: so that their HQ stands in the far window.
-@export var faces: float = 145.0
-## Where it stands, from the spot of our HQ on the map (metres: east, south): there nothing hides their HQ from its window.
-@export var stands: Vector2 = Vector2(12, -36)
+@export var faces: float = 144.1
+## Where it stands, from the spot of our HQ on the map (metres: east, south): an empty lot between the true houses, from
+## whose far window nothing hides their HQ, and which the start page sees whole.
+@export var stands: Vector2 = Vector2(-26, 48)
 ## Height of our room's floor over the street, half the room's width, its height and depth.
-@export var floor_at: float = 46.0
+@export var floor_at: float = 58.0
 @export var half_wide: float = 5.2
 @export var high: float = 4.9
 @export var deep: float = 9.0

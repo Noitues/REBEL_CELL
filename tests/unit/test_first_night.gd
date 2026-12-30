@@ -9,6 +9,7 @@ var _night: FirstNight
 
 
 func after_all() -> void:
+	World.of_session().free()
 	CityMeshes.of_session().close()
 
 
@@ -17,21 +18,20 @@ func after_each() -> void:
 
 
 func _begin(first: bool = true) -> void:
-	CityMeshes.of_session().open(CityLabCampaign.CITY, RaidBoardView.LOOK)
 	var campaign := CityLabCampaign.new()
 	campaign.ours.assign([1, 2, 4, 8])
 	campaign.free.assign(FREE)
 	campaign.heat = 0
 	for p in campaign.crew:
 		p["site"] = 0
-	_view = CityView.new()
+	_view = CityView.new(World.of_session())
 	add_child_autofree(_view)
 	_view.size = Vector2(1280, 720)
 	_view.open(CityLabCampaign.CITY, CityLabCampaign.MAP, campaign.from, campaign.to, campaign.model())
 	_night = FirstNight.new()
 	add_child_autofree(_night)
 	watch_signals(_night)
-	_night.begin(_view, CityPose.new(Vector3(-300, 0, -90), 170, 3, 600, 50), first)
+	_night.begin(_view, WorldPose.new(Vector3(-300, 0, -90), 170, 3, 600, 50), first)
 
 
 func test_from_start_to_the_open_city() -> void:
@@ -41,8 +41,8 @@ func test_from_start_to_the_open_city() -> void:
 	assert_signal_emit_count(_night, "asks", 1)
 	assert_eq(_view.marks.veiled, FREE, "no way out before the first upgrade")
 	assert_false(_view.hand.visible)
-	var now := CityPose.of(_view.stage.camera)
-	var rest := _view.stage.as_pose(_view.stage.rest(_view.model))
+	var now := World.of_session().shown()
+	var rest := World.of_session().slant(_view.stage.rest(_view.model))
 	assert_almost_eq(now.target, rest.target, Vector3.ONE * 0.01, "it stands at REST")
 	assert_almost_eq(now.wide, rest.wide, 0.01)
 	assert_eq([now.yaw, now.pitch, now.lens], [rest.yaw, rest.pitch, 0.0])

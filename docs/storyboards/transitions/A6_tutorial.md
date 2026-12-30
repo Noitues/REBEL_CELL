@@ -74,7 +74,8 @@ Once or twice per player. A press ends the move: room or title at once. Skip tut
 
 ## 10. As built (stage 2). Where it differs, this counts
 Film: branch `claude/helper-firstnight-films`, `films/A6.mp4`. Lab: `practice_lab.tscn -- --edge=A6|A6_in|A6_home`. Code: `practice_flight.gd`, `our_house.gd` in `scripts/ui/city_view/`, numbers `content/config/practice_look.tres`.
-- **The way:** from TITLE straight down the free line to our window, the look turning to it first; only before the house it swings round (about 20 degrees) to look in square. No house stands in that way and none hides the window: a test holds that.
+- **It runs on the World** (WORLD.md); the house stands on an empty lot of the real street plan.
+- **The way:** from TITLE straight between the houses down the free line to our window, the look turning to it first; only before the house it swings round (about 20 degrees) to look in square. No house stands in that way and none hides the window: a test holds that.
 - **The room** has the size and the camera of a fight as group "fight" boards it (ring 1.75 m, eye 8.4 m before the wall), so the real ring fits without a change. In the far window, left of the ring: their HQ.
 - **The ring** folds out from its hub wedge by wedge and is folded away before we leave. In a real fight it is the lock on their door; here it hangs on our own wall, so nothing opens when it is won.
 - **The tag** SIMULATE hangs at px (400, 32), beside the enemy's name, not in the corner: the name has that place.

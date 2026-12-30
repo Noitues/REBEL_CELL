@@ -1,0 +1,394 @@
+class_name World
+extends CityViewGround
+## The one city that is never left: one world, one camera, made once and kept for the session. Title, city, street, room, fight, raid and HQ are places in
+## it; their screens are layers of drawing and input over it (docs/storyboards/WORLD.md). It is told where to look; what stands there, how the houses rise,
+## bow and light up follows from the pose alone, so every picture can be reached from both sides. It never loads, saves or changes state.
+##
+## World units: 1 metre of city = `look.metre` (0.1), x east, z south, y up. Whatever is put in it (`add_place`) shines by itself: there is no lamp.
+
+## The street of the run at `site` stands.
+signal street_ready(site: int)
+
+## Under every screen of the game.
+const LAYER := -100
+const SKY := preload("res://shaders/world/world_sky.gdshader")
+const INK := preload("res://shaders/world/world_ink.gdshader")
+## Metres the light front runs until every house it means has changed.
+const FULL := 2300.0
+const REACH := 800.0
+## Metres the line of light runs along the street until it has climbed the highest front of the run.
+const RUN_LIGHT := 1800.0
+
+static var _session: World
+
+var numbers: WorldLookData = load(WorldLookData.CONFIG_PATH)
+var layer: WorldCityLayerData = load(WorldCityLayerData.CONFIG_PATH)
+var core: GenomeCore
+var street: WorldStreet
+var _far: CityFar
+var _pose: WorldPose
+var _open := false
+## The distance (world units) the air is measured by, for a camera that comes close to something: else the air would close round it. 0: how far the pose looks.
+var air_from := 0.0
+## Our own house, once `build_house` put it here.
+var our_house: OurHouse
+var _borrowers: Array[Node] = []
+var _shared: Array[ShaderMaterial] = []  # all that take the World's numbers
+var _house: ShaderMaterial
+var _home_house: ShaderMaterial
+var _home := Vector2.INF
+var _sky := ShaderMaterial.new()
+var _ink := MeshInstance3D.new()
+var _ink_mat := ShaderMaterial.new()
+var _state := {}
+var _been := {}  # sites whose street was seen before: the way down is shorter
+var _run: CameraRun
+var _turned := 0.0  # degrees the picture has turned while the street was waited for
+
+
+## The session's own, under every screen; made when it is first asked for.
+static func of_session() -> World:
+	if not is_instance_valid(_session):
+		_session = World.new()
+		var under := CanvasLayer.new()
+		under.name = "World"
+		under.layer = LAYER
+		under.add_child(_session)
+		(Engine.get_main_loop() as SceneTree).root.add_child.call_deferred(under)
+		_session.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_session.visible = false
+	return _session
+
+
+func _init(p_look: CityViewLookData = null) -> void:
+	super(p_look if p_look != null else load(CityViewLookData.CONFIG_PATH) as CityViewLookData)
+
+
+## Drawn as long as `screen`, or another one that borrowed it, is in the tree: under the screens that have not moved here yet it costs nothing.
+func lend(screen: Node) -> void:
+	if screen in _borrowers:
+		return
+	_borrowers.append(screen)
+	screen.tree_exited.connect(_back.bind(screen), CONNECT_ONE_SHOT)
+	visible = true
+
+
+func _back(screen: Node) -> void:
+	_borrowers.erase(screen)
+	visible = not _borrowers.is_empty()
+
+
+## See CityViewGround. The second screen that opens it finds it as it is.
+func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2) -> void:
+	camera.viewport = screen
+	if _open:
+		return
+	super(path, map, from, to, screen)
+	_open = true
+	_far = CityMeshes.of_session().borrow_far()
+	for part: String in SHADERS:
+		var m := (_view.get_node(part.capitalize()) as MeshInstance3D).material_override as ShaderMaterial
+		m.shader = WorldShaders.of(part)
+		_shared.append(m)
+	_house = _house_like(_mats[0])
+	_home_house = _house_like(_mats[0])
+	_home_house.set_shader_parameter(&"home_house", 1.0)
+	tower.visible = false
+	core = GenomeCore.new(look.metre)
+	_shared.append_array(core.materials())
+	add_place(core)
+	for part: ShaderMaterial in [_mats[SHADERS.keys().find("mass")], _house, _home_house]:
+		core.light_up(part)
+	var env := _eye.environment
+	env.background_mode = Environment.BG_SKY
+	env.sky = Sky.new()
+	env.sky.sky_material = _sky
+	env.sky.radiance_size = Sky.RADIANCE_SIZE_32
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	env.fog_enabled = true
+	env.fog_light_color = numbers.air_color
+	env.fog_sky_affect = 0.0
+	_sky.shader = SKY
+	_sky.set_shader_parameter(&"plain", look.sky)
+	_sky.set_shader_parameter(&"street", numbers.street_sky)
+	_ink.name = "Ink"
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	_ink.mesh = quad
+	_ink.extra_cull_margin = 16000.0
+	_ink_mat.shader = INK
+	_ink_mat.render_priority = 10
+	_ink.material_override = _ink_mat
+	add_place(_ink)
+	_give(_shared, &"block_map", _far.blocks.texture())
+	_give(_shared, &"hand_map", _hand_map())
+
+
+## Puts `node` into the world. It belongs to whoever puts it there, and goes when they free it.
+func add_place(node: Node3D) -> void:
+	_view.add_child(node)
+
+
+## Near houses round `at` (metres), our own HQ, for good: the title and the wheel of `/root` stand there. They come when they are built.
+func keep_home(at: Vector2) -> void:
+	if _home == at:
+		return
+	_home = at
+	CityMeshes.of_session().prepare_home(at, numbers.home_reach)
+
+
+## Starts to build the street of the run at `site`, whose place the city view has set (`set_places`); as soon as it is picked, not when it is needed.
+## The one before goes, unless it is the same.
+func prepare_street(site: int, art_seed: int) -> void:
+	if street != null and street.site == site or not layer.streets.has(site):
+		return
+	drop_street()
+	var which := layer.streets[site]
+	var plan := WorldStreetPlan.of(_far.city, which.x, at(site), numbers.run_long, look.metre, which.y == 1)
+	street = WorldStreet.new(site, plan, art_seed, _house, numbers, look.metre)
+	add_place(street)
+
+
+## True when the street of `site` stands.
+func has_street(site: int) -> bool:
+	return street != null and street.site == site and street.is_done()
+
+
+## The run is over and the camera is up again: its street goes.
+func drop_street() -> void:
+	if street == null:
+		return
+	CityMeshes.of_session().drop_spot(street.middle())
+	street.queue_free()
+	street = null
+	_levels()
+
+
+## The stand in the prepared street from which its house at `u` metres past the site is looked at.
+func street_pose(u: float, across: float = 0.0) -> WorldPose:
+	var s := street.plan
+	var p := s.point(u, 12.0) * look.metre
+	return WorldPose.new(Vector3(p.x, numbers.street_up * look.metre, p.y), rad_to_deg(atan2(-s.far.y, s.far.x)) + numbers.street_turn, numbers.street_pitch,
+		(across if across > 0.0 else numbers.street_across) * look.metre, numbers.street_lens)
+
+
+## The stand from which the whole run is seen.
+func run_pose() -> WorldPose:
+	return street_pose((street.plan.from_u + street.plan.to_u) * 0.5, numbers.run_across)
+
+
+## Down from where the camera stands to `pose` in the prepared street: long the first time at a site, short from then on. A street that is not built yet is
+## waited for high over it, where the picture turns slowly on; a press ends the move at once.
+func descend(pose: WorldPose) -> CameraRun:
+	var long := numbers.down_again if _been.has(street.site) else numbers.down_first
+	_been[street.site] = true
+	_turned = 0.0
+	_run = CameraRun.start(self, CameraPath.new(shown()).to(pose, long), _down.bind(pose))
+	return _run
+
+
+## Up out of the street to `pose` over the city.
+func ascend(pose: WorldPose) -> CameraRun:
+	return go(CameraPath.new(shown()).to(pose, numbers.up_seconds))
+
+
+## Runs `path` (of `WorldPose`s) with the one camera; start it from `shown()`.
+func go(path: CameraPath) -> CameraRun:
+	_run = CameraRun.start(self, path, show_from)
+	return _run
+
+
+func _down(p: WorldPose, goal: WorldPose) -> void:
+	if not street.is_done() and p.wide < numbers.wait_across * look.metre:
+		if p.same_as(goal):  # a press, or no motion at all: the player's own cut
+			street.finish()
+			_joined()
+		elif is_instance_valid(_run):
+			_run.hold()
+	if _turned > 0.0:
+		p = WorldPose.from(p.leaned(1.0, _turned * smoothstep(goal.wide, numbers.wait_across * look.metre, p.wide)))
+	show_from(p)
+
+
+func _process(delta: float) -> void:
+	if not _open:
+		return
+	if _home_house != null and _home != Vector2.INF and CityMeshes.of_session().is_home_ready(_home) and not _view.has_node("Home"):
+		_house_warming()
+	if street == null or street.is_done():
+		return
+	if street.work(numbers.build_ms):
+		_joined()
+		if is_instance_valid(_run):
+			_run.go_on()
+	elif is_instance_valid(_run) and _run.running() and not _run.motion_running():  # it waits
+		_turned += numbers.wait_turn * delta
+		show_from(WorldPose.from(_pose.leaned(1.0, numbers.wait_turn * delta)))
+
+
+## Our own house as a building with a room in it, by the spot of our HQ; made once, the title, the first night and practice share it.
+func build_house() -> OurHouse:
+	if our_house == null:
+		our_house = OurHouse.new(load(PracticeLookData.CONFIG_PATH), look.metre)
+		var p := (at(CityViewModel.HOME) + our_house.look.stands) * look.metre
+		our_house.position = Vector3(p.x, 0, p.y)
+		for m in our_house.materials:
+			m.set_shader_parameter(&"metre", look.metre)
+			m.set_shader_parameter(&"home_tint", Palette.CELL_PINK)
+			_mats.append(m)
+		add_place(our_house)
+	return our_house
+
+
+## Waits for the houses round our HQ, for who cannot do without them (a film, a still).
+func finish_home() -> void:
+	if _home != Vector2.INF and not _view.has_node("Home"):
+		_house_warming()
+
+
+func _house_warming() -> void:
+	var near := CityMeshes.of_session().borrow_home(_home)
+	var node := MeshInstance3D.new()
+	node.name = "Home"
+	node.mesh = near.houses
+	node.material_override = _home_house
+	add_place(node)
+	_give(_shared, &"home_quarter", near.texture())
+
+
+func _joined() -> void:
+	var s := street.plan
+	var m := look.metre
+	_give(street.mats, &"block_map", _far.blocks.texture())
+	_give(street.mats, &"hand_map", _hand_map())
+	for list: Array[ShaderMaterial] in [_shared, street.mats]:
+		_give(list, &"street_at", Vector4(s.at.x * m, s.at.y * m, s.along.x, s.along.y))
+		_give(list, &"hand_quarter", street.near.texture())
+	_levels()
+	street_ready.emit(street.site)
+
+
+func _hand_map() -> Vector4:
+	return Vector4(CityBlockMap.FROM * look.metre, CityBlockMap.FROM * look.metre, CityBlockMap.WIDE * look.metre, 1.0 / look.metre)
+
+
+## The raid's houses in the city view's light; they know the districts by what `like` knows.
+func _house_like(like: ShaderMaterial) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = WorldShaders.of("house")
+	for key: StringName in [&"district_map", &"map_from", &"map_wide", &"front_wide"]:
+		m.set_shader_parameter(key, like.get_shader_parameter(key))
+	for key: String in ["rust", "neon", "warm", "cool"]:
+		if RaidBoardView.LOOK.get(key) != null:
+			m.set_shader_parameter(key, RaidBoardView.LOOK.get(key))
+	m.set_shader_parameter(&"metre", look.metre)
+	_mats.append(m)
+	_shared.append(m)
+	return m
+
+
+static func _give(list: Array[ShaderMaterial], key: StringName, value: Variant) -> void:
+	for m in list:
+		m.set_shader_parameter(key, value)
+
+
+## Their HQ stands where `model` has it. See CityViewGround.
+func set_places(model: CityViewModel) -> void:
+	super(model)
+	core.position = tower.position
+
+
+func set_tower(bars: Array[bool], gate: float) -> void:
+	core.show_state(bars, gate)
+
+
+func set_ground(state: Dictionary) -> void:
+	_state = state
+	super(state)
+
+
+## See CityViewGround: the city view's own stand, on the slant.
+func stand(pose: Vector3) -> void:
+	show_from(slant(pose))
+
+
+## The city view's own stand `p` (as `rest` gives it) as a pose to fly from and to.
+func slant(p: Vector3) -> WorldPose:
+	return WorldPose.new(Vector3(p.x, 0, p.y) * look.metre, look.yaw_deg, look.pitch_deg, p.z * look.metre, 0.0)
+
+
+## The stand the player sees now.
+func shown() -> WorldPose:
+	return _pose
+
+
+## The camera stands at `pose`; everything else follows from it.
+func show_from(pose: CityPose) -> void:
+	_pose = pose if pose is WorldPose else WorldPose.from(pose)
+	pose.put(camera)
+	_smoke.visible = pose.lens <= 0.0  # its puffs are made for the slant: low down one covers the picture
+	_eye.transform = camera.transform()
+	if pose.lens > 0.0:
+		_eye.projection = Camera3D.PROJECTION_FRUSTUM  # a Camera3D takes no lens under 1 degree, a frustum does
+		_eye.near = maxf(0.1, camera.eye_distance() * 0.02)
+		_eye.size = pose.wide * _eye.near / camera.eye_distance()
+		_eye.far = camera.eye_distance() + (CityBlockMap.WIDE * look.metre if pose.pitch < 30.0 else 1400.0)
+	else:
+		_eye.projection = Camera3D.PROJECTION_ORTHOGONAL
+		_eye.size = pose.wide
+		_eye.near = 0.05
+		_eye.far = look.distance * 2.0
+	_levels()
+
+
+## What stands where the camera looks (WORLD.md 3).
+func _levels() -> void:
+	if _pose == null or not _open:
+		return
+	var wide := _pose.wide / look.metre
+	var here := 0.0
+	if street != null and street.is_done():
+		var off := (Vector2(_pose.target.x, _pose.target.z) / look.metre).distance_to(street.plan.at)
+		here = 1.0 - smoothstep(wide * numbers.at_street.x + numbers.at_street.y + numbers.run_long, wide * numbers.off_street.x + numbers.off_street.y + numbers.run_long, off)
+	var deep := smoothstep(34.0, 12.0, _pose.pitch) if _pose.lens > 0.0 else 0.0
+	var low := falls(wide, numbers.low) * here
+	var run := falls(wide, numbers.fronts) * here
+	_eye.environment.fog_density = numbers.air * deep * (1.0 - low) / (air_from if air_from > 0.0 else camera.eye_distance())
+	_sky.set_shader_parameter(&"deep", deep)
+	_sky.set_shader_parameter(&"low", low)
+	_ink.visible = low > 0.0
+	_ink_mat.set_shader_parameter(&"low", low)
+	_ink_mat.set_shader_parameter(&"eye", camera.eye_distance())
+	_home_house.set_shader_parameter(&"stuff", deep)
+	_house.set_shader_parameter(&"stuff", falls(wide, numbers.stuff))
+	var lists: Array[Array] = [_shared]
+	if street != null:
+		street.visible = here > 0.0
+		if street.is_done():
+			street.fronts.root.visible = run > 0.0
+			street.road.visible = run > 0.0
+			lists.append(street.mats)
+			var foot := street.plan.point(0.0, 20.0) * look.metre
+			_give(_shared, &"hand_site", Vector4(foot.x, foot.y, FULL * falls(wide, numbers.houses) * here, REACH))
+	for list: Array[ShaderMaterial] in lists:
+		_give(list, &"street_front", Vector4(RUN_LIGHT * run * run, 0.3, 0.0, low))
+		_give(list, &"street_eye", Vector2(camera.eye_distance() if _pose.lens > 0.0 else look.distance, 24.0))
+		_give(list, &"street_near", lerpf(17.0, 400.0, falls(wide, Vector2(800, 420))))
+		_give(list, &"sight", Vector4(tan(deg_to_rad(_pose.pitch)) * lerpf(1.0, 0.3, low), 6.0, falls(wide, numbers.bow) * here, 15.0))
+	if low > 0.0 or wide < numbers.spot_out.x:
+		var ground := {}
+		for id: int in _state:  # the light on the chosen place goes out as the eye comes down into it
+			var q: Vector4 = _state[id]
+			ground[id] = Vector4(q.x, q.y, q.z, q.w * (1.0 - falls(wide, numbers.spot_out)))
+		super.set_ground(ground)
+
+
+## 0 while the picture is wider than `pair.x` metres, 1 when it is narrower than `pair.y`; even in how often it halves.
+static func falls(wide: float, pair: Vector2) -> float:
+	return smoothstep(0.0, 1.0, log(pair.x / wide) / log(pair.x / pair.y))
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and _session == self:
+		_session = null

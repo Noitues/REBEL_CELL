@@ -38,6 +38,10 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 - The new raid view (real night city, streets as blueprint) is approved and replaces RAID_R9 (a). The pause menu keeps its look. Weapon and device stickers are dropped.
 - The looks of the netrun and the UI panels are approved in the art session, not on this branch. Everything else is decided here.
 
+### 2026-12-30 — Raid units act when a trap catches them
+- `scripts/ui/raid_board/raid_board_acts.gd` and `raid_board_acts_hold.gd`: one act per kind of unit for foam and fire. A FIRE act says when the machine is down (`settles`); the board's cue "settled" waits for it. The other traps keep `settle_seconds`.
+- Schema `RaidBoardLookData`: three colours more (`soot`, `soot_stain`, `soot_first`). Scout, trooper and commander models rebuilt with knees, a separate head and a split arm.
+
 ### 2026-12-30 — docs/CURRENT.md; raid board package 0
 - **CURRENT.md.** The designer asked for one page of what is current. It goes before every other document; a change of a rule, look or build changes it in the same commit.
 - **Camera.** Only named combos dive, plus one unnamed trap, wall or container combo a turn, none after a name in that turn. The same name again in one raid stays on the map (1.2 s). Names and trap kinds are long once per campaign: `RaidBoardView.open(..., seen)` takes what was seen, `event.seen` gives it back for the save (not saved yet).
@@ -10625,15 +10629,16 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The city view borrows its meshes from `CityMeshes`. A district's power is a front that runs over it, and their HQ is a tower with one bar of light for each power of their boss.
 
 ## 2026-12-30 - The first night (A3): a new campaign as one take
-- New resource `FirstNightLookData` (`content/config/first_night_look.tres`): places, times and words' places of `scripts/ui/city_view/first_night.gd`; checked in `tools/schema_smoke_checks.gd`. `CityViewLookData` gets `low_near`,
-  `low_far`, `low_air` for a camera low down (`CityViewGround.stand_at`).
+- New resource `FirstNightLookData` (`content/config/first_night_look.tres`): places, times and words' places of `scripts/ui/city_view/first_night.gd`; checked in `tools/schema_smoke_checks.gd`. It flies the World's
+  one camera (`World.show_from`); their HQ is `World.core`, whose five lengths light one after the other. The near houses round our HQ go dark with their district (`WorldShaders.OURS`).
 - It shows and decides nothing: which campaign is the profile's first, the three upgrades and the crew come from outside. Not joined to the game yet, it runs in `tools/transition_lab/firstnight_lab.tscn`.
 - Words US, THEIRS, START HERE, END THERE (set 1 of the board) are proposals until the designer has seen the film.
 
 ## 2026-12-30 - Practice at home (A6): our house is a building with a room in it
-- `CityViewGround.put_home` puts `OurHouse` where our HQ is marked: an old house, on its roof our room behind one wide window. A3 lights its window first; A6 (`PracticeFlight`) flies in by it to the ring on its back wall and home again, with
-  the curve every room has (`RoomPath`) and the rooms' own wall shader. In the far window stands their HQ. It stands 38 m from the spot of our HQ, because there no tower hides theirs.
-- New resource `PracticeLookData` (`content/config/practice_look.tres`), checked in `tools/schema_smoke_checks.gd`. `CityViewGround.stand_at` takes the distance the air is measured by, so that a camera coming close meets no fog.
+- `World.build_house` puts `OurHouse` by our HQ's spot: an old house, on its roof our room behind one wide window. A3 lights its window first; A6 (`PracticeFlight`) flies in by it to the ring on its back wall and home again, with
+  the curve every room has (`RoomPath`) and the rooms' own wall shader. In the far window stands their HQ. It stands on an empty lot 26 m west and 48 m
+  south of the spot, found by rays: the title sees it whole and nothing hides their HQ from its window; a test holds both.
+- New resource `PracticeLookData` (`content/config/practice_look.tres`), checked in `tools/schema_smoke_checks.gd`. `World.air_from` is the distance the air is measured by, so that a camera coming close meets no fog.
 - It is only the way: the fight itself, its fixed first deal and the flag "nothing counts" wait for the four-wedge fight in the game. Until then it plays over the stand-in of group "fight" (`tools/transition_lab/practice_lab.tscn`); the
   tutorial in the game is unchanged. Nine words of lessons (`PracticeFlight.LESSONS`) are proposals.
 
@@ -10649,3 +10654,20 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   flight (`out`) for every room; loot and the shop's board stay lying in the room. The sliding doors, `out_won` and, for rooms entered from the street, the Site close-up behind a fight and the Mainframe's painted facade are gone. OURS NOW
   is not written there: its place was that close-up. The dissolve into a fight is left for fights not reached from the street.
 - **Open questions for the designer.** Is the elite's 0.23 s of dark still welcome the thirtieth time in a campaign? It is the same length every time now.
+
+## 2026-12-30 - A raid comes to hand over the city (F1, F7), and the holder of the city's meshes
+- `CityMeshes` (`scripts/ui/city_meshes/`) builds the city's meshes once for a session, on threads; everyone borrows and nobody changes them. Rules and numbers: `docs/storyboards/city_mesh.md`.
+- `RaidAtHandView` plays F1 and F7 over whatever shows the city: it is told the raid (start, places, ways, order) and asks the city for the rest with one signal. New config `content/config/raid_at_hand_look.tres`
+  (`RaidAtHandLook`, checked by the schema smoke test). Later raids play in 1.6 s, the first in 3.0. It is not joined to the campaign yet: it runs in `tools/transition_lab/cityraid_lab.tscn`.
+
+## 2026-12-30 - The one world that is never left (group "world")
+- `scripts/ui/world/`: `World` is a `CityViewGround` held for the session; a screen borrows it (`lend`), it is drawn only while one does. Interface: `docs/storyboards/WORLD.md` 5. `CityView.new(world)` runs on it. No screen of the
+  game does yet.
+- New resources: `WorldLookData` (`content/config/world_look.tres`) and `WorldCityLayerData` (`content/config/world_city_layer.tres`): raised front houses, the ground under Solace's HQ, one street for each site. Both are drawing
+  only: the city file and every rule that reads it are untouched. No existing schema changed; both are checked in `tools/schema_smoke_checks.gd`.
+- `CityMeshes` lays that layer on the city it builds and keeps a fourth set, HOME (`prepare_home`); a raid's near houses take their heights from the drawn city, so that a house has one height in every view.
+- THE GENOME CORE is 200 m wide (half of what the street's scale would give): at 400 m it would cover twelve streets, one of them a main road.
+
+## 2026-12-30 - One Genome Core
+- `GenomeCore` (`scripts/ui/city_view/genome_core.gd`) is the only double helix in the city, for title, city view, World and the end: the shipped compound model, unlit, 200 m wide on its plinth, with its beam and its light on the faces that look at it. The five powers of the boss are its five lengths, from the foot up. `WorldCore` went into it, and its width moved from `WorldLookData.core_wide` to `GenomeCoreLookData.wide`.
+- New resource `GenomeCoreLookData` (`content/config/genome_core_look.tres`), checked in `tools/schema_smoke_checks.gd`. No existing schema changed.

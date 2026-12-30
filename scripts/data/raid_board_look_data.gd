@@ -155,6 +155,10 @@ const ZONES := 3
 @export var smoke_high: float = 210.0
 @export var smoke_big: float = 21.0
 @export var smoke_color: Color = Color("#4a3d38")
+## A unit that has burnt (RaidBoardFigures): what is left of its paint, the stains on it, and what those are before.
+@export var soot: Color = Color("#dbc9ba")
+@export var soot_stain: Color = Color("#332b28")
+@export var soot_first: Color = Color("#996b45")
 ## Up close a column of it stands over the street at every so many-th hearth, this high (share of the car's), from how many clouds.
 @export var street_smoke: Vector3 = Vector3(3, 0.8, 11)
 ## What stays on the street where foam has molten.

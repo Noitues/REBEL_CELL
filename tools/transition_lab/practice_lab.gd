@@ -11,10 +11,9 @@ const ROW_AT := Vector2(70, 330)
 const ROW_STEP := 104.0
 const RECORD := "solace_router"
 
-var view := CityView.new()
+var world := World.of_session()
 var flight := PracticeFlight.new()
-var house: OurHouse
-var title: CityPose
+var title: WorldPose
 var _rows: Array[VerbSticker] = []
 var _ring := FightFace.new()
 var _screen := FightScreen.new()
@@ -34,19 +33,16 @@ func _ready() -> void:
 		elif a.begins_with("--skip="):
 			skip = float(a.trim_prefix("--skip="))
 	var campaign := CityLabCampaign.new()
-	add_child(view)
-	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	await get_tree().process_frame
-	CityMeshes.of_session().open(CityLabCampaign.CITY, RaidBoardView.LOOK)
-	view.open(CityLabCampaign.CITY, CityLabCampaign.MAP, campaign.from, campaign.to, campaign.model())
-	view.end_motion()
-	view.process_mode = Node.PROCESS_MODE_DISABLED
-	for c: Control in [view.marks, view.hand, view.line]:
-		c.visible = false
-	_light_all()
-	house = view.stage.put_home()
-	house.set_light(1.0)
-	house.set_face(_drawn_ring())
+	world.lend(self)
+	world.open(CityLabCampaign.CITY, CityLabCampaign.MAP, campaign.from, campaign.to, size)
+	var model := campaign.model()
+	world.set_places(model)
+	world.keep_home(world.at(CityViewModel.HOME))
+	world.finish_home()
+	_light_all(model)
+	world.build_house().set_light(1.0)
+	world.build_house().set_face(_drawn_ring())
 	add_child(_screen)
 	_screen.visible = false
 	for i in ROWS.size():
@@ -56,10 +52,10 @@ func _ready() -> void:
 		_rows.append(s)
 	add_child(flight)
 	var night := FirstNight.new()
-	night._stage = view.stage
+	night._stage = world
 	title = night.before_us()
 	night.free()
-	view.stage.stand_at(title)
+	world.show_from(title)
 	await get_tree().process_frame
 	if _stills != "":
 		await _take_stills()
@@ -67,7 +63,7 @@ func _ready() -> void:
 		return
 	if edge != "A6_home":
 		await _wait(0.8)
-	flight.go_in(view.stage, house, title, _rows[1])
+	flight.go_in(world, title, _rows[1])
 	_slide(true)
 	if skip >= 0.0:
 		get_tree().create_timer(skip).timeout.connect(flight.complete_motion)
@@ -92,17 +88,15 @@ func _ready() -> void:
 
 
 ## The start page shows the city with every light on, and their HQ.
-func _light_all() -> void:
+func _light_all(model: CityViewModel) -> void:
 	var all := {}
-	for id: int in view.model.sites:
+	for id: int in model.sites:
 		all[id] = Vector4(1, 0, 0, 0)
-	view.stage.set_ground(all)
-	view.stage.set_spots([])
-	view.stage.set_fires([])
-	view.stage.set_home_light(330.0, 1.0)
-	var hq := view.stage.put_hq()
-	hq.set_powers([true, true, true, true, true] as Array[bool])
-	hq.set_light(9000.0, -1.0)
+	world.set_ground(all)
+	world.set_spots([])
+	world.set_fires([])
+	world.set_home_light(330.0, 1.0)
+	world.core.set_powers([true, true, true, true, true])
 
 
 func _drawn_ring() -> Texture2D:
@@ -165,7 +159,7 @@ func _fight() -> void:
 func _take_stills() -> void:
 	DirAccess.make_dir_recursive_absolute(_stills)
 	flight.set_process(false)
-	flight.go_in(view.stage, house, title, _rows[1])
+	flight.go_in(world, title, _rows[1])
 	for i: int in [0, 2]:
 		_rows[i].visible = false
 	for t: float in IN_STILLS:

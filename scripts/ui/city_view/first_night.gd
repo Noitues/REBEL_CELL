@@ -3,7 +3,7 @@ extends Control
 ## A new campaign begins (docs/storyboards/transitions/A3_first_night.md), one take over the one city: the lights go out, our house comes on, our
 ## districts, then all the rest is theirs; up to REST, where the first upgrade is chosen; then the first ways out, the end of the way, the crew.
 ##
-## Use: put it over an opened `CityView`, `begin`; on `asks` open the choice; `chosen` with what was picked; on `ended` the view is live. Its words
+## Use: put it over an opened `CityView` on the `World`, `begin`; on `asks` open the choice; `chosen` with what was picked; on `ended` the view is live. Its words
 ## stay until the first place is picked, then it frees itself. A press ends the part that runs. It changes nothing but the picture.
 
 ## Our house waits for the first upgrade: open the choice.
@@ -23,19 +23,17 @@ const FAR := 9000.0
 const HAND_UNDER := 210.0
 
 var look: FirstNightLookData = load(FirstNightLookData.CONFIG_PATH)
-## Their HQ as a building, when the city has it; else the small tower of the view is told.
-var hq: TheirHq
-## Our house as a building (`CityViewGround.put_home`), when the city has it: its room is the light that comes on first.
-var house: OurHouse
 var part := Part.NONE
 
 var _view: CityView
-var _stage: CityViewGround
+var _stage: World
+## Its room is the light that comes on first.
+var _house: OurHouse
 var _model: CityViewModel
 var _first := true
 var _path: CameraPath
 var _t := 0.0
-var _rest: CityPose
+var _rest: WorldPose
 var _home := Vector2.ZERO
 var _tower := Vector2.ZERO
 var _pencil: PencilSet
@@ -52,9 +50,10 @@ func _init() -> void:
 
 
 ## Starts over `view` with the camera at `from`; `first`: the profile's first campaign, with words; later ones are short.
-func begin(view: CityView, from: CityPose, first: bool) -> void:
+func begin(view: CityView, from: WorldPose, first: bool) -> void:
 	_view = view
-	_stage = view.stage
+	_stage = view.stage as World
+	_house = _stage.build_house()
 	_model = view.model
 	_first = first
 	_pencil = PencilSet.under(self)
@@ -66,7 +65,7 @@ func begin(view: CityView, from: CityPose, first: bool) -> void:
 	view.news = true
 	view.process_mode = Node.PROCESS_MODE_DISABLED
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_rest = _stage.as_pose(_stage.rest(_model))
+	_rest = _stage.slant(_stage.rest(_model))
 	_path = CameraPath.new(from)
 	if first:
 		_path.to(before_us(), look.back_seconds).rest(look.stand_seconds).to(_rest, look.up_seconds)
@@ -81,13 +80,13 @@ func begin(view: CityView, from: CityPose, first: bool) -> void:
 
 
 ## Low before our house, their tower behind it.
-func before_us() -> CityPose:
+func before_us() -> WorldPose:
 	var m := _stage.look.metre
 	var yaw := deg_to_rad(look.us_yaw)
 	var far := look.us_eye.y / sin(deg_to_rad(look.us_pitch))  # to where the middle of the picture meets the ground
 	var flat := far * cos(deg_to_rad(look.us_pitch))
 	var at := Vector3(look.us_eye.x + cos(yaw) * flat, 0, look.us_eye.z - sin(yaw) * flat)
-	return CityPose.new(at * m, look.us_yaw, look.us_pitch, 2.0 * far * tan(deg_to_rad(look.us_lens) * 0.5) * m, look.us_lens)
+	return WorldPose.new(at * m, look.us_yaw, look.us_pitch, 2.0 * far * tan(deg_to_rad(look.us_lens) * 0.5) * m, look.us_lens)
 
 
 ## The upgrade was picked: `sign` as PanelKit draws it, `from` where it lay on the screen (px).
@@ -168,7 +167,7 @@ func _finish(skipped: bool) -> void:
 func _show() -> void:
 	_pencil.begin()
 	if part == Part.NIGHT:
-		_stage.stand_at(_path.at(_t))
+		_stage.show_from(_path.at(_t))
 		if _first:
 			_lights(look.dark, look.ours, look.theirs)
 			_say_whose()
@@ -213,18 +212,18 @@ func _lights(dark: Vector2, ours: Vector2, theirs: Vector2) -> void:
 			_stage.run_front(id, _tower, 0.0)
 	_stage.set_ground(ground)
 	_stage.set_home_light(look.house_reach, (look.house_strength * (1.0 - up)) if _house_on() else 0.0)
-	if house != null:
-		house.set_light(1.0 if _house_on() or FAR * out * out < _home.distance_to(_tower) else 0.0)
+	_house.set_light(1.0 if _house_on() or FAR * out * out < _home.distance_to(_tower) else 0.0)
 	var span := look.tower if _first else theirs
-	var lamps := 0 if out < 1.0 and _t < span.x else ceili(POWERS * _gone(span))
-	var burn: Array[bool] = []
-	for i in POWERS:
-		burn.append(_model.powers[i] and (i < lamps or out < 0.05))
-	if hq != null:
-		hq.set_powers(burn)
-		hq.set_light(FAR if out < 0.05 else 1000.0 * _gone(span), -1.0)
-	else:
-		_stage.set_tower(burn, 0.0)
+	var run := _gone(span) * POWERS
+	var levels: Array[float] = []
+	for i in POWERS:  # a length after the other, from the foot up
+		levels.append((1.0 if out < 0.05 else clampf(run - i, 0.0, 1.0)) if _model.powers[i] else 0.0)
+	_stage.core.set_levels(levels)
+
+
+## Metres up to the top of their HQ.
+func _tall() -> float:
+	return _stage.core.top()
 
 
 func _house_on() -> bool:
@@ -233,9 +232,14 @@ func _house_on() -> bool:
 	return _t >= look.house[2] or (_t >= look.house[0] and _t < look.house[1])
 
 
+func _our_window() -> Vector2:
+	var w := _house.window() / _stage.look.metre
+	return _stage.pixel(Vector2(w.x, w.z), w.y)
+
+
 func _say_whose() -> void:
-	var us := _stage.pixel(_home) + look.us_word_at
-	var them := _stage.pixel(_tower, _stage.look.tower_size.y * 0.5) + look.theirs_word_at
+	var us := _our_window() + look.us_word_at
+	var them := _stage.pixel(_tower, _tall() * 0.5) + look.theirs_word_at
 	for w: Array in [["us", US, us, look.us_word, GreasePencilMark.Ink.PLAN], ["theirs", THEIRS, them, look.theirs_word, GreasePencilMark.Ink.THREAT]]:
 		var span: Vector4 = w[3]
 		if _t > span.x and _t < span.w:
@@ -295,7 +299,7 @@ func _ends_there() -> void:
 	if not _first:
 		return
 	var foot := _stage.pixel(_tower)
-	var top := _stage.pixel(_tower, _stage.look.tower_size.y)
+	var top := _stage.pixel(_tower, _tall())
 	var tall := (foot.y - top.y) * 0.5
 	var mid := (foot + top) * 0.5
 	if _gone(look.loop) > 0.0:

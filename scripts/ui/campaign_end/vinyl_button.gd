@@ -10,10 +10,14 @@ extends Button
 var sticker: VinylSticker = null
 var _hot: bool = false
 var _gone: bool = false
+var _slam: Tween = null
 
 ## The halo round a focused or hovered sticker's body (px at 1.0) and its corner radius share.
 const HALO := 4.0
 const HALO_RADIUS_SHARE := 0.42
+## Pressed for good (`slam_away`): it slows down at the top and hits hard.
+const LIFT_EASE := Tween.EASE_OUT
+const SLAM_EASE := Tween.EASE_IN
 
 
 func _init(p_text: String = "", p_fill: VinylSticker.Fill = VinylSticker.Fill.PINK, p_step: int = UiTheme.TITLE) -> void:
@@ -58,12 +62,27 @@ func slam_away(emitter: BinaryBits, floor_at: Vector2, lift_s: float, slam_s: fl
 	if not Motion.animating():
 		sticker.dissolve()
 		return
+	sticker.set_state(VinylSticker.State.REST)  # its own hover would pull at it on the way
+	sticker.complete_motion()
+	MotionSkip.register_passive(self)
 	var tw := create_tween()
-	tw.tween_property(sticker, "scale", Vector2.ONE * grow, lift_s).set_ease(Tween.EASE_OUT)
+	_slam = tw
+	tw.tween_property(sticker, "scale", Vector2.ONE * grow, lift_s).set_ease(LIFT_EASE)
 	tw.parallel().tween_property(sticker, "lift", 1.0, lift_s)
-	tw.tween_property(sticker, "scale", Vector2.ONE, slam_s).set_ease(Tween.EASE_IN)
+	tw.tween_property(sticker, "scale", Vector2.ONE, slam_s).set_ease(SLAM_EASE)
 	tw.parallel().tween_property(sticker, "lift", 0.0, slam_s)
 	tw.tween_callback(func() -> void: sticker.dissolve(emitter, floor_at))
+
+
+## True while it lifts and slams (MotionSkip); the falling apart is the sticker's own.
+func motion_running() -> bool:
+	return _slam != null and _slam.is_running()
+
+
+## Down and falling apart at once.
+func complete_motion() -> void:
+	if motion_running():
+		_slam.custom_step(INF)
 
 
 func _set_hot(on: bool) -> void:
