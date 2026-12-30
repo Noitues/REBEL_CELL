@@ -57,6 +57,8 @@ var raids_won: int = 0
 var raids_lost: int = 0
 ## Result of the last raid (RaidResult.to_dict()) for the summary screen.
 var last_raid: Dictionary = {}
+## The last run that ended, for the CREW panel: {operative, survived, cycles, heat}. Empty before the first.
+var last_run: Dictionary = {}
 var outcome: int = Outcome.NONE
 ## Plan 2 EV-01: the pending raid modifier a Terminal event left (EventRules.raid_entry), spent by the next raid.
 var next_raid_mods: Dictionary = {}
@@ -192,7 +194,7 @@ func _raw_dict() -> Dictionary:
 		"heat_purchases": heat_purchases, "pending_boosts": _names(pending_boosts),
 		"disabled_objectives": _names(disabled_objectives), "home_variant_id": String(home_variant_id), "generated": generated.duplicate(true), "assist": assist.duplicate(), "start_class_id": String(start_class_id),
 		"raids_won": raids_won, "raids_lost": raids_lost,
-		"last_raid": last_raid.duplicate(true), "outcome": outcome,
+		"last_raid": last_raid.duplicate(true), "last_run": last_run.duplicate(true), "outcome": outcome,
 	}
 	var theme := corp_theme.to_dict()
 	if not theme.is_empty():  # absent at defaults: campaigns without theme data hash as before WH-02
@@ -246,6 +248,7 @@ static func from_dict(d: Dictionary) -> CampaignState:
 	c.raids_won = int(d.get("raids_won", 0))
 	c.raids_lost = int(d.get("raids_lost", 0))
 	c.last_raid = d.get("last_raid", {}).duplicate(true)
+	c.last_run = d.get("last_run", {}).duplicate(true)
 	c.outcome = int(d.get("outcome", Outcome.NONE))
 	var theme: Variant = d.get("corp_theme", {})
 	if theme is Dictionary:

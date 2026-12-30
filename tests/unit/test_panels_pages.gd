@@ -1,0 +1,125 @@
+extends GutTest
+## What the HQ and CREW panels show: today's facts and the browser rules' ones (the lab's fixture), the lens under the pointer, the leaves,
+## another person, and that nothing changes the game.
+
+const FIXTURE := preload("res://tools/transition_lab/panels_fixture.gd")
+const SCREEN := Rect2(0, 0, 1280, 720)
+
+var _host: Control
+var _layer: PanelLayer
+
+
+func before_each() -> void:
+	AudioDirector.muted = true
+	RunManager.save_slot = "gut_test_panels_pages"
+	RunManager.scene_switching_enabled = false
+	RunManager.delete_save()
+	RunManager.reset()
+	RunManager.new_campaign(1)
+	_host = Control.new()
+	add_child(_host)
+	_layer = PanelLayer.mount(_host, func() -> StringName: return &"street")
+
+
+func after_each() -> void:
+	_layer.close_now()
+	_host.free()
+	RunManager.delete_save()
+	DirAccess.remove_absolute(RunManager.profile_path())
+	RunManager.save_slot = RunManager.DEFAULT_SLOT
+	RunManager.reset()
+	RunManager.scene_switching_enabled = true
+	AudioDirector.muted = false
+
+
+func _open(id: StringName, mode: StringName, fixture: bool) -> PanelSheet:
+	_layer.close_now()
+	_layer.mode_of = func() -> StringName: return mode
+	_layer.facts_of = FIXTURE.read if fixture else Callable()
+	_layer.open(id)
+	_layer.finish()
+	return _layer.page() as PanelSheet
+
+
+func _key(code: int) -> void:
+	var e := InputEventKey.new()
+	e.physical_keycode = code
+	e.keycode = code
+	e.pressed = true
+	get_viewport().push_input(e, true)
+
+
+## Everything that comes up large under the pointer.
+func _targets(page: PanelSheet) -> Array[Control]:
+	var out: Array[Control] = []
+	for box: Control in [page.first, page.rest]:
+		for c in box.find_children("*", "Control", true, false):
+			if (c as Control).get_script() == null and (c as Control).mouse_filter == Control.MOUSE_FILTER_STOP and not (c as Control).mouse_entered.get_connections().is_empty():
+				out.append(c)
+	return out
+
+
+func test_every_page_in_every_mode_keeps_to_the_screen_and_answers_the_pointer_at_once() -> void:
+	for fixture: bool in [false, true]:
+		for id: StringName in [&"hq", &"crew"]:
+			for mode: StringName in PanelLayer.MODES:
+				var page := _open(id, mode, fixture)
+				for leaf in page._leaves.size():
+					page.turn_to(leaf)
+					await get_tree().process_frame
+					var where := "%s %s leaf %d %s" % [id, mode, leaf, "browser" if fixture else "today"]
+					for t in _targets(page):
+						assert_true(SCREEN.encloses(t.get_global_rect()), "%s: %s on the screen" % [where, t.get_global_rect()])
+						assert_false(t.get_global_rect().intersects(PanelLayer.LOOK.tabs_at), "%s: clear of the tabs" % where)
+						t.mouse_entered.emit()
+						assert_true(page.lens.visible and page.lens.thing["name"] != "", "%s: large at once" % where)
+						assert_true(SCREEN.encloses(page.lens.get_global_rect()), "%s: %s is seen whole (%s)" % [where, page.lens.thing["name"], page.lens.get_global_rect()])
+						t.mouse_exited.emit()
+						assert_false(page.lens.visible)
+
+
+func test_a_fight_tells_the_hand_and_never_the_order_of_what_comes() -> void:
+	var s := CombatState.new()
+	s.player = CombatantState.new()
+	s.player.hp = 7
+	s.player.max_hp = 60
+	s.hand = [&"jolt"] as Array[StringName]
+	s.draw_pile = [&"overdrive", &"brute_spin", &"fine_tune"] as Array[StringName]
+	var q := {"hp": 60}
+	PanelFacts._read_fight(q, s)
+	assert_eq(q["hp"], 7)
+	assert_eq(q["hand"], [&"jolt"] as Array[StringName])
+	assert_eq(q["to_come"], [&"brute_spin", &"fine_tune", &"overdrive"] as Array[StringName], "by name, not as they lie")
+	assert_eq(s.draw_pile[0], &"overdrive", "and the pile is as it was")
+
+
+func test_the_arrows_take_the_next_person_and_tab_turns_the_leaf() -> void:
+	var page := _open(&"crew", &"street", true) as CrewPage
+	assert_eq(page.chosen, &"cinder", "who is out comes first")
+	_key(KEY_RIGHT)
+	assert_eq(page.chosen, &"flint")
+	_key(KEY_LEFT)
+	_key(KEY_LEFT)
+	assert_eq(page.chosen, &"latch", "round and round")
+	_key(KEY_TAB)
+	assert_eq(page.leaf, CrewPage.LOST)
+	assert_eq(_layer.current, &"crew", "still open")
+
+
+func test_root_cracks_at_its_marks() -> void:
+	var f := PanelFacts.new()
+	f.set_wedges([] as Array[Dictionary])
+	assert_eq(f.wedges.map(func(q: Dictionary) -> int: return q["cracks_at"]), [80, 60, 40, 20, 0])
+	for q: Array in [[100, 0], [81, 0], [80, 1], [41, 2], [40, 3], [1, 4], [0, 5]]:
+		var w := RootWheel.new(q[0], f.wedges, 100.0)
+		assert_eq(range(5).filter(func(i: int) -> bool: return w.cracked(i)).size(), q[1], "%d %%" % q[0])
+		w.free()
+
+
+func test_looking_changes_nothing() -> void:
+	var before := RunManager.campaign.state_hash()
+	for id: StringName in [&"hq", &"crew"]:
+		var page := _open(id, &"city", false)
+		for t in _targets(page):
+			t.mouse_entered.emit()
+	assert_eq(RunManager.campaign.state_hash(), before)

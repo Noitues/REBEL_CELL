@@ -1,0 +1,191 @@
+class_name PanelSheet
+extends PanelPage
+## A page that shows things: its leaves (Tab turns them), the lens that enlarges what is under the pointer, and the eye that says that
+## one only looks. HQ and CREW are such pages; each builds its leaf from the facts.
+
+const LEAF_AT := Vector2(70, 16)
+const LEAF_HIGH := 32.0
+const LEAF_PX := 18
+const LEAF_GAP := 10.0
+const EYE_AT := Vector2(1112, 27)
+const CARD_GAP := 10.0
+const CARD_MOST := 1.3
+
+var facts: PanelFacts
+var mode: StringName
+var leaf := 0
+var lens := PanelLens.new()
+var _paint: Array[Callable] = []
+var _paint_first: Array[Callable] = []
+var _leaves: Array[String] = []
+
+
+func _init() -> void:
+	super()
+	first.draw.connect(func() -> void: _run(_paint_first))
+	rest.draw.connect(func() -> void: _run(_paint))
+	add_child(lens)
+
+
+func fill(p_mode: StringName, p_facts: PanelFacts) -> void:
+	mode = p_mode
+	facts = p_facts
+	_leaves = _names()
+	leaf = clampi(_opens_at(), 0, maxi(0, _leaves.size() - 1))
+	build()
+
+
+## Builds the open leaf anew.
+func build() -> void:
+	lens.drop()
+	for box: Control in [first, rest]:
+		for c in box.get_children():
+			box.remove_child(c)
+			c.queue_free()
+	_paint.clear()
+	_paint_first.clear()
+	_build()
+	_put_leaves()
+	pencil(tr("Only looking"), Vector2(1136, 16))
+	_paint.append(_eye)
+	first.queue_redraw()
+	rest.queue_redraw()
+	UiTheme.apply(self)
+
+
+func turn_to(i: int) -> void:
+	if i != leaf and i >= 0 and i < _leaves.size():
+		leaf = i
+		build()
+
+
+func take_key(event: InputEvent) -> bool:
+	if event is InputEventKey and event.is_pressed() and (event as InputEventKey).keycode == KEY_TAB:
+		if _leaves.size() > 1:
+			turn_to((leaf + 1) % _leaves.size())
+		return true
+	return false
+
+
+## The leaves of this page by their words.
+func _names() -> Array[String]:
+	return []
+
+
+## The leaf it opens at.
+func _opens_at() -> int:
+	return 0
+
+
+func _build() -> void:
+	pass
+
+
+# --- pieces ------------------------------------------------------------------------------------
+
+## Grease pencil over a group of things.
+func pencil(words: String, at: Vector2, box: Control = null) -> void:
+	var w := PencilWords.new(words, -1.5)
+	w.step = UiTheme.TITLE
+	w.position = at
+	(box if box != null else rest).add_child(w)
+
+
+## Whatever is at `r` comes up large while the pointer is on it. `own` makes the picture; `press` is what a click does.
+func target(r: Rect2, thing: Dictionary, box: Control = null, own: Callable = Callable(), press: Callable = Callable()) -> Control:
+	var t := Control.new()
+	t.position = r.position
+	t.size = r.size
+	t.mouse_filter = MOUSE_FILTER_STOP
+	if press.is_valid():
+		t.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+		t.gui_input.connect(func(e: InputEvent) -> void:
+			if e is InputEventMouseButton and e.is_pressed() and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+				press.call())
+	if not thing.is_empty():
+		t.mouse_entered.connect(func() -> void: lens.tell(t.get_global_rect(), thing, own.call() if own.is_valid() else null))
+		t.mouse_exited.connect(func() -> void:
+			if lens.thing == thing:
+				lens.drop())
+	(box if box != null else rest).add_child(t)
+	return t
+
+
+## Cards `ids` in rows from `at`, as large as `room` lets them be; the same ones lie together with their number when `gather`.
+func cards(ids: Array, at: Vector2, room: Vector2, gather: bool, box: Control = null) -> void:
+	var piles: Array = []
+	for id: StringName in ids:
+		if gather and piles.any(func(q: Array) -> bool: return q[0] == id):
+			for q: Array in piles:
+				if q[0] == id:
+					q[1] += 1
+		else:
+			piles.append([id, 1])
+	if piles.is_empty():
+		return
+	var s := _card_scale(piles.size(), room)
+	var step := ZineCard.STICKER_SIZE * s + Vector2.ONE * CARD_GAP
+	var across := maxi(1, floori((room.x + CARD_GAP) / step.x))
+	for i in piles.size():
+		var data := RunManager.lookup().get_content(piles[i][0]) as CardData
+		if data == null:
+			continue
+		var c := ZineCard.new(TextDb.t(data, "display_name"), data.ram_cost, FaceText.card_text(data), i).scaled(s).with_card(data)
+		c.fit_whole = true
+		c.hotkey = ""
+		c.focus_mode = FOCUS_NONE
+		@warning_ignore("integer_division")
+		c.position = at + Vector2(i % across, i / across) * step
+		(box if box != null else rest).add_child(c)
+		if piles[i][1] > 1:
+			_number(c, piles[i][1], Vector2(ZineCard.STICKER_SIZE.x * s - 6.0, 8.0))
+
+
+static func _card_scale(n: int, room: Vector2) -> float:
+	var s := CARD_MOST
+	while s > 0.5:
+		var step := ZineCard.STICKER_SIZE * s + Vector2.ONE * CARD_GAP
+		if floori((room.x + CARD_GAP) / step.x) * floori((room.y + CARD_GAP) / step.y) >= n:
+			break
+		s -= 0.04
+	return s
+
+
+func _number(on: Control, n: int, at: Vector2) -> void:
+	var m := Control.new()
+	m.mouse_filter = MOUSE_FILTER_IGNORE
+	m.position = at
+	m.draw.connect(func() -> void:
+		m.draw_circle(Vector2.ZERO, 15, Palette.VINYL_INK, true, -1.0, true)
+		m.draw_circle(Vector2.ZERO, 13, Palette.STICKER_FILL_YELLOW[0], true, -1.0, true)
+		PanelKit.say(m, "x%d" % n, Vector2(0, 6), 16, Palette.VINYL_INK, 0.5))
+	on.add_child(m)
+
+
+func _put_leaves() -> void:
+	var x := LEAF_AT.x
+	for i in _leaves.size():
+		var w := Palette.display().get_string_size(tr(_leaves[i]), HORIZONTAL_ALIGNMENT_LEFT, -1, LEAF_PX).x + 26.0
+		var r := Rect2(x, LEAF_AT.y, w, LEAF_HIGH)
+		var on := i == leaf
+		_paint.append(func() -> void:
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Palette.STICKER_FILL_YELLOW[0] if on else Palette.VINYL_INK
+			sb.border_color = Palette.STICKER_DIE_CUT
+			sb.set_border_width_all(2)
+			sb.set_corner_radius_all(6)
+			rest.draw_style_box(sb, r)
+			PanelKit.say(rest, tr(_leaves[i]), r.position + Vector2(13, 23), LEAF_PX, Palette.VINYL_INK if on else Palette.TEXT_HI))
+		target(r, {}, null, Callable(), turn_to.bind(i))
+		x += w + LEAF_GAP
+
+
+func _eye() -> void:
+	for lid: float in [-1.0, 1.0]:
+		rest.draw_arc(EYE_AT + Vector2(0, 9 * lid), 17, (0.18 if lid < 0 else 1.18) * PI, (0.82 if lid < 0 else 1.82) * PI, 16, Palette.PENCIL_PLAN, 2.5, true)
+	rest.draw_circle(EYE_AT, 4.5, Palette.PENCIL_PLAN, true, -1.0, true)
+
+
+func _run(all: Array[Callable]) -> void:
+	for q in all:
+		q.call()

@@ -124,6 +124,8 @@ const REQUIRED_IDS: Array[StringName] = [
 	# ART-0 F (ported from art-pass W2 / W8a): the pad focus scale, the refused state, and a
 	# modal's open and close (PageTransition.open_modal / close_modal).
 	&"focus_scale", &"button_refused", &"modal_in", &"modal_out",
+	# The panels always within reach (PanelLayer): one opens, turns over to another, closes.
+	&"panel_open", &"panel_switch", &"panel_close",
 	# ART-10 4C (ART_BIBLE v2 4.13, round 33 ui_chrome): the title's SIMULATE glitch and neon
 	# sign loops, the ON AIR ticker.
 	&"title_glitch_burst", &"title_sign_flicker", &"on_air_ticker",

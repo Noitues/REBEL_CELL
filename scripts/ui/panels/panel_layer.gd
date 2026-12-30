@@ -29,6 +29,8 @@ var mode_of := func() -> StringName: return &"street"
 var pause_at := Callable()
 ## Called when the player leaves for the title (the panel is gone by then).
 var leave := Callable()
+## (mode) -> PanelFacts: what the pages say; the lab puts the browser rules' facts in here.
+var facts_of := Callable()
 ## False: neither tabs nor keys (a scene that is not a mode of play yet).
 var usable := func() -> bool: return true
 
@@ -41,6 +43,8 @@ var _phase: StringName = &""
 var _t := 0.0
 var _focus: Control = null
 var _mouse := 0
+## The SAVED stamp lies over everything (Fx): it waits too.
+var _stamp := false
 
 
 ## Puts the panels over `scene`. The scene owns the layer.
@@ -136,7 +140,8 @@ func open(id: StringName) -> void:
 	add_child(_page)
 	move_child(tabs, -1)
 	UiTheme.apply(_page)
-	_page.fill(mode_of.call(), PanelFacts.new())
+	var mode: StringName = mode_of.call()
+	_page.fill(mode, facts_of.call(mode) if facts_of.is_valid() else PanelFacts.of_game(get_parent()))
 	_play(OPEN if from_game or _phase == CLOSE else SWITCH)
 	opened.emit(id)
 
@@ -150,6 +155,18 @@ func close() -> void:
 	pause_menu = null
 	_drop_old()
 	_play(CLOSE)
+
+
+## The open page (null: none).
+func page() -> PanelPage:
+	return _page
+
+
+## What moves is at its end at once.
+func finish() -> void:
+	if _phase != &"":
+		_t = 1.0
+		_show()
 
 
 ## Everything gone at once and the game running: a scene is about to change, or a press came while it closed.
@@ -166,6 +183,7 @@ func close_now() -> void:
 	for c: Control in [_photo, _scrim, _wall]:
 		c.visible = false
 	_photo.texture = null
+	Fx.saved_label.visible = _stamp
 	if is_inside_tree() or GameClock.standing():
 		GameClock.go(Engine.get_main_loop() as SceneTree)
 	if is_inside_tree():
@@ -186,7 +204,7 @@ func _make(id: StringName) -> PanelPage:
 				RunManager.go_to_title())
 		p.at = pause_at
 		return p
-	return PanelPage.new()
+	return HqPage.new() if id == &"hq" else CrewPage.new()
 
 
 # --- the game under it -------------------------------------------------------------------------
@@ -198,6 +216,8 @@ func _stop_game() -> void:
 	_mouse = Input.get_mouse_button_mask()
 	for c: Control in [_photo, _scrim, _wall]:
 		c.visible = true
+	_stamp = Fx.saved_label.visible
+	Fx.saved_label.visible = false
 	GameClock.stop(get_tree())
 
 

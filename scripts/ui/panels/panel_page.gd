@@ -26,6 +26,11 @@ func take_key(_event: InputEvent) -> bool:
 	return false
 
 
+## Turns to leaf `i` of the page, when it has leaves.
+func turn_to(_i: int) -> void:
+	pass
+
+
 ## True where a press belongs to the page and must not close it.
 func holds(at: Vector2) -> bool:
 	for box: Control in [first, rest]:

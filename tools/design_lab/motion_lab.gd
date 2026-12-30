@@ -208,6 +208,7 @@ const DEMOS := {
 	# button's pad focus, a refused sticker, a confirm opened and closed as a modal).
 	&"focus_scale": ["screen", "kit_focus"], &"button_refused": ["screen", "kit_refused"],
 	&"modal_in": ["screen", "modal_open"], &"modal_out": ["screen", "modal_close"],
+	&"panel_open": ["screen", "panel_open"], &"panel_switch": ["screen", "panel_switch"], &"panel_close": ["screen", "panel_close"],
 	# ART-10 4C (round 33 ui_chrome): the title's SIMULATE
 	# glitch and REBEL_CELL neon sign loops, the ON AIR ticker.
 	&"title_glitch_burst": ["screen", "title_glitch"], &"title_sign_flicker": ["screen", "title_sign"],
@@ -1102,6 +1103,19 @@ func _play_screen(what: String) -> void:
 				await get_tree().create_timer(Motion.seconds(&"modal_in") + LOOP_GAP).timeout
 				if is_instance_valid(m):
 					PageTransition.close_modal(m)
+		"panel_open", "panel_switch", "panel_close":
+			# The panels always within reach: HQ opens, turns over to CREW, lets the game go on.
+			var under := Control.new()
+			_screen_host.add_child(under)
+			var panels := PanelLayer.mount(under, func() -> StringName: return &"city")
+			panels.open(&"hq")
+			for id: StringName in [&"panel_open", &"panel_switch"]:
+				await get_tree().create_timer(Motion.seconds(id) + LOOP_GAP).timeout
+				if not is_instance_valid(panels):
+					return
+				if id == &"panel_open" and what != "panel_open":
+					panels.open(&"crew")
+			panels.close()
 		"title_glitch":
 			# ART-10 4C: SIMULATE's glitch loop (bursts on frames 9-10 and 27-28 of 48).
 			var sim := VerbSticker.new("SIMULATE", VerbSticker.Fill.GLITCH, 48.0, 1.5)
