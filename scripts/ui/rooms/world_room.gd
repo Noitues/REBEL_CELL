@@ -130,7 +130,8 @@ func wall_corners() -> PackedVector3Array:
 
 ## The hall's light: `level` of its own (its page dims it), `drain` of its colour out.
 func set_light(level: float, drain: float) -> void:
-	_mat.set_shader_parameter(&"energy", float(StreetRouteConfigData.shipped().rooms["energy_lit"]) * level)
+	var shipped := StreetRouteConfigData.shipped()
+	_mat.set_shader_parameter(&"energy", minf(float(shipped.rooms["energy_lit"]) * level, float(shipped.world["energy_most"])))
 	_mat.set_shader_parameter(&"drain", drain)
 
 
