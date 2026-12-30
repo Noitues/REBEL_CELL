@@ -22,7 +22,7 @@ Out the way I came, and the street has moved on by one room. The player sees whe
 The move out of the window and the move on to the next block are ONE path: no stop in between.
 
 ## 5. Repeats and skips
-About 30 times a campaign (shop, rest, event; counted as in C1). **Never in the way:** a number key or Enter during it works at once (the move ends, the room is selected). A click or any other key ends it. Reduce motion: the end state.
+About 30 times a campaign (shop, rest, event; counted as in C1). **Never in the way:** a number key or Enter during it works at once (the move ends, the room is selected). A click or any other key ends it. PAUSE, HQ or CREW (sticker or key): the edge ends at once, then the panel opens. Reduce motion: the end state.
 
 ## 6. Build list
 - **MUST 1.** The street stays alive while we are in a room: hidden, not drawn, never rebuilt.

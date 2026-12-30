@@ -21,7 +21,7 @@ A friendly door in a hostile street: the shutter goes up for me. I feel "I can b
 | 4 | 0.72-0.85 | The sign catches | Still | MAINFRAME sign, top left | Sign on in 2 hard steps | none | Price tags last | All else |
 
 ## 5. Repeats and skips
-About 9 times a campaign (0.4 a run, counted as in C1). Same length. A press ends it; the press does nothing else. Reduce motion: the shop stands there, sign lit. The page builds behind the shut shutter.
+About 9 times a campaign (0.4 a run, counted as in C1). Same length. A press ends it; the press does nothing else. PAUSE, HQ or CREW (sticker or key): the edge ends at once, then the panel opens. Reduce motion: the shop stands there, sign lit. The page builds behind the shut shutter.
 
 ## 6. Build list
 - **MUST 1.** `RoomDoor` with the shutter (shared).

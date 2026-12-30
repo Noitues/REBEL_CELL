@@ -20,11 +20,11 @@ Nobody shoots at me in here. **Rest** is the one door that does not open: we jus
 | 3 | 0.55-0.80 | The terminal comes on over the room; the sticker lands | Still; the room stays behind the page, soft and at 0.35 | Sticker lands at 0.62, then the terminal's first line | Room steps back behind the page | Page lines are readable at 0.8 | Room still |
 
 ## 5. Repeats and skips
-Rest about 9 times a campaign (counted as in C1); no workshop in those tier 1 maps, so it is rarer or later. Same length. A press ends it and does nothing else. Reduce motion: the page, sticker in place.
+Rest about 9 times a campaign (counted as in C1); no workshop in those tier 1 maps, so it is rarer or later. Same length. A press ends it and does nothing else. PAUSE, HQ or CREW (sticker or key): the edge ends at once, then the panel opens. Reduce motion: the page, sticker in place.
 
 ## 6. Build list
 - **MUST 1.** `RoomDoor` with "no door": the path ends in the room, the street view stays as the page's background, its drawing stopped after the last frame.
-- **MUST 2.** The sticker's flight from map to stamp (`FlightFx`).
+- **MUST 2.** The sticker's flight from map to stamp (carry `kind`, an `EdgeCarry.picture` of the shared layer, cover `NONE`).
 - NICE: rest, the lamp breathes once; workshop, two sparks at the bench.
 - **Reused:** the room kit's rest and workshop dressing, `NodePage`, `_node_side`.
 

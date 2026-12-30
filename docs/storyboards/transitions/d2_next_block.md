@@ -21,7 +21,7 @@ C6, with a win in it: the room behind us is ours, its light stays on, and the st
 | 4 | 0.65-0.90 | What is next | Last 5 % | Lime ring, along the link, to the numbers | Next rooms light as the link arrives | Link writes on, numbers pop; the TARGET arrow is a step nearer | The rest |
 
 ## 5. Repeats and skips
-About 110 times a campaign (after every fight but the last; counted as in C1). Keys as in C6. Reduce motion: the end state.
+About 110 times a campaign (after every fight but the last; counted as in C1). Keys and panels as in C6. Reduce motion: the end state.
 **Every fight's street is one longer line of lime windows:** the run's progress is visible in the world. That is the only reward this edge needs.
 
 ## 6. Build list

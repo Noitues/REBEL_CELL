@@ -20,7 +20,7 @@ It is a push of a few metres, never a dive: the dive stays the jack-in's alone.
 The pushes on the sheets are real frames: the camera of the street view driven into the room, nothing painted but the page in the door, arrows and marks. They also show the weak spot: from close by, the room is plain (few props, no ink on them). At 0.4 s of travel it holds; a stop inside (elite, rest, workshop) needs better props. That is a NICE for elite and a MUST for rest.
 
 ## Shared pieces, in building order
-1. **The street stays alive in a room.** Today `_clear_route` frees it and every way back builds it again; the film shows two half-built frames and `CityView3D` needs about 12 frames to draw its blocks. Hidden and not drawn instead; freed at the run's end. Cost to check: memory on a Deck.
+1. **The street stays alive in a room.** Today `_clear_route` frees it and every way back builds it again; the film shows two half-built frames and `CityView3D` needs about 12 frames to draw its blocks. Hidden and not drawn instead; freed with the scene. "runend" builds on this too, so it comes first. Cost to check: memory on a Deck.
 2. **`RoomDoor`** (new, `scripts/ui/kit/room_door.gd`): one node on top of the page. It shows the street's picture with a four-cornered hole where the back wall is, draws leaves or shutter in it, and drives the street camera. The page below is the normal page, untouched. One clock 0..1, forwards or backwards; a press ends it (`MotionSkip`).
 3. **The fight's place is ready before the press.** One Site close-up a run, kept, instead of one a fight.
 4. C6 and D2 (most seen, least risk), then C1 fight, C3, C5, then elite, then rack.
@@ -33,8 +33,9 @@ The page is built in the first frame after the press has been answered. In our f
 - **Way out:** number keys and Enter work at once and end it; other presses only end it.
 
 ## Conflicts
-- **doors** builds a camera path for the city's poses. Ours is made of `NetrunPose` on the street camera. If theirs takes any pose with a `mix`, we use it; if not, `RoomDoor` has its own eight lines. A5 (Continue into a room) can call `RoomDoor` from the street: agreed end state is "the page, hole at full size".
-- **runend** owns what comes after the last fight. The rack has a way in here and no way out; `_show_end` is theirs. They may use the closing leaves for D3.
+- **doors** (`SHARED.md` draft 1): we use their edge layer with cover `NONE` for the one thing we carry (key `kind`, the sticker, C5), their ease names (`answer` in and out) and `CameraRun`. Their path holds `CityPose`; the street camera has `NetrunPose` with a lens shift. **Wish:** a path over any pose with a `mix`. Else `RoomDoor` drives `CameraRun` as a plain share 0 to 1. A5 (Continue into a room) can call `RoomDoor` from the street: agreed end state is "the page, hole at full size".
+- **runend** owns what comes after the last fight. The rack has a way in here and no way out; `_show_end` is theirs. **Their call:** `NetrunScene.street_alive() -> StreetRouteView`: the run's one view, prepared, hidden, camera where the last room left it; they show it and it stays until the scene goes. No rebuild, no wait of up to 600 frames. Any pose they need goes through the view.
+- **panels:** their stickers (x 926 to 1078, y 0 to 52) lie over `RoomDoor` and never move. Opened in the middle of an edge: the edge ends at once, then the panel opens. C3, C5, C6 and D2 keep the top bar still; if "panels" removes it, the Cycles stay wherever they put them.
 - **C4** (event) keeps its paper. It gets no door; only its way back is C6.
 - `combat_scene.gd`: only "start C2 when told". `combat_backdrop.gd`: keep the view between fights; not in our file list, so please confirm.
 
