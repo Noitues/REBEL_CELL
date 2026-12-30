@@ -4,7 +4,6 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 // UV2.y = its kind: 0 street, 1 avenue, 2 alley, 3 bridge, 4 overpass, 9 the highway.
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "city_view.gdshaderinc"
-uniform int look = 0;
 varying vec3 at;
 
 void vertex() {
@@ -15,8 +14,8 @@ void fragment() {
 	vec4 state = cv_state(at.xz);
 	float kind = UV2.y, big = (kind > 0.5 && kind < 1.5) || kind > 2.5 ? 1.0 : 0.0, deck = step(8.5, kind);
 	float spot = cv_spot(at.xz), y = abs(UV.y), lively = cv_lively(at.xz), power = state.x;
-	vec3 sodium = vec3(0.95, 0.42, 0.1), hue = mix(sodium, cv_tube(at.xz, 0.5), look == 1 ? 0.75 : 0.35);
-	float strong = big > 0.5 ? (look == 1 ? 1.0 : 0.7) : (look == 1 ? 0.42 : 0.16) + 0.3 * lively;
+	vec3 sodium = vec3(0.95, 0.42, 0.1), hue = mix(sodium, cv_tube(at.xz, 0.5), 0.75);
+	float strong = big > 0.5 ? 1.0 : 0.42 + 0.3 * lively;
 	vec3 col = mix(vec3(0.005, 0.006, 0.013), hue * strong * (y < 0.45 ? 1.0 : 0.42), power);
 	col = mix(col, vec3(0.03, 0.032, 0.05) + sodium * 0.22 * power * step(0.6, y), deck);
 	// traffic: tail lights one way, head lights the other
