@@ -94,6 +94,8 @@ func test_a_lost_fight_ends_in_its_hall_then_before_its_house() -> void:
 	assert_eq(place.room_id, hall.id)
 	assert_eq(String(RunManager.netrun.run.current_node_id), id)
 	assert_eq(place.row(), &"down_room")
+	var ground := (_scene.street_view as WorldRouteView).ground()
+	assert_eq([ground.room_walked_of(id), ground.room_door_of(id)], [0.0, 0.0], "a lost room is not ours, its door is shut")
 	var world := World.of_session()
 	stage.seek(0.0)
 	assert_true(world.shown().same_as(hall.ring_pose(_scene.size.x / _scene.size.y)), "the camera is still in the room")

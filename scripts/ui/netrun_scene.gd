@@ -5954,6 +5954,9 @@ func _end_place(edge: StringName) -> EndPlace:
 		return EndStreet.new(street_view, node)
 	var view := street_view as WorldRouteView
 	view.stand_behind(1.0)
+	if edge != RunEndStage.TAKEN:  # the route calls every room we went into walked: this one is not ours, and its door is shut
+		view.ground().set_room_walked(node, 0.0)
+		view.ground().set_room_door(node, 0.0)
 	return EndWorld.new(view.ground().world, String((view.data.rooms()[node] as Dictionary)["bay"]), func() -> WorldRoom:
 		return view.room_now() if edge == RunEndStage.DOWN_STREET or view.room_now() != null else _hall_of(view, node))
 
