@@ -54,6 +54,13 @@ var entry_active := false
 var _entry_occ_on := true
 ## NA-25b: the rooms stay open through the entry (the Grid / Route zoom reuses the dive; only the REVEAL builds the rooms up).
 var _entry_rooms_open := false
+## A way into a room or out of it (`RoomPassage`) drives the camera, the grade and the pencil; the view keeps its state and, on the way
+## out, its keys.
+var passage_active := false
+var _pass_room := ""
+var _pass_in := false
+var _pass_street: NetrunPose = null
+var _pass_inside: NetrunPose = null
 
 
 ## The data of the run `session` on the game's city, or a data object with `error` set. The city model is the shared one (built on
@@ -267,7 +274,8 @@ func _target_state() -> Dictionary:
 func _refresh(animate: bool, seconds: float) -> void:
 	var st := _target_state()
 	var f := focus_id()
-	rig.move_to(st["pose"], seconds if animate else 0.0)
+	if not passage_active:
+		rig.move_to(st["pose"], seconds if animate else 0.0)
 	rig.set_occlusion(st["rec"])
 	_branch = StreetRouteRules.branch_of(data.run_graph, f) if f != "" else []
 	var cur := String(_state["current"])
@@ -277,7 +285,8 @@ func _refresh(animate: bool, seconds: float) -> void:
 	overlay.branch = _branch
 	overlay.selected = selected_id
 	overlay.mark_dirty()
-	_set_hover_target(1.0 if f != "" else 0.0)
+	if not passage_active:
+		_set_hover_target(1.0 if f != "" else 0.0)
 	_sync_energies()
 	if f != _last_focus:
 		_last_focus = f
@@ -288,6 +297,12 @@ func _sync_energies() -> void:
 	for id: String in rig.room_ids():
 		rig.set_room_open(id, true)
 		rig.set_room_energy(id, _room_energy(id))
+		rig.set_room_walked(id, float(_cfg().rooms["walked_k"]) if is_walked(id) else 0.0)
+
+
+## True for a room the run has been through (the lime ring's rule); it keeps a lime light, so the run's way reads in the street.
+func is_walked(id: String) -> bool:
+	return (_state["visited"] as Array).has(id)
 
 
 ## The energy room `id` rests at: lit for the options, the hovered branch and the current room, else idle.
@@ -295,7 +310,9 @@ func _room_energy(id: String) -> float:
 	var rc: Dictionary = _cfg().rooms
 	var options: Array = _state["options"]
 	var on: bool = options.has(id) or _branch.has(id) or id == String(_state["current"])
-	return float(rc["energy_lit"]) * float(_cfg().hover["type_glow"]) if on else float(rc["energy_idle"])
+	if on:
+		return float(rc["energy_lit"]) * float(_cfg().hover["type_glow"])
+	return float(rc["energy_walked"]) if is_walked(id) else float(rc["energy_idle"])
 
 
 func _set_hover_target(to: float) -> void:
@@ -340,6 +357,8 @@ func _update_mask() -> void:
 	for id: Variant in _branch:
 		var box := rig.room_box_px(String(id)).grow(grow)
 		if box.size == Vector2.ZERO:
+			if passage_active and String(id) == _pass_room:
+				_mask_img.fill(Palette.NO_TINT)  # its window is behind the camera: we stand in it
 			continue
 		var r := Rect2i(Vector2i((box.position * ms).floor()), Vector2i((box.size * ms).ceil()))
 		_mask_img.fill_rect(r.intersection(Rect2i(Vector2i.ZERO, _mask_img.get_size())), Palette.NO_TINT)
@@ -419,6 +438,238 @@ func _escape(consume: bool = false) -> int:
 ## Test and host entry: the Esc rule without a key event.
 func press_escape() -> int:
 	return _escape(false)
+
+
+# --- Rooms: the way in, the way out (storyboard group "rooms") -------------------------------------
+
+## Starts a way into `room` (`way_in`) from what the camera shows now, or out of it to the decision of the run's position. On the way
+## in the view takes no input; on the way out its keys work from the first frame (`RoomPassage` ends the passage first).
+## `stand` with a `ring`: the camera stands where a fight needs it (`RoomPath.before_ring`). A way out starts where the way in ended.
+func passage_begin(room: String, way_in: bool, stand: Dictionary = {}) -> void:
+	passage_active = true
+	modulate = Palette.NO_TINT
+	_pass_room = room
+	_pass_in = way_in
+	rig.complete_move()
+	_pass_street = rig.pose if way_in else _dec_state["pose"]
+	if way_in or _stood_in != room:
+		_find_inside(stand)
+	_pass_depth = float(StreetRoomKit.frame_of(data.rooms()[room]).get("depth", 0.0))
+	_find_hidden()
+	entry_active = way_in
+	if _hit != null:
+		_hit.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if _toggle_box != null:
+		_toggle_box.visible = false
+	_hover_t = 1.0
+	if not way_in:
+		hover_id = ""
+		selected_id = ""
+		rig.set_pose(_pass_inside)
+		rig.set_room_props(room, 1.0)
+		rig.set_room_walked(room, float(_cfg().rooms["walked_k"]))  # it is ours before the first frame shows it
+
+
+## The room a passage goes to or comes from ("" = none).
+func passage_room() -> String:
+	return _pass_room if passage_active else ""
+
+
+## Houses stand between the street and the passage's room; its depth (BU).
+var _pass_hidden := false
+var _pass_depth := 0.0
+
+
+## The camera at share `u` of the way in (0 = the street, 1 = in the room's window, the whole room before us).
+func passage_camera(u: float) -> void:
+	if _pass_street == null:
+		return
+	var cm: Dictionary = _cfg().passages["common"]
+	var p := RoomPath.at(_pass_street, _pass_inside, u, float(cm["lead"]))
+	# Houses that stand before the room's window are cut away as the camera sets off; it never flies through a wall.
+	rig.set_near_cut(maxf(0.0, p.dist - _pass_depth - float(cm["cut_before"])) * smoothstep(0.0, float(cm["cut_from"]), u) if _pass_hidden else 0.0)
+	rig.set_pose(p)
+
+
+## Where the back wall of the passage's room is on the screen now (px).
+func passage_wall() -> Rect2:
+	var r: Dictionary = data.rooms()[_pass_room]
+	var out := Rect2(Vector2.INF, Vector2.ZERO)
+	for q: Array in r["back"]:
+		var p := rig.to_screen([q[0], q[1], float(q[2]) + float(r.get("ground_z", 0.0))])
+		out = Rect2(p, Vector2.ZERO) if not out.position.is_finite() else out.expand(p)
+	return out
+
+
+## The street without power by `k` round the passage's room (the hover's grade; 0 = the whole street lit).
+func passage_power(k: float) -> void:
+	_hover_k = k
+	_hover_to = k
+	_hover_from = k
+	_hover_t = 1.0
+	_branch = [_pass_room]
+	_push_grade()
+
+
+## The passage's room answers: `k` times its resting light.
+func passage_light(k: float) -> void:
+	rig.set_room_energy(_pass_room, _room_energy(_pass_room) * k)
+
+
+## The rooms of the passage's building go on from the ground up as `k` runs 0..1, one floor a step (the rack's building wakes up).
+func passage_floors(k: float) -> void:
+	var rooms := data.rooms()
+	var bld: Variant = rooms[_pass_room]["bld"]
+	var stack: Array = rooms.keys().filter(func(id: String) -> bool: return rooms[id]["bld"] == bld)
+	stack.sort_custom(func(a: String, b: String) -> bool:
+		var za := float(StreetRoomKit.frame_of(rooms[a]).get("z0", 0.0))
+		var zb := float(StreetRoomKit.frame_of(rooms[b]).get("z0", 0.0))
+		return za < zb if za != zb else a < b)
+	var on := ceili(k * stack.size())
+	_branch = [_pass_room] + stack.slice(0, on)
+	_push_grade()
+	for i in stack.size():
+		if stack[i] != _pass_room:
+			rig.set_room_energy(stack[i], _room_energy(_pass_room) * float(_cfg().passages["common"]["floor_gain"]) if i < on and passage_active else _room_energy(stack[i]))
+
+
+## The pencil: `share` of it there, the links to the next rooms written by `link`, their stickers and numbers at scale `pop`.
+func passage_marks(share: float, link: float, pop: float) -> void:
+	overlay.modulate.a = share
+	overlay.next_k = link
+	overlay.next_pop = pop
+	overlay.mark_dirty()
+
+
+## A way out has the street page behind it now: the camera goes to THIS decision (until then the view only knew the last one).
+func passage_find_street() -> void:
+	_pass_street = _dec_state["pose"]
+	if _stood_in != _pass_room:
+		_find_inside({})
+	_find_hidden()
+
+
+## The room the camera stands in ("" = on the street).
+var _stood_in := ""
+
+
+## Where the camera stands in the passage's room.
+func _find_inside(stand: Dictionary) -> void:
+	var cm: Dictionary = _cfg().passages["common"]
+	var room: Dictionary = data.rooms()[_pass_room]
+	var aspect := size.x / maxf(size.y, 1.0)
+	if stand.has("ring"):
+		_pass_inside = RoomPath.before_ring(room, _pass_street, aspect, float(cm["ring"]["wall"]), float(cm["ring"]["mid_y"]))
+	else:
+		_pass_inside = RoomPath.inside(room, _pass_street, aspect, float(cm["margin"]), float(cm["deep"]))
+
+
+## The dark behind a fight's ring: a pool in the middle of the picture, `k` of it there (0 = none); the room's edges keep their light.
+func passage_pool(k: float) -> void:
+	if _pool == null:
+		if k <= 0.0:
+			return
+		_pool = _make_pool()
+	var look: Dictionary = _cfg().passages["common"]["ring"]
+	var r := float(look["radius"]) * size.y
+	_pool.size = Vector2(r, r) * 2.0
+	_pool.position = Vector2(size.x * 0.5 - r, size.y * float(look["mid_y"]) - r)
+	_pool.visible = k > 0.0
+	_pool.modulate.a = k
+
+
+## How much of that pool is there now.
+func passage_pool_now() -> float:
+	return _pool.modulate.a if _pool != null and _pool.visible else 0.0
+
+
+var _pool: TextureRect = null
+
+
+func _make_pool() -> TextureRect:
+	var look: Dictionary = _cfg().passages["common"]["ring"]
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, float(look["full"]), 1.0])
+	g.colors = PackedColorArray([Color(Palette.NIGHT_SKY, float(look["dark"])), Color(Palette.NIGHT_SKY, float(look["dark"])), Color(Palette.NIGHT_SKY, 0.0)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	var out := TextureRect.new()
+	out.name = "RingPool"
+	out.texture = tex
+	out.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	out.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	add_child(out)
+	move_child(out, rig.get_index() + 1)
+	return out
+
+
+## Whether houses stand between this passage's camera and its room.
+func _find_hidden() -> void:
+	_pass_hidden = RoomPath.is_hidden(data.rooms()[_pass_room], data.city["buildings"], _pass_street, _pass_inside, float(_cfg().passages["common"]["lead"]))
+
+
+## Ends a passage: out, the decision with everything on it; in, the camera rests in the room and the view waits for its next call.
+func passage_end() -> void:
+	if not passage_active:
+		return
+	passage_camera(1.0 if _pass_in else 0.0)
+	if _pass_in:
+		passage_active = false
+		_stood_in = _pass_room
+		return
+	passage_end_street()
+
+
+## The street page's own state: the camera on the decision, every room whole, the pencil, the power and the keys back.
+func passage_end_street() -> void:
+	passage_active = false
+	entry_active = false
+	_stood_in = ""
+	rig.set_near_cut(0.0)
+	passage_pool(0.0)
+	modulate = Palette.NO_TINT
+	for id: String in rig.room_ids():
+		rig.set_room_props(id, 1.0)
+	if _hit != null:
+		_hit.mouse_filter = Control.MOUSE_FILTER_STOP
+	if _toggle_box != null:
+		_toggle_box.visible = true
+	passage_marks(1.0, 1.0, 1.0)
+	_hover_k = 0.0
+	_hover_to = 0.0
+	_push_grade()
+	_refresh(false, 0.0)
+
+
+## Puts the view to sleep behind a page (hidden, not drawn, no input; it keeps the city, the camera and its picture), or wakes it.
+## Nothing is built again when it wakes: that is what it is kept for.
+func set_asleep(on: bool) -> void:
+	visible = not on
+	process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
+	if rig != null and rig.view != null:
+		rig.view.covered = on
+		# Nobody sees it: it gives most of its picture memory back.
+		rig.set_render_share(float(_cfg().passages["common"]["asleep_px"]) if on else 1.0)
+
+
+## Awake again as the street page with no way out played: the decision of the run's position, whole, with its keys.
+func wake_on_street() -> void:
+	passage_active = true
+	passage_end_street()
+
+
+## Awake and on show behind a page (`level` = its share of light), taking no input: the room itself is the page's place.
+func stand_behind(level: float) -> void:
+	entry_active = true
+	overlay.modulate.a = 0.0
+	if _hit != null:
+		_hit.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if _toggle_box != null:
+		_toggle_box.visible = false
+	modulate = Color(level, level, level)
 
 
 ## The street as a picture (the run's end stands on it): no toggle, no presses on rooms.
