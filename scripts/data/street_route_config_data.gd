@@ -36,8 +36,8 @@ static var _shipped: StreetRouteConfigData = null
 
 ## The ways into a room and out of it (`RoomPassage`): per passage its `motion` (the `ui_motion.tres` entry whose duration is the
 ## whole length) and its keyframes in seconds, each a span [from, to] or a moment. `common` holds what they share: the camera's
-## lead (the room is centred by this share of the way), the power cut left during the push, the door's opening, the longest
-## extra wait behind a shut door.
+## lead (the room is centred by this share of the way), the power cut left during the push, the light a room keeps behind its page,
+## and from where to where on the way out (share of nearness) what we left in the room goes.
 @export var passages: Dictionary = {}
 
 ## Keys each Dictionary field must hold.

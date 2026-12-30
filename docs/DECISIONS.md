@@ -10590,4 +10590,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - **One Site close-up a run** (`BackdropCityStore`) instead of one a fight: a fight's place is there with its first frame. A boss keeps its own. If it is late, the fight shows its still and the close-up goes on building for the next.
 - **The first hand deals when the door is open** (it was dealt before anything could be seen). An elite's word stays on its fight.
 - **Schema:** `StreetRouteConfigData` gains `passages` (keyframes) and room keys (`energy_walked, walked_light, walked_k, doors, cell_sticker`); `validate()` and the smoke checks refuse a span that ends before it starts.
+- **Changed the same evening (designer: no cut anywhere, a fight stands in the room).** The camera stops in the room and stays there; fight, loot and shop lie over that room (`room_behind()`), without motion too. The way out is one
+  flight (`out`) for every room; loot and the shop's board stay lying in the room. The sliding doors, `out_won` and, for rooms entered from the street, the Site close-up behind a fight and the Mainframe's painted facade are gone. OURS NOW
+  is not written there: its place was that close-up. The dissolve into a fight is left for fights not reached from the street.
 - **Open questions for the designer.** Is the elite's 0.23 s of dark still welcome the thirtieth time in a campaign? It is the same length every time now.
