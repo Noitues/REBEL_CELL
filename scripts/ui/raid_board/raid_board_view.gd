@@ -227,6 +227,11 @@ func tell_now() -> void:
 	_report(true)
 
 
+## The raid's last picture stands: nothing comes after it but the way back.
+func at_end() -> bool:
+	return _index >= model.frames.size() - 1
+
+
 ## The raid is over and nothing is left to choose: the board goes, the city stays. `left` says when.
 func leave_board() -> void:
 	if _leaving >= 0.0:

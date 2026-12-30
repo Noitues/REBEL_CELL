@@ -1,6 +1,6 @@
 class_name AnswerNews
 extends Control
-## Lab: the marks only the city's answers have, over the city view's own: a choice that waits (at a photo, at our HQ), a level's number.
+## The marks only the city's answers have, over the city view's own: a choice that waits (at a photo, at our HQ), a level's number.
 
 const WAITS := 13.0
 ## So much larger when the pointer is on it, and where its word stands from the house.
