@@ -14,4 +14,6 @@ lists = Dictionary[StringName, Array]({
 {"on": "sprung", "after": 2.6, "do": "leave", "to": 0.7}
 ]
 })
-numbers = Dictionary[StringName, float]({})
+numbers = Dictionary[StringName, float]({
+&"NEAR": 260.0
+})
