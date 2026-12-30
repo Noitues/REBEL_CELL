@@ -10,7 +10,7 @@ We straighten up from the table and see what it cost, on the ground itself. At t
 - **Carries across:** the mark, on its house.
 
 ## 3. Today
-`_leave_raid_report`: the report page goes, the city page comes. The city shows nothing. The browser build lists it in sentences.
+The report page goes, the city page comes and shows nothing.
 
 ## 4. Shots
 Only what changed is played.
@@ -45,10 +45,10 @@ News that waited for the raid (F7) come with beat 6; a level or a new tier plays
 - **UI. MUST 4:** photos from site to hand; padlock opens; the crossed photo.
 - **WORLD. MUST 5:** what we built in the raid and keep is not shown in the city view; it goes with the light front.
 
-## 7. Open rule questions
-1. Can a site that was *found* be tried again at once, as one that burned? The rules say every lost site can, for 12 Heat. *Default: yes, both get a lamp; "contested" is the loop and the embers, nothing else.*
-2. The crossed photo in the hand (as the city view has it): for how long? *Default: until the next run starts.*
-3. Are all people freed after every raid? *Default: yes, "here until the raid is over" as the city board has it.*
+## 7. Rules (approved)
+1. A found site can be tried again at once, as a burned one: yes, for 12 Heat; both get a lamp.
+2. The crossed photo lies in the hand until the next run starts.
+3. All people are freed after every raid.
 
 ## 8. Checks for a stranger
 1. "What did you lose?" They point at the dark quarter (and name who is missing).
