@@ -163,7 +163,7 @@ var name_seconds := 0.0
 ## A part of the board shows the fire at the end, or what may be kept: then the marks do not.
 var own_pyre := true
 var own_plays := true
-## The house of target `i`: {middle: city point, roof: where whoever holds it stands (world units)}. Up close it says what the site's sign says on the map.
+## The house of target `i`: {middle: city point, roof: where whoever holds it stands (world units), still: who has not gone yet though the raid is over}. Up close it says what the site's sign says on the map.
 var houses: Dictionary = {}
 ## The cue list says when the combo of the next frame is named (`name_now`), not the blow.
 var cued := false
@@ -1341,8 +1341,9 @@ func _sites() -> void:
 		if with_house.has(city_at) and stage.near() > 0.5:
 			var roof := stage.camera.project(with_house[city_at]["roof"])
 			var seen := Rect2(Vector2.ZERO, size).has_point(roof - Vector2(0, look.beacon_px * 0.5 * k()))  # no name without its light
-			if who != "" and seen and not _over_now and not targets[city_at]:
-				_beacon(roof, who, beat)
+			var still: String = with_house[city_at].get("still", "")
+			if seen and (still != "" or who != "" and not _over_now and not targets[city_at]):
+				_beacon(roof, still if still != "" else who, beat)
 			continue
 		if with_house.has(city_at) and _over_now:
 			at = stage.pixel(with_house[city_at]["middle"])

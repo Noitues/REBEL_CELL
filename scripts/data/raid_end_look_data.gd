@@ -115,6 +115,10 @@ extends Resource
 @export var person_burns: float = 0.4
 @export var person_goes: float = 0.5
 @export var person_takes: float = 1.5
+## Their light breaks up this far over the roof, this wide (radius), into digits this high (shares of a light's size).
+@export var person_up: float = 1.1
+@export var person_wide: float = 0.4
+@export var person_digit: float = 0.5
 ## Our loop and their cross on the house (shares of its height on the screen).
 @export var end_loop: float = 0.62
 @export var end_cross: float = 0.34

@@ -23,7 +23,8 @@ var _result: Dictionary = {}
 var _how := How.FOUND
 var _age := INF  # since the camera has landed; INF: all of it is there
 var _late := 0.0  # what the person's end takes before the rest begins
-var _thrown := 0  # bursts of digits so far
+var _thrown := 0  # bursts of digits so far from the HQ
+var _person_gone := false
 var _told := false
 var _dealt := false
 var _fresh := false  # stickers are to be dealt once the camera is over the map
@@ -202,7 +203,7 @@ func ending_seconds(frame: Dictionary) -> float:
 func _begin(result: Dictionary) -> float:
 	_result = result
 	_how = how(result, houses[_target])
-	_late = LOOK.person_takes if result["stayed"] or result["gone"] and _how == How.HQ_FELL else 0.0
+	_late = LOOK.person_takes if result["stayed"] else 0.0
 	return _late + [LOOK.found_report, LOOK.hq_report, LOOK.hq_over, LOOK.burned_report, LOOK.held_report][_how]
 
 
@@ -212,6 +213,7 @@ func _end(frame: Dictionary, jump: bool) -> void:
 	_begin(frame["result"])
 	_told = false
 	_thrown = 0
+	_person_gone = false
 	(houses[_target] as RaidBoardHouse).end_dark(true)
 	_over.show()
 	_wax.begin()  # those of a raid before
@@ -255,6 +257,10 @@ func _part(from: float, takes_: float) -> float:
 ## The house as it is at this moment of its ending.
 func _show() -> void:
 	var house: RaidBoardHouse = houses[_target]
+	var caught: bool = _result["stayed"] or _result["gone"]
+	view.marks.houses[_target]["still"] = _result["who"] if caught and _age < LOOK.person_goes else ""
+	if caught and _age != INF and _age >= LOOK.person_goes:
+		_throw_person()
 	var was := RaidBoardHouse.Light.AMBER
 	if _late > 0.0:
 		if _age < _late:
@@ -264,8 +270,6 @@ func _show() -> void:
 				house.turn(RaidBoardHouse.Light.AMBER, RaidBoardHouse.Light.FIRE, up * 0.5)
 			else:
 				house.turn(RaidBoardHouse.Light.OFF, RaidBoardHouse.Light.FIRE, 0.5 * (1.0 - out))
-			if _age >= LOOK.person_goes:
-				_throw_person(house)
 			return
 		was = RaidBoardHouse.Light.OFF
 	match _how:
@@ -293,17 +297,17 @@ func _show() -> void:
 
 
 ## Whoever held it is out: their light over the roof breaks into digits, once.
-func _throw_person(house: RaidBoardHouse) -> void:
-	if _thrown > 0 or Settings.reduce_effects:
+func _throw_person() -> void:
+	if _person_gone or Settings.reduce_effects:
 		return
-	_thrown = 1
+	_person_gone = true
 	var cls := &""
 	for q: Dictionary in view.model.data["crew"]:
 		if q["sign"] == _result["who"]:
 			cls = view.look.beacon_hue.get(StringName(q["cls"]), &"")
-	var r := view.look.beacon_px * 0.35 * size_k() / view.stage.px(1.0) * view.look.metre
-	_burst(view.marks.houses[_target]["roof"], r, Palette.class_accent(cls), 0, r * 0.8, r * 5.0)
-	house.set_sign(true)
+	var high := view.look.beacon_px * size_k() / view.stage.px(1.0) * view.look.metre
+	var at: Vector3 = view.marks.houses[_target]["roof"] + view.stage.figures.facing.y.normalized() * high * LOOK.person_up
+	_burst(at, high * LOOK.person_wide, Palette.class_accent(cls), 0, high * LOOK.person_digit, high * 1.6)
 
 
 ## The HQ comes apart from the ground up.

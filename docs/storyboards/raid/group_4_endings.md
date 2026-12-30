@@ -94,5 +94,20 @@ One read-only object, made when the raid is over; the city reads nothing else of
 - Cityraid: no second cross or loop drawn on; it takes ours over at the same pixel, same size.
 
 ## Open
-1. HQ at 0%: **decided, no report** (`end_hq` 6b). The fall of the HQ goes over to group "end", `transitions/H6_case_file.md`: their folder comes down on the dark city. `film_report_hq0.jpg` stays only as a record of what was tried.
+1. HQ at 0%: **decided, no report** (`end_hq` 6b). The fall of the HQ goes over to group "end", `transitions/H6_case_file.md`: their folder comes down on the dark city. `film_end_hq0.jpg` stays only as a record of what was tried.
 2. Smoke over an all-burned site is as high as the house twice over and hardly seen at 4400 m. F6 found its embers too weak too. *Default: the city view draws its own, larger glow from `embers`.*
+
+# IN THE REAL VIEW (30 December)
+`scripts/ui/raid_board/raid_board_endings.gd` joins house, door shot, choice, endings, report, gain and keep. Films: `raidend_lab.tscn -- --edge=end --raid=found|stay|spoils|last|held|hq0|two` (`--press=<seconds>` presses once); sheets `film_end_*.jpg`, frames `key_end_*.jpg`.
+
+**Differs from the boards:**
+- Whoever is caught without having stayed goes the same way (their light breaks into digits), but nothing burns: only STAY burns.
+- Under BLACKOUT the house at the door has its light, from the push on.
+
+**Not there yet:**
+- end_burned beat 5, units that come round the corner after the fire: they stand there from the start.
+- end_taken B: a place that falls on the way in the last raid only has cold windows when it is next seen. Its line on the order is not stamped.
+- leave_board and the record for F6: nothing calls for them until the city takes over.
+- The stickers' shared behaviour (peel, lift, slam into bits). It plugs in at `RaidBoardChoice.open`, `RaidBoardSpoils.point` and `.keep`, and the pick's `leaves`.
+
+**Not seen:** the HQ itself falling (`How.HQ_FELL`). No recording has it: in `raid_hq0` the raid ends at another site.
