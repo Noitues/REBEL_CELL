@@ -196,7 +196,7 @@ func test_on_the_map_nobody_has_beads_before_the_foam_is_there() -> void:
 func test_the_crossing_mirrors_the_light_of_its_jam_and_no_longer() -> void:
 	var view := _open("drop", 1)
 	var road := view.stage._mats["road"] as ShaderMaterial
-	view.stage.wet_crossing(0, view.look.enemy)
+	view.stage.wet_crossing(0, true, view.look.enemy)
 	assert_eq((road.get_shader_parameter(&"crossing") as Vector4).w, 1.0)
 	assert_eq(road.get_shader_parameter(&"signal_tone"), view.look.enemy)
 	view.stage.wet_crossing(-1)

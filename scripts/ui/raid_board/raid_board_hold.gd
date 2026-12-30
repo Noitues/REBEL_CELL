@@ -44,7 +44,7 @@ func advance(delta: float) -> void:
 	beads.advance(delta)
 	if _wet >= 0:
 		var jam := view.stage.props.jam
-		view.stage.wet_crossing(_wet, jam.lamp(_wet) if jam.piles.has(_wet) else Color.BLACK)
+		view.stage.wet_crossing(_wet, jam.piles.has(_wet), jam.lamp(_wet))
 	var f := view.marks.frame()
 	if not is_same(f, _shown):
 		_shown = f

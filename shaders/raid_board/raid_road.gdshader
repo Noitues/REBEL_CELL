@@ -21,6 +21,7 @@ uniform float lamp_step = 64.0;
 uniform vec4 crossing; // a JAM's: world x, z, how far its road is wet, and whether there is one
 uniform vec2 signal; // where its traffic light begins in the wet (metres from the middle, to the right and towards the camera)
 uniform vec3 signal_tone : source_color = vec3(0.0); // what it shows
+uniform float signal_lit = 0.0; // 0: it is out
 uniform vec4 stands[12]; // units (world x, z, reach): no lamp post hides one
 varying vec3 at;
 
@@ -168,7 +169,7 @@ void fragment() {
 			float wave = rb_noise(vec2(o.y * 0.9, 5.0 + float(k) * 7.0)), other = rb_noise(vec2(o.y * 0.8, 31.0 + float(k) * 7.0));
 			float image = step(0.0, o.y) * step(o.y, 26.0) * step(-0.5 - 2.4 * wave, o.x) * step(o.x, 0.5 + 2.4 * other) * step(0.3, rb_noise(vec2(o.y * 0.85, 2.0 + float(k) * 5.0)));
 			float glow = exp(-(o.x * o.x + (o.y - 9.0) * (o.y - 9.0) * 0.4) / 60.0);
-			col += (k == 0 ? signal_tone : lamp * vec3(0.8, 0.5, 0.22)) * pool * (0.34 * image * (1.0 - o.y / 34.0) + 0.045 * glow);
+			col += (k == 0 ? signal_tone * signal_lit : lamp * vec3(0.8, 0.5, 0.22)) * pool * (0.34 * image * (1.0 - o.y / 34.0) + 0.045 * glow);
 		}
 	}
 
