@@ -59,7 +59,7 @@ const PATH := "res://content/config/run_end_look.tres"
 ## The word under the name: lettering step, tilt, how far its middle hangs under the photo's foot (px at 1080).
 @export var word_px := 64.0
 @export var word_tilt := 3.0
-@export var word_under_px := 58.0
+@export var word_under_px := 76.0
 ## How far a landing knocks the picture (px at 1080) and for how long (s).
 @export var knock_px := 4.0
 @export var knock_s := 0.12
