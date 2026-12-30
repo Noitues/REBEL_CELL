@@ -13,23 +13,33 @@ uniform float stuff = 0.0; // how far what they are made of shows instead of the
 uniform float metre = 0.1;
 uniform vec3 rust : source_color = vec3(0.45, 0.25, 0.14);
 uniform float window_share = 0.3;
+uniform float neon = 1.0; // how strong the tubes and shop windows shine
 uniform vec2 window_size = vec2(15.0, 11.0);
 uniform vec3 warm : source_color = vec3(1.0, 0.66, 0.3);
 uniform vec3 cool : source_color = vec3(0.36, 0.88, 1.0);
 uniform vec3 solace : source_color = vec3(0.59, 1.0, 0.27);
-uniform float neon_share = 0.05; // roofs with a neon edge, in the close look
+uniform float neon_share = 0.42; // roofs with a neon edge, in the close look
 uniform vec3 ink : source_color = vec3(0.012, 0.012, 0.03);
 uniform float facet = 21.0;
 varying vec3 at;
 varying vec3 out_dir;
 varying vec3 light;
 varying float up;
+varying float sunk; // 1: it is in the way of what happens behind it, and only its foot is left
 varying float top; // metres from here to the top of its walls
 
 void vertex() {
 	float cut = COLOR.a * CUT_MOST * low;
 	up = max(0.0, UV.y - cut);
 	VERTEX.y = max(0.0, VERTEX.y - cut * metre);
+	sunk = 0.0;
+	if (open_at.w > 0.0 && CUSTOM1.z > 0.0) { // does any of it stand between the camera and that place?
+		vec3 eye = INV_VIEW_MATRIX[2].xyz;
+		vec2 back = -eye.xz / eye.y * max(0.0, CUSTOM1.w - cut * metre), o = open_at.xy - CUSTOM1.xy;
+		float along = clamp(dot(o, back) / max(dot(back, back), 0.0001), 0.0, 1.0);
+		sunk = step(distance(o, back * along), open_at.z + CUSTOM1.z * 0.62) * step(0.12, along) * open_at.w;
+		VERTEX.y = mix(VERTEX.y, min(VERTEX.y, 0.09), sunk);
+	}
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	out_dir = NORMAL;
 	light = CUSTOM0.rgb;
@@ -43,6 +53,7 @@ float facets(vec2 p, float seed) {
 }
 
 void fragment() {
+	if (sunk > 0.6 && UV2.y > 3.5) discard; // nothing stands on a foot
 	float dark = rb_dark(at.xz), unlit = rb_out(at.xz, low);
 	dark = max(dark, unlit * 0.45);
 	vec3 base = rb_linear(COLOR.rgb) * mix(0.75, 1.35, rb_hash(vec2(UV2.x, 3.0)));
@@ -57,18 +68,26 @@ void fragment() {
 	built = mix(built, vec3(0.13, 0.05, 0.042), step(0.8, rb_hash(vec2(UV2.x, 41.0)))); // red brick
 	base = mix(base, mix(built, base * 0.075 / max(grey, 0.001), 0.38) * 1.3, stuff);
 	vec3 col;
+	vec3 plain = base * 1.55; // a roof as the map shows it
 	float glow = 0.8;
 	if (UV2.y > 9.5) { // an awning: stripes, faded by the rain
 		float hue = rb_hash(vec2(UV2.x, 41.0)), sag = UV.y > 1.0 ? 0.55 : (0.75 + 0.35 * step(0.5, UV.y));
 		vec3 cloth = hue > 0.7 ? vec3(0.23, 0.035, 0.04) : (hue > 0.4 ? vec3(0.035, 0.13, 0.13) : (hue > 0.2 ? vec3(0.2, 0.12, 0.02) : vec3(0.06, 0.07, 0.1)));
 		col = mix(cloth, vec3(0.24, 0.22, 0.18), step(0.5, fract(UV.x / 3.4)) * step(0.2, hue)) * sag * (0.7 + 0.5 * rb_cloud(vec2(UV.x * 0.5, UV.y * 1.5) + UV2.x));
+		col += rb_neon(rb_hash(vec2(UV2.x, 61.0))) * col * 3.0 * neon * (1.0 - unlit) * smoothstep(0.2, 1.0, UV.y);
 		col = mix(col, ink, step(abs(UV.y - 1.0), max(fwidth(UV.y), 0.02)));
 	} else if (UV2.y > 8.5) { // a billboard on a roof, some of them still lit
 		vec2 q = vec2(UV.x * 0.5 + 0.5, UV.y);
 		float seed = rb_hash(vec2(UV2.x, 23.0)), bars = step(0.5, fract((q.x + q.y * 0.7) * 3.0));
 		vec3 a = seed > 0.66 ? vec3(0.5, 0.05, 0.25) : (seed > 0.33 ? vec3(0.03, 0.32, 0.3) : vec3(0.5, 0.26, 0.03));
 		col = mix(a, a * 0.25, bars * step(q.y, 0.35)) + step(0.55, q.y) * step(q.y, 0.75) * step(0.12, q.x) * step(q.x, 0.75) * vec3(0.4, 0.38, 0.33);
-		col *= mix(0.25, 1.0, step(0.45, seed) * (1.0 - unlit)) * (0.45 + 0.5 * rb_cloud(q * 7.0));
+		float on = 1.0 - unlit, wink = seed > 0.9 ? step(0.25, fract(rc_time(TIME) * 0.7 + seed * 9.0) + step(0.5, fract(rc_time(TIME) * 5.0))) : 1.0;
+		vec3 tube = rb_neon(rb_hash(vec2(UV2.x, 27.0)));
+		col *= mix(0.25, 0.6, on) * (0.45 + 0.5 * rb_cloud(q * 7.0));
+		vec2 rim = min(q, 1.0 - q);
+		float row = floor(q.y * 5.0), strokes = step(0.22, q.x) * step(q.x, 0.78) * step(0.1, q.y) * step(q.y, 0.9) * step(0.28, fract(q.y * 5.0)) * step(0.35, rb_hash(vec2(floor(q.x * 5.0) + row * 7.0, UV2.x)));
+		col += tube * on * wink * neon * (0.16 + 1.7 * step(rim.x, 0.13) * step(0.04, rim.x) + 1.7 * step(rim.y, 0.07) * step(0.02, rim.y));
+		col += mix(tube, vec3(1.0), 0.45) * on * wink * neon * strokes * 1.9; // what it says
 		col = mix(col, ink, step(0.94, abs(UV.x)) + step(0.92, UV.y) + step(UV.y, 0.06));
 	} else if (UV2.y > 5.5) {
 		float side = out_dir.y > 0.5 ? 1.5 : (out_dir.x < -0.2 ? 1.05 : (out_dir.z > 0.2 ? 0.75 : 0.4));
@@ -93,16 +112,17 @@ void fragment() {
 		float across = max(fwidth(UV.y), 0.0001);
 		col = base * mix(2.3, 1.5, stuff) * (0.85 + 0.3 * rb_hash(vec2(floor(UV.x / 7.0), UV2.x)));
 		float sign_hue = rb_hash(vec2(UV2.x, 13.0));
-		col = mix(col, (sign_hue > 0.5 ? solace : warm) * 0.3 * (1.0 - unlit), stuff * step(1.0 - neon_share, rb_hash(vec2(UV2.x, 7.0))));
+		col = mix(col, mix(rb_neon(sign_hue), vec3(1.0), 0.12) * mix(1.5, 1.7, stuff) * neon * (1.0 - unlit), step(1.0 - neon_share * mix(0.7, 1.0, stuff), rb_hash(vec2(UV2.x, 7.0))) * max(step(0.22, UV.y) * step(UV.y, 0.8), 1.0 - stuff));
 		col = mix(ink, col, smoothstep(across * 0.5, across * 1.5, UV.y) * smoothstep(across * 0.3, across * 1.2, 1.0 - UV.y));
+		col = mix(col, rb_neon(sign_hue) * 1.15 * neon * (1.0 - unlit), (1.0 - stuff) * step(1.0 - neon_share * 0.6, rb_hash(vec2(UV2.x, 7.0)))); // from above the tube is all there is to see of an edge
 		glow = 1.0;
 	} else if (UV2.y > 1.5) { // and its inner side
 		col = base * (out_dir.x < -0.2 ? 0.95 : (out_dir.z > 0.2 ? 0.6 : 0.3)) * mix(1.0, 0.7, step(UV.y, 0.3));
 		glow = 0.2;
 	} else if (UV2.y > 0.75) {
-		col = base * mix(1.0, 1.3, facets(UV, UV2.x));
+		col = base * mix(1.0, mix(1.03, 1.3, stuff), facets(UV, UV2.x));
 		col *= mix(1.0, 0.5 + 0.22 * step(0.5, rb_cloud(UV * 0.06 + UV2.x)) + 0.3 * rb_cloud(UV * 0.3), stuff); // patched felt
-		col *= mix(vec3(1.18), vec3(0.42, 0.47, 0.55), stuff); // roofs are quiet: the street is what counts
+		col *= mix(vec3(1.7), vec3(0.42, 0.47, 0.55), stuff); // roofs are quiet: the street is what counts
 		glow = 0.4;
 	} else {
 		float tone = out_dir.z > 0.6 ? 0.5 : (out_dir.x < 0.0 ? 0.72 : 0.22);
@@ -115,9 +135,9 @@ void fragment() {
 		float h = rb_hash(cell + UV2.x);
 		float slow = step(0.5, fract(h * 17.0 + rc_time(TIME) * 0.03));
 		float pane = step(0.2, f.x) * step(f.x, 0.8) * step(0.25, f.y) * step(f.y, 0.8);
-		float on = step(1.0 - window_share * mix(0.3, 0.45, stuff), h) * mix(0.55, 1.0, slow) * pane;
+		float on = step(1.0 - window_share * mix(0.8, 1.75, stuff), h) * mix(0.6, 1.0, slow) * pane;
 		float hue = rb_hash(cell * 1.7 + UV2.x);
-		vec3 lamp = hue > 0.8 ? cool : (hue > 0.5 ? warm : home);
+		vec3 lamp = hue > 0.84 ? cool : (hue > 0.3 ? warm : (hue > 0.14 ? home : mix(rb_neon(hue * 7.0), vec3(1.0), 0.15)));
 		// up close: plaster and brick with dirt that runs down it, sills, frames, shops along the street
 		float dirt = rb_cloud(vec2(UV.x * 0.16, up * 0.035) + UV2.x);
 		vec3 stone = base * (tone > 0.6 ? 2.1 : (tone > 0.4 ? 1.15 : 0.45)) * (tone > 0.6 ? vec3(1.06, 1.0, 0.93) : vec3(0.9, 0.97, 1.1));
@@ -146,13 +166,26 @@ void fragment() {
 		col = mix(col, stone, stuff);
 		pane *= mix(1.0, (1.0 - bar) * (1.0 - shop), stuff);
 		col = mix(col, mix(col * 0.6, vec3(0.012, 0.02, 0.034) * (0.7 + 0.8 * step(0.55, fract(f.x + f.y * 0.6 + h))), stuff), pane);
-		col += lamp * on * (1.0 - unlit) * 0.6;
+		// a lit room: bright under its ceiling, somebody's things before the glass, a blind half down here and there
+		float blind = step(0.7, rb_hash(cell * 3.1 + UV2.x)) * step(0.52, f.y), things = step(f.y, 0.3 + 0.16 * rb_hash(vec2(floor(f.x * 6.0), h * 91.0)));
+		col += lamp * on * (1.0 - unlit) * mix(1.5, (0.5 + 0.75 * f.y) * (1.0 - 0.6 * blind) * (1.0 - 0.55 * things) * neon, stuff);
+		// shops: a lit front, a tube over it, and their light up the wall
+		vec3 trade = rb_neon(rb_hash(vec2(front, UV2.x + 3.0)));
+		float open = step(kind, 0.78) * (1.0 - unlit) * stuff * neon;
+		float glass = shop * step(0.08, ff) * step(ff, 0.92) * step(1.2, up) * step(up, 6.6);
+		float wares = step(0.35, fract(UV.x / 2.7)) * step(up, 2.4 + 1.8 * rb_hash(vec2(floor(UV.x / 2.7), UV2.x)));
+		col = mix(col, mix(trade, vec3(1.0, 0.72, 0.4), 0.45) * (0.5 + 0.11 * up) * (1.0 - 0.6 * wares) * (1.0 - 0.75 * step(abs(fract(ff * 4.0) - 0.5), 0.05)), glass * open);
+		float over = up - 11.2;
+		col += mix(trade, vec3(1.0), 0.25) * 2.1 * open * step(abs(over), 0.5) * step(0.1, ff) * step(ff, 0.9);
+		col += trade * col * 5.0 * open * (over > 0.0 ? 1.0 : 0.6) * (abs(over) < 2.5 ? 1.0 : (abs(over) < 6.0 ? 0.45 : (abs(over) < 11.0 ? 0.16 : 0.0)));
 		col *= mix(0.45, 1.0, smoothstep(0.0, 14.0, up));
 		float px = max(fwidth(UV2.y), 0.0001), corner = min(UV2.y, WALL - UV2.y);
 		col = mix(ink, col, smoothstep(px * 0.7, px * 1.5, corner) * smoothstep(0.0, max(fwidth(up) * 1.5, 0.0001), up));
 	}
+	if (UV2.y > 3.5 && UV2.y < 9.5) col = mix(col, plain, 0.88 * (1.0 - stuff)); // what stands on it is hardly there from up here
 	col *= mix(1.0, 0.16, dark) * rb_focus(at.xz) * rb_hush(at.xz);
 	// from close a fire lights the sides that look at it, and what is painted on them stays; on the map its glow lies over all
 	vec3 near_fire = (rb_fire_on(at, normalize(out_dir), rc_time(TIME)) * 1.1 + rb_fire(at.xz, rc_time(TIME)) * 0.25) * (col * 5.0 + 0.012);
+	if (UV2.y < 2.5) col = mix(col, vec3(0.022, 0.023, 0.028) * (UV2.y > 0.75 ? 1.0 : 0.4), sunk);
 	ALBEDO = col + mix(rb_fire(at.xz, rc_time(TIME)) * glow, near_fire, stuff);
 }

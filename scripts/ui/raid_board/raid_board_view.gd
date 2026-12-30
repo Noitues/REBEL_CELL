@@ -11,6 +11,8 @@ signal played(move: Dictionary)
 
 ## A combo's close look may be this much wider: it is about more than one of them.
 const COMBO_ROOM := 1.35
+## A jam is told sooner than the rest.
+const JAM_STAY := 0.6
 const LOOK := preload("res://content/config/raid_board_look.tres")
 const CARDS := [["WALL", "ROADBLOCK"], ["JAM", "JAM"], ["FOAM", "FOAM"], ["ORDERS", "FALSE ORDERS"], ["FIRE", "CAR FIRE"], ["DARK", "BLACKOUT"]] # TR
 const WALL_SAYS := "Nobody walks through it. A truck rams it open." # TR
@@ -55,7 +57,10 @@ var _was := Rect2()  # where it pans from, when it is close already
 var _pan := 1.0
 var _in := 0.0  # how far it is there
 var _goal := 0.0
+## Where what stands before the event is cut away (city metres), INF: nowhere.
+var _open_on := Vector2.INF
 var _stay := 0.0  # seconds until it goes back (INF: the player looks)
+var _index := 0
 var _waits := false  # a frame to show once the camera is there
 var _report_in := INF  # seconds until the report on the raid comes
 var _arrived := 1.0  # how far the way in from the map is done
@@ -135,7 +140,8 @@ func show_frame(i: int, jump: bool = false) -> void:
 	report.clear()
 	choice.clear()
 	_report_in = INF
-	_frame = model.frames[clampi(i, 0, model.frames.size() - 1)]
+	_index = clampi(i, 0, model.frames.size() - 1)
+	_frame = model.frames[_index]
 	_know(i, jump)
 	pick.clear()
 	var ends: bool = _frame["phase"] in ["stay", "done"]
@@ -159,7 +165,8 @@ func show_frame(i: int, jump: bool = false) -> void:
 	if (sprung >= 0 or box >= 0) and not Settings.reduce_motion and wants_close_look(_frame, _seen_round):
 		_seen_round = int(_frame["round"])
 		_go_close(_event_area(model.corners[sprung] if sprung >= 0 else model.middle(box)[0], sprung))
-		_stay = look.close_seconds
+		_open_on = model.corners[sprung] if _is_jam(sprung) else Vector2.INF
+		_stay = look.close_seconds * (JAM_STAY if _is_jam(sprung) else 1.0)
 		if _in < 1.0 or _pan < 1.0:
 			_waits = true
 			return
@@ -168,6 +175,7 @@ func show_frame(i: int, jump: bool = false) -> void:
 			if q["kind"] != "WALL" or _broken_round == int(_frame["round"]):
 				continue
 			_broken_round = int(_frame["round"])
+			_open_on = Vector2.INF
 			_go_close(Rect2(model.middle(int(q["street"]))[0] - look.ram_look * 0.5, look.ram_look))
 			_stay = look.ram_stay
 			_waits = _in < 1.0 or _pan < 1.0
@@ -194,6 +202,19 @@ func settle() -> void:
 		_pan = 1.0
 		stage.push(_close, _in)
 		_put(false)
+
+
+## Whether the very next thing that happens is seen from close too: then the camera stays down for it, and does not go out and in again.
+func _more_to_see() -> bool:
+	if _index + 1 >= model.frames.size():
+		return false
+	var next: Dictionary = model.frames[_index + 1]
+	return sprung_corner(_frame, next) >= 0 and wants_close_look(next, _seen_round)
+
+
+## Whether the trap sprung at corner `n` jams it with traffic.
+func _is_jam(n: int) -> bool:
+	return n >= 0 and (_frame["jams"] as Array).any(func(z: Dictionary) -> bool: return int(z["at"]) == n)
 
 
 ## The corner of the trap that was sprung between frames `before` and `now`, or -1.
@@ -239,7 +260,7 @@ func _event_area(at: Vector2, n: int) -> Rect2:
 		elif not met.is_empty() and int(met[0][0]) < 2:  # whom it caught, then the place itself if it is near enough
 			box = Rect2(met[0][3], Vector2.ZERO)
 		for q in (met.slice(0, 1) if not jam else [] as Array[Array]) + met.filter(func(m: Array) -> bool: return int(m[0]) == 0) + [[0, 0, 0, at]] + met.filter(func(m: Array) -> bool: return int(m[0]) == 1):
-			box = _with(box, q[3], most if int(q[0]) != 1 else look.close_most * (1.0 if named.is_empty() else COMBO_ROOM))
+			box = _with(box, q[3], most if int(q[0]) != 1 else (look.close_most if named.is_empty() else most * COMBO_ROOM))
 		for z: Dictionary in ((_frame["foams"] as Array) + (_frame["fires"] as Array)) if not (_frame["combos"] as Array).is_empty() else []:
 			if int(z["at"]) == n:
 				for c: float in z["area"]:
@@ -336,6 +357,8 @@ func _process(delta: float) -> void:
 	if model == null:
 		return
 	stage.position = marks.hits.kick
+	stage.pivot_offset = size * 0.5  # a jolt never shows what is beyond the picture
+	stage.scale = Vector2.ONE * (1.0 + 2.0 * marks.hits.kick.abs()[marks.hits.kick.abs().max_axis_index()] / minf(size.x, size.y))
 	marks.position = marks.hits.kick
 	if _arrived < 1.0:
 		_come(delta)
@@ -345,11 +368,12 @@ func _process(delta: float) -> void:
 		if _report_in <= 0.0:
 			_report(false)
 	_ask()
+	stage.open_up(_open_on, look.open_wide, smoothstep(0.4, 1.0, _in) if _open_on != Vector2.INF else 0.0)
 	_light_panels(delta)
 	_make_way(delta)
 	if _goal > 0.0 and _in >= 1.0 and not _waits:
 		_stay -= delta
-		if _stay <= 0.0:
+		if _stay <= 0.0 and (not _event or _stay < -look.linger or not _more_to_see()):
 			_goal = 0.0
 	if _in == _goal and _pan >= 1.0:
 		if _in <= 0.0 and _event:

@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_always;
 // The traffic of a JAM: cars that roll up behind each other and stop, hazard lights blinking. INSTANCE_CUSTOM: metres
-// from the jam, a seed. `front` = how far the jam has run, `gone` 1 when it has cleared. COLOR as in raid_body.gdshader.
+// from the jam, a seed, whom it is for (0 all, 1 the map, 2 the street). `front` = how far the jam has run, `gone` 1 when it has cleared. COLOR as in raid_body.gdshader.
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "raid_board.gdshaderinc"
 uniform float front = 0.0;
@@ -19,9 +19,10 @@ varying vec4 far;
 void vertex() {
 	seed = INSTANCE_CUSTOM.y;
 	float come = 1.0 - smoothstep(0.0, 150.0, front - INSTANCE_CUSTOM.x);
-	VERTEX *= (1.0 - smoothstep(0.7, 1.0, come)) * (1.0 - gone);
-	VERTEX.z -= come * come * 2.8;
+	VERTEX *= step(come, 0.985) * (1.0 - gone);
+	VERTEX.z -= come * come * 3.6;
 	VERTEX *= bulk;
+	if (INSTANCE_CUSTOM.z > 0.5) VERTEX *= (INSTANCE_CUSTOM.z > 1.5) == (bulk < 0.62) ? 1.0 : 0.0; // some are of the map, some of the street
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	way = normalize(mat3(MODEL_MATRIX) * NORMAL);
 	far = CUSTOM0;

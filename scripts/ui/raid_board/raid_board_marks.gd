@@ -18,6 +18,10 @@ const PULSE := 2.4
 const ROW_OF := 3
 const HELD_STEP := 1.6
 const COMBO_R := 54.0
+## A loop round one machine, in shares of its height.
+const RING_R := 0.95
+## No loop comes nearer to the picture's edge than this (px).
+const RING_EDGE := 12.0
 ## A sticker comes down from this many times its size; a mark grows by this power of the camera's zoom.
 const SLAP_FROM := 1.9
 const GROW := 0.42
@@ -32,6 +36,8 @@ const MODEL_R := 0.62
 const RAM_GAP := 1.1
 ## Where a TRUCK's plough meets the wall: heights before the middle of it.
 const NOSE := 1.14
+## Small marks go this near a unit (shares of its symbol's size).
+const CROWD := 2.2
 ## The fuse at the top takes this much of the screen (px of 1080).
 const TOP_BAR := 80.0
 ## Metres a machine keeps from the edge of the highway over its street.
@@ -235,7 +241,7 @@ func _name_combo(jump: bool) -> void:
 	for c: Dictionary in _now["combos"]:
 		if String(c["word"]) != "":
 			word = tr(String(c["word"]))
-			var loop := _loop_of(c)
+			var loop := _loops_of(c)[0]
 			at = Vector2(loop.get_center().x, loop.position.y)
 			break
 	if word == "":
@@ -254,14 +260,46 @@ func _name_combo(jump: bool) -> void:
 		_named.slap()
 
 
-## The rectangle (px) of a combo's pencil loop: round its place and the units it caught that are still there, clear of the panels.
-func _loop_of(c: Dictionary) -> Rect2:
+## Where (px) the units of combo `c` are, that are still there.
+func _met_by(c: Dictionary) -> PackedVector2Array:
 	var pts := PackedVector2Array()
 	var turned: bool = (_now["units"] as Array).any(func(u: Dictionary) -> bool: return (c["us"] as Array).has(u["id"]) and int(u["back"]) > 0)
 	for u: Dictionary in _now["units"]:
 		var too: bool = turned and int(u["back"]) > 0 and stage.near() >= 0.5 and _spots.has(int(u["id"])) and stage.room().has_point(stage.pixel(_spots[int(u["id"])]))
 		if ((c["us"] as Array).has(u["id"]) or too) and int(u["corner"]) >= 0 and not u["out"]:  # and whoever else turned round with them
 			pts.append(_at(int(u["corner"])) if stage.near() < 0.5 or not _spots.has(int(u["id"])) else stage.pixel(_spots[int(u["id"])]) - Vector2(0, stage.px(look.body_high * stage.bulk * 0.4)))
+	return pts
+
+
+## The pencil loops (px) of combo `c`: one round all of it, or one round each group when they stand so far apart that it would go round houses.
+func _loops_of(c: Dictionary) -> Array[Rect2]:
+	var whole := _loop_of(c)
+	var r := stage.px(look.body_high * stage.bulk) * RING_R
+	if stage.near() < 0.5 or int(c["street"]) >= 0 or whole.size.x < r * 6.0:
+		return [whole]
+	var out: Array[Rect2] = []
+	for p in _met_by(c):
+		var ring := Rect2(p - Vector2(r, r * 0.8), Vector2(r, r * 0.8) * 2.0)
+		if not stage.room().has_point(p):
+			continue  # the camera is not on that one
+		var joined := false
+		for i in out.size():
+			if out[i].intersects(ring):
+				out[i] = out[i].merge(ring)
+				joined = true
+				break
+		if not joined:
+			out.append(ring)
+	for i in out.size():
+		out[i] = out[i].intersection(Rect2(Vector2.ZERO, size).grow(-RING_EDGE))
+	if out.is_empty():
+		out.append(whole)
+	return out
+
+
+## The rectangle (px) round the whole of a combo: its place and the units it caught that are still there, clear of the panels.
+func _loop_of(c: Dictionary) -> Rect2:
+	var pts := _met_by(c)
 	var place := _event_pixel(c)
 	if pts.is_empty() or stage.near() < 0.5 or stage.room().has_point(place):
 		pts.append(place)
@@ -460,9 +498,12 @@ func _lay_pencil() -> void:
 		_pencil.word("joinword%d" % g, str(g + 1), at, GROUP_STEP, GreasePencilMark.Ink.THREAT)
 	if _word_left > 0.0 and _word_wait <= 0.0:
 		var c := _circled()
-		var loop := _loop_of(c) if not c.is_empty() else Rect2()
-		if loop.has_area():
-			_call.circle("combo", loop.get_center(), loop.size * 0.5, GreasePencilMark.Ink.PLAN, 3, PencilSet.AUTO, true)
+		var loops: Array[Rect2] = []
+		if not c.is_empty():
+			loops = _loops_of(c)
+		for i in loops.size():
+			if loops[i].has_area():
+				_call.circle("combo%d" % i, loops[i].get_center(), loops[i].size * 0.5, GreasePencilMark.Ink.PLAN, 3 + i, PencilSet.AUTO, true)
 	_lay_end()
 	if pointed["what"] != "":
 		var at := spot_of(pointed)
@@ -766,6 +807,14 @@ func _free_places() -> void:
 				_slot(_at(n))
 
 
+## Whether a unit's symbol stands so near screen pixel `at` that a small mark there only clutters it.
+func _crowded(at: Vector2) -> bool:
+	for u: Dictionary in _now["units"]:
+		if not u["out"] and int(u["corner"]) >= 0 and _at(int(u["corner"])).distance_to(at) < look.unit_px * CROWD * k():
+			return true
+	return false
+
+
 func _burns(corner: int) -> bool:
 	for z: Dictionary in _now["fires"]:
 		if (z["area"] as Array).has(float(corner)):
@@ -821,6 +870,8 @@ func _draw_over() -> void:
 		if (_now["containers"] as Array).has(float(f["street"])):
 			continue  # its container lies there
 		var m := model.middle(int(f["street"]))
+		if _crowded(stage.pixel(m[0])) and not live.has(i):
+			continue
 		if live.has(i):
 			_armed(stage.pixel(m[0]), 14.0 * s)
 		RaidBoardGlyphs.feature(_over, f["type"], stage.pixel(m[0]), 11.0 * s, look.plan_line, used.has(float(i)))
@@ -943,7 +994,7 @@ func _sites() -> void:
 			_empty_post(at, r)
 		_over.draw_circle(at + Vector2(0, 4) * k(), r, Palette.VINYL_EXTRUDE, true, -1.0, true)
 		_over.draw_circle(at, r, Palette.STICKER_DIE_CUT, true, -1.0, true)
-		_over.draw_circle(at, r * 0.86, Palette.DISABLED if lost else (Palette.CELL_PINK if q["kind"] == "HQ" else look.border), true, -1.0, true)
+		_over.draw_circle(at, r * 0.86, Palette.DISABLED if lost or (_over_now and aimed and stage.near() > 0.5) else (Palette.CELL_PINK if q["kind"] == "HQ" else look.border), true, -1.0, true)
 		RaidBoardGlyphs.site(_over, q["kind"], at, r * 0.56, Palette.VINYL_INK)
 		if aimed:
 			if not lost and not _over_now:
@@ -1044,7 +1095,7 @@ func _tint(u: Dictionary) -> Color:
 		return look.enemy
 	if int(u["back"]) > 0:
 		return look.orders
-	return look.enemy.darkened(0.35) if u["dark"] and stage.near() < 0.5 else look.enemy
+	return look.enemy.darkened(0.12) if u["dark"] and stage.near() < 0.5 else look.enemy
 
 
 # --- where the models stand ----------------------------------------------------------------
@@ -1139,11 +1190,32 @@ func out_from_under(p: Vector2, n: int) -> Vector2:
 			if on.distance_to(p) >= far or line[k].distance_to(line[k + 1]) < 0.1:
 				continue
 			var side := (line[k + 1] - line[k]).normalized().orthogonal()
-			var gone := (p - on).dot(side)
-			var way := _down_street(p, n, side if gone >= 0.0 else -side)
-			if absf(way.dot(side)) > 0.4:
-				return p + way * (far - absf(gone)) / absf(way.dot(side))
+			var best := p
+			var least := INF
+			for out: Vector2 in ([side, -side] if (model.corners[n] - on).dot(side) >= 0.0 else [-side, side]):  # its corner's side, unless only the other has a street
+				var way := _down_street(p, n, out)
+				if way.dot(out) <= 0.4:
+					continue
+				var to := p + way * (far - (p - on).dot(out)) / way.dot(out)
+				var off := _off_street(to, n)
+				if off < least - 1.0:
+					least = off
+					best = to
+			if least < INF:
+				return best
 	return p
+
+
+## How far `p` is from the nearest street of corner `n` (metres).
+func _off_street(p: Vector2, n: int) -> float:
+	var least := INF
+	for i in (model.data["streets"] as Array).size():
+		var s: Dictionary = model.data["streets"][i]
+		if int(s["a"]) == n or int(s["b"]) == n:
+			var line := model.course(i)
+			for k in line.size() - 1:
+				least = minf(least, Geometry2D.get_closest_point_to_segment(p, line[k], line[k + 1]).distance_to(p))
+	return least
 
 
 ## `ahead` as the street at `p` runs there: what drives, drives along its lane.
@@ -1220,7 +1292,7 @@ func _stand(delta: float) -> void:
 	var shine := stage.figures.torches.duplicate()
 	shine.append_array(stage.props.headlights())
 	stage.set_torches(shine)
-	stage.effects.stand_in(_spots.values() if stage.near() > 0.5 else [])
+	stage.stand_in(_spots.values() if stage.near() > 0.5 else [])
 
 
 static func _along(way: PackedVector2Array, d: float) -> Vector2:
@@ -1242,7 +1314,7 @@ func _holds() -> void:
 		if n <= 0 or not _spots.has(int(u["id"])):
 			continue
 		var c := look.trap_color(String(u["by"])) if String(u["by"]) != "" else look.jam
-		var at := stage.pixel(_spots[int(u["id"])]) + Vector2(0, BEAD.y * 1.3 * k())
+		var at := stage.pixel(_spots[int(u["id"])]) + Vector2(0, BEAD.y * 0.8 * k())
 		if Array(told).any(func(p: Vector2) -> bool: return p.distance_to(at) < BEAD.y * 2.4 * k()):
 			continue  # one tag tells it for all who stand together
 		told.append(at)
@@ -1267,8 +1339,8 @@ func _unit(u: Dictionary, at: Vector2, count: int) -> void:
 		var n := mini(6, int(u["hold"]))
 		for i in n:
 			var p := at + Vector2((i - (n - 1) * 0.5) * 10.0 * k(), r * 1.5)
-			_icons.draw_circle(p, 5.0 * k(), Palette.VINYL_EXTRUDE, true, -1.0, true)
-			_icons.draw_circle(p, 3.5 * k(), c, true, -1.0, true)
+			_icons.draw_circle(p, 6.0 * k(), Palette.VINYL_EXTRUDE, true, -1.0, true)
+			_icons.draw_circle(p, 4.2 * k(), c, true, -1.0, true)
 	elif int(u["next"]) >= 0 and _now["phase"] == "run" and _walked >= 1.0:
 		var way := model.path([int(u["corner"]), int(u["next"])])
 		var d := (stage.pixel(way[1]) - _at(int(u["corner"]))).normalized() * (-1.0 if int(u["back"]) > 0 else 1.0)
@@ -1277,6 +1349,8 @@ func _unit(u: Dictionary, at: Vector2, count: int) -> void:
 	if count > 1:
 		var font := Palette.display()
 		var px := roundi(UiTheme.font_px(UiTheme.LABEL) * k())
-		var p := at + Vector2(r * 0.55, r * 1.35)
-		_icons.draw_string_outline(font, p, str(count), HORIZONTAL_ALIGNMENT_LEFT, -1, px, roundi(7 * k()), Palette.VINYL_EXTRUDE)
+		var mid := at + Vector2(r * 1.05, r * 0.95)  # on its own dark tab, off the rim
+		var p := mid + Vector2(-font.get_string_size(str(count), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x * 0.5, font.get_ascent(px) * 0.42)
+		_icons.draw_circle(mid, px * 0.72, Palette.VINYL_INK, true, -1.0, true)
+		_icons.draw_string_outline(font, p, str(count), HORIZONTAL_ALIGNMENT_LEFT, -1, px, roundi(2 * k()), Palette.VINYL_INK)
 		_icons.draw_string(font, p, str(count), HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.TEXT_HI)

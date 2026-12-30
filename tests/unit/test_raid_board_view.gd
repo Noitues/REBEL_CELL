@@ -5,6 +5,8 @@ extends GutTest
 
 const DIR := "res://tools/raid_board_lab/fixtures/"
 const SCREEN := Vector2(1280, 720)
+## With a unit this near (metres) a trap's close look has the trap in it as well; else it is with whom it caught.
+const NEAR_TRAP := 235.0
 
 static var _city: RaidBoardCity
 
@@ -596,15 +598,17 @@ func test_a_close_look_shows_the_trap_with_whom_it_meets_and_the_combo_clear_of_
 			view.show_frame(i - 1, true)
 			view.show_frame(i)
 			var area := view._event_area(view.model.corners[n], n)
-			var who := (f["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0 and view.model.corners[int(u["corner"])].distance_to(view.model.corners[n]) < view.look.event_most.y)
+			var who := (f["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0)
+			var near := who.any(func(u: Dictionary) -> bool: return view.model.corners[int(u["corner"])].distance_to(view.model.corners[n]) < NEAR_TRAP)
 			if who.is_empty():
 				continue
 			looks += 1
-			assert_true(area.has_point(view.model.corners[n]), "%s %d: the trap is in it" % [raid, i])
+			if near:
+				assert_true(area.has_point(view.model.corners[n]), "%s %d: the trap is in it" % [raid, i])
 			if (f["jams"] as Array).any(func(z: Dictionary) -> bool: return int(z["at"]) == n):  # a JAM meets the traffic: its junction is the middle
 				assert_lt(area.get_center().distance_to(view.model.corners[n]), minf(area.size.x, area.size.y) * 0.25, "%s %d: the junction is the middle" % [raid, i])
 			else:
-				assert_true(who.any(func(u: Dictionary) -> bool: return area.has_point(view.model.corners[int(u["corner"])])), "%s %d: and a unit" % [raid, i])
+				assert_true(who.any(func(u: Dictionary) -> bool: return area.has_point(view.marks.out_from_under(view.model.corners[int(u["corner"])], int(u["corner"])))), "%s %d: and a unit" % [raid, i])
 			view.settle()
 			var c := view.marks._circled()
 			if not c.is_empty():

@@ -22,6 +22,7 @@ const MODELS := {
 }
 ## How much of a model the foam hides (share of its height).
 const SUNK := 0.16
+const SUNK_LOW := 0.06
 const ORDER := 6
 ## Where flames cling to a unit (shares of its height).
 const BURNS: Array[Vector3] = [Vector3(-0.3, 0.62, 0.15), Vector3(0.28, 0.4, 0.2), Vector3(0.05, 0.05, 0.3), Vector3(-0.2, 0.1, 0.25)]
@@ -120,7 +121,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		mat.set_shader_parameter(&"dim", look.dark_body if u["dark"] else 1.0)
 		for m: ShaderMaterial in [mat, mat.next_pass]:
 			m.set_shader_parameter(&"from_world", Projection(b.global_transform.affine_inverse()))
-			m.set_shader_parameter(&"sunk", SUNK if not free and u["by"] == "FOAM" and int(u["hold"]) > 0 else -100.0)
+			m.set_shader_parameter(&"sunk", (SUNK_LOW if u["kind"] == "SCOUT" else SUNK) if not free and u["by"] == "FOAM" and int(u["hold"]) > 0 else -100.0)
 		var pool: MeshInstance3D = b.get_node("Pool")
 		pool.global_transform = global_transform * Transform3D(Basis.from_scale(Vector3.ONE * look.pool_wide * bulk * look.metre * near), Vector3(q["at"].x, ROAD + 0.1, q["at"].y) * look.metre)
 		pool.visible = true
@@ -153,11 +154,14 @@ func break_up(id: int, kind: String, tint: Color, flat: float = 1.0) -> bool:
 		var at: Vector3 = (model.get_node(String(q["part"])) as Node3D).global_transform * (q["at"] as Vector3)
 		var own := b.global_transform.affine_inverse() * at
 		var paint: Color = q["color"]
+		var thrown := RaidBoardBits.thrown(Vector2(own.x, own.y - 0.5), i)
 		if flat < 1.0:  # they fly out from under its edges, as it lands
-			var out := Vector3(at.x - b.global_position.x, 0, at.z - b.global_position.z).normalized()
-			at += out * look.box_size.z * 0.55 * bulk * look.metre
-		var after := RaidBoardEffects.luck(i + 5) * 0.1 if flat < 1.0 else look.break_flash + look.break_seconds * (clampf(own.y / 1.35, 0.0, 1.0) * 0.7 + 0.3 * RaidBoardEffects.luck(i))
-		spots.append({"at": at, "color": tint if paint.a > 0.1 and paint.a < 0.9 else Color(paint, 1.0), "after": after, "way": RaidBoardBits.thrown(Vector2(own.x, own.y - 0.5), i)})
+			var out := Vector3.RIGHT.rotated(Vector3.UP, TAU * RaidBoardEffects.luck(i + 23))
+			at = b.global_position + out * look.box_size.x * lerpf(0.5, 0.62, RaidBoardEffects.luck(i + 29)) * bulk * look.metre
+			thrown = Vector2(out.dot(facing.x), out.dot(facing.y)) * lerpf(0.55, 1.6, RaidBoardEffects.luck(i + 37))
+			paint = Color(tint, 0.5) if i % (UNDER_BOX * 2) == 0 else paint
+		var after := RaidBoardEffects.luck(i + 5) * 0.05 if flat < 1.0 else look.break_flash + look.break_seconds * (clampf(own.y / 1.35, 0.0, 1.0) * 0.7 + 0.3 * RaidBoardEffects.luck(i))
+		spots.append({"at": at, "color": tint if paint.a > 0.1 and paint.a < 0.9 else Color(paint, 1.0), "after": after, "way": thrown})
 	bits.burst(spots, look.model_bit_high * look.body_high * bulk * look.metre, look.body_high * bulk * look.metre * 0.6)
 	(b.get_node("Pool") as Node3D).visible = false
 	_breaking.append({"body": b, "mat": _states[id]["mat"], "age": 0.0})

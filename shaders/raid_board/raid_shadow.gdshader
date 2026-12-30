@@ -14,5 +14,5 @@ void vertex() {
 
 void fragment() {
 	ALBEDO = vec3(0.004, 0.004, 0.02) + rb_fire(at.xz, rc_time(TIME)) * 0.5;
-	ALPHA = strength * mix(1.0, 0.55, low);
+	ALPHA = strength * mix(1.0, 0.16, low); // down there lamps light the street, and the sky throws next to no shadow
 }

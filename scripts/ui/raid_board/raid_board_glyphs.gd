@@ -117,7 +117,7 @@ static func trap_sticker(ci: CanvasItem, kind: String, at: Vector2, r: float, co
 		ci.draw_colored_polygon(put.call(flat, drop, 1.24), Color(Palette.VINYL_EXTRUDE, 0.6 * alpha))
 		ci.draw_colored_polygon(put.call(flat, Vector2.ZERO, 1.2), Color(Palette.STICKER_DIE_CUT, alpha))
 		ci.draw_colored_polygon(put.call(flat, Vector2.ZERO, 0.96), Color(color, alpha))
-		if curl < 0.35:
+		if curl < 0.6:
 			piece(ci, kind, at, r * 0.62, Color(Palette.VINYL_INK, alpha))
 		if curl <= 0.0:
 			ci.draw_colored_polygon(put.call(PackedVector2Array([Vector2(-0.9, -0.3) * r, Vector2(-0.62, -0.94) * r, Vector2(-0.1, -0.94) * r, Vector2(-0.9, 0.35) * r]), Vector2.ZERO, 0.96), Color(Palette.STICKER_DIE_CUT, 0.28 * alpha))
@@ -126,7 +126,7 @@ static func trap_sticker(ci: CanvasItem, kind: String, at: Vector2, r: float, co
 		for p in flap:
 			over.append(p - fold * 2.0 * (p.dot(fold) - keep) * 0.8)
 		ci.draw_colored_polygon(put.call(over, Vector2(0.08, 0.12) * r, 1.2), Color(Palette.VINYL_EXTRUDE, 0.5 * alpha))
-		ci.draw_colored_polygon(put.call(over, Vector2.ZERO, 1.2), Color(Palette.PAPER_ALT, alpha))
+		ci.draw_colored_polygon(put.call(over, Vector2.ZERO, 1.2), Color(Palette.PAPER_ALT.darkened(0.3), alpha))
 
 
 ## The glyph of trap `kind` alone: JAM three stacked lights, FOAM bubbles, ORDERS a turn-back arrow, FIRE a flame,

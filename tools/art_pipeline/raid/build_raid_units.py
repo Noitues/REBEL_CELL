@@ -14,7 +14,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from raid_kit import *  # noqa: E402,F403
 
-HIP, KNEE = (.115, .50, -.01), (.15, .285, .045)
+HIP, KNEE = (.12, .53, -.01), (.175, .305, .05)
 
 
 def aerial(m, foot, tip):
@@ -34,54 +34,55 @@ def trooper():
         m.add(plated(hip.lerp(knee, .12) + Vector((s * .012, 0, .008)), hip.lerp(knee, .88) + Vector((s * .012, 0, .008)), .125, .105, .135), SHELL, bevel=.012)
         m.add(slab(ngon(8, .05), -.07, .07), IRON, put=at(*knee, ry=90), bevel=.008)
         m.part(f"shin{i}", knee)
-        foot = Vector((s * .17, .075, -.02))
+        foot = Vector((s * .205, .075, -.02 + s * .035))
         m.add(limb(knee, foot, .04, .036), DARK)
         m.add(plated(knee + Vector((0, -.015, .015)), foot + Vector((0, .015, .008)), .125, .105, .14), SHELL, bevel=.012)
         m.add(box(.10, .07, .05, .8), SHELL_2, put=at(knee.x, knee.y + .005, knee.z + .065, rx=-12), bevel=.01)
-        m.add(loft([cut(.13, .24, 0, .03), cut(.13, .24, .035, .03), cut(.09, .12, .085, -.01)]), SHELL, put=at(foot.x), bevel=.01)
-    m.part("body", (0, .52, 0))
-    m.add(loft([cut(.17, .15, .455), cut(.25, .19, .50), cut(.24, .18, .56)]), DARK, bevel=.01)
-    m.add(box(.11, .11, .04, .8), SHELL, put=at(0, .49, .105, rx=8), bevel=.01)
+        m.add(loft([cut(.13, .24, 0, .03), cut(.13, .24, .035, .03), cut(.09, .12, .085, -.01)]), SHELL, put=at(foot.x, 0, s * .035, ry=s * 9), bevel=.01)
+    m.part("body", (0, .55, 0))
+    m.add(loft([cut(.15, .14, .475), cut(.24, .18, .52), cut(.22, .16, .575)]), DARK, bevel=.01)
+    m.add(box(.12, .11, .04, .8), SHELL, put=at(0, .515, .10, rx=8), bevel=.01)
     for s in (-1, 1):
-        m.add(box(.05, .12, .15, .8), SHELL_2, put=at(s * .15, .52, 0, rz=s * 10), bevel=.01)
-    m.add(limb((0, .55, 0), (0, .64, 0), .085, .1, 8), IRON)
-    front = lambda y: .20 - (y - .68) * .55
-    back = lambda y: -.17 + (y - .68) * .28
+        m.add(box(.05, .12, .15, .8), SHELL_2, put=at(s * .145, .545, 0, rz=s * 10), bevel=.01)
+    m.add(limb((0, .56, 0), (0, .68, 0), .062, .07, 8), DARK)
+    front = lambda y: .205 - (y - .71) * .8
+    back = lambda y: -.16 + (y - .71) * .28
     ring = lambda w, y: cut(w, front(y) - back(y), y, (front(y) + back(y)) / 2, .42, .88)
-    m.add(loft([cut(.25, .22, .60, .01, .4), ring(.42, .68), ring(.46, .80), ring(.36, .89), cut(.24, .17, .915, 0, .4)]), SHELL, bevel=.014)
-    m.panel(trap(.21, .135), at(0, .775, front(.775) + .002, rx=-29), rim=.013)
-    m.panel(trap(.24, .15), at(0, .775, back(.775) - .002, ry=180, rx=-15.6), rim=.013)
-    m.add(box(.16, .035, .03), DARK, put=at(0, .64, .175), bevel=.006)
+    m.add(loft([cut(.19, .18, .645, .01, .4), ring(.40, .71), ring(.49, .83), ring(.40, .905), cut(.22, .16, .925, 0, .4)]), SHELL, bevel=.014)
+    m.panel(trap(.29, .165), at(0, .805, front(.805) + .003, rx=-38.7), rim=.014)
+    m.panel(trap(.25, .155), at(0, .80, back(.80) - .002, ry=180, rx=-15.6), rim=.013)
+    m.add(box(.16, .035, .03), DARK, put=at(0, .672, .145), bevel=.006)
     for s in (-1, 1):
-        m.add(box(.055, .10, .05, .8), IRON, put=at(s * .14, .905, -.09), bevel=.008)                       # the joints of the shoulders
-        m.add(limb((s * .20, .82, 0), (s * .33, .81, 0), .055, .05, 8), DARK)
-        pad = at(s * .355, .835, 0, rz=-s * 16)
-        m.add(loft([cut(.11, .20, -.125, 0, .3), cut(.15, .27, -.05, 0, .25), cut(.15, .26, .08, 0, .25), cut(.10, .19, .12, 0, .3)]), SHELL, put=pad, bevel=.012)
-        m.panel(trap(.15, .125), pad @ at(s * .077, .015, 0, ry=s * 90), rim=.012)
-        m.add(box(.035, .07, .14, .7), SHELL_2, put=at(s * .27, .925, -.02, rz=s * 14), bevel=.008)
+        m.add(box(.055, .10, .05, .8), IRON, put=at(s * .14, .915, -.09), bevel=.008)                       # the joints of the shoulders
+        m.add(limb((s * .19, .84, 0), (s * .32, .825, 0), .05, .045, 8), DARK)
+        pad = at(s * .345, .845, 0, rz=-s * 20)
+        m.add(loft([cut(.07, .14, -.105, 0, .2), cut(.105, .205, -.045, 0, .2), cut(.105, .20, .055, 0, .2), cut(.06, .13, .085, 0, .2)]), SHELL, put=pad, bevel=.012)
+        m.panel(trap(.18, .13), pad @ at(s * .0545, .005, 0, ry=s * 90), rim=.012)
+        m.add(box(.03, .045, .12, .7), SHELL_2, put=at(s * .255, .925, -.02, rz=s * 14), bevel=.008)
     m.part("arm", (0, .74, .05))
-    for s, hand in ((-1, (-.15, .555, .245)), (1, (.13, .60, .27))):
-        elbow = Vector((s * .37, .615, .03))
-        m.add(limb((s * .35, .76, 0), elbow, .045, .04), DARK)
-        m.add(plated(Vector((s * .355, .73, 0)), elbow, .09, .08, .1), SHELL_2, bevel=.008)
+    for s, hand in ((-1, (-.17, .585, .24)), (1, (.14, .615, .33))):
+        elbow = Vector((s * .375, .64, .02))
+        m.add(limb((s * .335, .78, 0), elbow, .045, .04), DARK)
+        m.add(plated(Vector((s * .345, .75, 0)), elbow, .085, .075, .095), SHELL_2, bevel=.008)
         m.add(slab(ngon(8, .045), -.05, .05), IRON, put=at(*elbow, ry=90), bevel=.008)
         m.add(plated(elbow + Vector((0, 0, .01)), elbow.lerp(Vector(hand), .8), .105, .09, .11), SHELL, bevel=.012)
         m.add(box(.07, .07, .07), DARK, put=at(*hand), bevel=.014)
-    gun = at(.03, .585, .285, rz=9, ry=8)
+    gun = at(.04, .60, .31, rz=7, ry=-32, s=1.18)
     m.add(box(.34, .07, .055), DARK, put=gun, bevel=.01)
     m.add(box(.17, .045, .07), IRON, put=gun @ at(-.02, .05, 0), bevel=.008)
     m.add(limb((.15, .005, 0), (.40, .005, 0), .022, .02), DARK, put=gun)
     m.add(box(.10, .05, .05), IRON, put=gun @ at(.24, 0, 0), bevel=.008)
     m.add(box(.045, .11, .045), DARK, put=gun @ at(.04, -.075, 0, rz=12), bevel=.006)
     m.add(box(.13, .085, .045), DARK, put=gun @ at(-.21, -.012, 0), bevel=.01)
-    m.part("head", (0, .92, .02))
-    m.add(limb((0, .89, .01), (0, .95, .015), .055, .05, 8), DARK)
-    m.add(loft([cut(.12, .15, .925, .035, .5), cut(.165, .20, .955, .03, .5), cut(.17, .205, 1.01, .02, .5), cut(.12, .14, 1.065, .0, .5)]), SHELL, bevel=.01)
-    m.add(box(.045, .025, .17, .7), SHELL_2, put=at(0, 1.07, -.005, rx=6), bevel=.006)
-    m.add(box(.135, .05, .05), DARK, put=at(0, .985, .115), bevel=.006)
-    m.add(box(.112, .026, .03), GREEN, LAMP, put=at(0, .987, .132))
-    m.add(box(.08, .04, .04), SHELL_2, put=at(0, .942, .118), bevel=.008)
-    aerial(m, (-.14, .90, -.12), (-.18, 1.17, -.16))
+    m.part("head", (0, .93, .02))
+    skull = at(0, .04)
+    m.add(limb((0, .89, .01), (0, .99, .015), .05, .045, 8), DARK)
+    m.add(loft([cut(.12, .15, .925, .035, .5), cut(.165, .20, .955, .03, .5), cut(.17, .205, 1.01, .02, .5), cut(.12, .14, 1.065, .0, .5)]), SHELL, put=skull, bevel=.01)
+    m.add(box(.045, .025, .17, .7), SHELL_2, put=skull @ at(0, 1.07, -.005, rx=6), bevel=.006)
+    m.add(box(.135, .05, .05), DARK, put=skull @ at(0, .985, .115), bevel=.006)
+    m.add(box(.112, .026, .03), GREEN, LAMP, put=skull @ at(0, .987, .132))
+    m.add(box(.08, .04, .04), SHELL_2, put=skull @ at(0, .942, .118), bevel=.008)
+    aerial(m, (-.14, .91, -.12), (-.18, 1.22, -.16))
     return m
 
 

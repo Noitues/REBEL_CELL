@@ -11,8 +11,6 @@ const CAR := preload("res://assets/raid/props/car.glb")
 const GONE := 0.5
 ## How far (metres) an effect may still have to run when it is shown at once.
 const ALL := 100000.0
-## Bubbles stand on the street; how deep one sits in it, in shares of its radius.
-const SINK := 0.35
 const CORNER_REACH := 26.0
 ## Draw order: over the blueprint (1).
 const OVER := 3
@@ -26,6 +24,8 @@ const STACK_EACH := 7
 const SCORCH := preload("res://shaders/raid_board/raid_scorch.gdshader")
 const UNDER := 2
 const FOAM_LESS := 0.85
+## No column of smoke rises this near a unit (metres).
+const UNSMOKED := 45.0
 ## How a wreck wears its paint: burnt, its lamps dead.
 const WRECK := {"hot": 1.0, "wear": 1.2, "dim": 0.75, "blink": 1.0}
 
@@ -34,6 +34,7 @@ var model: RaidBoardModel
 ## The key of the fire that is no trap's.
 const PYRE := -1
 
+var _standing: PackedVector2Array = []  # where the units stand (city metres)
 var _foams: Dictionary = {}  # corner -> {node, mat, front, burnt, melt, dying}
 var _fires: Dictionary = {}  # corner -> {node, mat, front, dying}
 
@@ -73,6 +74,10 @@ func set_bulk(share: float) -> void:
 ## Shows frame `f`; `jump` with every effect as it is, not as it comes.
 func show_frame(f: Dictionary, jump: bool) -> void:
 	jump = jump or Settings.reduce_motion
+	_standing.clear()
+	for u: Dictionary in f["units"]:
+		if not u["out"] and int(u["corner"]) >= 0:
+			_standing.append(model.corners[int(u["corner"])])
 	var fires := {}
 	for z: Dictionary in f["fires"]:
 		fires[int(z["at"])] = z
@@ -148,22 +153,33 @@ func _swarm(mesh: Mesh, shader: Shader, count: int, over: int = OVER) -> Diction
 func _spill(z: Dictionary, jump: bool) -> Dictionary:
 	var ball := RaidBoardDebris.mesh_of(RaidBoardDebris.LUMPS[int(z["at"]) % 3])
 	var pts := _points(z["area"], look.foam_step)
-	var rows := 9
+	var rows := 18
 	var q := _swarm(ball, FOAM, pts.size() * rows)
 	var from := model.corners[int(z["at"])]
 	var spots := PackedVector2Array()
 	for i in pts.size() * rows:
+		var kind := i % rows
 		var side := Vector2(luck(i) - 0.5, luck(i + 991) - 0.5) * 2.0 * look.foam_wide
+		var turned := Basis.from_euler(Vector3(luck(i + 7), luck(i + 17), luck(i + 27)) * TAU)
+		var most := look.foam_bubble.y
+		var r := 0.0
+		var up := 0.0
+		if kind < 3:  # a sheet of it that closes the street
+			side *= 1.15
+			r = most * lerpf(0.7, 1.0, luck(i + 37))
+			turned = Basis(Vector3.UP, luck(i + 7) * TAU).scaled(Vector3(1.0, 0.45, 1.0))
+		elif kind < 5:  # flat tongues of it that run out over the kerb
+			side *= 1.35
+			r = most * lerpf(0.3, 0.55, luck(i + 37))
+			turned = Basis(Vector3.UP, atan2(-side.y, side.x) + (luck(i + 61) - 0.5) * 0.9).scaled_local(Vector3(2.4, 0.45, 0.8))
+		else:  # and heads on heads of it, high in the middle of the street, small on top
+			side *= 0.95
+			var high := 1.0 - pow(side.length() / (look.foam_wide * 1.4), 2.0)
+			r = maxf(look.foam_bubble.x, most * (lerpf(0.55, 0.8, luck(i + 37)) if kind < 8 else lerpf(0.24, 0.5, luck(i + 37))))
+			up = most * high * (0.25 if kind < 8 else 0.62)
 		var p := pts[i / rows] + side
-		# three sizes of lump: a few big ones, their half, and a skirt of small ones that runs out over the kerb
-		var size := 1.0 if i % rows == 0 else (0.6 if i % rows < 5 else 0.28)
-		if i % rows >= 5:
-			p = pts[i / rows] + side * (1.3 if i % rows < 7 else 2.1)
-		if i % rows >= 7:  # a low layer that closes the gap between two lanes
-			size = 0.55
-		var r := maxf(look.foam_bubble.x, look.foam_bubble.y * size * lerpf(0.6, 1.2, luck(i + 37))) * lerpf(1.0, 0.6, side.length() / (look.foam_wide * 1.5))
 		spots.append(p)
-		(q["mm"] as MultiMesh).set_instance_transform(i, Transform3D(Basis.from_euler(Vector3(luck(i + 7), luck(i + 17), luck(i + 27)) * TAU).scaled(Vector3(1.15, 0.85, 1.15) * r * look.metre), Vector3(p.x, r * (1.0 - SINK) * (0.85 if i % rows < 7 else 0.25), p.y) * look.metre))
+		(q["mm"] as MultiMesh).set_instance_transform(i, Transform3D(turned.scaled(Vector3.ONE * r * look.metre), Vector3(p.x, up, p.y) * look.metre))
 		(q["mm"] as MultiMesh).set_instance_custom_data(i, Color(p.distance_to(from), luck(i + 5), 0.0))
 	q["spots"] = spots
 	q["from"] = from
@@ -208,7 +224,7 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 		var p := small[i] + Vector2(luck(i + 611) - 0.5, luck(i + 311) - 0.5) * 1.7 * look.foam_wide
 		var h := look.flame_high.x * lerpf(0.55, 1.5, pow(luck(i + 71), 2.0)) * look.metre
 		mm.set_instance_transform(hearths.size() * each + i, Transform3D(Basis.from_scale(Vector3(h * 1.25, h, 1.0)), Vector3(p.x * look.metre, 0.3, p.y * look.metre)))
-		mm.set_instance_custom_data(hearths.size() * each + i, Color(p.distance_to(from), luck(i + 5), 0.0))
+		mm.set_instance_custom_data(hearths.size() * each + i, Color(p.distance_to(from), luck(i + 5) * 0.34, 0.0))
 	_scorch(q, hearths, from)
 	_smoke(q, z, from, hearths)
 	if jump:
@@ -218,14 +234,14 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 
 ## A fire of our own at city point `at`, where a raid ends: no rule knows of it.
 func bonfire(at: Vector2) -> void:
-	if not _fires.has(PYRE):
+	if not _fires.has(PYRE):  # it burns where the site is
 		pyre = at
 		var yaw := deg_to_rad(look.yaw_deg + look.low_turn)
 		var away := Vector2(cos(yaw), -sin(yaw))  # behind whoever comes for them
 		var spots := PackedVector2Array()
 		for side: float in [-1.0, -0.5, 0.5, 1.0]:
-			spots.append(at + away * look.road_half * 0.9 + away.orthogonal() * side * look.road_half * 1.6)
-		_fires[PYRE] = _light_up({"at": PYRE, "area": [], "spot": at + away * look.road_half * 1.1, "spots": spots}, false)
+			spots.append(at + away * look.road_half * (0.15 + 0.5 * absf(side)) + away.orthogonal() * side * look.road_half * 1.1)
+		_fires[PYRE] = _light_up({"at": PYRE, "area": [], "spot": at, "spots": spots}, false)
 		set_bulk(_bulk)
 
 
@@ -247,7 +263,8 @@ func _smoke(q: Dictionary, z: Dictionary, from: Vector2, hearths: PackedVector2A
 	var pts := _points(z["area"], look.smoke_step)
 	var stacks := PackedVector2Array([from])
 	for n in range(3, hearths.size(), STACK_EACH):
-		stacks.append(hearths[n])
+		if Array(_standing).all(func(p: Vector2) -> bool: return p.distance_to(hearths[n]) > UNSMOKED):  # none before a unit
+			stacks.append(hearths[n])
 	var s := _swarm(RaidBoardDebris.mesh_of(RaidBoardDebris.LUMPS[1]), SMOKE, pts.size() + stacks.size() * PUFFS, SMOKE_OVER)
 	for i in stacks.size() * PUFFS:
 		var n := i / PUFFS
@@ -292,16 +309,13 @@ func _process(delta: float) -> void:
 	_sweep(delta)
 
 
-## The units stand at `spots` (city metres): what lies round them is trodden down.
-func stand_in(spots: Array) -> void:
-	var out := PackedVector4Array()
-	for p: Vector2 in spots.slice(0, 12):
-		out.append(Vector4(p.x * look.metre, p.y * look.metre, look.body_high * _bulk * look.metre * 0.75, 0.0))
-	while out.size() < 12:
-		out.append(Vector4.ZERO)
+## The units stand at `out` (world x, z, reach): what lies round them is trodden down, and flames before them are low. `low`: seen from the street.
+func stand_in(out: PackedVector4Array, low: bool) -> void:
+	for q: Dictionary in _fires.values():
+		(q["mat"] as ShaderMaterial).set_shader_parameter(&"stands", out)
 	for q: Dictionary in _foams.values():
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"stands", out)
-		(q["mat"] as ShaderMaterial).set_shader_parameter(&"over", 8.0 if spots.is_empty() else 1.0)
+		(q["mat"] as ShaderMaterial).set_shader_parameter(&"over", 1.0 if low else 8.0)
 
 
 ## Moves every effect on by `delta` seconds and frees what is gone.

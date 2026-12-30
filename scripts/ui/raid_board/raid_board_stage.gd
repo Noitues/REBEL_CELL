@@ -152,6 +152,17 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2) -> void:
 
 
 ## The torches of the units in a blackout: world x, z and the way they shine, each.
+## Units stand at `spots` (city metres), seen from the street, or none are to be made room for: foam, flames and lamp posts mind them.
+func stand_in(spots: Array) -> void:
+	var out := PackedVector4Array()
+	for p: Vector2 in spots.slice(0, SPOTS):
+		out.append(Vector4(p.x * look.metre, p.y * look.metre, look.body_high * bulk * look.metre * 0.75, 0.0))
+	while out.size() < SPOTS:
+		out.append(Vector4.ZERO)
+	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"stands", out)
+	effects.stand_in(out, not spots.is_empty())
+
+
 func set_torches(torches: PackedVector4Array) -> void:
 	torches.resize(mini(torches.size(), SPOTS))
 	while torches.size() < SPOTS:
@@ -280,7 +291,12 @@ func near() -> float:
 	return smoothstep(look.near_zoom.x, look.near_zoom.y, zoom())
 
 
-## The rest of the city steps back from the event round city point `at`, `reach` metres wide, for a moment.
+## What hides the event at `at` sinks to its foot `reach` metres round it, `share` of the way.
+func open_up(at: Vector2, reach: float, share: float) -> void:
+	_all(&"open_at", Vector4(at.x * look.metre, at.y * look.metre, reach * look.metre, share))
+
+
+## The city steps back from the event at `at`, `reach` metres round it, for `seconds`.
 func quiet(at: Vector2, reach: float, seconds: float = look.hush_seconds) -> void:
 	_hush = Vector4(at.x * look.metre, at.y * look.metre, reach * look.metre, 0.0)
 	_hush_left = seconds

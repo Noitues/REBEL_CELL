@@ -19,6 +19,7 @@ const DUST_ORDER := 12
 ## Seconds stones lie before they go, and take to go; seconds the street takes to crack.
 const LIE := 4.0
 const GO := 0.4
+const DUST_AT := 0.05
 ## What is left of a roadblock lies this much longer.
 const STAY := 4.0
 const CRACKING := 0.12
@@ -27,6 +28,12 @@ const FLASHING := 0.28
 const FLASH := preload("res://shaders/raid_board/raid_flash.gdshader")
 ## How much of its speed a stone keeps as it bounces.
 const BOUNCE := 0.32
+## Broken pieces are lined this much thinner than what they broke off.
+const LINE_SHARE := 0.6
+const SPARKING := 0.3
+const SPARK := 1.0
+## Hard streaks in three flat tones: hardly any of it blooms.
+const SPARK_LIGHT: Array[float] = [1.15, 0.8, 0.45]
 
 var look: RaidBoardLookData
 ## What things are of their size on the map: smaller down in the street.
@@ -82,7 +89,8 @@ func dust(at: Vector3, share: float = 1.0) -> void:
 	node.material_override = mat
 	node.custom_aabb = AABB(Vector3.ONE * -2000.0, Vector3.ONE * 4000.0)
 	add_child(node)
-	_clouds.append({"node": node, "mat": mat, "t": 0.0})
+	mat.set_shader_parameter(&"age", DUST_AT)
+	_clouds.append({"node": node, "mat": mat, "t": DUST_AT * look.dust_seconds})  # it is there with the blow
 
 
 ## A pale light on the street where something heavy lands at world point `at`, for a moment.
@@ -110,7 +118,7 @@ func throw(at: Vector3, count: int, kind: String, along: Vector3 = Vector3.ZERO)
 		var slab := kind in ["WALL", "BOX"] and i % (3 if kind == "WALL" else 2) == 0
 		var b := MeshInstance3D.new()
 		b.mesh = mesh_of(BROKEN[i % 3] if half else LUMPS[i % 3] if kind == "FOAM" else SLABS[(i / 2) % 3])
-		var size := look.wall_high * bulk * look.metre * ((0.62 if kind == "WALL" else 0.44) if slab else lerpf(0.06, 0.2, pow(RaidBoardEffects.luck(i + 3), 2.0)) * (1.6 if kind == "FOAM" else 1.0))
+		var size := look.wall_high * bulk * look.metre * ((0.62 if kind == "WALL" else 0.44) if slab else lerpf(0.1, 0.24, pow(RaidBoardEffects.luck(i + 3), 2.0)) * (1.6 if kind == "FOAM" else 1.0))
 		if half:
 			size = look.wall_high * bulk * look.metre
 		if kind == "FOAM":
@@ -121,7 +129,7 @@ func throw(at: Vector3, count: int, kind: String, along: Vector3 = Vector3.ZERO)
 			foam.set_shader_parameter(&"tone", look.foam_body)
 			b.material_override = foam
 		else:
-			b.material_override = RaidBoardParts.skin(size, ORDER, true)
+			b.material_override = _thin(RaidBoardParts.skin(size, ORDER, true), size)
 			if not half and not slab:  # a small stone has a thin line
 				((b.material_override as ShaderMaterial).next_pass as ShaderMaterial).set_shader_parameter(&"width", look.chip_line)
 				b.scale.y *= 0.6
@@ -142,6 +150,41 @@ func throw(at: Vector3, count: int, kind: String, along: Vector3 = Vector3.ZERO)
 		if half:  # heavy: a short hop and a slide
 			far = HALF_FAR * (1.0 + 0.35 * (i % 2)) * bulk
 		_stones.append({"node": b, "v": Vector3(way.x * far, lerpf(26.0, 74.0, RaidBoardEffects.luck(i + 20)) * (0.45 if half else 0.6 if slab else 1.0) * lerpf(1.0, bulk, 0.6), way.y * far), "spin": Vector3(way.y, way.x, 1.0) * lerpf(4.0, 14.0, RaidBoardEffects.luck(i + 5)) * (0.4 if half else 1.0), "t": -STAY if kind == "WALL" else 0.0, "size": size, "rest": 0.24 if half else 0.5, "floor": at.y})
+
+
+## Paint for a piece `size` big: the smaller it is, the thinner its lines.
+func _thin(mat: ShaderMaterial, size: float) -> ShaderMaterial:
+	var share := clampf(size / (look.wall_high * bulk * look.metre), 0.3, 1.0) * LINE_SHARE
+	for m: ShaderMaterial in [mat, mat.next_pass]:
+		var key := &"line" if m == mat else &"width"
+		m.set_shader_parameter(key, float(m.get_shader_parameter(key)) * share)
+	return mat
+
+
+## `count` sparks fly from world point `at`, most of them `along`.
+func sparks(at: Vector3, count: int, along: Vector3) -> void:
+	if Settings.reduce_effects:
+		return
+	var tones: Array[StandardMaterial3D] = []
+	for t in SPARK_LIGHT.size():
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_color = [look.lamp, look.fire, look.fire][t] * SPARK_LIGHT[t]
+		mat.render_priority = DUST_ORDER + 1
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		tones.append(mat)
+	var bar := BoxMesh.new()
+	bar.size = Vector3(0.14, 0.14, 2.6)
+	for i in count:
+		var b := MeshInstance3D.new()
+		b.mesh = bar
+		b.material_override = tones[i % tones.size()]
+		var way := (along + Vector3(RaidBoardEffects.luck(i) - 0.5, 0.0, RaidBoardEffects.luck(i + 31) - 0.5) * 2.4).normalized()
+		var v := way * lerpf(40.0, 95.0, RaidBoardEffects.luck(i + 7)) * bulk + Vector3.UP * lerpf(20.0, 70.0, RaidBoardEffects.luck(i + 13)) * bulk
+		b.basis = Basis.looking_at(v.normalized())
+		b.position = at + Vector3.UP * 0.6
+		add_child(b)
+		_stones.append({"node": b, "v": v, "spin": Vector3.ZERO, "t": LIE - SPARKING * lerpf(0.4, 1.0, RaidBoardEffects.luck(i + 3)), "size": SPARK * bulk, "rest": 0.1, "floor": at.y})
 
 
 ## The street is broken at world point `at`, for as long as `key` is not healed; `at_once` without its cracking.
@@ -165,11 +208,11 @@ func crack(key: int, at: Vector3, at_once: bool) -> void:
 		var turn := TAU * i / look.plates + RaidBoardEffects.luck(i + key) * 0.4
 		var way := Vector2(cos(turn), sin(turn) * 0.75) * look.box_size.x * lerpf(0.52, 0.66, RaidBoardEffects.luck(i + 9)) * bulk * look.metre
 		var size := look.box_size.y * bulk * look.metre * lerpf(0.26, 0.5, RaidBoardEffects.luck(i + key + 3))
-		b.material_override = RaidBoardParts.skin(size, CRACK_ORDER + 1, true)
+		b.material_override = _thin(RaidBoardParts.skin(size, CRACK_ORDER + 1, true), size)
 		b.position = Vector3(way.x, size * 0.12, way.y)
 		b.basis = (Basis(Vector3.UP, -turn) * Basis(Vector3.BACK, lerpf(0.25, 0.6, RaidBoardEffects.luck(i + 40))) * Basis(Vector3.RIGHT, PI * 0.5)).scaled(Vector3.ONE * size)
 		node.add_child(b)
-	_cracks[key] = {"node": node, "mat": mat, "t": CRACKING if at_once else 0.0}
+	_cracks[key] = {"node": node, "mat": mat, "t": CRACKING if at_once else CRACKING * 0.4}
 
 
 func heal(key: int) -> void:

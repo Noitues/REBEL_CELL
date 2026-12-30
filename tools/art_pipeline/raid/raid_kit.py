@@ -16,7 +16,7 @@ from mathutils.bvhtree import BVHTree
 
 PAINT, LAMP, SIGN_DIM, SIGN_CORE = 1.0, 0.0, 0.5, 0.75
 FAR = 9.0
-SPILL = 0.13
+SPILL = 0.075
 RAYS = 20
 SHADE_FAR = 0.35
 

@@ -29,7 +29,9 @@ const OVER := 6.0
 const LANE := 7.0
 ## Of the cars in a JAM this many have their headlights on, which shine this far (1 = a unit's torch; squared).
 const HEADLIGHTS := 5
-const CAR_LIGHT := 0.72
+const CAR_LIGHT := 0.5
+## From close a jam's lanes are full this far (shares of jam_queue).
+const QUEUE := 0.7
 ## A sign stands on the pavement of its corner, this many half roads from the middle.
 const KERB := 1.3
 ## A container's one bounce: seconds, metres.
@@ -182,7 +184,7 @@ func advance(delta: float, near: float) -> void:
 			w.position.y += 2.0 * look.metre * shove
 			if beat < delta and near > 0.5:  # a blow: its stones and dust
 				debris.throw(at_street(e), RAM_STONES, "RAM")
-				debris.dust(at_street(e), 0.28)
+				debris.dust(at_street(e), 0.1)
 	if _arrows != null:
 		(_arrows.material_override as ShaderMaterial).set_shader_parameter(&"over", 60.0 * (1.0 - low))
 	for e: int in _boxes:
@@ -207,6 +209,8 @@ func _put_sign(kind: String, n: int) -> MeshInstance3D:
 	var node := _model_of("%s%d" % [kind, n], kind, SIGNS[kind], look.prop_high)
 	(node.material_override as ShaderMaterial).set_shader_parameter(&"wear", 0.8)
 	(node.material_override as ShaderMaterial).set_shader_parameter(&"stain", look.rust.darkened(0.35))
+	if kind == "JAM":
+		(node.material_override as ShaderMaterial).set_shader_parameter(&"paint_all", look.old_paint)
 	(node.material_override as ShaderMaterial).set_shader_parameter(&"sign_color", look.enemy if kind == "JAM" else look.trap_color(kind))
 	return node
 
@@ -250,8 +254,11 @@ func pile(z: Dictionary, jump: bool) -> Dictionary:
 				gone += look.car_step * (0.8 + 0.4 * RaidBoardEffects.luck(spots.size() + 60))
 	if not _meshes.has("car"):
 		_meshes["car"] = RaidBoardDebris.mesh_of(SEDAN)
+	var afar := spots.size()  # those show on the map; from close they are small, so others stand bumper to bumper
+	for n: float in z["area"]:
+		_gridlock(int(n), spots)
 	var shine := PackedVector4Array()
-	for i in mini(HEADLIGHTS, spots.size()):
+	for i in range(afar, mini(afar + HEADLIGHTS, spots.size())):
 		var d: Vector2 = spots[i][1] * CAR_LIGHT
 		var nose: Vector2 = spots[i][0] + spots[i][1] * look.car_long * 0.2
 		shine.append(Vector4(nose.x * look.metre, nose.y * look.metre, d.x, d.y))
@@ -263,7 +270,7 @@ func pile(z: Dictionary, jump: bool) -> Dictionary:
 	for i in spots.size():
 		var d: Vector2 = spots[i][1]
 		mm.set_instance_transform(i, Transform3D(Basis(Vector3(d.y, 0, -d.x), Vector3.UP, Vector3(d.x, 0, d.y)).scaled(Vector3.ONE * look.car_long * look.metre), _world(spots[i][0], 1.4)))
-		mm.set_instance_custom_data(i, Color(spots[i][2], RaidBoardEffects.luck(i + 7), 0, 0))
+		mm.set_instance_custom_data(i, Color(spots[i][2], RaidBoardEffects.luck(i + 7), 1.0 if i < afar else 2.0, 0))
 	var mat := ShaderMaterial.new()
 	mat.shader = CAR
 	mat.render_priority = ORDER
@@ -274,6 +281,32 @@ func pile(z: Dictionary, jump: bool) -> Dictionary:
 	node.custom_aabb = AABB(Vector3.ONE * -2000.0, Vector3.ONE * 4000.0)
 	add_child(node)
 	return {"node": node, "mat": mat, "shine": shine, "front": ALL if jump else -look.hit_hold * look.spread_speed, "dying": false, "left": POP}
+
+
+## The jam at corner `n` as it is from close, added to `spots` as pile() has them: four that met in the middle, and full lanes behind them.
+func _gridlock(n: int, spots: Array[Array]) -> void:
+	var at := _model.corners[n]
+	var long := look.car_long * look.low_bulk
+	var from := spots.size()
+	for i in 4:
+		var turn := i * TAU / 4.0 + 0.35 + 0.5 * RaidBoardEffects.luck(i + n)
+		spots.append([at + Vector2.RIGHT.rotated(turn) * long * 0.8, -Vector2.RIGHT.rotated(turn + 0.6), 20.0])
+	for s in (_model.data["streets"] as Array).size():
+		var q: Dictionary = _model.data["streets"][s]
+		if (int(q["a"]) != n and int(q["b"]) != n) or q["kind"] == "tunnel":
+			continue
+		var line := _model.course(s).duplicate()
+		if int(q["b"]) == n:
+			line.reverse()
+		for side: float in [-1.0, 1.0]:
+			var gone := look.road_lane + long * lerpf(0.8, 1.2, RaidBoardEffects.luck(spots.size() + 11))
+			while gone < minf(look.jam_queue * QUEUE, PencilShapes.length_of(line) * 0.8):
+				var part := PencilShapes.trim(line, gone, gone + 1.0)
+				var d := (part[part.size() - 1] - part[0]).normalized() if part.size() > 1 else Vector2.ZERO
+				var there := part[0] + d.orthogonal() * side * look.road_lane * 0.45 if part.size() > 1 else Vector2.INF
+				if d != Vector2.ZERO and spots.slice(from).all(func(o: Array) -> bool: return (o[0] as Vector2).distance_to(there) > long * 0.9):  # none in another
+					spots.append([there, -d.rotated((RaidBoardEffects.luck(spots.size()) - 0.5) * 0.4) * (1.0 if side < 0.0 else -1.0), gone if side < 0.0 else look.jam_queue - gone])  # who leaves stopped first at the far end
+				gone += long * lerpf(1.12, 1.5, RaidBoardEffects.luck(spots.size() + 60))
 
 
 ## Cars that stand at the kerbs of the raid's streets and at `yards` ([city point, the way it faces] each), seen in the close look only.
@@ -538,4 +571,6 @@ func _box_way(e: int) -> Basis:
 func _burst(e: int) -> void:
 	var way: Vector3 = _blows.get(e, Vector3.ZERO)
 	debris.throw(at_street(e), look.chunks, "WALL", way)
+	debris.flash(at_street(e), 0.6)
+	debris.sparks(at_street(e) - way * look.wall_high * bulk * look.metre * 0.3, 16, way)
 	debris.dust(at_street(e) + way * look.wall_high * bulk * look.metre, 1.0)

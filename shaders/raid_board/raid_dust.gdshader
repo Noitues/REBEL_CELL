@@ -22,16 +22,16 @@ void vertex() {
 
 float puff(vec2 p) {
 	float swirl = age * 1.3;
-	return 1.0 - length(p) * 1.12 - (0.62 - rb_cloud(p * 1.25 + seed * 31.0 + vec2(0.0, swirl))) * 1.05;
+	return 1.0 - length(p) * 1.12 - (0.62 - (rb_noise(p * 1.5 + seed * 31.0 + vec2(0.0, swirl)) * 0.68 + rb_noise(p * 3.4 + seed * 17.0) * 0.32)) * 1.05;
 }
 
 void fragment() {
 	vec2 p = (UV - 0.5) * 2.0;
 	p.y = -p.y;
 	float d = puff(p);
-	float a = smoothstep(0.0, 0.1, d - age * age * 0.55);
+	float a = smoothstep(0.0, 0.07, d - age * age * 0.55);
 	float relief = d - puff(p + vec2(-0.1, 0.13)); // the side to the light is thinner behind it
-	vec3 col = tone * (relief + 0.12 * p.y > 0.05 ? vec3(1.0) : (relief + 0.12 * p.y > -0.05 ? vec3(0.55, 0.54, 0.52) : vec3(0.26, 0.25, 0.26)));
+	vec3 col = tone * (relief + 0.12 * p.y > 0.05 ? vec3(0.86, 0.85, 0.84) : (relief + 0.12 * p.y > -0.05 ? vec3(0.6, 0.59, 0.58) : vec3(0.24, 0.24, 0.28)));
 	ALBEDO = (col + rb_fire(at, rc_time(TIME)) * 0.4) * mix(1.0, 0.45, rb_dark(at));
-	ALPHA = a * 0.8 * (1.0 - smoothstep(0.4, 1.0, age)) * smoothstep(0.0, 0.03, age);
+	ALPHA = a * 0.86 * (1.0 - smoothstep(0.4, 1.0, age));
 }

@@ -51,9 +51,11 @@ const ZONES := 3
 @export var parapet: Vector2 = Vector2(1.5, 2.4)
 ## The shops' awnings: how far out, how high they hang at the wall and at their edge (metres).
 @export var awning: Vector3 = Vector3(4.2, 9.2, 6.6)
+## Of the walls on a street this share has a sign that stands out from it.
+@export_range(0.0, 1.0) var blade_signs: float = 0.8
 @export var sky: Color = Color("#05070f")
 @export var water: Color = Color("#122736")
-@export var asphalt: Color = Color("#080b16")
+@export var asphalt: Color = Color("#141c28")
 ## Ground, buildings and roof lines of: corp ground, the DMZ, your ground.
 @export var ground: PackedColorArray = [Color("#0d1224"), Color("#241f14"), Color("#0f2219")]
 @export var building: PackedColorArray = [Color("#1a1d38"), Color("#33291b"), Color("#1d3230")]
@@ -92,17 +94,17 @@ const ZONES := 3
 
 @export_group("Events")
 ## How far the rest of the city steps back for an event, and for how long.
-@export_range(0.0, 1.0) var hush: float = 0.5
+@export_range(0.0, 1.0) var hush: float = 0.22
 @export var hush_seconds: float = 1.7
 ## Foam: metres between its bubbles along a street, how wide it spreads, bubble radius (least, most), metres a second.
 @export var foam_step: float = 7.0
 @export var foam_wide: float = 23.0
-@export var foam_bubble: Vector2 = Vector2(6, 27)
+@export var foam_bubble: Vector2 = Vector2(5, 21)
 ## The foam itself, set hard and dirty (its sticker keeps the brighter `foam`).
-@export var foam_body: Color = Color("#d5f0ea")
+@export var foam_body: Color = Color("#def5ee")
 @export var spread_speed: float = 420.0
 ## Flames: metres between them, their height (least, most).
-@export var flame_step: float = 7.0
+@export var flame_step: float = 4.0
 ## Fire gathers in hearths this far apart (metres), each as wide as this, some of them half as big again and some half.
 @export var hearth_step: float = 34.0
 @export var hearth_wide: float = 13.0
@@ -132,13 +134,13 @@ const ZONES := 3
 @export var body_high: float = 84.0
 @export var body_gap: float = 96.0
 ## How much room a kind takes beside another, in shares of that.
-@export var girth: Dictionary[StringName, float] = {&"TROOPER": 0.85, &"SCOUT": 1.15, &"BIKE": 1.0, &"TRUCK": 1.6, &"COMMANDER": 1.5}
+@export var girth: Dictionary[StringName, float] = {&"TROOPER": 1.1, &"SCOUT": 1.15, &"BIKE": 1.0, &"TRUCK": 1.9, &"COMMANDER": 1.5}
 ## A unit that is out: seconds it stands white, seconds it takes to come apart, seconds a digit of it flies; how many
 ## digits a model and a symbol on the map make, and how tall one is (shares of the model's height, the symbol's radius).
 @export var break_flash: float = 0.1
 @export var break_seconds: float = 0.7
 @export var bit_seconds: float = 1.0
-@export var model_bits: int = 90
+@export var model_bits: int = 68
 @export var symbol_bits: int = 16
 @export var model_bit_high: float = 0.24
 @export var symbol_bit_high: float = 1.6
@@ -162,6 +164,8 @@ const ZONES := 3
 ## A JAM's traffic: a car's length, metres from one to the next, how far it queues down each street.
 @export var car_long: float = 54.0
 @export var car_step: float = 54.0
+## What the years left of a traffic light's yellow.
+@export var old_paint: Color = Color("#c8a878")
 @export var jam_queue: float = 210.0
 ## How fast a BLACKOUT runs, in shares of spread_speed.
 @export var dark_speed: float = 2.2
@@ -190,10 +194,10 @@ const ZONES := 3
 @export var ram_charge: float = 0.7
 @export var ram_back: float = 0.45
 @export var ram_stay: float = 2.2
-@export var ram_look: Vector2 = Vector2(124, 78)
+@export var ram_look: Vector2 = Vector2(110, 69)
 @export var chunks: int = 26
 ## How much the lights of the city and of the machines bloom.
-@export_range(0.0, 2.0) var bloom: float = 0.8
+@export_range(0.0, 2.0) var bloom: float = 1.1
 ## A container that is dropped on a street: its size (metres: along, up, across), its paint, how high it starts, how long it falls, and
 ## how much later each further wreck comes down; what is left of the height of a unit under it.
 @export var box_size: Vector3 = Vector3(120, 52, 52)
@@ -213,11 +217,15 @@ const ZONES := 3
 ## (metres) it keeps round the event.
 @export var zoom_seconds: float = 0.55
 @export var close_seconds: float = 2.6
-@export var close_grow: Vector2 = Vector2(50, 40)
-@export var close_least: Vector2 = Vector2(132, 82)
+## It waits this long down there for another event that comes right after.
+@export var linger: float = 1.6
+@export var close_grow: Vector2 = Vector2(20, 15)
+@export var close_least: Vector2 = Vector2(116, 72)
 ## It shows the place and whom it meets, the units first, up to `event_most` metres apart, and more of the raid as long as that stays within `close_most`.
-@export var close_most: Vector2 = Vector2(245, 166)
-@export var event_most: Vector2 = Vector2(440, 330)
+@export var close_most: Vector2 = Vector2(222, 150)
+## Round a jam what hides it is cut away this far (metres).
+@export var open_wide: float = 26.0
+@export var event_most: Vector2 = Vector2(105, 80)
 ## How wide (metres) what the player looks at is, a step of the wheel each.
 @export var look_steps: PackedFloat32Array = [1100.0, 560.0, 200.0]
 ## Down in the street: the camera sinks and turns when what it shows is narrower than y metres, and is all the way down at x.
@@ -228,7 +236,7 @@ const ZONES := 3
 @export var low_pitch: float = 44.0
 @export var low_turn: float = 28.0
 ## What units and things there are of their size on the map, so they fit the streets.
-@export_range(0.1, 1.0) var low_bulk: float = 0.36
+@export_range(0.1, 1.0) var low_bulk: float = 0.31
 ## That size when the look is x metres wide; full size again at y, where they would be too small to read.
 @export var bulk_wide: Vector2 = Vector2(400, 1000)
 ## The raid's streets as places: half their width and half their roadway (metres). Buildings keep clear of them.
@@ -254,7 +262,7 @@ const ZONES := 3
 @export var hit_hold: float = 0.09
 @export var hit_seconds: float = 0.38
 @export var hit_wide: float = 120.0
-@export_range(0.0, 1.0) var hit_light: float = 0.75
+@export_range(0.0, 1.0) var hit_light: float = 0.35
 @export var hit_kick: float = 9.0
 
 @export_group("Marks")

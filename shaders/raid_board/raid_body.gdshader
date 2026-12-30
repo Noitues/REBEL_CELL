@@ -21,6 +21,7 @@ uniform vec3 paint_all : source_color = vec3(1.0); // over all of its paint
 uniform vec3 stain : source_color = vec3(0.6, 0.42, 0.27);
 uniform vec4 lamp_at = vec4(0.0); // the street lamp nearest to it (world), w = how much of its light comes this far
 uniform vec3 lamp_color : source_color = vec3(1.0, 0.8, 0.5);
+uniform float neon = 1.0; // the tubes on both sides of the street along its edges
 uniform float line = 0.0042; // half an ink line, in lengths of the model
 varying vec3 fig;
 varying float up;
@@ -72,7 +73,7 @@ void fragment() {
 		paint *= 0.9 + 0.2 * fine.x;
 		if (big.x + 0.35 * fine.x < wear * (0.45 + 0.4 * low) && fine.y > 0.05) paint = mix(paint, rb_linear(stain) * (0.35 + bright), 0.35 + 0.35 * fine.x);
 		if (fine.x > 1.0 - 0.1 * wear && big.x > 0.5) paint *= 0.4;
-		paint *= lit > 0.62 ? vec3(0.5, 0.53, 0.58) : (lit > 0.05 ? vec3(0.27, 0.29, 0.33) : vec3(0.09, 0.105, 0.15));
+		paint *= lit > 0.62 ? vec3(0.62, 0.64, 0.68) : (lit > 0.05 ? vec3(0.32, 0.34, 0.385) : vec3(0.105, 0.12, 0.17));
 		// a night street: the sky gives little, the nearest lamp and the fires the rest, in hard steps
 		vec3 bare = rb_linear(COLOR.rgb) * paint_all;
 		float to_lamp = dot(way, normalize(lamp_at.xyz - at));
@@ -86,14 +87,18 @@ void fragment() {
 			paint *= 1.0 - 0.92 * max(in_line.x, max(in_line.y, in_line.z));
 		}
 		paint *= dim;
-		paint += sign_color * sign_color * UV2.y * (0.25 + 0.75 * UV2.y) * 0.95 * (0.3 + bright);
+		paint += sign_color * sign_color * UV2.y * UV2.y * 0.55 * (0.3 + bright);
 		float edge = 1.0 - abs(dot(way, normalize(INV_VIEW_MATRIX[2].xyz)));
-		paint += vec3(0.035, 0.055, 0.075) * step(0.72, edge) * step(-0.1, way.y); // a cold line of sky light
+		paint += vec3(0.07, 0.1, 0.13) * step(0.74, edge) * step(-0.1, way.y); // a cold line of sky light
+		vec2 across = normalize(INV_VIEW_MATRIX[0].xz);
+		float side = dot(way.xz, across);
+		vec3 tube = rb_neon(side > 0.0 ? 0.1 : 0.6);
+		paint += tube * (0.05 + bare * 0.55) * step(0.52, abs(side)) * step(way.y, 0.6) * (0.35 + 0.65 * step(0.5, edge)) * neon * (1.0 - rb_dark(at.xz)) * (1.0 - hot);
 		col = mix(paint, paint * 0.85 + vec3(1.0, 0.56, 0.2) * 0.7 * smoothstep(0.5, 0.75, edge) * step(-0.2, -way.y) + fire_color * (0.05 + 0.08 * sin(rc_time(TIME) * 11.0 + at.x)) * max(0.2, -way.y + 0.8), hot);
 	} else if (COLOR.a < 0.12) col = rb_linear(COLOR.rgb) * 1.9 * (1.0 - blink * step(0.5, fract(rc_time(TIME) * 1.4))) * (UV2.y > 0.1 && fract(rc_time(TIME) * 1.5 + UV2.y) > 0.5 ? 0.3 : 1.0);
-	else if (COLOR.a < 0.37) col = sign_color * sign_color * vec3(2.6, 2.0, 2.0); // the symbol is a lamp: it shines the same in any light
-	else if (COLOR.a < 0.62) col = sign_color * sign_color * vec3(1.5, 1.2, 1.2);
-	else col = mix(sign_color, vec3(1.0), 0.45) * 2.4;
+	else if (COLOR.a < 0.37) col = sign_color * sign_color * vec3(1.6, 1.1, 1.0); // the symbol is a lamp: it shines the same in any light
+	else if (COLOR.a < 0.62) col = rb_linear(sign_color) * 1.7;
+	else col = mix(rb_linear(sign_color), vec3(1.0), 0.6) * 3.4;
 	if (gone > 0.0 && left < 0.07) col = vec3(1.4); // it breaks off white-hot
 	ALBEDO = mix(col, col * 2.6 + 0.22, flash); // a hard light on it, its shape stays
 	ALPHA = 1.0; // drawn after the blueprint, which shows through walls

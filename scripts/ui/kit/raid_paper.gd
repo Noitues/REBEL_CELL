@@ -87,6 +87,9 @@ var _k: float = 1.0
 
 
 func _init(p_corporation: StringName = &"halcyon", p_title: String = "", p_stamp: String = STAMP_INTERCEPTED, p_number: String = "") -> void:
+	var print_look := Theme.new()  # what is printed on it casts no shadow
+	print_look.set_color(&"font_shadow_color", &"Label", Palette.AUTO)
+	theme = print_look
 	skin = RaidSkin.of(p_corporation)
 	stamp_word = p_stamp
 	number = p_number

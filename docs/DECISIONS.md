@@ -10490,3 +10490,10 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   luminescent." Up close machines stand upright on the asphalt in their lane, along their street, never under a deck or in a wall; their shadow has their footprint; their paint takes only the sky, the
   nearest street lamp and the fires that face it, in hard steps (`raid_body`, `rb_fire_on`); their symbols are the only parts that shine by themselves. Parked cars keep to their lane.
 - A JAM's close look is centred on its junction and the traffic. It no longer has to hold a unit (the other traps still do): framed wide enough for both, it showed neither well.
+- Designer, after round 5: "Light seems to be the problem now. Reference the source, its cyberpunk. We should have lit building windows, neon signs, bright neon light coming from atore windows, etc. not
+  reason it should be dark". The city lights itself: about half its windows are lit rooms, most ground floors are open shops with a tube over them, four walls in five on a raid street have a blade sign
+  (`blade_signs`), billboards and roof edges are tubes, flyovers have one along each kerb. One set of hues for all (`rb_neon`: magenta, Solace green, cyan, amber, lime; no violet). Shops light the pavement
+  before them and are mirrored in the wet road towards the camera; machines and foam take that light on their flanks. All of it, from above too, goes out in a BLACKOUT. The light of the city art
+  (`round26_hq_targets/site_solace_night.jpg`, `round40_city_unified`) is the source; the Gemini paintings stay the source for form and grit.
+- A named combo's close look keeps to the machine it is named for (`event_most` 105 x 80 m); other caught ones only if they are that near. Camera and machine choose the same side of a flyover: the one
+  with a street. No column of smoke rises within 45 m of a unit. A unit's torch no longer lights the half plane behind it (`rb_torch` multiplied two negatives).

@@ -65,8 +65,10 @@ var _uv: PackedVector2Array = []
 var _uv2: PackedVector2Array = []
 var _light: PackedColorArray = []
 var _index: PackedInt32Array = []
+var _whose: PackedFloat32Array = []  # for buildings: where each point's house stands (world x, z), how wide and how high it is
+## Where the light of every street lamp falls (city metres).
+var lamps: PackedVector2Array = []
 ## Places in yards where a car stands: [city point, the way it faces] each.
-var lamps: PackedVector2Array = []  # where the light of every street lamp falls (city metres)
 var yard_cars: Array[Array] = []
 var _yard: Array[Array] = []  # what else stands there: [its foot, its number]
 var _near: Dictionary = {}  # cell -> the raid's streets through it: [line, the ground it takes]
@@ -89,6 +91,7 @@ func _clear() -> void:
 	_uv2 = PackedVector2Array()
 	_light = PackedColorArray()
 	_index = PackedInt32Array()
+	_whose = PackedFloat32Array()
 
 
 func _vertex(at: Vector3, normal: Vector3, color: Color, uv: Vector2, uv2: Vector2) -> void:
@@ -119,6 +122,9 @@ func _mesh() -> ArrayMesh:
 			bytes.encode_u32(i * 4, _light[i].to_abgr32())
 		a[Mesh.ARRAY_CUSTOM0] = bytes
 		flags = Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+	if _whose.size() == _verts.size() * 4:
+		a[Mesh.ARRAY_CUSTOM1] = _whose
+		flags |= Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, flags)
 	return mesh
 
@@ -203,10 +209,14 @@ func buildings(model: RaidBoardModel, area: Rect2) -> Array[ArrayMesh]:
 			_light.append(Color(look.window_light[z], up / CUT_MOST))
 		if detail.has_point(poly[0]) and RaidBoardEffects.luck(i + 401) < look.tier_share and up - cut * CUT_MOST > look.tier_least:
 			_tier(poly, up, z, id, i)
+		var box := PencilShapes.bounds(poly)
+		var mid := box.get_center() * look.metre
 		for v in range(first, _verts.size()):
 			_colors[v].a = cut
+			_whose.append_array([mid.x, mid.y, box.size.length() * 0.5 * look.metre, up * look.metre])
 	for q in _yard:
 		_furnish(q[0], int(q[1]))
+	_whose.resize(_verts.size() * 4)  # what stands in a yard stays
 	for line in model.city.decks:
 		for k in line.size() - 1:
 			if area.has_point(line[k]) and line[k].distance_to(line[k + 1]) > 0.1:
@@ -259,7 +269,7 @@ func _dress(poly: PackedVector2Array, cut: float, up: float, color: Color, id: f
 						var to := at + out * 2.0 - d * (4.0 if f % 2 == 0 else -4.0)
 						_quad([world(from - out * 0.5, high - FLOOR + 0.5), world(from + out * 0.5, high - FLOOR + 0.5), world(to + out * 0.5, high), world(to - out * 0.5, high)], Vector3.UP, color,
 							[Vector2(-0.95, 0), Vector2(0.95, 0), Vector2(0.95, 1), Vector2(-0.95, 1)], Vector2(id, METAL))
-			elif floors > 0 and RaidBoardEffects.luck(i + k * 3 + 9) < 0.3:  # a sign that stands out from the wall
+			elif floors > 0 and RaidBoardEffects.luck(i + k * 3 + 9) < look.blade_signs:  # a sign that stands out from the wall
 				_box(_along_wall(at + out * 2.6, d, out, Vector2(0.4, 2.2)), cut + 13.0, cut + minf(24.0, up - cut - 1.0), color, id + k, METAL, BOARD)
 		along += long
 	while _light.size() < _verts.size():
@@ -712,7 +722,8 @@ func _lamps(line: PackedVector2Array) -> void:
 			lamps.append(part[0] + out * (look.road_half - 3.0))
 			_post(foot, d, out, Vector2(-0.45, 0.45), 0.0, look.lamp_high, POST)
 			_post(foot, d, out, Vector2(-7.0, 0.45), look.lamp_high - 0.7, look.lamp_high, POST)
-			_post(foot, d * 1.6, out, Vector2(-8.5, -4.5), look.lamp_high - 1.3, look.lamp_high - 0.7, LAMP)
+			_post(foot, d * 3.0, out, Vector2(-8.8, -4.4), look.lamp_high - 1.3, look.lamp_high - 0.7, LAMP)  # its light shows round the hood
+			_post(foot, d * 2.0, out, Vector2(-8.2, -4.0), look.lamp_high - 0.7, look.lamp_high + 0.3, POST)
 		n += 1
 
 

@@ -22,7 +22,7 @@ void vertex() {
 	bool column = INSTANCE_CUSTOM.w < 0.0;
 	stack = column ? 1.0 : 0.0;
 	if (column) age = fract(rc_time(TIME) * 0.3 + seed);
-	float size = abs(INSTANCE_CUSTOM.w) * (column ? mix(0.42, 1.5, age) * (0.75 + 0.5 * rb_hash(vec2(seed, 3.0))) : mix(0.3, 1.0, pow(age, 0.6))) * ran * (1.0 - smoothstep(0.0, 1.0, out_share));
+	float size = abs(INSTANCE_CUSTOM.w) * (column ? mix(0.45, 1.8, age) * (0.75 + 0.5 * rb_hash(vec2(seed, 3.0))) : mix(0.3, 1.0, pow(age, 0.6))) * ran * (1.0 - smoothstep(0.0, 1.0, out_share));
 	float turn = seed * 20.0 + age * 1.6;
 	mat3 spin = mat3(vec3(cos(turn), 0.0, sin(turn)), vec3(0.0, 1.0, 0.0), vec3(-sin(turn), 0.0, cos(turn)));
 	own = VERTEX;
@@ -42,7 +42,7 @@ void fragment() {
 	float lit = dot(way, normalize(vec3(-0.5, 0.75, 0.42)));
 	vec3 col = mix(tone * vec3(1.9, 1.35, 1.1), tone, smoothstep(0.0, 0.45, age)) * (lit > 0.6 ? 2.6 : (lit > 0.1 ? 1.45 : 0.7));
 	float hot = (1.0 - smoothstep(0.0, 0.5, age)) * smoothstep(0.55, -0.4, way.y);
-	col += mix(vec3(0.0), vec3(0.3, 0.085, 0.018), stack * smoothstep(0.62, 0.0, age) * (way.y < 0.25 ? 1.0 : 0.28)); // lit from below
+	col += mix(vec3(0.0), vec3(0.36, 0.11, 0.03), stack * smoothstep(0.62, 0.0, age) * (way.y < 0.25 ? 1.0 : 0.28)); // lit from below
 	col += fire_color * hot * (lit > 0.1 ? 0.35 : 0.6);
 	col *= mix(mix(0.85, 0.45, bulk), 1.0, smoothstep(0.1, 0.24, dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));
 	ALBEDO = col;

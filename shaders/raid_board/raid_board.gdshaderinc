@@ -25,7 +25,7 @@ float rb_dark(vec2 p) {
 float rb_out(vec2 p, float low) {
 	float d = 0.0;
 	for (int i = 0; i < SPOTS; i++) {
-		float r = dark_spots[i].z * (1.0 + 1.4 * low);
+		float r = dark_spots[i].z * (1.0 + 0.3 * low);
 		if (dark_spots[i].w > 0.0) d = max(d, min(1.0, dark_spots[i].w * 1.6) * step(distance(p, dark_spots[i].xy) + 6.0 * rb_hash(floor(p / 5.0)), r));
 	}
 	return d;
@@ -44,8 +44,8 @@ float rb_torch(vec2 p) {
 		d = normalize(d);
 		vec2 o = p - torches[i].xy;
 		float along = dot(o, d) / reach, side = abs(dot(o, vec2(-d.y, d.x))) / reach;
-		if (along < 0.03) continue;
-		float edge = side / (0.05 + along * 0.42);
+		if (along < 0.03 || along > 1.0) continue;
+		float edge = min(1.1, side / (0.05 + along * 0.42)); // past its reach and beside it two negatives would make light
 		most = max(most, (1.0 - along) * (1.0 - edge * edge * 0.85));
 	}
 	most += (rb_hash(floor(p * 2.5)) - 0.5) * 0.05;
@@ -82,6 +82,29 @@ uniform vec4 hush;
 
 float rb_hush(vec2 p) {
 	return 1.0 - hush.w * smoothstep(hush.z * 0.75, hush.z * 1.35, distance(p, hush.xy));
+}
+
+// What stands between the camera and the event at `open_at` (world x, z, reach; w = how far it is opened) is cut away there. Less than 0:
+// gone; from there on how far `at` is from the cut, in shares of the reach.
+uniform vec4 open_at;
+
+float rb_open(vec3 at, vec3 eye) {
+	if (open_at.w <= 0.0 || at.y < 0.6) return 1.0;
+	vec2 seen = at.xz - eye.xz * (at.y / eye.y);
+	vec2 o = seen - open_at.xy;
+	float r = open_at.z * open_at.w;
+	return (max(abs(o.x), abs(o.y)) * 0.55 + length(o) * 0.5) / r - 1.0;
+}
+
+// The tubes of the city: what a sign, a shop or a roof's edge shines in, by a number of its own (0 to 1). Linear.
+vec3 rb_neon(float h) {
+	return h < 0.27 ? vec3(1.0, 0.03, 0.3) : (h < 0.52 ? vec3(0.03, 0.9, 0.42) : (h < 0.76 ? vec3(0.03, 0.62, 1.0) : (h < 0.93 ? vec3(1.0, 0.42, 0.04) : vec3(0.5, 0.95, 0.04))));
+}
+
+// A night picture has no white ground: light adds up, but never past what a lamp can do.
+vec3 rb_cap(vec3 c, float most) {
+	float l = max(c.r, max(c.g, c.b));
+	return l > most * 0.6 ? c * ((most * 0.6 + most * 0.4 * (1.0 - exp(-(l - most * 0.6) / (most * 0.4)))) / l) : c;
 }
 
 vec3 rb_linear(vec3 c) {

@@ -24,7 +24,7 @@ void vertex() {
 	vec2 way = (INSTANCE_CUSTOM.zw - 0.5) * 2.0;
 	float gone = 1.0 - pow(1.0 - t, 2.5); // thrown out, then it drifts up
 	vec2 at = way * gone * far + vec2(sin(seed * 40.0 + t * 5.0) * 0.12 * t, t * t * 0.9) * far;
-	float turn = (seed - 0.5) * 1.3 * t;
+	float turn = (rb_hash(vec2(seed, 3.0)) - 0.5) * 1.4 + (seed - 0.5) * 1.3 * t;
 	vec2 v = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn))) * VERTEX.xy * size + at;
 	vec3 p = MODEL_MATRIX[3].xyz + INV_VIEW_MATRIX[0].xyz * v.x + INV_VIEW_MATRIX[1].xyz * v.y;
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(p, 1.0);
