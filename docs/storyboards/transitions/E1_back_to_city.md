@@ -10,7 +10,7 @@ We come up for air. The street shrinks to one light, that light is a place in th
 - **Carries across:** `person` (the photo; an empty one after a loss), `place` (the lit house becomes the lit block), `heat` (does not move).
 
 ## 3. Today
-`tools/transition_lab/answer_today.tscn`, 6 fps, and the code (`_street_reverse_from_page`, `JackSequence.play_out`):
+From the code (`_street_reverse_from_page`, `JackSequence.play_out`):
 - After the press the street is built anew before anything moves, waiting up to 600 frames.
 - Then the whole 3.0 s dive plays backwards, a frozen picture holds the load, and a terminal opens and types itself away. It ends on the HQ page, not on the place.
 - The photo is gone from the first frame. Nothing ties the street to the city.

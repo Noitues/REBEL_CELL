@@ -10,7 +10,7 @@ The city itself pays out, and only then comes the price. The order never changes
 - **Carries across:** the photo.
 
 ## 3. Today
-TODAY_E2
+Rings on a small map, a line of text and a news toast; in the browser a page of sentences (code, flow map).
 
 ## 4. Shots
 Only news that exist play, in this order. Between two: 0.15 s with nothing starting.

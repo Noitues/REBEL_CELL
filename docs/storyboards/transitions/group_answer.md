@@ -63,4 +63,4 @@ Stills: `tools/transition_lab/answer_stills.tscn`; sheets: `make_answer_sheets.p
 
 ## 6. Not done
 No motion was tried: all times are intent. No reader but me has seen the stills. The front on the sheets is painted over two stills. Talents are stand-ins. Sites 11 and up have stand-in shapes; which sites open after which is made up for the stills.
-FILMED
+The film of today's return is still being rendered: "today" is from the code until then.
