@@ -453,6 +453,8 @@ func passage_begin(room: String, way_in: bool) -> void:
 	_pass_street = rig.pose if way_in else _dec_state["pose"]
 	var cm: Dictionary = _cfg().passages["common"]
 	_pass_inside = RoomPath.inside(data.rooms()[room], _pass_street, size.x / maxf(size.y, 1.0), float(cm["margin"]), float(cm["deep"] if _pass_has_door() else cm["deep_still"]))
+	_pass_depth = float(StreetRoomKit.frame_of(data.rooms()[room]).get("depth", 0.0))
+	_pass_hidden = RoomPath.is_hidden(data.rooms()[room], data.city["buildings"], _pass_street.dist)
 	entry_active = way_in
 	if _hit != null:
 		_hit.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -472,6 +474,11 @@ func passage_room() -> String:
 	return _pass_room if passage_active else ""
 
 
+## Houses stand between the street and the passage's room; its depth (BU).
+var _pass_hidden := false
+var _pass_depth := 0.0
+
+
 ## True when the passage's room has a back door (its wall is the last picture of the way in).
 func _pass_has_door() -> bool:
 	return int((_cfg().rooms["doors"] as Dictionary).get(String(data.rooms()[_pass_room]["kind"]), 0)) != 0
@@ -482,7 +489,10 @@ func passage_camera(u: float) -> void:
 	if _pass_street == null:
 		return
 	var cm: Dictionary = _cfg().passages["common"]
-	rig.set_pose(RoomPath.at(_pass_street, _pass_inside, u, float(cm["lead"])))
+	var p := RoomPath.at(_pass_street, _pass_inside, u, float(cm["lead"]))
+	# Houses that stand before the room's window are cut away as the camera sets off; it never flies through a wall.
+	rig.near_cut = maxf(0.0, p.dist - _pass_depth - float(cm["cut_before"])) * smoothstep(0.0, float(cm["cut_from"]), u) if _pass_hidden else 0.0
+	rig.set_pose(p)
 	if not _pass_has_door():
 		return  # the page of a rest, a workshop or a cache stands in the room: its things stay
 	var out: Array = cm["props_out"]
@@ -519,6 +529,8 @@ func passage_floors(k: float) -> void:
 		var zb := float(StreetRoomKit.frame_of(rooms[b]).get("z0", 0.0))
 		return za < zb if za != zb else a < b)
 	var on := ceili(k * stack.size())
+	_branch = [_pass_room] + stack.slice(0, on)
+	_push_grade()
 	for i in stack.size():
 		if stack[i] != _pass_room:
 			rig.set_room_energy(stack[i], _room_energy(_pass_room) * float(_cfg().passages["common"]["floor_gain"]) if i < on and passage_active else _room_energy(stack[i]))
@@ -554,6 +566,7 @@ func passage_end() -> void:
 func passage_end_street() -> void:
 	passage_active = false
 	entry_active = false
+	rig.near_cut = 0.0
 	modulate = Palette.NO_TINT
 	for id: String in rig.room_ids():
 		rig.set_room_props(id, 1.0)

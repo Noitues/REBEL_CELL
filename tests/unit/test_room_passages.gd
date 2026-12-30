@@ -249,3 +249,30 @@ func test_the_way_out_never_jumps_at_its_end() -> void:
 	assert_almost_eq(before.dist, v.rig.pose.dist, v.rig.pose.dist * 0.02)
 	assert_almost_eq(float(before.F[0]), float(v.rig.pose.F[0]), 0.5, "it goes to this decision, not to the last one")
 	assert_almost_eq(before.yaw, v.rig.pose.yaw, 0.5)
+
+
+func test_a_cache_keeps_its_room_behind_the_loot() -> void:
+	Motion.force_live = true
+	_enter(RC.InfilNodeType.CACHE)
+	_play(3.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_eq(_scene._shown_screen, "loot")
+	assert_true(_scene.room_behind(), "the room is the page's place")
+	assert_true(_scene.background.visible)
+	assert_true(_scene.street_alive().is_visible_in_tree())
+	assert_false(_scene.site_backdrop.visible)
+	assert_lt(_scene.street_alive().rig.pose.dist, 5.0, "the camera stands in it")
+
+
+func test_a_house_before_a_window_is_seen_as_hiding_it() -> void:
+	var room: Dictionary = _scene.street_view.data.rooms().values()[0]
+	var f := StreetRoomKit.frame_of(room)
+	var at := func(away: float, h: float, bid: String) -> Array:
+		var c: Vector2 = Vector2(f["origin"]) - Vector2(f["t"]) * away
+		return [{"bid": bid, "ground": 0.0, "parts": [{"z0": 0.0, "h": h, "poly": [[c.x - 1.0, c.y - 1.0], [c.x + 1.0, c.y - 1.0], [c.x + 1.0, c.y + 1.0], [c.x - 1.0, c.y + 1.0]]}]}]
+	assert_true(RoomPath.is_hidden(room, at.call(5.0, 90.0, "x"), 20.0))
+	assert_false(RoomPath.is_hidden(room, at.call(40.0, 90.0, "x"), 20.0), "beyond the camera")
+	assert_false(RoomPath.is_hidden(room, at.call(-8.0, 90.0, "x"), 20.0), "behind the room")
+	assert_false(RoomPath.is_hidden(room, at.call(5.0, 90.0, String(room["bld"])), 20.0), "its own house")
+	assert_false(RoomPath.is_hidden(room, at.call(5.0, float(f["z0"]) * 0.5, "x"), 20.0), "a low one")

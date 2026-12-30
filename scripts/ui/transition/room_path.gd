@@ -46,3 +46,35 @@ static func go_in(t: float) -> float:
 static func go_out(t: float) -> float:
 	var x := clampf(t, 0.0, 1.0)
 	return pow(1.0 - x, 2.4) * (1.0 + 1.1 * x)
+
+
+## True when a house of `buildings` (the street's own list) stands in front of `room`'s window, within `reach` BU of it and over the
+## middle of its height: a camera on its way in would fly through it. Pure.
+static func is_hidden(room: Dictionary, buildings: Array, reach: float) -> bool:
+	var f := StreetRoomKit.frame_of(room)
+	if f.is_empty():
+		return false
+	var o: Vector2 = f["origin"]
+	var s: Vector2 = f["s"]
+	var t: Vector2 = f["t"]
+	var half := float(f["width"]) * 0.5
+	var mid := (float(f["z0"]) + float(f["z1"])) * 0.5
+	for b: Dictionary in buildings:
+		if b["bid"] == room["bld"]:
+			continue
+		for part: Dictionary in b["parts"]:
+			if float(b.get("ground", 0.0)) + float(part["z0"]) + float(part["h"]) < mid:
+				continue
+			var near := INF
+			var far := -INF
+			var lo := INF
+			var hi := -INF
+			for q: Array in part["poly"]:
+				var v := Vector2(float(q[0]), float(q[1])) - o
+				near = minf(near, -v.dot(t))
+				far = maxf(far, -v.dot(t))
+				lo = minf(lo, v.dot(s))
+				hi = maxf(hi, v.dot(s))
+			if far > 0.0 and near < reach and hi > -half and lo < half:
+				return true
+	return false
