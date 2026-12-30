@@ -12,7 +12,7 @@ signal sent(site: int, person: int)
 signal in_street(site: int, person: int)
 ## The city is the player's again, with all told. A raid may be at hand (`view.model.raid`): it belongs to `RaidAtHandCity`.
 signal free
-## The raid took our HQ: board and city stay as they are, the end of the campaign goes on from there.
+## The raid took our HQ: board and city stay as they are until the campaign answers with `close_file`.
 signal hq_fell(record: RaidOverRecord)
 
 const MARKS: Dictionary[RaidOverRecord.Mark, RaidOver.Mark] = {RaidOverRecord.Mark.NONE: RaidOver.Mark.NONE, RaidOverRecord.Mark.CROSS: RaidOver.Mark.CROSS,
@@ -22,6 +22,8 @@ var view := AnswerView.new()
 var way: CityRunWay
 var over: RaidOver
 var _person := CityView.NOBODY
+var _fell_on: RaidBoardView
+var _fell_raid := ""
 
 
 ## `seed_of`: the seed a site's street is drawn with, `func(site: int) -> int`.
@@ -57,18 +59,46 @@ func run_over(turn: CityTurn, end: RunEndStage) -> void:
 		view.play(), CONNECT_ONE_SHOT)
 
 
+## Our HQ has fallen (`hq_fell`): from its black house up over the city (`HqLost`), and there `file` comes down (H6). The same `World` all the way.
+## `file` has its facts (`with_file`) and says when it is over (`rested`) and what is pressed; it stays the round's child.
+func close_file(facts: HqFacts, file: HqCaseFile) -> void:
+	if _fell_on == null:
+		push_error("CityRound: no HQ has fallen")
+		return
+	var board := _fell_on
+	_fell_on = null
+	view.sleep()  # nothing of the map comes back
+	var up := HqLost.new()
+	add_child(up)
+	up.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	up.ended.connect(func() -> void:
+		add_child(file)
+		file.setup(view.world(), facts)
+		file.play()
+		WorldPanels.left(view)  # PAUSE, HQ and CREW are the file's now, and go with it
+		_fell_raid = ""
+		board.queue_free()
+		up.queue_free(), CONNECT_ONE_SHOT)
+	up.play(view.world(), board, _fell_raid, facts.ours)
+
+
 ## The raid on `board` belongs to this round: when it is left the way back plays. `raid`: the id its houses were prepared under
 ## (`CityMeshes.prepare_near`). `after_of`: the city after it, `func(record: RaidOverRecord) -> CityViewModel`.
 func raid_on(board: RaidBoardView, raid: String, after_of: Callable) -> void:
 	board.go_pressed.connect(func() -> void:
-		if board.at_end():
+		if not board.at_end():
+			return
+		var record := RaidOverRecord.of(board.model, {})
+		if fallen(record):  # the board is not left: the camera is at the black door, and goes on from there
+			_hq_falls(record, board, raid)
+		else:
 			board.leave_board())
 	board.left.connect(_raid_left.bind(board, raid, after_of), CONNECT_ONE_SHOT)
 
 
 func _raid_left(record: RaidOverRecord, board: RaidBoardView, raid: String, after_of: Callable) -> void:
 	if fallen(record):
-		hq_fell.emit(record)
+		_hq_falls(record, board, raid)
 		return
 	var ends: Dictionary[int, RaidOver.Mark] = {}
 	for m in record.marks:
@@ -89,6 +119,14 @@ func _raid_left(record: RaidOverRecord, board: RaidBoardView, raid: String, afte
 		over = null
 		free.emit(), CONNECT_ONE_SHOT)
 	over.play(view, board, raid, view.model, after, ends)
+
+
+func _hq_falls(record: RaidOverRecord, board: RaidBoardView, raid: String) -> void:
+	if _fell_raid != "":
+		return
+	_fell_on = board
+	_fell_raid = raid
+	hq_fell.emit(record)
 
 
 ## Whether the raid of `record` took our HQ.
