@@ -84,7 +84,14 @@ func test_a_run_from_the_city_and_back() -> void:
 	await _open()
 	var map: CityCampaignMap = _hq.city_map
 	var view := map.round.view
-	var place: int = view.model.places()[0]
+	var place := CityViewModel.NOWHERE
+	var stretch := 0
+	for p: int in view.model.places():
+		var its := RunWorld.place_of(RunManager.corporation, map.facts.runs[p]).y
+		if place == CityViewModel.NOWHERE or its > stretch:
+			place = p
+			stretch = its
+	assert_gt(stretch, 0, "a site that does not take the first street of its place")
 	watch_signals(map)
 	assert_true(view.pick_site(place))
 	assert_true(view.send_person(0))
@@ -94,7 +101,8 @@ func test_a_run_from_the_city_and_back() -> void:
 	assert_eq(s.run.site_id, map.facts.runs[place])
 	assert_eq(s.run.operative.id, map.facts.people[0])
 	assert_true(CityRunMemory.knows(s))
-	assert_true(view.world().has_street(place))
+	assert_true(view.world().has_street(place, stretch), "the street of the run itself, still there on arrival")
+	assert_false(view.world().street.kinds.is_empty(), "with the run's rooms in it")
 	await get_tree().process_frame
 	assert_signal_emitted(map, "in_street")
 	assert_true(view.world().shown().same_as(_hq._stand_of_run()), "where the run's page will have its camera")
@@ -110,7 +118,7 @@ func test_a_run_from_the_city_and_back() -> void:
 	assert_has(turn.after.ours, place)
 	map.tell(turn, null)
 	assert_eq(view.model.heat, RunManager.campaign.heat)
-	assert_false(view.world().has_street(place), "the city is the player's again")
+	assert_null(view.world().street, "the city is the player's again")
 
 
 func test_who_may_not_go_stays() -> void:

@@ -51,6 +51,10 @@ func _init() -> void:
 	name = "CityCampaignMap"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	round = CityRound.new(func(site: int) -> int: return hash(String(facts.runs.get(site, &""))))
+	# A run takes the street of its own stretch; another one than its page asks for would be torn down on arrival.
+	round.way.run_of = func(site: int) -> Dictionary:
+		var id: StringName = RunManager.netrun.run.site_id if RunManager.has_active_run() else facts.runs.get(site, &"")
+		return {"stretch": RunWorld.place_of(RunManager.corporation, id).y}
 	round.may_go = func(site: int, person: int) -> bool: return facts.runs.has(site) and send.is_valid() and send.call(facts.runs[site], facts.people[person])
 	round.stand_of = func() -> WorldPose: return stand.call() if stand.is_valid() else null
 	round.in_street.connect(func(_site: int, _person: int) -> void: in_street.emit())
