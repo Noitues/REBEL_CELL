@@ -58,7 +58,7 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | Title | The city itself, no picture: from there the camera goes down (CONTINUE) or a new campaign begins, without a LOADING page | 30 Dec | `scripts/ui/world/`, `title_city` | in the game |
 | City between runs | One calm height, our ground lit, their towers in beams; the helix counts what is left of the boss from above | 30 Dec | `scripts/ui/city_view/`, `storyboards/transitions/city_built.md` | in the labs |
 | City: a round of the campaign | Every crew's result is told on the city itself, one after the other, no report page | 30 Dec | `city_round.gd`, `tools/transition_lab/` | in the labs |
-| Netrun rooms | Real rooms in the houses of the street, their light on the walls and the wet road | 30 Dec | `scripts/ui/rooms/world_room.gd`, `world_route_view.gd`; `world.on` in `content/config/street_route.tres` | **in the game** (switched on 30 Dec) |
+| Netrun rooms | Real rooms in the houses of the street, their light on the walls and the wet road; a terminal's event stands over the same street with its room live on the CAM | 30 Dec | `scripts/ui/rooms/world_room.gd`, `world_route_view.gd`; `world.on` in `content/config/street_route.tres` | **in the game** (switched on 30 Dec) |
 | How a run ends | In the street, up to the city in one flight (D3, D4); the photo comes down on the site (E1, E2) | 30 Dec | `EndWorld`, `city_view` | in the labs |
 | Raids at their HQ, end of a campaign | Up the helix, one length per power of the boss, **from the foot up: FEED, SHORT, MORE, SHIELD, DEEP**; H1, H3, H6 | 30 Dec | `scripts/ui/hq_edge/`, `scripts/ui/city_view/genome_core.gd`, `scripts/ui/world/` | in the labs |
 | Words | A site we won is **TAKEN**, a runner lost in a netrun is **DOWN** (designer). A person caught in a raid is CAUGHT, a place we lose is LOST (orchestrator, so that TAKEN is only ever ours) | 30 Dec | | confirmed |
@@ -68,7 +68,7 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | Practice (SIMULATE) | One flight from the title into a room of ours and back out | 30 Dec | board A6 | in the labs; its fight is a stand-in |
 | CONTINUE and coming back | The camera goes straight to the street, or through the window into the very room and fight that was left | 30 Dec | `scripts/ui/netrun_scene.gd` | in the game |
 | Raid: the hand | Traps, roadblocks and posts are placed by hand on the map; the thing lifts, slams down and stays | 30 Dec | `raid_board_placing.gd`, `raid_board_posting.gd` | in the labs |
-| Raid: named combos | Each has a scene of its own: FLASHOVER, STAMPEDE, BOOMERANG, BLIND PANIC, MUTINY, WIPEOUT | 30 Dec | `raid_board_hold.gd` and the parts beside it | in the labs; STAMPEDE and WIPEOUT approved, FLASHOVER (7.3 of 10) and MUTINY get another round |
+| Raid: named combos | Each has a scene of its own: FLASHOVER, STAMPEDE, BOOMERANG, BLIND PANIC, MUTINY, WIPEOUT | 30 Dec | `raid_board_hold.gd` and the parts beside it | in the labs; STAMPEDE and WIPEOUT approved, MUTINY and BLIND PANIC approved too, FLASHOVER (7.3 of 10) gets another round |
 | Our HQ falls | The camera goes to our own house, its lamps go out, up over the dark city, their file comes down | 30 Dec | `CityRound.close_file` (`HqLost`, `HqCaseFile`) | in the labs |
 | Pause menu's look | Today's stickers on a terminal panel | Oct | in the game | confirmed |
 
