@@ -68,8 +68,10 @@ var _ease := "both"
 var _in_takes := 1.0  # seconds from the map to there, or back
 ## What the frame that is shown does when.
 var cues := RaidBoardCues.new()
+var _list := &""  # which list plays
 var _scene := false  # it is an event with a cue list, not a plain step
 var _event_rect := Rect2()  # the event as the board frames it by itself
+var _place := Vector2.ZERO  # where it happens (city metres)
 var _trap := -1  # the corner of the trap that goes off in it
 var _idle := 0.0  # seconds since the camera is (nearly) back on the map and nobody walks
 var _rests := 0.0  # seconds since the last frame played out
@@ -229,8 +231,10 @@ static func sprung_corner(before: Dictionary, now: Dictionary) -> int:
 ## Plays list `key` for the frame at hand: an event the board would frame as `area`, of the trap of corner `trap` (-1: none).
 func _begin(key: StringName, area: Rect2, trap: int) -> void:
 	_scene = true
+	_list = key
 	_trap = trap
 	_event_rect = area
+	_place = area.get_center()
 	_waits = true
 	marks.expect(marks.frame(), _frame)
 	marks.drop_combo()
@@ -259,6 +263,8 @@ func _run_cues() -> void:
 				_go_look(q)
 			"spring":
 				_spring()
+			"name":
+				marks.name_now()
 			"hush":
 				if float(q["by"]) > 0.0:
 					stage.hush_round(_middle_of(q["look"]), q["round"], q["by"])
@@ -282,17 +288,19 @@ func _spring() -> void:
 		return
 	_waits = false
 	cues.know("sprung")
+	marks.cued = look.list(_list).any(func(q: Dictionary) -> bool: return q["do"] == "name")
 	_put(false)
+	marks.cued = false
 	_tell_facts()
 
 
-## When it reaches whom it catches.
+## When it reaches whom it catches, and what comes of it.
 func _tell_facts() -> void:
 	if not _scene or not cues.is_so("sprung"):
 		return
-	var due := marks.reaches()
-	cues.know("contact", due.x)
-	cues.know("last", due.y)
+	var due := marks.facts()
+	for fact: String in due:
+		cues.know(fact, due[fact])
 	if cues.is_so("last") and not marks.named():
 		cues.know("read")
 
@@ -330,18 +338,25 @@ func _area_of(q: Dictionary) -> Rect2:
 	return _event_rect if pts.is_empty() else stage.area_round(pts, q["wide"], q["at"])
 
 
+## The city points of look `what`; several, joined with "+".
 func _points_of(what: String) -> PackedVector2Array:
-	var trap := PackedVector2Array([model.corners[_trap]] if _trap >= 0 else [])
-	match what:
-		"held":
-			return marks.held_at().slice(0, 1)
-		"trap":
-			return trap
-		"both":
-			return marks.held_at().slice(0, 1) + trap
-		"all":
-			return marks.held_at()
-	return PackedVector2Array()
+	var out := PackedVector2Array()
+	for one in what.split("+"):
+		match one:
+			"held":
+				out.append_array(marks.held_at().slice(0, 1))
+			"trap":
+				if _trap >= 0:
+					out.append(model.corners[_trap])
+			"both":
+				out.append_array(_points_of("held+trap"))
+			"all":
+				out.append_array(marks.held_at())
+			"place":
+				out.append(_place)
+			"cause":
+				out.append(model.corners[_trap] if _trap >= 0 else _place)
+	return out
 
 
 func _middle_of(what: String) -> Vector2:

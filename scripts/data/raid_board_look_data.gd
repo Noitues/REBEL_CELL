@@ -447,6 +447,8 @@ func number(key: StringName) -> float:
 ## Seconds from the first unit a combo reaches to its name, from the name to the pencil's loop, from any later unit to its own loop, and how long the
 ## last loop is up at least.
 @export var name_after: float = 0.3
+## A unit has come to rest so long (seconds) after it is reached, when nobody knows better: thrown, on its feet again, still.
+@export var settle_seconds: float = 0.38
 @export var loop_after: float = 0.25
 @export var loop_next: float = 0.1
 @export var loop_stay: float = 0.6

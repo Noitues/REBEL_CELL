@@ -157,6 +157,9 @@ var route: RaidBoardRoute
 var beads: RaidBoardBeads
 ## The moment something strikes.
 var hits: RaidBoardHits
+## The cue list says when the combo of the next frame is named (`name_now`), not the blow.
+var cued := false
+var _is_cued := false
 var _word_wait := 0.0  # seconds until a combo is named: what made it is down first
 
 
@@ -231,7 +234,8 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 		hits.clear()
 	else:
 		hits.strike(model, _before, f, _walk_seconds if _walked < 1.0 else 0.0)
-	_word_wait = hits.due() + (look.name_after if hits.striking() else 0.0)  # the blow first
+	_is_cued = cued and not jump
+	_word_wait = INF if _is_cued else hits.due() + (look.name_after if hits.striking() else 0.0)  # the blow first
 	stage.effects.show_frame(f, jump)
 	stage.figures.decks = model.city.decks
 	stage.props.arrows.stands.clear()
@@ -402,6 +406,20 @@ func reaches() -> Vector2:
 	return out if out.x != INF else Vector2.ONE * hits.due()
 
 
+## In how many seconds which fact of the frame comes true (RaidBoardCues.FACTS): it reaches the first of them, and the last; the first one has come
+## to rest; has turned round; the container is down.
+func facts() -> Dictionary:
+	var due := reaches()
+	var out := {"contact": due.x, "last": due.y, "settled": due.x + look.settle_seconds, "turned": due.x}
+	var falls := INF
+	for q: Dictionary in stage.props.boxes.down.values():
+		if float(q["t"]) > 0.0:
+			falls = minf(falls, float(q["t"]))
+	if falls != INF:
+		out["landed"] = falls
+	return out
+
+
 ## Whether a combo's name is up, or still to come.
 func named() -> bool:
 	return _word_left > 0.0
@@ -411,7 +429,7 @@ func named() -> bool:
 func _count_word(delta: float) -> void:
 	_word_wait -= delta
 	var c := _circled()
-	if c.is_empty():
+	if c.is_empty() or _is_cued:
 		return
 	var first := -INF
 	for u: Dictionary in _now["units"]:
@@ -444,6 +462,21 @@ func finish() -> void:
 	if waited and _named != null and _word_left > 0.0:
 		_put_name()
 		_named.show()
+	_lay_pencil()
+
+
+## The combo is named now: the cue for it has come.
+func name_now() -> void:
+	if _word_wait > 0.0:
+		_word_wait = 0.0
+		_show_name()
+
+
+func _show_name() -> void:
+	if _named != null and not (_now["combos"] as Array).is_empty():
+		_put_name()
+		_named.show()
+		_named.slap()
 	_lay_pencil()
 
 
@@ -741,11 +774,7 @@ func _process(delta: float) -> void:
 		_word_wait -= delta
 	if not named:
 		if _word_wait <= 0.0:
-			if _named != null and not (_now["combos"] as Array).is_empty():
-				_put_name()
-				_named.show()
-				_named.slap()
-			_lay_pencil()
+			_show_name()
 	for n: int in _slaps:
 		_slaps[n] += delta
 	for q in _peels:
