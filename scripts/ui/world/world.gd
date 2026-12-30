@@ -38,6 +38,7 @@ var _borrowers: Array[Node] = []
 var _shared: Array[ShaderMaterial] = []  # all that take the World's numbers
 var _house: ShaderMaterial
 var _home_house: ShaderMaterial
+var _harbour: ShaderMaterial
 var _home := Vector2.INF
 var _sky := ShaderMaterial.new()
 var _ink := MeshInstance3D.new()
@@ -101,6 +102,9 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 	_house = _house_like(_mats[0])
 	_home_house = _house_like(_mats[0])
 	_home_house.set_shader_parameter(&"home_house", 1.0)
+	_harbour = _house_like(_mats[0])
+	_harbour.shader = WorldHarbour.SHADER
+	add_place(WorldHarbour.build(layer.harbour, look.metre, _harbour))
 	core = tower
 	_shared.append_array(core.materials())
 	for part: ShaderMaterial in [_mats[SHADERS.keys().find("mass")], _mats[SHADERS.keys().find("road")], _house, _home_house]:

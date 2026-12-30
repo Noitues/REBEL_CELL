@@ -56,7 +56,7 @@ static func _key(a: int, b: int) -> Vector2i:
 
 ## Whose ground city block `i` is.
 func block_zone(i: int) -> Zone:
-	return int(data["blocks"][i]) as Zone
+	return (int(data["blocks"][i]) if i < (data["blocks"] as Array).size() else 0) as Zone  # the shore's blocks (WorldCityLayerData) are nobody's
 
 
 ## The course of raid street `i` in metres, from its corner a to its corner b.
