@@ -17,6 +17,8 @@ const KIT_METRES := 10.0
 const GAINS := {"hq_sx_win": 3.0, "hq_sx_office": 1.6, "hq_sx_neon": 1.7, "hq_sx_skin": 0.8}
 ## The skin darker and the rooms behind it brighter than on the kit's page.
 const SKIN := {&"albedo_k": 0.07, &"back_k": 0.75, &"glow_k": 0.012}
+## How finely the letters of a name are drawn (px of the glyph, not a size on the screen).
+const LETTER_PX := 160
 ## The name of a power on its board: a letter's size against the board's height, and how bright it burns.
 const NAME_SIZE := 0.62
 const NAME_BRIGHT := 1.7
@@ -187,7 +189,7 @@ func _name(i: int) -> Label3D:
 	var n := Label3D.new()
 	n.name = "Power%d" % i
 	n.font = Palette.display()
-	n.font_size = 160
+	n.font_size = LETTER_PX
 	n.outline_size = 0
 	n.pixel_size = GenomeCoreMesher.BOARD.y * 2.0 * NAME_SIZE * _metre / n.font_size
 	n.position = (GenomeCoreMesher.board(i) + Vector3(0, 0, 0.6)) * _metre
