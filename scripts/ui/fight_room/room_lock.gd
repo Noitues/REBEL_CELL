@@ -112,7 +112,8 @@ func put(s: Dictionary) -> void:
 	for i in _leaves.size():
 		_leaves[i].position.x = (-1.0 if i == 0 else 1.0) * _way()
 		_seat(_leaves[i])
-	_rig.set_room_energy(room, _energy * float(s["level"]))
+	var energy := _energy * float(s["level"])
+	_rig.set_room_energy(room, energy if _hall == null else energy / float(StreetRouteConfigData.shipped().rooms["energy_lit"]))  # a hall takes a level
 	var ours := float(s["lime"])
 	_mat.set_shader_parameter(&"plate_k", 1.0)
 	if ours > 0.0:
@@ -127,6 +128,7 @@ func put(s: Dictionary) -> void:
 	_mat.set_shader_parameter(&"lime_run", float(s["run"]))
 	_rig.set_room_walked(room, float(s["lime"]) * float(StreetRouteConfigData.shipped().rooms["walked_k"]))
 	_mat.set_shader_parameter(&"door_open", _way() / _wall.x)  # after the rig, which has its own door in there
+	_mat.set_shader_parameter(&"energy", energy)  # and a hall's most: an open store shines past it
 	put_light(s)
 
 
@@ -141,7 +143,7 @@ func put_light(s: Dictionary) -> void:
 	else:
 		# One lamp in a hall: this one, with the hall's own light.
 		var tint := RoomMaterial.color_of(_hall.kind, bool(_view.data.rooms()[room]["elite"])).lerp(_rgb(StreetRouteConfigData.shipped().rooms["walked_light"]), float(s["lime"]))
-		_mat.set_shader_parameter(&"lamp_gain", float(_hall.look["lamp_gain"]) * float(s["lamp"]))
+		_mat.set_shader_parameter(&"lamp_gain", float((_hall.look["lamp_gain_of"] as Dictionary).get(_hall.kind, _hall.look["lamp_gain"])) * float(s["lamp"]))
 		_mat.set_shader_parameter(&"lamp_tint", tint.lerp(_rgb(_cfg["crack_red"]), red * 0.75))
 	_mat.set_shader_parameter(&"crack", Color(crack.r, crack.g, crack.b, float(s["crack"])))
 
