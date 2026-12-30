@@ -60,6 +60,14 @@ func _place() -> void:
 		var w: Transform3D = room["window"]
 		var h: Vector2 = room["half"]
 		room["corners"] = PackedVector3Array([_at(w * Vector3(-h.x, -h.y, 0)), _at(w * Vector3(h.x, -h.y, 0)), _at(w * Vector3(h.x, h.y, 0)), _at(w * Vector3(-h.x, h.y, 0))])
+		# The hall as every route tells it (plan x, plan y, height; BU), at its floor's height: how deep it is, and which room is higher.
+		var hall: Dictionary = StreetRouteConfigData.shipped().passages["common"]["hall"]
+		var foot := float(room["floor"])
+		var top := foot + float(hall["high"])
+		var broad := float(hall["wide"])
+		var deep := float(hall["deep"])
+		room["front"] = [[0.0, 0.0, foot], [broad, 0.0, foot], [broad, 0.0, top], [0.0, 0.0, top]]
+		room["back"] = [[0.0, deep, foot], [broad, deep, foot], [broad, deep, top], [0.0, deep, top]]
 		rooms[id] = room
 	var edges: Array = []
 	for e: Dictionary in run_graph["edges"]:

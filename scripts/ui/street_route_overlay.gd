@@ -53,6 +53,8 @@ var branch: Array = []
 ## by form only: one stroke that lifts into a raised arc over the gap between the towers and lands.
 var kind_overrides: Dictionary = {}
 var across_keys: Dictionary = {}
+## False where these links run over a real bridge (`HelixRouteView`): they keep the way they have there.
+var arched := true
 ## The bridge arc's lift at its middle, as a share of the link's drawn length (px follow the link, so it scales with the view).
 const ACROSS_LIFT := 0.28
 ## The bridge stroke's density: one point per this many px of link length, never fewer than the minimum.
@@ -380,7 +382,7 @@ func _collect_links(kk: float, r: float) -> Array:
 			dim = 1.0 if lit else DIM_IDLE
 		var col := _color(style["color"], float(style["alpha"]) * dim)
 		var rs := PencilShapes.resample(pts, SAMPLE_PX)
-		if across_keys.has(row[1]):
+		if arched and across_keys.has(row[1]):
 			rs = _arched(rs)
 		if intro:
 			var wk := EntryBeats.write_k(StreetRouteRules.layer_of(data.run_graph, String(e["b"])), int(data.run_graph["layers"]), reveal_total, reveal_s) 					if reveal_s >= 0.0 else 0.0

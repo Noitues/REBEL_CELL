@@ -2174,7 +2174,7 @@ func _show_street_map(s: NetrunSession) -> void:
 	if HqLadderWords.is_ladder(s):
 		var ladder_key := Label.new()
 		ladder_key.name = "LadderKey"
-		ladder_key.text = tr(LADDER_KEY)
+		ladder_key.text = CORE_KEY if _street_data is HelixRouteData else tr(LADDER_KEY)
 		ladder_key.autowrap_mode = TextServer.AUTOWRAP_WORD
 		ladder_key.custom_minimum_size.x = 260.0
 		ladder_key.add_theme_font_override("font", Palette.mono())
@@ -2265,6 +2265,8 @@ func _play_street_arrival() -> void:
 
 
 const LADDER_KEY := "UP: same tower, next rung.  ACROSS (a raised arc): the other tower's next rung, at extra Bloom pace (free with the Breach key)." # TR
+## The same on THE GENOME CORE, where the way across is a bridge one sees.
+const CORE_KEY := "UP: same tower, next rung.  ACROSS (over the bridge): the other tower's next rung, at extra Bloom pace (free with the Breach key)."
 const LADDER_KEY_TIP := "WARD and BILLING are the two towers. Hover or select a room to read its tower, how you enter it and the exact Bloom gap entering it leaves." # TR
 
 
@@ -2273,8 +2275,8 @@ func _apply_ladder_marks(s: NetrunSession) -> void:
 	if not HqLadderWords.is_ladder(s) or street_view == null or not is_instance_valid(street_view) or street_view.overlay == null:
 		return
 	var ov := street_view.overlay
-	if not street_view is HelixRouteView:  # there the way goes over a real bridge
-		ov.across_keys = HqLadderWords.across_keys(s.run.map)
+	ov.across_keys = HqLadderWords.across_keys(s.run.map)
+	ov.arched = not street_view is HelixRouteView
 	ov.kind_overrides = HqLadderWords.kind_overrides(s.run.map)
 	ov.mark_dirty()
 
