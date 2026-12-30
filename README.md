@@ -15,5 +15,6 @@
 | jam_empty_first_old_new | orders 6 |
 | flashover_camera_stays | turn, from START to the end (raid_turn_mock --part=run): the camera stays between foam and fire; a trial, the lines are not on the branch yet |
 | flashover_acting_old_new | the same, left the hub 217e5bf with the camera that stays, right the new acting and times |
-| flashover_whole | 1920x1080: turn, from START to the end (raid_turn_mock --part=run), code 786a7abc on hub f73fec2a |
+| flashover_whole | 1920x1080: turn, from START to the end (raid_turn_mock --part=run), code 43030336 on hub 156c17c8 |
 | flashover_street | the same take without the map before and after |
+| flashover_peak, flashover_troopers (jpg) | stills of that take: 7.2 s and 10.5 s |
