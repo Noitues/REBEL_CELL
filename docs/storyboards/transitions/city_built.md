@@ -9,8 +9,8 @@ Try it: `tools/transition_lab/city_lab.tscn`; with `-- --edge=b1|b1_cross|b2|b2_
 | `city_view_model.gd` | The facts it is given: places, who holds what, Heat of each run, the raid it would bring with its way, goods. It works out no rule |
 | `city_view_choice.gd` | A place, a person, people or goods; no clock |
 | `city_moves.gd` | Every number on its way, sent on from where it stands. So no press waits and nothing jumps |
-| `city_view_stage.gd`, `city_view_mesher.gd`, `shaders/city_view/` | The browser city in light |
-| `city_view_marks.gd`, `city_hand.gd`, `city_photo.gd`, `city_good.gd`, `city_heat_line.gd` | What is drawn over it |
+| `city_view_ground.gd`, `city_view_mesher.gd`, `shaders/city_view/` | The browser city in light |
+| `city_view_signs.gd`, `city_hand.gd`, `city_hand_photo.gd`, `city_good.gd`, `city_heat_line.gd` | What is drawn over it |
 
 All times, sizes and places: `content/config/city_view_look.tres`. The rules' stand-in: `tools/city_view_lab/city_lab_campaign.gd`.
 
@@ -18,7 +18,7 @@ All times, sizes and places: `content/config/city_view_look.tres`. The rules' st
 1. Fill a `CityViewModel` from the rules' preview, call `open`, and `show_model(model, by)` after every deed (`by`: "repair", "recruit" or nothing).
 2. Listen to the four signals. `photo` and `coin` of `jack_in` are where the dive (B3) starts.
 3. Whoever opens a panel calls `end_motion()` first: all stands at its end, a held photo goes home, nothing chosen is lost.
-4. `CityViewStage` keeps the finished meshes itself until the one holder (group cityraid) exists; then `_kept` goes.
+4. `CityViewGround` keeps the finished meshes itself until the one holder (group cityraid) exists; then `_kept` goes.
 
 ## Changed from the boards, after seeing it move
 - **The signs have words.** Every first reader guessed at them.

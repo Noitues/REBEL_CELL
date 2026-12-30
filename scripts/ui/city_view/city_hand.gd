@@ -10,10 +10,10 @@ const UNDER := 170.0
 
 var look: CityViewLookData
 var moves: CityMoves
-var marks: CityViewMarks
+var marks: CityViewSigns
 var model: CityViewModel
 var choice: CityViewChoice
-var photos: Array[CityPhoto] = []
+var photos: Array[CityHandPhoto] = []
 var goods: Array[CityGood] = []
 ## Who hangs from the pointer, where, and how fast it goes (px a second).
 var held := CityViewChoice.NOBODY
@@ -29,7 +29,7 @@ var _from: Array[Vector4] = []
 var _flights: Array[Dictionary] = []
 
 
-func _init(p_marks: CityViewMarks, p_moves: CityMoves, p_choice: CityViewChoice) -> void:
+func _init(p_marks: CityViewSigns, p_moves: CityMoves, p_choice: CityViewChoice) -> void:
 	marks = p_marks
 	look = marks.look
 	moves = p_moves
@@ -43,7 +43,7 @@ func deal(p_model: CityViewModel, bought: Dictionary = {}) -> void:
 	var old := photos.size() if model != null else -1
 	model = p_model
 	while photos.size() > model.crew.size():
-		var p: CityPhoto = photos.pop_back()
+		var p: CityHandPhoto = photos.pop_back()
 		p.queue_free()
 		_stand.pop_back()
 		_from.pop_back()
@@ -51,7 +51,7 @@ func deal(p_model: CityViewModel, bought: Dictionary = {}) -> void:
 		if i < photos.size():
 			photos[i].person = model.crew[i]
 			continue
-		var p := CityPhoto.new(model.crew[i], look)
+		var p := CityHandPhoto.new(model.crew[i], look)
 		p.name = "Photo%d" % i
 		add_child(p)
 		photos.append(p)
@@ -250,11 +250,11 @@ func _draw() -> void:
 	draw_rect(room, Color(Palette.VINYL_EXTRUDE, 0.85))
 	for k in 2:
 		var r := _tab(k)
-		CityViewMarks.words(self, tr([SEND, MARKET][k]), r.position + Vector2(0, 19), look.text_name, Palette.TEXT_HI if (k == 1) == choice.market else Palette.TEXT_LO)
+		CityViewSigns.words(self, tr([SEND, MARKET][k]), r.position + Vector2(0, 19), look.text_name, Palette.TEXT_HI if (k == 1) == choice.market else Palette.TEXT_LO)
 	var line := Rect2(_tab(0).position.lerp(_tab(1).position, on), Vector2(lerpf(_tab(0).size.x, _tab(1).size.x, on), 3))
 	draw_rect(Rect2(line.position + Vector2(0, 24), line.size), Palette.CELL_PINK)
 	if on > 0.5:
-		CityViewMarks.words(self, "$%d" % money, _tab(1).end + Vector2(18, -7), look.text_name, Palette.CELL_ACID)
+		CityViewSigns.words(self, "$%d" % money, _tab(1).end + Vector2(18, -7), look.text_name, Palette.CELL_ACID)
 	var in_hand := model.in_hand()
 	for s in in_hand.size():  # where somebody was taken from
 		var i := in_hand[s]

@@ -1,4 +1,4 @@
-class_name CityViewMarks
+class_name CityViewSigns
 extends Control
 ## What is drawn over the city itself: the places, the light on those that can be taken, both HQs, their names, what the picked place gives.
 
@@ -7,7 +7,7 @@ const TIER := "TIER %d" # TR
 const THEIR_HQ := "SOLACE HQ" # TR
 const GIFTS := {"level": "LEVEL UP", "upgrade": "UPGRADE", "boss": "BOSS -1"} # TR
 
-var stage: CityViewStage
+var stage: CityViewGround
 var look: CityViewLookData
 var model: CityViewModel
 var moves: CityMoves
@@ -23,7 +23,7 @@ var held := false
 var health := 10
 
 
-func _init(p_stage: CityViewStage, p_moves: CityMoves) -> void:
+func _init(p_stage: CityViewGround, p_moves: CityMoves) -> void:
 	stage = p_stage
 	look = stage.look
 	moves = p_moves

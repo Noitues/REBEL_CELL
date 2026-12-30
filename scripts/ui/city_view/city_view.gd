@@ -24,8 +24,8 @@ var look: CityViewLookData = load(CityViewLookData.CONFIG_PATH)
 var model: CityViewModel
 var choice := CityViewChoice.new()
 var moves := CityMoves.new()
-var stage: CityViewStage
-var marks: CityViewMarks
+var stage: CityViewGround
+var marks: CityViewSigns
 var hand: CityHand
 var line: CityHeatLine
 var verb: RaidSticker
@@ -53,8 +53,8 @@ func _init() -> void:
 	name = "CityView"
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_NONE
-	stage = CityViewStage.new(look)
-	marks = CityViewMarks.new(stage, moves)
+	stage = CityViewGround.new(look)
+	marks = CityViewSigns.new(stage, moves)
 	hand = CityHand.new(marks, moves, choice)
 	line = CityHeatLine.new(look)
 	_over.name = "Over"
@@ -65,7 +65,7 @@ func _init() -> void:
 		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
-## Opens on `city` with `p_model`. `map`, `from`, `to`: see CityViewStage.open.
+## Opens on `city` with `p_model`. `map`, `from`, `to`: see CityViewGround.open.
 func open(city: RaidBoardCity, map: Texture2D, from: float, to: float, p_model: CityViewModel) -> void:
 	stage.open(city, map, from, to, size)
 	_pencil = PencilSet.under(_over)
@@ -268,7 +268,7 @@ func _process(dt: float) -> void:
 
 ## Draws all as `moves` and `choice` stand.
 func _apply() -> void:
-	_pose = CityViewStage.between(_from, _to, moves.at("cam", 1.0))
+	_pose = CityViewGround.between(_from, _to, moves.at("cam", 1.0))
 	stage.stand(_pose)
 	var ground := {}
 	for id: int in model.sites:
@@ -399,7 +399,7 @@ func _draw_tip() -> void:
 	if not _dashes.is_empty() and _route_of != 0 and moves.at("raid") > 0.0:
 		RaidBoardGlyphs.unit(_over, "TROOPER", _dashes[0][0], 14.0, Palette.PENCIL_THREAT)
 	if _tip != "":
-		CityViewMarks.words(_over, _tip, _tip_at, look.text_name, Palette.TEXT_HI, true)
+		CityViewSigns.words(_over, _tip, _tip_at, look.text_name, Palette.TEXT_HI, true)
 
 
 # ---- PULL OUT: only on the photo of who is locked at a place

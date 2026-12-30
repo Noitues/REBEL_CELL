@@ -10,7 +10,7 @@ var _campaign: CityLabCampaign
 
 func after_all() -> void:
 	CityLabCampaign.city = null
-	CityViewStage.forget()
+	CityViewGround.forget()
 
 
 func after_each() -> void:

@@ -1,5 +1,5 @@
 # Camera poses of the city view
-For every edge that starts or ends in the city: the dive (B3, H1), the raid's tilt (F1, F2, F7), every return (E1, F6), the doors (A3, A4). In code: `scripts/ui/city_view/city_view_stage.gd` (`rest`, `leaned`, `between`, `stand`); numbers in `content/config/city_view_look.tres`. There a pose is Vector3(city x, city y, metres across) for the middle of the screen.
+For every edge that starts or ends in the city: the dive (B3, H1), the raid's tilt (F1, F2, F7), every return (E1, F6), the doors (A3, A4). In code: `scripts/ui/city_view/city_view_ground.gd` (`rest`, `leaned`, `between`, `stand`); numbers in `content/config/city_view_look.tres`. There a pose is Vector3(city x, city y, metres across) for the middle of the screen.
 
 One pose = **[city point in metres, metres across the screen, the px at 1280x720 that point is on]**. The camera is `CityIsoCamera`: yaw 135, pitch 40, orthographic, distance 2600; 1 m = 0.1 world units, so `ortho` = metres across x 0.1. City x is east, y is south, as in `city.json`.
 

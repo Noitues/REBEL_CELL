@@ -1,4 +1,4 @@
-class_name CityViewStage
+class_name CityViewGround
 extends TextureRect
 ## The browser city from the city view's slant, lit by whose ground it is: a district map says whose each spot is, `set_ground`
 ## in what state each district is, so that a district's lights go on by one number. It also holds the camera all marks are placed with.
