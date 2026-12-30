@@ -1610,7 +1610,7 @@ func _walker(u: Dictionary) -> void:
 
 ## The colour of a unit's symbol: the enemy's red; what is sent back wears your orders, what is in the dark stays red, only dimmer.
 func _tint(u: Dictionary) -> Color:
-	if hits.coming(int(u["id"])):
+	if hits.coming(int(u["id"])) or _told(u).get("waits", false):
 		return look.enemy
 	if int(u["back"]) > 0:
 		return look.orders
@@ -1675,7 +1675,14 @@ func _spread() -> Dictionary:
 	var out := {}
 	for i in ids.size():
 		out[ids[i]] = at[i]
+	for q in parts:
+		q.places(out, _now)
 	return out
+
+
+## A part has moved unit `id` so far (city metres) from its spot: the walk that follows takes it up.
+func crept_to(id: int, by: Vector2) -> void:
+	_crept[id] = by
 
 
 ## `p`, or the nearest place to it on the roadway of a street of corner `n`: a machine does not stand among the houses.
@@ -1766,7 +1773,7 @@ func _keep_apart(out: Dictionary) -> void:
 			for b in range(a + 1, ids.size()):
 				var p: Dictionary = out[ids[a]]
 				var q: Dictionary = out[ids[b]]
-				if p.has("flat") or q.has("flat"):
+				if p.has("flat") or q.has("flat") or (p.has("packed") and q.has("packed")):  # a crowd stands shoulder to shoulder
 					continue
 				var d: Vector2 = q["at"] - p["at"]
 				var room := look.body_gap * stage.bulk * PASSING * (float(look.girth.get(StringName(p["unit"]["kind"]), 1.0)) + float(look.girth.get(StringName(q["unit"]["kind"]), 1.0))) * 0.5

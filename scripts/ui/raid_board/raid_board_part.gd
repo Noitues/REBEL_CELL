@@ -73,13 +73,19 @@ func finishes() -> void:
 	pass
 
 
+## Where the models of frame `now` have their place (unit id -> city metres), before anything moves: a part may give them another one.
+func places(_spots: Dictionary, _now: Dictionary) -> void:
+	pass
+
+
 ## Where the models stand just now (unit id -> {unit, at: city metres, look: the way it goes, ram}), as the marks have it: a part may change it.
+## Two that both have "packed" are not moved apart.
 func stands(_units: Dictionary, _delta: float) -> void:
 	pass
 
 
 ## How the map shows unit `u` just now, where that is not as the marks have it: {at: its place (city metres), by: so far off it (px), tick: the way its
-## white tick points}. Empty: as it is.
+## white tick points, waits: it is still red, its orders are on their way}. Empty: as it is.
 func symbol(_u: Dictionary) -> Dictionary:
 	return {}
 

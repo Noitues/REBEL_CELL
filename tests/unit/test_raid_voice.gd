@@ -204,3 +204,48 @@ func test_first_the_dark_then_nothing_then_the_torches_one_by_one() -> void:
 		elif torches.is_empty() or n > torches[-1]:
 			torches.append(n)
 	assert_eq(torches.filter(func(n: int) -> bool: return n > 0), [1, 2] as Array[int])
+
+
+func test_a_stampede_is_one_packed_crowd_that_turns_from_the_block_and_runs_as_one() -> void:
+	var view := _view("stampede", 7)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.show_frame(8)
+	var part := _voice(view)
+	var order: Array[int] = []
+	var ends := {}
+	for i in 220:
+		simulate(view, 1, 0.02)
+		if view.stage.near() < 1.0 or view._goal < 1.0:
+			continue
+		var at: Array = [5, 6, 7, 8, 9].map(func(id: int) -> Vector2: return view.stage.figures._states[id]["at"])
+		var box := PencilShapes.bounds(PackedVector2Array(at)).size
+		var packed := PencilShapes.bounds(PackedVector2Array([5, 6, 7, 8, 9].map(func(id: int) -> Vector2: return view.marks.spots()[id]))).size
+		assert_lt((box - packed).length(), part._n(&"SHOVE_FAR") + 1.0, "they stay one crowd")
+		if part._t == INF:
+			continue
+		for id: int in part._pack:
+			if view.marks._tint(RaidBoardRams.unit_of(view.marks.frame(), id)) == view.look.orders and not order.has(id):
+				order.append(id)
+			var gone: Vector2 = view.stage.figures._states[id]["at"] - view.marks.spots()[id]
+			if part._t < part.turned() - 0.03:
+				assert_lt(gone.length(), 0.5, "nobody runs before the last has turned")
+			ends[id] = gone
+	assert_eq(order, part._pack if not part._pack.is_empty() else order, "from the block backwards")
+	assert_eq(order.size(), 5)
+	for id: int in ends:
+		assert_almost_eq((ends[id] as Vector2).dot(Vector2(0, 1)), part._n(&"SURGE_FAR"), 2.0, "all of them the same way: back where they came from")
+
+
+func test_whom_they_meet_turns_at_the_touch() -> void:
+	var view := _view("stampede", 8)
+	view.show_frame(9)
+	var red := {}
+	for i in 60:
+		simulate(view, 1, 0.02)
+		for id: int in [2, 10, 11]:
+			if view.marks._tint(RaidBoardRams.unit_of(view.marks.frame(), id)) == view.look.enemy:
+				red[id] = i
+	assert_eq(red.keys().size(), 3, "all three set out red")
+	for id: int in red:
+		assert_between(red[id], 3, 40, "%d turns on the way, neither at once nor never" % id)
+	assert_eq(view.marks._tint(RaidBoardRams.unit_of(view.marks.frame(), 5)), view.look.orders)

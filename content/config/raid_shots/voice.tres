@@ -30,6 +30,23 @@ lists = Dictionary[StringName, Array]({
 {"on": "there", "do": "spring"},
 {"on": "sprung", "after": 1.15, "do": "leave", "to": 0.55},
 {"on": "sprung", "after": 1.15, "do": "out"}
+],
+&"STAMPEDE": [
+{"on": "called", "do": "look", "look": "all", "wide": 190.0, "at": Vector2(0.55, 0.46), "to": 0.55},
+{"on": "there", "do": "hush", "look": "all", "by": 0.45, "round": 75.0},
+{"on": "there", "after": 0.05, "do": "part", "what": "SHOVE"},
+{"on": "there", "after": 0.35, "do": "spring"},
+{"on": "settled", "after": 0.3, "do": "name"},
+{"on": "read", "after": 0.4, "do": "leave", "to": 0.55},
+{"on": "read", "after": 0.4, "do": "out"}
+],
+&"STAMPEDE_LATER": [
+{"on": "called", "do": "look", "look": "all", "wide": 190.0, "at": Vector2(0.55, 0.46), "to": 0.55},
+{"on": "there", "do": "hush", "look": "all", "by": 0.45, "round": 75.0},
+{"on": "there", "do": "spring"},
+{"on": "settled", "after": 0.15, "do": "name"},
+{"on": "read", "after": 0.4, "do": "leave", "to": 0.55},
+{"on": "read", "after": 0.4, "do": "out"}
 ]
 })
 numbers = Dictionary[StringName, float]({
@@ -41,6 +58,20 @@ numbers = Dictionary[StringName, float]({
 &"ARROWS_WRITE": 0.35,
 &"ARROWS_LONG": 190.0,
 &"WALK_OFF": 22.0,
+&"PACK_LEAST": 3.0,
+&"PACK_NOSE": 14.0,
+&"PACK_GAP": 1.15,
+&"PACK_FIRST": 0.1,
+&"PACK_APART": 0.06,
+&"SHOVE_TAKES": 0.25,
+&"SHOVE_FAR": 4.0,
+&"SURGE_TAKES": 0.45,
+&"SURGE_FAR": 15.0,
+&"JOSTLES": 3.5,
+&"JOSTLE_FAR": 0.8,
+&"JOSTLE_FAST": 5.0,
+&"TOUCH": 90.0,
+&"TOUCH_DUST": 1.0,
 &"DARK_COMES": 0.55,
 &"DARK_MAP": 0.5,
 &"DARK_STEPS": 7.0,
