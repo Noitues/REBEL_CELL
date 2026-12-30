@@ -1,5 +1,5 @@
 # D4 TAKEN and OUT: a run is won, or given up
-Drawn: `D4_taken_out.jpg`, top TAKEN, then OUT, last the three ends side by side. 2.4 s each. Which side "back" is follows the street; it is always away from the TARGET.
+Drawn: `D4_taken_out.jpg`, top TAKEN, then OUT, last the three ends side by side. 2.4 s each. "Back" is always away from the TARGET.
 
 ## 1. Idea
 **TAKEN** belongs to the place: its lights change hands and our photo stays on its wall. "This is ours now, and HEX stands here."
