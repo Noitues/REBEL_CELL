@@ -494,13 +494,14 @@ func _build_dressing() -> void:
 
 # --- Camera -----------------------------------------------------------------------------------
 
-## Nothing nearer to the camera than this is drawn (BU; 0 = the rig's own near plane): houses in front of a room give way.
-var near_cut := 0.0
+## Houses nearer to the camera than `depth` (BU) are not drawn (0 = all are): those before a room's window give way. The street stays.
+func set_near_cut(depth: float) -> void:
+	view.building_material().set_shader_parameter(&"near_cut", depth)
 
 
 func _apply_pose() -> void:
 	# NA-25: the dive starts on the HQ page pose, farther than FAR (3833 BU): the far plane follows the camera.
-	NetrunFrustum.apply_render(view.camera, pose, maxf(NEAR, near_cut), maxf(FAR, pose.dist * FAR_PAD))
+	NetrunFrustum.apply_render(view.camera, pose, NEAR, maxf(FAR, pose.dist * FAR_PAD))
 	_apply_zoom_look()
 	pose_changed.emit()
 

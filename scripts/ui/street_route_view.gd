@@ -454,7 +454,7 @@ func passage_begin(room: String, way_in: bool) -> void:
 	var cm: Dictionary = _cfg().passages["common"]
 	_pass_inside = RoomPath.inside(data.rooms()[room], _pass_street, size.x / maxf(size.y, 1.0), float(cm["margin"]), float(cm["deep"] if _pass_has_door() else cm["deep_still"]))
 	_pass_depth = float(StreetRoomKit.frame_of(data.rooms()[room]).get("depth", 0.0))
-	_pass_hidden = RoomPath.is_hidden(data.rooms()[room], data.city["buildings"], _pass_street.dist)
+	_find_hidden()
 	entry_active = way_in
 	if _hit != null:
 		_hit.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -491,7 +491,7 @@ func passage_camera(u: float) -> void:
 	var cm: Dictionary = _cfg().passages["common"]
 	var p := RoomPath.at(_pass_street, _pass_inside, u, float(cm["lead"]))
 	# Houses that stand before the room's window are cut away as the camera sets off; it never flies through a wall.
-	rig.near_cut = maxf(0.0, p.dist - _pass_depth - float(cm["cut_before"])) * smoothstep(0.0, float(cm["cut_from"]), u) if _pass_hidden else 0.0
+	rig.set_near_cut(maxf(0.0, p.dist - _pass_depth - float(cm["cut_before"])) * smoothstep(0.0, float(cm["cut_from"]), u) if _pass_hidden else 0.0)
 	rig.set_pose(p)
 	if not _pass_has_door():
 		return  # the page of a rest, a workshop or a cache stands in the room: its things stay
@@ -549,6 +549,12 @@ func passage_find_street() -> void:
 	_pass_street = _dec_state["pose"]
 	_pass_inside = RoomPath.inside(data.rooms()[_pass_room], _pass_street, size.x / maxf(size.y, 1.0), float(_cfg().passages["common"]["margin"]),
 		float(_cfg().passages["common"]["deep" if _pass_has_door() else "deep_still"]))
+	_find_hidden()
+
+
+## Whether houses stand between this passage's camera and its room.
+func _find_hidden() -> void:
+	_pass_hidden = RoomPath.is_hidden(data.rooms()[_pass_room], data.city["buildings"], _pass_street, _pass_inside, float(_cfg().passages["common"]["lead"]))
 
 
 ## Ends a passage: out, the decision with everything on it; in, the camera rests in the room and the view waits for its next call.
@@ -567,7 +573,7 @@ func passage_end() -> void:
 func passage_end_street() -> void:
 	passage_active = false
 	entry_active = false
-	rig.near_cut = 0.0
+	rig.set_near_cut(0.0)
 	modulate = Palette.NO_TINT
 	for id: String in rig.room_ids():
 		rig.set_room_props(id, 1.0)

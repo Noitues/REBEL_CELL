@@ -48,33 +48,44 @@ static func go_out(t: float) -> float:
 	return pow(1.0 - x, 2.4) * (1.0 + 1.1 * x)
 
 
-## True when a house of `buildings` (the street's own list) stands in front of `room`'s window, within `reach` BU of it and over the
-## middle of its height: a camera on its way in would fly through it. Pure.
-static func is_hidden(room: Dictionary, buildings: Array, reach: float) -> bool:
+## How many places of the way in `is_hidden` looks from, and the first of them: what stands before the street page's own camera is
+## cleared by the page itself.
+const LOOKS := 8
+const LOOKS_FROM := 3
+
+
+## True when a house of `buildings` (the street's own list) blocks the view of the middle of `room`'s window from the later part of the
+## camera's way from `street` to `inside_pose`: it would fly through a wall. Pure.
+static func is_hidden(room: Dictionary, buildings: Array, street: NetrunPose, inside_pose: NetrunPose, lead: float) -> bool:
 	var f := StreetRoomKit.frame_of(room)
 	if f.is_empty():
 		return false
-	var o: Vector2 = f["origin"]
-	var s: Vector2 = f["s"]
-	var t: Vector2 = f["t"]
-	var half := float(f["width"]) * 0.5
-	var mid := (float(f["z0"]) + float(f["z1"])) * 0.5
-	for b: Dictionary in buildings:
-		if b["bid"] == room["bld"]:
-			continue
-		for part: Dictionary in b["parts"]:
-			if float(b.get("ground", 0.0)) + float(part["z0"]) + float(part["h"]) < mid:
-				continue
-			var near := INF
-			var far := -INF
-			var lo := INF
-			var hi := -INF
-			for q: Array in part["poly"]:
-				var v := Vector2(float(q[0]), float(q[1])) - o
-				near = minf(near, -v.dot(t))
-				far = maxf(far, -v.dot(t))
-				lo = minf(lo, v.dot(s))
-				hi = maxf(hi, v.dot(s))
-			if far > 0.0 and near < reach and hi > -half and lo < half:
+	# Just before the window: the room's own front is no obstacle.
+	var to: Vector2 = Vector2(f["origin"]) - Vector2(f["t"]) * WINDOW_AIR
+	var to_z := (float(f["z0"]) + float(f["z1"])) * 0.5
+	for k in range(LOOKS_FROM, LOOKS):
+		var eye := at(street, inside_pose, float(k) / LOOKS, lead).loc()
+		var line := PackedVector2Array([Vector2(float(eye[0]), float(eye[1])), to])
+		if (line[0] - to).dot(f["t"]) >= 0.0:
+			break  # the camera is through the window
+		for b: Dictionary in buildings:
+			if b["bid"] != room["bld"] and _blocks(b, line, float(eye[2]), to_z):
 				return true
+	return false
+
+
+const WINDOW_AIR := 0.05
+
+
+## Whether house `b` stands in sight line `line` (plan), which runs from height `z_from` to `z_to`.
+static func _blocks(b: Dictionary, line: PackedVector2Array, z_from: float, z_to: float) -> bool:
+	for part: Dictionary in b["parts"]:
+		var poly := PackedVector2Array()
+		for q: Array in part["poly"]:
+			poly.append(Vector2(float(q[0]), float(q[1])))
+		var top := float(b.get("ground", 0.0)) + float(part["z0"]) + float(part["h"])
+		for piece: PackedVector2Array in Geometry2D.intersect_polyline_with_polygon(line, poly):
+			for q: Vector2 in piece:
+				if lerpf(z_from, z_to, line[0].distance_to(q) / maxf(line[0].distance_to(line[1]), 0.001)) < top:
+					return true
 	return false

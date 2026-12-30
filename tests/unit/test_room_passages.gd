@@ -265,17 +265,21 @@ func test_a_cache_keeps_its_room_behind_the_loot() -> void:
 	assert_lt(_scene.street_alive().rig.pose.dist, 5.0, "the camera stands in it")
 
 
-func test_a_house_before_a_window_is_seen_as_hiding_it() -> void:
+func test_a_house_in_the_cameras_way_is_seen_as_hiding_the_room() -> void:
 	var room: Dictionary = _scene.street_view.data.rooms().values()[0]
 	var f := StreetRoomKit.frame_of(room)
-	var at := func(away: float, h: float, bid: String) -> Array:
-		var c: Vector2 = Vector2(f["origin"]) - Vector2(f["t"]) * away
-		return [{"bid": bid, "ground": 0.0, "parts": [{"z0": 0.0, "h": h, "poly": [[c.x - 1.0, c.y - 1.0], [c.x + 1.0, c.y - 1.0], [c.x + 1.0, c.y + 1.0], [c.x - 1.0, c.y + 1.0]]}]}]
-	assert_true(RoomPath.is_hidden(room, at.call(5.0, 90.0, "x"), 20.0))
-	assert_false(RoomPath.is_hidden(room, at.call(40.0, 90.0, "x"), 20.0), "beyond the camera")
-	assert_false(RoomPath.is_hidden(room, at.call(-8.0, 90.0, "x"), 20.0), "behind the room")
-	assert_false(RoomPath.is_hidden(room, at.call(5.0, 90.0, String(room["bld"])), 20.0), "its own house")
-	assert_false(RoomPath.is_hidden(room, at.call(5.0, float(f["z0"]) * 0.5, "x"), 20.0), "a low one")
+	var inner := RoomPath.inside(room, _scene.street_view.rig.pose, 16.0 / 9.0, 0.97, 1.0)
+	var far := NetrunPose.make(inner.F, inner.yaw, 0.0, 30.0, inner.lens)
+	var hides := func(away: float, side: float, h: float, bid: String) -> bool:
+		var c: Vector2 = Vector2(f["origin"]) - Vector2(f["t"]) * away + Vector2(f["s"]) * side
+		var poly := [[c.x - 1.0, c.y - 1.0], [c.x + 1.0, c.y - 1.0], [c.x + 1.0, c.y + 1.0], [c.x - 1.0, c.y + 1.0]]
+		return RoomPath.is_hidden(room, [{"bid": bid, "ground": 0.0, "parts": [{"z0": 0.0, "h": h, "poly": poly}]}], far, inner, 1.7)
+	assert_true(hides.call(1.5, 0.0, 90.0, "x"))
+	assert_false(hides.call(5.0, 9.0, 90.0, "x"), "beside the way in")
+	assert_false(hides.call(60.0, 0.0, 90.0, "x"), "behind the camera")
+	assert_false(hides.call(-8.0, 0.0, 90.0, "x"), "behind the room")
+	assert_false(hides.call(1.5, 0.0, 90.0, String(room["bld"])), "its own house")
+	assert_false(hides.call(1.5, 0.0, 0.05, "x"), "a low one")
 
 
 func test_a_sleeping_street_shrinks_only_when_the_door_no_longer_shows_it() -> void:
