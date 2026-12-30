@@ -154,7 +154,7 @@ static func keep_target(q: Dictionary) -> Dictionary:
 
 ## With an empty hand: a piece that would catch somebody is sprung, a new one is taken back, a roadblock is picked up, a gate moves.
 func _touch(f: Dictionary, p: Vector2) -> Dictionary:
-	if f["phase"] == "keep":
+	if f["phase"] == "keep" and _marks.own_plays:
 		var plays: Array = f["keep"]
 		for i in plays.size():
 			if _marks.play_pixel(i).distance_to(p) < _reach() * CATCH:
