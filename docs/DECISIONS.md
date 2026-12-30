@@ -10632,8 +10632,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - Not joined to the campaign yet: the view reads a `HqFacts`. What the save must hold for it: per power out or not, by which site, won by whom, whether its strike was shown; everybody ever in the crew in the order they came, alive
   or not; who fell at their HQ; who beat the boss.
 - `AuditDossier`: `seek`, `over_city`, `page_top` for this use; the screen of today is unchanged.
-- **Their HQ is THE GENOME CORE** (designer, evening of 2026-12-30), no longer a stacked tower: `TheirHq` stands the art kit's `solace_compound.glb` in the browser city, five of its bridges carry the boards of the boss's five powers. `hq_solace_pbr`,
-  `hq_solace_window` include `hq_solace_core.gdshaderinc` with `core_on` 0 by default, so the HQ page and the netrun plates are unchanged. `CityViewLookData` got `hq_moon`, `hq_moon_bright`, `hq_ambient`; `HqEdgeLookData` got `leaves`, `way_down`, `strike_least`.
+- **Their HQ is THE GENOME CORE** (designer, evening of 2026-12-30). H1, H3 and H6 stand in the one `World`; the tower, the avenue and the city that were built for them are gone. The run at their HQ takes place in the street that runs straight at the Core from the south (street 1426 for site 12 in `world_city_layer.tres`, houses not raised; new field `starts`: that run ends before the gate, not under the Core), so the way in, the run and the end share one street. `GenomeCoreLookData` got `ours_light`, `ours_share`, `inner`.
 - Boss and powers are read from `HqFacts` (`boss`, `powers[].name`): five bosses are possible, the campaign chooses.
 - The city view borrows its meshes from `CityMeshes`. A district's power is a front that runs over it, and their HQ is a tower with one bar of light for each power of their boss.
 

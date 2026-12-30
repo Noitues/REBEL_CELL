@@ -1,29 +1,29 @@
 # Group "end": their HQ, won and lost
 | Board | Length | In one line |
 |---|---|---|
-| `H1_their_hq` | 8.8 s, again 3.9 s | we do not go down, we go AT the helix, look up between its towers, and read our own work on its bridges |
-| `H3_won` | 15 s, once | the lock breaks, we sink with the dark, then our light climbs both towers and takes the city; through the frames of the lost shines the city |
-| `H6_case_file` | 3.2 s won, 2.4 s lost | lost: their folder comes down on us. Won: their papers snow over the city, and we close the case |
+| `H1_their_hq` | 6.0 s, again 1.6 s | we do not go down on a place, we go AT the helix through a real street, and read our own work on its five lengths |
+| `H3_won` | 15 s, once | the lock breaks, we sink with the dark, then our light climbs both strands and takes the city; through the frames of the lost shines the city |
+| `H6_case_file` | 3.45 s won, 2.4 s lost | lost: their folder comes down on us. Won: their papers snow over the city, and we close the case |
 
-**One line through all three:** the avenue. In along it (H1), out along it (H3), and from its far end we see the file and the title (H6, H7).
+**One line through all three:** the street from the south. In through it (H1), out of it (H3), and from beyond it we see the file and the title (H6, H7).
 
-## 0. Where it stands (evening of 2026-12-30)
-All three are built and filmed on **THE GENOME CORE** in the browser city: `take`s without a cut, one camera (`HqPose`, `CameraPath`), one city. The stacked tower of the first round is gone.
-- `TheirHq`: the art kit's `solace_compound.glb` at 10 m a unit (885 m high), turned 75 degrees so that five bridges are seen from the side; round it `GenomeCoreMesher` (plinth, gatehouse, five boards) and `TheirAvenueMesher`. The helix's three shaders got one switch (`hq_solace_core.gdshaderinc`, off by default: every other view is as before).
-- The boards say what `HqFacts.powers[].name` says; the boss is `HqFacts.boss`. Nothing of one boss is written in. The lab reads `world_1.json` (THE BLOOM: SHORT, FEED, MORE, SHIELD, DEEP; these are the browser's short keys, **the words for players are missing**, see 4.8).
-- Stand-ins: the fight in H3 is a plate (`fight_boss_midturn.jpg`, so it says AUTOCLAVE), given in two pictures, the door with the ring and what hangs before it; the four classes have no photos yet, old busts stand in.
-- Not done: the flight from the gate up into the first floor (H1 shot 7), and the room behind the last ring (H3 shot 2 opens straight on the night).
+## 0. Where it stands (night of 2026-12-30)
+All three are built and filmed in the one `World` (`scripts/ui/world/`) with the one `GenomeCore`. The tower, the avenue and the city of my own are gone.
+- `HqEdge` (`HqApproach`, `HqWon`, `HqCaseFile`) takes the World and `HqFacts`. Name and powers come from `HqFacts`; the lab reads `world_1.json` (THE BLOOM: SHORT, FEED, MORE, SHIELD, DEEP; the browser's short keys, see 4.8).
+- What I added to shared things: `GenomeCore.set_ours`, `set_alarm`, the gate in the plinth; `World.finish_street`, `set_street_power`, and no house sinks out of the line of sight while the eye looks up; `CityViewGround.set_wide_front`, `drop_fronts`; site 12's street is the one from the south.
+- Stand-ins: the fight in H3 is a plate (so it says AUTOCLAVE), given as two pictures, the door with the ring and what hangs before it; old busts for the crew; the numbers in the file.
+- Not done: the flight from the gate into the first floor; the room behind the last ring (H3 opens straight on the night); people in the street.
 
 ## 1. Shared
 | Piece | Used by | State |
 |---|---|---|
-| **THE GENOME CORE as a building** (`TheirHq`): per board red / out / ours; two heights for "their light ends here" and "ours has come to here"; gate | H1, H3, H6, H7; G3 (its MUST 3) | built |
-| The avenue to its gate | H1, H3 | built |
-| One far pose with a horizon (`poses.md`) | H3, H6, H7 | built: 4700 m from the tower, 1250 m up |
+| `GenomeCore`: per length theirs / alarm / out / ours; the bridges; the gate | H1, H3, H6, H7; G3 | built, "doors" owns it |
+| The street that runs at it | H1, the HQ run, H3 | built, "world" owns it |
+| One far pose with a horizon (`poses.md`) | H3, H6, H7 | built: 5500 m from the Core, 1250 m up |
 | The front over the city | H3 | "answer" builds it (E2); here from one centre |
 | Photos, empty frames, TAKEN | H1, H3 | "runend" (D3, D4) |
 
-Lab: `tools/transition_lab/end_lab.tscn`; stills: `end_stills.tscn`. Films: branch `claude/helper-end-films`.
+Lab: `tools/transition_lab/end_lab.tscn`. Films: branch `claude/helper-end-films`.
 
 ## 2. Order of building
 1. Tower and avenue, seen from REST and from the street; far pose. **Film first; all else stands on it.** G3 can use it at once.

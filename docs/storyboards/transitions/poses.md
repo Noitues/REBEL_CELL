@@ -23,14 +23,18 @@ Our HQ or our nearest ground stays in the picture: it is a lean, not a dive.
 **Exception:** if the run crosses a raid line the camera stays at REST, because both their way in and our site must be seen.
 
 ## THEIR HQ: poses with a horizon
-In code: `HqPose` (`scripts/ui/city_view/hq_pose.gd`), shown by `CityViewGround.stand_before_hq`; `city_pose()` gives the same as a `CityPose`. Metres in the tower's own frame: right, up, down the avenue. The foot is at city (-3141, -950) (`TheirHq.FOOT`), turned by pi / 4 + 0.33 (`TheirHq.TURN`); `TheirHq.spot(along, side)` gives a city point. Lens = degrees up and down. The ground under it has to be free of houses: `TheirHq.clear_ground(city)` before the masses are built.
+In code: `HqPose` (`scripts/ui/hq_edge/hq_pose.gd`), a stand of an eye; `HqPose.far().world_pose()` is the `WorldPose` for `World.show_from` and `World.go`. Read it, never copy it. Metres of the city: x east, y up, z south. Lens = degrees from side to side. The Core stands at (-3141, -950) (`GenomeCore.SITE`). All near stands are in the real street that runs straight at it from the south (street 1426 of the city file, middle x -3152, 25 m wide), and the run at their HQ takes place there (`world_city_layer.tres`, site 12).
 
 | Pose | Eye | Looks at | Lens | Used by |
 |---|---|---|---|---|
-| **far** | (250, 1250, 4700) | (560, 60, 0) | 40 | end of H3, all of H6, start of H7 |
-| face | (20, 6, 980) | (-8, 425, 0) | 62 | H1, H3: in the street, the whole helix |
-| gate | (28, 5, 430) | (-20, 110, 0) | 62 | end of H1, start of the HQ run |
-| crown | (26, 700, 330) | (-4, 690, 0) | 62 | start of H3, behind the last fight |
+| **far** | (1000, 1250, 2600) | (-2500, 60, -950) | 55 | end of H3, all of H6, start of H7 |
+| over | (-3080, 300, -150) | the Core, 110 up | 66 | H1, on the way down |
+| street | (-3149, 6, -492) | the Core, 48 up | 80 | H1: arrival |
+| face | the same | the Core, 325 up | 100 | H1, H3: the whole Core over the roofs |
+| gate | (-3149, 5, -700) | the Core, 40 up | 80 | end of H1, start of the HQ run |
+| crown | (-3080, 600, -480) | the Core, 640 up | 64 | start of H3, behind the last fight |
+
+Two things to know: a near stand names a point 90 m before the eye on its line of sight, because the World lights a street by how wide the picture is at what is looked at; the far one names a point 11 km off, because that thins the haze. The picture itself is the same.
 
 ## Moves
 | Move | Seconds | Curve |
