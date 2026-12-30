@@ -44,6 +44,7 @@ var _room_look: Dictionary = {}
 var _room_lit: ShaderMaterial
 var _window_lit: ShaderMaterial
 var _back := 0.0
+var _small := {}  # boards that throw a small light: the run's rooms shine more
 ## The run's rooms: id (r<step>_<lane>) -> its node.
 var _shops := PackedVector2Array()  # places before the shops (metres)
 var rooms: Dictionary = {}
@@ -92,8 +93,16 @@ func begin(p_street: WorldStreetPlan, art_seed: int, look: WorldLookData, kinds:
 	for f: String in _fonts:
 		own[f] = ResourceLoader.load((_fonts[f] as Font).resource_path, "", ResourceLoader.CACHE_MODE_IGNORE)  # a duplicate would share their glyphs' picture
 	var measure := StreetR2SignCanvas.make_measure(own)
+	var uids := _holders.keys()
+	var keep := {}  # what of each front the rooms take
+	for r: Dictionary in _bays.values():
+		var q: Array = r["front"]
+		if not keep.has(r["bld_uid"]):
+			keep[r["bld_uid"]] = []
+		(keep[r["bld_uid"]] as Array).append(Rect2(q[0][0], q[0][2], float(q[1][0]) - float(q[0][0]), float(q[2][2]) - float(q[0][2])).grow(0.25))
 	_task = WorkerThreadPool.add_task(func() -> void:
 		plan = StreetR2Rules.plan_pass(_seed, derive, _recs, {}, {"spikes": []})
+		WorldStreetSigns.add_missing(plan, _recs, uids, _seed, keep)
 		specs = StreetR2Signs.make(plan, measure))
 	for file in _kit_files():
 		var path := StreetR2Props.KIT_DIR + file + ".glb"
@@ -258,6 +267,7 @@ func _chosen() -> Array[Dictionary]:
 			loud.append(s)
 	var worth := func(s: Dictionary) -> float: return _size(s) + (1000.0 if _in_run(s) else 0.0)  # the loud ones hang where the run goes
 	loud.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return worth.call(a) > worth.call(b) if worth.call(a) != worth.call(b) else String(a["id"]) < String(b["id"]))
+	var has := {}
 	var at := PackedVector2Array()  # where one hangs, and how much room it takes
 	for s in loud:
 		var big := at.size() < LOUD
@@ -269,6 +279,13 @@ func _chosen() -> Array[Dictionary]:
 		if free:
 			at.append(p)
 			out.append(s)
+			has[s["key"]] = true
+	for s in loud:  # a house nobody has given one gets the greatest that fits
+		if not has.has(s["key"]):
+			has[s["key"]] = true
+			_small[s["id"]] = true
+			out.append(s)
+	summary["bare"] = _holders.keys().filter(func(uid: String) -> bool: return not has.has(uid)).size()
 	summary["signs"] = out.size()
 	return out
 
@@ -317,7 +334,8 @@ func _sign(s: Dictionary) -> void:
 	var told := _toned(tint, s, signs[-1]["words"])
 	((signs[-1]["node"] as MeshInstance3D).mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter(&"tone", Color(told, 0.0 if told == tint else 1.0))
 	tint = told
-	light.pool(at, half + (Vector2(9, 8) if shop else Vector2(24, 26)), tint, 0.4 if shop else 1.0)
+	var small := _small.has(s["id"])
+	light.pool(at, half + (Vector2(9, 8) if shop or small else Vector2(24, 26)), tint, 0.4 if shop else (0.6 if small else 1.0))
 
 
 ## The colour a sign throws: the strongest of those it is drawn in.
