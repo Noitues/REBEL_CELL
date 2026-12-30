@@ -83,6 +83,8 @@ func strike(p_model: RaidBoardModel, before: Dictionary, now: Dictionary, walk: 
 		var box: bool = q["kind"] == "BOX"
 		var at: Vector2 = model.corners[int(q["corner"])] if int(q["corner"]) >= 0 else model.middle(int(q["street"]))[0]
 		_list.append({"kind": q["kind"], "at": at, "corner": q["corner"], "t": -look.drop_seconds if box else (-look.ram_charge if q["kind"] == "WALL" else 0.0)})
+		if q["kind"] in ["WALL", "BOX"]:
+			stage.quiet(at, look.effect_radius * 1.6)
 		if q["kind"] == "FOAM":
 			stage.props.debris.throw(Vector3(at.x, 0, at.y) * look.metre, FOAM_FLUNG, "FOAM")
 		for u: Dictionary in now["units"]:

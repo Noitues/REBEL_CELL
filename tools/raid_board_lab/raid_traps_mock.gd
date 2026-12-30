@@ -14,7 +14,7 @@ const TURNS := {
 	"burned": [5, 6, {5: 1.0, 6: 6.4}],
 	"works": [0, 5, {0: 2.0, 1: 2.2}],
 	"dark": [0, 7, {0: 0.7, 1: 2.9, 2: 0.8, 3: 0.8, 4: 2.9, 5: 0.9}],
-	"orders": [4, 11, {6: 2.4, 8: 3.0, 9: 1.0, 10: 1.0, 11: 1.6}],
+	"orders": [4, 11, {6: 2.4, 8: 2.0, 9: 1.0, 10: 1.0, 11: 1.6}],
 }
 ## What the player looks at more closely, and after which frame: the permanent works.
 const LOOK_AT := {"works": [0, 110]}

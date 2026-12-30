@@ -29,6 +29,12 @@ void fragment() {
 		// down there: the asphalt and lines of any street; the highway is pale concrete with kerbs of its own
 		float grit = 0.75 + 0.5 * rb_cloud(at.xz * 0.9);
 		vec3 real = (kind == DECK ? vec3(0.1, 0.098, 0.095) : vec3(0.062, 0.066, 0.076)) * grit;
+		if (kind == DECK) { // stains, patches and light from the lamps along it
+			real *= 0.62 + 0.3 * step(0.45, rb_cloud(at.xz * 0.35 + 4.0)) + 0.2 * step(0.55, rb_cloud(vec2(UV.x * 0.02, UV.y * 2.5)));
+			vec2 pool = vec2((fract(UV.x / 80.0) - 0.5) * 80.0, (y - 0.8) * 26.0);
+			float lamp_at = exp(-dot(pool, pool) / 520.0);
+			real += vec3(0.5, 0.36, 0.2) * real * (lamp_at > 0.7 ? 3.0 : (lamp_at > 0.35 ? 1.5 : (lamp_at > 0.12 ? 0.6 : 0.0))) * (1.0 - dark);
+		}
 		real *= 1.0 - 0.7 * (1.0 - smoothstep(0.0, 0.5, abs(fract(UV.x / 40.0) - 0.5) * 40.0)) * step(6.5, kind);
 		real = mix(real, vec3(0.3, 0.28, 0.24), 0.6 * (1.0 - smoothstep(0.02, 0.02 + aa, y)) * step(fract(UV.x / 17.0), 0.5));
 		real = mix(real, kind == DECK ? vec3(0.2) : vec3(0.35, 0.21, 0.03), 0.7 * smoothstep(0.86 - aa, 0.86, y) * (1.0 - smoothstep(0.92, 0.92 + aa, y)));
@@ -38,7 +44,7 @@ void fragment() {
 		float glow = 1.0 - y;
 		col = line * mix(0.6, 1.3, smoothstep(0.5, 0.7, glow));
 		// whose ground it is matters on the map; down in the street, or with the power gone, there is no such line
-		a = smoothstep(0.0, 0.7, glow) * COLOR.a * 0.6 * (1.0 - low) * (1.0 - 0.9 * dark);
+		a = smoothstep(0.0, 0.7, glow) * COLOR.a * 0.28 * (1.0 - low) * (1.0 - 0.9 * dark);
 	} else {
 		float rail = smoothstep(0.78 - aa, 0.78, y) * (1.0 - smoothstep(1.0 - aa, 1.0, y));
 		float dash = kind == PLAN_TUNNEL ? step(0.5, fract(UV.x / 26.0)) : 1.0;

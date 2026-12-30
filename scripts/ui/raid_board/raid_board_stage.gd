@@ -35,12 +35,15 @@ var _hush := Vector4.ZERO
 var _hush_left := 0.0
 ## How far down in the street the camera is: 0 above the map, 1 all the way; and what things are of their size there.
 var low := 0.0
+## The room of the screen the raid keeps to (px at 1080p): less than all of it while panels stand there.
+var safe := Vector4.ZERO
 var bulk := 1.0
 var _air := ColorRect.new()
 
 
 func _init(p_look: RaidBoardLookData) -> void:
 	look = p_look
+	safe = look.safe
 	name = "Stage"
 	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -124,6 +127,7 @@ func _sharpen() -> void:
 ## Builds the city round `p_model`'s raid and frames it for a screen of `screen` px.
 func show_raid(p_model: RaidBoardModel, screen: Vector2) -> void:
 	model = p_model
+	safe = look.safe
 	_sharpen()
 	_fit(screen)
 	var area := _seen(screen)
@@ -152,7 +156,7 @@ func room() -> Rect2:
 
 func _room(screen: Vector2) -> Rect2:
 	var k := screen.y / 1080.0
-	return Rect2(look.safe.x * k, look.safe.y * k, screen.x - (look.safe.x + look.safe.z) * k, screen.y - (look.safe.y + look.safe.w) * k)
+	return Rect2(safe.x * k, safe.y * k, screen.x - (safe.x + safe.z) * k, screen.y - (safe.y + safe.w) * k)
 
 
 ## The camera that shows every corner of the raid as large as the look's safe room allows.
@@ -189,6 +193,7 @@ func _sink(share: float, small: float, stuff: float = 1.0) -> void:
 	camera.yaw_deg = look.yaw_deg + look.low_turn * share
 	camera.pitch_deg = lerpf(look.pitch_deg, look.low_pitch, share)
 	_all(&"low", share)
+	(_air.material as ShaderMaterial).set_shader_parameter(&"shade", look.edge_shade)
 	_air.visible = share > 0.01
 	(_air.material as ShaderMaterial).set_shader_parameter(&"rain", Color(look.rain, 0.0) if Settings.reduce_motion or Settings.reduce_effects else look.rain)
 	(_air.material as ShaderMaterial).set_shader_parameter(&"low", share)
@@ -338,7 +343,7 @@ func _spots(list: Array) -> PackedVector4Array:
 		var at := model.corners[int(z["at"])]
 		var r := minf(reach_of(z), props.dark_front(int(z["at"])))
 		if out.size() < SPOTS:
-			out.append(Vector4(at.x * look.metre, at.y * look.metre, maxf(r * look.metre, 0.01), 1.0))
+			out.append(Vector4(at.x * look.metre, at.y * look.metre, maxf(r * look.metre, 0.01), 1.0 if r >= reach_of(z) or fmod(r, look.dark_blink) < look.dark_blink * 0.6 else 0.35))
 	while out.size() < SPOTS:
 		out.append(Vector4.ZERO)
 	return out

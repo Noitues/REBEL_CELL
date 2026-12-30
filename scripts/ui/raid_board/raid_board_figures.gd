@@ -21,6 +21,8 @@ const MODELS := {
 ## How much of a model the foam hides (share of its height).
 const SUNK := 0.16
 const ORDER := 6
+## Where flames cling to a unit (shares of its height).
+const BURNS: Array[Vector3] = [Vector3(-0.3, 0.62, 0.15), Vector3(0.28, 0.4, 0.2), Vector3(0.05, 0.05, 0.3), Vector3(-0.2, 0.1, 0.25)]
 ## How far a model leans back to the camera (0 upright, 1 flat to it); its light leans the rest.
 const LEAN := 0.5
 ## Seconds a trap's hit takes to pass, and to get going or stop.
@@ -30,7 +32,7 @@ const START := 0.12
 const TURN := 9.0
 const UNDER_BOX := 4
 const AT_REST := 0.6
-const TORCH := Vector2(95, 210)
+const TORCH := Vector2(80, 190)
 
 var look: RaidBoardLookData
 ## The camera's basis: models face it.
@@ -114,6 +116,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		pool.global_transform = global_transform * Transform3D(Basis.from_scale(Vector3.ONE * look.pool_wide * bulk * look.metre * near), Vector3(q["at"].x * look.metre, 0.3, q["at"].y * look.metre))
 		pool.visible = not u["dark"]
 		_torch(b, q, near)
+		_alight(b, not free and u["by"] == "FIRE" and int(u["hold"]) > 0)
 
 
 ## Unit `id` of `kind` is out: its model stands white for a moment, then comes apart into digits. Without a model of it
@@ -200,12 +203,44 @@ func _yaw(q: Dictionary, was: float) -> float:
 
 
 ## In a BLACKOUT they go by torchlight: a beam on the street, the way they look.
+## Flames cling to a unit the fire holds.
+func _alight(b: Node3D, on: bool) -> void:
+	var fire := b.get_node_or_null("Flames") as MultiMeshInstance3D
+	if not on or Settings.reduce_effects:
+		if fire != null:
+			fire.queue_free()
+			fire.name = "Gone"
+		return
+	if fire != null:
+		return
+	var card := QuadMesh.new()
+	card.center_offset = Vector3(0, 0.5, 0)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = card
+	mm.instance_count = BURNS.size()
+	var from := 0.0  # it burns at once
+	for i in BURNS.size():
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(0.3, 0.42 - 0.05 * i, 1.0)), BURNS[i]))
+		mm.set_instance_custom_data(i, Color(from, RaidBoardEffects.luck(i + int(b.get_instance_id() % 50)) * 0.5, 0.0))
+	fire = MultiMeshInstance3D.new()
+	fire.name = "Flames"
+	fire.multimesh = mm
+	var mat := ShaderMaterial.new()
+	mat.shader = RaidBoardEffects.FLAME
+	mat.render_priority = ORDER + 1
+	mat.set_shader_parameter(&"front", 1000.0)
+	fire.material_override = mat
+	b.add_child(fire)
+
+
 func _torch(b: Node3D, q: Dictionary, near: float) -> void:
 	var beam: MeshInstance3D = b.get_node("Beam")
 	beam.visible = q["unit"]["dark"] and q["look"] != Vector2.ZERO and near > 0.5
 	if beam.visible:
 		var d: Vector2 = (q["look"] as Vector2).rotated(sin(_t * 1.7 + int(q["unit"]["id"])) * 0.22)
-		beam.global_transform = Transform3D(Basis(Vector3(-d.y, 0, d.x), Vector3.UP, Vector3(d.x, 0, d.y)), Vector3(q["at"].x * look.metre, 0.4, q["at"].y * look.metre))
+		beam.global_transform = Transform3D(Basis(Vector3(-d.y, 0, d.x), Vector3.UP, Vector3(d.x, 0, d.y)), Vector3(q["at"].x * look.metre, 0.4, q["at"].y * look.metre) + Vector3(d.x, 0, d.y) * look.body_high * bulk * look.metre * 0.2)
 
 
 func _add(id: int, kind: String, at: Vector2) -> void:

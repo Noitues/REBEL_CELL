@@ -64,6 +64,9 @@ var _known: Array[String] = []  # the combos that are on the page
 var _looked: Array[String] = []  # those the player has seen there
 var _carried: VBoxContainer
 var _broken_round := -1  # the turn in which a roadblock breaking had its close look
+var _event := false  # the camera is at an event of its own accord: the panels make way
+var _away := 0.0  # how far they are gone
+var _homes: Dictionary = {}  # panel -> where it stands
 var _seen_round := -1  # the turn whose first trap has had its close look
 
 
@@ -108,6 +111,8 @@ func open(p_model: RaidBoardModel, at: int = 0, arrive: bool = false) -> void:
 	_waits = false
 	_zoom = -1
 	_door = false
+	_event = false
+	_away = 0.0
 	_seen_round = -1
 	_broken_round = -1
 	_looked.clear()
@@ -245,7 +250,10 @@ static func _with(box: Rect2, p: Vector2, most: Vector2) -> Rect2:
 	return wide if wide.size.x <= most.x and wide.size.y <= most.y else box
 
 
-func _go_close(area: Rect2) -> void:
+func _go_close(area: Rect2, event: bool = true) -> void:
+	_event = event
+	stage.safe = look.event_safe if event else look.safe
+	marks.drop_combo()
 	_was = _close if _in > 0.0 else area
 	_pan = 0.0 if _in > 0.0 and not _close.is_equal_approx(area) else 1.0
 	_close = area
@@ -266,7 +274,7 @@ func look_closer(p: Vector2, closer: bool) -> void:
 	var wide := Vector2(look.look_steps[_zoom], look.look_steps[_zoom] * size.y / size.x)
 	var mid := stage.room_centre()
 	var on := stage.city_point(p)
-	_go_close(Rect2(_over_raid(on + (mid - on) * minf(1.0 if closer else INF, wide.x / stage.room_wide())) - wide * 0.5, wide))
+	_go_close(Rect2(_over_raid(on + (mid - on) * minf(1.0 if closer else INF, wide.x / stage.room_wide())) - wide * 0.5, wide), false)
 	_stay = INF
 
 
@@ -333,11 +341,15 @@ func _process(delta: float) -> void:
 			_report(false)
 	_ask()
 	_light_panels(delta)
+	_make_way(delta)
 	if _goal > 0.0 and _in >= 1.0 and not _waits:
 		_stay -= delta
 		if _stay <= 0.0:
 			_goal = 0.0
 	if _in == _goal and _pan >= 1.0:
+		if _in <= 0.0 and _event:
+			_event = false
+			stage.safe = look.safe
 		return
 	_in = move_toward(_in, _goal, delta / look.zoom_seconds) if not Settings.reduce_motion else _goal
 	_pan = minf(1.0, _pan + delta / look.zoom_seconds)
@@ -353,6 +365,35 @@ func _light_panels(delta: float) -> void:
 	for c: Control in [_paper, fuse]:
 		var to := 1.0 if c.get_global_rect().has_point(get_global_mouse_position()) else look.rest_light
 		c.modulate.v = move_toward(c.modulate.v, to, delta * 4.0)
+
+
+## While the camera is at an event the cards and the crew slide off and the order up, all but its head; they are back with the map.
+func _make_way(delta: float) -> void:
+	var to := 1.0 if _event and _goal > 0.0 else 0.0
+	if _away == to and (to > 0.0 or not _homes.is_empty()):
+		return
+	_away = to if Settings.reduce_motion else move_toward(_away, to, delta / look.yield_seconds)
+	var share := smoothstep(0.0, 1.0, _away)
+	for c: Control in [_paper, _hand, crew, page_tab, _carried, _extra]:
+		if c == null:
+			continue
+		if not _homes.has(c):
+			_homes[c] = c.position
+		var by := Vector2(size.x - _hand_x() + EDGE, 0)
+		if c == crew:
+			by = Vector2(-RaidBoardCrew.ROW.x - EDGE * 2.0, 0)
+		elif c == _paper:
+			by = Vector2(0, look.order_peek - EDGE - _paper.size.y)
+		c.position = (_homes[c] as Vector2) + by * share
+	marks.set_event(share)
+	if share > 0.0:
+		tip.drop()
+	else:
+		_homes.clear()
+
+
+func _hand_x() -> float:
+	return size.x - EDGE - RaidBoardCard.SIZE.x * 2 - HAND_GAP
 
 
 func _put(jump: bool) -> void:
@@ -417,7 +458,7 @@ func _report(jump: bool) -> void:
 	var k := size.y / 1080.0
 	var site := stage.pixel(model.corners[int(g["corner"])])
 	var mid := Vector2(size.x * 0.5, room.get_center().y * k)
-	report.open(look.corporation, g["name"], _frame["result"], Vector2(mid.x + room.size.x * k * (0.22 if site.x < mid.x and not _door else -0.22), mid.y), jump)
+	report.open(look.corporation, g["name"], _frame["result"], Vector2(mid.x + room.size.x * k * (-0.4 if _door else 0.22 if site.x < mid.x else -0.22), mid.y), jump)
 
 
 func _build_hud() -> void:

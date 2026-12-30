@@ -31,6 +31,9 @@ const WRECK := {"hot": 1.0, "wear": 1.2, "dim": 0.75, "blink": 1.0}
 
 var look: RaidBoardLookData
 var model: RaidBoardModel
+## The key of the fire that is no trap's.
+const PYRE := -1
+
 var _foams: Dictionary = {}  # corner -> {node, mat, front, burnt, melt, dying}
 var _fires: Dictionary = {}  # corner -> {node, mat, front, dying}
 
@@ -58,7 +61,8 @@ func set_bulk(share: float) -> void:
 	for q: Dictionary in _fires.values():
 		for m: ShaderMaterial in [q["mat"], q["smoke"], q["scorch"]]:
 			m.set_shader_parameter(&"bulk", share)
-		(q["car"] as Node3D).scale = Vector3.ONE * look.car_long * look.metre * BURNING * share
+		if q.has("car"):
+			(q["car"] as Node3D).scale = Vector3.ONE * look.car_long * look.metre * BURNING * share
 	for q: Dictionary in _foams.values():
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"bulk", lerpf(1.0, share, FOAM_LESS))
 
@@ -83,7 +87,7 @@ func show_frame(f: Dictionary, jump: bool) -> void:
 				if (fires[q]["area"] as Array).has(float(n)):
 					_burn(_foams[n], model.corners[q])
 	for n: int in _fires:
-		if not fires.has(n):
+		if not fires.has(n) and n != PYRE:
 			_fires[n]["dying"] = true
 	set_bulk(_bulk)
 	if jump:
@@ -141,14 +145,18 @@ func _swarm(mesh: Mesh, shader: Shader, count: int, over: int = OVER) -> Diction
 func _spill(z: Dictionary, jump: bool) -> Dictionary:
 	var ball := RaidBoardDebris.mesh_of(RaidBoardDebris.LUMPS[int(z["at"]) % 3])
 	var pts := _points(z["area"], look.foam_step)
-	var rows := 3
+	var rows := 7
 	var q := _swarm(ball, FOAM, pts.size() * rows)
 	var from := model.corners[int(z["at"])]
 	var spots := PackedVector2Array()
 	for i in pts.size() * rows:
 		var side := Vector2(luck(i) - 0.5, luck(i + 991) - 0.5) * 2.0 * look.foam_wide
 		var p := pts[i / rows] + side
-		var r := lerpf(look.foam_bubble.x, look.foam_bubble.y, pow(luck(i + 37), 2.0)) * lerpf(1.0, 0.6, side.length() / (look.foam_wide * 1.5))
+		# three sizes of lump: a few big ones, their half, and a skirt of small ones that runs out over the kerb
+		var size := 1.0 if i % rows == 0 else (0.6 if i % rows < 5 else 0.28)
+		if i % rows >= 5:
+			p = pts[i / rows] + side * 1.3
+		var r := maxf(look.foam_bubble.x, look.foam_bubble.y * size * lerpf(0.75, 1.1, luck(i + 37))) * lerpf(1.0, 0.6, side.length() / (look.foam_wide * 1.5))
 		spots.append(p)
 		(q["mm"] as MultiMesh).set_instance_transform(i, Transform3D(Basis.from_euler(Vector3(luck(i + 7), luck(i + 17), luck(i + 27)) * TAU).scaled(Vector3(1.15, 0.85, 1.15) * r * look.metre), Vector3(p.x, r * (1.0 - SINK) * 0.85, p.y) * look.metre))
 		(q["mm"] as MultiMesh).set_instance_custom_data(i, Color(p.distance_to(from), luck(i + 5), 0.0))
@@ -175,32 +183,44 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 	var card := QuadMesh.new()
 	card.size = Vector2.ONE
 	card.center_offset = Vector3(0, 0.5, 0)
-	var from := model.corners[int(z["at"])]
+	var from: Vector2 = z["spot"] if z.has("spot") else model.corners[int(z["at"])]
 	var hearths := PackedVector2Array([from])
-	hearths.append_array(_points(z["area"], look.hearth_step))
+	hearths.append_array(z["spots"] if z.has("spots") else _points(z["area"], look.hearth_step))
 	var each := look.hearth_flames
 	var small := _points(z["area"], look.flame_step)
 	var q := _swarm(card, FLAME, hearths.size() * each + small.size())
 	var mm: MultiMesh = q["mm"]
 	for i in hearths.size() * each:
 		var n := i / each
-		var big := 0.8 if n == 0 else lerpf(0.55, 1.5, luck(n * 7 + 3))
+		var big := (1.9 if z.has("spot") else 0.8) if n == 0 else lerpf(0.45, 1.75, luck(n * 7 + 3))
 		var out := sqrt(luck(i + 11))
 		var p := hearths[n] + (Vector2.ZERO if n == 0 else Vector2(luck(n + 41) - 0.5, luck(n + 97) - 0.5) * look.foam_wide * 1.3)
 		p += Vector2.RIGHT.rotated(TAU * i / each + luck(i)) * out * look.hearth_wide * big * (0.7 if n == 0 else 1.0)
 		var h := lerpf(look.flame_high.x, look.flame_high.y, 1.0 - out) * big * look.metre
-		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(h * 0.7, h, 1.0)), Vector3(p.x * look.metre, 0.3, p.y * look.metre)))
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(h * 1.05, h, 1.0)), Vector3(p.x * look.metre, 0.3, p.y * look.metre)))
 		mm.set_instance_custom_data(i, Color(p.distance_to(from), luck(i + 5) * 0.5, 0.0))
 	for i in small.size():  # and licks of it between them
 		var p := small[i] + Vector2(luck(i + 611) - 0.5, luck(i + 311) - 0.5) * 1.7 * look.foam_wide
-		var h := look.flame_high.x * lerpf(0.35, 0.8, luck(i + 71)) * look.metre
-		mm.set_instance_transform(hearths.size() * each + i, Transform3D(Basis.from_scale(Vector3(h * 0.8, h, 1.0)), Vector3(p.x * look.metre, 0.3, p.y * look.metre)))
+		var h := look.flame_high.x * lerpf(0.55, 1.5, pow(luck(i + 71), 2.0)) * look.metre
+		mm.set_instance_transform(hearths.size() * each + i, Transform3D(Basis.from_scale(Vector3(h * 1.25, h, 1.0)), Vector3(p.x * look.metre, 0.3, p.y * look.metre)))
 		mm.set_instance_custom_data(hearths.size() * each + i, Color(p.distance_to(from), luck(i + 5), 0.0))
 	_scorch(q, hearths, from)
 	_smoke(q, z, from, hearths)
 	if jump:
 		q["front"] = ALL
 	return q
+
+
+## A fire of our own at city point `at`, where a raid ends: no rule knows of it.
+func bonfire(at: Vector2) -> void:
+	if not _fires.has(PYRE):
+		var yaw := deg_to_rad(look.yaw_deg + look.low_turn)
+		var away := Vector2(cos(yaw), -sin(yaw))  # behind whoever comes for them
+		var spots := PackedVector2Array()
+		for side: float in [-1.0, -0.5, 0.5, 1.0]:
+			spots.append(at + away * look.road_half * 0.9 + away.orthogonal() * side * look.road_half * 1.6)
+		_fires[PYRE] = _light_up({"at": PYRE, "area": [], "spot": at + away * look.road_half * 1.1, "spots": spots}, false)
+		set_bulk(_bulk)
 
 
 ## The street is burnt black under every one of `hearths`.
@@ -239,6 +259,8 @@ func _smoke(q: Dictionary, z: Dictionary, from: Vector2, hearths: PackedVector2A
 	mat.set_shader_parameter(&"fire_color", look.fire)
 	(s["node"] as Node).reparent(q["node"], false)
 	q["smoke"] = mat
+	if z.has("spot"):
+		return  # no car burns there
 	var car := MeshInstance3D.new()
 	car.mesh = RaidBoardDebris.mesh_of(CAR)
 	var long := look.car_long * look.metre * BURNING
@@ -262,6 +284,17 @@ func _process(delta: float) -> void:
 	if model == null:
 		return
 	_sweep(delta)
+
+
+## The units stand at `spots` (city metres): what lies round them is trodden down.
+func stand_in(spots: Array) -> void:
+	var out := PackedVector4Array()
+	for p: Vector2 in spots.slice(0, 12):
+		out.append(Vector4(p.x * look.metre, p.y * look.metre, look.body_high * _bulk * look.metre * 0.75, 0.0))
+	while out.size() < 12:
+		out.append(Vector4.ZERO)
+	for q: Dictionary in _foams.values():
+		(q["mat"] as ShaderMaterial).set_shader_parameter(&"stands", out)
 
 
 ## Moves every effect on by `delta` seconds and frees what is gone.

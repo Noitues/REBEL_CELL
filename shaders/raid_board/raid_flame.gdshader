@@ -33,10 +33,10 @@ float shard(vec2 p) {
 void fragment() {
 	vec2 p = vec2(UV.x - 0.5, 1.0 - UV.y);
 	float t = rc_time(TIME) * (1.5 + seed * 0.5) + seed * 40.0;
-	float tear = shard(vec2(p.x * 5.0 + seed * 9.0, p.y * 3.2 - t * 1.9)) * 0.62 + shard(vec2(p.x * 11.0, p.y * 6.5 - t * 3.1)) * 0.38;
+	float tear = shard(vec2(p.x * 6.5 + seed * 9.0, p.y * 3.2 - t * 1.9)) * 0.62 + shard(vec2(p.x * 11.0, p.y * 6.5 - t * 3.1)) * 0.38;
 	float x = abs(p.x + (shard(vec2(seed * 5.0, p.y * 2.2 - t)) - 0.5) * 0.35 * p.y);
-	float body = (1.0 - p.y) * 1.15 - x * 2.5 + (tear - 0.5) * (0.35 + 1.5 * p.y);
-	body *= smoothstep(0.0, 0.1, p.y + 0.04);
+	float body = (1.0 - p.y) * 1.2 - x * (1.8 + 1.0 * p.y) + (tear - 0.5) * (0.55 + 1.7 * p.y) - 0.6 * smoothstep(0.36, 0.5, abs(p.x));
+	body -= 2.4 * smoothstep(0.16, 0.0, p.y) * x * (0.7 + tear); // no straight foot: it curls in where it stands
 	vec3 col = vec3(0.0);
 	float a = 0.0;
 	if (body > 0.2) { col = outer; a = 0.92; }

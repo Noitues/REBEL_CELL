@@ -268,6 +268,13 @@ func division_px(width: float) -> int:
 	return px
 
 
+## `line` without its last "//" parts that do not fit `room` px at size `px`: a narrow sheet says less, but whole words.
+static func whole_parts(line: String, px: int, room: float) -> String:
+	while line.contains("//") and Palette.paper().get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
+		line = line.substr(0, line.rfind("//")).strip_edges()
+	return line
+
+
 ## The document's id (its number, else its title) the tilt is seeded from (D24).
 func tilt_id() -> String:
 	return "%s|%s" % [skin.corporation_id, number if number != "" else title_label.text]
@@ -288,7 +295,7 @@ func _deco(on: Control) -> void:
 	var meta_font := Palette.paper()
 	var meta_px := UiTheme.font_px_at(UiTheme.CAPTION, _k)
 	var div_px := division_px(r.size.x)
-	HighContrast.draw_text(on, meta_font, Vector2(UiTheme.SP_L, top_pad() + paper.head_h + meta_px * DIVISION_BASELINE), skin.division(),
+	HighContrast.draw_text(on, meta_font, Vector2(UiTheme.SP_L, top_pad() + paper.head_h + meta_px * DIVISION_BASELINE), whole_parts(skin.division(), div_px, r.size.x - UiTheme.SP_L * 2.0),
 		HORIZONTAL_ALIGNMENT_LEFT, -1, div_px, Palette.PAPER_INK_SOFT)
 	# The footer: redacted lines and the meta line.
 	var fy := r.size.y - FOOTER_H * k + 8.0 * k
@@ -300,7 +307,7 @@ func _deco(on: Control) -> void:
 			on.draw_rect(Rect2(bx, fy + row * (REDACT_H + 5.0) * k, ln, REDACT_H * k), Palette.INK)
 			bx += ln + (REDACT_GAP_BASE + REDACT_GAP_VAR * absf(RaidPencil.noise(row * 17 + 3, i))) * k
 			i += 1
-	HighContrast.draw_text(on, meta_font, Vector2(PAD * k, r.size.y - 7.0 * k), tr(FOOTER) % skin.corp_name(), HORIZONTAL_ALIGNMENT_LEFT, r.size.x * REDACT_SPAN, meta_px,
+	HighContrast.draw_text(on, meta_font, Vector2(PAD * k, r.size.y - 7.0 * k), whole_parts(tr(FOOTER) % skin.corp_name(), meta_px, r.size.x - PAD * 2.0 * k), HORIZONTAL_ALIGNMENT_LEFT, -1, meta_px,
 		Palette.PAPER_INK_SOFT)
 	_clip(on, k)
 

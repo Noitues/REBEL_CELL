@@ -6,12 +6,13 @@ render_mode unshaded, cull_back, shadows_disabled, depth_draw_always;
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "raid_board.gdshaderinc"
 uniform vec3 tone : source_color = vec3(0.64, 0.81, 0.81);
-uniform vec3 ink : source_color = vec3(0.03, 0.05, 0.07);
+uniform vec3 ink : source_color = vec3(0.045, 0.1, 0.125);
 uniform vec3 stain : source_color = vec3(0.42, 0.36, 0.28);
 uniform float front = 0.0;
 uniform float bulk = 1.0; // of its size on the map
 uniform float burnt = -1.0;
 uniform float melt = 0.0;
+uniform vec4 stands[12]; // units (world x, z, reach): it is trodden down and grey round them
 uniform float over = 8.0; // it swells over the edges of the low roofs beside it (world units towards the camera)
 varying float seed;
 varying float heat;
@@ -37,17 +38,23 @@ void vertex() {
 }
 
 void fragment() {
-	float lit = dot(way, normalize(vec3(-0.5, 0.75, 0.42)));
-	vec3 col = tone * (lit > 0.66 ? vec3(mix(1.35, 1.0, bulk)) : (lit > 0.28 ? vec3(0.58, 0.66, 0.68) : (lit > -0.15 ? vec3(0.24, 0.32, 0.37) : vec3(0.11, 0.16, 0.2))));
+	// facets lie on a round heap, so the bands follow the heap and not every stone of it
+	float lit = dot(normalize(mix(way, normalize(round_way), 0.5)), normalize(vec3(-0.5, 0.75, 0.42)));
+	vec3 col = tone * (lit > 0.7 ? vec3(1.0) : (lit > 0.32 ? vec3(0.66, 0.77, 0.79) : (lit > -0.12 ? vec3(0.36, 0.5, 0.54) : vec3(0.15, 0.25, 0.29))));
 	col *= 0.86 + 0.28 * COLOR.r * fract(seed * 7.0 + dot(way, vec3(3.1, 5.7, 2.3)));
 	float low = smoothstep(2.0, 0.0, at.y); // it clings to the street, and is grey there
 	col *= mix(1.0, 0.5, low);
-	col = mix(col, stain * (lit > 0.28 ? 0.6 : 0.25), step(0.68, rb_noise(at.xz * 1.7 + at.y * 1.3)) * 0.5);
+	col = mix(col, stain * (lit > 0.28 ? 0.6 : 0.25), step(0.76, rb_noise(at.xz * 1.7 + at.y * 1.3)) * 0.3);
 	col = mix(col, tone * (0.5 + 0.7 * max(lit, 0.0)), young * 0.6); // fresh foam is wet and bright
 	vec3 char_col = (lit > 0.4 ? vec3(0.1, 0.07, 0.06) : vec3(0.03, 0.025, 0.03)) + fire_color * step(0.62, rb_noise(at.xz * 3.0 + rc_time(TIME) * 0.8)) * (1.0 - smoothstep(0.7, 1.0, heat)) * 0.9;
 	col = mix(col, char_col, step(0.12 + 0.2 * seed, heat));
-	col = mix(ink, col, smoothstep(0.2, 0.27, 0.4 * (1.0 - bulk) + dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));
+	col = mix(ink, col, smoothstep(0.12, 0.19, 0.4 * (1.0 - bulk) + dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));
 	col += rb_fire(at.xz, rc_time(TIME)) * 0.3 * step(-0.15, lit);
+	float near = 1.0;
+	for (int i = 0; i < 12; i++) {
+		if (stands[i].z > 0.0) near = min(near, distance(at.xz, stands[i].xy) / stands[i].z);
+	}
+	col *= near < 0.5 ? 0.5 : (near < 0.8 ? 0.75 : 1.0);
 	ALBEDO = col * rb_hush(at.xz) * mix(1.0, 0.45, rb_dark(at.xz));
 	ALPHA = 1.0; // drawn after the blueprint, which shows through walls
 }

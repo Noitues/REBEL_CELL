@@ -21,6 +21,16 @@ float rb_dark(vec2 p) {
 	return d;
 }
 
+// The same for lights in windows, which go out well past the streets it covers when seen from close.
+float rb_out(vec2 p, float low) {
+	float d = 0.0;
+	for (int i = 0; i < SPOTS; i++) {
+		float r = dark_spots[i].z * (1.0 + 1.4 * low);
+		if (dark_spots[i].w > 0.0) d = max(d, min(1.0, dark_spots[i].w * 1.6) * step(distance(p, dark_spots[i].xy) + 6.0 * rb_hash(floor(p / 5.0)), r));
+	}
+	return d;
+}
+
 vec3 rb_fire(vec2 p, float time) {
 	float f = 0.0;
 	for (int i = 0; i < SPOTS; i++) {

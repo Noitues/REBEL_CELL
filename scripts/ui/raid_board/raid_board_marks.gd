@@ -65,6 +65,7 @@ var _bulk := 1.0  # the size of things `_spots` was made for
 var _spots: Dictionary = {}  # unit id -> where its model stands (city metres)
 var _left: Dictionary = {}  # the same, one frame before
 var _walked := 1.0
+var _eventful := 0.0  # 1: the camera is at an event
 var _charges: Dictionary = {}  # unit id -> {street, t}: it breaks through the roadblock there
 var _walk_seconds := 1.0
 var _doomed: Array[Dictionary] = []  # units that are out: {unit, from, to (metres), t, hit: seconds until they break, boxed}
@@ -203,6 +204,24 @@ func _sticker_news(jump: bool) -> void:
 				stage.quiet(model.corners[n], look.effect_radius * 2.0)
 
 
+## The camera is `share` of the way (0 to 1) at an event: the routes and the free places, which are for planning, step back from it.
+func set_event(share: float) -> void:
+	_eventful = share
+	_pencil.visible = share < 0.5  # its ink has no half strength
+	_under.modulate.a = 1.0 - share
+	_over.queue_redraw()
+
+
+## The last combo's name and loop are gone before the camera leaves them.
+func drop_combo() -> void:
+	_word_left = 0.0
+	if _named != null:
+		_named.queue_free()
+		_named = null
+	if not _now.is_empty():
+		_lay_pencil()
+
+
 ## A combo's name slaps on as a sticker over the units it caught.
 func _name_combo(jump: bool) -> void:
 	var word := ""
@@ -247,12 +266,12 @@ func _loop_of(c: Dictionary) -> Rect2:
 	return Rect2(box.get_center() - half, half * 2.0).intersection(stage.room())
 
 
-## The combo that is circled: the one that is named, else the first.
+## The combo that is circled: the one that is named (a loop without a name says nothing).
 func _circled() -> Dictionary:
 	for c: Dictionary in _now["combos"]:
 		if String(c["word"]) != "":
 			return c
-	return {} if (_now["combos"] as Array).is_empty() else _now["combos"][0]
+	return {}
 
 
 # --- units that are out --------------------------------------------------------------------
@@ -338,6 +357,8 @@ func _end(jump: bool) -> void:
 	_lose_person(jump)
 	if _now["phase"] == "done" and not _over_now:
 		_over_now = true
+		if _now["result"].get("late", false) and not jump and not Settings.reduce_effects:  # our files burn, not theirs to find
+			stage.effects.bonfire(model.target_at((model.data["targets"] as Array).size() - 1))
 		raid_over.emit(jump)
 
 
@@ -786,7 +807,7 @@ func _draw_over() -> void:
 			live[int(q["feature"])] = true
 		elif q.has("trap"):
 			armed[int(q["trap"])] = true
-	for i in (model.data["features"] as Array).size():
+	for i in (model.data["features"] as Array).size() if _eventful < 0.5 else 0:
 		var f: Dictionary = model.data["features"][i]
 		if (_now["containers"] as Array).has(float(f["street"])):
 			continue  # its container lies there
@@ -1022,12 +1043,14 @@ func _spread() -> Dictionary:
 	_bulk = stage.bulk
 	var ids: Array[int] = []
 	var at := PackedVector2Array()
+	var girths := PackedFloat32Array()
 	var home := PackedInt32Array()  # their corners
 	var rams := {}  # street -> how many stand at its wall already: the next queues behind
 	for u: Dictionary in _now["units"]:
 		if u["out"] or int(u["corner"]) < 0:
 			continue
 		ids.append(int(u["id"]))
+		girths.append(float(look.girth.get(StringName(u["kind"]), 1.0)))
 		var p := model.corners[int(u["corner"])]
 		if int(u["smash"]) >= 0:
 			var m := model.middle(int(u["smash"]))[0]
@@ -1048,10 +1071,14 @@ func _spread() -> Dictionary:
 				var d := at[b] - at[a]
 				d.y *= 0.75  # one behind another needs more room than one beside another
 				var far := d.length()
-				if far < look.body_gap * stage.bulk:
-					var push := d / maxf(far, 0.01) * (look.body_gap * stage.bulk - far) * 0.5 * APART
+				var room := look.body_gap * stage.bulk * (girths[a] + girths[b]) * 0.5
+				if far < room:
+					var push := d / maxf(far, 0.01) * (room - far) * 0.5 * APART
 					at[a] -= push
 					at[b] += push
+	if stage.near() >= 0.5:
+		for a in at.size():
+			at[a] = _on_street(at[a], home[a])
 	var out := {}
 	for i in ids.size():
 		out[ids[i]] = at[i]
@@ -1072,7 +1099,12 @@ func _on_street(p: Vector2, n: int) -> Vector2:
 			if on.distance_to(p) < least:
 				least = on.distance_to(p)
 				best = on
-	return best + (p - best).limit_length(look.road_half * 0.6) if least < INF else p
+	if least == INF:
+		return p
+	var yaw := deg_to_rad(look.yaw_deg + look.low_turn)
+	var away := Vector2(cos(yaw), -sin(yaw))  # the far half of the road: the near one is where the houses in front begin
+	var off := (p - best).limit_length(look.road_half * 0.4)
+	return best + off + away * maxf(0.0, look.road_half * 0.12 - off.dot(away))
 
 
 ## Puts the models where their units are now: on the walk, at rest, or on the run at a wall.
@@ -1097,6 +1129,10 @@ func _stand(delta: float) -> void:
 			at = (_left[id] as Vector2).lerp(at, share)
 		if ahead == Vector2.ZERO and int(u["next"]) >= 0:
 			ahead = (model.corners[int(u["next"])] - model.corners[int(u["corner"])]).normalized()
+		if int(u["back"]) > 0 and u.has("way_back") and (u["way_back"] as Array).size() > 0 and _walked >= 1.0:  # they turn round at once
+			var to := int((u["way_back"] as Array)[0])
+			if to != int(u["corner"]):
+				ahead = (model.corners[to] - model.corners[int(u["corner"])]).normalized()
 		if int(u["smash"]) >= 0 and _walked >= 1.0 and not Settings.reduce_motion:
 			var way := (model.middle(int(u["smash"]))[0] - model.corners[int(u["corner"])]).normalized()
 			var beat := fmod(_t, look.ram_seconds) / look.ram_seconds
@@ -1122,6 +1158,7 @@ func _stand(delta: float) -> void:
 		var u: Dictionary = q["unit"]
 		out[int(u["id"])] = {"unit": u, "at": _fated(q), "tint": _tint(u), "look": ((q["to"] as Vector2) - (q["from"] as Vector2)).normalized(), "ram": 0.0}
 	stage.figures.place(out, stage.near(), delta)
+	stage.effects.stand_in(_spots.values() if stage.near() > 0.5 else [])
 
 
 static func _along(way: PackedVector2Array, d: float) -> Vector2:

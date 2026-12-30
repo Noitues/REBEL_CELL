@@ -34,7 +34,7 @@ void fragment() {
 	float y = abs(UV.y), left = min(COLOR.r > 0.5 ? UV.x : 1000.0, COLOR.g > 0.5 ? UV2.y - UV.x : 1000.0);
 	vec3 col;
 	if (kind == POST) col = vec3(0.012, 0.013, 0.018);
-	else if (kind == LAMP) col = lamp * 2.4 * (1.0 - dark) + 0.02;
+	else if (kind == LAMP) col = lamp * 5.0 * (1.0 - dark) + 0.02;
 	else {
 		if (kind == WALK) {
 			vec2 slab = abs(fract(UV / 6.5) - 0.5) * 6.5;
@@ -43,7 +43,7 @@ void fragment() {
 			col = mix(col, pavement * 2.0, band(y, road_half, road_half + 1.3)); // the kerb
 			col *= 1.0 - 0.85 * band(y, road_half + 1.3, road_half + 1.9);
 		} else {
-			col = asphalt * (0.74 + 0.2 * step(0.52, worn) + 0.25 * fine); // patches of old and new
+			col = asphalt * (0.86 + 0.1 * step(0.52, worn) + 0.16 * fine); // patches of old and new
 			float crack = abs(rb_noise(m * 0.06 + 11.0) * 0.7 + rb_noise(m * 0.31) * 0.3 - 0.5);
 			col *= 1.0 - 0.6 * (1.0 - smoothstep(0.0, max(fwidth(crack) * 1.3, 0.0005), crack)) * step(0.45, rb_noise(m * 0.02));
 			float drawn = 0.0, gold = 0.0;
@@ -59,22 +59,22 @@ void fragment() {
 			col = mix(col, paint, drawn * kept * 0.8);
 			col = mix(col, yellow, gold * kept * 0.8);
 			// wet where it is worn: it holds the light
-			col += vec3(0.006, 0.012, 0.02) * smoothstep(0.56, 0.6, worn);
+			col = mix(col, col * 0.55 + vec3(0.006, 0.013, 0.022), smoothstep(0.58, 0.6, worn));
 		}
 		if (kind != CORNER) {
 			// a lamp every so often, one side then the other
 			float n = floor(UV.x / lamp_step);
 			vec2 d = vec2(UV.x - (n + 0.5) * lamp_step, UV.y - (mod(n, 2.0) < 0.5 ? 1.0 : -1.0) * (road_half - 3.0));
-			col += lamp * (0.035 + 2.2 * col) * exp(-dot(d, d) / 420.0) * (1.0 - dark);
+			float fall = exp(-dot(d, d) / 420.0) + 0.05 * fine;
+			col += lamp * (0.03 + 2.2 * col) * (fall > 0.72 ? 0.85 : (fall > 0.38 ? 0.45 : (fall > 0.14 ? 0.16 : 0.0))) * (1.0 - dark) * smoothstep(road_half + 1.0, road_half + 9.0, left);
 		}
 	}
 	if (kind == ROAD || kind == WALK) { // some shop's sign lies on the wet street before it
 		float n = floor(UV.x / 118.0), h = rb_hash(vec2(n, COLOR.b * 91.0 + 5.0));
 		vec2 d = vec2((UV.x - (n + 0.5) * 118.0) * 0.55, UV.y - (h > 0.87 ? 1.0 : -1.0) * (road_half + 9.0));
 		vec3 sign_light = h > 0.93 ? vec3(0.75, 0.12, 0.6) : (h > 0.84 ? vec3(0.1, 0.7, 0.55) : vec3(0.35, 0.8, 0.12));
-		col += sign_light * (0.03 + 1.6 * col) * exp(-dot(d, d) / 520.0) * step(0.74, h) * (1.0 - dark) * (0.65 + 0.7 * step(0.5, worn));
+		col += sign_light * (0.03 + 1.6 * col) * (floor(exp(-dot(d, d) / 520.0) * 4.0 + fine) / 4.0) * step(0.74, h) * (1.0 - dark) * (0.65 + 0.7 * step(0.5, worn)) * smoothstep(road_half + 1.0, road_half + 9.0, left);
 	}
-	if (kind == CORNER) col += lamp * (0.02 + 1.5 * col) * 0.16 * (1.0 - dark);
 	col = mix(rb_linear(far_tone) * (kind == WALK ? 1.5 : 1.0), col, stuff);
 	ALBEDO = col * rb_focus(at.xz) * rb_hush(at.xz) * mix(1.0, 0.35, dark) + rb_fire(at.xz, rc_time(TIME)) * mix(0.7, 0.35 + 3.0 * col.g, stuff);
 }

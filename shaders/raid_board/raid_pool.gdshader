@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_premul_alpha, cull_disabled, shadows_disabled, depth_draw_never, depth_test_disabled;
+render_mode unshaded, blend_premul_alpha, cull_disabled, shadows_disabled, depth_draw_never;
 // Under a raider's machine: its shadow on the street, thrown to the lower right as the city's are, and round it the faint light its
 // lamps leave on the wet ground.
 #include "res://shaders/lib/rc_common.gdshaderinc"

@@ -19,15 +19,24 @@ void fragment() {
 	if (UV2.x > 2.5) {
 		float wave = sin(m.y * 0.05 + sin(m.x * 0.04 + rc_time(TIME) * 0.5) * 2.0 - rc_time(TIME) * 0.6);
 		col += col * smoothstep(0.9, 1.0, wave) * 1.2;
+		float swell = rb_cloud(m * vec2(0.018, 0.05) + vec2(rc_time(TIME) * 0.03, 0.0));
+		vec3 deep = swell > 0.6 ? vec3(0.018, 0.045, 0.07) : (swell > 0.45 ? vec3(0.011, 0.028, 0.048) : vec3(0.006, 0.015, 0.028));
+		float streak = step(0.66, rb_noise(m * vec2(0.03, 0.3) + vec2(0.0, rc_time(TIME) * 0.4))) * step(0.72, rb_noise(m * vec2(0.021, 0.008) + 5.0));
+		deep += (rb_noise(m * 0.01) > 0.5 ? vec3(0.3, 0.17, 0.05) : vec3(0.05, 0.2, 0.24)) * streak * 0.5;
+		col = mix(col, deep, stuff);
 	} else if (UV2.x > 0.5 && UV2.x < 1.5) {
 		float s = abs(fract((m.x + m.y) / 46.0) - 0.5) * 46.0;
 		col += rb_linear(hatch) * (1.0 - smoothstep(3.0, 3.0 + px, s)) * 0.10;
 	}
 	vec2 g = abs(fract(m / 100.0 - 0.5) - 0.5) * 100.0;
-	col += vec3(0.05, 0.12, 0.16) * (1.0 - smoothstep(0.0, px * 1.2, min(g.x, g.y))) * 0.25;
+	col += vec3(0.05, 0.12, 0.16) * (1.0 - smoothstep(0.0, px * 1.2, min(g.x, g.y))) * 0.25 * (1.0 - stuff);
 	if (UV2.x < 2.5) {
 		vec2 slab = abs(fract(m / 9.0) - 0.5) * 9.0;
-		vec3 yard = mix(vec3(0.045), rb_linear(COLOR.rgb), 0.35) * (0.7 + 0.8 * rb_cloud(m * 0.06)) * (1.0 - 0.5 * smoothstep(4.5 - max(0.3, px), 4.5, max(slab.x, slab.y)));
+		vec3 yard = mix(vec3(0.045), rb_linear(COLOR.rgb), 0.35) * (0.7 + 0.8 * rb_cloud(m * 0.06)) * (1.0 - 0.4 * smoothstep(4.5 - max(0.3, px), 4.5, max(slab.x, slab.y)));
+		float wet = rb_cloud(m * 0.035 + 9.0); // puddles, weeds and rubble in the yards
+		yard = mix(yard, yard * 0.4 + vec3(0.004, 0.01, 0.017), smoothstep(0.58, 0.6, wet));
+		yard = mix(yard, vec3(0.03, 0.045, 0.018), step(0.7, rb_noise(m * 0.5)) * step(wet, 0.42));
+		yard *= 0.75 + 0.5 * step(0.5, rb_hash(floor(m / 9.0)));
 		col = mix(col, yard, stuff);
 	}
 	col *= mix(1.0, 0.25, rb_dark(at.xz)) * rb_focus(at.xz) * rb_hush(at.xz);

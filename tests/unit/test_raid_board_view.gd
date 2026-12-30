@@ -164,6 +164,8 @@ func test_the_other_traps_leave_their_objects_and_a_rammed_wall_goes() -> void:
 	assert_not_null(view.stage.props.get_node_or_null("Wall%d" % gone))
 	i = _frame_with(view.model, func(f: Dictionary) -> bool: return not (f["roadblocks"] as Array).has(float(gone)))
 	view.show_frame(i)
+	view.settle()  # the camera is there
+	view.stage.props.advance(view.look.ram_charge + 0.1, 0.0)
 	await get_tree().process_frame
 	assert_null(view.stage.props.get_node_or_null("Wall%d" % gone), "rammed open")
 
@@ -546,7 +548,7 @@ func test_what_a_blow_throws_up_settles_and_goes_and_the_street_stays_cracked_un
 	debris.throw(Vector3.ZERO, 3, "FOAM")
 	debris.crack(4, Vector3.ZERO, false)
 	assert_eq(debris.get_child_count(), 11, "a cloud, nine pieces and a crack")
-	for i in ceili((RaidBoardDebris.LIE + RaidBoardDebris.GO + 0.5) / 0.05):
+	for i in ceili((RaidBoardDebris.LIE + RaidBoardDebris.GO + RaidBoardDebris.STAY + 0.5) / 0.05):
 		debris.advance(0.05)
 	await get_tree().process_frame
 	assert_eq(debris.get_child_count(), 1, "only the crack is left")

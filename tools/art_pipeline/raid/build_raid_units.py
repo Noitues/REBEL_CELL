@@ -56,8 +56,8 @@ def trooper():
         m.add(box(.055, .10, .05, .8), IRON, put=at(s * .14, .905, -.09), bevel=.008)                       # the joints of the shoulders
         m.add(limb((s * .20, .82, 0), (s * .33, .81, 0), .055, .05, 8), DARK)
         pad = at(s * .355, .835, 0, rz=-s * 16)
-        m.add(loft([cut(.12, .22, -.135, 0, .3), cut(.165, .30, -.05, 0, .25), cut(.165, .29, .095, 0, .25), cut(.11, .21, .145, 0, .3)]), SHELL, put=pad, bevel=.012)
-        m.panel(trap(.17, .14), pad @ at(s * .084, .02, 0, ry=s * 90), rim=.012)
+        m.add(loft([cut(.11, .20, -.125, 0, .3), cut(.15, .27, -.05, 0, .25), cut(.15, .26, .08, 0, .25), cut(.10, .19, .12, 0, .3)]), SHELL, put=pad, bevel=.012)
+        m.panel(trap(.15, .125), pad @ at(s * .077, .015, 0, ry=s * 90), rim=.012)
         m.add(box(.035, .07, .14, .7), SHELL_2, put=at(s * .27, .925, -.02, rz=s * 14), bevel=.008)
     m.part("arm", (0, .74, .05))
     for s, hand in ((-1, (-.15, .555, .245)), (1, (.13, .60, .27))):

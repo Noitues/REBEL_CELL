@@ -27,7 +27,8 @@ const PLANT_SIDE := 5.0
 const METAL := 6.0
 const TANK := 7.0
 const GLASS := 8.0
-## Kinds of roof: fans, a water tank, a hut with an aerial, skylights, fans again.
+const BOARD := 9.0
+## Kinds of roof: fans, a water tank, a hut with an aerial, skylights, a billboard.
 const ROOFS := 5
 ## A road's parts, as `raid_road.gdshader` reads them, and their heights.
 const WALK := 0.0
@@ -172,31 +173,54 @@ func buildings(model: RaidBoardModel, area: Rect2) -> Array[ArrayMesh]:
 		if detail.has_point(poly[0]):
 			_roof_boxes(poly, up, look.building[z], id, i)
 			shades._shade(poly, up)
-		var along := 0.0
-		for k in poly.size():
-			var a := poly[k]
-			var b := poly[(k + 1) % poly.size()]
-			var d := a.distance_to(b)
-			if d < 0.01:
-				continue
-			var n := Vector3(b.y - a.y, 0, a.x - b.x) / d
-			var base := _verts.size()
-			_vertex(world(a), n, look.building[z], Vector2(along, 0), Vector2(id, 0.0))
-			_vertex(world(b), n, look.building[z], Vector2(along + d, 0), Vector2(id, WALL))
-			_vertex(world(b, up), n, look.building[z], Vector2(along + d, up), Vector2(id, WALL))
-			_vertex(world(a, up), n, look.building[z], Vector2(along, up), Vector2(id, 0.0))
-			_index.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3]))
-			along += d
-		for v in range(first, _verts.size()):
-			_colors[v].a = cut
+		_walls(poly, 0.0, up, look.building[z], id)
 		while _light.size() < _verts.size():
 			_light.append(Color(look.window_light[z], up / CUT_MOST))
+		if detail.has_point(poly[0]) and RaidBoardEffects.luck(i + 401) < look.tier_share and up - cut * CUT_MOST > look.tier_least:
+			_tier(poly, up, z, id, i)
+		for v in range(first, _verts.size()):
+			_colors[v].a = cut
 	for line in model.city.decks:
 		for k in line.size() - 1:
 			if area.has_point(line[k]) and line[k].distance_to(line[k + 1]) > 0.1:
 				var side := (line[k + 1] - line[k]).orthogonal().normalized() * look.deck_half
 				shades._shade(PackedVector2Array([line[k] + side, line[k + 1] + side, line[k + 1] - side, line[k] - side]), look.deck_height)
 	return [_mesh(), shades._mesh()]
+
+
+## A smaller storey on top of building `poly`, set back from its walls.
+func _tier(poly: PackedVector2Array, up: float, z: int, id: float, i: int) -> void:
+	var inner := Geometry2D.offset_polygon(poly, -look.tier_back)
+	if inner.is_empty() or _area_of(inner[0]) < look.tier_back * look.tier_back * 6.0:
+		return
+	var foot := inner[0]
+	if Geometry2D.is_polygon_clockwise(foot):
+		foot.reverse()
+	var high := up + lerpf(look.tier_high.x, look.tier_high.y, RaidBoardEffects.luck(i + 77))
+	_flat(foot, high, look.building[z], Vector2(id, ROOF))
+	_edge(foot, high, look.building[z], id)
+	_walls(foot, up, high, look.building[z], id)
+	while _light.size() < _verts.size():
+		_light.append(Color(look.window_light[z], high / CUT_MOST))
+
+
+## The walls round `poly` from `low` to `up` metres.
+func _walls(poly: PackedVector2Array, low: float, up: float, color: Color, id: float) -> void:
+	var along := 0.0
+	for k in poly.size():
+		var a := poly[k]
+		var b := poly[(k + 1) % poly.size()]
+		var d := a.distance_to(b)
+		if d < 0.01:
+			continue
+		var n := Vector3(b.y - a.y, 0, a.x - b.x) / d
+		var base := _verts.size()
+		_vertex(world(a, low), n, color, Vector2(along, low), Vector2(id, 0.0))
+		_vertex(world(b, low), n, color, Vector2(along + d, low), Vector2(id, WALL))
+		_vertex(world(b, up), n, color, Vector2(along + d, up), Vector2(id, WALL))
+		_vertex(world(a, up), n, color, Vector2(along, up), Vector2(id, 0.0))
+		_index.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3]))
+		along += d
 
 
 ## Small houses for the lots the city's plan leaves bare round the raid, in rows along their block: [foot, height, number] each. A few
@@ -226,21 +250,24 @@ func _fill(model: RaidBoardModel, detail: Rect2, stand: Array[Array]) -> Array[A
 				along = d / long
 		var turned := Transform2D(along.angle(), Vector2.ZERO)
 		var box := PencilShapes.bounds(turned.affine_inverse() * block)
-		for x in floori(box.size.x / look.fill_step.x):
-			for y in floori(box.size.y / look.fill_step.y):
-				n += 1
-				var spot := turned * (box.position + (Vector2(x, y) + Vector2.ONE * 0.5) * look.fill_step)
-				if RaidBoardEffects.luck(n) < look.fill_open or not _near.has(Vector2i((spot / CELL).floor())):  # the rest is never seen from close
-					continue
-				var size := look.fill_step * (0.82 + 0.16 * RaidBoardEffects.luck(n + 17))
-				var foot := turned * PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)])
-				var at := turned * (box.position + Vector2(x, y) * look.fill_step)
-				for k in 4:
-					foot[k] += at
-				if not detail.has_point(foot[0]) or not _is_free(foot, block, taken):
-					continue
-				_take(taken, foot)
-				out.append([foot, lerpf(look.fill_high.x, look.fill_high.y, RaidBoardEffects.luck(n + 31)), n])
+		for part: float in [1.0, look.shed_part]:  # houses first, then sheds in the yards they leave
+			var step := look.fill_step * part
+			var high := look.fill_high if part == 1.0 else look.shed_high
+			for x in floori(box.size.x / step.x):
+				for y in floori(box.size.y / step.y):
+					n += 1
+					var spot := turned * (box.position + (Vector2(x, y) + Vector2.ONE * 0.5) * step)
+					if RaidBoardEffects.luck(n) < (look.fill_open if part == 1.0 else look.shed_open) or not _near.has(Vector2i((spot / CELL).floor())):  # the rest is never seen from close
+						continue
+					var size := step * (0.82 + 0.16 * RaidBoardEffects.luck(n + 17))
+					var foot := turned * PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)])
+					var at := turned * (box.position + Vector2(x, y) * step)
+					for k in 4:
+						foot[k] += at
+					if not detail.has_point(foot[0]) or not _is_free(foot, block, taken):
+						continue
+					_take(taken, foot)
+					out.append([foot, lerpf(high.x, high.y, RaidBoardEffects.luck(n + 31)), n])
 	return out
 
 
@@ -315,6 +342,11 @@ func _roof_boxes(poly: PackedVector2Array, up: float, color: Color, id: float, i
 			for q in 3:
 				var on := at + Vector2((q - 1) * half * 1.2, 0)
 				_box(_square(on, Vector2(half * 0.42, half * 0.9)), up, up + 1.6, color, id, GLASS, METAL)
+		elif n == 0 and kind == 4:  # a billboard on posts, its face to the lower side of the picture
+			var wide := look.roof_box.x * 1.1
+			for side: float in [-0.7, 0.7]:
+				_box(_square(at + Vector2(side * wide, 0), Vector2.ONE * 0.4), up, up + tall, color, id, METAL, METAL)
+			_box(_square(at, Vector2(wide, 0.7)), up + tall * 0.6, up + tall * 2.2, color, id, METAL, BOARD)
 		elif n > 0 and kind > 0:  # a duct, not another fan
 			if n == 1:
 				_box(_square(at, Vector2(half * 1.3, 1.3) if i % 2 == 0 else Vector2(1.3, half * 1.3)), up + 0.6, up + 3.2, color, id, METAL, METAL)
@@ -449,8 +481,8 @@ func roads(model: RaidBoardModel) -> ArrayMesh:
 	for n: int in meet:
 		var ring := PackedVector2Array()
 		for k in 20:
-			ring.append(model.corners[n] + Vector2.RIGHT.rotated(TAU * k / 20.0) * look.road_lane * 1.12)
-		_flat(ring, CORNER_Y, Palette.VINYL_INK, Vector2(CORNER, 0))
+			ring.append(model.corners[n] + Vector2.RIGHT.rotated(TAU * k / 20.0) * look.road_lane * 1.02)
+		_flat(ring, CORNER_Y if int(meet[n]) > 2 else (WALK_Y + ROAD_Y) * 0.5, Palette.VINYL_INK, Vector2(CORNER, 0))
 	var courses: Array[PackedVector2Array] = []
 	for i in (model.data["streets"] as Array).size():
 		courses.append(model.course(i))
@@ -584,7 +616,7 @@ func plan(model: RaidBoardModel, area: Rect2) -> ArrayMesh:
 			"works", "dead":
 				kind = Ribbon.PLAN_SHUT
 		var half := look.plan_half * (0.7 if s["kind"] == "alley" else 1.0)
-		_ribbon(model.course(i), half, PLAN_Y, Color(look.plan_line, 0.85 if int(s["zone"]) == RaidBoardModel.Zone.YOURS else 0.4), kind, i)
+		_ribbon(model.course(i), half, PLAN_Y, Color(look.plan_line, 0.7 if int(s["zone"]) == RaidBoardModel.Zone.YOURS else 0.28), kind, i)
 	return _mesh()
 
 
