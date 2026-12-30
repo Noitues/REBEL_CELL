@@ -30,8 +30,9 @@ const REBINDABLE: Array[StringName] = [&"nudge_left", &"nudge_right", &"cycle_ta
 ## project.godot; `reset_keybinds` falls back to these defaults.
 ## W2-A3: `open_legend` (L) opens the fight's legend.
 ## HQ-B (M14, Q1): `open_heat` (H) drops the Heat terminal from the HEAT gauge.
+## Panels: `open_hq` (H) and `open_crew` (C), everywhere but on the title (PanelLayer).
 ## NA-25: `route_skip` (Space) is the key the street entry shows as its skip (a press of any kind ends the entry; MotionSkip).
-const RUNTIME_ACTIONS := {&"resolve_fast_forward": KEY_SHIFT, &"open_heat": KEY_H, &"toggle_minimap": KEY_M, &"open_legend": KEY_L, &"route_skip": KEY_SPACE}
+const RUNTIME_ACTIONS := {&"resolve_fast_forward": KEY_SHIFT, &"open_heat": KEY_H, &"toggle_minimap": KEY_M, &"open_legend": KEY_L, &"route_skip": KEY_SPACE, &"open_hq": KEY_H, &"open_crew": KEY_C}
 
 ## Disables scanlines, flicker, chromatic aberration and the distortion pulse everywhere.
 var reduce_effects: bool = false
@@ -148,6 +149,7 @@ const UI_PAD_BINDS := {
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS  # options and key hints work while the game stands under a panel
 	# 1B-PLAYOUT: a capture or lab run (run_windowed.py) shared the player's user:// and
 	# saved every Settings change (reduce effects, text scale 0.8) into settings.json, so the
 	# next real session started with reduce effects on: no SEND IT playout, no raid playout.

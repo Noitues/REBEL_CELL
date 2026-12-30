@@ -160,6 +160,8 @@ var beads: RaidBoardBeads
 var hits: RaidBoardHits
 ## How long (seconds) the name of the next frame's combo is up.
 var name_seconds := 0.0
+## The parts of the board, that may stand, move and draw things here.
+var parts: Array[RaidBoardPart] = []
 ## A part of the board shows the fire at the end, or what may be kept: then the marks do not.
 var own_pyre := true
 var own_plays := true
@@ -1006,6 +1008,24 @@ func _event_pixel(c: Dictionary) -> Vector2:
 
 # --- on the ground -----------------------------------------------------------------------
 
+## Whether a part draws `what` itself.
+func _taken(what: StringName) -> bool:
+	return parts.any(func(p: RaidBoardPart) -> bool: return p.takes(what))
+
+
+func _parts_draw(layer: StringName, on: Control) -> void:
+	for p in parts:
+		p.draws(layer, on)
+
+
+## How the parts want unit `u` shown on the map.
+func _told(u: Dictionary) -> Dictionary:
+	var out := {}
+	for p in parts:
+		out.merge(p.symbol(u))
+	return out
+
+
 func _draw_under() -> void:
 	if _now.is_empty():
 		return
@@ -1020,9 +1040,10 @@ func _draw_under() -> void:
 	for q: Array in _now["closed_corners"]:
 		if not _burns(int(q[0])) and stage.near() < 0.5:
 			_shut(_at(int(q[0])), look.jam)
-	for q: Array in _now["closed_streets"]:
+	for q: Array in _now["closed_streets"] if not _taken(RaidBoardPart.BRIDGES) else []:
 		var m := model.middle(int(q[0]))
 		_shut(stage.pixel(m[0]), look.jam)
+	_parts_draw(&"under", _under)
 	_free_places()
 
 
@@ -1031,7 +1052,7 @@ func _works() -> void:
 	var w: Dictionary = model.data["works"]
 	for e: float in w["dead"]:
 		_work("DEAD", int(e))
-	for g: Dictionary in _now["gates"]:
+	for g: Dictionary in _now["gates"] if not _taken(RaidBoardPart.GATES) else []:
 		for e: float in g["streets"]:
 			_work("STEEL", int(e), -1, g["open"])
 	for e: float in w["rubble"]:
@@ -1203,18 +1224,22 @@ func _draw_over() -> void:
 		var f: Dictionary = model.data["features"][i]
 		if (_now["containers"] as Array).has(float(f["street"])):
 			continue  # its container lies there
+		if f["type"] == "BRIDGE" and _taken(RaidBoardPart.BRIDGES):
+			continue
 		var m := model.middle(int(f["street"]))
 		if _crowded(stage.pixel(m[0])) and not live.has(i):
 			continue
 		if live.has(i):
 			_armed(stage.pixel(m[0]), 14.0 * s)
 		RaidBoardGlyphs.feature(_over, f["type"], stage.pixel(m[0]), 11.0 * s, look.plan_line, used.has(float(i)) or _crowded(stage.pixel(m[0])))
-	if stage.near() < 0.95:
+	if stage.near() < 0.95 and not _taken(RaidBoardPart.WALLS):
 		for e: float in _now["roadblocks"]:
 			if stage.works.is_gate(int(e)) or (hands.held == RaidBoardHands.DRIVE and hands.from == int(e)):
 				continue
 			_barrier(int(e), look.border, 1.0 - stage.near())
+	_parts_draw(&"pieces", _over)
 	_sites()
+	var rigs := not _taken(RaidBoardPart.RIGS)
 	for t: Dictionary in _now["traps"] if stage.near() < 0.5 else []:  # down there they lie on the road
 		var at := _at(int(t["corner"]))
 		_over.draw_set_transform(at * Vector2(0.0, 1.0 - _tipped()), 0.0, Vector2(1.0, _tipped()))
@@ -1225,9 +1250,9 @@ func _draw_over() -> void:
 			_armed(at, look.trap_px * s)
 		var big := lerpf(SLAP_FROM, 1.0, down * down)
 		var lifted := hands.held == RaidBoardHands.REROUTE and hands.from == int(t["corner"])
-		if t["wired"]:
+		if t["wired"] and rigs:
 			_wire(at, look.trap_px * s)
-		if t["twin"]:
+		if t["twin"] and rigs:
 			RaidBoardGlyphs.trap_sticker(_over, t["kind"], at + TWIN_AT * look.trap_px * s, look.trap_px * s * big, look.trap_color(t["kind"]).darkened(0.25) if int(t["cool"]) == 0 else Palette.DISABLED)
 		beads.trap(_over, t, at, look.trap_px * s * big, look.trap_color(t["kind"]) if int(t["cool"]) == 0 else Palette.DISABLED, 1.0 - down, 0.35 if lifted else 1.0)
 	_over.draw_set_transform(Vector2.ZERO)
@@ -1240,6 +1265,7 @@ func _draw_over() -> void:
 		if stage.near() > 0.5:  # it is thrown aside: whoever set it off stays in sight
 			off = PEEL_FROM * look.trap_px * s * (1.0 + PEEL_ON * gone)
 		RaidBoardGlyphs.trap_sticker(_over, q["kind"], _at(q["corner"]) + off, look.trap_px * s * (1.0 + 0.15 * sin(gone * PI)) * (1.0 - 0.45 * gone), look.trap_color(q["kind"]), gone, clampf(gone * 0.8, 0.0, 0.62), 1.0 - smoothstep(0.7, 1.0, gone))
+	_parts_draw(&"over", _over)
 	_plays()
 	if carried == Vector2.INF:
 		return
@@ -1465,9 +1491,14 @@ func _units() -> void:
 			var here := mini(ROW_OF, l.size() - row * ROW_OF)
 			shown.append([l[i][0], (l[i] as Array).size(), c])
 			at.append(_at(c) + Vector2((i % ROW_OF - (here - 1) * 0.5) * step, (row - (rows - 1) * 0.5) * step))
+	for i in shown.size():
+		var told := _told(shown[i][0])
+		if told.has("at"):
+			at[i] = stage.pixel(told["at"])
 	at = _aside(at, look.unit_px * STACK_STEP * k())
 	for i in shown.size():
 		_unit(shown[i][0], at[i], shown[i][1])
+	_parts_draw(&"symbols", _icons)
 
 
 ## Points `at` (px) moved apart until none is nearer than `least` to another, each no further than that from where it was.
@@ -1757,6 +1788,8 @@ func _stand(delta: float) -> void:
 	for q in _doomed:
 		var u: Dictionary = q["unit"]
 		out[int(u["id"])] = {"unit": u, "at": _fated(q), "tint": _tint(u), "look": ((q["to"] as Vector2) - (q["from"] as Vector2)).normalized(), "ram": 0.0, "flat": _pressed(q)}
+	for p in parts:
+		p.stands(out, delta)
 	if stage.near() > 0.5 and _walked < 1.0 or not _crept.is_empty():
 		_keep_apart(out)
 	stage.figures.place(out, stage.near(), delta)
@@ -1799,6 +1832,8 @@ func held(u: Dictionary) -> Dictionary:
 func _unit(u: Dictionary, at: Vector2, count: int) -> void:
 	var id := int(u["id"])
 	var r := look.unit_px * k()
+	var told := _told(u)
+	at += told.get("by", Vector2.ZERO)
 	for i in 3:  # each symbol is a lamp: it glows on the map too
 		_icons.draw_circle(at, r * (2.3 - i * 0.4), Color(_tint(u), 0.07 + 0.03 * i), true, -1.0, true)
 	RaidBoardGlyphs.unit(_icons, u["kind"], at, r * (1.0 + JOLT * hits.jolt(id)), Palette.STICKER_DIE_CUT if hits.white(id) else _tint(u))
@@ -1810,6 +1845,7 @@ func _unit(u: Dictionary, at: Vector2, count: int) -> void:
 	elif int(u["next"]) >= 0 and _now["phase"] == "run" and _walked >= 1.0:
 		var way := model.path([int(u["corner"]), int(u["next"])])
 		var d := (stage.pixel(way[1]) - _at(int(u["corner"]))).normalized() * (-1.0 if int(u["back"]) > 0 else 1.0)
+		d = told.get("tick", d)
 		var tip := at + d * r * 2.1
 		_icons.draw_colored_polygon(PackedVector2Array([tip, tip - d * r * 0.6 + d.orthogonal() * r * 0.45, tip - d * r * 0.6 - d.orthogonal() * r * 0.45]), Palette.STICKER_DIE_CUT)
 	if count > 1:
