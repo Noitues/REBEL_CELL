@@ -719,7 +719,11 @@ func _lamps(line: PackedVector2Array) -> void:
 			var d := (part[part.size() - 1] - part[0]).normalized()
 			var out := d.orthogonal() * (-1.0 if n % 2 == 0 else 1.0)
 			var foot := part[0] + out * (look.road_lane + 3.0)
-			lamps.append(part[0] + out * (look.road_half - 3.0))
+			var at := part[0] + out * (look.road_half - 3.0)
+			if Array(lamps).any(func(p: Vector2) -> bool: return p.distance_to(at) < look.lamp_step * 0.6):
+				n += 1
+				continue  # one is enough for a corner
+			lamps.append(at)
 			_post(foot, d, out, Vector2(-0.45, 0.45), 0.0, look.lamp_high, POST)
 			_post(foot, d, out, Vector2(-7.0, 0.45), look.lamp_high - 0.7, look.lamp_high, POST)
 			_post(foot, d * 3.0, out, Vector2(-8.8, -4.4), look.lamp_high - 1.3, look.lamp_high - 0.7, LAMP)  # its light shows round the hood

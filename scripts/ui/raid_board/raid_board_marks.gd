@@ -22,6 +22,12 @@ const COMBO_R := 54.0
 const RING_R := 0.95
 ## No loop comes nearer to the picture's edge than this (px).
 const RING_EDGE := 12.0
+## A fire at a site wants a lot this wide each way (metres), and is looked for in so many directions; houses further off than this are not asked.
+const LOT := 11.0
+const LOT_WAYS := 16
+const LOT_NEAR := 400.0
+## The site's sign stands this high over its fire (metres).
+const FLAMES_HIGH := 24.0
 ## A sticker comes down from this many times its size; a mark grows by this power of the camera's zoom.
 const SLAP_FROM := 1.9
 const GROW := 0.42
@@ -404,8 +410,9 @@ func _end(jump: bool) -> void:
 	if _now["phase"] == "done" and not _over_now:
 		_over_now = true
 		if _now["result"].get("late", false) and not jump and not Settings.reduce_effects:  # our files burn, not theirs to find
-			stage.effects.bonfire(model.target_at((model.data["targets"] as Array).size() - 1))
-			stage.quiet(model.target_at((model.data["targets"] as Array).size() - 1), look.pyre_light * 0.8, INF)
+			var lot := _lot_by(int(model.data["targets"][-1]["corner"]))
+			stage.effects.bonfire(lot)
+			stage.quiet(lot, look.pyre_light * 0.8, INF)
 		raid_over.emit(jump)
 
 
@@ -426,7 +433,9 @@ func _lay_end() -> void:
 		var at := _at(int(model.data["targets"][i]["corner"])) + _lift()
 		_call.cross("lost%d" % i, Rect2(at - Vector2.ONE * r, Vector2.ONE * r * 2.0), GreasePencilMark.Ink.THREAT, 0.0, i + 1)
 	if _over_now and _now["result"]["clean"]:
-		_call.circle("back", _at(int((model.data["targets"] as Array).back()["corner"])) + _lift(), Vector2.ONE * r * 1.4, GreasePencilMark.Ink.PLAN, 4)
+		var burns := stage.effects.pyre != Vector2.INF and stage.near() >= 0.5  # then the loop goes round the fire
+		var at := stage.pixel(stage.effects.pyre) + _lift() * 0.45 if burns else _at(int((model.data["targets"] as Array).back()["corner"])) + _lift()
+		_call.circle("back", at, Vector2(1.0, 0.85) * stage.px(FLAMES_HIGH) * 1.25 if burns else Vector2.ONE * r * 1.4, GreasePencilMark.Ink.PLAN, 4)
 
 
 ## The frame on the board.
@@ -981,7 +990,7 @@ func _sites() -> void:
 		var city_at := Vector2(q["x"], q["y"])
 		var post := (model.data["places"] as Array).any(func(p: Dictionary) -> bool: return int(p["site"]) == i)
 		var crewing: bool = _now["phase"] == "crew" and post
-		var at := site_pixel(i) if crewing else stage.pixel(city_at) + _lift()
+		var at := site_pixel(i) if crewing else stage.pixel(city_at if not _over_now or stage.effects.pyre == Vector2.INF or not targets.has(city_at) else stage.effects.pyre) + _lift()
 		if not Rect2(Vector2.ZERO, size).grow(-r).has_point(at):
 			continue
 		var aimed := targets.has(city_at)
@@ -1003,9 +1012,26 @@ func _sites() -> void:
 			_name(at + Vector2(0, r * (2.05 if _lift() == Vector2.ZERO else 3.9)), q["name"], Palette.TEXT_HI)
 
 
+## An open lot beside corner `n`, for a fire: off the raid's streets and clear of every house, on the far side if there is one there. Else the corner.
+func _lot_by(n: int) -> Vector2:
+	var mid := model.corners[n]
+	var yaw := deg_to_rad(look.yaw_deg + look.low_turn)
+	var away := Vector2(cos(yaw), -sin(yaw))
+	for far: float in [1.9, 2.4, 3.0]:
+		for i in LOT_WAYS:
+			var at := mid + away.rotated(TAU / LOT_WAYS * ceili(i * 0.5) * (1.0 if i % 2 == 0 else -1.0)) * look.road_half * far
+			if _off_street(at, n) < look.road_half * 1.5:
+				continue
+			var round_it := RaidBoardMesher._square(at, Vector2.ONE * LOT)
+			if model.city.footprints.all(func(house: PackedVector2Array) -> bool: return absf(house[0].x - at.x) > LOT_NEAR or absf(house[0].y - at.y) > LOT_NEAR or Geometry2D.intersect_polygons(house, round_it).is_empty()):
+				return at
+	return mid
+
+
 ## At the raid's end the site's sign hangs over the units that stand there, not on them.
 func _lift() -> Vector2:
-	return Vector2(0, -stage.px(look.body_high * stage.bulk * 3.0)) if _over_now and stage.near() >= 0.5 else Vector2.ZERO
+	var over := FLAMES_HIGH if stage.effects.pyre != Vector2.INF else look.body_high * stage.bulk * 3.0
+	return Vector2(0, -stage.px(over)) if _over_now and stage.near() >= 0.5 else Vector2.ZERO
 
 
 ## A site nobody holds yet: a dashed ring that turns, the cone of light they would stand in.

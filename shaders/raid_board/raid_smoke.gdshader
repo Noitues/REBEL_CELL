@@ -8,6 +8,7 @@ uniform vec3 tone : source_color = vec3(0.17, 0.14, 0.14);
 uniform float front = 0.0;
 uniform float bulk = 1.0; // of its size on the map
 uniform float out_share = 0.0;
+uniform vec4 stands[12]; // units (world x, z, reach): it blows past them, not before them
 varying float age;
 varying float stack; // 1: one of a column
 varying float seed;
@@ -22,7 +23,7 @@ void vertex() {
 	bool column = INSTANCE_CUSTOM.w < 0.0;
 	stack = column ? 1.0 : 0.0;
 	if (column) age = fract(rc_time(TIME) * 0.3 + seed);
-	float size = abs(INSTANCE_CUSTOM.w) * (column ? mix(0.45, 1.8, age) * (0.75 + 0.5 * rb_hash(vec2(seed, 3.0))) : mix(0.3, 1.0, pow(age, 0.6))) * ran * (1.0 - smoothstep(0.0, 1.0, out_share));
+	float size = abs(INSTANCE_CUSTOM.w) * (column ? mix(0.75, 2.3, age) * (0.8 + 0.4 * rb_hash(vec2(seed, 3.0))) : mix(0.3, 1.0, pow(age, 0.6))) * ran * (1.0 - smoothstep(0.0, 1.0, out_share));
 	float turn = seed * 20.0 + age * 1.6;
 	mat3 spin = mat3(vec3(cos(turn), 0.0, sin(turn)), vec3(0.0, 1.0, 0.0), vec3(-sin(turn), 0.0, cos(turn)));
 	own = VERTEX;
@@ -32,7 +33,14 @@ void vertex() {
 	size *= bulk * (column ? 1.0 : smoothstep(0.8, 1.0, bulk));
 	vec3 climb = vec3(0.32 * age * age + 0.05 * sin(age * 9.0 + seed * 30.0), 0.12 + age, -0.1 * age) * INSTANCE_CUSTOM.z * (column ? mix(1.0, bulk, 0.55) : bulk);
 	if (column) climb.xz += vec2(0.16, -0.06) * age * INSTANCE_CUSTOM.z * bulk; // all lean the way the wind goes
+	if (column) climb.y *= 0.8; // close enough to be one column
 	if (column) climb += (vec3(rb_hash(vec2(seed, 1.0)), rb_hash(vec2(seed, 2.0)), 0.5) - 0.5) * size * 0.9;
+	vec3 eye = INV_VIEW_MATRIX[2].xyz, mid = foot + climb;
+	for (int i = 0; i < 12; i++) {
+		if (stands[i].z <= 0.0) continue;
+		vec3 q = mid - eye * ((mid.y - stands[i].z * 0.7) / eye.y); // where it is seen against a unit
+		size *= smoothstep(0.9, 1.9, max(0.0, distance(q.xz, stands[i].xy) - size * 0.6) / stands[i].z + 0.3);
+	}
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(foot + climb + spin * VERTEX * size, 1.0);
 }
 
@@ -42,9 +50,9 @@ void fragment() {
 	float lit = dot(way, normalize(vec3(-0.5, 0.75, 0.42)));
 	vec3 col = mix(tone * vec3(1.9, 1.35, 1.1), tone, smoothstep(0.0, 0.45, age)) * (lit > 0.6 ? 2.6 : (lit > 0.1 ? 1.45 : 0.7));
 	float hot = (1.0 - smoothstep(0.0, 0.5, age)) * smoothstep(0.55, -0.4, way.y);
-	col += mix(vec3(0.0), vec3(0.36, 0.11, 0.03), stack * smoothstep(0.62, 0.0, age) * (way.y < 0.25 ? 1.0 : 0.28)); // lit from below
+	col += mix(vec3(0.0), vec3(0.62, 0.19, 0.045), stack * (age < 0.2 ? 1.0 : (age < 0.42 ? 0.5 : (age < 0.6 ? 0.18 : 0.0))) * (way.y < 0.25 ? 1.0 : 0.3)); // lit from below
 	col += fire_color * hot * (lit > 0.1 ? 0.35 : 0.6);
-	col *= mix(mix(0.85, 0.45, bulk), 1.0, smoothstep(0.1, 0.24, dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));
+	col *= mix(mix(0.85, 0.6, max(bulk, stack)), 1.0, smoothstep(0.08, 0.16, dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));
 	ALBEDO = col;
 	ALPHA = 1.0;
 }

@@ -132,7 +132,7 @@ const ZONES := 3
 @export var box_sunk: float = 0.14
 ## How tall a TROOPER stands (metres: bigger than life, so it reads; the others in proportion), and between two units.
 @export var body_high: float = 84.0
-@export var body_gap: float = 96.0
+@export var body_gap: float = 108.0
 ## How much room a kind takes beside another, in shares of that.
 @export var girth: Dictionary[StringName, float] = {&"TROOPER": 1.1, &"SCOUT": 1.15, &"BIKE": 1.0, &"TRUCK": 1.9, &"COMMANDER": 1.5}
 ## A unit that is out: seconds it stands white, seconds it takes to come apart, seconds a digit of it flies; how many
@@ -218,7 +218,7 @@ const ZONES := 3
 @export var zoom_seconds: float = 0.55
 @export var close_seconds: float = 2.6
 ## It waits this long down there for another event that comes right after.
-@export var linger: float = 1.6
+@export var linger: float = 1.0
 @export var close_grow: Vector2 = Vector2(20, 15)
 @export var close_least: Vector2 = Vector2(116, 72)
 ## It shows the place and whom it meets, the units first, up to `event_most` metres apart, and more of the raid as long as that stays within `close_most`.
@@ -250,7 +250,7 @@ const ZONES := 3
 @export var lamp: Color = Color("#ffcc80")
 @export var lamp_high: float = 35.0
 ## At the site when a raid ends there: how wide the view is (metres), and where across it the site stands (0 to 1), beside the report.
-@export var door_wide: float = 215.0
+@export var door_wide: float = 160.0
 @export var door_at: float = 0.74
 ## How much closer than the whole raid the camera is when symbols begin to grow into models, and when they are.
 @export var near_zoom: Vector2 = Vector2(1.35, 2.1)

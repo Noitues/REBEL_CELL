@@ -126,7 +126,18 @@ static func trap_sticker(ci: CanvasItem, kind: String, at: Vector2, r: float, co
 		for p in flap:
 			over.append(p - fold * 2.0 * (p.dot(fold) - keep) * 0.8)
 		ci.draw_colored_polygon(put.call(over, Vector2(0.08, 0.12) * r, 1.2), Color(Palette.VINYL_EXTRUDE, 0.5 * alpha))
-		ci.draw_colored_polygon(put.call(over, Vector2.ZERO, 1.2), Color(Palette.PAPER_ALT.darkened(0.3), alpha))
+		var back: PackedVector2Array = put.call(over, Vector2.ZERO, 1.2)
+		ci.draw_colored_polygon(back, Color(Palette.PAPER_ALT.darkened(0.12), alpha))
+		var up := fold.rotated(tilt)
+		for band: Vector2 in [Vector2(0.0, 0.42), Vector2(0.24, 0.5)]:  # it rolls: darker in two hard steps towards the fold
+			var dark := PackedVector2Array()
+			for p in back:
+				var far := (p - at).dot(up) - keep * 1.2
+				dark.append(p if far > -r * (0.55 - band.x) else p - up * (far + r * (0.55 - band.x)))
+			if dark.size() >= 3 and not Geometry2D.triangulate_polygon(dark).is_empty():
+				ci.draw_colored_polygon(dark, Color(Palette.VINYL_EXTRUDE, band.y * 0.5 * alpha))
+		back.append(back[0])
+		ci.draw_polyline(back, Color(Palette.VINYL_INK, alpha), maxf(1.5, r * 0.05), true)
 
 
 ## The glyph of trap `kind` alone: JAM three stacked lights, FOAM bubbles, ORDERS a turn-back arrow, FIRE a flame,

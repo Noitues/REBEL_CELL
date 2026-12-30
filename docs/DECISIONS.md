@@ -10497,3 +10497,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   (`round26_hq_targets/site_solace_night.jpg`, `round40_city_unified`) is the source; the Gemini paintings stay the source for form and grit.
 - A named combo's close look keeps to the machine it is named for (`event_most` 105 x 80 m); other caught ones only if they are that near. Camera and machine choose the same side of a flyover: the one
   with a street. No column of smoke rises within 45 m of a unit. A unit's torch no longer lights the half plane behind it (`rb_torch` multiplied two negatives).
+- After round 6 (average 7.1): lamp light lies in clean rings and shop light as streaks towards the camera, no more patches; flames are pointed tongues, white-hot only where the fire began; smoke stands in columns lit from
+  below and is never before a unit; armour is a step brighter and takes the fire's light on the side to it; the TROOPER's plates are wider at the top and it stands wider, so its sign stays a trapezoid from the side.
+  From above only big or tall houses and a few others have a lit roof edge, never in the plan's cyan or our lime, and windows are fewer and larger. When all is burned the fire is in an open lot beside the site
+  (`_lot_by`), the pencil loop goes round it, and the camera is closer (`door_wide` 160 m).

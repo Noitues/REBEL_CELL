@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode unshaded, blend_premul_alpha, cull_disabled, shadows_disabled, depth_draw_never;
 // Flames: torn, pointed tongues on a card that faces the camera, white-hot at the foot and red where they tear off, with embers.
-// INSTANCE_CUSTOM: metres from where the fire began, a seed. `front` is how far it has run; `out_share` 1 when it has died down.
+// INSTANCE_CUSTOM: metres from where the fire began, a seed, how far it is drawn before what stands there (world units). `front` is how far it has run; `out_share` 1 when it has died down.
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "raid_board.gdshaderinc"
 uniform vec3 outer : source_color = vec3(0.86, 0.2, 0.04);
@@ -12,15 +12,17 @@ uniform float bulk = 1.0; // of its size on the map
 uniform float out_share = 0.0;
 uniform vec4 stands[12]; // units (world x, z, reach): the flames before them are low
 varying float seed;
+varying float away;
 
 void vertex() {
 	seed = INSTANCE_CUSTOM.y;
+	away = INSTANCE_CUSTOM.x;
 	float grown = smoothstep(0.0, 60.0, front - INSTANCE_CUSTOM.x) * (1.0 - out_share);
 	grown *= 1.0 + 0.6 * sin(clamp(grown, 0.0, 1.0) * 3.14159);
 	vec3 foot = MODEL_MATRIX[3].xyz;
-	vec2 size = vec2(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz)) * grown * pow(bulk, 0.9) * step(seed, bulk + 0.05);
+	vec2 size = vec2(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz)) * grown * pow(bulk, 0.9) * (INSTANCE_CUSTOM.z > 0.0 ? 1.0 : step(seed, bulk + 0.05));
 	float mass = rb_hash(vec2(seed * 91.0, 9.0)); // up close fewer of them, and larger
-	size *= mix(step(0.42, mass) * mix(0.95, 1.75, fract(mass * 7.0)), 1.0, step(0.8, bulk));
+	if (INSTANCE_CUSTOM.z <= 0.0) size *= mix(step(0.55, mass) * mix(1.0, 1.75, fract(mass * 7.0)), step(0.5, mass) * 1.55, step(0.8, bulk));
 	for (int i = 0; i < 12; i++) {
 		if (stands[i].z <= 0.0) continue;
 		vec2 o = foot.xz - stands[i].xy;
@@ -28,7 +30,7 @@ void vertex() {
 	}
 	vec3 right = INV_VIEW_MATRIX[0].xyz, up = normalize(INV_VIEW_MATRIX[1].xyz + vec3(0.12, 0.0, 0.0));
 	vec3 p = foot + right * VERTEX.x * size.x + up * VERTEX.y * size.y;
-	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(p, 1.0);
+	POSITION = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(p, 1.0) + vec4(0.0, 0.0, INSTANCE_CUSTOM.z, 0.0));
 }
 
 // Straight-sided noise: flames with corners, as everything here has.
@@ -41,17 +43,23 @@ float shard(vec2 p) {
 void fragment() {
 	vec2 p = vec2(UV.x - 0.5, 1.0 - UV.y);
 	float t = rc_time(TIME) * (1.5 + seed * 0.5) + seed * 40.0;
-	float tear = shard(vec2(p.x * 6.5 + seed * 9.0, p.y * 3.2 - t * 1.9)) * 0.62 + shard(vec2(p.x * 11.0, p.y * 6.5 - t * 3.1)) * 0.38;
-	float x = abs(p.x + (shard(vec2(seed * 5.0, p.y * 2.2 - t)) - 0.5) * 0.35 * p.y);
-	float body = (1.0 - p.y) * 1.2 - x * (1.8 + 1.0 * p.y) + (tear - 0.5) * (0.55 + 1.7 * p.y) - 0.6 * smoothstep(0.36, 0.5, abs(p.x));
-	body -= 2.4 * smoothstep(0.16, 0.0, p.y) * x * (0.7 + tear) + 1.5 * smoothstep(0.13, 0.0, p.y) * tear; // no straight foot: it curls in where it stands
+	float tear = shard(vec2(p.x * 9.0 + seed * 9.0, p.y * 4.0 - t * 1.9)) * 0.6 + shard(vec2(p.x * 17.0, p.y * 9.0 - t * 3.1)) * 0.4;
+	// a heap of straight, pointed tongues, each of its own height, that lean and tear
+	float body = 1.0 - p.y / 0.34 - abs(p.x) / 0.4;
+	for (int i = 0; i < 5; i++) {
+		float k = float(i), own = rb_hash(vec2(seed * 31.0, k)), high = mix(0.5, 1.0, shard(vec2(k * 3.7 + seed * 11.0, t * 0.9))) * (1.0 - 0.22 * abs(k - 2.0) * step(0.3, own));
+		float lean = (k - 2.0) * 0.135 + (own - 0.5) * 0.1 + (shard(vec2(k * 5.1, p.y * 2.4 - t * 1.3)) - 0.5) * 0.3 * p.y;
+		body = max(body, 1.0 - p.y / high - abs(p.x - lean) / (0.1 + 0.07 * own));
+	}
+	body += (tear - 0.5) * (0.25 + 0.55 * p.y) - 0.5 * smoothstep(0.38, 0.5, abs(p.x));
+	body -= smoothstep(0.12, 0.0, p.y) * (abs(p.x) * 1.6 + tear * 0.7); // no straight foot: it curls in where it stands
 	vec3 col = vec3(0.0);
-	float a = 0.0;
-	if (body > 0.17) { col = outer * vec3(0.42, 0.3, 0.3); a = 0.9; } // the sooty rim
-	if (body > 0.27) { col = outer; a = 1.0; }
-	if (body > 0.5) col = middle;
-	if (body > 0.72) col = mix(middle, core, 0.45);
-	if (body > 0.98 + 0.2 * seed) col = core * 1.25;
+	float a = 0.0, off = smoothstep(25.0, 120.0, away); // hottest where it began, deep red out along the streets
+	if (body > 0.0) { col = outer * vec3(0.3, 0.2, 0.2); a = 0.9; } // the sooty rim
+	if (body > 0.05) { col = outer * mix(1.0, 0.72, off); a = 1.0; }
+	if (body > 0.2) col = mix(middle, mix(outer, middle, 0.55), off);
+	if (body > 0.42) col = mix(mix(middle, core, 0.5), middle, off);
+	if (body > 0.6 + 0.14 * seed) col = mix(core * 1.45, mix(middle, core, 0.6), off);
 	vec2 e = vec2(p.x * 9.0, p.y * 9.0 - t * 2.6);
 	vec2 ec = floor(e);
 	float ember = step(0.93, rb_hash(ec + seed)) * step(length(fract(e) - 0.5), 0.13) * step(0.3, p.y) * step(p.y, 0.95);

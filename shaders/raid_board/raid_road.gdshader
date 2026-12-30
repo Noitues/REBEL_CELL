@@ -78,7 +78,7 @@ void fragment() {
 			col = mix(col, pavement * 2.0, band(y, road_half, road_half + 1.3)); // the kerb
 			col *= 1.0 - 0.85 * band(y, road_half + 1.3, road_half + 1.9);
 		} else {
-			col = asphalt * night * (0.86 + 0.1 * step(0.52, worn) + 0.16 * fine); // patches of old and new
+			col = asphalt * night * (0.92 + 0.05 * step(0.52, worn) + 0.12 * fine); // patches of old and new
 			vec2 plate = floor(vec2(UV.x / 21.0, UV.y / 9.0)); // dug up and closed again: a darker square with a tar line round it
 			if (kind == ROAD && rb_hash(plate + COLOR.b * 53.0) > 0.87) {
 				vec2 e = abs(fract(vec2(UV.x / 21.0, UV.y / 9.0)) - 0.5) * vec2(21.0, 9.0);
@@ -114,9 +114,9 @@ void fragment() {
 			// a lamp every so often, one side then the other
 			float n = floor(UV.x / lamp_step);
 			vec2 d = vec2(UV.x - (n + 0.5) * lamp_step, UV.y - (mod(n, 2.0) < 0.5 ? 1.0 : -1.0) * (road_half - 3.0));
-			float fall = 1.08 * exp(-dot(d, d) / 520.0) + 0.16 * (fine - 0.5) + 0.1 * (worn - 0.5);
+			float fall = 1.08 * exp(-dot(d, d) / 430.0) + 0.05 * (fine - 0.5);
 			fall *= smoothstep(lamp_step * 0.5, lamp_step * 0.34, abs(d.x)) * ends;
-			col += lamp * (0.02 + 2.3 * col) * (fall > 0.68 ? 1.7 : (fall > 0.36 ? 0.85 : (fall > 0.13 ? 0.2 : 0.0))) * (1.0 - dark) * smoothstep(road_half + 1.0, road_half + 9.0, left);
+			col += lamp * (0.02 + 2.3 * col) * (fall > 0.7 ? 1.5 : (fall > 0.38 ? 0.6 : (fall > 0.16 ? 0.16 : 0.0))) * (1.0 - dark) * smoothstep(road_half + 1.0, road_half + 9.0, left);
 			// and its image in the wet, a broken streak towards the camera
 			vec2 ax = dFdx(at.xz), ay = dFdy(at.xz), ux = dFdx(UV), uy = dFdy(UV);
 			float det = ax.x * ay.y - ax.y * ay.x;
@@ -139,17 +139,17 @@ void fragment() {
 			float side = k == 0 ? 1.0 : -1.0, before = road_half + 9.0 - UV.y * side; // metres before the shop fronts
 			vec2 shop = shop_at(UV.x, side, COLOR.b);
 			vec3 power = vec3(neon * (1.0 - dark) * ends * smoothstep(road_half - 4.0, road_half + 7.0, left));
-			float reach = exp(-max(before, 0.0) / 8.0) * smoothstep(16.0, 11.0, shop.y - 2.0 * fine) + 0.1 * (worn - 0.5);
+			float reach = exp(-max(before, 0.0) / 8.0) * smoothstep(17.0, 7.0, shop.y) + 0.04 * (fine - 0.5);
 			float lies_on = shop.x < 0.0 ? 0.0 : (reach > 0.6 ? 1.0 : (reach > 0.33 ? 0.45 : (reach > 0.15 ? 0.16 : 0.0)));
-			col = col * (1.0 - 0.45 * lies_on) + rb_neon(shop.x) * power * (0.03 + 1.9 * col) * lies_on;
+			col = col * (1.0 - 0.3 * lies_on) + mix(rb_neon(shop.x), vec3(0.35), 0.2) * power * (0.02 + 1.4 * col) * lies_on;
 			float back = -before / (to.y * side); // how far behind this point, away from the camera, the front stands that it mirrors
 			if (kind == ROAD && back < 0.0) {
 				back = -back;
-				float x = UV.x - to.x * back + 1.6 * (rb_noise(vec2(back * 0.45, UV.x * 0.04)) - 0.5);
+				float x = UV.x - to.x * back + 0.9 * (rb_noise(vec2(back * 0.45, UV.x * 0.04)) - 0.5);
 				vec2 seen = shop_at(x, side, COLOR.b);
-				float bars = step(0.4, rb_noise(vec2(x * 0.75, back * 0.05 + 3.0))) * step(0.3, rb_noise(vec2(x * 0.3, back * 0.6)));
+				float bars = step(0.52, rb_noise(vec2(x * 0.8, back * 0.03 + 3.0))) * step(0.24, rb_noise(vec2(x * 0.2, back * 0.5)));
 				float far = back < 24.0 ? 1.0 : (back < 36.0 ? 0.5 : (back < 50.0 ? 0.2 : 0.0));
-				if (seen.x >= 0.0) col += mix(rb_neon(seen.x), vec3(1.0), 0.08) * power * 0.34 * bars * far * step(seen.y, 12.0) * (0.3 + 0.7 * step(0.47, worn));
+				if (seen.x >= 0.0) col += mix(rb_neon(seen.x), vec3(1.0), 0.08) * power * 0.34 * bars * far * step(seen.y, 11.0) * (0.45 + 0.55 * step(0.47, worn));
 			}
 		}
 	}

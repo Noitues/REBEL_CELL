@@ -28,8 +28,8 @@ const ALL := 100000.0
 const OVER := 6.0
 const LANE := 7.0
 ## Of the cars in a JAM this many have their headlights on, which shine this far (1 = a unit's torch; squared).
-const HEADLIGHTS := 5
-const CAR_LIGHT := 0.5
+const HEADLIGHTS := 8
+const CAR_LIGHT := 0.72
 ## From close a jam's lanes are full this far (shares of jam_queue).
 const QUEUE := 0.7
 ## A sign stands on the pavement of its corner, this many half roads from the middle.

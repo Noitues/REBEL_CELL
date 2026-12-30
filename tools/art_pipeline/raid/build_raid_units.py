@@ -14,7 +14,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from raid_kit import *  # noqa: E402,F403
 
-HIP, KNEE = (.12, .53, -.01), (.175, .305, .05)
+HIP, KNEE = (.12, .53, -.01), (.20, .305, .05)
 
 
 def aerial(m, foot, tip):
@@ -26,7 +26,7 @@ def aerial(m, foot, tip):
 
 def trooper():
     m = Model("trooper")
-    trap = lambda w, h: [(-w * .5, h * .5), (w * .5, h * .5), (w * .3, -h * .5), (-w * .3, -h * .5)]
+    trap = lambda w, h: [(-w * .5, h * .5), (w * .5, h * .5), (w * .25, -h * .5), (-w * .25, -h * .5)]
     for i, s in enumerate((-1, 1)):
         hip, knee = Vector((s * HIP[0], *HIP[1:])), Vector((s * KNEE[0], *KNEE[1:]))
         m.part(f"leg{i}", hip)
@@ -34,11 +34,11 @@ def trooper():
         m.add(plated(hip.lerp(knee, .12) + Vector((s * .012, 0, .008)), hip.lerp(knee, .88) + Vector((s * .012, 0, .008)), .125, .105, .135), SHELL, bevel=.012)
         m.add(slab(ngon(8, .05), -.07, .07), IRON, put=at(*knee, ry=90), bevel=.008)
         m.part(f"shin{i}", knee)
-        foot = Vector((s * .205, .075, -.02 + s * .035))
+        foot = Vector((s * .245, .075, -.02 + s * .035))
         m.add(limb(knee, foot, .04, .036), DARK)
-        m.add(plated(knee + Vector((0, -.015, .015)), foot + Vector((0, .015, .008)), .125, .105, .14), SHELL, bevel=.012)
+        m.add(plated(knee + Vector((0, -.015, .015)), foot + Vector((0, .015, .008)), .15, .135, .165), SHELL, bevel=.012)
         m.add(box(.10, .07, .05, .8), SHELL_2, put=at(knee.x, knee.y + .005, knee.z + .065, rx=-12), bevel=.01)
-        m.add(loft([cut(.13, .24, 0, .03), cut(.13, .24, .035, .03), cut(.09, .12, .085, -.01)]), SHELL, put=at(foot.x, 0, s * .035, ry=s * 9), bevel=.01)
+        m.add(loft([cut(.155, .27, 0, .03), cut(.155, .27, .035, .03), cut(.11, .14, .085, -.01)]), SHELL, put=at(foot.x, 0, s * .035, ry=s * 9), bevel=.01)
     m.part("body", (0, .55, 0))
     m.add(loft([cut(.15, .14, .475), cut(.24, .18, .52), cut(.22, .16, .575)]), DARK, bevel=.01)
     m.add(box(.12, .11, .04, .8), SHELL, put=at(0, .515, .10, rx=8), bevel=.01)
@@ -49,15 +49,15 @@ def trooper():
     back = lambda y: -.16 + (y - .71) * .28
     ring = lambda w, y: cut(w, front(y) - back(y), y, (front(y) + back(y)) / 2, .42, .88)
     m.add(loft([cut(.19, .18, .645, .01, .4), ring(.40, .71), ring(.49, .83), ring(.40, .905), cut(.22, .16, .925, 0, .4)]), SHELL, bevel=.014)
-    m.panel(trap(.29, .165), at(0, .805, front(.805) + .003, rx=-38.7), rim=.014)
-    m.panel(trap(.25, .155), at(0, .80, back(.80) - .002, ry=180, rx=-15.6), rim=.013)
+    m.panel(trap(.33, .15), at(0, .805, front(.805) + .003, rx=-38.7), rim=.014)
+    m.panel(trap(.29, .145), at(0, .80, back(.80) - .002, ry=180, rx=-15.6), rim=.013)
     m.add(box(.16, .035, .03), DARK, put=at(0, .672, .145), bevel=.006)
     for s in (-1, 1):
         m.add(box(.055, .10, .05, .8), IRON, put=at(s * .14, .915, -.09), bevel=.008)                       # the joints of the shoulders
         m.add(limb((s * .19, .84, 0), (s * .32, .825, 0), .05, .045, 8), DARK)
         pad = at(s * .345, .845, 0, rz=-s * 20)
         m.add(loft([cut(.07, .14, -.105, 0, .2), cut(.105, .205, -.045, 0, .2), cut(.105, .20, .055, 0, .2), cut(.06, .13, .085, 0, .2)]), SHELL, put=pad, bevel=.012)
-        m.panel(trap(.18, .13), pad @ at(s * .0545, .005, 0, ry=s * 90), rim=.012)
+        m.panel(trap(.2, .135), pad @ at(s * .0545, .005, 0, ry=s * 90), rim=.012)
         m.add(box(.03, .045, .12, .7), SHELL_2, put=at(s * .255, .925, -.02, rz=s * 14), bevel=.008)
     m.part("arm", (0, .74, .05))
     for s, hand in ((-1, (-.17, .585, .24)), (1, (.14, .615, .33))):

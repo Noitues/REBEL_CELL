@@ -40,7 +40,7 @@ void fragment() {
 		real = mix(real, kind == DECK ? vec3(0.2) : vec3(0.35, 0.21, 0.03), 0.7 * smoothstep(0.86 - aa, 0.86, y) * (1.0 - smoothstep(0.92, 0.92 + aa, y)));
 		if (kind == DECK) { // a tube along each kerb, and its light on the concrete
 			vec3 tube = rb_neon(rb_hash(vec2(UV2.y, 9.0)) * 0.7) * (1.0 - dark);
-			real += tube * (1.1 * step(0.945, y) * step(y, 0.975) * step(0.06, fract(UV.x / 20.0)) + real * (y > 0.82 ? 7.0 : (y > 0.68 ? 2.5 : 0.0)));
+			real += tube * (0.42 * step(0.95, y) * step(y, 0.972) * step(0.12, fract(UV.x / 20.0)) * step(0.25, rb_hash(vec2(floor(UV.x / 20.0), UV2.y))) + real * (y > 0.86 ? 2.6 : (y > 0.74 ? 1.0 : 0.0)));
 		}
 		col = mix(col, real * mix(1.0, 0.35, dark), stuff);
 		col *= rb_focus(at.xz);

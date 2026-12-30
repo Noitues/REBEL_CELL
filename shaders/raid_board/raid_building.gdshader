@@ -26,6 +26,7 @@ varying vec3 out_dir;
 varying vec3 light;
 varying float up;
 varying float sunk; // 1: it is in the way of what happens behind it, and only its foot is left
+varying float mark; // 1: big or tall enough to know the city by from above
 varying float top; // metres from here to the top of its walls
 
 void vertex() {
@@ -40,6 +41,7 @@ void vertex() {
 		sunk = step(distance(o, back * along), open_at.z + CUSTOM1.z * 0.62) * step(0.12, along) * open_at.w;
 		VERTEX.y = mix(VERTEX.y, min(VERTEX.y, 0.09), sunk);
 	}
+	mark = max(step(4.6, CUSTOM1.z), step(6.0, CUSTOM1.w));
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	out_dir = NORMAL;
 	light = CUSTOM0.rgb;
@@ -68,7 +70,7 @@ void fragment() {
 	built = mix(built, vec3(0.13, 0.05, 0.042), step(0.8, rb_hash(vec2(UV2.x, 41.0)))); // red brick
 	base = mix(base, mix(built, base * 0.075 / max(grey, 0.001), 0.38) * 1.3, stuff);
 	vec3 col;
-	vec3 plain = base * 1.55; // a roof as the map shows it
+	vec3 plain = base * mix(1.6, 2.3, mark); // a roof as the map shows it
 	float glow = 0.8;
 	if (UV2.y > 9.5) { // an awning: stripes, faded by the rain
 		float hue = rb_hash(vec2(UV2.x, 41.0)), sag = UV.y > 1.0 ? 0.55 : (0.75 + 0.35 * step(0.5, UV.y));
@@ -112,16 +114,19 @@ void fragment() {
 		float across = max(fwidth(UV.y), 0.0001);
 		col = base * mix(2.3, 1.5, stuff) * (0.85 + 0.3 * rb_hash(vec2(floor(UV.x / 7.0), UV2.x)));
 		float sign_hue = rb_hash(vec2(UV2.x, 13.0));
-		col = mix(col, mix(rb_neon(sign_hue), vec3(1.0), 0.12) * mix(1.5, 1.7, stuff) * neon * (1.0 - unlit), step(1.0 - neon_share * mix(0.7, 1.0, stuff), rb_hash(vec2(UV2.x, 7.0))) * max(step(0.22, UV.y) * step(UV.y, 0.8), 1.0 - stuff));
+		col = mix(col, mix(rb_neon(sign_hue), vec3(1.0), 0.12) * mix(1.5, 1.7, stuff) * neon * (1.0 - unlit), stuff * step(1.0 - neon_share, rb_hash(vec2(UV2.x, 7.0))) * max(step(0.22, UV.y) * step(UV.y, 0.8), 1.0 - stuff));
 		col = mix(ink, col, smoothstep(across * 0.5, across * 1.5, UV.y) * smoothstep(across * 0.3, across * 1.2, 1.0 - UV.y));
-		col = mix(col, rb_neon(sign_hue) * 1.15 * neon * (1.0 - unlit), (1.0 - stuff) * step(1.0 - neon_share * 0.6, rb_hash(vec2(UV2.x, 7.0)))); // from above the tube is all there is to see of an edge
+		// from above the tube is all there is to see of an edge: on the big houses, and a few others; never the cyan of the plan or our lime
+		vec3 crest = mix(sign_hue < 0.6 ? rb_neon(0.1) : rb_neon(0.8), vec3(0.4), 0.2) * mix(0.3, 0.85, mark);
+		col = mix(col, mix(base * 1.9, crest * neon * (1.0 - unlit), step(mix(0.88, 0.45, mark), rb_hash(vec2(UV2.x, 7.0)))), 1.0 - stuff);
+		col = mix(col, vec3(0.02), sunk); // of a house that is out of the way no tube is left
 		glow = 1.0;
 	} else if (UV2.y > 1.5) { // and its inner side
 		col = base * (out_dir.x < -0.2 ? 0.95 : (out_dir.z > 0.2 ? 0.6 : 0.3)) * mix(1.0, 0.7, step(UV.y, 0.3));
 		glow = 0.2;
 	} else if (UV2.y > 0.75) {
-		col = base * mix(1.0, mix(1.03, 1.3, stuff), facets(UV, UV2.x));
-		col *= mix(1.0, 0.5 + 0.22 * step(0.5, rb_cloud(UV * 0.06 + UV2.x)) + 0.3 * rb_cloud(UV * 0.3), stuff); // patched felt
+		col = base * mix(1.0, mix(1.03, 1.3, stuff), facets(UV, UV2.x) * 1.0);
+		col *= mix(1.0 + 0.4 * step(0.55, rb_hash(vec2(UV2.x, floor((UV.x + UV.y) / 34.0)))), 0.62 + 0.22 * step(0.5, rb_cloud(UV * 0.06 + UV2.x)) + 0.3 * rb_cloud(UV * 0.3), stuff); // patched felt
 		col *= mix(vec3(1.7), vec3(0.42, 0.47, 0.55), stuff); // roofs are quiet: the street is what counts
 		glow = 0.4;
 	} else {
@@ -129,14 +134,15 @@ void fragment() {
 		col = base * tone * mix(0.85, 1.15, facets(UV, UV2.x));
 		// three kinds of wall: windows as they come, long bands of glass, tall narrow ones between piers
 		float built_as = rb_hash(vec2(UV2.x, 31.0));
-		vec2 pitch = mix(window_size, built_as > 0.72 ? vec2(34.0, 12.0) : (built_as > 0.42 ? vec2(9.5, 15.0) : window_size), step(0.5, stuff));
+		vec2 pitch = mix(window_size * vec2(1.5, 1.7), built_as > 0.72 ? vec2(34.0, 12.0) : (built_as > 0.42 ? vec2(9.5, 15.0) : window_size), step(0.5, stuff));
 		vec2 wall = vec2(UV.x, up);
 		vec2 cell = floor(wall / pitch), f = fract(wall / pitch);
 		float h = rb_hash(cell + UV2.x);
 		float slow = step(0.5, fract(h * 17.0 + rc_time(TIME) * 0.03));
 		float pane = step(0.2, f.x) * step(f.x, 0.8) * step(0.25, f.y) * step(f.y, 0.8);
-		float on = step(1.0 - window_share * mix(0.8, 1.75, stuff), h) * mix(0.6, 1.0, slow) * pane;
+		float on = step(1.0 - window_share * mix(0.75, 1.75, stuff), h) * mix(0.6, 1.0, slow) * pane;
 		float hue = rb_hash(cell * 1.7 + UV2.x);
+		if (stuff < 0.5) hue = 0.5 * step(0.2, hue); // from above they are all lamplight
 		vec3 lamp = hue > 0.84 ? cool : (hue > 0.3 ? warm : (hue > 0.14 ? home : mix(rb_neon(hue * 7.0), vec3(1.0), 0.15)));
 		// up close: plaster and brick with dirt that runs down it, sills, frames, shops along the street
 		float dirt = rb_cloud(vec2(UV.x * 0.16, up * 0.035) + UV2.x);

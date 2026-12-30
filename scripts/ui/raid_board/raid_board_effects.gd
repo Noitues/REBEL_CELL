@@ -19,6 +19,11 @@ const SMOKE_OVER := 11
 const CAR_TURN := 0.35
 const BURNING := 2.1
 ## Smoke up close: puffs in a column, and every which hearth has one.
+## A flame is this wide (shares of its height), and stands this high on a burning car (shares of its length).
+const WIDE := 0.85
+const CAR_HIGH := 0.12
+## So far are the flames on a car drawn before it (world units).
+const BEFORE_CAR := 8.0
 const PUFFS := 18
 const STACK_EACH := 7
 const SCORCH := preload("res://shaders/raid_board/raid_scorch.gdshader")
@@ -211,6 +216,8 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 	var small := _points(z["area"], look.flame_step)
 	var q := _swarm(card, FLAME, hearths.size() * each + small.size())
 	var mm: MultiMesh = q["mm"]
+	var yaw := deg_to_rad(look.yaw_deg + look.low_turn)
+	var toward := Vector2(-cos(yaw), sin(yaw))  # the camera
 	for i in hearths.size() * each:
 		var n := i / each
 		var big := (1.9 if z.has("spot") else 0.8) if n == 0 else lerpf(0.45, 1.75, luck(n * 7 + 3))
@@ -218,12 +225,16 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 		var p := hearths[n] + (Vector2.ZERO if n == 0 else Vector2(luck(n + 41) - 0.5, luck(n + 97) - 0.5) * look.foam_wide * 1.3)
 		p += Vector2.RIGHT.rotated(TAU * i / each + luck(i)) * out * look.hearth_wide * big * (0.7 if n == 0 else 1.0)
 		var h := lerpf(look.flame_high.x, look.flame_high.y, 1.0 - out) * big * look.metre
-		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(h * 1.05, h, 1.0)), Vector3(p.x * look.metre, 0.3, p.y * look.metre)))
-		mm.set_instance_custom_data(i, Color(p.distance_to(from), luck(i + 5) * 0.5, 0.0))
+		var foot := 0.3
+		if n == 0 and not z.has("spot"):  # out of the car itself, and before it
+			p = from + toward * look.car_long * (0.35 if i % 2 == 0 else 0.1) + toward.orthogonal() * (luck(i + 23) - 0.5) * look.car_long * 1.2
+			foot = 0.3 if i % 2 == 0 else look.car_long * BURNING * CAR_HIGH * look.metre
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(h * WIDE, h, 1.0)), Vector3(p.x * look.metre, foot, p.y * look.metre)))
+		mm.set_instance_custom_data(i, Color(p.distance_to(from), luck(i + 5) * 0.5, BEFORE_CAR if n == 0 and not z.has("spot") else 0.0))
 	for i in small.size():  # and licks of it between them
 		var p := small[i] + Vector2(luck(i + 611) - 0.5, luck(i + 311) - 0.5) * 1.7 * look.foam_wide
 		var h := look.flame_high.x * lerpf(0.55, 1.5, pow(luck(i + 71), 2.0)) * look.metre
-		mm.set_instance_transform(hearths.size() * each + i, Transform3D(Basis.from_scale(Vector3(h * 1.25, h, 1.0)), Vector3(p.x * look.metre, 0.3, p.y * look.metre)))
+		mm.set_instance_transform(hearths.size() * each + i, Transform3D(Basis.from_scale(Vector3(h * WIDE, h, 1.0)), Vector3(p.x * look.metre, 0.3, p.y * look.metre)))
 		mm.set_instance_custom_data(hearths.size() * each + i, Color(p.distance_to(from), luck(i + 5) * 0.34, 0.0))
 	_scorch(q, hearths, from)
 	_smoke(q, z, from, hearths)
@@ -240,7 +251,7 @@ func bonfire(at: Vector2) -> void:
 		var away := Vector2(cos(yaw), -sin(yaw))  # behind whoever comes for them
 		var spots := PackedVector2Array()
 		for side: float in [-1.0, -0.5, 0.5, 1.0]:
-			spots.append(at + away * look.road_half * (0.15 + 0.5 * absf(side)) + away.orthogonal() * side * look.road_half * 1.1)
+			spots.append(at + away * look.road_half * (0.1 + 0.25 * absf(side)) + away.orthogonal() * side * look.road_half * 0.6)
 		_fires[PYRE] = _light_up({"at": PYRE, "area": [], "spot": at, "spots": spots}, false)
 		set_bulk(_bulk)
 
@@ -287,7 +298,7 @@ func _smoke(q: Dictionary, z: Dictionary, from: Vector2, hearths: PackedVector2A
 	var car := MeshInstance3D.new()
 	car.mesh = RaidBoardDebris.mesh_of(CAR)
 	var long := look.car_long * look.metre * BURNING
-	var skin := RaidBoardParts.skin(long, OVER, true)
+	var skin := RaidBoardParts.skin(long, OVER - 1, true)
 	for key: String in WRECK:
 		skin.set_shader_parameter(key, WRECK[key])
 	skin.set_shader_parameter(&"fire_color", look.fire)
@@ -313,6 +324,7 @@ func _process(delta: float) -> void:
 func stand_in(out: PackedVector4Array, low: bool) -> void:
 	for q: Dictionary in _fires.values():
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"stands", out)
+		(q["smoke"] as ShaderMaterial).set_shader_parameter(&"stands", out)
 	for q: Dictionary in _foams.values():
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"stands", out)
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"over", 1.0 if low else 8.0)
