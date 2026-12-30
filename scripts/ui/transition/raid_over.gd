@@ -218,7 +218,7 @@ func _people(t: float, dead: float) -> void:
 	_quiet.tie()
 
 
-## Smoke is cards: they turn with the camera.
+## Smoke is on cards: they turn with the camera.
 func _face_smoke() -> void:
 	var puffs := city.stage._smoke.multimesh
 	var face := city.stage.camera.transform().basis

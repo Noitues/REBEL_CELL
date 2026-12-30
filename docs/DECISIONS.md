@@ -10662,6 +10662,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - `RaidOver` is told no list of losses: it compares the city before and after, and only gets the mark of each place (cross or loop). New config `content/config/raid_over_look.tres` (`RaidOverLook`, in the smoke test).
 - The raid stands in `World` (`WorldRaid`): the raid stage hangs what it built there (`RaidBoardStage.hang_in`) and its camera is the World's for so long (`aimed`). `RaidToPosts` (F2) and `RaidOver` (F6) play on it; the bridge between two 3D worlds is gone.
   `RaidBoardView.open` takes houses built before (`near`). New resource `RaidToPostsLook` (`content/config/raid_to_posts_look.tres`), checked in `tools/schema_smoke_checks.gd`.
+- When F1 or F7 has ended the city view is its own again, with `raid.told`: the player can buy and look, no place is offered, and line and crosshair stay the raid's.
 
 ## 2026-12-30 - The one world that is never left (group "world")
 - `scripts/ui/world/`: `World` is a `CityViewGround` held for the session; a screen borrows it (`lend`), it is drawn only while one does. Interface: `docs/storyboards/WORLD.md` 5. `CityView.new(world)` runs on it. No screen of the
