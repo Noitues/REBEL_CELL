@@ -115,7 +115,7 @@ const ZONES := 3
 @export var foam_front: PackedVector2Array = [Vector2(-0.09, 0.0), Vector2(0.0, 26.0), Vector2(0.4, 110.0), Vector2(1.0, 304.0)]
 ## Up close: a lump's size there (share of `foam_bubble`, before the look's own bulk), how wide the hollow round a unit is (share of the room it
 ## asks for), and the height of the foam in it (share of that room).
-@export_range(0.1, 1.0) var foam_lump: float = 0.47
+@export_range(0.1, 1.0) var foam_lump: float = 0.85
 @export_range(0.1, 1.5) var foam_hollow: float = 0.6
 @export_range(0.0, 1.0) var foam_knee: float = 0.2
 ## The first burst of it: how high its crown jumps (metres), from how far round (metres), and the seconds until it has closed round the legs.
@@ -130,14 +130,15 @@ const ZONES := 3
 @export var fire_ball: float = 16.0
 ## Metres of foam before the running fire that glow already.
 @export var fire_glow: float = 20.0
-## Up close, how high a low, a middling and a great flame are (metres), and how high they stand by the seconds since the fire came: full until x,
-## `flare_low` of it at y, `flare_rest` of it from z on.
-@export var flame_close: Vector3 = Vector3(8, 21, 52)
+## Up close: a flame's height there (share of its height on the map), how many times that the few tall ones are, and how many are (share of all).
+@export var flame_close: Vector3 = Vector3(0.8, 1.6, 0.1)
+## How high they stand by the seconds since the fire came: full until x, `flare_low` of it at y, `flare_rest` of it from z on.
 @export var flare_seconds: Vector3 = Vector3(1.8, 2.7, 4.2)
 @export_range(0.0, 1.0) var flare_low: float = 0.6
 @export_range(0.0, 1.0) var flare_rest: float = 0.42
-## The flames of the car as it goes up: so many times their own height at first, and for how long (seconds).
-@export var car_flare: Vector2 = Vector2(2.6, 0.95)
+## The car burns at its bonnet for so long (seconds) before all of it does; its flames then: so many times their own height, and for how long.
+@export var car_catch: float = 0.3
+@export var car_flare: Vector2 = Vector2(1.7, 0.95)
 ## The street is burnt black round a unit in the fire, this far (share of the room it asks for).
 @export var char_wide: float = 1.35
 ## Flames: metres between them, their height (least, most).
@@ -154,6 +155,10 @@ const ZONES := 3
 @export var smoke_high: float = 210.0
 @export var smoke_big: float = 21.0
 @export var smoke_color: Color = Color("#4a3d38")
+## Up close a column of it stands over the street at every so many-th hearth, this high (share of the car's), from how many clouds.
+@export var street_smoke: Vector3 = Vector3(3, 0.8, 11)
+## What stays on the street where foam has molten.
+@export var foam_skin: Color = Color("#5d7672")
 ## The dust of concrete: its colour, how far it rolls (metres), how long it hangs (seconds), how many clouds.
 ## The light of a heavy landing, and the ink round a small stone (world units).
 @export var impact: Color = Color("#ffe9c0")
