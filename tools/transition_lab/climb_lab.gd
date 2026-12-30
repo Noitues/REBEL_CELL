@@ -1,0 +1,68 @@
+extends "res://tools/transition_lab/rooms_lab.gd"
+## The run at their HQ on THE GENOME CORE (storyboard H1b) in the real netrun scene. User args: --at=<layer,...>: a picture of the choice at each of these
+## layers of the climb (1 = the gate); --ov=1: then the overview from the last of them; --hover=1: with the first choice pointed at, too; --stills=<s,...>:
+## the way into the first choice of the last layer at these seconds, --back=<s,...>: and out of it. --out=<dir>. Dev tool.
+
+
+func _play() -> void:
+	RunWorld.forced = true
+	_net = load(SCENE).instantiate()
+	add_child(_net)
+	_net.new_campaign(int(_args.get("seed", "3")))
+	var c := RunManager.campaign
+	RunManager.netrun = NetrunSession.start_hq_ladder(RunManager.resolver, c, c.roster[0].id, &"t1_a", 4, 5, RunManager.corporation)
+	var last := ""
+	for at in String(_args.get("at", "4")).split(","):
+		var from := Time.get_ticks_msec()
+		_stand_on(int(at))
+		_net._show_current()
+		var view: StreetRouteView = _net.street_view
+		while not view.rig.is_prepared():
+			await get_tree().process_frame
+		view.rig.complete_move()
+		await _wait(0.4)
+		_mark("layer %s, %s, %d ms" % [at, view.data.error if view.data.error != "" else view.get_script().get_global_name(), Time.get_ticks_msec() - from])
+		await _picture("at_" + at)
+		last = String(RunManager.netrun.available_nodes()[0])
+		if _args.has("hover"):
+			view.select(last)
+			await _frames(3)
+			view.rig.complete_move()
+			await _wait(0.5)
+			await _picture("hover_" + at)
+			view.selected_id = ""
+			view._refresh(false, 0.0)
+	if _args.has("ov"):
+		_net.street_view.set_base_view(StreetRouteRules.View.OVERVIEW)
+		await _frames(2)
+		_net.street_view.rig.complete_move()
+		await _wait(0.4)
+		await _picture("ov")
+		_net.street_view.set_base_view(StreetRouteRules.View.DECISION)
+		_net.street_view.rig.complete_move()
+	if _args.has("stills"):
+		_net.street_view.select(last)
+		await _wait(0.5)
+		_net.confirm_route_node()
+		await _edge("H1b", String(_args["stills"]))
+	RunManager.delete_save()
+	get_tree().quit()
+
+
+func _picture(as_name: String) -> void:
+	await RenderingServer.frame_post_draw
+	var dir := String(_args.get("out", "user://climb"))
+	DirAccess.make_dir_recursive_absolute(dir)
+	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dir, as_name])
+
+
+## The run stands on `layer`: up strand A, but over a bridge in between.
+func _stand_on(layer: int) -> void:
+	var run := RunManager.netrun.run
+	run.visited = []
+	for l in range(1, layer):
+		var row := run.map.nodes_in_layer(l)
+		run.visited.append(row[mini(row.size() - 1, 1 if l > 3 else 0)]["id"])
+	var here := run.map.nodes_in_layer(layer)
+	run.current_node_id = here[mini(here.size() - 1, 1 if layer > 3 else 0)]["id"]
+	run.phase = RunState.Phase.MAP

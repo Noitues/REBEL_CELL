@@ -24,6 +24,9 @@ uniform float metre = 0.1; // for the plinth's ground: world units
 uniform vec2 lamps[8]; // metres from the middle
 uniform vec4 deck_look = vec4(24.0, 0.55, 0.9, 42.0); // how wide a lamp's light is, how strong; how bright its lines burn; half the stepped middle
 uniform vec2 bay = vec2(6.4, 74.0);
+uniform int rooms = 0; // of a run, that stand open in it (`GenomeCore.open_rooms`)
+uniform mat4 room_into[24]; // into each one's window: x along it, y up, z out
+uniform vec4 room_half[24]; // half its window (x, y), how deep it goes (z), 1 = an oval window (w); world units
 varying vec3 at;
 varying vec3 way;
 
@@ -61,12 +64,31 @@ vec3 deck(vec2 p, vec3 own, float hot, float tone, bool ground, float lit, vec3 
 	return mix(c, own * mix(vec3(1.0), glow, 0.35) * (0.08 + 1.6 * deck_look.z * lit), hot);
 }
 
+// Whether `p` stands in a run's room, or before its window, and is seen through that window from `eye`.
+bool in_room(vec3 p, vec3 eye) {
+	for (int i = 0; i < rooms; i++) {
+		vec3 q = (room_into[i] * vec4(p, 1.0)).xyz;
+		vec4 h = room_half[i];
+		if (abs(q.y) > h.x || abs(q.x) > h.x * 1.6 || q.z < -h.z || q.z > h.x * 0.5) continue;
+		vec3 e = (room_into[i] * vec4(eye, 1.0)).xyz;
+		vec2 w = q.xy;
+		if (q.z < 0.0) {
+			if (e.z <= 0.0) return true; // the eye is in the room
+			w = mix(q.xy, e.xy, q.z / (q.z - e.z));
+		}
+		w /= h.xy;
+		if (h.w > 0.5 ? dot(w, w) < 1.0 : max(abs(w.x), abs(w.y)) < 1.0) return true;
+	}
+	return false;
+}
+
 void vertex() {
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	way = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 
 void fragment() {
+	if (rooms > 0 && in_room(at, CAMERA_POSITION_WORLD)) discard;
 	// From high over the city a fifth is a few px: it must still be told which one is out. So the dark between them widens, the stone of one that burns
 	// shines with its tubes, and one that is out is bare cold stone, to be counted.
 	float px = 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y) * (PROJECTION_MATRIX[3][3] > 0.5 ? 1.0 : -VERTEX.z);

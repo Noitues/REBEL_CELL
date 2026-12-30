@@ -25,6 +25,14 @@ static func route(session: NetrunSession, corp: CorporationData, size: Vector2) 
 	return WorldRouteData.of_graph(world, place.x, graph, String(corp.id), place.y)
 
 
+## The climb of `session`'s run at their HQ, on THE GENOME CORE; the street that runs at its gate is asked for with it. `error` as in `route`.
+static func climb(session: NetrunSession, corp: CorporationData, size: Vector2) -> HelixRouteData:
+	var world := World.of_session()
+	_open(world, size)
+	world.prepare_street(CityViewModel.THEIRS, HqEdge.ART)
+	return HelixRouteData.of_ladder(world, NetrunArtExport.run_graph_json(session.run.map, NetrunArtExport.run_id(session.run)), String(corp.id))
+
+
 ## Where campaign site `id` of `corp` lies in the city: (the city's place, which stretch of its street, from 0). By its district: a place of its own tier, or the
 ## nearest tier that has any; the sites of a tier go round its places in the order of their ids, so two in one district take different stretches.
 static func place_of(corp: CorporationData, id: StringName) -> Vector2i:

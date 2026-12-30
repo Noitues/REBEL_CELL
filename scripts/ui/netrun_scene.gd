@@ -2115,7 +2115,7 @@ func _street_map_ok(s: NetrunSession) -> bool:
 ## The route of `s` on its ground: the World's street, or the old city's (`StreetRouteConfigData.world.on`; also when it does not fit the World's).
 func _route_of(s: NetrunSession) -> StreetRouteData:
 	if RunWorld.is_on():
-		var there := RunWorld.route(s, RunManager.corporation, size)
+		var there: WorldRouteData = RunWorld.climb(s, RunManager.corporation, size) if HqLadderWords.is_ladder(s) and RunManager.corporation.id == &"solace" else RunWorld.route(s, RunManager.corporation, size)
 		if there.error == "":
 			return there
 		push_warning("NetrunScene: the run does not stand in the World (%s); the old street." % there.error)
@@ -2123,6 +2123,8 @@ func _route_of(s: NetrunSession) -> StreetRouteData:
 
 
 func _new_street() -> StreetRouteView:
+	if _street_data is HelixRouteData:
+		return HelixRouteView.new()
 	return WorldRouteView.new() if _street_data is WorldRouteData else StreetRouteView.new()
 
 
@@ -2271,7 +2273,8 @@ func _apply_ladder_marks(s: NetrunSession) -> void:
 	if not HqLadderWords.is_ladder(s) or street_view == null or not is_instance_valid(street_view) or street_view.overlay == null:
 		return
 	var ov := street_view.overlay
-	ov.across_keys = HqLadderWords.across_keys(s.run.map)
+	if not street_view is HelixRouteView:  # there the way goes over a real bridge
+		ov.across_keys = HqLadderWords.across_keys(s.run.map)
 	ov.kind_overrides = HqLadderWords.kind_overrides(s.run.map)
 	ov.mark_dirty()
 
