@@ -71,7 +71,7 @@ Settled by the orchestrator: HQ and three neighbours of three kinds; one upgrade
 4. "Where was the cut?" There is none.
 
 ## 9. Test entry
-`--edge=A3_first`, `--edge=A3_later` (stage 2). Now: `firstnight_stills.tscn -- --out=<dir> --shots=a3_dim,a3_us,a3_three,a3_theirs,a3_down,a3_choose,a3_lamps,a3_done`.
+`--edge=A3_first`, `--edge=A3_later` (stage 2). Now: the stills of the sheet came from a tool that is gone (its city was the old lab's; git history, `2473db5a`).
 
 ## 10. As built (stage 2). Where it differs, this counts
 Film: branch `claude/helper-firstnight-films`, `films/A3_first.mp4`, `films/A3_later.mp4`. Lab: `firstnight_lab.tscn -- --edge=A3_first|A3_later`. Code: `scripts/ui/city_view/first_night.gd`, numbers `content/config/first_night_look.tres`.

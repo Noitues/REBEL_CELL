@@ -70,7 +70,7 @@ Once or twice per player. A press ends the move: room or title at once. Skip tut
 4. Back on the title: "what next?" OVERTHROW.
 
 ## 9. Test entry
-`--edge=A6_in`, `--edge=A6_home` (stage 2). Now: `firstnight_stills.tscn -- --shots=title_ours,a6_near,a6_house,a6_wall,a6_out`.
+`--edge=A6_in`, `--edge=A6_home` (stage 2). Now: the stills of the sheet came from a tool that is gone (its city was the old lab's; git history, `2473db5a`).
 
 ## 10. As built (stage 2). Where it differs, this counts
 Film: branch `claude/helper-firstnight-films`, `films/A6.mp4`. Lab: `practice_lab.tscn -- --edge=A6|A6_in|A6_home`. Code: `practice_flight.gd`, `our_house.gd` in `scripts/ui/city_view/`, numbers `content/config/practice_look.tres`.

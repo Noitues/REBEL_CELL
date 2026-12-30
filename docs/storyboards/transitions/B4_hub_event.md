@@ -64,4 +64,4 @@ Several times a campaign: after a won raid, and every so many runs. Always this 
 4. The city is in every frame.
 
 ## 9. Test entry
-`--edge=B4_in`, `--edge=B4_paid` (stage 2). Now: `firstnight_stills.tscn -- --out=<dir> --shots=b4_rest,b4_lean,b4_close,b4_paid,b4_after`.
+`--edge=B4_in`, `--edge=B4_paid` (stage 2). Now: the stills of the sheet came from a tool that is gone (its city was the old lab's; git history, `2473db5a`).
