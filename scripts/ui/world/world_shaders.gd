@@ -23,6 +23,8 @@ const LOW_ROAD := "\tALBEDO = wl_road(ALBEDO, UV, at.xz, CAMERA_POSITION_WORLD.x
 const CORE_HOUSE := "\tALBEDO += core_glow(at, out_dir);\n"
 const LIGHT := "\tALBEDO = wh_from_up(at.xz - from_mid.xy * metre, at.xz, out_dir, UV, UV2.y, ws_number, up, tall, ALBEDO, stuff) * mix(1.0, 0.25, ws_bowed);\n"
 const POWER := "\tALBEDO *= ws_power(at.xz);\n"
+## Our own light round our HQ (the first night).
+const OURS := "\tALBEDO = cv_home(at.xz, ALBEDO, 0.8, up);\n"
 const HOLE := "\tif (ws_hole(at)) discard;\n"
 const OPEN := "\tif (ws_open(cr_at) || wr_turn(cr_at) >= 0.5) discard;\n"
 const HAZE := "\tALBEDO = ws_haze(ws_night(ALBEDO, 0.0), VERTEX.z, at.y * 10.0);\n"
@@ -51,7 +53,7 @@ static func of(part: String) -> Shader:
 			"road":
 				_made[part] = _with(CityViewGround.SHADERS["road"], PASSED, OPEN, LOW_ROAD + ROAD)
 			"house":
-				_made[part] = _with(RaidBoardStage.SHADERS["building"], HOUSE, HOLE, LIGHT + POWER + CORE_HOUSE + HAZE)
+				_made[part] = _with(RaidBoardStage.SHADERS["building"], HOUSE, HOLE, LIGHT + OURS + POWER + CORE_HOUSE + HAZE)
 			"smoke":
 				_made[part] = _with(CityViewGround.SMOKE, SMOKE, "", "")
 			"raid_building":

@@ -26,6 +26,8 @@ func run() -> int:
 		+ _raid_over_look() \
 		+ _genome_core_look() \
 		+ _world() \
+		+ _first_night_look() \
+		+ _practice_look() \
 		+ _raid_to_posts_look() \
 		+ _title_city_look() \
 		+ _raid_end_look() \
@@ -1618,3 +1620,30 @@ func _title_city_look() -> int:
 	if bad.validate().size() != 2:
 		fails += 1
 	return fails
+
+
+## FirstNightLookData (the first night's look): the shipped one validates, bad values are refused by name.
+func _first_night_look() -> int:
+	var fails := 0
+	var lk: FirstNightLookData = load(FirstNightLookData.CONFIG_PATH)
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := FirstNightLookData.new()
+	bad.up_seconds = 0.0
+	bad.house = PackedFloat32Array()
+	print("First night look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
+func _practice_look() -> int:
+	var fails := 0
+	var lk: PracticeLookData = load(PracticeLookData.CONFIG_PATH)
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := PracticeLookData.new()
+	bad.in_seconds = 0.0
+	bad.eye_back = bad.deep
+	print("Practice look, bad values (expect 2): ", bad.validate().size())
+	return fails + (0 if bad.validate().size() == 2 else 1)

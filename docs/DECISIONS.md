@@ -10473,6 +10473,21 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   of their stone instead of violet (`raid_building.gdshader`); the container falls for 0.75 s from 230 m with a shadow gathering under it; the order and the candle rest at 72 % light until pointed at (`rest_light`).
 - The highway is a flyover with walls, piers and a shadow, and lots the city's plan leaves bare round the raid carry small houses (`RaidBoardMesher._fill`). For the eye only.
 
+## 2026-12-30 - The first night (A3): a new campaign as one take
+- New resource `FirstNightLookData` (`content/config/first_night_look.tres`): places, times and words' places of `scripts/ui/city_view/first_night.gd`; checked in `tools/schema_smoke_checks.gd`. It flies the World's
+  one camera (`World.show_from`); their HQ is `World.core`, whose five lengths light one after the other. The near houses round our HQ go dark with their district (`WorldShaders.OURS`).
+- It shows and decides nothing: which campaign is the profile's first, the three upgrades and the crew come from outside. Not joined to the game yet, it runs in `tools/transition_lab/firstnight_lab.tscn`.
+- `CityViewGround.set_cut`: the city's power is cut, so shut ground burns nothing at all (the reworked city leaves some windows on). `run_front`: a front by metres, for districts that share one.
+- Words US, THEIRS, START HERE, END THERE (set 1 of the board) are proposals until the designer has seen the film.
+
+## 2026-12-30 - Practice at home (A6): our house is a building with a room in it
+- `World.build_house` puts `OurHouse` by our HQ's spot: an old house, on its roof our room behind one wide window. A3 lights its window first; A6 (`PracticeFlight`) flies in by it to the ring on its back wall and home again, with
+  the curve every room has (`RoomPath`) and the rooms' own wall shader. In the far window stands their HQ. It stands on an empty lot 26 m west and 48 m
+  south of the spot, found by rays: the title sees it whole and nothing hides their HQ from its window; a test holds both.
+- New resource `PracticeLookData` (`content/config/practice_look.tres`), checked in `tools/schema_smoke_checks.gd`. `World.air_from` is the distance the air is measured by, so that a camera coming close meets no fog.
+- It is only the way: the fight itself, its fixed first deal and the flag "nothing counts" wait for the four-wedge fight in the game. Until then it plays over the stand-in of group "fight" (`tools/transition_lab/practice_lab.tscn`); the
+  tutorial in the game is unchanged. Nine words of lessons (`PracticeFlight.LESSONS`) are proposals.
+
 ## 2026-12-30 - Second pass after the art review
 - Designer: "Do it" to the rest of the review's list, then the same critics score it again. All of it is for the eye only.
 - CAR FIRE burns in hearths (`hearth_step`, `hearth_wide`, `hearth_flames`) with bare, scorched road between them, one round the car; up close the smoke is a few columns
