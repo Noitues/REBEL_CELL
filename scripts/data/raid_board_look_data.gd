@@ -423,6 +423,8 @@ func validate() -> Array[String]:
 @export var loop_after: float = 0.25
 @export var loop_next: float = 0.1
 @export var loop_stay: float = 0.6
+## The camera waits this long (seconds) for the pencil to be wiped off before it leaves.
+@export var wipe_seconds: float = 0.4
 ## The dark edge under a loop (px at 1080p, more than the wax on each side).
 @export var loop_edge: float = 3.5
 ## A trap's sticker lying on the road, seen from down there: half its side (metres), and how it is turned (radians).

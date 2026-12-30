@@ -77,6 +77,7 @@ var _event_rect := Rect2()  # the event as the board frames it by itself
 var _trap := -1  # the corner of the trap that goes off in it
 var _idle := 0.0  # seconds since the camera is (nearly) back on the map and nobody walks
 var _rests := 0.0  # seconds since the last frame played out
+var _wipes := 0.0  # seconds until the pencil is wiped and the camera may go
 var _go_dim := false
 var _in := 0.0  # how far it is there
 var _goal := 0.0
@@ -550,6 +551,7 @@ func _go_close(area: Rect2, event: bool = true) -> void:
 	_in_takes = look.zoom_seconds
 	_ease = "both"
 	_close = area
+	_wipes = 0.0
 	_goal = 1.0
 
 
@@ -666,7 +668,12 @@ func _move_camera(delta: float) -> void:
 		var left := _peopled and not here and _stay < look.close_seconds - LOOKED  # they have gone: so does the camera
 		_peopled = _event and (_peopled or here) and (_frame["units"] as Array).any(func(u: Dictionary) -> bool: return int(u["back"]) > 0)
 		if left or _stay <= 0.0 and (not _event or _stay < -look.linger or not _more_to_see()):
-			_leave(look.zoom_seconds)
+			if marks.named():  # the pencil is wiped before the city moves under it
+				marks.end_combo()
+				_wipes = look.wipe_seconds
+			_wipes -= delta
+			if _wipes <= 0.0:
+				_leave(look.zoom_seconds)
 	if _in == _goal and _pan >= 1.0:
 		if _in <= 0.0 and _event:
 			_event = false
