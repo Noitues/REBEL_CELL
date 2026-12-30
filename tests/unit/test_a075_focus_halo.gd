@@ -52,7 +52,8 @@ func test_hover_without_focus_shows_no_halo() -> void:
 	assert_eq(_halo_px(a.art), 0.0, "hover alone leaves the die-cut plain")
 
 
-func test_the_halo_follows_focus_between_the_two_buttons_of_a_confirm_dialog() -> void:
+## Designer, 2026-12-11: no outline on a sticker, its corner peels. (Before: the lime halo followed the focus here too.)
+func test_the_peel_follows_focus_between_the_two_buttons_of_a_confirm_dialog() -> void:
 	var h := _holder()
 	var d := ConfirmDialog.new("Respin?", "RESPIN", "KEEP PLANNING")
 	h.add_child(d)
@@ -60,12 +61,14 @@ func test_the_halo_follows_focus_between_the_two_buttons_of_a_confirm_dialog() -
 	var no := d.no_button as SendItSticker
 	var yes := d.yes_button as SendItSticker
 	assert_eq(get_viewport().gui_get_focus_owner(), no, "the safe answer starts focused")
-	assert_eq(_halo_px(no.art), VinylSticker.FOCUS_HALO_PX)
-	assert_eq(_halo_px(yes.art), 0.0)
+	assert_eq(no.art.state, VinylSticker.State.HOVER)
+	assert_eq(yes.art.state, VinylSticker.State.REST)
 	yes.grab_focus()
 	await _frames()
-	assert_eq(_halo_px(no.art), 0.0)
-	assert_eq(_halo_px(yes.art), VinylSticker.FOCUS_HALO_PX)
+	assert_eq(no.art.state, VinylSticker.State.REST)
+	assert_eq(yes.art.state, VinylSticker.State.HOVER)
+	for b: SendItSticker in [no, yes]:
+		assert_eq(_halo_px(b.art), 0.0, "no outline, chosen or not")
 
 
 ## The rect a focused sticker's drawn die-cut covers, halo included (its body through the art's grown, tilted transform).

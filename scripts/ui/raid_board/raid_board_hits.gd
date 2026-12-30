@@ -21,8 +21,16 @@ const FLARE_WIDE := 1.1
 const FLARE_LIGHT := 0.8
 ## How far any light starts from white, and that of fire: it stays yellow.
 const BLINK := 0.5
+## In a flashover: how hard the camera is knocked (times a fire's), its light, how far that starts from white, how far (metres) it reaches from where the
+## foam burst, and the bits of foam it throws.
+const BOOM_KNOCK := 1.7
+const BOOM_LIGHT := 1.9
+const BOOM_BLINK := 0.75
+const BOOM_NEAR := 40.0
+const BOOM_FLUNG := 34
 const FIRE_BLINK := 0.15
 const FLARE_SPARKS := 22
+const JAM_SPARKS := 12
 
 var look: RaidBoardLookData
 var stage: RaidBoardStage
@@ -96,7 +104,7 @@ func strike(p_model: RaidBoardModel, before: Dictionary, now: Dictionary, walk: 
 	for q in between(before, now):
 		var box: bool = q["kind"] == "BOX"
 		var at: Vector2 = model.corners[int(q["corner"])] if int(q["corner"]) >= 0 else model.middle(int(q["street"]))[0]
-		_list.append({"kind": q["kind"], "at": at, "corner": q["corner"], "t": -look.drop_seconds if box else (-ram_after if q["kind"] == "WALL" else 0.0)})
+		_list.append({"kind": q["kind"], "at": at, "corner": q["corner"], "t": -look.drop_seconds if box else (-ram_after if q["kind"] == "WALL" else (-stage.props.jam.contact() if q["kind"] == "JAM" else 0.0))})
 		if q["kind"] in ["WALL", "BOX"]:
 			stage.quiet(at, look.effect_radius * 1.6)
 		if q["kind"] == "FOAM":
@@ -111,6 +119,8 @@ func strike(p_model: RaidBoardModel, before: Dictionary, now: Dictionary, walk: 
 				var run := look.hit_hold + (0.0 if q["kind"] == "ORDERS" else far / look.spread_speed)  # orders come by radio
 				if q["kind"] in ["FOAM", "FIRE"]:
 					run = stage.effects.takes(q["kind"], far)
+				elif q["kind"] == "JAM":
+					run = stage.props.jam.contact() + far / look.spread_speed
 				var wait := maxf(walk, run)
 				_reached[id] = -wait
 				stage.figures.knock(id, wait, q["kind"], at)  # JOIN (acts): where it comes from
@@ -184,11 +194,18 @@ func advance(delta: float) -> void:
 			var there := Vector3(q["at"].x, 0.0, q["at"].y) * look.metre
 			stage.props.debris.flash(there, FLARE_WIDE * float(q["share"]), look.fire)
 			stage.props.debris.sparks(there, roundi(FLARE_SPARKS * float(q["share"])), Vector3.ZERO)
+			if stage.effects.booms(q["at"], BOOM_NEAR):
+				q["boom"] = true
+				q["share"] = BOOM_KNOCK
+				stage.props.debris.ring(there, look.boom_ring * look.metre, look.lamp)
+				stage.props.debris.throw(there, BOOM_FLUNG, "EMBERS")
 		var share := float(q["t"]) / look.hit_seconds
 		if share >= 0.0 and share < 1.0:
 			kick += Vector2(0.45, -1.0) * _swing(share) * float(q["share"])
 	_flares = _flares.filter(func(q: Dictionary) -> bool: return float(q["t"]) < look.hit_seconds)
 	for q in _list:
+		if q["kind"] == "JAM" and float(q["t"]) < 0.0 and float(q["t"]) + delta >= 0.0:
+			stage.props.debris.sparks(Vector3(q["at"].x, 0.0, q["at"].y) * look.metre, JAM_SPARKS, Vector3.ZERO)
 		q["t"] += delta
 		var share := float(q["t"]) / look.hit_seconds
 		if share >= 0.0 and share < 1.0:
@@ -220,16 +237,16 @@ func _draw() -> void:
 		_glow.fill_to = Vector2(1.0, 0.5)
 	for q in _list:
 		if float(q["t"]) >= 0.0 and q["kind"] in LIT:
-			_shine(q["at"], look.trap_color(q["kind"]), float(q["t"]), FLARE_LIGHT if q["kind"] == "FIRE" else 1.0)
+			_shine(q["at"], look.trap_color(q["kind"]), float(q["t"]), FLARE_LIGHT if q["kind"] == "FIRE" else 1.0, FIRE_BLINK if q["kind"] == "FIRE" else BLINK)
 	for q in _flares:
 		if float(q["t"]) >= 0.0:
-			_shine(q["at"], look.fire, float(q["t"]), FLARE_LIGHT * float(q["share"]))
+			_shine(q["at"], look.fire, float(q["t"]), BOOM_LIGHT if q.has("boom") else FLARE_LIGHT * float(q["share"]), BOOM_BLINK if q.has("boom") else FIRE_BLINK)
 
 
-## The light of a hit at city point `at`, `t` seconds after it, `much` times as strong as a trap's: white for a blink, then `tone`.
-func _shine(at: Vector2, tone: Color, t: float, much: float) -> void:
+## The light of a hit at city point `at`, `t` seconds after it, `much` times as strong as a trap's: `blink` of the way to white for a moment, then `tone`.
+func _shine(at: Vector2, tone: Color, t: float, much: float, blink: float = BLINK) -> void:
 	var share := clampf((t - look.hit_hold) / (look.hit_seconds - look.hit_hold), 0.0, 1.0)
 	var r := maxf(stage.px(look.hit_wide), look.trap_px * 3.0 * size.y / 1080.0) * lerpf(0.75, 1.2, share)
 	if share <= 0.0:
-		tone = tone.lerp(Palette.NO_TINT, FIRE_BLINK if tone == look.fire else BLINK)
+		tone = tone.lerp(Palette.NO_TINT, blink)
 	draw_texture_rect(_glow, Rect2(stage.pixel(at) - Vector2(r, r * FLAT), Vector2(r, r * FLAT) * 2.0), false, Color(tone, minf(1.0, look.hit_light * much) * pow(1.0 - share, 2.0)))

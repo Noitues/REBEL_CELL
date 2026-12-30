@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="TitleCityLook" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/title_city_look.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+city = "res://content/city/city.json"
+districts = "res://content/city/districts.png"
+places = "res://content/city/districts.json"

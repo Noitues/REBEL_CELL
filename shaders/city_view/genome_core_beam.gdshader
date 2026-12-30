@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, shadows_disabled, depth_draw_never, fog_disabled;
+#include "res://shaders/lib/rc_common.gdshaderinc"
 // The Genome Core's light, straight up: three hard steps, wider and weaker with height. It turns to the eye about its own axis.
 uniform vec3 light : source_color;
 uniform float strength = 0.75;

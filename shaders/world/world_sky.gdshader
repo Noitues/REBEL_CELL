@@ -14,6 +14,10 @@ void sky() {
 	vec3 col = mix(vec3(0.0045, 0.0075, 0.021), vec3(0.018, 0.034, 0.075), exp(-up * 9.0));
 	col += vec3(0.012, 0.008, 0.01) * exp(-up * 26.0) * side;
 	col *= 1.0 + 0.22 * floor(bank * 3.0) / 3.0 * exp(-up * 7.0) * smoothstep(0.0, 0.03, d.y);
+	// torn banks of cloud, lit from below
+	float turn = atan(d.z, d.x), rag = sin(turn * 23.0 + sin(turn * 11.0) * 3.0) * 0.5 + sin(turn * 61.0 + 2.0) * 0.2;
+	float cloud = smoothstep(0.03, 0.055, up + rag * 0.008) * (1.0 - smoothstep(0.1, 0.17, up + rag * 0.02)) + 0.5 * smoothstep(0.2, 0.23, up - rag * 0.012) * (1.0 - smoothstep(0.26, 0.36, up + rag * 0.02));
+	col += vec3(0.014, 0.011, 0.016) * cloud * (0.6 + 0.4 * floor(bank * 3.0) / 3.0);
 	vec3 town = street * mix(1.0, 0.35, smoothstep(0.0, 0.5, up)) * (1.0 + 0.2 * floor(bank * 3.0) / 3.0);
 	COLOR = mix(plain, mix(col, town, low), deep);
 }

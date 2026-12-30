@@ -72,6 +72,8 @@ const LOADING_DIM_ALPHA := 0.85
 const LOADING_Z := 100
 ## Least width of a plain menu button (px).
 const BUTTON_MIN_W := 240
+## The menu goes so fast (seconds) when the camera leaves the title.
+const LEAVE_SECONDS := 0.15
 ## Right offset of a MORE line's key hint (px).
 const KEY_HINT_OFFSET := -8
 ## Grid horizontal gap of the profile grid (px).
@@ -111,6 +113,10 @@ var _confirm: ConfirmDialog = null
 var continue_slot: String = ""
 ## The three verb stickers on the main page (BREACH, SIMULATE, OVERTHROW), for tests.
 var verbs: Array[VerbSticker] = []
+## The city the title stands in (null: the old backdrop, where the city cannot be drawn).
+var city: TitleCity = null
+## The slot the page of choices is for, while the camera is on its way there ("" = none).
+var _page_for: String = ""
 
 
 func _ready() -> void:
@@ -120,13 +126,20 @@ func _ready() -> void:
 	Dialogue.dock_default()
 	background = CyberdeckBackground.new()
 	add_child(background)
-	background.use_blurred_city(CITY_LOOK, BlurredCityBackdrop.corp_of_slot(continue_slot))
+	if TitleCity.takes() and not CyberdeckBackground.city_2d_demo(OS.get_cmdline_user_args()):
+		city = TitleCity.new()
+		city.open(self)
+		background.visible = false
+		background.process_mode = Node.PROCESS_MODE_DISABLED
+	else:
+		background.use_blurred_city(CITY_LOOK, BlurredCityBackdrop.corp_of_slot(continue_slot))
 	var dim := ColorRect.new()
 	dim.name = "CityDim"
 	dim.color = Color(Palette.NET_BG_OUTER, CITY_DIM)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.visible = not background.on_blurred_city()  # the 3D city darkens itself
+	dim.visible = dim.visible and city == null
 	add_child(dim)
 	scrim = UiScrimPools.attach_after(dim)
 	ticker = OnAirTicker.new(PackedStringArray([tr(TICKER_WORDS[0]), tr(TICKER_WORDS[1])]))
@@ -220,6 +233,21 @@ func _ready() -> void:
 		show_stats()
 	else:
 		show_main()
+	add_to_group(Fx.LIGHTS)
+	if city != null:
+		_after_city()
+
+
+## The city stands before the title is shown on it.
+func _after_city() -> void:
+	scrim.hide()
+	for c: CanvasItem in [margin, ticker]:
+		c.modulate.a = 0.0
+	for i in 2:
+		await RenderingServer.frame_post_draw
+	scrim.show()
+	for c: CanvasItem in [margin, ticker]:
+		c.modulate.a = 1.0
 
 
 func _hide_chrome() -> void:
@@ -252,8 +280,9 @@ func _set_panel(p: Control, name: String) -> void:
 	# B5 (D20): ON AIR on the main page only; a sub-page shows its own foot (line and pad prompts).
 	ticker.visible = name == "main"
 	_set_sub_foot(name)
+	scrim.show()
 	UiScrimPools.mark_panels_in(p, SCRIM_PANELS, false)
-	if name != "main":
+	if name != "main" and name != "new":  # beside a new campaign its target stands in full light
 		# B5 (round 44 B_menus: every sub-page sits on the title's city dimmed to about 56 %, a soft pool under its
 		# panel): the page pools the city under it (UiScrimPools, 0.55); the main page keeps the lit city (round 33).
 		UiScrimPools.mark_panel(p, true, false)
@@ -325,6 +354,8 @@ func _page_focus(p: Control, first: Control) -> void:
 func _default_focus(p: Control) -> Control:
 	if p != _panel:
 		return null
+	if panel_name == "new":
+		return (p.find_child("CampaignPage", true, false) as CampaignPage).start
 	if panel_name == "slots":
 		# SLOTS-02: the page's one sticker verb (LOAD on the newest campaign) takes the focus.
 		for c in p.find_children("Slot*", "CaseFileCard", true, false):
@@ -340,6 +371,9 @@ func _default_focus(p: Control) -> Control:
 
 
 func show_main() -> void:
+	_page_for = ""
+	if city != null and city.world.shown() != city.title:
+		CameraRun.start(self, city.to_title(), city.show_from)
 	var page := Control.new()
 	page.name = "MainPage"
 	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -455,6 +489,7 @@ func _verb(rows: Control, word: String, fill: int, fist: int, label: String, lin
 	var s := VerbSticker.new(tr(word), fill, VERB_PX, VERB_TILTS[verbs.size()], word.to_lower())
 	s.pre_translated = true
 	s.fist_at = fist
+	s.outlined = false  # designer, 2026-12-11: the corner peels, no outline
 	s.tooltip_text = UiTip.fold(tip)
 	# Big text (MORE_RIGHT_FROM): the chip keeps its label; its line moves into the tooltip.
 	var chip := MenuChip.new(tr(label), line if not big_text() else "")
@@ -635,7 +670,7 @@ func show_slots() -> void:
 		var card := CaseFileCard.new(slot, summary, slot_crew(slot) if not summary.is_empty() else [], slot == latest)
 		card.load_pressed.connect(load_slot)
 		card.delete_pressed.connect(confirm_delete)
-		card.new_pressed.connect(new_in_slot)
+		card.new_pressed.connect(choose_campaign)
 		# M14 12Q-MENUS (QA matrix P2): an action taking the focus brings its whole case file into the view (its tab
 		# and corporation, not only the action: walking up from slot 3 left slot 1's name above the view).
 		for b in card.actions():
@@ -1092,9 +1127,81 @@ func show_loading() -> Control:
 func new_campaign() -> void:
 	for slot in SLOTS:
 		if RunManager.slot_summary(slot).is_empty():
-			new_in_slot(slot)
+			choose_campaign(slot)
 			return
 	show_slots()
+
+
+## The game ends (Fx.lights_out): over the city it is the city that goes dark. False: no city here, the night closes as elsewhere.
+func put_out(done: Callable) -> bool:
+	if city == null:
+		return false
+	ticker.visible = false
+	sub_foot.visible = false
+	_leave(_panel)
+	LightsOut.start(self, city.look.quit_seconds, city.look.quit_says_at, city.go_dark, done)
+	return true
+
+
+## A new campaign in `slot`: the menu goes, the camera flies to the one it is about, and the page of choices opens before it has landed.
+func choose_campaign(slot: String) -> void:
+	if PageTransition.modal_open(self):
+		PageTransition.after_modals(self, choose_campaign.bind(slot))
+		return
+	RunManager.save_slot = slot
+	RunManager.reset()
+	if panel_name == "main" and is_instance_valid(verbs[2]):
+		StickerUsed.play(self, verbs[2])
+	if city == null:
+		_page_for = slot
+		_open_choices()
+		return
+	_page_for = slot
+	panel_name = "flight"
+	ticker.visible = false
+	sub_foot.visible = false
+	_leave(_panel)
+	var path := city.to_core()
+	var run := CameraRun.start(self, path, city.show_from)
+	run.ended.connect(func(_skipped: bool) -> void: _open_choices())
+	get_tree().create_timer(maxf(0.0, path.seconds() - city.look.page_before)).timeout.connect(_open_choices)
+
+
+## The page that is left: out of the way at once, nothing on it can be pressed any more.
+func _leave(p: Control) -> void:
+	scrim.hide()  # its shadows go with it
+	p.propagate_call(&"set_mouse_filter", [Control.MOUSE_FILTER_IGNORE])
+	var held := get_viewport().gui_get_focus_owner()
+	if held != null:
+		held.release_focus()
+	var t := p.create_tween()
+	t.tween_property(p, ^"modulate:a", 0.0, LEAVE_SECONDS)
+	t.tween_callback(p.hide)
+
+
+func _open_choices() -> void:
+	if _page_for == "":
+		return
+	var slot := _page_for
+	_page_for = ""
+	var choices := CampaignPage.new()
+	choices.start_pressed.connect(start_campaign)
+	choices.all_pressed.connect(new_in_slot.bind(slot))
+	choices.back_pressed.connect(show_main)
+	var page := _page("NEW CAMPAIGN", choices, "NewPage")
+	choices.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_set_panel(page, "new")
+
+
+## The campaign of `plan` (CampaignPage.plan) begins, in the slot that was chosen.
+func start_campaign(plan: Dictionary) -> void:
+	if get_node_or_null("LoadingOverlay") != null:
+		return
+	RunManager.new_campaign(plan["seed"], plan["corporation"], plan["ice"], plan["home"], plan["runner"])
+	show_loading()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	RunManager.change_scene(RunManager.HQ_SCENE)
 
 
 func load_slot(slot: String) -> void:
@@ -1172,7 +1279,7 @@ func confirm_visible() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if PageTransition.modal_open(self) or confirm_visible():
 		return
-	if panel_name in ["slots", "codex", "stats"] and event.is_action_pressed("ui_cancel"):
+	if panel_name in ["slots", "codex", "stats", "new"] and event.is_action_pressed("ui_cancel"):
 		show_main()
 		get_viewport().set_input_as_handled()
 		return
