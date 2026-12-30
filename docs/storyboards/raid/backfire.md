@@ -1,0 +1,51 @@
+# BACKFIRE: storyboard
+Drawn: `backfire.jpg`. t = 0 is the player's press.
+
+## 1. Idea
+The truck's moment: it is winning, it is halfway through our roadblock, and then it is blown off it backwards. The player feels turned tables. Understood: **while it rams, burn it; the roadblock stands.**
+
+## 2. From and to
+- **Before:** map; a truck is smashing a roadblock (that takes it 2 steps); CAR FIRE lies ready at a corner of that street.
+- **After:** map; truck gone, roadblock standing, the corner on fire. The eye rests on the roadblock.
+- **Carries across:** the yellow and black roadblock.
+
+## 3. Today
+Filmed (`work/f2.avi`): fire all round, the name at once, the truck stays with its sign gone, the loop round the truck. The roadblock it saved is half out of frame.
+
+## 4. Shots (first time 5.2 s)
+| # | Time | What happens | Camera | Eye, and what leads it | Light and value | Effects | Marks and UI | Quiet |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 0.0-0.55 | Down to the truck: nose in the roadblock, wheels spinning, barrier bending. Parked car with the fire sticker behind it | Map to 125 m; barrier left, truck middle, car right, one line | Barrier, from the sparks at the plough | Sparks and plough brightest | Tyre smoke low, sparks | Fire sticker flat on the road | Street |
+| 2 | 0.55-0.8 | One more shove: the barrier gives half a metre | Still | Truck's nose | Same | Sparks | Sticker glints | Car |
+| 3 | 0.8-1.1 | The car goes up. The truck's lamps light the barrier; its back is lit orange | Knock 5 px | Car, right | Only the car is bright; city -50 % | 2 white frames, one tall flame | Sticker peels | Truck still shoving |
+| 4 | 1.1-1.35 | Fire runs the gap, low, and goes UNDER the truck | Still | The front, right to left | Light from below the truck | Fuse front, 20 m | none | Barrier |
+| 5 | 1.35-1.45 | **Blast** from under the truck, white silhouette | Stop 0.09, knock 14 px | Truck | Brightest instant | Ball of fire, 2 frames | none | All |
+| 6 | 1.45-2.0 | The truck is thrown BACK, off the barrier, its nose up over its tail | Still | Follows the arc left to right, against the way it was ramming | Dark truck on fire | Smoke column starts; flames where it stood | none | Barrier, scorched, upright |
+| 7 | 2.0-2.35 | It lands on its roof and bursts into 0s and 1s | Knock 9 px down | Landing, digits | Fire 60 % | Digits, dust | none | Fire low |
+| 8 | 2.35-4.05 | BACKFIRE slaps over the scorched gap (2.35); the loop goes round **the roadblock that stands** (2.6-3.0) | Creep under 2 % | Name, down to the roadblock | City -32 % | Fire at rest, thin smoke | Name, loop | Truck's place empty |
+| 9 | 4.05-5.2 | Out. Upgrade: units within 1 block get their beads as the light reaches them | To map 0.55 | Roadblock, fire, STEP | Calm | Fire on the corner | Beads; STEP full | Rest |
+
+**Not FLASHOVER because:** one tall blast, not a burning street; no foam; the subject flies; fire is nearly gone when the name lands. **Not the roadblock breaking because:** same first picture on purpose, opposite end.
+
+## 5. Repeats and skips
+A plain player never got one in 48 test raids; a planner perhaps one a campaign. Later ones 3.9 s (cut shot 2, name 1.0). A press ends it. Reduce motion: map, fire, roadblock standing, truck gone, name.
+
+## 6. Build list
+- **MUST 1 (acting).** Truck pose "blown back": lift 1.2 heights, back 1.3 lengths, half a turn over its tail, 0.55 s, arc as a function of `hit` like the other blows.
+- **MUST 2 (camera, data).** Event area from three things: the street in `smash`, the truck, the fire's corner. Today only corner and unit count.
+- **MUST 3 (effects).** Fire front over a short gap without foam (the FLASHOVER curve, 20 m, thin), then one blast flame that lives 0.4 s.
+- **MUST 4 (timing).** Digits at landing, not at the frame change (`_doom` "hit" = 2.0).
+- NICE: scorch on the barrier. Reused: ram pose, sparks, car, smoke, digits, knock.
+
+## 7. Open rule questions
+- The rules also give BURNING BARRICADE here (unnamed: no truck can smash it while it burns). Default: the roadblock burns low, no name.
+- Two trucks at once are possible (the test entry has two out). Default: the nearest flies, the second breaks on the spot in the same frame as the landing.
+
+## 8. Checks
+1. Stopped at 0.7 s: "the truck is breaking through".
+2. Which way does the truck fly? Away from the roadblock.
+3. At the end: is the roadblock still there? Yes.
+4. Beside a still of FLASHOVER at the name, nobody mixes them up.
+
+## 9. Test entry
+`fixtures/raid_backfire.json`, frame 7, then 8.

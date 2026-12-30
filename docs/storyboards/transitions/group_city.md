@@ -22,7 +22,9 @@ After 3 the screen can be played and tried by people.
 | Raid (F2) | `RaidBoardStage.arrive()` starts round the raid's own middle, so the city would jump | Start it from the city's REST |
 | Doors (B3, returns) | The dive must start at the site's px, with the photo there | As in `poses.md` |
 | Raid board | Same mesher, own shaders. The lab includes the board's shader files and changes none | Tell this group if an include is renamed |
-| Crew, stickers (G1, G2) | Both open from the hand | G1: second click on a photo; G2: third tab |
+| Panels | Pause, HQ, crew hang at px x 926 to 1078, y 0 to 52 | Kept free in every still (drawn as stand-ins); Heat line ends at x 900; Escape is no longer "undo" here |
+| Crew panel | No crew page here | Needed: open at one person (second click on a photo), and show who is locked, where, until when |
+| Stickers (G2) | Needs a way in | Third tab of the hand, unless a panel takes it |
 | E2, F6 | They change the ground this screen lights | They call the same per-district power |
 
 ## Open questions, with what we do meanwhile
@@ -32,7 +34,7 @@ After 3 the screen can be played and tried by people.
 | 2 | Heat per run, and exactly what a win gives | Taken from the rules' preview; +8 and the three signs are placeholders |
 | 3 | Can a lost site be taken back at once? | Yes, at its old tier |
 | 4 | Person first or place first? | Both |
-| 5 | What does the market sell, for how much? | See G5, 7 |
+| 5 | What does the market sell, for how much, and is money spent here or in the panels? | Here; see G5, 7 |
 | 6 | HQ health as ten bars, though it is a percentage? | Yes; the number on hover |
 | 7 | Is a new district map needed when the browser city's sites 13 to 24 are final? | Yes; one run of `make_districts.py` |
 

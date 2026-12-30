@@ -676,3 +676,125 @@ func test_a_ram_is_seen_close() -> void:
 	assert_gt(debris._stones.size(), 0)
 	for q: Dictionary in debris._stones:
 		assert_gte((q["node"] as Node3D).position.y, from.y - 0.01, "nothing falls through the street")
+
+
+# --- the cue list ---------------------------------------------------------------------------
+
+## Lets everything on the board run on for `seconds`, or until `ok`; the seconds that took.
+func _run_on(view: RaidBoardView, seconds: float, ok: Callable = Callable()) -> float:
+	var t := 0.0
+	while t < seconds and not (ok.is_valid() and ok.call()):
+		view._process(0.02)
+		view.stage._process(0.02)
+		view.stage.effects._process(0.02)
+		view.marks._process(0.02)
+		t += 0.02
+	return t
+
+
+func _held_by(view: RaidBoardView, id: int) -> String:
+	for u: Dictionary in view.marks.frame()["units"]:
+		if int(u["id"]) == id:
+			return String(view.marks._held(u)["by"])
+	return ""
+
+
+func test_cues_hang_on_facts_and_a_frame_plays_out_once() -> void:
+	var cues := RaidBoardCues.new()
+	cues.begin([{"on": "called", "do": "look"}, {"on": "contact", "after": -0.5, "do": "hush"}, {"on": "contact", "do": "spring"}, {"on": "last", "do": "out"}])
+	assert_eq(cues.take()["do"], "look")
+	assert_true(cues.take().is_empty(), "nobody knows yet when it reaches anybody")
+	cues.know("contact", 1.0)
+	cues.advance(0.45)
+	assert_true(cues.take().is_empty())
+	cues.advance(0.1)
+	assert_eq(cues.take()["do"], "hush", "half a second before it")
+	cues.know("contact", 0.1)
+	cues.advance(0.11)
+	assert_eq(cues.take()["do"], "spring", "what is still to come may come sooner")
+	cues.know("contact", 5.0)
+	assert_true(cues.is_so("contact"), "what is past stays so")
+	assert_true(cues.running())
+	cues.know("last")
+	assert_eq(cues.take()["do"], "out")
+	assert_false(cues.running())
+	assert_eq(RaidBoardView.LOOK.validate(), [] as Array[String], "the lists of the look are whole")
+	assert_eq(RaidBoardCues.faults({&"A": [{"on": "noon", "do": "out"}], &"B": [{"on": "called", "do": "look", "look": "moon"}]}).size(), 3, "a fact and a look there are not, and one that never plays out")
+
+
+func test_a_combo_is_played_in_the_order_of_what_happens() -> void:
+	var view := _open("turn")
+	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return not (f["combos"] as Array).is_empty())
+	view.show_frame(i - 1, true)
+	watch_signals(view)
+	view.show_frame(i)
+	assert_true(view._waits, "first the camera")
+	assert_true(view.marks.frame()["did"] != "trap_sprung")
+	_run_on(view, 3.0, func() -> bool: return not view._waits)
+	assert_almost_eq(view.size.x / view.stage.px(1.0), 340.0, 2.0, "it goes off when both can be seen")
+	assert_eq(_held_by(view, 0), "FOAM", "nothing has reached it yet")
+	_run_on(view, 3.0, func() -> bool: return _held_by(view, 0) == "FIRE")
+	assert_false((view.marks.get_node("ComboName") as RaidSticker).visible, "first the blow, then its name")
+	assert_almost_eq(_run_on(view, 1.0, func() -> bool: return (view.marks.get_node("ComboName") as RaidSticker).visible), view.look.name_after, 0.05)
+	assert_eq(view.marks._edges.size(), 0, "then the loop")
+	assert_almost_eq(_run_on(view, 1.0, func() -> bool: return view.marks._edges.size() > 0), view.look.loop_after, 0.05)
+	assert_signal_not_emitted(view, "played_out")
+	_run_on(view, 6.0, func() -> bool: return not view.cues.running())
+	assert_signal_emit_count(view, "played_out", 1)
+	assert_eq(view._goal, 0.0, "and the camera goes back")
+	for id: int in [0, 1, 3, 4]:
+		assert_eq(_held_by(view, id), "FIRE", "unit %d" % id)
+
+
+func test_a_press_finishes_what_plays() -> void:
+	var view := _open("turn")
+	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return not (f["combos"] as Array).is_empty())
+	view.show_frame(i - 1, true)
+	watch_signals(view)
+	view.show_frame(i)
+	_run_on(view, 0.3)
+	view.go.pressed.emit()
+	assert_signal_not_emitted(view, "go_pressed", "the press shows the end of this one")
+	assert_signal_emit_count(view, "played_out", 1)
+	assert_false(view.cues.running() or view._waits)
+	assert_true((view.marks.get_node("ComboName") as RaidSticker).visible)
+	for u: Dictionary in view.model.frames[i]["units"]:
+		if int(u["corner"]) >= 0 and int(u["hold"]) > 0:
+			assert_true(view.stage.room().has_point(view.stage.pixel(view.marks._spots[int(u["id"])])), "all it caught are in the picture")
+	assert_eq(view.marks._edges.size(), 2, "a loop round each group")
+	view.go.pressed.emit()
+	assert_signal_emitted(view, "go_pressed")
+
+
+func test_the_camera_comes_down_with_the_step_before_and_the_sticker_lies_under_it() -> void:
+	var view := _open("turn")
+	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return f["did"] == "trap_sprung")
+	view.show_frame(i - 2, true)
+	view.show_frame(i - 1)
+	assert_true(view.at_event())
+	_run_on(view, 3.0, func() -> bool: return not view.cues.running())
+	assert_eq(view.stage.near(), 1.0, "it is there before they are")
+	var n := RaidBoardView.sprung_corner(view.model.frames[i - 1], view.model.frames[i])
+	assert_true(view.stage.stickers.visible and view.stage.stickers._lie.has(n))
+	assert_false((view.stage._meshes["plan"] as Node3D).visible, "no blueprint in the picture")
+	var at := view.stage.camera.target
+	view.show_frame(i)
+	assert_true(view._waits, "one breath")
+	_run_on(view, 1.0, func() -> bool: return not view._waits)
+	assert_eq(view.stage.camera.target, at, "the camera is still for it")
+	_run_on(view, 0.04)
+	assert_false(view.stage.stickers._lie.has(n), "and it is off the road")
+
+
+func test_with_reduced_motion_a_frame_is_there_at_once_and_plays_out_too() -> void:
+	var was := Settings.reduce_motion
+	Settings.reduce_motion = true
+	var view := _open("turn")
+	watch_signals(view)
+	view.show_frame(_frame_with(view.model, func(f: Dictionary) -> bool: return not (f["combos"] as Array).is_empty()))
+	assert_eq(_held_by(view, 0), "FIRE")
+	assert_true((view.marks.get_node("ComboName") as RaidSticker).visible)
+	assert_eq(view.stage.zoom(), 1.0)
+	_run_on(view, view.look.tick_seconds + 0.1)
+	assert_signal_emit_count(view, "played_out", 1)
+	Settings.reduce_motion = was
