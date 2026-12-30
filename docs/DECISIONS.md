@@ -10801,3 +10801,4 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - `StreetRouteConfigData.world.on` is true. A run whose street cannot hold it (`WorldRouteData.error`) keeps the old street (`NetrunScene._route_of`), so `StreetRouteView` stays until no run needs it.
 - The suites about the old street ask for it (`RunWorld.refused`); the player's rules (a press only ends the way in, a number key on the way out picks at once, pause holds the camera) are tested on the World too (`test_world_run_flow.gd`).
 - **Not on the World yet:** the Bloom's look of a Solace run (`WorldRouteView.set_bloom`); the state and its words are there.
+- **Mended (World):** the street's rules measure their sign texts on a thread with fonts of its own; with the shared ones the game could crash while a page was drawn (`world_street_builder.gd`).
