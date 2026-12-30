@@ -1334,6 +1334,8 @@ func _resume_in_room() -> bool:
 	var way := RoomPassage.way_in_of(String((_street_data.rooms()[id] as Dictionary)["kind"]), false)  # an elite has made its entrance
 	_build_end_street()
 	await _wait_street_ready()
+	if _panel != null:  # a page was asked for while the street was built: it stands
+		return true
 	if way == "" or not is_inside_tree() or street_view == null or not street_view.rig.is_prepared():
 		return false
 	if s.run.phase == RunState.Phase.REWARD:  # it was won: the room is ours and its lock is open
@@ -6022,6 +6024,8 @@ func _end_place(edge: StringName) -> EndPlace:
 	if not street_view is WorldRouteView:
 		return EndStreet.new(street_view, node)
 	var view := street_view as WorldRouteView
+	if not view.data.rooms().has(node):
+		return null  # it ends before its first room
 	var lift := EndWorld.fight_lifts(view)
 	view.stand_behind(view.modulate.r)
 	if edge != RunEndStage.TAKEN:  # the route calls every room we went into walked: this one is not ours, and its door is shut

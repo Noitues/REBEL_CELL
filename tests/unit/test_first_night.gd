@@ -8,6 +8,11 @@ var _view: CityView
 var _night: FirstNight
 
 
+func before_all() -> void:
+	if World.of_session().is_open():  # another script may have closed the meshes under it
+		World.of_session().free()
+
+
 func after_all() -> void:
 	World.of_session().free()
 	CityMeshes.of_session().close()
@@ -15,9 +20,11 @@ func after_all() -> void:
 
 func after_each() -> void:
 	Motion.force_live = false
+	FirstNight.forced = false
+	FirstNight.waits = false
 
 
-func _begin(first: bool = true) -> void:
+func _city() -> void:
 	var campaign := CityLabCampaign.new()
 	campaign.ours.assign([0, 2, 8, 12])
 	campaign.tier_open = 1
@@ -29,6 +36,10 @@ func _begin(first: bool = true) -> void:
 	add_child_autofree(_view)
 	_view.size = Vector2(1280, 720)
 	_view.open(CityLabCampaign.CITY, CityLabCampaign.MAP, campaign.from, campaign.to, campaign.model())
+
+
+func _begin(first: bool = true) -> void:
+	_city()
 	_night = FirstNight.new()
 	add_child_autofree(_night)
 	watch_signals(_night)
@@ -53,7 +64,10 @@ func test_from_start_to_the_open_city() -> void:
 	assert_eq(_view.marks.veiled, [] as Array[int])
 	assert_true(_view.hand.visible and _view.line.visible)
 	assert_false(_view.news)
+	assert_eq(_night.part, FirstNight.Part.WORDS, "its words stay")
 	assert_true(_view.pick_site(11), "the city is the player's")
+	await wait_process_frames(2)
+	assert_eq(_night.part, FirstNight.Part.NONE, "until a place is picked")
 
 
 func test_a_press_ends_one_part_and_the_choice_is_never_skipped() -> void:
@@ -75,3 +89,20 @@ func test_later_campaigns_are_short() -> void:
 	Motion.force_live = true
 	_begin(false)
 	assert_lt(_night._length(), 2.0)
+
+
+func test_start_leads_into_it_only_when_it_is_switched_on() -> void:
+	FirstNight.expect(true)
+	_city()
+	assert_null(_view.get_parent().get_node_or_null("FirstNight"), "switched off: the map opens as ever")
+	FirstNight.forced = true
+	FirstNight.expect(true)
+	_city()
+	_night = _view.get_parent().get_node_or_null("FirstNight")
+	assert_not_null(_night, "the map of a new campaign begins with it")
+	autofree(_night)
+	await wait_process_frames(3)
+	assert_eq(_night.part, FirstNight.Part.WORDS, "no choice waits: it goes on by itself")
+	assert_true(_view.pick_site(11), "the city is the player's")
+	_city()
+	assert_false(FirstNight.waits, "once")

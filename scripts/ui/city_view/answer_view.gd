@@ -29,6 +29,7 @@ var _dies_at := 0.0
 ## What opens with this run, if something does, and its word.
 var _opening: Opening = null
 var _word: RaidSticker = null
+var _leaves: Tween = null
 ## What waited to be chosen before this run and waits still: [site, px beside it].
 var _still: Array = []
 ## How far the crew's photos are seen: they step back while the camera is over their HQ.
@@ -44,6 +45,7 @@ var _crossed := 0
 
 func _init() -> void:
 	super(World.of_session())
+	MotionSkip.register_passive(self)
 
 
 ## See CityView.
@@ -342,16 +344,27 @@ func _give_over() -> void:
 	position = Vector2.ZERO
 	if _word != null:  # it is read a moment longer, then it goes; what it says is on the map
 		var o := _opening.look
-		var fade := _word.create_tween()
-		fade.tween_interval(0.0 if _opening.hq else o.word_stays)
-		fade.tween_property(_word, ^"modulate:a", 0.0, o.word_goes)
-		fade.tween_callback(_word.queue_free)
+		_leaves = _word.create_tween()
+		_leaves.tween_interval(0.0 if _opening.hq else o.word_stays)
+		_leaves.tween_property(_word, ^"modulate:a", 0.0, o.word_goes)
+		_leaves.tween_callback(_word.queue_free)
 		_word = null
 	var c := case
 	case = null
 	show_model(c.after)
 	end_motion()
 	answered.emit()
+
+
+## MotionSkip: the word of what opened is still there after the news.
+func motion_running() -> bool:
+	return _leaves != null and _leaves.is_running()
+
+
+## MotionSkip: a press takes it away.
+func complete_motion() -> void:
+	if motion_running():
+		_leaves.custom_step(60.0)  # longer than it can take
 
 
 ## The one camera at `p`; what hangs on places goes with it.

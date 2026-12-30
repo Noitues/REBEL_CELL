@@ -150,7 +150,7 @@ func _slap_seconds() -> float:
 ## They slide off while the talent and its small ones fly, the last one just before the new page.
 func _fall(t: float) -> void:
 	for i in _falling.size():
-		var from := i * _look.slide_apart
+		var from := (_falling.size() - 1 - i) * _look.slide_apart  # the lowest first: none slides over another
 		var f := clampf((t - from) / (_tick() - from), 0.0, 1.0)
 		_falling[i].position.y = _fall_from[i] + look.fall_far * f * f * f
 		_falling[i].visible = f < 1.0

@@ -6,11 +6,13 @@ extends RefCounted
 
 ## Tests and labs: played on the World whatever the look data says.
 static var forced := false
+## Tests of the old street: it stays, whatever the look data says. It goes with that street.
+static var refused := false
 
 
 ## True when runs are played on the World (`StreetRouteConfigData.world.on`), as they are when the campaign is.
 static func is_on() -> bool:
-	return forced or CityCampaignMap.is_on() or bool(StreetRouteConfigData.shipped().world["on"])
+	return not refused and (forced or CityCampaignMap.is_on() or bool(StreetRouteConfigData.shipped().world["on"]))
 
 
 ## The route of `session`'s run on the World's street, seen on a screen of `size`; `error` is set when it cannot stand there.

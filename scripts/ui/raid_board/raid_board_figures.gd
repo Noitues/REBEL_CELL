@@ -16,6 +16,9 @@ const IN_FRONT := 60.0
 ## How high the roadway lies (metres), and what of it each kind stands on (half its width and length, in heights).
 const ROAD := 1.4
 const FEET := {"TROOPER": Vector2(0.34, 0.26), "SCOUT": Vector2(0.6, 0.52), "BIKE": Vector2(0.2, 0.66), "TRUCK": Vector2(0.48, 0.94), "COMMANDER": Vector2(0.72, 0.66)}
+## The middle of a unit that is in the air; how far digits fly from one that slides (of the usual).
+const MIDDLE := Vector3(0.0, 0.4, 0.0)
+const FALLS_FAR := 0.6
 const MODELS := {
 	"SCOUT": preload("res://assets/raid/units/scout.glb"),
 	"TROOPER": preload("res://assets/raid/units/trooper.glb"),
@@ -92,7 +95,7 @@ const SHONE_WIDE := 0.3
 var torches: PackedVector4Array = []
 var knocks: Dictionary = {}
 var _breaking: Array[Dictionary] = []  # {body, mat, rest, age}
-var _surfaces: Dictionary = {}  # kind -> the spots its digits come from
+var _surfaces: Dictionary = {}  # [kind, how many] -> the spots its digits come from
 var _pool: ArrayMesh
 var _t := 0.0
 ## What a model is of its size on the map: smaller down in the street.
@@ -187,7 +190,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		var turned: float = st["yaw"] + clampf(st["to"], -FACE_MOST, FACE_MOST) * float(st["pose"].get("face", 0.0))
 		var pose: Dictionary = st["pose"] if not q.has("pose") else (st["pose"] as Dictionary).merged(q["pose"], true)  # a part has it do something of its own
 		var places := RaidBoardRig.solve(u["kind"], st["rest"], st, pose, st["to"], st["lead"], Basis(Vector3.UP, turned).inverse() * (stand.inverse() * facing.z))
-		model.transform = Transform3D(Basis(Vector3.UP, turned).scaled(Vector3(1.0, q.get("flat", 1.0), 1.0)), Vector3.ZERO) * (places["root"] as Transform3D)
+		model.transform = Transform3D(Basis(Vector3.UP, turned).scaled(Vector3(1.0, q.get("flat", 1.0), 1.0)), Vector3.ZERO) * (q.get("place", Transform3D.IDENTITY) as Transform3D) * (places["root"] as Transform3D)
 		for part: Node3D in model.get_children():
 			part.transform = places[part.name]
 		var mat: ShaderMaterial = st["mat"]
@@ -210,7 +213,8 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 			m.set_shader_parameter(&"from_world", Projection(b.global_transform.affine_inverse()))
 			m.set_shader_parameter(&"sunk", (SUNK_LOW if u["kind"] == "SCOUT" else SUNK) if not free and u["by"] == "FOAM" and int(u["hold"]) > 0 else -100.0)
 		var pool: MeshInstance3D = b.get_node("Pool")
-		pool.global_transform = global_transform * Transform3D(Basis.from_scale(Vector3.ONE * look.pool_wide * bulk * look.metre * near), Vector3(q["at"].x, ROAD + 0.1, q["at"].y) * look.metre + b.basis * Vector3(model.position.x, 0.0, model.position.z))
+		var mid: Vector3 = model.transform * MIDDLE if q.has("place") else model.position  # in the air its foot is anywhere
+		pool.global_transform = global_transform * Transform3D(Basis.from_scale(Vector3.ONE * look.pool_wide * bulk * look.metre * near), Vector3(q["at"].x, ROAD + 0.1, q["at"].y) * look.metre + b.basis * Vector3(mid.x, 0.0, mid.z))
 		pool.visible = true
 		var under: ShaderMaterial = pool.material_override
 		under.set_shader_parameter(&"sign_color", q["tint"])
@@ -227,17 +231,28 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 
 ## Unit `id` of `kind` is out: its model stands white for a moment, then comes apart into digits. Without a model of it
 ## in the picture nothing happens (false). `flat` = what is left of its height, under a container (which hides it).
-func break_up(id: int, kind: String, tint: Color, flat: float = 1.0) -> bool:
+func break_up(id: int, kind: String, tint: Color, flat: float = 1.0, falls: Dictionary = {}) -> bool:
 	if not visible or not _bodies.has(id):
 		return false
 	var b: Node3D = _bodies[id]
 	var model: Node3D = b.get_node("Model")
 	b.scale_object_local(Vector3(1.0 if flat >= 1.0 else SPREAD, flat, 1.0 if flat >= 1.0 else SPREAD))
-	if not _surfaces.has(kind):
-		_surfaces[kind] = RaidBoardBits.surface_of(model.get_children(), look.model_bits)
+	var count: int = falls.get("bits", look.model_bits)
+	var takes: float = falls.get("takes", look.break_seconds)
+	var goes := Transform3D.IDENTITY  # from the figure as it stands to: x 0 what comes off first, 1 what comes off last
+	var slides := Vector3.ZERO
+	if not falls.is_empty():
+		var ends: Array = falls["way"]
+		var turned := b.global_transform.affine_inverse() * model.global_transform
+		var first := turned * (ends[0] as Vector3)
+		var over := turned * (ends[1] as Vector3) - first
+		goes = Transform3D(Basis(over / over.length_squared(), Vector3.UP, Vector3.BACK).transposed(), Vector3(-first.dot(over) / over.length_squared(), 0, 0))
+		slides = Vector3(falls["to"].x, 0.0, falls["to"].y) * look.metre
+	if not _surfaces.has([kind, count]):
+		_surfaces[[kind, count]] = RaidBoardBits.surface_of(model.get_children(), count)
 	var spots: Array[Dictionary] = []
 	var i := id * 180 if flat < 1.0 else 0  # those that stood together do not throw the same
-	for q: Dictionary in _surfaces[kind]:
+	for q: Dictionary in _surfaces[[kind, count]]:
 		i += 1
 		if flat < 1.0 and i % UNDER_BOX != 0:
 			continue  # the container keeps the rest under it
@@ -251,10 +266,18 @@ func break_up(id: int, kind: String, tint: Color, flat: float = 1.0) -> bool:
 			thrown = Vector2(out.dot(facing.x), out.dot(facing.y)) * lerpf(0.55, 1.6, RaidBoardEffects.luck(i + 37))
 			paint = Color(tint, 0.5) if i % (UNDER_BOX * 2) == 0 else paint
 		var after := RaidBoardEffects.luck(i + 5) * 0.05 if flat < 1.0 else look.break_flash + look.break_seconds * (clampf(own.y / 1.35, 0.0, 1.0) * 0.7 + 0.3 * RaidBoardEffects.luck(i))
+		if not falls.is_empty():  # each stays on the road where it came off
+			var share := clampf((goes * own).x, 0.0, 1.0) * 0.7 + 0.3 * RaidBoardEffects.luck(i)
+			after = takes * share
+			at += slides * _slid(share)
+			thrown = Vector2(thrown.x, absf(thrown.y)) * FALLS_FAR
 		spots.append({"at": at, "color": tint if paint.a > 0.1 and paint.a < 0.9 else Color(paint, 1.0), "after": after, "way": thrown})
-	bits.burst(spots, look.model_bit_high * look.body_high * bulk * look.metre, look.body_high * bulk * look.metre * 0.6)
+	bits.burst(spots, look.model_bit_high * look.body_high * bulk * look.metre, look.body_high * bulk * look.metre * 0.6, falls.get("lasts", look.bit_seconds))
 	(b.get_node("Pool") as Node3D).visible = false
-	_breaking.append({"body": b, "mat": _states[id]["mat"], "age": 0.0, "boxed": flat < 1.0})
+	_breaking.append({"body": b, "mat": _states[id]["mat"], "age": 0.0, "boxed": flat < 1.0, "from": b.position, "slides": slides, "takes": takes, "white": look.break_flash if falls.is_empty() else 0.0})
+	if not falls.is_empty():
+		for m: ShaderMaterial in [_states[id]["mat"], (_states[id]["mat"] as ShaderMaterial).next_pass]:
+			m.set_shader_parameter(&"gone_way", Vector4(goes.basis.x.x, goes.basis.y.x, goes.basis.z.x, goes.origin.x))
 	_bodies.erase(id)
 	_states.erase(id)
 	return true
@@ -263,16 +286,33 @@ func break_up(id: int, kind: String, tint: Color, flat: float = 1.0) -> bool:
 func _come_apart(delta: float) -> void:
 	for q in _breaking:
 		q["age"] += delta
-		var share := clampf((q["age"] - look.break_flash) / look.break_seconds, 0.0, 1.0)
+		var share := clampf((q["age"] - q["white"]) / q["takes"], 0.0, 1.0)
+		var body: Node3D = q["body"]
+		body.position = q["from"] + (q["slides"] as Vector3) * _slid(share)
 		var mat: ShaderMaterial = q["mat"]
-		mat.set_shader_parameter(&"flash", 1.0 if q["age"] < look.break_flash and not q["boxed"] else 0.0)
+		mat.set_shader_parameter(&"flash", 1.0 if q["age"] < q["white"] and not q["boxed"] else 0.0)
 		if q["boxed"] and q["age"] > UNDER_FOR:  # it is all under the container now
-			(q["body"] as Node3D).visible = false
+			body.visible = false
 		for m: ShaderMaterial in [mat, mat.next_pass]:
 			m.set_shader_parameter(&"gone", share)
+			if q["slides"] != Vector3.ZERO:
+				m.set_shader_parameter(&"from_world", Projection(body.global_transform.affine_inverse()))
 		if share >= 1.0:
+			body.queue_free()
+	_breaking = _breaking.filter(func(q: Dictionary) -> bool: return q["age"] < float(q["white"]) + float(q["takes"]))
+
+
+## How far (0 to 1) what slides has come after `share` of its time: ever slower.
+static func _slid(share: float) -> float:
+	return 1.0 - pow(1.0 - share, 2.0)
+
+
+## Whoever slides and comes apart has done so.
+func fallen() -> void:
+	for q in _breaking:
+		if q["slides"] != Vector3.ZERO:
 			(q["body"] as Node).queue_free()
-	_breaking = _breaking.filter(func(q: Dictionary) -> bool: return q["age"] < look.break_flash + look.break_seconds)
+	_breaking = _breaking.filter(func(q: Dictionary) -> bool: return q["slides"] == Vector3.ZERO)
 
 
 ## Moves the state of unit `id` on by `delta` and the way it went since the last time.

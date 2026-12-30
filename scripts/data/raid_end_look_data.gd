@@ -152,6 +152,16 @@ extends Resource
 ## The border of the blueprint as it goes (metres).
 @export var leave_soft: float = 400.0
 
+## The HQ fell, up to the case file: from the door to the map, on to the far stand, from which share of the way up the raid's asphalt is left out, when what stands in the
+## streets sinks, the raid's light runs home, our ground goes out, all of it (seconds: from, to).
+@export var lost_up: Vector2 = Vector2(0.2, 1.2)
+@export var lost_far: Vector2 = Vector2(1.2, 3.4)
+@export_range(0.0, 1.0) var lost_road: float = 0.5
+@export var lost_things: Vector2 = Vector2(0.8, 1.2)
+@export var lost_light: Vector2 = Vector2(1.0, 2.1)
+@export var lost_dark: Vector2 = Vector2(1.9, 3.6)
+@export var lost_over: float = 3.9
+
 @export_group("Report")
 ## Their report on the raid (px at 1280 x 720): how wide, how high a row, its label and its value.
 @export var report_wide: float = 460.0
@@ -223,7 +233,7 @@ func validate() -> Array[String]:
 		out.append("report times are not in order")
 	if keep_turn + keep_flip > keep_dealt or keep_flip <= 0.0 or keep_slap <= 0.0:
 		out.append("keep times are not in order")
-	if found_turn + found_takes > found_cross or found_cross >= found_report or hq_turn + hq_takes > hq_report or burned_loop >= burned_report or held_loop >= held_report or late_loop >= late_report or fell_cross >= fell_stamp or fell_stamp + fell_lands > fell_over or leave_plan >= leave_planned or maxf(leave_panels, leave_planned) > leave_over:
+	if found_turn + found_takes > found_cross or found_cross >= found_report or hq_turn + hq_takes > hq_report or burned_loop >= burned_report or held_loop >= held_report or late_loop >= late_report or fell_cross >= fell_stamp or fell_stamp + fell_lands > fell_over or lost_far.x < lost_up.y or maxf(maxf(lost_far.y, lost_light.y), lost_dark.y) > lost_over or leave_plan >= leave_planned or maxf(leave_panels, leave_planned) > leave_over:
 		out.append("ending times are not in order")
 	if report_again < 1.0:
 		out.append("report_again")

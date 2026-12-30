@@ -16,7 +16,7 @@ extends RootChoiceLook
 @export var blink := 0.05
 ## Then the level under the face: when, and the place that lights up (px of the page).
 @export var tick_at := 0.42
-## The notes not taken slide off one after the other, so far apart, and are gone when the new page is there: the page is never bare.
+## The notes not taken slide off one after the other, the lowest first, so far apart, and are gone when the new page is there: the page is never bare.
 @export var slide_apart := 0.09
 @export var tick_box := Rect2(334, 148, 112, 32)
 ## How long the new page is left to be read before the photo goes home.

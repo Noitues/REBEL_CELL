@@ -26,6 +26,7 @@ var _gate_px := 1.0
 func _build() -> void:
 	again = not facts.fallen.is_empty()
 	world.core.set_ours(0.0)
+	world.drop_fronts(HqFacts.everywhere())
 	world.core.set_gate(1.0)
 	world.set_street_power(World.POWER_ALL)
 	_plan()
