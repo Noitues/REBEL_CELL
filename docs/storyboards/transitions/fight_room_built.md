@@ -77,6 +77,6 @@ The stand-in is gone from `tools/fight_lab`: ring, papers, needles, hand and SEN
 | SPIKE, OVERCLOCK | `fight_parts.gd` | redrawn, too small on the plates to cut |
 | All other cards | `fight_parts.gd` | the plate's plain card with a name |
 
-- A wedge that turned ours carries cream tape with OURS (the plate `fight_turn_strip` has TAKEN in orange there); one we lost has the plate's red LOST stamp.
+- A wedge we won carries TAKEN in orange, as on `fight_turn_strip` (orchestrator: the designer's word); one we lost has the plate's red LOST stamp.
 - Alone on dark, beside the plates, in seconds: `tools/fight_lab/fight_sheet.tscn -- --out=<dir>`.
 - The room: `rooms.lock.hall_rest` 0.65, and `bar_rim`: the store's light on the edges of a boss's bars.
