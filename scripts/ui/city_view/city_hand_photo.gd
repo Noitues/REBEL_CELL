@@ -11,6 +11,8 @@ var lit := false
 var posted := false
 var hot := false
 var slash := false
+## How far the loss is written on a lost one: first it goes dim, then one stroke, then the other (1 = all of it).
+var written := 1.0
 ## Turned away: what is seen is the good it was bought as.
 var back: Dictionary = {}
 
@@ -50,14 +52,17 @@ func _draw() -> void:
 	var at := PortraitBust.print_texture(FACES[person["cls"]], 0) as AtlasTexture
 	var region := PortraitBust.square_region(at.region)
 	region.size.y = minf(region.size.y, region.size.x * pic.size.y / pic.size.x)
-	draw_texture_rect_region(at.atlas, pic, region, look.photo_lost if lost else look.photo_light)
+	draw_texture_rect_region(at.atlas, pic, region, look.photo_light.lerp(look.photo_lost, clampf(written * 3.0, 0.0, 1.0)) if lost else look.photo_light)
 	draw_string(Palette.hand(), Vector2(0, size.y - 8.0), person["sign"], HORIZONTAL_ALIGNMENT_CENTER, size.x, look.text_name, Palette.INK)
 	if posted:  # a padlock: here until the raid is over
 		var c := Vector2(size.x - 6.0, 6.0)
 		draw_circle(c, 21.0, Palette.VINYL_EXTRUDE, true, -1.0, true)
 		draw_arc(c + Vector2(0, -4), 7.5, PI, TAU, 12, Palette.PENCIL_PLAN, 4.5, true)
 		draw_rect(Rect2(c + Vector2(-11, -4), Vector2(22, 15)), Palette.PENCIL_PLAN)
-	if lost or slash:
-		draw_line(pic.position, pic.end, Palette.PENCIL_THREAT, 5.0, true)
-	if lost:
-		draw_line(Vector2(pic.end.x, pic.position.y), Vector2(pic.position.x, pic.end.y), Palette.PENCIL_THREAT, 5.0, true)
+	var first := clampf(written * 3.0 - 1.0, 0.0, 1.0) if lost else 1.0
+	var second := clampf(written * 3.0 - 2.0, 0.0, 1.0)
+	if (lost and first > 0.0) or slash:
+		draw_line(pic.position, pic.position.lerp(pic.end, 1.0 if slash else first), Palette.PENCIL_THREAT, 5.0, true)
+	if lost and second > 0.0:
+		var top := Vector2(pic.end.x, pic.position.y)
+		draw_line(top, top.lerp(Vector2(pic.position.x, pic.end.y), second), Palette.PENCIL_THREAT, 5.0, true)

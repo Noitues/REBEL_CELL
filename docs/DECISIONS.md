@@ -34,6 +34,14 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-12-30 — Designer: raid view approved, pause stays, no weapon stickers, who approves what
+- The new raid view (real night city, streets as blueprint) is approved and replaces RAID_R9 (a). The pause menu keeps its look. Weapon and device stickers are dropped.
+- The looks of the netrun and the UI panels are approved in the art session, not on this branch. Everything else is decided here.
+
+### 2026-12-30 — Raid units act when a trap catches them
+- `scripts/ui/raid_board/raid_board_acts.gd` and `raid_board_acts_hold.gd`: one act per kind of unit for foam and fire. A FIRE act says when the machine is down (`settles`); the board's cue "settled" waits for it. The other traps keep `settle_seconds`.
+- Schema `RaidBoardLookData`: three colours more (`soot`, `soot_stain`, `soot_first`). Scout, trooper and commander models rebuilt with knees, a separate head and a split arm.
+
 ### 2026-12-30 — docs/CURRENT.md; raid board package 0
 - **CURRENT.md.** The designer asked for one page of what is current. It goes before every other document; a change of a rule, look or build changes it in the same commit.
 - **Camera.** Only named combos dive, plus one unnamed trap, wall or container combo a turn, none after a name in that turn. The same name again in one raid stays on the map (1.2 s). Names and trap kinds are long once per campaign: `RaidBoardView.open(..., seen)` takes what was seen, `event.seen` gives it back for the save (not saved yet).
@@ -10618,6 +10626,11 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   a lost place, PULL OUT 16 / 24 / 32, REPAIR 15 for 6, RECRUIT 40 for 25). In the game they come from the rules. See `docs/storyboards/transitions/city_built.md`.
 - The city view borrows its meshes from `CityMeshes`. A district's power is a front that runs over it, and their HQ is a tower with one bar of light for each power of their boss.
 
+## 2026-12-30 - A raid comes to hand over the city (F1, F7), and the holder of the city's meshes
+- `CityMeshes` (`scripts/ui/city_meshes/`) builds the city's meshes once for a session, on threads; everyone borrows and nobody changes them. Rules and numbers: `docs/storyboards/city_mesh.md`.
+- `RaidAtHandView` plays F1 and F7 over whatever shows the city: it is told the raid (start, places, ways, order) and asks the city for the rest with one signal. New config `content/config/raid_at_hand_look.tres`
+  (`RaidAtHandLook`, checked by the schema smoke test). Later raids play in 1.6 s, the first in 3.0. It is not joined to the campaign yet: it runs in `tools/transition_lab/cityraid_lab.tscn`.
+
 ## 2026-12-30 - The one world that is never left (group "world")
 - `scripts/ui/world/`: `World` is a `CityViewGround` held for the session; a screen borrows it (`lend`), it is drawn only while one does. Interface: `docs/storyboards/WORLD.md` 5. `CityView.new(world)` runs on it. No screen of the
   game does yet.
@@ -10639,3 +10652,8 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - Whose light burns follows from the camera's pitch alone: from our roof every window, from above only our own ground. So the way back lights the city again, and no clock can get out of step.
 - The stickers of the title wear no lime outline any more when chosen; the corner peels (designer, 2026-12-11).
 - BREACH still changes the scene at once: its flight ends on the city view, which has no campaign rules behind it in the game yet.
+
+## 2026-12-30 - No gamepad, English only (designer)
+- "Two rules: no gamepad support and no other language but english support." Before this, gamepad was deferred until gameplay is final (2026-10-13) and translation was planned (GDD 10); both are dropped for good.
+- New work adds no pad input, focus rule, glyph or prompt, and no `# TR` mark, `tr()` or export of texts. Keyboard use stays as it is.
+- What is there already is taken out in one change after the designer's branches are joined (`docs/CURRENT.md`, last list). The GDD's platform line is corrected with the rest of it then.

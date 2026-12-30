@@ -92,12 +92,12 @@ void fragment() {
 	// and light and shade run over all of it: it is one body, no heap of stones
 	float e = 0.9, here = swell(at.xz);
 	vec3 hill = normalize(vec3(here - swell(at.xz + vec2(e, 0.0)), 0.16, here - swell(at.xz + vec2(0.0, e))));
-	vec3 own_way = normalize(mix(way, normalize(round_way), 0.72));
-	float lit = dot(normalize(mix(own_way, hill, 0.6 * close)), normalize(vec3(-0.5, 0.75, 0.42)));
-	vec3 held = lit > 0.7 ? vec3(0.56, 0.58, 0.605) : (lit > 0.36 ? vec3(0.2, 0.23, 0.262) : (lit > -0.05 ? vec3(0.1, 0.122, 0.155) : vec3(0.04, 0.04, 0.056)));
+	vec3 own_way = normalize(mix(way, normalize(round_way), 0.5));
+	float lit = dot(normalize(mix(own_way, hill, 0.4 * close)), normalize(vec3(-0.5, 0.75, 0.42)));
+	vec3 held = lit > 0.7 ? vec3(0.68, 0.75, 0.74) : (lit > 0.34 ? vec3(0.3, 0.43, 0.44) : vec3(0.085, 0.16, 0.2));
 	vec3 col = tone * mix(lit > 0.74 ? vec3(1.08, 1.06, 1.02) : (lit > 0.42 ? vec3(0.4, 0.57, 0.57) : (lit > 0.0 ? vec3(0.1, 0.2, 0.25) : vec3(0.04, 0.09, 0.13))), held, close);
 	float each = fract(seed * 7.0 + dot(floor(way * 9.0), vec3(3.17, 5.71, 2.37)));
-	col *= 0.8 + 0.4 * each; // no two facets alike, some of them cream
+	col *= mix(0.8 + 0.4 * each, 0.9 + 0.2 * each, close); // no two facets alike, some of them cream
 	col = mix(col, col * vec3(1.03, 1.0, 0.96), step(0.72, each));
 	float low = smoothstep(0.5, 0.0, at.y); // it clings to the street, and is grey there
 	col *= mix(1.0, mix(0.5, 0.85, close), low);
@@ -107,8 +107,8 @@ void fragment() {
 	col = mix(col, tone * (lit > 0.7 ? 1.05 : (lit > 0.3 ? 0.6 : 0.26)), young * 0.8); // fresh foam is wet and bright
 	// where it burns: facet by facet from white-hot at the front to orange, deep red and char, on the same heap
 	float own_heat = heat + (each - 0.5) * 0.12 + (rb_noise(at.xz * 2.2) - 0.5) * 0.08, shade = lit > 0.62 ? 1.25 : (lit > 0.2 ? 0.8 : 0.42);
-	vec3 char_col = own_heat < 0.24 ? vec3(1.9, 1.5, 0.55) : (own_heat < 0.4 ? vec3(1.3, 0.5, 0.05) : (own_heat < 0.54 ? vec3(0.42, 0.07, 0.015) : vec3(0.055, 0.038, 0.036)));
-	shade = own_heat < 0.4 ? max(shade, 0.85) : shade; // what glows has no shade
+	vec3 char_col = own_heat < 0.24 ? vec3(1.12, 0.94, 0.5) : (own_heat < 0.4 ? vec3(1.1, 0.42, 0.05) : (own_heat < 0.54 ? vec3(0.42, 0.07, 0.015) : vec3(0.055, 0.038, 0.036)));
+	shade = own_heat < 0.4 ? (lit > 0.62 ? 1.1 : (lit > 0.2 ? 0.72 : 0.4)) : shade; // the same three bands while it burns
 	col = mix(col, char_col * shade, step(0.06, own_heat) * step(0.01, heat));
 	col += vec3(0.9, 0.3, 0.04) * col * (ahead < glow_far * 0.45 ? 2.6 : (ahead < glow_far ? 1.0 : 0.0)) * step(own_heat, 0.06); // its light on what is next
 	vec3 fold = mix(ink, col * 0.45, 0.4 * close); // lump against lump is a fold, no outline

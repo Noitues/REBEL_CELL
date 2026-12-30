@@ -12,7 +12,7 @@ Last checked: 2026-12-30 (from the designer's words, the browser build J2.12, Gi
 4. Every row has a date and a place. "Designer's computer" means it is **not on GitHub**: nobody else can see it.
 5. A picture says look OR rules, never both, unless this page says so.
 
-Certainty: **confirmed** = the designer's own words, or read in the build. **log** = found in the art session's log, not seen in the files yet. **open** = see "To settle".
+Certainty: **confirmed** = the designer's own words, or read in the build. **log** = found in the art session's log, not seen in the files yet. **open** = not decided yet.
 
 ## The game
 | Part | Current version | Since | Where | Certainty |
@@ -22,9 +22,11 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | Crew classes | **GUNNER, SAPPER, HACKER, FIXER**. Three given at the start | 29 Dec | `tools/fight_lab/fixtures/crew_facts.json` | confirmed |
 | Netrun fight | **Four-wedge**, engine v28: one ring of 12 wedges, 4 ours and 8 theirs at the start in most fights, four kinds (ATTACK, DEFEND, HEAL, STATUS), three needles, 3 energy, 5 cards, SEND IT | 30 Dec (engine 10 Dec) | `tools/fight_lab/RULES.md`, recorded fights in `tools/fight_lab/fixtures/` | confirmed |
 | Raid | **Slow Burn 13**: a column walks real streets in 3 groups, we place roadblocks and spring 5 traps by hand and burn evidence; 5 unit kinds, 6 site kinds | 28 Dec | rules and gaps: `handoff/raid_reintegration/ROADMAP.md`; recordings `tools/raid_board_lab/fixtures/` | confirmed |
+| Input | **Mouse and keyboard only. No gamepad support**, not later either | 30 Dec | | confirmed |
+| Language | **English only.** No translations, no choice of language | 30 Dec | | confirmed |
 | Who can be destroyed in a raid | Only by the container, WIPEOUT, BACKFIRE and BUSY HANDS. A truck that rams a wall drives on | 29 Dec | as above | confirmed |
 | Campaign | Free city map in 3 tiers, Heat marks at 25 / 50 / 75 / 100, five tier 3 sites that each switch off one boss ability, `/root` wheel of five stickers, corp HQ | 28 Dec | facts in `storyboards/PROGRAM.md` | confirmed |
-| Boss of the Solace HQ | AUTOCLAVE, three phases | 10 Dec | `tools/fight_lab/fixtures/solace_boss*` | confirmed |
+| Bosses of the HQ | Five, chosen by the number of the campaign: **AUTOCLAVE, THE BLOOM, TRIAGE, INFORMED CONSENT, HELIX**; each has five powers, every tier 3 site we win switches one off for good. The recorded boss fight is AUTOCLAVE (three phases); the city fixture `world_1.json` is a campaign of THE BLOOM | 28 Dec | browser build, `joined.js` / `fw.js`; `tools/fight_lab/fixtures/solace_boss*` | confirmed (read in the build) |
 
 ## The look
 | Part | Current version | Since | Where | Certainty |
@@ -33,6 +35,9 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | The one world | `World`: one node, one camera, title to street; every screen moves onto it | 30 Dec | `storyboards/WORLD.md` 5, `scripts/ui/world/` | confirmed |
 | Bar for polish | The netrun plates: street, HQ, city night | 30 Dec | `storyboards/plates/street_*`, `solace_hq_*`, `city_night`, `netrun_entry_sheet` | confirmed |
 | Fight screen | The spray-painted four-wedge ring | 30 Dec | plates `fight_*.jpg`; built in Godot on `port-campaign-b`, designer's computer | confirmed |
+| The one place behind every screen | `World` (`scripts/ui/world/`): the browser's city, one camera from the title to the street. No screen builds a city of its own | 30 Dec | `storyboards/WORLD.md` | in the labs; the game's screens move over one at a time |
+| Their HQ as a building | `GenomeCore`, one double helix for title, city, street and end; five lengths = the boss's five powers | 30 Dec | `scripts/ui/city_view/genome_core.gd` | confirmed |
+| Where the fight stands | The ring is the lock on the room's back door: seen from the street, entered by the window, splits open when won | 30 Dec | boards `fight_rest`, `fight_start_won_lost` (branch `claude/helper-fight`) | orchestrator, shown to the designer |
 | CREW, HQ, archive panels | **Composition notebook** | 30 Dec | `briefs/notebook.md`, plates `notebook_*.jpg`; built on `port-campaign-b`, designer's computer | confirmed |
 | `/root` wheel | DV8: torn paper wedges, spray and stencil on the marbled cover | early Dec | plate `notebook_root_wheel.jpg` | log |
 | Talent wheel | NF18 **Look B**, then its spray refined to NF21 C (NF22 kit), one family colour per talent | 10 Dec | plate `notebook_talent_wheel.jpg` (Look B, before the refined spray) | log |
@@ -43,12 +48,12 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | Boss panel in a fight | A stolen corporate memo, large; an ability switched off by our sites is a black bar (NF41) | 11 Dec | log only | log |
 | Two hands | Ours: spray, stencil, stickers, cream tape, grease pencil. Theirs: clean, printed, cyan lines, documents | 11 Dec | `briefs/fight.md` | confirmed |
 | Raid: view | Top-down over the browser's real city, dark while planning; the camera dives only for the first trap of a turn, a named combo, a breaking roadblock, the end at the site | 29 Dec | `storyboards/raid/COHESION.md` | confirmed |
-| Raid: the city's drawing | Real night city with lit windows and neon, gritty; streets in play as cyan blueprint | 30 Dec | `storyboards/LOOK_SHEET.md` | **open 1** |
+| Raid: the city's drawing | Real night city with lit windows and neon, gritty; streets in play as cyan blueprint | 30 Dec | `storyboards/LOOK_SHEET.md` | confirmed |
 | Raid: enemy symbols | Red, lit, part of the 3D model: TROOPER inverted trapezoid, SCOUT triangle, BIKE sideways 8, TRUCK square, COMMANDER star | 29 Dec | `storyboards/LOOK_SHEET.md` | confirmed |
 | Raid: trap hits | No sound | 29 Dec | | confirmed |
 | Words | A site we won is **TAKEN**, a runner lost in a netrun is **DOWN** (designer). A person caught in a raid is CAUGHT, a place we lose is LOST (orchestrator, so that TAKEN is only ever ours) | 30 Dec | | confirmed |
 | Pause, HQ, crew | Always within reach, except on the title | 30 Dec | `storyboards/PROGRAM.md` | confirmed |
-| Pause menu's look | Today's stickers on a terminal panel | Oct | in the game | **open 2** |
+| Pause menu's look | Today's stickers on a terminal panel | Oct | in the game | confirmed |
 
 ## Where the code is
 | Branch | What | State |
@@ -69,9 +74,13 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | Classes BREAKER, GHOST, RIGGER, OVERCLOCKER, PHANTOM, WRECKER, BOTNET, HIVEMIND | GUNNER, SAPPER, HACKER, FIXER | `content/classes/`, GDD, milestones |
 | The auto-battle raid (GDD 7), the Infected Tide of Solace, raid mocks A to N | Slow Burn 13 | `scripts/core/raid_*`, `scripts/*/solace_tide_*`; taken out only when the new raid is joined |
 | "Rebel Cell Campaign", "Campaign B" (10 Dec) as rules | Joined campaign J2.12 | artifacts |
+| RAID_R9 (a): every building as blueprint lines (12 Dec) | The real night city, only streets as blueprint | `plates/raid_r9a_2026-12-12.jpg`, the art session's log |
+| Weapon and device stickers (NF34 to NF38) | Nothing | the art session's log |
 | Dark panels for CREW and HQ (30 Dec, our own first version) | Composition notebook | `claude/helper-panels` |
 | JACKED OUT, FLATLINED, SEIZED | TAKEN, DOWN | GDD, style guide |
 | Black, fog, wipes or doors that hide a load | One camera, no cut | boards of A1 to H7 drawn before the evening of 30 Dec |
+| Gamepad: focus by D-pad, pad glyphs and prompts, `test_pad_reachability` | Mouse and keyboard | GDD's first lines, options page (Controls), `scripts/ui/kit/pad_glyph.gd`, `ui_focus.gd` |
+| Translation: `# TR` marks, `tr()` round new words, export to `strings.csv`, the Language tab | Plain English words in the code and content | `CLAUDE.md` briefs, options page, `tools/export_text.gd`, `scripts/ui/kit/text_db.gd` |
 | Acid outline on a picked sticker; rarity rims, stripes and corner words | Sticker behaviour and halo above | the log |
 | Stickers for enemies, round TROOPER symbol, 0s and 1s for a site that ends | See "Raid" above | early raid boards |
 
@@ -86,10 +95,14 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | `GAP_ANALYSIS.md`, `ART_REINTEGRATION_*`, `handoff/*` except `raid_reintegration/` | History |
 | `storyboards/*` | Current. In a conflict the last sections of `PROGRAM.md` win |
 
-## To settle (designer)
-1. **The raid's city.** On 12 December row (a) of RAID_R9 was approved ("This look is finally where I want it"): every building drawn as blueprint lines in its own colour over the real city at half strength (`plates/raid_r9a_2026-12-12.jpg`). It was drawn for the raid before this one. Since 29 December we build the real night city with lit windows, and only the streets as blueprint. Which one counts? Until answered: the newer one.
-2. **The pause menu:** a notebook page too, or as it is? Until answered: as it is.
-3. **Weapon and device stickers** (NF34 to NF38) belong to Campaign B's workshop. The joined build has no weapons. Read here as: not needed. Right?
+## Settled by the designer, 30 December
+1. **The raid's city:** "Your new raid view is newer and approved." The real night city stays; RAID_R9 (a) of 12 December is retired.
+2. **The pause menu:** "keep pause as is". No notebook page.
+3. **Weapon and device stickers** (NF34 to NF38): "Ditch the weapon stickers."
+4. **Who decides what:** "Only the netrun related areas, UI panels, etc should be approved elsewhere. You have authority otherwise." So the look of the netrun and of the panels comes from the art session's approved work and is not redesigned here; the raid, the city, the transitions and everything else are decided by the orchestrator of this branch.
+5. **Input and language:** "no gamepad support and no other language but english support". New work adds neither. What the game has of both is taken out in one go once the designer's branches are joined (list below), so that it does not collide with them.
+
+Nothing is open now.
 
 ## When the designer's branches arrive
 - [ ] Look at size first; read single files, do not fetch `art-pass` whole (over 2.7 GB).
@@ -100,3 +113,4 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 - [ ] `CLAUDE.md`: the first lines (30-tick wheels, current milestone) and this page first under "Read before working".
 - [ ] Mark `MILESTONES.md`, `GAP_ANALYSIS.md` and the old handoffs as history, at their top.
 - [ ] Every session, helper and art session starts from this page and changes it with its work.
+- [ ] Take out gamepad and translation: the options page's Language tab and pad glyphs, pad prompts and pad input in the scenes, `pad_glyph.gd`, the export tool, and their tests. Keyboard focus and keyboard prompts stay.
