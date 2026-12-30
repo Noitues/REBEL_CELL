@@ -70,6 +70,9 @@ const ALLOWED := {
 	"scripts/ui/kit/wireframe_background.gd": [1, SEM_WORLD],
 	"scripts/ui/kit/zine_card.gd": [1, "SEMANTIC: a card's default accent (S-CARDFACE: the holo hues and the PROTECT fill went with the drawn sticker)"],
 	"scripts/ui/kit/zine_panel.gd": [1, "CHROME, routed: the glass's first colour; _draw_terminal re-values it through PaletteSkins.chrome"],
+	"scripts/ui/panels/crew_page.gd": [2, "SEMANTIC: OUT NOW, a person who is out on the net"],
+	"scripts/ui/panels/panel_kit.gd": [1, SEM_BADGE],
+	"scripts/ui/panels/root_sign.gd": [1, "SEMANTIC: the colour of a /root sticker (stickers keep v2 on every skin)"],
 	"scripts/ui/netrun_scene.gd": [6, "SEMANTIC: net-map nodes and edges, the result colour and chip tiles (net cyan); five more are the accent of a CrtWindow (loot, payout, clerk, info, the event RUN terminal), which routes it through the skin (CrtWindow.skin_accent, CrtTerminalPanel.accent)"],
 	"scripts/ui/kit/chrome/crt_window.gd": [1, "CHROME, routed: kind_for only compares the accent to pick the Cell's CRT kind, which follows the skin"],
 	"scripts/ui/wheel_view.gd": [15, SEM_PROTECT],  # B2: + FROZEN and LOCKDOWN as standing chips (status colour as data)

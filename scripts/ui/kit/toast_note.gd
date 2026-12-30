@@ -62,7 +62,7 @@ static func show_on(host: Control, text: String, warn: bool = false, icon_kind: 
 	t._place.call_deferred()
 	if host.is_inside_tree():
 		# Bound to the note itself: a note already replaced or freed drops the call.
-		host.get_tree().create_timer(hold_seconds()).timeout.connect(t.queue_free)
+		host.get_tree().create_timer(hold_seconds(), false).timeout.connect(t.queue_free)
 	return t
 
 

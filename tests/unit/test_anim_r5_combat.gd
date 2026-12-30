@@ -205,7 +205,7 @@ func test_the_netrun_top_bar_and_report_wait_for_the_outcome() -> void:
 	assert_eq(combat.engine.state().outcome, CombatState.Outcome.DEFEAT, "the fight is lost")
 	assert_true(combat.outcome_pending(), "its outcome waits")
 	assert_string_contains(net._status.text, "|| Run", "the top bar still shows the run (HP, Cycles...)")
-	assert_true(net.hud.loadout_button.visible, "VIEW LOADOUT stays until DEFEAT lands")
+	assert_true(net.panels.tabs.is_visible_in_tree(), "the panels' tabs stay")  # panels (expectation changed on purpose): the CREW tab took VIEW LOADOUT's place
 	await BoundedWait.until(get_tree(), _outcome_done.bind(combat), BoundedWait.motion_limit([&"resolve_sequence"], 6.0))
 	assert_false(net._status.text.contains("|| Run"), "then the top bar shows the run ended")
 	# D3 (storyboards): the dead don't jack out: the fight offers no step, the runner's photo with DOWN comes up over it.
