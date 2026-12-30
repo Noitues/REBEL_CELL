@@ -54,3 +54,9 @@ Bridges follow the rules (raised only while they walk). What the order hides sta
 
 ## Rulings on group runend (2026-12-30)
 D3, D4 and H5 are approved. The browser rules say of giving up: the runner "is lost for good". So giving up plays DOWN without the fight (2.8 s); OUT is not built. The report page goes, its numbers are on hover and in the crew panel. Group rooms keeps the street alive behind the rooms.
+
+## Rulings on raid group 2, traps and units, and group 4, endings (2026-12-30)
+Group 2: all five defaults of `raid/group_2_traps.md` are right. Only NAMED combos open the camera. Build its step 1 (facts and marks without a camera) first.
+Group 4: the windows say it (amber ours, cold white they are inside, orange we burned it). The site no longer bursts into 0s and 1s: digits stay for units, people and the HQ, so that a lost person is seen. CELL HOLDS for the HQ, ALL BURNED for sites. No red cross and no bonfire on an HQ that stands. The rules stay as they are.
+Raid entry: it starts from the city view's REST pose (`transitions/poses.md`), so `RaidBoardStage.arrive()` gets a start pose from outside.
+The panels' three stickers hang at x 926 to 1078, y 0 to 52 in every mode; group 1's proposal for the left edge is void.
