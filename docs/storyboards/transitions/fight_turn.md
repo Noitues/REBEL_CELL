@@ -1,5 +1,5 @@
 # A turn: order and time
-Drawn: `fight_turn.jpg` (PLACEHOLDER look, a real recorded turn). Film: `films/fight_turn_standin.mp4` on `claude/helper-fight-films`. A proposal, to hold beside the built screen's own playing.
+Drawn: `fight_turn.jpg` (PLACEHOLDER look, a real recorded turn). Film: `films/fight_turn_standin.mp4` on `claude/helper-fight-films`.
 
 ## 1. Idea
 I have promised myself something with my cards; SEND IT keeps the promise in front of my eyes, wedge by wedge. At the end I know which wedge did it and what they did back.
@@ -9,15 +9,15 @@ I have promised myself something with my cards; SEND IT keeps the promise in fro
 - **Carries across:** the wedges. Each keeps its place on the wheel and only turns with it.
 
 ## 3. Today
-The built screen (last row of the sheet) dims all but the acting group and stamps TAKEN. No film of it here yet, so its times are not measured. The recorded rules: 10 to 18 actions a turn; **all of ours, then all of theirs; in each side HEAL, DEFEND, STATUS, ATTACK; the same kind clockwise from the top needle**; then virus, then the enemy's own rule, then the wheel turns.
+The built screen (last row of the sheet) dims all but the acting group and stamps TAKEN. Its times are not measured: no film here yet. The recorded rules: 10 to 18 actions a turn; **all of ours, then all of theirs; in each side HEAL, DEFEND, STATUS, ATTACK; the same kind clockwise from the top needle**; then virus, then the enemy's own rule, then the wheel turns.
 
 ## 4. Shots
 The player's own time (no length, every answer in 0.08 s):
 | # | What happens | The eye |
 |---|---|---|
 | 1 | Rest: old health struck, new beside it, TAKE or LOSE on what falls | their THREATS, then our hand |
-| 2 | Card taken: the others dim. Over a wedge it can go on: outline, its reach, all numbers new. Over one it cannot: nothing, and the card stays grey | the wedge |
-| 3 | Laid on, 0.16: shrinks into the wedge, a tag stays at the rim | the changed numbers |
+| 2 | Card taken: it lifts, the others dim. Over a wedge it can go on: outline, its reach, all numbers new. Over one it cannot: nothing, and the card stays grey | the wedge |
+| 3 | Laid on, 0.16: slams down, goes into bits, a tag stays at the rim | the changed numbers |
 | 3b | A card that acts at once (SPIKE): its hit plays now, 0.16, a fall included | the wedge hit |
 
 SEND IT (seconds from the press; sheet: 3.44 in all):
@@ -37,11 +37,11 @@ SEND IT (seconds from the press; sheet: 3.44 in all):
 | Needles bite | 0.26 | all three at once, one knock: THREAT red, ours x2. The hand deals into it | |
 
 **Cap:** the actions never take more than 2.4 s; a fuller turn shrinks all beats by one share. Counted on all 19 recorded turns: actions 1.5 to 2.4 s, press to next press 1.9 to 3.4 s.
-**Still seen who did what:** a line and a jumped number fade over 0.4 s, across the next two or three beats. A tail, not a heap.
+**Still seen who did what:** line and jumped number fade over 0.4 s, across the next two or three beats.
 **Camera:** still. No knock except at a fall (3 px) and at the needles (4 px).
 
 ## 5. Repeats and skips
-4 to 15 times a fight. This is over the 1.5 s of the format: it is the game's result, not a passage. A press during it shows the end at once (health, sides, wheel turned, hand there) and does nothing else. FAST: all beats halved. From "needles bite" on a press plays. **A panel opened in the middle:** it stands on the frame of the press and goes on from it. Reduce motion: no steps, no runs, numbers change in order.
+4 to 15 times a fight. Over the format's 1.5 s: it is the result, not a passage. A press during it shows the end at once (health, sides, wheel turned, hand there) and does nothing else. FAST: all beats halved. From "needles bite" on a press plays. **A panel opened in the middle:** it stands on the frame of the press and goes on from it. Reduce motion: no steps, no runs, numbers change in order.
 
 ## 6. Build list
 - MUST timing: the beat table as motion config, one clock, order from the events.
@@ -57,10 +57,9 @@ SEND IT (seconds from the press; sheet: 3.44 in all):
 
 ## 8. Checks
 1. Shown once: which wedge took the two? (the sprayed attacker left of the top)
-2. Any frame of the playing: exactly one wedge is lit with its line at full strength.
+2. Any frame: exactly one wedge is lit with its line at full strength.
 3. The numbers after it are the numbers of the plan.
 4. No turn of the five recordings is longer than 3.5 s.
-5. Which wedges are doubled next turn? Answered without pointing.
 
 ## 9. Test entry
 `tools/fight_lab/fight_stand.tscn -- --film` (`RECORD`, `RECORD_TURN` choose the turn).

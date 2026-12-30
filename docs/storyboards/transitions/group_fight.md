@@ -11,7 +11,7 @@ Boards: `fight_rest`, `fight_turn`, `fight_start_won_lost` (each `.md` + `.jpg`)
 ## Fact, how it is seen
 | Fact | How it is seen | Holds in grey |
 |---|---|---|
-| Whose wedge | ours sprayed, light, torn edge, black sign; theirs dark, thin rim, coloured sign | light against dark |
+| Whose wedge (most fights start 4 ours, 8 theirs; each enemy has its own layout) | ours sprayed, light, torn edge, black sign; theirs dark, thin rim, coloured sign | light against dark |
 | Kind | sign: sword, shield, cross, burst; colour second | shape |
 | How much it does | large number beside the sign | |
 | How often | x2 beside it; needle outside | |
@@ -60,4 +60,4 @@ The lab plays the five recordings (`tools/fight_lab/fixtures`).
 | 5 | Ring size: the same in every room, also for the boss? | yes |
 
 ## What is tried and what is not
-Tried: real room frames with the plates laid in; the beat table on all 19 recorded turns; the turn as a stand-in film. The end of every recorded playing equals its preview. Not tried: the built screen itself (not here yet), a boss with phases in film, the split in motion, sound, any speed on a real machine.
+Tried: real room frames with the plates laid in; the beat table on all 19 recorded turns; the turn as a stand-in film. Every recorded playing ends as its preview says (228 wedges; on 3 of them a SPIKE took the wedge before SEND IT, read from the rules, not from the recording). Not tried: the built screen itself (not here yet), a boss with phases in film, the split in motion, sound, any speed on a real machine.

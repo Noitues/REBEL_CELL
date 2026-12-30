@@ -23,7 +23,7 @@ The camera flies in and stops (rooms, second version); wheels slide in over the 
 | S4 | 0.75-0.95 | Needles bite; its name and rule; our hand | still | needle, name, hand | | room |
 | S5 | 0.50-1.20 | Elite, boss instead of S3, S4: light out but for red, ring alone at 1.25, it settles, the word lands | still | ring, word | darkest | all |
 
-First turn: their wedges are JAMMED (rule), so the start reads as a machine asleep.
+Turn 1 their wedges are JAMMED (rule): a machine asleep. Most fights start 4 to 8, not 6 to 6 as drawn.
 
 **Won**
 | # | Time | What happens | Camera | Eye | Light | Quiet |
@@ -47,23 +47,20 @@ Start and won about 8 times a run. Start 0.95 s (C1's length, elite 1.2); won 1.
 
 ## 6. Build list
 - MUST staging: leaves that slide, one shallow store behind them ("rooms").
-- MUST effects: the ring in two halves (the same picture drawn twice, each half cut at the seam).
+- MUST effects: the ring in two halves.
 - MUST light: lime up in two steps; the store's light.
 - MUST UI: loot as things in the store instead of the page on the wall (D1, "runend").
 - MUST acting: photo from the ring's hub (D3).
-- NICE: rack: every floor's window lights as its door opens.
 - Reused: C1, D2, elite heartbeat, drain, bits.
 
 ## 7. Open questions
 1. "Rooms" keeps those doors shut as scenery. Default: they open here only, by winning; that is no cut, somebody opens them.
 2. A boss that ends in its own way (one mass; no twelve wedges): default W2 the same, from its last hit.
-3. Loot of more than three things: default two rows on the same shelf.
 
 ## 8. Checks
 1. Stopped at S2: where does the fight happen? (points at the ring)
 2. Won, sound off: what did I open?
 3. Every frame between press and loot, and between loot and street: no frame without room or street in it.
-4. W3 and L2 side by side, small and grey: light door, dark door.
 5. The ring's middle does not move from S3 to L2.
 
 ## 9. Test entry
