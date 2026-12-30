@@ -149,3 +149,32 @@ func test_the_look_is_sound() -> void:
 	assert_almost_eq(look.length(RunEndStage.TAKEN), 2.2, 0.001)
 	assert_almost_eq(look.length(RunEndStage.DOWN), 3.6, 0.001)
 	assert_almost_eq(look.length(RunEndStage.DOWN_STREET), 2.5, 0.001)
+
+
+func test_our_ground_goes_dark_from_the_outside_in_and_the_hq_last() -> void:
+	var campaign := CityLabCampaign.new()
+	var city: CityViewStage = add_child_autofree(CityViewStage.new(load(CityViewLookData.CONFIG_PATH) as CityViewLookData))
+	city.size = Vector2(1280, 720)
+	city.open(CityLabCampaign.city, CityLabCampaign.MAP, campaign.from, campaign.to, city.size)
+	var ground := LastGround.new(city, campaign.model(), RunEndLookData.shipped())
+	var order := ground.order()
+	assert_eq(order.size(), campaign.ours.size(), "every district of ours")
+	assert_eq(order[-1], CityViewModel.HOME, "the HQ is the last one")
+	for i in order.size():
+		assert_eq(ground.power(i, 0.0), 1.0, "all burn at first")
+		assert_eq(ground.power(i, 1.0), 0.0, "all are dark in the end")
+		if i > 0:
+			assert_gte(ground.power(i, 0.5), ground.power(i - 1, 0.5), "never dark before one that lies farther out")
+	for edge: StringName in [LastLightsStage.LAST, LastLightsStage.STOP]:
+		var ends: Array = []
+		for skip in [false, true]:
+			var lights: LastLightsStage = add_child_autofree(LastLightsStage.new())
+			lights.setup(edge, ground, [{"class_id": &"breaker", "id": &"a", "name": "HEX"}, {"class_id": &"breaker", "id": &"b", "name": "JAX"}] as Array[Dictionary])
+			watch_signals(lights)
+			if not skip:
+				for i in 20:
+					lights.seek(RunEndLookData.shipped().length(edge) * i / 20.0)
+			lights.complete_motion()
+			assert_signal_emitted(lights, "rested")
+			ends.append([lights.row.get_child(0).get(&"position"), lights.clock(), ground.home()])
+		assert_eq(ends[0], ends[1], "%s: played and skipped end the same" % edge)
