@@ -172,7 +172,7 @@ func test_a_line_paged_for_another_dock_is_paged_again_not_squeezed() -> void:
 
 # --- B3: the run's end -----------------------------------------------------------------------------
 
-func test_the_run_end_is_a_window_over_the_city_with_a_verdict_and_reasons() -> void:
+func test_the_run_end_stands_over_the_city_with_a_verdict_and_reasons() -> void:
 	for scale in TestScope.scales([1.0, Settings.TEXT_SCALE_MAX]):
 		var scene := await _netrun(scale)
 		scene.background.visible = false  # as a fight leaves it
@@ -183,29 +183,20 @@ func test_the_run_end_is_a_window_over_the_city_with_a_verdict_and_reasons() -> 
 		await _frames(4)
 		assert_true(scene.background.visible, "%.1f: the city shows behind the run's end (it was black)" % scale)
 		assert_ne(scene._panel_host.theme_type_variation, UiTheme.CRT_GLASS_PANEL, "%.1f: no dark sheet over the city" % scale)
-		# ART-11 4D: the verdict is 1B's vinyl sticker on the glass.
-		var stamp := scene._panel.find_child("ResultStamp", true, false) as VinylSticker
-		assert_not_null(stamp, "%.1f: a verdict stamp" % scale)
-		assert_eq(stamp.text, tr("FLATLINED"))
-		assert_eq(stamp.focus_mode, Control.FOCUS_NONE)
-		var fate := scene._panel.find_child("RunFate", true, false) as Label
-		assert_string_contains(fate.text, "permadeath", "the loss is said to be for good")
-		assert_string_contains(fate.text, s.run.operative.name)
-		var why := scene._panel.find_child("HeatReasonText", true, false) as Label
-		assert_string_contains(why.text, "Heat %s" % TextDb.signed(s.run.heat_gained), "the reason names the HEAT tag's number")
-		assert_string_contains(why.text, "flatlined")
-		# Parity END-01: the report beside the operative's Polaroid (verdict and BACK TO HQ under
-		# it): the row is in the middle of the screen; a flatline greys the city behind it.
-		var win := scene._panel.find_child("RunEndRow", true, false) as Control
-		assert_not_null(scene._panel.find_child("RunReport", true, false), "%.1f: the report" % scale)
-		assert_not_null(scene._panel.find_child("GreyCity", true, false), "%.1f: the city greys" % scale)
-		var r := win.get_global_rect()
-		assert_almost_eq(r.get_center().x, SCREEN.get_center().x, 2.0, "%.1f: in the middle of the screen" % scale)
-		assert_true(SCREEN.encloses(r), "%.1f: on screen: %s" % [scale, r])
-		assert_gt(r.get_center().y, SCREEN.size.y * 0.35, "%.1f: not stuck in the top 250 px" % scale)
-		assert_eq(scene.subtitle_strip.lines, 2, "the run's end says its line on two lines")
-		var owner := get_viewport().gui_get_focus_owner()
-		assert_true(owner is Button and win.is_ancestor_of(owner), "Back to HQ has the focus")
+		# D3 (storyboards): one word on the runner's photo; the fate, the numbers and the Heat's reason are on hover over it.
+		var stage: RunEndStage = scene.run_end
+		assert_not_null(stage, "%.1f: the run's last picture" % scale)
+		assert_eq(stage.word.text, tr("DOWN"))
+		assert_eq(stage.word.focus_mode, Control.FOCUS_NONE)
+		var said := stage.photo.tooltip_text.replace("\n", " ")
+		assert_string_contains(said, "permadeath", "the loss is said to be for good")
+		assert_string_contains(said, s.run.operative.name)
+		assert_string_contains(said, "Heat %s" % TextDb.signed(s.run.heat_gained), "the reason names the Heat the gauge moved by")
+		assert_string_contains(said, "flatlined")
+		assert_eq(stage.gauge.heat, s.campaign.heat, "%.1f: the gauge stands at the campaign's Heat" % scale)
+		for c: Control in [stage.photo, stage.verb]:
+			assert_true(SCREEN.encloses(c.get_global_rect()), "%.1f: on screen: %s" % [scale, c.name])
+		assert_eq(get_viewport().gui_get_focus_owner(), stage.verb, "TO THE CITY has the focus")
 		await _close(scene)
 
 
@@ -221,8 +212,8 @@ func test_the_heat_reason_splits_the_flatline_from_the_route() -> void:
 	assert_eq(script.heat_reason(s), "Heat %s: flatlined on a run." % TextDb.signed(death))
 	s.run.heat_gained = death + 2
 	assert_string_contains(script.heat_reason(s), "+2 from the route")
-	assert_eq(script.end_verdict(RunState.Outcome.COMPLETED), "JACKED OUT")
-	assert_eq(script.end_verdict(RunState.Outcome.DIED), "FLATLINED")
+	assert_eq(script.end_verdict(RunState.Outcome.COMPLETED), "TAKEN")
+	assert_eq(script.end_verdict(RunState.Outcome.DIED), "DOWN")
 
 
 # --- B4: typing within its cap; the page settles after the words -------------------------------
@@ -340,7 +331,7 @@ func test_then_icons_carry_their_words() -> void:
 	assert_eq((row.find_child("Ahead_%s" % StatIcon.ELITE, true, false).get_node("Word") as Label).text, tr("Elite fight"))
 	assert_true(row is HFlowContainer, "a long row wraps in its window")
 	var csv := FileAccess.get_file_as_string("res://assets/text/strings.csv")
-	for key in ["Chips go into:", "JACKED OUT", "HOME FELL", "Heat %s: flatlined on a run."]:
+	for key in ["Chips go into:", "TAKEN", "DOWN", "HOME FELL", "Heat %s: flatlined on a run."]:
 		assert_true(csv.contains(key), "%s is exported for translation" % key)
 	await _close(scene)
 
