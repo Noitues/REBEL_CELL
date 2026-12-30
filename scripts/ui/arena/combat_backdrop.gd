@@ -903,11 +903,6 @@ func let_go_of_kept() -> void:
 	_still.queue_redraw()
 
 
-## True when the picture this fight keeps is there (the close-up, or the still that stands in for it).
-func place_ready() -> bool:
-	return not place.is_empty() and not holding()
-
-
 func _exit_tree() -> void:
 	if store != null and is_instance_valid(store) and city != null and store.city == city:
 		let_go_of_city()

@@ -56,7 +56,8 @@ func _light_on(c: CanvasItem) -> float:
 	return k
 
 
-const KINDS := {RC.InfilNodeType.REST: "rest", RC.InfilNodeType.CACHE: "cache", RC.InfilNodeType.ROUTER: "router", RC.InfilNodeType.SERVER_RACK: "server_rack"}
+const KINDS := {RC.InfilNodeType.REST: "rest", RC.InfilNodeType.CACHE: "cache", RC.InfilNodeType.ROUTER: "router", RC.InfilNodeType.SERVER_RACK: "server_rack",
+	RC.InfilNodeType.MAINFRAME: "mainframe"}
 
 
 ## The run enters its first open room, whose type becomes `type` first; returns the room's id.
@@ -104,13 +105,12 @@ func test_a_number_key_on_the_way_out_picks_that_room_at_once() -> void:
 	assert_eq(_scene.street_view.selected_id, String(RunManager.netrun.available_nodes()[0]), "and picks the room")
 
 
-func test_a_number_key_while_the_door_still_closes_over_the_loot_works_too() -> void:
+func test_a_number_key_works_from_the_first_frame_out_of_the_loot() -> void:
 	_enter(RC.InfilNodeType.CACHE)
 	assert_eq(_scene._shown_screen, "loot")
 	Motion.force_live = true
 	_scene.proceed_rewards(true)
-	assert_eq(_scene.passage.id, "out_won")
-	assert_null(_scene.street_view, "the loot page is still there")
+	assert_eq(_scene.passage.id, "out")
 	get_viewport().push_input(_key(KEY_1))
 	assert_null(_scene.passage)
 	assert_eq(_scene.street_view.selected_id, String(RunManager.netrun.available_nodes()[0]))
@@ -170,7 +170,7 @@ func test_the_camera_path_is_pure_and_ends_square_to_the_wall() -> void:
 	var v: StreetRouteView = _scene.street_view
 	var id := String(v.run_state()["options"][0])
 	var room: Dictionary = v.data.rooms()[id]
-	var inside := RoomPath.inside(room, v.rig.pose, 1280.0 / 720.0, 0.97, 0.8)
+	var inside := RoomPath.inside(room, v.rig.pose, 1280.0 / 720.0, 0.97, 1.0)
 	assert_eq(RoomPath.at(v.rig.pose, inside, 0.4, 1.7).to_json(), RoomPath.at(v.rig.pose, inside, 0.4, 1.7).to_json())
 	assert_almost_eq(RoomPath.at(v.rig.pose, inside, 0.0, 1.7).dist, v.rig.pose.dist, 0.001)
 	var wall := Rect2(Vector2.INF, Vector2.ZERO)
@@ -180,17 +180,31 @@ func test_the_camera_path_is_pure_and_ends_square_to_the_wall() -> void:
 	assert_true(wall.encloses(Rect2(Vector2.ZERO, v.rig.size)), "the back wall fills the picture: %s" % wall)
 
 
-func test_the_first_hand_waits_for_the_open_door() -> void:
+## The room itself is on show behind the page, whole, and no other picture of the city.
+func _assert_room_behind() -> void:
+	var v: StreetRouteView = _scene.street_alive()
+	assert_true(_scene.room_behind(), "the room is the page's place")
+	assert_true(v.is_visible_in_tree())
+	assert_false(v.rig.view.covered)
+	assert_false(_scene.site_backdrop.visible)
+	assert_null(_scene._shop_facade)
+	assert_lt(v.rig.pose.dist, 5.0, "the camera stands in it")
+
+
+func test_the_fight_stands_in_the_room_we_walked_into() -> void:
 	Motion.force_live = true
 	_enter(RC.InfilNodeType.ROUTER)
 	assert_eq(_scene.passage.id, "in_fight")
-	_play(0.68)
-	var hand: Array = _scene.combat_scene._hand_box.get_children().filter(func(c: Node) -> bool: return c is ZineCard)
-	assert_gt(hand.size(), 0, "the fight stands behind the door")
+	_play(0.65)
+	var fight: Control = _scene.combat_scene
+	var hand: Array = fight._hand_box.get_children().filter(func(c: Node) -> bool: return c is ZineCard)
+	assert_gt(hand.size(), 0, "the fight is there before the camera stands")
 	assert_eq(hand[0].modulate.a, 0.0, "its hand is not dealt yet")
-	assert_true(_scene.combat_scene._opening_held)
-	_play(0.6)  # the door also waited for the fight's place (`common.wait_s`: no frame is drawn here)
-	assert_false(_scene.combat_scene._opening_held, "the door is open: it deals")
+	_play(3.0)
+	assert_null(_scene.passage)
+	assert_false(fight._opening_held, "it deals")
+	_assert_room_behind()
+	assert_false(fight.arena_backdrop.is_visible_in_tree(), "no other place behind the fight")
 
 
 func test_a_press_on_the_way_into_a_fight_plays_no_card() -> void:
@@ -227,7 +241,7 @@ func test_an_elite_stands_alone_in_its_door_and_leaves_no_trace_on_the_fight() -
 	assert_true(fight._elite_dimmed.is_empty())
 
 
-func test_a_rack_opens_with_a_shutter_onto_its_fight() -> void:
+func test_a_rack_and_a_shop_keep_their_room_too() -> void:
 	Motion.force_live = true
 	_enter(RC.InfilNodeType.SERVER_RACK)
 	assert_eq(_scene.passage.id, "in_rack")
@@ -235,6 +249,21 @@ func test_a_rack_opens_with_a_shutter_onto_its_fight() -> void:
 	assert_null(_scene.passage)
 	assert_not_null(_scene.combat_scene)
 	assert_null(_scene.combat_scene.elite_sticker, "a rack is no elite")
+	_assert_room_behind()
+
+
+func test_a_shop_stands_in_its_room_and_its_board_stays_there() -> void:
+	Motion.force_live = true
+	_enter(RC.InfilNodeType.MAINFRAME)
+	assert_eq(_scene.passage.id, "in_shop")
+	_play(3.0)
+	assert_eq(_scene._shown_screen, "shop")
+	_assert_room_behind()
+	var board: Control = _scene._panel
+	_scene.leave_shop()
+	assert_eq(board.get_parent(), _scene.passage, "we leave it lying")
+	_play(3.0)
+	assert_eq(_scene._shown_screen, "route")
 
 
 func test_the_way_out_never_jumps_at_its_end() -> void:
@@ -251,18 +280,25 @@ func test_the_way_out_never_jumps_at_its_end() -> void:
 	assert_almost_eq(before.yaw, v.rig.pose.yaw, 0.5)
 
 
-func test_a_cache_keeps_its_room_behind_the_loot() -> void:
+func test_the_loot_stays_lying_in_the_room_while_the_camera_leaves() -> void:
 	Motion.force_live = true
 	_enter(RC.InfilNodeType.CACHE)
 	_play(3.0)
-	await get_tree().process_frame
-	await get_tree().process_frame
 	assert_eq(_scene._shown_screen, "loot")
-	assert_true(_scene.room_behind(), "the room is the page's place")
-	assert_true(_scene.background.visible)
-	assert_true(_scene.street_alive().is_visible_in_tree())
-	assert_false(_scene.site_backdrop.visible)
-	assert_lt(_scene.street_alive().rig.pose.dist, 5.0, "the camera stands in it")
+	_assert_room_behind()
+	var loot: Control = _scene._panel
+	var v: StreetRouteView = _scene.street_alive()
+	_scene.proceed_rewards(true)
+	assert_eq(_scene.street_view, v, "no door, no cut: the street page is there at once")
+	assert_eq(loot.get_parent(), _scene.passage)
+	assert_almost_eq(loot.scale.x, 1.0, 0.001, "where it lay")
+	var wall := v.passage_wall()
+	_play(0.25)
+	assert_almost_eq(loot.scale.x, v.passage_wall().size.x / wall.size.x, 0.001, "it goes with the wall of its room")
+	assert_lt(loot.scale.x, 1.0)
+	_play(3.0)
+	await get_tree().process_frame
+	assert_false(is_instance_valid(loot))
 
 
 func test_a_house_in_the_cameras_way_is_seen_as_hiding_the_room() -> void:
@@ -282,18 +318,10 @@ func test_a_house_in_the_cameras_way_is_seen_as_hiding_the_room() -> void:
 	assert_false(hides.call(1.5, 0.0, 0.05, "x"), "a low one")
 
 
-func test_a_sleeping_street_shrinks_only_when_the_door_no_longer_shows_it() -> void:
-	Motion.force_live = true
-	var rig: RouteRig = _scene.street_view.rig
-	var whole := rig.render_px()
-	_enter(RC.InfilNodeType.ROUTER)
-	var kept := false
-	while _scene.passage != null:
-		if _scene.street_view == null:
-			kept = true
-			assert_eq(rig.render_px(), whole, "the leaves are cut from this picture")
-		_scene.passage._process(FRAME)
-	assert_true(kept, "the page came while the passage played")
-	assert_lt(rig.render_px().x, whole.x, "asleep it is small")
-	_scene.street_alive().set_asleep(false)
-	assert_eq(rig.render_px(), whole, "awake it is whole")
+func test_a_street_nobody_sees_is_drawn_small() -> void:
+	var v: StreetRouteView = _scene.street_view
+	var whole := v.rig.render_px()
+	_enter(RC.InfilNodeType.REST)
+	assert_lt(v.rig.render_px().x, whole.x, "headless plays no way in: the street sleeps")
+	v.set_asleep(false)
+	assert_eq(v.rig.render_px(), whole, "awake it is whole")

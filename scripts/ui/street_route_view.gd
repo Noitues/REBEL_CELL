@@ -452,7 +452,7 @@ func passage_begin(room: String, way_in: bool) -> void:
 	rig.complete_move()
 	_pass_street = rig.pose if way_in else _dec_state["pose"]
 	var cm: Dictionary = _cfg().passages["common"]
-	_pass_inside = RoomPath.inside(data.rooms()[room], _pass_street, size.x / maxf(size.y, 1.0), float(cm["margin"]), float(cm["deep"] if _pass_has_door() else cm["deep_still"]))
+	_pass_inside = RoomPath.inside(data.rooms()[room], _pass_street, size.x / maxf(size.y, 1.0), float(cm["margin"]), float(cm["deep"]))
 	_pass_depth = float(StreetRoomKit.frame_of(data.rooms()[room]).get("depth", 0.0))
 	_find_hidden()
 	entry_active = way_in
@@ -465,7 +465,7 @@ func passage_begin(room: String, way_in: bool) -> void:
 		hover_id = ""
 		selected_id = ""
 		rig.set_pose(_pass_inside)
-		rig.set_room_props(room, 0.0 if _pass_has_door() else 1.0)
+		rig.set_room_props(room, 1.0)
 		rig.set_room_walked(room, float(_cfg().rooms["walked_k"]))  # it is ours before the first frame shows it
 
 
@@ -479,12 +479,7 @@ var _pass_hidden := false
 var _pass_depth := 0.0
 
 
-## True when the passage's room has a back door (its wall is the last picture of the way in).
-func _pass_has_door() -> bool:
-	return int((_cfg().rooms["doors"] as Dictionary).get(String(data.rooms()[_pass_room]["kind"]), 0)) != 0
-
-
-## The camera at share `u` of the way in (0 = the street, 1 = at the room's back wall), and the room's props as they leave the frame.
+## The camera at share `u` of the way in (0 = the street, 1 = in the room's window, the whole room before us).
 func passage_camera(u: float) -> void:
 	if _pass_street == null:
 		return
@@ -493,10 +488,16 @@ func passage_camera(u: float) -> void:
 	# Houses that stand before the room's window are cut away as the camera sets off; it never flies through a wall.
 	rig.set_near_cut(maxf(0.0, p.dist - _pass_depth - float(cm["cut_before"])) * smoothstep(0.0, float(cm["cut_from"]), u) if _pass_hidden else 0.0)
 	rig.set_pose(p)
-	if not _pass_has_door():
-		return  # the page of a rest, a workshop or a cache stands in the room: its things stay
-	var out: Array = cm["props_out"]
-	rig.set_room_props(_pass_room, 1.0 - clampf((u - float(out[0])) / maxf(float(out[1]) - float(out[0]), 0.001), 0.0, 1.0))
+
+
+## Where the back wall of the passage's room is on the screen now (px).
+func passage_wall() -> Rect2:
+	var r: Dictionary = data.rooms()[_pass_room]
+	var out := Rect2(Vector2.INF, Vector2.ZERO)
+	for q: Array in r["back"]:
+		var p := rig.to_screen([q[0], q[1], float(q[2]) + float(r.get("ground_z", 0.0))])
+		out = Rect2(p, Vector2.ZERO) if not out.position.is_finite() else out.expand(p)
+	return out
 
 
 ## The street without power by `k` round the passage's room (the hover's grade; 0 = the whole street lit).
@@ -507,11 +508,6 @@ func passage_power(k: float) -> void:
 	_hover_t = 1.0
 	_branch = [_pass_room]
 	_push_grade()
-
-
-## The street picture's own gain inside the passage's room (the grade lifts the lit branch).
-func passage_boost() -> float:
-	return lerpf(1.0, float(_cfg().hover["branch_boost"]), _hover_k)
 
 
 ## The passage's room answers: `k` times its resting light.
@@ -548,7 +544,7 @@ func passage_marks(share: float, link: float, pop: float) -> void:
 func passage_find_street() -> void:
 	_pass_street = _dec_state["pose"]
 	_pass_inside = RoomPath.inside(data.rooms()[_pass_room], _pass_street, size.x / maxf(size.y, 1.0), float(_cfg().passages["common"]["margin"]),
-		float(_cfg().passages["common"]["deep" if _pass_has_door() else "deep_still"]))
+		float(_cfg().passages["common"]["deep"]))
 	_find_hidden()
 
 
@@ -564,7 +560,6 @@ func passage_end() -> void:
 	passage_camera(1.0 if _pass_in else 0.0)
 	if _pass_in:
 		passage_active = false
-		draw_small()
 		return
 	passage_end_street()
 
@@ -595,17 +590,8 @@ func set_asleep(on: bool) -> void:
 	process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
 	if rig != null and rig.view != null:
 		rig.view.covered = on
-		if not on:
-			rig.set_render_share(1.0)
-		elif not passage_active:
-			draw_small()
-
-
-## A sleeping street gives most of its picture memory back. Not while a passage plays: its door is cut from the street's last
-## picture, and a new size empties that (`RoomPassage` calls this when its door is gone).
-func draw_small() -> void:
-	if not visible and rig != null and rig.view != null:
-		rig.set_render_share(float(_cfg().passages["common"]["asleep_px"]))
+		# Nobody sees it: it gives most of its picture memory back.
+		rig.set_render_share(float(_cfg().passages["common"]["asleep_px"]) if on else 1.0)
 
 
 ## Awake again as the street page with no way out played: the decision of the run's position, whole, with its keys.

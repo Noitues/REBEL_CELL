@@ -280,9 +280,11 @@ func opens_tutorial_unprompted(instant: bool) -> bool:
 	return auto_start and not Settings.tutorial_done and RunManager.profile.runs_completed == 0 and not instant
 
 
-## True when the fight's place can be seen (the door of its room opens then).
-func place_ready() -> bool:
-	return arena_backdrop == null or arena_backdrop.place_ready()
+## The fight stands in the room the camera is in: no other place is drawn behind it.
+func stand_in_room() -> void:
+	arena_backdrop.visible = false
+	arena_backdrop.process_mode = Node.PROCESS_MODE_DISABLED
+	heat_city.visible = false
 
 
 ## ELITE FIGHT: its lettering (px), its tilt and its place from the top right corner (px).
