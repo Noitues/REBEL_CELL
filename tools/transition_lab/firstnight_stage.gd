@@ -1,33 +1,40 @@
 class_name FirstnightStage
 extends CityViewStage
 ## Lab: the city view's stage with what the first night needs besides: a camera that can also stand low with a horizon (the title's
-## pose), and Solace's tower as a building (a stand-in for the one group "answer" asks for in G3).
+## pose), and Solace's tower as a building (a stand-in for the one group "end" builds, `end_stills.patch`).
 
 const TOWER := "res://tools/transition_lab/firstnight_tower.gdshader"
 ## Metres: how high the tower stands and how wide half its foot is.
-const HIGH := 760.0
-const FOOT := 130.0
+const HIGH := 900.0
+const FOOT := 150.0
 
 var tower := ShaderMaterial.new()
 
 
-func open(screen: Vector2) -> void:
-	super.open(screen)
+func raise_tower(at_metres: Vector2) -> void:
 	tower.shader = load(TOWER)
 	var node := MeshInstance3D.new()
 	node.name = "Tower"
 	node.mesh = _tower()
 	node.material_override = tower
-	var p := at(CityViewMarks.THEIRS)
-	node.position = Vector3(p.x, 0, p.y) * look.metre
+	node.position = Vector3(at_metres.x, 0, at_metres.y) * look.metre
 	_view.add_child(node)
 
 
+## Smoke over our ground: its puffs are made for the slant, from low down they are too large.
+func smoke(on: bool) -> void:
+	_smoke.visible = on
+
+
 ## City point `p` (metres) on px `on`, the picture `wide` metres across there; `lens` 0 = as the city view.
-func stand(p: Vector2, wide: float, on: Vector2, pitch: float, lens: float) -> void:
+func low(p: Vector2, wide: float, on: Vector2, pitch: float, lens: float) -> void:
 	camera.pitch_deg = pitch
 	camera.fov_deg = lens
-	aim(p, wide, on)
+	camera.ortho = wide * look.metre
+	camera.target = Vector3(p.x, 0, p.y) * look.metre
+	camera.target += camera.target - camera.unproject(on)
+	_eye.transform = camera.transform()
+	_eye.size = camera.ortho
 	_eye.projection = Camera3D.PROJECTION_PERSPECTIVE if lens > 0.0 else Camera3D.PROJECTION_ORTHOGONAL
 	if lens > 0.0:
 		_eye.fov = lens

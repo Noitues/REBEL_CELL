@@ -25,7 +25,7 @@ Filmed (`firstnight_today.tscn -- --edge=B4`, 6 fps), event "Unmarked crate at t
 | 4 | 0.60-0.80 | Camera picture on, text, then the choices | still | picture, title, choices | city -25 % | one row after another | prices as today | all |
 | 5 | the player's time | Reads, chooses | still | the choices | same | none | none | all |
 | 6 | press +0.00-0.35 | CHOSEN stamp, other rows go, one line says what came of it | still | the stamp | same | none | stamp | city |
-| 7 | +0.35-0.70 | Page back into the door; each gain or price flies to its own place while the camera goes to REST | `travel` | the flying sign | city up again | none | hatched on Heat, bar on the house, name of a person | rest |
+| 7 | +0.35-0.70 | Page back into the door; each gain or price flies to its own place while the camera goes to REST | `travel` | the flying sign | city up again | none | Heat hatched, bar on the house, name of a person | rest |
 | 8 | +0.70-0.90 | What was hatched is filled; the sign is gone | REST | where it landed | lamps back | none | none | all |
 
 If the line in 6 is longer than eight words, the page waits for a press.
@@ -52,7 +52,7 @@ Several times a campaign: after a won raid, and every so many runs. Always this 
 - MUST 5. Results fly to their places, as in E2.
 
 ## 7. Open rule questions
-1. Is every hub event at our HQ? *Default: yes, the rules know no other place.*
+1. The browser rules have no hub events; today's two stay, at our HQ (orchestrator).
 2. May it wait? *Default: yes, until somebody is sent. If it must come first: shot 2 starts by itself after the news.*
 3. "Trace the sender" leads into a fight. *Default: today's change of scene, until "rooms" has a door for it: C1 at our own door would fit.*
 4. HP and "a stationed operative" are words of today's rules. *Default: shown as the rules return them.*

@@ -1,17 +1,103 @@
 """Draws the boards of group "firstnight" over the stills of firstnight_stills.tscn: make_firstnight_sheets.py <folder of stills> [sheet ...].
-Layout and marks: tools/city_view_lab/make_sheets.py. The folder also holds four frames of today's game (firstnight_today.tscn):
+Panel = (still, crop or None, title, time, caption, marks). Marks are in px of the 1280x720 still:
+("eye", x, y, r), ("arrow", x0, y0, x1, y1, colour), ("say", x, y, words), ("box", x0, y0, x1, y1), ("no", x, y, r). The folder also holds four frames of today's game (firstnight_today.tscn):
 title_today, fight_today, page_today, event_today. Marked "montage" on the sheet = put together here from such frames."""
+import math
 import sys
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "city_view_lab"))
-import make_answer_sheets as answer
-import make_sheets as ms
-from make_sheets import ANTON, C, OUT, PLEX, R, ROOT, Y, font
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "docs/storyboards/transitions"
+Y, C, R, W = (252, 226, 42), (110, 230, 240), (240, 60, 70), (240, 240, 245)
+ANTON, PLEX = "Anton-Regular", "IBMPlexSansCondensed-Medium"
+KEY = "white dashed ring = the eye    arrows = motion    cyan box = kept free for PAUSE, HQ, CREW    (stills of tools/transition_lab/firstnight_stills)"
 
-HQ, TOWER, HOUSE = (657, 591), (107, 200), (215, 400)
+
+def font(name, px):
+    return ImageFont.truetype(str(ROOT / f"assets/fonts/{name}.ttf"), px)
+
+
+def arrow(d, a, b, col):
+    d.line([a, b], fill=(0, 0, 0), width=7)
+    d.line([a, b], fill=col, width=3)
+    t = math.atan2(b[1] - a[1], b[0] - a[0])
+    d.polygon([b] + [(b[0] - 15 * math.cos(t + s), b[1] - 15 * math.sin(t + s)) for s in (0.45, -0.45)], fill=col, outline=(0, 0, 0))
+
+
+def panel(src, p, w):
+    still, crop, _, _, _, marks = p
+    im = Image.open(src / f"{still}.png").convert("RGB")
+    x0, y0, x1, y1 = crop or (0, 0, 1280, 720)
+    k = w / (x1 - x0)
+    im = im.crop((x0, y0, x1, y1)).resize((w, round((y1 - y0) * k)), Image.LANCZOS)
+    d = ImageDraw.Draw(im)
+    at = lambda x, y: ((x - x0) * k, (y - y0) * k)
+    for m in marks:
+        if m[0] == "eye":
+            (x, y), r = at(m[1], m[2]), m[3] * k
+            for i in range(0, 360, 24):
+                d.arc((x - r, y - r, x + r, y + r), i, i + 14, fill=(255, 255, 255), width=3)
+        elif m[0] == "arrow":
+            arrow(d, at(m[1], m[2]), at(m[3], m[4]), m[5])
+        elif m[0] == "box":
+            d.rectangle((*at(m[1], m[2]), *at(m[3], m[4])), outline=C, width=2)
+        elif m[0] == "no":
+            (x, y), r = at(m[1], m[2]), m[3] * k
+            d.line((x - r, y + r, x + r, y - r), fill=R, width=7)
+        elif m[0] == "say":
+            f = font(PLEX, 15)
+            x, y = at(m[1], m[2])
+            b = d.textbbox((x, y), m[3], font=f)
+            d.rectangle((b[0] - 4, b[1] - 3, b[2] + 4, b[3] + 3), fill=(6, 8, 14))
+            d.text((x, y), m[3], font=f, fill=C)
+    return im
+
+
+def sheet(src, name, title, cols, panels):
+    gap, w = 7, (1600 - 7 * (cols + 1)) // cols
+    h = w * 9 // 16
+    row = h + 78
+    rows = -(-len(panels) // cols)
+    out = Image.new("RGB", (1600, 36 + rows * row), (13, 16, 24))
+    d = ImageDraw.Draw(out)
+    d.text((8, 2), title, font=font(ANTON, 22), fill=Y)
+    d.text((28 + d.textlength(title, font=font(ANTON, 22)), 8), KEY, font=font(PLEX, 15), fill=(190, 196, 206))
+    for i, p in enumerate(panels):
+        x, y = gap + i % cols * (w + gap), 36 + i // cols * row
+        out.paste(panel(src, p, w), (x, y))
+        d.text((x + 2, y + h + 3), p[2], font=font(ANTON, 19), fill=W)
+        t = font(PLEX, 16)
+        d.text((x + w - 2 - d.textlength(p[3], font=t), y + h + 7), p[3], font=t, fill=Y)
+        c = font(PLEX, 15)
+        lines = [""]
+        for word in p[4].split():
+            if d.textlength(lines[-1] + " " + word, font=c) > w - 4:
+                lines.append("")
+            lines[-1] = (lines[-1] + " " + word).strip()
+        assert len(lines) <= 2, (name, p[2], "caption too long")
+        d.multiline_text((x + 2, y + h + 32), "\n".join(lines), font=c, fill=(190, 196, 206), spacing=2)
+    out.save(OUT / f"{name}.jpg", quality=88)
+    print(name, out.size)
+
+
+def front(src, before, after, name, seeds, reach, glow, shut=1.0):
+    """`after` within `reach` px of the nearest of `seeds`, `before` beyond, a torn bright edge between: what the shader has to do."""
+    a, b = (np.asarray(Image.open(src / f"{n}.png").convert("RGB"), float) for n in (before, after))
+    yy, xx = np.mgrid[0:720, 0:1280]
+    d = np.min([np.hypot(xx - x, (yy - y) * 1.5) for x, y in seeds], 0)  # the slant flattens a circle
+    rough = np.random.default_rng(7).random((72, 128)) * 255
+    d = d + np.asarray(Image.fromarray(rough.astype(np.uint8)).resize((1280, 720), Image.BILINEAR), float) / 255 * 26 - 13
+    changed = np.asarray(Image.fromarray((np.abs(a - b).max(2) > 3).astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(5)), float)[..., None] / 255
+    a = a * (1 - changed * (1 - shut))  # shut ground as dark as it is meant to be
+    out = np.where((d < reach)[..., None], b, a)
+    edge = ((d < reach) & (d > reach - 16))[..., None] * changed
+    out = out + edge * np.array(glow, float) * 0.55
+    Image.fromarray(out.clip(0, 255).astype(np.uint8)).save(src / f"{name}.png")
+
+
+TOWER, HOUSE = (100, 230), (215, 400)
 TAG = (18, 6)
 
 
@@ -86,10 +172,6 @@ def terminal(src, chosen=False):
 
 
 def event(src):
-    sign = Image.open(ROOT / "assets/netrun/route/node_terminal.png").convert("RGBA").resize((46, 46), Image.LANCZOS)
-    waits = load(src, "b4_rest")
-    waits.paste(sign, (596, 396), sign)
-    waits.save(src / "v_waits.png")
     for name, box, chosen in (("v_out", (240, 300, 560, 484), False), ("v_page", (500, 150, 1262, 590), False), ("v_chosen", (500, 150, 1262, 590), True)):
         im = load(src, "b4_lean")
         im.paste(terminal(src, chosen).resize((box[2] - box[0], box[3] - box[1]), Image.LANCZOS), box[:2])
@@ -101,17 +183,17 @@ def event(src):
 SHEETS = {
     "A3_first_night": ("A3 THE FIRST NIGHT, 8 s once", 3, [
         ("page_today", None, "TODAY", "0.22 s", "A page slides in. No target, no reason, nothing says what is ours.", []),
-        ("a3_dim", None, "1  START: THE GLASS FALLS AWAY", "0.0-0.5 s", "Behind the start page stood the city all along. It is dark.", [("eye", 107, 190, 120)]),
-        ("theirs_front", None, "2a  FIVE BARS, THEN THEIR LAMPS", "0.5-1.2 s", "The tower lights bar by bar; red lamps run out from it, over roof after roof.", [("eye", 107, 190, 120), ("arrow", 230, 260, 560, 330, R), ("arrow", 190, 330, 330, 560, R)]),
-        ("a3_theirs", None, "2b  THE WORD", "1.2-2.0 s", "Every lamp to the edge of the picture is theirs. Then one breath, darker.", [("eye", 440, 165, 130)]),
-        ("a3_us", None, "3  ONE LIGHT: US", "2.0-2.9 s", "One house flickers on, pink, near us. The only warm thing in the city.", [("eye", 930, 530, 170)]),
-        ("a3_down2", None, "4  UP, OVER OUR CITY", "2.9-4.3 s", "Words wiped, one camera move. Tower and light never leave the picture.", [("eye", 700, 580, 100), ("arrow", 960, 470, 760, 545, C)]),
-        ("a3_choose", None, "5  THE FIRST THING WE DO", "4.3-4.9 s, then the player's time", "Chevrons on our house: here you may choose. Three upgrades come out of it.", [("eye", 657, 583, 60), ("arrow", 655, 510, 645, 440, Y)]),
-        ("a3_stuck", (320, 360, 960, 720), "6a  IT GOES ON THE HOUSE", "0.00-0.35 s after the pick", "The sticker flies home and slaps on. The other two drop.", [("eye", 657, 580, 60), ("arrow", 640, 400, 655, 520, Y)]),
-        ("power_front", (320, 360, 960, 720), "6b  AND THE POWER RUNS OUT", "0.35-1.05 s", "Our own quarter comes up round it, street by street. The player did that.", [("arrow", 700, 560, 780, 520, Y), ("arrow", 610, 600, 540, 580, Y)]),
-        ("a3_lamps", None, "7  START HERE", "1.20-1.70 s", "Three lamps fall beside our ground. One line over all three: no advice.", [("eye", 720, 325, 110)]),
-        ("a3_end", None, "8  END THERE", "1.85-2.50 s", "Red pencil round the same tower. It has been in sight since the first second.", [("eye", 315, 210, 120)]),
-        ("a3_done", None, "9  THE HAND", "2.50-3.10 s", "Three people are dealt, the Heat line comes in at 0. B1 begins. The words stay until the first pick.", [("eye", 200, 640, 180)]),
+        ("a3_dim", None, "1  START: THE GLASS FALLS AWAY", "0.0-0.5 s", "Behind the start page stood the city all along. It is dark.", [("eye", 700, 420, 200)]),
+        ("a3_us", None, "2  ONE LIGHT: US", "0.5-1.3 s", "One house flickers on, pink, near us: the only warm thing in the city.", [("eye", 930, 560, 170)]),
+        ("a3_three", None, "3  OUR THREE SWITCH ON", "1.3-1.9 s", "Harbor, market, mast: district after district from the house outwards.", [("arrow", 900, 480, 560, 400, Y), ("arrow", 980, 470, 1080, 330, Y), ("arrow", 1010, 600, 1180, 660, Y)]),
+        ("theirs_front", None, "4a  FIVE BARS, THEN THEIR LAMPS", "2.1-2.6 s", "The tower lights bar by bar; red lamps run out from it and stop at our border.", [("eye", 100, 190, 120), ("arrow", 230, 260, 560, 300, R), ("arrow", 190, 330, 330, 560, R)]),
+        ("a3_theirs", None, "4b  ALL THE REST: THEIRS", "2.6-3.2 s", "Two words, two colours of light. Nothing in the picture is anybody else's.", [("eye", 440, 205, 130)]),
+        ("a3_down", None, "5  UP, OVER OUR CITY", "3.2-4.5 s", "Words wiped, one camera move. Tower and house never leave the picture.", [("eye", 800, 560, 100), ("arrow", 330, 120, 290, 200, C)]),
+        ("a3_choose", None, "6  THE FIRST THING WE DO", "4.5-4.9 s, then the player's time", "Chevrons on our house, and the choice opens. (stand-in for the page of group panels)", [("eye", 657, 540, 60), ("arrow", 655, 480, 645, 400, Y)]),
+        ("a3_stuck", None, "7  IT GOES ON THE HOUSE", "0.00-0.35 s after the pick", "The sticker flies home and slaps on: a ring runs out to our border.", [("eye", 657, 530, 60), ("arrow", 640, 300, 660, 470, Y)]),
+        ("a3_lamps", None, "8  START HERE", "0.50-1.20 s", "Where the ring crosses the border, lamps fall. One line to each: no advice.", [("eye", 657, 530, 70)]),
+        ("a3_end", None, "9  END THERE", "1.35-1.95 s", "Red pencil round the same tower that has stood there all the time.", [("eye", 330, 150, 130)]),
+        ("a3_done", None, "10  THE HAND", "1.95-2.55 s", "Three people are dealt, Heat comes in at 0. B1 begins. The words stay until the first pick.", [("eye", 200, 640, 180)]),
     ]),
     "A6_tutorial": ("A6 PRACTICE AND BACK: 1.3 s in, 1.2 s home", 3, [
         ("fight_today", None, "TODAY", "0.25 s", "One grey frame, then a fight with a page of text over it. Its place comes later.", []),
@@ -126,7 +208,7 @@ SHEETS = {
     ]),
     "B4_hub_event": ("B4 SOMEBODY AT OUR DOOR: 0.8 s in, 0.7 s out", 3, [
         ("event_today", None, "TODAY", "0.25 s and a dive back", "A page on black, a blind camera, SOLACE in its head, and a pencil that gives advice.", [("no", 1135, 240, 60)]),
-        ("v_waits", None, "1  SOMETHING WAITS", "last of the news, 0.15 s", "The sign of a terminal event lands on our house. Nothing is blocked.", [("eye", 600, 430, 65)]),
+        ("b4_waits", None, "1  SOMETHING WAITS", "last of the news, 0.15 s", "The sign of a terminal event lands on our house. Nothing is blocked.", [("eye", 575, 440, 65)]),
         ("b4_lean", None, "2  LEAN", "0.00-0.45 s", "Press: a lean towards our house, not a dive. The house ends left, page room right.", [("eye", 215, 400, 80), ("arrow", 578, 442, 270, 405, C)]),
         ("v_out", None, "3  THE PAGE COMES OUT OF THE DOOR", "0.30-0.60 s", "Terminal, as in C4, but it is hung on our own house by a wire. (montage)", [("arrow", 250, 400, 620, 330, C)]),
         ("v_page", None, "4  READ, CHOOSE", "0.80 s, then the player's time", "The camera shows OUR door. Heat, hand and city stay in sight. (montage)", [("eye", 1000, 200, 60), ("box", 926, 0, 1078, 52)]),
@@ -138,10 +220,8 @@ SHEETS = {
 
 if __name__ == "__main__":
     folder = Path(sys.argv[1])
-    answer.front(folder, "a3_dim", "title", "theirs_front", [TOWER], 620, (170, 30, 40), 1.0)
-    answer.front(folder, "a3_stuck", "a3_ground", "power_front", [HQ], 90, (255, 235, 150))
+    front(folder, "a3_three", "a3_red", "theirs_front", [TOWER], 620, (170, 30, 40), 1.0)
     practice(folder)
     event(folder)
-    ms.KEY = "white dashed ring = the eye    arrows = motion    cyan box = kept free for PAUSE, HQ, CREW    (stills of tools/transition_lab/firstnight_stills)"
     for n in sys.argv[2:] or SHEETS:
-        ms.sheet(folder, n, *SHEETS[n])
+        sheet(folder, n, *SHEETS[n])

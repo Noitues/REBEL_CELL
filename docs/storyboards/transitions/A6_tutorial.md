@@ -56,8 +56,8 @@ Once or twice per player, so nothing here is long. A press in 4 or 5 is taken as
 **CAMERA:** none. Exists: `STILL` cover, A2's sticker flight, all edges inside the run.
 
 ## 7. Open rule questions
-1. Is the tutorial a run or one fight? The rules here know one fight. *Default: a short run: fight, shop or rest, fight. Until it exists the same two edges stand round today's one fight.*
-2. The box with 12 pages of text over the fight. *Not mine; whoever teaches the fight should know that it hides the place of every blow.*
+1. A short run, nothing kept (orchestrator). Today's rules know only one fight, so **a run needs a rules change**. *Until then the two edges stand round today's fight; what it teaches is not touched.*
+2. The box with 12 pages of text over the fight. *Not changed; whoever owns it should know that it hides the place of every blow.*
 3. Does losing in practice end it? *Default: yes, same way home, no word of blame.*
 4. A campaign is already running: is the focus on BREACH then? *Default: yes.*
 
