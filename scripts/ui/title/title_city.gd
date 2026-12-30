@@ -61,7 +61,7 @@ func open(screen: Control, model: CityViewModel = null, stay: bool = false) -> v
 	world.keep_home(world.at(CityViewModel.HOME))
 	world.finish_home()
 	world.set_spots([])
-	world.end_of_lights(false)
+	world.end_of_lights(0.0)
 	var r := world.rest(_model)
 	rest = WorldPose.new(Vector3(r.x, 0, r.y) * world.look.metre, world.look.yaw_deg, world.look.pitch_deg, r.z * world.look.metre, 0.0)
 	show_from(now)

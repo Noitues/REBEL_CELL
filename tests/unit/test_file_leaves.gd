@@ -18,6 +18,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	Motion.force_live = false
+	World.of_session().drop_street()
 
 
 func after_all() -> void:

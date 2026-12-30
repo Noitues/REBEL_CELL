@@ -34,6 +34,10 @@ var raid: WorldRaid
 var _far: CityFar
 var _pose: WorldPose
 var _open := false
+## The distance (world units) the air is measured by, for a camera that comes close to something: else the air would close round it. 0: how far the pose looks.
+var air_from := 0.0
+## Our own house, once `build_house` put it here.
+var our_house: OurHouse
 var _borrowers: Array[Node] = []
 var _shared: Array[ShaderMaterial] = []  # all that take the World's numbers
 var _house: ShaderMaterial
@@ -298,6 +302,20 @@ func _process(delta: float) -> void:
 		show_from(WorldPose.from(_pose.leaned(1.0, numbers.wait_turn * delta)))
 
 
+## Our own house as a building with a room in it, by the spot of our HQ; made once, the title, the first night and practice share it.
+func build_house() -> OurHouse:
+	if our_house == null:
+		our_house = OurHouse.new(load(PracticeLookData.CONFIG_PATH), look.metre)
+		var p := (at(CityViewModel.HOME) + our_house.look.stands) * look.metre
+		our_house.position = Vector3(p.x, 0, p.y)
+		for m in our_house.materials:
+			m.set_shader_parameter(&"metre", look.metre)
+			m.set_shader_parameter(&"home_tint", Palette.CELL_PINK)
+			_mats.append(m)
+		add_place(our_house)
+	return our_house
+
+
 ## Waits for the houses round our HQ, for who cannot do without them (a film, a still).
 func finish_home() -> void:
 	if _home != Vector2.INF and not _view.has_node("Home"):
@@ -346,9 +364,10 @@ func _house_like(like: ShaderMaterial) -> ShaderMaterial:
 	return m
 
 
-## The game ends, or a campaign was lost: from now on near houses go dark with the front of their ground as well. `on` false: no longer.
-func end_of_lights(on: bool = true) -> void:
-	_give([_house, _home_house] as Array[ShaderMaterial], &"lights_out", 1.0 if on else 0.0)
+## The game ends: from now on near houses go dark with the front of their ground as well. `share`: how dark; 0 takes it
+## back, after a power cut that was not the end (the first night).
+func end_of_lights(share: float = 1.0) -> void:
+	_give([_house, _home_house] as Array[ShaderMaterial], &"lights_out", share)
 
 
 ## Whether the streets glow where a front runs, as they do when power comes; light that goes out for good does not.
@@ -422,7 +441,7 @@ func _levels() -> void:
 	var deep := smoothstep(34.0, 12.0, _pose.pitch) if _pose.lens > 0.0 else 0.0
 	var low := falls(wide, numbers.low) * here
 	var run := falls(wide, numbers.fronts) * here
-	_eye.environment.fog_density = numbers.air * deep * (1.0 - low) / camera.eye_distance()
+	_eye.environment.fog_density = numbers.air * deep * (1.0 - low) / (air_from if air_from > 0.0 else camera.eye_distance())
 	_sky.set_shader_parameter(&"deep", deep)
 	_give(_shared, &"low_eye", deep)
 	_sky.set_shader_parameter(&"low", low)

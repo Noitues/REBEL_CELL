@@ -112,7 +112,8 @@ func put(s: Dictionary) -> void:
 	for i in _leaves.size():
 		_leaves[i].position.x = (-1.0 if i == 0 else 1.0) * _way()
 		_seat(_leaves[i])
-	_rig.set_room_energy(room, _energy * float(s["level"]))
+	var energy := _energy * float(s["level"])
+	_rig.set_room_energy(room, energy if _hall == null else energy / float(StreetRouteConfigData.shipped().rooms["energy_lit"]))  # a hall takes a level
 	var ours := float(s["lime"])
 	_mat.set_shader_parameter(&"plate_k", 1.0)
 	if ours > 0.0:
@@ -127,6 +128,7 @@ func put(s: Dictionary) -> void:
 	_mat.set_shader_parameter(&"lime_run", float(s["run"]))
 	_rig.set_room_walked(room, float(s["lime"]) * float(StreetRouteConfigData.shipped().rooms["walked_k"]))
 	_mat.set_shader_parameter(&"door_open", _way() / _wall.x)  # after the rig, which has its own door in there
+	_mat.set_shader_parameter(&"energy", energy)  # and a hall's most: an open store shines past it
 	put_light(s)
 
 
@@ -141,7 +143,7 @@ func put_light(s: Dictionary) -> void:
 	else:
 		# One lamp in a hall: this one, with the hall's own light.
 		var tint := RoomMaterial.color_of(_hall.kind, bool(_view.data.rooms()[room]["elite"])).lerp(_rgb(StreetRouteConfigData.shipped().rooms["walked_light"]), float(s["lime"]))
-		_mat.set_shader_parameter(&"lamp_gain", float(_hall.look["lamp_gain"]) * float(s["lamp"]))
+		_mat.set_shader_parameter(&"lamp_gain", float((_hall.look["lamp_gain_of"] as Dictionary).get(_hall.kind, _hall.look["lamp_gain"])) * float(s["lamp"]))
 		_mat.set_shader_parameter(&"lamp_tint", tint.lerp(_rgb(_cfg["crack_red"]), red * 0.75))
 	_mat.set_shader_parameter(&"crack", Color(crack.r, crack.g, crack.b, float(s["crack"])))
 
@@ -207,6 +209,7 @@ func _build(view: StreetRouteView, stand: Dictionary, bars: int) -> void:
 	_mat.set_shader_parameter(&"print_mid", _mid.y)
 	_mat.set_shader_parameter(&"livery", _rgb(_cfg["livery"]))
 	_mat.set_shader_parameter(&"livery_k", float(_cfg["livery_k"]))
+	_mat.set_shader_parameter(&"bar_rim", float(_cfg["bar_rim"]))
 	_energy = float(_mat.get_shader_parameter(&"energy"))
 	if _hall != null:
 		_hall.add_child(self)
@@ -370,7 +373,7 @@ func _bar_door(near: float, bars: int) -> void:
 	for i in bars:
 		var kit := LockKit.new()
 		var y := _mid.y + (1.0 if i % 2 == 0 else -1.0) * (0.86 - 0.3 * floorf(i / 2.0)) * collar
-		kit.box(Vector3(0.0, y, 0.15), Vector3(_wall.x * 0.96, 0.15, 0.10), steel * 0.95)
+		kit.box(Vector3(0.0, y, 0.15), Vector3(_wall.x * 0.96, 0.15, 0.10), steel * 0.95, LockKit.STEEL, LockKit.BAR)
 		for x in range(-4, 5):
 			kit.box(Vector3(float(x) * _wall.x * 0.115, y, 0.21), Vector3(0.05, 0.05, 0.02), steel * 1.5)
 		for x: float in [-0.44, 0.44]:

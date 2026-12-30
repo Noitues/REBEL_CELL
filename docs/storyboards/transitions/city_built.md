@@ -14,11 +14,14 @@ Try it: `tools/transition_lab/city_lab.tscn`; with `-- --edge=b1|b1_cross|b2|b2_
 
 All times, sizes and places: `content/config/city_view_look.tres`. The rules' stand-in: `tools/city_view_lab/city_lab_campaign.gd`.
 
-## Joining the real campaign
-1. Fill a `CityViewModel` from the rules' preview, call `open`, and `show_model(model, by)` after every deed (`by`: "repair", "recruit" or nothing).
-2. Listen to the four signals. `photo` and `coin` of `jack_in` are where the dive (B3) starts.
-3. Whoever opens a panel calls `hold(true)`, and `hold(false)` after it: a move stops where it is and goes on; only a photo held by hand goes home. The panel's own photo of the screen hides what shaders still move.
-4. `CityMeshes.of_session().open(city, look)` at game start; the view borrows the city from it.
+## The round: `CityRound`, for who joins the real campaign
+Lab: `tools/transition_lab/round_lab.tscn -- --edge=run|lost|raid`.
+1. `CityMeshes.of_session().open(city, look)` at game start. Make `CityRound.new(seed_of)`, fill a `CityViewModel` from the rules and call `round.view.open`; after every deed `view.show_model(model, by)` (`by`: "repair", "recruit" or nothing). Deeds: `view.bought`, `view.pulled_out`, `view.home_pressed` (something is to be chosen).
+2. `sent(site, person)`: make the run. `in_street`: the camera is the run's; what the run has where goes into `round.way.run_of`.
+3. The run's end: give `run_over(CityTurn.of(site, person, lost, before, after), end)` the `RunEndStage`. Its verb leads up, the news are played, then `free`.
+4. A raid at hand after `free`: `RaidAtHandCity`, `RaidToPosts`. Its board: `raid_on(board, prepared_id, after_of)`; NEXT on its last picture leaves it, then `free`.
+5. `hq_fell(record)`: the raid took our HQ. Board and picture stay; H5 and H6 go on from there.
+6. A panel calls `view.hold(true)`, and `hold(false)` after it.
 
 ## The light (judged beside `plates/city_night.jpg`: `city_plate.jpg`)
 Main roads and the ring are rivers of warm light, all others creeks. Thousands of small warm windows on both sides; tubes and signs only in the heart of a quarter, on our ground. Mean brightness of 255 at REST, signs and lamps left out: ours 66, theirs in open tiers 36, tiers not open yet 26, nobody's 25; red lamps on some high roofs, Solace green on the great blocks. The water has a net of light that moves; what is far off lies in haze; a green beam stands on their HQ.
@@ -40,15 +43,8 @@ While `view.news` is true the view leaves fronts and tower alone; otherwise it p
 
 The older lab (`tools/city_view_lab/city_view_lab.tscn` with `CityViewStage`, `CityViewMarks`, `CityViewHud`, `CityPhoto`) is kept only for the labs built on it; it goes when they have moved.
 
-## Changed from the boards, after seeing it move
-- The signs have words (every first reader guessed), and look for a free spot so that they hide no place.
-- The empty ground round the city is water, with our lights in it.
-- PULL OUT is on the photo of who is locked, in two clicks, with its Heat on the line.
-- A photo in the air shows the name of the place under it above the coin.
-
-## Fresh readers (subagents)
-Named by all: whose ground is whose, who goes where, who is free, money, what REPAIR changes, PULL OUT with its price and its raid (8 to 10 of 10), and since round 3 why somebody is locked (9).
-Still open: their ground reads as asleep, not as hostile (not asked again since the light is new); why ground is shut; what the boss loses, TIER, UPGRADE.
+## Fresh readers
+Named by all: whose ground is whose, who goes where, who is free, money, REPAIR, PULL OUT with its price, and why somebody is locked. Still open: their ground reads as asleep, not hostile; what the boss loses, TIER, UPGRADE.
 
 ## What a frame costs
 At 1280 x 720, by `--edge=measure` (lines that start with MEASURED):
@@ -64,4 +60,4 @@ The time in `_draw` is not in it. **The graphics card is not measured:** this ma
 `python tools/run_windowed.py --allow-main-checkout --log city_measure.log -- res://tools/transition_lab/city_lab.tscn -- --edge=measure`
 
 ## Not done
-The real campaign; sounds; the order paper; a return from a run (E1) and the raid (F2, F6), which are other groups'. The panels' stickers are not drawn here; their room is free. No human reader yet.
+The real campaign and the run itself between `in_street` and `run_over`; sounds; the order paper. The panels' stickers are not drawn here; their room is free. No human reader yet.

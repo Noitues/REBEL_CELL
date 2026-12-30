@@ -114,9 +114,10 @@ void fragment() {
 		if (high > 0.5 && (one > 0.6 || power > 0.5 || great > 0.5) && up > top - 3.0 && length(b) < max(6.0, px * 1.4)) col = mix(vec3(1.0, 0.06, 0.04) * (1.0 + 0.7 * awake), tube, power * 0.6) * (0.55 + 0.45 * step(0.4, fract(rc_time(TIME) * 0.5 + one))) * 1.3;
 	}
 	col *= mix(1.0, 0.45, state.z * (1.0 - spot));
-	col += asleep * state.z;
+	col += asleep * state.z * (1.0 - cv_cut(house.xy));
 	col *= 1.0 + 0.8 * state.w;
 	if (!roof) col += cv_hot(at.xz) * 0.22 * step(up, 14.0);
+	col = cv_home(at.xz, col, (roof ? 1.0 : (left > 0.5 ? 0.8 : 0.45)), up);
 	col = cv_haze(col, 1.0 - SCREEN_UV.y, at.xz);
 	ALBEDO = col * (1.0 - cv_hush(house.xy, spot)) + rb_fire(house.xy, rc_time(TIME)) * (roof ? 0.5 : 0.9);
 }
