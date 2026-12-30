@@ -11,6 +11,9 @@ const ARROW: Array[Vector2] = [Vector2(0.5, 1.0), Vector2(0.5, 0.05), Vector2(0.
 const BOLT: Array[Vector2] = [Vector2(0.62, 1.0), Vector2(0.2, 0.45), Vector2(0.52, 0.5), Vector2(0.36, 0.0), Vector2(0.82, 0.6),
 	Vector2(0.5, 0.56), Vector2(0.62, 1.0)]
 
+## The most straight pieces a shape has (the shaders' room).
+const SEGS := 10
+
 var _look: RunEndLookData = null
 var _house: HousePower = null
 ## The street wall: its left end, the way along it, out of it (plan), its length.
@@ -146,7 +149,7 @@ func _hang_windows(push: float, boards: Array, rooms: Array[Rect2]) -> void:
 		if any:
 			var panes := st.commit()
 			_add(panes, _at(0.0, 0.0, push + _look.pane_out), z)
-			_add_air(panes, _at(0.0, 0.0, push + _look.pane_out), z, true)
+			_add_wet(panes, _at(0.0, 0.0, push + _look.pane_out), z)
 		z += pitch.y
 		floor_i += 1
 
@@ -165,10 +168,10 @@ func _hang_roof(push: float) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var c := Palette.CELL_ACID.srgb_to_linear() * _look.trim_gain
-	_quad(st, 0.0, _wide, _house.roof - _look.neon_tube_bu, _house.roof + _look.neon_tube_bu, c, 1.0)
+	_quad(st, 0.0, _wide, _house.roof - _look.roof_line_bu, _house.roof + _look.roof_line_bu, c, 1.0)
 	var line := st.commit()
 	_add(line, _at(0.0, 0.0, push + _look.pane_out), _house.roof)
-	_add_air(line, _at(0.0, 0.0, push + _look.pane_out), _house.roof, true)
+	_add_wet(line, _at(0.0, 0.0, push + _look.pane_out), _house.roof)
 
 
 ## A shape over each of the largest dead signs; on the bare wall when the house had fewer.
@@ -190,16 +193,17 @@ func _hang_neon(push: float, boards: Array) -> void:
 		var over := b.grow(_look.board_over)
 		_quad(st, over.position.x, over.end.x, over.position.y, over.end.y, _look.board_paint.srgb_to_linear(), 0.7)
 		_add(st.commit(), _at(0.0, 0.0, out), b.position.y)
-		_add(_tube(shape, side, c, _look.neon_tube_bu), _at(mid.x, mid.y, out + _look.pane_out), b.position.y, true)
-		_add_air(_tube(shape, side, c, _look.neon_tube_bu * _look.halo_wide), _at(mid.x, mid.y, out + _look.pane_out), b.position.y, false, true)
-		_add_air(_tube(shape, side, c, _look.neon_tube_bu * _look.halo_wide * 0.6), _at(mid.x, mid.y, out), b.position.y, true, true)
+		var spot := _at(mid.x, mid.y, out + _look.pane_out)
+		_tube(shape, side, c, spot, b.position.y, "tube")
+		_tube(shape, side, c, spot, b.position.y, "halo")
+		_tube(shape, side, c, spot, b.position.y, "wet")
 
 
 ## Our mark on the largest free piece of wall over the door (its rect; empty when there is none).
 func _paint_mark(push: float, boards: Array, rooms: Array[Rect2]) -> Rect2:
 	var side := _look.mark_bu
-	var z := _house.ground + _look.pane_first
-	while z + side < _house.roof - _look.pane_edge:
+	var z := _house.roof - _look.pane_edge - side
+	while z > _house.ground + _look.pane_first:
 		var r := Rect2(_wide - _look.pane_edge - side, z, side, side)
 		if r.position.x >= 0.0 and not _hits(r, boards, rooms):
 			var mi := MeshInstance3D.new()
@@ -214,26 +218,23 @@ func _paint_mark(push: float, boards: Array, rooms: Array[Rect2]) -> Rect2:
 			mi.transform = _at(r.get_center().x, r.get_center().y, push + _look.pane_out)
 			_hang(mi, z, false)
 			return r
-		z += _look.pane_step
+		z -= _look.pane_step
 	return Rect2()
 
 
-## A light in the air: a halo, or (`wet`) the light upside down in the road.
-func _add_air(mesh: ArrayMesh, at: Transform3D, z: float, wet: bool, tube: bool = false) -> void:
+## The panes and the roof line in `mesh` upside down in the road.
+func _add_wet(mesh: ArrayMesh, at: Transform3D, z: float) -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.transform = at
-	if wet:
-		mi.transform = Transform3D(Basis(Vector3.RIGHT, Vector3.DOWN, Vector3.BACK), Vector3(0.0, _house.ground * 2.0, 0.0)) * at
+	mi.transform = _in_road() * at
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://shaders/city/house_ours_air.gdshader")
-	m.set_shader_parameter(&"emit", _emit * (_look.wet_gain if wet else 1.0))
-	m.set_shader_parameter(&"wet", 1.0 if wet else 0.0)
+	m.set_shader_parameter(&"emit", _emit * _look.wet_gain)
 	m.set_shader_parameter(&"ground", _house.ground)
-	m.set_shader_parameter(&"reach", (_house.roof - _house.ground) * 1.3)
+	m.set_shader_parameter(&"reach", (_house.roof - _house.ground) * _look.wet_press * 1.2)
 	mi.material_override = m
-	_hang(mi, z, tube)
+	_hang(mi, z, false)
 
 
 func _hang(mi: MeshInstance3D, z: float, tube: bool) -> void:
@@ -242,13 +243,13 @@ func _hang(mi: MeshInstance3D, z: float, tube: bool) -> void:
 	_from.append(clampf((z - _house.ground) / maxf(_house.roof - _house.ground, 0.01), 0.0, 1.0))
 
 
-func _add(mesh: ArrayMesh, at: Transform3D, z: float, tube: bool = false) -> void:
+func _add(mesh: ArrayMesh, at: Transform3D, z: float) -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.transform = at
 	mi.material_override = _light()
-	_hang(mi, z, tube)
+	_hang(mi, z, false)
 
 
 static func _light() -> ShaderMaterial:
@@ -268,26 +269,42 @@ static func _quad(st: SurfaceTool, x0: float, x1: float, y0: float, y1: float, c
 	for j: int in [0, 1, 2, 0, 2, 3]:
 		st.set_custom_format(0, SurfaceTool.CUSTOM_RGB_FLOAT)
 		st.set_custom(0, c * (top_k if j >= 2 else 1.0))
-		st.set_uv(Vector2(0.0, 9.0))
 		st.add_vertex(Vector3(q[j].x, q[j].y, 0.0))
 
 
-func _tube(line: Array, side: float, c: Color, thick: float) -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var w := thick * 0.5
+## One sign of ours: its `part` "tube", "halo" or "wet" (its picture in the road).
+func _tube(line: Array, side: float, c: Color, at: Transform3D, z: float, part: String) -> void:
+	var segs := PackedVector4Array()
 	for i in line.size() - 1:
-		var a: Vector2 = ((line[i] as Vector2) - Vector2(0.5, 0.5)) * side
-		var b: Vector2 = ((line[i + 1] as Vector2) - Vector2(0.5, 0.5)) * side
-		var d := (b - a).normalized() * w
-		var n := Vector2(-d.y, d.x)
-		var q := [a - d + n, b + d + n, b + d - n, a - d - n]
-		for j: int in [0, 1, 2, 0, 2, 3]:
-			st.set_custom_format(0, SurfaceTool.CUSTOM_RGB_FLOAT)
-			st.set_custom(0, c)
-			st.set_uv(Vector2(0.0, 1.0 if j == 0 or j == 1 else -1.0))
-			st.add_vertex(Vector3(q[j].x, q[j].y, 0.0))
-	return st.commit()
+		var p: Vector2 = line[i]
+		var q: Vector2 = line[i + 1]
+		segs.append(Vector4(p.x, p.y, q.x, q.y))
+	var count := segs.size()
+	segs.resize(SEGS)
+	var spread := 1.3 if part == "tube" else 2.4
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE * side * spread
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/city/house_tube.gdshader") if part == "tube" else preload("res://shaders/city/house_tube_air.gdshader")
+	m.set_shader_parameter(&"segs", segs)
+	m.set_shader_parameter(&"seg_n", count)
+	m.set_shader_parameter(&"light", Vector3(c.r, c.g, c.b))
+	m.set_shader_parameter(&"thick", _look.neon_tube_bu * 0.5 / side)
+	m.set_shader_parameter(&"spread", spread)
+	if part != "tube":
+		m.set_shader_parameter(&"emit", _emit * (_look.wet_gain if part == "wet" else 1.0))
+		m.set_shader_parameter(&"wet", 1.0 if part == "wet" else 0.0)
+	var mi := MeshInstance3D.new()
+	mi.mesh = quad
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.transform = _in_road() * at if part == "wet" else at
+	mi.material_override = m
+	_hang(mi, z, true)
+
+
+## The wet road's mirror: heights upside down under the ground, pressed together so that the whole house answers near its foot.
+func _in_road() -> Transform3D:
+	return Transform3D(Basis(Vector3.RIGHT, Vector3.DOWN * _look.wet_press, Vector3.BACK), Vector3(0.0, _house.ground * (1.0 + _look.wet_press), 0.0))
 
 
 ## 0 .. 1 from a place on the wall: the same house, the same windows.

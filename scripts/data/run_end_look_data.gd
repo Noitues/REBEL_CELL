@@ -49,13 +49,15 @@ const PATH := "res://content/config/run_end_look.tres"
 ## Their boards painted over: the paint, and how far it goes past the board (BU).
 @export var board_paint := Color(0.05, 0.03, 0.07)
 @export var board_over := 0.12
-## The halo round a tube (tube widths), how strong light in the air is, and its reflection in the wet road.
-@export var halo_wide := 5.0
+## How strong light in the air is, its reflection in the wet road, and how far that is pressed together (share of the height).
+@export var wet_press := 0.45
 @export var air_gain := 0.12
-@export var wet_gain := 0.7
+@export var wet_gain := 2.2
+## Half the height of the lime line on the roof edge (BU).
+@export var roof_line_bu := 0.13
 ## Our spray-painted mark: its side (BU) and brightness.
-@export var mark_bu := 1.9
-@export var mark_gain := 1.2
+@export var mark_bu := 2.7
+@export var mark_gain := 2.4
 ## Our lights come up in so many hard steps; a tube flickers for `catch_s` seconds as its step catches.
 @export var steps := 4.0
 @export var catch_s := 0.12
@@ -68,8 +70,8 @@ const PATH := "res://content/config/run_end_look.tres"
 
 @export_group("The camera")
 ## The house we took fills this share of the picture's height, its middle here (shares of the picture).
-@export var hero_high := 0.64
-@export var hero_at := Vector2(0.39, 0.54)
+@export var hero_high := 0.61
+@export var hero_at := Vector2(0.38, 0.52)
 ## How far the camera creeps in while the house changes hands (share of its distance).
 @export var creep := 0.05
 
