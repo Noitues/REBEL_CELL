@@ -82,14 +82,19 @@ func duplicate_state() -> OperativeState:
 
 
 func to_dict() -> Dictionary:
-	return {
+	var out := {
 		"id": String(id), "name": name, "class_id": String(class_id), "rank": rank,
 		"hp": hp, "max_hp": max_hp,
 		"deck": _strings(deck), "slot_slice_ids": _strings(slot_slice_ids),
 		"slot_firmware_ids": _strings(slot_firmware_ids), "daemon_ids": _strings(daemon_ids),
 		"ring_segment_ids": _strings(ring_segment_ids),
-		"alive": alive, "runs_completed": runs_completed, "fights_won": fights_won, "elites_beaten": elites_beaten,
+		"alive": alive, "runs_completed": runs_completed,
 	}
+	if fights_won > 0:  # CREW: additive, absent at default
+		out["fights_won"] = fights_won
+	if elites_beaten > 0:
+		out["elites_beaten"] = elites_beaten
+	return out
 
 
 static func from_dict(d: Dictionary) -> OperativeState:

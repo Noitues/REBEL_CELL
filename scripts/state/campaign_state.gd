@@ -194,13 +194,15 @@ func _raw_dict() -> Dictionary:
 		"heat_purchases": heat_purchases, "pending_boosts": _names(pending_boosts),
 		"disabled_objectives": _names(disabled_objectives), "home_variant_id": String(home_variant_id), "generated": generated.duplicate(true), "assist": assist.duplicate(), "start_class_id": String(start_class_id),
 		"raids_won": raids_won, "raids_lost": raids_lost,
-		"last_raid": last_raid.duplicate(true), "last_run": last_run.duplicate(true), "outcome": outcome,
+		"last_raid": last_raid.duplicate(true), "outcome": outcome,
 	}
 	var theme := corp_theme.to_dict()
 	if not theme.is_empty():  # absent at defaults: campaigns without theme data hash as before WH-02
 		out["corp_theme"] = theme
 	if not next_raid_mods.is_empty():  # EV-01: additive, absent at default
 		out["next_raid_mods"] = next_raid_mods.duplicate()
+	if not last_run.is_empty():  # CREW: additive, absent at default
+		out["last_run"] = last_run.duplicate(true)
 	if venue_event_due >= 0:  # EV-02 hosts: additive, absent at default
 		out["venue_event_due"] = venue_event_due
 	if not carried_combat_mods.is_empty():

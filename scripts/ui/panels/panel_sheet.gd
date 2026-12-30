@@ -8,6 +8,10 @@ const LEAF_HIGH := 32.0
 const LEAF_PX := 18
 const LEAF_GAP := 10.0
 const EYE_AT := Vector2(1112, 27)
+## Half the eye, its corners apart and its lids; its line, a share of the pencil's width.
+const EYE_R := Vector2(15, 9)
+const EYE_STEPS := 12
+const EYE_W := 0.4
 const CARD_GAP := 10.0
 const CARD_MOST := 1.3
 const OFFER_GAP := 10.0
@@ -60,7 +64,7 @@ func build() -> void:
 	_put_leaves()
 	if facts.choice.is_empty():
 		pencil(tr("Only looking"), Vector2(1136, 16))
-		_paint.append(_eye)
+		_eye()
 	first.queue_redraw()
 	rest.queue_redraw()
 	UiTheme.apply(self)
@@ -243,9 +247,25 @@ func _put_leaves() -> void:
 
 
 func _eye() -> void:
+	var strokes: Array[PackedVector2Array] = []
 	for lid: float in [-1.0, 1.0]:
-		rest.draw_arc(EYE_AT + Vector2(0, 9 * lid), 17, (0.18 if lid < 0 else 1.18) * PI, (0.82 if lid < 0 else 1.82) * PI, 16, Palette.PENCIL_PLAN, 2.5, true)
-	rest.draw_circle(EYE_AT, 4.5, Palette.PENCIL_PLAN, true, -1.0, true)
+		var line := PackedVector2Array()
+		for i in EYE_STEPS + 1:
+			var t := float(i) / EYE_STEPS
+			line.append(EYE_AT + Vector2(lerpf(-EYE_R.x, EYE_R.x, t), sin(PI * t) * EYE_R.y * lid))
+		strokes.append(line)
+	strokes.append(PackedVector2Array([EYE_AT - Vector2(2, 0), EYE_AT, EYE_AT + Vector2(2, 0)]))
+	mark(strokes, GreasePencilMark.Ink.PLAN, EYE_W)
+
+
+## A pencil mark on the page.
+func mark(strokes: Array[PackedVector2Array], ink: GreasePencilMark.Ink, share: float) -> void:
+	var m := GreasePencilMark.new()
+	m.ink = ink
+	m.width_share = share
+	rest.add_child(m)
+	for s in strokes:
+		m.add_stroke(s)
 
 
 func _run(all: Array[Callable]) -> void:

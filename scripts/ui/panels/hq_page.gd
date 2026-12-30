@@ -12,6 +12,8 @@ const BOSS_W := 460.0
 const BOSS_PX := 18
 const BOSS_LINE := 34.0
 const BOSS_GAP := 26.0
+## The red slash, a share of the pencil's width.
+const SLASH_W := 0.6
 const HEAT_AT := Vector2(600, 112)
 const HEAT_W := 610.0
 const PLACES_AT := Vector2(600, 196)
@@ -95,9 +97,9 @@ func _boss() -> void:
 			var foot := at
 			var r := Rect2(foot - Vector2(0, BOSS_PX), Vector2(e[1], BOSS_PX + 4.0))
 			_paint.append(func() -> void:
-				PanelKit.say(rest, tr(String(q["name"])).to_upper(), foot, BOSS_PX, Palette.TEXT_LO if q["gone"] else Palette.TEXT_MID)
-				if q["gone"]:
-					PanelKit.slash(rest, r))
+				PanelKit.say(rest, tr(String(q["name"])).to_upper(), foot, BOSS_PX, Palette.TEXT_LO if q["gone"] else Palette.TEXT_MID))
+			if q["gone"]:
+				mark([PackedVector2Array([Vector2(r.position.x - 4.0, r.end.y + 1.0), r.get_center(), Vector2(r.end.x + 4.0, r.position.y - 1.0)])], GreasePencilMark.Ink.THREAT, SLASH_W)
 			target(r.grow(4.0), q)
 			at.x += e[1] + BOSS_GAP
 

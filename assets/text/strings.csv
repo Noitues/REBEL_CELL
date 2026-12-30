@@ -332,6 +332,7 @@ BLOCK %d,BLOCK %d
 BLOCKED at %s: shielded from the next beam,BLOCKED at %s: shielded from the next beam
 BLOOM GAP,BLOOM GAP
 BOSS,BOSS
+BOSS -1,BOSS -1
 BOSS: %s,BOSS: %s
 BOSSES ON FILE,BOSSES ON FILE
 BREACH,BREACH
@@ -339,6 +340,7 @@ BREACH: start the fight at the Central Server.,BREACH: start the fight at the Ce
 BREACH: the hub core's bonus and resistance are off while it lasts.,BREACH: the hub core's bonus and resistance are off while it lasts.
 BREACHED,BREACHED
 BREACHED: your home server fell. The campaign is lost.,BREACHED: your home server fell. The campaign is lost.
+BRINGS A RAID,BRINGS A RAID
 BURN IT,BURN IT
 BUY,BUY
 BUY  %d Cycles (%d left),BUY  %d Cycles (%d left)
@@ -1195,6 +1197,7 @@ HOLD,HOLD
 HOLD is worse than,HOLD is worse than
 HOLDS,HOLDS
 HOLDS %d STEPS,HOLDS %d STEPS
+HOLDS %s,HOLDS %s
 HOLDS: the node survives and keeps fighting.,HOLDS: the node survives and keeps fighting.
 HOME,HOME
 HOME %d (-%d),HOME %d (-%d)
@@ -1451,6 +1454,7 @@ LETHAL: YOU HIT 0,LETHAL: YOU HIT 0
 LETHAL: this turn takes it to 0 HP.,LETHAL: this turn takes it to 0 HP.
 LETHAL: this turn takes you to 0 HP.,LETHAL: this turn takes you to 0 HP.
 LETHAL: this turn takes your last HP. Change the plan before SEND IT.,LETHAL: this turn takes your last HP. Change the plan before SEND IT.
+LEVEL UP,LEVEL UP
 LIEN RECOVERY,LIEN RECOVERY
 LIMITED // slow layer only,LIMITED // slow layer only
 "LIMITED: flash limiter on, slow layer only","LIMITED: flash limiter on, slow layer only"
@@ -2136,6 +2140,7 @@ PROCESSED,PROCESSED
 PROFILE // RECORDS,PROFILE // RECORDS
 PROFILE // THE CELL,PROFILE // THE CELL
 PROFILE UNLOCKS,PROFILE UNLOCKS
+PULL OUT  +%d HEAT,PULL OUT  +%d HEAT
 PUTS %s ON %s,PUTS %s ON %s
 PUTS %s ON YOU,PUTS %s ON YOU
 Pad button glyphs,Pad button glyphs
@@ -2232,6 +2237,7 @@ RESULT:"
 RAID %d,RAID %d
 RAID %d · %d queued,RAID %d · %d queued
 RAID // %s,RAID // %s
+RAID AT %d,RAID AT %d
 RAID AT %d u00b7 %d AWAY,RAID AT %d u00b7 %d AWAY
 RAID AT HEAT %d,RAID AT HEAT %d
 RAID FEED // LIVE,RAID FEED // LIVE
@@ -2491,6 +2497,7 @@ SEALED A,SEALED A
 SEALED B,SEALED B
 SEARCH: %d FOUND,SEARCH: %d FOUND
 SELECTED,SELECTED
+SEND,SEND
 SEND IT,SEND IT
 SFX volume,SFX volume
 SHARE CODES,SHARE CODES
@@ -2518,6 +2525,7 @@ SLOT %s // CELL-%02d,SLOT %s // CELL-%02d
 SNAP,SNAP
 "SNAP: the ring moves to the nearest slice center, a PERFECT aim.","SNAP: the ring moves to the nearest slice center, a PERFECT aim."
 SOCKET IT,SOCKET IT
+SOLACE HQ,SOLACE HQ
 SOLD,SOLD
 SPIN,SPIN
 SPIN %d+,SPIN %d+
@@ -3257,6 +3265,7 @@ THIS TURN,THIS TURN
 THREAT INTEL // SCAN,THREAT INTEL // SCAN
 THREATS STOPPED,THREATS STOPPED
 TIER,TIER
+TIER %d,TIER %d
 TIER DOWN,TIER DOWN
 TITLE,TITLE
 TLE OC-55 / DECAY,TLE OC-55 / DECAY
@@ -3876,6 +3885,7 @@ kept,kept
 kills %d of %d,kills %d of %d
 launch anyway?,launch anyway?
 left,left
+level,level
 lime=you red=target box=view,lime=you red=target box=view
 lo-fi loop: HQ,lo-fi loop: HQ
 load,load
@@ -3930,6 +3940,8 @@ raid,raid
 raid incoming mid-run,raid incoming mid-run
 raids,raids
 reclaim,reclaim
+recruit,recruit
+repair,repair
 reroute,reroute
 rescue an operative,rescue an operative
 reset all,reset all
@@ -3984,6 +3996,7 @@ touches nothing,touches nothing
 ui.raid_intro,"The corp is raiding your HOME SERVER. Place defenses to cut the damage, then START DEFENSE."
 undock_handler,undock_handler
 unlock %d,unlock %d
+upgrade,upgrade
 upgrades,upgrades
 uses a %s card,uses a %s card
 voice only // transcript,voice only // transcript
