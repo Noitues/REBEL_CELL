@@ -16,8 +16,8 @@ const LOUD_GAP := 46.0
 const QUIET_GAP := 22.0
 ## How far a room's bay stands out of its front (BU): farther than any relief of the rules.
 const ROOM_OUT := 0.74
-## Where its back wall is: before the panels that stand out of the kit houses' fronts, or they hide it.
-const ROOM_BACK := 0.26
+## Where its lit back wall is, as far out: before the panels of any front, which would hide it.
+const ROOM_BACK := WorldStreetWindows.OUT
 const SIGN_OUT := 0.5
 ## A lit tile of the rules is a loose one between these lengths (BU): thinner is a tube, longer a lit storey.
 const LOOSE := Vector2(0.14, 2.4)
@@ -43,6 +43,7 @@ var _props_of: WorldStreetProps
 var _room_look: Dictionary = {}
 var _room_lit: ShaderMaterial
 var _window_lit: ShaderMaterial
+var _back := 0.0
 ## The run's rooms: id (r<step>_<lane>) -> its node.
 var _shops := PackedVector2Array()  # places before the shops (metres)
 var rooms: Dictionary = {}
@@ -344,6 +345,18 @@ func _toned(own: Color, s: Dictionary, words: String) -> Color:
 	return own if luck < _look.pink_share else (_look.plain_sign if luck < 0.5 + _look.pink_share * 0.5 else _look.corp_sign)
 
 
+## The ordinary windows stand back (`share` 0 to 1) behind the run's rooms.
+func windows_back(share: float) -> void:
+	_back = share
+	if _window_lit != null:
+		_window_lit.set_shader_parameter(&"stand_back", _look.window_back * share)
+
+
+## How far they stand back.
+func back() -> float:
+	return _back
+
+
 ## The windows of house `r` in their rows, their light on the wall round them, and the stairs outside.
 func _windows(r: Dictionary) -> void:
 	var keep: Array[Rect2] = []
@@ -363,6 +376,7 @@ func _windows(r: Dictionary) -> void:
 		return
 	if _window_lit == null:
 		_window_lit = mats.other(WINDOW)
+		windows_back(_back)
 	var node := MeshInstance3D.new()
 	node.name = "windows"
 	node.mesh = mesh

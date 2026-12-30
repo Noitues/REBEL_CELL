@@ -69,6 +69,9 @@ const CONFIG_PATH := "res://content/config/world_look.tres"
 ## What a lit window throws on its wall, and how far (metres).
 @export var window_throw: float = 0.3
 @export var window_reach: float = 11.0
+## While the run asks where to go the windows round its rooms lose this much of their light and of their warmth, over so many seconds.
+@export var window_back: Vector2 = Vector2(0.42, 0.45)
+@export var window_back_seconds: float = 0.4
 ## The share of houses with a fire escape, and how wide it is (metres).
 @export var stair_share: float = 0.6
 @export var stair_wide: float = 9.0
