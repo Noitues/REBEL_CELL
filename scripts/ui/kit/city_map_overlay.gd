@@ -613,7 +613,7 @@ func _layer(layer_name: String, painter: Callable) -> Control:
 func _process(delta: float) -> void:
 	if _drop.get("waiting", false):
 		var ready: Callable = _drop.get("ready", Callable())
-		if not ready.is_valid() or bool(ready.call()) or Time.get_ticks_msec() - int(_drop["since"]) > Motion.seconds(DROP_WAIT_MOTION) * 1000.0:
+		if not ready.is_valid() or bool(ready.call()) or GameClock.msec() - int(_drop["since"]) > Motion.seconds(DROP_WAIT_MOTION) * 1000.0:
 			_start_drop()
 	if not Fx.effects_enabled() or not is_visible_in_tree():
 		return
@@ -2794,7 +2794,7 @@ func drop_asset(site_id: StringName, ready: Callable = Callable(), label: String
 	if ready.is_valid() and not bool(ready.call()):
 		_drop["waiting"] = true
 		_drop["ready"] = ready
-		_drop["since"] = Time.get_ticks_msec()
+		_drop["since"] = GameClock.msec()
 		_queue_top()
 		return
 	_start_drop()

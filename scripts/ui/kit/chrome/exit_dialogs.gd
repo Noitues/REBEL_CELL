@@ -58,6 +58,16 @@ static func quit(in_run: bool) -> ConfirmDialog:
 	return d
 
 
+## The save failed on the way out: nobody leaves without knowing it (docs/storyboards/transitions/P2_pause_title.md). STAY goes back to the
+## menu, whose row tries again.
+static func not_saved() -> ConfirmDialog:
+	var d := ConfirmDialog.new(tr_word("NOT SAVED. TRY AGAIN"), TextDb.mark("QUIT"), TextDb.mark("STAY"), TextDb.mark("QUIT"),
+		tr_word("The disk refused the save. What you did since the last one is lost if you leave now."), true, "", "")
+	d.name = "NotSaved"
+	d.use_destructive_yes(TextDb.mark("QUIT ANYWAY"))
+	return d
+
+
 ## Gives a quit sticker its key hint (SendItSticker's line keeps the key at every text size).
 static func _hint(b: Button, key: String) -> void:
 	var st := b as SendItSticker

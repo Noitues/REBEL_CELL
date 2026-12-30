@@ -19,6 +19,12 @@ const KEEP := &"keep"
 const PHASES: Array[StringName] = [CREW, PLAN, RUN, EVENT, DOOR, CHOICE, ENDING, REPORT, GAIN, KEEP]
 ## What the view does by itself and a part may take over (`takes`), besides CHOICE, REPORT, GAIN and KEEP: the fire at the end of a raid.
 const PYRE := &"pyre"
+## And what the marks draw on the map by themselves: the roadblocks, the bars of the gates, the bridges with the cross on a street one has shut, the
+## second sticker and the wire of a trap.
+const WALLS := &"walls"
+const GATES := &"gates"
+const BRIDGES := &"bridges"
+const RIGS := &"rigs"
 
 var view: RaidBoardView
 
@@ -33,6 +39,16 @@ func built(_stage: RaidBoardStage) -> void:
 	pass
 
 
+## The camera is `share` of the way in from the city (0 to 1), after the view has put the marks where they are by then.
+func coming(_share: float) -> void:
+	pass
+
+
+## Frame `frame` is on the board, after `before` (empty: none); `jump`: its end state at once. An event's comes when its trap goes off.
+func shown(_before: Dictionary, _frame: Dictionary, _jump: bool) -> void:
+	pass
+
+
 ## The board is in `phase` now; `frame` is what it shows; `jump`: its end state at once.
 func enter(_phase: StringName, _frame: Dictionary, _jump: bool) -> void:
 	pass
@@ -44,6 +60,33 @@ func arrived(_phase: StringName) -> void:
 
 
 func leave(_phase: StringName) -> void:
+	pass
+
+
+## Frame `now` is about to be on the board, that follows on `before`; `jump`: as it is, not as it comes.
+func shows(_before: Dictionary, _now: Dictionary, _jump: bool) -> void:
+	pass
+
+
+## Somebody pressed while a frame played: all of it has happened.
+func finishes() -> void:
+	pass
+
+
+## Where the models stand just now (unit id -> {unit, at: city metres, look: the way it goes, ram}), as the marks have it: a part may change it.
+func stands(_units: Dictionary, _delta: float) -> void:
+	pass
+
+
+## How the map shows unit `u` just now, where that is not as the marks have it: {at: its place (city metres), by: so far off it (px), tick: the way its
+## white tick points}. Empty: as it is.
+func symbol(_u: Dictionary) -> Dictionary:
+	return {}
+
+
+## Draws on layer `layer` of the map: &"under" over the works on the ground, &"pieces" where the roadblocks are, under sites and traps, &"over"
+## over the traps, &"symbols" over the units.
+func draws(_layer: StringName, _on: Control) -> void:
 	pass
 
 

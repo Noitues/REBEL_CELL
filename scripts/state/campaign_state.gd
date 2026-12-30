@@ -57,6 +57,8 @@ var raids_won: int = 0
 var raids_lost: int = 0
 ## Result of the last raid (RaidResult.to_dict()) for the summary screen.
 var last_raid: Dictionary = {}
+## The last run that ended, for the CREW panel: {operative, survived, cycles, heat}. Empty before the first.
+var last_run: Dictionary = {}
 var outcome: int = Outcome.NONE
 ## Plan 2 EV-01: the pending raid modifier a Terminal event left (EventRules.raid_entry), spent by the next raid.
 var next_raid_mods: Dictionary = {}
@@ -199,6 +201,8 @@ func _raw_dict() -> Dictionary:
 		out["corp_theme"] = theme
 	if not next_raid_mods.is_empty():  # EV-01: additive, absent at default
 		out["next_raid_mods"] = next_raid_mods.duplicate()
+	if not last_run.is_empty():  # CREW: additive, absent at default
+		out["last_run"] = last_run.duplicate(true)
 	if venue_event_due >= 0:  # EV-02 hosts: additive, absent at default
 		out["venue_event_due"] = venue_event_due
 	if not carried_combat_mods.is_empty():
@@ -246,6 +250,7 @@ static func from_dict(d: Dictionary) -> CampaignState:
 	c.raids_won = int(d.get("raids_won", 0))
 	c.raids_lost = int(d.get("raids_lost", 0))
 	c.last_raid = d.get("last_raid", {}).duplicate(true)
+	c.last_run = d.get("last_run", {}).duplicate(true)
 	c.outcome = int(d.get("outcome", Outcome.NONE))
 	var theme: Variant = d.get("corp_theme", {})
 	if theme is Dictionary:

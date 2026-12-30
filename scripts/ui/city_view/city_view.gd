@@ -52,18 +52,21 @@ var _tip_at := Vector2.ZERO
 var _dirty := true
 
 
-func _init() -> void:
+## `ground`: the city it is drawn on, when somebody else holds it (the World); else it brings its own.
+func _init(ground: CityViewGround = null) -> void:
 	name = "CityView"
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_NONE
-	stage = CityViewGround.new(look)
+	stage = ground if ground != null else CityViewGround.new(look)
 	marks = CityViewSigns.new(stage, moves)
 	hand = CityHand.new(marks, moves, choice)
 	line = CityHeatLine.new(look)
 	_over.name = "Over"
 	_over.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_over.draw.connect(_draw_tip)
-	for c: Control in [stage, marks, _over, hand, line]:
+	if ground is World:
+		(ground as World).lend(self)
+	for c: Control in ([stage] if ground == null else []) + [marks, _over, hand, line]:
 		add_child(c)
 		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 

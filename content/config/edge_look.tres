@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="EdgeLook" load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://scripts/ui/transition/edge_look.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/edge_look.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
@@ -27,6 +27,11 @@ roof_px = 26.0
 roof_high = Vector2(16, 92)
 window_px = Vector2(5, 7)
 window_lit = 0.2
+wisps = 0.34
+wisp_px = 84.0
+wisp_high = 16.0
+said_px = 40.0
+quit_most = 0.6
 still_hides = 0.62
 lift = 1.06
 lift_shadow = Vector2(5, 7)

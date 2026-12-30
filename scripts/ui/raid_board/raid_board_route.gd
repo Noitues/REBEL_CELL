@@ -15,6 +15,8 @@ const MODEL_R := 0.62
 const HEAD := 20.0
 
 var look: RaidBoardLookData
+## How far a part has all of them written (0 to 1); less than 0: they write themselves.
+var drawn := -1.0
 var _marks: RaidBoardMarks
 ## Of each route: way (corners, with those they have passed), gone (how many of them those are), passes (how many more with this frame's
 ## walk), old (the way before, empty when all of it is right), kept (how many corners at its start and end are the same), whole (nothing of it is: the one before
@@ -135,7 +137,7 @@ func _write(pencil: PencilSet, i: int, q: Dictionary) -> void:
 			_lay(pencil, "route%d_old" % i, [PencilShapes.trim(before, there.x, there.y)] as Array[PackedVector2Array], i, 1.0, clampf(t / look.route_wipe, 0.0, 1.0))
 	if strokes.is_empty():
 		return
-	var line := _lay(pencil, "route%d" % i, strokes, i, 1.0 if q["whole"] else PencilSet.AUTO)
+	var line := _lay(pencil, "route%d" % i, strokes, i, drawn if drawn >= 0.0 else (1.0 if q["whole"] else PencilSet.AUTO))
 	line.wiped_share = clampf(walked / (total - stop) * long / maxf(1.0, line.total_length()), 0.0, 1.0)
 
 
