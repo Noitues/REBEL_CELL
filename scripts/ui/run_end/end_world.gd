@@ -195,7 +195,7 @@ func _show() -> void:
 	if _hold == null or world.street == null:
 		return
 	var off := _k(&"theirs_off")
-	var lamp := Color.BLACK
+	var lamp := _look.name_color * 0.0
 	var up := 0.0
 	if edge == RunEndStage.TAKEN:
 		var lit := HouseOurs.climbed(_k(&"ours_on"), _look)
@@ -255,7 +255,7 @@ func _clear() -> void:
 		world.position = Vector2.ZERO
 		if world.street != null:
 			world.street.mats.erase(_sign)
-			_light(0.0, 0.0, Color.BLACK, 0.0)
+			_light(0.0, 0.0, _look.name_color * 0.0, 0.0)  # no lamp
 	if is_instance_valid(room):
 		room.leave()
 	room = null
