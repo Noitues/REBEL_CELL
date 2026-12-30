@@ -225,7 +225,10 @@ func show_at(t: float) -> void:
 			marks.picked = id if id != case.site else marks.picked
 	light.keep(wanted)
 	light.set_seed(lerpf(tell.light_reach.x, tell.light_reach.y, up))
-	light.set_front(case.site if won and front < 1.0 else 0, front)
+	var dies := case.lost and _dying(t) >= 0
+	light.set_front(case.site if (won and front < 1.0) or (dies and _dying(t) % 2 == 0) else 0, front)
+	if dies:
+		lamps.erase(case.site)
 	var seen := smoothstep(0.55, 0.9, up) if case.site != 0 else 1.0
 	for i in model.in_hand().size():
 		moves.put("p%d" % i, seen if i < case.before.in_hand().size() else 1.0)
@@ -292,6 +295,14 @@ func _model(key: String) -> void:
 	hand.deal(m)
 
 
+## How often the light of the block we lost has changed `t` seconds into the flight (even: it burns); -1: it is over.
+func _dying(t: float) -> int:
+	var n := 0
+	for at in tell.dying:
+		n += 1 if t >= at else 0
+	return n if n < tell.dying.size() else -1
+
+
 ## The lamps (`on`): none while a raid is at hand, none at the place just won, whose own block is the light.
 func _lights(on: bool, won: bool, lamps: Dictionary) -> void:
 	var list := []
@@ -311,7 +322,7 @@ func _runner(up: float, pop: float, locked: bool, seen: float) -> void:
 		hand.photos[i].modulate.a = seen if i != case.runner else 1.0
 	var p := hand.photos[case.runner]
 	var at := marks.px(case.site)
-	var from := Vector4(at.x + BESIDE.x, at.y + BESIDE.y, tell.photo_size, -4.0)
+	var from := Vector4(at.x + BESIDE.x, at.y + BESIDE.y, tell.photo_lost_size if case.lost else tell.photo_size, -4.0)
 	var goal := Vector4(at.x + look.posted_at.x, at.y + look.posted_at.y, look.posted_scale, 3.0 if case.site % 2 == 0 else -3.0)
 	if case.lost:
 		goal = hand._hand_at(case.before.in_hand().find(case.runner))

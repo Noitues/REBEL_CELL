@@ -24,7 +24,7 @@ Filmed with `tools/transition_lab/answer_today.tscn`, 6 fps, won and lost:
 | 4 | 0.60-1.30 | The city comes in round the block. The photo shrinks to its locked size at the site, before the ground lights up | `land`, 1300 m to the lean (lost: REST) | the block: it never leaves its px | our own ground comes in from the edge | coins, hand, at two thirds of the way, together | Heat line |
 | 5 | 1.30-1.45 | Nothing. One breath | still | site | one block ours | none | all |
 
-**After a loss:** the same flight. The block has no light of ours but the lamp: still to take. The photo, crossed, does not stay; it goes to its place in the hand during 4.
+**After a loss:** the same flight. The block's light, ours for a moment, **dies**: off, on, off, on, off within 0.35 s, so the eye knows where it happened; then the lamp is on it again, still to take. The photo, crossed and half as large as a winner's, does not stay; it goes to its place in the hand during 4.
 **Given up** plays as a loss (ruling on runend).
 
 ## 5. Repeats and skips

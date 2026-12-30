@@ -43,6 +43,10 @@ const CONFIG_PATH := "res://content/config/city_news_look.tres"
 @export var light_reach: Vector2 = Vector2(130, 300)
 ## The photo's size beside its light where that half begins, as a share of a card in the hand.
 @export var photo_size: float = 1.5
+## The same for the photo of who did not come back: it crosses our lit city and must not hide it.
+@export var photo_lost_size: float = 0.75
+## A lost block's last light: it goes off, on, off ... at these seconds of the flight's city half and stays off. Then its lamp comes on.
+@export var dying: PackedFloat32Array = [0.12, 0.18, 0.24, 0.31, 0.35]
 
 @export_group("Look")
 ## The front: a step of its edge is this wide (metres). Streets are white-hot for one step and warm for one more; houses follow up to
@@ -69,6 +73,10 @@ func validate() -> PackedStringArray:
 		out.append("gap must not be negative")
 	if black < 0.0 or black >= ground:
 		out.append("black must be shorter than ground")
+	for i in dying.size():
+		if dying[i] <= (dying[i - 1] if i > 0 else 0.0):
+			out.append("dying must rise")
+			break
 	for key: StringName in [&"front_wide", &"front_cluster", &"first_wide"]:
 		if float(get(key)) <= 0.0:
 			out.append("%s must be more than 0 metres" % key)
