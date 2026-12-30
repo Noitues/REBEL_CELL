@@ -2,7 +2,7 @@
 Sheet: `E2_what_changed.jpg`. A = the usual win, B = everything at once, C = a lost run.
 
 ## 1. Idea
-The city itself pays out, and only then comes the price. The order never changes: **WON, GOT, PAID, NEXT**. At the end the player has read no text, knows what is theirs, and is looking at what to do now.
+The city itself pays out, and only then comes the price. The order never changes: **WON, GOT, PAID, NEXT**. At the end the player has read no text and is looking at what to do now.
 
 ## 2. From and to
 - **From:** end of E1: REST, last shown state, photo hanging at the dark site.
@@ -10,7 +10,7 @@ The city itself pays out, and only then comes the price. The order never changes
 - **Carries across:** the photo.
 
 ## 3. Today
-Rings on a small map, a line of text and a news toast; in the browser a page of sentences (code, flow map).
+Filmed after E1: the city page appears with its new numbers. Nothing on the map changes before the eye.
 
 ## 4. Shots
 Only news that exist play, in this order. Between two: 0.15 s with nothing starting.
@@ -42,7 +42,7 @@ Only news that exist play, in this order. Between two: 0.15 s with nothing start
 **Light:** new ground flashes to 130 % at the front, rests at the value of "ours".
 
 ## 5. Repeats and skips
-About 24 times a campaign, mostly 2.1 s or less. No first-time version. **Never blocks:** the new state is true from frame 1; a press on a site or photo ends all news *and* acts; any other press only ends them. What was missed stays readable on the map. Reduce motion and headless: end state at once.
+About 24 times a campaign, mostly 2.1 s or less. **Never blocks:** the new state is true from frame 1; a press on a site or photo ends all news *and* acts; any other press only ends them. What was missed stays readable on the map. Reduce motion and headless: end state at once.
 **Panels:** the news stand still and go on after closing.
 
 ## 6. Build list
@@ -54,9 +54,8 @@ About 24 times a campaign, mostly 2.1 s or less. No first-time version. **Never 
 
 **UI AND MARKS**
 - MUST 3. Photo, padlock and chevrons in turn; one sign "a choice waits", at a photo and at our HQ.
-- MUST 4. Heat line: hatched, fill, crossed, driven by the news; end state handed to F7.
+- MUST 4. Heat line: hatched, fill, crossed; end state handed to F7.
 - MUST 5. Their tower: one bar of light per power, on or off by the rules.
-- NICE: one low hum per district.
 
 ## 7. Open rule questions
 See `group_answer.md`, 5.

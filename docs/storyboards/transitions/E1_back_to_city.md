@@ -10,10 +10,10 @@ We come up for air. The street shrinks to one light, that light is a place in th
 - **Carries across:** `person` (the photo; an empty one after a loss), `place` (the lit house becomes the lit block), `heat` (does not move).
 
 ## 3. Today
-From the code (`_street_reverse_from_page`, `JackSequence.play_out`):
-- After the press the street is built anew before anything moves, waiting up to 600 frames.
-- Then the whole 3.0 s dive plays backwards, a frozen picture holds the load, and a terminal opens and types itself away. It ends on the HQ page, not on the place.
-- The photo is gone from the first frame. Nothing ties the street to the city.
+Filmed with `tools/transition_lab/answer_today.tscn`, 6 fps, won and lost:
+- **13 s from the press to the city** (film time). The street is built anew first; then the end page lies still over the moving street for about 4 s, then the empty street stands for 4 s, then the dive runs backwards.
+- It ends on a wireframe and CONNECTING TO HQ. (My driver starts without a jack-in; after a real one the code opens a terminal there.)
+- Won and lost are the same film but for grey. The person leaves with the page, and the city never says where we were.
 
 ## 4. Shots
 | # | Time | What happens | Camera | Eye, and what leads it | Light and value | Effects | Marks | Quiet |
@@ -45,7 +45,6 @@ About 24 times a campaign, never the first time only: 1.6 s always, load not cou
 
 **LIGHT**
 - MUST 5. One light at the site that survives full dark: `set_hush(1)` with one spot; exists in the lab.
-- NICE: the terminal's last line, `> jack_out.exe`, in the black, only while a load is longer than 1.2 s.
 
 Goes: CRT, falling rain of digits and untyping on the way back.
 
