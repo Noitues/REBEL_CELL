@@ -346,9 +346,14 @@ func _house_like(like: ShaderMaterial) -> ShaderMaterial:
 	return m
 
 
-## The game ends: from now on near houses go dark with the front of their ground as well. Never taken back.
-func end_of_lights() -> void:
-	_give([_house, _home_house] as Array[ShaderMaterial], &"lights_out", 1.0)
+## The game ends, or a campaign was lost: from now on near houses go dark with the front of their ground as well. `on` false: no longer.
+func end_of_lights(on: bool = true) -> void:
+	_give([_house, _home_house] as Array[ShaderMaterial], &"lights_out", 1.0 if on else 0.0)
+
+
+## Whether the streets glow where a front runs, as they do when power comes; light that goes out for good does not.
+func glow_front(on: bool) -> void:
+	_all(&"front_hot", look.front_hot if on else 0.0)
 
 
 static func _give(list: Array[ShaderMaterial], key: StringName, value: Variant) -> void:

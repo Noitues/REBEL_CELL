@@ -10806,3 +10806,9 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The stickers of `ConfirmDialog` wear no lime outline any more; the corner peels (designer, 2026-12-11).
 
 - The test that every tooltip is marked for translation is gone (`test_anim_r5_combat.gd`). The list of words is still exported until the one clean-up, because another test compares it.
+
+## 2026-12-30 - H7, from the campaign's end home to the title (storyboard group "doors")
+- `FileLeaves` (`scripts/ui/title/file_leaves.gd`): their folder is taken away or our sheets slide down, and the camera flies from the end's far pose to the title over one city. In the lab only (`tools/transition_lab/title_from_end.tscn`), because H3 and H6 are not in the game yet.
+- **After a loss the houses round us go dark on the title too**, not only the streets: `World.end_of_lights(false)` takes that back, `TitleCity.open` does so. `World.glow_front(false)`: a front that goes out does not glow white-hot.
+- `TitleCityLook` has five new times ("After a campaign"), checked by its `validate`.
+- For the designer: how long does the title stay dark after a loss? Default: until a new campaign starts.
