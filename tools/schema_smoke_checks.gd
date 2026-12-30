@@ -1484,6 +1484,24 @@ func _city_view_look() -> int:
 	return fails
 
 
+
+
+
+## RaidAtHandLook (a raid comes to hand, F1 / F7): the shipped one validates, bad values are refused by name.
+func _raid_at_hand_look() -> int:
+	var fails := 0
+	var lk: RaidAtHandLook = load("res://content/config/raid_at_hand_look.tres")
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := RaidAtHandLook.new()
+	bad.line = Vector2(1.0, 1.0)
+	bad.ends = 1.0
+	print("Raid at hand look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
 ## WorldLookData, WorldCityLayerData (the one world): the shipped ones validate, bad values are refused by name.
 func _world() -> int:
 	var fails := 0
@@ -1513,5 +1531,7 @@ func _raid_at_hand_look() -> int:
 	bad.ends = 1.0
 	print("Raid at hand look, bad values (expect 2): ", bad.validate().size())
 	if bad.validate().size() != 2:
+
+
 		fails += 1
 	return fails

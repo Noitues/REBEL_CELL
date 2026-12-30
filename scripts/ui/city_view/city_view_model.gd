@@ -5,12 +5,16 @@ extends RefCounted
 ##   sites   id -> {name, kind, at: Vector2 in metres}
 ##   ours, gone   ids; gone: lost in the last raid
 ##   free    id -> {tier, heat, gives: Array of "place" | "level" | "upgrade" | "boss", raid: {} or {from, to, way: PackedVector2Array}};
-##           heat is what a run there adds, raid the one it would bring
-##   crew    [{sign, cls, site (0: free), lost, pull_out (Heat)}]
+##           heat is what a run there adds, raid the one it would bring; with "boss" also power: which of the boss's five it takes
+##   crew    [{sign, cls, site (NOWHERE: free), lost, pull_out (Heat)}]
+##   raid    {} or {to, way, told}: the one that is at hand now. Until it is over no place can be taken. told: another draws its way and ring
 ##   goods   [{do: "repair" | "recruit", price}]
 
-const HOME := 1
-const THEIRS := 12
+## No place: 0 is a place's number too (the rules count from 0).
+const NOWHERE := -1
+## Our HQ, by the rules' own number. Theirs is no district there: it has a number no district has.
+const HOME := 0
+const THEIRS := 30
 
 var sites: Dictionary = {}
 var ours: Array[int] = []
@@ -27,7 +31,9 @@ var money := 0
 ## Our HQ's health in tenths.
 var health := 10
 var open := false
-## The powers their boss still has, as bars of light on the tower, from the foot up.
+var raid: Dictionary = {}
+## Who waits in their HQ, one of five by the campaign's number; the powers they still have, as bars of light on the tower, from the foot up.
+var boss := ""
 var powers: Array[bool] = [true, true, true, true, true]
 
 
@@ -35,7 +41,7 @@ var powers: Array[bool] = [true, true, true, true, true]
 func at_hand() -> Array[int]:
 	var out: Array[int] = []
 	for i in crew.size():
-		if int(crew[i].get("site", 0)) == 0 and not crew[i].get("lost", false):
+		if int(crew[i].get("site", NOWHERE)) == NOWHERE and not crew[i].get("lost", false):
 			out.append(i)
 	return out
 
@@ -44,7 +50,7 @@ func at_hand() -> Array[int]:
 func in_hand() -> Array[int]:
 	var out: Array[int] = []
 	for i in crew.size():
-		if int(crew[i].get("site", 0)) == 0:
+		if int(crew[i].get("site", NOWHERE)) == NOWHERE:
 			out.append(i)
 	return out
 
@@ -52,9 +58,15 @@ func in_hand() -> Array[int]:
 ## The places that can be taken, by id.
 func places() -> Array[int]:
 	var out: Array[int] = []
-	out.assign(free.keys())
-	out.sort()
+	if raid.is_empty():
+		out.assign(free.keys())
+	IdSort.sort_ids(out)
 	return out
+
+
+## Whether a run can go to place `id` now.
+func can_take(id: int) -> bool:
+	return raid.is_empty() and free.has(id)
 
 
 ## The next Heat at which they come.
@@ -63,6 +75,15 @@ func next_line(now: int = -1) -> int:
 		if l > (heat if now < 0 else now):
 			return l
 	return lines.back() if not lines.is_empty() else 100
+
+
+## The Heat line passed last (the first one when none is).
+func last_line() -> int:
+	var out := next_line(0)
+	for l in lines:
+		if l <= heat:
+			out = l
+	return out
 
 
 ## The raid a run at `site` brings (empty: none).
@@ -75,5 +96,7 @@ func in_sight() -> Array[int]:
 	var out := ours.duplicate()
 	out.append_array(places())
 	out.append_array(gone)
+	if not raid.is_empty() and not int(raid["to"]) in out:
+		out.append(int(raid["to"]))
 	out.append(THEIRS)
 	return out

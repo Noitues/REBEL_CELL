@@ -132,6 +132,7 @@ func _init(p_look: RaidBoardLookData = LOOK) -> void:
 	for c: Control in [page, tip]:  # what is told over the board goes on while the board is held
 		c.process_mode = Node.PROCESS_MODE_ALWAYS
 	join(RaidBoardEndings.new())
+	join(RaidBoardHold.new())
 	marks.raid_over.connect(func(jump: bool) -> void:
 		_go_to_the_door(jump)
 		var at_once := jump or Settings.reduce_motion
@@ -446,6 +447,9 @@ func _points_of(what: String) -> PackedVector2Array:
 				out.append_array(marks.held_at())
 			"place", "cause":
 				out.append(_what[one])
+			"near":
+				if _trap >= 0:
+					out.append_array(marks.near_to(_trap, look.number(&"NEAR")))
 	return out
 
 
@@ -521,6 +525,8 @@ func _come(delta: float) -> void:
 	stage.arrive(_arrived)
 	marks.modulate.a = smoothstep(MARKS_FROM, 1.0, _arrived)
 	_hud.modulate.a = marks.modulate.a
+	for p in _parts:
+		p.coming(_arrived)
 
 
 ## The camera is where it goes, and what waited for it is on the board.
@@ -800,6 +806,8 @@ func _put(jump: bool) -> void:
 		for q: Array in b["all"]:
 			stage.works.add(b["kind"], int(q[0]), int(q[1]))
 	crew.show_frame(model, _frame)
+	for p in _parts:
+		p.shown(marks.frame_before(), _frame, jump)
 	if jump:
 		_ask()
 

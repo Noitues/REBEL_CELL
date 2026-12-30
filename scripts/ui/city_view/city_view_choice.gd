@@ -5,14 +5,14 @@ extends RefCounted
 
 const NOBODY := -1
 
-var site := 0
+var site := CityViewModel.NOWHERE
 var person := NOBODY
 var market := false
 
 
 ## Takes place `id` of `m`. False when it cannot be taken or already is.
 func pick(m: CityViewModel, id: int) -> bool:
-	if not m.free.has(id) or id == site:
+	if not m.can_take(id) or id == site:
 		return false
 	site = id
 	return true
@@ -30,8 +30,8 @@ func send(m: CityViewModel, i: int) -> bool:
 func undo() -> bool:
 	if person != NOBODY:
 		person = NOBODY
-	elif site != 0:
-		site = 0
+	elif site != CityViewModel.NOWHERE:
+		site = CityViewModel.NOWHERE
 	else:
 		return false
 	return true
@@ -39,13 +39,13 @@ func undo() -> bool:
 
 ## Both are chosen: the run can start.
 func ready() -> bool:
-	return site != 0 and person != NOBODY
+	return site != CityViewModel.NOWHERE and person != NOBODY
 
 
 ## Keeps what is still possible in `m`.
 func fit(m: CityViewModel) -> void:
-	if not m.free.has(site):
-		site = 0
+	if not m.can_take(site):
+		site = CityViewModel.NOWHERE
 	if not person in m.at_hand():
 		person = NOBODY
 
@@ -54,6 +54,6 @@ func fit(m: CityViewModel) -> void:
 func next_site(m: CityViewModel, step: int) -> int:
 	var all := m.places()
 	if all.is_empty():
-		return 0
+		return CityViewModel.NOWHERE
 	var i := all.find(site)
 	return all[posmod(i + step, all.size())] if i >= 0 else all[0 if step > 0 else -1]

@@ -3,7 +3,7 @@ extends GutTest
 ## the city touches nothing of the rules', and the city view runs on it.
 
 const SCREEN := Vector2(1280, 720)
-const SITE := 13
+const SITE := 1  # ANCHOR HARBOR
 
 var _campaign := CityLabCampaign.new()
 var _world: World
