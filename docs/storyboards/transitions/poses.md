@@ -45,7 +45,7 @@ Two things to know: a near stand names a point 90 m before the eye on its line o
 A press that chooses something sends the camera on from where it is; any other press ends the move at its end pose. Reduce motion: the end pose at once.
 
 ## What each neighbour takes over
-- **Dive into a netrun:** starts at PICKED (or REST for a run that crosses a line), at the site's px, never at the screen's middle. A return (E1) ends at **REST**, first frame with the site at its REST px.
+- **Dive into a netrun:** starts at PICKED (or REST for a run that crosses a line), at the site's px, never at the screen's middle. A return (E1) after a win ends at **PICKED** on the site, the picture we left with, and E2 draws back to REST; after a loss at **REST**.
 - **Raid (F2):** today `RaidBoardStage.arrive()` starts at yaw 135, pitch 40, but round the raid's own middle at 1.5 x its width. It must start at the city's REST city point and width instead, or the city jumps. End pose: the raid's own (`RaidBoardLookData.yaw_deg` 90, `pitch_deg` 58, `_fit`).
 - **Raid over (F6):** the same path backwards, to the REST of the NEW ground.
 - **Doors (A4), title haze:** come down to REST.

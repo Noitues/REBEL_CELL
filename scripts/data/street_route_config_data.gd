@@ -41,7 +41,7 @@ static var _shipped: StreetRouteConfigData = null
 @export var passages: Dictionary = {}
 ## The route on the World's street (`WorldRouteView`): `on` (the run's page stands on it, not on the old city), `city`, `districts`, `map` (the browser's city, its places, whose ground is whose),
 ## `overview_least`, `decision_least` (least
-## metres of street across the picture), `branch_boost` (the hovered branch), `energy_most` (the most a hall shines, whatever its page asks), `overview_pitch`, `overview_up` (degrees the overview looks down, how high above the street it looks at), `room_air` (metres kept round the rooms shown), `hover_lean` (share of the way the camera leans to a room),
+## metres of street across the picture), `branch_boost` (the hovered branch), `energy_most` (the most a hall shines, whatever its page asks), `overview_pitch`, `overview_up` (degrees the overview looks down, how high above the street it looks at), (the halls' own numbers are `passages.common.hall`, there `lamp_gain_of` = a stronger lamp for a kind whose things stand dark before it), `room_air` (metres kept round the rooms shown), `hover_lean` (share of the way the camera leans to a room),
 ## `window_at` (share of the way in at which the camera is before the window),
 ## `shutter_in` (BU the shutters hang behind a window), `shutter_s` (seconds one takes to roll up), `slit` (how far the ones ajar are up, least and most).
 @export var world: Dictionary = {}

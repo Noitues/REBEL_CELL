@@ -279,3 +279,33 @@ func test_a_card_of_the_four_wedge_fight_comes_up_large_with_its_words() -> void
 	for c: BuffCard in all:
 		assert_true(SCREEN.encloses(c.get_global_rect()), c.card["name"])
 	assert_eq(_layer.page().find_children("*", "Control", true, false).filter(func(c: Node) -> bool: return c is SpinnerMini or c is ZineCard).size(), 0, "no wheel of one's own, no card of the old fight")
+
+
+func test_the_game_tells_whose_paper_it_is_and_what_a_class_does_at_a_place() -> void:
+	var page := _open(&"hq", &"street", false) as HqPage
+	var them := RunManager.lookup().get_content(RunManager.campaign.corporation_id) as CorporationData
+	assert_eq(page.facts.corp["letterhead"], CorpPaperPanel.letterhead_of(them))
+	assert_eq(page.facts.powers.size(), them.exploits.size())
+	var memo := page.first.find_children("Memo", "", true, false)[0] as PanelMemo
+	for i in memo.powers.size():
+		assert_true(Rect2(Vector2.ZERO, memo.size).encloses(memo.line_rect(i)), "a line for each, on the sheet")
+	for q in page.facts.people:
+		assert_ne(q["says"], "", "%s brings something to a place" % q["name"])
+
+
+func test_the_offer_in_the_hand_stays_lit_and_the_others_step_back() -> void:
+	FIXTURE.waits = &"root"
+	_layer.close_now()
+	_layer.mode_of = func() -> StringName: return &"city"
+	_layer.facts_of = FIXTURE.read
+	_layer.open(&"hq", &"root")
+	_layer.finish()
+	var page := _layer.page() as HqPage
+	var all := page.find_children("*", "Control", true, false).filter(func(c: Node) -> bool: return c is PanelOffer)
+	(all[1] as PanelOffer).taken.emit()
+	assert_true((all[1] as PanelOffer).lifted)
+	assert_eq(all.map(func(o: PanelOffer) -> bool: return o.modulate.v < 1.0), [true, false, true])
+	assert_eq(all.map(func(o: PanelOffer) -> float: return o.modulate.a), [1.0, 1.0, 1.0], "darker, not paler")
+	page._put_back()
+	assert_eq(all.map(func(o: PanelOffer) -> bool: return o.lifted or o.modulate.v < 1.0), [false, false, false])
+	FIXTURE.waits = &""

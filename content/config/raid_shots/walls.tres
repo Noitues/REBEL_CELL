@@ -34,6 +34,8 @@ numbers = Dictionary[StringName, float]({
 &"RAM_ON": 0.67,
 &"RAM_RUN": 60.0,
 &"RAM_PAST": 6.0,
+&"RAM_ROLL": 12.0,
+&"RAM_FOLLOW": 1.3,
 &"WALL_MAP": 0.35,
 &"WALL_FADE": 0.3,
 &"WALL_DRIVE": 0.38,

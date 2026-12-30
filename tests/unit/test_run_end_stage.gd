@@ -45,6 +45,8 @@ func _netrun() -> Control:
 
 func _ended(kind: String) -> Control:
 	var net := await _netrun()
+	DemoSetup.walk(RunManager.netrun, RunManager.netrun.run.map.layer_count())
+	assert_eq(RunManager.netrun.run.current_node_id, RunManager.netrun.run.map.final_node_id(), "the run stands at its TARGET")
 	DemoSetup.end_run(RunManager.netrun, kind)
 	net._show_current()
 	await _frames()
@@ -65,6 +67,11 @@ func test_a_won_run_says_taken_and_goes_home() -> void:
 	assert_eq(stage.photo.class_id, RunManager.netrun.run.operative.class_id, "and their class's face")
 	_check_print(stage, false)
 	assert_false(stage.waiting(), "nothing to wait for")
+	var place := stage.place as EndStreet
+	assert_not_null(place, "it is seen in the run's street")
+	if place != null:
+		assert_eq(place.room_id, String(RunManager.netrun.run.current_node_id), "the room is the run's own, also when the street stands one behind")
+		assert_not_null(place.house, "so the house that changes hands is found")
 	assert_false(stage.verb.disabled)
 	stage.verb.grab_focus()
 	assert_false(stage.verb.sticker.focus_halo, "no outline on a sticker, its corner peels")
@@ -104,6 +111,7 @@ func test_a_lost_fight_waits_then_falls() -> void:
 	assert_false(stage.waiting())
 	assert_null(net.combat_scene, "the fight is gone")
 	assert_true(stage.verb.visible, "and the way home is there")
+	assert_eq(Dialogue.default_owner(), stage, "what is said stands under the Heat line")
 	_check_print(stage, true)
 
 
@@ -162,10 +170,16 @@ func test_the_look_is_sound() -> void:
 
 func test_our_ground_goes_dark_from_the_outside_in_and_the_hq_last() -> void:
 	var campaign := CityLabCampaign.new()
-	var city: CityViewGround = add_child_autofree(CityViewGround.new(load(CityViewLookData.CONFIG_PATH) as CityViewLookData))
+	var city: World = add_child_autofree(World.new())
 	city.size = Vector2(1280, 720)
 	city.open(CityLabCampaign.CITY, CityLabCampaign.MAP, campaign.from, campaign.to, city.size)
+	city.set_places(campaign.model())
+	city.stand(Vector3(500, 300, 400))
+	var fell := city.shown()
 	var ground := LastGround.new(city, campaign.model(), RunEndLookData.shipped())
+	ground.rise(0.0)
+	assert_true(city.shown().same_as(fell), "the rise starts where the run ended, without a jump")
+	ground.rise(1.0)
 	var order := ground.order()
 	assert_eq(order.size(), campaign.ours.size(), "every district of ours")
 	assert_eq(order[-1], CityViewModel.HOME, "the HQ is the last one")

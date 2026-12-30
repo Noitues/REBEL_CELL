@@ -179,6 +179,11 @@ func _show_room(id: String) -> void:
 		world.street.fronts.make_ours(data.rooms()[id]["bay"], room_walked_of(id))
 
 
+func set_room_bare(id: String, bare: bool) -> void:
+	if id == _hall_id and is_instance_valid(hall):
+		hall.set_bare(bare)
+
+
 func room_mesh(_id: String) -> MeshInstance3D:
 	return null
 
