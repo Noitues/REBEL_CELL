@@ -149,3 +149,18 @@ func test_a_press_ends_a_trap_as_it_is_without_the_film() -> void:
 		assert_false(view.cues.running(), "%s: it has played out" % q[0])
 		assert_false(view._waits, "%s: the trap has gone off" % q[0])
 		assert_same(view.marks.frame(), view.model.frames[int(q[1]) + 1])
+
+
+func test_the_bead_that_power_adds_comes_last_and_its_station_answers() -> void:
+	var view := _open("drop", 1)
+	view.show_frame(2)
+	var beads := view.marks.beads
+	beads.advance(0.0)
+	assert_false(beads.power_for("FOAM").is_empty(), "somebody is on POWER there")
+	assert_true(beads.power_for("ORDERS").all(func(i: int) -> bool: return view.model.data["sites"][i]["kind"] == "POWER"))
+	var id: int = view.marks.caught[0]
+	var last := view.marks.reaches().y
+	assert_almost_eq(beads._late(_unit(view, id)), -last - view.look.number(&"HOLD_POWER_AFTER"), 0.001, "after everybody has theirs")
+	view.show_frame(2, true)
+	beads.advance(0.0)
+	assert_eq(view.marks.since(_unit(view, id)), INF, "shown at once nothing is on its way: all beads are drawn")
