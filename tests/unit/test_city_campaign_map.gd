@@ -131,3 +131,7 @@ func test_who_may_not_go_stays() -> void:
 	map.round.view.go()
 	assert_eq(RunManager.netrun, run, "one run at a time")
 	assert_true(map.round.view.visible)
+	var note := _hq.get_node_or_null(ToastNote.NODE_NAME) as ToastNote
+	assert_not_null(note, "and is told why")
+	assert_ne(note.label.text, "")
+	assert_gt(note.get_index(), map.get_index(), "over the city")
