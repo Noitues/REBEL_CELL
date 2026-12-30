@@ -28,7 +28,7 @@ They paint a door that opens on a painted store, for today's fights in the runni
 |---|---|
 | Rest | Solace's print and cyan band on dirty steel, a lamp over the ring, cabinets along the side walls. Light 0.42 of the full one |
 | Elite, boss | red dark, the ring alone at 1.25, it settles |
-| Won, 1.10 s | papers off, room ours in two steps, 0.25 s nothing, the ring breaks, the store with three stands |
+| Won, 1.10 s | papers off, our lime runs out of the ring, a breath of nothing, the ring breaks, the store and what there is to take |
 | Out | the door stands open and lit as long as the street shows it |
 | Lost, 0.50 s | what was ours goes out from the top, the room to 0.16; the runner's photo, red cross, out of the hub |
 | Boss's phase, 0.55 s | the room drops to 0.2, one of two bars falls off the door, the light comes back redder |
