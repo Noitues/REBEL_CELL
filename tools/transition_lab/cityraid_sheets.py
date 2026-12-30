@@ -21,14 +21,14 @@ SHEETS = {
     "F2_city_to_posts": ("F2 TO THE POSTS: THE TILT, 1.5 s, every raid", 3, [
         ("F2_0.0", None, "1 PRESS", "0.0", "Verb peels, photos drop into their coins, the Heat line lifts.", [("eye", 692, 610, 85), ("arrow", 760, 110, 760, 30, W)]),
         ("F2_0.3", None, "2 THE CITY TIPS", "0.0-1.1", "Under way in the first frame. The raided site goes straight up the picture.", [("eye", 706, 520, 85), ("arrow", 840, 610, 850, 430, W)]),
-        ("F2_0.5", None, "3 ITS LIGHT GOES ON", "0.1-0.95", "From the site outwards, block by block: masses sink, houses rise, the plan's streets go on.", [("eye", 712, 450, 95), ("arrow", 800, 400, 930, 330, C), ("arrow", 620, 400, 500, 330, C)]),
+        ("F2_0.5", None, "3 ITS LIGHT GOES ON", "0.05-0.85", "From the site outwards, block by block: masses sink, houses rise, the plan's streets go on.", [("eye", 712, 450, 95), ("arrow", 800, 400, 930, 330, C), ("arrow", 620, 400, 500, 330, C)]),
         ("F2_0.75", None, "4 THE LINE FINDS THE STREETS", "0.1-0.9", "The one stroke of the city lies down into the streets they will really walk.", [("eye", 640, 470, 120)]),
         ("F2_1.5", None, "5 THE TABLE", "1.1-1.5", "Still. Same site, streets, line and order. The masses have become houses.", [("eye", 724, 285, 85)]),
         ("today_0.0", None, "TODAY: WHERE IT STARTS", "for comparison", "The raid's own middle, 1.5 x wide: the city jumps, the far side has no houses.", []),
     ]),
     "F6_raid_over": ("F6 RAID OVER: BACK TO THE CITY, 3.4 s with everything, 1.1 with nothing", 4, [
         ("F6_0.0", None, "1 ONE MARK IS LEFT", "0.0", "Last frame of leave_board. The red cross.", [("eye", 724, 285, 85)]),
-        ("F6_0.5", None, "2 THE TILT BACK", "0.0-1.1", "F2 backwards. Houses sink, masses rise, our lights come home.", [("eye", 706, 420, 85), ("arrow", 330, 260, 480, 380, C), ("arrow", 1060, 260, 900, 380, C)]),
+        ("F6_0.5", None, "2 THE TILT BACK", "0.0-1.1", "F2 backwards. The plan fades, houses sink, masses rise.", [("eye", 706, 420, 85), ("arrow", 330, 260, 480, 380, C), ("arrow", 1060, 260, 900, 380, C)]),
         ("F6_1.1", None, "3 HOME", "1.1", "REST of the new ground. Still, from here on.", [("eye", 704, 670, 85)]),
         ("F6_1.45", None, "4 IT GOES DARK", "1.2-1.7", "FOUND: the quarter loses its power; who was taken goes out with it.", [("eye", 704, 660, 95)]),
         ("F6_2.0", None, "5 THE HQ PAID", "1.75-2.05", "Its bars break, one after the other. Only if it lost any.", [("eye", 578, 470, 70), ("arrow", 700, 620, 600, 510, W)]),

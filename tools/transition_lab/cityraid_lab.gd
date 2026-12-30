@@ -37,7 +37,6 @@ var line_raid: PackedVector2Array
 var rest: Array  # REST of the ground before the raid, and after it
 var rest_after: Array
 var home := CityIsoCamera.new()  # the raid's own pose
-var home_px := Vector2.ZERO
 var _edge := ""
 var _t := 0.0
 var _aim := 0.0  # how far the crosshair is on the site, for `_draw_over`
@@ -62,15 +61,11 @@ func _ready() -> void:
 		add_child(c)
 		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	city.self_modulate.a = 0.0  # it only holds the camera and the districts' light
-	city.prepare(model, "works")
+	city.prepare(model, "works", FIX + "city.json")
 	city.open(size)
 	city.set_look(1)
 	raid.show_raid(model, size)
 	raid.set_light(model.frames[0])
-	(raid._meshes["building"] as MeshInstance3D).mesh = city.near
-	(raid._meshes["shadow"] as MeshInstance3D).mesh = city.shades
-	(raid._meshes["ground"] as MeshInstance3D).mesh = city.land
-	(raid._meshes["street"] as MeshInstance3D).mesh = city.roads
 	home = raid.camera.copy()
 	world = CityRaidWorld.new(city, raid)
 	marks = CityViewMarks.new(city)
@@ -183,24 +178,15 @@ static func _even(line: PackedVector2Array) -> PackedVector2Array:
 ## The camera `s` of the way from REST `from` to the raid's pose. The raided site goes straight across the screen from where it was to where it will be;
 ## the width changes by ratio, so nothing seems to stop or rush.
 func _pose(from: Array, s: float) -> void:
-	var cam := home.copy()
 	var at := city.at(SITE)
-	home_px = home.project(Vector3(at.x, 0, at.y) * city.look.metre)
-	var there := cam.copy()
+	var held := Vector3(at.x, 0, at.y) * city.look.metre
+	var there := home.copy()
 	there.yaw_deg = CityViewStage.SLANT.x
 	there.pitch_deg = CityViewStage.SLANT.y
 	there.ortho = float(from[1]) * city.look.metre
 	_put(there, from[0], from[2])
-	var rest_px := there.project(Vector3(at.x, 0, at.y) * city.look.metre)
-	cam.yaw_deg = lerpf(there.yaw_deg, home.yaw_deg, s)
-	cam.pitch_deg = lerpf(there.pitch_deg, home.pitch_deg, s)
-	cam.ortho = there.ortho * pow(home.ortho / there.ortho, s)
-	_put(cam, at, rest_px.lerp(home_px, s))
-	city.look_with(cam)
-	raid.camera.yaw_deg = cam.yaw_deg
-	raid.camera.pitch_deg = cam.pitch_deg
-	raid.camera.ortho = cam.ortho
-	raid.camera.target = cam.target
+	HeldPose.of(there, held).mix(HeldPose.of(home, held), s).put(raid.camera)
+	city.look_with(raid.camera)
 	raid._aim()
 
 
@@ -213,26 +199,31 @@ func _put(cam: CityIsoCamera, at: Vector2, on: Vector2) -> void:
 ## How far the raid's light has come from the site (metres), and with it the change from masses to houses.
 func _front(metres: float) -> void:
 	world.front(city.at(SITE), metres)
-	for c: Node3D in [raid.props, raid.works, raid.effects, raid.figures]:
-		c.visible = metres > FULL
 	var env := raid._eye.environment
 	var k := clampf(metres / FULL, 0.0, 1.0)
 	env.glow_intensity = lerpf(0.8, raid.look.bloom, k)
 	env.glow_hdr_threshold = lerpf(0.95, 1.0, k)
 
 
+## What stands in the streets of the raid (barricades, cars, foam) comes up out of the ground, `up` 0 to 1 of the way.
+func _things(up: float) -> void:
+	for c: Node3D in [raid.props, raid.works, raid.effects, raid.figures]:
+		c.visible = up > 0.0
+		c.scale.y = maxf(up, 0.01)
+
+
 ## The light front in F2 at time `t` (metres).
 static func _reach(t: float) -> float:
-	return ease(_part(t, 0.1, 0.95), 2.2) * 9000.0
+	return ease(_part(t, 0.05, 0.85), 2.2) * 9000.0
 
 
 static func _part(t: float, from: float, to: float) -> float:
 	return clampf((t - from) / (to - from), 0.0, 1.0)
 
 
-## A move that answers a press: under way in its first frame, a long settle.
+## The shared ease "answer" (docs/storyboards/SHARED.md): under way in its first frame, a long settle.
 static func _answer(x: float) -> float:
-	return lerpf(smoothstep(0.0, 1.0, x), 1.0 - pow(1.0 - x, 2.2), 0.6)
+	return 1.0 - pow(1.0 - x, 3.0)
 
 
 static func _slap(t: float, from: float) -> float:
@@ -294,6 +285,7 @@ func _edge_marks(edge: String, t: float) -> void:
 			verb.visible = t >= 2.5
 			verb.scale = Vector2.ONE * maxf(_slap(t, 2.5), 0.01)
 			_front(0.0)
+			_things(0.0)
 		"F2":
 			q["heat"] = 52
 			s = _answer(_part(t, 0.0, TILT))
@@ -306,11 +298,11 @@ func _edge_marks(edge: String, t: float) -> void:
 		"F6":
 			q["heat"] = 52
 			q["hq"] = 10 if burned else 10 - roundi(3.0 * _part(t, 1.75, 2.05))
-			s = 1.0 - ease(_part(t, 0.0, TILT), -1.8)
+			s = 1.0 - smoothstep(0.0, 1.0, _part(t, 0.0, TILT))
 			city.set_hush(0.28 * (1.0 - _part(t, 2.0, 2.4)))
 			_cross = 1.0
 			_dead = _part(t, 1.2, 1.7)
-	(raid._meshes["plan"] as MeshInstance3D).visible = edge != "F6"
+	world.plan(1.0 - _part(t, 0.0, 0.4) if edge == "F6" else 1.0)
 	var from := rest if edge != "F6" else rest_after
 	if edge == "F1":  # makes room for their start
 		var k := smoothstep(0.0, 1.0, _part(t, 0.0, 0.6))
@@ -318,8 +310,10 @@ func _edge_marks(edge: String, t: float) -> void:
 	_pose(from, s)
 	if edge == "F2":
 		_front(_reach(t))
+		_things(_part(t, 0.8, 1.05))
 	elif edge == "F6":
-		_front(_reach(1.05 - t))
+		_front(_reach(0.9 - t))
+		_things(1.0 - _part(t, 0.0, 0.3))
 	var free := FREE.duplicate()
 	if edge == "F2" or (edge == "F6" and t < 2.7):
 		free.clear()
@@ -434,13 +428,11 @@ func _draw_over() -> void:
 ## The hand-over in numbers: blocks of the quarter, how long each takes to change, how many change at once, and how high both builds are.
 func _count() -> void:
 	var metre := city.look.metre
-	var b: Array = model.data["box"]
-	var box := Rect2(b[0], b[1], b[2] - b[0], b[3] - b[1]).grow(city.look.detail_far)
 	var ways: Array[float] = []
-	for block in model.city.blocks:
-		var mid := PencilShapes.bounds(block).get_center()
-		if box.has_point(mid):
-			ways.append(mid.distance_to(city.at(SITE)) + 350.0)  # half of the torn edge
+	var box := Rect2(city.far.blocks.middles[city.near.quarter[0]], Vector2.ZERO)
+	for b in city.near.quarter:
+		ways.append(city.far.blocks.middles[b].distance_to(city.at(SITE)) + 350.0)  # half of the torn edge
+		box = box.merge(PencilShapes.bounds(model.city.blocks[b]))
 	ways.sort()
 	var frames := 0
 	var most := 0
@@ -464,7 +456,7 @@ func _count() -> void:
 	for i: int in busy:
 		fastest = mini(fastest, busy[i])
 	print("COUNT %d of %d blocks in the quarter; they change from %.2f to %.2f s, each in %d frames of 1/60 s or more, at most %d at once" % [ways.size(), model.city.blocks.size(), first / 60.0, last / 60.0, fastest, most])
-	for q: Array in [["masses", (raid._view.get_node("FarMass") as MeshInstance3D).mesh, 1.0], ["houses", city.near, 1.0 / metre]]:
+	for q: Array in [["masses", (raid._view.get_node("FarMass") as MeshInstance3D).mesh, 1.0], ["houses", city.near.houses, 1.0 / metre]]:
 		var a := (q[1] as ArrayMesh).surface_get_arrays(0)
 		var who: PackedFloat32Array = a[Mesh.ARRAY_CUSTOM1]
 		var ups := {}
