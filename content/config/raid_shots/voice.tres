@@ -18,6 +18,18 @@ lists = Dictionary[StringName, Array]({
 {"on": "sprung", "do": "hush", "look": "held", "by": 0.45, "round": 60.0},
 {"on": "turned", "after": 0.6, "do": "leave", "to": 0.55},
 {"on": "turned", "after": 0.6, "do": "out"}
+],
+&"DARK": [
+{"on": "called", "do": "look", "look": "held", "wide": 260.0, "at": Vector2(0.5, 0.54), "to": 0.55},
+{"on": "there", "after": 0.1, "do": "spring"},
+{"on": "sprung", "after": 2.1, "do": "leave", "to": 0.6},
+{"on": "sprung", "after": 2.1, "do": "out"}
+],
+&"DARK_LATER": [
+{"on": "called", "do": "look", "look": "held", "wide": 260.0, "at": Vector2(0.5, 0.54), "to": 0.55},
+{"on": "there", "do": "spring"},
+{"on": "sprung", "after": 1.15, "do": "leave", "to": 0.55},
+{"on": "sprung", "after": 1.15, "do": "out"}
 ]
 })
 numbers = Dictionary[StringName, float]({
@@ -28,5 +40,17 @@ numbers = Dictionary[StringName, float]({
 &"TURN_ABOUT": 0.4,
 &"ARROWS_WRITE": 0.35,
 &"ARROWS_LONG": 190.0,
-&"WALK_OFF": 40.0
+&"WALK_OFF": 40.0,
+&"DARK_COMES": 0.55,
+&"DARK_MAP": 0.5,
+&"DARK_STEPS": 7.0,
+&"DARK_ON": 0.25,
+&"BLACK": 0.3,
+&"TORCH_APART": 0.15,
+&"TORCH_ALL": 0.4,
+&"TORCH_ON": 0.12,
+&"FEEL_AFTER": 0.3,
+&"FEEL_TAKES": 0.5,
+&"FEEL_STAYS": 0.7,
+&"FEEL_FAR": 0.5
 })

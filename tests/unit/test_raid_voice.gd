@@ -35,6 +35,7 @@ func _view(raid: String, at: int) -> RaidBoardView:
 	add_child_autofree(view)
 	view.size = Vector2(1280, 720)
 	view.join(RaidBoardVoice.new())
+	view.join(RaidBoardDark.new())
 	view.open(RaidBoardModel.read(DIR + "raid_%s.json" % raid, _city, RaidBoardBook.read(DIR + "book.json")), at)
 	return view
 
@@ -133,3 +134,73 @@ func test_arrows_say_where_to_and_no_more() -> void:
 	for uv: Vector2 in mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]:
 		most = maxf(most, uv.x)
 	assert_lt(most, view.look.arrow_step * RaidBoardArrows.MOST)
+
+
+func _dark(view: RaidBoardView) -> RaidBoardDark:
+	return view._parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardDark)[0]
+
+
+func test_a_blackout_ends_the_same_however_it_is_seen() -> void:
+	for how: String in ["first", "later", "map", "press", "reduced"]:
+		Settings.reduce_motion = how == "reduced"
+		var view := _view("dark", 0)
+		view.event.off = how == "map"
+		view.event.force = RaidBoardEvent.Length.LATER if how == "later" else RaidBoardEvent.Length.FIRST
+		watch_signals(view)
+		view.show_frame(1)
+		if how == "press":
+			simulate(view, 50, 0.02)
+			view.finish()
+		assert_lt(_plays(view), 3.3, how)
+		simulate(view, 150, 0.02)
+		assert_eq(_dark(view)._t, INF, "%s: it is over" % how)
+		assert_true(view.stage.props.dark_told.is_empty(), how)
+		var z: Dictionary = view.marks.frame()["dark"][0]
+		assert_gte(view.stage.props.dark_front(int(z["at"])), view.stage.reach_of(z), "%s: all of it is dark" % how)
+
+
+## Whether the dark that the street is drawn with only grows, to well after the board has played.
+func _only_grows(view: RaidBoardView) -> bool:
+	var last := Vector2.ZERO  # its reach, its strength
+	var begun := false
+	for i in 260:
+		simulate(view, 1, 0.02)
+		var spot := view.stage._spots(view.marks.frame()["dark"])[0]
+		if not begun and _dark(view)._t == INF:
+			continue
+		begun = true
+		if spot.z < last.x - 0.001 or spot.w < last.y:
+			return false
+		last = Vector2(spot.z, spot.w)
+	return begun
+
+
+func test_first_the_dark_then_nothing_then_the_torches_one_by_one() -> void:
+	var view := _view("dark", 0)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.show_frame(1)
+	var part := _dark(view)
+	var torches: Array[int] = []
+	var ran := -1.0
+	assert_true(_only_grows(view), "close: no light comes back")
+	view = _view("dark", 0)
+	view.event.off = true
+	view.show_frame(1)
+	assert_true(_only_grows(view), "on the map: nor there")
+	view = _view("dark", 0)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.show_frame(1)
+	part = _dark(view)
+	for i in 170:
+		simulate(view, 1, 0.02)
+		if part._t == INF:
+			continue
+		var front := view.stage.props.dark_front(part._corner)
+		assert_gte(front, ran, "the dark never draws back")
+		ran = front
+		var n := view.stage.figures.torches.size()
+		if part._t < part._takes + part._n(&"BLACK"):
+			assert_eq(n, 0, "no torch yet")
+		elif torches.is_empty() or n > torches[-1]:
+			torches.append(n)
+	assert_eq(torches.filter(func(n: int) -> bool: return n > 0), [1, 2] as Array[int])
