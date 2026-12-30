@@ -89,7 +89,12 @@ func of(before: Dictionary, now: Dictionary) -> Dictionary:
 			q["street"] = int(c["street"])
 		if trap < 0 and int(q["street"]) < 0:
 			q["corner"] = int(c["corner"])
-		q["place"] = _model.corners[trap] if trap >= 0 and street < 0 else (_model.middle(int(q["street"]))[0] if int(q["street"]) >= 0 else _model.corners[int(c["corner"])])
+		if street >= 0:
+			q["place"] = RaidBoardDrops.spot(_model, street, look.number(&"DROP_IN"))
+		elif trap >= 0:
+			q["place"] = _model.corners[trap]
+		else:
+			q["place"] = _model.middle(int(q["street"]))[0] if int(q["street"]) >= 0 else _model.corners[int(c["corner"])]
 	elif trap >= 0:
 		q["what"] = TRAP
 		for t: Dictionary in before["traps"]:
@@ -103,7 +108,7 @@ func of(before: Dictionary, now: Dictionary) -> Dictionary:
 		q["place"] = _model.middle(int(wall["street"]))[0]
 	elif street >= 0 and not (now["combos"] as Array).is_empty():
 		q["what"] = BOX
-		q["place"] = _model.middle(street)[0]
+		q["place"] = RaidBoardDrops.spot(_model, street, look.number(&"DROP_IN"))
 	else:
 		return {}
 	if q["what"] in [TRAP, WALL]:
@@ -143,6 +148,8 @@ func _list_of(q: Dictionary, before: Dictionary, now: Dictionary) -> StringName:
 		return StringName(own + "_AGAIN") if look.has_list(StringName(own + "_AGAIN")) else &"AGAIN"
 	if q["what"] == TRAP and caught_in(_model, before, now).is_empty():
 		own = StringName(own + "_ALONE")  # nobody to look at
+	if q["what"] == NAME and int(q["street"]) >= 0 and look.has_list(StringName(own + "_FAR")) and RaidBoardDrops.under(_model, int(q["street"])).is_empty():
+		own = StringName(own + "_FAR")  # all it hits stand streets away
 	if q["length"] == Length.LATER and look.has_list(StringName(own + "_LATER")):
 		return StringName(own + "_LATER")
 	return own if look.has_list(own) else &"TRAP"

@@ -18,6 +18,10 @@ uniform float stuff = 0.0; // 0 the map, 1 down in the street
 uniform float metre = 0.1;
 uniform float road_half = 18.0;
 uniform float lamp_step = 64.0;
+uniform vec4 crossing; // a JAM's: world x, z, how far its road is wet, and whether there is one
+uniform vec2 signal; // where its traffic light begins in the wet (metres from the middle, to the right and towards the camera)
+uniform vec3 signal_tone : source_color = vec3(0.0); // what it shows
+uniform float signal_lit = 0.0; // 0: it is out
 uniform vec4 stands[12]; // units (world x, z, reach): no lamp post hides one
 varying vec3 at;
 
@@ -152,7 +156,23 @@ void fragment() {
 			}
 		}
 	}
-	if (kind == CORNER) col *= 1.25;
+	if (crossing.w > 0.5 && (kind == ROAD || kind == CORNER)) { // wet asphalt in the middle of the crossing, and the lights round it on their heads in it
+		vec2 e = normalize(eye.xz), q = (at.xz - crossing.xy) / metre;
+		vec2 seen = vec2(dot(q, vec2(e.y, -e.x)), dot(q, e)); // to the right, and towards the camera
+		float lies_wet = 1.0 - length(q) / (crossing.z / metre) + 0.9 * (rb_cloud(m * 0.07 + 7.0) - 0.5) + 0.12 * (fine - 0.5);
+		float pool = smoothstep(0.0, 0.03, lies_wet);
+		float ripple = step(0.52, rb_noise(vec2(seen.x * 0.09, seen.y * 0.4) + 11.0));
+		col = mix(col, asphalt * night * (0.2 + 0.1 * ripple) + vec3(0.003, 0.009, 0.017) * (1.0 + 1.6 * ripple), pool * 0.85);
+		vec2 d = seen - signal;
+		for (int k = 0; k < 2; k++) { // the traffic light; the street lamp behind the crossing
+			vec2 o = k == 0 ? d : seen - vec2(5.0, -17.0);
+			float wave = rb_noise(vec2(o.y * 0.9, 5.0 + float(k) * 7.0)), other = rb_noise(vec2(o.y * 0.8, 31.0 + float(k) * 7.0));
+			float image = step(0.0, o.y) * step(o.y, 26.0) * step(-0.5 - 2.4 * wave, o.x) * step(o.x, 0.5 + 2.4 * other) * step(0.3, rb_noise(vec2(o.y * 0.85, 2.0 + float(k) * 5.0)));
+			float glow = exp(-(o.x * o.x + (o.y - 9.0) * (o.y - 9.0) * 0.4) / 60.0);
+			col += (k == 0 ? signal_tone * signal_lit : lamp * vec3(0.8, 0.5, 0.22)) * pool * (0.34 * image * (1.0 - o.y / 34.0) + 0.045 * glow);
+		}
+	}
+
 
 	if (kind != LAMP) col = rb_cap(col, 0.42);
 	col = mix(rb_linear(far_tone) * (kind == WALK ? 1.5 : 1.0), col, stuff);

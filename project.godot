@@ -158,6 +158,10 @@ open_settings={
 
 [shader_globals]
 
+clock_stood={
+"type": "float",
+"value": 0.0
+}
 reduce_effects={
 "type": "float",
 "value": 0.0

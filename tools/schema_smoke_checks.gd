@@ -19,6 +19,7 @@ func run() -> int:
 		+ _b082_tide_look() \
 		+ _raid_board_look() \
 		+ _run_end_look() \
+		+ _city_news_look() \
 		+ _edge_look() \
 		+ _city_view_look() \
 		+ _raid_at_hand_look() \
@@ -27,7 +28,8 @@ func run() -> int:
 		+ _world() \
 		+ _raid_to_posts_look() \
 		+ _title_city_look() \
-		+ _raid_end_look()
+		+ _raid_end_look() \
+		+ _hq_edge_look()
 
 
 ## Plan 2 WH-02: CampaignConfigData's "Corp theme" section ships the WH-01 tables' defaults
@@ -1458,6 +1460,15 @@ func _raid_end_look() -> int:
 	return fails
 
 
+## CityNewsLookData (the city's news after a run): the shipped one validates, a bad value is refused by name.
+func _city_news_look() -> int:
+	var lk: CityNewsLookData = load(CityNewsLookData.CONFIG_PATH)
+	var bad := CityNewsLookData.new()
+	bad.heat = 0.0
+	print("City news look, bad values (expect 1): ", bad.validate().size())
+	return (0 if lk != null and lk.validate().is_empty() else 1) + (0 if bad.validate().size() == 1 else 1)
+
+
 ## RunEndLookData (how a run ends): the shipped one validates, bad values are refused by name.
 func _run_end_look() -> int:
 	var fails := 0
@@ -1511,6 +1522,21 @@ func _city_view_look() -> int:
 	bad.fly_seconds = 0.0
 	bad.heat_bar = Rect2(340, 22, 700, 20)
 	print("City view look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
+## HqEdgeLookData (the sequences round their HQ): the shipped one validates, a bad value is refused by name.
+func _hq_edge_look() -> int:
+	var fails := 0
+	var lk: HqEdgeLookData = load("res://content/config/hq_edge_look.tres")
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := HqEdgeLookData.new()
+	bad.way_in = Vector2(2.0, 1.0)
+	bad.knock_px = 0.0
+	print("HQ edge look, bad values (expect 2): ", bad.validate().size())
 	if bad.validate().size() != 2:
 		fails += 1
 	return fails

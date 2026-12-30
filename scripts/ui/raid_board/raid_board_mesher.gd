@@ -13,6 +13,7 @@ const BASE_GROW := 2000.0
 const WATER_Y := 0.5
 const STREET_Y := 1.0
 const PLAN_Y := 2.0
+const LIT_OVER := 0.15  # a lit street over the plan
 const BORDER_Y := 2.5
 const MITRE_MAX := 2.0
 const WATER_ZONE := 3.0
@@ -862,6 +863,14 @@ func plan(model: RaidBoardModel, area: Rect2) -> ArrayMesh:
 				kind = Ribbon.PLAN_SHUT
 		var half := look.plan_half * (0.7 if s["kind"] == "alley" else 1.0)
 		_ribbon(model.course(i), half, PLAN_Y, Color(look.plan_line, 0.7 if int(s["zone"]) == RaidBoardModel.Zone.YOURS else 0.28), kind, i)
+	return _mesh()
+
+
+## The streets `lines` of the plan once more, just over it (RaidBoardLitWays).
+func lit(lines: Array[PackedVector2Array]) -> ArrayMesh:
+	_clear()
+	for i in lines.size():
+		_ribbon(lines[i], look.plan_half, PLAN_Y + LIT_OVER, look.plan_line, Ribbon.PLAN, i)
 	return _mesh()
 
 

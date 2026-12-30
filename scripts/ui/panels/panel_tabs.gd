@@ -51,11 +51,11 @@ func tab_at(at: Vector2) -> StringName:
 func _get_tooltip(at: Vector2) -> String:
 	match tab_at(at + global_position):
 		&"pause":
-			return "Pause: options, codex, save and quit."
+			return tr("Pause: options, codex, save and quit.")
 		&"hq":
-			return "HQ: what is ours"
+			return tr("HQ: what is ours")
 		&"crew":
-			return "Crew: who we are, deck and talents"
+			return tr("Crew: who we are, deck and talents")
 	return ""
 
 

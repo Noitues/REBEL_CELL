@@ -77,7 +77,7 @@ func keep_off(units: PackedVector4Array) -> void:
 		var at := _model.corners[n] * look.metre
 		out.append(Vector4(at.x, at.y, look.jam_queue * QUEUE * look.metre, 0.0))
 	for e: int in _props.boxes.down:
-		var at := _props.at_street(e)
+		var at := _props.boxes.at(e)
 		out.append(Vector4(at.x, at.z, look.box_size.x * 0.75 * _props.bulk * look.metre, 0.0))
 	for u in units:
 		if u.z > 0.0:

@@ -6,6 +6,10 @@ extends SceneTree
 const CITY := "res://content/city/city.json"
 const SITES := "res://content/city/districts.json"
 const THEIRS := CityViewModel.THEIRS
+## The street of the run at their HQ: the one that runs straight at the Core from the south (`HqPose`), whatever its worth.
+const AT_THEM := Vector2i(1426, 1)
+## Its run ends before the gate (run lengths past the Core).
+const AT_THEM_START := -1.48
 ## Metres: how far a street may be from its site, how long the run is, half the width of their HQ's plinth and what is kept free round it.
 const AWAY := 260.0
 const RUN := 420.0
@@ -42,6 +46,9 @@ func _init() -> void:
 				continue
 			var at := Vector2(s["x"], s["y"])
 			var best := _best(city, at, taken if stretch > 0 else {})
+			if int(s["id"]) == THEIRS:
+				best = AT_THEM
+				layer.starts[THEIRS] = AT_THEM_START
 			if best.x < 0:
 				print("NO STREET ", s["name"], " ", stretch)
 				continue
@@ -49,11 +56,13 @@ func _init() -> void:
 				layer.streets[int(s["id"])] = best
 			else:
 				layer.others[Vector2i(int(s["id"]), stretch)] = best
-			var plan := WorldStreetPlan.of(city, best.x, at, RUN, METRE, best.y == 1)
+			var plan := layer.plan_of(city, int(s["id"]), at, RUN, METRE, stretch)
 			var raised := 0
 			for h in plan.row:
 				if float(h["u"]) < plan.from_u - 160.0 or float(h["u"]) > plan.to_u + 160.0:
 					continue
+				if int(s["id"]) == THEIRS:  # the Core is looked at over their roofs
+					break
 				var up := _height(int(h["i"]), float(h["wide"]))
 				if up > float(h["high"]):
 					layer.heights[int(h["i"])] = maxf(up, layer.heights.get(int(h["i"]), 0.0))
