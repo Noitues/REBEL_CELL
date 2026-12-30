@@ -280,6 +280,11 @@ func opens_tutorial_unprompted(instant: bool) -> bool:
 	return auto_start and not Settings.tutorial_done and RunManager.profile.runs_completed == 0 and not instant
 
 
+## True when the fight's place can be seen (the door of its room opens then).
+func place_ready() -> bool:
+	return arena_backdrop == null or arena_backdrop.place_ready()
+
+
 func attach_netrun(netrun: NetrunSession) -> void:
 	_tutorial_run = false
 	RunManager.pending_tutorial = false
