@@ -110,3 +110,6 @@ What rule 4 means in practice:
 - Haze is weather, never a curtain: at no moment may it cover the picture. Doors shut because somebody shuts them, not to change what is behind; a room is left through its window or its door, by the camera.
 - Allowed over the world: panels, papers, photos, words, and bits falling off something that ends. Behind them the same place goes on.
 - A press that skips jumps to the end of the MOVE; that is the player's own cut.
+
+## Panels are the composition notebook (designer, 2026-12-30)
+All of our panels (crew, HQ, archive, combos, the sticker choice) take the composition notebook look: `briefs/notebook.md`, `plates/notebook_*.jpg`. It is built already on the designer's local branches; until they are pushed, layout and motion are built with stand-in art in one look file.
