@@ -444,7 +444,7 @@ func _light_panels(delta: float) -> void:
 
 ## While the camera is at an event the cards and the crew slide off and the order up, all but its head; they are back with the map.
 func _make_way(delta: float) -> void:
-	var to := 1.0 if (_event and _goal > 0.0) or report.visible else 0.0  # nor do they lie under the report
+	var to := 1.0 if (_event and _goal > 0.0) or report.paper != null else 0.0  # nor do they lie under the report
 	if _away == to and (to > 0.0 or not _homes.is_empty()):
 		return
 	_away = to if Settings.reduce_motion else move_toward(_away, to, delta / look.yield_seconds)
