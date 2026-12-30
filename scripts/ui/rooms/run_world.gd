@@ -41,10 +41,10 @@ static func place_of(corp: CorporationData, id: StringName) -> Vector2i:
 			(places[tier] as Array).append(int(s["id"]))
 	var tier := clampi(mine.tier if mine != null else 1, 1, int(places.keys().max()))
 	var here: Array = places[tier]
-	here.sort()
+	IdSort.sort_ids(here)
 	var ids: Array = []
 	for s in corp.city_grid.sites:
-		if s.tier == mine.tier:
+		if mine != null and s.tier == mine.tier:
 			ids.append(String(s.id))
 	IdSort.sort_ids(ids)
 	var i := maxi(0, ids.find(String(id)))

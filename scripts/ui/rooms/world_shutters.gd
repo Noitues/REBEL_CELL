@@ -18,7 +18,7 @@ func _init(street: WorldStreet, kinds: Dictionary) -> void:
 	_mat.shader = SHUTTER
 	street.mats.append(_mat)
 	var ids: Array = street.fronts.rooms.keys()
-	ids.sort()
+	IdSort.sort_ids(ids)
 	for i in ids.size():
 		var bay: MeshInstance3D = street.fronts.rooms[ids[i]]
 		var box := bay.mesh.get_aabb()

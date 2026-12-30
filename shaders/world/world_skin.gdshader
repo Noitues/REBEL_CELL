@@ -47,13 +47,13 @@ vec3 ws_room(vec3 c, vec2 uv, vec4 what) {
 	}
 	if (surf == 5) return c * (0.85 + 0.35 * step(0.45, fract(uv.y * 9.0)) * fine);
 	float d = length((f - vec2(0.5, surf == 1 ? 0.8 : 1.02)) * vec2(1.55, 0.95)) + (ws_noise(uv * 3.0 + seed) - 0.5) * 0.22;
-	float band = d < 0.34 ? 1.45 : (d < 0.66 ? 0.72 : (d < 0.95 ? 0.27 : 0.1));
+	float band = d < 0.42 ? 2.0 : (d < 0.76 ? 1.05 : (d < 1.02 ? 0.4 : 0.13));
 	vec2 plate = uv / vec2(0.62, 0.46), pf = fract(plate);
 	band *= 0.84 + 0.3 * ws_hash(floor(plate) + seed);
 	band *= 1.0 - 0.4 * step(0.58, ws_noise(vec2(uv.x * 9.0 + seed, uv.y * 0.9))) * smoothstep(1.0, 0.3, f.y);
 	band *= 1.0 - 0.7 * fine * max(step(pf.x, 0.03), step(pf.y, 0.04));
 	vec3 cold = vec3(0.7, 0.74, 1.0) * dot(c, vec3(0.3, 0.5, 0.2));
-	return mix(cold, c, clamp(0.35 + band * 0.55, 0.0, 1.0)) * band;
+	return mix(cold, c, clamp(0.5 + band * 0.5, 0.0, 1.0)) * band;
 }
 
 void fragment() {

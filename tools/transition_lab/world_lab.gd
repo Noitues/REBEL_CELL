@@ -224,6 +224,8 @@ func show_at(edge: String, t: float) -> void:
 			world.show_from(title.mix(rest, smoothstep(0.0, 1.0, (t - 0.5) / 2.0)))
 		"run":
 			world.show_from(world.run_pose())
+		"stand":  # t: metres along the street
+			world.show_from(world.street_pose(t))
 		"fallen":  # t 0: dark but for the corporation's name; 1: ours has climbed the house
 			world.show_from(before)
 			world.set_dark(1.0)
