@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
 // The ring on the wall of our room: `face` as it is drawn (1000 x 1000), folded out from its hub by `open`; a wedge comes after the other.
 // Its needles are boxes in one colour (CUSTOM0.x = 3).
+#include "res://shaders/lib/rc_common.gdshaderinc"
 uniform sampler2D face : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform bool has_face = false;
 uniform float open = 0.0;

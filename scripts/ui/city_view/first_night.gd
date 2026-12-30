@@ -56,8 +56,6 @@ func begin(view: CityView, from: WorldPose, first: bool) -> void:
 	_house = _stage.build_house()
 	_model = view.model
 	_first = first
-	if not first:  # it climbs away at once: the air stays as it was before their HQ and does not close in
-		_stage.air_from = from.wide * 0.5 / tan(deg_to_rad(from.lens) * 0.5) if from.lens > 0.0 else 0.0
 	_pencil = PencilSet.under(self)
 	_home = _stage.at(CityViewModel.HOME)
 	_tower = _stage.at(CityViewModel.THEIRS)
@@ -170,7 +168,10 @@ func _finish(skipped: bool) -> void:
 func _show() -> void:
 	_pencil.begin()
 	if part == Part.NIGHT:
-		_stage.show_from(_path.at(_t))
+		var pose := _path.at(_t)
+		# the lens closes on the way up and the eye goes back for it: the air thins with it, or the whole city would lie deep in it
+		_stage.air_from = _far_off(pose) / pow(clampf(pose.lens / look.air_lens, 0.1, 1.0), 4.0) if pose.lens > 0.0 else 0.0
+		_stage.show_from(pose)
 		if _first:
 			_lights(look.dark, look.ours, look.theirs)
 			_say_whose()
@@ -238,6 +239,10 @@ func _house_on() -> bool:
 func _our_window() -> Vector2:
 	var w := _house.window() / _stage.look.metre
 	return _stage.pixel(Vector2(w.x, w.z), w.y)
+
+
+static func _far_off(pose: CityPose) -> float:
+	return pose.wide * 0.5 / tan(deg_to_rad(pose.lens) * 0.5)
 
 
 func _say_whose() -> void:

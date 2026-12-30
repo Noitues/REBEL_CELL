@@ -41,6 +41,8 @@ const CONFIG_PATH := "res://content/config/first_night_look.tres"
 @export var theirs_word: Vector4 = Vector4(3.45, 3.75, 4.1, 4.3)
 ## US and THEIRS are so much larger than the other words.
 @export var whose_size: float = 1.45
+## Under this lens (degrees) the air thins as the lens closes, on the way up to the city view.
+@export var air_lens: float = 40.0
 ## From our window on the screen.
 @export var us_word_at: Vector2 = Vector2(0, -62)
 @export var theirs_word_at: Vector2 = Vector2(150, -20)
