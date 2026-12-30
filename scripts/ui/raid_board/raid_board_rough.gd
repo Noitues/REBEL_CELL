@@ -9,8 +9,11 @@ const DIP := 5.0
 const DIPS := 0.24
 const STONES := 3
 ## The car that blinks stands so far (px at 1080p) from who is stuck; how long it takes to blink twice.
-const CAR := Vector2(-34.0, 16.0)
+const CAR := Vector2(-70.0, 30.0)
 const BLINKS := 0.4
+## How far its light reaches, and the size of a lamp (px at 1080p).
+const BEAM := 52.0
+const LAMP := 6.0
 ## Nobody stands nearer to the end of the street than this (share of it): there the corner's own units are.
 const LAST := 0.86
 
@@ -132,8 +135,8 @@ func draws(layer: StringName, on: Control) -> void:
 	for n in _stuck:
 		var at := view.stage.pixel(view.model.corners[n]) + CAR * k
 		var way := -CAR.normalized()
-		var side := way.orthogonal() * 5.0 * k
-		on.draw_colored_polygon(PackedVector2Array([at - side, at + way * 26.0 * k - side * 2.6, at + way * 26.0 * k + side * 2.6, at + side]), Color(view.look.lamp, 0.4))
+		var side := way.orthogonal() * LAMP * 1.3 * k
+		on.draw_colored_polygon(PackedVector2Array([at - side, at + way * BEAM * k - side * 2.6, at + way * BEAM * k + side * 2.6, at + side]), Color(view.look.lamp, 0.6))
 		for s: float in [-1.0, 1.0]:
-			on.draw_circle(at + side * s, 4.5 * k, Palette.VINYL_EXTRUDE, true, -1.0, true)
-			on.draw_circle(at + side * s, 3.2 * k, view.look.lamp.lightened(0.5), true, -1.0, true)
+			on.draw_circle(at + side * s, (LAMP + 2.5) * k, Palette.VINYL_EXTRUDE, true, -1.0, true)
+			on.draw_circle(at + side * s, LAMP * k, view.look.lamp.lightened(0.5), true, -1.0, true)

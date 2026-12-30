@@ -163,7 +163,11 @@ signal continue_requested
 var _rewind_button: Button
 var _picker_controls: Array[Control] = []
 var controls_row: HFlowContainer
-var _settings_panel: PauseMenu = null
+var _settings_panel: PauseMenu:
+	get:
+		return panels.pause_menu if panels != null else null
+## The panels always within reach (PAUSE, HQ, CREW).
+var panels: PanelLayer = null
 var _settings_button: Button
 ## W2-A3: the legend chip beside Settings, and the legend while it is open.
 var _legend_button: Button
@@ -254,6 +258,9 @@ func _ready() -> void:
 	UiTheme.apply(self)
 	MotionSkip.register(self)  # ANIM-R5: the replay completes with every other motion
 	_build_ui()
+	panels = PanelLayer.of(get_parent())  # a run's fight uses the run's
+	if panels == null:
+		panels = PanelLayer.mount(self, func() -> StringName: return &"fight")
 	engine.state_changed.connect(_on_state_changed)
 	engine.action_refused.connect(_on_action_refused)
 	engine.fight_ended.connect(_on_fight_ended)
@@ -946,25 +953,8 @@ func open_legend() -> void:
 
 
 func open_settings() -> void:
-	if _settings_panel != null:
-		_settings_panel.queue_free()
-		_settings_panel = null
-		return
-	cancel_selection()
-	_settings_panel = PauseMenu.new()
-	# On a CanvasLayer of its own: inside a netrun the combat scene sits in a scroll area
-	# that would clip the menu's bottom (H16). Centred on the viewport.
-	if _menu_layer == null:
-		_menu_layer = CanvasLayer.new()
-		_menu_layer.layer = MENU_LAYER
-		add_child(_menu_layer)
-	var view := get_viewport_rect().size
-	_settings_panel.position = ((view - PauseMenu.MENU_SIZE) / 2.0).floor()
-	_settings_panel.resumed.connect(open_settings)
-	_settings_panel.quit_to_title.connect(func() -> void: open_settings(); RunManager.go_to_title())
-	_menu_layer.add_child(_settings_panel)
-	UiTheme.apply(_settings_panel)  # the CanvasLayer cuts theme inheritance: font and text scale (H18)
-	get_tree().paused = false
+	if panels != null:
+		panels.toggle(&"pause")
 
 
 ## Inspect (GDD 9.5): what is under a global point (a slice, a nudge arrow, a satellite,
@@ -1890,7 +1880,7 @@ func _play_log(events: Array[Dictionary]) -> void:
 			log_note.append(text)
 		else:
 			# ANIM-R6 A10: a bound method of this scene (dropped with it), no lambda holding it.
-			get_tree().create_timer(delay).timeout.connect(_append_log.bind(generation, text))
+			get_tree().create_timer(delay, false).timeout.connect(_append_log.bind(generation, text))
 
 
 ## One line of the log playback, unless a newer playback started since (`generation`).
@@ -2195,6 +2185,9 @@ func _build_ui() -> void:
 	_settings_button.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	top.add_child(_settings_button)
 	InputPrompt.after(_settings_button, &"open_settings")
+	# The PAUSE tab of the panels does this in every mode; "?" stays.
+	_settings_button.visible = false
+	InputPrompt.chip_of(_settings_button).visible = false
 
 	var middle := HBoxContainer.new()
 	middle.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -4402,7 +4395,7 @@ func motion_busy() -> bool:
 func motion_seconds_left() -> float:
 	if _seq == null:
 		return 0.0
-	return maxf(0.0, _seq_total - (Time.get_ticks_msec() / 1000.0 - _seq_started))
+	return maxf(0.0, _seq_total - (GameClock.seconds() - _seq_started))
 
 
 ## Brings every motion to its end state at once (a skip): the sequence, flights, wheels,
@@ -4934,7 +4927,7 @@ func _play_resolve_sequence(before: CombatState, after: CombatState, events: Arr
 	_numbers_on.clear()
 	_seq = create_tween().set_parallel(true)
 	_hold_city(true)  # ANIM-R6 A14: the city never switches in mid-replay
-	_seq_started = Time.get_ticks_msec() / 1000.0
+	_seq_started = GameClock.seconds()
 	_apply_resolve_speed()  # ART-0 C: the resolve speed from the first frame
 	set_process(true)
 	var end_at := outcome_time(beats, times)

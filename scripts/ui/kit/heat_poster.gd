@@ -192,6 +192,11 @@ static func memory_key() -> String:
 	return "%s|%d" % [c.corporation_id, c.campaign_seed] if c != null else "-"
 
 
+## Heat `value` counts as seen in this campaign, though no poster showed it: the next one counts up (or down) from there.
+static func remember(value: int) -> void:
+	_seen_heat[memory_key()] = value
+
+
 ## Plays what waits once the poster shows (not under a jack cover): one Heat pulse per
 ## crossing (Fx.heat_pulse, a pulse's length apart), the letters' shake, the band stamp.
 func _play_pending() -> void:
@@ -264,7 +269,7 @@ func _cross_chain(ups: Array[int]) -> void:
 	_cross(ups[0], ups.size() == 1)
 	_chain_rest.assign(ups.slice(1))
 	if not _chain_rest.is_empty() and is_inside_tree():
-		get_tree().create_timer(Motion.seconds(&"heat_pulse")).timeout.connect(_chain_on)
+		get_tree().create_timer(Motion.seconds(&"heat_pulse"), false).timeout.connect(_chain_on)
 
 
 ## Crossings the chain has still to play, and the timer's step to the next one.

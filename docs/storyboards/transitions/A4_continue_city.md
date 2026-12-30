@@ -1,4 +1,6 @@
 # A4 Continue to the city: DOWN TO OUR LIGHT
+> **Changed by ruling 4 (no cut anywhere): the shots, the cover and the load of this board are replaced by `doors_takes.md`.** The rest stands.
+
 Sheet: `A4_continue_city.jpg`. The mould for every way in; A5, P2 and P3 are cut from it.
 
 ## 1. Idea

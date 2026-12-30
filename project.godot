@@ -454,3 +454,7 @@ rc_vinyl_ink={
 "type": "color",
 "value": Color(0.078431375, 0.06666667, 0.09411765, 1)
 }
+
+[rendering]
+
+environment/defaults/default_clear_color=Color(0.0313726, 0.0509804, 0.101961, 1)
