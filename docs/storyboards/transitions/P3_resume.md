@@ -1,4 +1,6 @@
 # P3 Resume into any mode: EXACTLY HERE
+> **Changed by ruling 4 (no cut anywhere): the shots, the cover and the load of this board are replaced by `doors_takes.md`.** The rest stands.
+
 Sheet: `P3_resume.jpg`. The way down is A4 or A5; this board is about the last half second and about being exact.
 
 ## 1. Idea

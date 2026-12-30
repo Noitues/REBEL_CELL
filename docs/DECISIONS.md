@@ -10594,7 +10594,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - P1 and P4 of the storyboards (group doors): the pause menu stands from its first frame, no entrance, also for Options and Codex; its stickers have room inside the scroll (RESUME was cut off). A quit from a menu ends in `Fx.lights_out`:
   saved first, then the night closes over the dark picture with SAVED on it (motion entry `edge_quit_out`; never over `EdgeLook.quit_most` = 0.6 s; a press, reduce motion or effects close at once), the game standing still until the window
   is gone. The window's own cross saves and closes without a picture.
-- Panels and edges joined: `MotionSkip.PANEL_ACTIONS` names `open_hq_panel` and `open_crew_panel`, `PanelTabs` is in `PANEL_STICKERS`; under an edge's cover the edge keeps a panel's key itself, ends, and gives it to the new screen.
+- Panels and edges joined: `MotionSkip.PANEL_ACTIONS` names `open_hq` and `open_crew`, `PanelTabs` is in `PANEL_STICKERS`; under an edge's cover the edge keeps a panel's key itself, ends, and gives it to the new screen.
 
 ## 2026-12-30 - The city view: one picture for the choice of a netrun
 - New resource `CityViewLookData` (`content/config/city_view_look.tres`): look, places and times of `scripts/ui/city_view/`; checked in `tools/schema_smoke_checks.gd`. No existing schema changed.

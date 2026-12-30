@@ -1,4 +1,6 @@
 # Group "doors": what the nine boards share
+> **`doors_takes.md` comes first** (ruling 4: no cut anywhere). Section 1 and the lengths here are the old, covered version.
+
 Boards: A1, A2, A4, A5, P1, P2, P3, P4, H7. Interface of the shared pieces: `../SHARED.md`.
 
 ## 1. One sentence

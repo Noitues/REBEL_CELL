@@ -320,6 +320,16 @@ func test_a_panel_key_ends_an_edge_and_opens_the_panel_on_the_new_screen() -> vo
 			assert_eq(_switches, 1)
 
 
+func test_every_panels_key_is_known_as_one() -> void:
+	var keys: Array = PanelTabs.ACTIONS.values()
+	keys.sort()
+	var known: Array = MotionSkip.PANEL_ACTIONS.duplicate()
+	known.sort()
+	assert_eq(known, keys, "else a panel's key does not end an edge")
+	for a: StringName in known:
+		assert_true(InputMap.has_action(a), a)
+
+
 func test_hq_asked_for_during_an_edge_ends_it_and_opens_on_the_new_screen() -> void:
 	Motion.force_live = true
 	RunManager.new_campaign(7)
@@ -329,10 +339,7 @@ func test_hq_asked_for_during_an_edge_ends_it_and_opens_on_the_new_screen() -> v
 	await wait_process_frames(2)
 	assert_true(Fx.transitioning())
 	get_viewport().push_input(_key(KEY_H))
-	for i in 600:  # by hand: the open panel stops the tree, and the test's own waits with it
-		if panels.current != &"":
-			break
-		await get_tree().process_frame
+	await BoundedWait.until(get_tree(), func() -> bool: return panels.current != &"", 4.0)  # not GUT's waits: the open panel stops the tree
 	assert_eq(_switches, 1)
 	assert_eq(panels.current, &"hq")
 	assert_false(Fx.edge.running(), "the edge is over, not standing under the panel")

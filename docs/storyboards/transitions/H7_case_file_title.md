@@ -1,4 +1,6 @@
 # H7 Case file to title: THE FILE CLOSES
+> **Changed by ruling 4 (no cut anywhere): the shots, the cover and the load of this board are replaced by `doors_takes.md`.** The rest stands.
+
 Sheet: `H7_case_file_title.jpg`. The file itself and how it opens belong to group "end" (H6).
 
 ## 1. Idea
