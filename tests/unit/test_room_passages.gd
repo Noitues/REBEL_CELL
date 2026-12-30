@@ -205,6 +205,36 @@ func test_the_fight_stands_in_the_room_we_walked_into() -> void:
 	assert_false(fight._opening_held, "it deals")
 	_assert_room_behind()
 	assert_false(fight.arena_backdrop.is_visible_in_tree(), "no other place behind the fight")
+	assert_eq(_scene.street_alive().passage_pool_now(), 1.0, "dark behind the ring")
+
+
+func test_a_skipped_way_in_ends_as_a_played_one() -> void:
+	Motion.force_live = true
+	_enter(RC.InfilNodeType.ROUTER)
+	get_viewport().push_input(_key(KEY_1))
+	var v: StreetRouteView = _scene.street_alive()
+	var skipped := [v.rig.pose.to_json(), v.modulate, v.passage_pool_now()]
+	_scene.passage = RoomPassage.new()
+	_scene.add_child(_scene.passage)
+	var p: RoomPassage = _scene.passage
+	p.ended.connect(func(_s: bool) -> void: _scene.passage = null)
+	v.rig.set_pose(v.data.decision_state(v.run_state()["current"], v.run_state()["options"])["pose"])
+	p.start(v, String(RunManager.netrun.run.current_node_id), "in_fight")
+	_play(3.0)
+	assert_eq([v.modulate, v.passage_pool_now()], [skipped[1], skipped[2]])
+	assert_almost_eq(v.rig.pose.dist, float(skipped[0]["dist"]), 0.01)
+
+
+func test_a_way_out_starts_where_the_fight_stood() -> void:
+	Motion.force_live = true
+	_enter(RC.InfilNodeType.ROUTER)
+	_play(3.0)
+	var v: StreetRouteView = _scene.street_alive()
+	var stood := v.rig.pose.to_json()
+	v.passage_begin(String(RunManager.netrun.run.current_node_id), false)
+	var now := v.rig.pose.to_json()
+	for key: String in ["dist", "yaw", "pitch", "lens", "shift_x", "shift_y"]:
+		assert_almost_eq(float(now[key]), float(stood[key]), 0.0001, "no jump: " + key)
 
 
 func test_a_press_on_the_way_into_a_fight_plays_no_card() -> void:

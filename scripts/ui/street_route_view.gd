@@ -444,15 +444,16 @@ func press_escape() -> int:
 
 ## Starts a way into `room` (`way_in`) from what the camera shows now, or out of it to the decision of the run's position. On the way
 ## in the view takes no input; on the way out its keys work from the first frame (`RoomPassage` ends the passage first).
-func passage_begin(room: String, way_in: bool) -> void:
+## `stand` is where the camera stands in there: {`margin`, `deep`} as in `RoomPath.inside`; a way out starts where the way in ended.
+func passage_begin(room: String, way_in: bool, stand: Dictionary = {}) -> void:
 	passage_active = true
 	modulate = Palette.NO_TINT
 	_pass_room = room
 	_pass_in = way_in
 	rig.complete_move()
 	_pass_street = rig.pose if way_in else _dec_state["pose"]
-	var cm: Dictionary = _cfg().passages["common"]
-	_pass_inside = RoomPath.inside(data.rooms()[room], _pass_street, size.x / maxf(size.y, 1.0), float(cm["margin"]), float(cm["deep"]))
+	if way_in or _stood_in != room:
+		_find_inside(stand)
 	_pass_depth = float(StreetRoomKit.frame_of(data.rooms()[room]).get("depth", 0.0))
 	_find_hidden()
 	entry_active = way_in
@@ -543,9 +544,58 @@ func passage_marks(share: float, link: float, pop: float) -> void:
 ## A way out has the street page behind it now: the camera goes to THIS decision (until then the view only knew the last one).
 func passage_find_street() -> void:
 	_pass_street = _dec_state["pose"]
-	_pass_inside = RoomPath.inside(data.rooms()[_pass_room], _pass_street, size.x / maxf(size.y, 1.0), float(_cfg().passages["common"]["margin"]),
-		float(_cfg().passages["common"]["deep"]))
+	if _stood_in != _pass_room:
+		_find_inside({})
 	_find_hidden()
+
+
+## The room the camera stands in ("" = on the street).
+var _stood_in := ""
+
+
+## Where the camera stands in the passage's room.
+func _find_inside(stand: Dictionary) -> void:
+	var cm: Dictionary = _cfg().passages["common"]
+	_pass_inside = RoomPath.inside(data.rooms()[_pass_room], _pass_street, size.x / maxf(size.y, 1.0), float(stand.get("margin", cm["margin"])), float(stand.get("deep", cm["deep"])))
+
+
+## The dark behind a fight's ring: a pool in the middle of the picture, `k` of it there (0 = none); the room's edges keep their light.
+func passage_pool(k: float) -> void:
+	if _pool == null:
+		if k <= 0.0:
+			return
+		_pool = _make_pool()
+	_pool.visible = k > 0.0
+	_pool.modulate.a = k
+
+
+## How much of that pool is there now.
+func passage_pool_now() -> float:
+	return _pool.modulate.a if _pool != null and _pool.visible else 0.0
+
+
+var _pool: TextureRect = null
+
+
+func _make_pool() -> TextureRect:
+	var look: Dictionary = _cfg().passages["common"]["pool"]
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, float(look["full"]), 1.0])
+	g.colors = PackedColorArray([Color(Palette.NIGHT_SKY, float(look["dark"])), Color(Palette.NIGHT_SKY, float(look["dark"])), Color(Palette.NIGHT_SKY, float(look["edge"]))])
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	var out := TextureRect.new()
+	out.name = "RingPool"
+	out.texture = tex
+	out.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	out.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	add_child(out)
+	move_child(out, rig.get_index() + 1)
+	out.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return out
 
 
 ## Whether houses stand between this passage's camera and its room.
@@ -560,6 +610,7 @@ func passage_end() -> void:
 	passage_camera(1.0 if _pass_in else 0.0)
 	if _pass_in:
 		passage_active = false
+		_stood_in = _pass_room
 		return
 	passage_end_street()
 
@@ -568,7 +619,9 @@ func passage_end() -> void:
 func passage_end_street() -> void:
 	passage_active = false
 	entry_active = false
+	_stood_in = ""
 	rig.set_near_cut(0.0)
+	passage_pool(0.0)
 	modulate = Palette.NO_TINT
 	for id: String in rig.room_ids():
 		rig.set_room_props(id, 1.0)

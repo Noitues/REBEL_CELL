@@ -78,7 +78,7 @@ func start(p_view: StreetRouteView, p_room: String, p_id: String) -> void:
 	var cfg := StreetRouteConfigData.shipped()
 	_plan = cfg.passages[id]
 	_common = cfg.passages["common"]
-	view.passage_begin(room, way == Way.IN)
+	view.passage_begin(room, way == Way.IN, _plan)
 	if not plays(id):
 		_finish(false)
 		return
@@ -198,8 +198,10 @@ func _apply_in() -> void:
 		# The building goes on floor by floor from the street up, in hard steps.
 		view.passage_floors(_span("floors"))
 	var d := _span("dim")
-	var level := 1.0 if d <= 0.0 else (0.6 if d < 0.5 else float(_common["still_level"]))
+	var still := float(_plan.get("still_level", _common["still_level"]))
+	var level := 1.0 if d <= 0.0 else (lerpf(1.0, still, 0.6) if d < 0.5 else still)
 	view.modulate = Color(level, level, level)
+	view.passage_pool(d if _plan.has("ring") else 0.0)
 	if _plan.has("dark"):
 		_apply_elite()
 	if _plan.has("hand") and _t >= _at("hand", 0) and not _opened:
@@ -227,6 +229,7 @@ func _apply_out() -> void:
 	view.passage_camera(near)
 	view.passage_light(lerpf(1.0, float(_common["leave_energy"]), near))
 	_lay_left(near)
+	view.passage_pool(minf(view.passage_pool_now(), 1.0 - _span("pool")))
 	# The street's power comes back in two hard steps.
 	var p := _span("power")
 	view.passage_power(float(_common["push_power"]) * (1.0 if p <= 0.0 else (0.5 if p < 1.0 else 0.0)))
@@ -280,6 +283,10 @@ func _finish(skipped: bool) -> void:
 	_t = _total
 	_send_page()
 	if view != null and is_instance_valid(view):
+		if way == Way.IN:
+			var still := float(_plan.get("still_level", _common["still_level"]))
+			view.modulate = Color(still, still, still)
+			view.passage_pool(1.0 if _plan.has("ring") else 0.0)
 		view.passage_end()
 	ui_changed.emit(1.0)
 	ended.emit(skipped)
