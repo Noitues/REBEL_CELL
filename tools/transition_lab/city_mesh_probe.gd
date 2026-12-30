@@ -1,8 +1,8 @@
 extends Node
 ## Lab: what the browser city's meshes cost: vertices, build time, memory. One case per run, so that no case pays for another.
-##   godot --headless --path . res://tools/transition_lab/city_mesh_probe.tscn -- --case=<mass|masses|city|plain|raid|patch|full|thread|spot> [--raid=turn]
+##   godot --headless --path . res://tools/transition_lab/city_mesh_probe.tscn -- --case=<mass|masses|city|plain|raid|patch|full|thread|spot|holder> [--raid=turn]
 ## mass = the city view's far level (look LIGHT FROM BELOW); city = what the city view drew before it; plain = the same city, houses without roof plant, awnings, stairs, shadows; raid = what RaidBoardStage.show_raid builds; patch = only the raid's detailed box;
-## spot = near houses round one place only, for a dive; thread = patch, masses = the masses, built beside a running game: how long it takes and the longest frame meanwhile, then as a file; full = every street of the city handled as a street of a raid, detail everywhere.
+## holder = CityMeshes itself: far, a raid's quarter, a spot, one after the other beside a running game; spot = near houses round one place only, for a dive; thread = patch, masses = the masses, built beside a running game: how long it takes and the longest frame meanwhile, then as a file; full = every street of the city handled as a street of a raid, detail everywhere.
 
 const DIR := "res://tools/raid_board_lab/fixtures/"
 const ALL := Rect2(-6500, -6500, 13000, 13000)
@@ -24,6 +24,9 @@ func _ready() -> void:
 		elif a.begins_with("--raid="):
 			raid = a.trim_prefix("--raid=")
 	var look: RaidBoardLookData = load("res://content/config/raid_board_look.tres")
+	if what == "holder":
+		await _holder(raid, look)
+		return
 	var t := Time.get_ticks_usec()
 	var city := RaidBoardCity.read(DIR + "city.json")
 	print("read city.json %.0f ms" % ((Time.get_ticks_usec() - t) / 1000.0))
@@ -114,6 +117,34 @@ func _count(tag: String, build: Callable) -> void:
 	_verts += verts
 	_bytes += bytes
 	_ms += ms
+
+
+## The holder as the game uses it: how long until each part can be borrowed, and the longest frame meanwhile.
+func _holder(raid: String, look: RaidBoardLookData) -> void:
+	var model := RaidBoardModel.read(DIR + "raid_%s.json" % raid, RaidBoardCity.read(DIR + "city.json"))
+	var holder := CityMeshes.new()
+	var at := Vector2(2389, 1107)
+	for i in 10:
+		await get_tree().process_frame
+	for part: Array in [["far", func() -> void: holder.open(DIR + "city.json", look), holder.is_far_ready],
+			["near " + raid, func() -> void: holder.prepare_near(raid, model), holder.is_near_ready.bind(raid)],
+			["spot", func() -> void: holder.prepare_spot(at), holder.is_spot_ready.bind(at)]]:
+		var t := Time.get_ticks_usec()
+		(part[1] as Callable).call()
+		var last := t
+		var longest := 0
+		while not (part[2] as Callable).call():
+			await get_tree().process_frame
+			longest = maxi(longest, Time.get_ticks_usec() - last)
+			last = Time.get_ticks_usec()
+		print("HOLDER %s ready after %.0f ms, longest frame meanwhile %.1f ms" % [part[0], (Time.get_ticks_usec() - t) / 1000.0, longest / 1000.0])
+	var near := holder.borrow_near(raid)
+	var made: Array = [near.houses, near.shades, near.ground, near.streets, near.plan, near.roads]
+	_count("near, all", func() -> Array: return made)
+	_count("spot", func() -> Array: return [holder.borrow_spot(at).houses, holder.borrow_spot(at).shades])
+	print("quarter: %d blocks, spot: %d" % [near.quarter.size(), holder.borrow_spot(at).quarter.size()])
+	holder.close()
+	get_tree().quit()
 
 
 ## `build` on a worker thread while frames go on; then the mesh written to a file and read back.
