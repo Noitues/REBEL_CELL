@@ -68,7 +68,9 @@ func test_only_a_choice_in_the_street_is_flown_to() -> void:
 	assert_eq(RunBridge.takes(s), RunWorld.is_on(), "the old street has its old way")
 	RunWorld.forced = true
 	s.enter_node(s.available_nodes()[0])
-	assert_false(RunBridge.takes(s), "in a room: P3's")
+	assert_true(RunBridge.takes(s), "in a room of the street")
+	s.run.kind = "boss"
+	assert_false(RunBridge.takes(s), "the compound has no street")
 
 
 func test_home_the_camera_stands_at_the_title() -> void:
@@ -111,3 +113,52 @@ func test_a_press_puts_the_slapped_stickers_in_their_places() -> void:
 	for v in row:
 		assert_eq(v.scale, Vector2.ONE)
 		assert_eq(v.modulate.a, 1.0)
+
+
+## P3: the run is left in a room of `type` and taken up again; returns its page.
+func _left_in(type: int) -> Control:
+	var s := RunManager.netrun
+	var id: StringName = s.available_nodes()[0]
+	s.run.map.get_node(id)["type"] = type
+	s.enter_node(id)
+	RunManager.autosave()
+	RunManager.reset()
+	assert_true(RunManager.resume())
+	var page: Control = load(NETRUN).instantiate()
+	_holder.add_child(page)
+	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	await BoundedWait.until(get_tree(), func() -> bool: return page._panel != null and page.passage == null, 20.0)
+	return page
+
+
+func test_a_fight_is_taken_up_again_in_its_own_room() -> void:
+	var page := await _left_in(RC.InfilNodeType.ROUTER)
+	assert_not_null(page.combat_scene)
+	assert_true(page.room_behind(), "its hall stands behind it, no second picture of a room")
+	assert_not_null((page.street_alive() as WorldRouteView).room_now())
+	assert_false(page.combat_scene._opening_held, "the hand lies there: nothing is dealt again")
+
+
+func test_a_rest_is_taken_up_again_in_its_own_room() -> void:
+	var page := await _left_in(RC.InfilNodeType.REST)
+	assert_true(page.room_behind())
+	assert_false(page.entering, "the page stands, it does not come in again")
+	page._node_step(RunManager.netrun.leave_rest())
+	await get_tree().process_frame
+	assert_true(page.street_view is WorldRouteView, "and the way out leads to the street")
+
+
+func test_quit_and_resume_twice_writes_the_same_run() -> void:
+	var s := RunManager.netrun
+	s.enter_node(s.available_nodes()[0])
+	RunManager.autosave()
+	var before := var_to_str(RunManager.netrun.run.to_dict())
+	for i in 2:
+		RunManager.reset()
+		assert_true(RunManager.resume())
+		var page: Control = load(NETRUN).instantiate()
+		_holder.add_child(page)
+		await BoundedWait.until(get_tree(), func() -> bool: return page._panel != null and page.passage == null, 20.0)
+		assert_eq(var_to_str(RunManager.netrun.run.to_dict()), before)
+		page.free()
+		RunManager.autosave()

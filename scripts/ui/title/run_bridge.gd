@@ -46,12 +46,18 @@ static func under_way() -> RunBridge:
 	return _now if is_instance_valid(_now) and not _now.is_queued_for_deletion() else null
 
 
-## True when the open run waits in a street of the World, before a choice.
+## The phases of a run that wait in a room of its street.
+const IN_ROOM: Array[RunState.Phase] = [RunState.Phase.COMBAT, RunState.Phase.REWARD, RunState.Phase.SHOP, RunState.Phase.EVENT, RunState.Phase.REST,
+	RunState.Phase.WORKSHOP]
+
+
+## True when the open run waits in a street of the World: before a choice, or in a room of it.
 static func takes(s: NetrunSession) -> bool:
-	return s != null and RunWorld.is_on() and s.run.phase == RunState.Phase.MAP and s.run.kind != "boss" and RunManager.corporation != null
+	return s != null and RunWorld.is_on() and s.run.kind != "boss" and RunManager.corporation != null and s.run.map != null \
+		and (s.run.phase == RunState.Phase.MAP or s.run.phase in IN_ROOM and s.run.current_node_id != &"")
 
 
-## Where the run's page will have its camera (`WorldRouteView`): there the flight ends. Null when the run does not fit the World's street.
+## Where the run's page will have its camera (`WorldRouteView`): there the flight ends; before the room, if the run is in one. Null when the run does not fit the World's street.
 static func stand_of(route: WorldRouteData, s: NetrunSession, screen: Vector2) -> WorldPose:
 	if route.error != "":
 		return null

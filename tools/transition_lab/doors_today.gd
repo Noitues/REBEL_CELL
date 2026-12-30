@@ -1,6 +1,6 @@
 extends Node
 ## Films what the game does today on the edges in and out (docs/storyboards/transitions), with the real scenes and scene
-## changes, in a private slot: `--edge=A1|A2|A4|A5|A5P2|P1|P2|P3|P4|H7`. Prints the frame and the wall time of every step.
+## changes, in a private slot: `--edge=A1|A2|A4|A5|A5P2|P1|P2|P3|P3W|P4|H7`. Prints the frame and the wall time of every step.
 ##   bash tools/cloud/render.sh out.avi 12 res://tools/transition_lab/doors_today.tscn -- --edge=A4
 
 const SLOT := "gut_doors"
@@ -173,6 +173,21 @@ func _p3() -> void:
 	_say("press BREACH, a fight is open")
 	t.load_slot(SLOT)
 	await _arrived(RunManager.NETRUN_SCENE, 3.0)
+
+
+## P3 on the World: a fight, then a shop, left and taken up again.
+func _p3w() -> void:
+	RunWorld.forced = true
+	for type: int in [RC.InfilNodeType.ROUTER, RC.InfilNodeType.MAINFRAME]:
+		_save(true)
+		var id: StringName = RunManager.netrun.available_nodes()[0]
+		RunManager.netrun.run.map.get_node(id)["type"] = type
+		RunManager.netrun.enter_node(id)
+		RunManager.autosave()
+		var t: Node = await _title(0.8)
+		_say("press BREACH, left in a room")
+		t.load_slot(SLOT)
+		await _arrived(RunManager.NETRUN_SCENE, 2.5)
 
 
 func _p4() -> void:

@@ -141,6 +141,8 @@ var street_view: StreetRouteView = null
 ## page then plays the dive); `entry_cover` is the player while it runs (the jack-out plays it backwards).
 var entry_cover: EntryCover = null
 var _entry_wanted := false
+## P3: this run was left and is taken up again: its first page stands as it was left, nothing comes in, is dealt or typed again.
+var _back_here := false
 var _keep_street := false
 ## Storyboard group "rooms": the run's street view while another page is on show. It sleeps (hidden, not drawn) and keeps its city, its
 ## camera (where the last room left it) and its picture; coming back to the street builds nothing. Null while it is `street_view`.
@@ -280,7 +282,10 @@ func _ready() -> void:
 				_demo_combat_end(a.trim_prefix("--demo-end="))  # ANIM-R5 combat: win / lose
 		return
 	if RunManager.has_active_run():
-		_show_current()
+		_back_here = RunWorld.is_on() and not _entry_wanted
+		if not _back_here or not await _resume_in_room():
+			_show_current()
+		_back_here = _back_here and passage != null
 	else:
 		_show_start()
 
@@ -1061,6 +1066,8 @@ func prebake_run_end() -> String:
 ## labels in place), and the route map's fit passes have run. ANIM-R2 R1: the city's image
 ## is not waited for; it fades in over the night sky when its bake lands.
 func arrival_ready() -> bool:
+	if _back_here and passage != null and passage.playing:
+		return true  # the way in goes on under the flight's picture
 	if _panel == null or not is_instance_valid(_panel) or not _panel.is_inside_tree():
 		return false
 	# NA-25: the dive starts on a drawn street, so a street entry waits for its city. NA-25b: that includes the street page not being up yet
@@ -1299,6 +1306,31 @@ func _play_way_in(id: String) -> bool:
 	return true
 
 
+## P3: the run was left in a room of the World's street: the camera goes in at that room's window again and the page lies over it as it was left. False:
+## there is no such room (the street, the compound, a raid, the end, an event's paper); its page opens by itself.
+func _resume_in_room() -> bool:
+	var s := RunManager.netrun
+	var id := String(s.run.current_node_id)
+	if not RunBridge.takes(s) or s.run.phase == RunState.Phase.MAP:
+		return false
+	_street_data = _route_of(s)
+	_street_key = NetrunArtExport.run_id(s.run)
+	if _street_data.error != "" or not _street_data is WorldRouteData:
+		return false
+	var way := RoomPassage.way_in_of(String((_street_data.rooms()[id] as Dictionary)["kind"]), false)  # an elite has made its entrance
+	_build_end_street()
+	await _wait_street_ready()
+	if way == "" or not is_inside_tree() or street_view == null or not street_view.rig.is_prepared():
+		return false
+	if s.run.phase == RunState.Phase.REWARD:  # it was won: the room is ours and its lock is open
+		street_view.rig.set_room_walked(id, float(StreetRouteConfigData.shipped().rooms["walked_k"]))
+		street_view.rig.set_room_door(id, 1.0)
+	street_view.visible = true
+	hud.visible = false  # it has nothing to say yet; the page brings its own
+	_begin_passage(street_view, id, way)
+	return true
+
+
 ## Plays the way out of the room just left, when the run is back on the street and a room's page is still on show; false: the page
 ## changes at once. The passage asks for the street page itself (`page_due`).
 func _play_way_out() -> bool:
@@ -1351,7 +1383,7 @@ func _show_page_of_passage() -> void:
 		passage.carry(_panel)
 		_panel = null
 	_show_current_now()
-	if passage != null and passage.playing and _fight_takes(&"hold_opening"):
+	if passage != null and passage.playing and not _back_here and _fight_takes(&"hold_opening"):
 		combat_scene.call(&"hold_opening")
 
 
@@ -1377,6 +1409,7 @@ func _next_rooms() -> Array:
 
 func _on_passage_ended(_skipped: bool) -> void:
 	passage = null
+	_back_here = false
 	_open_fight(true)  # nothing to do when it has been dealt
 	_set_entry_ui(1.0)
 
@@ -1444,7 +1477,7 @@ func _set_panel(p: Control, glass: bool = true, screen_as: String = "") -> void:
 	background.show_blurred_city(BLURRED_CITY_SCREENS.has(screen) and not room_behind(), BLURRED_CITY_LOOK,
 		RunManager.campaign.corporation_id if RunManager.campaign != null else &"")
 	_show_site_backdrop(screen, s)
-	entering = screen != _shown_screen
+	entering = screen != _shown_screen and not _back_here
 	var left_screen := _shown_screen
 	# Plan 1 M6: the rewards list (or the next offer) rebuilt on the reward screen fades in over the
 	# page that left, not a hard cut.
@@ -3233,7 +3266,7 @@ func _show_combat() -> void:
 	scene.attach_netrun(s)
 	var here := s.run.map.get_node(s.run.current_node_id) if s.run.map != null else {}
 	if scene.has_method(&"wear_elite") and not here.is_empty() and s.run.kind != "boss" and _is_elite(here):
-		scene.wear_elite(TranslationServer.translate(ELITE_WORD).to_upper(), passage != null and passage.playing)
+		scene.wear_elite(TranslationServer.translate(ELITE_WORD).to_upper(), passage != null and passage.playing and not _back_here)
 	scene.engine.state_changed.connect(_on_combat_state_changed)
 	if scene.has_signal(&"continue_requested"):
 		scene.connect(&"continue_requested", _leave_fight)
