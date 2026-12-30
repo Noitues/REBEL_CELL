@@ -26,7 +26,7 @@ var ours: Array[int] = [1, 2, 3, 4, 5, 8]
 var free: Array[int] = [6, 7, 11]
 var gone: Array[int] = []
 var crew: Array[Dictionary] = [{"sign": "DRIFT", "cls": "GUNNER", "site": 4}, {"sign": "HEX", "cls": "HACKER", "site": 5},
-	{"sign": "ROOK", "cls": "SAPPER", "site": 0}, {"sign": "FLINT", "cls": "FIXER", "site": 0}]
+	{"sign": "ROOK", "cls": "SAPPER", "site": CityViewModel.NOWHERE}, {"sign": "FLINT", "cls": "FIXER", "site": CityViewModel.NOWHERE}]
 var heat := 14
 var money := 60
 var hq := 42
@@ -54,7 +54,7 @@ func model() -> CityViewModel:
 	m.near.assign(NEAR)
 	m.crew = crew.duplicate(true)
 	for p in m.crew:
-		if int(p["site"]) != 0:
+		if int(p["site"]) != CityViewModel.NOWHERE:
 			p["pull_out"] = PULL[_act()]
 	m.heat = heat
 	m.lines = LINES
@@ -92,7 +92,7 @@ func buy(kind: String) -> void:
 		hq = mini(hq + int(cost[1]), HQ_MOST)
 	else:
 		var f: Array = FRESH[crew.size() % FRESH.size()]
-		crew.append({"sign": f[0], "cls": f[1], "site": 0})
+		crew.append({"sign": f[0], "cls": f[1], "site": CityViewModel.NOWHERE})
 
 
 ## The run at `site` is won by crew member `i`.
@@ -112,7 +112,7 @@ func win(site: int, i: int) -> void:
 
 func pull_out(i: int) -> void:
 	heat = mini(heat + int(PULL[_act()]), 100)
-	crew[i]["site"] = 0
+	crew[i]["site"] = CityViewModel.NOWHERE
 
 
 ## The way along the streets from where they start to what they want.

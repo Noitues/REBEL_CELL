@@ -13,8 +13,8 @@ uniform float metre = 0.1;
 vec4 cv_state(vec2 p) {
 	vec2 uv = (p - map_from) / map_wide;
 	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return vec4(0.0, 0.0, 1.0, 0.0);
-	int id = int(texture(district_map, uv).r * 255.0 + 0.5);
-	if (id == 0) return vec4(0.0, 0.0, 1.0, 0.0);
+	int id = int(texture(district_map, uv).r * 255.0 + 0.5) - 1; // 0: nobody's
+	if (id < 0) return vec4(0.0, 0.0, 1.0, 0.0);
 	vec4 s = ground_state[min(id, 31)], f = fronts[min(id, 31)];
 	if (f.w > 0.5) {
 		float behind = f.z - distance(p, f.xy) - (rb_noise(p * 0.12) - 0.5) * front_wide * 1.6; // torn, not a circle

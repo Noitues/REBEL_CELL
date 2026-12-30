@@ -67,10 +67,10 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var text_name: int = 17
 @export var text_big: int = 22
 @export var text_heat: int = 32
-## A card's shadow; a portrait's light, and that of who is lost.
+## A card's shadow; a portrait's light, and the empty picture of who is lost.
 @export var card_shade: Color = Color(0, 0, 0, 0.6)
 @export var photo_light: Color = Color(1.25, 1.25, 1.25)
-@export var photo_lost: Color = Color(0.3, 0.3, 0.34)
+@export var photo_lost: Color = Color(0.05, 0.052, 0.075)
 
 @export_group("Hand (px)")
 @export var hand_at: Vector2 = Vector2(40, 584)

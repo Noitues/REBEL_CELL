@@ -8,7 +8,7 @@ const COUNT := 5
 
 ## Power `power` at `at` on canvas `ci`, its board `r` high to each side; `struck`: crossed out by us.
 static func paint(ci: CanvasItem, power: int, at: Vector2, r: float, struck: bool = false) -> void:
-	var ink := Palette.PENCIL_THREAT
+	var ink := Palette.SIGN_RED
 	var board := Rect2(at - Vector2(r * 1.25, r), Vector2(r * 2.5, r * 2.0))
 	ci.draw_rect(board.grow(2.0), Palette.VINYL_EXTRUDE)
 	ci.draw_rect(board, ink.darkened(0.7))

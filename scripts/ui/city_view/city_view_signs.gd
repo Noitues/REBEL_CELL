@@ -11,14 +11,14 @@ var stage: CityViewGround
 var look: CityViewLookData
 var model: CityViewModel
 var moves: CityMoves
-var picked := 0
+var picked := CityViewModel.NOWHERE
 ## The place under the pointer (or nearest to a photo in the air), and the one a raid would come for.
-var hot := 0
-var hit := 0
+var hot := CityViewModel.NOWHERE
+var hit := CityViewModel.NOWHERE
 ## Where the signs of what the picked place gives stand from its coin.
 var gives_at := Vector2.ZERO
 ## The place whose name on its sticker is just peeling off.
-var leaving := 0
+var leaving := CityViewModel.NOWHERE
 ## Where the photo of who is locked at a place stands: place -> px. From where to where a locked photo's dashes go (empty: none).
 var posts: Dictionary = {}
 var why := PackedVector2Array()
@@ -41,7 +41,7 @@ func px(id: int) -> Vector2:
 	return stage.pixel(stage.at(id))
 
 
-## The place at screen px `p` that can be taken, within `reach` px (0: none).
+## The place at screen px `p` that can be taken, within `reach` px (NOWHERE: none).
 func free_at(p: Vector2, reach: float) -> int:
 	return _nearest(model.places(), p, reach)
 
@@ -55,7 +55,7 @@ func other_at(p: Vector2, reach: float) -> int:
 
 
 func _nearest(ids: Array[int], p: Vector2, reach: float) -> int:
-	var best := 0
+	var best := CityViewModel.NOWHERE
 	var far := reach
 	for id in ids:
 		var d := px(id).distance_to(p)
@@ -72,9 +72,6 @@ func _draw() -> void:
 		words(self, tr(THEIR_HQ), px(CityViewModel.THEIRS) + Vector2(24, -2), look.text_name, Palette.TEXT_MID)
 	for id in model.places():
 		_beam(px(id), moves.at("lamp%d" % id))
-	if why.size() == 2:  # why the photo pointed at is locked: dashes to the next raid on the Heat line
-		draw_dashed_line(why[0], why[1], Palette.VINYL_EXTRUDE, 8.0, 12.0)
-		draw_dashed_line(why[0], why[1], Palette.PENCIL_PLAN, 3.5, 12.0)
 	for id: int in posts:  # which place a photo belongs to
 		draw_line(px(id), posts[id], Palette.VINYL_EXTRUDE, 9.0, true)
 		draw_line(px(id), posts[id], Palette.STICKER_DIE_CUT, 4.0, true)
@@ -85,23 +82,21 @@ func _draw() -> void:
 	for id in model.places():
 		var c := px(id)
 		if id != picked and id == hot:
-			draw_arc(c, look.coin + 9.0, 0, TAU, 40, Palette.PENCIL_PLAN, 3.0, true)
+			draw_arc(c, look.coin + 9.0, 0, TAU, 40, Palette.STICKER_SAFE, 3.0, true)
 		if id != CityViewModel.THEIRS:
-			var back := picked != 0 and id != picked
-			_coin(id, c, look.coin * (0.8 if back else 1.0), Palette.PENCIL_PLAN.darkened(0.35 if back and id != hot else 0.0))
+			var back := picked != CityViewModel.NOWHERE and id != picked
+			_coin(id, c, look.coin * (0.8 if back else 1.0), Palette.STICKER_SAFE.darkened(0.35 if back and id != hot else 0.0))
 		if held and id == hot and id != picked:  # the photo hides what is beside the coin
-			words(self, tr(model.sites[id]["name"]), c + Vector2(0, -look.coin - 22.0), look.text_big, Palette.PENCIL_PLAN, true)
-		elif (picked == 0 and id != leaving) or (id == hot and id != picked):
+			words(self, tr(model.sites[id]["name"]), c + Vector2(0, -look.coin - 22.0), look.text_big, Palette.STICKER_SAFE, true)
+		elif (picked == CityViewModel.NOWHERE and id != leaving) or (id == hot and id != picked):
 			_label(id, c)
-	if hit != 0:  # what they would come for
+	if hit != CityViewModel.NOWHERE:  # what they would come for
 		words(self, tr(model.sites[hit]["name"]), px(hit) + Vector2(look.coin_ours + 30.0, -10.0), look.text_name, Palette.TEXT_HI)
 	for id in model.gone:  # it was ours: no power, no colour
 		var c := px(id)
 		if not model.free.has(id):
-			_coin(id, c, look.coin_ours, Palette.DISABLED)
-		draw_line(c + Vector2(-17, 14), c + Vector2(17, -14), Palette.VINYL_EXTRUDE, 8.0, true)
-		draw_line(c + Vector2(-17, 14), c + Vector2(17, -14), Palette.PENCIL_THREAT, 4.5, true)
-	if picked != 0:
+			_coin(id, c, look.coin_ours, Palette.DISABLED)  # the view crosses it out in pencil
+	if picked != CityViewModel.NOWHERE:
 		_gives(px(picked) + gives_at + (_aside() * moves.at("aside") if gives_at == look.gives_at else Vector2.ZERO))
 
 
@@ -115,7 +110,7 @@ func _aside() -> Vector2:
 ## left of it, else over its name.
 func settle_gives() -> void:
 	gives_at = look.gives_at
-	if picked == 0:
+	if picked == CityViewModel.NOWHERE:
 		return
 	var wide := (model.free[picked]["gives"] as Array).size() * look.gives_gap
 	for at: Vector2 in [look.gives_at, Vector2(-look.coin - 24.0 - wide * 0.5, 0), Vector2(0, look.name_at.y - 62.0)]:
@@ -133,10 +128,10 @@ func settle_gives() -> void:
 ## Name and tier of a place that can be taken.
 func _label(id: int, c: Vector2) -> void:
 	if id == CityViewModel.THEIRS:
-		words(self, tr(THEIR_HQ), c + Vector2(look.coin + 8.0, 0), look.text_big, Palette.PENCIL_PLAN)
+		words(self, tr(THEIR_HQ), c + Vector2(look.coin + 8.0, 0), look.text_big, Palette.STICKER_SAFE)
 		return
 	words(self, tr(model.sites[id]["name"]), c + Vector2(look.coin + 10.0, 2.0), look.text_name, Palette.TEXT_HI)
-	words(self, tr(TIER) % int(model.free[id]["tier"]), c + Vector2(look.coin + 10.0, 18.0), look.text_small, Palette.PENCIL_PLAN)
+	words(self, tr(TIER) % int(model.free[id]["tier"]), c + Vector2(look.coin + 10.0, 18.0), look.text_small, Palette.STICKER_SAFE)
 	if model.free[id].has("power"):  # known from the start: which power of the boss it takes
 		CityPowerSign.paint(self, int(model.free[id]["power"]), c + Vector2(look.coin + 62.0, 12.0), 7.0)
 
@@ -201,11 +196,11 @@ func _home(at: Vector2) -> void:
 		var full := i < health
 		draw_rect(box, Palette.CELL_PINK.lerp(Palette.TEXT_HI, gain if i == health - 1 else 0.0) if full else Palette.VINYL_EXTRUDE)
 		if not full:
-			draw_rect(box, Palette.PENCIL_THREAT, false, 1.5)
+			draw_rect(box, Palette.SIGN_RED, false, 1.5)
 
 
 ## The light a place stands in, from above: two hard bands.
 func _beam(at: Vector2, strength: float) -> void:
 	for q: Vector3 in [Vector3(40, 22, 0.2), Vector3(24, 12, 0.24)]:
-		var c := Color(Palette.PENCIL_PLAN.lightened(0.45), q.z * strength)
+		var c := Color(Palette.STICKER_SAFE.lightened(0.45), q.z * strength)
 		draw_polygon(PackedVector2Array([at + Vector2(-q.x, 0), at + Vector2(-q.y, -190), at + Vector2(q.y, -190), at + Vector2(q.x, 0)]), PackedColorArray([c, Color(c, 0.0), Color(c, 0.0), c]))

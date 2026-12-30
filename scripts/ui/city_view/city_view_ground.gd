@@ -59,7 +59,7 @@ func _init(p_look: CityViewLookData) -> void:
 
 
 ## Shows the city in JSON file `path` on a screen of `screen` px; its meshes are borrowed from the session's holder. `map` = the district of every
-## spot as grey level, laid over the square `from` to `to` (metres).
+## spot as grey level less 1 (0: nobody's), laid over the square `from` to `to` (metres).
 func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2) -> void:
 	camera.viewport = screen
 	CityMeshes.of_session().open(path, RaidBoardView.LOOK)
@@ -157,7 +157,7 @@ func reach(id: int, from: Vector2) -> float:
 		for y in range(0, _map.get_height(), 4):
 			for x in range(0, _map.get_width(), 4):
 				var c := _map.get_pixel(x, y)
-				if c.g > 0.5 and roundi(c.r * 255.0) == id:  # where houses are
+				if c.g > 0.5 and roundi(c.r * 255.0) == id + 1:  # where houses are
 					far = maxf(far, from.distance_to(Vector2(_map_from + x * step, _map_from + y * step)))
 		_reach[key] = far
 	return _reach[key]
@@ -170,7 +170,7 @@ func edge_towards(id: int, p: Vector2) -> Vector2:
 	for y in range(0, _map.get_height(), 4):
 		for x in range(0, _map.get_width(), 4):
 			var q := Vector2(_map_from + x * step, _map_from + y * step)
-			if p.distance_squared_to(q) < p.distance_squared_to(best) and roundi(_map.get_pixel(x, y).r * 255.0) == id:
+			if p.distance_squared_to(q) < p.distance_squared_to(best) and roundi(_map.get_pixel(x, y).r * 255.0) == id + 1:
 				best = q
 	return best
 

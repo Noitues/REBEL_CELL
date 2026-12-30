@@ -6,9 +6,11 @@ extends RefCounted
 ##   ours, gone   ids; gone: lost in the last raid
 ##   free    id -> {tier, heat, gives: Array of "place" | "level" | "upgrade" | "boss", raid: {} or {from, to, way: PackedVector2Array}};
 ##           heat is what a run there adds, raid the one it would bring; with "boss" also power: which of the boss's five it takes
-##   crew    [{sign, cls, site (0: free), lost, pull_out (Heat)}]
+##   crew    [{sign, cls, site (NOWHERE: free), lost, pull_out (Heat)}]
 ##   goods   [{do: "repair" | "recruit", price}]
 
+## No place: 0 is a place's number too (the rules count from 0).
+const NOWHERE := -1
 const HOME := 1
 const THEIRS := 12
 
@@ -35,7 +37,7 @@ var powers: Array[bool] = [true, true, true, true, true]
 func at_hand() -> Array[int]:
 	var out: Array[int] = []
 	for i in crew.size():
-		if int(crew[i].get("site", 0)) == 0 and not crew[i].get("lost", false):
+		if int(crew[i].get("site", NOWHERE)) == NOWHERE and not crew[i].get("lost", false):
 			out.append(i)
 	return out
 
@@ -44,7 +46,7 @@ func at_hand() -> Array[int]:
 func in_hand() -> Array[int]:
 	var out: Array[int] = []
 	for i in crew.size():
-		if int(crew[i].get("site", 0)) == 0:
+		if int(crew[i].get("site", NOWHERE)) == NOWHERE:
 			out.append(i)
 	return out
 
@@ -53,7 +55,7 @@ func in_hand() -> Array[int]:
 func places() -> Array[int]:
 	var out: Array[int] = []
 	out.assign(free.keys())
-	out.sort()
+	IdSort.sort_ids(out)
 	return out
 
 

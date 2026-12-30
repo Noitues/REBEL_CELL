@@ -1,4 +1,4 @@
-"""Works out whose block is whose for the city view lab: districts.json and districts.png (one grey level per district).
+"""Works out whose block is whose for the city view lab: districts.json and districts.png (grey level = the district's id + 1, 0 is nobody's).
 
 The browser build's districts are not in city.json. Two recorded raids are of ONE campaign (HQ at 373, -296): raid_turn
 (before the second run) and raid_works (its next raid). Their `blocks` say which blocks were ours each time, their `sites`
@@ -143,6 +143,7 @@ def main():
     for foot in footprints(city):
         draw.polygon([tuple((p - FROM) * SIZE / (TO - FROM)) for p in foot], fill=255)
     near = np.asarray(near.filter(ImageFilter.MaxFilter(2 * round(BESIDE * SIZE / (TO - FROM)) + 1)))
+    out = np.where(out > 0, out + 1, 0).astype(np.uint8)  # one more than the id: 0 is nobody's
     Image.fromarray(np.dstack([out, near, np.zeros_like(out)]), "RGB").save(os.path.join(HERE, "districts.png"))
     with open(os.path.join(HERE, "districts.json"), "w") as f:
         json.dump({"from": FROM, "to": TO, "sites": [{"id": i + 1, "kind": s[0], "name": s[1], "x": s[2], "y": s[3], "blocks": owner.count(i), "real": i < known} for i, s in enumerate(sites)]}, f, indent=1)

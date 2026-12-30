@@ -35,7 +35,7 @@ var verb: RaidSticker
 var pulling := NOBODY
 var _pull: RaidSticker
 var _name: RaidSticker
-var _named := 0
+var _named := CityViewModel.NOWHERE
 var _over := Control.new()
 var _pencil: PencilSet
 var _rest := Vector3.ZERO
@@ -45,7 +45,7 @@ var _to := Vector3.ZERO
 var _down := NOBODY
 var _wakes: Dictionary = {}  # district -> where its waking starts (metres)
 var _down_at := Vector2.ZERO
-var _route_of := 0
+var _route_of := CityViewModel.NOWHERE
 var _dashes: Array[PackedVector2Array] = []
 var _tip := ""
 var _tip_at := Vector2.ZERO
@@ -129,7 +129,7 @@ func pick_site(id: int) -> bool:
 	if not choice.pick(model, id):
 		return false
 	_close_pull()
-	_follow(look.lean_seconds if _named == 0 else look.shift_seconds)
+	_follow(look.lean_seconds if _named == CityViewModel.NOWHERE else look.shift_seconds)
 	return true
 
 
@@ -206,9 +206,9 @@ func _instant() -> bool:
 func _follow(seconds: float) -> void:
 	moves.instant = _instant()
 	var raid := model.raid_of(choice.site)
-	var far := choice.site != 0 and not raid.is_empty()
+	var far := choice.site != CityViewModel.NOWHERE and not raid.is_empty()
 	_from = _pose if _pose != Vector3.ZERO else _rest
-	_to = _rest if choice.site == 0 or far else stage.leaned(_rest, choice.site)
+	_to = _rest if choice.site == CityViewModel.NOWHERE or far else stage.leaned(_rest, choice.site)
 	marks.picked = choice.site
 	stage.stand(_to)
 	marks.settle_gives()
@@ -223,10 +223,10 @@ func _follow(seconds: float) -> void:
 	moves.put("ask", 0.0)
 	for i in 4:
 		moves.put("gift%d" % i, 0.0)
-	_route_of = 0
-	marks.hit = 0
-	_preview(model.free[choice.site]["heat"] if choice.site != 0 else 0)
-	if choice.site != 0:
+	_route_of = CityViewModel.NOWHERE
+	marks.hit = CityViewModel.NOWHERE
+	_preview(model.free[choice.site]["heat"] if choice.site != CityViewModel.NOWHERE else 0)
+	if choice.site != CityViewModel.NOWHERE:
 		moves.go("name", 1.0, 0.01, look.name_after)
 		moves.go("heat+", 1.0, look.heat_after.y - look.heat_after.x, look.heat_after.x)
 		for i in (model.free[choice.site]["gives"] as Array).size():
@@ -258,7 +258,7 @@ func _after_person() -> void:
 func _light() -> void:
 	for id in model.places():
 		var k := look.lamp_rest
-		if choice.site != 0 and id != choice.site and hand.held == NOBODY:
+		if choice.site != CityViewModel.NOWHERE and id != choice.site and hand.held == NOBODY:
 			k = look.lamp_other
 		if id == marks.hot:
 			k = look.lamp_hot
@@ -314,7 +314,7 @@ func _apply() -> void:
 	line.drawn = 1.0 if pulling != NOBODY else moves.at("heat+")
 	line.queue_redraw()
 	hand.money = roundi(moves.at("money"))
-	if choice.site != 0 and moves.at("name") >= 1.0 and _name == null:
+	if choice.site != CityViewModel.NOWHERE and moves.at("name") >= 1.0 and _name == null:
 		_name = _sticker(model.sites[choice.site]["name"], UiTheme.HEADING, RaidSticker.YELLOW, -3.0).stamp_only()
 		_named = choice.site
 		_name.slap()
@@ -327,14 +327,14 @@ func _apply() -> void:
 		verb.pressed.connect(go)
 		verb.position = look.verb_at - Vector2(verb.size.x, verb.size.y * 0.5)
 		verb.slap()
-	marks.hit = int(model.raid_of(choice.site).get("to", 0)) if moves.at("raid") >= 1.0 else 0
+	marks.hit = int(model.raid_of(choice.site).get("to", CityViewModel.NOWHERE)) if moves.at("raid") >= 1.0 else CityViewModel.NOWHERE
 	marks.held = hand.held != NOBODY
 	if moves.at("leaving") <= 0.0:
-		marks.leaving = 0
+		marks.leaving = CityViewModel.NOWHERE
 	hand.arrange()
 	marks.posts.clear()
 	for i in model.crew.size():
-		var post := int(model.crew[i].get("site", 0))
+		var post := int(model.crew[i].get("site", CityViewModel.NOWHERE))
 		if post != 0 and hand.photos.size() > i and hand.photos[i].posted:
 			marks.posts[post] = hand.photos[i].area().get_center()
 	marks.why.clear()
@@ -371,7 +371,7 @@ func _peel_name() -> void:
 		moves.go("leaving", 0.0, look.gain_seconds)
 		_drop(_name)
 	_name = null
-	_named = 0
+	_named = CityViewModel.NOWHERE
 
 
 # ---- pencil: red where they come if this run is made, yellow what a good would change
@@ -397,7 +397,23 @@ func _draw_plan() -> void:
 			_pencil.circle("aim", marks.px(CityViewModel.HOME) + Vector2(0, 8), Vector2(58, 44), GreasePencilMark.Ink.PLAN, 3, PencilSet.AUTO, true)
 		else:
 			_pencil.circle("aim", hand._tab(0).get_center(), Vector2(30, 19), GreasePencilMark.Ink.PLAN, 3, PencilSet.AUTO, true)
+	if marks.why.size() == 2:  # why the photo pointed at is locked: dashes to the next raid on the Heat line
+		_pencil.stroke("why", _dashed(marks.why[0], marks.why[1]), GreasePencilMark.Ink.PLAN, 1.0, 0.0, false, 7, false)
+		_pencil.circle("why_ring", marks.why[1] - Vector2(0, 17), Vector2(19, 16), GreasePencilMark.Ink.PLAN, 7)
+	for id in model.gone:  # it was ours
+		_pencil.stroke("gone%d" % id, [PackedVector2Array([marks.px(id) + Vector2(-17, 14), marks.px(id) + Vector2(17, -14)])] as Array[PackedVector2Array], GreasePencilMark.Ink.THREAT, 1.0, 0.0, false, id + 2, false)
 	_pencil.end()
+
+
+## A straight line from `a` to `b` in dashes.
+func _dashed(a: Vector2, b: Vector2) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	var far := a.distance_to(b)
+	var at := 0.0
+	while at < far:
+		out.append(PackedVector2Array([a.move_toward(b, at), a.move_toward(b, minf(at + look.dash.x, far))]))
+		at += look.dash.x + look.dash.y
+	return out
 
 
 ## The raid's way (metres) as dashes on the screen, from where it comes into sight to just short of its target.
@@ -437,12 +453,10 @@ func _cut(way: PackedVector2Array) -> Array[PackedVector2Array]:
 
 
 func _draw_tip() -> void:
-	if not _dashes.is_empty() and _route_of != 0 and moves.at("raid") > 0.0:
-		RaidBoardGlyphs.unit(_over, "TROOPER", _dashes[0][0], 14.0, Palette.PENCIL_THREAT)
+	if not _dashes.is_empty() and _route_of != CityViewModel.NOWHERE and moves.at("raid") > 0.0:
+		RaidBoardGlyphs.unit(_over, "TROOPER", _dashes[0][0], 14.0, Palette.SIGN_RED)
 	if _tip != "":
-		var mark := Vector2(line.x_of(model.next_line()), look.heat_bar.end.y + 19.0)
-		_over.draw_arc(mark, 17.0, 0, TAU, 32, Palette.PENCIL_PLAN, 3.5, true)
-		CityViewSigns.words(_over, _tip, _tip_at, look.text_name, Palette.PENCIL_PLAN)
+		CityViewSigns.words(_over, _tip, _tip_at, look.text_name, Palette.STICKER_SAFE)
 
 
 # ---- PULL OUT: only on the photo of who is locked at a place
@@ -467,7 +481,7 @@ func _close_pull() -> void:
 	pulling = NOBODY
 	_drop(_pull)
 	_pull = null
-	_preview(model.free[choice.site]["heat"] if choice.site != 0 else 0)
+	_preview(model.free[choice.site]["heat"] if choice.site != CityViewModel.NOWHERE else 0)
 	_dirty = true
 
 
@@ -501,11 +515,11 @@ func _point(e: InputEventMouseMotion) -> void:
 	if _down != NOBODY and hand.held == NOBODY and e.position.distance_to(_down_at) > look.drag_from:
 		hand.held = _down
 		_light()
-	var hot := 0
+	var hot := CityViewModel.NOWHERE
 	if hand.held != NOBODY:
 		hand.speed = lerpf(hand.speed, e.velocity.x, 0.35)
 		hot = marks.free_at(e.position, look.drop_reach)
-		hand.photos[hand.held].slash = hot == 0 and marks.other_at(e.position, look.point_reach * 1.5) != 0
+		hand.photos[hand.held].slash = hot == CityViewModel.NOWHERE and marks.other_at(e.position, look.point_reach * 1.5) != CityViewModel.NOWHERE
 	else:
 		var posted := hand.photo_at(e.position)
 		hand.hot_posted = posted if posted >= 0 and posted != choice.person else -1
@@ -546,7 +560,7 @@ func _press(at: Vector2) -> void:
 			_open_pull(who)
 		return
 	var site := marks.free_at(at, look.point_reach)
-	if site != 0:
+	if site != CityViewModel.NOWHERE:
 		if site != choice.site:
 			pick_site(site)
 		return
@@ -570,7 +584,7 @@ func _release(at: Vector2) -> void:
 	var site := marks.free_at(at, look.drop_reach)
 	hand.photos[i].slash = false
 	hand.held = NOBODY
-	if site == 0 or not i in model.at_hand():
+	if site == CityViewModel.NOWHERE or not i in model.at_hand():
 		if choice.person == i:
 			choice.person = NOBODY
 		_refuse(i)

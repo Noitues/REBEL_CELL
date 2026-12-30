@@ -67,7 +67,7 @@ func _ready() -> void:
 func _run(site: int, person: int, _photo: Rect2, _coin: Vector2) -> void:
 	await _wait(1.0)
 	campaign.win(site, person)
-	view.choice.site = 0
+	view.choice.site = CityViewModel.NOWHERE
 	view.choice.person = CityViewChoice.NOBODY
 	view.show_model(campaign.model())
 

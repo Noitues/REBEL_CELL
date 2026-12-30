@@ -79,7 +79,7 @@ func test_a_picked_place_shows_what_it_costs_and_the_way_back() -> void:
 	assert_null(view.verb, "nobody goes yet")
 	_mouse(view, Vector2(5, 300), true, MOUSE_BUTTON_RIGHT)
 	view._process(0.0)
-	assert_eq(view.choice.site, 0)
+	assert_eq(view.choice.site, CityViewModel.NOWHERE)
 	assert_almost_eq(view.marks.px(GARAGE), before, Vector2.ONE, "back at rest")
 
 
