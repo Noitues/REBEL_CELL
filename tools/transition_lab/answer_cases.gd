@@ -1,5 +1,5 @@
 class_name AnswerCases
-extends RefCounted
+extends CityTurn
 ## Lab: the runs whose end is shown, as the city stood before and as it stands after, with the browser rules' numbers.
 ## won = ROOK takes PISTON GARAGE, tier 2. lost = ROOK is lost there. raid = FLINT takes COIL STATION, tier 3: a power of the boss,
 ## something to choose, a recruit, and Heat crosses 75. all = the same without a raid. lamps = ROOK takes RAVEN MAST and new ground
@@ -10,19 +10,11 @@ const LATE: Array[int] = [0, 1, 2, 3, 4, 6, 8, 11, 12]
 const EARLY: Array[int] = [0, 2, 3, 8, 11, 12]
 const FIRST: Array[int] = [0, 2, 3, 8, 12]
 
-## The run's place and person (its place in the crew); lost: they did not come back.
-var site := CityViewModel.NOWHERE
-var runner := 0
-var lost := false
-## The city before and after, for the picture and for the news.
-var before: CityViewModel
-var after: CityViewModel
-var was := CityShown.new()
-var now := CityShown.new()
 var campaign := CityLabCampaign.new()
+var _due := false
 
 
-static func of(key: String) -> AnswerCases:
+static func named(key: String) -> AnswerCases:
 	var c := AnswerCases.new()
 	match key:
 		"won", "lost":
@@ -30,7 +22,7 @@ static func of(key: String) -> AnswerCases:
 		"lamps":
 			c._run(11, 2, FIRST, [11], 7, 14, [1, 4, 6], false)
 		"raid":
-			c.now.raid_due = true
+			c._due = true
 			c._run(7, 3, LATE, [5, 7, 9, 10, 13, CityViewModel.THEIRS], 68, 78, [5, 9, 10, 13, CityViewModel.THEIRS], false)
 			c._late()
 		"all":
@@ -58,37 +50,26 @@ func _run(p_site: int, p_runner: int, ours: Array[int], free: Array, heat: int, 
 	campaign.heat = heat
 	campaign.crew[runner]["lost"] = lost
 	before = campaign.model()
-	_note(was)
 	campaign.free.assign(then)
 	campaign.heat = to
-	campaign.raid_due = now.raid_due
+	campaign.raid_due = _due
 	if 1 in then:
 		campaign.tier_open = maxi(campaign.tier_open, 2)
 	if site != CityViewModel.NOWHERE and not lost:
 		campaign.ours.append(site)
 		campaign.crew[runner]["site"] = site
-		now.levels.append(StringName(campaign.crew[runner]["sign"]))
+		campaign.crew[runner]["level"] = true
 	after = campaign.model()
-	_note(now)
 
 
 ## What a tier 3 win gives besides.
 func _late() -> void:
 	after.crew.append(ONYX.duplicate())
-	now.crew.append(&"ONYX")
-	now.powers_lost.append(campaign.takes[site])
-	now.choices = 1
-	after.powers[now.powers_lost[0]] = false
+	after.choices = 1
+	after.powers[campaign.takes[site]] = false
 
 
-func _note(s: CityShown) -> void:
-	for id in campaign.ours:
-		s.ours.append(StringName(str(id)))
-	for id in campaign.free:
-		s.free.append(StringName(str(id)))
-	for p in campaign.crew:
-		if not p.get("lost", false):
-			s.crew.append(StringName(p["sign"]))
-			if int(p["site"]) != CityViewModel.NOWHERE:
-				s.locked[StringName(p["sign"])] = StringName(str(p["site"]))
-	s.heat = campaign.heat
+## Opens the city in `view` as it stood before the run, ready to tell it.
+func open_in(view: AnswerView) -> void:
+	view.open(CityLabCampaign.CITY, CityLabCampaign.MAP, campaign.from, campaign.to, before)
+	view.answer(self)

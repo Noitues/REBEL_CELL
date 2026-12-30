@@ -1,0 +1,96 @@
+class_name CityRound
+extends Control
+## The campaign's round as one place (storyboards B2 to B4, E1, E2, F6): from the city down into the street of a run and up again with what it brought, and
+## back from a raid's board. One camera, one World, no cut. It works out no rule and changes no state: who owns the campaign listens to `sent`, `bought`
+## and `pulled_out` of `view`, plays run and raid, and answers with a `CityTurn` or with the city after the raid.
+##
+## What it hands on: `in_street` (the run is played over the World, whose camera is the run's) until `run_over`; the board of a raid until it is left.
+
+## Somebody goes: from now on the way down runs.
+signal sent(site: int, person: int)
+## The camera stands before the run's first houses.
+signal in_street(site: int, person: int)
+## The city is the player's again, with all told. A raid may be at hand (`view.model.raid`): it belongs to `RaidAtHandCity`.
+signal free
+## The raid took our HQ: board and city stay as they are, the end of the campaign goes on from there.
+signal hq_fell(record: RaidOverRecord)
+
+const MARKS: Dictionary[RaidOverRecord.Mark, RaidOver.Mark] = {RaidOverRecord.Mark.NONE: RaidOver.Mark.NONE, RaidOverRecord.Mark.CROSS: RaidOver.Mark.CROSS,
+	RaidOverRecord.Mark.LOOP: RaidOver.Mark.LOOP}
+
+var view := AnswerView.new()
+var way: CityRunWay
+var over: RaidOver
+var _person := CityView.NOBODY
+
+
+## `seed_of`: the seed a site's street is drawn with, `func(site: int) -> int`.
+func _init(seed_of: Callable) -> void:
+	name = "CityRound"
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	way = CityRunWay.new(view, view.world(), seed_of)
+	view.jack_in.connect(_go)
+	view.answered.connect(free.emit)
+	way.arrived.connect(_arrived)
+	add_child(view)
+	add_child(way)
+	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+func _go(site: int, person: int, _photo: Rect2, _coin: Vector2) -> void:
+	_person = person
+	sent.emit(site, person)
+	way.down(site)
+
+
+func _arrived() -> void:
+	way.hand_over()
+	view.sleep()
+	in_street.emit(way.site, _person)
+
+
+## The run is over and shows its last picture, `end`: its verb leads up to the city, which tells `turn`.
+func run_over(turn: CityTurn, end: RunEndStage) -> void:
+	end.verb_pressed.connect(func() -> void:
+		view.answer(turn)
+		view.take_over(end)
+		view.play(), CONNECT_ONE_SHOT)
+
+
+## The raid on `board` belongs to this round: when it is left the way back plays. `raid`: the id its houses were prepared under
+## (`CityMeshes.prepare_near`). `after_of`: the city after it, `func(record: RaidOverRecord) -> CityViewModel`.
+func raid_on(board: RaidBoardView, raid: String, after_of: Callable) -> void:
+	board.go_pressed.connect(func() -> void:
+		if board.at_end():
+			board.leave_board())
+	board.left.connect(_raid_left.bind(board, raid, after_of), CONNECT_ONE_SHOT)
+
+
+func _raid_left(record: RaidOverRecord, board: RaidBoardView, raid: String, after_of: Callable) -> void:
+	if fallen(record):
+		hq_fell.emit(record)
+		return
+	var ends: Dictionary[int, RaidOver.Mark] = {}
+	for m in record.marks:
+		if view.model.sites.has(int(m["id"])):
+			ends[int(m["id"])] = MARKS[m["kind"]]
+	var after: CityViewModel = after_of.call(record)
+	if ends.is_empty():  # nowhere to look from
+		board.queue_free()
+		view.show_model(after)
+		free.emit()
+		return
+	over = RaidOver.new()
+	add_child(over)
+	over.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	over.ended.connect(func() -> void:
+		board.queue_free()
+		over.queue_free()
+		over = null
+		free.emit(), CONNECT_ONE_SHOT)
+	over.play(view, board, raid, view.model, after, ends)
+
+
+## Whether the raid of `record` took our HQ.
+static func fallen(record: RaidOverRecord) -> bool:
+	return not record.hq.is_empty() and int(record.hq["after"]) <= 0
