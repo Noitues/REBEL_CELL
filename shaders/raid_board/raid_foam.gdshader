@@ -28,6 +28,7 @@ uniform float over = 8.0; // it swells over the edges of the low roofs beside it
 varying float seed;
 varying float flat_one; // 1: a sheet or tongue of it, that has no line of its own
 varying float away;
+varying float heart; // 1: right where that went up, for a blink: white
 varying float blaze; // 1: in the flash of a flashover
 varying float heat; // 0 whole, 1 eaten
 varying float close; // 1: seen from the street
@@ -56,12 +57,16 @@ void vertex() {
 	float far = distance(foot.xz, boom.xy), blow = boom.w + 0.15 * far / max(boom.z, 0.001);
 	float eaten = burnt < 0.0 ? -1.0 : burnt - (far < boom.z ? min(INSTANCE_CUSTOM.z, blow) : INSTANCE_CUSTOM.z);
 	blaze = far < boom.z && burnt > blow ? 1.0 - smoothstep(0.11, 0.22, burnt - blow) : 0.0; // it runs along the foam
+	heart = blaze > 0.0 && burnt - blow < 0.1 && far < boom.z * 0.17 ? 1.0 : 0.0;
 	heat = eaten <= 0.0 ? 0.0 : clamp(eaten / 0.75, 0.0, 1.0);
 	ahead = eaten >= 0.0 || burnt < 0.0 ? 1000.0 : -eaten * 150.0; // metres, as fast as it mostly runs
 	float least = mix(1.0, lump, close * (1.0 - flat_one));
 	VERTEX *= pow(bulk, 0.5) * least * max(0.0, grown * (1.0 - melt) * (1.0 - mix(1.0, 0.75, bulk * bulk) * smoothstep(0.3, 1.0, heat)));
 	float lengthy = length(MODEL_MATRIX[0].xyz) / length(MODEL_MATRIX[2].xyz);
-	if (lengthy > 2.4) VERTEX.yz *= mix(1.25, 0.12, smoothstep(-0.1, 0.5, VERTEX.x / max(0.001, pow(bulk, 0.5) * least * grown))); // a splash runs out to a point
+	if (lengthy > 1.6) { // a tongue: thick at the root, thrown out long, then pulled back
+		VERTEX.yz *= mix(1.2, 0.34, smoothstep(-0.35, 0.5, VERTEX.x / max(0.001, pow(bulk, 0.5) * least * grown)));
+		VERTEX.x *= mix(1.5, 0.72, smoothstep(0.2, 1.1, ran));
+	}
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	at.y = foot.y * mix(1.0, 0.7, close) + (at.y - foot.y);
 	at.y *= mix(1.0, 0.55 + 0.95 * swell(at.xz), close);
@@ -100,10 +105,10 @@ void fragment() {
 	// and light and shade run over all of it: it is one body, no heap of stones
 	float e = 0.9, here = swell(at.xz);
 	vec3 hill = normalize(vec3(here - swell(at.xz + vec2(e, 0.0)), 0.16, here - swell(at.xz + vec2(0.0, e))));
-	vec3 own_way = normalize(mix(way, normalize(round_way), 0.5));
+	vec3 own_way = normalize(mix(way, normalize(round_way), mix(0.5, 0.72, close)));
 	float lit = dot(normalize(mix(own_way, hill, 0.4 * close)), normalize(vec3(-0.5, 0.75, 0.42)));
-	vec3 held = lit > 0.74 ? vec3(0.88, 0.93, 0.9) : (lit > 0.34 ? vec3(0.34, 0.48, 0.49) : vec3(0.085, 0.16, 0.2));
-	vec3 col = tone * mix(lit > 0.74 ? vec3(1.08, 1.06, 1.02) : (lit > 0.42 ? vec3(0.4, 0.57, 0.57) : (lit > 0.0 ? vec3(0.1, 0.2, 0.25) : vec3(0.04, 0.09, 0.13))), held, close);
+	vec3 held = lit > 0.66 ? vec3(1.02, 1.06, 1.03) : (lit > 0.34 ? vec3(0.34, 0.48, 0.49) : vec3(0.085, 0.16, 0.2));
+	vec3 col = tone * mix(lit > 0.66 ? vec3(1.08, 1.06, 1.02) : (lit > 0.42 ? vec3(0.4, 0.57, 0.57) : (lit > 0.0 ? vec3(0.1, 0.2, 0.25) : vec3(0.04, 0.09, 0.13))), held, close);
 	float each = fract(seed * 7.0 + dot(floor(way * 9.0), vec3(3.17, 5.71, 2.37)));
 	col *= mix(0.8 + 0.4 * each, 0.9 + 0.2 * each, close); // no two facets alike, some of them cream
 	col = mix(col, col * vec3(1.03, 1.0, 0.96), step(0.72, each));
@@ -118,12 +123,12 @@ void fragment() {
 	vec3 char_col = own_heat < 0.24 ? vec3(1.12, 0.94, 0.5) : (own_heat < 0.4 ? vec3(1.1, 0.42, 0.05) : (own_heat < 0.54 ? vec3(0.42, 0.07, 0.015) : vec3(0.055, 0.038, 0.036)));
 	shade = own_heat < 0.4 ? (lit > 0.62 ? 1.1 : (lit > 0.2 ? 0.72 : 0.4)) : shade; // the same three bands while it burns
 	col = mix(col, char_col * shade, step(0.06, own_heat) * step(0.01, heat));
-	if (blaze > 0.3) col = lit > 0.5 ? vec3(1.9, 1.75, 1.35) : (lit > 0.05 ? vec3(1.35, 1.12, 0.6) : vec3(1.0, 0.6, 0.15));
-	col += vec3(0.9, 0.3, 0.04) * col * (ahead < glow_far * 0.45 ? 2.6 : (ahead < glow_far ? 1.0 : 0.0)) * step(own_heat, 0.06); // its light on what is next
+	if (blaze > 0.3) col = heart > 0.5 ? (lit > 0.45 ? vec3(1.6, 1.5, 1.15) : (lit > 0.0 ? vec3(1.05, 0.84, 0.36) : vec3(0.9, 0.42, 0.06))) : (lit > 0.6 ? vec3(1.05, 0.92, 0.5) : (lit > 0.15 ? vec3(0.95, 0.5, 0.08) : vec3(0.5, 0.13, 0.02))); // three hard bands: its lumps stay
+	col += vec3(0.9, 0.3, 0.04) * col * (ahead < glow_far * 0.45 ? 2.6 : (ahead < glow_far ? 1.0 : 0.0)) * step(own_heat, 0.06) * (blaze > 0.3 ? 0.0 : 1.0); // its light on what is next
 	vec3 fold = mix(ink, col * 0.3, 0.25 * close); // lump against lump is a fold, no outline
 	col = mix(fold, col, smoothstep(0.13, 0.2, 0.5 * flat_one + dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));
 	float glows = blaze > 0.0 || heat > 0.01 && own_heat < 0.4 ? 1.0 : 0.0; // what glows is as bright far off, and beside a quiet city
-	col += rb_fire(at.xz, rc_time(TIME)) * 0.3 * step(-0.15, lit);
+	col += rb_fire(at.xz, rc_time(TIME)) * 0.3 * step(-0.15, lit) * (blaze > 0.0 ? 0.0 : 1.0);
 	float near = 9.0, out_there = smoothstep(18.0, 62.0, away);
 	col *= mix(vec3(1.0), vec3(0.36, 0.47, 0.54), floor(out_there * 3.0 + 0.4 * seed) / 3.0 * (1.0 - 0.6 * young) * (1.0 - glows)); // brightest where it burst
 	for (int i = 0; i < 12; i++) {

@@ -10691,6 +10691,8 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - **A room is a hall behind its bay** (`WorldRoom`): built when the camera sets off, gone when it is back in the street or when whoever holds it calls `leave()`. One lamp over the back wall lights it, the kind's colour is that lamp's light. From outside only what the window shows is drawn.
 - **Shutters** are down before every room the run cannot go to now, half of them a hand's breadth open; they roll up where it can go or has been.
 - A run whose rooms do not fit the street of its site is played on the old street, with a warning.
+- Open question for the designer: the campaign has about 30 sites, the city 13 for them. Until there is a list, a site's place is its number in the sorted list of sites, counted round (`WorldRouteData.site_of`): always the same one, but two sites can share a street.
+
 - **Where a site lies in the city** (orchestrator's call; the campaign has about 30 sites, the city 13 places for them): by its district. A site takes a place of its own tier, and the sites of a tier go round its places in the order of their ids; two at one place take different stretches of its street (`RunWorld.place_of`).
 
 ## 2026-12-30 - The three sequences round their HQ (storyboards H1, H3, H6)
@@ -10734,6 +10736,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - `CityMeshes` (`scripts/ui/city_meshes/`) builds the city's meshes once for a session, on threads; everyone borrows and nobody changes them. Rules and numbers: `docs/storyboards/city_mesh.md`.
 - `RaidAtHandView` plays F1 and F7 over whatever shows the city: it is told the raid (start, places, ways, order) and asks the city for the rest with one signal. New config `content/config/raid_at_hand_look.tres`
   (`RaidAtHandLook`, checked by the schema smoke test). Later raids play in 1.6 s, the first in 3.0. It is not joined to the campaign yet: it runs in `tools/transition_lab/cityraid_lab.tscn`.
+
 ## 2026-12-30 - The title stands in the city (group doors)
 - The title screen borrows the `World` where a city can be drawn (`TitleCity.takes`); headless, and in a build without the city's files, it keeps its old backdrop. Its stands and times: new resource `TitleCityLook`
   (`content/config/title_city_look.tres`), checked in `tools/schema_smoke_checks.gd`. No existing schema changed.
@@ -10755,13 +10758,41 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The truck drives through the wall in the shot, but stands at its corner on the map. A broken gate uses the shot of a broken wall; the torn leaf goes with the plough, its twin stays shut. Another wall of the same turn breaks on the map in 0.7 s.
 - The car of a gridlock blinks once, after the map is back. A raised bridge is a mark on the map, larger than its true scale, and counts down in lime beads.
 
+## 2026-12-30 - The title stands in the city (group doors)
+- The title screen borrows the `World` where a city can be drawn (`TitleCity.takes`); headless, and in a build without the city's files, it keeps its old backdrop. Its stands and times: new resource `TitleCityLook`
+  (`content/config/title_city_look.tres`), checked in `tools/schema_smoke_checks.gd`. No existing schema changed.
+- The city, its districts and its places are read from `content/city/` (moved there by group world the same evening).
+- OVERTHROW no longer opens the HQ scene's start page: the camera flies to the Genome Core and `CampaignPage` opens beside it (target, ICE, home, crew, city seed; only what is open). MORE CHOICES leads to the old page, with the locked
+  things, today's run and share codes. START makes the campaign and then changes to the HQ scene. The seed's default stays 1.
+- Whose light burns follows from the camera's pitch alone: from our roof every window, from above only our own ground. So the way back lights the city again, and no clock can get out of step.
+- The stickers of the title wear no lime outline any more when chosen; the corner peels (designer, 2026-12-11).
+- BREACH still changes the scene at once: its flight ends on the city view, which has no campaign rules behind it in the game yet.
+
+
+## 2026-12-30 - A raid comes to hand over the city (F1, F7), and the holder of the city's meshes
+- `CityMeshes` (`scripts/ui/city_meshes/`) builds the city's meshes once for a session, on threads; everyone borrows and nobody changes them. Rules and numbers: `docs/storyboards/city_mesh.md`.
+- `RaidAtHandView` plays F1 and F7 over whatever shows the city: it is told the raid (start, places, ways, order) and asks the city for the rest with one signal. New config `content/config/raid_at_hand_look.tres`
+  (`RaidAtHandLook`, checked by the schema smoke test). Later raids play in 1.6 s, the first in 3.0. It is not joined to the campaign yet: it runs in `tools/transition_lab/cityraid_lab.tscn`.
 ## 2026-12-30 - No gamepad, English only (designer)
 - "Two rules: no gamepad support and no other language but english support." Before this, gamepad was deferred until gameplay is final (2026-10-13) and translation was planned (GDD 10); both are dropped for good.
 - New work adds no pad input, focus rule, glyph or prompt, and no `# TR` mark, `tr()` or export of texts. Keyboard use stays as it is.
 - What is there already is taken out in one change after the designer's branches are joined (`docs/CURRENT.md`, last list). The GDD's platform line is corrected with the rest of it then.
+
+
 - The test that every tooltip is marked for translation is gone (`test_anim_r5_combat.gd`). The list of words is still exported until the one clean-up, because another test compares it.
 
 ## 2026-12-30 - Quitting from the title: the city's lights go out (group doors)
 - P4 as ruled: `Fx.lights_out` asks a screen over the living city first (group `Fx.LIGHTS`, `put_out(done)`); the title answers with `LightsOut`, 0.45 s, the Core first and ours last. Every other screen keeps the night that closes over the
   picture until it stands in the World. A press, and `EdgeLook.quit_most`, close at once as before. Its numbers are in `TitleCityLook`, group Quit.
+- The stickers of `ConfirmDialog` and `HoloSticker` (pause page, LEAVE) wear no lime outline any more; the corner peels (designer, 2026-12-11).
+- START, BREACH and MORE CHOICES say no LOADING (`TitleScene._to_hq`; a run that is open still goes in by the jack until A5 is in the game): the sticker is used up, the page goes, and the city stands as a still (`HeldPicture`) until the old HQ scene has drawn itself; then it lets that through. As soon as A4 is in the game START ends on
+  the city view instead and `HeldPicture` goes (orchestrator).
+
+## 2026-12-30 - The fight's ring is the lock on the room's door (storyboard group "fight")
+- `RoomLock`, `LockKit`, `LockTake`, `LockGlass` (`scripts/ui/fight_room/`): collar, lamp, two leaves that part with half of the ring each, a store behind them. View only, no rule in it; it is not joined to the game before the
+  four-wedge screen is. Interface and numbers: `docs/storyboards/transitions/fight_room_built.md`. Tests: `tests/unit/test_room_lock.gd`.
+- **The doors of fight rooms open when the fight is won** (orchestrator, this replaces "they stay shut" of group "rooms").
+- **No schema change:** `StreetRouteConfigData.rooms` has the key `lock`, it is not required.
+- **Mended:** the street's grade shader lost the view's tint, so a room's light never fell behind its page and an elite's dark was never dark.
+
 - The stickers of `ConfirmDialog` wear no lime outline any more; the corner peels (designer, 2026-12-11).

@@ -95,7 +95,7 @@ All five boards and all five defaults were approved, with these conditions:
 - Not reached from the street, so still with today's backdrop: a run resumed inside a room, an event that becomes a fight, HQ runs.
 
 ## In the World
-The run's street and its rooms on the real city (`docs/storyboards/WORLD.md`). Pictures: `rooms_world_2.jpg` (choice, overview, way in), `rooms_world_C1.jpg` (the real run, C1). On with `world.on` in `street_route.tres`; labs: `world_route_lab.tscn` (a graph of its own), `rooms_lab.tscn -- --edge=C1 --world=1` (the real run).
+The run's street and its rooms on the real city (`docs/storyboards/WORLD.md`). Pictures: `rooms_world_2.jpg` (choice, overview, way in), `rooms_world_C1.jpg` (the real run, C1, before the newest street), `rooms_after_3.jpg` (sheet 3: every way in and out beside the old one). On with `world.on` in `street_route.tres`; labs: `world_route_lab.tscn` (a graph of its own), `rooms_lab.tscn -- --edge=C1 --world=1` (the real run).
 
 | Who asks | What there is |
 |---|---|

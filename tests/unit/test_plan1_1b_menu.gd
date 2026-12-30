@@ -123,14 +123,18 @@ func test_c2_the_last_tutorial_page_says_finish() -> void:
 	assert_false(tip.contains("NEXT"), "the last page's reason does not say NEXT: %s" % tip)
 
 
-## D-UX5: OVERTHROW acknowledges at once: the loading overlay is up before the (slow) scene change starts.
-func test_dux5_new_campaign_shows_the_loading_overlay_first() -> void:
+## D-UX5, as ruled on 2026-12-30 (no LOADING, the picture is held): the press is answered at once, the page goes and takes no second press.
+func test_dux5_the_way_to_the_hq_is_answered_at_once_and_says_no_loading() -> void:
 	var title := await _title()
+	var page: Control = title._panel
+	Motion.force_live = true
 	title.new_in_slot("gut_1b_menu")
-	var ov := title.get_node_or_null("LoadingOverlay") as Control
-	assert_not_null(ov, "the overlay is shown in the same frame as the press")
-	if ov != null:
-		assert_eq(ov.mouse_filter, Control.MOUSE_FILTER_STOP)
+	Motion.force_live = false
+	assert_eq(title.panel_name, "flight", "no key of the page works any more")
+	assert_eq(page.mouse_filter, Control.MOUSE_FILTER_IGNORE)
+	assert_null(title.get_node_or_null("LoadingOverlay"))
+	await BoundedWait.until(get_tree(), func() -> bool: return not page.visible, 4.0)
+	assert_false(page.visible, "it has gone")
 
 
 # --- F16: the event's lit choice follows focus and hover --------------------------------------------------------

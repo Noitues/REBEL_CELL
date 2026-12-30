@@ -4,10 +4,19 @@ extends Node3D
 
 const ARROW := preload("res://shaders/raid_board/raid_arrow.gdshader")
 const ARROWS_OVER := 60.0
+## No more than so many on a way: they say where to, the violet symbols say who.
+const MOST := 6
+const ALL := 1.0e6
 
 var look: RaidBoardLookData
 ## Where the units that were sent back stand (id -> city metres): their arrows start under them.
 var stands: Dictionary = {}
+## So many metres of every way have been written so far.
+var written := INF:
+	set(v):
+		written = v
+		if _arrows != null:
+			(_arrows.material_override as ShaderMaterial).set_shader_parameter(&"written", minf(v, ALL))
 var _props: RaidBoardProps
 var _model: RaidBoardModel
 var _arrows: MeshInstance3D
@@ -47,7 +56,7 @@ func lay(turned: Array) -> void:
 			if not done.has(key):
 				done[key] = true
 				var s := look.arrow_step * 0.25
-				while s < long - 2.0:
+				while s < long - 2.0 and gone + s < look.arrow_step * MOST:
 					var part := PencilShapes.trim(line, s, s + 2.0)
 					if part.size() > 1:
 						arrow(st, part[0], (part[part.size() - 1] - part[0]).normalized(), gone + s)
@@ -62,6 +71,7 @@ func lay(turned: Array) -> void:
 	mat.render_priority = RaidBoardProps.ORDER - 1
 	mat.set_shader_parameter(&"tone", look.orders)
 	mat.set_shader_parameter(&"over", _arrow_over())
+	mat.set_shader_parameter(&"written", minf(written, ALL))
 	_arrows.material_override = mat
 	add_child(_arrows)
 

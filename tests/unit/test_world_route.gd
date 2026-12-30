@@ -99,6 +99,31 @@ func test_the_hall_stands_until_the_street_is_back_and_a_won_door_stays_open() -
 	assert_true((_world.street.fronts.rooms["r2_1"] as Node3D).visible)
 
 
+func test_a_fights_lock_hangs_in_the_hall_where_the_ring_is_drawn() -> void:
+	var cfg: Dictionary = StreetRouteConfigData.shipped().rooms["lock"]
+	var plan: Dictionary = StreetRouteConfigData.shipped().passages["in_fight"]
+	var lock := RoomLock.hang(_view, "L3_1", plan, 2)
+	assert_not_null(lock)
+	assert_eq(lock.get_parent(), _view.room_now(), "it goes with its hall")
+	var whole := _view.room_now().hall.mesh
+	_view.passage_begin("L3_1", true, plan)
+	_view.passage_camera(1.0)
+	assert_eq(_view.room_now().hall.mesh, whole, "the way in keeps the hall it hangs in")
+	var at := lock.ring_px()
+	assert_almost_eq(float(at["radius"]), float(cfg["ring_px"]), 1.0)
+	assert_almost_eq((at["center"] as Vector2).x, 640.0, 1.0)
+	assert_almost_eq((at["center"] as Vector2).y, 312.0, 1.0)
+	lock.put(LockTake.won(cfg["take"], LockTake.won_seconds(cfg["take"])))
+	assert_gt(float(lock.parted_px()["by"]), 200.0, "the halves have gone with the leaves")
+	for box in lock.loot_px(3):
+		assert_true(Rect2(0, 0, 1280, 720).encloses(box))
+	_view.passage_begin("L3_1", false)
+	_view.passage_end()
+	assert_null(_view.room_now())
+	await get_tree().process_frame
+	assert_false(is_instance_valid(lock), "the lock is gone with it")
+
+
 func test_every_campaign_site_has_a_stretch_of_street_of_its_own() -> void:
 	var corp: CorporationData = load("res://content/corporations/solace.tres")
 	var seen := {}
@@ -132,3 +157,17 @@ func test_the_street_chooses_houses_that_hold_every_room_of_the_run() -> void:
 			assert_true(rooms.has(id), id)
 		for k in range(1, plan.columns.size()):
 			assert_gt(float(plan.columns[k]["u"]), float(plan.columns[k - 1]["u"]), "left to right")
+
+
+func test_the_word_target_lies_on_no_room_one_can_choose() -> void:
+	var ink: StreetRouteOverlay = _view.overlay
+	var rooms: Array[Rect2] = []
+	for id: String in ink.state["options"]:
+		rooms.append(_view.rig.room_box_px(id))
+	assert_gt(rooms.size(), 0)
+	var at := rooms[0].get_center()
+	var mark := Rect2(at - Vector2(40, 20), Vector2(80, 40))
+	var by := ink._clear_of_rooms(mark, true)
+	assert_ne(by, Vector2.ZERO, "it lay on a room")
+	assert_eq(by.x, 0.0, "along its edge")
+	assert_false(rooms.any(func(b: Rect2) -> bool: return b.intersects(Rect2(mark.position + by, mark.size))))
