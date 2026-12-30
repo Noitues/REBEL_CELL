@@ -17,3 +17,24 @@ The orchestrator reviews and approves; nothing is built from an unapproved board
 | Sequence | Stage | Notes |
 |---|---|---|
 | raid: FLASHOVER | approved, being built | the pilot |
+
+## Rulings of the orchestrator on the flow map (2026-12-30; the designer can overrule any of them)
+1. The spine is option 1 of `FLOW.md`: ONE CITY, DOWN IS IN. No cuts between modes. Place crosses city edges, person crosses netrun edges.
+2. Jack in (B3): the locked dive stays; a 4 s version for later runs is boarded beside it for the designer to choose.
+3. The city view may show the Heat a run adds and the raid it draws: facts of the rules, shown as marks, never as advice.
+4. Our plan is yellow pencil everywhere. "Act" = a new tier or the corp HQ opening. No hideout hub. No raids in the middle of a run (F8 is not boarded).
+5. City edges are boarded and tried in a lab on the browser city (`tools/raid_board_lab/fixtures/city.json`, drawn by `RaidBoardMesher` / `RaidBoardStage`), not on the old one.
+6. Shared once: a camera path from pose to pose that any press ends, and one layer for what crosses an edge. Built by the "doors" helper, used by all.
+
+## Groups of transitions
+| Group | Edges | Who | Stage |
+|---|---|---|---|
+| city: the city view and netrun choice itself | B1, B2, G5 | helper city | listed |
+| rooms: room to room | C1, C3, C5, C6, D2 | helper rooms | listed |
+| runend: how a run ends | D3, D4, H5 | helper runend | listed |
+| doors: into and out of the game, the shared pieces | A1, A2, A4, A5, P1 to P4, H7 | helper doors | listed |
+| answer: the city answers | E1, E2, G1, G3 | after city | listed |
+| cityraid: city and raid | F1, F2, F6, F7 | after city | listed |
+| firstnight: the start of a campaign | A3, A6, B4 | after city | listed |
+| end: won and lost | H1, H3, H6 | after city | listed |
+| stickers | G2 | after city | listed |
