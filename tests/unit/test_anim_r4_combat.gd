@@ -243,7 +243,7 @@ func test_the_verdict_trusts_the_hovered_control_the_mask_and_the_pause_menu() -
 	await _frames(1)
 	assert_eq(MotionSkip.verdict(_click(covered), holder), MotionSkip.Verdict.CONSUME, "a button under a panel is not clicked (the hovered panel is trusted; hovered: %s)" % get_viewport().gui_get_hovered_control())
 	assert_eq(MotionSkip.verdict(_key(KEY_LEFT), holder), MotionSkip.Verdict.PASS, "a focus move passes")
-	assert_eq(MotionSkip.verdict(_key(KEY_ESCAPE), holder), MotionSkip.Verdict.PASS, "the Settings key passes")
+	assert_eq(MotionSkip.verdict(_key(KEY_ESCAPE), holder), MotionSkip.Verdict.IGNORE, "the Settings key opens a panel: it passes and skips nothing (storyboards ruling 3)")
 	assert_eq(MotionSkip.verdict(_key(KEY_SEMICOLON), holder), MotionSkip.Verdict.CONSUME, "a press that works nothing is consumed")
 	var menu := PauseMenu.new()
 	holder.add_child(menu)

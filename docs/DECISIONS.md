@@ -10569,3 +10569,11 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   with a hot core, and nothing neon is left on units. Flames keep off the unit they hold, which has a pale rim; its symbol stays red when it is hit. False orders are thrown on the road in lines. Foam is small lumps on
   big ones, darker away from where it burst. At the end their symbols fade and the site's name stands clear of the loop.
 
+
+## 2026-12-30 - The two shared pieces of the storyboards' edges (orchestrator)
+- `scripts/ui/transition/`: a camera path as pure maths (`CityPose`, `CameraPath`) with its player (`CameraRun`), and an edge layer in `Fx` (`EdgePlan`, `EdgeCarry`, `EdgeLayer`; asked by `Fx.cross` or
+  `RunManager.change_scene(path, plan)`). Interface and rules: `docs/storyboards/SHARED.md`. No screen of the game uses them yet: every edge waits for its board's review. Without a plan a scene changes as before.
+- New config: `content/config/edge_look.tres` (`EdgeLook`, checked by the schema smoke test); motion entries `edge_out`, `edge_in`.
+- **A panel's key or sticker is no press on a motion** (ruling 3: PAUSE, HQ and CREW hold what plays, they never skip it). One place: `MotionSkip.opens_panel`. So Esc no longer ends what plays: a raid step, a SEND IT replay, a
+  drop or typing goes on under the pause menu until the group "panels" makes an open panel hold it. Two tests said the opposite and now say this (`test_anim_r3_combat`, `test_anim_r4_combat`). Between two modes the edge ends at once
+  and the panel opens on the new screen.
