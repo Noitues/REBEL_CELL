@@ -10654,11 +10654,17 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The city view borrows its meshes from `CityMeshes`. A district's power is a front that runs over it, and their HQ is a tower with one bar of light for each power of their boss. Only a tier 3 place takes one, and says which from the start.
 - The city view uses the rules' own district numbers (`world_1.json`; our HQ = 0, "no place" = -1). With a raid at hand no place can be taken and the market stays open (the browser's rule). Its light follows the plate `city_night.jpg`:
   roads as rivers, warm windows on both sides, neon only in the hearts of our quarters. Coins, power boards and the Heat line use sticker and sign colours; everything drawn in pencil is the wax material.
+- `CityViewModel.raid.told`: another group draws the raid's way, ring and name; the view keeps the rest. With a raid at hand REST takes in where they start. `world_city_layer.tres` was made again for the rules' 14 districts and their HQ = 30.
+  Their HQ here is `GenomeCore`; the stand-in tower and the city view's own beam are gone.
 
 ## 2026-12-30 - A raid comes to hand over the city (F1, F7), and the holder of the city's meshes
 - `CityMeshes` (`scripts/ui/city_meshes/`) builds the city's meshes once for a session, on threads; everyone borrows and nobody changes them. Rules and numbers: `docs/storyboards/city_mesh.md`.
 - `RaidAtHandView` plays F1 and F7 over whatever shows the city: it is told the raid (start, places, ways, order) and asks the city for the rest with one signal. New config `content/config/raid_at_hand_look.tres`
-  (`RaidAtHandLook`, checked by the schema smoke test). Later raids play in 1.6 s, the first in 3.0. It is not joined to the campaign yet: it runs in `tools/transition_lab/cityraid_lab.tscn`.
+  (`RaidAtHandLook`, checked by the schema smoke test). Later raids play in 1.6 s, the first in 3.0. It is not joined to the campaign yet.
+- F1, F6 and F7 run on the real `CityView` and `RaidBoardView` (`RaidAtHandCity`, `RaidOver`, lab `tools/transition_lab/cityraid_joined.tscn`). F7 goes near the won place first (+0.5 s in the first raid only).
+- `RaidOver` is told no list of losses: it compares the city before and after, and only gets the mark of each place (cross or loop). New config `content/config/raid_over_look.tres` (`RaidOverLook`, in the smoke test).
+- `CityRaidWorld` lends the city's nodes to the raid stage's 3D world and gives them back; it goes when the raid stands in `World`.
+- When F1 or F7 has ended the city view is its own again, with `raid.told`: the player can buy and look, no place is offered, and line and crosshair stay the raid's.
 
 ## 2026-12-30 - The one world that is never left (group "world")
 - `scripts/ui/world/`: `World` is a `CityViewGround` held for the session; a screen borrows it (`lend`), it is drawn only while one does. Interface: `docs/storyboards/WORLD.md` 5. `CityView.new(world)` runs on it. No screen of the
@@ -10688,3 +10694,4 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - "Two rules: no gamepad support and no other language but english support." Before this, gamepad was deferred until gameplay is final (2026-10-13) and translation was planned (GDD 10); both are dropped for good.
 - New work adds no pad input, focus rule, glyph or prompt, and no `# TR` mark, `tr()` or export of texts. Keyboard use stays as it is.
 - What is there already is taken out in one change after the designer's branches are joined (`docs/CURRENT.md`, last list). The GDD's platform line is corrected with the rest of it then.
+

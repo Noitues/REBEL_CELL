@@ -1,5 +1,5 @@
 # One city for all views: the holder and the hand-over
-The hardest joint of F2 and F6, and the holder that "doors" asked for. Design by group "cityraid"; **the holder is built** (`scripts/ui/city_meshes/`, tests `test_city_meshes.gd`); the hand-over runs in `tools/transition_lab/cityraid_lab` on the holder's meshes and waits for the raid board's files.
+The hardest joint of F2 and F6, and the holder that "doors" asked for. Design by group "cityraid"; **the holder is built** (`scripts/ui/city_meshes/`, tests `test_city_meshes.gd`); the hand-over is `CityRaidWorld`, seen in `tools/transition_lab/cityraid_joined` on the holder's meshes and waits for the raid board's files.
 
 ## 1. What it costs, measured
 `tools/transition_lab/city_mesh_probe.tscn`, headless on the filming machine (4 cores, often shared with other work, so times are high rather than low). Memory = vertex and index data.
@@ -76,7 +76,7 @@ After the word "joined", in this order.
 | # | File | Change |
 |---|---|---|
 | 1 | `raid_board_mesher.gd` | Nothing must change. Better: a public way to ask which houses it built (the holder reads `_whose`) |
-| 2 | `raid_building` and the flat shaders | The hand-over's lines and the block map, as in `cityraid_hand.gdshaderinc` |
+| 2 | `raid_building` and the flat shaders | The hand-over's lines and the block map, as in `city_raid_hand.gdshaderinc` |
 | 3 | `raid_board_stage.gd` | `show_raid` borrows; FAR stands in its world; one public call that takes a camera |
 
 And in the city view's: its three nodes can stand in another stage's world.

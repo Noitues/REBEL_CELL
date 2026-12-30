@@ -22,6 +22,7 @@ func run() -> int:
 		+ _edge_look() \
 		+ _city_view_look() \
 		+ _raid_at_hand_look() \
+		+ _raid_over_look() \
 		+ _genome_core_look() \
 		+ _world() \
 		+ _raid_end_look()
@@ -1516,6 +1517,21 @@ func _raid_at_hand_look() -> int:
 	bad.line = Vector2(1.0, 1.0)
 	bad.ends = 1.0
 	print("Raid at hand look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
+## RaidOverLook (F6): the shipped one validates, a bad value is refused by name.
+func _raid_over_look() -> int:
+	var fails := 0
+	var lk: RaidOverLook = load("res://content/config/raid_over_look.tres")
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := RaidOverLook.new()
+	bad.home = Vector2(1.0, 1.0)
+	bad.dies = Vector2(0.2, 1.0)
+	print("Raid over look, bad values (expect 2): ", bad.validate().size())
 	if bad.validate().size() != 2:
 		fails += 1
 	return fails
