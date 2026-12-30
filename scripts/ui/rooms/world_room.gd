@@ -15,6 +15,9 @@ var _wall := Vector3.ZERO
 ## The window, local: its middle, and its size.
 var window := Vector3.ZERO
 var window_size := Vector2.ZERO
+## Where the hall begins behind the wall, local z.
+var _front := 0.0
+var _world: World = null
 
 
 ## The hall behind bay `id` of `street`, a `p_kind` room of corporation `corp_id`; null when the street has no such bay. It goes when it is freed.
@@ -45,6 +48,7 @@ func _build(bay: AABB, p_kind: String, elite: bool, corp_id: String) -> void:
 	var z0 := window.y - h * 0.5
 	var front := [[x - w * 0.5, y0, z0], [x + w * 0.5, y0, z0], [x + w * 0.5, y0, z0 + h], [x - w * 0.5, y0, z0 + h]]
 	var back := front.map(func(p: Array) -> Array: return [p[0], float(p[1]) + d, p[2]])
+	_front = -y0
 	_wall = Vector3(x, window.y, -(y0 + d))
 	var rooms := cfg.rooms.duplicate(true)
 	rooms["frame_bu"] = 0.0
@@ -62,6 +66,14 @@ func _build(bay: AABB, p_kind: String, elite: bool, corp_id: String) -> void:
 	reveal.material_override = _mat
 	reveal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(reveal)
+
+
+## Asks `world` for the hole this hall stands in. `World` keeps one; the hall gives it back when it leaves.
+func open_in(world: World) -> void:
+	_world = world
+	var box := Transform3D(Basis.IDENTITY, window)
+	world.open_bay(id, (global_transform * box).affine_inverse(), Vector4(window_size.x, window_size.y, float(look["wide"]), float(look["high"])) * 0.5,
+		Vector3(float(look["before"]), _front - window.z, _wall.z - window.z - float(look["store"])))
 
 
 ## The pose a fight is played from: square to the back wall, which is `ring.wall` of the picture wide, its middle at `ring.mid_y` of its height.
@@ -127,4 +139,6 @@ func out_path(world: World, to: WorldPose) -> CameraPath:
 
 ## The hall goes; until then it stands, whatever the camera does.
 func leave() -> void:
+	if is_instance_valid(_world):
+		_world.open_bay("")
 	queue_free()

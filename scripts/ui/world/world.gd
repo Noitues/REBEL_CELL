@@ -146,6 +146,21 @@ func prepare_street(site: int, art_seed: int) -> void:
 	add_place(street)
 
 
+## A hole in the street for a room behind the window of bay `id`, one at a time ("" = none). `into` takes a point of the world into the window's own box
+## (x and y from its middle, z out of the house); `half`: half the window, half the hall behind the wall; `deep`: from where before the window, through
+## the wall to here, to the hall's end (z). Front, signs and house draw nothing in it, and World's own shallow bay is not seen.
+func open_bay(id: String, into := Transform3D.IDENTITY, half := Vector4.ZERO, deep := Vector3.ZERO) -> void:
+	if street == null:
+		return
+	for one: String in street.fronts.rooms:
+		(street.fronts.rooms[one] as MeshInstance3D).visible = one != id
+	var lists: Array[Array] = [_shared, street.mats]
+	for list: Array[ShaderMaterial] in lists:
+		_give(list, &"street_hole", Projection(into))
+		_give(list, &"hole_half", Vector4.ZERO if id == "" else half)
+		_give(list, &"hole_deep", deep)
+
+
 ## True when the street of `site` stands.
 func has_street(site: int) -> bool:
 	return street != null and street.site == site and street.is_done()

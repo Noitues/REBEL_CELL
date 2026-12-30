@@ -1,6 +1,6 @@
 extends Control
 ## The halls behind the windows of a run's street in the World (group "rooms"): stills at a time of the way in. A frame depends on the time alone.
-##   ... world_room_lab.tscn -- --out=<dir> --stills=0.0,0.3,0.6 [--room=r2_1] [--kind=router] [--elite=1] [--site=13] [--hide=1]
+##   ... world_room_lab.tscn -- --out=<dir> --stills=0.0,0.3,0.6 [--room=r2_1] [--kind=router] [--elite=1] [--site=13]
 
 var world := World.of_session()
 var campaign := CityLabCampaign.new()
@@ -18,18 +18,13 @@ func _ready() -> void:
 	world.open(CityLabCampaign.CITY, CityLabCampaign.MAP, campaign.from, campaign.to, size)
 	world.set_places(campaign.model())
 	world.prepare_street(site, 7)
-	world.street.finish()
-	await get_tree().process_frame
+	while not world.has_street(site):
+		await get_tree().process_frame
 	await get_tree().process_frame
 	var id := String(arg.get("room", "r2_1"))
 	var kind := String(arg.get("kind", "router"))
 	var room := WorldRoom.behind(world.street, id, kind, arg.has("elite"), "solace")
-	var bay: MeshInstance3D = world.street.fronts.rooms[id]
-	bay.visible = false
-	if arg.has("hide"):  # until World has a hole for the hall: the house goes
-		for n: Node in bay.get_parent().get_children():
-			if n is GeometryInstance3D:
-				(n as GeometryInstance3D).visible = false
+	room.open_in(world)
 	var aspect := size.x / size.y
 	var u := float(world.street.plan.columns[int(id.substr(1, 1))]["u"])
 	var goal := room.ring_pose(aspect) if kind == RoomMaterial.FIGHT_KIND else room.whole_pose(aspect)

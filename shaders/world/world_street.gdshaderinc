@@ -5,6 +5,18 @@ uniform vec4 street_haze : source_color = vec4(0.1, 0.135, 0.22, 1.0);
 uniform vec2 street_eye = vec2(100.0, 60.0); // the eye's distance from what it looks at, and how far the haze lets see (world units)
 uniform float street_near = 17.0; // metres the wet ground reaches to the near side
 
+// The hole a room behind a window stands in (World.open_bay). From the world into the window's own box: x and y from its middle, z out of the house.
+uniform mat4 street_hole = mat4(1.0);
+uniform vec4 hole_half = vec4(0.0); // half the window (x, y), half the hall behind the wall (x, y); all 0 = no hole
+uniform vec3 hole_deep = vec3(0.0); // from where before the window, through the wall to here, to the hall's end (z)
+
+bool ws_hole(vec3 world) {
+	if (hole_half.x <= 0.0) return false;
+	vec3 p = (street_hole * vec4(world, 1.0)).xyz;
+	vec2 h = p.z > hole_deep.y ? hole_half.xy : hole_half.zw;
+	return p.z < hole_deep.x && p.z > hole_deep.z && abs(p.x) < h.x && abs(p.y) < h.y;
+}
+
 vec2 ws_uv(vec2 p) {
 	vec2 d = p - street_at.xy, e = street_at.zw;
 	return vec2(dot(d, e), dot(d, vec2(e.y, -e.x))) * 10.0;
