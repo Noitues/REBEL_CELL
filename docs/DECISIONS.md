@@ -10569,3 +10569,13 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   with a hot core, and nothing neon is left on units. Flames keep off the unit they hold, which has a pale rim; its symbol stays red when it is hit. False orders are thrown on the road in lines. Foam is small lumps on
   big ones, darker away from where it burst. At the end their symbols fade and the site's name stands clear of the loop.
 
+
+## 2026-12-30 - Slow-burn raid: how it ends (group "raidend", boards `docs/storyboards/raid/group_4_endings.md`)
+- New schema `scripts/data/raid_end_look_data.gd` (`RaidEndLookData`, `content/config/raid_end_look.tres`; rule 8, smoke check `_raid_end_look`): sizes, colours and times of a raid's end. It is apart from `RaidBoardLookData` because that
+  file was being changed for FLASHOVER at the same time.
+- The house at the site is `RaidBoardHouse` (built by `RaidHouseKit`), on a lot that `RaidBoardLot.find` takes beside the streets of the raid: always the same one, clear of every street, its front to the street or its end to it with a yard.
+  `RaidBoardModel.lots` keeps that ground free of the city's own houses; with no lots the city is as before. One house per kind of site; the HQ is the tallest and has the pink sign.
+- Its windows tell the end: amber = ours, cold white = they are inside, orange = we burned it, dark = nobody. Whole floors turn, from the street up; a share is never rounded to none or to all. Its fire lights the road paler than it burns, as red is theirs.
+- It is not in the raid's view yet: `RaidBoardHideout` stands until FLASHOVER is joined. Seen in `tools/transition_lab/raidend_lab.tscn -- --edge=house|hq`.
+- The raid report is 460 px wide with large rows and is told on one clock (`report_*` in `RaidEndLookData`): paper, evidence counted while its sheets land, HQ, people and places, verdict, a lost upgrade; then `told_all` (what leads on may come). A press shows
+  the end. It reads four fields the recordings do not have yet: `people` ([{who, gone}]), `places` ([{name, taken}]), `holds` (the HQ was the target and stands); a lost upgrade comes through `lose()`.

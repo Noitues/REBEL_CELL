@@ -1,0 +1,116 @@
+class_name RaidEndLookData
+extends Resource
+## The look numbers of how a slow-burn raid ends: the house at the site, the report, the spoils. Art-owned: tune
+## `content/config/raid_end_look.tres`, never the views. Lengths are metres of city, times seconds, unless they say otherwise.
+
+@export_group("House")
+## A site's house: how wide its front is, how deep it is, how high its shop floor and each floor over it are; how many of those.
+@export var site_size: Vector2 = Vector2(46, 30)
+@export var site_floor: Vector2 = Vector2(11.5, 10.0)
+@export_range(1, 12) var site_floors: int = 2
+## The same of the HQ: the tallest house near it.
+@export var hq_size: Vector2 = Vector2(48, 36)
+@export var hq_floor: Vector2 = Vector2(12.0, 8.4)
+@export_range(1, 12) var hq_floors: int = 7
+## How wide one bay of a wall is, about: a window each.
+@export var bay: float = 11.0
+## How far its corners stray from true, so that no line is a ruler's.
+@export var wobble: float = 0.16
+## Half an ink line on it, and the line round each of its parts.
+@export var ink_line: float = 0.1
+@export var ink_round: float = 0.2
+## It keeps this far from the pavement's edge of every street of the raid.
+@export var set_back: float = 0.5
+## How far before its front its windows light the wet ground.
+@export var light_far: float = 30.0
+## The colour of its walls, of its trim, of its iron.
+@export var wall: Color = Color("#7d6a70")
+@export var wall_hq: Color = Color("#5f6980")
+@export var trim: Color = Color("#8d8478")
+@export var iron: Color = Color("#3c4048")
+## Its lamps: ours, theirs, fire (what shines, before it blooms).
+@export var amber: Color = Color("#ffcb70")
+@export var cold: Color = Color("#d8f4ff")
+@export var flame: Color = Color("#ff9a3a")
+## How far (0 to 1) a fire's light on the road goes from `flame` to `amber`.
+@export var flame_pale: float = 0.5
+## Our sign on the HQ.
+@export var hq_sign: Color = Color("#ff3d9a")
+## Each kind of site: the colour of its neon, and of its awning.
+@export var trade: Dictionary = {
+	"GARAGE": [Color("#ff7a2e"), Color("#7a3a22")],
+	"MARKET": [Color("#8dff4a"), Color("#2f6b46")],
+	"RADIO": [Color("#3fd0ff"), Color("#2c4a6b")],
+	"FREIGHT": [Color("#ffb02e"), Color("#6b4a22")],
+	"HARBOR": [Color("#38e0c0"), Color("#24565e")],
+	"POWER": [Color("#ffe04a"), Color("#5e5230")],
+	"HQ": [Color("#ff3d9a"), Color("#5a2348")],
+}
+## What stands about it, by name.
+@export var paint: Dictionary = {
+	"wash_red": Color("#a34a52"),
+	"wash_grey": Color("#8fa3a8"),
+	"wash_sand": Color("#c9b48a"),
+	"wash_blue": Color("#4a6f86"),
+	"bin_green": Color("#35564a"),
+	"bin_brown": Color("#6b4a2f"),
+	"bin_blue": Color("#3f4a5e"),
+	"crate": Color("#5e4632"),
+	"crate_top": Color("#7a5a3a"),
+	"felt": Color("#4a4650"),
+	"tank": Color("#8a5f42"),
+	"rust": Color("#b0623a"),
+	"rust_top": Color("#9c5636"),
+	"container": Color("#2d7f92"),
+	"barrel": Color("#c9503a"),
+	"barrel_yellow": Color("#d8a23a"),
+	"stall": Color("#7fae4a"),
+	"insulator": Color("#a8643c"),
+	"warning": Color("#ffe04a"),
+	"crane": Color("#b8862e"),
+	"pole": Color("#5c4636"),
+	"slab": Color("#77736e"),
+}
+
+@export_group("Report")
+## Their report on the raid (px at 1280 x 720): how wide, how high a row, its label and its value.
+@export var report_wide: float = 460.0
+@export var report_row: float = 48.0
+@export var report_label_px: int = 19
+@export var report_value_px: int = 31
+## When it does what, in seconds from the paper's start: it is up, the evidence is counted, the HQ's row, how much later the person's, the verdict, a lost upgrade, all is told.
+@export var report_up: float = 0.35
+@export var report_counted: float = 0.75
+@export var report_cost: float = 0.8
+@export var report_next_row: float = 0.2
+@export var report_verdict: float = 1.3
+@export var report_lost: float = 1.5
+@export var report_told: float = 1.8
+## How much faster it goes once the player has seen it in a raid before.
+@export var report_again: float = 1.5
+## How long a row takes to land and from what size it comes; how long the stamp does and from what size; how far the paper jumps under it (px).
+@export var report_blow: Vector2 = Vector2(0.12, 1.55)
+@export var report_stamp: Vector2 = Vector2(0.12, 2.2)
+@export var report_knock: float = 3.0
+## The most sheets that fly to the evidence row, and how long one flies.
+@export var report_sheets: int = 15
+@export var report_flight: float = 0.3
+## How much of its light the city loses beside the paper, and how wide the site stays lit (px).
+@export var report_dim: float = 0.5
+@export var report_lit: float = 230.0
+
+
+## What is wrong with these numbers, by name (empty when all is well).
+func validate() -> Array[String]:
+	var out: Array[String] = []
+	for key: String in ["site_size", "site_floor", "hq_size", "hq_floor"]:
+		var v: Vector2 = get(key)
+		if v.x <= 0.0 or v.y <= 0.0:
+			out.append("%s: must be more than 0" % key)
+	if bay <= 0.0:
+		out.append("bay: must be more than 0")
+	if not (0.0 < report_up and report_up < report_counted and report_counted <= report_cost and report_cost < report_verdict and report_verdict < report_lost and report_lost < report_told):
+		out.append("report times are not in order")
+	if report_again < 1.0:
+		out.append("report_again")
+	return out
