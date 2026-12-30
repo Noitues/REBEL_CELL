@@ -89,6 +89,10 @@ const PATH := "res://content/config/run_end_look.tres"
 ## (energy, BU out of the wall), its picture in the wet road (strength, how much longer, how near to the wall: 0 at its foot, 1 mirrored).
 @export var sign_high := 0.135
 @export var sign_at := Vector2(0.24, 0.21)
+## A lamp post nearer to the middle than this (shares of the photo's width) is taken away from under the word. What is left of the
+## lamps' glowing heads.
+@export var post_clear := 0.55
+@export var dead_heads := 0.03
 @export var sign_energy := 5.0
 @export var sign_lamp_out := 3.0
 @export var sign_wet := 1.6
