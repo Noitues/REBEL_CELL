@@ -19,6 +19,7 @@ signal person_opened(person: int)
 
 const GO := "JACK IN" # TR
 const PULL_OUT := "PULL OUT  +%d HEAT" # TR
+const CALL_BACK := "CALL BACK"
 const LOCKED := "HERE UNTIL AFTER THE NEXT RAID" # TR
 const NOBODY := CityViewChoice.NOBODY
 
@@ -523,7 +524,7 @@ func _open_pull(i: int) -> void:
 	pulling = i
 	_tip = ""
 	var cost := int(model.crew[i]["pull_out"])
-	_pull = _sticker(tr(PULL_OUT) % cost, UiTheme.HEADING, RaidSticker.YELLOW, 2.0)
+	_pull = _sticker(tr(PULL_OUT) % cost if cost > 0 else CALL_BACK, UiTheme.HEADING, RaidSticker.YELLOW, 2.0)
 	_pull.pressed.connect(func() -> void: pulled_out.emit(i))
 	var r := hand.photos[i].area()
 	_pull.position = Vector2(r.get_center().x - _pull.size.x * 0.5, r.end.y + 6.0).clamp(Vector2(12, 80), size - _pull.size - Vector2(12, 12))
@@ -584,7 +585,7 @@ func _point(e: InputEventMouseMotion) -> void:
 		_tip = ""
 		if hand.hot_posted >= 0 and pulling == NOBODY:
 			var r := hand.photos[hand.hot_posted].area()
-			_tip = tr(LOCKED)
+			_tip = tr(LOCKED) if int(hand.photos[hand.hot_posted].person.get("pull_out", 0)) > 0 else CALL_BACK  # it costs nothing: they may leave
 			_tip_at = Vector2(minf(r.get_center().x + 14.0, size.x - 230.0), r.position.y - 16.0)  # beside the dashes: under the photo are signs
 		if posted < 0 and hand.hot < 0:
 			hot = marks.free_at(e.position, look.point_reach)

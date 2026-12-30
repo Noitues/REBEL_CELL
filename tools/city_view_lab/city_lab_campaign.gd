@@ -135,24 +135,5 @@ func pull_out(i: int) -> void:
 func _route() -> PackedVector2Array:
 	if not _way.is_empty():
 		return _way
-	var city := CityMeshes.of_session().borrow_far().city
-	var net := AStar2D.new()
-	net.reserve_space(city.corners.size())
-	for i in city.corners.size():
-		net.add_point(i, city.corners[i])
-	var course := {}
-	for i in city.ends.size():
-		var e := city.ends[i]
-		if city.kinds[i] != RaidBoardCity.Kind.ALLEY:
-			net.connect_points(e.x, e.y)
-			course[e] = i
-	var goal: Vector2 = sites[target]["at"]
-	var ids := net.get_id_path(net.get_closest_point(start), net.get_closest_point(goal), true)
-	for k in range(1, ids.size()):
-		var e := Vector2i(ids[k - 1], ids[k])
-		var line := city.courses[course[e]] if course.has(e) else city.courses[course[Vector2i(e.y, e.x)]].duplicate()
-		if not course.has(e):
-			line.reverse()
-		_way.append_array(line)
-	_way.append(goal)
+	_way = CityWays.along(CityMeshes.of_session().borrow_far().city, start, sites[target]["at"])
 	return _way
