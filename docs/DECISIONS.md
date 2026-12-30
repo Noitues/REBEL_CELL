@@ -10570,6 +10570,14 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   big ones, darker away from where it burst. At the end their symbols fade and the site's name stands clear of the loop.
 
 
+## 2026-12-30 - How a netrun ends: TAKEN and DOWN on the street (storyboards D3, D4)
+- A won or lost run no longer ends on a page of numbers. Its last picture stands on the street of the run (`RunEndStage`): TAKEN when it
+  was won (the house goes dark, then lights up ours, the runner's photo at the door), DOWN when the runner is lost (the photo runs empty).
+  The fate, the numbers and the Heat's reason are on hover over the photo. Words: "JACKED OUT" is TAKEN, "FLATLINED" is DOWN on this screen only.
+- A lost fight has no JACK OUT any more: the photo comes up over it and waits for CONTINUE. Giving up a run plays DOWN without the fight.
+- HOME FELL (the campaign ended under the run) keeps its page. No rule, save field or outcome changed.
+- New look schema `RunEndLookData` (`content/config/run_end_look.tres`): times and look numbers of these edges; checked in the smoke test.
+
 ## 2026-12-30 - The two shared pieces of the storyboards' edges (orchestrator)
 - `scripts/ui/transition/`: a camera path as pure maths (`CityPose`, `CameraPath`) with its player (`CameraRun`), and an edge layer in `Fx` (`EdgePlan`, `EdgeCarry`, `EdgeLayer`; asked by `Fx.cross` or
   `RunManager.change_scene(path, plan)`). Interface and rules: `docs/storyboards/SHARED.md`. No screen of the game uses them yet: every edge waits for its board's review. Without a plan a scene changes as before.
