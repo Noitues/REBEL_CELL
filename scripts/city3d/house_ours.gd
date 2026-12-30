@@ -19,6 +19,9 @@ var _along := Vector2.RIGHT
 var _out := Vector2.UP
 var _wide := 0.0
 var _from: Array[float] = []
+## Per child: a neon tube (it flickers as it catches) or not.
+var _tubes: Array[bool] = []
+var _emit := 1.0
 
 
 ## Dresses `house` (building `bid`) in the street of `rig`. `room` = the frame of its lowest room (`StreetRoomKit.frame_of`).
@@ -39,16 +42,30 @@ func build(rig: RouteRig, bid: String, room: Dictionary, house: HousePower, look
 	if _wide <= 0.0:
 		return
 	var boards := _boards(signs)
-	_hang_windows(push, boards, _rooms_of(rig, bid))
+	var rooms := _rooms_of(rig, bid)
+	_emit = rig.view.aaa_exposure() * look.air_gain
+	var mark := _paint_mark(push, boards, rooms)
+	_hang_windows(push, boards, rooms + ([mark] as Array[Rect2] if mark.has_area() else [] as Array[Rect2]))
 	_hang_roof(push)
 	_hang_neon(push, boards)
 	set_height(0.0)
 
 
-## Lights all that hangs under the share `k` of the house's height.
-func set_height(k: float) -> void:
+## Lights the house to `k` (0 .. 1) of its climb, in hard steps from the door up; the climb takes `seconds` in all. A tube flickers
+## for a moment as its step catches.
+func set_height(k: float, seconds: float = 0.0) -> void:
 	for i in get_child_count():
-		(get_child(i) as Node3D).visible = k > 0.0 and k >= _from[i]
+		var step := maxf(1.0, ceilf(_from[i] * _look.steps - 0.001))
+		var since := (k - (step - 1.0) / _look.steps) * seconds
+		var on := k > 0.0 and since >= 0.0
+		if on and _tubes[i] and seconds > 0.0 and k < 1.0:
+			on = since > _look.catch_s or fmod(since, _look.catch_s * 0.5) < _look.catch_s * 0.25
+		(get_child(i) as Node3D).visible = on
+
+
+## The share of the house that burns at `k` of its climb (the same hard steps).
+static func climbed(k: float, look: RunEndLookData) -> float:
+	return ceilf(clampf(k, 0.0, 1.0) * look.steps) / look.steps
 
 
 ## The longest wall of the building's lowest block that looks out on the street.
@@ -127,7 +144,9 @@ func _hang_windows(push: float, boards: Array, rooms: Array[Rect2]) -> void:
 			var top := lerpf(r.position.y, r.end.y, 0.55 if _chance(i + 13, floor_i) < 0.33 else 1.0)
 			_quad(st, r.position.x, r.end.x, r.position.y, top, Color(c.r * g, c.g * g, c.b * g), 0.55)
 		if any:
-			_add(st.commit(), _at(0.0, 0.0, push + _look.pane_out), z)
+			var panes := st.commit()
+			_add(panes, _at(0.0, 0.0, push + _look.pane_out), z)
+			_add_air(panes, _at(0.0, 0.0, push + _look.pane_out), z, true)
 		z += pitch.y
 		floor_i += 1
 
@@ -147,7 +166,9 @@ func _hang_roof(push: float) -> void:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var c := Palette.CELL_ACID.srgb_to_linear() * _look.trim_gain
 	_quad(st, 0.0, _wide, _house.roof - _look.neon_tube_bu, _house.roof + _look.neon_tube_bu, c, 1.0)
-	_add(st.commit(), _at(0.0, 0.0, push + _look.pane_out), _house.roof)
+	var line := st.commit()
+	_add(line, _at(0.0, 0.0, push + _look.pane_out), _house.roof)
+	_add_air(line, _at(0.0, 0.0, push + _look.pane_out), _house.roof, true)
 
 
 ## A shape over each of the largest dead signs; on the bare wall when the house had fewer.
@@ -162,17 +183,72 @@ func _hang_neon(push: float, boards: Array) -> void:
 		var c: Color = _look.neon_colors[i % _look.neon_colors.size()].srgb_to_linear() * _look.neon_gain
 		var side := clampf(minf(b.size.x, b.size.y) * 1.15, _look.neon_size_bu.x, _look.neon_size_bu.y)
 		var mid := b.get_center()
-		_add(_tube(shape, side, c), _at(mid.x, mid.y, float(picked[i][1]) + push + _look.pane_out), b.position.y)
+		var out := float(picked[i][1]) + push + _look.pane_out
+		# Their board is painted over; ours hangs on it.
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var over := b.grow(_look.board_over)
+		_quad(st, over.position.x, over.end.x, over.position.y, over.end.y, _look.board_paint.srgb_to_linear(), 0.7)
+		_add(st.commit(), _at(0.0, 0.0, out), b.position.y)
+		_add(_tube(shape, side, c, _look.neon_tube_bu), _at(mid.x, mid.y, out + _look.pane_out), b.position.y, true)
+		_add_air(_tube(shape, side, c, _look.neon_tube_bu * _look.halo_wide), _at(mid.x, mid.y, out + _look.pane_out), b.position.y, false, true)
+		_add_air(_tube(shape, side, c, _look.neon_tube_bu * _look.halo_wide * 0.6), _at(mid.x, mid.y, out), b.position.y, true, true)
 
 
-func _add(mesh: ArrayMesh, at: Transform3D, z: float) -> void:
+## Our mark on the largest free piece of wall over the door (its rect; empty when there is none).
+func _paint_mark(push: float, boards: Array, rooms: Array[Rect2]) -> Rect2:
+	var side := _look.mark_bu
+	var z := _house.ground + _look.pane_first
+	while z + side < _house.roof - _look.pane_edge:
+		var r := Rect2(_wide - _look.pane_edge - side, z, side, side)
+		if r.position.x >= 0.0 and not _hits(r, boards, rooms):
+			var mi := MeshInstance3D.new()
+			var quad := QuadMesh.new()
+			quad.size = r.size
+			mi.mesh = quad
+			var m := ShaderMaterial.new()
+			m.shader = preload("res://shaders/city/house_mark.gdshader")
+			m.set_shader_parameter(&"paint", Palette.CELL_ACID)
+			m.set_shader_parameter(&"gain", _look.mark_gain)
+			mi.material_override = m
+			mi.transform = _at(r.get_center().x, r.get_center().y, push + _look.pane_out)
+			_hang(mi, z, false)
+			return r
+		z += _look.pane_step
+	return Rect2()
+
+
+## A light in the air: a halo, or (`wet`) the light upside down in the road.
+func _add_air(mesh: ArrayMesh, at: Transform3D, z: float, wet: bool, tube: bool = false) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.transform = at
+	if wet:
+		mi.transform = Transform3D(Basis(Vector3.RIGHT, Vector3.DOWN, Vector3.BACK), Vector3(0.0, _house.ground * 2.0, 0.0)) * at
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/city/house_ours_air.gdshader")
+	m.set_shader_parameter(&"emit", _emit * (_look.wet_gain if wet else 1.0))
+	m.set_shader_parameter(&"wet", 1.0 if wet else 0.0)
+	m.set_shader_parameter(&"ground", _house.ground)
+	m.set_shader_parameter(&"reach", (_house.roof - _house.ground) * 1.3)
+	mi.material_override = m
+	_hang(mi, z, tube)
+
+
+func _hang(mi: MeshInstance3D, z: float, tube: bool) -> void:
+	add_child(mi)
+	_tubes.append(tube)
+	_from.append(clampf((z - _house.ground) / maxf(_house.roof - _house.ground, 0.01), 0.0, 1.0))
+
+
+func _add(mesh: ArrayMesh, at: Transform3D, z: float, tube: bool = false) -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.transform = at
 	mi.material_override = _light()
-	add_child(mi)
-	_from.append(clampf((z - _house.ground) / maxf(_house.roof - _house.ground, 0.01), 0.0, 1.0))
+	_hang(mi, z, tube)
 
 
 static func _light() -> ShaderMaterial:
@@ -192,13 +268,14 @@ static func _quad(st: SurfaceTool, x0: float, x1: float, y0: float, y1: float, c
 	for j: int in [0, 1, 2, 0, 2, 3]:
 		st.set_custom_format(0, SurfaceTool.CUSTOM_RGB_FLOAT)
 		st.set_custom(0, c * (top_k if j >= 2 else 1.0))
+		st.set_uv(Vector2(0.0, 9.0))
 		st.add_vertex(Vector3(q[j].x, q[j].y, 0.0))
 
 
-func _tube(line: Array, side: float, c: Color) -> ArrayMesh:
+func _tube(line: Array, side: float, c: Color, thick: float) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var w := _look.neon_tube_bu * 0.5
+	var w := thick * 0.5
 	for i in line.size() - 1:
 		var a: Vector2 = ((line[i] as Vector2) - Vector2(0.5, 0.5)) * side
 		var b: Vector2 = ((line[i + 1] as Vector2) - Vector2(0.5, 0.5)) * side
@@ -208,6 +285,7 @@ func _tube(line: Array, side: float, c: Color) -> ArrayMesh:
 		for j: int in [0, 1, 2, 0, 2, 3]:
 			st.set_custom_format(0, SurfaceTool.CUSTOM_RGB_FLOAT)
 			st.set_custom(0, c)
+			st.set_uv(Vector2(0.0, 1.0 if j == 0 or j == 1 else -1.0))
 			st.add_vertex(Vector3(q[j].x, q[j].y, 0.0))
 	return st.commit()
 

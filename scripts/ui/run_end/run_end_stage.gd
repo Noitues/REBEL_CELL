@@ -22,6 +22,8 @@ const DOWN_STREET := &"down_street"
 const WORDS := {TAKEN: "TAKEN", DOWN: "DOWN", DOWN_STREET: "DOWN"} # TR
 const VERB := "TO THE CITY" # TR
 const VERB_WAIT := "CONTINUE" # TR
+## How often the hero pose is corrected (each turn halves what is left of the error at least).
+const HERO_TURNS := 10
 
 var edge: StringName = TAKEN
 var street: StreetRouteView = null
@@ -46,6 +48,9 @@ var _t := 0.0
 var _playing := false
 var _pose: NetrunPose = null
 var _pose_in: NetrunPose = null
+var _hero: NetrunPose = null
+var _near: Dictionary = {}  # Light3D -> its own energy
+var _level := 1.0
 var _lamp: OmniLight3D = null
 var _ours: HouseOurs = null
 var _corp_sign: ShaderMaterial = null
@@ -202,8 +207,10 @@ func _rest() -> void:
 ## The stage goes with the dive back to the city, 0 .. 1: its photo and words fade, the street gets its own light back.
 func leave(k: float) -> void:
 	modulate.a = 1.0 - k
-	if street != null and is_instance_valid(street) and street.rig != null and edge != TAKEN:
-		street.rig.exposure_override = 0.0 if k >= 1.0 else lerpf(_expo * _look.dark_last, _expo, k)
+	if street != null and is_instance_valid(street) and street.rig != null and _pose != null:
+		street.rig.exposure_override = 0.0 if k >= 1.0 else lerpf(_expo * _level, _expo, k)
+		for l: Light3D in _near:
+			l.light_energy = lerpf(float(_near[l]) * _look.near_lamps, float(_near[l]), k)
 
 
 ## Shows the edge at `t` seconds.
@@ -263,7 +270,7 @@ func _build_house() -> void:
 	var rig := street.rig
 	_pose = rig.pose
 	_expo = rig.view.aaa_exposure()
-	_pose_in = NetrunPose.make(_pose.F, _pose.yaw, _pose.pitch, _pose.dist * (1.0 - _look.creep), _pose.lens, _pose.sx, _pose.sy)
+	_pose_in = _closer(_pose)
 	var room := _last_room()
 	if room.is_empty():
 		return
@@ -273,6 +280,9 @@ func _build_house() -> void:
 	var fr := StreetRoomKit.frame_of(_door_room(String(room["bld"])))
 	if house == null or fr.is_empty() or edge != TAKEN:
 		return
+	_hero = _hero_pose()
+	_pose_in = _closer(_hero)
+	_find_lamps()
 	var at: Vector2 = (fr["origin"] as Vector2) - (fr["t"] as Vector2) * _look.door_out
 	_lamp = OmniLight3D.new()
 	_lamp.name = "OurDoor"
@@ -285,6 +295,48 @@ func _build_house() -> void:
 	_ours = HouseOurs.new()
 	_ours.build(rig, String(room["bld"]), fr, house, _look)
 	rig.view.add_to_layer(&"props", _ours)
+
+
+## `p` a little nearer: the creep of a picture at rest.
+func _closer(p: NetrunPose) -> NetrunPose:
+	return NetrunPose.make(p.F, p.yaw, p.pitch, p.dist * (1.0 - _look.creep), p.lens, p.sx, p.sy)
+
+
+## The street's own view of the house, so close that it fills its share of the picture from the door to the roof line.
+func _hero_pose() -> NetrunPose:
+	var rg: Dictionary = NetrunArtConfigData.shipped().rig
+	var w: float = rg["ref_w"]
+	var h: float = rg["ref_h"]
+	var p := NetrunPose.make(_pose.F, _pose.yaw, _pose.pitch, _pose.dist, _pose.lens, _pose.sx, _pose.sy)
+	for turn in HERO_TURNS:
+		var box := Rect2()
+		for i in 8:
+			var q := house.plan.position + house.plan.size * Vector2(i & 1, (i >> 1) & 1)
+			var at: Array = p.proj([q.x, q.y, house.ground if i < 4 else house.roof])
+			if at.is_empty():
+				return _pose
+			box = Rect2(Vector2(at[0], at[1]), Vector2.ZERO) if i == 0 else box.expand(Vector2(at[0], at[1]))
+		# Slide the focus so that the house stands on its spot, then come nearer.
+		var off := box.get_center() - Vector2(w, h) * _look.hero_at
+		var per := p.dist * float(rg["sensor_mm"]) / (p.lens * w)
+		var f := p.dir()
+		var right := NetrunArtUnits.norm3(NetrunArtUnits.cross3(f, [0.0, 0.0, 1.0]))
+		var up := NetrunArtUnits.cross3(right, f)
+		for k in 3:
+			p.F[k] += (float(right[k]) * off.x - float(up[k]) * off.y) * per
+		p.dist *= box.size.y / (h * _look.hero_high)
+	return p
+
+
+## The street's lamps round the house: they shine on their walls, so they go down with their lights.
+func _find_lamps() -> void:
+	if street.rig.lights == null:
+		return
+	var mid := Vector3(house.plan.get_center().x, 0.0, -house.plan.get_center().y)
+	for n in street.rig.lights.root.get_children():
+		var l := n as Light3D
+		if l != null and Vector2(l.position.x - mid.x, l.position.z - mid.z).length() < _look.near_bu:
+			_near[l] = l.light_energy
 
 
 ## The corporation's own name on the street, the sign nearest to the room the run ended in: the last light. Without one, the
@@ -339,14 +391,18 @@ func _seek_house() -> void:
 		return
 	var theirs := 1.0 - _k(&"theirs_off")
 	var ours := _k(&"ours_on")
-	house.set_shares(theirs, ours)
+	house.set_shares(theirs, HouseOurs.climbed(ours, _look))
 	if _lamp != null:
-		_lamp.light_energy = _look.door_energy * ours
+		_lamp.light_energy = _look.door_energy * HouseOurs.climbed(ours, _look)
 	if _ours != null:
-		_ours.set_height(ours)
+		var w: Array = _look.times[String(edge)]["ours_on"]
+		_ours.set_height(ours, float(w[1]) - float(w[0]))
+	for l: Light3D in _near:
+		l.light_energy = float(_near[l]) * lerpf(1.0, _look.near_lamps, 1.0 - theirs)
 	if street.overlay != null:
 		street.overlay.modulate.a = theirs
-	street.rig.set_pose(_pose.mix(_pose_in, smoothstep(0.0, 1.0, _k(&"creep"))))
+	var from := _pose if _hero == null else _pose.mix(_hero, smoothstep(0.0, 1.0, _k(&"push")))
+	street.rig.set_pose(from.mix(_pose_in, smoothstep(0.0, 1.0, _k(&"creep"))))
 	if edge != TAKEN:
 		# The last thing that burns on the dark street, and its light on the wet road.
 		if _corp_sign != null:
@@ -363,10 +419,13 @@ func _seek_house() -> void:
 func _seek_dark() -> void:
 	if _shade != null:
 		_shade.modulate.a = 1.0 - lerpf(1.0, _look.dark_first, _k(&"dim")) * lerpf(1.0, _look.dark_last / _look.dark_first, _k(&"dark"))
-	if street == null or street.rig == null or edge == TAKEN or _pose == null:
+	if street == null or street.rig == null or _pose == null:
 		return
-	var level := lerpf(1.0, _look.dark_first, _k(&"dim")) * lerpf(1.0, _look.dark_last / _look.dark_first, _k(&"dark"))
-	street.rig.exposure_override = _expo * level
+	if edge == TAKEN:
+		_level = lerpf(lerpf(1.0, _look.taken_dark, _k(&"theirs_off")), _look.taken_rest, HouseOurs.climbed(_k(&"ours_on"), _look))
+	else:
+		_level = lerpf(1.0, _look.dark_first, _k(&"dim")) * lerpf(1.0, _look.dark_last / _look.dark_first, _k(&"dark"))
+	street.rig.exposure_override = _expo * _level
 	street.rig.set_pose(street.rig.pose)
 
 
@@ -473,6 +532,7 @@ func _build_words() -> void:
 	add_child(gauge)
 	verb = VinylButton.new(VERB, VinylSticker.Fill.PINK, UiTheme.TITLE)
 	verb.name = "ToTheCity"
+	verb.sticker.fit_fold_room(verb.sticker.text)  # its corner lifts under the focus: never over a letter
 	verb.pressed.connect(func() -> void: verb_pressed.emit())
 	add_child(verb)
 	_go = VinylButton.new(VERB_WAIT, VinylSticker.Fill.WHITE, UiTheme.HEADING)

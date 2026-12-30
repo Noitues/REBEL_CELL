@@ -128,6 +128,6 @@ func test_a_press_ends_the_edge() -> void:
 func test_the_look_is_sound() -> void:
 	var look := RunEndLookData.shipped()
 	assert_eq(Array(look.validate()), [])
-	assert_almost_eq(look.length(RunEndStage.TAKEN), 2.4, 0.001)
+	assert_almost_eq(look.length(RunEndStage.TAKEN), 2.5, 0.001)
 	assert_almost_eq(look.length(RunEndStage.DOWN), 3.9, 0.001)
 	assert_almost_eq(look.length(RunEndStage.DOWN_STREET), 2.8, 0.001)

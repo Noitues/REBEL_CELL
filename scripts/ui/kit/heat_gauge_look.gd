@@ -18,7 +18,7 @@ extends Resource
 @export_group("Lettering")
 ## The "HEAT" caption over the number, the number (bare Anton), the band word and "/max".
 @export var caption_px: int = 10
-@export var number_px: int = 28
+@export var number_px: int = 24
 @export var band_px: int = 14
 @export var max_px: int = 10
 ## Width kept for the number column (share of the box's width).

@@ -30,7 +30,7 @@ const PATH := "res://content/config/run_end_look.tres"
 @export var door_up := 3.0
 ## Our neon: one colour per sign, the tube's thickness and strength, the least and the greatest size of a sign (BU).
 @export var neon_colors: Array[Color] = []
-@export var neon_tube_bu := 0.16
+@export var neon_tube_bu := 0.3
 @export var neon_gain := 4.0
 @export var neon_size_bu := Vector2(1.8, 3.6)
 ## The lit rooms behind the blank street wall: bay and floor (BU), a pane's size, the first pane over the ground, the wall's free
@@ -46,7 +46,30 @@ const PATH := "res://content/config/run_end_look.tres"
 ## How bright those panes are.
 @export var pane_gain := 14.0
 
+## Their boards painted over: the paint, and how far it goes past the board (BU).
+@export var board_paint := Color(0.05, 0.03, 0.07)
+@export var board_over := 0.12
+## The halo round a tube (tube widths), how strong light in the air is, and its reflection in the wet road.
+@export var halo_wide := 5.0
+@export var air_gain := 0.12
+@export var wet_gain := 0.7
+## Our spray-painted mark: its side (BU) and brightness.
+@export var mark_bu := 1.9
+@export var mark_gain := 1.2
+## Our lights come up in so many hard steps; a tube flickers for `catch_s` seconds as its step catches.
+@export var steps := 4.0
+@export var catch_s := 0.12
+## Once their lights are out: how bright the picture is in the dark moment, and at rest (shares), and what is left of the street lamps
+## near the house (`near_bu` round it).
+@export var taken_dark := 0.4
+@export var taken_rest := 0.72
+@export var near_lamps := 0.3
+@export var near_bu := 26.0
+
 @export_group("The camera")
+## The house we took fills this share of the picture's height, its middle here (shares of the picture).
+@export var hero_high := 0.64
+@export var hero_at := Vector2(0.39, 0.54)
 ## How far the camera creeps in while the house changes hands (share of its distance).
 @export var creep := 0.05
 
