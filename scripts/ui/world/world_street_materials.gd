@@ -27,6 +27,14 @@ func sign_board(tex: Texture2D, emit: float) -> ShaderMaterial:
 	return m
 
 
+## A material of the street with a shader of its own.
+func other(shader: Shader) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = shader
+	all.append(m)
+	return m
+
+
 ## The rooms: they shine by themselves in their own colours.
 func room() -> ShaderMaterial:
 	var m := _make("neon", 0.0, 1.0)

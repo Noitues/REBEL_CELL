@@ -1,5 +1,5 @@
 # One city, never left
-Design by group "world", stage 1. The proof runs in `tools/transition_lab/world_lab.tscn`; films `world_down.mp4` and `world_up.mp4` on branch `claude/helper-world-films`; sheet `plates/world_street_sheet.jpg`. Stage 2 has begun: `World` is built and tested; the city view can run on it (`CityView.new(world)`). No screen of the game uses it yet.
+Design by group "world", stage 1. The proof runs in `tools/transition_lab/world_lab.tscn`; films `world_down.mp4` and `world_up.mp4` on branch `claude/helper-world-films`; sheet `plates/world_street_sheet.jpg`. Stage 2 has begun: `World` is built and tested; the city view can run on it (`CityView.new(world)`). The real city view goes down into the street and back on it (`world_lab.tscn -- --edge=jack`). The game's campaign does not run on it yet.
 
 ## 1. The answer first
 **The street of a run can stand on the real city.** The film goes from the picked city view (about 5 km wide) to the fronts of TAR HARBOR's own avenue (126 m wide) in 6.4 s, in one take: one world, one camera, no picture laid over another. The way up is the same frames backwards.
@@ -53,7 +53,7 @@ The width of the picture alone decides; no clock. So every height can be stood s
 - 1, 2, 3: every site has a street with eight steps and three lanes; a wide house may hold two steps. OLD CHROME GARAGE and OLD CRANE YARD have the thinnest rows.
 - 5: half scale, see section 5.
 - **Light:** walls are dark brick, concrete, steel or Solace's teal. Lamps, shops and signs lay soft pools of their colour on them (`WorldStreetLight`). Few signs are loud. Rooms are darker than signs until chosen.
-- **Foreground:** wet road out to 400 m, parked cars with their lights. Steam is still missing.
+- **Foreground:** wet road out to 400 m, parked cars with their lights. Steam rises from the ground and takes the colour of the wall behind it.
 - Rooms and signs stand further out than any relief, so nothing covers them.
 
 **Still open:** the cars are plain boxes; bends (4); the sea ends in a soft line at the horizon.
@@ -69,7 +69,9 @@ world.set_places(model)                      # as CityViewGround; World IS a Cit
 world.keep_home(world.at(CityViewModel.HOME))         # near houses round our HQ, for good
 world.prepare_street(site, art_seed)         # when a place is PICKED, not when JACK IN is pressed
 world.descend(world.street_pose(40.0))       # down; waits high up if the street is late; returns a CameraRun
-world.ascend(pose)                           # up again; then drop_street()
+world.ascend(pose, 2.2)                      # up again (3 s when no time is given); then drop_street()
+world.on_slant(view.stage.rest(model))       # a stand of the city view as a pose
+world.set_dark(0.8)                          # the lights of the street go out
 world.go(CameraPath.new(world.shown()).to(pose, 1.2)) # every other move
 world.add_place(node_3d)                     # your own things in the world
 world.pixel(metres, height)                  # where a point is on the screen, for marks and words
@@ -84,6 +86,9 @@ world.pixel(metres, height)                  # where a point is on the screen, f
 - **No level is switched by hand.** Houses, fronts, bow, wet road and haze follow from the pose.
 - **Screens are Controls over it**, with no background of their own. They call `lend` and nothing else is needed when they go.
 - **Rooms:** `world.street.fronts.rooms["r<step>_<lane>"]` is the bay; `fronts.choose(id, share)` lights it. Unchosen rooms are darker than the signs.
+- **City view and street:** `CityRunWay.new(view, world, seed_of)` joins them. It prepares the street when a place is picked, `down(site)` goes in (`arrived`), `up(to, seconds)` comes back (`returned`). The view's signs go and come with the width of the picture.
+- **One front, one sign:** `world.street.front_of(room)` gives corners and height, `set_front_light(room, dark, ours)` darkens it and lets our light climb it in four steps, `signs_with("SOLACE", room)` finds the corporation's boards, `keep_sign(id, 0)` leaves one lit in the dark.
+- **HOME:** the near houses round it go back to masses from outside in as the eye rises (`home_eye`).
 - **Their HQ** is `world.core`, a `GenomeCore`: 200 m wide, about 720 m high; `set_tower(bars, gate)` lights its five parts, `core.set_levels([...])` lets a power run or flare.
 - **It never** saves, loads or changes state (rule 4 of CLAUDE.md).
 

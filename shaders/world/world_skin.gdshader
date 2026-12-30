@@ -12,6 +12,9 @@ uniform vec4 light_color = vec4(0.0);
 instance uniform float mirror = 0.0;
 instance uniform vec2 home = vec2(0.2, 1.0); // what it is built of, how light
 instance uniform float chosen = 0.0;
+instance uniform float dark = 0.0; // see ws_night
+instance uniform float ours = 0.0; // metres of the house our own light has climbed
+uniform vec3 our_light : source_color = vec3(1.0, 0.62, 0.26);
 uniform float is_room = 0.0;
 uniform sampler2D wall_light : filter_linear, repeat_disable, hint_default_black; // WorldStreetLight: along the street, up; its root
 varying vec3 at;
@@ -61,6 +64,9 @@ void fragment() {
 		col *= grit;
 		col = mix(col, col * 0.5 + shine * 0.12, glassy * step(0.5, fract((w.x * 0.6 + up) / 23.0)));
 	}
+	bool mine = up < ours;
+	if (mine) col = emit > 0.0 ? our_light * (0.25 + 0.9 * dot(col, vec3(0.333))) : col + our_light * 0.035 * (0.5 + dot(col, vec3(0.333)) * 6.0);
+	col = ws_night(col, mine ? -1.0 : dark);
 	float edge = lit - up;
 	if (street_front.x < 900.0) col += vec3(1.0, 0.75, 0.55) * (1.0 - smoothstep(0.0, 5.0, edge)) * 1.1;
 	ALBEDO = ws_haze(col, VERTEX.z, up);

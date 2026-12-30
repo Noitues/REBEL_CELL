@@ -6,6 +6,7 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 uniform sampler2D board : source_color, filter_linear_mipmap;
 uniform float emit = 1.0;
 instance uniform float mirror = 0.0;
+instance uniform float dark = 0.0; // see ws_night
 varying vec3 at;
 
 void vertex() {
@@ -17,5 +18,5 @@ void fragment() {
 	float on = ws_lit(ws_uv(at.xz).x) - at.y * 10.0;
 	if (on < 0.0) discard;
 	vec3 c = texture(board, UV).rgb * emit * (on > 12.0 ? 1.0 : 0.35 + 1.6 * step(0.5, fract(on * 0.4)));
-	ALBEDO = ws_haze(c * 1.15, VERTEX.z, at.y * 10.0);
+	ALBEDO = ws_haze(ws_night(c * 1.15, dark), VERTEX.z, at.y * 10.0);
 }

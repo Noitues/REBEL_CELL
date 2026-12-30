@@ -6,6 +6,7 @@ uniform vec4 hand_map = vec4(0.0, 0.0, 1.0, 10.0); // the map's corner (world), 
 uniform vec4 hand_site = vec4(0.0, 0.0, 0.0, 800.0); // x, z of the raided site (world), how far the front has come (metres), metres a block takes to change
 uniform sampler2D hand_quarter : filter_nearest, repeat_disable, hint_default_black; // CityNear.texture(): which blocks have near houses
 uniform sampler2D home_quarter : filter_nearest, repeat_disable, hint_default_black;
+uniform vec4 hand_home = vec4(0.0, 0.0, 0.0, 200.0); // HOME (world x, z), metres round it that have near houses now, metres a block takes to change
 uniform float hand_plan = 1.0; // how much of the raid's blueprint is left
 const float TORN = 700.0;
 
@@ -26,8 +27,9 @@ float cr_quarter(vec2 p) {
 	return n > 0.5 && texelFetch(hand_quarter, ivec2(int(n + 0.5) - 1, 0), 0).r > 0.5 ? 1.0 : 0.0;
 }
 
-// 1 in the blocks round our own HQ, which always have near houses.
+// How far the block at `p`, round our own HQ, is a near one (0 to 1): from outside in they go back to masses as the eye rises.
 float cr_home(vec2 p) {
-	float n = texture(block_map, (p - hand_map.xy) / hand_map.z).b;
-	return n > 0.5 && texelFetch(home_quarter, ivec2(int(n + 0.5) - 1, 0), 0).r > 0.5 ? 1.0 : 0.0;
+	vec3 b = texture(block_map, (p - hand_map.xy) / hand_map.z).rgb;
+	if (b.z < 0.5 || texelFetch(home_quarter, ivec2(int(b.z + 0.5) - 1, 0), 0).r < 0.5) return 0.0;
+	return clamp((hand_home.z - distance(b.xy, hand_home.xy) * hand_map.w) / hand_home.w, 0.0, 1.0);
 }

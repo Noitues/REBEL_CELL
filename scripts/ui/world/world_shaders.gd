@@ -7,7 +7,7 @@ const HAND := "#include \"res://shaders/world/world_hand.gdshaderinc\"\n#include
 const HOUSES := "#include \"res://shaders/world/world_house.gdshaderinc\"\n"
 const PASSED := "\tcr_at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;\n"
 const MASS := "\tfloat cr = max(cr_turn(CUSTOM1.xy) * cr_quarter(CUSTOM1.xy), cr_home(CUSTOM1.xy));\n\tif (cr >= 1.0) VERTEX = vec3(0.0); else VERTEX.y *= 1.0 - cr;\n\tfloat ws_b = 0.0;\n\tVERTEX = ws_bow(VERTEX, CUSTOM1.xy, CUSTOM1.z, CUSTOM1.w, ws_b);\n\tws_bowed = ws_b;\n"
-const HOUSE := "\tfloat cr = home_house > 0.5 ? 1.0 : cr_turn(CUSTOM1.xy) * cr_quarter(CUSTOM1.xy) * (1.0 - cr_home(CUSTOM1.xy));\n\tif (cr <= 0.0) VERTEX = vec3(0.0); else VERTEX.y *= cr;\n\tfloat ws_b = 0.0;\n\tVERTEX = ws_bow(VERTEX, CUSTOM1.xy, CUSTOM1.z * 10.0, CUSTOM1.w * 10.0, ws_b);\n\tws_bowed = ws_b;\n"
+const HOUSE := "\tfloat cr = home_house > 0.5 ? cr_home(CUSTOM1.xy) : cr_turn(CUSTOM1.xy) * cr_quarter(CUSTOM1.xy) * (1.0 - cr_home(CUSTOM1.xy));\n\tif (cr <= 0.0) VERTEX = vec3(0.0); else VERTEX.y *= cr;\n\tfloat ws_b = 0.0;\n\tVERTEX = ws_bow(VERTEX, CUSTOM1.xy, CUSTOM1.z * 10.0, CUSTOM1.w * 10.0, ws_b);\n\tws_bowed = ws_b;\n"
 const CORE := "#include \"res://shaders/city_view/genome_core_glow.gdshaderinc\"\n#include \"res://shaders/world/world_low.gdshaderinc\"\n"
 const CORE_MASS := "\tALBEDO = wl_house(ALBEDO, UV, wall.xy, (at.xz - house.xy) / metre, house.z / metre, up, seed, roof, street, power, wl_core(house.xy)) + core_glow(at, way);\n"
 ## What lies in the water is drawn towards the eye: on the slant that is the direction it was made for; low down it is drawn longer.
@@ -19,9 +19,9 @@ const LOW_ROAD := "\tALBEDO = wl_road(ALBEDO, UV, at.xz, CAMERA_POSITION_WORLD.x
 const CORE_HOUSE := "\tALBEDO += core_glow(at, out_dir);\n"
 const LIGHT := "\tALBEDO = wh_from_up(at.xz - from_mid.xy * metre, at.xz, out_dir, UV, UV2.y, ws_number, up, tall, ALBEDO, stuff) * mix(1.0, 0.25, ws_bowed);\n"
 const OPEN := "\tif (ws_open(cr_at)) discard;\n"
-const HAZE := "\tALBEDO = ws_haze(ALBEDO, VERTEX.z, at.y * 10.0);\n"
-const SOIL := "\tALBEDO = ws_haze(mix(ALBEDO, ws_paving(at.xz), street_front.w), VERTEX.z, 0.0);\n"
-const ROAD := "\tALBEDO = ws_haze(mix(ALBEDO, ALBEDO * 0.13 + ws_paving(at.xz) * 0.5, street_front.w), VERTEX.z, 0.0);\n"
+const HAZE := "\tALBEDO = ws_haze(ws_night(ALBEDO, 0.0), VERTEX.z, at.y * 10.0);\n"
+const SOIL := "\tALBEDO = ws_haze(ws_night(mix(ALBEDO, ws_paving(at.xz), street_front.w), 0.0), VERTEX.z, 0.0);\n"
+const ROAD := "\tALBEDO = ws_haze(ws_night(mix(ALBEDO, ALBEDO * 0.13 + ws_paving(at.xz) * 0.5, street_front.w), 0.0), VERTEX.z, 0.0);\n"
 
 static var _made := {}
 ## What was looked for in a shader and not found.
