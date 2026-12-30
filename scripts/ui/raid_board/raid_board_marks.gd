@@ -636,10 +636,10 @@ func _met_by(c: Dictionary) -> PackedVector2Array:
 				pts.append(_at(int(u["corner"])) - chest)
 				continue
 			var at: Vector2 = _spots[int(u["id"])]
-			if _taken(RaidBoardPart.CROWD):
+			if alone or _taken(RaidBoardPart.CROWD):
 				pts.append(stage.pixel(at + (_crept.get(int(u["id"]), Vector2.ZERO) as Vector2)) - chest)
 				continue
-			pts.append(stage.pixel(at + _runs_to(u) * (0.0 if alone else 0.6)) - chest)  # the most of the way they run lies round this
+			pts.append(stage.pixel(at + _runs_to(u) * 0.6) - chest)  # the most of the way they run lies round this
 	return pts
 
 
