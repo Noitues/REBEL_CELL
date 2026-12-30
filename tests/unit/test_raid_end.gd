@@ -106,15 +106,29 @@ func test_a_press_shows_all_of_the_report() -> void:
 	assert_signal_emit_count(r, "told_all", 1, "once")
 
 
-func test_the_last_report_names_every_person_and_place() -> void:
+func _values(r: RaidBoardReport) -> Array:
+	return r._rows.map(func(q: Dictionary) -> String: return (q["value"] as Label).text)
+
+
+func test_the_last_report_names_every_person_and_target() -> void:
 	var r := _report()
-	r.open(&"solace", "HQ", _result({"share": 30, "back": 5, "holds": true, "people": [{"who": "KITE", "gone": true}, {"who": "DRIFT", "gone": false}],
-		"places": [{"name": "CRANE YARD", "taken": true}, {"name": "CHROME GARAGE", "taken": false}]}), Vector2(300, 360), true)
-	assert_eq(r._rows.map(func(q: Dictionary) -> String: return (q["value"] as Label).text), ["47", "-25%", "TAKEN", "GOT AWAY", "TAKEN", "HELD OUT"])
+	r.open(&"solace", "HQ", _result({"share": 30, "back": 5, "holds": true, "hq": {"before": 80, "after": 55}, "people": [{"who": "KITE", "gone": true}, {"who": "DRIFT", "gone": false}],
+		"places": [{"name": "CRANE YARD", "taken": true}, {"name": "CHROME GARAGE", "taken": false}, {"name": "PLUM MARKET", "taken": false}]}), Vector2(300, 360), true, ["CRANE YARD", "CHROME GARAGE"])
+	assert_eq(_values(r), ["47", "-25%", "TAKEN", "STAYED BEHIND", "TAKEN", "HELD OUT"], "no word of a place they did not go for")
 	assert_string_contains(((r._rows[1]["row"] as Control).get_child(0) as Label).text, "5%", "what the HQ won back is said")
 	assert_eq(r.sticker.text, "CELL HOLDS")
 	await wait_process_frames(3)  # its words wrap once they are laid out
 	assert_true(Rect2(Vector2.ZERO, r.size).encloses(Rect2(r._home, r.paper.size)), "all of it is on the screen")
+
+
+func test_the_recorded_raids_have_their_report() -> void:
+	var want := {"found": ["47", "-53%", "TAKEN"], "burned": ["0", "NO DAMAGE", "GOT AWAY"], "held": ["0", "+2%", "GOT AWAY"], "hq0": ["28", "0% LEFT", "TAKEN"]}
+	for raid: String in want:
+		var r := _report()
+		var done: Dictionary = _model(raid).frames.filter(func(f: Dictionary) -> bool: return f["phase"] == "done")[0]["result"]
+		r.open(&"solace", "X", done, Vector2(300, 360), true)
+		assert_eq(_values(r), want[raid], raid)
+		assert_eq(r.sticker.text if r.sticker != null else "", {"burned": "ALL BURNED", "held": "CELL HOLDS"}.get(raid, ""), raid)
 
 
 func test_a_lost_upgrade_is_clipped_to_the_report() -> void:
@@ -132,7 +146,6 @@ func test_a_lost_upgrade_is_clipped_to_the_report() -> void:
 func _spoils(jump: bool) -> RaidBoardSpoils:
 	var m := _model("burned")
 	var plays: Array = m.frames.filter(func(f: Dictionary) -> bool: return f["phase"] == "keep")[0]["keep"].duplicate(true)
-	plays[0]["piece"] = "ORDERS"
 	var s := RaidBoardSpoils.new(RaidBoardView.LOOK)
 	add_child_autofree(s)
 	s.size = Vector2(1280, 720)
@@ -197,3 +210,16 @@ func test_a_picked_upgrade_lies_in_the_gap_of_the_old_one() -> void:
 	pick._process(RaidBoardPick.LOOK.gain_rest)
 	pick.complete_motion()
 	assert_signal_emit_count(pick, "over", 1, "it goes on by itself")
+
+
+func test_a_burning_house_has_flames_until_it_is_whole_again() -> void:
+	var house := RaidBoardHouse.new()
+	add_child_autofree(house)
+	house.build("GARAGE", "CHROME GARAGE")
+	house.transform = Transform3D(Basis.from_scale(Vector3.ONE * 0.1), Vector3(5, 0, 7))
+	assert_null(house.fire, "nothing burns yet")
+	house.turn(RaidBoardHouse.Light.AMBER, RaidBoardHouse.Light.FIRE, 0.5)
+	assert_true(house.fire.visible)
+	assert_eq(house.fire.global_transform, Transform3D.IDENTITY, "flames are placed in the city, not in the house")
+	house.light(RaidBoardHouse.Light.AMBER)
+	assert_false(house.fire.visible)

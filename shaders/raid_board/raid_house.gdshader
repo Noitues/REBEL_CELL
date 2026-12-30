@@ -14,6 +14,7 @@ uniform int now = 0;
 uniform float share = 0.0;
 uniform float dark_share = 0.0; // windows of so low an order have been out since long ago
 uniform float blown = 0.0; // the panes are out, and soot lies over them
+uniform float charred = 0.0; // how far its walls have gone black, from the windows up
 uniform float sign_on = 1.0; // our sign and the tubes
 uniform float stuff = 0.0; // 0 the map, 1 down in the street
 uniform float low = 0.0;
@@ -80,7 +81,7 @@ vec3 pane(vec2 uv, float order, float seed) { // uv: -1 to 1 in the window
 	} else if (s == FIRE) { // pointed tongues with cut edges
 		vec2 q = vec2(uv.x * 1.6 + seed * 17.0, uv.y * 0.9 - t * 2.6);
 		float f = rb_noise(q * vec2(1.6, 1.0)) * 0.65 + rb_noise(q * vec2(3.4, 2.0) + 7.0) * 0.35 - (uv.y + 1.0) * 0.17 + 0.1;
-		col = f > 0.5 ? vec3(1.0, 0.55, 0.1) * 2.2 : (f > 0.36 ? vec3(1.0, 0.27, 0.02) * 2.2 : (f > 0.24 ? vec3(0.6, 0.09, 0.01) : vec3(0.09, 0.016, 0.006)));
+		col = f > 0.62 ? vec3(1.0, 0.5, 0.08) * 2.2 : (f > 0.4 ? vec3(1.0, 0.2, 0.015) * 2.0 : (f > 0.24 ? vec3(0.6, 0.09, 0.01) : vec3(0.09, 0.016, 0.006)));
 	}
 	if (s != OFF) col *= strength(s, order, seed);
 	if (blown > 0.5) col = mix(col, glass * 2.5 + shine(s) * 0.12, step(1.12, shard));
@@ -147,6 +148,7 @@ void fragment() {
 			col = mix(col, rust * 0.22, step(0.6, run) * step(0.4, patch) * 0.6 * float(abs(flat_way.y) < 0.6));
 			col *= 1.0 - 0.5 * step(own.y, 1.6 + 3.2 * rb_noise(vec2(wall.x * 0.5, 1.0))) * float(kind < 0.5);
 		} else if (kind < 7.5) col = mix(col, rust * 0.3, step(0.58, rb_cloud(wall * 0.8)) * 0.7);
+		if (charred > 0.0 && kind < 1.5) col = mix(col, vec3(0.008, 0.006, 0.007), 0.93 * step(rb_cloud(wall * vec2(0.24, 0.11) + 3.0) * 1.15, charred * (0.62 + 0.3 * own.y / high)));
 		if (win.z > 0.0 && order < 1.5) { // round a window: dirt under its sill, soot over it, its light on the wall
 			vec2 past = abs(win.xy) - win.zw;
 			float under = -win.y - win.w, over = win.y - win.w;
@@ -155,7 +157,7 @@ void fragment() {
 		}
 		col *= tone * mix(vec3(0.9, 0.96, 1.12), vec3(1.0), step(0.62, lit)) * 0.86;
 		float edge = 1.0 - abs(dot(way, normalize(INV_VIEW_MATRIX[2].xyz)));
-		vec3 bare_paint = paint * 0.7 + 0.03;
+		vec3 bare_paint = (paint * 0.7 + 0.03) * mix(1.0, 0.45, charred);
 		if (win.z > 0.0 && order < 1.5) {
 			int s = state(order);
 			vec2 past = max(abs(win.xy) - win.zw, vec2(0.0));

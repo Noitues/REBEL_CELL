@@ -34,6 +34,16 @@ extends Resource
 @export var flame: Color = Color("#ff9a3a")
 ## How far (0 to 1) a fire's light on the road goes from `flame` to `amber`.
 @export var flame_pale: float = 0.5
+## Its flames: how much larger than its window one is (across, up), and how many of its windows have one (0 to 1). Its smoke: how high (metres), how many clouds, their colour.
+@export var flame_size: Vector2 = Vector2(1.9, 2.7)
+@export var flame_some: float = 0.7
+@export var smoke_high: float = 62.0
+@export var smoke_clouds: int = 22
+@export var smoke_tone: Color = Color("#3b3233")
+## The searchers' light out of its door: how strong on the wet street, and how strong and how far (metres) on who stands there.
+@export var cold_spill: float = 2.4
+@export var cold_on_units: float = 1.5
+@export var cold_far: float = 34.0
 ## Our sign on the HQ.
 @export var hq_sign: Color = Color("#ff3d9a")
 ## Each kind of site: the colour of its neon, and of its awning.

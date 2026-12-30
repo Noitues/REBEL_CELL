@@ -31,6 +31,8 @@ const TAKEN := "TAKEN" # TR
 const BURNED := "ALL BURNED" # TR
 const HOLDS := "CELL HOLDS" # TR
 const HELD_OUT := "HELD OUT" # TR
+const BEHIND := "STAYED BEHIND" # TR
+const NOTHING_LEFT := "0% LEFT" # TR
 const BACK := "%s (%d%% WON BACK)" # TR
 
 var paper: RaidPaper
@@ -100,13 +102,14 @@ func clear() -> void:
 
 
 ## Shows the report on `result` (RaidBoardModel's last frame) of the raid on `site`, its centre as near to `at` as the screen allows;
-## `jump` puts all of it there at once. The last raid's result also has `people` ([{who, gone}]) and `places` ([{name, taken}]), and
-## `holds` when it was for the HQ and that stands.
-func open(corporation: StringName, site: String, result: Dictionary, at: Vector2, jump: bool) -> void:
+## `jump` puts all of it there at once. `targets` are the names of the places the last raid went for: only they get a row, of all the places
+## the result knows (an ordinary raid says none: its site is in the head).
+func open(corporation: StringName, site: String, result: Dictionary, at: Vector2, jump: bool, targets: Array = []) -> void:
 	clear()
 	_found = int(result["left"])
 	_clean = result["clean"]
-	var ours: bool = _clean or result.get("holds", false)
+	var holds: bool = result.get("holds", false)
+	var ours := _clean or holds
 	paper = RaidPaper.new(corporation, tr(TITLE), "" if ours else TAKEN)
 	paper.custom_minimum_size = Vector2(LOOK.report_wide, 0)
 	paper.row_high = LOOK.report_row
@@ -116,14 +119,14 @@ func open(corporation: StringName, site: String, result: Dictionary, at: Vector2
 	paper.title_label.add_theme_font_size_override(&"font_size", UiTheme.font_px(UiTheme.HEADING))
 	paper.set_sub(site)
 	paper.sub_label.add_theme_font_size_override(&"font_size", UiTheme.font_px(UiTheme.BASE_SIZE))
-	_tell(result)
+	_tell(result, targets)
 	paper.reserve_foot(FOOT)
 	paper.paper.stamp_slot.pivot_offset = CorpPaperPanel.STAMP_SLOT * 0.5
 	_at = at
 	paper.minimum_size_changed.connect(_fit)
 	add_child(paper)
 	if ours:
-		sticker = RaidSticker.new(tr(BURNED if _clean else HOLDS), UiTheme.DISPLAY, RaidSticker.YELLOW, STICKER_TILT).stamp_only()
+		sticker = RaidSticker.new(tr(HOLDS if holds else BURNED), UiTheme.DISPLAY, RaidSticker.YELLOW, STICKER_TILT).stamp_only()
 		add_child(sticker)
 	_dark.show()
 	_age = INF if jump or Settings.reduce_motion else 0.0
@@ -159,20 +162,30 @@ func _input(event: InputEvent) -> void:
 		MotionSkip.handle(event, self)
 
 
-## Its rows, in the order they always have.
-func _tell(result: Dictionary) -> void:
+## Its rows, in the order they always have. What the HQ has lost or won is what it had before against what it has now.
+func _tell(result: Dictionary, targets: Array) -> void:
 	_evidence = _row(tr("EVIDENCE FOUND"), str(_found), _clean, LOOK.report_up) # TR
+	var hq: Dictionary = result.get("hq", {})
 	var back := int(result["back"])
-	var cost := back - int(result["share"])
-	var hq := tr("CELL HQ") # TR
-	_row(tr(BACK) % [hq, back] if back > 0 and cost != back else hq, "%+d%%" % cost if cost != 0 else tr("NO DAMAGE"), cost >= 0, LOOK.report_cost) # TR
+	var change := int(hq["after"]) - int(hq["before"]) if not hq.is_empty() else back - int(result["share"])
+	var label := tr("CELL HQ") # TR
+	if back > 0 and int(result["share"]) > 0:
+		label = tr(BACK) % [label, back]
+	var value := "%+d%%" % change if change != 0 else tr("NO DAMAGE") # TR
+	if not hq.is_empty() and int(hq["after"]) <= 0:
+		value = tr(NOTHING_LEFT)
+		change = -1
+	_row(label, value, change >= 0, LOOK.report_cost)
+	var then := LOOK.report_cost + LOOK.report_next_row
 	var people: Array = result.get("people", [])
+	for q: Dictionary in people:  # all of them are lost to us
+		_row(q["who"], tr(TAKEN if q["gone"] else BEHIND), false, then)
 	if people.is_empty() and String(result["who"]) != "":
-		people = [{"who": result["who"], "gone": result["gone"] or result["stayed"]}]
-	for q: Dictionary in people:
-		_row(q["who"], tr(TAKEN) if q["gone"] else tr("GOT AWAY"), not q["gone"], LOOK.report_cost + LOOK.report_next_row) # TR
+		var out: bool = result["gone"] or result["stayed"]
+		_row(result["who"], tr(TAKEN) if out else tr("GOT AWAY"), not out, then) # TR
 	for q: Dictionary in result.get("places", []):
-		_row(q["name"], tr(TAKEN) if q["taken"] else tr(HELD_OUT), not q["taken"], LOOK.report_cost + LOOK.report_next_row)
+		if q["name"] in targets:
+			_row(q["name"], tr(TAKEN) if q["taken"] else tr(HELD_OUT), not q["taken"], then)
 
 
 func _row(label: String, value: String, good: bool, at: float) -> Label:

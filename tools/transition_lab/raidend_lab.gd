@@ -1,7 +1,7 @@
 extends Control
 ## Lab of the group "raidend": how a raid ends, each sequence from its start state.
 ##   godot --path . res://tools/transition_lab/raidend_lab.tscn -- --edge=house|hq|report|keep|gain|choice [--raid=found] [--wide=160] [--stills=<dir>] [--light=amber|cold|fire|off]
-## `--edge=report`: `--holds`, `--people`, `--lost=<upgrade>`, `--again` as the last raid, a lost upgrade, a later raid have it; `--press=<seconds>` presses then.
+## `--edge=report`: `--lost=<upgrade>`, `--again` a lost upgrade, a later raid; `--press=<seconds>` presses then.
 ## `--edge=keep`: `--none` keeps none, `--quick` as the player knows it; `--edge=gain`: `--room` for a raid with room for it.
 ## `--stills`: only pictures, one per state, instead of playing it.
 
@@ -70,6 +70,11 @@ func _open(called: String, at: int = -1) -> void:
 	_view.stage.set_light(model.frames[at])
 
 
+func _process(_delta: float) -> void:
+	if _house != null:
+		_house.shine_on(_view.stage.figures)
+
+
 func _look_at_door(wide: float) -> void:
 	_view._door = true
 	_view.stage.safe = _view.look.event_safe
@@ -120,18 +125,17 @@ func _play_report(called: String, wide: float) -> void:
 		if f["phase"] == "done":
 			last = f["result"].duplicate()
 	var clean: bool = last["clean"]
-	_house.light(RaidBoardHouse.Light.FIRE if clean else RaidBoardHouse.Light.COLD)
-	_house.blow(clean)
+	var burns: bool = clean and not last["holds"]
+	_view.stage.set_light({})  # it is over: no blackout hides what the windows say
+	_house.light(RaidBoardHouse.Light.FIRE if burns else (RaidBoardHouse.Light.AMBER if clean else RaidBoardHouse.Light.COLD))
+	_house.blow(burns)
 	_view._hud.modulate.a = 1.0
 	for c: Control in _view._hud.get_children():
 		c.visible = c == _view.fuse
 	_view.fuse.show_evidence(int(last["left"]), 100, [])
-	if _args.has("holds"):
-		last["holds"] = true
+	var targets := (_view.model.data["targets"] as Array).map(func(g: Dictionary) -> String: return g["name"])
+	if last["holds"] and not clean:
 		_house.turn(RaidBoardHouse.Light.AMBER, RaidBoardHouse.Light.COLD, _house.floor_share(last["share"] / 100.0))
-	if _args.has("people"):
-		last["people"] = [{"who": "KITE", "gone": true}, {"who": "DRIFT", "gone": true}]
-		last["places"] = [{"name": "CRANE YARD", "taken": true}, {"name": "CHROME GARAGE", "taken": false}]
 	await _wait(0.8)
 	var report := RaidBoardReport.new()
 	add_child(report)
@@ -146,7 +150,7 @@ func _play_report(called: String, wide: float) -> void:
 	report.told_all.connect(func() -> void:
 		next.show()
 		next.slap())
-	report.open(_view.look.corporation, (_view.model.data["targets"] as Array).back()["name"], last, Vector2(size.x * 0.25, size.y * 0.52), false)
+	report.open(_view.look.corporation, (_view.model.data["targets"] as Array).back()["name"], last, Vector2(size.x * 0.25, size.y * 0.52), false, targets.filter(func(n: String) -> bool: return n != "HQ") if targets.size() > 1 else [])
 	if _args.has("lost"):
 		report.lose(RaidUpgradeSticker.new(_view.look, _view.model.book, _args["lost"], 1), Vector2(size.x - 120.0, size.y * 0.8))
 	if _args.has("press"):
@@ -184,8 +188,6 @@ func _play_keep(called: String) -> void:
 	var at := _frame_of(model, "keep")
 	var plays: Array = model.frames[at]["keep"]
 	model.frames[at]["keep"] = []
-	for q: Dictionary in plays:  # what the recordings do not say yet
-		q["piece"] = {"GRID": "DARK", "RUBBLE": "FOAM", "ONEWAY": "ORDERS", "DEAD": "YARD", "STEEL": "BLOCK"}[q["kind"]]
 	_view.open(model, 0)
 	_view.show_frame(at, true)
 	_view.go.hide()

@@ -8,6 +8,7 @@ enum Light { AMBER, COLD, FIRE, OFF }
 
 const SKIN := preload("res://shaders/raid_board/raid_house.gdshader")
 const GROUND_LIGHT := preload("res://shaders/raid_board/raid_house_light.gdshader")
+const BODY := preload("res://shaders/raid_board/raid_body.gdshader")
 const LOOK: RaidEndLookData = preload("res://content/config/raid_end_look.tres")
 const HQ := "HQ"
 ## The word of our sign on the HQ.
@@ -21,6 +22,9 @@ var kind := ""
 var size := Vector3.ZERO
 var skin := ShaderMaterial.new()
 var ground_light := ShaderMaterial.new()
+## Its flames and smoke, once it has burned.
+var fire: RaidHouseFire
+var _windows: Array[Array] = []
 var _kit: RaidHouseKit
 var _floors := 0
 var _floor := Vector2.ZERO
@@ -77,6 +81,7 @@ func build(p_kind: String, called: String, side: float = 1.0) -> void:
 	add_child(body)
 	_signs(called)
 	_lay_light()
+	_windows = _kit.windows
 	_kit = null
 	light(Light.AMBER)
 
@@ -98,7 +103,32 @@ func turn(was: Light, now: Light, share: float) -> void:
 	ground_light.set_shader_parameter(&"after", _color(now))
 	ground_light.set_shader_parameter(&"share", share)
 	ground_light.set_shader_parameter(&"restless", 1.0 if now == Light.FIRE and share > 0.0 else 0.0)
-	ground_light.set_shader_parameter(&"strength", lerpf(0.0 if was == Light.OFF else 1.0, 0.0 if now == Light.OFF else (2.2 if now == Light.FIRE else 1.0), share))
+	ground_light.set_shader_parameter(&"strength", lerpf(_spill(was), _spill(now), share))
+	var burns := (share if now == Light.FIRE else 0.0) if was != Light.FIRE else (1.0 if now == Light.FIRE else 1.0 - share)
+	skin.set_shader_parameter(&"charred", burns)
+	if burns > 0.0 and fire == null and is_inside_tree():
+		fire = RaidHouseFire.new()
+		add_child(fire)
+		fire.build(_windows, size, global_transform)
+	if fire != null:
+		fire.grow(burns)
+
+
+## How strong the light of windows `what` is on the street.
+func _spill(what: Light) -> float:
+	return [1.0, LOOK.cold_spill, 2.2, 0.0][what]
+
+
+## Its cold light falls on the units under `figures` (everything drawn with the board's body), as much as of it has turned.
+func shine_on(figures: Node) -> void:
+	var cold := (_share if _now == Light.COLD else 0.0) if _was != Light.COLD else (1.0 if _now == Light.COLD else 1.0 - _share)
+	var metre := global_transform.basis.get_scale().x
+	var door := global_transform * Vector3(0, 6.0, 0)
+	for n: Node in figures.find_children("*", "GeometryInstance3D", true, false):
+		var m := (n as GeometryInstance3D).material_override as ShaderMaterial
+		if m != null and m.shader == BODY:
+			m.set_shader_parameter(&"door_at", Vector4(door.x, door.y, door.z, LOOK.cold_far * metre))
+			m.set_shader_parameter(&"door_color", Vector3(LOOK.cold.r, LOOK.cold.g, LOOK.cold.b) * LOOK.cold_on_units * cold)
 
 
 ## Of its floors this share is out since an earlier raid, from the street up; it never rounds to none or to all.

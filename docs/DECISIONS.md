@@ -10582,4 +10582,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - Spoils. What stays is `RaidBoardSpoils`, a layer of its own over the map: each play lands as the piece that did it (`keep[].piece`, not in the recordings yet; without it the work comes at once), turns over into its work, and while it is pointed at a yellow
   ring goes round every place it takes. A press that ends the dealing never chooses. Stickers whose places are close lie beside each other. The upgrade pick now does what its foot says: what is not picked falls off, what is given up drops out and the new one
   lies in its gap, a higher rank lands on the one below. With `leaves` the sheet goes by itself (`over`), without NEXT. At the door STAY comes 0.2 s after GET OUT.
+- Burning is told apart from amber by more than colour: flames out of its windows and smoke off its roof (`RaidHouseFire`, with the board's flame and smoke shaders), walls gone black, a restless street. The searchers' white falls on the street and, through
+  `raid_body.gdshader`'s new `door_at` / `door_color` (0 = as before), on the units at the door.
+- The report has rows only for the places the last raid went for, though a result names every place; the HQ row is what it had against what it has; who stayed behind is told so (STAYED BEHIND), an HQ at nothing reads 0% LEFT.
 - These parts are ready but the view does not use `RaidBoardSpoils`, `leaves` and `told_all` until FLASHOVER is joined.
