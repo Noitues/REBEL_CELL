@@ -10724,7 +10724,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   (`content/config/title_city_look.tres`), checked in `tools/schema_smoke_checks.gd`. No existing schema changed.
 - The city, its districts and its places are read from `content/city/` (moved there by group world the same evening).
 - OVERTHROW no longer opens the HQ scene's start page: the camera flies to the Genome Core and `CampaignPage` opens beside it (target, ICE, home, crew, city seed; only what is open). MORE CHOICES leads to the old page, with the locked
-  things, today's run and share codes. START makes the campaign and then changes to the HQ scene, as before. The seed's default stays 1.
+  things, today's run and share codes. START makes the campaign and then changes to the HQ scene. The seed's default stays 1.
 - Whose light burns follows from the camera's pitch alone: from our roof every window, from above only our own ground. So the way back lights the city again, and no clock can get out of step.
 - The stickers of the title wear no lime outline any more when chosen; the corner peels (designer, 2026-12-11).
 - BREACH still changes the scene at once: its flight ends on the city view, which has no campaign rules behind it in the game yet.
@@ -10739,4 +10739,6 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 ## 2026-12-30 - Quitting from the title: the city's lights go out (group doors)
 - P4 as ruled: `Fx.lights_out` asks a screen over the living city first (group `Fx.LIGHTS`, `put_out(done)`); the title answers with `LightsOut`, 0.45 s, the Core first and ours last. Every other screen keeps the night that closes over the
   picture until it stands in the World. A press, and `EdgeLook.quit_most`, close at once as before. Its numbers are in `TitleCityLook`, group Quit.
-- The stickers of `ConfirmDialog` wear no lime outline any more; the corner peels (designer, 2026-12-11).
+- The stickers of `ConfirmDialog` and `HoloSticker` (pause page, LEAVE) wear no lime outline any more; the corner peels (designer, 2026-12-11).
+- START on the page of choices says no LOADING: the sticker is used up, the page goes, and the city stands as a still (`HeldPicture`) until the old HQ scene has drawn itself; then it lets that through. As soon as A4 is in the game START ends on
+  the city view instead and `HeldPicture` goes (orchestrator).

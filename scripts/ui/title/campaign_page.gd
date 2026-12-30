@@ -48,7 +48,7 @@ func _init() -> void:
 	foot.name = "Foot"
 	foot.add_theme_constant_override(&"separation", UiTheme.SP_L)
 	add_child(foot)
-	start = VerbSticker.new("START", VerbSticker.Fill.PINK, START_PX, START_TILT, "start")
+	start = VerbSticker.new("START", VerbSticker.Fill.PINK, START_PX, START_TILT)
 	start.pre_translated = true
 	start.outlined = false
 	start.name = "Start"
