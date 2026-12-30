@@ -10642,3 +10642,10 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 ## 2026-12-30 - One Genome Core
 - `GenomeCore` (`scripts/ui/city_view/genome_core.gd`) is the only double helix in the city, for title, city view, World and the end: the shipped compound model, unlit, 200 m wide on its plinth, with its beam and its light on the faces that look at it. The five powers of the boss are its five lengths, from the foot up. `WorldCore` went into it, and its width moved from `WorldLookData.core_wide` to `GenomeCoreLookData.wide`.
 - New resource `GenomeCoreLookData` (`content/config/genome_core_look.tres`), checked in `tools/schema_smoke_checks.gd`. No existing schema changed.
+
+## 2026-12-30 - Raid shots of packages 3 (walls) and 4 (what is held): orchestrator
+- Parts on the board itself: `RaidBoardHold`, `RaidBoardRams`, `RaidBoardGates`, `RaidBoardRough`, `RaidBoardBridge`. Joining a second part of one kind takes the first one's place.
+- Where several are held at one corner, a hold of more than 2 steps is one bead with its number on the map.
+- The unit that waits before a shut corner is in the picture up to 200 m away.
+- The truck drives through the wall in the shot, but stands at its corner on the map. A broken gate uses the shot of a broken wall; the torn leaf goes with the plough, its twin stays shut. Another wall of the same turn breaks on the map in 0.7 s.
+- The car of a gridlock blinks once, after the map is back. A raised bridge is a mark on the map, larger than its true scale, and counts down in lime beads.
