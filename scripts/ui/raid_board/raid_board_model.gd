@@ -11,6 +11,8 @@ extends RefCounted
 ## Frames with something to say also hold `thrown` [{unit, combo, corner, came, street}] (BACKFIRE, WIPEOUT), `along`
 ## [{by, us}], `boat` {took, round}, `by` [{act, who | site, names}] (again, moved, boat, stall, container) and
 ## `stalls` (MARKET); a recording of one moment names its frame in `event`.
+## Frames also hold `groups_known` (the groups the player knows of); `targets` hold `id` (the district's number in the
+## campaign's world, the HQ 0).
 
 enum Zone { CORP, DMZ, YOURS }
 
