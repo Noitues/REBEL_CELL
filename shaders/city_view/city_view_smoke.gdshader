@@ -4,9 +4,15 @@ render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never;
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "res://shaders/raid_board/raid_board.gdshaderinc"
 varying vec2 own;
+varying float away; // from the eye
 
 void vertex() {
 	own = INSTANCE_CUSTOM.xy;
+	// it faces the eye wherever that stands; from the slant that is how it was laid out
+	vec3 foot = MODEL_MATRIX[3].xyz, v = VERTEX * length(MODEL_MATRIX[0].xyz);
+	vec3 there = foot + INV_VIEW_MATRIX[0].xyz * v.x + INV_VIEW_MATRIX[1].xyz * v.y;
+	away = distance(foot, INV_VIEW_MATRIX[3].xyz);
+	VERTEX = (inverse(MODEL_MATRIX) * vec4(there, 1.0)).xyz;
 }
 
 void fragment() {
@@ -18,5 +24,5 @@ void fragment() {
 	if (body < 0.32) discard;
 	vec3 dark = vec3(0.07, 0.065, 0.09), pale = mix(vec3(0.13, 0.12, 0.16), vec3(0.42, 0.16, 0.06), own.y * step(up, 0.35));
 	ALBEDO = body > 0.5 && across < 0.3 ? pale : dark;
-	ALPHA = (body > 0.5 ? 0.55 : 0.3) * mix(0.55, 1.0, own.y) * step(up, 0.98);
+	ALPHA = (body > 0.5 ? 0.55 : 0.3) * mix(0.55, 1.0, own.y) * step(up, 0.98) * smoothstep(60.0, 160.0, away);
 }
