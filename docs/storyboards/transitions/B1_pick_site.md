@@ -29,7 +29,7 @@ The player points at a lamp in the dark and the city leans towards it. At the en
 
 ## 5. Repeats and skips
 About 24 runs a campaign, one to three picks each. Same length every time: it never blocks. A press on another site or a photo is taken at once, from wherever the camera is. Right click or empty ground: back to REST, 0.35 s. Reduce motion: end pose on the next frame, no slap.
-**Panels** (Esc, H, C): the pick ends at its end pose at once, the panel opens over it, and closing it gives the same picture back.
+**Panels** (Esc, H, C): the pick stands still where it is, the panel opens over it, and after closing it goes on from there.
 
 ## 6. Build list
 **CAMERA AND TIMING**

@@ -49,7 +49,7 @@ Judged by me from films at 10 fps on a software renderer. No fresh reader yet, n
 | city's look | Two builds and two shaders for one city | Both stay; handed over block by block (`../city_mesh.md`, 3) |
 | answer (E2, G1, G3) | News before a raid | F7's table; a quarter's light on and off is one function |
 | raidend (`leave_board`) | Handover | Its record plus who is freed or taken, HQ before and after |
-| doors | `CameraPath` | `hold(point, from_px, to_px)`; and yes to one holder, with `far_ready` (`../city_mesh.md`, 4) |
+| doors | `CameraPath` | `HeldPose` in their `CameraPath`; and yes to one holder, with `far_ready` (`../city_mesh.md`, 4) |
 | panels | Stickers at x 926 to 1078, y 0 to 52 | Kept free |
 
 ## 6. Open questions, with what we do meanwhile
