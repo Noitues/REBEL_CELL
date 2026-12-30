@@ -6,6 +6,7 @@ uniform float map_wide = 1024.0;
 uniform vec4 ground_state[32]; // per district: power, free, shut, 0
 uniform vec4 spots[8]; // x, z, reach, strength
 uniform vec4 fronts[32]; // per district: x, z it runs from, how far it has come, 1 = power, 2 = wakes shut ground (0: no front)
+uniform vec4 front_rest = vec4(0.0); // the same for the ground that is nobody's
 uniform float front_wide = 15.0; // one step of its edge
 uniform float front_cluster = 14.0;
 uniform float front_late = 2.0; // the last houses follow this many steps behind the street
@@ -30,12 +31,12 @@ float cv_past(vec2 p, vec4 f) {
 // The state at `p`, `late` steps after the front came by; w = it has just come on.
 vec4 cv_state_after(vec2 p, float late) {
 	int id = cv_id(p);
-	if (id < 0) return vec4(0.0, 0.0, 1.0, 0.0);
-	vec4 s = ground_state[id], f = fronts[id];
+	if (id < 0 && front_rest.w < 0.5) return vec4(0.0, 0.0, 1.0, 0.0);
+	vec4 s = id < 0 ? vec4(0.0) : ground_state[id], f = id < 0 ? front_rest : fronts[id];
 	if (f.w > 0.5) {
 		float past = cv_past(p, f) - late, there = step(0.0, past);
 		if (f.w > 1.5) s.z = 1.0 - there;
-		else s.x = id == int(seed_spot.w) && distance(p, seed_spot.xy) < seed_spot.z ? 1.0 : there;
+		else s.x = id >= 0 && id == int(seed_spot.w) && distance(p, seed_spot.xy) < seed_spot.z ? 1.0 : there;
 		s.w = there * step(past, 0.8);
 	}
 	return s;
@@ -53,8 +54,9 @@ vec4 cv_house(vec2 p) {
 // What the streets glow with while our front passes: white-hot for a step, warm for one more.
 vec3 cv_hot(vec2 p) {
 	int id = cv_id(p);
-	if (id < 0 || fronts[id].w < 0.5 || fronts[id].w > 1.5) return vec3(0.0);
-	float past = cv_past(p, fronts[id]);
+	vec4 f = id < 0 ? front_rest : fronts[id];
+	if (f.w < 0.5 || f.w > 1.5) return vec3(0.0);
+	float past = cv_past(p, f);
 	return past < 0.0 || past > 2.0 ? vec3(0.0) : (past < 1.0 ? vec3(1.0, 0.97, 0.9) : vec3(0.45, 0.315, 0.16)) * front_hot;
 }
 

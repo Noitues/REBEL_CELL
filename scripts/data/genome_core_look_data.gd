@@ -30,6 +30,8 @@ const CONFIG_PATH := "res://content/config/genome_core_look.tres"
 ## Our light on the houses and in the beam, and how much of it there is on the houses before the bridges burn.
 @export var ours_light := Color(1.0, 0.62, 0.16)
 @export_range(0.0, 1.0) var ours_share := 0.6
+## How much brighter the lit city is, seen from low, once the Core is all ours (0: not at all).
+@export var city_ours := 0.9
 ## What lies nearer to its middle than this share of its half width is a bridge, no strand.
 @export_range(0.0, 1.0) var inner := 0.62
 

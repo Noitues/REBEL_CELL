@@ -131,6 +131,7 @@ func materials() -> Array[ShaderMaterial]:
 func _tell(material: ShaderMaterial) -> void:
 	var at := Vector4(position.x, position.z, look.reach * _metre, maxf(strength(), maxf(_ours.x * look.ours_share, _ours.y)) * look.on_houses)
 	material.set_shader_parameter(&"core_at", at)
+	material.set_shader_parameter(&"core_ours", Vector2(_ours.y, look.city_ours))
 	material.set_shader_parameter(&"core_high", top() * 0.5 * _metre)
 
 
