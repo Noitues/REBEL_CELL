@@ -84,7 +84,7 @@ func open(book: RaidBoardBook, f: Dictionary, jump: bool) -> void:
 	show()
 	_book = book
 	_back.modulate.a = 1.0
-	_back.color = Color(_look.sky, _look.panel_shade)
+	_back.color = Color(_look.sky, LOOK.gain_shade)
 	var took: Dictionary = f.get("took", {})
 	var list: Array = f["offer"]
 	var moves := not jump and not Settings.reduce_motion

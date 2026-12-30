@@ -223,3 +223,22 @@ func test_a_burning_house_has_flames_until_it_is_whole_again() -> void:
 	assert_eq(house.fire.global_transform, Transform3D.IDENTITY, "flames are placed in the city, not in the house")
 	house.light(RaidBoardHouse.Light.AMBER)
 	assert_false(house.fire.visible)
+
+
+func test_the_paper_leaves_the_house_whole_on_either_side() -> void:
+	for house: Rect2 in [Rect2(560, 200, 300, 300), Rect2(420, 200, 300, 300)]:
+		var r := _report()
+		r.house = house
+		var left := house.position.x > 500.0
+		r.open(&"solace", "X", _result({}), Vector2(300 if left else 980, 360), true)
+		await wait_process_frames(3)
+		var lies := Rect2(r._home, r.paper.size)
+		assert_false(lies.grow(RaidBoardReport.LOOK.report_air - 0.5).intersects(house), str(house))
+		assert_true(Rect2(Vector2.ZERO, r.size).encloses(lies))
+
+
+func test_only_a_person_has_a_photo() -> void:
+	var r := _report()
+	r.faces = {"KITE": &"wrecker"}
+	r.open(&"solace", "HQ", _result({"people": [{"who": "KITE", "gone": true}], "places": [{"name": "CRANE YARD", "taken": true}]}), Vector2(300, 360), true, ["CRANE YARD"])
+	assert_eq(r._rows.map(func(q: Dictionary) -> bool: return (q["row"] as Node).has_node("Photo")), [false, false, true, false])

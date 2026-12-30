@@ -126,7 +126,7 @@ func _play_report(called: String, wide: float) -> void:
 			last = f["result"].duplicate()
 	var clean: bool = last["clean"]
 	var burns: bool = clean and not last["holds"]
-	_view.stage.set_light({})  # it is over: no blackout hides what the windows say
+	_house.end_dark(true)
 	_house.light(RaidBoardHouse.Light.FIRE if burns else (RaidBoardHouse.Light.AMBER if clean else RaidBoardHouse.Light.COLD))
 	_house.blow(burns)
 	_view._hud.modulate.a = 1.0
@@ -142,6 +142,12 @@ func _play_report(called: String, wide: float) -> void:
 	report.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	report.again = _args.has("again")
 	report.lit = _view.stage.pixel(_lot.middle())
+	var seen: Array = Array(_house.corners()).map(func(p: Vector3) -> Vector2: return _view.stage.camera.project(p))
+	report.house = Rect2(seen[0], Vector2.ZERO)
+	for p: Vector2 in seen:
+		report.house = report.house.expand(p)
+	for q: Dictionary in _view.model.data["crew"]:
+		report.faces[q["sign"]] = _view.look.beacon_hue[StringName(q["cls"])]
 	var next := RaidSticker.new("NEXT", UiTheme.DISPLAY) # TR
 	add_child(next)
 	next.reset_size()

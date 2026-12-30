@@ -11,6 +11,8 @@ const NEAR := 0.6
 ## How far its fire has run when all of it burns (the shaders' metres), and how far before the wall a flame is drawn (world units).
 const ALL := 620.0
 const BEFORE := 0.35
+## The smoke starts with the fire, not after it.
+const AT_ONCE := 0.0
 const SMOKE_OVER := 4
 const FLAME_OVER := 5
 
@@ -43,7 +45,7 @@ func build(windows: Array, size: Vector3, place: Transform3D) -> void:
 	for i in LOOK.smoke_clouds:
 		var on := Vector3((RaidBoardEffects.luck(i + 3) - 0.5) * size.x * 0.5, size.y, -size.z * (0.3 + 0.4 * RaidBoardEffects.luck(i + 9)))
 		smoke.set_instance_transform(i, Transform3D(Basis.IDENTITY, place * on))
-		smoke.set_instance_custom_data(i, Color(0.0, RaidBoardEffects.luck(i + 17), float(i) / LOOK.smoke_clouds, LOOK.smoke_high * metre))
+		smoke.set_instance_custom_data(i, Color(AT_ONCE, RaidBoardEffects.luck(i + 17), float(i) / LOOK.smoke_clouds, LOOK.smoke_high * metre))
 	_mats[1].set_shader_parameter(&"tone", LOOK.smoke_tone)
 	grow(0.0)
 

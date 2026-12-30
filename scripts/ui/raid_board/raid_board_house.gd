@@ -153,6 +153,19 @@ func set_sign(on: bool) -> void:
 		m.set_shader_parameter(&"sign_on", 1.0 if on else 0.0)
 
 
+## The raid is over: a blackout that lies on the street no longer hides what its windows, sign and light say.
+func end_dark(over: bool) -> void:
+	hear(&"raid_over", 1.0 if over else 0.0)
+
+
+## The corners of the box it stands in, in the city (world units).
+func corners() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for i in 8:
+		out.append(global_transform * Vector3((float(i & 1) - 0.5) * size.x, size.y * float((i >> 1) & 1), -size.z * float(i >> 2)))
+	return out
+
+
 ## The city's light on it: every material that reads the board's uniforms (blackouts, fires, how close the camera is).
 func _skins() -> Array[ShaderMaterial]:
 	var out: Array[ShaderMaterial] = [skin]

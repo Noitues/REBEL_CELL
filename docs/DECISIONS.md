@@ -10585,4 +10585,5 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - Burning is told apart from amber by more than colour: flames out of its windows and smoke off its roof (`RaidHouseFire`, with the board's flame and smoke shaders), walls gone black, a restless street. The searchers' white falls on the street and, through
   `raid_body.gdshader`'s new `door_at` / `door_color` (0 = as before), on the units at the door.
 - The report has rows only for the places the last raid went for, though a result names every place; the HQ row is what it had against what it has; who stayed behind is told so (STAYED BEHIND), an HQ at nothing reads 0% LEFT.
+- A person's row in the report has their photo (TAKEN there is a person, the stamp is the place); the paper keeps 20 px off the house; the upgrade pick leaves 45 % of the raid visible; at the end no BLACKOUT hides the house (`RaidBoardHouse.end_dark`).
 - These parts are ready but the view does not use `RaidBoardSpoils`, `leaves` and `told_all` until FLASHOVER is joined.

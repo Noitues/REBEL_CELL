@@ -108,6 +108,9 @@ extends Resource
 ## How much of its light the city loses beside the paper, and how wide the site stays lit (px).
 @export var report_dim: float = 0.5
 @export var report_lit: float = 230.0
+## Air between the paper and the house beside it, and the side of the photo in a person's row (px).
+@export var report_air: float = 20.0
+@export var report_face: float = 44.0
 
 @export_group("Spoils")
 ## What may stay: half a sticker's side, the pencil's ring round a place it takes (px), and how many widths apart two at one place lie.
@@ -131,6 +134,8 @@ extends Resource
 @export var gain_give: float = 0.2
 @export var gain_rest: float = 0.5
 @export var gain_drop: float = 0.25
+## How much of the raid the upgrade pick takes away (0 to 1): the map stays there behind it.
+@export var gain_shade: float = 0.55
 ## At the door: how long after GET OUT the other choice comes (seconds).
 @export var choice_next: float = 0.2
 

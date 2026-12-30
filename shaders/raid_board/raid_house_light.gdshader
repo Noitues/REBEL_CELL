@@ -9,6 +9,7 @@ uniform vec3 after : source_color = vec3(1.0, 0.7, 0.28);
 uniform float share = 0.0; // how many of its windows have turned
 uniform float strength = 1.0;
 uniform float restless = 0.0; // fire
+uniform float raid_over = 0.0; // as in raid_house.gdshader
 uniform float reach = 30.0;
 uniform float wide = 19.0; // half its front
 uniform float bays = 4.0;
@@ -31,5 +32,5 @@ void fragment() {
 	float streak = step(abs(bay + (wave - 0.5) * 0.16), 0.17) * step(0.42, rb_noise(vec2(floor(UV.x / 3.0) * 5.0, UV.y * 0.75))) * step(abs(UV.x), wide) * step(0.56, rb_cloud(at.xz * 0.5 + 1.0) + 0.16);
 	streak *= UV.y < reach * 0.3 ? 0.36 : (UV.y < reach * 0.6 ? 0.18 : (UV.y < reach * 0.85 ? 0.06 : 0.0));
 	vec3 c = rb_linear(mix(before, after, smoothstep(0.0, 1.0, share)));
-	ALBEDO = c * (band + streak) * strength * stuff * (1.0 - rb_dark(at.xz) * (1.0 - share));
+	ALBEDO = c * (band + streak) * strength * stuff * (1.0 - rb_dark(at.xz) * (1.0 - share) * (1.0 - raid_over));
 }

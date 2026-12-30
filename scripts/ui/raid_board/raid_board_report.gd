@@ -15,6 +15,8 @@ const STICKER_TILT := -7.0
 ## Room under the rows for the verdict (px).
 const FOOT := 132.0
 ## The middle of the verdict: this far from the paper's right edge, and above its foot (px).
+const FACE_TILT := -4.0
+const FACE_EDGE := 3.0
 const VERDICT := Vector2(150, 84)
 ## The same for a lost upgrade, from the left edge.
 const LOST := Vector2(74, 84)
@@ -44,6 +46,10 @@ var again := false
 ## Where the sheets come from and what stays lit beside the paper, in px (INF = the bar, and the half the paper is not in).
 var sheets_from := Vector2.INF
 var lit := Vector2.INF
+## The house's rectangle on the screen (px; none = no house): the paper leaves it whole, with some air.
+var house := Rect2()
+## Whose class is what (&"breaker", ... by name): a person's row has their photo.
+var faces: Dictionary = {}
 var _at := Vector2.ZERO
 var _home := Vector2.ZERO
 var _age := INF
@@ -179,10 +185,10 @@ func _tell(result: Dictionary, targets: Array) -> void:
 	var then := LOOK.report_cost + LOOK.report_next_row
 	var people: Array = result.get("people", [])
 	for q: Dictionary in people:  # all of them are lost to us
-		_row(q["who"], tr(TAKEN if q["gone"] else BEHIND), false, then)
+		_photo(_row(q["who"], tr(TAKEN if q["gone"] else BEHIND), false, then), q["who"])
 	if people.is_empty() and String(result["who"]) != "":
 		var out: bool = result["gone"] or result["stayed"]
-		_row(result["who"], tr(TAKEN) if out else tr("GOT AWAY"), not out, then) # TR
+		_photo(_row(result["who"], tr(TAKEN) if out else tr("GOT AWAY"), not out, then), result["who"]) # TR
 	for q: Dictionary in result.get("places", []):
 		if q["name"] in targets:
 			_row(q["name"], tr(TAKEN) if q["taken"] else tr(HELD_OUT), not q["taken"], then)
@@ -194,11 +200,38 @@ func _row(label: String, value: String, good: bool, at: float) -> Label:
 	return v
 
 
+## The photo of `who` goes before their name in the row of `value`: TAKEN there is a person, the stamp is the place.
+func _photo(value: Label, who: String) -> void:
+	if not faces.has(who):
+		return
+	var photo := Control.new()
+	photo.name = "Photo"
+	photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	photo.custom_minimum_size = Vector2.ONE * LOOK.report_face
+	photo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	photo.draw.connect(func() -> void:
+		var r := Rect2(Vector2.ZERO, photo.size)
+		photo.draw_set_transform(r.size * 0.5, deg_to_rad(FACE_TILT))
+		r.position = -r.size * 0.5
+		photo.draw_rect(r, Palette.INK)
+		photo.draw_rect(r.grow(-1.0), Palette.PAPER)
+		PortraitArt.draw_operative(photo, r.grow(-FACE_EDGE), faces[who], StringName(who), who))
+	var row := value.get_parent()
+	row.add_child(photo)
+	row.move_child(photo, 0)
+
+
 ## The words wrap only once they are laid out: the sheet is as high as they need then.
 func _fit() -> void:
 	paper.reset_size()
 	var least := Vector2(EDGE, EDGE)
 	_home = (_at - paper.size * 0.5).clamp(least, (size - paper.size - least).max(least))
+	if house.has_area():
+		var air := LOOK.report_air + absf(sin(paper.rotation)) * paper.size.y * 0.5  # it lies a little askew
+		if house.get_center().x > _home.x + paper.size.x * 0.5:
+			_home.x = maxf(EDGE, minf(_home.x, house.position.x - air - paper.size.x))
+		else:
+			_home.x = minf(size.x - EDGE - paper.size.x, maxf(_home.x, house.end.x + air))
 	if sticker != null:
 		sticker.reset_size()
 	var spot := lit if lit != Vector2.INF else Vector2(size.x * (0.7 if _home.x + paper.size.x * 0.5 < size.x * 0.5 else 0.3), size.y * 0.5)

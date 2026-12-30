@@ -14,6 +14,7 @@ uniform int now = 0;
 uniform float share = 0.0;
 uniform float dark_share = 0.0; // windows of so low an order have been out since long ago
 uniform float blown = 0.0; // the panes are out, and soot lies over them
+uniform float raid_over = 0.0; // 1: no blackout hides it (RaidBoardHouse.end_dark)
 uniform float charred = 0.0; // how far its walls have gone black, from the windows up
 uniform float sign_on = 1.0; // our sign and the tubes
 uniform float stuff = 0.0; // 0 the map, 1 down in the street
@@ -91,7 +92,7 @@ vec3 pane(vec2 uv, float order, float seed) { // uv: -1 to 1 in the window
 void fragment() {
 	if (gone > 0.0 && clamp(own.y / high, 0.0, 1.0) * 0.7 + 0.3 * rb_hash(floor(own.xy * 0.7) + floor(own.z * 0.7) * 7.3) < gone) discard;
 	float kind = as_part >= 0.0 ? as_part : floor(part.x + 0.5), order = part.y, seed = part.z;
-	float dark = rb_dark(at.xz);
+	float dark = rb_dark(at.xz) * (1.0 - raid_over);
 	vec3 paint = as_part >= 0.0 ? rb_linear(as_color) : rb_linear(COLOR.rgb);
 	vec2 wall = abs(flat_way.x) > abs(flat_way.z) ? vec2(own.z, own.y) : vec2(own.x, own.y);
 	if (abs(flat_way.y) > 0.6) wall = own.xz;
