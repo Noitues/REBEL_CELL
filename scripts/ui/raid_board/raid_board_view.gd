@@ -521,6 +521,8 @@ func _come(delta: float) -> void:
 	stage.arrive(_arrived)
 	marks.modulate.a = smoothstep(MARKS_FROM, 1.0, _arrived)
 	_hud.modulate.a = marks.modulate.a
+	for p in _parts:
+		p.coming(_arrived)
 
 
 ## The camera is where it goes, and what waited for it is on the board.
@@ -800,6 +802,8 @@ func _put(jump: bool) -> void:
 		for q: Array in b["all"]:
 			stage.works.add(b["kind"], int(q[0]), int(q[1]))
 	crew.show_frame(model, _frame)
+	for p in _parts:
+		p.shown(marks.frame_before(), _frame, jump)
 	if jump:
 		_ask()
 
