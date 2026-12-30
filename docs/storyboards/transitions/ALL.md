@@ -65,7 +65,6 @@ In the game 26, lab only 68, missing 15. "In the game": the game plays it today.
 | E1f | A run's end as one flight, from the fight's last turn to the city | lab only | lost, won | D3 or D4, then E1, E2 |
 | E1r | Back to the city: the run draws a raid | lab only | now |  |
 | E1n | Back to the city: a visit, nothing changed | lab only | now |  |
-| E0 | The round: a runner goes, the run ends, the city | lab only | won, lost, a raid | the run itself is left out |
 | G1 | A level is given | missing | nothing to play | built on claude/helper-answer, not on this branch yet; the chevrons on the photo are in E1 |
 | G2 | A sticker for /root | lab only | sticker, then an upgrade, closed without choosing |  |
 | G2u | An upgrade is chosen | lab only | now |  |
@@ -81,6 +80,7 @@ In the game 26, lab only 68, missing 15. "In the game": the game plays it today.
 | F6 | Raid over, back to the city: a place is lost | lab only | now |  |
 | F6b | Raid over, back to the city: we burned it | lab only | now |  |
 | Fx | F7, F2, the end and F6 in one go | lab only | now |  |
+| E0 | The round: a runner goes, the run ends, the city | lab only | won, lost, a raid | the run itself is left out |
 | LOOP | The whole game once round: title, run, city, raid, city | lab only | now | about a minute and a half |
 | F3 | Posts, plan, walk, site | lab only | a whole turn | one by one in the raid groups |
 | F8 | Raid in the middle of a run | missing | nothing to play | dropped with the old rules |
