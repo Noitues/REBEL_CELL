@@ -538,7 +538,7 @@ func test_the_tutorial_and_combat_tooltips_translate_under_pseudolocalisation() 
 
 func test_new_words_are_exported_once() -> void:
 	var csv := FileAccess.get_file_as_string("res://assets/text/strings.csv")
-	for key in ["JACK OUT", "LETHAL", "LETHAL: this turn takes you to 0 HP.", "WAS", "Before this play: %s", "YOU GET %s", "GETS %s",
+	for key in ["CONTINUE", "TO THE CITY", "LETHAL", "LETHAL: this turn takes you to 0 HP.", "WAS", "Before this play: %s", "YOU GET %s", "GETS %s",
 			"ON A RANDOM SLICE:", "PUTS %s ON YOU", "PUTS %s ON %s", "Skip tutorial", "Next", "THE WHEEL",
 			"Pause: options, codex, save and quit.", "RAM %d/%d: pays for cards, respins and extra nudges. Refills each turn.",
 			"Nudge %s one tick clockwise.", "Guarded by %s (%d HP): it takes hits aimed at this slice."]:
