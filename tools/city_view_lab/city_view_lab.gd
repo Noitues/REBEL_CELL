@@ -67,6 +67,7 @@ func _show(q: Dictionary) -> void:
 	stage.set_ground(ground)
 	stage.set_spots(spots)
 	stage.set_fires((q.get("fires", []) as Array).map(func(id: int) -> Vector4: return Vector4(stage.at(id).x, stage.at(id).y, 420.0, 1.1)))
+	stage.set_look(int(q.get("look", 1)))
 	stage.set_hush(float(q.get("dark", 0.0)))
 	stage.shoot()
 	marks.start = Vector2.INF

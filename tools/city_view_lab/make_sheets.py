@@ -97,9 +97,9 @@ SHEETS = {
         ("mix", None, "1  AT REST", "before", "Three lamps in the dark. Nothing moves but windows and rain.", [("eye", 935, 528, 70)]),
         ("b1_hover", None, "2  HOVER", "0.0 s, on the frame", "Ring on the coin, lamp a step brighter. No camera, no card.", [("eye", 935, 528, 60), ("box", 405, 235, 1250, 710)]),
         ("b1_half", None, "3  LEAN", "0.0-0.45 s", "Press: other names go at once, their lamps dim. Width x 0.66; the site drifts inwards.", [("arrow", 935, 500, 872, 480, C), ("eye", 869, 486, 60), ("say", 915, 560, "signs are not out yet")]),
-        ("b1_end", None, "4  NAME, GIFTS, HEAT", "0.30-0.60 s", "Name slaps 0.30; hatching draws 0.35-0.50; the three signs land 0.45, 0.50, 0.55.", [("eye", 790, 400, 125), ("arrow", 700, 300, 540, 66, C), ("say", 560, 84, "Heat this run adds")]),
+        ("b1_end", None, "4  NAME, GIFTS, HEAT", "0.30-0.60 s", "Name slaps 0.30; hatching draws 0.35-0.50; the three signs land 0.45, 0.50, 0.55.", [("eye", 790, 400, 125), ("arrow", 700, 300, 480, 66, C), ("say", 500, 84, "Heat this run adds")]),
         ("b1_end", (0, 440, 498, 720), "5  THE HAND IS NEXT", "0.60 s", "The free photos lift 6 px, once. That is the whole prompt.", [("eye", 142, 640, 110), ("arrow", 90, 575, 90, 545, Y), ("arrow", 205, 575, 205, 545, Y)]),
-        ("b1_cross", None, "4b  IT CROSSES A RAID LINE", "0.0-0.6 s", "No lean. City -25 %. Hatching runs over the line, the line goes red, then the red pencil.", [("eye", 540, 35, 60), ("arrow", 520, 72, 145, 370, C), ("say", 20, 440, "0.40-0.60: from where they start")]),
+        ("b1_cross", None, "4b  IT CROSSES A RAID LINE", "0.0-0.6 s", "No lean. City -25 %. Hatching runs over the line, the line goes red, then the red pencil.", [("eye", 480, 35, 60), ("arrow", 460, 72, 145, 370, C), ("say", 20, 440, "0.40-0.60: from where they start")]),
     ]),
     "B2_send_somebody": ("B2 SITE TO WHO GOES, 0.6 s", 3, [
         ("b1_end", None, "1  A SITE IS PICKED", "before", "Free photos in the hand; locked ones stand on the map.", [("eye", 142, 640, 110)]),
@@ -114,11 +114,36 @@ SHEETS = {
         ("g5_market", None, "2  THE HAND IS SWAPPED", "0.00-0.25 s", "Photos drop, goods come up in the same three places; money appears. City untouched.", [("eye", 200, 640, 150), ("arrow", 90, 570, 90, 700, C), ("arrow", 316, 700, 316, 570, Y)]),
         ("g5_use", None, "3  WHAT IT WOULD TOUCH", "hover", "The card lifts; the yellow pencil rings what it changes: here our HQ.", [("eye", 578, 448, 80), ("arrow", 150, 540, 520, 465, Y)]),
         ("g5_done", None, "4  BOUGHT", "0.00-0.50 s", "Card flies to the HQ, one bar lights, the money ticks down. Card is back if there is more.", [("eye", 578, 460, 70), ("arrow", 100, 580, 540, 470, Y), ("say", 170, 492, "$200 to $150")]),
-        ("g5_recruit", None, "5  RECRUIT", "0.00-0.50 s", "The card turns over: a face. The hand goes back to CREW with the new photo last.", [("eye", 316, 640, 80), ("arrow", 420, 600, 360, 620, Y)]),
+        ("g5_recruit", None, "5  RECRUIT", "0.00-0.50 s", "The card turns over: a face. The hand goes back to SEND with the new photo last.", [("eye", 316, 640, 80), ("arrow", 420, 600, 360, 620, Y)]),
         ("g5_poor", (0, 440, 498, 720), "6  NOT ENOUGH MONEY", "at once", "Red slash over the price; the card does not lift. No words.", [("no", 90, 690, 20), ("no", 202, 690, 20), ("no", 314, 690, 20)]),
     ]),
 }
 
-if __name__ == "__main__":
+def looks(src, raid):
+    """The three looks of the city at rest, each whole, close and in grey, beside the raid board's own picture."""
+    names = [("look0", "1  NIGHT MASS", "The raid map's slate roofs. Calm, but ours and theirs differ least."),
+             ("look1", "2  LIGHT FROM BELOW   (my pick)", "Dark roofs; light climbs out of the streets, tubes keep to quarters. Closest to the raid's street shots."),
+             ("look2", "3  QUARTERS", "Brick, ochre, slate, plum. Most variety, but by day paint, not by night light.")]
+    out = Image.new("RGB", (1600, 1500), (13, 16, 24))
+    d = ImageDraw.Draw(out)
+    d.text((8, 2), "THE CITY AT REST: three looks", font=font(ANTON, 22), fill=Y)
+    for i, (key, title, words) in enumerate(names):
+        im, y = Image.open(src / f"{key}.png").convert("RGB"), 40 + i * 400
+        out.paste(im.resize((640, 360), Image.LANCZOS), (8, y))
+        out.paste(im.crop((560, 230, 880, 410)).resize((640, 360), Image.NEAREST), (656, y))
+        out.paste(im.crop((240, 80, 1240, 642)).convert("L").resize((288, 162), Image.LANCZOS), (1304, y))
+        d.text((10, y + 362), title, font=font(ANTON, 19), fill=W)
+        d.text((330, y + 366), words, font=font(PLEX, 16), fill=(190, 196, 206))
+        d.text((1304, y + 166), "in grey", font=font(PLEX, 15), fill=C)
+    for x, (path, words) in zip((8, 656), ((raid / "wall_05a.png", "the raid board, far"), (raid / "wall_06a.png", "the raid board, close"))):
+        im = Image.open(path).convert("RGB")
+        out.paste(im.resize((448, 252), Image.LANCZOS), (x, 1240))
+        d.text((x + 456, 1240), words, font=font(PLEX, 16), fill=C)
+    out.save(OUT / "city_looks.jpg", quality=90)
+
+
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[2] == "looks":
+    looks(Path(sys.argv[1]), Path(sys.argv[3]))
+elif __name__ == "__main__":
     for n in sys.argv[2:] or SHEETS:
         sheet(Path(sys.argv[1]), n, *SHEETS[n])
