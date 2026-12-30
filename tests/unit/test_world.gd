@@ -3,7 +3,7 @@ extends GutTest
 ## the city touches nothing of the rules', and the city view runs on it.
 
 const SCREEN := Vector2(1280, 720)
-const SITE := 13
+const SITE := 1
 
 var _campaign := CityLabCampaign.new()
 var _world: World
@@ -189,6 +189,27 @@ func test_street_goes_dark_but_for_one_front_and_one_sign() -> void:
 	assert_almost_eq(float(room.get_instance_shader_parameter(&"ours")), 0.5 * (float(front["high"]) + 2.0), 0.01, "in whole steps")
 	_world.drop_street()
 	assert_eq(_world._house.get_shader_parameter(&"street_dark"), 0.0, "the city is lit again")
+
+
+func test_a_room_opens_in_its_house_and_the_run_says_what_stands_where() -> void:
+	_open()
+	_world.prepare_street(SITE, 7, {"r0_0": {"kind": "terminal"}, "r2_1": {"kind": "router", "elite": true}})
+	_world.street.finish()
+	_world._joined()
+	assert_eq(_world.street.fronts.rooms.keys(), ["r0_0", "r2_1"], "only the run's rooms, the rest of the front is whole")
+	assert_true(_world.street.bay_box("r1_0").is_empty())
+	var box := _world.street.bay_box("r2_1")
+	var room: MeshInstance3D = _world.street.fronts.rooms["r2_1"]
+	var mid := (box[0] as Transform3D) * (room.global_transform * room.get_aabb().get_center())
+	var size: Vector3 = (box[2] as Vector3) - (box[1] as Vector3)
+	assert_true(AABB(box[1], size).has_point(mid), "the bay is in its box")
+	assert_almost_eq(size.z, _world.numbers.bay_deep.x + _world.numbers.bay_deep.y, 0.001)
+	_world.open_bay("r2_1", true)
+	assert_eq(_world._house.get_shader_parameter(&"bay_from"), box[1])
+	_world.open_bay("r2_1", false)
+	assert_eq(_world._house.get_shader_parameter(&"bay_to"), Vector3.ZERO, "and closed again")
+	_world.street.set_front_light("r2_1", 0.5, 0.0)
+	assert_eq((_world.street.mats[0].get_shader_parameter(&"street_fall") as Vector3).z, 0.5, "the lamps before it go with it")
 
 
 func test_street_is_built_in_pieces() -> void:

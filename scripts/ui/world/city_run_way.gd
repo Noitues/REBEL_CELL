@@ -12,7 +12,7 @@ var view: CityView
 var world: World
 ## The seed a site's street is drawn with: `func(site: int) -> int`.
 var seed_of: Callable
-var site := 0
+var site := CityViewModel.NOWHERE
 var _down := false
 var _up := false
 var _back: WorldPose
@@ -27,7 +27,7 @@ func _init(p_view: CityView, p_world: World, p_seed_of: Callable) -> void:
 
 
 func _picked(id: int) -> void:
-	if id != 0 and not _down:  # it is built while the player chooses who goes
+	if id != CityViewModel.NOWHERE and not _down:  # it is built while the player chooses who goes
 		world.prepare_street(id, seed_of.call(id))
 
 

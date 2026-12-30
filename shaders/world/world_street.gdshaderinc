@@ -5,11 +5,27 @@ uniform vec4 street_haze : source_color = vec4(0.1, 0.135, 0.22, 1.0);
 uniform vec2 street_eye = vec2(100.0, 60.0); // the eye's distance from what it looks at, and how far the haze lets see (world units)
 uniform float street_near = 17.0; // metres the wet ground reaches to the near side
 uniform float street_dark = 0.0; // how far the street's lights are out (0 to 1)
+uniform vec3 street_fall = vec3(0.0, 1.0, 0.0); // round one house the lamps and what they throw are out: its u, how far (metres), how much
+uniform mat4 bay_in; // from the world into the straight frame of the house whose room is entered, and the box in it where nothing of the city stands
+uniform vec3 bay_from;
+uniform vec3 bay_to; // not beyond bay_from: no room is open
 const float NIGHT = 0.13; // what is left then
 
 // `col` when the lights go out; `own`: this one thing's own share, whatever the street does (below 0: it stays lit).
 vec3 ws_night(vec3 col, float own) {
 	return col * mix(1.0, NIGHT, own < 0.0 ? 0.0 : max(street_dark, own));
+}
+
+// What is left of the lamps' light at `u`.
+float ws_fallen(float u) {
+	return 1.0 - street_fall.z * (1.0 - smoothstep(street_fall.y * 0.7, street_fall.y, abs(u - street_fall.x)));
+}
+
+// A room stands here instead.
+bool ws_in_bay(vec3 p) {
+	if (bay_to.x <= bay_from.x) return false;
+	vec3 q = (bay_in * vec4(p, 1.0)).xyz;
+	return all(greaterThan(q, bay_from)) && all(lessThan(q, bay_to));
 }
 
 vec2 ws_uv(vec2 p) {
