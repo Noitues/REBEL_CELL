@@ -11,6 +11,8 @@ const MODES := {"first": RaidBoardEvent.Length.FIRST, "later": RaidBoardEvent.Le
 const BEFORE := 0.5
 const AFTER := 1.0
 const MOST := 14.0
+## The camera may wait for the second half of a combo as long as nobody does anything: so long the film waits with it.
+const STAYS := 1.5
 
 var _t := 0.0
 var _out := false
@@ -41,7 +43,8 @@ func _ready() -> void:
 		while not _out and _t - began < MOST:
 			await get_tree().process_frame
 		print("FRAME %d %s: %.2f to %.2f s (%s)" % [i, model.frames[i]["did"], began, _t, view.event.of(model.frames[i - 1], model.frames[i]).get("name", "")])
-	while view.at_event():
+	var since := _t
+	while view.at_event() and _t - since < STAYS:
 		await get_tree().process_frame
 	await _wait(AFTER)
 	print("FILM DONE")
