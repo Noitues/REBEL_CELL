@@ -44,7 +44,7 @@ static func bays_of(graph: Dictionary) -> Dictionary:
 			by_layer[int(n["layer"])] = []
 		(by_layer[int(n["layer"])] as Array).append(n)
 	var layers: Array = by_layer.keys()
-	layers.sort()
+	IdSort.sort_ids(layers)
 	var out := {}
 	for step in layers.size():
 		var row: Array = by_layer[layers[step]]
