@@ -122,7 +122,7 @@ const PATH := "res://content/config/run_end_look.tres"
 ## How far our windows and neon stand out of the front (BU): farther than its relief.
 @export var world_out_bu := 0.75
 ## The World has no lamps and no picture effects: what is left there of the brightness of our panes and roof line, our tubes, our mark.
-@export var world_gain := Vector3(0.1, 0.32, 0.5)
+@export var world_gain := Vector3(0.1, 0.09, 0.5)
 
 @export_group("The person")
 ## The photo (px at 1080 lines), its tilt, its gap to the door, the size it drops from.
