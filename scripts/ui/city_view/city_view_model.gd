@@ -7,7 +7,7 @@ extends RefCounted
 ##   free    id -> {tier, heat, gives: Array of "place" | "level" | "upgrade" | "boss", raid: {} or {from, to, way: PackedVector2Array}};
 ##           heat is what a run there adds, raid the one it would bring; with "boss" also power: which of the boss's five it takes
 ##   crew    [{sign, cls, site (NOWHERE: free), lost, pull_out (Heat)}]
-##   raid    {} or {to, way}: the one that is at hand now. Until it is over no place can be taken
+##   raid    {} or {to, way, told}: the one that is at hand now. Until it is over no place can be taken. told: another draws its way and ring
 ##   goods   [{do: "repair" | "recruit", price}]
 
 ## No place: 0 is a place's number too (the rules count from 0).

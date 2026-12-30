@@ -65,6 +65,8 @@ const CONFIG_PATH := "res://content/config/world_look.tres"
 @export var person_high: float = 4.0
 ## So far beyond the walls of a house whose lights are out (WorldStreet.set_front_light) the lamps are out too (metres).
 @export var fall_reach: float = 25.0
+## How far the lamp of WorldStreet.set_front_lamp shines (metres).
+@export var lamp_reach: float = 46.0
 @export var steam_columns: int = 12
 ## Metres high, the lowest and the highest.
 @export var steam_high: Vector2 = Vector2(12, 34)

@@ -10627,6 +10627,8 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The city view borrows its meshes from `CityMeshes`. A district's power is a front that runs over it, and their HQ is a tower with one bar of light for each power of their boss. Only a tier 3 place takes one, and says which from the start.
 - The city view uses the rules' own district numbers (`world_1.json`; our HQ = 0, "no place" = -1). With a raid at hand no place can be taken and the market stays open (the browser's rule). Its light follows the plate `city_night.jpg`:
   roads as rivers, warm windows on both sides, neon only in the hearts of our quarters. Coins, power boards and the Heat line use sticker and sign colours; everything drawn in pencil is the wax material.
+- `CityViewModel.raid.told`: another group draws the raid's way, ring and name; the view keeps the rest. With a raid at hand REST takes in where they start. `world_city_layer.tres` was made again for the rules' 14 districts and their HQ = 30.
+  Their HQ here is `GenomeCore`; the stand-in tower and the city view's own beam are gone.
 
 ## 2026-12-30 - Going from room to room in a netrun (storyboard group "rooms")
 - **A room is entered and left by its camera, over one kept street.** The run's street view is built once and sleeps behind fights, loot and rooms (`NetrunScene.street_alive()`); it draws nothing while asleep. `RoomPassage`

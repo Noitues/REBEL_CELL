@@ -100,6 +100,16 @@ func set_front_light(id: String, dark: float, ours: float) -> void:
 	fronts.on_house(h["uid"], &"ours", floorf(clampf(ours, 0.0, 1.0) * 4.0) * 0.25 * (float(h["high"]) + 2.0), kept)
 
 
+## One lamp on the front of room `id`, `up` metres high, that shines on it in hard steps whatever is dark; black: none.
+func set_front_lamp(id: String, color: Color, up: float) -> void:
+	var h := plan.house_of(id)
+	if h.is_empty():
+		return
+	for m: ShaderMaterial in mats:
+		m.set_shader_parameter(&"front_lamp", Vector4(h["u"], float(h["wide"]) * 0.5, up, _look.lamp_reach))
+		m.set_shader_parameter(&"front_lamp_light", color)
+
+
 ## Board `id` (WorldStreetBuilder.signs) shines whatever goes dark round it: `out` 0 full, 1 out. Below 0 it is one of the others again.
 func keep_sign(id: String, out: float) -> void:
 	for s: Dictionary in fronts.signs:

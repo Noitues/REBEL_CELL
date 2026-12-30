@@ -91,10 +91,8 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 	_house = _house_like(_mats[0])
 	_home_house = _house_like(_mats[0])
 	_home_house.set_shader_parameter(&"home_house", 1.0)
-	tower.visible = false
-	core = GenomeCore.new(look.metre)
+	core = tower
 	_shared.append_array(core.materials())
-	add_place(core)
 	for part: ShaderMaterial in [_mats[SHADERS.keys().find("mass")], _house, _home_house]:
 		core.light_up(part)
 	var env := _eye.environment
@@ -300,16 +298,6 @@ func _house_like(like: ShaderMaterial) -> ShaderMaterial:
 static func _give(list: Array[ShaderMaterial], key: StringName, value: Variant) -> void:
 	for m in list:
 		m.set_shader_parameter(key, value)
-
-
-## Their HQ stands where `model` has it. See CityViewGround.
-func set_places(model: CityViewModel) -> void:
-	super(model)
-	core.position = tower.position
-
-
-func set_tower(bars: Array[bool], gate: float) -> void:
-	core.show_state(bars, gate)
 
 
 func set_ground(state: Dictionary) -> void:
