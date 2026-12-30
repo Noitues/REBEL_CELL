@@ -37,6 +37,7 @@ func _view(raid: String, at: int) -> RaidBoardView:
 	view.join(RaidBoardVoice.new())
 	view.join(RaidBoardDark.new())
 	view.join(RaidBoardBoomerang.new())
+	view.join(RaidBoardMutiny.new())
 	view.open(RaidBoardModel.read(DIR + "raid_%s.json" % raid, _city, RaidBoardBook.read(DIR + "book.json")), at)
 	return view
 
@@ -341,3 +342,54 @@ func test_in_the_dark_an_order_makes_them_panic_and_run_before_the_name() -> voi
 		assert_eq(voice.swing(id, 10.0), 0.0, "and then it is steady")
 	assert_gt(yaws.size(), 50)
 	assert_lt((yaws.max() as float) - (yaws.min() as float), 0.1, "a truck never turns in the street")
+
+
+func _mutiny(view: RaidBoardView) -> RaidBoardMutiny:
+	return view._parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardMutiny)[0]
+
+
+func test_in_a_mutiny_the_star_turns_last_and_is_alone_in_the_loop() -> void:
+	var view := _view("mutiny", 7)
+	view.model.frames.resize(9)  # the one after it would keep the camera down
+	view.event.force = RaidBoardEvent.Length.FIRST
+	watch_signals(view)
+	view.show_frame(8)
+	var part := _mutiny(view)
+	var raised := 0.0
+	var turned: Array[int] = []  # in turn
+	var t := 0.0
+	while get_signal_emit_count(view, "played_out") == 0 and t < 9.0:
+		simulate(view, 1, 0.02)
+		t += 0.02
+		if part._star >= 0 and part._t == INF:
+			raised += 0.02
+		if part._t == INF:
+			continue
+		for u: Dictionary in view.marks.frame()["units"]:
+			var id := int(u["id"])
+			if int(u["back"]) > 0 and not turned.has(id) and view.marks._tint(u) == view.look.orders:
+				turned.append(id)
+		if view.marks._word_wait > 0.0:
+			assert_true(turned.all(func(id: int) -> bool: return id == 6 or part._near.has(id)), "before the name only those round the star have turned")
+		if view.marks.named() and view.stage.near() >= 0.999:
+			var c := RaidBoardMutiny.of(view.marks.frame())
+			assert_eq(view.marks._met_by(c).size(), 1, "the loop is round the star and nobody else")
+	assert_lt(t, 5.6)
+	assert_gt(raised, 0.2, "it points on before they have their orders")
+	assert_eq(turned.slice(0, part._near.size() + 1), [5, 6] as Array[int], "the one next to it, then the star itself")
+	simulate(view, 100, 0.02)
+	for u: Dictionary in view.marks.frame()["units"]:
+		if int(u["back"]) > 0:
+			assert_eq(view.marks._tint(u), view.look.orders, "in the end all of them")
+
+
+func test_a_press_ends_a_mutiny_and_all_have_turned() -> void:
+	var view := _view("mutiny", 7)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.show_frame(8)
+	simulate(view, 80, 0.02)
+	view.finish()
+	assert_eq(_mutiny(view)._t, INF)
+	for u: Dictionary in view.marks.frame()["units"]:
+		if int(u["back"]) > 0:
+			assert_eq(view.marks._tint(u), view.look.orders)

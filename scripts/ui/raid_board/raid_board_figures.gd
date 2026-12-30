@@ -178,7 +178,8 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		b.transform = Transform3D(stand.scaled(Vector3.ONE * maxf(near, 0.01) * look.body_high * bulk * look.metre), Vector3(q["at"].x, ROAD * low, q["at"].y) * look.metre + facing.z * IN_FRONT * maxf(0.0, 1.0 - low * 8.0))
 		var model: Node3D = b.get_node("Model")
 		var turned: float = st["yaw"] + clampf(st["to"], -FACE_MOST, FACE_MOST) * float(st["pose"].get("face", 0.0))
-		var places := RaidBoardRig.solve(u["kind"], st["rest"], st, st["pose"], st["to"], st["lead"])
+		var pose: Dictionary = st["pose"] if not q.has("pose") else (st["pose"] as Dictionary).merged(q["pose"], true)  # a part has it do something of its own
+		var places := RaidBoardRig.solve(u["kind"], st["rest"], st, pose, st["to"], st["lead"])
 		model.transform = Transform3D(Basis(Vector3.UP, turned).scaled(Vector3(1.0, q.get("flat", 1.0), 1.0)), Vector3.ZERO) * (places["root"] as Transform3D)
 		for part: Node3D in model.get_children():
 			part.transform = places[part.name]

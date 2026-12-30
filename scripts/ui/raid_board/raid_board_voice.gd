@@ -59,7 +59,7 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 	_rest()
 	_backing.clear()
 	view.stage.props.arrows.written = INF
-	if jump or before.is_empty() or Settings.reduce_motion:
+	if jump or before.is_empty() or Settings.reduce_motion or not RaidBoardMutiny.of(now).is_empty():
 		return
 	if now["did"] == "step":
 		for u: Dictionary in now["units"]:
