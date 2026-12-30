@@ -10501,3 +10501,6 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   below and is never before a unit; armour is a step brighter and takes the fire's light on the side to it; the TROOPER's plates are wider at the top and it stands wider, so its sign stays a trapezoid from the side.
   From above only big or tall houses and a few others have a lit roof edge, never in the plan's cyan or our lime, and windows are fewer and larger. When all is burned the fire is in an open lot beside the site
   (`_lot_by`), the pencil loop goes round it, and the camera is closer (`door_wide` 160 m).
+- After round 7 (average 6.9): from above a quarter is a mass in the colour of its ground, and its windows and shop light gather where the city is busy (`rb_busy`), so the map has districts; FALSE ORDERS on a crowd
+  is seen from further off (`turn_most` 340 x 230 m) and the camera leaves as soon as everyone has; a unit is still seen for .05 s under the container that is on it; foam is fewer, larger, mint lumps; dust is
+  lit from above and wears away from its edges; when all is burned it is our shed and its mast that burn (`RaidBoardHideout`, `shed.glb`, `mast.glb`): a picture only, no rule knows of it.

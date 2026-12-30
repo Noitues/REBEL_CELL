@@ -27,7 +27,9 @@ const LOT := 11.0
 const LOT_WAYS := 16
 const LOT_NEAR := 400.0
 ## The site's sign stands this high over its fire (metres).
-const FLAMES_HIGH := 24.0
+const FLAMES_HIGH := 34.0
+## A unit is still there for this long (seconds) after a container is on it: the blow is seen.
+const UNDER := 0.05
 ## A sticker comes down from this many times its size; a mark grows by this power of the camera's zoom.
 const SLAP_FROM := 1.9
 const GROW := 0.42
@@ -367,15 +369,15 @@ static func fresh_box(before: Dictionary, now: Dictionary) -> int:
 
 ## Where a doomed unit is now: on its way under the container.
 func _fated(q: Dictionary) -> Vector2:
-	return (q["from"] as Vector2).lerp(q["to"], smoothstep(0.0, 1.0, float(q["t"]) / maxf(0.001, q["hit"])))
+	return (q["from"] as Vector2).lerp(q["to"], smoothstep(0.0, 1.0, minf(1.0, float(q["t"]) / maxf(0.001, q["hit"]))))
 
 
 func _fall(delta: float) -> void:
 	for q in _doomed:
 		q["t"] += delta
-		if float(q["t"]) >= float(q["hit"]):
+		if float(q["t"]) >= float(q["hit"]) + UNDER:
 			_break(q)
-	_doomed = _doomed.filter(func(q: Dictionary) -> bool: return float(q["t"]) < float(q["hit"]))
+	_doomed = _doomed.filter(func(q: Dictionary) -> bool: return float(q["t"]) < float(q["hit"]) + UNDER)
 
 
 ## Up close the model comes apart, from afar the symbol.
@@ -410,7 +412,7 @@ func _end(jump: bool) -> void:
 	if _now["phase"] == "done" and not _over_now:
 		_over_now = true
 		if _now["result"].get("late", false) and not jump and not Settings.reduce_effects:  # our files burn, not theirs to find
-			var lot := _lot_by(int(model.data["targets"][-1]["corner"]))
+			var lot := lot_by(int(model.data["targets"][-1]["corner"]))
 			stage.effects.bonfire(lot)
 			stage.quiet(lot, look.pyre_light * 0.8, INF)
 		raid_over.emit(jump)
@@ -1013,7 +1015,7 @@ func _sites() -> void:
 
 
 ## An open lot beside corner `n`, for a fire: off the raid's streets and clear of every house, on the far side if there is one there. Else the corner.
-func _lot_by(n: int) -> Vector2:
+func lot_by(n: int) -> Vector2:
 	var mid := model.corners[n]
 	var yaw := deg_to_rad(look.yaw_deg + look.low_turn)
 	var away := Vector2(cos(yaw), -sin(yaw))

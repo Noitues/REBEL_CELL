@@ -295,6 +295,45 @@ def signs():
     return [jam, orders, dark]
 
 
+def shed():
+    """Our hideout on its lot: tin walls, a flat roof, fire behind its door and window. 1 = a wall's height."""
+    m = Model("shed")
+    L, W, fire = 2.2, 1.5, (1.0, .5, .12)
+    m.add(box(L - .1, .94, W - .1), BLACK, put=at(0, .48, 0))
+    for s in (-1, 1):
+        sheet(m, L - .06, .94, 11, at(0, .48, s * (W / 2 - .02), ry=0 if s > 0 else 180))
+        sheet(m, W - .06, .94, 8, at(s * (L / 2 - .02), .48, 0, ry=90 if s > 0 else -90))
+    m.add(box(L + .2, .09, W + .2), FRAME, put=at(0, 1.0, 0), bevel=.02, shape=dented)
+    for x, z in ((-.6, .3), (.1, -.35)):
+        m.add(box(.4, .16, .3), IRON, put=at(x, 1.12, z), bevel=.02)
+    for s in (-1, 1):                                                                                       # a door and a window to either side
+        m.add(box(.46, .74, .06), IRON, put=at(-.5, .40, s * W / 2), bevel=.01)
+        m.add(box(.34, .62, .03), fire, LAMP, put=at(-.5, .38, s * (W / 2 + .035)))
+        m.add(box(.68, .40, .06), IRON, put=at(.42, .58, s * W / 2), bevel=.01)
+        m.add(box(.56, .28, .03), fire, LAMP, put=at(.42, .58, s * (W / 2 + .035)))
+    return m
+
+
+def mast():
+    """The mast on it, on its foot: it falls over as one piece. 1 = its height."""
+    m = Model("mast")
+    legs = [(-.07, -.05), (.07, -.05), (0, .07)]
+    for x, z in legs:
+        m.add(limb((x, 0, z), (x * .5, .92, z * .5), .013, .011, 5), IRON)
+    for i in range(7):
+        a, b = i / 7 * .92, (i + 1) / 7 * .92
+        for k in range(3):
+            (x0, z0), (x1, z1) = legs[k], legs[(k + 1) % 3]
+            f, g = 1 - .5 * a / .92, 1 - .5 * b / .92
+            m.add(limb((x0 * f, a, z0 * f), (x1 * g, b, z1 * g), .008, .008, 4), IRON)
+    m.add(box(.34, .02, .02), IRON, put=at(0, .92, 0))
+    for x in (-.15, 0, .15):
+        m.add(limb((x, .9, 0), (x, 1.06, 0), .01, .008, 5), IRON)
+    m.add(loft([[(math.cos(t) * r, math.sin(t) * r, z) for t in (i / 10 * math.tau for i in range(10))] for r, z in ((.02, 0), (.09, .03), (.12, .07))]), SHELL_2, put=at(0, .72, .07, rx=-12))
+    m.add(box(.03, .03, .03), (1.0, .15, .1), LAMP, put=at(0, 1.07, 0))
+    return m
+
+
 def lumps():
     out = []
     for n in range(3):
@@ -307,6 +346,6 @@ def lumps():
 if __name__ == "__main__":
     OUT, only = sys.argv[1], sys.argv[2:]
     os.makedirs(OUT, exist_ok=True)
-    for m in [container(), roadblock(), *broken(), dead(), *gate(), car(), *signs(), *slabs(), *lumps()]:
+    for m in [container(), roadblock(), *broken(), dead(), *gate(), car(), shed(), mast(), *signs(), *slabs(), *lumps()]:
         if not only or m.name in only:
             export(m, OUT)

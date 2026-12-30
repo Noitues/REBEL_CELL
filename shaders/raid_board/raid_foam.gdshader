@@ -49,11 +49,11 @@ void vertex() {
 
 void fragment() {
 	// facets lie on a round heap, so the bands follow the heap and not every stone of it
-	float lit = dot(normalize(mix(way, normalize(round_way), 0.4)), normalize(vec3(-0.5, 0.75, 0.42)));
-	vec3 col = tone * (lit > 0.62 ? vec3(1.12) : (lit > 0.2 ? vec3(0.66, 0.86, 0.88) : (lit > -0.25 ? vec3(0.27, 0.47, 0.53) : vec3(0.13, 0.25, 0.32))));
+	float lit = dot(normalize(mix(way, normalize(round_way), 0.6)), normalize(vec3(-0.5, 0.75, 0.42)));
+	vec3 col = tone * (lit > 0.5 ? vec3(1.12, 1.24, 1.2) : (lit > 0.12 ? vec3(0.68, 0.96, 0.94) : (lit > -0.25 ? vec3(0.2, 0.46, 0.49) : vec3(0.09, 0.25, 0.31))));
 	float each = fract(seed * 7.0 + dot(floor(way * 9.0), vec3(3.17, 5.71, 2.37)));
-	col *= 0.84 + 0.3 * each; // no two facets alike, some of them cream
-	col = mix(col, col * vec3(1.1, 1.0, 0.86), step(0.72, each));
+	col *= 0.91 + 0.18 * each; // no two facets alike, some of them cream
+	col = mix(col, col * vec3(1.05, 1.0, 0.94), step(0.72, each));
 	float low = smoothstep(2.0, 0.0, at.y); // it clings to the street, and is grey there
 	col *= mix(1.0, 0.5, low);
 	col = mix(col, stain * (lit > 0.28 ? 0.6 : 0.25), step(0.74, rb_noise(at.xz * 1.1 + at.y * 1.3)) * 0.34);
@@ -65,11 +65,11 @@ void fragment() {
 	col = mix(ink, col, smoothstep(0.12, 0.19, 0.4 * (1.0 - bulk) + dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));
 	col += rb_fire(at.xz, rc_time(TIME)) * 0.3 * step(-0.15, lit);
 	float near = 1.0, out_there = smoothstep(30.0, 110.0, away);
-	col *= mix(vec3(1.0), vec3(0.46, 0.6, 0.68), floor(out_there * 3.0 + 0.4 * seed) / 3.0); // brightest where it burst
+	col *= mix(vec3(1.0), vec3(0.56, 0.7, 0.76), floor(out_there * 3.0 + 0.4 * seed) / 3.0); // brightest where it burst
 	for (int i = 0; i < 12; i++) {
 		if (stands[i].z > 0.0) near = min(near, distance(at.xz, stands[i].xy) / stands[i].z);
 	}
-	col *= near < 0.5 ? 0.5 : (near < 0.8 ? 0.75 : 1.0);
+	col *= near < 0.75 ? 0.4 : (near < 1.15 ? 0.66 : 1.0);
 	ALBEDO = col * mix(0.9, 1.0, young) * rb_hush(at.xz) * mix(1.0, 0.45, rb_dark(at.xz));
 	ALPHA = 1.0; // drawn after the blueprint, which shows through walls
 }

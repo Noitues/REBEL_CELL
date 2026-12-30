@@ -123,6 +123,12 @@ float rb_noise(vec2 p) {
 	return mix(mix(rb_hash(i), rb_hash(i + vec2(1.0, 0.0)), f.x), mix(rb_hash(i + vec2(0.0, 1.0)), rb_hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
+// How busy the city is at `p` (world), 0 to 1 in steps: people and lamps gather in some quarters and along the streets between them.
+float rb_busy(vec2 p) {
+	float b = rb_noise(p * 0.028 + 3.0) * 0.7 + rb_noise(p * 0.07 + 11.0) * 0.3;
+	return b > 0.62 ? 1.0 : (b > 0.52 ? 0.55 : (b > 0.42 ? 0.2 : 0.0));
+}
+
 // Soft clouds, 0 to 1.
 float rb_cloud(vec2 p) {
 	return rb_noise(p) * 0.5 + rb_noise(p * 2.1 + 7.3) * 0.27 + rb_noise(p * 4.3 + 2.9) * 0.15 + rb_noise(p * 8.7) * 0.08;

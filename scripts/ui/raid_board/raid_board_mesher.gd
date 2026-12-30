@@ -298,6 +298,13 @@ func _furnish(foot: PackedVector2Array, n: int) -> void:
 	if kind < 0.75:
 		for k in 2:
 			_box(_along_wall(mid + d * (k * 7.4 - 3.7), d, out, Vector2(3.1, 2.0)), 0.6, 4.6, look.bins[(n + k) % look.bins.size()], id + k, METAL, METAL)
+	elif kind < 0.86:  # a stall under a cloth, its lamp on
+		var cloth: Color = look.bins[n % look.bins.size()].lightened(0.25)
+		_box(_along_wall(mid, d, out, Vector2(5.2, 1.6)), 0.6, 3.6, look.rust.darkened(0.3), id, METAL, METAL)
+		for side: float in [-5.0, 5.0]:
+			_box(_along_wall(mid + d * side + out * 2.4, d, out, Vector2(0.25, 0.25)), 0.6, 8.0, look.rust.darkened(0.5), id, METAL, METAL)
+		_box(_along_wall(mid, d, out, Vector2(6.0, 3.4)), 8.0, 8.7, cloth, id, METAL, METAL)
+		_box(_along_wall(mid + out * 3.3, d, out, Vector2(4.6, 0.3)), 6.0, 7.8, cloth, id, METAL, BOARD)
 	else:
 		for q: Vector3 in [Vector3(-2.4, 0, 0), Vector3(2.4, 0.3, 0), Vector3(0.2, 0, 4.2)]:
 			_box(_along_wall(mid + d * q.x + out * q.y, d.rotated(q.y), out.rotated(q.y), Vector2(2.1, 2.1)), q.z, q.z + 4.0, look.rust.lerp(look.pavement, 0.3).darkened(0.45), id, METAL, METAL)

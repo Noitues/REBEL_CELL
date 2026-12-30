@@ -214,6 +214,8 @@ func test_a_unit_that_is_out_breaks_into_digits() -> void:
 	view.settle()
 	assert_eq(view.stage.bits.flying(), 0, "they stand until the container is down")
 	view.marks._process(view.look.drop_seconds)
+	assert_eq(view.stage.bits.flying(), 0, "and are seen under it as it lands")
+	view.marks._process(RaidBoardMarks.UNDER * 1.01)
 	assert_eq(view.stage.bits.flying(), int(out_in.call(view.model.frames[i])) - had, "a burst for each")
 	view.stage.bits._process(10.0)
 	assert_eq(view.stage.bits.flying(), 0, "and it ends")

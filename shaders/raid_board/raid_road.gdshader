@@ -87,7 +87,7 @@ void fragment() {
 			}
 			float broken = smoothstep(0.56, 0.74, rb_noise(m * 0.022));
 			float crack = cracks(m * 0.075);
-			col *= 1.0 - 0.75 * (1.0 - smoothstep(0.03 * broken, 0.03 * broken + max(fwidth(crack), 0.004), crack)) * step(0.02, broken) * smoothstep(0.75, 0.3, fwidth(m.x) + fwidth(m.y));
+			col *= 1.0 - 0.55 * (1.0 - smoothstep(0.03 * broken, 0.03 * broken + max(fwidth(crack), 0.004), crack)) * step(0.02, broken) * smoothstep(0.75, 0.3, fwidth(m.x) + fwidth(m.y));
 			if (kind == ROAD) {
 				vec2 hole = vec2(fract(UV.x / 74.0 + COLOR.b) * 74.0 - 37.0, UV.y - road_half * 0.45); // a manhole, a drain by the kerb
 				float r = length(hole);
@@ -114,9 +114,9 @@ void fragment() {
 			// a lamp every so often, one side then the other
 			float n = floor(UV.x / lamp_step);
 			vec2 d = vec2(UV.x - (n + 0.5) * lamp_step, UV.y - (mod(n, 2.0) < 0.5 ? 1.0 : -1.0) * (road_half - 3.0));
-			float fall = 1.08 * exp(-dot(d, d) / 430.0) + 0.05 * (fine - 0.5);
+			float fall = 1.08 * exp(-dot(d, d) / 360.0);
 			fall *= smoothstep(lamp_step * 0.5, lamp_step * 0.34, abs(d.x)) * ends;
-			col += lamp * (0.02 + 2.3 * col) * (fall > 0.7 ? 1.5 : (fall > 0.38 ? 0.6 : (fall > 0.16 ? 0.16 : 0.0))) * (1.0 - dark) * smoothstep(road_half + 1.0, road_half + 9.0, left);
+			col += lamp * (0.012 + 2.3 * col) * (fall > 0.62 ? 0.85 : (fall > 0.24 ? 0.32 : 0.0)) * (1.0 - dark) * smoothstep(road_half + 1.0, road_half + 9.0, left);
 			// and its image in the wet, a broken streak towards the camera
 			vec2 ax = dFdx(at.xz), ay = dFdy(at.xz), ux = dFdx(UV), uy = dFdy(UV);
 			float det = ax.x * ay.y - ax.y * ay.x;
@@ -147,8 +147,8 @@ void fragment() {
 				back = -back;
 				float x = UV.x - to.x * back + 0.9 * (rb_noise(vec2(back * 0.45, UV.x * 0.04)) - 0.5);
 				vec2 seen = shop_at(x, side, COLOR.b);
-				float bars = step(0.52, rb_noise(vec2(x * 0.8, back * 0.03 + 3.0))) * step(0.24, rb_noise(vec2(x * 0.2, back * 0.5)));
-				float far = back < 24.0 ? 1.0 : (back < 36.0 ? 0.5 : (back < 50.0 ? 0.2 : 0.0));
+				float bars = step(0.6, rb_noise(vec2(x * 0.8, back * 0.03 + 3.0))) * step(0.24, rb_noise(vec2(x * 0.2, back * 0.5)));
+				float far = back < 24.0 ? 1.0 : (back < 33.0 ? 0.45 : 0.0);
 				if (seen.x >= 0.0) col += mix(rb_neon(seen.x), vec3(1.0), 0.08) * power * 0.34 * bars * far * step(seen.y, 11.0) * (0.45 + 0.55 * step(0.47, worn));
 			}
 		}

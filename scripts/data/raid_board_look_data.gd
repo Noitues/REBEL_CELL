@@ -43,7 +43,7 @@ const ZONES := 3
 @export_range(0.0, 1.0) var fill_open: float = 0.14
 ## And what stands in the yards that are left: a place for it (metres), and how many stay empty.
 @export var yard_step: Vector2 = Vector2(15, 24)
-@export_range(0.0, 1.0) var yard_open: float = 0.45
+@export_range(0.0, 1.0) var yard_open: float = 0.34
 ## Bins there, and how wide the wall of the river is (metres).
 @export var bins: PackedColorArray = [Color("#2c4a3a"), Color("#33414f"), Color("#5a3a2a")]
 @export var quay: float = 5.0
@@ -123,8 +123,8 @@ const ZONES := 3
 @export var chip_line: float = 0.06
 @export var dust_color: Color = Color("#a89a84")
 @export var dust_wide: float = 88.0
-@export var dust_seconds: float = 1.6
-@export var dust_clouds: int = 34
+@export var dust_seconds: float = 1.3
+@export var dust_clouds: int = 26
 ## How wide the street cracks under a container (metres).
 @export var crack_wide: float = 240.0
 ## Plates of the street that stay lifted round a container, and how deep it sinks in (shares of its height).
@@ -132,7 +132,7 @@ const ZONES := 3
 @export var box_sunk: float = 0.14
 ## How tall a TROOPER stands (metres: bigger than life, so it reads; the others in proportion), and between two units.
 @export var body_high: float = 84.0
-@export var body_gap: float = 108.0
+@export var body_gap: float = 122.0
 ## How much room a kind takes beside another, in shares of that.
 @export var girth: Dictionary[StringName, float] = {&"TROOPER": 1.1, &"SCOUT": 1.15, &"BIKE": 1.0, &"TRUCK": 1.9, &"COMMANDER": 1.5}
 ## A unit that is out: seconds it stands white, seconds it takes to come apart, seconds a digit of it flies; how many
@@ -226,6 +226,8 @@ const ZONES := 3
 ## Round a jam what hides it is cut away this far (metres).
 @export var open_wide: float = 26.0
 @export var event_most: Vector2 = Vector2(105, 80)
+## So far apart when a crowd turns round.
+@export var turn_most: Vector2 = Vector2(340, 230)
 ## How wide (metres) what the player looks at is, a step of the wheel each.
 @export var look_steps: PackedFloat32Array = [1100.0, 560.0, 200.0]
 ## Down in the street: the camera sinks and turns when what it shows is narrower than y metres, and is all the way down at x.

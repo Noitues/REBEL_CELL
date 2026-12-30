@@ -24,7 +24,7 @@ void fragment() {
 	vec3 line = rb_linear(COLOR.rgb), col;
 	float a = 1.0, dark = rb_dark(at.xz);
 	if (kind == CITY || kind == DECK) {
-		col = rb_linear(asphalt) * (kind == DECK ? 2.2 : 1.0) + line * smoothstep(1.0 - 0.22 - aa, 1.0 - 0.22, y) * (kind == DECK ? 0.35 : 0.08) * (1.0 - low) + rb_neon(rb_hash(vec2(UV2.y, 4.0))) * 0.2 * smoothstep(0.62, 0.8, y) * (1.0 - dark) * (1.0 - low); // on the map the shops of a street are a thread of light
+		col = rb_linear(asphalt) * (kind == DECK ? 2.2 : 1.0) + line * smoothstep(1.0 - 0.22 - aa, 1.0 - 0.22, y) * (kind == DECK ? 0.35 : 0.08) * (1.0 - low) + mix(vec3(0.9, 0.42, 0.14), vec3(0.85, 0.14, 0.42), step(0.6, rb_hash(vec2(UV2.y, 4.0)))) * rb_busy(at.xz) * (0.1 + 0.13 * step(0.5, rb_noise(at.xz * 0.4))) * (1.0 - dark) * (1.0 - stuff); // on the map the shops of a busy street light all of it
 		col += cars(UV, UV2.y, rc_time(TIME)) * (1.0 - dark) * 0.75;
 		// down there: the asphalt and lines of any street; the highway is pale concrete with kerbs of its own
 		float grit = 0.75 + 0.5 * rb_cloud(at.xz * 0.9);
@@ -40,7 +40,7 @@ void fragment() {
 		real = mix(real, kind == DECK ? vec3(0.2) : vec3(0.35, 0.21, 0.03), 0.7 * smoothstep(0.86 - aa, 0.86, y) * (1.0 - smoothstep(0.92, 0.92 + aa, y)));
 		if (kind == DECK) { // a tube along each kerb, and its light on the concrete
 			vec3 tube = rb_neon(rb_hash(vec2(UV2.y, 9.0)) * 0.7) * (1.0 - dark);
-			real += tube * (0.42 * step(0.95, y) * step(y, 0.972) * step(0.12, fract(UV.x / 20.0)) * step(0.25, rb_hash(vec2(floor(UV.x / 20.0), UV2.y))) + real * (y > 0.86 ? 2.6 : (y > 0.74 ? 1.0 : 0.0)));
+			real += tube * (0.26 * step(0.95, y) * step(y, 0.972) * step(0.12, fract(UV.x / 20.0)) * step(0.25, rb_hash(vec2(floor(UV.x / 20.0), UV2.y))) + real * (y > 0.86 ? 2.6 : (y > 0.74 ? 1.0 : 0.0)));
 		}
 		col = mix(col, real * mix(1.0, 0.35, dark), stuff);
 		col *= rb_focus(at.xz);

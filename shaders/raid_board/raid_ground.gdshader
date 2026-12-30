@@ -27,7 +27,9 @@ void fragment() {
 		vec3 deep = swell > 0.6 ? vec3(0.018, 0.045, 0.07) : (swell > 0.45 ? vec3(0.011, 0.028, 0.048) : vec3(0.006, 0.015, 0.028));
 		float streak = step(0.66, rb_noise(m * vec2(0.03, 0.3) + vec2(0.0, rc_time(TIME) * 0.4))) * step(0.72, rb_noise(m * vec2(0.021, 0.008) + 5.0));
 		deep += (rb_noise(m * 0.01) > 0.5 ? vec3(0.3, 0.17, 0.05) : vec3(0.05, 0.2, 0.24)) * streak * 0.5;
-		col = mix(col, deep, stuff);
+		vec3 broad = mix(vec3(0.012, 0.035, 0.06), vec3(0.02, 0.062, 0.095), step(0.5, rb_noise(m * vec2(0.012, 0.03) + vec2(0.0, rc_time(TIME) * 0.05)))); // two tones of slow water from above
+		broad += vec3(0.5, 0.25, 0.09) * step(0.7, rb_noise(m * vec2(0.02, 0.2))) * step(0.6, rb_noise(m * 0.013 + 4.0)) * 0.22;
+		col = mix(broad, deep, stuff);
 	} else if (UV2.x > 0.5 && UV2.x < 1.5) {
 		float s = abs(fract((m.x + m.y) / 46.0) - 0.5) * 46.0;
 		col += rb_linear(hatch) * (1.0 - smoothstep(3.0, 3.0 + px, s)) * 0.022 * (1.0 - stuff);

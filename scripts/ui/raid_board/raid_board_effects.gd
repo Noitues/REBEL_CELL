@@ -38,6 +38,10 @@ var look: RaidBoardLookData
 var model: RaidBoardModel
 ## The key of the fire that is no trap's.
 const PYRE := -1
+## Our hideout in it: how high its shed and its mast are (metres on the map), and how it is turned to the camera.
+const SHED_HIGH := 36.0
+const MAST_HIGH := 120.0
+const SHED_TURN := 0.5
 
 var _standing: PackedVector2Array = []  # where the units stand (city metres)
 var _foams: Dictionary = {}  # corner -> {node, mat, front, burnt, melt, dying}
@@ -72,6 +76,8 @@ func set_bulk(share: float) -> void:
 			m.set_shader_parameter(&"bulk", share)
 		if q.has("car"):
 			(q["car"] as Node3D).scale = Vector3.ONE * look.car_long * look.metre * BURNING * share
+		if q.has("hideout"):
+			(q["hideout"] as Node3D).scale = Vector3.ONE * share
 	for q: Dictionary in _foams.values():
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"bulk", lerpf(1.0, share, FOAM_LESS))
 
@@ -158,7 +164,7 @@ func _swarm(mesh: Mesh, shader: Shader, count: int, over: int = OVER) -> Diction
 func _spill(z: Dictionary, jump: bool) -> Dictionary:
 	var ball := RaidBoardDebris.mesh_of(RaidBoardDebris.LUMPS[int(z["at"]) % 3])
 	var pts := _points(z["area"], look.foam_step)
-	var rows := 18
+	var rows := 14
 	var q := _swarm(ball, FOAM, pts.size() * rows)
 	var from := model.corners[int(z["at"])]
 	var spots := PackedVector2Array()
@@ -180,8 +186,8 @@ func _spill(z: Dictionary, jump: bool) -> Dictionary:
 		else:  # and heads on heads of it, high in the middle of the street, small on top
 			side *= 0.95
 			var high := 1.0 - pow(side.length() / (look.foam_wide * 1.4), 2.0)
-			r = maxf(look.foam_bubble.x, most * (lerpf(0.55, 0.8, luck(i + 37)) if kind < 8 else lerpf(0.24, 0.5, luck(i + 37))))
-			up = most * high * (0.25 if kind < 8 else 0.62)
+			r = maxf(look.foam_bubble.x, most * (lerpf(0.75, 1.15, luck(i + 37)) if kind < 9 else lerpf(0.2, 0.42, luck(i + 37))))
+			up = most * high * (0.22 if kind < 9 else 0.66)
 		var p := pts[i / rows] + side
 		spots.append(p)
 		(q["mm"] as MultiMesh).set_instance_transform(i, Transform3D(turned.scaled(Vector3.ONE * r * look.metre), Vector3(p.x, up, p.y) * look.metre))
@@ -251,8 +257,16 @@ func bonfire(at: Vector2) -> void:
 		var away := Vector2(cos(yaw), -sin(yaw))  # behind whoever comes for them
 		var spots := PackedVector2Array()
 		for side: float in [-1.0, -0.5, 0.5, 1.0]:
-			spots.append(at + away * look.road_half * (0.1 + 0.25 * absf(side)) + away.orthogonal() * side * look.road_half * 0.6)
+			spots.append(at + away * look.road_half * 0.35 + away.orthogonal() * side * look.road_half * 0.75)
+		for side: float in [-0.7, 0.1, 0.8]:  # and out of its door
+			spots.append(at - away * look.road_half * 0.42 + away.orthogonal() * side * look.road_half * 0.6)
 		_fires[PYRE] = _light_up({"at": PYRE, "area": [], "spot": at, "spots": spots}, false)
+		var hideout := RaidBoardHideout.new()
+		hideout.build(look, SHED_HIGH * look.metre, MAST_HIGH * look.metre, OVER - 3)
+		hideout.position = Vector3(at.x, 0, at.y) * look.metre
+		hideout.rotation.y = yaw + SHED_TURN
+		(_fires[PYRE]["node"] as Node).add_child(hideout)
+		_fires[PYRE]["hideout"] = hideout
 		set_bulk(_bulk)
 
 

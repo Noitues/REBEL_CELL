@@ -36,7 +36,7 @@ const QUEUE := 0.7
 const KERB := 1.3
 ## A container's one bounce: seconds, metres.
 const HOP := 0.16
-const HOP_HIGH := 9.0
+const HOP_HIGH := 2.5
 
 var look: RaidBoardLookData
 var facing := Basis.IDENTITY

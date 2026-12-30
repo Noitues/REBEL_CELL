@@ -11,6 +11,8 @@ signal played(move: Dictionary)
 
 ## A combo's close look may be this much wider: it is about more than one of them.
 const COMBO_ROOM := 1.35
+## An event is looked at this long at least (seconds), even when everyone has left it.
+const LOOKED := 1.2
 ## A jam is told sooner than the rest.
 const JAM_STAY := 0.6
 const LOOK := preload("res://content/config/raid_board_look.tres")
@@ -59,6 +61,7 @@ var _in := 0.0  # how far it is there
 var _goal := 0.0
 ## Where what stands before the event is cut away (city metres), INF: nowhere.
 var _open_on := Vector2.INF
+var _peopled := false  # someone is, or was, in the picture of this event
 var _stay := 0.0  # seconds until it goes back (INF: the player looks)
 var _index := 0
 var _waits := false  # a frame to show once the camera is there
@@ -254,13 +257,15 @@ func _event_area(at: Vector2, n: int) -> Rect2:
 				var caught: bool = int(u["hold"]) > 0 or int(u["back"]) > 0 or u["dark"]
 				met.append([0 if named.has(int(u["id"])) else (1 if caught else 2), there.distance_to(at), int(u["id"]), there])
 		met.sort()
+		if (_frame["units"] as Array).any(func(u: Dictionary) -> bool: return named.has(int(u["id"])) and int(u["back"]) > 0):
+			most = look.turn_most  # a crowd that turns round is seen as one
 		var jam := (_frame["jams"] as Array).any(func(z: Dictionary) -> bool: return int(z["at"]) == n) and named.is_empty()  # there the traffic is what happens
 		if jam:
 			most = look.close_most
 		elif not met.is_empty() and int(met[0][0]) < 2:  # whom it caught, then the place itself if it is near enough
 			box = Rect2(met[0][3], Vector2.ZERO)
 		for q in (met.slice(0, 1) if not jam else [] as Array[Array]) + met.filter(func(m: Array) -> bool: return int(m[0]) == 0) + [[0, 0, 0, at]] + met.filter(func(m: Array) -> bool: return int(m[0]) == 1):
-			box = _with(box, q[3], most if int(q[0]) != 1 else (look.close_most if named.is_empty() else most * COMBO_ROOM))
+			box = _with(box, q[3], most if int(q[0]) != 1 else (look.close_most if named.is_empty() else (most if most == look.turn_most else most * COMBO_ROOM)))
 		for z: Dictionary in ((_frame["foams"] as Array) + (_frame["fires"] as Array)) if not (_frame["combos"] as Array).is_empty() else []:
 			if int(z["at"]) == n:
 				for c: float in z["area"]:
@@ -278,6 +283,7 @@ static func _with(box: Rect2, p: Vector2, most: Vector2) -> Rect2:
 
 func _go_close(area: Rect2, event: bool = true) -> void:
 	_event = event
+	_peopled = false
 	stage.safe = look.event_safe if event else look.safe
 	marks.drop_combo()
 	_was = _close if _in > 0.0 else area
@@ -327,7 +333,8 @@ func _go_to_the_door(jump: bool) -> void:
 	_door = true
 	_zoom = -1
 	var target: int = (_frame["ask"] as Dictionary).get("target", (model.data["targets"] as Array).size() - 1)
-	_go_close(stage.area_with(model.target_at(target), look.door_wide, look.door_at))
+	var site := model.target_at(target)  # it and the lot beside it, where our things burn
+	_go_close(stage.area_with(site.lerp(marks.lot_by(int(model.data["targets"][target]["corner"])), 0.7), look.door_wide, look.door_at))
 	_stay = INF
 	if jump or Settings.reduce_motion:
 		_in = 1.0
@@ -373,7 +380,10 @@ func _process(delta: float) -> void:
 	_make_way(delta)
 	if _goal > 0.0 and _in >= 1.0 and not _waits:
 		_stay -= delta
-		if _stay <= 0.0 and (not _event or _stay < -look.linger or not _more_to_see()):
+		var here := _event and stage.figures.any_in(_close)
+		var left := _peopled and not here and _stay < look.close_seconds - LOOKED  # they have gone: so does the camera
+		_peopled = _event and (_peopled or here) and (_frame["units"] as Array).any(func(u: Dictionary) -> bool: return int(u["back"]) > 0)
+		if left or _stay <= 0.0 and (not _event or _stay < -look.linger or not _more_to_see()):
 			_goal = 0.0
 	if _in == _goal and _pan >= 1.0:
 		if _in <= 0.0 and _event:

@@ -18,7 +18,7 @@ uniform vec2 window_size = vec2(15.0, 11.0);
 uniform vec3 warm : source_color = vec3(1.0, 0.66, 0.3);
 uniform vec3 cool : source_color = vec3(0.36, 0.88, 1.0);
 uniform vec3 solace : source_color = vec3(0.59, 1.0, 0.27);
-uniform float neon_share = 0.42; // roofs with a neon edge, in the close look
+uniform float neon_share = 0.34; // roofs with a neon edge, in the close look
 uniform vec3 ink : source_color = vec3(0.012, 0.012, 0.03);
 uniform float facet = 21.0;
 varying vec3 at;
@@ -114,8 +114,8 @@ void fragment() {
 		float across = max(fwidth(UV.y), 0.0001);
 		col = base * mix(2.3, 1.5, stuff) * (0.85 + 0.3 * rb_hash(vec2(floor(UV.x / 7.0), UV2.x)));
 		float sign_hue = rb_hash(vec2(UV2.x, 13.0));
-		col = mix(col, mix(rb_neon(sign_hue), vec3(1.0), 0.12) * mix(1.5, 1.7, stuff) * neon * (1.0 - unlit), stuff * step(1.0 - neon_share, rb_hash(vec2(UV2.x, 7.0))) * max(step(0.22, UV.y) * step(UV.y, 0.8), 1.0 - stuff));
-		col = mix(ink, col, smoothstep(across * 0.5, across * 1.5, UV.y) * smoothstep(across * 0.3, across * 1.2, 1.0 - UV.y));
+		col = mix(col, mix(rb_neon(sign_hue), vec3(1.0), 0.12) * mix(1.5, 1.7, stuff) * neon * (1.0 - unlit), stuff * step(1.0 - neon_share, rb_hash(vec2(UV2.x, 7.0))) * step(0.22, UV.y) * step(UV.y, 0.8) * (1.0 - unlit) * step(0.16, rb_hash(vec2(floor(UV.x / 13.0), UV2.x + 5.0)))); // some lengths of it are dead
+		col = mix(ink, col, max(unlit, smoothstep(across * 0.5, across * 1.5, UV.y)) * smoothstep(across * 0.3, across * 1.2, 1.0 - UV.y));
 		// from above the tube is all there is to see of an edge: on the big houses, and a few others; never the cyan of the plan or our lime
 		vec3 crest = mix(sign_hue < 0.6 ? rb_neon(0.1) : rb_neon(0.8), vec3(0.4), 0.2) * mix(0.3, 0.85, mark);
 		col = mix(col, mix(base * 1.9, crest * neon * (1.0 - unlit), step(mix(0.88, 0.45, mark), rb_hash(vec2(UV2.x, 7.0)))), 1.0 - stuff);
@@ -127,7 +127,10 @@ void fragment() {
 	} else if (UV2.y > 0.75) {
 		col = base * mix(1.0, mix(1.03, 1.3, stuff), facets(UV, UV2.x) * 1.0);
 		col *= mix(1.0 + 0.4 * step(0.55, rb_hash(vec2(UV2.x, floor((UV.x + UV.y) / 34.0)))), 0.62 + 0.22 * step(0.5, rb_cloud(UV * 0.06 + UV2.x)) + 0.3 * rb_cloud(UV * 0.3), stuff); // patched felt
-		col *= mix(vec3(1.7), vec3(0.42, 0.47, 0.55), stuff); // roofs are quiet: the street is what counts
+		vec2 tar = abs(fract(UV / vec2(19.0, 27.0) + UV2.x * 3.1) - 0.5) * vec2(19.0, 27.0);
+		col *= 1.0 - 0.45 * stuff * smoothstep(9.2 - max(fwidth(UV.x), 0.05), 9.2, tar.x); // seams, and here and there rust that ran down
+		col = mix(col, rust * 0.16, stuff * 0.6 * step(0.66, rb_cloud(UV * vec2(0.05, 0.16) + UV2.x * 2.0)));
+		col *= mix(vec3(1.7), vec3(0.52, 0.57, 0.66), stuff); // roofs are quiet: the street is what counts
 		glow = 0.4;
 	} else {
 		float tone = out_dir.z > 0.6 ? 0.5 : (out_dir.x < 0.0 ? 0.72 : 0.22);
@@ -188,7 +191,25 @@ void fragment() {
 		float px = max(fwidth(UV2.y), 0.0001), corner = min(UV2.y, WALL - UV2.y);
 		col = mix(ink, col, smoothstep(px * 0.7, px * 1.5, corner) * smoothstep(0.0, max(fwidth(up) * 1.5, 0.0001), up));
 	}
-	if (UV2.y > 3.5 && UV2.y < 9.5) col = mix(col, plain, 0.88 * (1.0 - stuff)); // what stands on it is hardly there from up here
+	if (stuff < 1.0) { // from above a quarter is a mass in the colour of its ground, in few tones; its light gathers where it is busy
+		vec3 ground = rb_linear(COLOR.rgb);
+		vec3 quarter = mix(ground / max(max(ground.r, ground.g), max(ground.b, 0.001)), vec3(0.6, 0.5, 1.0), 0.3);
+		float busy = rb_busy(at.xz), block = rb_noise(at.xz * 0.11 + 7.0), one = rb_hash(vec2(UV2.x, 3.0));
+		vec3 roof = quarter * (0.034 + 0.02 * step(0.5, block) + 0.014 * step(0.6, one) + 0.03 * mark) * (1.0 + 0.5 * busy);
+		vec3 from_up = roof;
+		if (UV2.y > 2.5 && UV2.y < 3.5) { // the edge: a paler line, a tube on the big houses alone
+			vec3 crest = rb_hash(vec2(UV2.x, 13.0)) < 0.6 ? vec3(0.62, 0.1, 0.42) : vec3(0.75, 0.36, 0.09);
+			from_up = mix(roof * 1.5, crest * (1.0 - unlit), step(0.4, one) * mark);
+		} else if (UV2.y > 1.5 && UV2.y < 3.5) from_up = roof * 0.7;
+		else if (UV2.y < 0.75) {
+			from_up = quarter * (out_dir.z > 0.6 ? 0.026 : (out_dir.x < 0.0 ? 0.034 : 0.013)) * (1.0 + 0.6 * busy);
+			vec2 lot = vec2(UV.x, up) / vec2(17.0, 13.0), in_lot = fract(lot);
+			float lit_up = step(1.0 - 0.5 * busy - 0.12 * mark, rb_hash(floor(lot) + UV2.x)) * step(0.18, in_lot.x) * step(in_lot.x, 0.82) * step(0.25, in_lot.y) * step(in_lot.y, 0.8);
+			from_up += mix(vec3(1.0, 0.56, 0.2), vec3(1.0, 0.36, 0.5), step(0.82, one)) * lit_up * 0.75 * (1.0 - unlit);
+		} else if (UV2.y > 8.5) from_up = roof * 1.2;
+		else if (UV2.y > 3.5) from_up = roof * 1.12;
+		col = mix(from_up, col, stuff);
+	}
 	col *= mix(1.0, 0.16, dark) * rb_focus(at.xz) * rb_hush(at.xz);
 	// from close a fire lights the sides that look at it, and what is painted on them stays; on the map its glow lies over all
 	vec3 near_fire = (rb_fire_on(at, normalize(out_dir), rc_time(TIME)) * 1.1 + rb_fire(at.xz, rc_time(TIME)) * 0.25) * (col * 5.0 + 0.012);

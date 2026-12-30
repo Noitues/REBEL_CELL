@@ -80,6 +80,11 @@ func knock(id: int, after: float, by: String) -> void:
 	knocks[id] = {"after": after, "by": by, "white": look.hit_hold}
 
 
+## Whether a model stands in `area` (city metres).
+func any_in(area: Rect2) -> bool:
+	return _bodies.values().any(func(b: Node3D) -> bool: return area.has_point(Vector2(b.global_position.x, b.global_position.z) / look.metre))
+
+
 ## Shows `units` (id -> {unit, at: city metres, tint, look: the way it goes, ram: 1 as it strikes a wall}) at `near` (0 = symbols on the map, 1 = models).
 func place(units: Dictionary, near: float, delta: float) -> void:
 	if not Settings.reduce_effects:

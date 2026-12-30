@@ -359,7 +359,7 @@ func _glow(list: Array) -> PackedVector4Array:
 			if out.size() < SPOTS:
 				out.append(Vector4(at.x * look.metre, at.y * look.metre, look.effect_radius * look.fire_light * look.metre, look.fire_strength * effects.lit(int(z["at"]), at.distance_to(from))))
 	if effects.pyre != Vector2.INF and out.size() < SPOTS:
-		out.append(Vector4(effects.pyre.x * look.metre, effects.pyre.y * look.metre, look.pyre_light * look.metre, look.fire_strength * 2.4))
+		out.append(Vector4(effects.pyre.x * look.metre, effects.pyre.y * look.metre, look.pyre_light * 0.75 * look.metre, look.fire_strength * 1.5))
 	while out.size() < SPOTS:
 		out.append(Vector4.ZERO)
 	return out

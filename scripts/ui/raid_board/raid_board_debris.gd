@@ -24,7 +24,7 @@ const DUST_AT := 0.05
 const STAY := 4.0
 const CRACKING := 0.12
 ## The light of a landing, seconds.
-const FLASHING := 0.28
+const FLASHING := 0.34
 const FLASH := preload("res://shaders/raid_board/raid_flash.gdshader")
 ## How much of its speed a stone keeps as it bounces.
 const BOUNCE := 0.32
@@ -99,7 +99,7 @@ func flash(at: Vector3, share: float) -> void:
 		return
 	var node := MeshInstance3D.new()
 	var flat := PlaneMesh.new()
-	flat.size = Vector2.ONE * look.dust_wide * 3.2 * bulk * share * look.metre
+	flat.size = Vector2.ONE * look.dust_wide * 3.8 * bulk * share * look.metre
 	node.mesh = flat
 	node.position = at + Vector3.UP * 0.3
 	var mat := ShaderMaterial.new()
@@ -174,7 +174,7 @@ func sparks(at: Vector3, count: int, along: Vector3) -> void:
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		tones.append(mat)
 	var bar := BoxMesh.new()
-	bar.size = Vector3(0.14, 0.14, 2.6)
+	bar.size = Vector3(0.16, 0.16, 4.2)
 	for i in count:
 		var b := MeshInstance3D.new()
 		b.mesh = bar

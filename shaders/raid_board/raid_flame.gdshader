@@ -47,12 +47,13 @@ void fragment() {
 	// a heap of straight, pointed tongues, each of its own height, that lean and tear
 	float body = 1.0 - p.y / 0.34 - abs(p.x) / 0.4;
 	for (int i = 0; i < 5; i++) {
-		float k = float(i), own = rb_hash(vec2(seed * 31.0, k)), high = mix(0.5, 1.0, shard(vec2(k * 3.7 + seed * 11.0, t * 0.9))) * (1.0 - 0.22 * abs(k - 2.0) * step(0.3, own));
-		float lean = (k - 2.0) * 0.135 + (own - 0.5) * 0.1 + (shard(vec2(k * 5.1, p.y * 2.4 - t * 1.3)) - 0.5) * 0.3 * p.y;
+		float k = float(i), own = rb_hash(vec2(seed * 31.0, k)), high = mix(0.3, 1.0, own * own) * mix(0.75, 1.0, shard(vec2(k * 3.7 + seed * 11.0, t * 0.9))) * (1.0 - 0.22 * abs(k - 2.0) * step(0.3, own));
+		float lean = 0.3 * p.y * p.y + (k - 2.0) * 0.135 + (own - 0.5) * 0.1 + (shard(vec2(k * 5.1, p.y * 2.4 - t * 1.3)) - 0.5) * 0.3 * p.y;
 		body = max(body, 1.0 - p.y / high - abs(p.x - lean) / (0.1 + 0.07 * own));
 	}
 	body += (tear - 0.5) * (0.25 + 0.55 * p.y) - 0.5 * smoothstep(0.38, 0.5, abs(p.x));
-	body -= smoothstep(0.12, 0.0, p.y) * (abs(p.x) * 1.6 + tear * 0.7); // no straight foot: it curls in where it stands
+	body -= smoothstep(0.05 + 0.16 * shard(vec2(p.x * 8.0 + seed * 7.0, seed)), 0.0, p.y) * 1.3; // no straight foot: it curls in where it stands
+	body += (rb_hash(floor(vec2(p.x * 13.0 + p.y * 5.0, p.y * 7.0 - t * 1.1)) + seed) - 0.5) * 0.09; // broken into facets
 	vec3 col = vec3(0.0);
 	float a = 0.0, off = smoothstep(25.0, 120.0, away); // hottest where it began, deep red out along the streets
 	if (body > 0.0) { col = outer * vec3(0.3, 0.2, 0.2); a = 0.9; } // the sooty rim
