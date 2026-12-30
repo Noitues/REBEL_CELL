@@ -5,19 +5,19 @@ Made from `tools/transition_lab/all_transitions.json` by `tools/transition_lab/a
 
 **Film one:** `bash tools/cloud/render.sh <out.avi> 12 res://tools/transition_lab/all_transitions.tscn -- --play <id> --quit [--version "<version>"]`; on the designer's computer the same scene and arguments behind `python tools/run_windowed.py --log <file> --`.
 
-In the game 26, lab only 60, missing 20. "In the game": the game plays it today. "Lab only": built, not joined to the game. "Missing": not built on this branch; where it can be played all the same, it shows what stands there today.
+In the game 26, lab only 67, missing 15. "In the game": the game plays it today. "Lab only": built, not joined to the game. "Missing": not built on this branch; where it can be played all the same, it shows what stands there today.
 
 ## Title and doors
 | Id | What | State | Versions | Note |
 |---|---|---|---|---|
 | A1 | Launch to title | in the game | now |  |
 | A2 | Title to a new campaign | in the game | now, no cut |  |
-| A3 | New campaign to the first city | missing | nothing to play | built on claude/helper-firstnight, not joined yet |
+| A3 | New campaign to the first city | lab only | first, later |  |
 | A4 | Continue to the city | in the game | now, no cut |  |
-| A5 | Continue into a run | in the game | now, no cut |  |
-| A6 | Title to practice and back | missing | nothing to play | built on claude/helper-firstnight, not joined yet |
+| A5 | Continue into a run | in the game | now, in the World, out and in again |  |
+| A6 | Title to practice and back | lab only | there and back, only in, only home | the fight in it is a stand-in |
 | P2 | Pause to title | in the game | now, no cut |  |
-| P3 | Resume into an open fight | in the game | now |  |
+| P3 | Resume into an open room | in the game | a fight, in the World, a fight and a shop |  |
 | P4 | Quit to desktop | in the game | from the title, from the pause menu |  |
 | H7 | Case file to title | in the game | now |  |
 
@@ -64,7 +64,8 @@ In the game 26, lab only 60, missing 20. "In the game": the game plays it today.
 | E1l | Back to the city: somebody lost | lab only | now |  |
 | E1r | Back to the city: the run draws a raid | lab only | now |  |
 | E1n | Back to the city: a visit, nothing changed | lab only | now |  |
-| G1 | A level is given | missing | nothing to play | built on claude/helper-answer, not joined yet; the chevrons on the photo are in E1 |
+| E0 | The round: a runner goes, the run ends, the city | lab only | won, lost, a raid | the run itself is left out |
+| G1 | A level is given | missing | nothing to play | built on claude/helper-answer, not on this branch yet; the chevrons on the photo are in E1 |
 | G2 | A sticker for /root | lab only | sticker, then an upgrade, closed without choosing |  |
 | G2u | An upgrade is chosen | lab only | now |  |
 | G3 | New ground opens | lab only | now |  |
@@ -79,13 +80,14 @@ In the game 26, lab only 60, missing 20. "In the game": the game plays it today.
 | F6 | Raid over, back to the city: a place is lost | lab only | now |  |
 | F6b | Raid over, back to the city: we burned it | lab only | now |  |
 | Fx | F7, F2, the end and F6 in one go | lab only | now |  |
+| LOOP | The whole game once round: title, run, city, raid, city | lab only | now | about a minute and a half |
 | F3 | Posts, plan, walk, site | lab only | a whole turn | one by one in the raid groups |
 | F8 | Raid in the middle of a run | missing | nothing to play | dropped with the old rules |
 
 ## The end of a campaign
 | Id | What | State | Versions | Note |
 |---|---|---|---|---|
-| H1 | To their HQ | lab only | first, again, none of their powers out |  |
+| H1 | To their HQ, through the gate, into the first rooms | lab only | first, again, none of their powers out |  |
 | H2 | Gate to boss: the boss in his phases | lab only | now | the four-wedge screen is a stand-in |
 | H3 | Won | lab only | two lost, the last one alive |  |
 | H4 | Our HQ falls: the lock closes | missing | nothing to play | the old lock is in the game; the end of the new raid is under raid endings (R10) |
@@ -129,14 +131,14 @@ In the game 26, lab only 60, missing 20. "In the game": the game plays it today.
 ## Raid: combos
 | Id | What | State | Versions | Note |
 |---|---|---|---|---|
-| K1 | FLASHOVER | lab only | first, later, again | its second half is on claude/helper-raid-hold |
+| K1 | FLASHOVER | lab only | first, later, again |  |
 | K2 | CRUSH | lab only | first, later, again |  |
 | K3 | STAMPEDE | lab only | first, later, again |  |
 | K4 | BOOMERANG | lab only | first, later, again |  |
-| K5 | BLIND PANIC | missing | first, later, again | its own beats are not built here yet: plays the plain version (built on claude/helper-raid-walls) |
-| K6 | MUTINY | missing | first, later, again | its own beats are not built here yet: plays the plain version |
+| K5 | BLIND PANIC | lab only | first, later, again |  |
+| K6 | MUTINY | lab only | first, later, again |  |
 | K7 | ROADBLOCK FOR GOOD | missing | first, later, again | its own beats are not built here yet: plays the plain version |
-| K8 | WIPEOUT | missing | first, later, again | its own beats are not built here yet: plays the plain version |
+| K8 | WIPEOUT | lab only | first, later, again |  |
 | K9 | SPILL | missing | first, later, again | its own beats are not built here yet: plays the plain version |
 | K10 | BUSY HANDS | missing | first, later, again | its own beats are not built here yet: plays the plain version |
 
@@ -166,18 +168,13 @@ In the game 26, lab only 60, missing 20. "In the game": the game plays it today.
 | R13 | An upgrade is gained | lab only | one has to go, there is room |  |
 
 ## What is missing
-- **A3 New campaign to the first city**: built on claude/helper-firstnight, not joined yet
-- **A6 Title to practice and back**: built on claude/helper-firstnight, not joined yet
 - **B4 Hub event and back**: dropped: the rules have no hub events
 - **C7 Street to the grid view and back**: in the game (key Z in the street), but no lab plays it alone
-- **G1 A level is given**: built on claude/helper-answer, not joined yet; the chevrons on the photo are in E1
+- **G1 A level is given**: built on claude/helper-answer, not on this branch yet; the chevrons on the photo are in E1
 - **G3h Their HQ opens**: no lab run opens it yet
 - **F8 Raid in the middle of a run**: dropped with the old rules
 - **H4 Our HQ falls: the lock closes**: the old lock is in the game; the end of the new raid is under raid endings (R10)
-- **K5 BLIND PANIC**: its own beats are not built here yet: plays the plain version (built on claude/helper-raid-walls)
-- **K6 MUTINY**: its own beats are not built here yet: plays the plain version
 - **K7 ROADBLOCK FOR GOOD**: its own beats are not built here yet: plays the plain version
-- **K8 WIPEOUT**: its own beats are not built here yet: plays the plain version
 - **K9 SPILL**: its own beats are not built here yet: plays the plain version
 - **K10 BUSY HANDS**: its own beats are not built here yet: plays the plain version
 - **K11 BACKFIRE**: its own beats are not built here yet: plays the plain version

@@ -42,8 +42,8 @@ func _ready() -> void:
 	add_child(night)
 	add_child(_start)
 	_start.position = Vector2(430, 590)
-	panels = PanelLayer.mount(self, func() -> StringName: return &"city")
-	panels.facts_of = _facts
+	WorldPanels.facts(view, _facts)
+	panels = WorldPanels.layer()
 	panels.picked.connect(_picked)
 	await get_tree().process_frame
 	view.open(CityLabCampaign.CITY, CityLabCampaign.MAP, campaign.from, campaign.to, campaign.model())
