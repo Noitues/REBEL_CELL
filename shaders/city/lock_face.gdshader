@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
+#include "res://shaders/lib/rc_common.gdshaderinc"
 // The fight's ring on the door of its room (`RoomLock`), seen from the street: the ring's own picture, smoothed over the screen px it
 // covers (a viewport's texture has no smaller copies of itself). `gain` answers the street's exposure.
 uniform sampler2D face : source_color, filter_linear, repeat_disable;

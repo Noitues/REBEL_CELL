@@ -10613,3 +10613,10 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   flight (`out`) for every room; loot and the shop's board stay lying in the room. The sliding doors, `out_won` and, for rooms entered from the street, the Site close-up behind a fight and the Mainframe's painted facade are gone. OURS NOW
   is not written there: its place was that close-up. The dissolve into a fight is left for fights not reached from the street.
 - **Open questions for the designer.** Is the elite's 0.23 s of dark still welcome the thirtieth time in a campaign? It is the same length every time now.
+
+## 2026-12-30 - The fight's ring is the lock on the room's door (storyboard group "fight")
+- `RoomLock`, `LockKit`, `LockTake`, `LockGlass` (`scripts/ui/fight_room/`): collar, lamp, two leaves that part with half of the ring each, a store behind them. View only, no rule in it; it is not joined to the game before the
+  four-wedge screen is. Interface and numbers: `docs/storyboards/transitions/fight_room_built.md`. Tests: `tests/unit/test_room_lock.gd`.
+- **The doors of fight rooms open when the fight is won** (orchestrator, this replaces "they stay shut" of group "rooms").
+- **No schema change:** `StreetRouteConfigData.rooms` has the key `lock`, `passages` the keys `in_lock` and `in_lock_elite`; none is required.
+- **Mended:** the street's grade shader lost the view's tint, so a room's light never fell behind its page and an elite's dark was never dark.
