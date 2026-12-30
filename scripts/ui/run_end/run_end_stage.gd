@@ -58,6 +58,11 @@ var _ours: HouseOurs = null
 var _corp_sign: ShaderMaterial = null
 var _corp_emit := 0.0
 var _wet: ShaderMaterial = null
+## The lamp heads' materials and how strong they glow while the street lives (ShaderMaterial -> float).
+var _heads: Dictionary = {}
+## The lamp posts under the word: which one -> how it stands (int -> Transform3D).
+var _poles: Dictionary = {}
+var _poles_away := false
 var _face: FallingBits = null
 var _shade: ColorRect = null
 var _print: SubViewport = null
@@ -214,6 +219,9 @@ func leave(k: float) -> void:
 		street.rig.exposure_override = 0.0 if k >= 1.0 else lerpf(_expo * _level, _expo, k)
 		if house != null:
 			house.set_rest(lerpf(_rest_share, 1.0, k))
+		_drop_poles(k < 1.0 and _poles_away)
+		for m: ShaderMaterial in _heads:
+			m.set_shader_parameter(&"emit", float(_heads[m]) * lerpf(_look.dead_heads, 1.0, k))
 		for l: Light3D in _near:
 			l.light_energy = lerpf(float(_near[l]) * _look.near_lamps, float(_near[l]), k)
 
@@ -400,9 +408,68 @@ func _find_corp_sign(room: Dictionary) -> void:
 		_shine(node)
 		var at := node.global_transform * node.mesh.get_aabb()
 		var c := at.get_center()
+		_only_its_name("tex_" + pick)
+		_find_heads()
 		_hero = _frame_on([[c.x, -c.z, at.position.y], [c.x, -c.z, at.end.y]], _look.sign_high, _look.sign_at)
 		_pose_in = _closer(_hero)
 		_find_lamps(c)
+		_find_poles(_pose_in)
+
+
+## The last sign says who, nothing else: its small line (a shop's word) comes off the board.
+func _only_its_name(tex: String) -> void:
+	var vp := street.rig.frontage.root.get_node_or_null(NodePath(tex.validate_node_name())) as SubViewport
+	var canvas := vp.get_child(0) as StreetR2SignCanvas if vp != null and vp.get_child_count() > 0 else null
+	if canvas == null:
+		return
+	var spec := canvas.spec.duplicate()
+	spec["ops"] = (spec.get("ops", []) as Array).filter(func(op: Dictionary) -> bool: return String(op["op"]) != "text" or String(op["font"]) != "mono")
+	canvas.spec = spec
+	canvas.queue_redraw()
+	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+## The street's kerb lamps as they are drawn (null without them).
+func _posts() -> MultiMeshInstance3D:
+	var file := String(StreetR2RenderConfigData.shipped().props["lamp"])
+	return street.rig.frontage.root.get_node_or_null(NodePath("kit_" + file)) as MultiMeshInstance3D
+
+
+## The glowing heads of the kerb lamps: they go out with their light.
+func _find_heads() -> void:
+	var posts := _posts()
+	if posts == null:
+		return
+	for i in posts.multimesh.mesh.get_surface_count():
+		var m := posts.multimesh.mesh.surface_get_material(i) as ShaderMaterial
+		if m != null and float(m.get_shader_parameter(&"emit")) > 0.0:
+			_heads[m] = float(m.get_shader_parameter(&"emit"))
+
+
+## The lamp posts that, seen from `pose`, come out from under the photo's word: it would read as a sign on a pole.
+func _find_poles(pose: NetrunPose) -> void:
+	var posts := _posts()
+	if posts == null:
+		return
+	var rg: Dictionary = NetrunArtConfigData.shipped().rig
+	var half := _look.photo_px.x * _px() * _look.post_clear / maxf(1.0, size.x)
+	for i in posts.multimesh.instance_count:
+		var stands := posts.multimesh.get_instance_transform(i)
+		var foot := (posts.global_transform * stands).origin
+		var seen: Array = pose.proj([foot.x, -foot.z, foot.y])
+		if not seen.is_empty() and absf(float(seen[0]) / float(rg["ref_w"]) - 0.5) < half and float(seen[1]) / float(rg["ref_h"]) > _look.down_photo_at:
+			_poles[i] = stands
+
+
+## Takes those posts off the street (`away`), or puts them back.
+func _drop_poles(away: bool) -> void:
+	if away == _poles_away or _poles.is_empty():
+		return
+	_poles_away = away
+	var posts := _posts()
+	for i: int in _poles:
+		var stands: Transform3D = _poles[i]
+		posts.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), stands.origin) if away else stands)
 
 
 ## What the last sign does to the street: its light on the wall and the road before it, and its picture upside down in the wet.
@@ -487,6 +554,9 @@ func _seek_house() -> void:
 		_edge.size = Vector2(size.x * _look.edge_wide, size.y)
 		_edge.modulate.a = _look.edge_dark * smoothstep(0.0, 0.08, _k(&"push")) * (1.0 - smoothstep(0.5, 1.0, _k(&"push")))
 	if edge != TAKEN:
+		_drop_poles(_k(&"word") > 0.0)
+		for m: ShaderMaterial in _heads:
+			m.set_shader_parameter(&"emit", float(_heads[m]) * lerpf(1.0, _look.dead_heads, _k(&"dark")))
 		# The last thing that burns on the dark street, and its light on the wet road.
 		if _corp_sign != null:
 			var on := _flicker(_k(&"sign"))
