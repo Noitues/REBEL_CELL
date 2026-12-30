@@ -21,11 +21,11 @@ A netrun goes in; the raid **looks on**. The player leans over the city they kno
 |---|---|---|---|---|---|---|---|
 | 1 | 0.0-0.15 | Press | Under way in the first frame | The site's crosshair | none | Verb peels; photos drop into their coins; tabs go | Order, line |
 | 2 | 0.0-1.1 | The city tips and turns under us | See below | The site, straight up the picture | none | Heat line lifts out, 0.25 s | Order |
-| 3 | 0.1-0.95 | The raid's light spreads from the site, block by block | on its way | Outwards and back | Power light out, map light and cyan streets in; each block's masses sink, its houses rise; torn edge, no fade | Plan only behind the front | Site |
+| 3 | 0.05-0.85 | The raid's light spreads from the site, block by block | on its way | Outwards and back | Power light out, map light and cyan streets in; each block's masses sink, its houses rise; torn edge, no fade | Plan only behind the front | Site |
 | 4 | 0.1-0.9 | The one stroke lies down into the streets they will walk, from their end to ours | on its way | Along the line | Red | The line bends; it is never wiped | Crosshair |
 | 5 | 1.1-1.5 | Still | Dead still | The site | Map light | none | All |
 
-**The camera.** Not target to target: the **site's pixel** goes on a straight line from where it stood to where it will stand; the width changes by ratio; yaw and pitch run on the same ease. The target follows from these. Ease "answer": fast at once, long settle. In the film the site is never off its line and never under a panel.
+**The camera.** Not target to target: the **site's pixel** goes on a straight line from where it stood to where it will stand; the width changes by ratio; yaw and pitch run on the same ease. The target follows from these. Ease "answer": fast at once, long settle. In the film the site is never off its line and never under a panel. Built: `HeldPose`, a pose for the shared `CameraPath`.
 
 **raid_open gets shorter.** Its beats 1, 2 and 4 are done here and in F1. Left: units pop, crosshair knocks, sheets, crew. Press to playable: 1.5 + 1.7 s in the first raid (was 5.0), 1.5 + 1.0 later (was 3.0).
 
@@ -37,7 +37,7 @@ Every raid, about four times. Same length every time: it is short, and the lesso
 ## 6. Build list
 - **WORLD. MUST 1:** the holder, and the hand-over from masses to houses (`../city_mesh.md`, 3 to 5).
 - **LIGHT. MUST 2:** the front as one uniform, from the site, both ways (F6 uses it back).
-- **CAMERA. MUST 3:** a path that holds a city point on a screen line. Wish to "doors": `CameraPath.hold(point, from_px, to_px)`; `RaidBoardStage` needs one public call that takes a camera.
+- **CAMERA. MUST 3:** a path that holds a city point on a screen line (`HeldPose`, done); `RaidBoardStage` needs one public call that takes a camera.
 - **MARKS. MUST 4:** the line bends from the city's stroke to the streets' course (48 pieces, matched by share of length).
 - **UI. MUST 5:** order, line and crosshair are handed to the raid's board, not made anew.
 - NICE: rain and low clouds slide past while it tips.

@@ -1,0 +1,34 @@
+class_name CityFar
+extends RefCounted
+## The whole browser city as it is seen from far off: masses, soil and streets, and the map of its blocks. Read-only for all who borrow it; whose ground a
+## place is, power and Heat are not in it, those are uniforms of whoever draws.
+
+const ALL := Rect2(CityBlockMap.FROM, CityBlockMap.FROM, CityBlockMap.WIDE, CityBlockMap.WIDE)
+
+var city: RaidBoardCity
+var mass: ArrayMesh
+var soil: ArrayMesh
+var road: ArrayMesh
+var blocks: CityBlockMap
+
+
+## Builds it from `p_city`. Runs on any thread.
+static func build(p_city: RaidBoardCity, look: RaidBoardLookData) -> CityFar:
+	var out := CityFar.new()
+	out.city = p_city
+	out.blocks = CityBlockMap.build(p_city, look.metre)
+	var bare := RaidBoardModel.new()
+	bare.city = p_city
+	bare.data = {"blocks": nobodys(p_city), "streets": [], "targets": [], "box": [0, 0, 0, 0]}
+	out.soil = RaidBoardMesher.new(look).ground(bare, ALL)
+	out.mass = CityViewMesher.new(look.metre).masses(p_city)
+	out.road = CityViewMesher.new(look.metre).streets(p_city, look.deck_height)
+	return out
+
+
+## Every block of `city` nobody's.
+static func nobodys(city: RaidBoardCity) -> Array:
+	var out := []
+	out.resize(city.blocks.size())
+	out.fill(0)
+	return out

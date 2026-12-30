@@ -200,11 +200,11 @@ void fragment() {
 	}
 	if (stuff < 1.0) { // from above a quarter is a mass in the colour of its ground, in few tones; its light gathers where it is busy
 		vec3 ground = rb_linear(COLOR.rgb);
-		vec3 quarter = mix(ground / max(max(ground.r, ground.g), max(ground.b, 0.001)), vec3(0.62, 0.55, 0.9), 0.5);
+		vec3 quarter = mix(ground / max(max(ground.r, ground.g), max(ground.b, 0.001)), vec3(0.45, 0.68, 0.95), 0.5);
 		float busy = rb_busy(at.xz), one = rb_hash(vec2(UV2.x, 3.0));
 		vec2 house = at.xz - from_mid.xy * metre;
 		float block = floor(rb_noise(house * 0.11 + 70.0) * 4.0) / 3.0; // whole blocks share a tone, one a step from the next
-		vec3 felt = mix(vec3(0.013, 0.013, 0.034), vec3(0.032, 0.032, 0.072), block) * (0.95 + 0.1 * step(0.5, one)) * (tall > 60.0 ? 1.9 : (tall > 30.0 ? 1.3 : 1.0)); // the whole city is one blue violet mass; the higher a house, the more of the sky lies on its roof
+		vec3 felt = mix(vec3(0.008, 0.0155, 0.03), vec3(0.021, 0.0365, 0.066), block) * (0.95 + 0.1 * step(0.5, one)) * (tall > 60.0 ? 1.9 : (tall > 30.0 ? 1.3 : 1.0)); // the whole city is one blue-black mass, never violet: that is the colour of the light on it; the higher a house, the more of the sky lies on its roof
 		felt = mix(felt, dot(felt, vec3(0.3, 0.5, 0.2)) * quarter * 1.5, 0.22); // a breath of whose ground it is
 		vec3 roof = (felt + rb_pool(house) * 0.55 * (1.0 - unlit)) * mix(1.0, 1.15, mark); // every roof has one tone, and its edge ends it
 		float hue = rb_noise(at.xz * 0.05 + 21.0);

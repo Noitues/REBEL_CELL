@@ -1,11 +1,11 @@
 # Camera poses of the city view
-For every edge that starts or ends in the city: the dive (B3, H1), the raid's tilt (F1, F2, F7), every return (E1, F6), the doors (A3, A4). Built and measured in `tools/city_view_lab` (`city_view_stage.gd`: `fit`, `lean`, `aim`). **Proposed until the city boards are approved.**
+For every edge that starts or ends in the city: the dive (B3, H1), the raid's tilt (F1, F2, F7), every return (E1, F6), the doors (A3, A4). In code: `scripts/ui/city_view/city_view_ground.gd` (`rest`, `leaned`, `between`, `stand`); numbers in `content/config/city_view_look.tres`. There a pose is Vector3(city x, city y, metres across) for the middle of the screen.
 
 One pose = **[city point in metres, metres across the screen, the px at 1280x720 that point is on]**. The camera is `CityIsoCamera`: yaw 135, pitch 40, orthographic, distance 2600; 1 m = 0.1 world units, so `ortho` = metres across x 0.1. City x is east, y is south, as in `city.json`.
 
 ## REST: nothing picked
 A fit, not a fixed number, because our ground grows.
-1. Take every site that is ours, was just lost or can be taken, and their HQ (plus 80 px above its foot, for the tower).
+1. Take every site that is ours, was just lost or can be taken, and their HQ (plus 96 px above its foot, for the tower, whose top may stand higher).
 2. They must lie inside px rect **x 130 to 1090, y 100 to 670**. The Heat line is above it, the hand lower left, JACK IN lower right.
 3. Never closer than **7600 m** across. The middle of the sites' box stands on **px (610, 385)**.
 4. It is worked out again only when ground changes hands, and eases there in 0.6 s as part of that news (E2, F6). Picking, hovering and buying never move it.
@@ -28,7 +28,7 @@ Our HQ or our nearest ground stays in the picture: it is a lean, not a dive.
 | REST to PICKED | 0.45 | smoothstep, zoom in log scale |
 | one PICKED to another | 0.35 | straight across, no trip out |
 | PICKED to REST | 0.35 | smoothstep |
-A press during any of them ends it at the end pose. Reduce motion: the end pose at once.
+A press that chooses something sends the camera on from where it is; any other press ends the move at its end pose. Reduce motion: the end pose at once.
 
 ## What each neighbour takes over
 - **Dive into a netrun:** starts at PICKED (or REST for a run that crosses a line), at the site's px, never at the screen's middle. A return (E1) ends at **REST**, first frame with the site at its REST px.
@@ -37,4 +37,4 @@ A press during any of them ends it at the end pose. Reduce motion: the end pose 
 - **Doors (A4), title haze:** come down to REST.
 
 ## What never moves
-The Heat line (px x 340 to 900, y 22 to 42), the hand (from px 40, 584) and the verb (right edge px 1255, y 640) are screen things. They stay through every city edge; the hand and verb slide out only for a dive or a raid.
+The Heat line (px x 340 to 900, y 22 to 42), the hand (from px 40, 584) and the verb (right edge px 1236, middle y 648) are screen things. They stay through every city edge; the hand and verb slide out only for a dive or a raid.

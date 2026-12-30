@@ -1,0 +1,175 @@
+extends GutTest
+## How a piece is added to the raid board (RaidBoardPart): the phases it is told, what it may take over, one switch for every clock; the board opened
+## right at the end of a raid; the beat of a site and the pieces that land on a card.
+
+const DIR := "res://tools/raid_board_lab/fixtures/"
+
+static var _city: RaidBoardCity
+
+
+class Probe:
+	extends RaidBoardPart
+	var heard: Array[String] = []
+	var mine: Array[StringName] = []
+	var clock := 0.0
+	var next := true
+
+	func opening(m: RaidBoardModel) -> void:
+		heard.append("opening %s" % (m == view.model))
+
+	func built(stage: RaidBoardStage) -> void:
+		heard.append("built")
+		stage.add_to_city(Node3D.new())
+		stage.add_material(&"probe", ShaderMaterial.new())
+
+	func enter(to: StringName, _frame: Dictionary, _jump: bool) -> void:
+		heard.append(String(to))
+
+	func arrived(at: StringName) -> void:
+		heard.append("at " + String(at))
+
+	func advance(delta: float) -> void:
+		clock += delta
+
+	func takes(what: StringName) -> bool:
+		return mine.has(what)
+
+	func lets_next(_to: StringName) -> bool:
+		return next
+
+
+func before_all() -> void:
+	_city = RaidBoardCity.read(DIR + "city.json")
+
+
+func after_all() -> void:
+	_city = null
+
+
+func _view(part: RaidBoardPart = null) -> RaidBoardView:
+	var view := RaidBoardView.new()
+	add_child_autofree(view)
+	view.size = Vector2(1280, 720)
+	if part != null:
+		view.join(part)
+	return view
+
+
+func _model(raid: String) -> RaidBoardModel:
+	return RaidBoardModel.read(DIR + "raid_%s.json" % raid, _city, RaidBoardBook.read(DIR + "book.json"))
+
+
+func _frame_of(m: RaidBoardModel, to: String) -> int:
+	for i in m.frames.size():
+		if m.frames[i]["phase"] == to:
+			return i
+	return -1
+
+
+func test_the_board_opens_right_where_a_raid_ends() -> void:
+	for q: Array in [["last", "stay"], ["last", "done"], ["first", "done"]]:
+		var m := _model(q[0])
+		var i := _frame_of(m, q[1])
+		assert_gt(i, -1, "%s has a frame %s" % q)
+		var view := _view()
+		view.open(m, i)
+		assert_true(view._door, "the camera is at the site")
+		assert_eq(view.report.paper != null, q[1] == "done", "and the report is there when it is over")
+		assert_eq(view.go.visible, q[1] == "done", "NEXT with it")
+		assert_eq(view.phase, RaidBoardPart.REPORT if q[1] == "done" else RaidBoardPart.CHOICE)
+
+
+func test_a_part_hears_of_the_raid_in_order() -> void:
+	var probe := Probe.new()
+	var view := _view(probe)
+	var m := _model("turn")
+	view.open(m, 5)
+	assert_eq(probe.heard.slice(0, 3), ["opening true", "built", "run"] as Array[String], "before the city is built, then with it")
+	var i := 6
+	while RaidBoardEvent.sprung_corner(m.frames[i - 1], m.frames[i]) < 0:
+		i += 1
+	view.show_frame(i - 1, true)
+	view.show_frame(i)
+	assert_eq(view.phase, RaidBoardPart.EVENT)
+	view.finish()
+	view._process(0.02)
+	assert_eq(probe.heard[-1], "at event", "the camera is there")
+	view._leave(0.1)
+	for n in 20:
+		view._process(0.05)
+	assert_eq(probe.heard.slice(-2), ["run", "at run"] as Array[String], "back on the map")
+
+
+func test_a_part_takes_the_report_over_and_says_when_it_goes_on() -> void:
+	var probe := Probe.new()
+	probe.mine = [RaidBoardPart.REPORT, RaidBoardPart.PYRE, RaidBoardPart.KEEP]
+	probe.next = false
+	var view := _view(probe)
+	var m := _model("first")
+	view.open(m, _frame_of(m, "done"))
+	assert_eq(probe.heard.slice(-3), ["door", "ending", "report"] as Array[String])
+	assert_null(view.report.paper)
+	assert_false(view.go.visible, "not before it has told all")
+	view.show_next()
+	assert_true(view.go.visible)
+	assert_false(view.marks.own_pyre or view.marks.own_plays)
+
+
+func test_a_panel_stops_every_clock_at_once() -> void:
+	var probe := Probe.new()
+	var view := _view(probe)
+	view.open(_model("turn"), 5)
+	view.show_frame(6)
+	view.hold(true)
+	for n: Node in [view, view.marks, view.stage, view.stage.figures, probe]:
+		assert_false(n.can_process(), "%s stands still" % n.name)
+	assert_eq((view.stage.get_node("City") as SubViewport).render_target_update_mode, SubViewport.UPDATE_DISABLED)
+	var was := [probe.clock, view.marks._walked]
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_eq([probe.clock, view.marks._walked], was)
+	view.hold(false)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_gt(probe.clock, float(was[0]), "and goes on")
+	view.open_page()
+	assert_true(view.held, "the page of combos is such a panel")
+	assert_true(view.page.can_process())
+	view.close_page()
+	assert_false(view.held)
+
+
+func test_the_endings_have_their_place_and_change_nothing_yet() -> void:
+	var view := _view()
+	var ends := view._parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardEndings)
+	assert_eq(ends.size(), 1)
+	for what: StringName in RaidBoardPart.PHASES + ([RaidBoardPart.PYRE] as Array[StringName]):
+		assert_false(view._taken(what))
+		assert_true(view._lets_next(what))
+
+
+func test_a_site_beats_once() -> void:
+	var view := _view()
+	view.open(_model("turn"), 1)
+	view.marks.site_beat(0)
+	view.marks._process(view.look.beat_seconds * 0.5)
+	assert_almost_eq(view.marks.beat_of(0), view.look.beat_by, 0.001)
+	assert_eq(view.marks.beat_of(1), 0.0)
+	view.marks._process(view.look.beat_seconds * 0.6)
+	assert_eq(view.marks.beat_of(0), 0.0)
+
+
+func test_new_pieces_land_one_after_another_on_their_card() -> void:
+	var card := RaidBoardCard.new("FIRE", "CAR FIRE", Color.RED)
+	add_child_autofree(card)
+	card.set_count(1)
+	assert_eq(card.landed(0), 1.0, "what is there at the start is there")
+	card.set_count(3, false)
+	assert_eq(card.landed(0), 1.0)
+	card._process(RaidBoardCard.PIP_APART * 0.5)
+	assert_gt(card.landed(1), 0.0)
+	assert_lt(card.landed(2), 0.0, "the next one is not here yet")
+	card._process(1.0)
+	assert_eq(card.landed(2), 1.0)
+	card.set_count(2, false)
+	assert_eq(card.landed(1), 1.0, "what goes does not land")

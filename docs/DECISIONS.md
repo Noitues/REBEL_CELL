@@ -10587,3 +10587,24 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The report has rows only for the places the last raid went for, though a result names every place; the HQ row is what it had against what it has; who stayed behind is told so (STAYED BEHIND), an HQ at nothing reads 0% LEFT.
 - A person's row in the report has their photo (TAKEN there is a person, the stamp is the place); the paper keeps 20 px off the house; the upgrade pick leaves 45 % of the raid visible; at the end no BLACKOUT hides the house (`RaidBoardHouse.end_dark`).
 - These parts are ready but the view does not use `RaidBoardSpoils`, `leaves` and `told_all` until FLASHOVER is joined.
+
+## 2026-12-30 - How a netrun ends: TAKEN and DOWN on the street (storyboards D3, D4)
+- A won or lost run no longer ends on a page of numbers. Its last picture stands on the street of the run (`RunEndStage`): TAKEN when it
+  was won (the house goes dark, then lights up ours, the runner's photo at the door), DOWN when the runner is lost (the photo runs empty).
+  The fate, the numbers and the Heat's reason are on hover over the photo. Words: "JACKED OUT" is TAKEN, "FLATLINED" is DOWN on this screen only.
+- A lost fight has no JACK OUT any more: the photo comes up over it and waits for CONTINUE. Giving up a run plays DOWN without the fight.
+- HOME FELL (the campaign ended under the run) keeps its page. No rule, save field or outcome changed.
+- New look schema `RunEndLookData` (`content/config/run_end_look.tres`): times and look numbers of these edges; checked in the smoke test.
+
+## 2026-12-30 - The two shared pieces of the storyboards' edges (orchestrator)
+- `scripts/ui/transition/`: a camera path as pure maths (`CityPose`, `CameraPath`) with its player (`CameraRun`), and an edge layer in `Fx` (`EdgePlan`, `EdgeCarry`, `EdgeLayer`; asked by `Fx.cross` or
+  `RunManager.change_scene(path, plan)`). Interface and rules: `docs/storyboards/SHARED.md`. No screen of the game uses them yet: every edge waits for its board's review. Without a plan a scene changes as before.
+- New config: `content/config/edge_look.tres` (`EdgeLook`, checked by the schema smoke test); motion entries `edge_out`, `edge_in`.
+- **A panel's key or sticker is no press on a motion** (ruling 3: PAUSE, HQ and CREW hold what plays, they never skip it). One place: `MotionSkip.opens_panel`. So Esc no longer ends what plays: a raid step, a SEND IT replay, a
+  drop or typing goes on under the pause menu until the group "panels" makes an open panel hold it. Two tests said the opposite and now say this (`test_anim_r3_combat`, `test_anim_r4_combat`). Between two modes the edge ends at once
+  and the panel opens on the new screen.
+## 2026-12-30 - The city view: one picture for the choice of a netrun
+- New resource `CityViewLookData` (`content/config/city_view_look.tres`): look, places and times of `scripts/ui/city_view/`; checked in `tools/schema_smoke_checks.gd`. No existing schema changed.
+- The view is given a `CityViewModel` and works out no rule. It is not joined to the campaign yet: it runs on `tools/city_view_lab/city_lab_campaign.gd`, which carries the browser build's numbers (Heat 7 / 8 / 10 by tier, 12 for
+  a lost place, PULL OUT 16 / 24 / 32, REPAIR 15 for 6, RECRUIT 40 for 25). In the game they come from the rules. See `docs/storyboards/transitions/city_built.md`.
+- The city view borrows its meshes from `CityMeshes`. A district's power is a front that runs over it, and their HQ is a tower with one bar of light for each power of their boss.
