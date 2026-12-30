@@ -315,7 +315,8 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 		elif n == 0 and i % 3 > 0:  # out of the roof of what burns
 			foot = SHED_HIGH * ON_ROOF * _bulk * look.metre
 		var far := p.distance_to(from)
-		list.append([p.dot(toward), p, foot, h, Color(0.0 if n == 0 else takes("FIRE", far), luck(i + 5) * 0.5, BEFORE_CAR if n == 0 else 0.0, far)])
+		var when := 0.0 if n == 0 else takes("FIRE", far)
+		list.append([p.dot(toward), p, foot, h, Color(when, luck(i + 5) * 0.5, BEFORE_CAR if n == 0 else 0.0, far)])
 	for i in small.size():  # and licks of it between them
 		var p := small[i] + Vector2(luck(i + 611) - 0.5, luck(i + 311) - 0.5) * 2.2 * look.foam_wide
 		var h := look.flame_high.x * lerpf(0.55, 1.5, pow(luck(i + 71), 2.0)) * look.metre
@@ -394,9 +395,10 @@ func _smoke(q: Dictionary, z: Dictionary, from: Vector2) -> void:
 	var card := QuadMesh.new()
 	card.size = Vector2.ONE
 	var plumes := _swarm(card, PLUME, PUFFS, SMOKE_OVER)
+	var at_once := 0.0  # the smoke stands from the start
 	for n in PUFFS:
 		(plumes["mm"] as MultiMesh).set_instance_transform(n, Transform3D(Basis.IDENTITY, Vector3(foot.x, 5.0, foot.y) * look.metre))
-		(plumes["mm"] as MultiMesh).set_instance_custom_data(n, Color(0.0, luck(n + 17), float(n) / PUFFS, look.smoke_high * look.metre * PLUME_HIGH))
+		(plumes["mm"] as MultiMesh).set_instance_custom_data(n, Color(at_once, luck(n + 17), float(n) / PUFFS, look.smoke_high * look.metre * PLUME_HIGH))
 	(plumes["mat"] as ShaderMaterial).set_shader_parameter(&"tone", look.smoke_color)
 	(plumes["node"] as Node).reparent(q["node"], false)
 	q["plumes"] = plumes["mat"]
