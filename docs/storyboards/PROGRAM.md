@@ -46,7 +46,7 @@ Every board leaves their fixed place on the screen free and says what happens wh
 
 | Group | Edges | Who | Stage |
 |---|---|---|---|
-| panels: always within reach | HQ, crew, deck and powers, Heat and raid, pause (P1 with doors), from every mode | helper panels | listed |
+| panels: always within reach | HQ, crew, deck and powers, Heat and raid, pause (P1 with doors), from every mode | helper panels | approved |
 
 ## Rulings on raid group 1, opening and walking (2026-12-30)
 Boards in `raid/` (`group_1_opening.md` first). Approved as drafts; the check of all raid boards together comes before building.
@@ -68,3 +68,6 @@ The look is not approved yet: our ground reads as a green carpet. It has to be t
 
 ## Rulings on group doors (2026-12-30)
 All nine boards and SHARED.md draft 2 are approved: in is down through the haze to our one light, out is up, and the light stays on. All five defaults stand. SaveService writes beside the old file and renames, and a failed save is said to the player. One holder keeps the finished city meshes for a session; its design belongs to group cityraid, everyone else borrows. The haze is night, not violet: nearly black blue, with hard steps, grain and the neon of the streets glowing through its lower edge (the designer: do not overuse purple).
+
+## Rulings on group panels (2026-12-30)
+Approved: three panels, PAUSE, HQ, CREW; the game stands still on the frame of the press and goes on from it; "only looking". All five defaults stand; a winner is locked at the site until the next raid is over (browser rules, checked). Added: HQ shows `/root`, the wheel of five wedges with its stickers, which crack at 80, 60, 40, 20 and 0 % of the HQ's health (this IS the HQ's health, in place of hearts), and what the boss has lost.
