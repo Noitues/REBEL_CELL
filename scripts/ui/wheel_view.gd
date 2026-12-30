@@ -2301,7 +2301,7 @@ func _draw_view() -> void:
 	_draw_hub(center, inner, line)
 	if combatant.is_player:
 		_draw_drain(center, (HUB_PLAYER if combatant.wheel.has_inner_ring() else HUB_ENEMY) * k)
-	if flatlined and combatant.is_player:
+	if flatlined and combatant.is_player and flatline_word:
 		_draw_flatlined(center, radius, inner)
 	if reticle_visible():
 		_draw_crosshair(center, radius + RETICLE_GAP)
@@ -3613,6 +3613,8 @@ func deleted_sticker() -> Dictionary:
 ## pops in (`defeat_stamp`: from amplitude x its size).
 var flatlined: bool = false
 var flatline_pop: float = 1.0
+## False when the run's end says it (`RunEndStage`: the photo comes out of this hub): the disc only drains.
+var flatline_word: bool = true
 ## The DEFEAT stamp's lettering at text scale 1.0 (px) and the veil over the disc (alpha).
 const FLATLINE_FONT := 34
 const FLATLINE_VEIL := 0.6

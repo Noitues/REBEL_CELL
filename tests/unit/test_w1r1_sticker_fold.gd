@@ -170,7 +170,9 @@ func test_run_end_back_to_hq() -> void:
 		RunManager.new_campaign(1)
 		scene.start_run(1)
 		await _frames(2)
-		DemoSetup.end_run(RunManager.netrun, "completed")
+		# HOME FELL is the run end that keeps its page (D3 / D4: the others end on the street).
+		RunManager.netrun.run.outcome = RunState.Outcome.ABORTED
+		RunManager.netrun.run.phase = RunState.Phase.ENDED
 		scene._show_end()
 		PageTransition.settle(scene)
 		await _frames(4)

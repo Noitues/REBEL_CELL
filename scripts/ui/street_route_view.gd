@@ -421,6 +421,14 @@ func press_escape() -> int:
 	return _escape(false)
 
 
+## The street as a picture (the run's end stands on it): no toggle, no presses on rooms.
+func set_picture_only(on: bool) -> void:
+	if _toggle_box != null:
+		_toggle_box.visible = not on
+	if _hit != null:
+		_hit.mouse_filter = Control.MOUSE_FILTER_IGNORE if on else Control.MOUSE_FILTER_STOP
+
+
 # --- Entry sequence (NA-25) -------------------------------------------------------------------
 
 ## Starts the entry: the view locks its input, shows the OVERVIEW toggle state, and the rooms and overlay go dark (the dive's

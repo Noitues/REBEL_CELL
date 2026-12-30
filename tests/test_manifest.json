@@ -33,6 +33,10 @@
 			"seconds": 5.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_run_end_stage.gd": {
+			"seconds": 15.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_solace_tide_parity.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
@@ -1815,6 +1819,46 @@
 		},
 		"res://tests/unit/test_panels_stand_still.gd": {
 			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_event.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_route.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_parts.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_clock.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_hand.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_walls.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_hold.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_voice.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_above.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_blast.gd": {
+			"seconds": 3.0,
 			"tier": "fast"
 		}
 	}

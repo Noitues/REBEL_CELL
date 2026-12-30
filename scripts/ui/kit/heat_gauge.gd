@@ -41,6 +41,12 @@ var raid_next: Dictionary = {}:
 		raid_next = v
 		queue_redraw()
 
+## Heat this run brings that the city has not counted yet: hatched on the strip after the Heat, and "+N" after the band word (0 = none).
+var owed: int = 0:
+	set(v):
+		owed = v
+		queue_redraw()
+
 ## True when the tag opens the Heat terminal (a caret shows, it takes focus and presses).
 var interactive: bool = false:
 	set(v):
@@ -238,6 +244,9 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO)
 	else:
 		_draw_spaced(disp, word_at, band_word(), bpx, col)
+	if owed > 0:
+		var after := word_at.x + look.pad.x * g + look.band_spacing * g * band_word().length() + disp.get_string_size(band_word(), HORIZONTAL_ALIGNMENT_LEFT, -1, bpx).x
+		HighContrast.draw_text(self, disp, Vector2(after, word_at.y), TextDb.signed(owed), HORIZONTAL_ALIGNMENT_LEFT, -1, bpx, Palette.PENCIL_PLAN)
 	# "/max" at the strip's right end, over it.
 	var strip := _strip_rect()
 	var mpx := roundi(look.max_px * g)
@@ -286,6 +295,8 @@ func _draw_strip(strip: Rect2, g: float) -> void:
 		var lit := minf(b, strip_x(at))
 		if lit > a:
 			draw_rect(Rect2(a, strip.position.y, lit - a, strip.size.y), bc)
+	if owed > 0:
+		_draw_owed(strip, strip_x(at), strip_x(at + float(owed)), g)
 	for i in range(1, edges.size() - 1):
 		var x := strip_x(edges[i])
 		draw_line(Vector2(x, strip.position.y - look.tick_overhang * g * 0.5), Vector2(x, strip.end.y + look.tick_overhang * g * 0.5), Palette.PAPER, 1.5)
@@ -298,6 +309,18 @@ func _draw_strip(strip: Rect2, g: float) -> void:
 	var mx := strip_x(at)
 	var top := strip.position.y - m * 0.15
 	draw_colored_polygon(PackedVector2Array([Vector2(mx - m * 0.6, top - m), Vector2(mx + m * 0.6, top - m), Vector2(mx, top)]), Palette.PAPER)
+
+
+## The hatched stretch from `a` to `b` (local x): slanted pencil strokes, cut at its ends.
+func _draw_owed(strip: Rect2, a: float, b: float, g: float) -> void:
+	var box := PackedVector2Array([Vector2(a, strip.position.y), Vector2(b, strip.position.y), Vector2(b, strip.end.y), Vector2(a, strip.end.y)])
+	var x := a - strip.size.y
+	while x < b:
+		var w := look.hatch_width * g
+		var stroke := PackedVector2Array([Vector2(x, strip.end.y), Vector2(x + w, strip.end.y), Vector2(x + w + strip.size.y, strip.position.y), Vector2(x + strip.size.y, strip.position.y)])
+		for part in Geometry2D.intersect_polygons(stroke, box):
+			draw_colored_polygon(part, Palette.PENCIL_PLAN)
+		x += look.hatch_step * g
 
 
 ## RAID-FIX D5: the countdown chip under the bar: the terminal plate, the next band's colour as its edge, its pointer on the

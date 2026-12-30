@@ -146,7 +146,7 @@ func _page() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override(&"separation", 12)
 	_glass.add_child(box)
-	for l: Array in [["> TARGET", 15], ["SOLACE BIOSYSTEMS", 34], ["THE GENOME CORE", 17], ["> HOME", 15], ["SAFEHOUSE", 26], ["> CREW", 15], ["BREAKER   GUNNER   HACKER", 22]]:
+	for l: Array in [["> TARGET", 15], ["SOLACE BIOSYSTEMS", 34], ["THE GENOME CORE", 17], ["> HOME", 15], ["SAFEHOUSE", 26], ["> CREW", 15], ["GUNNER   SAPPER   HACKER", 22]]:
 		var t := Label.new()
 		t.text = l[0]
 		t.add_theme_font_override(&"font", Palette.mono() if int(l[1]) < 20 else Palette.display())
