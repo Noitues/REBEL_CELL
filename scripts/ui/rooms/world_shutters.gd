@@ -18,6 +18,7 @@ var _mat := ShaderMaterial.new()
 func _init(street: WorldStreet, kinds: Dictionary) -> void:
 	var look: Dictionary = StreetRouteConfigData.shipped().world
 	_mat.shader = SHUTTER
+	_mat.set_shader_parameter(&"street_at", street.mats[0].get_shader_parameter(&"street_at"))  # the World told it before they hung
 	street.mats.append(_mat)
 	var ids: Array = street.fronts.rooms.keys()
 	IdSort.sort_ids(ids)

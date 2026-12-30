@@ -10813,3 +10813,13 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The suites about the old street ask for it (`RunWorld.refused`); the player's rules (a press only ends the way in, a number key on the way out picks at once, pause holds the camera) are tested on the World too (`test_world_run_flow.gd`).
 - **Not on the World yet:** the Bloom's look of a Solace run (`WorldRouteView.set_bloom`); the state and its words are there.
 - **Mended (World):** the street's rules measure their sign texts on a thread with fonts of its own; with the shared ones the game could crash while a page was drawn (`world_street_builder.gd`).
+
+## 2026-12-30 - THE BLOOM grows on the World's street (storyboard group "rooms")
+- Asked by the orchestrator: vines and glow on the windows of the rooms its front has passed, in the World's own materials, nothing laid over the picture.
+- `WorldBloom` reads the front and the band of the rules (`BloomState`, look only) and tells the street's materials (`world_bloom.gdshaderinc`: fronts, shutters,
+  pavement). The front stands between the run's steps as the rules count them; when it has moved it creeps on (`street_route.tres`, `world.bloom`), with motion
+  reduced it is there at once. Rooms one can choose stay readable at CAUGHT; a walked room keeps lime in its middle until it is full.
+- **The shutters** come down one after another when the street comes into sight (`shutter_s`, `shutter_each`).
+- **Overview:** pitch 4 in place of 0.5: under 4 degrees the World does not let the near side bow out of the way (the finale looks up from there).
+- **Mended (World):** the sign thread's fonts are loaded for themselves; a `duplicate` shares the glyphs' picture (the number chips read N, O, C).
+- `test_run_end_stage`: a won run is seen in the World's street now (`EndWorld`); the test waits until that street stands.
