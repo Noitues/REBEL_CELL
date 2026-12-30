@@ -1,8 +1,17 @@
 // Plays raids of the browser build with its own rules and writes what a raid board has to draw, frame by frame.
-//   node tools/raid_board_lab/export_fixtures.js <folder with the browser build's .js files> <output folder> [raids | turn | dark | orders | wall | drop | found | burned | spoils | stay | hand | extras | works | book]
+//   node tools/raid_board_lab/export_fixtures.js <folder with the browser build's .js files> <output folder> [raids | turn | dark | orders | wall | cut | drop | found | burned | spoils | stay | hand | extras | works | book]
 // Output: city.json (streets, blocks, buildings, river: the same for every raid) and one raid_*.json per raid.
 // The frames follow RaidBoardModel (scripts/ui/raid_board/raid_board_model.gd). The GDScript core has to fill the
 // same fields later, so these files are also its first golden record.
+// Fields of the endings, all read from the rules' own state (none is worked out here):
+//   result (frames of a raid that is over, and the spoils frames after it), beside the old ones: what closeRaid does,
+//   run on a copy of the campaign:
+//     hq {before, cost, back, after}; lost_upgrade: the id of the upgrade lost, or '';
+//     places [{name, taken, burned, fell_step}], in the order of `places`: taken = not held after; fell_step only in the
+//     last raid (the rules keep no step elsewhere); holds: true when the HQ was a target (last raid) and still stands;
+//     people [{who, gone}]: the crew who are no longer there: gone = true when taken, false when they stayed behind.
+//   keep[].piece, built.piece: what made the play: JAM, FOAM, ORDERS, FIRE, DARK, YARD (any dropped container: the
+//     rules' BOX), BLOCK (their WALL), GATE, BRIDGE.
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const src = path.resolve(process.argv[2]), out = path.resolve(process.argv[3]);
@@ -34,6 +43,22 @@ function hand(s, m) {
   const on = s.phase === 'plan' || s.phase === 'run', E = m.edges.map(e => e.i), N = m.nodes.map(n => n.i);
   const moves = s.phase === 'run' ? s.blocks.filter(e => !S.noMove(s, e)).map(e => [e, E.filter(to => S.apart(s, e, to) <= S.driveFar(s, e) && !S.drive(S.copy(s), e, to))]).filter(q => q[1].length) : [];
   return { no_streets: on ? refused(E, e => S.noNewBlock(s, e)) : {}, no_corners: on ? refused(N, n => S.trapsAt(s, n).length ? 'A trap is here.' : S.noTrap(s, n, 'FOAM')) : {}, moves, placed: on ? { roadblocks: s.placed.blocks.slice(), traps: s.placed.traps.map(t => t.n) } : { roadblocks: [], traps: [] } };
+}
+const ends = new WeakMap();
+/** The rules' names of pieces that the board calls otherwise. */
+const PIECE = { BOX: 'YARD', WALL: 'BLOCK' };
+/** What the raid that is over leaves, by the rules' closeRaid on a copy of the campaign. */
+function ending(s) {
+  if (ends.has(s)) return ends.get(s);
+  const c = JSON.parse(JSON.stringify(Object.assign({}, camp, { s: null }))); c.s = s; c.phase = 'raid';
+  const no = S.closeRaid(c); if (no) throw new Error('closeRaid: ' + no); const r = c.results[c.results.length - 1], home = S.G.worldOf(c.seed).home;
+  const o = {
+    hq: { before: s.hq, cost: r.cost, back: r.back, after: c.hq }, lost_upgrade: r.took || '',
+    places: s.places.map(p => { const g = s.goals && s.goals.find(q => q.d === p.d); return { name: S.siteName(s.world, p.d), taken: p.d === home ? c.hq <= 0 : !c.held.includes(p.d), burned: c.open.includes(p.d), fell_step: g && g.fell ? g.fell : null }; }),
+    holds: !!s.goals && c.hq > 0,
+    people: camp.crew.filter(q => !c.crew.some(x => x.sign === q.sign)).map(q => ({ who: q.sign, gone: !s.left.some(x => x.sign === q.sign) })),
+  };
+  ends.set(s, o); return o;
 }
 /** The question when they stand at a site: who may stay, what it burns, and whether they are lost in any case. */
 function ask(s, m) {
@@ -95,7 +120,7 @@ function frame(s, ev, did) {
   const where = u => ({
     id: u.id, kind: u.kind, group: u.from, corner: rush(u) ? m.exit : u.n, came: u.trail && u.trail.p ? u.trail.p.n : -1, wait: u.n < 0 ? (u.from > s.round ? -1 : u.wait) : 0, out: !!u.out, hold: u.hold, by: u.by || '', back: u.back || 0,
     ...(u.back > 0 ? { way_back: wayBack(u) } : {}), ...(rush(u) ? { way_in: S.route(s, u).slice(1) } : {}),
-    slow: u.goo || 0, smash: u.smash ? u.smash.e : -1, dark: u.n >= 0 && s.dark.some(z => z.area.includes(u.n)), cuts: !!u.cut, next: (() => { if (u.out || u.n < 0) return -1; const r = S.route(s, u); return r.length > 1 ? r[1] : -1; })(),
+    slow: u.goo || 0, smash: u.smash ? u.smash.e : -1, ...(u.smash ? { smash_left: u.smash.left } : {}), ...(u.jam > 0 ? { stuck: u.jam } : {}), ...(u.cut ? { cut: u.cut } : {}), dark: u.n >= 0 && s.dark.some(z => z.area.includes(u.n)), cuts: !!u.cut, next: (() => { if (u.out || u.n < 0) return -1; const r = S.route(s, u); return r.length > 1 ? r[1] : -1; })(),
   });
   const heads = [lead].concat(s.goals ? [1, 2].map(g => P.find(u => u.from === g && u.n >= 0)) : []).filter((u, i, l) => u && l.indexOf(u) === i);
   return {
@@ -106,7 +131,8 @@ function frame(s, ev, did) {
     gates: s.gates.map(g => ({ streets: g.es, open: g.open, may: !S.noGate(s, g.es[0]) })), posts: s.crew.filter(q => s.at[q.sign] !== undefined).map(q => [q.sign, mineOf.indexOf(s.at[q.sign])]), ask: ask(s, m),
     reaches: s.phase === 'run' ? S.watch(s).map(w => ({ ...(w.x.trap !== undefined ? { trap: w.x.trap } : w.x.feature !== undefined ? { feature: w.x.feature } : { yard: w.x.yard }), us: w.us })) : [], ...(RICH ? { ...hand(s, m), extras: extras(s, m) } : {}),
     used_up: { roadblock: s.phase === 'run' && !!S.noHand(s, 'block'), trap: s.phase === 'run' && !!S.noHand(s, 'trap') },
-    fell: s.goals ? s.goals.map(g => g.fell ? 1 : 0) : [], did: did || '', combos: (ev || []).filter(e => e.type === 'combo').map(e => ({ kind: e.combo.kind, word: S.isNamed(e.combo.kind) ? S.COMBO[e.combo.kind].name : '', corner: e.combo.n === undefined ? -1 : e.combo.n, street: e.combo.e === undefined ? -1 : e.combo.e, us: e.combo.us })), result: s.phase === 'done' ? { left: s.ev, share: s.result.cost, back: s.result.back || 0, clean: s.result.clean, late: !!s.result.late, stayed: s.result.stayed, who: s.who || '', gone: !!s.result.gone } : {},
+    ...((ev || []).some(e => e.type === 'loose') ? { freed: ev.filter(e => e.type === 'loose').map(e => [e.u, e.by]) } : {}), // held units a commander set free, and which one
+    fell: s.goals ? s.goals.map(g => g.fell ? 1 : 0) : [], did: did || '', combos: (ev || []).filter(e => e.type === 'combo').map(e => ({ kind: e.combo.kind, word: S.isNamed(e.combo.kind) ? S.COMBO[e.combo.kind].name : '', corner: e.combo.n === undefined ? -1 : e.combo.n, street: e.combo.e === undefined ? -1 : e.combo.e, us: e.combo.us })), result: s.phase === 'done' ? { left: s.ev, share: s.result.cost, back: s.result.back || 0, clean: s.result.clean, late: !!s.result.late, stayed: s.result.stayed, who: s.who || '', gone: !!s.result.gone, ...ending(s) } : {},
   };
 }
 
@@ -145,12 +171,18 @@ function picked(s) {
   }
   return l;
 }
-function kept(s) {
-  const m = S.mapOf(s), l = []; S.playsOf(s).forEach(q => { if (l.length >= S.LEVERS.PLAYS || l.some(x => x.kind === q.kind)) return; let at = null; try { at = S.suggest(camp, q); } catch (e) { return; } if (!at) return;
-    const o = at.n !== undefined ? { kind: q.kind, corner: m.nodes.findIndex(n => n.city === at.n), street: -1 } : { kind: q.kind, corner: -1, street: m.edges.findIndex(e => e.city === at.e) };
-    const all = (S.whole(camp, at) || {}).all, N = c => m.nodes.findIndex(n => n.city === c), E = c => m.edges.findIndex(e => e.city === c); if (o.corner < 0 && o.street < 0) return;
+let two = false; // ask for the second work too
+function kept(s, c = camp, not = []) {
+  if (s.result.leaves === 0) return []; // after the last raid the rules leave no work
+  const m = S.mapOf(s), l = []; S.playsOf(s).forEach(q => { if (l.length >= S.LEVERS.PLAYS || not.includes(q.kind) || l.some(x => x.kind === q.kind)) return; let at = null; try { at = S.suggest(c, q); } catch (e) { return; } if (!at) return;
+    const o = at.n !== undefined ? { piece: PIECE[q.piece] || q.piece, kind: q.kind, corner: m.nodes.findIndex(n => n.city === at.n), street: -1 } : { piece: PIECE[q.piece] || q.piece, kind: q.kind, corner: -1, street: m.edges.findIndex(e => e.city === at.e) };
+    const all = (S.whole(c, at) || {}).all, N = c => m.nodes.findIndex(n => n.city === c), E = c => m.edges.findIndex(e => e.city === c); if (o.corner < 0 && o.street < 0) return; o.at = at;
     o.all = (q.kind === 'RUBBLE' ? m.edges.filter(e => e.a === o.corner || e.b === o.corner).map(e => [e.i, -1]) : q.kind === 'GRID' ? (all || [at.n]).map(c => [N(c), -1]) : q.kind === 'ONEWAY' ? (all || [[at.e, at.from]]).map(x => [E(x[0]), N(x[1])]) : (all || [at.e]).map(c => [E(c), -1])).filter(x => x[0] >= 0 && (q.kind !== 'ONEWAY' || x[1] >= 0)); if (o.all.length) l.push(o); });
-  if (!l.length) return []; const f = phase => ({ ...frame(s, null, phase), phase, units: [], routes: [], roadblocks: s.blocks.filter(e => m.steel.has(e)), traps: [], reaches: [] }); return [{ ...f('keep'), keep: l }, { ...f('kept'), built: l[0] }];
+  const ats = l.map(o => o.at); l.forEach(o => delete o.at);
+  if (!l.length) return []; const f = phase => ({ ...frame(s, null, phase), phase, units: [], routes: [], roadblocks: s.blocks.filter(e => m.steel.has(e)), traps: [], reaches: [] }); const out = [{ ...f('keep'), keep: l }, { ...f('kept'), built: l[0] }];
+  // after a hard raid burned clean the rules let two be kept (`leaves`): the second is asked with the first one built
+  if (s.result.leaves > 1 && !not.length && two) out.push(...kept(s, Object.assign({}, c, { lasting: c.lasting.concat(S.whole(c, ats[0])) }), [l[0].kind]));
+  return out;
 }
 
 function setUp(seed, jump, raid, built) {
@@ -169,7 +201,7 @@ const SEEDS = 12;
 if (wants('raids')) [['first', false, 0], ['middle', 'raid2', 1], ['last', 'last', 3]].forEach(([name, jump, raid]) => {
   let best = null;
   for (let seed = 1; seed <= SEEDS; seed++) {
-    let s; try { s = setUp(seed, jump, raid, run.built); } catch (e) { continue; } /* a seed whose streets let nobody through */ if (!s) continue;
+    let s; try { s = setUp(seed, jump, raid); } catch (e) { continue; } /* a seed whose streets let nobody through */ if (!s) continue;
     const frames = play(s), kinds = new Set([].concat(...frames.map(q => q.combos.map(c => c.kind)))), worth = [...kinds].reduce((n, k) => n + (S.isNamed(k) ? 3 : 1), 0);
     if (!best || worth > best.worth) best = { seed, s, frames, kinds, worth };
   }
@@ -222,7 +254,7 @@ const kindsNear = l => { const q = l.find(x => x.did === 'trap_sprung' && x.comb
 function pick(name, run) {
   if (!wants(name)) return;
   let best = null, oops = false; const t0 = Date.now();
-  for (const [jump, raid] of (run.first ? [[false, 0]] : []).concat(run.only ? [] : [['raid2', 1], ['raid2', 2]])) for (let seed = 1; seed <= run.seeds; seed++) for (const how of run.ways) {
+  for (const [jump, raid] of run.raids || (run.first ? [[false, 0]] : []).concat(run.only ? [] : [['raid2', 1], ['raid2', 2]])) for (let seed = 1; seed <= run.seeds; seed++) for (const how of run.ways) {
     let s, f; try { s = setUp(seed, jump, raid, run.built); f = s && run.go(s, how); } catch (e) { if (!oops) console.log("  skipped:", String(e.stack).slice(0, 300)); oops = true; continue; } if (!f) continue;
     const v = kindsNear(f) + (run.worth ? run.worth(f) : 0); if (!best || v > best.v) best = { v, seed, s, f, how, raid };
   }
@@ -234,6 +266,9 @@ pick('dark', { seeds: 5, ways: WAYS, go: (s, w) => pair(s, 'DARK', 'JAM', w[0], 
 pick('orders', { seeds: 5, ways: WAYS, go: (s, w) => pair(s, 'JAM', 'ORDERS', w[0], w[1], w[2], 'STAMPEDE', 24) });
 const ONCE = [[0]];
 pick('wall', { seeds: 5, ways: ONCE, go: s => round(s, rammed, 6, 4) });
+/** A scout has cut a trap in two: it bit once a step, now the trap is gone and nobody sprang it. */
+const cutThrough = (q, p) => q.did === 'step' && p.units.some(u => u.cut === 1 && !q.units[u.id].cut && p.traps.some(t => t.corner === u.corner) && !q.traps.some(t => t.corner === u.corner));
+pick('cut', { seeds: 6, ways: ONCE, first: true, go: s => round(s, cutThrough, 5, 3) });
 pick('drop', { seeds: 8, ways: ONCE, go: s => round(s, crushed, 4, 5), worth: f => outs(f[4], f[3]).length * 100 });
 pick('found', { seeds: 5, ways: ONCE, go: s => ended(s, r => !r.clean && !r.stayed) });
 pick('stay', { seeds: 12, ways: ONCE, first: true, go: s => ended(s, r => r.stayed, true) });
@@ -294,3 +329,55 @@ if (wants('works')) {
   for (const g of s.gates.slice()) if (!S.gate(s, g.es[0])) { shot(null, 'gate'); break; }
   o.campaign_seed = best.seed; o.frames = f; write('raid_works.json', o); console.log('  seed', best.seed, JSON.stringify(o.works), f.map(q => q.did + ':' + q.phase).join(' '));
 }
+
+// The endings and the moments the storyboards still lacked.
+RICH = false; // no hand-made moves in these
+const LAST = [['last', 3]];
+/** A place of the last raid falls. */
+pick('fell', { seeds: 12, ways: ONCE, raids: LAST, go: s => round(s, (q, p) => q.fell.some((f, i) => f && !p.fell[i]), 4, 4) });
+// No plain player burns everything in the last raid or in a hard one: these two set how much evidence is left
+// before they walk; how it ends and what it leaves is the rules'.
+/** The last raid burned clean: the HQ stands. */
+pick('held', { seeds: 12, ways: [[60], [75], [90]], raids: LAST, go: (s, w) => { s.ev = w[0]; const l = ended(s, r => r.clean); return l && !l.slice(3, 7).some(q => ['', 'roadblock', 'trap', 'start'].includes(q.did)) ? l : null; } });
+/** The HQ goes down: the campaign is set up with one percent of it left, the rest is the rules'. */
+pick('hq0', { seeds: 12, ways: ONCE, built: c => { c.hq = 1; }, go: s => { const f = play(s), e = f[f.length - 1].result; return e.hq && e.hq.after === 0 ? f.slice(-7) : null; } });
+/** A hard raid burned clean: two upgrades, then two works. */
+pick('two', { seeds: 12, ways: [[24], [32], [40]], go: (s, w) => { if (!s.hard) return null; s.ev = w[0]; two = true; try { const l = ended(s, r => r.clean && s.result.up > 1 && s.result.leaves > 1); return l && l.filter(q => q.phase === 'gain').length > 1 && l.filter(q => q.phase === 'keep').length > 1 ? l : null; } finally { two = false; } } });
+
+/** A unit is held on the corner of the jam itself. */
+const jamHeld = (q, p) => q.jams.some(z => q.units.some(u => !u.out && u.hold > 0 && u.corner === z.at && !p.units.some(v => v.id === u.id && v.hold > 0 && v.corner === z.at)));
+/** A JAM laid on their way `at` corners on and sprung when one of them stands on it next. */
+function jamOn(s, at) {
+  board(s, ''); const f = [], shot = (ev, did) => f.push(frame(s, ev, did));
+  s.crew.forEach(q => { const p = s.places.find(x => !S.staffed(s, x.d)); if (p && s.phase === 'crew') S.post(s, p.d, q.sign); });
+  if (s.phase !== 'plan') return null; const n = S.route(s, S.front(s))[at]; if (n === undefined || S.trap(s, n, 'JAM') || S.start(s)) return null; shot(null, 'start');
+  for (let g = 0; g < 30 && s.phase === 'run'; g++) {
+    if (s.traps.some(t => t.kind === 'JAM' && t.n === n && !t.cool) && s.units.some(u => !u.out && u.n === n)) { const had = (s.combo || []).length; if (!S.fire(s, { trap: n }).err) shot((s.combo || []).slice(had).map(c => ({ type: 'combo', combo: c })), 'trap_sprung'); }
+    if (s.phase === 'run') shot(S.step(s), 'step');
+  }
+  const i = f.findIndex((q, k) => k && jamHeld(q, f[k - 1])); return i < 4 ? null : f.slice(i - 4, i + 4);
+}
+pick('jamheld', { seeds: 12, ways: [[3], [4], [5], [6]], first: true, go: (s, w) => jamOn(s, w[0]) });
+
+/** A raid through this campaign's works: its gates worked by `gates` before each step. */
+function walk(s, plan, gates) {
+  board(s, ''); const f = [], shot = (ev, did) => f.push(frame(s, ev, did));
+  s.crew.forEach(q => { const p = s.places.find(x => !S.staffed(s, x.d)); if (p && s.phase === 'crew') S.post(s, p.d, q.sign); });
+  if (s.phase !== 'plan') return null; shot(null, ''); if (plan) plan(s, shot); if (S.start(s)) return null; shot(null, 'start');
+  for (let g = 0; g < 60 && (s.phase === 'run' || s.phase === 'stay'); g++) {
+    if (s.phase === 'stay') { S.stay(s, false); shot(null, 'stay'); continue; }
+    if (gates) gates(s, shot); shot(S.step(s), 'step');
+  }
+  return f;
+}
+const around = (f, is) => { const i = f ? f.findIndex((q, k) => k >= 4 && is(q, f[k - 1])) : -1; return i < 4 ? null : f.slice(i - 4, i + 4); };
+const RAIDS_WITH_WORKS = [['raid2', 1], ['raid2', 2]];
+/** A gate is opened in the planning and shut when the rules say that a crowd is caught by it. */
+const openAll = (s, shot) => s.gates.slice().forEach(g => { if (!g.open && !S.gate(s, g.es[0])) shot(null, 'gate'); });
+const shutOnCrowd = (s, shot) => { for (const g of s.gates.slice()) { if (!g.open) continue; const c = S.copy(s), n = (s.combo || []).length; c.ghost = true; c.combo = []; if (S.gate(c, g.es[0]) || !c.combo.some(q => q.kind === 'GATEJAM')) continue; S.gate(s, g.es[0]); shot((s.combo || []).slice(n).map(q => ({ type: 'combo', combo: q })), 'gate'); return; } };
+pick('gatecrowd', { seeds: 12, ways: ONCE, raids: RAIDS_WITH_WORKS, built: build, go: s => around(walk(s, openAll, shutOnCrowd), q => q.did === 'gate' && q.combos.some(c => c.kind === 'GATEJAM')) });
+/** A truck breaks a shut gate open. */
+const leaves = s => [].concat(...S.mapOf(s).leaves);
+pick('gatebreak', { seeds: 12, ways: ONCE, raids: RAIDS_WITH_WORKS, built: build, go: s => { const es = leaves(s); return around(play(s), (q, p) => es.some(e => p.roadblocks.includes(e) && !q.roadblocks.includes(e) && p.units.some(u => u.kind === 'TRUCK' && u.smash === e))); } });
+/** A unit comes to a stop in a gridlock. */
+pick('grid', { seeds: 12, ways: ONCE, raids: RAIDS_WITH_WORKS, built: build, go: s => { const at = [...S.mapOf(s).jam]; return around(play(s), (q, p) => q.units.some(u => !u.out && u.stuck && at.includes(u.corner) && !p.units[u.id].stuck)); } });

@@ -133,11 +133,10 @@ const PATH := "res://content/config/run_end_look.tres"
 @export var row_at := 0.4
 @export var row_lean := 3.5
 @export var row_slide_px := 900.0
-## The room the city keeps round our ground (metres), how close the camera comes up out of the street (share of the whole view), and
-## how far a block's dark reaches past its edge onto its streets (metres).
-@export var city_room := 500.0
-@export var city_close := 0.12
-@export var block_reach := 14.0
+## How close over our HQ the camera comes up out of the street (share of the city view's width at rest), and the hard steps in which a
+## district of ours goes dark.
+@export var city_close := 0.2
+@export var district_steps := 3.0
 ## Our last lit window: its size (px at 1080), its halo's radius (px at 1080).
 @export var last_window_px := Vector2(16, 20)
 @export var last_halo_px := 90.0

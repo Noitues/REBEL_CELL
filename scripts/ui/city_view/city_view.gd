@@ -1,0 +1,599 @@
+class_name CityView
+extends Control
+## The city between two raids, and the choice of a netrun on it: a place, who goes, JACK IN. Everything stays one picture: pointing at
+## a place leans the city towards it, a photo is put down beside it, the market is another content of the hand. It draws a
+## CityViewModel and tells upward what the player wants; the rules answer with the next model (`show_model`).
+##
+## Input: click a place, click or drag a photo, Enter or JACK IN to go; right click, Backspace or empty ground to take back; 1 to 5 the
+## hand, Tab the market, left and right the next place. A press never waits: what is on its way is sent on from where it is. A press
+## that means nothing here ends what moves. Escape, H and C belong to the panels; whoever opens one calls `end_motion` first.
+
+## The run starts: from place `site` with person `person` of the model; `photo` and `coin` are where they stand on the screen.
+signal jack_in(site: int, person: int, photo: Rect2, coin: Vector2)
+signal bought(kind: String)
+signal pulled_out(person: int)
+## A photo that is already chosen was clicked again: the crew panel's file.
+signal person_opened(person: int)
+
+const GO := "JACK IN" # TR
+const PULL_OUT := "PULL OUT  +%d HEAT" # TR
+const HOLDS := "HOLDS %s" # TR
+const NOBODY := CityViewChoice.NOBODY
+
+var look: CityViewLookData = load(CityViewLookData.CONFIG_PATH)
+var model: CityViewModel
+var choice := CityViewChoice.new()
+var moves := CityMoves.new()
+var stage: CityViewStage
+var marks: CityViewMarks
+var hand: CityHand
+var line: CityHeatLine
+var verb: RaidSticker
+## Whose photo on the map has PULL OUT open.
+var pulling := NOBODY
+var _pull: RaidSticker
+var _name: RaidSticker
+var _named := 0
+var _over := Control.new()
+var _pencil: PencilSet
+var _rest := Vector3.ZERO
+var _pose := Vector3.ZERO
+var _from := Vector3.ZERO
+var _to := Vector3.ZERO
+var _down := NOBODY
+var _down_at := Vector2.ZERO
+var _route_of := 0
+var _dashes: Array[PackedVector2Array] = []
+var _tip := ""
+var _tip_at := Vector2.ZERO
+var _dirty := true
+
+
+func _init() -> void:
+	name = "CityView"
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	focus_mode = Control.FOCUS_NONE
+	stage = CityViewStage.new(look)
+	marks = CityViewMarks.new(stage, moves)
+	hand = CityHand.new(marks, moves, choice)
+	line = CityHeatLine.new(look)
+	_over.name = "Over"
+	_over.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_over.draw.connect(_draw_tip)
+	for c: Control in [stage, marks, _over, hand, line]:
+		add_child(c)
+		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+## Opens on `city` with `p_model`. `map`, `from`, `to`: see CityViewStage.open.
+func open(city: RaidBoardCity, map: Texture2D, from: float, to: float, p_model: CityViewModel) -> void:
+	stage.open(city, map, from, to, size)
+	_pencil = PencilSet.under(_over)
+	show_model(p_model)
+	moves.finish()
+	_pose = _to
+	_apply()
+
+
+## The campaign after what was done. What changed comes to where it counts: `by` is the good that did it ("repair", "recruit").
+func show_model(p_model: CityViewModel, by: String = "") -> void:
+	var before := model
+	model = p_model
+	moves.instant = _instant()
+	stage.set_places(model)
+	marks.model = model
+	choice.fit(model)
+	var card: Dictionary = {}
+	for g in model.goods:
+		if g["do"] == by:
+			card = g
+	hand.deal(model, card)
+	for id: int in model.sites:
+		moves.go("own%d" % id, 1.0 if id in model.ours else 0.0, look.gain_seconds)
+	if before == null:
+		hand.settle()
+		marks.health = model.health
+		moves.put("money", model.money)
+		moves.put("heat", model.heat)
+	else:
+		moves.go("heat", model.heat, look.gain_seconds)
+		moves.go("money", model.money, look.gain_seconds, look.buy_seconds)
+		if by == "repair" and model.health > before.health:
+			hand.fly_good(by, marks.px(CityViewModel.HOME), _mended)
+		else:
+			marks.health = model.health
+		if by == "recruit" and choice.market:
+			show_market(false)
+	_rest = stage.rest(model)
+	_close_pull()
+	_follow(look.shift_seconds)
+
+
+func _mended() -> void:
+	marks.health = mini(marks.health + 1, model.health) if hand._flights.size() > 0 else model.health
+	moves.put("gain", 1.0)
+	moves.go("gain", 0.0, look.gain_seconds)
+	_dirty = true
+
+
+## Takes place `id`. False when it cannot be taken.
+func pick_site(id: int) -> bool:
+	if not choice.pick(model, id):
+		return false
+	_close_pull()
+	_follow(look.lean_seconds if _named == 0 else look.shift_seconds)
+	return true
+
+
+## Sends person `i`. False when they are not free.
+func send_person(i: int) -> bool:
+	if not choice.send(model, i):
+		return false
+	if choice.market:
+		show_market(false)
+	_after_person()
+	return true
+
+
+## One step back. False when nothing was chosen.
+func undo() -> bool:
+	if pulling != NOBODY:
+		_close_pull()
+		return true
+	var site := choice.site
+	if not choice.undo():
+		return false
+	if site != choice.site:
+		_follow(look.shift_seconds)
+	else:
+		_after_person()
+	return true
+
+
+## The hand holds goods (`on`) or people.
+func show_market(on: bool) -> void:
+	if choice.market == on:
+		return
+	choice.market = on
+	hand.hot = -1
+	hand.swap()
+	_light()
+
+
+## The run starts, when both are chosen. True then.
+func go() -> bool:
+	if not choice.ready():
+		return false
+	end_motion()
+	jack_in.emit(choice.site, choice.person, hand.photos[choice.person].area(), marks.px(choice.site))
+	return true
+
+
+## Everything stands at its end at once; a photo in the air by hand goes home.
+func end_motion() -> void:
+	_let_go()
+	moves.finish()
+	_apply()
+	moves.finish()  # what set out as things arrived
+	_apply()
+	for s: RaidSticker in [verb, _name, _pull]:
+		if s != null:
+			s.vinyl.complete_motion()
+
+
+func _instant() -> bool:
+	return Settings.reduce_motion or Settings.reduce_effects or (DisplayServer.get_name() == "headless" and not Motion.force_live)
+
+
+## The camera, the lights, the name, the Heat line and their raid go to what is chosen now.
+func _follow(seconds: float) -> void:
+	moves.instant = _instant()
+	var raid := model.raid_of(choice.site)
+	var far := choice.site != 0 and not raid.is_empty()
+	_from = _pose if _pose != Vector3.ZERO else _rest
+	_to = _rest if choice.site == 0 or far else stage.leaned(_rest, choice.site)
+	marks.picked = choice.site
+	stage.stand(_to)
+	marks.settle_gives()
+	stage.stand(_from)
+	moves.put("cam", 0.0)
+	moves.go("cam", 1.0, seconds)
+	moves.go("far", 1.0 if far else 0.0, seconds)
+	_peel_name()
+	moves.put("heat+", 0.0)
+	moves.put("raid", 0.0)
+	moves.put("name", 0.0)
+	moves.put("ask", 0.0)
+	for i in 4:
+		moves.put("gift%d" % i, 0.0)
+	_route_of = 0
+	marks.hit = 0
+	_preview(model.free[choice.site]["heat"] if choice.site != 0 else 0)
+	if choice.site != 0:
+		moves.go("name", 1.0, 0.01, look.name_after)
+		moves.go("heat+", 1.0, look.heat_after.y - look.heat_after.x, look.heat_after.x)
+		for i in (model.free[choice.site]["gives"] as Array).size():
+			moves.go("gift%d" % i, 1.0, look.gives_step * 2.0, look.gives_after + i * look.gives_step)
+		if far:
+			moves.go("raid", 1.0, look.raid_after.y - look.raid_after.x, maxf(look.raid_after.x, seconds))
+		if choice.person == NOBODY and not choice.market:  # once: these are who could go
+			moves.put("ask", 0.0)
+			moves.go("ask", 1.0, look.ask_after.y - look.ask_after.x, look.ask_after.x)
+	_after_person()
+
+
+func _after_person() -> void:
+	moves.instant = _instant()
+	var sent := choice.ready()
+	moves.go("aside", 1.0 if sent else 0.0, look.land_seconds, look.fly_seconds if sent else 0.0)
+	if not sent:
+		moves.put("verb", 0.0)
+		if verb != null:
+			_drop(verb)
+			verb = null
+	elif verb == null:
+		moves.put("verb", 0.0)
+		moves.go("verb", 1.0, 0.01, look.verb_after)
+	_light()
+
+
+## The lamps, and how dark the rest is.
+func _light() -> void:
+	for id in model.places():
+		var k := look.lamp_rest
+		if choice.site != 0 and id != choice.site and hand.held == NOBODY:
+			k = look.lamp_other
+		if id == marks.hot:
+			k = look.lamp_hot
+		moves.go("lamp%d" % id, k, 0.1)
+	var dark := look.raid_dark if not model.raid_of(choice.site).is_empty() else 0.0
+	moves.go("dark", maxf(dark, look.market_dark if choice.market else 0.0), look.dark_seconds)
+	_dirty = true
+
+
+func _preview(add: int) -> void:
+	line.add = add
+	line.next = model.next_line()
+	line.over = add > 0 and model.heat + add >= line.next
+
+
+func _process(dt: float) -> void:
+	if model == null:
+		return
+	hand.speed = lerpf(hand.speed, 0.0, minf(1.0, dt * 8.0))
+	if moves.step(dt) or _dirty or hand.held != NOBODY:
+		_dirty = false
+		_apply()
+
+
+## Draws all as `moves` and `choice` stand.
+func _apply() -> void:
+	_pose = CityViewStage.between(_from, _to, moves.at("cam", 1.0))
+	stage.stand(_pose)
+	var ground := {}
+	for id: int in model.sites:
+		var free := model.free.has(id)
+		ground[id] = Vector4(moves.at("own%d" % id), 1.0 if free else 0.0, 0.0 if free or id in model.ours or id in model.near else 1.0, 0.0)
+	stage.set_ground(ground)
+	var lamps := []
+	for id in model.places():
+		var p := stage.at(id)
+		lamps.append(Vector4(p.x, p.y, look.lamp_reach, moves.at("lamp%d" % id)))
+	stage.set_spots(lamps)
+	stage.set_fires(model.fires.map(func(id: int) -> Vector4: return Vector4(stage.at(id).x, stage.at(id).y, look.fire.x, look.fire.y)))
+	stage.set_hush(moves.at("dark"))
+	line.heat = moves.at("heat")
+	line.lines = model.lines
+	line.drawn = 1.0 if pulling != NOBODY else moves.at("heat+")
+	line.queue_redraw()
+	hand.money = roundi(moves.at("money"))
+	if choice.site != 0 and moves.at("name") >= 1.0 and _name == null:
+		_name = _sticker(model.sites[choice.site]["name"], UiTheme.HEADING, RaidSticker.YELLOW, -3.0).stamp_only()
+		_named = choice.site
+		_name.slap()
+	if _name != null:
+		var mid := marks.px(choice.site) + look.name_at - _name.size * 0.5
+		_name.position = mid.clamp(Vector2(12, 78), size - _name.size - Vector2(12, 12))
+	if choice.ready() and moves.at("verb") >= 1.0 and verb == null:
+		verb = _sticker(GO, UiTheme.DISPLAY, RaidSticker.PINK, -2.0)
+		verb.name = "Go"
+		verb.pressed.connect(go)
+		verb.position = look.verb_at - Vector2(verb.size.x, verb.size.y * 0.5)
+		verb.slap()
+	marks.hit = int(model.raid_of(choice.site).get("to", 0)) if moves.at("raid") >= 1.0 else 0
+	marks.held = hand.held != NOBODY
+	marks.queue_redraw()
+	hand.arrange()
+	_draw_plan()
+	_over.queue_redraw()
+
+
+func _sticker(word: String, step: int, fill: StringName, tilt: float) -> RaidSticker:
+	var s := RaidSticker.new(word, step, fill, tilt)
+	s.focus_mode = Control.FOCUS_NONE  # Enter, Tab and the arrows are the city's
+	add_child(s)
+	s.reset_size()
+	return s
+
+
+## The sticker comes off and is gone.
+func _drop(s: RaidSticker) -> void:
+	s.disabled = true
+	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if moves.instant or s.peel() <= 0.0:
+		s.queue_free()
+	else:
+		s.vinyl.motion_finished.connect(func(_k: StringName) -> void: s.queue_free(), CONNECT_ONE_SHOT)
+
+
+func _peel_name() -> void:
+	if _name != null:
+		_drop(_name)
+	_name = null
+	_named = 0
+
+
+# ---- pencil: red where they come if this run is made, yellow what a good would change
+
+func _draw_plan() -> void:
+	_pencil.begin()
+	var raid := model.raid_of(choice.site)
+	var share := moves.at("raid")
+	if not raid.is_empty() and share > 0.0:
+		if _route_of != choice.site:
+			_route_of = choice.site
+			_dashes = _cut(raid["way"])
+		var n := ceili(share * _dashes.size())
+		for i in n:
+			var dash: Array[PackedVector2Array] = [_dashes[i]]
+			if i == _dashes.size() - 1:
+				dash = PencilShapes.arrow(_dashes[i], 22.0, 5)
+			_pencil.stroke("way%d" % i, dash, GreasePencilMark.Ink.THREAT, 1.0, 0.0, false, 5, true)
+		if share >= 1.0:
+			_pencil.circle("hit", marks.px(int(raid["to"])), Vector2(34, 27), GreasePencilMark.Ink.THREAT, 9, 1.0, true)
+	if choice.market and hand.hot >= 0 and hand.hot < model.goods.size() and not hand.goods[hand.hot].shut:
+		if model.goods[hand.hot]["do"] == "repair":
+			_pencil.circle("aim", marks.px(CityViewModel.HOME) + Vector2(0, 8), Vector2(58, 44), GreasePencilMark.Ink.PLAN, 3, PencilSet.AUTO, true)
+		else:
+			_pencil.circle("aim", hand._tab(0).get_center(), Vector2(30, 19), GreasePencilMark.Ink.PLAN, 3, PencilSet.AUTO, true)
+	_pencil.end()
+
+
+## The raid's way (metres) as dashes on the screen, from where it comes into sight to just short of its target.
+func _cut(way: PackedVector2Array) -> Array[PackedVector2Array]:
+	var pts := PackedVector2Array()
+	var seen := Rect2(Vector2.ZERO, size).grow(-26.0)
+	for p in way:
+		var q := stage.pixel(p)
+		if (pts.is_empty() and seen.has_point(q)) or (not pts.is_empty() and q.distance_to(pts[-1]) > look.dash.y):
+			pts.append(q)
+	var out: Array[PackedVector2Array] = []
+	if pts.size() < 2:
+		return out
+	var end := stage.pixel(way[-1])
+	while pts.size() > 2 and pts[-1].distance_to(end) < 36.0:
+		pts.remove_at(pts.size() - 1)
+	pts = PencilShapes.chaikin(pts)
+	var dash := PackedVector2Array([pts[0]])
+	var run := 0.0
+	for i in range(1, pts.size()):
+		var from := pts[i - 1]
+		while from.distance_to(pts[i]) > 0.01:
+			var on := run < look.dash.x
+			var step := minf(from.distance_to(pts[i]), (look.dash.x if on else look.dash.x + look.dash.y) - run)
+			from = from.move_toward(pts[i], step)
+			run += step
+			if on:
+				dash.append(from)
+				if run >= look.dash.x - 0.01:
+					out.append(dash)
+					run = look.dash.x
+			elif run >= look.dash.x + look.dash.y - 0.01:
+				run = 0.0
+				dash = PackedVector2Array([from])
+	out.append(PackedVector2Array([pts[-1], pts[-1] + (end - pts[-1]).normalized() * 14.0]))
+	return out
+
+
+func _draw_tip() -> void:
+	if not _dashes.is_empty() and _route_of != 0 and moves.at("raid") > 0.0:
+		RaidBoardGlyphs.unit(_over, "TROOPER", _dashes[0][0], 14.0, Palette.PENCIL_THREAT)
+	if _tip != "":
+		CityViewMarks.words(_over, _tip, _tip_at, look.text_name, Palette.TEXT_HI, true)
+
+
+# ---- PULL OUT: only on the photo of who is locked at a place
+
+func _open_pull(i: int) -> void:
+	_close_pull()
+	pulling = i
+	_tip = ""
+	var cost := int(model.crew[i]["pull_out"])
+	_pull = _sticker(tr(PULL_OUT) % cost, UiTheme.HEADING, RaidSticker.YELLOW, 2.0)
+	_pull.pressed.connect(func() -> void: pulled_out.emit(i))
+	var r := hand.photos[i].area()
+	_pull.position = Vector2(r.get_center().x - _pull.size.x * 0.5, r.end.y + 6.0).clamp(Vector2(12, 80), size - _pull.size - Vector2(12, 12))
+	_pull.slap()
+	_preview(cost)
+	_dirty = true
+
+
+func _close_pull() -> void:
+	if pulling == NOBODY:
+		return
+	pulling = NOBODY
+	_drop(_pull)
+	_pull = null
+	_preview(model.free[choice.site]["heat"] if choice.site != 0 else 0)
+	_dirty = true
+
+
+# ---- what the player does
+
+func _gui_input(event: InputEvent) -> void:
+	if model == null:
+		return
+	if event is InputEventMouseMotion:
+		_point(event as InputEventMouseMotion)
+	elif event is InputEventMouseButton:
+		var b := event as InputEventMouseButton
+		if b.button_index == MOUSE_BUTTON_LEFT:
+			if b.pressed:
+				_press(b.position)
+			else:
+				_release(b.position)
+			accept_event()
+		elif b.button_index == MOUSE_BUTTON_RIGHT and b.pressed:
+			if hand.held != NOBODY:
+				_let_go()
+			else:
+				undo()
+			accept_event()
+
+
+func _point(e: InputEventMouseMotion) -> void:
+	hand.pointer = e.position
+	if _down != NOBODY and not e.button_mask & MOUSE_BUTTON_MASK_LEFT:  # let go outside the window
+		_let_go()
+	if _down != NOBODY and hand.held == NOBODY and e.position.distance_to(_down_at) > look.drag_from:
+		hand.held = _down
+		_light()
+	var hot := 0
+	if hand.held != NOBODY:
+		hand.speed = lerpf(hand.speed, e.velocity.x, 0.35)
+		hot = marks.free_at(e.position, look.drop_reach)
+		hand.photos[hand.held].slash = hot == 0 and marks.other_at(e.position, look.point_reach * 1.5) != 0
+	else:
+		var posted := hand.photo_at(e.position)
+		hand.hot_posted = posted if posted >= 0 and posted != choice.person else -1
+		hand.hot = hand.slot_at(e.position)
+		_tip = ""
+		if hand.hot_posted >= 0 and pulling == NOBODY:
+			var r := hand.photos[hand.hot_posted].area()
+			_tip = tr(HOLDS) % tr(model.sites[int(model.crew[hand.hot_posted]["site"])]["name"])
+			_tip_at = Vector2(clampf(r.get_center().x, 80.0, size.x - 80.0), r.end.y + 18.0)
+		if posted < 0 and hand.hot < 0:
+			hot = marks.free_at(e.position, look.point_reach)
+	if hot != marks.hot:
+		marks.hot = hot
+		_light()
+	_dirty = true
+
+
+func _press(at: Vector2) -> void:
+	hand.pointer = at
+	var tab := hand.tab_at(at)
+	if tab >= 0:
+		show_market(tab == 1)
+		return
+	var slot := hand.slot_at(at)
+	if slot >= 0:
+		if choice.market:
+			_buy(slot)
+		else:
+			_down = model.in_hand()[slot]
+			_down_at = at
+		return
+	var who := hand.photo_at(at)
+	if who >= 0:
+		if who == choice.person:
+			_down = who
+			_down_at = at
+		else:
+			_open_pull(who)
+		return
+	var site := marks.free_at(at, look.point_reach)
+	if site != 0:
+		if site != choice.site:
+			pick_site(site)
+		return
+	if moves.running():  # nothing there: it only ends what moves
+		end_motion()
+	else:
+		undo()
+
+
+func _release(at: Vector2) -> void:
+	var i := _down
+	_down = NOBODY
+	if i == NOBODY:
+		return
+	if hand.held == NOBODY:  # a click
+		if i == choice.person:
+			person_opened.emit(i)
+		elif not send_person(i):
+			_refuse(i)
+		return
+	var site := marks.free_at(at, look.drop_reach)
+	hand.photos[i].slash = false
+	hand.held = NOBODY
+	if site == 0 or not i in model.at_hand():
+		if choice.person == i:
+			choice.person = NOBODY
+		_refuse(i)
+		_after_person()
+		return
+	var was := choice.site
+	choice.person = NOBODY
+	choice.send(model, i)
+	if site != was:
+		choice.pick(model, site)
+		_follow(look.lean_seconds if was == 0 else look.shift_seconds)
+	else:
+		_after_person()
+
+
+## A photo held by the pointer goes back to where it was.
+func _let_go() -> void:
+	_down = NOBODY
+	if hand.held != NOBODY:
+		hand.photos[hand.held].slash = false
+		hand.held = NOBODY
+		_light()
+
+
+func _buy(slot: int) -> void:
+	if slot >= model.goods.size():
+		return
+	if hand.goods[slot].shut:
+		_refuse(100 + slot)
+	else:
+		bought.emit(String(model.goods[slot]["do"]))
+
+
+func _refuse(what: int) -> void:
+	hand.refused = what
+	moves.instant = _instant()
+	moves.put("shake", 1.0)
+	moves.go("shake", 0.0, look.shake_seconds)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var k := event as InputEventKey
+	if k == null or not k.pressed or k.echo or model == null or not is_visible_in_tree():
+		return
+	var used := true
+	match k.keycode:
+		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:
+			var slot := k.keycode - KEY_1
+			if choice.market:
+				_buy(slot)
+			elif slot < model.in_hand().size():
+				var i: int = model.in_hand()[slot]
+				if i != choice.person and not send_person(i):
+					_refuse(i)
+		KEY_ENTER, KEY_KP_ENTER:
+			go()
+		KEY_BACKSPACE:
+			undo()
+		KEY_TAB:
+			show_market(not choice.market)
+		KEY_LEFT, KEY_RIGHT:
+			pick_site(choice.next_site(model, -1 if k.keycode == KEY_LEFT else 1))
+		_:
+			used = moves.running() and not k.keycode in [KEY_ESCAPE, KEY_H, KEY_C]
+			if used:
+				end_motion()
+	if used:
+		get_viewport().set_input_as_handled()
+

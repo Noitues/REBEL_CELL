@@ -20,6 +20,10 @@ const DUST_ORDER := 12
 const LIE := 4.0
 ## Seconds foam that was flung about is seen.
 const FLUNG := 0.8
+## It is as bright as foam so many seconds old.
+const FRESH := 0.3
+## And flies so many times as far as a stone.
+const FOAM_FAR := 3.0
 const GO := 0.4
 const DUST_AT := 0.08
 ## What is left of a roadblock lies this much longer.
@@ -95,8 +99,8 @@ func dust(at: Vector3, share: float = 1.0) -> void:
 	_clouds.append({"node": node, "mat": mat, "t": DUST_AT * look.dust_seconds})  # it is there with the blow
 
 
-## A pale light on the street where something heavy lands at world point `at`, for a moment.
-func flash(at: Vector3, share: float) -> void:
+## A light on the street where something heavy lands or fire takes hold at world point `at`, for a moment.
+func flash(at: Vector3, share: float, tone: Color = look.impact) -> void:
 	if Settings.reduce_effects:
 		return
 	var node := MeshInstance3D.new()
@@ -107,7 +111,7 @@ func flash(at: Vector3, share: float) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = FLASH
 	mat.render_priority = CRACK_ORDER
-	mat.set_shader_parameter(&"tone", look.impact)
+	mat.set_shader_parameter(&"tone", tone)
 	node.material_override = mat
 	add_child(node)
 	_flashes.append({"node": node, "mat": mat, "t": 0.0})
@@ -127,7 +131,8 @@ func throw(at: Vector3, count: int, kind: String, along: Vector3 = Vector3.ZERO)
 			var foam := ShaderMaterial.new()
 			foam.shader = FOAM
 			foam.render_priority = ORDER
-			foam.set_shader_parameter(&"front", 1000.0)
+			foam.set_shader_parameter(&"front", FRESH)
+			foam.set_shader_parameter(&"burst", Vector3(at.x, at.z, 1.0))
 			foam.set_shader_parameter(&"tone", look.foam_body)
 			b.material_override = foam
 		else:
@@ -144,11 +149,11 @@ func throw(at: Vector3, count: int, kind: String, along: Vector3 = Vector3.ZERO)
 		if along != Vector3.ZERO:  # ahead of what struck, fanned to both sides
 			var turn := (float(i) / maxf(1.0, HALVES - 1.0) - 0.5) * 2.0 if half else (RaidBoardEffects.luck(i + 70) - 0.5) * 2.4
 			way = Vector2(along.x, along.z).rotated(turn * 1.15)
-		b.position = at + Vector3(way.x, 0.6, way.y) * 2.0
+		b.position = at + Vector3(way.x, 0.6, way.y) * (2.0 if kind != "FOAM" else lerpf(1.4, 2.2, RaidBoardEffects.luck(i + 11)))
 		b.rotation = Vector3(i * 1.7, i * 2.3, i * 0.9) if not half else Vector3(0.3 * (i % 3), i * 2.3, 0.25 * (i % 2))
 		b.scale = Vector3.ONE * size
 		add_child(b)
-		var far := lerpf(12.0, 34.0, RaidBoardEffects.luck(i + 60)) * (0.6 if slab else 1.0) * lerpf(1.0, bulk * bulk, 0.9) * (0.5 if kind == "RAM" else 1.0) * (0.75 if along != Vector3.ZERO else 1.0)  # it stays round the place it came from
+		var far := lerpf(12.0, 34.0, RaidBoardEffects.luck(i + 60)) * (0.6 if slab else 1.0) * lerpf(1.0, bulk * bulk, 0.9) * (0.5 if kind == "RAM" else FOAM_FAR if kind == "FOAM" else 1.0) * (0.75 if along != Vector3.ZERO else 1.0)  # it stays round the place it came from
 		if half:  # heavy: a short hop and a slide
 			far = HALF_FAR * (1.0 + 0.35 * (i % 2)) * bulk
 		_stones.append({"node": b, "v": Vector3(way.x * far, lerpf(26.0, 74.0, RaidBoardEffects.luck(i + 20)) * (0.45 if half else 0.6 if slab else 1.0) * lerpf(1.0, bulk, 0.6), way.y * far), "spin": Vector3(way.y, way.x, 1.0) * lerpf(4.0, 14.0, RaidBoardEffects.luck(i + 5)) * (0.4 if half else 1.0), "t": -STAY if kind == "WALL" else LIE - FLUNG if kind == "FOAM" else 0.0, "size": size, "rest": 0.24 if half else 0.5, "floor": at.y})

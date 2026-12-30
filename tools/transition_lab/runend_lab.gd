@@ -7,10 +7,17 @@ extends Control
 const SETTLE := 14
 const HOLD := 0.5
 const READ := 0.8
-const EDGES := {"D4_taken": RunEndStage.TAKEN, "D3": RunEndStage.DOWN, "D3_map": RunEndStage.DOWN_STREET}
+## How far D3 has come when H5 takes over: the face has just run out (seconds).
+const BEFORE := 1.45
+const EDGES := {"D4_taken": RunEndStage.TAKEN, "D3": RunEndStage.DOWN, "D3_map": RunEndStage.DOWN_STREET,
+	"H5_last": LastLightsStage.LAST, "H5_stop": LastLightsStage.STOP}
+## The lost of the H5 fixture, first to last; the run's own runner is the newest.
+const LOST := [["VESPER", &"ghost"], ["ROOK", &"breaker"], ["MOTH", &"ghost"], ["JAX", &"breaker"]]
+const LIVING := [["DRIFT", &"breaker"], ["HEX", &"ghost"], ["ONYX", &"breaker"]]
 
 var street: StreetRouteView = null
 var stage: RunEndStage = null
+var lights: LastLightsStage = null
 var _args: Dictionary = {}
 
 
@@ -54,6 +61,9 @@ func _start(s: NetrunSession) -> void:
 	var op := s.run.operative
 	var cfg := RunManager.config()
 	var edge: StringName = EDGES[String(_args.get("edge", "D4_taken"))]
+	if edge == LastLightsStage.LAST or edge == LastLightsStage.STOP:
+		await _h5(edge, op)
+		return
 	var fight: Control = null
 	if edge == RunEndStage.DOWN:
 		fight = await _fight(s)
@@ -76,6 +86,47 @@ func _start(s: NetrunSession) -> void:
 		_press_on.call_deferred()
 	stage.rested.connect(_end_film)
 	stage.play()
+
+
+## The end of a campaign over the lab's small campaign (six districts ours).
+func _h5(edge: StringName, op: OperativeState) -> void:
+	var people: Array[Dictionary] = []
+	for who: Array in (LOST if edge == LastLightsStage.LAST else LIVING):
+		people.append({"name": who[0], "class_id": who[1], "id": StringName(String(who[0]).to_lower())})
+	var paper: Control = null
+	if edge == LastLightsStage.LAST:
+		var newest := {"class_id": op.class_id, "id": op.id, "name": op.name}
+		people.append(newest)
+		stage = RunEndStage.new()
+		add_child(stage)
+		stage.setup(RunEndStage.DOWN_STREET, street, newest, {})
+		stage.seek(BEFORE)
+	else:
+		street.visible = false
+		paper = Control.new()
+		paper.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var sheet := PaperSheet.new()
+		paper.add_child(sheet)
+		sheet.position = Vector2(size.x * 0.2, size.y * 0.06)
+		sheet.size = Vector2(size.x * 0.6, size.y)
+	var campaign := CityLabCampaign.new()
+	var city := CityViewStage.new(load(CityViewLookData.CONFIG_PATH) as CityViewLookData)
+	city.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(city)
+	city.open(CityLabCampaign.city, CityLabCampaign.MAP, campaign.from, campaign.to, size)
+	city.sharpen()
+	lights = LastLightsStage.new()
+	add_child(lights)
+	lights.setup(edge, LastGround.new(city, campaign.model(), RunEndLookData.shipped()), people, stage, paper)
+	for i in SETTLE:
+		await get_tree().process_frame
+	if _args.has("stills"):
+		await _stills(null)
+		return
+	await get_tree().create_timer(HOLD).timeout
+	print("RUNEND start frame %d" % Engine.get_process_frames())
+	lights.rested.connect(_end_film)
+	lights.play()
 
 
 ## The last fight's loot, one sticker taken: the sheet the run leaves behind.
@@ -142,13 +193,16 @@ func _fight(s: NetrunSession) -> Control:
 func _stills(fight: Control) -> void:
 	var dir := String(_args.get("out", "user://runend"))
 	DirAccess.make_dir_recursive_absolute(dir)
-	if stage.edge == RunEndStage.DOWN:
+	if lights == null and stage.edge == RunEndStage.DOWN:
 		_lose(fight)
 		for i in 8:
 			await get_tree().process_frame
 		stage.photo_due.emit()
 	for tok in String(_args["stills"]).split(","):
-		stage.seek(float(tok))
+		if lights != null:
+			lights.seek(float(tok))
+		else:
+			stage.seek(float(tok))
 		for i in 4:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw

@@ -1,0 +1,61 @@
+class_name LastGround
+extends RefCounted
+## Our ground in the city view when a campaign ends (storyboard H5): the city rises under the picture from our HQ to its pose at
+## rest, and our districts go dark one after another, the farthest from the HQ first, the HQ last. View only.
+
+var stage: CityViewStage = null
+var _look: RunEndLookData = null
+var _model: CityViewModel = null
+var _order: Array[int] = []
+var _rest := Vector3.ZERO
+var _close := Vector3.ZERO
+
+
+## `p_stage` is open; `model` says whose ground is whose.
+func _init(p_stage: CityViewStage, model: CityViewModel, look: RunEndLookData) -> void:
+	stage = p_stage
+	_model = model
+	_look = look
+	stage.set_places(model)
+	_order = model.ours.duplicate()
+	var mid := stage.at(CityViewModel.HOME)
+	_order.sort_custom(func(a: int, b: int) -> bool:
+		var x := stage.at(a).distance_squared_to(mid)
+		var y := stage.at(b).distance_squared_to(mid)
+		return x > y if x != y else a < b)
+	_rest = stage.rest(model)
+	_close = Vector3(mid.x, mid.y, _rest.z * look.city_close)
+	rise(1.0, 1.0)
+	set_out(0.0)
+
+
+## Our districts in the order they go dark.
+func order() -> Array[int]:
+	return _order.duplicate()
+
+
+## The city between our HQ from near (0) and its pose at rest (1); it is `seen` that much.
+func rise(k: float, seen: float) -> void:
+	stage.modulate.a = seen
+	stage.stand(CityViewStage.between(_close, _rest, k))
+
+
+## `k` (0 .. 1) of our ground is dark. A district goes in hard steps, as a house does.
+func set_out(k: float) -> void:
+	var state := {}
+	for id: int in _model.sites:
+		state[id] = Vector4(0.0, 0.0, 0.0 if id in _model.near or id in _model.ours else 1.0, 0.0)
+	for i in _order.size():
+		state[_order[i]] = Vector4(power(i, k), 0.0, 0.0, 0.0)
+	stage.set_ground(state)
+
+
+## What burns still (0 .. 1) in district `i` of the order when `k` of all is dark.
+func power(i: int, k: float) -> float:
+	var gone := clampf(k * _order.size() - float(i), 0.0, 1.0)
+	return 1.0 - ceilf(gone * _look.district_steps - 0.001) / _look.district_steps
+
+
+## Our HQ on the screen (px).
+func home() -> Vector2:
+	return stage.pixel(stage.at(CityViewModel.HOME))
