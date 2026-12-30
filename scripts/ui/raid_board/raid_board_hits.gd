@@ -29,6 +29,8 @@ var stage: RaidBoardStage
 var model: RaidBoardModel
 ## Where the camera is knocked to now (px).
 var kick := Vector2.ZERO
+## Seconds from a frame to the crash of the roadblock that breaks in it.
+var ram_after := 0.0
 var _glow: GradientTexture2D
 var _list: Array[Dictionary] = []  # {kind, at: city metres, corner (-1 = none), t: seconds since it struck, less than 0 before}
 var _flares: Array[Dictionary] = []  # the fire takes a group: {at: city metres, t: as above, share: how hard}
@@ -39,6 +41,7 @@ func _init(p_look: RaidBoardLookData, p_stage: RaidBoardStage) -> void:
 	look = p_look
 	stage = p_stage
 	name = "Hits"
+	ram_after = look.ram_charge
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -62,7 +65,7 @@ static func between(before: Dictionary, now: Dictionary) -> Array[Dictionary]:
 	var box := RaidBoardMarks.fresh_box(before, now)
 	if box >= 0:
 		out.append({"kind": "BOX", "corner": -1, "street": box, "us": []})
-	for e: float in before["roadblocks"]:
+	for e: float in before["roadblocks"] if not now["did"] in ["moved", "gate"] else []:  # lifted or opened, not broken
 		if (now["roadblocks"] as Array).has(e) or (now["containers"] as Array).has(e):
 			continue
 		if (before["units"] as Array).any(func(u: Dictionary) -> bool: return int(u["smash"]) == int(e)):
@@ -93,7 +96,7 @@ func strike(p_model: RaidBoardModel, before: Dictionary, now: Dictionary, walk: 
 	for q in between(before, now):
 		var box: bool = q["kind"] == "BOX"
 		var at: Vector2 = model.corners[int(q["corner"])] if int(q["corner"]) >= 0 else model.middle(int(q["street"]))[0]
-		_list.append({"kind": q["kind"], "at": at, "corner": q["corner"], "t": -look.drop_seconds if box else (-look.ram_charge if q["kind"] == "WALL" else 0.0)})
+		_list.append({"kind": q["kind"], "at": at, "corner": q["corner"], "t": -look.drop_seconds if box else (-ram_after if q["kind"] == "WALL" else 0.0)})
 		if q["kind"] in ["WALL", "BOX"]:
 			stage.quiet(at, look.effect_radius * 1.6)
 		if q["kind"] == "FOAM":
