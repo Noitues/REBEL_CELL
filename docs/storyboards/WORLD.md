@@ -95,7 +95,7 @@ world.pixel(metres, height)                  # where a point is on the screen, f
 - **Their HQ** is `world.core`, a `GenomeCore`: 200 m wide, about 720 m high; `set_tower(bars, gate)` lights its five parts, `core.set_levels([...])` lets a power run or flare.
 - **It never** saves, loads or changes state (rule 4 of CLAUDE.md).
 
-**The layer over the city** (`content/config/world_city_layer.tres`, made by `tools/world/make_city_layer.gd`): which street each site uses (the rules' own numbers), which two more its other sites use (`others`), 379 front houses raised, 37 houses gone under the Core. The browser's file is not changed: streets, crossings, blocks, sites and house numbers stay as they are (tested). `CityMeshes` lays it on, so every view sees the same city.
+**The layer over the city** (`content/config/world_city_layer.tres`, made by `tools/world/make_city_layer.gd`): which street each site uses (the rules' own numbers), which two more its other sites use (`others`), 368 front houses raised, 37 houses gone under the Core. The browser's file is not changed: streets, crossings, blocks, sites and house numbers stay as they are (tested). `CityMeshes` lays it on, so every view sees the same city.
 
 **Solace's ground, checked:** 400 m would take 12 streets away, one of them a main road. At 200 m the Core stands on the crossing where its own four side streets meet and covers their last 100 m, in the picture only. No recorded raid comes nearer than 308 m.
 

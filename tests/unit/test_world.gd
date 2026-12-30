@@ -64,9 +64,11 @@ func test_every_site_has_a_street_for_three_lanes() -> void:
 			var which := layer.street_of(id, stretch)
 			assert_false(seen.has(which), "%s: stretch %d is a street of its own" % [_campaign.sites[id]["name"], stretch])
 			seen[which] = true
-			var plan := WorldStreetPlan.of(city, which.x, _campaign.sites[id]["at"], 420.0, 0.1, which.y == 1)
+			var plan := layer.plan_of(city, id, _campaign.sites[id]["at"], 420.0, 0.1, stretch)
 			plan.rooms(8, StreetR2OneCity.floor_bu(), 0.12)
 			assert_eq(plan.columns.size(), 8, "%s, %d: columns" % [_campaign.sites[id]["name"], stretch])
+			if id == CityViewModel.THEIRS:  # its houses stay low: the Core is looked at over their roofs
+				continue
 			var most := PackedInt32Array([4, 4, 4, 4, 4, 4, 2])  # the longest run the rules make
 			plan.rooms(8, StreetR2OneCity.floor_bu(), 0.12, most)
 			assert_eq(plan.columns.size(), most.size(), "%s, %d: steps" % [_campaign.sites[id]["name"], stretch])
