@@ -28,6 +28,7 @@ var _leaves: Array[String] = []
 var start: Variant = null
 var _flying: Tween = null
 var _taken := false
+var _built := false
 
 
 func _init() -> void:
@@ -63,6 +64,9 @@ func build() -> void:
 	first.queue_redraw()
 	rest.queue_redraw()
 	UiTheme.apply(self)
+	if _built:
+		MotionSkip.complete_all.call_deferred(self, null)  # only the opening writes; a turned page is there
+	_built = true
 
 
 func turn_to(i: int) -> void:

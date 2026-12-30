@@ -297,6 +297,8 @@ func _show() -> void:
 		close_now()
 	else:
 		_phase = &""
+		# All is quiet when the page has landed: the pencil is done writing too.
+		MotionSkip.complete_all(_page, null)
 
 
 func _ease(span: Vector2) -> float:

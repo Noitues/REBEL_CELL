@@ -93,6 +93,9 @@ func _still(panels: PanelLayer, screen: String, what: String) -> void:
 
 func _film(panels: PanelLayer) -> void:
 	Settings.reduce_motion = false
+	await _until(_cities_ready, "the city")
+	await _rest()
+	await _rest()  # it has faded in
 	match _edge:
 		"PB":
 			panels.open(&"hq")
