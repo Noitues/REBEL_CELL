@@ -21,7 +21,7 @@ const PATH := "res://content/config/run_end_look.tres"
 @export var trim_gain := 1.0
 ## What is left of a light that is out, and how strong the last corporate sign burns.
 @export var out_share := 0.03
-@export var sign_gain := 1.0
+@export var sign_gain := 5.0
 ## The lamp over our door: colour, energy, reach (BU), how far in front of the wall and over the ground (BU).
 @export var door_color := Color.WHITE
 @export var door_energy := 17.0
@@ -76,6 +76,16 @@ const PATH := "res://content/config/run_end_look.tres"
 ## A lost run: how bright the street is once the fight has fallen away, and at the end (shares of its own brightness).
 @export var dark_first := 0.45
 @export var dark_last := 0.16
+
+## A lost run: their last sign fills this share of the height, its middle here (shares of the picture); its light on wall and road
+## (energy, BU out of the wall), its picture in the wet road (strength, how much longer, how near to the wall: 0 at its foot, 1 mirrored).
+@export var sign_high := 0.15
+@export var sign_at := Vector2(0.2, 0.24)
+@export var sign_energy := 40.0
+@export var sign_lamp_out := 3.0
+@export var sign_wet := 0.5
+@export var wet_smear := 1.8
+@export var wet_near := 0.7
 
 @export_group("The person")
 ## The photo (px at 1080 lines), its tilt, its gap to the door, the size it drops from.

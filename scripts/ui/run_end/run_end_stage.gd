@@ -55,6 +55,7 @@ var _lamp: OmniLight3D = null
 var _ours: HouseOurs = null
 var _corp_sign: ShaderMaterial = null
 var _corp_emit := 0.0
+var _wet: ShaderMaterial = null
 var _face: FallingBits = null
 var _shade: ColorRect = null
 var _print: SubViewport = null
@@ -280,7 +281,7 @@ func _build_house() -> void:
 	var fr := StreetRoomKit.frame_of(_door_room(String(room["bld"])))
 	if house == null or fr.is_empty() or edge != TAKEN:
 		return
-	_hero = _hero_pose()
+	_hero = _frame_on(_house_corners(), _look.hero_high, _look.hero_at)
 	_pose_in = _closer(_hero)
 	_find_lamps()
 	var at: Vector2 = (fr["origin"] as Vector2) - (fr["t"] as Vector2) * _look.door_out
@@ -302,29 +303,37 @@ func _closer(p: NetrunPose) -> NetrunPose:
 	return NetrunPose.make(p.F, p.yaw, p.pitch, p.dist * (1.0 - _look.creep), p.lens, p.sx, p.sy)
 
 
-## The street's own view of the house, so close that it fills its share of the picture from the door to the roof line.
-func _hero_pose() -> NetrunPose:
+## The corners of our house, door to roof line.
+func _house_corners() -> Array:
+	var out: Array = []
+	for i in 8:
+		var q := house.plan.position + house.plan.size * Vector2(i & 1, (i >> 1) & 1)
+		out.append([q.x, q.y, house.ground if i < 4 else house.roof])
+	return out
+
+
+## The street's own view, so close that `points` fill the share `high` of the picture's height with their middle on `spot` (shares).
+func _frame_on(points: Array, high: float, spot: Vector2) -> NetrunPose:
 	var rg: Dictionary = NetrunArtConfigData.shipped().rig
 	var w: float = rg["ref_w"]
 	var h: float = rg["ref_h"]
 	var p := NetrunPose.make(_pose.F, _pose.yaw, _pose.pitch, _pose.dist, _pose.lens, _pose.sx, _pose.sy)
 	for turn in HERO_TURNS:
 		var box := Rect2()
-		for i in 8:
-			var q := house.plan.position + house.plan.size * Vector2(i & 1, (i >> 1) & 1)
-			var at: Array = p.proj([q.x, q.y, house.ground if i < 4 else house.roof])
+		for i in points.size():
+			var at: Array = p.proj(points[i])
 			if at.is_empty():
 				return _pose
 			box = Rect2(Vector2(at[0], at[1]), Vector2.ZERO) if i == 0 else box.expand(Vector2(at[0], at[1]))
 		# Slide the focus so that the house stands on its spot, then come nearer.
-		var off := box.get_center() - Vector2(w, h) * _look.hero_at
+		var off := box.get_center() - Vector2(w, h) * spot
 		var per := p.dist * float(rg["sensor_mm"]) / (p.lens * w)
 		var f := p.dir()
 		var right := NetrunArtUnits.norm3(NetrunArtUnits.cross3(f, [0.0, 0.0, 1.0]))
 		var up := NetrunArtUnits.cross3(right, f)
 		for k in 3:
 			p.F[k] += (float(right[k]) * off.x - float(up[k]) * off.y) * per
-		p.dist *= box.size.y / (h * _look.hero_high)
+		p.dist *= box.size.y / (h * high)
 	return p
 
 
@@ -366,6 +375,50 @@ func _find_corp_sign(room: Dictionary) -> void:
 		_corp_sign = node.mesh.surface_get_material(0) as ShaderMaterial
 		_corp_sign.set_shader_parameter(HousePower.PARAM, Vector4())  # also when it hangs on this very house
 		_corp_emit = float(_corp_sign.get_shader_parameter(&"emit"))
+		_shine(node)
+		var at := node.global_transform * node.mesh.get_aabb()
+		var c := at.get_center()
+		_hero = _frame_on([[c.x, -c.z, at.position.y], [c.x, -c.z, at.end.y]], _look.sign_high, _look.sign_at)
+		_pose_in = _closer(_hero)
+
+
+## What the last sign does to the street: its light on the wall and the road before it, and its picture upside down in the wet.
+func _shine(node: MeshInstance3D) -> void:
+	var at := node.global_transform * node.mesh.get_aabb()
+	var board := _corp_sign.get_shader_parameter(&"board") as Texture2D
+	var room := StreetRoomKit.frame_of(_last_room())
+	if board == null or room.is_empty():
+		return
+	var ground := house.ground if house != null else 0.0
+	var low := MeshInstance3D.new()
+	low.mesh = node.mesh
+	low.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_wet = ShaderMaterial.new()
+	_wet.shader = preload("res://shaders/run_end/sign_wet.gdshader")
+	_wet.set_shader_parameter(&"board", board)
+	low.material_override = _wet
+	# Longer in the road than on the wall: rain smears it towards us.
+	var long := _look.wet_smear
+	low.transform = Transform3D(Basis(Vector3.RIGHT, Vector3.DOWN * long, Vector3.BACK), Vector3(0.0, ground + long * at.position.y - (at.position.y - ground) * _look.wet_near, 0.0)) * node.global_transform
+	street.rig.view.add_to_layer(&"props", low)
+	var img := board.get_image()
+	var hue := Palette.HARM
+	if img != null:
+		if img.is_compressed():
+			img.decompress()
+		img.resize(1, 1, Image.INTERPOLATE_LANCZOS)
+		hue = img.get_pixel(0, 0)
+	hue.s = minf(1.0, hue.s * 1.6)
+	hue.v = 1.0
+	var out := -(room["t"] as Vector2) * _look.sign_lamp_out
+	_lamp = OmniLight3D.new()
+	_lamp.name = "TheirSign"
+	_lamp.position = at.get_center() + Vector3(out.x, 0.0, -out.y)
+	_lamp.light_color = hue
+	_lamp.omni_range = _look.door_range
+	_lamp.shadow_enabled = false
+	_lamp.light_energy = 0.0
+	street.rig.view.add_to_layer(&"props", _lamp)
 
 
 ## The room the run stands in (the last one, or where it ended).
@@ -392,7 +445,7 @@ func _seek_house() -> void:
 	var theirs := 1.0 - _k(&"theirs_off")
 	var ours := _k(&"ours_on")
 	house.set_shares(theirs, HouseOurs.climbed(ours, _look))
-	if _lamp != null:
+	if _lamp != null and edge == TAKEN:
 		_lamp.light_energy = _look.door_energy * HouseOurs.climbed(ours, _look)
 	if _ours != null:
 		var w: Array = _look.times[String(edge)]["ours_on"]
@@ -401,13 +454,18 @@ func _seek_house() -> void:
 		l.light_energy = float(_near[l]) * lerpf(1.0, _look.near_lamps, 1.0 - theirs)
 	if street.overlay != null:
 		street.overlay.modulate.a = theirs
-	var from := _pose if _hero == null else _pose.mix(_hero, smoothstep(0.0, 1.0, _k(&"push")))
+	# Behind a lost fight the street already stands as it will be seen.
+	var near := 1.0 if edge == DOWN else smoothstep(0.0, 1.0, _k(&"push"))
+	var from := _pose if _hero == null else _pose.mix(_hero, near)
 	street.rig.set_pose(from.mix(_pose_in, smoothstep(0.0, 1.0, _k(&"creep"))))
 	if edge != TAKEN:
 		# The last thing that burns on the dark street, and its light on the wet road.
 		if _corp_sign != null:
 			var on := _flicker(_k(&"sign"))
 			_corp_sign.set_shader_parameter(&"emit", _corp_emit * lerpf(1.0 - _k(&"dim"), _look.sign_gain, on))
+			if _wet != null:
+				_wet.set_shader_parameter(&"emit", _look.sign_wet * on)
+				_lamp.light_energy = _look.sign_energy * on
 	if sheet != null and is_instance_valid(sheet):
 		var s := _k(&"sheet")
 		sheet.position.y = _sheet_at + size.y * 1.1 * s * s
