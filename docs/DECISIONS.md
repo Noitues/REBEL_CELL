@@ -38,6 +38,10 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 - The new raid view (real night city, streets as blueprint) is approved and replaces RAID_R9 (a). The pause menu keeps its look. Weapon and device stickers are dropped.
 - The looks of the netrun and the UI panels are approved in the art session, not on this branch. Everything else is decided here.
 
+### 2026-12-30 — Raid units act when a trap catches them
+- `scripts/ui/raid_board/raid_board_acts.gd` and `raid_board_acts_hold.gd`: one act per kind of unit for foam and fire. A FIRE act says when the machine is down (`settles`); the board's cue "settled" waits for it. The other traps keep `settle_seconds`.
+- Schema `RaidBoardLookData`: three colours more (`soot`, `soot_stain`, `soot_first`). Scout, trooper and commander models rebuilt with knees, a separate head and a split arm.
+
 ### 2026-12-30 — docs/CURRENT.md; raid board package 0
 - **CURRENT.md.** The designer asked for one page of what is current. It goes before every other document; a change of a rule, look or build changes it in the same commit.
 - **Camera.** Only named combos dive, plus one unnamed trap, wall or container combo a turn, none after a name in that turn. The same name again in one raid stays on the map (1.2 s). Names and trap kinds are long once per campaign: `RaidBoardView.open(..., seen)` takes what was seen, `event.seen` gives it back for the save (not saved yet).
