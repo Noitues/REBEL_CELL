@@ -20,6 +20,8 @@ const DUST_ORDER := 12
 const LIE := 4.0
 ## Seconds foam that was flung about is seen.
 const FLUNG := 0.8
+## It is as bright as foam so many seconds old.
+const FRESH := 0.3
 const GO := 0.4
 const DUST_AT := 0.08
 ## What is left of a roadblock lies this much longer.
@@ -95,8 +97,8 @@ func dust(at: Vector3, share: float = 1.0) -> void:
 	_clouds.append({"node": node, "mat": mat, "t": DUST_AT * look.dust_seconds})  # it is there with the blow
 
 
-## A pale light on the street where something heavy lands at world point `at`, for a moment.
-func flash(at: Vector3, share: float) -> void:
+## A light on the street where something heavy lands or fire takes hold at world point `at`, for a moment.
+func flash(at: Vector3, share: float, tone: Color = look.impact) -> void:
 	if Settings.reduce_effects:
 		return
 	var node := MeshInstance3D.new()
@@ -107,7 +109,7 @@ func flash(at: Vector3, share: float) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = FLASH
 	mat.render_priority = CRACK_ORDER
-	mat.set_shader_parameter(&"tone", look.impact)
+	mat.set_shader_parameter(&"tone", tone)
 	node.material_override = mat
 	add_child(node)
 	_flashes.append({"node": node, "mat": mat, "t": 0.0})
@@ -127,7 +129,8 @@ func throw(at: Vector3, count: int, kind: String, along: Vector3 = Vector3.ZERO)
 			var foam := ShaderMaterial.new()
 			foam.shader = FOAM
 			foam.render_priority = ORDER
-			foam.set_shader_parameter(&"front", 1000.0)
+			foam.set_shader_parameter(&"front", FRESH)
+			foam.set_shader_parameter(&"burst", Vector3(at.x, at.z, 1.0))
 			foam.set_shader_parameter(&"tone", look.foam_body)
 			b.material_override = foam
 		else:

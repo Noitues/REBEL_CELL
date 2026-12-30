@@ -9,8 +9,16 @@ const SMOKE := preload("res://shaders/raid_board/raid_smoke.gdshader")
 const CAR := preload("res://assets/raid/props/car.glb")
 ## Seconds an effect takes to go once its frame has it no longer.
 const GONE := 0.5
-## How far (metres) an effect may still have to run when it is shown at once.
-const ALL := 100000.0
+## Seconds an effect may still have to run when it is shown at once.
+const ALL := 1000.0
+## An effect is at a city point when one of its own is this near (metres).
+const THERE := 48.0
+## The light that runs with the fire: how long (seconds) a place shines more as it comes, how far ahead of it, and how much.
+const RUNNING := 0.55
+const RUNNING_EARLY := 0.12
+const RUNNING_LIGHT := 1.0
+## What a fire that burns low gives of its light at its height.
+const REST_LIGHT := 0.6
 const CORNER_REACH := 26.0
 ## Draw order: over the blueprint (1).
 const OVER := 3
@@ -32,7 +40,7 @@ const BEHIND := 0.35
 const PYRE_BEHIND := 1.3
 const SCORCH := preload("res://shaders/raid_board/raid_scorch.gdshader")
 const UNDER := 2
-const FOAM_ROWS := 11
+const FOAM_ROWS := 14
 const FOAM_LESS := 0.85
 ## How a wreck wears its paint: burnt, its lamps dead.
 const WRECK := {"hot": 1.0, "wear": 1.2, "dim": 0.75, "blink": 1.0}
@@ -49,8 +57,9 @@ const MAST_HIGH := 95.0
 const ON_ROOF := 0.7
 const SHED_TURN := 0.5
 
-var _foams: Dictionary = {}  # corner -> {node, mat, front, burnt, melt, dying}
-var _fires: Dictionary = {}  # corner -> {node, mat, front, dying}
+var _foams: Dictionary = {}  # corner -> {node, mat, from, road, age: seconds since it burst, burnt: the same of the fire in it, -1 = none, dying}
+var _fires: Dictionary = {}  # corner -> {node, mat, from, road, age, dying}
+var _tug := INF  # seconds since a unit pulled at the foam
 
 
 ## Where a raid's end burns, INF = nowhere.
@@ -139,6 +148,55 @@ func _points(area: Array, step: float) -> PackedVector2Array:
 	return out
 
 
+## Seconds after the start until a front that keeps to `course` ((seconds, metres), rising) is `far` metres out; it starts at `speed` metres a
+## second and quickens evenly over its first leg, 0 = every leg is even.
+static func arrival(course: PackedVector2Array, far: float, speed: float = 0.0) -> float:
+	for k in range(1, course.size()):
+		var a := course[k - 1]
+		var b := course[k]
+		if far > b.y and k < course.size() - 1:
+			continue
+		if k > 1 or speed <= 0.0 or far > b.y:
+			return a.x + (far - a.y) * (b.x - a.x) / (b.y - a.y)
+		var gain := ((b.y - a.y) - speed * (b.x - a.x)) / pow(b.x - a.x, 2.0)
+		return a.x + ((sqrt(maxf(0.0, speed * speed + 4.0 * gain * maxf(0.0, far - a.y))) - speed) / (2.0 * gain) if absf(gain) > 0.01 else (far - a.y) / speed)
+	return 0.0
+
+
+## Seconds a trap of `kind` ("FIRE" or "FOAM") takes from its corner to a place `far` metres off.
+func takes(kind: String, far: float) -> float:
+	if kind == "FOAM":
+		return look.hit_hold + arrival(look.foam_front, far)
+	return 0.0 if far <= look.fire_ball else arrival(look.fire_front, far, look.fire_start_speed)
+
+
+## Seconds since fire reached city point `p` (metres); less than 0: so many still to go; -INF when none comes there.
+func fire_at(p: Vector2) -> float:
+	return _since(_fires, "FIRE", p)
+
+
+## The same for foam.
+func foam_at(p: Vector2) -> float:
+	return _since(_foams, "FOAM", p)
+
+
+func _since(all: Dictionary, kind: String, p: Vector2) -> float:
+	var best := -INF
+	for q: Dictionary in all.values():
+		if Array(q["road"]).any(func(on: Vector2) -> bool: return on.distance_to(p) <= THERE):
+			best = maxf(best, float(q["age"]) - takes(kind, p.distance_to(q["from"])))
+	return best
+
+
+## A unit held at city point `p` pulls: the foam round it stretches towards it once and falls back.
+func tug(p: Vector2) -> void:
+	if Settings.reduce_motion:
+		return
+	_tug = 0.0
+	for q: Dictionary in _foams.values():
+		(q["mat"] as ShaderMaterial).set_shader_parameter(&"pulled", Vector3(p.x, p.y, look.foam_tug.y) * look.metre)
+
+
 ## A number from 0 to 1 that is always the same for `n`.
 static func luck(n: int) -> float:
 	var v := sin(n * 12.9898) * 43758.5453
@@ -159,7 +217,7 @@ func _swarm(mesh: Mesh, shader: Shader, count: int, over: int = OVER) -> Diction
 	node.material_override = mat
 	node.custom_aabb = AABB(Vector3.ONE * -2000.0, Vector3.ONE * 4000.0)
 	add_child(node)
-	return {"node": node, "mm": mm, "mat": mat, "front": -look.hit_hold * look.spread_speed, "dying": false, "left": GONE}
+	return {"node": node, "mm": mm, "mat": mat, "age": 0.0, "dying": false, "left": GONE}
 
 
 func _spill(z: Dictionary, jump: bool) -> Dictionary:
@@ -168,6 +226,7 @@ func _spill(z: Dictionary, jump: bool) -> Dictionary:
 	var rows := FOAM_ROWS
 	var q := _swarm(ball, FOAM, pts.size() * rows)
 	var from := model.corners[int(z["at"])]
+	var mat: ShaderMaterial = q["mat"]
 	var spots := PackedVector2Array()
 	for i in pts.size() * rows:
 		var kind := i % rows
@@ -198,24 +257,36 @@ func _spill(z: Dictionary, jump: bool) -> Dictionary:
 		var p := pts[i / rows] + side
 		spots.append(p)
 		(q["mm"] as MultiMesh).set_instance_transform(i, Transform3D(turned.scaled(Vector3.ONE * r * look.metre), Vector3(p.x, up, p.y) * look.metre))
-		(q["mm"] as MultiMesh).set_instance_custom_data(i, Color(p.distance_to(from), luck(i + 5), 0.0, 0.0 if kind < 4 else 1.0))
+		(q["mm"] as MultiMesh).set_instance_custom_data(i, Color(takes("FOAM", p.distance_to(from)), luck(i + 5), 0.0, -1.0 if kind < 4 else 1.0))
 	q["spots"] = spots
 	q["from"] = from
+	q["road"] = pts
 	q["burnt"] = -1.0
-	(q["mat"] as ShaderMaterial).set_shader_parameter(&"tone", look.foam_body)
-	(q["mat"] as ShaderMaterial).set_shader_parameter(&"fire_color", look.fire)
+	mat.set_shader_parameter(&"tone", look.foam_body)
+	mat.set_shader_parameter(&"fire_color", look.fire)
+	mat.set_shader_parameter(&"burst", Vector3(from.x, from.y, look.foam_crown_wide) * look.metre)
+	mat.set_shader_parameter(&"metre", look.metre)
+	mat.set_shader_parameter(&"crown", look.foam_crown * look.metre)
+	mat.set_shader_parameter(&"shut", look.foam_shut + Vector2.ONE * look.hit_hold)
+	mat.set_shader_parameter(&"hollow", look.foam_hollow)
+	mat.set_shader_parameter(&"knee", look.foam_knee)
+	mat.set_shader_parameter(&"lump", look.foam_lump)
+	mat.set_shader_parameter(&"glow_far", look.fire_glow)
 	if jump:
-		q["front"] = ALL
+		q["age"] = ALL
 	return q
 
 
 ## The fire that began at `from` runs through foam `q`.
 func _burn(q: Dictionary, from: Vector2) -> void:
 	var spots: PackedVector2Array = q["spots"]
+	var last := 0.0
 	for i in spots.size():
-		(q["mm"] as MultiMesh).set_instance_custom_data(i, Color(spots[i].distance_to(q["from"]), luck(i + 5), spots[i].distance_to(from), 0.0 if i % FOAM_ROWS < 4 else 1.0))
+		var far := spots[i].distance_to(from)
+		last = maxf(last, takes("FIRE", far))
+		(q["mm"] as MultiMesh).set_instance_custom_data(i, Color(takes("FOAM", spots[i].distance_to(q["from"])), luck(i + 5), takes("FIRE", far), (1.0 + far) * (-1.0 if i % FOAM_ROWS < 4 else 1.0)))
 	q["burnt"] = 0.0
-	q["left"] = GONE * 4.0
+	q["left"] = last + GONE * 4.0
 
 
 func _light_up(z: Dictionary, jump: bool) -> Dictionary:
@@ -227,15 +298,14 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 	hearths.append_array(z["spots"] if z.has("spots") else _points(z["area"], look.hearth_step))
 	var each := look.hearth_flames
 	var small := _points(z["area"], look.flame_step)
-	var q := _swarm(card, FLAME, hearths.size() * each + small.size())
-	var mm: MultiMesh = q["mm"]
 	var yaw := deg_to_rad(look.yaw_deg + look.low_turn)
 	var toward := Vector2(-cos(yaw), sin(yaw))  # the camera
+	var list: Array[Array] = []  # [how near the camera, where it stands on the street, height above it, size, custom data]
 	for i in hearths.size() * each:
 		var n := i / each
 		var big := (1.9 if z.has("spot") else 0.8) if n == 0 else lerpf(0.6, 1.3, luck(n * 7 + 3))
 		var out := sqrt(luck(i + 11))
-		var p := hearths[n] + (Vector2.ZERO if n == 0 else Vector2(luck(n + 41) - 0.5, luck(n + 97) - 0.5) * look.foam_wide * 1.3)
+		var p := hearths[n] + (Vector2.ZERO if n == 0 else Vector2(luck(n + 41) - 0.5, luck(n + 97) - 0.5) * look.foam_wide * 1.6)
 		p += Vector2.RIGHT.rotated(TAU * i / each + luck(i)) * out * look.hearth_wide * big * (0.7 if n == 0 else 1.0)
 		var h := lerpf(look.flame_high.x, look.flame_high.y, 1.0 - out) * big * look.metre * (PYRE_BIG if z.has("spot") else 1.0)
 		var foot := 0.3
@@ -244,17 +314,32 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 			foot = 0.3 if i % 2 == 0 else look.car_long * BURNING * CAR_HIGH * look.metre
 		elif n == 0 and i % 3 > 0:  # out of the roof of what burns
 			foot = SHED_HIGH * ON_ROOF * _bulk * look.metre
-		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(h * WIDE, h, 1.0)), Vector3(p.x * look.metre, foot, p.y * look.metre)))
-		mm.set_instance_custom_data(i, Color(p.distance_to(from), luck(i + 5) * 0.5, BEFORE_CAR if n == 0 else 0.0))
+		var far := p.distance_to(from)
+		list.append([p.dot(toward), p, foot, h, Color(0.0 if n == 0 else takes("FIRE", far), luck(i + 5) * 0.5, BEFORE_CAR if n == 0 else 0.0, far)])
 	for i in small.size():  # and licks of it between them
-		var p := small[i] + Vector2(luck(i + 611) - 0.5, luck(i + 311) - 0.5) * 1.7 * look.foam_wide
+		var p := small[i] + Vector2(luck(i + 611) - 0.5, luck(i + 311) - 0.5) * 2.2 * look.foam_wide
 		var h := look.flame_high.x * lerpf(0.55, 1.5, pow(luck(i + 71), 2.0)) * look.metre
-		mm.set_instance_transform(hearths.size() * each + i, Transform3D(Basis.from_scale(Vector3(h * WIDE, h, 1.0)), Vector3(p.x * look.metre, 0.3, p.y * look.metre)))
-		mm.set_instance_custom_data(hearths.size() * each + i, Color(p.distance_to(from), luck(i + 5) * 0.34, 0.0))
+		list.append([p.dot(toward), p, 0.3, h, Color(takes("FIRE", p.distance_to(from)), luck(i + 5) * 0.34, 0.0, p.distance_to(from))])
+	list.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))  # the nearer over the farther: one bed
+	var q := _swarm(card, FLAME, list.size())
+	var mm: MultiMesh = q["mm"]
+	for i in list.size():
+		var p: Vector2 = list[i][1]
+		var h: float = list[i][3]
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(h * WIDE, h, 1.0)), Vector3(p.x * look.metre, list[i][2], p.y * look.metre)))
+		mm.set_instance_custom_data(i, list[i][4])
+	var mat: ShaderMaterial = q["mat"]
+	mat.set_shader_parameter(&"close_high", look.flame_close * look.metre)
+	mat.set_shader_parameter(&"flare", look.flare_seconds)
+	mat.set_shader_parameter(&"flare_low", look.flare_low)
+	mat.set_shader_parameter(&"flare_rest", look.flare_rest)
+	mat.set_shader_parameter(&"car_flare", look.car_flare)
+	q["from"] = from
+	q["road"] = hearths
 	_scorch(q, hearths, from)
 	_smoke(q, z, from)
 	if jump:
-		q["front"] = ALL
+		q["age"] = ALL
 	return q
 
 
@@ -276,7 +361,7 @@ func bonfire(at: Vector2) -> void:
 		hideout.rotation.y = yaw + SHED_TURN
 		(_fires[PYRE]["node"] as Node).add_child(hideout)
 		_fires[PYRE]["hideout"] = hideout
-		_fires[PYRE]["front"] = -look.pyre_wait * look.spread_speed  # it flares up when the camera is there
+		_fires[PYRE]["age"] = -look.pyre_wait  # it flares up when the camera is there
 		set_bulk(_bulk)
 
 
@@ -288,9 +373,14 @@ func _scorch(q: Dictionary, hearths: PackedVector2Array, from: Vector2) -> void:
 	for i in hearths.size():
 		var wide := look.hearth_wide * lerpf(1.5, 2.4, luck(i * 7 + 3)) * look.metre
 		(s["mm"] as MultiMesh).set_instance_transform(i, Transform3D(Basis(Vector3.UP, luck(i) * TAU).scaled(Vector3(wide * 1.3, 1.0, wide)), Vector3(hearths[i].x * look.metre, 0.25, hearths[i].y * look.metre)))
-		(s["mm"] as MultiMesh).set_instance_custom_data(i, Color(hearths[i].distance_to(from), luck(i + 5), 0.0))
+		(s["mm"] as MultiMesh).set_instance_custom_data(i, Color(takes("FIRE", hearths[i].distance_to(from)), luck(i + 5), 0.0))
 	(s["node"] as Node).reparent(q["node"], false)
 	q["scorch"] = s["mat"]
+	var under := _swarm(flat, SCORCH, RaidBoardStage.SPOTS, UNDER)
+	(under["mm"] as MultiMesh).visible_instance_count = 0
+	(under["mat"] as ShaderMaterial).set_shader_parameter(&"bulk", 0.0)  # they come as big as they are
+	(under["node"] as Node).reparent(q["node"], false)
+	q["under"] = under
 
 
 ## What burns at the corner, and the smoke over all of fire `q`: over all of it on the map, one column over what burns there up close.
@@ -304,7 +394,7 @@ func _smoke(q: Dictionary, z: Dictionary, from: Vector2) -> void:
 	var plumes := _swarm(card, PLUME, PUFFS, SMOKE_OVER)
 	for n in PUFFS:
 		(plumes["mm"] as MultiMesh).set_instance_transform(n, Transform3D(Basis.IDENTITY, Vector3(foot.x, 5.0, foot.y) * look.metre))
-		(plumes["mm"] as MultiMesh).set_instance_custom_data(n, Color(foot.distance_to(from), luck(n + 17), float(n) / PUFFS, look.smoke_high * look.metre * PLUME_HIGH))
+		(plumes["mm"] as MultiMesh).set_instance_custom_data(n, Color(0.0, luck(n + 17), float(n) / PUFFS, look.smoke_high * look.metre * PLUME_HIGH))
 	(plumes["mat"] as ShaderMaterial).set_shader_parameter(&"tone", look.smoke_color)
 	(plumes["node"] as Node).reparent(q["node"], false)
 	q["plumes"] = plumes["mat"]
@@ -312,7 +402,7 @@ func _smoke(q: Dictionary, z: Dictionary, from: Vector2) -> void:
 		var far := pts[i].distance_to(from)
 		var share := lerpf(1.0, 0.55, clampf(far / look.jam_queue, 0.0, 1.0))
 		(s["mm"] as MultiMesh).set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(pts[i].x + (luck(i + 3) - 0.5) * look.foam_wide, 4.0, pts[i].y) * look.metre))
-		(s["mm"] as MultiMesh).set_instance_custom_data(i, Color(far, luck(i + 5), look.smoke_high * look.metre * share, look.smoke_big * look.metre * share))
+		(s["mm"] as MultiMesh).set_instance_custom_data(i, Color(takes("FIRE", far), luck(i + 5), look.smoke_high * look.metre * share, look.smoke_big * look.metre * share))
 	var mat: ShaderMaterial = s["mat"]
 	mat.set_shader_parameter(&"tone", look.smoke_color)
 	mat.set_shader_parameter(&"fire_color", look.fire)
@@ -336,7 +426,25 @@ func _smoke(q: Dictionary, z: Dictionary, from: Vector2) -> void:
 
 ## How bright (0 to 1) the fire that began at corner `n` burns `far` metres from there.
 func lit(n: int, far: float) -> float:
-	return clampf((float(_fires[n]["front"]) - far) / 60.0, 0.0, 1.0) if _fires.has(n) else 1.0
+	return _shines(float(_fires[n]["age"]) - takes("FIRE", far)) if _fires.has(n) else 1.0
+
+
+## How bright a fire is `since` seconds after it came.
+func _shines(since: float) -> float:
+	return smoothstep(0.0, 0.14, since) * lerpf(1.0, REST_LIGHT, smoothstep(look.flare_seconds.x, look.flare_seconds.z, since))
+
+
+## Where the running front of any fire is now, as a light: city point (x, y) and strength (0 to 1), `most` of them, the brightest first.
+func running(most: int) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for q: Dictionary in _fires.values():
+		var from: Vector2 = q["from"]
+		for p: Vector2 in q["road"]:
+			var since := float(q["age"]) - takes("FIRE", p.distance_to(from))
+			if since > -RUNNING_EARLY and since < RUNNING:
+				out.append(Vector3(p.x, p.y, RUNNING_LIGHT * (smoothstep(-RUNNING_EARLY, 0.0, since) if since < 0.0 else 1.0 - smoothstep(0.0, RUNNING, since))))
+	out.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.z > b.z)
+	return out.slice(0, most)
 
 
 func _process(delta: float) -> void:
@@ -350,25 +458,44 @@ func stand_in(out: PackedVector4Array, low: bool) -> void:
 	for q: Dictionary in _fires.values():
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"stands", out)
 		(q["smoke"] as ShaderMaterial).set_shader_parameter(&"stands", out)
+		var mm: MultiMesh = q["under"]["mm"]
+		var here := 0
+		for s in out:  # and the street under them is black
+			var p := Vector2(s.x, s.y) / look.metre
+			if s.z > 0.0 and fire_at(p) != -INF:
+				var wide := s.z * look.char_wide
+				mm.set_instance_transform(here, Transform3D(Basis.from_scale(Vector3(wide * 1.2, 1.0, wide)), Vector3(s.x, 0.27, s.y)))
+				mm.set_instance_custom_data(here, Color(takes("FIRE", p.distance_to(q["from"])), luck(here + 5), 0.0))
+				here += 1
+		mm.visible_instance_count = here
 	for q: Dictionary in _foams.values():
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"stands", out)
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"over", 1.0 if low else 8.0)
 
 
+## Every effect at its end state at once.
+func settle() -> void:
+	_sweep(ALL)
+
+
 ## Moves every effect on by `delta` seconds and frees what is gone.
 func _sweep(delta: float) -> void:
+	_tug += delta
+	var pull := look.foam_tug.x * sin(clampf(_tug / look.foam_tug.z, 0.0, 1.0) * PI)
 	for all: Dictionary in [_foams, _fires]:
 		for n: int in all.keys():
 			var q: Dictionary = all[n]
 			var mat: ShaderMaterial = q["mat"]
-			q["front"] = float(q["front"]) + delta * look.spread_speed
-			mat.set_shader_parameter(&"front", q["front"])
+			q["age"] = float(q["age"]) + delta
+			mat.set_shader_parameter(&"front", q["age"])
+			if all == _foams:
+				mat.set_shader_parameter(&"pull", pull)
 			if q.has("smoke"):
-				for m: ShaderMaterial in [q["smoke"], q["scorch"], q["plumes"]]:
-					m.set_shader_parameter(&"front", q["front"])
+				for m: ShaderMaterial in [q["smoke"], q["scorch"], q["plumes"], q["under"]["mat"]]:
+					m.set_shader_parameter(&"front", q["age"])
 					m.set_shader_parameter(&"out_share", 1.0 - clampf(float(q["left"]) / GONE, 0.0, 1.0))
 			if q.get("burnt", -1.0) >= 0.0:
-				q["burnt"] = float(q["burnt"]) + delta * look.spread_speed
+				q["burnt"] = float(q["burnt"]) + delta
 				mat.set_shader_parameter(&"burnt", q["burnt"])
 			if q["dying"]:
 				q["left"] = float(q["left"]) - delta
