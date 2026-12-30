@@ -10861,6 +10861,17 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - `AnswerView` and `AnswerNews` of group "answer" are out of the lab and in `scripts/ui/city_view/`.
 - When our HQ has fallen, the round does not lead back to the city: `hq_fell(record)`, and board and picture stay for the campaign's end.
 - The lamps on the places go with the signs on the way down: seen from the street's height they were a hard yellow patch on the ground.
+- The test that every tooltip is marked for translation is gone (`test_anim_r5_combat.gd`). The list of words is still exported until the one clean-up, because another test compares it.
+
+## 2026-12-30 - The city view can be the campaign's map in the real game (group "city")
+- **Schema:** `CityViewLookData` has `on` (false: the old HQ page as it was), `network_at`, `network_gap`, `to_city_at`; checked by `validate` in the schema smoke test. While `on`, runs are played on the World too.
+- `CityCampaign` translates today's campaign for the city view and is the only class that knows both; it asks `CampaignRules` for every number. Rules are unchanged.
+- Several campaign sites share one place of the city. The place stands for a lost one first, then the lowest id; the next comes up when it is won.
+- What the city has no sign for stays on the old HQ page, which opens over the city with NETWORK. List: `docs/storyboards/transitions/city_campaign.md`.
+- Somebody stationed can be called back for nothing under today's rules, so their photo says CALL BACK, without a price or a lock.
+### Open questions for the designer
+- A place that is ours can be offered again for its next site. Shall the coming campaign have one site for each place?
+- Claiming, upgrading and stationing are on the old page only. Which of them stay in the new campaign, and so need a sign in the city?
 
 ## 2026-12-30 - Runs are played in the World (storyboard group "rooms")
 - `StreetRouteConfigData.world.on` is true. A run whose street cannot hold it (`WorldRouteData.error`) keeps the old street (`NetrunScene._route_of`), so `StreetRouteView` stays until no run needs it.

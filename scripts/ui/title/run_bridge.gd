@@ -5,6 +5,8 @@ extends CanvasLayer
 
 ## The camera is at the title and the menu may come.
 signal landed
+## The scene that was changed to under a standing camera can be seen: it goes on from here (`across`).
+signal there
 
 const OVER_ALL := 98
 const DRAWN := 2
@@ -25,6 +27,13 @@ const WORD_IN := 0.2
 const WORD_STAYS := 0.5
 
 static var _now: RunBridge
+
+## A run's end that is carried over the change, on the picture; who takes it takes it out of here.
+var brings: RunEndStage = null
+## The camera stands in a run's street, or before it, and the next scene goes on from there (`across`).
+var crosses := false
+## The campaign's city that the title goes on with (null: the title's own, nobody's ground).
+var model: CityViewModel = null
 
 var _city: TitleCity
 var _route: WorldRouteData
@@ -101,6 +110,42 @@ static func home(screen: Control, view: StreetRouteView) -> bool:
 	var t := b._small
 	t.tween_property(b._picture, ^"modulate:a", 1.0, COVER if Motion.animating() else 0.0)
 	t.tween_callback(b._change.bind(RunManager.TITLE_SCENE, b._fly_home))
+	return true
+
+
+## From the title of `city` up to the city view of the campaign `facts`, whose scene comes under the standing camera. False: the caller goes the old way.
+static func to_city(screen: Control, city: TitleCity, facts: CityViewModel) -> bool:
+	if under_way() != null:
+		return false
+	var b := _begin(screen, city)
+	city.take(facts)
+	RunManager.warm(RunManager.HQ_SCENE)
+	b._run = CameraRun.start(b, city.to_rest(), city.show_from)
+	b._run.ended.connect(func(_skipped: bool) -> void: b._change(RunManager.HQ_SCENE, b._across), CONNECT_ONE_SHOT)
+	return true
+
+
+## From the city view of the campaign `facts` home to the title. False: the caller goes the old way.
+static func home_from_city(screen: Control, facts: CityViewModel) -> bool:
+	if under_way() != null or not TitleCity.takes():
+		return false
+	var b := _begin(screen, TitleCity.new())
+	b.model = facts
+	b._change(RunManager.TITLE_SCENE, b._fly_home)
+	return true
+
+
+## The change to `scene` while the camera stands and the World's living picture hides it: `there` says that it can be seen. `end`: a run's end that
+## stays on the picture meanwhile. False: one is under way.
+static func across(screen: Control, scene: String, end: RunEndStage = null) -> bool:
+	if under_way() != null:
+		return false
+	var b := _begin(screen, TitleCity.new())
+	b.crosses = true
+	if end != null:
+		b.brings = end
+		end.carry_to(b)
+	b._change(scene, b._across)
 	return true
 
 
@@ -188,13 +233,21 @@ func _clear_up() -> void:
 		0.0, 1.0, _city.look.photo_out)
 
 
+func _across() -> void:
+	there.emit()
+	if brings != null:  # the photo is the city's from here: the same World is under the picture, nothing to fade
+		queue_free()
+	else:
+		_clear_up()
+
+
 # --- Home ---------------------------------------------------------------------------------------
 
 func _fly_home() -> void:
 	_picture.visible = false  # the World itself is under the title
 	if not Fx.saved_failed and Motion.animating():
 		_word = _saved()
-	_run = CameraRun.start(self, _city.from_run(_route.site), _show_home)
+	_run = CameraRun.start(self, _city.from_run(_route.site) if _route != null else _city.to_title(), _show_home)
 	_run.ended.connect(_home, CONNECT_ONE_SHOT)
 
 
