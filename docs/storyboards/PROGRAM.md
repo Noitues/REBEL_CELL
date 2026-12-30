@@ -74,3 +74,5 @@ Approved: three panels, PAUSE, HQ, CREW; the game stands still on the frame of t
 
 ## Rulings on group rooms (2026-12-30)
 Approved: in through the picked room's window, its back wall is a door, and how it opens says where we are; out is one path backwards and on to the next block. All five defaults stand: the elite's moment of dark every time, its sticker stays small, lime light on every walked room, one close-up of the Site per run, the cache room is edge C8 of this group. Doors, shutters and the rooms seen from close by carry grime, ink and light (style bible), never flat colour. Panels: on the way in (door shut or parting) the edge ends and the panel opens; on the way out the camera is held and goes on.
+
+Correction (browser rules, checked): `/root` begins empty. Five milestones earn one sticker each, chosen from three on offer. The boss has five abilities; each tier 3 site we hold switches one off, and that is what HQ counts.
