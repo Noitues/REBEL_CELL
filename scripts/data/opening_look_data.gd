@@ -55,7 +55,7 @@ const CONFIG_PATH := "res://content/config/opening_look.tres"
 @export var large := 1.5
 @export var knock := 3.0
 @export var word_at := Vector2(0, -90)
-@export var hq_word_at := Vector2(0, 165)
+@export var hq_word_at := Vector2(0, 190)
 
 
 static func shipped() -> OpeningLookData:

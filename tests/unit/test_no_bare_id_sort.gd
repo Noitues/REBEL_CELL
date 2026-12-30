@@ -23,7 +23,6 @@ const ALLOWED: Array[String] = [
 	"na25_e2e_lab.gd:sorted",   # frame times (floats)
 	"wheel_state.gd:status_ints", "result_chip_model.gd:seen_statuses",
 	"raid_board_marks.gd:ids", "raid_board_view.gd:met",  # raid board: unit ids (ints); [int, metres, int id, place] rows, decided by the id at the latest
-	"city_campaign.gd:lines",  # the Heat marks where a raid comes (ints)
 	"halcyon_hq_graph.gd:picks",   # Halcyon v2: next-layer column indices (ints)
 ]
 

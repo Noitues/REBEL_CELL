@@ -58,6 +58,8 @@ func test_a_new_campaign_stands_in_the_city_as_the_rules_have_it() -> void:
 		assert_eq(c.model.free[place]["heat"], brings["heat"])
 		assert_eq(not (c.model.free[place]["raid"] as Dictionary).is_empty(), brings["raid"])
 		assert_eq(CityCampaign.place_of(_corp, site.id), place)
+		if place != CityViewModel.THEIRS:
+			assert_eq(c.model.sites[place]["gives"] == CityCampaign.EXPLOIT, int(brings["exploit"]) >= 0)
 
 
 func test_every_site_that_can_be_run_is_reached_through_its_place() -> void:
@@ -91,13 +93,12 @@ func test_a_run_that_is_won_makes_the_place_ours_and_a_lost_site_comes_first() -
 	assert_eq(c.runs[place], site)
 
 
-func test_exploits_a_raid_and_the_market_are_told() -> void:
-	_campaign.exploits.append(RC.ExploitType.BREACH)
+func test_a_raid_and_the_market_are_told() -> void:
 	_campaign.pending_raids.append({"raid_id": "x", "site_id": ""})
 	_campaign.grid.home_integrity -= 10
 	_campaign.schematics = 0
 	var c := _seen()
-	assert_eq(c.model.powers, [true, false, true, true, true] as Array[bool])
+	assert_eq(c.model.powers, [true, true, true, true, true] as Array[bool], "today's rules know no powers")
 	assert_eq(c.model.raid["to"], CityViewModel.HOME)
 	assert_true(c.model.places().is_empty(), "a raid at hand: nobody is sent")
 	assert_true(c.model.goods[0]["can"])

@@ -1525,6 +1525,8 @@ func _set_panel(p: Control, glass: bool = true, screen_as: String = "") -> void:
 			PageTransition.enter(p, PageTransition.look_of(p), _settle_page.bind(p))
 		else:
 			_settle_page(p)
+			if _back_here:
+				_written_before.call_deferred(p)  # after its layout, which draws the arrows
 	_title_screen(s, screen)
 	set_page_prompts([] if p.has_method("attach_netrun") else prompts_for(s))
 	# H24 S15: lines tied to the screen being left end here.
@@ -1558,6 +1560,15 @@ func _settle_page(p: Control) -> void:
 		get_tree().process_frame.connect(_poll_settle)
 		return
 	_focus_page(p)
+
+
+## P3: what the pencil wrote on `p` was written before the run was left: it stands there, whole.
+func _written_before(p: Control) -> void:
+	if not is_instance_valid(p):
+		return
+	for kind in ["GreasePencilWord", "GreasePencilMark"]:
+		for n in p.find_children("*", kind, true, false):
+			n.call(&"complete_motion")
 
 
 ## True while words type on screen (a page's or the subtitle's).

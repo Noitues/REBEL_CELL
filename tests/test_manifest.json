@@ -1,10 +1,6 @@
 {
 	"about": "Measured seconds per test script (median of runs) for tools/run_tests.py shard balancing, and each script's tier: fast = the iteration tier, full = only in the full suite, deferred = text scale > 1.0 / high contrast / gamepad / colour-blind scripts, skipped by every default run (run_tests.py --tier deferred runs only them). Every test script is listed exactly once (test_suite_integrity.gd). See docs/TEST_SUITE.md.",
 	"scripts": {
-		"res://tests/unit/test_all_transitions.gd": {
-			"seconds": 20.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_city_news.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
@@ -19,6 +15,22 @@
 		},
 		"res://tests/unit/test_city_campaign_map.gd": {
 			"seconds": 12.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_end.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_cityraid_joined.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_world_route.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_world_run_flow.gd": {
+			"seconds": 25.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_city_round.gd": {
@@ -43,6 +55,10 @@
 		},
 		"res://tests/unit/test_held_pose.gd": {
 			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_file_leaves.gd": {
+			"seconds": 5.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_run_bridge.gd": {
@@ -79,6 +95,10 @@
 		},
 		"res://tests/unit/test_raid_board_view.gd": {
 			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_all_transitions.gd": {
+			"seconds": 20.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_agent_launch_meta.gd": {
@@ -1935,22 +1955,6 @@
 		},
 		"res://tests/unit/test_panels_raid.gd": {
 			"seconds": 10.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_raid_end.gd": {
-			"seconds": 4.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_cityraid_joined.gd": {
-			"seconds": 6.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_world_route.gd": {
-			"seconds": 25.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_world_run_flow.gd": {
-			"seconds": 25.0,
 			"tier": "fast"
 		}
 	}

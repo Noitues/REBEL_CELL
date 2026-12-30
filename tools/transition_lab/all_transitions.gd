@@ -114,7 +114,7 @@ func play(id: String, at: int = 0) -> void:
 
 ## Called by the lab (`LabArgs`): its last picture stands until a key.
 func lab_done(code: int) -> void:
-	if playing.is_empty() or over:
+	if playing.is_empty() or over or _busy:  # one that says it again while the next is on its way
 		return
 	over = true
 	_lab.set_process(false)  # its own clock; what it shows goes on

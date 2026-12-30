@@ -15,7 +15,7 @@ Switch: `on` in `content/config/city_view_look.tres` (off as shipped). Off: the 
 ## Sites and places
 Today's campaign has about 30 sites, the city 13 places. A place stands for the site that can be run there now: a lost one first, then by id. When it is
 won, the next one of the same place comes up, so **a place can be ours and still be offered**. Tested to the end of a campaign for both corporations: every
-site that can be run is always reached. The corporation's server is their HQ. An Exploit takes one of the boss's powers (1 to 3); the other two stay lit.
+site that can be run is always reached. The corporation's server is their HQ. A place with an Exploit says EXPLOIT. The boss's five powers all stay lit: today's rules know none.
 
 ## Every old button, and where it is with the city on
 | Old | Now |
@@ -32,7 +32,8 @@ site that can be run is always reached. The corporation's server is their HQ. An
 | Raid setup, START DEFENSE, the tide raid | DEFEND; its report leads back to the city |
 | Heat terminal, SCRUB | NETWORK, the Heat gauge |
 | DAEMONS, minimap, map key, work order, ON AIR | NETWORK |
-| Heat, Schematics, home's health, Exploits | the Heat line, MARKET, the blocks under our HQ, the tower's five bars |
+| Heat, Schematics, home's health | the Heat line, MARKET, the blocks under our HQ |
+| Exploits held | NETWORK, the top bar |
 | Settings, codex, abandon, quit | PAUSE |
 | HQ and crew overview | the notebook's HQ and CREW |
 | Venue event, new campaign, the campaign's end | open by themselves, as before |

@@ -10752,6 +10752,8 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - THE GENOME CORE is 200 m wide (half of what the street's scale would give): at 400 m it would cover twelve streets, one of them a main road.
 - `WorldCityLayerData` gains `others`: two more streets for every place, for campaign sites that share it. IRON YARD and BOLT STATION run along fuller streets.
 - Every one of those streets holds the longest run the rules make (seven steps, four rooms above each other); `tools/world/make_city_layer.gd` takes no other, `test_world.gd` checks it. In the run's own strip nothing of the far city stands.
+- The houses of a run's street have windows in rows, a fire escape and more signs of their own (`WorldStreetWindows`, numbers in `world_look.tres`); the street rules' loose lit tiles and lit-room props are left out there, and walls keep a little light everywhere.
+- 1701 houses of the city file stand outside all its blocks, most of them at the water, and no view drew them. `WorldCityLayerData.shore` gives them blocks of their own (on the drawing's copy; the file and the rules' city stay as they are); the raid counts these as nobody's. What is still empty ground there gets sheds, containers and cranes (`WorldHarbour`), slabs, lanes and a lit quay.
 - A pencil mark fades with the page it is on (`marker_stroke.gdshader` keeps its parents' modulate), and `CityView.end_motion()` takes away stickers that were coming off.
 - `CityView.raise_lamps()`: places that can be taken come up one after the other when a move gives the city back (`CityViewLookData.lamp_comes`). Between houses the gaps of the blocks are ground, no longer sea.
 - The city the game draws is content now: `content/city/city.json` (the same bytes as the raid recordings' `tools/raid_board_lab/fixtures/city.json`, tested), `districts.json`, `districts.png`. The export presets take both json files along.
@@ -10835,6 +10837,13 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The test that every tooltip is marked for translation is gone (`test_anim_r5_combat.gd`). The list of words is still exported until the one clean-up, because another test compares it.
 
 
+## 2026-12-30 - H7, from the campaign's end home to the title (storyboard group "doors")
+- `FileLeaves` (`scripts/ui/title/file_leaves.gd`): their folder is taken away or our sheets slide down, and the camera flies from the end's far pose to the title over one city. In the lab only (`tools/transition_lab/title_from_end.tscn`), because H3 and H6 are not in the game yet.
+- **After a loss the houses round us go dark on the title too**, not only the streets: `World.end_of_lights(0.0)` takes that back, `TitleCity.open` does so. `World.glow_front(false)`: a front that goes out does not glow white-hot.
+- `TitleCityLook` has five new times ("After a campaign"), checked by its `validate`.
+- The title stays dark after a loss until a new campaign starts (orchestrator).
+- CASE CLOSED stays (`AuditDossier.stamped`) until the cover falls over it, then hits the shut cover and goes with it. **Mended:** a press that ended H6 early left its notes and its stamp in the wrong places.
+
 ## 2026-12-30 - The rooms at rest are places of their own (storyboard group "rooms")
 - Asked by the orchestrator: a netrun must not get duller by moving into the World. The shop's hall opens on the old page's back alley (`MainframeFacade` itself, live: sign, rain, takeover), its parts where the page had them, never by day.
   The cache has an open safe lit in our yellow and OURS NOW on its wall; the rest room a lamp, a mattress, a chair and a window on the city (`assets/backdrops/netrun/window_city.jpg`, taken from the World by `tools/transition_lab/window_city_bake.tscn`).
@@ -10852,6 +10861,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - `AnswerView` and `AnswerNews` of group "answer" are out of the lab and in `scripts/ui/city_view/`.
 - When our HQ has fallen, the round does not lead back to the city: `hq_fell(record)`, and board and picture stay for the campaign's end.
 - The lamps on the places go with the signs on the way down: seen from the street's height they were a hard yellow patch on the ground.
+- The test that every tooltip is marked for translation is gone (`test_anim_r5_combat.gd`). The list of words is still exported until the one clean-up, because another test compares it.
 
 ## 2026-12-30 - The city view can be the campaign's map in the real game (group "city")
 - **Schema:** `CityViewLookData` has `on` (false: the old HQ page as it was), `network_at`, `network_gap`, `to_city_at`; checked by `validate` in the schema smoke test. While `on`, runs are played on the World too.
@@ -10870,6 +10880,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - **Mended (World):** the street's rules measure their sign texts on a thread with fonts of its own; with the shared ones the game could crash while a page was drawn (`world_street_builder.gd`).
 
 - The test that every tooltip is marked for translation is gone (`test_anim_r5_combat.gd`). The list of words is still exported until the one clean-up, because another test compares it.
+
 
 ## 2026-12-30 - The raid board's hand (package 2, group cityraid)
 - A piece in hand lies on its card or at the pointer with a corner up; the streets that may take it shine, all else and the panels step back (`view.hushed`). A place it may not go to gets the slash, no sign that says why.
@@ -10896,3 +10907,21 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 
 - `World.prepare_street` and `prepare_home` open `CityMeshes` again if someone closed it since; a street that waited for the closed meshes goes. Only tests close it.
 - `NetrunScene._resume_in_room`: a page that was asked for while the street was built stands; the fight is not built a second time.
+
+## 2026-12-30 - The last fight's room is a fight's room; the Core's plinth has a ground (storyboard group "end")
+- `WorldRoom.alone` makes a hall that is in no house, `RoomLock.hang_in` hangs the lock in it without a street view; `night_behind` (`route_room.gdshader`, off by default) leaves the store out. Used by `HqLastRoom` (H3).
+- `GenomeCoreDeck`: stairs beside each gate, a wall at the rim, a stepped middle with Solace's cross, lines of light, lamps, parked cars. It burns with the lowest power, in our colour once the Core is ours. Numbers: `GenomeCoreLookData`, group Plinth.
+- `HqEdgeLookData`: `room_wall`, `room_door`, `ring_px`, `ring_up` are gone, a fight's own numbers hold; all from `taken_peel` on is 0.5 s later, so TAKEN is held longer (orchestrator).
+
+## 2026-12-30 - H7, from the campaign's end home to the title (storyboard group "doors")
+- `FileLeaves` (`scripts/ui/title/file_leaves.gd`): their folder is taken away or our sheets slide down, and the camera flies from the end's far pose to the title over one city. In the lab only (`tools/transition_lab/title_from_end.tscn`), because H3 and H6 are not in the game yet.
+- **After a loss the houses round us go dark on the title too**, not only the streets: `World.end_of_lights(false)` takes that back, `TitleCity.open` does so. `World.glow_front(false)`: a front that goes out does not glow white-hot.
+- `TitleCityLook` has five new times ("After a campaign"), checked by its `validate`.
+- For the designer: how long does the title stay dark after a loss? Default: until a new campaign starts.
+
+
+- F6 at NEXT: the report goes down and every panel over its nearest edge in 0.25 s while the camera already moves (`RaidOverLook.papers`); reduced motion: at once.
+
+## 2026-12-30 - A street never waits on the main thread for a model that still loads (orchestrator)
+
+- CONTINUE into an open run could stop the game for good: `WorldStreetBuilder` asked for its lamps and furniture before they had been loaded, and that load may need the thread that waits. `waits()` now asks for the rules and the models, `raise()` waits by asking, and a street that is thrown away early leaves what still loads to a later one.

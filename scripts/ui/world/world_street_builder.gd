@@ -11,12 +11,15 @@ const PEOPLE := preload("res://shaders/world/world_people.gdshader")
 ## Lamps and cars: dark steel.
 const STREET_THINGS := Vector2(0.7, 0.75)
 ## So many signs are loud and stand so far apart (metres); the rest are small ones, nearer to each other.
-const LOUD := 6
-const LOUD_GAP := 62.0
-const QUIET_GAP := 38.0
+const LOUD := 9
+const LOUD_GAP := 46.0
+const QUIET_GAP := 22.0
 ## How far a room's bay stands out of its front (BU): farther than any relief of the rules.
 const ROOM_OUT := 0.62
 const SIGN_OUT := 0.5
+## A lit tile of the rules is a loose one between these lengths (BU): thinner is a tube, longer a lit storey.
+const LOOSE := Vector2(0.14, 2.4)
+const WINDOW := preload("res://shaders/world/world_window.gdshader")
 const STEAM := preload("res://shaders/world/world_steam.gdshader")
 const KINDS: Array[String] = ["terminal", "router", "server_rack", "rest", "router", "workshop", "terminal", "mainframe"]
 
@@ -37,6 +40,7 @@ var _frames: Dictionary = {}
 var _props_of: WorldStreetProps
 var _room_look: Dictionary = {}
 var _room_lit: ShaderMaterial
+var _window_lit: ShaderMaterial
 ## The run's rooms: id (r<step>_<lane>) -> its node.
 var _shops := PackedVector2Array()  # places before the shops (metres)
 var rooms: Dictionary = {}
@@ -106,12 +110,13 @@ func work() -> bool:
 
 ## Whether there is nothing to do yet: the rules still plan, or the street's furniture still loads.
 func waits() -> bool:
-	if _task >= 0:
-		return not WorkerThreadPool.is_task_completed(_task)
-	for file in _kit_files():
-		if ResourceLoader.load_threaded_get_status(StreetR2Props.KIT_DIR + file + ".glb") == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			return true
-	return false
+	if _task >= 0 and not WorkerThreadPool.is_task_completed(_task):
+		return true
+	return Array(_loads).any(_loading)
+
+
+static func _loading(path: String) -> bool:
+	return ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS
 
 
 ## The models of the street's furniture.
@@ -126,6 +131,8 @@ static func _kit_files() -> PackedStringArray:
 
 ## Builds all that is left now.
 func raise() -> void:
+	while waits():  # asked for before it is there, a model stops the main thread, which its own load may need
+		OS.delay_msec(1)
 	while not work():
 		pass
 
@@ -140,11 +147,21 @@ func stop() -> void:
 	_todo.clear()
 
 
-## Takes over the models that were loaded on the side; one that nobody collects is never let go.
+## Takes over the models that were loaded on the side; one that nobody collects is never let go. Never waits for one: what still loads (this was thrown
+## away early) is collected by a later street.
 func _collect() -> void:
+	_loads.append_array(_late)
+	_late.clear()
 	for path in _loads:
-		_models.append(ResourceLoader.load_threaded_get(path))
+		if _loading(path):
+			_late.append(path)
+		else:
+			_models.append(ResourceLoader.load_threaded_get(path))
 	_loads.clear()
+
+
+## Models that still loaded when their street was thrown away.
+static var _late := PackedStringArray()
 
 
 ## The rules are done: what has to be built, one piece to a call.
@@ -163,6 +180,9 @@ func _planned() -> void:
 	for s: Dictionary in _chosen():
 		_todo.append(_sign.bind(s))
 	_todo.append(_frames_up)
+	for r: Dictionary in _recs:
+		if _holders.has(r["uid"]):
+			_todo.append(_windows.bind(r))
 	_todo.append(_street_props)
 	_todo.append(_steam)
 	_todo.append(_cars)
@@ -197,10 +217,20 @@ func _home(uid: String) -> Vector2:
 
 
 func _add_mesh(node_name: String, bucket: Dictionary, centre: Vector3, plain: bool = false) -> void:
+	if node_name.begins_with("bld_"):
+		for mat: String in ["neon", "win"]:
+			bucket[mat] = (bucket[mat] as Array).filter(func(f: Dictionary) -> bool: return not _loose_pane(f["pts"]))
 	var was := root
 	root = _hold
 	super(node_name, bucket, centre, plain)
 	root = was
+
+
+## One of the lit tiles the rules strew over a front; this street has its windows in rows (`WorldStreetWindows`).
+static func _loose_pane(pts: Array) -> bool:
+	var a := StreetR2Geometry.world(pts[0])
+	var sides := Vector2(a.distance_to(StreetR2Geometry.world(pts[1])), a.distance_to(StreetR2Geometry.world(pts[-1])))
+	return minf(sides.x, sides.y) > LOOSE.x and maxf(sides.x, sides.y) < LOOSE.y
 
 
 ## A sign that would hang before a room (the rules only keep those off that they know from the game's own derivation).
@@ -312,6 +342,40 @@ func _toned(own: Color, s: Dictionary, words: String) -> Color:
 	return own if luck < _look.pink_share else (_look.plain_sign if luck < 0.5 + _look.pink_share * 0.5 else _look.corp_sign)
 
 
+## The windows of house `r` in their rows, their light on the wall round them, and the stairs outside.
+func _windows(r: Dictionary) -> void:
+	var keep: Array[Rect2] = []
+	for id: String in _bays:
+		if _bays[id]["bld_uid"] == r["uid"]:
+			var q: Array = _bays[id]["front"]
+			keep.append(Rect2(float(q[0][0]), float(q[0][2]), float(q[1][0]) - float(q[0][0]), float(q[2][2]) - float(q[0][2])).grow(0.12))
+	var bu := WorldStreetPlan.BU
+	for s in signs:
+		if s["uid"] == r["uid"]:
+			var half := Vector2(s["wide"], s["high"]) * 0.5
+			keep.append(Rect2((Vector2(s["u"], s["up"]) - half) / bu, half * 2.0 / bu).grow(0.15))
+	var floor_bu := StreetR2OneCity.floor_bu()
+	var windows := WorldStreetWindows.of(r, _seed, floor_bu, _look, keep)
+	var mesh := windows.mesh()
+	if mesh == null:
+		return
+	if _window_lit == null:
+		_window_lit = mats.other(WINDOW)
+	var node := MeshInstance3D.new()
+	node.name = "windows"
+	node.mesh = mesh
+	node.material_override = _window_lit
+	_hold = _holders[r["uid"]]
+	_hold.add_child(node)
+	for w in windows.list:
+		var c: Color = w["light"]
+		if c.a > 0.0:
+			light.pool((w["rect"] as Rect2).get_center() * bu, Vector2.ONE * _look.window_reach, c, _look.window_throw)
+	var iron := StreetR2Geometry.new_bucket()
+	StreetR2Geometry.add(iron, "solid", windows.iron(floor_bu))
+	_add_mesh("iron", iron, Vector3.ZERO)
+
+
 func _frames_up() -> void:
 	for key: String in _frames:
 		_hold = _holders[key]
@@ -320,7 +384,7 @@ func _frames_up() -> void:
 
 func _street_props() -> void:
 	for p: Dictionary in plan["props"]:
-		if _holders.has(p["key"]):
+		if _holders.has(p["key"]) and p["kind"] != "lit_room":  # its windows are in rows
 			_props_of.place = (_holders[p["key"]] as Node3D).transform
 			_props_of.add_facade_prop(p, 0.0)
 	var bu := WorldStreetPlan.BU

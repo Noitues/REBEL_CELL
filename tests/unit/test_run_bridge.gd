@@ -34,6 +34,7 @@ func after_each() -> void:
 
 
 func after_all() -> void:
+	World.of_session().free()  # it stands on these meshes
 	CityMeshes.of_session().close()
 
 
@@ -146,6 +147,38 @@ func test_a_rest_is_taken_up_again_in_its_own_room() -> void:
 	page._node_step(RunManager.netrun.leave_rest())
 	await get_tree().process_frame
 	assert_true(page.street_view is WorldRouteView, "and the way out leads to the street")
+
+
+func test_the_shops_notes_are_not_written_again() -> void:
+	Motion.force_live = true
+	var page := await _left_in(RC.InfilNodeType.MAINFRAME)
+	Motion.force_live = false
+	assert_true(page.room_behind())
+	var words: Array[Node] = page._panel.find_children("*", "GreasePencilWord", true, false)
+	assert_gt(words.size(), 1)
+	for w: GreasePencilWord in words:
+		if w.is_visible_in_tree():
+			assert_false(w.motion_running())
+			assert_eq(w.shown_to, float(w.text.length()), w.text)
+
+
+func test_a_workshop_and_a_reward_are_taken_up_again_in_their_own_rooms() -> void:
+	for type: int in [RC.InfilNodeType.WORKSHOP, RC.InfilNodeType.CACHE]:
+		RunManager.new_campaign(7)
+		RunManager.start_run()
+		var page := await _left_in(type)
+		assert_eq(RunManager.netrun.run.phase, RunState.Phase.WORKSHOP if type == RC.InfilNodeType.WORKSHOP else RunState.Phase.REWARD)
+		assert_true(page.room_behind(), "its own room")
+		assert_false(page.entering)
+		page.free()
+
+
+func test_a_terminals_event_is_taken_up_again() -> void:
+	var page := await _left_in(RC.InfilNodeType.TERMINAL)
+	assert_eq(RunManager.netrun.run.phase, RunState.Phase.EVENT)
+	assert_not_null(page._panel)
+	assert_true(page.hud.visible, "the bar is back")
+	assert_false(page.words_typing(), "its story is not typed again")
 
 
 func test_quit_and_resume_twice_writes_the_same_run() -> void:
