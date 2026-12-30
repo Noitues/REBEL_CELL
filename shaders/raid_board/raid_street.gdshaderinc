@@ -23,10 +23,11 @@ void fragment() {
 	float kind = floor(UV2.x + 0.5), y = abs(UV.y), aa = max(fwidth(UV.y), 0.0001) * 1.2;
 	vec3 line = rb_linear(COLOR.rgb), col;
 	float gap = kind == DECK && stuff > 0.5 ? rb_open(at, INV_VIEW_MATRIX[2].xyz) : 1.0; // the highway is cut away before what happens under it
-	float there = kind == DECK && stuff > 0.5 ? smoothstep(-0.15, 0.55, gap) : 1.0;
+	float there = kind == DECK && stuff > 0.5 ? 1.0 - open_at.w * (1.0 - smoothstep(3.2, 4.2, gap)) : 1.0;
+	if (there < 0.01) discard;
 	float a = 1.0, dark = rb_dark(at.xz);
 	if (kind == CITY || kind == DECK) {
-		col = rb_linear(asphalt) * (kind == DECK ? 2.2 : 1.0) + line * smoothstep(1.0 - 0.22 - aa, 1.0 - 0.22, y) * (kind == DECK ? 0.35 : 0.08) * (1.0 - low) + mix(vec3(0.9, 0.42, 0.14), vec3(0.85, 0.14, 0.42), step(0.6, rb_hash(vec2(UV2.y, 4.0)))) * max(rb_busy(at.xz), 0.08) * (kind == DECK ? 0.07 : 0.1) * (0.4 + 0.4 * step(0.5, rb_noise(at.xz * 0.4))) * (1.0 - dark) * (1.0 - stuff); // on the map the shops of a busy street light all of it
+		col = rb_linear(asphalt) * (kind == DECK ? 2.2 : 1.0) + line * smoothstep(1.0 - 0.22 - aa, 1.0 - 0.22, y) * (kind == DECK ? 0.35 : 0.08) * (1.0 - low) + mix(vec3(0.9, 0.42, 0.14), vec3(0.85, 0.14, 0.42), step(0.6, rb_hash(vec2(UV2.y, 4.0)))) * max(rb_busy(at.xz), 0.08) * (kind == DECK ? 0.07 : 0.1) * (0.4 + 0.4 * step(0.5, rb_noise(at.xz * 0.4))) * (1.0 - dark) * (1.0 - stuff) * 1.5; // on the map the shops of a busy street light all of it
 		col += cars(UV, UV2.y, rc_time(TIME)) * (1.0 - dark) * 0.75;
 		// down there: the asphalt and lines of any street; the highway is pale concrete with kerbs of its own
 		float grit = 0.75 + 0.5 * rb_cloud(at.xz * 0.9);
@@ -55,14 +56,14 @@ void fragment() {
 		float rail = smoothstep(0.78 - aa, 0.78, y) * (1.0 - smoothstep(1.0 - aa, 1.0, y));
 		float dash = kind == PLAN_TUNNEL ? step(0.5, fract(UV.x / 26.0)) : 1.0;
 		float tick = (1.0 - smoothstep(0.8, 1.6, abs(fract(UV.x / 40.0) - 0.5) * 40.0)) * step(0.52, y);
-		col = vec3(0.006, 0.045, 0.078) + line * (rail * dash * COLOR.a * 1.9 + tick * 0.12);
+		col = vec3(0.007, 0.075, 0.12) + line * (rail * dash * COLOR.a * 1.9 + tick * 0.12);
 		if (kind == PLAN_BRIDGE) col += line * step(0.6, fract(UV.x / 9.0)) * 0.12;
 		if (kind == PLAN_DECK) col += line * step(0.5, fract((UV.x + UV.y * 13.0) / 14.0)) * 0.05;
 		if (kind == PLAN_SHUT) col = mix(col, vec3(0.16, 0.17, 0.15), step(0.5, fract((UV.x + UV.y * 13.0) / 18.0)) * 0.7);
 		a = max(0.9, rail) * (1.0 - stuff) + rail * stuff * 0.03;
 		col *= mix(1.0, 0.85, dark); // a plan needs no power
 	}
-	a *= mix(y > 0.93 ? 0.4 : 0.06, 1.0, there); // of the highway over it only its edges are left, faint
+	a *= there; // the highway over what happens is out of the picture
 	ALBEDO = col * rb_hush(at.xz) + rb_fire(at.xz, rc_time(TIME)) * (kind == BORDER ? 0.0 : mix(0.7, 0.3, stuff));
 	ALPHA = a;
 }

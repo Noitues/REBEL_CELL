@@ -21,6 +21,8 @@ const WALL_SAYS := "Nobody walks through it. A truck rams it open." # TR
 ## What can be in hand besides, and what explains it: [kind, name, its place in `extras`, group and entry of the book].
 ## A crowd that turns round is seen from so much further off than others: its circle stays under the bar.
 const CROWD_ROOM := 1.15
+## Under a container and at a JAM it begins when the camera is this far on its way (0 to 1), so no street lies empty.
+const EARLY := 0.7
 ## The close look aims so far (metres) above what it is about, as the turn bar covers the top of the picture.
 const UNDER_BAR := 14.0
 const EXTRAS := [["DOUBLE", "DOUBLE UP", "double", "upgrades", "DOUBLE"], ["WIRE", "TRIPWIRES", "wire", "upgrades", "WIRES"], ["YARD", "CONTAINER", "yard", "sites", "FREIGHT"], ["REROUTE", "REROUTE", "reroute", "cards", "REWIRE"]] # TR
@@ -173,6 +175,8 @@ func show_frame(i: int, jump: bool = false) -> void:
 		_seen_round = int(_frame["round"])
 		_go_close(_event_area(model.corners[sprung] if sprung >= 0 else model.middle(box)[0], sprung))
 		_open_on = model.corners[sprung] if _is_jam(sprung) else (model.middle(box)[0] if box >= 0 and sprung < 0 else Vector2.INF)  # a highway over it is cut away
+		if box >= 0:
+			marks.empty_street(box)
 		_stay = look.close_seconds * (JAM_STAY if _is_jam(sprung) else 1.0)
 		if _in < 1.0 or _pan < 1.0:
 			_waits = true
@@ -426,7 +430,7 @@ func _process(delta: float) -> void:
 	_pan = minf(1.0, _pan + delta / look.zoom_seconds)
 	var share := smoothstep(0.0, 1.0, _pan)
 	stage.push(Rect2(_was.position.lerp(_close.position, share), _was.size.lerp(_close.size, share)), smoothstep(0.0, 1.0, _in))
-	if _in == _goal and _pan >= 1.0 and _waits:
+	if ((_in == _goal and _pan >= 1.0) or (_goal > 0.0 and _open_on != Vector2.INF and minf(_in, _pan) > EARLY)) and _waits:
 		_waits = false
 		_put(false)
 

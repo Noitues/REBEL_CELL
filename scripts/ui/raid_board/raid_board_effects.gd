@@ -30,6 +30,8 @@ const PLUME_HIGH := 1.25
 const PLUME_WIDE := 0.9
 const PLUME_LEAN := 0.14
 const STACK_EACH := 13
+## The smoke of the burning car rises so many of its lengths behind it.
+const BEHIND := 0.9
 const SCORCH := preload("res://shaders/raid_board/raid_scorch.gdshader")
 const UNDER := 2
 const FOAM_ROWS := 11
@@ -313,7 +315,8 @@ func _clear_of_smoke(p: Vector2, foot: Vector2) -> bool:
 
 func _smoke(q: Dictionary, z: Dictionary, from: Vector2, hearths: PackedVector2Array) -> void:
 	var pts := _points(z["area"], look.smoke_step)
-	var stacks := PackedVector2Array([from])
+	var yaw := deg_to_rad(look.yaw_deg + look.low_turn)
+	var stacks := PackedVector2Array([from + Vector2(cos(yaw), -sin(yaw)) * look.car_long * BEHIND])  # behind the car: it burns before its smoke
 	for n in range(3, hearths.size(), STACK_EACH):
 		if Array(_standing).all(_clear_of_smoke.bind(hearths[n])):  # none before a unit
 			stacks.append(hearths[n])

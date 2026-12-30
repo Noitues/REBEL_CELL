@@ -19,7 +19,7 @@ void fragment() {
 	if (UV2.x > 3.5) { // the quay: a pale edge, a dark wall down to the water
 		float w = max(fwidth(UV.y), 0.0001);
 		col = mix(rb_linear(vec3(0.42, 0.42, 0.44)) * (0.7 + 0.5 * rb_cloud(m * 0.12)), vec3(0.004, 0.006, 0.012), smoothstep(0.45 - w, 0.45 + w, UV.y));
-		col = mix(rb_linear(vec3(0.3, 0.42, 0.47)), col, stuff);
+		col = mix(rb_linear(vec3(0.36, 0.36, 0.42)), col, stuff);
 	} else if (UV2.x > 2.5) {
 		float wave = sin(m.y * 0.05 + sin(m.x * 0.04 + rc_time(TIME) * 0.5) * 2.0 - rc_time(TIME) * 0.6);
 		col += col * smoothstep(0.9, 1.0, wave) * 1.2;
@@ -31,9 +31,9 @@ void fragment() {
 		q.x += (ripple - 0.5) * 3.0;
 		float lane = floor(q.x / 6.0), across = abs(fract(q.x / 6.0) - 0.5), one = rb_hash(vec2(lane, 4.0));
 		float broken = step(0.42, ripple) * step(across, 0.2 + 0.25 * ripple) * step(0.38, one) * step(0.4, rb_noise(vec2(lane * 3.1, q.y * 0.045)));
-		deep += mix(vec3(0.55, 0.26, 0.07), rb_neon(rb_hash(vec2(lane, 9.0))), step(0.6, one)) * broken * 0.24 * (1.0 - rb_dark(at.xz));
+		deep += mix(vec3(0.55, 0.26, 0.07), rb_neon(rb_hash(vec2(lane, 9.0))), step(0.6, one)) * broken * 0.2 * (1.0 - rb_dark(at.xz));
 		deep += vec3(0.02, 0.035, 0.045) * step(0.8, ripple); // the crests
-		vec3 broad = mix(vec3(0.012, 0.035, 0.06), vec3(0.02, 0.062, 0.095), step(0.5, rb_noise(m * vec2(0.012, 0.03) + vec2(0.0, rc_time(TIME) * 0.05)))); // two tones of slow water from above
+		vec3 broad = mix(vec3(0.005, 0.011, 0.028), vec3(0.009, 0.019, 0.044), step(0.5, rb_noise(m * vec2(0.012, 0.03) + vec2(0.0, rc_time(TIME) * 0.05)))); // two tones of slow water from above
 		broad += vec3(0.5, 0.25, 0.09) * step(0.7, rb_noise(m * vec2(0.02, 0.2))) * step(0.6, rb_noise(m * 0.013 + 4.0)) * 0.22;
 		col = mix(broad, deep, stuff);
 	} else if (UV2.x > 0.5 && UV2.x < 1.5) {
@@ -68,6 +68,6 @@ void fragment() {
 		col = mix(col, yard, stuff);
 	}
 	float torch = rb_torch(at.xz);
-	col = col * mix(1.0, 0.25, rb_dark(at.xz) * (1.0 - torch)) * mix(vec3(1.0), vec3(7.0, 5.2, 2.8), torch * stuff) * rb_focus(at.xz) * rb_hush(at.xz);
+	col = col * mix(1.0, 0.25, rb_dark(at.xz) * (1.0 - torch)) * mix(vec3(1.0), torch > 0.9 ? vec3(8.5, 5.6, 2.4) : (torch > 0.4 ? vec3(4.3, 3.2, 2.1) : vec3(2.0, 1.8, 1.65)), step(0.1, torch) * stuff) * rb_focus(at.xz) * rb_hush(at.xz);
 	ALBEDO = mix(col + rb_fire(at.xz, rc_time(TIME)) * 0.4, rb_burning(col, at.xz, rc_time(TIME)), stuff);
 }

@@ -301,7 +301,7 @@ func _deco(on: Control) -> void:
 	HighContrast.draw_text(on, meta_font, Vector2(UiTheme.SP_L, top_pad() + paper.head_h + meta_px * DIVISION_BASELINE), whole_parts(skin.division(), div_px, r.size.x - UiTheme.SP_L * 2.0),
 		HORIZONTAL_ALIGNMENT_LEFT, -1, div_px, Palette.PAPER_INK_SOFT)
 	# The footer: redacted lines and the meta line.
-	var fy := r.size.y - FOOTER_H * k + 8.0 * k
+	var fy := r.size.y - FOOTER_H * k + 3.0 * k
 	for row in REDACT_ROWS:
 		var bx := PAD * k
 		var i := 0

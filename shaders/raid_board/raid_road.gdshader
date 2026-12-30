@@ -53,8 +53,7 @@ float band(float x, float from, float to) {
 void fragment() {
 	float kind = floor(UV2.x + 0.5), dark = rb_dark(at.xz);
 	vec3 eye = INV_VIEW_MATRIX[2].xyz; // towards the camera
-	float cut_off = at.y > 0.8 && stuff > 0.5 ? rb_open(at, eye) : 1.0;
-	if (cut_off < 0.2) discard;
+	if (kind < 0.5 && UV2.y < 0.5 && stuff > 0.5 && open_at.w > 0.5 && distance(at.xz, open_at.xy) < open_at.z * 4.6) discard; // the highway over what happens, its walls and piers
 	if (kind >= POST) {
 		for (int i = 0; i < 12; i++) {
 			if (stands[i].z <= 0.0) continue;
@@ -107,16 +106,16 @@ void fragment() {
 			col = mix(col, paint, drawn * kept * 0.8);
 			col = mix(col, yellow, gold * kept * 0.8);
 			// wet where it is worn: it holds the light
-			col = mix(col, col * 0.55 + vec3(0.006, 0.013, 0.022), smoothstep(0.58, 0.6, worn));
+			col = mix(col, col * 0.4 + vec3(0.004, 0.01, 0.018), step(0.6, worn));
 		}
 		if (kind != CORNER) {
 			// a lamp every so often, one side then the other
 			float n = floor(UV.x / lamp_step);
 			vec2 d = vec2(UV.x - (n + 0.5) * lamp_step, UV.y - (mod(n, 2.0) < 0.5 ? 1.0 : -1.0) * (road_half - 3.0));
-			float fall = 1.08 * exp(-dot(d, d) / 360.0);
+			float fall = 1.08 * exp(-dot(d, d) / 200.0);
 			fall *= smoothstep(lamp_step * 0.5, lamp_step * 0.34, abs(d.x)) * ends;
 			float lies = 0.5 * clamp(fall, 0.0, 1.0) + 0.5 * floor(clamp(fall + 0.06 * (fine - 0.5), 0.0, 1.0) * 3.0 + 0.3) / 3.0; // half in three steps, half as light falls: rings only would be a stain
-			col += vec3(1.0, 0.62, 0.26) * (0.015 + 2.5 * col) * lies * lies * 0.95 * (1.0 - dark) * smoothstep(road_half + 1.0, road_half + 9.0, left);
+			col += vec3(1.0, 0.62, 0.26) * (0.015 + 2.5 * col) * lies * lies * 1.25 * (1.0 - dark) * smoothstep(road_half + 1.0, road_half + 9.0, left);
 			// and its image in the wet, a broken streak towards the camera
 			vec2 ax = dFdx(at.xz), ay = dFdy(at.xz), ux = dFdx(UV), uy = dFdy(UV);
 			float det = ax.x * ay.y - ax.y * ay.x;
@@ -147,9 +146,9 @@ void fragment() {
 				back = -back;
 				float x = UV.x - to.x * back + 0.9 * (rb_noise(vec2(back * 0.45, UV.x * 0.04)) - 0.5);
 				vec2 seen = shop_at(x, side, COLOR.b);
-				float bars = step(0.5, rb_noise(vec2(x * 0.3, back * 0.02 + 3.0))) * step(0.3, rb_noise(vec2(x * 0.12, back * 0.3)));
+				float bars = step(0.5, rb_noise(vec2(x * 0.55, back * 0.02 + 3.0))) * step(0.36, rb_noise(vec2(x * 0.12, back * 0.45)));
 				float far = back < 13.0 ? 1.0 : (back < 21.0 ? 0.4 : 0.0);
-				if (seen.x >= 0.0) col += mix(rb_neon(seen.x), vec3(1.0), 0.08) * power * 0.2 * bars * far * step(seen.y, 11.0) * (0.45 + 0.55 * step(0.47, worn));
+				if (seen.x >= 0.0) col += mix(rb_neon(seen.x), vec3(1.0), 0.08) * power * bars * far * step(seen.y, 11.0) * mix(0.13, 0.42, step(0.54, worn));
 			}
 		}
 	}
@@ -157,7 +156,7 @@ void fragment() {
 
 	if (kind != LAMP) col = rb_cap(col, 0.42);
 	col = mix(rb_linear(far_tone) * (kind == WALK ? 1.5 : 1.0), col, stuff);
-	vec3 seen = col * (kind == LAMP ? 1.0 : rb_focus(at.xz) * rb_hush(at.xz)) * mix(1.0, 0.35, dark * (1.0 - torch)) * mix(vec3(1.0), vec3(6.3, 4.5, 2.2), torch * stuff);
+	vec3 seen = col * (kind == LAMP ? 1.0 : rb_focus(at.xz) * rb_hush(at.xz)) * mix(1.0, 0.35, dark * (1.0 - torch)) * mix(vec3(1.0), torch > 0.9 ? vec3(8.5, 5.4, 2.1) : (torch > 0.4 ? vec3(4.3, 3.1, 2.0) : vec3(2.0, 1.75, 1.6)), step(0.1, torch) * stuff);
 	if (kind != LAMP && stuff > 0.5) seen = rb_cap(seen, 0.33);
 	ALBEDO = mix(seen + rb_fire(at.xz, rc_time(TIME)) * 0.5, rb_burning(seen, at.xz, rc_time(TIME)), stuff);
 }

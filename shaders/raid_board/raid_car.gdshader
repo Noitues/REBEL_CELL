@@ -51,7 +51,7 @@ void fragment() {
 	vec3 px = max(fwidth(far.xyz), vec3(1e-6));
 	vec3 in_line = (1.0 - smoothstep(vec3(line), vec3(line) + px, far.xyz)) * clamp(vec3(line) / px * 1.6, 0.2, 1.0);
 	col *= 1.0 - 0.9 * max(in_line.x, max(in_line.y, in_line.z));
-	col *= mix(1.0, 0.45, rb_dark(at.xz)) * mix(0.45, 1.0, lit); // a parked one steps back
+	col *= mix(1.0, 0.45, rb_dark(at.xz)) * mix(0.45, 1.0, lit) * mix(1.0, 1.7, smoothstep(0.7, 1.0, bulk)); // a parked one steps back
 	if (COLOR.a < 0.12) col = rb_linear(COLOR.rgb) * mix(0.25, 2.6, mix(lit, 0.75 * (1.0 - 0.7 * rb_dark(at.xz)), extra));
 	else if (COLOR.a < 0.37) col = hazard * mix(0.12, 1.8, step(0.5, fract(rc_time(TIME) * 1.3 + seed)));
 	ALBEDO = (col + rb_linear(paint) * rb_fire_on(at, way, rc_time(TIME)) * step(0.5, COLOR.a)) * rb_hush(at.xz);

@@ -202,9 +202,9 @@ void fragment() {
 		vec3 quarter = mix(ground / max(max(ground.r, ground.g), max(ground.b, 0.001)), vec3(0.62, 0.55, 0.9), 0.5);
 		float busy = rb_busy(at.xz), one = rb_hash(vec2(UV2.x, 3.0));
 		vec2 house = at.xz - from_mid.xy * metre;
-		vec3 felt = mix(vec3(0.024, 0.031, 0.074), vec3(0.038, 0.046, 0.106), step(0.5, one)) * (tall > 60.0 ? 2.0 : (tall > 30.0 ? 1.45 : 0.95)); // the whole city is one blue violet mass; the higher a house, the more of the sky lies on its roof
+		vec3 felt = mix(vec3(0.030, 0.034, 0.062), vec3(0.037, 0.041, 0.073), step(0.5, one)) * (tall > 60.0 ? 2.0 : (tall > 30.0 ? 1.45 : 0.95)); // the whole city is one blue violet mass; the higher a house, the more of the sky lies on its roof
 		felt = mix(felt, dot(felt, vec3(0.3, 0.5, 0.2)) * quarter * 1.5, 0.22); // a breath of whose ground it is
-		vec3 roof = (felt + rb_pool(house) * 0.55 * (1.0 - unlit)) * mix(1.0, 1.15, mark); // every roof has one tone, and its edge ends it
+		vec3 roof = (felt + rb_pool(house) * 0.4 * (1.0 - unlit)) * mix(1.0, 1.15, mark); // every roof has one tone, and its edge ends it
 		float hue = rb_noise(at.xz * 0.05 + 21.0);
 		vec3 glow_up = hue > 0.56 ? vec3(0.9, 0.12, 0.42) : (hue > 0.44 ? vec3(0.95, 0.45, 0.15) : vec3(0.8, 0.3, 0.16));
 		vec3 from_up = roof;
@@ -217,7 +217,7 @@ void fragment() {
 		else if (UV2.y < 0.75) {
 			from_up = felt * (out_dir.x < -0.5 ? 0.42 : (out_dir.z > 0.0 ? 0.24 : 0.12)); // walls stand in their own shade: three tones to a house
 			vec2 lot = vec2(UV.x, up) / vec2(26.0, 22.0), in_lot = fract(lot);
-			float lit_up = step(1.0 - 0.09 * busy - 0.12 * mark - 0.04, rb_hash(floor(lot) + UV2.x)) * step(0.18, in_lot.x) * step(in_lot.x, 0.82) * step(0.25, in_lot.y) * step(in_lot.y, 0.8);
+			float lit_up = step(1.0 - 0.07 * busy - 0.12 * mark - 0.015, rb_hash(floor(lot) + UV2.x)) * step(0.18, in_lot.x) * step(in_lot.x, 0.82) * step(0.25, in_lot.y) * step(in_lot.y, 0.8);
 			from_up += mix(vec3(1.0, 0.62, 0.24), vec3(1.0, 0.45, 0.5), step(0.82, one)) * lit_up * mix(0.8, 1.1, mark) * (1.0 - unlit);
 			float shops = step(0.3, rb_hash(vec2(floor(UV.x / 26.0), UV2.x))) * step(up, 9.0) * step(0.5, busy); // the light of its shops lies along the street
 			from_up += glow_up * shops * mix(0.6, 1.7, mark) * (0.5 + 0.5 * busy) * (1.0 - unlit);
@@ -237,7 +237,7 @@ void fragment() {
 	}
 	col *= mix(1.0, mix(0.07, 0.16, stuff), dark) * rb_focus(at.xz) * rb_hush(at.xz);
 	// from close a fire lights the sides that look at it, and what is painted on them stays; on the map its glow lies over all
-	vec3 near_fire = (rb_fire_on(at, normalize(out_dir), rc_time(TIME)) * 1.3 + rb_fire(at.xz, rc_time(TIME)) * 0.25) * (min(col, vec3(0.12)) * 8.0 + 0.03);
+	vec3 near_fire = (rb_fire_on(at, normalize(out_dir), rc_time(TIME)) * 2.4 + rb_fire(at.xz, rc_time(TIME)) * 0.25) * (min(col, vec3(0.12)) * 8.0 + 0.03);
 	if (UV2.y < 2.5 && sunk > 0.0) { // where a house was taken out of the way: paving as in any yard
 		vec2 m = at.xz / metre, slab = abs(fract(m / 9.0) - 0.5) * 9.0;
 		vec3 paving = vec3(0.05, 0.051, 0.056) * (0.65 + 0.7 * rb_cloud(m * 0.06)) * (0.85 + 0.3 * step(0.5, rb_hash(floor(m / 9.0)))) * (1.0 - 0.4 * smoothstep(4.0, 4.5, max(slab.x, slab.y)));

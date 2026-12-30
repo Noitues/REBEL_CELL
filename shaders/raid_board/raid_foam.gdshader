@@ -39,10 +39,10 @@ void vertex() {
 	young = 1.0 - smoothstep(0.0, 420.0, ran);
 	heat = burnt < 0.0 ? 0.0 : smoothstep(0.0, 60.0, burnt - INSTANCE_CUSTOM.z);
 	ahead = burnt < 0.0 ? 1000.0 : INSTANCE_CUSTOM.z - burnt;
-	VERTEX *= pow(bulk, 0.5) * max(0.0, grown * (1.0 - melt) * (1.0 - mix(1.0, 0.75, bulk * bulk) * smoothstep(0.35, 1.0, heat)));
+	VERTEX *= (1.0 + 0.05 * sin(rc_time(TIME) * 3.1 + seed * 90.0) - 0.45 * step(0.82, seed) * smoothstep(0.8, 1.0, fract(rc_time(TIME) * 0.55 + seed * 13.0))) * pow(bulk, 0.5) * max(0.0, grown * (1.0 - melt) * (1.0 - mix(1.0, 0.75, bulk * bulk) * smoothstep(0.35, 1.0, heat)));
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	at.y *= mix(1.0, 0.55 + 0.95 * swell(at.xz), bulk < 0.8 ? 1.0 : 0.0);
-	at.y *= 1.0 + 0.045 * sin(rc_time(TIME) * 1.7 + seed * 40.0); // it settles and swells
+	at.y *= 1.0 + 0.09 * sin(rc_time(TIME) * 2.6 + seed * 40.0) + 0.1 * sin(rc_time(TIME) * 1.5 - away * 0.09); // it heaves: a slow wave runs out through it
 	vec2 eye = normalize(INV_VIEW_MATRIX[2].xz);
 	for (int i = 0; i < 12; i++) { // a machine in it stands in a hollow that is open to the camera: it is seen from the knees up
 		if (stands[i].z <= 0.0) continue;
@@ -65,7 +65,7 @@ void fragment() {
 	vec3 hill = normalize(vec3(here - swell(at.xz + vec2(e, 0.0)), 0.16, here - swell(at.xz + vec2(0.0, e))));
 	vec3 own_way = normalize(mix(way, normalize(round_way), 0.45));
 	float lit = dot(normalize(mix(own_way, hill, bulk < 0.8 ? 0.6 : 0.0)), normalize(vec3(-0.5, 0.75, 0.42)));
-	vec3 col = tone * (lit > 0.74 ? vec3(0.98, 1.0, 0.96) : (lit > 0.42 ? vec3(0.45, 0.62, 0.6) : (lit > 0.0 ? vec3(0.1, 0.2, 0.25) : vec3(0.04, 0.09, 0.13))));
+	vec3 col = tone * (lit > 0.74 ? vec3(1.08, 1.06, 1.02) : (lit > 0.42 ? vec3(0.4, 0.57, 0.57) : (lit > 0.0 ? vec3(0.1, 0.2, 0.25) : vec3(0.04, 0.09, 0.13))));
 	float each = fract(seed * 7.0 + dot(floor(way * 9.0), vec3(3.17, 5.71, 2.37)));
 	col *= 0.8 + 0.4 * each; // no two facets alike, some of them cream
 	col = mix(col, col * vec3(1.03, 1.0, 0.96), step(0.72, each));
@@ -73,14 +73,14 @@ void fragment() {
 	col *= mix(1.0, 0.62, low);
 	col = mix(col, stain * (lit > 0.28 ? 0.6 : 0.25), step(0.8, rb_noise(at.xz * 1.1 + at.y * 1.3)) * 0.25);
 	float beside = dot(way.xz, normalize(INV_VIEW_MATRIX[0].xz)); // the street's tubes on its flanks
-	col += rb_neon(0.6) * 0.09 * step(0.5, abs(beside)) * step(0.5, rb_noise(at.xz * 0.12 + 5.0)) * (1.0 - rb_dark(at.xz)) * (1.0 - heat);
+	col += (beside > 0.0 ? vec3(1.0, 0.28, 0.2) : rb_neon(0.6)) * 0.11 * step(0.5, abs(beside)) * step(0.5, rb_noise(at.xz * 0.12 + 5.0)) * (1.0 - rb_dark(at.xz)) * (1.0 - heat);
 	col = mix(col, tone * (0.5 + 0.7 * max(lit, 0.0)), young * 0.4); // fresh foam is wet and bright
 	// where it burns: facet by facet from white-hot at the front to orange, deep red and char, on the same heap
 	float own_heat = heat + (each - 0.5) * 0.24 + (rb_noise(at.xz * 2.2) - 0.5) * 0.2, shade = lit > 0.62 ? 1.25 : (lit > 0.2 ? 0.8 : 0.42);
 	vec3 char_col = own_heat < 0.22 ? vec3(1.9, 1.25, 0.42) : (own_heat < 0.36 ? vec3(1.25, 0.42, 0.045) : (own_heat < 0.54 ? vec3(0.42, 0.07, 0.015) : vec3(0.055, 0.038, 0.036)));
 	col = mix(col, char_col * shade, step(0.1, own_heat) * step(0.01, heat));
 	col += vec3(0.9, 0.3, 0.04) * col * (ahead < 9.0 ? 1.2 : (ahead < 20.0 ? 0.45 : 0.0)) * step(own_heat, 0.1); // its light on what is next
-	vec3 fold = mix(ink, col * 0.45, bulk < 0.8 ? 0.4 : 0.0); // lump against lump is a fold, no outline
+	vec3 fold = mix(ink, col * 0.45, bulk < 0.8 ? 0.15 : 0.0); // lump against lump is a fold, no outline
 	col = mix(fold, col, smoothstep(0.1, 0.17, 0.5 * flat_one + dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));
 	col += rb_fire(at.xz, rc_time(TIME)) * 0.3 * step(-0.15, lit);
 	float near = 9.0, out_there = smoothstep(25.0, 85.0, away);

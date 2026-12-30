@@ -40,9 +40,11 @@ const NAME_CLEAR := 26.0
 ## Seconds after a blow until its name slaps on.
 const ROUTE_GRAIN := 0.6
 ## Who was turned round runs so far (metres) at once, at so many metres a second, each so many seconds after the one before.
-const CREEP := 26.0
-const CREEP_SPEED := 30.0
-const CREEP_WAIT := 0.12
+const CREEP := 36.0
+const CREEP_SPEED := 62.0
+const CREEP_WAIT := 0.07
+## The dust their feet throw up as they set off (a share of a container's).
+const CREEP_DUST := 0.12
 ## How much of a distance away from the camera does not count between two of them.
 const STACKED := 0.3
 ## No car is parked nearer to where a machine goes than this share of a trooper's height, and round where it stands so many metres more.
@@ -342,6 +344,21 @@ func _put_name() -> void:
 	_named.position = (at - _named.size * Vector2(0.5, 0.8)).clamp(Vector2(room.position.x, TOP_BAR * k()), (room.end - _named.size).max(room.position))
 
 
+## How far (metres) a unit that turned round will have run when its combo is read: the loop waits for it there.
+func _runs_to(u: Dictionary) -> Vector2:
+	var back: Array = u.get("way_back", [])
+	if int(u["back"]) <= 0 or back.is_empty() or int(back[0]) == int(u["corner"]) or Settings.reduce_motion:
+		return Vector2.ZERO
+	var at: Vector2 = _spots[int(u["id"])]
+	return (_run_goal(u, int(back[0])) - at).normalized() * CREEP
+
+
+## Where in the street to corner `to` unit `u` runs: each in a lane of its own.
+func _run_goal(u: Dictionary, to: int) -> Vector2:
+	var ahead := (model.corners[to] - model.corners[int(u["corner"])]).normalized()
+	return _along(model.path([int(u["corner"]), to]), CREEP + look.road_half) + ahead.orthogonal() * ABREAST * (int(u["id"]) % 3 - 1)
+
+
 ## Where (px) the units of combo `c` are, that are still there.
 func _met_by(c: Dictionary) -> PackedVector2Array:
 	var pts := PackedVector2Array()
@@ -349,7 +366,7 @@ func _met_by(c: Dictionary) -> PackedVector2Array:
 	for u: Dictionary in _now["units"]:
 		var too: bool = turned and int(u["back"]) > 0 and stage.near() >= 0.5 and _spots.has(int(u["id"])) and stage.room().grow(stage.px(look.body_high * stage.bulk)).has_point(stage.pixel(_spots[int(u["id"])]))
 		if ((c["us"] as Array).has(u["id"]) or too) and int(u["corner"]) >= 0 and not u["out"]:  # and whoever else turned round with them
-			pts.append(_at(int(u["corner"])) if stage.near() < 0.5 or not _spots.has(int(u["id"])) else stage.pixel(_spots[int(u["id"])]) - Vector2(0, stage.px(look.body_high * stage.bulk * 0.4)))
+			pts.append(_at(int(u["corner"])) if stage.near() < 0.5 or not _spots.has(int(u["id"])) else stage.pixel((_spots[int(u["id"])] as Vector2) + _runs_to(u)) - Vector2(0, stage.px(look.body_high * stage.bulk * 0.4)))
 	return pts
 
 
@@ -599,7 +616,7 @@ func _lay_pencil() -> void:
 				_put_name()  # it keeps to its loop as the camera moves
 		for i in loops.size():
 			if loops[i].has_area():
-				_call.circle("combo%d" % i, loops[i].get_center(), loops[i].size * 0.5, GreasePencilMark.Ink.PLAN, 3 + i, PencilSet.AUTO, true)
+				_call.circle("combo%d" % i, loops[i].get_center(), loops[i].size * 0.5, GreasePencilMark.Ink.PLAN, 3 + i, PencilSet.AUTO, stage.near() > 0.5)  # on the map a finer line: the ring is small there
 	_lay_end()
 	if pointed["what"] != "":
 		var at := spot_of(pointed)
@@ -1436,6 +1453,11 @@ func _clear_ways() -> void:
 	stage.props.clear_ways(ways, look.body_high * look.low_bulk * ROOM_MADE_BY, stage.near() < 0.01)
 
 
+## Street `e` is empty before the camera is there: a container is about to come down on it.
+func empty_street(e: int) -> void:
+	stage.props.clear_ways([model.course(e)] as Array[PackedVector2Array], look.road_half, false)
+
+
 ## Puts the models where their units are now: on the walk, at rest, or on the run at a wall.
 func _stand(delta: float) -> void:
 	var out := {}
@@ -1467,8 +1489,9 @@ func _stand(delta: float) -> void:
 				if stage.near() > 0.5 and not Settings.reduce_motion and _word_wait <= 0.0:  # and are off, not all at once
 					var ran: Vector2 = _crept.get(id, Vector2.ZERO)
 					if _t - _turned > CREEP_WAIT * (id % 4) and ran.length() < CREEP:  # into the street, whichever side of the corner they stood on
-						var goal := _along(model.path([int(u["corner"]), to]), CREEP + look.road_half)
-						var goes := (goal + ahead.orthogonal() * ABREAST * (id % 3 - 1) - at).normalized()
+						if ran == Vector2.ZERO:
+							stage.props.debris.dust(Vector3(at.x, 0.0, at.y) * look.metre, CREEP_DUST)
+						var goes := (_run_goal(u, to) - at).normalized()
 						_crept[id] = ran + goes * delta * CREEP_SPEED
 						ahead = goes
 		elif _walked >= 1.0:

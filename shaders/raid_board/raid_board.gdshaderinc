@@ -86,10 +86,10 @@ vec3 rb_fire_on(vec3 at, vec3 way, float time) {
 	for (int i = 0; i < SPOTS; i++) {
 		if (fire_spots[i].w <= 0.0) continue;
 		vec2 to = fire_spots[i].xy - at.xz;
-		float l = length(to), face = dot(way, normalize(vec3(to.x, 0.35 * l + 0.5, to.y)));
-		f += fire_spots[i].w * exp(-2.0 * pow(l / fire_spots[i].z, 2.0)) * (face > 0.5 ? 1.0 : (face > -0.35 ? 0.6 : 0.0)) * exp(-at.y * 0.35); // it burns all along the street
+		float l = length(to) * (0.88 + 0.3 * rb_noise(at.xz * 0.8 + at.y * 0.7)), face = dot(way, normalize(vec3(to.x, 0.35 * l + 0.5, to.y)));
+		f += fire_spots[i].w * exp(-2.0 * pow(l / fire_spots[i].z, 2.0)) * (face > 0.5 ? 1.0 : (face > -0.35 ? 0.6 : 0.0)) * exp(-at.y * 0.18) * (way.y > 0.5 ? 0.3 : 1.0); // it burns all along the street
 	}
-	f = f > 0.55 ? f : (f > 0.2 ? 0.3 : 0.0); // near, far, and the night
+	f = f > 0.42 ? max(f, 0.7) : (f > 0.13 ? 0.34 : 0.0); // near, far, and the night
 	return fire_color * min(f, 1.6) * (0.9 + 0.1 * sin(time * 9.0));
 }
 
