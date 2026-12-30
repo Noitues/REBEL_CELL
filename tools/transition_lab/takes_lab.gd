@@ -149,10 +149,10 @@ func _p2() -> void:
 
 ## BREACH with a run open: over our roofs and down into the street where they stand. Their photo is what one looks at all the way.
 func _a5() -> void:
-	const SITE := 13
+	var site := campaign.model().free.keys().filter(func(id: int) -> bool: return campaign.sites[id]["kind"] != "HARBOR")[0] as int
 	var w := city.world
-	w.prepare_street(SITE, 7)
-	while not w.has_street(SITE):  # while the title is read
+	w.prepare_street(site, 7)
+	while not w.has_street(site):  # while the title is read
 		await get_tree().process_frame
 	var photo := CityHandPhoto.new(campaign.crew[2], load(CityViewLookData.CONFIG_PATH) as CityViewLookData)
 	photo.lit = true
@@ -163,7 +163,7 @@ func _a5() -> void:
 	_leave_menu("BREACH")
 	StickerUsed.play(self, _words["BREACH"])
 	var goal := w.street_pose(w.numbers.first_stand)
-	var at := w.at(SITE) * w.look.metre
+	var at := w.at(site) * w.look.metre
 	var high := WorldPose.new(Vector3(at.x, 0.0, at.y), goal.yaw, 34.0, 700.0 * w.look.metre, city.look.lens)
 	var path := CameraPath.new(w.shown()).to(high, 1.2, &"fall").to(goal, 1.4, &"land")
 	print("A5 flight s: ", path.seconds())
