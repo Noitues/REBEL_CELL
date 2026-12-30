@@ -8,6 +8,9 @@ const HOUSES := "#include \"res://shaders/world/world_house.gdshaderinc\"\n"
 const PASSED := "\tcr_at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;\n"
 const MASS := "\tfloat cr = max(cr_turn(CUSTOM1.xy) * cr_quarter(CUSTOM1.xy), cr_home(CUSTOM1.xy));\n\tif (cr >= 1.0) VERTEX = vec3(0.0); else VERTEX.y *= 1.0 - cr;\n\tfloat ws_b = 0.0;\n\tVERTEX = ws_bow(VERTEX, CUSTOM1.xy, CUSTOM1.z, CUSTOM1.w, ws_b);\n\tws_bowed = ws_b;\n"
 const HOUSE := "\tfloat cr = home_house > 0.5 ? 1.0 : cr_turn(CUSTOM1.xy) * cr_quarter(CUSTOM1.xy) * (1.0 - cr_home(CUSTOM1.xy));\n\tif (cr <= 0.0) VERTEX = vec3(0.0); else VERTEX.y *= cr;\n\tfloat ws_b = 0.0;\n\tVERTEX = ws_bow(VERTEX, CUSTOM1.xy, CUSTOM1.z * 10.0, CUSTOM1.w * 10.0, ws_b);\n\tws_bowed = ws_b;\n"
+const CORE := "#include \"res://shaders/city_view/genome_core_glow.gdshaderinc\"\n"
+const CORE_MASS := "\tALBEDO += core_glow(at, way);\n"
+const CORE_HOUSE := "\tALBEDO += core_glow(at, out_dir);\n"
 const LIGHT := "\tALBEDO = wh_from_up(at.xz - from_mid.xy * metre, at.xz, out_dir, UV, UV2.y, ws_number, up, tall, ALBEDO, stuff) * mix(1.0, 0.25, ws_bowed);\n"
 const OPEN := "\tif (ws_open(cr_at)) discard;\n"
 const HAZE := "\tALBEDO = ws_haze(ALBEDO, VERTEX.z, at.y * 10.0);\n"
@@ -24,13 +27,13 @@ static func of(part: String) -> Shader:
 	if not _made.has(part):
 		match part:
 			"mass":
-				_made[part] = _with(CityViewGround.SHADERS["mass"], MASS, "", HAZE)
+				_made[part] = _with(CityViewGround.SHADERS["mass"], MASS, "", CORE_MASS + HAZE)
 			"soil":
 				_made[part] = _with(CityViewGround.SHADERS["soil"], PASSED, OPEN, SOIL)
 			"road":
 				_made[part] = _with(CityViewGround.SHADERS["road"], PASSED, OPEN, ROAD)
 			"house":
-				_made[part] = _with(RaidBoardStage.SHADERS["building"], HOUSE, "", LIGHT + HAZE)
+				_made[part] = _with(RaidBoardStage.SHADERS["building"], HOUSE, "", LIGHT + CORE_HOUSE + HAZE)
 	return _made[part]
 
 
@@ -44,7 +47,7 @@ static func _with(shader: Shader, vertex: String, fragment: String, after: Strin
 		for found in RegEx.create_from_string("#include \"([a-z_]+\\.gdshaderinc)\"").search_all(code):
 			code = code.replace(found.get_string(0), FileAccess.get_file_as_string(folder.path_join(found.get_string(1))))
 	var head := "varying vec2 cr_at;\n" if vertex == PASSED else ""
-	code = _swap(code, "void vertex() {\n", HAND + (HOUSES + "uniform float home_house = 0.0;\n" if vertex == HOUSE else "") + head + "void vertex() {\n" + vertex, shader)
+	code = _swap(code, "void vertex() {\n", HAND + (CORE if vertex in [MASS, HOUSE] else "") + (HOUSES + "uniform float home_house = 0.0;\n" if vertex == HOUSE else "") + head + "void vertex() {\n" + vertex, shader)
 	code = _swap(code, "void fragment() {\n", "void fragment() {\n" + fragment, shader)
 	if vertex == HOUSE:  # a house's number, the same in every pixel of it: spread over a wall in depth it is not quite one number any more
 		code = _swap(code, "UV2.x", "ws_number", shader)

@@ -45,10 +45,6 @@ const CONFIG_PATH := "res://content/config/world_look.tres"
 @export var air_color: Color = Color(0.13, 0.17, 0.3)
 @export var street_sky: Color = Color(0.17, 0.2, 0.32)
 
-@export_group("Their HQ")
-## Metres from wall to wall of the helix; the plinth is a little wider.
-@export var core_wide: float = 200.0
-
 
 ## What is wrong with these numbers, by name (empty when all is well).
 func validate() -> Array[String]:
@@ -57,7 +53,7 @@ func validate() -> Array[String]:
 		var v: Vector2 = get(key)
 		if v.y <= 0.0 or v.x <= v.y:
 			out.append("%s: must begin wider than it ends" % key)
-	for key in ["down_first", "down_again", "up_seconds", "build_ms", "run_long", "run_steps", "street_across", "street_lens", "core_wide", "home_reach"]:
+	for key in ["down_first", "down_again", "up_seconds", "build_ms", "run_long", "run_steps", "street_across", "street_lens", "home_reach"]:
 		if float(get(key)) <= 0.0:
 			out.append("%s: must be more than 0" % key)
 	if wait_across <= bow.y:
