@@ -10942,3 +10942,5 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - An older save with that raid inside its run: the raid goes back to HQ, the run is kept and gone on with from there (`NetrunSession.put_off_tide_raid`).
 - Raids of the old model keep coming as an interlude in the run.
 - The panel layer hangs itself up a moment later for a scene that asks in its own `_ready` (`WorldPanels.here`, `arriving`): its parent takes no child then.
+
+- The same for a page that was asked for early (`RunManager.warm`): `change_scene` asks for its state until it is there. Counted from a cold start before the mending of the street: 4 of 11 CONTINUEs stopped for good; after it 0 of 8.
