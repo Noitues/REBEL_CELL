@@ -144,7 +144,7 @@ const PATH := "res://content/config/run_end_look.tres"
 ## The last house with light: half its width and its height, the radius of its light on the streets (px at 1080) and how strong that is.
 @export var last_house_px := Vector2(10, 17)
 @export var last_halo_px := 80.0
-@export var last_halo := 0.1
+@export var last_halo := 0.16
 
 static var _shipped: RunEndLookData = null
 
