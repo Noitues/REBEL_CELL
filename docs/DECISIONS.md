@@ -10591,6 +10591,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - After its review: the way back from a won run ends close on the place; the ground is told there and the camera draws back to REST in `draw_back` seconds under the news that follow, so no news waits for it. `CityNewsLookData` got the
   numbers of the way back (E1), of the front's edge and of the raid's dark beat; no rule and no order changed. Lab only: it plays on the real `CityView` (`AnswerView`).
 - After the designer's "no cut anywhere" the way back has no dark second any more: `CityNewsLookData.night` is gone, E1 is 1.45 s and the lab begins over the site; the street joins it with group "world".
+- The street has joined: E1 is one path of `World` from the street to the lean on the site (after a loss to REST), 2.2 s and a breath. Front, first block and "a raid is at hand" are the city view's; `AnswerLight` and its shader are gone. `CityNewsLookData` lost `peel`, `fall`, `first_wide`, the `front_*` numbers, `road_beside` and `raid_dark` and got `dark_until`, `dying_from`, `flare`. The lab's runs use the rules' own places (`world_1.json`).
 - `CityNewsLookData` has two more look numbers for a loss: `photo_lost_size` and `dying` (the lost block's light goes out in a flicker). No rule reads them.
 - G2, the choice that waits at our HQ, plays in `tools/transition_lab/root_lab.tscn` on panels' real page. Lab only; it changes no state itself.
 

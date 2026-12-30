@@ -1,12 +1,13 @@
 extends Control
 ## Lab: the way back from a run (E1) and what the city tells then (E2), as one piece. Runs: `won`, `lost`, `raid`, `all`, `none`
-## (`AnswerCases`). It begins where E1's flight comes in over the site; the street below joins when group "world" has it in the city.
+## `lamps` (`AnswerCases`). It begins in the street of the run, where its last picture stands.
 ##   bash tools/cloud/render.sh <out.avi> 12 res://tools/transition_lab/answer_lab.tscn -- --run=won
-## `--stills=<seconds,...> --out=<dir>`: those seconds after the city is there as PNGs instead of the film. `--press=<seconds>`:
+## `--stills=<seconds,...> --out=<dir>`: those seconds after the camera left the street as PNGs instead of the film. `--press=<seconds>`:
 ## then a place is pressed; as by hand, that ends all and acts.
 
 ## Still at the end, for the eye of who watches the film.
 const TAIL := 1.6
+const STREET_SEED := 7
 
 var view := AnswerView.new()
 
@@ -18,11 +19,19 @@ func _ready() -> void:
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else ""
 	CityMeshes.of_session().open(CityLabCampaign.CITY, RaidBoardView.LOOK)  # the raid's way is found on it
+	await get_tree().process_frame
 	var case := AnswerCases.of(args.get("run", "won"))
 	add_child(view)
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	await get_tree().process_frame
 	view.open_case(case)
+	if case.site != CityViewModel.NOWHERE:
+		view.world().prepare_street(case.site, STREET_SEED)
+		while not view.world().has_street(case.site):
+			await get_tree().process_frame
+		view.come_from(view.world().street_pose(view.world().numbers.first_stand))
+		view.show_at(0.0)
+		await get_tree().process_frame
 	for n in view.told.news:
 		print("NEWS %s %.2f-%.2f" % [CityNewsItem.Kind.keys()[n.kind], n.at, n.end()])
 	if args.has("stills"):
@@ -33,7 +42,7 @@ func _ready() -> void:
 
 
 func _film(press: float) -> void:
-	_say("over the site")
+	_say("in the street")
 	view.play()
 	var all := view.seconds() + TAIL
 	if press > 0.0:

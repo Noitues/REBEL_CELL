@@ -30,7 +30,7 @@ Only news that exist play, in this order. Between two: 0.08 s with nothing start
 
 | Run | Plays | Ends at |
 |---|---|---|
-| Usual win, tier 1 | 1, 2, 6, 7a | 1.89 s |
+| Usual win | 1, 2, 6, 7a | 1.89 s |
 | Tier 2 with a choice, no raid | 1, 2, 4, 6, 7a | 2.17 |
 | **Everything with a raid** | 1, 2, 3, 4, 5, 6, 7b | **3.23** |
 | Everything with lamps | 1 to 7a | 2.98 |
@@ -41,7 +41,7 @@ Only news that exist play, in this order. Between two: 0.08 s with nothing start
 **Lost:** the empty photo lies in the hand (E1). Heat fills. Nothing is lit, no word. The empty place goes at the next pick.
 **Light:** new ground flashes to 130 % at the front, rests at the value of "ours".
 
-**Roads:** a road is lit by the houses beside it (55 m). One that leads away from them stays dark, else a loose piece of light lies in the dark. In the lab the district map is cut to that (`AnswerLight.built`); proposed to group city.
+**Roads:** a road is lit by the houses beside it (55 m). One that leads away from them stays dark, else a loose piece of light lies in the dark. The city view does it (`CityViewGround.set_front`).
 
 ## 5. Repeats and skips
 About 24 times a campaign, mostly 1.9 s or less. **Never blocks:** the new state is true from frame 1; a press on a site or photo ends all news *and* acts, on what was under it as it was pressed; any other press only ends them, and with a raid at hand every press only does that. What was missed stays readable on the map. Reduce motion and headless: end state at once.

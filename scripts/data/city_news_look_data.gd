@@ -31,36 +31,26 @@ const CONFIG_PATH := "res://content/config/city_news_look.tres"
 @export var draw_back: float = 0.78
 
 @export_group("Way back (E1)")
-## One flight, no cut: the photo leaves the wall, the street falls away (both with the street, not built here), the city rises round the
-## place; a breath.
-@export var peel: float = 0.15
-@export var fall: float = 0.45
-@export var rise: float = 0.7
+## One flight, no cut, from the street to the city; then a breath.
+@export var rise: float = 2.2
 @export var breath: float = 0.15
-## Metres across the picture where the city half of the flight begins, and how far (metres) the one lit block reaches then and at the end:
-## it grows a little, or the picture leaves nothing of it.
-@export var first_wide: float = 1300.0
-@export var light_reach: Vector2 = Vector2(130, 300)
-## The photo's size beside its light where that half begins, as a share of a card in the hand.
+## How far (metres) the one lit block reaches as the camera leaves it, and at the end of the flight: it grows, or the picture leaves nothing of it.
+@export var light_reach: Vector2 = Vector2(130, 480)
+## A lost street is dark until this share of the flight.
+@export var dark_until: Vector2 = Vector2(0.35, 0.7)
+## The photo's size on the wall, as a share of a card in the hand.
 @export var photo_size: float = 1.5
 ## The same for the photo of who did not come back: it crosses our lit city and must not hide it.
 @export var photo_lost_size: float = 0.75
-## A lost block's last light: it goes off, on, off ... at these seconds of the flight's city half and stays off. Then its lamp comes on.
+## A lost block's last light: once the picture is `dying_from` metres wide it goes off, on, off ... at these seconds and stays off. Then its lamp comes on.
+@export var dying_from: float = 700.0
 @export var dying: PackedFloat32Array = [0.12, 0.18, 0.24, 0.31, 0.35]
 
 @export_group("Look")
-## The front: a step of its edge is this wide (metres). Streets are white-hot for one step and warm for one more; houses follow up to
-## `front_late` steps behind, in clusters this wide (metres), and flash as they come on.
-@export var front_wide: float = 150.0
-@export var front_hot: float = 2.4
-@export var front_late: float = 2.0
-@export var front_cluster: float = 140.0
-@export var front_bright: float = 1.6
-## A road is lit by the houses beside it, no further than this from their walls (metres).
-@export var road_beside: float = 55.0
-## A raid is at hand: the city is this much darker for a beat, then for as long as it waits. The place they want stays lit.
+## A power their boss loses flares so bright before it runs out.
+@export var flare: float = 2.0
+## A raid is at hand: the city is this much darker for a beat, then as the city view has it.
 @export_range(0.0, 1.0) var raid_beat: float = 0.72
-@export_range(0.0, 1.0) var raid_dark: float = 0.25
 
 
 ## What is wrong with the numbers, one line each; empty = fine.
@@ -77,7 +67,7 @@ func validate() -> PackedStringArray:
 		if dying[i] <= (dying[i - 1] if i > 0 else 0.0):
 			out.append("dying must rise")
 			break
-	for key: StringName in [&"front_wide", &"front_cluster", &"first_wide"]:
+	for key: StringName in [&"dying_from"]:
 		if float(get(key)) <= 0.0:
 			out.append("%s must be more than 0 metres" % key)
 	return out

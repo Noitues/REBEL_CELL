@@ -34,6 +34,7 @@ func _ready() -> void:
 	_out = args.get("out", "user://root")
 	process_mode = PROCESS_MODE_ALWAYS
 	CityMeshes.of_session().open(CityLabCampaign.CITY, RaidBoardView.LOOK)
+	await get_tree().process_frame
 	add_child(view)
 	view.process_mode = PROCESS_MODE_PAUSABLE
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

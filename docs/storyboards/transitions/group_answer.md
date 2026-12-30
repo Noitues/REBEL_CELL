@@ -62,7 +62,7 @@ Stills: `answer_lab.tscn -- --stills=`; sheets: `make_answer_sheets.py <dir>`; t
 | Retaken site | plays as a usual win; no new step of tier or boss |
 
 ## 6. State
-**In the lab, in motion:** E1 and E2 as one piece, five runs (`answer_lab.tscn`), on the real `CityView`. E1 begins over the site. The order and times come from `CityNews`, `CityNewsRun` and `CityNewsLookData` (tested); the picture takes the city view's shaders as they are and adds the front (`AnswerLight`).
+**In the lab, in motion:** E1 and E2 as one piece, five runs (`answer_lab.tscn`), on the real `CityView`. E1 begins in the street of the run. The order and times come from `CityNews`, `CityNewsRun` and `CityNewsLookData` (tested); the picture is the city view's own, on `World`: front, first block, raid at hand.
 **Not in the game:** it needs the browser rules' campaign and the new city view as a screen.
 **Board approved, next:** G2, then G1.
 **Waits:** G3 for Solace's helix as their HQ (group end); E1's street half for group world.

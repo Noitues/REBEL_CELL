@@ -1,7 +1,6 @@
 class_name AnswerView
 extends CityView
-## Lab: the real city view while it answers a run: the upper half of E1's flight (from over the site up to the lean on it; no cut, nothing
-## goes dark) and E2 (what changed). What is told and when comes from `CityNews` and `CityNewsLookData`; here one clock shows it (`show_at`), so any second can
+## Lab: the real city view on the World while it answers a run: E1's flight (out of the street of the run up to the lean on its site; no cut) and E2 (what changed). What is told and when comes from `CityNews` and `CityNewsLookData`; here one clock shows it (`show_at`), so any second can
 ## be looked at. A press ends it and acts, as everywhere in the city view.
 
 ## Our HQ was pressed while a choice waits there.
@@ -11,62 +10,70 @@ const K := CityNewsItem.Kind
 ## Where the waiting sign stands: at a photo's upper left corner, at our HQ.
 const AT_PHOTO := Vector2(14, -58)
 const AT_HOME := Vector2(24, -22)
-## The runner's photo beside the lit block where the flight comes in (px from it).
-const BESIDE := Vector2(180, -40)
+## Where the runner's photo hangs as the camera leaves the street (px), and how it is turned; who is lost hangs in the middle.
+const ON_WALL := Vector3(820, 330, -5)
+const ON_WALL_LOST := Vector3(640, 317, -5)
+const NOWHERE := CityViewModel.NOWHERE
 
 var tell: CityNewsLookData = load(CityNewsLookData.CONFIG_PATH)
 var case: AnswerCases
 ## What is told, and how far it is.
 var told: CityNewsRun
-var light: AnswerLight
 var signs: AnswerNews
-## Seconds since the flight came in over the site.
+## Seconds since the camera left the street.
 var clock := 0.0
 var playing := false
 ## A choice waits at our HQ.
 var choosing := false
 var _way: CameraPath
 var _back: CameraPath
+var _near: WorldPose
+var _dies_at := 0.0
 var _shown := ""
-var _ring: PencilSet
 var _crossed := 0
+
+
+func _init() -> void:
+	super(World.of_session())
 
 
 ## Opens the city as it stood before `p_case`'s run ended.
 func open_case(p_case: AnswerCases) -> void:
 	case = p_case
 	var c := case.campaign
-	var map := AnswerLight.built(CityLabCampaign.MAP, CityMeshes.of_session().borrow_far().city, c.from, c.to, tell.road_beside)
-	open(CityLabCampaign.CITY, map, c.from, c.to, case.before)
-	light = AnswerLight.new(stage, map, c.from, c.to, tell)
+	open(CityLabCampaign.CITY, CityLabCampaign.MAP, c.from, c.to, case.before)
 	signs = AnswerNews.new(stage)
 	signs.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	signs.z_index = 2  # over the photo it stands at
 	add_child(signs)
 	signs.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_ring = PencilSet.under(signs)
 	_crossed = case.before.next_line()
 	news = true  # fronts and tower are led from here
 	told = CityNewsRun.new(CityNews.between(case.was, case.now, tell))
 	var rest := stage.rest(case.after)
 	var here := stage.rest(case.before)
-	if case.site != 0 and not case.lost:
+	if case.site != NOWHERE and not case.lost:
 		here = stage.leaned(here, case.site)
-	stage.stand(rest)
-	var last := CityPose.of(stage.camera)
-	stage.stand(here)
-	var near := CityPose.of(stage.camera)
-	_way = CameraPath.new(near)
-	if case.site != 0:
-		var on := marks.px(case.site)
-		stage.stand(stage._on(on, tell.first_wide, on))
-		_way = CameraPath.new(CityPose.of(stage.camera)).to(near, tell.rise, &"land")
-	_back = CameraPath.new(near).to(last, tell.draw_back, &"land")
+	_near = world().on_slant(here)
+	_way = CameraPath.new(_near)
+	_back = CameraPath.new(_near).to(world().on_slant(rest), tell.draw_back, &"land")
+	world().show_from(_near)
 
 
-## How long this half of the flight takes to the first news, and all of it.
+func world() -> World:
+	return stage as World
+
+
+## The flight begins at `street`, where the run's last picture stood.
+func come_from(street: WorldPose) -> void:
+	_way = CameraPath.new(street).to(_near, tell.rise)
+	while _dies_at < tell.rise and (_way.at(_dies_at) as WorldPose).wide < tell.dying_from * look.metre:
+		_dies_at += 0.01
+
+
+## How long the flight takes to the first news, and all of it.
 func way_seconds() -> float:
-	return tell.rise + tell.breath if case.site != 0 else tell.breath
+	return _way.seconds() + tell.breath
 
 
 func seconds() -> float:
@@ -81,7 +88,8 @@ func play() -> void:
 func _process(dt: float) -> void:
 	if case == null:
 		super(dt)
-		signs.queue_redraw()  # they stand at places, and the camera may be on its way
+		if signs != null:
+			signs.queue_redraw()  # they stand at places, and the camera may be on its way
 		return
 	moves.step(dt)
 	if playing:
@@ -104,9 +112,9 @@ func _gui_input(event: InputEvent) -> void:
 	elif case == null:
 		super(event)
 	elif b != null and b.is_pressed():
-		var site := marks.free_at(b.position, look.point_reach) if marks.modulate.a > 0.5 else 0
+		var site := marks.free_at(b.position, look.point_reach) if marks.modulate.a > 0.5 else NOWHERE
 		_give_over()
-		if case == null and b.button_index == MOUSE_BUTTON_LEFT and site != 0:
+		if case == null and b.button_index == MOUSE_BUTTON_LEFT and site != NOWHERE:
 			pick_site(site)
 		elif case == null and (hand.slot_at(b.position) >= 0 or hand.tab_at(b.position) >= 0):
 			super(event)
@@ -142,18 +150,14 @@ func beat() -> void:
 func _give_over() -> void:
 	clock = seconds()
 	show_at(clock)
-	if case.now.raid_due:  # nothing can be taken now: the picture waits for the raid (F7)
-		return
-	light.set_front(0, 0.0)
-	light.keep(0)
+	world().drop_street()
+	world().set_dark(0.0)
+	stage.set_seed(NOWHERE)
 	news = false
 	for p in hand.photos:
 		p.modulate.a = 1.0
-	choice.site = 0
+	choice.site = NOWHERE
 	choice.person = NOBODY
-	marks.hit = 0
-	_ring.begin()
-	_ring.end()
 	var c := case
 	choosing = c.now.choices > c.was.choices
 	case = null
@@ -161,35 +165,40 @@ func _give_over() -> void:
 	end_motion()
 
 
-func _stand(p: CityPose) -> void:
-	_from = Vector3(p.target.x, p.target.z, p.wide) / look.metre
-	_to = _from
-	stage.stand(_to)
+## The one camera at `p`; what hangs on places goes with it.
+func _stand(p: WorldPose) -> void:
+	world().show_from(p)
+	if p.wide > _near.wide * world().numbers.screen_out.y:  # deeper down nothing of the view is seen, and places lie behind the camera
+		hand.arrange()
+	marks.queue_redraw()
 
 
 ## The picture `t` seconds after the city was there.
 func show_at(t: float) -> void:
-	var up := clampf(t / tell.rise, 0.0, 1.0)
+	var up := clampf(t / _way.seconds(), 0.0, 1.0) if _way.seconds() > 0.0 else 1.0
 	told.time = clampf(t - way_seconds(), 0.0, CityNews.seconds(told.news))
 	var begun := t >= way_seconds()
-	var pose := _way.at(t) as CityPose
+	var pose := _way.at(t) as WorldPose
 	var state := {"waits": []}
 	var key := ""
-	var won := case.site != 0 and not case.lost
+	var won := case.site != NOWHERE and not case.lost
 	var front := 0.0
 	var lamps := {}
 	var dark := 0.0
 	var photo := up
 	var pop := 0.0
 	var locked := false
+	var ring := 0.0
 	moves.put("heat", case.before.heat)
 	moves.put("heat+", 1.0)
 	line.add = case.after.heat - case.before.heat
+	line.due = false
 	line.next = _crossed
 	line.over = case.after.heat >= _crossed
 	for id in case.before.places():
-		lamps[id] = look.lamp_rest if case.site == 0 else look.lamp_other
-	var wanted := 0
+		lamps[id] = look.lamp_rest if case.site == NOWHERE else look.lamp_other
+	var wanted := NOWHERE
+	var burns := 1.0
 	var waking := 0.0
 	for n in told.news:
 		var into := told.into(n)
@@ -203,7 +212,7 @@ func show_at(t: float) -> void:
 					front = (into - tell.black) / (n.seconds - tell.black)
 				lamps.erase(case.site)
 				if into > n.seconds:
-					pose = _back.at(into - n.seconds) as CityPose
+					pose = _back.at(into - n.seconds) as WorldPose
 					for id: int in lamps:
 						lamps[id] = lerpf(look.lamp_other, look.lamp_rest, clampf((into - n.seconds) / tell.draw_back, 0.0, 1.0))
 			K.PERSON:
@@ -214,9 +223,9 @@ func show_at(t: float) -> void:
 					state["waits"].append([case.site, AT_PHOTO, 1.0 + 0.7 * maxf(0.0, 1.0 - (into - tell.photo - tell.padlock) / 0.12)])
 			K.POWER:
 				key += "b"
-				state["bar"] = CityViewTower.BARS - 1 - n.number
-				if u < 1.0:
-					state["power_goes"] = 1.0 - u
+				if u < 1.0:  # it flares, then runs out down its length
+					burns = tell.flare if u < 0.25 else 1.0 - (u - 0.25) / 0.75
+					key += "%d" % n.number
 			K.CHOICE:
 				state["waits"].append([CityViewModel.HOME, AT_HOME, 1.0 + 0.7 * (1.0 - u)])
 			K.RECRUIT:
@@ -236,13 +245,15 @@ func show_at(t: float) -> void:
 			K.RAID:
 				key += "x"
 				lamps = {}
-				line.next = 0
-				state["crossed"] = _crossed
-				state["crossed_size"] = 1.0 + 0.6 * maxf(0.0, 1.0 - into / 0.2)
-				dark = tell.raid_beat * minf(1.0, u * 6.0) if u < 0.7 else lerpf(tell.raid_beat, tell.raid_dark, (u - 0.7) / 0.3)
+				line.due = true
+				dark = tell.raid_beat * minf(1.0, u * 6.0) if u < 0.7 else lerpf(tell.raid_beat, look.raid_dark, (u - 0.7) / 0.3)
 				wanted = case.campaign.target
+				ring = u
 	_model(key)
-	_stand(pose)
+	var slant := pose if pose.lens <= 0.0 else _near
+	_from = Vector3(slant.target.x, slant.target.z, slant.wide) / look.metre
+	_to = _from
+	moves.put("raid", ring)
 	for id: int in model.sites:
 		moves.put("own%d" % id, 1.0 if id in model.ours else 0.0)
 		moves.put("wake%d" % id, 1.0 if _awake(model, id) else 0.0)
@@ -250,30 +261,41 @@ func show_at(t: float) -> void:
 	for id: int in lamps:
 		moves.put("lamp%d" % id, lamps[id])
 	moves.put("dark", dark)
-	choice.site = case.site if won and not "p" in key else 0
-	choice.person = case.runner if choice.site != 0 else NOBODY
-	marks.picked = 0
+	choice.site = case.site if won and not "p" in key else NOWHERE
+	choice.person = case.runner if choice.site != NOWHERE else NOBODY
+	marks.picked = NOWHERE
 	for id in model.places():  # one that is only in the background: while it is close no names are read
 		if won and up > 0.0 and pose != _back.last() and not "l" in key and not "x" in key:
 			marks.picked = id if id != case.site else marks.picked
-	light.keep(wanted)
-	light.set_seed(lerpf(tell.light_reach.x, tell.light_reach.y, up))
-	var dies := case.lost and _dying(t) >= 0
-	light.set_front(case.site if (won and front < 1.0) or (dies and _dying(t) % 2 == 0) else 0, front)
+	stage.keep(wanted)
+	var dies := case.lost and _dying(t - _dies_at) >= 0
+	var lit := (won and front < 1.0) or (dies and _dying(t - _dies_at) % 2 == 0)
+	stage.set_seed(case.site if lit else NOWHERE, lerpf(tell.light_reach.x, tell.light_reach.y, up))
+	world().set_dark(1.0 - smoothstep(tell.dark_until.x, tell.dark_until.y, up) if case.lost else 0.0)
 	if dies:
 		lamps.erase(case.site)
-	var seen := smoothstep(0.55, 0.9, up) if case.site != 0 else 1.0
+	var seen := 1.0 - World.falls(pose.wide / _near.wide, world().numbers.screen_out) if up < 1.0 else 1.0
 	for i in model.in_hand().size():
 		moves.put("p%d" % i, seen if i < case.before.in_hand().size() else 1.0)
 	_apply()
-	marks.hit = wanted
+	_stand(pose)
 	_fronts(won, front, waking)
+	if burns != 1.0:
+		_burn(burns)
 	_lights(dark <= 0.0, won, lamps)
 	marks.modulate.a = seen
 	hand.self_modulate.a = seen
 	signs.show_state(state)
-	_draw_ring()
 	_runner(photo, pop, locked, seen)
+
+
+## The length of their Core that goes out now, `share` of it (above 1: it flares).
+func _burn(share: float) -> void:
+	var gone := case.now.powers_lost.back() as int
+	var levels: Array[float] = []
+	for i in case.before.powers.size():
+		levels.append(share if i == gone else 1.0 if case.before.powers[i] else 0.0)
+	world().core.set_levels(levels)
 
 
 ## Ground that lies open to a fight in `m`, ours or not.
@@ -281,12 +303,12 @@ func _awake(m: CityViewModel, id: int) -> bool:
 	return id in m.ours or id in m.near or m.free.has(id)
 
 
-## Whose ground is lit how far: the place just won by the lab's own front, the rest by the city view's. Ground that only now can be fought
+## Whose ground is lit how far: the place just won from its own block. Ground that only now can be fought
 ## over (`waking`: how far that is) wakes from our border.
 func _fronts(won: bool, front: float, waking: float) -> void:
 	for id: int in model.sites:
 		if won and id == case.site and front < 1.0:
-			stage.set_front(id, stage.at(id), 0.0)
+			stage.set_front(id, stage.at(id), front)
 		elif waking < 1.0 and _awake(case.after, id) and not _awake(case.before, id):
 			stage.set_front(id, stage.edge_towards(id, stage.at(CityViewModel.HOME)), waking, true)
 		else:
@@ -301,7 +323,7 @@ func _model(key: String) -> void:
 	_shown = key
 	var m := CityViewModel.new()
 	var b := case.before
-	for f: StringName in [&"powers", &"sites", &"goods", &"lines", &"money", &"health", &"fires", &"open", &"gone"]:
+	for f: StringName in [&"powers", &"boss", &"sites", &"goods", &"lines", &"money", &"health", &"fires", &"open", &"gone"]:
 		m.set(f, b.get(f))
 	m.near = case.after.near if "l" in key else b.near
 	m.ours = b.ours.duplicate()
@@ -321,14 +343,14 @@ func _model(key: String) -> void:
 			var id := int(String(told.news.back().sites[i]))
 			m.free[id] = case.after.free[id]
 	if "x" in key:
-		m.free = {}
+		m.raid = case.after.raid
 	model = m
 	stage.set_places(m)
 	marks.model = m
 	hand.deal(m)
 
 
-## How often the light of the block we lost has changed `t` seconds into the flight (even: it burns); -1: it is over.
+## How often the light of the block we lost has changed `t` seconds after it began to go (even: it burns); -1: it is over.
 func _dying(t: float) -> int:
 	var n := 0
 	for at in tell.dying:
@@ -347,15 +369,18 @@ func _lights(on: bool, won: bool, lamps: Dictionary) -> void:
 	stage.set_spots(list)
 
 
-## The photo of who comes back: beside the lit block, then small at the place, where it is locked. Who is lost goes to the hand.
+## The photo of who comes back: on the wall, then small at the place, where it is locked. Who is lost goes to the hand.
 func _runner(up: float, pop: float, locked: bool, seen: float) -> void:
-	if case.site == 0:
+	if case.site == NOWHERE:
 		return
 	for i in hand.photos.size():
 		hand.photos[i].modulate.a = seen if i != case.runner else 1.0
 	var p := hand.photos[case.runner]
 	var at := marks.px(case.site)
-	var from := Vector4(at.x + BESIDE.x, at.y + BESIDE.y, tell.photo_lost_size if case.lost else tell.photo_size, -4.0)
+	var wall := ON_WALL_LOST if case.lost else ON_WALL
+	if not Rect2(-size, size * 3.0).has_point(at):  # not in front of the camera yet
+		at = Vector2(wall.x, wall.y)
+	var from := Vector4(wall.x, wall.y, tell.photo_lost_size if case.lost else tell.photo_size, wall.z)
 	var goal := Vector4(at.x + look.posted_at.x, at.y + look.posted_at.y, look.posted_scale, 3.0 if case.site % 2 == 0 else -3.0)
 	if case.lost:
 		goal = hand._hand_at(case.before.in_hand().find(case.runner))
@@ -366,10 +391,7 @@ func _runner(up: float, pop: float, locked: bool, seen: float) -> void:
 	p.posted = locked
 	p.z_index = 1
 	p.queue_redraw()
-
-
-func _draw_ring() -> void:
-	_ring.begin()
-	if marks.hit != 0:
-		_ring.circle("hit", marks.px(marks.hit), Vector2(34, 27), GreasePencilMark.Ink.THREAT, 9, 1.0, true)
-	_ring.end()
+	for i in hand.photos.size():
+		var post := int(model.crew[i].get("site", NOWHERE)) if i < model.crew.size() else NOWHERE
+		if marks.posts.has(post):
+			marks.posts[post] = hand.photos[i].area().get_center()
