@@ -1,7 +1,7 @@
 # Group "answer": what the city shows after a run
 | Board | Length | In one line |
 |---|---|---|
-| `E1_back_to_city` | 1.6 s | the street shrinks to one light, and the light is a place in the city |
+| `E1_back_to_city` | 1.45 s | one flight from the street up to the city; the house stays that house |
 | `E2_what_changed` | 0.3 to 3.2 s | the city pays out: WON, GOT, PAID, NEXT |
 | `G1_level` | 0.1 s, then on the player's wish | a level waits on the photo; choosing is face to face |
 | `G2_root_sticker` | 1.2 s and the player's choice, five times | our house on the map is the wheel; we press something of ours onto it |
@@ -34,7 +34,7 @@ Stills: `answer_lab.tscn -- --stills=`; sheets: `make_answer_sheets.py <dir>`; t
 1. `CityNews` with tests (pure): the runs of E2's table, a raid that holds news back, nothing twice.
 2. `answer_lab.tscn`: E2 A on the lab city: front, photo, Heat, lamp. **Film it first; the rest stands on it.**
 3. E2 B, C and the hand-over to F7.
-4. E1, when "doors" has path and layer and "rooms" keeps the street.
+4. E1: the upper half is built; the street half when "world" has the street in the city.
 5. G1 with "panels". 6. G3 last: it needs the tower as a building.
 
 ## 4. What I need, and conflicts
@@ -46,7 +46,7 @@ Stills: `answer_lab.tscn -- --stills=`; sheets: `make_answer_sheets.py <dir>`; t
 | **cityraid** | F7 begins on B7: REST, no lamps, city -25 %, line and sign red, photos with their signs | they never redraw the line; the red dashes of B1 may start at once |
 | **cityraid** | F6 uses `CityNews`, the front backwards, and plays G3 at its end | agreed names before either builds |
 | **panels** | CREW and HQ can be opened at a given person or slot; open slot, row of choices | E2's sign as a dot on their tab |
-| **doors** | `COLLAPSE` with two carries and a held still | as in `SHARED.md` |
+| **world** | The street at the site as a place in the city; its pose at the end page | one more pose before my path; my half begins 1300 m across, over the site |
 
 ## 5. Rules, as ruled on 2026-12-30
 | Question | Ruling |
@@ -54,7 +54,7 @@ Stills: `answer_lab.tscn -- --stills=`; sheets: `make_answer_sheets.py <dir>`; t
 | Heat at the run's end | stays hatched, fills in the city |
 | Raid at hand | lamps, tiers and their HQ wait for F6 |
 | Boss | five powers; the FIRST win of a tier 3 site takes a certain one, for good, also if the site is lost later. Tier 2 takes none |
-| Upgrade, `/root` sticker | chosen; chevrons on our HQ; the raid or the next run opens the choice first, once |
+| Upgrade, `/root` sticker | chosen; chevrons on our HQ; the raid or the next run opens the choice first and waits for it; a sticker comes before an upgrade |
 | Level | one per win, waits as long as wanted |
 | New sites | beside ground just taken, inside open tiers |
 | Recruit | in the crew at once |
@@ -62,8 +62,8 @@ Stills: `answer_lab.tscn -- --stills=`; sheets: `make_answer_sheets.py <dir>`; t
 | Retaken site | plays as a usual win; no new step of tier or boss |
 
 ## 6. State
-**In the lab, in motion:** E1 and E2 as one piece, five runs (`answer_lab.tscn`), on the real `CityView`. The order and times come from `CityNews`, `CityNewsRun` and `CityNewsLookData` (tested); the picture takes the city view's shaders as they are and adds the front (`AnswerLight`).
+**In the lab, in motion:** E1 and E2 as one piece, five runs (`answer_lab.tscn`), on the real `CityView`. E1 begins over the site. The order and times come from `CityNews`, `CityNewsRun` and `CityNewsLookData` (tested); the picture takes the city view's shaders as they are and adds the front (`AnswerLight`).
 **Not in the game:** it needs the browser rules' campaign and the new city view as a screen.
 **Board approved, next:** G2, then G1.
-**Waits:** G3 for the tower as a building.
+**Waits:** G3 for Solace's helix as their HQ (group end); E1's street half for group world.
 **Stand-ins:** talents, sites 11 and up, which site opens after which. "Quick after ten runs" was judged from frames, not by a player.

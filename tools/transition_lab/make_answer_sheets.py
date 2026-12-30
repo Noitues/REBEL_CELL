@@ -1,6 +1,6 @@
 """Draws the boards of group "answer" over stills: make_answer_sheets.py <folder of stills> [sheet ...].
-E1 and E2 stand on pictures of `answer_lab.tscn -- --run=<run> --stills=<seconds>` (named <run>_<seconds>.png) and on two frames of its film
-(street1, street2). G1, G2 and G3 were drawn on stills of the first lab, which is gone: their sheets stay until those edges are built.
+E1 and E2 stand on pictures of `answer_lab.tscn -- --run=<run> --stills=<seconds>` (named <run>_<seconds>.png) and on two frames of an
+earlier film of group runend's page (street1, street2). G1, G2 and G3 were drawn on stills of the first lab, which is gone: their sheets stay until those edges are built.
 Panel = (still, crop or None, title, time, caption, marks). Marks are in px of the 1280x720 still:
 ("eye", x, y, r), ("arrow", x0, y0, x1, y1, colour), ("say", x, y, words), ("box", x0, y0, x1, y1), ("no", x, y, r). Between two stills a front is drawn here (`front`)."""
 import math
@@ -198,26 +198,25 @@ def root(src):
 
 
 SHEETS = {
-    "E1_back_to_city": ("E1 BACK TO THE CITY, 1.6 s (as built)", 3, [
-        ("street1", None, "1  THE VERB PEELS", "0.00-0.15 s", "Word and verb go, the camera moves from the first frame. The photo stays with us.", [("eye", 650, 420, 150)]),
-        ("street2", None, "2  UP AND OUT", "0.15-0.60 s", "The dive backwards: over the roofs first, then away. The house slides to its place in the city.", [("eye", 700, 430, 130)]),
-        ("won_0.05", None, "3  THE NIGHT: LOAD HERE", "0.60-0.75 s", "All that is left: our block and a face. A finished still, so a long load does no harm.", [("eye", 870, 420, 190)]),
-        ("won_0.25", None, "4  THE CITY ROUND THE SAME LIGHT", "0.75-0.90 s", "1300 m across. One block is ours, every other window is theirs.", [("eye", 870, 420, 170)]),
-        ("won_0.5", None, "5  RISE", "0.75-1.45 s", "The block keeps its pixel, the photo shrinks beside it, our own ground comes in.", [("eye", 830, 430, 110), ("arrow", 60, 120, 330, 280, C)]),
-        ("won_1.0", None, "6  CLOSE: ONE BREATH", "1.45-1.60 s", "The picture we left with (B1). Ground still theirs, Heat still hatched. E2 starts here.", [("eye", 820, 435, 90)]),
-        ("lost_0.95", None, "6b  NOBODY CAME BACK", "after a loss", "The frame went to the hand, the camera to REST. The lamp is on again: still to take.", [("eye", 90, 645, 75)]),
+    "E1_back_to_city": ("E1 BACK TO THE CITY, 1.45 s, no cut (shots 3 to 5 as built)", 3, [
+        ("street1", None, "1  THE VERB PEELS", "0.00-0.15 s", "Runend's page, from its own lab. Word and verb go, the camera moves from the first frame.", [("eye", 650, 420, 150)]),
+        ("street2", None, "2  UP AND OUT", "0.15-0.60 s", "Over the roofs, then away. This street joins the real city with group world.", [("eye", 700, 430, 130), ("arrow", 820, 640, 820, 500, C)]),
+        ("won_0", None, "3  OVER THE SITE", "0.60 s", "The same flight, 1300 m across. One block is ours, every other window is theirs.", [("eye", 870, 420, 190)]),
+        ("won_0.3", None, "4  THE CITY COMES IN", "0.60-1.30 s", "The block keeps its pixel, the photo shrinks beside it, our own ground comes in.", [("eye", 830, 430, 120), ("arrow", 60, 120, 330, 280, C)]),
+        ("won_0.8", None, "5  CLOSE: ONE BREATH", "1.30-1.45 s", "The picture we left with (B1). Ground still theirs, Heat still hatched. E2 starts here.", [("eye", 820, 435, 90)]),
+        ("lost_0.3", None, "4b  NOBODY CAME BACK", "after a loss", "The crossed photo leaves the place and goes to the hand; the place keeps its lamp.", [("eye", 550, 580, 120), ("arrow", 480, 620, 200, 660, C)]),
     ]),
     "E2_what_changed": ("E2 WHAT CHANGED: A usual win 1.9 s, B everything 3.2 s, C lost 0.3 s (as built)", 3, [
-        ("won_1.25", None, "A1  WON: THE GROUND", "0.00-0.60 s", "Close. Our power runs out from our one block: streets white-hot, then in colour, houses behind.", [("eye", 803, 444, 200)]),
-        ("won_1.55", None, "A1  IT ARRIVES", "0.60 s", "The largest thing that happens in this edge. Only now the camera starts back.", [("eye", 803, 444, 250)]),
-        ("won_2.05", None, "A2  WON: WHO HOLDS IT", "0.68-1.08 s", "Padlock, then chevrons: a level waits (G1). The camera is on its way to REST.", [("eye", 935, 490, 80)]),
-        ("won_2.4", None, "A6  PAID: THE HEAT", "1.16-1.46 s", "What was hatched since the pick is filled. Same line, same place, every time.", [("eye", 462, 34, 62)]),
-        ("won_2.87", None, "A7  NEXT: A NEW LAMP", "1.54-1.89 s", "What can be taken now and could not before. The eye ends on the next decision.", [("eye", 865, 316, 100), ("arrow", 480, 70, 790, 270, C)]),
-        ("raid_2.3", None, "B3  GOT: THE BOSS IS WEAKER", "1.16-1.56 s", "One bar of light on their tower breaks into bits and stays black. First win of a tier 3 site only.", [("eye", 366, 130, 75)]),
-        ("raid_2.83", (420, 310, 900, 580), "B4  GOT: A CHOICE WAITS", "1.64-1.84 s", "The same chevrons on our HQ. One sign everywhere: here you may choose.", [("eye", 672, 430, 55)]),
-        ("raid_3.15", (0, 450, 480, 720), "B5  GOT: SOMEBODY JOINED", "1.92-2.17 s", "Dealt into the hand. No word: a face is enough.", [("eye", 90, 645, 85)]),
-        ("raid_3.85", None, "B7  NEXT: THE RAID", "2.63-3.23 s", "Heat crossed 75. Lamps out, the city falls to half for a beat; what they want stays lit.", [("eye", 735, 52, 85), ("eye", 518, 359, 70)]),
-        ("lost_1.35", None, "C  A LOST RUN", "0.00-0.30 s", "Only the price. The site's lamp burns on, the empty place stays until the next pick.", [("eye", 462, 34, 62), ("eye", 930, 528, 70)]),
+        ("won_1.1", None, "A1  WON: THE GROUND", "0.00-0.60 s", "Close. Our power runs out from our one block: streets white-hot, then in colour, houses behind.", [("eye", 803, 444, 200)]),
+        ("won_1.4", None, "A1  IT ARRIVES", "0.60 s", "The largest thing that happens in this edge. Only now the camera starts back.", [("eye", 803, 444, 250)]),
+        ("won_1.9", None, "A2  WON: WHO HOLDS IT", "0.68-1.08 s", "Padlock, then chevrons: a level waits (G1). The camera is on its way to REST.", [("eye", 935, 490, 80)]),
+        ("won_2.25", None, "A6  PAID: THE HEAT", "1.16-1.46 s", "What was hatched since the pick is filled. Same line, same place, every time.", [("eye", 462, 34, 62)]),
+        ("won_2.72", None, "A7  NEXT: A NEW LAMP", "1.54-1.89 s", "What can be taken now and could not before. The eye ends on the next decision.", [("eye", 865, 316, 100), ("arrow", 480, 70, 790, 270, C)]),
+        ("raid_2.12", None, "B3  GOT: THE BOSS IS WEAKER", "1.16-1.56 s", "One bar of light on their tower breaks into bits and stays black. First win of a tier 3 site only.", [("eye", 362, 90, 75)]),
+        ("raid_2.68", (420, 310, 900, 580), "B4  GOT: A CHOICE WAITS", "1.64-1.84 s", "The same chevrons on our HQ. One sign everywhere: here you may choose.", [("eye", 672, 430, 55)]),
+        ("raid_3.0", (0, 450, 480, 720), "B5  GOT: SOMEBODY JOINED", "1.92-2.17 s", "Dealt into the hand. No word: a face is enough.", [("eye", 90, 645, 85)]),
+        ("raid_3.7", None, "B7  NEXT: THE RAID", "2.63-3.23 s", "Heat crossed 75. Lamps out, the city falls to half for a beat; what they want stays lit.", [("eye", 735, 52, 85), ("eye", 518, 359, 70)]),
+        ("lost_1.15", None, "C  A LOST RUN", "0.00-0.30 s", "Only the price. The site's lamp burns on, the empty place stays until the next pick.", [("eye", 462, 34, 62), ("eye", 930, 528, 70)]),
     ]),
     "G1_level": ("G1 A LEVEL IS GIVEN", 3, [
         ("g1_waits", (720, 340, 1200, 610), "1  IT WAITS", "in E2, 0.10 s", "Two chevrons on the winner's photo. No page, no word, nothing is blocked.", [("eye", 955, 475, 50)]),

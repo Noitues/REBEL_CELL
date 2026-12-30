@@ -10574,6 +10574,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - Not in the game yet: only `tools/transition_lab/answer_lab.tscn` plays it.
 - After its review: the way back from a won run ends close on the place; the ground is told there and the camera draws back to REST in `draw_back` seconds under the news that follow, so no news waits for it. `CityNewsLookData` got the
   numbers of the way back (E1), of the front's edge and of the raid's dark beat; no rule and no order changed. Lab only: it plays on the real `CityView` (`AnswerView`).
+- After the designer's "no cut anywhere" the way back has no dark second any more: `CityNewsLookData.night` is gone, E1 is 1.45 s and the lab begins over the site; the street joins it with group "world".
 
 ## 2026-12-30 - The two shared pieces of the storyboards' edges (orchestrator)
 - `scripts/ui/transition/`: a camera path as pure maths (`CityPose`, `CameraPath`) with its player (`CameraRun`), and an edge layer in `Fx` (`EdgePlan`, `EdgeCarry`, `EdgeLayer`; asked by `Fx.cross` or

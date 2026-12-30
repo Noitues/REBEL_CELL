@@ -1,15 +1,13 @@
-# E1: RUN END BACK TO THE CITY, 1.6 s
-Sheet: `E1_back_to_city.jpg`.
+# E1: RUN END BACK TO THE CITY, 1.45 s
+Sheet: `E1_back_to_city.jpg`. **No cut** (the designer, 2026-12-30): one camera, one city, nothing goes dark. The upper half (shots 3 to 5) is built; the street joins when group "world" has it in the city.
 
 ## 1. Idea
-We come up for air. The street shrinks to one light, that light is a place in the dark city, and our photo hangs beside it. At the end the player knows *where in the city* they were, and nothing has been told yet.
-
-**As built (after E2's review):** a win ends **close**, on B1's lean over the place, not at REST: the ground lights up large, and the camera draws back under what E2 tells next. A loss still ends at REST. The one light is **ours**: the block just taken already has our colours in the night, and E2's front runs out from it.
+We come up for air. The house we stood before gets smaller and smaller, and it is still that house when the whole city lies round it. Our photo comes up with us. At the end the player knows *where in the city* they were, and nothing has been told yet.
 
 ## 2. From and to
-- **From:** the still end picture of D3 / D4 (`group_runend.md`, 2). TO THE CITY is pressed.
-- **To:** won: city view PICKED on the site, the same picture as before the dive (`poses.md`). Lost: REST. Always the OLD ground, the site on its last px from the first frame. Ground, Heat and lamps are as they were when we left. The eye rests on the site; E2 starts there.
-- **Carries across:** `person` (the photo; an empty one after a loss), `place` (the lit house becomes the lit block), `heat` (does not move).
+- **From:** the still end picture of D3 / D4, in the street at the site; after a loss where the runner fell (H5 for the last one). TO THE CITY is pressed.
+- **To:** won: **close**, B1's lean over the site (PICKED, `poses.md`), because the ground lights up large there; E2 draws the camera back. Lost: REST. Always the OLD ground; Heat and lamps as they were when we left.
+- **Carries across:** the site's house itself, in one piece; `person` (the photo); `heat`.
 
 ## 3. Today
 Filmed with `tools/transition_lab/answer_today.tscn`, 6 fps, won and lost:
@@ -18,46 +16,43 @@ Filmed with `tools/transition_lab/answer_today.tscn`, 6 fps, won and lost:
 - Won and lost are the same film but for grey. The person leaves with the page, and the city never says where we were.
 
 ## 4. Shots
-| # | Time | What happens | Camera | Eye, and what leads it | Light and value | Effects | Marks | Quiet |
-|---|---|---|---|---|---|---|---|---|
-| 1 | 0.00-0.15 | Verb and word peel; the photo comes off the wall | starts back on the first frame | photo | as played | none | route wiped | Heat line |
-| 2 | 0.00-0.60 | Back and up out of the street towards the dive's first pose; the camera rises over the roofs first, or it goes through a house | `fall`, from the first frame | the lit house, on a straight line to its px in the city | house brightest, street falls away | rain streaks upward | none | Heat line |
-| 3 | 0.60-0.75 | Collapse: all goes black but the house's light and the photo. **The switch and the load are here** | cut in the speed | light and photo | two bright things on black | collapse (exists), reversed | none | all: a finished still |
-| 4 | 0.75-0.90 | The city opens round the light, 1300 m across, site already on its REST px | `land` | the light: a block now | city from black in two hard steps | none | none | photo |
-| 5 | 0.75-1.45 | The city rises round the light. The photo shrinks to its locked size at the site **before** the ground lights up | 1300 m to PICKED (about 5800 m; lost: REST), site never leaves its px | the site, still; the city shrinks round it | their dark, our lit ground comes in from the edges | none | coins at 1.35, together | Heat line |
-| 6 | 1.45-1.60 | Nothing. One breath | still | site | one block ours, all round it still theirs | none | none | all |
+| # | Time | What happens | Camera | Eye, and what leads it | Light and value | Marks | Quiet |
+|---|---|---|---|---|---|---|---|
+| 1 | 0.00-0.15 | Verb and word peel; the photo comes off the wall and stays at our side | moves on the first frame | photo | as played | route wiped | Heat line |
+| 2 | 0.00-0.60 | Up out of the street: over the roofs first, then away, or it goes through a house | `fall` | the lit house, on a straight line to its place in shot 3 | the house is brightest; rain streaks upward | none | Heat line |
+| 3 | 0.60 | **Over the site, 1300 m across.** One block is ours, all round it theirs | the same flight, no stop | our block | theirs at its usual value, never black | none | none |
+| 4 | 0.60-1.30 | The city comes in round the block. The photo shrinks to its locked size at the site, before the ground lights up | `land`, 1300 m to the lean (lost: REST) | the block: it never leaves its px | our own ground comes in from the edge | coins, hand, at two thirds of the way, together | Heat line |
+| 5 | 1.30-1.45 | Nothing. One breath | still | site | one block ours | none | all |
 
-**After a loss:** same path. The site has no light: the empty photo alone crosses the black. In 5 it does not stay at the site, it goes to its place in the hand (0.90-1.45). The site's lamp is on again: still to take.
+**After a loss:** the same flight. The block has no light of ours but the lamp: still to take. The photo, crossed, does not stay; it goes to its place in the hand during 4.
 **Given up** plays as a loss (ruling on runend).
 
 ## 5. Repeats and skips
-About 24 times a campaign, never the first time only: 1.6 s always, load not counted. A press ends **E1 only**: the city stands, E2 begins on that frame, and everything in the city can be pressed. So three quick presses go from the street to picking the next site. Reduce motion and headless: REST at once.
-**Panels:** shots 1, 2, 5, 6 stand still and go on. In 3 and 4 the press is remembered and the panel opens on the first full frame of 5.
+About 24 times a campaign: always 1.45 s. A press ends all that moves **and counts**: the place that was under the pointer as it was pressed is taken, not the one the camera's jump puts there. Only with a raid at hand it takes nothing. Escape, H and C are the panels'. Reduce motion and headless: the end at once.
+**Not ready?** The city is built while the end page is read. If it still is not, the camera waits over the street (shot 2 slows), it never hides.
+**Panels:** any shot stands still and goes on.
 
 ## 6. Build list
 **CAMERA AND TIMING**
-- MUST 1. The dive's own path backwards at 0.45 s, from the live street view (no rebuild). Needs "rooms" to keep it alive.
-- MUST 2. City path from the site to REST with the site pinned to its px (`CameraPath`, `fall` / `land`).
-
-**ACTING**
-- MUST 3. Carries `person`, `place`, `heat` through `COLLAPSE` (`EdgePlan`, group "doors").
+- MUST 1. The street at the site as a place in the city, down to the end page's picture: group "world". Then shots 1 and 2 are one more pose before `_way` in `AnswerView`.
+- DONE 2. City path with the site pinned to its px (`CameraPath`, `land`).
 
 **DATA**
-- MUST 4. The city opens with the state **last shown**, not the new one (`group_answer.md`, 2).
+- DONE 3. The city opens with the state **last shown**, not the new one (`group_answer.md`, 2).
 
 **LIGHT**
-- MUST 5. One lit block at the site that no dark reaches (`AnswerLight.set_seed`); after a loss none.
+- DONE 4. One block of ours at the site before the news (`AnswerLight.set_seed`); after a loss none.
 
-Goes: CRT, falling rain of digits and untyping on the way back.
+Goes: CRT, falling rain of digits, untyping, the collapse to one light, `Fx.cross` for this edge.
 
 ## 7. Open rule questions
-1. The jack-in is locked; is its reverse too? The bible names only the entry. *Default: same path and collapse, faster, without the terminal.*
+None.
 
 ## 8. Checks for a stranger
-1. Stopped at 0.70 and 0.80: is it the same light?
-2. At 1.6 s, "where were we?" They point at the site.
-3. Flick through 0.75 to 1.6: the site does not move by a pixel.
-4. Lost run at 1.6 s: "who came back?" Nobody.
+1. Flick through the frames: is there one where you do not know where you are?
+2. At the end, "where were we?" They point at the site.
+3. From 0.6 s on the site does not move by a pixel.
+4. Lost run: "who came back?" Nobody.
 
 ## 9. Test entry
-`answer_lab.tscn -- --run=won`, `--run=lost`: E1 and E2 as one piece. The street half shows only where group runend's page is in the tree; else, or with `--city`, it starts in the night. `--stills=<seconds> --out=<dir>` for single pictures.
+`answer_lab.tscn -- --run=won`, `--run=lost`: E1 from shot 3, and E2, as one piece. `--press=<seconds>` presses a place then; `--stills=<seconds> --out=<dir>` for single pictures (0 = shot 3).

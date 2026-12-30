@@ -19,7 +19,7 @@ Only news that exist play, in this order. Between two: 0.08 s with nothing start
 |---|---|---|---|---|---|
 | 1 | **WON: ground** | owner changed | 0.60 | **Close.** One held breath (0.08), then our power runs from our one block to the district's edge as a front: the streets white-hot for a step, warm for a step, then in their colours; the houses come on behind them in clusters. The coin turns from yellow to lime when it passes | site, outward |
 | 2 | **WON: person** | winner is locked there | 0.40 | Photo slaps down beside the coin (0.15), padlock snaps shut (0.10). **If a level is given:** two chevrons land on its corner (0.10). One place, one group | site |
-| 3 | **GOT: boss** | first win of a tier 3 site: its one power is gone for good | 0.40 | On their tower one bar of light flares white, breaks into 0s and 1s and stays black | up left, by the only flash |
+| 3 | **GOT: boss** | first win of a tier 3 site: its one power is gone for good | 0.40 | On their tower one bar of light flares white (`CityViewGround.set_tower`), breaks into 0s and 1s and stays black | up left, by the only flash |
 | 4 | **GOT: choice** | an upgrade or a `/root` sticker is to be chosen | 0.20 | The same chevrons land on our HQ. It never opens by itself here; the raid or the next run opens it first and waits for it | HQ |
 | 5 | **GOT: recruit** | somebody joined | 0.25 | A new photo is dealt into the hand, last place | hand |
 | 6 | **PAID: Heat** | Heat changed | 0.30 | The hatched part fills solid, left to right; the number counts | top line |
@@ -44,7 +44,7 @@ Only news that exist play, in this order. Between two: 0.08 s with nothing start
 **Roads:** a road is lit by the houses beside it (55 m). One that leads away from them stays dark, else a loose piece of light lies in the dark. In the lab the district map is cut to that (`AnswerLight.built`); proposed to group city.
 
 ## 5. Repeats and skips
-About 24 times a campaign, mostly 1.9 s or less. **Never blocks:** the new state is true from frame 1; a press on a site or photo ends all news *and* acts; any other press only ends them. What was missed stays readable on the map. Reduce motion and headless: end state at once.
+About 24 times a campaign, mostly 1.9 s or less. **Never blocks:** the new state is true from frame 1; a press on a site or photo ends all news *and* acts, on what was under it as it was pressed; any other press only ends them, and with a raid at hand every press only does that. What was missed stays readable on the map. Reduce motion and headless: end state at once.
 **Panels:** the news stand still and go on after closing.
 
 ## 6. Build list
@@ -70,4 +70,4 @@ None left; the rulings are in `group_answer.md`, 5.
 5. Lost run: "what did we get?" Nothing.
 
 ## 9. Test entry
-`answer_lab.tscn -- --run=won`, `lost`, `raid`, `all`, `none` (E1 and E2 as one piece; `--city` leaves the street out).
+`answer_lab.tscn -- --run=won`, `lost`, `raid`, `all`, `none` (E1 from over the site, and E2, as one piece).

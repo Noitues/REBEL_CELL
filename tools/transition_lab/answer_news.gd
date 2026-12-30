@@ -4,16 +4,21 @@ extends Control
 ## their boss has lost, the Heat line at the moment it is crossed, a level's number.
 
 const WAITS := 13.0
-## The bars of light on their tower, as `CityViewMarks` draws them: one for each power their boss has.
-const POWERS := 5
+## A tower's bar `bar` hangs in the middle of its storey; the foot below takes this share of the height (see `CityViewTower`).
+const FOOT := 0.16
 
-var stage: CityViewStage
+var stage: CityViewGround
 var state: Dictionary = {}
 
 
-func _init(p_stage: CityViewStage) -> void:
+func _init(p_stage: CityViewGround) -> void:
 	stage = p_stage
 	name = "News"
+
+
+## How high (metres) bar `bar`, counted from the foot, hangs on a tower `high` metres high.
+static func bar_height(high: float, bar: int) -> float:
+	return high * (FOOT + (1.0 - FOOT) * (bar + 0.5) / CityViewTower.BARS)
 
 
 func show_state(p_state: Dictionary) -> void:
@@ -24,21 +29,15 @@ func show_state(p_state: Dictionary) -> void:
 func _draw() -> void:
 	if state.is_empty():
 		return
-	var foot := stage.pixel(stage.at(CityViewModel.THEIRS))
-	var k := 1.0 if state.get("open", false) else 0.8
-	for i in int(state.get("powers_lost", 0)):  # from the top down; the last one may be going right now
-		var a := foot + Vector2(-12.0 - i, -58.0 + i * 12.0) * k
-		var b := foot + Vector2(0.0, -58.0 + i * 12.0) * k
-		var going: bool = state.get("power_goes", false) and i == int(state["powers_lost"]) - 1
-		if going:  # the only flash of the whole city, so the eye finds the tower
-			var flash := float(state.get("power_flash", 0.0))
-			draw_circle((a + b) * 0.5, 30.0 * flash, Color(Palette.PENCIL_THREAT, 0.35 * flash), true, -1.0, true)
-			draw_line(a - Vector2(16.0 * flash, 0), b + Vector2(16.0 * flash, 0), Palette.TEXT_HI, 5.0 + 5.0 * flash)
-		draw_line(a, b, Palette.TEXT_HI if going else Color("#1b0b12"), 5.0 if going else 4.0)
-		if going:
-			var fly := 1.0 - float(state.get("power_flash", 0.0))
-			for j in 5:  # it bursts into the bits it was made of
-				draw_string(Palette.display(), b + Vector2(5.0 + j * (3.0 + 8.0 * fly), 4.0 + (j % 3) * 8.0 * fly - j * 3.0 * fly + 14.0 * fly * fly), str(j % 2), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Palette.PENCIL_THREAT)
+	if state.has("power_goes"):  # the tower's bar itself is `CityViewGround.set_tower`'s; the only flash of the city, so the eye finds it
+		var flash := float(state["power_goes"])
+		var c := stage.pixel(stage.at(CityViewModel.THEIRS), bar_height(stage.look.tower_size.y, int(state["bar"])))
+		draw_circle(c, 34.0 * flash, Color(Palette.PENCIL_THREAT, 0.4 * flash), true, -1.0, true)
+		draw_line(c - Vector2(8.0 + 18.0 * flash, 0), c + Vector2(8.0 + 18.0 * flash, 0), Color(Palette.TEXT_HI, minf(1.0, flash * 2.0)), 3.0 + 6.0 * flash)
+		var fly := 1.0 - flash
+		for i in 6:  # it bursts into the bits it was made of
+			var at := c + Vector2((i - 2.5) * (5.0 + 12.0 * fly), 5.0 - (i % 3) * 9.0 * fly + 26.0 * fly * fly)
+			draw_string(Palette.display(), at, str(i % 2), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Palette.PENCIL_THREAT)
 	for spot: Array in state.get("waits", []):  # [site, px beside it]
 		_waits(stage.pixel(stage.at(int(spot[0]))) + (spot[1] as Vector2), float(spot[2]) if spot.size() > 2 else 1.0)
 	if state.has("level_at"):

@@ -1,17 +1,14 @@
 extends Control
 ## Lab: the way back from a run (E1) and what the city tells then (E2), as one piece. Runs: `won`, `lost`, `raid`, `all`, `none`
-## (`AnswerCases`). The street half needs group runend's page; without it (or with `--city`) the film begins in the night.
+## (`AnswerCases`). It begins where E1's flight comes in over the site; the street below joins when group "world" has it in the city.
 ##   bash tools/cloud/render.sh <out.avi> 12 res://tools/transition_lab/answer_lab.tscn -- --run=won
-## `--stills=<seconds,...> --out=<dir>`: those seconds after the city is there as PNGs instead of the film. In a film a pointer is not
-## needed: nothing is pressed. Tried by hand, a press ends all and acts.
+## `--stills=<seconds,...> --out=<dir>`: those seconds after the city is there as PNGs instead of the film. `--press=<seconds>`:
+## then a place is pressed; as by hand, that ends all and acts.
 
-## Still before and after, for the eye of who watches the film.
-const LEAD := 0.8
+## Still at the end, for the eye of who watches the film.
 const TAIL := 1.6
-const READY := 0.2
 
 var view := AnswerView.new()
-var street: AnswerStreet
 
 
 func _ready() -> void:
@@ -20,47 +17,34 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else ""
+	CityMeshes.of_session().open(CityLabCampaign.CITY, RaidBoardView.LOOK)  # the raid's way is found on it
 	var case := AnswerCases.of(args.get("run", "won"))
 	add_child(view)
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	await get_tree().process_frame
 	view.open_case(case)
-	for n in view.news.news:
+	for n in view.told.news:
 		print("NEWS %s %.2f-%.2f" % [CityNewsItem.Kind.keys()[n.kind], n.at, n.end()])
 	if args.has("stills"):
 		await _stills(args["stills"], args.get("out", "user://answer"))
 	else:
-		await _film(case, not args.has("city") and case.site != 0 and AnswerStreet.there())
+		await _film(float(args.get("press", "0")))
 	get_tree().quit()
 
 
-func _film(case: AnswerCases, with_street: bool) -> void:
-	if with_street:
-		var lands := view.light_px()
-		view.visible = false
-		view.set_process(false)
-		street = AnswerStreet.new()
-		add_child(street)
-		street.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		var who := case.campaign.crew[case.runner]
-		await street.open({"class_id": &"breaker", "id": &"breaker_1", "name": who["sign"]},
-			{"from": case.before.heat, "to": case.after.heat, "max": 100, "marks": [25, 50, 75]}, case.lost, lands)
-		_say("the run is over")
-		await _wait(LEAD)
-		_say("TO THE CITY")
-		street.leave()
-		var t := 0.0
-		while t < street.seconds():
-			await get_tree().process_frame
-			t += get_process_delta_time()
-			view.visible = t > street.seconds() - READY  # under the black it is drawn once before it is seen
-			street.show_at(minf(t, street.seconds()))
-		street.queue_free()
-		view.visible = true
-		view.set_process(true)
-	_say("night")
+func _film(press: float) -> void:
+	_say("over the site")
 	view.play()
-	await _wait(view.seconds() + TAIL)
+	var all := view.seconds() + TAIL
+	if press > 0.0:
+		await _wait(press)
+		_say("a place is pressed")
+		var b := InputEventMouseButton.new()
+		b.button_index = MOUSE_BUTTON_LEFT
+		b.pressed = true
+		b.position = view.marks.px(view.case.before.places()[1])
+		view._gui_input(b)
+	await _wait(all - press)
 	_say("end")
 
 

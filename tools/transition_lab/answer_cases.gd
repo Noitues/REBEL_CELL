@@ -61,12 +61,18 @@ func _run(p_site: int, p_runner: int, ours: Array[int], free: Array, heat: int, 
 	_note(now)
 
 
+## The bar of light of the boss's power `power`: the first stands highest.
+static func _bar(power: int) -> int:
+	return CityViewTower.BARS - 1 - power
+
+
 ## What a tier 3 win gives besides.
 func _late() -> void:
 	after.crew.append(ONYX.duplicate())
 	now.crew.append(&"ONYX")
 	now.powers_lost.append(0)
 	now.choices = 1
+	after.powers[_bar(now.powers_lost[0])] = false
 	for id: int in [16, 24, 10]:
 		for m: CityViewModel in [before, after]:
 			if m.free.has(id):

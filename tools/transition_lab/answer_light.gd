@@ -1,6 +1,6 @@
 class_name AnswerLight
 extends RefCounted
-## Lab: teaches the city view's stage a front of power and a district that stays lit in the dark. It takes the city view's own
+## Lab: teaches the city view's stage a front of power and a district that stays lit when the rest goes dark. It takes the city view's own
 ## shaders as they are and only asks other functions for a spot's state, so whatever that group changes is seen here too.
 
 const INCLUDE := "#include \"city_view.gdshaderinc\""
@@ -12,7 +12,7 @@ const HOT := {"road": "an_hot(at.xz) * step(abs(UV.y), 0.8)", "mass": "an_hot(at
 const SHARES := 20
 const EVERY := 4
 
-var _stage: CityViewStage
+var _stage: CityViewGround
 var _look: CityNewsLookData
 var _map: Image
 var _from := 0.0
@@ -21,15 +21,16 @@ var _step := 0.0
 var _reach: Dictionary[int, PackedFloat32Array] = {}
 
 
-## For `stage`, already open on `map` (see `CityViewStage.open`).
-func _init(stage: CityViewStage, map: Texture2D, from: float, to: float, look: CityNewsLookData) -> void:
+## For `stage`, already open on `map` (see `CityViewGround.open`).
+func _init(stage: CityViewGround, map: Texture2D, from: float, to: float, look: CityNewsLookData) -> void:
 	_stage = stage
 	_look = look
 	_map = map.get_image()
 	_from = from
 	_step = (to - from) / _map.get_width()
 	for m in stage._mats:
-		var kind: String = CityViewStage.SHADERS.find_key(m.shader)
+		var kind: String = CityViewGround.SHADERS.find_key(m.shader)
+		assert(m.shader.code.contains(INCLUDE), "the city view's light moved")
 		var at := HOUSE if kind == "mass" else "at.xz"
 		var s := Shader.new()
 		s.code = m.shader.code.replace(INCLUDE, FRONT).replace("cv_state(", "an_house(" if kind == "mass" else "an_state(") \
@@ -42,7 +43,8 @@ func _init(stage: CityViewStage, map: Texture2D, from: float, to: float, look: C
 
 ## `share` (0 to 1) of the way of district `id`'s front is done, the ground nearest to its site first; id 0 = no front, share 0 = only the
 ## block at its site is lit. By ground
-## and not by distance: a few far blocks would make it run past all that is seen in the first frames.
+## and not by distance: a few far blocks would make it run past all that is seen in the first frames. While it runs the city view's own
+## front of that district rests (`CityViewGround.set_front`).
 func set_front(id: int, share: float) -> void:
 	_stage._all(&"front_id", id)
 	if id != 0:

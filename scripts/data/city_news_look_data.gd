@@ -31,17 +31,17 @@ const CONFIG_PATH := "res://content/config/city_news_look.tres"
 @export var draw_back: float = 0.78
 
 @export_group("Way back (E1)")
-## The photo leaves the wall; the street falls away; nothing but the light and the photo; the city rises round them; a breath.
+## One flight, no cut: the photo leaves the wall, the street falls away (both with the street, not built here), the city rises round the
+## place; a breath.
 @export var peel: float = 0.15
 @export var fall: float = 0.45
-@export var night: float = 0.15
 @export var rise: float = 0.7
 @export var breath: float = 0.15
-## Metres across the picture when the city opens, and how far (metres) the one lit block reaches then and at the end:
+## Metres across the picture where the city half of the flight begins, and how far (metres) the one lit block reaches then and at the end:
 ## it grows a little, or the picture leaves nothing of it.
 @export var first_wide: float = 1300.0
 @export var light_reach: Vector2 = Vector2(130, 300)
-## The photo's size beside its light while all is dark, as a share of a card in the hand.
+## The photo's size beside its light where that half begins, as a share of a card in the hand.
 @export var photo_size: float = 1.5
 
 @export_group("Look")
