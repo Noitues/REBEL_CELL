@@ -140,8 +140,8 @@ func _free_wall(most: Vector2) -> Rect2:
 func _rooms() -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	for id: String in world.street.fronts.rooms:
-		var b := world.street.fronts.bay_of(id)
-		if b["bld_uid"] == house["uid"]:
+		var b := world.street.fronts.bay(id)
+		if b["house"] == house["uid"]:
 			var q: Array = b["front"]
 			out.append(Rect2(float(q[0][0]) - float(record["x0"]), float(q[0][2]), float(q[1][0]) - float(q[0][0]), float(q[2][2]) - float(q[0][2])))
 	return out
