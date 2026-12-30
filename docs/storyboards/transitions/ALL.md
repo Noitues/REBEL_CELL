@@ -5,7 +5,7 @@ Made from `tools/transition_lab/all_transitions.json` by `tools/transition_lab/a
 
 **Film one:** `bash tools/cloud/render.sh <out.avi> 12 res://tools/transition_lab/all_transitions.tscn -- --play <id> --quit [--version "<version>"]`; on the designer's computer the same scene and arguments behind `python tools/run_windowed.py --log <file> --`.
 
-In the game 26, lab only 57, missing 22. "In the game": the game plays it today. "Lab only": built, not joined to the game. "Missing": not built on this branch; where it can be played all the same, it shows what stands there today.
+In the game 26, lab only 60, missing 20. "In the game": the game plays it today. "Lab only": built, not joined to the game. "Missing": not built on this branch; where it can be played all the same, it shows what stands there today.
 
 ## Title and doors
 | Id | What | State | Versions | Note |
@@ -131,8 +131,8 @@ In the game 26, lab only 57, missing 22. "In the game": the game plays it today.
 |---|---|---|---|---|
 | K1 | FLASHOVER | lab only | first, later, again | its second half is on claude/helper-raid-hold |
 | K2 | CRUSH | lab only | first, later, again |  |
-| K3 | STAMPEDE | missing | first, later, again | its own beats are not built here yet: plays the plain version (built on claude/helper-raid-walls) |
-| K4 | BOOMERANG | missing | first, later, again | its own beats are not built here yet: plays the plain version (built on claude/helper-raid-walls) |
+| K3 | STAMPEDE | lab only | first, later, again |  |
+| K4 | BOOMERANG | lab only | first, later, again |  |
 | K5 | BLIND PANIC | missing | first, later, again | its own beats are not built here yet: plays the plain version (built on claude/helper-raid-walls) |
 | K6 | MUTINY | missing | first, later, again | its own beats are not built here yet: plays the plain version |
 | K7 | ROADBLOCK FOR GOOD | missing | first, later, again | its own beats are not built here yet: plays the plain version |
@@ -157,6 +157,7 @@ In the game 26, lab only 57, missing 22. "In the game": the game plays it today.
 | R8 | The site is held | lab only | now |  |
 | R8f | They found something | lab only | now |  |
 | R8b | We burned it all | lab only | now |  |
+| R8g | A place falls, the raid goes on to the next | lab only | now |  |
 | R9 | At the door: stay or leave | lab only | the choice, they stay |  |
 | R9h | The HQ holds | lab only | now, the last raid |  |
 | R10 | The HQ falls | lab only | now |  |
@@ -173,8 +174,6 @@ In the game 26, lab only 57, missing 22. "In the game": the game plays it today.
 - **G3h Their HQ opens**: no lab run opens it yet
 - **F8 Raid in the middle of a run**: dropped with the old rules
 - **H4 Our HQ falls: the lock closes**: the old lock is in the game; the end of the new raid is under raid endings (R10)
-- **K3 STAMPEDE**: its own beats are not built here yet: plays the plain version (built on claude/helper-raid-walls)
-- **K4 BOOMERANG**: its own beats are not built here yet: plays the plain version (built on claude/helper-raid-walls)
 - **K5 BLIND PANIC**: its own beats are not built here yet: plays the plain version (built on claude/helper-raid-walls)
 - **K6 MUTINY**: its own beats are not built here yet: plays the plain version
 - **K7 ROADBLOCK FOR GOOD**: its own beats are not built here yet: plays the plain version
