@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never, depth_test_disabled;
+render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never;
 // The street broken by what fell on it: cracks that run out from the middle in straight pieces, broken plates near it. `grown` 0 to 1.
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "raid_board.gdshaderinc"

@@ -31,6 +31,25 @@ float rb_out(vec2 p, float low) {
 	return d;
 }
 
+// The torches of units in a BLACKOUT: x, z and the way they shine. The street they fall on is lit, in three hard steps with a ragged edge.
+uniform vec4 torches[SPOTS];
+uniform float torch_far = 15.0;
+
+float rb_torch(vec2 p) {
+	float most = 0.0;
+	for (int i = 0; i < SPOTS; i++) {
+		vec2 d = torches[i].zw;
+		if (dot(d, d) < 0.25) continue;
+		vec2 o = p - torches[i].xy;
+		float along = dot(o, d) / torch_far, side = abs(dot(o, vec2(-d.y, d.x))) / torch_far;
+		if (along < 0.03) continue;
+		float edge = side / (0.05 + along * 0.42);
+		most = max(most, (1.0 - along) * (1.0 - edge * edge * 0.85));
+	}
+	most += (rb_hash(floor(p * 2.5)) - 0.5) * 0.05;
+	return most > 0.68 ? 1.0 : (most > 0.4 ? 0.55 : (most > 0.14 ? 0.24 : 0.0));
+}
+
 vec3 rb_fire(vec2 p, float time) {
 	float f = 0.0;
 	for (int i = 0; i < SPOTS; i++) {

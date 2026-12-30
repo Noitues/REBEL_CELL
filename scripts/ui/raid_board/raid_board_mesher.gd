@@ -16,6 +16,7 @@ const PLAN_Y := 2.0
 const BORDER_Y := 2.5
 const MITRE_MAX := 2.0
 const WATER_ZONE := 3.0
+const QUAY_ZONE := 4.0
 const SHADOW_Y := 1.5
 ## What a building's face is, as `raid_building.gdshader` reads it (UV2.y).
 const WALL := 0.5
@@ -28,6 +29,9 @@ const METAL := 6.0
 const TANK := 7.0
 const GLASS := 8.0
 const BOARD := 9.0
+const AWNING := 10.0
+const SHOP := 26.0  # metres of front, as raid_building.gdshader draws them
+const FLOOR := 11.0
 ## Kinds of roof: fans, a water tank, a hut with an aerial, skylights, a billboard.
 const ROOFS := 5
 ## A road's parts, as `raid_road.gdshader` reads them, and their heights.
@@ -57,6 +61,9 @@ var _uv: PackedVector2Array = []
 var _uv2: PackedVector2Array = []
 var _light: PackedColorArray = []
 var _index: PackedInt32Array = []
+## Places in yards where a car stands: [city point, the way it faces] each.
+var yard_cars: Array[Array] = []
+var _yard: Array[Array] = []  # what else stands there: [its foot, its number]
 var _near: Dictionary = {}  # cell -> the raid's streets through it: [line, the ground it takes]
 
 
@@ -136,6 +143,12 @@ func ground(model: RaidBoardModel, area: Rect2) -> ArrayMesh:
 			var z := model.block_zone(i)
 			_flat(poly, 0.0, look.ground[z], Vector2(z, 0))
 	_flat(model.city.river, WATER_Y, look.water, Vector2(WATER_ZONE, 0))
+	var quay := _inset(model.city.river, look.quay)
+	for k in quay.size():  # the wall the water stands against
+		var n := (k + 1) % quay.size()
+		if area.has_point(quay[k]):
+			_quad([world(model.city.river[k], WATER_Y + 0.3), world(model.city.river[n], WATER_Y + 0.3), world(quay[n], WATER_Y + 0.3), world(quay[k], WATER_Y + 0.3)], Vector3.UP, look.pavement,
+				[Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)], Vector2(QUAY_ZONE, 0))
 	return _mesh()
 
 
@@ -168,10 +181,11 @@ func buildings(model: RaidBoardModel, area: Rect2) -> Array[ArrayMesh]:
 		var id := float(i % 997)
 		var first := _verts.size()
 		var cut := maxf(0.0, up - _low_roof(poly)) / CUT_MOST
-		_flat(poly, up, look.building[z], Vector2(id, ROOF))
+		_flat(_inset(poly, look.parapet.x), up - look.parapet.y, look.building[z], Vector2(id, ROOF))
 		_edge(poly, up, look.building[z], id)
 		if detail.has_point(poly[0]):
-			_roof_boxes(poly, up, look.building[z], id, i)
+			_roof_boxes(poly, up - look.parapet.y, look.building[z], id, i)
+			_dress(poly, cut * CUT_MOST, up, look.building[z], id, i)
 			shades._shade(poly, up)
 		_walls(poly, 0.0, up, look.building[z], id)
 		while _light.size() < _verts.size():
@@ -180,12 +194,96 @@ func buildings(model: RaidBoardModel, area: Rect2) -> Array[ArrayMesh]:
 			_tier(poly, up, z, id, i)
 		for v in range(first, _verts.size()):
 			_colors[v].a = cut
+	for q in _yard:
+		_furnish(q[0], int(q[1]))
 	for line in model.city.decks:
 		for k in line.size() - 1:
 			if area.has_point(line[k]) and line[k].distance_to(line[k + 1]) > 0.1:
 				var side := (line[k + 1] - line[k]).orthogonal().normalized() * look.deck_half
 				shades._shade(PackedVector2Array([line[k] + side, line[k + 1] + side, line[k + 1] - side, line[k] - side]), look.deck_height)
 	return [_mesh(), shades._mesh()]
+
+
+## What sticks out of the walls of building `poly` that the close look sees: awnings over its shops, a fire escape, a sign. `cut` metres of its
+## height are gone down there.
+func _dress(poly: PackedVector2Array, cut: float, up: float, color: Color, id: float, i: int) -> void:
+	var yaw := deg_to_rad(look.yaw_deg + look.low_turn)
+	var here := Vector2(-cos(yaw), sin(yaw))
+	var along := 0.0
+	for k in poly.size():
+		var a := poly[k]
+		var d := poly[(k + 1) % poly.size()] - a
+		var long := d.length()
+		if long < 0.1:
+			continue
+		d /= long
+		var out := d.orthogonal()
+		if out.dot(here) > 0.25 and long > 12.0:
+			var n := ceilf(along / SHOP)
+			var bay := maxf(0.0, n * SHOP - along)
+			while bay + 10.0 < long:
+				var wide := minf(SHOP * 0.62, long - bay - 1.5)
+				if RaidBoardEffects.luck(i * 5 + int(n) * 3 + k) < 0.6 and up - cut > 13.0:
+					var p := a + d * (bay + 1.2)
+					var q := p + d * wide
+					var w := look.awning
+					_quad([world(p + out * w.x, cut + w.z), world(q + out * w.x, cut + w.z), world(q, cut + w.y), world(p, cut + w.y)], Vector3(out.x * 0.5, 0.8, out.y * 0.5).normalized(), color,
+						[Vector2(0, 1), Vector2(wide, 1), Vector2(wide, 0), Vector2(0, 0)], Vector2(id + n, AWNING))
+					_quad([world(p + out * w.x, cut + w.z - 1.3), world(q + out * w.x, cut + w.z - 1.3), world(q + out * w.x, cut + w.z), world(p + out * w.x, cut + w.z)], Vector3(out.x, 0, out.y), color,
+						[Vector2(0, 1.6), Vector2(wide, 1.6), Vector2(wide, 1), Vector2(0, 1)], Vector2(id + n, AWNING))
+				n += 1.0
+				bay += SHOP
+			var floors := floori((up - cut - 16.0) / FLOOR)
+			var at := a + d * long * (0.3 + 0.4 * RaidBoardEffects.luck(i + k * 7))
+			if floors > 0 and long > 20.0 and RaidBoardEffects.luck(i + k * 13 + 5) < 0.45:
+				for f in floors:
+					var high := cut + 14.0 + f * FLOOR
+					_box(_along_wall(at + out * 1.7, d, out, Vector2(5.0, 1.6)), high, high + 0.5, color, id, METAL, METAL)
+					for rail in 2:
+						_box(_along_wall(at + out * 3.2, d, out, Vector2(5.0, 0.14)), high + 1.8 + rail * 1.5, high + 2.1 + rail * 1.5, color, id, METAL, METAL)
+					for post: float in [-4.8, 0.0, 4.8]:
+						_box(_along_wall(at + d * post + out * 3.2, d, out, Vector2(0.16, 0.16)), high, high + 3.6, color, id, METAL, METAL)
+					if f > 0:  # the stairs from the floor below
+						var from := at + out * 2.0 + d * (4.0 if f % 2 == 0 else -4.0)
+						var to := at + out * 2.0 - d * (4.0 if f % 2 == 0 else -4.0)
+						_quad([world(from - out * 0.9, high - FLOOR + 0.5), world(from + out * 0.9, high - FLOOR + 0.5), world(to + out * 0.9, high), world(to - out * 0.9, high)], Vector3.UP, color,
+							[Vector2(-0.5, 0), Vector2(0.5, 0), Vector2(0.5, 1), Vector2(-0.5, 1)], Vector2(id, METAL))
+			elif floors > 0 and RaidBoardEffects.luck(i + k * 3 + 9) < 0.3:  # a sign that stands out from the wall
+				_box(_along_wall(at + out * 2.6, d, out, Vector2(0.4, 2.2)), cut + 13.0, cut + minf(24.0, up - cut - 1.0), color, id + k, METAL, BOARD)
+		along += long
+	while _light.size() < _verts.size():
+		_light.append(Color(look.window_light[0], up / CUT_MOST))
+
+
+## A rectangle round `at`, `half.x` along the wall and `half.y` out from it, as `_box` wants it.
+static func _along_wall(at: Vector2, d: Vector2, out: Vector2, half: Vector2) -> PackedVector2Array:
+	var ring := PackedVector2Array([at - d * half.x + out * half.y, at + d * half.x + out * half.y, at + d * half.x - out * half.y, at - d * half.x - out * half.y])
+	if Geometry2D.is_polygon_clockwise(ring) != Geometry2D.is_polygon_clockwise(_square(Vector2.ZERO, Vector2.ONE)):
+		ring.reverse()
+	return ring
+
+
+## What stands in a yard on `foot`: bins, a stack of crates, or a car.
+func _furnish(foot: PackedVector2Array, n: int) -> void:
+	var mid := (foot[0] + foot[2]) * 0.5
+	var d := (foot[3] - foot[0]).normalized()
+	var out := d.orthogonal()
+	var first := _verts.size()
+	var id := float(n % 997)
+	var kind := RaidBoardEffects.luck(n + 51)
+	if kind < 0.45:
+		yard_cars.append([mid, d if n % 2 == 0 else -d])
+		return
+	if kind < 0.75:
+		for k in 2:
+			_box(_along_wall(mid + d * (k * 7.4 - 3.7), d, out, Vector2(3.1, 2.0)), 0.6, 4.6, look.bins[(n + k) % look.bins.size()], id + k, METAL, METAL)
+	else:
+		for q: Vector3 in [Vector3(-2.4, 0, 0), Vector3(2.4, 0.3, 0), Vector3(0.2, 0, 4.2)]:
+			_box(_along_wall(mid + d * q.x + out * q.y, d.rotated(q.y), out.rotated(q.y), Vector2(2.1, 2.1)), q.z, q.z + 4.0, look.rust.lerp(look.pavement, 0.4), id, METAL, METAL)
+	for v in range(first, _verts.size()):
+		_colors[v].a = 0.0
+	while _light.size() < _verts.size():
+		_light.append(Color(look.window_light[0], 0.0))
 
 
 ## A smaller storey on top of building `poly`, set back from its walls.
@@ -197,9 +295,9 @@ func _tier(poly: PackedVector2Array, up: float, z: int, id: float, i: int) -> vo
 	if Geometry2D.is_polygon_clockwise(foot):
 		foot.reverse()
 	var high := up + lerpf(look.tier_high.x, look.tier_high.y, RaidBoardEffects.luck(i + 77))
-	_flat(foot, high, look.building[z], Vector2(id, ROOF))
+	_flat(_inset(foot, look.parapet.x), high - look.parapet.y, look.building[z], Vector2(id, ROOF))
 	_edge(foot, high, look.building[z], id)
-	_walls(foot, up, high, look.building[z], id)
+	_walls(foot, up - look.parapet.y, high, look.building[z], id)
 	while _light.size() < _verts.size():
 		_light.append(Color(look.window_light[z], high / CUT_MOST))
 
@@ -250,24 +348,26 @@ func _fill(model: RaidBoardModel, detail: Rect2, stand: Array[Array]) -> Array[A
 				along = d / long
 		var turned := Transform2D(along.angle(), Vector2.ZERO)
 		var box := PencilShapes.bounds(turned.affine_inverse() * block)
-		for part: float in [1.0, look.shed_part]:  # houses first, then sheds in the yards they leave
-			var step := look.fill_step * part
-			var high := look.fill_high if part == 1.0 else look.shed_high
+		for part in 2:  # houses first, then what stands in the yards they leave
+			var step := look.fill_step if part == 0 else look.yard_step
 			for x in floori(box.size.x / step.x):
 				for y in floori(box.size.y / step.y):
 					n += 1
 					var spot := turned * (box.position + (Vector2(x, y) + Vector2.ONE * 0.5) * step)
-					if RaidBoardEffects.luck(n) < (look.fill_open if part == 1.0 else look.shed_open) or not _near.has(Vector2i((spot / CELL).floor())):  # the rest is never seen from close
+					if RaidBoardEffects.luck(n) < (look.fill_open if part == 0 else look.yard_open) or not _near.has(Vector2i((spot / CELL).floor())):  # the rest is never seen from close
 						continue
 					var size := step * (0.82 + 0.16 * RaidBoardEffects.luck(n + 17))
 					var foot := turned * PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)])
 					var at := turned * (box.position + Vector2(x, y) * step)
 					for k in 4:
 						foot[k] += at
-					if not detail.has_point(foot[0]) or not _is_free(foot, block, taken):
+					if not detail.has_point(foot[0]) or not _is_free(foot, block, taken) or not Geometry2D.intersect_polygons(foot, model.city.river).is_empty():
 						continue
 					_take(taken, foot)
-					out.append([foot, lerpf(high.x, high.y, RaidBoardEffects.luck(n + 31)), n])
+					if part == 0:
+						out.append([foot, lerpf(look.fill_high.x, look.fill_high.y, RaidBoardEffects.luck(n + 31)), n])
+					else:
+						_yard.append([foot, n])
 	return out
 
 
@@ -300,15 +400,38 @@ func _is_free(foot: PackedVector2Array, block: PackedVector2Array, taken: Dictio
 
 ## The roof's drawn edge: an ink line round it and the lit parapet inside.
 func _edge(poly: PackedVector2Array, up: float, color: Color, id: float) -> void:
+	var inner := _inset(poly, look.parapet.x)
+	var along := 0.0
 	for k in poly.size():
-		var a := poly[k]
-		var b := poly[(k + 1) % poly.size()]
-		var inward := (b - a).normalized().orthogonal() * -1.0
-		for q: Array in [[0.0, look.ink_m, INK], [look.ink_m, look.ink_m + look.rim_m, RIM]]:
-			var base := _verts.size()
-			for p: Vector2 in [a + inward * q[0], b + inward * q[0], b + inward * q[1], a + inward * q[1]]:
-				_vertex(world(p, up + 0.3), Vector3.UP, color, p, Vector2(id, q[2]))
-			_index.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3]))
+		var n := (k + 1) % poly.size()
+		var d := poly[k].distance_to(poly[n])
+		var out := (poly[n] - poly[k]).orthogonal().normalized()
+		_quad([world(poly[k], up), world(poly[n], up), world(inner[n], up), world(inner[k], up)], Vector3.UP, color,
+			[Vector2(along, 0), Vector2(along + d, 0), Vector2(along + d, 1), Vector2(along, 1)], Vector2(id, RIM))
+		_quad([world(inner[k], up - look.parapet.y), world(inner[n], up - look.parapet.y), world(inner[n], up), world(inner[k], up)], Vector3(-out.x, 0, -out.y), color,
+			[Vector2(along, 0), Vector2(along + d, 0), Vector2(along + d, 1), Vector2(along, 1)], Vector2(id, INK))
+		along += d
+
+
+func _quad(at: Array[Vector3], normal: Vector3, color: Color, uv: Array[Vector2], uv2: Vector2) -> void:
+	var first := _verts.size()
+	for k in 4:
+		_vertex(at[k], normal, color, uv[k], uv2)
+	_index.append_array(PackedInt32Array([first, first + 1, first + 2, first, first + 2, first + 3]))
+
+
+## `poly` with every side `by` metres further in, corner for corner; where it is too narrow for that, less.
+static func _inset(poly: PackedVector2Array, by: float) -> PackedVector2Array:
+	var turn := -1.0 if Geometry2D.is_polygon_clockwise(poly) else 1.0
+	var out := PackedVector2Array()
+	for k in poly.size():
+		var a := (poly[k] - poly[(k - 1 + poly.size()) % poly.size()]).normalized().orthogonal() * -turn
+		var b := (poly[(k + 1) % poly.size()] - poly[k]).normalized().orthogonal() * -turn
+		var mid := a + b
+		var far := by * 2.0 / maxf(mid.length_squared(), 0.5)
+		var short := minf(poly[k].distance_to(poly[(k - 1 + poly.size()) % poly.size()]), poly[k].distance_to(poly[(k + 1) % poly.size()]))
+		out.append(poly[k] + (mid * far).limit_length(short * 0.45))
+	return out
 
 
 ## Plant on the bigger roofs: boxes with a fan on top, where they fit.

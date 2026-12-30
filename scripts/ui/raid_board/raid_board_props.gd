@@ -24,6 +24,8 @@ const IN_FRONT := 30.0
 ## Seconds a prop takes to come up or go.
 const POP := 0.3
 const ALL := 100000.0
+## How far cars are drawn before the low roofs beside their street, seen from the map (world units).
+const OVER := 6.0
 const LANE := 7.0
 ## A container's one bounce: seconds, metres.
 const HOP := 0.16
@@ -64,7 +66,7 @@ func _init(p_look: RaidBoardLookData) -> void:
 	add_child(debris)
 
 
-func open(p_model: RaidBoardModel) -> void:
+func open(p_model: RaidBoardModel, yard_cars: Array[Array] = []) -> void:
 	_model = p_model
 	debris.clear()
 	for c in get_children():
@@ -73,7 +75,7 @@ func open(p_model: RaidBoardModel) -> void:
 	for d: Dictionary in [_signs, _cars, _darks, _walls, _rammed, _boxes, _due]:
 		d.clear()
 	_arrows = null
-	_park()
+	_park(yard_cars)
 
 
 ## Shows frame `f`, that came after `before`; `jump` with everything as it is, not as it comes.
@@ -140,6 +142,7 @@ func advance(delta: float, near: float) -> void:
 		q["front"] = float(q["front"]) + delta * look.spread_speed
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"front", q["front"])
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"bulk", bulk)
+		(q["mat"] as ShaderMaterial).set_shader_parameter(&"over", lerpf(OVER, 0.4, low))  # down there roofs do hide it
 		if q["dying"]:
 			q["left"] = float(q["left"]) - delta
 			(q["mat"] as ShaderMaterial).set_shader_parameter(&"gone", 1.0 - clampf(float(q["left"]) / POP, 0.0, 1.0))
@@ -252,9 +255,12 @@ func pile(z: Dictionary, jump: bool) -> Dictionary:
 	return {"node": node, "mat": mat, "front": ALL if jump else -look.hit_hold * look.spread_speed, "dying": false, "left": POP}
 
 
-## Cars that stand at the kerbs of the raid's streets, seen in the close look only.
-func _park() -> void:
+## Cars that stand at the kerbs of the raid's streets and at `yards` ([city point, the way it faces] each), seen in the close look only.
+func _park(yards: Array[Array]) -> void:
 	var spots: Array[Transform3D] = []
+	for q in yards:
+		var d: Vector2 = q[1]
+		spots.append(Transform3D(Basis(Vector3(d.y, 0, -d.x), Vector3.UP, Vector3(d.x, 0, d.y)).scaled(Vector3.ONE * look.car_long * look.metre), _world(q[0], 1.4)))
 	for s in (_model.data["streets"] as Array).size():
 		if _model.data["streets"][s]["kind"] == "tunnel":
 			continue
@@ -405,7 +411,7 @@ func over_street(e: int) -> Basis:
 		across = -across
 	across = across.lerp(facing.x, 0.35 if absf(across.dot(facing.x)) > 0.5 else 0.85).normalized()
 	var upright := Basis(across, Vector3.UP, across.cross(Vector3.UP))
-	return Basis(Quaternion(across, -deg_to_rad(look.pitch_deg) * 0.4)) * upright
+	return Basis(Quaternion(across, -deg_to_rad(look.pitch_deg) * 0.4 * (1.0 - low))) * upright
 
 
 # --- containers ----------------------------------------------------------------------------
@@ -441,7 +447,7 @@ func _fall(e: int, delta: float) -> void:
 	var node: Node3D = q["node"]
 	var hop := clampf(-float(q["t"]) / HOP, 0.0, 1.0)
 	node.visible = float(q["t"]) <= look.drop_seconds
-	node.scale = Vector3.ONE * look.box_size.y * bulk * look.metre
+	node.basis = _box_way(e).scaled(Vector3.ONE * look.box_size.y * bulk * look.metre)
 	node.position = at_street(e) + Vector3.UP * look.metre * (look.drop_high * (1.0 - (1.0 - up) * (1.0 - up)) + HOP_HIGH * sin(PI * hop) - look.box_size.y * bulk * look.box_sunk * float(up <= 0.0))
 	if up > 0.0 and node.visible:
 		if not q.has("shade"):
@@ -451,10 +457,15 @@ func _fall(e: int, delta: float) -> void:
 		shade.scale = Vector3(look.box_size.x, 1.0, look.box_size.x * 0.6) * lerpf(0.5, 1.15, grown) * bulk * look.metre
 		(shade.material_override as ShaderMaterial).set_shader_parameter(&"shade", lerpf(0.25, 0.85, grown))
 	else:
-		_lift_shade(q)
+		if not q.has("shade"):
+			q["shade"] = _shade_of(e)
+		var under: MeshInstance3D = q["shade"]  # it stands in its own shadow
+		under.scale = Vector3(look.box_size.x, 1.0, look.box_size.x * 0.62) * 0.95 * bulk * look.metre
+		(under.material_override as ShaderMaterial).set_shader_parameter(&"shade", 0.9 * float(node.visible))
 	if was > 0.0 and up <= 0.0:
 		var at := at_street(e)
 		debris.crack(e, _world(_model.middle(e)[0]), false)
+		debris.flash(_world(_model.middle(e)[0]), 1.0)
 		debris.throw(at, look.chunks, "BOX")
 		debris.dust(at)
 
@@ -486,9 +497,12 @@ func _container(e: int) -> MeshInstance3D:
 	var node := _model_of("Container%d" % e, "box", BOX, look.box_size.y)
 	(node.material_override as ShaderMaterial).set_shader_parameter(&"wear", 0.75)
 	(node.material_override as ShaderMaterial).set_shader_parameter(&"stain", look.rust)
-	var turn := look.box_askew * (1.0 if e % 2 == 0 else -1.0)
-	node.basis = (over_street(e) * Basis.from_euler(Vector3(0, turn, 0.05))).scaled(Vector3.ONE * look.box_size.y * look.metre)
 	return node
+
+
+## How it lies: askew, and flat on the street once the camera is down there.
+func _box_way(e: int) -> Basis:
+	return over_street(e) * Basis.from_euler(Vector3(0, look.box_askew * (1.0 if e % 2 == 0 else -1.0), 0.03))
 
 
 ## What stands in street `e` bursts: slabs, steel, stones and dust.

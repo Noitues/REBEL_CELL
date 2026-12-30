@@ -231,9 +231,12 @@ func _event_area(at: Vector2, n: int) -> Rect2:
 				var caught: bool = int(u["hold"]) > 0 or int(u["back"]) > 0 or u["dark"]
 				met.append([0 if named.has(int(u["id"])) else (1 if caught else 2), there.distance_to(at), int(u["id"]), there])
 		met.sort()
-		if not met.is_empty() and int(met[0][0]) < 2:  # whom it caught, then the place itself if it is near enough
+		var jam := (_frame["jams"] as Array).any(func(z: Dictionary) -> bool: return int(z["at"]) == n)  # there the traffic is what happens
+		if jam:
+			most = look.close_most
+		elif not met.is_empty() and int(met[0][0]) < 2:  # whom it caught, then the place itself if it is near enough
 			box = Rect2(met[0][3], Vector2.ZERO)
-		for q in met.slice(0, 1) + met.filter(func(m: Array) -> bool: return int(m[0]) == 0) + [[0, 0, 0, at]] + met.filter(func(m: Array) -> bool: return int(m[0]) == 1):
+		for q in (met.slice(0, 1) if not jam else [] as Array[Array]) + met.filter(func(m: Array) -> bool: return int(m[0]) == 0) + [[0, 0, 0, at]] + met.filter(func(m: Array) -> bool: return int(m[0]) == 1):
 			box = _with(box, q[3], most if int(q[0]) != 1 else look.close_most)
 		for z: Dictionary in ((_frame["foams"] as Array) + (_frame["fires"] as Array)) if not (_frame["combos"] as Array).is_empty() else []:
 			if int(z["at"]) == n:
@@ -458,7 +461,7 @@ func _report(jump: bool) -> void:
 	var k := size.y / 1080.0
 	var site := stage.pixel(model.corners[int(g["corner"])])
 	var mid := Vector2(size.x * 0.5, room.get_center().y * k)
-	report.open(look.corporation, g["name"], _frame["result"], Vector2(mid.x + room.size.x * k * (-0.4 if _door else 0.22 if site.x < mid.x else -0.22), mid.y), jump)
+	report.open(look.corporation, g["name"], _frame["result"], Vector2(mid.x + room.size.x * k * (-0.47 if _door else 0.22 if site.x < mid.x else -0.22), mid.y), jump)
 
 
 func _build_hud() -> void:

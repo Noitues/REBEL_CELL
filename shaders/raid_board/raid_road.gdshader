@@ -29,6 +29,7 @@ float band(float x, float from, float to) {
 
 void fragment() {
 	float kind = floor(UV2.x + 0.5), dark = rb_dark(at.xz);
+	float torch = rb_torch(at.xz);
 	vec2 m = at.xz / metre;
 	float worn = rb_cloud(m * 0.05), fine = rb_cloud(m * 0.21 + 3.0);
 	float y = abs(UV.y), left = min(COLOR.r > 0.5 ? UV.x : 1000.0, COLOR.g > 0.5 ? UV2.y - UV.x : 1000.0);
@@ -76,5 +77,5 @@ void fragment() {
 		col += sign_light * (0.03 + 1.6 * col) * (floor(exp(-dot(d, d) / 520.0) * 4.0 + fine) / 4.0) * step(0.74, h) * (1.0 - dark) * (0.65 + 0.7 * step(0.5, worn)) * smoothstep(road_half + 1.0, road_half + 9.0, left);
 	}
 	col = mix(rb_linear(far_tone) * (kind == WALK ? 1.5 : 1.0), col, stuff);
-	ALBEDO = col * rb_focus(at.xz) * rb_hush(at.xz) * mix(1.0, 0.35, dark) + rb_fire(at.xz, rc_time(TIME)) * mix(0.7, 0.35 + 3.0 * col.g, stuff);
+	ALBEDO = col * rb_focus(at.xz) * rb_hush(at.xz) * mix(1.0, 0.35, dark * (1.0 - torch)) * mix(vec3(1.0), vec3(5.2, 4.8, 3.9), torch * stuff) + rb_fire(at.xz, rc_time(TIME)) * mix(0.7, 0.35 + 3.0 * col.g, stuff);
 }

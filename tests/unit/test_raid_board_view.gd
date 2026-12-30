@@ -601,7 +601,10 @@ func test_a_close_look_shows_the_trap_with_whom_it_meets_and_the_combo_clear_of_
 				continue
 			looks += 1
 			assert_true(area.has_point(view.model.corners[n]), "%s %d: the trap is in it" % [raid, i])
-			assert_true(who.any(func(u: Dictionary) -> bool: return area.has_point(view.model.corners[int(u["corner"])])), "%s %d: and a unit" % [raid, i])
+			if (f["jams"] as Array).any(func(z: Dictionary) -> bool: return int(z["at"]) == n):  # a JAM meets the traffic: its junction is the middle
+				assert_lt(area.get_center().distance_to(view.model.corners[n]), minf(area.size.x, area.size.y) * 0.25, "%s %d: the junction is the middle" % [raid, i])
+			else:
+				assert_true(who.any(func(u: Dictionary) -> bool: return area.has_point(view.model.corners[int(u["corner"])])), "%s %d: and a unit" % [raid, i])
 			view.settle()
 			var c := view.marks._circled()
 			if not c.is_empty():

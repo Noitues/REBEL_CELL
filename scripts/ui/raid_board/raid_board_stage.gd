@@ -86,6 +86,7 @@ func _init(p_look: RaidBoardLookData) -> void:
 		_view.add_child(node)
 		_meshes[key] = node
 	(_mats["shadow"] as ShaderMaterial).render_priority = -1
+	_all(&"torch_far", look.torch_far * look.metre)
 	(_mats["plan"] as ShaderMaterial).render_priority = 1
 	effects = RaidBoardEffects.new(look)
 	_view.add_child(effects)
@@ -142,11 +143,18 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2) -> void:
 	var box: Array = model.data["box"]
 	_all(&"focus_box", Vector4(box[0], box[1], box[2], box[3]) * look.metre)
 	effects.open(model)
-	props.open(model)
+	props.open(model, mesher.yard_cars)
 	works.open(model)
 	figures.clear()
 	bits.clear()
 	set_light({})
+
+
+## The torches of the units in a blackout: world x, z and the way they shine, each.
+func set_torches(torches: PackedVector4Array) -> void:
+	while torches.size() < SPOTS:
+		torches.append(Vector4.ZERO)
+	_all(&"torches", torches)
 
 
 ## The part of the screen no panel covers.

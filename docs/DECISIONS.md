@@ -10478,3 +10478,12 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The roadblock that a truck breaks has a close look of its own, once a turn (asked for by the designer the same day; it joins the first trap, combos and the raid's end). The truck backs up,
   charges, and the barrier stands until that blow (`ram_*`); torn lengths of it (`broken0-2.glb`) stay in the street. Debris used to fall through the street and out of the picture: it
   now lands where it was thrown from. Smoke columns lean one way and are lit from below, dust and foam have hard tones, shoulder plates are larger, the crew list is navy glass.
+
+## 2026-12-30 - Iterating on the close look until fresh critics average 8 (designer)
+- Designer: "Keep going with the roadblock ram close shot. Keep iterating wihtout my input till the critics hit an 8 average". Each round four new critics score the same seven turns; they
+  are not told the goal, the earlier scores or what changed. Scores of every round: `docs/art_review/RAID_CLOSE/REVIEW.md`.
+- First pass: panels slide away while an event is shown (`event_safe`), a real blackout, a burning site at the raid's end, round foam, joined flames, setbacks and billboards on houses.
+- Second pass: roofs lie behind mitred parapets (`parapet`) in place of ink bands that crossed at the corners; street fronts get awnings, fire escapes and signs; yards hold cars, bins and
+  crates (`yard_*`) in place of small sheds; a quay wall at the river; overpasses dark with parapets; torches in a BLACKOUT light the street itself (`rb_torch`, `torch_far`) and the beam
+  overlay is gone; hard unit shadows; a landing flashes on the street (`impact`); fire in clearer bands; a corner's units keep apart on the map; one hold tag per group.
+- A JAM's close look is centred on its junction and the traffic. It no longer has to hold a unit (the other traps still do): framed wide enough for both, it showed neither well.

@@ -40,7 +40,7 @@ void fragment() {
 	vec3 in_line = (1.0 - smoothstep(vec3(line), vec3(line) + px, far.xyz)) * clamp(vec3(line) / px * 1.6, 0.2, 1.0);
 	col *= 1.0 - 0.9 * max(in_line.x, max(in_line.y, in_line.z));
 	col *= mix(1.0, 0.45, rb_dark(at.xz));
-	if (COLOR.a < 0.12) col = rb_linear(COLOR.rgb) * mix(0.25, 1.5, lit);
+	if (COLOR.a < 0.12) col = rb_linear(COLOR.rgb) * mix(0.25, 2.6, lit);
 	else if (COLOR.a < 0.37) col = hazard * mix(0.12, 1.8, step(0.5, fract(rc_time(TIME) * 1.3 + seed)));
 	ALBEDO = (col + rb_fire(at.xz, rc_time(TIME)) * 0.2) * rb_hush(at.xz);
 	ALPHA = 1.0; // drawn after the blueprint, which shows through walls

@@ -46,7 +46,7 @@ func burst(spots: Array[Dictionary], high: float, far: float) -> void:
 	for i in spots.size():
 		var q := spots[i]
 		var way: Vector2 = q["way"]
-		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * high * lerpf(0.7, 1.3, RaidBoardEffects.luck(i + 3))), q["at"]))
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * high * lerpf(0.5, 1.55, pow(RaidBoardEffects.luck(i + 3), 1.5))), q["at"]))
 		mm.set_instance_color(i, q["color"])
 		mm.set_instance_custom_data(i, Color(q["after"], RaidBoardEffects.luck(i + 17), way.x * 0.5 + 0.5, way.y * 0.5 + 0.5))
 		last = maxf(last, q["after"])

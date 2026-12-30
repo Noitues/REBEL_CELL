@@ -7,7 +7,6 @@ extends Node3D
 
 const BODY := preload("res://shaders/raid_board/raid_body.gdshader")
 const INK := preload("res://shaders/raid_board/raid_body_ink.gdshader")
-const BEAM := preload("res://shaders/raid_board/raid_beam.gdshader")
 const POOL := preload("res://shaders/raid_board/raid_pool.gdshader")
 ## A model is drawn this far (world units) towards the camera: the roofs before it do not hide it.
 const IN_FRONT := 60.0
@@ -32,7 +31,6 @@ const START := 0.12
 const TURN := 9.0
 const UNDER_BOX := 4
 const AT_REST := 0.6
-const TORCH := Vector2(80, 190)
 
 var look: RaidBoardLookData
 ## The camera's basis: models face it.
@@ -42,10 +40,11 @@ var _states: Dictionary = {}  # unit id -> RaidBoardPoses state, plus at (metres
 ## Where the digits of a unit that breaks up go.
 var bits: RaidBoardBits
 ## Units a hit is about to reach, or has: id -> {after: seconds until then, by: the piece, white: seconds it stays white}.
+## Where torches shine now: world x, z and the way, each.
+var torches: PackedVector4Array = []
 var knocks: Dictionary = {}
 var _breaking: Array[Dictionary] = []  # {body, mat, rest, age}
 var _surfaces: Dictionary = {}  # kind -> the spots its digits come from
-var _beam: ArrayMesh
 var _pool: ArrayMesh
 var _t := 0.0
 ## What a model is of its size on the map: smaller down in the street.
@@ -89,6 +88,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 			_states.erase(id)
 	var upright := Basis(facing.x, Vector3.UP, facing.x.cross(Vector3.UP))
 	var stand := Basis(upright.get_rotation_quaternion().slerp(facing.get_rotation_quaternion(), LEAN))
+	torches.clear()
 	for id: int in units:
 		var q: Dictionary = units[id]
 		var u: Dictionary = q["unit"]
@@ -115,7 +115,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		var pool: MeshInstance3D = b.get_node("Pool")
 		pool.global_transform = global_transform * Transform3D(Basis.from_scale(Vector3.ONE * look.pool_wide * bulk * look.metre * near), Vector3(q["at"].x * look.metre, 0.3, q["at"].y * look.metre))
 		pool.visible = not u["dark"]
-		_torch(b, q, near)
+		_torch(q, near)
 		_alight(b, not free and u["by"] == "FIRE" and int(u["hold"]) > 0)
 
 
@@ -142,8 +142,7 @@ func break_up(id: int, kind: String, tint: Color, flat: float = 1.0) -> bool:
 		var after := look.break_flash + look.break_seconds * (clampf(own.y / 1.35, 0.0, 1.0) * 0.7 + 0.3 * RaidBoardEffects.luck(i)) * (1.0 if flat >= 1.0 else 0.2)
 		spots.append({"at": at, "color": tint if paint.a > 0.1 and paint.a < 0.9 else Color(paint, 1.0), "after": after, "way": RaidBoardBits.thrown(Vector2(own.x, own.y - 0.5), i)})
 	bits.burst(spots, look.model_bit_high * look.body_high * bulk * look.metre, look.body_high * bulk * look.metre * 0.6)
-	for left: String in ["Beam", "Pool"]:
-		(b.get_node(left) as Node3D).visible = false
+	(b.get_node("Pool") as Node3D).visible = false
 	_breaking.append({"body": b, "mat": _states[id]["mat"], "age": 0.0})
 	_bodies.erase(id)
 	_states.erase(id)
@@ -202,7 +201,6 @@ func _yaw(q: Dictionary, was: float) -> float:
 	return was if d == Vector2.ZERO else Vector3(d.x, 0, d.y).signed_angle_to(facing.x.cross(Vector3.UP), Vector3.DOWN)
 
 
-## In a BLACKOUT they go by torchlight: a beam on the street, the way they look.
 ## Flames cling to a unit the fire holds.
 func _alight(b: Node3D, on: bool) -> void:
 	var fire := b.get_node_or_null("Flames") as MultiMeshInstance3D
@@ -235,12 +233,11 @@ func _alight(b: Node3D, on: bool) -> void:
 	b.add_child(fire)
 
 
-func _torch(b: Node3D, q: Dictionary, near: float) -> void:
-	var beam: MeshInstance3D = b.get_node("Beam")
-	beam.visible = q["unit"]["dark"] and q["look"] != Vector2.ZERO and near > 0.5
-	if beam.visible:
+## In a BLACKOUT they go by torchlight, on the street the way they look: the street itself draws it.
+func _torch(q: Dictionary, near: float) -> void:
+	if q["unit"]["dark"] and q["look"] != Vector2.ZERO and near > 0.5 and torches.size() < 12:
 		var d: Vector2 = (q["look"] as Vector2).rotated(sin(_t * 1.7 + int(q["unit"]["id"])) * 0.22)
-		beam.global_transform = Transform3D(Basis(Vector3(-d.y, 0, d.x), Vector3.UP, Vector3(d.x, 0, d.y)), Vector3(q["at"].x * look.metre, 0.4, q["at"].y * look.metre) + Vector3(d.x, 0, d.y) * look.body_high * bulk * look.metre * 0.2)
+		torches.append(Vector4(q["at"].x * look.metre, q["at"].y * look.metre, d.x, d.y))
 
 
 func _add(id: int, kind: String, at: Vector2) -> void:
@@ -255,10 +252,8 @@ func _add(id: int, kind: String, at: Vector2) -> void:
 	for part: MeshInstance3D in model.get_children():
 		part.material_override = mat
 		rest[part.name] = part.position
-	if _beam == null:
-		_beam = _flat([[Vector2(0, 0), Vector2(0.5, 0)], [Vector2(-0.5, 1), Vector2(0, 1)], [Vector2(0.5, 1), Vector2(1, 1)]], TORCH * look.metre)
+	if _pool == null:
 		_pool = _flat([[Vector2(-0.5, -0.5), Vector2(0, 0)], [Vector2(0.5, -0.5), Vector2(1, 0)], [Vector2(0.5, 0.5), Vector2(1, 1)], [Vector2(-0.5, -0.5), Vector2(0, 0)], [Vector2(0.5, 0.5), Vector2(1, 1)], [Vector2(-0.5, 0.5), Vector2(0, 1)]], Vector2.ONE)
-	node.add_child(_on_street("Beam", _beam, BEAM, ORDER - 1))
 	var pool := _on_street("Pool", _pool, POOL, ORDER - 1)
 	(pool.material_override as ShaderMaterial).set_shader_parameter(&"color", look.pool_color)
 	(pool.material_override as ShaderMaterial).set_shader_parameter(&"strength", look.pool_strength)

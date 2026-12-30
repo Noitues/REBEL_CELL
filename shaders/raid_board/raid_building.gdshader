@@ -17,7 +17,7 @@ uniform vec2 window_size = vec2(15.0, 11.0);
 uniform vec3 warm : source_color = vec3(1.0, 0.66, 0.3);
 uniform vec3 cool : source_color = vec3(0.36, 0.88, 1.0);
 uniform vec3 solace : source_color = vec3(0.59, 1.0, 0.27);
-uniform float neon_share = 0.08; // roofs with a neon edge, in the close look
+uniform float neon_share = 0.05; // roofs with a neon edge, in the close look
 uniform vec3 ink : source_color = vec3(0.012, 0.012, 0.03);
 uniform float facet = 21.0;
 varying vec3 at;
@@ -47,7 +47,7 @@ void fragment() {
 	dark = max(dark, unlit * 0.45);
 	vec3 base = rb_linear(COLOR.rgb) * mix(0.75, 1.35, rb_hash(vec2(UV2.x, 3.0)));
 	// whose ground it is colours the map; in the street walls are the grey and brown of what they are built of
-	base = mix(vec3(dot(base, vec3(0.3, 0.5, 0.2))), base, 0.78); // on the map a little less of whose ground it is than of the marks on it
+	base = mix(vec3(dot(base, vec3(0.3, 0.5, 0.2))), base, 0.5); // on the map a little less of whose ground it is than of the marks on it
 	base = mix(base, dot(base, vec3(0.3, 0.5, 0.2)) * mix(vec3(1.0, 1.04, 1.08), vec3(1.2, 1.0, 0.8), step(0.5, rb_hash(vec2(UV2.x, 21.0)))), 0.6 * stuff);
 	vec3 home = mix(rb_linear(light), rb_hash(vec2(UV2.x, 5.0)) > 0.75 ? solace * 0.7 : warm, 0.85 * stuff);
 	// up close less of whose ground it is, more of what it is built of
@@ -58,7 +58,12 @@ void fragment() {
 	base = mix(base, mix(built, base * 0.075 / max(grey, 0.001), 0.38) * 1.3, stuff);
 	vec3 col;
 	float glow = 0.8;
-	if (UV2.y > 8.5) { // a billboard on a roof, some of them still lit
+	if (UV2.y > 9.5) { // an awning: stripes, faded by the rain
+		float hue = rb_hash(vec2(UV2.x, 41.0)), sag = UV.y > 1.0 ? 0.55 : (0.75 + 0.35 * step(0.5, UV.y));
+		vec3 cloth = hue > 0.7 ? vec3(0.23, 0.035, 0.04) : (hue > 0.4 ? vec3(0.035, 0.13, 0.13) : (hue > 0.2 ? vec3(0.2, 0.12, 0.02) : vec3(0.06, 0.07, 0.1)));
+		col = mix(cloth, vec3(0.24, 0.22, 0.18), step(0.5, fract(UV.x / 3.4)) * step(0.2, hue)) * sag * (0.7 + 0.5 * rb_cloud(vec2(UV.x * 0.5, UV.y * 1.5) + UV2.x));
+		col = mix(col, ink, step(abs(UV.y - 1.0), max(fwidth(UV.y), 0.02)));
+	} else if (UV2.y > 8.5) { // a billboard on a roof, some of them still lit
 		vec2 q = vec2(UV.x * 0.5 + 0.5, UV.y);
 		float seed = rb_hash(vec2(UV2.x, 23.0)), bars = step(0.5, fract((q.x + q.y * 0.7) * 3.0));
 		vec3 a = seed > 0.66 ? vec3(0.5, 0.05, 0.25) : (seed > 0.33 ? vec3(0.03, 0.32, 0.3) : vec3(0.5, 0.26, 0.03));
@@ -84,13 +89,15 @@ void fragment() {
 		col = mix(col, ink, stuff * step(r, 0.72) * (0.55 + 0.45 * step(0.45, fract(turn * 0.955))));
 		col = mix(col, base * 2.2, stuff * (step(r, 0.16) + step(0.66, r) * step(r, 0.76)));
 		col = mix(col, ink, step(0.93, max(abs(UV.x), abs(UV.y))));
-	} else if (UV2.y > 2.5) {
-		col = base * 2.3;
+	} else if (UV2.y > 2.5) { // the top of the parapet, inked on both sides
+		float across = max(fwidth(UV.y), 0.0001);
+		col = base * 2.3 * (0.85 + 0.3 * rb_hash(vec2(floor(UV.x / 7.0), UV2.x)));
 		float sign_hue = rb_hash(vec2(UV2.x, 13.0));
 		col = mix(col, (sign_hue > 0.5 ? solace : warm) * 0.3 * (1.0 - unlit), stuff * step(1.0 - neon_share, rb_hash(vec2(UV2.x, 7.0))));
+		col = mix(ink, col, smoothstep(across * 0.5, across * 1.5, UV.y) * smoothstep(across * 0.3, across * 1.2, 1.0 - UV.y));
 		glow = 1.0;
-	} else if (UV2.y > 1.5) {
-		col = ink;
+	} else if (UV2.y > 1.5) { // and its inner side
+		col = base * (out_dir.x < -0.2 ? 0.95 : (out_dir.z > 0.2 ? 0.6 : 0.3)) * mix(1.0, 0.7, step(UV.y, 0.3));
 		glow = 0.2;
 	} else if (UV2.y > 0.75) {
 		col = base * mix(1.0, 1.3, facets(UV, UV2.x));
@@ -108,7 +115,7 @@ void fragment() {
 		float h = rb_hash(cell + UV2.x);
 		float slow = step(0.5, fract(h * 17.0 + rc_time(TIME) * 0.03));
 		float pane = step(0.2, f.x) * step(f.x, 0.8) * step(0.25, f.y) * step(f.y, 0.8);
-		float on = step(1.0 - window_share * mix(1.0, 0.45, stuff), h) * mix(0.55, 1.0, slow) * pane;
+		float on = step(1.0 - window_share * mix(0.45, 0.45, stuff), h) * mix(0.55, 1.0, slow) * pane;
 		float hue = rb_hash(cell * 1.7 + UV2.x);
 		vec3 lamp = hue > 0.8 ? cool : (hue > 0.5 ? warm : home);
 		// up close: plaster and brick with dirt that runs down it, sills, frames, shops along the street

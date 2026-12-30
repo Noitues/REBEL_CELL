@@ -73,7 +73,9 @@ func _draw_row(b: Button, q: Dictionary) -> void:
 	b.draw_circle(at, FACE, Palette.NET_BG_OUTER, true, -1.0, true)
 	RaidBoardGlyphs.solid(b, String(q["cls"]), at, FACE * 0.72, c)
 	b.draw_arc(at, FACE, 0, TAU, 28, c, 2.0, true)
-	var font := Palette.display()
+	for y in range(int(plate.position.y) + 2, int(plate.end.y), 3):  # a terminal's lines
+		b.draw_line(Vector2(plate.position.x + FACE, y), Vector2(plate.end.x - 2.0, y), Color(Palette.NET_BG_OUTER, 0.45), 1.0)
+	var font := Palette.mono()
 	var px := UiTheme.font_px(UiTheme.LABEL)
 	var p := at + Vector2(FACE + 10.0, px * 0.38)
 	b.draw_string_outline(font, p, q["sign"], HORIZONTAL_ALIGNMENT_LEFT, -1, px, 5, Palette.VINYL_EXTRUDE)

@@ -70,7 +70,7 @@ void fragment() {
 		paint *= 0.9 + 0.2 * fine.x;
 		if (big.x + 0.35 * fine.x < wear * (0.45 + 0.4 * low) && fine.y > 0.05) paint = mix(paint, rb_linear(stain) * (0.35 + bright), 0.35 + 0.35 * fine.x);
 		if (fine.x > 1.0 - 0.1 * wear && big.x > 0.5) paint *= 0.4;
-		paint *= lit > 0.62 ? vec3(1.0, 0.98, 0.94) : (lit > 0.05 ? vec3(0.56, 0.55, 0.55) : vec3(0.2, 0.21, 0.26));
+		paint *= lit > 0.62 ? vec3(1.3, 1.26, 1.18) : (lit > 0.05 ? vec3(0.66, 0.65, 0.65) : vec3(0.2, 0.22, 0.29));
 		// ink along the hard edges, never thinner than a pixel can show
 		if (far.w > 0.5) {
 			vec3 px = max(fwidth(far.xyz), vec3(1e-6));
@@ -81,11 +81,12 @@ void fragment() {
 		paint *= dim;
 		paint += sign_color * UV2.y * UV2.y * 0.5 * (0.3 + bright);
 		float edge = 1.0 - abs(dot(way, normalize(INV_VIEW_MATRIX[2].xyz)));
+		paint += vec3(0.1, 0.15, 0.19) * step(0.72, edge) * step(-0.1, way.y); // a cold line of sky light
 		col = mix(paint, paint * 0.85 + vec3(1.0, 0.56, 0.2) * 0.7 * smoothstep(0.5, 0.75, edge) * step(-0.2, -way.y) + fire_color * (0.05 + 0.08 * sin(rc_time(TIME) * 11.0 + at.x)) * max(0.2, -way.y + 0.8), hot);
 		col += rb_fire(at.xz, rc_time(TIME)) * COLOR.rgb * 0.35;
 	} else if (COLOR.a < 0.12) col = rb_linear(COLOR.rgb) * 1.9 * (1.0 - blink * step(0.5, fract(rc_time(TIME) * 1.4))) * (UV2.y > 0.1 && fract(rc_time(TIME) * 1.5 + UV2.y) > 0.5 ? 0.3 : 1.0);
-	else if (COLOR.a < 0.37) col = sign_color * 1.35;
-	else if (COLOR.a < 0.62) col = sign_color * 0.95;
+	else if (COLOR.a < 0.37) col = sign_color * 1.5;
+	else if (COLOR.a < 0.62) col = sign_color * 1.15;
 	else col = mix(sign_color, vec3(1.0), 0.55) * 1.7;
 	if (gone > 0.0 && left < 0.07) col = vec3(1.4); // it breaks off white-hot
 	ALBEDO = mix(col, col * 2.6 + 0.22, flash); // a hard light on it, its shape stays

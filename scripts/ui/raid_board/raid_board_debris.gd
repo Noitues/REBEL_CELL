@@ -22,6 +22,9 @@ const GO := 0.4
 ## What is left of a roadblock lies this much longer.
 const STAY := 4.0
 const CRACKING := 0.12
+## The light of a landing, seconds.
+const FLASHING := 0.28
+const FLASH := preload("res://shaders/raid_board/raid_flash.gdshader")
 ## How much of its speed a stone keeps as it bounces.
 const BOUNCE := 0.32
 
@@ -29,6 +32,7 @@ var look: RaidBoardLookData
 ## What things are of their size on the map: smaller down in the street.
 var bulk := 1.0
 var _clouds: Array[Dictionary] = []  # {node, mat, t}
+var _flashes: Array[Dictionary] = []  # the same
 var _stones: Array[Dictionary] = []  # {node, v, spin, t, size, rest: where its middle lies, floor: the street, as high as it was thrown from}
 var _cracks: Dictionary = {}  # key -> {node, mat, t}
 
@@ -42,6 +46,7 @@ func clear() -> void:
 	for c in get_children():
 		c.queue_free()
 	_clouds.clear()
+	_flashes.clear()
 	_stones.clear()
 	_cracks.clear()
 
@@ -80,13 +85,31 @@ func dust(at: Vector3, share: float = 1.0) -> void:
 	_clouds.append({"node": node, "mat": mat, "t": 0.0})
 
 
+## A pale light on the street where something heavy lands at world point `at`, for a moment.
+func flash(at: Vector3, share: float) -> void:
+	if Settings.reduce_effects:
+		return
+	var node := MeshInstance3D.new()
+	var flat := PlaneMesh.new()
+	flat.size = Vector2.ONE * look.dust_wide * 3.2 * bulk * share * look.metre
+	node.mesh = flat
+	node.position = at + Vector3.UP * 0.3
+	var mat := ShaderMaterial.new()
+	mat.shader = FLASH
+	mat.render_priority = CRACK_ORDER
+	mat.set_shader_parameter(&"tone", look.impact)
+	node.material_override = mat
+	add_child(node)
+	_flashes.append({"node": node, "mat": mat, "t": 0.0})
+
+
 ## `count` pieces fly from world point `at`, `along` the way of the blow: "WALL" slabs with their steel and stones, "BOX" broken pavement, "RAM" stones only, "FOAM" lumps of it.
 func throw(at: Vector3, count: int, kind: String, along: Vector3 = Vector3.ZERO) -> void:
 	for i in count:
 		var half := kind == "WALL" and i < HALVES
 		var slab := kind in ["WALL", "BOX"] and i % (3 if kind == "WALL" else 2) == 0
 		var b := MeshInstance3D.new()
-		b.mesh = mesh_of(BROKEN[i % 3] if half else SLABS[(i / 2) % 3] if slab else LUMPS[i % 3])
+		b.mesh = mesh_of(BROKEN[i % 3] if half else LUMPS[i % 3] if kind == "FOAM" else SLABS[(i / 2) % 3])
 		var size := look.wall_high * bulk * look.metre * ((0.62 if kind == "WALL" else 0.44) if slab else lerpf(0.06, 0.2, pow(RaidBoardEffects.luck(i + 3), 2.0)) * (1.6 if kind == "FOAM" else 1.0))
 		if half:
 			size = look.wall_high * bulk * look.metre
@@ -99,6 +122,9 @@ func throw(at: Vector3, count: int, kind: String, along: Vector3 = Vector3.ZERO)
 			b.material_override = foam
 		else:
 			b.material_override = RaidBoardParts.skin(size, ORDER, true)
+			if not half and not slab:  # a small stone has a thin line
+				((b.material_override as ShaderMaterial).next_pass as ShaderMaterial).set_shader_parameter(&"width", look.chip_line)
+				b.scale.y *= 0.6
 			(b.material_override as ShaderMaterial).set_shader_parameter(&"wear", 0.8)
 			if half:
 				(b.material_override as ShaderMaterial).set_shader_parameter(&"wear", 0.6)
@@ -153,6 +179,12 @@ func heal(key: int) -> void:
 
 
 func advance(delta: float) -> void:
+	for q in _flashes:
+		q["t"] += delta
+		(q["mat"] as ShaderMaterial).set_shader_parameter(&"age", float(q["t"]) / FLASHING)
+		if float(q["t"]) >= FLASHING:
+			(q["node"] as Node).queue_free()
+	_flashes = _flashes.filter(func(q: Dictionary) -> bool: return float(q["t"]) < FLASHING)
 	for q in _clouds:
 		q["t"] += delta
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"age", float(q["t"]) / look.dust_seconds)

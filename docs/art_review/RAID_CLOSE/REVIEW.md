@@ -45,3 +45,11 @@ Open, in order (1 and 2 done the same day: `third_pass.jpg`):
 4. The ram's own close look: barrier that breaks into slabs that stay (E). Dust in hard tones (H).
 5. Unit armour: harder shoulder plates, rust patches, darker joints (W).
 6. HUD: crew list on the Cell's navy glass with a cyan edge; trap names 6 px lower (H).
+
+## Rounds towards an average of 8 (2026-12-30)
+Four fresh critics each round, same brief, not told the goal or earlier scores.
+
+| Round | World | Effects | Colour | Cohesion | Average |
+|---|---|---|---|---|---|
+| 1 | 6.5 | 6.5 | 6.5 | 7 | 6.6 |
+| 2 | 6 | 6.5 | 7 | 6.5 | 6.5 |

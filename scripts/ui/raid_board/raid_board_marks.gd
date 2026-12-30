@@ -374,12 +374,12 @@ func _lose_person(jump: bool) -> void:
 
 ## Their red cross on what is lost; our yellow ring on a site we burned clean: its blocks stay contested, we come back.
 func _lay_end() -> void:
-	var r := look.site_px * 1.8 * k()
+	var r := look.site_px * 1.8 * k() * (0.6 if stage.near() > 0.5 else 1.0)
 	for i in _lost:
 		var at := _at(int(model.data["targets"][i]["corner"])) + _lift()
 		_call.cross("lost%d" % i, Rect2(at - Vector2.ONE * r, Vector2.ONE * r * 2.0), GreasePencilMark.Ink.THREAT, 0.0, i + 1)
 	if _over_now and _now["result"]["clean"]:
-		_call.circle("back", _at(int((model.data["targets"] as Array).back()["corner"])) + _lift(), Vector2.ONE * r * 1.25, GreasePencilMark.Ink.PLAN, 4)
+		_call.circle("back", _at(int((model.data["targets"] as Array).back()["corner"])) + _lift(), Vector2.ONE * r * 1.4, GreasePencilMark.Ink.PLAN, 4)
 
 
 ## The frame on the board.
@@ -896,8 +896,8 @@ func _set_again() -> void:
 ## A piece that would catch somebody now glows and beats.
 func _armed(at: Vector2, r: float, on: Control = _over) -> void:
 	var beat := 0.5 if Settings.reduce_motion else 0.5 + 0.5 * sin(_t * PULSE * 2.0)
-	on.draw_circle(at, r * (1.55 + 0.25 * beat), Color(Palette.NOTE_YELLOW, 0.25 + 0.2 * beat), true, -1.0, true)
-	on.draw_arc(at, r * (1.55 + 0.25 * beat), 0, TAU, 30, Palette.NOTE_YELLOW, 2.5 * k(), true)
+	on.draw_circle(at, r * (1.55 + 0.25 * beat), Color(look.plan_line, 0.16 + 0.16 * beat), true, -1.0, true)
+	on.draw_arc(at, r * (1.55 + 0.25 * beat), 0, TAU, 30, Palette.STICKER_DIE_CUT, 2.0 * k(), true)
 
 
 func _barrier(street: int, color: Color, share: float = 1.0) -> void:
@@ -907,7 +907,7 @@ func _barrier(street: int, color: Color, share: float = 1.0) -> void:
 
 
 func _sites() -> void:
-	var r := look.site_px * k()
+	var r := look.site_px * k() * (0.6 if _over_now and stage.near() > 0.5 else 1.0)
 	var targets := {}
 	for i in (model.data["targets"] as Array).size():
 		var g: Dictionary = model.data["targets"][i]
@@ -938,12 +938,12 @@ func _sites() -> void:
 			if not lost and not _over_now:
 				_crosshair(at, r * 1.55)
 		if aimed or crewing:
-			_name(at + Vector2(0, r * (2.05 if _lift() == Vector2.ZERO else 2.75)), q["name"], Palette.TEXT_HI)
+			_name(at + Vector2(0, r * (2.05 if _lift() == Vector2.ZERO else 3.9)), q["name"], Palette.TEXT_HI)
 
 
 ## At the raid's end the site's sign hangs over the units that stand there, not on them.
 func _lift() -> Vector2:
-	return Vector2(0, -stage.px(look.body_high * stage.bulk * 2.7)) if _over_now and stage.near() >= 0.5 else Vector2.ZERO
+	return Vector2(0, -stage.px(look.body_high * stage.bulk * 3.0)) if _over_now and stage.near() >= 0.5 else Vector2.ZERO
 
 
 ## A site nobody holds yet: a dashed ring that turns, the cone of light they would stand in.
@@ -1012,6 +1012,7 @@ func _units() -> void:
 		_unit(q["unit"], stage.pixel(_fated(q)), 1)
 	for c: int in stacks:
 		var l: Array = (stacks[c] as Dictionary).values()
+		l.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]["kind"] == "COMMANDER") < int(b[0]["kind"] == "COMMANDER"))  # it is drawn last
 		var wide := l.any(func(q: Array) -> bool: return int(q[0]["hold"]) > 0)
 		var step := look.unit_px * STACK_STEP * k() * (HELD_STEP if wide else 1.0)
 		var rows := ceili(l.size() / float(ROW_OF))
@@ -1032,7 +1033,7 @@ func _tint(u: Dictionary) -> Color:
 		return look.enemy
 	if int(u["back"]) > 0:
 		return look.orders
-	return look.enemy.darkened(0.35) if u["dark"] else look.enemy
+	return look.enemy.darkened(0.35) if u["dark"] and stage.near() < 0.5 else look.enemy
 
 
 # --- where the models stand ----------------------------------------------------------------
@@ -1044,6 +1045,7 @@ func _spread() -> Dictionary:
 	var ids: Array[int] = []
 	var at := PackedVector2Array()
 	var girths := PackedFloat32Array()
+	var apart := look.unit_px * k() * 2.5 / stage.px(1.0) if stage.near() < 0.5 else 0.0
 	var home := PackedInt32Array()  # their corners
 	var rams := {}  # street -> how many stand at its wall already: the next queues behind
 	for u: Dictionary in _now["units"]:
@@ -1072,6 +1074,7 @@ func _spread() -> Dictionary:
 				d.y *= 0.75  # one behind another needs more room than one beside another
 				var far := d.length()
 				var room := look.body_gap * stage.bulk * (girths[a] + girths[b]) * 0.5
+				room = maxf(room, apart)
 				if far < room:
 					var push := d / maxf(far, 0.01) * (room - far) * 0.5 * APART
 					at[a] -= push
@@ -1158,6 +1161,7 @@ func _stand(delta: float) -> void:
 		var u: Dictionary = q["unit"]
 		out[int(u["id"])] = {"unit": u, "at": _fated(q), "tint": _tint(u), "look": ((q["to"] as Vector2) - (q["from"] as Vector2)).normalized(), "ram": 0.0}
 	stage.figures.place(out, stage.near(), delta)
+	stage.set_torches(stage.figures.torches.duplicate())
 	stage.effects.stand_in(_spots.values() if stage.near() > 0.5 else [])
 
 
@@ -1174,20 +1178,23 @@ static func _along(way: PackedVector2Array, d: float) -> Vector2:
 func _holds() -> void:
 	if stage.near() < 0.5 or _walked < 1.0:
 		return
+	var told := PackedVector2Array()
 	for u: Dictionary in _now["units"]:
 		var n := mini(6, int(u["hold"]))
 		if n <= 0 or not _spots.has(int(u["id"])):
 			continue
 		var c := look.trap_color(String(u["by"])) if String(u["by"]) != "" else look.jam
-		var at := stage.pixel(_spots[int(u["id"])]) + Vector2(0, BEAD.y * 1.5 * k())
-		var pill := Vector2((n - 1) * BEAD.y * 0.34, 0) * k()
+		var at := stage.pixel(_spots[int(u["id"])]) + Vector2(0, BEAD.y * 1.3 * k())
+		if Array(told).any(func(p: Vector2) -> bool: return p.distance_to(at) < BEAD.y * 2.4 * k()):
+			continue  # one tag tells it for all who stand together
+		told.append(at)
+		var pill := Vector2((n - 1) * BEAD.y * 0.23, 0) * k()
 		for end: Vector2 in [-pill, pill]:
-			_over.draw_circle(at + end, BEAD.x * 1.5 * k(), Palette.VINYL_INK, true, -1.0, true)
-		_over.draw_line(at - pill, at + pill, Palette.VINYL_INK, BEAD.x * 3.0 * k())
+			_over.draw_circle(at + end, BEAD.x * 1.0 * k(), Palette.VINYL_INK, true, -1.0, true)
+		_over.draw_line(at - pill, at + pill, Palette.VINYL_INK, BEAD.x * 2.0 * k())
 		for i in n:
-			var p := at + Vector2((i - (n - 1) * 0.5) * BEAD.y * 0.68 * k(), 0)
-			_over.draw_circle(p, BEAD.x * 1.0 * k(), Palette.VINYL_EXTRUDE, true, -1.0, true)
-			_over.draw_circle(p, BEAD.x * 0.66 * k(), c, true, -1.0, true)
+			var p := at + Vector2((i - (n - 1) * 0.5) * BEAD.y * 0.46 * k(), 0)
+			_over.draw_circle(p, BEAD.x * 0.56 * k(), c, true, -1.0, true)
 
 
 func _unit(u: Dictionary, at: Vector2, count: int) -> void:
@@ -1195,12 +1202,11 @@ func _unit(u: Dictionary, at: Vector2, count: int) -> void:
 	var r := look.unit_px * k()
 	RaidBoardGlyphs.unit(_icons, u["kind"], at, r * (1.0 + JOLT * hits.jolt(id)), Palette.STICKER_DIE_CUT if hits.white(id) else _tint(u))
 	if int(u["hold"]) > 0:
-		# held: a ring in the piece's colour with one bead per step it still holds
+		# held: one bead under it per step it still holds, in the piece's colour
 		var c := look.trap_color(String(u["by"])) if String(u["by"]) != "" else look.jam
-		_icons.draw_arc(at, r * 1.75, 0, TAU, 28, Color(c, HELD_ALPHA), 5.0 * k(), true)
-		_icons.draw_arc(at, r * 1.75, 0, TAU, 28, c, 2.0 * k(), true)
-		for i in mini(6, int(u["hold"])):
-			var p := at + Vector2.UP.rotated(TAU * i / 6.0) * r * 1.75
+		var n := mini(6, int(u["hold"]))
+		for i in n:
+			var p := at + Vector2((i - (n - 1) * 0.5) * 10.0 * k(), r * 1.5)
 			_icons.draw_circle(p, 5.0 * k(), Palette.VINYL_EXTRUDE, true, -1.0, true)
 			_icons.draw_circle(p, 3.5 * k(), c, true, -1.0, true)
 	elif int(u["next"]) >= 0 and _now["phase"] == "run" and _walked >= 1.0:

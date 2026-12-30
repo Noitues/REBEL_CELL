@@ -39,10 +39,10 @@ void fragment() {
 	body -= 2.4 * smoothstep(0.16, 0.0, p.y) * x * (0.7 + tear); // no straight foot: it curls in where it stands
 	vec3 col = vec3(0.0);
 	float a = 0.0;
-	if (body > 0.2) { col = outer; a = 0.92; }
-	if (body > 0.38) { col = middle; a = 1.0; }
-	if (body > 0.62) col = mix(middle, core, 0.65);
-	if (body > 0.82) col = core * 1.25;
+	if (body > 0.17) { col = outer * vec3(0.42, 0.3, 0.3); a = 0.9; } // the sooty rim
+	if (body > 0.27) { col = outer; a = 1.0; }
+	if (body > 0.5) col = middle;
+	if (body > 0.88) col = core * 1.25;
 	vec2 e = vec2(p.x * 9.0, p.y * 9.0 - t * 2.6);
 	vec2 ec = floor(e);
 	float ember = step(0.93, rb_hash(ec + seed)) * step(length(fract(e) - 0.5), 0.13) * step(0.3, p.y) * step(p.y, 0.95);

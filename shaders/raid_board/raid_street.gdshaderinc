@@ -28,9 +28,9 @@ void fragment() {
 		col += cars(UV, UV2.y, rc_time(TIME)) * (1.0 - dark) * 0.75;
 		// down there: the asphalt and lines of any street; the highway is pale concrete with kerbs of its own
 		float grit = 0.75 + 0.5 * rb_cloud(at.xz * 0.9);
-		vec3 real = (kind == DECK ? vec3(0.1, 0.098, 0.095) : vec3(0.062, 0.066, 0.076)) * grit;
+		vec3 real = (kind == DECK ? vec3(0.05, 0.051, 0.055) : vec3(0.062, 0.066, 0.076)) * grit;
 		if (kind == DECK) { // stains, patches and light from the lamps along it
-			real *= 0.62 + 0.3 * step(0.45, rb_cloud(at.xz * 0.35 + 4.0)) + 0.2 * step(0.55, rb_cloud(vec2(UV.x * 0.02, UV.y * 2.5)));
+			real *= 0.75 + 0.3 * step(0.45, rb_cloud(at.xz * 0.35 + 4.0)) + 0.2 * step(0.55, rb_cloud(vec2(UV.x * 0.02, UV.y * 2.5)));
 			vec2 pool = vec2((fract(UV.x / 80.0) - 0.5) * 80.0, (y - 0.8) * 26.0);
 			float lamp_at = exp(-dot(pool, pool) / 520.0);
 			real += vec3(0.5, 0.36, 0.2) * real * (lamp_at > 0.7 ? 3.0 : (lamp_at > 0.35 ? 1.5 : (lamp_at > 0.12 ? 0.6 : 0.0))) * (1.0 - dark);
@@ -49,11 +49,11 @@ void fragment() {
 		float rail = smoothstep(0.78 - aa, 0.78, y) * (1.0 - smoothstep(1.0 - aa, 1.0, y));
 		float dash = kind == PLAN_TUNNEL ? step(0.5, fract(UV.x / 26.0)) : 1.0;
 		float tick = (1.0 - smoothstep(0.8, 1.6, abs(fract(UV.x / 40.0) - 0.5) * 40.0)) * step(0.52, y);
-		col = rb_linear(plan_fill) + line * (rail * dash * COLOR.a + tick * 0.18);
+		col = rb_linear(plan_fill) + line * (rail * dash * COLOR.a * 1.15 + tick * 0.12);
 		if (kind == PLAN_BRIDGE) col += line * step(0.6, fract(UV.x / 9.0)) * 0.12;
 		if (kind == PLAN_DECK) col += line * step(0.5, fract((UV.x + UV.y * 13.0) / 14.0)) * 0.05;
 		if (kind == PLAN_SHUT) col = mix(col, vec3(0.35, 0.02, 0.02), step(0.5, fract((UV.x + UV.y * 13.0) / 18.0)) * 0.7);
-		a = max(0.9, rail) * (1.0 - stuff) + rail * stuff * 0.12;
+		a = max(0.9, rail) * (1.0 - stuff) + rail * stuff * 0.03;
 		col *= mix(1.0, 0.45, dark);
 	}
 	ALBEDO = col * rb_hush(at.xz) + rb_fire(at.xz, rc_time(TIME)) * (kind == BORDER ? 0.0 : mix(0.7, 0.3, stuff));

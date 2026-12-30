@@ -16,7 +16,11 @@ void fragment() {
 	vec2 m = at.xz / metre;
 	vec3 col = rb_linear(COLOR.rgb);
 	float px = max(fwidth(m.x), 0.0001) + max(fwidth(m.y), 0.0001);
-	if (UV2.x > 2.5) {
+	if (UV2.x > 3.5) { // the quay: a pale edge, a dark wall down to the water
+		float w = max(fwidth(UV.y), 0.0001);
+		col = mix(rb_linear(vec3(0.42, 0.42, 0.44)) * (0.7 + 0.5 * rb_cloud(m * 0.12)), vec3(0.004, 0.006, 0.012), smoothstep(0.45 - w, 0.45 + w, UV.y));
+		col = mix(rb_linear(vec3(0.1, 0.16, 0.22)), col, stuff);
+	} else if (UV2.x > 2.5) {
 		float wave = sin(m.y * 0.05 + sin(m.x * 0.04 + rc_time(TIME) * 0.5) * 2.0 - rc_time(TIME) * 0.6);
 		col += col * smoothstep(0.9, 1.0, wave) * 1.2;
 		float swell = rb_cloud(m * vec2(0.018, 0.05) + vec2(rc_time(TIME) * 0.03, 0.0));
@@ -26,7 +30,7 @@ void fragment() {
 		col = mix(col, deep, stuff);
 	} else if (UV2.x > 0.5 && UV2.x < 1.5) {
 		float s = abs(fract((m.x + m.y) / 46.0) - 0.5) * 46.0;
-		col += rb_linear(hatch) * (1.0 - smoothstep(3.0, 3.0 + px, s)) * 0.10;
+		col += rb_linear(hatch) * (1.0 - smoothstep(3.0, 3.0 + px, s)) * 0.05 * (1.0 - stuff);
 	}
 	vec2 g = abs(fract(m / 100.0 - 0.5) - 0.5) * 100.0;
 	col += vec3(0.05, 0.12, 0.16) * (1.0 - smoothstep(0.0, px * 1.2, min(g.x, g.y))) * 0.25 * (1.0 - stuff);
@@ -39,6 +43,7 @@ void fragment() {
 		yard *= 0.75 + 0.5 * step(0.5, rb_hash(floor(m / 9.0)));
 		col = mix(col, yard, stuff);
 	}
-	col *= mix(1.0, 0.25, rb_dark(at.xz)) * rb_focus(at.xz) * rb_hush(at.xz);
+	float torch = rb_torch(at.xz);
+	col = col * mix(1.0, 0.25, rb_dark(at.xz) * (1.0 - torch)) * (1.0 + 5.0 * torch * stuff) * rb_focus(at.xz) * rb_hush(at.xz);
 	ALBEDO = col + rb_fire(at.xz, rc_time(TIME)) * mix(0.6, 0.35, stuff);
 }

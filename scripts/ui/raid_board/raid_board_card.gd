@@ -17,6 +17,10 @@ var _tone: Color
 var _count := 0
 
 
+## How askew a card lies (degrees).
+const TILT := 1.6
+
+
 func _init(p_kind: String, p_name: String, p_tone: Color) -> void:
 	kind = p_kind
 	_tone = p_tone
@@ -45,6 +49,8 @@ func set_count(n: int) -> void:
 
 
 func _draw() -> void:
+	var turn := deg_to_rad(TILT) * (1.0 if kind.length() % 2 == 0 else -0.7)  # stuck on by hand
+	draw_set_transform(size * 0.5 - (size * 0.5).rotated(turn), turn)
 	var lift := -6.0 if button_pressed else (-3.0 if is_hovered() or has_focus() else 0.0)
 	var box := Rect2(Vector2(0, lift), size)
 	var off := disabled

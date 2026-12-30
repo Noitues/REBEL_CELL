@@ -19,7 +19,7 @@ const ZONES := 3
 @export var safe: Vector4 = Vector4(350, 140, 320, 50)
 ## The same while an event has the screen and the panels are out of the way, how much of the order stays in sight then (px), and how long
 ## the panels take to go or come (seconds).
-@export var event_safe: Vector4 = Vector4(150, 130, 210, 130)
+@export var event_safe: Vector4 = Vector4(130, 215, 190, 80)
 @export var order_peek: float = -24.0
 @export var yield_seconds: float = 0.25
 
@@ -34,19 +34,25 @@ const ZONES := 3
 ## How deep the highway's walls hang below it, how high they stand above it, and how far apart its piers are (metres).
 ## The order and the candle while nobody points at them: this share of their light, so the board is what one looks at.
 @export_range(0.3, 1.0) var rest_light: float = 0.88
-@export var deck_deep: float = 3.0
-@export var deck_wall: float = 1.6
-@export var deck_step: float = 58.0
+@export var deck_deep: float = 4.5
+@export var deck_wall: float = 2.6
+@export var deck_step: float = 40.0
 ## The lots the city's plan leaves bare round the raid: how big a house there is, how low and high, and how many stay open.
-@export var fill_step: Vector2 = Vector2(27, 21)
-@export var fill_high: Vector2 = Vector2(11, 26)
+@export var fill_step: Vector2 = Vector2(36, 28)
+@export var fill_high: Vector2 = Vector2(16, 34)
 @export_range(0.0, 1.0) var fill_open: float = 0.14
-## And sheds in what is left: their size as a share of a house, how low and high, how much stays yard.
-@export var shed_part: float = 0.48
-@export var shed_high: Vector2 = Vector2(4, 9)
-@export_range(0.0, 1.0) var shed_open: float = 0.35
+## And what stands in the yards that are left: a place for it (metres), and how many stay empty.
+@export var yard_step: Vector2 = Vector2(15, 24)
+@export_range(0.0, 1.0) var yard_open: float = 0.45
+## Bins there, and how wide the wall of the river is (metres).
+@export var bins: PackedColorArray = [Color("#2c4a3a"), Color("#33414f"), Color("#5a3a2a")]
+@export var quay: float = 5.0
+## Roofs lie this deep behind their parapet, which is this wide (metres).
+@export var parapet: Vector2 = Vector2(1.5, 2.4)
+## The shops' awnings: how far out, how high they hang at the wall and at their edge (metres).
+@export var awning: Vector3 = Vector3(4.2, 9.2, 6.6)
 @export var sky: Color = Color("#05070f")
-@export var water: Color = Color("#0c2a55")
+@export var water: Color = Color("#122736")
 @export var asphalt: Color = Color("#080b16")
 ## Ground, buildings and roof lines of: corp ground, the DMZ, your ground.
 @export var ground: PackedColorArray = [Color("#0d1224"), Color("#241f14"), Color("#0f2219")]
@@ -110,6 +116,9 @@ const ZONES := 3
 @export var smoke_big: float = 21.0
 @export var smoke_color: Color = Color("#3a302d")
 ## The dust of concrete: its colour, how far it rolls (metres), how long it hangs (seconds), how many clouds.
+## The light of a heavy landing, and the ink round a small stone (world units).
+@export var impact: Color = Color("#ffe9c0")
+@export var chip_line: float = 0.06
 @export var dust_color: Color = Color("#a89a84")
 @export var dust_wide: float = 88.0
 @export var dust_seconds: float = 1.6
@@ -118,7 +127,7 @@ const ZONES := 3
 @export var crack_wide: float = 240.0
 ## Plates of the street that stay lifted round a container, and how deep it sinks in (shares of its height).
 @export var plates: int = 11
-@export var box_sunk: float = 0.09
+@export var box_sunk: float = 0.14
 ## How tall a TROOPER stands (metres: bigger than life, so it reads; the others in proportion), and between two units.
 @export var body_high: float = 84.0
 @export var body_gap: float = 96.0
@@ -129,7 +138,7 @@ const ZONES := 3
 @export var break_flash: float = 0.1
 @export var break_seconds: float = 0.7
 @export var bit_seconds: float = 1.0
-@export var model_bits: int = 120
+@export var model_bits: int = 90
 @export var symbol_bits: int = 16
 @export var model_bit_high: float = 0.24
 @export var symbol_bit_high: float = 1.6
@@ -138,8 +147,10 @@ const ZONES := 3
 ## What a BLACKOUT leaves of a model's paint; its light stays.
 @export_range(0.0, 1.0) var dark_body: float = 0.35
 ## The light a unit's machine throws on the street, in its corporation's vehicle colour (ART_BIBLE 2.4), and how wide.
+## How far a torch reaches in a blackout (metres).
+@export var torch_far: float = 165.0
 @export var pool_color: Color = Color(0.42, 1.0, 0.16)
-@export var pool_wide: float = 112.0
+@export var pool_wide: float = 92.0
 @export_range(0.0, 1.0) var pool_strength: float = 0.03
 ## The object a trap leaves at its corner (metres high, and how far beside the way it stands).
 @export var prop_high: float = 120.0
@@ -158,7 +169,7 @@ const ZONES := 3
 @export var dark_blink: float = 260.0
 ## FALSE ORDERS' arrows on the street: metres between them, their size.
 @export var arrow_step: float = 30.0
-@export var arrow_big: float = 24.0
+@export var arrow_big: float = 18.0
 ## A roadblock as a barricade (metres high), the seconds between two hits of a ram, how many pieces it bursts into.
 @export var wall_high: float = 34.0
 @export var stone: Color = Color("#7d8296")
@@ -205,7 +216,7 @@ const ZONES := 3
 @export var close_grow: Vector2 = Vector2(50, 40)
 @export var close_least: Vector2 = Vector2(150, 92)
 ## It shows the place and whom it meets, the units first, up to `event_most` metres apart, and more of the raid as long as that stays within `close_most`.
-@export var close_most: Vector2 = Vector2(320, 220)
+@export var close_most: Vector2 = Vector2(280, 190)
 @export var event_most: Vector2 = Vector2(440, 330)
 ## How wide (metres) what the player looks at is, a step of the wheel each.
 @export var look_steps: PackedFloat32Array = [1100.0, 560.0, 200.0]
@@ -224,12 +235,12 @@ const ZONES := 3
 @export var road_half: float = 27.0
 @export var road_lane: float = 18.0
 ## Buildings by them are no higher than this down there, and before a street only as high as leaves it in sight, but at least this.
-@export var low_roof: Vector2 = Vector2(13, 70)
+@export var low_roof: Vector2 = Vector2(15, 70)
 @export var lamp_step: float = 64.0
-@export var lamp_high: float = 26.0
+@export var lamp_high: float = 35.0
 ## At the site when a raid ends there: how wide the view is (metres), and where across it the site stands (0 to 1), beside the report.
-@export var door_wide: float = 300.0
-@export var door_at: float = 0.66
+@export var door_wide: float = 215.0
+@export var door_at: float = 0.74
 ## How much closer than the whole raid the camera is when symbols begin to grow into models, and when they are.
 @export var near_zoom: Vector2 = Vector2(1.35, 2.1)
 ## Seconds a sticker takes to slap down, and to peel off when it is sprung.
