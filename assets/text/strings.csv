@@ -97,6 +97,7 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 %s %s HP,%s %s HP
 %s (%d HP): takes hits aimed at the slice it guards.,%s (%d HP): takes hits aimed at the slice it guards.
 %s (%d SCHEMATICS),%s (%d SCHEMATICS)
+%s (%d%% WON BACK),%s (%d%% WON BACK)
 %s (%s): %d/%d HP.,%s (%s): %d/%d HP.
 %s (%s): integrity (HP) now and after the raid.,%s (%s): integrity (HP) now and after the raid.
 %s (%s): make it the target for the Armory's assets.,%s (%s): make it the target for the Armory's assets.
@@ -209,6 +210,7 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 -%d RAM,-%d RAM
 ...,...
 // %s // RANK %d,// %s // RANK %d
+0% LEFT,0% LEFT
 1 NODE,1 NODE
 1 Site DOWN,1 Site DOWN
 1 Site TAKEN,1 Site TAKEN
@@ -314,7 +316,6 @@ Assets,Assets
 "Assist mode (new campaigns: %s free nudge a turn, %s%% HP. No ICE records or achievements.)","Assist mode (new campaigns: %s free nudge a turn, %s%% HP. No ICE records or achievements.)"
 Assisted wins,Assisted wins
 At 0 HP you lose the fight.,At 0 HP you lose the fight.
-"At a place, in a raid","At a place, in a raid"
 Audio,Audio
 Automatic (match the pad),Automatic (match the pad)
 BACK,BACK
@@ -332,7 +333,7 @@ BLOCK %d,BLOCK %d
 BLOCKED at %s: shielded from the next beam,BLOCKED at %s: shielded from the next beam
 BLOOM GAP,BLOOM GAP
 BOSS,BOSS
-BOSS -1,BOSS -1
+BOSS LOSES,BOSS LOSES
 BOSS: %s,BOSS: %s
 BOSSES ON FILE,BOSSES ON FILE
 BREACH,BREACH
@@ -376,7 +377,6 @@ Bridge: the other tower's next rung; free with the Breach key.,Bridge: the other
 Bridge: the other tower's next rung; the front gains extra pace.,Bridge: the other tower's next rung; the front gains extra pace.
 Bring %s back from %s.,Bring %s back from %s.
 Bring its HP to 0 to win the fight.,Bring its HP to 0 to win the fight.
-Broken,Broken
 Buy,Buy
 Buy it at the HQ Black Market with campaign Schematics (%d).,Buy it at the HQ Black Market with campaign Schematics (%d).
 CACHE,CACHE
@@ -396,6 +396,7 @@ CARDS,CARDS
 CARGO RECLAIMED,CARGO RECLAIMED
 CASE CLOSED,CASE CLOSED
 CASE SB-2210/QUARANTINE,CASE SB-2210/QUARANTINE
+CAUGHT,CAUGHT
 CELL,CELL
 CELL %02d  //  %d RUNS,CELL %02d  //  %d RUNS
 CELL DEFENSE,CELL DEFENSE
@@ -429,7 +430,6 @@ CODEX // WHAT THE CELL KNOWS,CODEX // WHAT THE CELL KNOWS
 COLOR-BLIND CORRECTION,COLOR-BLIND CORRECTION
 COMBATS,COMBATS
 COMBOS,COMBOS
-COMBOS WE LANDED,COMBOS WE LANDED
 COMMIT,COMMIT
 COMMON,COMMON
 COMMON · one pip,COMMON · one pip
@@ -633,7 +633,6 @@ Central Server (star): the corporation's core.,Central Server (star): the corpor
 Central Server: the corporation's core,Central Server: the corporation's core
 Chips go into:,Chips go into:
 Choose,Choose
-Choose one,Choose one
 "City seed (same seed, same city):","City seed (same seed, same city):"
 "Civic Order 7/88: network assets taken, operatives reclassified.","Civic Order 7/88: network assets taken, operatives reclassified."
 Claimed: part of your network.,Claimed: part of your network.
@@ -712,7 +711,6 @@ Covers %d%% of this slice: it acts on the whole slice.,Covers %d%% of this slice
 Crew,Crew
 Crew:,Crew:
 Crew: %d (Stationed: %d),Crew: %d (Stationed: %d)
-"Crew: who we are, deck and talents","Crew: who we are, deck and talents"
 Cycle Price,Cycle Price
 Cycle target,Cycle target
 Cycles,Cycles
@@ -830,7 +828,6 @@ Daemons installed: %d (the badge). Opens the tray: each sigil shows what its Dae
 Daemons: permanent programs of this operative (none installed).,Daemons: permanent programs of this operative (none installed).
 Daily run,Daily run
 Death Heat,Death Heat
-Deck,Deck
 Deck: %d cards to draw. Discard: %d cards (shuffled back in when the deck runs out).,Deck: %d cards to draw. Discard: %d cards (shuffled back in when the deck runs out).
 "Deck: %d cards, %d INFECTED, %d DOSE.","Deck: %d cards, %d INFECTED, %d DOSE."
 Defense assets,Defense assets
@@ -1075,7 +1072,6 @@ FREE NUDGE,FREE NUDGE
 FREE NUDGE %s NEXT,FREE NUDGE %s NEXT
 "FREE NUDGE in the title bar counts the nudges you still get free this turn. After that each nudge costs RAM, and the (-N) next to RAM shows what it will spend. Nudge once more to see it.","FREE NUDGE in the title bar counts the nudges you still get free this turn. After that each nudge costs RAM, and the (-N) next to RAM shows what it will spend. Nudge once more to see it."
 FREE NUDGE x%d,FREE NUDGE x%d
-"FREE, AT HQ","FREE, AT HQ"
 FREEZE,FREEZE
 FREEZE: the wheel skips its next respin.,FREEZE: the wheel skips its next respin.
 FREIGHT,FREIGHT
@@ -1186,6 +1182,8 @@ HEAT // SUSPECT FILE,HEAT // SUSPECT FILE
 HEAT SCRUB  %s HEAT,HEAT SCRUB  %s HEAT
 HEAT: +%d RESISTANCE,HEAT: +%d RESISTANCE
 HEAT: SHOP STOCK %d,HEAT: SHOP STOCK %d
+HELD OUT,HELD OUT
+HERE UNTIL AFTER THE NEXT RAID,HERE UNTIL AFTER THE NEXT RAID
 HFIX,HFIX
 HIRE,HIRE
 HIRE: %d SCHEMATICS,HIRE: %d SCHEMATICS
@@ -1198,7 +1196,6 @@ HOLD,HOLD
 HOLD is worse than,HOLD is worse than
 HOLDS,HOLDS
 HOLDS %d STEPS,HOLDS %d STEPS
-HOLDS %s,HOLDS %s
 HOLDS: the node survives and keeps fighting.,HOLDS: the node survives and keeps fighting.
 HOME,HOME
 HOME %d (-%d),HOME %d (-%d)
@@ -1247,7 +1244,6 @@ HQ BOSS,HQ BOSS
 HQ MECHANIC,HQ MECHANIC
 HQ STEP,HQ STEP
 HQ: %s,HQ: %s
-HQ: what is ours,HQ: what is ours
 HUB,HUB
 HUB BREACH,HUB BREACH
 HUB CORE,HUB CORE
@@ -1408,9 +1404,7 @@ INTERCEPTED  //  %s  //  CORP FILE,INTERCEPTED  //  %s  //  CORP FILE
 INTERCEPTED // %s INTERNAL MAIL,INTERCEPTED // %s INTERNAL MAIL
 INTERNAL MEMO,INTERNAL MEMO
 "If the turn ends as planned, the next one starts with %d RAM.","If the turn ends as planned, the next one starts with %d RAM."
-Implants,Implants
 In force: %s.,In force: %s.
-In hand,In hand
 Infection contained. Please remain calm while we sterilize your network.,Infection contained. Please remain calm while we sterilize your network.
 Installed at the HQ map after this step.,Installed at the HQ map after this step.
 Instant (results at once),Instant (results at once)
@@ -1484,14 +1478,12 @@ LOST,LOST
 Language,Language
 Language (translations from assets/text/strings.csv),Language (translations from assets/text/strings.csv)
 Last played,Last played
-"Last run: %s, %d Cycles, Heat +%d","Last run: %s, %d Cycles, Heat +%d"
 Leave,Leave
 Leave %d reward(s) behind?,Leave %d reward(s) behind?
 Leave REBEL_CELL (asks first).,Leave REBEL_CELL (asks first).
 Leave the Mainframe and go back to the route.,Leave the Mainframe and go back to the route.
 Leave the rewards. What you have not taken is lost.,Leave the rewards. What you have not taken is lost.
 Left click,Left click
-Left for this raid,Left for this raid
 Legend,Legend
 Lexicon,Lexicon
 "Lime fist: your node, a claimed Site. Raids attack these; runs start from them.","Lime fist: your node, a claimed Site. Raids attack these; runs start from them."
@@ -1938,7 +1930,8 @@ NO SLOT,NO SLOT
 NODE BUILT,NODE BUILT
 NODES AT THE END,NODES AT THE END
 NODES DOWN (REPAIR),NODES DOWN (REPAIR)
-NOTHING YET,NOTHING YET
+NOT SAVED,NOT SAVED
+NOT SAVED. TRY AGAIN,NOT SAVED. TRY AGAIN
 NUDGE,NUDGE
 NUDGE CARDS: every card whose effect is a nudge.,NUDGE CARDS: every card whose effect is a nudge.
 NUDGE: moves a ring one tick either way; resistance can refuse it.,NUDGE: moves a ring one tick either way; resistance can refuse it.
@@ -2010,11 +2003,8 @@ No district is DOWN.,No district is DOWN.
 No district sat DOWN since the last raid: nothing decays.,No district sat DOWN since the last raid: nothing decays.
 No living operative or open Site: go to HQ.,No living operative or open Site: go to HQ.
 "No operative is alive. Open the CREW tab and hire a rookie (free when nobody is left), then JACK IN.","No operative is alive. Open the CREW tab and hire a rookie (free when nobody is left), then JACK IN."
-No place is ours yet,No place is ours yet
 No threats can reach your network.,No threats can reach your network.
-Nobody is here yet,Nobody is here yet
 Nobody walks through it. A truck rams it open.,Nobody walks through it. A truck rams it open.
-Nobody. Keep it that way.,Nobody. Keep it that way.
 Node upgrade level %d.,Node upgrade level %d.
 Nodes,Nodes
 Nodes of your network the raid brings DOWN (offline until repaired) or TAKES (lost to the corporation).,Nodes of your network the raid brings DOWN (offline until repaired) or TAKES (lost to the corporation).
@@ -2077,7 +2067,6 @@ Off (no correction),Off (no correction)
 One more INFECTED card and the infection outnumbers the healthy cards: the campaign ends when this raid resolves.,One more INFECTED card and the infection outnumbers the healthy cards: the campaign ends when this raid resolves.
 One nudge per turn costs no RAM. It refreshes at the start of every turn. Extra nudges cost 1 RAM each.,One nudge per turn costs no RAM. It refreshes at the start of every turn. Extra nudges cost 1 RAM each.
 Only %d cards can stand guard.,Only %d cards can stand guard.
-Only looking,Only looking
 Open the key to show every Site; unselectable regular Sites are hidden to keep the map clear.,Open the key to show every Site; unselectable regular Sites are hidden to keep the map clear.
 Open this reward and pick from it.,Open this reward and pick from it.
 Operative,Operative
@@ -2219,6 +2208,7 @@ Protan (red-weak),Protan (red-weak)
 Purge Threshold,Purge Threshold
 Puts every setting on every tab back to its default.,Puts every setting on every tab back to its default.
 QUIT,QUIT
+QUIT ANYWAY,QUIT ANYWAY
 Quit,Quit
 Quit REBEL_CELL?,Quit REBEL_CELL?
 Quit to Main Menu,Quit to Main Menu
@@ -2240,7 +2230,6 @@ RAID AT %d u00b7 %d AWAY,RAID AT %d u00b7 %d AWAY
 RAID AT HEAT %d,RAID AT HEAT %d
 RAID FEED // LIVE,RAID FEED // LIVE
 RAID FORECAST,RAID FORECAST
-RAID HERE,RAID HERE
 RAID IN PROGRESS,RAID IN PROGRESS
 "RAID INCOMING
 %s","RAID INCOMING
@@ -2541,6 +2530,7 @@ STATS // RECORDS,STATS // RECORDS
 STATUS,STATUS
 STATUSES (on a slice),STATUSES (on a slice)
 STAY,STAY
+STAYED BEHIND,STAYED BEHIND
 STEP,STEP
 STEP %d/%d,STEP %d/%d
 STEP -- / %d,STEP -- / %d
@@ -2793,7 +2783,6 @@ Slices,Slices
 Slot %d (%s),Slot %d (%s)
 Slot %d: %s%s,Slot %d: %s%s
 "Slot %s: %s. Heat %d, ICE %d, %d runs completed. Campaign %s%s.","Slot %s: %s. Heat %d, ICE %d, %d runs completed. Campaign %s%s."
-So far,So far
 Socket %s into slot %d?,Socket %s into slot %d?
 Something opens at ICE %d everywhere (%d/%d).,Something opens at ICE %d everywhere (%d/%d).
 Spread: the Tide moves on,Spread: the Tide moves on
@@ -3268,6 +3257,7 @@ TIER DOWN,TIER DOWN
 TITLE,TITLE
 TLE OC-55 / DECAY,TLE OC-55 / DECAY
 TO THE CITY,TO THE CITY
+TO THE POSTS,TO THE POSTS
 TO: ALL TIER LEADS    FROM: %s    REF: INTERNAL,TO: ALL TIER LEADS    FROM: %s    REF: INTERNAL
 TO: CELL OPERATIVE    FROM: DISPATCH    REF: VOICE LOG,TO: CELL OPERATIVE    FROM: DISPATCH    REF: VOICE LOG
 TODAY'S RUN,TODAY'S RUN
@@ -3295,7 +3285,6 @@ Taken Raid Strength,Taken Raid Strength
 "Taken: %s, socketed in slot %d.","Taken: %s, socketed in slot %d."
 Taken: %s.,Taken: %s.
 Taking this Exploit fixes the Eye here for %d turns.,Taking this Exploit fixes the Eye here for %d turns.
-Talents,Talents
 Target,Target
 Target:,Target:
 Target: the lime brackets mark the wheel your attacks and aimed cards hit.,Target: the lime brackets mark the wheel your attacks and aimed cards hit.
@@ -3598,6 +3587,7 @@ The corp leans to route %s,The corp leans to route %s
 The corporation's core. The breach needs %d Exploits.,The corporation's core. The breach needs %d Exploits.
 The crew still standing.,The crew still standing.
 The deck deals %d cards. A gold edge marks the card a Heat level adds.,The deck deals %d cards. A gold edge marks the card a Heat level adds.
+The disk refused the save. What you did since the last one is lost if you leave now.,The disk refused the save. What you did since the last one is lost if you leave now.
 "The dots: ●○○ half power (a needle near a slice's edge), ●●○ good aim, ●●● perfect aim (dead center).","The dots: ●○○ half power (a needle near a slice's edge), ●●○ good aim, ●●● perfect aim (dead center)."
 "The empty slice. Landing on it is the only miss, since there is no miss tier. Fault Tolerance, Cold Exit and CORRUPTED react to it.","The empty slice. Landing on it is the only miss, since there is no miss tier. Fault Tolerance, Cold Exit and CORRUPTED react to it."
 The ghost is not available.,The ghost is not available.
@@ -3617,7 +3607,6 @@ The operative on %s ghosts %s for %d step(s).,The operative on %s ghosts %s for 
 The operative on %s patches it: %s.,The operative on %s patches it: %s.
 The operative's deck and spinner (hub core and inner ring included).,The operative's deck and spinner (hub core and inner ring included).
 "The other page of THREAT INTEL: the threats, or their routes and the scanned strip.","The other page of THREAT INTEL: the threats, or their routes and the scanned strip."
-The others,The others
 "The raid was %s, but the INFECTED cards outnumber the healthy ones.","The raid was %s, but the INFECTED cards outnumber the healthy ones."
 "The rest of the work order: the forecast, what it would cost.","The rest of the work order: the forecast, what it would cost."
 The seed builds the campaign's city and runs: the same seed gives the same campaign. Share it with a friend to play the same city.,The seed builds the campaign's city and runs: the same seed gives the same campaign. Share it with a friend to play the same city.
@@ -3627,7 +3616,6 @@ The tag by the needle rates your aim. PERFECT: full power plus your class hook. 
 "The turn, and the free nudges left this turn (each extra nudge costs RAM).","The turn, and the free nudges left this turn (each extra nudge costs RAM)."
 The wheel with the lit rim is the one a nudge turns.,The wheel with the lit rim is the one a nudge turns.
 The white needle points at a slice. That slice is what the wheel does when you SEND IT. The chips beside each HP show this turn's result if you SEND IT now. {inspect_how} anything to read it.,The white needle points at a slice. That slice is what the wheel does when you SEND IT. The chips beside each HP show this turn's result if you SEND IT now. {inspect_how} anything to read it.
-Their boss has lost %d of %d,Their boss has lost %d of %d
 Then you can go to: %s.,Then you can go to: %s.
 "There is more further down this page: scroll, or press this.","There is more further down this page: scroll, or press this."
 "There is more further up this page: scroll, or press this.","There is more further up this page: scroll, or press this."
@@ -3676,7 +3664,6 @@ Threats here: %s.,Threats here: %s.
 Threats your network destroyed.,Threats your network destroyed.
 Threats your nodes destroy: %d of the %d that come. The rest reach your nodes or the home server.,Threats your nodes destroy: %d of the %d that come. The rest reach your nodes or the home server.
 Tick,Tick
-"To come, shuffled","To come, shuffled"
 "Today's HQ run is the breach: one node, the Central Server. Its gate takes %d Exploits; each extra one weakens the boss further.","Today's HQ run is the breach: one node, the Central Server. Its gate takes %d Exploits; each extra one weakens the boss further."
 Tritan (blue-weak),Tritan (blue-weak)
 Try the next city: the seed goes up by one.,Try the next city: the seed goes up by one.
@@ -3733,8 +3720,6 @@ Walk the compound layer by layer to the Central Server (%d layers). Its gate tak
 What the last SEND IT did to this wheel; the icons: hits aimed at it -> what its guard took = its HP change.,What the last SEND IT did to this wheel; the icons: hits aimed at it -> what its guard took = its HP change.
 What the threats go for (their routing rule).,What the threats go for (their routing rule).
 What this wheel's needles land on. Nothing else changes this turn.,What this wheel's needles land on. Nothing else changes this turn.
-What we can lay,What we can lay
-What we carry,What we carry
 What you do not take is lost.,What you do not take is lost.
 When you SEND IT: %s.,When you SEND IT: %s.
 "White bolt: DOWN, your node hit 0 integrity. No bonus and no power to its links until you repair it.","White bolt: DOWN, your node hit 0 integrity. No bonus and no power to its links until you repair it."
@@ -3850,7 +3835,6 @@ firmware,firmware
 first in path,first in path
 flagged,flagged
 flatlined,flatlined
-from,from
 from %s,from %s
 gain,gain
 gained,gained
@@ -3883,7 +3867,6 @@ keep running [B],keep running [B]
 kept,kept
 kills %d of %d,kills %d of %d
 launch anyway?,launch anyway?
-left,left
 level,level
 lime=you red=target box=view,lime=you red=target box=view
 lo-fi loop: HQ,lo-fi loop: HQ

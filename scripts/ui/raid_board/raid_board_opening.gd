@@ -34,7 +34,18 @@ var _sheets := RaidBoardSheets.new()
 var _shield := Control.new()
 
 
-func _ready() -> void:
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:  # no raid was opened: the layers never came on the board
+		if is_instance_valid(_sheets) and _sheets.get_parent() == null:
+			_sheets.free()
+		if is_instance_valid(_shield) and _shield.get_parent() == null:
+			_shield.free()
+
+
+## Its two layers over the map. Not in `_ready`: the board that joins its own parts is still being set up then and takes no children.
+func _lay() -> void:
+	if _sheets.get_parent() != null:
+		return
 	view.add_child(_sheets)
 	_sheets.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_shield.name = "Shield"
@@ -45,6 +56,7 @@ func _ready() -> void:
 
 
 func opening(_model: RaidBoardModel) -> void:
+	_lay()
 	_playing = false
 	_stands = false
 	_clear()
@@ -208,8 +220,8 @@ static func appearing(frame: Dictionary) -> Array[int]:
 	for u: Dictionary in frame["units"]:
 		if int(u["corner"]) >= 0 and not u["out"]:
 			(scouts if u["kind"] == "SCOUT" else others).append(int(u["id"]))
-	scouts.sort()
-	others.sort()
+	IdSort.sort_ids(scouts)
+	IdSort.sort_ids(others)
 	scouts.append_array(others)
 	return scouts
 

@@ -4,6 +4,7 @@ extends Node3D
 ## something heavy. After docs/art_reference/raid/gemini_target/effects.jpg. View only, and none of it with reduced motion.
 
 const DUST := preload("res://shaders/raid_board/raid_dust.gdshader")
+const RING := preload("res://shaders/raid_board/raid_ring.gdshader")
 const CRACK := preload("res://shaders/raid_board/raid_crack.gdshader")
 const FOAM := preload("res://shaders/raid_board/raid_foam.gdshader")
 const LUMPS: Array[PackedScene] = [preload("res://assets/raid/props/lump0.glb"), preload("res://assets/raid/props/lump1.glb"), preload("res://assets/raid/props/lump2.glb")]
@@ -24,6 +25,9 @@ const FLUNG := 0.8
 const FRESH := 0.3
 ## And flies so many times as far as a stone.
 const FOAM_FAR := 3.0
+## Burning bits of it fly farther, and look as foam does so many seconds after fire took it (least, most).
+const EMBERS_FAR := 6.5
+const EMBER_AGES := Vector2(0.12, 0.36)
 const GO := 0.4
 const DUST_AT := 0.08
 ## What is left of a roadblock lies this much longer.
@@ -117,23 +121,44 @@ func flash(at: Vector3, share: float, tone: Color = look.impact) -> void:
 	_flashes.append({"node": node, "mat": mat, "t": 0.0})
 
 
-## `count` pieces fly from world point `at`, `along` the way of the blow: "WALL" slabs with their steel and stones, "BOX" broken pavement, "RAM" stones only, "FOAM" lumps of it.
+## A push of air runs out over the street from world point `at`, `wide` world units far: a ring of dust.
+func ring(at: Vector3, wide: float, tone: Color) -> void:
+	if Settings.reduce_effects:
+		return
+	var node := MeshInstance3D.new()
+	var flat := PlaneMesh.new()
+	flat.size = Vector2.ONE * wide * 2.0
+	node.mesh = flat
+	node.position = at + Vector3.UP * 0.35
+	var mat := ShaderMaterial.new()
+	mat.shader = RING
+	mat.render_priority = CRACK_ORDER
+	mat.set_shader_parameter(&"tone", tone)
+	mat.set_shader_parameter(&"dust", look.dust_color)
+	node.material_override = mat
+	add_child(node)
+	_flashes.append({"node": node, "mat": mat, "t": 0.0})
+
+
+## `count` pieces fly from world point `at`, `along` the way of the blow: "WALL" slabs with their steel and stones, "BOX" broken pavement, "RAM" stones only, "FOAM" lumps of it, "EMBERS" the same, burning.
 func throw(at: Vector3, count: int, kind: String, along: Vector3 = Vector3.ZERO) -> void:
 	for i in count:
 		var half := kind == "WALL" and i < HALVES
 		var slab := kind in ["WALL", "BOX"] and i % (3 if kind == "WALL" else 2) == 0
 		var b := MeshInstance3D.new()
-		b.mesh = mesh_of(BROKEN[i % 3] if half else LUMPS[i % 3] if kind == "FOAM" else SLABS[(i / 2) % 3])
-		var size := look.wall_high * bulk * look.metre * ((0.62 if kind == "WALL" else 0.44) if slab else lerpf(0.1, 0.24, pow(RaidBoardEffects.luck(i + 3), 2.0)) * (1.6 if kind == "FOAM" else 1.0))
+		b.mesh = mesh_of(BROKEN[i % 3] if half else LUMPS[i % 3] if kind in ["FOAM", "EMBERS"] else SLABS[(i / 2) % 3])
+		var size := look.wall_high * bulk * look.metre * ((0.62 if kind == "WALL" else 0.44) if slab else lerpf(0.1, 0.24, pow(RaidBoardEffects.luck(i + 3), 2.0)) * (1.6 if kind == "FOAM" else 1.2 if kind == "EMBERS" else 1.0))
 		if half:
 			size = look.wall_high * bulk * look.metre
-		if kind == "FOAM":
+		if kind in ["FOAM", "EMBERS"]:
 			var foam := ShaderMaterial.new()
 			foam.shader = FOAM
 			foam.render_priority = ORDER
 			foam.set_shader_parameter(&"front", FRESH)
 			foam.set_shader_parameter(&"burst", Vector3(at.x, at.z, 1.0))
 			foam.set_shader_parameter(&"tone", look.foam_body)
+			if kind == "EMBERS":
+				foam.set_shader_parameter(&"burnt", lerpf(EMBER_AGES.x, EMBER_AGES.y, RaidBoardEffects.luck(i + 9)))
 			b.material_override = foam
 		else:
 			b.material_override = _thin(RaidBoardParts.skin(size, ORDER, true), size)
@@ -149,14 +174,14 @@ func throw(at: Vector3, count: int, kind: String, along: Vector3 = Vector3.ZERO)
 		if along != Vector3.ZERO:  # ahead of what struck, fanned to both sides
 			var turn := (float(i) / maxf(1.0, HALVES - 1.0) - 0.5) * 2.0 if half else (RaidBoardEffects.luck(i + 70) - 0.5) * 2.4
 			way = Vector2(along.x, along.z).rotated(turn * 1.15)
-		b.position = at + Vector3(way.x, 0.6, way.y) * (2.0 if kind != "FOAM" else lerpf(1.4, 2.2, RaidBoardEffects.luck(i + 11)))
+		b.position = at + Vector3(way.x, 0.6, way.y) * (2.0 if not kind in ["FOAM", "EMBERS"] else lerpf(1.4, 2.2, RaidBoardEffects.luck(i + 11)))
 		b.rotation = Vector3(i * 1.7, i * 2.3, i * 0.9) if not half else Vector3(0.3 * (i % 3), i * 2.3, 0.25 * (i % 2))
 		b.scale = Vector3.ONE * size
 		add_child(b)
-		var far := lerpf(12.0, 34.0, RaidBoardEffects.luck(i + 60)) * (0.6 if slab else 1.0) * lerpf(1.0, bulk * bulk, 0.9) * (0.5 if kind == "RAM" else FOAM_FAR if kind == "FOAM" else 1.0) * (0.75 if along != Vector3.ZERO else 1.0)  # it stays round the place it came from
+		var far := lerpf(12.0, 34.0, RaidBoardEffects.luck(i + 60)) * (0.6 if slab else 1.0) * lerpf(1.0, bulk * bulk, 0.9) * (0.5 if kind == "RAM" else FOAM_FAR if kind == "FOAM" else EMBERS_FAR if kind == "EMBERS" else 1.0) * (0.75 if along != Vector3.ZERO else 1.0)  # it stays round the place it came from
 		if half:  # heavy: a short hop and a slide
 			far = HALF_FAR * (1.0 + 0.35 * (i % 2)) * bulk
-		_stones.append({"node": b, "v": Vector3(way.x * far, lerpf(26.0, 74.0, RaidBoardEffects.luck(i + 20)) * (0.45 if half else 0.6 if slab else 1.0) * lerpf(1.0, bulk, 0.6), way.y * far), "spin": Vector3(way.y, way.x, 1.0) * lerpf(4.0, 14.0, RaidBoardEffects.luck(i + 5)) * (0.4 if half else 1.0), "t": -STAY if kind == "WALL" else LIE - FLUNG if kind == "FOAM" else 0.0, "size": size, "rest": 0.24 if half else 0.5, "floor": at.y})
+		_stones.append({"node": b, "v": Vector3(way.x * far, lerpf(26.0, 74.0, RaidBoardEffects.luck(i + 20)) * (0.45 if half else 0.6 if slab else 1.0) * lerpf(1.0, bulk, 0.6), way.y * far), "spin": Vector3(way.y, way.x, 1.0) * lerpf(4.0, 14.0, RaidBoardEffects.luck(i + 5)) * (0.4 if half else 1.0), "t": -STAY if kind == "WALL" else LIE - FLUNG if kind == "FOAM" else LIE - FLUNG * 0.5 if kind == "EMBERS" else 0.0, "size": size, "rest": 0.24 if half else 0.5, "floor": at.y})
 
 
 ## Paint for a piece `size` big: the smaller it is, the thinner its lines.
