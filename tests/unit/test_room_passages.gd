@@ -184,6 +184,7 @@ func test_the_camera_path_is_pure_and_ends_square_to_the_wall() -> void:
 func _assert_room_behind() -> void:
 	var v: StreetRouteView = _scene.street_alive()
 	assert_true(_scene.room_behind(), "the room is the page's place")
+	assert_true(_scene.node_backdrop == null or not _scene.node_backdrop.visible, "no second picture of a room over it")
 	assert_true(v.is_visible_in_tree())
 	assert_false(v.rig.view.covered)
 	assert_false(_scene.site_backdrop.visible)

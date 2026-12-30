@@ -2585,7 +2585,8 @@ static func view_choices(s: NetrunSession) -> Array[StringName]:
 func _update_node_backdrop() -> void:
 	var s := RunManager.netrun
 	var kind := ""
-	if s != null and s.run.current_node_id != &"" and s.run.phase in [RunState.Phase.EVENT, RunState.Phase.SHOP, RunState.Phase.REWARD]:
+	# The room we walked into stands behind its page itself: no second picture of a room over it.
+	if not room_behind() and s != null and s.run.current_node_id != &"" and s.run.phase in [RunState.Phase.EVENT, RunState.Phase.SHOP, RunState.Phase.REWARD]:
 		var node := s.run.current_node()
 		if not node.is_empty():
 			kind = CityMapOverlay.route_kind(int(node["type"]), bool(node["elite"]))
