@@ -4,6 +4,13 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "city_view.gdshaderinc"
 varying vec3 at;
+const float GAP = 7.0;
+
+// Houses stand near, or on both sides of it: a wide crossing.
+bool inland(vec2 p) {
+	vec2 a = vec2(GAP, 0.0), b = vec2(0.0, GAP);
+	return cv_beside(p) + cv_beside(p + a) * cv_beside(p - a) + cv_beside(p + b) * cv_beside(p - b) > 0.5;
+}
 
 void vertex() {
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -11,7 +18,7 @@ void vertex() {
 
 void fragment() {
 	vec4 state = cv_state(at.xz);
-	bool sea = at.y < -0.05; // round the city: nobody's
+	bool sea = at.y < -0.05 && !inland(at.xz); // round the city: nobody's; among the houses the gaps between blocks are ground
 	if (sea) state = vec4(0.0, 0.0, 1.0, 0.0);
 	vec2 m = at.xz / metre;
 	float spot = cv_spot(at.xz), power = state.x, time = rc_time(TIME);
@@ -26,10 +33,16 @@ void fragment() {
 		float slab = floor(across / 11.0), band = rb_noise(vec2(slab * 3.7, along * 0.012 + time * 0.03)), near = 0.0;
 		for (int i = 1; i < 9; i++) near = max(near, cv_state(at.xz - to_eye * float(i) * (sea ? 7.0 : 5.0)).x * (1.0 - float(i) * 0.11));
 		if (sea) near *= near * 0.75;
-		col = vec3(0.0025, 0.006, 0.0135) + vec3(0.004, 0.008, 0.015) * step(0.62, rb_noise(m * vec2(0.03, 0.11) + time * 0.06));
+		// slow swell, and the net of light on it: two folded noises that slide over each other
+		vec2 bend = vec2(rb_noise(m * 0.004 + time * 0.02), rb_noise(m * 0.004 + 40.0 - time * 0.017)) * 2.4;
+		float net = min(abs(rb_noise(m * 0.0085 + bend + time * 0.05) - 0.5), abs(rb_noise(m * 0.014 - bend + 9.0 - time * 0.04) - 0.5));
+		float broad = rb_noise(m * 0.0016 + 5.0 + time * 0.006);
+		col = mix(vec3(0.002, 0.007, 0.016), vec3(0.004, 0.027, 0.041), smoothstep(0.35, 0.75, broad));
+		col += vec3(0.008, 0.055, 0.068) * (0.85 * smoothstep(0.03, 0.0, net) + 0.55 * smoothstep(0.16, 0.0, net) * step(0.3, rb_noise(m * 0.05 + time * 0.1))) * smoothstep(0.45, 0.75, broad);
 		col += cv_tube(at.xz - to_eye * 20.0, rb_hash(vec2(slab, 5.0))) * step(sea ? 0.66 : 0.6, band) * step(0.25, fract(along / 9.0 + band * 3.0)) * near * 0.6;
 	}
-	if (UV2.x < 2.5 && !sea) col *= mix(1.0, 0.2, state.z * (1.0 - spot));
+	if (UV2.x < 2.5 && !sea) col *= mix(1.0, 0.5, state.z * (1.0 - spot));
+	if (!sea) col += cv_hot(at.xz) * 0.12;
 	col = cv_haze(col * (1.0 + 0.8 * state.w), 1.0 - SCREEN_UV.y, at.xz);
-	ALBEDO = col * (1.0 - all_dark * (1.0 - spot)) + rb_fire(at.xz, time) * 0.7;
+	ALBEDO = col * (1.0 - cv_hush(at.xz, spot)) + rb_fire(at.xz, time) * 0.7;
 }

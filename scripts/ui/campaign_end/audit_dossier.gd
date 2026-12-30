@@ -550,6 +550,7 @@ func _build_report() -> void:
 	by.size_flags_vertical = Control.SIZE_SHRINK_END
 	filed.add_child(by)
 	var sign := Label.new()
+	sign.name = "Signature"
 	sign.text = style.auditor.capitalize()
 	sign.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	sign.add_theme_font_override(&"font", EndFaces.ballpoint())
@@ -620,6 +621,20 @@ func release() -> void:
 	elapsed = 0.0
 	_place_left = PLACE_FRAMES
 	_place_overlays()
+
+
+## H6: another clock leads the file (HqCaseFile): it stands still by itself, and `seek` shows it at `share` (0 to 1) of its own motion.
+func seek(share: float) -> void:
+	held = true
+	elapsed = motion_end() * share
+	_place_overlays()
+
+
+## H6: the city lies under the folder instead of the desk; `page_top`: where the folder comes to rest (screen px, it falls there).
+var over_city: bool = false
+var page_top: float = 0.0
+## H6: a note may hang so far over the folder's right edge (px at 1.0), clear of the stamp.
+const NOTE_OVER := Vector2(72, 34)
 
 
 ## Where motion `id` stands now, 0..1 (1 at once when it does not play).
@@ -743,7 +758,11 @@ func _place_overlays() -> void:
 		if i < 2 and not spread.vertical:
 			at.x = minf(at.x, spine_x - n.size.x - _tilt_reach(n))
 		# On the desk, never past the screen's edge.
-		n.position = Vector2(clampf(at.x, 0.0, maxf(0.0, size.x - n.size.x)), at.y)
+		var edge := size.x
+		if over_city and i >= 2:
+			at += NOTE_OVER * s * (Vector2(1, -1) if i == 2 else Vector2(1, 0))
+			edge += NOTE_OVER.x * s
+		n.position = Vector2(clampf(at.x, 0.0, maxf(0.0, edge - n.size.x)), at.y)
 		var p := phase(NOTE, stagger * i)
 		n.visible = p > 0.0
 		n.scale = Vector2.ONE * (lerpf(namp, 1.0, ease(p, 0.4)) if namp > 0.0 else 1.0)
@@ -787,7 +806,7 @@ func _fit_story() -> void:
 	var cap := STORY_VIEW * s
 	if not spread.vertical:
 		var col_h := (get_child(0) as Control).get_combined_minimum_size().y
-		var over := global_position.y + col_h - _page_bottom()
+		var over := (page_top if over_city else global_position.y) + col_h - _page_bottom()
 		cap = clampf(story_view.custom_minimum_size.y - over, line_h * STORY_MIN_LINES, STORY_VIEW * s)
 	var view := floorf(minf(content_h, cap)) if content_h > 0.0 else cap
 	if story_hint != null and story_hint.is_inside_tree():
@@ -828,6 +847,8 @@ func _apply_poster() -> void:
 
 
 func _draw() -> void:
+	if over_city:
+		return
 	# The desk under the folder, warmer under the lamp: it runs to the screen's edges round the
 	# page (the city never shows round the file).
 	var vp := get_viewport_rect().size

@@ -49,9 +49,9 @@ func _init() -> void:
 func open(screen: Vector2) -> void:
 	camera.viewport = screen
 	_view.size = Vector2i(screen * get_viewport().get_final_transform().get_scale())
-	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIR + "districts.json"))
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIR + "drawn_up.json"))
 	sites = d["sites"]
-	var map := ImageTexture.create_from_image(Image.load_from_file(ProjectSettings.globalize_path(DIR + "districts.png")))
+	var map := ImageTexture.create_from_image(Image.load_from_file(ProjectSettings.globalize_path(DIR + "drawn_up.png")))
 	var meshes := _meshes()
 	for key: String in meshes:
 		var m := ShaderMaterial.new()

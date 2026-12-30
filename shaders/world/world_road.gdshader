@@ -44,7 +44,7 @@ void fragment() {
 	// lamplight in pools
 	vec2 l = vec2((fract(s.x / 35.0) - 0.5) * 35.0, s.y - kerb + 2.0);
 	float pool = length(l * vec2(1.0, 1.5));
-	col += vec3(1.0, 0.72, 0.42) * (pool < 5.0 ? 0.055 : (pool < 10.0 ? 0.022 : 0.0));
+	col += ws_night(vec3(1.0, 0.72, 0.42), 0.0) * ws_fallen(s.x) * (pool < 5.0 ? 0.055 : (pool < 10.0 ? 0.022 : 0.0));
 	// traffic: long lights that pass, tail lights one way and head lights the other
 	for (int i = 0; i < 6; i++) {
 		float lane = 7.0 - float(i) * 3.6 - (i > 2 ? 2.0 : 0.0), dir = i % 2 == 0 ? 1.0 : -1.0;
@@ -55,7 +55,7 @@ void fragment() {
 		col = mix(col, lamp * 1.15, body * (1.0 - smoothstep(0.32, 0.32 + w.y, off)));
 		col += lamp * 0.05 * body * step(off, 1.7);
 	}
-	if (street_front.x < 900.0) col += vec3(1.0, 0.7, 0.45) * (1.0 - smoothstep(0.0, 14.0, ahead)) * 0.8;
-	ALBEDO = ws_haze(col, VERTEX.z, 0.0);
+	if (street_front.x < 900.0) col += vec3(1.0, 0.7, 0.45) * (1.0 - smoothstep(0.0, 14.0, ahead)) * 0.09;
+	ALBEDO = ws_haze(col * ws_power(at.xz), VERTEX.z, 0.0);
 	ALPHA = 1.0;
 }

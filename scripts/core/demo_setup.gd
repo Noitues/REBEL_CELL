@@ -56,6 +56,17 @@ static func end_run(s: NetrunSession, kind: String) -> void:
 	s.call(&"_complete_run" if kind == "completed" else &"_die")
 
 
+## Puts the run `steps` rooms on, always the first way (at most to its TARGET), without playing them: a capture of a run's end stands
+## at a room, as every real one does.
+static func walk(s: NetrunSession, steps: int) -> void:
+	for i in steps:
+		var next := s.available_nodes()
+		if next.is_empty():
+			return
+		s.run.current_node_id = next[0]
+		s.run.visited.append(next[0])
+
+
 ## Raises campaign Heat past the first major level and lets the session queue its raid
 ## interlude (a run that opens on a raid).
 static func queue_raid_interlude(s: NetrunSession, config: CampaignConfigData) -> void:

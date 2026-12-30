@@ -3,7 +3,7 @@ extends GutTest
 ## the city touches nothing of the rules', and the city view runs on it.
 
 const SCREEN := Vector2(1280, 720)
-const SITE := 13
+const SITE := 1
 
 var _campaign := CityLabCampaign.new()
 var _world: World
@@ -59,10 +59,58 @@ func test_every_site_has_a_street_for_three_lanes() -> void:
 	layer.lay_on(city)
 	for id: int in _campaign.sites:
 		assert_true(layer.streets.has(id), "%s has a street" % _campaign.sites[id]["name"])
-		var which: Vector2i = layer.streets[id]
-		var plan := WorldStreetPlan.of(city, which.x, _campaign.sites[id]["at"], 420.0, 0.1, which.y == 1)
-		plan.rooms(8, StreetR2OneCity.floor_bu(), 0.12)
-		assert_eq(plan.columns.size(), 8, "%s: columns" % _campaign.sites[id]["name"])
+		var seen := {}
+		for stretch in 1 if id in [CityViewModel.HOME, CityViewModel.THEIRS] else 3:
+			var which := layer.street_of(id, stretch)
+			assert_false(seen.has(which), "%s: stretch %d is a street of its own" % [_campaign.sites[id]["name"], stretch])
+			seen[which] = true
+			var plan := layer.plan_of(city, id, _campaign.sites[id]["at"], 420.0, 0.1, stretch)
+			plan.rooms(8, StreetR2OneCity.floor_bu(), 0.12)
+			assert_eq(plan.columns.size(), 8, "%s, %d: columns" % [_campaign.sites[id]["name"], stretch])
+			if id == CityViewModel.THEIRS:  # its houses stay low: the Core is looked at over their roofs
+				continue
+			var most := PackedInt32Array([4, 4, 4, 4, 4, 4, 2])  # the longest run the rules make
+			plan.rooms(8, StreetR2OneCity.floor_bu(), 0.12, most)
+			assert_eq(plan.columns.size(), most.size(), "%s, %d: steps" % [_campaign.sites[id]["name"], stretch])
+			for k in plan.columns.size():
+				assert_true(int(plan.columns[k]["lanes"]) >= most[k], "%s, %d: step %d holds its rooms" % [_campaign.sites[id]["name"], stretch, k])
+
+
+func test_the_games_city_is_the_rules_city() -> void:
+	assert_eq(FileAccess.get_md5(CityLabCampaign.CITY), FileAccess.get_md5("res://tools/raid_board_lab/fixtures/city.json"), "the raids are recorded in it")
+
+
+func test_a_street_with_other_rooms_or_another_stretch_is_built_anew() -> void:
+	_open()
+	_world.prepare_street(SITE, 7, {"r0_0": {"kind": "terminal"}})
+	var first := _world.street
+	_world.prepare_street(SITE, 7)
+	assert_same(_world.street, first, "no wish: it stays")
+	_world.prepare_street(SITE, 7, {"r0_0": {"kind": "router"}})
+	assert_not_same(_world.street, first)
+	var second := _world.street
+	_world.prepare_street(SITE, 7, {"r0_0": {"kind": "router"}}, 1)
+	assert_not_same(_world.street, second)
+	assert_eq(_world.street.stretch, 1)
+	assert_false(_world.has_street(SITE), "the first is not the second")
+
+
+func test_a_place_behind_the_eye_is_drawn_off_the_screen() -> void:
+	_open()
+	var view := CityView.new(_world)
+	add_child_autofree(view)
+	view.size = SCREEN
+	view.open(CityLabCampaign.CITY, CityLabCampaign.MAP, _campaign.from, _campaign.to, _campaign.model())
+	_world.prepare_street(SITE, 7)
+	_world.show_from(_world.first_pose())
+	var behind := 0
+	for id: int in _campaign.sites:
+		assert_true(view.marks.px(id).is_finite())
+		behind += int(view.marks.px(id) == CityViewSigns.BEHIND)
+	assert_gt(behind, 0)
+	_world.drop_street()
+	remove_child(view)
+	add_child(view)
 
 
 func test_a_mixed_pose_is_the_same_both_ways() -> void:
@@ -130,6 +178,86 @@ func test_the_camera_waits_high_up_and_goes_on_by_itself() -> void:
 	assert_true(_world.has_street(SITE))
 	assert_gt(lowest, _world.numbers.wait_across * 0.5, "it does not come near a street that is not there")
 	assert_true(_world.shown().same_as(goal), "and it arrives")
+
+
+func test_houses_round_home_go_back_to_masses_as_the_eye_rises() -> void:
+	_open()
+	_world.keep_home(_world.at(CityViewModel.HOME))
+	var near := func(up: float) -> float:
+		var p := WorldPose.new(Vector3(0, up, 0) * _world.look.metre, 0.0, 0.1, 300.0 * _world.look.metre, 50.0)
+		_world.show_from(p)
+		return (_world._house.get_shader_parameter(&"hand_home") as Vector4).z
+	assert_gt(near.call(100.0), _world.numbers.home_reach, "all of them down here")
+	assert_between(near.call(500.0), 1.0, near.call(100.0) - 1.0, "fewer higher up")
+	assert_eq(near.call(2000.0), 0.0, "none from far")
+	_world.stand(_world.rest(_campaign.model()))
+	assert_eq((_world._house.get_shader_parameter(&"hand_home") as Vector4).z, 0.0, "none on the slant")
+
+
+func test_the_city_view_goes_down_into_its_street_and_wakes_again() -> void:
+	_open()
+	var view := CityView.new(_world)
+	view.size = SCREEN
+	add_child_autofree(view)
+	view.open(CityLabCampaign.CITY, CityLabCampaign.MAP, _campaign.from, _campaign.to, _campaign.model())
+	var way := CityRunWay.new(view, _world, func(_site: int) -> int: return 7)
+	add_child_autofree(way)
+	var up_there := _world.shown()
+	watch_signals(way)
+	way.down(SITE)
+	await wait_for_signal(way.arrived, 5.0)
+	assert_true(_world.has_street(SITE), "the street stands")
+	assert_false(view.visible, "nothing of the city view is left")
+	assert_eq(view.process_mode, Node.PROCESS_MODE_DISABLED, "and it sleeps")
+	way.up()
+	await wait_for_signal(way.returned, 5.0)
+	assert_true(_world.shown().same_as(up_there), "the stand it was left from")
+	assert_true(view.visible and view.modulate.a == 1.0)
+	assert_eq(view.process_mode, Node.PROCESS_MODE_INHERIT)
+	assert_null(_world.street)
+
+
+func test_street_goes_dark_but_for_one_front_and_one_sign() -> void:
+	_open()
+	_world.prepare_street(SITE, 7)
+	_world.street.finish()
+	_world._joined()
+	var s := _world.street
+	var front := s.front_of("r2_1")
+	assert_almost_eq((front["left"] as Vector2).distance_to(front["right"]), float(s.plan.house_of("r2_1")["wide"]), 0.1)
+	assert_true(s.front_of("r99_0").is_empty())
+	assert_gt(s.fronts.signs.size(), 0)
+	var sign: Dictionary = s.fronts.signs[0]
+	_world.set_dark(1.0)
+	s.keep_sign(sign["id"], 0.0)
+	assert_eq((sign["node"] as GeometryInstance3D).get_instance_shader_parameter(&"dark"), -1.0, "it shines whatever goes dark")
+	assert_eq(_world._house.get_shader_parameter(&"street_dark"), 1.0)
+	s.set_front_light("r2_1", 1.0, 0.6)
+	var room: GeometryInstance3D = s.fronts.rooms["r2_1"]
+	assert_almost_eq(float(room.get_instance_shader_parameter(&"ours")), 0.5 * (float(front["high"]) + 2.0), 0.01, "in whole steps")
+	_world.drop_street()
+	assert_eq(_world._house.get_shader_parameter(&"street_dark"), 0.0, "the city is lit again")
+
+
+func test_a_room_opens_in_its_house_and_the_run_says_what_stands_where() -> void:
+	_open()
+	_world.prepare_street(SITE, 7, {"r0_0": {"kind": "terminal"}, "r2_1": {"kind": "router", "elite": true}})
+	_world.street.finish()
+	_world._joined()
+	assert_eq(_world.street.fronts.rooms.keys(), ["r0_0", "r2_1"], "only the run's rooms, the rest of the front is whole")
+	assert_true(_world.street.fronts.bay("r1_0").is_empty())
+	assert_false(_world.street.fronts.bay("r2_1").is_empty(), "known before it is built, too")
+	var room: MeshInstance3D = _world.street.fronts.rooms["r2_1"]
+	_world.open_bay("r2_1", Transform3D.IDENTITY, Vector4.ONE, Vector3(1, 0, -3))
+	assert_false(room.visible)
+	assert_eq(_world._house.get_shader_parameter(&"hole_half"), Vector4.ONE)
+	_world.open_bay("")
+	assert_true(room.visible, "and closed again")
+	assert_eq(_world._house.get_shader_parameter(&"hole_half"), Vector4.ZERO)
+	_world.street.set_front_lamp("r2_1", Color.GREEN, 40.0)
+	assert_eq((_world.street.mats[0].get_shader_parameter(&"front_lamp") as Vector4).z, 40.0)
+	_world.street.set_front_light("r2_1", 0.5, 0.0)
+	assert_eq((_world.street.mats[0].get_shader_parameter(&"street_fall") as Vector3).z, 0.5, "the lamps before it go with it")
 
 
 func test_street_is_built_in_pieces() -> void:

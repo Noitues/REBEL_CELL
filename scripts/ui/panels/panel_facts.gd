@@ -12,6 +12,8 @@ var health := 100
 var wedges: Array[Dictionary] = []
 ## What the boss can do (things with "gone": lost for good), in its own order.
 var powers: Array[Dictionary] = []
+## Who they are, for their paper: {"name", "letterhead", "color"}.
+var corp: Dictionary = {}
 ## The places that are ours: things with "count", "names" (each place's own), "down" (broken) and "who" (ids of the people there).
 var places: Array[Dictionary] = []
 var heat := 0
@@ -29,7 +31,8 @@ var book: RaidBoardBook = null
 # --- crew ---
 ## Everyone, the one who is out first. A person is {"id", "name", "face" (class id of the photo), "sign", "job", "level", "hp", "hp_most",
 ## "out", "record" ([[number, word]]), "deck" ([id]), "hand" ([id]), "to_come" ([id]), "wheel" ({slices, firmware}), "talents", "implants"
-## (things), "post" (a thing or empty), "brings" (things), "says"}.
+## (things), "post" (a thing or empty), "brings" (things), "says"}. In the four-wedge fight a card is a BuffCard's dictionary in place of an
+## id, "wheel" is empty, and "helps" is what the person can do once in somebody else's fight (a thing with "used", or none).
 var people: Array[Dictionary] = []
 ## Those who did not come back, the same way.
 var lost: Array[Dictionary] = []
@@ -69,7 +72,7 @@ static func of_game(scene: Node) -> PanelFacts:
 		if not op.alive:
 			f.lost.append(q)
 		elif op.id == out_id:
-			q["out"] = TextDb.mark("OUT NOW")
+			q["out"] = "OUT NOW"
 			_add_run(q, run.run)
 			_read_fight(q, _fight_of(scene))
 			f.people.push_front(q)
@@ -77,7 +80,7 @@ static func of_game(scene: Node) -> PanelFacts:
 			f.people.append(q)
 	if not c.last_run.is_empty():
 		var who := c.get_operative(StringName(String(c.last_run["operative"])))
-		f.last_run = scene.tr("Last run: %s, %d Cycles, Heat +%d") % [who.name if who != null else "", int(c.last_run["cycles"]), int(c.last_run["heat"])]
+		f.last_run = "Last run: %s, %d Cycles, Heat +%d" % [who.name if who != null else "", int(c.last_run["cycles"]), int(c.last_run["heat"])]
 	return f
 
 
@@ -87,10 +90,11 @@ func _read_hq(c: CampaignState, lookup: ContentLookup) -> void:
 	heat_most = cfg.heat_max
 	heat_marks = HeatRules.band_levels(c, cfg)
 	# Today an Exploit is what weakens them at the breach.
-	var corp := lookup.get_content(c.corporation_id) as CorporationData
-	if corp != null:
-		for e in corp.exploits:
-			var tag := SiteMarker.exploit_tag(corp, int(e.exploit_type))
+	var them := lookup.get_content(c.corporation_id) as CorporationData
+	if them != null:
+		corp = {"name": TextDb.t(them, "display_name"), "letterhead": CorpPaperPanel.letterhead_of(them), "color": Palette.corp_color(c.corporation_id)}
+		for e in them.exploits:
+			var tag := SiteMarker.exploit_tag(them, int(e.exploit_type))
 			powers.append({"sign": {}, "name": String(tag.get("name", "")), "says": String(tag.get("effect", "")), "gone": c.exploits.has(int(e.exploit_type))})
 	if c.grid == null:
 		return
@@ -166,9 +170,16 @@ static func _asset(id: StringName, lookup: ContentLookup) -> Dictionary:
 static func _person(op: OperativeState, c: CampaignState, lookup: ContentLookup) -> Dictionary:
 	var job := lookup.get_content(op.class_id) as ClassData
 	var q := {"id": op.id, "name": op.name, "face": op.class_id, "sign": {"of": "job", "id": op.class_id}, "job": TextDb.t(job, "display_name") if job != null else "",
-		"level": TranslationServer.translate("RANK %d") % op.rank, "hp": op.hp, "hp_most": op.max_hp, "out": "", "deck": op.deck.duplicate(), "hand": [], "to_come": [],
+		"level": "RANK %d" % op.rank, "hp": op.hp, "hp_most": op.max_hp, "out": "", "deck": op.deck.duplicate(), "hand": [], "to_come": [],
 		"wheel": {"slices": op.slot_slice_ids.duplicate(), "firmware": op.slot_firmware_ids.duplicate()}, "talents": [], "implants": [], "post": {}, "brings": [], "says": "",
-		"record": [[op.runs_completed, TextDb.mark("runs")], [op.fights_won, TextDb.mark("fights")], [op.elites_beaten, TextDb.mark("elites")]]}
+		"record": [[op.runs_completed, "runs"], [op.fights_won, "fights"], [op.elites_beaten, "elites"]]}
+	# What their class does at a place in a raid.
+	if job != null:
+		var does := PackedStringArray()
+		for te in job.station_bonus:
+			if te != null:
+				does.append(Codex.describe_triggered(te).trim_prefix("on raid start: "))
+		q["says"] = ". ".join(does)
 	for id in op.daemon_ids:
 		var d := lookup.get_content(id) as DaemonData
 		if d != null:

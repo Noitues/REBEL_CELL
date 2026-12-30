@@ -198,7 +198,7 @@ func test_a_second_roadblock_in_a_turn_breaks_on_the_map_and_holds_nobody_up() -
 		simulate(view, 1, 0.02)
 		assert_false(view.at_event())
 		took += 0.02
-	assert_almost_eq(took, 0.7, 0.05)
+	assert_almost_eq(took, 0.7, 0.05)  # whoever is set free does not keep the trucks waiting
 
 
 func test_the_panel_key_stops_the_blow_and_loses_nothing() -> void:

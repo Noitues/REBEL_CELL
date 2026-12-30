@@ -16,6 +16,8 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var least_wide: float = 7600.0
 ## Room their HQ's tower needs above its foot (px).
 @export var tower_room: float = 96.0
+## With a raid at hand: room under the place they start from and under the wanted one, for their signs (px).
+@export var raid_room: Vector2 = Vector2(24, 60)
 ## PICKED: closer by this share, the place this share of the way to that px.
 @export_range(0.2, 1.0) var lean: float = 0.66
 @export_range(0.0, 1.0) var pull: float = 0.45
@@ -30,6 +32,8 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export_range(0.0, 1.0) var lamp_other: float = 0.4
 @export var lamp_hot: float = 1.2
 @export var lamp_rest: float = 0.95
+## The places that can be taken come up one after the other (`CityView.raise_lamps`): seconds each, seconds apart.
+@export var lamp_comes: Vector2 = Vector2(0.35, 0.12)
 ## How much darker the city is while a raid would be drawn, and while the market is open.
 @export_range(0.0, 1.0) var raid_dark: float = 0.25
 @export_range(0.0, 1.0) var market_dark: float = 0.1
@@ -39,10 +43,12 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var smokes: int = 12
 @export var smoke_size: Vector2 = Vector2(300, 640)
 
-## Their tower: how wide and how high to its roof (metres).
-@export var tower_size: Vector2 = Vector2(190, 960)
-## How deep the bright edge of a front is (metres), and how long it runs over new ground (seconds).
-@export var front_edge: float = 260.0
+## A front over new ground: one step of its edge (metres); its streets are white-hot for one step and warm for one more, so bright; its houses
+## come up to so many steps later, in clusters so wide (metres); how long it all runs (seconds).
+@export var front_edge: float = 150.0
+@export var front_hot: float = 2.4
+@export var front_late: float = 2.0
+@export var front_cluster: float = 140.0
 @export var front_seconds: float = 0.6
 
 @export_group("Marks (px)")
@@ -82,7 +88,7 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var ask_lift: float = 6.0
 ## A photo at a place where somebody is locked, as a share of the hand's, and how far from its coin.
 @export var posted_scale: float = 0.52
-@export var posted_at: Vector2 = Vector2(40, -26)
+@export var posted_at: Vector2 = Vector2(50, -30)
 @export var sent_scale: float = 1.0
 ## The same when a raid is drawn as well and the camera has not leaned in.
 @export var sent_scale_far: float = 0.8
@@ -126,7 +132,7 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 ## What is wrong with these numbers, by name (empty when all is well).
 func validate() -> Array[String]:
 	var out: Array[String] = []
-	for key in ["metre", "distance", "least_wide", "lamp_reach", "coin", "coin_ours", "coin_home", "hand_step", "lean_seconds", "shift_seconds",
+	for key in ["metre", "distance", "least_wide", "lamp_reach", "front_edge", "front_cluster", "coin", "coin_ours", "coin_home", "hand_step", "lean_seconds", "shift_seconds",
 			"take_seconds", "fly_seconds", "land_seconds", "home_seconds", "swap_out", "buy_seconds", "gain_seconds", "shake_seconds", "dark_seconds"]:
 		if float(get(key)) <= 0.0:
 			out.append("%s: must be more than 0" % key)

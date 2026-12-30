@@ -29,6 +29,16 @@ const RIGS := &"rigs"
 const LOOP := &"loop"
 ## When those that were sent back run off: they do not wait for the name of the combo.
 const RUNS := &"runs"
+## The crowd of a combo runs: its loop and its name go with it.
+const CROWD := &"crowd"
+## And of the hand: the small rings where what is in hand may go; what hangs at the pointer, with the sign beside a red slash; who stands at a site and
+## the posts nobody has taken; the print and the spanner of a trap that can be set again. The part draws them in `draws`, posts on &"pieces".
+const SLOTS := &"slots"
+const HAND := &"hand"
+const POSTS := &"posts"
+const AGAIN := &"again"
+## When those who walk set off: nobody waits for anything else.
+const PACE := &"pace"
 
 var view: RaidBoardView
 
@@ -55,6 +65,11 @@ func shown(_before: Dictionary, _frame: Dictionary, _jump: bool) -> void:
 
 ## The board is in `phase` now; `frame` is what it shows; `jump`: its end state at once.
 func enter(_phase: StringName, _frame: Dictionary, _jump: bool) -> void:
+	pass
+
+
+## A frame after the raid (gain, gained, keep, kept) is on the board; two in a row are in one phase, so `enter` does not tell them apart.
+func aftermath(_frame: Dictionary, _jump: bool) -> void:
 	pass
 
 
@@ -88,9 +103,31 @@ func stands(_units: Dictionary, _delta: float) -> void:
 	pass
 
 
+## The city points a cue means by `look` `what`, for a word the view does not know.
+func points(_what: String) -> PackedVector2Array:
+	return PackedVector2Array()
+
+
 ## How the map shows unit `u` just now, where that is not as the marks have it: {at: its place (city metres), by: so far off it (px), tick: the way its
-## white tick points, waits: it is still red, its orders are on their way}. Empty: as it is.
+## white tick points, before: true while it still is as in the frame before, waits: it is still red, its orders are on their way}. Empty: as it is.
 func symbol(_u: Dictionary) -> Dictionary:
+	return {}
+
+
+## How the map shows the sticker of trap `t` just now: {by: so far off its corner (px), curl: how far its corner stands up (0 to 1), hide: true}.
+## Empty: as it is.
+func sticker(_t: Dictionary) -> Dictionary:
+	return {}
+
+
+## A click with something in hand did nothing: `target` (RaidBoardHands.aim) does not take it.
+func refused(_target: Dictionary) -> void:
+	pass
+
+
+## What waits when frame `now` follows on `before` on the map, in seconds: {line: the red line, for what changes it; all: the whole frame, and `shown`
+## with it, for what brings it about}. `shows` comes at once.
+func waits(_before: Dictionary, _now: Dictionary) -> Dictionary:
 	return {}
 
 

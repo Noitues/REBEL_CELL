@@ -457,7 +457,7 @@ func leave(phase_was: StringName) -> void:
 
 ## What this part draws or does instead of the marks.
 func takes(what: StringName) -> bool:
-	return what == &"walls"
+	return what == WALLS or what == PACE and _ram != INF  # the trucks need the ground: who is set free walks at once
 
 
 ## How unit `u` stands on the map now: {by: px off its place, tick: the way its white tick points}.

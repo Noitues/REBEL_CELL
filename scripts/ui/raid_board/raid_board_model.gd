@@ -105,7 +105,7 @@ func lost(f: Dictionary) -> Array[int]:
 		if int(f["fell"][i]) > 0:
 			out.append(i)
 	var result: Dictionary = f["result"]
-	if not result.is_empty() and not result["clean"]:
+	if not result.is_empty() and not result["clean"] and not result.get("holds", false):  # an HQ that stands is not lost
 		out.append((data["targets"] as Array).size() - 1)
 	return out
 

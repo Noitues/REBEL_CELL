@@ -1,0 +1,229 @@
+{
+ "from": -5120.0,
+ "to": 5120.0,
+ "start": [
+  2,
+  8,
+  12
+ ],
+ "boss": "bloom",
+ "sites": [
+  {
+   "id": 0,
+   "kind": "HQ",
+   "name": "HQ",
+   "x": 373,
+   "y": -296,
+   "tier": 0,
+   "takes": "",
+   "next": [
+    2,
+    3,
+    8,
+    11,
+    12
+   ]
+  },
+  {
+   "id": 1,
+   "kind": "HARBOR",
+   "name": "ANCHOR HARBOR",
+   "x": -1818,
+   "y": -848,
+   "tier": 2,
+   "takes": "",
+   "next": [
+    2,
+    7,
+    8,
+    10
+   ]
+  },
+  {
+   "id": 2,
+   "kind": "HARBOR",
+   "name": "FOG HARBOR",
+   "x": -946,
+   "y": -242,
+   "tier": 0,
+   "takes": "",
+   "next": [
+    0,
+    1,
+    8,
+    10,
+    11
+   ]
+  },
+  {
+   "id": 3,
+   "kind": "RADIO",
+   "name": "NORTH MAST",
+   "x": 1333,
+   "y": 182,
+   "tier": 1,
+   "takes": "",
+   "next": [
+    0,
+    6,
+    11,
+    12
+   ]
+  },
+  {
+   "id": 4,
+   "kind": "GARAGE",
+   "name": "PISTON GARAGE",
+   "x": 2743,
+   "y": -1396,
+   "tier": 2,
+   "takes": "",
+   "next": [
+    5,
+    6,
+    9,
+    12
+   ]
+  },
+  {
+   "id": 5,
+   "kind": "POWER",
+   "name": "DYNAMO STATION",
+   "x": 788,
+   "y": -2667,
+   "tier": 3,
+   "takes": "SHORT",
+   "next": [
+    4,
+    7,
+    8,
+    9,
+    12
+   ]
+  },
+  {
+   "id": 6,
+   "kind": "GARAGE",
+   "name": "CHROME GARAGE",
+   "x": 2687,
+   "y": 797,
+   "tier": 2,
+   "takes": "",
+   "next": [
+    3,
+    4,
+    13
+   ]
+  },
+  {
+   "id": 7,
+   "kind": "POWER",
+   "name": "COIL STATION",
+   "x": -1210,
+   "y": -3049,
+   "tier": 3,
+   "takes": "FEED",
+   "next": [
+    1,
+    5,
+    8
+   ]
+  },
+  {
+   "id": 8,
+   "kind": "MARKET",
+   "name": "PEPPER MARKET",
+   "x": 0,
+   "y": -1394,
+   "tier": 0,
+   "takes": "",
+   "next": [
+    0,
+    1,
+    2,
+    5,
+    7,
+    12
+   ]
+  },
+  {
+   "id": 9,
+   "kind": "MARKET",
+   "name": "SILK MARKET",
+   "x": 2303,
+   "y": -2606,
+   "tier": 3,
+   "takes": "MORE",
+   "next": [
+    4,
+    5
+   ]
+  },
+  {
+   "id": 10,
+   "kind": "FREIGHT",
+   "name": "IRON YARD",
+   "x": -1939,
+   "y": 1333,
+   "tier": 3,
+   "takes": "SHIELD",
+   "next": [
+    1,
+    2,
+    11
+   ]
+  },
+  {
+   "id": 11,
+   "kind": "RADIO",
+   "name": "RAVEN MAST",
+   "x": -303,
+   "y": 788,
+   "tier": 1,
+   "takes": "",
+   "next": [
+    0,
+    2,
+    3,
+    10
+   ]
+  },
+  {
+   "id": 12,
+   "kind": "FREIGHT",
+   "name": "CRANE YARD",
+   "x": 1333,
+   "y": -1394,
+   "tier": 0,
+   "takes": "",
+   "next": [
+    0,
+    3,
+    4,
+    5,
+    8
+   ]
+  },
+  {
+   "id": 13,
+   "kind": "POWER",
+   "name": "BOLT STATION",
+   "x": 1818,
+   "y": 2121,
+   "tier": 3,
+   "takes": "DEEP",
+   "next": [
+    6
+   ]
+  },
+  {
+   "id": 30,
+   "kind": "CORP",
+   "name": "SOLACE",
+   "x": -3141,
+   "y": -950,
+   "tier": 3,
+   "takes": ""
+  }
+ ]
+}

@@ -15,7 +15,7 @@ const POOL := preload("res://shaders/raid_board/raid_pool.gdshader")
 const IN_FRONT := 60.0
 ## How high the roadway lies (metres), and what of it each kind stands on (half its width and length, in heights).
 const ROAD := 1.4
-const FEET := {"TROOPER": Vector2(0.34, 0.26), "SCOUT": Vector2(0.44, 0.44), "BIKE": Vector2(0.2, 0.66), "TRUCK": Vector2(0.48, 0.94), "COMMANDER": Vector2(0.72, 0.66)}
+const FEET := {"TROOPER": Vector2(0.34, 0.26), "SCOUT": Vector2(0.6, 0.52), "BIKE": Vector2(0.2, 0.66), "TRUCK": Vector2(0.48, 0.94), "COMMANDER": Vector2(0.72, 0.66)}
 const MODELS := {
 	"SCOUT": preload("res://assets/raid/units/scout.glb"),
 	"TROOPER": preload("res://assets/raid/units/trooper.glb"),
@@ -36,6 +36,8 @@ const WALK_TURN := 0.5
 const LOOK_APART := 0.8
 const OUT_OF_STEP := 2.09
 const SUNK := 0.16
+## How far before the middle of a unit (its heights) what is told under it is clear of its feet.
+const CLEAR := {"SCOUT": 0.82, "TROOPER": 0.3, "BIKE": 0.6, "TRUCK": 0.9, "COMMANDER": 0.85}
 const SUNK_LOW := 0.06
 const ORDER := 6
 ## Where flames cling to a unit (shares of its height).
@@ -140,7 +142,12 @@ func settles(otherwise: float) -> float:
 			first = id
 	if first < 0 or Settings.reduce_motion or not _states.has(first):
 		return otherwise
-	return RaidBoardActs.settles(RaidBoardActs.named(_states[first]["kind"], knocks[first]["by"]), first, otherwise)
+	return RaidBoardActs.settles(RaidBoardActs.named(_states[first]["kind"], knocks[first]["by"], first), first, otherwise)
+
+
+## How far down the picture (city metres) from where unit `id` stands its feet end: what is told under it goes there.
+func below(id: int) -> float:
+	return float(CLEAR.get(_states[id]["kind"], 0.4)) * look.body_high * bulk * facing.z.y if _states.has(id) else 0.0
 
 
 ## Whether a model stands in `area` (city metres).
@@ -179,7 +186,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		var model: Node3D = b.get_node("Model")
 		var turned: float = st["yaw"] + clampf(st["to"], -FACE_MOST, FACE_MOST) * float(st["pose"].get("face", 0.0))
 		var pose: Dictionary = st["pose"] if not q.has("pose") else (st["pose"] as Dictionary).merged(q["pose"], true)  # a part has it do something of its own
-		var places := RaidBoardRig.solve(u["kind"], st["rest"], st, pose, st["to"], st["lead"])
+		var places := RaidBoardRig.solve(u["kind"], st["rest"], st, pose, st["to"], st["lead"], Basis(Vector3.UP, turned).inverse() * (stand.inverse() * facing.z))
 		model.transform = Transform3D(Basis(Vector3.UP, turned).scaled(Vector3(1.0, q.get("flat", 1.0), 1.0)), Vector3.ZERO) * (places["root"] as Transform3D)
 		for part: Node3D in model.get_children():
 			part.transform = places[part.name]
@@ -203,7 +210,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 			m.set_shader_parameter(&"from_world", Projection(b.global_transform.affine_inverse()))
 			m.set_shader_parameter(&"sunk", (SUNK_LOW if u["kind"] == "SCOUT" else SUNK) if not free and u["by"] == "FOAM" and int(u["hold"]) > 0 else -100.0)
 		var pool: MeshInstance3D = b.get_node("Pool")
-		pool.global_transform = global_transform * Transform3D(Basis.from_scale(Vector3.ONE * look.pool_wide * bulk * look.metre * near), Vector3(q["at"].x, ROAD + 0.1, q["at"].y) * look.metre)
+		pool.global_transform = global_transform * Transform3D(Basis.from_scale(Vector3.ONE * look.pool_wide * bulk * look.metre * near), Vector3(q["at"].x, ROAD + 0.1, q["at"].y) * look.metre + b.basis * Vector3(model.position.x, 0.0, model.position.z))
 		pool.visible = true
 		var under: ShaderMaterial = pool.material_override
 		under.set_shader_parameter(&"sign_color", q["tint"])
@@ -213,6 +220,8 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		under.set_shader_parameter(&"way", Vector2(nose.x, nose.z).normalized())
 		_torch(q, near)
 		_alight(b, id, not free and u["by"] == "FIRE" and int(u["hold"]) > 0, BURNS_AT.get(u["kind"], 1.0))
+		if b.has_node("Flames"):  # they go with it when it is pushed
+			(b.get_node("Flames") as Node3D).position = Vector3(model.position.x, 0.0, model.position.z)
 		_fume(b, not free and u["by"] == "FIRE" and int(u["hold"]) > 0, BURNS_AT.get(u["kind"], 1.0), float(st["since"]) >= RaidBoardActs.ALL * 0.5, delta)
 
 
@@ -274,7 +283,7 @@ func _live(id: int, q: Dictionary, delta: float) -> Dictionary:
 	st["at"] = q["at"]
 	var held := 1.0 if int(q["unit"]["hold"]) > 0 else 0.0
 	if Settings.reduce_motion:
-		var act := _holds(kind, q["unit"]["by"]) if held > 0.0 else ""
+		var act := _holds(kind, q["unit"]["by"], id) if held > 0.0 else ""
 		st.merge(RaidBoardPoses.rest(), true)
 		st.merge({"held": held, "name": act, "since": RaidBoardActs.ALL, "act": held, "new": true, "soot": 1.0 if held > 0.0 and q["unit"]["by"] == "FIRE" else st["soot"]}, true)
 		st["pose"] = _mirrored(RaidBoardActs.end_pose(act, id), st["lead"]) if act != "" else {}
@@ -310,7 +319,7 @@ func _act(id: int, q: Dictionary, st: Dictionary, held: float, walks: bool, stop
 	st["hit"] = move_toward(st["hit"], 0.0, delta / HIT)
 	if knocks.has(id):
 		var k: Dictionary = knocks[id]
-		var act := RaidBoardActs.named(kind, k["by"]) if held > 0.0 else ""
+		var act := RaidBoardActs.named(kind, k["by"], id) if held > 0.0 else ""
 		var waits: bool = float(k["after"]) > 0.0
 		if waits:
 			k["after"] = float(k["after"]) - delta
@@ -328,7 +337,7 @@ func _act(id: int, q: Dictionary, st: Dictionary, held: float, walks: bool, stop
 		if k.has("on") and waits:  # it counts from the blow, whose moment may yet shift
 			st["since"] = -float(k["after"])
 	if held > st["held"] and not knocks.has(id) and (delta > 0.0 or st["new"]):
-		_begin(st, _holds(kind, q["unit"]["by"]), RaidBoardActs.ALL if st["new"] or Settings.reduce_effects else 0.0)
+		_begin(st, _holds(kind, q["unit"]["by"], id), RaidBoardActs.ALL if st["new"] or Settings.reduce_effects else 0.0)
 	elif held > 0.0 and held > st["held"] and knocks.has(id) and not knocks[id].has("on"):
 		_begin(st, RaidBoardActs.HELD, 0.0)
 	elif held < st["held"] and not knocks.has(id):
@@ -351,8 +360,8 @@ func _act(id: int, q: Dictionary, st: Dictionary, held: float, walks: bool, stop
 
 
 ## The act of a unit of `kind` that `by` holds: any hold has one.
-func _holds(kind: String, by: String) -> String:
-	var own := RaidBoardActs.named(kind, by) if by != "" else ""
+func _holds(kind: String, by: String, id: int) -> String:
+	var own := RaidBoardActs.named(kind, by, id) if by != "" else ""
 	return own if own != "" else RaidBoardActs.HELD
 
 

@@ -4,7 +4,11 @@ extends RefCounted
 ## the tree is paused and this clock stands, so whatever was playing goes on from the same moment (docs/storyboards/transitions/
 ## group_panels.md, section 5). Views only; no rule reads a clock.
 
+## The shaders' share of it (rc_common.gdshaderinc, `rc_time`): seconds of their TIME, which runs on under a paused tree.
+const SHADER_STOOD := &"clock_stood"
+
 static var _stood := 0  ## msec this clock has stood so far
+static var _shaders_stood := 0.0
 static var _since := -1  ## the engine's msec at which it was stopped, -1 while it runs
 
 
@@ -16,6 +20,16 @@ static func msec() -> int:
 ## Seconds the game has run, without the time it stood still.
 static func seconds() -> float:
 	return msec() / 1000.0
+
+
+## How far TIME runs in `ms` at the engine's speed `speed`, in seconds.
+static func of_shaders(ms: int, speed: float) -> float:
+	return ms / 1000.0 * speed
+
+
+## What the shaders are told (SHADER_STOOD).
+static func shaders_stood() -> float:
+	return _shaders_stood
 
 
 ## True while the game stands still.
@@ -34,6 +48,9 @@ static func stop(tree: SceneTree) -> void:
 static func go(tree: SceneTree) -> void:
 	if _since < 0:
 		return
-	_stood += Time.get_ticks_msec() - _since
+	var stood := Time.get_ticks_msec() - _since
+	_stood += stood
+	_shaders_stood += of_shaders(stood, Engine.time_scale)
+	RenderingServer.global_shader_parameter_set(SHADER_STOOD, _shaders_stood)
 	_since = -1
 	tree.paused = false

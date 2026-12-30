@@ -215,9 +215,11 @@ const DEMOS := {
 	&"on_air_ticker": ["screen", "ticker"],
 	# ART-7 3B: the jack-in transition along a link (Fx.jack_in_link).
 	&"jack_terminal_type": ["jack_link", "stage"], &"jack_link_rain": ["jack_link", "stage"], &"jack_crt_collapse": ["jack_link", "stage"],
-	&"jack_hold_crt": ["jack_link", "stage"], &"edge_out": ["edge", "stage"], &"edge_in": ["edge", "stage"], &"edge_quit_out": ["edge", "stage"],
+	&"jack_hold_crt": ["jack_link", "stage"], &"edge_out": ["edge", "stage"], &"edge_in": ["edge", "stage"], &"edge_quit_out": ["edge", "quit"],
 	# NA-25: the street entry's beats on one strip (EntryTimelineDemo).
 	&"entry_terminal": ["screen", "entry"], &"entry_rain": ["screen", "entry"], &"entry_collapse": ["screen", "entry"], &"entry_dive": ["entry", "in"], &"entry_reveal": ["entry", "in"], &"entry_reveal_lead": ["entry", "in"], &"entry_reveal_write": ["entry", "in"], &"entry_reveal_dissolve": ["entry", "in"], &"entry_mark": ["entry", "in"], &"entry_mark_hold": ["entry", "in"], &"entry_mark_slap": ["entry", "in"], &"entry_mark_stagger": ["entry", "in"], &"entry_mark_rings": ["entry", "in"], &"entry_mark_numbers": ["entry", "in"], &"entry_mark_target": ["entry", "in"], &"entry_ui_in": ["entry", "in"], &"entry_zoom": ["entry", "in"], &"entry_zoom_settle": ["entry", "in"], &"entry_toggle": ["entry", "toggle"], &"entry_select_hold": ["entry", "out"],
+	# Storyboard group "rooms": the ways into and out of a room (PassageTimelineDemo: the keyframes; the whole thing: rooms_lab).
+	&"room_in_fight": ["screen", "room_in_fight"], &"room_in_elite": ["screen", "room_in_elite"], &"room_in_rack": ["screen", "room_in_rack"], &"room_in_shop": ["screen", "room_in_shop"], &"room_in_still": ["screen", "room_in_still"], &"room_out": ["screen", "room_out"], &"room_won": ["screen", "room_won"],
 	# ART-9 4A: the MAINFRAME's sign takeover and rain on its facade, the stock wheel's spin, the
 	# loot sheet's peel and the event's CAM feed, on the real pieces.
 	&"mainframe_takeover": ["screen", "takeover"], &"mainframe_rain": ["screen", "rain"],
@@ -682,7 +684,7 @@ func _play() -> void:
 		"jack_out":
 			Fx.jack_out(func() -> void: pass, -1.0, JACK_DESTINATION)
 		"edge":
-			Fx.cross(EdgePlan.new(&"lab"), func() -> void: pass)
+			Fx.cross(EdgePlan.new(&"quit" if demo[1] == "quit" else &"lab"), func() -> void: pass)
 		"jack_reduced":
 			_play_jack_reduced()
 		"jack_link":
@@ -1204,6 +1206,10 @@ func _play_screen(what: String) -> void:
 			var strip := EntryTimelineDemo.new()
 			_screen_host.add_child(strip)
 			length = strip.length()
+		"room_in_fight", "room_in_elite", "room_in_rack", "room_in_shop", "room_in_still", "room_out", "room_won":
+			var passage := PassageTimelineDemo.new(StringName(what))
+			_screen_host.add_child(passage)
+			length = passage.length()
 		"city":
 			var city := NeonCity.new()
 			city.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

@@ -1,5 +1,5 @@
 # F2: TO THE POSTS (the tilt), 1.5 s
-Sheet: `F2_city_to_posts.jpg`. Film: lab `--edge=F2`; today's: `--edge=today`. The joint itself: `../city_mesh.md`.
+Sheet: `F2_city_to_posts.jpg`. Built: `RaidToPosts` on `World`; film: `cityraid_joined.tscn -- --edge=F2`. The joint itself: `../city_mesh.md`.
 
 ## 1. Idea
 A netrun goes in; the raid **looks on**. The player leans over the city they know until they look down on it, and the same house is still under their eye: this is not another place, it is our streets as a table.
@@ -52,4 +52,4 @@ None. For the orchestrator: the raid looks down at 58 degrees, not 90. *Default:
 4. The order has not moved.
 
 ## 9. Test entry
-`cityraid_lab.tscn -- --edge=F2`: `raid_works`, frame 0.
+`cityraid_joined.tscn -- --edge=F2` or `--stills=F2:0.6 --out=<dir>`: `raid_works`, frame 0.
