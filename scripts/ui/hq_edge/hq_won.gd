@@ -44,7 +44,7 @@ func _build() -> void:
 	world.show_from(HqPose.face().world_pose(world.look.metre))
 	_core_from_face = _core_px()
 	_foot_from_face = _px(LOOK.hero_up)
-	_room = HqLastRoom.new(HqPose.last(LOOK.room_before), ring, world.look.metre)
+	_room = HqLastRoom.new(HqPose.last(LOOK.room_before), ring, world.look.metre, size.x / size.y)
 	world.add_place(_room)
 	if papers != null:
 		_hung = _picture(papers, Rect2(Vector2.ZERO, size))

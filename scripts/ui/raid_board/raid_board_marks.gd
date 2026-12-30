@@ -28,7 +28,7 @@ const HELD_STEP := 1.6
 const COMBO_R := 54.0
 ## A loop round one machine, in shares of its height.
 const RING_R := 0.95
-## No loop comes nearer to the picture's edge than this (px).
+## The loop of a whole event comes no nearer to the picture's edge than this (px); one round those who stand there leaves the picture with them.
 const RING_EDGE := 12.0
 ## A fire at a site wants a lot this wide each way (metres), and is looked for in so many directions; houses further off than this are not asked.
 const LOT := 11.0
@@ -592,9 +592,10 @@ func _put_name() -> void:
 		at.y = loop.end.y + _named.size.y * 0.3
 	var room := stage.room()
 	var goes := at - _named.size * Vector2(0.5, CLEAR_OF_THEM if stage.near() > 0.5 else 0.8)
-	if stage.near() > 0.5 and goes.y < bar:  # no room above its loop: it goes beside it as the picture moves, not onto who is in it
+	var over := bar + _named.size.y - loop.position.y  # so far it would lie on its loop
+	if stage.near() > 0.5 and over > 0.0:  # no room above its loop: it goes beside it as the picture moves, not onto who is in it
 		var beside := loop.end.x + _named.size.x * BESIDE if loop.get_center().x < room.get_center().x else loop.position.x - _named.size.x * (1.0 + BESIDE)
-		goes.x = lerpf(goes.x, beside, smoothstep(0.0, 0.5, (bar - goes.y) / _named.size.y))
+		goes.x = lerpf(goes.x, beside, smoothstep(0.1, 0.6, over / _named.size.y))
 	var stays := goes.clamp(Vector2(room.position.x, bar), (room.end - _named.size).max(room.position))
 	if _named.visible and -_word_wait >= name_seconds and absf(goes.x - stays.x) > _named.size.x * 0.5:
 		_drop_name()  # it has been read, and what it names leaves the picture: it does not slide along the edge
@@ -636,10 +637,10 @@ func _met_by(c: Dictionary) -> PackedVector2Array:
 				pts.append(_at(int(u["corner"])) - chest)
 				continue
 			var at: Vector2 = _spots[int(u["id"])]
-			if _taken(RaidBoardPart.CROWD):
+			if alone or _taken(RaidBoardPart.CROWD):
 				pts.append(stage.pixel(at + (_crept.get(int(u["id"]), Vector2.ZERO) as Vector2)) - chest)
 				continue
-			pts.append(stage.pixel(at + _runs_to(u) * (0.0 if alone else 0.6)) - chest)  # the most of the way they run lies round this
+			pts.append(stage.pixel(at + _runs_to(u) * 0.6) - chest)  # the most of the way they run lies round this
 	return pts
 
 
@@ -652,8 +653,9 @@ func _loops_of(c: Dictionary) -> Array[Rect2]:
 			if not pts.is_empty():
 				var body := stage.px(look.body_high * stage.bulk)
 				for i in pts.size():
-					pts[i] = stage.pixel(pts[i]) - Vector2(0.0, body * 0.3)
+					pts[i] = stage.pixel(pts[i])
 				_loop_since = PackedFloat32Array([INF])
+				_loop_ids = [0]
 				return [PencilShapes.bounds(pts).grow(body * RING_R * 0.6).intersection(stage.room().grow(-RING_EDGE))]
 	var whole := _loop_of(c)
 	_loop_since = PackedFloat32Array([Array(_met_since).min() if not _met_since.is_empty() else INF])
@@ -679,8 +681,6 @@ func _loops_of(c: Dictionary) -> Array[Rect2]:
 			out.append(ring)
 			due.append(_met_since[n])
 			ids.append(n)
-	for i in out.size():
-		out[i] = out[i].intersection(Rect2(Vector2.ZERO, size).grow(-RING_EDGE))
 	if out.is_empty():
 		out.append(whole)
 	else:

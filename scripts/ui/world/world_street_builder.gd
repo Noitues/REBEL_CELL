@@ -15,7 +15,7 @@ const LOUD := 9
 const LOUD_GAP := 46.0
 const QUIET_GAP := 22.0
 ## How far a room's bay stands out of its front (BU): farther than any relief of the rules.
-const ROOM_OUT := 0.62
+const ROOM_OUT := 0.74
 ## Where its lit back wall is, as far out: before the panels of any front, which would hide it.
 const ROOM_BACK := WorldStreetWindows.OUT
 const SIGN_OUT := 0.5
@@ -568,7 +568,7 @@ func bay(id: String) -> Dictionary:
 		return {}
 	var r: Dictionary = _bays[id]
 	var front: Array = (r["front"] as Array).map(func(p: Array) -> Array: return [p[0], float(p[1]) - ROOM_OUT, p[2]])
-	return {"front": front, "back": (r["front"] as Array).map(func(p: Array) -> Array: return [p[0], float(p[1]) - 0.02, p[2]]),
+	return {"front": front, "back": (r["front"] as Array).map(func(p: Array) -> Array: return [p[0], float(p[1]) - ROOM_BACK, p[2]]),
 		"place": (_holders[r["bld_uid"]] as Node3D).transform, "house": r["bld_uid"], "u": (float(front[0][0]) + float(front[1][0])) * 0.5 * WorldStreetPlan.BU}
 
 

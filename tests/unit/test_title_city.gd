@@ -27,7 +27,7 @@ func after_each() -> void:
 
 
 func after_all() -> void:
-	World.of_session().free()  # it stands on the meshes that go
+	World.of_session().get_parent().free()  # it must not stay open without its meshes: the next script gets a new one
 	CityMeshes.of_session().close()
 
 

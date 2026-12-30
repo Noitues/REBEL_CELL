@@ -380,10 +380,15 @@ func _house_like(like: ShaderMaterial) -> ShaderMaterial:
 	return m
 
 
-## The game ends: from now on near houses go dark with the front of their ground as well. `share`: how dark; 0 takes it
+## The game ends, or a campaign was lost: from now on near houses go dark with the front of their ground as well. `share`: how dark; 0 takes it
 ## back, after a power cut that was not the end (the first night).
 func end_of_lights(share: float = 1.0) -> void:
 	_give([_house, _home_house] as Array[ShaderMaterial], &"lights_out", share)
+
+
+## Whether the streets glow where a front runs, as they do when power comes; light that goes out for good does not.
+func glow_front(on: bool) -> void:
+	_all(&"front_hot", look.front_hot if on else 0.0)
 
 
 static func _give(list: Array[ShaderMaterial], key: StringName, value: Variant) -> void:
@@ -495,5 +500,9 @@ static func falls(wide: float, pair: Vector2) -> float:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE and _session == self:
+	if what != NOTIFICATION_PREDELETE:
+		return
+	if _session == self:
 		_session = null
+	if is_instance_valid(_ink) and _ink.get_parent() == null:
+		_ink.free()  # let go before it was ever on the screen

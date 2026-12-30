@@ -345,6 +345,23 @@ func leaves_board() -> void:
 	_age = INF
 
 
+## At the house the mark is as large as the house.
+func hands_over(record: RaidOverRecord) -> void:
+	if view._goal <= 0.0 or not houses.has(_target) or record.marks.is_empty():
+		return
+	var q: Dictionary = record.marks.back()
+	if q["kind"] == RaidOverRecord.Mark.NONE:
+		return
+	var on := _on_screen(houses[_target])
+	q["half"] = _half(on, q["kind"] == RaidOverRecord.Mark.LOOP) * 720.0 / view.size.y
+	q["under"] = view.stage.city_point(on.get_center())
+
+
+## Half the size of the mark on a house that takes `on` of the screen.
+func _half(on: Rect2, ours: bool) -> Vector2:
+	return Vector2(maxf(on.size.x * 0.6, on.size.y * 0.5), on.size.y * LOOK.end_loop) if ours else Vector2.ONE * on.size.y * LOOK.end_cross
+
+
 ## Their crosses and our loop at the size they have on the map: they stay when all else goes.
 func _mark_map() -> void:
 	_wax.begin()
@@ -442,7 +459,7 @@ func size_k() -> float:
 
 ## Their cross or our loop on the house, once it is time; it stays through the report and the pick.
 func _mark() -> void:
-	if view._leaving >= 0.0:
+	if view._leaving >= 0.0 and view._goal <= 0.0:
 		_over.visible = view._in <= 0.0
 		if _over.visible:
 			_mark_map()
@@ -450,16 +467,15 @@ func _mark() -> void:
 	if _over == null or not _over.visible or not houses.has(_target) or _result.is_empty():
 		return
 	var on := _on_screen(houses[_target])
-	var high := on.size.y
 	_wax.begin()
 	match _how:
 		How.FOUND:
 			if _part(_late + LOOK.found_cross, 0.01) >= 1.0:
-				var half := Vector2.ONE * high * LOOK.end_cross
+				var half := _half(on, false)
 				_wax.cross("lost", Rect2(on.get_center() - half, half * 2.0), GreasePencilMark.Ink.THREAT, 0.0, 1)
 		How.BURNED, How.HELD:
 			if _part(_late + ((LOOK.late_loop if _too_late() and not _runners.is_empty() else LOOK.burned_loop) if _how == How.BURNED else LOOK.held_loop), 0.01) >= 1.0:
-				_wax.circle("ours", on.get_center(), Vector2(maxf(on.size.x * 0.6, high * 0.5), high * LOOK.end_loop), GreasePencilMark.Ink.PLAN, 4, PencilSet.AUTO, true)
+				_wax.circle("ours", on.get_center(), _half(on, true), GreasePencilMark.Ink.PLAN, 4, PencilSet.AUTO, true)
 	_wax.end()
 
 
