@@ -1,31 +1,50 @@
 class_name PanelOffer
 extends Control
-## One of the things to choose from: its sign, its name and its words on a card. The pointer lifts it, a press takes it.
+## One of the things to choose from: its sticker, and its name and words on a post-it. Under the pointer a corner of the sticker comes off
+## and it lifts a little; a press takes it.
 
 signal taken
 
-const SIZE := Vector2(200, 268)
-const RADIUS := 12
-const BORDER := 4
-const BAND := 112.0
-const PAD := 14.0
-const NAME_PX := 26
-const WORDS_PX := 16
-const WORDS_LEAST := 12
-const LIFT := 10.0
+const SIZE := Vector2(490, 176)
+const STICKER_AT := Vector2(68, 78)
+const STICKER_R := 56.0
+const NOTE := Rect2(92, 14, 396, 142)
+const NOTE_PAD := Vector2(44, 27)
+## The small ones that come with it, under the note.
+const SMALL_AT := Vector2(160, 173)
+const SMALL_STEP := 168.0
+const SMALL_R := 14.0
+const LIFT := 6.0
+
+## The name's room beside a small one.
+const SMALL_ROOM := 122.0
 
 var thing: Dictionary
+var n := 0
 var _over := false
 
 
-func _init(p_thing: Dictionary) -> void:
+func _init(p_thing: Dictionary, p_n: int = 0) -> void:
+	texture_repeat = TEXTURE_REPEAT_ENABLED  # marble and spray are tiled
 	thing = p_thing
+	n = p_n
 	name = "Offer"
 	size = SIZE
 	pivot_offset = SIZE * 0.5
 	mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	mouse_entered.connect(_hover.bind(true))
 	mouse_exited.connect(_hover.bind(false))
+
+
+## Whether its note holds all its words.
+func says_all() -> bool:
+	var words := String(thing["says"])
+	return NotebookKit.shown(words, NOTE, NOTE_PAD) == words
+
+
+## Where the small one number `i` is, name and all.
+static func small_rect(i: int) -> Rect2:
+	return Rect2(SMALL_AT + Vector2(i * SMALL_STEP - SMALL_R, -SMALL_R), Vector2(SMALL_STEP - 8.0, SMALL_R * 2.0))
 
 
 func _hover(on: bool) -> void:
@@ -40,24 +59,18 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
+	NotebookKit.note(self, NOTE, n, [-1.0, 0.8, -0.6][n % 3], String(thing["name"]), String(thing["says"]), NOTE_PAD)
+	NotebookKit.tape(self, Vector2(NOTE.position.x + NOTE.size.x * 0.55, NOTE.position.y), -4.0)
+	var small: Array = thing.get("minors", [])
+	for i in small.size():
+		var at := SMALL_AT + Vector2(i * SMALL_STEP, 0)
+		NotebookKit.scrap(self, small[i], at, SMALL_R)
+		NotebookKit.pen_fit(self, String(small[i]["name"]), at + Vector2(SMALL_R + 8.0, 6), SMALL_ROOM, 16)
 	var up := Vector2(0, -LIFT if _over else 0.0)
-	draw_set_transform(up)
-	var tone := PanelKit.tone(thing["sign"])
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Palette.VINYL_INK
-	sb.border_color = Palette.CELL_ACID if _over else Palette.STICKER_DIE_CUT
-	sb.set_border_width_all(BORDER)
-	sb.set_corner_radius_all(RADIUS)
-	sb.shadow_color = Palette.SHADOW
-	sb.shadow_size = 14 if _over else 6
-	sb.shadow_offset = Vector2(0, 8 if _over else 3)
-	draw_style_box(sb, Rect2(Vector2.ZERO, SIZE))
-	draw_rect(Rect2(BORDER, BORDER + 6, SIZE.x - BORDER * 2.0, BAND - 6), tone.darkened(0.35))
-	PanelKit.sign(self, thing["sign"], Vector2(SIZE.x * 0.5, BORDER + BAND * 0.5 + 3), 42)
-	PanelKit.fit(self, tr(String(thing["name"])), Vector2(PAD, BAND + 38), SIZE.x - PAD * 2.0, NAME_PX, Palette.STICKER_FILL_YELLOW[0])
-	var words := tr(String(thing["says"]))
-	var px := WORDS_PX
-	while px > WORDS_LEAST and Palette.body_medium().get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, SIZE.x - PAD * 2.0, px).y > SIZE.y - BAND - 62.0:
-		px -= 1
-	PanelKit.block(self, words, Vector2(PAD, BAND + 62), SIZE.x - PAD * 2.0, px, Palette.TEXT_HI)
-	draw_set_transform(Vector2.ZERO)
+	var at := STICKER_AT + up
+	if String(thing["sign"].get("of", "")) in ["root", "talent"]:
+		NotebookKit.scrap(self, thing, at, STICKER_R)
+	else:
+		PanelKit.sign(self, thing["sign"], at, STICKER_R * 0.86)
+	if _over:
+		NotebookKit.peel(self, at + Vector2(0.72, -0.72) * STICKER_R, 20.0, Vector2(1, -1).normalized())

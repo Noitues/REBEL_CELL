@@ -15,9 +15,10 @@ static func tone(id: String) -> Color:
 static func draw(on: CanvasItem, id: String, at: Vector2, r: float, ink: Color) -> void:
 	var w := r * 0.2
 	match id:
-		"OPEN":  # a padlock with its bow swung open
-			on.draw_rect(Rect2(at + Vector2(-0.6, -0.05) * r, Vector2(1.2, 0.95) * r), ink)
-			on.draw_arc(at + Vector2(0.28, -0.32) * r, r * 0.42, PI, TAU + 0.2, 16, ink, w, true)
+		"OPEN":  # </>
+			for x: float in [-1.0, 1.0]:
+				on.draw_polyline(PackedVector2Array([at + Vector2(x * 0.42, -0.55) * r, at + Vector2(x * 0.98, 0) * r, at + Vector2(x * 0.42, 0.55) * r]), ink, w * 1.3, true)
+			on.draw_line(at + Vector2(0.18, -0.6) * r, at + Vector2(-0.18, 0.6) * r, ink, w, true)
 		"SUPPLY":  # a crate under a parachute
 			on.draw_colored_polygon(_arc(at + Vector2(0, -0.2) * r, r * 0.85, PI, TAU), ink)
 			for x: float in [-0.8, 0.8]:
@@ -38,14 +39,14 @@ static func draw(on: CanvasItem, id: String, at: Vector2, r: float, ink: Color) 
 			for a: float in [-0.75, 0.0, 0.75]:
 				var d := Vector2.UP.rotated(a) * r
 				on.draw_line(at + Vector2(0, 0.35) * r + d * 0.72, at + Vector2(0, 0.35) * r + d * 1.15, ink, w, true)
-		"LEAK":  # an open eye
-			var lid := _arc(at + Vector2(0, 0.52) * r, r * 1.05, PI * 1.17, PI * 1.83)
-			lid.append_array(_arc(at + Vector2(0, -0.52) * r, r * 1.05, PI * 0.17, PI * 0.83))
-			on.draw_colored_polygon(lid, ink)
-			on.draw_circle(at, r * 0.34, tone(id), true, -1.0, true)
-			on.draw_circle(at, r * 0.16, ink, true, -1.0, true)
-		"DISCIPLINE":  # two stripes of rank
-			for y: float in [-0.35, 0.3]:
+		"LEAK":  # a drop
+			var drop := _arc(at + Vector2(0, 0.28) * r, r * 0.62, -0.35, PI + 0.35)
+			drop.append(at + Vector2(0, -1.0) * r)
+			on.draw_colored_polygon(drop, ink)
+			for x: float in [-1.0, 1.0]:
+				on.draw_line(at + Vector2(x * 0.72, 0.78) * r, at + Vector2(x * 0.98, 0.62) * r, ink, w * 0.8, true)
+		"DISCIPLINE":  # three stripes of rank
+			for y: float in [-0.7, -0.1, 0.5]:
 				on.draw_polyline(PackedVector2Array([at + Vector2(-0.7, y + 0.35) * r, at + Vector2(0, y - 0.2) * r, at + Vector2(0.7, y + 0.35) * r]), ink, w * 1.5, true)
 		"BENCH":  # one more head
 			_head(on, at + Vector2(-0.3, 0.05) * r, r * 0.8, ink)

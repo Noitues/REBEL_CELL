@@ -167,7 +167,7 @@ func _measure() -> void:
 			await get_tree().process_frame
 			gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
 		var whole := (Time.get_ticks_usec() - start) / 1000.0 / frames
-		gpu.sort()
+		IdSort.sort_ids(gpu)
 		print("MEASURED %-9s frame %7.2f ms, card middle %7.2f ms, worst %7.2f ms,%s" % [s, whole, gpu[gpu.size() / 2], gpu[-1], _counts()])
 	get_tree().quit()
 

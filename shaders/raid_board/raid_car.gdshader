@@ -1,10 +1,12 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_always;
-// The traffic of a JAM: cars that roll up behind each other and stop, hazard lights blinking. INSTANCE_CUSTOM: metres
-// from the jam, a seed, whom it is for (0 all, 1 the map, 2 the street). `front` = how far the jam has run, `gone` 1 when it has cleared. COLOR as in raid_body.gdshader.
+// The traffic of a JAM: cars that come fast, brake over their last length and stop, those behind them closing up in two jerks; then all hazards blink
+// twice in one beat. INSTANCE_CUSTOM: metres from the jam, a seed, whom it is for (0 all, 1 the map, 2 the street, 3 that and it drives out of the
+// crossing). `age` = seconds since the trap went off, `contact` = when the first bumpers touch, `gone` 1 when it has cleared. COLOR as in raid_body.gdshader.
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "raid_board.gdshaderinc"
-uniform float front = 0.0;
+uniform float age = 100000.0;
+uniform float contact = 0.65;
 uniform float bulk = 1.0; // of its size on the map
 uniform float gone = 0.0;
 uniform vec3 hazard : source_color = vec3(1.0, 0.82, 0.3);
@@ -13,6 +15,7 @@ uniform float line = 0.009;
 uniform float over = 6.0; // low roofs beside the street do not hide it (world units towards the camera)
 uniform vec4 kept_off[12]; // no parked car stands here (world x, z, how far round)
 varying float seed;
+varying float hazards; // how bright they blink
 varying float taxi;
 varying float extra; // 1: a sign or tube of its own, that is lit parked or not
 varying vec3 at;
@@ -26,9 +29,16 @@ void vertex() {
 	if ((part > 0.5 && part < 1.5 && kind > 0.24) || (part > 1.5 && part < 2.5 && (kind < 0.24 || kind > 0.42)) || (part > 2.5 && (kind < 0.42 || kind > 0.7))) VERTEX *= 0.0;
 	taxi = step(0.24, kind) * step(kind, 0.42);
 	extra = step(1.5, part);
-	float come = 1.0 - smoothstep(0.0, 150.0, front - INSTANCE_CUSTOM.x);
-	VERTEX *= step(come, 0.985) * (1.0 - gone);
-	VERTEX.z -= come * come * 3.6;
+	bool street = bulk < 0.62;
+	float queue = step(21.0, INSTANCE_CUSTOM.x); // the innermost all touch within a tenth of a second
+	float left = contact + mix(seed * 0.1, INSTANCE_CUSTOM.x * 0.001, queue) - age;
+	float back = left > 0.0 ? (street ? 20.0 : 14.0) * left * left / (left + 0.1) : 0.0; // car lengths it still has to go
+	VERTEX *= step(back, INSTANCE_CUSTOM.z > 2.5 ? 1.5 : (street ? 8.0 : 3.6)) * (1.0 - gone);
+	float jerk = contact + 0.3 + INSTANCE_CUSTOM.x * 0.0008;
+	back += 0.14 * queue * (2.0 - smoothstep(jerk, jerk + 0.07, age) - smoothstep(jerk + 0.2, jerk + 0.27, age));
+	VERTEX.z -= back;
+	float beat = (age - contact - 0.65) / 0.3;
+	hazards = beat < 0.0 ? 0.0 : (beat < 2.0 ? step(fract(beat), 0.5) : (street && age < 60.0 ? 0.3 : step(0.5, fract(rc_time(TIME) * 1.3 + seed))));
 	VERTEX *= bulk * mix(1.0, 0.72, (1.0 - lit) * smoothstep(0.62, 1.0, bulk));
 	for (int i = 0; i < 12; i++) if (kept_off[i].z > 0.0 && distance(MODEL_MATRIX[3].xz, kept_off[i].xy) < kept_off[i].z) VERTEX *= 0.0;
 	if (INSTANCE_CUSTOM.w > 0.5) VERTEX *= 0.0; // it stood where a machine comes through
@@ -53,7 +63,7 @@ void fragment() {
 	col *= 1.0 - 0.9 * max(in_line.x, max(in_line.y, in_line.z));
 	col *= mix(1.0, 0.45, rb_dark(at.xz)) * mix(0.45, 1.0, lit) * mix(1.0, 1.7, smoothstep(0.7, 1.0, bulk)); // a parked one steps back
 	if (COLOR.a < 0.12) col = rb_linear(COLOR.rgb) * mix(0.25, 2.6, mix(lit, 0.75 * (1.0 - 0.7 * rb_dark(at.xz)), extra));
-	else if (COLOR.a < 0.37) col = hazard * mix(0.12, 1.8, step(0.5, fract(rc_time(TIME) * 1.3 + seed)));
+	else if (COLOR.a < 0.37) col = hazard * mix(0.12, 1.8, hazards);
 	ALBEDO = (col + rb_linear(paint) * rb_fire_on(at, way, rc_time(TIME)) * step(0.5, COLOR.a)) * rb_hush(at.xz);
 	ALPHA = 1.0; // drawn after the blueprint, which shows through walls
 }
