@@ -632,7 +632,7 @@ func finish(tell: bool = true) -> void:
 	if last.is_empty():
 		last = cues.last_of("look")
 	if not last.is_empty():
-		_go_look(last)
+		_go_look(last if last.get("look", "") != "rest" else last.merged({"look": "all", "at": Vector2(0.5, 0.5)}, true))  # nobody has seen the first yet
 	_in = _goal
 	_pan = 1.0
 	stage.push(_close, _in)

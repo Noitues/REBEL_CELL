@@ -274,11 +274,15 @@ func test_the_camera_leaves_when_nothing_is_in_reach() -> void:
 
 func test_the_camera_goes_on_to_the_others_and_the_name_leaves_with_the_first() -> void:
 	var view := _at_the_foam()
+	view.show_frame(12)
+	_play_on(view, 1.0)
 	view.show_frame(13)
 	var t := 0.0
 	var alone := false  # the others have their loop, and nobody wears the name of the first
 	while t < 8.0 and view.at_event():
 		_play_on(view, 0.05)
+		view.stage._process(0.05)
+		view.stage.effects._process(0.05)  # the fire runs on
 		t += 0.05
 		if view.marks._edges.has("combo1") and not view.marks._edges.has("combo0"):
 			alone = view.marks._name_by == RaidBoardMarks.GONE
