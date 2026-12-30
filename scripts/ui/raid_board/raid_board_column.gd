@@ -48,6 +48,12 @@ func show_units(units: Array, round_now: int, wait: float = 0.0) -> void:
 	queue_redraw()
 
 
+## The stroke through unit `id` is drawn now, though the frame says it is out already.
+func strike_out(id: int) -> void:
+	_out[id] = STROKE
+	queue_redraw()
+
+
 ## The groups the player knows of (empty: all); the rows of the others are blacked out. `keep`: a bar that is on stays until `unbar`.
 func show_known(groups: Array, keep: bool = false) -> void:
 	for g: float in groups:

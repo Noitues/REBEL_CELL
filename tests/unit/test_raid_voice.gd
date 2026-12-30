@@ -29,15 +29,11 @@ func after_each() -> void:
 	Settings.reduce_motion = false
 
 
-## The board with this package's part, at frame `at` of recorded raid `raid`.
+## The board, which has this package's parts, at frame `at` of recorded raid `raid`.
 func _view(raid: String, at: int) -> RaidBoardView:
 	var view := RaidBoardView.new()
 	add_child_autofree(view)
 	view.size = Vector2(1280, 720)
-	view.join(RaidBoardVoice.new())
-	view.join(RaidBoardDark.new())
-	view.join(RaidBoardBoomerang.new())
-	view.join(RaidBoardMutiny.new())
 	view.open(RaidBoardModel.read(DIR + "raid_%s.json" % raid, _city, RaidBoardBook.read(DIR + "book.json")), at)
 	return view
 
@@ -208,34 +204,91 @@ func test_first_the_dark_then_nothing_then_the_torches_one_by_one() -> void:
 	assert_eq(torches.filter(func(n: int) -> bool: return n > 0), [1, 2] as Array[int])
 
 
-func test_a_stampede_is_one_packed_crowd_that_turns_from_the_block_and_runs_as_one() -> void:
+## How far (metres) city point `at` is from the middle of the nearest street.
+func _off_road(view: RaidBoardView, at: Vector2) -> float:
+	var least := INF
+	for i in (view.model.data["streets"] as Array).size():
+		var line := view.model.course(i)
+		for k in line.size() - 1:
+			least = minf(least, Geometry2D.get_closest_point_to_segment(at, line[k], line[k + 1]).distance_to(at))
+	return least
+
+
+func test_a_stampede_turns_from_the_block_and_all_of_them_run_down_the_street() -> void:
 	var view := _view("stampede", 7)
 	view.event.force = RaidBoardEvent.Length.FIRST
+	watch_signals(view)
 	view.show_frame(8)
 	var part := _voice(view)
 	var order: Array[int] = []
-	var ends := {}
-	for i in 220:
+	var ran := {}
+	var named_at := INF
+	var seen := 0
+	while get_signal_emit_count(view, "played_out") == 0 and seen < 500:
 		simulate(view, 1, 0.02)
+		seen += 1
 		if view.stage.near() < 1.0 or view._goal < 1.0:
 			continue
-		var at: Array = [5, 6, 7, 8, 9].map(func(id: int) -> Vector2: return view.stage.figures._states[id]["at"])
-		var box := PencilShapes.bounds(PackedVector2Array(at)).size
-		var packed := PencilShapes.bounds(PackedVector2Array([5, 6, 7, 8, 9].map(func(id: int) -> Vector2: return view.marks.spots()[id]))).size
-		assert_lt((box - packed).length(), part._n(&"SHOVE_FAR") + 1.0, "they stay one crowd")
-		if part._t == INF:
-			continue
-		for id: int in part._pack:
-			if view.marks._tint(RaidBoardRams.unit_of(view.marks.frame(), id)) == view.look.orders and not order.has(id):
+		for id: int in [5, 6, 7, 8, 9]:
+			var at: Vector2 = view.stage.figures._states[id]["at"]
+			assert_lt(_off_road(view, at), 2.0 if id == 6 else 9.0, "%d keeps its feet in the street" % id)
+			if part._t == INF:
+				continue
+			if part._pack.has(id) and view.marks._tint(RaidBoardRams.unit_of(view.marks.frame(), id)) == view.look.orders and not order.has(id):
 				order.append(id)
-			var gone: Vector2 = view.stage.figures._states[id]["at"] - view.marks.spots()[id]
-			if part._t < part.turned() - 0.03:
-				assert_lt(gone.length(), 0.5, "nobody runs before the last has turned")
-			ends[id] = gone
-	assert_eq(order, part._pack if not part._pack.is_empty() else order, "from the block backwards")
+			var gone := part.ran(id, part._t - part.turned())
+			if part._t < part.turned():
+				assert_eq(gone, 0.0, "nobody runs before the last has turned")
+			ran[id] = gone
+		if view.marks.named() and view.marks._word_wait <= 0.0 and named_at == INF:
+			named_at = part._t
+			assert_true(part.running(), "the name comes while they run")
+	assert_lt(seen, 280)
 	assert_eq(order.size(), 5)
-	for id: int in ends:
-		assert_almost_eq((ends[id] as Vector2).dot(Vector2(0, 1)), part._n(&"SURGE_FAR"), 2.0, "all of them the same way: back where they came from")
+	assert_eq(order[0], 5, "from the block backwards")
+	for id: int in ran:
+		assert_gt(float(ran[id]), 80.0, "all of them run, back where they came from")
+	assert_lt(named_at, INF)
+
+
+func test_the_step_after_takes_the_crowd_up_where_it_ran_to() -> void:
+	for raid: Array in [["stampede", 8, [5, 6, 7, 8, 9]], ["mutiny", -1, []]]:
+		var at: int = raid[1]
+		var view := _view(raid[0], maxi(0, at - 1))
+		if at < 0:
+			at = view.model.frames.find_custom(func(f: Dictionary) -> bool: return not RaidBoardMutiny.of(f).is_empty())
+			view.show_frame(at - 1)
+		if at + 1 >= view.model.frames.size() or view.model.frames[at + 1]["did"] != "step":
+			continue
+		view.event.force = RaidBoardEvent.Length.FIRST
+		watch_signals(view)
+		view.show_frame(at)
+		assert_lt(_plays(view), 9.0, "it plays to its end")
+		var was := {}
+		for u: Dictionary in view.marks.frame()["units"]:
+			if int(u["back"]) > 0 and view.stage.figures._states.has(int(u["id"])):
+				was[int(u["id"])] = view.stage.figures._states[int(u["id"])]["at"]
+		view.show_frame(at + 1)
+		simulate(view, 1, 0.03)
+		assert_gt(was.size(), 0, raid[0])
+		for id: int in was:
+			if view.stage.figures._states.has(id):
+				assert_lt((view.stage.figures._states[id]["at"] as Vector2).distance_to(was[id]), 30.0, "%s: %d is not thrown back" % [raid[0], id])
+
+
+func test_only_the_last_to_leave_stumbles_and_nobody_runs_backwards() -> void:
+	var view := _view("stampede", 7)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.show_frame(8)
+	simulate(view, 60, 0.02)
+	var part := _voice(view)
+	for i in part._pack.size():
+		var was := 0.0
+		for k in 100:
+			var now := part.ran(part._pack[i], k * 0.03)
+			assert_true(now >= was - 0.01, "always on")
+			was = now
+	assert_lt(part.ran(part._pack[0], 1.05), part.ran(part._pack[1], 1.05) - 6.0, "he falls behind")
 
 
 func test_whom_they_meet_turns_at_the_touch() -> void:
@@ -289,6 +342,7 @@ func test_a_boomerang_strikes_at_the_first_foot_and_its_sticker_comes_back() -> 
 		for id: int in part._us:
 			if int(RaidBoardRams.unit_of(view.marks.frame(), id)["corner"]) == int(raid[2]):
 				assert_gt(((view.marks.spots()[id] as Vector2) - trap).dot(from - trap), 0.0, "caught on the side they came from")
+				assert_lt(_off_road(view, view.marks.spots()[id]), 9.0, "and in the street")
 		assert_false(view.stage.stickers.own.has(raid[2]), "and lies there again")
 		assert_true((view.marks.frame()["traps"] as Array).any(func(q: Dictionary) -> bool: return int(q["corner"]) == int(raid[2])))
 

@@ -1177,7 +1177,7 @@ func _build_end_street() -> void:
 		visited.append(String(id))
 	street_view = _take_street()
 	if street_view is WorldRouteView and (street_view as WorldRouteView).room_now() != null:
-		street_view.stand_behind(1.0)  # the run ends in its room: the hall and the camera stay
+		street_view.stand_behind(street_view.modulate.r)  # the run ends in its room: the hall and the camera stay
 	elif street_view != null:
 		# The run's own street, kept behind its rooms: nothing is built again.
 		street_view.visible = false
@@ -1323,6 +1323,8 @@ func _resume_in_room() -> bool:
 	var way := RoomPassage.way_in_of(String((_street_data.rooms()[id] as Dictionary)["kind"]), false)  # an elite has made its entrance
 	_build_end_street()
 	await _wait_street_ready()
+	if _panel != null:  # a page was asked for while the street was built: it stands
+		return true
 	if way == "" or not is_inside_tree() or street_view == null or not street_view.rig.is_prepared():
 		return false
 	if s.run.phase == RunState.Phase.REWARD:  # it was won: the room is ours and its lock is open
@@ -6022,12 +6024,17 @@ func _end_place(edge: StringName) -> EndPlace:
 	if not street_view is WorldRouteView:
 		return EndStreet.new(street_view, node)
 	var view := street_view as WorldRouteView
-	view.stand_behind(1.0)
+	if not view.data.rooms().has(node):
+		return null  # it ends before its first room
+	var lift := EndWorld.fight_lifts(view)
+	view.stand_behind(view.modulate.r)
 	if edge != RunEndStage.TAKEN:  # the route calls every room we went into walked: this one is not ours, and its door is shut
 		view.ground().set_room_walked(node, 0.0)
 		view.ground().set_room_door(node, 0.0)
-	return EndWorld.new(view.ground().world, String((view.data.rooms()[node] as Dictionary)["bay"]), func() -> WorldRoom:
+	var place := EndWorld.new(view.ground().world, String((view.data.rooms()[node] as Dictionary)["bay"]), func() -> WorldRoom:
 		return view.room_now() if edge == RunEndStage.DOWN_STREET or view.room_now() != null else _hall_of(view, node))
+	place.lift = lift
+	return place
 
 
 ## The hall of `node` with the camera in it (a run that was loaded inside a room never went in by the window).

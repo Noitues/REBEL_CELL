@@ -18,6 +18,8 @@ const LEAVES := PI * 0.5
 ## It leaves the wheel after so much of the somersault's time, and rolls over on its side in the last so much of the flight.
 const LEAVES_AT := 0.3
 const ROLLS := 0.45
+## Its front lifts so far (radians) as it jumps forward.
+const LIFTS := 0.4
 
 var grip := 0.0  # seconds the foam has the wheel before it goes over
 var over := 0.0  # seconds of the somersault
@@ -34,6 +36,17 @@ func _init(look: RaidBoardLookData) -> void:
 	far = look.number(&"WIPE_FAR")
 	slide = look.number(&"WIPE_SLIDE")
 	slides = look.number(&"WIPE_SLIDES")
+
+
+## How it stands as it jumps forward, `s` (0 to 1) of the way to the foam: its front wheel lifts and is down again.
+static func bolt(s: float) -> Transform3D:
+	var back := Vector3(0.0, 0.0, RINGS[1].z)
+	return Transform3D(Basis.IDENTITY, back) * Transform3D(Basis(Vector3.RIGHT, -LIFTS * sin(PI * clampf(s, 0.0, 1.0))), -(Basis(Vector3.RIGHT, -LIFTS * sin(PI * clampf(s, 0.0, 1.0))) * back))
+
+
+## How far (in its heights) it lies from where the foam had it, in the end.
+func reach() -> float:
+	return AXLE.z + far * LONG + slide
 
 
 ## When it hits the street.

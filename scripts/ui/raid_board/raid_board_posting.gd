@@ -20,6 +20,7 @@ var _going: Dictionary = {}  # site -> {t: seconds since the sign set off (less 
 var _sunk: Dictionary = {}  # site -> how far its light is down while its person is in hand
 var _gifts: Array[Dictionary] = []  # {kind, from: px, t}
 var _ghosts: Array[Dictionary] = []  # posts at the edge of the map that are not there any more: {i, at, who}
+var _flashes: Dictionary = {}  # who did something -> seconds since their light answered
 var _out := INF  # seconds since they go out
 var _wakes := INF  # seconds since the hand wakes
 var _ready := true
@@ -36,6 +37,7 @@ func opening(_model: RaidBoardModel) -> void:
 	_held = ""
 	_at = Vector2.INF
 	_ready = true
+	_flashes.clear()
 	_rest()
 	if _top == null:
 		_top = Control.new()
@@ -62,6 +64,21 @@ func _rest() -> void:
 		card.asleep = false
 	view.go.visible = true
 	view.go.modulate.a = 1.0
+
+
+## The light of `who` answers: once from its foot to its top, their row in the list with it.
+func flash(who: String) -> void:
+	_flashes[who] = 0.0
+
+
+## Where the sign over the light of `who` is (px); INF: it is not on the screen.
+func light_of(who: String) -> Vector2:
+	for q in _posts():
+		if q["who"] == who:
+			var k := view.marks.k()
+			var scale := view.look.beacon_px * k / 100.0
+			return q["at"] - Vector2(0, view.look.site_px * k * 0.6 + (RaidBeaconLayer.PAD_PX.y - (RaidBoardBeacon.SIGN_TOP + RaidBoardBeacon.CONE_TOP) * 0.5) * scale)
+	return Vector2.INF
 
 
 func takes(what: StringName) -> bool:
@@ -157,6 +174,10 @@ func advance(delta: float) -> void:
 	if not Settings.reduce_effects:
 		_t += delta
 	_see_hand(delta)
+	for who: String in _flashes.keys():
+		_flashes[who] = float(_flashes[who]) + delta
+		if float(_flashes[who]) >= (_n(&"POWER_STILL") if Settings.reduce_motion else _n(&"POWER_FLASH") + _n(&"POWER_FADES")):
+			_flashes.erase(who)
 	for q: Dictionary in _going.values():
 		q["t"] = float(q["t"]) + delta
 	for q in _gifts:
@@ -305,8 +326,16 @@ func _person(on: Control, q: Dictionary, r: float, beat: float, alpha: float) ->
 		_empty(on, q["at"], r, false, alpha)
 		return
 	RaidBoardBeacon.light(on, tex, at, scale, RaidBeaconLayer.frame_at(view.marks._t), rise, flare, alpha)
+	if _flashes.has(q["who"]):
+		var up := 1.0 if Settings.reduce_motion else clampf(float(_flashes[q["who"]]) / _n(&"POWER_FLASH"), 0.0, 1.0)
+		RaidBoardBeacon.answer(on, at, scale, up, _fades(q["who"]), Palette.class_accent(view.look.beacon_hue.get(StringName(cls), &"")))
 	if tag > 0.0:
 		view.marks._name(at + Vector2(view.look.site_px * 1.35 * view.marks.k() + 22 * view.marks.k(), -RaidBeaconLayer.FRAME_PX.y * scale * 0.45), q["who"], Color(view.look.border, tag * alpha))
+
+
+## How much of the answer of `who` is still seen.
+func _fades(who: String) -> float:
+	return 1.0 if Settings.reduce_motion else 1.0 - clampf((float(_flashes[who]) - _n(&"POWER_FLASH")) / _n(&"POWER_FADES"), 0.0, 1.0)
 
 
 func _empty(on: Control, at: Vector2, r: float, turns: bool, alpha: float) -> void:
@@ -346,6 +375,10 @@ func _draw_top() -> void:
 		if float(go["t"]) >= 0.0 and share < 1.0:
 			var from: Vector2 = go["from"]
 			RaidBoardBeacon.plate(_top, _class_of(q["who"]), from.lerp(q["at"] - Vector2(0, view.look.site_px * k * 0.6), share * share), r * lerpf(1.3, 0.9, share), k)
+	for who: String in _flashes:
+		var row: Button = view.crew.rows.get(who) if view.crew != null else null
+		if row != null and row.is_visible_in_tree():
+			_top.draw_rect(Rect2(row.get_global_rect().position - view.global_position, row.size), Color(Palette.class_accent(view.look.beacon_hue.get(StringName(_class_of(who)), &"")), 0.55 * _fades(who)))
 	for q in _gifts:
 		var share := (float(q["t"]) - _n(&"GIFT") + _n(&"GIFT_FLY")) / _n(&"GIFT_FLY")
 		if share <= 0.0:

@@ -30,8 +30,8 @@ func flying() -> int:
 
 
 ## Throws one digit from each of `spots` ({at: world place, color, after: seconds until it breaks off, way: where it is
-## thrown, 1 long}), `high` world units tall, `far` world units wide.
-func burst(spots: Array[Dictionary], high: float, far: float) -> void:
+## thrown, 1 long}), `high` world units tall, `far` world units wide; each is there for `lasts` seconds.
+func burst(spots: Array[Dictionary], high: float, far: float, lasts: float = look.bit_seconds) -> void:
 	if spots.is_empty():
 		return
 	var card := QuadMesh.new()
@@ -55,14 +55,14 @@ func burst(spots: Array[Dictionary], high: float, far: float) -> void:
 	mat.render_priority = ORDER
 	mat.set_shader_parameter(&"atlas", ATLAS)
 	mat.set_shader_parameter(&"frames", float(BinaryBits.FRAMES))
-	mat.set_shader_parameter(&"life", look.bit_seconds)
+	mat.set_shader_parameter(&"life", lasts)
 	mat.set_shader_parameter(&"far", far)
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = mm
 	node.material_override = mat
 	node.custom_aabb = AABB(Vector3.ONE * -2000.0, Vector3.ONE * 4000.0)
 	add_child(node)
-	_bursts.append({"node": node, "mat": mat, "age": 0.0, "ends": last + look.bit_seconds})
+	_bursts.append({"node": node, "mat": mat, "age": 0.0, "ends": last + lasts})
 
 
 func _process(delta: float) -> void:

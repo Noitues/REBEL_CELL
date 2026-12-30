@@ -28,10 +28,13 @@ func burning() -> Array[bool]:
 
 ## The districts that are not ours.
 func theirs() -> Array[int]:
+	return everywhere().filter(func(id: int) -> bool: return not id in ours)
+
+
+## Every number a district can have.
+static func everywhere() -> Array[int]:
 	var out: Array[int] = []
-	for id in range(1, CityViewGround.MOST):
-		if not id in ours:
-			out.append(id)
+	out.assign(range(CityViewGround.MOST))
 	return out
 
 

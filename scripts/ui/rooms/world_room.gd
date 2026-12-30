@@ -142,6 +142,8 @@ func _furnish() -> void:
 	_mat.set_shader_parameter(&"glow_rest", float(rest["light_rest"]))
 	_mat.set_shader_parameter(&"lamp_gain", 0.0)
 	_mat.set_shader_parameter(&"mark_k", 0.0)
+	if rest.has("ours_at"):
+		_mat.set_shader_parameter(&"mark_b_at", Vector2(rest["ours_at"][0], rest["ours_at"][1]))
 	if rest.has("opening"):
 		_open_wall(rest["opening"])
 	if rest.has("word"):
@@ -255,9 +257,20 @@ func set_door(k: float) -> void:
 		_mat.set_shader_parameter(&"door_open", clampf(k, 0.0, 1.0) * float(StreetRouteConfigData.shipped().rooms["door_gap"]))
 
 
-## Our light in the hall goes out by `share`; what glows by itself in its walls stays.
-func dark(share: float) -> void:
-	_mat.set_shader_parameter(&"energy", lerpf(float(StreetRouteConfigData.shipped().rooms["energy_lit"]), float(look["dark"]), share))
+## Our light in the hall goes out by `share`, from `lit` (none: as a room we are in has it); what glows by itself in its walls stays.
+func dark(share: float, lit: float = -1.0) -> void:
+	_mat.set_shader_parameter(&"energy", lerpf(lit if lit >= 0.0 else float(StreetRouteConfigData.shipped().rooms["energy_lit"]), float(look["dark"]), share))
+
+
+## The hall's light as it is now, for `dark`.
+func light() -> float:
+	return float(_mat.get_shader_parameter(&"energy"))
+
+
+## How far the hall stands in our lime now.
+func walked() -> float:
+	var k: Variant = _mat.get_shader_parameter(&"walked_k")
+	return float(k) if k != null else 0.0
 
 
 ## From where the camera stands in `world` straight back out of the window, then to `to`.

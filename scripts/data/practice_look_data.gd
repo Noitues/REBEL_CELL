@@ -6,6 +6,9 @@ extends Resource
 
 const CONFIG_PATH := "res://content/config/practice_look.tres"
 
+## SIMULATE on the title flies home to our ring (false: the tutorial opens as it did). It waits for the four-wedge fight.
+@export var on: bool = false
+
 @export_group("House")
 ## The way one looks from our window to the back wall, as a camera's yaw: so that their HQ stands in the far window.
 @export var faces: float = 144.1
