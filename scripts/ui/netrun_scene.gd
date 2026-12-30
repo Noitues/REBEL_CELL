@@ -285,6 +285,8 @@ func _ready() -> void:
 				_demo_combat_end(a.trim_prefix("--demo-end="))  # ANIM-R5 combat: win / lose
 		return
 	if RunManager.has_active_run():
+		if CityCampaignMap.is_on():
+			CityRunMemory.keep(RunManager.netrun, CityCampaignMap.now())
 		_back_here = RunWorld.is_on() and not _entry_wanted
 		if not _back_here or not await _resume_in_room():
 			_show_current()
@@ -1094,6 +1096,13 @@ func finish_run() -> void:
 		return
 	# NA-25b: the jack-out reverses from the end-of-run pages too (the street dive backwards, then the HQ side's CRT).
 	var street_back := false
+	if CityCampaignMap.is_on() and run_end != null and is_instance_valid(run_end) and run_end.place is EndWorld and RunBridge.across(self, RunManager.HQ_SCENE, run_end):
+		# The campaign's map is this city: it takes over from the run's last picture and goes up itself.
+		run_end = null
+		RunManager.clear_run()
+		if not RunManager.scene_switching_enabled:
+			_show_start()
+		return
 	if run_end != null and is_instance_valid(run_end) and run_end.place is EndWorld:
 		# The one city: up out of the street, the photo and the Heat line stay with us.
 		await RunWorld.up().ended
@@ -1143,6 +1152,8 @@ func save_and_quit() -> void:
 	_log.append_text(tr("Saved.") + "\n")
 	# NA-25: leaving from the street page plays the entry backwards (the dive back to the HQ page), then the HQ.
 	var street_back := false
+	if CityCampaignMap.is_on() and street_view is WorldRouteView and passage == null and combat_scene == null and RunBridge.across(self, RunManager.HQ_SCENE):
+		return
 	if street_view != null and is_instance_valid(street_view) and not (entry_cover != null and entry_cover.playing):
 		await play_entry(true)
 		street_back = true

@@ -128,7 +128,7 @@ func _ready() -> void:
 	if TitleCity.takes() and not CyberdeckBackground.city_2d_demo(OS.get_cmdline_user_args()):
 		city = TitleCity.new()
 		_bridge = RunBridge.under_way()
-		city.open(self, null, _bridge != null)
+		city.open(self, _bridge.model if _bridge != null else null, _bridge != null)
 		if _bridge != null:
 			_bridge.give(city)
 		if PracticeFlight.is_on():
@@ -1109,6 +1109,14 @@ func new_in_slot(slot: String) -> void:
 
 ## The HQ scene, without a word of loading: the page goes, `verb` (null: none) is used up, and what is left stands still until the HQ has drawn itself.
 func _to_hq(verb: VerbSticker) -> void:
+	if city != null and CityCampaignMap.is_on() and RunBridge.to_city(self, city, CityCampaignMap.now().model):
+		panel_name = "flight"
+		if verb != null:
+			StickerUsed.play(self, verb)
+		ticker.visible = false
+		sub_foot.visible = false
+		_leave(_panel)
+		return
 	panel_name = "flight"
 	var used := StickerUsed.play(self, verb) if verb != null else null
 	ticker.visible = false

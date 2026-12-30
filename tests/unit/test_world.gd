@@ -10,6 +10,7 @@ var _world: World
 
 
 func before_all() -> void:
+	World.of_session().free()  # it stands on the meshes that go
 	CityMeshes.of_session().close()
 
 
@@ -20,6 +21,7 @@ func after_each() -> void:
 
 
 func after_all() -> void:
+	World.of_session().free()  # it stands on the meshes that go
 	CityMeshes.of_session().close()
 
 

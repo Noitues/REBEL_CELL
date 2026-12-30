@@ -9,6 +9,30 @@
 			"seconds": 1.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_city_campaign.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_campaign_map.gd": {
+			"seconds": 12.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_end.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_cityraid_joined.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_world_route.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_world_run_flow.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_city_round.gd": {
 			"seconds": 12.0,
 			"tier": "fast"
@@ -35,6 +59,10 @@
 		},
 		"res://tests/unit/test_file_leaves.gd": {
 			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_title_and_city.gd": {
+			"seconds": 8.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_run_bridge.gd": {

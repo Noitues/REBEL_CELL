@@ -10834,6 +10834,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - `FileLeaves` (`scripts/ui/title/file_leaves.gd`): their folder is taken away or our sheets slide down, and the camera flies from the end's far pose to the title over one city. In the lab only (`tools/transition_lab/title_from_end.tscn`), because H3 and H6 are not in the game yet.
 - **After a loss the houses round us go dark on the title too**, not only the streets: `World.end_of_lights(0.0)` takes that back, `TitleCity.open` does so. `World.glow_front(false)`: a front that goes out does not glow white-hot.
 - `TitleCityLook` has five new times ("After a campaign"), checked by its `validate`.
+- The way up from the title to the city began at the top: `World.rest` moves the camera to measure. `TitleCity.take` puts it back; `tests/unit/test_title_and_city.gd` holds both ends of the way and that leaving and coming back changes nothing.
 - The title stays dark after a loss until a new campaign starts (orchestrator).
 - CASE CLOSED stays (`AuditDossier.stamped`) until the cover falls over it, then hits the shut cover and goes with it. **Mended:** a press that ended H6 early left its notes and its stamp in the wrong places.
 ## 2026-12-30 - The rooms at rest are places of their own (storyboard group "rooms")
@@ -10846,13 +10847,23 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - `tools/fight_lab`: ring, papers and cards after `plates/fight_*.jpg` behind the same interface, until the real pieces come from `port-campaign-b` (table in `fight_room_built.md`). Lab only, no rule in it.
 - `street_route.tres`, `rooms.lock`: `hall_rest` 0.5 -> 0.65; new `bar_rim` 3.4, the store's light on the edges of a boss's bars (orchestrator). No schema change.
 
-
 ## 2026-12-30 - The campaign's round is one place: a run and back, a raid and back (group "city")
 - `CityRound` (`scripts/ui/city_view/`) joins what was there: city, `CityRunWay` down, the run's end, E1 and E2, and `RaidOver` after a raid's board. It works out no rule. It is not joined to the campaign yet: lab `tools/transition_lab/round_lab.tscn`.
 - `CityTurn` is the one record a run hands to the city: place, person, lost, the city before and after. `CityViewModel.shown()` makes the facts that `CityNews` compares, so nobody writes them by hand. New in the model: `choices` and a person's `level`.
 - `AnswerView` and `AnswerNews` of group "answer" are out of the lab and in `scripts/ui/city_view/`.
 - When our HQ has fallen, the round does not lead back to the city: `hq_fell(record)`, and board and picture stay for the campaign's end.
 - The lamps on the places go with the signs on the way down: seen from the street's height they were a hard yellow patch on the ground.
+- The test that every tooltip is marked for translation is gone (`test_anim_r5_combat.gd`). The list of words is still exported until the one clean-up, because another test compares it.
+
+## 2026-12-30 - The city view can be the campaign's map in the real game (group "city")
+- **Schema:** `CityViewLookData` has `on` (false: the old HQ page as it was), `network_at`, `network_gap`, `to_city_at`; checked by `validate` in the schema smoke test. While `on`, runs are played on the World too.
+- `CityCampaign` translates today's campaign for the city view and is the only class that knows both; it asks `CampaignRules` for every number. Rules are unchanged.
+- Several campaign sites share one place of the city. The place stands for a lost one first, then the lowest id; the next comes up when it is won.
+- What the city has no sign for stays on the old HQ page, which opens over the city with NETWORK. List: `docs/storyboards/transitions/city_campaign.md`.
+- Somebody stationed can be called back for nothing under today's rules, so their photo says CALL BACK, without a price or a lock.
+### Open questions for the designer
+- A place that is ours can be offered again for its next site. Shall the coming campaign have one site for each place?
+- Claiming, upgrading and stationing are on the old page only. Which of them stay in the new campaign, and so need a sign in the city?
 
 ## 2026-12-30 - Runs are played in the World (storyboard group "rooms")
 - `StreetRouteConfigData.world.on` is true. A run whose street cannot hold it (`WorldRouteData.error`) keeps the old street (`NetrunScene._route_of`), so `StreetRouteView` stays until no run needs it.

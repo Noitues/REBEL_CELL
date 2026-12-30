@@ -154,7 +154,7 @@ func _ready() -> void:
 	here.pause_at = func() -> Vector2:
 		return Vector2((size.x - PauseMenu.MENU_SIZE.x) / 2.0, SubtitleStrip.top_below(PAUSE_TOP))  # under the subtitle band (H22: the top bar grows with its words)
 	# ART-0 F (ported from art-pass W8a, §10 rule 6): the open modals close before the title.
-	here.leave = func() -> void: PageTransition.after_modals(self, RunManager.go_to_title)
+	here.leave = func() -> void: PageTransition.after_modals(self, _to_title)
 	var args := OS.get_cmdline_user_args()
 	for a in args:
 		# Design review: portrait and slice-icon styles.
@@ -314,6 +314,8 @@ func resume() -> void:
 func arrival_ready() -> bool:
 	if _panel == null or not is_instance_valid(_panel) or not _panel.is_inside_tree():
 		return false
+	if panel_name == CITY_PAGE:
+		return true
 	var city: NeonCity = background.city if background.visible else wireframe.city
 	if city != null and city.is_visible_in_tree():
 		if not city.camera_settled():
@@ -359,7 +361,11 @@ func _start_launched(operative_id: StringName, site_id: StringName) -> void:
 	if s == null:
 		return
 	_report(s.last_events)
-	# H24 S15: the briefing belongs to the run's route (it ends when the player leaves it).
+	_brief(site_id)
+
+
+## H24 S15: the briefing belongs to the run's route (it ends when the player leaves it).
+func _brief(site_id: StringName) -> void:
 	Dialogue.briefing(RunManager.campaign.corporation_id, site_id, RunManager.campaign.campaign_seed, "route")
 
 
@@ -1188,6 +1194,8 @@ func _set_panel(p: Control, name: String) -> void:
 		background.set_district(RunManager.campaign.corporation_id)
 		wireframe.set_district(RunManager.campaign.corporation_id)
 	_refresh_status()
+	if CityCampaignMap.is_on():
+		_dress_for_city()
 
 
 ## B8: the playout page's title once the raid is over: the RaidVerdict's words on one line
@@ -1878,10 +1886,160 @@ func show_hq() -> void:
 	if RunManager.campaign == null:
 		show_start()
 		return
+	if CityCampaignMap.is_on() and not network_open:
+		show_city()
+		return
 	# Back from the raid setup (B, the CREW tab, a page that left it): the crew's hand.
 	if hand_tab == HandTab.DEFENCE and not RunManager.campaign.pending_raids.is_empty():
 		hand_tab = HandTab.CREW
 	_build_hq_page("hq")
+
+
+## The city as the campaign's map (`CityCampaignMap.is_on`), in place of the HQ page; null while another page is on.
+var city_map: CityCampaignMap = null
+## The old HQ page is open over the city: NETWORK, or the raid's setup. What is done there stays there until TO THE CITY.
+var network_open := false
+const CITY_PAGE := "city_map"
+const TO_CITY := "TO THE CITY"
+
+
+## Shows the campaign on the city, or tells the city what was done; `by`: the good that did it ("repair", "recruit").
+func show_city(by: String = "") -> void:
+	var facts := CityCampaignMap.now()
+	var urgent := CityCampaignMap.RESUME if RunManager.has_active_run() else "" if RunManager.campaign.pending_raids.is_empty() else CityCampaignMap.DEFEND
+	if city_map != null and is_instance_valid(city_map) and panel_name == CITY_PAGE:
+		city_map.show_facts(facts, by, urgent)
+		return
+	AudioDirector.prewarm_music(["raid", "netrun", "combat"], RunManager.campaign.corporation_id)
+	_set_panel(Control.new(), CITY_PAGE)
+	var map := CityCampaignMap.new()
+	city_map = map
+	map.send = _send_from_city
+	map.stand = _stand_of_run
+	map.in_street.connect(func() -> void:
+		_brief(resume_site())
+		RunBridge.across(self, RunManager.NETRUN_SCENE))
+	map.bought.connect(_buy_in_city)
+	map.recalled.connect(recall)
+	map.person_opened.connect(func(id: StringName) -> void: open_loadout(RunManager.campaign.get_operative(id)))
+	map.network_pressed.connect(open_network)
+	map.urgent_pressed.connect(_urgent_in_city)
+	add_child(map)
+	move_child(map, scrim.get_index() + 1)
+	map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# Out of a run's street: the camera is there still, and the city tells what the run changed as it comes up.
+	var bridge := RunBridge.under_way()
+	if bridge == null or not bridge.crosses:
+		map.open(facts, urgent)
+		if bridge != null:
+			map.wait()
+			bridge.there.connect(map.rise, CONNECT_ONE_SHOT)
+		return
+	var turn: CityTurn = CityRunMemory.take(facts, RunManager.corporation) if not RunManager.has_active_run() else null
+	if turn == null:
+		turn = CityTurn.of(CityViewModel.NOWHERE, 0, false, facts.model, facts.model)
+	map.open(facts, urgent, turn.before)
+	bridge.there.connect(func() -> void: map.tell(turn, bridge.brings), CONNECT_ONE_SHOT)
+
+
+## The old HQ page, with everything the city has no sign for.
+func open_network() -> void:
+	network_open = true
+	show_hq()
+
+
+## Back to the city from the old page.
+func close_network() -> void:
+	network_open = false
+	show_hq()
+
+
+## Somebody is sent from the city: the run is started, and True, when the camera can go down into its street. Any other run goes the way it always went.
+func _send_from_city(site_id: StringName, operative_id: StringName) -> bool:
+	if RunManager.scene_change_pending() or RunBridge.under_way() != null:
+		return false
+	var err := RunManager.launch_error(operative_id, site_id)
+	if err != "":
+		notify(err, true)
+		return false
+	if CampaignRules.run_kind_for(RunManager.campaign, CampaignRules.site_data(RunManager.corporation, site_id)) == "boss":
+		launch(site_id, operative_id)
+		return false
+	var before := city_map.facts
+	AudioDirector.play_sfx("jack_in")
+	_report(RunManager.start_run(operative_id, site_id).last_events)
+	CityRunMemory.keep(RunManager.netrun, before)
+	if _stand_of_run() == null:
+		RunManager.go_to_netrun(_brief.bind(site_id), site_id)
+		return false
+	return true
+
+
+## Where the open run's page has its camera; null when its run is not played in a street of the city.
+func _stand_of_run() -> WorldPose:
+	var s := RunManager.netrun
+	if not RunBridge.takes(s):
+		return null
+	return RunBridge.stand_of(RunWorld.route(s, RunManager.corporation, size), s, size)
+
+
+func _buy_in_city(kind: String) -> void:
+	_report(CampaignRules.repair_home(RunManager.campaign, RunManager.config()) if kind == "repair" else RunManager.recruit())
+	RunManager.autosave()
+	show_city(kind)
+
+
+func _urgent_in_city() -> void:
+	if not RunManager.has_active_run():
+		network_open = true
+		show_raid()
+	elif _stand_of_run() != null:
+		CityRunMemory.keep(RunManager.netrun, city_map.facts)
+		city_map.resume(CityCampaign.place_of(RunManager.corporation, resume_site()))
+	else:
+		resume_run()
+
+
+## QUIT TO MAIN MENU: from the city the camera flies home; from anywhere else the title comes as before.
+func _to_title() -> void:
+	if RunManager.scene_change_pending():
+		return
+	if panel_name == CITY_PAGE and RunBridge.home_from_city(self, city_map.facts.model):
+		return
+	RunManager.go_to_title()
+
+
+## The city's page has neither the old backgrounds nor the top bar; every other page has them, and the way back to the city where it belongs.
+func _dress_for_city() -> void:
+	var on := panel_name == CITY_PAGE
+	if not on and city_map != null:
+		city_map.queue_free()
+		city_map = null
+	scrim.visible = not on
+	subtitle_strip.visible = not on
+	pad_prompts.visible = not on
+	if on:
+		background.visible = false
+		wireframe.visible = false
+		hud.visible = false
+	background.process_mode = PROCESS_MODE_DISABLED if on else PROCESS_MODE_INHERIT
+	wireframe.process_mode = PROCESS_MODE_DISABLED if on else PROCESS_MODE_INHERIT
+	if panel_name in ["raid_playout", "raid_tide"]:
+		network_open = false  # when it is over the city is there again
+	if _to_city != null:
+		_to_city.queue_free()
+		_to_city = null
+	if network_open and panel_name in HQ_PAGES:
+		_to_city = RaidSticker.new(TO_CITY, UiTheme.HEADING, RaidSticker.PINK, -2.0)
+		_to_city.name = "ToCity"
+		_to_city.focus_mode = Control.FOCUS_NONE
+		_to_city.pressed.connect(close_network)
+		add_child(_to_city)
+		_to_city.reset_size()
+		_to_city.position = (load(CityViewLookData.CONFIG_PATH) as CityViewLookData).to_city_at
+
+
+var _to_city: RaidSticker = null
 
 
 ## HQ-B: builds the HQ page as `page_name`: "hq" (the CREW / MARKET / DEFENCE hands) or "raid"
