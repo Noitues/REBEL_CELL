@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
+#include "res://shaders/lib/rc_common.gdshaderinc"
 // A bent neon tube of our own signs (`HouseOurs`): a line of straight pieces in a square, its core burnt white.
 uniform vec4 segs[10];
 uniform int seg_n = 0;

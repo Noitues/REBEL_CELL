@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
+#include "res://shaders/lib/rc_common.gdshaderinc"
 // Our spray-painted mark on the wall of a house we took (`HouseOurs`): a cell (six sides) struck through, fat cap, overspray, and
 // paint that ran.
 uniform vec3 paint : source_color = vec3(0.83, 1.0, 0.0);

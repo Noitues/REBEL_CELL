@@ -1,4 +1,5 @@
 shader_type canvas_item;
+#include "res://shaders/lib/rc_common.gdshaderinc"
 // How a run ends (storyboard D3): a picture comes apart into 0 / 1 in its own colours, and the bits run down and die on the road.
 // Down and bits = gone. The whole fall is a function of `k` (0 whole .. 1 nothing left). The quad is larger than the picture:
 // `src_rect` is the picture's place in it, everything under it is room to fall. A cell leaves when the edge reaches it (the edge
