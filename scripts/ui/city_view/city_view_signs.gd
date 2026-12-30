@@ -152,6 +152,8 @@ func _label(id: int, c: Vector2) -> void:
 
 ## A disc with the place's sign.
 func _coin(id: int, at: Vector2, r: float, fill: Color) -> void:
+	if r < 2.0:  # it only begins to come up: its sign has no area yet
+		return
 	draw_circle(at + Vector2(0, 3), r + INKED + 1.0, Palette.VINYL_EXTRUDE, true, -1.0, true)
 	draw_circle(at, r + INKED, Palette.STICKER_DIE_CUT, true, -1.0, true)
 	draw_circle(at, r, fill, true, -1.0, true)

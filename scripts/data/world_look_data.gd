@@ -59,6 +59,17 @@ const CONFIG_PATH := "res://content/config/world_look.tres"
 @export var corp_word: String = "SOLACE"
 ## The share of the pink and violet signs that stay so.
 @export var pink_share: float = 0.2
+## A front's windows: metres from one to the next (least, most), the share that is lit, the share of floors lit all along, and their lights.
+@export var window_gap: Vector2 = Vector2(6.5, 9.5)
+@export var window_lit: float = 0.42
+@export var window_floor: float = 0.12
+@export var window_lights: PackedColorArray = PackedColorArray([Color(0.95, 0.56, 0.2), Color(0.95, 0.72, 0.38), Color(0.85, 0.42, 0.16), Color(0.36, 0.72, 0.8), Color(0.8, 0.8, 0.66)])
+## What a lit window throws on its wall, and how far (metres).
+@export var window_throw: float = 0.3
+@export var window_reach: float = 11.0
+## The share of houses with a fire escape, and how wide it is (metres).
+@export var stair_share: float = 0.6
+@export var stair_wide: float = 9.0
 ## Metres long, and from one to the next.
 @export var car_long: float = 10.5
 @export var car_gap: float = 58.0

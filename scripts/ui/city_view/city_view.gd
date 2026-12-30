@@ -186,9 +186,13 @@ func go() -> bool:
 	return true
 
 
-## Everything stands at its end at once; a photo in the air by hand goes home.
+## Everything stands at its end at once; a photo in the air by hand goes home, a sticker that comes off is gone.
 func end_motion() -> void:
 	_let_go()
+	for s: RaidSticker in _leaving:
+		if is_instance_valid(s):
+			s.queue_free()
+	_leaving.clear()
 	moves.finish()
 	_apply()
 	moves.finish()  # what set out as things arrived
@@ -389,6 +393,9 @@ func _sticker(word: String, step: int, fill: StringName, tilt: float) -> RaidSti
 	return s
 
 
+var _leaving: Array[RaidSticker] = []
+
+
 ## The sticker comes off and is gone.
 func _drop(s: RaidSticker) -> void:
 	s.disabled = true
@@ -396,7 +403,10 @@ func _drop(s: RaidSticker) -> void:
 	if moves.instant or s.peel() <= 0.0:
 		s.queue_free()
 	else:
-		s.vinyl.motion_finished.connect(func(_k: StringName) -> void: s.queue_free(), CONNECT_ONE_SHOT)
+		_leaving.append(s)
+		s.vinyl.motion_finished.connect(func(_k: StringName) -> void:
+			_leaving.erase(s)
+			s.queue_free(), CONNECT_ONE_SHOT)
 
 
 func _peel_name() -> void:
