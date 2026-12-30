@@ -11,6 +11,8 @@ const CONFIG_PATH := "res://content/config/world_look.tres"
 @export var bow: Vector2 = Vector2(2300, 750)
 @export var fronts: Vector2 = Vector2(1000, 260)
 @export var low: Vector2 = Vector2(1300, 380)
+## The wet ground of the street: it comes when `low` has made the city's roads there as dark as it is.
+@export var wet: Vector2 = Vector2(560, 300)
 ## Metres the eye is above the ground when the houses round our HQ begin and end to go back to masses, and how many metres of blocks change at once.
 @export var home_eye: Vector2 = Vector2(900, 260)
 @export var home_turn: float = 160.0
@@ -86,7 +88,7 @@ const CONFIG_PATH := "res://content/config/world_look.tres"
 ## What is wrong with these numbers, by name (empty when all is well).
 func validate() -> Array[String]:
 	var out: Array[String] = []
-	for key in ["houses", "stuff", "bow", "fronts", "low", "spot_out", "home_eye", "screen_out"]:
+	for key in ["houses", "stuff", "bow", "fronts", "low", "wet", "spot_out", "home_eye", "screen_out"]:
 		var v: Vector2 = get(key)
 		if v.y <= 0.0 or v.x <= v.y:
 			out.append("%s: must begin wider than it ends" % key)

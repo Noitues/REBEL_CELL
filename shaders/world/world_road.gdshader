@@ -15,7 +15,7 @@ void vertex() {
 
 void fragment() {
 	vec2 s = UV;
-	float ahead = street_front.x - abs(s.x - street_front.z);
+	float ahead = street_wet - abs(s.x - street_front.z);
 	if (ahead < 0.0 || s.y < -street_near) discard;
 	float puddle = smoothstep(0.4, 0.55, ws_noise(vec2(s.x * 0.035, s.y * 0.12) + 7.0) * 0.7 + ws_noise(s * 0.21) * 0.3);
 	float rough = mix(1.0, 0.25, puddle);
@@ -55,7 +55,10 @@ void fragment() {
 		col = mix(col, lamp * 1.15, body * (1.0 - smoothstep(0.32, 0.32 + w.y, off)));
 		col += lamp * 0.05 * body * step(off, 1.7);
 	}
-	if (street_front.x < 900.0) col += vec3(1.0, 0.7, 0.45) * (1.0 - smoothstep(0.0, 14.0, ahead)) * 0.09;
+	// its rim is the city's own ground: no edge to be seen while it grows, nor at its near side
+	vec2 m = at.xz * 10.0, tile = abs(fract(m / 9.0) - 0.5) * 9.0;
+	vec3 ground = vec3(0.012, 0.012, 0.02) * (0.65 + 0.7 * ws_noise(m * 0.06)) * (0.85 + 0.3 * step(0.5, ws_hash(floor(m / 9.0)))) * (1.0 - 0.5 * smoothstep(4.2, 4.5, max(tile.x, tile.y)));
+	col = mix(ground, col, smoothstep(0.0, 90.0, ahead) * smoothstep(0.0, 60.0, s.y + street_near));
 	ALBEDO = ws_haze(col * ws_power(at.xz), VERTEX.z, 0.0);
 	ALPHA = 1.0;
 }
