@@ -281,9 +281,7 @@ func show_frame(i: int, jump: bool = false) -> void:
 		var n := int(q["trap"])
 		var box := RaidBoardMarks.fresh_box(before, _frame)
 		var jam := RaidBoardEvent.is_jam(_frame, n)
-		_open_on = model.corners[n] if jam else (model.middle(box)[0] if box >= 0 and n < 0 else Vector2.INF)  # a highway over it is cut away
-		if box >= 0:
-			marks.empty_street(box)
+		_open_on = model.corners[n] if jam else (q["place"] if box >= 0 and n < 0 else Vector2.INF)  # a highway over it is cut away
 		event.took(q, _frame)
 		_begin(q, event.room(q, _frame))
 		if _stay != INF:
@@ -399,7 +397,7 @@ func _tell_facts() -> void:
 
 
 func _see_if_there() -> void:
-	if _waits and (_in >= 1.0 and _pan >= 1.0 or _open_on != Vector2.INF and minf(_in, _pan) > EARLY) and not cues.is_so("there"):
+	if _waits and (_in >= 1.0 and _pan >= 1.0 or _trap >= 0 and _open_on != Vector2.INF and minf(_in, _pan) > EARLY) and not cues.is_so("there"):
 		cues.know("there")
 		if _trap >= 0:
 			stage.stickers.glint(_trap)
