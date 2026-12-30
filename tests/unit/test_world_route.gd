@@ -99,6 +99,31 @@ func test_the_hall_stands_until_the_street_is_back_and_a_won_door_stays_open() -
 	assert_true((_world.street.fronts.rooms["r2_1"] as Node3D).visible)
 
 
+func test_a_fights_lock_hangs_in_the_hall_where_the_ring_is_drawn() -> void:
+	var cfg: Dictionary = StreetRouteConfigData.shipped().rooms["lock"]
+	var plan: Dictionary = StreetRouteConfigData.shipped().passages["in_fight"]
+	var lock := RoomLock.hang(_view, "L3_1", plan, 2)
+	assert_not_null(lock)
+	assert_eq(lock.get_parent(), _view.room_now(), "it goes with its hall")
+	var whole := _view.room_now().hall.mesh
+	_view.passage_begin("L3_1", true, plan)
+	_view.passage_camera(1.0)
+	assert_eq(_view.room_now().hall.mesh, whole, "the way in keeps the hall it hangs in")
+	var at := lock.ring_px()
+	assert_almost_eq(float(at["radius"]), float(cfg["ring_px"]), 1.0)
+	assert_almost_eq((at["center"] as Vector2).x, 640.0, 1.0)
+	assert_almost_eq((at["center"] as Vector2).y, 312.0, 1.0)
+	lock.put(LockTake.won(cfg["take"], LockTake.won_seconds(cfg["take"])))
+	assert_gt(float(lock.parted_px()["by"]), 200.0, "the halves have gone with the leaves")
+	for box in lock.loot_px(3):
+		assert_true(Rect2(0, 0, 1280, 720).encloses(box))
+	_view.passage_begin("L3_1", false)
+	_view.passage_end()
+	assert_null(_view.room_now())
+	await get_tree().process_frame
+	assert_false(is_instance_valid(lock), "the lock is gone with it")
+
+
 func test_every_campaign_site_has_a_stretch_of_street_of_its_own() -> void:
 	var corp: CorporationData = load("res://content/corporations/solace.tres")
 	var seen := {}
