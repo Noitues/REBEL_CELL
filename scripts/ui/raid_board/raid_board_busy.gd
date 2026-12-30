@@ -26,6 +26,11 @@ var _over := false
 var _kept: Dictionary = {}  # unit id -> metres it keeps off the trap
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(trails) and trails.get_parent() == null:  # no city was built: it never got there
+		trails.free()
+
+
 func built(stage: RaidBoardStage) -> void:
 	trails.over = true  # over the stickers on the road
 	if trails.get_parent() == null:
@@ -89,7 +94,7 @@ func _plan(frame: Dictionary) -> Dictionary:
 		us.append(id)
 		saved[id] = n
 		from[id] = view.marks.spots()[id] if view.stage.near() > 0.5 and view.marks.spots().has(id) else view.marks.out_from_under(view.model.corners[n], n)
-		way[id] = _street(front, trap, n)
+		way[id] = street(view.model, front, trap, n)
 	us.sort_custom(func(a: int, b: int) -> bool:
 		var far_a := front.far_to(saved[a])
 		var far_b := front.far_to(saved[b])
@@ -98,9 +103,9 @@ func _plan(frame: Dictionary) -> Dictionary:
 
 
 ## The way down the streets from corner `from`, where `front` starts, to corner `to`.
-func _street(front: RaidBoardFront, from: int, to: int) -> PackedVector2Array:
+static func street(model: RaidBoardModel, front: RaidBoardFront, from: int, to: int) -> PackedVector2Array:
 	var way: Array[int] = [to]
-	var streets: Array = view.model.data["streets"]
+	var streets: Array = model.data["streets"]
 	while way[0] != from and way.size() <= streets.size():
 		var best := -1
 		for i in streets.size():
@@ -110,9 +115,9 @@ func _street(front: RaidBoardFront, from: int, to: int) -> PackedVector2Array:
 			if next >= 0 and front.far_to(next) < front.far_to(way[0]) and (best < 0 or front.far_to(next) < front.far_to(best) or (front.far_to(next) == front.far_to(best) and next < best)):
 				best = next
 		if best < 0:
-			return PackedVector2Array([view.model.corners[from], view.model.corners[to]])  # no street joins them
+			return PackedVector2Array([model.corners[from], model.corners[to]])  # no street joins them
 		way.push_front(best)
-	return view.model.path(way) if way.size() > 1 else PackedVector2Array([view.model.corners[from], view.model.corners[to]])
+	return model.path(way) if way.size() > 1 else PackedVector2Array([model.corners[from], model.corners[to]])
 
 
 ## "victim": the scout and the trap it cuts; "maker": that trap alone.
@@ -209,9 +214,10 @@ func stands(units: Dictionary, _delta: float) -> void:
 		if not units.has(id):
 			continue
 		var q: Dictionary = units[id]
-		var to: Vector2 = view.model.corners[_run["saved"][id]] - _run["from"][id]
+		var to: Vector2 = view.model.corners[_run["saved"][id]] - (q["at"] as Vector2)
 		if to.length() > 1.0:
 			q["look"] = to.normalized()
+			q["at"] = view.model.corners[_run["saved"][id]] - to.limit_length(_high() * _n(&"BUSY_NEAR"))  # right over it
 		var hit: float = _t - _run["hits"][id] if _t >= 0.0 else -1.0
 		if hit >= 0.0:
 			q["pose"] = STIFF
