@@ -44,7 +44,7 @@ void fragment() {
 		float glow = 1.0 - y;
 		col = line * mix(0.6, 1.3, smoothstep(0.5, 0.7, glow));
 		// whose ground it is matters on the map; down in the street, or with the power gone, there is no such line
-		a = smoothstep(0.0, 0.7, glow) * COLOR.a * 0.28 * (1.0 - low) * (1.0 - 0.9 * dark);
+		a = smoothstep(0.0, 0.7, glow) * COLOR.a * 0.2 * (1.0 - low) * (1.0 - 0.9 * dark);
 	} else {
 		float rail = smoothstep(0.78 - aa, 0.78, y) * (1.0 - smoothstep(1.0 - aa, 1.0, y));
 		float dash = kind == PLAN_TUNNEL ? step(0.5, fract(UV.x / 26.0)) : 1.0;

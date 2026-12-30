@@ -10486,4 +10486,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - Second pass: roofs lie behind mitred parapets (`parapet`) in place of ink bands that crossed at the corners; street fronts get awnings, fire escapes and signs; yards hold cars, bins and
   crates (`yard_*`) in place of small sheds; a quay wall at the river; overpasses dark with parapets; torches in a BLACKOUT light the street itself (`rb_torch`, `torch_far`) and the beam
   overlay is gone; hard unit shadows; a landing flashes on the street (`impact`); fire in clearer bands; a corner's units keep apart on the map; one hold tag per group.
+- Designer, during round 3: "make every vehicle and unit be actually on the road as if it were driving or standing. Then match the lighting and such, right now its too bright. Then make each symbol
+  luminescent." Up close machines stand upright on the asphalt in their lane, along their street, never under a deck or in a wall; their shadow has their footprint; their paint takes only the sky, the
+  nearest street lamp and the fires that face it, in hard steps (`raid_body`, `rb_fire_on`); their symbols are the only parts that shine by themselves. Parked cars keep to their lane.
 - A JAM's close look is centred on its junction and the traffic. It no longer has to hold a unit (the other traps still do): framed wide enough for both, it showed neither well.

@@ -29,6 +29,10 @@ void vertex() {
 	young = 1.0 - smoothstep(0.0, 420.0, ran);
 	heat = burnt < 0.0 ? 0.0 : smoothstep(0.0, 60.0, burnt - INSTANCE_CUSTOM.z);
 	VERTEX *= bulk * max(0.0, grown * (1.0 - melt) * (1.0 - mix(1.0, 0.75, bulk * bulk) * smoothstep(0.35, 1.0, heat)));
+	vec3 mid = MODEL_MATRIX[3].xyz;
+	for (int i = 0; i < 12; i++) { // a machine in it stands in a hollow: it is seen from the knees up
+		if (stands[i].z > 0.0) VERTEX *= mix(0.3, 1.0, smoothstep(0.45, 1.1, distance(mid.xz, stands[i].xy) / stands[i].z));
+	}
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	way = normalize(mat3(MODEL_MATRIX) * NORMAL);
 	round_way = normalize(mat3(MODEL_MATRIX) * vec3(UV, UV2.x));
@@ -40,7 +44,7 @@ void vertex() {
 void fragment() {
 	// facets lie on a round heap, so the bands follow the heap and not every stone of it
 	float lit = dot(normalize(mix(way, normalize(round_way), 0.5)), normalize(vec3(-0.5, 0.75, 0.42)));
-	vec3 col = tone * (lit > 0.7 ? vec3(1.0) : (lit > 0.32 ? vec3(0.66, 0.77, 0.79) : (lit > -0.12 ? vec3(0.36, 0.5, 0.54) : vec3(0.15, 0.25, 0.29))));
+	vec3 col = tone * (lit > 0.7 ? vec3(1.0) : (lit > 0.32 ? vec3(0.56, 0.68, 0.71) : (lit > -0.12 ? vec3(0.27, 0.4, 0.44) : vec3(0.09, 0.16, 0.2))));
 	col *= 0.86 + 0.28 * COLOR.r * fract(seed * 7.0 + dot(way, vec3(3.1, 5.7, 2.3)));
 	float low = smoothstep(2.0, 0.0, at.y); // it clings to the street, and is grey there
 	col *= mix(1.0, 0.5, low);
@@ -55,6 +59,6 @@ void fragment() {
 		if (stands[i].z > 0.0) near = min(near, distance(at.xz, stands[i].xy) / stands[i].z);
 	}
 	col *= near < 0.5 ? 0.5 : (near < 0.8 ? 0.75 : 1.0);
-	ALBEDO = col * rb_hush(at.xz) * mix(1.0, 0.45, rb_dark(at.xz));
+	ALBEDO = col * mix(0.8, 1.0, young) * rb_hush(at.xz) * mix(1.0, 0.45, rb_dark(at.xz));
 	ALPHA = 1.0; // drawn after the blueprint, which shows through walls
 }

@@ -38,6 +38,8 @@ var _foams: Dictionary = {}  # corner -> {node, mat, front, burnt, melt, dying}
 var _fires: Dictionary = {}  # corner -> {node, mat, front, dying}
 
 
+## Where a raid's end burns, INF = nowhere.
+var pyre := Vector2.INF
 var _bulk := 1.0
 
 
@@ -48,6 +50,7 @@ func _init(p_look: RaidBoardLookData) -> void:
 
 ## A new raid: nothing has happened yet.
 func open(p_model: RaidBoardModel) -> void:
+	pyre = Vector2.INF
 	model = p_model
 	for c in get_children():
 		c.queue_free()
@@ -145,7 +148,7 @@ func _swarm(mesh: Mesh, shader: Shader, count: int, over: int = OVER) -> Diction
 func _spill(z: Dictionary, jump: bool) -> Dictionary:
 	var ball := RaidBoardDebris.mesh_of(RaidBoardDebris.LUMPS[int(z["at"]) % 3])
 	var pts := _points(z["area"], look.foam_step)
-	var rows := 7
+	var rows := 9
 	var q := _swarm(ball, FOAM, pts.size() * rows)
 	var from := model.corners[int(z["at"])]
 	var spots := PackedVector2Array()
@@ -155,10 +158,12 @@ func _spill(z: Dictionary, jump: bool) -> Dictionary:
 		# three sizes of lump: a few big ones, their half, and a skirt of small ones that runs out over the kerb
 		var size := 1.0 if i % rows == 0 else (0.6 if i % rows < 5 else 0.28)
 		if i % rows >= 5:
-			p = pts[i / rows] + side * 1.3
-		var r := maxf(look.foam_bubble.x, look.foam_bubble.y * size * lerpf(0.75, 1.1, luck(i + 37))) * lerpf(1.0, 0.6, side.length() / (look.foam_wide * 1.5))
+			p = pts[i / rows] + side * (1.3 if i % rows < 7 else 2.1)
+		if i % rows >= 7:  # a low layer that closes the gap between two lanes
+			size = 0.55
+		var r := maxf(look.foam_bubble.x, look.foam_bubble.y * size * lerpf(0.6, 1.2, luck(i + 37))) * lerpf(1.0, 0.6, side.length() / (look.foam_wide * 1.5))
 		spots.append(p)
-		(q["mm"] as MultiMesh).set_instance_transform(i, Transform3D(Basis.from_euler(Vector3(luck(i + 7), luck(i + 17), luck(i + 27)) * TAU).scaled(Vector3(1.15, 0.85, 1.15) * r * look.metre), Vector3(p.x, r * (1.0 - SINK) * 0.85, p.y) * look.metre))
+		(q["mm"] as MultiMesh).set_instance_transform(i, Transform3D(Basis.from_euler(Vector3(luck(i + 7), luck(i + 17), luck(i + 27)) * TAU).scaled(Vector3(1.15, 0.85, 1.15) * r * look.metre), Vector3(p.x, r * (1.0 - SINK) * (0.85 if i % rows < 7 else 0.25), p.y) * look.metre))
 		(q["mm"] as MultiMesh).set_instance_custom_data(i, Color(p.distance_to(from), luck(i + 5), 0.0))
 	q["spots"] = spots
 	q["from"] = from
@@ -214,6 +219,7 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 ## A fire of our own at city point `at`, where a raid ends: no rule knows of it.
 func bonfire(at: Vector2) -> void:
 	if not _fires.has(PYRE):
+		pyre = at
 		var yaw := deg_to_rad(look.yaw_deg + look.low_turn)
 		var away := Vector2(cos(yaw), -sin(yaw))  # behind whoever comes for them
 		var spots := PackedVector2Array()
@@ -295,6 +301,7 @@ func stand_in(spots: Array) -> void:
 		out.append(Vector4.ZERO)
 	for q: Dictionary in _foams.values():
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"stands", out)
+		(q["mat"] as ShaderMaterial).set_shader_parameter(&"over", 8.0 if spots.is_empty() else 1.0)
 
 
 ## Moves every effect on by `delta` seconds and frees what is gone.

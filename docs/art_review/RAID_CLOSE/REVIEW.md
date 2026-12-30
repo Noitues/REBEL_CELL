@@ -53,3 +53,7 @@ Four fresh critics each round, same brief, not told the goal or earlier scores.
 |---|---|---|---|---|---|
 | 1 | 6.5 | 6.5 | 6.5 | 7 | 6.6 |
 | 2 | 6 | 6.5 | 7 | 6.5 | 6.5 |
+| 3 | 6.5 | 7 | 7 | 7 | 6.9 |
+| 4 | 6.5 | 7 | 7 | 7 | 6.9 |
+
+Round 4 is the first with the designer's note of 2026-12-30: everything stands on the road, takes the light of the place, and its symbol shines.

@@ -40,8 +40,10 @@ float rb_torch(vec2 p) {
 	for (int i = 0; i < SPOTS; i++) {
 		vec2 d = torches[i].zw;
 		if (dot(d, d) < 0.25) continue;
+		float reach = torch_far * dot(d, d); // the shorter `d`, the shorter the light
+		d = normalize(d);
 		vec2 o = p - torches[i].xy;
-		float along = dot(o, d) / torch_far, side = abs(dot(o, vec2(-d.y, d.x))) / torch_far;
+		float along = dot(o, d) / reach, side = abs(dot(o, vec2(-d.y, d.x))) / reach;
 		if (along < 0.03) continue;
 		float edge = side / (0.05 + along * 0.42);
 		most = max(most, (1.0 - along) * (1.0 - edge * edge * 0.85));
@@ -56,6 +58,18 @@ vec3 rb_fire(vec2 p, float time) {
 		if (fire_spots[i].w > 0.0) f += fire_spots[i].w * exp(-3.0 * pow(distance(p, fire_spots[i].xy) / fire_spots[i].z, 2.0)) * (0.85 + 0.15 * sin(time * 9.0 + float(i) * 2.1));
 	}
 	return fire_color * f;
+}
+
+// The fire's light on a face at `at` that looks along `way`: hard, and only on the side to the flames.
+vec3 rb_fire_on(vec3 at, vec3 way, float time) {
+	float f = 0.0;
+	for (int i = 0; i < SPOTS; i++) {
+		if (fire_spots[i].w <= 0.0) continue;
+		vec2 to = fire_spots[i].xy - at.xz;
+		float l = length(to), face = dot(way, normalize(vec3(to.x, 0.35 * l + 0.5, to.y)));
+		f += fire_spots[i].w * exp(-2.2 * pow(l / fire_spots[i].z, 2.0)) * (face > 0.55 ? 1.0 : (face > 0.1 ? 0.4 : 0.0));
+	}
+	return fire_color * min(f, 1.6) * (0.9 + 0.1 * sin(time * 9.0));
 }
 
 float rb_focus(vec2 p) {

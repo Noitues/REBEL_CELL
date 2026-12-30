@@ -30,6 +30,12 @@ const APART := 0.55
 const MODEL_R := 0.62
 ## A ram stands this far (model heights) before the wall, and goes back this far for its next run.
 const RAM_GAP := 1.1
+## Where a TRUCK's plough meets the wall: heights before the middle of it.
+const NOSE := 1.14
+## The fuse at the top takes this much of the screen (px of 1080).
+const TOP_BAR := 80.0
+## Metres a machine keeps from the edge of the highway over its street.
+const UNDER_DECK := 32.0
 const RAM_RUN := 0.3
 ## How fast the blow of a ram passes, in runs.
 const RAM_KICK := 6.0
@@ -241,7 +247,7 @@ func _name_combo(jump: bool) -> void:
 	add_child(_named)
 	_named.reset_size()
 	var room := stage.room()
-	_named.position = (at - _named.size * 0.5).clamp(room.position, (room.end - _named.size).max(room.position))
+	_named.position = (at - _named.size * Vector2(0.5, 0.8)).clamp(Vector2(room.position.x, TOP_BAR * k()), (room.end - _named.size).max(room.position))
 	if _word_wait > 0.0:
 		_named.hide()
 	elif not jump:
@@ -261,6 +267,8 @@ func _loop_of(c: Dictionary) -> Rect2:
 		pts.append(place)
 	var box := PencilShapes.bounds(pts)
 	var half := box.size * 0.58 + Vector2.ONE * COMBO_R * k()
+	if stage.near() >= 0.5:  # whole machines, not their middles
+		half = half.max(box.size * 0.5 + Vector2.ONE * stage.px(look.body_high * stage.bulk))
 	if int(c["street"]) >= 0:  # round the whole container
 		half = half.max(Vector2(1.0, 0.8) * stage.px(look.box_size.x * stage.bulk * 0.95))
 	return Rect2(box.get_center() - half, half * 2.0).intersection(stage.room())
@@ -359,6 +367,7 @@ func _end(jump: bool) -> void:
 		_over_now = true
 		if _now["result"].get("late", false) and not jump and not Settings.reduce_effects:  # our files burn, not theirs to find
 			stage.effects.bonfire(model.target_at((model.data["targets"] as Array).size() - 1))
+			stage.quiet(model.target_at((model.data["targets"] as Array).size() - 1), look.pyre_light * 0.8, INF)
 		raid_over.emit(jump)
 
 
@@ -823,6 +832,8 @@ func _draw_over() -> void:
 	_sites()
 	for t: Dictionary in _now["traps"]:
 		var at := _at(int(t["corner"]))
+		if _eventful > 0.5 and at.y < look.trap_px * s + TOP_BAR * s:
+			continue  # half under the fuse it says nothing
 		var down := clampf(float(_slaps.get(int(t["corner"]), look.slap_seconds)) / look.slap_seconds, 0.0, 1.0)
 		if armed.has(int(t["corner"])):
 			_armed(at, look.trap_px * s)
@@ -937,7 +948,7 @@ func _sites() -> void:
 		if aimed:
 			if not lost and not _over_now:
 				_crosshair(at, r * 1.55)
-		if aimed or crewing:
+		if (aimed or crewing) and not (_over_now and stage.near() > 0.5):  # there the report names it
 			_name(at + Vector2(0, r * (2.05 if _lift() == Vector2.ZERO else 3.9)), q["name"], Palette.TEXT_HI)
 
 
@@ -1082,6 +1093,15 @@ func _spread() -> Dictionary:
 	if stage.near() >= 0.5:
 		for a in at.size():
 			at[a] = _on_street(at[a], home[a])
+			for e: float in _now["roadblocks"]:  # nobody stands in a roadblock
+				var m := model.middle(int(e))
+				var gone := (at[a] - m[0]).dot(m[1])
+				var room := look.body_gap * stage.bulk * girths[a] * 0.6
+				if not rams.has(int(e)) and absf(gone) < room and absf((at[a] - m[0]).dot(m[1].orthogonal())) < look.road_half:
+					at[a] += m[1] * ((room if gone >= 0.0 else -room) - gone)
+	if stage.near() >= 0.5:
+		for a in at.size():
+			at[a] = out_from_under(at[a], home[a])
 	var out := {}
 	for i in ids.size():
 		out[ids[i]] = at[i]
@@ -1106,8 +1126,42 @@ func _on_street(p: Vector2, n: int) -> Vector2:
 		return p
 	var yaw := deg_to_rad(look.yaw_deg + look.low_turn)
 	var away := Vector2(cos(yaw), -sin(yaw))  # the far half of the road: the near one is where the houses in front begin
-	var off := (p - best).limit_length(look.road_half * 0.4)
-	return best + off + away * maxf(0.0, look.road_half * 0.12 - off.dot(away))
+	var off := (p - best).limit_length(look.road_lane * 0.5)
+	return best + off + away * maxf(0.0, look.road_lane * 0.15 - off.dot(away))
+
+
+## `p`, or the place on its street next to the highway if it lies under it: there nobody is seen.
+func out_from_under(p: Vector2, n: int) -> Vector2:
+	for line in model.city.decks:
+		for k in line.size() - 1:
+			var on := Geometry2D.get_closest_point_to_segment(p, line[k], line[k + 1])
+			var far := look.deck_half + UNDER_DECK
+			if on.distance_to(p) >= far or line[k].distance_to(line[k + 1]) < 0.1:
+				continue
+			var side := (line[k + 1] - line[k]).normalized().orthogonal()
+			var gone := (p - on).dot(side)
+			var way := _down_street(p, n, side if gone >= 0.0 else -side)
+			if absf(way.dot(side)) > 0.4:
+				return p + way * (far - absf(gone)) / absf(way.dot(side))
+	return p
+
+
+## `ahead` as the street at `p` runs there: what drives, drives along its lane.
+func _down_street(p: Vector2, n: int, ahead: Vector2) -> Vector2:
+	var least := look.road_half
+	var out := ahead
+	for i in (model.data["streets"] as Array).size():
+		var s: Dictionary = model.data["streets"][i]
+		if int(s["a"]) != n and int(s["b"]) != n:
+			continue
+		var line := model.course(i)
+		for k in line.size() - 1:
+			var far := Geometry2D.get_closest_point_to_segment(p, line[k], line[k + 1]).distance_to(p)
+			var d := (line[k + 1] - line[k]).normalized()
+			if far < least - 0.5 and absf(d.dot(ahead)) > 0.5:
+				least = far
+				out = d * signf(d.dot(ahead))
+	return out
 
 
 ## Puts the models where their units are now: on the walk, at rest, or on the run at a wall.
@@ -1148,7 +1202,7 @@ func _stand(delta: float) -> void:
 			ahead = (m - model.corners[int(u["corner"])]).normalized()
 			var h := look.body_high * stage.bulk
 			var run := float(c["t"]) / look.ram_charge
-			var stands := m - ahead * h * RAM_GAP * 0.7
+			var stands := m - ahead * h * NOSE
 			if run < 0.55:  # back, then at it
 				at = stands - ahead * h * look.ram_back * smoothstep(0.0, 1.0, run / 0.55)
 			elif run < 1.0:
@@ -1156,12 +1210,16 @@ func _stand(delta: float) -> void:
 			else:
 				at = stands.lerp(at, 1.0 - exp(-(run - 1.0) * 3.0))
 				ram = maxf(0.001, exp(-(run - 1.0) * look.ram_charge * 4.0))
+		if stage.near() > 0.5 and int(u["smash"]) < 0 and not _charges.has(id):
+			ahead = _down_street(at, int(u["corner"]), ahead)
 		out[id] = {"unit": u, "at": at, "tint": _tint(u), "look": ahead, "ram": ram}
 	for q in _doomed:
 		var u: Dictionary = q["unit"]
 		out[int(u["id"])] = {"unit": u, "at": _fated(q), "tint": _tint(u), "look": ((q["to"] as Vector2) - (q["from"] as Vector2)).normalized(), "ram": 0.0}
 	stage.figures.place(out, stage.near(), delta)
-	stage.set_torches(stage.figures.torches.duplicate())
+	var shine := stage.figures.torches.duplicate()
+	shine.append_array(stage.props.headlights())
+	stage.set_torches(shine)
 	stage.effects.stand_in(_spots.values() if stage.near() > 0.5 else [])
 
 
@@ -1200,6 +1258,8 @@ func _holds() -> void:
 func _unit(u: Dictionary, at: Vector2, count: int) -> void:
 	var id := int(u["id"])
 	var r := look.unit_px * k()
+	for i in 3:  # each symbol is a lamp: it glows on the map too
+		_icons.draw_circle(at, r * (2.3 - i * 0.4), Color(_tint(u), 0.07 + 0.03 * i), true, -1.0, true)
 	RaidBoardGlyphs.unit(_icons, u["kind"], at, r * (1.0 + JOLT * hits.jolt(id)), Palette.STICKER_DIE_CUT if hits.white(id) else _tint(u))
 	if int(u["hold"]) > 0:
 		# held: one bead under it per step it still holds, in the piece's colour

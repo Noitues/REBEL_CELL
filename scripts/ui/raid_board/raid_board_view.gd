@@ -9,6 +9,8 @@ signal go_pressed
 ## The player did something on the map: RaidBoardHands says what a move is.
 signal played(move: Dictionary)
 
+## A combo's close look may be this much wider: it is about more than one of them.
+const COMBO_ROOM := 1.35
 const LOOK := preload("res://content/config/raid_board_look.tres")
 const CARDS := [["WALL", "ROADBLOCK"], ["JAM", "JAM"], ["FOAM", "FOAM"], ["ORDERS", "FALSE ORDERS"], ["FIRE", "CAR FIRE"], ["DARK", "BLACKOUT"]] # TR
 const WALL_SAYS := "Nobody walks through it. A truck rams it open." # TR
@@ -227,17 +229,17 @@ func _event_area(at: Vector2, n: int) -> Rect2:
 		var met: Array[Array] = []  # [how much it matters, metres away, id, where]
 		for u: Dictionary in _frame["units"]:
 			if not u["out"] and int(u["corner"]) >= 0:
-				var there := model.corners[int(u["corner"])]
+				var there := marks.out_from_under(model.corners[int(u["corner"])], int(u["corner"]))  # where it will be seen
 				var caught: bool = int(u["hold"]) > 0 or int(u["back"]) > 0 or u["dark"]
 				met.append([0 if named.has(int(u["id"])) else (1 if caught else 2), there.distance_to(at), int(u["id"]), there])
 		met.sort()
-		var jam := (_frame["jams"] as Array).any(func(z: Dictionary) -> bool: return int(z["at"]) == n)  # there the traffic is what happens
+		var jam := (_frame["jams"] as Array).any(func(z: Dictionary) -> bool: return int(z["at"]) == n) and named.is_empty()  # there the traffic is what happens
 		if jam:
 			most = look.close_most
 		elif not met.is_empty() and int(met[0][0]) < 2:  # whom it caught, then the place itself if it is near enough
 			box = Rect2(met[0][3], Vector2.ZERO)
 		for q in (met.slice(0, 1) if not jam else [] as Array[Array]) + met.filter(func(m: Array) -> bool: return int(m[0]) == 0) + [[0, 0, 0, at]] + met.filter(func(m: Array) -> bool: return int(m[0]) == 1):
-			box = _with(box, q[3], most if int(q[0]) != 1 else look.close_most)
+			box = _with(box, q[3], most if int(q[0]) != 1 else look.close_most * (1.0 if named.is_empty() else COMBO_ROOM))
 		for z: Dictionary in ((_frame["foams"] as Array) + (_frame["fires"] as Array)) if not (_frame["combos"] as Array).is_empty() else []:
 			if int(z["at"]) == n:
 				for c: float in z["area"]:

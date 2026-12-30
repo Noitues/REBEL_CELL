@@ -151,16 +151,16 @@ const ZONES := 3
 @export var torch_far: float = 165.0
 @export var pool_color: Color = Color(0.42, 1.0, 0.16)
 @export var pool_wide: float = 92.0
-@export_range(0.0, 1.0) var pool_strength: float = 0.03
+@export_range(0.0, 1.0) var pool_strength: float = 0.05
 ## The object a trap leaves at its corner (metres high, and how far beside the way it stands).
 @export var prop_high: float = 120.0
 @export var prop_side: float = -95.0
 ## The most a sign is of its size on the map once the camera is down in the street.
-@export var low_sign: float = 0.42
+@export var low_sign: float = 0.34
 ## How much bigger units are in the widest shots, where they are smallest.
 @export var wide_figures: float = 1.35
 ## A JAM's traffic: a car's length, metres from one to the next, how far it queues down each street.
-@export var car_long: float = 46.0
+@export var car_long: float = 54.0
 @export var car_step: float = 54.0
 @export var jam_queue: float = 210.0
 ## How fast a BLACKOUT runs, in shares of spread_speed.
@@ -169,7 +169,7 @@ const ZONES := 3
 @export var dark_blink: float = 260.0
 ## FALSE ORDERS' arrows on the street: metres between them, their size.
 @export var arrow_step: float = 30.0
-@export var arrow_big: float = 18.0
+@export var arrow_big: float = 22.0
 ## A roadblock as a barricade (metres high), the seconds between two hits of a ram, how many pieces it bursts into.
 @export var wall_high: float = 34.0
 @export var stone: Color = Color("#7d8296")
@@ -188,12 +188,12 @@ const ZONES := 3
 @export var ram_shove: float = 5.0
 ## The blow that breaks a roadblock: seconds from the run-up to the crash, how far back it starts (body heights), how long the camera stays.
 @export var ram_charge: float = 0.7
-@export var ram_back: float = 0.8
+@export var ram_back: float = 0.45
 @export var ram_stay: float = 2.2
-@export var ram_look: Vector2 = Vector2(140, 88)
+@export var ram_look: Vector2 = Vector2(124, 78)
 @export var chunks: int = 26
 ## How much the lights of the city and of the machines bloom.
-@export_range(0.0, 2.0) var bloom: float = 0.55
+@export_range(0.0, 2.0) var bloom: float = 0.8
 ## A container that is dropped on a street: its size (metres: along, up, across), its paint, how high it starts, how long it falls, and
 ## how much later each further wreck comes down; what is left of the height of a unit under it.
 @export var box_size: Vector3 = Vector3(120, 52, 52)
@@ -214,9 +214,9 @@ const ZONES := 3
 @export var zoom_seconds: float = 0.55
 @export var close_seconds: float = 2.6
 @export var close_grow: Vector2 = Vector2(50, 40)
-@export var close_least: Vector2 = Vector2(150, 92)
+@export var close_least: Vector2 = Vector2(132, 82)
 ## It shows the place and whom it meets, the units first, up to `event_most` metres apart, and more of the raid as long as that stays within `close_most`.
-@export var close_most: Vector2 = Vector2(280, 190)
+@export var close_most: Vector2 = Vector2(245, 166)
 @export var event_most: Vector2 = Vector2(440, 330)
 ## How wide (metres) what the player looks at is, a step of the wheel each.
 @export var look_steps: PackedFloat32Array = [1100.0, 560.0, 200.0]
@@ -228,7 +228,7 @@ const ZONES := 3
 @export var low_pitch: float = 44.0
 @export var low_turn: float = 28.0
 ## What units and things there are of their size on the map, so they fit the streets.
-@export_range(0.1, 1.0) var low_bulk: float = 0.44
+@export_range(0.1, 1.0) var low_bulk: float = 0.36
 ## That size when the look is x metres wide; full size again at y, where they would be too small to read.
 @export var bulk_wide: Vector2 = Vector2(400, 1000)
 ## The raid's streets as places: half their width and half their roadway (metres). Buildings keep clear of them.
@@ -237,6 +237,9 @@ const ZONES := 3
 ## Buildings by them are no higher than this down there, and before a street only as high as leaves it in sight, but at least this.
 @export var low_roof: Vector2 = Vector2(15, 70)
 @export var lamp_step: float = 64.0
+## How far the light of a street lamp reaches what stands on the road (metres).
+@export var lamp_reach: float = 62.0
+@export var lamp: Color = Color("#ffcc80")
 @export var lamp_high: float = 35.0
 ## At the site when a raid ends there: how wide the view is (metres), and where across it the site stands (0 to 1), beside the report.
 @export var door_wide: float = 215.0
@@ -273,6 +276,8 @@ const ZONES := 3
 ## The reach of one corner's effect on the ground.
 @export var effect_radius: float = 62.0
 ## A fire lights the walls this many times as far as it burns.
+## How far the fire at a raid's end lights the street (metres).
+@export var pyre_light: float = 190.0
 @export var fire_light: float = 2.2
 @export var fire_strength: float = 0.55
 ## The crew's classes on the board -> their beacon art (tools/art_pipeline/raid/bake_crew_beacons.py).

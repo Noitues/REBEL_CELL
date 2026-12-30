@@ -43,6 +43,8 @@ const LAMP := 4.0
 const WALK_Y := 1.15
 const ROAD_Y := 1.3
 const CORNER_Y := 1.42
+const LAYERS := 11
+const LAYER := 0.01
 ## The tallest a building can be cut down by, as its colour's alpha 1 (`raid_building.gdshader`), and the grid streets are looked up in (metres).
 const CUT_MOST := 200.0
 const CELL := 160.0
@@ -52,6 +54,8 @@ const THIN := 0.5
 ## The grid taken ground is looked up in (metres): no smaller than a filled lot.
 const LOT := 40.0
 const SIGHT_STEP := 9.0
+## Of what the camera's slope allows, how much a house before a street uses: its pavement and roadway stay in sight.
+const SIGHT_LESS := 0.75
 
 var look: RaidBoardLookData
 var _verts: PackedVector3Array = []
@@ -62,6 +66,7 @@ var _uv2: PackedVector2Array = []
 var _light: PackedColorArray = []
 var _index: PackedInt32Array = []
 ## Places in yards where a car stands: [city point, the way it faces] each.
+var lamps: PackedVector2Array = []  # where the light of every street lamp falls (city metres)
 var yard_cars: Array[Array] = []
 var _yard: Array[Array] = []  # what else stands there: [its foot, its number]
 var _near: Dictionary = {}  # cell -> the raid's streets through it: [line, the ground it takes]
@@ -161,6 +166,7 @@ func buildings(model: RaidBoardModel, area: Rect2) -> Array[ArrayMesh]:
 	var zone_at := _zone_finder(model, area)
 	_find_streets(model)
 	var stand: Array[Array] = []  # [its foot, its height, its number]
+	var houses := {}  # cell -> the feet in it, near the raid
 	for i in model.city.footprints.size():
 		var foot := model.city.footprints[i]
 		if foot.size() < 3 or not area.has_point(foot[0]):
@@ -171,6 +177,11 @@ func buildings(model: RaidBoardModel, area: Rect2) -> Array[ArrayMesh]:
 		if Geometry2D.is_polygon_clockwise(foot):
 			foot = foot.duplicate()
 			foot.reverse()
+		if detail.has_point(foot[0]):
+			foot = _clear_of_houses(foot, houses)
+			if foot.is_empty():
+				continue
+			_take(houses, foot)
 		stand.append([foot, model.city.heights[i], i])
 	stand.append_array(_fill(model, detail, stand))
 	for q in stand:
@@ -246,8 +257,8 @@ func _dress(poly: PackedVector2Array, cut: float, up: float, color: Color, id: f
 					if f > 0:  # the stairs from the floor below
 						var from := at + out * 2.0 + d * (4.0 if f % 2 == 0 else -4.0)
 						var to := at + out * 2.0 - d * (4.0 if f % 2 == 0 else -4.0)
-						_quad([world(from - out * 0.9, high - FLOOR + 0.5), world(from + out * 0.9, high - FLOOR + 0.5), world(to + out * 0.9, high), world(to - out * 0.9, high)], Vector3.UP, color,
-							[Vector2(-0.5, 0), Vector2(0.5, 0), Vector2(0.5, 1), Vector2(-0.5, 1)], Vector2(id, METAL))
+						_quad([world(from - out * 0.5, high - FLOOR + 0.5), world(from + out * 0.5, high - FLOOR + 0.5), world(to + out * 0.5, high), world(to - out * 0.5, high)], Vector3.UP, color,
+							[Vector2(-0.95, 0), Vector2(0.95, 0), Vector2(0.95, 1), Vector2(-0.95, 1)], Vector2(id, METAL))
 			elif floors > 0 and RaidBoardEffects.luck(i + k * 3 + 9) < 0.3:  # a sign that stands out from the wall
 				_box(_along_wall(at + out * 2.6, d, out, Vector2(0.4, 2.2)), cut + 13.0, cut + minf(24.0, up - cut - 1.0), color, id + k, METAL, BOARD)
 		along += long
@@ -279,7 +290,7 @@ func _furnish(foot: PackedVector2Array, n: int) -> void:
 			_box(_along_wall(mid + d * (k * 7.4 - 3.7), d, out, Vector2(3.1, 2.0)), 0.6, 4.6, look.bins[(n + k) % look.bins.size()], id + k, METAL, METAL)
 	else:
 		for q: Vector3 in [Vector3(-2.4, 0, 0), Vector3(2.4, 0.3, 0), Vector3(0.2, 0, 4.2)]:
-			_box(_along_wall(mid + d * q.x + out * q.y, d.rotated(q.y), out.rotated(q.y), Vector2(2.1, 2.1)), q.z, q.z + 4.0, look.rust.lerp(look.pavement, 0.4), id, METAL, METAL)
+			_box(_along_wall(mid + d * q.x + out * q.y, d.rotated(q.y), out.rotated(q.y), Vector2(2.1, 2.1)), q.z, q.z + 4.0, look.rust.lerp(look.pavement, 0.3).darkened(0.45), id, METAL, METAL)
 	for v in range(first, _verts.size()):
 		_colors[v].a = 0.0
 	while _light.size() < _verts.size():
@@ -557,6 +568,33 @@ func _clear_of_streets(poly: PackedVector2Array) -> PackedVector2Array:
 	return poly
 
 
+## What is left of `foot` beside the houses that stand already (some of the plan's overlap, and their walls would lie in one another).
+func _clear_of_houses(foot: PackedVector2Array, houses: Dictionary) -> PackedVector2Array:
+	var box := PencilShapes.bounds(foot)
+	var seen := {}
+	for x in range(floori(box.position.x / LOT), floori(box.end.x / LOT) + 1):
+		for y in range(floori(box.position.y / LOT), floori(box.end.y / LOT) + 1):
+			for other: PackedVector2Array in houses.get(Vector2i(x, y), []):
+				if seen.has(other):
+					continue
+				seen[other] = true
+				var both := 0.0
+				for piece in Geometry2D.intersect_polygons(foot, other):
+					both += _area_of(piece)
+				if both < 1.0:
+					continue
+				var most := 0.0
+				var kept := PackedVector2Array()
+				for piece in Geometry2D.clip_polygons(foot, other):
+					if not Geometry2D.is_polygon_clockwise(piece) and _area_of(piece) > most:
+						most = _area_of(piece)
+						kept = piece
+				if most < SMALLEST:
+					return PackedVector2Array()
+				foot = kept
+	return foot
+
+
 static func _area_of(poly: PackedVector2Array) -> float:
 	var sum := 0.0
 	for k in poly.size():
@@ -570,13 +608,19 @@ func _low_roof(poly: PackedVector2Array) -> float:
 	var away := Vector2(cos(yaw), -sin(yaw))
 	var rise := tan(deg_to_rad(look.low_pitch))
 	var most := look.low_roof.y
-	for p in poly:
+	var rim := PackedVector2Array()
+	for k in poly.size():  # a long wall hides a street between its corners too
+		var b := poly[(k + 1) % poly.size()]
+		var parts := maxi(1, ceili(poly[k].distance_to(b) / (SIGHT_STEP * 2.0)))
+		for i in parts:
+			rim.append(poly[k].lerp(b, float(i) / parts))
+	for p in rim:
 		var far := SIGHT_STEP
-		while look.low_roof.x + far * rise < most:
+		while look.low_roof.x + far * rise * SIGHT_LESS < most:
 			var on := p + away * far
 			for q: Array in _near.get(Vector2i(floori(on.x / CELL), floori(on.y / CELL)), []):
 				if Geometry2D.is_point_in_polygon(on, q[1]):
-					most = minf(most, look.low_roof.x + (far - SIGHT_STEP) * rise)
+					most = minf(most, look.low_roof.x + (far - SIGHT_STEP) * rise * SIGHT_LESS)
 					break
 			far += SIGHT_STEP
 	return most
@@ -598,8 +642,9 @@ func roads(model: RaidBoardModel) -> ArrayMesh:
 		flags.r = float(int(meet[int(s["a"])]) > 2)
 		flags.g = float(int(meet[int(s["b"])]) > 2)
 		flags.b = float(i % 97) / 97.0
-		_strip(line, look.road_half, WALK_Y, WALK, flags)
-		_strip(line, look.road_lane, ROAD_Y, ROAD, flags)
+		var over := float(i % LAYERS) * LAYER  # where streets run into each other one lies on top, whole
+		_strip(line, look.road_half, WALK_Y + over * 0.5, WALK, flags)
+		_strip(line, look.road_lane, ROAD_Y + over, ROAD, flags)
 		_lamps(line)
 	for n: int in meet:
 		var ring := PackedVector2Array()
@@ -664,6 +709,7 @@ func _lamps(line: PackedVector2Array) -> void:
 			var d := (part[part.size() - 1] - part[0]).normalized()
 			var out := d.orthogonal() * (-1.0 if n % 2 == 0 else 1.0)
 			var foot := part[0] + out * (look.road_lane + 3.0)
+			lamps.append(part[0] + out * (look.road_half - 3.0))
 			_post(foot, d, out, Vector2(-0.45, 0.45), 0.0, look.lamp_high, POST)
 			_post(foot, d, out, Vector2(-7.0, 0.45), look.lamp_high - 0.7, look.lamp_high, POST)
 			_post(foot, d * 1.6, out, Vector2(-8.5, -4.5), look.lamp_high - 1.3, look.lamp_high - 0.7, LAMP)

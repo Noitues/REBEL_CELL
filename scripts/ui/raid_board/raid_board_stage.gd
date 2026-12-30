@@ -144,6 +144,7 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2) -> void:
 	_all(&"focus_box", Vector4(box[0], box[1], box[2], box[3]) * look.metre)
 	effects.open(model)
 	props.open(model, mesher.yard_cars)
+	figures.lamps = mesher.lamps
 	works.open(model)
 	figures.clear()
 	bits.clear()
@@ -152,6 +153,7 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2) -> void:
 
 ## The torches of the units in a blackout: world x, z and the way they shine, each.
 func set_torches(torches: PackedVector4Array) -> void:
+	torches.resize(mini(torches.size(), SPOTS))
 	while torches.size() < SPOTS:
 		torches.append(Vector4.ZERO)
 	_all(&"torches", torches)
@@ -208,6 +210,7 @@ func _sink(share: float, small: float, stuff: float = 1.0) -> void:
 	(_air.material as ShaderMaterial).set_shader_parameter(&"size", size)
 	_all(&"stuff", share * lerpf(look.stuff_least, 1.0, stuff))
 	props.low = share
+	figures.low = share
 	props.bulk = bulk
 	works.bulk = bulk
 	props.debris.bulk = bulk
@@ -278,9 +281,9 @@ func near() -> float:
 
 
 ## The rest of the city steps back from the event round city point `at`, `reach` metres wide, for a moment.
-func quiet(at: Vector2, reach: float) -> void:
+func quiet(at: Vector2, reach: float, seconds: float = look.hush_seconds) -> void:
 	_hush = Vector4(at.x * look.metre, at.y * look.metre, reach * look.metre, 0.0)
-	_hush_left = look.hush_seconds
+	_hush_left = seconds
 
 
 func _process(delta: float) -> void:
@@ -339,6 +342,8 @@ func _glow(list: Array) -> PackedVector4Array:
 			var at := model.corners[int(n)]
 			if out.size() < SPOTS:
 				out.append(Vector4(at.x * look.metre, at.y * look.metre, look.effect_radius * look.fire_light * look.metre, look.fire_strength * effects.lit(int(z["at"]), at.distance_to(from))))
+	if effects.pyre != Vector2.INF and out.size() < SPOTS:
+		out.append(Vector4(effects.pyre.x * look.metre, effects.pyre.y * look.metre, look.pyre_light * look.metre, look.fire_strength * 2.4))
 	while out.size() < SPOTS:
 		out.append(Vector4.ZERO)
 	return out

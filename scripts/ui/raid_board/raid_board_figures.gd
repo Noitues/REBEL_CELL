@@ -10,6 +10,9 @@ const INK := preload("res://shaders/raid_board/raid_body_ink.gdshader")
 const POOL := preload("res://shaders/raid_board/raid_pool.gdshader")
 ## A model is drawn this far (world units) towards the camera: the roofs before it do not hide it.
 const IN_FRONT := 60.0
+## How high the roadway lies (metres), and what of it each kind stands on (half its width and length, in heights).
+const ROAD := 1.4
+const FEET := {"TROOPER": Vector2(0.34, 0.26), "SCOUT": Vector2(0.44, 0.44), "BIKE": Vector2(0.2, 0.66), "TRUCK": Vector2(0.48, 0.94), "COMMANDER": Vector2(0.72, 0.66)}
 const MODELS := {
 	"SCOUT": preload("res://assets/raid/units/scout.glb"),
 	"TROOPER": preload("res://assets/raid/units/trooper.glb"),
@@ -35,6 +38,10 @@ const AT_REST := 0.6
 var look: RaidBoardLookData
 ## The camera's basis: models face it.
 var facing := Basis.IDENTITY
+## 0 on the map, 1 down in the street: there they stand upright on the road.
+var low := 0.0
+## The street lamps (city metres): the nearest one lights a unit.
+var lamps: PackedVector2Array = []
 var _bodies: Dictionary = {}  # unit id -> Node3D: its parts under "Model", its beam and its pool of light
 var _states: Dictionary = {}  # unit id -> RaidBoardPoses state, plus at (metres), yaw (0 = at the camera), mat, rest
 ## Where the digits of a unit that breaks up go.
@@ -87,7 +94,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 			_bodies.erase(id)
 			_states.erase(id)
 	var upright := Basis(facing.x, Vector3.UP, facing.x.cross(Vector3.UP))
-	var stand := Basis(upright.get_rotation_quaternion().slerp(facing.get_rotation_quaternion(), LEAN))
+	var stand := Basis(upright.get_rotation_quaternion().slerp(facing.get_rotation_quaternion(), LEAN * (1.0 - low)))
 	torches.clear()
 	for id: int in units:
 		var q: Dictionary = units[id]
@@ -96,7 +103,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 			_add(id, u["kind"], q["at"])
 		var b: Node3D = _bodies[id]
 		var st := _live(id, q, delta)
-		b.transform = Transform3D(stand.scaled(Vector3.ONE * maxf(near, 0.01) * look.body_high * bulk * look.metre), Vector3(q["at"].x, 0, q["at"].y) * look.metre + facing.z * IN_FRONT)
+		b.transform = Transform3D(stand.scaled(Vector3.ONE * maxf(near, 0.01) * look.body_high * bulk * look.metre), Vector3(q["at"].x, ROAD * low, q["at"].y) * look.metre + facing.z * IN_FRONT * (1.0 - low))
 		var model: Node3D = b.get_node("Model")
 		model.transform = Transform3D(Basis(Vector3.UP, st["yaw"]), Vector3.ZERO) * RaidBoardPoses.root(u["kind"], st)
 		for part: Node3D in model.get_children():
@@ -105,6 +112,8 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		var mat: ShaderMaterial = st["mat"]
 		mat.set_shader_parameter(&"sign_color", q["tint"])
 		mat.set_shader_parameter(&"fire_color", look.fire)
+		mat.set_shader_parameter(&"lamp_at", _lamp_by(q["at"]))
+		mat.set_shader_parameter(&"lamp_color", look.lamp)
 		var free: bool = knocks.has(id) and float(knocks[id]["after"]) > 0.0
 		mat.set_shader_parameter(&"flash", 1.0 if knocks.has(id) and not free and float(knocks[id]["white"]) > 0.0 else 0.0)
 		mat.set_shader_parameter(&"hot", 1.0 if not free and u["by"] == "FIRE" and int(u["hold"]) > 0 else 0.0)
@@ -113,8 +122,13 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 			m.set_shader_parameter(&"from_world", Projection(b.global_transform.affine_inverse()))
 			m.set_shader_parameter(&"sunk", SUNK if not free and u["by"] == "FOAM" and int(u["hold"]) > 0 else -100.0)
 		var pool: MeshInstance3D = b.get_node("Pool")
-		pool.global_transform = global_transform * Transform3D(Basis.from_scale(Vector3.ONE * look.pool_wide * bulk * look.metre * near), Vector3(q["at"].x * look.metre, 0.3, q["at"].y * look.metre))
-		pool.visible = not u["dark"]
+		pool.global_transform = global_transform * Transform3D(Basis.from_scale(Vector3.ONE * look.pool_wide * bulk * look.metre * near), Vector3(q["at"].x, ROAD + 0.1, q["at"].y) * look.metre)
+		pool.visible = true
+		var under: ShaderMaterial = pool.material_override
+		under.set_shader_parameter(&"sign_color", q["tint"])
+		under.set_shader_parameter(&"foot", FEET.get(u["kind"], Vector2(0.5, 0.4)))
+		var nose := model.global_transform.basis.z
+		under.set_shader_parameter(&"way", Vector2(nose.x, nose.z).normalized())
 		_torch(q, near)
 		_alight(b, not free and u["by"] == "FIRE" and int(u["hold"]) > 0)
 
@@ -139,7 +153,10 @@ func break_up(id: int, kind: String, tint: Color, flat: float = 1.0) -> bool:
 		var at: Vector3 = (model.get_node(String(q["part"])) as Node3D).global_transform * (q["at"] as Vector3)
 		var own := b.global_transform.affine_inverse() * at
 		var paint: Color = q["color"]
-		var after := look.break_flash + look.break_seconds * (clampf(own.y / 1.35, 0.0, 1.0) * 0.7 + 0.3 * RaidBoardEffects.luck(i)) * (1.0 if flat >= 1.0 else 0.2)
+		if flat < 1.0:  # they fly out from under its edges, as it lands
+			var out := Vector3(at.x - b.global_position.x, 0, at.z - b.global_position.z).normalized()
+			at += out * look.box_size.z * 0.55 * bulk * look.metre
+		var after := RaidBoardEffects.luck(i + 5) * 0.1 if flat < 1.0 else look.break_flash + look.break_seconds * (clampf(own.y / 1.35, 0.0, 1.0) * 0.7 + 0.3 * RaidBoardEffects.luck(i))
 		spots.append({"at": at, "color": tint if paint.a > 0.1 and paint.a < 0.9 else Color(paint, 1.0), "after": after, "way": RaidBoardBits.thrown(Vector2(own.x, own.y - 0.5), i)})
 	bits.burst(spots, look.model_bit_high * look.body_high * bulk * look.metre, look.body_high * bulk * look.metre * 0.6)
 	(b.get_node("Pool") as Node3D).visible = false
@@ -199,6 +216,17 @@ func _live(id: int, q: Dictionary, delta: float) -> Dictionary:
 func _yaw(q: Dictionary, was: float) -> float:
 	var d: Vector2 = q["look"]
 	return was if d == Vector2.ZERO else Vector3(d.x, 0, d.y).signed_angle_to(facing.x.cross(Vector3.UP), Vector3.DOWN)
+
+
+## The street lamp whose light reaches city point `at`, as a place in the world; w = 0 when none does.
+func _lamp_by(at: Vector2) -> Vector4:
+	var best := Vector2.ZERO
+	var least := look.lamp_reach
+	for p in lamps:
+		if p.distance_to(at) < least:
+			least = p.distance_to(at)
+			best = p
+	return Vector4(best.x * look.metre, look.lamp_high * look.metre, best.y * look.metre, 1.0 - least / look.lamp_reach)
 
 
 ## Flames cling to a unit the fire holds.

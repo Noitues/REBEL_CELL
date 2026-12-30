@@ -27,6 +27,11 @@ const ALL := 100000.0
 ## How far cars are drawn before the low roofs beside their street, seen from the map (world units).
 const OVER := 6.0
 const LANE := 7.0
+## Of the cars in a JAM this many have their headlights on, which shine this far (1 = a unit's torch; squared).
+const HEADLIGHTS := 5
+const CAR_LIGHT := 0.72
+## A sign stands on the pavement of its corner, this many half roads from the middle.
+const KERB := 1.3
 ## A container's one bounce: seconds, metres.
 const HOP := 0.16
 const HOP_HIGH := 9.0
@@ -125,6 +130,15 @@ func dark_front(n: int) -> float:
 	return float(_darks.get(n, ALL))
 
 
+## The headlights of the cars that stand in a JAM: world x, z and the way they shine, each.
+func headlights() -> PackedVector4Array:
+	var out := PackedVector4Array()
+	for q: Dictionary in _cars.values():
+		if not q["dying"] and float(q["front"]) > look.car_step * 3.0:
+			out.append_array(q["shine"])
+	return out
+
+
 ## Moves everything on; `near` = how close the camera is (0 the map, 1 the street).
 func advance(delta: float, near: float) -> void:
 	_t += delta
@@ -169,6 +183,8 @@ func advance(delta: float, near: float) -> void:
 			if beat < delta and near > 0.5:  # a blow: its stones and dust
 				debris.throw(at_street(e), RAM_STONES, "RAM")
 				debris.dust(at_street(e), 0.28)
+	if _arrows != null:
+		(_arrows.material_override as ShaderMaterial).set_shader_parameter(&"over", 60.0 * (1.0 - low))
 	for e: int in _boxes:
 		_fall(e, delta)
 	debris.advance(delta)
@@ -203,7 +219,7 @@ func _lean(node: Node3D, n: int, tall: float) -> void:
 		turned = turned.slerp(upright.get_rotation_quaternion() * Quaternion(Vector3.UP, SIGN_TURN), low)  # in the street it stands
 	var share := lerpf(bulk * bulk, minf(bulk * bulk, look.low_sign), low)
 	node.basis = Basis(turned).scaled(Vector3.ONE * tall * look.prop_high * share * look.metre)
-	node.position = _world(_model.corners[n]) + facing.x * look.prop_side * share * look.metre + facing.z * IN_FRONT
+	node.position = _world(_model.corners[n]) + facing.x * lerpf(look.prop_side * share, -look.road_half * KERB, low) * look.metre + _ahead()
 
 
 # --- traffic -------------------------------------------------------------------------------
@@ -234,6 +250,11 @@ func pile(z: Dictionary, jump: bool) -> Dictionary:
 				gone += look.car_step * (0.8 + 0.4 * RaidBoardEffects.luck(spots.size() + 60))
 	if not _meshes.has("car"):
 		_meshes["car"] = RaidBoardDebris.mesh_of(SEDAN)
+	var shine := PackedVector4Array()
+	for i in mini(HEADLIGHTS, spots.size()):
+		var d: Vector2 = spots[i][1] * CAR_LIGHT
+		var nose: Vector2 = spots[i][0] + spots[i][1] * look.car_long * 0.2
+		shine.append(Vector4(nose.x * look.metre, nose.y * look.metre, d.x, d.y))
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
@@ -241,7 +262,7 @@ func pile(z: Dictionary, jump: bool) -> Dictionary:
 	mm.instance_count = spots.size()
 	for i in spots.size():
 		var d: Vector2 = spots[i][1]
-		mm.set_instance_transform(i, Transform3D(Basis(Vector3(d.y, 0, -d.x), Vector3.UP, Vector3(d.x, 0, d.y)).scaled(Vector3.ONE * look.car_long * look.metre), _world(spots[i][0], 0.5)))
+		mm.set_instance_transform(i, Transform3D(Basis(Vector3(d.y, 0, -d.x), Vector3.UP, Vector3(d.x, 0, d.y)).scaled(Vector3.ONE * look.car_long * look.metre), _world(spots[i][0], 1.4)))
 		mm.set_instance_custom_data(i, Color(spots[i][2], RaidBoardEffects.luck(i + 7), 0, 0))
 	var mat := ShaderMaterial.new()
 	mat.shader = CAR
@@ -252,7 +273,7 @@ func pile(z: Dictionary, jump: bool) -> Dictionary:
 	node.material_override = mat
 	node.custom_aabb = AABB(Vector3.ONE * -2000.0, Vector3.ONE * 4000.0)
 	add_child(node)
-	return {"node": node, "mat": mat, "front": ALL if jump else -look.hit_hold * look.spread_speed, "dying": false, "left": POP}
+	return {"node": node, "mat": mat, "shine": shine, "front": ALL if jump else -look.hit_hold * look.spread_speed, "dying": false, "left": POP}
 
 
 ## Cars that stand at the kerbs of the raid's streets and at `yards` ([city point, the way it faces] each), seen in the close look only.
@@ -272,7 +293,7 @@ func _park(yards: Array[Array]) -> void:
 			var part := PencilShapes.trim(line, at, at + 1.0)
 			if part.size() > 1 and RaidBoardEffects.luck(n) < PARKED:
 				var d := (part[part.size() - 1] - part[0]).normalized() * (1.0 if RaidBoardEffects.luck(n + 1) < 0.5 else -1.0)
-				spots.append(Transform3D(Basis(Vector3(d.y, 0, -d.x), Vector3.UP, Vector3(d.x, 0, d.y)).scaled(Vector3.ONE * look.car_long * look.metre), _world(part[0] - d.orthogonal() * look.road_lane * 0.68, 1.4)))
+				spots.append(Transform3D(Basis(Vector3(d.y, 0, -d.x), Vector3.UP, Vector3(d.x, 0, d.y)).scaled(Vector3.ONE * look.car_long * look.metre), _world(part[0] - d.orthogonal() * look.road_lane * 0.78, 1.4)))
 				at += look.car_step * 0.3
 			at += look.car_step * (0.4 + RaidBoardEffects.luck(n + 2))
 	var mm := MultiMesh.new()
@@ -344,13 +365,18 @@ func arrow(st: SurfaceTool, at: Vector2, d: Vector2, gone: float) -> void:
 		var q := [at + d * a * 0.5, at + d * a * 0.1, at - d * a * 0.5 + n * side * a * 0.62, at - d * a * 0.1 + n * side * a * 0.62]
 		for i: int in [0, 1, 2, 0, 2, 3]:
 			st.set_uv(Vector2(gone, 0))
-			st.add_vertex(_world(q[i], 6.0))
+			st.add_vertex(_world(q[i], 1.7))
 
 
 # --- roadblocks ----------------------------------------------------------------------------
 
 func at_street(e: int) -> Vector3:
-	return _world(_model.middle(e)[0]) + facing.z * IN_FRONT
+	return _world(_model.middle(e)[0]) + _ahead()
+
+
+## How far before its spot a thing is drawn: on the map towards the camera, in the street not at all; it stands on the road.
+func _ahead() -> Vector3:
+	return facing.z * IN_FRONT * (1.0 - low) + Vector3.UP * RaidBoardFigures.ROAD * look.metre * low
 
 
 func _wall_news(f: Dictionary, before: Dictionary, jump: bool) -> void:
@@ -480,8 +506,11 @@ func _shade_of(e: int) -> MeshInstance3D:
 	mat.shader = SHADE
 	mat.render_priority = ORDER - 1
 	mat.set_shader_parameter(&"strength", 0.0)
+	mat.set_shader_parameter(&"span", 0.56)
 	node.material_override = mat
 	node.position = at_street(e)
+	var across := over_street(e).x
+	node.rotation.y = atan2(-across.z, across.x)
 	add_child(node)
 	return node
 

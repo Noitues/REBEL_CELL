@@ -78,7 +78,7 @@ void fragment() {
 			col = mix(base, rust * 0.5, 0.55) * 1.6 * side * (0.8 + 0.3 * rb_hash(vec2(floor(UV.x * 2.0), UV2.x)));
 			col = mix(col, ink, step(0.92, fract(UV.y * 3.0)) * 0.8);
 		}
-		col = mix(col, ink, step(0.9, abs(UV.x)) * 0.6);
+		col = mix(col, ink, max(step(0.9, abs(UV.x)), step(0.9, abs(UV.y)) * stuff) * mix(0.6, 0.85, stuff));
 		col *= stuff + (1.0 - stuff) * 1.2;
 	} else if (UV2.y > 4.5) { // a fan box: louvres on its sides
 		col = base * (out_dir.z > 0.5 ? 1.5 : 0.8) * (1.0 - 0.5 * stuff * step(0.6, fract(UV.y * 5.0)) * step(abs(UV.x), 0.75));
@@ -91,7 +91,7 @@ void fragment() {
 		col = mix(col, ink, step(0.93, max(abs(UV.x), abs(UV.y))));
 	} else if (UV2.y > 2.5) { // the top of the parapet, inked on both sides
 		float across = max(fwidth(UV.y), 0.0001);
-		col = base * 2.3 * (0.85 + 0.3 * rb_hash(vec2(floor(UV.x / 7.0), UV2.x)));
+		col = base * mix(2.3, 1.5, stuff) * (0.85 + 0.3 * rb_hash(vec2(floor(UV.x / 7.0), UV2.x)));
 		float sign_hue = rb_hash(vec2(UV2.x, 13.0));
 		col = mix(col, (sign_hue > 0.5 ? solace : warm) * 0.3 * (1.0 - unlit), stuff * step(1.0 - neon_share, rb_hash(vec2(UV2.x, 7.0))));
 		col = mix(ink, col, smoothstep(across * 0.5, across * 1.5, UV.y) * smoothstep(across * 0.3, across * 1.2, 1.0 - UV.y));
@@ -102,7 +102,7 @@ void fragment() {
 	} else if (UV2.y > 0.75) {
 		col = base * mix(1.0, 1.3, facets(UV, UV2.x));
 		col *= mix(1.0, 0.5 + 0.22 * step(0.5, rb_cloud(UV * 0.06 + UV2.x)) + 0.3 * rb_cloud(UV * 0.3), stuff); // patched felt
-		col *= mix(1.0, 0.72, stuff); // roofs are quiet: the street is what counts
+		col *= mix(vec3(1.18), vec3(0.42, 0.47, 0.55), stuff); // roofs are quiet: the street is what counts
 		glow = 0.4;
 	} else {
 		float tone = out_dir.z > 0.6 ? 0.5 : (out_dir.x < 0.0 ? 0.72 : 0.22);
@@ -115,7 +115,7 @@ void fragment() {
 		float h = rb_hash(cell + UV2.x);
 		float slow = step(0.5, fract(h * 17.0 + rc_time(TIME) * 0.03));
 		float pane = step(0.2, f.x) * step(f.x, 0.8) * step(0.25, f.y) * step(f.y, 0.8);
-		float on = step(1.0 - window_share * mix(0.45, 0.45, stuff), h) * mix(0.55, 1.0, slow) * pane;
+		float on = step(1.0 - window_share * mix(0.3, 0.45, stuff), h) * mix(0.55, 1.0, slow) * pane;
 		float hue = rb_hash(cell * 1.7 + UV2.x);
 		vec3 lamp = hue > 0.8 ? cool : (hue > 0.5 ? warm : home);
 		// up close: plaster and brick with dirt that runs down it, sills, frames, shops along the street
@@ -152,5 +152,7 @@ void fragment() {
 		col = mix(ink, col, smoothstep(px * 0.7, px * 1.5, corner) * smoothstep(0.0, max(fwidth(up) * 1.5, 0.0001), up));
 	}
 	col *= mix(1.0, 0.16, dark) * rb_focus(at.xz) * rb_hush(at.xz);
-	ALBEDO = col + rb_fire(at.xz, rc_time(TIME)) * glow * mix(vec3(1.0), 0.15 + base * 5.0, stuff);
+	// from close a fire lights the sides that look at it, and what is painted on them stays; on the map its glow lies over all
+	vec3 near_fire = (rb_fire_on(at, normalize(out_dir), rc_time(TIME)) * 1.1 + rb_fire(at.xz, rc_time(TIME)) * 0.25) * (col * 5.0 + 0.012);
+	ALBEDO = col + mix(rb_fire(at.xz, rc_time(TIME)) * glow, near_fire, stuff);
 }

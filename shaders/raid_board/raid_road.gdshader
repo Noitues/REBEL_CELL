@@ -34,8 +34,8 @@ void fragment() {
 	float worn = rb_cloud(m * 0.05), fine = rb_cloud(m * 0.21 + 3.0);
 	float y = abs(UV.y), left = min(COLOR.r > 0.5 ? UV.x : 1000.0, COLOR.g > 0.5 ? UV2.y - UV.x : 1000.0);
 	vec3 col;
-	if (kind == POST) col = vec3(0.012, 0.013, 0.018);
-	else if (kind == LAMP) col = lamp * 5.0 * (1.0 - dark) + 0.02;
+	if (kind == POST) col = vec3(0.026, 0.03, 0.04);
+	else if (kind == LAMP) col = lamp * 3.0 * (1.0 - dark) + 0.02;
 	else {
 		if (kind == WALK) {
 			vec2 slab = abs(fract(UV / 6.5) - 0.5) * 6.5;
@@ -67,7 +67,7 @@ void fragment() {
 			float n = floor(UV.x / lamp_step);
 			vec2 d = vec2(UV.x - (n + 0.5) * lamp_step, UV.y - (mod(n, 2.0) < 0.5 ? 1.0 : -1.0) * (road_half - 3.0));
 			float fall = exp(-dot(d, d) / 420.0) + 0.05 * fine;
-			col += lamp * (0.03 + 2.2 * col) * (fall > 0.72 ? 0.85 : (fall > 0.38 ? 0.45 : (fall > 0.14 ? 0.16 : 0.0))) * (1.0 - dark) * smoothstep(road_half + 1.0, road_half + 9.0, left);
+			col += lamp * (0.035 + 2.9 * col) * (fall > 0.72 ? 0.85 : (fall > 0.38 ? 0.45 : (fall > 0.14 ? 0.16 : 0.0))) * (1.0 - dark) * smoothstep(road_half + 1.0, road_half + 9.0, left);
 		}
 	}
 	if (kind == ROAD || kind == WALK) { // some shop's sign lies on the wet street before it
