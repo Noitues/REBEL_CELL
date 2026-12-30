@@ -1,0 +1,61 @@
+class_name WorldLookData
+extends Resource
+## The numbers of the one world (`scripts/ui/world/`), art-owned: tune `content/config/world_look.tres`. Lengths are metres of city, times seconds.
+## "Across" is the width of the picture: it alone decides what stands there (docs/storyboards/WORLD.md 3). A pair is (it begins, it is complete).
+
+const CONFIG_PATH := "res://content/config/world_look.tres"
+
+@export_group("What stands there, by metres across")
+@export var houses: Vector2 = Vector2(4300, 1500)
+@export var stuff: Vector2 = Vector2(1700, 700)
+@export var bow: Vector2 = Vector2(2300, 750)
+@export var fronts: Vector2 = Vector2(1000, 260)
+@export var low: Vector2 = Vector2(1300, 380)
+@export var spot_out: Vector2 = Vector2(4200, 1800)
+## The street counts while the eye looks at it: within this share of the picture's width plus so many metres, and out of it at the second pair.
+@export var at_street: Vector2 = Vector2(0.25, 150)
+@export var off_street: Vector2 = Vector2(0.5, 300)
+
+@export_group("The way down")
+@export var down_first: float = 6.4
+@export var down_again: float = 3.0
+@export var up_seconds: float = 3.0
+## Metres across below which a street that is not built yet is waited for, and how fast the picture turns meanwhile (degrees a second).
+@export var wait_across: float = 1700.0
+@export var wait_turn: float = 2.0
+## In the street: metres across, lens and pitch, turned past the front so far; how high above the ground is looked at.
+@export var street_across: float = 165.0
+@export var street_lens: float = 52.0
+@export var street_pitch: float = 7.0
+@export var street_turn: float = 9.0
+@export var street_up: float = 31.0
+@export var run_across: float = 400.0
+
+@export_group("Building")
+## Milliseconds of a frame that building may take.
+@export var build_ms: float = 6.0
+@export var run_long: float = 420.0
+@export var run_steps: int = 8
+## Near houses this far beyond the ends of the run, and round our own HQ.
+@export var run_rim: float = 520.0
+@export var home_reach: float = 420.0
+
+@export_group("Air and sky")
+@export var air: float = 0.7
+@export var air_color: Color = Color(0.13, 0.17, 0.3)
+@export var street_sky: Color = Color(0.17, 0.2, 0.32)
+
+
+## What is wrong with these numbers, by name (empty when all is well).
+func validate() -> Array[String]:
+	var out: Array[String] = []
+	for key in ["houses", "stuff", "bow", "fronts", "low", "spot_out"]:
+		var v: Vector2 = get(key)
+		if v.y <= 0.0 or v.x <= v.y:
+			out.append("%s: must begin wider than it ends" % key)
+	for key in ["down_first", "down_again", "up_seconds", "build_ms", "run_long", "run_steps", "street_across", "street_lens", "home_reach"]:
+		if float(get(key)) <= 0.0:
+			out.append("%s: must be more than 0" % key)
+	if wait_across <= bow.y:
+		out.append("wait_across: the wait must come before the houses have bowed")
+	return out

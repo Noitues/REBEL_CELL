@@ -82,7 +82,9 @@ func test_every_block_has_one_build() -> void:
 
 
 func test_the_thread_builds_what_a_direct_call_builds() -> void:
-	var far := CityFar.build(RaidBoardCity.read(DIR + "city.json"), _look)
+	var city := RaidBoardCity.read(DIR + "city.json")
+	(load(WorldCityLayerData.CONFIG_PATH) as WorldCityLayerData).lay_on(city)
+	var far := CityFar.build(city, _look)
 	var direct := CityNear.of_raid(_model, _look, far)
 	var near := _holder.borrow_near("works")
 	assert_true(_verts(far.mass) == _verts(_holder.borrow_far().mass))

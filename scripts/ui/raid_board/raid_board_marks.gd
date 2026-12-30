@@ -9,6 +9,15 @@ extends Control
 signal raid_over(jump: bool)
 
 const GROUP_STEP := UiTheme.HEADING
+## What `missing` may hold: the way they come, the rings where the next groups come in, the places a piece may go to, and all that lies on the
+## map but the raided sites, the posts that wait for the crew.
+const ROUTES := &"routes"
+const RINGS := &"rings"
+const PLACES := &"places"
+const PIECES := &"pieces"
+const POSTS := &"posts"
+## A machine that drives in from outside has its full size after this share of its way.
+const COMES_IN := 0.35
 const SLOT_ALPHA := 0.55
 ## A corner's units stand side by side this many radii apart.
 const STACK_STEP := 2.3
@@ -111,6 +120,16 @@ var closing := false
 var still := true
 ## Whom the event at hand catches, or is about to (unit ids), the first one first.
 var caught: Array[int] = []
+## What a part has not put on the board yet (ROUTES, RINGS, PLACES, PIECES, POSTS): it is not there for anybody.
+var missing: Array[StringName] = []
+## Unit id -> the share of its size its symbol has on the map; who is not in it is as large as ever.
+var sizes: Dictionary = {}
+## The groups whose ring says where they will come in; each frame sets it to those the player knows of.
+var rings: Array[int] = []
+## Raided site (its place in `targets`) -> how large its crosshair is; who is not in it wears it as ever.
+var crosses: Dictionary = {}
+var _late: Dictionary = {}  # unit id -> seconds it sets off after the first
+var _walk_each := 0.0  # seconds each of them walks, 0: as long as the walk of the frame
 var _due: Dictionary = {}  # the frame that catches them
 var _was: Dictionary = {}  # unit id -> the unit in the frame before, empty when the frame was shown at once
 var _looped := 0  # how many units have a loop round them, or are due one
@@ -210,6 +229,9 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 	model = p_model
 	_before = _now
 	_now = f
+	_late = {}
+	_walk_each = 0.0
+	rings = _rings_of(f)
 	_walks.clear()
 	_cleared = false
 	_walked = 1.0
@@ -220,7 +242,7 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 			_was[int(u["id"])] = u
 		for u: Dictionary in f["units"]:
 			var way := model.walked(_was.get(int(u["id"]), {}), u)
-			if way.size() < 2 and stage.near() > 0.5 and not _was.has(int(u["id"])) and int(u["corner"]) >= 0:
+			if way.size() < 2 and _is_new(int(u["id"])) and int(u["corner"]) >= 0:
 				way = _way_on(u)
 			if way.size() > 1:
 				_walks[int(u["id"])] = way
@@ -297,7 +319,7 @@ func _way_on(u: Dictionary) -> PackedVector2Array:
 		var s: Dictionary = model.data["streets"][i]
 		if int(s["a"]) != n and int(s["b"]) != n:
 			continue
-		var line := model.course(i)
+		var line := model.course(i).duplicate()  # the course belongs to the city
 		if line[0].distance_to(model.corners[n]) > line[line.size() - 1].distance_to(model.corners[n]):
 			line.reverse()
 		line = PencilShapes.trim(line, 0.0, COMES_FROM)
@@ -305,6 +327,8 @@ func _way_on(u: Dictionary) -> PackedVector2Array:
 		if line.size() > 1 and turn < best:
 			best = turn
 			out = line
+	if best > 0.0:  # no street comes from out there: straight on
+		return PackedVector2Array([model.corners[n] - ahead * COMES_FROM, model.corners[n]])
 	out.reverse()
 	return out
 
@@ -760,9 +784,57 @@ func spots() -> Dictionary:
 	return _spots
 
 
+## The frame that was on it before (empty: none).
+func frame_before() -> Dictionary:
+	return _before
+
+
 ## Whether unit `id` is on its way now.
 func walks(id: int) -> bool:
 	return _walked < 1.0 and _walks.has(id)
+
+
+## Those who walk in this frame, right after it was shown: each takes `takes` seconds, and sets off `late` {unit id: seconds} after the first.
+func set_off(late: Dictionary, takes: float) -> void:
+	if _walked >= 1.0:
+		return
+	_late = late
+	_walk_each = takes
+	_walk_seconds = takes
+	for id: int in _walks:
+		_walk_seconds = maxf(_walk_seconds, takes + float(late.get(id, 0.0)))
+
+
+## Those who come in with this frame, from outside the map (unit ids).
+func newcomers() -> Array[int]:
+	var out: Array[int] = []
+	for id: int in _walks:
+		if _is_new(id):
+			out.append(id)
+	return out
+
+
+## Whether unit `id` was not on the map in the frame before.
+func _is_new(id: int) -> bool:
+	return int((_was.get(id, {}) as Dictionary).get("corner", -1)) < 0
+
+
+## How far (0 to 1) unit `id` is on its way.
+func share_of(id: int) -> float:
+	if _walk_each <= 0.0 or _walked >= 1.0:
+		return smoothstep(0.0, 1.0, _walked)
+	return smoothstep(0.0, 1.0, (_walked * _walk_seconds - float(_late.get(id, 0.0))) / _walk_each)
+
+
+## The groups that are still to come and that the player knows of.
+func _rings_of(f: Dictionary) -> Array[int]:
+	var out: Array[int] = []
+	var known: Array = f.get("groups_known", [])
+	for u: Dictionary in f["units"]:
+		var g := int(u["group"])
+		if g > int(f["round"]) and not u["out"] and not out.has(g) and (known.is_empty() or known.has(float(g))):
+			out.append(g)
+	return out
 
 
 ## Whoever walks in this frame sets off so many seconds later: something comes before it.
@@ -790,9 +862,9 @@ func walking() -> bool:
 	return _walked < 1.0
 
 
-## How far the walk of this frame is done (0 to 1), as the models go it.
+## How far the first of them is on the walk of this frame (0 to 1), as the models go it.
 func walk_share() -> float:
-	return smoothstep(0.0, 1.0, _walked)
+	return share_of(-1)
 
 
 ## Whether anybody walked in this frame.
@@ -857,16 +929,21 @@ func _process(delta: float) -> void:
 		_icons.queue_redraw()
 
 
+## Lays the pencil anew, after a part changed what is on the board.
+func lay() -> void:
+	if not _now.is_empty():
+		_lay_pencil()
+		_under.queue_redraw()
+		_over.queue_redraw()
+		_icons.queue_redraw()
+
+
 func _lay_pencil() -> void:
 	_pencil.begin()
 	_call.begin()
-	if _now["phase"] != "done":
+	if _now["phase"] != "done" and not missing.has(ROUTES):
 		route.write(_pencil)
-	var groups := {}
-	for u: Dictionary in _now["units"]:
-		if int(u["group"]) > int(_now["round"]) and not u["out"]:
-			groups[int(u["group"])] = true
-	for g: int in groups:
+	for g in rings if not missing.has(RINGS) else [] as Array[int]:
 		var at := _at(int(model.data["joins"][g - 1]))
 		_pencil.circle("join%d" % g, at, Vector2.ONE * 30.0 * k(), GreasePencilMark.Ink.THREAT, g)
 		_pencil.word("joinword%d" % g, str(g + 1), at, GROUP_STEP, GreasePencilMark.Ink.THREAT)
@@ -1147,6 +1224,8 @@ func _bar(e: int, color: Color, apart: float) -> void:
 
 ## Where what is in hand may go: corners for a trap, streets for a roadblock, sites for a person.
 func _free_places() -> void:
+	if missing.has(PLACES):
+		return
 	match hands.held:
 		RaidBoardHands.POST:
 			return
@@ -1215,12 +1294,12 @@ func _draw_over() -> void:
 	var used: Array = _now["used"]
 	var live := {}  # features that would catch somebody
 	var armed := {}  # and traps
-	for q: Dictionary in _now["reaches"]:
+	for q: Dictionary in _now["reaches"] if _walked >= 1.0 else []:  # only once they stand
 		if q.has("feature"):
 			live[int(q["feature"])] = true
 		elif q.has("trap"):
 			armed[int(q["trap"])] = true
-	for i in (model.data["features"] as Array).size() if _eventful < 0.5 else 0:
+	for i in (model.data["features"] as Array).size() if _eventful < 0.5 and not missing.has(PIECES) else 0:
 		var f: Dictionary = model.data["features"][i]
 		if (_now["containers"] as Array).has(float(f["street"])):
 			continue  # its container lies there
@@ -1354,9 +1433,11 @@ func _barrier(street: int, color: Color, share: float = 1.0) -> void:
 func _sites() -> void:
 	var still_r := look.site_px * k() * (0.6 if _over_now and stage.near() > 0.5 else 1.0)
 	var targets := {}
+	var which := {}
 	for i in (model.data["targets"] as Array).size():
 		var g: Dictionary = model.data["targets"][i]
 		targets[model.corners[int(g["corner"])]] = _lost.has(i)
+		which[model.corners[int(g["corner"])]] = i
 	var sites: Array = model.data["sites"]
 	for i in sites.size():
 		var q: Dictionary = sites[i]
@@ -1365,7 +1446,9 @@ func _sites() -> void:
 		var who := RaidBoardModel.who_at(_now, i)
 		var city_at := Vector2(q["x"], q["y"])
 		var post := (model.data["places"] as Array).any(func(p: Dictionary) -> bool: return int(p["site"]) == i)
-		var crewing: bool = _now["phase"] == "crew" and post
+		if missing.has(PIECES) and not targets.has(city_at):
+			continue
+		var crewing: bool = _now["phase"] == "crew" and post and not missing.has(POSTS)
 		var at := site_pixel(i) if crewing else stage.pixel(city_at if not _over_now or stage.effects.pyre == Vector2.INF or not targets.has(city_at) else stage.effects.pyre) + _lift()
 		if not Rect2(Vector2.ZERO, size).grow(-r).has_point(at):
 			continue
@@ -1385,7 +1468,7 @@ func _sites() -> void:
 		RaidBoardGlyphs.site(_over, q["kind"], at, r * 0.56, Palette.VINYL_INK)
 		if aimed:
 			if not lost and not _over_now:
-				_crosshair(at, r * 1.55)
+				_crosshair(at, r * 1.55 * float(crosses.get(which[city_at], 1.0)))
 		if (aimed or crewing) and not (_over_now and stage.near() > 0.5):  # there the report names it
 			_name(at + Vector2(0, r * (2.05 if not _over_now else 3.9)), q["name"], Palette.TEXT_HI)
 
@@ -1466,7 +1549,7 @@ func _units() -> void:
 	for u: Dictionary in _now["units"]:
 		if u["out"] or int(u["corner"]) < 0:
 			continue
-		if _walks.has(int(u["id"])) and _walked < 1.0:
+		if _walks.has(int(u["id"])) and share_of(int(u["id"])) < 1.0:
 			_walker(u)
 			continue
 		var c := int(u["corner"])
@@ -1519,7 +1602,10 @@ static func _aside(at: PackedVector2Array, least: float) -> PackedVector2Array:
 
 func _walker(u: Dictionary) -> void:
 	var way: PackedVector2Array = _walks[int(u["id"])]
-	_unit(u, stage.pixel(along(way, PencilShapes.length_of(way) * smoothstep(0.0, 1.0, _walked))), 1)
+	var share := share_of(int(u["id"]))
+	var big := 1.0 if not _is_new(int(u["id"])) else smoothstep(0.0, COMES_IN, share)
+	if big > 0.0:
+		_unit(u, stage.pixel(along(way, PencilShapes.length_of(way) * share)), 1, big)
 
 
 ## The colour of a unit's symbol: the enemy's red; what is sent back wears your orders, what is in the dark stays red, only dimmer.
@@ -1737,7 +1823,7 @@ func _stand(delta: float) -> void:
 		var ram := 0.0
 		if _walks.has(id) and _walked < 1.0:
 			var way := _road(_walks[id], _left.get(id, (_walks[id] as PackedVector2Array)[0]), at)
-			var gone := PencilShapes.length_of(way) * share
+			var gone := PencilShapes.length_of(way) * share_of(id)
 			at = along(way, gone)
 			ahead = (along(way, gone + LOOK_ON) - along(way, gone - 1.0)).normalized()
 		elif _left.has(id) and _walked < 1.0:
@@ -1829,9 +1915,11 @@ func held(u: Dictionary) -> Dictionary:
 	return _was[int(u["id"])] if since(u) < 0.0 else u
 
 
-func _unit(u: Dictionary, at: Vector2, count: int) -> void:
+func _unit(u: Dictionary, at: Vector2, count: int, big: float = 1.0) -> void:
 	var id := int(u["id"])
-	var r := look.unit_px * k()
+	var r := look.unit_px * k() * big * float(sizes.get(id, 1.0))
+	if r < 1.0:  # nothing to see yet
+		return
 	var told := _told(u)
 	at += told.get("by", Vector2.ZERO)
 	for i in 3:  # each symbol is a lamp: it glows on the map too
