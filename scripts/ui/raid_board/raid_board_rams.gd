@@ -51,7 +51,7 @@ static func rammers(f: Dictionary, e: int) -> Array[int]:
 	for u: Dictionary in f["units"]:
 		if int(u["smash"]) == e and not u["out"]:
 			out.append(int(u["id"]))
-	out.sort()
+	IdSort.sort_ids(out)
 	return out
 
 

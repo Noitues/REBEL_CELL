@@ -30,11 +30,14 @@ func after_each() -> void:
 
 
 ## The board with this package's parts, at frame `at` of recorded raid `raid`.
-func _view(raid: String, at: int) -> RaidBoardView:
+func _view(raid: String, at: int, last_first: bool = false) -> RaidBoardView:
 	var view := RaidBoardView.new()
 	add_child_autofree(view)
 	view.size = Vector2(1280, 720)
-	for part: RaidBoardPart in [RaidBoardRams.new(), RaidBoardGates.new(), RaidBoardRough.new(), RaidBoardBridge.new()]:
+	var parts: Array[RaidBoardPart] = [RaidBoardRams.new(), RaidBoardGates.new(), RaidBoardRough.new(), RaidBoardBridge.new()]
+	if last_first:
+		parts.reverse()
+	for part in parts:
 		view.join(part)
 	view.open(RaidBoardModel.read(DIR + "raid_%s.json" % raid, _city, RaidBoardBook.read(DIR + "book.json")), at)
 	return view
@@ -203,6 +206,20 @@ func test_a_truck_tears_a_leaf_off_a_gate_and_its_twin_stays_shut() -> void:
 	assert_true(view.stage.works.gate(147)["torn"])
 	view.show_frame(3, true)
 	assert_false(view.stage.works.gate(147)["torn"], "going back mends it")
+
+
+func test_the_leaf_goes_as_the_plough_is_there_whichever_part_is_joined_first() -> void:
+	for last_first: bool in [false, true]:
+		var view := _view("gatebreak", 3, last_first)
+		view.event.force = RaidBoardEvent.Length.FIRST
+		var rams := _part(view, RaidBoardRams) as RaidBoardRams
+		view.show_frame(4)
+		var torn := INF
+		for i in 70:
+			simulate(view, 1, 0.02)
+			if torn == INF and view.stage.works.gate(147)["torn"]:
+				torn = rams._ram
+		assert_almost_eq(torn, rams.crash(), 0.045, "joined last first: %s" % last_first)
 
 
 func test_who_climbs_over_rubble_stands_part_way_and_never_goes_back() -> void:
