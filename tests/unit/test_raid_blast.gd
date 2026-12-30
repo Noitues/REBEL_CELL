@@ -45,3 +45,140 @@ func test_the_rings_draw_only_while_it_flies() -> void:
 	assert_true(trails.has("a"))
 	trails.draw("a", PackedVector3Array(), 1.0, Palette.STICKER_DIE_CUT, Vector3.DOWN)
 	assert_false(trails.has("a"))
+
+
+# --- WIPEOUT on the board -------------------------------------------------------------------
+
+const DIR := "res://tools/raid_board_lab/fixtures/"
+const TICK := 1.0 / 30.0
+
+static var _city: RaidBoardCity
+
+
+func before_all() -> void:
+	_city = RaidBoardCity.read(DIR + "city.json")
+
+
+func after_each() -> void:
+	Settings.reduce_motion = false
+
+
+## The board of fixture `raid` at frame `at`, with the part, seen for the first time.
+func _view(raid: String, at: int) -> RaidBoardView:
+	var view := RaidBoardView.new()
+	view.size = Vector2(1280, 720)
+	add_child_autofree(view)
+	view.join(RaidBoardBlast.new())
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.open(RaidBoardModel.read(DIR + "raid_%s.json" % raid, _city, RaidBoardBook.read(DIR + "book.json")), at)
+	return view
+
+
+func _blast(view: RaidBoardView) -> RaidBoardBlast:
+	for p in view._parts:
+		if p is RaidBoardBlast:
+			return p
+	return null
+
+
+## Runs until `until` says so; the seconds it took, -1 when it never did.
+func _run_until(view: RaidBoardView, until: Callable, most: float = 8.0) -> float:
+	for i in ceili(most / TICK):
+		if until.call():
+			return i * TICK
+		simulate(view, 1, TICK)
+	return -1.0
+
+
+func test_wipeout_has_its_own_lists_and_ends() -> void:
+	for raid: Array in [["first", 32], ["wipeout", 7]]:
+		for length: RaidBoardEvent.Length in [RaidBoardEvent.Length.FIRST, RaidBoardEvent.Length.LATER]:
+			var view := _view(raid[0], raid[1])
+			view.event.force = length
+			watch_signals(view)
+			view.show_frame(int(raid[1]) + 1)
+			assert_eq(view.what()["list"], &"WIPEOUT" if length == RaidBoardEvent.Length.FIRST else &"WIPEOUT_LATER")
+			var named := _run_until(view, func() -> bool: return view.marks._named != null and view.marks._named.visible)
+			var blast := _blast(view)
+			assert_gt(blast._t, blast._run["meets"][blast._run["us"][0]] + blast._tumble.lands(), "named after the bike is down")
+			assert_gt(named, 0.0)
+			assert_ne(_run_until(view, func() -> bool: return not view.cues.running()), -1.0, "it plays out")
+			assert_signal_emit_count(view, "played_out", 1)
+			if raid[0] == "first":
+				assert_ne(_run_until(view, func() -> bool: return view._in <= 0.0), -1.0, "the camera goes back")
+			else:  # another trap is ready in that foam: the camera stays for it, until something else happens
+				view.show_frame(int(raid[1]) + 2)
+			simulate(view, 2, TICK)
+			assert_true(blast._run.is_empty(), "and leaves nothing behind")
+			assert_eq(blast.trails._ribbons.size(), 0)
+
+
+func test_the_bike_is_whole_until_it_lies_and_goes_then() -> void:
+	var view := _view("first", 32)
+	view.show_frame(33)
+	var blast := _blast(view)
+	assert_ne(_run_until(view, func() -> bool: return not blast._run.is_empty() and blast._t >= blast._run["meets"][7]), -1.0)
+	var bodies := view.stage.figures._bodies
+	assert_true(bodies.has(7), "the foam has it, and it is there")
+	simulate(view, 9, TICK)
+	assert_true(bodies.has(7))
+	assert_lt((bodies[7].get_node("Model") as Node3D).global_transform.basis.y.y, 0.0, "upside down")
+	assert_true(blast.trails.has("7 1"))
+	_run_until(view, func() -> bool: return blast._t > blast._run["meets"][7] + blast._tumble.lands() + TICK * 2.0)
+	assert_false(bodies.has(7), "down: it comes apart")
+	assert_gt(view.stage.bits.flying(), 0)
+	var body: Node3D = view.stage.figures._breaking[-1]["body"]
+	var was := body.position
+	simulate(view, 3, TICK)
+	assert_gt(body.position.distance_to(was), 0.1, "as it slides on")
+
+
+func test_two_bikes_go_one_after_the_other() -> void:
+	var view := _view("wipeout", 7)
+	view.show_frame(8)
+	var blast := _blast(view)
+	_run_until(view, func() -> bool: return not blast._run.is_empty())
+	var us: Array = blast._run["us"]
+	assert_eq(us.size(), 2)
+	assert_almost_eq(float(blast._run["meets"][us[1]]) - float(blast._run["meets"][us[0]]), view.look.number(&"WIPE_NEXT"), 0.001)
+	var line := view.model.path([32, 33])
+	for id: int in us:
+		var end := blast._end_of(blast._run, id)
+		assert_lt(end.distance_to(Geometry2D.get_closest_point_to_segment(end, line[0], line[1])), view.look.road_half, "it comes down on the road")
+
+
+func test_a_press_and_less_motion_end_as_it_ends() -> void:
+	var ends: Array[Dictionary] = []
+	for way: String in ["played", "pressed", "still", "jumped"]:
+		Settings.reduce_motion = way == "still"
+		var view := _view("first", 32)
+		view.show_frame(33, way == "jumped")
+		if way == "pressed":
+			simulate(view, 38, TICK)  # it is in the air
+			view.finish()
+			simulate(view, 1, TICK)
+			assert_eq(view.stage.figures._breaking.size(), 0)
+			assert_eq(_blast(view).trails._ribbons.size(), 0)
+		_run_until(view, func() -> bool: return not view.cues.running() and view._in <= 0.0)
+		simulate(view, 60, TICK)
+		assert_false(view.stage.figures._bodies.has(7), way)
+		assert_eq(view.marks._doomed.size(), 0, way)
+		ends.append(view.marks.spots().duplicate())
+		Settings.reduce_motion = false
+	for i in range(1, ends.size()):
+		assert_eq(ends[i], ends[0], "the same board in the end")
+
+
+func test_an_open_panel_loses_nothing_of_it() -> void:
+	var view := _view("first", 32)
+	view.show_frame(33)
+	var blast := _blast(view)
+	_run_until(view, func() -> bool: return not blast._run.is_empty() and blast._t >= blast._run["meets"][7] + 0.2)
+	var was := blast._t
+	view.hold(true)
+	for i in 20:
+		if view.can_process():
+			simulate(view, 1, TICK)
+	assert_eq(blast._t, was)
+	view.hold(false)
+	assert_ne(_run_until(view, func() -> bool: return not view.cues.running()), -1.0)
