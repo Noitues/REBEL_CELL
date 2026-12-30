@@ -33,6 +33,9 @@ extends Resource
 @export var tick_overhang: float = 4.0
 @export var marker_px: float = 7.0
 @export var unlit_alpha: float = 0.28
+## The hatching of Heat still to be paid: from stroke to stroke, and a stroke's width (px at 1.0).
+@export var hatch_step: float = 4.0
+@export var hatch_width: float = 2.0
 
 @export_group("Button")
 ## The caret that says the tag opens the Heat terminal (side, px) and the press's hover glow.

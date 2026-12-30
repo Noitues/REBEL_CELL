@@ -202,6 +202,10 @@ func _hang_neon(push: float, boards: Array) -> void:
 ## Our mark on the largest free piece of wall over the door (its rect; empty when there is none).
 func _paint_mark(push: float, boards: Array, rooms: Array[Rect2]) -> Rect2:
 	var side := _look.mark_bu
+	# As far out as the boards hang: ledges and pipes of the front stand before the bare wall and would cut it.
+	var out := push + _look.pane_out
+	for b: Array in boards:
+		out = maxf(out, push + float(b[1]) + _look.pane_out)
 	var z := _house.roof - _look.pane_edge - side
 	while z > _house.ground + _look.pane_first:
 		var r := Rect2(_wide - _look.pane_edge - side, z, side, side)
@@ -215,7 +219,7 @@ func _paint_mark(push: float, boards: Array, rooms: Array[Rect2]) -> Rect2:
 			m.set_shader_parameter(&"paint", Palette.CELL_ACID)
 			m.set_shader_parameter(&"gain", _look.mark_gain)
 			mi.material_override = m
-			mi.transform = _at(r.get_center().x, r.get_center().y, push + _look.pane_out)
+			mi.transform = _at(r.get_center().x, r.get_center().y, out)
 			_hang(mi, z, false)
 			return r
 		z -= _look.pane_step

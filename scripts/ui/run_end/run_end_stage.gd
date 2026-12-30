@@ -199,7 +199,7 @@ func _rest() -> void:
 	seek(_look.length(edge))
 	var marks: Array[int] = []
 	marks.assign(_heat.get("marks", []))
-	gauge.set_heat(int(_heat.get("to", 0)), int(_heat.get("max", 100)), marks)  # the game's one Heat memory: no screen counts it again
+	gauge.set_heat(_heat_before(), int(_heat.get("max", 100)), marks)  # the game's one Heat memory stays at the old Heat: the city counts it
 	gauge.complete_motion()
 	verb.grab_focus()
 	rested.emit()
@@ -606,16 +606,23 @@ func _build_words() -> void:
 func _seek_words() -> void:
 	var h := _k(&"heat")
 	gauge.visible = h > 0.0
-	gauge.modulate.a = clampf(h * 5.0, 0.0, 1.0)
+	gauge.modulate.a = h
 	if h > 0.0:
-		gauge.heat = int(_heat.get("to", 0))
+		# It does not count here: this run's part hangs on it hatched, and the city fills it.
+		gauge.heat = _heat_before()
 		gauge.heat_max = int(_heat.get("max", 100))
-		gauge.shown_heat = lerpf(float(_heat.get("from", 0)), float(_heat.get("to", 0)), smoothstep(0.0, 1.0, h))
+		gauge.shown_heat = gauge.heat
+		gauge.owed = int(_heat.get("to", 0)) - gauge.heat
 		gauge.queue_redraw()
 	var v := _k(&"verb")
 	verb.visible = v > 0.0
 	verb.modulate.a = v
 	verb.disabled = v < 1.0
+
+
+## The Heat the city last showed (a run that cooled us shows the new one: there is nothing to pay).
+func _heat_before() -> int:
+	return mini(int(_heat.get("from", 0)), int(_heat.get("to", 0)))
 
 
 func _lay() -> void:

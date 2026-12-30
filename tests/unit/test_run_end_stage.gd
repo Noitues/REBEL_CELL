@@ -108,8 +108,9 @@ func test_played_and_skipped_end_the_same() -> void:
 					stage.seek(look.length(edge) * float(i) / 25.0)
 			stage.complete_motion()
 			pictures.append([stage.photo.position, stage.photo.scale, stage.photo.rotation_degrees, stage.word.scale, stage.verb.modulate.a,
-				stage.gauge.heat, stage.position])
+				stage.gauge.heat, stage.gauge.owed, stage.position])
 		assert_eq(pictures[0], pictures[1], "%s: one end state" % edge)
+		assert_eq([pictures[1][5], pictures[1][6]], [6, 8], "%s: the Heat line waits at the old Heat with this run's part hatched" % edge)
 
 
 func test_a_press_ends_the_edge() -> void:
@@ -128,6 +129,6 @@ func test_a_press_ends_the_edge() -> void:
 func test_the_look_is_sound() -> void:
 	var look := RunEndLookData.shipped()
 	assert_eq(Array(look.validate()), [])
-	assert_almost_eq(look.length(RunEndStage.TAKEN), 2.5, 0.001)
-	assert_almost_eq(look.length(RunEndStage.DOWN), 3.9, 0.001)
-	assert_almost_eq(look.length(RunEndStage.DOWN_STREET), 2.8, 0.001)
+	assert_almost_eq(look.length(RunEndStage.TAKEN), 2.2, 0.001)
+	assert_almost_eq(look.length(RunEndStage.DOWN), 3.6, 0.001)
+	assert_almost_eq(look.length(RunEndStage.DOWN_STREET), 2.5, 0.001)
