@@ -47,6 +47,21 @@ lists = Dictionary[StringName, Array]({
 {"on": "read", "after": 0.1, "do": "leave", "to": 0.55},
 {"on": "read", "after": 0.1, "do": "out"}
 ],
+&"BLIND PANIC": [
+{"on": "called", "do": "look", "look": "held", "wide": 230.0, "at": Vector2(0.48, 0.56), "to": 0.55},
+{"on": "there", "do": "part", "what": "GLANCE"},
+{"on": "there", "after": 0.3, "do": "spring"},
+{"on": "turned", "after": 0.05, "do": "name"},
+{"on": "read", "after": 0.4, "do": "leave", "to": 0.55},
+{"on": "read", "after": 0.4, "do": "out"}
+],
+&"BLIND PANIC_LATER": [
+{"on": "called", "do": "look", "look": "held", "wide": 230.0, "at": Vector2(0.48, 0.56), "to": 0.4},
+{"on": "there", "do": "spring"},
+{"on": "turned", "after": 0.05, "do": "name"},
+{"on": "read", "after": 0.1, "do": "leave", "to": 0.55},
+{"on": "read", "after": 0.1, "do": "out"}
+],
 &"STAMPEDE": [
 {"on": "called", "do": "look", "look": "all", "wide": 190.0, "at": Vector2(0.55, 0.46), "to": 0.55},
 {"on": "there", "do": "hush", "look": "all", "by": 0.45, "round": 75.0},
@@ -86,6 +101,15 @@ numbers = Dictionary[StringName, float]({
 &"JOSTLES": 3.5,
 &"JOSTLE_FAR": 0.8,
 &"JOSTLE_FAST": 5.0,
+&"PANIC_FIRST": 0.1,
+&"PANIC_TAKES": 0.75,
+&"PANIC_TURN": 0.2,
+&"PANIC_SWINGS": 2.5,
+&"PANIC_FAR": 140.0,
+&"PANIC_LATE": 0.1,
+&"PANIC_STUMBLE": 5.0,
+&"GLANCE_TAKES": 0.35,
+&"GLANCE_FAR": 65.0,
 &"RUN_IN": 0.8,
 &"BACK_NOSE": 34.0,
 &"FLY_AFTER": 0.4,

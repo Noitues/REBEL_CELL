@@ -83,6 +83,9 @@ var _states: Dictionary = {}  # unit id -> RaidBoardPoses state, plus at (metres
 ## Where the digits of a unit that breaks up go.
 var bits: RaidBoardBits
 ## Units a hit is about to reach, or has: id -> {after: seconds until then, by: the piece, white: seconds it stays white}.
+## A torch lights up whom it falls on so far from it (share of its reach) and so far aside (radians).
+const SHONE_FAR := 0.7
+const SHONE_WIDE := 0.3
 ## Where torches shine now: world x, z and the way, each.
 var torches: PackedVector4Array = []
 var knocks: Dictionary = {}
@@ -163,6 +166,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 			_states.erase(id)
 	var upright := Basis(facing.x, Vector3.UP, facing.x.cross(Vector3.UP))
 	var stand := Basis(upright.get_rotation_quaternion().slerp(facing.get_rotation_quaternion(), LEAN * (1.0 - low)))
+	var shine := torches.duplicate()  # of a moment ago
 	torches.clear()
 	for id: int in units:
 		var q: Dictionary = units[id]
@@ -186,7 +190,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		var free: bool = knocks.has(id) and float(knocks[id]["after"]) > 0.0
 		mat.set_shader_parameter(&"flash", 1.0 if knocks.has(id) and not free and float(knocks[id]["white"]) > 0.0 else 0.0)
 		mat.set_shader_parameter(&"hot", 1.0 if not free and u["by"] == "FIRE" and int(u["hold"]) > 0 else 0.0)
-		mat.set_shader_parameter(&"dim", look.dark_body if u["dark"] else 1.0)
+		mat.set_shader_parameter(&"dim", lerpf(look.dark_body, 1.0, _shone_on(q["at"], shine)) if u["dark"] else 1.0)
 		if st["soot"] > 0.0:
 			mat.set_shader_parameter(&"paint_all", Palette.NO_TINT.lerp(look.soot, st["soot"]))
 			mat.set_shader_parameter(&"stain", look.soot_first.lerp(look.soot_stain, st["soot"]))
@@ -202,7 +206,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		pool.visible = true
 		var under: ShaderMaterial = pool.material_override
 		under.set_shader_parameter(&"sign_color", q["tint"])
-		under.set_shader_parameter(&"strength", look.pool_turned if int(u["back"]) > 0 else look.pool_strength)
+		under.set_shader_parameter(&"strength", (0.0 if u["dark"] and near > 0.5 else look.pool_turned) if int(u["back"]) > 0 else look.pool_strength)
 		under.set_shader_parameter(&"foot", FEET.get(u["kind"], Vector2(0.5, 0.4)))
 		var nose := model.global_transform.basis.z
 		under.set_shader_parameter(&"way", Vector2(nose.x, nose.z).normalized())
@@ -467,10 +471,21 @@ func _fume(b: Node3D, on: bool, tall: float, at_once: bool, delta: float) -> voi
 	(smoke.material_override as ShaderMaterial).set_shader_parameter(&"front", age)
 
 
+## How brightly one of the torches `shine` falls on who stands at city point `at`, 0 to 1; its own does not.
+func _shone_on(at: Vector2, shine: PackedVector4Array) -> float:
+	var most := 0.0
+	for s in shine:
+		var to := at - Vector2(s.x, s.y) / look.metre
+		var far := to.length() / look.torch_far
+		if far > 0.03 and far < SHONE_FAR and absf(Vector2(s.z, s.w).angle_to(to)) < SHONE_WIDE:
+			most = maxf(most, 1.0 - smoothstep(SHONE_FAR * 0.6, SHONE_FAR, far))
+	return most
+
+
 ## In a BLACKOUT they go by torchlight, on the street the way they look: the street itself draws it.
 func _torch(q: Dictionary, near: float) -> void:
 	if q["unit"]["dark"] and q["look"] != Vector2.ZERO and near > 0.5 and torches.size() < 12:
-		var d: Vector2 = (q["look"] as Vector2).rotated(sin(_t * 1.7 + int(q["unit"]["id"])) * 0.22)
+		var d: Vector2 = (q.get("torch", q["look"]) as Vector2).rotated(sin(_t * 1.7 + int(q["unit"]["id"])) * 0.22)
 		torches.append(Vector4(q["at"].x * look.metre, q["at"].y * look.metre, d.x, d.y))
 
 

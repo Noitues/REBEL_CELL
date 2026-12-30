@@ -310,3 +310,34 @@ func test_whoever_is_held_does_not_run_on() -> void:
 	var was: Vector2 = view.stage.figures._states[8]["at"]
 	simulate(view, 60, 0.02)
 	assert_lt((view.stage.figures._states[8]["at"] as Vector2).distance_to(was), 1.0)
+
+
+func test_in_the_dark_an_order_makes_them_panic_and_run_before_the_name() -> void:
+	var view := _view("panic", 4)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	watch_signals(view)
+	view.show_frame(5)
+	var voice: RaidBoardVoice = view._parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardVoice)[0]
+	var yaws: Array[float] = []  # the truck's, while we are close
+	var most := {}
+	var ran := false
+	var t := 0.0
+	while get_signal_emit_count(view, "played_out") == 0 and t < 9.0:
+		simulate(view, 1, 0.02)
+		t += 0.02
+		assert_null(view.stage.props.arrows._arrows, "no arrow shines in the dark")
+		if view.stage.near() >= 0.999 and view.stage.figures._states.has(2) and not voice._backing.is_empty():
+			yaws.append(float(view.stage.figures._states[2]["yaw"]))
+		if voice._t == INF:
+			continue
+		assert_true(voice._panics)
+		for id: int in [9, 10, 11]:
+			most[id] = maxf(most.get(id, 0.0), absf(voice.swing(id, voice._t - float(voice._hears[id]))))
+		ran = ran or (not view.marks._crept.is_empty() and view.marks._word_wait > 0.0)
+	assert_lt(t, 5.2)
+	assert_true(ran, "they are off before it has a name")
+	for id: int in [9, 10, 11]:
+		assert_gt(float(most[id]), deg_to_rad(80.0), "its torch flies about")
+		assert_eq(voice.swing(id, 10.0), 0.0, "and then it is steady")
+	assert_gt(yaws.size(), 50)
+	assert_lt((yaws.max() as float) - (yaws.min() as float), 0.1, "a truck never turns in the street")

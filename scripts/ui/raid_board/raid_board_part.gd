@@ -27,6 +27,8 @@ const BRIDGES := &"bridges"
 const RIGS := &"rigs"
 ## The yellow loop round a combo.
 const LOOP := &"loop"
+## When those that were sent back run off: they do not wait for the name of the combo.
+const RUNS := &"runs"
 
 var view: RaidBoardView
 
