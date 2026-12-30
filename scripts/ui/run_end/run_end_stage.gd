@@ -370,7 +370,9 @@ func _find_corp_sign(room: Dictionary) -> void:
 		if cost < best:
 			best = cost
 			pick = String(s["id"])
-	var node := front.root.get_node_or_null(NodePath("sign_" + pick)) as MeshInstance3D
+	var node := front.root.get_node_or_null(NodePath(("sign_" + pick).validate_node_name())) as MeshInstance3D
+	if node == null and pick != "":
+		push_warning("RunEndStage: no node for sign %s" % pick)
 	if node != null:
 		_corp_sign = node.mesh.surface_get_material(0) as ShaderMaterial
 		_corp_sign.set_shader_parameter(HousePower.PARAM, Vector4())  # also when it hangs on this very house
