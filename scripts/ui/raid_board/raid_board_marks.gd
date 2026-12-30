@@ -642,6 +642,7 @@ func _met_by(c: Dictionary) -> PackedVector2Array:
 
 ## The pencil loops (px) of combo `c`: one round all of it, or one round each group when they stand so far apart that it would go round houses.
 func _loops_of(c: Dictionary) -> Array[Rect2]:
+	_loop_ids = [0]
 	if stage.near() >= 0.5:
 		for p in parts:
 			var pts := p.loop_round(c)
@@ -653,7 +654,6 @@ func _loops_of(c: Dictionary) -> Array[Rect2]:
 				return [PencilShapes.bounds(pts).grow(body * RING_R * 0.6).intersection(stage.room().grow(-RING_EDGE))]
 	var whole := _loop_of(c)
 	_loop_since = PackedFloat32Array([Array(_met_since).min() if not _met_since.is_empty() else INF])
-	_loop_ids = [0]
 	var r := stage.px(look.body_high * stage.bulk) * RING_R
 	if stage.near() < 0.5 or int(c["street"]) >= 0 or (whole.size.x < r * 6.0 and PencilShapes.bounds(_met_by(c)).size.x < r * 4.0):
 		return [whole]
