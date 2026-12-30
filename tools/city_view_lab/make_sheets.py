@@ -97,9 +97,9 @@ SHEETS = {
         ("mix", None, "1  AT REST", "before", "Three lamps in the dark. Nothing moves but windows and rain.", [("eye", 935, 528, 70)]),
         ("b1_hover", None, "2  HOVER", "0.0 s, on the frame", "Ring on the coin, lamp a step brighter. No camera, no card.", [("eye", 935, 528, 60), ("box", 405, 235, 1250, 710)]),
         ("b1_half", None, "3  LEAN", "0.0-0.45 s", "Press: other names go at once, their lamps dim. Width x 0.66; the site drifts inwards.", [("arrow", 935, 500, 872, 480, C), ("eye", 869, 486, 60), ("say", 915, 560, "signs are not out yet")]),
-        ("b1_end", None, "4  NAME, GIFTS, HEAT", "0.30-0.60 s", "Name slaps 0.30; hatching draws 0.35-0.50; the three signs land 0.45, 0.50, 0.55.", [("eye", 790, 400, 125), ("arrow", 700, 300, 540, 66, C), ("say", 560, 84, "Heat this run adds")]),
+        ("b1_end", None, "4  NAME, GIFTS, HEAT", "0.30-0.60 s", "Name slaps 0.30; hatching draws 0.35-0.50; the three signs land 0.45, 0.50, 0.55.", [("eye", 790, 400, 125), ("arrow", 700, 300, 480, 66, C), ("say", 500, 84, "Heat this run adds")]),
         ("b1_end", (0, 440, 498, 720), "5  THE HAND IS NEXT", "0.60 s", "The free photos lift 6 px, once. That is the whole prompt.", [("eye", 142, 640, 110), ("arrow", 90, 575, 90, 545, Y), ("arrow", 205, 575, 205, 545, Y)]),
-        ("b1_cross", None, "4b  IT CROSSES A RAID LINE", "0.0-0.6 s", "No lean. City -25 %. Hatching runs over the line, the line goes red, then the red pencil.", [("eye", 540, 35, 60), ("arrow", 520, 72, 145, 370, C), ("say", 20, 440, "0.40-0.60: from where they start")]),
+        ("b1_cross", None, "4b  IT CROSSES A RAID LINE", "0.0-0.6 s", "No lean. City -25 %. Hatching runs over the line, the line goes red, then the red pencil.", [("eye", 480, 35, 60), ("arrow", 460, 72, 145, 370, C), ("say", 20, 440, "0.40-0.60: from where they start")]),
     ]),
     "B2_send_somebody": ("B2 SITE TO WHO GOES, 0.6 s", 3, [
         ("b1_end", None, "1  A SITE IS PICKED", "before", "Free photos in the hand; locked ones stand on the map.", [("eye", 142, 640, 110)]),
@@ -114,7 +114,7 @@ SHEETS = {
         ("g5_market", None, "2  THE HAND IS SWAPPED", "0.00-0.25 s", "Photos drop, goods come up in the same three places; money appears. City untouched.", [("eye", 200, 640, 150), ("arrow", 90, 570, 90, 700, C), ("arrow", 316, 700, 316, 570, Y)]),
         ("g5_use", None, "3  WHAT IT WOULD TOUCH", "hover", "The card lifts; the yellow pencil rings what it changes: here our HQ.", [("eye", 578, 448, 80), ("arrow", 150, 540, 520, 465, Y)]),
         ("g5_done", None, "4  BOUGHT", "0.00-0.50 s", "Card flies to the HQ, one bar lights, the money ticks down. Card is back if there is more.", [("eye", 578, 460, 70), ("arrow", 100, 580, 540, 470, Y), ("say", 170, 492, "$200 to $150")]),
-        ("g5_recruit", None, "5  RECRUIT", "0.00-0.50 s", "The card turns over: a face. The hand goes back to CREW with the new photo last.", [("eye", 316, 640, 80), ("arrow", 420, 600, 360, 620, Y)]),
+        ("g5_recruit", None, "5  RECRUIT", "0.00-0.50 s", "The card turns over: a face. The hand goes back to SEND with the new photo last.", [("eye", 316, 640, 80), ("arrow", 420, 600, 360, 620, Y)]),
         ("g5_poor", (0, 440, 498, 720), "6  NOT ENOUGH MONEY", "at once", "Red slash over the price; the card does not lift. No words.", [("no", 90, 690, 20), ("no", 202, 690, 20), ("no", 314, 690, 20)]),
     ]),
 }
