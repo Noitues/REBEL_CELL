@@ -35,6 +35,7 @@ On `CityViewGround` (`view.stage`):
 - `set_tower(bars, gate)`: the five lengths of `GenomeCore` from the foot up, each on or off; the gate 0 to 1.
 - `reach(id, from, share)`: how far from `from` that front stands, in metres.
 `model.raid = {to, way, told}`: a raid is at hand (F7). No place can be taken, all goes 25 % darker but the wanted district, its ring and way are drawn, the Heat line says RAID at the line that was crossed; the market stays open. REST takes in where they start. `told: true`: another group draws ring, way and name.
+`view.marks.hq_away = true` leaves out our HQ's coin (G2).
 While `view.news` is true the view leaves fronts and tower alone; otherwise it plays them itself after `show_model` (0.6 s, from the site, once the camera stands; ground that opens wakes from our side).
 
 The older lab (`tools/city_view_lab/city_view_lab.tscn` with `CityViewStage`, `CityViewMarks`, `CityViewHud`, `CityPhoto`) is kept only for the labs built on it; it goes when they have moved.
