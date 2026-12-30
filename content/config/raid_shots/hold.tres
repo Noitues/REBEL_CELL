@@ -15,5 +15,18 @@ lists = Dictionary[StringName, Array]({
 ]
 })
 numbers = Dictionary[StringName, float]({
-&"NEAR": 260.0
+&"NEAR": 260.0,
+&"HOLD_BEADS": 6.0,
+&"HOLD_BEAD_COMES": 0.12,
+&"HOLD_POP": 0.2,
+&"HOLD_CUT_STEPS": 3.0,
+&"HOLD_HALVES": 0.3,
+&"HOLD_RING": 0.25,
+&"HOLD_FREE_WAITS": 0.15,
+&"HOLD_HOP": 3.0,
+&"HOLD_HOP_SECONDS": 0.15,
+&"HOLD_TICK_TURNS": 0.15,
+&"HOLD_STREAK": 0.15,
+&"HOLD_POWER_AFTER": 0.2,
+&"HOLD_POWER_LIGHT": 0.2
 })
