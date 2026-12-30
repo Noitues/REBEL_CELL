@@ -37,9 +37,3 @@ vec3 cv_tube(vec2 p, float own) {
 	float h = own > 0.82 ? fract(own * 57.0) : clamp((rb_noise(p * 0.03 + 21.0) - 0.22) * 1.75, 0.0, 0.99);
 	return h < 0.33 ? vec3(0.05, 0.66, 0.95) : (h < 0.6 ? vec3(1.0, 0.42, 0.06) : (h < 0.95 ? vec3(1.0, 0.07, 0.42) : vec3(0.12, 0.85, 0.5)));
 }
-
-// What the houses of a quarter are built of: brick, ochre, slate, plum, green tile.
-vec3 cv_quarter(vec2 p, float own) {
-	float h = clamp((rb_noise(p * 0.021 + 77.0) - 0.2) * 1.7 + (own - 0.5) * 0.22, 0.0, 0.99);
-	return h < 0.22 ? vec3(0.035, 0.07, 0.1) : (h < 0.42 ? vec3(0.12, 0.05, 0.038) : (h < 0.62 ? vec3(0.055, 0.052, 0.085) : (h < 0.8 ? vec3(0.125, 0.085, 0.038) : vec3(0.085, 0.035, 0.075))));
-}

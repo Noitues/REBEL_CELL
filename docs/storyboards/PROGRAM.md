@@ -35,9 +35,9 @@ The orchestrator reviews and approves; nothing is built from an unapproved board
 | doors: into and out of the game, the shared pieces | A1, A2, A4, A5, P1 to P4, H7 | helper doors | approved |
 | answer: the city answers | E1, E2, G1, G3 | helper answer | approved |
 | cityraid: city and raid | F1, F2, F6, F7 | helper cityraid | approved |
-| firstnight: the start of a campaign | A3, A6, B4 | after city | listed |
-| end: won and lost | H1, H3, H6 | after city | listed |
-| stickers | G2 | after city | listed |
+| firstnight: the start of a campaign | A3, A6, B4 | helper firstnight | boarding |
+| end: won and lost | H1, H3, H6 | helper end | boarding |
+| stickers | G2 | helper answer | listed |
 
 ## Always within reach (designer, 2026-12-30)
 The designer confirmed "down is in" and added: "Several UI aspects should be always available like the pause menu, like the HQ panel, crew panel, etc. they all provide information necessary for players to understand their power, abilities, and options during raids, netrun combats. Only not available while in the title screen."

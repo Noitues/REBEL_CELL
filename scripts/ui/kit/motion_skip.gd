@@ -68,7 +68,13 @@ extends RefCounted
 ##   banner and its consequence note, `heat_banner`'s delay, like RAID INCOMING's) is not
 ##   `motion_running`: a press completes what moves (HeatPoster: the number's roll, the
 ##   crossings, the pops and stamps, the banner's fade) and the banner then stays its hold.
+## - **The panels (storyboards ruling 3)**: PAUSE, HQ and CREW open from their keys and their three stickers in every mode. Such a
+##   press is not a press on the motion (`opens_panel`): the panel holds what plays, it never skips it. This is the one place that says
+##   so. Between two modes the edge layer asks `opens_panel` itself: the edge ends at once, then the panel opens (`EdgeLayer`).
 
+## The keys of the panels (an action that does not exist yet is left out) and the group of their stickers.
+const PANEL_ACTIONS: Array[StringName] = [&"open_settings", &"open_hq", &"open_crew"]
+const PANEL_STICKERS := &"panel_stickers"
 ## The group of every helper whose motion one press completes (ANIM-R5).
 const GROUP := &"motion_skip_helpers"
 
@@ -159,11 +165,14 @@ static func lets_pass(h: Node, event: InputEvent) -> bool:
 	return event != null and h.has_method(&"motion_passes") and bool(h.call(&"motion_passes", event))
 
 
-## True when `event` is a press that completes a motion (see the class notes).
+## True when `event` is a press that completes a motion (see the class notes): not under a cover, and not a panel's.
 static func is_press(event: InputEvent) -> bool:
+	return pressed(event) and not jacking() and not opens_panel(event)
+
+
+## True when `event` is a key, a mouse button (not the wheel) or a pad button going down, whatever plays.
+static func pressed(event: InputEvent) -> bool:
 	if event == null or not event.is_pressed() or event.is_echo():
-		return false
-	if jacking():
 		return false
 	# ART-0 C (art pass W9s, ART_BIBLE §10): holding fast-forward speeds the SEND IT resolve;
 	# it never completes a motion.
@@ -174,6 +183,24 @@ static func is_press(event: InputEvent) -> bool:
 	if event is InputEventMouseButton:
 		var b := (event as InputEventMouseButton).button_index
 		return b == MOUSE_BUTTON_LEFT or b == MOUSE_BUTTON_RIGHT or b == MOUSE_BUTTON_MIDDLE
+	return false
+
+
+## True when `event` opens a panel: one of PANEL_ACTIONS, or a left click on a sticker of PANEL_STICKERS.
+static func opens_panel(event: InputEvent) -> bool:
+	if event == null or not event.is_pressed() or event.is_echo():
+		return false
+	for a in PANEL_ACTIONS:
+		if InputMap.has_action(a) and event.is_action(a):
+			return true
+	var click := event as InputEventMouseButton
+	var tree := Engine.get_main_loop() as SceneTree
+	if click == null or click.button_index != MOUSE_BUTTON_LEFT or tree == null:
+		return false
+	for n in tree.get_nodes_in_group(PANEL_STICKERS):
+		var c := n as Control
+		if c != null and c.is_visible_in_tree() and (c.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, c.size)).has_point(click.position):
+			return true
 	return false
 
 
@@ -194,7 +221,7 @@ static func consume(node: Node, event: InputEvent = null) -> void:
 		vp.set_input_as_handled()
 
 
-## True when `event` works the screen (ANIM-R3): a focus move, the Settings key, accept on
+## True when `event` works the screen (ANIM-R3): a focus move, a panel's key or sticker, accept on
 ## the focused usable button, or a click on a usable button (the one under the pointer).
 ## Such a press completes a motion and passes on to what it works. ANIM-R4 C2: the click's
 ## mouse button must be in the button's `button_mask`; a button in `keep` (or inside one)
@@ -202,7 +229,7 @@ static func consume(node: Node, event: InputEvent = null) -> void:
 static func works_ui(event: InputEvent, node: Node, keep: Array = []) -> bool:
 	if event == null:
 		return false
-	if is_focus_move(event) or event.is_action(&"open_settings"):
+	if is_focus_move(event) or opens_panel(event):
 		return true
 	if node == null or not node.is_inside_tree():
 		return false
