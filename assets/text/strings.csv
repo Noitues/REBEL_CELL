@@ -329,7 +329,6 @@ BLACKOUT,BLACKOUT
 BLCK,BLCK
 BLOCK,BLOCK
 BLOCK %d,BLOCK %d
-BLOCK FOR BOTH,BLOCK FOR BOTH
 BLOCKED at %s: shielded from the next beam,BLOCKED at %s: shielded from the next beam
 BLOOM GAP,BLOOM GAP
 BOSS,BOSS
@@ -889,7 +888,6 @@ EMPTY,EMPTY
 EMPTY SLOT,EMPTY SLOT
 ENCRYPTED,ENCRYPTED
 ENCRYPTED STOPPED %d,ENCRYPTED STOPPED %d
-END THERE,END THERE
 ENDS RUN,ENDS RUN
 ENDS RUN on %s of the outcomes: the infection outnumbers the healthy cards.,ENDS RUN on %s of the outcomes: the infection outnumbers the healthy cards.
 ENDS RUN: the infection outnumbers the healthy cards.,ENDS RUN: the infection outnumbers the healthy cards.
@@ -1196,7 +1194,6 @@ HITS %d,HITS %d
 HITS %s %d,HITS %s %d
 HITS %s → 0,HITS %s → 0
 HITS = damage this wheel deals and to whom; HP = health change; BLOCK / SHIELD soak damage; glyphs = statuses on a slice (dashed ring on the wheel).,HITS = damage this wheel deals and to whom; HP = health change; BLOCK / SHIELD soak damage; glyphs = statuses on a slice (dashed ring on the wheel).
-HITS BOTH NEIGHBOURS,HITS BOTH NEIGHBOURS
 HOLD,HOLD
 HOLD is worse than,HOLD is worse than
 HOLDS,HOLDS
@@ -1941,10 +1938,7 @@ NO SLOT,NO SLOT
 NODE BUILT,NODE BUILT
 NODES AT THE END,NODES AT THE END
 NODES DOWN (REPAIR),NODES DOWN (REPAIR)
-NOT SAVED,NOT SAVED
-NOT SAVED. TRY AGAIN,NOT SAVED. TRY AGAIN
 NOTHING YET,NOTHING YET
-NOW IT IS OURS,NOW IT IS OURS
 NUDGE,NUDGE
 NUDGE CARDS: every card whose effect is a nudge.,NUDGE CARDS: every card whose effect is a nudge.
 NUDGE: moves a ring one tick either way; resistance can refuse it.,NUDGE: moves a ring one tick either way; resistance can refuse it.
@@ -2145,7 +2139,6 @@ PROFILE // RECORDS,PROFILE // RECORDS
 PROFILE // THE CELL,PROFILE // THE CELL
 PROFILE UNLOCKS,PROFILE UNLOCKS
 PULL OUT  +%d HEAT,PULL OUT  +%d HEAT
-PUT IT ON ONE OF OURS,PUT IT ON ONE OF OURS
 PUTS %s ON %s,PUTS %s ON %s
 PUTS %s ON YOU,PUTS %s ON YOU
 Pad button glyphs,Pad button glyphs
@@ -2226,7 +2219,6 @@ Protan (red-weak),Protan (red-weak)
 Purge Threshold,Purge Threshold
 Puts every setting on every tab back to its default.,Puts every setting on every tab back to its default.
 QUIT,QUIT
-QUIT ANYWAY,QUIT ANYWAY
 Quit,Quit
 Quit REBEL_CELL?,Quit REBEL_CELL?
 Quit to Main Menu,Quit to Main Menu
@@ -2542,7 +2534,6 @@ SPOTTED %d/2,SPOTTED %d/2
 STAGED,STAGED
 START,START
 START DEFENSE,START DEFENSE
-START HERE,START HERE
 STATION: %s,STATION: %s
 STATIONED,STATIONED
 STATS,STATS
@@ -3249,7 +3240,6 @@ Subtitles type in (off: each line shows at once),Subtitles type in (off: each li
 Switch,Switch
 System log strip at the foot of the screen,System log strip at the foot of the screen
 T%d,T%d
-TAKE ALL TWELVE,TAKE ALL TWELVE
 TAKEN,TAKEN
 TAKEN by a raid: run it again to take it back.,TAKEN by a raid: run it again to take it back.
 TAKEN by the corporation.,TAKEN by the corporation.
@@ -3262,15 +3252,12 @@ TERMINAL // %s,TERMINAL // %s
 TERMINAL // %s // NODE %d OF %d,TERMINAL // %s // NODE %d OF %d
 TERMINAL EVENT,TERMINAL EVENT
 TEXT SCALE,TEXT SCALE
-THAT COST US,THAT COST US
 THE CITY FALLS,THE CITY FALLS
 THE MAINFRAME,THE MAINFRAME
 THE RAID,THE RAID
 THE TAGS,THE TAGS
 THE TARGET,THE TARGET
 THE WHEEL,THE WHEEL
-THEIRS,THEIRS
-THIS ONE HITS TWICE,THIS ONE HITS TWICE
 THIS RUN,THIS RUN
 THIS TURN,THIS TURN
 THREAT INTEL // SCAN,THREAT INTEL // SCAN
@@ -3297,7 +3284,6 @@ TROJAN,TROJAN
 TRUST NO ONE,TRUST NO ONE
 TURN %d  |  FREE NUDGE %d,TURN %d  |  FREE NUDGE %d
 TUTORIAL,TUTORIAL
-TWICE,TWICE
 TYPE,TYPE
 Tabs,Tabs
 Take,Take
@@ -3612,7 +3598,6 @@ The corp leans to route %s,The corp leans to route %s
 The corporation's core. The breach needs %d Exploits.,The corporation's core. The breach needs %d Exploits.
 The crew still standing.,The crew still standing.
 The deck deals %d cards. A gold edge marks the card a Heat level adds.,The deck deals %d cards. A gold edge marks the card a Heat level adds.
-The disk refused the save. What you did since the last one is lost if you leave now.,The disk refused the save. What you did since the last one is lost if you leave now.
 "The dots: ●○○ half power (a needle near a slice's edge), ●●○ good aim, ●●● perfect aim (dead center).","The dots: ●○○ half power (a needle near a slice's edge), ●●○ good aim, ●●● perfect aim (dead center)."
 "The empty slice. Landing on it is the only miss, since there is no miss tier. Fault Tolerance, Cold Exit and CORRUPTED react to it.","The empty slice. Landing on it is the only miss, since there is no miss tier. Fault Tolerance, Cold Exit and CORRUPTED react to it."
 The ghost is not available.,The ghost is not available.

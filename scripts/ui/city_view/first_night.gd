@@ -13,10 +13,10 @@ signal ended(skipped: bool)
 
 enum Part { NONE, NIGHT, CHOICE, MORNING, WORDS }
 
-const US := "US" # TR
-const THEIRS := "THEIRS" # TR
-const BEGIN := "START HERE" # TR
-const END := "END THERE" # TR
+const US := "US"
+const THEIRS := "THEIRS"
+const BEGIN := "START HERE"
+const END := "END THERE"
 const POWERS := 5
 ## Farther than any district (metres).
 const FAR := 9000.0
@@ -243,7 +243,7 @@ func _say_whose() -> void:
 	for w: Array in [["us", US, us, look.us_word, GreasePencilMark.Ink.PLAN], ["theirs", THEIRS, them, look.theirs_word, GreasePencilMark.Ink.THREAT]]:
 		var span: Vector4 = w[3]
 		if _t > span.x and _t < span.w:
-			_pencil.word(w[0], tr(w[1]), w[2], UiTheme.DISPLAY, w[4], look.whose_size, _gone(Vector2(span.x, span.y)), _gone(Vector2(span.z, span.w)))
+			_pencil.word(w[0], w[1], w[2], UiTheme.DISPLAY, w[4], look.whose_size, _gone(Vector2(span.x, span.y)), _gone(Vector2(span.z, span.w)))
 
 
 ## The ring over our ground, and where it crosses the border a lamp each, with a line to it.
@@ -269,7 +269,7 @@ func _ways_out() -> void:
 	_view.marks.queue_redraw()
 	_stage.set_spots(lamps)
 	if _first and _gone(look.start_word) > 0.0:
-		_pencil.word("begin", tr(BEGIN), home + look.start_word_at, UiTheme.DISPLAY, GreasePencilMark.Ink.PLAN, 1.0, _gone(look.start_word))
+		_pencil.word("begin", BEGIN, home + look.start_word_at, UiTheme.DISPLAY, GreasePencilMark.Ink.PLAN, 1.0, _gone(look.start_word))
 
 
 ## When the ring reaches place `id`.
@@ -305,7 +305,7 @@ func _ends_there() -> void:
 	if _gone(look.loop) > 0.0:
 		_pencil.circle("end", mid, Vector2(tall * 0.3, tall) + look.loop_room, GreasePencilMark.Ink.THREAT, 7, _gone(look.loop))
 	if _gone(look.end_word) > 0.0:
-		_pencil.word("end_word", tr(END), mid + look.end_word_at, UiTheme.DISPLAY, GreasePencilMark.Ink.THREAT, 1.0, _gone(look.end_word))
+		_pencil.word("end_word", END, mid + look.end_word_at, UiTheme.DISPLAY, GreasePencilMark.Ink.THREAT, 1.0, _gone(look.end_word))
 
 
 func _people() -> void:

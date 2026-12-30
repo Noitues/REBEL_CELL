@@ -15,15 +15,15 @@ enum Part { NONE, IN, INSIDE, HOME }
 
 ## What a first fight says, one fact at a time at the thing itself (`lesson`), in the order the board has them.
 const LESSONS := {
-	&"goal": "TAKE ALL TWELVE", # TR
-	&"attack": "HITS BOTH NEIGHBOURS", # TR
-	&"card": "PUT IT ON ONE OF OURS", # TR
-	&"send": "SEND IT", # TR
-	&"turned": "NOW IT IS OURS", # TR
-	&"needle": "TWICE", # TR
-	&"threat": "THIS ONE HITS TWICE", # TR
-	&"defend": "BLOCK FOR BOTH", # TR
-	&"cost": "THAT COST US", # TR
+	&"goal": "TAKE ALL TWELVE",
+	&"attack": "HITS BOTH NEIGHBOURS",
+	&"card": "PUT IT ON ONE OF OURS",
+	&"send": "SEND IT",
+	&"turned": "NOW IT IS OURS",
+	&"needle": "TWICE",
+	&"threat": "THIS ONE HITS TWICE",
+	&"defend": "BLOCK FOR BOTH",
+	&"cost": "THAT COST US",
 }
 
 var look: PracticeLookData = load(PracticeLookData.CONFIG_PATH)
@@ -72,7 +72,7 @@ func lesson(key: StringName, at: Vector2 = Vector2.ZERO) -> void:
 		return
 	_pencil.begin()
 	if key != &"":
-		_pencil.word(String(key), tr(LESSONS[key]), at, UiTheme.DISPLAY, GreasePencilMark.Ink.PLAN)
+		_pencil.word(String(key), LESSONS[key], at, UiTheme.DISPLAY, GreasePencilMark.Ink.PLAN)
 	_pencil.end()
 
 
