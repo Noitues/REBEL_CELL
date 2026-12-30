@@ -301,6 +301,7 @@ func _joined() -> void:
 	for list: Array[ShaderMaterial] in [_shared, street.mats]:
 		_give(list, &"street_at", Vector4(s.at.x * m, s.at.y * m, s.along.x, s.along.y))
 		_give(list, &"hand_quarter", street.near.texture())
+		_give(list, &"street_first", s.first_v())
 	_levels()
 	street_ready.emit(street.site)
 

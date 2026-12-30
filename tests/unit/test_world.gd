@@ -67,6 +67,11 @@ func test_every_site_has_a_street_for_three_lanes() -> void:
 			var plan := WorldStreetPlan.of(city, which.x, _campaign.sites[id]["at"], 420.0, 0.1, which.y == 1)
 			plan.rooms(8, StreetR2OneCity.floor_bu(), 0.12)
 			assert_eq(plan.columns.size(), 8, "%s, %d: columns" % [_campaign.sites[id]["name"], stretch])
+			var most := PackedInt32Array([4, 4, 4, 4, 4, 4, 2])  # the longest run the rules make
+			plan.rooms(8, StreetR2OneCity.floor_bu(), 0.12, most)
+			assert_eq(plan.columns.size(), most.size(), "%s, %d: steps" % [_campaign.sites[id]["name"], stretch])
+			for k in plan.columns.size():
+				assert_true(int(plan.columns[k]["lanes"]) >= most[k], "%s, %d: step %d holds its rooms" % [_campaign.sites[id]["name"], stretch, k])
 
 
 func test_the_games_city_is_the_rules_city() -> void:

@@ -6,7 +6,7 @@ extends RefCounted
 const HAND := "#include \"res://shaders/world/world_hand.gdshaderinc\"\n#include \"res://shaders/world/world_street.gdshaderinc\"\n#include \"res://shaders/world/world_sink.gdshaderinc\"\n"
 const HOUSES := "#include \"res://shaders/world/world_house.gdshaderinc\"\n"
 const PASSED := "\tcr_at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;\n"
-const MASS := "\tfloat cr = max(cr_turn(CUSTOM1.xy) * cr_quarter(CUSTOM1.xy), cr_home(CUSTOM1.xy));\n\tcr = max(cr, wr_house(CUSTOM1.xy));\n\tif (cr >= 1.0) VERTEX = vec3(0.0); else VERTEX.y *= 1.0 - cr;\n\tfloat ws_b = 0.0;\n\tVERTEX = ws_bow(VERTEX, CUSTOM1.xy, CUSTOM1.z, CUSTOM1.w, ws_b);\n\tws_bowed = ws_b;\n"
+const MASS := "\tfloat cr = max(cr_turn(CUSTOM1.xy) * max(cr_quarter(CUSTOM1.xy), ws_strip(CUSTOM1.xy)), cr_home(CUSTOM1.xy));\n\tcr = max(cr, wr_house(CUSTOM1.xy));\n\tif (cr >= 1.0) VERTEX = vec3(0.0); else VERTEX.y *= 1.0 - cr;\n\tfloat ws_b = 0.0;\n\tVERTEX = ws_bow(VERTEX, CUSTOM1.xy, CUSTOM1.z, CUSTOM1.w, ws_b);\n\tws_bowed = ws_b;\n"
 const HOUSE := "\tfloat cr = home_house > 0.5 ? cr_home(CUSTOM1.xy) : cr_turn(CUSTOM1.xy) * cr_quarter(CUSTOM1.xy) * (1.0 - cr_home(CUSTOM1.xy));\n\tcr *= 1.0 - wr_house(CUSTOM1.xy);\n\tif (cr <= 0.0) VERTEX = vec3(0.0); else VERTEX.y *= cr;\n\tfloat ws_b = 0.0;\n\tVERTEX = ws_bow(VERTEX, CUSTOM1.xy, CUSTOM1.z * 10.0, CUSTOM1.w * 10.0, ws_b);\n\tws_bowed = ws_b;\n"
 const CORE := "#include \"res://shaders/city_view/genome_core_glow.gdshaderinc\"\n#include \"res://shaders/world/world_low.gdshaderinc\"\n"
 ## From the slant their light only touches the walls round the Core: the Core itself is what one should see.

@@ -32,6 +32,8 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export_range(0.0, 1.0) var lamp_other: float = 0.4
 @export var lamp_hot: float = 1.2
 @export var lamp_rest: float = 0.95
+## The places that can be taken come up one after the other (`CityView.raise_lamps`): seconds each, seconds apart.
+@export var lamp_comes: Vector2 = Vector2(0.35, 0.12)
 ## How much darker the city is while a raid would be drawn, and while the market is open.
 @export_range(0.0, 1.0) var raid_dark: float = 0.25
 @export_range(0.0, 1.0) var market_dark: float = 0.1
