@@ -30,7 +30,7 @@ The orchestrator reviews and approves; nothing is built from an unapproved board
 | Group | Edges | Who | Stage |
 |---|---|---|---|
 | city: the city view and netrun choice itself | B1, B2, G5 | helper city | approved |
-| rooms: room to room | C1, C3, C5, C6, D2 | helper rooms | listed |
+| rooms: room to room | C1, C3, C5, C6, D2 | helper rooms | approved |
 | runend: how a run ends | D3, D4, H5 | helper runend | approved |
 | doors: into and out of the game, the shared pieces | A1, A2, A4, A5, P1 to P4, H7 | helper doors | approved |
 | answer: the city answers | E1, E2, G1, G3 | helper answer | listed |
@@ -71,3 +71,6 @@ All nine boards and SHARED.md draft 2 are approved: in is down through the haze 
 
 ## Rulings on group panels (2026-12-30)
 Approved: three panels, PAUSE, HQ, CREW; the game stands still on the frame of the press and goes on from it; "only looking". All five defaults stand; a winner is locked at the site until the next raid is over (browser rules, checked). Added: HQ shows `/root`, the wheel of five wedges with its stickers, which crack at 80, 60, 40, 20 and 0 % of the HQ's health (this IS the HQ's health, in place of hearts), and what the boss has lost.
+
+## Rulings on group rooms (2026-12-30)
+Approved: in through the picked room's window, its back wall is a door, and how it opens says where we are; out is one path backwards and on to the next block. All five defaults stand: the elite's moment of dark every time, its sticker stays small, lime light on every walked room, one close-up of the Site per run, the cache room is edge C8 of this group. Doors, shutters and the rooms seen from close by carry grime, ink and light (style bible), never flat colour. Panels: on the way in (door shut or parting) the edge ends and the panel opens; on the way out the camera is held and goes on.
