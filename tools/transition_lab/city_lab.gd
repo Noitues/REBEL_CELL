@@ -1,6 +1,6 @@
 extends Control
 ## Plays the edges of group "city" on the real view, from their start state, with a drawn pointer; without `--edge` it is there to be
-## tried by hand (a run is won after a second). Edges: b1, b1_cross, b2 (drag), b2_keys, b2_person (person first), g5, all.
+## tried by hand (a run is won after a second). Edges: b1, b1_cross, b2 (drag), b2_keys, b2_person (person first), g5, win (new ground lights up), all.
 ##   bash tools/cloud/render.sh out.avi 12 res://tools/transition_lab/city_lab.tscn -- --edge=b1
 ## `--stills=<dir>` writes a picture of each step's end instead.
 
@@ -44,6 +44,7 @@ func _ready() -> void:
 		campaign.heat = 22
 	elif edge == "g5":
 		campaign.money = 90
+	CityMeshes.of_session().open(CityLabCampaign.CITY, RaidBoardView.LOOK)
 	view.jack_in.connect(_run)
 	view.bought.connect(func(kind: String) -> void:
 		campaign.buy(kind)
@@ -51,14 +52,14 @@ func _ready() -> void:
 	view.pulled_out.connect(func(i: int) -> void:
 		campaign.pull_out(i)
 		view.show_model(campaign.model()))
-	view.open(CityLabCampaign.city, CityLabCampaign.MAP, campaign.from, campaign.to, campaign.model())
+	view.open(CityLabCampaign.CITY, CityLabCampaign.MAP, campaign.from, campaign.to, campaign.model())
 	if edge == "":
 		return
 	add_child(_pointer)
 	_pointer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_pointer.position = _at
 	await _wait(0.6)
-	for e: String in ["b1", "b2", "b2_keys", "b2_person", "g5"] if edge == "all" else [edge]:
+	for e: String in ["b1", "b2", "b2_keys", "b2_person", "g5", "win"] if edge == "all" else [edge]:
 		await call("_" + e)
 	get_tree().quit()
 
@@ -148,6 +149,25 @@ func _b2_person() -> void:
 	await _hold("person_pull")
 	view.undo()
 	await _wait(0.3)
+
+
+func _win() -> void:
+	view.pick_site(7)
+	view.send_person(3)
+	await _hold("win_before")
+	await _key(KEY_ENTER)
+	await _wait(1.25)
+	await _shot("win_front")
+	await _wait(1.2)
+	await _shot("win_after")
+	view.hold(true)
+	await _wait(0.1)
+	view.hold(false)
+	campaign.free.assign([6, 9, 12])
+	campaign.ours.append(11)
+	view.show_model(campaign.model())
+	await _wait(2.0)
+	await _shot("win_open")
 
 
 func _g5() -> void:

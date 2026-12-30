@@ -1,0 +1,137 @@
+extends GutTest
+## The holder of the browser city's meshes (CityMeshes), tier fast: every block is drawn by exactly one build, the thread builds what a direct call builds,
+## everything is built once however often it is asked for, a great block is the same pyramid from far and from close, and a raid's quarter is let go.
+
+const DIR := "res://tools/raid_board_lab/fixtures/"
+const SITE := Vector2(2389, 1107)
+
+static var _holder: CityMeshes
+static var _look: RaidBoardLookData
+static var _model: RaidBoardModel
+
+
+func before_all() -> void:
+	_look = RaidBoardView.LOOK
+	_model = RaidBoardModel.read(DIR + "raid_works.json", RaidBoardCity.read(DIR + "city.json"))
+	_holder = CityMeshes.new()
+	_holder.open(DIR + "city.json", _look)
+	_holder.prepare_near("works", _model)  # before the masses stand: it waits its turn
+
+
+func after_all() -> void:
+	_holder.close()
+	_holder = null
+	_model = null
+
+
+func _verts(m: ArrayMesh) -> PackedVector3Array:
+	return m.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+
+
+## World middles of the houses of `m`, each once.
+func _middles(m: ArrayMesh) -> Dictionary:
+	var out := {}
+	var who: PackedFloat32Array = m.surface_get_arrays(0)[Mesh.ARRAY_CUSTOM1]
+	for i in range(0, who.size(), 4):
+		if who[i + 3] > 0.0:
+			out[Vector2(who[i], who[i + 1]) / _look.metre] = who[i + 3]
+	return out
+
+
+func test_each_is_built_once_and_says_so() -> void:
+	watch_signals(_holder)
+	var near := _holder.borrow_near("works")
+	assert_not_null(near)
+	assert_true(_holder.is_far_ready() and _holder.is_near_ready("works"))
+	for i in 3:
+		_holder.open(DIR + "city.json", _look)
+		_holder.prepare_near("works", _model)
+		assert_same(_holder.borrow_near("works"), near)
+	assert_eq(_holder.built["far"], 1)
+	assert_eq(_holder.built["near"], 1)
+	assert_null(_holder.borrow_near("other"), "nobody prepared it")
+
+
+func test_every_block_has_one_build() -> void:
+	var far := _holder.borrow_far()
+	var near := _holder.borrow_near("works")
+	assert_between(near.quarter.size(), 30, 200)
+	var lost := 0
+	var houses := _middles(near.houses)
+	var filled := {}
+	for p: Vector2 in houses:
+		var b := far.blocks.block_at(p)
+		lost += int(not near.quarter.has(b))
+		filled[b] = true
+	assert_lt(lost, houses.size() / 100, "near houses stand in the quarter's blocks, where the shader shows them")
+	var empty := 0
+	var massed := {}
+	for p: Vector2 in _middles(far.mass):
+		massed[far.blocks.block_at(p)] = true
+	for b in near.quarter:
+		empty += int(massed.has(b) and not filled.has(b))
+	assert_eq(empty, 0, "a block whose masses sink has houses that rise")
+	for g in CityGreatBlock.all(far.city):
+		var under := 0
+		var there := 0
+		for i in far.city.blocks.size():
+			if not Geometry2D.intersect_polygons(far.city.footprints[g], far.city.blocks[i]).is_empty():
+				under += 1
+				there += int(near.quarter.has(i))
+		assert_true(there == 0 or there == under, "a great block changes whole")
+
+
+func test_the_thread_builds_what_a_direct_call_builds() -> void:
+	var far := CityFar.build(RaidBoardCity.read(DIR + "city.json"), _look)
+	var direct := CityNear.of_raid(_model, _look, far)
+	var near := _holder.borrow_near("works")
+	assert_true(_verts(far.mass) == _verts(_holder.borrow_far().mass))
+	assert_true(_verts(direct.houses) == _verts(near.houses))
+	assert_true(_verts(direct.shades) == _verts(near.shades))
+	assert_eq(far.blocks.image.get_data(), _holder.borrow_far().blocks.image.get_data())
+
+
+func test_a_great_block_is_one_pyramid() -> void:
+	var city := _holder.borrow_far().city
+	var g := CityGreatBlock.all(city)[1]
+	var mid := PencilShapes.bounds(city.footprints[g]).get_center()
+	var tops := {}  # what the masses' mesher draws there
+	for v in _verts(_holder.borrow_far().mass):
+		var p := Vector2(v.x, v.z) / _look.metre
+		if PencilShapes.bounds(city.footprints[g]).grow(1.0).has_point(p):
+			tops[snappedf(v.y / _look.metre, 0.1)] = maxf(tops.get(snappedf(v.y / _look.metre, 0.1), 0.0), absf(p.x - mid.x))
+	for block in city.blocks:
+		var pieces := CityGreatBlock.pieces(city.footprints[g], block)
+		for piece in pieces:
+			var high := float(piece[1])
+			assert_true(tops.has(snappedf(high, 0.1)), "no step of the masses at %.0f m" % high)
+			for p: Vector2 in piece[0]:
+				if absf(p.x - mid.x) > float(tops.get(snappedf(high, 0.1), 0.0)) + 0.5:
+					fail_test("the piece at %.0f m is wider than its step" % high)
+					return
+
+
+func test_a_spot_and_letting_go() -> void:
+	var holder := CityMeshes.new()
+	holder.open(DIR + "city.json", _look)
+	watch_signals(holder)
+	holder.prepare_spot(SITE)
+	holder.prepare_spot(SITE + Vector2(900, 0))  # the player picks another site before the first is done
+	assert_null(holder.borrow_spot(SITE))
+	var spot := holder.borrow_spot(SITE + Vector2(900, 0))
+	assert_gt(_verts(spot.houses).size(), 1000)
+	assert_signal_emitted_with_parameters(holder, "spot_ready", [SITE + Vector2(900, 0)])
+	holder.drop_spot(SITE + Vector2(900, 0))
+	var kept: WeakRef = weakref(spot)
+	spot = null
+	assert_null(kept.get_ref(), "nothing holds it any more")
+	holder.close()
+
+
+func test_the_signal_comes_by_itself() -> void:
+	var holder := CityMeshes.new()
+	holder.open(DIR + "city.json", _look)
+	assert_false(holder.is_far_ready())
+	await wait_for_signal(holder.far_ready, 20.0)
+	assert_true(holder.is_far_ready())
+	holder.close()
