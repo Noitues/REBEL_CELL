@@ -36,6 +36,7 @@ func _view(raid: String, at: int) -> RaidBoardView:
 	view.size = Vector2(1280, 720)
 	view.join(RaidBoardVoice.new())
 	view.join(RaidBoardDark.new())
+	view.join(RaidBoardBoomerang.new())
 	view.open(RaidBoardModel.read(DIR + "raid_%s.json" % raid, _city, RaidBoardBook.read(DIR + "book.json")), at)
 	return view
 
@@ -204,3 +205,108 @@ func test_first_the_dark_then_nothing_then_the_torches_one_by_one() -> void:
 		elif torches.is_empty() or n > torches[-1]:
 			torches.append(n)
 	assert_eq(torches.filter(func(n: int) -> bool: return n > 0), [1, 2] as Array[int])
+
+
+func test_a_stampede_is_one_packed_crowd_that_turns_from_the_block_and_runs_as_one() -> void:
+	var view := _view("stampede", 7)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.show_frame(8)
+	var part := _voice(view)
+	var order: Array[int] = []
+	var ends := {}
+	for i in 220:
+		simulate(view, 1, 0.02)
+		if view.stage.near() < 1.0 or view._goal < 1.0:
+			continue
+		var at: Array = [5, 6, 7, 8, 9].map(func(id: int) -> Vector2: return view.stage.figures._states[id]["at"])
+		var box := PencilShapes.bounds(PackedVector2Array(at)).size
+		var packed := PencilShapes.bounds(PackedVector2Array([5, 6, 7, 8, 9].map(func(id: int) -> Vector2: return view.marks.spots()[id]))).size
+		assert_lt((box - packed).length(), part._n(&"SHOVE_FAR") + 1.0, "they stay one crowd")
+		if part._t == INF:
+			continue
+		for id: int in part._pack:
+			if view.marks._tint(RaidBoardRams.unit_of(view.marks.frame(), id)) == view.look.orders and not order.has(id):
+				order.append(id)
+			var gone: Vector2 = view.stage.figures._states[id]["at"] - view.marks.spots()[id]
+			if part._t < part.turned() - 0.03:
+				assert_lt(gone.length(), 0.5, "nobody runs before the last has turned")
+			ends[id] = gone
+	assert_eq(order, part._pack if not part._pack.is_empty() else order, "from the block backwards")
+	assert_eq(order.size(), 5)
+	for id: int in ends:
+		assert_almost_eq((ends[id] as Vector2).dot(Vector2(0, 1)), part._n(&"SURGE_FAR"), 2.0, "all of them the same way: back where they came from")
+
+
+func test_whom_they_meet_turns_at_the_touch() -> void:
+	var view := _view("stampede", 8)
+	view.show_frame(9)
+	var red := {}
+	for i in 60:
+		simulate(view, 1, 0.02)
+		for id: int in [2, 10, 11]:
+			if view.marks._tint(RaidBoardRams.unit_of(view.marks.frame(), id)) == view.look.enemy:
+				red[id] = i
+	assert_eq(red.keys().size(), 3, "all three set out red")
+	for id: int in red:
+		assert_between(red[id], 3, 40, "%d turns on the way, neither at once nor never" % id)
+	assert_eq(view.marks._tint(RaidBoardRams.unit_of(view.marks.frame(), 5)), view.look.orders)
+
+
+func _boomerang(view: RaidBoardView) -> RaidBoardBoomerang:
+	return view._parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardBoomerang)[0]
+
+
+func test_a_boomerang_strikes_at_the_first_foot_and_its_sticker_comes_back() -> void:
+	for raid: Array in [["boomerang", 8, 156, 146], ["stay", 3, 50, 49]]:
+		var view := _view(raid[0], int(raid[1]) - 1)
+		view.event.force = RaidBoardEvent.Length.FIRST
+		watch_signals(view)
+		view.show_frame(raid[1])
+		var part := _boomerang(view)
+		var away := false
+		var t := 0.0
+		while get_signal_emit_count(view, "played_out") == 0 and t < 9.0:
+			simulate(view, 1, 0.02)
+			t += 0.02
+			if part._t == INF:
+				continue
+			if part._t < part._contact - 0.03:
+				assert_true(part.flown() == 0.0 and not part._flung, "nothing goes off before somebody steps on it")
+				for q: Dictionary in view.stage.effects._foams.values():
+					assert_lt(float(q["age"]), 0.05, "no foam yet")
+			away = away or view.stage.stickers.own.has(raid[2])
+			for p in part.curve():
+				assert_true(Rect2(Vector2.ZERO, view.size).has_point(p), "the line stays in the picture")
+				if not Rect2(Vector2.ZERO, view.size).has_point(p):
+					return
+			if view.marks.named() and view.marks._word_wait <= 0.0:
+				assert_eq(part.flown(), 1.0, "first the loop, then the name")
+		assert_lt(t, 5.0, raid[0])
+		assert_true(away, "it flew")
+		var trap: Vector2 = view.model.corners[raid[2]]
+		var from: Vector2 = view.model.corners[raid[3]]
+		for id: int in part._us:
+			if int(RaidBoardRams.unit_of(view.marks.frame(), id)["corner"]) == int(raid[2]):
+				assert_gt(((view.marks.spots()[id] as Vector2) - trap).dot(from - trap), 0.0, "caught on the side they came from")
+		assert_false(view.stage.stickers.own.has(raid[2]), "and lies there again")
+		assert_true((view.marks.frame()["traps"] as Array).any(func(q: Dictionary) -> bool: return int(q["corner"]) == int(raid[2])))
+
+
+func test_a_press_brings_the_boomerang_back_at_once() -> void:
+	var view := _view("boomerang", 7)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.show_frame(8)
+	simulate(view, 80, 0.02)
+	view.finish()
+	assert_eq(_boomerang(view).flown(), 1.0)
+	assert_false(view.stage.stickers.own.has(156))
+
+
+func test_whoever_is_held_does_not_run_on() -> void:
+	var view := _view("boomerang", 7)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.show_frame(8)
+	simulate(view, 110, 0.02)
+	var was: Vector2 = view.stage.figures._states[8]["at"]
+	simulate(view, 60, 0.02)
+	assert_lt((view.stage.figures._states[8]["at"] as Vector2).distance_to(was), 1.0)
