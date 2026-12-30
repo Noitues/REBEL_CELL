@@ -29,6 +29,7 @@ var _rig: RouteRig
 var _view: StreetRouteView
 var _hall: WorldRoom = null  # in the World
 var _framed := true
+var _aspect := 1.0  # of the picture, where there is no view
 var _mat: ShaderMaterial
 var _cfg: Dictionary
 var _leaves: Array[Node3D] = []
@@ -61,6 +62,19 @@ static func hang(view: StreetRouteView, id: String, stand: Dictionary, bars: int
 	return lock
 
 
+## Hangs a lock in `hall`, a hall no street view knows (`WorldRoom.alone`), seen in a picture `aspect` wide for its height. With `night` there is no store
+## behind the leaves: one looks out. `ring_px` and all that asks for the screen need a view and are not to be asked here.
+static func hang_in(hall: WorldRoom, aspect: float, night: bool, framed: bool = true) -> RoomLock:
+	var lock := RoomLock.new()
+	lock.name = "RoomLock"
+	lock._hall = hall
+	lock._framed = framed
+	lock._aspect = aspect
+	lock._build(null, {}, 0)
+	lock._mat.set_shader_parameter(&"night_behind", night)
+	return lock
+
+
 ## Takes the lock off: the door is the wall's own again.
 func take_down() -> void:
 	_mat.set_shader_parameter(&"locked", false)
@@ -68,7 +82,7 @@ func take_down() -> void:
 	_mat.set_shader_parameter(&"plate_k", 1.0)
 	_mat.set_shader_parameter(&"livery_k", 0.0)
 	_mat.set_shader_parameter(&"door", _door_was)
-	_rig.set_room_bare(room, false)
+	_bare(false)
 	queue_free()
 
 
@@ -113,20 +127,28 @@ func put(s: Dictionary) -> void:
 		_leaves[i].position.x = (-1.0 if i == 0 else 1.0) * _way()
 		_seat(_leaves[i])
 	var energy := _energy * float(s["level"])
-	_rig.set_room_energy(room, energy if _hall == null else energy / float(StreetRouteConfigData.shipped().rooms["energy_lit"]))  # a hall takes a level
+	var lit := float(StreetRouteConfigData.shipped().rooms["energy_lit"])
+	if _rig == null:
+		_hall.set_light(energy / lit, 0.0)
+	else:
+		_rig.set_room_energy(room, energy if _hall == null else energy / lit)  # a hall takes a level
 	var ours := float(s["lime"])
 	_mat.set_shader_parameter(&"plate_k", 1.0)
-	if ours > 0.0:
+	if ours > 0.0 and _view != null:
 		# The fight's dimming lies over the finished picture, so the room cannot shine through it: it goes as the room turns ours.
 		var ways: Dictionary = StreetRouteConfigData.shipped().passages
 		var light := lerpf(float(ways["in_fight"]["still_level"]), float(ways["common"]["won"]["level"]), ours)
 		_view.modulate = Color(light, light, light)
 		var brighter := light / float(ways["in_fight"]["still_level"]) * float(s["level"]) / float(_cfg["take"]["rest_level"])
 		_mat.set_shader_parameter(&"plate_k", 1.0 / brighter)  # the plates stay as dark as in the fight
-	if _view.passage_pool_now() > 1.0 - ours:
+	if _view != null and _view.passage_pool_now() > 1.0 - ours:
 		_view.passage_pool(1.0 - ours)  # nothing dark lies before an open store
 	_mat.set_shader_parameter(&"lime_run", float(s["run"]))
-	_rig.set_room_walked(room, float(s["lime"]) * float(StreetRouteConfigData.shipped().rooms["walked_k"]))
+	var walked := float(s["lime"]) * float(StreetRouteConfigData.shipped().rooms["walked_k"])
+	if _rig == null:
+		_hall.set_walked(walked)
+	else:
+		_rig.set_room_walked(room, walked)
 	_mat.set_shader_parameter(&"door_open", _way() / _wall.x)  # after the rig, which has its own door in there
 	_mat.set_shader_parameter(&"energy", energy)  # and a hall's most: an open store shines past it
 	put_light(s)
@@ -142,7 +164,7 @@ func put_light(s: Dictionary) -> void:
 		_mat.set_shader_parameter(&"lamp_col", lamp.lerp(_rgb(_cfg["crack_red"]), red * 0.75))
 	else:
 		# One lamp in a hall: this one, with the hall's own light.
-		var tint := RoomMaterial.color_of(_hall.kind, bool(_view.data.rooms()[room]["elite"])).lerp(_rgb(StreetRouteConfigData.shipped().rooms["walked_light"]), float(s["lime"]))
+		var tint := RoomMaterial.color_of(_hall.kind, _hall.is_elite()).lerp(_rgb(StreetRouteConfigData.shipped().rooms["walked_light"]), float(s["lime"]))
 		_mat.set_shader_parameter(&"lamp_gain", float((_hall.look["lamp_gain_of"] as Dictionary).get(_hall.kind, _hall.look["lamp_gain"])) * float(s["lamp"]))
 		_mat.set_shader_parameter(&"lamp_tint", tint.lerp(_rgb(_cfg["crack_red"]), red * 0.75))
 	_mat.set_shader_parameter(&"crack", Color(crack.r, crack.g, crack.b, float(s["crack"])))
@@ -200,7 +222,7 @@ func _build(view: StreetRouteView, stand: Dictionary, bars: int) -> void:
 	_r = float(_cfg["ring_px"]) * _px * near
 	_mid = Vector3(0.0, _wall.y * 0.5 - _down, 0.0)
 	_mat = _body().material_override as ShaderMaterial
-	view.rig.set_room_bare(room, true)
+	_bare(true)
 	_mat.set_shader_parameter(&"locked", true)
 	_door_was = int(_mat.get_shader_parameter(&"door"))
 	_mat.set_shader_parameter(&"door", 1)  # a rack's roll shutter has no seam to break at
@@ -232,11 +254,10 @@ func _build(view: StreetRouteView, stand: Dictionary, bars: int) -> void:
 ## How large a px is when the camera stands (`_px`); returns how much smaller a thing at the ring's face is there than on the wall.
 func _measure(view: StreetRouteView, r: Dictionary, f: Dictionary, stand: Dictionary) -> float:
 	var at: Dictionary = StreetRouteConfigData.shipped().passages["common"]
-	var aspect := view.size.x / maxf(view.size.y, 1.0)
+	var aspect := view.size.x / maxf(view.size.y, 1.0) if view != null else _aspect
 	if _hall != null:
 		_px = _wall.x / (float(at["ring"]["wall"]) * aspect * float(_cfg["ref_h"]))
-		var pose := _hall.ring_pose(aspect)
-		var off := pose.wide * 0.5 / tan(deg_to_rad(pose.lens) * 0.5) / _hall.global_basis.x.length()
+		var off := float(_hall.look["wide"]) / float(at["ring"]["wall"]) * 0.5 / tan(deg_to_rad(float(_hall.look["lens"])) * 0.5)  # how far the camera stands off (BU)
 		_down = (0.5 - float(at["ring"]["mid_y"])) * _wall.x / (float(at["ring"]["wall"]) * aspect) * FACE_Z / off
 		return 1.0 - FACE_Z / off
 	var o: Vector2 = Vector2(f["origin"]) + Vector2(f["t"]) * float(f["depth"])
@@ -248,6 +269,13 @@ func _measure(view: StreetRouteView, r: Dictionary, f: Dictionary, stand: Dictio
 	var b := view.rig.to_screen([o.x, o.y, f["z1"]], pose)
 	_px = _wall.y / absf(a.y - b.y) * view.size.y / float(_cfg["ref_h"])
 	return 1.0 - FACE_Z / pose.dist
+
+
+func _bare(on: bool) -> void:
+	if _rig == null:
+		_hall.set_bare(on)
+	else:
+		_rig.set_room_bare(room, on)
 
 
 ## The room's own mesh.

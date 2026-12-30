@@ -637,10 +637,10 @@ func _met_by(c: Dictionary) -> PackedVector2Array:
 				pts.append(_at(int(u["corner"])) - chest)
 				continue
 			var at: Vector2 = _spots[int(u["id"])]
-			if _taken(RaidBoardPart.CROWD):
+			if alone or _taken(RaidBoardPart.CROWD):
 				pts.append(stage.pixel(at + (_crept.get(int(u["id"]), Vector2.ZERO) as Vector2)) - chest)
 				continue
-			pts.append(stage.pixel(at + _runs_to(u) * (0.0 if alone else 0.6)) - chest)  # the most of the way they run lies round this
+			pts.append(stage.pixel(at + _runs_to(u) * 0.6) - chest)  # the most of the way they run lies round this
 	return pts
 
 
@@ -653,8 +653,9 @@ func _loops_of(c: Dictionary) -> Array[Rect2]:
 			if not pts.is_empty():
 				var body := stage.px(look.body_high * stage.bulk)
 				for i in pts.size():
-					pts[i] = stage.pixel(pts[i]) - Vector2(0.0, body * 0.3)
+					pts[i] = stage.pixel(pts[i])
 				_loop_since = PackedFloat32Array([INF])
+				_loop_ids = [0]
 				return [PencilShapes.bounds(pts).grow(body * RING_R * 0.6).intersection(stage.room().grow(-RING_EDGE))]
 	var whole := _loop_of(c)
 	_loop_since = PackedFloat32Array([Array(_met_since).min() if not _met_since.is_empty() else INF])

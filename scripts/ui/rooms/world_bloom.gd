@@ -13,6 +13,7 @@ var _steps: Dictionary = {}  # layer -> metres along the street
 var _way := 1.0
 var _front := INF
 var _goal := 0.0
+var _rate := 0.0  # metres a second
 var _strength := 0.0
 
 
@@ -42,6 +43,7 @@ func _init(data: WorldRouteData, street: WorldStreet) -> void:
 func show(layers: float, band: int, strength: float) -> void:
 	var glow: Array = _look()["glow"]
 	_goal = along(layers)
+	_rate = absf(_goal - _front) / float(_look()["creep_s"]) if is_finite(_front) else 0.0
 	if _strength <= 0.0 or strength <= 0.0:
 		_front = _goal
 	_strength = strength * float(glow[clampi(band, 0, glow.size() - 1)])
@@ -52,7 +54,7 @@ func show(layers: float, band: int, strength: float) -> void:
 func creep(delta: float, at_once: bool) -> void:
 	if _front == _goal or _strength <= 0.0:
 		return
-	_front = _goal if at_once else move_toward(_front, _goal, delta * float(_look()["speed"]))
+	_front = _goal if at_once else move_toward(_front, _goal, delta * _rate)
 	_put()
 
 

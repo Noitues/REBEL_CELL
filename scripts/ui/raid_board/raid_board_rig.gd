@@ -10,6 +10,7 @@ extends RefCounted
 ##   neck    its head is stretched out so far; when it looks somewhere its body turns that way too
 ##   feet    drawn in under the body (share)                         loose  they are off the street and go with the body (share)
 ##   lead    its lead foot goes so (x: outwards)                     rear   the other one, or the one behind it across
+##   fore    both its front feet go so (x: outwards)
 ##   others  its two other feet             slide  it is pushed so far from the danger, feet and all
 ##   retreat the rear foot goes so far from the danger               shield the free arm before the face (share)
 ##   gun     the arm with the rifle, or a truck's plough, turns so   whip   the aerial does
@@ -134,6 +135,8 @@ static func _legs(out: Dictionary, kind: String, hips: Transform3D, rest: Dictio
 		var side := Vector3(signf(foot.x), 1.0, 1.0)
 		if i == int(LEADS[kind][lead]):
 			stands += (pose.get("lead", Vector3.ZERO) as Vector3) * side
+		if (LEADS[kind] as Array).has(i):
+			stands += (pose.get("fore", Vector3.ZERO) as Vector3) * side
 		if i == int(REARS[kind][lead]):
 			stands += (pose.get("rear", Vector3.ZERO) as Vector3) * side + off * float(pose.get("retreat", 0.0))
 		if feet.size() == 4 and i != int(LEADS[kind][lead]) and i != int(REARS[kind][lead]):
