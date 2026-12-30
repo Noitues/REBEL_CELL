@@ -875,9 +875,9 @@ func _rings_of(f: Dictionary) -> Array[int]:
 	return out
 
 
-## Whoever walks in this frame sets off so many seconds later: something comes before it.
+## Whoever walks in this frame sets off so many seconds later: something comes before it. Not while a part's own clock has the road (PACE).
 func wait(seconds: float) -> void:
-	if _walked < 1.0:
+	if _walked < 1.0 and not _taken(RaidBoardPart.PACE):
 		_walked -= seconds / _walk_seconds
 
 

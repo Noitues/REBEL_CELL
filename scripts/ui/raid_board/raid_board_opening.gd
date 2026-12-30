@@ -220,8 +220,8 @@ static func appearing(frame: Dictionary) -> Array[int]:
 	for u: Dictionary in frame["units"]:
 		if int(u["corner"]) >= 0 and not u["out"]:
 			(scouts if u["kind"] == "SCOUT" else others).append(int(u["id"]))
-	scouts.sort()
-	others.sort()
+	IdSort.sort_ids(scouts)
+	IdSort.sort_ids(others)
 	scouts.append_array(others)
 	return scouts
 

@@ -36,7 +36,7 @@ static func site_of(world: World, corp: CorporationData, id: StringName) -> int:
 		ids.append(String(s.id))
 	IdSort.sort_ids(ids)
 	var there: Array = world.layer.streets.keys()
-	there.sort()
+	IdSort.sort_ids(there)
 	there.erase(CityViewModel.HOME)
 	there.erase(CityViewModel.THEIRS)
 	return there[maxi(0, ids.find(String(id))) % there.size()]
@@ -57,7 +57,7 @@ static func bays_of(graph: Dictionary) -> Dictionary:
 			by_layer[int(n["layer"])] = []
 		(by_layer[int(n["layer"])] as Array).append(n)
 	var layers: Array = by_layer.keys()
-	layers.sort()
+	IdSort.sort_ids(layers)
 	var out := {}
 	for step in layers.size():
 		var row: Array = by_layer[layers[step]]
