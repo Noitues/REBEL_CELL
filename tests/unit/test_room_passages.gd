@@ -46,11 +46,24 @@ func _key(code: int) -> InputEventKey:
 	return e
 
 
+## The tint `c` is drawn with: its own and all its parents'.
+func _light_on(c: CanvasItem) -> float:
+	var k := 1.0
+	var n: Node = c
+	while n is CanvasItem:
+		k *= (n as CanvasItem).modulate.r
+		n = n.get_parent()
+	return k
+
+
+const KINDS := {RC.InfilNodeType.REST: "rest", RC.InfilNodeType.CACHE: "cache", RC.InfilNodeType.ROUTER: "router", RC.InfilNodeType.SERVER_RACK: "server_rack"}
+
+
 ## The run enters its first open room, whose type becomes `type` first; returns the room's id.
 func _enter(type: int) -> String:
 	var id: StringName = RunManager.netrun.available_nodes()[0]
 	RunManager.netrun.run.map.get_node(id)["type"] = type
-	_scene.street_view.data.rooms()[String(id)]["kind"] = "rest" if type == RC.InfilNodeType.REST else "cache"
+	_scene.street_view.data.rooms()[String(id)]["kind"] = KINDS[type]
 	_scene.enter_node(id)
 	return String(id)
 
@@ -165,3 +178,60 @@ func test_the_camera_path_is_pure_and_ends_square_to_the_wall() -> void:
 		var p := v.rig.to_screen([q[0], q[1], float(q[2]) + float(room.get("ground_z", 0.0))], inside)
 		wall = Rect2(p, Vector2.ZERO) if not wall.position.is_finite() else wall.expand(p)
 	assert_true(wall.encloses(Rect2(Vector2.ZERO, v.rig.size)), "the back wall fills the picture: %s" % wall)
+
+
+func test_the_first_hand_waits_for_the_open_door() -> void:
+	Motion.force_live = true
+	_enter(RC.InfilNodeType.ROUTER)
+	assert_eq(_scene.passage.id, "in_fight")
+	_play(0.68)
+	var hand: Array = _scene.combat_scene._hand_box.get_children().filter(func(c: Node) -> bool: return c is ZineCard)
+	assert_gt(hand.size(), 0, "the fight stands behind the door")
+	assert_eq(hand[0].modulate.a, 0.0, "its hand is not dealt yet")
+	assert_true(_scene.combat_scene._opening_held)
+	_play(0.6)  # the door also waited for the fight's place (`common.wait_s`: no frame is drawn here)
+	assert_false(_scene.combat_scene._opening_held, "the door is open: it deals")
+
+
+func test_a_press_on_the_way_into_a_fight_plays_no_card() -> void:
+	Motion.force_live = true
+	_enter(RC.InfilNodeType.ROUTER)
+	get_viewport().push_input(_key(KEY_1))
+	assert_null(_scene.passage)
+	assert_not_null(_scene.combat_scene, "the fight is there")
+	assert_eq(_scene.combat_scene.selecting, -1, "and no card was picked by that press")
+	for c in _scene.combat_scene._hand_box.get_children():
+		if c is ZineCard:
+			assert_eq((c as ZineCard).modulate.a, 1.0, "the whole hand lies there")
+
+
+func test_an_elite_stands_alone_in_its_door_and_leaves_no_trace_on_the_fight() -> void:
+	Motion.force_live = true
+	RunManager.netrun.run.map.get_node(RunManager.netrun.available_nodes()[0])["elite"] = true
+	_enter(RC.InfilNodeType.ROUTER)
+	assert_eq(_scene.passage.id, "in_elite")
+	_play(0.6)
+	await get_tree().process_frame
+	_play(0.16)
+	var fight: Control = _scene.combat_scene
+	var foe: WheelView = fight._enemy_views.values()[0]
+	assert_gt(foe.scale.x, 1.1, "too big")
+	assert_lt(_light_on(fight._player_view), 0.5, "ours is not there yet")
+	assert_eq(_light_on(foe), 1.0)
+	assert_false(fight.elite_sticker.visible)
+	_play(2.0)
+	assert_null(_scene.passage)
+	assert_eq(foe.scale, Vector2.ONE)
+	assert_eq(_light_on(fight._player_view), 1.0)
+	assert_true(fight.elite_sticker.visible, "ELITE FIGHT stays")
+	assert_true(fight._elite_dimmed.is_empty())
+
+
+func test_a_rack_opens_with_a_shutter_onto_its_fight() -> void:
+	Motion.force_live = true
+	_enter(RC.InfilNodeType.SERVER_RACK)
+	assert_eq(_scene.passage.id, "in_rack")
+	_play(3.0)
+	assert_null(_scene.passage)
+	assert_not_null(_scene.combat_scene)
+	assert_null(_scene.combat_scene.elite_sticker, "a rack is no elite")

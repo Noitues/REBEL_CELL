@@ -452,7 +452,7 @@ func passage_begin(room: String, way_in: bool) -> void:
 	rig.complete_move()
 	_pass_street = rig.pose if way_in else _dec_state["pose"]
 	var cm: Dictionary = _cfg().passages["common"]
-	_pass_inside = RoomPath.inside(data.rooms()[room], _pass_street, size.x / maxf(size.y, 1.0), float(cm["margin"]), float(cm["deep"]))
+	_pass_inside = RoomPath.inside(data.rooms()[room], _pass_street, size.x / maxf(size.y, 1.0), float(cm["margin"]), float(cm["deep"] if _pass_has_door() else cm["deep_still"]))
 	entry_active = way_in
 	if _hit != null:
 		_hit.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -463,7 +463,7 @@ func passage_begin(room: String, way_in: bool) -> void:
 		hover_id = ""
 		selected_id = ""
 		rig.set_pose(_pass_inside)
-		rig.set_room_props(room, 0.0)
+		rig.set_room_props(room, 0.0 if _pass_has_door() else 1.0)
 		rig.set_room_walked(room, float(_cfg().rooms["walked_k"]))  # it is ours before the first frame shows it
 
 
@@ -472,12 +472,19 @@ func passage_room() -> String:
 	return _pass_room if passage_active else ""
 
 
+## True when the passage's room has a back door (its wall is the last picture of the way in).
+func _pass_has_door() -> bool:
+	return int((_cfg().rooms["doors"] as Dictionary).get(String(data.rooms()[_pass_room]["kind"]), 0)) != 0
+
+
 ## The camera at share `u` of the way in (0 = the street, 1 = at the room's back wall), and the room's props as they leave the frame.
 func passage_camera(u: float) -> void:
 	if _pass_street == null:
 		return
 	var cm: Dictionary = _cfg().passages["common"]
 	rig.set_pose(RoomPath.at(_pass_street, _pass_inside, u, float(cm["lead"])))
+	if not _pass_has_door():
+		return  # the page of a rest, a workshop or a cache stands in the room: its things stay
 	var out: Array = cm["props_out"]
 	rig.set_room_props(_pass_room, 1.0 - clampf((u - float(out[0])) / maxf(float(out[1]) - float(out[0]), 0.001), 0.0, 1.0))
 
@@ -500,6 +507,21 @@ func passage_boost() -> float:
 ## The passage's room answers: `k` times its resting light.
 func passage_light(k: float) -> void:
 	rig.set_room_energy(_pass_room, _room_energy(_pass_room) * k)
+
+
+## The rooms of the passage's building go on from the ground up as `k` runs 0..1, one floor a step (the rack's building wakes up).
+func passage_floors(k: float) -> void:
+	var rooms := data.rooms()
+	var bld: Variant = rooms[_pass_room]["bld"]
+	var stack: Array = rooms.keys().filter(func(id: String) -> bool: return rooms[id]["bld"] == bld)
+	stack.sort_custom(func(a: String, b: String) -> bool:
+		var za := float(StreetRoomKit.frame_of(rooms[a]).get("z0", 0.0))
+		var zb := float(StreetRoomKit.frame_of(rooms[b]).get("z0", 0.0))
+		return za < zb if za != zb else a < b)
+	var on := ceili(k * stack.size())
+	for i in stack.size():
+		if stack[i] != _pass_room:
+			rig.set_room_energy(stack[i], _room_energy(_pass_room) * float(_cfg().passages["common"]["floor_gain"]) if i < on and passage_active else _room_energy(stack[i]))
 
 
 ## The pencil: `share` of it there, the links to the next rooms written by `link`, their stickers and numbers at scale `pop`.

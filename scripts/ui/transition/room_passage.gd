@@ -16,6 +16,12 @@ signal page_due
 signal ended(skipped: bool)
 ## How much of the street page's own windows shows (0..1).
 signal ui_changed(k: float)
+## The door stands open: what is behind it may begin (a fight deals its hand). Once, on a way in with a door that was not skipped.
+signal opened
+## An elite stands in the open door: its wheel `foe` times its size, everything else at `level` of its light (1, 1 = the fight).
+signal elite_stands(foe: float, level: float)
+## The elite's word lands on the fight.
+signal elite_named
 ## How far the leaving page has dropped out of the picture (0..1).
 signal page_drops(k: float)
 
@@ -25,6 +31,8 @@ enum Way { IN, OUT }
 const IN_OF := {"router": "in_fight", "server_rack": "in_rack", "mainframe": "in_shop", "rest": "in_still",
 	"workshop": "in_still", "cache": "in_still"}
 const OUT := "out"
+## The leaves fall shut: slow off the frame, fastest where they meet.
+const SHUT_POWER := 1.4
 const OUT_WON := "out_won"
 
 var view: StreetRouteView = null
@@ -45,6 +53,8 @@ var _scale := 1.0
 var _total := 0.0
 var _waited := 0.0
 var _page_sent := false
+var _opened := false
+var _named := false
 ## The camera has stood at the wall for a frame: the street's picture shows the shut door the leaves are cut from.
 var _at_wall := false
 var _kind := RoomDoor.Kind.NONE
@@ -212,10 +222,33 @@ func _apply_in() -> void:
 		var d := _span("dim")
 		var level := 1.0 if d <= 0.0 else (0.6 if d < 0.5 else float(_common["still_level"]))
 		view.modulate = Color(level, level, level)
+	if _plan.has("floors") and not _page_sent:
+		# The building goes on floor by floor from the street up, in hard steps.
+		view.passage_floors(_span("floors"))
 	if door.visible:
+		if _plan.has("dark"):
+			_apply_elite()
 		var o := NetrunCameraRig.ease(_span("door"))
 		var through := clampf((_t - _at("door", 0)) / maxf(_total - _at("door", 0), 0.0001), 0.0, 1.0)
 		door.set_open(o, float(_common["door_open"]), lerpf(1.0, float(_common["door_zoom"]), NetrunCameraRig.ease_out(through)), 1.0 if o > 0.0 else 0.0)
+		if (o >= 1.0 if not _plan.has("hand") else _t >= _at("hand", 0)) and not _opened:
+			_opened = true
+			opened.emit()
+
+
+## The elite's heartbeat: the light goes out, a red slit with the crown stands in the seam; then the leaves are thrown open with one
+## knock and its wheel stands there alone, too big; it settles, our side lights up in two steps, its word lands.
+func _apply_elite() -> void:
+	var dark := _t >= _at("dark", 0) and _t < _at("dark", 1)
+	door.set_dark(float(_plan["dark_level"]) if dark else 1.0, 1.0 if dark else 0.0, Palette.HARM)
+	var kick := _span("knock")
+	door.position = Vector2(0.0, float(_plan["knock_px"]) * (1.0 - kick) * cos(kick * TAU * 2.0)) if kick > 0.0 and kick < 1.0 else Vector2.ZERO
+	var lit := _span("light")
+	var rest := float(_plan["rest_level"])
+	elite_stands.emit(lerpf(float(_plan["foe_scale"]), 1.0, NetrunCameraRig.ease_out(_span("settle"))), rest if lit <= 0.0 else (lerpf(rest, 1.0, 0.5) if lit < 1.0 else 1.0))
+	if not _named and _t >= _at("sticker", 0):
+		_named = true
+		elite_named.emit()
 
 
 func _apply_out() -> void:
@@ -225,15 +258,18 @@ func _apply_out() -> void:
 			if not door.visible and _t > 0.0:
 				door.show_from(view, _kind if _kind != RoomDoor.Kind.NONE else RoomDoor.Kind.LEAVES, _light, view.passage_boost())
 			var s := _span("shut")
-			door.set_open(1.0 - s * s, float(_common["door_open"]), lerpf(1.06, 1.0, s), 1.0 - s)
+			door.set_open(1.0 - pow(s, SHUT_POWER), float(_common["door_open"]), lerpf(1.06, 1.0, s), 1.0 - s)
 		ui_changed.emit(1.0)
 		if _plan.has("drop"):
 			var d := _span("drop")
 			page_drops.emit(d * d)
 		view.passage_power(float(_common["push_power"]))
+		view.passage_light(float(_common["leave_energy"]))
 		return
 	door.visible = false
-	view.passage_camera(RoomPath.go_out(_span("camera")))
+	var near := RoomPath.go_out(_span("camera"))
+	view.passage_camera(near)
+	view.passage_light(lerpf(1.0, float(_common["leave_energy"]), near))
 	# The street's power comes back in two hard steps.
 	var p := _span("power")
 	view.passage_power(float(_common["push_power"]) * (1.0 if p <= 0.0 else (0.5 if p < 1.0 else 0.0)))

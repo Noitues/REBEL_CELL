@@ -1302,6 +1302,13 @@ func _begin_passage(view: StreetRouteView, room: String, way: String) -> void:
 			leaving.position.y = at + k * size.y
 			if site_backdrop.ours_now().visible and k >= 0.5:
 				site_backdrop.ours_now().visible = false)
+	passage.opened.connect(_open_fight.bind(false))
+	passage.elite_stands.connect(func(foe: float, level: float) -> void:
+		if _fight_takes(&"elite_stands"):
+			combat_scene.call(&"elite_stands", foe, level))
+	passage.elite_named.connect(func() -> void:
+		if _fight_takes(&"name_elite"):
+			combat_scene.call(&"name_elite"))
 	passage.ended.connect(_on_passage_ended)
 	add_child(passage)
 	passage.start(view, room, way, _bar_px())
@@ -1311,6 +1318,19 @@ func _show_page_of_passage() -> void:
 	_show_current_now()
 	if passage != null and passage.door != null:
 		passage.door.free_top(_bar_px())  # a fight has no top bar: the door fills the screen
+	if passage != null and passage.playing and _fight_takes(&"hold_opening"):
+		combat_scene.call(&"hold_opening")
+
+
+## The room's door is open, or was skipped: the fight behind it deals its first hand.
+func _open_fight(skipped: bool) -> void:
+	if _fight_takes(&"play_opening"):
+		combat_scene.call(&"play_opening", skipped)
+
+
+## True when a fight is on show that knows `method` (a stand-in fight in a test may not).
+func _fight_takes(method: StringName) -> bool:
+	return combat_scene != null and is_instance_valid(combat_scene) and combat_scene.has_method(method)
 
 
 ## The top bar's height on the page on show (0 = it has none).
@@ -1329,11 +1349,12 @@ func _next_rooms() -> Array:
 
 ## True while the page behind a room's door has nothing to show yet (a fight whose place is still being drawn).
 func _page_not_ready() -> bool:
-	return combat_scene != null and is_instance_valid(combat_scene) and combat_scene.has_method(&"place_ready") and not bool(combat_scene.call(&"place_ready"))
+	return _fight_takes(&"place_ready") and not bool(combat_scene.call(&"place_ready"))
 
 
 func _on_passage_ended(_skipped: bool) -> void:
 	passage = null
+	_open_fight(true)  # nothing to do when the open door has dealt it
 	_set_entry_ui(1.0)
 
 
@@ -3165,6 +3186,9 @@ func _show_combat() -> void:
 	if scene.arena_backdrop != null and s.run.kind != "boss":
 		scene.arena_backdrop.store = close_up  # the run's one close-up, already built
 	scene.attach_netrun(s)
+	var here := s.run.map.get_node(s.run.current_node_id) if s.run.map != null else {}
+	if scene.has_method(&"wear_elite") and not here.is_empty() and s.run.kind != "boss" and _is_elite(here):
+		scene.wear_elite(TranslationServer.translate(ELITE_WORD).to_upper(), passage != null and passage.playing)
 	scene.engine.state_changed.connect(_on_combat_state_changed)
 	if scene.has_signal(&"continue_requested"):
 		scene.connect(&"continue_requested", _leave_fight)

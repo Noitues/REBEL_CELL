@@ -285,6 +285,93 @@ func place_ready() -> bool:
 	return arena_backdrop == null or arena_backdrop.place_ready()
 
 
+## ELITE FIGHT: its lettering (px), its tilt and its place from the top right corner (px).
+const ELITE_WORD_PX := 24
+const ELITE_WORD_TILT := 0.07
+const ELITE_WORD_AT := Vector2(-14.0, 58.0)
+
+## The first hand waits off the table until the door of the room is open (`play_opening`, edge C1 into C2).
+var _opening_held := false
+
+
+## Keeps the first hand hidden: a room's shut door stands in front of the fight.
+func hold_opening() -> void:
+	if not Motion.live(&"card_draw"):
+		return
+	_opening_held = true
+	_hide_new_cards(0)
+
+
+## The door is open: the first hand deals (`skipped`: it lies there at once).
+func play_opening(skipped: bool) -> void:
+	if skipped:
+		elite_stands(1.0, 1.0)
+		if elite_sticker != null:
+			elite_sticker.visible = true
+	if not _opening_held:
+		return
+	_opening_held = false
+	if skipped:
+		_deal_waiting = false
+		for c in _hand_box.get_children():
+			if c is ZineCard:
+				(c as ZineCard).finish_deal()
+	else:
+		_deal_hand(0)
+
+
+## The fight's things that are not the enemy's wheel, each with the tint it had, while an elite stands in its door.
+var _elite_dimmed: Dictionary = {}
+## ELITE FIGHT, small, over the enemy's wheel for the whole fight (null: no elite).
+var elite_sticker: HoloSticker = null
+
+
+## An elite stands in the open door: its wheel `foe` times its size, all else at `level` of its light (1, 1: the fight as it is).
+func elite_stands(foe: float, level: float) -> void:
+	for v: WheelView in _enemy_views.values():
+		v.pivot_offset = v.global_center() - v.global_position if foe <= 1.0 or v.scale == Vector2.ONE else v.pivot_offset
+		v.scale = Vector2(foe, foe)
+	if _elite_dimmed.is_empty() and level < 1.0:
+		_collect_not_foe(self)
+	for c: Variant in _elite_dimmed.keys():
+		if is_instance_valid(c):
+			var was: Color = _elite_dimmed[c]
+			(c as CanvasItem).modulate = Color(was.r * level, was.g * level, was.b * level, was.a)
+	if level >= 1.0:
+		_elite_dimmed.clear()
+
+
+## Every canvas item under `node` that neither is nor holds an enemy's wheel.
+func _collect_not_foe(node: Node) -> void:
+	for c in node.get_children():
+		if not c is CanvasItem or c in _enemy_views.values() or c == toast or c == elite_sticker:
+			continue
+		if _enemy_views.values().any(func(v: Node) -> bool: return c.is_ancestor_of(v)):
+			_collect_not_foe(c)
+		else:
+			_elite_dimmed[c] = (c as CanvasItem).modulate
+
+
+## Puts the elite's word `text` on the fight; hidden until `name_elite` when `waits`.
+func wear_elite(text: String, waits: bool) -> void:
+	elite_sticker = HoloSticker.word(text, VinylSticker.Fill.YELLOW, 1.0, ELITE_WORD_PX)
+	elite_sticker.name = "EliteWord"
+	elite_sticker.focus_mode = Control.FOCUS_NONE
+	elite_sticker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	elite_sticker.rotation = ELITE_WORD_TILT
+	elite_sticker.visible = not waits
+	add_child(elite_sticker)
+	elite_sticker.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	elite_sticker.position = Vector2(size.x - elite_sticker.size.x, 0.0) + ELITE_WORD_AT
+
+
+## The elite's word slaps on.
+func name_elite() -> void:
+	if elite_sticker != null and not elite_sticker.visible:
+		elite_sticker.visible = true
+		elite_sticker.sticker.slap()
+
+
 func attach_netrun(netrun: NetrunSession) -> void:
 	_tutorial_run = false
 	RunManager.pending_tutorial = false
@@ -3058,6 +3145,8 @@ func _build_hand(state: CombatState) -> void:
 				_clear_ghost()
 				_show_end_turn_preview())
 		_hand_box.add_child(c)
+		if _opening_held:
+			c.modulate.a = 0.0
 	if hold == state.hand.size():
 		_add_gap(s)
 	_fan_hand(s)
