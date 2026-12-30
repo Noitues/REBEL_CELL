@@ -69,7 +69,7 @@ func add(kind: String, at: int, from: int = -1) -> void:
 		"ONEWAY":
 			_one_way(at, from)
 		"GRID":
-			var pile := props.pile({"at": at, "area": [at]}, true)
+			var pile := props.jam.pile({"at": at, "area": [at]}, true)
 			(pile["mat"] as ShaderMaterial).set_shader_parameter(&"hazard", look.jam.darkened(0.55))
 			(pile["node"] as Node).reparent(self, false)
 
@@ -179,14 +179,14 @@ func _one_way(e: int, from: int) -> void:
 		var part := PencilShapes.trim(line, s, s + 2.0)
 		if part.size() > 1:
 			any = true
-			props.arrow(st, part[0], (part[part.size() - 1] - part[0]).normalized(), s)
+			props.arrows.arrow(st, part[0], (part[part.size() - 1] - part[0]).normalized(), s)
 		s += step
 	if not any:
 		return
 	var node := MeshInstance3D.new()
 	node.mesh = st.commit()
 	var mat := ShaderMaterial.new()
-	mat.shader = RaidBoardProps.ARROW
+	mat.shader = RaidBoardArrows.ARROW
 	mat.render_priority = ORDER - 1
 	mat.set_shader_parameter(&"tone", look.border)
 	node.material_override = mat

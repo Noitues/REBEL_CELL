@@ -1,0 +1,210 @@
+class_name RaidBoardRoute
+extends RefCounted
+## The column's way in, in red grease pencil: from where each group stands to the site it goes for, as a hand draws it, and broken where a
+## model stands on it. It changes only where the way changed: the wrong part is wiped, the right one written (look.route_wipe, route_write), and
+## as they walk it is used up from behind. The marks tell it of each frame (`turn_to`), of the time (`advance`), and lay it (`write`).
+
+const MAX_WAY := 60
+## A route is drawn in lengths of this (px at 1080p) and drifts by this, in two slow waves so long (metres): the same street, the same line.
+const HAND_STEP := 22.0
+const HAND_DRIFT := 2.2
+const WAVES := Vector2(390.0, 1050.0)
+const ROUTE_GRAIN := 0.6
+## How far round a model (share of its height) the pencil keeps off.
+const MODEL_R := 0.62
+const HEAD := 20.0
+
+var look: RaidBoardLookData
+var _marks: RaidBoardMarks
+## Of each route: way (corners, with those they have passed), gone (how many of them those are), passes (how many more with this frame's
+## walk), old (the way before, empty when all of it is right), kept (how many corners at its start and end are the same), whole (nothing of it is: the one before
+## is wiped by its own clock, and this one is there once it is written), t (seconds since it changed).
+var _lines: Array[Dictionary] = []
+
+
+func _init(p_marks: RaidBoardMarks) -> void:
+	_marks = p_marks
+	look = p_marks.look
+
+
+## What of route `was` (corners) is wrong in route `now`: `gone`, how many corners at its start they have passed; `head` and `tail`, how many
+## corners the rest of it shares with `now` at the start and at the end. Head and tail never overlap.
+static func change(was: Array, now: Array) -> Dictionary:
+	var gone := maxi(0, was.find(now[0])) if not now.is_empty() else 0
+	var rest := was.slice(gone)
+	var most := mini(rest.size(), now.size())
+	var head := 0
+	while head < most and rest[head] == now[head]:
+		head += 1
+	var tail := 0
+	while tail < most - head and rest[rest.size() - 1 - tail] == now[now.size() - 1 - tail]:
+		tail += 1
+	return {"gone": gone, "head": head, "tail": tail}
+
+
+## The routes are `ways` from this frame on; `jump`: they are there at once.
+func turn_to(ways: Array, jump: bool) -> void:
+	var before := _lines
+	_lines = []
+	for i in ways.size():
+		var now: Array = (ways[i] as Array).slice(0, MAX_WAY)
+		var line := {"way": now, "gone": 0, "passes": 0, "old": [], "kept": Vector2i.ZERO, "whole": false, "t": 0.0}
+		_lines.append(line)
+		if jump or i >= before.size() or now.size() < 2:
+			continue
+		var was: Dictionary = before[i]
+		var passed := int(was["gone"]) + int(was["passes"])
+		var left: Array = (was["way"] as Array).slice(passed)
+		var d := change(left, now)
+		if int(d["head"]) == now.size() and left.size() - int(d["gone"]) == now.size():  # the same way, only shorter
+			line["way"] = was["way"]
+			line["gone"] = passed
+			line["passes"] = d["gone"]
+		elif left.size() > 1:
+			line["old"] = left.slice(int(d["gone"]))
+			line["kept"] = Vector2i(d["head"], d["tail"])
+			line["whole"] = int(d["head"]) < 2 and int(d["tail"]) == 0
+
+
+## Whether it changes just now: then it has to be laid again.
+func moving() -> bool:
+	return _lines.any(func(q: Dictionary) -> bool: return not (q["old"] as Array).is_empty() or int(q["passes"]) > 0)
+
+
+func advance(delta: float) -> void:
+	for q in _lines:
+		q["t"] = float(q["t"]) + delta
+		if float(q["t"]) >= look.route_wipe + look.route_write:
+			q["old"] = []
+		if int(q["passes"]) > 0 and not _marks.walking():
+			q["gone"] = int(q["gone"]) + int(q["passes"])
+			q["passes"] = 0
+
+
+## All of it is there at once.
+func finish() -> void:
+	advance(INF)
+
+
+## Lays the routes of the frame in `pencil`.
+func write(pencil: PencilSet) -> void:
+	for i in _lines.size():
+		_write(pencil, i, _lines[i])
+
+
+func _write(pencil: PencilSet, i: int, q: Dictionary) -> void:
+	var way: Array = q["way"]
+	var gone := int(q["gone"])
+	var ahead := gone + int(q["passes"])
+	if way.size() - ahead < 2 or _sent_back(int(way[ahead])):
+		return  # sent back: the arrows on the street say where it goes
+	var from := 0.0
+	var walked := 0.0
+	if _marks.stage.near() > 0.5:  # it starts past the model
+		way = way.slice(ahead)
+		from = _marks.stage.px(look.body_high * _marks.stage.bulk * 0.7)
+	else:
+		walked = lerpf(_length(way, gone), _length(way, ahead), _marks.walk_share())
+	var px := _pixels(way)
+	var stop := look.site_px * 2.4 * _marks.k()
+	var total := PencilShapes.length_of(px)
+	if total - walked <= stop * 2.0:
+		return
+	var shaft := by_hand(PencilShapes.trim(px, minf(from, (total - stop) * 0.5), total - stop), i)
+	var long := PencilShapes.length_of(shaft)
+	var strokes := PencilShapes.arrow(shaft, HEAD * _marks.k(), i + 1)
+	var old: Array = q["old"]
+	if not old.is_empty():
+		var kept: Vector2i = q["kept"]
+		var t: float = q["t"]
+		var here := _middle(way, kept, total - stop) * long
+		var fresh := [PencilShapes.trim(shaft, here.x, here.y)] as Array[PackedVector2Array]
+		if kept.y == 0:  # it goes somewhere else: its point is new too
+			fresh.append_array(strokes.slice(1))
+			strokes = [] as Array[PackedVector2Array]
+		else:
+			strokes[0] = PencilShapes.trim(shaft, here.y, long)
+		if kept.x > 1:
+			strokes.push_front(PencilShapes.trim(shaft, 0.0, here.x))
+		_lay(pencil, "route%d_new" % i, fresh, i, clampf((t - look.route_wipe) / look.route_write, 0.0, 1.0))
+		var opx := _pixels(old)
+		var olong := PencilShapes.length_of(opx) - stop
+		if olong > stop and not q["whole"]:
+			var before := by_hand(PencilShapes.trim(opx, 0.0, olong), i)
+			var there := _middle(old, kept, olong) * PencilShapes.length_of(before)
+			_lay(pencil, "route%d_old" % i, [PencilShapes.trim(before, there.x, there.y)] as Array[PackedVector2Array], i, 1.0, clampf(t / look.route_wipe, 0.0, 1.0))
+	if strokes.is_empty():
+		return
+	var line := _lay(pencil, "route%d" % i, strokes, i, 1.0 if q["whole"] else PencilSet.AUTO)
+	line.wiped_share = clampf(walked / (total - stop) * long / maxf(1.0, line.total_length()), 0.0, 1.0)
+
+
+## From where to where (shares of its first `long` px) route `way` is not what the other one is: past the `kept.x` corners they share at the
+## start, before the `kept.y` at the end.
+func _middle(way: Array, kept: Vector2i, long: float) -> Vector2:
+	return (Vector2(_length(way, maxi(0, kept.x - 1)), _length(way, way.size() - maxi(1, kept.y))) / long).clamp(Vector2.ZERO, Vector2.ONE)
+
+
+func _lay(pencil: PencilSet, key: String, strokes: Array[PackedVector2Array], i: int, progress: float = PencilSet.AUTO, wiped: float = 0.0) -> GreasePencilMark:
+	strokes = strokes.filter(func(s: PackedVector2Array) -> bool: return s.size() > 1)
+	var line := pencil.stroke(key, round_models(strokes), GreasePencilMark.Ink.THREAT, progress, wiped, false, i + 1, i == 0)
+	line.edge_grain = ROUTE_GRAIN  # wax, as our own yellow is
+	line.core_break = ROUTE_GRAIN
+	return line
+
+
+## Whether one of those at corner `n`, where the route starts, was sent back.
+func _sent_back(n: int) -> bool:
+	return (_marks.frame()["units"] as Array).any(func(u: Dictionary) -> bool: return int(u["corner"]) == n and not u["out"] and int(u["back"]) > 0)
+
+
+func _pixels(way: Array) -> PackedVector2Array:
+	var px := PackedVector2Array()
+	for p in _marks.model.path(way):
+		px.append(_marks.stage.pixel(p))
+	return px
+
+
+## How long (px) the first `n` streets of `way` are.
+func _length(way: Array, n: int) -> float:
+	return PencilShapes.length_of(_pixels(way.slice(0, n + 1))) if n > 0 else 0.0
+
+
+## `px` as a hand draws it: it drifts a little and takes its corners round. Counted from its end, and by where in the city it is, so what
+## two ways share looks the same in both.
+func by_hand(px: PackedVector2Array, seed: int) -> PackedVector2Array:
+	var step := HAND_STEP * _marks.k()
+	var long := PencilShapes.length_of(px)
+	var out := PackedVector2Array([px[0]])
+	for i in range(ceili(long / step) - 1, 0, -1):
+		var d := long - i * step
+		var way := (RaidBoardMarks.along(px, d + step) - RaidBoardMarks.along(px, d - step)).normalized()
+		var p := RaidBoardMarks.along(px, d)
+		var at := _marks.stage.city_point(p)
+		out.append(p + way.orthogonal() * (sin((at.x + at.y * 0.7) * TAU / WAVES.x + seed) + 0.6 * sin((at.y - at.x * 0.6) * TAU / WAVES.y + seed * 2.0)) * HAND_DRIFT * _marks.k())
+	out.append(px[px.size() - 1])
+	return out
+
+
+## `lines` (px) broken where a model stands on them, so nothing is drawn over the light it wears.
+func round_models(lines: Array[PackedVector2Array]) -> Array[PackedVector2Array]:
+	if _marks.stage.near() <= 0.5:
+		return lines
+	var r := _marks.stage.px(look.body_high * _marks.stage.bulk * MODEL_R)
+	var out: Array[PackedVector2Array] = []
+	for line in lines:
+		var run := PackedVector2Array()
+		var long := PencilShapes.length_of(line)
+		var steps := maxi(1, ceili(long / (r * 0.12)))
+		for i in steps + 1:
+			var p := RaidBoardMarks.along(line, long * i / steps)
+			var free := true
+			for at: Vector2 in _marks.spots().values():
+				free = free and p.distance_to(_marks.stage.pixel(at) - Vector2(0, r * 0.8)) > r
+			if free:
+				run.append(p)
+			if (not free or i == steps) and not run.is_empty():
+				if run.size() > 2 or long < r:
+					out.append(run)
+				run = PackedVector2Array()
+	return out
