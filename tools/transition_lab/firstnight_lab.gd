@@ -52,6 +52,7 @@ func _ready() -> void:
 	CityMeshes.of_session().open(CityLabCampaign.CITY, RaidBoardView.LOOK)
 	view.open(CityLabCampaign.CITY, CityLabCampaign.MAP, campaign.from, campaign.to, campaign.model())
 	night.hq = view.stage.put_hq()
+	night.house = view.stage.put_home()
 	night.asks.connect(_ask.bind(edge != ""))
 	night.begin(view, start_pose(), edge != "A3_later")
 	if _stills != "":

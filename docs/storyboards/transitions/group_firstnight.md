@@ -5,7 +5,7 @@
 | `A6_tutorial` | 1.9 / 1.5 s | practice is at home: one flight to our own house, in by its window |
 | `B4_hub_event` | 0.8 / 0.7 s | somebody is at our door; we look from our own city and never leave it |
 
-Stills, on the city view as built: `tools/transition_lab/firstnight_stills.tscn`; sheets: `make_firstnight_sheets.py <dir>` (its head names the four frames of today it also needs); today: `firstnight_today.tscn`. All in new files; nothing of other groups was changed.
+Stills, on the city view as built: `tools/transition_lab/firstnight_stills.tscn`; sheets: `make_firstnight_sheets.py <dir>` (its head names the four frames of today it also needs); today: `firstnight_today.tscn`. All in new files; nothing of other groups was changed. **Built: A3 and A6** (section 10 of each board wins over the rest). **B4 is shelved** (orchestrator, 2026-12-30): the board stays, nothing is built.
 
 ## 1. Shared
 - **Our house is the anchor.** Start, upgrade, event: all happen at the one pink light.

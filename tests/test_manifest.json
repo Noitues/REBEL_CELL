@@ -17,6 +17,10 @@
 			"seconds": 3.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_practice_flight.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_first_night.gd": {
 			"seconds": 4.0,
 			"tier": "fast"

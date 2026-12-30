@@ -11,6 +11,8 @@ const SMOKE := preload("res://shaders/city_view/city_view_smoke.gdshader")
 const MOST := 32
 const LAMPS := 8
 const FIRES := 12
+## The nearest thing that is drawn, as a share of the way to what is looked at (low down, close to it).
+const CLOSE := 0.05
 
 var look: CityViewLookData
 var camera := CityIsoCamera.new()
@@ -272,8 +274,22 @@ func stand(pose: Vector3) -> void:
 		_eye.environment.background_mode = Environment.BG_COLOR
 
 
-## Shows the city from any `pose`, also low down with a horizon: the air is thin, bluer with distance, and hides nothing.
-func stand_at(pose: CityPose) -> void:
+## Puts our house into the city as a building with a room in it, where our HQ is marked.
+func put_home() -> OurHouse:
+	var house := OurHouse.new(load(PracticeLookData.CONFIG_PATH), look.metre)
+	var p := (at(CityViewModel.HOME) + house.look.stands) * look.metre
+	house.position = Vector3(p.x, 0, p.y)
+	for m in house.materials:
+		m.set_shader_parameter(&"metre", look.metre)
+		m.set_shader_parameter(&"home_tint", Palette.CELL_PINK)
+		_mats.append(m)
+	_view.add_child(house)
+	return house
+
+
+## Shows the city from any `pose`, also low down with a horizon: the air is thin, bluer with distance, and hides nothing. `air`: the distance
+## (world units) its thickness is measured by, for a camera that comes close to something (0: the pose's own).
+func stand_at(pose: CityPose, air: float = 0.0) -> void:
 	if pose.lens <= 0.0:
 		stand(Vector3(pose.target.x, pose.target.z, pose.wide) / look.metre)
 		return
@@ -282,12 +298,12 @@ func stand_at(pose: CityPose) -> void:
 	_eye.transform = camera.transform()
 	_eye.projection = Camera3D.PROJECTION_PERSPECTIVE
 	_eye.fov = pose.lens
-	_eye.near = look.low_near
+	_eye.near = minf(look.low_near, camera.eye_distance() * CLOSE)
 	_eye.far = camera.eye_distance() + look.low_far
 	var env := _eye.environment
 	env.fog_enabled = true
 	env.fog_light_color = look.haze
-	env.fog_density = look.low_air * smoothstep(look.pitch_deg, 0.0, pose.pitch) / camera.eye_distance()
+	env.fog_density = look.low_air * smoothstep(look.pitch_deg, 0.0, pose.pitch) / (air if air > 0.0 else camera.eye_distance())
 	env.fog_sky_affect = 0.0
 	_night_sky()
 

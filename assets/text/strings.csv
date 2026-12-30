@@ -329,6 +329,7 @@ BLACKOUT,BLACKOUT
 BLCK,BLCK
 BLOCK,BLOCK
 BLOCK %d,BLOCK %d
+BLOCK FOR BOTH,BLOCK FOR BOTH
 BLOCKED at %s: shielded from the next beam,BLOCKED at %s: shielded from the next beam
 BLOOM GAP,BLOOM GAP
 BOSS,BOSS
@@ -1195,6 +1196,7 @@ HITS %d,HITS %d
 HITS %s %d,HITS %s %d
 HITS %s → 0,HITS %s → 0
 HITS = damage this wheel deals and to whom; HP = health change; BLOCK / SHIELD soak damage; glyphs = statuses on a slice (dashed ring on the wheel).,HITS = damage this wheel deals and to whom; HP = health change; BLOCK / SHIELD soak damage; glyphs = statuses on a slice (dashed ring on the wheel).
+HITS BOTH NEIGHBOURS,HITS BOTH NEIGHBOURS
 HOLD,HOLD
 HOLD is worse than,HOLD is worse than
 HOLDS,HOLDS
@@ -1942,6 +1944,7 @@ NODES DOWN (REPAIR),NODES DOWN (REPAIR)
 NOT SAVED,NOT SAVED
 NOT SAVED. TRY AGAIN,NOT SAVED. TRY AGAIN
 NOTHING YET,NOTHING YET
+NOW IT IS OURS,NOW IT IS OURS
 NUDGE,NUDGE
 NUDGE CARDS: every card whose effect is a nudge.,NUDGE CARDS: every card whose effect is a nudge.
 NUDGE: moves a ring one tick either way; resistance can refuse it.,NUDGE: moves a ring one tick either way; resistance can refuse it.
@@ -2142,6 +2145,7 @@ PROFILE // RECORDS,PROFILE // RECORDS
 PROFILE // THE CELL,PROFILE // THE CELL
 PROFILE UNLOCKS,PROFILE UNLOCKS
 PULL OUT  +%d HEAT,PULL OUT  +%d HEAT
+PUT IT ON ONE OF OURS,PUT IT ON ONE OF OURS
 PUTS %s ON %s,PUTS %s ON %s
 PUTS %s ON YOU,PUTS %s ON YOU
 Pad button glyphs,Pad button glyphs
@@ -3245,6 +3249,7 @@ Subtitles type in (off: each line shows at once),Subtitles type in (off: each li
 Switch,Switch
 System log strip at the foot of the screen,System log strip at the foot of the screen
 T%d,T%d
+TAKE ALL TWELVE,TAKE ALL TWELVE
 TAKEN,TAKEN
 TAKEN by a raid: run it again to take it back.,TAKEN by a raid: run it again to take it back.
 TAKEN by the corporation.,TAKEN by the corporation.
@@ -3257,6 +3262,7 @@ TERMINAL // %s,TERMINAL // %s
 TERMINAL // %s // NODE %d OF %d,TERMINAL // %s // NODE %d OF %d
 TERMINAL EVENT,TERMINAL EVENT
 TEXT SCALE,TEXT SCALE
+THAT COST US,THAT COST US
 THE CITY FALLS,THE CITY FALLS
 THE MAINFRAME,THE MAINFRAME
 THE RAID,THE RAID
@@ -3264,6 +3270,7 @@ THE TAGS,THE TAGS
 THE TARGET,THE TARGET
 THE WHEEL,THE WHEEL
 THEIRS,THEIRS
+THIS ONE HITS TWICE,THIS ONE HITS TWICE
 THIS RUN,THIS RUN
 THIS TURN,THIS TURN
 THREAT INTEL // SCAN,THREAT INTEL // SCAN
@@ -3290,6 +3297,7 @@ TROJAN,TROJAN
 TRUST NO ONE,TRUST NO ONE
 TURN %d  |  FREE NUDGE %d,TURN %d  |  FREE NUDGE %d
 TUTORIAL,TUTORIAL
+TWICE,TWICE
 TYPE,TYPE
 Tabs,Tabs
 Take,Take

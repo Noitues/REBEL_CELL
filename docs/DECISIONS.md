@@ -10630,6 +10630,13 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - It shows and decides nothing: which campaign is the profile's first, the three upgrades and the crew come from outside. Not joined to the game yet, it runs in `tools/transition_lab/firstnight_lab.tscn`.
 - Words US, THEIRS, START HERE, END THERE (set 1 of the board) are proposals until the designer has seen the film.
 
+## 2026-12-30 - Practice at home (A6): our house is a building with a room in it
+- `CityViewGround.put_home` puts `OurHouse` where our HQ is marked: an old house, on its roof our room behind one wide window. A3 lights its window first; A6 (`PracticeFlight`) flies in by it to the ring on its back wall and home again, with
+  the curve every room has (`RoomPath`) and the rooms' own wall shader. In the far window stands their HQ. It stands 38 m from the spot of our HQ, because there no tower hides theirs.
+- New resource `PracticeLookData` (`content/config/practice_look.tres`), checked in `tools/schema_smoke_checks.gd`. `CityViewGround.stand_at` takes the distance the air is measured by, so that a camera coming close meets no fog.
+- It is only the way: the fight itself, its fixed first deal and the flag "nothing counts" wait for the four-wedge fight in the game. Until then it plays over the stand-in of group "fight" (`tools/transition_lab/practice_lab.tscn`); the
+  tutorial in the game is unchanged. Nine words of lessons (`PracticeFlight.LESSONS`) are proposals.
+
 ## 2026-12-30 - Going from room to room in a netrun (storyboard group "rooms")
 - **A room is entered and left by its camera, over one kept street.** The run's street view is built once and sleeps behind fights, loot and rooms (`NetrunScene.street_alive()`); it draws nothing while asleep. `RoomPassage`
   plays the way in (C1 fight, elite, rack; C3 shop; C5 rest, workshop; C8 cache) and out (C6, D2). It changes no rule and no save: the run's state is set before a passage starts, as before.

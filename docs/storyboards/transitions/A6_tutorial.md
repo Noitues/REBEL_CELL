@@ -1,5 +1,5 @@
 # A6: TITLE TO PRACTICE AND BACK, one take, 1.9 s in, 1.5 s home
-Sheet: `A6_tutorial.jpg`. **The ring on it is a PLACEHOLDER** (12 wedges in plain colours); its look comes from group "fight".
+Sheet: `A6_tutorial.jpg`. **The ring on it is a PLACEHOLDER** (12 wedges in plain colours, six and six; most real fights start with 4 of ours and 8 of theirs); its look comes from group "fight".
 
 ## 1. Idea
 Practice is at home. A real run goes into THEIR ground; this flight goes to our own pink light, in by our own window. The player knows that nothing here counts, and at the end that the next one does.
@@ -71,3 +71,12 @@ Once or twice per player. A press ends the move: room or title at once. Skip tut
 
 ## 9. Test entry
 `--edge=A6_in`, `--edge=A6_home` (stage 2). Now: `firstnight_stills.tscn -- --shots=title_ours,a6_near,a6_house,a6_wall,a6_out`.
+
+## 10. As built (stage 2). Where it differs, this counts
+Film: branch `claude/helper-firstnight-films`, `films/A6.mp4`. Lab: `practice_lab.tscn -- --edge=A6|A6_in|A6_home`. Code: `practice_flight.gd`, `our_house.gd` in `scripts/ui/city_view/`, numbers `content/config/practice_look.tres`.
+- **The way:** from TITLE straight down the free line to our window, the look turning to it first; only before the house it swings round (about 20 degrees) to look in square. No house stands in that way and none hides the window: a test holds that.
+- **The room** has the size and the camera of a fight as group "fight" boards it (ring 1.75 m, eye 8.4 m before the wall), so the real ring fits without a change. In the far window, left of the ring: their HQ.
+- **The ring** folds out from its hub wedge by wedge and is folded away before we leave. In a real fight it is the lock on their door; here it hangs on our own wall, so nothing opens when it is won.
+- **The tag** SIMULATE hangs at px (400, 32), beside the enemy's name, not in the corner: the name has that place.
+- **The fight in the film is the stand-in** (a recorded turn, six and six, and a painted "all twelve"). MUST 4 and MUST 5 wait for the real fight; the lessons' words are in the code (`LESSONS`), `lesson(key, at)` writes one.
+- Not joined to the game: the start page still opens today's tutorial. Focus on OVERTHROW (BREACH when a campaign runs) is the start page's to set on `home`.

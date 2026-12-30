@@ -25,6 +25,8 @@ const HAND_UNDER := 210.0
 var look: FirstNightLookData = load(FirstNightLookData.CONFIG_PATH)
 ## Their HQ as a building, when the city has it; else the small tower of the view is told.
 var hq: TheirHq
+## Our house as a building (`CityViewGround.put_home`), when the city has it: its room is the light that comes on first.
+var house: OurHouse
 var part := Part.NONE
 
 var _view: CityView
@@ -211,6 +213,8 @@ func _lights(dark: Vector2, ours: Vector2, theirs: Vector2) -> void:
 			_stage.run_front(id, _tower, 0.0)
 	_stage.set_ground(ground)
 	_stage.set_home_light(look.house_reach, (look.house_strength * (1.0 - up)) if _house_on() else 0.0)
+	if house != null:
+		house.set_light(1.0 if _house_on() or FAR * out * out < _home.distance_to(_tower) else 0.0)
 	var span := look.tower if _first else theirs
 	var lamps := 0 if out < 1.0 and _t < span.x else ceili(POWERS * _gone(span))
 	var burn: Array[bool] = []
