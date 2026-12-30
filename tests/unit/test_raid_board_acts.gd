@@ -75,6 +75,7 @@ func test_a_unit_sees_the_fire_come_and_stays_low_when_it_has() -> void:
 	assert_eq(st["name"], "SCOUT_FIRE", "it sees it before it is there")
 	assert_almost_eq(float(st["since"]), -0.7, 0.01)
 	assert_gt(float(st["pose"]["look"]), 0.9)
+	assert_eq(f.settles(9.0), 0.48, "a name waits until it lies still")
 	assert_eq(float(st["soot"]), 0.0, "and is not burnt yet")
 	for i in 40:
 		_place(f, "FIRE", 0.1)

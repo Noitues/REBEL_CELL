@@ -128,6 +128,18 @@ func knock(id: int, after: float, by: String, from: Vector2 = Vector2.INF) -> vo
 	knocks[id] = {"after": after, "by": by, "white": look.hit_hold, "from": from}
 
 
+## How long after its blow the first unit that is struck comes to rest (seconds); `otherwise` when no act of its own says so.
+func settles(otherwise: float) -> float:
+	var first := -1
+	for id: int in knocks:
+		var sooner := first < 0 or float(knocks[id]["after"]) < float(knocks[first]["after"])
+		if sooner or float(knocks[id]["after"]) == float(knocks[first]["after"]) and id < first:
+			first = id
+	if first < 0 or Settings.reduce_motion or not _states.has(first):
+		return otherwise
+	return RaidBoardActs.settles(RaidBoardActs.named(_states[first]["kind"], knocks[first]["by"]), first, otherwise)
+
+
 ## Whether a model stands in `area` (city metres).
 func any_in(area: Rect2) -> bool:
 	return _bodies.values().any(func(b: Node3D) -> bool: return area.has_point(Vector2(b.global_position.x, b.global_position.z) / look.metre))
@@ -195,7 +207,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		var nose := model.global_transform.basis.z
 		under.set_shader_parameter(&"way", Vector2(nose.x, nose.z).normalized())
 		_torch(q, near)
-		_alight(b, not free and u["by"] == "FIRE" and int(u["hold"]) > 0, BURNS_AT.get(u["kind"], 1.0))
+		_alight(b, id, not free and u["by"] == "FIRE" and int(u["hold"]) > 0, BURNS_AT.get(u["kind"], 1.0))
 		_fume(b, not free and u["by"] == "FIRE" and int(u["hold"]) > 0, BURNS_AT.get(u["kind"], 1.0), float(st["since"]) >= RaidBoardActs.ALL * 0.5, delta)
 
 
@@ -302,6 +314,7 @@ func _act(id: int, q: Dictionary, st: Dictionary, held: float, walks: bool, stop
 				st["hit"] = 1.0
 				st["by"] = k["by"]
 		else:
+			k["after"] = float(k["after"]) - delta
 			k["white"] -= delta
 		if act != "" and -float(k["after"]) >= RaidBoardActs.begins(act) and not k.has("on"):
 			k["on"] = true
@@ -387,7 +400,7 @@ func _lamp_by(at: Vector2) -> Vector4:
 
 
 ## Flames cling to a unit the fire holds.
-func _alight(b: Node3D, on: bool, tall: float) -> void:
+func _alight(b: Node3D, id: int, on: bool, tall: float) -> void:
 	var fire := b.get_node_or_null("Flames") as MultiMeshInstance3D
 	if not on or Settings.reduce_effects:
 		if fire != null:
@@ -406,7 +419,7 @@ func _alight(b: Node3D, on: bool, tall: float) -> void:
 	var from := 0.0  # it burns at once
 	for i in BURNS.size():
 		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(0.3, 0.42 - 0.05 * i, 1.0)), BURNS[i] * Vector3(1.0, tall, 1.0)))
-		mm.set_instance_custom_data(i, Color(from, RaidBoardEffects.luck(i + int(b.get_instance_id() % 50)) * 0.5, 0.0))
+		mm.set_instance_custom_data(i, Color(from, RaidBoardEffects.luck(i + id * 7) * 0.5, 0.0))
 	fire = MultiMeshInstance3D.new()
 	fire.name = "Flames"
 	fire.multimesh = mm
@@ -482,7 +495,7 @@ func _add(id: int, kind: String, at: Vector2) -> void:
 	add_child(node)
 	_bodies[id] = node
 	_states[id] = RaidBoardPoses.rest().merged({"at": at, "gait": id * OUT_OF_STEP, "way": 0.0, "yaw": AT_REST * (1.0 if id % 2 == 0 else -1.0), "mat": mat, "rest": rest,
-		"name": "", "since": 0.0, "from": {}, "pose": {}, "to": 0.0, "held": 0.0, "soot": 0.0, "new": true, "lead": int(RaidBoardEffects.luck(id + 7) * 2.0)}, true)
+		"kind": kind, "name": "", "since": 0.0, "from": {}, "pose": {}, "to": 0.0, "held": 0.0, "soot": 0.0, "new": true, "lead": int(RaidBoardEffects.luck(id + 7) * 2.0)}, true)
 
 
 func _on_street(called: String, mesh: Mesh, shader: Shader, order: int) -> MeshInstance3D:

@@ -18,7 +18,10 @@ const FOAM_FLUNG := 26
 const CAR_KNOCK := 0.55
 const FLARE_KNOCKS: Array[float] = [1.0, 0.45]
 const FLARE_WIDE := 1.1
-const FLARE_LIGHT := 1.3
+const FLARE_LIGHT := 0.8
+## How far any light starts from white, and that of fire: it stays yellow.
+const BLINK := 0.5
+const FIRE_BLINK := 0.15
 const FLARE_SPARKS := 22
 
 var look: RaidBoardLookData
@@ -225,5 +228,5 @@ func _shine(at: Vector2, tone: Color, t: float, much: float) -> void:
 	var share := clampf((t - look.hit_hold) / (look.hit_seconds - look.hit_hold), 0.0, 1.0)
 	var r := maxf(stage.px(look.hit_wide), look.trap_px * 3.0 * size.y / 1080.0) * lerpf(0.75, 1.2, share)
 	if share <= 0.0:
-		tone = tone.lerp(Palette.NO_TINT, 0.5)
+		tone = tone.lerp(Palette.NO_TINT, FIRE_BLINK if tone == look.fire else BLINK)
 	draw_texture_rect(_glow, Rect2(stage.pixel(at) - Vector2(r, r * FLAT), Vector2(r, r * FLAT) * 2.0), false, Color(tone, minf(1.0, look.hit_light * much) * pow(1.0 - share, 2.0)))

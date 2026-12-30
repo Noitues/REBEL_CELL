@@ -1,0 +1,269 @@
+class_name CityHand
+extends Control
+## The hand at the lower left: the people who can be sent, or what the market sells, in the same places. It also carries every photo
+## that is not in it: on its way, beside the place picked, at the place they hold.
+
+const SEND := "SEND" # TR
+const MARKET := "MARKET" # TR
+## How far below its place a card waits that is not in the hand (px).
+const UNDER := 170.0
+
+var look: CityViewLookData
+var moves: CityMoves
+var marks: CityViewSigns
+var model: CityViewModel
+var choice: CityViewChoice
+var photos: Array[CityHandPhoto] = []
+var goods: Array[CityGood] = []
+## Who hangs from the pointer, where, and how fast it goes (px a second).
+var held := CityViewChoice.NOBODY
+var pointer := Vector2.ZERO
+var speed := 0.0
+## The card pointed at in the hand, and the photo pointed at on the map.
+var hot := -1
+var hot_posted := -1
+var refused := -1
+var money := 0
+var _stand: Array[String] = []
+var _from: Array[Vector4] = []
+var _flights: Array[Dictionary] = []
+
+
+func _init(p_marks: CityViewSigns, p_moves: CityMoves, p_choice: CityViewChoice) -> void:
+	marks = p_marks
+	look = marks.look
+	moves = p_moves
+	choice = p_choice
+	name = "Hand"
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+## Takes `p_model`'s people and goods; somebody new was bought as `bought` (or came by themselves).
+func deal(p_model: CityViewModel, bought: Dictionary = {}) -> void:
+	var old := photos.size() if model != null else -1
+	model = p_model
+	while photos.size() > model.crew.size():
+		var p: CityHandPhoto = photos.pop_back()
+		p.queue_free()
+		_stand.pop_back()
+		_from.pop_back()
+	for i in model.crew.size():
+		if i < photos.size():
+			photos[i].person = model.crew[i]
+			continue
+		var p := CityHandPhoto.new(model.crew[i], look)
+		p.name = "Photo%d" % i
+		add_child(p)
+		photos.append(p)
+		_stand.append("")
+		_from.append(_hand_at(maxi(model.in_hand().find(i), 0)))
+		if old >= 0 and not bought.is_empty():  # the card itself turns over and is a face
+			var k := model.goods.find_custom(func(g: Dictionary) -> bool: return g["do"] == bought["do"])
+			_from[i] = _hand_at(maxi(k, 0))
+			moves.put("turn%d" % i, 0.0)
+			moves.go("turn%d" % i, 1.0, look.buy_seconds)
+			p.back = bought
+		else:
+			moves.put("turn%d" % i, 1.0)
+	while goods.size() < model.goods.size():
+		var g := CityGood.new(look)
+		add_child(g)
+		goods.append(g)
+	for k in goods.size():
+		goods[k].visible = k < model.goods.size()
+		if goods[k].visible:
+			goods[k].good = model.goods[k]
+			goods[k].poor = int(model.goods[k]["price"]) > model.money
+			goods[k].shut = goods[k].poor or not model.goods[k].get("can", true)
+
+
+## Good `kind` flies to screen px `to`; `then` is called as it lands.
+func fly_good(kind: String, to: Vector2, then: Callable) -> void:
+	var k := model.goods.find_custom(func(g: Dictionary) -> bool: return g["do"] == kind)
+	if k < 0 or moves.instant:
+		then.call()
+		return
+	var g := CityGood.new(look)
+	g.good = model.goods[k]
+	g.lit = true
+	add_child(g)
+	var key := "buy%d" % g.get_instance_id()
+	moves.put(key, 0.0)
+	moves.go(key, 1.0, look.buy_seconds)
+	_flights.append({"node": g, "from": goods[k].position + g.size * 0.5, "to": to, "key": key, "then": then})
+
+
+## The hand changes from people to goods or back.
+func swap() -> void:
+	for i in maxi(photos.size(), goods.size()):
+		var late := i * look.swap_step
+		var goes := "p" if choice.market else "g"
+		var comes := "g" if choice.market else "p"
+		moves.go("%s%d" % [goes, i], 0.0, look.swap_out, late)
+		moves.go("%s%d" % [comes, i], 1.0, look.swap_in.y - look.swap_in.x, look.swap_in.x + late)
+	moves.go("tab", 1.0 if choice.market else 0.0, look.swap_out)
+
+
+## The first deal: no motion.
+func settle() -> void:
+	for i in 12:
+		moves.put("p%d" % i, 0.0 if choice.market else 1.0)
+		moves.put("g%d" % i, 1.0 if choice.market else 0.0)
+	moves.put("tab", 1.0 if choice.market else 0.0)
+
+
+## Puts everything where it belongs now, and starts the way of who is somewhere new.
+func arrange() -> void:
+	var in_hand := model.in_hand()
+	for i in photos.size():
+		var p := photos[i]
+		var slot := in_hand.find(i)
+		var where := "hand"
+		if i == held:
+			where = "held"
+		elif int(model.crew[i].get("site", 0)) != 0:
+			where = "post%d" % int(model.crew[i]["site"])
+		elif i == choice.person and choice.site != 0:
+			where = "sent%d" % choice.site
+		elif i == choice.person:
+			where = "up"
+		if where != _stand[i]:
+			var first := _stand[i] == "" and p.back.is_empty()
+			if _stand[i] != "":
+				_from[i] = Vector4(p.position.x + p.size.x * 0.5, p.position.y + p.size.y * 0.5, p.scale.y, p.rotation_degrees)
+			_stand[i] = where
+			var key := "fly%d" % i
+			moves.put(key, 1.0 if first or where == "held" else 0.0)
+			if not first and where != "held":
+				var far := look.fly_seconds + look.take_seconds if where.begins_with("sent") else look.home_seconds
+				moves.go(key, 1.0, far)
+				if where.begins_with("sent"):
+					moves.put("land%d" % i, 1.0)
+					moves.go("land%d" % i, 0.0, look.land_seconds, far)
+		var goal := _goal(i, slot, where)
+		var share := moves.at("fly%d" % i, 1.0)
+		var now := _from[i].lerp(goal, share)
+		if where.begins_with("sent") or where == "hand" or where == "up":  # a flat arc
+			now.y -= sin(share * PI) * minf(46.0, Vector2(_from[i].x - goal.x, _from[i].y - goal.y).length() * 0.12)
+		now.z *= 1.0 + 0.08 * moves.at("land%d" % i)
+		if refused == i:
+			now.x += _shake()
+		var turn := moves.at("turn%d" % i, 1.0)
+		if turn >= 0.5:
+			p.back = {}
+		p.stand(Vector2(now.x, now.y), now.z, now.w, 1.0 if turn >= 1.0 else maxf(absf(cos(turn * PI)), 0.03))
+		p.lit = i == held or i == choice.person
+		p.posted = where.begins_with("post")
+		p.hot = i == hot_posted
+		p.z_index = 2 if i == held else (1 if p.lit or p.hot else 0)
+		p.visible = where != "hand" or moves.at("p%d" % slot) > 0.0
+		p.queue_redraw()
+	for k in goods.size():
+		var g := goods[k]
+		var up := moves.at("g%d" % k)
+		g.visible = k < model.goods.size() and up > 0.0
+		g.lit = choice.market and k == hot and not g.shut
+		g.position = look.hand_at + Vector2(k * look.hand_step + (_shake() if refused == 100 + k else 0.0), UNDER * (1.0 - up) - (look.lift if g.lit else 0.0))
+		g.queue_redraw()
+	for f in _flights.duplicate():
+		var share := moves.at(f["key"])
+		var n: CityGood = f["node"]
+		n.position = (f["from"] as Vector2).lerp(f["to"], share) - n.size * 0.5
+		n.scale = Vector2.ONE * lerpf(1.0, 0.25, share)
+		if share >= 1.0:
+			_flights.erase(f)
+			n.queue_free()
+			(f["then"] as Callable).call()
+	queue_redraw()
+
+
+func _shake() -> float:
+	var left := moves.at("shake")
+	return sin(left * TAU * 3.0) * 7.0 * left
+
+
+## x, y of the middle, size and tilt of slot `slot`.
+func _hand_at(slot: int) -> Vector4:
+	var c := look.hand_at + look.card_size * 0.5 + Vector2(slot * look.hand_step, 0)
+	return Vector4(c.x, c.y, 1.0, [-2.5, 1.5, -1.0, 2.0][slot % 4])
+
+
+func _goal(i: int, slot: int, where: String) -> Vector4:
+	if where == "held":
+		return Vector4(pointer.x, pointer.y + look.card_size.y * 0.3, 1.0, clampf(look.tilt_deg + speed * 0.001 * look.drag_tilt.x, -look.drag_tilt.y, look.drag_tilt.y))
+	if where.begins_with("sent"):
+		var at := marks.px(choice.site) + look.sent_at
+		return Vector4(at.x, at.y, lerpf(look.sent_scale, look.sent_scale_far, moves.at("far")), look.tilt_deg)
+	if where.begins_with("post"):
+		var site := int(model.crew[i]["site"])
+		var at := marks.px(site) + look.posted_at
+		at.x = maxf(at.x, look.card_size.x * look.posted_scale * 0.5 + 12.0)  # who is locked where is never cut by the edge
+		return Vector4(at.x, at.y, look.posted_scale, 3.0 if site % 2 == 0 else -3.0)
+	var home := _hand_at(slot)
+	home.y += UNDER * (1.0 - moves.at("p%d" % slot, 1.0))
+	if where == "up" or (slot == hot and not choice.market and not model.crew[i].get("lost", false)):
+		home.y -= look.lift
+	else:
+		home.y -= look.ask_lift * moves.at("ask")
+	return home
+
+
+## The card of the hand at px `p`: its slot, or -1.
+func slot_at(p: Vector2) -> int:
+	var many := model.goods.size() if choice.market else model.in_hand().size()
+	for s in many:
+		if Rect2(look.hand_at + Vector2(s * look.hand_step, -look.lift), look.card_size + Vector2(0, look.lift + 20.0)).has_point(p):
+			return s
+	return -1
+
+
+## Whose photo stands on the map at px `p` (locked, or just sent there), or -1.
+func photo_at(p: Vector2) -> int:
+	for i in range(photos.size() - 1, -1, -1):
+		if (_stand[i].begins_with("post") or _stand[i].begins_with("sent")) and photos[i].area().has_point(p):
+			return i
+	return -1
+
+
+## The tab at px `p`: 0 SEND, 1 MARKET, -1 none.
+func tab_at(p: Vector2) -> int:
+	for k in 2:
+		if _tab(k).grow(6.0).has_point(p):
+			return k
+	return -1
+
+
+func _tab(k: int) -> Rect2:
+	var font := Palette.display()
+	var first := font.get_string_size(tr(SEND), HORIZONTAL_ALIGNMENT_LEFT, -1, look.text_name).x
+	var wide := first if k == 0 else font.get_string_size(tr(MARKET), HORIZONTAL_ALIGNMENT_LEFT, -1, look.text_name).x
+	return Rect2(look.tabs_at + Vector2(0.0 if k == 0 else first + 24.0, 0), Vector2(wide, 26))
+
+
+func _draw() -> void:
+	if model == null:
+		return
+	var on := moves.at("tab")
+	var room := _tab(0).merge(_tab(1)).grow_individual(10, 6, 10, 6)
+	if on > 0.0:
+		room.size.x += 62.0 * on
+	draw_rect(room, Color(Palette.VINYL_EXTRUDE, 0.85))
+	for k in 2:
+		var r := _tab(k)
+		CityViewSigns.words(self, tr([SEND, MARKET][k]), r.position + Vector2(0, 19), look.text_name, Palette.TEXT_HI if (k == 1) == choice.market else Palette.TEXT_LO)
+	var line := Rect2(_tab(0).position.lerp(_tab(1).position, on), Vector2(lerpf(_tab(0).size.x, _tab(1).size.x, on), 3))
+	draw_rect(Rect2(line.position + Vector2(0, 24), line.size), Palette.CELL_PINK)
+	if on > 0.5:
+		CityViewSigns.words(self, "$%d" % money, _tab(1).end + Vector2(18, -7), look.text_name, Palette.CELL_ACID)
+	var in_hand := model.in_hand()
+	for s in in_hand.size():  # where somebody was taken from
+		var i := in_hand[s]
+		if not choice.market and (i == held or (i == choice.person and choice.site != 0)):
+			_slot(Rect2(look.hand_at + Vector2(s * look.hand_step, 0), look.card_size), model.crew[i]["sign"])
+
+
+func _slot(r: Rect2, sign_name: String) -> void:
+	var c := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
+	for i in 4:
+		draw_dashed_line(c[i], c[(i + 1) % 4], Color(Palette.TEXT_LO, 0.55), 2.0, 7.0)
+	draw_string(Palette.hand(), Vector2(r.position.x, r.end.y - 9.0), sign_name, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, look.text_name, Palette.TEXT_LO)

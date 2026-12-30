@@ -40,6 +40,7 @@ const ACTS := {
 	},
 	# it sees the fire light, strains the other way, twice; is thrown, falls on its legs, draws them in, trembles; stays low
 	"SCOUT_FIRE": {
+		"settles": 0.48,
 		"keys": [
 			[-1.0, "", {}],
 			[-0.88, "out", {"look": 1.0, "neck": 0.05, "head": Vector3(-0.2, 0, 0), "hip": Vector3(0, -0.06, 0), "lead": Vector3(-0.1, 0, 0.08)}],
@@ -78,6 +79,7 @@ const ACTS := {
 	},
 	# he sees it come, the free arm goes up before his face, half a step back, then a knee gives way
 	"TROOPER_FIRE": {
+		"settles": 0.98,
 		"late": 0.45,
 		"vary": {"turn": Vector3(0.08, 0.32, 0.1), "head": Vector3(0.1, -0.2, 0), "rear": Vector3(0.05, 0, 0.06)},
 		"keys": [
@@ -113,6 +115,7 @@ const ACTS := {
 	},
 	# it is stood on its back wheel, slammed down, and goes over on its side, the wheel still turning
 	"BIKE_FIRE": {
+		"settles": 0.82,
 		"keys": [
 			[-0.7, "", {}],
 			[-0.5, "out", {"whole": Vector3(-0.05, 0.16, 0.1), "spin": 24.0}],
@@ -141,6 +144,7 @@ const ACTS := {
 	},
 	# the blow lifts one side of it on its springs; it falls back, twice, and sits low
 	"TRUCK_FIRE": {
+		"settles": 0.85,
 		"keys": [
 			[-0.7, "", {}],
 			[-0.35, "out", {"turn": Vector3(-0.07, 0, 0), "away": 0.05, "spin": -14.0}],
@@ -172,6 +176,7 @@ const ACTS := {
 	},
 	# it rears, one leg up before its head, is pushed back over its hind legs, comes down and stays down
 	"COMMANDER_FIRE": {
+		"settles": 0.58,
 		"keys": [
 			[-0.9, "", {}],
 			[-0.7, "out", {"look": 1.0, "hip": Vector3(0, 0.04, 0)}],

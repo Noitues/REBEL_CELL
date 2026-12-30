@@ -1,0 +1,139 @@
+class_name CityViewLookData
+extends Resource
+## The numbers of the city view (`scripts/ui/city_view/`), art-owned: tune `content/config/city_view_look.tres`, never the
+## views. px are of a 1280x720 screen, lengths metres of city, times seconds. Boards: docs/storyboards/transitions/.
+
+const CONFIG_PATH := "res://content/config/city_view_look.tres"
+
+@export_group("Camera")
+@export var yaw_deg: float = 135.0
+@export_range(20.0, 90.0) var pitch_deg: float = 40.0
+## World units of one metre, and how far off the camera stands.
+@export var metre: float = 0.1
+@export var distance: float = 2600.0
+## REST: every place that counts stands in this part of the screen (px), and the screen is never less than so many metres wide.
+@export var room: Rect2 = Rect2(130, 100, 960, 570)
+@export var least_wide: float = 7600.0
+## Room their HQ's tower needs above its foot (px).
+@export var tower_room: float = 96.0
+## PICKED: closer by this share, the place this share of the way to that px.
+@export_range(0.2, 1.0) var lean: float = 0.66
+@export_range(0.0, 1.0) var pull: float = 0.45
+@export var pull_to: Vector2 = Vector2(640, 340)
+@export var sky: Color = Color("#05060d")
+@export var bloom: float = 0.55
+@export var deck_height: float = 19.0
+
+@export_group("Light")
+## A lamp's reach on the ground (metres); how bright the lamps of places not picked stay; how much brighter one shines that is pointed at.
+@export var lamp_reach: float = 330.0
+@export_range(0.0, 1.0) var lamp_other: float = 0.4
+@export var lamp_hot: float = 1.2
+@export var lamp_rest: float = 0.95
+## How much darker the city is while a raid would be drawn, and while the market is open.
+@export_range(0.0, 1.0) var raid_dark: float = 0.25
+@export_range(0.0, 1.0) var market_dark: float = 0.1
+## Where it burns after a raid: reach (metres) and strength.
+@export var fire: Vector2 = Vector2(420, 1.1)
+## Chimneys that smoke on our ground, one puff is so big (metres).
+@export var smokes: int = 12
+@export var smoke_size: Vector2 = Vector2(300, 640)
+
+## Their tower: how wide and how high to its roof (metres).
+@export var tower_size: Vector2 = Vector2(190, 960)
+## How deep the bright edge of a front is (metres), and how long it runs over new ground (seconds).
+@export var front_edge: float = 260.0
+@export var front_seconds: float = 0.6
+
+@export_group("Marks (px)")
+@export var coin: float = 20.0
+@export var coin_ours: float = 12.0
+@export var coin_home: float = 17.0
+## How near the pointer must come to a place, and how near a photo must be let go to it.
+@export var point_reach: float = 34.0
+@export var drop_reach: float = 95.0
+## Where the name, the signs of what a place gives and the photo stand from the coin; the signs make room for a photo.
+@export var name_at: Vector2 = Vector2(-30, -74)
+@export var gives_at: Vector2 = Vector2(0, 58)
+@export var gives_gap: float = 74.0
+@export var gives_aside: Vector2 = Vector2(-44, 0)
+@export var sent_at: Vector2 = Vector2(100, 10)
+## A raid drawn on the map: dash and gap.
+@export var dash: Vector2 = Vector2(15, 18)
+
+@export_group("Text and photos")
+## The four sizes of words (px): what is said beside, names, what matters most now, the Heat itself.
+@export var text_small: int = 13
+@export var text_name: int = 17
+@export var text_big: int = 22
+@export var text_heat: int = 32
+## A card's shadow; a portrait's light, and that of who is lost.
+@export var card_shade: Color = Color(0, 0, 0, 0.6)
+@export var photo_light: Color = Color(1.25, 1.25, 1.25)
+@export var photo_lost: Color = Color(0.3, 0.3, 0.34)
+
+@export_group("Hand (px)")
+@export var hand_at: Vector2 = Vector2(40, 584)
+@export var hand_step: float = 112.0
+@export var card_size: Vector2 = Vector2(100, 124)
+@export var tabs_at: Vector2 = Vector2(40, 526)
+## How far a card is lifted that is pointed at; how far the photos lift when it is their turn.
+@export var lift: float = 22.0
+@export var ask_lift: float = 6.0
+## A photo at a place where somebody is locked, as a share of the hand's, and how far from its coin.
+@export var posted_scale: float = 0.52
+@export var posted_at: Vector2 = Vector2(40, -26)
+@export var sent_scale: float = 1.0
+## The same when a raid is drawn as well and the camera has not leaned in.
+@export var sent_scale_far: float = 0.8
+@export var tilt_deg: float = 6.0
+## A dragged photo hangs behind the pointer: degrees for 1000 px a second, at most so many.
+@export var drag_tilt: Vector2 = Vector2(9, 10)
+@export var drag_from: float = 8.0
+## Right edge and middle of the verb.
+@export var verb_at: Vector2 = Vector2(1236, 648)
+
+@export_group("Heat line (px)")
+@export var heat_bar: Rect2 = Rect2(340, 22, 560, 20)
+
+@export_group("Times (s)")
+@export var lean_seconds: float = 0.45
+@export var shift_seconds: float = 0.35
+## From the press on a place: its name, the hatching from and to, each sign, the photos' lift, their raid from and to.
+@export var name_after: float = 0.30
+@export var heat_after: Vector2 = Vector2(0.35, 0.50)
+@export var gives_after: float = 0.45
+@export var gives_step: float = 0.05
+@export var ask_after: Vector2 = Vector2(0.60, 0.85)
+@export var raid_after: Vector2 = Vector2(0.40, 0.60)
+@export var dark_seconds: float = 0.2
+## A photo: up out of the hand, flying, settling; when the verb slaps on; home again.
+@export var take_seconds: float = 0.10
+@export var fly_seconds: float = 0.25
+@export var land_seconds: float = 0.10
+@export var verb_after: float = 0.45
+@export var home_seconds: float = 0.20
+## The hand changes: cards go in, the others come from and to, one after the other.
+@export var swap_out: float = 0.10
+@export var swap_in: Vector2 = Vector2(0.08, 0.25)
+@export var swap_step: float = 0.02
+## Bought: the card's flight, and what it changes.
+@export var buy_seconds: float = 0.30
+@export var gain_seconds: float = 0.20
+@export var shake_seconds: float = 0.25
+
+
+## What is wrong with these numbers, by name (empty when all is well).
+func validate() -> Array[String]:
+	var out: Array[String] = []
+	for key in ["metre", "distance", "least_wide", "lamp_reach", "coin", "coin_ours", "coin_home", "hand_step", "lean_seconds", "shift_seconds",
+			"take_seconds", "fly_seconds", "land_seconds", "home_seconds", "swap_out", "buy_seconds", "gain_seconds", "shake_seconds", "dark_seconds"]:
+		if float(get(key)) <= 0.0:
+			out.append("%s: must be more than 0" % key)
+	for key in ["heat_after", "ask_after", "raid_after", "swap_in"]:
+		var v: Vector2 = get(key)
+		if v.y <= v.x:
+			out.append("%s: must end after it starts" % key)
+	if heat_bar.end.x > 915.0:
+		out.append("heat_bar: must end by 915, the panels' stickers hang right of it")
+	return out

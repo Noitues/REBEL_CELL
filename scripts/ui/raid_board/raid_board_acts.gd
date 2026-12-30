@@ -11,6 +11,7 @@ extends RefCounted
 ##   breath  this much to and fro, slowly
 ##   heaves  when it pulls at what holds it (seconds): whoever draws that may stretch it
 ##   vary    this one or that one so much more or less so, from the blow on
+##   settles the machine is down and still for the first time (seconds from the blow): a name may come
 ##   late    up to so many seconds later for this one or that one, after the blow
 
 const TABLE: Array[Dictionary] = [RaidBoardActsHold.ACTS]
@@ -89,8 +90,17 @@ static func _pulls(share: float) -> float:
 	return smoothstep(0.0, 0.3, share) * (1.0 - smoothstep(0.5, 1.0, share)) * (1.0 + 0.12 * sin(share * TAU * 3.0))
 
 
+## When machine `id` is at rest for the first time after the blow of act `key`: what comes later is only struggle. `otherwise` when it does not say.
+static func settles(key: String, id: int, otherwise: float) -> float:
+	var a := of(key)
+	return _late(a, float(a["settles"]), id) if a.has("settles") else otherwise
+
+
 static func _at(a: Dictionary, i: int, id: int) -> float:
-	var t := float(a["keys"][i][0])
+	return _late(a, float(a["keys"][i][0]), id)
+
+
+static func _late(a: Dictionary, t: float, id: int) -> float:
 	return t + float(a.get("late", 0.0)) * RaidBoardEffects.luck(id + 29) * smoothstep(0.0, 0.3, t)
 
 

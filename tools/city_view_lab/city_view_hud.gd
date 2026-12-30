@@ -111,7 +111,7 @@ func _draw() -> void:
 		if on:
 			draw_line(Vector2(HAND.x + k * 62.0, 550), Vector2(HAND.x + k * 62.0 + [38.0, 54.0][k], 550), Palette.CELL_PINK, 3.0)
 	if state.has("market"):
-		_text(font, "$%d" % int(state.get("money", 200)), Vector2(HAND.x + 150.0, 544), 18, Palette.CELL_ACID)
+		_text(font, "$%d" % int(state.get("money", 60)), Vector2(HAND.x + 150.0, 544), 18, Palette.CELL_ACID)
 	for k in 3:  # stand-ins: their design is the panels group's
 		var r := Rect2(PANELS.position.x + 4 + k * 50.0, -4, 44, 48)
 		draw_rect(r, Color(Palette.VINYL_EXTRUDE, 0.9))
