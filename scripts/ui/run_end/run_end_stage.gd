@@ -626,6 +626,11 @@ func _build_face() -> void:
 	photo.add_child(_face)
 
 
+## True once the runner's face has run out and only the blank print is left in the frame: how a lost runner differs from one who came home.
+func print_is_empty() -> bool:
+	return _face != null and photo.portrait != null and _k(&"face") >= 1.0
+
+
 ## A landing: big and clear, then flat on the wall. `k` 0 .. 1.
 func _slap(node: Control, k: float, tilt: float, from: float) -> void:
 	node.visible = k > 0.0

@@ -9,12 +9,18 @@ const GLYPH := 16.0
 const BAND := Vector2(10, 42)
 const NAME_Y := 73.0
 const PIP := Vector2(3.5, 10)
+## New pieces land one after another, so many seconds apart, each with a hop so high (px) and so long (seconds).
+const PIP_APART := 0.06
+const PIP_HOP := 6.0
+const PIP_SECONDS := 0.15
 
 ## The trap kind, "WALL" for a roadblock, or an extra piece (RaidBoardHands).
 var kind: String
 var _word: String
 var _tone: Color
 var _count := 0
+var _landing := 0  # so many of the last ones are on their way in
+var _since := 0.0  # seconds since the first of them came
 
 
 ## How askew a card lies (degrees).
@@ -28,6 +34,7 @@ func _init(p_kind: String, p_name: String, p_tone: Color) -> void:
 	_word = p_name  # drawn, not the button's text: it would widen the card
 	accessibility_name = tr(p_name)
 	flat = true
+	set_process(false)
 	toggle_mode = true
 	custom_minimum_size = SIZE
 	focus_mode = Control.FOCUS_ALL
@@ -41,11 +48,28 @@ func _init(p_kind: String, p_name: String, p_tone: Color) -> void:
 	focus_exited.connect(queue_redraw)
 
 
-## `n` of these are left in hand.
-func set_count(n: int) -> void:
+## `n` of these are left in hand; `jump`: at once, else those that are new land one after another.
+func set_count(n: int, jump: bool = true) -> void:
+	_landing = 0 if jump or Settings.reduce_motion else maxi(0, n - _count)
+	_since = 0.0
 	_count = n
 	disabled = n < 1
+	set_process(_landing > 0)
 	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	_since += delta
+	if _since >= PIP_APART * (_landing - 1) + PIP_SECONDS:
+		_landing = 0
+		set_process(false)
+	queue_redraw()
+
+
+## How far (0 to 1) piece `i` has come in: less than 0, not yet.
+func landed(i: int) -> float:
+	var k := i - (_count - _landing)
+	return 1.0 if k < 0 else minf(1.0, (_since - PIP_APART * k) / PIP_SECONDS)
 
 
 func _draw() -> void:
@@ -77,5 +101,8 @@ func _draw() -> void:
 		px -= 1
 	draw_string(font, box.position + Vector2(BORDER * 2, NAME_Y), tr(_word), HORIZONTAL_ALIGNMENT_CENTER, room, px, Palette.TEXT_HI if not off else Palette.TEXT_LO)
 	for i in _count:
-		var at := box.position + Vector2(size.x * 0.5 + (i - (_count - 1) * 0.5) * PIP.y, size.y - PIP.y - BORDER)
+		var share := landed(i)
+		if share < 0.0:
+			continue
+		var at := box.position + Vector2(size.x * 0.5 + (i - (_count - 1) * 0.5) * PIP.y, size.y - PIP.y - BORDER - sin(share * PI) * PIP_HOP)
 		draw_circle(at, PIP.x, tone, true, -1.0, true)

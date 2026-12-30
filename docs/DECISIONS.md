@@ -34,6 +34,14 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-12-30 — docs/CURRENT.md; raid board package 0
+- **CURRENT.md.** The designer asked for one page of what is current. It goes before every other document; a change of a rule, look or build changes it in the same commit.
+- **Camera.** Only named combos dive, plus one unnamed trap, wall or container combo a turn, none after a name in that turn. The same name again in one raid stays on the map (1.2 s). Names and trap kinds are long once per campaign: `RaidBoardView.open(..., seen)` takes what was seen, `event.seen` gives it back for the save (not saved yet).
+- **Order of names** that land at once: `look.name_order`; its first five follow the build plan, the rest is the builder's choice (designer to confirm).
+- **Names** come after the movement has settled and stay 1.7, 1.2 or 0.9 s (was 2.4).
+- **Schema.** New `RaidShotsData`; `RaidBoardLookData`: `shots` is now `shot_files`, `word_seconds` is `name_seconds`, new `name_order`, `settle_seconds`, `route_wipe`, `route_write`, `beat_seconds`, `beat_by`.
+- **Map roofs** are blue-black; violet under 10 % of a map picture. An open panel holds the whole board (`RaidBoardView.hold`).
+
 ### 2026-10-19 — Designer rulings: corporation theme sheet (THEMES_SHEET answers; supersede the 2026-10-18 overnight theme defaults)
 Answered on `docs/handoff/gates/DESIGNER_DECISIONS_2026-10-19.md` / `drafts/themes/THEMES_SHEET.md`. Each line below replaces the
 matching default in "2026-10-18 — Overnight: defaults taken on open calls" and REPLAN_2026-10-19 §B / §G.
