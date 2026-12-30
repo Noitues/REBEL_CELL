@@ -20,6 +20,9 @@ const KINDS: Array[String] = ["terminal", "router", "server_rack", "rest", "rout
 
 var street: WorldStreetPlan
 var mats := WorldStreetMaterials.new()
+var _look: WorldLookData
+var _loads := PackedStringArray()  # models asked for and not collected yet
+var _models: Array[Resource] = []  # held, or each piece would load its model again
 var _holders: Dictionary = {}
 var _hold: Node3D
 var _bays: Dictionary = {}
@@ -37,9 +40,10 @@ var rooms: Dictionary = {}
 var light := WorldStreetLight.new()
 
 
-## Starts on the fronts of `p_street` with a run of `steps` steps; `work` builds them piece by piece, `raise` at once.
-func begin(p_street: WorldStreetPlan, art_seed: int, steps: int) -> void:
+## Starts on the fronts of `p_street` with a run of `look.run_steps` steps; `work` builds them piece by piece, `raise` at once.
+func begin(p_street: WorldStreetPlan, art_seed: int, look: WorldLookData) -> void:
 	street = p_street
+	_look = look
 	_mats = mats
 	_seed = art_seed
 	_cfg = StreetR2RenderConfigData.shipped().duplicate(true)  # the shipped one is read-only
@@ -60,7 +64,7 @@ func begin(p_street: WorldStreetPlan, art_seed: int, steps: int) -> void:
 			hold.transform = h["place"]
 			root.add_child(hold)
 			_holders[h["uid"]] = hold
-	_bays = street.rooms(steps, StreetR2OneCity.floor_bu(), 0.12)
+	_bays = street.rooms(look.run_steps, StreetR2OneCity.floor_bu(), 0.12)
 	_fonts = StreetR2SignCanvas.load_fonts()
 	_props_of = WorldStreetProps.new(_mats)
 	var derive := _derive(_bays)
@@ -70,7 +74,9 @@ func begin(p_street: WorldStreetPlan, art_seed: int, steps: int) -> void:
 		plan = StreetR2Rules.plan_pass(_seed, derive, _recs, {}, {"spikes": []})
 		specs = StreetR2Signs.make(plan, measure))
 	for file in _kit_files():
-		ResourceLoader.load_threaded_request(StreetR2Props.KIT_DIR + file + ".glb")
+		var path := StreetR2Props.KIT_DIR + file + ".glb"
+		if ResourceLoader.load_threaded_request(path) == OK:
+			_loads.append(path)
 
 
 ## Builds the next piece; true when there is none left. Ask `waits` first.
@@ -114,13 +120,23 @@ func stop() -> void:
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
+	_collect()
+	_models.clear()
 	_todo.clear()
+
+
+## Takes over the models that were loaded on the side; one that nobody collects is never let go.
+func _collect() -> void:
+	for path in _loads:
+		_models.append(ResourceLoader.load_threaded_get(path))
+	_loads.clear()
 
 
 ## The rules are done: what has to be built, one piece to a call.
 func _planned() -> void:
 	WorkerThreadPool.wait_for_task_completion(_task)
 	_task = -1
+	_collect()
 	var mid := [(street.from_u + street.to_u) * 0.5 / WorldStreetPlan.BU, 0.0]
 	for r: Dictionary in _recs:
 		if _holders.has(r["uid"]):
@@ -240,7 +256,7 @@ func _sign(s: Dictionary) -> void:
 
 ## The colour a sign throws: the strongest of those it is drawn in.
 func _color_of(s: Dictionary) -> Color:
-	var best := Color(1.0, 0.72, 0.42)
+	var best := _look.plain_sign
 	var most := -1.0
 	for op: Dictionary in specs[s["id"]].get("ops", []):
 		for key: String in ["fill", "outline", "top"]:
@@ -275,7 +291,7 @@ func _street_props() -> void:
 		var u := lerpf(street.from_u - 60.0, street.to_u + 60.0, (i + 0.8 * luck) / CARS)
 		var v: float = [5.6, -12.0, -31.0, -58.0][i % 4] + (0.0 if i % 4 < 1 else 7.0 * WorldStreetPlan.luck(i + 90))
 		var turned := Basis(Vector3.UP, PI * 0.5 if luck < 0.5 else -PI * 0.5)
-		_props_of.add(CAR, Transform3D(turned, Vector3(u / bu, 0.0, -v / bu)), Color(1, 1, 1, 0))
+		_props_of.add(CAR, Transform3D(turned, Vector3(u / bu, 0.0, -v / bu)), _look.car_paint)
 	_props_of.flush(root)
 
 
