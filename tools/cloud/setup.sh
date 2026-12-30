@@ -9,3 +9,8 @@ fi
 export PATH="$RC_TOOLS/bin:$PATH" VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json
 godot --version
 if [ ! -d "$RC_ROOT/.godot/imported" ]; then (cd "$RC_ROOT" && timeout 600 godot --headless --path . --import > "$RC_TOOLS/import.log" 2>&1; echo "import exit $?"); fi
+
+# A helper's clone is shallow; the test selection needs the history up to main.
+if [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = "true" ]; then
+  git fetch -q --unshallow origin main:refs/remotes/origin/main || echo "history could not be fetched"
+fi

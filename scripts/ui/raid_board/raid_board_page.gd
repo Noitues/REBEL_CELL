@@ -74,7 +74,7 @@ func open(book: RaidBoardBook, known: Array, fresh: Array, carried: Array, jump:
 			n += 1
 	_foot = Label.new()
 	_foot.custom_minimum_size = Vector2(RaidComboSticker.SIZE.x * COLUMNS + GAP.x * (COLUMNS - 1), FOOT_HIGH)
-	_foot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_foot.autowrap_mode = TextServer.AUTOWRAP_WORD
 	_foot.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_foot.add_theme_font_override("font", Palette.body_medium())
 	_foot.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.LABEL))
