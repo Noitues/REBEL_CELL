@@ -5,6 +5,7 @@ extends TextureRect
 
 const SHADERS := {"soil": preload("res://shaders/city_view/city_view_soil.gdshader"), "road": preload("res://shaders/city_view/city_view_road.gdshader"),
 	"mass": preload("res://shaders/city_view/city_view_mass.gdshader")}
+const BEAM := preload("res://shaders/city_view/city_view_beam.gdshader")
 const SMOKE := preload("res://shaders/city_view/city_view_smoke.gdshader")
 ## How many districts, lamps and fires the shaders know (`city_view.gdshaderinc`, `raid_board.gdshaderinc`).
 const MOST := 32
@@ -19,6 +20,7 @@ var _mats: Array[ShaderMaterial] = []
 
 
 var _smoke := MultiMeshInstance3D.new()
+var _beam := MeshInstance3D.new()  # stands on their roof
 var _sites: Dictionary = {}
 var _map: Image
 var _map_from := 0.0
@@ -83,6 +85,16 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 		_view.add_child(node)
 	_all(&"front_wide", look.front_edge * look.metre)
 	_view.add_child(tower)
+	var card := QuadMesh.new()
+	card.size = look.beam_size * look.metre
+	card.center_offset = Vector3(0, card.size.y * 0.5, 0)
+	var light := ShaderMaterial.new()
+	light.shader = BEAM
+	light.set_shader_parameter(&"strength", look.beam_strength)
+	card.material = light
+	_beam.name = "Beam"
+	_beam.mesh = card
+	_view.add_child(_beam)
 	var puff := QuadMesh.new()
 	puff.size = look.smoke_size * look.metre
 	puff.center_offset = Vector3(0, puff.size.y * 0.5, 0)
@@ -100,6 +112,7 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 func set_places(model: CityViewModel) -> void:
 	_sites = model.sites
 	tower.position = Vector3(self.at(CityViewModel.THEIRS).x, 0, self.at(CityViewModel.THEIRS).y) * look.metre
+	_beam.transform = Transform3D(camera.transform().basis, tower.position + Vector3(0, look.tower_size.y * 1.1, 0) * look.metre)
 	var at: Array[Vector3] = []  # x, z in metres, how thick
 	for id in model.fires:
 		for i in 3:

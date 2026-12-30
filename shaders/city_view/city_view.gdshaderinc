@@ -48,7 +48,7 @@ float cv_spot(vec2 p) {
 // What lies far off is paler and bluer, in four steps with a torn edge: the night's haze. `up` = 0 to 1 up the screen.
 vec3 cv_haze(vec3 col, float up, vec2 p) {
 	float far = floor(clamp((up - 0.5) * 2.0 + (rb_noise(p * 0.02) - 0.5) * 0.3, 0.0, 1.0) * 4.0) / 4.0;
-	return mix(col, vec3(0.014, 0.022, 0.044) + col * 0.25, far * 0.2);
+	return mix(col, vec3(0.017, 0.027, 0.052) + col * 0.3, far * 0.34);
 }
 
 // How much of a pixel, `w` wide, lies between `a` and `b`: small things fade when they get too small and do not flicker.
@@ -60,6 +60,18 @@ float cv_in(float x, float a, float b, float w) {
 float cv_lively(vec2 p) {
 	float n = rb_noise(p * 0.026 + 40.0) * 0.65 + rb_noise(p * 0.07 + 9.0) * 0.35;
 	return n > 0.58 ? 1.0 : (n > 0.47 ? 0.5 : 0.0);
+}
+
+// One window or lamp in a grid: 0 to 1, about `size` of its cell wide, `share` of the cells lit; `q` in cells.
+float cv_grain(vec2 q, float share, float seed, vec2 w) {
+	vec2 cell = floor(q), f = q - cell;
+	return cv_in(f.x, 0.2, 0.75, w.x) * cv_in(f.y, 0.2, 0.75, w.y) * step(1.0 - share, rb_hash(cell + seed));
+}
+
+// The light of a window: warm, one in eight cold.
+vec3 cv_lamp(vec2 cell, float seed) {
+	float h = rb_hash(cell * 1.7 + seed);
+	return h > 0.88 ? vec3(0.55, 0.85, 1.0) : (h > 0.5 ? vec3(1.0, 0.62, 0.25) : vec3(1.0, 0.76, 0.42));
 }
 
 // The colour of the tubes at `p`: one quarter is pink, the next amber, cyan or violet red; one house in five has its own.

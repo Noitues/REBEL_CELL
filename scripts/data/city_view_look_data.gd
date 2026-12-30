@@ -41,6 +41,9 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 
 ## Their tower: how wide and how high to its roof (metres).
 @export var tower_size: Vector2 = Vector2(190, 960)
+## The beam in their colour over it: how wide and high its card is (metres), how bright.
+@export var beam_size: Vector2 = Vector2(1500, 3000)
+@export var beam_strength: float = 0.6
 ## How deep the bright edge of a front is (metres), and how long it runs over new ground (seconds).
 @export var front_edge: float = 260.0
 @export var front_seconds: float = 0.6
