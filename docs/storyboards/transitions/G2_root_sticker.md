@@ -74,5 +74,5 @@ Reduce motion: page, choice, sticker on the wedge, city.
 - While the slap plays, the page shows only its frame (Heat, boss). What else belongs on it comes when it is opened again.
 - The sticker lies on the white wedge in the frame of contact: it is never gone from sight.
 - An upgrade flies into its slot by panels' own move; the white frame and the knock are ours.
-- OPEN, for "city": while the house is away as the wheel, the map still shows it. It needs a way to leave our HQ's coin out.
+- While the house is away as the wheel the map leaves its coin out (`CityViewSigns.hq_away`).
 - OPEN, for the joining: "go on opens the choice first" (MUST 5) waits for the rules.
