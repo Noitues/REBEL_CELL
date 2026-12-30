@@ -112,3 +112,21 @@ static func gate(ci: CanvasItem, at: Vector2, dir: Vector2, blow: Vector2, lengt
 		ci.draw_circle(post, 6.5 * k, Palette.VINYL_EXTRUDE, true, -1.0, true)
 		ci.draw_circle(post, 4.5 * k, color, true, -1.0, true)
 		ci.draw_circle(post, 2.0 * k, bars, true, -1.0, true)
+
+
+## A bridge in the street that runs along `dir` at `at`, `up` (0 to 1): the road in two halves that stand up, lamps on their edges.
+static func bridge(ci: CanvasItem, at: Vector2, dir: Vector2, length: float, up: float, road: Color, line: Color, lamp: Color, k: float) -> void:
+	var across := dir.orthogonal() * length * 0.3
+	if across.x < 0.0 or (is_zero_approx(across.x) and across.y < 0.0):
+		across = -across
+	for side: float in ([-1.0, 1.0] if dir.y >= 0.0 else [1.0, -1.0]):  # the nearer one last
+		var foot := at + dir * side * length * 0.62
+		var tip := foot - dir * side * length * lerpf(0.6, 0.24, up) + Vector2.UP * length * 0.62 * up
+		_plate(ci, PackedVector2Array([foot - across, tip - across, tip + across, foot + across]), road, k * 0.8)
+		var lean := (tip - foot) * 0.14
+		for i in 2:
+			var from := foot.lerp(tip, 0.2 + 0.42 * i)
+			ci.draw_line(from, from + lean * 1.7, line, 4.0 * k, true)
+		for rim: float in [-0.82, 0.82]:
+			ci.draw_circle(tip + across * rim, 4.6 * k * up, Palette.VINYL_EXTRUDE, true, -1.0, true)
+			ci.draw_circle(tip + across * rim, 3.2 * k * up, lamp, true, -1.0, true)

@@ -18,9 +18,8 @@ const POST := 0.75
 ## How far (radians) a leaf is turned on its post by the last blow but one, and one that is left when the other is torn off.
 const BENT := 0.6
 const HANGS := Vector3(0.18, 1.15, 0.12)
-## A leaf that was torn off falls flat in so many seconds, so far beside the plough (heights of the gate); how high it is carried.
+## A leaf that was torn off falls flat ahead of the plough in so many seconds; how high it is carried (heights of the gate).
 const FALLS := 0.22
-const BESIDE := 0.55
 const CARRIED := 0.12
 const SHRINK := 0.5
 const STONES := 6
@@ -36,8 +35,9 @@ var bulk := 1.0:
 			if q["piece"] != null:
 				_lay(q, clampf(float(q["falls"]) / FALLS, 0.0, 1.0))
 		for c in get_children():
-			if c.has_meta("high"):
-				(c as Node3D).basis = (c.get_meta("basis") as Basis).scaled(Vector3.ONE * float(c.get_meta("high")) * look.metre * bulk)
+			if c.has_meta("high"):  # on the map they lean to the camera, before the city; from close they stand on the road
+				(c as Node3D).basis = props.over_street(int(c.get_meta("street"))).scaled(Vector3.ONE * float(c.get_meta("high")) * look.metre * bulk)
+				(c as Node3D).position = props.at_street(int(c.get_meta("street")))
 var props: RaidBoardProps
 var _model: RaidBoardModel
 var _gates: Dictionary = {}  # street -> {frame, leaves, open: 0 to 1, from, want, t: seconds since it was told to move, takes, bent: 0 to 1, blow: way (city), torn, piece: the leaf that was torn off, falls: seconds since the plough lost it}
@@ -203,8 +203,8 @@ func _lay(q: Dictionary, share: float) -> void:
 	var side := ahead.cross(Vector3.UP)
 	var stands := Basis(side, Vector3.UP, side.cross(Vector3.UP)) * Basis(Vector3.BACK, 0.14)
 	var fallen := share * share
-	piece.basis = (Basis(side, -PI * 0.5 * fallen) * Basis(Vector3.UP, 0.5 * fallen) * stands).scaled(Vector3.ONE * high)
-	piece.position = props.world(q["at"]) + side * high * BESIDE * fallen + Vector3.UP * high * lerpf(CARRIED, 0.06, fallen)
+	piece.basis = (Basis(Vector3.UP, 0.25 * fallen) * Basis(side, -PI * 0.5 * fallen) * stands).scaled(Vector3.ONE * high)
+	piece.position = props.world(q["at"]) + Vector3.UP * high * lerpf(CARRIED, 0.06, fallen)
 
 
 ## Gate `q` is as it was built.
@@ -219,7 +219,7 @@ func _whole(q: Dictionary) -> void:
 ## The models are 1 high: they stand `high` metres in street `e`.
 func _put(mesh: Mesh, e: int, high: float) -> MeshInstance3D:
 	var node := _node(mesh, high)
-	node.set_meta("basis", props.over_street(e))
+	node.set_meta("street", e)
 	node.basis = props.over_street(e).scaled(Vector3.ONE * high * look.metre * bulk)
 	node.set_meta("high", high)
 	node.position = props.at_street(e)

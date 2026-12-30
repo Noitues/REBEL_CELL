@@ -159,7 +159,7 @@ func draws(layer: StringName, on: Control) -> void:
 		var at := view.stage.pixel(view.model.middle(e)[0])
 		var up: float = _spans[e]["up"] if _spans.has(e) else 0.0
 		var live := (_now["reaches"] as Array).any(func(q: Dictionary) -> bool: return int(q.get("feature", -1)) == i)
-		var crowded := view.marks._crowded(at)
+		var crowded := up <= 0.0 and view.marks._crowded(at)
 		if up < 1.0 and (live or not crowded):
 			if live:
 				view.marks._armed(at, 14.0 * k)
@@ -168,6 +168,8 @@ func draws(layer: StringName, on: Control) -> void:
 			RaidBoardGlyphs.feature(on, "BRIDGE", Vector2.ZERO, GLYPH * k, view.look.plan_line, up <= 0.0 and (_now["used"] as Array).has(float(i)) or crowded)
 			on.draw_set_transform(Vector2.ZERO)
 		if up > 0.0:
+			var way := (view.stage.pixel(view.model.middle(e)[0] + view.model.middle(e)[1] * 10.0) - at).normalized()
+			RaidBoardWallMarks.bridge(on, at, way, view.look.barrier_px * k, up, view.look.stone, view.look.border, view.look.lamp, k)
 			var n := left(e)
 			for j in n:
 				var p := at + Vector2((j - (n - 1) * 0.5) * BEAD * 2.6, BEADS_AT) * k

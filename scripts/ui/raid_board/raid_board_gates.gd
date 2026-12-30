@@ -13,6 +13,7 @@ const TORN_SPARKS := 14
 const DUST := 0.12
 
 var _now: Dictionary = {}
+var _nose := Vector3.ZERO  # where the plough is
 var _knock := INF  # seconds since two leaves met
 var _break: Dictionary = {}  # {street, id: the truck, way: city, t: seconds since it broke through, less than 0: until, carried}
 
@@ -44,7 +45,7 @@ func shows(before: Dictionary, now: Dictionary, jump: bool) -> void:
 				works.tear(e, _way(before, e))
 			elif works.is_gate(e):
 				var us := RaidBoardRams.rammers(before, e)
-				_break = {"street": e, "id": us[0], "way": _way(before, e), "t": -view.stage.props.walls.ram_after, "carried": false}
+				_break = {"street": e, "id": us[0], "way": _way(before, e), "t": NAN, "carried": false}
 	for g: Dictionary in now["gates"]:
 		for e: float in g["streets"]:
 			if works.is_gate(int(e)) and (not works.gate(int(e))["torn"] or not RaidBoardRams.rammers(now, int(e)).is_empty()) and int(_break.get("street", -1)) != int(e):
@@ -90,6 +91,8 @@ func advance(delta: float) -> void:
 			view.marks.hits.kick = Vector2(0.4, 1.0) * sin(share * TAU * SWINGS) * (1.0 - share) * view.look.number(&"GATE_KNOCK") * view.marks.k()
 	if _break.is_empty():
 		return
+	if is_nan(_break["t"]):  # by now RaidBoardRams has said when
+		_break["t"] = -view.stage.props.walls.ram_after
 	var was := float(_break["t"])
 	_break["t"] = was + delta
 	var e := int(_break["street"])
@@ -102,6 +105,10 @@ func advance(delta: float) -> void:
 		debris.sparks(at, TORN_SPARKS, Vector3(way.x, 0, way.y))
 		debris.dust(at, 0.5)
 		_break["carried"] = view.stage.near() > 0.5 and view.at_event()
+	if _break["carried"] and view.marks.spots().has(_break["id"]):
+		var nose: Vector2 = view.marks.spots()[_break["id"]] + (_break["way"] as Vector2) * view.look.body_high * view.stage.bulk * RaidBoardRams.NOSE
+		_nose = view.stage.props.world(nose)
+		view.stage.works.carry(e, nose, _break["way"])
 	if float(_break["t"]) >= view.look.number(&"GATE_CARRY"):
 		var carried: bool = _break["carried"]
 		_break["carried"] = false
@@ -111,19 +118,6 @@ func advance(delta: float) -> void:
 			view.stage.props.debris.sparks(_nose, TORN_SPARKS, Vector3(way.x, 0, way.y))
 			view.stage.props.debris.dust(_nose, DUST)
 		_break = {}
-
-
-var _nose := Vector3.ZERO  # where the plough is
-
-
-## The leaf goes with the plough.
-func stands(units: Dictionary, _delta: float) -> void:
-	if _break.is_empty() or not _break["carried"] or not units.has(_break["id"]):
-		return
-	var q: Dictionary = units[_break["id"]]
-	var at: Vector2 = q["at"] + q["look"] * view.look.body_high * view.stage.bulk * RaidBoardRams.NOSE
-	_nose = view.stage.props.world(at)
-	view.stage.works.carry(int(_break["street"]), at, q["look"])
 
 
 ## What was under way has happened.
