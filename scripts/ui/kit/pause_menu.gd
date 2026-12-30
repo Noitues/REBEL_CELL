@@ -144,8 +144,9 @@ func _init() -> void:
 			tr("No Going Back"), Palette.PENCIL_THREAT, ABANDON_NOTE_TILT)
 	_gap_under_abandon()
 	_cell(_right, "QuitMain", tr("Quit to Main Menu"), VinylSticker.Fill.WHITE, ROW_PX, func() -> void:
-		if RunManager.campaign != null:
-			RunManager.autosave()
+		if RunManager.campaign != null and RunManager.autosave() != OK:
+			_open_exit(ExitDialogs.not_saved(), quit_to_title.emit)
+			return
 		quit_to_title.emit())
 	_cell(_right, "Quit", tr("Quit to desktop"), VinylSticker.Fill.WHITE, ROW_PX, confirm_quit,
 		tr("Come Back Soon"), Palette.PENCIL_PLAN, QUIT_NOTE_TILT)
@@ -469,7 +470,9 @@ func confirm_abandon_campaign() -> void:
 
 ## Quit to desktop: the quit confirm (not destructive); QUIT saves and quits.
 func confirm_quit() -> void:
-	_open_exit(ExitDialogs.quit(RunManager.has_active_run()), func() -> void: RunManager.quit_game())
+	_open_exit(ExitDialogs.quit(RunManager.has_active_run()), func() -> void:
+		if not RunManager.quit_game():
+			_open_exit(ExitDialogs.not_saved(), RunManager.quit_game.bind(true)))
 
 
 ## Opens `d` over the menu, centred on the screen as its panel takes its size, `on_yes` on its

@@ -1131,7 +1131,9 @@ func confirm_quit() -> void:
 	# B5 (review section c): the yellow KEEP GOING sticker and a cyan terminal QUIT (never two stickers).
 	var d := ConfirmDialog.new(tr("Quit REBEL_CELL?"), "QUIT", "KEEP GOING", "QUIT", tr("Your campaign is autosaved."), false, "", "") # TR
 	d.use_terminal_yes("QUIT", "[A]")
-	_open_confirm(d, RunManager.quit_game)
+	_open_confirm(d, func() -> void:
+		if not RunManager.quit_game():
+			_open_confirm(ExitDialogs.not_saved(), RunManager.quit_game.bind(true)))
 
 
 func start_tutorial() -> void:

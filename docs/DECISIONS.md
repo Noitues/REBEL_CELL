@@ -10577,3 +10577,9 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - **A panel's key or sticker is no press on a motion** (ruling 3: PAUSE, HQ and CREW hold what plays, they never skip it). One place: `MotionSkip.opens_panel`. So Esc no longer ends what plays: a raid step, a SEND IT replay, a
   drop or typing goes on under the pause menu until the group "panels" makes an open panel hold it. Two tests said the opposite and now say this (`test_anim_r3_combat`, `test_anim_r4_combat`). Between two modes the edge ends at once
   and the panel opens on the new screen.
+
+## 2026-12-30 - A save is never risked, a failed one is said (orchestrator, group doors)
+- `SaveService.save_dict` writes beside the old file (`.new`), reads it back, keeps the last good file as `.bak`, then renames. A broken file gives way to `.bak`; a crash between the renames is finished at the next look. The format is
+  unchanged. A file deleted by hand stays deleted (a lone `.bak` is never used); `delete_save` removes all three. A file of a refused version is still refused, without falling back.
+- A failed save shows `> NOT SAVED` in the stamp's place. Quit to title and quit to desktop stay and ask (`ExitDialogs.not_saved`: STAY, QUIT ANYWAY). Closing the window still closes it, saved or not: open.
+- The engine's empty frame between two scenes (one per scene change, plain grey) has the night's colour now: `rendering/environment/defaults/default_clear_color` in `project.godot`.

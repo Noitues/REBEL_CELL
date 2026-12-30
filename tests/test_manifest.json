@@ -1517,6 +1517,10 @@
 			"seconds": 4.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_save_safety.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_save_migration_v3.gd": {
 			"seconds": 5.0,
 			"tier": "fast"

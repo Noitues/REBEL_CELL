@@ -202,6 +202,7 @@ func _ready() -> void:
 	add_child(saved_label)
 	if has_node("/root/SignalBus"):
 		get_node("/root/SignalBus").save_completed.connect(func(_path: String) -> void: show_saved())
+		get_node("/root/SignalBus").save_failed.connect(func(_path: String, _error: int) -> void: show_saved(true))
 	Settings.changed.connect(apply_settings)
 	apply_settings()
 	input_gate = JackInputGate.new()
@@ -277,19 +278,25 @@ func _process(_delta: float) -> void:
 ## laid out (a save runs before its new page is built, so the stamp was placed on the old
 ## page's geometry: over the Daemons button after a new campaign), and placed again every
 ## frame while it shows. Holds and fades per the `saved_stamp` motion entry
-## (Animation pass).
-func show_saved() -> void:
+## (Animation pass). `failed`: it says NOT SAVED, in HARM; a save that works while that stands (the profile's, right after the
+## campaign's) does not wipe it away.
+func show_saved(failed: bool = false) -> void:
+	if not failed and saved_failed and (_saved_waits or saved_showing() or (saved_held and saved_queued)):
+		return
+	saved_failed = failed
 	if saved_held:
 		saved_queued = true  # NA-25b r5: the jack-in transition owns the screen; the stamp waits for the hub to burn open
 		return
-	saved_label.text = SAVED_PROMPT + tr("SAVED")
+	saved_label.text = SAVED_PROMPT + (tr("NOT SAVED") if failed else tr("SAVED"))
 	saved_label.visible_characters = -1
 	saved_label.modulate.a = 0.0
 	_saved_look()
 	if _saved_tween != null and _saved_tween.is_valid():
 		_saved_tween.kill()
 	_saved_live = false
+	_saved_waits = true
 	await get_tree().process_frame
+	_saved_waits = false
 	if saved_held:  # a jack transition began while this waited a frame: it queues like a save that came in during it
 		saved_queued = true
 		return
@@ -326,7 +333,7 @@ func show_saved() -> void:
 ## least HighContrast.outline_px thick (the pink, lifted to 7:1 on black, read 4.3:1 on the city).
 func _saved_look() -> void:
 	var hc := HighContrast.on()
-	saved_label.add_theme_color_override("font_color", HighContrast.TEXT if hc else HudSkin.TERMINAL_TEXT)
+	saved_label.add_theme_color_override("font_color", HighContrast.TEXT if hc else (Palette.HARM if saved_failed else HudSkin.TERMINAL_TEXT))
 
 
 ## The stamp is up and follows the layout (H24 S7), and its fade.
@@ -350,12 +357,15 @@ func hold_saved(on: bool) -> void:
 		_saved_live = false
 	elif was and saved_queued:
 		saved_queued = false
-		show_saved()
+		show_saved(saved_failed)
 
 
 ## True while a jack transition holds the stamp, and whether a save is waiting behind it.
 var saved_held: bool = false
 var saved_queued: bool = false
+## Whether the stamp (up, or waiting) says NOT SAVED, and whether it waits for the page to lay out.
+var saved_failed: bool = false
+var _saved_waits: bool = false
 ## How many times the stamp has been put up (tests).
 var saved_shown: int = 0
 
