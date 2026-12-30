@@ -650,7 +650,7 @@ func _put(jump: bool) -> void:
 	for kind: String in cards:
 		var stock: Dictionary = _frame["stock"]
 		var card: RaidBoardCard = cards[kind]
-		card.set_count(int(stock["roadblocks"]) if kind == "WALL" else int((stock["traps"] as Dictionary).get(kind, 0)))
+		card.set_count(int(stock["roadblocks"]) if kind == "WALL" else int((stock["traps"] as Dictionary).get(kind, 0)), jump)
 		card.disabled = card.disabled or used["roadblock" if kind == "WALL" else "trap"] or not (plan or _frame["phase"] == "run")
 	_show_extras(jump)
 	for c: Control in [_paper, fuse, _hand, crew, page_tab, _carried, _extra]:
@@ -674,7 +674,7 @@ func _show_extras(jump: bool) -> void:
 		var it: Variant = RaidBoardHands.extra(_frame, q[2])
 		var card: RaidBoardCard = extra_cards[q[0]]
 		var left := int(it["left"]) if it is Dictionary else 0
-		card.set_count(left)
+		card.set_count(left, jump)
 		card.disabled = left < 1 or (it.get("corners", it.get("streets", it.get("from", []))) as Array).is_empty()
 		card.visible = not card.disabled
 		seen += int(card.visible)

@@ -140,6 +140,7 @@ var _word_left := 0.0
 const TWIN_AT := Vector2(0.38, -0.42)
 const WIRE_LONG := 1.9
 
+var _beats: Dictionary = {}  # site -> seconds since its sign beat
 var _slaps: Dictionary = {}  # corner -> seconds since its sticker came down
 var _peels: Array[Dictionary] = []  # sprung stickers on their way off: kind, corner, t
 var _named: RaidSticker
@@ -730,6 +731,17 @@ func _lay_end() -> void:
 		_call.circle("back", at, Vector2(1.0, 0.85) * stage.px(FLAMES_HIGH) * 1.25 if burns else Vector2.ONE * r * 1.4, GreasePencilMark.Ink.PLAN, 4, PencilSet.AUTO, true)
 
 
+## Site `i` (in the raid's `sites`) says that something came from it, or to it: one beat of its sign and of whoever holds it.
+func site_beat(i: int) -> void:
+	if not Settings.reduce_motion:
+		_beats[i] = 0.0
+
+
+## How much larger the sign of site `i` is just now (0: as it is).
+func beat_of(i: int) -> float:
+	return sin(clampf(float(_beats.get(i, look.beat_seconds)) / look.beat_seconds, 0.0, 1.0) * PI) * look.beat_by
+
+
 ## The frame on the board.
 func frame() -> Dictionary:
 	return _now
@@ -781,6 +793,10 @@ func _process(delta: float) -> void:
 			_show_name()
 	for n: int in _slaps:
 		_slaps[n] += delta
+	for i: int in _beats.keys():
+		_beats[i] += delta
+		if _beats[i] >= look.beat_seconds:
+			_beats.erase(i)
 	for q in _peels:
 		q["t"] += delta
 	_peels = _peels.filter(func(q: Dictionary) -> bool: return q["t"] < look.peel_seconds)
@@ -1282,7 +1298,7 @@ func _barrier(street: int, color: Color, share: float = 1.0) -> void:
 
 
 func _sites() -> void:
-	var r := look.site_px * k() * (0.6 if _over_now and stage.near() > 0.5 else 1.0)
+	var still_r := look.site_px * k() * (0.6 if _over_now and stage.near() > 0.5 else 1.0)
 	var targets := {}
 	for i in (model.data["targets"] as Array).size():
 		var g: Dictionary = model.data["targets"][i]
@@ -1290,6 +1306,8 @@ func _sites() -> void:
 	var sites: Array = model.data["sites"]
 	for i in sites.size():
 		var q: Dictionary = sites[i]
+		var beat := 1.0 + beat_of(i)
+		var r := still_r * beat
 		var who := RaidBoardModel.who_at(_now, i)
 		var city_at := Vector2(q["x"], q["y"])
 		var post := (model.data["places"] as Array).any(func(p: Dictionary) -> bool: return int(p["site"]) == i)
@@ -1304,7 +1322,7 @@ func _sites() -> void:
 			continue
 		var lost: bool = targets.get(city_at, false)
 		if who != "" and not (aimed and (lost or _over_now)):
-			_beacon(at - Vector2(0, r * 0.6), who)
+			_beacon(at - Vector2(0, r * 0.6), who, beat)
 		elif crewing:
 			_empty_post(at, r)
 		_over.draw_circle(at + Vector2(0, 4) * k(), r, Palette.VINYL_EXTRUDE, true, -1.0, true)
@@ -1372,14 +1390,14 @@ func _name(at: Vector2, text: String, color: Color) -> void:
 
 
 ## The class beacon of the operative `sign` who holds a site (the R3 art).
-func _beacon(at: Vector2, sign: String) -> void:
+func _beacon(at: Vector2, sign: String, beat: float = 1.0) -> void:
 	for q: Dictionary in model.data["crew"]:
 		if q["sign"] != sign:
 			continue
 		var tex := RaidBeaconLayer.strip(look.beacon_of.get(StringName(q["cls"]), &""))
 		if tex == null:
 			return
-		var scale := look.beacon_px * k() / 100.0
+		var scale := look.beacon_px * k() / 100.0 * beat
 		var f := RaidBeaconLayer.frame_at(_t)
 		_over.draw_texture_rect_region(tex, Rect2(at - RaidBeaconLayer.PAD_PX * scale, RaidBeaconLayer.FRAME_PX * scale),
 			Rect2(Vector2(RaidBeaconLayer.FRAME_PX.x * f, 0), RaidBeaconLayer.FRAME_PX))
