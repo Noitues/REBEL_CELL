@@ -2,7 +2,7 @@
 | Board | Edges | Length | In one line |
 |---|---|---|---|
 | `transitions/D3_down` | D3 | 3.9 s and the player's wait | the photo comes out of the dead wheel and its face falls into bits |
-| `transitions/D4_taken_out` | D4 | 2.4 s each | TAKEN: the house changes its lights and HEX stays there. OUT: HEX is pulled back along the street, whole |
+| `transitions/D4_taken_out` | D4 | 2.4 s each | TAKEN: the house changes its lights and HEX stays there. OUT (on file, **not built**): HEX is pulled back along the street, whole |
 | `transitions/H5_nobody_left` | H5 | 6.0 s and 5.0 s | all the frames are empty and our ground goes dark; or we turn it off ourselves |
 
 **One rule for all:** *up and light = ours, back and whole = out, down and bits = gone.* The run ends in the street where it happened, not on a map page. The report page goes; its numbers are on hover.
@@ -35,7 +35,7 @@ E1 then plays the entry backwards from there: TAKEN and DOWN from `zoom_settle`,
 
 ## 3. Order of building
 1. Street view kept alive (with "rooms"), lab `tools/transition_lab/runend_lab.tscn`.
-2. End state and photo class; D3, D4 TAKEN, D4 OUT on it.
+2. End state and photo class; D4 TAKEN, D3, H5 on it.
 3. H5 in the lab on the browser city; joined after the city view.
 
 ## 4. Conflicts
@@ -50,8 +50,8 @@ E1 then plays the entry backwards from there: TAKEN and DOWN from `zoom_settle`,
 ## 5. Open questions, with what we do meanwhile
 | # | Question | Default |
 |---|---|---|
-| 1 | Does giving up a run cost the runner's life? Brief: no. GDD 4.5 and Godot: yes | OUT is built, shown only when the rule returns it; today's abandon plays DOWN |
-| 2 | Does the last runner's loss end the campaign? Flow map: yes. Godot: no, a free recruit | H5 plays only when the rules end the campaign |
+| 1 | Does giving up a run cost the runner's life? Brief: no. GDD 4.5 and Godot: yes | Settled: yes. Giving up plays DOWN without the fight (2.8 s); OUT is not built |
+| 2 | Does the last runner's loss end the campaign? Browser rules: yes. Godot: no, a free recruit | Settled: H5 plays when the rules end the campaign; the rule is not changed here |
 | 3 | Word for a lost person: DOWN (in the raid: can be repaired) | DOWN in red on an empty photo |
 | 4 | TAKEN is also the raid's word for what they take | ours yellow sticker, theirs violet mark |
 | 5 | Verb after a lost fight: JACK OUT is wrong for the dead | CONTINUE, small, paper colour |
