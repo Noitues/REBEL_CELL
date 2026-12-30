@@ -56,3 +56,4 @@ A recording of each would settle the bars and the ends.
 - A boss stands in an elite's room: its own hall is not made.
 - D3 from the photo on, sound, the forecast legend that folds away (the screen's).
 - Speed on a real machine: only a software renderer here.
+- Built on "rooms" up to `c457ee9c`; their hall behind a bay of the World came after it and is not merged.
