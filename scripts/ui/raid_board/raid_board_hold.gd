@@ -19,6 +19,15 @@ func symbol(u: Dictionary) -> Dictionary:
 	return {} if by == Vector2.ZERO else {"by": by}
 
 
+## The camera is on its way to a JAM: the old light at that corner is out until the trap goes off.
+func enter(phase: StringName, frame: Dictionary, _jump: bool) -> void:
+	if phase != EVENT:
+		return
+	for z: Dictionary in frame["jams"]:
+		if int(z["at"]) == int(view._what["trap"]):
+			view.stage.props.ready_lamp(int(z["at"]))
+
+
 func draws(layer: StringName, on: Control) -> void:
 	if layer == &"over":
 		view.marks.beads.streaks(on)

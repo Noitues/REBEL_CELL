@@ -6,16 +6,60 @@
 script = ExtResource("1")
 lists = Dictionary[StringName, Array]({
 &"FOAM": [
-{"on": "called", "do": "look", "look": "held", "wide": 230.0, "at": Vector2(0.46, 0.56), "to": 0.75},
-{"on": "there", "do": "hush", "look": "held", "by": 0.45, "round": 34.0},
-{"on": "there", "after": 0.3, "do": "spring"},
-{"on": "sprung", "after": 0.5, "do": "look", "look": "held", "wide": 224.0, "at": Vector2(0.46, 0.56), "to": 1.1, "ease": "line"},
-{"on": "sprung", "after": 1.1, "do": "out"},
-{"on": "sprung", "after": 2.6, "do": "leave", "to": 0.7}
+{"on": "called", "do": "look", "look": "held", "wide": 260.0, "at": Vector2(0.46, 0.56), "to": 0.6},
+{"on": "there", "after": 0.1, "do": "spring"},
+{"on": "sprung", "after": 0.2, "do": "hush", "look": "held", "by": 0.45, "round": 62.0},
+{"on": "sprung", "after": 0.7, "do": "look", "look": "held", "wide": 250.0, "at": Vector2(0.46, 0.56), "to": 0.8, "ease": "out"},
+{"on": "sprung", "after": 1.9, "do": "leave", "to": 0.6},
+{"on": "sprung", "after": 1.9, "do": "out"}
+],
+&"FOAM_LATER": [
+{"on": "called", "do": "look", "look": "held", "wide": 260.0, "at": Vector2(0.46, 0.56), "to": 0.5},
+{"on": "there", "after": 0.1, "do": "spring"},
+{"on": "sprung", "after": 0.2, "do": "hush", "look": "held", "by": 0.45, "round": 62.0},
+{"on": "sprung", "after": 1.1, "do": "leave", "to": 0.6},
+{"on": "sprung", "after": 1.1, "do": "out"}
+],
+&"FIRE_ALONE": [
+{"on": "called", "do": "look", "look": "trap+near", "wide": 240.0, "at": Vector2(0.46, 0.56), "to": 0.6},
+{"on": "there", "after": 0.1, "do": "spring"},
+{"on": "sprung", "after": 0.0, "do": "hush", "look": "trap", "by": 0.5, "round": 70.0},
+{"on": "sprung", "after": 1.3, "do": "leave", "to": 0.6},
+{"on": "sprung", "after": 1.3, "do": "out"}
+],
+&"FIRE_ALONE_LATER": [
+{"on": "called", "do": "look", "look": "trap+near", "wide": 240.0, "at": Vector2(0.46, 0.56), "to": 0.5},
+{"on": "there", "after": 0.1, "do": "spring"},
+{"on": "sprung", "after": 0.0, "do": "hush", "look": "trap", "by": 0.5, "round": 70.0},
+{"on": "sprung", "after": 0.8, "do": "leave", "to": 0.6},
+{"on": "sprung", "after": 0.8, "do": "out"}
+],
+&"JAM": [
+{"on": "called", "do": "look", "look": "both", "wide": 260.0, "at": Vector2(0.46, 0.56), "to": 0.6},
+{"on": "there", "do": "spring"},
+{"on": "sprung", "after": 0.2, "do": "hush", "look": "trap", "by": 0.4, "round": 80.0},
+{"on": "sprung", "after": 1.8, "do": "leave", "to": 0.6},
+{"on": "sprung", "after": 1.8, "do": "out"}
+],
+&"JAM_LATER": [
+{"on": "called", "do": "look", "look": "both", "wide": 260.0, "at": Vector2(0.46, 0.56), "to": 0.5},
+{"on": "there", "do": "spring"},
+{"on": "sprung", "after": 0.2, "do": "hush", "look": "trap", "by": 0.4, "round": 80.0},
+{"on": "sprung", "after": 1.1, "do": "leave", "to": 0.6},
+{"on": "sprung", "after": 1.1, "do": "out"}
+],
+&"JAM_ALONE": [
+{"on": "called", "do": "look", "look": "trap+near", "wide": 260.0, "at": Vector2(0.46, 0.56), "to": 0.6},
+{"on": "there", "do": "spring"},
+{"on": "sprung", "after": 0.2, "do": "hush", "look": "trap", "by": 0.4, "round": 80.0},
+{"on": "sprung", "after": 1.2, "do": "leave", "to": 0.6},
+{"on": "sprung", "after": 1.2, "do": "out"}
 ]
 })
 numbers = Dictionary[StringName, float]({
-&"NEAR": 260.0,
+&"NEAR": 200.0,
+&"JAM_CONTACT": 0.65,
+&"JAM_CONTACT_MAP": 0.45,
 &"HOLD_BEADS": 6.0,
 &"HOLD_BEAD_COMES": 0.12,
 &"HOLD_POP": 0.2,

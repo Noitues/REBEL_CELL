@@ -102,3 +102,50 @@ func test_shown_at_once_nothing_is_on_its_way() -> void:
 	assert_true(beads._freed.is_empty())
 	assert_eq(beads._age, INF)
 	assert_eq(view.marks.walk_share(), 1.0)
+
+
+# --- traps alone (trap_foam, trap_fire, trap_jam) -------------------------------------------
+
+## The seconds from the press until the camera leaves, as list `key` has it.
+func _until_it_leaves(key: StringName) -> float:
+	var down := 0.0
+	var out := 0.0
+	for q: Dictionary in SHOTS.lists[key]:
+		if q["on"] == "called" and q["do"] == "look":
+			down = q["to"]
+		if q["do"] == "spring":
+			down += float(q.get("after", 0.0))
+		if q["do"] == "leave":
+			out = float(q["after"]) + float(q["to"])
+	return down + out
+
+
+func test_each_trap_takes_as_long_as_its_board_says() -> void:
+	var boards := {&"FOAM": 3.2, &"FOAM_LATER": 2.3, &"FIRE_ALONE": 2.6, &"FIRE_ALONE_LATER": 2.0, &"JAM": 3.0, &"JAM_LATER": 2.2, &"JAM_ALONE": 2.4}
+	for key: StringName in boards:
+		assert_almost_eq(_until_it_leaves(key), boards[key], 0.01, key)
+
+
+func test_a_jam_turns_green_then_red_as_the_cars_touch() -> void:
+	var view := _open("orders", 5)
+	var jam := view.stage.props.jam
+	view.show_frame(6)
+	var n: int = view.model.frames[6]["jams"][0]["at"]
+	assert_eq(jam.lamp(n), view.look.border)
+	jam.advance(jam.contact() - 0.01)
+	assert_eq(jam.lamp(n), view.look.border, "everyone drives")
+	jam.advance(0.02)
+	assert_eq(jam.lamp(n), view.look.enemy, "they touched")
+	view.show_frame(6, true)
+	assert_eq(jam.lamp(n), view.look.enemy, "at once it is jammed")
+
+
+func test_a_press_ends_a_trap_as_it_is_without_the_film() -> void:
+	for q: Array in [["drop", 1], ["orders", 5], ["middle", 31]]:
+		var view := _open(q[0], q[1])
+		view.event.off = false
+		view.show_frame(int(q[1]) + 1)
+		view.finish()
+		assert_false(view.cues.running(), "%s: it has played out" % q[0])
+		assert_false(view._waits, "%s: the trap has gone off" % q[0])
+		assert_same(view.marks.frame(), view.model.frames[int(q[1]) + 1])

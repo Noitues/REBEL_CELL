@@ -116,6 +116,13 @@ func show_frame(f: Dictionary, before: Dictionary, jump: bool) -> void:
 	boxes.show_frame(f, jump)
 
 
+## The old traffic light stands at corner `n` before the JAM there goes off: dark.
+func ready_lamp(n: int) -> void:
+	if not _signs.has("JAM %d" % n):
+		_signs["JAM %d" % n] = {"node": _put_sign("JAM", n), "at": n, "t": POP, "dying": false}
+		_grow(_signs["JAM %d" % n])
+
+
 ## How far (metres) the BLACKOUT of corner `n` has run.
 func dark_front(n: int) -> float:
 	return float(_darks.get(n, ALL))
@@ -142,6 +149,8 @@ func advance(delta: float, near: float) -> void:
 ## A sign is as tall as its time says; it overshoots a little.
 func _grow(q: Dictionary) -> void:
 	var s := maxf(0.0, float(q["t"]) / POP)
+	if String((q["node"] as Node).name).begins_with("JAM"):
+		((q["node"] as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter(&"sign_color", jam.lamp(int(q["at"])))
 	_lean(q["node"], int(q["at"]), maxf(0.01, s * (1.0 + 0.35 * sin(s * PI))))
 
 
