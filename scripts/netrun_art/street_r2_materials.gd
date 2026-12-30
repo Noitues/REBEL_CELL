@@ -90,6 +90,7 @@ func _make(mat: String, use_tint: float, emit_override: float) -> ShaderMaterial
 		e *= float(StreetR2RenderConfigData.shipped().props["emit_k"]) if emit_override < 0.0 else 1.0
 	m.set_shader_parameter(&"emit", e)
 	m.set_shader_parameter(&"use_tint", use_tint)
+	m.set_shader_parameter(&"hp_pane", 1.0 if mat == "win" else 0.0)
 	if e <= 0.0:
 		var b: Dictionary = CityShaderConfigData.shipped().building
 		var fl := StreetR2OneCity.floor_bu()
