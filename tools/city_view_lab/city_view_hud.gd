@@ -2,7 +2,9 @@ class_name CityViewHud
 extends Control
 ## Lab: what keeps its place on the screen: the Heat line with the raid lines on it, the hand of photos, the verb.
 
-const BAR := Rect2(400, 22, 560, 20)
+const BAR := Rect2(340, 22, 560, 20)
+## Kept free for the panels' three stickers (pause, HQ, crew), in every mode.
+const PANELS := Rect2(926, 0, 152, 52)
 const LINES: Array[int] = [25, 50, 75, 100]
 const HAND := Vector2(40, 584)
 const HAND_STEP := 112.0
@@ -101,15 +103,20 @@ func _draw() -> void:
 		if here:  # the raid's own sign, as on the raid board
 			var m := Vector2(x, BAR.end.y + 19)
 			RaidBoardGlyphs.unit(self, "TROOPER", m, 9.0, Palette.PENCIL_THREAT)
-			_text(font, "RAID AT %d" % l, m + Vector2(17, 7), 18, Palette.TEXT_HI if not over else Palette.PENCIL_THREAT)
+			_text(font, "RAID AT %d" % l, m + Vector2(17 if l < 100 else -106, 7), 18, Palette.TEXT_HI if not over else Palette.PENCIL_THREAT)
 	draw_rect(Rect2(HAND.x - 10, 520, 180.0 if state.has("market") else 132.0, 36), Color(Palette.VINYL_EXTRUDE, 0.8))
 	for k in 2:  # what is in the hand: people, or what money buys
 		var on := (k == 1) == state.has("market")
-		_text(font, ["CREW", "MARKET"][k], Vector2(HAND.x + k * 62.0, 700.0 + 14.0 - 170.0), 18, Palette.TEXT_HI if on else Palette.TEXT_LO)
+		_text(font, ["SEND", "MARKET"][k], Vector2(HAND.x + k * 62.0, 700.0 + 14.0 - 170.0), 18, Palette.TEXT_HI if on else Palette.TEXT_LO)
 		if on:
 			draw_line(Vector2(HAND.x + k * 62.0, 550), Vector2(HAND.x + k * 62.0 + [38.0, 54.0][k], 550), Palette.CELL_PINK, 3.0)
 	if state.has("market"):
 		_text(font, "$%d" % int(state.get("money", 200)), Vector2(HAND.x + 150.0, 544), 18, Palette.CELL_ACID)
+	for k in 3:  # stand-ins: their design is the panels group's
+		var r := Rect2(PANELS.position.x + 4 + k * 50.0, -4, 44, 48)
+		draw_rect(r, Color(Palette.VINYL_EXTRUDE, 0.9))
+		draw_rect(r, Palette.TEXT_LO, false, 2.0)
+		_text(font, ["ESC", "H", "C"][k], Vector2(r.position.x + [10.0, 17.0, 17.0][k], 32), 17, Palette.TEXT_MID)
 	_text(font, "HEAT", Vector2(BAR.position.x - 104, BAR.end.y - 1), 20, Palette.TEXT_MID)
 	_text(font, str(heat), Vector2(BAR.position.x - 56, BAR.end.y + 4), 32, Palette.HEAT_FLAGGED)
 	if add > 0:
