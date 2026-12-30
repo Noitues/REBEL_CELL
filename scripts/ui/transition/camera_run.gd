@@ -1,7 +1,7 @@
 class_name CameraRun
 extends Node
 ## Plays a `CameraPath` for a view (docs/storyboards/SHARED.md 1): hands the view a pose each frame and touches nothing else.
-## A press ends it by the game's one rule (`MotionSkip.handle`); an open panel holds it. Reduce motion or effects, headless, or a
+## A press ends it by the game's one rule (`MotionSkip.handle`); an open panel holds it (or `hold`, until `go_on`). Reduce motion or effects, headless, or a
 ## path without length: the last pose once, `ended` at the end of the same frame. A run that starts while an edge opens belongs to
 ## that edge: when a press ends the edge, the run ends with it.
 
@@ -18,9 +18,10 @@ var _path: CameraPath
 var _show := Callable()
 var _t := 0.0
 var _on := false
+var _held := false
 
 
-## Runs `path` as a child of `owner`; `show_pose` is `func(pose: CityPose) -> void`. One run per `lane` (camera) of an owner: a
+## Runs `path` as a child of `owner`; `show_pose` is `func(pose) -> void`, called with the path's kind of pose. One run per `lane` (camera) of an owner: a
 ## new one takes over and the old one is over. Start the new path from the pose on the screen (`CityPose.of`).
 static func start(owner: Node, path: CameraPath, show_pose: Callable, lane: StringName = &"camera") -> CameraRun:
 	var key := StringName("camera_run_%s" % lane)
@@ -50,19 +51,29 @@ func end() -> void:
 		_over(true)
 
 
-## True until `ended`.
+## Stands still from now on, and no press ends it (it belongs to whatever holds the camera), until `go_on`. `end` still ends it.
+func hold() -> void:
+	_held = true
+
+
+## Goes on from where `hold` stopped it.
+func go_on() -> void:
+	_held = false
+
+
+## True until `ended`, also while held.
 func running() -> bool:
 	return _on
 
 
 ## The pose shown now.
-func pose() -> CityPose:
+func pose() -> RefCounted:
 	return _path.at(_t)
 
 
-## MotionSkip: this motion runs.
+## MotionSkip: this motion runs (held, it is not a press's to end).
 func motion_running() -> bool:
-	return _on
+	return _on and not _held
 
 
 ## MotionSkip: a press completes it.
@@ -71,7 +82,7 @@ func complete_motion() -> void:
 
 
 func _process(delta: float) -> void:
-	if not _on or MotionSkip.pause_open(self):
+	if not _on or _held or MotionSkip.pause_open(self):
 		return
 	_t += minf(delta, LOOK.longest_step)
 	_show.call(pose())
@@ -80,7 +91,7 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not _on:
+	if not _on or _held:
 		return
 	var verdict := MotionSkip.verdict(event, self)
 	if verdict == MotionSkip.Verdict.CONSUME and event is InputEventMouseButton and on_world.is_valid():

@@ -3,7 +3,8 @@ extends RefCounted
 ## A camera move from pose to pose as pure maths: the same second gives the same pose. No node, no clock
 ## (docs/storyboards/SHARED.md 1). `CameraRun` plays one.
 ##
-## Between two poses the width changes by ratio (halving looks the same at any height), the target in step with the width
+## A pose is any value with `mix(other, share) -> pose`: `CityPose` over the city, `NetrunPose` in the street. One path, one kind.
+## Between two city poses the width changes by ratio (halving looks the same at any height), the target in step with the width
 ## (so a place slides to the middle in a straight line on the screen), the yaw the short way round, the pitch evenly.
 
 ## The shapes of a move. TRAVEL: slow, fast, slow. ANSWER: fast at once, long settle. FALL: ends at speed, for a cover to cut into.
@@ -16,16 +17,18 @@ const STILL_WIDE := 0.0001
 ## The speed of FALL at its end and of LAND at its start, times the even speed.
 const JOIN_SPEED := 2.0
 
-var _from: CityPose
+var _from: RefCounted
 var _steps: Array[Dictionary] = []
 
 
-func _init(from: CityPose) -> void:
+func _init(from: RefCounted) -> void:
+	assert(from.has_method(&"mix"), "CameraPath: a pose needs mix(other, share)")
 	_from = from
 
 
 ## Adds a move to `pose` over `seconds`. Returns the path.
-func to(pose: CityPose, seconds: float, ease: StringName = &"travel") -> CameraPath:
+func to(pose: RefCounted, seconds: float, ease: StringName = &"travel") -> CameraPath:
+	assert(pose.get_script() == _from.get_script(), "CameraPath: one kind of pose in a path")
 	assert(ease in EASES, "CameraPath: no ease called %s" % ease)
 	_steps.append({"pose": pose, "seconds": maxf(0.0, seconds), "ease": ease})
 	return self
@@ -45,29 +48,29 @@ func seconds() -> float:
 
 
 ## The pose the path starts from.
-func first() -> CityPose:
+func first() -> RefCounted:
 	return _from
 
 
 ## The pose the path ends at.
-func last() -> CityPose:
+func last() -> RefCounted:
 	return _from if _steps.is_empty() else _steps[-1]["pose"]
 
 
 ## The pose `t` seconds in (before the start: the first pose; after the end: the last).
-func at(t: float) -> CityPose:
+func at(t: float) -> RefCounted:
 	var a := _from
 	for s in _steps:
-		var b: CityPose = s["pose"]
+		var b: RefCounted = s["pose"]
 		var long: float = s["seconds"]
 		if t < long:
-			return between(a, b, eased(s["ease"], t / long))
+			return a.call(&"mix", b, eased(s["ease"], t / long))
 		t -= long
 		a = b
 	return a
 
 
-## The pose `share` (0 to 1) of the way from `a` to `b`.
+## The city pose `share` (0 to 1) of the way from `a` to `b`.
 static func between(a: CityPose, b: CityPose, share: float) -> CityPose:
 	if share <= 0.0:
 		return a

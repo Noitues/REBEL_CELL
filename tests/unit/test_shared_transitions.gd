@@ -204,6 +204,43 @@ func test_a_panel_key_does_not_end_a_run_inside_a_mode() -> void:
 	run.end()
 
 
+func test_a_held_run_stands_still_and_goes_on_from_there() -> void:
+	Motion.force_live = true
+	var a := _arrival()
+	var shown: Array[CityPose] = []
+	var path := CameraPath.new(_title()).to(_slant(), 0.4)
+	var run := CameraRun.start(a, path, func(p: CityPose) -> void: shown.append(p))
+	var ends: Array[bool] = []
+	run.ended.connect(func(skipped: bool) -> void: ends.append(skipped))
+	await wait_process_frames(3)
+	run.hold()
+	var stood: CityPose = run.pose()
+	var count := shown.size()
+	for i in 100:
+		run._process(1.0)  # far more than its length
+	get_viewport().push_input(_key(KEY_K))
+	assert_true(run.running(), "held longer than its length, and a press is not for it")
+	assert_eq(a.pressed, ["key"] as Array[String], "the press goes on to the screen")
+	assert_eq(shown.size(), count, "nothing moved")
+	assert_true((run.pose() as CityPose).same_as(stood))
+	run.go_on()
+	await wait_until(func() -> bool: return ends.size() > 0, 4.0)
+	assert_eq(ends, [false] as Array[bool], "it went on to its end by itself")
+	assert_true(shown[-1].same_as(path.last()))
+
+
+func test_a_path_takes_the_streets_poses_too() -> void:
+	var a := NetrunPose.make([0.0, 0.0, 0.0], 10.0, 20.0, 4.0, 35.0)
+	var b := NetrunPose.make([2.0, 4.0, 0.0], 30.0, 40.0, 16.0, 35.0, 0.1)
+	var path := CameraPath.new(a).to(b, 2.0, &"drift")
+	assert_eq((path.at(1.0) as NetrunPose).to_json(), a.mix(b, 0.5).to_json(), "half way by the street's own mix")
+	assert_same(path.at(9.0), b)
+	var shown: Array[NetrunPose] = []
+	var run := CameraRun.start(_arrival(), path, func(p: NetrunPose) -> void: shown.append(p))
+	await run.ended
+	assert_eq(shown, [b] as Array[NetrunPose], "headless: its last pose, once")
+
+
 func test_a_new_run_takes_the_camera() -> void:
 	Motion.force_live = true
 	var a := _arrival()

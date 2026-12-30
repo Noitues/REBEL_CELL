@@ -41,6 +41,11 @@ func leaned(share_wide: float, d_yaw := 0.0, d_pitch := 0.0) -> CityPose:
 	return CityPose.new(target, yaw + d_yaw, pitch + d_pitch, wide * share_wide, lens)
 
 
+## The pose `share` (0 to 1) of the way to `other` (`CameraPath` asks this of every kind of pose).
+func mix(other: CityPose, share: float) -> CityPose:
+	return CameraPath.between(self, other, share)
+
+
 ## True when `other` shows the same picture.
 func same_as(other: CityPose) -> bool:
 	return target.is_equal_approx(other.target) and is_equal_approx(wrapf(yaw - other.yaw, -180.0, 180.0), 0.0) \

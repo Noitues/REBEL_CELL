@@ -38,6 +38,8 @@ path.seconds() -> float
 ```
 **How it moves between two poses.** `wide` changes by ratio, not by metres (halving feels like halving at any height). `target` moves in step with the change of `wide`, so the place slides to the middle on a straight line on the screen (as `RaidBoardStage.push` does today). `yaw` takes the short way round. `pitch` is linear in the ease. From an orthographic to a perspective lens the picture width at the target is kept and the lens never falls below 3 degrees.
 
+**Other cameras.** A path takes any value with `mix(other, share)`, one kind per path: `CityPose` over the city, `NetrunPose` in the street. `path.at()` and `run.pose()` then give that kind (say the type: `var p: NetrunPose = path.at(t)`), and `_show_pose` gets it. The eases are ours, what lies between two poses is the pose's own `mix`. `land_seconds` is for city poses only.
+
 **Eases (five, by name; no others).**
 | Name | Shape | For |
 |---|---|---|
@@ -53,7 +55,8 @@ path.seconds() -> float
 ```gdscript
 var run := CameraRun.start(self, path, _show_pose)   # _show_pose(pose: CityPose) -> void, yours
 run.end()            # last pose now; `ended` is emitted once
-run.running() -> bool
+run.hold(); run.go_on()   # stands still, goes on from there; held, no press ends it
+run.running() -> bool     # also while held
 signal ended(skipped: bool)
 ```
 - **Seconds come from the motion config:** `Motion.seconds(&"your_entry")`. A length of 0 shows the last pose at once.
@@ -63,7 +66,7 @@ signal ended(skipped: bool)
 - One run per camera of a view (`lane`, if it has more than one). A new run ends the old one where it is; start its path from `CityPose.of(camera)`, so a change of mind never jumps.
 - A click **on the world** during a run ends it. To let it act too, set `run.on_world = func(event)`: it is asked first, with the camera still at the pose the player saw.
 - A run started in `edge_open` belongs to the edge: a press that ends the edge ends the run.
-- **A panel's key or sticker never ends a run**: while the panel is open the run stands still, then it goes on.
+- **A panel's key or sticker never ends a run**: while a node of `MotionSkip.PAUSE_GROUP` is open the run stands still by itself, then it goes on. Anything else that must stop the camera calls `hold()` and `go_on()`.
 
 ## 2. Edge layer
 A child of `Fx` (layer 100), so it outlives the scene change; under the jack's own cover, over every scene.
@@ -89,7 +92,7 @@ Fx.edge.end()                                              # as if a press came
 
 | Cover | Look | For |
 |---|---|---|
-| `HAZE` | the city's own night haze, dark violet, three hard steps with sprayed, inked edges and grain, rises from the streets; the brightest windows go last | city to city |
+| `HAZE` | the city's own night: nearly black blue banks in three hard steps with sprayed, inked edges and grain rise from the streets, roofs and lit windows stand between them, the streets' neon (orange, cyan, red, green) glows at their feet; our light is the only pink; the brightest windows go last | city to city |
 | `STILL` | a picture of the leaving screen without its panels, under the first step of haze; the same city stands behind the arriving page | a page laid over the city (A2) |
 | `PAPER` | the arriving sheet itself comes up and covers the screen | to a sheet of theirs |
 | `COLLAPSE` | the jack's collapse. Not mine: `Fx.jack_in_link` / `jack_out_link` keep it. A plan with it only adds the carries | into a run and back |
