@@ -30,7 +30,7 @@ class Counter extends Node:
 	var got: int = 0
 
 	func _input(event: InputEvent) -> void:
-		if MotionSkip.is_press(event):
+		if MotionSkip.pressed(event):  # storyboards ruling 3: a panel's key is no press on a motion, but it is a press that arrives
 			got += 1
 
 
@@ -299,9 +299,11 @@ func test_the_raid_playout_lets_presses_that_work_the_screen_through() -> void:
 	get_viewport().push_input(_key(KEY_ENTER, false))
 	await _frames(1)
 	assert_almost_eq(panel.speed, 2.0, 0.001, "accept on the focused 2x is 2x's")
-	# The Settings key passes too.
+	# The Settings key passes too, and skips no step (storyboards ruling 3: a panel holds what plays).
 	got = counter.got
+	clock = panel.clock()
 	get_viewport().push_input(_key(KEY_ESCAPE))
+	assert_almost_eq(panel.clock(), clock, 0.0001, "a panel's key skips no step")
 	assert_eq(counter.got, got + 1, "the Settings key passes on")
 	# Any other press skips one step and is consumed.
 	panel._clock = 0.0

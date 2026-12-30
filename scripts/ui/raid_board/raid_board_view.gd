@@ -8,6 +8,8 @@ extends Control
 signal go_pressed
 ## The player did something on the map: RaidBoardHands says what a move is.
 signal played(move: Dictionary)
+## What the frame shows has all played out: whoever plays a raid by itself may show the next one.
+signal played_out
 
 ## A combo's close look may be this much wider: it is about more than one of them.
 const COMBO_ROOM := 1.35
@@ -15,6 +17,8 @@ const COMBO_ROOM := 1.35
 const LOOKED := 1.2
 ## A jam is told sooner than the rest.
 const JAM_STAY := 0.6
+## The camera does not move for less than this (metres).
+const NUDGE := 5.0
 const LOOK := preload("res://content/config/raid_board_look.tres")
 const CARDS := [["WALL", "ROADBLOCK"], ["JAM", "JAM"], ["FOAM", "FOAM"], ["ORDERS", "FALSE ORDERS"], ["FIRE", "CAR FIRE"], ["DARK", "BLACKOUT"]] # TR
 const WALL_SAYS := "Nobody walks through it. A truck rams it open." # TR
@@ -63,6 +67,18 @@ var _frame: Dictionary = {}
 var _close := Rect2()  # the part of the city (metres) the camera is on, or goes to
 var _was := Rect2()  # where it pans from, when it is close already
 var _pan := 1.0
+var _pan_takes := 1.0  # seconds
+var _ease := "both"
+var _in_takes := 1.0  # seconds from the map to there, or back
+## What the frame that is shown does when.
+var cues := RaidBoardCues.new()
+var _scene := false  # it is an event with a cue list, not a plain step
+var _event_rect := Rect2()  # the event as the board frames it by itself
+var _trap := -1  # the corner of the trap that goes off in it
+var _idle := 0.0  # seconds since the camera is (nearly) back on the map and nobody walks
+var _rests := 0.0  # seconds since the last frame played out
+var _wipes := 0.0  # seconds until the pencil is wiped and the camera may go
+var _go_dim := false
 var _in := 0.0  # how far it is there
 var _goal := 0.0
 ## Where what stands before the event is cut away (city metres), INF: nowhere.
@@ -131,6 +147,8 @@ func open(p_model: RaidBoardModel, at: int = 0, arrive: bool = false) -> void:
 	_away = 0.0
 	_seen_round = -1
 	_broken_round = -1
+	_in_takes = look.zoom_seconds
+	_stop()
 	_looked.clear()
 	stage.show_raid(model, size)
 	_build_hud()
@@ -142,6 +160,7 @@ func open(p_model: RaidBoardModel, at: int = 0, arrive: bool = false) -> void:
 
 ## Shows frame `i`; `jump` without the walk from the one before.
 func show_frame(i: int, jump: bool = false) -> void:
+	finish(false)
 	settle()
 	tip.drop()
 	close_page()
@@ -153,6 +172,7 @@ func show_frame(i: int, jump: bool = false) -> void:
 	_frame = model.frames[_index]
 	_know(i, jump)
 	pick.clear()
+	_stop()
 	var ends: bool = _frame["phase"] in ["stay", "done"]
 	if ends and not (_frame["result"] as Dictionary).get("late", false):
 		_go_to_the_door(jump)  # with their last step
@@ -173,26 +193,229 @@ func show_frame(i: int, jump: bool = false) -> void:
 	var box := RaidBoardMarks.fresh_box(before, _frame) if not jump and not (_frame["combos"] as Array).is_empty() else -1
 	if (sprung >= 0 or box >= 0) and not Settings.reduce_motion and wants_close_look(_frame, _seen_round):
 		_seen_round = int(_frame["round"])
-		_go_close(_event_area(model.corners[sprung] if sprung >= 0 else model.middle(box)[0], sprung))
 		_open_on = model.corners[sprung] if _is_jam(sprung) else (model.middle(box)[0] if box >= 0 and sprung < 0 else Vector2.INF)  # a highway over it is cut away
 		if box >= 0:
 			marks.empty_street(box)
-		_stay = look.close_seconds * (JAM_STAY if _is_jam(sprung) else 1.0)
-		if _in < 1.0 or _pan < 1.0:
-			_waits = true
-			return
+		_begin(_shots_of(before, _frame, sprung), _event_area(model.corners[sprung] if sprung >= 0 else model.middle(box)[0], sprung), sprung)
+		if _stay != INF:
+			_stay = look.close_seconds * (JAM_STAY if _is_jam(sprung) else 1.0)
+		return
 	elif not jump and not Settings.reduce_motion and _zoom < 0:
 		for q in RaidBoardHits.between(before, _frame):
 			if q["kind"] != "WALL" or _broken_round == int(_frame["round"]):
 				continue
 			_broken_round = int(_frame["round"])
 			_open_on = Vector2.INF
-			_go_close(Rect2(model.middle(int(q["street"]))[0] - look.ram_look * 0.5, look.ram_look))
+			_begin(&"TRAP", Rect2(model.middle(int(q["street"]))[0] - look.ram_look * 0.5, look.ram_look), -1)
 			_stay = look.ram_stay
-			_waits = _in < 1.0 or _pan < 1.0
-			if _waits:
-				return
+			return
+	if not jump:
+		var down := _event and _goal > 0.0
+		if down and _stay == INF:  # the list that would have sent the camera back is over
+			_stay = look.close_seconds
+		cues.begin(look.shots[&"HELD" if down else &"STEP"])
+		cues.know("sprung")
+		_idle = 0.0
+		_look_ahead()
 	_put(jump)
+	marks.closing = false
+
+
+# --- the cue list ---------------------------------------------------------------------------
+
+## The list of an event: that of its combo's name, else of the trap's kind when it caught somebody, else the one of any trap.
+func _shots_of(before: Dictionary, now: Dictionary, sprung: int) -> StringName:
+	if sprung < 0 or _is_jam(sprung):
+		return &"TRAP"
+	for c: Dictionary in now["combos"]:
+		if String(c["word"]) != "":
+			return StringName(c["word"]) if look.shots.has(StringName(c["word"])) and not marks.caught_in(before, now).is_empty() else &"TRAP"
+	for t: Dictionary in before["traps"]:
+		if int(t["corner"]) == sprung and look.shots.has(StringName(t["kind"])) and not marks.caught_in(before, now).is_empty():
+			return StringName(t["kind"])
+	return &"TRAP"
+
+
+## Plays list `key` for the frame at hand: an event the board would frame as `area`, of the trap of corner `trap` (-1: none).
+func _begin(key: StringName, area: Rect2, trap: int) -> void:
+	_scene = true
+	_trap = trap
+	_event_rect = area
+	_waits = true
+	marks.expect(marks.frame(), _frame)
+	marks.drop_combo()
+	if not (look.shots[key] as Array).any(func(q: Dictionary) -> bool: return q["do"] == "hush"):
+		stage.unhush()
+	cues.begin(look.shots[key])
+	_stay = INF if (look.shots[key] as Array).any(func(q: Dictionary) -> bool: return q["do"] == "leave") else 0.0
+	_run_cues()
+	_see_if_there()
+	_run_cues()
+
+
+func _stop() -> void:
+	cues.stop()
+	_scene = false
+	if not _event or _goal <= 0.0:  # as long as the camera is at an event the city stays back
+		stage.unhush()
+
+
+## Does what is due.
+func _run_cues() -> void:
+	var q := cues.take()
+	while not q.is_empty():
+		match q["do"]:
+			"look":
+				_go_look(q)
+			"spring":
+				_spring()
+			"hush":
+				if float(q["by"]) > 0.0:
+					stage.hush_round(_middle_of(q["look"]), q["round"], q["by"])
+				else:
+					stage.unhush()
+			"leave":
+				_stay = 0.0
+				if _event and not _more_to_see():
+					_leave(q.get("to", look.zoom_seconds))
+			"out":
+				_rests = 0.0
+				played_out.emit()
+				if not cues.running():
+					return  # whoever listens may have begun the next one; the rest of this one goes on
+		q = cues.take()
+
+
+## The trap goes off: what waited for the camera is on the board.
+func _spring() -> void:
+	if not _waits:
+		return
+	_waits = false
+	cues.know("sprung")
+	_put(false)
+	_tell_facts()
+
+
+## When it reaches whom it catches.
+func _tell_facts() -> void:
+	if not _scene or not cues.is_so("sprung"):
+		return
+	var due := marks.reaches()
+	cues.know("contact", due.x)
+	cues.know("last", due.y)
+	if cues.is_so("last") and not marks.named():
+		cues.know("read")
+
+
+func _see_if_there() -> void:
+	if _waits and (_in >= 1.0 and _pan >= 1.0 or _open_on != Vector2.INF and minf(_in, _pan) > EARLY) and not cues.is_so("there"):
+		cues.know("there")
+		if _trap >= 0:
+			stage.stickers.glint(_trap)
+
+
+## The camera goes where cue `q` looks.
+func _go_look(q: Dictionary) -> void:
+	var takes: float = q.get("to", look.zoom_seconds)
+	if q.has("until"):
+		takes = maxf(0.0, cues.until(q["until"], takes))
+	stage.safe = look.event_safe
+	var area := _area_of(q)
+	if _event and _goal >= 1.0 and area.position.distance_to(_close.position) < NUDGE and absf(area.size.x - _close.size.x) < NUDGE * 0.5:
+		return  # it is there, but for a step
+	if _goal < 1.0 or not _event:
+		_go_close(area)
+		_in_takes = takes
+	else:
+		_was = _seen()
+		_close = area
+		_pan = 0.0
+	_pan_takes = takes
+	_ease = q.get("ease", "both")
+
+
+## What a cue shows (city metres).
+func _area_of(q: Dictionary) -> Rect2:
+	var pts := _points_of(q.get("look", "event"))
+	return _event_rect if pts.is_empty() else stage.area_round(pts, q["wide"], q["at"])
+
+
+func _points_of(what: String) -> PackedVector2Array:
+	var trap := PackedVector2Array([model.corners[_trap]] if _trap >= 0 else [])
+	match what:
+		"held":
+			return marks.held_at().slice(0, 1)
+		"trap":
+			return trap
+		"both":
+			return marks.held_at().slice(0, 1) + trap
+		"all":
+			return marks.held_at()
+	return PackedVector2Array()
+
+
+func _middle_of(what: String) -> Vector2:
+	var pts := _points_of(what)
+	return _event_rect.get_center() if pts.is_empty() else PencilShapes.bounds(pts).get_center()
+
+
+## With the last step before an event the camera is on its way there already, so it is down when they arrive.
+func _look_ahead() -> void:
+	if _goal > 0.0 or _in > 0.0 or _zoom >= 0 or Settings.reduce_motion or not _more_to_see():
+		return
+	var next: Dictionary = model.frames[_index + 1]
+	var n := sprung_corner(_frame, next)
+	var key := _shots_of(_frame, next, n)
+	if not look.shots.has(key) or key == &"TRAP":
+		return
+	_trap = n
+	marks.expect(_frame, next)
+	marks.closing = true
+	for q: Dictionary in look.shots[key]:
+		if q["do"] == "look":
+			_go_look(q)
+			break
+	_stay = look.close_seconds
+
+
+## Whether the camera is at an event, or on its way there.
+func at_event() -> bool:
+	return _event and _goal > 0.0
+
+
+## Where the camera is now (city metres), on its way or there.
+func _seen() -> Rect2:
+	var share := RaidBoardCues.eased(_pan, _ease)
+	return Rect2(_was.position.lerp(_close.position, share), _was.size.lerp(_close.size, share))
+
+
+func _leave(seconds: float) -> void:
+	_goal = 0.0
+	_in_takes = seconds
+	marks.end_combo()
+	stage.unhush()
+
+
+## Someone presses while an event plays: all of it has happened, and the camera is where it would have been last. `tell`: whoever plays the raid may go on.
+func finish(tell: bool = true) -> void:
+	if not _scene or not (cues.running() or _waits):
+		return
+	var last := cues.last_of("look")
+	settle()
+	_tell_facts()
+	if last.is_empty():
+		last = cues.last_of("look")
+	if not last.is_empty():
+		_go_look(last)
+	_in = _goal
+	_pan = 1.0
+	stage.push(_close, _in)
+	marks.finish()
+	_stay = minf(_stay, LOOKED)
+	_stop()
+	_rests = 0.0
+	if tell:
+		played_out.emit()
 
 
 ## On the way in from the map: the city first, then what is written on it.
@@ -208,11 +431,11 @@ func settle() -> void:
 	if _arrived < 1.0:
 		_come(look.arrive_seconds)
 	if _waits:
-		_waits = false
 		_in = _goal
 		_pan = 1.0
 		stage.push(_close, _in)
-		_put(false)
+		cues.know("there")
+		_spring()
 
 
 ## Whether the very next thing that happens is seen from close too: then the camera stays down for it, and does not go out and in again.
@@ -322,14 +545,20 @@ func _go_close(area: Rect2, event: bool = true) -> void:
 	_peopled = false
 	stage.safe = look.event_safe if event else look.safe
 	marks.drop_combo()
-	_was = _close if _in > 0.0 else area
+	_was = _seen() if _in > 0.0 else area
 	_pan = 0.0 if _in > 0.0 and not _close.is_equal_approx(area) else 1.0
+	_pan_takes = look.zoom_seconds
+	_in_takes = look.zoom_seconds
+	_ease = "both"
 	_close = area
+	_wipes = 0.0
 	_goal = 1.0
 
 
 ## The player looks closer at the city under screen pixel `p`, or back at the whole raid.
 func look_closer(p: Vector2, closer: bool) -> void:
+	finish(false)
+	_stop()
 	settle()
 	var to := _zoom + (1 if closer else -1)
 	if to >= look.look_steps.size():
@@ -414,25 +643,62 @@ func _process(delta: float) -> void:
 	stage.open_up(_open_on, look.open_wide, smoothstep(0.4, 1.0, _in) if _open_on != Vector2.INF else 0.0)
 	_light_panels(delta)
 	_make_way(delta)
+	_dim_go(delta)
+	_move_camera(delta)
+	marks.still = _in == _goal and _pan >= 1.0
+	_play(delta)
+
+
+## One moment of the cue list.
+func _play(delta: float) -> void:
+	cues.advance(delta)
+	if _scene:
+		_see_if_there()
+		_tell_facts()
+	elif cues.running() and (_goal > 0.0 or _in <= 0.5) and not marks.walking():
+		_idle += delta
+		if marks.walked() or _idle >= look.tick_seconds:
+			cues.know("walked")
+	_run_cues()
+
+
+func _move_camera(delta: float) -> void:
 	if _goal > 0.0 and _in >= 1.0 and not _waits:
 		_stay -= delta
 		var here := _event and stage.figures.any_in(_close)
 		var left := _peopled and not here and _stay < look.close_seconds - LOOKED  # they have gone: so does the camera
 		_peopled = _event and (_peopled or here) and (_frame["units"] as Array).any(func(u: Dictionary) -> bool: return int(u["back"]) > 0)
 		if left or _stay <= 0.0 and (not _event or _stay < -look.linger or not _more_to_see()):
-			_goal = 0.0
+			if marks.named():  # the pencil is wiped before the city moves under it
+				marks.end_combo()
+				_wipes = look.wipe_seconds
+			_wipes -= delta
+			if _wipes <= 0.0:
+				_leave(look.zoom_seconds)
 	if _in == _goal and _pan >= 1.0:
 		if _in <= 0.0 and _event:
 			_event = false
 			stage.safe = look.safe
 		return
-	_in = move_toward(_in, _goal, delta / look.zoom_seconds) if not Settings.reduce_motion else _goal
-	_pan = minf(1.0, _pan + delta / look.zoom_seconds)
-	var share := smoothstep(0.0, 1.0, _pan)
-	stage.push(Rect2(_was.position.lerp(_close.position, share), _was.size.lerp(_close.size, share)), smoothstep(0.0, 1.0, _in))
-	if ((_in == _goal and _pan >= 1.0) or (_goal > 0.0 and _open_on != Vector2.INF and minf(_in, _pan) > EARLY)) and _waits:
-		_waits = false
-		_put(false)
+	_in = move_toward(_in, _goal, delta / maxf(_in_takes, 0.001)) if not Settings.reduce_motion else _goal
+	_pan = minf(1.0, _pan + delta / maxf(_pan_takes, 0.001))
+	stage.push(_seen(), smoothstep(0.0, 1.0, _in))
+
+
+## STEP rests while a frame plays, and is slapped on again when it is the player's turn.
+func _dim_go(delta: float) -> void:
+	if go == null or not go.visible:
+		return
+	var plays: bool = _frame["phase"] == "run" and (cues.running() or _waits)
+	_rests = 0.0 if plays else _rests + delta
+	var dim := plays or _go_dim and _rests < look.go_back
+	if _go_dim and not dim:
+		go.modulate.a = 1.0
+		if not Settings.reduce_motion:
+			go.slap()
+	_go_dim = dim
+	if dim:
+		go.modulate.a = move_toward(go.modulate.a, look.go_rest, delta / look.go_fade)
 
 
 ## The order and the candle rest dimmer than the board, and light up under the pointer.
@@ -444,7 +710,7 @@ func _light_panels(delta: float) -> void:
 
 ## While the camera is at an event the cards and the crew slide off and the order up, all but its head; they are back with the map.
 func _make_way(delta: float) -> void:
-	var to := 1.0 if (_event and _goal > 0.0) or report.visible else 0.0  # nor do they lie under the report
+	var to := 1.0 if (_event and _goal > 0.0) or report.paper != null else 0.0  # nor do they lie under the report
 	if _away == to and (to > 0.0 or not _homes.is_empty()):
 		return
 	_away = to if Settings.reduce_motion else move_toward(_away, to, delta / look.yield_seconds)
@@ -612,7 +878,11 @@ func _say_go(word: String) -> void:
 		go.queue_free()
 	go = RaidSticker.new(word, UiTheme.DISPLAY)
 	go.name = "Go"
-	go.pressed.connect(func() -> void: go_pressed.emit())
+	go.pressed.connect(func() -> void:
+		if _scene and (cues.running() or _waits):
+			finish()  # first all of it, then the next step
+		else:
+			go_pressed.emit())
 	_hud.add_child(go)
 	go.resized.connect(_place_go)
 	_place_go()
@@ -760,6 +1030,8 @@ func _gui_input(e: InputEvent) -> void:
 	if b.button_index == MOUSE_BUTTON_LEFT:
 		if not b.pressed:
 			_drag = Vector2.INF
+		elif _scene and (cues.running() or _waits):
+			finish()
 		elif not press(b.position) and marks.hands.held == "":
 			_drag = b.position
 	elif b.pressed and b.button_index == MOUSE_BUTTON_RIGHT:

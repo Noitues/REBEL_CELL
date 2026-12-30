@@ -8,6 +8,8 @@ You own one group from its storyboard to its film. The orchestrator is the Claud
 `docs/storyboards/PROGRAM.md` (rulings), `FLOW.md`, `FORMAT.md`, `LOOK_SHEET.md`, `raid/flashover.md` and `.jpg` (the approved example); `docs/ART_BIBLE.md` sections 1, 2, 4.1, 4.8 and those on your screens; `CLAUDE.md`. `docs/DECISIONS.md`: grep only.
 The look: a gritty, triangulated low-poly night city with hard toon bands, ink, grime, lit windows and neon. The raid board's close shots are the standard (film `res://tools/raid_board_lab/raid_traps_mock.tscn -- --turn=wall`); other screens move towards it.
 
+**Always within reach:** pause, HQ and crew panels can be opened everywhere but on the title (`PROGRAM.md`, last section; group "panels"). Leave room for them and say in each board what happens when one is opened in the middle.
+
 ## Stage 1: board (then stop and wait)
 Film or capture what happens today on each edge. Write one board per sequence, `docs/storyboards/transitions/<edge>_<name>.md` + `.jpg` in the format, and a short `group_<group>.md` (what is shared, order of building, conflicts, open questions with a default). Think like a film editor and like a player on the hundredth time: an edge seen every room is under 1.5 s and never delays a press.
 Commit, push to your branch, send the orchestrator a report under 250 words: files, the idea of each board in one line, open questions. End your turn. Do not build before the answer.

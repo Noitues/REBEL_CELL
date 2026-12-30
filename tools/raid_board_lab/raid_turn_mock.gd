@@ -12,9 +12,7 @@ const PLANNED := 2
 const FOAM_LAID := 3
 const FIRE_LAID := 4
 const STARTED := 5
-const SPRUNG := 11
-const WALKED_IN := 12
-const FLASHOVER := 13
+const BETWEEN_STEPS := 0.05
 const LAST := 17
 const FOAM_AT := 81
 const FIRE_AT := 70
@@ -117,34 +115,15 @@ func _plan() -> void:
 	_view.show_frame(STARTED)
 
 
+## One frame after the other, each when the board says the one before has played out: what happens when is the board's (RaidBoardLookData.shots).
 func _run() -> void:
 	await _wait(0.3)
 	_pointer.hide()
-	for i in range(STARTED + 1, SPRUNG):
+	for i in range(STARTED + 1, LAST):
 		_view.show_frame(i)
-		await _wait(0.62)
-	await _still("walk")
-	_view.show_frame(SPRUNG)
-	await _wait(_view.look.zoom_seconds + 0.2)
-	await _still("peel")
-	await _wait(1.4)
-	await _still("foam")
-	_view.show_frame(WALKED_IN)
-	await _wait(1.1)
-	await _still("walked_in")
-	_view.show_frame(FLASHOVER)
-	await _wait(0.45)
-	await _still("fire_runs")
-	await _wait(0.75)
-	await _still("flashover")
-	await _wait(1.3)
-	_view.show_frame(FLASHOVER + 1)
-	await _wait(0.9)
-	await _still("burning")
-	_view.look_closer(Vector2.ZERO, false)
-	await _wait(_view.look.zoom_seconds)
-	for i in range(FLASHOVER + 2, LAST):
-		_view.show_frame(i)
-		await _wait(0.7)
-	await _wait(0.5)
+		await _view.played_out
+		await _still("frame_%02d" % i)
+		if not _view.at_event():
+			await _wait(BETWEEN_STEPS)
+	await _wait(0.8)
 	await _still("after")
