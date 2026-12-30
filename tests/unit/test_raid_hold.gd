@@ -270,3 +270,20 @@ func test_the_camera_leaves_when_nothing_is_in_reach() -> void:
 	assert_eq(view._set_up().size(), 0)
 	_play_on(view, 8.0)
 	assert_false(view.at_event())
+
+
+func test_the_camera_goes_on_to_the_others_and_the_name_leaves_with_the_first() -> void:
+	var view := _at_the_foam()
+	view.show_frame(13)
+	var t := 0.0
+	var alone := false  # the others have their loop, and nobody wears the name of the first
+	while t < 8.0 and view.at_event():
+		_play_on(view, 0.05)
+		t += 0.05
+		if view.marks._edges.has("combo1") and not view.marks._edges.has("combo0"):
+			alone = view.marks._name_by == RaidBoardMarks.GONE
+			for p: Vector2 in view._points_of("rest"):
+				assert_true(view.stage.room().has_point(view.stage.pixel(p)), "each of them is in the picture")
+			break
+	assert_true(alone)
+	assert_eq(view._points_of("rest").size(), view._points_of("all").size() - 1)
