@@ -36,8 +36,8 @@ The orchestrator reviews and approves; nothing is built from an unapproved board
 | answer: the city answers | E1, E2, G1, G3 | helper answer | approved |
 | cityraid: city and raid | F1, F2, F6, F7 | helper cityraid | approved |
 | firstnight: the start of a campaign | A3, A6, B4 | helper firstnight | boarding |
-| end: won and lost | H1, H3, H6 | helper end | boarding |
-| stickers | G2 | helper answer | listed |
+| end: won and lost | H1, H3, H6 | helper end | approved |
+| stickers | G2 | helper answer | approved |
 
 ## Always within reach (designer, 2026-12-30)
 The designer confirmed "down is in" and added: "Several UI aspects should be always available like the pause menu, like the HQ panel, crew panel, etc. they all provide information necessary for players to understand their power, abilities, and options during raids, netrun combats. Only not available while in the title screen."
@@ -63,7 +63,7 @@ The panels' three stickers hang at x 926 to 1078, y 0 to 52 in every mode; group
 
 ## Rulings on group city (2026-12-30)
 The city view, B1, B2, G5 and the poses are approved: A LIT GROUND is the ground, C SEND SOMEBODY the gesture, B only as a red dashed line when a run crosses a raid line.
-Facts from the browser rules (`growth.js`): Heat of a run, won or lost: tier 1 +7, tier 2 +8, tier 3 +10, a site we had and lost +12 (always a tier 1 run, can be tried again). Raids at 25, 50, 75, 100, after that with every run. Tier 2 opens after two of tier 1, tier 3 and their HQ after three of tier 2. A win gives one level; tier 2 and 3 also one raid upgrade and take a power from the boss; sometimes a recruit. The next raid's start, target and way are known before the run. HQ: repair 15 credits, 6 more each time, gives 5 %; recruit 40, 25 more each time; pulling somebody out of a site costs 16, 24, then 32 Heat. Nothing else is sold in the city; implants and cards are bought on the street.
+Facts from the browser rules (`growth.js`): Heat of a run, won or lost: tier 1 +7, tier 2 +8, tier 3 +10, a site we had and lost +12 (always a tier 1 run, can be tried again). Raids at 25, 50, 75, 100, after that with every run. Tier 2 opens after two of tier 1, tier 3 and their HQ after three of tier 2. A win gives one level; tier 2 and 3 also one raid upgrade; only tier 3 takes a power from the boss; sometimes a recruit. The next raid's start, target and way are known before the run. HQ: repair 15 credits, 6 more each time, gives 5 %; recruit 40, 25 more each time; pulling somebody out of a site costs 16, 24, then 32 Heat. Nothing else is sold in the city; implants and cards are bought on the street.
 The look is not approved yet: our ground reads as a green carpet. It has to be the raid's night city, gritty, with ink and neon.
 
 ## Rulings on group doors (2026-12-30)
@@ -90,3 +90,7 @@ Work starts with package 0 as soon as FLASHOVER is joined; the group of endings 
 
 ## Rulings on group cityraid (2026-12-30)
 Approved: the camera tips over the same streets and the raided house never leaves the eye; `city_mesh.md` too (two builds, handed over block by block behind the light front; one holder for the session; no mesh file on disk). All seven defaults stand. Checked in the browser rules: one run that crosses two marks draws ONE raid, of the higher mark; with a raid at hand levels, stickers, repair and recruiting stay open, new runs do not. A choice that waits (upgrade, `/root` sticker) opens before TO THE POSTS goes on. The great block of a corporation is a stepped pyramid in both builds.
+
+## Rulings on groups end and stickers (2026-12-30)
+End approved: AT the tower, not down; our own struck boards on its wall; one second of nothing after the boss; the light runs over the city from the tower; the faces of the lost are frames with the lit city in them; after a win their papers snow and OUR sticker closes THEIR case. Checked in the browser rules: there are exactly five tier 3 sites and each has ITS power of the boss from the start of the campaign (known on the map); tier 2 takes none. Who won a site is not kept by the rules: the save records it. The HQ run is a street. H7 after a win: the tower turns ours, no folder.
+G2 approved: our house on the map IS the wheel of `/root`. A sticker comes before an upgrade; neither the raid nor a new run starts while a choice is open.
