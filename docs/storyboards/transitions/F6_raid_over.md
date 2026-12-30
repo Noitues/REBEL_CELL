@@ -57,4 +57,4 @@ News that waited for the raid (F7) come with beat 6; a level or a new tier plays
 4. A finger on the mark at 0.0 s is on the same house at 2.1 s.
 
 ## 9. Test entry
-Lab, ground of `raid_works` with the result of `raid_found` (CHROME GARAGE found, DRIFT taken). The HQ's loss (three bars) is a stand-in: the recording says only that 53 % was found.
+Lab: `raid_works` with the result of `raid_found`. The HQ's loss (three bars) is a stand-in: the recording says only that 53 % was found.

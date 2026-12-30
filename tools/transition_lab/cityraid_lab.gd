@@ -28,7 +28,7 @@ var city := CityRaidCity.new(load(CityViewLookData.CONFIG_PATH))
 var raid: RaidBoardStage
 var world: CityRaidWorld
 var model: RaidBoardModel
-var marks: CityViewMarks
+var marks: CityViewSigns
 var moves := CityMoves.new()
 var campaign := CityLabCampaign.new()
 var hud: CityHeatLine
@@ -37,7 +37,7 @@ var hand := RaidAtHandView.new()  # F1 and F7, and their line and order through 
 var over := Control.new()
 var things := Control.new()  # paper, photos and the verb, which keep their place on the screen
 var photos := {}
-var rest: Vector3  # REST with their start in the picture, and without it (a pose of CityViewStage)
+var rest: Vector3  # REST with their start in the picture, and without it (a pose of CityViewGround)
 var rest_after: Vector3
 var home := CityIsoCamera.new()  # the raid's own pose
 var _edge := ""
@@ -65,12 +65,12 @@ func _ready() -> void:
 		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	city.self_modulate.a = 0.0  # it only holds the camera and the districts' light
 	city.prepare(model, "works", FIX + "city.json")
-	city.open(model.city, CityLabCampaign.MAP, campaign.from, campaign.to, size)
+	city.open(FIX + "city.json", CityLabCampaign.MAP, campaign.from, campaign.to, size)
 	raid.show_raid(model, size)
 	raid.set_light(model.frames[0])
 	home = raid.camera.copy()
 	world = CityRaidWorld.new(city, raid)
-	marks = CityViewMarks.new(city, moves)
+	marks = CityViewSigns.new(city, moves)
 	hud = CityHeatLine.new(city.look)
 	hud.lines = LINES
 	hud.next = 50
@@ -91,7 +91,7 @@ func _ready() -> void:
 	hand.moved.connect(func(state: Dictionary) -> void: _now = state)
 	column.show_units(model.frames[0]["units"], 0)
 	for s: String in SLOTS:
-		var p := CityPhoto.new({"sign": s, "cls": CLASSES[s]}, city.look)
+		var p := CityHandPhoto.new({"sign": s, "cls": CLASSES[s]}, city.look)
 		photos[s] = p
 		things.add_child(p)
 	_facts(OURS, FREE)
@@ -227,12 +227,13 @@ func _ground(ours: Array, free: Array, dead: float = 0.0, won: float = 1.0) -> v
 		moves.put("lamp%d" % id, city.look.lamp_rest if id in free else 0.0)
 	for id: int in ours:
 		ground[id] = Vector4(1, 0, 0, 0)
-	ground[WON] = Vector4(won, 0, 0, 0)
+	city.set_front(WON, city.at(WON), won)
 	for id: int in free:
 		ground[id] = Vector4(0, 1, 0, 0)
 		spots.append(Vector4(city.at(id).x, city.at(id).y, city.look.lamp_reach, city.look.lamp_rest))
 	if dead > 0.0:
-		ground[SITE] = Vector4(1.0 - dead, 1 if SITE in free else 0, 0, 0)
+		ground[SITE] = Vector4(1.0 if dead < 1.0 else 0.0, 1 if SITE in free else 0, 0, 0)
+	city.set_front(SITE, city.at(SITE), 1.0 - dead)  # the outer streets first
 	city.set_ground(ground)
 	city.set_spots(spots)
 
@@ -281,7 +282,7 @@ func _edge_marks(edge: String, t: float) -> void:
 	var from := rest if edge != "F6" else rest_after
 	if edge == "F1":  # makes room for their start
 		var k := smoothstep(0.0, 1.0, _now["room"])
-		from = CityViewStage.between(rest_after, rest, k)
+		from = CityViewGround.between(rest_after, rest, k)
 	_pose(from, t if edge != "F1" else 0.0, edge == "F6")
 	if edge == "F2":
 		_front(_reach(t))
@@ -332,7 +333,7 @@ func _people(edge: String, t: float, burned: bool) -> void:
 	var look := city.look
 	for i in SLOTS.size():
 		var s: String = SLOTS[i]
-		var p: CityPhoto = photos[s]
+		var p: CityHandPhoto = photos[s]
 		var id: int = POSTS[s]
 		var at := city.pixel(city.at(id)) + look.posted_at
 		at.x = maxf(at.x, look.card_size.x * look.posted_scale * 0.5 + 12.0)

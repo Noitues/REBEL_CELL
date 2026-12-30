@@ -1,5 +1,5 @@
 class_name CityRaidCity
-extends CityViewStage
+extends CityViewGround
 ## Lab (group "cityraid"): the city view's stage, whose meshes come from the holder (`CityMeshes`) and stand in the raid's world (`CityRaidWorld`); it keeps
 ## the camera and the light of the districts.
 
@@ -16,10 +16,6 @@ func prepare(p_model: RaidBoardModel, id: String, city: String) -> void:
 	holder.prepare_near(id, model)
 	near = holder.borrow_near(id)
 	far = holder.borrow_far()
-
-
-func _build(_city: RaidBoardCity) -> Dictionary:
-	return {"mass": far.mass, "soil": far.soil, "road": far.road}
 
 
 ## The camera of `cam`, as it is.

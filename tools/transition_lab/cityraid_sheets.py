@@ -30,7 +30,7 @@ SHEETS = {
         ("F6_0.0", None, "1 ONE MARK IS LEFT", "0.0", "Last frame of leave_board. The red cross.", [("eye", 724, 285, 85)]),
         ("F6_0.3", None, "2 THE TILT BACK", "0.0-0.65", "Down beside the site. The plan fades, houses sink, masses rise.", [("eye", 688, 330, 85)]),
         ("F6_0.65", None, "3 BESIDE IT", "0.65", "Still. It is ours for one last moment.", [("eye", 660, 390, 95)]),
-        ("F6_1.25", None, "4 IT GOES DARK", "0.7-1.25", "FOUND: the quarter dies back into their dark; who was taken goes out with it.", [("eye", 660, 390, 95)]),
+        ("F6_1.0", None, "4 IT GOES DARK", "0.7-1.25", "FOUND: it dies back street by street, the outer ones first; who was taken goes out with it.", [("eye", 660, 390, 95)]),
         ("F6_1.6", None, "5 THE DRAW-BACK", "1.25-2.1", "A hole in our lights. The HQ's bars break on the way, if it lost any.", [("eye", 675, 490, 85), ("arrow", 620, 420, 520, 230, W)]),
         ("F6_2.45", None, "6 THEY COME HOME", "2.1-2.7", "Padlocks off. Whoever is left walks back into the hand; who was taken lies there crossed.", [("eye", 330, 610, 110), ("arrow", 640, 480, 420, 600, W)]),
         ("F6_3.4", None, "7 YOUR MOVE", "2.7-3.4", "Lamps on. The lost site has one too: it can be tried again.", [("eye", 250, 645, 120)]),
