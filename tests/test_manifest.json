@@ -61,6 +61,10 @@
 			"seconds": 5.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_title_and_city.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_run_bridge.gd": {
 			"seconds": 12.0,
 			"tier": "fast"

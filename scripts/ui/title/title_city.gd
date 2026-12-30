@@ -57,7 +57,8 @@ func open(screen: Control, model: CityViewModel = null, stay: bool = false) -> v
 	show_from(now)
 
 
-## The ground of `model` from now on (null: nobody's yet but our HQ's), and the stand of the city view that belongs to it.
+## The ground of `model` from now on (null: nobody's yet but our HQ's), and the stand of the city view that belongs to it. The camera
+## stays where it is.
 func take(model: CityViewModel) -> void:
 	_model = model
 	if _model == null:
@@ -68,9 +69,12 @@ func take(model: CityViewModel) -> void:
 	world.keep_home(world.at(CityViewModel.HOME))
 	world.finish_home()
 	world.set_spots([])
-	var r := world.rest(_model)
+	var stood := world.shown()
+	var r := world.rest(_model)  # it moves the camera to measure
 	rest = WorldPose.new(Vector3(r.x, 0, r.y) * world.look.metre, world.look.yaw_deg, world.look.pitch_deg, r.z * world.look.metre, 0.0)
 	_lit = -1.0
+	if stood != null:
+		show_from(stood)
 
 
 ## The camera stands at `pose`, and the city has the light that belongs to it.
