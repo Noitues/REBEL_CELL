@@ -11,8 +11,8 @@ const CAR := preload("res://assets/raid/props/car.glb")
 const GONE := 0.5
 ## Seconds an effect may still have to run when it is shown at once.
 const ALL := 1000.0
-## An effect is at a city point when one of its own is this near (metres).
-const THERE := 48.0
+## An effect comes to a city point when its street is this near (metres): those who stand abreast at its end are in it too.
+const THERE := 80.0
 ## The light that runs with the fire: how long (seconds) a place shines more as it comes, how far ahead of it, and how much.
 const RUNNING := 0.55
 const RUNNING_EARLY := 0.12
@@ -321,7 +321,7 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 		var h := look.flame_high.x * lerpf(0.55, 1.5, pow(luck(i + 71), 2.0)) * look.metre
 		list.append([p.dot(toward), p, 0.3, h, Color(takes("FIRE", p.distance_to(from)), luck(i + 5) * 0.34, 0.0, p.distance_to(from))])
 	list.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))  # the nearer over the farther: one bed
-	var q := _swarm(card, FLAME, list.size(), OVER + 1)
+	var q := _swarm(card, FLAME, list.size(), OVER + 2)
 	var mm: MultiMesh = q["mm"]
 	for i in list.size():
 		var p: Vector2 = list[i][1]
@@ -473,11 +473,6 @@ func stand_in(out: PackedVector4Array, low: bool) -> void:
 	for q: Dictionary in _foams.values():
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"stands", out)
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"over", 1.0 if low else 8.0)
-
-
-## Every effect at its end state at once.
-func settle() -> void:
-	_sweep(ALL)
 
 
 ## Moves every effect on by `delta` seconds and frees what is gone.

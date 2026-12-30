@@ -1,0 +1,4 @@
+# Group "runend": how a run ends
+Read `HELPER.md` first. Edges D3 (fight lost to run end), D4 (run won, or given up, to run end), H5 (last runner lost, or campaign abandoned). Three endings that look alike today must be told apart in half a second: won (this place is ours now), gave up (we got out), lost (this person is gone for good; the browser rules, see `../FLOW.md`).
+A person crosses these edges: the photo at the wheel is the photo in the city. 0s and 1s mean something ends. Words: TAKEN, DOWN, never "seized". The hand-over ends where the dive backwards to the city begins (E1, boarded later): say exactly what is on screen there.
+Files: `scripts/ui/netrun_scene.gd` (`_show_end` and what follows), `combat_scene.gd` (its endings only), `campaign_end/`. The group "rooms" also works in `netrun_scene.gd`: keep to your functions and commit small. D1 (won fight to reward) and H4 (HQ falls) are good: join them, do not change them.

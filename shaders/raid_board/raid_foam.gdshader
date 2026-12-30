@@ -113,13 +113,14 @@ void fragment() {
 	col += vec3(0.9, 0.3, 0.04) * col * (ahead < glow_far * 0.45 ? 2.6 : (ahead < glow_far ? 1.0 : 0.0)) * step(own_heat, 0.06); // its light on what is next
 	vec3 fold = mix(ink, col * 0.45, 0.4 * close); // lump against lump is a fold, no outline
 	col = mix(fold, col, smoothstep(0.1, 0.17, 0.5 * flat_one + dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));
+	float glows = heat > 0.01 && own_heat < 0.4 ? 1.0 : 0.0; // what glows is as bright far off, and beside a quiet city
 	col += rb_fire(at.xz, rc_time(TIME)) * 0.3 * step(-0.15, lit);
 	float near = 9.0, out_there = smoothstep(18.0, 62.0, away);
-	col *= mix(vec3(1.0), vec3(0.27, 0.37, 0.46), floor(out_there * 3.0 + 0.4 * seed) / 3.0 * (1.0 - 0.6 * young)); // brightest where it burst
+	col *= mix(vec3(1.0), vec3(0.27, 0.37, 0.46), floor(out_there * 3.0 + 0.4 * seed) / 3.0 * (1.0 - 0.6 * young) * (1.0 - glows)); // brightest where it burst
 	for (int i = 0; i < 12; i++) {
 		if (stands[i].z > 0.0) near = min(near, distance(at.xz, stands[i].xy) / (stands[i].z * shuts));
 	}
 	col *= near + (each - 0.5) * 0.5 < 1.05 ? 0.36 : (near + (each - 0.5) * 0.6 < 1.5 ? 0.66 : 1.0);
-	ALBEDO = col * mix(0.9, 1.0, young) * rb_hush(at.xz) * mix(1.0, 0.45, rb_dark(at.xz));
+	ALBEDO = col * mix(0.9, 1.0, young) * mix(rb_hush(at.xz), 1.0, glows) * mix(1.0, 0.45, rb_dark(at.xz));
 	ALPHA = 1.0; // drawn after the blueprint, which shows through walls
 }

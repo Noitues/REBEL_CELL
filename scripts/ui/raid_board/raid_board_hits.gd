@@ -96,9 +96,11 @@ func strike(p_model: RaidBoardModel, before: Dictionary, now: Dictionary, walk: 
 		if q["kind"] == "FOAM":
 			stage.props.debris.throw(Vector3(at.x, 0, at.y) * look.metre, FOAM_FLUNG, "FOAM")
 		var lit := {}
+		var stands := {}
 		for u: Dictionary in now["units"]:
 			var id := int(u["id"])
 			if (q["us"] as Array).has(id):
+				stands[id] = int(u["corner"])
 				var far := model.corners[int(u["corner"])].distance_to(at)
 				var run := look.hit_hold + (0.0 if q["kind"] == "ORDERS" else far / look.spread_speed)  # orders come by radio
 				if q["kind"] in ["FOAM", "FIRE"]:
@@ -111,7 +113,20 @@ func strike(p_model: RaidBoardModel, before: Dictionary, now: Dictionary, walk: 
 		var groups := lit.keys()
 		groups.sort_custom(func(a: int, b: int) -> bool: return lit[a] < lit[b] or (lit[a] == lit[b] and a < b))
 		for i in groups.size():
-			_flares.append({"at": model.corners[groups[i]], "t": -float(lit[groups[i]]), "share": FLARE_KNOCKS[mini(i, FLARE_KNOCKS.size() - 1)]})
+			_flares.append({"at": model.corners[groups[i]], "t": -float(lit[groups[i]]), "corner": groups[i], "ids": (q["us"] as Array).filter(func(id: int) -> bool: return stands[id] == groups[i]), "share": FLARE_KNOCKS[mini(i, FLARE_KNOCKS.size() - 1)]})
+
+
+## Unit `id`, which one of these is on its way to, stands at city point `at`: there it is in `wait` seconds.
+func meet(id: int, wait: float, at: Vector2) -> void:
+	if not _reached.has(id) or not stage.figures.knocks.has(id):
+		return
+	_reached[id] = -wait
+	stage.figures.knocks[id]["after"] = wait
+	for q in _flares:
+		var ids: Array = q["ids"]
+		if ids.has(id) and ids.all(func(other: int) -> bool: return float(_reached[other]) <= -wait):  # the first of its group
+			q["t"] = -wait
+			q["at"] = at
 
 
 func clear() -> void:

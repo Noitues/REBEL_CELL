@@ -1,0 +1,73 @@
+# Storyboard programme (designer 2026-12-30)
+Every sequence of the raid and every transition between game modes is storyboarded, reviewed, built and shown to the designer as a film (designer 2026-12-30: a video of each is enough; a browser build with shortcuts is paused, its brief is kept).
+The orchestrator reviews and approves; nothing is built from an unapproved board.
+
+## Stages of a sequence
+`listed` > `boarded` > `approved` > `built` > `joined` (merged, tests pass) > `compared` (blind critics, old against new) > `done`
+
+## Order of work
+1. Flow map of all modes and transitions, with gaps. Raid boards in four groups.
+2. Review: the orchestrator, then the cohesion lead over ALL boards together (one language, one rhythm over a whole campaign).
+3. Detailed boards of every transition. City view and netrun choice first: that screen's own design is the largest known gap.
+4. Shared pieces first (cue player, camera keys, transition stage, marks), then sequences in groups that do not share files.
+5. A film of every sequence, old beside new, after every group that is joined.
+6. Work that needs a machine (building, filming, long tests) goes to helper cloud sessions, a branch each (`claude/helper-*`, set up by `tools/cloud/setup.sh`); the orchestrator joins them.
+
+## Status
+| Sequence | Stage | Notes |
+|---|---|---|
+| raid: FLASHOVER | approved, being built | the pilot |
+
+## Rulings of the orchestrator on the flow map (2026-12-30; the designer can overrule any of them)
+1. The spine is option 1 of `FLOW.md`: ONE CITY, DOWN IS IN. No cuts between modes. Place crosses city edges, person crosses netrun edges.
+2. Jack in (B3): the locked dive stays; a 4 s version for later runs is boarded beside it for the designer to choose.
+3. The city view may show the Heat a run adds and the raid it draws: facts of the rules, shown as marks, never as advice.
+4. Our plan is yellow pencil everywhere. "Act" = a new tier or the corp HQ opening. No hideout hub. No raids in the middle of a run (F8 is not boarded).
+5. City edges are boarded and tried in a lab on the browser city (`tools/raid_board_lab/fixtures/city.json`, drawn by `RaidBoardMesher` / `RaidBoardStage`), not on the old one.
+6. Shared once: a camera path from pose to pose that any press ends, and one layer for what crosses an edge. Built by the "doors" helper, used by all.
+
+## Groups of transitions
+| Group | Edges | Who | Stage |
+|---|---|---|---|
+| city: the city view and netrun choice itself | B1, B2, G5 | helper city | approved |
+| rooms: room to room | C1, C3, C5, C6, D2 | helper rooms | listed |
+| runend: how a run ends | D3, D4, H5 | helper runend | approved |
+| doors: into and out of the game, the shared pieces | A1, A2, A4, A5, P1 to P4, H7 | helper doors | approved |
+| answer: the city answers | E1, E2, G1, G3 | helper answer | listed |
+| cityraid: city and raid | F1, F2, F6, F7 | helper cityraid | listed |
+| firstnight: the start of a campaign | A3, A6, B4 | after city | listed |
+| end: won and lost | H1, H3, H6 | after city | listed |
+| stickers | G2 | after city | listed |
+
+## Always within reach (designer, 2026-12-30)
+The designer confirmed "down is in" and added: "Several UI aspects should be always available like the pause menu, like the HQ panel, crew panel, etc. they all provide information necessary for players to understand their power, abilities, and options during raids, netrun combats. Only not available while in the title screen."
+So everywhere but the title: pause, HQ, crew (and what else the group "panels" finds) open over whatever is going on, from the same place on the screen and the same key, and close back to exactly the same state. They are things laid over the city, not places: the camera stays, nothing cuts. In a fight, a netrun and a raid they inform; what may be changed where follows the rules, never the panel.
+Every board leaves their fixed place on the screen free and says what happens when one is opened in the middle of it.
+
+| Group | Edges | Who | Stage |
+|---|---|---|---|
+| panels: always within reach | HQ, crew, deck and powers, Heat and raid, pause (P1 with doors), from every mode | helper panels | approved |
+
+## Rulings on raid group 1, opening and walking (2026-12-30)
+Boards in `raid/` (`group_1_opening.md` first). Approved as drafts; the check of all raid boards together comes before building.
+Bridges follow the rules (raised only while they walk). What the order hides stays hidden: a black bar for group 3 and no ring until group 2 has come. START takes the first step. Holding STEP runs. The line that brings the next group sooner is not drawn. KILL SWITCH may hit a unit that is not on the map yet.
+
+## Rulings on group runend (2026-12-30)
+D3, D4 and H5 are approved. The browser rules say of giving up: the runner "is lost for good". So giving up plays DOWN without the fight (2.8 s); OUT is not built. The report page goes, its numbers are on hover and in the crew panel. Group rooms keeps the street alive behind the rooms.
+
+## Rulings on raid group 2, traps and units, and group 4, endings (2026-12-30)
+Group 2: all five defaults of `raid/group_2_traps.md` are right. Only NAMED combos open the camera. Build its step 1 (facts and marks without a camera) first.
+Group 4: the windows say it (amber ours, cold white they are inside, orange we burned it). The site no longer bursts into 0s and 1s: digits stay for units, people and the HQ, so that a lost person is seen. CELL HOLDS for the HQ, ALL BURNED for sites. No red cross and no bonfire on an HQ that stands. The rules stay as they are.
+Raid entry: it starts from the city view's REST pose (`transitions/poses.md`), so `RaidBoardStage.arrive()` gets a start pose from outside.
+The panels' three stickers hang at x 926 to 1078, y 0 to 52 in every mode; group 1's proposal for the left edge is void.
+
+## Rulings on group city (2026-12-30)
+The city view, B1, B2, G5 and the poses are approved: A LIT GROUND is the ground, C SEND SOMEBODY the gesture, B only as a red dashed line when a run crosses a raid line.
+Facts from the browser rules (`growth.js`): Heat of a run, won or lost: tier 1 +7, tier 2 +8, tier 3 +10, a site we had and lost +12 (always a tier 1 run, can be tried again). Raids at 25, 50, 75, 100, after that with every run. Tier 2 opens after two of tier 1, tier 3 and their HQ after three of tier 2. A win gives one level; tier 2 and 3 also one raid upgrade and take a power from the boss; sometimes a recruit. The next raid's start, target and way are known before the run. HQ: repair 15 credits, 6 more each time, gives 5 %; recruit 40, 25 more each time; pulling somebody out of a site costs 16, 24, then 32 Heat. Nothing else is sold in the city; implants and cards are bought on the street.
+The look is not approved yet: our ground reads as a green carpet. It has to be the raid's night city, gritty, with ink and neon.
+
+## Rulings on group doors (2026-12-30)
+All nine boards and SHARED.md draft 2 are approved: in is down through the haze to our one light, out is up, and the light stays on. All five defaults stand. SaveService writes beside the old file and renames, and a failed save is said to the player. One holder keeps the finished city meshes for a session; its design belongs to group cityraid, everyone else borrows. The haze is night, not violet: nearly black blue, with hard steps, grain and the neon of the streets glowing through its lower edge (the designer: do not overuse purple).
+
+## Rulings on group panels (2026-12-30)
+Approved: three panels, PAUSE, HQ, CREW; the game stands still on the frame of the press and goes on from it; "only looking". All five defaults stand; a winner is locked at the site until the next raid is over (browser rules, checked). Added: HQ shows `/root`, the wheel of five wedges with its stickers, which crack at 80, 60, 40, 20 and 0 % of the HQ's health (this IS the HQ's health, in place of hearts), and what the boss has lost.
