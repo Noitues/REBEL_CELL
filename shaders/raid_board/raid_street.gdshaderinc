@@ -3,7 +3,8 @@
 const float CITY = 0.0, PLAN = 1.0, PLAN_TUNNEL = 2.0, PLAN_BRIDGE = 3.0, PLAN_DECK = 4.0, PLAN_SHUT = 5.0, BORDER = 6.0, DECK = 7.0;
 uniform vec3 asphalt : source_color = vec3(0.03, 0.04, 0.09);
 uniform vec3 plan_fill : source_color = vec3(0.03, 0.06, 0.12);
-uniform float low = 0.0; // down in the street the blueprint gives way to the road itself
+uniform float low = 0.0;
+uniform float stuff = 0.0; // down in the street the blueprint gives way to the road itself
 varying vec3 at;
 
 void vertex() {
@@ -31,7 +32,7 @@ void fragment() {
 		real *= 1.0 - 0.7 * (1.0 - smoothstep(0.0, 0.5, abs(fract(UV.x / 40.0) - 0.5) * 40.0)) * step(6.5, kind);
 		real = mix(real, vec3(0.3, 0.28, 0.24), 0.6 * (1.0 - smoothstep(0.02, 0.02 + aa, y)) * step(fract(UV.x / 17.0), 0.5));
 		real = mix(real, kind == DECK ? vec3(0.2) : vec3(0.35, 0.21, 0.03), 0.7 * smoothstep(0.86 - aa, 0.86, y) * (1.0 - smoothstep(0.92, 0.92 + aa, y)));
-		col = mix(col, real * mix(1.0, 0.35, dark), low);
+		col = mix(col, real * mix(1.0, 0.35, dark), stuff);
 		col *= rb_focus(at.xz);
 	} else if (kind == BORDER) {
 		float glow = 1.0 - y;
@@ -46,9 +47,9 @@ void fragment() {
 		if (kind == PLAN_BRIDGE) col += line * step(0.6, fract(UV.x / 9.0)) * 0.12;
 		if (kind == PLAN_DECK) col += line * step(0.5, fract((UV.x + UV.y * 13.0) / 14.0)) * 0.05;
 		if (kind == PLAN_SHUT) col = mix(col, vec3(0.35, 0.02, 0.02), step(0.5, fract((UV.x + UV.y * 13.0) / 18.0)) * 0.7);
-		a = max(0.9, rail) * (1.0 - low) + rail * low * 0.12;
+		a = max(0.9, rail) * (1.0 - stuff) + rail * stuff * 0.12;
 		col *= mix(1.0, 0.45, dark);
 	}
-	ALBEDO = col * rb_hush(at.xz) + rb_fire(at.xz, rc_time(TIME)) * (kind == BORDER ? 0.0 : mix(0.7, 0.3, low));
+	ALBEDO = col * rb_hush(at.xz) + rb_fire(at.xz, rc_time(TIME)) * (kind == BORDER ? 0.0 : mix(0.7, 0.3, stuff));
 	ALPHA = a;
 }

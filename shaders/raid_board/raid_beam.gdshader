@@ -7,5 +7,5 @@ uniform vec3 tone : source_color = vec3(1.0, 0.93, 0.7);
 void fragment() {
 	float edge = abs(UV.x - 0.5) * 2.0;
 	ALBEDO = tone;
-	ALPHA = (edge < 0.55 ? 0.5 : 0.26) * smoothstep(1.0, 0.45, UV.y);
+	ALPHA = (edge < 0.55 ? 0.42 : 0.2) * pow(max(0.0, 1.0 - UV.y), 1.4) * smoothstep(0.0, 0.06, UV.y);
 }

@@ -169,13 +169,15 @@ func _fit(screen: Vector2) -> void:
 	_aim()
 
 
-## The camera goes down into the street, `share` of the way; and things are `small` of the way (0 to 1) to the size that fits it.
-func _sink(share: float, small: float) -> void:
+## The camera goes down into the street, `share` of the way; things are `small` of the way (0 to 1) to the size that fits
+## it, and the city `stuff` of the way from the map's colours to what it is made of.
+func _sink(share: float, small: float, stuff: float = 1.0) -> void:
 	low = share
 	bulk = lerpf(1.0, look.low_bulk, small)
 	camera.yaw_deg = look.yaw_deg + look.low_turn * share
 	camera.pitch_deg = lerpf(look.pitch_deg, look.low_pitch, share)
 	_all(&"low", share)
+	_all(&"stuff", share * lerpf(look.stuff_least, 1.0, stuff))
 	props.low = share
 	props.bulk = bulk
 	works.bulk = bulk
@@ -211,7 +213,7 @@ func area_with(at: Vector2, wide: float, to: float) -> Rect2:
 ## The camera `share` of the way (0 to 1) from the whole raid to the city's rectangle `area` (metres) filling the screen.
 func push(area: Rect2, share: float) -> void:
 	var room := _room(camera.viewport)
-	_sink(share * (1.0 - smoothstep(look.low_wide.x, look.low_wide.y, area.size.x)), share * (1.0 - smoothstep(look.bulk_wide.x, look.bulk_wide.y, area.size.x)))
+	_sink(share * (1.0 - smoothstep(look.low_wide.x, look.low_wide.y, area.size.x)), share * (1.0 - smoothstep(look.bulk_wide.x, look.bulk_wide.y, area.size.x)), 1.0 - smoothstep(look.stuff_wide.x, look.stuff_wide.y, area.size.x))
 	camera.ortho = _home_ortho
 	camera.target = _home
 	var on := PackedVector2Array()

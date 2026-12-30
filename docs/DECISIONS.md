@@ -10467,3 +10467,8 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - What a container breaks out of the street is slabs, not pebbles, and stays round the spot; stones lie 4 s. Each blow at a roadblock shoves it (`ram_shove`) and throws stones and dust.
 - In the street a trap's sign stands upright and is at most `low_sign` of its size on the map. Units grow by `wide_figures` in the widest shots. The raid's end goes into the street
   (`door_wide`). The crew list has a dark backing. The order strikes a unit out as the container lands on it, not before.
+- Four critics then scored the new and the old frames blind (6 / 4.5 world, 6 / 4.5 effects and camera, 6 / 5.5 colour, 6.5 / 6 cohesion; new first). What they agreed on is done:
+  a close look frames the units first and the trap if it is near enough (`event_most` 440 x 330 m); the loop goes round the units; up close machines stand on the roadway of their corner's
+  streets and houses before a street are lower (`low_roof`); between 520 and 1000 m wide the city keeps the map's colours (`stuff_wide`, `stuff_least`), so the middle zoom is map, not mush.
+- Also: roof neon at a third of its strength and never cyan (cyan = streets in play); headlights fade out; beads on a dark pill; a container sinks in among lifted plates and its digits fly
+  as it lands; at the raid's end the site's sign hangs over the units. The order and the candle rest at 88 % light instead of 72 %.

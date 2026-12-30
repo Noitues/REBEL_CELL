@@ -26,3 +26,22 @@ Unit designs and red symbols; container; saloon cars; building kit; foam; fire r
 - The raid's gritty brick city and the violet neon city of the other screens are two cities (H). Which moves?
 - Dim the order sheet and candle while nobody uses them (C): they hold most of the light on the map.
 - Item 2 changes a timing that was approved.
+
+## Second review, 2026-12-30 (blind: the critics did not know which set was new)
+| Critic | New | Old |
+|---|---|---|
+| World and models | 6 | 4.5 |
+| Effects and camera | 6 | 4.5 |
+| Colour and light | 6 | 5.5 |
+| Cohesion | 6.5 | 6 |
+
+Done since (not scored again): closer looks that frame the units; loop round the units; units on the roadway, lower houses before it; the map's colours at the middle zoom; weaker roof neon;
+fading headlights; larger beads; the container among lifted plates; the site's sign over the units at the end. `second_pass.jpg`.
+
+Open, in order:
+1. Buildings are one kit: more roof types (water tanks, pipes, signs, no fans on every roof) and facades; no two alike side by side (W, HIGH).
+2. Atmosphere: rain, haze towards the top of the picture, one shop light per view that spills on the street (W).
+3. Smoke in 3-4 tall columns lit from below, drifting one way; foam in three clear tones with tapered ends and dirt at its foot (E H).
+4. The ram's own close look: barrier that breaks into slabs that stay (E). Dust in hard tones (H).
+5. Unit armour: harder shoulder plates, rust patches, darker joints (W).
+6. HUD: crew list on the Cell's navy glass with a cyan edge; trap names 6 px lower (H).

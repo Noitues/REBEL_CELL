@@ -12,7 +12,7 @@ uniform vec3 paint : source_color = vec3(0.62, 0.6, 0.55);
 uniform vec3 yellow : source_color = vec3(0.68, 0.5, 0.14);
 uniform vec3 lamp : source_color = vec3(1.0, 0.8, 0.5);
 uniform vec3 far_tone : source_color = vec3(0.03, 0.04, 0.09);
-uniform float low = 0.0; // 0 the map, 1 down in the street
+uniform float stuff = 0.0; // 0 the map, 1 down in the street
 uniform float metre = 0.1;
 uniform float road_half = 18.0;
 uniform float lamp_step = 64.0;
@@ -69,6 +69,6 @@ void fragment() {
 		}
 	}
 	if (kind == CORNER) col += lamp * (0.02 + 1.5 * col) * 0.16 * (1.0 - dark);
-	col = mix(rb_linear(far_tone) * (kind == WALK ? 1.5 : 1.0), col, low);
-	ALBEDO = col * rb_focus(at.xz) * rb_hush(at.xz) * mix(1.0, 0.35, dark) + rb_fire(at.xz, rc_time(TIME)) * mix(0.7, 0.35 + 3.0 * col.g, low);
+	col = mix(rb_linear(far_tone) * (kind == WALK ? 1.5 : 1.0), col, stuff);
+	ALBEDO = col * rb_focus(at.xz) * rb_hush(at.xz) * mix(1.0, 0.35, dark) + rb_fire(at.xz, rc_time(TIME)) * mix(0.7, 0.35 + 3.0 * col.g, stuff);
 }

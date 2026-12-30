@@ -28,7 +28,7 @@ const HIT := 0.45
 const START := 0.12
 ## Radians a second it turns; which way (from straight at the camera) one faces that has not gone anywhere yet.
 const TURN := 9.0
-const UNDER_BOX := 3
+const UNDER_BOX := 4
 const AT_REST := 0.6
 const TORCH := Vector2(95, 210)
 
@@ -136,7 +136,7 @@ func break_up(id: int, kind: String, tint: Color, flat: float = 1.0) -> bool:
 		var at: Vector3 = (model.get_node(String(q["part"])) as Node3D).global_transform * (q["at"] as Vector3)
 		var own := b.global_transform.affine_inverse() * at
 		var paint: Color = q["color"]
-		var after := look.break_flash + look.break_seconds * (clampf(own.y / 1.35, 0.0, 1.0) * 0.7 + 0.3 * RaidBoardEffects.luck(i))
+		var after := look.break_flash + look.break_seconds * (clampf(own.y / 1.35, 0.0, 1.0) * 0.7 + 0.3 * RaidBoardEffects.luck(i)) * (1.0 if flat >= 1.0 else 0.2)
 		spots.append({"at": at, "color": tint if paint.a > 0.1 and paint.a < 0.9 else Color(paint, 1.0), "after": after, "way": RaidBoardBits.thrown(Vector2(own.x, own.y - 0.5), i)})
 	bits.burst(spots, look.model_bit_high * look.body_high * bulk * look.metre, look.body_high * bulk * look.metre * 0.6)
 	for left: String in ["Beam", "Pool"]:

@@ -28,7 +28,7 @@ const ZONES := 3
 @export var deck_height: float = 14.0
 ## How deep the highway's walls hang below it, how high they stand above it, and how far apart its piers are (metres).
 ## The order and the candle while nobody points at them: this share of their light, so the board is what one looks at.
-@export_range(0.3, 1.0) var rest_light: float = 0.72
+@export_range(0.3, 1.0) var rest_light: float = 0.88
 @export var deck_deep: float = 3.0
 @export var deck_wall: float = 1.6
 @export var deck_step: float = 58.0
@@ -94,7 +94,10 @@ const ZONES := 3
 @export var dust_seconds: float = 1.9
 @export var dust_clouds: int = 34
 ## How wide the street cracks under a container (metres).
-@export var crack_wide: float = 190.0
+@export var crack_wide: float = 240.0
+## Plates of the street that stay lifted round a container, and how deep it sinks in (shares of its height).
+@export var plates: int = 11
+@export var box_sunk: float = 0.09
 ## How tall a TROOPER stands (metres: bigger than life, so it reads; the others in proportion), and between two units.
 @export var body_high: float = 84.0
 @export var body_gap: float = 96.0
@@ -114,7 +117,7 @@ const ZONES := 3
 ## The light a unit's machine throws on the street, in its corporation's vehicle colour (ART_BIBLE 2.4), and how wide.
 @export var pool_color: Color = Color(0.42, 1.0, 0.16)
 @export var pool_wide: float = 112.0
-@export_range(0.0, 1.0) var pool_strength: float = 0.09
+@export_range(0.0, 1.0) var pool_strength: float = 0.03
 ## The object a trap leaves at its corner (metres high, and how far beside the way it stands).
 @export var prop_high: float = 120.0
 @export var prop_side: float = -95.0
@@ -171,13 +174,16 @@ const ZONES := 3
 @export var close_seconds: float = 2.6
 @export var close_grow: Vector2 = Vector2(50, 40)
 @export var close_least: Vector2 = Vector2(180, 110)
-## It shows the place and whom it meets, up to `event_most` metres apart, and more of the raid as long as that stays within `close_most`.
+## It shows the place and whom it meets, the units first, up to `event_most` metres apart, and more of the raid as long as that stays within `close_most`.
 @export var close_most: Vector2 = Vector2(320, 220)
-@export var event_most: Vector2 = Vector2(900, 700)
+@export var event_most: Vector2 = Vector2(440, 330)
 ## How wide (metres) what the player looks at is, a step of the wheel each.
 @export var look_steps: PackedFloat32Array = [1100.0, 560.0, 200.0]
 ## Down in the street: the camera sinks and turns when what it shows is narrower than y metres, and is all the way down at x.
 @export var low_wide: Vector2 = Vector2(620, 1900)
+## Between these widths (metres) what things are made of gives way to the map's colours, as far as `stuff_least`.
+@export var stuff_wide: Vector2 = Vector2(520, 1000)
+@export_range(0.0, 1.0) var stuff_least: float = 0.35
 @export var low_pitch: float = 44.0
 @export var low_turn: float = 28.0
 ## What units and things there are of their size on the map, so they fit the streets.
@@ -188,7 +194,7 @@ const ZONES := 3
 @export var road_half: float = 27.0
 @export var road_lane: float = 18.0
 ## Buildings by them are no higher than this down there, and before a street only as high as leaves it in sight, but at least this.
-@export var low_roof: Vector2 = Vector2(24, 82)
+@export var low_roof: Vector2 = Vector2(13, 70)
 @export var lamp_step: float = 64.0
 @export var lamp_high: float = 26.0
 ## At the site when a raid ends there: how wide the view is (metres), and where across it the site stands (0 to 1), beside the report.

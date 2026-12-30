@@ -117,6 +117,16 @@ func crack(key: int, at: Vector3, at_once: bool) -> void:
 	mat.set_shader_parameter(&"grown", 1.0 if at_once else 0.0)
 	node.material_override = mat
 	add_child(node)
+	for i in look.plates:  # plates of the street stand up round it
+		var b := MeshInstance3D.new()
+		b.mesh = mesh_of(SLABS[i % 3])
+		var turn := TAU * i / look.plates + RaidBoardEffects.luck(i + key) * 0.4
+		var way := Vector2(cos(turn), sin(turn) * 0.75) * look.box_size.x * lerpf(0.52, 0.66, RaidBoardEffects.luck(i + 9)) * bulk * look.metre
+		var size := look.box_size.y * bulk * look.metre * lerpf(0.26, 0.5, RaidBoardEffects.luck(i + key + 3))
+		b.material_override = RaidBoardParts.skin(size, CRACK_ORDER + 1, true)
+		b.position = Vector3(way.x, size * 0.12, way.y)
+		b.basis = (Basis(Vector3.UP, -turn) * Basis(Vector3.BACK, lerpf(0.25, 0.6, RaidBoardEffects.luck(i + 40))) * Basis(Vector3.RIGHT, PI * 0.5)).scaled(Vector3.ONE * size)
+		node.add_child(b)
 	_cracks[key] = {"node": node, "mat": mat, "t": CRACKING if at_once else 0.0}
 
 

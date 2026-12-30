@@ -200,6 +200,7 @@ static func wants_close_look(now: Dictionary, seen_round: int) -> bool:
 ## `n` in a combo, as long as the look stays close. Under a container (`n` = -1) lie the units it met: the place says it all.
 func _event_area(at: Vector2, n: int) -> Rect2:
 	var box := Rect2(at, Vector2.ZERO)
+	var most := look.event_most
 	if n >= 0:
 		var named := {}
 		for c: Dictionary in _frame["combos"]:
@@ -213,9 +214,10 @@ func _event_area(at: Vector2, n: int) -> Rect2:
 				var caught: bool = int(u["hold"]) > 0 or int(u["back"]) > 0 or u["dark"]
 				met.append([0 if named.has(int(u["id"])) else (1 if caught else 2), there.distance_to(at), int(u["id"]), there])
 		met.sort()
-		for i in met.size():
-			if i == 0 or int(met[i][0]) < 2:
-				box = _with(box, met[i][3], look.event_most if i == 0 or int(met[i][0]) == 0 else look.close_most)
+		if not met.is_empty() and int(met[0][0]) < 2:  # whom it caught, then the place itself if it is near enough
+			box = Rect2(met[0][3], Vector2.ZERO)
+		for q in met.slice(0, 1) + met.filter(func(m: Array) -> bool: return int(m[0]) == 0) + [[0, 0, 0, at]] + met.filter(func(m: Array) -> bool: return int(m[0]) == 1):
+			box = _with(box, q[3], most if int(q[0]) != 1 else look.close_most)
 		for z: Dictionary in ((_frame["foams"] as Array) + (_frame["fires"] as Array)) if not (_frame["combos"] as Array).is_empty() else []:
 			if int(z["at"]) == n:
 				for c: float in z["area"]:

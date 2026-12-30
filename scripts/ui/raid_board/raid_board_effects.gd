@@ -17,8 +17,8 @@ const CORNER_REACH := 26.0
 ## Draw order: over the blueprint (1).
 const OVER := 3
 const SMOKE_OVER := 11
-## The burning car stands across the corner.
-const CAR_TURN := 0.7
+## The burning car shows its side to the camera, turned this much from it.
+const CAR_TURN := 0.35
 const BURNING := 2.1
 ## Smoke up close: puffs in a column, and every which hearth has one.
 const PUFFS := 14
@@ -184,7 +184,7 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 	var mm: MultiMesh = q["mm"]
 	for i in hearths.size() * each:
 		var n := i / each
-		var big := 1.5 if n == 0 else lerpf(0.55, 1.5, luck(n * 7 + 3))
+		var big := 0.8 if n == 0 else lerpf(0.55, 1.5, luck(n * 7 + 3))
 		var out := sqrt(luck(i + 11))
 		var p := hearths[n] + (Vector2.ZERO if n == 0 else Vector2(luck(n + 41) - 0.5, luck(n + 97) - 0.5) * look.foam_wide * 1.3)
 		p += Vector2.RIGHT.rotated(TAU * i / each + luck(i)) * out * look.hearth_wide * big * (0.7 if n == 0 else 1.0)
@@ -248,7 +248,7 @@ func _smoke(q: Dictionary, z: Dictionary, from: Vector2, hearths: PackedVector2A
 	skin.set_shader_parameter(&"fire_color", look.fire)
 	skin.set_shader_parameter(&"paint_all", look.burnt)
 	car.material_override = skin
-	car.transform = Transform3D(Basis(Vector3.UP, CAR_TURN).scaled(Vector3.ONE * long), Vector3(from.x, 0, from.y) * look.metre)
+	car.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(look.yaw_deg + look.low_turn) + CAR_TURN).scaled(Vector3.ONE * long), Vector3(from.x, 0, from.y) * look.metre)
 	(q["node"] as Node).add_child(car)
 	q["car"] = car
 

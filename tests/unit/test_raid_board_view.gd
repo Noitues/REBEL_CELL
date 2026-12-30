@@ -620,3 +620,19 @@ func test_the_order_strikes_a_unit_out_when_the_container_is_down_on_it() -> voi
 	assert_eq(column.stroke(2), 1.0)
 	column._process(0.3)
 	assert_eq(column.stroke(1), 1.0)
+
+
+func test_up_close_every_machine_stands_on_a_street_of_its_corner() -> void:
+	var view := _open("turn")
+	var marks := view.marks
+	for u: Dictionary in view._frame["units"]:
+		if u["out"] or int(u["corner"]) < 0:
+			continue
+		var home := view.model.corners[int(u["corner"])]
+		var on := marks._on_street(home + Vector2(37, 53), int(u["corner"]))
+		var least := INF
+		for i in (view.model.data["streets"] as Array).size():
+			var line := view.model.course(i)
+			for k in line.size() - 1:
+				least = minf(least, Geometry2D.get_closest_point_to_segment(on, line[k], line[k + 1]).distance_to(on))
+		assert_lt(least, view.look.road_half, "unit %d" % int(u["id"]))

@@ -33,7 +33,7 @@ const RAM_GAP := 1.1
 const RAM_RUN := 0.3
 ## How fast the blow of a ram passes, in runs.
 const RAM_KICK := 6.0
-const BEAD := Vector2(5.0, 13.0)
+const BEAD := Vector2(6.5, 17.0)
 const BAD_R := 1.5
 ## The phases after a raid: a play is kept.
 ## How far apart (in stickers) two plays on one spot are.
@@ -223,10 +223,15 @@ func _name_combo(jump: bool) -> void:
 
 ## The rectangle (px) of a combo's pencil loop: round its place and the units it caught that are still there, clear of the panels.
 func _loop_of(c: Dictionary) -> Rect2:
-	var pts := PackedVector2Array([_event_pixel(c)])
+	var pts := PackedVector2Array()
+	var turned: bool = (_now["units"] as Array).any(func(u: Dictionary) -> bool: return (c["us"] as Array).has(u["id"]) and int(u["back"]) > 0)
 	for u: Dictionary in _now["units"]:
-		if (c["us"] as Array).has(u["id"]) and int(u["corner"]) >= 0 and not u["out"]:
+		var too: bool = turned and int(u["back"]) > 0 and stage.near() >= 0.5 and _spots.has(int(u["id"])) and stage.room().has_point(stage.pixel(_spots[int(u["id"])]))
+		if ((c["us"] as Array).has(u["id"]) or too) and int(u["corner"]) >= 0 and not u["out"]:  # and whoever else turned round with them
 			pts.append(_at(int(u["corner"])) if stage.near() < 0.5 or not _spots.has(int(u["id"])) else stage.pixel(_spots[int(u["id"])]) - Vector2(0, stage.px(look.body_high * stage.bulk * 0.4)))
+	var place := _event_pixel(c)
+	if pts.is_empty() or stage.near() < 0.5 or stage.room().has_point(place):
+		pts.append(place)
 	var box := PencilShapes.bounds(pts)
 	var half := box.size * 0.58 + Vector2.ONE * COMBO_R * k()
 	if int(c["street"]) >= 0:  # round the whole container
@@ -342,10 +347,10 @@ func _lose_person(jump: bool) -> void:
 func _lay_end() -> void:
 	var r := look.site_px * 1.8 * k()
 	for i in _lost:
-		var at := _at(int(model.data["targets"][i]["corner"]))
+		var at := _at(int(model.data["targets"][i]["corner"])) + _lift()
 		_call.cross("lost%d" % i, Rect2(at - Vector2.ONE * r, Vector2.ONE * r * 2.0), GreasePencilMark.Ink.THREAT, 0.0, i + 1)
 	if _over_now and _now["result"]["clean"]:
-		_call.circle("back", _at(int((model.data["targets"] as Array).back()["corner"])), Vector2.ONE * r * 1.25, GreasePencilMark.Ink.PLAN, 4)
+		_call.circle("back", _at(int((model.data["targets"] as Array).back()["corner"])) + _lift(), Vector2.ONE * r * 1.25, GreasePencilMark.Ink.PLAN, 4)
 
 
 ## The frame on the board.
@@ -885,7 +890,7 @@ func _sites() -> void:
 		var city_at := Vector2(q["x"], q["y"])
 		var post := (model.data["places"] as Array).any(func(p: Dictionary) -> bool: return int(p["site"]) == i)
 		var crewing: bool = _now["phase"] == "crew" and post
-		var at := site_pixel(i) if crewing else stage.pixel(city_at)
+		var at := site_pixel(i) if crewing else stage.pixel(city_at) + _lift()
 		if not Rect2(Vector2.ZERO, size).grow(-r).has_point(at):
 			continue
 		var aimed := targets.has(city_at)
@@ -904,7 +909,12 @@ func _sites() -> void:
 			if not lost and not _over_now:
 				_crosshair(at, r * 1.55)
 		if aimed or crewing:
-			_name(at + Vector2(0, r * 2.05), q["name"], Palette.TEXT_HI)
+			_name(at + Vector2(0, r * (2.05 if _lift() == Vector2.ZERO else 2.75)), q["name"], Palette.TEXT_HI)
+
+
+## At the raid's end the site's sign hangs over the units that stand there, not on them.
+func _lift() -> Vector2:
+	return Vector2(0, -stage.px(look.body_high * stage.bulk * 2.7)) if _over_now and stage.near() >= 0.5 else Vector2.ZERO
 
 
 ## A site nobody holds yet: a dashed ring that turns, the cone of light they would stand in.
@@ -1004,6 +1014,7 @@ func _spread() -> Dictionary:
 	_bulk = stage.bulk
 	var ids: Array[int] = []
 	var at := PackedVector2Array()
+	var home := PackedInt32Array()  # their corners
 	var rams := {}  # street -> how many stand at its wall already: the next queues behind
 	for u: Dictionary in _now["units"]:
 		if u["out"] or int(u["corner"]) < 0:
@@ -1016,7 +1027,11 @@ func _spread() -> Dictionary:
 			rams[int(u["smash"])] = rank + 1
 			p = m - (m - p).normalized() * (look.body_high * stage.bulk * RAM_GAP + look.body_gap * stage.bulk * rank)
 		at.append(p + Vector2.RIGHT.rotated(ids.size() * 2.4) * 2.0)
+		home.append(int(u["corner"]))
 	for i in APART_TRIES:
+		if stage.near() >= 0.5:
+			for a in at.size():
+				at[a] = _on_street(at[a], home[a])
 		for a in at.size():
 			for b in range(a + 1, at.size()):
 				var d := at[b] - at[a]
@@ -1030,6 +1045,23 @@ func _spread() -> Dictionary:
 	for i in ids.size():
 		out[ids[i]] = at[i]
 	return out
+
+
+## `p`, or the nearest place to it on the roadway of a street of corner `n`: a machine does not stand among the houses.
+func _on_street(p: Vector2, n: int) -> Vector2:
+	var best := p
+	var least := INF
+	for i in (model.data["streets"] as Array).size():
+		var s: Dictionary = model.data["streets"][i]
+		if int(s["a"]) != n and int(s["b"]) != n:
+			continue
+		var line := model.course(i)
+		for k in line.size() - 1:
+			var on := Geometry2D.get_closest_point_to_segment(p, line[k], line[k + 1])
+			if on.distance_to(p) < least:
+				least = on.distance_to(p)
+				best = on
+	return best + (p - best).limit_length(look.road_half * 0.6) if least < INF else p
 
 
 ## Puts the models where their units are now: on the walk, at rest, or on the run at a wall.
@@ -1085,6 +1117,10 @@ func _holds() -> void:
 			continue
 		var c := look.trap_color(String(u["by"])) if String(u["by"]) != "" else look.jam
 		var at := stage.pixel(_spots[int(u["id"])]) + Vector2(0, BEAD.y * 1.5 * k())
+		var pill := Vector2((n - 1) * BEAD.y * 0.34, 0) * k()
+		for end: Vector2 in [-pill, pill]:
+			_over.draw_circle(at + end, BEAD.x * 1.5 * k(), Palette.VINYL_INK, true, -1.0, true)
+		_over.draw_line(at - pill, at + pill, Palette.VINYL_INK, BEAD.x * 3.0 * k())
 		for i in n:
 			var p := at + Vector2((i - (n - 1) * 0.5) * BEAD.y * 0.68 * k(), 0)
 			_over.draw_circle(p, BEAD.x * 1.0 * k(), Palette.VINYL_EXTRUDE, true, -1.0, true)
