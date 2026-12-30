@@ -42,7 +42,7 @@ void fragment() {
 	}
 	vec2 g = abs(fract(m / 100.0 - 0.5) - 0.5) * 100.0;
 	if (UV2.x < 2.5) col += vec3(0.05, 0.12, 0.16) * (1.0 - smoothstep(0.0, px * 1.2, min(g.x, g.y))) * 0.03 * (1.0 - stuff);
-	if (UV2.x < 2.5) col = mix(rb_quarter(col, at.xz, rb_dark(at.xz)) * 0.66, col, stuff);
+	if (UV2.x < 2.5) col = mix(rb_quarter(col, at.xz, 1.0) * 0.5, col, stuff);
 	if (UV2.x < 0.5) { // low sheds and yards where the city thins out: no house of it is known, but it is not nothing
 		vec2 b = m / vec2(58.0, 40.0), i = floor(b), f = abs(fract(b) - 0.5);
 		float one = rb_hash(i + 3.0), size = 0.24 + 0.2 * rb_hash(i + 11.0);
@@ -54,7 +54,7 @@ void fragment() {
 		vec2 slab = abs(fract(m / 9.0) - 0.5) * 9.0;
 		vec3 yard = mix(vec3(0.055), rb_linear(COLOR.rgb), 0.35) * (0.7 + 0.8 * rb_cloud(m * 0.06)) * (1.0 - 0.4 * 0.55 * smoothstep(4.5 - max(0.3, px), 4.5, max(slab.x, slab.y)));
 		float wet = rb_cloud(m * 0.035 + 9.0); // puddles, weeds and rubble in the yards
-		yard = mix(yard, yard * 0.4 + rb_neon(rb_hash(floor(m / 60.0))) * 0.022 * (1.0 - rb_dark(at.xz)) * step(0.45, rb_noise(m * vec2(0.3, 0.12))) + vec3(0.004, 0.01, 0.017), smoothstep(0.58, 0.6, wet)); // a puddle has some sign in it
+		yard = mix(yard, yard * 0.4 + rb_neon(rb_hash(floor(m / 60.0))) * 0.06 * (1.0 - rb_dark(at.xz)) * step(0.62, rb_noise(m * vec2(0.5, 0.1))) + vec3(0.004, 0.01, 0.017), smoothstep(0.58, 0.6, wet)); // a puddle has some sign in it
 		yard = mix(yard, vec3(0.03, 0.045, 0.018), step(0.7, rb_noise(m * 0.5)) * step(wet, 0.42));
 		yard *= 0.88 + 0.24 * step(0.5, rb_hash(floor(m / 9.0)));
 		float park = step(0.42, rb_hash(floor(m / 120.0) + 5.0)); // some are car parks
@@ -63,6 +63,6 @@ void fragment() {
 		col = mix(col, yard, stuff);
 	}
 	float torch = rb_torch(at.xz);
-	col = col * mix(1.0, 0.25, rb_dark(at.xz) * (1.0 - torch)) * (1.0 + 5.0 * torch * stuff) * rb_focus(at.xz) * rb_hush(at.xz);
+	col = col * mix(1.0, 0.25, rb_dark(at.xz) * (1.0 - torch)) * mix(vec3(1.0), vec3(6.4, 5.7, 4.2), torch * stuff) * rb_focus(at.xz) * rb_hush(at.xz);
 	ALBEDO = col + rb_fire(at.xz, rc_time(TIME)) * mix(0.6, 0.35, stuff);
 }

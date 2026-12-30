@@ -199,7 +199,7 @@ func _spill(z: Dictionary, jump: bool) -> Dictionary:
 		var p := pts[i / rows] + side
 		spots.append(p)
 		(q["mm"] as MultiMesh).set_instance_transform(i, Transform3D(turned.scaled(Vector3.ONE * r * look.metre), Vector3(p.x, up, p.y) * look.metre))
-		(q["mm"] as MultiMesh).set_instance_custom_data(i, Color(p.distance_to(from), luck(i + 5), 0.0))
+		(q["mm"] as MultiMesh).set_instance_custom_data(i, Color(p.distance_to(from), luck(i + 5), 0.0, 0.0 if kind < 4 else 1.0))
 	q["spots"] = spots
 	q["from"] = from
 	q["burnt"] = -1.0
@@ -214,7 +214,7 @@ func _spill(z: Dictionary, jump: bool) -> Dictionary:
 func _burn(q: Dictionary, from: Vector2) -> void:
 	var spots: PackedVector2Array = q["spots"]
 	for i in spots.size():
-		(q["mm"] as MultiMesh).set_instance_custom_data(i, Color(spots[i].distance_to(q["from"]), luck(i + 5), spots[i].distance_to(from)))
+		(q["mm"] as MultiMesh).set_instance_custom_data(i, Color(spots[i].distance_to(q["from"]), luck(i + 5), spots[i].distance_to(from), 0.0 if i % FOAM_ROWS < 4 else 1.0))
 	q["burnt"] = 0.0
 	q["left"] = GONE * 4.0
 

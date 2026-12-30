@@ -44,6 +44,7 @@ const ZONES := 3
 @export var fill_high: Vector2 = Vector2(16, 34)
 @export_range(0.0, 1.0) var fill_open: float = 0.14
 ## And what stands in the yards that are left: a place for it (metres), and how many stay empty.
+@export var thin_least: float = 8.0
 @export var yard_step: Vector2 = Vector2(15, 24)
 @export_range(0.0, 1.0) var yard_open: float = 0.08
 ## Bins there, and how wide the wall of the river is (metres).
@@ -96,7 +97,7 @@ const ZONES := 3
 
 @export_group("Events")
 ## How far the rest of the city steps back for an event, and for how long.
-@export_range(0.0, 1.0) var hush: float = 0.22
+@export_range(0.0, 1.0) var hush: float = 0.32
 @export var hush_seconds: float = 1.7
 ## Foam: metres between its bubbles along a street, how wide it spreads, bubble radius (least, most), metres a second.
 @export var foam_step: float = 9.0
@@ -132,6 +133,7 @@ const ZONES := 3
 ## Plates of the street that stay lifted round a container, and how deep it sinks in (shares of its height).
 @export var plates: int = 11
 ## A container that has landed stands on its corner by this much (radians): the street gave way under it.
+@export var box_paint: Color = Color(1.3, 1.24, 1.16)
 @export var box_tilt: float = 0.11
 @export var box_sunk: float = 0.14
 ## How tall a TROOPER stands (metres: bigger than life, so it reads; the others in proportion), and between two units.
@@ -198,7 +200,7 @@ const ZONES := 3
 @export var ram_shove: float = 5.0
 ## The blow that breaks a roadblock: seconds from the run-up to the crash, how far back it starts (body heights), how long the camera stays.
 @export var ram_charge: float = 0.7
-@export var ram_back: float = 0.45
+@export var ram_back: float = 0.7
 @export var ram_stay: float = 2.2
 @export var ram_look: Vector2 = Vector2(110, 69)
 @export var chunks: int = 26

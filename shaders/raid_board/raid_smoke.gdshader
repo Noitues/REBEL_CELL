@@ -23,21 +23,22 @@ void vertex() {
 	bool column = INSTANCE_CUSTOM.w < 0.0;
 	stack = column ? 1.0 : 0.0;
 	if (column) age = fract(rc_time(TIME) * 0.3 + seed);
-	float size = abs(INSTANCE_CUSTOM.w) * (column ? mix(0.45, 2.1, age) * (0.8 + 0.4 * rb_hash(vec2(seed, 3.0))) : mix(0.3, 1.0, pow(age, 0.6))) * ran * (1.0 - smoothstep(0.0, 1.0, out_share));
+	float size = abs(INSTANCE_CUSTOM.w) * (column ? mix(0.6, 1.45, age) * (0.8 + 0.4 * rb_hash(vec2(seed, 3.0))) : mix(0.3, 1.0, pow(age, 0.6))) * ran * (1.0 - smoothstep(0.0, 1.0, out_share));
+	if (column) size *= 1.05 * (1.0 - smoothstep(0.62, 1.0, age) * 0.85);
 	float turn = seed * 20.0 + age * 1.6;
 	mat3 spin = mat3(vec3(cos(turn), 0.0, sin(turn)), vec3(0.0, 1.0, 0.0), vec3(-sin(turn), 0.0, cos(turn)));
 	own = VERTEX;
 	way = spin * NORMAL;
 	round_way = spin * vec3(UV, UV2.x);
 	float torn = rb_hash(floor(round_way.xz * 2.6 + seed * 17.0) + floor(round_way.y * 2.6)); // no ball: its outline is ragged
-	vec3 body = VERTEX * mix(0.82, 1.2, torn);
+	vec3 body = VERTEX * mix(mix(0.82, 1.2, torn), mix(0.94, 1.08, torn), stack);
 	body.y *= 1.0 + 0.55 * stack;
 	vec3 foot = MODEL_MATRIX[3].xyz;
 	size *= bulk * (column ? 1.0 : smoothstep(0.8, 1.0, bulk));
 	vec3 climb = vec3(0.32 * age * age + 0.05 * sin(age * 9.0 + seed * 30.0), 0.2 + age, -0.1 * age) * INSTANCE_CUSTOM.z * (column ? mix(1.0, bulk, 0.55) : bulk);
 	if (column) climb.xz += vec2(0.16, -0.06) * age * INSTANCE_CUSTOM.z * bulk; // all lean the way the wind goes
 	if (column) climb.y *= 0.8; // close enough to be one column
-	if (column) climb += (vec3(rb_hash(vec2(seed, 1.0)), rb_hash(vec2(seed, 2.0)), 0.5) - 0.5) * size * 0.9;
+	if (column) climb += (vec3(rb_hash(vec2(seed, 1.0)), rb_hash(vec2(seed, 2.0)), 0.5) - 0.5) * size * mix(0.45, 0.95, age);
 	vec3 eye = INV_VIEW_MATRIX[2].xyz, mid = foot + climb;
 	for (int i = 0; i < 12; i++) {
 		if (stands[i].z <= 0.0) continue;
@@ -49,13 +50,13 @@ void vertex() {
 
 void fragment() {
 	float wearing = smoothstep(mix(0.45, 0.5, stack), 1.0, age);
-	if (rb_noise(own.xy * 3.0 + seed * 9.0) * 0.6 + rb_noise(own.zy * 5.0 + 3.0) * 0.4 < wearing * 0.95) discard;
+	if (stack < 0.5 && rb_noise(own.xy * 3.0 + seed * 9.0) * 0.6 + rb_noise(own.zy * 5.0 + 3.0) * 0.4 < wearing * 0.95) discard;
 	float lit = dot(way, normalize(vec3(-0.5, 0.75, 0.42)));
 	vec3 col = mix(tone * vec3(1.35, 1.1, 1.0), tone, smoothstep(0.0, 0.45, age)) * (lit > 0.6 ? 2.5 : (lit > 0.1 ? 1.4 : 0.8));
 	float hot = (1.0 - smoothstep(0.0, 0.5, age)) * smoothstep(0.55, -0.4, way.y);
-	col += mix(vec3(0.0), vec3(0.75, 0.22, 0.04), stack * (age < 0.2 ? 1.0 : (age < 0.42 ? 0.6 : (age < 0.62 ? 0.25 : 0.0))) * (way.y < 0.0 ? 1.0 : (way.y < 0.5 ? 0.5 : 0.06))); // lit from below
+	col += mix(vec3(0.0), vec3(0.75, 0.22, 0.04), stack * (age < 0.14 ? 0.9 : (age < 0.28 ? 0.45 : (age < 0.42 ? 0.15 : 0.0))) * (way.y < 0.0 ? 1.0 : (way.y < 0.5 ? 0.5 : 0.06))); // lit from below
 	col += fire_color * hot * (lit > 0.1 ? 0.35 : 0.6) * mix(1.0, 0.45, stack);
 	col *= mix(mix(0.85, 0.6, max(bulk, stack)), 1.0, smoothstep(0.08, 0.16, dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));
 	ALBEDO = col;
-	ALPHA = mix(0.97, 0.7, smoothstep(0.5, 1.0, age)); // it thins as it climbs
+	ALPHA = mix(1.0 - 0.3 * smoothstep(0.5, 1.0, age), 1.0, stack); // it thins as it climbs
 }

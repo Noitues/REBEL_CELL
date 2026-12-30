@@ -11,14 +11,14 @@ extends RefCounted
 
 const STEP_SWING := 0.5
 const KNEE_BEND := 0.9
-## A trooper that stands has one foot before the other, and is turned a little: neither leg hides the other.
-const STAND: Array[float] = [-0.5, 0.42]
+## A trooper that stands has both feet about level: a foot that is set back goes behind the body, seen from so high up.
+const STAND: Array[float] = [-0.1, 0.06]
 const CROUCH := 0.05
-const TURNED := 0.3
+const TURNED := 0.0
 const STEP_LIFT := 0.09
 const BOB := 0.03
 ## From a trooper's hip to its knee, for the leg on +x (as build_raid_units.py places them).
-const THIGH := Vector3(0.035, -0.215, 0.055)
+const THIGH := Vector3(0.1, -0.225, 0.06)
 ## Radians a wheel turns for one of the gait: a model covers GAIT_LONG heights in a full turn of it.
 const GAIT_LONG := 1.3
 const WHEEL_R := {"BIKE": 0.245, "TRUCK": 0.155}

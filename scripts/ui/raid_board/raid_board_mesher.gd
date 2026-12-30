@@ -184,7 +184,7 @@ func buildings(model: RaidBoardModel, area: Rect2) -> Array[ArrayMesh]:
 			foot = foot.duplicate()
 			foot.reverse()
 		if detail.has_point(foot[0]):
-			if _in_deck(foot, model):
+			if _in_deck(foot, model) or _area_of(foot) * 2.0 / PencilShapes.length_of(foot) < look.thin_least:  # and no house is a mere front
 				continue
 			foot = _clear_of_houses(foot, houses)
 			if foot.is_empty():

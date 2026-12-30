@@ -14,7 +14,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from raid_kit import *  # noqa: E402,F403
 
-HIP, KNEE = (.12, .53, -.01), (.20, .305, .05)
+HIP, KNEE = (.135, .53, -.01), (.235, .305, .05)
 
 
 def aerial(m, foot, tip):
@@ -34,11 +34,11 @@ def trooper():
         m.add(plated(hip.lerp(knee, .12) + Vector((s * .012, 0, .008)), hip.lerp(knee, .88) + Vector((s * .012, 0, .008)), .125, .105, .135), SHELL, bevel=.012)
         m.add(slab(ngon(8, .05), -.07, .07), IRON, put=at(*knee, ry=90), bevel=.008)
         m.part(f"shin{i}", knee)
-        foot = Vector((s * .30, .075, -.02 + s * .06))
+        foot = Vector((s * .355, .075, -.02 + s * .06))
         m.add(limb(knee, foot, .04, .036), DARK)
         m.add(plated(knee + Vector((0, -.015, .015)), foot + Vector((0, .015, .008)), .15, .135, .165), SHELL, bevel=.012)
         m.add(box(.10, .07, .05, .8), SHELL_2, put=at(knee.x, knee.y + .005, knee.z + .065, rx=-12), bevel=.01)
-        m.add(loft([cut(.155, .27, 0, .03), cut(.155, .27, .035, .03), cut(.11, .14, .085, -.01)]), SHELL, put=at(foot.x, 0, s * .06, ry=s * 12), bevel=.01)
+        m.add(loft([cut(.155, .27, 0, .03), cut(.155, .27, .035, .03), cut(.11, .14, .085, -.01)]), SHELL, put=at(foot.x, 0, s * .06, ry=s * 16), bevel=.01)
     m.part("body", (0, .55, 0))
     m.add(loft([cut(.15, .14, .475), cut(.24, .18, .52), cut(.22, .16, .575)]), DARK, bevel=.01)
     m.add(box(.12, .11, .04, .8), SHELL, put=at(0, .515, .10, rx=8), bevel=.01)
@@ -75,8 +75,8 @@ def trooper():
     m.add(box(.045, .11, .045), DARK, put=gun @ at(.04, -.075, 0, rz=12), bevel=.006)
     m.add(box(.13, .085, .045), DARK, put=gun @ at(-.21, -.012, 0), bevel=.01)
     m.part("head", (0, .93, .02))
-    skull = at(0, .085)
-    m.add(limb((0, .89, .01), (0, 1.03, .015), .05, .045, 8), DARK)
+    skull = at(0, .118)
+    m.add(limb((0, .89, .01), (0, 1.06, .015), .05, .045, 8), DARK)
     m.add(loft([cut(.12, .15, .925, .035, .5), cut(.165, .20, .955, .03, .5), cut(.17, .205, 1.01, .02, .5), cut(.12, .14, 1.065, .0, .5)]), SHELL, put=skull, bevel=.01)
     m.add(box(.045, .025, .17, .7), SHELL_2, put=skull @ at(0, 1.07, -.005, rx=6), bevel=.006)
     m.add(box(.16, .07, .055), DARK, put=skull @ at(0, .988, .115), bevel=.006)
@@ -115,6 +115,11 @@ def scout():
         m.add(limb((s * .06, .19, .32), (s * .09, .10, .43), .02, .016), DARK)
         m.add(limb((s * .09, .10, .43), (s * .04, .06, .50), .016, .008), IRON)
         m.add(box(.02, .035, .14), DARK, put=at(s * .195, .29, -.12), bevel=.004)
+    for s in (-1, 1):  # plates bolted on, and the seams between them
+        m.add(box(.13, .018, .17, .85), SHELL_2, put=at(s * .125, .378, .13, rz=-s * 14, rx=8), bevel=.008)
+        m.add(box(.10, .016, .12, .85), SHELL_2, put=at(s * .12, .372, -.27, rz=-s * 16, rx=-10), bevel=.008)
+        m.add(box(.012, .02, .34), DARK, put=at(s * .165, .352, -.05, rz=-s * 40), bevel=.003)
+    m.add(box(.26, .014, .014), DARK, put=at(0, .392, .055), bevel=.003)
     aerial(m, (-.10, .38, -.27), (-.14, .60, -.33))
     return m
 

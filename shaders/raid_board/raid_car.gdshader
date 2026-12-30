@@ -11,7 +11,7 @@ uniform vec3 hazard : source_color = vec3(1.0, 0.82, 0.3);
 uniform float lit = 1.0; // 0: parked, its lamps out
 uniform float line = 0.009;
 uniform float over = 6.0; // low roofs beside the street do not hide it (world units towards the camera)
-uniform vec4 kept_off[8]; // no parked car stands here (world x, z, how far round)
+uniform vec4 kept_off[12]; // no parked car stands here (world x, z, how far round)
 varying float seed;
 varying float taxi;
 varying float extra; // 1: a sign or tube of its own, that is lit parked or not
@@ -30,7 +30,7 @@ void vertex() {
 	VERTEX *= step(come, 0.985) * (1.0 - gone);
 	VERTEX.z -= come * come * 3.6;
 	VERTEX *= bulk * mix(1.0, 0.72, (1.0 - lit) * smoothstep(0.62, 1.0, bulk));
-	for (int i = 0; i < 8; i++) if (kept_off[i].z > 0.0 && distance(MODEL_MATRIX[3].xz, kept_off[i].xy) < kept_off[i].z) VERTEX *= 0.0;
+	for (int i = 0; i < 12; i++) if (kept_off[i].z > 0.0 && distance(MODEL_MATRIX[3].xz, kept_off[i].xy) < kept_off[i].z) VERTEX *= 0.0;
 	if (INSTANCE_CUSTOM.z > 0.5) VERTEX *= (INSTANCE_CUSTOM.z > 1.5) == (bulk < 0.62) ? 1.0 : 0.0; // some are of the map, some of the street
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	way = normalize(mat3(MODEL_MATRIX) * NORMAL);
@@ -51,7 +51,7 @@ void fragment() {
 	vec3 in_line = (1.0 - smoothstep(vec3(line), vec3(line) + px, far.xyz)) * clamp(vec3(line) / px * 1.6, 0.2, 1.0);
 	col *= 1.0 - 0.9 * max(in_line.x, max(in_line.y, in_line.z));
 	col *= mix(1.0, 0.45, rb_dark(at.xz)) * mix(0.62, 1.0, lit); // a parked one steps back
-	if (COLOR.a < 0.12) col = rb_linear(COLOR.rgb) * mix(0.25, 2.6, max(lit, 0.75 * extra * (1.0 - rb_dark(at.xz))));
+	if (COLOR.a < 0.12) col = rb_linear(COLOR.rgb) * mix(0.25, 2.6, mix(lit, 0.75 * (1.0 - 0.7 * rb_dark(at.xz)), extra));
 	else if (COLOR.a < 0.37) col = hazard * mix(0.12, 1.8, step(0.5, fract(rc_time(TIME) * 1.3 + seed)));
 	ALBEDO = (col + rb_linear(paint) * rb_fire_on(at, way, rc_time(TIME)) * step(0.5, COLOR.a)) * rb_hush(at.xz);
 	ALPHA = 1.0; // drawn after the blueprint, which shows through walls

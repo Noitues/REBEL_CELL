@@ -1228,7 +1228,7 @@ func _spread() -> Dictionary:
 	var ids: Array[int] = []
 	var at := PackedVector2Array()
 	var girths := PackedFloat32Array()
-	var apart := look.unit_px * k() * 2.5 / stage.px(1.0) if stage.near() < 0.5 else 0.0
+	var apart := look.unit_px * k() * 3.0 / stage.px(1.0) if stage.near() < 0.5 else 0.0
 	var home := PackedInt32Array()  # their corners
 	var rams := {}  # street -> how many stand at its wall already: the next queues behind
 	for u: Dictionary in _now["units"]:
@@ -1460,6 +1460,7 @@ func _holds() -> void:
 		_over.draw_line(at - pill, at + pill, Palette.VINYL_INK, BEAD.x * 2.0 * k())
 		for i in n:
 			var p := at + Vector2((i - (n - 1) * 0.5) * BEAD.y * 0.46 * k(), 0)
+			_over.draw_circle(p, BEAD.x * 0.8 * k(), Palette.STICKER_DIE_CUT, true, -1.0, true)
 			_over.draw_circle(p, BEAD.x * 0.56 * k(), c, true, -1.0, true)
 
 
@@ -1475,7 +1476,8 @@ func _unit(u: Dictionary, at: Vector2, count: int) -> void:
 		var n := mini(6, int(u["hold"]))
 		for i in n:
 			var p := at + Vector2((i - (n - 1) * 0.5) * 10.0 * k(), r * 1.5)
-			_icons.draw_circle(p, 6.0 * k(), Palette.VINYL_EXTRUDE, true, -1.0, true)
+			_icons.draw_circle(p + Vector2(0, 1.5) * k(), 6.4 * k(), Palette.VINYL_EXTRUDE, true, -1.0, true)
+			_icons.draw_circle(p, 5.8 * k(), Palette.STICKER_DIE_CUT, true, -1.0, true)
 			_icons.draw_circle(p, 4.2 * k(), c, true, -1.0, true)
 	elif int(u["next"]) >= 0 and _now["phase"] == "run" and _walked >= 1.0:
 		var way := model.path([int(u["corner"]), int(u["next"])])
@@ -1485,7 +1487,7 @@ func _unit(u: Dictionary, at: Vector2, count: int) -> void:
 	if count > 1:
 		var font := Palette.display()
 		var px := roundi(UiTheme.font_px(UiTheme.LABEL) * k())
-		var mid := at + Vector2(r * 1.05, r * 0.95)  # on its own dark tab, off the rim
+		var mid := at + Vector2(r * 1.35, r * 1.1)  # on its own dark tab, off the rim
 		var p := mid + Vector2(-font.get_string_size(str(count), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x * 0.5, font.get_ascent(px) * 0.42)
 		_icons.draw_circle(mid, px * 0.72, Palette.VINYL_INK, true, -1.0, true)
 		_icons.draw_string_outline(font, p, str(count), HORIZONTAL_ALIGNMENT_LEFT, -1, px, roundi(2 * k()), Palette.VINYL_INK)

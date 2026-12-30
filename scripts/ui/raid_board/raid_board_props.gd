@@ -36,7 +36,7 @@ const QUEUE := 0.7
 const KERB := 1.3
 ## A container's one bounce: seconds, metres.
 ## How many places parked cars keep clear of (as in raid_car.gdshader).
-const KEPT := 8
+const KEPT := 12
 const ARROWS_OVER := 60.0
 ## Headlights reach so far (share) when the first cars stand, and their full way after the jam has run this much further (metres).
 const LAMP_LEAST := 0.55
@@ -143,6 +143,9 @@ func keep_off(units: PackedVector4Array) -> void:
 	for n: int in _cars:
 		var at := _model.corners[n] * look.metre
 		out.append(Vector4(at.x, at.y, look.jam_queue * QUEUE * look.metre, 0.0))
+	for e: int in _boxes:
+		var at := at_street(e)
+		out.append(Vector4(at.x, at.z, look.box_size.x * 0.75 * bulk * look.metre, 0.0))
 	for u in units:
 		if u.z > 0.0:
 			out.append(u)
@@ -593,6 +596,7 @@ func _lift_shade(q: Dictionary) -> void:
 func _container(e: int) -> MeshInstance3D:
 	var node := _model_of("Container%d" % e, "box", BOX, look.box_size.y)
 	(node.material_override as ShaderMaterial).set_shader_parameter(&"wear", 0.75)
+	(node.material_override as ShaderMaterial).set_shader_parameter(&"paint_all", look.box_paint)
 	(node.material_override as ShaderMaterial).set_shader_parameter(&"stain", look.rust)
 	return node
 

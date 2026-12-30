@@ -12,4 +12,5 @@ void fragment() {
 	float r = length(p) / mix(0.3, mix(0.55, 1.0, rb_hash(vec2(k, 3.0))), pow(1.0 - f, 1.6)) + 0.0 * (rb_hash(vec2(floor(atan(p.y, p.x) * 5.0), 3.0)) - 0.5) * 0.45;
 	float left = 1.0 - age;
 	ALBEDO = tone * 2.2 * (r < 0.45 * left ? 1.0 : (r < 0.7 * left ? 0.5 : (r < 0.98 * left ? 0.2 : 0.0))) * left;
+	ALBEDO += tone * (length(p) < 0.32 ? 0.16 : (length(p) < 0.52 ? 0.07 : 0.0)) * left; // and the dust it lit
 }

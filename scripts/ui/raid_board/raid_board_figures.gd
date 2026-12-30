@@ -22,6 +22,8 @@ const MODELS := {
 }
 ## How much of a model the foam hides (share of its height).
 ## No two of them walk in step (radians of the gait).
+## Who stands keeps so much of the way it looked: from so high up a leg that is further off goes behind the body.
+const STAND_TURN := 0.12
 const OUT_OF_STEP := 2.1
 const SUNK := 0.16
 const SUNK_LOW := 0.06
@@ -238,7 +240,11 @@ func _live(id: int, q: Dictionary, delta: float) -> Dictionary:
 	st["go"] = move_toward(st["go"], 1.0 if went > 0.01 and float(q.get("ram", 0.0)) <= 0.0 else 0.0, delta / START)
 	st["ram"] = q.get("ram", 0.0)
 	st["t"] = _t + id * 1.9
-	st["yaw"] = rotate_toward(st["yaw"], _yaw(q, st["yaw"]), delta * TURN)
+	var goal := _yaw(q, st["way"])
+	st["way"] = goal
+	if went <= 0.01 and q["unit"]["kind"] == "TROOPER":  # who stands looks about, more or less to us: from there it has two legs
+		goal = wrapf(goal, -PI, PI) * lerpf(1.0, STAND_TURN, low)
+	st["yaw"] = rotate_toward(st["yaw"], goal, delta * TURN)
 	return st
 
 
@@ -318,7 +324,7 @@ func _add(id: int, kind: String, at: Vector2) -> void:
 	node.add_child(pool)
 	add_child(node)
 	_bodies[id] = node
-	_states[id] = RaidBoardPoses.rest().merged({"at": at, "gait": id * OUT_OF_STEP, "yaw": AT_REST * (1.0 if id % 2 == 0 else -1.0), "mat": mat, "rest": rest}, true)
+	_states[id] = RaidBoardPoses.rest().merged({"at": at, "gait": id * OUT_OF_STEP, "way": 0.0, "yaw": AT_REST * (1.0 if id % 2 == 0 else -1.0), "mat": mat, "rest": rest}, true)
 
 
 func _on_street(called: String, mesh: Mesh, shader: Shader, order: int) -> MeshInstance3D:

@@ -199,22 +199,22 @@ void fragment() {
 		vec3 ground = rb_linear(COLOR.rgb);
 		vec3 quarter = mix(ground / max(max(ground.r, ground.g), max(ground.b, 0.001)), vec3(0.62, 0.55, 0.9), 0.5);
 		float busy = rb_busy(at.xz), one = rb_hash(vec2(UV2.x, 3.0));
-		vec3 roof = mix(rb_quarter(ground, at.xz, unlit), rb_quarter(ground, at.xz - from_mid.xy * metre, 1.0) * 1.7, mark); // a big roof has one tone, the light lies round it
+		vec3 roof = rb_quarter(ground, at.xz - from_mid.xy * metre, unlit) * mix(1.0, 1.7, mark); // every roof has one tone, and its edge ends it
 		float hue = rb_noise(at.xz * 0.05 + 21.0);
 		vec3 glow_up = hue > 0.56 ? vec3(0.9, 0.12, 0.42) : (hue > 0.44 ? vec3(0.95, 0.45, 0.15) : vec3(0.08, 0.5, 0.6));
 		vec3 from_up = roof;
 		if (UV2.y > 2.5 && UV2.y < 3.5) { // the edge: a paler line, a tube on the big houses alone
 			vec3 crest = rb_hash(vec2(UV2.x, 13.0)) < 0.6 ? vec3(0.62, 0.1, 0.42) : vec3(0.75, 0.36, 0.09);
-			from_up = mix(roof * mix(1.0, 1.5, mark), crest * 0.5 * (1.0 - unlit), step(0.86, one) * mark);
+			from_up = mix(roof * mix(0.55, 1.5, mark), crest * 0.5 * (1.0 - unlit), step(0.86, one) * mark);
 		} else if (UV2.y > 1.5 && UV2.y < 3.5) from_up = roof * 0.94;
 		else if (UV2.y < 0.75) {
 			from_up = quarter * (out_dir.z > 0.6 ? 0.023 : (out_dir.x < 0.0 ? 0.03 : 0.018)) * (1.0 + 0.6 * busy);
 			from_up = mix(roof * 0.8, from_up * 1.25, mark); // small houses are one mass, only the big ones have walls to see
 			vec2 lot = vec2(UV.x, up) / vec2(26.0, 22.0), in_lot = fract(lot);
 			float lit_up = step(1.0 - 0.05 * busy - 0.03 * mark, rb_hash(floor(lot) + UV2.x)) * step(0.18, in_lot.x) * step(in_lot.x, 0.82) * step(0.25, in_lot.y) * step(in_lot.y, 0.8);
-			from_up += mix(vec3(1.0, 0.56, 0.2), vec3(1.0, 0.36, 0.5), step(0.82, one)) * lit_up * 0.8 * mark * (1.0 - unlit);
+			from_up += mix(vec3(1.0, 0.56, 0.2), vec3(1.0, 0.36, 0.5), step(0.82, one)) * lit_up * 0.6 * mark * (1.0 - unlit);
 			float shops = step(0.3, rb_hash(vec2(floor(UV.x / 26.0), UV2.x))) * step(up, 9.0) * step(0.5, busy); // the light of its shops lies along the street
-			from_up += glow_up * shops * mix(0.3, 1.0, mark) * (0.5 + 0.5 * busy) * (1.0 - unlit);
+			from_up += glow_up * shops * mix(0.2, 0.7, mark) * (0.5 + 0.5 * busy) * (1.0 - unlit);
 		} else if (UV2.y > 8.5) from_up = roof * 1.05;
 		else if (UV2.y > 3.5) from_up = roof * 1.04;
 		if (UV2.y > 0.75 && UV2.y < 1.5 && from_mid.z > 55.0) { // the roof of a hall: a rim, bays, skylights and a landing circle
@@ -232,7 +232,7 @@ void fragment() {
 		vec2 m = at.xz / metre, slab = abs(fract(m / 9.0) - 0.5) * 9.0;
 		vec3 paving = vec3(0.05, 0.051, 0.056) * (0.65 + 0.7 * rb_cloud(m * 0.06)) * (0.85 + 0.3 * step(0.5, rb_hash(floor(m / 9.0)))) * (1.0 - 0.4 * smoothstep(4.0, 4.5, max(slab.x, slab.y)));
 		paving = mix(paving, rb_neon(rb_hash(floor(m / 60.0))) * 0.05 * (1.0 - dark) + vec3(0.006, 0.013, 0.02), smoothstep(0.58, 0.6, rb_cloud(m * 0.035 + 9.0)));
-		paving *= mix(1.0, 0.35, dark * (1.0 - rb_torch(at.xz))) * (1.0 + 3.5 * rb_torch(at.xz));
+		paving *= mix(1.0, 0.35, dark * (1.0 - rb_torch(at.xz))) * mix(vec3(1.0), vec3(4.8, 4.2, 3.1), rb_torch(at.xz));
 		col = mix(col, paving * (UV2.y > 0.75 ? 1.0 : 0.4), sunk);
 	}
 	ALBEDO = col + mix(rb_fire(at.xz, rc_time(TIME)) * glow, near_fire, stuff);
