@@ -1,0 +1,101 @@
+# What is current
+
+One page that says which version of everything counts today, where it is, and what it replaced.
+**Read this before any other document, plate or screen.** When another document disagrees with this page, this page wins and the other one gets fixed.
+
+Last checked: 2026-12-30 (from the designer's words, the browser build J2.12, GitHub, and the log of the art session up to 2026-12-14).
+
+## How it is kept true
+1. **The newest word of the designer wins**, whatever file it is in. Then this page, then the browser build (rules only), then the newest approved plate (look only), then everything else.
+2. A ruling, a new build or a new plate changes this page **in the same commit** as the work. The old version moves to "Retired".
+3. Before using a plate, build or document: find it here. Not listed = ask or check its date, never assume.
+4. Every row has a date and a place. "Designer's computer" means it is **not on GitHub**: nobody else can see it.
+5. A picture says look OR rules, never both, unless this page says so.
+
+Certainty: **confirmed** = the designer's own words, or read in the build. **log** = found in the art session's log, not seen in the files yet. **open** = see "To settle".
+
+## The game
+| Part | Current version | Since | Where | Certainty |
+|---|---|---|---|---|
+| Rules of the whole game | Browser build **J2.12**, "Rebel Cell: joined campaign" | 28 Dec | [artifact](https://claude.ai/artifact/L9S74BbP2xTHd25q6wZCfD) (designer's account); source `tools/proto_web/` on the designer's computer | confirmed |
+| First corporation | **Solace** (Solace Biosystems). Its HQ is the Genome Core, the double helix | 30 Dec | `storyboards/plates/solace_hq_*.jpg` | confirmed |
+| Crew classes | **GUNNER, SAPPER, HACKER, FIXER**. Three given at the start | 29 Dec | `tools/fight_lab/fixtures/crew_facts.json` | confirmed |
+| Netrun fight | **Four-wedge**, engine v28: one ring of 12 wedges, 4 ours and 8 theirs at the start in most fights, four kinds (ATTACK, DEFEND, HEAL, STATUS), three needles, 3 energy, 5 cards, SEND IT | 30 Dec (engine 10 Dec) | `tools/fight_lab/RULES.md`, recorded fights in `tools/fight_lab/fixtures/` | confirmed |
+| Raid | **Slow Burn 13**: a column walks real streets in 3 groups, we place roadblocks and spring 5 traps by hand and burn evidence; 5 unit kinds, 6 site kinds | 28 Dec | rules and gaps: `handoff/raid_reintegration/ROADMAP.md`; recordings `tools/raid_board_lab/fixtures/` | confirmed |
+| Who can be destroyed in a raid | Only by the container, WIPEOUT, BACKFIRE and BUSY HANDS. A truck that rams a wall drives on | 29 Dec | as above | confirmed |
+| Campaign | Free city map in 3 tiers, Heat marks at 25 / 50 / 75 / 100, five tier 3 sites that each switch off one boss ability, `/root` wheel of five stickers, corp HQ | 28 Dec | facts in `storyboards/PROGRAM.md` | confirmed |
+| Boss of the Solace HQ | AUTOCLAVE, three phases | 10 Dec | `tools/fight_lab/fixtures/solace_boss*` | confirmed |
+
+## The look
+| Part | Current version | Since | Where | Certainty |
+|---|---|---|---|---|
+| How we move between modes | **No cuts.** One camera in one real city, from the title to the raid | 30 Dec | `storyboards/PROGRAM.md` (four rulings), `briefs/world.md` | confirmed |
+| Bar for polish | The netrun plates: street, HQ, city night | 30 Dec | `storyboards/plates/street_*`, `solace_hq_*`, `city_night`, `netrun_entry_sheet` | confirmed |
+| Fight screen | The spray-painted four-wedge ring | 30 Dec | plates `fight_*.jpg`; built in Godot on `port-campaign-b`, designer's computer | confirmed |
+| CREW, HQ, archive panels | **Composition notebook** | 30 Dec | `briefs/notebook.md`, plates `notebook_*.jpg`; built on `port-campaign-b`, designer's computer | confirmed |
+| `/root` wheel | DV8: torn paper wedges, spray and stencil on the marbled cover | early Dec | plate `notebook_root_wheel.jpg` | log |
+| Talent wheel | NF18 **Look B**, then its spray refined to NF21 C (NF22 kit), one family colour per talent | 10 Dec | plate `notebook_talent_wheel.jpg` (Look B, before the refined spray) | log |
+| Implants | 63 green chip stickers (NF42) | 12 Dec | plate `notebook_implant_stickers.jpg` | log |
+| Every sticker, everywhere | Hover: a corner peels. Pick and move: it lifts. Drop: slams down and dissolves into bits. **No acid green or other outline** | 11 Dec | `docs/STANDING_RULES.md` on `art-pass`, designer's computer | log |
+| Rarity | Colour of a spray halo behind the sticker, one size: uncommon dark blue, rare ochre, epic maroon, unique ink black. No word tags | 12 Dec | log only | log |
+| NULL wedge | Muted grey violet spray, circle and slash (NF23 A) | 10 Dec | plate `fight_null_wedge.jpg` | log |
+| Boss panel in a fight | A stolen corporate memo, large; an ability switched off by our sites is a black bar (NF41) | 11 Dec | log only | log |
+| Two hands | Ours: spray, stencil, stickers, cream tape, grease pencil. Theirs: clean, printed, cyan lines, documents | 11 Dec | `briefs/fight.md` | confirmed |
+| Raid: view | Top-down over the browser's real city, dark while planning; the camera dives only for the first trap of a turn, a named combo, a breaking roadblock, the end at the site | 29 Dec | `storyboards/raid/COHESION.md` | confirmed |
+| Raid: the city's drawing | Real night city with lit windows and neon, gritty; streets in play as cyan blueprint | 30 Dec | `storyboards/LOOK_SHEET.md` | **open 1** |
+| Raid: enemy symbols | Red, lit, part of the 3D model: TROOPER inverted trapezoid, SCOUT triangle, BIKE sideways 8, TRUCK square, COMMANDER star | 29 Dec | `storyboards/LOOK_SHEET.md` | confirmed |
+| Raid: trap hits | No sound | 29 Dec | | confirmed |
+| Words | A site we won is **TAKEN**, a runner lost in a netrun is **DOWN** (designer). A person caught in a raid is CAUGHT, a place we lose is LOST (orchestrator, so that TAKEN is only ever ours) | 30 Dec | | confirmed |
+| Pause, HQ, crew | Always within reach, except on the title | 30 Dec | `storyboards/PROGRAM.md` | confirmed |
+| Pause menu's look | Today's stickers on a terminal panel | Oct | in the game | **open 2** |
+
+## Where the code is
+| Branch | What | State |
+|---|---|---|
+| `main` | The Godot game before the browser rules | 26 Oct. **Old rules** |
+| `claude/great-hopper-hlkzqz` | This work: raid look, transitions, storyboards | current, PR #1 |
+| `claude/helper-*` | Parts of this work, joined one by one | current |
+| `port-campaign-b` | Godot with the four-wedge fight, notebook panels, campaign rules | **designer's computer only**; newest known 14 Dec |
+| `art-pass` | The art kit, plates, standing rules, approved plates | GitHub has **17 Nov**; newer on the designer's computer |
+| `art/fw1`, `art/wv1`, `port-b/s8f`, `claude/recursing-bhabha-971500` | Art and port branches named in the log | designer's computer only |
+
+## Retired: do not use as a guide
+| Retired | Replaced by | Still shown in |
+|---|---|---|
+| Two wheels, 30 ticks, enemy wheel and pointer | Four-wedge fight | `CLAUDE.md`, `GDD.md`, `MILESTONES.md`, `TECH_SPEC.md`, `STYLE_GUIDE.md`, `ART_BIBLE.md`, the game on `main` |
+| "Deface v3", the 12-wedge takeover plates (15 Nov) | plates `fight_*.jpg` | the art session's log |
+| The browser's fight picture as a look | It shows **rules only** | `plates/browser_*.jpg` |
+| Classes BREAKER, GHOST, RIGGER, OVERCLOCKER, PHANTOM, WRECKER, BOTNET, HIVEMIND | GUNNER, SAPPER, HACKER, FIXER | `content/classes/`, GDD, milestones |
+| The auto-battle raid (GDD 7), the Infected Tide of Solace, raid mocks A to N | Slow Burn 13 | `scripts/core/raid_*`, `scripts/*/solace_tide_*`; taken out only when the new raid is joined |
+| "Rebel Cell Campaign", "Campaign B" (10 Dec) as rules | Joined campaign J2.12 | artifacts |
+| Dark panels for CREW and HQ (30 Dec, our own first version) | Composition notebook | `claude/helper-panels` |
+| JACKED OUT, FLATLINED, SEIZED | TAKEN, DOWN | GDD, style guide |
+| Black, fog, wipes or doors that hide a load | One camera, no cut | boards of A1 to H7 drawn before the evening of 30 Dec |
+| Acid outline on a picked sticker; rarity rims, stripes and corner words | Sticker behaviour and halo above | the log |
+| Stickers for enemies, round TROOPER symbol, 0s and 1s for a site that ends | See "Raid" above | early raid boards |
+
+## Documents: how far each can be trusted
+| Document | Trust |
+|---|---|
+| `GDD.md` | **Rules of fight, classes, raid and campaign are out of date.** Pillars and tone still hold |
+| `MILESTONES.md` | History up to M14. Not the plan of today: that is `storyboards/PROGRAM.md` |
+| `TECH_SPEC.md` | Principles hold (deterministic core, RNG, saves). Descriptions of fight and raid do not |
+| `STYLE_GUIDE.md`, `ART_BIBLE.md` | Medium, colour meaning and tone hold. Screens and wheels are of October; newer rules are on the designer's `art-pass` |
+| `DECISIONS.md` | A log: read the newest entry on a subject. The designer's own copy is newer from November on |
+| `GAP_ANALYSIS.md`, `ART_REINTEGRATION_*`, `handoff/*` except `raid_reintegration/` | History |
+| `storyboards/*` | Current. In a conflict the last sections of `PROGRAM.md` win |
+
+## To settle (designer)
+1. **The raid's city.** On 12 December row (a) of RAID_R9 was approved ("This look is finally where I want it"): every building drawn as blueprint lines in its own colour over the real city at half strength (`plates/raid_r9a_2026-12-12.jpg`). It was drawn for the raid before this one. Since 29 December we build the real night city with lit windows, and only the streets as blueprint. Which one counts? Until answered: the newer one.
+2. **The pause menu:** a notebook page too, or as it is? Until answered: as it is.
+3. **Weapon and device stickers** (NF34 to NF38) belong to Campaign B's workshop. The joined build has no weapons. Read here as: not needed. Right?
+
+## When the designer's branches arrive
+- [ ] Look at size first; read single files, do not fetch `art-pass` whole (over 2.7 GB).
+- [ ] Compare each "log" row with the files; make it confirmed, or correct it.
+- [ ] Take over from `art-pass`: `STANDING_RULES.md`, `APPROVED_PLATES.md`, the newer `DECISIONS.md`.
+- [ ] Set "Where the code is" to what is really on GitHub.
+- [ ] Rewrite the GDD's fight, classes, raid and campaign from the browser build's rules.
+- [ ] `CLAUDE.md`: the first lines (30-tick wheels, current milestone) and this page first under "Read before working".
+- [ ] Mark `MILESTONES.md`, `GAP_ANALYSIS.md` and the old handoffs as history, at their top.
+- [ ] Every session, helper and art session starts from this page and changes it with its work.

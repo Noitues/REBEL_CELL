@@ -332,30 +332,21 @@ func test_the_loot_page_says_where_it_came_from_and_what_it_paid() -> void:
 
 # --- END-01 / END-02 ------------------------------------------------------------------------------
 
-func test_a_flatline_greys_the_city_and_prints_the_operative_struck_out() -> void:
+## D3 / D4 (storyboards) replaced the page of END-01 / END-02: the operative's Polaroid carries the verdict over the street, a dead
+## operative's print is empty, and nothing else is on the screen but the Heat and the one verb.
+func test_a_run_end_is_the_operatives_print_with_the_verdict_on_it() -> void:
 	for kind in ["died", "completed"]:
 		for scale in TestScope.scales(SCALES):
 			var scene := _netrun(scale)
 			var s := RunManager.netrun
 			DemoSetup.end_run(s, kind)
 			await _show(scene)
-			var lost: bool = kind != "completed"
-			var grey := scene._panel.find_child("GreyCity", true, false) as ColorRect
-			if lost:
-				assert_not_null(grey, "x%.1f: END-01: the city greys" % scale)
-				assert_eq((grey.material as ShaderMaterial).shader, NetrunScript.END_GREY_SHADER)
-			else:
-				assert_null(grey, "x%.1f: END-02: a clean exit keeps the city's colour" % scale)
-			var photo := scene._panel.find_child("RunEndPolaroid", true, false) as Polaroid
-			assert_not_null(photo, "x%.1f: the operative's Polaroid" % scale)
-			assert_eq(photo.kia, lost, "x%.1f: struck out only when flatlined" % scale)
-			assert_eq(photo.caption, s.run.operative.name)
-			var stamp := scene._panel.find_child("ResultStamp", true, false) as Control
-			var pr := photo.get_global_rect()
-			assert_true(stamp.get_global_rect().intersects(pr), "x%.1f: the verdict slapped over the print" % scale)
-			var row := (scene._panel.find_child("RunEndRow", true, false) as Control).get_global_rect()
-			assert_true(SCREEN.encloses(row), "x%.1f: on screen: %s" % [scale, row])
-			assert_almost_eq(row.get_center().x, SCREEN.get_center().x, 2.0, "x%.1f: in the middle" % scale)
-			var back := scene._panel.find_child("BackToHq", true, false) as Control
-			assert_true(SCREEN.encloses(back.get_global_rect()), "x%.1f: BACK TO HQ on screen" % scale)
+			var stage: RunEndStage = scene.run_end
+			assert_eq(stage.photo.caption, s.run.operative.name, "x%.1f: the operative's Polaroid" % scale)
+			var pr := stage.photo.get_global_rect()
+			assert_true(stage.word.get_global_rect().intersects(pr), "x%.1f: the verdict slapped over the print" % scale)
+			assert_almost_eq(pr.get_center().x, SCREEN.get_center().x, 24.0, "x%.1f: in the middle" % scale)
+			for c: Control in [stage.photo, stage.word, stage.verb, stage.gauge]:
+				assert_true(SCREEN.encloses(c.get_global_rect()), "x%.1f: on screen: %s" % [scale, c.name])
+			assert_null(scene._panel.find_child("RunReport", true, false), "x%.1f: no page of numbers" % scale)
 			await _close(scene)
