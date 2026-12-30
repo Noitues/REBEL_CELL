@@ -1,24 +1,19 @@
-"""Makes the sheets of the fight's boards (docs/storyboards/transitions/fight_*.jpg) from the grey-box stills of fight_stand.tscn.
+"""Makes the sheets of the fight's boards (docs/storyboards/transitions/fight_*.jpg).
 
-    python3 tools/fight_lab/make_fight_sheets.py <folder with the stills>
-
-Plain layout only: zones, sizes and order. It decides no look.
+    python3 tools/fight_lab/make_fight_sheets.py <room frames, see room_plates.py> <stills of fight_stand.tscn -- --out=...>
 """
-import math
 import sys
-from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from room_plates import *
 
-ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs/storyboards/transitions"
-FONTS = ROOT / "assets/fonts"
-PALE, YELLOW, CYAN, RED, GREY = (232, 234, 238), (255, 220, 60), (120, 215, 235), (255, 90, 80), (150, 158, 170)
-CX, CY, PX = 640, 332, 144.6  # the ring's middle on the still and pixels per metre (camera of staging a)
+PALE, YELLOW, RED, GREY, CYAN = (232, 234, 238), (255, 220, 60), (255, 90, 80), (158, 166, 178), (92, 205, 255)
+DOOR = (343, 22, 937, 660)  # the door's opening at rest
+SHARE = 0.625  # the ring's width by the back wall's
 
 
-def font(size, bold=False):
-    return ImageFont.truetype(str(FONTS / ("Anton-Regular.ttf" if bold else "IBMPlexSansCondensed-Medium.ttf")), size)
+def plain(size):
+    return ImageFont.truetype(str(ROOT / "assets/fonts/IBMPlexSansCondensed-Medium.ttf"), size)
 
 
 def words(d, x, y, text, f, fill, width):
@@ -34,119 +29,177 @@ def words(d, x, y, text, f, fill, width):
     return y + int(f.size * 1.22)
 
 
-def zone(d, box, title, lines=(), edge=CYAN):
-    d.rectangle(box, fill=(12, 17, 25, 215), outline=edge, width=2)
-    d.text((box[0] + 10, box[1] + 5), title, font=font(17, True), fill=edge)
-    y = box[1] + 30
-    for t in lines:
-        y = words(d, box[0] + 10, y, t, font(16), PALE, box[2] - box[0] - 18)
+def tint(im, rgb, k):
+    a = np.asarray(im).astype(float)
+    g = a.mean(axis=2, keepdims=True) * np.array(rgb) / 255.0 * 1.6
+    return Image.fromarray(np.clip(a * (1 - k) + g * k, 0, 255).astype("uint8"))
 
 
-def at(r, clock):
-    a = math.radians(-90 + 30 * clock)
-    return CX + r * math.cos(a), CY + r * math.sin(a)
+LIME = (190, 230, 90)
 
 
-def rest(src, notes=True):
-    """The fight at rest with every zone of the screen in its place (1280 x 720)."""
-    im = Image.open(src / "start_3.png").convert("RGB")
-    d = ImageDraw.Draw(im, "RGBA")
-    zone(d, (18, 16, 330, 84), "WE: DRIFT, 15 of 15", ["health as 15 pips; what this turn costs is struck"])
-    zone(d, (18, 94, 330, 158), "CREW, once each", ["HEX: jam 3     ROOK: charge 9"])
-    for i in range(5):
-        x, y = 18 + 160 * (i % 2), 170 + 148 * (i // 2)
-        zone(d, (x, y, x + 150, y + 138), "CARD %d" % (i + 1), ["name, what it adds for each of the four kinds"] if i == 0 else [])
-    zone(d, (178, 466, 328, 520), "DRAW 5  USED 0")
-    zone(d, (178, 530, 328, 604), "UNDO", ["Z"])
-    zone(d, (952, 66, 1262, 250), "THEY: NIGHT SHIFT", ["Its one sentence, always up: it attacks only every second turn, but twice as hard.",
-        "NOW: rests. NEXT: attacks."], (150, 225, 160))
-    zone(d, (952, 262, 1262, 356), "AFTER SEND IT", ["ours 6 to 6,  health 15 to 15", "point at a wedge: who does what to it"])
-    zone(d, (1010, 590, 1262, 690), "SEND IT", ["Space. The one loud thing at rest."], (255, 120, 190))
-    d.rectangle((926, 0, 1078, 52), outline=YELLOW, width=2)
-    d.text((936, 14), "PAUSE  HQ  CREW", font=font(16), fill=YELLOW)
-    return im
+class Rooms:
+    def __init__(self, folder):
+        self.f = folder
+        self.whole = {k: room(folder, k) for k in WALL}
+
+    def rest(self, kind="C1", level=0.42, pool=0.5):
+        return light(move(self.whole[kind + "_m180"], 1.16, 640, 360), level, pool)
+
+    def way(self, key, wheel, level=1.0):
+        x, y, w = WALL[key]
+        return put(light(self.whole[key], level, 0.0, drain=0.0), wheel, x, y, SHARE * w / (2 * R))
+
+    def won(self, share):
+        """The two leaves with half a ring each, `share` of the way into the wall, and the store behind them."""
+        base = tint(self.rest(level=0.62, pool=0.0), LIME, 0.55)
+        shut = put(base, ours12(), *C, 1.0)
+        out = shut.copy()
+        x0, y0, x1, y1 = DOOR
+        w, h = x1 - x0, y1 - y0
+        store = tint(self.whole["C1_m180"], LIME, 0.75).resize((int(h * 16 / 9), h), Image.LANCZOS)
+        store = store.crop(((store.width - w) // 2, 0, (store.width + w) // 2, h))
+        store.paste(Image.new("RGB", (w, 110), (52, 60, 34)), (0, h - 110))
+        for i in range(3):
+            c = card(i)
+            c = c.resize((int(c.width * 0.62), int(c.height * 0.62)), Image.LANCZOS)
+            ImageDraw.Draw(store).rectangle((w // 2 - 205 + 150 * i, h - 190, w // 2 - 95 + 150 * i, h - 60), fill=(24, 26, 24))
+            store.paste(c, (w // 2 - 150 + 150 * i - c.width // 2, h - 190 - c.height + 8), c)
+        out.paste(store, (x0, y0))
+        s = int(w / 2 * share)
+        out.paste(shut.crop((x0 + s, y0, 640, y1)), (x0, y0))
+        out.paste(shut.crop((640, y0, x1 - s, y1)), (640 + s, y0))
+        d = ImageDraw.Draw(out)
+        for x in (640 - s, 640 + s):
+            d.line((x, y0, x, y1), fill=(8, 8, 12), width=5)
+        return out
+
+    def leaving(self, share):
+        key = "C1_u62"
+        x, y, w = WALL[key]
+        out = tint(self.whole[key], LIME, 0.35)
+        k = w / 825.0
+        door = self.won(share).crop(DOOR)
+        out.paste(door.resize((int(door.width * k), int(door.height * k)), Image.LANCZOS), (int(x + (DOOR[0] - C[0]) * k), int(y + (DOOR[1] - C[1]) * k)))
+        return out
 
 
-def anatomy():
-    """One wedge, five times its size: where each fact sits and how big it is on the screen at 1280 x 720."""
-    im = Image.new("RGB", (1280, 720), (16, 20, 28))
-    d = ImageDraw.Draw(im, "RGBA")
-    for cx, us in ((330, True), (930, False)):
-        r0, r1, oy = 560, 1010, 1080
-        for a in range(-140, 141):
-            t = math.radians(a / 10 - 90)
-            d.line([(cx + r0 * math.cos(t), oy + r0 * math.sin(t)), (cx + r1 * math.cos(t), oy + r1 * math.sin(t))], fill=(220, 217, 208) if us else (68, 78, 92), width=5)
-        ink = (20, 20, 26) if us else PALE
-        f = font(92, True)
-        d.polygon([(cx, 128), (cx + 52, 218), (cx - 52, 218)], fill=ink)
-        d.text((cx + 100, 178), "1" if us else "1 x2", font=font(58, True), fill=ink, anchor="lm" if us else "lm")
-        d.text((cx - (0 if us else 70), 320), "8" if us else "12", font=f, fill=ink, anchor="mm")
-        if not us:
-            d.text((cx + 58, 322), "10", font=font(78, True), fill=(120, 235, 120), anchor="mm")
-            d.line([(cx - 122, 352), (cx - 22, 292)], fill=RED, width=7)
-        d.rectangle((cx - 60, 398, cx + 60, 452), fill=(60, 120, 215) if us else (90, 60, 150))
-        d.text((cx, 425), "BLOCK 2" if us else "JAM 1", font=font(28, True), fill=PALE, anchor="mm")
-        d.text((cx, 26), "OURS: light, ink on it" if us else "THEIRS: dark, light on it", font=font(26, True), fill=PALE, anchor="mm")
-    y = 560
-    for k, (t, s) in enumerate((("1  KIND", "sign at the rim, 28 px. What it does stands beside it: how much, and x2 if it acts twice."),
-                               ("2  HEALTH", "largest thing on the wedge, 30 px. What SEND IT makes of it: struck through, the new number beside it."),
-                               ("3  BLOCK, STATUS", "at the hub end, 18 px, only when there. Never more than two; the rest when pointed at."),
-                               ("4  WHO", "light or dark, and which side the ink is on: holds in grey and from afar."))):
-        x = 24 + 312 * k
-        d.text((x, y), t, font=font(24, True), fill=YELLOW)
-        words(d, x, y + 34, s, font(18), PALE, 290)
-    return im
-
-
-def sheet(name, title, sub, panels, cols=4):
-    w, h, cap = 1600 // cols, 0, 78
-    h = int((w - 8) * 9 / 16)
-    rows = -(-len(panels) // cols)
-    s = Image.new("RGB", (1600, 36 + rows * (h + cap)), (10, 13, 20))
+def panel(s, im, x, y, w, head, time, text, size=15):
+    h = int(w * 9 / 16)
+    im = Image.open(im).convert("RGB") if isinstance(im, (str, Path)) else im
+    s.paste(im.resize((w, h), Image.LANCZOS), (x, y))
     d = ImageDraw.Draw(s)
-    d.text((8, 1), title, font=font(24, True), fill=YELLOW)
-    d.text((24 + d.textlength(title, font=font(24, True)), 9), sub, font=font(16), fill=PALE)
-    for i, (im, head, time, text) in enumerate(panels):
-        x, y = i % cols * w + 4, 36 + i // cols * (h + cap)
-        im = Image.open(im).convert("RGB") if isinstance(im, (str, Path)) else im
-        s.paste(im.resize((w - 8, h), Image.LANCZOS), (x, y))
-        d.text((x + 2, y + h + 1), head, font=font(19, True), fill=(255, 255, 255))
-        d.text((x + w - 12, y + h + 4), time, font=font(16), fill=YELLOW, anchor="ra")
-        words(d, x + 2, y + h + 28, text, font(15), GREY, w - 14)
+    d.text((x + 2, y + h + 1), head, font=anton(19), fill=(255, 255, 255))
+    d.text((x + w - 2, y + h + 4), time, font=plain(16), fill=YELLOW, anchor="ra")
+    words(d, x + 2, y + h + 28, text, plain(size), GREY, w - 6)
+
+
+def paper(h, title, sub):
+    s = Image.new("RGB", (1600, h), (10, 13, 20))
+    d = ImageDraw.Draw(s)
+    d.text((8, 1), title, font=anton(24), fill=YELLOW)
+    d.text((24 + d.textlength(title, font=anton(24)), 9), sub, font=plain(16), fill=PALE)
+    return s
+
+
+def save(s, name):
     s.save(OUT / name, quality=88)
     print(name, s.size)
 
 
-def main():
-    src = Path(sys.argv[1])
-    at_rest = rest(src)
-    at_rest.save(src / "rest_layout.png")
-    anatomy().save(src / "anatomy.png")
-    p = lambda n: src / (n + ".png")
-    sheet("fight_rest.jpg", "THE FIGHT AT REST: HOW IT STANDS", "grey-box and plain signs: this decides place, sizes and order, not the look", [
-        (p("stand_a_0"), "A  THE DOOR (recommended)", "from the window", "The ring is the lock in the back wall. We walk straight at it."),
-        (p("stand_a_55"), "A", "half way", "One straight path. The ring is seen all the way and only grows."),
-        (p("stand_a_100"), "A  AT REST", "560 px high", "Square to us, wall round it, floor and cables under it."),
-        (p("stand_b_0"), "B  THE TABLE", "from the window", "A machine on the floor. From here it is a flat dish."),
-        (p("stand_b_55"), "B", "half way", "We rise over it and look down."),
-        (p("stand_b_100"), "B  AT REST", "640 px high", "Largest ring, but the room is a floor. Nothing left to open."),
-        (p("stand_c_0"), "C  THE WAY OUT", "from the window", "It stands between us and our window. First we see its back."),
-        (p("stand_c_55"), "C", "half way", "We go round it and turn: 1 s more in every fight."),
-        (p("stand_c_100"), "C  AT REST", "560 px high", "The street behind it: a second picture that wants the eye."),
-        (at_rest, "THE SCREEN IN A", "1280 x 720", "Ours left, theirs right, the ring between. Yellow: the three panels' place."),
-        (src / "anatomy.png", "ONE WEDGE", "sizes at 1280 x 720", "Four things, always in the same order from the rim inwards."),
-    ], 3)
-    sheet("fight_start_won_lost.jpg", "START, WON, LOST", "grey-box; the door edge C1 is kept as approved, the ring stands behind its leaves", [
-        (p("start_1"), "S1  THE LEAVES", "0.40-0.60", "C1 as approved: in at the window, the back wall is a door."),
-        (p("start_2"), "S2  IT PARTS", "0.60-0.80", "Behind the leaves stands the lock: the ring."),
-        (p("start_3"), "S3  THE LOCK", "0.80-0.95", "Camera stops. Needles drop, their sentence, then the hand."),
-        (p("won_1"), "W1  ALL TWELVE", "0.00-0.90", "The last one turns. Half a second of nothing. Word."),
-        (p("won_2"), "W2  IT OPENS", "0.90-1.50", "It is a lock, and it is ours: it swings."),
-        (p("won_3"), "W3  LOOT", "1.50-1.90", "What there is to take stands in the room behind it."),
-        (p("won_4"), "W4  OUT", "D2, 0.9 s", "Backwards, by the window. Ring open, its light stays on."),
-        (p("lost_1"), "L1  THEIRS", "0.00-0.50", "Everything dark and shut. The photo comes out of the hub: D3."),
-    ])
+def board_rest(r):
+    normal = glass(put(r.rest(), ring("fight_forecast.jpg"), *C, 1.0), "fight_forecast.jpg")
+    boss = glass(put(r.rest("C1e"), ring("fight_boss_midturn.jpg"), *C, 1.0), "fight_boss_midturn.jpg")
+    close = glass(put(light(r.whole["C1_u100"], 0.42, 0.5), ring("fight_forecast.jpg"), *C, 1.0), "fight_forecast.jpg")
+    far = glass(put(light(r.whole["C1e_u62"], 0.42, 0.3), ring("fight_boss_midturn.jpg"), *C, 1.0, False), "fight_boss_midturn.jpg")
+    grey = normal.convert("L").filter(ImageFilter.GaussianBlur(5)).convert("RGB")
+    d = ImageDraw.Draw(normal)
+    d.rectangle((926, 0, 1078, 50), outline=YELLOW, width=2)
+    d.text((1002, 25), "PAUSE  HQ  CREW", font=plain(15), fill=YELLOW, anchor="mm")
+    s = paper(1404, "THE FIGHT AT REST: THE RING IS THE LOCK ON THE ROOM'S DOOR", "real frames of the run's room, the approved plates laid in")
+    panel(s, normal, 4, 38, 1060, "A  THE LOCK (recommended)", "router room, 1280 x 720", "Camera stands back: door, frame and both walls are seen. Room at 0.42 of its light, a quarter less colour, half of that behind the ring.")
+    panel(s, boss, 1072, 38, 524, "A  IN AN ELITE'S ROOM", "same place", "Another room, other light: the ring stands the same, so the hand learns one screen.")
+    panel(s, grey, 1072, 400, 524, "A  AT A SQUINT, IN GREY", "blur 5 px", "Ours light, theirs dark; the room is the third, quiet value.")
+    panel(s, close, 4, 712, 792, "B  AS THE CAMERA STOPS TODAY", "wall fills the picture", "Two plates and rivets: nobody can tell that this is a room.")
+    panel(s, far, 804, 712, 792, "C  THE WHOLE ROOM", "camera in the window", "Most room, but the ring hangs in the air and hides the thing it should be: nothing opens when it is won.")
+    d = ImageDraw.Draw(s)
+    d.text((8, 1250), "WHAT IS NOT OURS HERE", font=anton(20), fill=YELLOW)
+    words(d, 8, 1282, "Wedges, tags, papers, cards, SEND IT: the art session's screen, unchanged. New: the room, the steel collar with bolts and its shadow, the dark under the small print, the free place for PAUSE HQ CREW "
+          "(the plates' word list at the top right runs into it at x 1035: it should start 10 px lower than y 52, or fold away after the first fights).", plain(18), PALE, 1570)
+    save(s.crop((0, 0, 1600, 1360)), "fight_rest.jpg")
+
+
+def board_takes(r):
+    f = "fight_forecast.jpg"
+    wheel = ring(f)
+    start = ring("fight_boss_start.jpg")
+    red = tint(light(move(r.whole["C1e_m180"], 1.16, 640, 360), 0.16, 0.0), (255, 60, 50), 0.8)
+    down = Image.blend(put(r.rest(level=0.3), theirs12(), *C, 1.0), Image.new("RGB", (1280, 720), (20, 4, 10)), 0.35)
+    photo = down.copy()
+    d = ImageDraw.Draw(photo)
+    d.polygon([(560, 214), (708, 202), (722, 402), (574, 414)], fill=(236, 230, 214))
+    d.polygon([(574, 228), (697, 218), (707, 360), (584, 370)], fill=(70, 74, 86))
+    d.text((645, 296), "D3", font=anton(54), fill=(236, 230, 214), anchor="mm")
+    panels = [(r.way("C1_u30", wheel), "S1  IT IS SEEN FROM OUTSIDE", "0.00-0.20", "The ring hangs on that door already in the street. No press starts it; it was there."),
+              (r.way("C1_u62", wheel), "S2  IN AT THE WINDOW", "0.20-0.55", "C1's flight. The ring is the middle of every frame and only grows."),
+              (put(r.rest(level=0.7, pool=0.2), wheel, *C, 1.0), "S3  STAND", "0.55-0.75", "Camera stops where the fight is played. The room's light falls in two steps."),
+              (glass(put(r.rest(), wheel, *C, 1.0), f), "S4  NEEDLES, PAPERS, HAND", "0.75-0.95", "Needles bite, then who it is, then our hand. From 0.75 on a press plays."),
+              (put(red, start, *C, 1.25), "S5  ELITE, BOSS: ONE HEARTBEAT", "0.55-1.20", "Light out but for red. The ring alone, a quarter too large; it settles; the word lands."),
+              (put(tint(r.rest(level=0.62, pool=0.0), LIME, 0.55), ours12(), *C, 1.0), "W1  ALL TWELVE", "0.00-0.50", "The last wedge turns. The papers drop. A quarter second of nothing."),
+              (r.won(0.3), "W2  IT WAS A LOCK", "0.50-0.85", "The ring breaks in two along the door's seam; each leaf takes half of it away."),
+              (r.won(0.74), "W3  LOOT", "0.85-1.10", "What there is to take stands in the store behind. Pick it there. Nothing covers the room."),
+              (r.leaving(0.74), "W4  OUT", "D2, 0.8 s", "Backwards by the window. Door open, light on, for as long as the street is seen."),
+              (down, "L1  ALL THEIRS", "0.00-0.50", "No wedge or no health left. The ring stops, the room goes dark. The door stays shut."),
+              (photo, "L2  THE PHOTO COMES OUT OF THE HUB", "0.50, then D3", "One hub, in the middle: where D3 wants its photo. From here D3 as approved.")]
+    s = paper(36 + 3 * 306, "START, WON, LOST: ONE DOOR, NO CUT", "real frames of the room, plates laid in; the rings of one side are turned copies, for the board only")
+    for i, p in enumerate(panels):
+        panel(s, p[0], i % 4 * 400 + 4, 38 + i // 4 * 306, 392, *p[1:])
+    save(s, "fight_start_won_lost.jpg")
+
+
+def board_turn(stills):
+    texts = [("1  REST", "own time", "Every wedge says what it will be after SEND IT: old struck, new beside it."),
+             ("2  TAKEN, HELD OVER", "own time", "The hand goes dim. Only the wedge under the card speaks: who it reaches."),
+             ("3  HELD OVER THE NEXT", "answer in 0.08", "The numbers follow at once and are exact. The wedge left goes back."),
+             ("4  LAID ON", "0.16", "Card shrinks into the wedge. Its new amount stays marked."),
+             ("5  SEND IT", "0.00-0.20", "Stamp. Hand drops, plan goes, the ring dims by a third."),
+             ("6  THE FIRST ACTS: A THREAT", "0.20-0.47", "Lit and pushed out; its line lands on both; their numbers jump. The longest beat."),
+             ("7  ONE BY ONE", "0.13-0.17 each", "Only one is lit. The last line fades over the next: a wake shows who came before."),
+             ("8  A WEDGE FALLS", "+0.34", "0 is seen. Then its new colour runs from the hub to the rim. The next one waits."),
+             ("9  IT IS OURS", "", "The score steps in the hub at the same moment."),
+             ("10  ALL HAVE ACTED", "2.33-2.55", "Lit again, whole. A look at the result."),
+             ("11  THE WHEEL TURNS", "2.55-2.91", "Needles stand, wedges pass under them, writing upright."),
+             ("12  THREATS LAND, HAND DEALS", "2.91-3.17", "All red needles at once, one knock. From here a press plays.")]
+    s = paper(1500, "A TURN: ORDER AND TIME", "PLACEHOLDER look and an EXAMPLE turn: order round the wheel and its step of two are assumed, not the rules")
+    for i, t in enumerate(texts):
+        panel(s, stills / ("turn_%02d.png" % (i + 1)), i % 4 * 400 + 4, 38 + i // 4 * 306, 392, *t)
+    d = ImageDraw.Draw(s)
+    y, x0, k = 968, 60, 460.0
+    d.text((8, y), "SEND IT, IN SECONDS", font=anton(20), fill=YELLOW)
+    beats = [("PRESS", 0.2, (120, 124, 140))] + [("%d" % (i + 1), t, c) for i, (t, c) in enumerate([(0.27, RED), (0.17, (220, 70, 62)), (0.13, CYAN), (0.13, CYAN), (0.06, (70, 74, 86)), (0.17, (220, 70, 62)),
+              (0.17, RED), (0.51, YELLOW), (0.27, (120, 224, 120)), (0.13, CYAN), (0.06, (70, 74, 86)), (0.06, (70, 74, 86))])] + [("LOOK", 0.22, (120, 124, 140)), ("WHEEL", 0.36, (190, 150, 250)), ("THREATS", 0.26, RED)]
+    t = 0.0
+    for name, dt, c in beats:
+        d.rectangle((x0 + t * k, y + 34, x0 + (t + dt) * k - 2, y + 74), fill=c)
+        d.text((x0 + (t + dt / 2) * k, y + 54), name, font=plain(15), fill=(10, 12, 18), anchor="mm")
+        t += dt
+    for i in range(7):
+        d.line((x0 + i * 0.5 * k, y + 76, x0 + i * 0.5 * k, y + 84), fill=PALE)
+        d.text((x0 + i * 0.5 * k, y + 94), "%.1f" % (i * 0.5), font=plain(15), fill=PALE, anchor="mm")
+    words(d, 8, y + 108, "Grey: jammed or empty, skipped in 0.06. Yellow: the one that makes a wedge fall. The twelve take 2.13 s here; a turn without a fall 1.8 s; never over 2.6 s: with more falls or doubles all beats shrink by the same share.", plain(17), PALE, 1570)
+    strip = Image.open(PLATES / "fight_turn_strip.jpg").convert("RGB")
+    d.text((8, y + 162), "THE BUILT SCREEN, TO HOLD BESIDE IT", font=anton(20), fill=YELLOW)
+    w = 262
+    for i, tx in enumerate(["forecast", "one group acts, rest dimmed", "TAKEN stamped on", "theirs act", "the wheel on its way", "next forecast"]):
+        q = strip.crop((i % 3 * 640, i // 3 * 360, i % 3 * 640 + 640, i // 3 * 360 + 360)).resize((w, int(w * 9 / 16)), Image.LANCZOS)
+        s.paste(q, (4 + i * 266, y + 196))
+        d.text((6 + i * 266, y + 346), tx, font=plain(16), fill=GREY)
+    words(d, 8, y + 380, "Same: dim all but the acting, one group at a time, a word on the taken one. Ours adds: a fixed length for each kind of action, a hold on every fall, the last line left fading, threats landing together after the wheel stands.", plain(17), PALE, 1570)
+    save(s.crop((0, 0, 1600, y + 440)), "fight_turn.jpg")
 
 
 if __name__ == "__main__":
-    main()
+    r = Rooms(Path(sys.argv[1]))
+    board_rest(r)
+    board_takes(r)
+    board_turn(Path(sys.argv[2]))
