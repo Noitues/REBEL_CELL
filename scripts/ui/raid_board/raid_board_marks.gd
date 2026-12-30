@@ -616,16 +616,19 @@ func _met_by(c: Dictionary) -> PackedVector2Array:
 	var turned: bool = (_now["units"] as Array).any(func(u: Dictionary) -> bool: return (c["us"] as Array).has(u["id"]) and int(u["back"]) > 0)
 	var units: Array = (_now["units"] as Array).duplicate()
 	units.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return since(a) > since(b) if not is_equal_approx(since(a), since(b)) and since(a) != since(b) else int(a["id"]) < int(b["id"]))
+	var alone: bool = c["word"] == RaidBoardMutiny.WORD  # it is about the commander, and nobody is with it
 	for u: Dictionary in units:
+		if alone and (u["kind"] != "COMMANDER" or int(u["corner"]) != int(c["corner"])):
+			continue
 		var too: bool = turned and int(u["back"]) > 0 and stage.near() >= 0.5 and _spots.has(int(u["id"])) and stage.room().grow(stage.px(look.body_high * stage.bulk)).has_point(stage.pixel(_spots[int(u["id"])]))
-		if ((c["us"] as Array).has(u["id"]) or too) and int(u["corner"]) >= 0 and not u["out"]:  # and whoever else turned round with them
+		if ((c["us"] as Array).has(u["id"]) or too or alone) and int(u["corner"]) >= 0 and not u["out"]:  # and whoever else turned round with them
 			_met_since.append(since(u))
 			var chest := Vector2(0, stage.px(look.body_high * stage.bulk * 0.4))
 			if stage.near() < 0.5 or not _spots.has(int(u["id"])):
 				pts.append(_at(int(u["corner"])) - chest)
 				continue
 			var at: Vector2 = _spots[int(u["id"])]
-			pts.append(stage.pixel(at + _runs_to(u) * 0.6) - chest)  # the most of the way they run lies round this
+			pts.append(stage.pixel(at + _runs_to(u) * (0.0 if alone else 0.6)) - chest)  # the most of the way they run lies round this
 	return pts
 
 
@@ -1986,7 +1989,7 @@ func _stand(delta: float) -> void:
 			var to := int((u["way_back"] as Array)[0])
 			if to != int(u["corner"]):
 				ahead = (model.corners[to] - model.corners[int(u["corner"])]).normalized()
-				if stage.near() > 0.5 and not Settings.reduce_motion and _word_wait <= 0.0 and int(u["hold"]) <= 0:  # and are off, not all at once
+				if stage.near() > 0.5 and not Settings.reduce_motion and (_word_wait <= 0.0 or _taken(RaidBoardPart.RUNS)) and int(u["hold"]) <= 0:  # and are off, not all at once
 					var ran: Vector2 = _crept.get(id, Vector2.ZERO)
 					if _t - _turned > CREEP_WAIT * (id % 4) and ran.length() < CREEP:  # into the street, whichever side of the corner they stood on
 						if floori(ran.length() / STRIDE) != floori((ran.length() - delta * CREEP_SPEED) / STRIDE):  # at every few steps
