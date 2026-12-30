@@ -16,5 +16,5 @@ void fragment() {
 	float on = ws_lit(ws_uv(at.xz).x) - at.y * 10.0;
 	if (on < 0.0) discard;
 	vec3 c = texture(board, UV).rgb * emit * (on > 12.0 ? 1.0 : 0.35 + 1.6 * step(0.5, fract(on * 0.4)));
-	ALBEDO = ws_haze(c * 1.15, VERTEX.z, at.y * 10.0);
+	ALBEDO = ws_haze(c * 1.15 * ws_power(at.xz), VERTEX.z, at.y * 10.0);
 }

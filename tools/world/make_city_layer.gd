@@ -6,6 +6,10 @@ extends SceneTree
 const CITY := "res://tools/raid_board_lab/fixtures/city.json"
 const SITES := "res://tools/city_view_lab/districts.json"
 const THEIRS := 12
+## The street of the run at their HQ: the one that runs straight at the Core from the south (`HqPose`), whatever its worth.
+const AT_THEM := Vector2i(1426, 1)
+## Its run ends before the gate (run lengths past the Core).
+const AT_THEM_START := -1.48
 ## Metres: how far a street may be from its site, how long the run is, half the width of their HQ's plinth and what is kept free round it.
 const AWAY := 260.0
 const RUN := 420.0
@@ -44,6 +48,9 @@ func _init() -> void:
 				if worth > most:
 					most = worth
 					best = Vector2i(i, other)
+		if int(s["id"]) == THEIRS:
+			best = AT_THEM
+			layer.starts[THEIRS] = AT_THEM_START
 		if best.x < 0:
 			print("NO STREET ", s["name"])
 			continue
@@ -53,6 +60,8 @@ func _init() -> void:
 		for h in plan.row:
 			if float(h["u"]) < plan.from_u - 160.0 or float(h["u"]) > plan.to_u + 160.0:
 				continue
+			if int(s["id"]) == THEIRS:  # the Core is looked at over their roofs
+				break
 			var up := _height(int(h["i"]), float(h["wide"]))
 			if up > float(h["high"]):
 				layer.heights[int(h["i"])] = maxf(up, layer.heights.get(int(h["i"]), 0.0))

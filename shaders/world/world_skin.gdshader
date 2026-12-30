@@ -62,5 +62,5 @@ void fragment() {
 	}
 	float edge = lit - up;
 	if (street_front.x < 900.0) col += vec3(1.0, 0.75, 0.55) * (1.0 - smoothstep(0.0, 5.0, edge)) * 1.1;
-	ALBEDO = ws_haze(col, VERTEX.z, up);
+	ALBEDO = ws_haze(col * ws_power(at.xz), VERTEX.z, up);
 }

@@ -12,6 +12,7 @@ const CORE := "#include \"res://shaders/city_view/genome_core_glow.gdshaderinc\"
 const CORE_MASS := "\tALBEDO += core_glow(at, way);\n"
 const CORE_HOUSE := "\tALBEDO += core_glow(at, out_dir);\n"
 const LIGHT := "\tALBEDO = wh_from_up(at.xz - from_mid.xy * metre, at.xz, out_dir, UV, UV2.y, ws_number, up, tall, ALBEDO, stuff) * mix(1.0, 0.25, ws_bowed);\n"
+const POWER := "\tALBEDO *= ws_power(at.xz);\n"
 const OPEN := "\tif (ws_open(cr_at)) discard;\n"
 const HAZE := "\tALBEDO = ws_haze(ALBEDO, VERTEX.z, at.y * 10.0);\n"
 const SOIL := "\tALBEDO = ws_haze(mix(ALBEDO, ws_paving(at.xz), street_front.w), VERTEX.z, 0.0);\n"
@@ -33,7 +34,7 @@ static func of(part: String) -> Shader:
 			"road":
 				_made[part] = _with(CityViewGround.SHADERS["road"], PASSED, OPEN, ROAD)
 			"house":
-				_made[part] = _with(RaidBoardStage.SHADERS["building"], HOUSE, "", LIGHT + CORE_HOUSE + HAZE)
+				_made[part] = _with(RaidBoardStage.SHADERS["building"], HOUSE, "", LIGHT + POWER + CORE_HOUSE + HAZE)
 	return _made[part]
 
 

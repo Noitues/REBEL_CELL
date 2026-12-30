@@ -59,8 +59,7 @@ func test_every_site_has_a_street_for_three_lanes() -> void:
 	layer.lay_on(city)
 	for id: int in _campaign.sites:
 		assert_true(layer.streets.has(id), "%s has a street" % _campaign.sites[id]["name"])
-		var which: Vector2i = layer.streets[id]
-		var plan := WorldStreetPlan.of(city, which.x, _campaign.sites[id]["at"], 420.0, 0.1, which.y == 1)
+		var plan := layer.plan_of(city, id, _campaign.sites[id]["at"], 420.0, 0.1)
 		plan.rooms(8, StreetR2OneCity.floor_bu(), 0.12)
 		assert_eq(plan.columns.size(), 8, "%s: columns" % _campaign.sites[id]["name"])
 
