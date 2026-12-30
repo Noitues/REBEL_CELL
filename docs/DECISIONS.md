@@ -10796,6 +10796,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 
 
 
+
 - The test that every tooltip is marked for translation is gone (`test_anim_r5_combat.gd`). The list of words is still exported until the one clean-up, because another test compares it.
 
 ## 2026-12-30 - Quitting from the title: the city's lights go out (group doors)
@@ -10844,3 +10845,13 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - **Mended (World):** the street's rules measure their sign texts on a thread with fonts of its own; with the shared ones the game could crash while a page was drawn (`world_street_builder.gd`).
 
 - The test that every tooltip is marked for translation is gone (`test_anim_r5_combat.gd`). The list of words is still exported until the one clean-up, because another test compares it.
+
+## 2026-12-30 - The raid board's hand (package 2, group cityraid)
+- A piece in hand lies on its card or at the pointer with a corner up; the streets that may take it shine, all else and the panels step back (`view.hushed`). A place it may not go to gets the slash, no sign that says why.
+- A person in hand is a plate without light. A post at the map's edge keeps its place while it goes out. After the last person the hand wakes card by card and START comes last.
+- DOUBLE UP and TRIPWIRES build up on the trap itself. They cannot be taken off by a second press: the browser build offers no such move.
+- A burned card: the board shows the frame before until the ash lands (0.85 s; KILL SWITCH 0.2 more), then the effect runs from the nearest to their goal to the farthest. Paper ash and sparks; 0s and 1s only for whom KILL SWITCH ends.
+  The frames do not name the card, so the board tells it from what changed; the card the player pressed wins over that. REROUTE is in hand when the ash lands, not with the press.
+- ROAD SPIKES lie until each hold is over. ACCELERANT hangs a bead under the flame for each step it still burns double.
+- `corp_paper.gdshader` has `dim`: the order steps back with the other panels. The pencil has one ring at a time on the raid board: the last one goes at once.
+- Powers: the light of whoever does it answers first (0.12 s, their row in the list with it), then the piece moves. The FIXER's spanner turns, a fresh sticker slaps, the badge flies back to the light and the other badges go. The GUNNER's light answers when the frame says who moved the roadblock, not with the lift.

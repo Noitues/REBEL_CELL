@@ -142,7 +142,7 @@ func _init(p_look: RaidBoardLookData = LOOK) -> void:
 	for c: Control in [page, tip]:  # what is told over the board goes on while the board is held
 		c.process_mode = Node.PROCESS_MODE_ALWAYS
 	join(RaidBoardEndings.new())
-	for part: RaidBoardPart in [RaidBoardHold.new(), RaidBoardRams.new(), RaidBoardGates.new(), RaidBoardRough.new(), RaidBoardBridge.new(), RaidBoardOpening.new(), RaidBoardRound.new(), RaidBoardVoice.new(), RaidBoardDark.new(), RaidBoardPlacing.new(), RaidBoardPosting.new(), RaidBoardBoomerang.new(), RaidBoardMutiny.new()]:
+	for part: RaidBoardPart in [RaidBoardHold.new(), RaidBoardRams.new(), RaidBoardGates.new(), RaidBoardRough.new(), RaidBoardBridge.new(), RaidBoardOpening.new(), RaidBoardRound.new(), RaidBoardPlacing.new(), RaidBoardPosting.new(), RaidBoardRigs.new(), RaidBoardAsh.new(), RaidBoardPowers.new(), RaidBoardVoice.new(), RaidBoardDark.new(), RaidBoardBoomerang.new(), RaidBoardMutiny.new(), RaidBoardBlast.new()]:
 		join(part)
 	marks.raid_over.connect(func(jump: bool) -> void:
 		_go_to_the_door(jump)
@@ -919,6 +919,7 @@ func _light_panels(delta: float) -> void:
 	for c: Control in [_paper, fuse]:
 		var to := 1.0 if c.get_global_rect().has_point(get_global_mouse_position()) else look.rest_light * hushed
 		c.modulate.v = move_toward(c.modulate.v, to, delta * 4.0)
+	_paper.paper.dim(_paper.modulate.v)
 	if not _go_dim:
 		go.modulate.a = move_toward(go.modulate.a, 1.0 if go.is_hovered() else maxf(hushed, look.go_rest), delta * 4.0)
 

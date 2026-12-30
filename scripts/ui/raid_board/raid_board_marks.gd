@@ -126,6 +126,7 @@ var missing: Array[StringName] = []
 var sizes: Dictionary = {}
 ## The groups whose ring says where they will come in; each frame sets it to those the player knows of.
 var rings: Array[int] = []
+var _hot := ""  # what the pencil has its ring or slash on
 ## Raided site (its place in `targets`) -> how large its crosshair is; who is not in it wears it as ever.
 var crosses: Dictionary = {}
 var _late: Dictionary = {}  # unit id -> seconds it sets off after the first
@@ -1068,6 +1069,11 @@ func _lay_pencil() -> void:
 	for p in parts:
 		p.pencils(_call)
 	_lay_end()
+	var here := "%s%d" % [pointed["what"], int(pointed["id"])]
+	if here != _hot:  # one ring at a time: the last one is gone at once
+		_hot = here
+		_call.drop("hot")
+		_call.drop("bad")
 	if pointed["what"] != "":
 		var at := spot_of(pointed)
 		if pointed["ok"]:
