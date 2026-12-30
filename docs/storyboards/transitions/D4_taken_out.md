@@ -78,4 +78,6 @@ OUT is not built (the orchestrator, 2026-12-30). TAKEN starts in the last room: 
 | 0.6-1.6 | Straight back out of the window to the front of the house; its own lamps go out on the way (0.9-1.2), our room stays lit | the room's `out_path` |
 | 1.5-2.1 | Our light climbs the front from the door up, our signs and our mark with it | creeps closer to 3.0 |
 | 2.15-3.0 | Photo beside the house, TAKEN, Heat line, verb | |
-| press | Up over the same city; photo and Heat line stay | `RunWorld.up` |
+| press | As D3: up to the campaign's city, the photo comes down on the site just taken, whose ground then lights | E1, then E2 |
+
+**As one flight, on the real pieces:** `runend_flight.tscn -- --fight=server_rack`: the last SEND IT, the ring breaks, the loot, TAKEN, E1, E2.
