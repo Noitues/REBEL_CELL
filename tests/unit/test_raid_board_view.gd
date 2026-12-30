@@ -135,7 +135,7 @@ func test_a_hit_plays_when_something_strikes_and_leaves_the_same_end() -> void:
 		view.show_frame(i)
 		view.settle()
 		assert_true(view.marks.hits.striking(), "%s has its moment" % q[1])
-		for n in 60:
+		for n in 90:
 			view.marks.hits.advance(0.05)
 		assert_false(view.marks.hits.striking(), "and it passes")
 		assert_eq(view.marks.hits.kick, Vector2.ZERO, "the camera is back where it was")

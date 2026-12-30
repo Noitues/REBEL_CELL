@@ -45,7 +45,6 @@ func _ready() -> void:
 
 func _open(raid: String, at: int) -> void:
 	if _board != null:
-		_raid.panels.queue_free()
 		_raid.queue_free()
 		_board.queue_free()
 	_board = RaidBoardView.new()

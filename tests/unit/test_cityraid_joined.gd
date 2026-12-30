@@ -94,9 +94,20 @@ func test_the_raid_over_gives_the_city_back_whole() -> void:
 	Motion.force_live = true
 	over.play(city, board, "works", before, after, {SITE: RaidOver.Mark.CROSS} as Dictionary[int, RaidOver.Mark])
 	assert_true(over.motion_running())
+	_hold_with_a_panel(over)
 	assert_true(city.get_index() > board.get_index(), "the city's marks lie over the raid's picture")
 	var held := over._path.at(0.0) as HeldPose
 	assert_lt(city.stage.pixel(city.stage.at(SITE)).distance_to(held.px), 1.0, "the first frame is the board's own")
+	var lay := board.report.position
+	var order := board._paper.position
+	over.show_at(RaidOver.LOOK.papers.y * 0.5)
+	assert_gt(board.report.position.y, lay.y, "the report is put away, not gone at once")
+	assert_true(board.report.visible)
+	assert_ne(board._paper.position, order, "and the panels with it")
+	over.show_at(RaidOver.LOOK.papers.y)
+	assert_false(board.report.visible)
+	for c: Control in over._papers:
+		assert_false(Rect2(c.position, c.size).intersects(Rect2(Vector2.ZERO, board.size)) and c.visible)
 	over.show_at(RaidOver.LOOK.down + 0.01)
 	assert_lt(city.stage.pixel(city.stage.at(SITE)).distance_to(RaidOver.LOOK.near_px), 1.0)
 	assert_true(SITE in city.marks.model.ours, "ours for one last moment")
@@ -148,6 +159,8 @@ func test_the_city_tips_until_it_is_the_raids_table() -> void:
 	watch_signals(posts)
 	Motion.force_live = true
 	posts.play(hand, board, near, site)
+	_hold_with_a_panel(posts)
+	assert_eq(board.process_mode, Node.PROCESS_MODE_DISABLED, "the board's own switch is left alone")
 	assert_lt(world.pixel(site).distance_to(was), 0.5, "it starts from the city's own picture")
 	assert_eq((board.stage._meshes["building"] as Node).get_parent(), world.raid, "the raid stands in the one world")
 	assert_null(board.stage.texture)
@@ -156,6 +169,7 @@ func test_the_city_tips_until_it_is_the_raids_table() -> void:
 	var line := Geometry2D.get_closest_point_to_segment(world.pixel(site), was, there)
 	assert_lt(world.pixel(site).distance_to(line), 0.5, "the place goes straight across the screen")
 	posts.complete_motion()
+	assert_ne(WorldPanels.place().node, posts, "the flight is over")
 	assert_signal_emit_count(posts, "ended", 1)
 	assert_true(pose.same_as(world.shown()), "the board's own first picture")
 	assert_eq(board.process_mode, Node.PROCESS_MODE_INHERIT)
@@ -165,3 +179,18 @@ func test_the_city_tips_until_it_is_the_raids_table() -> void:
 	assert_eq(world.camera.ortho, board.stage.camera.ortho, "the World follows the board down into the street")
 	board.free()
 	assert_null(world.raid, "a board that goes takes its raid with it")
+
+
+## H in the middle of `flight`: it opens, the flight is not ended by it and is still there when the panel has closed.
+func _hold_with_a_panel(flight: Node) -> void:
+	assert_same(WorldPanels.place().node, flight)
+	assert_eq(WorldPanels.place().mode, &"moving")
+	var h := InputEventKey.new()
+	h.keycode = KEY_H
+	h.physical_keycode = KEY_H
+	h.pressed = true
+	get_viewport().push_input(h, true)
+	assert_eq(WorldPanels.layer().current, &"hq")
+	assert_true(get_tree().paused)
+	WorldPanels.layer().close_now()
+	assert_true(flight.motion_running(), "it goes on")

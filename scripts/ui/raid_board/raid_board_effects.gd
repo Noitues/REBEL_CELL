@@ -337,6 +337,13 @@ func _since(all: Dictionary, kind: String, p: Vector2) -> float:
 	return best
 
 
+## What has just begun at corner `n` begins in `seconds` only: somebody has to step on it first.
+func wait_for(n: int, seconds: float) -> void:
+	for all: Dictionary in [_foams, _fires]:
+		if all.has(n) and float(all[n]["age"]) < seconds:
+			all[n]["age"] = -seconds
+
+
 ## A unit held at city point `p` pulls: the foam round it stretches towards it once and falls back.
 func tug(p: Vector2) -> void:
 	if Settings.reduce_motion:

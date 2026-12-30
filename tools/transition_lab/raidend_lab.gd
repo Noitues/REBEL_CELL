@@ -30,6 +30,8 @@ func _ready() -> void:
 			await _play_gain("burned" if _args.has("room") else "spoils")
 		"choice":
 			await _play_choice()
+		"fell":
+			await _play_fell()
 		"end":
 			await _play_end(_args.get("raid", "found"))
 		"report":
@@ -292,7 +294,7 @@ func _play_end(called: String) -> void:
 		match String(model.frames[shown]["phase"]):
 			"stay":
 				if waited > 0.8:
-					var yes: bool = model.frames[shown + 1]["result"]["stayed"]
+					var yes: bool = model.frames[shown + 1]["result"].get("stayed", false)
 					(_view.choice.stay if yes else _view.choice.leave).pressed.emit()
 			"keep":
 				if waited > 0.7 * (pointed + 1) and pointed + 1 < spoils.plays.size():
@@ -306,7 +308,25 @@ func _play_end(called: String) -> void:
 				if waited > 1.2:
 					frames[0] += 1
 	print("%5.2f over" % t)
-	await _wait(0.5)
+	var end: Dictionary = model.frames.filter(func(f: Dictionary) -> bool: return not (f["result"] as Dictionary).is_empty()).front()["result"]
+	if not RaidBoardEndings.hq_gone(end):
+		_view.left.connect(func(record: RaidOverRecord) -> void: print("LEFT ", record.pose, record.marks, record.places, record.people, record.works.size()))
+		_view.leave_board()
+		await _view.left
+	await _wait(0.8)
+
+
+## A place falls and the last raid goes on: from the step before it.
+func _play_fell() -> void:
+	var model := _raid("fell")
+	_view.open(model, 3)
+	await _wait(0.6)
+	_view.show_frame(4)
+	await _wait(2.2)
+	_view.choice.leave.pressed.emit()
+	for i in range(5, 7):
+		_view.show_frame(i)
+		await _wait(2.6)
 
 
 ## GET OUT, then STAY, before the house.
