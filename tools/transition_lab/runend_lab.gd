@@ -59,8 +59,11 @@ func _start(s: NetrunSession) -> void:
 		fight = await _fight(s)
 	stage = RunEndStage.new()
 	add_child(stage)
+	var loot: Control = null
+	if edge == RunEndStage.TAKEN:
+		loot = await _loot(s)
 	stage.setup(edge, street, {"class_id": op.class_id, "id": op.id, "name": op.name},
-		{"from": 6, "to": 14, "max": cfg.heat_max, "marks": [25, 50, 75]}, tr(RunManager.corporation.display_name))
+		{"from": 6, "to": 14, "max": cfg.heat_max, "marks": [25, 50, 75]}, tr(RunManager.corporation.display_name), loot)
 	if fight != null:
 		stage.photo_due.connect(func() -> void: stage.lay_fight(fight, ImageTexture.create_from_image(get_viewport().get_texture().get_image()), fight.call(&"hub_box") as Rect2))
 	if _args.has("stills"):
@@ -72,6 +75,25 @@ func _start(s: NetrunSession) -> void:
 		_lose(fight)
 		_press_on.call_deferred()
 	stage.play()
+
+
+## The last fight's loot, one sticker taken: the sheet the run leaves behind.
+func _loot(s: NetrunSession) -> Control:
+	var sheet := LootSheet.new("LOOT SHEET // TARGET // PICK 1 OF 3", "", "x1 CARD TO DECK // UNPICKED STICKERS FALL OFF", 1.0)
+	for id: StringName in [&"twist", &"jam", &"cache"]:
+		var card := s.lookup.get_content(id) as CardData
+		var sticker := ZineCard.new(TextDb.t(card, "display_name"), card.ram_cost, FaceText.offer_text(card), sheet.row.get_child_count())
+		sticker.with_card(card)
+		sticker.fit_whole = true
+		sticker.custom_minimum_size = Vector2(150, 216)
+		sticker.modulate.a = 0.0 if id == &"jam" else 1.0
+		sheet.row.add_child(sticker)
+	stage.add_child(sheet)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	sheet.reset_size()
+	sheet.position = (size - sheet.size) * 0.5
+	return sheet
 
 
 ## The player reads the lost fight for a moment, then goes on.

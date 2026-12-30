@@ -60,6 +60,7 @@ var _called := false
 var _fell := false
 var _late := false
 var _expo := 0.0
+var _sheet_at := 0.0
 
 
 ## Builds the edge `p_edge` over `p_street` (ready to show, standing at the run's last room). `who`: `class_id`, `id`, `name` of the
@@ -70,6 +71,7 @@ func setup(p_edge: StringName, p_street: StreetRouteView, who: Dictionary, heat:
 	street = p_street
 	_heat = heat
 	sheet = loot
+	_sheet_at = loot.position.y if loot != null else 0.0
 	corp = p_corp
 	if street != null:
 		street.set_picture_only(true)
@@ -352,7 +354,7 @@ func _seek_house() -> void:
 			_corp_sign.set_shader_parameter(&"emit", _corp_emit * lerpf(1.0 - _k(&"dim"), _look.sign_gain, on))
 	if sheet != null and is_instance_valid(sheet):
 		var s := _k(&"sheet")
-		sheet.position.y = size.y * 1.1 * s * s
+		sheet.position.y = _sheet_at + size.y * 1.1 * s * s
 		sheet.rotation_degrees = 5.0 * s
 		sheet.visible = s < 1.0
 
@@ -403,11 +405,7 @@ func _build_face() -> void:
 	pic.size = _print.size
 	pic.draw.connect(func() -> void: PortraitArt.draw(pic, Rect2(Vector2.ZERO, pic.size), photo.subject))
 	_print.add_child(pic)
-	var blank := GradientTexture1D.new()
-	blank.width = 2
-	blank.gradient = Gradient.new()
-	blank.gradient.colors = PackedColorArray([_look.empty_print, _look.empty_print])
-	photo.portrait = blank
+	photo.portrait = PeopleRow.empty_print(_look)
 	_face = FallingBits.new()
 	_face.name = "FaceRunsOut"
 	photo.add_child(_face)
