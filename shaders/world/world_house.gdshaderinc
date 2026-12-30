@@ -14,7 +14,7 @@ vec3 wh_from_up(vec2 house, vec2 p, vec3 way, vec2 uv, float part, float seed, f
 		float pane = step(0.22, f.x) * step(f.x, 0.7) * step(0.25, f.y) * step(f.y, 0.72), h = rb_hash(cell + seed);
 		col = base * (left > 0.5 ? 0.95 : 0.42);
 		col += vec3(1.0, 0.68, 0.3) * pane * step(1.0 - 0.14 - 0.26 * high - 0.16 * lively, h) * power * step(16.0, ws_up);
-		float awake = step(0.9 - 0.16 * high, h) * step(16.0, ws_up) * (1.0 - power);
+		float awake = step(0.74 - 0.14 * high, h) * step(16.0, ws_up) * (1.0 - power);
 		col += (rb_hash(cell + seed + 7.0) > 0.45 ? vec3(0.62, 0.72, 0.9) : vec3(0.95, 0.66, 0.36)) * pane * awake * 0.8; // theirs is not empty: somebody is up
 		col += street * glow * 0.8 * power;
 	} else if (part > 2.5 && part < 3.5) {
