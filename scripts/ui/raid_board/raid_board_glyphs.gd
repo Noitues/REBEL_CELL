@@ -203,8 +203,10 @@ static func site(ci: CanvasItem, kind: String, at: Vector2, r: float, ink: Color
 				ci.draw_arc(at + Vector2(0, -0.4) * r, r * (0.42 + 0.38 * i), PI * 0.7, PI * 1.3, 10, ink, w, true)
 
 
-## A roadblock across a street that runs along `dir`: a striped barrier, `length` px long.
+## A roadblock across a street that runs along `dir`: a striped barrier, `length` px long. As it just begins to grow there is nothing to draw yet.
 static func barrier(ci: CanvasItem, at: Vector2, dir: Vector2, length: float, color: Color) -> void:
+	if length < 1.0 or dir.is_zero_approx():
+		return
 	var a := dir.orthogonal() * length * 0.5
 	var t := dir * length * 0.16
 	var box := PackedVector2Array([at - a - t, at + a - t, at + a + t, at - a + t])

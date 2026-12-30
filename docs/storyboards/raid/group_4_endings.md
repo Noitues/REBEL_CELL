@@ -109,7 +109,7 @@ One read-only object, made when the raid is over; the city reads nothing else of
 - **A place falls and the raid goes on (end_taken B):** with several sites the order is a RAID ORDER with a line for each. Back over the map: their cross, 0.4 s later LOST on its line. A place whose person is still being asked waits for the answer. The route to the HQ is not drawn on: it is there already.
 - **leave_board:** `RaidBoardView.leave_board()`, after the last choice; then `left(record)` with a `RaidOverRecord`. From the door 0.75 s, then 0.9 s. Where the blueprint goes, its streets are streets of the city again, with their shops' light and cars (without it they were black). A press ends it. It is not for a fallen HQ. The view does not call it: whoever owns the way back to the city does.
 
-**The record, as built:** the marks and `embers` follow the ending that was shown. `places` has the result's own `taken` and `burned`; in `raid_found` evidence was found and `burned` is true all the same, so **ask the mark, not `burned`, whether all burned**. The lines above that say otherwise are older.
+**The record, as built:** the marks and `embers` follow the ending that was shown. `places` has the result's own `taken` and `burned`; `taken` = lost to us, `burned` = its blocks are nobody's ground now (false: the corp's). That says nothing of the evidence: `raid_found` has it too, so **ask the mark, not `burned`, whether all burned**. The lines above that say otherwise are older.
 
 **Not there yet:**
 - The stickers' shared behaviour (peel, lift, slam into bits). It plugs in at `RaidBoardChoice.open`, `RaidBoardSpoils.point` and `.keep`, and the pick's `leaves`.
