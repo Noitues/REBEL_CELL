@@ -24,6 +24,9 @@ From the pause menu in a fight or in the city: beats 2, 4, 5; there is no sign t
 
 **Alt-F4, the window's cross, shutdown:** no sequence at all. Save, close.
 
+**On the title since 2026-12-30 (no cut, no curtain):** no haze. The words go in 0.1 s, SAVED stands beside our light, the Core goes out from 0 to 0.14 s, then the dark runs from there to our feet; ours goes last, at 0.45 s the window closes
+on the dark city (`TitleCity.go_dark`, `LightsOut`). From a pause menu the night still closes over the picture until those screens stand in the World.
+
 ## 5. Repeats and skips
 Once per session. A press ends it: the window closes at once. Reduce motion and headless: closes at once. The window is never kept open by a picture: after 0.6 s it closes whatever happens.
 

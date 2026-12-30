@@ -19,7 +19,7 @@ signal ended
 
 var city: CityView
 var board: RaidBoardView
-var _world: CityRaidWorld
+var _raid: WorldRaid
 var _quiet: CityQuiet
 var _pencil: PencilSet
 var _before: CityViewModel
@@ -29,7 +29,6 @@ var _lost: Array[int] = []
 var _taken: Array[int] = []  # of these, what they found: what we burned ourselves gets no stroke of theirs
 var _path: CameraPath
 var _site := Vector2.ZERO
-var _glow := Vector2.ZERO  # how the raid's lights bloom: how much, from how bright on
 var _t := 0.0
 var _on := false
 
@@ -39,7 +38,7 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-## Plays it. `p_city` was open before the raid and still has the model `before`; `p_board` stands over the whole raid (its map pose); `raid`: the id its
+## Plays it. `p_city` stands on the `World`; it was open before the raid and still has the model `before`; `p_board` stands over the whole raid (its map pose); `raid`: the id its
 ## houses were prepared under (`CityMeshes.prepare_near`). `ends`: how each raided place (district number) ended, the last one last.
 func play(p_city: CityView, p_board: RaidBoardView, raid: String, before: CityViewModel, after: CityViewModel, ends: Dictionary[int, Mark]) -> void:
 	open(p_city, p_board, raid, before, after, ends)
@@ -66,11 +65,9 @@ func open(p_city: CityView, p_board: RaidBoardView, raid: String, before: CityVi
 		if c is CanvasItem and c != board.stage:
 			(c as CanvasItem).hide()
 	_quiet = CityQuiet.new(city)
-	_world = CityRaidWorld.new(city.stage, CityMeshes.of_session().borrow_near(raid), board.stage)
-	_glow = Vector2(board.stage._eye.environment.glow_intensity, board.stage._eye.environment.glow_hdr_threshold)
+	_raid = (city.stage as World).open_raid(board.stage, CityMeshes.of_session().borrow_near(raid))
 	if city.get_parent() == board.get_parent() and city.get_index() < board.get_index():  # its marks lie over the raid's picture
 		city.get_parent().move_child(city, board.get_index())
-	city.stage.hide()  # its camera and its districts' light are still asked for
 	city.show()
 	_pencil = PencilSet.under(self)
 	_site = city.stage.at(ends.keys().back())
@@ -84,25 +81,12 @@ func seconds() -> float:
 
 ## The picture `t` seconds in.
 func show_at(t: float) -> void:
-	var stage := board.stage
-	(_path.at(t) as HeldPose).put(stage.camera)
-	stage._aim()
-	var cam := city.stage.camera
-	cam.yaw_deg = stage.camera.yaw_deg
-	cam.pitch_deg = stage.camera.pitch_deg
-	cam.ortho = stage.camera.ortho
-	cam.target = stage.camera.target
+	board.stage.look_from(_path.at(t))
 	_face_smoke()
 	var lit := ease(1.0 - part(t, LOOK.light), FRONT)
-	_world.front(_site, LOOK.reach * lit)
-	_world.plan(1.0 - part(t, LOOK.plan))
-	var env := stage._eye.environment
-	env.glow_intensity = lerpf(city.stage._eye.environment.glow_intensity, _glow.x, lit)
-	env.glow_hdr_threshold = lerpf(city.stage._eye.environment.glow_hdr_threshold, _glow.y, lit)
-	var up := 1.0 - part(t, LOOK.things)
-	for c: Node3D in [stage.props, stage.works, stage.effects, stage.figures]:
-		c.visible = up > 0.0
-		c.scale.y = maxf(up, 0.01)
+	_raid.front(_site, LOOK.reach * lit)
+	_raid.plan(1.0 - part(t, LOOK.plan))
+	_raid.things(1.0 - part(t, LOOK.things))
 	_show_city(t)
 
 
@@ -145,15 +129,15 @@ func _finish() -> void:
 
 ## The city takes its things back and shows the campaign after the raid; the board is out of the picture.
 func close() -> void:
-	_world.give_back()
+	_raid.leave()
 	board.hide()
 	hide()
 	city.stage.camera.yaw_deg = city.look.yaw_deg
 	city.stage.camera.pitch_deg = city.look.pitch_deg
-	city.stage.show()
 	city.hand.self_modulate.a = 1.0
 	_quiet.warm(_after.heat, _after.next_line())
 	_quiet.let_go(_after)
+	city.raise_lamps()
 
 
 ## The raided place goes straight across the screen: from where the board has it to beside us, then to its place in the city at rest.

@@ -14,6 +14,7 @@ uniform vec4 fibre : source_color = vec4(0.373, 0.259, 0.141, 1.0);
 uniform float seed = 3.0;
 uniform float edge_dark = 0.12;
 uniform float fibre_strength = 0.10;
+uniform float dim = 1.0; // how lit the sheet is: it writes its own colour, so it does not follow `modulate`
 
 varying vec2 local_px;
 
@@ -49,5 +50,5 @@ void fragment() {
 	vec2 e = min(p, panel.zw - p);
 	float ed = min(e.x, e.y);
 	c *= 1.0 - edge_dark * (1.0 - smoothstep(0.0, 24.0, ed));
-	COLOR = vec4(c, 1.0);
+	COLOR = vec4(c * dim, 1.0);
 }

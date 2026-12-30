@@ -27,7 +27,7 @@ func _facts(heat: int, ours: Array[int], free: Array[int], at: int, lost: bool =
 
 
 func _city(model: CityViewModel) -> CityView:
-	var city := CityView.new()
+	var city := CityView.new(World.of_session())
 	add_child_autofree(city)
 	city.size = Vector2(1280, 720)
 	city.open(CityLabCampaign.CITY, CityLabCampaign.MAP, _campaign.from, _campaign.to, model)
@@ -85,10 +85,8 @@ func test_the_raid_over_gives_the_city_back_whole() -> void:
 	CityMeshes.of_session().prepare_near("works", raid)
 	var after := _facts(52, [0, 7], [1, 6], NONE, true)
 	after.health = 5
-	var kept := {}
-	for node: Node in [city.stage._view.get_node("Mass"), city.stage._smoke, city.stage.tower]:
-		kept[node] = String(node.name)
-	var shader := (city.stage._view.get_node("Mass") as MeshInstance3D).material_override.get("shader") as Shader
+	var things := board.stage._place.get_children()
+	var shader := (board.stage._mats["building"] as ShaderMaterial).shader
 	var over := RaidOver.new()
 	add_child_autofree(over)
 	over.size = city.size
@@ -113,13 +111,57 @@ func test_the_raid_over_gives_the_city_back_whole() -> void:
 	over._input(press)
 	assert_signal_emit_count(over, "ended", 1)
 	assert_false(over.motion_running())
-	for node: Node in kept:
-		assert_eq(node.get_parent(), city.stage._view, "%s is the city's again" % kept[node])
-	for key: String in ["Mass", "Soil", "Road"]:
-		assert_not_null(city.stage._view.get_node_or_null(key), "%s is found by its name" % key)
-	assert_eq((city.stage._view.get_node("Mass") as MeshInstance3D).material_override.get("shader"), shader)
+	assert_null((city.stage as World).raid, "the raid has left the World")
+	for node in things:
+		assert_eq(node.get_parent(), board.stage._view, "%s is the board's again" % node.name)
+	assert_eq((board.stage._mats["building"] as ShaderMaterial).shader, shader)
 	assert_eq(city.model, after)
 	assert_eq(city.marks.health, 5)
 	assert_false(board.visible)
 	assert_true(city.stage.visible)
 	assert_lt(city.stage.pixel(city.stage.at(SITE)).distance_to(rest), 1.0, "no jump at the end")
+
+
+func test_the_city_tips_until_it_is_the_raids_table() -> void:
+	var city := _city(_facts(44, [0, 6], [1, 7], NONE))
+	var hand := RaidAtHandCity.new(city)
+	add_child_autofree(hand)
+	hand.size = city.size
+	var raid := _model()
+	hand.set_raid(_facts(52, [0, 6, 7], [1], 7), Vector2(1818, 2121), [SITE] as Array[int], [raid.path(raid.frames[0]["routes"][0])] as Array[PackedVector2Array],
+		RaidPaper.new(RaidBoardView.LOOK.corporation, "CHROME GARAGE"))
+	hand.play(true, 44, WON)
+	CityMeshes.of_session().prepare_near("works", raid)
+	var near := CityMeshes.of_session().borrow_near("works")
+	var board := RaidBoardView.new()
+	add_child_autofree(board)
+	board.size = city.size
+	board.open(raid, 0, false, [], near)
+	var world := city.stage as World
+	var site := world.at(SITE)
+	var was := world.pixel(site)
+	var there := board.stage.pixel(site)
+	var pose := CityPose.of(board.stage.camera)
+	var posts := RaidToPosts.new()
+	add_child_autofree(posts)
+	posts.size = city.size
+	watch_signals(posts)
+	Motion.force_live = true
+	posts.play(hand, board, near, site)
+	assert_lt(world.pixel(site).distance_to(was), 0.5, "it starts from the city's own picture")
+	assert_eq((board.stage._meshes["building"] as Node).get_parent(), world.raid, "the raid stands in the one world")
+	assert_null(board.stage.texture)
+	posts.show_at(0.4)
+	assert_eq(world.camera.ortho, board.stage.camera.ortho, "one camera")
+	var line := Geometry2D.get_closest_point_to_segment(world.pixel(site), was, there)
+	assert_lt(world.pixel(site).distance_to(line), 0.5, "the place goes straight across the screen")
+	posts.complete_motion()
+	assert_signal_emit_count(posts, "ended", 1)
+	assert_true(pose.same_as(world.shown()), "the board's own first picture")
+	assert_eq(board.process_mode, Node.PROCESS_MODE_INHERIT)
+	assert_eq(board.marks.modulate.a, 1.0)
+	assert_false(city.visible)
+	board.stage.push(Rect2(site - Vector2.ONE * 150.0, Vector2.ONE * 300.0), 1.0)
+	assert_eq(world.camera.ortho, board.stage.camera.ortho, "the World follows the board down into the street")
+	board.free()
+	assert_null(world.raid, "a board that goes takes its raid with it")

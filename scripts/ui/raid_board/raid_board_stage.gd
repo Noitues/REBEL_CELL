@@ -4,6 +4,11 @@ extends TextureRect
 ## own streets as a blueprint on the actual street grid. The raid changes its light: a BLACKOUT puts the windows out,
 ## a CAR FIRE lights the walls. It also holds the camera every mark is placed with.
 
+## The camera stands somewhere new. Whoever draws the city in its place follows it.
+signal aimed
+## The board is held (`on`): nothing is drawn anew.
+signal frozen(on: bool)
+
 const SPOTS := 12
 ## As many places can make the streets round them shine.
 const HEEDS := 24
@@ -39,6 +44,7 @@ var bits: RaidBoardBits
 ## The traps' stickers on the road, for when the camera is down there.
 var stickers: RaidBoardFlatStickers
 var _view := SubViewport.new()
+var _place: Node = _view  # where what is in the city hangs: its own view, or the one world (`hang_in`)
 var _eye := Camera3D.new()
 var _mats: Dictionary = {}
 var _meshes: Dictionary = {}
@@ -147,24 +153,26 @@ func _sharpen() -> void:
 		_view.size = Vector2i((size * get_viewport().get_final_transform().get_scale()).max(Vector2(2, 2)))
 
 
-## Builds the city round `p_model`'s raid and frames it for a screen of `screen` px.
-func show_raid(p_model: RaidBoardModel, screen: Vector2) -> void:
+## Builds the city round `p_model`'s raid and frames it for a screen of `screen` px; `near`: its houses and streets, built before (CityMeshes).
+func show_raid(p_model: RaidBoardModel, screen: Vector2, near: CityNear = null) -> void:
 	model = p_model
 	safe = look.safe
 	_sharpen()
 	_fit(screen)
 	var area := _seen(screen)
 	var mesher := RaidBoardMesher.new(look)
-	(_meshes["ground"] as MeshInstance3D).mesh = mesher.ground(model, area)
-	var b := mesher.buildings(model, area)
-	(_meshes["building"] as MeshInstance3D).mesh = b[0]
-	(_meshes["shadow"] as MeshInstance3D).mesh = b[1]
-	(_meshes["street"] as MeshInstance3D).mesh = mesher.streets(model, area)
-	(_meshes["plan"] as MeshInstance3D).mesh = mesher.plan(model, area)
-	(_meshes["road"] as MeshInstance3D).mesh = mesher.roads(model)
+	if near != null:
+		mesher.lamps = near.lamps
+		mesher.yard_cars = near.yard_cars
+		var made := {"ground": near.ground, "building": near.houses, "shadow": near.shades, "street": near.streets, "plan": near.plan, "road": near.roads}
+		for key: String in made:
+			(_meshes[key] as MeshInstance3D).mesh = made[key]
+	else:
+		_build(mesher, area)
 	var box: Array = model.data["box"]
 	_all(&"focus_box", Vector4(box[0], box[1], box[2], box[3]) * look.metre)
 	effects.open(model)
+	_draw_at_once()
 	props.open(model, mesher.yard_cars)
 	figures.lamps = mesher.lamps
 	works.open(model)
@@ -178,9 +186,37 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2) -> void:
 	set_light({})
 
 
+func _build(mesher: RaidBoardMesher, area: Rect2) -> void:
+	(_meshes["ground"] as MeshInstance3D).mesh = mesher.ground(model, area)
+	var b := mesher.buildings(model, area)
+	(_meshes["building"] as MeshInstance3D).mesh = b[0]
+	(_meshes["shadow"] as MeshInstance3D).mesh = b[1]
+	(_meshes["street"] as MeshInstance3D).mesh = mesher.streets(model, area)
+	(_meshes["plan"] as MeshInstance3D).mesh = mesher.plan(model, area)
+	(_meshes["road"] as MeshInstance3D).mesh = mesher.roads(model)
+
+
+## All that stands in this city hangs under `place` from now on, in another view with a camera of its own that follows `aimed`; the stage itself draws
+## no city then. null: back in its own view.
+func hang_in(place: Node3D) -> void:
+	var to: Node = place if place != null else _view
+	for node in _place.get_children():
+		if node != _eye:
+			node.reparent(to, false)
+	_place = to
+	_view.render_target_update_mode = SubViewport.UPDATE_DISABLED if place != null else SubViewport.UPDATE_WHEN_VISIBLE
+	texture = null if place != null else _view.get_texture()
+
+
+## The camera stands at `pose` (a CityPose or a HeldPose), for whoever brings it here or takes it away.
+func look_from(pose: RefCounted) -> void:
+	pose.call(&"put", camera)
+	_aim()
+
+
 ## Something of a part stands in the city from now on.
 func add_to_city(node: Node3D) -> void:
-	_view.add_child(node)
+	_place.add_child(node)
 
 
 ## The streets `streets` shine by `share` (0 to 1) and those at `corners` for `reach` metres from there; by the same share all others step back to `least`
@@ -199,6 +235,20 @@ func light_ways(corners: Array[int], streets: Array[int], share: float, least: f
 		_ways.lay(model, look, corners, streets, reach)
 
 
+## The city is in the very first picture too: "when visible" goes by what was on the screen a picture ago, and a board just opened was not.
+## A view that rests (frozen, or the city is drawn elsewhere) is left at rest.
+func _draw_at_once() -> void:
+	if _view.render_target_update_mode != SubViewport.UPDATE_WHEN_VISIBLE:
+		return
+	_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	RenderingServer.frame_post_draw.connect(_drawn_once, CONNECT_ONE_SHOT)
+
+
+func _drawn_once() -> void:
+	if _view.render_target_update_mode == SubViewport.UPDATE_ALWAYS:
+		_view.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+
+
 ## Material `m` of a part is lit as the city is: the light, the dark, the camera's distance come to it with everyone else's.
 func add_material(key: StringName, m: ShaderMaterial) -> void:
 	_mats[String(key)] = m
@@ -206,7 +256,9 @@ func add_material(key: StringName, m: ShaderMaterial) -> void:
 
 ## The city is not drawn anew while something stands over the whole board (`on`).
 func freeze(on: bool) -> void:
-	_view.render_target_update_mode = SubViewport.UPDATE_DISABLED if on else SubViewport.UPDATE_WHEN_VISIBLE
+	if _place == _view:
+		_view.render_target_update_mode = SubViewport.UPDATE_DISABLED if on else SubViewport.UPDATE_WHEN_VISIBLE
+	frozen.emit(on)
 
 
 ## The torches of the units in a blackout: world x, z and the way they shine, each.
@@ -294,6 +346,7 @@ func _aim() -> void:
 	_eye.size = camera.ortho
 	props.facing = _eye.basis
 	figures.facing = _eye.basis
+	aimed.emit()
 
 
 ## The city point in the middle of the room no panel covers, and how wide (metres) that room is now.
@@ -394,6 +447,19 @@ func near() -> float:
 ## What hides the event at `at` sinks to its foot `reach` metres round it, `share` of the way.
 func open_up(at: Vector2, reach: float, share: float) -> void:
 	_all(&"open_at", Vector4(at.x * look.metre, at.y * look.metre, reach * look.metre, share))
+
+
+## The crossing at corner `n` is wet and mirrors its traffic light, which shows `tone` if it is `lit`. -1: none is.
+func wet_crossing(n: int, lit: bool = false, tone: Color = look.asphalt) -> void:
+	var road := _mats["road"] as ShaderMaterial
+	if n < 0:
+		road.set_shader_parameter(&"crossing", Vector4.ZERO)
+		return
+	var at := props.world(model.corners[n])
+	road.set_shader_parameter(&"crossing", Vector4(at.x, at.z, look.number(&"JAM_WET") * look.metre, 1.0))
+	road.set_shader_parameter(&"signal", Vector2(look.number(&"JAM_MIRROR_RIGHT"), look.number(&"JAM_MIRROR_NEAR")))
+	road.set_shader_parameter(&"signal_tone", tone)
+	road.set_shader_parameter(&"signal_lit", 1.0 if lit else 0.0)
 
 
 ## The city steps back from the event at `at`, `reach` metres round it, for `seconds`.
@@ -525,7 +591,7 @@ func _spots(list: Array) -> PackedVector4Array:
 		var at := model.corners[int(z["at"])]
 		var r := minf(reach_of(z), props.dark_front(int(z["at"])))
 		if out.size() < SPOTS:
-			out.append(Vector4(at.x * look.metre, at.y * look.metre, maxf(r * look.metre, 0.01), 1.0 if r >= reach_of(z) or fmod(r, look.dark_blink) < look.dark_blink * 0.6 else 0.35))
+			out.append(Vector4(at.x * look.metre, at.y * look.metre, maxf(r * look.metre, 0.01), 1.0 if r >= reach_of(z) or props.dark_told.has(int(z["at"])) or fmod(r, look.dark_blink) < look.dark_blink * 0.6 else 0.35))
 	while out.size() < SPOTS:
 		out.append(Vector4.ZERO)
 	return out

@@ -21,6 +21,11 @@ const SMALL_ROOM := 122.0
 
 var thing: Dictionary
 var n := 0
+## Its sticker is in the hand: only its place is left on the note.
+var lifted := false:
+	set(on):
+		lifted = on
+		queue_redraw()
 var _over := false
 
 
@@ -68,6 +73,9 @@ func _draw() -> void:
 		NotebookKit.pen_fit(self, String(small[i]["name"]), at + Vector2(SMALL_R + 8.0, 6), SMALL_ROOM, 16)
 	var up := Vector2(0, -LIFT if _over else 0.0)
 	var at := STICKER_AT + up
+	if lifted:
+		ChoiceMark.round_slot(self, STICKER_AT, STICKER_R * 0.8)
+		return
 	if String(thing["sign"].get("of", "")) in ["root", "talent"]:
 		NotebookKit.scrap(self, thing, at, STICKER_R)
 	else:

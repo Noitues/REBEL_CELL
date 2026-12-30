@@ -104,6 +104,11 @@ func _ready() -> void:
 	_layout()
 
 
+## How lit the sheet itself is (1: as printed): its shader does not follow `modulate`.
+func dim(share: float) -> void:
+	_mat.set_shader_parameter(&"dim", share)
+
+
 ## The typewriter face (Courier Prime, 1A's `Palette.paper()`).
 static func courier() -> Font:
 	return Palette.paper()

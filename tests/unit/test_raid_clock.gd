@@ -395,7 +395,7 @@ func test_who_came_during_an_event_appears_when_the_camera_is_back() -> void:
 	var view := _view("last", 15, RaidBoardRound.new())
 	view.event.off = false
 	view.show_frame(16)
-	_run(view, 2.4)
+	_run(view, 2.1)
 	view.show_frame(17)
 	var fresh: Array = (view.model.frames[17]["units"] as Array).filter(func(u: Dictionary) -> bool: return int(u["group"]) == 1 and int(u["corner"]) >= 0)
 	var id := int(fresh[0]["id"])
@@ -414,3 +414,17 @@ func test_who_came_during_an_event_appears_when_the_camera_is_back() -> void:
 	_run(view, 1.7)
 	assert_true(view.marks.sizes.is_empty())
 	assert_true(view.go.visible)
+
+
+func test_the_city_is_in_the_first_picture() -> void:
+	var view := _view("hand", 0, RaidBoardRound.new())
+	var city: SubViewport = view.stage._view
+	assert_eq(city.render_target_update_mode, SubViewport.UPDATE_ALWAYS, "a board just opened draws its city at once")
+	RenderingServer.frame_post_draw.emit()
+	assert_eq(city.render_target_update_mode, SubViewport.UPDATE_WHEN_VISIBLE, "and after that only while it is seen")
+	view.stage.show_raid(view.model, view.size)
+	view.stage.freeze(true)
+	RenderingServer.frame_post_draw.emit()
+	assert_eq(city.render_target_update_mode, SubViewport.UPDATE_DISABLED, "a panel over it keeps it still")
+	view.stage.show_raid(view.model, view.size)
+	assert_eq(city.render_target_update_mode, SubViewport.UPDATE_DISABLED, "nor does a new raid wake it")

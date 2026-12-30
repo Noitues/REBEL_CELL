@@ -215,6 +215,7 @@ func test_a_unit_that_is_out_breaks_into_digits() -> void:
 	var out_in := func(f: Dictionary) -> int: return (f["units"] as Array).filter(func(u: Dictionary) -> bool: return u["out"]).size()
 	var had: int = out_in.call(view.model.frames[0])
 	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return out_in.call(f) > had)
+	view.event.off = true  # from the map: who stands streets away from the container breaks only there
 	view.show_frame(i - 1, true)
 	view.show_frame(i, true)
 	assert_eq(view.stage.bits.flying(), 0, "shown at once, nothing flies")
@@ -225,6 +226,8 @@ func test_a_unit_that_is_out_breaks_into_digits() -> void:
 	view.marks._process(view.look.drop_seconds * 0.98)
 	assert_eq(view.stage.bits.flying(), 0, "and are seen under it to the last")
 	view.marks._process(view.look.drop_seconds * 0.03)
+	for q in had + 20:  # who stands streets away breaks after them, one by one
+		view.marks._process(view.look.number(&"DROP_NEXT"))
 	assert_eq(view.stage.bits.flying(), int(out_in.call(view.model.frames[i])) - had, "a burst for each")
 	view.stage.bits._process(10.0)
 	assert_eq(view.stage.bits.flying(), 0, "and it ends")

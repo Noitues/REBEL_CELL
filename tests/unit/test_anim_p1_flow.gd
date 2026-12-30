@@ -93,7 +93,11 @@ func test_a_fight_dissolves_in_over_the_route_and_the_city_goes_when_it_is_whole
 	var scene := _netrun()
 	await _frames(3)
 	_live()
+	# From a room of the street the fight stands behind the room's door (test_room_passages): the dissolve is for every other way in.
+	if scene.street_view != null:
+		scene.street_view.visible = false
 	scene._demo_enter_fight()
+	assert_null(scene.passage)
 	if scene._travelling:
 		scene._end_travel()  # the move's pulse lands: the fight opens
 	assert_not_null(scene.combat_scene, "the fight is the page")

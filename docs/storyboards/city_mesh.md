@@ -1,5 +1,5 @@
 # One city for all views: the holder and the hand-over
-The hardest joint of F2 and F6, and the holder that "doors" asked for. Design by group "cityraid"; **the holder is built** (`scripts/ui/city_meshes/`, tests `test_city_meshes.gd`); the hand-over is `CityRaidWorld`, seen in `tools/transition_lab/cityraid_joined` on the holder's meshes and waits for the raid board's files.
+The hardest joint of F2 and F6, and the holder that "doors" asked for. Design by group "cityraid"; **the holder is built** (`scripts/ui/city_meshes/`, tests `test_city_meshes.gd`); the hand-over is `WorldRaid` in the one world, seen in `tools/transition_lab/cityraid_joined` on the holder's meshes and waits for the raid board's files.
 
 ## 1. What it costs, measured
 `tools/transition_lab/city_mesh_probe.tscn`, headless on the filming machine (4 cores, often shared with other work, so times are high rather than low). Memory = vertex and index data.

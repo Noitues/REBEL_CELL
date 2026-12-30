@@ -31,6 +31,8 @@ const SLOTS := &"slots"
 const HAND := &"hand"
 const POSTS := &"posts"
 const AGAIN := &"again"
+## When those who walk set off: nobody waits for anything else.
+const PACE := &"pace"
 
 var view: RaidBoardView
 
