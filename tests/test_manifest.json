@@ -17,6 +17,22 @@
 			"seconds": 12.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_raid_end.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_cityraid_joined.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_world_route.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_world_run_flow.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_city_round.gd": {
 			"seconds": 12.0,
 			"tier": "fast"
@@ -59,6 +75,14 @@
 		},
 		"res://tests/unit/test_hq_edges.gd": {
 			"seconds": 8.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_practice_flight.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_first_night.gd": {
+			"seconds": 4.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_city_view.gd": {
@@ -1923,22 +1947,6 @@
 		},
 		"res://tests/unit/test_panels_raid.gd": {
 			"seconds": 10.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_raid_end.gd": {
-			"seconds": 4.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_cityraid_joined.gd": {
-			"seconds": 6.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_world_route.gd": {
-			"seconds": 25.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_world_run_flow.gd": {
-			"seconds": 25.0,
 			"tier": "fast"
 		}
 	}

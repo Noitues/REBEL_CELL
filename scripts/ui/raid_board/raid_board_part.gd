@@ -35,6 +35,8 @@ const AGAIN := &"again"
 const PACE := &"pace"
 ## The yellow loop round a combo.
 const LOOP := &"loop"
+## When those that were sent back run off: they do not wait for the name of the combo.
+const RUNS := &"runs"
 
 var view: RaidBoardView
 

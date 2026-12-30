@@ -61,7 +61,8 @@ const DETAILS: Array = [
 ]
 ## What a face of the mesh is (`CUSTOM0.x`; `route_room.gdshader` dresses each its own way). `CUSTOM0.yz` is the face's size in BU
 ## and `UV` the place on it in BU, so plates, rivets and scratches keep one size in every room.
-enum Surface { WALL, FLOOR, CEILING, SIDE, PROP, LIT, FRAME }
+## STEEL is the fight's lock (`RoomLock`), CLOTH a mattress or a chair.
+enum Surface { WALL, FLOOR, CEILING, SIDE, PROP, LIT, FRAME, STEEL, CLOTH }
 
 
 ## True for a room kind the view can draw.
@@ -196,11 +197,15 @@ static func build_mesh(room: Dictionary, kind: String, elite: bool, col: Color, 
 		_quad(v, at.call(sx, 0.0, 0.0), at.call(sx, 1.0, 0.0), at.call(sx, 1.0, 1.0), at.call(sx, 0.0, 1.0), side_c * 0.8, side_c * 0.6, side_c * 0.45, side_c * 0.6)
 	# In a hall deeper than a room (`prop_depth`) the things stand as near its back wall as in a room.
 	var near := float(cfg.get("prop_depth", d)) / d
-	for b: Array in ([] if bare else props(kind, elite) + DETAILS):
+	for b: Array in ([] if bare or cfg.has("things") else props(kind, elite) + DETAILS):
 		var c := col * 1.1 if int(b[6]) == 1 else prop
 		c.a = 1.0
 		v["s"] = Surface.LIT if int(b[6]) == 1 else Surface.PROP
 		_box(v, at, float(b[0]), float(b[1]), float(b[2]), float(b[3]), 1.0 - (1.0 - float(b[4])) * near, 1.0 - (1.0 - float(b[5])) * near, c)
+	# A hall with things of its own (`cfg.things`: [s0, s1, v0, v1, t0, t1, Surface, colour]) has them in place of its kind's.
+	for b: Array in ([] if bare else cfg.get("things", [])):
+		v["s"] = int(b[6])
+		_box(v, at, b[0], b[1], b[2], b[3], b[4], b[5], b[7])
 	# The frame round the window: four bars in the opening plane, flush with the room edges.
 	var fb: float = float(cfg["frame_bu"])
 	var fs: float = fb / w

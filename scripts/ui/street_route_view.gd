@@ -547,9 +547,9 @@ func passage_power(k: float) -> void:
 	_push_grade()
 
 
-## How far the street round the passage's room is without power now.
+## How much of the street's power is gone now.
 func passage_power_now() -> float:
-	return _hover_k if _pass_room != "" else 0.0
+	return _hover_k
 
 
 ## The passage's room answers: `k` times its resting light.

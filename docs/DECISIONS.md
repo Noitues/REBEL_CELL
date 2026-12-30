@@ -10473,6 +10473,21 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   of their stone instead of violet (`raid_building.gdshader`); the container falls for 0.75 s from 230 m with a shadow gathering under it; the order and the candle rest at 72 % light until pointed at (`rest_light`).
 - The highway is a flyover with walls, piers and a shadow, and lots the city's plan leaves bare round the raid carry small houses (`RaidBoardMesher._fill`). For the eye only.
 
+## 2026-12-30 - The first night (A3): a new campaign as one take
+- New resource `FirstNightLookData` (`content/config/first_night_look.tres`): places, times and words' places of `scripts/ui/city_view/first_night.gd`; checked in `tools/schema_smoke_checks.gd`. It flies the World's
+  one camera (`World.show_from`); their HQ is `World.core`, whose five lengths light one after the other. The near houses round our HQ go dark with their district (`WorldShaders.OURS`).
+- It shows and decides nothing: which campaign is the profile's first, the three upgrades and the crew come from outside. Not joined to the game yet, it runs in `tools/transition_lab/firstnight_lab.tscn`.
+- `CityViewGround.set_cut`: the city's power is cut, so shut ground burns nothing at all (the reworked city leaves some windows on). `run_front`: a front by metres, for districts that share one.
+- Words US, THEIRS, START HERE, END THERE (set 1 of the board) are proposals until the designer has seen the film.
+
+## 2026-12-30 - Practice at home (A6): our house is a building with a room in it
+- `World.build_house` puts `OurHouse` by our HQ's spot: an old house, on its roof our room behind one wide window. A3 lights its window first; A6 (`PracticeFlight`) flies in by it to the ring on its back wall and home again, with
+  the curve every room has (`RoomPath`) and the rooms' own wall shader. In the far window stands their HQ. It stands on an empty lot 26 m west and 48 m
+  south of the spot, found by rays: the title sees it whole and nothing hides their HQ from its window; a test holds both.
+- New resource `PracticeLookData` (`content/config/practice_look.tres`), checked in `tools/schema_smoke_checks.gd`. `World.air_from` is the distance the air is measured by, so that a camera coming close meets no fog.
+- It is only the way: the fight itself, its fixed first deal and the flag "nothing counts" wait for the four-wedge fight in the game. Until then it plays over the stand-in of group "fight" (`tools/transition_lab/practice_lab.tscn`); the
+  tutorial in the game is unchanged. Nine words of lessons (`PracticeFlight.LESSONS`) are proposals.
+
 ## 2026-12-30 - Second pass after the art review
 - Designer: "Do it" to the rest of the review's list, then the same critics score it again. All of it is for the eye only.
 - CAR FIRE burns in hearths (`hearth_step`, `hearth_wide`, `hearth_flames`) with bare, scorched road between them, one round the car; up close the smoke is a few columns
@@ -10774,6 +10789,8 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 ### Open questions for the designer
 - What does `burned` of a place in a raid's result mean when evidence was found there (`raid_found`: 53 % found, `burned` true)? Until that is said, cross or loop goes by whether anything was found.
 
+
+
 - The test that every tooltip is marked for translation is gone (`test_anim_r5_combat.gd`). The list of words is still exported until the one clean-up, because another test compares it.
 
 ## 2026-12-30 - Quitting from the title: the city's lights go out (group doors)
@@ -10784,6 +10801,8 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - START, BREACH and MORE CHOICES say no LOADING (`TitleScene._to_hq`; a run that is open flies down to its street where runs are played on the World, else it goes in by the jack): the sticker is used up, the page goes, and the city stands as a still (`HeldPicture`) until the old HQ scene has drawn itself; then it lets that through. As soon as A4 is in the game START ends on
   the city view instead and `HeldPicture` goes (orchestrator).
 
+- The stickers of `ConfirmDialog` wear no lime outline any more; the corner peels (designer, 2026-12-11).
+
 ## 2026-12-30 - The fight's ring is the lock on the room's door (storyboard group "fight")
 - `RoomLock`, `LockKit`, `LockTake`, `LockGlass` (`scripts/ui/fight_room/`): collar, lamp, two leaves that part with half of the ring each, a store behind them. View only, no rule in it; it is not joined to the game before the
   four-wedge screen is. Interface and numbers: `docs/storyboards/transitions/fight_room_built.md`. Tests: `tests/unit/test_room_lock.gd`.
@@ -10792,6 +10811,18 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - **Mended:** the street's grade shader lost the view's tint, so a room's light never fell behind its page and an elite's dark was never dark.
 
 - The stickers of `ConfirmDialog` wear no lime outline any more; the corner peels (designer, 2026-12-11).
+
+- The test that every tooltip is marked for translation is gone (`test_anim_r5_combat.gd`). The list of words is still exported until the one clean-up, because another test compares it.
+
+## 2026-12-30 - The rooms at rest are places of their own (storyboard group "rooms")
+- Asked by the orchestrator: a netrun must not get duller by moving into the World. The shop's hall opens on the old page's back alley (`MainframeFacade` itself, live: sign, rain, takeover), its parts where the page had them, never by day.
+  The cache has an open safe lit in our yellow and OURS NOW on its wall; the rest room a lamp, a mattress, a chair and a window on the city (`assets/backdrops/netrun/window_city.jpg`, taken from the World by `tools/transition_lab/window_city_bake.tscn`).
+- One light and one colour a room (`passages.common.hall.at_rest`); a kind without an entry (fights, rack, event) stays as it was. **No schema change** (keys inside `passages`).
+- **Mended:** a way in that a press ended early left the room in the light of its first moment (power cut, arrival light).
+
+## 2026-12-30 - The lab's fight is drawn after its plates; the hall and a boss's bars are lighter (storyboard group "fight")
+- `tools/fight_lab`: ring, papers and cards after `plates/fight_*.jpg` behind the same interface, until the real pieces come from `port-campaign-b` (table in `fight_room_built.md`). Lab only, no rule in it.
+- `street_route.tres`, `rooms.lock`: `hall_rest` 0.5 -> 0.65; new `bar_rim` 3.4, the store's light on the edges of a boss's bars (orchestrator). No schema change.
 
 ## 2026-12-30 - The campaign's round is one place: a run and back, a raid and back (group "city")
 - `CityRound` (`scripts/ui/city_view/`) joins what was there: city, `CityRunWay` down, the run's end, E1 and E2, and `RaidOver` after a raid's board. It works out no rule. It is not joined to the campaign yet: lab `tools/transition_lab/round_lab.tscn`.
@@ -10810,3 +10841,9 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 ### Open questions for the designer
 - A place that is ours can be offered again for its next site. Shall the coming campaign have one site for each place?
 - Claiming, upgrading and stationing are on the old page only. Which of them stay in the new campaign, and so need a sign in the city?
+
+## 2026-12-30 - Runs are played in the World (storyboard group "rooms")
+- `StreetRouteConfigData.world.on` is true. A run whose street cannot hold it (`WorldRouteData.error`) keeps the old street (`NetrunScene._route_of`), so `StreetRouteView` stays until no run needs it.
+- The suites about the old street ask for it (`RunWorld.refused`); the player's rules (a press only ends the way in, a number key on the way out picks at once, pause holds the camera) are tested on the World too (`test_world_run_flow.gd`).
+- **Not on the World yet:** the Bloom's look of a Solace run (`WorldRouteView.set_bloom`); the state and its words are there.
+- **Mended (World):** the street's rules measure their sign texts on a thread with fonts of its own; with the shared ones the game could crash while a page was drawn (`world_street_builder.gd`).

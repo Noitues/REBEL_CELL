@@ -2,6 +2,8 @@ class_name AnswerNews
 extends Control
 ## The marks only the city's answers have, over the city view's own: a choice that waits (at a photo, at our HQ), a level's number.
 
+## The size of a level's number on its coin.
+const LEVEL_PX := 18
 const WAITS := 13.0
 ## So much larger when the pointer is on it, and where its word stands from the house.
 const HOT := 1.3
@@ -34,7 +36,7 @@ func _draw() -> void:
 		var l: Array = state["level_at"]
 		var at := stage.pixel(stage.at(int(l[0]))) + (l[1] as Vector2)
 		draw_circle(at, WAITS, Palette.VINYL_EXTRUDE, true, -1.0, true)
-		draw_string(Palette.display(), at + Vector2(-13, 7), str(l[2]), HORIZONTAL_ALIGNMENT_CENTER, 26, 18, Palette.CELL_ACID)
+		draw_string(Palette.display(), at + Vector2(-13, 7), str(l[2]), HORIZONTAL_ALIGNMENT_CENTER, 26, LEVEL_PX, Palette.CELL_ACID)
 
 
 ## Something is to be chosen here: two chevrons in our lime, the same sign wherever it stands.
