@@ -150,6 +150,19 @@ func test_a_roadblock_that_is_moved_goes_along_the_streets() -> void:
 	assert_gt(way.size(), 2, "not straight over the roofs")
 
 
+func test_a_second_roadblock_in_a_turn_breaks_on_the_map_and_holds_nobody_up() -> void:
+	var view := _view("wall", 5)
+	view.event.force = RaidBoardEvent.Length.AGAIN
+	watch_signals(view)
+	view.show_frame(6)
+	var took := 0.0
+	while get_signal_emit_count(view, "played_out") == 0 and took < 3.0:
+		simulate(view, 1, 0.02)
+		assert_false(view.at_event())
+		took += 0.02
+	assert_almost_eq(took, 0.7, 0.05)
+
+
 func test_the_panel_key_stops_the_blow_and_loses_nothing() -> void:
 	var view := _view("wall", 5)
 	var rams := _part(view, RaidBoardRams) as RaidBoardRams

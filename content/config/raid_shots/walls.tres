@@ -22,6 +22,9 @@ lists = Dictionary[StringName, Array]({
 {"on": "called", "after": 1.0, "do": "look", "look": "place", "wide": 230.0, "at": Vector2(0.5, 0.52), "to": 0.55},
 {"on": "called", "after": 1.75, "do": "leave", "to": 0.55},
 {"on": "called", "after": 1.75, "do": "out"}
+],
+&"WALL_AGAIN": [
+{"on": "walked", "after": 0.22, "do": "out"}
 ]
 })
 numbers = Dictionary[StringName, float]({
