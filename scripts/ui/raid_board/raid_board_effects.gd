@@ -40,7 +40,7 @@ var model: RaidBoardModel
 const PYRE := -1
 ## Our hideout in it: how high its shed and its mast are (metres on the map), and how it is turned to the camera.
 const SHED_HIGH := 36.0
-const MAST_HIGH := 120.0
+const MAST_HIGH := 95.0
 const SHED_TURN := 0.5
 
 var _standing: PackedVector2Array = []  # where the units stand (city metres)

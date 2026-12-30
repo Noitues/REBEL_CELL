@@ -10504,3 +10504,6 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - After round 7 (average 6.9): from above a quarter is a mass in the colour of its ground, and its windows and shop light gather where the city is busy (`rb_busy`), so the map has districts; FALSE ORDERS on a crowd
   is seen from further off (`turn_most` 340 x 230 m) and the camera leaves as soon as everyone has; a unit is still seen for .05 s under the container that is on it; foam is fewer, larger, mint lumps; dust is
   lit from above and wears away from its edges; when all is burned it is our shed and its mast that burn (`RaidBoardHideout`, `shed.glb`, `mast.glb`): a picture only, no rule knows of it.
+- After round 8 (average 7.1): on the map only the largest houses keep a lit edge and windows are few; the light lies along the busy streets instead. A lamp's light falls off in many small steps. A container presses
+  whoever it comes down on flat before they break up. No parked car stands where a jam or a unit is. The highway is cut away over a jam as houses are (`open_wide` 38 m). Seen from the street a step takes 1.8 times
+  as long, so units run and do not jump.

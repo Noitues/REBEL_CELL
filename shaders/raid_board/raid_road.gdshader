@@ -116,7 +116,8 @@ void fragment() {
 			vec2 d = vec2(UV.x - (n + 0.5) * lamp_step, UV.y - (mod(n, 2.0) < 0.5 ? 1.0 : -1.0) * (road_half - 3.0));
 			float fall = 1.08 * exp(-dot(d, d) / 360.0);
 			fall *= smoothstep(lamp_step * 0.5, lamp_step * 0.34, abs(d.x)) * ends;
-			col += lamp * (0.012 + 2.3 * col) * (fall > 0.62 ? 0.85 : (fall > 0.24 ? 0.32 : 0.0)) * (1.0 - dark) * smoothstep(road_half + 1.0, road_half + 9.0, left);
+			float lies = floor(clamp(fall + 0.1 * (fine - 0.5), 0.0, 1.0) * 7.0) / 7.0; // many small steps: it is light and not a stain
+			col += vec3(1.0, 0.62, 0.26) * (0.015 + 2.5 * col) * lies * lies * 1.3 * (1.0 - dark) * smoothstep(road_half + 1.0, road_half + 9.0, left);
 			// and its image in the wet, a broken streak towards the camera
 			vec2 ax = dFdx(at.xz), ay = dFdy(at.xz), ux = dFdx(UV), uy = dFdy(UV);
 			float det = ax.x * ay.y - ax.y * ay.x;
@@ -126,8 +127,8 @@ void fragment() {
 				vec2 to = normalize(ux * k.x + uy * k.y);
 				float along = dot(d, to), across = abs(dot(d, vec2(-to.y, to.x)));
 				float wave = rb_noise(vec2(along * 0.75, 3.0 + n)) * 2.4;
-				float lies = step(4.0, along) * step(along, 34.0) * step(across, 0.5 + wave * (1.0 - along / 40.0)) * step(0.36, rb_noise(vec2(along * 0.55 + n * 7.0, across * 0.3)));
-				col += lamp * 0.2 * lies * (1.0 - dark) * (kind == ROAD ? 1.0 : 0.35) * (0.45 + 0.55 * step(0.5, worn));
+				float image = step(4.0, along) * step(along, 34.0) * step(across, 0.5 + wave * (1.0 - along / 40.0)) * step(0.36, rb_noise(vec2(along * 0.55 + n * 7.0, across * 0.3)));
+				col += lamp * 0.2 * image * (1.0 - dark) * (kind == ROAD ? 1.0 : 0.35) * (0.45 + 0.55 * step(0.5, worn));
 			}
 		}
 	}

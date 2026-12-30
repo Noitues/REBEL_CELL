@@ -30,6 +30,10 @@ const LOT_NEAR := 400.0
 const FLAMES_HIGH := 34.0
 ## A unit is still there for this long (seconds) after a container is on it: the blow is seen.
 const UNDER := 0.05
+## Seen from the street a step takes this much longer: they run, they do not jump.
+const NEAR_PACE := 1.8
+## So flat is what a container has come down on (shares of its height).
+const FLAT := 0.08
 ## A sticker comes down from this many times its size; a mark grows by this power of the camera's zoom.
 const SLAP_FROM := 1.9
 const GROW := 0.42
@@ -164,6 +168,8 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 				_walked = 0.0
 				if u.has("way_in"):
 					_walk_seconds = look.rush_seconds
+	if stage.near() > 0.5:
+		_walk_seconds *= NEAR_PACE
 	if not (f["combos"] as Array).is_empty():
 		_word_left = look.word_seconds
 	elif jump:
@@ -365,6 +371,14 @@ static func fresh_box(before: Dictionary, now: Dictionary) -> int:
 		if not (before["containers"] as Array).has(e):
 			return int(e)
 	return -1
+
+
+## How high (share of its height) a doomed unit still is: the container that comes down on it presses it flat.
+func _pressed(q: Dictionary) -> float:
+	if not q["boxed"]:
+		return 1.0
+	var up := clampf(1.0 - float(q["t"]) / float(q["hit"]), 0.0, 1.0)
+	return clampf(look.drop_high * (1.0 - (1.0 - up) * (1.0 - up)) / (look.body_high * stage.bulk * 1.2), FLAT, 1.0)
 
 
 ## Where a doomed unit is now: on its way under the container.
@@ -1315,7 +1329,7 @@ func _stand(delta: float) -> void:
 		out[id] = {"unit": u, "at": at, "tint": _tint(u), "look": ahead, "ram": ram}
 	for q in _doomed:
 		var u: Dictionary = q["unit"]
-		out[int(u["id"])] = {"unit": u, "at": _fated(q), "tint": _tint(u), "look": ((q["to"] as Vector2) - (q["from"] as Vector2)).normalized(), "ram": 0.0}
+		out[int(u["id"])] = {"unit": u, "at": _fated(q), "tint": _tint(u), "look": ((q["to"] as Vector2) - (q["from"] as Vector2)).normalized(), "ram": 0.0, "flat": _pressed(q)}
 	stage.figures.place(out, stage.near(), delta)
 	var shine := stage.figures.torches.duplicate()
 	shine.append_array(stage.props.headlights())

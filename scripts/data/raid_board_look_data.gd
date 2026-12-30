@@ -224,7 +224,7 @@ const ZONES := 3
 ## It shows the place and whom it meets, the units first, up to `event_most` metres apart, and more of the raid as long as that stays within `close_most`.
 @export var close_most: Vector2 = Vector2(222, 150)
 ## Round a jam what hides it is cut away this far (metres).
-@export var open_wide: float = 26.0
+@export var open_wide: float = 38.0
 @export var event_most: Vector2 = Vector2(105, 80)
 ## So far apart when a crowd turns round.
 @export var turn_most: Vector2 = Vector2(340, 230)

@@ -41,4 +41,4 @@ func _process(delta: float) -> void:
 		return
 	_age += delta
 	var fallen := clampf((_age - GIVES) / FALLS, 0.0, 1.0)
-	_mast.rotation.z = -LEANS * fallen * fallen * fallen
+	_mast.rotation.z = LEANS * fallen * fallen * fallen

@@ -33,6 +33,6 @@ void vertex() {
 void fragment() {
 	float digit = mod(floor(since / flip + seed * 7.0), 2.0);
 	vec4 mark = texture(atlas, vec2((UV.x + digit) / frames, UV.y));
-	ALBEDO = mix(rb_linear(tone) * 1.6 + 0.35 * step(0.6, seed), rb_linear(tone) * 1.5, smoothstep(0.0, hot, since));
+	ALBEDO = mix(vec3(2.2, 1.9, 1.5), rb_linear(tone) * 1.5, smoothstep(0.0, hot, since));
 	ALPHA = mark.a;
 }

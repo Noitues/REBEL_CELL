@@ -58,9 +58,9 @@ void fragment() {
 	float a = 0.0, off = smoothstep(25.0, 120.0, away); // hottest where it began, deep red out along the streets
 	if (body > 0.0) { col = outer * vec3(0.3, 0.2, 0.2); a = 0.9; } // the sooty rim
 	if (body > 0.05) { col = outer * mix(1.0, 0.72, off); a = 1.0; }
-	if (body > 0.2) col = mix(middle, mix(outer, middle, 0.55), off);
-	if (body > 0.42) col = mix(mix(middle, core, 0.5), middle, off);
-	if (body > 0.6 + 0.14 * seed) col = mix(core * 1.45, mix(middle, core, 0.6), off);
+	if (body > 0.17) col = mix(middle, mix(outer, middle, 0.55), off);
+	if (body > 0.34) col = mix(mix(middle, core, 0.65) * 1.15, middle, off);
+	if (body > 0.5 + 0.14 * seed) col = mix(core * 1.45, mix(middle, core, 0.6), off);
 	vec2 e = vec2(p.x * 9.0, p.y * 9.0 - t * 2.6);
 	vec2 ec = floor(e);
 	float ember = step(0.93, rb_hash(ec + seed)) * step(length(fract(e) - 0.5), 0.13) * step(0.3, p.y) * step(p.y, 0.95);

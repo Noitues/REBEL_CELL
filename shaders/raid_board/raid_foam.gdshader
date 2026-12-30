@@ -50,13 +50,13 @@ void vertex() {
 void fragment() {
 	// facets lie on a round heap, so the bands follow the heap and not every stone of it
 	float lit = dot(normalize(mix(way, normalize(round_way), 0.6)), normalize(vec3(-0.5, 0.75, 0.42)));
-	vec3 col = tone * (lit > 0.5 ? vec3(1.12, 1.24, 1.2) : (lit > 0.12 ? vec3(0.68, 0.96, 0.94) : (lit > -0.25 ? vec3(0.2, 0.46, 0.49) : vec3(0.09, 0.25, 0.31))));
+	vec3 col = tone * (lit > 0.62 ? vec3(1.55, 1.5, 1.5) : (lit > 0.2 ? vec3(0.72, 0.92, 0.92) : (lit > -0.2 ? vec3(0.22, 0.42, 0.47) : vec3(0.09, 0.25, 0.31))));
 	float each = fract(seed * 7.0 + dot(floor(way * 9.0), vec3(3.17, 5.71, 2.37)));
 	col *= 0.91 + 0.18 * each; // no two facets alike, some of them cream
 	col = mix(col, col * vec3(1.05, 1.0, 0.94), step(0.72, each));
 	float low = smoothstep(2.0, 0.0, at.y); // it clings to the street, and is grey there
 	col *= mix(1.0, 0.5, low);
-	col = mix(col, stain * (lit > 0.28 ? 0.6 : 0.25), step(0.74, rb_noise(at.xz * 1.1 + at.y * 1.3)) * 0.34);
+	col = mix(col, stain * (lit > 0.28 ? 0.6 : 0.25), step(0.8, rb_noise(at.xz * 1.1 + at.y * 1.3)) * 0.25);
 	float beside = dot(way.xz, normalize(INV_VIEW_MATRIX[0].xz)); // the street's tubes on its flanks
 	col += rb_neon(beside > 0.0 ? 0.1 : 0.6) * 0.13 * step(0.5, abs(beside)) * (1.0 - rb_dark(at.xz)) * (1.0 - heat);
 	col = mix(col, tone * (0.5 + 0.7 * max(lit, 0.0)), young * 0.6); // fresh foam is wet and bright
@@ -65,7 +65,7 @@ void fragment() {
 	col = mix(ink, col, smoothstep(0.12, 0.19, 0.4 * (1.0 - bulk) + dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));
 	col += rb_fire(at.xz, rc_time(TIME)) * 0.3 * step(-0.15, lit);
 	float near = 1.0, out_there = smoothstep(30.0, 110.0, away);
-	col *= mix(vec3(1.0), vec3(0.56, 0.7, 0.76), floor(out_there * 3.0 + 0.4 * seed) / 3.0); // brightest where it burst
+	col *= mix(vec3(1.0), vec3(0.7, 0.82, 0.86), floor(out_there * 3.0 + 0.4 * seed) / 3.0); // brightest where it burst
 	for (int i = 0; i < 12; i++) {
 		if (stands[i].z > 0.0) near = min(near, distance(at.xz, stands[i].xy) / stands[i].z);
 	}

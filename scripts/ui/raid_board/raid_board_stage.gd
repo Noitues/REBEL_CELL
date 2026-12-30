@@ -161,6 +161,7 @@ func stand_in(spots: Array) -> void:
 		out.append(Vector4.ZERO)
 	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"stands", out)
 	effects.stand_in(out, not spots.is_empty())
+	props.keep_off(out)
 
 
 func set_torches(torches: PackedVector4Array) -> void:

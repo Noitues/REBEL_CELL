@@ -11,6 +11,7 @@ uniform vec3 hazard : source_color = vec3(1.0, 0.82, 0.3);
 uniform float lit = 1.0; // 0: parked, its lamps out
 uniform float line = 0.009;
 uniform float over = 6.0; // low roofs beside the street do not hide it (world units towards the camera)
+uniform vec4 kept_off[8]; // no parked car stands here (world x, z, how far round)
 varying float seed;
 varying vec3 at;
 varying vec3 way;
@@ -22,6 +23,7 @@ void vertex() {
 	VERTEX *= step(come, 0.985) * (1.0 - gone);
 	VERTEX.z -= come * come * 3.6;
 	VERTEX *= bulk;
+	for (int i = 0; i < 8; i++) if (kept_off[i].z > 0.0 && distance(MODEL_MATRIX[3].xz, kept_off[i].xy) < kept_off[i].z) VERTEX *= 0.0;
 	if (INSTANCE_CUSTOM.z > 0.5) VERTEX *= (INSTANCE_CUSTOM.z > 1.5) == (bulk < 0.62) ? 1.0 : 0.0; // some are of the map, some of the street
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	way = normalize(mat3(MODEL_MATRIX) * NORMAL);

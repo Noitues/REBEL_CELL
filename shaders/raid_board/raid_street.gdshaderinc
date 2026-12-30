@@ -22,9 +22,11 @@ vec3 cars(vec2 uv, float seed, float time) {
 void fragment() {
 	float kind = floor(UV2.x + 0.5), y = abs(UV.y), aa = max(fwidth(UV.y), 0.0001) * 1.2;
 	vec3 line = rb_linear(COLOR.rgb), col;
+	float gap = kind == DECK && stuff > 0.5 ? rb_open(at, INV_VIEW_MATRIX[2].xyz) : 1.0; // the highway is cut away before what happens under it
+	if (gap < 0.0) discard;
 	float a = 1.0, dark = rb_dark(at.xz);
 	if (kind == CITY || kind == DECK) {
-		col = rb_linear(asphalt) * (kind == DECK ? 2.2 : 1.0) + line * smoothstep(1.0 - 0.22 - aa, 1.0 - 0.22, y) * (kind == DECK ? 0.35 : 0.08) * (1.0 - low) + mix(vec3(0.9, 0.42, 0.14), vec3(0.85, 0.14, 0.42), step(0.6, rb_hash(vec2(UV2.y, 4.0)))) * rb_busy(at.xz) * (0.1 + 0.13 * step(0.5, rb_noise(at.xz * 0.4))) * (1.0 - dark) * (1.0 - stuff); // on the map the shops of a busy street light all of it
+		col = rb_linear(asphalt) * (kind == DECK ? 2.2 : 1.0) + line * smoothstep(1.0 - 0.22 - aa, 1.0 - 0.22, y) * (kind == DECK ? 0.35 : 0.08) * (1.0 - low) + mix(vec3(0.9, 0.42, 0.14), vec3(0.85, 0.14, 0.42), step(0.6, rb_hash(vec2(UV2.y, 4.0)))) * max(rb_busy(at.xz), 0.08) * (kind == DECK ? 0.45 : 0.8) * (0.4 + 0.4 * step(0.5, rb_noise(at.xz * 0.4))) * (1.0 - dark) * (1.0 - stuff); // on the map the shops of a busy street light all of it
 		col += cars(UV, UV2.y, rc_time(TIME)) * (1.0 - dark) * 0.75;
 		// down there: the asphalt and lines of any street; the highway is pale concrete with kerbs of its own
 		float grit = 0.75 + 0.5 * rb_cloud(at.xz * 0.9);
@@ -33,14 +35,14 @@ void fragment() {
 			real *= 0.75 + 0.3 * step(0.45, rb_cloud(at.xz * 0.35 + 4.0)) + 0.2 * step(0.55, rb_cloud(vec2(UV.x * 0.02, UV.y * 2.5)));
 			vec2 pool = vec2((fract(UV.x / 80.0) - 0.5) * 80.0, (y - 0.8) * 26.0);
 			float lamp_at = exp(-dot(pool, pool) / 520.0);
-			real += vec3(0.5, 0.36, 0.2) * real * (lamp_at > 0.7 ? 3.0 : (lamp_at > 0.35 ? 1.5 : (lamp_at > 0.12 ? 0.6 : 0.0))) * (1.0 - dark);
+			real += vec3(0.5, 0.36, 0.2) * real * 2.4 * lamp_at * lamp_at * (1.0 - dark);
 		}
 		real *= 1.0 - 0.7 * (1.0 - smoothstep(0.0, 0.5, abs(fract(UV.x / 40.0) - 0.5) * 40.0)) * step(6.5, kind);
 		real = mix(real, vec3(0.3, 0.28, 0.24), 0.6 * (1.0 - smoothstep(0.02, 0.02 + aa, y)) * step(fract(UV.x / 17.0), 0.5));
 		real = mix(real, kind == DECK ? vec3(0.2) : vec3(0.35, 0.21, 0.03), 0.7 * smoothstep(0.86 - aa, 0.86, y) * (1.0 - smoothstep(0.92, 0.92 + aa, y)));
 		if (kind == DECK) { // a tube along each kerb, and its light on the concrete
 			vec3 tube = rb_neon(rb_hash(vec2(UV2.y, 9.0)) * 0.7) * (1.0 - dark);
-			real += tube * (0.26 * step(0.95, y) * step(y, 0.972) * step(0.12, fract(UV.x / 20.0)) * step(0.25, rb_hash(vec2(floor(UV.x / 20.0), UV2.y))) + real * (y > 0.86 ? 2.6 : (y > 0.74 ? 1.0 : 0.0)));
+			real += tube * (0.13 * step(0.95, y) * step(y, 0.972) * step(0.12, fract(UV.x / 20.0)) * step(0.25, rb_hash(vec2(floor(UV.x / 20.0), UV2.y))) + real * (y > 0.86 ? 1.3 : (y > 0.74 ? 0.5 : 0.0)));
 		}
 		col = mix(col, real * mix(1.0, 0.35, dark), stuff);
 		col *= rb_focus(at.xz);
@@ -60,6 +62,7 @@ void fragment() {
 		a = max(0.9, rail) * (1.0 - stuff) + rail * stuff * 0.03;
 		col *= mix(1.0, 0.45, dark);
 	}
+	if (gap < 0.05) col = vec3(0.012);
 	ALBEDO = col * rb_hush(at.xz) + rb_fire(at.xz, rc_time(TIME)) * (kind == BORDER ? 0.0 : mix(0.7, 0.3, stuff));
 	ALPHA = a;
 }

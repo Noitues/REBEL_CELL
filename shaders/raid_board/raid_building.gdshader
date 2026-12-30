@@ -193,19 +193,24 @@ void fragment() {
 	}
 	if (stuff < 1.0) { // from above a quarter is a mass in the colour of its ground, in few tones; its light gathers where it is busy
 		vec3 ground = rb_linear(COLOR.rgb);
-		vec3 quarter = mix(ground / max(max(ground.r, ground.g), max(ground.b, 0.001)), vec3(0.6, 0.5, 1.0), 0.3);
+		vec3 quarter = mix(ground / max(max(ground.r, ground.g), max(ground.b, 0.001)), vec3(0.62, 0.55, 0.9), 0.5);
 		float busy = rb_busy(at.xz), block = rb_noise(at.xz * 0.11 + 7.0), one = rb_hash(vec2(UV2.x, 3.0));
-		vec3 roof = quarter * (0.034 + 0.02 * step(0.5, block) + 0.014 * step(0.6, one) + 0.03 * mark) * (1.0 + 0.5 * busy);
+		vec3 roof = quarter * (0.03 + 0.016 * step(0.5, block) + 0.02 * step(0.6, one) + 0.045 * mark) * (1.0 + 0.5 * busy);
+		float hue = rb_noise(at.xz * 0.05 + 21.0);
+		vec3 glow_up = hue > 0.58 ? vec3(0.9, 0.12, 0.42) : (hue > 0.42 ? vec3(0.95, 0.45, 0.15) : vec3(0.08, 0.5, 0.6));
+		roof += glow_up * (1.0 - unlit) * (busy > 0.9 ? 0.05 : (busy > 0.5 ? 0.022 : 0.0)); // a busy quarter's signs light the air over it
 		vec3 from_up = roof;
 		if (UV2.y > 2.5 && UV2.y < 3.5) { // the edge: a paler line, a tube on the big houses alone
 			vec3 crest = rb_hash(vec2(UV2.x, 13.0)) < 0.6 ? vec3(0.62, 0.1, 0.42) : vec3(0.75, 0.36, 0.09);
-			from_up = mix(roof * 1.5, crest * (1.0 - unlit), step(0.4, one) * mark);
+			from_up = mix(roof * 1.5, crest * 0.5 * (1.0 - unlit), step(0.86, one) * mark);
 		} else if (UV2.y > 1.5 && UV2.y < 3.5) from_up = roof * 0.7;
 		else if (UV2.y < 0.75) {
 			from_up = quarter * (out_dir.z > 0.6 ? 0.026 : (out_dir.x < 0.0 ? 0.034 : 0.013)) * (1.0 + 0.6 * busy);
 			vec2 lot = vec2(UV.x, up) / vec2(17.0, 13.0), in_lot = fract(lot);
-			float lit_up = step(1.0 - 0.5 * busy - 0.12 * mark, rb_hash(floor(lot) + UV2.x)) * step(0.18, in_lot.x) * step(in_lot.x, 0.82) * step(0.25, in_lot.y) * step(in_lot.y, 0.8);
-			from_up += mix(vec3(1.0, 0.56, 0.2), vec3(1.0, 0.36, 0.5), step(0.82, one)) * lit_up * 0.75 * (1.0 - unlit);
+			float lit_up = step(1.0 - 0.3 * busy - 0.08 * mark, rb_hash(floor(lot) + UV2.x)) * step(0.18, in_lot.x) * step(in_lot.x, 0.82) * step(0.25, in_lot.y) * step(in_lot.y, 0.8);
+			from_up += mix(vec3(1.0, 0.56, 0.2), vec3(1.0, 0.36, 0.5), step(0.82, one)) * lit_up * 0.55 * (1.0 - unlit);
+			float shops = step(0.3, rb_hash(vec2(floor(UV.x / 26.0), UV2.x))) * step(up, 9.0) * step(0.5, busy); // the light of its shops lies along the street
+			from_up += glow_up * shops * (0.7 + 0.5 * busy) * (1.0 - unlit);
 		} else if (UV2.y > 8.5) from_up = roof * 1.2;
 		else if (UV2.y > 3.5) from_up = roof * 1.12;
 		col = mix(from_up, col, stuff);

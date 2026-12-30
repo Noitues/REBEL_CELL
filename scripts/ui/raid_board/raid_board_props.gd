@@ -35,6 +35,8 @@ const QUEUE := 0.7
 ## A sign stands on the pavement of its corner, this many half roads from the middle.
 const KERB := 1.3
 ## A container's one bounce: seconds, metres.
+## How many places parked cars keep clear of (as in raid_car.gdshader).
+const KEPT := 8
 const HOP := 0.16
 const HOP_HIGH := 2.5
 
@@ -125,6 +127,21 @@ func show_frame(f: Dictionary, before: Dictionary, jump: bool) -> void:
 	_lay_arrows(turned)
 	_wall_news(f, before, jump)
 	_box_news(f, jump)
+
+
+## Parked cars are not where a jam stands, nor where a unit does (`units`: world x, z, reach; at most KEPT of both).
+func keep_off(units: PackedVector4Array) -> void:
+	if _parked == null:
+		return
+	var out := PackedVector4Array()
+	for n: int in _cars:
+		var at := _model.corners[n] * look.metre
+		out.append(Vector4(at.x, at.y, look.jam_queue * QUEUE * look.metre, 0.0))
+	for u in units:
+		if u.z > 0.0:
+			out.append(u)
+	out.resize(KEPT)
+	(_parked.material_override as ShaderMaterial).set_shader_parameter(&"kept_off", out)
 
 
 ## How far (metres) the BLACKOUT of corner `n` has run.
@@ -290,7 +307,7 @@ func _gridlock(n: int, spots: Array[Array]) -> void:
 	var from := spots.size()
 	for i in 4:
 		var turn := i * TAU / 4.0 + 0.35 + 0.5 * RaidBoardEffects.luck(i + n)
-		spots.append([at + Vector2.RIGHT.rotated(turn) * long * 0.8, -Vector2.RIGHT.rotated(turn + 0.6), 20.0])
+		spots.append([at + Vector2.RIGHT.rotated(turn) * long * 1.0, -Vector2.RIGHT.rotated(turn + 0.45), 20.0])
 	for s in (_model.data["streets"] as Array).size():
 		var q: Dictionary = _model.data["streets"][s]
 		if (int(q["a"]) != n and int(q["b"]) != n) or q["kind"] == "tunnel":
@@ -304,7 +321,7 @@ func _gridlock(n: int, spots: Array[Array]) -> void:
 				var part := PencilShapes.trim(line, gone, gone + 1.0)
 				var d := (part[part.size() - 1] - part[0]).normalized() if part.size() > 1 else Vector2.ZERO
 				var there := part[0] + d.orthogonal() * side * look.road_lane * 0.45 if part.size() > 1 else Vector2.INF
-				if d != Vector2.ZERO and spots.slice(from).all(func(o: Array) -> bool: return (o[0] as Vector2).distance_to(there) > long * 0.9):  # none in another
+				if d != Vector2.ZERO and spots.slice(from).all(func(o: Array) -> bool: return (o[0] as Vector2).distance_to(there) > long):  # none in another
 					spots.append([there, -d.rotated((RaidBoardEffects.luck(spots.size()) - 0.5) * 0.4) * (1.0 if side < 0.0 else -1.0), gone if side < 0.0 else look.jam_queue - gone])  # who leaves stopped first at the far end
 				gone += long * lerpf(1.12, 1.5, RaidBoardEffects.luck(spots.size() + 60))
 
