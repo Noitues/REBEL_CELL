@@ -69,9 +69,9 @@ void fragment() {
 	float each = fract(seed * 7.0 + dot(floor(way * 9.0), vec3(3.17, 5.71, 2.37)));
 	col *= 0.8 + 0.4 * each; // no two facets alike, some of them cream
 	col = mix(col, col * vec3(1.03, 1.0, 0.96), step(0.72, each));
-	float low = smoothstep(0.35, 0.0, at.y); // it clings to the street, and is grey there
-	col *= mix(1.0, 0.62, low);
-	col = mix(col, stain * (lit > 0.28 ? 0.6 : 0.25), step(0.72, rb_noise(at.xz * 1.1 + at.y * 1.3)) * 0.4);
+	float low = smoothstep(0.5, 0.0, at.y); // it clings to the street, and is grey there
+	col *= mix(1.0, 0.5, low);
+	col = mix(col, stain * (lit > 0.28 ? 0.6 : 0.25), max(step(0.72, rb_noise(at.xz * 1.1 + at.y * 1.3)) * 0.4, 0.5 * step(0.55, low)));
 	float beside = dot(way.xz, normalize(INV_VIEW_MATRIX[0].xz)); // the street's tubes on its flanks
 	col += (beside > 0.0 ? vec3(1.0, 0.28, 0.2) : rb_neon(0.6)) * 0.11 * step(0.5, abs(beside)) * step(0.5, rb_noise(at.xz * 0.12 + 5.0)) * (1.0 - rb_dark(at.xz)) * (1.0 - heat);
 	col = mix(col, tone * (0.5 + 0.7 * max(lit, 0.0)), young * 0.4); // fresh foam is wet and bright
@@ -83,8 +83,8 @@ void fragment() {
 	vec3 fold = mix(ink, col * 0.45, bulk < 0.8 ? 0.4 : 0.0); // lump against lump is a fold, no outline
 	col = mix(fold, col, smoothstep(0.1, 0.17, 0.5 * flat_one + dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));
 	col += rb_fire(at.xz, rc_time(TIME)) * 0.3 * step(-0.15, lit);
-	float near = 9.0, out_there = smoothstep(25.0, 85.0, away);
-	col *= mix(vec3(1.0), vec3(0.42, 0.52, 0.62), floor(out_there * 3.0 + 0.4 * seed) / 3.0); // brightest where it burst
+	float near = 9.0, out_there = smoothstep(18.0, 62.0, away);
+	col *= mix(vec3(1.0), vec3(0.3, 0.4, 0.5), floor(out_there * 3.0 + 0.4 * seed) / 3.0); // brightest where it burst
 	for (int i = 0; i < 12; i++) {
 		if (stands[i].z > 0.0) near = min(near, distance(at.xz, stands[i].xy) / stands[i].z);
 	}

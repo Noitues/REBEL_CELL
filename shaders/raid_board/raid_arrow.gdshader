@@ -19,5 +19,6 @@ void fragment() {
 	ALBEDO = tone * tone * mix(1.1, 2.4, step(0.7, wave)); // lit, not painted
 	float grit = rb_cloud(at.xz * 1.6);
 	float torn = rb_noise(at.xz * vec2(5.0, 1.3)) * 0.6 + rb_noise(at.xz * 9.0) * 0.4; // light thrown on rough, wet asphalt: it breaks up
-	ALPHA = mix(0.5, 0.85, step(0.55, wave)) * mix(smoothstep(0.3, 0.42, torn) * (0.45 + 0.35 * step(0.55, grit)), 1.0, step(30.0, over));
+	float bars = step(0.3, fract((at.x + at.z) * 1.7)); // thrown in lines, as every sign of ours is
+	ALPHA = mix(0.5, 0.85, step(0.55, wave)) * mix(bars * (0.62 + 0.3 * step(0.4, torn)) * (0.75 + 0.25 * step(0.55, grit)), 1.0, step(30.0, over));
 }

@@ -63,7 +63,7 @@ const ROW_LABEL_MIN_W := 60.0
 ## Body rows separation (px at 1.0).
 const BODY_SEPARATION := 2.0
 ## Label ink blend toward paper.
-const ROW_LABEL_FADE := 0.3
+const ROW_LABEL_FADE := 0.12
 ## Rule colour darkening.
 const RULE_DARKEN := 0.12
 ## Corp hue lightening on the letterhead.

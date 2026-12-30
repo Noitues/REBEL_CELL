@@ -10564,4 +10564,8 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   built closer: shoulders at the body, arms that hang from them, both hands on the rifle, longer legs. A STAMPEDE runs as long as it is looked at, its loop takes in where they came from and where they go, and the name
   stands clear of heads. Where a house is out of the way nothing of it is left but paving. Lamps and headlights are amber, and units take the colour of the fires and signs beside them. No billboard stands before an
   event.
+- After round 25 (average 7.1): units stay symbols until the picture is 640 metres wide or less and are models from 430 (`near_wide`), so none stands over roofs at middle height; the first two steps of the wheel are map,
+  the last is street. The raid's streets shine near units, traps and the site they go for (`heed_reach`) and step back elsewhere (`heed_least`), and the far city keeps less light. In a BLACKOUT headlights are three steps
+  with a hot core, and nothing neon is left on units. Flames keep off the unit they hold, which has a pale rim; its symbol stays red when it is hit. False orders are thrown on the road in lines. Foam is small lumps on
+  big ones, darker away from where it burst. At the end their symbols fade and the site's name stands clear of the loop.
 

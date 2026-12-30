@@ -49,8 +49,8 @@ float rb_torch(vec2 p) {
 		float edge = min(1.1, side / (0.05 + along * 0.42)); // past its reach and beside it two negatives would make light
 		most = max(most, strong * (1.0 - along) * (1.0 - edge * edge * 0.85));
 	}
-	most += (rb_hash(floor(p * 2.5)) - 0.5) * 0.05;
-	return most > 0.68 ? 1.0 : (most > 0.4 ? 0.55 : (most > 0.14 ? 0.24 : 0.0));
+	most += (rb_hash(floor(p * 2.5)) - 0.5) * 0.012;
+	return most > 0.84 ? 1.3 : most > 0.68 ? 1.0 : (most > 0.4 ? 0.55 : (most > 0.14 ? 0.24 : 0.0));
 }
 
 float rb_noise(vec2 p) {

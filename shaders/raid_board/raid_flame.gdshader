@@ -30,7 +30,7 @@ void vertex() {
 	for (int i = 0; i < 12; i++) {
 		if (stands[i].z <= 0.0) continue;
 		vec2 o = foot.xz - stands[i].xy;
-		if (length(o) < stands[i].z * 1.5 && dot(o, INV_VIEW_MATRIX[2].xz) > -0.2 * stands[i].z) size *= length(o) < stands[i].z * 0.8 ? 0.0 : 0.32;
+		if (length(o) < stands[i].z * 1.9 && dot(o, INV_VIEW_MATRIX[2].xz) > -0.2 * stands[i].z) size *= length(o) < stands[i].z * 1.15 ? 0.0 : 0.4;
 	}
 	vec3 right = INV_VIEW_MATRIX[0].xyz, up = normalize(INV_VIEW_MATRIX[1].xyz + vec3(0.12, 0.0, 0.0));
 	vec3 p = foot + right * VERTEX.x * size.x + up * VERTEX.y * size.y;

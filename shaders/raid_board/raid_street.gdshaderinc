@@ -5,6 +5,8 @@ uniform vec3 asphalt : source_color = vec3(0.03, 0.04, 0.09);
 uniform vec3 plan_fill : source_color = vec3(0.03, 0.06, 0.12);
 uniform float low = 0.0;
 uniform float stuff = 0.0; // down in the street the blueprint gives way to the road itself
+uniform vec4 heeds[24]; // what the turn is about (world x, z, reach): the streets round it shine, the others step back
+uniform float heed_least = 0.42;
 varying vec3 at;
 
 void vertex() {
@@ -53,10 +55,14 @@ void fragment() {
 		// whose ground it is matters on the map; down in the street, or with the power gone, there is no such line
 		a = smoothstep(0.0, 0.7, glow) * COLOR.a * 0.04 * (1.0 - low) * (1.0 - 0.9 * dark);
 	} else {
+		float heed = 0.0;
+		for (int i = 0; i < 24; i++) if (heeds[i].z > 0.0) heed = max(heed, 1.0 - smoothstep(heeds[i].z * 0.7, heeds[i].z * 1.25, distance(at.xz, heeds[i].xy)));
+		float own = max(COLOR.a, 0.75 * heed); // whose ground it is matters less than who stands there
+		heed = mix(heed_least, 1.0, heed);
 		float rail = smoothstep(0.78 - aa, 0.78, y) * (1.0 - smoothstep(1.0 - aa, 1.0, y));
 		float dash = kind == PLAN_TUNNEL ? step(0.5, fract(UV.x / 26.0)) : 1.0;
 		float tick = (1.0 - smoothstep(0.8, 1.6, abs(fract(UV.x / 40.0) - 0.5) * 40.0)) * step(0.52, y);
-		col = vec3(0.007, 0.075, 0.12) + line * (rail * dash * COLOR.a * 1.9 + tick * 0.12);
+		col = vec3(0.007, 0.075, 0.12) * heed + line * (rail * dash * own * 3.0 * heed + tick * 0.12);
 		if (kind == PLAN_BRIDGE) col += line * step(0.6, fract(UV.x / 9.0)) * 0.12;
 		if (kind == PLAN_DECK) col += line * step(0.5, fract((UV.x + UV.y * 13.0) / 14.0)) * 0.05;
 		if (kind == PLAN_SHUT) col = mix(col, vec3(0.16, 0.17, 0.15), step(0.5, fract((UV.x + UV.y * 13.0) / 18.0)) * 0.7);

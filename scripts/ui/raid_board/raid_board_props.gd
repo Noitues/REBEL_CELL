@@ -452,7 +452,7 @@ func arrow(st: SurfaceTool, at: Vector2, d: Vector2, gone: float) -> void:
 	var n := d.orthogonal()
 	var a := look.arrow_big
 	for side: float in [-1.0, 1.0]:
-		var q := [at + d * a * 0.5, at + d * a * 0.1, at - d * a * 0.5 + n * side * a * 0.62, at - d * a * 0.1 + n * side * a * 0.62]
+		var q := [at + d * a * 0.5, at + d * a * 0.1, at - d * a * 0.4 + n * side * a * 0.6, at + n * side * a * 0.6]
 		for i: int in [0, 1, 2, 0, 2, 3]:
 			st.set_uv(Vector2(gone, 0))
 			st.add_vertex(_world(q[i], 1.7))
@@ -577,8 +577,8 @@ func _fall(e: int, delta: float) -> void:
 		if not q.has("shade"):
 			q["shade"] = _shade_of(e)
 		var under: MeshInstance3D = q["shade"]  # it stands in its own shadow
-		under.scale = Vector3(look.box_size.x, 1.0, look.box_size.x * 0.62) * 0.95 * bulk * look.metre
-		(under.material_override as ShaderMaterial).set_shader_parameter(&"shade", 0.9 * float(node.visible))
+		under.scale = Vector3(look.box_size.x, 1.0, look.box_size.x * 0.62) * 0.8 * bulk * look.metre
+		(under.material_override as ShaderMaterial).set_shader_parameter(&"shade", 0.6 * float(node.visible))
 	if was > 0.0 and up <= 0.0:
 		var at := at_street(e)
 		debris.crack(e, _world(_model.middle(e)[0]), false)

@@ -243,8 +243,8 @@ void fragment() {
 	if (UV2.y < 3.5 && sunk > 0.0) { // where a house was taken out of the way: paving as in any yard
 		vec2 m = at.xz / metre, slab = abs(fract(m / 9.0) - 0.5) * 9.0;
 		vec3 paving = vec3(0.05, 0.051, 0.056) * (0.65 + 0.7 * rb_cloud(m * 0.06)) * (0.85 + 0.3 * step(0.5, rb_hash(floor(m / 9.0)))) * (1.0 - 0.4 * smoothstep(4.0, 4.5, max(slab.x, slab.y)));
-		paving = mix(paving, rb_neon(rb_hash(floor(m / 60.0))) * 0.05 * (1.0 - dark) + vec3(0.006, 0.013, 0.02), smoothstep(0.58, 0.6, rb_cloud(m * 0.035 + 9.0)));
-		paving *= mix(1.0, 0.35, dark * (1.0 - rb_torch(at.xz))) * mix(vec3(1.0), vec3(4.8, 4.2, 3.1), rb_torch(at.xz));
+		paving = mix(paving, paving * 0.4 + rb_neon(rb_noise(m * 0.012 + 3.0)) * 0.03 * (1.0 - dark) * step(0.6, rb_noise(m * vec2(0.5, 0.09))) + vec3(0.004, 0.009, 0.015), smoothstep(0.58, 0.6, rb_cloud(m * 0.035 + 9.0)));
+		paving *= mix(1.0, 0.35, dark * (1.0 - min(rb_torch(at.xz), 1.0))) * mix(vec3(1.0), vec3(4.8, 4.2, 3.1), rb_torch(at.xz));
 		col = mix(col, paving * (UV2.y > 0.75 ? 1.0 : 0.7), sunk);
 	}
 	ALBEDO = col + mix(rb_fire(at.xz, rc_time(TIME)) * glow, near_fire, stuff);

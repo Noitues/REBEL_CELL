@@ -46,7 +46,7 @@ void fragment() {
 	vec3 col = tone * (light > 0.62 ? vec3(1.75, 1.62, 1.55) : (light > 0.1 ? vec3(0.95, 0.88, 0.92) : vec3(0.4, 0.36, 0.42)));
 	float hot = 1.0 - smoothstep(0.0, 0.48, age);
 	col += vec3(0.95, 0.27, 0.035) * (way.y < -0.35 ? 0.8 : (way.y < -0.05 ? 0.16 : 0.02)) * floor(hot * 3.0 + 0.6) / 3.0; // the fire below, on what looks down at it
-	col = mix(mix(tone * 0.13, col * 0.4, 0.6 * hot), col, step(0.035, left)); // lined where it stands before the street or another
+	col = mix(mix(tone * 0.13, col * 0.62, 0.8), col, step(0.035, left)); // lined where it stands before the street or another
 	ALBEDO = col * mix(1.0, 0.6, rb_dark(at));
 	ALPHA = 1.0;
 }

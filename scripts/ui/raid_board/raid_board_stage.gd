@@ -5,6 +5,8 @@ extends TextureRect
 ## a CAR FIRE lights the walls. It also holds the camera every mark is placed with.
 
 const SPOTS := 12
+## As many places can make the streets round them shine.
+const HEEDS := 24
 const AIR := preload("res://shaders/raid_board/raid_air.gdshader")
 const SHADERS := {
 	"ground": preload("res://shaders/raid_board/raid_ground.gdshader"), "building": preload("res://shaders/raid_board/raid_building.gdshader"),
@@ -289,7 +291,7 @@ func zoom() -> float:
 
 ## How close the camera is: 0 the map with its symbols, 1 the street with its models.
 func near() -> float:
-	return smoothstep(look.near_zoom.x, look.near_zoom.y, zoom())
+	return minf(smoothstep(look.near_zoom.x, look.near_zoom.y, zoom()), 1.0 - smoothstep(look.near_wide.y, look.near_wide.x, size.x / maxf(px(1.0), 0.0001)))
 
 
 ## What hides the event at `at` sinks to its foot `reach` metres round it, `share` of the way.
@@ -340,6 +342,27 @@ func px(metres: float) -> float:
 func set_light(f: Dictionary) -> void:
 	_all(&"dark_spots", _spots(f.get("dark", [])))
 	_all(&"fire_spots", _glow(f.get("fires", [])))
+	_all(&"heeds", _heeds(f))
+	_all(&"heed_least", look.heed_least)
+
+
+## What frame `f` is about: where units and traps are, and the site they go for (world x, z, reach).
+func _heeds(f: Dictionary) -> PackedVector4Array:
+	var at := {}
+	for u: Dictionary in f.get("units", []):
+		if not u["out"] and int(u["corner"]) >= 0:
+			at[int(u["corner"])] = true
+	for t: Dictionary in f.get("traps", []):
+		at[int(t["corner"])] = true
+	for g: Dictionary in model.data["targets"]:
+		at[int(g["corner"])] = true
+	var out := PackedVector4Array()
+	for n: int in at:
+		if out.size() < HEEDS:
+			out.append(Vector4(model.corners[n].x, model.corners[n].y, look.heed_reach, 0.0) * look.metre)
+	while out.size() < HEEDS:
+		out.append(Vector4.ZERO)
+	return out
 
 
 ## How far (metres) effect `z` reaches from its corner: one round spot over every corner it covers.

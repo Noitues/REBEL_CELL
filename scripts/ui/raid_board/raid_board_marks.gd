@@ -40,11 +40,13 @@ const NAME_CLEAR := 26.0
 ## Seconds after a blow until its name slaps on.
 const ROUTE_GRAIN := 0.6
 ## Who was turned round runs so far (metres) at once, at so many metres a second, each so many seconds after the one before.
-const CREEP := 40.0
+## At the end their symbols step back this far on the map: the site is what counts then.
+const AFTERWARDS := 0.35
+const CREEP := 34.0
 const CREEP_SPEED := 27.0
 const CREEP_WAIT := 0.07
 ## The dust their feet throw up as they set off (a share of a container's).
-const CREEP_DUST := 0.12
+const CREEP_DUST := 0.2
 const STRIDE := 9.0
 ## How much of a distance away from the camera does not count between two of them.
 const STACKED := 0.3
@@ -376,9 +378,7 @@ func _met_by(c: Dictionary) -> PackedVector2Array:
 				pts.append(_at(int(u["corner"])) - chest)
 				continue
 			var at: Vector2 = _spots[int(u["id"])]
-			pts.append(stage.pixel(at + _runs_to(u)) - chest)
-			if _runs_to(u) != Vector2.ZERO:  # and from where it set off
-				pts.append(stage.pixel(at) - chest)
+			pts.append(stage.pixel(at + _runs_to(u) * 0.6) - chest)  # the most of the way they run lies round this
 	return pts
 
 
@@ -587,7 +587,7 @@ func _process(delta: float) -> void:
 	_peels = _peels.filter(func(q: Dictionary) -> bool: return q["t"] < look.peel_seconds)
 	stage.props.advance(delta, stage.near())
 	_stand(delta)
-	_icons.modulate.a = 1.0 - stage.near()
+	_icons.modulate.a = (1.0 - stage.near()) * (AFTERWARDS if _over_now else 1.0)
 	_icons.visible = _icons.modulate.a > 0.01
 	stage.set_light(_now)
 	if stage.camera.ortho != _aim.x.x or stage.camera.target.x != _aim.origin.x or stage.camera.target.z != _aim.origin.y:
@@ -1142,7 +1142,7 @@ func _sites() -> void:
 			if not lost and not _over_now:
 				_crosshair(at, r * 1.55)
 		if (aimed or crewing) and not (_over_now and stage.near() > 0.5):  # there the report names it
-			_name(at + Vector2(0, r * (2.05 if _lift() == Vector2.ZERO else 3.9)), q["name"], Palette.TEXT_HI)
+			_name(at + Vector2(0, r * (2.05 if not _over_now else 3.9)), q["name"], Palette.TEXT_HI)
 
 
 ## An open lot beside corner `n`, for a fire: off the raid's streets and clear of every house, on the far side if there is one there. Else the corner.
@@ -1316,7 +1316,7 @@ func _spread() -> Dictionary:
 		for a in at.size():
 			for b in range(a + 1, at.size()):
 				var d := at[b] - at[a]
-				d.y *= 0.75  # one behind another needs more room than one beside another
+				d.y *= 0.6  # one behind another needs more room than one beside another
 				var far := d.length()
 				var room := look.body_gap * stage.bulk * (girths[a] + girths[b]) * 0.5
 				room = maxf(room, apart)
@@ -1591,7 +1591,7 @@ func _holds() -> void:
 		_over.draw_line(at - pill, at + pill, Palette.VINYL_INK, BEAD.x * 2.0 * k())
 		for i in n:
 			var p := at + Vector2((i - (n - 1) * 0.5) * BEAD.y * 0.46 * k(), 0)
-			_over.draw_circle(p, BEAD.x * 0.8 * k(), Palette.STICKER_DIE_CUT, true, -1.0, true)
+			_over.draw_circle(p, BEAD.x * 0.8 * k(), Palette.VINYL_INK, true, -1.0, true)
 			_over.draw_circle(p, BEAD.x * 0.56 * k(), c, true, -1.0, true)
 
 
@@ -1607,8 +1607,7 @@ func _unit(u: Dictionary, at: Vector2, count: int) -> void:
 		var n := mini(6, int(u["hold"]))
 		for i in n:
 			var p := at + Vector2((i - (n - 1) * 0.5) * 10.0 * k(), r * 1.5)
-			_icons.draw_circle(p + Vector2(0, 1.5) * k(), 6.4 * k(), Palette.VINYL_EXTRUDE, true, -1.0, true)
-			_icons.draw_circle(p, 5.8 * k(), Palette.STICKER_DIE_CUT, true, -1.0, true)
+			_icons.draw_circle(p, 6.0 * k(), Palette.VINYL_INK, true, -1.0, true)
 			_icons.draw_circle(p, 4.2 * k(), c, true, -1.0, true)
 	elif int(u["next"]) >= 0 and _now["phase"] == "run" and _walked >= 1.0:
 		var way := model.path([int(u["corner"]), int(u["next"])])

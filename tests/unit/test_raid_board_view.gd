@@ -257,8 +257,10 @@ func test_the_pencil_goes_round_a_model() -> void:
 		var at := view.stage.pixel(on)
 		return [PackedVector2Array([at - Vector2(900, 0), at + Vector2(900, 0)])]
 	assert_eq(view.marks._round_models(across.call()).size(), 1, "from afar the line is whole")
-	view.look_closer(view.stage.pixel(on), true)
-	view._process(RaidBoardView.LOOK.zoom_seconds)
+	for i in RaidBoardView.LOOK.look_steps.size():  # the models stand in the street: at the last step
+		assert_eq(view.stage.near(), 0.0, "until then the map keeps its symbols")
+		view.look_closer(view.stage.pixel(on), true)
+		view._process(RaidBoardView.LOOK.zoom_seconds)
 	assert_eq(view.stage.near(), 1.0)
 	assert_gt(view.marks._round_models(across.call()).size(), 1, "it breaks where a model stands")
 

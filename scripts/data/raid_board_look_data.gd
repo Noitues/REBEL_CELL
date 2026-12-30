@@ -89,7 +89,7 @@ const ZONES := 3
 @export var detail_far: float = 350.0
 @export var shadow: Vector2 = Vector2(0.75, -0.4)
 ## How much of its light the city keeps far from the raid's streets, and over how many metres it falls to that.
-@export_range(0.0, 1.0) var far_light: float = 0.32
+@export_range(0.0, 1.0) var far_light: float = 0.22
 @export var far_fall: float = 800.0
 
 @export_group("Blueprint")
@@ -210,7 +210,7 @@ const ZONES := 3
 @export var ram_back: float = 1.7
 @export var ram_stay: float = 2.6
 @export var ram_look: Vector2 = Vector2(110, 69)
-@export var chunks: int = 26
+@export var chunks: int = 40
 ## How much the lights of the city and of the machines bloom.
 @export_range(0.0, 2.0) var bloom: float = 1.1
 ## A container that is dropped on a street: its size (metres: along, up, across), its paint, how high it starts, how long it falls, and
@@ -247,6 +247,9 @@ const ZONES := 3
 @export var event_most: Vector2 = Vector2(105, 80)
 ## So far apart when a crowd turns round.
 @export var turn_most: Vector2 = Vector2(150, 110)
+## On the map the streets this near (metres) to a unit, a trap or the site they go for shine; the others keep this share of their line.
+@export var heed_reach: float = 210.0
+@export_range(0.0, 1.0) var heed_least: float = 0.45
 ## How wide (metres) what the player looks at is, a step of the wheel each.
 @export var look_steps: PackedFloat32Array = [1100.0, 560.0, 200.0]
 ## Down in the street: the camera sinks and turns when what it shows is narrower than y metres, and is all the way down at x.
@@ -273,7 +276,8 @@ const ZONES := 3
 ## At the site when a raid ends there: how wide the view is (metres), and where across it the site stands (0 to 1), beside the report.
 @export var door_wide: float = 160.0
 @export var door_at: float = 0.74
-## How much closer than the whole raid the camera is when symbols begin to grow into models, and when they are.
+## How many metres of the city the picture is wide when symbols begin to grow into models, and when they are; and how much closer than the whole raid that must be.
+@export var near_wide: Vector2 = Vector2(640, 430)
 @export var near_zoom: Vector2 = Vector2(1.35, 2.1)
 ## Seconds a sticker takes to slap down, and to peel off when it is sprung.
 @export var slap_seconds: float = 0.22

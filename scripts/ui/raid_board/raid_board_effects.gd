@@ -29,6 +29,7 @@ const PLUME_HIGH := 1.25
 const PUFFS := 26
 ## The smoke of the burning car rises so many of its lengths behind it.
 const BEHIND := 0.35
+const PYRE_BEHIND := 1.3
 const SCORCH := preload("res://shaders/raid_board/raid_scorch.gdshader")
 const UNDER := 2
 const FOAM_ROWS := 11
@@ -187,12 +188,12 @@ func _spill(z: Dictionary, jump: bool) -> Dictionary:
 			side *= 0.8
 			var high := 1.0 - pow(side.length() / (look.foam_wide * 1.4), 2.0)
 			if kind >= 7:  # small ones that sit on the big one before them
-				r = lerpf(look.foam_bubble.x, most * 0.5, pow(luck(i + 37), 1.5))
+				r = lerpf(look.foam_bubble.x * 0.7, most * 0.42, pow(luck(i + 37), 2.2))
 				var on := i - kind + 4 + kind % 3
 				side = Vector2(luck(on) - 0.5, luck(on + 991) - 0.5) * 1.6 * look.foam_wide + Vector2.RIGHT.rotated(TAU * luck(i + 83)) * most * 0.7
 				up = most * (0.2 + 0.4 * luck(i + 53)) * maxf(0.0, high)
 			else:
-				r = most * lerpf(0.7, 1.15, luck(i + 37))
+				r = most * lerpf(0.45, 1.15, pow(luck(i + 37), 1.6))
 				up = most * high * 0.24
 		var p := pts[i / rows] + side
 		spots.append(p)
@@ -296,7 +297,7 @@ func _scorch(q: Dictionary, hearths: PackedVector2Array, from: Vector2) -> void:
 func _smoke(q: Dictionary, z: Dictionary, from: Vector2) -> void:
 	var pts := _points(z["area"], look.smoke_step)
 	var yaw := deg_to_rad(look.yaw_deg + look.low_turn)
-	var foot := from + Vector2(cos(yaw), -sin(yaw)) * look.car_long * BEHIND  # behind the car: it burns before its smoke
+	var foot := from + Vector2(cos(yaw), -sin(yaw)) * look.car_long * (PYRE_BEHIND if z.has("spot") else BEHIND)  # behind the car: it burns before its smoke
 	var s := _swarm(RaidBoardDebris.mesh_of(RaidBoardDebris.LUMPS[1]), SMOKE, pts.size(), SMOKE_OVER)
 	var card := QuadMesh.new()
 	card.size = Vector2.ONE

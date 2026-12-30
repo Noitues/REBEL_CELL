@@ -77,7 +77,7 @@ void fragment() {
 			col = mix(col, pavement * 2.0, band(y, road_half, road_half + 1.3)); // the kerb
 			col *= 1.0 - 0.85 * band(y, road_half + 1.3, road_half + 1.9);
 		} else {
-			col = asphalt * night * (0.92 + 0.05 * step(0.52, worn) + 0.12 * fine); // patches of old and new
+			col = asphalt * night * 0.82 * (0.92 + 0.05 * step(0.52, worn) + 0.12 * fine); // patches of old and new
 			vec2 plate = floor(vec2(UV.x / 21.0, UV.y / 9.0)); // dug up and closed again: a darker square with a tar line round it
 			if (kind == ROAD && rb_hash(plate + COLOR.b * 53.0) > 0.87) {
 				vec2 e = abs(fract(vec2(UV.x / 21.0, UV.y / 9.0)) - 0.5) * vec2(21.0, 9.0);
@@ -156,7 +156,7 @@ void fragment() {
 
 	if (kind != LAMP) col = rb_cap(col, 0.42);
 	col = mix(rb_linear(far_tone) * (kind == WALK ? 1.5 : 1.0), col, stuff);
-	vec3 seen = col * (kind == LAMP ? 1.0 : rb_focus(at.xz) * rb_hush(at.xz)) * mix(1.0, 0.35, dark * (1.0 - torch)) * mix(vec3(1.0), torch > 0.9 ? vec3(9.0, 4.8, 1.35) : (torch > 0.4 ? vec3(4.6, 2.7, 1.1) : vec3(1.7, 1.4, 1.2)), step(0.1, torch) * stuff);
-	if (kind != LAMP && stuff > 0.5) seen = rb_cap(seen, 0.33);
+	vec3 seen = col * (kind == LAMP ? 1.0 : rb_focus(at.xz) * rb_hush(at.xz)) * mix(1.0, 0.35, dark * (1.0 - min(torch, 1.0))) * mix(vec3(1.0), torch > 1.1 ? vec3(19.0, 13.5, 6.0) : torch > 0.9 ? vec3(9.0, 5.4, 1.9) : (torch > 0.4 ? vec3(4.6, 2.7, 1.1) : vec3(1.7, 1.4, 1.2)), step(0.1, torch) * stuff);
+	if (kind != LAMP && stuff > 0.5) seen = rb_cap(seen, torch > 1.1 ? 0.75 : 0.33);
 	ALBEDO = mix(seen + rb_fire(at.xz, rc_time(TIME)) * 0.5, rb_burning(seen, at.xz, rc_time(TIME)), stuff);
 }

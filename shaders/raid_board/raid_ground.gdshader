@@ -68,6 +68,6 @@ void fragment() {
 		col = mix(col, yard, stuff);
 	}
 	float torch = rb_torch(at.xz);
-	col = col * mix(1.0, 0.25, rb_dark(at.xz) * (1.0 - torch)) * mix(vec3(1.0), torch > 0.9 ? vec3(9.0, 5.0, 1.5) : (torch > 0.4 ? vec3(4.6, 2.8, 1.2) : vec3(1.7, 1.4, 1.2)), step(0.1, torch) * stuff) * rb_focus(at.xz) * rb_hush(at.xz);
+	col = col * mix(1.0, 0.25, rb_dark(at.xz) * (1.0 - min(torch, 1.0))) * mix(vec3(1.0), torch > 1.1 ? vec3(17.0, 12.0, 5.6) : torch > 0.9 ? vec3(9.0, 5.0, 1.5) : (torch > 0.4 ? vec3(4.6, 2.8, 1.2) : vec3(1.7, 1.4, 1.2)), step(0.1, torch) * stuff) * rb_focus(at.xz) * rb_hush(at.xz);
 	ALBEDO = mix(col + rb_fire(at.xz, rc_time(TIME)) * 0.4, rb_burning(col, at.xz, rc_time(TIME)), stuff);
 }
