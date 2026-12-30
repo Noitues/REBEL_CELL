@@ -271,9 +271,10 @@ func test_the_board_opens_one_thing_after_another() -> void:
 		assert_false(c.visible, "nor round it: %s" % c.name)
 	var plan: MeshInstance3D = view.stage._meshes["plan"]
 	assert_false(plan.visible, "no blueprint yet")
-	_run(view, 1.3)
+	assert_false(view.stage._meshes["road"].visible, "nor black gaps where it will be: the city's own streets are lit")
+	_run(view, 1.3 + TICK)
 	assert_eq(view.stage.zoom(), 1.0)
-	assert_true(plan.visible)
+	assert_true(plan.visible and view.stage._meshes["road"].visible)
 	_run(view, 0.3)
 	assert_true(view._paper.visible, "their order")
 	assert_false(view._paper.paper.stamp_slot.visible, "not stamped yet")

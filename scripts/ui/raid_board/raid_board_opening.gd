@@ -170,7 +170,7 @@ func pressed() -> bool:
 
 
 func _input(e: InputEvent) -> void:
-	if _playing and not e.is_echo() and e.is_action_pressed(&"ui_accept"):
+	if _playing and e is InputEventKey and not e.is_echo() and e.is_action_pressed(&"ui_accept"):
 		pressed()
 		get_viewport().set_input_as_handled()
 
