@@ -57,7 +57,7 @@
     RAID_COST: [100, 75, 50, 25, 10, 0],
     // ---- the HQ between raids ----
     /** [price, more each time]; health one repair gives; health of the HQ behind each wedge of /root. */
-    REPAIR: [15, 6], RECRUITING: [40, 25], HEAL: 5, WEDGES: 5, STICKERS: 3,
+    REPAIR: [15, 6], RECRUITING: [40, 25], /** Pieces for the raid at hand (J2.13): price, more for every one of its sort bought in the campaign, how many for one raid. Gone when that raid is over. */ BUY: { wall: [12, 6, 3], trap: [25, 12, 2] }, HEAL: 5, WEDGES: 5, STICKERS: 3,
     /** The sticker numbers. */
     STICK: { OPEN: 1, BUDGET: 2, HARDLINE: 0.5, SAFEHOUSE: 5, ENTRENCH: 1 },
     // ---- balance levers, tuned in J2.4, J2.7 and J2.9 (README, Balance); NEUTRAL below puts them all to rest ----
