@@ -16,7 +16,7 @@ In Godot the order is one paper among others on the HQ page; the old raid then r
 | # | Time (s) | What happens | Camera | Eye, and what leads it | Light and value | Marks and UI | Quiet |
 |---|---|---|---|---|---|---|---|
 | 1 | 0.0-0.3 | Heat runs into the raid's mark | Starts to make room, 0.6 s in all | Up, to the only thing moving | As at REST | Heat line; dashes stand | City |
-| 2 | 0.3-0.6 | The mark is reached: one knock, one ring | Settles; their start is now inside the picture | The mark, then down to their red sign, the only other red | Lamps out in one step, city -28 % | Sign over their start grows once, 1.3 to 1.0 | Coins, photos |
+| 2 | 0.3-0.6 | The mark is reached: one knock, one ring | Settles; their start is now inside the picture | The mark, then down to their red sign, the only other red | Lamps out in one step, city -25 % | Sign over their start grows once, 1.3 to 1.0 | Coins, photos |
 | 3 | 0.75-1.35 | The dashes fill in, from them to us | Still, to the end | The pencil's point | Red the only thing moving | Line 0.6 s, whatever its length | All else |
 | 4 | 1.35-1.55 | Crosshair closes on the site; its name | Still | The site | none | Crosshair 60 to 27 px, name | Line |
 | 5 | 1.7-2.2 | Their order slaps down top left; stamp at 2.0 | Still | The brightest thing on the screen | Paper lightest | Order at px (12, 12): its place in the raid | Site |
@@ -39,7 +39,7 @@ About four times a campaign. First raid 3.0 s; later 1.6 s: 2 and 3 together, or
 - **DATA. MUST 5:** the raid at hand (start, targets, route, order) before the raid's board exists.
 - NICE: paper and stamp sound; the order's third row as a black bar (ruling on raid group 1).
 
-Reused: `CityViewStage`, `CityViewHud`, `PencilSet`, `RaidPaper`, `RaidBoardColumn`, `RaidSticker`.
+Reused: `CityViewStage`, `CityHeatLine`, `PencilSet`, `RaidPaper`, `RaidBoardColumn`, `RaidSticker`.
 
 ## 7. Open rule questions
 1. May the player still buy, level and look before the posts? *Default: yes, everything but a new run.*
