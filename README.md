@@ -1,0 +1,15 @@
+# Films of raid package 4 (what holds)
+
+1280x720, 12 frames a second. `*_old_new`: the old board on the left, the new one on the right. The old side is the hub before package 4 began.
+
+| File | Raid, frames, mode |
+|---|---|
+| signatures_cut_old_new | first 15-19, map: a scout bites a trap through |
+| signatures_free_old_new | middle 47-48, map: a commander frees a truck |
+| signatures_held_old_new | wall 3-6, map: held units, beads that count down |
+| foam_first_old_new, foam_later | drop 2 |
+| power_foam_map | drop 2, map: the step that POWER adds comes last |
+| carfire_first_old_new, carfire_later | middle 32 |
+| carfire_map | middle 32-33, map |
+| jam_held_first, jam_held_later, jam_map | jamheld 4 |
+| jam_empty_first_old_new | orders 6 |
