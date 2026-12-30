@@ -27,7 +27,7 @@ No way in at all. A page fades in with the corporation's compound seen from abov
 | # | Time | What happens |
 |---|---|---|
 | 1 | 0.02-0.85 | the same way, straight to the gate; the crosses are on it from the first frame |
-| 2 | 0.80-1.10 | the empty frames of all who fell here hang left of the gate, with their names |
+| 2 | 0.80-1.10 | the crossed photos of all who fell here hang left of the gate, with their names |
 | 3 | 1.10-1.60 | the new photo slaps on at the right |
 
 **ON TO THE FIRST ROOMS (1.2 s, `HqApproach.go_in`)**

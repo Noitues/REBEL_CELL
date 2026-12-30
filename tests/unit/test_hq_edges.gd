@@ -101,6 +101,10 @@ func test_the_last_room_goes_with_its_sequence() -> void:
 	e.setup(_world, _facts())
 	var room := e._room
 	assert_true(room.visible, "the fight was in a room")
+	assert_true(room.hall.hall.material_override.get_shader_parameter(&"night_behind"), "one looks out, there is no store")
+	e.seek(HqEdge.LOOK.leaves.y)
+	assert_eq(room.lock.state["open"], 1.0)
+	assert_eq(room.lock.state["lime"], 1.0, "the room is ours")
 	e.seek(HqEdge.LOOK.way_down.x)
 	assert_false(room.visible, "we are out of it")
 	e.free()
