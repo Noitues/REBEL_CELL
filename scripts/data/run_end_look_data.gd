@@ -103,6 +103,8 @@ const PATH := "res://content/config/run_end_look.tres"
 ## Their name on the roof of the house (BU: wide at most, high, over the roof line), its colour, how strong it burns, and what it throws on the front.
 @export var name_wide_bu := 6.4
 @export var name_least_bu := 3.0
+## On a tower's wall it hangs no higher than this (BU): over it is the Heat line.
+@export var name_top_bu := 11.4
 @export var name_high_bu := 1.9
 @export var name_up_bu := 0.35
 @export var name_color := Color(0.12, 0.95, 0.58)

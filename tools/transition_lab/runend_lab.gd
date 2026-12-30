@@ -1,13 +1,14 @@
 extends Control
 ## Lab of how a run ends (group runend), with the street kept alive behind it from the start:
 ##   bash tools/cloud/render.sh <out.avi> 12 --quit-after <N> res://tools/transition_lab/runend_lab.tscn -- --edge=D4_taken
-## User args: --edge=<id> (D4_taken; W3, W3_map, W4: the same in the World's street, with --site=<id> --room=r<step>_<lane>); --seed=<n> the campaign's city (1); --stills=<t,t,..> --out=<dir>: PNGs of those seconds
+## User args: --edge=<id> (D4_taken; W3, W3_map, W4: the same in the World's street; R3, R3_map, R4: from inside the room; both with --site=<id> --room=r<step>_<lane>); --seed=<n> the campaign's city (1); --stills=<t,t,..> --out=<dir>: PNGs of those seconds
 ## instead of the film. The film holds HOLD seconds before the edge and stays at its end.
 
 const SETTLE := 14
 const HOLD := 0.5
 const READ := 0.8
 const EDGES := {"D4_taken": RunEndStage.TAKEN, "D3": RunEndStage.DOWN, "D3_map": RunEndStage.DOWN_STREET,
+	"R3": RunEndStage.DOWN, "R3_map": RunEndStage.DOWN_STREET, "R4": RunEndStage.TAKEN,
 	"W3": RunEndStage.DOWN, "W3_map": RunEndStage.DOWN_STREET, "W4": RunEndStage.TAKEN,
 	"H5_last": LastLightsStage.LAST, "H5_stop": LastLightsStage.STOP}
 ## The lost of the H5 fixture, first to last; the run's own runner is the newest.
@@ -34,7 +35,7 @@ func _ready() -> void:
 	RunManager.save_slot = "lab_runend"
 	RunManager.new_campaign(int(_args.get("seed", "1")))
 	var s := RunManager.start_run()
-	if String(_args.get("edge", "")).left(1) in ["H", "W"]:  # stands in the World, not in today's street
+	if String(_args.get("edge", "")).left(1) in ["H", "W", "R"]:  # stands in the World, not in today's street
 		await get_tree().process_frame
 		_start(s)
 		return
@@ -81,9 +82,10 @@ func _start(s: NetrunSession) -> void:
 	if edge == RunEndStage.TAKEN:
 		loot = await _loot(s)
 	var place: EndPlace = null
-	if String(_args["edge"]).begins_with("W"):
+	if String(_args["edge"]).left(1) in ["W", "R"]:
 		await _open_world(true)
-		place = EndWorld.new(world, String(_args.get("room", "r2_1")))
+		var id := String(_args.get("room", "r2_1"))
+		place = EndWorld.new(world, id, _stand_in.bind(id, edge) if String(_args["edge"]).begins_with("R") else Callable())
 	else:
 		place = EndStreet.new(street, String(street.run_state()["current"]))
 	stage.setup(edge, place, {"class_id": op.class_id, "id": op.id, "name": op.name},
@@ -146,6 +148,17 @@ func _open_world(in_street: bool) -> void:
 		while not world.street.is_done():
 			await get_tree().process_frame
 		world.show_from(world.street_pose(FELL_ALONG))
+
+
+## The hall behind bay `id`, with the camera in it.
+func _stand_in(id: String, edge: StringName) -> WorldRoom:
+	var hall := WorldRoom.behind(world.street, id, String(_args.get("kind", RoomMaterial.FIGHT_KIND)), false, "solace")
+	hall.open_in(world)
+	hall.set_light(1.0, 0.0)
+	if edge == RunEndStage.TAKEN:
+		hall.set_door(1.0)
+	world.show_from(hall.ring_pose(size.x / size.y))
+	return hall
 
 
 ## The last fight's loot, one sticker taken: the sheet the run leaves behind.

@@ -148,13 +148,13 @@ func go_on() -> void:
 
 ## Where the edge waits for the player (s); 0 = nowhere.
 func _wait_at() -> float:
-	var row: Dictionary = _look.times[String(edge)]
+	var row: Dictionary = _look.times[String(_row())]
 	return float(row["wait"][0]) if row.has("wait") else 0.0
 
 
 ## Asks the owner for the picture of the lost fight, once, just before the photo shows.
 func _call_photo(next: float) -> void:
-	if edge == DOWN and not _called and next >= float(_look.times[String(edge)]["photo"][0]):
+	if edge == DOWN and not _called and next >= float(_look.times[String(_row())]["photo"][0]):
 		_called = true
 		photo_due.emit()
 
@@ -179,7 +179,7 @@ func _hold() -> void:
 func _rest() -> void:
 	_playing = false
 	_asked = true
-	seek(_look.length(edge))
+	seek(_look.length(_row()))
 	HeatPoster.remember(_heat_before())  # the city counts from the old Heat
 	verb.grab_focus()
 	rested.emit()
@@ -220,7 +220,7 @@ func _process(delta: float) -> void:
 	_call_photo(next)
 	if not _asked and _wait_at() > 0.0 and next >= _wait_at():
 		_hold()
-	elif next >= _look.length(edge):
+	elif next >= _look.length(_row()):
 		_rest()
 	else:
 		seek(next)
@@ -231,12 +231,17 @@ func _input(event: InputEvent) -> void:
 		MotionSkip.handle(event, self)
 
 
+## The timetable: the edge's own, or the one its place needs (a run that ends in a room has a way out of it).
+func _row() -> StringName:
+	return place.row() if place != null else edge
+
+
 func _instant() -> bool:
 	return not Motion.animating()
 
 
 func _k(part: StringName) -> float:
-	return _look.part(edge, part, _t)
+	return _look.part(_row(), part, _t)
 
 
 ## Screen px of the 1080-line board.
@@ -315,7 +320,7 @@ func _rise(k: float) -> void:
 
 ## The knock of the landing of `part`: down, then back.
 func _knock(part: StringName) -> Vector2:
-	var row: Dictionary = _look.times[String(edge)]
+	var row: Dictionary = _look.times[String(_row())]
 	if not row.has(String(part)):
 		return Vector2.ZERO
 	var since := (_t - float(row[String(part)][1])) / _look.knock_s

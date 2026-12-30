@@ -2,7 +2,8 @@ class_name EndWorld
 extends EndPlace
 ## A run's end in the one city (storyboards D3, D4; docs/storyboards/WORLD.md): the house of the run's last room in the World's street. The city's
 ## night stays lit; only this house and the lamps before it go out. DOWN: the corporation's name on its roof comes back on as its only light.
-## TAKEN: our own light climbs it.
+## TAKEN: our own light climbs it. A run that ended in a room starts there: our light in it goes out (or it turns to ours), and the one camera goes
+## straight back out of its window to the front.
 
 var world: World = null
 ## The run's last room (`r<step>_<lane>`).
@@ -10,6 +11,10 @@ var room_id := ""
 ## The house as the street has it (`WorldStreetPlan.row`), and its front's box in the street's straight frame (BU).
 var house: Dictionary = {}
 var record: Dictionary = {}
+## The hall the run ended in, where the camera stands; null when it stands in the street. It goes with this place.
+var room: WorldRoom = null
+var _find_room := Callable()
+var _way: CameraPath = null
 var _hold: Node3D = null  # the straight frame at the house's true place: everything of ours hangs in it
 var _from: WorldPose = null
 var _hero: WorldPose = null
@@ -19,17 +24,33 @@ var _sign: ShaderMaterial = null
 var _name_up := 0.0  # BU
 
 
-## `p_world` has the street of the run, and its camera stands where the run ended.
-func _init(p_world: World, p_room: String) -> void:
+## `p_world` has the street of the run, and its camera stands where the run ended: in the hall that `find_room` answers with, once
+## the street stands (`func() -> WorldRoom`), or before the houses.
+func _init(p_world: World, p_room: String, find_room: Callable = Callable()) -> void:
 	world = p_world
 	room_id = p_room
+	_find_room = find_room
+
+
+func row() -> StringName:
+	return edge if room == null else StringName("%s_room" % edge)
 
 
 func stands() -> bool:
-	return world.street == null or world.street.is_done()
+	if world.street == null or world.street.is_done():
+		return true
+	if not world.street_ready.is_connected(_street_stands):
+		world.street_ready.connect(_street_stands)
+	return false
+
+
+func _street_stands(_site: int) -> void:
+	world.street_ready.disconnect(_street_stands)
+	came.emit()
 
 
 func build() -> void:
+	room = _find_room.call() if _find_room.is_valid() else null
 	_from = world.shown()
 	if world.street == null:
 		return
@@ -48,6 +69,8 @@ func build() -> void:
 	else:
 		_hang_name()
 		_hero = _frame(_look.world_down_at)
+	if room != null:
+		_way = room.out_path(world, _hero)
 	_pose_in = WorldPose.from(_hero.leaned(1.0 - _look.creep))
 
 
@@ -125,15 +148,15 @@ func _free_wall(most: Vector2) -> Rect2:
 		taken.append(b[0])
 	var size := Vector2(most.x, most.y)
 	while size.x >= _look.name_least_bu:
-		var z := _look.world_seen_bu - size.y
-		while z > _look.world_seen_bu * 0.5:
+		var z := _look.name_top_bu - size.y
+		while z > _look.name_top_bu * 0.5:
 			for side: float in [0.5, 0.0, 1.0]:
 				var r := Rect2(Vector2(lerpf(0.0, room - size.x, side), z), size)
 				if taken.all(func(q: Rect2) -> bool: return not q.grow(0.2).intersects(r)):
 					return Rect2(r.position + Vector2(x0, 0.0), size)
 			z -= 0.25
 		size *= 0.9
-	return Rect2(Vector2(x0 + (room - most.x) * 0.5, _look.world_seen_bu - most.y), most)
+	return Rect2(Vector2(x0 + (room - most.x) * 0.5, _look.name_top_bu - most.y), most)
 
 
 ## The run's open rooms in this house (BU: from its left corner, up).
@@ -176,7 +199,7 @@ func _show() -> void:
 	var up := 0.0
 	if edge == RunEndStage.TAKEN:
 		var lit := HouseOurs.climbed(_k(&"ours_on"), _look)
-		var w: Array = _look.times[String(edge)]["ours_on"]
+		var w: Array = _look.times[String(row())]["ours_on"]
 		_ours.set_height(_k(&"ours_on"), float(w[1]) - float(w[0]))
 		lamp = _look.door_color * (_look.world_door_shine * lit)
 		up = _look.world_door_up
@@ -187,6 +210,15 @@ func _show() -> void:
 		lamp = _look.name_color * (_look.name_shine * on)
 		up = _name_up * WorldStreetPlan.BU
 	_light(off, _k(&"ours_on") if edge == RunEndStage.TAKEN else 0.0, lamp, up)
+	if room != null and is_instance_valid(room):
+		if edge == RunEndStage.TAKEN:
+			room.set_walked(_k(&"room"))
+		else:
+			room.dark(_k(&"room"))
+	if _way != null:
+		var out := _way.at(_k(&"out") * _way.seconds()) as WorldPose
+		world.show_from(out.mix(_pose_in, smoothstep(0.0, 1.0, _k(&"creep"))))
+		return
 	var near := 1.0 if edge == RunEndStage.DOWN else smoothstep(0.0, 1.0, _k(&"push"))
 	world.show_from(_from.mix(_hero, near).mix(_pose_in, smoothstep(0.0, 1.0, _k(&"creep"))))
 
@@ -224,6 +256,10 @@ func _clear() -> void:
 		if world.street != null:
 			world.street.mats.erase(_sign)
 			_light(0.0, 0.0, Color.BLACK, 0.0)
+	if is_instance_valid(room):
+		room.leave()
+	room = null
+	_way = null
 	if is_instance_valid(_hold):
 		_hold.queue_free()
 	_hold = null

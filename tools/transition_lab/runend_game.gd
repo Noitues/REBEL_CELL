@@ -1,6 +1,7 @@
 extends Control
 ## Films how a run ends inside the real run scene, which reads its own demo flags; this scene only presses CONTINUE and TO THE CITY as a
-## player would, and stops. Flags: `--demo-end=completed` (D4), `--demo-end=died` (D3 without a fight), `--demo-combat --demo-end=lose` (D3).
+## player would, and stops. Flags: `--demo-end=completed` (D4), `--demo-end=died` (D3 without a fight), `--demo-combat --demo-end=lose` (D3);
+## `--on-world`: the run is played in the World.
 ##   bash tools/cloud/render.sh <out.avi> 12 res://tools/transition_lab/runend_game.tscn -- --demo-combat --demo-end=lose
 
 const NETRUN := "res://scenes/netrun_map/netrun_scene.tscn"
@@ -16,6 +17,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	AudioDirector.muted = true
 	RunManager.scene_switching_enabled = false
+	RunWorld.forced = "--on-world" in OS.get_cmdline_user_args()
 	_net = (load(NETRUN) as PackedScene).instantiate() as Control
 	add_child(_net)
 	_net.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

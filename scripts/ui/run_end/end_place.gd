@@ -23,6 +23,11 @@ func begin(p_board: Control, p_edge: StringName, p_corp: String, look: RunEndLoo
 	_look = look
 
 
+## The row of `RunEndLookData.times` this place plays the edge by.
+func row() -> StringName:
+	return edge
+
+
 ## Whether it can be seen yet; `came` says when.
 func stands() -> bool:
 	return true
