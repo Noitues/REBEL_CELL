@@ -42,6 +42,9 @@
     PULL_OUT: [16, 24, 32],
     /** What somebody who does not run does for the runner, by class and level 1 to 5: GUNNER damage, SAPPER a charge, HACKER JAM, FIXER block. TIMES: how often in a fight, by level; REST: for how many of the runner's fights they rest after a fight they helped in, by level (2: used in fight 1, back in fight 4; J2.9); WIDE: from the level with a 1 on it also does it to the next wedge of the same side to the left and to the right. */
     HELP: { GUNNER: [6, 15, 24, 33, 42], SAPPER: [9, 20, 32, 42, 52], HACKER: [3, 5, 6, 8, 9], FIXER: [6, 16, 28, 40, 52], TIMES: [1, 1, 1, 1, 1], REST: [2, 2, 2, 2, 2], WIDE: { HACKER: [0, 0, 1, 1, 1], FIXER: [0, 0, 1, 1, 1] } },
+    // ---- the corp acts from the first turn (J2.13) ----
+    /** Turns at the start of a fight in which the corp does nothing: 0, or 1 = the rule until J2.12, every corp wedge jammed in turn 1. */
+    CORP_WAITS: 0,
     // ---- ground lost hurts (J2.9) ----
     /** Health every wedge costs that the corp takes from the runner, in whatever way: broken, claimed, revived, billed. 0 = the old rule: 1 for a wedge that is broken, nothing for one an enemy's rule turns over. */
     WEDGE_COST: 2,
@@ -78,7 +81,7 @@
   /** Every balance lever at rest: the raids are then those of Slow Burn 13 and the fights those of the four-wedge page. For G.set in the tests. */
   G.TRIAGE = { hit: 5, trickle: 1, rush: 3, mass: 2 }; // TRIAGE with the levers at rest: what one TURN AWAY takes, patients a turn in phase 1, in a wave of phase 2, a turn in phase 3 (FOE.triage has the ones in play)
   const FLAT = v => [v, v, v, v, v];
-  G.NEUTRAL = { HELP: { GUNNER: FLAT(4), SAPPER: FLAT(6), HACKER: FLAT(2), FIXER: FLAT(4), TIMES: FLAT(1), REST: FLAT(0), WIDE: {} }, WEDGE_COST: 0, SHIELDS: 2, LAST_LINE: 0, RAID_COST: null, STREET: { 1: PLAIN, 2: PLAIN, 3: PLAIN, 4: PLAIN }, BOSS: { health: 0, damage: 0 }, FOE: {}, WAVE: { TROOPERS: [0, 0, 0, 0], SPECIALS: [0, 0, 0, 0], EVIDENCE: [0, 0, 0, 0] }, PRICE: 1 };
+  G.NEUTRAL = { CORP_WAITS: 1, HELP: { GUNNER: FLAT(4), SAPPER: FLAT(6), HACKER: FLAT(2), FIXER: FLAT(4), TIMES: FLAT(1), REST: FLAT(0), WIDE: {} }, WEDGE_COST: 0, SHIELDS: 2, LAST_LINE: 0, RAID_COST: null, STREET: { 1: PLAIN, 2: PLAIN, 3: PLAIN, 4: PLAIN }, BOSS: { health: 0, damage: 0 }, FOE: {}, WAVE: { TROOPERS: [0, 0, 0, 0], SPECIALS: [0, 0, 0, 0], EVIDENCE: [0, 0, 0, 0] }, PRICE: 1 };
   const L = G.LINE, steps = n => n + (n === 1 ? ' step' : ' steps'), blocks = n => n + (n === 1 ? ' block' : ' blocks');
   /**
    * What signatures and majors do in a raid (J2.12): they change how traps behave, and bring none. at: 'area' (traps in the streets where its owner is posted, and in the DMZ beside them; TALENT_REACH), 'post' (what the FIXER at the site may do once a raid) or 'cell' (everywhere, as long as its owner is in the crew).

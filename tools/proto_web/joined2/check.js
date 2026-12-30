@@ -230,9 +230,9 @@ const PARTS = {
     same(st().phase, 'end', 'played to the end without a page'); const h = A.Game.load(g.save()); same(h.digest(), g.digest(), 'and again from its save'); const t = require('./log.js').tell(g.G, g.save()); ok(t.length > 10 && !t.some(x => /undefined|NaN/.test(x)), 'the log can be told');
   }
 };
-Object.assign(PARTS, require('./check_foes.js')(ok, same), require('./check_bosses.js')(ok, same), require('./check_traps.js')(ok, same), require('./check_fixes.js')(ok, same, { kit, raidStep, lose }), require('./check_crew.js')(ok, same, { kit, raidStep, lose, winFight }), require('./check_texts.js')(ok, same, { kit, raidStep, lose }), require('./check_ground.js')(ok, same, { kit, raidStep, lose, winFight }), require('./check_bits.js')(ok, same, { kit, raidStep, lose }), require('./check_talents.js')(ok, same, { kit, raidStep, lose }));
+Object.assign(PARTS, require('./check_foes.js')(ok, same), require('./check_bosses.js')(ok, same), require('./check_traps.js')(ok, same), require('./check_fixes.js')(ok, same, { kit, raidStep, lose }), require('./check_crew.js')(ok, same, { kit, raidStep, lose, winFight }), require('./check_texts.js')(ok, same, { kit, raidStep, lose }), require('./check_ground.js')(ok, same, { kit, raidStep, lose, winFight }), require('./check_bits.js')(ok, same, { kit, raidStep, lose }), require('./check_talents.js')(ok, same, { kit, raidStep, lose }), require('./check_first.js')(ok, same, { kit, raidStep, lose, winFight }));
 /** The parts that run with the numbers of the game. */
-const TUNED = ['numbers', 'save', 'api', 'words', 'joins', 'undo', 'away', 'shields', 'bits'];
+const TUNED = ['numbers', 'save', 'api', 'words', 'joins', 'undo', 'away', 'shields', 'bits', 'first'];
 module.exports = { raidStep, kit, alone, lose };
 if (require.main === module) {
   const a = process.argv.slice(2); if (a[0] === 'part') { if (!TUNED.includes(a[1])) require('./growth.js').set(require('./growth.js').NEUTRAL); Promise.resolve(PARTS[a[1]]()).then(() => { process.send({ n, bad }); process.disconnect(); }); }

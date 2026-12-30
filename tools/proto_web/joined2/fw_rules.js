@@ -101,7 +101,7 @@ const RULE={
     look:s=>{const l=s.x.r.filter(q=>s.w[q[0]].o==="P"&&!beside(q[0]).some(x=>s.w[x].o==="P"));return LOOK([l.length?"REVIVED UNLESS ONE BESIDE IT IS YOURS":"NOTHING TO REVIVE"],l.map(q=>[q[0],q[1]>s.turn?"REVIVED +"+(q[1]-s.turn):"REVIVED NOW","bad",1]))}},
   billing:{start(s){s.x.bill=0;s.x.paid=0},card(s,k,np,at,E){if(np>E.free)s.x.bill++},amp:(s,i,ty)=>ty==="ATTACK"?s.x.bill:0,hit(s,t,own){if(own==="C")s.x.paid=1},end(s){if(s.x.paid)s.x.bill=0;s.x.paid=0},look:(s,E)=>LOOK([(s.tk.plays||0)<=E.free&&!s.x.bill?(E.free-(s.tk.plays||0))+" CARDS FREE":"BILL: +"+s.x.bill+" EACH HIT"])},
   ironlung:{start(s){s.x.k=s.w.map(w=>w.hp)},hurt:(s,j,n)=>s.turn%2?Math.ceil(n/2):n*2,look:s=>LOOK([s.turn%2?"BREATHES IN: HALF DAMAGE":"BREATHES OUT: DOUBLE DAMAGE","NEXT TURN: "+(s.turn%2?"DOUBLE":"HALF")],[],{shade:s.w.map((w,i)=>i).filter(i=>s.w[i].o==="C").map(i=>[i,s.turn%2?"block":"bad"])})},
-  rapid:{start(s){s.x.cur=0;s.x.at=-1;s.x.ok=0},turn(s){nextPlace(s)},phase(s,o){if(o==="C"&&s.x.at>=0)s.x.ok=s.w[s.x.at].blk>0?1:0},end(s){const j=s.x.at;if(j<0||s.x.ok)return;const w=s.w[j];if(w.o!=="P"||w.core||owned(s,"P")<2)return;w.hp=0;brk(s,w,j,null)},
+  rapid:{start(s,E,opt){s.x.cur=0;s.x.at=-1;s.x.ok=0;if(opt&&opt.wait===0)nextPlace(s)},turn(s){nextPlace(s)},phase(s,o){if(o==="C"&&s.x.at>=0)s.x.ok=s.w[s.x.at].blk>0?1:0},end(s){const j=s.x.at;if(j<0||s.x.ok)return;const w=s.w[j];if(w.o!=="P"||w.core||owned(s,"P")<2)return;w.hp=0;brk(s,w,j,null)},
     look:s=>{const now=s.x.at>=0,l=route(s,2);return LOOK([now?"CLAIMS THE MARKED WEDGE NOW":"CLAIMS FROM TURN 2 ON"],l.map((j,q)=>[j,now&&!q?"CLAIMED":"CLAIM "+(now?"+1":"+"+(q+1)),"bad",now&&!q?0:1]))}},
   nerve:{start(s,E){s.x.on=s.w[E.head].o==="C"?1:0},taken(s,t,j,was,E){if(was==="C"&&j===E.head)s.x.on=0},amp:(s,i,ty,E)=>s.x.on&&i!==E.head&&ty!=="STATUS"?E.boost:0,look:(s,E)=>s.x.on?LOOK(["THE HEAD: +"+E.boost+" FOR ALL OTHERS"],[[E.head,"HEAD","bad",0]],{links:s.w.map((w,i)=>i).filter(i=>i!==E.head&&s.w[i].o==="C"&&s.w[i].t!=="STATUS").map(i=>[E.head,i])}):LOOK(["THE HEAD IS OUT"])},
   culture:{start(s){s.x.b=[];s.x.at=-1;s.x.at=budAt(s,0)},off:(s,i)=>s.x.b.some(q=>q[0]===i),idle:(s,i)=>"a bud: does nothing yet. Take it, or it is a full wedge when turn "+s.x.b.find(q=>q[0]===i)[1]+" ends",turn(s){s.x.at=budAt(s,s.x.at<0?0:mod(s.x.at+1))},taken(s,t,j,was){const q=s.x.b.find(z=>z[0]===j);if(!q)return;s.x.b=s.x.b.filter(z=>z!==q);if(was==="C"){t.hp=Math.max(t.hp,q[2]);t.max=Math.max(t.max,t.hp)}},
@@ -122,8 +122,8 @@ function nextCorp(s,c){if(owned(s,"C")<2)return -1;for(let q=0;q<N;q++){const j=
 
 /* the hooks: each one is called from one or a few places of the engine */
 const xr=s=>RULE[ENEMIES[s.eid].rule];
-/* the fight begins (the corp wedges are jammed already: one that would not act on turn 1 anyway keeps no JAM) */
-function xStart(s,opt){const E=ENEMIES[s.eid];if(!E.rule)return;s.x={};if(MORE[s.eid])s.x.off=offBits(s.eid,opt&&opt.held);const R=xr(s);if(R.start)R.start(s,E);s.w.forEach((w,i)=>{if(w.o==="C"&&xOff(s,i,w.t))w.st.JAM=0})}
+/* the fight begins. J2.13: with opt.wait 0 the corp acts from turn 1; else its wedges are jammed already, and one that would not act on turn 1 anyway keeps no JAM */
+function xStart(s,opt){const E=ENEMIES[s.eid];if(!E.rule)return;s.x={};if(MORE[s.eid])s.x.off=offBits(s.eid,opt&&opt.held);const R=xr(s);if(R.start)R.start(s,E,opt);s.w.forEach((w,i)=>{if(w.o==="C"&&xOff(s,i,w.t))w.st.JAM=0})}
 function xHand(s){if(s.x&&xr(s).hand&&!s.outcome)xr(s).hand(s)}
 /* turned = the wheel did turn (not held by ANCHOR) */
 function xTurn(s,turned){if(s.x&&xr(s).turn)xr(s).turn(s,ENEMIES[s.eid],turned)}
