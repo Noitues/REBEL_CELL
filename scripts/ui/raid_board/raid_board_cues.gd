@@ -11,8 +11,8 @@ const FACTS: Array[String] = ["called", "there", "sprung", "contact", "last", "s
 ## a part of the board does something (RaidBoardPart.cue).
 const DOES: Array[String] = ["look", "spring", "name", "hush", "leave", "out", "part"]
 ## The event as the board frames it by itself; whom it caught first; the trap; the two of them; all it caught; where it happens; what did it (the
-## trap that went off, else that place). Several, joined with "+", are seen together.
-const LOOKS: Array[String] = ["event", "held", "trap", "both", "all", "place", "cause"]
+## trap that went off, else that place); the nearest one on its way to the trap, when it is not far. Several, joined with "+", are seen together.
+const LOOKS: Array[String] = ["event", "held", "trap", "both", "all", "place", "cause", "near"]
 ## A name never comes before what it names has come to rest.
 const NAMED_AFTER: Array[String] = ["settled", "last", "turned", "landed", "walked"]
 const EASES: Array[String] = ["both", "in", "out", "line"]

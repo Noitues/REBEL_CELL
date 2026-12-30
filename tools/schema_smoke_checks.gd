@@ -8,7 +8,22 @@ extends RefCounted
 func run() -> int:
 	return _batch1() + _batch2() + _batch3() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _m14_letterhead() \
 		+ _t2_heuristic_strategist() + _n1_amount_mode() + _n3_phases() + _n4_enrage() + _n13_undock() + _n11_pointer_ticks() + _n12_slot_sizes() + _n21_resistance() + _n14_sandbox_charges() + _n22_normal_pool() + _na21_netrun_art_config() + _n8_status_stacks() + _na22_city_shader_config() + _n20_slice_riders() + _na23_street_route_config() + _n6_listeners() + _na24_dressing_config() + _na12_city_gen() \
-		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _raid_model_switch() + _b082_tide_look() + _raid_board_look() + _run_end_look() + _edge_look() + _city_view_look()
+		+ _wh02_corp_theme_config() \
+		+ _p2_street_r2_config() \
+		+ _p2_street_r2_render_config() \
+		+ _city_a2_config() \
+		+ _raid_fix_a_config() \
+		+ _ev01_event_schema() \
+		+ _solace_tide_config() \
+		+ _raid_model_switch() \
+		+ _b082_tide_look() \
+		+ _raid_board_look() \
+		+ _run_end_look() \
+		+ _edge_look() \
+		+ _city_view_look() \
+		+ _raid_at_hand_look() \
+		+ _genome_core_look() \
+		+ _world()
 
 
 ## Plan 2 WH-02: CampaignConfigData's "Corp theme" section ships the WH-01 tables' defaults
@@ -1446,6 +1461,20 @@ func _edge_look() -> int:
 	return fails
 
 
+## GenomeCoreLookData (THE GENOME CORE in the city): the shipped one validates, bad values are refused by name.
+func _genome_core_look() -> int:
+	var fails := 0
+	var lk: GenomeCoreLookData = load(GenomeCoreLookData.CONFIG_PATH)
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := GenomeCoreLookData.new()  # no light
+	bad.reach = 0.0
+	print("Genome Core look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
 ## CityViewLookData (the city view's look): the shipped one validates, a bad value is refused by name.
 func _city_view_look() -> int:
 	var fails := 0
@@ -1457,5 +1486,38 @@ func _city_view_look() -> int:
 	bad.heat_bar = Rect2(340, 22, 700, 20)
 	print("City view look, bad values (expect 2): ", bad.validate().size())
 	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
+## RaidAtHandLook (a raid comes to hand, F1 / F7): the shipped one validates, bad values are refused by name.
+func _raid_at_hand_look() -> int:
+	var fails := 0
+	var lk: RaidAtHandLook = load("res://content/config/raid_at_hand_look.tres")
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := RaidAtHandLook.new()
+	bad.line = Vector2(1.0, 1.0)
+	bad.ends = 1.0
+	print("Raid at hand look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
+## WorldLookData, WorldCityLayerData (the one world): the shipped ones validate, bad values are refused by name.
+func _world() -> int:
+	var fails := 0
+	var lk: WorldLookData = load(WorldLookData.CONFIG_PATH)
+	var layer: WorldCityLayerData = load(WorldCityLayerData.CONFIG_PATH)
+	if lk == null or not lk.validate().is_empty() or layer == null or not layer.validate().is_empty():
+		fails += 1
+	var bad := WorldLookData.new()
+	bad.houses = Vector2(100, 200)
+	bad.build_ms = 0.0
+	var bad_layer := WorldCityLayerData.new()
+	bad_layer.gone = PackedInt32Array([5])
+	print("World, bad values (expect 3): ", bad.validate().size() + bad_layer.validate().size())
+	if bad.validate().size() + bad_layer.validate().size() != 3:
 		fails += 1
 	return fails
