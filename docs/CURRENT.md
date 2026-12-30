@@ -38,7 +38,7 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | The one place behind every screen | `World` (`scripts/ui/world/`): the browser's city, one camera from the title to the street. No screen builds a city of its own | 30 Dec | `storyboards/WORLD.md` | in the labs; the game's screens move over one at a time |
 | Their HQ as a building | `GenomeCore`, one double helix for title, city, street and end; five lengths = the boss's five powers | 30 Dec | `scripts/ui/city_view/genome_core.gd` | confirmed |
 | Where the fight stands | The ring is the lock on the room's back door: seen from the street, entered by the window, splits open when won | 30 Dec | boards `fight_rest`, `fight_start_won_lost` (branch `claude/helper-fight`) | orchestrator, shown to the designer |
-| CREW, HQ, archive panels | **Composition notebook** | 30 Dec | `briefs/notebook.md`, plates `notebook_*.jpg`; built on `port-campaign-b`, designer's computer | confirmed |
+| CREW, HQ, archive panels | **Composition notebook** | 30 Dec | `briefs/notebook.md`, plates `notebook_*.jpg`; built on `port-campaign-b`, designer's computer; stand-in here with exchangeable pieces (`NotebookLook`) | confirmed |
 | `/root` wheel | DV8: torn paper wedges, spray and stencil on the marbled cover | early Dec | plate `notebook_root_wheel.jpg` | log |
 | Talent wheel | NF18 **Look B**, then its spray refined to NF21 C (NF22 kit), one family colour per talent | 10 Dec | plate `notebook_talent_wheel.jpg` (Look B, before the refined spray) | log |
 | Implants | 63 green chip stickers (NF42) | 12 Dec | plate `notebook_implant_stickers.jpg` | log |
@@ -51,6 +51,15 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | Raid: the city's drawing | Real night city with lit windows and neon, gritty; streets in play as cyan blueprint | 30 Dec | `storyboards/LOOK_SHEET.md` | confirmed |
 | Raid: enemy symbols | Red, lit, part of the 3D model: TROOPER inverted trapezoid, SCOUT triangle, BIKE sideways 8, TRUCK square, COMMANDER star | 29 Dec | `storyboards/LOOK_SHEET.md` | confirmed |
 | Raid: trap hits | No sound | 29 Dec | | confirmed |
+| Raid: how it opens and how a round ends | The order is slapped down and stamped, their route writes itself, hand and START come last; 5 s the first time, 3 s later | 30 Dec | `raid_board_opening.gd`, `raid_board_round.gd`, `raid_shots/clock.tres` | confirmed |
+| Raid: how it ends | At the site's own house, in the street: held, burned, found, HQ holds, HQ falls | 30 Dec | `raid_board_endings.gd`, `raid_board_house.gd` | confirmed |
+| Raid: camera after a trap | It stays while the second half of a combo is in reach, both traps in the picture; empty ground, the wheel or another move leaves | 30 Dec | `raid_board_view.gd`, `raid_shots/hold.tres` | orchestrator |
+| Raid: FALSE ORDERS and BLACKOUT | Their loudspeakers say the wrong way; a district's lamps go out house by house | 30 Dec | `raid_board_voice.gd`, `raid_board_dark.gd` | orchestrator, shown to the designer |
+| Title | The city itself, no picture: from there the camera goes down (CONTINUE) or a new campaign begins, without a LOADING page | 30 Dec | `scripts/ui/world/`, `title_city` | in the game |
+| City between runs | One calm height, our ground lit, their towers in beams; the helix counts what is left of the boss from above | 30 Dec | `scripts/ui/city_view/`, `storyboards/transitions/city_built.md` | in the labs |
+| Netrun rooms | Real rooms in the houses of the street | 30 Dec | `scripts/ui/rooms/world_room.gd`, `world_route_view.gd`; `world.on` in `content/config/street_route.tres` | built, still switched off: the rooms must first be as lit as the pages they replace |
+| How a run ends | In the street, up to the city in one flight (D3, D4); the photo comes down on the site (E1, E2) | 30 Dec | `EndWorld`, `city_view` | in the labs |
+| Raids at their HQ, end of a campaign | Up the helix, one length per power of the boss, **from the foot up: FEED, SHORT, MORE, SHIELD, DEEP**; H1, H3, H6 | 30 Dec | `scripts/ui/world/`, `helix` data | in the labs |
 | Words | A site we won is **TAKEN**, a runner lost in a netrun is **DOWN** (designer). A person caught in a raid is CAUGHT, a place we lose is LOST (orchestrator, so that TAKEN is only ever ours) | 30 Dec | | confirmed |
 | Pause, HQ, crew | Always within reach, except on the title | 30 Dec | `storyboards/PROGRAM.md` | confirmed |
 | Pause menu's look | Today's stickers on a terminal panel | Oct | in the game | confirmed |
@@ -103,6 +112,11 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 5. **Input and language:** "no gamepad support and no other language but english support". New work adds neither. What the game has of both is taken out in one go once the designer's branches are joined (list below), so that it does not collide with them.
 
 Nothing is open now.
+
+## Before a release
+- A computer without Vulkan falls back to OpenGL and shows a **black city**. Either say so at the start, or make the city draw there.
+- Frame cost on a real graphics card: the command stands beside the table in `storyboards/transitions/city_built.md`. Nobody has measured it yet.
+- The whole test suite once on this branch before anything goes to `main`.
 
 ## When the designer's branches arrive
 - [ ] Look at size first; read single files, do not fetch `art-pass` whole (over 2.7 GB).

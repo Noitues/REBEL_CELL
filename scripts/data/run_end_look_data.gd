@@ -99,6 +99,31 @@ const PATH := "res://content/config/run_end_look.tres"
 @export var wet_smear := 1.8
 @export var wet_near := 0.05
 
+@export_group("In the World")
+## Their name on the roof of the house (BU: wide at most, high, over the roof line), its colour, how strong it burns, and what it throws on the front.
+@export var name_wide_bu := 6.4
+@export var name_least_bu := 3.0
+## On a tower's wall it hangs no higher than this (BU): over it is the Heat line.
+@export var name_top_bu := 11.4
+@export var name_high_bu := 1.9
+@export var name_up_bu := 0.35
+@export var name_color := Color(0.12, 0.95, 0.58)
+@export var name_gain := 2.4
+@export var name_shine := 0.9
+## So much of a house is looked at from its foot up (BU): a tower's rest goes on over the picture. It fills this share of the picture's height, its
+## middle here (shares of the picture), when the run was lost and when it was won.
+@export var world_seen_bu := 13.0
+@export var world_high := 0.8
+@export var world_down_at := Vector2(0.22, 0.53)
+@export var world_taken_at := Vector2(0.36, 0.53)
+## What our door lamp throws on the front we took, and how high it hangs (metres).
+@export var world_door_shine := 0.8
+@export var world_door_up := 6.0
+## How far our windows and neon stand out of the front (BU): farther than its relief.
+@export var world_out_bu := 0.75
+## The World has no lamps and no picture effects: what is left there of the brightness of our panes and roof line, our tubes, our mark.
+@export var world_gain := Vector3(0.1, 0.32, 0.5)
+
 @export_group("The person")
 ## The photo (px at 1080 lines), its tilt, its gap to the door, the size it drops from.
 @export var photo_px := Vector2(250, 310)
@@ -125,6 +150,8 @@ const PATH := "res://content/config/run_end_look.tres"
 @export var press_lift_s := 0.09
 @export var press_slam_s := 0.06
 @export var press_grow := 1.14
+## What is said while the run ends stands so far down (px of the 1080-line board): under the Heat line.
+@export var talk_px := 114.0
 
 @export_group("Nobody left, we stop")
 ## The row of photos: how many at most, a photo's scale in it, the gap between two (share of a photo), where it stands (share of the
@@ -144,7 +171,7 @@ const PATH := "res://content/config/run_end_look.tres"
 ## The last house with light: half its width and its height, the radius of its light on the streets (px at 1080) and how strong that is.
 @export var last_house_px := Vector2(10, 17)
 @export var last_halo_px := 80.0
-@export var last_halo := 0.1
+@export var last_halo := 0.16
 
 static var _shipped: RunEndLookData = null
 

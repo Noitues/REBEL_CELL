@@ -114,3 +114,8 @@ func _entry_between(a: Dictionary, b: Dictionary, u: float) -> void:
 
 func _entry_from_hq(_u: float, to: Dictionary) -> void:
 	_entry_stand(to)
+
+
+## The World's rooms have lamps of their own: the old street's boost would burn them out.
+func _branch_boost() -> float:
+	return float(StreetRouteConfigData.shipped().world["branch_boost"])

@@ -21,7 +21,7 @@ func _ready() -> void:
 	world.lend(self)
 	world.open(CityLabCampaign.CITY, CityLabCampaign.MAP, campaign.from, campaign.to, size)
 	world.set_places(campaign.model())
-	world.prepare_street(site, 7)
+	world.prepare_street(site, 7, WorldRouteData.kinds_of(graph()))
 	var data := WorldRouteData.of_graph(world, site, graph(), "solace")
 	print("ROUTE error '", data.error, "' rooms ", data.derive.get("rooms", {}).size())
 	view = WorldRouteView.new()
@@ -71,6 +71,7 @@ func _show(s: String, room: String) -> void:
 			p.start(view, room, q[0])
 			p.set_process(false)
 			p._process(float(q[1]))
+	view.rig._process(5.0)
 	for i in 3:
 		await get_tree().process_frame
 

@@ -13,7 +13,7 @@ func _init(look: RaidAtHandLook, first: bool, targets: int = 1, after_run: bool 
 	_look = look
 	_first = first
 	_targets = maxi(1, targets)
-	_wait = look.won_takes if after_run else 0.0
+	_wait = _time("won_takes") if after_run else 0.0
 
 
 ## The whole length.
@@ -22,13 +22,14 @@ func seconds() -> float:
 
 
 ## The state `t` seconds in:
+##   near                    the way to what the run won (`room` leads away from it again)
 ##   won, heat, dark, room   shares of what the city itself does: the won place's light, the run's Heat, the hush, the way to the wider picture
 ##   knock                   the ring at the raid's mark, 0 to 1 (1: over)
 ##   lines, aims             for each target: how much of its line is solid, how far the crosshair is closed
 ##   order, verb             size of their order and of the verb (0: not there yet)
 ##   stamp                   the order is stamped
 func at(t: float) -> Dictionary:
-	var out := {"won": part(t, _look.won) if _wait > 0.0 else 1.0}
+	var out := {"won": part(t, _beat("won")) if _wait > 0.0 else 1.0, "near": part(t, _look.near) if _wait > 0.0 and _first else 0.0}
 	t -= _wait
 	for key: String in ["heat", "dark", "room", "knock"]:
 		out[key] = part(t, _beat(key))

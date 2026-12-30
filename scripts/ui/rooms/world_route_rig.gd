@@ -8,6 +8,8 @@ var world: World = null
 var hall: WorldRoom = null
 var _hall_id := ""
 var _walked: Dictionary = {}
+## Before the rooms the run cannot go to now (null until the street stands).
+var shutters: WorldShutters = null
 var _light: Dictionary = {}
 
 
@@ -35,9 +37,17 @@ func setup(p_data: StreetRouteData, _model: CityModel) -> void:
 func _process(delta: float) -> void:
 	if not _built and world.has_street(route().site):
 		_built = true
+		var kinds := {}
+		for r: Dictionary in data.rooms().values():
+			kinds[r["bay"]] = r["kind"]
+		shutters = WorldShutters.new(world.street, kinds)
+		world.show_from(world.shown())  # the shutters take the World's numbers too
 		for id: String in _light:
 			_show_room(id)
+		shutters.roll(0.0, true)
 		prepared.emit()
+	if shutters != null:
+		shutters.roll(delta, _instant())
 	if moving():
 		_gone += delta / _lasts
 		if _gone >= 1.0:
@@ -49,6 +59,8 @@ func _process(delta: float) -> void:
 
 func _exit_tree() -> void:
 	close_hall()
+	if shutters != null:
+		shutters.clear()
 
 
 ## The data as what it is.
@@ -163,7 +175,13 @@ func _show_room(id: String) -> void:
 		hall.set_door(room_door_of(id))
 	if _built:
 		world.street.fronts.choose(data.rooms()[id]["bay"], clampf(lit, 0.0, 1.0))
+		shutters.open(data.rooms()[id]["bay"], lit >= 1.0 or room_walked_of(id) > 0.0 or id == _hall_id)
 		world.street.fronts.make_ours(data.rooms()[id]["bay"], room_walked_of(id))
+
+
+func set_room_bare(id: String, bare: bool) -> void:
+	if id == _hall_id and is_instance_valid(hall):
+		hall.set_bare(bare)
 
 
 func room_mesh(_id: String) -> MeshInstance3D:

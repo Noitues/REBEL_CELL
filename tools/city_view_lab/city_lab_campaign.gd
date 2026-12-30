@@ -2,8 +2,8 @@ class_name CityLabCampaign
 extends RefCounted
 ## Lab: a campaign small enough to try the city view by hand, with the browser build's numbers. The game's rules take its place later.
 
-const CITY := "res://tools/raid_board_lab/fixtures/city.json"
-const MAP := preload("res://tools/city_view_lab/districts.png")
+const CITY := "res://content/city/city.json"
+const MAP := preload("res://content/city/districts.png")
 const LINES: Array[int] = [25, 50, 75, 100]
 ## Heat of a run by tier; at a place that was lost it is `AGAIN`, and the run is a tier 1 run.
 const ADDS := {1: 7, 2: 8, 3: 10}
@@ -46,7 +46,7 @@ var _way: PackedVector2Array = []
 
 
 func _init() -> void:
-	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/city_view_lab/districts.json"))
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://content/city/districts.json"))
 	from = d["from"]
 	to = d["to"]
 	for s: Dictionary in d["sites"]:

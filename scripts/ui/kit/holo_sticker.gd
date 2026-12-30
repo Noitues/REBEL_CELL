@@ -32,6 +32,7 @@ func _init(p_verb: String = "", p_plate: String = "", ts: float = 1.0, fill: int
 	focus_mode = Control.FOCUS_ALL
 	add_theme_stylebox_override(&"focus", StyleBoxEmpty.new())
 	sticker = VinylSticker.new()
+	sticker.outlined = false  # designer, 2026-12-11: the corner peels, no outline
 	sticker.name = "Vinyl"
 	sticker.text = verb
 	sticker.shape = VinylSticker.Shape.WORD

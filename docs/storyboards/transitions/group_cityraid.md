@@ -1,17 +1,17 @@
 # Group "cityraid": what the four boards share
-Boards: `F1_raid_at_hand`, `F2_city_to_posts`, `F6_raid_over`, `F7_straight_to_raid`. The joint: `../city_mesh.md`. Prototype: `tools/transition_lab/cityraid_lab.tscn -- --edge=F1|F2|F6|F6b|F7|today`; sheets: `cityraid_sheets.py <stills>`.
+Boards: `F1_raid_at_hand`, `F2_city_to_posts`, `F6_raid_over`, `F7_straight_to_raid`. The joint: `../city_mesh.md`. F1, F6, F7 on the real screens: `tools/transition_lab/cityraid_joined.tscn -- --edge=F1|F2|F7|F6|F6b|loop|auto`; sheets: `cityraid_sheets.py <stills>`.
 
 ## 1. One sentence
 **Netrun goes in, the raid looks on:** the camera tips over the same streets, and the raided house never leaves the eye.
 
 | Edge | Length first / later | Carries across | Budget in `FLOW.md` |
 |---|---|---|---|
-| F7 run to raid at hand | 3.6 / 2.2 s | the site won, the red dashes | 3 |
+| F7 run to raid at hand | 4.1 / 2.2 s | the site won, the red dashes | 3 |
 | F1 raid at hand | 3.0 / 1.6 | the red line | 3 |
 | F2 to the posts | 1.5 / 1.5 | site, line, order, houses | 2.5 |
-| F6 back to the city | 3.4 / 2.6, 1.1 if nothing changed | the mark on the house | 4 |
+| F6 back to the city | 2.9, 1.1 if nothing changed | the mark on the house | 4 |
 
-F7 is over its budget by 0.6 s in the first raid only: it contains F1 whole.
+F7 is over its budget by 1.1 s in the first raid only: it contains F1 whole and goes near the won place first. A press skips.
 
 ## 2. Shared
 - **The red line has one life:** dashed at the pick (B1), solid in F1, in the streets in F2, used up by their steps in the raid.
@@ -33,6 +33,8 @@ F7 is over its budget by 0.6 s in the first raid only: it contains F1 whole.
 Judged by me from films at 10 fps on a software renderer. No fresh reader yet, no real graphics card.
 
 ## 4. Order of building
+**Built:** 1; F1, F7 (`RaidAtHandCity`), F2 (`RaidToPosts`), F6 (`RaidOver`), all on the one world (`WorldRaid`). **Waits:** the units' entry on `raid_open`; F6's start on `leave_board`; the campaign on all of them.
+
 1. After "joined": the changes in `../city_mesh.md`, 5; holder, threads, tests.
 2. Camera path with a held point (with "doors"), F2, then F6's way back.
 3. The line's life (B1, F1, F2).
