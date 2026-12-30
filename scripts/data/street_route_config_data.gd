@@ -44,8 +44,8 @@ static var _shipped: StreetRouteConfigData = null
 ## metres of street across the picture), `branch_boost` (the hovered branch), `energy_most` (the most a hall shines, whatever its page asks), `overview_pitch`, `overview_up` (degrees the overview looks down, how high above the street it looks at), (the halls' own numbers are `passages.common.hall`, there `lamp_gain_of` = a stronger lamp for a kind whose things stand dark before it; `at_rest[kind]` = what makes a room nobody fights in a place of its own, places in shares of the picture at rest: `margin`, one `light` at `light_at` (its third number BU from the wall), `light_gain`, `light_reach` BU, `light_rest` beyond it, `opening` through the back wall: `at`, `thick`, `deep`, `panes`, `gain` and what lies behind: `alley`, `picture` or a lit `store`; `word` written there; `ours_at` = where our sticker goes on the wall (shares of it, from its foot); `things` [left, top, right, foot, from, to BU off the wall, StreetRoomKit.Surface, colour]), `room_air` (metres kept round the rooms shown), `hover_lean` (share of the way the camera leans to a room),
 ## `window_at` (share of the way in at which the camera is before the window),
 ## `shutter_in` (BU the shutters hang behind a window), `shutter_each` (seconds between one shutter and the next when they first come down), `shutter_s` (seconds one takes to roll up), `slit` (how far the ones ajar are up, least and most),
-## `bloom` (THE BLOOM there: `reach` metres its vines grow from a window along and up, `full` metres behind its front until a house is overgrown, `speed` metres a
-## second the front creeps, `glow` its light in each band of `BloomRules.Band`).
+## `bloom` (THE BLOOM there: `reach` metres its vines grow from a window along and up, `full` metres behind its front until a house is overgrown, `creep_s` seconds
+## the front creeps when it has moved, `glow` its light in each band of `BloomRules.Band`).
 @export var world: Dictionary = {}
 
 ## Keys each Dictionary field must hold.

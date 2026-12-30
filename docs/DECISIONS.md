@@ -10823,3 +10823,6 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - **Overview:** pitch 4 in place of 0.5: under 4 degrees the World does not let the near side bow out of the way (the finale looks up from there).
 - **Mended (World):** the sign thread's fonts are loaded for themselves; a `duplicate` shares the glyphs' picture (the number chips read N, O, C).
 - `test_run_end_stage`: a won run is seen in the World's street now (`EndWorld`); the test waits until that street stands.
+- **Rooms hidden by their own front, mended:** the panels of the kit houses stand out up to 0.23 BU, a room's back wall began at 0.02: such rooms showed only their
+  things on a dark wall. A room's bay now goes from 0.26 to 0.74 BU (`WorldStreetBuilder.ROOM_BACK`, `ROOM_OUT`; test in `test_world_route`).
+- The Bloom's creep takes `creep_s` seconds however far it goes. Its cost on the software renderer: 1.02 times the frame in the street, 1.0 in the overview.

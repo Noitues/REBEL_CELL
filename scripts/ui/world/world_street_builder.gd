@@ -15,7 +15,9 @@ const LOUD := 6
 const LOUD_GAP := 62.0
 const QUIET_GAP := 38.0
 ## How far a room's bay stands out of its front (BU): farther than any relief of the rules.
-const ROOM_OUT := 0.62
+const ROOM_OUT := 0.74
+## Where its back wall is: before the panels that stand out of the kit houses' fronts, or they hide it.
+const ROOM_BACK := 0.26
 const SIGN_OUT := 0.5
 const STEAM := preload("res://shaders/world/world_steam.gdshader")
 const KINDS: Array[String] = ["terminal", "router", "server_rack", "rest", "router", "workshop", "terminal", "mainframe"]
@@ -451,7 +453,7 @@ func _room(id: String) -> void:
 	var q := {"front": [], "back": []}
 	for p: Array in r["front"]:
 		(q["front"] as Array).append([p[0], float(p[1]) - ROOM_OUT, p[2]])
-		(q["back"] as Array).append([p[0], float(p[1]) - 0.02, p[2]])
+		(q["back"] as Array).append([p[0], float(p[1]) - ROOM_BACK, p[2]])
 	var told: Dictionary = _kinds.get(id, {})
 	var kind := String(told.get("kind", KINDS[int(r["column"]) % KINDS.size()]))
 	var c: Array = _room_look["colors"][kind]
@@ -470,7 +472,7 @@ func bay(id: String) -> Dictionary:
 		return {}
 	var r: Dictionary = _bays[id]
 	var front: Array = (r["front"] as Array).map(func(p: Array) -> Array: return [p[0], float(p[1]) - ROOM_OUT, p[2]])
-	return {"front": front, "back": (r["front"] as Array).map(func(p: Array) -> Array: return [p[0], float(p[1]) - 0.02, p[2]]),
+	return {"front": front, "back": (r["front"] as Array).map(func(p: Array) -> Array: return [p[0], float(p[1]) - ROOM_BACK, p[2]]),
 		"place": (_holders[r["bld_uid"]] as Node3D).transform, "house": r["bld_uid"], "u": (float(front[0][0]) + float(front[1][0])) * 0.5 * WorldStreetPlan.BU}
 
 

@@ -20,6 +20,7 @@ func after_each() -> void:
 
 
 func after_all() -> void:
+	World.of_session().free()  # a World of an earlier suite must not go on without the meshes it stands on
 	CityMeshes.of_session().close()
 
 

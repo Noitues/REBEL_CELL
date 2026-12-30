@@ -42,6 +42,20 @@ func test_every_node_has_a_bay_of_its_own() -> void:
 	assert_true(_view.rig.is_prepared())
 
 
+func test_no_front_hides_the_back_wall_of_a_room() -> void:
+	for id: String in _view.data.rooms():
+		var bay: MeshInstance3D = _world.street.fronts.rooms[_view.data.rooms()[id]["bay"]]
+		var skin := bay.get_parent().get_node("bld_" + String(_view.data.rooms()[id]["bld"])) as MeshInstance3D
+		var box := bay.mesh.get_aabb()
+		var hidden := 0
+		var tris := skin.mesh.generate_triangle_mesh()
+		for i in 15:
+			var at := Vector2(box.position.x + box.size.x * (i % 5 + 0.5) / 5.0, box.position.y + box.size.y * (i / 5 + 0.5) / 3.0)
+			if not tris.intersect_segment(Vector3(at.x, at.y, box.end.z), Vector3(at.x, at.y, box.position.z)).is_empty():
+				hidden += 1
+		assert_lt(hidden, 5, "%s: a pipe may cross it, a wall may not (%d of 15)" % [id, hidden])
+
+
 func test_what_can_be_chosen_is_in_the_free_part_of_the_picture() -> void:
 	for id: String in ["L2_1", "L3_0", "L3_1", "L3_2"]:
 		assert_true(_view.overlay.usable.encloses(_view.rig.room_box_px(id)), "%s %s in %s" % [id, _view.rig.room_box_px(id), _view.overlay.usable])

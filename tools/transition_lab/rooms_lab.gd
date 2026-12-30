@@ -4,6 +4,7 @@ extends "res://tools/transition_lab/rooms_today.gd"
 ## --stills=0.1,0.3,...  --out=<dir>: instead of playing, a picture at each of these times of the edge (three frames each, so it is
 ## quick on a machine without a GPU). `won`: the door opening after a won fight, --bare=1 without the fight's page before it. --back=0.1,...: then the way out of the same room, its pictures as <edge>_back_<time>.png.
 ## --world=1: the run stands on the World, not on the old city.
+## --gap=<layers>: THE BLOOM's front so far behind us at the start; --creep=<layers>: it comes so much nearer once the edge is over; --show=<seconds>: so long in the street before the edge begins.
 ## --measure=1: what the kept street costs: memory with and without it, frame time on a room's page with it asleep. Dev tool.
 
 const EDGES := {"C1": ["router", "in"], "C1e": ["elite", "in"], "C1r": ["server_rack", "in"], "C3": ["mainframe", "in"],
@@ -29,10 +30,15 @@ func _play() -> void:
 		_mark("no such room")
 		get_tree().quit(1)
 		return
+	if _args.has("gap"):
+		var b: BloomState = RunManager.netrun.run.corp_theme.solace
+		b.front_milli = b.layer_milli - int(float(_args["gap"]) * 1000.0)
 	_net._show_current()
 	var view: StreetRouteView = _net.street_view
 	while not view.rig.is_prepared():
 		await get_tree().process_frame
+	_mark("street stands")
+	await _wait(float(_args.get("show", "0")))
 	view.select(String(target))
 	await _frames(3)
 	view.rig.complete_move()
@@ -82,6 +88,9 @@ func _edge(as_name: String, stills: String) -> void:
 	if stills == "":
 		await p.ended
 		_mark("edge over")
+		if _args.has("creep"):
+			RunManager.netrun.run.corp_theme.solace.front_milli += int(float(_args["creep"]) * 1000.0)
+			_net._sync_bloom()
 		await _wait(float(_args.get("after", "0.8")))
 		_mark("end")
 		return
