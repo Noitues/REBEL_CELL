@@ -74,9 +74,9 @@ func keep_off(units: PackedVector4Array) -> void:
 	jam.keep_off(units)
 
 
-## The headlights of the cars that stand in a JAM (RaidBoardJam).
+## The headlights of the truck that rams a roadblock and of the cars that stand in a JAM (RaidBoardWalls, RaidBoardJam).
 func headlights() -> PackedVector4Array:
-	return jam.headlights()
+	return walls.headlights + jam.headlights()
 
 
 ## Shows frame `f`, that came after `before`; `jump` with everything as it is, not as it comes.
