@@ -1,8 +1,8 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never;
-// Lab (group "world"): the wet street. What stands on it is drawn a second time under the ground; here it is read back from the picture, drawn long and
+// the wet street. What stands on it is drawn a second time under the ground; here it is read back from the picture, drawn long and
 // broken by puddles. UV = metres along the street and across it (positive: the far side).
-#include "res://tools/transition_lab/world_street.gdshaderinc"
+#include "res://shaders/world/world_street.gdshaderinc"
 #include "res://shaders/lib/rc_common.gdshaderinc"
 uniform sampler2D screen : hint_screen_texture, filter_linear, repeat_disable;
 uniform float kerb = 10.0;

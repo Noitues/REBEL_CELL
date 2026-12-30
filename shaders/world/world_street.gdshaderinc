@@ -1,7 +1,7 @@
-// Lab (group "world"): what every surface of the street knows: where it is along the street, how far the light has come, and the haze of the distance.
+// what every surface of the street knows: where it is along the street, how far the light has come, and the haze of the distance.
 uniform vec4 street_at; // the middle of the street at u = 0 (world x, z), its direction
 uniform vec4 street_front; // how far the light has run from the site (metres), metres it has climbed per metre it is ahead, the site's u, how low the eye is (0 to 1)
-uniform vec4 street_haze : source_color = vec4(0.155, 0.135, 0.29, 1.0);
+uniform vec4 street_haze : source_color = vec4(0.1, 0.135, 0.22, 1.0);
 uniform vec2 street_eye = vec2(100.0, 60.0); // the eye's distance from what it looks at, and how far the haze lets see (world units)
 uniform float street_near = 17.0; // metres the wet ground reaches to the near side
 

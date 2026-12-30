@@ -1,6 +1,6 @@
 class_name WorldStreetPlan
 extends RefCounted
-## Lab (group "world"): the real street of the browser city a run would take place in, unrolled into a straight one for the street rules, and how every
+## the real street of the browser city a run would take place in, unrolled into a straight one for the street rules, and how every
 ## house's front goes back to its true place. Pure: the same city, street and place give the same plan.
 ## Straight frame: `u` metres along the street, `v` metres from its middle, positive on the far side (the row that is looked at); `u` runs to the right.
 
@@ -10,6 +10,9 @@ const BU := 5.8
 const ROW := 34.0
 ## How far a skin stands out of the house's own wall, and how much longer than the wall it is on each side (metres).
 const SKIN := 1.8
+## A step of the run needs so much of a front (metres).
+const STEP_WIDE := 15.0
+const STEP_HIGH := 24.0
 const OVER := 0.6
 
 ## The middle of the street where `u` is 0 (metres), its direction and the direction of the far side.
@@ -28,13 +31,14 @@ var columns: Array[Dictionary] = []
 
 
 ## The street `street` of `city` past `site` (metres), `long` metres of it for the run.
-static func of(city: RaidBoardCity, street: int, site: Vector2, long: float, metre: float) -> WorldStreetPlan:
+## `other`: the row on the site's own side of the street is not the one looked at.
+static func of(city: RaidBoardCity, street: int, site: Vector2, long: float, metre: float, other := false) -> WorldStreetPlan:
 	var out := WorldStreetPlan.new()
 	var line := city.courses[street]
 	out.along = (line[line.size() - 1] - line[0]).normalized()
 	out.at = Geometry2D.get_closest_point_to_segment_uncapped(site, line[0], line[line.size() - 1])
 	out.far = Vector2(out.along.y, -out.along.x)
-	if out.far.dot(site - out.at) < 0.0:  # the site is on the side that is looked at
+	if (out.far.dot(site - out.at) < 0.0) != other:  # the site is on the side that is looked at
 		out.along = -out.along
 		out.far = -out.far
 	for i in city.footprints.size():
@@ -113,23 +117,33 @@ static func record(h: Dictionary) -> Dictionary:
 		"z0": 0.0, "h": top, "ts": 1.0, "top": top, "parts": [h["i"]], "parts_uid": [h["uid"]]}
 
 
+## The places for a step of the run, left to right: one in a house, more side by side in a wide one: {house, u (its middle), wide}.
+func places() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for h in row:
+		if float(h["wide"]) < STEP_WIDE or float(h["high"]) < STEP_HIGH:
+			continue
+		var n := int(float(h["wide"]) / STEP_WIDE)
+		for k in n:
+			var u := float(h["u"]) + float(h["wide"]) * ((k + 0.5) / n - 0.5)
+			if u >= from_u and u <= to_u:
+				out.append({"house": h, "u": u, "wide": float(h["wide"]) / n})
+	return out
+
+
 ## Chooses `steps` columns for the run, left to right, one to three rooms above each other by what a house can hold, and returns the rooms for the rules.
 func rooms(steps: int, floor_bu: float, inset: float) -> Dictionary:
-	var can: Array[Dictionary] = []
-	for h in row:
-		if float(h["u"]) >= from_u and float(h["u"]) <= to_u and float(h["wide"]) >= 18.0 and float(h["high"]) >= 24.0:
-			can.append(h)
+	var can := places()
 	var out := {}
 	columns.clear()
 	for k in mini(steps, can.size()):
-		var h := can[roundi(float(k) * (can.size() - 1) / maxf(1.0, steps - 1.0))]
+		var at_place := can[roundi(float(k) * (can.size() - 1) / maxf(1.0, mini(steps, can.size()) - 1.0))]
+		var h: Dictionary = at_place["house"]
 		var r := record(h)
 		var lanes := clampi(int(float(r["h"]) / floor_bu) - 1, 1, 3)
-		if not columns.is_empty() and columns[-1]["uid"] == h["uid"]:
-			continue
-		columns.append({"uid": h["uid"], "lanes": lanes})
-		var wide := minf(float(r["x1"]) - float(r["x0"]) - 2.0 * inset, floor_bu * 1.7)
-		var mid := (float(r["x0"]) + float(r["x1"])) * 0.5
+		columns.append({"uid": h["uid"], "lanes": lanes, "u": at_place["u"]})
+		var wide := minf(float(at_place["wide"]) / BU - 2.0 * inset, floor_bu * 1.7)
+		var mid := float(at_place["u"]) / BU
 		for lane in lanes:
 			var z0 := (1.0 + lane) * floor_bu + inset * 0.6
 			var z1 := (2.0 + lane) * floor_bu - inset * 0.6
@@ -142,3 +156,8 @@ func rooms(steps: int, floor_bu: float, inset: float) -> Dictionary:
 ## The place of `u`, `v` (metres) in the city (metres).
 func point(u: float, v: float) -> Vector2:
 	return at + along * u + far * v
+
+
+## A number from 0 to 1 that is always the same for `i`, spread evenly over neighbours.
+static func luck(i: int) -> float:
+	return fposmod((i + 1) * 0.6180339887, 1.0)

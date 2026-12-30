@@ -1,4 +1,4 @@
-// Lab (group "world"): the city bows out of the line of sight. A house between the eye and the street's far fronts goes down as far as it hides their foot,
+// the city bows out of the line of sight. A house between the eye and the street's far fronts goes down as far as it hides their foot,
 // whole, as on a lift; it comes up again when the camera rises. No clock: where the camera is says how low each one stands.
 uniform vec4 sight = vec4(1.0, 6.0, 0.0, 15.0); // climb of the line of sight, metres kept free under it, how much of this holds (0 to 1), metres to the far fronts
 uniform float metre_up = 0.1;

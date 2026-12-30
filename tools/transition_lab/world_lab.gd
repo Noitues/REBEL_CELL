@@ -1,23 +1,23 @@
 extends Control
-## Prototype for the group "world" (docs/storyboards/WORLD.md): from the city view down into the street before a real place, and back, in one take. A frame
-## depends only on the edge and the time.
-##   bash tools/cloud/render.sh <out.avi> 12 res://tools/transition_lab/world_lab.tscn -- --edge=down|up
-##   ... world_lab.tscn -- --out=<dir> --stills=down:0.0,down:3.0     (single frames)      --site=<id>:<street>
+## The World (docs/storyboards/WORLD.md) from the title over the city down into the street before a real place, and back. A frame depends only on the edge
+## and the time.
+##   bash tools/cloud/render.sh <out.avi> 12 res://tools/transition_lab/world_lab.tscn -- --edge=down|up|title|on     [--site=<id>]
+##   ... world_lab.tscn -- --out=<dir> --stills=down:0.0,down:3.0,run:0,title:0     (single frames)     --measure     (what it costs on this machine)
 
-const FIX := "res://tools/raid_board_lab/fixtures/city.json"
-const LONG := {"down": 9.6, "up": 5.0}
-const STREETS := {13: 1720, 11: 1316, 5: 1904}
-const RUN := 420.0
-## The narrowest lens the slant opens from: the picture of the orthographic view, to the pixel.
-const LEAST_LENS := 0.1
+const LONG := {"down": 9.6, "up": 4.0, "title": 3.2, "on": 3.0}
+const THEIRS := 12
+const MEASURED := ["title:0", "core:0", "city:0", "down:2.5", "down:4.0", "down:5.2", "down:7.0", "run:0"]
+const FRAMES := 180
 
-var city := WorldCity.new(load(CityViewLookData.CONFIG_PATH))
+var world := World.of_session()
 var campaign := CityLabCampaign.new()
 var site := 13
-var picked: CityPose
-var before: CityPose  # in the street, before the first rooms
-var over: CityPose
-var on: CityPose  # further along it
+var picked: WorldPose
+var rest: WorldPose
+var before: WorldPose
+var on: WorldPose
+var title: WorldPose
+var core: WorldPose
 var _edge := ""
 var _t := 0.0
 
@@ -29,89 +29,133 @@ func _ready() -> void:
 		var q := a.trim_prefix("--").split("=")
 		arg[q[0]] = q[1] if q.size() > 1 else ""
 	await get_tree().process_frame
-	add_child(city)
-	city.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	world.lend(self)
 	site = int(arg.get("site", "13"))
-	campaign.free.append(site)
+	if not site in campaign.free:
+		campaign.free.append(site)
 	campaign.ours.erase(site)
 	var t := Time.get_ticks_msec()
-	var far := CityFar.build(RaidBoardCity.read(FIX), RaidBoardView.LOOK)
-	print("FAR ms ", Time.get_ticks_msec() - t)
-	var at: Vector2 = campaign.sites[site]["at"]
-	city.prepare(far, at, STREETS[site], RUN, 7)
-	print("TOOK ms ", city.took, " tris ", city.fronts.summary["tris"], " signs ", city.fronts.summary["signs"], " row ", city.street.row.size(), " columns ", city.street.columns)
-	city.open(far.city, CityLabCampaign.MAP, campaign.from, campaign.to, size)
-	city.join()
-	_facts(at)
-	_poses(at)
+	world.open(CityLabCampaign.CITY, CityLabCampaign.MAP, campaign.from, campaign.to, size)
+	world.set_places(campaign.model())
+	print("TOOK city ms ", Time.get_ticks_msec() - t)
+	world.keep_home(world.at(CityViewModel.HOME))
+	world.finish_home()
+	t = Time.get_ticks_msec()
+	world.prepare_street(site, 7)
+	while not world.has_street(site):
+		await get_tree().process_frame
+	print("TOOK street ms ", Time.get_ticks_msec() - t, " longest piece ", world.street.longest, " ", world.street.fronts.summary, " columns ", world.street.plan.columns, " missing ", WorldShaders.missing)
+	_facts()
+	_poses()
+	if arg.has("measure"):
+		await _measure()
+		return
 	if arg.has("stills"):
 		for s: String in (arg["stills"] as String).split(","):
-			var q := s.split(":")
-			show_at(q[0], float(q[1]))
+			_show(s)
 			for i in 3:
 				await get_tree().process_frame
 			await RenderingServer.frame_post_draw
-			var to := (arg["out"] as String).path_join("%s_%s.png" % [q[0], q[1]])
+			var to := (arg["out"] as String).path_join(s.replace(":", "_") + ".png")
 			get_viewport().get_texture().get_image().save_png(to)
-			print("STILL ", to, " draws ", _info(RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME), " tris ", _info(RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME), " video MB ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576)
+			print("STILL ", to, _counts())
 		get_tree().quit()
 		return
 	_edge = arg.get("edge", "down")
 	show_at(_edge, 0.0)
 
 
-func _info(what: RenderingServer.ViewportRenderInfo) -> int:
-	return RenderingServer.viewport_get_render_info(city._view.get_viewport_rid(), RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, what)
+func _show(s: String) -> void:
+	var q := s.split(":")
+	show_at(q[0], float(q[1]))
 
 
-func _facts(at: Vector2) -> void:
+func _counts() -> String:
+	var rid := world._view.get_viewport_rid()
+	var kind := RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE
+	return " draws %d tris %d video MB %d" % [RenderingServer.viewport_get_render_info(rid, kind, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
+		RenderingServer.viewport_get_render_info(rid, kind, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576]
+
+
+## Every stand for a while, as fast as it goes: what a frame costs the graphics card and the processor.
+func _measure() -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	var rid := world._view.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(rid, true)
+	print("MEASURED on ", RenderingServer.get_video_adapter_name(), " at ", world._view.size)
+	var frames := 6 if RenderingServer.get_video_adapter_name().contains("llvmpipe") else FRAMES
+	for s: String in MEASURED:
+		_show(s)
+		for i in 5:
+			await get_tree().process_frame
+		var gpu := PackedFloat32Array()
+		var start := Time.get_ticks_usec()
+		for i in frames:
+			await get_tree().process_frame
+			gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
+		var whole := (Time.get_ticks_usec() - start) / 1000.0 / frames
+		gpu.sort()
+		print("MEASURED %-9s frame %7.2f ms, card middle %7.2f ms, worst %7.2f ms,%s" % [s, whole, gpu[gpu.size() / 2], gpu[-1], _counts()])
+	get_tree().quit()
+
+
+func _facts() -> void:
 	var m := campaign.model()
-	city.set_places(m)
 	var state := {}
 	for id: int in m.sites:
-		state[id] = Vector4(1.0 if id in m.ours else 0.0, 0.0, 0.0 if id in m.ours or id in m.free else 0.6, 1.0 if id == site else 0.0)
-	city.set_ground(state)
-	city.set_spots([])
+		state[id] = Vector4(1.0 if id in m.ours else 0.0, 0.0, 0.0 if id in m.ours or id in m.free else 0.6, 0.0)
+	world.set_ground(state)
+	var at := world.at(site)
+	world.set_spots([Vector4(at.x, at.y, world.look.lamp_reach, world.look.lamp_rest)])
 
 
-func _poses(at: Vector2) -> void:
-	var m := city.look.metre
-	var lean := city.leaned(city.rest(campaign.model()), site)
-	picked = CityPose.new(Vector3(lean.x, 0, lean.y) * m, city.look.yaw_deg, city.look.pitch_deg, lean.z * m, 0.0)
-	var s := city.street
-	var yaw := rad_to_deg(atan2(-s.far.y, s.far.x))
-	before = _in_street(s, yaw + 9.0, 40.0, 126.0)
-	on = _in_street(s, yaw + 7.0, 78.0, 126.0)
-	over = _in_street(s, yaw + 5.0, (s.from_u + s.to_u) * 0.5, 400.0)
-	print("STREET yaw ", yaw, " from yaw ", picked.yaw)
+func _poses() -> void:
+	var r := world.rest(campaign.model())
+	rest = _slant(r)
+	picked = _slant(world.leaned(r, site))
+	before = world.street_pose(40.0)
+	on = world.street_pose(78.0)
+	on.yaw -= 2.0
+	var there := world.at(THEIRS)
+	title = _seen(Vector3(900, 150, -200), Vector3(there.x, 420, there.y), Vector2(0.6, 0.42))
+	core = _seen(Vector3(-1000, 330, -500), Vector3(there.x, 380, there.y), Vector2(0.73, 0.49))
 
 
-func _in_street(s: WorldStreetPlan, yaw: float, u: float, wide: float) -> CityPose:
-	var p := s.point(u, 12.0) * city.look.metre
-	return CityPose.new(Vector3(p.x, 2.2, p.y), yaw, 7.0, wide * city.look.metre, 52.0)
+func _slant(p: Vector3) -> WorldPose:
+	return WorldPose.new(Vector3(p.x, 0, p.y) * world.look.metre, world.look.yaw_deg, world.look.pitch_deg, p.z * world.look.metre, 0.0)
 
 
-## The way down: the picture halves evenly; the eye turns with it and lies down only when it is near.
-func pose_at(edge: String, t: float) -> CityPose:
-	var k := clampf((t - 0.6) / 6.4, 0.0, 1.0)
-	if edge == "up":
-		k = 1.0 - clampf((t - 0.3) / 4.2, 0.0, 1.0)
-	if k <= 0.0:
-		return picked
-	var e := smoothstep(0.0, 1.0, k)
-	var p := CameraPath.between(picked, before, e)
-	p.pitch = lerpf(picked.pitch, before.pitch, smoothstep(0.42, 1.0, e))
-	p.lens = LEAST_LENS * pow(before.lens / LEAST_LENS, smoothstep(0.0, 0.9, e))
-	if edge == "down" and t > 7.0:
-		p = CameraPath.between(before, on, smoothstep(0.0, 1.0, (t - 7.0) / 2.6))
-	return p
+## From `eye` (metres, y up) with `at` standing at `on_screen` (0 to 1): the stands of group "doors" (doors_takes.md 1).
+func _seen(eye: Vector3, at: Vector3, on_screen: Vector2) -> WorldPose:
+	var k := tan(deg_to_rad(25.0))
+	var d := at - eye
+	var yaw := atan2(-d.z, d.x) + atan((on_screen.x - 0.5) * 2.0 * k)
+	var pitch := asin(-d.y / d.length()) + atan((0.5 - on_screen.y) * 2.0 * k * 9.0 / 16.0)
+	var way := Vector3(cos(yaw) * cos(pitch), -sin(pitch), -sin(yaw) * cos(pitch))
+	return WorldPose.new((eye + way * d.length()) * world.look.metre, rad_to_deg(yaw), rad_to_deg(pitch), 2.0 * d.length() * k * world.look.metre, 50.0)
 
 
 func show_at(edge: String, t: float) -> void:
-	if edge == "over":  # the whole run
-		city.show_from(over)
-		return
-	city.show_from(pose_at(edge, t))
+	var n := world.numbers
+	match edge:
+		"down":
+			if t > 7.0:
+				world.show_from(before.mix(on, smoothstep(0.0, 1.0, (t - 7.0) / 2.6)))
+			else:
+				world.show_from(picked.mix(before, smoothstep(0.0, 1.0, (t - 0.6) / n.down_first)))
+		"up":
+			world.show_from(before.mix(picked, smoothstep(0.0, 1.0, (t - 0.3) / n.up_seconds)))
+		"on":
+			world.show_from(before.mix(on, smoothstep(0.0, 1.0, (t - 0.2) / 2.6)))
+		"title":
+			world.show_from(title.mix(rest, smoothstep(0.0, 1.0, (t - 0.5) / 2.0)))
+		"run":
+			world.show_from(world.run_pose())
+		"core":
+			world.show_from(core)
+		"city":
+			world.show_from(rest)
 
 
 func _process(delta: float) -> void:

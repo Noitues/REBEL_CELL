@@ -1,4 +1,4 @@
-// Lab (group "world"): the raid's houses in the city view's light. From high up one looks as the mass did that stood here a moment ago: cold and drawn in pale
+// the raid's houses in the city view's light. From high up one looks as the mass did that stood here a moment ago: cold and drawn in pale
 // lines without power, tubes and lit streets with it. Down in the street what it is made of takes over (`stuff`).
 vec3 wh_from_up(vec2 house, vec2 p, vec3 way, vec2 uv, float part, float seed, float ws_up, float tall_m, vec3 now, float s) {
 	float power = cv_state(house).x, one = rb_hash(vec2(seed, 3.0)), two = rb_hash(vec2(seed, 29.0)), lively = cv_lively(house);

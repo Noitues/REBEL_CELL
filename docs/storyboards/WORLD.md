@@ -1,5 +1,5 @@
 # One city, never left
-Design by group "world", stage 1. The proof runs in `tools/transition_lab/world_lab.tscn`; films `world_down.mp4` and `world_up.mp4` on branch `claude/helper-world-films`; sheet `plates/world_street_sheet.jpg`. Nothing of the game itself is changed yet.
+Design by group "world", stage 1. The proof runs in `tools/transition_lab/world_lab.tscn`; films `world_down.mp4` and `world_up.mp4` on branch `claude/helper-world-films`; sheet `plates/world_street_sheet.jpg`. Stage 2 has begun: `World` is built and tested; the city view can run on it (`CityView.new(world)`). No screen of the game uses it yet.
 
 ## 1. The answer first
 **The street of a run can stand on the real city.** The film goes from the picked city view (about 5 km wide) to the fronts of TAR HARBOR's own avenue (126 m wide) in 6.4 s, in one take: one world, one camera, no picture laid over another. The way up is the same frames backwards.
@@ -49,22 +49,46 @@ The width of the picture alone decides; no clock. So every height can be stood s
 5. **Solace's HQ.** The helix's plinth is 70 units across, 400 m at the street's scale. At SOLACE's site the largest houses are 130 m; there is no free ground of that size. Either it is drawn at half that scale, or the blocks round it are cleared once in the city's data. Default: clear them. Group "doors" already looks at the Core on this very spot, 420 m high, from the title on; so its ground belongs in the city's data before their takes move into the game.
 6. **The fight** has no place yet: it belongs into the room, with the room's back wall behind the ring. For groups "fight" and "rooms".
 
-**Seen in the lab, to be mended in stage 2**
-- Beside the plate the fronts stand squarer to the eye and are lit more evenly; the plate has taller slabs, soft pools of light on the walls and more dark between them.
-- At HERON HARBOR and RAVEN MAST (same code, other streets) some rooms are covered by fronts that stand out further, and two signs are cut by the house next door. The rules know today's rooms; they must be told these.
-- HERON HARBOR's front row ends after six houses; the run needs the other side of the street or the houses behind.
-- Seen as a whole run (400 m), the ground where the near houses stood is bare paving. It needs something on it.
+**What stage 2 did about it**
+- 1, 2, 3: every site has a street with eight steps and three lanes; a wide house may hold two steps. OLD CHROME GARAGE and OLD CRANE YARD have the thinnest rows.
+- 5: half scale, see section 5.
+- **Light:** walls are dark brick, concrete, steel or Solace's teal. Lamps, shops and signs lay soft pools of their colour on them (`WorldStreetLight`). Few signs are loud. Rooms are darker than signs until chosen.
+- **Foreground:** wet road out to 400 m, parked cars with their lights. Steam is still missing.
+- Rooms and signs stand further out than any relief, so nothing covers them.
 
-## 5. `World`
-One node, made once, before the title. It never leaves the tree.
+**Still open:** the cars are plain boxes; bends (4); the sea ends in a soft line at the horizon.
 
-- **Holds** the 3D world, the one camera, `CityMeshes`, and what is built: FAR, NEAR, one street.
-- **Is told** where to look: `World.go(path)`. Every height, light front and bow follows from the pose.
-- **Is asked** for a street: `World.prepare_street(site, seed)` when a place is picked, not when JACK IN is pressed.
-- **If the street is not ready,** the descent waits at about 1700 m, turning slowly over the lit quarter. It never hides anything.
-- **Its first users** after city to street are the takes of group "doors" (`transitions/doors_takes.md`: TITLE, OVER, CORE, REST). Their finding that a narrow lens puts the eye behind the sky does not arise here: the sky is the picture's background colour, not a thing in the world. Their painted sea at the city's edge has to become part of FAR.
-- **Never** saves, loads or changes state (rule 4 of CLAUDE.md).
-- **Layers:** title, city, run, fight, raid and HQ are Controls over it: words, papers, photos, input. A layer comes and goes; the place behind goes on. Pause, HQ and crew stickers are one layer above all, everywhere but in the title.
+## 5. `World` (built: `scripts/ui/world/world.gd`)
+One node, made once, under every screen. It never leaves the tree. **It is drawn only while a screen has borrowed it**, so what has not moved yet costs nothing.
+
+```gdscript
+var world := World.of_session()
+world.lend(self)                             # drawn as long as this screen is in the tree
+world.open(city_json, district_map, from, to, size)   # the first one builds, the next ones find it
+world.set_places(model)                      # as CityViewGround; World IS a CityViewGround
+world.keep_home(world.at(CityViewModel.HOME))         # near houses round our HQ, for good
+world.prepare_street(site, art_seed)         # when a place is PICKED, not when JACK IN is pressed
+world.descend(world.street_pose(40.0))       # down; waits high up if the street is late; returns a CameraRun
+world.ascend(pose)                           # up again; then drop_street()
+world.go(CameraPath.new(world.shown()).to(pose, 1.2)) # every other move
+world.add_place(node_3d)                     # your own things in the world
+world.pixel(metres, height)                  # where a point is on the screen, for marks and words
+```
+
+**The rules of living in it**
+- **Units:** 1 m = 0.1, x east, z south, y up. In the street 1 unit of the kit (BU) = 5.8 m = 0.58.
+- **No lamps, no fog, no picture effect.** What you add must shine by itself (unshaded). `shaders/world/world_street.gdshaderinc` has the haze.
+- **Poses are `WorldPose`**, never plain `CityPose`: it opens the slant into depth without a jerk.
+- **One camera.** Start every path from `world.shown()`. Nobody else moves it.
+- **No level is switched by hand.** Houses, fronts, bow, wet road and haze follow from the pose.
+- **Screens are Controls over it**, with no background of their own. They call `lend` and nothing else is needed when they go.
+- **Rooms:** `world.street.fronts.rooms["r<step>_<lane>"]` is the bay; `fronts.choose(id, share)` lights it. Unchosen rooms are darker than the signs.
+- **Their HQ** is `world.core`: 200 m wide, 700 m high; `set_tower(bars, gate)` lights its five parts.
+- **It never** saves, loads or changes state (rule 4 of CLAUDE.md).
+
+**The layer over the city** (`content/config/world_city_layer.tres`, made by `tools/world/make_city_layer.gd`): which street each of the 24 sites uses, 213 front houses raised, 37 houses gone under the Core. The browser's file is not changed: streets, crossings, blocks, sites and house numbers stay as they are (tested). `CityMeshes` lays it on, so every view sees the same city.
+
+**Solace's ground, checked:** 400 m would take 12 streets away, one of them a main road. At 200 m the Core stands on the crossing where its own four side streets meet and covers their last 100 m, in the picture only. No recorded raid comes nearer than 308 m.
 
 **Moving over, one at a time, the game whole after each step:**
 1. `World` with FAR behind the city view. City view and title use it; their own stages go.
@@ -83,16 +107,18 @@ One node, made once, before the title. It never leaves the tree.
 |---|---|
 | Choosing the street, unrolling it | 5 ms |
 | NEAR houses round 420 m of street | 0.5 s, can run on a thread |
-| Fronts, signs, props of 26 houses | 3.4 to 4.6 s, today in one piece on the main thread |
+| Fronts, signs, props | In pieces, 6 ms of a frame; the rules on a thread. Longest single piece 12 to 25 ms here (was 3.7 s) |
 | Drawn in the street | 186 calls, 294 000 triangles |
 | Graphics memory, all together at 1280 x 720 | 249 MB |
 | A frame in software here | About 0.35 s; the street of today 2.3 s |
 
-**The fronts must be split:** geometry on a thread, sign pictures one per frame. The rules' result does not depend on when it is built.
+**On a real card** one command measures all of it, eight stands from the title to the street (from the repository's folder; a small window opens in the background for about a minute):
 
-**Not measurable here:** frame time and upload on a real card. By its counts the scene is light for a mid-range card at 1080p; the costly parts are the shader of the raid's houses, which fills the picture, and the road's nine reads. Needs one run on a real machine in stage 2.
+`python tools/run_windowed.py --allow-main-checkout --log world_measure.log -- res://tools/transition_lab/world_lab.tscn -- --measure`
 
-## 7. Open questions, with what I take if nobody answers
-1. May front houses be raised and Solace's ground be cleared in the city's data, once for all views? **Yes.**
-2. May the way down take 6.4 s the first time at a place, and half of that later? **Yes; a press jumps to its end.**
-3. `CityMeshes` is still on group cityraid's branch; this branch has it merged in. Who brings it to the main line? **Cityraid.**
+The lines that start with `MEASURED` in `world_measure.log` are the answer. In software here it only shows that it runs.
+
+## 7. Decided (orchestrator, 2026-12-30)
+1. Front houses are raised and Solace's ground cleared in a layer of our own over the city, never in the browser's files.
+2. 6.4 s down the first time, 3 s from then on; a press jumps to the end.
+3. The bow goes to all groups. The plate wins on light.

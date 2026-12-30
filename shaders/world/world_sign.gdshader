@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
-// Lab (group "world"): a sign board of the street rules; it comes on when the light reaches it.
-#include "res://tools/transition_lab/world_street.gdshaderinc"
+// a sign board of the street rules; it comes on when the light reaches it.
+#include "res://shaders/world/world_street.gdshaderinc"
 uniform sampler2D board : source_color, filter_linear_mipmap;
 uniform float emit = 1.0;
 instance uniform float mirror = 0.0;

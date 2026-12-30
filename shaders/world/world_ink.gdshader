@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, depth_test_disabled, depth_draw_never;
-// Lab (group "world"): ink where one thing ends before another, once the eye is low: drawn over the whole picture from its depth, in the world's own pass.
+// ink where one thing ends before another, once the eye is low: drawn over the whole picture from its depth, in the world's own pass.
 uniform sampler2D depth_texture : hint_depth_texture, filter_nearest;
 uniform float low = 0.0;
 uniform float reach = 40.0; // world units behind what is looked at where the ink ends
