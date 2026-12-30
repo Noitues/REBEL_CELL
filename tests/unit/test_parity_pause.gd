@@ -89,7 +89,7 @@ func test_a_fight_alone_pauses_over_a_scrim() -> void:
 	var scene: Control = add_child_autofree(load(COMBAT).instantiate())
 	scene.start_fight(&"triage_unit", 7)
 	scene.open_settings()
-	await wait_until(func() -> bool: return scene.panels._phase == &"", 3.0)  # it slides in; until it lies there the layer's own scrim covers the page
+	await _frames()
 	_assert_scrim(scene._settings_panel, "fight")
 	scene.open_settings()
 
