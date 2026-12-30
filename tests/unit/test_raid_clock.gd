@@ -395,7 +395,11 @@ func test_who_came_during_an_event_appears_when_the_camera_is_back() -> void:
 	var view := _view("last", 15, RaidBoardRound.new())
 	view.event.off = false
 	view.show_frame(16)
-	_run(view, 2.1)
+	for i in 200:  # until the camera is down there, however long its list is
+		if view._in >= 1.0:
+			break
+		_run(view, TICK)
+	_run(view, 0.6)
 	view.show_frame(17)
 	var fresh: Array = (view.model.frames[17]["units"] as Array).filter(func(u: Dictionary) -> bool: return int(u["group"]) == 1 and int(u["corner"]) >= 0)
 	var id := int(fresh[0]["id"])
