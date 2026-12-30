@@ -6,9 +6,9 @@ extends Node3D
 const PRINT_PX := 256
 ## The sticker's radius is this share of its print's side: its border and shadow need room.
 const FILLS := 0.36
-## Over the road, under whatever stands on it (metres; draw order).
+## Over the road and the foam that covers it, under whoever stands on it (metres; draw order).
 const HIGH := 1.7
-const ORDER := 2
+const ORDER := 4
 
 var look: RaidBoardLookData
 var _prints: Dictionary = {}  # kind and whether it rests -> SubViewport
@@ -28,8 +28,8 @@ func clear() -> void:
 	_glints.clear()
 
 
-## Lays the stickers of `traps` (a frame's) on the road at `corners` (city metres); none while `near` is less than a half: then they stand on the map.
-func lay(traps: Array, corners: PackedVector2Array, near: float) -> void:
+## Lays the stickers of `traps` (a frame's) on the road at `corners` (city metres), dimmer where one of `stands` stands on it; none while `near` is less than a half: then they stand on the map.
+func lay(traps: Array, corners: PackedVector2Array, stands: Array, near: float) -> void:
 	visible = near >= 0.5
 	if not visible:
 		return
@@ -43,6 +43,12 @@ func lay(traps: Array, corners: PackedVector2Array, near: float) -> void:
 		if _lie.has(n):
 			(_lie[n]["node"] as Node).queue_free()
 		_lie[n] = _put(t["kind"], int(t["cool"]) > 0, key, corners[n])
+	for n: int in _lie:
+		var trodden := stands.any(func(p: Vector2) -> bool: return p.distance_to(corners[n]) < look.flat_sticker * 2.0)
+		var light := look.flat_light if trodden else 1.0
+		if _glints.has(n):
+			light += look.glint * sin(maxf(0.0, float(_glints[n])) / look.glint_seconds * PI)
+		(_lie[n]["mat"] as StandardMaterial3D).albedo_color = Color(Palette.NO_TINT * light, 1.0)
 	for n: int in _lie.keys():
 		if not there.has(n):
 			(_lie[n]["node"] as Node).queue_free()
@@ -58,10 +64,6 @@ func glint(n: int) -> void:
 func _process(delta: float) -> void:
 	for n: int in _glints.keys():
 		_glints[n] = float(_glints[n]) - delta
-		if _lie.has(n):
-			var share := maxf(0.0, float(_glints[n])) / look.glint_seconds
-			var bright := 1.0 + look.glint * sin(share * PI)
-			(_lie[n]["mat"] as StandardMaterial3D).albedo_color = Color(bright, bright, bright)
 		if float(_glints[n]) <= 0.0:
 			_glints.erase(n)
 
@@ -75,6 +77,7 @@ func _put(kind: String, rests: bool, key: String, at: Vector2) -> Dictionary:
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.albedo_texture = _print(kind, rests, key).get_texture()
+	mat.no_depth_test = true
 	mat.render_priority = ORDER
 	node.material_override = mat
 	var yaw := deg_to_rad(look.yaw_deg + look.low_turn)

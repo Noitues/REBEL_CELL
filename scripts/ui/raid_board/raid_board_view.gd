@@ -269,7 +269,10 @@ func _run_cues() -> void:
 			"spring":
 				_spring()
 			"hush":
-				stage.hush_round(_middle_of(q["look"]), q["round"], q["by"])
+				if float(q["by"]) > 0.0:
+					stage.hush_round(_middle_of(q["look"]), q["round"], q["by"])
+				else:
+					stage.unhush()
 			"leave":
 				_stay = 0.0
 				if _event and not _more_to_see():
@@ -299,6 +302,8 @@ func _tell_facts() -> void:
 	var due := marks.reaches()
 	cues.know("contact", due.x)
 	cues.know("last", due.y)
+	if cues.is_so("last") and not marks.named():
+		cues.know("read")
 
 
 func _see_if_there() -> void:

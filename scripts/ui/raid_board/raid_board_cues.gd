@@ -4,8 +4,8 @@ extends RefCounted
 ## all played out. The lists are look data (`RaidBoardLookData.shots`); every cue hangs on a fact, not on a clock: the view tells which facts
 ## came true, or in how many seconds they will, and asks what is due. No node and no camera in here.
 
-## The frame was asked for; the camera is there; the trap goes off; it reaches the first unit it catches; the last one; nobody walks any more.
-const FACTS: Array[String] = ["called", "there", "sprung", "contact", "last", "walked"]
+## The frame was asked for; the camera is there; the trap goes off; it reaches the first unit it catches; the last one; its name is down again; nobody walks any more.
+const FACTS: Array[String] = ["called", "there", "sprung", "contact", "last", "read", "walked"]
 ## Move the camera; let the trap go off; the city steps back; the camera leaves; the frame has played out.
 const DOES: Array[String] = ["look", "spring", "hush", "leave", "out"]
 ## The event as the board frames it by itself; whom it caught first; the trap; the two of them; all it caught.

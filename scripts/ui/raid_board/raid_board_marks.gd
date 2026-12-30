@@ -411,6 +411,11 @@ func reaches() -> Vector2:
 	return out if out.x != INF else Vector2.ONE * hits.due()
 
 
+## Whether a combo's name is up, or still to come.
+func named() -> bool:
+	return _word_left > 0.0
+
+
 ## Seconds until the combo is named: it hangs on the first of its units that is reached, else on the blow.
 func _count_word(delta: float) -> void:
 	_word_wait -= delta
@@ -483,10 +488,11 @@ func _put_name() -> void:
 		return
 	var loop := _loops_of(c)[0]
 	var at := Vector2(loop.get_center().x, loop.position.y)
-	if at.y - _named.size.y * 0.8 < TOP_BAR * k() * 0.75 and loop.size.y > _named.size.y * 3.0:  # no room above a large one: on its lower edge, not on who is in it
+	var bar := TOP_BAR * (k() if stage.near() < 0.5 else size.y / 1080.0)
+	if at.y - _named.size.y * 0.8 < bar * 0.75 and loop.size.y > _named.size.y * 3.0:  # no room above a large one: on its lower edge, not on who is in it
 		at.y = loop.end.y + _named.size.y * 0.3
 	var room := stage.room()
-	_named.position = (at - _named.size * Vector2(0.5, CLEAR_OF_THEM if stage.near() > 0.5 else 0.8)).clamp(Vector2(room.position.x, TOP_BAR * k()), (room.end - _named.size).max(room.position))
+	_named.position = (at - _named.size * Vector2(0.5, CLEAR_OF_THEM if stage.near() > 0.5 else 0.8)).clamp(Vector2(room.position.x, bar), (room.end - _named.size).max(room.position))
 
 
 ## How far (metres) a unit that turned round will have run when its combo is read: the loop waits for it there.
@@ -744,7 +750,7 @@ func _process(delta: float) -> void:
 		q["t"] += delta
 	_peels = _peels.filter(func(q: Dictionary) -> bool: return q["t"] < look.peel_seconds)
 	stage.props.advance(delta, stage.near())
-	stage.stickers.lay(_now["traps"], model.corners, stage.near())
+	stage.stickers.lay(_now["traps"], model.corners, _spots.values(), stage.near())
 	_stand(delta)
 	_icons.modulate.a = (1.0 - stage.near()) * (AFTERWARDS if _over_now else 1.0)
 	_icons.visible = _icons.modulate.a > 0.01
@@ -758,6 +764,9 @@ func _process(delta: float) -> void:
 		_lay_pencil()
 	if _word_left > 0.0 and _word_wait <= 0.0 and not hold_words:
 		_word_left -= delta
+		var last := reaches().y + look.loop_next + look.loop_stay  # the last loop is seen too
+		if last > 0.0:
+			_word_left = maxf(_word_left, last)
 		if _word_left <= 0.0:
 			end_combo()
 	if not Settings.reduce_motion:
@@ -1759,13 +1768,13 @@ static func _along(way: PackedVector2Array, d: float) -> Vector2:
 
 ## Under a model that is held: one bead per step it still holds, in the colour of what holds it.
 func _holds() -> void:
-	if stage.near() < 0.5 or _walked < 1.0:
+	if stage.near() < 0.5:
 		return
 	var told := PackedVector2Array()
 	for u: Dictionary in _now["units"]:
 		var held := _held(u)
 		var n := mini(6, int(held["hold"]))
-		if n <= 0 or not _spots.has(int(u["id"])):
+		if n <= 0 or not _spots.has(int(u["id"])) or (_walked < 1.0 and _walks.has(int(u["id"]))):
 			continue
 		var c := look.trap_color(String(held["by"])) if String(held["by"]) != "" else look.jam
 		var at := stage.pixel(_spots[int(u["id"])]) + Vector2(0, BEAD.y * 0.8 * k())

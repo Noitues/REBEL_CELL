@@ -21,6 +21,7 @@ const OVERDRAW := 160.0
 const PLAN_GONE := 0.9
 ## In `hush_in` seconds the city is there but for e to the minus this.
 const HUSH_FOLLOW := 3.0
+const HUSH_COMES := 4.0  # a second, for a passing one
 
 var look: RaidBoardLookData
 var camera := CityIsoCamera.new()
@@ -360,6 +361,8 @@ func hush_round(at: Vector2, reach: float, share: float) -> void:
 
 ## The city comes back.
 func unhush() -> void:
+	if _hush_kept:
+		_hush_goal.w = _hush.w
 	_hush_kept = false
 	_hush_left = 0.0
 
@@ -374,7 +377,7 @@ func _process(delta: float) -> void:
 	if _hush_left <= 0.0 and _hush.w <= 0.0:
 		return
 	_hush_left -= delta
-	_hush.w = move_toward(_hush.w, look.hush if _hush_left > 0.0 else 0.0, delta * (4.0 if _hush_left > 0.0 else look.hush / look.hush_out))
+	_hush.w = move_toward(_hush.w, look.hush if _hush_left > 0.0 else 0.0, delta * (HUSH_COMES if _hush_left > 0.0 else maxf(_hush_goal.w, look.hush) / look.hush_out))
 	_all(&"hush", _hush)
 
 
