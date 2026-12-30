@@ -1,0 +1,157 @@
+extends GutTest
+## The sequences round their HQ (storyboards H1, H3, H6): each comes to its last picture, by itself or by a press, and says so once.
+
+var _world: World
+var _start: CityViewModel
+
+
+func before_all() -> void:
+	var campaign := CityLabCampaign.new()
+	_world = World.of_session()
+	_world.size = Vector2(1280, 720)
+	_world.open(CityLabCampaign.CITY, CityLabCampaign.MAP, campaign.from, campaign.to, _world.size)
+	_world.set_places(campaign.model())
+	_start = campaign.model()
+
+
+func before_each() -> void:
+	_world.stand(_world.rest(_start))
+
+
+func after_all() -> void:
+	_world.get_parent().queue_free()
+	await wait_process_frames(2)
+
+
+func _facts() -> HqFacts:
+	var f := HqFacts.new()
+	f.corp_name = "Solace"
+	f.ours.assign([1, 2])
+	for i in 5:
+		f.powers.append({"out": i == 2, "by": "Flint" if i == 2 else "", "class_id": &"rigger", "id": &"b", "place": "Glassworks", "seen": true})
+	for n: String in ["Hex", "Flint", "Rook"]:
+		f.crew.append({"name": n, "class_id": &"breaker", "id": StringName(n), "lost": n == "Hex"})
+	f.who = f.crew[1]
+	return f
+
+
+## Lays `e` over the World and plays it: headless, so it must be at its end at once.
+func _play(e: HqEdge, f: HqFacts) -> void:
+	add_child_autofree(e)
+	e.size = _world.size
+	e.setup(_world, f)
+	watch_signals(e)
+	e.play()
+	await wait_process_frames(3)
+	assert_signal_emit_count(e, "rested", 1)
+	assert_false(e.motion_running(), "it is over")
+
+
+func test_numbers() -> void:
+	assert_eq(HqEdge.LOOK.validate(), [] as Array[String])
+
+
+func test_row_has_the_winner_last() -> void:
+	var names := _facts().row().map(func(c: Dictionary) -> String: return c["name"])
+	assert_eq(names, ["Hex", "Rook", "Flint"])
+
+
+func test_to_their_hq() -> void:
+	var first := HqApproach.new()
+	await _play(first, _facts())
+	assert_false(first.again)
+	var f := _facts()
+	f.fallen.append(f.crew[0])
+	var second := HqApproach.new()
+	await _play(second, f)
+	assert_true(second.again)
+	assert_lt(second.length(), first.length() * 0.5, "the second time is short")
+
+
+func test_won_ends_on_one_verb() -> void:
+	var e := HqWon.new()
+	await _play(e, _facts())
+	watch_signals(e)
+	assert_false(e.button.disabled)
+	e.button.pressed.emit()
+	assert_signal_emitted(e, "file_asked")
+
+
+func test_a_press_goes_to_the_end_and_does_nothing_else() -> void:
+	var e := HqWon.new()
+	add_child_autofree(e)
+	e.setup(_world, _facts())
+	e.seek(5.0)
+	e._playing = true
+	assert_true(e.button.disabled, "no verb on the way")
+	watch_signals(e)
+	e.complete_motion()
+	e.complete_motion()
+	assert_signal_emit_count(e, "rested", 1)
+	assert_signal_not_emitted(e, "file_asked")
+	assert_false(e.button.disabled)
+
+
+func test_case_file() -> void:
+	for end: HqCaseFile.End in [HqCaseFile.End.WON, HqCaseFile.End.LOST, HqCaseFile.End.STOPPED]:
+		var d := DossierFacts.new()
+		d.won = end == HqCaseFile.End.WON
+		d.abandoned = end == HqCaseFile.End.STOPPED
+		d.corporation_id = &"solace"
+		d.corporation_name = "Solace Biosystems"
+		d.home_max = 50
+		d.heat_max = 100
+		var e := HqCaseFile.new()
+		var none: Array[Dictionary] = []
+		e.with_file(end, d, none)
+		await _play(e, _facts())
+		watch_signals(e)
+		for b: VinylButton in [e.file.main_menu_button, e.file.new_campaign_button]:
+			assert_true(b.is_visible_in_tree() and not b.disabled, "%s can be pressed" % b.name)
+			assert_true(Rect2(0, 0, 1280, 720).encloses(b.get_global_rect()), "%s is on the screen: %s" % [b.name, b.get_global_rect()])
+			b.pressed.emit()
+		assert_signal_emitted(e, "main_menu_pressed")
+		assert_signal_emitted(e, "new_campaign_pressed")
+
+
+func test_no_stand_on_a_way_is_under_the_ground_or_in_a_house() -> void:
+	var first := HqApproach.new()
+	await _play(first, _facts())
+	var won := HqWon.new()
+	await _play(won, _facts())
+	for e: HqEdge in [first, won]:
+		var least := INF
+		var t := 0.0
+		while t <= e.length():
+			e.seek(t)
+			least = minf(least, _world.camera.eye().y / _world.look.metre)
+			var at := Vector2(_world.camera.eye().x, _world.camera.eye().z) / _world.look.metre
+			assert_false(_world.shown().lens > 0.0 and _inside(at, _world.camera.eye().y / _world.look.metre), "%s at %.2f: %s" % [e.get_script().get_global_name(), t, at])
+			t += 0.1
+		assert_gt(least, 2.0, "over the ground")
+
+
+func test_the_way_back_is_the_way_there() -> void:
+	var there := HqPose.face().mix(HqPose.far(), 0.3)
+	var back := HqPose.far().mix(HqPose.face(), 0.7)
+	assert_true(there.world_pose().same_as(back.world_pose()))
+
+
+func test_our_light_climbs_what_is_out_and_its_beam_comes_last() -> void:
+	var e := HqWon.new()
+	await _play(e, _facts())
+	assert_eq(_world.core.strength(), 0.0, "nothing of theirs burns")
+	assert_eq(_world.core.ours(), Vector2.ONE)
+	e.seek((HqEdge.LOOK.gate_out + HqEdge.LOOK.ours_gate.x) * 0.5)
+	assert_eq(_world.core.strength(), 0.0, "a moment of nothing")
+	assert_eq(_world.core.ours(), Vector2.ZERO)
+	e.seek(HqEdge.LOOK.bridges.x)
+	assert_eq(_world.core.ours().y, 0.0, "the bridges are last")
+
+
+func _inside(at: Vector2, up: float) -> bool:
+	var city := CityMeshes.of_session().borrow_far().city
+	for i in city.footprints.size():
+		if city.footprints[i].size() > 2 and city.heights[i] > up and Geometry2D.is_point_in_polygon(at, city.footprints[i]):
+			return true
+	return false

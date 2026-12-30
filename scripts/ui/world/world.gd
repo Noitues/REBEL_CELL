@@ -21,6 +21,8 @@ const REACH := 800.0
 const HOME_RIM := 400.0
 ## Metres the line of light runs along the street until it has climbed the highest front of the run.
 const RUN_LIGHT := 1800.0
+## `set_street_power`: as ever.
+const POWER_ALL := 1000000.0
 
 static var _session: World
 
@@ -43,6 +45,7 @@ var _ink_mat := ShaderMaterial.new()
 var _state := {}
 var _been := {}  # sites whose street was seen before: the way down is shorter
 var _run: CameraRun
+var _power := POWER_ALL  # metres round the street's site that have light
 var _turned := 0.0  # degrees the picture has turned while the street was waited for
 
 
@@ -159,7 +162,7 @@ func prepare_street(site: int, art_seed: int, kinds: Dictionary = {}, stretch: i
 	if which.x < 0 or street != null and street.site == site and street.stretch == stretch and (kinds.is_empty() or street.kinds == kinds):
 		return
 	drop_street()
-	var plan := WorldStreetPlan.of(_far.city, which.x, at(site), numbers.run_long, look.metre, which.y == 1)
+	var plan := layer.plan_of(_far.city, site, at(site), numbers.run_long, look.metre, stretch)
 	street = WorldStreet.new(site, plan, art_seed, _house, numbers, look.metre, kinds)
 	street.stretch = stretch
 	add_place(street)
@@ -237,6 +240,19 @@ func descend(pose: WorldPose) -> CameraRun:
 	return _run
 
 
+## Builds what is left of the prepared street now, for who cannot wait for it (a press, a still).
+func finish_street() -> void:
+	if street != null and not street.is_done():
+		street.finish()
+		_joined()
+
+
+## Only so many `metres` round the site of the prepared street have light: for a site that loses its power, and gets it back. POWER_ALL: as ever.
+func set_street_power(metres: float) -> void:
+	_power = metres
+	_levels()
+
+
 ## Up out of the street to `pose` over the city, in `seconds` (none: as the World has it).
 func ascend(pose: WorldPose, seconds: float = 0.0) -> CameraRun:
 	return go(CameraPath.new(shown()).to(pose, seconds if seconds > 0.0 else numbers.up_seconds))
@@ -258,8 +274,7 @@ func go(path: CameraPath) -> CameraRun:
 func _down(p: WorldPose, goal: WorldPose) -> void:
 	if not street.is_done() and p.wide < numbers.wait_across * look.metre:
 		if p.same_as(goal):  # a press, or no motion at all: the player's own cut
-			street.finish()
-			_joined()
+			finish_street()
 		elif is_instance_valid(_run):
 			_run.hold()
 	if _turned > 0.0:
@@ -426,9 +441,10 @@ func _levels() -> void:
 			_give(_shared, &"hand_site", Vector4(foot.x, foot.y, FULL * falls(wide, numbers.houses) * here, REACH))
 	for list: Array[ShaderMaterial] in lists:
 		_give(list, &"street_front", Vector4(RUN_LIGHT * run * run, 0.3, 0.0, low))
+		_give(list, &"street_power", _power)
 		_give(list, &"street_eye", Vector2(camera.eye_distance() if _pose.lens > 0.0 else look.distance, 24.0))
 		_give(list, &"street_near", lerpf(17.0, 400.0, falls(wide, Vector2(800, 420))))
-		_give(list, &"sight", Vector4(tan(deg_to_rad(_pose.pitch)) * lerpf(1.0, 0.3, low), 6.0, falls(wide, numbers.bow) * here, 15.0))
+		_give(list, &"sight", Vector4(tan(deg_to_rad(_pose.pitch)) * lerpf(1.0, 0.3, low), 6.0, falls(wide, numbers.bow) * here * smoothstep(0.0, 4.0, _pose.pitch), 15.0))
 	if low > 0.0 or wide < numbers.spot_out.x:
 		var ground := {}
 		for id: int in _state:  # the light on the chosen place goes out as the eye comes down into it
