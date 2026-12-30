@@ -83,7 +83,7 @@ func start(p_view: StreetRouteView, p_room: String, p_id: String) -> void:
 	_plan = cfg.passages[id]
 	_common = cfg.passages["common"]
 	_left_light = view.modulate
-	_left_cut = view.passage_power_now()
+	_left_cut = view.power_cut_now()
 	view.passage_begin(room, way == Way.IN, _plan)
 	if not plays(id):
 		_finish(false)

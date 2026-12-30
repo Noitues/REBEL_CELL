@@ -7,9 +7,14 @@ var world: World = null
 ## The hall the camera goes to, is in, or comes from (null in the street).
 var hall: WorldRoom = null
 var _hall_id := ""
+## Seconds a frame counts for a shutter at most: the frame that raised the street is a long one, and they are seen coming down after it.
+const LONGEST_FRAME := 0.1
 var _walked: Dictionary = {}
 ## Before the rooms the run cannot go to now (null until the street stands).
 var shutters: WorldShutters = null
+## What THE BLOOM has overgrown (null until the street stands), and what it was told before: [layers, band, strength].
+var bloom: WorldBloom = null
+var _bloom_told: Array = [0.0, 0, 0.0]
 var _light: Dictionary = {}
 
 
@@ -41,13 +46,16 @@ func _process(delta: float) -> void:
 		for r: Dictionary in data.rooms().values():
 			kinds[r["bay"]] = r["kind"]
 		shutters = WorldShutters.new(world.street, kinds)
+		bloom = WorldBloom.new(route(), world.street)
+		bloom.show(_bloom_told[0], _bloom_told[1], _bloom_told[2])
 		world.show_from(world.shown())  # the shutters take the World's numbers too
 		for id: String in _light:
 			_show_room(id)
-		shutters.roll(0.0, true)
+		shutters.roll(0.0, _instant())
 		prepared.emit()
 	if shutters != null:
-		shutters.roll(delta, _instant())
+		shutters.roll(minf(delta, LONGEST_FRAME), _instant())
+		bloom.creep(minf(delta, LONGEST_FRAME), _instant())
 	if moving():
 		_gone += delta / _lasts
 		if _gone >= 1.0:
@@ -61,6 +69,14 @@ func _exit_tree() -> void:
 	close_hall()
 	if shutters != null:
 		shutters.clear()
+		bloom.clear()
+
+
+## THE BLOOM's front stands at `layers` of the run in `band`; `strength` 0: there is none.
+func show_bloom(layers: float, band: int, strength: float) -> void:
+	_bloom_told = [layers, band, strength]
+	if bloom != null:
+		bloom.show(layers, band, strength)
 
 
 ## The data as what it is.

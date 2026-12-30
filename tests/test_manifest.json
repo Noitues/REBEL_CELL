@@ -5,10 +5,6 @@
 			"seconds": 3.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_raid_end.gd": {
-			"seconds": 4.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_raid_board_acts.gd": {
 			"seconds": 1.0,
 			"tier": "fast"
@@ -19,10 +15,6 @@
 		},
 		"res://tests/unit/test_city_meshes.gd": {
 			"seconds": 9.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_cityraid_joined.gd": {
-			"seconds": 6.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_at_hand.gd": {
@@ -79,6 +71,10 @@
 		},
 		"res://tests/unit/test_raid_board_view.gd": {
 			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_all_transitions.gd": {
+			"seconds": 20.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_agent_launch_meta.gd": {
@@ -1633,14 +1629,6 @@
 			"seconds": 25.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_world_route.gd": {
-			"seconds": 25.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_world_run_flow.gd": {
-			"seconds": 25.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_na26_route_port.gd": {
 			"seconds": 25.0,
 			"tier": "fast"
@@ -1943,6 +1931,22 @@
 		},
 		"res://tests/unit/test_panels_raid.gd": {
 			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_end.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_cityraid_joined.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_world_route.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_world_run_flow.gd": {
+			"seconds": 25.0,
 			"tier": "fast"
 		}
 	}

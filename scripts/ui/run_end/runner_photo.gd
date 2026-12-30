@@ -28,5 +28,10 @@ func _init(who: Dictionary) -> void:
 	resized.connect(_fit)
 
 
+## The city's photo at its full size (px).
+func card_size() -> Vector2:
+	return _card.size
+
+
 func _fit() -> void:
 	_card.scale = size / _card.size

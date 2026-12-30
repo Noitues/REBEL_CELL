@@ -3,6 +3,7 @@ render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never;
 // the wet street. What stands on it is drawn a second time under the ground; here it is read back from the picture, drawn long and
 // broken by puddles. UV = metres along the street and across it (positive: the far side).
 #include "res://shaders/world/world_street.gdshaderinc"
+#include "res://shaders/world/world_bloom.gdshaderinc"
 #include "res://shaders/lib/rc_common.gdshaderinc"
 uniform sampler2D screen : hint_screen_texture, filter_linear, repeat_disable;
 uniform float kerb = 10.0;
@@ -45,6 +46,7 @@ void fragment() {
 	vec2 l = vec2((fract(s.x / 35.0) - 0.5) * 35.0, s.y - kerb + 2.0);
 	float pool = length(l * vec2(1.0, 1.5));
 	col += ws_night(vec3(1.0, 0.72, 0.42), 0.0) * ws_fallen(s.x) * (pool < 5.0 ? 0.055 : (pool < 10.0 ? 0.022 : 0.0));
+	col = wb_ground(col, vec2(s.x, wall - s.y), max(w.x, w.y));
 	// traffic: long lights that pass, tail lights one way and head lights the other
 	for (int i = 0; i < 6; i++) {
 		float lane = 7.0 - float(i) * 3.6 - (i > 2 ? 2.0 : 0.0), dir = i % 2 == 0 ? 1.0 : -1.0;

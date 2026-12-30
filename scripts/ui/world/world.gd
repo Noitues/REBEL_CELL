@@ -26,6 +26,8 @@ const POWER_ALL := 1000000.0
 
 static var _session: World
 
+var _path := ""  # of the city's file, once open
+
 var numbers: WorldLookData = load(WorldLookData.CONFIG_PATH)
 var layer: WorldCityLayerData = load(WorldCityLayerData.CONFIG_PATH)
 var core: GenomeCore
@@ -93,6 +95,7 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 		return
 	super(path, map, from, to, screen)
 	_open = true
+	_path = path
 	self_modulate.a = 0.0  # what is in the picture before it was drawn once is not ours
 	RenderingServer.frame_post_draw.connect(_drawn_once, CONNECT_ONE_SHOT)
 	_far = CityMeshes.of_session().borrow_far()
@@ -158,7 +161,15 @@ func keep_home(at: Vector2) -> void:
 	if _home == at:
 		return
 	_home = at
+	_meshes_stand()
 	CityMeshes.of_session().prepare_home(at, numbers.home_reach)
+
+
+## The session's meshes may have been closed since we opened: they are opened again, and a street that waits for the old ones goes.
+func _meshes_stand() -> void:
+	if _path != "" and not CityMeshes.of_session().is_open():
+		drop_street()
+		CityMeshes.of_session().open(_path, RaidBoardView.LOOK)
 
 
 ## Starts to build the street of the run at `site`, whose place the city view has set (`set_places`); as soon as it is picked, not when it is needed.
@@ -166,6 +177,7 @@ func keep_home(at: Vector2) -> void:
 ## `stretch`: which of the streets that share the place (0 to 2, `WorldCityLayerData.others`). A street with other rooms than the one that stands is built anew.
 ## `kinds`: what stands in the rooms, id ("r<step>_<lane>") -> {kind (StreetRoomKit), elite}; where the run has none the front stays whole. None at all: by column.
 func prepare_street(site: int, art_seed: int, kinds: Dictionary = {}, stretch: int = 0) -> void:
+	_meshes_stand()
 	var which := layer.street_of(site, stretch)
 	if which.x < 0 or street != null and street.site == site and street.stretch == stretch and (kinds.is_empty() or street.kinds == kinds):
 		return

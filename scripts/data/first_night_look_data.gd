@@ -5,6 +5,9 @@ extends Resource
 
 const CONFIG_PATH := "res://content/config/first_night_look.tres"
 
+## START of a new campaign plays it (false: START leads on as it did). It needs a map that is a `CityView` on the World.
+@export var on: bool = false
+
 @export_group("Camera")
 ## Back from their tower to us; how long it stands there; up to REST. Later campaigns: straight from there to REST.
 @export var back_seconds: float = 1.3
@@ -27,6 +30,8 @@ const CONFIG_PATH := "res://content/config/first_night_look.tres"
 @export var theirs: Vector2 = Vector2(3.1, 3.9)
 ## How dark the near houses on ground that is not ours stay when their lamps are on, 0 to 1.
 @export_range(0.0, 1.0) var shut_dark: float = 0.55
+## Where the picked upgrade's sign sets off from: the upgrade page (px).
+@export var picked_at: Vector2 = Vector2(670, 360)
 ## The same for later campaigns.
 @export var later_dark: Vector2 = Vector2(0.0, 0.5)
 @export var later_ours: Vector2 = Vector2(0.5, 1.1)

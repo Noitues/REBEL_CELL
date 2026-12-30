@@ -26,6 +26,11 @@ const LESSONS := {
 	&"cost": "THAT COST US",
 }
 
+## Tests and labs: flown whatever the look data says.
+static var forced := false
+## The player is in our room: the title that opens next begins there and flies home.
+static var away := false
+
 var look: PracticeLookData = load(PracticeLookData.CONFIG_PATH)
 var part := Part.NONE
 
@@ -45,14 +50,31 @@ func _init() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
-## Sets off from the start page's place `from` over `world`. `tag`: the sticker that was pressed, a child of this node; it goes along as the tag and comes back.
-func go_in(world: World, from: WorldPose, tag: Control = null) -> void:
+## True when SIMULATE flies home to our ring (`PracticeLookData.on`).
+static func is_on() -> bool:
+	return forced or (load(PracticeLookData.CONFIG_PATH) as PracticeLookData).on
+
+
+## Practice was left and the start page stands again: from before the ring back to its place `to`.
+func come_home(world: World, to: WorldPose) -> void:
+	_take(world, to)
+	part = Part.INSIDE
+	go_home()
+
+
+func _take(world: World, from: WorldPose) -> void:
 	_world = world
 	_house = world.build_house()
+	_house.set_light(1.0)
 	_from = from
 	world.air_from = _dist(from)
-	_tag = tag
 	_pencil = PencilSet.under(self)
+
+
+## Sets off from the start page's place `from` over `world`. `tag`: the sticker that was pressed, a child of this node; it goes along as the tag and comes back.
+func go_in(world: World, from: WorldPose, tag: Control = null) -> void:
+	_take(world, from)
+	_tag = tag
 	if tag != null:
 		tag.pivot_offset = tag.size * 0.5
 		_tag_from = tag.position
