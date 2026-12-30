@@ -102,6 +102,8 @@ const PLACES: Array[String] = ["photo", "rider_at", "hero", "hero_at", "hero_wal
 @export var dust_seconds: float = 0.3
 
 @export_group("Sizes")
+## How dark the photo of somebody we lost is (0 to 1).
+@export_range(0.0, 1.0) var lost_dim: float = 0.55
 ## How far the door of the last fight's room is (metres).
 @export var room_before: float = 12.0
 ## Half the width of the cross over a dead length, against the Core's width; the winner's photo hangs in the street at this height (metres).
