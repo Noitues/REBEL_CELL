@@ -121,7 +121,7 @@ const ZONES := 3
 ## The light of a heavy landing, and the ink round a small stone (world units).
 @export var impact: Color = Color("#ffe9c0")
 @export var chip_line: float = 0.06
-@export var dust_color: Color = Color("#a89a84")
+@export var dust_color: Color = Color("#8b8073")
 @export var dust_wide: float = 88.0
 @export var dust_seconds: float = 1.3
 @export var dust_clouds: int = 26
@@ -229,7 +229,7 @@ const ZONES := 3
 @export var open_wide: float = 38.0
 @export var event_most: Vector2 = Vector2(105, 80)
 ## So far apart when a crowd turns round.
-@export var turn_most: Vector2 = Vector2(250, 170)
+@export var turn_most: Vector2 = Vector2(265, 180)
 ## How wide (metres) what the player looks at is, a step of the wheel each.
 @export var look_steps: PackedFloat32Array = [1100.0, 560.0, 200.0]
 ## Down in the street: the camera sinks and turns when what it shows is narrower than y metres, and is all the way down at x.

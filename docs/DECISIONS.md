@@ -10517,3 +10517,5 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - After round 11 (average 7.4, the best so far): the map is lit by itself. Small houses lie flat as one plate per quarter and rise as the camera comes down (`laid`); the ground between them has the quarter's tone;
   only big buildings stand, with few and larger windows; pools of pink, amber and cyan sign light lie over the busy places (`rb_pool`, `rb_quarter`). The red route is drawn by hand (`_by_hand`), the loop at the raid's
   end with the same wax as the others. Smoke and dust are darker and start above what burns, foam further off is in shade, parked cars are smaller and dimmer from above, a car's headlights weaker than a machine's.
+- STAMPEDE is seen as a crowd: the close look goes where the most of those who turn round stand together (`_crowd_area`), FALSE ORDERS reach all of them at once (they come by radio), and the arrows start under
+  their feet. What a container crushes breaks up in the moment of contact.

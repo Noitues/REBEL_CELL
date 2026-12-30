@@ -35,12 +35,10 @@ const LOOK_ON := 9.0
 ## A route is drawn in lengths of this and drifts by this (px at 1080p).
 const HAND_STEP := 22.0
 const HAND_DRIFT := 2.2
-## A unit is still there for this long (seconds) after a container is on it: the blow is seen.
-const UNDER := 0.05
 ## Seen from the street a step takes this much longer: they run, they do not jump.
 const NEAR_PACE := 1.8
 ## So flat is what a container has come down on (shares of its height).
-const FLAT := 0.08
+const FLAT := 0.22
 ## A sticker comes down from this many times its size; a mark grows by this power of the camera's zoom.
 const SLAP_FROM := 1.9
 const GROW := 0.42
@@ -192,6 +190,10 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 		hits.strike(model, _before, f, _walk_seconds if _walked < 1.0 else 0.0)
 	_word_wait = hits.due()
 	stage.effects.show_frame(f, jump)
+	stage.props.stands.clear()
+	for u: Dictionary in f["units"]:
+		if int(u["back"]) > 0 and int(u["corner"]) >= 0:
+			stage.props.stands[int(u["id"])] = out_from_under(model.corners[int(u["corner"])], int(u["corner"]))
 	stage.props.show_frame(f, _before, jump or Settings.reduce_motion)
 	stage.works.show_frame(f, jump or Settings.reduce_motion)
 	stage.set_light(f)
@@ -422,9 +424,9 @@ func _fated(q: Dictionary) -> Vector2:
 func _fall(delta: float) -> void:
 	for q in _doomed:
 		q["t"] += delta
-		if float(q["t"]) >= float(q["hit"]) + UNDER:
+		if float(q["t"]) >= float(q["hit"]):
 			_break(q)
-	_doomed = _doomed.filter(func(q: Dictionary) -> bool: return float(q["t"]) < float(q["hit"]) + UNDER)
+	_doomed = _doomed.filter(func(q: Dictionary) -> bool: return float(q["t"]) < float(q["hit"]))
 
 
 ## Up close the model comes apart, from afar the symbol.

@@ -258,18 +258,44 @@ func _event_area(at: Vector2, n: int) -> Rect2:
 				met.append([0 if named.has(int(u["id"])) else (1 if caught else 2), there.distance_to(at), int(u["id"]), there])
 		met.sort()
 		if (_frame["units"] as Array).any(func(u: Dictionary) -> bool: return named.has(int(u["id"])) and int(u["back"]) > 0):
-			most = look.turn_most  # a crowd that turns round is seen as one
+			return _roomy(_crowd_area())
 		var jam := (_frame["jams"] as Array).any(func(z: Dictionary) -> bool: return int(z["at"]) == n) and named.is_empty()  # there the traffic is what happens
 		if jam:
 			most = look.close_most
 		elif not met.is_empty() and int(met[0][0]) < 2:  # whom it caught, then the place itself if it is near enough
 			box = Rect2(met[0][3], Vector2.ZERO)
 		for q in (met.slice(0, 1) if not jam else [] as Array[Array]) + met.filter(func(m: Array) -> bool: return int(m[0]) == 0) + [[0, 0, 0, at]] + met.filter(func(m: Array) -> bool: return int(m[0]) == 1):
-			box = _with(box, q[3], most if int(q[0]) != 1 else (look.close_most if named.is_empty() else (most if most == look.turn_most else most * COMBO_ROOM)))
+			box = _with(box, q[3], most if int(q[0]) != 1 else (look.close_most if named.is_empty() else most * COMBO_ROOM))
 		for z: Dictionary in ((_frame["foams"] as Array) + (_frame["fires"] as Array)) if not (_frame["combos"] as Array).is_empty() else []:
 			if int(z["at"]) == n:
 				for c: float in z["area"]:
 					box = _with(box, model.corners[int(c)], look.close_most)
+	return _roomy(box)
+
+
+## Where the most of those who turn round can be seen as one crowd (metres).
+func _crowd_area() -> Rect2:
+	var at := PackedVector2Array()
+	for u: Dictionary in _frame["units"]:
+		if int(u["back"]) > 0 and not u["out"] and int(u["corner"]) >= 0:
+			at.append(marks.out_from_under(model.corners[int(u["corner"])], int(u["corner"])))
+	var best := Rect2()
+	var seen := 0
+	for first in at:
+		var box := Rect2(first, Vector2.ZERO)
+		var near := Array(at)
+		near.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_squared_to(first) < b.distance_squared_to(first))
+		for p: Vector2 in near:
+			box = _with(box, p, look.turn_most)
+		var n := near.filter(func(p: Vector2) -> bool: return box.grow(0.1).has_point(p)).size()
+		if n > seen:
+			seen = n
+			best = box
+	return best
+
+
+## `box` with room round it, and never smaller than a close look is.
+func _roomy(box: Rect2) -> Rect2:
 	box = Rect2(box.position - look.close_grow, box.size + look.close_grow * 2.0)
 	var more := (look.close_least - box.size).max(Vector2.ZERO)
 	return Rect2(box.position - more * 0.5, box.size + more)

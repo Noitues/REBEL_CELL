@@ -47,6 +47,8 @@ var _signs: Dictionary = {}  # "KIND corner" -> {node, t, dying}
 var _cars: Dictionary = {}  # corner -> {node, mat, front, dying, left}
 var _darks: Dictionary = {}  # corner -> metres it has run
 var _arrows: MeshInstance3D
+## Where the units that were sent back stand (id -> city metres): their arrows start under them.
+var stands: Dictionary = {}
 var _walls: Dictionary = {}  # street -> MeshInstance3D
 var _blows: Dictionary = {}  # street -> the way of the blow that breaks its roadblock (world)
 var _due: Dictionary = {}  # street -> seconds until its roadblock breaks
@@ -385,11 +387,14 @@ func _lay_arrows(turned: Array) -> void:
 		var gone := 0.0
 		for k in range(1, way.size()):
 			var line := _model.path([way[k - 1], way[k]])
+			var from: Vector2 = stands.get(int(u["id"]), line[0]) if k == 1 else line[0]
+			if from.distance_to(line[0]) > 1.0 and Geometry2D.get_closest_point_to_segment(from, line[0], line[1]).distance_to(from) > look.road_half:
+				line.insert(0, from)  # beside its corner: by the corner, then on
 			var long := PencilShapes.length_of(line)
 			var key := "%d %d" % [int(way[k - 1]), int(way[k])]
 			if not done.has(key):
 				done[key] = true
-				var s := look.arrow_step * 0.5
+				var s := look.arrow_step * 0.25
 				while s < long - 2.0:
 					var part := PencilShapes.trim(line, s, s + 2.0)
 					if part.size() > 1:

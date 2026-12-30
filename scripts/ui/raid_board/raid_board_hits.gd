@@ -90,7 +90,7 @@ func strike(p_model: RaidBoardModel, before: Dictionary, now: Dictionary, walk: 
 		for u: Dictionary in now["units"]:
 			var id := int(u["id"])
 			if (q["us"] as Array).has(id):
-				var wait := maxf(walk, look.hit_hold + model.corners[int(u["corner"])].distance_to(at) / look.spread_speed)
+				var wait := maxf(walk, look.hit_hold + (0.0 if q["kind"] == "ORDERS" else model.corners[int(u["corner"])].distance_to(at) / look.spread_speed))  # orders come by radio
 				_reached[id] = -wait
 				stage.figures.knock(id, wait, q["kind"])
 
