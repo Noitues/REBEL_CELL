@@ -29,7 +29,8 @@ var book: RaidBoardBook = null
 # --- crew ---
 ## Everyone, the one who is out first. A person is {"id", "name", "face" (class id of the photo), "sign", "job", "level", "hp", "hp_most",
 ## "out", "record" ([[number, word]]), "deck" ([id]), "hand" ([id]), "to_come" ([id]), "wheel" ({slices, firmware}), "talents", "implants"
-## (things), "post" (a thing or empty), "brings" (things), "says"}.
+## (things), "post" (a thing or empty), "brings" (things), "says"}. In the four-wedge fight a card is a BuffCard's dictionary in place of an
+## id, "wheel" is empty, and "helps" is what the person can do once in somebody else's fight (a thing with "used", or none).
 var people: Array[Dictionary] = []
 ## Those who did not come back, the same way.
 var lost: Array[Dictionary] = []
@@ -77,7 +78,7 @@ static func of_game(scene: Node) -> PanelFacts:
 			f.people.append(q)
 	if not c.last_run.is_empty():
 		var who := c.get_operative(StringName(String(c.last_run["operative"])))
-		f.last_run = scene.tr("Last run: %s, %d Cycles, Heat +%d") % [who.name if who != null else "", int(c.last_run["cycles"]), int(c.last_run["heat"])]
+		f.last_run = "Last run: %s, %d Cycles, Heat +%d" % [who.name if who != null else "", int(c.last_run["cycles"]), int(c.last_run["heat"])]
 	return f
 
 

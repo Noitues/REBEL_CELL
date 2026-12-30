@@ -65,7 +65,7 @@ func begin(view: CityView, from: WorldPose, first: bool) -> void:
 	view.news = true
 	view.process_mode = Node.PROCESS_MODE_DISABLED
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_rest = _stage.slant(_stage.rest(_model))
+	_rest = _stage.on_slant(_stage.rest(_model))
 	_path = CameraPath.new(from)
 	if first:
 		_path.to(before_us(), look.back_seconds).rest(look.stand_seconds).to(_rest, look.up_seconds)
@@ -214,6 +214,7 @@ func _lights(dark: Vector2, ours: Vector2, theirs: Vector2) -> void:
 		else:  # ground that is not in play yet grows darker as we rise: so the city view has it
 			ground[id] = Vector4(0, 0, 0.0 if _view.moves.at("wake%d" % id) > 0.0 else up, 0)
 			_stage.run_front(id, _tower, 0.0)
+	_stage.set_cut((1.0 - up) if out >= 1.0 else 0.0)
 	_stage.set_ground(ground)
 	_stage.set_home_light(look.house_reach, (look.house_strength * (1.0 - up)) if _house_on() else 0.0)
 	_house.set_light(1.0 if _house_on() or FAR * out * out < _home.distance_to(_tower) else 0.0)
@@ -269,7 +270,7 @@ func _ways_out() -> void:
 		var to := _stage.pixel(_stage.at(id))
 		var way := home.direction_to(to)
 		var a := home + way * look.line_off
-		var b := to - way * look.line_off
+		var b := to - way * look.line_off if way.x > 0.0 else to + look.line_over  # a place's name stands to its right: from there it comes in over it
 		if _gone(look.lines) > 0.0:
 			_pencil.stroke("way%d" % id, [_arrow(a, b)], GreasePencilMark.Ink.PLAN, _gone(look.lines), 0.0, false, id)
 	_view.marks.veiled = veiled
@@ -292,9 +293,12 @@ func _ring_end() -> float:
 	return far
 
 
+## An arrow from `a` to `b`, bent upwards.
 func _arrow(a: Vector2, b: Vector2) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	var side := (b - a).orthogonal() * look.line_bend
+	if side.y > 0.0:  # upwards, off the names
+		side = -side
 	for i in 13:
 		var k := i / 12.0
 		out.append(a.lerp(b, k) + side * sin(k * PI))

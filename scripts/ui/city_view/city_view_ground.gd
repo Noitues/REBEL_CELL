@@ -6,11 +6,14 @@ extends TextureRect
 const SHADERS := {"soil": preload("res://shaders/city_view/city_view_soil.gdshader"), "road": preload("res://shaders/city_view/city_view_road.gdshader"),
 	"mass": preload("res://shaders/city_view/city_view_mass.gdshader")}
 const HQ_SKY := preload("res://shaders/city_view/night_sky.gdshader")
+const BEAM := preload("res://shaders/city_view/city_view_beam.gdshader")
 const SMOKE := preload("res://shaders/city_view/city_view_smoke.gdshader")
 ## How many districts, lamps and fires the shaders know (`city_view.gdshaderinc`, `raid_board.gdshaderinc`).
 const MOST := 32
 const LAMPS := 8
 const FIRES := 12
+## Into how many equal shares of its ground a district is cut for its front.
+const SHARES := 20
 
 var look: CityViewLookData
 var camera := CityIsoCamera.new()
@@ -20,6 +23,7 @@ var _mats: Array[ShaderMaterial] = []
 
 
 var _smoke := MultiMeshInstance3D.new()
+var _beam := MeshInstance3D.new()  # stands on their roof
 var _sites: Dictionary = {}
 var _map: Image
 var _map_from := 0.0
@@ -60,7 +64,7 @@ func _init(p_look: CityViewLookData) -> void:
 
 
 ## Shows the city in JSON file `path` on a screen of `screen` px; its meshes are borrowed from the session's holder. `map` = the district of every
-## spot as grey level, laid over the square `from` to `to` (metres).
+## spot as grey level less 1 (0: nobody's), laid over the square `from` to `to` (metres).
 func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2) -> void:
 	camera.viewport = screen
 	CityMeshes.of_session().open(path, RaidBoardView.LOOK)
@@ -83,7 +87,20 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 		node.material_override = m
 		_view.add_child(node)
 	_all(&"front_wide", look.front_edge * look.metre)
+	_all(&"front_cluster", look.front_cluster * look.metre)
+	_all(&"front_late", look.front_late)
+	_all(&"front_hot", look.front_hot)
 	_view.add_child(tower)
+	var card := QuadMesh.new()
+	card.size = look.beam_size * look.metre
+	card.center_offset = Vector3(0, card.size.y * 0.5, 0)
+	var light := ShaderMaterial.new()
+	light.shader = BEAM
+	light.set_shader_parameter(&"strength", look.beam_strength)
+	card.material = light
+	_beam.name = "Beam"
+	_beam.mesh = card
+	_view.add_child(_beam)
 	var puff := QuadMesh.new()
 	puff.size = look.smoke_size * look.metre
 	puff.center_offset = Vector3(0, puff.size.y * 0.5, 0)
@@ -137,6 +154,11 @@ func _night_sky() -> void:
 	_eye.environment.background_mode = Environment.BG_SKY
 
 
+## The city's power is cut, 0 to 1: shut ground burns nothing at all.
+func set_cut(share: float) -> void:
+	_all(&"power_cut", share)
+
+
 ## A light that spreads from their tower: how far (metres) their light is out, how far ours has come; `keep`: our own ground stays lit.
 func set_end_front(theirs_out: float, ours_come: float, keep := true) -> void:
 	_all(&"end_front", Vector4(TheirHq.FOOT.x, TheirHq.FOOT.y, theirs_out, ours_come) * look.metre)
@@ -147,6 +169,7 @@ func set_end_front(theirs_out: float, ours_come: float, keep := true) -> void:
 func set_places(model: CityViewModel) -> void:
 	_sites = model.sites
 	tower.position = Vector3(self.at(CityViewModel.THEIRS).x, 0, self.at(CityViewModel.THEIRS).y) * look.metre
+	_beam.transform = Transform3D(camera.transform().basis, tower.position + Vector3(0, look.tower_size.y * 1.1, 0) * look.metre)
 	var at: Array[Vector3] = []  # x, z in metres, how thick
 	for id in model.fires:
 		for i in 3:
@@ -181,10 +204,13 @@ func set_ground(state: Dictionary) -> void:
 	_all(&"ground_state", list)
 
 
-## The power of district `id` as a front: it has run `share` (0 to 1) of the way from `from` (metres) to the district's farthest edge, with a
-## torn edge that is brighter than what lies behind it. Less share: it runs back. `wakes`: the same front turns shut ground into theirs.
+## The power of district `id` as a front that runs out from `from` (metres): `share` (0 to 1) of the district's ground is lit, the nearest
+## first. By ground and not by distance: a few far blocks would make it race past all that is seen. The streets go first, white-hot, then
+## the houses, a cluster at a time. Less share: it runs back. `wakes`: the same front, without the heat, turns shut ground into theirs.
 func set_front(id: int, from: Vector2, share: float, wakes: bool = false) -> void:
-	run_front(id, from, share * (reach(id, from) + look.front_edge) if share < 1.0 else 1e7, wakes)
+	var behind := look.front_edge * (1.5 + look.front_late)  # so that the last houses are lit at the end
+	var far := 1e6 if share >= 1.0 else (reach(id, from, share) + behind * share) * look.metre if share > 0.0 else 0.0
+	run_front(id, from, far / look.metre, wakes)
 
 
 ## The same, the front `metres` from where it started: districts that share a front share the number.
@@ -194,23 +220,41 @@ func run_front(id: int, from: Vector2, metres: float, wakes: bool = false) -> vo
 	_all(&"fronts", _fronts)
 
 
+## District `id` stays as bright as it is when all else goes dark (NOWHERE: none).
+func keep(id: int) -> void:
+	_all(&"keep_id", id)
+
+
+## The ground within `metres` of place `id` is lit whatever the front does: the one block a run comes back to (NOWHERE: none).
+func set_seed(id: int, metres: float = 0.0) -> void:
+	var p := at(id) if id != CityViewModel.NOWHERE else Vector2.ZERO
+	_all(&"seed_spot", Vector4(p.x * look.metre, p.y * look.metre, metres * look.metre, id))
+
+
 ## Their tower: which of its bars of light are on, from the foot up, and how far its gate is open (0 to 1).
 func set_tower(bars: Array[bool], gate: float) -> void:
 	tower.show_state(bars, gate)
 
 
-## How far (metres) district `id` reaches from `from`.
-func reach(id: int, from: Vector2) -> float:
+## How far (metres) from `from` a front stands when `share` of district `id`'s built ground lies behind it (1: all of it).
+func reach(id: int, from: Vector2, share: float = 1.0) -> float:
 	var key := Vector3(id, from.x, from.y)
 	if not _reach.has(key):
-		var far := 0.0
+		var all: Array[float] = []
 		var step := _map_wide / _map.get_width()
 		for y in range(0, _map.get_height(), 4):
 			for x in range(0, _map.get_width(), 4):
-				if roundi(_map.get_pixel(x, y).r * 255.0) == id:
-					far = maxf(far, from.distance_to(Vector2(_map_from + x * step, _map_from + y * step)))
-		_reach[key] = far
-	return _reach[key]
+				var c := _map.get_pixel(x, y)
+				if c.g > 0.5 and roundi(c.r * 255.0) == id + 1:  # where houses are
+					all.append(from.distance_to(Vector2(_map_from + x * step, _map_from + y * step)))
+		IdSort.sort_ids(all)
+		var cuts := PackedFloat32Array()
+		for i in SHARES + 1:
+			cuts.append(0.0 if i == 0 or all.is_empty() else all[(all.size() - 1) * i / SHARES])
+		_reach[key] = cuts
+	var k := clampf(share, 0.0, 1.0) * SHARES
+	var low := mini(int(k), SHARES - 1)
+	return lerpf(_reach[key][low], _reach[key][low + 1], k - low)
 
 
 ## The spot of district `id` (metres) that is nearest to `p`.
@@ -220,7 +264,7 @@ func edge_towards(id: int, p: Vector2) -> Vector2:
 	for y in range(0, _map.get_height(), 4):
 		for x in range(0, _map.get_width(), 4):
 			var q := Vector2(_map_from + x * step, _map_from + y * step)
-			if p.distance_squared_to(q) < p.distance_squared_to(best) and roundi(_map.get_pixel(x, y).r * 255.0) == id:
+			if p.distance_squared_to(q) < p.distance_squared_to(best) and roundi(_map.get_pixel(x, y).r * 255.0) == id + 1:
 				best = q
 	return best
 

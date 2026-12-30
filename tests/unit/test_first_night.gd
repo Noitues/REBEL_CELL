@@ -2,7 +2,7 @@ extends GutTest
 ## The first night (docs/storyboards/transitions/A3_first_night.md), tier fast: one flow test, headless with all at its end at once, and what a
 ## press does while it plays.
 
-const FREE: Array[int] = [3, 5, 11]
+const FREE: Array[int] = [3, 11]
 
 var _view: CityView
 var _night: FirstNight
@@ -19,11 +19,12 @@ func after_each() -> void:
 
 func _begin(first: bool = true) -> void:
 	var campaign := CityLabCampaign.new()
-	campaign.ours.assign([1, 2, 4, 8])
+	campaign.ours.assign([0, 2, 8, 12])
+	campaign.tier_open = 1
 	campaign.free.assign(FREE)
 	campaign.heat = 0
 	for p in campaign.crew:
-		p["site"] = 0
+		p["site"] = CityViewModel.NOWHERE
 	_view = CityView.new(World.of_session())
 	add_child_autofree(_view)
 	_view.size = Vector2(1280, 720)
@@ -42,7 +43,7 @@ func test_from_start_to_the_open_city() -> void:
 	assert_eq(_view.marks.veiled, FREE, "no way out before the first upgrade")
 	assert_false(_view.hand.visible)
 	var now := World.of_session().shown()
-	var rest := World.of_session().slant(_view.stage.rest(_view.model))
+	var rest := World.of_session().on_slant(_view.stage.rest(_view.model))
 	assert_almost_eq(now.target, rest.target, Vector3.ONE * 0.01, "it stands at REST")
 	assert_almost_eq(now.wide, rest.wide, 0.01)
 	assert_eq([now.yaw, now.pitch, now.lens], [rest.yaw, rest.pitch, 0.0])
@@ -52,7 +53,7 @@ func test_from_start_to_the_open_city() -> void:
 	assert_eq(_view.marks.veiled, [] as Array[int])
 	assert_true(_view.hand.visible and _view.line.visible)
 	assert_false(_view.news)
-	assert_true(_view.pick_site(5), "the city is the player's")
+	assert_true(_view.pick_site(11), "the city is the player's")
 
 
 func test_a_press_ends_one_part_and_the_choice_is_never_skipped() -> void:

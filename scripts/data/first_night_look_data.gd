@@ -63,7 +63,9 @@ const CONFIG_PATH := "res://content/config/first_night_look.tres"
 @export var line_in: Vector2 = Vector2(2.1, 2.4)
 ## Later campaigns: all of it so much faster.
 @export var later_faster: float = 2.4
-@export var start_word_at: Vector2 = Vector2(138, 56)
+@export var start_word_at: Vector2 = Vector2(-95, 84)
+## Where an arrow that comes from the right ends, from its place (px).
+@export var line_over: Vector2 = Vector2(12, -24)
 @export var end_word_at: Vector2 = Vector2(126, -24)
 ## The loop round their tower, wider than it by so many px.
 @export var loop_room: Vector2 = Vector2(18, 14)

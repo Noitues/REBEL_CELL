@@ -36,9 +36,10 @@ func _ready() -> void:
 			_stills = a.trim_prefix("--stills=")
 		elif a.begins_with("--skip="):
 			skip = float(a.trim_prefix("--skip="))
-	campaign.ours.assign([1, 2, 4, 8])
-	campaign.free.assign([3, 5, 11])
-	campaign.crew.assign([{"sign": "DRIFT", "cls": "GUNNER", "site": 0}, {"sign": "HEX", "cls": "HACKER", "site": 0}, {"sign": "ROOK", "cls": "SAPPER", "site": 0}])
+	campaign.ours.assign([0, 2, 8, 12])
+	campaign.free.assign([3, 11])
+	campaign.tier_open = 1
+	campaign.crew.assign([{"sign": "DRIFT", "cls": "GUNNER", "site": CityViewModel.NOWHERE}, {"sign": "HEX", "cls": "HACKER", "site": CityViewModel.NOWHERE}, {"sign": "ROOK", "cls": "SAPPER", "site": CityViewModel.NOWHERE}])
 	campaign.heat = 0
 	campaign.hq = CityLabCampaign.HQ_MOST
 	add_child(view)
@@ -70,7 +71,7 @@ func _ready() -> void:
 		return
 	await night.ended
 	await _wait(1.2)
-	view.pick_site(5)
+	view.pick_site(11)
 	await _wait(1.3)
 	get_tree().quit()
 
