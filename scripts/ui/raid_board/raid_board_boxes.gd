@@ -111,13 +111,16 @@ func _shade(e: int, q: Dictionary) -> void:
 	var way := _box_way(e).x
 	var size := Vector2(look.box_size.x, look.box_size.z) * _props.bulk * look.metre * lerpf(look.number(&"DROP_SHADE_FROM"), 1.0, smoothstep(0.0, 1.0, there))
 	shade.visible = there > 0.0
-	shade.basis = Basis(Vector3.UP, atan2(-way.z, way.x)).scaled(Vector3(size.x, 1.0, size.y))
-	shade.position = at(e) + (_props.facing.x * Vector3(1, 0, 1) + _props.facing.z * Vector3(1, 0, 1)).normalized() * look.box_size.y * _props.bulk * look.metre * THROWN * float(t <= 0.0)
+	shade.basis = Basis(Vector3.UP, atan2(-way.z, way.x)).scaled(Vector3(size.x, 1.0 if t <= 0.0 else look.body_high * _props.bulk * look.metre * look.number(&"DROP_SHADE_HIGH"), size.y))
+	shade.position = at(e) + Vector3(0, shade.basis.y.length() * 0.5 * float(t > 0.0), 0) + (_props.facing.x * Vector3(1, 0, 1) + _props.facing.z * Vector3(1, 0, 1)).normalized() * look.box_size.y * _props.bulk * look.metre * THROWN * float(t <= 0.0)
 	var mat := shade.material_override as ShaderMaterial
 	if t > 0.0:
 		mat.set_shader_parameter(&"strength", look.number(&"DROP_DARK"))
 	elif mat.shader != UNDER:  # it stands: its shadow lies on the road
 		mat.shader = UNDER
+		var flat := PlaneMesh.new()
+		flat.size = Vector2.ONE
+		shade.mesh = flat
 		mat.render_priority = RaidBoardProps.ORDER - 1
 		mat.set_shader_parameter(&"strength", 0.0)
 		mat.set_shader_parameter(&"span", 0.56)
@@ -126,9 +129,7 @@ func _shade(e: int, q: Dictionary) -> void:
 
 func _shade_of() -> MeshInstance3D:
 	var node := MeshInstance3D.new()
-	var flat := PlaneMesh.new()
-	flat.size = Vector2.ONE
-	node.mesh = flat
+	node.mesh = BoxMesh.new()
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADE
 	mat.render_priority = SHADE_ORDER
