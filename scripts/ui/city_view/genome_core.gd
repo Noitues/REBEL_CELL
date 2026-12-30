@@ -16,6 +16,7 @@ var look: GenomeCoreLookData
 var _metre := 0.1
 var _high := 0.0
 var _levels := PackedFloat32Array([1.0, 1.0, 1.0, 1.0, 1.0])
+var _ours := Vector2.ZERO  # how far our light has climbed the strands, and the bridges
 var _mats: Array[ShaderMaterial] = []
 var _beam := ShaderMaterial.new()
 var _lit: Array[ShaderMaterial] = []
@@ -59,9 +60,30 @@ func set_levels(levels: Array[float]) -> void:
 		_levels[i] = maxf(0.0, levels[i]) if i < levels.size() else 0.0
 	for m in _mats:
 		m.set_shader_parameter(&"levels", _levels)
-	_beam.set_shader_parameter(&"power", strength())
-	for m in _lit:
-		_tell(m)
+	_shine()
+
+
+## Our light in it, once theirs is out: how far it has climbed both strands from the foot up, 0 to 1, and then the bridges between them. With the last
+## bridge its beam is ours.
+func set_ours(strands: float, bridges := 0.0) -> void:
+	_ours = Vector2(strands, bridges)
+	for m in _mats:
+		m.set_shader_parameter(&"ours", _ours)
+	_shine()
+
+
+## How far our light has come: the strands, the bridges.
+func ours() -> Vector2:
+	return _ours
+
+
+## Their alarm: how red each length burns that has power, 0 to 1, from the foot up.
+func set_alarm(shares: Array[float]) -> void:
+	var list := PackedFloat32Array()
+	for i in POWERS:
+		list.append(shares[i] if i < shares.size() else 0.0)
+	for m in _mats:
+		m.set_shader_parameter(&"alarm", list)
 
 
 ## How far its gate is open, 0 to 1.
@@ -74,6 +96,16 @@ func set_gate(open: float) -> void:
 func show_state(bars: Array[bool], gate: float) -> void:
 	set_powers(bars)
 	set_gate(gate)
+
+
+## Its beam and its light on the houses: theirs as far as their powers burn, ours as far as it has come.
+func _shine() -> void:
+	var own := maxf(_ours.x * look.ours_share, _ours.y)
+	_beam.set_shader_parameter(&"power", maxf(strength(), _ours.y))
+	_beam.set_shader_parameter(&"light", look.light if _ours.y <= 0.0 else look.ours_light)
+	for m in _lit:
+		m.set_shader_parameter(&"core_light", look.light if own <= 0.0 else look.ours_light)
+		_tell(m)
 
 
 ## How much of its light is left, 0 to 1: that of its beam and on the houses round it.
@@ -97,13 +129,15 @@ func materials() -> Array[ShaderMaterial]:
 
 
 func _tell(material: ShaderMaterial) -> void:
-	var at := Vector4(position.x, position.z, look.reach * _metre, strength() * look.on_houses)
+	var at := Vector4(position.x, position.z, look.reach * _metre, maxf(strength(), maxf(_ours.x * look.ours_share, _ours.y)) * look.on_houses)
 	material.set_shader_parameter(&"core_at", at)
 	material.set_shader_parameter(&"core_high", top() * 0.5 * _metre)
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_LOCAL_TRANSFORM_CHANGED:
+		for m in _mats:
+			m.set_shader_parameter(&"middle", Vector2(position.x, position.z))
 		for m in _lit:
 			_tell(m)
 
@@ -140,9 +174,14 @@ func _material(kind: int) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = SHADER
 	m.set_shader_parameter(&"kind", kind)
+	m.set_shader_parameter(&"middle", Vector2(position.x, position.z))
+	m.set_shader_parameter(&"inner", look.inner * look.wide * 0.5 * _metre)
 	m.set_shader_parameter(&"foot", look.plinth.y * _metre)
 	m.set_shader_parameter(&"high", _high * _metre)
 	m.set_shader_parameter(&"gap", look.gap * _metre)
+	m.set_shader_parameter(&"gap_px", look.gap_px)
+	m.set_shader_parameter(&"far_from", look.far_from * _metre)
+	m.set_shader_parameter(&"far_fill", look.far_fill)
 	m.set_shader_parameter(&"edge", look.edge * _metre)
 	m.set_shader_parameter(&"front", look.front)
 	m.set_shader_parameter(&"burns", look.burns)

@@ -112,7 +112,7 @@ func test_a_street_and_its_fight_stand_still() -> void:
 	scene.enter_node(RunManager.netrun.available_nodes()[0])
 	await _frames()
 	assert_same(scene.combat_scene.panels, scene.panels, "a run and its fight share one layer")
-	assert_eq(scene.panels.mode_of.call(), &"fight")
+	assert_eq(WorldPanels.place().mode, &"fight")
 	await _stands(scene, run, "a run's fight")
 
 
@@ -193,3 +193,21 @@ func test_nothing_of_a_bar_stands_under_the_tabs() -> void:
 				continue
 			assert_false(ctl.get_global_rect().intersects(place), "%s: %s %s keeps clear of the tabs" % [path.get_file(), ctl.name, ctl.get_global_rect()])
 	assert_true(Fx.avoid_rects(get_tree().root).has(place), "the SAVED stamp keeps clear of them too")
+
+
+## `rc_time` takes this number off TIME, which runs on under the paused tree.
+func test_the_shaders_are_told_how_long_the_game_stood() -> void:
+	assert_eq(ProjectSettings.get_setting("shader_globals/%s" % GameClock.SHADER_STOOD)["value"], 0.0, "0 where nobody sets it: a lab")
+	assert_eq(GameClock.of_shaders(1500, 1.0), 1.5)
+	assert_eq(GameClock.of_shaders(1500, 2.0), 3.0, "a raid shown twice as fast: so does TIME run")
+	var told := GameClock.shaders_stood()
+	GameClock.stop(get_tree())
+	var clock := GameClock.msec()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_eq(GameClock.msec(), clock)
+	GameClock.go(get_tree())
+	assert_gt(GameClock.shaders_stood(), told)
+	told = GameClock.shaders_stood()
+	GameClock.go(get_tree())
+	assert_eq(GameClock.shaders_stood(), told, "it ran already: nothing to take off")

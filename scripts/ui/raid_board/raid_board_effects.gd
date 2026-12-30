@@ -25,6 +25,9 @@ const OVER := 3
 const SMOKE_OVER := 11
 ## The burning car shows its side to the camera, turned this much from it.
 const CAR_TURN := 0.35
+## How high the fire on it is (times that of a hearth), and how much of its height a flame of it has at least.
+const CAR_FIRE := 1.15
+const CAR_LEAST := 0.5
 const BURNING := 2.1
 ## A flame is this wide (shares of its height), and stands this high on a burning car (shares of its length).
 const WIDE := 0.85
@@ -40,19 +43,31 @@ const BEHIND := 0.35
 const PYRE_BEHIND := 1.3
 const SCORCH := preload("res://shaders/raid_board/raid_scorch.gdshader")
 const UNDER := 2
-const FOAM_ROWS := 12
+const FOAM_ROWS := 10
 const FLAT_ROWS := 2
 const HEAD_ROWS := 7
-const SMALL_ROWS := 11
+const SMALL_ROWS := 9
 ## One head in so many is a great one; how big those are and the others (shares of the greatest bubble).
-const GREAT_HEADS := 0.32
+const GREAT_HEADS := 0.42
 const GREAT := Vector2(1.0, 1.25)
-const LESSER := Vector2(0.36, 0.55)
-## A splash at the edge: its shape (long, high, wide) and size.
-const SPLASH := Vector3(1.9, 0.32, 0.72)
-const SPLASH_BIG := Vector2(0.5, 0.85)
-## Fire along a street stands in masses: every so many-th hearth is one, so many of its flames are its middle, this near to it, and between them it is low.
-const MASS_EVERY := 2
+const LESSER := Vector2(0.42, 0.68)
+## A tongue thrown out at the edge: its shape (long, high, wide) and size, how many of the places for one have one, and how much it goes with the burst.
+const SPLASH := Vector3(1.75, 0.6, 0.95)
+const SPLASH_BIG := Vector2(0.65, 1.0)
+const SPLASHES := 0.45
+const SPLASH_ALONG := 0.9
+## Fire along a street stands in masses: so many of the hearths are one, a few of them great; how high the others and those are, and how far they stand out
+## of line (shares of a hearth's step). So many of its flames are its middle, this near to it, and between them it is low.
+const MASSES := 0.55
+const GREAT_MASSES := 0.3
+const MASS_SIZES := Vector2(0.6, 0.85)
+const MASS_GREAT := 1.35
+const MASS_ASIDE := 0.35
+## Low flames join them along the middle of the street: how far aside (shares of the foam's width), how high (shares of the least flame).
+const BED_ASIDE := 0.75
+const BED_HIGH := Vector2(0.55, 1.35)
+## The street is burnt, and glows, every so many metres along it.
+const CHAR_STEP := 13.0
 const MASS_FLAMES := 5
 const MASS_NEAR := 0.42
 const MASS_HIGH := Vector2(1.2, 0.55)
@@ -85,7 +100,7 @@ const SMOKE_APART := 40.0
 const SKIN_DENSE := 0.35
 const FOAM_LESS := 0.85
 ## The flames of the car, in shares of its length: along it, towards the camera, and more than 0 = on top of it, so big; first the bonnet's.
-const CAR_SPOTS: Array[Vector3] = [Vector3(-0.3, 0.02, 1.7), Vector3(-0.3, -0.26, 0.0), Vector3(-0.02, -0.3, 0.0), Vector3(0.28, -0.26, 0.0), Vector3(0.12, -0.34, 0.0), Vector3(-0.16, -0.32, 0.0), Vector3(-0.36, 0.2, 0.0), Vector3(0.34, 0.22, 0.0), Vector3(0.08, 0.0, 0.5)]
+const CAR_SPOTS: Array[Vector3] = [Vector3(-0.3, 0.02, 4.2), Vector3(-0.3, -0.26, 0.0), Vector3(-0.02, -0.3, 0.0), Vector3(0.28, -0.26, 0.0), Vector3(0.12, -0.34, 0.0), Vector3(-0.16, -0.32, 0.0), Vector3(-0.36, 0.2, 0.0), Vector3(0.34, 0.22, 0.0), Vector3(0.08, 0.0, 1.5)]
 ## How a wreck wears its paint: burnt, its lamps dead.
 const WRECK := {"hot": 1.0, "wear": 1.2, "dim": 0.75, "blink": 1.0}
 
@@ -189,7 +204,7 @@ func _goes_up(q: Dictionary, foam: Dictionary) -> void:
 	var at: Vector2 = foam["from"]
 	q["boom"] = Vector3(at.x, at.y, takes("FIRE", at.distance_to(q["from"])))
 	var boom := Vector4(at.x * look.metre, at.y * look.metre, look.boom_wide * look.metre, q["boom"].z)
-	for m: ShaderMaterial in [q["mat"], foam["mat"]]:
+	for m: ShaderMaterial in [q["mat"], foam["mat"], q["columns"], q["plumes"]]:
 		m.set_shader_parameter(&"boom", boom)
 	(q["mat"] as ShaderMaterial).set_shader_parameter(&"blast", look.boom_high)
 
@@ -322,6 +337,13 @@ func _since(all: Dictionary, kind: String, p: Vector2) -> float:
 	return best
 
 
+## What has just begun at corner `n` begins in `seconds` only: somebody has to step on it first.
+func wait_for(n: int, seconds: float) -> void:
+	for all: Dictionary in [_foams, _fires]:
+		if all.has(n) and float(all[n]["age"]) < seconds:
+			all[n]["age"] = -seconds
+
+
 ## A unit held at city point `p` pulls: the foam round it stretches towards it once and falls back.
 func tug(p: Vector2) -> void:
 	if Settings.reduce_motion:
@@ -379,9 +401,10 @@ func _spill(z: Dictionary, jump: bool) -> Dictionary:
 			if kind >= SMALL_ROWS:  # splashes that run out to a point
 				var next := pts[mini(i / rows + 1, pts.size() - 1)] - pts[maxi(i / rows - 1, 0)]
 				var out_way := next.normalized().orthogonal() * (1.0 if luck(i + 83) < 0.5 else -1.0)
-				out_way = (out_way if out_way != Vector2.ZERO else Vector2.RIGHT).rotated((luck(i + 61) - 0.5) * 1.3)
-				r = most * lerpf(SPLASH_BIG.x, SPLASH_BIG.y, luck(i + 37))
-				side = out_way * look.foam_wide * lerpf(0.95, 1.3, luck(i + 53))
+				out_way = out_way if out_way != Vector2.ZERO else Vector2.RIGHT
+				side = out_way * look.foam_wide * lerpf(0.8, 1.05, luck(i + 53))
+				out_way = (out_way + (pts[i / rows] - from).normalized() * SPLASH_ALONG).normalized()
+				r = most * lerpf(SPLASH_BIG.x, SPLASH_BIG.y, luck(i + 37)) if luck(i + 61) < SPLASHES else 0.01
 				turned = Basis(Vector3.UP, atan2(-out_way.y, out_way.x)).scaled_local(SPLASH)
 			elif kind >= HEAD_ROWS:  # small ones out at its edges
 				r = lerpf(look.foam_bubble.x, most * 0.4, pow(luck(i + 37), 1.7))
@@ -433,6 +456,10 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 	var from: Vector2 = z["spot"] if z.has("spot") else model.corners[int(z["at"])]
 	var hearths := PackedVector2Array([from])
 	hearths.append_array(z["spots"] if z.has("spots") else _points(z["area"], look.hearth_step))
+	if not z.has("spot"):
+		for n in range(1, hearths.size()):
+			var on := hearths[mini(n + 1, hearths.size() - 1)] - hearths[n - 1 if n > 1 else 1]
+			hearths[n] += (on.normalized() if on.length() < look.hearth_step * 2.5 else Vector2.ZERO) * (luck(n + 41) - 0.5) * 2.0 * MASS_ASIDE * look.hearth_step
 	var each := look.hearth_flames
 	var small := _points(z["area"], look.flame_step)
 	var yaw := deg_to_rad(look.yaw_deg + look.low_turn)
@@ -441,21 +468,22 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 	var list: Array[Array] = []  # [how near the camera, where it stands on the street, height above it, size, custom data]
 	for i in hearths.size() * each:
 		var n := i / each
-		var big := (1.9 if z.has("spot") else 0.8) if n == 0 else lerpf(0.6, 1.3, luck(n * 7 + 3))
+		var big := (1.9 if z.has("spot") else CAR_FIRE) if n == 0 else lerpf(0.6, 1.3, luck(n * 7 + 3))
 		var out := sqrt(luck(i + 11))
 		var p := hearths[n] + (Vector2.ZERO if n == 0 else Vector2(luck(n + 41) - 0.5, luck(n + 97) - 0.5) * look.foam_wide * 1.6)
 		p += Vector2.RIGHT.rotated(TAU * i / each + luck(i)) * out * look.hearth_wide * big * (0.7 if n == 0 else 1.0)
 		var h := lerpf(look.flame_high.x, look.flame_high.y, 1.0 - out) * big * look.metre * (PYRE_BIG if z.has("spot") else 1.0)
 		if n > 0 and not z.has("spot"):
 			var k := i % each
-			var mass := n % MASS_EVERY == 0 and k < MASS_FLAMES
+			var mass := _massive(n) and k < MASS_FLAMES
 			p = hearths[n] + Vector2.RIGHT.rotated(TAU * k / each + luck(i)) * out * look.hearth_wide * (MASS_NEAR * (0.4 + 0.3 * k) if mass else 1.5)
-			if n % MASS_EVERY == 0 and not mass:
+			if _massive(n) and not mass:
 				p = hearths[n] + (toward * FOOT.x + toward.orthogonal() * ((k - MASS_FLAMES + luck(i)) / (each - MASS_FLAMES) - 0.5) * FOOT.y) * look.hearth_wide
-			h = look.metre * (look.flame_high.y * lerpf(MASS_HIGH.x, MASS_HIGH.y, float(k) / MASS_FLAMES) * lerpf(0.85, 1.15, luck(n * 7 + 3)) if mass else look.flame_high.x * lerpf(LOW_HIGH.x, LOW_HIGH.y, luck(i + 13)))
+			h = look.metre * (look.flame_high.y * lerpf(MASS_HIGH.x, MASS_HIGH.y, float(k) / MASS_FLAMES) * (MASS_GREAT if luck(n * 5 + 2) < GREAT_MASSES else lerpf(MASS_SIZES.x, MASS_SIZES.y, luck(n * 7 + 3))) if mass else look.flame_high.x * lerpf(LOW_HIGH.x, LOW_HIGH.y, luck(i + 13)))
 		var foot := 0.3
 		if n == 0 and not z.has("spot"):  # out of the car itself, and before it
 			p = from + _on_car(i, toward) * long
+			h = maxf(h, look.flame_high.y * CAR_LEAST * look.metre)
 			foot = 0.3 if CAR_SPOTS[i % CAR_SPOTS.size()].z <= 0.0 else long * CAR_HIGH * look.metre
 			h *= CAR_SPOTS[i % CAR_SPOTS.size()].z if CAR_SPOTS[i % CAR_SPOTS.size()].z > 0.0 else (1.0 if i % CAR_SPOTS.size() < 6 else 0.5)
 		elif n == 0 and i % 3 > 0:  # out of the roof of what burns
@@ -470,6 +498,9 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 	for i in small.size():  # and licks of it between them
 		var p := small[i] + Vector2(luck(i + 611) - 0.5, luck(i + 311) - 0.5) * 2.2 * look.foam_wide
 		var h := look.flame_high.x * lerpf(0.5, 1.15, pow(luck(i + 71), 2.0)) * look.metre
+		if i % 3 > 0:
+			p = small[i] + Vector2(luck(i + 611) - 0.5, luck(i + 311) - 0.5) * BED_ASIDE * look.foam_wide
+			h = look.flame_high.x * lerpf(BED_HIGH.x, BED_HIGH.y, luck(i / 7 + 71) * 0.7 + luck(i + 71) * 0.3) * look.metre
 		list.append([p.dot(toward), p, 0.3, h, Color(maxf(takes("FIRE", p.distance_to(from)), look.car_catch), luck(i + 5) * 0.34, 0.0, p.distance_to(from))])
 	list.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))  # the nearer over the farther: one bed
 	var q := _swarm(card, FLAME, list.size(), OVER + 2)
@@ -492,11 +523,16 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 		mat.set_shader_parameter(&"car", Vector3(from.x * look.metre, from.y * look.metre, 1.0))
 	q["from"] = from
 	q["road"] = hearths
-	_scorch(q, hearths, from)
+	_scorch(q, hearths if z.has("spot") else _points(z["area"], CHAR_STEP), from)
 	_smoke(q, z, from)
 	if jump:
 		q["age"] = ALL
 	return q
+
+
+## Whether fire stands high at hearth `n` of a street.
+func _massive(n: int) -> bool:
+	return luck(n * 13 + 5) < MASSES
 
 
 ## Where on or by the car its flame `i` stands, in shares of its length; `toward` = to the camera.
@@ -536,6 +572,7 @@ func _scorch(q: Dictionary, hearths: PackedVector2Array, from: Vector2) -> void:
 		var wide := look.hearth_wide * lerpf(1.5, 2.4, luck(i * 7 + 3)) * look.metre
 		(s["mm"] as MultiMesh).set_instance_transform(i, Transform3D(Basis(Vector3.UP, luck(i) * TAU).scaled(Vector3(wide * 1.3, 1.0, wide)), Vector3(hearths[i].x * look.metre, 0.25, hearths[i].y * look.metre)))
 		(s["mm"] as MultiMesh).set_instance_custom_data(i, Color(takes("FIRE", hearths[i].distance_to(from)), luck(i + 5), 0.0))
+	(s["mat"] as ShaderMaterial).set_shader_parameter(&"embers", 1.0)
 	(s["node"] as Node).reparent(q["node"], false)
 	q["scorch"] = s["mat"]
 	q["burnt_street"] = s["node"]
@@ -555,7 +592,7 @@ func _smoke(q: Dictionary, z: Dictionary, from: Vector2) -> void:
 	var card := QuadMesh.new()
 	card.size = Vector2.ONE
 	var plumes := _swarm(card, PLUME, PUFFS, SMOKE_OVER)
-	var at_once := 0.0  # the smoke stands from the start
+	var at_once := 0.0 if z.has("spot") else look.car_catch  # the fire first, then its smoke
 	for n in PUFFS:
 		(plumes["mm"] as MultiMesh).set_instance_transform(n, Transform3D(Basis.IDENTITY, Vector3(foot.x, 5.0, foot.y) * look.metre))
 		(plumes["mm"] as MultiMesh).set_instance_custom_data(n, Color(at_once, luck(n + 17), float(n) / PUFFS, look.smoke_high * look.metre * PLUME_HIGH))
@@ -595,8 +632,8 @@ func _columns(q: Dictionary, from: Vector2) -> ShaderMaterial:
 	var behind := Vector2(cos(yaw), -sin(yaw)) * look.foam_wide * 0.15
 	var feet := PackedVector2Array()
 	var road: PackedVector2Array = q["road"]
-	for i in range(MASS_EVERY, road.size(), maxi(1, int(look.street_smoke.x))):
-		if road[i].distance_to(from) > SMOKE_APART and luck(i + 67) > COLUMNS_LESS:
+	for i in range(1, road.size()):
+		if road[i].distance_to(from) > SMOKE_APART and _massive(i) and luck(i + 67) > COLUMNS_LESS and (feet.is_empty() or feet[-1].distance_to(road[i]) > look.hearth_step * look.street_smoke.x * 0.75):
 			feet.append(road[i] + behind)
 	var each := int(look.street_smoke.z)
 	var card := QuadMesh.new()

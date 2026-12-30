@@ -117,7 +117,7 @@ func build() -> void:
 	edge.queue_redraw()
 	UiTheme.apply(self)
 	if _built:
-		MotionSkip.complete_all.call_deferred(self, null)  # only the opening writes; a turned page is there
+		be_still.call_deferred()  # only the opening writes; a turned page is there
 	_built = true
 
 

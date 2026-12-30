@@ -20,6 +20,8 @@ var node_ids: Array = []
 
 static var _city_cache: Dictionary = {}
 var _states: Dictionary = {}
+## The corporation whose Site this is ("" = not known): its crest is printed on the rooms' walls.
+var corp_id := ""
 
 
 ## Builds the data for the run of `session` on `model` (the game's full city). `site_points` are the corporation's Site layout

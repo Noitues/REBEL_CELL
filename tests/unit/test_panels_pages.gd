@@ -7,6 +7,7 @@ const SCREEN := Rect2(0, 0, 1280, 720)
 
 var _host: Control
 var _layer: PanelLayer
+var _place: PanelPlace
 
 
 func before_each() -> void:
@@ -18,7 +19,8 @@ func before_each() -> void:
 	RunManager.new_campaign(1)
 	_host = Control.new()
 	add_child(_host)
-	_layer = PanelLayer.mount(_host, func() -> StringName: return &"street")
+	_place = WorldPanels.here(_host, &"run")
+	_layer = WorldPanels.layer()
 
 
 func after_each() -> void:
@@ -34,8 +36,8 @@ func after_each() -> void:
 
 func _open(id: StringName, mode: StringName, fixture: bool) -> PanelSheet:
 	_layer.close_now()
-	_layer.mode_of = func() -> StringName: return mode
-	_layer.facts_of = FIXTURE.read if fixture else Callable()
+	_place.mode = mode
+	_place.facts = FIXTURE.read if fixture else Callable()
 	_layer.open(id)
 	_layer.finish()
 	return _layer.page() as PanelSheet
@@ -94,7 +96,7 @@ func test_a_fight_tells_the_hand_and_never_the_order_of_what_comes() -> void:
 
 
 func test_the_arrows_take_the_next_person_and_tab_turns_the_leaf() -> void:
-	var page := _open(&"crew", &"street", true) as CrewPage
+	var page := _open(&"crew", &"run", true) as CrewPage
 	assert_eq(page.chosen, &"cinder", "who is out comes first")
 	_key(KEY_RIGHT)
 	assert_eq(page.chosen, &"flint")
@@ -130,10 +132,10 @@ func test_a_choice_waits_and_is_made_only_in_the_city() -> void:
 	_layer.picked.connect(func(of: StringName, at: Variant, id: String) -> void: got.append([of, at, id]))
 	for q: Array in [[&"crew", &"talent", &"flint", &"flint"], [&"hq", &"upgrade", &"upgrade", null]]:
 		FIXTURE.waits = q[1]
-		for mode: StringName in [&"street", &"city"]:
+		for mode: StringName in [&"run", &"city"]:
 			_layer.close_now()
-			_layer.mode_of = func() -> StringName: return mode
-			_layer.facts_of = FIXTURE.read
+			_place.mode = mode
+			_place.facts = FIXTURE.read
 			_layer.open(q[0], q[2])
 			_layer.finish()
 			await get_tree().process_frame
@@ -169,8 +171,8 @@ func test_root_begins_empty_and_every_sticker_has_its_own_colour_and_sign() -> v
 
 func _open_city(waits: StringName) -> Array:
 	FIXTURE.waits = waits
-	_layer.mode_of = func() -> StringName: return &"city"
-	_layer.facts_of = FIXTURE.read
+	_place.mode = &"city"
+	_place.facts = FIXTURE.read
 	_layer.open(&"hq", waits)
 	_layer.finish()
 	return _layer.page().find_children("*", "Control", true, false).filter(func(c: Node) -> bool: return c is PanelOffer)
@@ -269,8 +271,8 @@ func test_what_the_crew_did_is_saved_and_absent_at_its_default() -> void:
 
 
 func test_a_card_of_the_four_wedge_fight_comes_up_large_with_its_words() -> void:
-	_layer.mode_of = func() -> StringName: return &"fight"
-	_layer.facts_of = FIXTURE.read
+	_place.mode = &"fight"
+	_place.facts = FIXTURE.read
 	_layer.open(&"crew")
 	_layer.finish()
 	await get_tree().process_frame
@@ -279,3 +281,33 @@ func test_a_card_of_the_four_wedge_fight_comes_up_large_with_its_words() -> void
 	for c: BuffCard in all:
 		assert_true(SCREEN.encloses(c.get_global_rect()), c.card["name"])
 	assert_eq(_layer.page().find_children("*", "Control", true, false).filter(func(c: Node) -> bool: return c is SpinnerMini or c is ZineCard).size(), 0, "no wheel of one's own, no card of the old fight")
+
+
+func test_the_game_tells_whose_paper_it_is_and_what_a_class_does_at_a_place() -> void:
+	var page := _open(&"hq", &"run", false) as HqPage
+	var them := RunManager.lookup().get_content(RunManager.campaign.corporation_id) as CorporationData
+	assert_eq(page.facts.corp["letterhead"], CorpPaperPanel.letterhead_of(them))
+	assert_eq(page.facts.powers.size(), them.exploits.size())
+	var memo := page.first.find_children("Memo", "", true, false)[0] as PanelMemo
+	for i in memo.powers.size():
+		assert_true(Rect2(Vector2.ZERO, memo.size).encloses(memo.line_rect(i)), "a line for each, on the sheet")
+	for q in page.facts.people:
+		assert_ne(q["says"], "", "%s brings something to a place" % q["name"])
+
+
+func test_the_offer_in_the_hand_stays_lit_and_the_others_step_back() -> void:
+	FIXTURE.waits = &"root"
+	_layer.close_now()
+	_place.mode = &"city"
+	_place.facts = FIXTURE.read
+	_layer.open(&"hq", &"root")
+	_layer.finish()
+	var page := _layer.page() as HqPage
+	var all := page.find_children("*", "Control", true, false).filter(func(c: Node) -> bool: return c is PanelOffer)
+	(all[1] as PanelOffer).taken.emit()
+	assert_true((all[1] as PanelOffer).lifted)
+	assert_eq(all.map(func(o: PanelOffer) -> bool: return o.modulate.v < 1.0), [true, false, true])
+	assert_eq(all.map(func(o: PanelOffer) -> float: return o.modulate.a), [1.0, 1.0, 1.0], "darker, not paler")
+	page._put_back()
+	assert_eq(all.map(func(o: PanelOffer) -> bool: return o.lifted or o.modulate.v < 1.0), [false, false, false])
+	FIXTURE.waits = &""

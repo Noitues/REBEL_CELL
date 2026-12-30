@@ -4,6 +4,11 @@ extends TextureRect
 ## own streets as a blueprint on the actual street grid. The raid changes its light: a BLACKOUT puts the windows out,
 ## a CAR FIRE lights the walls. It also holds the camera every mark is placed with.
 
+## The camera stands somewhere new. Whoever draws the city in its place follows it.
+signal aimed
+## The board is held (`on`): nothing is drawn anew.
+signal frozen(on: bool)
+
 const SPOTS := 12
 ## As many places can make the streets round them shine.
 const HEEDS := 24
@@ -39,6 +44,7 @@ var bits: RaidBoardBits
 ## The traps' stickers on the road, for when the camera is down there.
 var stickers: RaidBoardFlatStickers
 var _view := SubViewport.new()
+var _place: Node = _view  # where what is in the city hangs: its own view, or the one world (`hang_in`)
 var _eye := Camera3D.new()
 var _mats: Dictionary = {}
 var _meshes: Dictionary = {}
@@ -49,6 +55,9 @@ var _hush_left := 0.0
 ## How far, how wide and round what a cue has the city step back, for as long as it wants to.
 var _hush_goal := Vector4.ZERO
 var _hush_kept := false
+var _ways: RaidBoardLitWays  # the streets that may take what is in hand
+var _ways_share := 0.0
+var _ways_least := 0.0
 ## How far down in the street the camera is: 0 above the map, 1 all the way; and what things are of their size there.
 var low := 0.0
 ## The room of the screen the raid keeps to (px at 1080p): less than all of it while panels stand there.
@@ -144,21 +153,22 @@ func _sharpen() -> void:
 		_view.size = Vector2i((size * get_viewport().get_final_transform().get_scale()).max(Vector2(2, 2)))
 
 
-## Builds the city round `p_model`'s raid and frames it for a screen of `screen` px.
-func show_raid(p_model: RaidBoardModel, screen: Vector2) -> void:
+## Builds the city round `p_model`'s raid and frames it for a screen of `screen` px; `near`: its houses and streets, built before (CityMeshes).
+func show_raid(p_model: RaidBoardModel, screen: Vector2, near: CityNear = null) -> void:
 	model = p_model
 	safe = look.safe
 	_sharpen()
 	_fit(screen)
 	var area := _seen(screen)
 	var mesher := RaidBoardMesher.new(look)
-	(_meshes["ground"] as MeshInstance3D).mesh = mesher.ground(model, area)
-	var b := mesher.buildings(model, area)
-	(_meshes["building"] as MeshInstance3D).mesh = b[0]
-	(_meshes["shadow"] as MeshInstance3D).mesh = b[1]
-	(_meshes["street"] as MeshInstance3D).mesh = mesher.streets(model, area)
-	(_meshes["plan"] as MeshInstance3D).mesh = mesher.plan(model, area)
-	(_meshes["road"] as MeshInstance3D).mesh = mesher.roads(model)
+	if near != null:
+		mesher.lamps = near.lamps
+		mesher.yard_cars = near.yard_cars
+		var made := {"ground": near.ground, "building": near.houses, "shadow": near.shades, "street": near.streets, "plan": near.plan, "road": near.roads}
+		for key: String in made:
+			(_meshes[key] as MeshInstance3D).mesh = made[key]
+	else:
+		_build(mesher, area)
 	var box: Array = model.data["box"]
 	_all(&"focus_box", Vector4(box[0], box[1], box[2], box[3]) * look.metre)
 	effects.open(model)
@@ -170,12 +180,59 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2) -> void:
 	bits.clear()
 	stickers.clear()
 	unhush()
+	if _ways != null:
+		_ways.clear()
+	_ways_share = 0.0
 	set_light({})
+
+
+func _build(mesher: RaidBoardMesher, area: Rect2) -> void:
+	(_meshes["ground"] as MeshInstance3D).mesh = mesher.ground(model, area)
+	var b := mesher.buildings(model, area)
+	(_meshes["building"] as MeshInstance3D).mesh = b[0]
+	(_meshes["shadow"] as MeshInstance3D).mesh = b[1]
+	(_meshes["street"] as MeshInstance3D).mesh = mesher.streets(model, area)
+	(_meshes["plan"] as MeshInstance3D).mesh = mesher.plan(model, area)
+	(_meshes["road"] as MeshInstance3D).mesh = mesher.roads(model)
+
+
+## All that stands in this city hangs under `place` from now on, in another view with a camera of its own that follows `aimed`; the stage itself draws
+## no city then. null: back in its own view.
+func hang_in(place: Node3D) -> void:
+	var to: Node = place if place != null else _view
+	for node in _place.get_children():
+		if node != _eye:
+			node.reparent(to, false)
+	_place = to
+	_view.render_target_update_mode = SubViewport.UPDATE_DISABLED if place != null else SubViewport.UPDATE_WHEN_VISIBLE
+	texture = null if place != null else _view.get_texture()
+
+
+## The camera stands at `pose` (a CityPose or a HeldPose), for whoever brings it here or takes it away.
+func look_from(pose: RefCounted) -> void:
+	pose.call(&"put", camera)
+	_aim()
 
 
 ## Something of a part stands in the city from now on.
 func add_to_city(node: Node3D) -> void:
-	_view.add_child(node)
+	_place.add_child(node)
+
+
+## The streets `streets` shine by `share` (0 to 1) and those at `corners` for `reach` metres from there; by the same share all others step back to `least`
+## of their light. Share 0: the plan as it was.
+func light_ways(corners: Array[int], streets: Array[int], share: float, least: float, reach: float) -> void:
+	if _ways == null:
+		if share <= 0.0:
+			return
+		_ways = RaidBoardLitWays.new(_mats["plan"])
+		add_material(&"ways", _ways.material)
+		add_to_city(_ways)
+	_ways_share = clampf(share, 0.0, 1.0)
+	_ways_least = least
+	_ways.visible = share > 0.0
+	if share > 0.0:
+		_ways.lay(model, look, corners, streets, reach)
 
 
 ## The city is in the very first picture too: "when visible" goes by what was on the screen a picture ago, and a board just opened was not.
@@ -199,7 +256,9 @@ func add_material(key: StringName, m: ShaderMaterial) -> void:
 
 ## The city is not drawn anew while something stands over the whole board (`on`).
 func freeze(on: bool) -> void:
-	_view.render_target_update_mode = SubViewport.UPDATE_DISABLED if on else SubViewport.UPDATE_WHEN_VISIBLE
+	if _place == _view:
+		_view.render_target_update_mode = SubViewport.UPDATE_DISABLED if on else SubViewport.UPDATE_WHEN_VISIBLE
+	frozen.emit(on)
 
 
 ## The torches of the units in a blackout: world x, z and the way they shine, each.
@@ -287,6 +346,7 @@ func _aim() -> void:
 	_eye.size = camera.ortho
 	props.facing = _eye.basis
 	figures.facing = _eye.basis
+	aimed.emit()
 
 
 ## The city point in the middle of the room no panel covers, and how wide (metres) that room is now.
@@ -464,12 +524,24 @@ func px(metres: float) -> float:
 	return metres * look.metre / camera.bu_per_px()
 
 
+## The blueprint is there only within `reach` metres of city point `at`, over a border `soft` metres wide (0: all of it is there).
+func plan_within(at: Vector2, reach: float, soft: float) -> void:
+	_all(&"plan_out", Vector4(at.x, at.y, reach, soft) * look.metre)
+
+
 ## The light frame `f` leaves on the city: blackouts and fires, one spot per corner they cover.
 func set_light(f: Dictionary) -> void:
 	_all(&"dark_spots", _spots(f.get("dark", [])))
 	_all(&"fire_spots", _glow(f.get("fires", [])))
-	_all(&"heeds", _heeds(f))
-	_all(&"heed_least", look.heed_least)
+	var heeds := _heeds(f)
+	if _ways_share > 0.0:  # now the turn is about where the piece may go
+		for i in heeds.size():
+			heeds[i].z *= 1.0 - _ways_share
+	var least := lerpf(look.heed_least, _ways_least, _ways_share)
+	_all(&"heeds", heeds)
+	_all(&"heed_least", least)
+	if _ways != null:
+		_ways.material.set_shader_parameter(&"heed_least", lerpf(least, 1.0, _ways_share))
 
 
 ## What frame `f` is about: where units and traps are, and the site they go for (world x, z, reach).

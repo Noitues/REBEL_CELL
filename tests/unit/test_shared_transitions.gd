@@ -334,7 +334,8 @@ func test_hq_asked_for_during_an_edge_ends_it_and_opens_on_the_new_screen() -> v
 	Motion.force_live = true
 	RunManager.new_campaign(7)
 	var a := _arrival()
-	var panels := PanelLayer.mount(a, func() -> StringName: return &"city")
+	WorldPanels.here(a, &"city")
+	var panels := WorldPanels.layer()
 	Fx.cross(_plan(a), _switch)
 	await wait_process_frames(2)
 	assert_true(Fx.transitioning())
@@ -371,7 +372,8 @@ func test_lights_out_ends_in_the_dark_once_and_at_once_on_a_press() -> void:
 func test_lights_out_leaves_the_game_standing_under_its_panel() -> void:
 	Motion.force_live = true
 	RunManager.new_campaign(7)
-	var panels := PanelLayer.mount(_arrival(), func() -> StringName: return &"city")
+	WorldPanels.here(_arrival(), &"city")
+	var panels := WorldPanels.layer()
 	panels.open(&"pause")
 	Fx.lights_out(func() -> void:
 		_switches += 1

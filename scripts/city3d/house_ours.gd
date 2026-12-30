@@ -15,7 +15,15 @@ const BOLT: Array[Vector2] = [Vector2(0.62, 1.0), Vector2(0.2, 0.45), Vector2(0.
 const SEGS := 10
 
 var _look: RunEndLookData = null
-var _house: HousePower = null
+## Where the house stands (its foot) and its roof line (BU).
+var _ground := 0.0
+var _roof := 0.0
+## What of it is in the picture (BU): our light climbs that much in its steps, whatever goes on over it comes with the last.
+var _seen := INF
+## In the World the wet road reads back what lies under it: there our lights hang a second time upside down, whole.
+var _mirrored := false
+## How bright our panes with the roof line, our tubes and our mark are: 1 in a street with lamps, fog and its picture effects.
+var _gain := Vector3.ONE
 ## The street wall: its left end, the way along it, out of it (plan), its length.
 var _a := Vector2.ZERO
 var _along := Vector2.RIGHT
@@ -31,7 +39,8 @@ var _emit := 1.0
 func build(rig: RouteRig, bid: String, room: Dictionary, house: HousePower, look: RunEndLookData) -> void:
 	name = "OurHouse"
 	_look = look
-	_house = house
+	_ground = house.ground
+	_roof = house.roof
 	_out = -(room["t"] as Vector2)
 	_along = Vector2(-_out.y, _out.x)
 	var push := 0.0
@@ -44,9 +53,29 @@ func build(rig: RouteRig, bid: String, room: Dictionary, house: HousePower, look
 	_find_wall(rig, bid)
 	if _wide <= 0.0:
 		return
-	var boards := _boards(signs)
-	var rooms := _rooms_of(rig, bid)
 	_emit = rig.view.aaa_exposure() * look.air_gain
+	_dress(push, _boards(signs), _rooms_of(rig, bid))
+
+
+## Dresses a front of the World's street, in the street's own straight frame (BU): `record` is its house (`WorldStreetPlan.record`), `rooms` its
+## open rooms and `signs` the boards on it, both as {rect (along from the left end, height), out}, `out` how far everything of the front stands out.
+func build_front(record: Dictionary, rooms: Array[Rect2], signs: Array, out: float, look: RunEndLookData) -> void:
+	name = "OurHouse"
+	_look = look
+	_mirrored = true
+	_gain = look.world_gain
+	_ground = 0.0
+	_roof = float(record["h"])
+	_seen = look.world_seen_bu
+	_a = Vector2(float(record["x0"]), float(record["y0"]))
+	_along = Vector2.RIGHT
+	_out = Vector2.UP
+	_wide = float(record["x1"]) - float(record["x0"])
+	_emit = look.air_gain
+	_dress(out, signs, rooms)
+
+
+func _dress(push: float, boards: Array, rooms: Array[Rect2]) -> void:
 	var mark := _paint_mark(push, boards, rooms)
 	_hang_windows(push, boards, rooms + ([mark] as Array[Rect2] if mark.has_area() else [] as Array[Rect2]))
 	_hang_roof(push)
@@ -122,9 +151,9 @@ func _hang_windows(push: float, boards: Array, rooms: Array[Rect2]) -> void:
 	var pitch := _look.pane_pitch
 	var n := maxi(1, int(floor((_wide - _look.pane_edge * 2.0) / pitch.x)))
 	var left := (_wide - pitch.x * float(n)) * 0.5
-	var z := _house.ground + _look.pane_first
+	var z := _ground + _look.pane_first
 	var floor_i := 0
-	while z + _look.pane_size.y < _house.roof - _look.pane_edge:
+	while z + _look.pane_size.y < _roof - _look.pane_edge:
 		# A floor stands where the wall is free: past a sign or an open room the rows start anew.
 		var free := 0
 		for i in n:
@@ -142,7 +171,7 @@ func _hang_windows(push: float, boards: Array, rooms: Array[Rect2]) -> void:
 				continue
 			any = true
 			var c := _look.warm_windows[int(_chance(i + 31, floor_i) * 3.999)].srgb_to_linear()
-			var g := _look.pane_gain * lerpf(0.45, 1.0, _chance(i + 77, floor_i))
+			var g := _look.pane_gain * _gain.x * lerpf(0.45, 1.0, _chance(i + 77, floor_i))
 			# The lamp hangs low: a pane is brighter at its foot, and one in three has a blind half down.
 			var top := lerpf(r.position.y, r.end.y, 0.55 if _chance(i + 13, floor_i) < 0.33 else 1.0)
 			_quad(st, r.position.x, r.end.x, r.position.y, top, Color(c.r * g, c.g * g, c.b * g), 0.55)
@@ -167,11 +196,11 @@ func _hits(r: Rect2, boards: Array, rooms: Array[Rect2]) -> bool:
 func _hang_roof(push: float) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var c := Palette.CELL_ACID.srgb_to_linear() * _look.trim_gain
-	_quad(st, 0.0, _wide, _house.roof - _look.roof_line_bu, _house.roof + _look.roof_line_bu, c, 1.0)
+	var c := Palette.CELL_ACID.srgb_to_linear() * _look.trim_gain * _gain.x
+	_quad(st, 0.0, _wide, _roof - _look.roof_line_bu, _roof + _look.roof_line_bu, c, 1.0)
 	var line := st.commit()
-	_add(line, _at(0.0, 0.0, push + _look.pane_out), _house.roof)
-	_add_wet(line, _at(0.0, 0.0, push + _look.pane_out), _house.roof)
+	_add(line, _at(0.0, 0.0, push + _look.pane_out), _roof)
+	_add_wet(line, _at(0.0, 0.0, push + _look.pane_out), _roof)
 
 
 ## A shape over each of the largest dead signs; on the bare wall when the house had fewer.
@@ -183,7 +212,7 @@ func _hang_neon(push: float, boards: Array) -> void:
 	for i in picked.size():
 		var b: Rect2 = picked[i][0]
 		var shape: Array = shapes[shapes.size() - picked.size() + i]
-		var c: Color = _look.neon_colors[i % _look.neon_colors.size()].srgb_to_linear() * _look.neon_gain
+		var c: Color = _look.neon_colors[i % _look.neon_colors.size()].srgb_to_linear() * _look.neon_gain * _gain.y
 		var side := clampf(minf(b.size.x, b.size.y) * 1.15, _look.neon_size_bu.x, _look.neon_size_bu.y)
 		var mid := b.get_center()
 		var out := float(picked[i][1]) + push + _look.pane_out
@@ -206,8 +235,8 @@ func _paint_mark(push: float, boards: Array, rooms: Array[Rect2]) -> Rect2:
 	var out := push + _look.pane_out
 	for b: Array in boards:
 		out = maxf(out, push + float(b[1]) + _look.pane_out)
-	var z := _house.roof - _look.pane_edge - side
-	while z > _house.ground + _look.pane_first:
+	var z := minf(_roof, _seen) - _look.pane_edge - side
+	while z > _ground + _look.pane_first:
 		var r := Rect2(_wide - _look.pane_edge - side, z, side, side)
 		if r.position.x >= 0.0 and not _hits(r, boards, rooms):
 			var mi := MeshInstance3D.new()
@@ -217,7 +246,7 @@ func _paint_mark(push: float, boards: Array, rooms: Array[Rect2]) -> Rect2:
 			var m := ShaderMaterial.new()
 			m.shader = preload("res://shaders/city/house_mark.gdshader")
 			m.set_shader_parameter(&"paint", Palette.CELL_ACID)
-			m.set_shader_parameter(&"gain", _look.mark_gain)
+			m.set_shader_parameter(&"gain", _look.mark_gain * _gain.z)
 			mi.material_override = m
 			mi.transform = _at(r.get_center().x, r.get_center().y, out)
 			_hang(mi, z, false)
@@ -228,6 +257,9 @@ func _paint_mark(push: float, boards: Array, rooms: Array[Rect2]) -> Rect2:
 
 ## The panes and the roof line in `mesh` upside down in the road.
 func _add_wet(mesh: ArrayMesh, at: Transform3D, z: float) -> void:
+	if _mirrored:
+		_add(mesh, _in_road() * at, z)
+		return
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -235,8 +267,8 @@ func _add_wet(mesh: ArrayMesh, at: Transform3D, z: float) -> void:
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://shaders/city/house_ours_air.gdshader")
 	m.set_shader_parameter(&"emit", _emit * _look.wet_gain)
-	m.set_shader_parameter(&"ground", _house.ground)
-	m.set_shader_parameter(&"reach", (_house.roof - _house.ground) * _look.wet_press * 1.2)
+	m.set_shader_parameter(&"ground", _ground)
+	m.set_shader_parameter(&"reach", (_roof - _ground) * _look.wet_press * 1.2)
 	mi.material_override = m
 	_hang(mi, z, false)
 
@@ -244,7 +276,7 @@ func _add_wet(mesh: ArrayMesh, at: Transform3D, z: float) -> void:
 func _hang(mi: MeshInstance3D, z: float, tube: bool) -> void:
 	add_child(mi)
 	_tubes.append(tube)
-	_from.append(clampf((z - _house.ground) / maxf(_house.roof - _house.ground, 0.01), 0.0, 1.0))
+	_from.append(clampf((z - _ground) / maxf(minf(_roof, _seen) - _ground, 0.01), 0.0, 1.0))
 
 
 func _add(mesh: ArrayMesh, at: Transform3D, z: float) -> void:
@@ -285,17 +317,18 @@ func _tube(line: Array, side: float, c: Color, at: Transform3D, z: float, part: 
 		segs.append(Vector4(p.x, p.y, q.x, q.y))
 	var count := segs.size()
 	segs.resize(SEGS)
-	var spread := 1.3 if part == "tube" else 2.4
+	var spread := 1.3 if part == "tube" or (part == "wet" and _mirrored) else 2.4
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE * side * spread
 	var m := ShaderMaterial.new()
-	m.shader = preload("res://shaders/city/house_tube.gdshader") if part == "tube" else preload("res://shaders/city/house_tube_air.gdshader")
+	var solid := part == "tube" or (part == "wet" and _mirrored)
+	m.shader = preload("res://shaders/city/house_tube.gdshader") if solid else preload("res://shaders/city/house_tube_air.gdshader")
 	m.set_shader_parameter(&"segs", segs)
 	m.set_shader_parameter(&"seg_n", count)
 	m.set_shader_parameter(&"light", Vector3(c.r, c.g, c.b))
 	m.set_shader_parameter(&"thick", _look.neon_tube_bu * 0.5 / side)
 	m.set_shader_parameter(&"spread", spread)
-	if part != "tube":
+	if not solid:
 		m.set_shader_parameter(&"emit", _emit * (_look.wet_gain if part == "wet" else 1.0))
 		m.set_shader_parameter(&"wet", 1.0 if part == "wet" else 0.0)
 	var mi := MeshInstance3D.new()
@@ -308,7 +341,9 @@ func _tube(line: Array, side: float, c: Color, at: Transform3D, z: float, part: 
 
 ## The wet road's mirror: heights upside down under the ground, pressed together so that the whole house answers near its foot.
 func _in_road() -> Transform3D:
-	return Transform3D(Basis(Vector3.RIGHT, Vector3.DOWN * _look.wet_press, Vector3.BACK), Vector3(0.0, _house.ground * (1.0 + _look.wet_press), 0.0))
+	if _mirrored:
+		return Transform3D(Basis.from_scale(Vector3(1, -1, 1)), Vector3.ZERO)
+	return Transform3D(Basis(Vector3.RIGHT, Vector3.DOWN * _look.wet_press, Vector3.BACK), Vector3(0.0, _ground * (1.0 + _look.wet_press), 0.0))
 
 
 ## 0 .. 1 from a place on the wall: the same house, the same windows.
