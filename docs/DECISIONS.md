@@ -10648,6 +10648,11 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - **A room is dimmed by its page's light.** `route_grade.gdshader` threw the view's modulate away, so no page ever dimmed the street; fixed.
 - **Nothing covers the room we walked into:** no blurred city, dressed still, shop facade or pane of glass behind loot, shop or fight.
 - **Open questions for the designer.** Is the elite's 0.23 s of dark still welcome the thirtieth time in a campaign? It is the same length every time now.
+- **The run's street stands in the World** (`WorldRouteView`, `WorldRouteRig`, `WorldRouteData`, `RunWorld`; `StreetRouteConfigData.world.on`, still off: the run's end and the way down from the city have to move over first). The player's rules are `StreetRouteView`'s own, unchanged; only the ground, the camera's stands and the rooms are new.
+- **A room is a hall behind its bay** (`WorldRoom`): built when the camera sets off, gone when it is back in the street or when whoever holds it calls `leave()`. One lamp over the back wall lights it, the kind's colour is that lamp's light. From outside only what the window shows is drawn.
+- **Shutters** are down before every room the run cannot go to now, half of them a hand's breadth open; they roll up where it can go or has been.
+- A run whose rooms do not fit the street of its site is played on the old street, with a warning.
+- Open question for the designer: the campaign has about 30 sites, the city 13 for them. Until there is a list, a site's place is its number in the sorted list of sites, counted round (`WorldRouteData.site_of`): always the same one, but two sites can share a street.
 
 ## 2026-12-30 - A raid comes to hand over the city (F1, F7), and the holder of the city's meshes
 - `CityMeshes` (`scripts/ui/city_meshes/`) builds the city's meshes once for a session, on threads; everyone borrows and nobody changes them. Rules and numbers: `docs/storyboards/city_mesh.md`.

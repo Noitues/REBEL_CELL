@@ -93,3 +93,12 @@ All five boards and all five defaults were approved, with these conditions:
 - Houses that stand in the camera's way dissolve in front of it (`near_cut` in `city_building.gdshader`); the street does not. This is for the generated street only: on group "world"'s real blocks a room must have a free way to its window.
 - Without motion the same end state: the camera stands in the room, no flight.
 - Not reached from the street, so still with today's backdrop: a run resumed inside a room, an event that becomes a fight, HQ runs.
+
+## In the World
+The run's street and its rooms on the real city (`docs/storyboards/WORLD.md`). Pictures: `rooms_world_2.jpg` (choice, overview, way in), `rooms_world_C1.jpg` (the real run, C1). On with `world.on` in `street_route.tres`; labs: `world_route_lab.tscn` (a graph of its own), `rooms_lab.tscn -- --edge=C1 --world=1` (the real run).
+
+| Who asks | What there is |
+|---|---|
+| fight | `room_now().hall` (mesh and material, the back wall is in it), `room()` for `StreetRoomKit.frame_of`, `ring_pose(aspect)`; what hangs in the room is a child of the `WorldRoom` |
+| runend | `dark(share)`, `out_path(world, to)`, `leave()`, `set_walked(k)`; `room_now()` is null in the street |
+| world | `WorldRouteData.kinds_of(graph)` for `prepare_street`, `site_of(world, corp, id)` |

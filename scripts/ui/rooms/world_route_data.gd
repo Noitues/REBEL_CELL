@@ -14,11 +14,6 @@ var _aspect := 16.0 / 9.0
 var _free := Rect2(0, 0, 1, 1)
 
 
-## The route of the run of `session` on the World's street at `p_site`; the street has to be asked for before (`World.prepare_street`).
-static func on(world: World, p_site: int, session: NetrunSession, corp: String) -> WorldRouteData:
-	return of_graph(world, p_site, NetrunArtExport.run_graph_json(session.run.map, NetrunArtExport.run_id(session.run)), corp)
-
-
 ## The route of `graph` (`NetrunArtExport.run_graph_json`) there.
 static func of_graph(world: World, p_site: int, graph: Dictionary, corp: String) -> WorldRouteData:
 	var d := WorldRouteData.new()
@@ -54,34 +49,47 @@ func set_picture(size: Vector2, usable: Rect2) -> void:
 	_states.clear()
 
 
-func _place() -> void:
+## The bay of every node of `graph`: its step along the street, its place in the step from below up; alone in its step it is in the middle.
+static func bays_of(graph: Dictionary) -> Dictionary:
 	var by_layer := {}
-	for n: Dictionary in run_graph["nodes"]:
-		var layer := int(n["layer"])
-		if not by_layer.has(layer):
-			by_layer[layer] = []
-		(by_layer[layer] as Array).append(n)
-		node_ids.append(String(n["id"]))
-	var rooms := {}
+	for n: Dictionary in graph["nodes"]:
+		if not by_layer.has(int(n["layer"])):
+			by_layer[int(n["layer"])] = []
+		(by_layer[int(n["layer"])] as Array).append(n)
 	var layers: Array = by_layer.keys()
 	layers.sort()
+	var out := {}
 	for step in layers.size():
 		var row: Array = by_layer[layers[step]]
 		row.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["index"]) < int(b["index"]))
 		for i in row.size():
-			var bay := "r%d_%d" % [step, 1 if row.size() == 1 else i]
-			var q := _street.fronts.bay(bay)
-			if q.is_empty():
-				bay = "r%d_%d" % [step, i]
-				q = _street.fronts.bay(bay)
-			if q.is_empty():
-				error = "the street at site %d has no room for %s" % [site, row[i]["id"]]
-				return
-			var corners := PackedVector3Array()
-			for p: Array in q["front"]:
-				corners.append((q["place"] as Transform3D) * Vector3(p[0], p[2], -float(p[1])))
-			rooms[String(row[i]["id"])] = {"bay": bay, "bld": q["house"], "front": q["front"], "back": q["back"], "corners": corners, "u": q["u"],
-				"kind": row[i]["type"], "elite": row[i]["elite"]}
+			out[String(row[i]["id"])] = "r%d_%d" % [step, 1 if row.size() == 1 else i]
+	return out
+
+
+## What `World.prepare_street` has to know of the run: bay -> {kind, elite}.
+static func kinds_of(graph: Dictionary) -> Dictionary:
+	var bays := bays_of(graph)
+	var out := {}
+	for n: Dictionary in graph["nodes"]:
+		out[bays[String(n["id"])]] = {"kind": n["type"], "elite": n["elite"]}
+	return out
+
+
+func _place() -> void:
+	var bays := bays_of(run_graph)
+	var rooms := {}
+	for n: Dictionary in run_graph["nodes"]:
+		var id := String(n["id"])
+		node_ids.append(id)
+		var q := _street.fronts.bay(bays[id])
+		if q.is_empty():
+			error = "the street at site %d has no room for %s" % [site, id]
+			return
+		var corners := PackedVector3Array()
+		for p: Array in q["front"]:
+			corners.append((q["place"] as Transform3D) * Vector3(p[0], p[2], -float(p[1])))
+		rooms[id] = {"bay": bays[id], "bld": q["house"], "front": q["front"], "back": q["back"], "corners": corners, "u": q["u"], "kind": n["type"], "elite": n["elite"]}
 	var edges: Array = []
 	for e: Dictionary in run_graph["edges"]:
 		edges.append({"a": e["a"], "b": e["b"], "path": _link(rooms[e["a"]]["corners"], rooms[e["b"]]["corners"])})

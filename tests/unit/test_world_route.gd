@@ -3,7 +3,7 @@ extends GutTest
 ## goes from the street into the hall and back. Headless: the end states and the poses.
 
 const Lab := preload("res://tools/transition_lab/world_route_lab.gd")
-const SITE := 13
+const SITE := 1
 
 var _world: World
 var _view: WorldRouteView
@@ -12,7 +12,7 @@ var _view: WorldRouteView
 func before_all() -> void:
 	_world = World.of_session()
 	RunWorld._open(_world, Vector2(1280, 720))
-	_world.prepare_street(SITE, 7)
+	_world.prepare_street(SITE, 7, WorldRouteData.kinds_of(Lab.graph()))
 	_world.street.finish()
 	_world._joined()
 

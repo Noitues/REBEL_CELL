@@ -6,6 +6,7 @@ extends RefCounted
 
 ## Tests and labs: played on the World whatever the look data says.
 static var forced := false
+static var _kinds: Dictionary = {}
 
 
 ## True when runs are played on the World (`StreetRouteConfigData.world.on`).
@@ -19,7 +20,11 @@ static func route(session: NetrunSession, corp: CorporationData, size: Vector2) 
 	_open(world, size)
 	var site := WorldRouteData.site_of(world, corp, session.run.site_id)
 	var graph := NetrunArtExport.run_graph_json(session.run.map, NetrunArtExport.run_id(session.run))
-	world.prepare_street(site, hash(String(session.run.site_id)))
+	var kinds := WorldRouteData.kinds_of(graph)
+	if world.street != null and _kinds != kinds:
+		world.drop_street()  # another run at the same place has other rooms
+	_kinds = kinds
+	world.prepare_street(site, hash(String(session.run.site_id)), kinds)
 	return WorldRouteData.of_graph(world, site, graph, String(corp.id))
 
 

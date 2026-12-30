@@ -38,6 +38,10 @@ uniform vec2 lamp_far = vec2(6.0, 18.0);
 uniform float lamp_rest = 0.1;
 uniform float lamp_gain = 1.7;
 uniform vec3 lamp_tint : source_color = vec3(1.0);
+// A hall behind a window: from outside only what is seen through the window is there (the hall is wider than it, and may stand beside an alley).
+// Its middle and half its size, the mesh's own axes; 0 = no window.
+uniform vec3 window_mid = vec3(0.0);
+uniform vec2 window_half = vec2(0.0);
 // The kind's sticker on the door or the wall, and the Cell's own, slapped on every room we have been through.
 uniform sampler2D mark : source_color, filter_linear_mipmap, repeat_disable;
 uniform float mark_k = 1.0;
@@ -54,11 +58,13 @@ uniform vec3 ink : source_color = vec3(0.012, 0.01, 0.022);
 varying flat vec4 face;
 varying vec3 v_w;
 varying vec3 v_l;
+varying flat vec3 v_eye;
 varying flat float v_bu;
 
 void vertex() {
 	face = CUSTOM0;
 	v_l = VERTEX;
+	v_eye = (inverse(MODEL_MATRIX) * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz;
 	v_bu = length(MODEL_MATRIX[0].xyz);
 	v_w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
@@ -135,6 +141,12 @@ vec3 store(vec2 uv, vec3 ray, vec2 size, float half_w, float deep, float px) {
 
 void fragment() {
 	int surf = int(face.x + 0.5);
+	if (window_half.x > 0.0 && v_eye.z > window_mid.z && v_l.z < window_mid.z - 0.03) {
+		vec2 through = mix(v_eye, v_l, (v_eye.z - window_mid.z) / (v_eye.z - v_l.z)).xy - window_mid.xy;
+		if (abs(through.x) > window_half.x || abs(through.y) > window_half.y) {
+			discard;
+		}
+	}
 	vec2 size = max(face.yz, vec2(0.001));
 	vec2 uv = UV;
 	vec2 f = uv / size;
