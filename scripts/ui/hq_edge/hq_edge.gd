@@ -20,6 +20,10 @@ var _playing := false
 var _knocks: Array[Vector2] = []  # when, how strong
 
 
+func _ready() -> void:
+	WorldPanels.here(self, &"city")
+
+
 ## Lays the sequence over `p_world`; it stands on its first picture until `play`. The street at their HQ is best built before (`World.prepare_street`).
 func setup(p_world: World, p_facts: HqFacts) -> void:
 	world = p_world

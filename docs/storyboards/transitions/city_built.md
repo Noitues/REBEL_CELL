@@ -22,7 +22,7 @@ All times, sizes and places: `content/config/city_view_look.tres`. The rules' st
 
 ## The light (judged beside `plates/city_night.jpg`: `city_plate.jpg`)
 Main roads and the ring are rivers of warm light, all others creeks. Thousands of small warm windows on both sides; tubes and signs only in the heart of a quarter, on our ground. Mean brightness of 255 at REST, signs and lamps left out: ours 66, theirs in open tiers 36, tiers not open yet 26, nobody's 25; red lamps on some high roofs, Solace green on the great blocks. The water has a net of light that moves; what is far off lies in haze; a green beam stands on their HQ.
-Not as good as the plate: no curved roads or bridges of light (the browser city has straight streets), their HQ (`GenomeCore`, shared by all views, 200 m wide) is thin from here, so its five lengths are hard to tell apart, the green of their district is only on its great blocks.
+Not as good as the plate: no curved roads or bridges of light (the browser city has straight streets), their HQ (`GenomeCore`, shared by all views, 200 m wide) is thin from here; so from far off its lengths part by 6 px of dark, one that burns is green all over and one that is out is bare grey stone, the green of their district is only on its great blocks.
 
 ## Districts
 `make_districts.py` reads `tools/raid_board_lab/fixtures/world_1.json` (written by the browser rules): 14 districts by the rules' number, our HQ = 0. `districts.png`: red = number + 1, 0 = nobody's; green = houses are near, only there a street has light. "No place" is `CityViewModel.NOWHERE`. Their HQ is no district there: number 30, placed by eye. The boss and its powers come with the model; which power hangs at which height of the tower is the lab's order (`POWERS`), not a rule.
@@ -49,6 +49,19 @@ The older lab (`tools/city_view_lab/city_view_lab.tscn` with `CityViewStage`, `C
 ## Fresh readers (subagents)
 Named by all: whose ground is whose, who goes where, who is free, money, what REPAIR changes, PULL OUT with its price and its raid (8 to 10 of 10), and since round 3 why somebody is locked (9).
 Still open: their ground reads as asleep, not as hostile (not asked again since the light is new); why ground is shut; what the boss loses, TIER, UPGRADE.
+
+## What a frame costs
+At 1280 x 720, by `--edge=measure` (lines that start with MEASURED):
+
+| Moment | Scripts (`_process`) | City: draw calls, triangles | Whole frame: draw calls |
+|---|---|---|---|
+| REST | 0.03 ms | 13, 208 000 | 241 |
+| Camera on its way | 0.5 ms, worst 0.8 | 4, 147 000 | 213 |
+| Picked | 0.03 ms | 4, 147 000 | 228 |
+| Raid at hand | 0.03 ms | 13, 208 000 | 233 |
+
+The time in `_draw` is not in it. **The graphics card is not measured:** this machine draws in software (370 to 490 ms a frame), which says nothing about a player's. On a real card, from the repository's folder:
+`python tools/run_windowed.py --allow-main-checkout --log city_measure.log -- res://tools/transition_lab/city_lab.tscn -- --edge=measure`
 
 ## Not done
 The real campaign; sounds; the order paper; a return from a run (E1) and the raid (F2, F6), which are other groups'. The panels' stickers are not drawn here; their room is free. No human reader yet.

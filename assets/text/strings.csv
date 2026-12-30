@@ -711,7 +711,6 @@ Covers %d%% of this slice: it acts on the whole slice.,Covers %d%% of this slice
 Crew,Crew
 Crew:,Crew:
 Crew: %d (Stationed: %d),Crew: %d (Stationed: %d)
-"Crew: who we are, deck and talents","Crew: who we are, deck and talents"
 Cycle Price,Cycle Price
 Cycle target,Cycle target
 Cycles,Cycles
@@ -1244,7 +1243,6 @@ HQ BOSS,HQ BOSS
 HQ MECHANIC,HQ MECHANIC
 HQ STEP,HQ STEP
 HQ: %s,HQ: %s
-HQ: what is ours,HQ: what is ours
 HUB,HUB
 HUB BREACH,HUB BREACH
 HUB CORE,HUB CORE

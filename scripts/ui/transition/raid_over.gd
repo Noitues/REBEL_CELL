@@ -48,6 +48,7 @@ func play(p_city: CityView, p_board: RaidBoardView, raid: String, before: CityVi
 		_finish()
 		return
 	MotionSkip.register(self)
+	WorldPanels.here(self, &"moving")
 	show_at(0.0)
 
 
@@ -124,6 +125,7 @@ func _input(event: InputEvent) -> void:
 func _finish() -> void:
 	_on = false
 	close()
+	WorldPanels.left(self)
 	ended.emit()
 
 
