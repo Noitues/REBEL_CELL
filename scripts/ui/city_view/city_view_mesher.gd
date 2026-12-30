@@ -41,14 +41,17 @@ var _mid := Vector2.ZERO
 var _half := 0.0
 var _top := 0.0
 var _seed := 0.0
+var _map: CityBlockMap
+var _block := -1
 
 
 func _init(p_metre: float) -> void:
 	metre = p_metre
 
 
-## The masses of all blocks of `city`.
-func masses(city: RaidBoardCity) -> ArrayMesh:
+## The masses of all blocks of `city`. With `map` each says it stands on its own block's ground, so that it changes with that block.
+func masses(city: RaidBoardCity, map: CityBlockMap = null) -> ArrayMesh:
+	_map = map
 	var houses := {}  # cell -> [[middle, height, area]]
 	var great: Array[int] = []
 	for i in city.footprints.size():
@@ -73,6 +76,7 @@ func masses(city: RaidBoardCity) -> ArrayMesh:
 				var side := (line[k + 1] - line[k]).orthogonal().normalized() * AVENUE
 				wide.append(PackedVector2Array([line[k] - side, line[k + 1] - side, line[k + 1] + side, line[k] + side]))
 	for b in city.blocks.size():
+		_block = b
 		var held := false
 		for i in great:
 			if Geometry2D.is_point_in_polygon(_middle(city.footprints[i]), city.blocks[b]):
@@ -238,6 +242,7 @@ const RIM := 12.0
 
 ## Streets as ribbons: UV = metres along, -1 to 1 across; UV2 = its number, its kind (as RaidBoardCity.Kind; 9 = the highway).
 func streets(city: RaidBoardCity, deck_height: float) -> ArrayMesh:
+	_map = null
 	for i in city.courses.size():
 		if city.kinds[i] != RaidBoardCity.Kind.TUNNEL:
 			var wide := AVENUE * 0.8 if city.kinds[i] == RaidBoardCity.Kind.AVENUE else STREET * 0.72
@@ -265,7 +270,7 @@ func _ribbon(line: PackedVector2Array, half: float, up: float, n: int, kind: int
 
 func _whose(poly: PackedVector2Array, up: float, n: int) -> void:
 	var box := PencilShapes.bounds(poly)
-	_mid = box.get_center() * metre
+	_mid = (_map.own_middle(box.get_center(), _block) if _map != null else box.get_center()) * metre
 	_half = minf(box.size.x, box.size.y) * 0.5
 	_top = up
 	_seed = float(posmod(n, 997))

@@ -387,6 +387,8 @@ func test_options_opened_and_closed_five_times_leave_no_controls() -> void:
 	var p0 := SettingsPanel.new()
 	holder.add_child(p0)
 	p0.free()
+	if is_instance_valid(World._session) and World._session.street != null:
+		World._session.street.finish()  # an earlier fight's street still goes up off the tree, piece by piece
 	await _frames(2)
 	var nodes := Performance.get_monitor(Performance.OBJECT_NODE_COUNT)
 	var orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)

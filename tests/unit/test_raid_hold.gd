@@ -121,7 +121,7 @@ func _until_it_leaves(key: StringName) -> float:
 
 
 func test_each_trap_takes_as_long_as_its_board_says() -> void:
-	var boards := {&"FOAM": 2.9, &"FOAM_LATER": 2.3, &"FIRE_ALONE": 2.6, &"FIRE_ALONE_LATER": 2.0, &"JAM": 3.0, &"JAM_LATER": 2.2, &"JAM_ALONE": 2.4}
+	var boards := {&"FOAM": 2.6, &"FOAM_LATER": 2.3, &"FIRE_ALONE": 2.6, &"FIRE_ALONE_LATER": 2.0, &"JAM": 3.0, &"JAM_LATER": 2.2, &"JAM_ALONE": 2.4}
 	for key: StringName in boards:
 		assert_almost_eq(_until_it_leaves(key), boards[key], 0.01, key)
 
@@ -272,22 +272,23 @@ func test_the_camera_leaves_when_nothing_is_in_reach() -> void:
 	assert_false(view.at_event())
 
 
-func test_the_camera_goes_on_to_the_others_and_the_name_leaves_with_the_first() -> void:
+func test_the_name_of_a_flashover_comes_once_to_the_last_who_burn() -> void:
 	var view := _at_the_foam()
 	view.show_frame(12)
 	_play_on(view, 1.0)
 	view.show_frame(13)
 	var t := 0.0
-	var alone := false  # the others have their loop, and nobody wears the name of the first
-	while t < 8.0 and view.at_event():
+	var acts := {}
+	while t < 9.0 and view.at_event() and not view.marks._edges.has("combo1"):
 		_play_on(view, 0.05)
 		view.stage._process(0.05)
 		view.stage.effects._process(0.05)  # the fire runs on
 		t += 0.05
-		if view.marks._edges.has("combo1") and not view.marks._edges.has("combo0"):
-			alone = view.marks._name_by == RaidBoardMarks.GONE
-			for p: Vector2 in view._points_of("rest"):
-				assert_true(view.stage.room().has_point(view.stage.pixel(p)), "each of them is in the picture")
-			break
-	assert_true(alone)
+		assert_false(view.marks._edges.has("combo0"), "no loop round the first: it has no name yet")
+	assert_true(view.marks._edges.has("combo1") and (view.marks.get_node("ComboName") as RaidSticker).visible)
+	for p: Vector2 in view._points_of("rest"):
+		assert_true(view.stage.room().has_point(view.stage.pixel(p)), "each of them is in the picture")
 	assert_eq(view._points_of("rest").size(), view._points_of("all").size() - 1)
+	for id: int in [1, 3, 4]:
+		acts[view.stage.figures._states[id]["name"]] = true
+	assert_eq(acts.size(), 3, "no two of them do the same")

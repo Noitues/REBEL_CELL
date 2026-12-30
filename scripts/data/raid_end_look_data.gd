@@ -142,8 +142,7 @@ extends Resource
 @export var fell_stamp: float = 0.5
 @export var fell_lands: float = 0.16
 @export var fell_over: float = 0.9
-## The board is left: how long the camera takes from the door, the report down, the panels out, when the blueprint goes and is gone, all of it.
-@export var leave_door: float = 0.75
+## The board is left: the report down, the panels out, when the blueprint goes and is gone, all of it.
 @export var leave_report: float = 0.2
 @export var leave_panels: float = 0.35
 @export var leave_plan: float = 0.3
