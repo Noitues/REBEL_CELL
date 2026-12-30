@@ -446,6 +446,7 @@ func test_the_board_is_left_with_what_the_city_needs() -> void:
 	for raid: String in ["found", "spoils", "held", "stay"]:
 		var view := _board(raid, 0)
 		view.show_frame(view.model.frames.size() - 1, true)
+		var stood := CityPose.of(view.stage.camera)
 		var got: Array[RaidOverRecord] = []
 		view.left.connect(func(r: RaidOverRecord) -> void: got.append(r))
 		view.leave_board()
@@ -465,7 +466,13 @@ func test_the_board_is_left_with_what_the_city_needs() -> void:
 		assert_eq(r.embers.size(), 1 if raid == "spoils" else 0)
 		assert_eq(r.holds, raid == "held")
 		assert_eq(r.people.size(), 1 if raid in ["found", "stay"] else 0)
-		assert_almost_eq(float(r.pose["pitch"]), view.look.pitch_deg, 0.01, "from the map, not the door")
+		if raid == "held":  # the last picture is the house's: from there it goes on
+			assert_gt(view.stage.near(), 0.9)
+			assert_true(CityPose.of(view.stage.camera).same_as(stood), "the camera has not moved")
+			assert_gt((last["half"] as Vector2).y, view.marks.mark_size(true).y, "the loop is as large as the house")
+			assert_lt(view.stage.pixel(last["under"]).distance_to(view.size * 0.5), 640.0)
+		else:
+			assert_almost_eq(float(r.pose["pitch"]), view.look.pitch_deg, 0.01, "from the map: there it was chosen what is kept")
 		assert_eq(view.marks.modulate.a, 0.0)
 		assert_false(view.leaving())
 
@@ -476,7 +483,7 @@ func test_a_press_leaves_the_board_at_once() -> void:
 	view.leave_board()
 	_endings(view).complete_motion()
 	assert_signal_emit_count(view, "left", 1)
-	assert_eq(view.stage.near(), 0.0)
+	assert_eq(view.stage.near(), 1.0, "at the house, where its ending stood")
 
 
 func _board_at(raid: String, i: int) -> RaidBoardView:
