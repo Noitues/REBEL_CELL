@@ -10569,3 +10569,8 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   with a hot core, and nothing neon is left on units. Flames keep off the unit they hold, which has a pale rim; its symbol stays red when it is hit. False orders are thrown on the road in lines. Foam is small lumps on
   big ones, darker away from where it burst. At the end their symbols fade and the site's name stands clear of the loop.
 
+## 2026-12-30 - The city tells what changed (storyboard E2, group "answer")
+- New pure classes: `CityShown` (what the city shows of the campaign) and `CityNews.between(before, now, look, rest_moves)`, an ordered list of `CityNewsItem` with times. The order is fixed: ground, person, boss power,
+  choice at our HQ, recruit, Heat, then new lamps / tier / their HQ or a raid, never both. Only what changed is told; the state is true before it is told.
+- New schema `scripts/data/city_news_look_data.gd` (`CityNewsLookData`, rule 8; smoke check `_city_news_look`) with every time and look number; `content/config/city_news_look.tres`. No rule depends on it.
+- Not in the game yet: only `tools/transition_lab/answer_lab.tscn` plays it.
