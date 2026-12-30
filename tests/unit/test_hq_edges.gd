@@ -85,6 +85,16 @@ func test_from_the_gate_it_goes_on_to_where_a_run_begins() -> void:
 		share += 0.04
 
 
+func test_a_won_city_is_lit_to_the_shore_and_the_next_campaign_begins_dark() -> void:
+	var won := HqWon.new()
+	await _play(won, _facts())
+	for id in HqFacts.everywhere():
+		assert_eq(_world._fronts[id].w > 0.0, not id in _facts().ours, "a front runs through all that was not ours: %d" % id)
+	await _play(HqApproach.new(), _facts())
+	assert_eq(_world.core.ours(), Vector2.ZERO)
+	assert_true(HqFacts.everywhere().all(func(id: int) -> bool: return _world._fronts[id] == Vector4.ZERO), "no light of the last one is left")
+
+
 func test_the_last_room_goes_with_its_sequence() -> void:
 	var e := HqWon.new()
 	add_child(e)
