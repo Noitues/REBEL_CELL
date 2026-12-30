@@ -88,7 +88,7 @@ All five boards and all five defaults were approved, with these conditions:
 | Rest, workshop, cache | as before | the page | 0.8 |
 | Out, any room (C6, D2) | backwards out of the window and on to the next block | loot and the shop's board stay lying in the room and shrink with its wall | 0.8 |
 
-- Gone: `RoomDoor` and its shader, the leaves that shut in D2, the picture swapped behind a door, the second city behind a fight entered from the street. The doors on the back walls stay: they are scenery and stay shut.
+- Gone: `RoomDoor` and its shader, the leaves that shut in D2, the picture swapped behind a door, the second city behind a fight entered from the street. The doors on the back walls stay as scenery and stay shut, but for the one a won fight opens (below).
 - `NetrunScene.room_behind()` says that the room is the place of the page. Group "fight": `CombatScene.stand_in_room()` is where the ring comes in.
 - Houses that stand in the camera's way dissolve in front of it (`near_cut` in `city_building.gdshader`); the street does not. This is for the generated street only: on group "world"'s real blocks a room must have a free way to its window.
 - Without motion the same end state: the camera stands in the room, no flight.
