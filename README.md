@@ -13,3 +13,4 @@
 | carfire_map | middle 32-33, map |
 | jam_held_first, jam_held_later, jam_map | jamheld 4 |
 | jam_empty_first_old_new | orders 6 |
+| flashover_camera_stays | turn, from START to the end (raid_turn_mock --part=run): the camera stays between foam and fire; a trial, the lines are not on the branch yet |
