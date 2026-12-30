@@ -69,6 +69,7 @@ func _seat() -> void:
 	for c: RaidBurnCard in cards.values():
 		var off := i - (n - 1) * 0.5
 		c.position.x = size.x * 0.5 + off * (RaidBurnCard.SIZE.x + GAP) - RaidBurnCard.SIZE.x * 0.5
+		c.position.y = size.y - c.out  # at the lower edge from the first frame
 		c.pivot_offset = Vector2(RaidBurnCard.SIZE.x * 0.5, RaidBurnCard.SIZE.y)
 		c.rotation_degrees = off * TILT
 		i += 1
