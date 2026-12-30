@@ -10594,6 +10594,27 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - A choice that waits is made in the city only; elsewhere the open slot is shown. One sign for it everywhere: two lime chevrons (`ChoiceMark`).
 
 
+## 2026-12-30 - Slow-burn raid: how it ends (group "raidend", boards `docs/storyboards/raid/group_4_endings.md`)
+- New schema `scripts/data/raid_end_look_data.gd` (`RaidEndLookData`, `content/config/raid_end_look.tres`; rule 8, smoke check `_raid_end_look`): sizes, colours and times of a raid's end. It is apart from `RaidBoardLookData` because that
+  file was being changed for FLASHOVER at the same time.
+- The house at the site is `RaidBoardHouse` (built by `RaidHouseKit`), on a lot that `RaidBoardLot.find` takes beside the streets of the raid: always the same one, clear of every street, its front to the street or its end to it with a yard.
+  `RaidBoardModel.lots` keeps that ground free of the city's own houses; with no lots the city is as before. One house per kind of site; the HQ is the tallest and has the pink sign.
+- Its windows tell the end: amber = ours, cold white = they are inside, orange = we burned it, dark = nobody. Whole floors turn, from the street up; a share is never rounded to none or to all. Its fire lights the road paler than it burns, as red is theirs.
+- It is not in the raid's view yet: `RaidBoardHideout` stands until FLASHOVER is joined. Seen in `tools/transition_lab/raidend_lab.tscn -- --edge=house|hq`.
+- The raid report is 460 px wide with large rows and is told on one clock (`report_*` in `RaidEndLookData`): paper, evidence counted while its sheets land, HQ, people and places, verdict, a lost upgrade; then `told_all` (what leads on may come). A press shows
+  the end. It reads four fields the recordings do not have yet: `people` ([{who, gone}]), `places` ([{name, taken}]), `holds` (the HQ was the target and stands); a lost upgrade comes through `lose()`.
+- Spoils. What stays is `RaidBoardSpoils`, a layer of its own over the map: each play lands as the piece that did it (`keep[].piece`, not in the recordings yet; without it the work comes at once), turns over into its work, and while it is pointed at a yellow
+  ring goes round every place it takes. A press that ends the dealing never chooses. Stickers whose places are close lie beside each other. The upgrade pick now does what its foot says: what is not picked falls off, what is given up drops out and the new one
+  lies in its gap, a higher rank lands on the one below. With `leaves` the sheet goes by itself (`over`), without NEXT. At the door STAY comes 0.2 s after GET OUT.
+- Burning is told apart from amber by more than colour: flames out of its windows and smoke off its roof (`RaidHouseFire`, with the board's flame and smoke shaders), walls gone black, a restless street. The searchers' white falls on the street and, through
+  `raid_body.gdshader`'s new `door_at` / `door_color` (0 = as before), on the units at the door.
+- The report has rows only for the places the last raid went for, though a result names every place; the HQ row is what it had against what it has; who stayed behind is told so (STAYED BEHIND), an HQ at nothing reads 0% LEFT.
+- A person's row in the report has their photo (CAUGHT is a person, LOST a place and their stamp; TAKEN only ever means ours); the paper keeps 20 px off the house; the upgrade pick leaves 45 % of the raid visible; at the end no BLACKOUT hides the house (`RaidBoardHouse.end_dark`).
+- `RaidBoardEndings` joins them to the raid's view: every site a raid goes for has its house from the start (a raid without room for one at its last site ends as before), the camera lands on it, and one clock tells found, burned, held, HQ hurt or HQ fallen before the report. A press shows the end of it with the whole report.
+- With a house up close, the round site sign, the digits of the lost site and the marks' own cross or loop are not drawn: the house says it. An HQ that stands is no longer crossed out.
+- When the HQ is at 0 there is no report, only NEXT; the campaign's end tells it.
+- After KEEP the board goes on by itself once the kept play stands or all are gone; the plays are pressed on their stickers, no longer on the map's marks.
+
 ## 2026-12-30 - How a netrun ends: TAKEN and DOWN on the street (storyboards D3, D4)
 - A won or lost run no longer ends on a page of numbers. Its last picture stands on the street of the run (`RunEndStage`): TAKEN when it
   was won (the house goes dark, then lights up ours, the runner's photo at the door), DOWN when the runner is lost (the photo runs empty).

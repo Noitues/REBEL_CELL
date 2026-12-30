@@ -6,6 +6,8 @@ render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_always;
 // CUSTOM0.xyz = how far the point is from each hard edge of its triangle, .w = 1 when it says so (raid_kit.py).
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "raid_board.gdshaderinc"
+uniform vec4 door_at = vec4(0.0); // the searchers' light out of a house (RaidBoardHouse.shine_on): world x, y, z, how far it reaches; none = 0
+uniform vec3 door_color = vec3(0.0);
 uniform float hot = 0.0;
 uniform vec3 rim_color : source_color = vec3(1.0, 0.66, 0.26);
 uniform float dim = 1.0; // what a blackout leaves of its paint
@@ -84,6 +86,12 @@ void fragment() {
 		vec3 flames = rb_fire_on(at, way, rc_time(TIME)), all_round = rb_fire(at.xz, rc_time(TIME));
 		paint *= mix(vec3(1.0), vec3(0.75, 0.4, 0.34), clamp(dot(all_round, vec3(1.2)), 0.0, 1.0) * (1.0 - 0.75 * hot)); // beside a fire what it does not reach is dark and red
 		paint += (bare + 0.05) * flames * 4.6;
+		if (door_at.w > 0.0) {
+			vec3 to = door_at.xyz - at;
+			float near = 1.0 - length(to.xz) / door_at.w, face = dot(way, normalize(to));
+			float rim = step(0.6, 1.0 - abs(dot(way, normalize(INV_VIEW_MATRIX[2].xyz)))) * step(-0.35, face); // it stands behind them: their edges take it
+			paint += (bare + 0.06) * door_color * (near > 0.45 ? 1.0 : (near > 0.0 ? 0.5 : 0.0)) * ((face > 0.45 ? 1.0 : (face > -0.1 ? 0.45 : 0.0)) + 1.6 * rim);
+		}
 		// ink along the hard edges, never thinner than a pixel can show
 		if (far.w > 0.5) {
 			vec3 px = max(fwidth(far.xyz), vec3(1e-6));

@@ -168,11 +168,12 @@ func open(p_model: RaidBoardModel, at: int = 0, arrive: bool = false, seen: Arra
 	_in_takes = look.zoom_seconds
 	_stop()
 	_looked.clear()
-	marks.own_pyre = not _taken(RaidBoardPart.PYRE)
-	marks.own_plays = not _taken(RaidBoardPart.KEEP)
+	marks.houses.clear()
 	marks.parts = _parts
 	for p in _parts:
 		p.opening(model)
+	marks.own_pyre = not _taken(RaidBoardPart.PYRE)  # after `opening`: whether a part can depends on the raid
+	marks.own_plays = not _taken(RaidBoardPart.KEEP)
 	stage.show_raid(model, size)
 	for p in _parts:
 		p.built(stage)
@@ -203,6 +204,16 @@ func hold(on: bool) -> void:
 	held = on
 	process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
 	stage.freeze(on)
+
+
+## Whoever watches how a raid ends wants its result now: the camera is at the door, all of it is told.
+func tell_now() -> void:
+	if _report_in == INF:
+		return
+	_in = _goal
+	_pan = 1.0
+	stage.push(_close, _in)
+	_report(true)
 
 
 ## NEXT may be there now (for a part whose `lets_next` said no before).
@@ -280,6 +291,8 @@ func show_frame(i: int, jump: bool = false) -> void:
 		_put(true)  # the raid is over: its pieces are gone, they do not go
 		if _frame.has("offer") and not _taken(RaidBoardPart.GAIN):
 			pick.open(model.book, _frame, jump)
+		for p in _parts:
+			p.aftermath(_frame, jump)
 		return
 	var q := event.of(before, _frame) if not jump else {}
 	if not q.is_empty() and q["dives"] and not Settings.reduce_motion and (q["what"] != RaidBoardEvent.WALL or _zoom < 0):
