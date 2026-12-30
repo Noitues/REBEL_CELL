@@ -3,6 +3,9 @@ extends GutTest
 ## Its cue lists and numbers are in content/config/raid_shots/hand.tres.
 
 const SHOTS := preload("res://content/config/raid_shots/hand.tres")
+const DIR := "res://tools/raid_board_lab/fixtures/"
+
+static var _city: RaidBoardCity
 
 
 func test_its_lists_are_whole_and_on_the_board() -> void:
@@ -10,3 +13,163 @@ func test_its_lists_are_whole_and_on_the_board() -> void:
 	assert_eq(RaidBoardCues.faults(SHOTS.lists), [] as Array[String])
 	for key: StringName in SHOTS.lists:
 		assert_eq(RaidBoardView.LOOK.list(key), SHOTS.lists[key], "%s stands in no other file" % key)
+
+func before_all() -> void:
+	_city = RaidBoardCity.read(DIR + "city.json")
+
+
+func after_all() -> void:
+	_city = null
+
+
+func after_each() -> void:
+	Settings.reduce_motion = false
+
+
+func _view(raid: String, at: int) -> RaidBoardView:
+	var view := RaidBoardView.new()
+	add_child_autofree(view)
+	view.size = Vector2(1280, 720)
+	view.open(RaidBoardModel.read(DIR + "raid_%s.json" % raid, _city, RaidBoardBook.read(DIR + "book.json")), at)
+	return view
+
+
+func _part(view: RaidBoardView, kind: String) -> RaidBoardPart:
+	return view.get_node(kind)
+
+
+func _n(key: StringName) -> float:
+	return SHOTS.numbers[key]
+
+
+func test_a_piece_in_hand_lights_where_it_may_go_and_goes_down_with_a_corner_up() -> void:
+	var view := _view("hand", 4)
+	var placing: RaidBoardPlacing = _part(view, "RaidBoardPlacing")
+	assert_true(view._taken(RaidBoardPart.SLOTS), "no rings")
+	view._hold(RaidBoardHands.WALL)
+	view._process(_n(&"LIT"))
+	view._process(_n(&"PICK"))
+	assert_eq(placing._streets, view.marks.hands.streets(view.model.frames[4]))
+	assert_eq(view.stage._ways_share, 1.0)
+	assert_eq(view.hushed, _n(&"HUSHED"))
+	var place := view.stage.pixel(view.model.middle(13)[0])
+	view.carry(place + Vector2(12, 0))
+	view._process(_n(&"MAGNET_SECONDS"))
+	assert_true(view.marks.pointed["ok"])
+	assert_almost_eq(placing._at.distance_to(place), 12.0 * (1.0 - _n(&"MAGNET")), 0.1, "its place draws it")
+	view.show_frame(5)
+	assert_eq(placing.curl_of("s13"), 0.0, "flat while it slaps down")
+	view._process(view.look.slap_seconds + _n(&"CURL_UP"))
+	assert_almost_eq(placing.curl_of("s13"), _n(&"CURL"), 0.001)
+	assert_eq(view.stage._ways_share, 0.0, "the streets rest again")
+	assert_eq(placing._flights, [] as Array[Dictionary], "it went on the map, not back")
+	assert_true(RaidBoardPlacing.placed(view.model.frames[10]).is_empty(), "after START nothing can be taken off")
+
+
+func test_the_line_answers_after_the_slap_and_a_piece_taken_off_flies_to_its_card() -> void:
+	var view := _view("hand", 4)
+	var placing: RaidBoardPlacing = _part(view, "RaidBoardPlacing")
+	var way: Array = view.marks.route._lines[0]["way"]
+	view.show_frame(5)
+	view._process(_n(&"LINE_AFTER") - 0.05)
+	view.marks._process(_n(&"LINE_AFTER") - 0.05)
+	assert_eq(view.marks.route._lines[0]["way"], way)
+	view.marks._process(0.1)
+	assert_ne(view.marks.route._lines[0]["way"], way)
+	view.show_frame(6)
+	assert_eq(placing._flights.size(), 1)
+	var card: RaidBoardCard = view.cards["WALL"]
+	assert_lt(card.landed(card._count - 1), 0.0, "its pip is not back yet")
+	card._process(_n(&"OFF") + _n(&"FLY") + RaidBoardCard.PIP_SECONDS)
+	assert_eq(card.landed(card._count - 1), 1.0)
+	view._process(_n(&"OFF") + _n(&"FLY"))
+	assert_eq(placing._flights.size(), 0)
+	view._hold("FOAM")
+	view._process(0.2)
+	view.carry(Vector2(500, 300))
+	view._process(0.2)
+	view._hold("")
+	view._process(0.01)
+	assert_eq(placing._flights.size(), 1, "put away: back to the card")
+	assert_eq(view.marks.line_waits, 0.0)
+
+
+func test_a_refused_click_strikes_again_and_the_piece_stays_in_hand() -> void:
+	var view := _view("turn", 2)
+	var placing: RaidBoardPlacing = _part(view, "RaidBoardPlacing")
+	view._hold("FOAM")
+	var at := view.stage.pixel(view.model.corners[102])
+	view.carry(at)
+	assert_false(view.press(at))
+	view._process(_n(&"HIT_SECONDS"))
+	assert_not_null(placing._pencil.mark("hit"))
+	assert_eq(view.marks.hands.held, "FOAM")
+	view.carry(Vector2(5, 5))
+	view._process(0.01)
+	assert_true(placing._no.is_empty(), "gone with the pointer")
+
+
+func test_with_reduced_motion_a_piece_is_simply_there() -> void:
+	Settings.reduce_motion = true
+	var view := _view("hand", 4)
+	var placing: RaidBoardPlacing = _part(view, "RaidBoardPlacing")
+	view._hold(RaidBoardHands.WALL)
+	view._process(0.01)
+	assert_eq(view.stage._ways_share, 1.0)
+	view.show_frame(5)
+	assert_false(view.marks.route.moving())
+	assert_eq(placing.curl_of("s13"), _n(&"CURL"))
+	view.show_frame(6)
+	assert_eq(placing._flights.size(), 0)
+	var card: RaidBoardCard = view.cards["WALL"]
+	assert_eq(card.landed(card._count - 1), 1.0)
+
+
+func test_somebody_goes_to_a_post_and_what_they_bring_comes_to_the_hand() -> void:
+	var view := _view("hand", 0)
+	var posting: RaidBoardPosting = _part(view, "RaidBoardPosting")
+	assert_true(view._taken(RaidBoardPart.POSTS))
+	view._hold(RaidBoardHands.POST, -1, "ONYX")
+	view.carry(view.marks.site_pixel(3))
+	view._process(_n(&"PICK"))
+	assert_eq(posting._at, view.marks.site_pixel(3))
+	view.show_frame(1)
+	assert_true(posting._going.has(3), "the sign falls on the post")
+	assert_eq(posting._gifts.size(), 1)
+	var card: RaidBoardCard = view.cards["ORDERS"]
+	assert_lt(card.landed(3), 0.0, "the fourth is on its way")
+	card._process(_n(&"GIFT") + RaidBoardCard.PIP_SECONDS)
+	assert_eq(card.landed(3), 1.0)
+	assert_gt(card._gift, 0.0, "in colour, though the hand rests")
+	view._process(_n(&"GIFT"))
+	assert_eq(posting._gifts.size(), 0)
+	view._hold(RaidBoardHands.POST, -1, "ONYX")
+	view._process(_n(&"POST_SINK"))
+	assert_eq(posting._sunk.get(3), 1.0, "taken in hand again: their light is down")
+	view._hold("")
+	view._process(_n(&"POST_SINK"))
+	assert_true(posting._sunk.is_empty(), "and up again")
+
+
+func test_after_the_last_one_the_hand_wakes_and_a_press_wakes_it_at_once() -> void:
+	var view := _view("hand", 3)
+	var posting: RaidBoardPosting = _part(view, "RaidBoardPosting")
+	view.show_frame(4)
+	var card: RaidBoardCard = view.cards["WALL"]
+	assert_true(card.asleep and not card.disabled, "grey, but it can be pressed")
+	assert_false(view.go.visible)
+	assert_gt(posting._ghosts.size(), 2, "what waited at the edge is still there")
+	for i in 30:
+		view._process(0.05)
+	assert_false(card.asleep)
+	assert_true(view.go.visible)
+	assert_eq(posting._ghosts.size(), 0)
+	view.show_frame(3, true)
+	view.show_frame(4)
+	card.pressed.emit()
+	assert_false(card.asleep, "a card that is taken shows all of it")
+	assert_true(view.go.visible)
+	Settings.reduce_motion = true
+	view.show_frame(3, true)
+	view.show_frame(4)
+	assert_true(view.go.visible and not card.asleep and posting._going.is_empty())

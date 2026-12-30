@@ -35,6 +35,7 @@ func play(p_coming: RaidAtHandCity, p_board: RaidBoardView, near: CityNear, site
 		_finish()
 		return
 	MotionSkip.register(self)
+	WorldPanels.here(self, &"moving")
 	show_at(0.0)
 
 
@@ -124,6 +125,7 @@ func _finish() -> void:
 	city.hand.self_modulate.a = 1.0
 	city.line.position.y = 0.0
 	city.marks.modulate.a = 1.0
+	WorldPanels.left(self)
 	ended.emit()
 
 

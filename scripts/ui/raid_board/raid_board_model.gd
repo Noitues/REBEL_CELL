@@ -64,6 +64,11 @@ func course(i: int) -> PackedVector2Array:
 	return city.courses[int(data["streets"][i]["city"])]
 
 
+## The street between corners `a` and `b`, -1 when none joins them.
+func street_between(a: int, b: int) -> int:
+	return int(_street_of.get(_key(a, b), -1))
+
+
 ## The way through the corners `way`, along the streets' real course.
 func path(way: Array) -> PackedVector2Array:
 	var out := PackedVector2Array()

@@ -165,7 +165,7 @@ func _a5() -> void:
 	await _wait(1.0)
 	_leave_menu("BREACH")
 	StickerUsed.play(self, _words["BREACH"])
-	var goal := w.street_pose(w.numbers.first_stand)
+	var goal := w.first_pose()
 	var at := w.at(site) * w.look.metre
 	var high := WorldPose.new(Vector3(at.x, 0.0, at.y), goal.yaw, 34.0, 700.0 * w.look.metre, city.look.lens)
 	var path := CameraPath.new(w.shown()).to(high, 1.2, &"fall").to(goal, 1.4, &"land")

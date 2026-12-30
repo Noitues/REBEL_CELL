@@ -81,6 +81,25 @@ func test_three_troopers_do_three_things_one_after_another() -> void:
 	assert_almost_eq(RaidBoardActs.settles("TROOPER_FIRE", 1, 0.0) - RaidBoardActs.settles("TROOPER_FIRE", 0, 0.0), 0.2, 0.001)
 
 
+func test_the_scout_struggles_as_long_as_it_burns() -> void:
+	for from: float in [0.5, 1.5, 3.0, 5.0]:  # from the blow on it never lies still for long
+		var low := INF
+		var high := -INF
+		for n in 30:
+			var hip: Vector3 = RaidBoardActs.pose("SCOUT_FIRE", from + n * 0.05, {}, 1)["hip"]
+			low = minf(low, hip.y)
+			high = maxf(high, hip.y)
+		assert_gt(high - low, 0.1, "from %.1f s" % from)
+
+
+func test_one_trooper_stumbles_two_steps_back_and_catches_himself() -> void:
+	var key := "TROOPER_FIRE_BACK"
+	var caught := RaidBoardActs.end_pose(key, 0)
+	assert_lt((caught["rear"] as Vector3).z, -0.2)
+	assert_lt((caught["lead"] as Vector3).z, (caught["rear"] as Vector3).z, "the second step is further back")
+	assert_gt((caught["turn"] as Vector3).x, 0.2, "he ends bent forward")
+
+
 func test_a_unit_sees_the_fire_come_and_stays_low_when_it_has() -> void:
 	Settings.reduce_motion = false
 	var f := _figures()
@@ -98,9 +117,11 @@ func test_a_unit_sees_the_fire_come_and_stays_low_when_it_has() -> void:
 	assert_gt(float(st["pose"]["look"]), 0.9)
 	assert_eq(f.settles(9.0), 0.48, "a name waits until it lies still")
 	assert_eq(float(st["soot"]), 0.0, "and is not burnt yet")
+	var low := 0
 	for i in 40:
 		_place(f, "FIRE", 0.1)
-	assert_lt((st["pose"]["hip"] as Vector3).y, -0.05)
+		low += int((st["pose"]["hip"] as Vector3).y < -0.05)
+	assert_gt(low, 16, "it is down most of the time, whatever it tries")
 	assert_eq(float(st["soot"]), 1.0)
 
 

@@ -524,6 +524,11 @@ func px(metres: float) -> float:
 	return metres * look.metre / camera.bu_per_px()
 
 
+## The blueprint is there only within `reach` metres of city point `at`, over a border `soft` metres wide (0: all of it is there).
+func plan_within(at: Vector2, reach: float, soft: float) -> void:
+	_all(&"plan_out", Vector4(at.x, at.y, reach, soft) * look.metre)
+
+
 ## The light frame `f` leaves on the city: blackouts and fires, one spot per corner they cover.
 func set_light(f: Dictionary) -> void:
 	_all(&"dark_spots", _spots(f.get("dark", [])))

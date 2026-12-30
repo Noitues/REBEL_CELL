@@ -40,6 +40,8 @@ var hold_for: Control = null
 
 ## The light the room was left in (a way out starts from it).
 var _left_light := Palette.NO_TINT
+## How much of the street's power was gone when we left.
+var _left_cut := 0.0
 var _plan: Dictionary = {}
 var _common: Dictionary = {}
 var _t := 0.0
@@ -81,6 +83,7 @@ func start(p_view: StreetRouteView, p_room: String, p_id: String) -> void:
 	_plan = cfg.passages[id]
 	_common = cfg.passages["common"]
 	_left_light = view.modulate
+	_left_cut = view.passage_power_now()
 	view.passage_begin(room, way == Way.IN, _plan)
 	if not plays(id):
 		_finish(false)
@@ -88,6 +91,7 @@ func start(p_view: StreetRouteView, p_room: String, p_id: String) -> void:
 	_total = Motion.seconds(StringName(_plan["motion"]))
 	_scale = _total / maxf(Motion.entry(StringName(_plan["motion"])).duration, 0.001)  # keyframes are at 1x speed
 	playing = true
+	WorldPanels.here(self, &"moving")  # it goes with this node
 	_apply()
 
 
@@ -195,7 +199,9 @@ func _apply_in() -> void:
 	view.passage_marks(1.0 - ui, 1.0, 1.0)
 	var u := RoomPath.go_in(_span("camera"))
 	view.passage_camera(u)
-	view.passage_power(lerpf(1.0, float(_common["push_power"]), minf(1.0, u * 3.0)))
+	# The street loses its power behind us; a room that is a place of its own (`cut`) stands in all of its colour in the end.
+	var push := float(_common["push_power"])
+	view.passage_power(lerpf(lerpf(1.0, push, minf(1.0, u * 3.0)), float(_plan.get("cut", push)), smoothstep(0.6, 1.0, u)))
 	view.passage_light(lerpf(float(_common["answer_energy"]), float(_common["arrive_energy"]), NetrunCameraRig.ease(u)))
 	if _plan.has("floors"):
 		# The building goes on floor by floor from the street up, in hard steps.
@@ -237,7 +243,7 @@ func _apply_out() -> void:
 	view.modulate = _left_light.lerp(Palette.NO_TINT, _span("pool"))
 	# The street's power comes back in two hard steps.
 	var p := _span("power")
-	view.passage_power(float(_common["push_power"]) * (1.0 if p <= 0.0 else (0.5 if p < 1.0 else 0.0)))
+	view.passage_power(_left_cut * (1.0 if p <= 0.0 else (0.5 if p < 1.0 else 0.0)))
 	ui_changed.emit(_span("ui"))
 	var pop := _span("pop")
 	view.passage_marks(1.0 if _t >= _at("ring", 0) else 0.0, _span("link"), 0.0 if pop <= 0.0 else minf(1.0, pop * 1.6) * (1.0 + 0.25 * sin(PI * pop)))
@@ -292,6 +298,9 @@ func _finish(skipped: bool) -> void:
 			var still := float(_plan.get("still_level", _common["still_level"]))
 			view.modulate = Color(still, still, still)
 			view.passage_pool(1.0 if _plan.has("ring") else 0.0)
+			# A press may end the way in anywhere: the room stands in the light it would have had.
+			view.passage_power(float(_plan.get("cut", _common["push_power"])))
+			view.passage_light(float(_common["arrive_energy"]))
 		view.passage_end()
 	ui_changed.emit(1.0)
 	ended.emit(skipped)

@@ -87,7 +87,7 @@ One read-only object, made when the raid is over; the city reads nothing else of
 
 **`id` is missing today:** the raid's data knows its places by name only (`targets`, `sites`, result `places`). The city view knows them by id only, so whoever starts the raid must put the id into `targets`.
 
-`taken` is true for burned places too: ask `burned` first. Who is *freed* the raid does not know; that comes from the campaign.
+`taken` is true for burned places too. Who is *freed* the raid does not know; that comes from the campaign.
 
 ## What each side must not do
 - Raidend: no change of owner, no lamp, no light front.
@@ -98,16 +98,18 @@ One read-only object, made when the raid is over; the city reads nothing else of
 2. Smoke over an all-burned site is as high as the house twice over and hardly seen at 4400 m. F6 found its embers too weak too. *Default: the city view draws its own, larger glow from `embers`.*
 
 # IN THE REAL VIEW (30 December)
-`scripts/ui/raid_board/raid_board_endings.gd` joins house, door shot, choice, endings, report, gain and keep. Films: `raidend_lab.tscn -- --edge=end --raid=found|stay|spoils|last|held|hq0|two` (`--press=<seconds>` presses once); sheets `film_end_*.jpg`, frames `key_end_*.jpg`.
+`scripts/ui/raid_board/raid_board_endings.gd` joins house, door shot, choice, endings, report, gain and keep. Films: `raidend_lab.tscn -- --edge=end --raid=found|stay|spoils|last|held|hq0|hqfalls|two` and `--edge=fell` (`--press=<seconds>` presses once); sheets `film_end_*.jpg`, frames `key_end_*.jpg`.
 
 **Differs from the boards:**
 - Whoever is caught without having stayed goes the same way (their light breaks into digits), but nothing burns: only STAY burns.
 - Under BLACKOUT the house at the door has its light, from the push on.
 
-**Not there yet:**
-- end_burned beat 5, units that come round the corner after the fire: they stand there from the start.
-- end_taken B: a place that falls on the way in the last raid only has cold windows when it is next seen. Its line on the order is not stamped.
-- leave_board and the record for F6: nothing calls for them until the city takes over.
-- The stickers' shared behaviour (peel, lift, slam into bits). It plugs in at `RaidBoardChoice.open`, `RaidBoardSpoils.point` and `.keep`, and the pick's `leaves`.
+- **The HQ falls (6b):** all light and the sign go out, 0.4 s of dark, then all that was in it storms out as white and pink digits, from the ground up. Its walls stay, black, for that is the picture H5/H6 starts from (6b has the house itself break up). Nothing is pressed: `go_pressed` comes by itself 3.4 s after landing. A press goes there at once. NEXT is only there with reduced motion or when the frame is just shown.
+- **They come too late (end_burned beat 5):** the first three come round the corner from 0.6 s, 0.2 s apart, by the street the rules had them come; the loop is at 1.5 s, the report at 1.9. Nobody new on the way: as before.
+- **A place falls and the raid goes on (end_taken B):** with several sites the order is a RAID ORDER with a line for each. Back over the map: their cross, 0.4 s later LOST on its line. A place whose person is still being asked waits for the answer. The route to the HQ is not drawn on: it is there already.
+- **leave_board:** `RaidBoardView.leave_board()`, after the last choice; then `left(record)` with a `RaidOverRecord`. From the door 0.75 s, then 0.9 s. Where the blueprint goes, its streets are streets of the city again, with their shops' light and cars (without it they were black). A press ends it. It is not for a fallen HQ. The view does not call it: whoever owns the way back to the city does.
 
-**Not seen:** the HQ itself falling (`How.HQ_FELL`). No recording has it: in `raid_hq0` the raid ends at another site.
+**The record, as built:** the marks and `embers` follow the ending that was shown. `places` has the result's own `taken` and `burned`; in `raid_found` evidence was found and `burned` is true all the same, so **ask the mark, not `burned`, whether all burned**. The lines above that say otherwise are older.
+
+**Not there yet:**
+- The stickers' shared behaviour (peel, lift, slam into bits). It plugs in at `RaidBoardChoice.open`, `RaidBoardSpoils.point` and `.keep`, and the pick's `leaves`.

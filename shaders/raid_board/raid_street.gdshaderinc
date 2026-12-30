@@ -7,6 +7,7 @@ uniform float low = 0.0;
 uniform float stuff = 0.0; // down in the street the blueprint gives way to the road itself
 uniform vec4 heeds[24]; // what the turn is about (world x, z, reach): the streets round it shine, the others step back
 uniform float heed_least = 0.42;
+uniform vec4 plan_out = vec4(0.0); // when the board is left: the blueprint is gone beyond so far (z, 0: nowhere) from here (xy), over a border so soft (w)
 varying vec3 at;
 
 void vertex() {
@@ -68,6 +69,13 @@ void fragment() {
 		if (kind == PLAN_SHUT) col = mix(col, vec3(0.16, 0.17, 0.15), step(0.5, fract((UV.x + UV.y * 13.0) / 18.0)) * 0.7);
 		a = max(0.9, rail) * (1.0 - stuff) + rail * stuff * 0.03;
 		col *= mix(1.0, 0.85, dark); // a plan needs no power
+		if (plan_out.w > 0.0) { // and is a street of the city again: the light of its shops, its cars
+			float gone = smoothstep(plan_out.z - plan_out.w, plan_out.z, distance(at.xz, plan_out.xy));
+			vec3 hue = rb_noise(at.xz * 0.05 + 21.0) > 0.54 ? vec3(0.95, 0.1, 0.42) : vec3(0.95, 0.42, 0.12);
+			vec3 street = rb_linear(asphalt) * 2.0 + (hue * (0.03 + 0.1 * rb_busy(at.xz)) * (0.4 + 0.6 * step(0.5, rb_noise(at.xz * 0.4))) + cars(UV, UV2.y, rc_time(TIME)) * 0.75) * (1.0 - dark);
+			col = mix(col, street, gone);
+			a *= mix(1.0, smoothstep(1.0, 0.55, y), gone);
+		}
 	}
 	a *= there; // the highway over what happens is out of the picture
 	ALBEDO = col * rb_hush(at.xz) + rb_fire(at.xz, rc_time(TIME)) * (kind == BORDER ? 0.0 : mix(0.7, 0.3, stuff));

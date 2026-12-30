@@ -242,10 +242,11 @@ func test_a_part_draws_what_is_in_hand_and_hears_of_a_refusal() -> void:
 	var view := _view(probe)
 	view.open(_model("turn"), 2)
 	for what: StringName in [RaidBoardPart.SLOTS, RaidBoardPart.HAND, RaidBoardPart.POSTS, RaidBoardPart.AGAIN]:
-		assert_false(view._taken(what), "%s is the marks' own" % what)
-	assert_eq(view.marks._told_trap({}), {})
+		assert_false(probe.takes(what), "%s is the marks' own until a part takes it" % what)
+	var trap := {"corner": 3, "kind": "FOAM"}
+	assert_eq(view.marks._told_trap(trap), {})
 	probe.look_of = {"curl": 0.15}
-	assert_eq(view.marks._told_trap({}), {"curl": 0.15})
+	assert_eq(view.marks._told_trap(trap), {"curl": 0.15})
 	view._hold("FOAM")
 	assert_false(view.press(view.stage.pixel(view.model.corners[102])))
 	assert_eq(probe.no.size(), 1)

@@ -62,6 +62,13 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | Raids at their HQ, end of a campaign | Up the helix, one length per power of the boss, **from the foot up: FEED, SHORT, MORE, SHIELD, DEEP**; H1, H3, H6 | 30 Dec | `scripts/ui/world/`, `helix` data | in the labs |
 | Words | A site we won is **TAKEN**, a runner lost in a netrun is **DOWN** (designer). A person caught in a raid is CAUGHT, a place we lose is LOST (orchestrator, so that TAKEN is only ever ours) | 30 Dec | | confirmed |
 | Pause, HQ, crew | Always within reach, except on the title | 30 Dec | `storyboards/PROGRAM.md` | confirmed |
+| PAUSE, HQ and CREW buttons | `WorldPanels`: one row of tabs and one notebook over every place; each place tells it what it is (`WorldPanels.here`). No screen draws its own | 30 Dec | `scripts/ui/panels/` | in the game; the notebook's look is a stand-in until `port-campaign-b` |
+| First night of a campaign | The power goes out, our block lights up (US), theirs answers (THEIRS), up to the city; pick one, START HERE, END THERE | 30 Dec | `tools/transition_lab/`, board A3 | in the labs, orchestrator, shown to the designer |
+| Practice (SIMULATE) | One flight from the title into a room of ours and back out | 30 Dec | board A6 | in the labs; its fight is a stand-in |
+| CONTINUE and coming back | The camera goes straight to the street, or through the window into the very room and fight that was left | 30 Dec | `scripts/ui/netrun_scene.gd` | built in the game, seen once `world.on` is on |
+| Raid: the hand | Traps, roadblocks and posts are placed by hand on the map; the thing lifts, slams down and stays | 30 Dec | `raid_board_placing.gd`, `raid_board_posting.gd` | in the labs |
+| Raid: named combos | Each has a scene of its own: FLASHOVER, STAMPEDE, BOOMERANG, BLIND PANIC, MUTINY, WIPEOUT | 30 Dec | `raid_board_hold.gd` and the parts beside it | in the labs; FLASHOVER, STAMPEDE and MUTINY get another round |
+| Our HQ falls | The camera goes to our own house, its lamps go out, then the campaign's end | 30 Dec | `HqLost` | in the labs |
 | Pause menu's look | Today's stickers on a terminal panel | Oct | in the game | confirmed |
 
 ## Where the code is

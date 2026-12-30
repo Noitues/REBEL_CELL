@@ -117,7 +117,9 @@ var _settings_panel: PauseMenu:
 	get:
 		return panels.pause_menu if panels != null else null
 ## The panels always within reach (PAUSE, HQ, CREW).
-var panels: PanelLayer = null
+var panels: PanelLayer:
+	get:
+		return WorldPanels.layer()
 var _last_warned_raid: String = ""
 ## Site picked on the Grid map (its card and actions show in the side column) or the
 ## raid target node.
@@ -146,12 +148,13 @@ func _ready() -> void:
 	# Subtitles sit in the top band, clear of every control on these screens (H20).
 	Dialogue.dock_default()
 	_build_ui()
-	panels = PanelLayer.mount(self, func() -> StringName: return &"city")
+	var here := WorldPanels.here(self, &"city")
+	here.own_esc = true
 	hud.make_way(PanelLayer.LOOK.tabs_at, panels.tabs)
-	panels.pause_at = func() -> Vector2:
+	here.pause_at = func() -> Vector2:
 		return Vector2((size.x - PauseMenu.MENU_SIZE.x) / 2.0, SubtitleStrip.top_below(PAUSE_TOP))  # under the subtitle band (H22: the top bar grows with its words)
 	# ART-0 F (ported from art-pass W8a, §10 rule 6): the open modals close before the title.
-	panels.leave = func() -> void: PageTransition.after_modals(self, RunManager.go_to_title)
+	here.leave = func() -> void: PageTransition.after_modals(self, RunManager.go_to_title)
 	var args := OS.get_cmdline_user_args()
 	for a in args:
 		# Design review: portrait and slice-icon styles.
