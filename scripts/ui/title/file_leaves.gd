@@ -1,7 +1,7 @@
 class_name FileLeaves
 extends Node
-## H7: what the campaign ended with leaves the city, and the camera goes home to the title. Lost: their folder shuts and they take it away to the right; at
-## home our last light goes out. Won: our own sheets slide down, and the city behind them stays ours. The picture is a function of one clock; a press goes to
+## H7: what the campaign ended with leaves the city, and the camera goes home to the title. Lost: their folder shuts, CASE CLOSED hits its cover, and they take it away to the
+## right; at home our last light goes out. Won: our own sheets slide down, and the city behind them stays ours. The picture is a function of one clock; a press goes to
 ## the last picture and does nothing else.
 
 ## The camera stands at the title: the sign and the stickers may come.
@@ -19,6 +19,7 @@ var _t := 0.0
 var _playing := false
 var _at := Vector2.ZERO
 var _dark: Color
+var _stamp: RubberStamp  # on the cover; null after a win
 
 
 ## Takes `end`, which has come to rest over the World, off the city of `city`; `end` is freed when it is out of the picture.
@@ -36,6 +37,10 @@ static func start(end: HqCaseFile, city: TitleCity) -> FileLeaves:
 	if is_instance_valid(end.leaving):
 		end.leaving.queue_free()
 	if end.end != HqCaseFile.End.WON:
+		end.file.stamped = true
+		f._stamp = RubberStamp.new(end.file.stamp_word(), Palette.END_STAMP_RED, UiTheme.DISPLAY, AuditDossier.STAMP_TILT)
+		f._stamp.visible = false
+		end.file.add_child(f._stamp)
 		city.world.end_of_lights()
 		city.world.glow_front(false)
 	MotionSkip.register(f)
@@ -83,6 +88,12 @@ func _take_away(shut: float, gone: float) -> void:
 		_end.file.story_hint.modulate.a = 1.0 - minf(1.0, shut * 4.0)
 	for b: Control in [_end.file.main_menu_button, _end.file.new_campaign_button]:
 		b.modulate.a = 1.0 - minf(1.0, shut * 4.0)
+	var hit := HqEdge.part(_t, _city.look.stamp_hits)
+	_stamp.visible = hit > 0.0
+	_stamp.pivot_offset = _stamp.size * 0.5
+	_stamp.position = _end.file.cover.position + _end.file.cover.size * _city.look.stamp_on - _stamp.size * 0.5
+	_stamp.scale = Vector2.ONE * lerpf(_city.look.stamp_from, 1.0, hit * hit)
+	_stamp.modulate.a = hit
 	_end.file.position = _at + Vector2(_end.size.x * PAST * gone * gone, 0.0)
 	_end.file.rotation_degrees = TURN * gone
 	_end.visible = gone < 1.0

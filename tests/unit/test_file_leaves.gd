@@ -18,6 +18,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	Motion.force_live = false
+	World.of_session().drop_street()
 
 
 func after_all() -> void:
@@ -65,6 +66,32 @@ func test_it_starts_where_the_end_stood_and_lands_on_the_title() -> void:
 		assert_eq(_city.world.modulate, Palette.NO_TINT, "the city's own light")
 		assert_true(e.is_queued_for_deletion())
 		await wait_process_frames(1)
+
+
+func test_their_folder_goes_with_its_stamp_on() -> void:
+	var e := _end(HqCaseFile.End.LOST)
+	var f := FileLeaves.start(e, _city)
+	f.set_process(false)
+	f.seek(LOOK.file_shuts.y * 0.5)
+	assert_true(e.file.case_stamp.visible, "the report keeps its stamp while the cover falls")
+	assert_false(f._stamp.visible)
+	f.seek(LOOK.file_goes.x)
+	assert_true(f._stamp.visible)
+	assert_eq(f._stamp.scale, Vector2.ONE, "it sits before they pull")
+	assert_true(Rect2(e.file.cover.position, e.file.cover.size).encloses(Rect2(f._stamp.position, f._stamp.size)), "on the cover")
+	f.complete_motion()
+
+
+func test_an_end_that_was_skipped_lies_as_it_should() -> void:
+	var e := _end(HqCaseFile.End.LOST)
+	e.seek(0.0)
+	await wait_process_frames(10)  # it is not yet to be seen
+	e.seek(e.length())
+	await wait_process_frames(6)
+	var at := e.file.case_stamp.position
+	e.file.seek(1.0)
+	assert_lt(at.distance_to(e.file.case_stamp.position), 1.0, "nothing jumps when the way home begins")
+	assert_lt(at.distance_to(e.file.stamp_spot()), 1.0)
 
 
 func test_the_way_home_has_no_tabs() -> void:

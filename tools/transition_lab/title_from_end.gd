@@ -21,6 +21,7 @@ func _play(e: HqEdge, f: HqFacts) -> void:
 	e.play()
 	if e is HqCaseFile:
 		_last = e as HqCaseFile
+		await _wait(0.3)  # until its sheets lie
 		_last.complete_motion.call_deferred()  # H6 itself is another film
 	await e.rested
 

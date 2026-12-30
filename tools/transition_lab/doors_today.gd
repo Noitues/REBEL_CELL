@@ -1,6 +1,6 @@
 extends Node
 ## Films what the game does today on the edges in and out (docs/storyboards/transitions), with the real scenes and scene
-## changes, in a private slot: `--edge=A1|A2|A4|A5|A5P2|P1|P2|P3|P3W|P4|H7`. Prints the frame and the wall time of every step.
+## changes, in a private slot: `--edge=A1|A2|A4|A5|A5P2|P1|P2|P3|P3W|P3W2|P4|H7`. Prints the frame and the wall time of every step.
 ##   bash tools/cloud/render.sh out.avi 12 res://tools/transition_lab/doors_today.tscn -- --edge=A4
 
 const SLOT := "gut_doors"
@@ -177,8 +177,17 @@ func _p3() -> void:
 
 ## P3 on the World: a fight, then a shop, left and taken up again.
 func _p3w() -> void:
+	await _left_in([RC.InfilNodeType.ROUTER, RC.InfilNodeType.MAINFRAME])
+
+
+## The other places of the street: a terminal's event, a rest, a workshop, a cache's reward.
+func _p3w2() -> void:
+	await _left_in([RC.InfilNodeType.TERMINAL, RC.InfilNodeType.REST, RC.InfilNodeType.WORKSHOP, RC.InfilNodeType.CACHE])
+
+
+func _left_in(types: Array[int]) -> void:
 	RunWorld.forced = true
-	for type: int in [RC.InfilNodeType.ROUTER, RC.InfilNodeType.MAINFRAME]:
+	for type in types:
 		_save(true)
 		var id: StringName = RunManager.netrun.available_nodes()[0]
 		RunManager.netrun.run.map.get_node(id)["type"] = type
