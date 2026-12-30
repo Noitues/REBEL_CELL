@@ -1,0 +1,116 @@
+class_name WorldRouteView
+extends StreetRouteView
+## The run's street page over the `World` (docs/storyboards/WORLD.md): one camera from room to street to room, no swap. The player's rules (choice, number
+## keys, Z, Esc, pencil, arrow, power cut) are `StreetRouteView`'s own; here is only where the camera stands and what a room is.
+
+var _street_stand: WorldPose = null
+var _room_stand: WorldPose = null
+var _window_stand: WorldPose = null
+
+
+func _make_rig() -> RouteRig:
+	return WorldRouteRig.new()
+
+
+## The rig as what it is.
+func ground() -> WorldRouteRig:
+	return rig as WorldRouteRig
+
+
+## The hall the camera is in or on its way to or from; null in the street.
+func room_now() -> WorldRoom:
+	return ground().hall if is_instance_valid(ground().hall) else null
+
+
+func set_run_state(current: String, visited: Array, options: Array, animate: bool = true) -> void:
+	_fit()
+	super(current, visited, options, animate)
+
+
+func _on_resized() -> void:
+	super()
+	_fit()
+	if not _state["options"].is_empty() or _state["current"] != "":
+		_dec_state = data.decision_state(_state["current"], _state["options"])
+		if not passage_active and _stood_in == "":
+			_refresh(false, 0.0)
+
+
+func _fit() -> void:
+	if overlay != null and overlay.usable.size.x > 0.0:
+		(data as WorldRouteData).set_picture(size, overlay.usable)
+
+
+## The Bloom's look belongs to the old street's surfaces.
+func set_bloom(_b: BloomState, _campaign_cfg: CampaignConfigData) -> Dictionary:
+	return {}
+
+
+func _move(st: Dictionary, seconds: float) -> void:
+	ground().go_to(st["stand"], seconds)
+
+
+func _keep_street_stand(way_in: bool) -> void:
+	_street_stand = ground().world.shown() if way_in else _dec_state["stand"]
+
+
+func _find_inside(stand: Dictionary) -> void:
+	var hall := ground().open_hall(_pass_room)
+	if hall == null:
+		_room_stand = _street_stand
+		_window_stand = _street_stand
+		return
+	var aspect := size.x / maxf(size.y, 1.0)
+	_window_stand = hall.window_pose(aspect, float(hall.look["air"]))
+	_room_stand = hall.ring_pose(aspect) if stand.has("ring") else hall.whole_pose(aspect)
+
+
+func _stand_inside() -> void:
+	ground().stand_at(_room_stand)
+
+
+func _find_hidden() -> void:
+	pass
+
+
+## The camera at share `u` of the way in: to the window, then straight through it. One way, both ways the same.
+func passage_camera(u: float) -> void:
+	if _street_stand == null or _room_stand == null:
+		return
+	ground().stand_at(RoomPath.through(_street_stand, _window_stand, _room_stand, u, float(_cfg().world["window_at"])))
+
+
+func passage_wall() -> Rect2:
+	var hall := room_now()
+	if hall == null:
+		return Rect2()
+	var out := Rect2(Vector2.INF, Vector2.ZERO)
+	for p: Vector3 in hall.wall_corners():
+		var s := ground().to_screen([p.x, p.y, p.z])
+		out = Rect2(s, Vector2.ZERO) if not out.position.is_finite() else out.expand(s)
+	return out
+
+
+func passage_end_street() -> void:
+	super()
+	ground().close_hall()
+
+
+## Behind a page that covers the street the World is not drawn.
+func set_asleep(on: bool) -> void:
+	visible = not on
+	process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
+
+
+# --- Entry: the same beats, the World's camera ------------------------------------------------------
+
+func _entry_stand(st: Dictionary) -> void:
+	ground().stand_at(st["stand"])
+
+
+func _entry_between(a: Dictionary, b: Dictionary, u: float) -> void:
+	ground().stand_at((a["stand"] as WorldPose).mix(b["stand"], NetrunCameraRig.ease(u)))
+
+
+func _entry_from_hq(_u: float, to: Dictionary) -> void:
+	_entry_stand(to)

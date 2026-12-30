@@ -104,6 +104,12 @@ func _pose(at: Vector3, wide: float) -> WorldPose:
 	return WorldPose.new(global_transform * at, rad_to_deg(atan2(-into.z, into.x)), 0.0, wide * global_basis.x.length(), float(look["lens"]))
 
 
+## The four corners of the back wall, in the world.
+func wall_corners() -> PackedVector3Array:
+	var h := Vector2(float(look["wide"]), float(look["high"])) * 0.5
+	return global_transform * PackedVector3Array([_wall + Vector3(-h.x, -h.y, 0), _wall + Vector3(h.x, -h.y, 0), _wall + Vector3(h.x, h.y, 0), _wall + Vector3(-h.x, h.y, 0)])
+
+
 ## The hall's light: `level` of its own (its page dims it), `drain` of its colour out.
 func set_light(level: float, drain: float) -> void:
 	_mat.set_shader_parameter(&"energy", float(StreetRouteConfigData.shipped().rooms["energy_lit"]) * level)
