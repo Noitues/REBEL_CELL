@@ -90,7 +90,7 @@ void fragment() {
 		vec3 body = stone * (0.35 + 1.5 * grey) * home.y;
 		vec3 shine = texture(wall_light, vec2(s.x / 1024.0 + 0.5, up / 128.0)).rgb;
 		shine *= shine * 2.0 * ws_fallen(s.x);
-		float dusk = 0.05 + 0.05 * smoothstep(20.0, 110.0, up);
+		float dusk = 0.17 + 0.05 * smoothstep(20.0, 110.0, up);
 		col = body * (vec3(0.75, 0.9, 1.35) * dusk + shine * 1.5) * tone + shine * 0.05 * tone;
 		col *= grit;
 		takes = (body * 1.5 + 0.05) * tone * grit;
