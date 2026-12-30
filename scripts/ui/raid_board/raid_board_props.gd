@@ -123,6 +123,11 @@ func ready_lamp(n: int) -> void:
 		_grow(_signs["JAM %d" % n])
 
 
+## Where in the world the traffic light of corner `n` stands, seen from the street.
+func lamp_foot(n: int) -> Vector3:
+	return world(_model.corners[n]) - facing.x * look.road_half * KERB * look.metre
+
+
 ## How far (metres) the BLACKOUT of corner `n` has run.
 func dark_front(n: int) -> float:
 	return float(_darks.get(n, ALL))

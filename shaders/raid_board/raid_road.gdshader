@@ -18,6 +18,9 @@ uniform float stuff = 0.0; // 0 the map, 1 down in the street
 uniform float metre = 0.1;
 uniform float road_half = 18.0;
 uniform float lamp_step = 64.0;
+uniform vec4 crossing; // a JAM's: world x, z, how far its road is wet, and whether there is one
+uniform vec2 signal; // where its traffic light stands (world x, z)
+uniform vec3 signal_tone : source_color = vec3(0.0); // what it shows
 uniform vec4 stands[12]; // units (world x, z, reach): no lamp post hides one
 varying vec3 at;
 
@@ -152,7 +155,19 @@ void fragment() {
 			}
 		}
 	}
-	if (kind == CORNER) col *= 1.25;
+	float pool = 0.0;
+	if (crossing.w > 0.5 && (kind == ROAD || kind == CORNER)) { // wet asphalt in the middle of the crossing, and the traffic light on its head in it
+		float off = distance(at.xz, crossing.xy) / crossing.z;
+		float lies_wet = 1.0 - off + 0.55 * (rb_cloud(m * 0.09 + 7.0) - 0.5) + 0.12 * (fine - 0.5);
+		pool = smoothstep(0.0, 0.03, lies_wet);
+		col = mix(col, col * mix(0.42, 0.6, step(0.3, lies_wet)) + vec3(0.004, 0.011, 0.02), pool * step(worn, 0.6));
+		vec2 e = normalize(eye.xz), d = m - signal / metre;
+		float along = dot(d, e), across = abs(dot(d, vec2(-e.y, e.x)));
+		float wave = rb_noise(vec2(along * 0.5, 5.0));
+		float image = step(1.5, along) * step(along, 34.0) * step(across, 1.6 + 1.6 * wave) * step(0.32, rb_noise(vec2(along * 0.8, 2.0)));
+		float glow = exp(-dot(d - e * 9.0, d - e * 9.0) / 240.0);
+		col += signal_tone * (0.3 * image * (1.0 - along / 42.0) + 0.05 * floor(glow * 3.0 + 0.4) / 3.0) * mix(0.35, 1.0, pool);
+	}
 
 	if (kind != LAMP) col = rb_cap(col, 0.42);
 	col = mix(rb_linear(far_tone) * (kind == WALK ? 1.5 : 1.0), col, stuff);

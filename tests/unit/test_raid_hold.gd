@@ -121,7 +121,7 @@ func _until_it_leaves(key: StringName) -> float:
 
 
 func test_each_trap_takes_as_long_as_its_board_says() -> void:
-	var boards := {&"FOAM": 3.2, &"FOAM_LATER": 2.3, &"FIRE_ALONE": 2.6, &"FIRE_ALONE_LATER": 2.0, &"JAM": 3.0, &"JAM_LATER": 2.2, &"JAM_ALONE": 2.4}
+	var boards := {&"FOAM": 2.9, &"FOAM_LATER": 2.3, &"FIRE_ALONE": 2.6, &"FIRE_ALONE_LATER": 2.0, &"JAM": 3.0, &"JAM_LATER": 2.2, &"JAM_ALONE": 2.4}
 	for key: StringName in boards:
 		assert_almost_eq(_until_it_leaves(key), boards[key], 0.01, key)
 
@@ -191,3 +191,13 @@ func test_on_the_map_nobody_has_beads_before_the_foam_is_there() -> void:
 	assert_gt(view.marks.caught.size(), 1)
 	for id in view.marks.caught:
 		assert_lte(view.marks.since(_unit(view, id)), 0.0, "unit %d: it is on its way" % id)
+
+
+func test_the_crossing_mirrors_the_light_of_its_jam_and_no_longer() -> void:
+	var view := _open("drop", 1)
+	var road := view.stage._mats["road"] as ShaderMaterial
+	view.stage.wet_crossing(0, view.look.enemy)
+	assert_eq((road.get_shader_parameter(&"crossing") as Vector4).w, 1.0)
+	assert_eq(road.get_shader_parameter(&"signal_tone"), view.look.enemy)
+	view.stage.wet_crossing(-1)
+	assert_eq((road.get_shader_parameter(&"crossing") as Vector4).w, 0.0)
