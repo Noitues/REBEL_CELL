@@ -266,8 +266,7 @@ void fragment() {
 		c = mix(c, st.rgb * dim, st.a * gone * 0.94 * mark_k);
 		if (crest_k > 0.0 && mark_k == 0.0) {
 			// The corporation's crest, printed clean in the upper corner of each leaf (or of the wall) and worn since: the lock leaves it free.
-			vec2 half_c = vec2(abs(uv.x - size.x * 0.5), uv.y);
-			vec4 cr = sticker(crest, vec2(half_c.x * sign(uv.x - size.x * 0.5), uv.y), vec2(sign(uv.x - size.x * 0.5) * size.x * 0.305, size.y * 0.855), vec2(size.y * 0.13), 0.0);
+			vec4 cr = sticker(crest, uv, vec2(size.x * 0.5 + sign(uv.x - size.x * 0.5) * size.x * 0.300, size.y * 0.785), vec2(size.y * 0.105), 0.0);
 			float worn = step(0.30, rcl_vnoise2(uv * 14.0 + 3.0));
 			c = mix(c, vec3(0.75, 0.88, 0.95) * (0.06 + rcl_luma(c) * 1.8), cr.a * worn * crest_k);
 		}
