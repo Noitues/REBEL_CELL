@@ -34,17 +34,32 @@ static var _shipped: StreetRouteConfigData = null
 ## `frame` = [OVERVIEW, DECISION] brightness factor of the room frame bars.
 @export var look: Dictionary = {}
 
+## The ways into a room and out of it (`RoomPassage`): per passage its `motion` (the `ui_motion.tres` entry whose duration is the
+## whole length) and its keyframes in seconds, each a span [from, to] or a moment. `common` holds what they share: the camera's
+## lead (the room is centred by this share of the way), the power cut left during the push, the light a room keeps behind its page,
+## and from where to where on the way out (share of nearness) what we left in the room goes.
+@export var passages: Dictionary = {}
+## The route on the World's street (`WorldRouteView`): `on` (the run's page stands on it, not on the old city), `city`, `districts`, `map` (the browser's city, its places, whose ground is whose),
+## `overview_least`, `decision_least` (least
+## metres of street across the picture), `overview_pitch`, `overview_up` (degrees the overview looks down, how high above the street it looks at), `room_air` (metres kept round the rooms shown), `hover_lean` (share of the way the camera leans to a room),
+## `window_at` (share of the way in at which the camera is before the window),
+## `shutter_in` (BU the shutters hang behind a window), `shutter_s` (seconds one takes to roll up), `slit` (how far the ones ajar are up, least and most).
+@export var world: Dictionary = {}
+
 ## Keys each Dictionary field must hold.
 const REQUIRED: Dictionary = {
 	"rooms": ["colors", "elite", "wall_gain", "floor_gain", "ceil_gain", "side_gain", "prop", "frame", "frame_bu", "frame_gain",
-		"glass_pad_bu", "energy_idle", "energy_lit"],
+		"glass_pad_bu", "energy_idle", "energy_lit",
+		"energy_walked", "walked_light", "walked_k", "doors", "cell_sticker", "door_gap", "store_light", "store_gain", "store_depth", "crest", "crest_k"],
 	"links": ["walked", "option", "ahead", "past", "wobble_px", "clear_pad_px", "ref_h"],
 	"stickers": ["radius_px", "anchor", "chip_px", "min_px_720", "ref_h"],
 	"target": ["switch_share", "hysteresis", "fade_s", "margin_px", "circle_pad_px"],
 	"hover": ["cut_level", "cut_desat", "branch_boost", "type_glow", "grow_px", "blur_px", "mask_scale"],
 	"frame": ["top_px", "bottom_px", "left_px", "right_px", "ref_h"],
-	"atmosphere": ["density", "exposure", "front_sym", "glow_count", "glow_energy", "glow_range", "glow_height", "glow_side", "haze_mul"],
+	"atmosphere": ["air", "density", "exposure", "front_sym", "glow_count", "glow_energy", "glow_range", "glow_height", "glow_side", "haze_mul"],
 	"look": ["building", "lane", "haze", "exposure", "frame", "ground", "hide_a2_features", "post", "wash_zoom", "post_zoom"],
+	"world": ["on", "city", "districts", "map", "overview_least", "overview_pitch", "overview_up", "decision_least", "room_air", "hover_lean", "window_at", "shutter_in", "shutter_s", "slit"],
+	"passages": ["common", "in_fight", "in_elite", "in_rack", "in_shop", "in_still", "out"],
 }
 
 
@@ -64,6 +79,22 @@ func validate() -> PackedStringArray:
 		for kind: String in ["router", "terminal", "mainframe", "server_rack", "rest", "workshop", "cache"]:
 			if not (rooms["colors"] as Dictionary).has(kind):
 				errs.append("rooms.colors.%s missing" % kind)
+		for id: String in passages:
+			if id != "common":
+				errs.append_array(_passage_problems(id, passages[id]))
+	return errs
+
+
+## Problems of one passage: no motion entry, no `page` keyframe, or a span that ends before it starts.
+static func _passage_problems(id: String, plan: Dictionary) -> PackedStringArray:
+	var errs := PackedStringArray()
+	for key: String in ["motion", "page", "camera"]:
+		if not plan.has(key):
+			errs.append("passages.%s.%s missing" % [id, key])
+	for key: String in plan:
+		var span := plan[key] as Array if plan[key] is Array else []
+		if not span.is_empty() and (span.size() != 2 or float(span[0]) < 0.0 or float(span[1]) <= float(span[0])):
+			errs.append("passages.%s.%s must be [start, end] with start before end" % [id, key])
 	return errs
 
 

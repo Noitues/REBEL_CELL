@@ -22,8 +22,10 @@ func run() -> int:
 		+ _edge_look() \
 		+ _city_view_look() \
 		+ _raid_at_hand_look() \
+		+ _raid_over_look() \
 		+ _genome_core_look() \
 		+ _world() \
+		+ _raid_to_posts_look() \
 		+ _title_city_look()
 
 
@@ -257,6 +259,13 @@ func _na23_street_route_config() -> int:
 	var bad: StreetRouteConfigData = cfg.duplicate(true)
 	bad.hover["cut_level"] = 2.0
 	if not ",".join(bad.validate()).contains("hover.cut_level"): fails += 1
+	# Storyboard group "rooms": a passage's keyframe that ends before it starts, and one with no motion entry, are refused by name.
+	var back: StreetRouteConfigData = cfg.duplicate(true)
+	back.passages["in_fight"]["camera"] = [0.6, 0.0]
+	if not ",".join(back.validate()).contains("in_fight.camera"): fails += 1
+	var still: StreetRouteConfigData = cfg.duplicate(true)
+	still.passages["out"].erase("motion")
+	if not ",".join(still.validate()).contains("out.motion"): fails += 1
 	return fails
 
 
@@ -1506,6 +1515,21 @@ func _raid_at_hand_look() -> int:
 	return fails
 
 
+## RaidOverLook (F6): the shipped one validates, a bad value is refused by name.
+func _raid_over_look() -> int:
+	var fails := 0
+	var lk: RaidOverLook = load("res://content/config/raid_over_look.tres")
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := RaidOverLook.new()
+	bad.home = Vector2(1.0, 1.0)
+	bad.dies = Vector2(0.2, 1.0)
+	print("Raid over look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
 ## WorldLookData, WorldCityLayerData (the one world): the shipped ones validate, bad values are refused by name.
 func _world() -> int:
 	var fails := 0
@@ -1520,6 +1544,21 @@ func _world() -> int:
 	bad_layer.gone = PackedInt32Array([5])
 	print("World, bad values (expect 3): ", bad.validate().size() + bad_layer.validate().size())
 	if bad.validate().size() + bad_layer.validate().size() != 3:
+		fails += 1
+	return fails
+
+
+## RaidToPostsLook (F2): the shipped one validates, a bad value is refused by name.
+func _raid_to_posts_look() -> int:
+	var fails := 0
+	var lk: RaidToPostsLook = load("res://content/config/raid_to_posts_look.tres")
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := RaidToPostsLook.new()
+	bad.light = Vector2(0.5, 0.5)
+	bad.tilt = 9.0
+	print("To the posts look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
 		fails += 1
 	return fails
 

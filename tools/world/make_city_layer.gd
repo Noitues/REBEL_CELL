@@ -3,15 +3,19 @@ extends SceneTree
 ## lanes, and free ground for their HQ. The city file is only read. The same file gives the same layer.
 ##   godot --headless --path . -s tools/world/make_city_layer.gd
 
-const CITY := "res://tools/raid_board_lab/fixtures/city.json"
-const SITES := "res://tools/city_view_lab/districts.json"
-const THEIRS := 12
+const CITY := "res://content/city/city.json"
+const SITES := "res://content/city/districts.json"
+const THEIRS := CityViewModel.THEIRS
 ## Metres: how far a street may be from its site, how long the run is, half the width of their HQ's plinth and what is kept free round it.
 const AWAY := 260.0
 const RUN := 420.0
 const PLINTH := 118.0
 const METRE := 0.1
 const STEPS := 8.0
+const GOOD := 12.0
+## Streets a place has for the sites that share it, and how much of a front two of them may have in common.
+const STRETCHES := 3
+const SHARED := 0.15
 
 
 func _init() -> void:
@@ -28,38 +32,65 @@ func _init() -> void:
 					layer.gone.append(i)
 	for i in layer.gone:
 		city.footprints[i] = PackedVector2Array()
-	for s: Dictionary in sites:
-		var at := Vector2(s["x"], s["y"])
-		var best := Vector2i(-1, 0)
-		var most := -1e9
+	var taken := {}  # houses that are the front of a run already
+	for stretch in STRETCHES:  # every site its best street first, then the others that share the place
+		for s: Dictionary in sites:
+			if stretch > 0 and int(s["id"]) in [CityViewModel.HOME, THEIRS]:
+				continue
+			var at := Vector2(s["x"], s["y"])
+			var best := _best(city, at, taken if stretch > 0 else {})
+			if best.x < 0:
+				print("NO STREET ", s["name"], " ", stretch)
+				continue
+			if stretch == 0:
+				layer.streets[int(s["id"])] = best
+			else:
+				layer.others[Vector2i(int(s["id"]), stretch)] = best
+			var plan := WorldStreetPlan.of(city, best.x, at, RUN, METRE, best.y == 1)
+			var raised := 0
+			for h in plan.row:
+				if float(h["u"]) < plan.from_u - 160.0 or float(h["u"]) > plan.to_u + 160.0:
+					continue
+				var up := _height(int(h["i"]), float(h["wide"]))
+				if up > float(h["high"]):
+					layer.heights[int(h["i"])] = maxf(up, layer.heights.get(int(h["i"]), 0.0))
+					raised += 1
+			for h in _front(plan):
+				taken[int(h["i"])] = true
+			print("%-20s %d street %5d side %d worth %.1f places %d raised %d %.0f m off" % [s["name"], stretch, best.x, best.y, _worth(plan), plan.places().size(), raised, plan.at.distance_to(at)])
+	print("raised ", layer.heights.size(), " gone ", layer.gone.size(), " saved ", ResourceSaver.save(layer, WorldCityLayerData.CONFIG_PATH))
+	quit()
+
+
+## The best street near `at` (metres) whose front is not `taken` for the most part; (-1, 0) when there is none.
+func _best(city: RaidBoardCity, at: Vector2, taken: Dictionary) -> Vector2i:
+	var best := Vector2i(-1, 0)
+	var most := -1e9
+	for reach: float in [AWAY, AWAY * 2.0, AWAY * 3.0]:  # farther off only when there is nothing good near
+		if most >= GOOD:
+			break
 		for i in city.courses.size():
 			var line := city.courses[i]
 			if line[0].distance_to(line[line.size() - 1]) < 60.0:
 				continue
 			var way := at.distance_to(Geometry2D.get_closest_point_to_segment(at, line[0], line[line.size() - 1]))
-			if way > AWAY:
+			if way > reach:
 				continue
 			for other in 2:
-				var worth := _worth(WorldStreetPlan.of(city, i, at, RUN, METRE, other == 1)) - way / AWAY * 1.5
+				var plan := WorldStreetPlan.of(city, i, at, RUN, METRE, other == 1)
+				var front := _front(plan)
+				if front.filter(func(h: Dictionary) -> bool: return taken.has(int(h["i"]))).size() > front.size() * SHARED:
+					continue
+				var worth := _worth(plan) - way / AWAY * 1.5
 				if worth > most:
 					most = worth
 					best = Vector2i(i, other)
-		if best.x < 0:
-			print("NO STREET ", s["name"])
-			continue
-		layer.streets[int(s["id"])] = best
-		var plan := WorldStreetPlan.of(city, best.x, at, RUN, METRE, best.y == 1)
-		var raised := 0
-		for h in plan.row:
-			if float(h["u"]) < plan.from_u - 160.0 or float(h["u"]) > plan.to_u + 160.0:
-				continue
-			var up := _height(int(h["i"]), float(h["wide"]))
-			if up > float(h["high"]):
-				layer.heights[int(h["i"])] = maxf(up, layer.heights.get(int(h["i"]), 0.0))
-				raised += 1
-		print("%-20s street %5d side %d worth %.1f houses %d raised %d" % [s["name"], best.x, best.y, most, plan.row.size(), raised])
-	print("raised ", layer.heights.size(), " gone ", layer.gone.size(), " saved ", ResourceSaver.save(layer, WorldCityLayerData.CONFIG_PATH))
-	quit()
+	return best
+
+
+## The houses a run along `plan` passes.
+func _front(plan: WorldStreetPlan) -> Array[Dictionary]:
+	return plan.row.filter(func(h: Dictionary) -> bool: return float(h["u"]) >= plan.from_u and float(h["u"]) <= plan.to_u)
 
 
 ## How good a street is for a run: its front without gaps, enough wide houses, and all of them in one line.
@@ -75,6 +106,12 @@ func _worth(plan: WorldStreetPlan) -> float:
 			if k * 10.0 >= plan.from_u - 40.0 and k * 10.0 <= plan.to_u + 40.0:
 				bins[k] = true
 		off += absf(float(h["v"]) - 15.0) * float(h["wide"]) / 100.0
+	var gap := 0
+	var most := 0
+	for k in range(floori(plan.from_u / 10.0), ceili(plan.to_u / 10.0)):
+		gap = 0 if bins.has(k) else gap + 1
+		most = maxi(most, gap)
+	off += 0.5 * maxi(0, most - 2) * 4.0  # a crossing is well, an open field in the middle of a run is not
 	return 10.0 * bins.size() * 10.0 / (RUN + 80.0) + minf(plan.places().size(), STEPS) * 1.5 - off * 0.25
 
 
@@ -83,4 +120,4 @@ func _height(i: int, wide: float) -> float:
 	var luck := fposmod(i * 0.6180339887, 1.0)  # spread evenly over neighbours
 	if wide < 14.0:
 		return 30.0 + 20.0 * luck
-	return lerpf(52.0, 88.0, luck) if luck < 0.8 else lerpf(96.0, 150.0, (luck - 0.8) * 5.0)
+	return lerpf(52.0, 68.0, luck * 2.0) if luck < 0.5 else (lerpf(84.0, 112.0, (luck - 0.5) * 4.0) if luck < 0.75 else lerpf(125.0, 180.0, (luck - 0.75) * 4.0))

@@ -1,0 +1,141 @@
+class_name WorldRouteData
+extends StreetRouteData
+## A run's route on the real street of the `World`: which node of the run stands in which bay ("r<step>_<lane>"), the links between them and the camera's
+## stands. Same rooms, links and rules as `StreetRouteData`; only the ground is another. A run that does not fit the street leaves `error` set.
+## Its points are world points as [x, y, z]; a room's `front` and `back` are the kit's (BU along the street, into the house, up).
+
+const LINK_POINTS := 12
+
+var site := 0
+var _street: WorldStreet = null
+var _world: World = null
+var _aspect := 16.0 / 9.0
+## The part of the picture free of windows (shares of its size).
+var _free := Rect2(0, 0, 1, 1)
+
+
+## The route of `graph` (`NetrunArtExport.run_graph_json`) there.
+static func of_graph(world: World, p_site: int, graph: Dictionary, corp: String) -> WorldRouteData:
+	var d := WorldRouteData.new()
+	d.run_graph = JSON.parse_string(JSON.stringify(graph))
+	d.site = p_site
+	d.corp_id = corp
+	d._world = world
+	d._street = world.street if world.street != null and world.street.site == p_site else null
+	if d._street == null:
+		d.error = "no street at site %d" % p_site
+		return d
+	d._place()
+	return d
+
+
+## The picture the stands are for: its shape, and the part of it no window covers.
+func set_picture(size: Vector2, usable: Rect2) -> void:
+	_aspect = size.x / maxf(1.0, size.y)
+	_free = Rect2(usable.position / size, usable.size / size)
+	_states.clear()
+
+
+## The bay of every node of `graph`: its step along the street, its place in the step from below up; alone in its step it is in the middle.
+static func bays_of(graph: Dictionary) -> Dictionary:
+	var by_layer := {}
+	for n: Dictionary in graph["nodes"]:
+		if not by_layer.has(int(n["layer"])):
+			by_layer[int(n["layer"])] = []
+		(by_layer[int(n["layer"])] as Array).append(n)
+	var layers: Array = by_layer.keys()
+	layers.sort()
+	var out := {}
+	for step in layers.size():
+		var row: Array = by_layer[layers[step]]
+		row.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["index"]) < int(b["index"]))
+		for i in row.size():
+			out[String(row[i]["id"])] = "r%d_%d" % [step, 1 if row.size() == 1 else i]
+	return out
+
+
+## What `World.prepare_street` has to know of the run: bay -> {kind, elite}.
+static func kinds_of(graph: Dictionary) -> Dictionary:
+	var bays := bays_of(graph)
+	var out := {}
+	for n: Dictionary in graph["nodes"]:
+		out[bays[String(n["id"])]] = {"kind": n["type"], "elite": n["elite"]}
+	return out
+
+
+func _place() -> void:
+	var bays := bays_of(run_graph)
+	var rooms := {}
+	for n: Dictionary in run_graph["nodes"]:
+		var id := String(n["id"])
+		node_ids.append(id)
+		var q := _street.fronts.bay(bays[id])
+		if q.is_empty():
+			error = "the street at site %d has no room for %s" % [site, id]
+			return
+		var corners := PackedVector3Array()
+		for p: Array in q["front"]:
+			corners.append((q["place"] as Transform3D) * Vector3(p[0], p[2], -float(p[1])))
+		rooms[id] = {"bay": bays[id], "bld": q["house"], "front": q["front"], "back": q["back"], "corners": corners, "u": q["u"], "kind": n["type"], "elite": n["elite"]}
+	var edges: Array = []
+	for e: Dictionary in run_graph["edges"]:
+		edges.append({"a": e["a"], "b": e["b"], "path": _link(rooms[e["a"]]["corners"], rooms[e["b"]]["corners"])})
+	derive = {"rooms": rooms, "edges": edges}
+
+
+## A link leaves the middle of one window level, and comes to the next one level: one soft bend between them.
+static func _link(a: PackedVector3Array, b: PackedVector3Array) -> Array:
+	var from := (a[0] + a[2]) * 0.5
+	var to := (b[0] + b[2]) * 0.5
+	var out: Array = []
+	for i in LINK_POINTS + 1:
+		var u := float(i) / LINK_POINTS
+		var p := from.lerp(to, u)
+		p.y = lerpf(from.y, to.y, smoothstep(0.2, 0.8, u))
+		out.append([p.x, p.y, p.z])
+	return out
+
+
+## The whole run: {stand: WorldPose, rec}.
+func overview_state() -> Dictionary:
+	if not _states.has("ov"):
+		var all := _stand(rooms().keys(), float(_look()["overview_least"]))  # low: the street lies flat, the route stands in the middle of the picture
+		all.pitch = float(_look()["overview_pitch"])
+		all.target.y = float(_look()["overview_up"]) * _world.look.metre
+		_states["ov"] = {"stand": all, "rec": {}}
+	return _states["ov"]
+
+
+## Where the run stands and what comes next: {stand, rec, ids}.
+func decision_state(current: String, options: Array) -> Dictionary:
+	var key := "dec|%s|%s" % [current, ",".join(PackedStringArray(options))]
+	if not _states.has(key):
+		var ids: Array = ([current] if current != "" else []) + options
+		_states[key] = {"stand": _stand(ids if not ids.is_empty() else rooms().keys(), float(_look()["decision_least"])), "rec": {}, "ids": ids}
+	return _states[key]
+
+
+## That, leaning a little to `node`.
+func hover_state(dec: Dictionary, node: String) -> Dictionary:
+	var to := _stand([node], float(_look()["decision_least"]) * 0.8)
+	return {"stand": (dec["stand"] as WorldPose).mix(to, float(_look()["hover_lean"])), "rec": {}}
+
+
+## No way in from the HQ page's own camera: the World's camera comes down by itself.
+func hq_pose() -> NetrunPose:
+	return null
+
+
+static func _look() -> Dictionary:
+	return StreetRouteConfigData.shipped().world
+
+
+## The stand before the street that shows the rooms `ids`, at least `least` metres of street, all of it in the free part of the picture.
+func _stand(ids: Array, least: float) -> WorldPose:
+	var from := INF
+	var to := -INF
+	for id: String in ids:
+		from = minf(from, float(rooms()[id]["u"]))
+		to = maxf(to, float(rooms()[id]["u"]))
+	var across := maxf(least, (to - from + float(_look()["room_air"])) / _free.size.x)
+	return _world.street_pose((from + to) * 0.5 - (_free.get_center().x - 0.5) * across, across)

@@ -10624,12 +10624,45 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - New resource `CityViewLookData` (`content/config/city_view_look.tres`): look, places and times of `scripts/ui/city_view/`; checked in `tools/schema_smoke_checks.gd`. No existing schema changed.
 - The view is given a `CityViewModel` and works out no rule. It is not joined to the campaign yet: it runs on `tools/city_view_lab/city_lab_campaign.gd`, which carries the browser build's numbers (Heat 7 / 8 / 10 by tier, 12 for
   a lost place, PULL OUT 16 / 24 / 32, REPAIR 15 for 6, RECRUIT 40 for 25). In the game they come from the rules. See `docs/storyboards/transitions/city_built.md`.
-- The city view borrows its meshes from `CityMeshes`. A district's power is a front that runs over it, and their HQ is a tower with one bar of light for each power of their boss.
+- The city view borrows its meshes from `CityMeshes`. A district's power is a front that runs over it, and their HQ is a tower with one bar of light for each power of their boss. Only a tier 3 place takes one, and says which from the start.
+- The city view uses the rules' own district numbers (`world_1.json`; our HQ = 0, "no place" = -1). With a raid at hand no place can be taken and the market stays open (the browser's rule). Its light follows the plate `city_night.jpg`:
+  roads as rivers, warm windows on both sides, neon only in the hearts of our quarters. Coins, power boards and the Heat line use sticker and sign colours; everything drawn in pencil is the wax material.
+- `CityViewModel.raid.told`: another group draws the raid's way, ring and name; the view keeps the rest. With a raid at hand REST takes in where they start. `world_city_layer.tres` was made again for the rules' 14 districts and their HQ = 30.
+  Their HQ here is `GenomeCore`; the stand-in tower and the city view's own beam are gone.
+
+## 2026-12-30 - Going from room to room in a netrun (storyboard group "rooms")
+- **A room is entered and left by its camera, over one kept street.** The run's street view is built once and sleeps behind fights, loot and rooms (`NetrunScene.street_alive()`); it draws nothing while asleep. `RoomPassage`
+  plays the way in (C1 fight, elite, rack; C3 shop; C5 rest, workshop; C8 cache) and out (C6, D2). It changes no rule and no save: the run's state is set before a passage starts, as before.
+- **Presses.** On a way in any press ends it and is used up, so no card is played unseen. On a way out a number key ends it and picks that room at once; other presses only end it; an open menu holds it. Reduce effects and
+  headless: the end state at once. Tests: `tests/unit/test_room_passages.gd`.
+- **One Site close-up a run** (`BackdropCityStore`) instead of one a fight: a fight's place is there with its first frame. A boss keeps its own. If it is late, the fight shows its still and the close-up goes on building for the next.
+- **The first hand deals when the door is open** (it was dealt before anything could be seen). An elite's word stays on its fight.
+- **Schema:** `StreetRouteConfigData` gains `passages` (keyframes) and room keys (`energy_walked, walked_light, walked_k, doors, cell_sticker`); `validate()` and the smoke checks refuse a span that ends before it starts.
+- **Changed the same evening (designer: no cut anywhere, a fight stands in the room).** The camera stops in the room and stays there; fight, loot and shop lie over that room (`room_behind()`), without motion too. The way out is one
+  flight (`out`) for every room; loot and the shop's board stay lying in the room. The sliding doors, `out_won` and, for rooms entered from the street, the Site close-up behind a fight and the Mainframe's painted facade are gone. OURS NOW
+  is not written there: its place was that close-up. The dissolve into a fight is left for fights not reached from the street.
+- **The fight room's door is the fight's lock** (group fight's approved board). The camera stops where that door's wall is 825 px wide and its
+  middle lies at (640, 312) of 1280x720, the same in every room. A won fight opens it (`room_won`, 0.85 s): the room turns lime, both leaves
+  slide into the wall, a lit store stands behind; it stays open, in the street too. A lost fight leaves it shut. The kind's sticker is off
+  that door; the corporation's crest is printed on the walls.
+- **A room is dimmed by its page's light.** `route_grade.gdshader` threw the view's modulate away, so no page ever dimmed the street; fixed.
+- **Nothing covers the room we walked into:** no blurred city, dressed still, shop facade or pane of glass behind loot, shop or fight.
+- **Open questions for the designer.** Is the elite's 0.23 s of dark still welcome the thirtieth time in a campaign? It is the same length every time now.
+- **The run's street stands in the World** (`WorldRouteView`, `WorldRouteRig`, `WorldRouteData`, `RunWorld`; `StreetRouteConfigData.world.on`, still off: the run's end and the way down from the city have to move over first). The player's rules are `StreetRouteView`'s own, unchanged; only the ground, the camera's stands and the rooms are new.
+- **A room is a hall behind its bay** (`WorldRoom`): built when the camera sets off, gone when it is back in the street or when whoever holds it calls `leave()`. One lamp over the back wall lights it, the kind's colour is that lamp's light. From outside only what the window shows is drawn.
+- **Shutters** are down before every room the run cannot go to now, half of them a hand's breadth open; they roll up where it can go or has been.
+- A run whose rooms do not fit the street of its site is played on the old street, with a warning.
+- **Where a site lies in the city** (orchestrator's call; the campaign has about 30 sites, the city 13 places for them): by its district. A site takes a place of its own tier, and the sites of a tier go round its places in the order of their ids; two at one place take different stretches of its street (`RunWorld.place_of`).
 
 ## 2026-12-30 - A raid comes to hand over the city (F1, F7), and the holder of the city's meshes
 - `CityMeshes` (`scripts/ui/city_meshes/`) builds the city's meshes once for a session, on threads; everyone borrows and nobody changes them. Rules and numbers: `docs/storyboards/city_mesh.md`.
 - `RaidAtHandView` plays F1 and F7 over whatever shows the city: it is told the raid (start, places, ways, order) and asks the city for the rest with one signal. New config `content/config/raid_at_hand_look.tres`
-  (`RaidAtHandLook`, checked by the schema smoke test). Later raids play in 1.6 s, the first in 3.0. It is not joined to the campaign yet: it runs in `tools/transition_lab/cityraid_lab.tscn`.
+  (`RaidAtHandLook`, checked by the schema smoke test). Later raids play in 1.6 s, the first in 3.0. It is not joined to the campaign yet.
+- F1, F6 and F7 run on the real `CityView` and `RaidBoardView` (`RaidAtHandCity`, `RaidOver`, lab `tools/transition_lab/cityraid_joined.tscn`). F7 goes near the won place first (+0.5 s in the first raid only).
+- `RaidOver` is told no list of losses: it compares the city before and after, and only gets the mark of each place (cross or loop). New config `content/config/raid_over_look.tres` (`RaidOverLook`, in the smoke test).
+- The raid stands in `World` (`WorldRaid`): the raid stage hangs what it built there (`RaidBoardStage.hang_in`) and its camera is the World's for so long (`aimed`). `RaidToPosts` (F2) and `RaidOver` (F6) play on it; the bridge between two 3D worlds is gone.
+  `RaidBoardView.open` takes houses built before (`near`). New resource `RaidToPostsLook` (`content/config/raid_to_posts_look.tres`), checked in `tools/schema_smoke_checks.gd`.
+- When F1 or F7 has ended the city view is its own again, with `raid.told`: the player can buy and look, no place is offered, and line and crosshair stay the raid's.
 
 ## 2026-12-30 - The one world that is never left (group "world")
 - `scripts/ui/world/`: `World` is a `CityViewGround` held for the session; a screen borrows it (`lend`), it is drawn only while one does. Interface: `docs/storyboards/WORLD.md` 5. `CityView.new(world)` runs on it. No screen of the
@@ -10638,6 +10671,8 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   only: the city file and every rule that reads it are untouched. No existing schema changed; both are checked in `tools/schema_smoke_checks.gd`.
 - `CityMeshes` lays that layer on the city it builds and keeps a fourth set, HOME (`prepare_home`); a raid's near houses take their heights from the drawn city, so that a house has one height in every view.
 - THE GENOME CORE is 200 m wide (half of what the street's scale would give): at 400 m it would cover twelve streets, one of them a main road.
+- `WorldCityLayerData` gains `others`: two more streets for every place, for campaign sites that share it. IRON YARD and BOLT STATION run along fuller streets.
+- The city the game draws is content now: `content/city/city.json` (the same bytes as the raid recordings' `tools/raid_board_lab/fixtures/city.json`, tested), `districts.json`, `districts.png`. The export presets take both json files along.
 
 ## 2026-12-30 - One Genome Core
 - `GenomeCore` (`scripts/ui/city_view/genome_core.gd`) is the only double helix in the city, for title, city view, World and the end: the shipped compound model, unlit, 200 m wide on its plinth, with its beam and its light on the faces that look at it. The five powers of the boss are its five lengths, from the foot up. `WorldCore` went into it, and its width moved from `WorldLookData.core_wide` to `GenomeCoreLookData.wide`.
@@ -10646,7 +10681,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 ## 2026-12-30 - The title stands in the city (group doors)
 - The title screen borrows the `World` where a city can be drawn (`TitleCity.takes`); headless, and in a build without the city's files, it keeps its old backdrop. Its stands and times: new resource `TitleCityLook`
   (`content/config/title_city_look.tres`), checked in `tools/schema_smoke_checks.gd`. No existing schema changed.
-- The city, its districts and its places are still read from `tools/`, which an export leaves out. **An exported build therefore shows the old backdrop until those three files move to `content/`.**
+- The city, its districts and its places are read from `content/city/` (moved there by group world the same evening).
 - OVERTHROW no longer opens the HQ scene's start page: the camera flies to the Genome Core and `CampaignPage` opens beside it (target, ICE, home, crew, city seed; only what is open). MORE CHOICES leads to the old page, with the locked
   things, today's run and share codes. START makes the campaign and then changes to the HQ scene. The seed's default stays 1.
 - Whose light burns follows from the camera's pitch alone: from our roof every window, from above only our own ground. So the way back lights the city again, and no clock can get out of step.

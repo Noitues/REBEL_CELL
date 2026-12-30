@@ -15,6 +15,7 @@ const SKY := preload("res://shaders/world/world_sky.gdshader")
 const INK := preload("res://shaders/world/world_ink.gdshader")
 ## Metres the light front runs until every house it means has changed.
 const FULL := 2300.0
+const GLOW_FROM := 0.95
 const REACH := 800.0
 ## A block round HOME may have its middle so much farther out than `home_reach` (great blocks come whole).
 const HOME_RIM := 400.0
@@ -27,6 +28,7 @@ var numbers: WorldLookData = load(WorldLookData.CONFIG_PATH)
 var layer: WorldCityLayerData = load(WorldCityLayerData.CONFIG_PATH)
 var core: GenomeCore
 var street: WorldStreet
+var raid: WorldRaid
 var _far: CityFar
 var _pose: WorldPose
 var _open := false
@@ -90,13 +92,14 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 		var m := (_view.get_node(part.capitalize()) as MeshInstance3D).material_override as ShaderMaterial
 		m.shader = WorldShaders.of(part)
 		_shared.append(m)
+	var puff := (_smoke.multimesh.mesh as QuadMesh).material as ShaderMaterial
+	puff.shader = WorldShaders.of("smoke")
+	_shared.append(puff)
 	_house = _house_like(_mats[0])
 	_home_house = _house_like(_mats[0])
 	_home_house.set_shader_parameter(&"home_house", 1.0)
-	tower.visible = false
-	core = GenomeCore.new(look.metre)
+	core = tower
 	_shared.append_array(core.materials())
-	add_place(core)
 	for part: ShaderMaterial in [_mats[SHADERS.keys().find("mass")], _mats[SHADERS.keys().find("road")], _house, _home_house]:
 		core.light_up(part)
 	var env := _eye.environment
@@ -129,6 +132,11 @@ func _drawn_once() -> void:
 	self_modulate.a = 1.0
 
 
+## The city stands (somebody has opened it).
+func is_open() -> bool:
+	return _open
+
+
 ## Puts `node` into the world. It belongs to whoever puts it there, and goes when they free it.
 func add_place(node: Node3D) -> void:
 	_view.add_child(node)
@@ -144,19 +152,48 @@ func keep_home(at: Vector2) -> void:
 
 ## Starts to build the street of the run at `site`, whose place the city view has set (`set_places`); as soon as it is picked, not when it is needed.
 ## The one before goes, unless it is the same.
-func prepare_street(site: int, art_seed: int) -> void:
-	if street != null and street.site == site or not layer.streets.has(site):
+## `stretch`: which of the streets that share the place (0 to 2, `WorldCityLayerData.others`). A street with other rooms than the one that stands is built anew.
+## `kinds`: what stands in the rooms, id ("r<step>_<lane>") -> {kind (StreetRoomKit), elite}; where the run has none the front stays whole. None at all: by column.
+func prepare_street(site: int, art_seed: int, kinds: Dictionary = {}, stretch: int = 0) -> void:
+	var which := layer.street_of(site, stretch)
+	if which.x < 0 or street != null and street.site == site and street.stretch == stretch and (kinds.is_empty() or street.kinds == kinds):
 		return
 	drop_street()
-	var which := layer.streets[site]
 	var plan := WorldStreetPlan.of(_far.city, which.x, at(site), numbers.run_long, look.metre, which.y == 1)
-	street = WorldStreet.new(site, plan, art_seed, _house, numbers, look.metre)
+	street = WorldStreet.new(site, plan, art_seed, _house, numbers, look.metre, kinds)
+	street.stretch = stretch
 	add_place(street)
 
 
-## True when the street of `site` stands.
-func has_street(site: int) -> bool:
-	return street != null and street.site == site and street.is_done()
+## A hole in the street for a room behind the window of bay `id`, one at a time ("" = none). `into` takes a point of the world into the window's own box
+## (x and y from its middle, z out of the house); `half`: half the window, half the hall behind the wall; `deep`: from where before the window, through
+## the wall to here, to the hall's end (z). Front, signs and house draw nothing in it, and World's own shallow bay is not seen.
+func open_bay(id: String, into := Transform3D.IDENTITY, half := Vector4.ZERO, deep := Vector3.ZERO) -> void:
+	if street == null:
+		return
+	for one: String in street.fronts.rooms:
+		(street.fronts.rooms[one] as MeshInstance3D).visible = one != id
+	var lists: Array[Array] = [_shared, street.mats]
+	for list: Array[ShaderMaterial] in lists:
+		_give(list, &"street_hole", Projection(into))
+		_give(list, &"hole_half", Vector4.ZERO if id == "" else half)
+		_give(list, &"hole_deep", deep)
+
+
+## The raid that `stage` shows stands in the World from now on, with the houses of `near` (CityMeshes.borrow_near); its light front has not left the site yet
+## (`WorldRaid.front`). A raid that stands already stays as it is. The stage's camera is the World's for so long. The one before leaves.
+func open_raid(stage: RaidBoardStage, near: CityNear) -> WorldRaid:
+	if raid != null and raid.stage == stage:
+		return raid
+	if raid != null:
+		raid.leave()
+	raid = WorldRaid.new(self, stage, near)
+	return raid
+
+
+## True when the street of `site` stands (its `stretch`-th).
+func has_street(site: int, stretch: int = 0) -> bool:
+	return street != null and street.site == site and street.stretch == stretch and street.is_done()
 
 
 ## The run is over and the camera is up again: its street goes.
@@ -167,6 +204,7 @@ func drop_street() -> void:
 	street.queue_free()
 	street = null
 	set_dark(0.0)
+	open_bay("")
 	_levels()
 
 
@@ -296,16 +334,6 @@ static func _give(list: Array[ShaderMaterial], key: StringName, value: Variant) 
 		m.set_shader_parameter(key, value)
 
 
-## Their HQ stands where `model` has it. See CityViewGround.
-func set_places(model: CityViewModel) -> void:
-	super(model)
-	core.position = tower.position
-
-
-func set_tower(bars: Array[bool], gate: float) -> void:
-	core.show_state(bars, gate)
-
-
 func set_ground(state: Dictionary) -> void:
 	_state = state
 	super(state)
@@ -324,6 +352,17 @@ func on_slant(pose: Vector3) -> WorldPose:
 ## The stand the player sees now.
 func shown() -> WorldPose:
 	return _pose
+
+
+## The picture stands still while a panel lies over all of it (`on`).
+func freeze(on: bool) -> void:
+	_view.render_target_update_mode = SubViewport.UPDATE_DISABLED if on else SubViewport.UPDATE_WHEN_VISIBLE
+
+
+## What shines blooms as the city view has it, `share` of the way to `intensity`, from `threshold` on.
+func set_glow(share: float, intensity: float, threshold: float) -> void:
+	_eye.environment.glow_intensity = lerpf(look.bloom, intensity, share)
+	_eye.environment.glow_hdr_threshold = lerpf(GLOW_FROM, threshold, share)
 
 
 ## The camera stands at `pose`; everything else follows from it.

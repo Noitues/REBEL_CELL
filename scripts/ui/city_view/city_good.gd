@@ -31,7 +31,7 @@ static func paint(ci: CanvasItem, lk: CityViewLookData, g: Dictionary, is_lit: b
 	var dim := 0.45 if is_shut else 1.0
 	var kind := String(g["do"])
 	ci.draw_rect(Rect2(Vector2(3, 5), s), lk.card_shade)
-	ci.draw_rect(all.grow(3.0), Palette.PENCIL_PLAN if is_lit else Palette.STICKER_DIE_CUT.darkened(1.0 - dim))
+	ci.draw_rect(all.grow(3.0), Palette.STICKER_SAFE if is_lit else Palette.STICKER_DIE_CUT.darkened(1.0 - dim))
 	ci.draw_rect(all, Palette.VINYL_INK)
 	var c := Vector2(s.x * 0.5, s.y * 0.36)
 	if kind == "recruit":  # a head and shoulders with a plus: somebody new
@@ -44,5 +44,5 @@ static func paint(ci: CanvasItem, lk: CityViewLookData, g: Dictionary, is_lit: b
 		RaidBoardGlyphs.site(ci, SIGNS[kind], c, s.x * 0.22, Palette.CELL_PINK.darkened(1.0 - dim))
 	ci.draw_string(Palette.display(), Vector2(0, s.y - 32.0), ci.tr(WORDS[kind]), HORIZONTAL_ALIGNMENT_CENTER, s.x, lk.text_name, Palette.TEXT_HI.darkened(1.0 - dim))
 	ci.draw_string(Palette.display(), Vector2(0, s.y - 10.0), "$%d" % int(g["price"]), HORIZONTAL_ALIGNMENT_CENTER, s.x, lk.text_name, Palette.CELL_ACID.darkened(1.0 - dim))
-	if is_poor:
-		ci.draw_line(Vector2(s.x * 0.24, s.y - 9.0), Vector2(s.x * 0.76, s.y - 23.0), Palette.PENCIL_THREAT, 4.0, true)
+	var slash := [PackedVector2Array([Vector2(s.x * 0.24, s.y - 9.0), Vector2(s.x * 0.76, s.y - 23.0)])] if is_poor else []
+	PencilSet.show_on(ci, slash, GreasePencilMark.Ink.THREAT, 4)

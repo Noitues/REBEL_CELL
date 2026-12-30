@@ -9,6 +9,10 @@
 			"seconds": 9.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_cityraid_joined.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_raid_at_hand.gd": {
 			"seconds": 1.0,
 			"tier": "fast"
@@ -1591,6 +1595,18 @@
 		},
 		"res://tests/unit/test_na23_route_flow.gd": {
 			"seconds": 45.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_room_passages.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_world_route.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_world_run_flow.gd": {
+			"seconds": 25.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_na26_route_port.gd": {

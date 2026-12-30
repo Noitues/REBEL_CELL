@@ -1,25 +1,25 @@
-"""Works out whose block is whose for the city view lab: districts.json and districts.png (one grey level per district).
+"""Whose block is whose in one campaign of the browser build, as the city view wants it: districts.json (the places, by the rules' own
+number, our HQ = 0) and districts.png (red: the district's number + 1, 0 = nobody's; green: houses are near, only there a street has light).
 
-The browser build's districts are not in city.json. Two recorded raids are of ONE campaign (HQ at 373, -296): raid_turn
-(before the second run) and raid_works (its next raid). Their `blocks` say which blocks were ours each time, their `sites`
-where each district's site is. A block goes to the nearest site of the group that took it then. Ground nobody took yet goes to the
-nearest known site of any recorded raid: those shapes are stand-ins, the sites are real places of the city.
+All of it is read from tools/raid_board_lab/fixtures/world_1.json, which the browser build's rules wrote. Only their HQ is no district
+there: it stands where docs/storyboards/city_directions.jpg has it, on nobody's blocks, as number 30. (`drawn_up.*` beside this is the
+map of before, with drawn-up districts and other numbers: only the first lab of stage 1 still reads it.)
     python3 tools/city_view_lab/make_districts.py
 """
-import glob
 import json
 import os
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "..", "..", "content", "city")
 FIXTURES = os.path.join(HERE, "..", "raid_board_lab", "fixtures")
 SIZE, FROM, TO = 1024, -5120.0, 5120.0
-APART = 700.0  # a stand-in site is at least this far (metres) from every other
+BESIDE = 45.0  # a street this close (metres) to a house has light
 FAR = 900.0  # beyond this from any block there is no city
-# Read off docs/storyboards/city_directions.jpg, which was drawn from the browser build: the free harbour and their HQ.
-HARBOUR, TOWER = ("HARBOR", "HERON HARBOR", -1868, -729), ("CORP", "SOLACE", -3141, -950)
+THEIRS = {"id": 30, "kind": "CORP", "name": "SOLACE", "x": -3141, "y": -950, "tier": 3, "takes": ""}
+YARD = 800.0  # nobody's blocks this close to their HQ are its ground
 
 
 def load(name):
@@ -53,36 +53,40 @@ def nearest(points, grid):
 
 
 def main():
-    city, first, second = load("city.json"), load("raid_turn.json"), load("raid_works.json")
-    sites = [(s["kind"], s["name"], s["x"], s["y"]) for s in second["sites"]] + [HARBOUR, TOWER]
-    early = {s["name"] for s in first["sites"]}
-    for path in sorted(glob.glob(os.path.join(FIXTURES, "raid_*.json"))):
-        for s in load(os.path.basename(path))["sites"]:
-            if s["kind"] != "HQ" and all(np.hypot(s["x"] - q[2], s["y"] - q[3]) > APART for q in sites):
-                name = s["name"] if s["name"] not in {q[1] for q in sites} else "OLD " + s["name"]
-                sites.append((s["kind"], name, s["x"], s["y"]))
-    at = np.array([s[2:] for s in sites], float)
-    known = len(second["sites"])
-    group = {"early": [i for i in range(known) if sites[i][1] in early], "late": [i for i in range(known) if sites[i][1] not in early],
-             "rest": list(range(known, len(sites)))}
-    mids, owner = [], []
-    for i, b in enumerate(city["blocks"]):
-        c = np.array(b, float).reshape(-1, 2).mean(0)
-        g = group["early" if first["blocks"][i] == 2 else "late" if second["blocks"][i] == 2 else "rest"]
-        mids.append(c)
-        owner.append(g[int(np.argmin(np.hypot(*(at[g] - c).T)))])
-    # the map: each point belongs to its nearest block corner's district, so that streets are somebody's too
-    corners = np.concatenate([np.concatenate([p := np.array(b, float).reshape(-1, 2), p * 0.5 + p.mean(0) * 0.5, p.mean(0)[None]]) for b in city["blocks"]])
-    whose = np.concatenate([[o] * (2 * (len(b) // 2) + 1) for o, b in zip(owner, city["blocks"])])
+    city, world = load("city.json"), load("world_1.json")
+    blocks = [np.array(b, float).reshape(-1, 2) for b in city["blocks"]]
+    sites = world["districts"] + [THEIRS]
+    whose = np.zeros(len(blocks), int)  # number + 1
+    for s in world["districts"]:
+        whose[s["blocks"]] = s["id"] + 1
+    for i, b in enumerate(blocks):
+        if not whose[i] and np.hypot(*(b.mean(0) - (THEIRS["x"], THEIRS["y"]))) < YARD:
+            whose[i] = THEIRS["id"] + 1
+    # each point belongs to its nearest block, so that streets are somebody's too
+    corners = np.concatenate([np.concatenate([b, b * 0.5 + b.mean(0) * 0.5, b.mean(0)[None]]) for b in blocks])
+    owner = np.repeat(whose, [2 * len(b) + 1 for b in blocks])
     axis = FROM + (np.arange(SIZE) + 0.5) * (TO - FROM) / SIZE
     grid = np.stack(np.meshgrid(axis, axis), -1).reshape(-1, 2)
     far, best = nearest(corners, grid)
-    out = np.where(far < FAR, whose[best] + 1, 0).astype(np.uint8).reshape(SIZE, SIZE)
-    Image.fromarray(out, "L").save(os.path.join(HERE, "districts.png"))
-    with open(os.path.join(HERE, "districts.json"), "w") as f:
-        json.dump({"from": FROM, "to": TO, "sites": [{"id": i + 1, "kind": s[0], "name": s[1], "x": s[2], "y": s[3], "blocks": owner.count(i), "real": i < known} for i, s in enumerate(sites)]}, f, indent=1)
-    for i, s in enumerate(sites):
-        print(i + 1, s, owner.count(i))
+    out = np.where(far < FAR, owner[best], 0).reshape(SIZE, SIZE)
+    paper = Image.new("L", (SIZE, SIZE))  # the blocks themselves are exactly the rules'
+    paper.putdata(out.astype(np.uint8).ravel().tolist())
+    draw = ImageDraw.Draw(paper)
+    for b, o in zip(blocks, whose):
+        draw.polygon([tuple((p - FROM) * SIZE / (TO - FROM)) for p in b], fill=int(o))
+    near = Image.new("L", (SIZE, SIZE))
+    draw = ImageDraw.Draw(near)
+    for b in city["buildings"]:
+        foot = np.array(b[1:], float).reshape(-1, 2)
+        if len(foot) > 2:
+            draw.polygon([tuple((p - FROM) * SIZE / (TO - FROM)) for p in foot], fill=255)
+    near = near.filter(ImageFilter.MaxFilter(2 * round(BESIDE * SIZE / (TO - FROM)) + 1))
+    Image.merge("RGB", (paper, near, Image.new("L", (SIZE, SIZE)))).save(os.path.join(OUT, "districts.png"))
+    keep = ("id", "kind", "name", "x", "y", "tier", "takes", "next")
+    with open(os.path.join(OUT, "districts.json"), "w") as f:
+        json.dump({"from": FROM, "to": TO, "start": world["start"], "boss": world["boss"], "sites": [{k: s[k] for k in keep if k in s} for s in sites]}, f, indent=1)
+    for s in sites:
+        print(s["id"], s["kind"], s["name"], int((whose == s["id"] + 1).sum()), "blocks")
 
 
 main()

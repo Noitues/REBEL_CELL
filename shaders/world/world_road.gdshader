@@ -44,7 +44,7 @@ void fragment() {
 	// lamplight in pools
 	vec2 l = vec2((fract(s.x / 35.0) - 0.5) * 35.0, s.y - kerb + 2.0);
 	float pool = length(l * vec2(1.0, 1.5));
-	col += ws_night(vec3(1.0, 0.72, 0.42), 0.0) * (pool < 5.0 ? 0.055 : (pool < 10.0 ? 0.022 : 0.0));
+	col += ws_night(vec3(1.0, 0.72, 0.42), 0.0) * ws_fallen(s.x) * (pool < 5.0 ? 0.055 : (pool < 10.0 ? 0.022 : 0.0));
 	// traffic: long lights that pass, tail lights one way and head lights the other
 	for (int i = 0; i < 6; i++) {
 		float lane = 7.0 - float(i) * 3.6 - (i > 2 ? 2.0 : 0.0), dir = i % 2 == 0 ? 1.0 : -1.0;

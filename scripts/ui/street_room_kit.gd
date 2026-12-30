@@ -51,6 +51,19 @@ const ELITE_CROWN: Array = [
 ]
 
 
+## Small things every room has, drawn but not part of its silhouette (`props`, `silhouette`): the lamp that lights it (housing, tube),
+## the pipes under the ceiling, a vent and the clutter along the skirting. Same frame as `PROPS`.
+const DETAILS: Array = [
+	[-0.20, 0.20, 0.955, 0.985, 0.50, 0.60, 0], [-0.18, 0.18, 0.935, 0.955, 0.52, 0.58, 1],
+	[-0.50, 0.50, 0.885, 0.905, 0.93, 0.97, 0], [-0.50, 0.50, 0.915, 0.925, 0.94, 0.97, 0],
+	[0.455, 0.475, 0.0, 0.885, 0.93, 0.97, 0], [-0.47, -0.45, 0.10, 0.92, 0.05, 0.09, 0],
+	[0.44, 0.50, 0.0, 0.06, 0.10, 0.30, 0], [-0.50, -0.46, 0.0, 0.09, 0.15, 0.35, 0],
+]
+## What a face of the mesh is (`CUSTOM0.x`; `route_room.gdshader` dresses each its own way). `CUSTOM0.yz` is the face's size in BU
+## and `UV` the place on it in BU, so plates, rivets and scratches keep one size in every room.
+enum Surface { WALL, FLOOR, CEILING, SIDE, PROP, LIT, FRAME }
+
+
 ## True for a room kind the view can draw.
 static func is_kind(kind: String) -> bool:
 	return KINDS.has(kind)
@@ -155,7 +168,7 @@ static func build_mesh(room: Dictionary, kind: String, elite: bool, col: Color, 
 	var d: float = fr["depth"]
 	var z0: float = fr["z0"]
 	var h: float = float(fr["z1"]) - z0
-	var v := {"p": PackedVector3Array(), "c": PackedColorArray()}
+	var v := {"p": PackedVector3Array(), "c": PackedColorArray(), "u": PackedVector2Array(), "f": PackedFloat32Array(), "s": Surface.WALL}
 	var wall := col * float(cfg["wall_gain"])
 	wall.a = 1.0
 	var floor_c := col * float(cfg["floor_gain"])
@@ -170,31 +183,64 @@ static func build_mesh(room: Dictionary, kind: String, elite: bool, col: Color, 
 	var at := func(ss: float, tt: float, vv: float) -> Vector3:
 		var q: Vector2 = o + s * (ss * w) + t * (tt * d)
 		return Vector3(q.x, z0 + vv * h, -q.y)
+	# Each quad starts at its lower left corner seen from the window, so UV y runs up the walls and into the room on the floor.
 	# Back wall (glow fades toward the top), floor, ceiling, the two side walls.
 	_quad(v, at.call(-0.5, 1.0, 0.0), at.call(0.5, 1.0, 0.0), at.call(0.5, 1.0, 1.0), at.call(-0.5, 1.0, 1.0), wall, wall, wall * 0.55, wall * 0.55)
+	v["s"] = Surface.FLOOR
 	_quad(v, at.call(-0.5, 0.0, 0.0), at.call(0.5, 0.0, 0.0), at.call(0.5, 1.0, 0.0), at.call(-0.5, 1.0, 0.0), floor_c * 1.6, floor_c * 1.6, floor_c * 0.7, floor_c * 0.7)
+	v["s"] = Surface.CEILING
 	_quad(v, at.call(-0.5, 0.0, 1.0), at.call(0.5, 0.0, 1.0), at.call(0.5, 1.0, 1.0), at.call(-0.5, 1.0, 1.0), ceil_c, ceil_c, ceil_c, ceil_c)
+	v["s"] = Surface.SIDE
 	for sx: float in [-0.5, 0.5]:
 		_quad(v, at.call(sx, 0.0, 0.0), at.call(sx, 1.0, 0.0), at.call(sx, 1.0, 1.0), at.call(sx, 0.0, 1.0), side_c * 0.8, side_c * 0.6, side_c * 0.45, side_c * 0.6)
-	for b: Array in props(kind, elite):
+	# In a hall deeper than a room (`prop_depth`) the things stand as near its back wall as in a room.
+	var near := float(cfg.get("prop_depth", d)) / d
+	for b: Array in props(kind, elite) + DETAILS:
 		var c := col * 1.1 if int(b[6]) == 1 else prop
 		c.a = 1.0
-		_box(v, at, float(b[0]), float(b[1]), float(b[2]), float(b[3]), float(b[4]), float(b[5]), c)
+		v["s"] = Surface.LIT if int(b[6]) == 1 else Surface.PROP
+		_box(v, at, float(b[0]), float(b[1]), float(b[2]), float(b[3]), 1.0 - (1.0 - float(b[4])) * near, 1.0 - (1.0 - float(b[5])) * near, c)
 	# The frame round the window: four bars in the opening plane, flush with the room edges.
 	var fb: float = float(cfg["frame_bu"])
 	var fs: float = fb / w
 	var fv: float = fb / h
 	var ft: float = 0.04 / d
+	v["s"] = Surface.FRAME
 	_box(v, at, -0.5, 0.5, 1.0 - fv, 1.0, -ft, ft, frame_c)
 	_box(v, at, -0.5, 0.5, 0.0, fv, -ft, ft, frame_c)
 	_box(v, at, -0.5, -0.5 + fs, 0.0, 1.0, -ft, ft, frame_c)
 	_box(v, at, 0.5 - fs, 0.5, 0.0, 1.0, -ft, ft, frame_c)
+	return _mesh(v)
+
+
+## A window through a wall: its middle at plan x `x`, its frame in the plane plan y `y_out`, its reveal back to `y_in`, its foot at `z0`, `size` large;
+## `bar` = how broad the frame is. Same axes and faces as `build_mesh`.
+static func window_mesh(x: float, y_out: float, y_in: float, z0: float, size: Vector2, bar: float, cfg: Dictionary) -> ArrayMesh:
+	var v := {"p": PackedVector3Array(), "c": PackedColorArray(), "u": PackedVector2Array(), "f": PackedFloat32Array(), "s": Surface.PROP}
+	var d := y_in - y_out
+	var at := func(ss: float, tt: float, vv: float) -> Vector3: return Vector3(x + ss * size.x, z0 + vv * size.y, -(y_out + tt * d))
+	var dark := _rgb(cfg["prop"])
+	var lit := _rgb(cfg["frame"]) * float(cfg["frame_gain"])
+	lit.a = FRAME_ALPHA
+	var fs := bar / size.x
+	var fv := bar / size.y
+	for side: Array in [[-0.5, 0.5, 1.0 - fv, 1.0], [-0.5, 0.5, 0.0, fv], [-0.5, -0.5 + fs, 0.0, 1.0], [0.5 - fs, 0.5, 0.0, 1.0]]:
+		v["s"] = Surface.PROP
+		_box(v, at, side[0], side[1], side[2], side[3], 0.02, 1.0, dark)
+		v["s"] = Surface.FRAME
+		_box(v, at, side[0], side[1], side[2], side[3], -0.02, 0.02, lit)
+	return _mesh(v)
+
+
+static func _mesh(v: Dictionary) -> ArrayMesh:
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = v["p"]
 	arrays[Mesh.ARRAY_COLOR] = v["c"]
+	arrays[Mesh.ARRAY_TEX_UV] = v["u"]
+	arrays[Mesh.ARRAY_CUSTOM0] = v["f"]
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 	return mesh
 
 
@@ -209,6 +255,15 @@ static func _quad(v: Dictionary, a: Vector3, b: Vector3, c: Vector3, d: Vector3,
 	col.append_array(PackedColorArray([ca, cb, cc, ca, cc, cd]))
 	v["p"] = p
 	v["c"] = col
+	var w := a.distance_to(b)
+	var h := a.distance_to(d)
+	var u: PackedVector2Array = v["u"]
+	u.append_array(PackedVector2Array([Vector2.ZERO, Vector2(w, 0.0), Vector2(w, h), Vector2.ZERO, Vector2(w, h), Vector2(0.0, h)]))
+	v["u"] = u
+	var f: PackedFloat32Array = v["f"]
+	for _i in 6:
+		f.append_array(PackedFloat32Array([float(v["s"]), w, h, float(v.get("k", 0.0))]))
+	v["f"] = f
 
 
 ## A box in the unit frame (`s0..s1`, `v0..v1`, `t0..t1`), all six faces one colour.
@@ -221,9 +276,11 @@ static func _box(v: Dictionary, at: Callable, s0: float, s1: float, v0: float, v
 	var p101: Vector3 = at.call(s1, t0, v1)
 	var p111: Vector3 = at.call(s1, t1, v1)
 	var p011: Vector3 = at.call(s0, t1, v1)
-	_quad(v, p000, p100, p101, p001, c, c, c, c)
-	_quad(v, p010, p110, p111, p011, c, c, c, c)
-	_quad(v, p000, p010, p011, p001, c, c, c, c)
-	_quad(v, p100, p110, p111, p101, c, c, c, c)
-	_quad(v, p000, p100, p110, p010, c, c, c, c)
-	_quad(v, p001, p101, p111, p011, c, c, c, c)
+	# The face's number (`CUSTOM0.w`): 0 the window side, 1 the back, 2 and 3 the sides, 4 below, 5 on top; each takes the lamp its own way.
+	var faces: Array = [[p000, p100, p101, p001], [p010, p110, p111, p011], [p000, p010, p011, p001], [p100, p110, p111, p101],
+		[p000, p100, p110, p010], [p001, p101, p111, p011]]
+	for i in faces.size():
+		var q: Array = faces[i]
+		v["k"] = float(i)
+		_quad(v, q[0], q[1], q[2], q[3], c, c, c, c)
+	v["k"] = 0.0

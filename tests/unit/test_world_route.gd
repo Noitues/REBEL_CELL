@@ -1,0 +1,112 @@
+extends GutTest
+## The run's street on the World (storyboard group "rooms"): the run's graph stands in the street's bays, the player's rules are the old street's, one camera
+## goes from the street into the hall and back. Headless: the end states and the poses.
+
+const Lab := preload("res://tools/transition_lab/world_route_lab.gd")
+const SITE := 1
+
+var _world: World
+var _view: WorldRouteView
+
+
+func before_all() -> void:
+	_world = World.of_session()
+	RunWorld._open(_world, Vector2(1280, 720))
+	_world.prepare_street(SITE, 7, WorldRouteData.kinds_of(Lab.graph()))
+	_world.street.finish()
+	_world._joined()
+
+
+func after_all() -> void:
+	_world.drop_street()
+
+
+func before_each() -> void:
+	var data := WorldRouteData.of_graph(_world, SITE, Lab.graph(), "solace")
+	assert_eq(data.error, "")
+	var host := Control.new()
+	add_child_autofree(host)
+	host.size = Vector2(1280, 720)
+	_view = WorldRouteView.new()
+	host.add_child(_view)
+	_view.setup(data, null, "L2_1", ["L1_0", "L2_1"], ["L3_0", "L3_1", "L3_2"])
+	_view.rig._process(0.0)
+
+
+func test_every_node_has_a_bay_of_its_own() -> void:
+	var bays := {}
+	for id: String in _view.data.rooms():
+		bays[_view.data.rooms()[id]["bay"]] = id
+	assert_eq(bays.size(), 18)
+	assert_eq(_view.data.rooms()["L1_0"]["bay"], "r0_1", "a room alone in its step is in the middle")
+	assert_true(_view.rig.is_prepared())
+
+
+func test_what_can_be_chosen_is_in_the_free_part_of_the_picture() -> void:
+	for id: String in ["L2_1", "L3_0", "L3_1", "L3_2"]:
+		assert_true(_view.overlay.usable.encloses(_view.rig.room_box_px(id)), "%s %s in %s" % [id, _view.rig.room_box_px(id), _view.overlay.usable])
+
+
+func test_number_keys_choose_at_once() -> void:
+	watch_signals(_view)
+	var k := InputEventKey.new()
+	k.keycode = KEY_2
+	k.pressed = true
+	_view._unhandled_key_input(k)
+	assert_signal_emitted_with_parameters(_view, "node_selected", ["L3_1"])
+
+
+func test_shutters_are_down_where_the_run_cannot_go() -> void:
+	var up := func(id: String) -> float: return (_view.ground().shutters as WorldShutters).up_of(_view.data.rooms()[id]["bay"])
+	for id: String in ["L1_0", "L2_1", "L3_0", "L3_1", "L3_2"]:
+		assert_eq(up.call(id), 1.0, id)
+	for id: String in ["L2_0", "L4_1", "L8_0"]:
+		assert_lt(up.call(id), 0.5, id)
+
+
+func test_the_way_into_a_fight_ends_where_the_ring_hangs() -> void:
+	_view.passage_begin("L3_1", true, {"ring": true})
+	_view.passage_camera(1.0)
+	var wall := _view.passage_wall()
+	assert_almost_eq(wall.size.x, 825.0, 2.0)
+	assert_almost_eq(wall.get_center().x, 640.0, 1.0)
+	assert_almost_eq(wall.get_center().y, 312.0, 1.0)
+
+
+func test_the_camera_never_jumps_on_the_way_in() -> void:
+	_view.passage_begin("L3_1", true, {"ring": true})
+	var last := _world.shown()
+	var most := 0.0
+	for i in 201:
+		_view.passage_camera(i / 200.0)
+		var now := _world.shown()
+		most = maxf(most, absf(log(now.wide / last.wide)))
+		last = now
+	assert_lt(most, 0.06, "no step is more than 6 percent nearer than the one before")
+
+
+func test_the_hall_stands_until_the_street_is_back_and_a_won_door_stays_open() -> void:
+	_view.passage_begin("L3_1", true, {"ring": true})
+	_view.passage_end()
+	assert_not_null(_view.room_now())
+	assert_false((_world.street.fronts.rooms[_view.room_now().id] as Node3D).visible, "the shallow bay gives way")
+	_view.win_room()
+	assert_eq(_view.rig.room_door_of("L3_1"), 1.0)
+	_view.passage_begin("L3_1", false)
+	assert_not_null(_view.room_now(), "it still stands on the way out")
+	_view.passage_end()
+	assert_null(_view.room_now())
+	assert_true((_world.street.fronts.rooms["r2_1"] as Node3D).visible)
+
+
+func test_every_campaign_site_has_a_stretch_of_street_of_its_own() -> void:
+	var corp: CorporationData = load("res://content/corporations/solace.tres")
+	var seen := {}
+	for s in corp.city_grid.sites:
+		var there := RunWorld.place_of(corp, s.id)
+		assert_eq(there, RunWorld.place_of(corp, s.id))
+		assert_false(there.x in [CityViewModel.HOME, CityViewModel.THEIRS])
+		assert_true(_world.layer.streets.has(there.x))
+		var key := "%d %s" % [mini(s.tier, 3), there]
+		assert_false(seen.has(key) and s.tier < 4, "%s and %s" % [s.id, seen.get(key)])
+		seen[key] = s.id
