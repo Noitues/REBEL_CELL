@@ -2088,11 +2088,23 @@ func _open_cache() -> void:
 func _maybe_raid_interlude() -> void:
 	if corporation == null or run.phase != RunState.Phase.MAP or campaign.pending_raids.is_empty() or run.is_over():
 		return
+	if CampaignRules.uses_tide(corporation):
+		return  # it is fought from HQ, not in a run
 	run.phase = RunState.Phase.RAID
 	var raid := CampaignRules.raid_data(campaign.pending_raids[0], lookup)
 	last_events.append({"type": "raid_interlude", "raid_id": raid.id if raid != null else &"",
 		"queued_raid_id": String(campaign.pending_raids[0].get("raid_id", "")),
 		"text": "RAID INTERLUDE: %s. %s" % [raid.display_name if raid != null else "?", raid.warning_text if raid != null else ""]})
+
+
+## A tide raid that an older save has in the run goes back to HQ, where it waits as before; the run stands at its next choice again.
+## False: there was none.
+func put_off_tide_raid() -> bool:
+	if not in_raid() or not CampaignRules.uses_tide(corporation):
+		return false
+	run.phase = RunState.Phase.MAP
+	_sync()
+	return true
 
 
 func in_raid() -> bool:

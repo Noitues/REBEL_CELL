@@ -180,7 +180,7 @@ func _ready() -> void:
 	# Capture variants (ANIM-6): --demo-set / --demo-speed tune a copy of the motion table.
 	MotionDemo.apply_args()
 	_build_ui()
-	var here := WorldPanels.here(self, &"run")
+	var here := WorldPanels.here(self, &"run", Callable(), true)
 	here.own_esc = true
 	here.leave = _to_title
 	hud.make_way(PanelLayer.LOOK.tabs_at, panels.tabs)
@@ -1255,6 +1255,11 @@ func _show_current_now() -> void:
 	var s := RunManager.netrun
 	if s == null:
 		_show_start()
+		return
+	if s.put_off_tide_raid():
+		# An older save: its raid is fought from HQ, and the run waits there to be gone on with.
+		RunManager.after_step()
+		_when_ready(func() -> bool: return not RunManager.scene_change_pending(), RunManager.go_to_hq)
 		return
 	if s.is_event_session() and s.run.is_over():
 		# EV-02 hosts: a hub event (after a raid win, or at the HQ) has no run-end page; it ends back at the HQ.

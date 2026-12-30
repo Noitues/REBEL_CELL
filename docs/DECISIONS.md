@@ -10935,3 +10935,10 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - An answer: the light comes back and the camera goes on to the next choice. A fight out of an event: the camera goes in at that room's window (`in_fight`). A resumed event,
   and a resumed event's fight, stand the same way. A reward out of an event lies over the same dimmed street.
 - Still an old city, not mended here: GRID VIEW, the raid in the middle of a run (setup, playout), a run in the corporation's HQ with its gate.
+
+## 2026-12-30 - No run starts while a tide raid waits (orchestrator's ruling, until the browser's raid rules are joined)
+- `CampaignRules.launch_error` refuses every run while a tide raid waits (`tide_raid_waits`) and says why; HQ opens on the raid itself then, so there is always
+  one of the two. Before, a run was accepted and opened on a raid page that does not exist for the tide: an empty screen.
+- An older save with that raid inside its run: the raid goes back to HQ, the run is kept and gone on with from there (`NetrunSession.put_off_tide_raid`).
+- Raids of the old model keep coming as an interlude in the run.
+- The panel layer hangs itself up a moment later for a scene that asks in its own `_ready` (`WorldPanels.here`, `arriving`): its parent takes no child then.

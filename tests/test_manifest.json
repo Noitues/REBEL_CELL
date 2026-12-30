@@ -117,6 +117,10 @@
 			"seconds": 1.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_tide_raid_waits.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_tide_raid_screen.gd": {
 			"seconds": 6.0,
 			"tier": "fast"
