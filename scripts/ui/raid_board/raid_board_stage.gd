@@ -366,9 +366,8 @@ func wet_crossing(n: int, tone: Color = Color.BLACK) -> void:
 		road.set_shader_parameter(&"crossing", Vector4.ZERO)
 		return
 	var at := props.world(model.corners[n])
-	var foot := props.lamp_foot(n)
 	road.set_shader_parameter(&"crossing", Vector4(at.x, at.z, look.number(&"JAM_WET") * look.metre, 1.0))
-	road.set_shader_parameter(&"signal", Vector2(foot.x, foot.z))
+	road.set_shader_parameter(&"signal", Vector2(look.number(&"JAM_MIRROR_RIGHT"), look.number(&"JAM_MIRROR_NEAR")))
 	road.set_shader_parameter(&"signal_tone", tone)
 
 

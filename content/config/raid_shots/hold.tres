@@ -61,6 +61,8 @@ numbers = Dictionary[StringName, float]({
 &"JAM_CONTACT": 0.65,
 &"JAM_CONTACT_MAP": 0.45,
 &"JAM_WET": 30.0,
+&"JAM_MIRROR_RIGHT": -11.0,
+&"JAM_MIRROR_NEAR": -6.0,
 &"HOLD_BEADS": 3.0,
 &"HOLD_BEADS_CROWD": 2.0,
 &"HOLD_BEAD_COMES": 0.12,
