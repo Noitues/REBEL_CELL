@@ -1,71 +1,69 @@
-# H1: TO THEIR HQ, 8.8 s the first time, 3.9 s after that
-Sheet: `H1_their_hq.jpg`.
+# H1: TO THEIR HQ, 6.0 s the first time, 1.6 s after that
+Sheet: `H1_their_hq.jpg` (frames of the film). **As built, 2026-12-30:** in the one `World`, at the one `GenomeCore`, through a real street of the city.
 
 ## 1. Idea
-Every run so far went DOWN into a street. This one goes AT something: the slant levels out, the horizon comes up, and the tower we have seen since the first night stands over us. We look up its wall and read our own work there; what still burns is the fight to come.
+Every run so far went DOWN into a street. This one goes AT something: the slant levels out, the horizon comes up, and the helix we have seen since the first night stands over us. Its five lengths are the boss's five powers: what is dark is our own work, with our yellow cross over it; what still burns goes to alarm red as we look at it, and is the fight to come.
 
 ## 2. From and to
 - **From:** city view, their HQ picked, somebody sent, JACK IN (board G3 opened it).
-- **To:** the street of the HQ run at DECISION, first room open to choose; the tower stands at its end. Where the run has only the gate: the gate (H2, kept).
-- **Carries across:** the tower. It is in every frame. `person` rides in the lower left corner.
+- **To:** the gate at the helix's foot. The run starts in this same street, so nothing has to be loaded or cut. The flight on into its first floor belongs to "world" and "rooms" and starts at `HqPose.gate()`.
+- **Carries across:** the Core. It is in every frame. `person` rides in the lower left corner.
 
 ## 3. Today
 No way in at all. A page fades in with the corporation's compound seen from above (filmed: Meridian). The gate then shows a panel with keycards. Nothing says that this run is another one, or what our tier 3 sites did.
 
 ## 4. Shots
 **FIRST TIME**
-| # | Time | What happens | Camera | Eye, and what leads it | Light and value | Effects | Marks | Quiet |
-|---|---|---|---|---|---|---|---|---|
-| 1 | 0.00-0.50 | Lamps, names, hand and verb go. One line is typed at the foot: `jack --to SOLACE_HQ` | starts on the first frame | tower | city to 50 %, tower full | none | one typed line | Heat line |
-| 2 | 0.50-2.60 | Along our own lit avenue, over the border, into their dark | 40 degrees to 4, slant lens to horizon lens, `fall` | tower, growing from 100 px | ours bright, then theirs | rain past us | line goes at 1.0, Heat at 2.0 | photo |
-| 3 | 2.60-3.10 | Eye level. We stop, 980 m before the gate | `land`, then still | gate, the only white | their dark; red boards | none | none | all |
-| 4 | 3.25-5.35 | Up the wall, board by board. One that is out: our pencil strikes it, photo and place name beside it | tilt with a longer lens, a halt of 0.25 s at each struck one | up with the boards | red against black | board hums and flickers once as we pass | yellow strike, photo, name | street |
-| 5 | 5.35-6.25 | Whole tower. What is left can be counted | back to the lens of 3 | red boards | as 3 | none | strikes stay, names go | all; **the load is here** |
-| 6 | 6.25-6.95 | Down and close to the gate; photo slaps on the wall beside it | `answer`, knock 4 px | gate, photo | white on wet ground | none | photo | boards |
-| 7 | 6.95-8.80 | The rooms of the street open, links write on, markers, first room | the locked REVEAL, MARK, ZOOM, quicker | left to right, then first room | rooms light up | walls to bits | route | tower |
+| # | Time | What happens | Camera | Light |
+|---|---|---|---|---|
+| 1 | 0.00-0.50 | One line is typed at the foot: `jack --to SOLACE_HQ` | starts at 0.1 | our city bright, theirs dark, the Core green |
+| 2 | 0.10-1.37 | Over our border to the roofs of their street | slant to a horizon, `fall` | its green on the houses round it |
+| 3 | 1.37-2.15 | Down between the houses | `land` | shops, wet road, traffic |
+| 4 | 2.30-4.60 | Up the Core, length by length. Burning: it stutters, goes red, its name stands beside it. Dark: our cross, who did it and where | tilt with a longer lens, a halt of 0.32 s at each dark one, 0.10 s at the others | red is only alarm light in it |
+| 5 | 4.60-5.00 | The whole Core over the roofs. What is left can be counted | still | crosses stay |
+| 6 | 5.00-6.00 | Down the street to the gate in the plinth; the photo slaps on beside it | `answer`, knock 5 px | white gate on wet ground |
 
-**AGAIN (3.9 s)**
+**AGAIN (1.6 s)**
 | # | Time | What happens |
 |---|---|---|
-| 1 | 0.00-0.25 | as 1, no typed line |
-| 2 | 0.25-1.50 | the same path, straight to the gate |
-| 3 | 1.50-2.60 | The empty frames of all who fell here hang left of the gate, with their names. The new photo slaps on at the right (2.0). 0.5 s of nothing; the load is here |
-| 4 | 2.60-3.90 | as 7 |
+| 1 | 0.02-0.85 | the same way, straight to the gate; the crosses are on it from the first frame |
+| 2 | 0.80-1.10 | the empty frames of all who fell here hang left of the gate, with their names |
+| 3 | 1.10-1.60 | the new photo slaps on at the right |
 
-A board put out since the last try is struck in shot 3 of the short way, in the wide picture.
+If the street is not built yet, it waits at 35 % of the way in, high over the city (`HqEdge.waits_at`). A press builds what is left and goes to the end.
 
 **From the locked jack-in:** its command line (one line, no window), its REVEAL, MARK and ZOOM. **Not:** terminal window, rain of digits, collapse, and the fall straight down. So the dive stays its own.
 
 ## 5. Repeats and skips
-Once long; perhaps one to three tries more. No board out yet: shot 4 runs through in 1.2 s, the edge is 7.9 s. A press ends it in the street at DECISION and does nothing else. Reduce motion, headless: there at once.
+Once long; perhaps one to three tries more. No power out yet: 5.6 s. A press ends it at the gate and does nothing else. Reduce motion, headless: there at once.
 **Panels:** it stands and goes on. In the load the press is remembered.
 **Continue from a saved game (A5):** never plays this again.
 
 ## 6. Build list
 **LIGHT AND WORLD**
-- MUST 1. Their tower as a building: five storeys, each with a board and a band that is red, out or ours; gate; crown. One building for five bosses, with their colour and crest.
-- MUST 2. An avenue from our side to its gate, kept clear of houses, and grime and ink fit for eye level.
+- MUST 1. `GenomeCore` with our additions: alarm red a length (`set_alarm`), a gate in the plinth (`set_gate`).
+- MUST 2. The street that runs at it, as the prepared street of site 12.
 
 **CAMERA AND TIMING**
-- MUST 3. A path from the slant to eye level and up a wall (`CameraPath`; `lens` exists, a longer lens within a path is new).
+- MUST 3. `HqPose`: an eye that never leaves the Core and never goes through a house (tested).
 
 **UI AND MARKS**
-- MUST 4. Pencil strike, photo and place name at a board; frames by the gate.
+- MUST 4. Pencil strike, photo and place name at a length; frames by the gate.
 
 **DATA**
 - MUST 5. Per power: gone or not, by which site, won by whom. Who fell at their HQ. Tries made.
 
-NICE: landmark bodies per corporation. NICE: the boss's wheel turns once behind the gate.
+NICE: the other corporations' buildings. NICE: the boss's wheel turns once behind the gate.
 
 ## 7. Open rule questions
 1. Does the save know which site took which power, and who won it? *Default: stored at the win. Unknown: strike and site only.*
-2. What does the run look like in Godot: a street, or today's compound page? *Default: the street, tower at its end. Until then shot 7 is today's fade.*
+2. *Decided:* the HQ run is a street. It is this one.
 
 ## 8. Checks for a stranger
 1. At 2.0 s: is this the usual way in? No.
-2. At 5.8 s: how many of its lights are out, who did it? (two, us)
-3. Second try at 2.4 s: what happened here before?
-4. Is the tower in every frame?
+2. At 4.8 s: how many of its lights are out, who did it? (two, us)
+3. Second try at 1.3 s: what happened here before?
+4. Is the Core in every frame?
 
 ## 9. Test entry
-`--edge=H1_first` (two boards out), `--edge=H1_none` (none out), `--edge=H1_again` (two fell here).
+`--edge=H1_first` (two powers out), `--edge=H1_none` (none out), `--edge=H1_again` (two fell here).

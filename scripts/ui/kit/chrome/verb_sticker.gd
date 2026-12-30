@@ -140,10 +140,13 @@ func uses_art() -> bool:
 	return _art_rest != null
 
 
-## The sticker as a picture, {texture, rect in its own px}; empty when it is drawn, not baked.
+## The sticker as a picture, {texture, rect in its own px}; empty where nothing is drawn (headless).
 func picture() -> Dictionary:
 	if _art_rest == null:
-		return {}
+		var drawn := vinyl.art_texture().get_image() if vinyl != null and DisplayServer.get_name() != "headless" else null
+		if drawn == null or drawn.is_empty():
+			return {}
+		return {"texture": ImageTexture.create_from_image(drawn), "rect": Rect2(vinyl.position, vinyl.size)}
 	var sz := _art_rest.get_size() * ART_TO_GAME * art_scale * clampf(Settings.text_scale, 1.0, SCALE_MAX)
 	return {"texture": _art_rest, "rect": Rect2((size - sz) * 0.5, sz)}
 

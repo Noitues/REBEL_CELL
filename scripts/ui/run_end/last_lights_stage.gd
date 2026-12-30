@@ -29,6 +29,8 @@ func setup(p_edge: StringName, p_ground: LastGround, people: Array[Dictionary], 
 	name = "LastLightsStage"
 	edge = p_edge
 	ground = p_ground
+	if ground != null:
+		ground.stage.lend(self)
 	paper = p_paper
 	_look = RunEndLookData.shipped()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
