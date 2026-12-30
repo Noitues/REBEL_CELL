@@ -1458,7 +1458,6 @@ LINK,LINK
 LINKS,LINKS
 LIVE RAID FEED,LIVE RAID FEED
 LOAD,LOAD
-LOADING...,LOADING...
 LOADOUT // %s // DECK,LOADOUT // %s // DECK
 LOADOUT // %s // SPINNER // %d SLICES,LOADOUT // %s // SPINNER // %d SLICES
 LOADOUT SHEET  //  %d STICKERS,LOADOUT SHEET  //  %d STICKERS
@@ -1931,9 +1930,6 @@ NO SLOT,NO SLOT
 NODE BUILT,NODE BUILT
 NODES AT THE END,NODES AT THE END
 NODES DOWN (REPAIR),NODES DOWN (REPAIR)
-NOT SAVED,NOT SAVED
-NOT SAVED. TRY AGAIN,NOT SAVED. TRY AGAIN
-NOTHING YET,NOTHING YET
 NUDGE,NUDGE
 NUDGE CARDS: every card whose effect is a nudge.,NUDGE CARDS: every card whose effect is a nudge.
 NUDGE: moves a ring one tick either way; resistance can refuse it.,NUDGE: moves a ring one tick either way; resistance can refuse it.
