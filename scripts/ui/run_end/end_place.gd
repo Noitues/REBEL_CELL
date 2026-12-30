@@ -61,3 +61,10 @@ func _show() -> void:
 ## How far `part` of the edge is, 0 .. 1.
 func _k(part: StringName) -> float:
 	return float(_moment.call(part))
+
+
+## A tube that comes back on: two short tries, then it holds.
+static func flicker(k: float) -> float:
+	if k <= 0.0 or k >= 1.0:
+		return clampf(k, 0.0, 1.0)
+	return 1.0 if (k > 0.1 and k < 0.2) or (k > 0.38 and k < 0.52) or k > 0.7 else 0.12

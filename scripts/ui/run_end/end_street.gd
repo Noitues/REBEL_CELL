@@ -7,6 +7,7 @@ extends EndPlace
 const HERO_TURNS := 10
 
 var street: StreetRouteView = null
+var room_id := ""
 var house: HousePower = null
 var _expo := 0.0
 var _pose: NetrunPose = null
@@ -28,9 +29,10 @@ var _poles: Dictionary = {}
 var _poles_away := false
 
 
-## `p_street` stands at the run's last room, or will soon.
-func _init(p_street: StreetRouteView) -> void:
+## `p_street` is the run's; `p_room` the room (map node) the run ended in. The street may still stand at the one before.
+func _init(p_street: StreetRouteView, p_room: String) -> void:
 	street = p_street
+	room_id = p_room
 	street.set_picture_only(true)
 	if not stands():
 		street.ready_to_show.connect(func() -> void: came.emit(), CONNECT_ONE_SHOT)
@@ -289,7 +291,7 @@ func _shine(node: MeshInstance3D) -> void:
 	var long := _look.wet_smear
 	low.transform = Transform3D(Basis(Vector3.RIGHT, Vector3.DOWN * long, Vector3.BACK), Vector3(0.0, ground + long * at.position.y - (at.position.y - ground) * _look.wet_near, 0.0)) * node.global_transform
 	street.rig.view.add_to_layer(&"props", low)
-	var img := board.get_image()
+	var img: Image = board.get_image() if DisplayServer.get_name() != "headless" else null
 	var hue := Palette.HARM
 	if img != null:
 		if img.is_compressed():
@@ -311,7 +313,7 @@ func _shine(node: MeshInstance3D) -> void:
 
 ## The room the run stands in (the last one, or where it ended).
 func _last_room() -> Dictionary:
-	return street.data.rooms().get(String(street.run_state().get("current", "")), {})
+	return street.data.rooms().get(room_id, {})
 
 
 ## The lowest room of building `bid`: its door side.
@@ -357,7 +359,7 @@ func _seek_house() -> void:
 			m.set_shader_parameter(&"emit", float(_heads[m]) * lerpf(1.0, _look.dead_heads, _k(&"dark")))
 		# The last thing that burns on the dark street, and its light on the wet road.
 		if _corp_sign != null:
-			var on := _flicker(_k(&"sign"))
+			var on := flicker(_k(&"sign"))
 			_corp_sign.set_shader_parameter(&"emit", _corp_emit * lerpf(1.0 - _k(&"dim"), _look.sign_gain, on))
 			if _wet != null:
 				_wet.set_shader_parameter(&"emit", _look.sign_wet * on)
@@ -374,10 +376,3 @@ func _seek_dark() -> void:
 		_level = lerpf(1.0, _look.dark_first, _k(&"dim")) * lerpf(1.0, _look.dark_last / _look.dark_first, _k(&"dark"))
 	street.rig.exposure_override = _expo * _level
 	street.rig.set_pose(street.rig.pose)
-
-
-## A tube that comes back on: two short tries, then it holds.
-static func _flicker(k: float) -> float:
-	if k <= 0.0 or k >= 1.0:
-		return clampf(k, 0.0, 1.0)
-	return 1.0 if (k > 0.1 and k < 0.2) or (k > 0.38 and k < 0.52) or k > 0.7 else 0.12

@@ -77,7 +77,7 @@ func _start(s: NetrunSession) -> void:
 	var loot: Control = null
 	if edge == RunEndStage.TAKEN:
 		loot = await _loot(s)
-	stage.setup(edge, EndStreet.new(street), {"class_id": op.class_id, "id": op.id, "name": op.name},
+	stage.setup(edge, EndStreet.new(street, String(street.run_state()["current"])), {"class_id": op.class_id, "id": op.id, "name": op.name},
 		{"from": 6, "to": 14, "max": cfg.heat_max, "marks": [25, 50, 75]}, tr(RunManager.corporation.display_name), loot)
 	if fight != null:
 		stage.photo_due.connect(func() -> void: stage.lay_fight(fight, ImageTexture.create_from_image(get_viewport().get_texture().get_image()), fight.call(&"hub_box") as Rect2))
