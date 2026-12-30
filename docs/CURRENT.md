@@ -22,6 +22,8 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | Crew classes | **GUNNER, SAPPER, HACKER, FIXER**. Three given at the start | 29 Dec | `tools/fight_lab/fixtures/crew_facts.json` | confirmed |
 | Netrun fight | **Four-wedge**, engine v28: one ring of 12 wedges, 4 ours and 8 theirs at the start in most fights, four kinds (ATTACK, DEFEND, HEAL, STATUS), three needles, 3 energy, 5 cards, SEND IT | 30 Dec (engine 10 Dec) | `tools/fight_lab/RULES.md`, recorded fights in `tools/fight_lab/fixtures/` | confirmed |
 | Raid | **Slow Burn 13**: a column walks real streets in 3 groups, we place roadblocks and spring 5 traps by hand and burn evidence; 5 unit kinds, 6 site kinds | 28 Dec | rules and gaps: `handoff/raid_reintegration/ROADMAP.md`; recordings `tools/raid_board_lab/fixtures/` | confirmed |
+| Input | **Mouse and keyboard only. No gamepad support**, not later either | 30 Dec | | confirmed |
+| Language | **English only.** No translations, no choice of language | 30 Dec | | confirmed |
 | Who can be destroyed in a raid | Only by the container, WIPEOUT, BACKFIRE and BUSY HANDS. A truck that rams a wall drives on | 29 Dec | as above | confirmed |
 | Campaign | Free city map in 3 tiers, Heat marks at 25 / 50 / 75 / 100, five tier 3 sites that each switch off one boss ability, `/root` wheel of five stickers, corp HQ | 28 Dec | facts in `storyboards/PROGRAM.md` | confirmed |
 | Bosses of the HQ | Five, chosen by the number of the campaign: **AUTOCLAVE, THE BLOOM, TRIAGE, INFORMED CONSENT, HELIX**; each has five powers, every tier 3 site we win switches one off for good. The recorded boss fight is AUTOCLAVE (three phases); the city fixture `world_1.json` is a campaign of THE BLOOM | 28 Dec | browser build, `joined.js` / `fw.js`; `tools/fight_lab/fixtures/solace_boss*` | confirmed (read in the build) |
@@ -77,6 +79,8 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | Dark panels for CREW and HQ (30 Dec, our own first version) | Composition notebook | `claude/helper-panels` |
 | JACKED OUT, FLATLINED, SEIZED | TAKEN, DOWN | GDD, style guide |
 | Black, fog, wipes or doors that hide a load | One camera, no cut | boards of A1 to H7 drawn before the evening of 30 Dec |
+| Gamepad: focus by D-pad, pad glyphs and prompts, `test_pad_reachability` | Mouse and keyboard | GDD's first lines, options page (Controls), `scripts/ui/kit/pad_glyph.gd`, `ui_focus.gd` |
+| Translation: `# TR` marks, `tr()` round new words, export to `strings.csv`, the Language tab | Plain English words in the code and content | `CLAUDE.md` briefs, options page, `tools/export_text.gd`, `scripts/ui/kit/text_db.gd` |
 | Acid outline on a picked sticker; rarity rims, stripes and corner words | Sticker behaviour and halo above | the log |
 | Stickers for enemies, round TROOPER symbol, 0s and 1s for a site that ends | See "Raid" above | early raid boards |
 
@@ -96,6 +100,7 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 2. **The pause menu:** "keep pause as is". No notebook page.
 3. **Weapon and device stickers** (NF34 to NF38): "Ditch the weapon stickers."
 4. **Who decides what:** "Only the netrun related areas, UI panels, etc should be approved elsewhere. You have authority otherwise." So the look of the netrun and of the panels comes from the art session's approved work and is not redesigned here; the raid, the city, the transitions and everything else are decided by the orchestrator of this branch.
+5. **Input and language:** "no gamepad support and no other language but english support". New work adds neither. What the game has of both is taken out in one go once the designer's branches are joined (list below), so that it does not collide with them.
 
 Nothing is open now.
 
@@ -108,3 +113,4 @@ Nothing is open now.
 - [ ] `CLAUDE.md`: the first lines (30-tick wheels, current milestone) and this page first under "Read before working".
 - [ ] Mark `MILESTONES.md`, `GAP_ANALYSIS.md` and the old handoffs as history, at their top.
 - [ ] Every session, helper and art session starts from this page and changes it with its work.
+- [ ] Take out gamepad and translation: the options page's Language tab and pad glyphs, pad prompts and pad input in the scenes, `pad_glyph.gd`, the export tool, and their tests. Keyboard focus and keyboard prompts stay.
