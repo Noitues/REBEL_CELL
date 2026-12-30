@@ -208,10 +208,10 @@ func test_the_netrun_top_bar_and_report_wait_for_the_outcome() -> void:
 	assert_true(net.panels.tabs.is_visible_in_tree(), "the panels' tabs stay")  # panels (expectation changed on purpose): the CREW tab took VIEW LOADOUT's place
 	await BoundedWait.until(get_tree(), _outcome_done.bind(combat), BoundedWait.motion_limit([&"resolve_sequence"], 6.0))
 	assert_false(net._status.text.contains("|| Run"), "then the top bar shows the run ended")
-	assert_eq(combat._continue_label, TextDb.mark("JACK OUT"), "the next step says JACK OUT")
-	var b := combat._continue_button as DripButton
-	assert_ne(b.paint, DripButton.DRIP_PINK, "JACK OUT doesn't wear SEND IT's pink")
-	assert_true(b.drips.is_empty(), "nor its drips")
+	# D3 (storyboards): the dead don't jack out: the fight offers no step, the runner's photo with DOWN comes up over it.
+	assert_false(combat.continue_shown(), "the fight itself offers no next step")
+	await BoundedWait.until(get_tree(), func() -> bool: return net.run_end != null, 5.0)
+	assert_not_null(net.run_end, "DOWN comes once DEFEAT has landed")
 	combat.skip_motion()
 	holder.queue_free()
 	await _frames(2)
@@ -538,7 +538,7 @@ func test_the_tutorial_and_combat_tooltips_translate_under_pseudolocalisation() 
 
 func test_new_words_are_exported_once() -> void:
 	var csv := FileAccess.get_file_as_string("res://assets/text/strings.csv")
-	for key in ["JACK OUT", "LETHAL", "LETHAL: this turn takes you to 0 HP.", "WAS", "Before this play: %s", "YOU GET %s", "GETS %s",
+	for key in ["CONTINUE", "TO THE CITY", "LETHAL", "LETHAL: this turn takes you to 0 HP.", "WAS", "Before this play: %s", "YOU GET %s", "GETS %s",
 			"ON A RANDOM SLICE:", "PUTS %s ON YOU", "PUTS %s ON %s", "Skip tutorial", "Next", "THE WHEEL",
 			"Pause: options, codex, save and quit.", "RAM %d/%d: pays for cards, respins and extra nudges. Refills each turn.",
 			"Nudge %s one tick clockwise.", "Guarded by %s (%d HP): it takes hits aimed at this slice."]:

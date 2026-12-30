@@ -289,12 +289,30 @@ func test_a_live_loss_plays_the_lock_over_the_network_then_the_dossier() -> void
 
 # --- The run end ------------------------------------------------------------------------------
 
-func test_the_run_ends_verdicts_are_stickers_and_home_fell_is_red() -> void:
+func test_the_run_ends_verdicts_are_stickers() -> void:
+	# D3 / D4 (storyboards): a won or lost run says its one word on the street, HOME FELL keeps its page.
+	for outcome in [RunState.Outcome.COMPLETED, RunState.Outcome.DIED]:
+		RunManager.new_campaign(1)
+		var scene := _scene(NETRUN)
+		scene.start_run(1)
+		await _frames(2)
+		RunManager.netrun.run.outcome = outcome
+		RunManager.netrun.run.phase = RunState.Phase.ENDED
+		scene._show_end()
+		await _frames(2)
+		var stage: RunEndStage = scene.run_end
+		assert_eq(stage.word.text, tr(scene.end_verdict(outcome)))
+		assert_eq(stage.word.focus_mode, Control.FOCUS_NONE)
+		assert_false(stage.verb.disabled, "one verb goes on")
+		RunManager.reset()
+
+
+func test_home_fell_is_red() -> void:
 	RunManager.new_campaign(1)
 	var scene := _scene(NETRUN)
 	scene.start_run(1)
 	await _frames(2)
-	for outcome in [RunState.Outcome.COMPLETED, RunState.Outcome.DIED, RunState.Outcome.ABORTED]:
+	for outcome in [RunState.Outcome.ABORTED]:
 		RunManager.netrun.run.outcome = outcome
 		RunManager.netrun.run.phase = RunState.Phase.ENDED
 		scene._show_end()
@@ -302,7 +320,7 @@ func test_the_run_ends_verdicts_are_stickers_and_home_fell_is_red() -> void:
 		var stamp := scene._panel.find_child("ResultStamp", true, false) as VinylSticker
 		assert_not_null(stamp)
 		assert_eq(stamp.text, tr(scene.end_verdict(outcome)))
-		assert_eq(stamp.fill, VinylSticker.Fill.YELLOW if outcome == RunState.Outcome.COMPLETED else VinylSticker.Fill.RED)
+		assert_eq(stamp.fill, VinylSticker.Fill.RED)
 		assert_eq(stamp.focus_mode, Control.FOCUS_NONE)
 		assert_true(stamp.get_parent() is TiltBox, "tilted on the glass")
 		var back := scene._panel.find_child("BackToHq", true, false) as VinylButton

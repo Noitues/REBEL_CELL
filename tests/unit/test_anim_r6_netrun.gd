@@ -276,8 +276,8 @@ func test_a_lost_fight_bakes_the_run_end_look_before_its_page() -> void:
 
 func test_the_run_end_title_and_lines_agree_with_the_verdict() -> void:
 	var script: GDScript = load("res://scripts/ui/netrun_scene.gd")
-	assert_eq(script.end_title(RunState.Outcome.DIED), "NETRUN // FLATLINED")
-	assert_eq(script.end_title(RunState.Outcome.COMPLETED), "NETRUN // JACK OUT")
+	assert_eq(script.end_title(RunState.Outcome.DIED), "NETRUN // DOWN")
+	assert_eq(script.end_title(RunState.Outcome.COMPLETED), "NETRUN // TAKEN")
 	assert_eq(script.end_title(RunState.Outcome.ABORTED), "NETRUN // HOME FELL")
 	var scene := await _netrun()
 	var s := RunManager.netrun
@@ -292,7 +292,7 @@ func test_the_run_end_title_and_lines_agree_with_the_verdict() -> void:
 	scene._report(s.last_events)
 	scene._show_current()
 	await _frames(2)
-	assert_eq(scene.hud._title, tr("NETRUN // FLATLINED"), "the title says what the stamp says")
+	assert_eq(scene.hud._title, tr("NETRUN // DOWN"), "the title says what the word says")
 	assert_eq(Dialogue.shown_scope(), "run_end", "DISPATCH's line shows on the run's end")
 	for l in Dialogue._queue:
 		assert_ne(int(l.get("speaker", -1)), RC.Voice.STREET_MERC, "the dead operative never speaks after it: %s" % l)

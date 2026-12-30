@@ -34,6 +34,18 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-12-30 — Designer: raid view approved, pause stays, no weapon stickers, who approves what
+- The new raid view (real night city, streets as blueprint) is approved and replaces RAID_R9 (a). The pause menu keeps its look. Weapon and device stickers are dropped.
+- The looks of the netrun and the UI panels are approved in the art session, not on this branch. Everything else is decided here.
+
+### 2026-12-30 — docs/CURRENT.md; raid board package 0
+- **CURRENT.md.** The designer asked for one page of what is current. It goes before every other document; a change of a rule, look or build changes it in the same commit.
+- **Camera.** Only named combos dive, plus one unnamed trap, wall or container combo a turn, none after a name in that turn. The same name again in one raid stays on the map (1.2 s). Names and trap kinds are long once per campaign: `RaidBoardView.open(..., seen)` takes what was seen, `event.seen` gives it back for the save (not saved yet).
+- **Order of names** that land at once: `look.name_order`; its first five follow the build plan, the rest is the builder's choice (designer to confirm).
+- **Names** come after the movement has settled and stay 1.7, 1.2 or 0.9 s (was 2.4).
+- **Schema.** New `RaidShotsData`; `RaidBoardLookData`: `shots` is now `shot_files`, `word_seconds` is `name_seconds`, new `name_order`, `settle_seconds`, `route_wipe`, `route_write`, `beat_seconds`, `beat_by`.
+- **Map roofs** are blue-black; violet under 10 % of a map picture. An open panel holds the whole board (`RaidBoardView.hold`).
+
 ### 2026-10-19 — Designer rulings: corporation theme sheet (THEMES_SHEET answers; supersede the 2026-10-18 overnight theme defaults)
 Answered on `docs/handoff/gates/DESIGNER_DECISIONS_2026-10-19.md` / `drafts/themes/THEMES_SHEET.md`. Each line below replaces the
 matching default in "2026-10-18 — Overnight: defaults taken on open calls" and REPLAN_2026-10-19 §B / §G.
@@ -10577,6 +10589,14 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The pages read one page of facts (`PanelFacts`). Today's rules fill what they have; the /root stickers, levels and raid stock come from the lab's fixture until those rules are in the game.
 - A choice that waits is made in the city only; elsewhere the open slot is shown. One sign for it everywhere: two lime chevrons (`ChoiceMark`).
 
+
+## 2026-12-30 - How a netrun ends: TAKEN and DOWN on the street (storyboards D3, D4)
+- A won or lost run no longer ends on a page of numbers. Its last picture stands on the street of the run (`RunEndStage`): TAKEN when it
+  was won (the house goes dark, then lights up ours, the runner's photo at the door), DOWN when the runner is lost (the photo runs empty).
+  The fate, the numbers and the Heat's reason are on hover over the photo. Words: "JACKED OUT" is TAKEN, "FLATLINED" is DOWN on this screen only.
+- A lost fight has no JACK OUT any more: the photo comes up over it and waits for CONTINUE. Giving up a run plays DOWN without the fight.
+- HOME FELL (the campaign ended under the run) keeps its page. No rule, save field or outcome changed.
+- New look schema `RunEndLookData` (`content/config/run_end_look.tres`): times and look numbers of these edges; checked in the smoke test.
 
 ## 2026-12-30 - The two shared pieces of the storyboards' edges (orchestrator)
 - `scripts/ui/transition/`: a camera path as pure maths (`CityPose`, `CameraPath`) with its player (`CameraRun`), and an edge layer in `Fx` (`EdgePlan`, `EdgeCarry`, `EdgeLayer`; asked by `Fx.cross` or
