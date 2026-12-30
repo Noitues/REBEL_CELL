@@ -38,6 +38,7 @@ const HAND_DRIFT := 2.2
 ## A name keeps this far under the top bar.
 const NAME_CLEAR := 26.0
 ## Seconds after a blow until its name slaps on.
+const ROUTE_GRAIN := 0.6
 const WORD_LATE := 0.2
 ## Seen from the street a step takes this much longer: they run, they do not jump.
 const NEAR_PACE := 1.8
@@ -291,12 +292,9 @@ func drop_combo() -> void:
 ## A combo's name slaps on as a sticker over the units it caught.
 func _name_combo(jump: bool) -> void:
 	var word := ""
-	var at := Vector2.ZERO
 	for c: Dictionary in _now["combos"]:
 		if String(c["word"]) != "":
 			word = tr(String(c["word"]))
-			var loop := _loops_of(c)[0]
-			at = Vector2(loop.get_center().x, loop.position.y)
 			break
 	if word == "":
 		return
@@ -306,12 +304,24 @@ func _name_combo(jump: bool) -> void:
 	_named.name = "ComboName"
 	add_child(_named)
 	_named.reset_size()
-	var room := stage.room()
-	_named.position = (at - _named.size * Vector2(0.5, 0.8)).clamp(Vector2(room.position.x, TOP_BAR * k()), (room.end - _named.size).max(room.position))
+	_put_name()
 	if _word_wait > 0.0:
 		_named.hide()
 	elif not jump:
 		_named.slap()
+
+
+## The combo's word goes on the upper edge of its loop, where the camera has it now.
+func _put_name() -> void:
+	var c := _circled()
+	if c.is_empty():
+		return
+	var loop := _loops_of(c)[0]
+	var at := Vector2(loop.get_center().x, loop.position.y)
+	if at.y - _named.size.y * 0.8 < TOP_BAR * k() * 0.75 and loop.size.y > _named.size.y * 3.0:  # no room above a large one: on its lower edge, not on who is in it
+		at.y = loop.end.y + _named.size.y * 0.3
+	var room := stage.room()
+	_named.position = (at - _named.size * Vector2(0.5, 0.8)).clamp(Vector2(room.position.x, TOP_BAR * k()), (room.end - _named.size).max(room.position))
 
 
 ## Where (px) the units of combo `c` are, that are still there.
@@ -519,6 +529,7 @@ func _process(delta: float) -> void:
 		_word_wait -= delta
 		if _word_wait <= 0.0:
 			if _named != null and not (_now["combos"] as Array).is_empty():
+				_put_name()
 				_named.show()
 				_named.slap()
 			_lay_pencil()
@@ -566,6 +577,8 @@ func _lay_pencil() -> void:
 		var loops: Array[Rect2] = []
 		if not c.is_empty():
 			loops = _loops_of(c)
+			if _named != null and stage.near() > 0.5:
+				_put_name()  # it keeps to its loop as the camera moves
 		for i in loops.size():
 			if loops[i].has_area():
 				_call.circle("combo%d" % i, loops[i].get_center(), loops[i].size * 0.5, GreasePencilMark.Ink.PLAN, 3 + i, PencilSet.AUTO, true)
@@ -710,7 +723,9 @@ func _route(i: int, way: Array) -> void:
 			if stage.near() > 0.5:
 				from = minf(stage.px(look.body_high * stage.bulk * 0.7), (total - stop) * 0.5)  # it starts past the model
 	px = PencilShapes.trim(px, from, total - stop)
-	_pencil.stroke("route%d" % i, _round_models(PencilShapes.arrow(_by_hand(px, i), 20.0 * k(), i + 1)), GreasePencilMark.Ink.THREAT, PencilSet.AUTO, 0.0, false, i + 1, i == 0)
+	var line := _pencil.stroke("route%d" % i, _round_models(PencilShapes.arrow(_by_hand(px, i), 20.0 * k(), i + 1)), GreasePencilMark.Ink.THREAT, PencilSet.AUTO, 0.0, false, i + 1, i == 0)
+	line.edge_grain = ROUTE_GRAIN  # wax, as our own yellow is
+	line.core_break = ROUTE_GRAIN
 
 
 ## `px` as a hand draws it: it drifts a little and takes its corners round.

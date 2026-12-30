@@ -225,7 +225,7 @@ void fragment() {
 		}
 		col = mix(from_up, col, stuff);
 	}
-	col *= mix(1.0, 0.16, dark) * rb_focus(at.xz) * rb_hush(at.xz);
+	col *= mix(1.0, mix(0.07, 0.16, stuff), dark) * rb_focus(at.xz) * rb_hush(at.xz);
 	// from close a fire lights the sides that look at it, and what is painted on them stays; on the map its glow lies over all
 	vec3 near_fire = (rb_fire_on(at, normalize(out_dir), rc_time(TIME)) * 1.1 + rb_fire(at.xz, rc_time(TIME)) * 0.25) * (col * 5.0 + 0.012);
 	if (UV2.y < 2.5 && sunk > 0.0) { // where a house was taken out of the way: paving as in any yard

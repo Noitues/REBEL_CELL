@@ -302,8 +302,8 @@ const ZONES := 3
 ## A fire lights the walls this many times as far as it burns.
 ## How far the fire at a raid's end lights the street (metres).
 @export var pyre_light: float = 190.0
-@export var fire_light: float = 2.2
-@export var fire_strength: float = 0.55
+@export var fire_light: float = 1.55
+@export var fire_strength: float = 0.8
 ## The crew's classes on the board -> their beacon art (tools/art_pipeline/raid/bake_crew_beacons.py).
 @export var beacon_of: Dictionary[StringName, StringName] = {&"GUNNER": &"gunner", &"SAPPER": &"sapper", &"HACKER": &"hacker", &"FIXER": &"fixer"}
 ## Whose accent each class wears (Palette.class_accent) until the old classes go.

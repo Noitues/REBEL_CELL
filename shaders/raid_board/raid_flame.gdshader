@@ -60,7 +60,7 @@ void fragment() {
 	vec3 col = vec3(0.0);
 	float a = 0.0, off = smoothstep(25.0, 120.0, away); // hottest where it began, deep red out along the streets
 	if (body > 0.03) { col = mix(outer, middle, 0.45) * mix(1.0, 0.75, off); a = 1.0; } // thin at its edge: it is light, no outline
-	if (body > 0.09) col = mix(middle, mix(outer, middle, 0.7), off);
+	if (body > 0.06) col = mix(middle, mix(outer, middle, 0.7), off);
 	if (body > 0.22) col = mix(mix(middle, core, 0.7) * 1.15, mix(middle, core, 0.25), off);
 	if (body > 0.38 + 0.14 * seed) col = mix(core * 1.45, mix(middle, core, 0.75), off);
 	vec2 e = vec2(p.x * 9.0, p.y * 9.0 - t * 2.6);

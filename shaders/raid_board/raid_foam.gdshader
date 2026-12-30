@@ -73,8 +73,11 @@ void fragment() {
 	float beside = dot(way.xz, normalize(INV_VIEW_MATRIX[0].xz)); // the street's tubes on its flanks
 	col += rb_neon(0.6) * 0.09 * step(0.5, abs(beside)) * step(0.5, rb_noise(at.xz * 0.12 + 5.0)) * (1.0 - rb_dark(at.xz)) * (1.0 - heat);
 	col = mix(col, tone * (0.5 + 0.7 * max(lit, 0.0)), young * 0.4); // fresh foam is wet and bright
-	vec3 char_col = (lit > 0.4 ? vec3(0.1, 0.07, 0.06) : vec3(0.03, 0.025, 0.03)) + fire_color * (smoothstep(0.05, 0.2, heat) - smoothstep(0.25, 0.5, heat)) * 1.6;
-	col = mix(col, char_col, step(0.12 + 0.2 * seed, heat));
+	// where it burns: facet by facet from white-hot at the front to orange, deep red and char, on the same heap
+	float own_heat = heat + (each - 0.5) * 0.24 + (rb_noise(at.xz * 2.2) - 0.5) * 0.2, shade = lit > 0.62 ? 1.25 : (lit > 0.2 ? 0.8 : 0.42);
+	vec3 char_col = own_heat < 0.22 ? vec3(1.9, 1.25, 0.42) : (own_heat < 0.36 ? vec3(1.25, 0.42, 0.045) : (own_heat < 0.54 ? vec3(0.42, 0.07, 0.015) : vec3(0.055, 0.038, 0.036)));
+	col = mix(col, char_col * shade, step(0.1, own_heat) * step(0.01, heat));
+	col += vec3(0.9, 0.3, 0.04) * col * smoothstep(-0.02, 0.0, heat - 0.004) * step(own_heat, 0.1) * 1.5; // its light on what is next
 	vec3 fold = mix(ink, col * 0.45, bulk < 0.8 ? 0.72 : 0.0); // lump against lump is a fold, no outline
 	col = mix(fold, col, smoothstep(0.1, 0.17, 0.5 * flat_one + dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));
 	col += rb_fire(at.xz, rc_time(TIME)) * 0.3 * step(-0.15, lit);

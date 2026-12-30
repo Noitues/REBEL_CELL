@@ -19,6 +19,8 @@ const LOOK := preload("res://content/config/raid_board_look.tres")
 const CARDS := [["WALL", "ROADBLOCK"], ["JAM", "JAM"], ["FOAM", "FOAM"], ["ORDERS", "FALSE ORDERS"], ["FIRE", "CAR FIRE"], ["DARK", "BLACKOUT"]] # TR
 const WALL_SAYS := "Nobody walks through it. A truck rams it open." # TR
 ## What can be in hand besides, and what explains it: [kind, name, its place in `extras`, group and entry of the book].
+## A crowd that turns round is seen from so much further off than others: its circle stays under the bar.
+const CROWD_ROOM := 1.15
 const EXTRAS := [["DOUBLE", "DOUBLE UP", "double", "upgrades", "DOUBLE"], ["WIRE", "TRIPWIRES", "wire", "upgrades", "WIRES"], ["YARD", "CONTAINER", "yard", "sites", "FREIGHT"], ["REROUTE", "REROUTE", "reroute", "cards", "REWIRE"]] # TR
 const EDGE := 18.0
 const PAPER_W := 196.0
@@ -258,7 +260,7 @@ func _event_area(at: Vector2, n: int) -> Rect2:
 				met.append([0 if named.has(int(u["id"])) else (1 if caught else 2), there.distance_to(at), int(u["id"]), there])
 		met.sort()
 		if (_frame["units"] as Array).any(func(u: Dictionary) -> bool: return named.has(int(u["id"])) and int(u["back"]) > 0):
-			return _roomy(_crowd_area())
+			return _roomy(_crowd_area(), look.close_least * CROWD_ROOM)
 		var jam := (_frame["jams"] as Array).any(func(z: Dictionary) -> bool: return int(z["at"]) == n) and named.is_empty()  # there the traffic is what happens
 		if jam:
 			most = look.close_most

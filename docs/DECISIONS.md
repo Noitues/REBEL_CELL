@@ -10535,3 +10535,6 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - After round 16 (average 7.1): units have a key light of their own and are the lightest things in the street; the road never outshines them. A container is looked at from nearer (`drop_least`); dust is a body in three tones, digits glow and no
   two bodies throw the same. Plumes are few, lean one way, widen upwards and never stand before a unit. Shop light in the wet road ends sooner. On the map blocks, not single houses, are light or dark, in greyer colours, and the streets in play
   are filled. Troopers take shorter steps and each looks its own way.
+- After round 17 (average 7.4): the fire's front in the foam is facet by facet white-hot, orange, red and char, and lights the foam beside it. A trooper that walks across the picture is half turned to us (`WALK_TURN`), or its far leg is lost. The red
+  route has the wax grain of our yellow. Plumes come out of the flames without a foot. A combo's word keeps to its loop as the camera moves, and goes on the lower edge of a large one. A blackout is darker from above; fire light is stronger and
+  ends sooner.

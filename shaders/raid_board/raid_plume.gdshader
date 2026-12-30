@@ -50,7 +50,7 @@ void fragment() {
 	float hot = 1.0 - smoothstep(0.1, 0.62, y + 0.16 * b.w); // the fire below it
 	float step_hot = floor(hot * 3.0 + 0.5) / 3.0;
 	col += vec3(0.62, 0.19, 0.035) * step_hot * (light < -0.12 ? 1.0 : (light < 0.14 ? 0.42 : 0.1));
-	col = mix(mix(ink, col, smoothstep(0.35, 0.75, y)), col, smoothstep(0.004, 0.009, body)); // one line round all of it, that is lost higher up
+	col = mix(mix(ink, col, max(smoothstep(0.35, 0.75, y), smoothstep(0.3, 0.15, y))), col, smoothstep(0.004, 0.009, body)); // one line round all of it, that is lost higher up
 	ALBEDO = col * mix(1.0, 0.6, rb_dark(NODE_POSITION_WORLD.xz));
-	ALPHA = mix(0.96, 0.8, smoothstep(0.55, 1.0, y));
+	ALPHA = mix(0.97, 0.8, smoothstep(0.55, 1.0, y)) * smoothstep(0.02, 0.2, y + 0.1 * (b.w - 0.5)); // it comes out of the flames
 }

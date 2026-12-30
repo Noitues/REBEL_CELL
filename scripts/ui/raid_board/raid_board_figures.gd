@@ -27,6 +27,7 @@ const MODELS := {
 const SPREAD := 1.25
 const UNDER_FOR := 0.16
 const STAND_TURN := 0.12
+const WALK_TURN := 0.5
 const LOOK_APART := 0.4
 const OUT_OF_STEP := 2.1
 const SUNK := 0.16
@@ -251,6 +252,9 @@ func _live(id: int, q: Dictionary, delta: float) -> Dictionary:
 		goal = wrapf(goal, -PI, PI) * lerpf(1.0, STAND_TURN, low)
 	if q["unit"]["kind"] == "TROOPER":  # no two look quite the same way
 		goal += (RaidBoardEffects.luck(id + 61) - 0.5) * LOOK_APART
+	if q["unit"]["kind"] == "TROOPER":  # who walks across the picture is half turned to us, or its far leg is lost behind it
+		var side := wrapf(goal, -PI, PI)
+		goal = side * lerpf(1.0, lerpf(WALK_TURN, 1.0, smoothstep(1.3, 2.9, absf(side))), low)
 	st["yaw"] = rotate_toward(st["yaw"], goal, delta * TURN)
 	return st
 
