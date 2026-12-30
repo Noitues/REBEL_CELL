@@ -406,7 +406,7 @@ func test_the_raid_is_entered_from_the_map() -> void:
 	view.size = SCREEN
 	view.open(RaidBoardModel.read(DIR + "raid_first.json", _city), 0, true)
 	assert_eq(view.stage.camera.yaw_deg, view.look.arrive_from.x)
-	assert_eq(view.marks.modulate.a, 0.0, "first the city")
+	assert_true(RaidBoardMarks.ROUTES in view.marks.missing and RaidBoardMarks.PIECES in view.marks.missing, "first the city, with only the raided site marked")
 	view._process(view.look.arrive_seconds)
 	assert_almost_eq(view.stage.camera.yaw_deg, view.look.yaw_deg, 0.01)
 	assert_eq(view.stage.zoom(), 1.0)
