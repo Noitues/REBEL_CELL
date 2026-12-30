@@ -124,10 +124,11 @@ func strike(p_model: RaidBoardModel, before: Dictionary, now: Dictionary, walk: 
 
 ## Unit `id`, which one of these is on its way to, stands at city point `at`: there it is in `wait` seconds.
 func meet(id: int, wait: float, at: Vector2) -> void:
-	if not _reached.has(id) or not stage.figures.knocks.has(id):
+	if not _reached.has(id):
 		return
 	_reached[id] = -wait
-	stage.figures.knocks[id]["after"] = wait
+	if stage.figures.knocks.has(id):  # none on the map: nobody stands there
+		stage.figures.knocks[id]["after"] = wait
 	for q in _flares:
 		var ids: Array = q["ids"]
 		if ids.has(id) and ids.all(func(other: int) -> bool: return float(_reached[other]) <= -wait):  # the first of its group
