@@ -16,6 +16,7 @@ var _pack: Array[int] = []  # who of them stood packed before a way that is shut
 var _ran: Array = []  # who ran as a crowd in the frame before: they walk on as one
 var _file: Dictionary = {}  # unit id -> how far along the way it stood, and aside
 var _run_way := PackedVector2Array()  # the way (city) such a crowd runs, from what is in its way
+var _roofs := 0.0  # how far the lamps on the roofs beside a crowd are on
 var _stride: Dictionary = {}  # unit id -> its dust so far
 var _shove := INF  # seconds since the one in front shoved at what is in its way
 var _panics := false  # it is dark where they are: they do not know where it comes from
@@ -247,6 +248,10 @@ static func _is_wide(now: Dictionary, id: int) -> bool:
 
 
 func advance(delta: float) -> void:
+	var lit := move_toward(_roofs, 1.0 if view.stage.near() > 0.0 and (_roofs > 0.0 or not _pack.is_empty()) else 0.0, delta / _n(&"ROOFS_TAKE"))
+	if lit != _roofs:
+		_roofs = lit
+		view.stage.light_roofs(lit)
 	_shove += delta
 	_glance += delta
 	if _t == INF:
@@ -299,7 +304,7 @@ func stands(units: Dictionary, _delta: float) -> void:
 			q["look"] = _ahead[id]
 		var heard := _t - float(_hears[id])
 		if _panics and heard < _n(&"PANIC_TAKES") and _ahead.has(id):  # the light first, the body after it
-			q["torch"] = (_ahead[id] as Vector2).rotated(swing(id, heard))
+			q["torch"] = (_ahead[id] as Vector2).rotated(swing(id, heard)) * lerpf(1.0, _n(&"PANIC_SHORT"), sin(PI * clampf(heard / _n(&"PANIC_TAKES"), 0.0, 1.0)))  # drawn in, so that not all of them cross on one spot
 			if q["unit"]["kind"] != TRUCK:
 				q["look"] = (_ahead[id] as Vector2).rotated(swing(id, heard - _n(&"PANIC_LATE")))
 				q["at"] += (q["look"] as Vector2) * _n(&"PANIC_STUMBLE") * maxf(0.0, sin(PI * heard / _n(&"PANIC_TAKES"))) if heard > 0.0 else Vector2.ZERO

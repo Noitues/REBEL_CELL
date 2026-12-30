@@ -61,6 +61,16 @@ const CONFIG_PATH := "res://content/config/genome_core_look.tres"
 ## What lies nearer to its middle than this share of its half width is a bridge, no strand.
 @export_range(0.0, 1.0) var inner := 0.62
 
+@export_group("Deck")
+## What stands on the plinth. Alpha 0: it burns with the lowest power.
+@export var deck_stone := Color(0.2, 0.235, 0.25)
+@export var deck_metal := Color(0.05, 0.058, 0.07)
+@export var deck_glass := Color(0.02, 0.03, 0.04)
+## Of the parked cars, in turn.
+@export var deck_paint: Array[Color] = [Color(0.16, 0.17, 0.19), Color(0.3, 0.32, 0.33), Color(0.05, 0.09, 0.12), Color(0.22, 0.05, 0.06)]
+@export var deck_lamp := Color(1, 1, 1, 0)
+@export var deck_tail := Color(1.0, 0.08, 0.05, 0)
+
 @export_group("Beam")
 ## Metres: how wide at its top, how high.
 @export var beam_size := Vector2(380, 3600)

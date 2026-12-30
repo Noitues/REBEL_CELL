@@ -36,8 +36,8 @@ func test_a_number_key_plays_and_escape_comes_back() -> void:
 	page.key(KEY_DOWN)
 	page.key(KEY_1)
 	assert_signal_emitted_with_parameters(page, "chosen", ["B1"])
+	assert_false(page.key(KEY_5), "nothing to play there")
 	assert_true(page.key(KEY_UP))
-	assert_false(page.key(KEY_3), "nothing to play there")
 	assert_signal_emit_count(page, "chosen", 1)
 
 

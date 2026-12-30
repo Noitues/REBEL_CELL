@@ -20,6 +20,7 @@ func after_each() -> void:
 
 
 func after_all() -> void:
+	World.of_session().free()  # a World of an earlier suite must not go on without the meshes it stands on
 	CityMeshes.of_session().close()
 
 
@@ -45,7 +46,8 @@ func test_layer_touches_only_houses() -> void:
 	layer.lay_on(laid)
 	assert_eq(laid.courses, plain.courses, "streets are the rules'")
 	assert_eq(laid.corners, plain.corners, "crossings too")
-	assert_eq(laid.blocks, plain.blocks, "blocks too")
+	assert_eq(laid.blocks.slice(0, plain.blocks.size()), plain.blocks, "the file's blocks too; the shore's come after them")
+	assert_eq(laid.blocks.size(), plain.blocks.size() + layer.shore.size())
 	assert_eq(laid.footprints.size(), plain.footprints.size(), "every house keeps its number")
 	assert_true(range(plain.heights.size()).all(func(i: int) -> bool: return laid.heights[i] >= plain.heights[i]), "no house gets lower")
 	var other := RaidBoardCity.new()
@@ -272,6 +274,36 @@ func test_street_is_built_in_pieces() -> void:
 	assert_gt(pieces, 60, "one house, room or sign at a time")
 	street.finish()
 	assert_true(street.is_done())
+
+
+func test_every_house_outside_the_blocks_has_one_of_the_shore() -> void:
+	var city := RaidBoardCity.read(CityLabCampaign.CITY)
+	var layer: WorldCityLayerData = load(WorldCityLayerData.CONFIG_PATH)
+	layer.lay_on(city)
+	var boxes := city.blocks.map(func(p: PackedVector2Array) -> Rect2: return PencilShapes.bounds(p))
+	var held := func(p: Vector2) -> bool:
+		return range(boxes.size()).any(func(b: int) -> bool: return (boxes[b] as Rect2).has_point(p) and Geometry2D.is_point_in_polygon(p, city.blocks[b]))
+	var without := 0
+	for i in range(0, city.footprints.size(), 7):
+		if city.footprints[i].size() > 2 and not held.call(PencilShapes.bounds(city.footprints[i]).get_center()):
+			without += 1
+	assert_lt(without, city.footprints.size() / 7 / 100, "fewer than one in a hundred is never drawn")
+	for p in layer.harbour:
+		assert_false(held.call(Vector2(p.x, p.y)), "the harbour stands on open ground")
+
+
+func test_windows_stand_in_rows_and_keep_clear() -> void:
+	var look: WorldLookData = load(WorldLookData.CONFIG_PATH)
+	var house := {"uid": "a", "x0": 0.0, "x1": 9.0, "y0": 2.0, "h": 14.0}
+	var keep: Array[Rect2] = [Rect2(3.0, 2.0, 3.0, 5.0)]
+	var one := WorldStreetWindows.of(house, 7, 1.9, look, keep)
+	assert_gt(one.list.size(), 12)
+	assert_true(one.list.any(func(w: Dictionary) -> bool: return (w["light"] as Color).a > 0.0), "some are lit")
+	for w in one.list:
+		assert_false((w["rect"] as Rect2).intersects(keep[0]), "none over a room")
+		assert_true(Rect2(0.0, 1.9, 9.0, 12.1).encloses(w["rect"]), "all on the wall, over the shop")
+	assert_false(one.stairs.intersects(keep[0]))
+	assert_eq(WorldStreetWindows.of(house, 7, 1.9, look, keep).list, one.list, "the same house has the same windows")
 
 
 func test_a_street_thrown_away_while_it_loads_never_stops_the_next() -> void:
