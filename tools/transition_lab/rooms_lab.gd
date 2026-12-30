@@ -3,6 +3,7 @@ extends "res://tools/transition_lab/rooms_today.gd"
 ## User args: --edge=C1|C1e|C1r|C3|C5|C5w|C6|C8|D2   --seed=<n>   --after=<seconds after the edge, default 0.8>
 ## --stills=0.1,0.3,...  --out=<dir>: instead of playing, a picture at each of these times of the edge (three frames each, so it is
 ## quick on a machine without a GPU). `won`: the door opening after a won fight, --bare=1 without the fight's page before it. --back=0.1,...: then the way out of the same room, its pictures as <edge>_back_<time>.png.
+## --world=1: the run stands on the World, not on the old city.
 ## --measure=1: what the kept street costs: memory with and without it, frame time on a room's page with it asleep. Dev tool.
 
 const EDGES := {"C1": ["router", "in"], "C1e": ["elite", "in"], "C1r": ["server_rack", "in"], "C3": ["mainframe", "in"],
@@ -11,6 +12,7 @@ const MEASURE_FRAMES := 20
 
 
 func _play() -> void:
+	RunWorld.forced = _args.has("world")
 	var edge: Array = EDGES.get(String(_args.get("edge", "C1")), EDGES["C1"])
 	_net = load(SCENE).instantiate()
 	add_child(_net)

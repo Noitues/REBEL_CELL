@@ -64,6 +64,8 @@ var tilt: float = 0.0
 var fist_at: int = -1
 ## The label is already translated.
 var pre_translated := false
+## False: no lime outline when it is chosen, only the peeling corner (VinylSticker.outlined). Set it before it enters the tree.
+var outlined := true
 
 var _mat: ShaderMaterial
 var _hover_k: float = 0.0
@@ -136,6 +138,14 @@ func uses_kit() -> bool:
 ## fold cuts its corner away and the adhesive back lies over the face, as on the kit stickers).
 func uses_art() -> bool:
 	return _art_rest != null
+
+
+## The sticker as a picture, {texture, rect in its own px}; empty when it is drawn, not baked.
+func picture() -> Dictionary:
+	if _art_rest == null:
+		return {}
+	var sz := _art_rest.get_size() * ART_TO_GAME * art_scale * clampf(Settings.text_scale, 1.0, SCALE_MAX)
+	return {"texture": _art_rest, "rect": Rect2((size - sz) * 0.5, sz)}
 
 
 func _load_art() -> void:
@@ -217,6 +227,7 @@ func _ready() -> void:
 	MotionSkip.register_passive(self)
 	if (uses_kit() or uses_art()) and vinyl == null:
 		vinyl = VinylSticker.new()
+		vinyl.outlined = outlined
 		vinyl.name = "Vinyl"
 		vinyl.fill = kit_fill(fill)
 		vinyl.tilt_deg = tilt

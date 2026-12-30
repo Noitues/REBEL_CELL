@@ -7,6 +7,10 @@ extends Node3D
 ## The hall's shape, `passages.common.hall`.
 var look: Dictionary = {}
 var kind := ""
+var _elite := false
+## The hall's mesh with its material (`route_room.gdshader`): the back wall is in it.
+var hall: MeshInstance3D = null
+var _room: Dictionary = {}
 ## World's name of its bay, "r<step>_<lane>".
 var id := ""
 var _mat: ShaderMaterial = null
@@ -37,6 +41,7 @@ func _build(bay: AABB, p_kind: String, elite: bool, corp_id: String) -> void:
 	var cfg := StreetRouteConfigData.shipped()
 	look = cfg.passages["common"]["hall"]
 	kind = p_kind
+	_elite = elite
 	window = Vector3(bay.get_center().x, bay.get_center().y, bay.end.z)
 	window_size = Vector2(bay.size.x, bay.size.y)
 	var w := float(look["wide"])
@@ -54,7 +59,15 @@ func _build(bay: AABB, p_kind: String, elite: bool, corp_id: String) -> void:
 	rooms["frame_bu"] = 0.0
 	rooms["prop_depth"] = float(look["props"])
 	_mat = RoomMaterial.make(kind, elite, corp_id)
-	var hall := MeshInstance3D.new()
+	_mat.set_shader_parameter(&"window_mid", window)
+	_mat.set_shader_parameter(&"window_half", window_size * 0.5)
+	_mat.set_shader_parameter(&"lamp_k", 1.0)
+	_mat.set_shader_parameter(&"lamp_at", _wall + Vector3(0, h * float(look["lamp_up"]), 0))
+	_mat.set_shader_parameter(&"lamp_rest", float(look["lamp_rest"]))
+	_mat.set_shader_parameter(&"lamp_gain", float(look["lamp_gain"]))
+	_mat.set_shader_parameter(&"lamp_tint", RoomMaterial.color_of(kind, elite))
+	_room = {"front": front, "back": back}
+	hall = MeshInstance3D.new()
 	hall.name = "Hall"
 	hall.mesh = StreetRoomKit.build_mesh({"front": front, "back": back}, kind, elite, RoomMaterial.color_of(kind, elite), rooms)
 	hall.material_override = _mat
@@ -74,6 +87,11 @@ func open_in(world: World) -> void:
 	var box := Transform3D(Basis.IDENTITY, window)
 	world.open_bay(id, (global_transform * box).affine_inverse(), Vector4(window_size.x, window_size.y, float(look["wide"]), float(look["high"])) * 0.5,
 		Vector3(float(look["before"]), _front - window.z, _wall.z - window.z - float(look["store"])))
+
+
+## The hall as `StreetRoomKit.frame_of` reads a room (plan x, plan y = -z, height; BU): what hangs on its walls is a child of this node.
+func room() -> Dictionary:
+	return _room
 
 
 ## The pose a fight is played from: square to the back wall, which is `ring.wall` of the picture wide, its middle at `ring.mid_y` of its height.
@@ -112,7 +130,8 @@ func wall_corners() -> PackedVector3Array:
 
 ## The hall's light: `level` of its own (its page dims it), `drain` of its colour out.
 func set_light(level: float, drain: float) -> void:
-	_mat.set_shader_parameter(&"energy", float(StreetRouteConfigData.shipped().rooms["energy_lit"]) * level)
+	var shipped := StreetRouteConfigData.shipped()
+	_mat.set_shader_parameter(&"energy", minf(float(shipped.rooms["energy_lit"]) * level, float(shipped.world["energy_most"])))
 	_mat.set_shader_parameter(&"drain", drain)
 
 
@@ -124,6 +143,7 @@ func set_pool(k: float) -> void:
 ## The hall stands in the walked rooms' lime by `k`.
 func set_walked(k: float) -> void:
 	_mat.set_shader_parameter(&"walked_k", k)
+	_mat.set_shader_parameter(&"lamp_tint", RoomMaterial.color_of(kind, _elite).lerp(RoomMaterial.rgb(StreetRouteConfigData.shipped().rooms["walked_light"]), k))
 
 
 ## A fight room's door stands open by `k` (0 to 1).

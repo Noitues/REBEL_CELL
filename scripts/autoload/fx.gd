@@ -287,7 +287,7 @@ func show_saved(failed: bool = false) -> void:
 	if saved_held:
 		saved_queued = true  # NA-25b r5: the jack-in transition owns the screen; the stamp waits for the hub to burn open
 		return
-	saved_label.text = SAVED_PROMPT + (tr("NOT SAVED") if failed else tr("SAVED"))
+	saved_label.text = SAVED_PROMPT + ("NOT SAVED" if failed else tr("SAVED"))
 	saved_label.visible_characters = -1
 	saved_label.modulate.a = 0.0
 	_saved_look()
@@ -1119,6 +1119,9 @@ func lights_out(on_dark: Callable) -> void:
 	for panels: PanelLayer in get_tree().get_nodes_in_group(PanelLayer.GROUP):
 		if panels.page() != null:
 			panels.page().visible = false  # the dark picture under it stays
+	for house: Node in get_tree().get_nodes_in_group(LIGHTS):
+		if house.put_out(on_dark):
+			return
 	var plan := EdgePlan.new(&"quit")
 	plan.says = tr("SAVED")
 	plan.says_on_the_way = true
@@ -1129,6 +1132,9 @@ func lights_out(on_dark: Callable) -> void:
 		if edge.plan == plan:
 			edge.end())
 
+
+## Screens over a living city, which put its lights out themselves: `put_out(done) -> bool`.
+const LIGHTS := &"lights_of_the_city"
 
 ## True while `lights_out` begins: the open panel stays, so the game stands still until the window closes.
 var _leaving := false

@@ -4,6 +4,13 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "city_view.gdshaderinc"
 varying vec3 at;
+const float GAP = 7.0;
+
+// Houses stand near, or on both sides of it: a wide crossing.
+bool inland(vec2 p) {
+	vec2 a = vec2(GAP, 0.0), b = vec2(0.0, GAP);
+	return cv_beside(p) + cv_beside(p + a) * cv_beside(p - a) + cv_beside(p + b) * cv_beside(p - b) > 0.5;
+}
 
 void vertex() {
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -11,7 +18,7 @@ void vertex() {
 
 void fragment() {
 	vec4 state = cv_state(at.xz);
-	bool sea = at.y < -0.05; // round the city: nobody's
+	bool sea = at.y < -0.05 && !inland(at.xz); // round the city: nobody's; among the houses the gaps between blocks are ground
 	if (sea) state = vec4(0.0, 0.0, 1.0, 0.0);
 	vec2 m = at.xz / metre;
 	float spot = cv_spot(at.xz), power = state.x, time = rc_time(TIME);

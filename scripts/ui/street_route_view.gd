@@ -177,11 +177,16 @@ func _apply_grade_uniforms() -> void:
 	g.set_shader_parameter(&"k", _hover_k)
 	g.set_shader_parameter(&"cut_level", float(h["cut_level"]))
 	g.set_shader_parameter(&"cut_desat", float(h["cut_desat"]))
-	g.set_shader_parameter(&"branch_boost", float(h["branch_boost"]))
+	g.set_shader_parameter(&"branch_boost", _branch_boost())
 	if _mask_img != null:
 		g.set_shader_parameter(&"mask_texel", Vector2(1.0 / float(_mask_img.get_width()), 1.0 / float(_mask_img.get_height())))
 		var ms := float(h["mask_scale"])
 		g.set_shader_parameter(&"blur", float(h["blur_px"]) * ms / 1.0)
+
+
+## How much brighter the hovered branch is than its own light.
+func _branch_boost() -> float:
+	return float(_cfg().hover["branch_boost"])
 
 
 # --- State ------------------------------------------------------------------------------------
@@ -600,11 +605,24 @@ func win_room() -> void:
 	if not Motion.live(&"room_won"):
 		_show_won(1.0)
 		return
+	MotionSkip.register_passive(self)
 	_win_tween = create_tween()
 	_win_tween.tween_method(_show_won, 0.0, 1.0, Motion.seconds(&"room_won"))
 
 
 var _win_tween: Tween = null
+
+
+## MotionSkip: the door is opening.
+func motion_running() -> bool:
+	return _win_tween != null and _win_tween.is_running()
+
+
+## A press something else takes opens it at once.
+func complete_motion() -> void:
+	if motion_running():
+		_win_tween.kill()
+		_show_won(1.0)
 
 
 ## The room at share `u` of being won.
