@@ -83,6 +83,8 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 		return
 	super(path, map, from, to, screen)
 	_open = true
+	self_modulate.a = 0.0  # what is in the picture before it was drawn once is not ours
+	RenderingServer.frame_post_draw.connect(_drawn_once, CONNECT_ONE_SHOT)
 	_far = CityMeshes.of_session().borrow_far()
 	for part: String in SHADERS:
 		var m := (_view.get_node(part.capitalize()) as MeshInstance3D).material_override as ShaderMaterial
@@ -125,6 +127,10 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 ## The city stands (somebody has opened it).
 func is_open() -> bool:
 	return _open
+
+
+func _drawn_once() -> void:
+	self_modulate.a = 1.0
 
 
 ## Puts `node` into the world. It belongs to whoever puts it there, and goes when they free it.

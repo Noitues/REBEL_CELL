@@ -287,7 +287,7 @@ func show_saved(failed: bool = false) -> void:
 	if saved_held:
 		saved_queued = true  # NA-25b r5: the jack-in transition owns the screen; the stamp waits for the hub to burn open
 		return
-	saved_label.text = SAVED_PROMPT + (tr("NOT SAVED") if failed else tr("SAVED"))
+	saved_label.text = SAVED_PROMPT + ("NOT SAVED" if failed else tr("SAVED"))
 	saved_label.visible_characters = -1
 	saved_label.modulate.a = 0.0
 	_saved_look()

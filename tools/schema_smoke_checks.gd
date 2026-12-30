@@ -25,7 +25,8 @@ func run() -> int:
 		+ _raid_over_look() \
 		+ _genome_core_look() \
 		+ _world() \
-		+ _raid_end_look()
+		+ _raid_end_look() \
+		+ _title_city_look()
 
 
 ## Plan 2 WH-02: CampaignConfigData's "Corp theme" section ships the WH-01 tables' defaults
@@ -1558,5 +1559,20 @@ func _world() -> int:
 	bad_layer.gone = PackedInt32Array([5])
 	print("World, bad values (expect 3): ", bad.validate().size() + bad_layer.validate().size())
 	if bad.validate().size() + bad_layer.validate().size() != 3:
+		fails += 1
+	return fails
+
+
+## The title's stands in the city.
+func _title_city_look() -> int:
+	var fails := 0
+	var lk: TitleCityLook = load(TitleCityLook.CONFIG_PATH)
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := TitleCityLook.new()  # an eye in the Core, no lens
+	bad.core_eye = bad.core
+	bad.lens = 0.0
+	print("Title city look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
 		fails += 1
 	return fails
