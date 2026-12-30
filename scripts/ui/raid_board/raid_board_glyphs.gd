@@ -3,6 +3,10 @@ extends RefCounted
 ## The slow-burn raid's drawn marks: units (shape = kind), traps, sites, features. Shapes only, no words, each told
 ## apart without colour. Static helpers that draw on any CanvasItem, round `at`, `r` px in radius.
 
+## A sign across a street that is shorter than this, or farther out of the picture (px), is not drawn: on the way down to the street they shrink to nothing
+## and most of them lie far outside, where so small a shape cannot be filled.
+const LEAST_PX := 4.0
+const FAR_PX := 2560.0
 const RIM := 0.2
 ## The bike's 8: how far its wheels stand from its middle, their radius (shares of the symbol's), points round each.
 const WHEEL_AT := 0.72
@@ -203,9 +207,14 @@ static func site(ci: CanvasItem, kind: String, at: Vector2, r: float, ink: Color
 				ci.draw_arc(at + Vector2(0, -0.4) * r, r * (0.42 + 0.38 * i), PI * 0.7, PI * 1.3, 10, ink, w, true)
 
 
-## A roadblock across a street that runs along `dir`: a striped barrier, `length` px long. As it just begins to grow there is nothing to draw yet.
+## Whether a sign `length` px long at `at`, across a street that runs along `dir`, is worth drawing.
+static func is_seen(at: Vector2, dir: Vector2, length: float) -> bool:
+	return length >= LEAST_PX and not dir.is_zero_approx() and maxf(absf(at.x), absf(at.y)) <= FAR_PX
+
+
+## A roadblock across a street that runs along `dir`: a striped barrier, `length` px long. See `is_seen`.
 static func barrier(ci: CanvasItem, at: Vector2, dir: Vector2, length: float, color: Color) -> void:
-	if length < 1.0 or dir.is_zero_approx():
+	if not is_seen(at, dir, length):
 		return
 	var a := dir.orthogonal() * length * 0.5
 	var t := dir * length * 0.16
