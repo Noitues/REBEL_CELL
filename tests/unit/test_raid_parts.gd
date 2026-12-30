@@ -251,3 +251,33 @@ func test_a_part_draws_what_is_in_hand_and_hears_of_a_refusal() -> void:
 	assert_eq(probe.no.size(), 1)
 	assert_eq(int(probe.no[0]["id"]), 102)
 	assert_eq(view.marks.hands.held, "FOAM", "it stays in hand")
+
+
+func test_the_streets_that_may_take_a_piece_shine_and_the_others_step_back() -> void:
+	var view := _view()
+	view.open(_model("turn"), 2)
+	var stage := view.stage
+	var plan: ShaderMaterial = stage._mats["plan"]
+	stage.light_ways([], [], 0.0, 0.25, 40.0)
+	assert_null(stage._ways, "nothing is made before it is needed")
+	stage.light_ways([102], [3], 0.5, 0.25, 40.0)
+	stage.set_light(view._frame)
+	assert_true(stage._ways.visible)
+	assert_not_null(stage._ways.mesh)
+	assert_almost_eq(float(plan.get_shader_parameter(&"heed_least")), lerpf(stage.look.heed_least, 0.25, 0.5), 0.001)
+	assert_almost_eq(float(plan.get_shader_parameter(&"heeds")[0].z), stage.look.heed_reach * stage.look.metre * 0.5, 0.01)
+	assert_gt(float(stage._ways.material.get_shader_parameter(&"heed_least")), 0.6)
+	var was := stage._ways.mesh
+	stage.light_ways([102], [3], 1.0, 0.25, 40.0)
+	assert_same(stage._ways.mesh, was, "laid once")
+	stage.light_ways([], [], 0.0, 0.25, 40.0)
+	stage.set_light(view._frame)
+	assert_false(stage._ways.visible)
+	assert_almost_eq(float(plan.get_shader_parameter(&"heed_least")), stage.look.heed_least, 0.001)
+
+
+func test_the_start_of_a_way() -> void:
+	var way := PackedVector2Array([Vector2.ZERO, Vector2(10, 0), Vector2(10, 10)])
+	assert_eq(RaidBoardLitWays.start_of(way, 4.0), PackedVector2Array([Vector2.ZERO, Vector2(4, 0)]))
+	assert_eq(RaidBoardLitWays.start_of(way, 15.0), PackedVector2Array([Vector2.ZERO, Vector2(10, 0), Vector2(10, 5)]))
+	assert_eq(RaidBoardLitWays.start_of(way, 99.0), way)
