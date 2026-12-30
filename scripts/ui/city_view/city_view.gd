@@ -11,6 +11,8 @@ extends Control
 ## The run starts: from place `site` with person `person` of the model; `photo` and `coin` are where they stand on the screen.
 signal jack_in(site: int, person: int, photo: Rect2, coin: Vector2)
 signal bought(kind: String)
+## A place is chosen (CityViewModel.NOWHERE: none any more).
+signal site_picked(site: int)
 signal pulled_out(person: int)
 ## A photo that is already chosen was clicked again: the crew panel's file.
 signal person_opened(person: int)
@@ -211,6 +213,8 @@ func _follow(seconds: float) -> void:
 	var far := not _raid().is_empty()
 	_from = _pose if _pose != Vector3.ZERO else _rest
 	_to = _rest if choice.site == CityViewModel.NOWHERE or far else stage.leaned(_rest, choice.site)
+	if marks.picked != choice.site:
+		site_picked.emit.call_deferred(choice.site)
 	marks.picked = choice.site
 	stage.stand(_to)
 	marks.settle_gives()
