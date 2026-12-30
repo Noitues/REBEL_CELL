@@ -137,6 +137,21 @@ func test_a_press_ends_the_edge() -> void:
 	assert_signal_not_emitted(stage, "verb_pressed", "the press that ends it does nothing else")
 
 
+func test_the_pressed_verb_goes_once_and_ends_at_once_when_skipped() -> void:
+	Motion.force_live = true
+	var stage: RunEndStage = add_child_autofree(RunEndStage.new())
+	stage.setup(RunEndStage.TAKEN, null, {"class_id": &"breaker", "id": &"op", "name": "HEX"}, {"from": 6, "to": 14, "max": 100})
+	stage.complete_motion()
+	watch_signals(stage)
+	stage.verb.pressed.emit()
+	assert_true(stage.verb.motion_running(), "it lifts and slams")
+	stage.verb.pressed.emit()
+	assert_signal_emit_count(stage, "verb_pressed", 1, "a second press asks for nothing again")
+	stage.verb.complete_motion()
+	assert_false(stage.verb.motion_running())
+	assert_eq(stage.verb.sticker.scale, Vector2.ONE, "down on the wall")
+
+
 func test_the_look_is_sound() -> void:
 	var look := RunEndLookData.shipped()
 	assert_eq(Array(look.validate()), [])
