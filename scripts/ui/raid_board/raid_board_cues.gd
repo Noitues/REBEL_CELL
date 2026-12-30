@@ -104,24 +104,3 @@ static func faults(lists: Dictionary) -> Array[String]:
 		if ends != 1:
 			out.append("%s: it plays out once" % key)
 	return out
-
-
-# --- when an effect is where --------------------------------------------------------------
-
-## Seconds since fire reached city point `p`, negative while it is on its way, -INF without one.
-static func fire_at(effects: RaidBoardEffects, p: Vector2) -> float:
-	return effects.call(&"fire_at", p) if effects.has_method(&"fire_at") else _front_at(effects, effects._fires, p)  # JOIN
-
-
-## The same of foam.
-static func foam_at(effects: RaidBoardEffects, p: Vector2) -> float:
-	return effects.call(&"foam_at", p) if effects.has_method(&"foam_at") else _front_at(effects, effects._foams, p)  # JOIN
-
-
-## JOIN: from the front and its speed, as long as the effects have no clock of their own.
-static func _front_at(effects: RaidBoardEffects, all: Dictionary, p: Vector2) -> float:
-	var best := -INF
-	for n: int in all:
-		if n >= 0 and not all[n]["dying"]:
-			best = maxf(best, (float(all[n]["front"]) - p.distance_to(effects.model.corners[n])) / effects.look.spread_speed)
-	return best
