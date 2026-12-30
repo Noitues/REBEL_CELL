@@ -39,6 +39,7 @@ E1 then plays the entry backwards from there: TAKEN and DOWN from `zoom_settle`,
 3. H5 in the lab on the browser city; joined after the city view.
 
 ## 4. Conflicts
+- **panels** (pause, HQ, crew, always within reach): opening one ends our edge at once, then it opens; closing it shows our end state. We use the middle, the Heat line at the top and the verb at the lower right; both upper corners and the left edge stay free. If their fixed place is the lower right, our verb moves.
 - **rooms:** who keeps the street view alive? Proposal: rooms builds it, we ask for it. Until then we keep it alive in the lab only.
 - **doors:** H5 needs the camera path from street to city; the dive has one, theirs is for the city. One of the two must do it.
 - **city:** Heat line place, photo size in the hand, colours of our ground.

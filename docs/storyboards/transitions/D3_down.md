@@ -33,7 +33,8 @@ Between word and bits, and between bits and Heat, at least 0.15 s nothing starts
 **Not in a fight** (caught by the front, an event, giving up while the rule is death): starts at shot 3, no wait. The room's page falls as bits instead of the wheels. 2.8 s.
 
 ## 5. Repeats and skips
-About 3 to 5 times a campaign, never routine: no shorter version. A press in 1 or 2 shows the word at once; a press in 3 to 6 shows the end state and does nothing else. The next press goes. Reduce motion and headless: end state, no bits, no knock. Cycles lost and Schematics kept: on hover over the photo, not on the page.
+About 3 to 5 times a campaign, never routine: no shorter version. A press in 1 or 2 shows the word at once; a press in 3 to 6 shows the end state and does nothing else. The next press goes. Reduce motion and headless: end state, no bits, no knock. Cycles and Schematics: on hover over the photo.
+A panel (pause, HQ, crew) opened meanwhile: end state at once, then the panel. So DOWN is seen before the crew panel says it.
 
 ## 6. Build list
 - **MUST 1 (camera):** the street view of this run stands ready behind the fight and is not thrown away. Same view, same pose as the start of E1.
@@ -41,7 +42,7 @@ About 3 to 5 times a campaign, never routine: no shorter version. A press in 1 o
 - **MUST 3 (effects):** face to bits: `RaidBoardBits` and `BinaryBits` exist; new is the eaten edge of the print.
 - **MUST 4 (light):** power of one room off, street to 45 %, sign back on. The street's power cut on hover exists.
 - **MUST 5 (UI):** end state without the report page; Heat line in the city view's place and size.
-- NICE: the enemy's wheel turns one more tick in shot 1. NICE: rain only, no traffic, in shot 5.
+- NICE: the enemy's wheel turns one more tick in shot 1.
 - Reused: drain, sticker slap, `combat_enter` backwards.
 
 ## 7. Open rule questions

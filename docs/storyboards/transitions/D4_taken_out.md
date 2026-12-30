@@ -44,7 +44,8 @@ Film: `--demo-end=completed`. A city map, a terminal page, a photo with JACKED O
 | Word | yellow | white | red |
 
 ## 5. Repeats and skips
-TAKEN about 18 times a campaign, OUT perhaps 3. Any press goes to the end state; one more goes to the city: two presses, no waiting, on the hundredth time. Reduce motion and headless: end state. Cycles turned into Schematics, fights and elites: on hover over the photo.
+TAKEN about 18 times a campaign, OUT perhaps 3. Any press goes to the end state; one more goes to the city: two presses. Reduce motion and headless: end state. Numbers: on hover over the photo.
+A panel opened meanwhile: end state at once, then the panel; closed, the end state is there.
 
 ## 6. Build list
 - **MUST 1 (camera):** street view alive behind the reward page (as D3).
