@@ -22,6 +22,8 @@ var look: RaidBoardLookData
 var seen: Array[String] = []
 ## Labs: every event has this length (-1: as the rules say).
 var force := -1
+## Labs: nothing is an event, all is seen from the map.
+var off := false
 var _told: Dictionary = {}  # the names this raid has shown
 var _spent := -1  # the turn that has had its close look
 var _model: RaidBoardModel
@@ -69,7 +71,7 @@ static func names(p_look: RaidBoardLookData, now: Dictionary) -> Array[Dictionar
 ## corner whose trap went off, -1; corner: that, or the one a combo is at; street: that of the container or the wall, -1; place: where it is; cause: what did it.
 ## A named combo goes before everything. Without a name only the first trap or broken wall of a turn has the camera, and none after a name.
 func of(before: Dictionary, now: Dictionary) -> Dictionary:
-	if before.is_empty() or _model == null:
+	if off or before.is_empty() or _model == null:
 		return {}
 	var trap := sprung_corner(before, now)
 	var street := RaidBoardMarks.fresh_box(before, now)
