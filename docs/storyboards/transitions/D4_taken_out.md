@@ -69,3 +69,13 @@ A panel opened meanwhile: end state at once, then the panel; closed, the end sta
 
 ## 9. Test entry
 `--edge=D4_taken`: demo run on its final Rack, last offer open.
+
+## In the World (2026-12-30, night; this version counts where it differs)
+OUT is not built (the orchestrator, 2026-12-30). TAKEN starts in the last room: row `taken_room`, `--edge=R4`; in the game `runend_game.tscn -- --on-world --demo-end=completed`.
+| Time | What happens | Camera |
+|---|---|---|
+| 0.0-0.6 | The loot sheet drops; the room behind it turns to our lime, their door stands open | still, in the room |
+| 0.6-1.6 | Straight back out of the window to the front of the house; its own lamps go out on the way (0.9-1.2), our room stays lit | the room's `out_path` |
+| 1.5-2.1 | Our light climbs the front from the door up, our signs and our mark with it | creeps closer to 3.0 |
+| 2.15-3.0 | Photo beside the house, TAKEN, Heat line, verb | |
+| press | Up over the same city; photo and Heat line stay | `RunWorld.up` |

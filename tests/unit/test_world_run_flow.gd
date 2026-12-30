@@ -76,3 +76,58 @@ func test_out_of_a_room_the_next_choice_stands_on_the_same_street() -> void:
 	var opt := String(kept.run_state()["options"][0])
 	kept.select(opt)
 	assert_eq(String(_scene._route_selected), opt)
+
+
+## The way home from a lost fight: the end starts in the hall of the fight, goes out to the front, and gives everything back.
+func test_a_lost_fight_ends_in_its_hall_then_before_its_house() -> void:
+	var id := _enter(RC.InfilNodeType.ROUTER)
+	await get_tree().process_frame
+	var hall: WorldRoom = (_scene.street_alive() as WorldRouteView).room_now()
+	_scene._demo_combat_end("lose")
+	await BoundedWait.until(get_tree(), func() -> bool: return _scene.run_end != null, 8.0)
+	var stage: RunEndStage = _scene.run_end
+	var place := stage.place as EndWorld
+	assert_not_null(place)
+	if place == null:
+		return
+	assert_eq(place.room, hall, "the same hall, nothing is built again")
+	assert_eq(place.room_id, hall.id)
+	assert_eq(String(RunManager.netrun.run.current_node_id), id)
+	assert_eq(place.row(), &"down_room")
+	var ground := (_scene.street_view as WorldRouteView).ground()
+	assert_eq([ground.room_walked_of(id), ground.room_door_of(id)], [0.0, 0.0], "a lost room is not ours, its door is shut")
+	var world := World.of_session()
+	stage.seek(0.0)
+	assert_true(world.shown().same_as(hall.ring_pose(_scene.size.x / _scene.size.y)), "the camera is still in the room")
+	stage.go_on()
+	await get_tree().process_frame
+	assert_true(is_instance_valid(hall), "the hall stands until the end is over")
+	assert_almost_eq(stage.clock(), RunEndLookData.shipped().length(&"down_room"), 0.001)
+	var front := world.shown()
+	assert_gt(front.wide, hall.ring_pose(_scene.size.x / _scene.size.y).wide * 2.0, "out before the house")
+	stage.seek(stage.clock() - 0.001)
+	stage.complete_motion()
+	assert_true(world.shown().same_as(front), "played or skipped: one end")
+	stage.verb.pressed.emit()
+	await BoundedWait.until(get_tree(), func() -> bool: return _scene.run_end == null, 5.0)
+	await get_tree().process_frame
+	assert_false(is_instance_valid(hall), "the hall is gone")
+	assert_gt(world.shown().wide, front.wide * 2.0, "the camera is over the city")
+
+
+func test_a_won_run_ends_in_its_last_room() -> void:
+	RunManager.netrun.run.phase = RunState.Phase.MAP
+	var id := _enter(RC.InfilNodeType.ROUTER)
+	await get_tree().process_frame
+	var run := RunManager.netrun.run
+	run.outcome = RunState.Outcome.COMPLETED
+	run.phase = RunState.Phase.ENDED
+	_scene._show_current()
+	await BoundedWait.until(get_tree(), func() -> bool: return _scene.run_end != null, 8.0)
+	var place := _scene.run_end.place as EndWorld
+	assert_not_null(place)
+	if place == null:
+		return
+	assert_eq(place.row(), &"taken_room")
+	assert_eq(place.room_id, String(_scene.street_view.data.rooms()[id]["bay"]))
+	assert_true(place.home_box().has_area(), "the house is on the screen")
