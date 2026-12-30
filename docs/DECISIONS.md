@@ -10847,6 +10847,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - CASE CLOSED stays (`AuditDossier.stamped`) until the cover falls over it, then hits the shut cover and goes with it. **Mended:** a press that ended H6 early left its notes and its stamp in the wrong places.
 
 
+
 ## 2026-12-30 - The rooms at rest are places of their own (storyboard group "rooms")
 - Asked by the orchestrator: a netrun must not get duller by moving into the World. The shop's hall opens on the old page's back alley (`MainframeFacade` itself, live: sign, rain, takeover), its parts where the page had them, never by day.
   The cache has an open safe lit in our yellow and OURS NOW on its wall; the rest room a lamp, a mattress, a chair and a window on the city (`assets/backdrops/netrun/window_city.jpg`, taken from the World by `tools/transition_lab/window_city_bake.tscn`).
@@ -10874,6 +10875,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The test that every tooltip is marked for translation is gone (`test_anim_r5_combat.gd`). The list of words is still exported until the one clean-up, because another test compares it.
 
 
+
 ## 2026-12-30 - The raid board's hand (package 2, group cityraid)
 - A piece in hand lies on its card or at the pointer with a corner up; the streets that may take it shine, all else and the panels step back (`view.hushed`). A place it may not go to gets the slash, no sign that says why.
 - A person in hand is a plate without light. A post at the map's edge keeps its place while it goes out. After the last person the hand wakes card by card and START comes last.
@@ -10883,6 +10885,8 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - ROAD SPIKES lie until each hold is over. ACCELERANT hangs a bead under the flame for each step it still burns double.
 - `corp_paper.gdshader` has `dim`: the order steps back with the other panels. The pencil has one ring at a time on the raid board: the last one goes at once.
 - Powers: the light of whoever does it answers first (0.12 s, their row in the list with it), then the piece moves. The FIXER's spanner turns, a fresh sticker slaps, the badge flies back to the light and the other badges go. The GUNNER's light answers when the frame says who moved the roadblock, not with the lift.
+
+- F6 at NEXT: the report goes down and every panel over its nearest edge in 0.25 s while the camera already moves (`RaidOverLook.papers`); reduced motion: at once.
 
 
 ## 2026-12-30 - Runs are played in the World (storyboard group "rooms")
@@ -10952,3 +10956,4 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 ## 2026-12-30 - A street never waits on the main thread for a model that still loads (orchestrator)
 
 - CONTINUE into an open run could stop the game for good: `WorldStreetBuilder` asked for its lamps and furniture before they had been loaded, and that load may need the thread that waits. `waits()` now asks for the rules and the models, `raise()` waits by asking, and a street that is thrown away early leaves what still loads to a later one.
+
