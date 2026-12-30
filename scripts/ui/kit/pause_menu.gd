@@ -87,6 +87,7 @@ func _init() -> void:
 	_backdrop.focus_mode = Control.FOCUS_NONE
 	_backdrop.gui_input.connect(_on_backdrop_input)
 	add_child(_backdrop)
+	item_rect_changed.connect(_cover_screen)  # the menu may be moved to the middle again: the backdrop stays over the page
 	# H24 S4: the menu shows its words as given, translated where set.
 	TextDb.shown_as_given(self)
 	var panel := CrtWindow.new(header_text())
