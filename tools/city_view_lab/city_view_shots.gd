@@ -49,6 +49,7 @@ static var ALL := {
 	"g5_market": _with(MIX, {"crew": [DRIFT, HEX], "hq": 7, "market": [["REPAIR", "HQ", 50, false], ["RECRUIT", "RADIO", 80, false], ["IMPLANT", "POWER", 60, false]]}),
 	"g5_use": _with(MIX, {"crew": [DRIFT, HEX], "hq": 7, "loop": 1, "market": [["REPAIR", "HQ", 50, true], ["RECRUIT", "RADIO", 80, false], ["IMPLANT", "POWER", 60, false]]}),
 	"g5_done": _with(MIX, {"crew": [DRIFT, HEX], "hq": 8, "money": 150, "market": [["REPAIR", "HQ", 50, false], ["RECRUIT", "RADIO", 80, false], ["IMPLANT", "POWER", 60, false]]}),
+	"g5_poor": _with(MIX, {"crew": [DRIFT, HEX], "hq": 7, "money": 40, "market": [["REPAIR", "HQ", 50, false], ["RECRUIT", "RADIO", 80, false], ["IMPLANT", "POWER", 60, false]]}),
 	"g5_recruit": _with(MIX, {"hq": 8, "crew": [DRIFT, HEX, ROOK, FLINT, {"sign": "ONYX", "cls": "HACKER"}]}),
 }
 

@@ -107,17 +107,40 @@ func _plan(q: Dictionary) -> void:
 	if q.has("go"):
 		_arrow("go", q["go"], GreasePencilMark.Ink.PLAN, 5)
 	if q.has("come"):
-		_arrow("come", q["come"], GreasePencilMark.Ink.THREAT, 8)
+		_arrow("come", q["come"], GreasePencilMark.Ink.THREAT, 8, true)
 		marks.start = stage.pixel(q["come"][0])
 		pencil.circle("hit", stage.pixel(stage.at(int(q["come"][-1]))), Vector2(34, 27), GreasePencilMark.Ink.THREAT, 9, 1.0, true)
 
 
-## An arrow through sites and city points, ending short of the last.
-func _arrow(key: String, way: Array, ink: GreasePencilMark.Ink, seed: int) -> void:
+## An arrow through sites and city points, ending short of the last. `dashed`: it has not begun, it comes only if the run is made.
+func _arrow(key: String, way: Array, ink: GreasePencilMark.Ink, seed: int, dashed: bool = false) -> void:
 	var pts := PackedVector2Array()
 	for w: Variant in way:
 		pts.append(stage.pixel(w if w is Vector2 else stage.at(int(w))))
 	pts[0] += (pts[1] - pts[0]).normalized() * 26.0
 	var n := pts.size() - 1
 	pts[n] += (pts[n - 1] - pts[n]).normalized() * 34.0
+	if dashed:
+		var line := PencilShapes.chaikin(pts)
+		var run := 0.0
+		var dash_no := 0
+		var dash := PackedVector2Array([line[0]])
+		for i in range(1, line.size()):
+			var left := line[i - 1].distance_to(line[i])
+			var from := line[i - 1]
+			while left > 0.0:  # 26 px on, 16 px off
+				var on := run < 26.0
+				var go := minf(left, (26.0 if on else 42.0) - run)
+				from = from.move_toward(line[i], go)
+				left -= go
+				run += go
+				if on:
+					dash.append(from)
+				if on and run >= 26.0:
+					pencil.stroke("%s%d" % [key, dash_no], [dash], ink, 1.0, 0.0, false, seed, true)
+					dash_no += 1
+				elif run >= 42.0:
+					run = 0.0
+					dash = PackedVector2Array([from])
+		pts = PackedVector2Array([pts[n] + (pts[n - 1] - pts[n]).normalized() * 30.0, pts[n]])
 	pencil.stroke(key, PencilShapes.arrow(PencilShapes.chaikin(pts), 24.0, seed), ink, 1.0, 0.0, false, seed, true)

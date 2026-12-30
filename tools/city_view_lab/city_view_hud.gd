@@ -112,6 +112,8 @@ func _draw() -> void:
 		_text(font, "$%d" % int(state.get("money", 200)), Vector2(HAND.x + 150.0, 544), 18, Palette.CELL_ACID)
 	_text(font, "HEAT", Vector2(BAR.position.x - 104, BAR.end.y - 1), 20, Palette.TEXT_MID)
 	_text(font, str(heat), Vector2(BAR.position.x - 56, BAR.end.y + 4), 32, Palette.HEAT_FLAGGED)
+	if add > 0:
+		_text(font, "+%d" % add, Vector2(BAR.position.x - 54, BAR.end.y + 28), 21, Palette.PENCIL_PLAN)
 
 
 func _text(font: Font, words: String, at: Vector2, px: int, color: Color) -> void:
