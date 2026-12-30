@@ -286,11 +286,11 @@ func test_a_bought_card_flies_long_enough_and_lands_with_a_pulse() -> void:
 	scene.buy("cards", 0)
 	assert_gt(FlightFx.active_count(scene), 0, "the card flies")
 	# B5 (review section f, expectation changed on purpose): the Mainframe's bar shows only Cycles, so a bought card
-	# flies to VIEW LOADOUT (where the deck is) and that button pulses.
+	# flies to the CREW tab (where the deck is) and that pulses.
 	var to: Vector2 = FlightFx.existing(scene).flights[0]["to"]
-	assert_almost_eq(to, scene.hud.loadout_button.get_global_rect().get_center(), Vector2.ONE, "to VIEW LOADOUT")
+	assert_almost_eq(to, scene.hud.crew_tab().get_center(), Vector2.ONE, "to the CREW tab")  # panels (expectation changed on purpose): the CREW tab took VIEW LOADOUT's place
 	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return FlightFx.active_count(scene) == 0, BoundedWait.motion_limit([&"buy_fly", &"sold_stamp"])), "it lands")
-	assert_eq(scene.hud.land_pulse("card"), scene.hud.loadout_button, "VIEW LOADOUT pulses where the card went")
+	assert_eq(scene.hud.land_pulse("card"), scene.panels.tabs, "the tabs pulse where the card went")
 	await _close(scene)
 
 

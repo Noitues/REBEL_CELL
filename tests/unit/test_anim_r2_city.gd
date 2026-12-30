@@ -615,4 +615,4 @@ func test_big_text_raid_key_folds_and_the_crew_orders_show() -> void:
 		var hand := hq._panel.get_node("Hand") as Control
 		assert_true(screen.encloses(hand.get_global_rect()), "the crew hand is on the first screen at TEXT_SCALE_MAX")
 	assert_gt(found, 0, "the crew has its cards (VIEW LOADOUT follows the picked one in the top bar)")
-	assert_true(hq.hud.loadout_button.visible, "VIEW LOADOUT in the top bar")
+	assert_true(hq.panels.tabs.is_visible_in_tree(), "the CREW tab in the top bar")  # panels (expectation changed on purpose): the CREW tab took VIEW LOADOUT's place

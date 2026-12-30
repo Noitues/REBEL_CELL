@@ -630,7 +630,7 @@ func _next() -> void:
 		Motion.slide_in(bar, Vector2(0.0, -Motion.amplitude(&"subtitle_bar_in")), &"subtitle_bar_in")
 	# Paging waits for the typing: the page's time starts once its words are all shown.
 	var typed := _type_page(shown_name.length() + 1 if inline and pages[0].begins_with(shown_name + ":") else 0)
-	_timer = get_tree().create_timer(float(line["seconds"]) + typed)
+	_timer = get_tree().create_timer(float(line["seconds"]) + typed, false)
 	var t := _timer
 	_timer.timeout.connect(func() -> void:
 		if _timer == t:

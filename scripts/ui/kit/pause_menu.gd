@@ -356,6 +356,11 @@ func _notification(what: int) -> void:
 			_return_focus.grab_focus.call_deferred()
 
 
+## The menu lies on the layer of the panels, which keeps the picture behind dark: its own backdrop only stops the clicks.
+func lies_on_panels() -> void:
+	_backdrop.self_modulate.a = 0.0
+
+
 ## Stretches the backdrop over the whole viewport, wherever the menu sits.
 func _cover_screen() -> void:
 	if _backdrop == null or not is_inside_tree():

@@ -53,6 +53,9 @@ func stay_last() -> void:
 func _input(event: InputEvent) -> void:
 	if blocking and not (event is InputEventMouseMotion):
 		stopped += 1
+		if PanelLayer.remember(event):  # a panel's key never skips: it opens when the arriving screen can be seen
+			get_viewport().set_input_as_handled()
+			return
 		if on_press.is_valid() and event.is_pressed() and not event.is_echo():
 			on_press.call()
 		get_viewport().set_input_as_handled()

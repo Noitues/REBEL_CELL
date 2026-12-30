@@ -519,6 +519,9 @@ const META_SAVED_AVOID := &"saved_avoid"
 func avoid_rects(root: Node) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	_collect_avoid(root, out)
+	for p in get_tree().get_nodes_in_group(PanelLayer.GROUP):
+		if (p as PanelLayer).tabs.is_visible_in_tree():
+			out.append(PanelLayer.LOOK.tabs_at)
 	return out
 
 
@@ -1174,6 +1177,8 @@ func _wait_arrival(tick: Callable = Callable()) -> void:
 ## Jacking on / off (ANIM-R1 M1): the cover takes the mouse and `_input` swallows every
 ## other press while a jack runs, so the page under it (or arriving) takes no input.
 func _set_jacking(on: bool) -> void:
+	if on:
+		get_tree().call_group(PanelLayer.GROUP, &"close_now")
 	_jacking = on
 	# ANIM-R2 R3: the gate sees every press before the scene's own `_input` handlers.
 	if input_gate != null:
