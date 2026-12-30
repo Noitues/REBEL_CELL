@@ -253,7 +253,7 @@ func test_each_netrun_page_bar_shows_only_what_it_is_about() -> void:
 	await _frames(3)
 	assert_eq(_bar_tags(scene), PackedStringArray(["HP", "CYCLES"]), "the route: HP and Cycles (with the Heat gauge)")
 	assert_true(scene.hud.heat_gauge.visible, "the Heat gauge on every page (designer ruling Q1)")
-	assert_true(scene.hud.loadout_button.visible, "the rest behind VIEW LOADOUT")
+	assert_true(scene.panels.tabs.is_visible_in_tree(), "the rest behind the CREW tab")  # panels (expectation changed on purpose): the CREW tab took VIEW LOADOUT's place
 	await _loot(scene)
 	assert_eq(_bar_tags(scene), PackedStringArray(["CARDS"]), "the loot: the deck (a card is on offer)")
 	await _event(scene, &"ev_leash_on_the_floor")

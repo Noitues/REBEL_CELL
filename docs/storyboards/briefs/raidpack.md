@@ -16,7 +16,7 @@ Touch only the files of your row. `raid_board_view.gd`, `raid_board_marks.gd`, `
 
 ## Bar
 A film is judged beside `docs/storyboards/plates/street_*` and `raid/flashover.jpg`. Units stand and drive ON the street. Lit windows, neon, wet street; no flat blocks, no cartoon. Units are never destroyed except by the container, WIPEOUT, BACKFIRE and BUSY HANDS. No sound for trap hits. No forecast or result as text. Stickers: no outline. Design for Solace.
-How the raid's city is drawn is with the designer (CURRENT.md, "To settle" 1): do not touch the city's drawing.
+The raid's city is the real night city (designer, 30 December; CURRENT.md): package builders do not change its drawing.
 
 ## Hand-back, per board
 Commit, what plays in which mode with its measured seconds, films, checks: parse check clean on the merged tree, your test script's own line with its number of tests, and the wide run's ERROR lines as well as its FAIL lines (a script that cannot be parsed shows only as ERROR "did not run").

@@ -1,4 +1,6 @@
 # A5 Continue into a run: STILL IN THERE
+> **Changed by ruling 4 (no cut anywhere): the shots, the cover and the load of this board are replaced by `doors_takes.md`.** The rest stands.
+
 Sheet: `A5_continue_run.jpg`.
 
 ## 1. Idea

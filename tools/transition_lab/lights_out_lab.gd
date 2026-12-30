@@ -1,0 +1,38 @@
+extends Control
+## Lab of P4 (docs/storyboards/transitions/P4_quit.md): the real pause menu over a picture, QUIT, lights out; the lab ends where the window
+## closes. Film: bash tools/cloud/render.sh out.avi 12 res://tools/transition_lab/lights_out_lab.tscn -- --behind=<picture>
+
+const REST := 0.6
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	RunManager.scene_switching_enabled = false
+	SaveService.save_dir = "user://saves/lights_out_lab"
+	RunManager.new_campaign(7)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--behind="):
+			var t := TextureRect.new()
+			t.texture = ImageTexture.create_from_image(Image.load_from_file(a.trim_prefix("--behind=")))
+			t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			t.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+			add_child(t)
+	var panels := PanelLayer.mount(self, func() -> StringName: return &"city")
+	process_mode = PROCESS_MODE_ALWAYS
+	await _rest()
+	panels.open(&"pause")
+	await _rest()
+	panels.pause_menu.confirm_quit()
+	await _rest()
+	RunManager.scene_switching_enabled = true  # from here on it really closes
+	panels.pause_menu.exit_dialog.yes_button.pressed.emit()
+	print("LIGHTS OUT from frame %d" % Engine.get_process_frames())
+
+
+func _exit_tree() -> void:
+	print("CLOSED at frame %d" % Engine.get_process_frames())
+	SaveService._remove_tree("user://saves/lights_out_lab")
+
+
+func _rest() -> void:
+	await get_tree().create_timer(REST, true).timeout
