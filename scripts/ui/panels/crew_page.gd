@@ -40,7 +40,7 @@ var _spots: Dictionary = {}
 
 
 func _names() -> Array[String]:
-	return [TextDb.mark("US"), TextDb.mark("LOST")]
+	return ["US", "LOST"]
 
 
 func take_key(event: InputEvent) -> bool:
