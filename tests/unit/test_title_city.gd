@@ -146,7 +146,7 @@ func test_the_game_ends_once_in_the_dark_and_at_once_on_a_press() -> void:
 		var screen: Control = add_child_autofree(Control.new())
 		var ended := [0]
 		var shown := [0.0]
-		LightsOut.start(screen, 0.2, Vector2.ZERO, func(share: float) -> void: shown[0] = share, func() -> void: ended[0] += 1)
+		LightsOut.start(screen, 1.5, Vector2.ZERO, func(share: float) -> void: shown[0] = share, func() -> void: ended[0] += 1)
 		await wait_process_frames(1)
 		assert_eq(ended[0], 0, "it is dark first")
 		if press:

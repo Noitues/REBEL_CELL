@@ -17,7 +17,8 @@ func _ready() -> void:
 			t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			t.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 			add_child(t)
-	var panels := PanelLayer.mount(self, func() -> StringName: return &"city")
+	WorldPanels.here(self, &"city")
+	var panels := WorldPanels.layer()
 	process_mode = PROCESS_MODE_ALWAYS
 	await _rest()
 	panels.open(&"pause")

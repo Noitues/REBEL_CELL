@@ -23,6 +23,11 @@ const CONFIG_PATH := "res://content/config/genome_core_look.tres"
 ## Metres between two lengths that stay dark, and how sharp the edge of a power is while it runs.
 @export var gap := 15.0
 @export var edge := 14.0
+## Seen from far off: the px that stay dark between two lengths, from how many metres to a px on (begins, fully), and how much the stone of a length
+## with power shines with its tubes.
+@export var gap_px := 6.0
+@export var far_from := Vector2(1.5, 4.5)
+@export_range(0.0, 1.0) var far_fill := 0.5
 ## How much brighter the front of a power is while it runs.
 @export var front := 2.2
 
