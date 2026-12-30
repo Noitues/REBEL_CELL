@@ -172,6 +172,7 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2, near: CityNear = null) 
 	var box: Array = model.data["box"]
 	_all(&"focus_box", Vector4(box[0], box[1], box[2], box[3]) * look.metre)
 	effects.open(model)
+	_draw_at_once()
 	props.open(model, mesher.yard_cars)
 	figures.lamps = mesher.lamps
 	works.open(model)
@@ -232,6 +233,20 @@ func light_ways(corners: Array[int], streets: Array[int], share: float, least: f
 	_ways.visible = share > 0.0
 	if share > 0.0:
 		_ways.lay(model, look, corners, streets, reach)
+
+
+## The city is in the very first picture too: "when visible" goes by what was on the screen a picture ago, and a board just opened was not.
+## A view that rests (frozen, or the city is drawn elsewhere) is left at rest.
+func _draw_at_once() -> void:
+	if _view.render_target_update_mode != SubViewport.UPDATE_WHEN_VISIBLE:
+		return
+	_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	RenderingServer.frame_post_draw.connect(_drawn_once, CONNECT_ONE_SHOT)
+
+
+func _drawn_once() -> void:
+	if _view.render_target_update_mode == SubViewport.UPDATE_ALWAYS:
+		_view.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 
 
 ## Material `m` of a part is lit as the city is: the light, the dark, the camera's distance come to it with everyone else's.
