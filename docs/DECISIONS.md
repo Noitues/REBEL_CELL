@@ -10617,3 +10617,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The view is given a `CityViewModel` and works out no rule. It is not joined to the campaign yet: it runs on `tools/city_view_lab/city_lab_campaign.gd`, which carries the browser build's numbers (Heat 7 / 8 / 10 by tier, 12 for
   a lost place, PULL OUT 16 / 24 / 32, REPAIR 15 for 6, RECRUIT 40 for 25). In the game they come from the rules. See `docs/storyboards/transitions/city_built.md`.
 - The city view borrows its meshes from `CityMeshes`. A district's power is a front that runs over it, and their HQ is a tower with one bar of light for each power of their boss.
+
+## 2026-12-30 - One Genome Core
+- `GenomeCore` (`scripts/ui/city_view/genome_core.gd`) is the only double helix in the city: the shipped compound model with its beam and its light on the houses. The five powers of the boss are its five lengths, from the foot up.
+- New resource `GenomeCoreLookData` (`content/config/genome_core_look.tres`), checked in `tools/schema_smoke_checks.gd`. No existing schema changed.
