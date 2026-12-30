@@ -40,7 +40,7 @@ numbers = Dictionary[StringName, float]({
 &"TURN_ABOUT": 0.4,
 &"ARROWS_WRITE": 0.35,
 &"ARROWS_LONG": 190.0,
-&"WALK_OFF": 40.0,
+&"WALK_OFF": 22.0,
 &"DARK_COMES": 0.55,
 &"DARK_MAP": 0.5,
 &"DARK_STEPS": 7.0,

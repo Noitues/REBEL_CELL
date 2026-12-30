@@ -69,7 +69,7 @@ func test_false_orders_reach_one_after_another_and_all_end_the_same() -> void:
 		assert_lt(took, 3.3, how)
 		if how == "first":
 			assert_gt(took, 2.6)
-		simulate(view, 100, 0.02)
+		simulate(view, 150, 0.02)
 		assert_eq(_voice(view)._t, INF, "%s: it is over" % how)
 		assert_eq(view.stage.props.arrows.written, INF, "%s: every arrow is there" % how)
 		ends.append([10, 20, 26].map(func(id: int) -> Color: return view.marks._tint(RaidBoardRams.unit_of(view.marks.frame(), id))))
