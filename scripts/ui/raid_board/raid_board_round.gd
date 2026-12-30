@@ -14,6 +14,8 @@ var _started := false  # this raid has had its first START
 var _setting_off := false  # START was pressed, they have not gone yet
 var _turning := false  # the end of a round is being told
 var _due := &""  # its list, once the camera is back from an event
+var _came: Array[int] = []  # who came while the camera was at an event: seen once it is back
+var _pops := -1.0  # seconds since they appear; less than 0: not yet
 var _go_waits := false  # STEP comes on once they stand
 var _knocks: Dictionary = {}  # raided site -> seconds since its crosshair was knocked; less than 0: not yet
 var _go_at := Rect2()  # where the big sticker was
@@ -29,6 +31,8 @@ func opening(_model: RaidBoardModel) -> void:
 	_setting_off = false
 	_turning = false
 	_go_waits = false
+	_came.clear()
+	_pops = -1.0
 	_ran = false
 	_due = &""
 	_counts.clear()
@@ -68,7 +72,9 @@ func advance(delta: float) -> void:
 		_go_at = Rect2(view.go.position, view.go.size)
 	if _due != &"" and not view.at_event():
 		view.cues.begin(view.look.list(_due))
+		view.cues.advance(_n(&"STEP_SEEN"))  # the step itself was told down there
 		_due = &""
+	_pop(delta)
 	var stand := not view.marks.walking()
 	if _go_waits and stand:
 		_go_waits = false
@@ -92,6 +98,7 @@ func cue(q: Dictionary) -> void:
 		"set_off":
 			_set_off()
 		"ring":  # they are here: nobody has to say so any more
+			_pops = 0.0
 			view.marks.rings = []
 			view.marks.lay()
 		"order":
@@ -267,6 +274,10 @@ func _turn(before: Dictionary, frame: Dictionary) -> void:
 			fresh[int(u["id"])] = view.look.step_seconds + _n(&"RING_FIRST")
 	if not at_once:
 		_set_going(frame, fresh)
+	else:
+		_came.assign(fresh.keys())
+		for id in _came:
+			view.marks.sizes[id] = 0.0
 	view.marks.lay()
 	var last := view.marks._rings_of(frame).is_empty()
 	_due = TURN_END_LAST if last else TURN_END
@@ -278,6 +289,25 @@ func _turn(before: Dictionary, frame: Dictionary) -> void:
 static func _stock(frame: Dictionary, kind: String) -> int:
 	var stock: Dictionary = frame["stock"]
 	return int(stock["roadblocks"]) if kind == "WALL" else int((stock["traps"] as Dictionary).get(kind, 0))
+
+
+## Who came meanwhile appears where the ring was.
+func _pop(delta: float) -> void:
+	if _pops < 0.0 or _came.is_empty():
+		return
+	_pops += delta
+	var share := clampf(_pops / _n(&"POP_SECONDS"), 0.0, 1.0)
+	for id in _came:
+		view.marks.sizes[id] = lerpf(_n(&"POP_FROM"), 1.0, share)
+	if share >= 1.0:
+		_let_come()
+
+
+func _let_come() -> void:
+	for id in _came:
+		view.marks.sizes.erase(id)
+	_came.clear()
+	_pops = -1.0
 
 
 ## What the round gives lands in the hand, and where it may go lights up.
@@ -295,6 +325,7 @@ func _fill(jump: bool) -> void:
 ## All that is held back is there.
 func _finish() -> void:
 	_setting_off = false
+	_let_come()
 	if _go_waits:
 		_go_waits = false
 		view.go.visible = true

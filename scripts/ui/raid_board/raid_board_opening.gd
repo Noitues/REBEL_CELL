@@ -299,6 +299,9 @@ func _finish() -> void:
 	view.marks.route.drawn = 1.0  # written: from here on it is as any other line
 	view.marks.lay()
 	view.marks.route.drawn = -1.0
+	if _pressed:  # nor does the pencil write on after a press
+		for mark: Node2D in view.marks._pencil.shown():
+			mark.call(&"complete_motion")
 
 
 func _clear() -> void:

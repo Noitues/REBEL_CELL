@@ -324,6 +324,7 @@ func test_a_press_opens_the_board_at_once_and_does_nothing_else() -> void:
 		view._gui_input(press)
 		_assert_all_there(view, "pressed at %.1f" % at)
 		assert_signal_not_emitted(view, "played")
+		assert_eq(view.marks._pencil.mark("join1").progress, 1.0, "the ring is drawn")
 		assert_false(view.cues.running())
 		_run(view, 1.0)
 		_assert_all_there(view, "a second after %.1f" % at)
@@ -387,3 +388,28 @@ func test_without_motion_the_board_is_there() -> void:
 	for city: bool in [false, true]:
 		var view := _opened("hand", RaidBoardEvent.Length.FIRST, city)
 		_assert_all_there(view, "no motion")
+
+
+func test_who_came_during_an_event_appears_when_the_camera_is_back() -> void:
+	var view := _view("last", 15, RaidBoardRound.new())
+	view.event.off = false
+	view.show_frame(16)
+	_run(view, 2.4)
+	view.show_frame(17)
+	var fresh: Array = (view.model.frames[17]["units"] as Array).filter(func(u: Dictionary) -> bool: return int(u["group"]) == 1 and int(u["corner"]) >= 0)
+	var id := int(fresh[0]["id"])
+	assert_true(view.at_event(), "they are still down there")
+	assert_eq(float(view.marks.sizes[id]), 0.0)
+	for i in 400:
+		if not view.at_event():
+			break
+		_run(view, TICK)
+	assert_false(view.at_event())
+	assert_eq(view.marks.rings, [1] as Array[int], "back, the ring still says where")
+	assert_eq(float(view.marks.sizes[id]), 0.0)
+	_run(view, 0.2)
+	assert_gt(float(view.marks.sizes[id]), 1.0, "there they are")
+	assert_eq(view.marks.rings, [] as Array[int])
+	_run(view, 1.7)
+	assert_true(view.marks.sizes.is_empty())
+	assert_true(view.go.visible)
