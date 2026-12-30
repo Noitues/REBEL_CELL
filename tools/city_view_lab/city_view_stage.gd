@@ -6,12 +6,10 @@ extends TextureRect
 
 const DIR := "res://tools/city_view_lab/"
 const FIXTURES := "res://tools/raid_board_lab/fixtures/"
-const CACHE := "user://city_view_lab_%s.res"
+const CACHE := "user://city_view_far_%s.res"
 ## How many districts the shaders know (`city_view.gdshaderinc`).
 const MOST := 32
 const SLANT := Vector2(135, 40)
-## The part of the city whose houses are drawn with their roofs' detail (metres).
-const NEAR := Rect2(-3400, -3500, 7300, 5200)
 const ALL := Rect2(-6500, -6500, 13000, 13000)
 
 var look: RaidBoardLookData = RaidBoardView.LOOK
@@ -72,7 +70,7 @@ func open(screen: Vector2) -> void:
 
 func _meshes() -> Dictionary:
 	var out := {}
-	for key in ["building", "ground", "street"]:
+	for key in ["mass", "soil", "road"]:
 		if ResourceLoader.exists(CACHE % key):
 			out[key] = load(CACHE % key)
 	if out.size() == 3:
@@ -82,14 +80,18 @@ func _meshes() -> Dictionary:
 	var none := []
 	none.resize(model.city.blocks.size())
 	none.fill(0)
-	model.data = {"blocks": none, "streets": [], "targets": [], "box": [NEAR.position.x, NEAR.position.y, NEAR.end.x, NEAR.end.y]}
-	var mesher := RaidBoardMesher.new(look)
-	out["ground"] = mesher.ground(model, ALL)
-	out["building"] = mesher.buildings(model, ALL)[0]
-	out["street"] = mesher.streets(model, ALL)
+	model.data = {"blocks": none, "streets": [], "targets": [], "box": [0, 0, 0, 0]}
+	out["soil"] = RaidBoardMesher.new(look).ground(model, ALL)
+	out["mass"] = CityViewMesher.new(look.metre).masses(model.city)
+	out["road"] = CityViewMesher.new(look.metre).streets(model.city, look.deck_height)
 	for key: String in out:
 		ResourceSaver.save(out[key], CACHE % key)
 	return out
+
+
+## Which of the looks is tried (`city_view_mass.gdshader`).
+func set_look(kind: int) -> void:
+	_all(&"look", kind)
 
 
 ## `state[id]` = (power, free, shut, picked), each 0 to 1, of the district with that id.
