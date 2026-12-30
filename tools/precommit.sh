@@ -37,7 +37,8 @@ for f in $(echo "$FILES" | grep -E '\.gd$' | grep -v '\.uid$'); do
   [ -f "$f" ] && GD="$GD $f"
 done
 if [ -n "$GD" ]; then
-  timeout 600 godot --headless --path . -s tools/parse_check.gd -- $GD >"$SP/check.log" 2>&1 || { rc=1; grep "PARSE CHECK FAIL" "$SP/check.log" | sed 's/^/PARSE FAIL: /'; tail -n 5 "$SP/check.log"; }
+  printf '%s\n' $GD > "$SP/parse_files.txt"   # a list file, not argv: huge diffs hit "Argument list too long"
+  timeout 600 godot --headless --path . -s tools/parse_check.gd -- "@$SP/parse_files.txt" >"$SP/check.log" 2>&1 || { rc=1; grep "PARSE CHECK FAIL" "$SP/check.log" | sed 's/^/PARSE FAIL: /'; tail -n 5 "$SP/check.log"; }
 fi
 echo "parse=$rc"; [ $rc -ne 0 ] && exit 1
 
