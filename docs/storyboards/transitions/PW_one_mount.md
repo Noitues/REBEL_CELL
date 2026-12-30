@@ -33,7 +33,7 @@ Opening stops the tree and `GameClock`, as today. The World, its `CameraRun`, th
 
 ## 3. What is missing
 1. **No place lacks a `hold` of its own**: none of them runs on a clock the stopped tree does not reach. This is read, not measured; one test per place will show it.
-2. **Every shader's `TIME` runs on** under a panel: smoke, water, cars and lamps would jump when it closes. All of the World's go through `rc_time` in `rc_common.gdshaderinc`. One global number, the time `GameClock` has stood, taken off there mends them all. That file is shared: may I?
+2. **Every shader's `TIME` runs on** under a panel: smoke, water, cars and lamps would jump when it closes. **Mended:** `rc_time` takes off how long `GameClock` has stood (`clock_stood`, 0 where nobody sets it). No shader of the World, the raid board or the city view reads `TIME` past it.
 3. **The raid board's `hold(false)` always switches the board on.** `RaidOver` and the way to the posts have switched it off themselves, so there the owner must not call it. Hence "never" above; nothing to change in the board.
 4. **Under a cover** (`Fx.transitioning`) a key waits until the cover is gone, as today. Where an edge has no cover any more it opens at once.
 5. **The World goes on being drawn** behind the photo. It could rest (`World.rest(on)`, its viewport not drawn anew). It saves work only; for group "world", not needed for this.
