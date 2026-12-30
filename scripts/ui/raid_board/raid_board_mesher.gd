@@ -39,6 +39,8 @@ const CELL := 160.0
 const SMALLEST := 60.0
 ## Twice the area (square metres) under which a triangle is a line.
 const THIN := 0.5
+## The grid taken ground is looked up in (metres): no smaller than a filled lot.
+const LOT := 40.0
 const SIGHT_STEP := 9.0
 
 var look: RaidBoardLookData
@@ -199,6 +201,11 @@ func _fill(model: RaidBoardModel, detail: Rect2, stand: Array[Array]) -> Array[A
 	for q in stand:
 		if detail.has_point((q[0] as PackedVector2Array)[0]):
 			_take(taken, q[0])
+	for line in model.city.decks:  # nothing stands under the highway
+		for k in line.size() - 1:
+			if detail.has_point(line[k]) and line[k].distance_to(line[k + 1]) > 0.1:
+				var side := (line[k + 1] - line[k]).orthogonal().normalized() * (look.deck_half + 3.0)
+				_take(taken, PackedVector2Array([line[k] + side, line[k + 1] + side, line[k + 1] - side, line[k] - side]))
 	var out: Array[Array] = []
 	var n := model.city.footprints.size()
 	for b in model.city.blocks.size():
@@ -217,14 +224,15 @@ func _fill(model: RaidBoardModel, detail: Rect2, stand: Array[Array]) -> Array[A
 		for x in floori(box.size.x / look.fill_step.x):
 			for y in floori(box.size.y / look.fill_step.y):
 				n += 1
-				if RaidBoardEffects.luck(n) < look.fill_open:
+				var spot := turned * (box.position + (Vector2(x, y) + Vector2.ONE * 0.5) * look.fill_step)
+				if RaidBoardEffects.luck(n) < look.fill_open or not _near.has(Vector2i((spot / CELL).floor())):  # the rest is never seen from close
 					continue
 				var size := look.fill_step * (0.82 + 0.16 * RaidBoardEffects.luck(n + 17))
 				var foot := turned * PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)])
 				var at := turned * (box.position + Vector2(x, y) * look.fill_step)
 				for k in 4:
 					foot[k] += at
-				if not detail.has_point(foot[0]) or not _is_free(foot, block, model, taken):
+				if not detail.has_point(foot[0]) or not _is_free(foot, block, taken):
 					continue
 				_take(taken, foot)
 				out.append([foot, lerpf(look.fill_high.x, look.fill_high.y, RaidBoardEffects.luck(n + 31)), n])
@@ -233,32 +241,29 @@ func _fill(model: RaidBoardModel, detail: Rect2, stand: Array[Array]) -> Array[A
 
 func _take(taken: Dictionary, foot: PackedVector2Array) -> void:
 	var box := PencilShapes.bounds(foot)
-	for x in range(floori(box.position.x / CELL), floori(box.end.x / CELL) + 1):
-		for y in range(floori(box.position.y / CELL), floori(box.end.y / CELL) + 1):
+	for x in range(floori(box.position.x / LOT), floori(box.end.x / LOT) + 1):
+		for y in range(floori(box.position.y / LOT), floori(box.end.y / LOT) + 1):
 			var key := Vector2i(x, y)
 			if not taken.has(key):
 				taken[key] = []
 			(taken[key] as Array).append(foot)
 
 
-func _is_free(foot: PackedVector2Array, block: PackedVector2Array, model: RaidBoardModel, taken: Dictionary) -> bool:
+## Is `foot` inside `block`, on ground nobody has `taken`, and clear of the raid's streets? The cheap questions come first.
+func _is_free(foot: PackedVector2Array, block: PackedVector2Array, taken: Dictionary) -> bool:
+	var beside := {}
+	for p: Vector2 in [(foot[0] + foot[2]) * 0.5, foot[0], foot[1], foot[2], foot[3]]:
+		for other: PackedVector2Array in taken.get(Vector2i(floori(p.x / LOT), floori(p.y / LOT)), []):
+			if Geometry2D.is_point_in_polygon(p, other):
+				return false
+			beside[other] = true
 	for p in foot:
 		if not Geometry2D.is_point_in_polygon(p, block):
 			return false
-	var mid := (foot[0] + foot[2]) * 0.5
-	for p: Vector2 in [mid, foot[0], foot[2]]:  # most lots are full: in the middle of a house is no room
-		for other: PackedVector2Array in taken.get(Vector2i(floori(p.x / CELL), floori(p.y / CELL)), []):
-			if absf(other[0].x - p.x) < CELL and absf(other[0].y - p.y) < CELL and Geometry2D.is_point_in_polygon(p, other):
-				return false
-	for line in model.city.decks:
-		for k in line.size() - 1:
-			if Geometry2D.get_closest_point_to_segment(mid, line[k], line[k + 1]).distance_to(mid) < look.deck_half + look.fill_step.length() * 0.5:
-				return false
-	for p: Vector2 in [foot[0], foot[2]]:
-		for other: PackedVector2Array in taken.get(Vector2i(floori(p.x / CELL), floori(p.y / CELL)), []):
-			if not Geometry2D.intersect_polygons(foot, other).is_empty():
-				return false
-	return _area_of(_clear_of_streets(foot)) >= _area_of(foot) * 0.99  # the dearest question last
+	for other: PackedVector2Array in beside:
+		if not Geometry2D.intersect_polygons(foot, other).is_empty():
+			return false
+	return _area_of(_clear_of_streets(foot)) >= _area_of(foot) * 0.99
 
 
 ## The roof's drawn edge: an ink line round it and the lit parapet inside.
