@@ -150,6 +150,8 @@ extends Resource
 @export var late_runs: float = 0.5
 @export var late_from: float = 60.0
 @export var late_next: float = 0.2
+## Houses before the street they run up sink so far round the middle of it (metres).
+@export var late_open: float = 40.0
 @export var late_seen: int = 3
 @export var late_loop: float = 1.5
 @export var late_report: float = 1.9

@@ -40,6 +40,8 @@ const TICK_CLEAR := 1.2
 const TICK_OFF := 1.3
 ## With less room than this (radii) there is no point.
 const TICK_LEAST := 0.2
+## The second point, which POWER adds, comes out so far (radii) behind the first one.
+const TICK_AGAIN := 0.62
 const BAR_THICK := 0.24
 const BAR_WIDE := 0.8
 ## The bolt beside the bead that POWER adds, and the light of it (bead sizes).
@@ -284,6 +286,26 @@ func point(u: Dictionary, at: Vector2, r: float, mates: PackedVector2Array, othe
 	return PackedVector2Array([tip + head, tip - head, from - foot, from + foot])
 
 
+## Behind the point `first` (px, as `point` gives it) of unit `u`, whose symbol is `r` big, the second one: our POWER sends it a step further back. None where
+## one of `others` stands.
+func again(on: CanvasItem, u: Dictionary, first: PackedVector2Array, r: float, others: PackedVector2Array, fill: Color) -> void:
+	var id := int(u["id"])
+	var arrows := _marks.stage.props.arrows
+	if first.is_empty() or not arrows.added or int(u["back"]) <= 0 or int((_was.get(id, {}) as Dictionary).get("back", 0)) > 0 or float(_bars.get(id, _bar_goal(u))) >= 0.5:
+		return
+	var tip := (first[0] + first[1]) * 0.5
+	var d := (tip - (first[2] + first[3]) * 0.5).normalized()
+	var by := d * r * TICK_AGAIN * (1.0 + 0.25 * arrows.flick)
+	if Array(others).any(func(m: Vector2) -> bool: return m.distance_to(tip + by) < r):
+		return
+	var second := PackedVector2Array()
+	for q in first:
+		second.append(q + by)
+	RaidBoardGlyphs.tip(on, second, r, fill.lerp(Palette.STICKER_DIE_CUT, arrows.flick))
+	if arrows.flick > 0.0:
+		_bolt(on, tip + by, r * 0.3, (1.0 - arrows.flick) * look.number(&"HOLD_POWER_LIGHT"))
+
+
 ## A row of beads in the middle of `at` for unit `u`, held as `held` says: `gap` apart, `big` with a dark `rim` round each (px); `pops`: they come one by one.
 func _row(on: CanvasItem, u: Dictionary, held: Dictionary, at: Vector2, gap: float, big: float, rim: float, pops: bool) -> void:
 	var id := int(u["id"])
@@ -360,14 +382,14 @@ func _pop(on: CanvasItem, at: Vector2, big: float, c: Color, since: float) -> vo
 
 # --- what POWER adds -----------------------------------------------------------------------
 
-## The sites (index) whose POWER makes trap `kind` last a step longer in the frame at hand.
-func power_for(kind: String) -> Array[int]:
+## The sites (index) whose POWER makes trap `kind` last a step longer in `frame` (none: the one at hand).
+func power_for(kind: String, frame: Dictionary = {}) -> Array[int]:
 	var out: Array[int] = []
 	var called := String(_marks.model.book.of("sites", "POWER").get("name", ""))
 	if called == "" or not String((_marks.model.data.get("trap_words", {}) as Dictionary).get(kind, "")).contains(called):
 		return out
 	for i in (_marks.model.data["sites"] as Array).size():
-		if _marks.model.data["sites"][i]["kind"] == "POWER" and RaidBoardModel.who_at(_now, i) != "":
+		if _marks.model.data["sites"][i]["kind"] == "POWER" and RaidBoardModel.who_at(frame if not frame.is_empty() else _now, i) != "":
 			out.append(i)
 	return out
 

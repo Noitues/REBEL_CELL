@@ -73,13 +73,18 @@ static func unit_shape(kind: String, at: Vector2, r: float) -> PackedVector2Arra
 	return out
 
 
+## The point `shape` (px) on the edge of a symbol `r` big.
+static func tip(ci: CanvasItem, shape: PackedVector2Array, r: float, fill: Color) -> void:
+	outline(ci, shape, Palette.VINYL_EXTRUDE, r * RIM * 3.0)
+	outline(ci, shape, Palette.STICKER_DIE_CUT, r * RIM)
+	ci.draw_colored_polygon(shape, fill)
+
+
 ## `hollow`: only its edge is lit, dark inside: it was turned round and walks the wrong way. `held`: what holds it, as its edge (a small one has no beads). `point`: a piece of its edge (px) that says where it goes.
 static func unit(ci: CanvasItem, kind: String, at: Vector2, r: float, fill: Color, hollow: bool = false, held: Color = Palette.CLEAR, point: PackedVector2Array = PackedVector2Array()) -> void:
 	var ring := unit_shape(kind, at, r)
 	if not point.is_empty():
-		outline(ci, point, Palette.VINYL_EXTRUDE, r * RIM * 3.0)
-		outline(ci, point, Palette.STICKER_DIE_CUT, r * RIM)
-		ci.draw_colored_polygon(point, Palette.STICKER_DIE_CUT if hollow else fill)
+		tip(ci, point, r, Palette.STICKER_DIE_CUT if hollow else fill)
 	var under := PackedVector2Array()
 	for p in ring:
 		under.append(p + Vector2(0, r * 0.22))

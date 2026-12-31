@@ -10,6 +10,7 @@ const PANIC := "BLIND PANIC"
 const CROWDED := "STAMPEDE"
 
 var _t := INF  # seconds since the order went out; INF: all of it has happened
+var _powered := false  # the arrow that POWER adds is there
 var _hears: Dictionary = {}  # unit id -> seconds after that at which it hears it
 var _ahead: Dictionary = {}  # unit id -> the way (city) it was going
 var _backing: Dictionary = {}  # of the trucks among them, until the next frame: they back away and never turn in the street
@@ -42,6 +43,8 @@ func opening(_model: RaidBoardModel) -> void:
 
 
 func _rest() -> void:
+	_powered = false
+	view.stage.props.arrows.flick = 0.0
 	_t = INF
 	_hears.clear()
 	_ahead.clear()
@@ -80,6 +83,7 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 	_rest()
 	_backing.clear()
 	view.stage.props.arrows.written = INF
+	view.stage.props.arrows.added = view.stage.props.arrows.more
 	if jump or before.is_empty() or Settings.reduce_motion or not RaidBoardMutiny.of(now).is_empty():
 		return
 	if now["did"] == "step":
@@ -113,6 +117,7 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 				if was["kind"] == TRUCK:
 					_backing[line[i]] = _ahead[line[i]]
 		view.stage.props.arrows.written = 0.0
+		view.stage.props.arrows.added = false
 		if _drills():
 			_sign = int(q["corner"])
 			_aside = _sign_at()
@@ -485,14 +490,32 @@ func advance(delta: float) -> void:
 		_signals(first)
 	if not _pack.is_empty() and view.at_event():
 		_break_loose()
-	view.stage.props.arrows.written = _n(&"ARROWS_LONG") * clampf((_t - first - (0.0 if _sign >= 0 else _turn() - _n(&"TURN_ABOUT") * 0.5)) / _n(&"ARROWS_WRITE"), 0.0, 1.0)  # the sign writes them while they turn
+	var since := _t - first - (0.0 if _sign >= 0 else _turn() - _n(&"TURN_ABOUT") * 0.5)  # the sign writes them while they turn
+	var arrows := view.stage.props.arrows
+	arrows.written = (arrows.without_power() if arrows.more else _n(&"ARROWS_LONG")) * clampf(since / _n(&"ARROWS_WRITE"), 0.0, 1.0)
+	if arrows.more:
+		_one_more(arrows, since - _n(&"ARROWS_WRITE") - _n(&"HOLD_POWER_AFTER"))
 	if _t > turned() + _n(&"ARROWS_WRITE") + (RaidBoardMarks.CREEP / _n(&"WALK_OFF") if _pack.is_empty() else _n(&"RUN_TAKES")):
 		finishes()
+
+
+## The arrow that our POWER adds snaps on after all others, `since` seconds ago, and its station answers.
+func _one_more(arrows: RaidBoardArrows, since: float) -> void:
+	if since < 0.0:
+		return
+	arrows.written = INF
+	arrows.added = true
+	arrows.flick = clampf(1.0 - since / _n(&"HOLD_POWER_LIGHT"), 0.0, 1.0)
+	if not _powered:
+		_powered = true
+		for i in view.marks.beads.power_for(ORDERS, view.marks.frame()):
+			view.marks.site_beat(i)
 
 
 func finishes() -> void:
 	_rest()
 	view.stage.props.arrows.written = INF
+	view.stage.props.arrows.added = view.stage.props.arrows.more
 
 
 ## The sign gives its order in light: once it stands it flashes, and glows on until they turn.

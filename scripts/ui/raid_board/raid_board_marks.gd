@@ -335,6 +335,7 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 	stage.effects.show_frame(f, jump)
 	stage.figures.decks = model.city.decks
 	stage.props.arrows.stands.clear()
+	stage.props.arrows.more = not beads.power_for(RaidBoardVoice.ORDERS, f).is_empty()
 	for u: Dictionary in f["units"]:
 		if int(u["back"]) > 0 and int(u["corner"]) >= 0:
 			stage.props.arrows.stands[int(u["id"])] = out_from_under(model.corners[int(u["corner"])], int(u["corner"]))
@@ -642,6 +643,8 @@ func _name_combo(jump: bool) -> void:
 		_named.slap()
 
 
+## A leaning loop the picture's edge cuts leans on, smaller, as long as so much of it is left.
+const LOOP_CUT := 0.8
 ## What of a machine its loop goes round up close, from its chest (its own heights): head and shoulders, feet, the beads under it. And so much wider.
 const LOOP_CLEARS: Array[Vector2] = [Vector2(-0.28, -0.62), Vector2(0.28, -0.62), Vector2(-0.4, 0.5), Vector2(0.4, 0.5), Vector2(-0.25, 0.98), Vector2(0.25, 0.98)]
 const LOOP_ROOM := 1.05
@@ -833,10 +836,14 @@ func _clear_of(pts: PackedVector2Array) -> Rect2:
 	return _leans["box"]
 
 
-## The round line in loop `box` (px): the one that leans with those in it, as long as nothing cut its rectangle.
+## The round line in loop `box` (px): the one that leans with those in it, as long as the picture's edge left it `LOOP_CUT` of its rectangle.
 func _loop_line(box: Rect2, seed: int) -> PackedVector2Array:
 	if not _leans.is_empty() and box.is_equal_approx(_leans["box"]):
 		return PencilShapes.hand_circle(box.get_center(), _leans["half"], seed, -1.0, _leans["angle"])
+	if not _leans.is_empty() and box.is_equal_approx((_leans["box"] as Rect2).intersection(stage.room())):  # cut a little: it leans still, so much smaller
+		var left := box.size / (_leans["box"] as Rect2).size
+		if minf(left.x, left.y) > LOOP_CUT:
+			return PencilShapes.hand_circle(box.get_center(), (_leans["half"] as Vector2) * minf(left.x, left.y), seed, -1.0, _leans["angle"])
 	return PencilShapes.hand_circle(box.get_center(), box.size * 0.5, seed)
 
 
@@ -2619,6 +2626,7 @@ func _unit(u: Dictionary, at: Vector2, big: float, mates: PackedVector2Array = P
 		for i in 3:
 			_icons.draw_circle(at, r * (2.3 - i * 0.4), Color(look.enemy, 0.07 + 0.03 * i), true, -1.0, true)
 	var point := PackedVector2Array() if small else beads.point(u, at, r, mates, others)
+	beads.again(_icons, u, point, r, others, Palette.STICKER_DIE_CUT if turned_round(u) else _tint(u))
 	RaidBoardGlyphs.unit(_icons, u["kind"], at, r * (1.0 + JOLT * hits.jolt(id)), Palette.STICKER_DIE_CUT if hits.white(id) else _tint(u), turned_round(u) and not hits.white(id), beads.color_of(held(u)) if small and int(held(u)["hold"]) > 0 else Palette.CLEAR, point)
 	if not small:
 		beads.below(_icons, u, at, r)
