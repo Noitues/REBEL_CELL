@@ -914,6 +914,7 @@ func _cell_wide(rp: Control, y0: float) -> void:
 	var side: float = minf(CELL_WHEEL_PX, rp.size.y - y0 - LINE_PX * 3.0)
 	var wheel := HqWheel.new()  # as painted on the cover of /root
 	wheel.name = "CellWheel"
+	wheel.on_paper = true
 	wheel.position = Vector2(PAGE_PAD.x + 8.0, y0 + LINE_PX + 22.0)
 	wheel.size = Vector2(side, side)
 	rp.add_child(wheel)

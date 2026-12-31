@@ -32,6 +32,7 @@ func lay() -> void:
 	wheel.size = Vector2(r, r) * 2.0
 	wheel.position = Vector2(page.x * 0.5, page.y * LOOK.open_wheel_down) - Vector2(r, r)
 	wheel.pickable = true
+	wheel.on_paper = true
 	wheel.wedge_pressed.connect(_on_wedge)
 	wheel.pointed.connect(_tell)
 	book.left_page.add_child(wheel)
@@ -195,7 +196,7 @@ func _sketches(y: float, foot: float) -> void:
 		@warning_ignore("integer_division")
 		s.position = Vector2(LOOK.rows_at.x + (i % across) * wide / across, y + (i / across) * high)
 		UiTip.note(s, "%s\n%s" % [d.display_name, gs.cell.text_of(d)])
-		var word := NotebookPieces.pen(d.display_name, LOOK.sketch_px, 0.0, grey)
+		var word := NotebookPieces.pen(d.display_name, LOOK.sketch_px)
 		word.position = Vector2((s.size.x - word.size.x) * 0.5, sign + 4.0)
 		s.add_child(word)
 		var mark := Rect2((s.size.x - sign) * 0.5, 0, sign, sign)

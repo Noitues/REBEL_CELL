@@ -179,6 +179,7 @@ func wedge_middle(w: int) -> Vector2:
 func root_picture(doc: Dictionary) -> Control:
 	var out := HqWheel.new()
 	out.size = wheel().size
+	out.on_paper = wheel().on_paper
 	out.show_state(doc, gs.c.root_dmg, gs.c.doc_combos.filter(func(cb: Dictionary) -> bool:
 		return (cb["wedges"] as Array).all(func(w: int) -> bool: return doc.has(w))), gs.c.hq_max)
 	return out

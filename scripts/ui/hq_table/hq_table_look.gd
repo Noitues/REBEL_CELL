@@ -95,7 +95,7 @@ extends Resource
 @export var sketch_most := 104.0
 @export var sketch_sign := 46.0
 @export var sketch_px := 15
-@export_range(0.0, 1.0) var sketch_ink := 0.62
+@export_range(0.0, 1.0) var sketch_ink := 0.9
 @export var sketch_gap := 10.0
 @export var piece_turns := PackedFloat32Array([-5.0, 3.0, -2.0, 4.0, -4.0, 2.0])
 @export var words_gap := 18.0

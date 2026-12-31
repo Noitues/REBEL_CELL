@@ -109,10 +109,11 @@ func _row(page: Control, p_name: String, word: String, fill: VerbSticker.Fill, p
 
 
 ## A few words in pen to the right of a sticker's key.
-func _aside(b: VerbSticker, words: String) -> void:
+func _aside(b: VerbSticker, words: String, ink: Color = Palette.NO_TINT) -> void:
 	var key := b.get_node(KeyBind.HINT_NAME) as Label
 	var room := key.get_combined_minimum_size()
-	var l := PauseSpread.pen(key, words, Vector2.ZERO, look.aside_px)
+	var l := NotebookPieces.pen(words, look.aside_px, 0.0, ink)
+	key.add_child(l)
 	l.position = Vector2(room.x + look.aside_gap, (room.y - l.size.y) * 0.5)
 
 
@@ -136,7 +137,18 @@ func offer_restart() -> void:
 	_leave.position = Vector2.ZERO
 	PauseSpread.head(_panel.right_page, "START AGAIN", look.again_at, look.head_px)
 	var b := _row(_panel.right_page, "RestartCampaign", "RESTART THE CAMPAIGN", VerbSticker.Fill.WHITE, look.row_px, look.again_rows, KEY_S, _press_restart)
-	_aside(b, "same seed")
+	_aside(b, "same seed", NotebookLook.shared().red_pen)
+	var under := Control.new()  # the one sticker here that cannot be taken back
+	under.name = "RedStroke"
+	under.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	under.position = b.position + Vector2(-look.stroke_out, b.size.y + look.stroke_down)
+	under.draw.connect(func() -> void:
+		var wide := b.size.x + look.stroke_out * 2.0
+		var line := PackedVector2Array()
+		for i in 13:
+			line.append(Vector2(wide * i / 12.0, sin(i * 0.55) * look.stroke_bend - look.stroke_bend * i / 12.0))
+		under.draw_polyline(line, NotebookLook.shared().red_pen, look.stroke_px, true))
+	_panel.right_page.add_child(under)
 	_restart_note = NotebookPieces.pen("Press again: this campaign is gone then", look.warn_px, 0.0, NotebookLook.shared().red_pen)
 	_restart_note.name = "RestartCampaignNote"
 	_restart_note.position = b.position + look.warn_at

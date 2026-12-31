@@ -42,6 +42,8 @@ var brush := Palette.CLEAR:
 	set(c):
 		brush = c
 		queue_redraw()
+## Lying open on the paper: its free places are the paper with a dashed pencil line round them, no black marble.
+var on_paper := false
 var pickable := false:
 	set(on):
 		pickable = on
@@ -157,7 +159,7 @@ func _draw() -> void:
 	var c := size * 0.5
 	var r := radius()
 	draw_circle(c, r + RIM, LOOK.wheel_paper, true, -1.0, true)
-	draw_circle(c, r + RIM * 0.5, LOOK.wheel_ink, true, -1.0, true)
+	draw_circle(c, r + RIM * 0.5, LOOK.wheel_ink if not on_paper else LOOK.wheel_paper, true, -1.0, true)
 	var ring := PackedVector2Array()
 	var uv := PackedVector2Array()
 	for i in 64:
@@ -166,12 +168,19 @@ func _draw() -> void:
 		uv.append(Vector2(0.5, 0.5) + p * 0.42)
 	draw_colored_polygon(ring, LOOK.wheel_marble, uv, NotebookCover.marble_texture(MARBLE_SEED))
 	for p in wedge_of.size():
+		if on_paper and not doc.has(wedge_of[p]):
+			draw_colored_polygon(outline(p), LOOK.wheel_paper)
 		if p != hot and pickable and brush.a > 0.0 and not doc.has(wedge_of[p]):  # a piece in hand: where it can go is lit
 			draw_colored_polygon(outline(p), Color(brush, LOOK.glow * FREE_LIGHT))
 		if p == hot and pickable:
 			draw_colored_polygon(outline(p), Color(LOOK.wheel_paper, 0.22) if brush.a == 0.0 else Color(brush, LOOK.glow))
 		draw_line(c, c + Vector2.UP.rotated(p * span()) * r, LOOK.wheel_line, LINE if touching(posmod(p - 1, wedge_of.size())) else LINE * 3.0, true)
 	for p in wedge_of.size():
+		if on_paper and not doc.has(wedge_of[p]) and not dmg.has(wedge_of[p]):
+			var edge := outline(p)
+			for i in edge.size():
+				if i % 2 == 0 or edge[i].distance_to(edge[(i + 1) % edge.size()]) > r * 0.3:
+					draw_dashed_line(edge[i], edge[(i + 1) % edge.size()], NotebookLook.shared().grey_pen, 1.6, 6.0, true, true)
 		_wedge(p, c, r)
 	if wedge_of.has(aim):
 		var ring_of := outline(wedge_of.find(aim))
