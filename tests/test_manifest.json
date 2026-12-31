@@ -1309,10 +1309,6 @@
 			"seconds": 3.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_b_city_store.gd": {
-			"seconds": 3.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_b_city_underground.gd": {
 			"seconds": 60.0,
 			"tier": "fast"
@@ -2003,10 +1999,6 @@
 		},
 		"res://tests/unit/test_unique_card.gd": {
 			"seconds": 5.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_game_ships_whole.gd": {
-			"seconds": 10.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_old_raid_out.gd": {
