@@ -22146,6 +22146,8 @@ After two blind critics and a critic of the boards. Rules unchanged; view only.
 Ruled by the orchestrator after the boards had been to a critic. Rules unchanged; view only.
 - **FALSE ALARM has the camera the first time in a raid** (CURRENT.md, Raid: view). It is no trap: the first trap of the same turn keeps its close look. Board `storyboards/raid/false_alarm.md`.
 - **ROADBLOCK set down** stays on the map: it lands, dust runs, a car brakes late and nudges it, their line runs flat against it, feels to both sides and goes on. The line answers 0.8 s after the click (was 0.25). Nothing waits for it: the next click ends it.
+- **After the blind pairs (all six for the new version), small mends:** BACKFIRE flies through a wall of fire as large as before and leans so that its sign is seen; its smoke and pale ring are gone. BUSY HANDS has one flash at the claw. STAMPEDE: the next one has its foot on the one that fell, the rest are out of the picture before the name, which stands on the victim; whoever starts round the corner gets into the street first.
+- **No dust from close where a scene leads the units itself** (`RaidBoardPart.STIRS`): the board stirred it up every frame at one spot, and from close it looked like rocks.
 
 ## 2026-12-31 - The city under the climb, and paths behind signs (storyboard group "rooms", orchestrator's order of 10:43)
 - While a run climbs THE GENOME CORE the real houses round it stand at every height, in the overview too (`ClimbAir`, `helix.low`): floors of windows

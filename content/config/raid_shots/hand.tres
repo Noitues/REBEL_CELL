@@ -31,7 +31,7 @@ lists = Dictionary[StringName, Array]({
 {"on": "called", "after": 1.4, "do": "out"}
 ],
 &"FALSE ALARM": [
-{"on": "called", "do": "look", "behind": true, "look": "fooled", "wide": 96.0, "at": Vector2(0.5, 0.56), "to": 0.6},
+{"on": "called", "do": "look", "behind": true, "look": "fooled", "wide": 100.0, "at": Vector2(0.5, 0.68), "to": 0.6},
 {"on": "there", "after": 0.1, "do": "spring"},
 {"on": "turned", "do": "leave", "to": 0.6},
 {"on": "turned", "do": "out"}
@@ -74,7 +74,6 @@ numbers = Dictionary[StringName, float]({
 &"ALARM_LIGHT": 1.6,
 &"ALARM_HARD": 6.0,
 &"ALARM_KNOCK": 0.6,
-&"ALARM_DUST": 0.5,
 &"PICK": 0.1,
 &"MAGNET": 0.6,
 &"MAGNET_SECONDS": 0.08,

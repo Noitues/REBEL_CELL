@@ -159,7 +159,7 @@ func facts() -> Dictionary:
 
 
 func takes(what: StringName) -> bool:
-	return what == RUNS and _panics or what == CROWD and running()
+	return what == RUNS and _panics or what == CROWD and running() or what == STIRS and view.at_event() and not _pack.is_empty()
 
 
 ## Whether such a crowd is on the run.
@@ -601,6 +601,7 @@ func _light_up() -> void:
 		_glare = RaidBoardGlare.new()
 		_glare.raise(view.look, view.stage.props.jam, view.model.corners[int(u["corner"])], _block_way(u), (now["jams"] as Array).any(func(z: Dictionary) -> bool: return (z["area"] as Array).has(float(u["next"]))))
 		view.stage.add_to_city(_glare)
+		view.sink_before(view.model.corners[int(u["corner"])], 0.0)  # the cars stay in sight when the pack has gone
 	_glare.bulk(view.stage.bulk, view.stage.props.low, view.stage.figures.facing.z)
 	var since := _t - _n(&"PACK_FIRST") if _t < INF and not _pack.is_empty() else -1.0
 	var share := 0.0 if since < 0.0 else (1.0 if since > _n(&"GLARE_BLINKS") * 2.0 or fposmod(since, _n(&"GLARE_BLINKS")) < _n(&"GLARE_BLINKS") * 0.6 else 0.25)
@@ -634,7 +635,6 @@ func _break_loose() -> void:
 		return
 	_burst = true
 	var runs := _heads(_run_way, 0.0)
-	view.stage.props.debris.dust(view.stage.props.world(corner), _n(&"LOOSE_DUST"))
 	view.stage.props.debris.throw(view.stage.props.world(corner), int(_n(&"LOOSE_LITTER")), "RAM", Vector3(runs.x, 0.0, runs.y))
 
 
@@ -738,7 +738,6 @@ func _flees(id: int, q: Dictionary, spot: Vector2) -> void:
 			if not _trod:  # its foot comes down on the one that lies there
 				_trod = true
 				view.marks.hits.knock(Vector2(0.3, 1.0), _n(&"TRIP_KNOCK"))
-				view.stage.props.debris.dust(view.stage.props.world(_lies()), _n(&"TRIP_DUST"))
 			_stumbles(q, since, block)
 			return
 	q["runs"] = 1.0
@@ -755,7 +754,8 @@ func _flees(id: int, q: Dictionary, spot: Vector2) -> void:
 	if steps > int(_stride.get(id, 0)) and i > 0:  # nothing between us and the last one
 		_stride[id] = steps
 		var on := Vector3(at.x, 0.0, at.y) * view.look.metre
-		view.stage.props.debris.dust(on, _n(&"WAKE_BIG") if big else _n(&"WAKE"))
+		if not view.at_event():  # from close its clouds look like rocks
+			view.stage.props.debris.dust(on, _n(&"WAKE_BIG") if big else _n(&"WAKE"))
 		if big:
 			var way: Vector2 = q["look"]
 			view.stage.props.debris.throw(on, int(_n(&"LITTER")), "RAM", Vector3(-way.x, 0.0, -way.y))

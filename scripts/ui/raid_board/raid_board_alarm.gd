@@ -143,7 +143,13 @@ func shown(_before: Dictionary, _frame: Dictionary, jump: bool) -> void:
 func _seen() -> Dictionary:
 	if _run.is_empty() and not _over:
 		_run = _plan(view.marks.frame(), view.marks.coming())
+		if not _run.is_empty():
+			view.sink_before((_run["way"] as PackedVector2Array)[0], 0.0)
 	return _run
+
+
+func takes(what: StringName) -> bool:
+	return what == STIRS and _t >= 0.0 and not _over
 
 
 ## "fooled": our siren, those it fools and the road before them.
@@ -276,7 +282,6 @@ func advance(delta: float) -> void:
 	if _t >= _n(&"ALARM_MEET") and not _hit:
 		_hit = true
 		view.marks.hits.knock(Vector2(0.4, -0.9), _n(&"ALARM_KNOCK"))
-		view.stage.props.debris.dust(Vector3(chest.x, ground, chest.z), _n(&"ALARM_DUST"))
 
 
 ## Its own shadow jumps ahead of the one in front, away from the lamp.

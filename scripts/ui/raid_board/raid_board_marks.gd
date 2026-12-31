@@ -2530,7 +2530,7 @@ func _stand(delta: float) -> void:
 				if stage.near() > 0.5 and not Settings.reduce_motion and (_word_wait <= 0.0 or _taken(RaidBoardPart.RUNS)) and int(u["hold"]) <= 0:  # and are off, not all at once
 					var ran: Vector2 = _crept.get(id, Vector2.ZERO)
 					if _t - _turned > CREEP_WAIT * (id % 4) and ran.length() < CREEP:  # into the street, whichever side of the corner they stood on
-						if floori(ran.length() / STRIDE) != floori((ran.length() - delta * CREEP_SPEED) / STRIDE):  # at every few steps
+						if floori(ran.length() / STRIDE) != floori((ran.length() - delta * CREEP_SPEED) / STRIDE) and not _taken(RaidBoardPart.STIRS):  # at every few steps
 							stage.props.debris.dust(Vector3(at.x, 0.0, at.y) * look.metre, CREEP_DUST)
 						var goes := (_run_goal(u, to) - at).normalized()
 						_crept[id] = ran + goes * delta * CREEP_SPEED
