@@ -5,6 +5,10 @@ extends TextureRect
 
 const SHADERS := {"soil": preload("res://shaders/city_view/city_view_soil.gdshader"), "road": preload("res://shaders/city_view/city_view_road.gdshader"),
 	"mass": preload("res://shaders/city_view/city_view_mass.gdshader")}
+## How thick the smoke over our burning HQ is said to be: the mark that there is fire under it.
+const FIRE := 2.0
+## How far beside the middle of its picture a column of smoke has its foot (its widths), as in the shader.
+const LEANS := 0.2
 const SMOKE := preload("res://shaders/city_view/city_view_smoke.gdshader")
 ## How many districts, lamps and fires the shaders know (`city_view.gdshaderinc`, `raid_board.gdshaderinc`).
 const MOST := 32
@@ -151,6 +155,10 @@ func set_places(model: CityViewModel) -> void:
 			at.append(Vector3(self.at(id).x + 70.0 * (i - 1), self.at(id).y + 50.0 * (i % 2), 1.0))
 	for id in model.scars:  # one column over what they have just burnt
 		at.append(Vector3(self.at(id).x, self.at(id).y, 1.0))
+	var hurt := model.health <= look.home_low
+	_all(&"home_hurt", Vector4(home.x, home.y, look.home_burnt * look.metre, 1.0 if hurt else 0.0))
+	if hurt:
+		at.append(Vector3(self.at(CityViewModel.HOME).x, self.at(CityViewModel.HOME).y, FIRE))
 	for i in mini(look.smokes, model.ours.size() * 2):  # a small ground is not hidden by its smoke
 		if not model.ours.is_empty():
 			var p := self.at(model.ours[i % model.ours.size()])
@@ -162,8 +170,13 @@ func set_places(model: CityViewModel) -> void:
 	var face := camera.transform().basis
 	for i in at.size():
 		var k := lerpf(0.6, 1.0, RaidBoardEffects.luck(i + 17)) * (1.5 if at[i].z > 0.9 else 1.0)
-		_smoke.multimesh.set_instance_transform(i, Transform3D(face.scaled(Vector3.ONE * k), Vector3(at[i].x, 40.0, at[i].y) * look.metre))
-		_smoke.multimesh.set_instance_custom_data(i, Color(RaidBoardEffects.luck(i + 3), at[i].z, 0, 0))
+		if at[i].z == FIRE:
+			k = look.home_smoke
+		var foot := Vector3(at[i].x, 40.0, at[i].y) * look.metre
+		if at[i].z == FIRE:  # its foot is not the middle of the picture of it: that leans
+			foot += face.x * look.smoke_size.x * look.metre * k * LEANS - Vector3.UP * 34.0 * look.metre
+		_smoke.multimesh.set_instance_transform(i, Transform3D(face.scaled(Vector3.ONE * k), foot))
+		_smoke.multimesh.set_instance_custom_data(i, Color(RaidBoardEffects.luck(i + 3), minf(at[i].z, 1.0), 1.0 if at[i].z == FIRE else 0.0, 0))
 
 
 ## How much of what only the map shows is there: our quarters' hues, the line round our ground, the scars (0 to 1).

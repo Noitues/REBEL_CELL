@@ -123,7 +123,7 @@ func _open_up(n: CityNewsItem) -> void:
 	var o := OpeningLookData.shipped()
 	var core := Vector3(GenomeCore.SITE.x, 0, GenomeCore.SITE.y)
 	var metre := world().look.metre
-	var close := HqPose.seen(o.lean_eye, core + Vector3.UP * o.lean_at, o.lean_lens).world_pose(metre)
+	var close := HqPose.seen(core + (o.lean_eye - core) * GenomeCore.grown(), core + Vector3.UP * o.lean_at * GenomeCore.grown(), o.lean_lens).world_pose(metre)
 	var foot := HqPose.seen(o.gate_eye, core + Vector3.UP * o.gate_at, o.gate_lens).world_pose(metre)
 	_opening = Opening.new(n, from, to, close, foot, func(id: int) -> float: return home.distance_to(stage.at(id)))
 	_word = RaidSticker.new(_opening.word, UiTheme.DISPLAY, RaidSticker.YELLOW, -3.0).stamp_only()
@@ -295,7 +295,7 @@ func _waits_under(px: Vector2) -> int:
 	for w: Array in signs.state.get("waits", []):
 		var id := int(w[0])
 		var i := _holder(id)
-		if marks.px(id).distance_to(px) < look.coin_home * 1.4 if id == CityViewModel.HOME else i != NOBODY and hand.photos[i].area().has_point(px):
+		if marks.spot(id).distance_to(px) < look.coin_home * 1.4 if id == CityViewModel.HOME else i != NOBODY and hand.photos[i].area().has_point(px):
 			return id
 	return NOWHERE
 

@@ -159,10 +159,19 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_no_tabs()
+	_scorch()
 	if _telling and _signs.is_empty() and round.view.stands() and not facts.asks().is_empty():
 		_ask(facts.asks())  # with the photo at its place, not when all else is told
 	if sign_of(&"back") != null:
 		_put_answers()
+
+
+## While our HQ burns so does the word that leads into it: scorched, and lit by the same fire in the same beat as its sign on the map.
+func _scorch() -> void:
+	var door := sign_of(&"hq")
+	if door != null:
+		var marks := round.view.marks
+		door.vinyl.scorch(round.view.look.door_soot if marks.hurt() else 0.0, round.view.look.door_lit if marks.home_red else round.view.look.door_burnt)
 
 
 ## Something else lies over the city (HQ) and has the keys, or is gone.

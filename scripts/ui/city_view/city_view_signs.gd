@@ -58,14 +58,19 @@ func px(id: int) -> Vector2:
 	return at if at.is_finite() else BEHIND
 
 
-## Where the disc of place `id` hangs: under their tower when that can be taken, else on the place itself.
+## Where the disc of place `id` hangs: beside the foot of their tower when that can be taken, off our HQ while it burns, else on the place itself.
 func spot(id: int) -> Vector2:
-	return px(id) + (look.finale_at if id == CityViewModel.THEIRS and model.finale() else Vector2.ZERO)
+	return px(id) + (look.finale_at if id == CityViewModel.THEIRS and model.finale() else look.home_lift if id == CityViewModel.HOME and hurt() else Vector2.ZERO)
+
+
+## Our HQ is nearly down.
+func hurt() -> bool:
+	return health <= look.home_low
 
 
 ## Where every coin on the map hangs, whoever's it is (px).
 func coins() -> Array[Vector2]:
-	var out: Array[Vector2] = [px(CityViewModel.HOME)]
+	var out: Array[Vector2] = [spot(CityViewModel.HOME)]
 	for id: int in model.places() + model.ours + model.gone:
 		out.append(spot(id))
 	return out
@@ -130,9 +135,7 @@ func _draw() -> void:
 	for id in model.places():
 		if id in loses:
 			continue
-		if id == CityViewModel.THEIRS:
-			_shaft(px(id), moves.at("lamp%d" % id) * _here(id))
-		else:
+		if id != CityViewModel.THEIRS:  # their tower is a light itself
 			_beam(px(id), moves.at("lamp%d" % id) * _here(id))
 	for id: int in posts:  # which place a photo belongs to
 		draw_line(px(id), posts[id], Palette.VINYL_EXTRUDE, 9.0, true)
@@ -141,7 +144,7 @@ func _draw() -> void:
 		if id != CityViewModel.HOME and px(id).y > look.heat_bar.end.y + 34.0:  # the Heat line stays clear
 			_coin(id, px(id), look.coin_ours * (1.0 + (look.call_grows * moves.at("alarm") if id == hit else 0.0)), Palette.CELL_ACID)
 	if not hq_away:
-		_home(px(CityViewModel.HOME))
+		_home(spot(CityViewModel.HOME), px(CityViewModel.HOME))
 	for id in far():  # nobody can go there yet: no sign until it is pointed at, and then it says why
 		if id == hot_far and not (id == CityViewModel.THEIRS or id in model.ours or id in model.gone or id == picked):
 			_coin(id, px(id), look.coin_ours, Palette.DISABLED)
@@ -301,9 +304,12 @@ func _gives(at: Vector2) -> void:
 
 
 ## Our HQ: a pink house, its health as blocks under it.
-func _home(at: Vector2) -> void:
+func _home(at: Vector2, foot: Vector2) -> void:
 	if not _seen(at):
 		return
+	if at != foot:  # a leash to the house it is off
+		draw_line(at, foot, Palette.VINYL_EXTRUDE, 6.0, true)
+		draw_line(at, foot, Palette.STICKER_DIE_CUT, 2.5, true)
 	at = at.round()  # the bars are too small for half pixels
 	var gain := moves.at("gain")
 	var r := look.coin_home
@@ -350,15 +356,3 @@ func _beam(at: Vector2, strength: float) -> void:
 	for q: Vector3 in [Vector3(40, 22, 0.2), Vector3(24, 12, 0.24)]:
 		var c := Color(Palette.STICKER_SAFE.lightened(0.45), q.z * strength)
 		draw_polygon(PackedVector2Array([at + Vector2(-q.x, 0), at + Vector2(-q.y, -190), at + Vector2(q.y, -190), at + Vector2(q.x, 0)]), PackedColorArray([c, Color(c, 0.0), Color(c, 0.0), c]))
-
-
-## The light round their tower, from the top of the picture to its foot: the tower itself stands clear in the middle and keeps its green.
-func _shaft(at: Vector2, strength: float) -> void:
-	if strength <= 0.0 or not _seen(at):
-		return
-	var mid := lerpf(look.shaft.x, look.shaft.y, 0.4)
-	for side: float in [-1.0, 1.0]:
-		for band: Vector3 in [Vector3(look.shaft.x, mid, look.shaft_light.x), Vector3(mid, look.shaft.y, look.shaft_light.y)]:
-			var c := Color(Palette.STICKER_SAFE, band.z * strength)
-			draw_polygon(PackedVector2Array([Vector2(at.x + side * band.x, 0), Vector2(at.x + side * band.y, 0), at + Vector2(side * band.y, 0), at + Vector2(side * band.x, 0)]),
-				PackedColorArray([Color(c, c.a * 0.7), Color(c, c.a * 0.7), c, c]))

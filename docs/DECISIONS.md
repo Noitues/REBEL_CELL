@@ -21936,3 +21936,12 @@ Open questions for the designer:
 - One hue for a district everywhere: map (`our_quarters`), street and title (`cv_warm`, `cv_tube`), raid board (`hue_map`, made by `CityHues.picture`).
 - Lost land is charcoal, hatched where the fire ran, a few embers, one column of smoke. The hatching lies in the ground (soil, streets, masses), so it stays on the way down.
 - The evening light round our HQ (`our_glow`) belongs to the map alone (found by world: it had browned the title's towers).
+
+### 2026-12-31: lit quarters, Solace's size, our HQ on fire (city)
+
+- Every lit quarter of theirs (`CityQuarters`) has a small group of higher houses in its heart, each quarter its own height, with bands of lit floors in the quarter's one colour (teal, blue, violet, one in eight sodium) and its shops at their foot. Yards are fewer and larger pieces in one cool tone.
+- Our HQ's quarter is the pink one, on map, street and title. The pale gold is carried by its light: its walls are neutral (`cv_gold`).
+- THE GENOME CORE is 1.5 times as large, everywhere (`GenomeCoreLookData.wide` 300). 1.7 was asked for; from a plinth of 330 m on it would lie on streets that others use, so 1.5 is the largest that fits. Stands before it are said in the measures of the old one and grow with it (`GenomeCore.grown`). `make_city_layer.gd` clears the ground (73 houses, the streets of all runs stay the same).
+- Finale: no yellow shafts; the marker hangs beside the tower's foot.
+- From three tenths of health on our HQ burns on the map: fire, a leaning column of smoke, the blocks round it black (`home_hurt`), its disc on a leash beside it, the word HQ scorched (`VinylSticker.scorch`) in the same beat. No upgrade badge while it burns.
+- The line PUT SOMEONE ON A PLACE is laid by `CityHintLine`: neither writing nor arrow crosses a coin; it waits until the camera stands. No dark discs behind signs: lime with ink on it.

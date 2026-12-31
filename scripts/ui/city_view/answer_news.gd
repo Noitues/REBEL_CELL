@@ -59,7 +59,7 @@ func word_at() -> PackedVector2Array:
 		return [_corner(hot_face) + CHOOSE_BY_FACE]
 	for spot: Array in state.get("waits", []):
 		if int(spot[0]) == hot and hot != away:
-			return [stage.pixel(stage.at(hot)) + (CHOOSE_AT if hot == CityViewModel.HOME else CHOOSE_BY_PHOTO)]
+			return [(hand.marks.spot(hot) if hot == CityViewModel.HOME else stage.pixel(stage.at(hot))) + (CHOOSE_AT if hot == CityViewModel.HOME else CHOOSE_BY_PHOTO)]
 	return []
 
 
@@ -73,7 +73,7 @@ func _draw() -> void:
 		return
 	var here: float = state.get("here", 1.0)  # how much of the map is seen
 	for spot: Array in state.get("waits", []):  # [site, px beside it]
-		if int(spot[0]) == away or here < 0.05 or int(spot[0]) == CityViewModel.HOME and hand.marks.health <= hand.look.home_low:  # a house on fire asks for nothing
+		if int(spot[0]) == away or here < 0.05 or int(spot[0]) == CityViewModel.HOME and hand.marks.hurt():  # a house on fire asks for nothing
 			continue
 		_waits(stage.pixel(stage.at(int(spot[0]))) + (spot[1] as Vector2), here * (float(spot[2]) if spot.size() > 2 else 1.0) * (HOT if int(spot[0]) == hot else 1.0))
 	for i in hand.photos.size():

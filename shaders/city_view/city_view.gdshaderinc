@@ -19,6 +19,7 @@ uniform float metre = 0.1;
 uniform vec3 end_front = vec3(0.0); // a power cut that runs out from one place: x, z, how far it has come (0: none)
 uniform float power_cut = 0.0; // the city's power is cut: shut ground burns nothing at all
 uniform vec4 home_light = vec4(0.0); // our light on the houses round our HQ, seen from low down: x, z, reach, strength (0: none)
+uniform vec4 home_hurt = vec4(0.0); // our HQ burns: x, z, how far round it all is out, strength (0: it does not)
 uniform vec3 home_tint : source_color = vec3(1.0, 0.31, 0.64);
 
 // `up`: metres over the street, where the light is.
@@ -52,6 +53,12 @@ float cv_past(vec2 p, vec4 f) {
 	return f.z <= 0.0 ? -1.0 : (f.z - distance(p, f.xy) - (rb_noise(p * 0.3) - 0.5) * front_wide) / front_wide;
 }
 
+// Our HQ is nearly down: the blocks round it have burnt out (1), with a torn edge. On the map only.
+float cv_hurt(vec2 p) {
+	if (home_hurt.w <= 0.0) return 0.0;
+	return step(distance(p, home_hurt.xy) / home_hurt.z * (0.75 + 0.5 * rb_noise(p * 0.12 + 9.0)), 1.0) * step(0.5, home_hurt.w);
+}
+
 // The state at `p`, `late` steps after the front came by; w = it has just come on.
 vec4 cv_state_after(vec2 p, float late) {
 	int id = cv_id(p);
@@ -64,6 +71,7 @@ vec4 cv_state_after(vec2 p, float late) {
 		if (f.w < 1.5) s.z *= 1.0 - there; // power also opens ground that was shut
 		s.w = there * step(past, 0.8);
 	}
+	s.xw *= 1.0 - cv_hurt(p);
 	return cv_out(p) > 0.5 ? vec4(0.0, 0.0, 1.0, 0.0) : s;
 }
 
@@ -232,13 +240,21 @@ float cv_ink(vec2 p, float power) {
 }
 
 // Ground they have just burnt: charcoal, hatched where the fire ran, its ink edges still seen, a few embers. It is in the ground, not over the picture.
+// The fire's light on the ground and the walls next to it: three hard steps.
+vec3 cv_fire(vec2 p) {
+	float r = distance(p, home_hurt.xy) / max(home_hurt.z, 0.001) * (0.8 + 0.4 * rb_noise(p * 0.3 + 2.0));
+	return r < 0.2 ? vec3(1.3, 0.5, 0.09) : (r < 0.38 ? vec3(0.42, 0.13, 0.025) : (r < 0.62 ? vec3(0.12, 0.034, 0.01) : vec3(0.0)));
+}
+
 vec3 cv_scar(vec3 col, vec2 p, float scar, float face) {
+	float hurt = cv_hurt(p);
+	scar = max(scar, hurt);
 	if (scar <= 0.0) return col;
 	float n = rb_noise(p * 0.09 + 5.0) * 0.6 + rb_noise(p * 0.33) * 0.4, run = (p.x - p.y * 0.3) / 7.5 + (rb_noise(p * 0.05 + 21.0) - 0.5) * 0.9, line = abs(fract(run) - 0.5);
 	float was = dot(col, vec3(0.3, 0.5, 0.2));
 	vec3 burnt = vec3(0.029, 0.027, 0.030) * face * (n > 0.55 ? 1.35 : (n > 0.42 ? 1.0 : 0.7)) + vec3(0.9, 0.95, 1.05) * min(was, 0.06) * 0.3;
 	burnt *= 1.0 - 0.82 * step(line, 0.1 + 0.16 * n) * step(0.4, rb_noise(p * 0.07 + vec2(floor(run) * 3.1, 7.0)) + 0.15); // hatched, with gaps
-	return mix(col, burnt + vec3(0.95, 0.2, 0.03) * step(line, 0.07) * step(0.86, rb_hash(floor(p / 0.55))), scar);
+	return mix(col, burnt + vec3(0.95, 0.2, 0.03) * step(line, 0.07) * step(0.86, rb_hash(floor(p / 0.55))), scar) + cv_fire(p) * hurt * face;
 }
 
 // The neon of a quarter: nothing in most, violet, blue or teal in a few.

@@ -532,3 +532,19 @@ func test_the_raids_board_shows_the_same_quarters_as_the_city() -> void:
 		assert_eq(there.get_size(), (view.stage._mats[0].get_shader_parameter(&"quarter_map") as Texture2D).get_size())
 		assert_eq(stage._mats[key].get_shader_parameter(&"quarter_at"), view.stage._mats[0].get_shader_parameter(&"quarter_at"))
 	assert_same(CityQuarters.build(), CityMeshes.of_session().borrow_far().quarters)
+
+
+func test_our_hq_burns_when_it_is_nearly_down_and_asks_for_nothing() -> void:
+	var view := _open()
+	var marks := view.marks
+	assert_false(marks.hurt())
+	assert_eq(marks.spot(CityViewModel.HOME), marks.px(CityViewModel.HOME), "whole: its disc hangs on it")
+	assert_eq((view.stage._mats[0].get_shader_parameter(&"home_hurt") as Vector4).w, 0.0)
+	var columns := view.stage._smoke.multimesh.instance_count
+	view.model.health = view.look.home_low
+	marks.health = view.look.home_low
+	view.stage.set_places(view.model)
+	assert_eq((view.stage._mats[0].get_shader_parameter(&"home_hurt") as Vector4).w, 1.0)
+	assert_eq(view.stage._smoke.multimesh.instance_count, columns + 1, "one more column of smoke")
+	assert_eq(marks.spot(CityViewModel.HOME), marks.px(CityViewModel.HOME) + view.look.home_lift, "off the fire")
+	assert_gt(view.look.home_lift.length(), view.look.coin_home * 2.0)

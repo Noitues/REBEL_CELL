@@ -130,7 +130,7 @@ func show_model(p_model: CityViewModel, by: String = "") -> void:
 		moves.go("heat", model.heat, look.gain_seconds)
 		moves.go("money", model.money, look.gain_seconds, look.buy_seconds)
 		if by == "repair" and model.health > before.health:
-			hand.fly_good(by, marks.px(CityViewModel.HOME), _mended)
+			hand.fly_good(by, marks.spot(CityViewModel.HOME), _mended)
 		else:
 			marks.health = model.health
 		if by == "recruit" and choice.market:
@@ -344,7 +344,7 @@ func _process(dt: float) -> void:
 
 ## Our HQ is nearly down: its sign turns red and pink again and again, slower than the flash limit; with reduced motion it is red.
 func _flicker(dt: float) -> void:
-	var low := marks.health <= look.home_low
+	var low := marks.hurt()
 	_beat = fmod(_beat + dt, look.home_flicker.x + look.home_flicker.y) if low and not _instant() else 0.0
 	var red := low and _beat < look.home_flicker.x
 	if red != marks.home_red:
@@ -508,7 +508,7 @@ func _draw_plan() -> void:
 			_pencil.circle("hit", marks.px(int(raid["to"])), Vector2(34, 27), GreasePencilMark.Ink.THREAT, 9, 1.0, true)
 	if choice.market and hand.hot >= 0 and hand.hot < model.goods.size() and not hand.goods[hand.hot].shut:
 		if model.goods[hand.hot]["do"] == "repair":
-			_pencil.circle("aim", marks.px(CityViewModel.HOME) + Vector2(0, 8), Vector2(58, 44), GreasePencilMark.Ink.PLAN, 3, PencilSet.AUTO, true)
+			_pencil.circle("aim", marks.spot(CityViewModel.HOME) + Vector2(0, 8), Vector2(58, 44), GreasePencilMark.Ink.PLAN, 3, PencilSet.AUTO, true)
 		elif model.goods[hand.hot]["do"] == "recruit":
 			_pencil.circle("aim", hand._tab(0).get_center(), Vector2(30, 19), GreasePencilMark.Ink.PLAN, 3, PencilSet.AUTO, true)
 	if marks.why.size() == 2:  # why the photo pointed at is locked: dashes to the next raid on the Heat line
