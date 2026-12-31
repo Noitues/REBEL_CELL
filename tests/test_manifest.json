@@ -929,24 +929,8 @@
 			"seconds": 5.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_s8b_hq_flow.gd": {
-			"seconds": 60.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_b7_end_screen.gd": {
 			"seconds": 30.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_hq_platter.gd": {
-			"seconds": 5.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_hq_circuit_wires.gd": {
-			"seconds": 2.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_b_hq_integrity_art.gd": {
-			"seconds": 10.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_dock.gd": {
@@ -1553,14 +1537,6 @@
 			"seconds": 2.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_hq1_circuit_router.gd": {
-			"seconds": 5.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_hq4_right_stack.gd": {
-			"seconds": 6.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_pz2l4_netrun_look.gd": {
 			"seconds": 20.0,
 			"tier": "fast"
@@ -1776,6 +1752,18 @@
 		"res://tests/unit/test_whole_loop.gd": {
 			"seconds": 11.0,
 			"tier": "full"
+		},
+		"res://tests/unit/test_fw_wedge_store.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_first_uses.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_no_stutter.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
 		},
 		"res://tests/unit/test_world.gd": {
 			"seconds": 5.0,
@@ -2007,6 +1995,34 @@
 		},
 		"res://tests/unit/test_raid_from_city.gd": {
 			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b_save_ahead.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_b_bag.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b_doors.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b_first_start.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b_save_slots.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_end_campaign.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_end_to_title.gd": {
+			"seconds": 20.0,
 			"tier": "fast"
 		}
 	}

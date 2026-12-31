@@ -6,7 +6,7 @@ extends GutTest
 const CONVERTED: Array[String] = [
 	"res://scripts/ui/fw/fw_hand_card.gd", "res://scripts/ui/fw/fw_weapon_card.gd", "res://scripts/ui/fw/fw_send_sticker.gd",
 	"res://scripts/ui/kit/sticker_button.gd", "res://scripts/ui/b/b_advance_sticker.gd", "res://scripts/ui/b/talent_wheel_view.gd",
-	"res://scripts/ui/kit/hud_name_sticker.gd", "res://scripts/ui/b/b_icon_row.gd", "res://scripts/ui/kit/notebook_art/nb_index_tab.gd", "res://scripts/ui/b_hq/root_doctrine_layer.gd",
+	"res://scripts/ui/kit/hud_name_sticker.gd", "res://scripts/ui/b/b_icon_row.gd", "res://scripts/ui/kit/notebook_art/nb_index_tab.gd",
 	"res://scripts/ui/fw/fw_sendit_player.gd", "res://scripts/ui/b/netrun_b4_marks.gd",   # STFX5: BLOCK / PATCH slam + dissolve; the hovered room's sticker peels
 ]
 
@@ -51,6 +51,8 @@ const NOT_STICKER: Array[String] = [
 	"defence_card_face",  # the print on a card; the die-cut body round it is a VinylSticker
 	"helix_boss_memo",  # a corp print, a sheet of paper; GO IN and BACK on it are StickerButtons (fx)
 	"panel_sheet",  # the open book of a panel, a page
+	"title_paper",  # a page of the notebook on the title; no sticker on it
+	"slot_file",  # a campaign's folder on the title; LOAD and DELETE on it are VerbStickers (fx)
 	"liner_panel",  # the liner the stickers lie on
 	"sticker_fx",  # the kit itself
 ]

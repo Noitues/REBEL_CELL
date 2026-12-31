@@ -10,7 +10,6 @@ extends Control
 ## Emitted after every applied intent (tests and the capture tool wait on it): the move and the session's answer.
 signal applied(move: String, result: Dictionary)
 
-const SAVE_PATH := "user://campaign_b.save"
 const LOG_ROWS := 40
 ## PERF4: the screens by session screen id, as paths: loaded when first shown and warmed on a loader thread once the title
 ## shows (`_warm_screens`), never preloaded (their preloads were ~5 s of the ~20 s before the title).
@@ -37,18 +36,16 @@ const FW_FLAG := "--fw"
 ## FWB32: the dev flag that starts new campaigns on the Takeover netrun fight, for comparison (`godot --path . -- --takeover`).
 const TAKEOVER_FLAG := "--takeover"
 const TITLE_VIEW := preload("res://scripts/ui/b/b_title_view.gd")
+## New campaigns are offered with a seed from 1 to this.
+const SEEDS := CampaignPage.SEEDS
 const HQ_PATH := "res://scripts/ui/hq_table/hq_table.gd"
 ## The way between the city map and HQ (`RootWay`); loaded late like HQ itself.
 const ROOT_WAY_PATH := "res://scripts/ui/city_view/root_way.gd"
 const END_PATH := "res://scenes/b/b_end.tscn"
 ## PERF4: seconds after the title shows before the screens are asked for on the loader thread (its first frames draw first).
 const WARM_DELAY_S := 0.5
-## SC1: the HQ workshop screens by tab (BWorkshopScreen.TABS).
-const WORKSHOP_PATHS: Dictionary = {
-	"weapons": "res://scripts/ui/b_hq/b_weapons_screen.gd",
-	"talents": "res://scripts/ui/b_hq/b_talents_screen.gd",
-	"dossier": "res://scripts/ui/b_hq/b_dossier_screen.gd",
-}
+## The ARCHIVE as a screen of its own.
+const DOSSIER_PATH := "res://scripts/ui/b_hq/b_dossier_screen.gd"
 
 
 ## PERF4: the script of session screen `screen` (the pending page for a screen with none).
@@ -81,7 +78,6 @@ static func fight_cover_size() -> Vector2:
 static func warm_covers() -> int:
 	var look: NotebookLook = NotebookLook.shared()
 	var n: int = ClosedNotebook.prewarm(TranslationServer.translate("ROSTER"), NotebookCoverArt.STYLE_ROSTER, look.closed_size)
-	n += ClosedNotebook.prewarm(TranslationServer.translate("ARCHIVE"), NotebookCoverArt.STYLE_ARCHIVE, BHqScreen.DOOR_COVER)
 	n += int((_res(HQ_PATH) as GDScript).call("warm"))
 	n += ClosedNotebook.prewarm(TranslationServer.translate("SLAP STACK"), NotebookCoverArt.STYLE_ROSTER, fight_cover_size())
 	return n
@@ -93,21 +89,34 @@ func _warm_screens() -> void:
 	for p: String in VIEW_PATHS.values():
 		if not paths.has(p):
 			paths.append(p)
-	for p: String in WORKSHOP_PATHS.values():
-		paths.append(p)
+	paths.append(DOSSIER_PATH)
 	for p: String in paths:
 		if not ResourceLoader.has_cached(p) and ResourceLoader.load_threaded_get_status(p) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 			ResourceLoader.load_threaded_request(p)
+	RunWorld.prepare()
+	while RunWorld.is_on() and gs == null and not RunWorld.is_prepared():
+		await get_tree().process_frame
+	if RunWorld.is_on() and gs == null:
+		RunWorld.open_ahead(stage.size)
 
 
 ## S8b mount point: screen id -> PackedScene of a standalone screen built in parallel (HQ workshop / recruit, end and
 ## dossier, the save / load menu). Contract: `setup(session)` plus the signals `intent(move)`, `closed()`,
 ## `new_campaign(seed)`. A mounted screen wins over the S8a view of the same screen id.
 var mounts: Dictionary = {}
-## The save file (tests point it elsewhere).
-var save_path: String = SAVE_PATH
+## The three campaigns a player can have, and the file the one on show is saved in: a slot's, or one of its own (tests, jump starts).
+var slots := BSaveSlots.of_player()
+var save_path: String = slots.path_of(1)
+## Makes and plays back campaigns while the screen goes on.
+var loader := BCampaignLoader.new()
+## The campaign that is waited for behind the veil ("": none).
+var _wants := ""
+var _wants_new := false
+var _veil: Control = null
 ## SAVE2: the campaign is saved after every applied move; the session log goes to `log_dir` (tests point both elsewhere).
 var autosave: bool = true
+## How the program is left (a test puts its own in).
+var leave_program: Callable = func() -> void: Fx.lights_out(get_tree().quit)
 var session_log_on: bool = true
 var log_dir: String = BSessionLog.DIR
 var session_log: BSessionLog = null
@@ -126,7 +135,10 @@ var card: BRunnerCard = null
 ## `CampaignConfigData.b_dev_strip` (the Resource is never written).
 var dev_strip: bool = false
 ## FWB32: new campaigns run their netrun fights on Takeover (the --takeover dev flag; the shipped switch, four-wedge, is FwSeamConfigData's).
-var takeover_flag: bool = false
+var takeover_flag: bool = false:
+	set(on):
+		takeover_flag = on
+		loader.netrun_fight = FwSeamConfigData.FIGHT_TAKEOVER if on else ""
 var _dev_nodes: Array[Control] = []
 var _msg: Label = null
 var _log_panel: PanelContainer = null
@@ -171,6 +183,8 @@ func _ready() -> void:
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
+	loader.made.connect(_on_made)
+	add_child(loader)
 	stage = BStage.new()
 	add_child(stage)
 	stage.intent.connect(func(m: String) -> void: apply_intent(m))
@@ -221,6 +235,9 @@ func _ready() -> void:
 	elif jump != "":
 		start_jump(jump)  # JS1: `godot --path . -- --jump=<state>` opens straight into the state
 	else:
+		if not own_file():
+			slots.take_over()
+			save_path = slots.path_of(maxi(1, slots.latest()))
 		show_title()
 
 
@@ -333,8 +350,21 @@ func _to_title() -> void:
 	if overlay != null:
 		BView.bury(overlay)
 		overlay = null
-	gs = null
+	if view is BEndPage and (view as BEndPage).home(show_title):
+		return
+	if stage.view != null and RunBridge.home(self, stage.view, show_title):
+		return
+	if TitleCity.takes() and RunBridge.home_from_city(self, BCityPage.facts_of(gs).model, show_title, not view is BCityPage):
+		return
 	show_title()
+
+
+## The campaign that is over makes room for another: the next free slot, or its own.
+func _next_campaign() -> void:
+	var slot := 0 if own_file() else slots.first_free()
+	if slot == 0:
+		slot = slots.slot_of(save_path)
+	(view as BEndPage).home(show_title, slot)
 
 
 func _build_log() -> void:
@@ -366,9 +396,6 @@ func _build_log() -> void:
 
 
 func _exit_tree() -> void:
-	if _waiting.has("task"):
-		WorkerThreadPool.wait_for_task_completion(int(_waiting["task"]))  # PERF3: a quit behind the loading veil
-		_waiting = {}
 	CardIcons.finish_prefetch()  # PERF4: the pictograms' warm-up
 	CityPlan.b_campaign_seed = 0  # RC1: the campaign's city leaves with the game
 	if _kept_map != null and is_instance_valid(_kept_map):
@@ -390,9 +417,12 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		accept_event()
 
 
-## The title screen (new campaign with a seed, continue from the save).
+## The title. No campaign is on show there: what was is in its file.
 func show_title() -> void:
-	_ground.show()
+	gs = null
+	session_log = null
+	_msg.text = ""
+	_ground.visible = not TitleCity.takes()  # the title stands in the World, which lies deeper still
 	stage.leave()
 	_drop_street_bg()
 	_set_view(TITLE_VIEW)
@@ -407,23 +437,9 @@ func show_title() -> void:
 		get_tree().create_timer(WARM_DELAY_S).timeout.connect(_warm_screens)  # PERF4: after the title's first frames
 
 
-## A new campaign from `seed` (the title shows it; the same seed replays the same city and fights).
+## A new campaign from `seed`, in the file that is on show; the same seed replays the same city and fights.
 func new_campaign(p_seed: int) -> void:
-	if _city_pending(p_seed) or (CityView3D.can_render() and city_seed_of(p_seed) != 0):
-		# PERF3 / PERF4: the loading veil until the city lands and the session is made on a worker, never a frozen frame (with
-		# the city already prefetched the session alone froze ~1.3 s); headless (the tests) makes it in place
-		CityView3D.prefetch_model(CityView3D.CONFIG, city_seed_of(p_seed))  # none prefetched (a menu start): built now, on workers
-		_wait_city("new", p_seed)
-		return
-	_drop_street_bg()
-	BView.free_buried()
-	join_city(p_seed)
-	gs = BCampaignSession.new_campaign(p_seed, null, null, BCitySource.maker(), true, FwSeamConfigData.FIGHT_TAKEOVER if takeover_flag else "")
-	_guided_switch(gs)
-	_msg.text = ""
-	refresh()
-	if autosave:
-		save_game(true)  # SAVE2: a new campaign is continuable at once
+	_bring(loader.ask_new(p_seed), true)
 
 
 const BOSS1_ARG := "--boss1="
@@ -586,24 +602,80 @@ func log_folder() -> String:
 
 ## Loads the campaign from `save_path` (the save replays its inputs); a refused save is worded and changes nothing.
 func load_game() -> bool:
-	if not FileAccess.file_exists(save_path):
+	var key := loader.ask_saved(save_path)
+	if key == "":
 		_msg.text = tr("No save yet.")
 		return false
-	var d: Variant = BCampaignSave.from_text(FileAccess.get_file_as_string(save_path))
-	if d is Dictionary and (d as Dictionary).has("seed"):
-		if _city_pending(int(d["seed"])):
-			_wait_city("load", int(d["seed"]))  # PERF3: the loading veil; the load runs the frame the city lands
-			return true
-		join_city(int(d["seed"]))
-	var g: Variant = BCampaignSave.load_save(d, null, null, BCitySource.maker())
-	if not (g is BCampaignSession):
-		_msg.text = tr("This save cannot be loaded.")
-		return false
+	return _bring(key, false)
+
+
+## True when the campaign on show is saved in a file of its own, in none of the slots.
+func own_file() -> bool:
+	return slots.slot_of(save_path) == 0
+
+
+## The slot of the running campaign saved last (0: none is running).
+func running_slot() -> int:
+	return 0 if own_file() else slots.latest(true)
+
+
+## The seed a new campaign is offered with, the same one until a campaign has begun: every city that is built stays in memory. The rules never
+## read the clock.
+func fresh_seed() -> int:
+	if _offered == 0:
+		_offered = 1 + int(Time.get_unix_time_from_system()) % SEEDS
+	return _offered
+
+
+var _offered := 0
+
+
+## The campaign `made` of the loader is on show from now on, saved in `path`; its screen is not shown yet (`refresh`). Why not, in words; "": it is.
+func take_campaign(made: Variant, path: String, fresh: bool) -> String:
+	if not made is BCampaignSession:
+		return BHqWhy.text(made as Dictionary) if made is Dictionary else "This save cannot be loaded."
 	_drop_street_bg()
-	gs = g
+	BView.free_buried()
+	gs = made
+	save_path = path
+	session_log = null
+	_prefetch_after(city_seed_of(gs.c.seed))
 	_msg.text = ""
-	refresh()
+	if fresh:
+		_offered = 0
+		_fw_switch(gs)
+		_guided_switch(gs)
+		if autosave:
+			save_game(true)  # a new campaign can be continued at once
+	return ""
+
+
+## Shows the campaign `key` of the loader, behind the veil when it is not there yet. False: it cannot be loaded.
+func _bring(key: String, fresh: bool) -> bool:
+	if not loader.has(key):
+		_wants = key
+		_wants_new = fresh
+		if _veil == null:
+			_veil = Control.new() if TitleCity.takes() else BLoadingVeil.new()  # over the city what is on show stays, and hears nothing
+			_veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			add_child(_veil)
+		return true
+	_wants = ""
+	if _veil != null:
+		_veil.queue_free()
+		_veil = null
+	var why := take_campaign(loader.take(key), save_path, fresh)
+	if why != "":
+		_msg.text = why
+		return false
+	if not RunBridge.up(self, stage.view, BCityPage.facts_of(gs).model, refresh):
+		refresh()
 	return true
+
+
+func _on_made(key: String) -> void:
+	if key == _wants:
+		_bring(key, _wants_new)
 
 
 ## PERF2: the city seed campaign seed `p_seed` builds its city on (BCampaignSession.new_campaign's), or 0 without a city.
@@ -614,97 +686,14 @@ static func city_seed_of(p_seed: int) -> int:
 	return RngStreams.city_seed_for(maxi(1, p_seed))
 
 
-## PERF2: starts campaign seed `p_seed`'s city model on worker threads (the title, for the seed it shows and the save's), so a
-## new campaign or a continue finds it built instead of building it on the main thread (~7 s).
-func prefetch_city(p_seed: int) -> void:
-	var cs := city_seed_of(p_seed)
-	if cs != 0:
-		CityView3D.prefetch_model(CityView3D.CONFIG, cs, false)
-		if not _prefetching.has(cs):
-			_prefetching.append(cs)
-		set_process(true)
-
-
-## PERF2: the city seeds whose prefetched model is still building (moved on a step a frame: the layout rules start on a worker as
-## soon as the recordings are done, so a new campaign finds the model built).
-var _prefetching: Array[int] = []
-
-
-func _process(_d: float) -> void:
-	for cs: int in _prefetching.duplicate():
-		if CityView3D.advance_model_job(CityView3D.CONFIG, cs) != null or not CityView3D.model_job_running(CityView3D.CONFIG, cs):
-			_prefetching.erase(cs)
-			_prefetch_after(cs)  # PERF3: the rest of the city's data starts while the title still shows
-	if not _waiting.is_empty():
-		_advance_wait()
-	if _prefetching.is_empty() and _waiting.is_empty():
-		set_process(false)
-
-
-## PERF3 (designer 2026-11-23: "a start of a campaign loading screen"): the new campaign or continue waiting for its city on
-## the workers ({"kind": "new" / "load", "seed"}, {} when none) and its loading veil.
-var _waiting: Dictionary = {}
-var _veil: BLoadingVeil = null
-
-
-## True while a new campaign or a continue waits behind the loading veil for its city.
+## True while a campaign is waited for behind the loading veil.
 func loading() -> bool:
-	return not _waiting.is_empty()
-
-
-## True when campaign seed `p_seed`'s city model is still building on the workers.
-static func _city_pending(p_seed: int) -> bool:
-	var cs := city_seed_of(p_seed)
-	return cs != 0 and CityView3D.model_job_running(CityView3D.CONFIG, cs)
-
-
-## The waiting campaign, a step a frame: the city model lands, then (a new campaign) the session is made on a worker (its city
-## map, ~1.3 s, pure core state), then the veil goes and the campaign shows. A continue loads on this thread once the city is in.
-func _advance_wait() -> void:
-	var ws := int(_waiting["seed"])
-	var wcs := city_seed_of(ws)
-	CityView3D.advance_model_job(CityView3D.CONFIG, wcs)
-	if CityView3D.model_job_running(CityView3D.CONFIG, wcs):
-		return
-	var kind: String = _waiting["kind"]
-	if kind == "new" and not _waiting.has("task"):
-		join_city(ws)
-		var out := {}
-		var maker := BCitySource.maker()
-		_waiting["out"] = out
-		_waiting["task"] = WorkerThreadPool.add_task(func() -> void:
-			TakeoverEffects.registry()  # PERF4: the fight's op handlers (~0.8 s of scripts), not on the first fight's frame
-			var made: BCampaignSession = BCampaignSession.new_campaign(ws, null, null, maker, true, FwSeamConfigData.FIGHT_TAKEOVER if takeover_flag else "")
-			_warm_routes(made)  # PERF4: the map's link walks, before the map first opens
-			out["gs"] = made, true, "BCampaignSession")
-		return
-	if kind == "new":
-		if not WorkerThreadPool.is_task_completed(int(_waiting["task"])):
-			return
-		WorkerThreadPool.wait_for_task_completion(int(_waiting["task"]))
-	var made: Variant = (_waiting.get("out", {}) as Dictionary).get("gs")
-	_waiting = {}
-	if _veil != null:
-		_veil.queue_free()
-		_veil = null
-	if kind == "new":
-		_drop_street_bg()
-		BView.free_buried()
-		gs = made
-		_fw_switch(gs)
-		_guided_switch(gs)
-		_msg.text = ""
-		refresh()
-		if autosave:
-			save_game(true)  # SAVE2
-	else:
-		TakeoverEffects.registry()  # PERF4: the fight's op handlers, behind the veil (a continue loads on this thread)
-		load_game()
+	return _wants != ""
 
 
 ## PERF4: walks every link route the map draws (the map view's _layout_city links: neighboring stations, each first-tier site home) into
 ## the city map's walk memo, for a session not yet shown (the new campaign's worker: the first map open walked them, ~0.1 s).
-static func _warm_routes(p_gs: BCampaignSession) -> void:
+static func warm_routes(p_gs: BCampaignSession) -> void:
 	var m: BCityMap = p_gs.city
 	if m == null:
 		return
@@ -719,14 +708,6 @@ static func _warm_routes(p_gs: BCampaignSession) -> void:
 			if int(s["row"]) != m.our_row:
 				home_path.append([0, m.our_row])
 			m.route_walk(home_path)
-
-
-func _wait_city(kind: String, p_seed: int) -> void:
-	_waiting = {"kind": kind, "seed": p_seed}
-	if _veil == null:
-		_veil = BLoadingVeil.new()
-		add_child(_veil)
-	set_process(true)
 
 
 ## PERF2: waits for campaign seed `p_seed`'s prefetched city model (none running: nothing; the campaign builds it).
@@ -750,7 +731,7 @@ static func _prefetch_after(cs: int) -> void:
 	CardIcons.prefetch(load(CardIconLook.PATH) as CardIconLook)  # PERF4: the crew pick's and rewards' pictograms
 
 
-## Seeded restart of the current fight (the campaign replays from its seed to the fight's first move).
+## The fight or raid on show from its first move again (the campaign replays from its seed to there).
 func restart() -> void:
 	if gs == null:
 		return
@@ -759,6 +740,8 @@ func restart() -> void:
 		gs = g
 		_msg.text = ""
 		refresh()
+		if autosave:
+			save_game(true)
 	else:
 		_msg.text = tr("Restart works inside a fight or a raid.")
 
@@ -894,7 +877,7 @@ func refresh() -> void:
 	hud.visible = c.screen != BCampaignState.SCREEN_END and not _barless()  # the end screen carries its own bar (the same fill)
 	_top.visible = c.screen != BCampaignState.SCREEN_END  # ... and the dev strip would sit over it
 	var on_city: bool = _city_or(view_of(c.screen)) == BCityPage
-	_ground.visible = not on_city
+	_ground.visible = not on_city and not (c.screen == BCampaignState.SCREEN_OPS and TitleCity.stands())
 	fit_under_bar(_body, hud.visible and not on_city)
 	_show_card()
 	if ending.takes(gs, stage, view):
@@ -914,6 +897,9 @@ func refresh() -> void:
 		_drop_street_bg()
 		_frame_page(not view is FwFightScreen)  # a won fight keeps the whole picture until its page has faded off the lock
 		_refresh_log()
+		return
+	if c.screen == BCampaignState.SCREEN_END and BEndPage.is_on():
+		_show_end()
 		return
 	if mounts.has(c.screen):
 		_drop_street_bg()
@@ -1067,6 +1053,25 @@ func _show_fw() -> void:
 	view.call("bind", gs.ss.fw.state, gs.ss.fw.content)
 
 
+## The end of the campaign, over the city.
+func _show_end() -> void:
+	_ground.hide()
+	if view is BEndPage:
+		return
+	_drop_street_bg()
+	if view != null:
+		BView.bury(view)
+	var end := BEndPage.new()
+	view = end
+	_view_script = null
+	_body.add_child(end)
+	end.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	end.title_pressed.connect(_to_title)
+	end.new_pressed.connect(_next_campaign)
+	end.is_up.connect(stage.leave)
+	end.setup(gs)
+
+
 ## Mounts S8b's standalone screen `scene` for session screen `screen` (see `mounts`).
 func mount_screen(screen: String, scene: PackedScene) -> void:
 	mounts[screen] = scene
@@ -1136,15 +1141,17 @@ func open_market() -> void:
 		overlay.call("to_market")  # by name: this script is loaded before the screens' looks are
 
 
-## SC1: opens one of the three HQ workshop screens (BWorkshopScreen.TAB_WEAPONS / TAB_TALENTS / TAB_DOSSIER) over the
-## shown screen (the map: its CREW / MARKET doors). Its moves go through the session and come back to it as
+## SC1: opens the ARCHIVE over the shown screen; for BWorkshopScreen.TAB_WEAPONS the ARMORY of HQ. Its moves go through the session and come back to it as
 ## `show_result`; a sibling tab opens that screen, the DEFENSE door the HQ upgrades (`open_hq`), ESC closes; a move that
 ## leaves the screen (a raid called, say) closes it.
 func open_workshop(tab: String) -> void:
 	if gs == null:
 		return
+	if tab == BWorkshopScreen.TAB_WEAPONS:
+		open_market()
+		return
 	_close_overlay()
-	var sc: Script = _res(String(WORKSHOP_PATHS.get(tab, WORKSHOP_PATHS[BWorkshopScreen.TAB_WEAPONS]))) as Script
+	var sc: Script = _res(DOSSIER_PATH) as Script
 	var ws: BWorkshopScreen = sc.new()
 	ws.name = "WorkshopOverlay"
 	_open_overlay(ws)

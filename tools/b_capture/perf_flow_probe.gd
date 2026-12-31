@@ -391,7 +391,7 @@ func _central_option(v: Control) -> int:
 func _run() -> void:
 	print("PERF boot to title %d ms" % Time.get_ticks_msec())
 	await _frames(2)
-	game.prefetch_city(_seed)  # PERF2: as the title does for the seed it shows
+	game.loader.ask_new(_seed)  # PERF2: as the title does for the seed it shows
 	var t_pf := Time.get_ticks_msec()
 	await _idle("title_idle")
 	if "--title-only" in OS.get_cmdline_user_args():  # LIFE4: the title's two frames only

@@ -96,6 +96,8 @@ var levels: BLevels = null
 ## PHB1: what the cell has met (the ARCHIVE's seen / owned marks and its incident reports). Derived from the campaign by `sweep`
 ## after every move, so a replay rebuilds it; never part of the digest.
 var archive: BArchiveLog = BArchiveLog.new()
+## Who was ever in the cell, who won what, who fell where. Derived and swept as `archive` is.
+var crew_book: BCrewBook = BCrewBook.new()
 ## Every input since the new campaign, in order (the save; BCampaignSave): a move id, or {inject: kind, data} for a
 ## bot's choice the port does not make itself (golden pseudo-moves).
 var inputs: Array = []
@@ -617,6 +619,7 @@ func move(m: String) -> Dictionary:
 	var r: Dictionary = move0(m)
 	cell_step()
 	archive.sweep(self)
+	crew_book.sweep(self)
 	if c.lost_ops.size() > lost0:
 		for o in crew0:
 			if not c.crew.has(o):
@@ -752,6 +755,9 @@ func move0(m: String) -> Dictionary:
 	if a == RaidBFought.MOVE and c.screen == BCampaignState.SCREEN_BRIEF:
 		var why := RaidBFought.take(self, RaidBFought.moves_of(b))
 		return _ok() if why == "" else _no(why)
+	if a == RaidBBag.BUY or a == RaidBBag.BACK:
+		var no := RaidBBag.move(self, a, b)
+		return _ok() if no == "" else _no(no)
 	if a == HOLSTER_MOVE and WS_SCREENS.has(c.screen):
 		return holster_move(b)
 	if a == FW_HOLSTER_MOVE and WS_SCREENS.has(c.screen):

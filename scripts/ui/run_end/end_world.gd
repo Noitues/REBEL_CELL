@@ -17,6 +17,8 @@ var room: WorldRoom = null
 var lift := Callable()
 ## Its stage is being carried from one screen to another (`RunEndStage.carry_to`): nothing goes out meanwhile.
 var carried := false
+## Takes down what the run's page left standing in the street (`WorldRouteRig.leave_standing`): it goes with this place, not with the page.
+var stands_with := Callable()
 var _find_room := Callable()
 var _lit := 0.0  # the room's light and our lime in it as the run ended
 var _walked := 0.0
@@ -274,6 +276,9 @@ func leave(k: float) -> void:
 
 ## Everything of the end goes, and the house has its own light again.
 func _clear() -> void:
+	if stands_with.is_valid():
+		stands_with.call()
+	stands_with = Callable()
 	if _hold == null:
 		return
 	if is_instance_valid(world):

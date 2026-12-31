@@ -40,7 +40,7 @@ static func block(s: RaidBState, e: int) -> String:
 	var thrown := run and s.market > 0
 	var play := RaidBPlaying.new(s, "the MARKET" if thrown else "a held ROADBLOCK", "WALL", RaidBMap.NONE, e) if run else null
 	var pass_by := passing(s, e) if run else ([] as Array[RaidBPassing])
-	if run and not s.quiet:
+	if run and not s.quiet and not s.again:
 		play.nearly(RaidBMisses.of_block(s, e, pass_by))
 	if thrown:
 		s.thrown = _with(s.thrown, e, false)

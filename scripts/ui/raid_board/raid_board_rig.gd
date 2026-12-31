@@ -13,6 +13,7 @@ extends RefCounted
 ##   fore    both its front feet go so (x: outwards)
 ##   others  its two other feet             slide  it is pushed so far from the danger, feet and all
 ##   retreat the rear foot goes so far from the danger               shield the free arm before the face (share)
+##   free    the other hand lets go of the rifle (share) and goes to `hand`, a place on its trunk as it is built (x: its left)
 ##   gun     the arm with the rifle, or a truck's plough, turns so   whip   the aerial does
 ##   shake   it trembles so much (radians)                           spin   its wheels turn so fast by themselves (radians a second)
 
@@ -30,6 +31,7 @@ const HAND := Vector3(0.215, 0.755, 0.405)
 const GUARD := Vector3(-0.09, 1.24, 0.28)
 const ELBOW_OUT := Vector3(1.0, 1.3, 0.2)
 const GUARD_TURN := 0.55
+const HAND_ELBOW := Vector3(1.0, -0.5, -0.4)
 ## How far a head turns (radians), and the tremble's beats a second.
 const NECK := {"SCOUT": 0.6, "TROOPER": 1.15, "COMMANDER": 0.7}
 const SHAKES := 6.5
@@ -114,6 +116,10 @@ static func _free_arm(out: Dictionary, trunk: Transform3D, rest: Dictionary, s: 
 	var from := on_gun * shoulder
 	var goal := (on_gun * HAND).lerp(face, up)
 	var pole := (on_gun.basis * _bow(shoulder, elbow, HAND)).lerp(trunk.basis * ELBOW_OUT.normalized(), up)
+	var free := smoothstep(0.0, 1.0, float(pose.get("free", 0.0)))
+	if free > 0.0:
+		goal = goal.lerp(trunk * (pose.get("hand", HAND) as Vector3), free)
+		pole = pole.lerp(trunk.basis * HAND_ELBOW.normalized(), free)
 	var two := _bend([shoulder, elbow, HAND], from, goal, pole)
 	out["upper"] = two[0]
 	out["fore"] = two[1]
@@ -122,7 +128,7 @@ static func _free_arm(out: Dictionary, trunk: Transform3D, rest: Dictionary, s: 
 static func _legs(out: Dictionary, kind: String, hips: Transform3D, rest: Dictionary, s: Dictionary, pose: Dictionary, off: Vector3, lead: int) -> void:
 	var feet: Array = FEET[kind]
 	var loose := float(pose.get("loose", 0.0))
-	var act: float = s.get("act", 0.0)
+	var act := maxf(s.get("act", 0.0), s.get("plays", 0.0))
 	for i in feet.size():
 		var thigh := "leg%d" % i
 		var shin := "shin%d" % i

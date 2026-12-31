@@ -109,7 +109,7 @@ func cue(q: Dictionary) -> void:
 		"bar":
 			view._column.unbar(_n(&"BAR_SECONDS"))
 		"next":
-			view.marks.rings = view.marks._rings_of(view.marks.frame())
+			view.marks.rings = view.marks.to_come(view.marks.frame())
 			view.marks.lay()
 		"hand":
 			_fill(false)
@@ -292,7 +292,7 @@ func _turn(before: Dictionary, frame: Dictionary) -> void:
 		for id in _came:
 			view.marks.sizes[id] = 0.0
 	view.marks.lay()
-	var last := view.marks._rings_of(frame).is_empty()
+	var last := view.marks.to_come(frame).is_empty()
 	_due = TURN_END_LAST if last else TURN_END
 	if not at_once:
 		view.cues.begin(view.look.list(_due))
@@ -348,7 +348,7 @@ func _finish() -> void:
 	_due = &""
 	view._column.ink(0.0)
 	view._column.unbar(0.0)
-	view.marks.rings = view.marks._rings_of(view.marks.frame())
+	view.marks.rings = view.marks.to_come(view.marks.frame())
 	_fill(true)
 	view.go.visible = true
 
