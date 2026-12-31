@@ -51,7 +51,7 @@ func _hold(on: bool) -> void:
 
 ## What the campaign knows, with what the board shows now laid over it.
 func facts(mode: StringName) -> PanelFacts:
-	var f: PanelFacts = campaign.call(mode) if campaign.is_valid() else PanelFacts.of_game(get_parent())
+	var f: PanelFacts = campaign.call(mode) if campaign.is_valid() else PanelFacts.new()
 	var m := board.model
 	var now := board.marks.frame()
 	if m == null or now.is_empty():

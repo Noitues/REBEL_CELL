@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BRefDeckData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_ref_deck_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+build = "DRAW"
+band = "OK"
+cell = "t1"
+class_id = "HACKER"
+strength_row = 3
+boss = false
+deck = PackedStringArray("BOOTSTRAP", "BREACH", "BREACH", "BREACH", "DETONATE", "FORTIFY", "JAM", "NUDGE", "PROBE+", "SKIM", "SKIM", "SPLICE", "TAG")
+deck_size = 13
+implants = PackedStringArray("NEURAL", "PRIMED")
+id = &"b_ref_deck_draw_ok_t1"
+proto_id = "DRAW/OK/t1"

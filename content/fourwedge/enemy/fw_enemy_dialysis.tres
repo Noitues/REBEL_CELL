@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FwEnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_enemy_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+boss = ""
+display_name = "DIALYSIS LOOP"
+enrage_from = 6
+guide = false
+id = &"fw_enemy_dialysis"
+layout_owner = PackedStringArray("P", "C", "P", "C", "P", "C", "P", "C", "P", "C", "P", "C")
+layout_type = PackedStringArray("ATTACK", "ATTACK", "DEFEND", "HEAL", "HEAL", "ATTACK", "ATTACK", "STATUS", "STATUS", "HEAL", "DEFEND", "ATTACK")
+loop = [[[-1, "AMP"], [7, "TOXIN"]], [[-1, "AMP"], [6, "MEDIC"], [7, "VIRUS"]], [[-1, "AMP"], [3, "DRAIN"], [3, "AMP"]], [[-1, "AMP"], [7, "TOXIN"]], [[-1, "AMP"], [0, "MEDIC"], [7, "VIRUS"]], [[-1, "AMP"], [9, "DRAIN"], [9, "AMP"]]]
+opening = [[], [[-1, "AMP"], [7, "TOXIN"]]]
+power = ""
+power_text = ""
+proto_id = "dialysis"
+signature_status = "TOXIN"
+spins = PackedInt32Array(1, 2, -1, 3, -2)
+tier = "RACK"
+walls = PackedInt32Array()
+wedge_hp = 11

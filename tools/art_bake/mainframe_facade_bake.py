@@ -13,7 +13,8 @@ then run (as a file, never `python -`):
         --scratch %TEMP%/a4a/bake [--states day,night,rain] [--post-only]
 
 Per state it renders the facade three times with the same seed (dark sign, blue sign + blue spill,
-red sign + red spill) and writes, at 1280x720 under assets/backdrops/shop/:
+red sign + red spill). A-213 (no people anywhere in art): round 33's scene.py puts a lone coated silhouette in the
+foyer (its figure()); the bake renders a copy of scene.py without that call (scene_a213.py, next to it in --gen). and writes, at 1280x720 under assets/backdrops/shop/:
     facade_<state>.webp            the facade with the sign dark (rain streaks left out: the game
                                    draws them moving)
     facade_<state>_spill_blue.webp the blue sign's light on the walls, street and puddles (added)
@@ -56,6 +57,18 @@ def sign_textures(gen: str, scratch: str) -> dict:
     return paths
 
 
+def scene_without_people(gen: str) -> str:
+    """A-213: scene.py with the foyer silhouette's call taken out, written next to it (flib imports from there)."""
+    src = open(os.path.join(gen, 'scene.py'), encoding='utf-8').read()
+    call = '\n    figure()\n'
+    if call not in src:
+        raise SystemExit('scene.py changed: the figure() call was not found (A-213 check by hand)')
+    out = os.path.join(gen, 'scene_a213.py')
+    with open(out, 'w', encoding='utf-8') as fh:
+        fh.write(src.replace(call, '\n    # figure()  A-213: no people anywhere in art\n'))
+    return out
+
+
 def render(gen: str, scratch: str, state: str, variant: str, sign_png: str) -> str:
     """One facade render; every variant of a state shares the file name (post.py seeds by it)."""
     d = os.path.join(scratch, variant)
@@ -68,7 +81,7 @@ def render(gen: str, scratch: str, state: str, variant: str, sign_png: str) -> s
     else:
         env.pop('MF_SPILL', None)
     with open(pre + '_log.txt', 'w') as log:
-        subprocess.run([BLENDER, '-b', '--factory-startup', '--python', os.path.join(gen, 'scene.py'), '--', 'f1',
+        subprocess.run([BLENDER, '-b', '--factory-startup', '--python', scene_without_people(gen), '--', 'f1',
                         state, pre], env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
     return pre
 

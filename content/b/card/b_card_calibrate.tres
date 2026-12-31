@@ -1,0 +1,112 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "CALIBRATE"
+cost = 0
+cost_up1 = 0
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "dir"
+archetype = "control"
+archetype_name = "Control"
+rarity = "common"
+kind = "POS"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray()
+neutral = true
+in_pool = true
+builds = PackedStringArray("POINTER")
+builds_v18 = PackedStringArray()
+price_credits = 8
+text_base = "The corp spin is 1 more or 1 less this END TURN (as NUDGE). If a pointer then lands on one of your segments: +1 energy. Partners: SIGHTLINE, ANCHOR, ORBITAL STRIKE."
+text_up1 = "The corp spin is 1 more or 1 less this END TURN (as NUDGE). If a pointer then lands on one of your segments: +2 energy. Partners: SIGHTLINE, ANCHOR, ORBITAL STRIKE."
+text_up2 = "The corp spin is 1 more or 1 less this END TURN (as NUDGE). If a pointer then lands on one of your segments: +2 energy. Partners: SIGHTLINE, ANCHOR, ORBITAL STRIKE. ++: draw a payload."
+has_ok_rule = false
+has_why = false
+nm = ""
+ops = {
+"base": [{
+"n": 1,
+"op": "nudge",
+"snap_ok": true
+}, {
+"if": {
+"c": "ptr_lands_ours"
+},
+"n": {
+"add": 0,
+"lv": "posCalibE"
+},
+"op": "energy",
+"when": "now"
+}],
+"up1": [{
+"n": 1,
+"op": "nudge",
+"snap_ok": true
+}, {
+"if": {
+"c": "ptr_lands_ours"
+},
+"n": {
+"add": 1,
+"lv": "posCalibE"
+},
+"op": "energy",
+"when": "now"
+}],
+"up2": [{
+"n": 1,
+"op": "nudge",
+"snap_ok": true
+}, {
+"if": {
+"c": "ptr_lands_ours"
+},
+"n": {
+"add": 1,
+"lv": "posCalibE"
+},
+"op": "energy",
+"when": "now"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = []
+ops_power = []
+ops_tags = PackedStringArray("spin")
+tags = PackedStringArray("spin")
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "draw"
+unique_def = {}
+rarity5 = "COMMON"
+tag_class = "NEUTRAL"
+card_kind = "POS"
+keywords = PackedStringArray()
+card_target = "DIR"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("AIM")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "MOVE"
+}
+id = &"b_card_calibrate"
+proto_id = "CALIBRATE"

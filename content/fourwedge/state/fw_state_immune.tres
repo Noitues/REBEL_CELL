@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FwStateData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_state_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+id = &"fw_state_immune"
+means = "that status cannot land on it"
+order = 1
+proto_id = "IMMUNE"
+when = "w.res has a key"

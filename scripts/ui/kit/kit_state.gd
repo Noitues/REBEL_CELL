@@ -6,17 +6,16 @@ extends RefCounted
 ## mark); hover lifts it by `lift` and glows by `glow`. Tests (and a lab) force a state with
 ## `force`. Theme-styled native Buttons get hover / pressed / focus from UiTheme; their
 ## refused flash is `RefusalMark.flash`. View only; no game state.
-## ART-0 F: ported from art-pass (W2) onto main's kit; the stickers keep their own lime halo
-## for focus (v2 §2.10), the other components draw the brackets.
+## ART-0 F: ported from art-pass (W2) onto main's kit; the stickers show focus by their own
+## peel-back curl (A-217), the other components draw the brackets.
 
 const IDLE := &"idle"
 const HOVER := &"hover"
-const FOCUS := &"focus"
 const PRESSED := &"pressed"
 const DISABLED := &"disabled"
 const REFUSED := &"refused"
 ## The §6 states in the bible's order.
-const ALL: Array[StringName] = [IDLE, HOVER, FOCUS, PRESSED, DISABLED, REFUSED]
+const ALL: Array[StringName] = [IDLE, HOVER, PRESSED, DISABLED, REFUSED]
 
 ## Meta keys on the control: a forced state (lab, tests), the refusal's end (msec), the
 ## pointer over it, a press held on it.
@@ -54,8 +53,6 @@ const MARK_SEGMENTS := 20
 static func track(c: Control) -> void:
 	c.mouse_entered.connect(KitState._set_meta_redraw.bind(c, META_HOVER, true))
 	c.mouse_exited.connect(KitState._left.bind(c))
-	c.focus_entered.connect(c.queue_redraw)
-	c.focus_exited.connect(KitState._set_meta_redraw.bind(c, META_PRESS, false))
 	if c is BaseButton:
 		(c as BaseButton).button_down.connect(KitState.set_pressed.bind(c, true))
 		(c as BaseButton).button_up.connect(KitState.set_pressed.bind(c, false))
@@ -148,8 +145,6 @@ static func of(c: Control) -> StringName:
 		pressing = pressing or (c as BaseButton).is_pressed() and not (c as BaseButton).toggle_mode
 	if pressing:
 		return PRESSED
-	if c.has_focus():
-		return FOCUS
 	var hovering := bool(c.get_meta(META_HOVER, false))
 	if c is BaseButton:
 		hovering = hovering or (c as BaseButton).is_hovered()
@@ -189,20 +184,16 @@ static func edge_color(state: StringName, edge: Color = Palette.TERMINAL_EDGE) -
 			return Palette.DISABLED
 		REFUSED:
 			return Palette.HARM
-		HOVER, FOCUS:
+		HOVER:
 			return edge.lightened(UiTheme.FILL_SHIFT)
 	return edge
 
 
-## Draws the state marks over a component's face `rect` (local): focus brackets (unless
-## `brackets` is off: a sticker shows focus by its own halo, v2 §2.10), the disabled lock
+## Draws the state marks over a component's face `rect` (local): the disabled lock
 ## badge, the refused HARM outline and no-entry mark. The component draws its own face
 ## first (lifted by `lift(state)`).
-static func draw_frame(c: Control, rect: Rect2, state: StringName, brackets: bool = true) -> void:
+static func draw_frame(c: Control, rect: Rect2, state: StringName) -> void:
 	match state:
-		FOCUS:
-			if brackets:
-				StyleBoxBrackets.draw_on(c, rect)
 		DISABLED:
 			draw_lock_badge(c, Vector2(rect.end.x, rect.position.y))
 		REFUSED:
@@ -241,8 +232,8 @@ const FORCED_NODE := "ForcedState"
 
 
 ## Shows `state` on a theme-styled native control `c` (tests, a lab): its normal box becomes
-## the state's box (hover, pressed), disabled sets the flag, focus and refused draw their
-## marks over it. IDLE clears it.
+## the state's box (hover, pressed), disabled sets the flag, refused draws its
+## mark over it. IDLE clears it.
 static func force_native(c: Control, state: StringName) -> void:
 	for key in [&"normal", &"hover"]:
 		c.remove_theme_stylebox_override(key)
@@ -266,7 +257,7 @@ static func force_native(c: Control, state: StringName) -> void:
 			if c is Button:
 				var col := c.get_theme_color(&"font_hover_color" if state == HOVER else &"font_pressed_color")
 				c.add_theme_color_override(&"font_color", col)
-		FOCUS, REFUSED, DISABLED:
+		REFUSED, DISABLED:
 			var mark := _ForcedMark.new()
 			mark.name = FORCED_NODE
 			mark.state = state
@@ -277,7 +268,7 @@ static func force_native(c: Control, state: StringName) -> void:
 
 ## Draws a forced focus / refused / disabled frame over a native control (force_native).
 class _ForcedMark extends Control:
-	var state: StringName = FOCUS
+	var state: StringName = IDLE
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -1,0 +1,836 @@
+<title>Rebel Cell Night War</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one war table. Top: the city (campaign map) or the battle field; right: the Cell's state and orders. Single dark look by choice. */
+:root{
+  --bg:#0d1117; --panel:#151b24; --line:#283241; --fg:#d9e2ec; --dim:#7d8b9c;
+  --us:#36d6c3; --corp:#c792ea; --warn:#ffb547; --bad:#ff5d6c; --good:#7ee787; --gold:#ffe066;
+  --display:"Oxanium","Segoe UI",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --accent:#36d6c3; --enemy:#c792ea; --cell:clamp(34px,4.6vw,58px);
+  color-scheme:dark;
+}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+h1{font-family:var(--display);font-size:20px;letter-spacing:.06em;margin:0;text-transform:uppercase}
+h2{font-family:var(--display);font-size:15px;letter-spacing:.05em;margin:0 0 6px;font-weight:600}
+button,select,input{font-family:var(--mono);font-size:12px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+button{cursor:pointer}
+button:hover:not(:disabled){border-color:var(--us)}
+button:focus-visible{outline:2px solid var(--us);outline-offset:1px}
+button:disabled{opacity:.4;cursor:default}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px}
+.top .sp{flex:1}
+.res{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
+.res b{font-family:var(--display);font-size:18px}
+.wrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:16px;align-items:start}
+@media (max-width:980px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.stage{min-width:0;display:flex;flex-direction:column;gap:8px}
+#map{width:100%;height:auto;display:block;background:#0a0e13;border:1px solid var(--line);border-radius:6px}
+#field{width:100%;height:auto;display:block;background:#0a0e13;border:1px solid var(--line);border-radius:6px;touch-action:none}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.box{border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--panel)}
+.hint{font-family:var(--display);font-size:15px;color:var(--gold);min-height:20px}
+.note{font-size:11px;color:var(--dim);line-height:1.45}
+.ops{display:flex;flex-wrap:wrap;gap:6px}
+.op{display:flex;flex-direction:column;gap:2px;width:128px;text-align:left;padding:6px;position:relative}
+.op .nm{font-family:var(--display);font-size:13px}
+.op .st{font-size:10px;color:var(--dim)}
+.op.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.op.inj{opacity:.6}
+.op.on{border-color:var(--us)}
+.cards{display:flex;flex-wrap:wrap;gap:6px}
+.card{width:116px;min-height:84px;text-align:left;display:flex;flex-direction:column;gap:3px;padding:6px}
+.card .nm{font-family:var(--display);font-size:13px;letter-spacing:.04em}
+.card .tx{font-size:10px;color:var(--dim);line-height:1.3}
+.card.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.go{background:#14302c;border-color:var(--us);font-weight:600;padding:8px 14px}
+.danger{background:#3a1720;border-color:var(--bad)}
+.log{font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:180px;overflow:auto}
+.banner{font-family:var(--display);font-size:17px;padding:8px 10px;border-radius:4px}
+.banner.good{background:#173a22;color:var(--good)}
+.banner.bad{background:#3a1720;color:var(--bad)}
+.banner.mid{background:#3a3016;color:var(--warn)}
+.tag{display:inline-block;font-size:10px;padding:0 5px;border-radius:3px;background:#222c3a;color:var(--fg)}
+details summary{cursor:pointer;font-family:var(--display)}
+[hidden]{display:none!important}
+#spin .boardbox{overflow-x:auto;min-width:0}
+#spin .board{display:grid;gap:3px;width:max-content}
+#spin .cell{width:var(--cell);height:var(--cell);border:1px solid var(--line);border-radius:3px;position:relative;background:#10151d}
+#spin .cell.sock{background:#16212c;border-color:#335066}
+#spin .cell.inc{border-style:dashed;background:transparent;opacity:.75}
+#spin .cell.lanehot{outline:2px solid var(--accent);cursor:pointer}
+#spin .colhead{font-size:10px;color:var(--dim);text-align:center;align-self:end}
+#spin .lanelab{font-size:10px;color:var(--dim);display:flex;align-items:center;justify-content:center;width:18px}
+#spin .slice{position:absolute;inset:4px;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:calc(var(--cell)*.32)}
+#spin .slice.gun{background:#123c39;color:var(--accent);border:1px solid var(--accent)}
+#spin .slice.shield{background:#3a3016;color:var(--warn);border:1px solid var(--warn)}
+#spin .slice.decoy{background:#2d1838;color:var(--enemy);border:1px dashed var(--enemy)}
+#spin .slice .meta{font-family:var(--mono);font-size:calc(var(--cell)*.16);font-weight:400;color:var(--fg);opacity:.85}
+#spin .slice.fixed{border-style:double;border-width:3px}
+#spin .slice.dying{box-shadow:inset 0 0 0 2px var(--bad)}
+#spin .ens{position:absolute;inset:2px;display:flex;flex-wrap:wrap;gap:2px;align-content:center;justify-content:center}
+#spin .en{width:calc(var(--cell)*.4);height:calc(var(--cell)*.4);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:calc(var(--cell)*.2);color:#0d1117;background:var(--enemy);position:relative}
+#spin .en.walker{border-radius:50%}
+#spin .en.tough{clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:#e48ad6}
+#spin .en.drifter{transform:rotate(45deg);border-radius:3px;background:#9fa8ff}
+#spin .en.drifter span{transform:rotate(-45deg)}
+#spin .en.target{box-shadow:0 0 0 2px var(--gold)}
+#spin .en.tough.target{background:var(--gold)}
+#spin .en.dies::after{content:"×";position:absolute;inset:0;color:var(--bad);font-size:calc(var(--cell)*.34);display:flex;align-items:center;justify-content:center;font-weight:700}
+#spin .en.ghost{opacity:.45;background:transparent;border:1px dashed var(--enemy);color:var(--enemy)}
+#spin .tag{position:absolute;top:-6px;right:-6px;font-size:10px;font-weight:600;padding:0 3px;border-radius:3px;z-index:2}
+#spin .tag.hp{background:var(--bad);color:#fff}
+#spin .tag.sl{background:var(--warn);color:#000}
+#spin .tag.ok{background:var(--good);color:#000}
+#spin .arrow{position:absolute;left:1px;bottom:0;font-size:10px;color:var(--dim)}
+#spin .rot{display:flex;gap:4px;justify-content:center}
+#spin .rot button{padding:2px 6px;font-size:11px}
+#spin .side{display:flex;flex-direction:column;gap:12px;min-width:0}
+#spin .stats{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+#spin .stats b{font-family:var(--display);font-size:20px}
+#spin .forecast{font-family:var(--display);font-size:16px}
+#spin .forecast .n{color:var(--bad);font-size:22px}
+#spin .forecast .z{color:var(--good);font-size:22px}
+#spin .hand{display:flex;flex-wrap:wrap;gap:6px}
+#spin .card{width:112px;min-height:96px;text-align:left;display:flex;flex-direction:column;gap:3px;padding:6px;position:relative}
+#spin .card .nm{font-family:var(--display);font-size:14px;letter-spacing:.04em}
+#spin .card .cs{position:absolute;top:5px;right:6px;color:var(--gold)}
+#spin .card .tx{font-size:10px;color:var(--dim);line-height:1.3}
+#spin .card.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+#spin .card.kept::after{content:"KEPT";position:absolute;bottom:4px;right:6px;font-size:9px;color:var(--accent)}
+#spin .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#spin .end{background:#14302c;border-color:var(--accent);font-weight:600;padding:8px 14px}
+#spin .log{font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:150px;overflow:auto;border-top:1px solid var(--line);padding-top:6px}
+#spin .banner{font-family:var(--display);font-size:18px;padding:8px 10px;border-radius:4px}
+#spin .banner.won{background:#173a22;color:var(--good)}
+#spin .banner.lost{background:#3a1720;color:var(--bad)}
+
+</style>
+
+<div class="top">
+  <h1>Night War</h1>
+  <div class="res" id="res"></div>
+  <span class="sp"></span>
+  <label>Spinner rules <select id="spinRules"></select></label>
+  <label>Seed <input id="seed" type="number" value="1" style="width:64px"></label>
+  <button id="newGame">New war</button>
+</div>
+<div class="wrap">
+  <div class="stage">
+    <div class="hint" id="hint"></div>
+    <svg id="map" viewBox="0 0 1000 520" role="img" aria-label="City map"></svg>
+    <canvas id="field" width="1000" height="440" hidden></canvas>
+    <div class="row" id="battleBar" hidden>
+      <button class="go" id="goBtn">Go (Space)</button>
+      <button id="speedBtn">Speed 1×</button>
+      <button id="retreatBtn" class="danger">Retreat</button>
+      <span class="note" id="battleInfo"></span>
+    </div>
+    <div id="spin" hidden>
+      <div class="row" style="justify-content:space-between"><h2 id="sp_title"></h2><button id="sp_retreat" class="danger">Retreat</button></div>
+      <div class="boardbox"><div class="board" id="sp_board"></div></div>
+      <div id="sp_banner"></div>
+      <div class="stats">
+        <span>HP <b id="sp_hp"></b></span><span>Energy <b id="sp_en"></b></span><span>Turn <b id="sp_turn"></b></span><span>Waves left <b id="sp_waves"></b></span>
+      </div>
+      <div class="forecast" id="sp_forecast"></div>
+      <div class="hand" id="sp_hand"></div>
+      <div class="row">
+        <button class="end" id="sp_endBtn">END TURN (Space)</button>
+        <button id="sp_undo">Undo (Z)</button>
+        <button id="sp_handMove"></button>
+        <span class="note" id="sp_handNote"></span>
+      </div>
+      <p class="note">Pick a card (1-6), then click a lane. Q / E turn the wheel. Yellow ring = the enemy a gun shoots; × = dies this turn; red tag = HP you lose. Slice corner number = END TURNs left.</p>
+      <div class="log" id="sp_log"></div>
+    </div>
+  </div>
+  <div class="side">
+    <div id="banner"></div>
+    <div class="box" id="orders"></div>
+    <div class="box"><h2>Cell</h2><div class="ops" id="roster"></div></div>
+    <div class="box"><h2 id="kitTitle">Kit</h2><div class="cards" id="kit"></div></div>
+    <details class="box"><summary>How it works</summary><p class="note">
+      <b>The war.</b> You hold the HIDEOUT (left); the corp holds the city and its HQ (right). Each night pick one order: INFILTRATE a corp district next to yours (a fight), SABOTAGE a corp factory next to yours (its units skip the next raid), RECRUIT, or LIE LOW (Heat −2). Take 3 KEY districts to open the HQ; take the HQ to win.<br>
+      <b>Raids.</b> The corp raids on a clock (shown top). Its factories feed it: Barracks → troopers, Foundry → heavies, Drone Hub → drones; Heat adds troopers. Take or sabotage factories to starve it. It hits your district nearest a factory; if enough get through, that district falls (the HIDEOUT has 20 integrity; at 0 the war is lost). An ARMORY you hold adds a free turret to every raid; a CLINIC heals the wounded faster.<br>
+      <b>Two modes.</b> INFILTRATION is the spinner: your wheel on the left, the district's waves walk in from the right; turn the wheel, install slices and play cards from a deck your squad brings (each operative adds its cards; pick the squad by clicking operatives on the map screen, up to 4). The district type sets the waves (Foundry: tough units; Drone hub: drifters; Key vaults and the HQ: long fights). Losing half your HP wounds one of the squad; losing the fight wounds them all. RAIDS are the tower defense: place operatives and raid-kit cards (turrets, walls, mines, decoys) on the field, then the waves run on their own, pausing between waves. A downed operative is wounded for 2 nights; hurt again while wounded, they die.<br><b>War pressure.</b> Every raid is bigger (+1 trooper per 3 raids fought). Every 4th raid hits the HIDEOUT with every unsabotaged factory, and wounded operatives defend it. A raid you hold leaves that district alone for the next raid; a raid you lose takes the district (it comes back fortified with extra guards), KILLS every operative downed in it, and the next raid aims at your front district nearest home. Sabotage costs Heat +2, hides one operative until the raid, and cannot hit the same factory two raids running. The spinner rules can be switched (top bar) to try each combat lab idea inside the war.</p></details>
+    <div class="box"><h2>Log</h2><div class="log" id="log"></div></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ===== Spinner (generated from combat_lab.html by build_spin.py) ===== */
+const Spin=(()=>{
+const L=6;
+const KINDS={walker:{hp:2,lab:"W"},tough:{hp:3,lab:"T"},drifter:{hp:2,lab:"D"}};
+const CARDS={
+  GUN:{cost:1,t:"lane",tx:"Install a gun (1 HP). Shoots the nearest enemy in its lane every END TURN."},
+  SHIELD:{cost:1,t:"lane",tx:"Install a shield (2 HP). Each hit costs it 1 HP."},
+  DECOY:{cost:1,t:"lane",tx:"Blocks every hit on its lane this END TURN, then goes."},
+  REPEL:{cost:1,t:"lane",tx:"Push the lane's front enemy back 1 column now."},
+  ZAP:{cost:1,t:"lane",tx:"Deal 2 to the lane's front enemy now."},
+  AMP:{cost:1,t:"lane",tx:"Guns in this lane and the one below deal +1 this END TURN."},
+  EXTEND:{cost:1,t:"lane",tx:"Slices in this lane and its neighbours last 1 END TURN longer."},
+  HARDEN:{cost:0,t:"none",tx:"Every slice takes its first hit free this END TURN."},
+  CHARGE:{cost:0,t:"none",tx:"+1 energy now."},
+  BRACE:{cost:1,t:"lane",tx:"Hits on this lane cost nothing this END TURN."}
+};
+const CARD_ORDER=Object.keys(CARDS);
+const BASE={cols:6,entry:6,life:2,rotation:true,free:1,stepCost:1,maxSteps:3,twin:false,energy:2,hand:5,handMove:"swap",
+  gunDmg:1,pierce:false,momentum:false,scrap:false,scrapCap:2,spent:true,emptyHit:3,waves:12,wmin:4,wmax:5,tough:20,drifter:15,hp:32,
+  fixed:"",forecast:true,deck:{GUN:5,SHIELD:4,DECOY:1,REPEL:2,ZAP:0,AMP:2,EXTEND:2,HARDEN:2,CHARGE:2,BRACE:0}};
+const PRESETS={
+  hybrid:{name:"P4 Hybrid (slice cards on the lane wheel)",note:"Last build. Slices last 2 END TURNs, one free wheel turn, 6 columns of warning. Testers: 5/10, guns are just walls, first turns idle.",cfg:{}},
+  salvage:{name:"NEW: Salvage (kills pay, guns build momentum)",note:"Hybrid plus three answers to the testers: a kill gives +1 energy next turn (max 2), a gun that stays in its lane gains +1 damage per END TURN (max +2; turning its ring resets it), and enemies enter at column 4 so turn 1 matters. Turning now costs offense.",
+    cfg:{momentum:true,scrap:true,entry:4,cols:6,hp:30,wmin:4,wmax:5,deck:{GUN:6,SHIELD:4,DECOY:1,REPEL:2,ZAP:1,AMP:1,EXTEND:2,HARDEN:1,CHARGE:0,BRACE:0}}},
+  twin:{name:"NEW: Twin rings (guns outside, shields inside)",note:"Two rings turn on their own: guns go on the outer ring, shields and decoys on the inner ring, one free step per ring each turn. Hits take the inner slice first. Re-aim guns and re-place shields separately.",
+    cfg:{twin:true,cols:5,entry:5,hp:30,energy:2,hand:4,wmin:3,wmax:4,deck:{GUN:6,SHIELD:5,DECOY:1,REPEL:1,ZAP:0,AMP:1,EXTEND:2,HARDEN:1,CHARGE:1,BRACE:0}}},
+  slice:{name:"P2 Slice install (approximation)",note:"Two columns (outer, inner), slices last 1 END TURN, no turning. Approximates proto_slice on lanes: guns hit every enemy in their lane, as there.",
+    cfg:{pierce:true,cols:2,entry:2,life:1,rotation:false,energy:2,hand:4,waves:8,wmin:2,wmax:3,drifter:0,hp:32,emptyHit:3,deck:{GUN:4,SHIELD:4,DECOY:1,REPEL:2,ZAP:0,AMP:2,EXTEND:2,HARDEN:2,CHARGE:2,BRACE:0}}},
+  lanes:{name:"P3 Lane wheel",note:"Slices stay until destroyed, one free wheel turn, 1 energy. Testers: easy is solved, hard is a slow loss.",
+    cfg:{life:0,energy:1,hand:4,hp:27,wmin:3,wmax:4,deck:{GUN:4,SHIELD:3,DECOY:0,REPEL:2,ZAP:0,AMP:0,EXTEND:0,HARDEN:0,CHARGE:0,BRACE:0}}},
+  tower:{name:"P1 Fixed tower",note:"The wheel is pre-built (G G S G S -) and indestructible; enemies stay at the wall and keep hitting until killed. Cards act: ZAP, REPEL, BRACE. Shields block, guns do not.",
+    cfg:{fixed:"GGSGS-",cols:3,entry:3,life:0,spent:false,energy:2,hand:3,waves:5,wmin:5,wmax:6,drifter:0,hp:56,emptyHit:2,deck:{GUN:0,SHIELD:0,DECOY:0,REPEL:3,ZAP:4,AMP:0,EXTEND:0,HARDEN:0,CHARGE:0,BRACE:3}}}
+};
+const LEVERS=[
+  ["cols","Columns (lookahead)","n",1,8],["entry","Enemies enter at column","n",1,8],["life","Slice lifetime (0 = until destroyed)","n",0,6],
+  ["rotation","Wheel turns","b"],["free","Free steps per turn","n",0,3],["stepCost","Energy per extra step","n",0,3],["maxSteps","Max steps per turn","n",1,3],
+  ["twin","Twin rings","b"],["energy","Energy per turn","n",0,6],["hand","Hand size","n",1,8],["handMove","Hand move","s",["none","swap","keep"]],
+  ["gunDmg","Gun damage","n",1,4],["pierce","Guns hit every enemy in the lane","b"],["momentum","Gun momentum","b"],["scrap","Kills pay energy","b"],["spent","Enemy is spent when it hits","b"],
+  ["emptyHit","HP lost per hit on an empty socket","n",1,8],["waves","Waves","n",1,20],["wmin","Enemies per wave, min","n",1,8],["wmax","Enemies per wave, max","n",1,8],
+  ["tough","Tough enemies %","n",0,100],["drifter","Drifters %","n",0,100],["hp","Your HP","n",1,120],["fixed","Fixed tower (G/S/- x6, empty = none)","t"],["forecast","Show HP forecast","b"]
+];
+
+/* ---------- RNG ---------- */
+function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+function rint(s,a,b){return a+Math.floor(rnd(s)*(b-a+1))}
+function shuffle(s,arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(rnd(s)*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+const clone=o=>structuredClone(o);
+
+/* ---------- Engine ---------- */
+let cfg=null, presetKey="salvage";
+function mkCfg(key){const p=PRESETS[key];const c=clone(BASE);Object.assign(c,clone(p.cfg));c.deck=Object.assign({},BASE.deck,p.cfg.deck||{});return c}
+function ringOf(kind){return cfg.twin&&(kind==="SHIELD"||kind==="DECOY")?1:0}
+function newFight(seed){
+  const s={rng:(seed*2654435761)|0,hp:cfg.hp,turn:1,enemies:[],nextId:1,waves:[],nextWave:0,rings:[Array(L).fill(null),Array(L).fill(null)],
+    draw:[],discard:[],hand:[],uid:1,spent:0,bonus:0,net:[0,0],amp:[],brace:[],harden:false,swapUsed:false,keep:-1,outcome:"",log:[],kills:0,hpLost:0};
+  for(let i=0;i<cfg.fixed.length&&i<L;i++){const ch=cfg.fixed[i].toUpperCase();if(ch==="G")s.rings[0][i]={k:"gun",hp:Infinity,life:Infinity,fixed:true,streak:0};if(ch==="S")s.rings[0][i]={k:"shield",hp:Infinity,life:Infinity,fixed:true,streak:0}}
+  for(let w=0;w<cfg.waves;w++){const n=rint(s,Math.min(cfg.wmin,cfg.wmax),Math.max(cfg.wmin,cfg.wmax));const lanes=shuffle(s,[...Array(L).keys()]);const wave=[];
+    for(let i=0;i<n;i++){const lane=i<L?lanes[i]:rint(s,0,L-1);let kind="walker";if(w>0){const r=rnd(s)*100;if(r<cfg.tough)kind="tough";else if(r<cfg.tough+cfg.drifter)kind="drifter"}wave.push({lane,kind})}
+    s.waves.push(wave)}
+  for(const k of CARD_ORDER)for(let i=0;i<(cfg.deck[k]||0);i++)s.draw.push({id:s.uid++,k});
+  shuffle(s,s.draw);
+  const gi=s.draw.findIndex(c=>c.k==="GUN");if(gi>=0){const [g]=s.draw.splice(gi,1);s.draw.push(g)} // opening hand holds a gun
+  spawn(s);drawCards(s,cfg.hand);
+  return s;
+}
+function spawn(s){if(s.nextWave>=s.waves.length)return;for(const e of s.waves[s.nextWave]){const k=KINDS[e.kind];s.enemies.push({id:s.nextId++,lane:e.lane,col:Math.min(cfg.entry,cfg.cols),hp:k.hp,kind:e.kind})}s.nextWave++}
+function drawCards(s,n){for(let i=0;i<n;i++){if(!s.draw.length){if(!s.discard.length)return;s.discard.sort((a,b)=>a.id-b.id);s.draw=shuffle(s,s.discard);s.discard=[]}s.hand.push(s.draw.pop())}}
+function rotCost(s){let c=0;for(const n of s.net)c+=Math.max(0,Math.abs(n)-cfg.free)*cfg.stepCost;return c}
+function energyMax(s){return cfg.energy+s.bonus}
+function avail(s){return energyMax(s)-s.spent-rotCost(s)}
+function front(s,lane){let best=null;for(const e of s.enemies)if(e.lane===lane&&(!best||e.col<best.col||(e.col===best.col&&e.id<best.id)))best=e;return best}
+function canPlay(s,ci){const c=s.hand[ci];return c&&!s.outcome&&CARDS[c.k].cost<=avail(s)}
+function play(s,ci,lane){
+  const c=s.hand[ci];const def=CARDS[c.k];if(!canPlay(s,ci))return false;
+  if(def.t==="lane"&&(lane==null))return false;
+  if((c.k==="GUN"||c.k==="SHIELD"||c.k==="DECOY")){const r=ringOf(c.k);const cur=s.rings[r][lane];if(cur&&cur.fixed)return false;
+    const life=c.k==="DECOY"?1:(cfg.life>0?cfg.life:Infinity);
+    s.rings[r][lane]=c.k==="GUN"?{k:"gun",hp:1,life,streak:0}:c.k==="SHIELD"?{k:"shield",hp:2,life,streak:0}:{k:"decoy",hp:1,life,streak:0}}
+  else if(c.k==="REPEL"){const e=front(s,lane);if(!e)return false;e.col=Math.min(e.col+1,cfg.cols)}
+  else if(c.k==="ZAP"){const e=front(s,lane);if(!e)return false;e.hp-=2;if(e.hp<=0){s.enemies=s.enemies.filter(x=>x!==e);s.kills++;s.turnKills=(s.turnKills||0)+1}}
+  else if(c.k==="AMP"){s.amp.push(lane,(lane+1)%L)}
+  else if(c.k==="EXTEND"){for(const r of s.rings)for(const d of[-1,0,1]){const sl=r[(lane+d+L)%L];if(sl&&isFinite(sl.life))sl.life++}}
+  else if(c.k==="HARDEN"){s.harden=true}
+  else if(c.k==="CHARGE"){s.bonus++}
+  else if(c.k==="BRACE"){s.brace.push(lane)}
+  s.spent+=def.cost;s.hand.splice(ci,1);s.discard.push(c);if(ci===s.keep)s.keep=-1;else if(ci<s.keep)s.keep--;
+  return true;
+}
+function rotate(s,ring,dir){
+  if(!cfg.rotation||s.outcome)return false;if(ring===1&&!cfg.twin)return false;
+  const n=s.net[ring]+dir;if(Math.abs(n)>cfg.maxSteps)return false;
+  const old=s.net[ring];s.net[ring]=n;if(avail(s)<0){s.net[ring]=old;return false}
+  const r=s.rings[ring];const nr=Array(L).fill(null);for(let i=0;i<L;i++)nr[(i+dir+L)%L]=r[i];s.rings[ring]=nr;
+  if(!cfg.twin)s.rings[1]=Array(L).fill(null);
+  return true;
+}
+function resolve(s){
+  const ev={shots:[],hits:[],hpLost:0,kills:0,moves:{}};
+  s.turnKills=s.turnKills||0;
+  // 1. guns fire, top lane first
+  for(let lane=0;lane<L;lane++){const g=s.rings[0][lane];if(!g||g.k!=="gun")continue;
+    const tg=cfg.pierce?s.enemies.filter(x=>x.lane===lane).sort((a,b)=>a.col-b.col||a.id-b.id):[front(s,lane)].filter(Boolean);
+    for(const e of tg){
+    let dmg=cfg.gunDmg+(s.amp.includes(lane)?1:0)+(cfg.momentum&&!g.fixed?Math.min(s.net[0]!==0?0:g.streak,2):0);
+    e.hp-=dmg;const kill=e.hp<=0;ev.shots.push({lane,eid:e.id,dmg,kill});
+    if(kill){s.enemies=s.enemies.filter(x=>x!==e);ev.kills++;s.turnKills++}}}
+  // 2. enemies on column 1 hit their socket
+  const atk=s.enemies.filter(e=>e.col<=1).sort((a,b)=>a.id-b.id);
+  for(const e of atk){const lane=e.lane;let what="hp",amt=0;
+    if(s.brace.includes(lane))what="absorbed";
+    else{const order=cfg.twin?[s.rings[1][lane],s.rings[0][lane]]:[s.rings[0][lane]];
+      const b=order.find(x=>x&&!(x.fixed&&x.k==="gun"));
+      if(b){if(b.k==="decoy")what="absorbed";else if(s.harden&&!b.hu){b.hu=true;what="absorbed"}else if(b.fixed){what="absorbed"}
+        else{b.hp-=1;what="slice";amt=1;if(b.hp<=0){for(const r of s.rings){const i=r.indexOf(b);if(i>=0)r[i]=null}}}}
+      else{amt=cfg.emptyHit;s.hp-=amt;ev.hpLost+=amt}}
+    ev.hits.push({lane,eid:e.id,what,amt});
+    if(cfg.spent)s.enemies=s.enemies.filter(x=>x!==e)}
+  // 3. the rest step left
+  for(const e of s.enemies){const from={lane:e.lane,col:e.col};if(e.col>1){e.col--;if(e.kind==="drifter")e.lane=(e.lane+1)%L}ev.moves[e.id]={from,to:{lane:e.lane,col:e.col}}}
+  // 4. lifetimes and momentum
+  for(let ri=0;ri<2;ri++){const r=s.rings[ri];for(let i=0;i<L;i++){const sl=r[i];if(!sl)continue;delete sl.hu;
+    if(sl.k==="gun")sl.streak=(s.net[ri]!==0?0:sl.streak)+1;
+    if(isFinite(sl.life)){sl.life--;if(sl.life<=0)r[i]=null}}}
+  // 5. next wave
+  spawn(s);
+  s.kills+=ev.kills;s.hpLost+=ev.hpLost;
+  if(s.hp<=0)s.outcome="lost";else if(s.nextWave>=s.waves.length&&!s.enemies.length)s.outcome="won";
+  return ev;
+}
+function endTurn(s){
+  const ev=resolve(s);
+  const keepCard=s.keep>=0?s.hand[s.keep]:null;
+  for(const c of s.hand)if(c!==keepCard)s.discard.push(c);
+  s.hand=keepCard?[keepCard]:[];s.keep=-1;
+  s.bonus=cfg.scrap?Math.min(s.turnKills,cfg.scrapCap):0;s.turnKills=0;
+  s.spent=0;s.net=[0,0];s.amp=[];s.brace=[];s.harden=false;s.swapUsed=false;
+  if(!s.outcome){s.turn++;drawCards(s,cfg.hand-s.hand.length)}
+  return ev;
+}
+function swapCard(s,ci){if(cfg.handMove!=="swap"||s.swapUsed||!s.hand[ci])return false;const [c]=s.hand.splice(ci,1);s.discard.push(c);drawCards(s,1);s.swapUsed=true;return true}
+
+/* ---------- UI state ---------- */
+let S=null, undoStack=[], sel=-1, hoverLane=null, mode="", lastLog="";
+const $=id=>document.getElementById("sp_"+id);
+function snap(){undoStack.push(clone(S))}
+function act(fn){snap();if(!fn()){undoStack.pop();return}render()}
+function start(seed){S=newFight(seed);undoStack=[];sel=-1;mode="";lastLog="Fight started. Enemies enter on the right.";render()}
+
+function view(){ // state to draw + forecast events
+  let base=S;
+  if(sel>=0&&hoverLane!=null&&CARDS[S.hand[sel]?.k]?.t==="lane"){const t=clone(S);if(play(t,sel,hoverLane))base=t}
+  const f=clone(base);const ev=resolve(f);return{st:base,ev}
+}
+function render(){
+  const {st,ev}=view();
+  const twin=cfg.twin;const rings=twin?2:1;
+  const b=$("board");b.innerHTML="";
+  b.style.gridTemplateColumns=`18px repeat(${rings},var(--cell)) repeat(${cfg.cols},var(--cell)) var(--cell)`;
+  // header
+  b.append(el("div","colhead",""));
+  for(let r=0;r<rings;r++){const h=el("div","colhead",twin?(r===0?"guns":"shields"):"wheel");b.append(h)}
+  for(let c=1;c<=cfg.cols;c++)b.append(el("div","colhead","col "+c));
+  b.append(el("div","colhead","next"));
+  // rotate up row
+  b.append(el("div",""));
+  for(let r=0;r<rings;r++)b.append(rotBox(r,-1));
+  for(let c=0;c<=cfg.cols;c++)b.append(el("div",""));
+  const shotsBy={},hitsBy={};for(const s of ev.shots)shotsBy[s.eid]=s;for(const h of ev.hits)(hitsBy[h.lane]=hitsBy[h.lane]||[]).push(h);
+  const hitE={};for(const h of ev.hits)hitE[h.eid]=h;
+  const nextWave=st.waves[st.nextWave]||[];
+  for(let lane=0;lane<L;lane++){
+    b.append(el("div","lanelab",String(lane+1)));
+    for(let r=0;r<rings;r++){
+      const ringIdx=twin?(r===0?0:1):0;
+      const cell=el("div","cell sock");const sl=st.rings[ringIdx][lane];
+      if(sl){const d=el("div","slice "+sl.k+(sl.fixed?" fixed":""));d.append(document.createTextNode(sl.k==="gun"?"G":sl.k==="shield"?"S":"D"));
+        const meta=[];if(!sl.fixed&&sl.k!=="decoy")meta.push(sl.hp+"hp");if(isFinite(sl.life))meta.push(sl.life+"t");
+        if(sl.k==="gun"&&cfg.momentum&&!sl.fixed){const bon=Math.min(st.net[0]!==0?0:sl.streak,2);if(bon)meta.push("+"+bon)}
+        const m=el("div","meta",meta.join(" "));d.append(m);
+        if(isFinite(sl.life)&&sl.life===1)d.classList.add("dying");cell.append(d)}
+      // tags on the socket the hits land on
+      if(ringIdx===(twin?1:0)||(!twin)){const hs=hitsBy[lane]||[];const hpL=hs.filter(h=>h.what==="hp").reduce((a,h)=>a+h.amt,0);const slL=hs.filter(h=>h.what==="slice").length;const ab=hs.filter(h=>h.what==="absorbed").length;
+        if(r===rings-1){if(hpL)cell.append(el("span","tag hp","-"+hpL));else if(slL)cell.append(el("span","tag sl","hit "+slL));else if(ab)cell.append(el("span","tag ok","block "+ab))}}
+      laneTarget(cell,lane,ringIdx);b.append(cell)}
+    for(let c=1;c<=cfg.cols;c++){const cell=el("div","cell");const box=el("div","ens");
+      for(const e of st.enemies.filter(x=>x.lane===lane&&x.col===c).sort((a,b)=>a.id-b.id)){
+        const d=el("div","en "+e.kind);const sp=el("span","",String(e.hp));d.append(sp);
+        const sh=shotsBy[e.id];if(sh){d.classList.add("target");if(sh.kill)d.classList.add("dies")}
+        d.title=`${e.kind} ${e.hp} HP`+(sh?` · shot for ${sh.dmg}`:"")+(hitE[e.id]?" · hits the wheel":"");
+        box.append(d)}
+      cell.append(box);
+      if(st.enemies.some(x=>x.lane===lane&&x.col===c&&x.kind==="drifter"&&c>1))cell.append(el("span","arrow","↙"));
+      laneTarget(cell,lane,-1);b.append(cell)}
+    const inc=el("div","cell inc");const box=el("div","ens");for(const e of nextWave.filter(x=>x.lane===lane)){const d=el("div","en ghost "+e.kind);d.append(el("span","",String(KINDS[e.kind].hp)));box.append(d)}inc.append(box);b.append(inc);
+  }
+  b.append(el("div",""));for(let r=0;r<rings;r++)b.append(rotBox(r,1));
+  // side
+  $("hp").textContent=S.hp+" / "+cfg.hp;$("en").textContent=avail(st)+" / "+energyMax(st);$("turn").textContent=S.turn;$("waves").textContent=(S.waves.length-S.nextWave);
+  $("forecast").innerHTML=cfg.forecast&&!S.outcome?(ev.hpLost?`This END TURN: <span class="n">-${ev.hpLost} HP</span> · ${ev.kills} kills`:`This END TURN: <span class="z">0 HP</span> · ${ev.kills} kills`)+(sel>=0&&hoverLane!=null?" (with this play)":""):"";
+  $("banner").innerHTML=S.outcome?`<div class="banner ${S.outcome}">${S.outcome==="won"?"Won":"Lost"} on turn ${S.turn}. HP lost ${S.hpLost}, kills ${S.kills}. Press R or New fight.</div>`:"";
+  const h=$("hand");h.innerHTML="";
+  S.hand.forEach((c,i)=>{const d=CARDS[c.k];const bt=el("button","card"+(i===sel?" sel":"")+(i===S.keep?" kept":""));
+    bt.innerHTML=`<span class="nm">${i+1}. ${c.k}</span><span class="cs">${d.cost}⚡</span><span class="tx">${d.tx}</span>`;
+    bt.disabled=!S.outcome&&mode===""&&!canPlay(S,i)&&cfg.handMove==="none";
+    if(mode===""&&!canPlay(S,i))bt.style.opacity=.55;
+    bt.onclick=()=>cardClick(i);h.append(bt)});
+  const hm=$("handMove");
+  if(cfg.handMove==="none"){hm.hidden=true;$("handNote").textContent=""}
+  else{hm.hidden=false;
+    if(cfg.handMove==="swap"){hm.textContent=mode==="swap"?"Pick a card to swap…":"Swap a card (S)";hm.disabled=S.swapUsed||!!S.outcome;$("handNote").textContent=S.swapUsed?"Swap used this turn.":"Once a turn: discard one card, draw one."}
+    else{hm.textContent=mode==="keep"?"Pick a card to keep…":"Keep a card (K)";hm.disabled=!!S.outcome;$("handNote").textContent="One card stays in your hand at END TURN."}}
+  $("endBtn").disabled=!!S.outcome;$("undo").disabled=!undoStack.length;
+  $("log").textContent=lastLog;
+}
+function rotBox(r,dir){const box=el("div","rot");const ring=cfg.twin?r:0;
+  if(!cfg.rotation){return box}
+  const n=S.net[ring]+dir;const extra=Math.max(0,Math.abs(n)-cfg.free)-Math.max(0,Math.abs(S.net[ring])-cfg.free);
+  const label=(dir<0?"▲":"▼")+" "+(extra>0?extra*cfg.stepCost+"⚡":extra<0?"refund":"free");
+  const bt=el("button","",label);bt.title=dir<0?"Turn up (Q"+(cfg.twin&&ring===1?" / A":"")+")":"Turn down (E)";
+  bt.onclick=()=>act(()=>rotate(S,ring,dir));
+  if(Math.abs(n)>cfg.maxSteps||S.outcome)bt.disabled=true;
+  box.append(bt);return box}
+function laneTarget(cell,lane,ringIdx){
+  if(sel<0)return;const c=S.hand[sel];if(!c||CARDS[c.k].t!=="lane")return;
+  cell.classList.add("lanehot");
+  cell.onmouseenter=()=>{if(hoverLane!==lane){hoverLane=lane;render()}};
+  cell.onclick=()=>{const ci=sel;const k=S.hand[ci].k;sel=-1;hoverLane=null;act(()=>{const ok=play(S,ci,lane);if(ok)lastLog=`Played ${k} on lane ${lane+1}.`;return ok})};
+}
+function cardClick(i){
+  if(S.outcome)return;
+  if(mode==="swap"){mode="";const k=S.hand[i].k;undoStack=[];if(swapCard(S,i))lastLog=`Swapped ${k}.`;render();return}
+  if(mode==="keep"){mode="";S.keep=S.keep===i?-1:i;render();return}
+  if(!canPlay(S,i))return;
+  const c=S.hand[i];
+  if(CARDS[c.k].t==="none"){sel=-1;act(()=>{const ok=play(S,i,null);if(ok)lastLog=`Played ${c.k}.`;return ok});return}
+  sel=sel===i?-1:i;hoverLane=null;render();
+}
+function doEnd(){
+  if(S.outcome)return;sel=-1;hoverLane=null;mode="";
+  const before=S.hp;const ev=endTurn(S);undoStack=[];
+  const parts=[`Turn ${S.outcome?S.turn:S.turn-1}: guns hit ${ev.shots.length}, killed ${ev.kills}.`];
+  const hp=ev.hits.filter(h=>h.what==="hp").length,sl=ev.hits.filter(h=>h.what==="slice").length,ab=ev.hits.filter(h=>h.what==="absorbed").length;
+  parts.push(`${ev.hits.length} reached the wheel: ${sl} hit slices, ${ab} were blocked, ${hp} hit you (-${ev.hpLost} HP).`);
+  if(cfg.scrap&&S.bonus)parts.push(`Salvage: +${S.bonus} energy this turn.`);
+  lastLog=parts.join(" ")+"\n"+lastLog.split("\n").slice(0,6).join("\n");
+  render();
+}
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+let active=false, onEnd=null, title="";
+function show(c,seed,ttl,cb){cfg=c;title=ttl;onEnd=cb;active=true;start(seed);post()}
+const _render=render;
+render=function(){_render();post()};
+function post(){
+  if(!active||!S)return;
+  $("title").textContent=title;
+  if(S.outcome){const b=$("banner");b.innerHTML="";const d=el("div","banner "+S.outcome,(S.outcome==="won"?"District taken":"Squad driven off")+` on turn ${S.turn}. HP lost ${S.hpLost} of ${cfg.hp}.`);const c=el("button","end","Continue (Space)");c.onclick=finish;b.append(d,c)}
+}
+function finish(){if(!active||!S||!S.outcome)return;active=false;const r={won:S.outcome==="won",hpLost:S.hpLost,hp:cfg.hp};onEnd&&onEnd(r)}
+function retreat(){if(!active||!S)return;S.outcome="lost";render()}
+$("endBtn").onclick=()=>{if(S&&S.outcome)finish();else doEnd()};
+$("undo").onclick=()=>{if(undoStack.length){S=undoStack.pop();sel=-1;mode="";render()}};
+$("handMove").onclick=()=>{mode=mode?"":cfg.handMove;sel=-1;render()};
+$("retreat").onclick=retreat;
+document.querySelector("#spin .boardbox").addEventListener("mouseleave",()=>{if(hoverLane!=null){hoverLane=null;render()}});
+document.addEventListener("keydown",e=>{
+  if(!active||e.target.closest("input,select,textarea"))return;
+  const k=e.key.toLowerCase();
+  if(k===" "){e.preventDefault();if(S.outcome)finish();else doEnd()}
+  else if(k==="z"){$("undo").click()}
+  else if(k==="escape"){sel=-1;mode="";hoverLane=null;render()}
+  else if(k==="q"||k==="arrowup"){e.preventDefault();act(()=>rotate(S,0,-1))}
+  else if(k==="e"||k==="arrowdown"){e.preventDefault();act(()=>rotate(S,0,1))}
+  else if(k==="a"&&cfg.twin){act(()=>rotate(S,1,-1))}
+  else if(k==="d"&&cfg.twin){act(()=>rotate(S,1,1))}
+  else if(k==="s"&&cfg.handMove==="swap"&&!S.swapUsed){mode="swap";render()}
+  else if(k==="k"&&cfg.handMove==="keep"){mode="keep";render()}
+  else if(/^[1-8]$/.test(k)){const i=+k-1;if(i<S.hand.length)cardClick(i)}
+});
+return{show,mkCfg,PRESETS,CARDS,get S(){return S},get active(){return active},
+  test:{newFight,resolve,endTurn,play,canPlay,rotate,clone,setCfg:c=>{cfg=c}}};
+})();
+</script>
+<script>
+"use strict";
+/* ================= data ================= */
+const ROWS=5, COLS=12, DT=0.1;
+const OPS={
+  ENFORCER:{n:"Enforcer",l:"E",hp:16,dmg:3,rng:1.1,cd:1.0,spd:0.8,tx:"Tough melee. Holds a row."},
+  GUNNER:{n:"Gunner",l:"G",hp:8,dmg:2,rng:4,cd:0.9,spd:0.8,tx:"Shoots 4 cells down its row."},
+  HACKER:{n:"Hacker",l:"H",hp:7,dmg:1,rng:3,cd:1.2,spd:0.8,hack:true,tx:"Every 4 s jams the nearest corp turret or drone (±1 row) for 2.5 s."},
+  GHOST:{n:"Ghost",l:"S",hp:8,dmg:3,rng:1.1,cd:0.8,spd:1.3,stealth:true,tx:"Unseen until it strikes; first hit ×3."},
+  MEDIC:{n:"Medic",l:"M",hp:8,dmg:1,rng:2,cd:1.2,spd:0.8,heal:2,tx:"Heals the most hurt ally within 1.5 cells, ±1 row."},
+  SAPPER:{n:"Sapper",l:"X",hp:10,dmg:2,rng:1.1,cd:1,spd:0.9,vsStruct:3,tx:"×3 damage to turrets, walls and the Core."}
+};
+const CORP={
+  TROOPER:{n:"Trooper",l:"t",hp:6,dmg:2,rng:2.5,cd:1,spd:0.7,breach:1},
+  HEAVY:{n:"Heavy",l:"H",hp:18,dmg:3,rng:1.1,cd:1.2,spd:0.45,breach:3},
+  DRONE:{n:"Drone",l:"d",hp:4,dmg:1,rng:1.1,cd:0.6,spd:1.4,fly:true,breach:1},
+  SNIPER:{n:"Sniper",l:"s",hp:5,dmg:3,rng:7,cd:2,spd:0.5,breach:1},
+  TURRET:{n:"Turret",l:"T",hp:12,dmg:3,rng:4,cd:1,spd:0,struct:true},
+  WALL:{n:"Wall",l:"W",hp:20,dmg:0,rng:0,cd:9,spd:0,struct:true,wall:true},
+  CORE:{n:"Core",l:"★",hp:30,dmg:0,rng:0,cd:9,spd:0,struct:true,core:true,wide:true}
+};
+const OURS={ // our structures from kit cards
+  TURRET:{n:"Turret",l:"T",hp:8,dmg:2,rng:3.5,cd:1,spd:0,struct:true},
+  WALL:{n:"Wall",l:"W",hp:18,dmg:0,rng:0,cd:9,spd:0,struct:true,wall:true},
+  DECOY:{n:"Decoy",l:"D",hp:8,dmg:0,rng:0,cd:9,spd:0,struct:true,decoy:true},
+  MINE:{n:"Mine",l:"✱",hp:1,dmg:6,rng:0,cd:9,spd:0,struct:true,mine:true,hidden:true}
+};
+const KIT={
+  TURRET:{tx:"Place a turret in your zone: 8 HP, shoots 3.5 cells.",t:"zone"},
+  WALL:{tx:"Place a wall in your zone: 18 HP, blocks walkers (drones fly over).",t:"zone"},
+  MINE:{tx:"Hidden mine: 6 damage to every enemy within 1 cell when one steps on it.",t:"mine"},
+  DECOY:{tx:"A beacon: corp units in its row and the rows beside it shoot it first.",t:"zone"},
+  SMOKE:{tx:"Smoke a row: corp units in it cannot shoot for 4 s.",t:"row"},
+  EMP:{tx:"Jam every corp turret and drone within 1.5 cells (±1 row) for 5 s.",t:"cell"},
+  HACK:{tx:"Turn one corp turret to your side for the rest of the fight.",t:"turret"},
+  FALLBACK:{tx:"Pull one operative out of the fight unhurt.",t:"op"}
+};
+const KIT_POOL=["TURRET","WALL","MINE","DECOY","SMOKE","EMP","HACK","FALLBACK"];
+const NODE_T={
+  HIDEOUT:{n:"Hideout",g:"⌂"},RELAY:{n:"Relay",g:"R"},KEY:{n:"Key vault",g:"⚿"},BARRACKS:{n:"Barracks",g:"B"},
+  FOUNDRY:{n:"Foundry",g:"F"},DRONEHUB:{n:"Drone hub",g:"D"},ARMORY:{n:"Armory",g:"A"},CLINIC:{n:"Clinic",g:"+"},HQ:{n:"Corp HQ",g:"HQ"}
+};
+/* Infiltration is the spinner: each operative in the squad brings spinner cards; the district sets the waves. */
+const SPIN_BASE={GUN:2,SHIELD:2};
+const OP_DECK={ENFORCER:{SHIELD:2,BRACE:1},GUNNER:{GUN:3},HACKER:{REPEL:1,ZAP:1,CHARGE:1},GHOST:{ZAP:2,DECOY:1},MEDIC:{HARDEN:1,EXTEND:1,SHIELD:1},SAPPER:{AMP:1,ZAP:1,GUN:1}};
+const SPIN_REWARDS=["AMP","EXTEND","HARDEN","DECOY","ZAP","CHARGE","REPEL","BRACE"];
+const DISTRICT_SPIN={RELAY:{waves:6,wmin:3,wmax:4,tough:10,drifter:10},CLINIC:{waves:6,wmin:3,wmax:4,tough:10,drifter:10},
+  ARMORY:{waves:7,wmin:3,wmax:4,tough:25,drifter:10},BARRACKS:{waves:8,wmin:4,wmax:5,tough:15,drifter:10},FOUNDRY:{waves:7,wmin:3,wmax:4,tough:45,drifter:5},
+  DRONEHUB:{waves:8,wmin:3,wmax:5,tough:10,drifter:50},KEY:{waves:9,wmin:4,wmax:5,tough:25,drifter:20},HQ:{waves:12,wmin:4,wmax:6,tough:30,drifter:25}};
+const SPIN_PRESETS=["salvage","twin","hybrid","lanes","slice"];
+const SOURCE={BARRACKS:[["TROOPER",3]],FOUNDRY:[["HEAVY",1]],DRONEHUB:[["DRONE",3]],HQ:[["TROOPER",2]]};
+const MAPDEF=[ // id,type,x,y,links
+  ["H","HIDEOUT",70,260,["A","B","C"]],
+  ["A","RELAY",230,120,["H","D","B"]],["B","CLINIC",230,260,["H","A","C","E"]],["C","RELAY",230,400,["H","B","F"]],
+  ["D","BARRACKS",400,90,["A","E","G"]],["E","KEY",400,260,["B","D","F","H2"]],["F","ARMORY",400,430,["C","E","I"]],
+  ["G","DRONEHUB",580,70,["D","H2","J"]],["H2","RELAY",580,210,["E","G","I","K"]],["I","FOUNDRY",580,360,["F","H2","L"]],
+  ["J","KEY",760,130,["G","K","M"]],["K","BARRACKS",760,280,["H2","J","L","M"]],["L","KEY",760,430,["I","K","M"]],
+  ["M","HQ",930,280,["J","K","L"]]
+];
+const CFG={startCash:6,recruitCost:6,hideoutHp:20,districtHp:10,raidEvery:3,raidEveryHot:2,hotHeat:8,heatPerTrooper:3,
+  alarmAt:20,alarmEvery:10,raidReach:3,squad:4,infilPause:15,handMax:4,drawPerPause:2,woundNights:2,growth:0.1,
+  raidGrow:0.34,hideoutEvery:4,deepAfterLoss:true,heldImmune:true,fortStep:1,lostRaidKills:true,woundedDefendHideout:true,sabotageHeat:2,sabotageAway:true,sabotageCooldown:1,
+  heat:{RELAY:2,CLINIC:2,ARMORY:2,KEY:3,BARRACKS:3,FOUNDRY:3,DRONEHUB:3,HQ:4},
+  startOps:["ENFORCER","GUNNER","HACKER","GHOST"],startKit:["TURRET","TURRET","WALL","MINE","SMOKE","EMP","HACK","FALLBACK"]};
+
+/* ================= rng ================= */
+function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+function rint(s,a,b){return a+Math.floor(rnd(s)*(b-a+1))}
+function shuffle(s,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(s)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const clone=o=>structuredClone(o);
+const $=id=>document.getElementById(id);
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+
+/* ================= campaign ================= */
+let G=null; // the war
+function newWar(seed){
+  const g={rng:(seed*2654435761)|0,night:1,cash:CFG.startCash,heat:0,hideoutHp:CFG.hideoutHp,raidIn:CFG.raidEvery,nodes:{},ops:[],kit:CFG.startKit.slice(),opId:1,
+    sabotaged:{},raids:0,lastLost:false,immune:{},sabCycle:{},log:[],over:"",offer:null,order:null,spinBonus:{}};
+  for(const [id,type,x,y,links] of MAPDEF)g.nodes[id]={id,type,x,y,links,owner:id==="H"?"us":"corp",tier:Math.round((x-70)/170)};
+  g.nodes.A.owner="us"; // a foothold so the first raid has a district to hit
+  for(const t of CFG.startOps)addOp(g,t);
+  g.offer=rollOffer(g);
+  logW(g,"Night 1. The Cell holds the Hideout and the Relay north of it. The corp raids in "+g.raidIn+" nights.");
+  return g;
+}
+function addOp(g,t){g.ops.push({id:g.opId++,t,wound:0,dead:false,kills:0,level:0})}
+function logW(g,t){g.log.unshift(t);g.log=g.log.slice(0,40)}
+function ours(g){return Object.values(g.nodes).filter(n=>n.owner==="us")}
+function adjCorp(g){const s=new Set();for(const n of ours(g))for(const m of n.links)if(g.nodes[m].owner==="corp")s.add(m);return[...s].sort()}
+function keys(g){return ours(g).filter(n=>n.type==="KEY").length}
+function healthy(g){return g.ops.filter(o=>!o.dead&&o.wound<=0&&!o.away)}
+function canSabotage(g,id){return !g.sabotaged[id]&&!(g.sabCycle[id]!==undefined&&g.sabCycle[id]>=g.raids-CFG.sabotageCooldown)}
+function sources(g){return Object.values(g.nodes).filter(n=>n.owner==="corp"&&SOURCE[n.type])}
+function rollOffer(g){const types=Object.keys(OPS);return[types[rint(g,0,types.length-1)],types[rint(g,0,types.length-1)]]}
+function dist(g,a,b){const seen={[a]:0};const q=[a];while(q.length){const c=q.shift();if(c===b)return seen[c];for(const m of g.nodes[c].links)if(!(m in seen)){seen[m]=seen[c]+1;q.push(m)}}return 99}
+function nearSource(g,pool){let best=null,bd=99;for(const n of pool){for(const s of sources(g)){const d=dist(g,n.id,s.id);if(d<bd){bd=d;best=n}}}return best}
+function hideoutRaid(g){return CFG.hideoutEvery>0&&(g.raids+1)%CFG.hideoutEvery===0}
+function raidTarget(g){const all=ours(g).sort((a,b)=>a.id<b.id?-1:1);
+  if(hideoutRaid(g))return g.nodes.H;
+  let pool=all.filter(n=>n.id!=="H");if(CFG.heldImmune){const p2=pool.filter(n=>!g.immune[n.id]);if(p2.length)pool=p2}
+  if(!pool.length)return g.nodes.H;
+  if(CFG.deepAfterLoss&&g.lastLost){const front=pool.filter(n=>n.links.some(m=>g.nodes[m].owner==="corp"));const f=(front.length?front:pool).map(n=>({n,d:dist(g,n.id,"H")})).sort((a,b)=>a.d-b.d||(a.n.id<b.n.id?-1:1))[0];return f.n}
+  return nearSource(g,pool)||g.nodes.H}
+function raidForce(g){const list=[];
+  const tgt=raidTarget(g);for(const s of sources(g)){if(g.sabotaged[s.id]||(tgt.id!=="H"&&dist(g,s.id,tgt.id)>CFG.raidReach))continue;for(const [t,n] of SOURCE[s.type])for(let i=0;i<n+(s.type!=="HQ"&&s.tier>=3?1:0);i++)list.push(t)}
+  for(let i=0;i<Math.floor(g.heat/CFG.heatPerTrooper);i++)list.push("TROOPER");
+  for(let i=0;i<Math.floor(g.raids*CFG.raidGrow);i++)list.push("TROOPER");
+  if(g.heat>=10)list.push("SNIPER");
+  return list}
+function income(g){let c=0;for(const n of ours(g)){if(n.type==="HIDEOUT")continue;c+=["BARRACKS","FOUNDRY","DRONEHUB"].includes(n.type)?2:1}return c}
+
+/* ---- garrisons ---- */
+function garrison(g,n){
+  const t=n.tier;const L=[];const add=(type,row,x)=>L.push({type,row,x});
+  add("CORE",2,11.3);
+  if(n.type==="RELAY"){add("TURRET",2,10.2);add("TROOPER",1,9.5);add("TROOPER",3,9.5)}
+  if(n.type==="CLINIC"){add("TROOPER",1,9.5);add("TROOPER",3,9.5);add("TROOPER",2,10.5)}
+  if(n.type==="ARMORY"){add("TURRET",1,10.2);add("TURRET",3,10.2);add("WALL",2,8.5);add("TROOPER",0,9.8);add("TROOPER",4,9.8)}
+  if(n.type==="BARRACKS"){for(const r of[0,1,3,4])add("TROOPER",r,9.6);add("TURRET",2,10.2);add("HEAVY",2,9.0)}
+  if(n.type==="FOUNDRY"){add("HEAVY",1,9.3);add("HEAVY",3,9.3);add("TURRET",2,10.4);add("WALL",0,9);add("WALL",4,9)}
+  if(n.type==="DRONEHUB"){for(const r of[0,1,2,3,4])add("DRONE",r,10);add("TURRET",2,10.6)}
+  if(n.type==="KEY"){add("SNIPER",2,10.6);add("TURRET",1,10);add("TURRET",3,10);add("WALL",2,8.8);add("TROOPER",0,9.6);add("TROOPER",4,9.6)}
+  if(n.type==="HQ"){add("SNIPER",1,10.8);add("SNIPER",3,10.8);for(const r of[0,1,3,4])add("TURRET",r,10.1);add("HEAVY",2,9.5);add("WALL",1,8.6);add("WALL",3,8.6);for(const r of[0,2,4])add("TROOPER",r,9.2)}
+  for(let i=0;i<Math.max(0,t-1)+(n.fort||0)*CFG.fortStep;i++)add("TROOPER",(i*2+1)%ROWS,9.2+((i%2)*0.5));
+  return L;
+}
+
+/* ================= battle engine (one field for both sides) ================= */
+function mkUnit(B,side,def,key,row,x,extra){const u={id:B.nextId++,side,key,def,row,x,hp:def.hp,maxhp:def.hp,cdLeft:0.2+((B.nextId%5)*0.07),stun:0,revealed:!def.stealth,hackCd:1.5,healCd:1,...(extra||{})};B.units.push(u);return u}
+function newBattle(g,mode,node){
+  const B={mode,node:node.id,t:0,units:[],nextId:1,smoke:Array(ROWS).fill(-1),fx:[],log:[],breach:0,over:"",paused:true,pauseIdx:0,pauses:[0],waves:[],downed:[],fell:[],
+    hand:[],draw:shuffle(g,g.kit.slice()),discard:[],squad:[],placed:{},nextAlarm:CFG.alarmAt,rngSeed:g.rng};
+  B.rng=(g.rng^0x5bd1e995)|0;
+  if(mode==="infil"){for(const e of garrison(g,node)){const u=mkUnit(B,"corp",CORP[e.type],e.type,e.row,e.x,{garrison:true});if(e.type==="CORE"&&node.type==="HQ"){u.hp=u.maxhp=70}}
+    for(let p=CFG.infilPause;p<120;p+=CFG.infilPause)B.pauses.push(p)}
+  else{const force=raidForce(g);const w=3;B.waves=[[],[],[]];force.forEach((t,i)=>B.waves[i%w].push(t));
+    B.waveT=[1,14,27];B.waves.forEach((wv,i)=>{if(i>0)B.pauses.push(B.waveT[i]-1)});
+    B.spawnQ=[];B.waves.forEach((wv,i)=>{const rows=shuffle(B,[0,1,2,3,4]);wv.forEach((t,j)=>B.spawnQ.push({t:B.waveT[i]+j*0.6,type:t,row:rows[j%ROWS]}))});
+    B.spawnQ.sort((a,b)=>a.t-b.t);
+    B.free=ours(g).filter(n=>n.type==="ARMORY").length;
+    B.nodeHp=node.id==="H"?g.hideoutHp:CFG.districtHp}
+  drawHand(B);for(let i=0;i<B.free;i++)B.hand.push("TURRET");
+  return B}
+function drawHand(B){let n=CFG.drawPerPause+(B.t===0?1:0);while(n-->0&&B.hand.length<CFG.handMax){if(!B.draw.length){if(!B.discard.length)break;B.draw=B.discard.sort();B.discard=[]}B.hand.push(B.draw.pop())}}
+const dirOf=u=>u.side==="us"?1:-1;
+const alive=B=>B.units.filter(u=>u.hp>0);
+function enemiesOf(B,u){return B.units.filter(e=>e.hp>0&&e.side!==u.side)}
+function canSee(e){return e.revealed!==false&&!(e.def.hidden)}
+function pickTarget(B,u){
+  if(!u.def.dmg||u.def.mine)return null;const dir=dirOf(u);let best=null,bd=1e9;
+  const foes=enemiesOf(B,u).filter(canSee);
+  if(u.side==="corp"){ // decoys pull fire
+    for(const e of foes)if(e.def.decoy&&Math.abs(e.row-u.row)<=1){const dx=(e.x-u.x)*dir;if(dx>=-0.3&&dx<=u.def.rng+1&&dx<bd){bd=dx;best=e}}
+    if(best)return best}
+  for(const e of foes){if(e.row!==u.row&&!(e.def.wide&&Math.abs(e.row-u.row)<=2))continue;if(u.def.fly&&e.def.wall)continue;
+    const dx=(e.x-u.x)*dir;if(dx<-0.3||dx>u.def.rng)continue;if(dx<bd){bd=dx;best=e}}
+  return best}
+function blocked(B,u){if(u.def.fly)return false;const dir=dirOf(u);
+  return B.units.some(e=>e.hp>0&&e!==u&&e.side!==u.side&&e.row===u.row&&!e.def.mine&&!(e.def.fly)&&(e.x-u.x)*dir>0&&(e.x-u.x)*dir<0.8)}
+function stepBattle(B,g){
+  if(B.over||B.paused)return;
+  B.t=Math.round((B.t+DT)*1000)/1000;
+  // spawns
+  if(B.mode==="raid"){while(B.spawnQ.length&&B.spawnQ[0].t<=B.t){const s=B.spawnQ.shift();mkUnit(B,"corp",CORP[s.type],s.type,s.row,COLS+0.3)}}
+  else if(B.t>=B.nextAlarm){for(const r of[Math.floor(B.t)%ROWS,(Math.floor(B.t)+2)%ROWS,(Math.floor(B.t)+4)%ROWS])mkUnit(B,"corp",CORP.TROOPER,"TROOPER",r,COLS+0.3);B.nextAlarm+=CFG.alarmEvery;B.fx.push({kind:"alarm",t:B.t});blog(B,"ALARM: guards pour in.")}
+  const units=alive(B).sort((a,b)=>a.id-b.id);
+  for(const u of units){if(u.hp<=0)continue;
+    u.cdLeft-=DT;u.stun-=DT;
+    if(u.def.mine){const foe=enemiesOf(B,u).find(e=>e.row===u.row&&!e.def.fly&&Math.abs(e.x-u.x)<0.5);if(foe){for(const e of enemiesOf(B,u))if(e.row===u.row&&Math.abs(e.x-u.x)<=1)e.hp-=u.def.dmg;u.hp=0;B.fx.push({kind:"boom",x:u.x,row:u.row,t:B.t});blog(B,"A mine goes off.")}continue}
+    if(u.stun>0)continue;
+    if(u.def.heal){u.healCd-=DT;if(u.healCd<=0){u.healCd=1;const al=alive(B).filter(a=>a.side===u.side&&!a.def.struct&&a.hp<a.maxhp&&Math.abs(a.row-u.row)<=1&&Math.abs(a.x-u.x)<=1.5).sort((a,b)=>a.hp/a.maxhp-b.hp/b.maxhp||a.id-b.id);if(al[0]){al[0].hp=Math.min(al[0].maxhp,al[0].hp+u.def.heal);B.fx.push({kind:"heal",x:al[0].x,row:al[0].row,t:B.t})}}}
+    if(u.def.hack){u.hackCd-=DT;if(u.hackCd<=0){const tg=enemiesOf(B,u).filter(e=>(e.key==="TURRET"||e.def.fly)&&Math.abs(e.row-u.row)<=1&&Math.abs(e.x-u.x)<=4).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x)||a.id-b.id)[0];if(tg){tg.stun=2.5;u.hackCd=4;B.fx.push({kind:"zap",x1:u.x,r1:u.row,x2:tg.x,r2:tg.row,t:B.t})}else u.hackCd=0.5}}
+    const tg=pickTarget(B,u);
+    const smoked=u.side==="corp"&&B.smoke[u.row]>B.t;
+    if(tg&&!smoked){if(u.cdLeft<=0){let d=u.def.dmg;if(tg.def.struct&&u.def.vsStruct)d*=u.def.vsStruct;if(u.def.stealth&&!u.revealed)d*=3;u.revealed=true;tg.hp-=d;u.cdLeft=u.def.cd;B.fx.push({kind:"shot",x1:u.x,r1:u.row,x2:tg.x,r2:tg.row,side:u.side,t:B.t});if(tg.hp<=0)onDeath(B,tg,u)}}
+    const holds=u.def.spd===0||(u.side==="us"&&B.mode==="raid")||u.garrison;
+    if(!holds&&!(tg&&!smoked)){
+      if(!blocked(B,u))u.x+=dirOf(u)*u.def.spd*DT}
+    if(u.side==="us")u.x=Math.min(u.x,COLS-0.6);
+    if(u.side==="corp"&&B.mode==="raid"&&u.x<-0.2){B.breach+=u.def.breach||1;u.hp=0;u.gone=true;blog(B,`${u.def.n} breaks through (−${u.def.breach||1}).`)}
+  }
+  for(const u of B.units)if(u.hp<=0&&!u.done){u.done=true;if(u.side==="us"&&u.op&&!u.out){B.downed.push(u.op);blog(B,`${OPS[u.key].n} is down.`)}}
+  B.fx=B.fx.filter(f=>B.t-f.t<0.35||f.kind==="alarm"&&B.t-f.t<1.5);
+  // pauses
+  if(B.pauseIdx+1<B.pauses.length&&B.t>=B.pauses[B.pauseIdx+1]){B.pauseIdx++;B.paused=true;drawHand(B)}
+  // end
+  const usLeft=alive(B).filter(u=>u.side==="us"&&u.op&&!u.out).length;
+  if(B.mode==="infil"){if(!B.units.some(u=>u.key==="CORE"&&u.hp>0))end(B,"won");else if(B.t>0.2&&usLeft===0)end(B,"lost")}
+  else{if(B.breach>=B.nodeHp)end(B,"lost");else if(!B.spawnQ.length&&!alive(B).some(u=>u.side==="corp"&&!u.def.struct))end(B,"won")}
+}
+function onDeath(B,tg,by){if(by.op){const o=G.ops.find(x=>x.id===by.op);if(o)o.kills++}}
+function blog(B,t){B.log.unshift(`${B.t.toFixed(1)}s ${t}`);B.log=B.log.slice(0,30)}
+function end(B,res){B.over=res;B.paused=true}
+
+/* ---- placing ---- */
+function zoneOk(B,kind,row,col){
+  if(kind==="op")return col<=(B.mode==="raid"?5:2);
+  if(kind==="zone")return col<=(B.mode==="raid"?6:2);
+  if(kind==="mine")return col<=(B.mode==="raid"?10:3);
+  return true}
+function occupied(B,row,col){return alive(B).some(u=>u.row===row&&Math.floor(u.x)===col&&u.side==="us")}
+function placeOp(B,op,row,col){if(B.t>0||Object.keys(B.placed).length>=CFG.squad||!zoneOk(B,"op",row,col)||occupied(B,row,col))return false;const b=OPS[op.t],m=1+CFG.growth*(op.level||0);const d={...b,hp:Math.round(b.hp*m),dmg:b.dmg*m};mkUnit(B,"us",d,op.t,row,col+0.5,{op:op.id});B.placed[op.id]=true;return true}
+function playCard(B,hi,tgt){
+  const k=B.hand[hi];const kd=KIT[k];let ok=false;
+  if(kd.t==="zone"||kd.t==="mine"){if(tgt.cell&&zoneOk(B,kd.t,tgt.row,tgt.col)&&!occupied(B,tgt.row,tgt.col)){mkUnit(B,"us",OURS[k],k,tgt.row,tgt.col+0.5);ok=true}}
+  else if(kd.t==="row"){if(tgt.row!=null){B.smoke[tgt.row]=B.t+4+(B.paused?0:0);ok=true}}
+  else if(kd.t==="cell"){if(tgt.cell){for(const e of alive(B))if(e.side==="corp"&&(e.key==="TURRET"||e.def.fly)&&Math.abs(e.row-tgt.row)<=1&&Math.abs(e.x-(tgt.col+0.5))<=1.5)e.stun=5;B.fx.push({kind:"emp",x:tgt.col+0.5,row:tgt.row,t:B.t});ok=true}}
+  else if(kd.t==="turret"){const u=tgt.unit;if(u&&u.side==="corp"&&u.key==="TURRET"){u.side="us";u.def=OURS.TURRET;u.hp=Math.min(u.hp,OURS.TURRET.hp+2);ok=true}}
+  else if(kd.t==="op"){const u=tgt.unit;if(u&&u.side==="us"&&u.op){u.out=true;u.hp=0;u.done=true;ok=true}}
+  if(ok){B.hand.splice(hi,1);B.discard.push(k);blog(B,`Played ${k}.`)}
+  return ok}
+
+/* ================= campaign actions ================= */
+function squadOps(g){const ok=healthy(g);let sq=ok.filter(o=>UI.squad.has(o.id));if(!sq.length)sq=ok.slice(0,CFG.squad);return sq.slice(0,CFG.squad)}
+function spinCfg(g,n,sq){const c=Spin.mkCfg(UI.spinPreset);Object.assign(c,DISTRICT_SPIN[n.type]||{});c.waves+=Math.max(0,n.tier-1);
+  const deck={};for(const k of Object.keys(c.deck))deck[k]=0;const add=(d)=>{for(const [k,v] of Object.entries(d))deck[k]=(deck[k]||0)+v};
+  add(SPIN_BASE);for(const o of sq)add(OP_DECK[o.t]);add(g.spinBonus);c.deck=deck;
+  c.hp=Math.round(c.hp*(0.55+0.15*sq.length));c.fixed="";return c}
+function startInfil(id){const g=G,n=g.nodes[id];const sq=squadOps(g);if(!sq.length)return;
+  const c=spinCfg(g,n,sq);UI.inSpin={node:id,squad:sq.map(o=>o.id)};showSpin();
+  Spin.show(c,rint(g,1,1e6),`Infiltrating ${NODE_T[n.type].n} ${id} · squad ${sq.map(o=>OPS[o.t].n).join(", ")}`,r=>spinDone(r));render()}
+function spinDone(r){const g=G,info=UI.inSpin,n=g.nodes[info.node];UI.inSpin=null;
+  const sq=info.squad.map(id=>g.ops.find(o=>o.id===id));
+  const hurt=o=>{if(o.wound>0){o.dead=true;logW(g,`${OPS[o.t].n} #${o.id} is killed.`)}else{o.wound=CFG.woundNights;logW(g,`${OPS[o.t].n} #${o.id} is wounded (${CFG.woundNights} nights).`)}};
+  if(r.won){for(const o of sq)o.level=(o.level||0)+1;n.owner="us";const h=CFG.heat[n.type]||2;g.heat+=h;logW(g,`Took ${NODE_T[n.type].n} ${n.id} (HP lost ${r.hpLost} of ${r.hp}). Heat +${h}.`);
+    if(r.hpLost*2>=r.hp){const o=sq[rint(g,0,sq.length-1)];hurt(o)}
+    if(n.type==="HQ"){g.over="won";logW(g,"The corp HQ falls. The city is free.")}else UI.reward=rollReward(g)}
+  else{logW(g,`The squad is driven out of ${n.id}.`);for(const o of sq)hurt(o)}
+  if(!g.ops.some(o=>!o.dead)&&g.cash<CFG.recruitCost){g.over="lost";logW(g,"No one is left to fight.")}
+  showMap();if(!g.over&&!UI.reward)endNight()}
+function startRaid(){const n=raidTarget(G);BATTLE=newBattle(G,"raid",n);BATTLE.squad=(n.id==="H"&&CFG.woundedDefendHideout?G.ops.filter(o=>!o.dead):healthy(G)).map(o=>o.id);UI.sel=null;showBattle();logW(G,`RAID #${G.raids+1} on ${NODE_T[n.type].n} ${n.id}: ${raidForce(G).length} corp units.`)}
+function finishBattle(){
+  const B=BATTLE,g=G,n=g.nodes[B.node];
+  const slain=B.mode==='raid'&&B.over==='lost'&&CFG.lostRaidKills;
+  for(const oid of B.downed){const o=g.ops.find(x=>x.id===oid);if(!o)continue;if(o.wound>0||slain){o.dead=true;logW(g,`${OPS[o.t].n} #${o.id} is killed.`)}else{o.wound=CFG.woundNights;logW(g,`${OPS[o.t].n} #${o.id} is wounded (${CFG.woundNights} nights).`)}}
+  if(B.mode==="infil"){
+    if(B.over==="won"){n.owner="us";g.heat+=CFG.heat[n.type]||2;logW(g,`Took ${NODE_T[n.type].n} ${n.id}. Heat +${CFG.heat[n.type]||2}.`);
+      if(n.type==="HQ"){g.over="won";logW(g,"The corp HQ falls. The city is free.")}
+      else UI.reward=rollReward(g)}
+    else logW(g,`The infiltration of ${n.id} failed.`)}
+  else{
+    g.immune={};g.raids++;
+    if(B.over==="won"){g.lastLost=false;if(n.id==="H")g.hideoutHp-=B.breach;else g.immune[n.id]=true;logW(g,`Raid held at ${n.id}. ${B.breach} broke through.${n.id!=="H"&&CFG.heldImmune?" The corp leaves it alone next raid.":""}`)}
+    else{g.lastLost=true;if(n.id==="H"){g.hideoutHp-=B.breach;logW(g,`The Hideout is hit: ${B.breach} integrity lost.`)}else{n.owner="corp";n.fort=(n.fort||0)+1;logW(g,`${NODE_T[n.type].n} ${n.id} falls to the raid and comes back fortified (+${CFG.fortStep} guards). The next raid aims deeper.`)}}
+    for(const o of g.ops)o.away=false;
+    g.sabotaged={};g.raidIn=g.heat>=CFG.hotHeat?CFG.raidEveryHot:CFG.raidEvery;
+    if(g.hideoutHp<=0){g.over="lost";logW(g,"The Hideout is overrun. The Cell is broken.")}}
+  if(!g.ops.some(o=>!o.dead)&&g.cash<CFG.recruitCost){g.over="lost";logW(g,"No one is left to fight.")}
+  const mode=B.mode;BATTLE=null;showMap();
+  if(g.over)return;
+  if(mode==="raid")nextNight();
+  else if(!UI.reward)endNight();
+}
+function rollReward(g){const pool=KIT_POOL.slice();shuffle(g,pool);const sp=SPIN_REWARDS.slice();shuffle(g,sp);return[{kind:"kit",k:pool[0]},{kind:"kit",k:pool[1]},{kind:"spin",k:sp[0]},{kind:"spin",k:sp[1]}]}
+function endNight(){
+  const g=G;
+  g.cash+=income(g);
+  for(const o of g.ops)if(o.wound>0)o.wound=Math.max(0,o.wound-(ours(g).some(n=>n.type==="CLINIC")?2:1));
+  g.raidIn--;
+  if(g.raidIn<=0&&!g.over){startRaid();return}
+  nextNight()}
+function nextNight(){const g=G;g.night++;g.offer=rollOffer(g);for(const o of g.ops)if(o.busy)o.busy=false;logW(g,`Night ${g.night}. Raid in ${g.raidIn}. Cash ${g.cash}, Heat ${g.heat}.`);render()}
+function doOrder(kind,arg){
+  const g=G;if(g.over||UI.reward)return;
+  if(kind==="infil"){startInfil(arg);return}
+  if(kind==="sabotage"){const hs=healthy(g);const o=hs[hs.length-1];if(!o||!canSabotage(g,arg))return;g.sabotaged[arg]=true;g.sabCycle[arg]=g.raids;g.heat+=CFG.sabotageHeat;if(CFG.sabotageAway)o.away=true;logW(g,`${OPS[o.t].n} #${o.id} sabotages ${NODE_T[g.nodes[arg].type].n} ${arg}: its units skip the next raid${CFG.sabotageAway?"; "+OPS[o.t].n+" lies hidden and misses that raid":""}. Heat +${CFG.sabotageHeat}. Not again next cycle.`)}
+  if(kind==="recruit"){if(g.cash<CFG.recruitCost)return;g.cash-=CFG.recruitCost;addOp(g,arg);logW(g,`Recruited a ${OPS[arg].n}.`)}
+  if(kind==="lielow"){g.heat=Math.max(0,g.heat-2);logW(g,"The Cell lies low. Heat −2.")}
+  endNight(false)}
+
+/* ================= UI ================= */
+let BATTLE=null;const UI={sel:null,speed:1,hover:null,reward:null,squad:new Set(),spinPreset:"salvage",inSpin:null};
+function startWar(){G=newWar(+$("seed").value||1);BATTLE=null;UI.reward=null;UI.inSpin=null;UI.squad=new Set(G.ops.slice(0,CFG.squad).map(o=>o.id));$("spin").hidden=true;showMap()}
+function showMap(){$("map").style.display="block";$("field").hidden=true;$("battleBar").hidden=true;$("spin").hidden=true;render()}
+function showBattle(){$("map").style.display="none";$("field").hidden=false;$("battleBar").hidden=false;$("spin").hidden=true;render()}
+function showSpin(){$("map").style.display="none";$("field").hidden=true;$("battleBar").hidden=true;$("spin").hidden=false}
+function render(){renderRes();if(BATTLE){renderField();renderBattleSide()}else if(UI.inSpin){renderSpinSide()}else{renderMap();renderOrders()}renderRoster();renderKit();$("log").textContent=(BATTLE?BATTLE.log.join("\n")+"\n—\n":"")+G.log.join("\n")}
+function renderSpinSide(){const n=G.nodes[UI.inSpin.node];$("orders").innerHTML=`<h2>Infiltration: ${NODE_T[n.type].n} ${n.id}</h2><p class="note">The spinner fight. Survive every wave to take the district. Losing half your HP wounds one of the squad; being driven off wounds them all (already wounded = killed). Rules: ${Spin.PRESETS[UI.spinPreset].name}.</p>`;$("hint").textContent="Infiltration: the spinner. Turn the wheel, place slices, survive the waves."}
+function renderRes(){const g=G;const rf=raidForce(g);const cnt={};for(const t of rf)cnt[t]=(cnt[t]||0)+1;
+  $("res").innerHTML=`<span>Night <b>${g.night}</b></span><span>Cash <b>${g.cash}</b></span><span>Heat <b>${g.heat}</b></span><span>Hideout <b>${Math.max(0,g.hideoutHp)}</b>/${CFG.hideoutHp}</span><span>Raids <b>${g.raids}</b> (+${Math.floor(g.raids*CFG.raidGrow)} trooper${Math.floor(g.raids*CFG.raidGrow)===1?"":"s"})</span><span>Fallen <b>${g.ops.filter(o=>o.dead).length}</b></span><span>Keys <b>${keys(g)}</b>/3</span><span>${hideoutRaid(g)?"<b style=\"color:var(--bad)\">HIDEOUT RAID</b> ":""}Raid #${g.raids+1} in <b style="color:var(--bad)">${g.raidIn}</b> · ${Object.entries(cnt).map(([k,v])=>v+" "+CORP[k].n.toLowerCase()+(v>1?"s":"")).join(", ")||"nothing"} → ${raidTarget(g).id}</span>`}
+function renderMap(){
+  const g=G;const svg=$("map");let o="";const adj=new Set(adjCorp(g));const tgt=raidTarget(g);
+  for(const n of Object.values(g.nodes))for(const m of n.links){if(m<n.id)continue;const b=g.nodes[m];const both=n.owner==="us"&&b.owner==="us";o+=`<line x1="${n.x}" y1="${n.y}" x2="${b.x}" y2="${b.y}" stroke="${both?"#2d6b63":"#2c3747"}" stroke-width="${both?5:3}"/>`}
+  // raid arrows from sources to target
+  for(const s of sources(g)){const col=g.sabotaged[s.id]?"#7d8b9c":"#ff5d6c";o+=`<line x1="${s.x}" y1="${s.y}" x2="${tgt.x}" y2="${tgt.y}" stroke="${col}" stroke-width="1.5" stroke-dasharray="4 6" opacity=".55"/>`}
+  for(const n of Object.values(g.nodes)){const t=NODE_T[n.type];const us=n.owner==="us";const can=adj.has(n.id)&&(n.type!=="HQ"||keys(g)>=3);const src=SOURCE[n.type]&&!us;
+    const fill=us?"#123c39":"#1e1527",stroke=us?"#36d6c3":"#8a6aa6";
+    o+=`<g data-node="${n.id}" style="cursor:${can?"pointer":"default"}">`;
+    if(can)o+=`<circle cx="${n.x}" cy="${n.y}" r="44" fill="rgba(255,224,102,.07)" stroke="#ffe066" stroke-width="2" stroke-dasharray="5 4"/>`;
+    if(n.id===tgt.id)o+=`<circle cx="${n.x}" cy="${n.y}" r="50" fill="none" stroke="#ff5d6c" stroke-width="2"/>`;
+    if(us)o+=`<circle cx="${n.x}" cy="${n.y}" r="32" fill="${fill}" stroke="${stroke}" stroke-width="3"/>`;
+    else o+=`<polygon points="${n.x},${n.y-34} ${n.x+34},${n.y} ${n.x},${n.y+34} ${n.x-34},${n.y}" fill="${fill}" stroke="${src?"#ff5d6c":stroke}" stroke-width="${src?3:2}"/>`;
+    o+=`<text x="${n.x}" y="${n.y+7}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="${t.g.length>1?17:21}" fill="${us?"#36d6c3":"#c792ea"}">${t.g}</text>`;
+    o+=`<text x="${n.x}" y="${n.y+52}" text-anchor="middle" font-size="12" fill="${us?"#9fe8de":"#a98bc4"}" font-family="IBM Plex Mono">${t.n}${g.sabotaged[n.id]?" · sabotaged":""}${n.fort?" · fort "+n.fort:""}${g.immune[n.id]?" · safe":""}</text>`;
+    if(src&&!g.sabotaged[n.id])o+=`<text x="${n.x}" y="${n.y-42}" text-anchor="middle" font-size="11" fill="#ff8f9a" font-family="IBM Plex Mono">feeds raids</text>`;
+    o+=`<title>${t.n} ${n.id} · ${us?"ours":"corp"}${can?" · click to infiltrate":""}</title></g>`}
+  svg.innerHTML=o;
+  $("hint").textContent=G.over?(G.over==="won"?"You won the war.":"The war is lost.")+" Press New war.":UI.reward?"Pick a reward.":"Choose tonight's order: click a ringed corp district to infiltrate it (a spinner fight), or pick an order on the right. Click operatives below to pick the squad.";
+}
+function renderOrders(){
+  const g=G;const box=$("orders");box.innerHTML="";
+  if(g.over){box.innerHTML=`<div class="banner ${g.over==="won"?"good":"bad"}">${g.over==="won"?"Victory":"Defeat"} on night ${g.night}.</div>`;return}
+  if(UI.reward){box.append(el("h2","","Reward: one card (raid kit or spinner deck)"));const r=el("div","cards");for(const it of UI.reward){const b=el("button","card");const k=it.k;
+      b.innerHTML=it.kind==="kit"?`<span class="nm">RAID: ${k}</span><span class="tx">${KIT[k].tx}</span>`:`<span class="nm">SPINNER: ${k}</span><span class="tx">${Spin.CARDS[k].tx} (${Spin.CARDS[k].cost} energy)</span>`;
+      b.onclick=()=>{if(it.kind==="kit"){g.kit.push(k);logW(g,`Raid kit gains ${k}.`)}else{g.spinBonus[k]=(g.spinBonus[k]||0)+1;logW(g,`Spinner deck gains ${k}.`)}UI.reward=null;endNight()};r.append(b)}
+    const c=el("button","","+4 cash instead");c.onclick=()=>{g.cash+=4;UI.reward=null;endNight()};box.append(r,c);return}
+  box.append(el("h2","",`Night ${g.night}: one order`));
+  const list=el("div","row");
+  const adj=adjCorp(g);
+  for(const id of adj){const n=g.nodes[id];if(n.type==="HQ"&&keys(g)<3)continue;const b=el("button","",`Infiltrate ${NODE_T[n.type].n} ${id}`);b.disabled=!healthy(g).length;b.onclick=()=>doOrder("infil",id);list.append(b)}
+  box.append(list);
+  const l2=el("div","row");l2.style.marginTop="6px";
+  for(const id of adj){const n=g.nodes[id];if(!SOURCE[n.type]||n.type==="HQ")continue;const b=el("button","",`Sabotage ${NODE_T[n.type].n} ${id}`);b.disabled=!healthy(g).length||!canSabotage(g,id);b.title=`Its units skip the next raid. Heat +${CFG.sabotageHeat}, one operative misses that raid, and not the same factory two raids in a row.`;b.onclick=()=>doOrder("sabotage",id);l2.append(b)}
+  for(const t of g.offer){const b=el("button","",`Recruit ${OPS[t].n} (${CFG.recruitCost})`);b.disabled=g.cash<CFG.recruitCost;b.title=OPS[t].tx;b.onclick=()=>doOrder("recruit",t);l2.append(b)}
+  const lb=el("button","","Lie low (Heat −2)");lb.onclick=()=>doOrder("lielow");l2.append(lb);
+  box.append(l2);
+  box.append(el("p","note",`Income ${income(g)} cash a night. Raid target: ${NODE_T[raidTarget(g).type].n} ${raidTarget(g).id} ${hideoutRaid(g)?"(every "+CFG.hideoutEvery+"th raid hits the Hideout)":g.lastLost?"(the last raid was lost, so the corp pushes deeper)":"(the district of yours nearest a factory)"}. Raids so far: ${g.raids}; +1 trooper per ${Math.round(1/CFG.raidGrow)} raids. Lost raids kill the downed.`));
+}
+function renderRoster(){const box=$("roster");box.innerHTML="";const B=BATTLE;
+  for(const o of G.ops){if(o.dead)continue;const d=OPS[o.t];const b=el("button","op"+(o.wound>0?" inj":"")+(UI.sel&&UI.sel.op===o.id?" sel":"")+(B&&B.placed[o.id]?" on":""));
+    b.innerHTML=`<span class="nm">${d.l} · ${d.n} #${o.id}${o.level?" · Lv"+o.level:""}</span><span class="st">${o.away?"hidden (sabotage)":o.wound>0?"wounded "+o.wound+"n":B&&B.placed[o.id]?"placed":"ready"} · ${d.hp} HP · ${d.dmg} dmg · r${d.rng}</span><span class="st">${d.tx}</span>`;
+    if(B){b.disabled=!(B.t===0&&!B.over&&!B.placed[o.id]&&B.squad.includes(o.id)&&(o.wound<=0||B.node==="H"));b.onclick=()=>{UI.sel={op:o.id};render()}}
+    else if(UI.inSpin){b.disabled=true;if(UI.inSpin.squad.includes(o.id))b.classList.add("on")}
+    else{const inSq=UI.squad.has(o.id)&&o.wound<=0;if(inSq)b.classList.add("on");b.disabled=o.wound>0||o.away||G.over;
+      b.querySelector(".st").textContent=(o.away?"hidden until the raid":o.wound>0?"wounded "+o.wound+"n":inSq?"in the squad":"stays home")+` · brings ${Object.entries(OP_DECK[o.t]).map(([k,v])=>v+" "+k).join(", ")}`;
+      b.onclick=()=>{if(UI.squad.has(o.id))UI.squad.delete(o.id);else if(squadOps(G).filter(x=>UI.squad.has(x.id)).length<CFG.squad)UI.squad.add(o.id);render()}}
+    box.append(b)}
+  const dead=G.ops.filter(o=>o.dead).length;if(dead)box.append(el("span","note",`${dead} fallen.`))}
+function renderKit(){const box=$("kit");box.innerHTML="";const B=BATTLE;
+  if(B){$("kitTitle").textContent=`Hand (${B.draw.length} in kit, ${B.discard.length} used)`;
+    B.hand.forEach((k,i)=>{const b=el("button","card"+(UI.sel&&UI.sel.card===i?" sel":""));b.innerHTML=`<span class="nm">${k}</span><span class="tx">${KIT[k].tx}</span>`;b.disabled=!B.paused||!!B.over;b.onclick=()=>{UI.sel={card:i};render()};box.append(b)})}
+  else{$("kitTitle").textContent=`Kit (${G.kit.length} cards, drawn ${CFG.drawPerPause} per pause in fights)`;const cnt={};for(const k of G.kit)cnt[k]=(cnt[k]||0)+1;for(const [k,v] of Object.entries(cnt)){const d=el("div","card");d.innerHTML=`<span class="nm">${k} ×${v}</span><span class="tx">${KIT[k].tx}</span>`;box.append(d)}}}
+function renderBattleSide(){const B=BATTLE;const box=$("orders");const n=G.nodes[B.node];
+  box.innerHTML=`<h2>${B.mode==="raid"?"RAID on":"Infiltrating"} ${NODE_T[n.type].n} ${n.id}</h2>`;
+  if(B.mode==="raid")box.append(el("p","note",`Waves: ${B.waves.map(w=>w.length).join(" / ")} units. Through so far ${B.breach} of ${B.nodeHp} (the district falls at ${B.nodeHp}).${B.free?` Armory: ${B.free} free turret(s) in hand.`:""}`));
+  else box.append(el("p","note",`Destroy the Core ★. Alarm at ${CFG.alarmAt}s, then more guards every ${CFG.alarmEvery}s. Pauses every ${CFG.infilPause}s.`));
+  if(B.over){const ok=B.over==="won";const d=el("div","banner "+(ok?"good":"bad"),(B.mode==="raid"?(ok?"Raid held":"District lost"):(ok?"District taken":"Infiltration failed"))+`. ${B.downed.length} downed.`);const c=el("button","go","Continue");c.onclick=finishBattle;box.append(d,c)}
+  $("goBtn").disabled=!B.paused||!!B.over;$("goBtn").textContent=B.t===0?"Start (Space)":"Resume (Space)";
+  $("retreatBtn").hidden=B.mode!=="infil"||!!B.over;
+  $("battleInfo").textContent=`t ${B.t.toFixed(1)}s${B.paused&&!B.over?" · paused: place and play cards":""}`;
+  const s=UI.sel;$("hint").textContent=B.over?"Fight over. Press Continue.":!B.paused?"Running… it pauses on its own.":s&&s.op?"Click a cell in your zone (left, lit) to place this operative.":s&&s.card!=null?cardHint(B.hand[s.card]):B.t===0?"Place your operatives (click one, then a cell), play cards, then Start.":"Paused: play cards or Resume.";
+}
+function cardHint(k){const t=KIT[k].t;return t==="zone"?`Click a lit cell in your zone to place ${k}.`:t==="mine"?"Click a cell to hide the mine.":t==="row"?"Click any cell in the row to smoke.":t==="cell"?"Click the center of the EMP.":t==="turret"?"Click a corp turret to hack it.":"Click one of your operatives to pull out."}
+/* ---- field drawing ---- */
+const FX={x0:40,y0:20,cw:76,ch:80};
+function cellXY(col,row){return[FX.x0+col*FX.cw,FX.y0+row*FX.ch]}
+function unitXY(u){return[FX.x0+u.x*FX.cw,FX.y0+(u.row+0.5)*FX.ch]}
+function renderField(){
+  const B=BATTLE;const cv=$("field");const c=cv.getContext("2d");c.clearRect(0,0,cv.width,cv.height);
+  const s=UI.sel;let zone=null;if(B.paused&&!B.over&&s){if(s.op)zone="op";else if(s.card!=null){const t=KIT[B.hand[s.card]].t;if(t==="zone"||t==="mine")zone=t}}
+  for(let r=0;r<ROWS;r++)for(let col=0;col<COLS;col++){const [x,y]=cellXY(col,r);const lit=zone&&zoneOk(B,zone,r,col);c.fillStyle=lit?"#16302c":(B.smoke[r]>B.t?"#252a33":(col<(B.mode==="raid"?6:3)?"#111a20":"#14111b"));c.fillRect(x+1,y+1,FX.cw-2,FX.ch-2)}
+  c.fillStyle="#7d8b9c";c.font="11px IBM Plex Mono";c.fillText(B.mode==="raid"?"◀ the district you hold":"◀ your entry",FX.x0,FX.y0+ROWS*FX.ch+14);c.textAlign="right";c.fillText(B.mode==="raid"?"corp waves enter ▶":"corp Core ▶",FX.x0+COLS*FX.cw,FX.y0+ROWS*FX.ch+14);c.textAlign="left";
+  // raid incoming preview on the right edge
+  if(B.mode==="raid"&&B.spawnQ.length){const nxt=B.spawnQ.filter(q=>q.t<=B.t+14);const per={};for(const q of nxt){per[q.row]=(per[q.row]||[]);per[q.row].push(q.type)}
+    for(const r in per){const [x,y]=cellXY(COLS,+r);c.fillStyle="#ff5d6c";c.font="11px IBM Plex Mono";c.fillText(per[r].map(t=>CORP[t].l).join(""),x+2,y+FX.ch/2+4)}}
+  for(const f of B.fx){if(f.kind==="shot"||f.kind==="zap"){const [x1,y1]=unitXY({x:f.x1,row:f.r1}),[x2,y2]=unitXY({x:f.x2,row:f.r2});c.strokeStyle=f.kind==="zap"?"#ffe066":f.side==="us"?"#36d6c3":"#ff5d6c";c.lineWidth=2;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()}
+    if(f.kind==="boom"||f.kind==="emp"){const [x,y]=unitXY({x:f.x,row:f.row});c.strokeStyle=f.kind==="emp"?"#ffe066":"#ffb547";c.lineWidth=3;c.beginPath();c.arc(x,y,FX.cw*(f.kind==="emp"?1.5:1),0,7);c.stroke()}
+    if(f.kind==="heal"){const [x,y]=unitXY({x:f.x,row:f.row});c.fillStyle="#7ee787";c.fillText("+",x+10,y-14)}
+    if(f.kind==="alarm"){c.fillStyle="rgba(255,93,108,.18)";c.fillRect(FX.x0,FX.y0,COLS*FX.cw,ROWS*FX.ch)}}
+  for(const u of alive(B)){const [x,y]=unitXY(u);const us=u.side==="us";const st=u.def.struct;
+    if(u.def.mine&&!us)continue;
+    c.globalAlpha=(us&&u.def.stealth&&!u.revealed)?0.5:1;
+    c.fillStyle=u.stun>0?"#555":us?(st?"#1c4a44":"#123c39"):(st?"#3a2446":"#2a1836");c.strokeStyle=us?"#36d6c3":(u.def.core?"#ffe066":"#c792ea");c.lineWidth=2;
+    const r=st?26:22;c.beginPath();if(st)c.rect(x-r,y-r,r*2,r*2);else if(u.def.fly){c.moveTo(x,y-r);c.lineTo(x+r,y);c.lineTo(x,y+r);c.lineTo(x-r,y);c.closePath()}else c.arc(x,y,r,0,7);c.fill();c.stroke();
+    c.fillStyle=us?"#36d6c3":(u.def.core?"#ffe066":"#c792ea");c.font="bold 18px Oxanium";c.textAlign="center";c.fillText(u.def.l,x,y+6);c.textAlign="left";
+    if(!u.def.mine){const w=44;c.fillStyle="#222";c.fillRect(x-w/2,y+r+3,w,5);c.fillStyle=us?"#7ee787":"#ff5d6c";c.fillRect(x-w/2,y+r+3,w*Math.max(0,u.hp)/u.maxhp,5)}
+    if(u.stun>0){c.fillStyle="#ffe066";c.font="10px IBM Plex Mono";c.fillText("JAM",x-10,y-r-3)}
+    c.globalAlpha=1}
+  for(let r=0;r<ROWS;r++)if(B.smoke[r]>B.t){c.fillStyle="#d9e2ec";c.font="11px IBM Plex Mono";c.fillText("SMOKE",FX.x0+COLS*FX.cw-50,FX.y0+r*FX.ch+14)}
+}
+function fieldHit(ev){const cv=$("field");const rc=cv.getBoundingClientRect();const x=(ev.clientX-rc.left)*cv.width/rc.width,y=(ev.clientY-rc.top)*cv.height/rc.height;
+  const col=Math.floor((x-FX.x0)/FX.cw),row=Math.floor((y-FX.y0)/FX.ch);if(row<0||row>=ROWS||col<0||col>=COLS)return null;
+  let unit=null,bd=1e9;for(const u of alive(BATTLE)){const [ux,uy]=unitXY(u);const d=Math.hypot(ux-x,uy-y);if(d<34&&d<bd){bd=d;unit=u}}return{cell:true,row,col,unit}}
+$("field").addEventListener("click",ev=>{const B=BATTLE;if(!B||!B.paused||B.over)return;const h=fieldHit(ev);if(!h)return;const s=UI.sel;if(!s)return;
+  if(s.op){const o=G.ops.find(x=>x.id===s.op);if(placeOp(B,o,h.row,h.col))UI.sel=null}
+  else if(s.card!=null){if(playCard(B,s.card,h))UI.sel=null}
+  render()});
+let acc=0,last=0;
+function tick(ts){const B=BATTLE;if(B&&!B.paused&&!B.over){acc+=Math.min(200,ts-last);while(acc>=DT*1000/UI.speed&&!B.paused&&!B.over){stepBattle(B,G);acc-=DT*1000/UI.speed}render()}else acc=0;last=ts;requestAnimationFrame(tick)}
+$("goBtn").onclick=()=>{const B=BATTLE;if(!B||B.over)return;if(B.t===0&&!Object.keys(B.placed).length)return;B.paused=false;UI.sel=null;render()};
+$("speedBtn").onclick=()=>{UI.speed=UI.speed>=4?1:UI.speed*2;$("speedBtn").textContent=`Speed ${UI.speed}×`};
+$("retreatBtn").onclick=()=>{const B=BATTLE;if(!B||B.over)return;for(const u of alive(B))if(u.side==="us"&&u.op){u.out=true;u.hp=0;u.done=true}end(B,"lost");blog(B,"The squad pulls out.");render()};
+$("map").addEventListener("click",ev=>{const t=ev.target.closest("[data-node]");if(!t||BATTLE||G.over||UI.reward)return;const id=t.dataset.node;const n=G.nodes[id];if(adjCorp(G).includes(id)&&(n.type!=="HQ"||keys(G)>=3)&&healthy(G).length)doOrder("infil",id)});
+for(const k of SPIN_PRESETS){const o=el("option","",Spin.PRESETS[k].name);o.value=k;$("spinRules").append(o)}
+$("spinRules").value=UI.spinPreset;$("spinRules").onchange=e=>{UI.spinPreset=e.target.value;render()};
+document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea")||UI.inSpin)return;if(e.key===" "){e.preventDefault();if(BATTLE){if(BATTLE.over)finishBattle();else $("goBtn").click()}}if(e.key==="Escape"){UI.sel=null;render()}});
+$("newGame").onclick=startWar;$("seed").onchange=startWar;
+startWar();requestAnimationFrame(tick);
+window.NW={get G(){return G},get B(){return BATTLE},stepBattle,newBattle,placeOp,playCard,raidForce,garrison,CFG,OPS,CORP,finishBattle,startInfil,startRaid,doOrder};
+</script>

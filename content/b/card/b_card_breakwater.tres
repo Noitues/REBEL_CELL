@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "BREAKWATER"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "ours"
+archetype = "control"
+archetype_name = "Control"
+rarity = "uncommon"
+kind = "BLOCK"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray()
+neutral = true
+in_pool = true
+builds = PackedStringArray("BLOCK")
+builds_v18 = PackedStringArray("BLOCK")
+price_credits = 12
+text_base = "SEAL one of your segments for the corp's next END TURN (as SANCTUARY). Each hit the seal absorbs gives 1 energy next turn (up to 3 hits). Partners: SANCTUARY, BULKHEAD, a CRUSH wheel."
+text_up1 = "SEAL one of your segments for the corp's next END TURN (as SANCTUARY). Each hit the seal absorbs gives 2 energy next turn (up to 3 hits). Partners: SANCTUARY, BULKHEAD, a CRUSH wheel."
+text_up2 = "SEAL one of your segments for the corp's next END TURN (as SANCTUARY). Each hit the seal absorbs gives 2 energy next turn (up to 3 hits). Partners: SANCTUARY, BULKHEAD, a CRUSH wheel. ++: +2 integrity to the target."
+has_ok_rule = true
+has_why = false
+nm = "BREAKWATER"
+ops = {
+"base": [{
+"op": "seal_own",
+"pay": 1,
+"pay_n": {
+"lv": "sealPayN"
+},
+"sel": "target"
+}],
+"up1": [{
+"op": "seal_own",
+"pay": 2,
+"pay_n": {
+"lv": "sealPayN"
+},
+"sel": "target"
+}],
+"up2": [{
+"op": "seal_own",
+"pay": 2,
+"pay_n": {
+"lv": "sealPayN"
+},
+"sel": "target"
+}, {
+"n": {
+"lv": "up2Plate"
+},
+"op": "heal",
+"sel": "target"
+}]
+}
+ops_ok = [[{
+"c": "seg_not_psealed"
+}], [{
+"c": "seg_not_psealed"
+}], [{
+"c": "seg_not_psealed"
+}]]
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "plate"
+unique_def = {}
+rarity5 = "UNCOMMON"
+tag_class = "NEUTRAL"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "OURS"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("REFLECT")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "PLACE"
+}
+id = &"b_card_breakwater"
+proto_id = "BREAKWATER"

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="FwTargetData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_target_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+id = &"fw_target_tg_any_wedge"
+proto_id = "TG_ANY_WEDGE"
+text = "the four mode cards: one of your wedges not already that type (buff), or a corp wedge that is not that type and holds no corp mode yet (one turn)"

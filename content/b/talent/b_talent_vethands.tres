@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="BTalentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_talent_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "VETERAN HANDS"
+text = "Gunner: +1 damage a hit per star above 1 of the weapon (a star 3 weapon +2, a star 4 +3). Partners: TALL, STAR POWER, a MASTER, the merge sink."
+class_id = "GUNNER"
+ops = {
+"base": [{
+"field": "dmg",
+"mode": "add",
+"n": {
+"count": "r_star_above_1",
+"mul": {
+"lv": "vetDmg"
+}
+},
+"op": "r_act"
+}]
+}
+tier = ""
+tag = ""
+new_1129 = false
+tag_class = "GUNNER"
+grower_tier = "SIGNATURE"
+text_old = ""
+retired_wheel2 = false
+object_type = "TALENT"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": "PER_STAR",
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+id = &"b_talent_vethands"
+proto_id = "VETHANDS"

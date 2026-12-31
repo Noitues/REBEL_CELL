@@ -1,0 +1,205 @@
+{
+ "state": {
+  "name": "THE WARD",
+  "ph": 1,
+  "bars": [
+   3,
+   9
+  ],
+  "life": 2,
+  "mend": null,
+  "plan": [
+   [
+    12,
+    5
+   ],
+   [
+    10,
+    3
+   ],
+   [
+    8,
+    1
+   ]
+  ],
+  "abilities": [
+   {
+    "name": "PATIENT +1",
+    "icon": "icons/ward_patient_plus1",
+    "on": true
+   },
+   {
+    "name": "WIDE SPREAD",
+    "icon": "icons/ward_wide_spread",
+    "on": true
+   },
+   {
+    "name": "FEWER TRIAGE",
+    "icon": "icons/ward_fewer_triage",
+    "on": true
+   },
+   {
+    "name": "SHIELDED",
+    "icon": "icons/ward_shielded",
+    "on": true
+   },
+   {
+    "name": "READMISSION",
+    "icon": "icons/ward_readmission",
+    "on": true
+   }
+  ]
+ },
+ "bars": [
+  {
+   "id": "phase_2",
+   "rect": [
+    238.5,
+    42.5,
+    271.5,
+    75.5
+   ]
+  },
+  {
+   "id": "phase_3",
+   "rect": [
+    278.5,
+    42.5,
+    311.5,
+    75.5
+   ]
+  },
+  {
+   "id": "mend",
+   "rect": [
+    178,
+    152,
+    324,
+    188
+   ]
+  }
+ ],
+ "texts": [
+  {
+   "t": "THE WARD",
+   "font": "plex",
+   "px": 26,
+   "cap": 18.2
+  },
+  {
+   "t": "1",
+   "font": "mono",
+   "px": 22,
+   "cap": 15.4
+  },
+  {
+   "t": "FIG 1",
+   "font": "mono",
+   "px": 15,
+   "cap": 10.5
+  },
+  {
+   "t": "FIG 2",
+   "font": "mono",
+   "px": 15,
+   "cap": 10.5
+  },
+  {
+   "t": "FIG 3",
+   "font": "mono",
+   "px": 15,
+   "cap": 10.5
+  },
+  {
+   "t": "3",
+   "font": "mono",
+   "px": 15,
+   "cap": 10.5
+  },
+  {
+   "t": "9",
+   "font": "mono",
+   "px": 15,
+   "cap": 10.5
+  },
+  {
+   "t": "SEAL",
+   "font": "mono",
+   "px": 15,
+   "cap": 10.5
+  },
+  {
+   "t": "1",
+   "font": "mono",
+   "px": 22,
+   "cap": 15.4
+  },
+  {
+   "t": "1",
+   "font": "mono",
+   "px": 22,
+   "cap": 15.4
+  },
+  {
+   "t": "MEND",
+   "font": "mono",
+   "px": 15,
+   "cap": 10.5
+  },
+  {
+   "t": "NOW",
+   "font": "mono",
+   "px": 15,
+   "cap": 10.5
+  },
+  {
+   "t": "THEN",
+   "font": "mono",
+   "px": 15,
+   "cap": 10.5
+  },
+  {
+   "t": "AFTER",
+   "font": "mono",
+   "px": 15,
+   "cap": 10.5
+  },
+  {
+   "t": "PATIENT +1",
+   "font": "mono",
+   "px": 16,
+   "cap": 11.2
+  },
+  {
+   "t": "WIDE SPREAD",
+   "font": "mono",
+   "px": 16,
+   "cap": 11.2
+  },
+  {
+   "t": "FEWER TRIAGE",
+   "font": "mono",
+   "px": 16,
+   "cap": 11.2
+  },
+  {
+   "t": "SHIELDED",
+   "font": "mono",
+   "px": 16,
+   "cap": 11.2
+  },
+  {
+   "t": "READMISSION",
+   "font": "mono",
+   "px": 16,
+   "cap": 11.2
+  }
+ ],
+ "items": [
+  "barrier_clock",
+  "seal_length",
+  "plan_clock_now",
+  "plan_clock_then",
+  "plan_clock_after"
+ ]
+}

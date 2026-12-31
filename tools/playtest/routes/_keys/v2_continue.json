@@ -1,0 +1,12 @@
+{
+ "name": "v2_continue",
+ "build": "any",
+ "game": "v2",
+ "start": "title",
+ "provisional": "Title CONTINUE button position of the main build (500,258); the same on v2 unless S7 moves it.",
+ "steps": [
+  {"do": [{"type": "wait", "seconds": 3.0}], "timeout": 12, "note": "title settled"},
+  {"do": [{"type": "move", "x": 500, "y": 258}, {"type": "click", "x": 500, "y": 258}], "timeout": 14, "note": "CONTINUE"}
+ ],
+ "end": "wherever the save was: HQ, a netrun page, a Waves fight, or a raid"
+}

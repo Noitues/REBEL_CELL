@@ -164,6 +164,7 @@ func _ready() -> void:
 	if path != PATH:
 		DirAccess.remove_absolute(path)
 	add_runtime_actions()
+	PlaytestBridge.install(self)  # A1: action mode, only when REBEL_PLAYTEST_ACTIONS is set
 	load_settings()
 	apply_keybinds()
 	apply_controller_bindings()

@@ -1,0 +1,82 @@
+{
+ "note": "kit composite (compose_wheel22, kit files only) vs the NF21 render (D:/rc_tmp/critic/nf21/work/wheel_C21_<n>.png, fw1 87a0bbbd8, same seeds and layouts as the NF19 golden). Per-pixel mean |diff| over RGB 0..255 inside the wheel disc.",
+ "layouts": {
+  "all_filled": {
+   "assign": {
+    "core": "SHORTF",
+    "r0_0": "FRESH",
+    "r0_1": "STEADY",
+    "r0_2": "AFTER",
+    "r1_0": "TRANSF",
+    "r1_1": "DEEP",
+    "r1_2": "BADW",
+    "r2_0": "CHAINB",
+    "r2_1": "WARM",
+    "r2_2": "REDLINE"
+   },
+   "clash": {
+    "slot": "core",
+    "talent": "SHORTF",
+    "drip": 0,
+    "family": "HEAL",
+    "hue": 0
+   },
+   "vs_nf21_render": {
+    "mean": 3.583,
+    "p99": 61.33,
+    "blur_mean": 2.339,
+    "blur_p99": 20.67
+   },
+   "band": {
+    "mean_max": 4.53,
+    "p99_max": 76.71,
+    "blur_mean_max": 2.97,
+    "blur_p99_max": 25.89
+   }
+  },
+  "half_empty": {
+   "assign": {
+    "core": "SHORTF",
+    "r0_1": "FRESH",
+    "r1_0": "DEEP",
+    "r2_1": "BADW",
+    "r2_2": "AFTER"
+   },
+   "clash": {
+    "slot": "r2_1",
+    "talent": "BADW",
+    "drip": 0,
+    "family": "DEFEND",
+    "hue": 0
+   },
+   "vs_nf21_render": {
+    "mean": 9.004,
+    "p99": 78.67,
+    "blur_mean": 5.95,
+    "blur_p99": 46.67
+   },
+   "band": {
+    "mean_max": 11.3,
+    "p99_max": 98.39,
+    "blur_mean_max": 7.49,
+    "blur_p99_max": 58.39
+   }
+  },
+  "nine_new": {
+   "assign": {
+    "core": "W_TRIGGER",
+    "r0_0": "W_EDGE",
+    "r0_1": "W_PATCH",
+    "r0_2": "W_TRACER",
+    "r1_0": "CT_CQB",
+    "r1_1": "CT_W_FOREMAN",
+    "r1_2": "BANK",
+    "r2_0": "CT_RANGEFINDER",
+    "r2_1": "MENDER",
+    "r2_2": "DEEP"
+   },
+   "note": "NF30: 9 new talents + DEEP; no NF21 reference (the wheel is only reproduced from the kit files)",
+   "composite_sha": 3895939214
+  }
+ }
+}

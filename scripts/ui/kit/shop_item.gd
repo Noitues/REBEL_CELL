@@ -281,9 +281,6 @@ func _shade() -> Color:
 func _draw_object() -> void:
 	var r := object_rect()
 	var name := art_name()
-	if _hot():
-		draw_rect(r.grow(HOT_GLOW_GROW), Color(Palette.CELL_ACID, 0.25), false, HOT_GLOW_WIDTH)
-		draw_rect(r.grow(HOT_EDGE_GROW), Palette.CELL_ACID, false, 2.0)
 	var t := MainframeArt.tex(name)
 	if t != null:
 		draw_texture_rect(t, r, false, _shade())
@@ -416,8 +413,6 @@ func _draw_bin() -> void:
 		var k := r.size.x / MainframeArt.tex("bin_shut").get_size().x
 		var at := r.position + MainframeArt.anchor("bin_shut") * k
 		draw_texture_rect(t, Rect2(at - MainframeArt.anchor(name) * k, t.get_size() * k), false, _shade())
-	if _hot():
-		draw_rect(r.grow(HOT_EDGE_GROW), Color(Palette.CELL_ACID, BIN_HOT_ALPHA), false, 2.0)
 
 
 ## The wedge's outline (annular sector about `hub`, `grow` px out).
@@ -456,10 +451,6 @@ func _draw_wedge() -> void:
 		var a := wedge_angle - WEDGE_HALF + 2.0 * WEDGE_HALF * i / 12.0
 		rim.append(hub + Vector2(sin(a), -cos(a)) * (radius_out + 4.0))
 	draw_polyline(rim, Palette.STICKER_SAFE if live else Palette.CARTRIDGE_EDGE, 5.0 if live else 2.0, true)
-	if _hot():
-		var edge := wedge_points(WEDGE_FOCUS_GROW)
-		edge.append(edge[0])
-		draw_polyline(edge, Palette.CELL_ACID, WEDGE_FOCUS_W, true)
 
 
 func _draw_sold() -> void:

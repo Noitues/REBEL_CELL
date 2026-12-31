@@ -10,8 +10,7 @@ extends Node
 ## folder"): a run from source writes to the project's own folder that git ignores
 ## (CampaignConfigData.save_dir_source, `res://saves`), with a `.gdignore` written when the
 ## folder is made so Godot never imports it; an exported build keeps
-## CampaignConfigData.save_dir_export (`user://saves`). Finished combats are written as
-## replays (CombatReplay) to the replay folder inside it, on source runs only.
+## CampaignConfigData.save_dir_export (`user://saves`).
 ##
 ## JSON caveat: numbers come back as floats and only integers up to 2^53 survive.
 ## Store 64-bit values (RNG states) as strings; see RngService.to_dict().
@@ -23,11 +22,6 @@ extends Node
 const SAVE_VERSION: int = 5
 const PROFILE_FILE := "profile.json"
 const CAMPAIGN_FILE_FORMAT := "campaign_%s.json"
-## A replay's file name: the wall-clock time it was written (ms, zero-padded so the names
-## sort oldest first; ART-0 audit B4) and its seed, so two fights never share one.
-const REPLAY_FILE_FORMAT := "replay_%013d_%s.json"
-const REPLAY_PREFIX := "replay_"
-const REPLAY_EXT := ".json"
 ## A save is written beside the old one under this ending; the last good one is kept under the other.
 const NEW_EXT := ".new"
 const BACKUP_EXT := ".bak"
@@ -101,17 +95,6 @@ func profile_path() -> String:
 ## Path of a campaign save file.
 func campaign_path(campaign_id: String) -> String:
 	return save_dir.path_join(CAMPAIGN_FILE_FORMAT % campaign_id)
-
-
-## The folder replays are written to (inside the save folder).
-func replay_dir() -> String:
-	return save_dir.path_join(config.replay_subdir)
-
-
-## Whether a finished combat writes its replay: the config's switch, on a run from source,
-## never in a test run (a test that wants one calls write_replay with its own folder).
-func replays_enabled() -> bool:
-	return config.write_replays and is_source_run() and not is_test_run()
 
 
 ## Registers a migration that upgrades data from `from_version` to `from_version + 1`.
@@ -262,61 +245,6 @@ func migrate(data: Dictionary) -> Dictionary:
 			push_error("SaveService: %s: the save's wheels are broken; refused." % bad)
 		return {}
 	return current
-
-
-## Writes the replay of the finished `session` (CombatReplay) into `dir` (replay_dir() when
-## empty). Returns the file's path, or "" when it could not be written.
-func write_replay(session: CombatSession, dir: String = "") -> String:
-	var folder := dir if dir != "" else replay_dir()
-	var data := CombatReplay.record(session)
-	var now_ms := int(Time.get_unix_time_from_system() * 1000.0)
-	var path := folder.path_join(REPLAY_FILE_FORMAT % [now_ms, data["seed"]])
-	var n := 1
-	while FileAccess.file_exists(path):
-		path = folder.path_join(REPLAY_FILE_FORMAT % [now_ms + n, data["seed"]])
-		n += 1
-	if save_dict(path, data) != OK:
-		return ""
-	prune_replays(folder)
-	return path
-
-
-## The replay files in `dir`, oldest first (their names sort by the time written).
-func list_replays(dir: String) -> PackedStringArray:
-	var out := PackedStringArray()
-	for f in DirAccess.get_files_at(dir):
-		if f.begins_with(REPLAY_PREFIX) and f.ends_with(REPLAY_EXT):
-			out.append(dir.path_join(f))
-	out.sort()
-	return out
-
-
-## ART-0 audit B4: deletes the oldest replays in `dir` until at most `config.max_replays`
-## remain (0 = no cap). Returns how many were deleted.
-func prune_replays(dir: String) -> int:
-	if config.max_replays <= 0:
-		return 0
-	var files := list_replays(dir)
-	var extra := files.size() - config.max_replays
-	for i in maxi(0, extra):
-		DirAccess.remove_absolute(files[i])
-	return maxi(0, extra)
-
-
-## Writes the replay of a combat that just ended, when replays are on (replays_enabled).
-## Returns the path written, or "".
-func record_replay(session: CombatSession) -> String:
-	if session == null or session.state == null or not session.state.is_over() or not replays_enabled():
-		return ""
-	return write_replay(session)
-
-
-## Reads a replay file (load_dict; {} when missing, of another version or not a replay).
-func load_replay(path: String) -> Dictionary:
-	var data := load_dict(path)
-	if String(data.get("kind", "")) != CombatReplay.KIND:
-		return {}
-	return data
 
 
 ## Campaign slot names with a save file, sorted.

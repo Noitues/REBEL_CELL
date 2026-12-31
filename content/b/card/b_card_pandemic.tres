@@ -1,0 +1,115 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "PANDEMIC"
+cost = 2
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "virus"
+archetype_name = "Virus"
+rarity = "rare"
+kind = "VIRUS"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("SAPPER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("VIRUS")
+builds_v18 = PackedStringArray()
+price_credits = 18
+text_base = "Every corp segment with [VIRUS] doubles it; then every corp segment next to an infected one that has none gets 1. Partners: every VIRUS payload."
+text_up1 = "Every corp segment with [VIRUS] doubles it; then every corp segment next to an infected one that has none gets 1. Costs 1. Partners: every VIRUS payload."
+text_up2 = "Every corp segment with [VIRUS] doubles it; then every corp segment next to an infected one that has none gets 1. Costs 1. Partners: every VIRUS payload. ++: +1 virus on the target (or on each infected segment)."
+has_ok_rule = true
+has_why = false
+nm = ""
+ops = {
+"base": [{
+"mode": "double",
+"op": "virus",
+"sel": "corp_infected"
+}, {
+"args": {
+"from": "corp_infected_snap",
+"n": 1
+},
+"id": "virus_seed_nb",
+"op": "named"
+}],
+"up1": [{
+"mode": "double",
+"op": "virus",
+"sel": "corp_infected"
+}, {
+"args": {
+"from": "corp_infected_snap",
+"n": 1
+},
+"id": "virus_seed_nb",
+"op": "named"
+}],
+"up2": [{
+"mode": "double",
+"op": "virus",
+"sel": "corp_infected"
+}, {
+"args": {
+"from": "corp_infected_snap",
+"n": 1
+},
+"id": "virus_seed_nb",
+"op": "named"
+}, {
+"args": {
+"n": 1
+},
+"id": "rider_virus",
+"op": "named"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "corp_infected"
+}], [{
+"c": "exists",
+"sel": "corp_infected"
+}], [{
+"c": "exists",
+"sel": "corp_infected"
+}]]
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "vir"
+unique_def = {}
+rarity5 = "RARE"
+tag_class = "SAPPER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("VIRUS")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "APPLY"
+}
+id = &"b_card_pandemic"
+proto_id = "PANDEMIC"

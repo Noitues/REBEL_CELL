@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="ProtoSliceConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/proto_slice/proto_slice_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+sectors = 6
+start_hp = 32
+hand_size = 5
+energy_per_turn = 3
+deck_counts = {
+"amp": 2,
+"charge": 2,
+"extend": 2,
+"gun": 4,
+"harden": 2,
+"mirror": 1,
+"repel": 2,
+"shield": 4,
+"sweep": 1
+}
+card_costs = {
+"amp": 1,
+"charge": 0,
+"decoy": 1,
+"draw": 0,
+"extend": 1,
+"gun": 1,
+"harden": 0,
+"mirror": 1,
+"repel": 1,
+"shield": 1,
+"sweep": 2
+}
+slice_hp = {
+"decoy": 1,
+"gun": 1,
+"repel": 1,
+"shield": 2,
+"sweep": 1
+}
+gun_damage = 1
+gun_fires_all = true
+drone_hp = 2
+drone_hit = 1
+breach_cost = 5
+drone_consumed = true
+wave_count = 8
+wave_size = 5
+drone_types = {
+"heavy": {
+"hit": 1,
+"hp": 3
+}
+}
+wave_mix = {
+"heavy": 1
+}
+mix_first_wave = 1
+slice_life = {
+"decoy": 1,
+"gun": 1,
+"repel": 1,
+"shield": 1,
+"sweep": 1
+}
+buff_area = {
+"amp": 2,
+"charge": -1,
+"draw": -1,
+"extend": 3,
+"harden": 0,
+"mirror": 1
+}
+amp_mult = 2
+amp_plus = 0
+extend_life = 1
+harden_hp = 1
+charge_energy = 1
+draw_cards = 2
+replace_allowed = true
+slice_holds_card = false
+drone_steps = PackedInt32Array(0)
+distinct_landing_sectors = true
+lane_count = 4
+lane_shift_every = 1
+lane_shift = 1
+turn_limit = 0
+min_slice_cards = 0
+decoy_absorbs_all = true
+consistency = "swap"
+swap_cost = 0
+swaps_per_turn = 1
+opening_guns = 1
+playback_seconds = PackedFloat32Array(0.4, 0.45, 0.35, 0.35)

@@ -28,6 +28,13 @@ uniform float feed_time = 0.0;
 uniform float roll_period = 4.0;
 uniform float dim = 0.0;
 uniform vec2 rect_size = vec2(240.0, 266.0);
+// Art (round 39 portraits_classes_v2, the reusable finish; PortraitFeed.set_finish): the rim light round the bust's
+// silhouette (strength, reach px; 0 = off, as before), the class haze behind the head, and on the corp print (mode 6)
+// the same rim (in grey) and CRT scan lines.
+uniform float rim = 0.0;
+uniform float rim_px = 2.0;
+uniform float haze = 0.10;
+uniform bool print_finish = false;
 
 float hash12(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -57,13 +64,31 @@ vec4 bust_at(vec2 uv) {
 // grid (the comm feed's "room").
 vec3 feed_back(vec2 uv) {
 	vec3 c = backdrop.rgb * (1.15 - uv.y * 0.35);
-	float haze = smoothstep(0.75, 0.0, distance(uv, vec2(0.48, 0.38)));
-	c += tint.rgb * haze * 0.10;
+	float glow = smoothstep(0.75, 0.0, distance(uv, vec2(0.48, 0.38)));
+	c += tint.rgb * glow * haze;
 	c += vec3(0.5, 0.55, 0.65) * smoothstep(0.55, 0.0, abs(uv.x - 0.3)) * smoothstep(0.0, 0.6, uv.y) * 0.035;
 	vec2 g = fract(uv * rect_size / 14.0);
 	float grid = max(step(g.x, 1.0 / 14.0), step(g.y, 1.0 / 14.0));
 	c += tint.rgb * grid * 0.025;
 	return c;
+}
+
+// The rim: how much of the bust's silhouette edge is at `uv` (just outside it, and a thinner band just inside).
+float rim_at(vec2 uv) {
+	if (rim <= 0.0 || !has_bust) {
+		return 0.0;
+	}
+	vec2 d = rim_px / rect_size;
+	float a0 = bust_at(uv).a;
+	float hi = 0.0;
+	float lo = 1.0;
+	for (int k = 0; k < 8; k++) {
+		float ang = float(k) * 0.785398;
+		float a = bust_at(uv + vec2(cos(ang), sin(ang)) * d).a;
+		hi = max(hi, a);
+		lo = min(lo, a);
+	}
+	return clamp(hi - a0, 0.0, 1.0) + clamp(a0 - lo, 0.0, 1.0) * 0.6;
 }
 
 vec3 composite(vec2 uv, float t) {
@@ -119,6 +144,12 @@ void fragment() {
 			col = mix(vec3(l), p, 0.42) * vec3(1.05, 0.98, 0.86);
 			col *= 0.92 + hash12(floor(uv * rect_size)) * 0.12;
 			col = mix(col, paper.rgb * 0.5, smoothstep(0.35, 0.9, distance(uv, vec2(0.5))) * 0.35);
+			if (print_finish) {
+				// round 39: the class tint (the haze) over the print, strongest off the bust, and the rim in the class colour
+				col = mix(col, col * (vec3(0.45) + tint.rgb * 0.75), haze * (1.0 - b.a * 0.6));
+				col += mix(vec3(0.85), tint.rgb, 0.55) * rim_at(uv) * rim;
+				col *= 1.0 - 0.16 * step(0.5, fract(FRAGCOORD.y / 3.0));
+			}
 		} else {
 			if (mode == 2) {
 				// Hurt: a red wash.
@@ -129,6 +160,8 @@ void fragment() {
 			} else if (mode == 4 || mode == 5) {
 				col = vec3(luma(col)) * (mode == 4 ? 0.6 : 0.95);
 			}
+			// The rim light in the class colour (art; off unless set).
+			col += tint.rgb * rim_at(suv) * rim;
 			// The feed's gain (the busts read lit on the glass, as on the round 39 sheet).
 			col *= 1.12;
 			// Scanlines (3 px) and a slow rolling bar.

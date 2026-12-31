@@ -1,0 +1,2 @@
+# press_in: FX3-B history
+The FX2-B options b and c (and the other variants' code) were removed in FX3-B; option a is the default. See VERDICTS.md Batch B and git history (0e43a9b58) for their code. Events: see the family file's EVENTS and content/config/fx/families/press_in.tres. Triage rows left as they are (keep / good): replay_step_pencil, pencil_write_on, pencil_wipe, status_gain, heal, draw_hand.

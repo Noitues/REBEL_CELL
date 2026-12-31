@@ -1,0 +1,365 @@
+[gd_resource type="Resource" script_class="FxFamilyOptions" load_steps=22 format=3]
+
+; FX3-C impact_punch: option A (FX1b slam) per event; ink_burst = the hard-edged die-cut burst (spread_px = radius)
+
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_effect_data.gd" id="1_fx"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_event_data.gd" id="2_ev"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/fx_family_data.gd" id="3_fam"]
+
+[sub_resource type="Resource" id="f1"]
+script = ExtResource("1_fx")
+kind = &"orbit_ram"
+phase = 0
+clock = 0
+start = 0.0
+length_ms = 550.0
+anchor = &"at"
+count = 0
+size_px = 0.0
+spread_px = 0.0
+cone_deg = 6.0
+color = Color(1.0, 0.309804, 0.847059, 1.0)
+color_2 = Color(0.0392157, 0.054902, 0.133333, 0.85)
+fade_share = 0.35
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="f2"]
+script = ExtResource("1_fx")
+kind = &"poly_flash"
+phase = 1
+clock = 1
+start = 0.0
+length_ms = 100.0
+anchor = &"at"
+count = 0
+size_px = 3.0
+spread_px = 0.0
+cone_deg = 0.0
+color = Color(1.0, 0.309804, 0.847059, 1.0)
+color_2 = Color(1.0, 1.0, 1.0, 1.0)
+fade_share = 0.35
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="f3"]
+script = ExtResource("1_fx")
+kind = &"ink_burst"
+phase = 1
+clock = 1
+start = 0.0
+length_ms = 160.0
+anchor = &"at"
+count = 0
+size_px = 0.0
+spread_px = 14.0
+cone_deg = 0.0
+color = Color(1.0, 0.309804, 0.847059, 1.0)
+color_2 = Color(1.0, 1.0, 1.0, 1.0)
+fade_share = 0.0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="f4"]
+script = ExtResource("1_fx")
+kind = &"spray_burst"
+phase = 1
+clock = 1
+start = 0.0
+length_ms = 360.0
+anchor = &"at"
+count = 22
+size_px = 7.0
+spread_px = 70.0
+cone_deg = 80.0
+color = Color(1.0, 0.309804, 0.847059, 1.0)
+color_2 = Color(1.0, 0.478431, 0.101961, 1.0)
+fade_share = 0.35
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="f5"]
+script = ExtResource("1_fx")
+kind = &"bits_shatter"
+phase = 1
+clock = 1
+start = 0.0
+length_ms = 380.0
+anchor = &"at"
+count = 16
+size_px = 5.0
+spread_px = 60.0
+cone_deg = 120.0
+color = Color(1.0, 1.0, 1.0, 1.0)
+color_2 = Color(1.0, 0.309804, 0.847059, 1.0)
+fade_share = 0.35
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e6"]
+script = ExtResource("2_ev")
+id = &"impact_punch_attack"
+budget_motion = &"psa1_attack"
+overlap_motion = &""
+tier = &"fx_punch"
+anticipation_ms = 240.0
+hitstop_ms = 60.0
+impact_ms = 100.0
+settle_ms = 180.0
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 6.0
+shake_hz = 28.0
+shake_decay = 18.0
+windup_px = 10.0
+reach_px = 34.0
+strike_share = 0.65
+knock = 6.0
+effects = Array[ExtResource("1_fx")]([SubResource("f1"), SubResource("f2"), SubResource("f3"), SubResource("f4"), SubResource("f5")])
+
+[sub_resource type="Resource" id="f7"]
+script = ExtResource("1_fx")
+kind = &"poly_flash"
+phase = 1
+clock = 1
+start = 0.0
+length_ms = 160.0
+anchor = &"at"
+count = 0
+size_px = 3.0
+spread_px = 0.0
+cone_deg = 0.0
+color = Color(1.0, 0.309804, 0.847059, 1.0)
+color_2 = Color(1.0, 1.0, 1.0, 1.0)
+fade_share = 0.35
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="f8"]
+script = ExtResource("1_fx")
+kind = &"ink_burst"
+phase = 1
+clock = 1
+start = 0.0
+length_ms = 130.0
+anchor = &"at"
+count = 0
+size_px = 0.0
+spread_px = 12.0
+cone_deg = 0.0
+color = Color(1.0, 0.309804, 0.847059, 1.0)
+color_2 = Color(1.0, 1.0, 1.0, 1.0)
+fade_share = 0.0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="f9"]
+script = ExtResource("1_fx")
+kind = &"spray_burst"
+phase = 1
+clock = 1
+start = 0.0
+length_ms = 220.0
+anchor = &"at"
+count = 12
+size_px = 6.0
+spread_px = 50.0
+cone_deg = 100.0
+color = Color(1.0, 0.309804, 0.847059, 1.0)
+color_2 = Color(1.0, 0.478431, 0.101961, 1.0)
+fade_share = 0.35
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="f10"]
+script = ExtResource("1_fx")
+kind = &"bits_shatter"
+phase = 1
+clock = 1
+start = 0.0
+length_ms = 220.0
+anchor = &"at"
+count = 8
+size_px = 4.0
+spread_px = 44.0
+cone_deg = 140.0
+color = Color(1.0, 1.0, 1.0, 1.0)
+color_2 = Color(1.0, 0.309804, 0.847059, 1.0)
+fade_share = 0.35
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e11"]
+script = ExtResource("2_ev")
+id = &"impact_punch_hit"
+budget_motion = &"psa1_hit"
+overlap_motion = &""
+tier = &"fx_punch"
+anticipation_ms = 40.0
+hitstop_ms = 50.0
+impact_ms = 80.0
+settle_ms = 130.0
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 5.0
+shake_hz = 28.0
+shake_decay = 20.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f7"), SubResource("f8"), SubResource("f9"), SubResource("f10")])
+
+[sub_resource type="Resource" id="f12"]
+script = ExtResource("1_fx")
+kind = &"ink_burst"
+phase = 1
+clock = 1
+start = 0.0
+length_ms = 120.0
+anchor = &"at"
+count = 0
+size_px = 0.0
+spread_px = 10.0
+cone_deg = 0.0
+color = Color(1.0, 0.309804, 0.847059, 1.0)
+color_2 = Color(1.0, 1.0, 1.0, 1.0)
+fade_share = 0.0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="f13"]
+script = ExtResource("1_fx")
+kind = &"bits_shatter"
+phase = 1
+clock = 1
+start = 0.0
+length_ms = 260.0
+anchor = &"at"
+count = 10
+size_px = 4.0
+spread_px = 36.0
+cone_deg = 360.0
+color = Color(1.0, 0.309804, 0.847059, 1.0)
+color_2 = Color(1.0, 1.0, 1.0, 1.0)
+fade_share = 0.35
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e14"]
+script = ExtResource("2_ev")
+id = &"impact_punch_health_change"
+budget_motion = &"psa1_health"
+overlap_motion = &""
+tier = &"fx_beat"
+anticipation_ms = 30.0
+hitstop_ms = 0.0
+impact_ms = 100.0
+settle_ms = 170.0
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 2.0
+shake_hz = 28.0
+shake_decay = 26.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f12"), SubResource("f13")])
+
+[sub_resource type="Resource" id="f15"]
+script = ExtResource("1_fx")
+kind = &"poly_flash"
+phase = 1
+clock = 1
+start = 0.0
+length_ms = 200.0
+anchor = &"at"
+count = 0
+size_px = 3.0
+spread_px = 0.0
+cone_deg = 0.0
+color = Color(1.0, 0.309804, 0.847059, 1.0)
+color_2 = Color(1.0, 1.0, 1.0, 1.0)
+fade_share = 0.35
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="f16"]
+script = ExtResource("1_fx")
+kind = &"ink_burst"
+phase = 1
+clock = 1
+start = 0.0
+length_ms = 160.0
+anchor = &"at"
+count = 0
+size_px = 0.0
+spread_px = 18.0
+cone_deg = 0.0
+color = Color(1.0, 0.309804, 0.847059, 1.0)
+color_2 = Color(1.0, 1.0, 1.0, 1.0)
+fade_share = 0.0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="f17"]
+script = ExtResource("1_fx")
+kind = &"spray_burst"
+phase = 1
+clock = 1
+start = 0.0
+length_ms = 320.0
+anchor = &"at"
+count = 16
+size_px = 7.0
+spread_px = 60.0
+cone_deg = 120.0
+color = Color(1.0, 0.309804, 0.847059, 1.0)
+color_2 = Color(1.0, 0.478431, 0.101961, 1.0)
+fade_share = 0.35
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e18"]
+script = ExtResource("2_ev")
+id = &"impact_punch_hq_damage"
+budget_motion = &"psa1_attack"
+overlap_motion = &""
+tier = &"fx_punch"
+anticipation_ms = 60.0
+hitstop_ms = 60.0
+impact_ms = 110.0
+settle_ms = 230.0
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 6.0
+shake_hz = 26.0
+shake_decay = 18.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f15"), SubResource("f16"), SubResource("f17")])
+
+[resource]
+script = ExtResource("3_fam")
+family = &"impact_punch"
+variant = &"A"
+events = Array[ExtResource("2_ev")]([SubResource("e6"), SubResource("e11"), SubResource("e14"), SubResource("e18")])
