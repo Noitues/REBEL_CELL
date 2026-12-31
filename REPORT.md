@@ -1,13 +1,15 @@
 # Panels: reports to the orchestrator, newest first
 
-## 2026-12-31, NOT finished yet: on the hub, and MARKET, `claude/helper-panels` at d08883062
-Do not take the hash yet: the wide check against e6828fa4b is running. f1f4516ac below is finished and can be taken.
+## 2026-12-31, NOT finished yet: on the hub, and MARKET, `claude/helper-panels` at bab154576
+Do not take the hash yet: the wide check against e6828fa4b is running.
+
+**Please do not take f1f4516ac either; wait for this one.** I called it finished, but `test_tools1_bot` was not seen passing there: my last commit in it changed the test bot's route, and the bot then waits without end once it has lost a campaign and gone back to the title. The game itself was fine; the bot's list of moves is mended here.
 
 - The hub e6828fa4b is merged by name. Nine files met; ours were the newer ones in the code, the test list and the word list have both sides.
 - The map's MARKET door opens WAR CHEST at its ARMORY (your answer to question 2). The port's weapons screen has no door any more; it goes together with `BHqScreen`.
-- Both campaigns played by mouse now do everything of HQ on the table.
+- The golden campaign and the city campaign are played by mouse on the table, weapon buys and merges included. The pages a leaf leaves behind are freed with the next move now; they had piled up in that test.
 
-## 2026-12-31, finished: PAUSE as a page, the table in the game, the fuller ROSTER, `claude/helper-panels` at f1f4516ac
+## 2026-12-31, superseded by the entry above: PAUSE as a page, the table in the game, the fuller ROSTER, `claude/helper-panels` at f1f4516ac
 Contains `claude/helper-fight` 29a047df4 and `claude/helper-answer` feb471115. Checked against the join (78a6ed18d): parse, content and rule checks clean; 258 selected tests, 0 failing, 16 pending. No full run.
 
 **51aa9deff is not to be taken by itself:** its wider check had three failures, all because the game now opens the table (the mouse campaign and the test bot did not know its books; books could not be opened by Enter). They are mended in this hash: the whole golden campaign is played by mouse through the table, and the keys 1 to 4 open the books from left to right.
