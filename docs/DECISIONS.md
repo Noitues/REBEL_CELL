@@ -21465,6 +21465,9 @@ Open questions for the designer:
 - The picture from above is about the raid (`RaidBoardFraming`, orchestrator): in planning the site, their ways and our posts and traps; while they walk, them, their ways and the site. It draws nearer slowly and only when it is worth it. One turn of the wheel outwards shows the whole raid until it is turned back.
 - The city has its houses to the edge of the picture, beside the panels too (`detail_far`, `far_light`).
 - The city shows their real way before DEFEND as soon as it is found, and none before that.
+- At DEFEND that line goes solid where it lies; no other is drawn. The lamps stay out and the Heat line keeps its mark.
+- In every close picture a house between the camera and a unit sinks as the unit comes behind it (`keep_in_sight`), so nobody runs out of sight.
+- Their report ends with one line for each named combo and how often it was made (`RaidBTally`).
 - The stops near the site, at its door, for a roadblock to move and for somebody who is freed ring whom they are about; no word goes with them.
 
 ## 2026-12-31 - The raid board on live rules: STEP, stops and words (group "cityraid")

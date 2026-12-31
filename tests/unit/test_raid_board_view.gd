@@ -1097,3 +1097,17 @@ func test_next_can_be_pressed_after_every_end_of_a_raid() -> void:
 		var there := await BoundedWait.until(get_tree(), func() -> bool: return view.phase == RaidBoardPart.REPORT and view.go.visible and view.go.modulate.a > 0.9, 60.0)
 		assert_true(there, "%s: NEXT is there and can be seen" % raid)
 		assert_eq(view.go.mouse_filter, Control.MOUSE_FILTER_STOP, "%s: and takes the press" % raid)
+
+
+func test_houses_give_way_to_the_units_as_they_are_drawn() -> void:
+	var view := _open("middle")
+	var shows := func() -> Array: return Array((view.stage._mats["building"] as ShaderMaterial).get_shader_parameter(&"shows")).filter(func(v: Vector4) -> bool: return v.z > 0.0)
+	view._process(0.1)
+	assert_eq(shows.call(), [], "from above every house stands")
+	view.show_frame(48, true)
+	view.show_frame(49)  # a STAMPEDE: they run far from where the board has them
+	var down := await BoundedWait.until(get_tree(), func() -> bool: return view.stage.near() > 0.9 and not (shows.call() as Array).is_empty(), 30.0)
+	assert_true(down, "down in the street the shader knows where they are")
+	var first: Vector4 = shows.call()[0]
+	assert_true(view.stage.figures.is_visible_in_tree())
+	assert_true(view.stage.room().grow(view.stage.px(view.look.body_high * view.stage.bulk)).has_point(view.stage.pixel(Vector2(first.x, first.y) / view.look.metre)), "and it is about those in the picture")

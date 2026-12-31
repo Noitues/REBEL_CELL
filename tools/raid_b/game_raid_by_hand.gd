@@ -1,7 +1,7 @@
 extends "res://tools/raid_b/city_raid_by_hand.gd"
 ## A raid of the game itself with the mouse (`BGame`): a campaign holds a few places, its Heat has just called a raid, the city says so; DEFEND, their
 ## order, TO THE POSTS, the raid, the report, and the city as the rules of the campaign have it afterwards.
-##   godot --path . res://tools/raid_b/game_raid_by_hand.tscn [-- --quick] [--seed=2] [--sites=3] [--raid=1] [--win=300]
+##   godot --path . res://tools/raid_b/game_raid_by_hand.tscn [-- --quick] [--seed=2] [--sites=3] [--raid=1] [--win=300] [--hurry=57]
 ##   --win: it plays the best of so many raids tried in the rules first; with --look it only says how they went.
 ##   --quick: the raid is played by itself. --sites: how many places are ours. --raid: which of the raids Heat calls, 1 to 4.
 
@@ -13,6 +13,7 @@ func _ready() -> void:
 	BCityPage.forced = true
 	await get_tree().process_frame
 	_game.autosave = false
+	_hurry = _number("hurry", 0)
 	_game.session_log_on = false
 	_game.save_path = "user://game_raid_by_hand.json"
 	add_child(_game)
