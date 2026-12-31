@@ -21520,6 +21520,7 @@ Open questions for the designer:
 - The picture from above is about the raid (`RaidBoardFraming`, orchestrator): in planning the site, their ways and our posts and traps; while they walk, them, their ways and the site. It draws nearer slowly and only when it is worth it. One turn of the wheel outwards shows the whole raid until it is turned back.
 - The city has its houses to the edge of the picture, beside the panels too (`detail_far`, `far_light`).
 - The city shows their real way before DEFEND as soon as it is found, and none before that.
+- While the camera stays down for the second half of a combo STEP is there: the player may go on without it. When a round begins the camera comes up at once.
 - The stops near the site, at its door, for a roadblock to move and for somebody who is freed ring whom they are about; no word goes with them.
 
 ## 2026-12-31 - The raid board on live rules: STEP, stops and words (group "cityraid")
