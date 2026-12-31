@@ -198,6 +198,73 @@ func test_a_run_the_street_cannot_hold_keeps_the_old_street() -> void:
 	assert_false(_scene._route_of(s) is WorldRouteData, "the run is played on the old street")
 
 
+func test_grid_view_goes_up_to_the_city_and_back_to_the_same_choice() -> void:
+	var kept: WorldRouteView = _scene.street_view
+	var run := RunManager.netrun.state_hash()
+	var campaign := RunManager.campaign.state_hash()
+	var room := String(RunManager.netrun.available_nodes()[-1])
+	kept.select(room)
+	kept.rig.complete_move()
+	var stood := World.of_session().shown()
+	(_scene._panel.find_child("GridZoom", true, false) as Button).pressed.emit()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var up: RunCityLook = _scene.city_look
+	assert_not_null(up)
+	assert_false(_scene._grid_zoomed, "no other city")
+	assert_gt(World.of_session().shown().wide, stood.wide * 10.0, "over the city")
+	assert_false(_scene._panel_host.visible)
+	assert_false(kept.overlay.visible)
+	assert_true(up.view.visible)
+	assert_null(up.view.verb, "no JACK IN")
+	assert_false(up.view.hand.visible, "nobody to send")
+	assert_eq(up.view.choice.site, CityCampaign.place_of(RunManager.corporation, RunManager.netrun.run.site_id), "the run's own place")
+	get_viewport().push_input(_key(KEY_1))
+	await get_tree().process_frame
+	assert_eq(_scene.city_look, up, "a number picks no room from up here")
+	assert_eq(RunManager.netrun.state_hash(), run)
+	get_viewport().push_input(_key(KEY_ESCAPE))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_null(_scene.city_look)
+	assert_false(_scene.panels.standing(), "Esc only dives back")
+	assert_eq(_scene.street_view, kept, "the same street")
+	assert_eq(kept.selected_id, room, "the same choice")
+	assert_almost_eq(World.of_session().shown().wide, stood.wide, 0.01)
+	assert_true(_scene._panel_host.visible)
+	assert_true(kept.overlay.visible)
+	assert_eq(RunManager.netrun.state_hash(), run, "only looked at")
+	assert_eq(RunManager.campaign.state_hash(), campaign)
+
+
+func test_a_click_over_the_city_dives_back() -> void:
+	_scene.look_at_city()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = Vector2(640, 400)
+	press.global_position = press.position
+	get_viewport().push_input(press, true)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_null(_scene.city_look)
+
+
+func test_another_window_size_over_the_city_gives_the_street_back() -> void:
+	var stood := World.of_session().shown()
+	_scene.look_at_city()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	(_scene.get_parent() as Control).size = Vector2(1600, 900)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_null(_scene.city_look)
+	assert_true(_scene.street_view.overlay.visible)
+	assert_lt(World.of_session().shown().wide, stood.wide * 3.0, "in the street")
+
+
 func _key(code: int) -> InputEventKey:
 	var e := InputEventKey.new()
 	e.keycode = code

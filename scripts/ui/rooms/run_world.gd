@@ -10,9 +10,9 @@ static var forced := false
 static var refused := false
 
 
-## True when runs are played on the World (`StreetRouteConfigData.world.on`).
+## True when runs are played on the World (`StreetRouteConfigData.world.on`), as they are when the campaign is.
 static func is_on() -> bool:
-	return not refused and (forced or bool(StreetRouteConfigData.shipped().world["on"]))
+	return not refused and (forced or CityCampaignMap.is_on() or bool(StreetRouteConfigData.shipped().world["on"]))
 
 
 ## The route of `session`'s run on the World's street, seen on a screen of `size`; `error` is set when it cannot stand there.

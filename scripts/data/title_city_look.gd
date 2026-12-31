@@ -28,6 +28,8 @@ const CONFIG_PATH := "res://content/config/title_city_look.tres"
 @export var from_core: float = 1.4
 @export var to_rest: float = 2.4
 @export var from_rest: float = 1.6
+## Up over the whole city, where the file of a campaign that is over comes down.
+@export var to_far: float = 2.2
 ## The page opens so long before the camera lands.
 @export var page_before: float = 0.9
 
@@ -39,11 +41,9 @@ const CONFIG_PATH := "res://content/config/title_city_look.tres"
 @export var out_slow: float = 0.55
 
 @export_group("Quit")
-## Seconds from the press to the dark (`EdgeLook.quit_most` closes the window whatever happens), the share of them after which the Core is out,
-## and where SAVED is said (0 to 1 of the screen): beside our light.
+## Seconds from the press to the dark (`EdgeLook.quit_most` closes the window whatever happens), the share of them after which the Core is out.
 @export var quit_seconds: float = 0.45
 @export_range(0.0, 1.0) var quit_core: float = 0.3
-@export var quit_says_at: Vector2 = Vector2(0.54, 0.84)
 
 @export_group("Into a run")
 ## High over the run's street: metres across the picture, and degrees down. Seconds: the fall to there, the landing before the rooms; the way back up and home.
@@ -75,7 +75,7 @@ const CONFIG_PATH := "res://content/config/title_city_look.tres"
 ## What is wrong with these numbers, by name (empty when all is well).
 func validate() -> Array[String]:
 	var out: Array[String] = []
-	for key in ["lens", "to_over", "from_core", "to_rest", "from_rest", "page_before", "out_from", "out_by", "out_slow", "quit_seconds", "quit_core", "run_wide", "run_pitch", "run_fall", "run_land", "run_up", "run_home", "photo_high", "photo_in", "photo_out"]:
+	for key in ["lens", "to_over", "from_core", "to_rest", "from_rest", "to_far", "page_before", "out_from", "out_by", "out_slow", "quit_seconds", "quit_core", "run_wide", "run_pitch", "run_fall", "run_land", "run_up", "run_home", "photo_high", "photo_in", "photo_out"]:
 		if float(get(key)) <= 0.0:
 			out.append("title_city_look.%s: more than 0" % key)
 	for key in ["title_eye", "over_eye", "core_eye"]:

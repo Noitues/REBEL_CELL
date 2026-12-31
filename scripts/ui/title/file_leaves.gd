@@ -19,6 +19,7 @@ var _t := 0.0
 var _playing := false
 var _at := Vector2.ZERO
 var _dark: Color
+var _last := 1.0  # our light as it was found
 var _stamp: RubberStamp  # on the cover; null after a win
 
 
@@ -30,6 +31,7 @@ static func start(end: HqCaseFile, city: TitleCity) -> FileLeaves:
 	f._from = HqPose.far()
 	f._to = city.stand()
 	f._dark = city.world.modulate
+	f._last = city.home_light
 	f._at = end.file.position
 	end.get_parent().add_child(f)
 	end.propagate_call(&"set_mouse_filter", [Control.MOUSE_FILTER_IGNORE])
@@ -42,7 +44,6 @@ static func start(end: HqCaseFile, city: TitleCity) -> FileLeaves:
 		f._stamp.visible = false
 		end.file.add_child(f._stamp)
 		city.world.end_of_lights()
-		city.world.glow_front(false)
 	MotionSkip.register(f)
 	f._playing = true
 	if not Motion.animating() or not Motion.camera_moves_allowed():
@@ -71,7 +72,8 @@ func seek(t: float) -> void:
 	var world := _city.world
 	world.show_from(_from.mix(_to, u).world_pose(world.look.metre) if u < 1.0 else _city.title)
 	if not _end_won:
-		world.set_front(CityViewModel.HOME, world.at(CityViewModel.HOME), 1.0 - HqEdge.part(t, look.last_light))
+		_city.home_light = minf(_last, 1.0 - HqEdge.part(t, look.last_light))
+		world.set_front(CityViewModel.HOME, world.at(CityViewModel.HOME), _city.home_light)
 
 
 ## Won: down with the sheets and our sticker, faster and faster; nobody takes them.
@@ -127,7 +129,6 @@ func _finish() -> void:
 		return
 	_playing = false
 	seek(length())
-	_city.world.glow_front(true)
 	if is_instance_valid(_end):
 		_end.queue_free()
 	landed.emit()

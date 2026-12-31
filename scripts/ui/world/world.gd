@@ -17,6 +17,9 @@ const INK := preload("res://shaders/world/world_ink.gdshader")
 const FULL := 2300.0
 const GLOW_FROM := 0.95
 const REACH := 800.0
+## The render layer of all that is the city itself, and all layers there are.
+const CITY := 1 << 19
+const EVERYTHING := (1 << 20) - 1
 ## A block round HOME may have its middle so much farther out than `home_reach` (great blocks come whole).
 const HOME_RIM := 400.0
 ## Metres the line of light runs along the street until it has climbed the highest front of the run.
@@ -44,6 +47,12 @@ var _borrowers: Array[Node] = []
 var _shared: Array[ShaderMaterial] = []  # all that take the World's numbers
 var _house: ShaderMaterial
 var _home_house: ShaderMaterial
+var _home_node: Node3D
+## The closed hall the camera may stand in (a `WorldRoom` puts itself here): from in there nothing of the city is drawn.
+var hall: WorldRoom = null:
+	set(v):
+		hall = v
+		_look_out()
 var _harbour: ShaderMaterial
 var _home := Vector2.INF
 var _sky := ShaderMaterial.new()
@@ -109,6 +118,7 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 	_house = _house_like(_mats[0])
 	_home_house = _house_like(_mats[0])
 	_home_house.set_shader_parameter(&"home_house", 1.0)
+	_give([_house, _home_house] as Array[ShaderMaterial], &"their_life", look.their_life)
 	_harbour = _house_like(_mats[0])
 	_harbour.shader = WorldHarbour.SHADER
 	add_place(WorldHarbour.build(layer.harbour, look.metre, _harbour))
@@ -138,8 +148,19 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 	_ink_mat.render_priority = 10
 	_ink.material_override = _ink_mat
 	add_place(_ink)
+	for n in _view.get_children():
+		if n is VisualInstance3D and n != _ink or n == core:
+			outdoors(n)
 	_give(_shared, &"block_map", _far.blocks.texture())
 	_give(_shared, &"hand_map", _hand_map())
+
+
+## All that `node` shows is city: it is left out while the camera stands in a closed hall. What nobody marked is always drawn.
+static func outdoors(node: Node) -> void:
+	if node is VisualInstance3D:
+		(node as VisualInstance3D).layers = CITY
+	for n in node.get_children():
+		outdoors(n)
 
 
 func _drawn_once() -> void:
@@ -340,11 +361,9 @@ func finish_home() -> void:
 
 func _house_warming() -> void:
 	var near := CityMeshes.of_session().borrow_home(_home)
-	var node := MeshInstance3D.new()
-	node.name = "Home"
-	node.mesh = near.houses
-	node.material_override = _home_house
-	add_place(node)
+	_home_node = near.stand("Home", _home_house)
+	outdoors(_home_node)
+	add_place(_home_node)
 	_give(_shared, &"home_quarter", near.texture())
 
 
@@ -447,7 +466,13 @@ func show_from(pose: CityPose) -> void:
 		_eye.size = pose.wide
 		_eye.near = 0.05
 		_eye.far = look.distance * 2.0
+	_look_out()
 	_levels()
+
+
+func _look_out() -> void:
+	var within := is_instance_valid(hall) and _pose != null and _pose.lens > 0.0 and hall.holds(_eye.position, _eye.near)
+	_eye.cull_mask = EVERYTHING & ~CITY if within else EVERYTHING
 
 
 ## What stands where the camera looks (WORLD.md 3).
@@ -474,6 +499,8 @@ func _levels() -> void:
 	if _home != Vector2.INF:
 		var eye := _eye.position.y / look.metre if _pose.lens > 0.0 else INF
 		var share := 1.0 if eye <= numbers.home_eye.y else (0.0 if eye >= numbers.home_eye.x else falls(eye, numbers.home_eye))
+		if _home_node != null:
+			_home_node.visible = share > 0.0
 		_give(_shared, &"hand_home", Vector4(_home.x * look.metre, _home.y * look.metre, (numbers.home_reach + HOME_RIM + numbers.home_turn) * share, numbers.home_turn))
 	var lists: Array[Array] = [_shared]
 	if street != null:
@@ -483,7 +510,9 @@ func _levels() -> void:
 			street.road.visible = run > 0.0
 			lists.append(street.mats)
 			var foot := street.plan.point(0.0, 20.0) * look.metre
-			_give(_shared, &"hand_site", Vector4(foot.x, foot.y, FULL * falls(wide, numbers.houses) * here, REACH))
+			var rises := falls(wide, numbers.houses) * here
+			street.houses.visible = rises > 0.0  # all of them lie flat in the ground
+			_give(_shared, &"hand_site", Vector4(foot.x, foot.y, FULL * rises, REACH))
 	for list: Array[ShaderMaterial] in lists:
 		_give(list, &"street_front", Vector4(RUN_LIGHT * run * run, 0.3, 0.0, low))
 		_give(list, &"street_power", _power)

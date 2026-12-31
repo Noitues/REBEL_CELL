@@ -7,10 +7,10 @@ const HAND := "#include \"res://shaders/world/world_hand.gdshaderinc\"\n#include
 const HOUSES := "#include \"res://shaders/world/world_house.gdshaderinc\"\n"
 const PASSED := "\tcr_at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;\n"
 const MASS := "\tfloat cr = max(cr_turn(CUSTOM1.xy) * max(cr_quarter(CUSTOM1.xy), ws_strip(CUSTOM1.xy)), cr_home(CUSTOM1.xy));\n\tcr = max(cr, wr_house(CUSTOM1.xy));\n\tif (cr >= 1.0) VERTEX = vec3(0.0); else VERTEX.y *= 1.0 - cr;\n\tfloat ws_b = 0.0;\n\tVERTEX = ws_bow(VERTEX, CUSTOM1.xy, CUSTOM1.z, CUSTOM1.w, ws_b);\n\tws_bowed = ws_b;\n"
-const HOUSE := "\tfloat cr = home_house > 0.5 ? cr_home(CUSTOM1.xy) : cr_turn(CUSTOM1.xy) * cr_quarter(CUSTOM1.xy) * (1.0 - cr_home(CUSTOM1.xy));\n\tcr *= 1.0 - wr_house(CUSTOM1.xy);\n\tif (cr <= 0.0) VERTEX = vec3(0.0); else VERTEX.y *= cr;\n\tfloat ws_b = 0.0;\n\tVERTEX = ws_bow(VERTEX, CUSTOM1.xy, CUSTOM1.z * 10.0, CUSTOM1.w * 10.0, ws_b);\n\tws_bowed = ws_b;\n"
+const HOUSE := "\tfloat cr = home_house > 0.5 ? cr_home(CUSTOM1.xy) : cr_turn(CUSTOM1.xy) * cr_quarter(CUSTOM1.xy) * (1.0 - cr_home(CUSTOM1.xy));\n\tcr *= 1.0 - wr_house(CUSTOM1.xy);\n\tif (cr <= 0.0 || stuff < 0.1 && UV2.y > 3.5 && UV2.y < 8.5) VERTEX = vec3(0.0); else VERTEX.y *= cr;\n\tfloat ws_b = 0.0;\n\tVERTEX = ws_bow(VERTEX, CUSTOM1.xy, CUSTOM1.z * 10.0, CUSTOM1.w * 10.0, ws_b);\n\tws_bowed = ws_b;\n"
 const CORE := "#include \"res://shaders/city_view/genome_core_glow.gdshaderinc\"\n#include \"res://shaders/world/world_low.gdshaderinc\"\n"
 ## From the slant their light only touches the walls round the Core: the Core itself is what one should see.
-const CORE_MASS := "\tALBEDO = wl_house(ALBEDO, UV, wall.xy, (at.xz - house.xy) / metre, house.z / metre, up, seed, roof, street, power, wl_core(house.xy)) + core_glow(at, way) * mix(roof ? 0.1 : 0.4, 1.0, low_eye);\n\tALBEDO *= mix(1.0, 0.3, wr_turn(house.xy));\n"
+const CORE_MASS := "\tALBEDO = wl_house(ALBEDO, UV, wall.xy, (at.xz - house.xy) / metre, house.z / metre, up, seed, roof, street, power, wl_core(house.xy)) + core_glow(at, way) * mix(roof ? 0.1 : 0.4, 1.0, low_eye);\n\tALBEDO *= mix(1.0, raid_round, wr_turn(house.xy));\n"
 ## What lies in the water is drawn towards the eye: on the slant that is the direction it was made for; low down it is drawn longer.
 const WATER := "vec2 to_eye = normalize(vec2(-1.0, 1.0));"
 const WATER_LOW := "vec2 to_eye = normalize(INV_VIEW_MATRIX[2].xz);"
@@ -25,14 +25,19 @@ const LIGHT := "\tALBEDO = wh_from_up(at.xz - from_mid.xy * metre, at.xz, out_di
 const POWER := "\tALBEDO *= ws_power(at.xz);\n"
 ## Our own light round our HQ (the first night).
 const OURS := "\tALBEDO = cv_home(at.xz, ALBEDO, 0.8, up);\n"
+## What the raid board leaves out of a house pixel by pixel. Which face it is on is known at its corners (HOUSE does it there), and nothing of a raid
+## happens before the World's own houses: a card draws a wall faster when no pixel of it can be missing.
+const OUT_BY_FACE := "\tif ((sunk > 0.6 && UV2.y > 3.5) || (stuff < 0.1 && UV2.y > 3.5 && UV2.y < 8.5)) discard; // nothing stands on a foot\n"
+const OUT_BEFORE := "\tif (stuff > 0.5 && UV2.y > 8.5 && UV2.y < 9.5 && hush.w > 0.02 && distance(at.xz, hush.xy) < hush.z * 0.6) discard; // no billboard before what happens\n"
 const HOLE := "\tif (ws_hole(at)) discard;\n"
-const OPEN := "\tif (ws_open(cr_at) || wr_turn(cr_at) >= 0.5) discard;\n"
+const OPEN := "\tif (ws_open(cr_at) || wr_ground(cr_at) >= 0.5) discard;\n"
 const HAZE := "\tALBEDO = ws_haze(ws_night(ALBEDO, 0.0), VERTEX.z, at.y * 10.0);\n"
-const SOIL := "\tALBEDO = ws_haze(ws_night(mix(ALBEDO, ws_paving(at.xz), street_front.w), 0.0), VERTEX.z, 0.0);\n"
-const ROAD := "\tALBEDO = ws_haze(ws_night(mix(ALBEDO, ALBEDO * 0.13 + ws_paving(at.xz) * 0.5, street_front.w), 0.0), VERTEX.z, 0.0);\n"
+const SOIL := "\tALBEDO = ws_haze(ws_night(mix(ALBEDO, ws_paving(at.xz), street_front.w), 0.0), VERTEX.z, 0.0) * mix(1.0, 0.5 + raid_round, wr_turn(at.xz));\n"
+const ROAD := "\tALBEDO = ws_haze(ws_night(mix(ALBEDO, ALBEDO * 0.13 + ws_paving(at.xz) * 0.5, street_front.w), 0.0), VERTEX.z, 0.0) * mix(1.0, raid_round * 0.6, wr_turn(at.xz));\n"
 
 ## The raid's own shaders: a house comes up out of the ground, all flat things begin where the front has been, the blueprint can sink into its streets.
 const RAID_HOUSE := "\tfloat cr = wr_house(CUSTOM1.xy);\n\tif (cr <= 0.0) VERTEX = vec3(0.0); else VERTEX.y *= cr;\n"
+const RAID_GROUND := "\tif (wr_ground(cr_at) < 0.5) discard;\n"
 const RAID_FLAT := "\tif (wr_turn(cr_at) < 0.5) discard;\n"
 const RAID_PLAN := "\tALPHA *= raid_plan;\n"
 const SMOKE := "\tVERTEX *= 1.0 - wr_turn(MODEL_MATRIX[3].xz);\n"
@@ -59,7 +64,7 @@ static func of(part: String) -> Shader:
 			"raid_building":
 				_made[part] = _with(RaidBoardStage.SHADERS["building"], RAID_HOUSE, "", "")
 			_:
-				_made[part] = _with(RaidBoardStage.SHADERS[part.trim_prefix("raid_")], PASSED, RAID_FLAT, RAID_PLAN if part == "raid_plan" else "")
+				_made[part] = _with(RaidBoardStage.SHADERS[part.trim_prefix("raid_")], PASSED, RAID_GROUND if part in ["raid_ground", "raid_street"] else RAID_FLAT, RAID_PLAN if part == "raid_plan" else "")
 	return _made[part]
 
 
@@ -67,6 +72,7 @@ static func _with(shader: Shader, vertex: String, fragment: String, after: Strin
 	var code := GlLight.source(shader)
 	var folder := shader.resource_path.get_base_dir()
 	if vertex == HOUSE:  # it needs the districts too
+		code = _swap(_swap(code, OUT_BY_FACE, "", shader), OUT_BEFORE, "", shader)
 		code = _swap(code, "#include \"raid_board.gdshaderinc\"", "#include \"res://shaders/city_view/city_view.gdshaderinc\"", shader)
 		code = _swap(code, "uniform float metre = 0.1;\n", "", shader)
 	if after == SOIL:

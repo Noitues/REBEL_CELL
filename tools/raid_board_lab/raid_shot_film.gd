@@ -4,6 +4,8 @@ extends Control
 ##   python tools/run_windowed.py --log <f> -- --resolution 1280x720 --fixed-fps 30 --write-movie <x.avi> res://tools/raid_board_lab/raid_shot_film.tscn -- --raid=turn --from=11 --to=14 --mode=later
 ## mode: first, later, again (as the first time in a campaign, a later one, the second time in a raid), map (nothing has the camera); without it as
 ## the rules say. `--parts=ClassName,...` joins parts (RaidBoardPart) that the board does not have by itself yet.
+## `--stills=2.15,2.4 --out=<path>`: single pictures at these seconds and one at the end, <path>_2.15.png and <path>_end.png, as large as the window
+## (a film is always 1280 wide): with --resolution 1920x1080 --fixed-fps 12 and without --write-movie.
 
 const DIR := "res://tools/raid_board_lab/fixtures/"
 const MODES := {"first": RaidBoardEvent.Length.FIRST, "later": RaidBoardEvent.Length.LATER, "again": RaidBoardEvent.Length.AGAIN}
@@ -16,12 +18,17 @@ const STAYS := 1.5
 
 var _t := 0.0
 var _out := false
+var _stills: Array[float] = []
+var _to := ""
 
 
 func _ready() -> void:
-	var args := {"raid": "turn", "from": "1", "to": "1", "mode": "", "parts": ""}
+	var args := {"raid": "turn", "from": "1", "to": "1", "mode": "", "parts": "", "stills": "", "out": ""}
 	for a in OS.get_cmdline_user_args():
 		args[a.trim_prefix("--").get_slice("=", 0)] = a.get_slice("=", 1)
+	_to = args["out"]
+	for at in String(args["stills"]).split(",", false):
+		_stills.append(float(at))
 	var view := RaidBoardView.new()
 	add_child(view)
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -47,6 +54,8 @@ func _ready() -> void:
 	while view.at_event() and _t - since < STAYS:
 		await get_tree().process_frame
 	await _wait(AFTER)
+	if _to != "":
+		await _still("end")
 	print("FILM DONE")
 	get_tree().quit()
 
@@ -57,5 +66,12 @@ func _wait(seconds: float) -> void:
 		await get_tree().process_frame
 
 
+func _still(called: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s_%s.png" % [_to, called])
+
+
 func _process(delta: float) -> void:
 	_t += delta
+	while not _stills.is_empty() and _t >= _stills[0] - 0.001:
+		_still("%.2f" % _stills.pop_front())

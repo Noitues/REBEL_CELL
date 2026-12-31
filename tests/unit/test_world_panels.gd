@@ -19,6 +19,10 @@ func before_each() -> void:
 	RunManager.new_campaign(1)
 
 
+func after_all() -> void:
+	World.of_session().free()  # it would stand on the meshes that went
+
+
 func after_each() -> void:
 	WorldPanels.layer().close_now()
 	assert_false(get_tree().paused, "nothing leaves the tree standing")
