@@ -35,3 +35,8 @@
 | market | 1920x1080: site_market 4, map, code bdfceb63 |
 | radio | 1920x1080: works 0, the opening (raid_clock_film, later), code bdfceb63 |
 | burnt_house | 1920x1080: burned 6, first (still: burnt_house.jpg), code bdfceb63 |
+| c_foam | FOAM alone, close: they are held in it and pull |
+| c_boom | BOOMERANG: back into a trap of ours; its sticker lies there again |
+| c_fire | CAR FIRE alone with somebody before it: they stop, shield themselves, back off |
+| c_flash | FLASHOVER on one camera line, the scout stays in the picture |
+| c_power | FALSE ORDERS with POWER, map: one more arrow |
