@@ -31,6 +31,8 @@ var hq: int = 0
 var more: int = 0
 var burned: PackedStringArray = []
 var dealt: int = 0
+## Upgrade EARLY: every group that is to come is shown from the start.
+var early: bool = false
 
 
 ## Whether anybody has a talent.

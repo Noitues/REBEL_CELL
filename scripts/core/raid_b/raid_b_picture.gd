@@ -164,7 +164,7 @@ static func _way_back(u: RaidBUnit) -> Array:
 static func _groups_known(s: RaidBState) -> Array:
 	var out := []
 	for u in s.units:
-		if u.group <= s.round + 1 and not out.has(u.group):
+		if (s.order.early or u.group <= s.round + 1) and not out.has(u.group):
 			out.append(u.group)
 	out.sort()
 	return out
