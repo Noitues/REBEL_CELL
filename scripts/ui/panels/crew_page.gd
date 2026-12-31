@@ -257,7 +257,8 @@ func _post(q: Dictionary, i: int, on: Control, x: float, wide: float, of: Vector
 	var look := NotebookKit.look
 	var hit: bool = post.get("hit", false)
 	if post.is_empty():
-		NotebookKit.pen_fit(on, "FREE, AT HQ", Vector2(x - wide * 0.46, 166), wide * 0.9, 20)
+		var out := String(q["out"])  # hurt
+		NotebookKit.pen_fit(on, "FREE, AT HQ" if out == "" else out, Vector2(x - wide * 0.46, 166), wide * 0.9, 20, look.pen if out == "" else look.pen_red)
 	else:
 		PanelKit.sign(on, post["sign"], Vector2(x - wide * 0.41, 159), 14)
 		NotebookKit.pen_fit(on, String(post["name"]), Vector2(x - wide * 0.32, 166), wide * 0.78, 20, look.pen_red if hit else look.pen)
