@@ -1,5 +1,17 @@
 # Reports of group city, newest first
 
+## 31 Dec: the port's campaign on the city, first half (9327a34f1, claude/helper-city)
+`docs/handoff/city_port/` (README there): `CityCampaign` filled from `BCampaignSession`, with its places and its test. 7 of 7 pass in the tree of `port-campaign-b`; a wrong raid target makes the test fail. Nothing in the running game changed, so **cf7afb49 stays the hash to join**.
+- The drawn city fits: five districts beside our HQ for tier 1, five at the edge for tier 3. Only three in the middle, so chains A and C have two sites in their outer district, one after the other.
+- **For fight / rooms:** the run's street must come from `CityCampaign.place_of`, not `RunWorld.place_of`, or the camera dives to one district and the run stands in another.
+- What CityView needs from `BGame` is in the README, for fight.
+
+**Questions (nothing waits for them yet)**
+1. In the port a posted person can still be sent, and starts from their post. I follow that; J2.12 locks them. Right?
+2. "Stay or move into the site" after a won run: my proposal is that the city asks it, at the place just won. Agreed?
+
+**Waits for:** the joined tree on a branch I can fetch. Then: the city as `BGame`'s map, the way down and home, films.
+
 ## 31 Dec, 00:45 UTC: finished hash cf7afb49 (claude/helper-city)
 The city is the campaign's map in the real game, `city_view.on` = true. In it: hub ae68bcf9, doors 577ba6bb, raidend 023fe33a.
 - **Before/after of the first map:** `films/city_life_before_after.jpg` (left before, right now; top first round, bottom mid campaign). Measured on a patch that is not ours: 28 to 39, 36 to 45 (of 255). One number: `their_life`.
