@@ -1,3 +1,22 @@
+# 4b2a711c5: FINISHED (31 December) - a won raid no longer gets stuck; framing (a) to (d)
+
+**PLEASE TAKE THIS SOON: batch 26 has the fault.** When a raid ends with an event close by (a trap that burns the last evidence, so most won raids), NEXT stays invisible and takes no press. The player cannot leave the raid. Cause: STEP goes away while the camera is down (e6d820163), and at the door the camera counts as down. Mended, with a test over three ends of a raid. In the game I played one won raid through with the mouse, back to the city.
+
+- **(a) Framing.** Planning: site, ways, posts and traps between the panels. While they walk: them, their ways and the site; the camera eases nearer and never jumps. Symbols grow with it. One turn of the wheel outwards shows the whole raid. Our own traps far from them can lie under the cards while they walk.
+- **(b) Ring** only at a stop, only round those meant, gone at the next press. The picture with a ring round everybody was my lab's fault. raidend's units for NEAR, DOOR, MOVE and VOICE are in.
+- **(c)** No close picture without somebody in it, tested.
+- **(d)** The city goes on to the edge: `films/bh7_words.png`.
+- **The way** before DEFEND is the real one, and none is drawn until it is known.
+- **runend's lines** for bought pieces are in (ask again at DEFEND, first raid by `raids == 0`).
+
+**Film:** `films/bh7_raid_won.mp4`, a WON raid played with the mouse on a24b9e1fc, up to ALL BURNED. It stops there because of the fault above. The whole one is being filmed now, the lost one after it.
+
+**Tests:** raid, city and world, 58 scripts, 636 tests on a24b9e1fc: 1 failing (`test_raid_walls`, a heap). It measures the picture of the whole raid, so it now asks for that one; its numbers are unchanged. After the last changes only its script, the board's and the live raid's ran again; the board's and walls' (93 tests) are green on the last state. The full suite was not run.
+
+**Stands on** hub batch 25, runend 16ba4eb0d, raidend 452c0bf0d. Next: hub 814cab38e, city's notes (lamps and Heat line right after DEFEND, the line that is drawn twice), the tally on the last sheet, both films.
+
+---
+
 # d1add5bb3: FINISHED (31 December) - a raid of the campaign, from the city and back, in the game
 
 Stands on hub 6e97064a9 (batch 23), runend 7c887ed7e, city 3777e7d1f.
