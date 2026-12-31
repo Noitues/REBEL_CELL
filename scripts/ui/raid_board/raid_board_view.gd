@@ -111,6 +111,8 @@ var _away := 0.0  # how far they are gone
 var _homes: Dictionary = {}  # panel -> where it stands
 ## The order, the evidence and the big sticker rest at so much of their light: a part turns them down while they have no say.
 var hushed := 1.0
+## Where the pointer was when a piece went down of which there is another one.
+var _carries := Vector2.INF
 var _lands_in := 0.0  # seconds until the frame at hand is on the board (a part's `waits`); 0: it is
 
 
@@ -906,7 +908,7 @@ func _light_panels(delta: float) -> void:
 		c.modulate.v = move_toward(c.modulate.v, to, delta * 4.0)
 	_paper.paper.dim(_paper.modulate.v)
 	if not _go_dim:
-		go.modulate.a = move_toward(go.modulate.a, 1.0 if go.is_hovered() else maxf(hushed, look.go_rest), delta * 4.0)
+		go.modulate.a = move_toward(go.modulate.a, 1.0 if go.is_hovered() or marks.hands.held != "" else maxf(hushed, look.go_rest), delta * 4.0)
 
 
 ## While the camera is at an event the cards and the crew slide off and the order up, all but its head; they are back with the map.
@@ -947,7 +949,9 @@ func _put(jump: bool, may_wait: bool = false) -> void:
 	fuse.set_alight(0)
 	marks.strike("")
 	if jump or _frame["did"] != "step" or _frame["phase"] == "done":
-		_hold("")
+		var on := marks.carried
+		_hold("" if jump else _next_in_hand())
+		_carries = on if marks.hands.held != "" else Vector2.INF
 	var words := {"plan": "START", "run": "STEP", "done": "NEXT", "gain": "SKIP", "gained": "NEXT", "keep": "KEEP NONE", "kept": "NEXT"} # TR
 	_say_go(words.get(_frame["phase"], "START"))
 	go.visible = words.has(_frame["phase"]) and not _frame["phase"] == "done" and _lets_next(phase)  # before the marks: at the end of a raid they call the report, which shows it
@@ -964,6 +968,17 @@ func _put(jump: bool, may_wait: bool = false) -> void:
 		_lands_in = maxf(_lands_in, wait.get("all", 0.0))
 	if _lands_in <= 0.0:
 		_lay_down(jump)
+
+
+## What is in hand after this frame: the same piece again while a round is planned and there is another one of it.
+func _next_in_hand() -> String:
+	var it := marks.hands.held
+	if _frame["phase"] != "plan" or not _frame["did"] in ["roadblock", "trap", "taken_back"]:
+		return ""
+	var stock: Dictionary = _frame["stock"]
+	if it == RaidBoardHands.WALL:
+		return it if int(stock["roadblocks"]) > 0 and not _frame["used_up"]["roadblock"] and not (_frame["open_streets"] as Array).is_empty() else ""
+	return it if int((stock["traps"] as Dictionary).get(it, 0)) > 0 and not _frame["used_up"]["trap"] and not (_frame["slots"] as Array).is_empty() else ""
 
 
 ## The frame that was held back is on the board now, if one was.
@@ -994,6 +1009,9 @@ func _lay_down(jump: bool) -> void:
 	crew.show_frame(model, _frame)
 	for p in _parts:
 		p.shown(marks.frame_before(), _frame, jump)
+	if _carries != Vector2.INF:
+		carry(_carries)
+		_carries = Vector2.INF
 	if jump:
 		_ask()
 
