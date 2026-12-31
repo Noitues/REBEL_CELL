@@ -1,5 +1,13 @@
 # Report: city (newest first)
 
+# THE WHOLE JOIN: ce65cc13b (its tests still run)
+
+9f936b9b1 + rooms ea0e7ecc7 + world 99a0b1b17 + walls 7b4272948, on hub 446b3f84e. The five stills are the same as at 9f936b9b1; no script or shader error in them or in the other views. 72 test scripts chosen by the difference are running, more than half are through, none has failed. The result comes here next.
+
+**Solved:** `b_stage` has the hub's condition and rooms' later `_bake_hand`. The far city is in rooms' tiles and keeps my main roads as guides. `raid_board_look_data` has walls' `use_...`, without the older `heed_reach`. `raid_mirror` stays the hub's.
+
+**To look at:** rooms' new fronts ("no blank blocks round the Core", `wl_near`) reach the title's skyline and the far houses of Solace's quarter as well: paler walls and more warm windows there. See `films/city_join_other_views.jpg`. I left it, it is rooms' to say.
+
 # WHERE THE JOIN IS (31 Dec, 16:06 UTC)
 
 **You can take 9f936b9b1 now:** hub 446b3f84e + rooms 6bc37010c + world 716231bd6 + walls cb6478dff, tested, report below. **Missing in it:** what is newer in rooms ea0e7ecc7, world 99a0b1b17 and walls 7b4272948.
