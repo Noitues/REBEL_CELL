@@ -1,5 +1,11 @@
 # World: reports (newest first)
 
+## City's 2c3e772d8 tried on top of 267494eda: the start picture still fits (2026-12-31)
+
+Tried in a copy, nothing new on my branch: 2c3e772d8 merges with 267494eda without a conflict. `splash_shot --check`: 0.45 of 255 apart, 2.0 are allowed. So if that is
+city's last hash, **the start picture I already took (f17f58d43) is the final one** and need not be taken again. test_world 26 and test_title_city 8 pass. My skyline
+patch is in both already and sits well beside city's new colours by owner. The rest of the tests did not run on this mixture.
+
 ## 267494eda - FINISHED, for 32: the city behind our street steps back in the overview (2026-12-31)
 
 One commit on f17f58d43 (batch 30, city d2247e70a, start picture). Picture: `films/overview_steps_back.jpg`, above before, below after, together with rooms' 35d4afe1f.
