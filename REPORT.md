@@ -1,5 +1,21 @@
 # Reports of the raid-clock helper, newest first
 
+## 2026-12-31: WIPEOUT and BUSY HANDS polished: finished, for the next critics' round
+
+**Finished hash: `f419a48d`** on `claude/helper-raid-clock`. It has your hub batch 24 (`bbf5a785`) merged in, without conflicts, and all six of my combos. It replaces `bf0e7715` (next entry down).
+
+Your messages of 05:06 to 07:18 reached me only after that report, so these two come last instead of first. Sorry for the wait.
+
+- **WIPEOUT.** The foam pushes the trooper aside while the bike is in the air (`WIPE_ROOM`), so the wreck's whole outline stands clear of him, both wheels to us. The loop is where it was.
+- **BUSY HANDS.** The hacked trooper stays bent over his trap, gun hand down, until the scout goes to pieces; then he walks on. At the name the camera stands a little further off (165 instead of 125 wide), so he is whole in the picture. The price: the scout is about a quarter smaller. Another turned-back trooper walks past below the loop.
+- **STEP:** left to walls, as you say. My tree has batch 23's version.
+- **"Your own fire goes":** I have none. BACKFIRE draws with the shared `raid_flame.gdshader`, as batch 23 has it.
+- **Tidied:** `blast.tres` held `WIPE_LIES` twice since `75222724` (1.55 and 1.2). The second is gone; the times in the film are the same.
+
+**Checks on the merged tree:** import clean, parse check clean. All raid tests: 668 tests, 0 failing, 1 pending; two are new. **The runner still ends red:** "SETTINGS LEAK test_raid_at_hand.gd: by_mouse". That test leaves `Settings.by_mouse` changed. The file is the hub's, unchanged by me, so I left it. No wide run, for want of memory here.
+
+Films: `films/round3/wipeout_busy_2_first`, `wipeout_busy_2_later`. The stills `wipeout_1..3` and `busy_1..3` are new. In `six_first` and `six_later` these two are still the older version.
+
 ## 2026-12-31, 08:00: my six combos by the critics' rule: finished
 
 **Finished hash: `bf0e7715`** on `claude/helper-raid-clock`. It has your hub `6e97064a` (batch 23) merged in. It replaces `d4ffa6dc` and the WIP `75222724`.
