@@ -60,14 +60,37 @@ func test_nobody_who_is_held_slides_under_the_container() -> void:
 		assert_eq(q["far"], int(q["unit"]["id"]) == 0, "the scout at the other end breaks after them")
 
 
-func test_who_stands_streets_away_breaks_once_the_map_is_seen() -> void:
+func test_a_container_and_those_it_hits_streets_away_are_in_one_picture() -> void:
 	var view := _open("drop", 3)
 	view.show_frame(4)
 	assert_eq(view._what["list"], &"CRUSH_FAR")
 	assert_eq(view._what["place"], RaidBoardDrops.spot(view.model, 48, view.look.number(&"DROP_IN")))
+	var shown := func(p: Vector2) -> bool: return Rect2(Vector2.ZERO, view.size).has_point(view.stage.pixel(p))
+	for i in 60:
+		_play(view, 0.05)
+		if view.cues.is_so("landed"):
+			break
+	assert_true(view.cues.is_so("landed"))
+	assert_gt(view.stage.near(), 0.5, "models, not signs")
+	var all := RaidBoardDrops.all_of_it(view.model, 48, view.look.number(&"DROP_IN"))
+	assert_eq(all.size(), 3, "the container and two crossings")
+	for p in all:
+		assert_true(shown.call(p), "%s is in the picture" % p)
+	assert_false(view.marks.named() and view.marks.get_node("ComboName").visible, "first they break")
+	_play(view, 0.55)
+	assert_eq(view.marks._doomed.size(), 0, "they break in that picture, not on the map")
+	assert_gt(view.stage.near(), 0.5)
+	_play(view, 0.2)
+	assert_true((view.marks.get_node("ComboName") as RaidSticker).visible)
 	view.finish()
 	assert_false(view.cues.running())
 	assert_same(view.marks.frame(), view.model.frames[4])
+
+
+func test_when_one_picture_cannot_hold_them_the_map_shows_it() -> void:
+	var drop := _model("drop")
+	assert_true(RaidBoardDrops.fits(drop, 48, 14.0, 300.0))
+	assert_false(RaidBoardDrops.fits(drop, 48, 14.0, 200.0))
 
 
 # --- ROADBLOCK FOR GOOD --------------------------------------------------------------------

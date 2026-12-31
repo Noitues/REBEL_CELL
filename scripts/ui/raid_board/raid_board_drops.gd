@@ -86,6 +86,21 @@ static func under(model: RaidBoardModel, e: int) -> Array[int]:
 	return out
 
 
+## The container of street `e`, `inside` metres into it, and every corner (city metres) where it puts somebody out: what a picture of it has to show.
+static func all_of_it(model: RaidBoardModel, e: int, inside: float) -> PackedVector2Array:
+	var out := PackedVector2Array([spot(model, e, inside)])
+	for u in victims(model, e):
+		if not out.has(model.corners[int(u["corner"])]):
+			out.append(model.corners[int(u["corner"])])
+	return out
+
+
+## Whether all of that lies within `most` metres: one picture shows it with models in it, not signs.
+static func fits(model: RaidBoardModel, e: int, inside: float, most: float) -> bool:
+	var pts := all_of_it(model, e, inside)
+	return Array(pts).all(func(a: Vector2) -> bool: return Array(pts).all(func(b: Vector2) -> bool: return a.distance_to(b) <= most))
+
+
 ## The units that the container on street `e` puts out, as they stood before it fell. What a truck's wreck shuts besides hits nobody.
 static func victims(model: RaidBoardModel, e: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []

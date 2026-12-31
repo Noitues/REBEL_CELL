@@ -773,7 +773,8 @@ func _doom(before: Dictionary, f: Dictionary) -> void:
 		_doom_far(box)
 
 
-## Whom the container of street `e` puts out streets away breaks after those under it, the nearest first, and only as the map is seen.
+## Whom the container of street `e` puts out streets away breaks after those under it, the nearest first, and only as the map is seen; when nobody
+## is under it the picture shows them.
 func _doom_far(e: int) -> void:
 	var under := RaidBoardDrops.under(model, e)
 	var at := RaidBoardDrops.spot(model, e, look.number(&"DROP_IN"))
@@ -783,7 +784,7 @@ func _doom_far(e: int) -> void:
 		var to_b := (b["from"] as Vector2).distance_to(at)
 		return int(a["unit"]["id"]) < int(b["unit"]["id"]) if is_equal_approx(to_a, to_b) else to_a < to_b)
 	for i in far.size():
-		far[i]["far"] = true
+		far[i]["far"] = not under.is_empty()
 		far[i]["boxed"] = false
 		far[i]["hit"] = float(far[i]["hit"]) + look.number(&"DROP_NEXT") * (i + 1)
 
