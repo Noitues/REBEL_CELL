@@ -237,6 +237,8 @@ func _page_of(place: int) -> HqTablePage:
 	match place:
 		ROOT:
 			return HqRootPage.new()
+		CHEST:
+			return HqChestPage.new()
 		ROSTER:
 			return HqRosterPage.new()
 		ARCHIVE:

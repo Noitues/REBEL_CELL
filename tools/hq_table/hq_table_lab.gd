@@ -1,6 +1,6 @@
 extends Control
 ## Lab for HQ as a table of notebooks (docs/storyboards/HQ_TABLE.md): a campaign on the map, the table over it, one book opened and put back.
-##   bash tools/cloud/render.sh out.avi 30 res://tools/hq_table/hq_table_lab.tscn -- [--book=0..3] [--stay]
+##   bash tools/cloud/render.sh out.avi 30 res://tools/hq_table/hq_table_lab.tscn -- [--book=0..3] [--leaf=0..2] [--stay]
 
 const SEED := 2
 const READ_S := 1.4
@@ -11,9 +11,12 @@ var table: HqTable
 func _ready() -> void:
 	var place := 1
 	var stay := false
+	var leaf := 0
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--book="):
 			place = int(a.trim_prefix("--book="))
+		if a.begins_with("--leaf="):
+			leaf = int(a.trim_prefix("--leaf="))
 		stay = stay or a == "--stay"
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var g := BCampaignSession.new_campaign(SEED, null, null, BCitySource.maker())
@@ -37,6 +40,10 @@ func _ready() -> void:
 	table.pick(place)
 	while table.moving():
 		await get_tree().process_frame
+	if table.page is HqChestPage:
+		var chest := table.page as HqChestPage
+		(chest.leaves[2] as HqChestArmory).index = 0
+		chest.turn(leaf)
 	await _wait(READ_S)
 	if not stay:
 		table.put_back()

@@ -148,3 +148,62 @@ func test_two_of_one_colour_lie_apart() -> void:
 	assert_eq(HqRootPage.apart(a), [0, 2, 1] as Array[int])
 	assert_eq(HqRootPage.apart(PackedStringArray([a[2], a[0], a[1]])), [1, 0, 2] as Array[int])
 	assert_eq(HqRootPage.apart(PackedStringArray([a[0], a[1]])), [0, 1] as Array[int], "it cannot be avoided")
+
+
+func test_the_war_chest_sells_what_the_neon_screen_sells() -> void:
+	table.pick(HqTable.CHEST)
+	await _settled()
+	var chest := table.page as HqChestPage
+	g.c.credits = 1000
+	g.c.hq_hp -= 5
+	g.c.heat = 40
+	table.refresh()
+	var u := g.c.up
+	var shop := chest.leaves[0]
+	for k in g.cr.workshop_devices:
+		_buys(shop, "ws:dev:" + k)
+		assert_true((u["dev"] as Dictionary).has(k), k)
+		assert_true((shop.buttons["ws:dev:" + k] as VerbSticker).disabled, "two stars are the most")
+	for k: String in ["inv", "depot", "vault"]:
+		_buys(shop, "ws:" + k)
+		assert_eq(int(u[k]), 1, k)
+	assert_true((shop.buttons["ws:vault"] as VerbSticker).disabled)
+	var hp := g.c.hq_hp
+	_buys(shop, "shop:hq")
+	assert_gt(g.c.hq_hp, hp)
+	var heat := g.c.heat
+	_buys(shop, "shop:heat")
+	assert_lt(g.c.heat, heat)
+	_key(KEY_2)
+	assert_eq(chest.leaf, 1)
+	var order := chest.leaves[1] as HqChestOrder
+	assert_eq(order.weapons().size(), 34)
+	_click((chest.find_child("Weapon_SMG", true, false) as Control).get_global_rect().get_center())
+	_click((chest.find_child("Star_2", true, false) as Control).get_global_rect().get_center())
+	_buys(order, "ws:order:SMG:2")
+	assert_eq(u["order"], {"k": "SMG", "st": 2})
+	assert_true((order.buttons["ws:order:SMG:2"] as VerbSticker).disabled, "one order at a time")
+	chest.turn(2)
+	var armory := chest.leaves[2] as HqChestArmory
+	var o := g.c.crew[0]
+	_buys(armory, "ws:slot:%d" % o.id)
+	assert_eq(int((u["slots"] as Dictionary)[o.id]), 1)
+	_click((chest.find_child("Offer_w_1", true, false) as Control).get_global_rect().get_center())
+	var had := o.keep.size()
+	_buys(armory, "arm:w:HQ:1@%d" % o.id)
+	assert_eq(o.keep.size(), had + 1)
+	assert_true((armory.buttons["arm:w:HQ:1@%d" % o.id] as VerbSticker).disabled, "sold")
+	_click((chest.find_child("Offer_d_0", true, false) as Control).get_global_rect().get_center())
+	_buys(armory, "arm:d:HQ:0")
+	assert_eq(g.armory.stock_of("HQ").size(), 1)
+	g.c.credits = 0
+	chest.turn(0)
+	for m: String in shop.buttons:
+		assert_true((shop.buttons[m] as VerbSticker).disabled, m + ": no money")
+
+
+func _buys(leaf: HqChestLeaf, move: String) -> void:
+	assert_true(leaf.buttons.has(move), move)
+	if leaf.buttons.has(move):
+		assert_false((leaf.buttons[move] as VerbSticker).disabled, move + " can be pressed")
+		(leaf.buttons[move] as VerbSticker).pressed.emit()

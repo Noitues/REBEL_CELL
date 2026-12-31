@@ -74,6 +74,37 @@ extends Resource
 @export var head_px := 26
 @export var head_at := Vector2(34, 30)
 
+@export_group("Open WAR CHEST")
+## The three stickers that turn the leaves, at the head of the left page.
+@export var leaf_tab := Vector2(130, 40)
+@export var leaf_tab_y := 14.0
+@export var chest_head := Vector2(34, 62)
+## Where the rows start, how far apart they are, and where the middle of their sticker stands.
+@export var chest_top := 104.0
+@export var chest_row_device := 76.0
+@export var chest_row_hq := 104.0
+@export var crew_row := 96.0
+@export var chest_buy_x := 360.0
+@export var chest_icon := Vector2(44, 44)
+@export var buy := Vector2(124, 42)
+@export var buy_px := 21.0
+@export var buy_price := Vector2(84, 0)
+## The weapons on post-its.
+@export var notes_at := Vector2(24, 104)
+@export var notes_across := 4
+@export var note := Vector2(108, 52)
+@export var note_step := Vector2(117, 60)
+@export var note_px := 15
+@export var note_mark := 6.0
+@export var big_note := Vector2(300, 190)
+@export var star_box := Vector2(100, 46)
+@export var offers_at := Vector2(34, 152)
+@export var offers_across := 3
+@export var offer := Vector2(136, 104)
+@export var offer_price := Vector2(0.72, 0.8)
+@export var offer_step := Vector2(152, 122)
+@export_range(0.0, 1.0) var sold_ink := 0.45
+
 @export_group("Desk")
 ## Ruled 1 December: what is left of the tags' colour and light, how much near-white lies over them, how much darker the corners are.
 @export_range(0.0, 1.0) var desk_colour := 0.75
