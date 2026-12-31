@@ -1,3 +1,10 @@
+> **One question, please answer first (31 December, while I build your list).** The designer ruled on 29 December: no hints in the raid. DECISIONS reads it as: words come at the spot in two cases only, why they stopped and why the rules refused a move. Three of your lines would be hints in the raid:
+> - point 3: "What doesn't burn, they find." (the first raid, once)
+> - point 6: "Place people and cards, then START."
+> - point 8: "Rubble: a free roadblock next raid"
+>
+> I build the label EVIDENCE at the bar, which is a name and not a hint, and **leave these three lines out** until you say that the ruling allows them. Everything else on your list is being built now on `b568aae30`.
+
 # The first hour again: Ursa, on batch 30
 
 **Tip: `0718d2ca7`**: `64ed33210` (your four points, for batch 32) and three things of mine mended after this hour. For batch 31 `1f6fe702f` stays as you have it.
