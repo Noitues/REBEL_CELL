@@ -9,6 +9,8 @@ const LOCKERS := &"lockers"
 const EGGS := &"eggs"
 const CAGE := &"cage"  ## an elite's
 const SAMPLES := &"samples"  ## a server rack's, the target's
+## What the side walls of each are (`route_room.gdshader`, `other_wall`): tiles, ice, brick, cables, slats.
+const WALLS: Dictionary[StringName, int] = {TANKS: 1, LOCKERS: 2, EGGS: 3, CAGE: 4, SAMPLES: 5}
 ## What an ordinary fight can have, in turn; each in `LAYOUTS` ways.
 const TURNS: Array[StringName] = [TANKS, LOCKERS, EGGS]
 const LAYOUTS := 2

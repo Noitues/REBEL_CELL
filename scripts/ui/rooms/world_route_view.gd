@@ -84,6 +84,22 @@ func room_now() -> WorldRoom:
 	return ground().hall if is_instance_valid(ground().hall) else null
 
 
+var _level := 1.0
+
+
+## In a hall its own material takes the light away, so that the one lit thing of the room keeps it (`RoomStory.HERO`).
+func stand_in_light(level: float) -> void:
+	_level = level
+	var room := room_now()
+	if room != null:
+		room.set_still(level)
+	super(1.0 if room != null else level)
+
+
+func light_now() -> float:
+	return _level
+
+
 ## True while there is a room round the camera or before it: it does not have to go in again.
 func has_room() -> bool:
 	return room_now() != null

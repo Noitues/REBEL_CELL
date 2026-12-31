@@ -59,6 +59,74 @@
    "note": "cut-off look: greyscale 0.7"
   },
   {
+   "file": "node_router.png",
+   "made_by": "icons.make('C', 'router').render(1.0)",
+   "size": [
+    130,
+    130
+   ]
+  },
+  {
+   "file": "node_router_past.png",
+   "made_by": "past(node_router.png)",
+   "size": [
+    130,
+    130
+   ],
+   "note": "cut-off look: greyscale 0.7"
+  },
+  {
+   "file": "node_elite.png",
+   "made_by": "icons.make('C', 'elite').render(1.0)",
+   "size": [
+    130,
+    130
+   ]
+  },
+  {
+   "file": "node_elite_past.png",
+   "made_by": "past(node_elite.png)",
+   "size": [
+    130,
+    130
+   ],
+   "note": "cut-off look: greyscale 0.7"
+  },
+  {
+   "file": "node_terminal.png",
+   "made_by": "icons.make('C', 'terminal').render(1.0)",
+   "size": [
+    130,
+    130
+   ]
+  },
+  {
+   "file": "node_terminal_past.png",
+   "made_by": "past(node_terminal.png)",
+   "size": [
+    130,
+    130
+   ],
+   "note": "cut-off look: greyscale 0.7"
+  },
+  {
+   "file": "node_shop.png",
+   "made_by": "icons.make('C', 'shop').render(1.0)",
+   "size": [
+    130,
+    130
+   ]
+  },
+  {
+   "file": "node_shop_past.png",
+   "made_by": "past(node_shop.png)",
+   "size": [
+    130,
+    130
+   ],
+   "note": "cut-off look: greyscale 0.7"
+  },
+  {
    "file": "node_cache_legend.png",
    "made_by": "icons.c_cache_small().render(1.0)",
    "size": [

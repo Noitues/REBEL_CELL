@@ -48,7 +48,8 @@ vec3 ws_room(vec3 c, vec2 uv, vec4 what) {
 		float edge = 1.0 - smoothstep(0.02, 0.02 + px, size.y - uv.y);
 		return c * (0.7 + 0.6 * step(0.5, ws_noise(uv * 2.0 + seed))) + (vec3(0.05, 0.05, 0.08) + c * 3.0) * edge + vec3(0.016, 0.015, 0.03);
 	}
-	if (surf == 5) return c * (0.85 + 0.35 * step(0.45, fract(uv.y * 9.0)) * fine);
+	if (surf == 5 && what.w > 11.5) return max(mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 1.35), vec3(0.0)) * 0.9; // the one lit thing (`RoomStory.HERO`)
+	if (surf == 5) return c * (0.85 + 0.35 * step(0.45, fract(uv.y * 9.0)) * fine * step(size.x, 8.5));
 	float d = length((f - vec2(0.5, surf == 1 ? 0.8 : 1.02)) * vec2(1.55, 0.95)) + (ws_noise(uv * 3.0 + seed) - 0.5) * 0.22;
 	float band = d < 0.42 ? 2.0 : (d < 0.76 ? 1.05 : (d < 1.02 ? 0.4 : 0.13));
 	vec2 plate = uv / vec2(0.62, 0.46), pf = fract(plate);
@@ -71,7 +72,7 @@ void fragment() {
 	if (emit > 0.0) {
 		if (is_room > 0.5) c = ws_room(c, UV, face);
 		col = c * min(emit, 5.0) * (use_tint > 0.5 ? 1.1 : 0.95) * mix(1.0, mix(0.3, 1.0, chosen), is_room);
-		col = mix(col, vec3(0.58, 0.87, 0.045) * dot(col, vec3(0.4, 0.4, 0.2)) * 1.6, walked * is_room * step(5.5, face.x)); // ours is said by its frame, never by what is in it
+		col = mix(col, vec3(0.58, 0.87, 0.045) * dot(col, vec3(0.4, 0.4, 0.2)) * (face.x > 5.5 ? 1.6 : 0.75), walked * is_room); // done: ours, and a band darker than what one can choose; its frame is bright
 	} else {
 		float to_eye = dot(way, normalize(vec3(street_at.z * -0.35 - n.x * 0.8, 0.45, street_at.w * -0.35 - n.y * 0.8)));
 		float tone = to_eye > 0.6 ? 1.0 : (to_eye > 0.2 ? 0.55 : 0.24);
