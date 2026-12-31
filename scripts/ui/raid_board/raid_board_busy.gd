@@ -25,12 +25,12 @@ const HACKS := {"hip": Vector3(0.0, -0.12, 0.04), "turn": Vector3(0.4, 0.0, 0.0)
 ## Bent over its work; and as the spark goes through it.
 const ARM := Vector3(-0.5, 0.36, -0.06)
 const WORKS := {"hip": Vector3(0, -0.13, 0.08), "turn": Vector3(0.2, 0, 0), "feet": -0.06, "lead": ARM, "head": Vector3(0.45, 0, 0)}
-## The current has it: its cutting arm stays where it is, in the box; all else is thrown off the road and back, each time another way.
-const JERKS: Array[Dictionary] = [
-	{"hip": Vector3(0.0, 0.34, -0.3), "turn": Vector3(-0.42, 0.0, 0.1), "lead": ARM, "rear": Vector3(0.22, 0.42, -0.2), "others": Vector3(0.26, 0.5, 0.12), "head": Vector3(-0.6, 0.0, 0.0), "whip": Vector3(-1.0, 0.0, 0.0)},
-	{"hip": Vector3(0.2, 0.2, -0.36), "turn": Vector3(-0.22, 0.4, -0.3), "lead": ARM, "rear": Vector3(-0.1, 0.1, -0.24), "others": Vector3(0.3, 0.34, -0.2), "head": Vector3(-0.2, 0.6, 0.2), "whip": Vector3(-0.4, 0.0, 0.9)},
-	{"hip": Vector3(-0.16, 0.1, -0.3), "turn": Vector3(-0.12, -0.34, 0.26), "lead": ARM, "rear": Vector3(0.24, 0.24, 0.0), "others": Vector3(0.05, 0.14, 0.1), "head": Vector3(0.2, -0.5, -0.2), "whip": Vector3(-0.3, 0.0, -0.8)},
-]
+## The current has it: its cutting arm stays where it is, in the box; all else is thrown off the road and back.
+const THROW := {"hip": Vector3(0.0, 0.34, -0.3), "turn": Vector3(-0.42, 0.0, 0.1), "lead": ARM, "rear": Vector3(0.22, 0.42, -0.2), "others": Vector3(0.26, 0.5, 0.12), "head": Vector3(-0.6, 0.0, 0.0), "whip": Vector3(-1.0, 0.0, 0.0)}
+## The jerk its name comes with: in that one it stays, and shakes so far (share) and so fast.
+const HELD := 1
+const SHAKES := 0.12
+const SHAKES_FAST := 41.0
 ## Between them it hangs from that arm.
 const HANGS := {"hip": Vector3(0.0, -0.16, -0.12), "turn": Vector3(0.16, 0.0, 0.05), "lead": ARM, "rear": Vector3(0.16, 0.0, -0.08), "others": Vector3(0.14, 0.0, 0.0), "head": Vector3(0.5, 0.1, 0.0), "whip": Vector3(0.3, 0.0, 0.0)}
 ## How fast it is thrown, and falls back.
@@ -350,13 +350,19 @@ func stands(units: Dictionary, _delta: float) -> void:
 			q["pose"] = pose
 
 
-## How it is thrown `hit` seconds after the current came: three times, each time weaker.
+## Which jerk it is in, `hit` seconds after the current came: from the one its name comes with on it stays in it, at its peak.
+func _jerk_at(hit: float) -> int:
+	return clampi(floori(hit / _n(&"BUSY_JERK")), 0, HELD)
+
+
+## How it is thrown `hit` seconds after the current came: once, and again as its name comes; there it hangs in the current and shakes.
 func jerk(hit: float) -> Dictionary:
-	var i := mini(floori(hit / _n(&"BUSY_JERK")), JERKS.size() - 1)
+	var i := _jerk_at(hit)
 	var since := hit - i * _n(&"BUSY_JERK")
-	var share := (1.0 - exp(-since * THROWN)) * exp(-maxf(0.0, since - _n(&"BUSY_HOLDS")) * DROPS) * (1.0 - 0.22 * i)
+	var drops := exp(-maxf(0.0, since - _n(&"BUSY_HOLDS")) * DROPS) if i < HELD else 1.0 - SHAKES * absf(sin(since * SHAKES_FAST))
+	var share := (1.0 - exp(-since * THROWN)) * drops
 	var from: Dictionary = WORKS if i == 0 else HANGS
-	return RaidBoardActs.blend(from if since < _n(&"BUSY_HOLDS") else HANGS, JERKS[i], share)
+	return RaidBoardActs.blend(from if since < _n(&"BUSY_HOLDS") else HANGS, THROW, share)
 
 
 func advance(delta: float) -> void:
@@ -544,12 +550,13 @@ func _arc(id: int, _at: Vector2, _beat: int, hit: float) -> void:
 		if hit >= 0.0:
 			_dark()
 		return
-	var i := mini(floori(hit / _n(&"BUSY_JERK")), JERKS.size() - 1)
+	var i := _jerk_at(hit)
 	var since := hit - i * _n(&"BUSY_JERK")
-	var strong := exp(-since * _n(&"BUSY_DIES")) * (1.0 - 0.25 * i)
+	var peak := _n(&"BUSY_PEAK") * (0.85 + 0.15 * sin(since * SHAKES_FAST)) if i == HELD else 0.0  # as long as its name stands
+	var strong := maxf(exp(-since * _n(&"BUSY_DIES")), peak)
 	if not _done.has("%d jerk %d" % [id, i]):
 		_done["%d jerk %d" % [id, i]] = true
-		view.stage.strike(_box_at(id), _n(&"BUSY_LIGHT") * (1.0 - 0.25 * i), _blue(), _n(&"STRIKE_FADES"))
+		view.stage.strike(_box_at(id), _n(&"BUSY_LIGHT"), _blue(), _n(&"STRIKE_FADES"))
 		if i > 0:
 			view.stage.props.debris.dust(figures.chest(id) - figures.facing.z * _high() * 0.5 * view.look.metre + Vector3.UP * _high() * 0.45 * view.look.metre, _n(&"BUSY_SMOKE"), view.look.soot_stain)
 	var high := _high() * view.look.metre
@@ -575,7 +582,7 @@ func _arc(id: int, _at: Vector2, _beat: int, hit: float) -> void:
 		arcs.thread("limb %d %d" % [id, out], chest.lerp(hip, 0.6), foot, wide, 0.12, shape + leg * 9, _blue(), eye, seen, 1)
 		arcs.thread("road %d %d" % [id, out], foot, Vector3(foot.x, ground, foot.z) + (foot - from).slide(Vector3.UP).normalized() * high * 0.16, wide * 0.8, 0.2, shape + leg * 5, _blue(), eye, seen, 1)
 	var away := (chest - from).slide(Vector3.UP).normalized()
-	work.light(from, clampf(1.0 - since / _n(&"BUSY_FLASHES"), 0.0, 1.0) * (1.0 if i == 0 else 0.4), high * _n(&"BUSY_FLASH"), figures.facing, away, high * _n(&"BUSY_BAND"), ground + 0.02 * high, _blue())
+	work.light(from, maxf(clampf(1.0 - since / _n(&"BUSY_FLASHES"), 0.0, 1.0), peak), high * _n(&"BUSY_FLASH"), figures.facing, away, high * _n(&"BUSY_BAND"), ground + 0.02 * high, _blue())
 	var back := away * high * 0.34
 	arcs.shadow("body %d" % id, from + Vector3.UP * high * 0.7, PackedVector3Array([chest - back, chest, chest + back * 1.4]), high * 0.6, ground, strong)
 	_lit = true

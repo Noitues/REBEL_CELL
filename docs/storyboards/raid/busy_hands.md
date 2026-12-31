@@ -4,9 +4,9 @@ Drawn: `busy_hands.jpg`. t = 0 is the player's press on the OTHER trap.
 
 ## 0. As built (31 Dec, second round)
 Two blind critics gave it 4.3: the lightning looked like fat blue paper, a grey star on the road looked unfinished. What is different, where it differs from the table below:
-- **The body says it, not the lightning.** The cutting arm stays in the box; at contact the body is thrown back and up and the other limbs splay, three times, each time another way and weaker. Between the jerks it hangs from that arm. The bolt cutter stays where it was.
+- **The body says it, not the lightning.** The cutting arm stays in the box; at contact the body is thrown back and up and the other limbs splay, and again as the name comes. In that jerk it stays, shaking, with the current at its peak, until it goes to pieces: the contact holds as long as the name stands. The bolt cutter stays where it was.
 - A thin white thread runs exactly along the cable and ends in the box; 0.1 s of nothing; then a thin main arc from the box to its chest and out through two limbs into the road. Hard light from the box (`glow_at`), the shadow of body and limbs away from it on the road.
-- No star on the road. A little dark smoke above it at the second and third jerk.
+- No star on the road. A little dark smoke above it at the second jerk.
 - The loop comes after the first jerk and holds box and body. All others wait where they stood until it goes to pieces.
 - Code: `raid_board_busy.gd` (`jerk`, `_arc`, `_wait`), `raid_board_arcs.gd` (threads and shadow). Numbers: `blast.tres` BUSY_*.
 

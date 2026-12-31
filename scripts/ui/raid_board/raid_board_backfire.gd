@@ -339,6 +339,9 @@ func advance(delta: float) -> void:
 	if _t >= _rests() - 0.1 and _once("burns"):
 		for side: float in [-1.0, 0.0, 1.0]:  # it burns behind and at both ends: its square stays clear
 			flames.burst(_run["ends"] - _eye() * _high() * 0.5 + (_run["way"] as Vector2) * side * _high() * 0.8, _high() * 0.35, _n(&"FLIP_BURNS") * _high() * metre, _n(&"FLIP_LIES") + _n(&"FLIP_FALLS") * 2.0, 5)
+	var struck := floori((_t - _lands()) / _n(&"FLIP_AGAIN"))
+	if struck > 0 and _t < _rests() + _n(&"FLIP_LIES") and _once("sparks %d" % struck):  # it goes on breaking as long as its name stands
+		debris.sparks(_world((_run["ends"] as Vector2) + (_run["way"] as Vector2) * _high() * 0.6 * (1.0 if struck % 2 == 0 else -1.0)), int(_n(&"FLIP_SPARKS")) / 3, back)
 	_draw_jet(at)
 
 
@@ -380,7 +383,7 @@ func _draw_jet(at: Vector2) -> void:
 		view.stage.figures.glow_at = Vector4(from.x, from.y, from.z, _high() * 3.0 * metre)
 		view.stage.figures.glow_color = view.look.fire.srgb_to_linear() * _n(&"JET_LIGHT")
 		_lit = true
-	elif _t >= _blast() and _t < _lands():  # the fire under it lights it from below all the way
+	elif _t >= _blast() and _t < _rests() + _n(&"FLIP_LIES"):  # the fire under it lights it from below all the way, and as long as its name stands
 		var body: Node3D = view.stage.figures._bodies.get(_run["us"][0])
 		if body != null:
 			var under := at.lerp(_run["ends"], clampf((_t - _blast() - _flip.still) / _flip.takes, 0.0, 1.0))

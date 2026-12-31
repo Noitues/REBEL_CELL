@@ -357,7 +357,8 @@ func test_nobody_steps_on_the_trap_we_keep() -> void:
 	assert_gt(least, view.look.body_high * view.look.low_bulk * view.look.number(&"BUSY_ROOM") * 0.49)
 
 
-## What its name says is in its body: it is thrown back from the box, three times, and its cutter stays in it. The current dies with the jerks.
+## What its name says is in its body: it is thrown back from the box, twice, and its cutter stays in it. From the second on, with its name,
+## the current stays at its peak until it goes to pieces.
 func test_busy_hands_jerks_against_the_arm_that_is_stuck() -> void:
 	var view := _view("busy", 4)
 	view.show_frame(5)
@@ -367,11 +368,15 @@ func test_busy_hands_jerks_against_the_arm_that_is_stuck() -> void:
 	assert_false(busy.arcs._threads.has("main 0") or busy.arcs._threads.has("spark 0"), "a breath of dark before it")
 	var chest := view.stage.figures.chest(0)
 	var tool := busy.work.cutter.global_position
-	for i in RaidBoardBusy.JERKS.size():
+	for i in RaidBoardBusy.HELD + 1:
 		_run_until(view, func() -> bool: return hit.call() > i * view.look.number(&"BUSY_JERK") + 0.1)
 		assert_true(busy.arcs._threads.has("main 0"), "jerk %d" % i)
 		assert_gt(view.stage.figures.chest(0).distance_to(chest), 0.12 * busy._high() * view.look.metre, "jerk %d throws it" % i)
 		assert_almost_eq(busy.work.cutter.global_position.distance_to(tool), 0.0, 0.01, "the cutter stays")
+	while hit.call() < view.look.number(&"BUSY_STIFF") - TICK * 2.0:
+		assert_true(busy.arcs._threads.has("main 0") and busy.work.flash.visible, "the current stays as long as the name")
+		assert_gt(view.stage.figures.chest(0).distance_to(chest), 0.12 * busy._high() * view.look.metre, "and has it where it threw it")
+		simulate(view, 1, TICK)
 	_run_until(view, func() -> bool: return hit.call() > view.look.number(&"BUSY_STIFF") + 0.05)
 	assert_false(busy.arcs._threads.has("main 0"))
 	assert_eq(view.stage.figures.glow_at, Vector4.ZERO, "its light is out")

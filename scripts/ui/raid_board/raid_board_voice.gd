@@ -174,7 +174,7 @@ func ran(id: int, t: float) -> float:
 	if t <= 0.0 or since <= 0.0 and i != 0 and i != _next():
 		return 0.0
 	if i != 0 and i != _next():  # they are out of the picture when it is named
-		since *= 1.0 + _n(&"RUN_OUT") * smoothstep(0.2, 0.8, since)
+		since += _n(&"RUN_OUT") * smoothstep(0.2, 0.8, since) * minf(since, 1.0)
 	if i == 0 or i == _next():
 		var down := falls_at() - turned() + (0.0 if i == 0 else _n(&"TRIP_AFTER"))
 		since = minf(t, down) + maxf(0.0, t - down - _n(&"FALL_LIES" if i == 0 else &"TRIP_LIES"))
