@@ -1,5 +1,13 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31, finished: TAPE EVERYWHERE, NO BAR OVER THE FIRST OPERATIVE, `claude/helper-panels` at 34b2732b1
+Your (2) and (3), and the two wishes. On top of 1a48fd728 and 83ab90494.
+- **HQ's tags** are pieces of the same torn paper tape with the numbers in our hand; "CREDITS 64" is now "$64" in our lime. **RAID AT 25** stands on the Heat tape itself; when a raid comes, the red words stay under it, by its sticker. **A tab's corner peels** under the pointer. Picture: `films/tape_everywhere.jpg` (the title boxes of the books are empty there only because that picture was taken with half-loaded scripts; the names are unchanged).
+- **The first operative** has no bar any more (`films/page_first_operative.jpg`, from the joined game). You gave 04 to firstnight in the second message; this was done before I read it that way, so please tell them the bar is out and the spread is mine as it stands. `test_hud1_one_bar` now asks for no bar there.
+- **Checked:** 10 scripts that touch it, each by itself, 0 failing. No wide run.
+
+**Next:** ROSTER, DOCTRINE and PAUSE after the two critics: fuller pages, what the cell has done so far.
+
 ## 2026-12-31, finished: THE WAY BACK FROM THE HQ TABLE WITH THE MOUSE ALONE, **83ab90494**
 One small commit, to be taken by itself: `git cherry-pick 83ab90494` goes onto your 446b3f84e without conflict.
 - A white BACK sticker in the lower left of the table, always there, with a book open too (`films/hq_table_back.jpg`).
