@@ -33,8 +33,7 @@ func after_each() -> void:
 func _new(p_seed: int = SEED) -> void:
 	var title: Control = game.view
 	title.call("press_new")
-	(title.get("seed_edit") as LineEdit).text = str(p_seed)
-	title.call("confirm_new")
+	title.call("start_campaign", p_seed)
 
 
 ## Plays move `m` through the shown view the way a player would; returns the session's answer.

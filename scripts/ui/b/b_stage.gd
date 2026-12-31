@@ -60,7 +60,7 @@ static func is_on() -> bool:
 func show_run(gs: BCampaignSession) -> bool:
 	var now := RunOnStreet.of(gs) if is_on() and gs.c.screen in BCampaignSession.STREET_SCREENS else null
 	if not RunBridge.takes(now):
-		leave(BCityPage.awaits(gs))
+		leave(BCityPage.awaits(gs) or gs.c.screen == BCampaignState.SCREEN_END and BEndPage.is_on())
 		return false
 	var key := "%d %s %d" % [gs.c.seed, now.site, gs.c.street.street_no]
 	if key != _key:
@@ -88,11 +88,20 @@ func leave(keep: bool = false) -> void:
 		view = null
 		_kept = true
 	if _kept and not keep:
-		_kept = false
-		World.of_session().drop_street()
+		var bridge := RunBridge.under_way()
+		if bridge == null:
+			_drop_kept()
+		else:
+			bridge.tree_exited.connect(_drop_kept, CONNECT_ONE_SHOT)  # its picture still shows the street
 	run = null
 	_key = ""
 	_in_room = false
+
+
+func _drop_kept() -> void:
+	if _kept:
+		_kept = false
+		World.of_session().drop_street()
 
 
 ## The fight on show is `fight`: it stands in the room and its ring is the lock.
@@ -104,6 +113,11 @@ func stage_fight(fight: FwFightScreen) -> void:
 ## True once the room's lock has been broken.
 func is_open() -> bool:
 	return opening != null
+
+
+## True when the picture of the run can be seen: its street stands.
+func is_ready() -> bool:
+	return view == null or view.rig.is_prepared()
 
 
 ## True while the camera is on its way into a room or out of it.
@@ -119,6 +133,7 @@ func _open(now: RunOnStreet, key: String) -> bool:
 		push_warning("BStage: the street of %s does not stand in the World (%s)" % [now.site, route.error])
 		return false
 	_key = key
+	_kept = false
 	view = WorldRouteView.new()
 	view.name = "Street"
 	add_child(view)
