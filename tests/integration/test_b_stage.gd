@@ -136,12 +136,28 @@ func test_the_hq_tab_leaves_the_table_from_the_network_map_too() -> void:
 	assert_true(WorldPanels.place().hq.is_valid(), "the tab is the table's as soon as the city stands")
 	for network: bool in [false, true]:
 		_game.open_network(network)
+		assert_eq(_game._to_city != null and _game._to_city.visible, network)
 		_game.open_hq()
 		assert_not_null(_game.overlay, "the table stands")
+		assert_false(_game._to_city != null and _game._to_city.visible, "TO THE CITY does not lie over it")
 		WorldPanels.layer().toggle(&"hq")
 		assert_null(_game.overlay, "its tab puts it away (network map: %s)" % network)
 		assert_false(WorldPanels.layer().standing(), "and no notebook comes instead")
 	_game.open_network(false)
+
+
+## Found by the mouse that plays: CONTINUE on a reward with cards and implant skipped sends two moves, and the second freed the pressed button: the game crashed.
+func test_a_button_outlives_its_own_press() -> void:
+	await get_tree().process_frame
+	BView.free_buried()
+	var b := Button.new()
+	add_child(b)
+	BView.bury(b)
+	_game.apply_intent("no move at all")
+	assert_true(is_instance_valid(b), "a second move of the same press lets it be")
+	await get_tree().process_frame
+	_game.apply_intent("no move at all")
+	assert_false(is_instance_valid(b), "the next press frees it")
 
 
 func test_a_run_is_taken_up_again_in_its_room() -> void:

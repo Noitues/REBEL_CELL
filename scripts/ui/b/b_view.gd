@@ -80,14 +80,19 @@ static func bury(n: Node) -> void:
 		return
 	if n.get_parent() != null:
 		n.get_parent().remove_child(n)
+	n.set_meta(&"buried", Engine.get_process_frames())
 	_graveyard.append(n)
 
 
 ## Frees what the earlier moves buried (their signals have returned by now). Only BGame calls it, before a move.
-static func free_buried() -> void:
+## `done`: only what an earlier frame buried. One press may send two moves (CONTINUE with cards and implant both skipped): its button is still in its signal.
+static func free_buried(done: bool = false) -> void:
 	var dead: Array[Node] = _graveyard
 	_graveyard = []
 	for n in dead:
+		if done and is_instance_valid(n) and int(n.get_meta(&"buried", -1)) == Engine.get_process_frames():
+			_graveyard.append(n)
+			continue
 		if is_instance_valid(n) and not n.is_queued_for_deletion() and n.get_parent() == null:
 			n.free()
 

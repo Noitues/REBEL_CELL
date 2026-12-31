@@ -405,7 +405,7 @@ func _exit_tree() -> void:
 	if _kept_map != null and is_instance_valid(_kept_map):
 		BView.bury(_kept_map)
 		_kept_map = null
-	BView.free_buried()
+	BView.free_buried(true)
 
 
 func _unhandled_key_input(e: InputEvent) -> void:
@@ -511,7 +511,7 @@ func start_jump(state: String) -> bool:
 		return false
 	save_path = BJumpDriver.slot_path(state)
 	_drop_street_bg()
-	BView.free_buried()
+	BView.free_buried(true)
 	gs = g
 	save_game()
 	_msg.text = ""
@@ -523,7 +523,7 @@ func start_jump(state: String) -> bool:
 func apply_intent(m: String) -> Dictionary:
 	if gs == null or m == "":
 		return {"ok": false, "why": BCampaignSession.WHY_UNKNOWN}
-	BView.free_buried()
+	BView.free_buried(true)
 	var screen_before: String = String(gs.c.screen)
 	var fw_before: FwStreetAdapter = gs.ss.fw if gs.ss != null else null
 	var owned_before: int = fw_before.state.owned("P") if fw_before != null else 0
@@ -639,7 +639,7 @@ func take_campaign(made: Variant, path: String, fresh: bool) -> String:
 	if not made is BCampaignSession:
 		return BHqWhy.text(made as Dictionary) if made is Dictionary else "This save cannot be loaded."
 	_drop_street_bg()
-	BView.free_buried()
+	BView.free_buried(true)
 	gs = made
 	save_path = path
 	session_log = null
@@ -958,7 +958,7 @@ func open_network(on: bool = true) -> void:
 
 func _to_city_sign() -> void:
 	if _to_city != null:
-		_to_city.visible = network_open
+		_to_city.visible = network_open and overlay == null  # the HQ table takes the whole picture
 		return
 	if not network_open:
 		return
@@ -1181,6 +1181,7 @@ func _open_overlay(c: Control, under_bar: bool = true) -> void:
 	add_child(c)
 	fit_under_bar(c, under_bar)  # HUD1: the HQ screens lay out under the HUD bar
 	move_child(c, _log_panel.get_index())
+	_to_city_sign()
 
 
 func _close_overlay() -> void:
