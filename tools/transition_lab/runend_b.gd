@@ -43,7 +43,7 @@ func _ready() -> void:
 		gs.move(_pilot.next_move(BJumpDriver.NETRUN_BOSS))
 	gs.c.safety_net = edge in ["NET", "NETCORE"]
 	if edge in ["LAST", "LASTCORE"]:
-		gs.c.crew.assign([gs.c.op(gs.c.street.op)])
+		_went_before(gs, ["FLINT", "MOTH"])
 	elif gs.c.crew.size() < 2:  # somebody is left
 		gs.add_op(gs.c.crew[0].cls, gs.c.crew[0].copy())
 		gs.c.crew.back().cs = "FLINT"
@@ -106,6 +106,21 @@ func _step() -> int:
 		if a.begins_with("--step="):
 			return int(a.trim_prefix("--step="))
 	return 3
+
+
+## Only the runner is left; `names` were lost in earlier runs.
+func _went_before(gs: BCampaignSession, names: Array[String]) -> void:
+	var last := gs.c.op(gs.c.street.op)
+	gs.c.crew.assign([last])
+	for cs in names:
+		gs.add_op(last.cls, last.copy())
+		var o: BOperativeState = gs.c.crew.back()
+		o.cs = cs
+		gs.crew_book.sweep(gs)
+		gs.c.crew.erase(o)
+		gs.c.lost_ops.append(cs)
+		gs.crew_book.person(o.id).merge({"fate": BCrewBook.LOST, "at": "B2"}, true)
+		gs.crew_book._lost += 1
 
 
 ## Before the first room's fight, or before the last one's.
