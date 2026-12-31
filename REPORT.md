@@ -1,5 +1,28 @@
 # Report: fight (newest first)
 
+## 31 Dec, 05:38: from the street into the fight and out again, and the critics' list (e748492cc)
+
+Film: `films/street_to_fight.mp4` (17 s: choosing, the way in, a turn, won, the reward, back to the street). Still: `films/shop_note.jpg`.
+
+1. **Street to fight.** Choosing no longer blacks out the street. The camera goes through the window into the lit room. The door there stands open with half of the ring on each leaf; you are in the room for about a second, then the leaves run together and the ring is the lock. Only then the page fades in. The way takes 1.9 s (it was 0.95); a press skips it.
+2. **The street stands before it is seen.** The picture before it stays until then, then fades (`PictureHold`). **Not seen in a picture yet:** my lab starts from black, so there is nothing to hold. City: with your slice 3 this is only for a start without the city; take it out if it is in your way.
+3. **The room behind the wheel** is in Solace's green, as the front outside, and brighter than before (0.62 of its light, was 0.42). The wheel is still the brightest. Rooms: the colour is `rooms.lock.room` in `street_route.tres`.
+4. **The route.** Every room to choose has its word on a kit sticker at its window (FIGHT, ELITE, EVENT, SHOP, TARGET, REST). DECISION / OVERVIEW are two small kit stickers. This tree has no GRID VIEW or CONFIRM button on the route.
+5. **Words on hover in the fight:** a wedge's two numbers, x2, the count in the hub, the header, the four arrows. The screen is unchanged.
+6. **Shop:** the yellow note hangs on the free part of the board, or lies on the counter when more than four stickers are for sale.
+
+**Found on the way and mended:** seen from the street, the halves of the ring showed through the wall beside the window, going in and coming out.
+
+**Not seen in a picture:** the longer way in for an elite and for a rack, and the hover words. The order of the steps and the words have tests.
+
+**Tests:** 71 scripts that touch these parts ran. One was red (`lock_drain.gdshader`, mine from the lost fight, was not in the kit register) and is mended. After the last changes to the ring I ran again only the scripts for the stage, the lock, the World's route, the shop, the run's end and the kit: green. **The full run has not been repeated** since slice 1.
+
+**Questions for you (nothing waits for them):**
+- The hover words go against the designer's "no hover tooltips" of 24 November (PRT1). I built them as you ordered and put it in DECISIONS as open. It is one function to take out: `FwFightView.words_at`.
+- The port's reward book lies small in the upper left, its left page close to the edge, as it did in slice 1. Shall it be moved to the middle?
+
+**Next:** the films `fight_turn` and `fight_turn_standin` are gone to make room. I take in the slices of panels and city as they are ready.
+
 ## 31 Dec, 05:40: the lost fight, and the hub's batches 19 and 20 (29a047df4)
 
 **A lost fight in the joined game**
