@@ -409,6 +409,7 @@ func show_frame(i: int, jump: bool = false) -> void:
 		_open_on = model.corners[n] if jam else (q["place"] if box >= 0 and n < 0 else Vector2.INF)  # a highway over it is cut away
 		event.took(q, _frame)
 		_begin(q, event.room(q, _frame))
+		stage.stickers.only = _stickers_of(q, before)
 		if _stay != INF:
 			_stay = look.ram_stay if q["what"] == RaidBoardEvent.WALL else look.close_seconds * (JAM_STAY if jam else 1.0)
 		return
@@ -436,6 +437,15 @@ static func sprung_corner(before: Dictionary, now: Dictionary) -> int:
 
 
 # --- the cue list ---------------------------------------------------------------------------
+
+## The corners whose stickers event `q` is about, `before` = the frame before it: any other would only lie in the picture.
+func _stickers_of(q: Dictionary, before: Dictionary) -> Array[int]:
+	var out: Array[int] = [int(q["corner"])]
+	for hit in RaidBoardHits.between(before, _frame):
+		if hit.has("corner") and not out.has(int(hit["corner"])):
+			out.append(int(hit["corner"]))
+	return out
+
 
 ## Plays event `q` of the frame at hand, which the board would frame as `area`.
 func _begin(q: Dictionary, area: Rect2) -> void:
@@ -732,6 +742,8 @@ func _waits_for_more() -> bool:
 
 func _go_close(area: Rect2, event: bool = true) -> void:
 	_event = event
+	if not event:
+		stage.stickers.only.clear()
 	_peopled = false
 	stage.safe = look.event_safe if event else look.safe
 	if not (event and _scene and not _waits):  # an event that is on the board before the camera goes keeps the name that is still to come
@@ -936,6 +948,7 @@ func _move_camera(delta: float) -> void:
 	if _in == _goal and _pan >= 1.0:
 		if _in <= 0.0 and _event:
 			_event = false
+			stage.stickers.only.clear()
 			stage.safe = look.safe
 			if phase == RaidBoardPart.EVENT:
 				_enter(StringName(_frame["phase"]))
