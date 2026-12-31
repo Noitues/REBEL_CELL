@@ -1,5 +1,23 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31, finished: a few words where something is closed or unknown, `claude/helper-panels` at 8698e8d31
+All seven points of your message of 19:30. The carvings are the hash below, 82c5835ee; this one holds both.
+**Pairs**, `films/pairs/<name>_before.jpg` / `_after.jpg`, 1920x1080, same campaign, same state. They take the place of the last pairs of the same name. DOCTRINE and PAUSE: out of the running game, their before pictures from 5711c1733. The others: the real pages in a test scene, before at 82c5835ee.
+| Pair | What changed |
+|---|---|
+| `war_chest_workshop` | Under each patch what it does, in 3 to 7 words of ours after raidend's rules; the whole rule stays under the mouse. A rank not won yet is the same strip, empty. Only the newest patch at full colour. A price is grey where the sticker is |
+| `war_chest_armory` | ROADBLOCKS 1 OF 3, TRAPS 2 OF 2; TRAPS FULL once under the offers, not five times; those prices grey |
+| `archive_classes` | Larger, tilted photos. A small FIGHT print is one strong shape on pale paper, a RAID print stays a dark street, so the two JAMs look different; larger tags |
+| `archive_our_cell` | Class and level under the name; BENCH as its own row with its free places; Heat, HQ and credits are gone. The dashed places the critic saw were for tickets of taken sites, not for people: the tickets lie under TERRITORY now |
+| `doctrine` | The hub is paper, the word in ink; the page's head is 4 OF 6 PICKED instead of the second DOCTRINE; names not owned are grey again |
+| `pause` | "Same seed, from the start. This campaign is lost." It is true: the new campaign goes into the same file. One yellow head instead of five |
+
+"1 / 2" stands on the right page in ARCHIVE now; I found no other page count in a spine. No picture of it.
+**One for the designer:** the closed cover of `/root` still has the black hub, as on the approved still. Paper there too? One line, if so. Logged as an open question.
+**Another slip of mine, mended:** `test_no_bare_id_sort` failed at 82c5835ee and before, for a plain sort in the DOCTRINE page. **So join 8698e8d31, not 82c5835ee**, if you want it green.
+**Checked:** the precommit check at 8698e8d31, 177 tests, 0 failing. The panels chapter of the real game at 715fce034, no script error; after it only the sort, one line of words and documents changed. No other chapter, no full suite.
+**Weak spots:** STICKY and REVOLVING DOOR need two lines; raidend may know better words (`patch_says` in `hq_table_look.tres`).
+
 ## 2026-12-31, finished: our signs carved into the table, `claude/helper-panels` at 82c5835ee
 **Pair:** `films/pairs/carvings_before.jpg` / `_after.jpg`, 1920x1080, same campaign, the real table in a test scene. **Close:** `carvings_close.jpg`, anchor and heart, a piece of the after picture enlarged four times, so it is softer than the game.
 - **Wood is final.** Steel and the black boards are gone, code, values and one shader. The designer's words are in DECISIONS, CURRENT and HQ_TABLE say the same.
