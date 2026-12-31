@@ -129,6 +129,8 @@ const TRAPS: Array[String] = ["JAM", "FOAM", "ORDERS", "FIRE", "DARK"]
 
 ## Reports: steps one of them taken out counts for.
 @export var out_worth: int = 15
+## The same for each street that a combo makes a wall, for the order of the combos on the last sheet.
+@export var wall_worth: int = 10
 
 @export_group("Talents")
 ## Minor talents, by id: the kind of trap they make last longer round their owner's post, TRUCK (a truck needs longer for a roadblock) or DMZ (more pieces there); how much one of them adds, and its words.
@@ -148,6 +150,8 @@ const TRAPS: Array[String] = ["JAM", "FOAM", "ORDERS", "FIRE", "DARK"]
 @export var swarm_part: int = 2
 @export var necrosis: int = 3
 @export var bad_wiring: int = 3
+## HAGGLER: credits for every trap that springs in their streets.
+@export var haggle: int = 4
 
 @export_group("Upgrades")
 ## An array has one number a rank. LOOSE BARRICADES: moves more a round, how far, how long they hold whoever stands beside them. LAST MINUTE: roadblocks while we plan.
@@ -256,6 +260,10 @@ func validate() -> PackedStringArray:
 			errors.append("raid: minor talent %s does something without a number or words" % k)
 	if range_part < 1 or swarm_part < 1 or fuse < 1:
 		errors.append("raid: range_part, swarm_part and fuse are at least 1")
+	if haggle < 0:
+		errors.append("raid: haggle is paid out, never taken")
+	if out_worth < 1 or wall_worth < 1:
+		errors.append("raid: a unit out and a wall are worth something")
 	var by_raid := {
 		"evidence": evidence, "hard_evidence": hard_evidence, "full": full, "troopers": troopers, "extra": extra,
 		"hard_extra": hard_extra, "wave_troopers": wave_troopers, "wave_specials": wave_specials, "more_traps": more_traps,
