@@ -402,7 +402,7 @@ func test_a_heap_makes_way_for_what_is_yours() -> void:
 			for o in view.model.corners.size():
 				if o != c and view.model.street_between(c, o) >= 0:
 					assert_lte(gone.length(), (view.model.corners[c] + gone).distance_to(view.model.corners[o]) + 0.01, "%s: heap %d is still at its own corner" % [q[0], c])
-		assert_gt(before, 20.0, "%s: something was covered" % q[0])
+		assert_gt(before, 10.0, "%s: something was covered" % q[0])  # less than in the picture of the whole raid: the streets are further apart in this one
 		assert_lt(after, before * float(q[3]), "%s: and is not" % q[0])
 		assert_eq(marks.heaps.ours(), mine, "it never moves")
 		var were := marks.heaps.goes.duplicate()
