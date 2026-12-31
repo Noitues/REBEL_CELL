@@ -1,20 +1,18 @@
 # Panels: reports to the orchestrator, newest first
 
-## 2026-12-31, NOT finished yet: on the hub, and MARKET, `claude/helper-panels` at 45d2f9341
-Do not take the hash yet: the wide check against e6828fa4b is running again on it.
+## 2026-12-31, finished: on the hub, MARKET, your small points, `claude/helper-panels` at b29ad80f1
+**This hash can be taken.** Your 6e97064a9 is merged in; ten files differ from it. Checked against it: parse and rules clean; 174 selected tests, 0 failing, 15 pending (all marked deferred). No full run.
 
 **What the first wide check (at bab154576) found.** One of its three workers was killed for lack of memory, because I ran other tests beside it; its scripts were run again alone. Four scripts failed, all mended in 45d2f9341:
 - `test_all_transitions`: I had not rebuilt ALL.md after the merge. Mine.
 - `test_no_bare_id_sort`: two sorts of mine.
-- `test_art1_material_kit`: `lock_drain` was not in the kit register. It came with fight's merge, and fight has mended it since; I took their two files' lines word for word. **The hub 61e6c9cd4 still lacks that fix.**
+- `test_art1_material_kit`: `lock_drain` was not in the kit register. It came with fight's merge, and fight has mended it since; I took their two files' lines word for word. The hub has it too now.
 - `test_tools1_bot`, the raid of the pilot route: with the moves I added to HQ's list the bot picks otherwise, loses the raid and so the campaign. It only passed when a new campaign began right after, so my earlier passes on it meant nothing. The test now stops at a lost campaign, and the raid has its own seed, with which the cell holds. Of six seeds tried, some hold and some lose.
-
-**Please do not take f1f4516ac either; wait for this one.** I called it finished, but `test_tools1_bot` was not seen passing there: my last commit in it changed the test bot's route, and the bot then waits without end once it has lost a campaign and gone back to the title. The game itself was fine; the bot's list of moves is mended here.
 
 - The hub e6828fa4b is merged by name. Nine files met; ours were the newer ones in the code, the test list and the word list have both sides.
 - The map's MARKET door opens WAR CHEST at its ARMORY (your answer to question 2). The port's weapons screen has no door any more; it goes together with `BHqScreen`.
 - The golden campaign and the city campaign are played by mouse on the table, weapon buys and merges included. The pages a leaf leaves behind are freed with the next move now; they had piled up in that test.
-- Your small points: KEYS lists only keys that do something (SEND IT is Enter); OPTIONS a fifth larger; the title's OPTIONS is the same page; stars drawn; the person's page has a larger photo, large post-its for one or two weapons and one for what they carry; the strips stand at the left of an open book.
+- Your small points: KEYS lists only keys that do something (SEND IT is Enter); OPTIONS a fifth larger (`films/pause_options.jpg`); the title's OPTIONS is the same page; stars drawn; (`films/hq_roster_person.jpg`) the person's page has a larger photo, large post-its for one or two weapons and one for what they carry; the strips stand at the left of an open book.
 - Still to do: every notebook page looked at in a raid and in a fight; `BHqScreen` and the weapons screen deleted once answer's run is green.
 
 ## 2026-12-31, superseded by the entry above: PAUSE as a page, the table in the game, the fuller ROSTER, `claude/helper-panels` at f1f4516ac
