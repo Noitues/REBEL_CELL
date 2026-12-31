@@ -1213,6 +1213,9 @@ func _wait_street_ready() -> void:
 	while left > 0 and street_view != null and is_instance_valid(street_view) and street_view.rig != null and not street_view.rig.is_prepared():
 		left -= 1
 		await get_tree().process_frame
+	if _signs_held:
+		_signs_held = false
+		_share_signs(1.0)
 
 
 ## The most frames a street view's city is waited for before the zoom or the jack-out goes on without it.
@@ -2259,8 +2262,33 @@ func _show_street_map(s: NetrunSession) -> void:
 	_prebake_backdrops.call_deferred()
 
 
+## The World's street is not built yet: nothing lies on it or beside it until it stands (`_wait_street_ready`).
+var _signs_held := false
+
+
+func _share_signs(share: float) -> void:
+	if street_view is WorldRouteView and is_instance_valid(street_view):
+		(street_view as WorldRouteView).fade_signs(share)
+	_set_entry_ui(share)
+
+
+## The signs come in once the street stands.
+func _signs_when_ready() -> void:
+	await _wait_street_ready()
+	if Motion.animating() and is_inside_tree():
+		create_tween().tween_method(_share_signs, 0.0, 1.0, SIGNS_S)
+
+
+const SIGNS_S := 0.2
+
+
 ## What plays over a street page that has just come up: the run's entry, or the way down from the Grid.
 func _play_street_arrival() -> void:
+	_signs_held = street_view is WorldRouteView and not street_view.rig.is_prepared()
+	if _signs_held:
+		_share_signs(0.0)
+		if not _entry_wanted and not _zoom_in_wanted:
+			_signs_when_ready()
 	if _entry_wanted:
 		_play_entry_when_ready()
 	elif _zoom_in_wanted:

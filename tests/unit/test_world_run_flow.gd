@@ -305,3 +305,19 @@ func test_an_open_pause_menu_holds_the_way_out() -> void:
 	_scene.passage._process(1.0)
 	assert_almost_eq(_scene.passage.elapsed(), at, 0.0001, "the camera stands")
 	_scene.open_settings()
+
+
+func test_nothing_lies_on_a_street_that_is_not_built_yet() -> void:
+	_scene.street_view.free()
+	_scene.street_view = null
+	_scene._street_data = null
+	World.of_session().drop_street()
+	_scene._show_current()
+	assert_false(_scene.street_view.rig.is_prepared())
+	assert_false(_scene.street_view.overlay.visible, "no frames and no pencil on bare walls")
+	assert_eq(_scene._panel_host.modulate.a, 0.0, "nor the page beside them")
+	await _stands()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_true(_scene.street_view.overlay.visible)
+	assert_eq(_scene._panel_host.modulate.a, 1.0)
