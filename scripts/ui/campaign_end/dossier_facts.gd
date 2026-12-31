@@ -14,6 +14,10 @@ var won: bool = false
 ## The Cell abandoned the campaign (CampaignState.Outcome.ABANDONED): a loss in the corporation's
 ## file (CASE CLOSED, DECISIONS "Abandon campaign"), told in its own words (it stood down).
 var abandoned: bool = false
+## What closed the campaign, in their words, when it was not simply our HQ that fell ("" = it was).
+var closed_by: String = ""
+## The raids one by one: [{"heat", "words"}]. Empty: only their number is known.
+var raid_log: Array[Dictionary] = []
 var corporation_id: StringName = &""
 ## The profile's campaign count (the Cell's number on the file's tab).
 var cell_number: int = 0
@@ -37,7 +41,7 @@ var heat_max: int = 0
 var heat_marks: Array[int] = []
 var heat_levels: Array[int] = []
 ## The crew: [{"name", "class_id", "class_name", "rank", "alive", "runs", "post"}] in roster
-## order; `post` is the Site a living operative is stationed on ("" = in reserve).
+## order, "caught" when they were taken with our HQ and "seen" where they were seen last; `post` is the Site a living operative is stationed on ("" = in reserve).
 var crew: Array[Dictionary] = []
 ## The operative with the most runs, living or not (ties: roster order); {} with no crew.
 var most_troublesome: Dictionary = {}
@@ -115,10 +119,10 @@ static func build(c: CampaignState, corp: CorporationData, profile: ProfileState
 	return f
 
 
-## Living operatives (still at large).
+## Living operatives they have not caught (still at large).
 func at_large() -> int:
 	var n := 0
 	for r in crew:
-		if r["alive"]:
+		if r["alive"] and not r.get("caught", false):
 			n += 1
 	return n

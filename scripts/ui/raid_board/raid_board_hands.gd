@@ -63,10 +63,14 @@ func aim(p: Vector2) -> Dictionary:
 			if e < 0:
 				return NOTHING
 			var free := streets(f)
+			if held == WALL and not free.has(e) and _placed(f, "roadblocks", e):
+				return _with(target("street", e), {"do": "take_back", "street": e})
 			return target("street", e, free.has(e), String((f.get("no_streets", {}) as Dictionary).get(str(e), "" if held == WALL else "far")))
 	var n := _corner(p)
 	if n < 0:
 		return NOTHING
+	if _placed(f, "traps", n):
+		return _with(target("corner", n), {"do": "take_back", "corner": n})
 	return target("corner", n, corners(f).has(n), String((f.get("no_corners", {}) as Dictionary).get(str(n), "")))
 
 
@@ -74,6 +78,8 @@ func aim(p: Vector2) -> Dictionary:
 func move(t: Dictionary) -> Dictionary:
 	if not t["ok"]:
 		return {}
+	if t.has("move"):  # what lies there answers, not what is in hand
+		return t["move"]
 	var id := int(t["id"])
 	match held:
 		POST:
@@ -92,9 +98,7 @@ func move(t: Dictionary) -> Dictionary:
 			return {"do": "container", "street": id, "off": -1} if _opens(_marks.frame(), id).is_empty() else {"do": "instead", "street": id}
 		REROUTE:
 			return {"do": "reroute", "from": from, "to": id} if from >= 0 else {"do": "from", "corner": id}
-		"":
-			return t.get("move", {})
-	return {"do": "trap", "kind": held, "corner": id}
+	return {"do": "trap", "kind": held, "corner": id} if held != "" else {}
 
 
 ## What frame `f` says of the extra piece `what` ("double", "wire", "yard", "reroute", "again", "cards"); null when it says nothing.
@@ -171,8 +175,7 @@ func _touch(f: Dictionary, p: Vector2) -> Dictionary:
 	for q: Dictionary in f["reaches"]:
 		if q.has("feature") and int(q["feature"]) == i:
 			return _with(target("feature", i, true, "", q["us"]), {"do": "spring", "feature": i})
-	var placed: Dictionary = f.get("placed", {})
-	if f["phase"] == "plan" and n >= 0 and (placed.get("traps", []) as Array).has(float(n)):
+	if _placed(f, "traps", n):
 		return _with(target("corner", n), {"do": "take_back", "corner": n})
 	var e := _street(p)
 	if e < 0:
@@ -180,12 +183,17 @@ func _touch(f: Dictionary, p: Vector2) -> Dictionary:
 	for g: Dictionary in f["gates"]:
 		if (g["streets"] as Array).has(float(e)):
 			return _with(target("street", e, g["may"], "" if g["may"] else "used"), {"do": "gate", "street": e})
-	if f["phase"] == "plan" and (placed.get("roadblocks", []) as Array).has(float(e)):
+	if _placed(f, "roadblocks", e):
 		return _with(target("street", e), {"do": "take_back", "street": e})
 	for q: Array in f.get("moves", []):
 		if int(q[0]) == e:
 			return _with(target("street", e), {"do": "lift", "street": e})
 	return NOTHING
+
+
+## Whether what lies on `id` was put there this round and comes back with a click. `what`: "traps" or "roadblocks".
+static func _placed(f: Dictionary, what: String, id: int) -> bool:
+	return f["phase"] == "plan" and id >= 0 and ((f.get("placed", {}) as Dictionary).get(what, []) as Array).has(float(id))
 
 
 ## The sprung traps that can be set again now, as [corner, kind].

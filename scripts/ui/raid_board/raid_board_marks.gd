@@ -91,6 +91,8 @@ const ASIDE_TURNS := 8
 const TOP_BAR := 80.0
 ## Metres a machine keeps from the edge of the highway over its street.
 const UNDER_DECK := 32.0
+## How far the corner of a sticker on the road is from its middle, in its width.
+const STICKER_END := 0.65
 const RAM_RUN := 0.3
 ## How fast the blow of a ram passes, in runs.
 const RAM_KICK := 6.0
@@ -118,8 +120,6 @@ var hands := RaidBoardHands.new(self)
 var struck := ""
 ## Where the pointer carries the held sticker (none while INF).
 var carried := Vector2.INF
-## The camera is on its way down to them: they walk as long as they do down there.
-var closing := false
 ## The camera rests: only then is a loop begun.
 var still := true
 ## Whom the event at hand catches, or is about to (unit ids), the first one first.
@@ -157,6 +157,7 @@ var _cleared := false  # parked cars are out of the way of this frame's walks
 var _crept: Dictionary = {}  # id -> how far (metres) one that was turned round has already run
 var _huddle: Array[int] = []  # who will be under the container the camera goes down to: they stand close together, at `_huddle_at` (city metres)
 var _huddle_at := Vector2.INF
+var _box_due := -1  # the street a container comes down on in the frame that is waited for
 var _doomed: Array[Dictionary] = []  # units that are out: {unit, from, to (metres), t, hit: seconds until they break, boxed, falls: what a part says of it}
 var _ending := false  # the end is due once the last of them has walked
 var _over_now := false  # and has come
@@ -194,6 +195,8 @@ var name_seconds := 0.0
 var parts: Array[RaidBoardPart] = []
 ## A part of the board shows the fire at the end, or what may be kept: then the marks do not.
 var own_pyre := true
+## The camera is where the raid ends.
+var at_door := false
 var own_plays := true
 ## The house of target `i`: {middle: city point, roof: where whoever holds it stands (world units), still: who has not gone yet though the raid is over, wait: it is lost, but that has not been told yet}. Up close it says what the site's sign says on the map.
 var houses: Dictionary = {}
@@ -265,7 +268,7 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 				if u.has("way_in"):
 					_walk_seconds = look.rush_seconds
 	_went = _walked < 1.0
-	if stage.near() > 0.5 or closing:
+	if stage.near() > 0.5:
 		_walk_seconds *= NEAR_PACE
 	if not (f["combos"] as Array).is_empty():
 		_word_left = name_seconds
@@ -420,6 +423,7 @@ func caught_in(before: Dictionary, now: Dictionary) -> Array[int]:
 func expect(before: Dictionary, now: Dictionary) -> void:
 	var box := fresh_box(before, now)
 	_huddle.clear()
+	_box_due = box
 	if box >= 0:
 		_huddle = RaidBoardDrops.under(model, box)
 		_huddle_at = RaidBoardDrops.spot(model, box, look.number(&"DROP_IN"))
@@ -445,6 +449,16 @@ func held_at() -> PackedVector2Array:
 				continue
 			var here: bool = stage.near() >= 0.5 and _spots.has(id) and stands.get(id, -1) == n
 			out.append(_spots[id] if here else out_from_under(stage.model.corners[n], n))
+	return out
+
+
+## The ends of the sticker that lies on corner `n` (city points), none without a corner: whatever stands in front of the picture keeps off them.
+func sticker_round(n: int) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if n >= 0:
+		var yaw := deg_to_rad(look.yaw_deg + look.low_turn)
+		for i in 4:
+			out.append(model.corners[n] + Vector2(sin(yaw), cos(yaw)).rotated(PI * (0.5 * i + 0.25) - look.flat_turn) * look.flat_sticker * STICKER_END)
 	return out
 
 
@@ -1156,7 +1170,10 @@ func _ring_units(us: Array) -> void:
 	var done := {}
 	for u: Dictionary in _now["units"]:
 		var n := int(u["corner"])
-		if us.has(u["id"]) and n >= 0 and not done.has(n):
+		if us.has(u["id"]) and stage.near() > 0.5:  # up close each stands by itself, beside its corner
+			if _spots.has(int(u["id"])):
+				_call.circle("us_%d" % int(u["id"]), stage.pixel(_spots[int(u["id"])]) - Vector2(0, stage.px(look.body_high * stage.bulk * 0.4)), Vector2.ONE * stage.px(look.body_high * stage.bulk * 0.7), GreasePencilMark.Ink.PLAN, n)
+		elif us.has(u["id"]) and n >= 0 and not done.has(n):
 			done[n] = true
 			_call.circle("us%d" % n, _at(n), Vector2.ONE * look.unit_px * 2.0 * k(), GreasePencilMark.Ink.PLAN, n)
 
@@ -1931,13 +1948,38 @@ func _spread() -> Dictionary:
 					at[a] += m[1] * ((room if gone >= 0.0 else -room) - gone)
 	if stage.near() >= 0.5:
 		for a in at.size():
-			at[a] = out_from_under(at[a], home[a])
+			at[a] = out_from_under(_clear_of_box(at[a], home[a], girths[a], _huddle.has(ids[a])), home[a])
 	var out := {}
 	for i in ids.size():
 		out[ids[i]] = at[i]
 	for q in parts:
 		q.places(out, _now)
 	return out
+
+
+## `p`, or the nearest place up another street of corner `n` where a machine of `girth` does not stand in a container that lies there or is about
+## to; `hit`: it is meant for this one.
+func _clear_of_box(p: Vector2, n: int, girth: float, hit: bool) -> Vector2:
+	var boxes: Array = (_now["containers"] as Array) + ([float(_box_due)] if _box_due >= 0 else [])
+	for e: float in boxes:
+		var box := RaidBoardDrops.spot(model, int(e), look.number(&"DROP_IN"))
+		var room := (look.box_size.x + look.body_gap * girth) * 0.5 * stage.bulk
+		if hit or p.distance_to(box) >= room:
+			continue
+		var best := p
+		for i in (model.data["streets"] as Array).size():
+			var s: Dictionary = model.data["streets"][i]
+			if i == int(e) or int(s["a"]) != n and int(s["b"]) != n:
+				continue
+			var line := model.course(i).duplicate()
+			if int(s["b"]) == n:
+				line.reverse()
+			var up := minf(maxf(0.0, room - model.corners[n].distance_to(box)) + look.road_half, PencilShapes.length_of(line) * 0.5)
+			var on := PencilShapes.trim(line, up, up + 1.0)[0]
+			if on.distance_to(box) > best.distance_to(box):
+				best = on
+		p = _on_street(best, n)
+	return p
 
 
 ## The way unit `u` of the frame at hand took to its corner, empty when it did not walk or the frame was shown at once.
