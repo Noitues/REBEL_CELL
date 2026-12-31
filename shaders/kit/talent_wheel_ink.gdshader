@@ -7,9 +7,11 @@ render_mode blend_mul;
 // blend_mul multiplies the destination by the output colour only (Forward+, Mobile), so the alpha is folded into the colour.
 uniform sampler2D paint : filter_linear_mipmap;
 uniform float coverage = 0.45;
+// How hard the pen was pressed (a small wheel's lines are thin: more).
+uniform float press = 1.0;
 
 void fragment() {
 	vec4 ink = texture(TEXTURE, UV);
-	float a = ink.a * (1.0 - coverage * texture(paint, UV).a);
+	float a = min(ink.a * press, 1.0) * (1.0 - coverage * texture(paint, UV).a);
 	COLOR = vec4(vec3(1.0) - a * (vec3(1.0) - ink.rgb), 1.0);
 }
