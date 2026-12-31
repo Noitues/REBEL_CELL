@@ -149,6 +149,7 @@ func order_of(f: Dictionary) -> RaidBOrder:
 	o.more = int(given.get("more", 0))
 	o.burned = PackedStringArray(given.get("gone", []))
 	o.dealt = int(given.get("dealt", 0))
+	o.early = given.get("early", false)
 	return o
 
 
