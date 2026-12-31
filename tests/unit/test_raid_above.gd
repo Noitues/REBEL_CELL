@@ -252,3 +252,16 @@ func test_the_last_car_of_market_day_strikes_as_the_name_comes_and_not_after_a_p
 			assert_gt(stands.basis.z.angle_to((market._wreck["from"] as Transform3D).basis.z), 0.5, "and stands crooked")
 		simulate(view, 100, 0.05)
 		assert_eq(view.stage.lamps.size(), 0, "no light of it stays on the map")
+
+
+func test_the_shadow_of_a_container_lies_on_what_is_under_it_until_it_is_down() -> void:
+	var view := _open("site_freight", 3)
+	view.event.off = true
+	var boxes := view.stage.props.boxes
+	var road: ShaderMaterial = view.stage._mats["road"]
+	view.show_frame(4)
+	assert_true(boxes.down.has(38))
+	boxes.advance(maxf(0.0, float(boxes.down[38]["t"]) - view.look.number(&"DROP_FALLS")))
+	assert_gt((road.get_shader_parameter(&"drop_way") as PackedVector4Array)[0].z, 0.0)
+	boxes.advance(1.0)
+	assert_eq((road.get_shader_parameter(&"drop_way") as PackedVector4Array)[0].z, 0.0, "it stands")

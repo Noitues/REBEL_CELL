@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="RaidBAfterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_b_after_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+leaves = Dictionary[String, String]({
+"BOX": "DEAD",
+"FIRE": "DEAD",
+"ORDERS": "ONEWAY",
+"JAM": "RUBBLE",
+"FOAM": "RUBBLE",
+"DARK": "GRID",
+"WALL": "STEEL",
+"GATE": "STEEL",
+"BRIDGE": "STEEL"
+})
+piece_titles = Dictionary[String, String]({
+"BOX": "a container",
+"WALL": "a roadblock",
+"GATE": "a STEEL GATE",
+"BRIDGE": "a raised bridge"
+})
+titles = Dictionary[String, String]({
+"DEAD": "DEAD END",
+"STEEL": "STEEL GATE",
+"ONEWAY": "ONE WAY",
+"RUBBLE": "RUBBLE",
+"GRID": "GRIDLOCK",
+"WRECK": "WRECK"
+})
+on_corner = PackedStringArray("RUBBLE", "GRID")

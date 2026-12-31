@@ -1,9 +1,9 @@
 class_name BAdvanceSticker
 extends Button
-## Critic r1 (city 3, screens_b107 advance_choice.png): the advance choice's STAY / GO as the plate's die-cut stickers. Each
-## is a dark rounded slab with a thick white die-cut border and an ink drop shadow, lettered in display caps (STAY
-## white, GO lime). A tail runs from the slab's edge to the site's badge (`tail_to`, in this control's px) and never
-## covers it. Under the slab sits a small dark chip with the hand-lettered subline ("hold our HQ" / "move up"). The
+## Critic r1 (city 3, screens_b107 advance_choice.png): the advance choice's BACK TO x / MOVE IN as the plate's die-cut stickers. Each
+## is a dark rounded slab with a thick white die-cut border and an ink drop shadow, lettered in display caps (BACK
+## white, MOVE IN lime). A tail runs from the slab's edge to the site's badge (`tail_to`, in this control's px) and never
+## covers it. Under the slab sits a small dark chip with the hand-lettered subline, if it has one. The
 ## control's rect is the slab and border only (tests and clicks read it), so the tail and subline are drawn outside it.
 ## STFX2: the slab wears a StickerFx (hover peels a corner, a press lifts it, no outline); the tail and the subline stay the control's own.
 ## View only: the scene decides what a press means.

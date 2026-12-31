@@ -35,7 +35,7 @@ void vertex() {
 	vec3 body = VERTEX * mix(mix(0.82, 1.2, torn), mix(0.94, 1.08, torn), stack);
 	body.y *= 1.0 + 0.55 * stack;
 	vec3 foot = MODEL_MATRIX[3].xyz;
-	size *= bulk * (column ? 1.0 : smoothstep(0.8, 1.0, bulk));
+	size *= bulk * stack; // on the map the street is one burning band, no puffs before it
 	vec3 climb = vec3(0.32 * age * age + 0.05 * sin(age * 9.0 + seed * 30.0), 0.2 + age, -0.1 * age) * INSTANCE_CUSTOM.z * (column ? mix(1.0, bulk, 0.55) : bulk);
 	if (column) climb.xz += vec2(0.16, -0.06) * age * INSTANCE_CUSTOM.z * bulk; // all lean the way the wind goes
 	if (column) climb.y *= 0.8; // close enough to be one column
