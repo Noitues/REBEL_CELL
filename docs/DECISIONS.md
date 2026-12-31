@@ -21363,3 +21363,20 @@ J2.13 changed the browser's netrun fight. The port keeps its own rules; each of 
 - The climb of the run at their HQ (`HelixRouteData`, `HelixRouteView`) is in the tree, but nothing calls it: it was made for the old ladder's map of two strands and one first room, while the port's HQ run is a street of 10 steps with up to four rooms each. Its test and its lab played the old run and are left out.
 - `RunBridge.home_from_end` takes the change to the title as a Callable, like the other ways; slice 5 gives it one. `test_end_to_title.gd` played the old scenes and is left out.
 - The run at their HQ is played on the World like the others, on the street at their gate, with the houses the way there shows (`HqEdge.ART`). Until now it still came up on the port's own street screen.
+- The exit leak that failed test runs at random: a street thrown away while its models still loaded left them to a later street, and at the quit there is none. `WorldStreetBuilder.take_late` takes them when the root leaves the tree; `RunManager` does the same with a scene that was warmed and never opened.
+
+## 2026-12-31: the campaign told to the raid (`RaidBCampaign`)
+
+The districts of the raid's city and the places of the city view are the same thirteen, number for number. So the campaign we play now can be given to the
+new raid without a table of its own. Read, never written:
+
+- **Ground:** a district is ours when one of its sites is claimed and none of them was lost again (as the city shows it). Two of the campaign's chains have two
+  sites in one district: losing one of them loses the district.
+- **People:** the crew without the bench. Whoever is stationed at a site is bound to its district; whoever is at our HQ is free.
+- **Our HQ:** its health in hundredths, rounded up, so that it is never told as nothing while it stands.
+- **PACK RAT, SCORCHED EARTH, EARLY WARNING:** as talent and doctrine of the campaign.
+- What stands in the streets, whom they came for and how many raids there were comes from the stand the last raid left.
+
+Open questions for the designer:
+- The four upgrades of the raid's traps have no source in this campaign yet: a raid gets none.
+- The campaign starts with no district of ours, the browser build with three. The first raid therefore goes straight for our HQ when no run was won before it.
