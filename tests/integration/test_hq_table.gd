@@ -97,6 +97,8 @@ func test_the_strips_and_the_wheel_say_what_the_campaign_says() -> void:
 func test_every_doctrine_has_its_paint_and_stencil() -> void:
 	for paint: String in HqTable.LOOK.paint_of.values():
 		assert_true(HqTable.LOOK.paint_glow.has(paint), "%s glows" % paint)
+	for paint: String in HqTable.LOOK.paint_of.values():
+		assert_true(HqTable.LOOK.paint_glow.has(paint), "%s glows" % paint)
 	for id: String in BCellDoctrine.ids():
 		assert_true(HqTable.LOOK.paint_of.has(HqStickerKit.motif_key(id)), id)
 		assert_not_null(HqWheel.paint_of(id), id)
@@ -126,9 +128,11 @@ func test_a_doctrine_is_put_on_and_a_wedge_mended() -> void:
 	_click(from)
 	assert_eq(page.held, 1)
 	assert_eq(page.wheel.brush, HqTable.LOOK.paint_glow[HqRootPage._paint(id)], "a free place glows in the colour of the piece")
+	assert_eq(page.wheel.brush, HqTable.LOOK.paint_glow[HqRootPage._paint(id)], "a free place glows in the colour of the piece")
 	assert_true(Geometry2D.is_point_in_polygon(table.wedge_middle(2), table.wedge_outline(2)))
 	_click(table.wedge_middle(2))
 	assert_eq(g.c.doc.get(2), id, "it lies where it was put")
+	assert_eq((table.page as HqRootPage).wheel.brush.a, 0.0, "nothing is held any more")
 	assert_eq((table.page as HqRootPage).wheel.brush.a, 0.0, "nothing is held any more")
 	assert_signal_emitted(table, "picked")
 	var said: Array = get_signal_parameters(table, "picked")

@@ -15,6 +15,9 @@ const CRATE := 0.42
 const COUNTER := 0.62
 ## How far its cloth hangs down while it is shut (radians).
 const SHUT := 1.35
+## It stands on its feet until the market has it: what a jam does to a machine by itself, that a car strikes, is not for this one.
+const UPRIGHT := {"hip": Vector3.ZERO, "turn": Vector3.ZERO, "whole": Vector3.ZERO, "head": Vector3.ZERO, "lead": Vector3.ZERO, "rear": Vector3.ZERO, "gun": Vector3.ZERO, "shield": 0.0,
+	"away": 0.0, "lean": 0.0, "tip": 0.0, "slide": 0.0, "retreat": 0.0, "neck": 0.0, "feet": 0.0, "loose": 0.0, "shake": 0.0, "face": 0.0}
 ## The bulbs under its awning.
 const HUNG := 8
 const HUNG_BIG := 0.1
@@ -335,6 +338,7 @@ func stands(units: Dictionary, delta: float) -> void:
 	if not units.has(_stuck) or _t >= FULL and _t < INF or _t == INF and not _is_due():
 		return
 	_comes += delta
+	view.stage.figures.knocks.erase(_stuck)  # no car strikes it: the market does
 	if _t == INF or _t < _starts:
 		_marches(units[_stuck])
 	elif _bazaar != null:
@@ -366,7 +370,7 @@ func _is_due() -> bool:
 func _marches(q: Dictionary) -> void:
 	var left := 1.0 - clampf(_comes / _n(&"MARCH_TAKES"), 0.0, 1.0)
 	q["at"] = (q["at"] as Vector2) - (q["look"] as Vector2) * _n(&"MARCH_FROM") * left
-	q["pose"] = {"gun": Vector3(0.35, 0.0, 0.0), "head": Vector3(0.0, sin(_comes * 5.0) * 0.6, 0.0)}
+	q["pose"] = UPRIGHT.merged({"gun": Vector3(0.35, 0.0, 0.0), "head": Vector3(0.0, sin(_comes * 5.0) * 0.6, 0.0)}, true)
 
 
 ## It throws its arm before its eyes as the strings come, turns to each stand that springs open and is bumped off by it to the next, its rifle up; then
@@ -395,9 +399,9 @@ func _struggles(q: Dictionary) -> void:
 	q["look"] = to if after < 0.0 else Vector2(view.stage.figures.facing.z.x, view.stage.figures.facing.z.z).normalized()  # we see what it is tied by
 	q["aims"] = true
 	q["white"] = after >= 0.0 and after < view.look.hit_hold
-	q["pose"] = {"shield": maxf(sees, 0.5 * hit), "gun": Vector3(-0.55 * up + 0.5 * hit, 0.0, 0.0), "head": Vector3(-0.25 * hit, 0.5 * sin(since * 11.0) * up, 0.0),
+	q["pose"] = UPRIGHT.merged({"shield": maxf(sees, 0.5 * hit), "gun": Vector3(-0.55 * up + 0.5 * hit, 0.0, 0.0), "head": Vector3(-0.25 * hit, 0.5 * sin(since * 11.0) * up, 0.0),
 		"whole": Vector3(-0.12 * hit, 0.0, 0.2 * jolt * (1.0 if to.x > 0.0 else -1.0) + 0.09 * strains), "turn": Vector3(-0.2 * jolt - 0.2 * hit, 0.22 * strains, 0.0),
-		"hip": Vector3(0.0, -0.08 * jolt - 0.07 * hit, 0.0), "lead": Vector3(0.05, 0.06, 0.16) * jolt, "rear": Vector3(0.08, 0.0, -0.14) * hit}
+		"hip": Vector3(0.0, -0.08 * jolt - 0.07 * hit, 0.0), "lead": Vector3(0.05, 0.06, 0.16) * jolt, "rear": Vector3(0.08, 0.0, -0.14) * hit}, true)
 	_bazaar.follows(spot + by)
 
 
