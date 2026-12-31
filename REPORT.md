@@ -1,5 +1,64 @@
 # World: reports (newest first)
 
+## dc9f431ce - FINISHED: the city from the first second of a start; CONTINUE waits for nothing (2026-12-31)
+
+On 99a0b1b17. **Goal reached with one limit:** the city is on the screen about **half a second** after the start, but as the engine's still picture. The
+living city takes its place, in the same spot, after 18 to 20 s here. 14 of those are Godot reading our scripts (below).
+Film: `films/cold_start.mp4`. The second of dark at 0:15 is my recording (the test window lies beside the screen until then), not the game.
+
+**Table first** (cold start here, no card, 1280 x 720, milliseconds; single runs move by 10 to 20 %)
+
+| from the program's start | before | now |
+|---|---|---|
+| first picture of the city | about 23,000 (before it: the old violet city, then dark) | **about 500**, a still |
+| engine and autoloads: reading all scripts | 14,000 | 14,000 |
+| notebook covers painted before the title | 2,700 | 0 (a thread, after the title) |
+| far city | 4,100 | 430 |
+| houses round HQ | 830 | 340 |
+| rest of the title | 280 | 270 |
+| the card's first picture of the city | 3,600, dark | 3,000 to 4,000, the still stands |
+
+| CONTINUE, pressed 3 pictures after the title (with raidend's 8a564d7b8) | before | now |
+|---|---|---|
+| until the campaign is there | 11,000 to 12,000 (your number) | **20 to 1,160** |
+| the same, first time ever for this city | | 8,000 |
+| NETWORK after 25 s in the city | | 1,700 until its city stands |
+| NETWORK at once | | 9,000 until its city stands |
+
+**What I did**
+- **The start picture** is the title's own view, no longer the old violet city, and it stays until the card has really drawn the city.
+- **The city's meshes** lie in `user://world` (4.7 MB), named by a hash of the scripts and content they are made from. Missing, broken or from another
+  build: it is built as before. First start after an update: about 4 s more.
+- **The old map's model** belongs to NETWORK alone now. It is made quietly once the player has stood in the city for 3 s.
+
+**To join**
+- **Take raidend's 8a564d7b8 with it.** Without it, a start with a saved game still stops for about 5 s on the title. It applies on top without a conflict.
+- City is joining 99a0b1b17 at the moment. I leave that alone, and put this on top of their result myself. Against today's hub it has one
+  conflict that is new, in `b_game.gd`; the others are those city is solving.
+- **The start picture must be taken again after every change of the city's look**, else the start jumps from one city to another. One command, in
+  `tools/transition_lab/splash_shot.gd`. I do it after city's join.
+
+**Checked:** the check before a commit, 141 tests, 0 failing; twelve new tests in three scripts. The two halves together: measured, not run through the
+tests together. **Not checked:** full suite, `whole_loop`, a real card, a real full-screen window, an exported game. NETWORK opened at once shows its
+page without a city for those 9 s.
+
+**The 14 s: your decision.** The game's 338,000 lines are read on one thread before its first line runs, because Settings, Fx, RunManager, the World and
+the title all hang together (1,189 files). To get a living city early, a small start scene would have to need only the World, and the rest be read
+while the title is seen. By my count, 14 cuts bring that part from 279,000 to 45,000 lines, so perhaps 14 s down to 3 or 4; that is an estimate, not
+measured. It touches `Settings`, `Fx`, `RunManager`, the HUD and the panels, which belong to others. **I propose it as a batch of its own, after 29.**
+
+## Walls' new look of the map, measured: nothing to do (2026-12-31)
+
+Hub 446b3f84e + walls d4ee28c97 + my 99a0b1b17, two runs, milliseconds a picture:
+
+| | run 1 | run 2 | against the city in the same run |
+|---|---|---|---|
+| raid, the map | 573 | 608 | 1.31 and 1.40 |
+| raid, close | 334 | 365 | 0.76 and 0.84 |
+| the street | 685 | 767 | 1.56 and 1.77 |
+
+The map is still cheaper than the street. **Rooms' tiles (ea0e7ecc7) are not measured with it:** four conflicts. City is joining them now; I measure after that.
+
 ## 99a0b1b17 - FINISHED: the raid board costs what the street costs (2026-12-31)
 
 Your message of 13:18. Base: walls c8264b10a on top of 716231bd6, hub 28 was not out. City was told to take 716231bd6.
