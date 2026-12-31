@@ -295,8 +295,14 @@ func set_walked(k: float) -> void:
 	_mat.set_shader_parameter(&"lamp_tint", _light().lerp(RoomMaterial.rgb(StreetRouteConfigData.shipped().rooms["walked_light"]), k))
 
 
+## A lock hangs on the door (`RoomLock`): the lock moves it.
+var has_lock := false
+
+
 ## A fight room's door stands open by `k` (0 to 1).
 func set_door(k: float) -> void:
+	if has_lock:
+		return
 	if kind == RoomMaterial.FIGHT_KIND:
 		_mat.set_shader_parameter(&"door_open", clampf(k, 0.0, 1.0) * float(StreetRouteConfigData.shipped().rooms["door_gap"]))
 
