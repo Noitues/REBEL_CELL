@@ -45,7 +45,9 @@ const OUT_OF_STEP := 2.09
 const SUNK := 0.16
 ## How far before the middle of a unit (its heights) what is told under it is clear of its feet.
 const CLEAR := {"SCOUT": 0.82, "TROOPER": 0.3, "BIKE": 0.6, "TRUCK": 0.9, "COMMANDER": 0.85}
-const SUNK_LOW := 0.06
+const SUNK_LOW := 0.21
+## The foam climbs its legs in so many seconds from when it is caught.
+const SINKS := Vector2(0.05, 0.7)
 const ORDER := 6
 ## Where flames cling to a unit (shares of its height).
 const BURNS: Array[Vector3] = [Vector3(0.2, 0.04, 0.2), Vector3(-0.22, 0.02, 0.2), Vector3(-0.2, 0.3, 0.2), Vector3(-0.26, 0.56, 0.15), Vector3(-0.29, 0.88, 0.0), Vector3(-0.02, 0.5, -0.1)]
@@ -267,7 +269,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 			m.set_shader_parameter(&"deck", over)
 			m.set_shader_parameter(&"deck_size", Vector2(look.deck_half, look.deck_height - look.deck_deep) * look.metre)
 			m.set_shader_parameter(&"from_world", Projection(b.global_transform.affine_inverse()))
-			m.set_shader_parameter(&"sunk", (SUNK_LOW if u["kind"] == "SCOUT" else SUNK) if not free and u["by"] == "FOAM" and int(u["hold"]) > 0 else -100.0)
+			m.set_shader_parameter(&"sunk", sunk_in(u["kind"], st["since"]) if not free and u["by"] == "FOAM" and int(u["hold"]) > 0 else -100.0)
 		var pool: MeshInstance3D = b.get_node("Pool")
 		var mid: Vector3 = model.transform * MIDDLE if q.has("place") else model.position  # in the air its foot is anywhere
 		pool.global_transform = global_transform * Transform3D(Basis.from_scale(Vector3.ONE * look.pool_wide * bulk * look.metre * near), Vector3(q["at"].x, ROAD + 0.1, q["at"].y) * look.metre + b.basis * Vector3(mid.x, 0.0, mid.z))
@@ -578,6 +580,11 @@ func _danger(id: int, q: Dictionary, st: Dictionary, k: Dictionary) -> void:
 		st["to"] = atan2(foot.x, foot.z)
 		return
 	st["to"] = wrapf(_yaw({"look": way.normalized()}, 0.0) - float(st["yaw"]), -PI, PI)
+
+
+## How much of a machine of `kind` (share of its height) is in the foam `since` seconds after that caught it.
+static func sunk_in(kind: String, since: float) -> float:
+	return (SUNK_LOW if kind == "SCOUT" else SUNK) * smoothstep(SINKS.x, SINKS.y, since)
 
 
 ## Where a scout that would stand turned by `yaw` (radians) stands instead: nearer the next quarter turn.
