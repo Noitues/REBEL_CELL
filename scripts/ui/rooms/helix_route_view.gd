@@ -26,11 +26,6 @@ func setup(p_data: StreetRouteData, model: CityModel, current: String, visited: 
 			_words.own[id] = BOSS
 
 
-func set_run_state(current: String, visited: Array, options: Array, animate: bool = true) -> void:
-	(rig as HelixRouteRig).on_street = climb().is_low(current)
-	super(current, visited, options, animate)
-
-
 ## The campaign's facts of the boss: which of the five powers burn, and what they are called.
 func tell(facts: HqFacts) -> void:
 	powers.facts = facts

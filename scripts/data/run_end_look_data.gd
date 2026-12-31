@@ -116,9 +116,6 @@ const PATH := "res://content/config/run_end_look.tres"
 @export var world_high := 0.8
 ## We stopped: the ground of the next campaign comes on in so many seconds.
 @export var new_ground: float = 1.4
-## Lost in the last room of their HQ (`EndCrown`): the camera goes back from it so far, and so high (metres), with this lens.
-@export var crown_back := Vector2(300.0, 50.0)
-@export var crown_lens: float = 64.0
 @export var world_down_at := Vector2(0.22, 0.53)
 @export var world_taken_at := Vector2(0.36, 0.53)
 ## What our door lamp throws on the front we took, and how high it hangs (metres).
@@ -181,6 +178,24 @@ const PATH := "res://content/config/run_end_look.tres"
 @export var last_halo_px := 80.0
 @export var last_halo := 0.16
 
+@export_group("Out of the Core")
+## Air round the window as the camera is out of it.
+@export var core_air: float = 1.6
+## How far it falls: to this share of the height, but not under so many metres; and so many metres clear of its strands.
+@export var core_low: Vector2 = Vector2(0.6, 60.0)
+@export var core_off: float = 60.0
+## How far down it looks then (degrees), and its lens.
+@export_range(0.0, 89.0) var core_down: float = 27.0
+## So far past the Core it looks (degrees): the Core at the side, the city beside it.
+@export var core_aside: float = 34.0
+@export var core_lens: float = 84.0
+## The share of the fall in which it tips over, and how late it gains speed.
+@export_range(0.05, 1.0) var core_tips: float = 0.6
+@export var core_heavy: float = 1.4
+## Out of the last room the camera goes so far: 1 = to its door.
+@export var core_through: float = 1.6
+
+
 static var _shipped: RunEndLookData = null
 
 @export_group("The safety net")
@@ -230,4 +245,8 @@ func validate() -> PackedStringArray:
 		errs.append("warm_windows needs 4 colours")
 	if neon_colors.is_empty():
 		errs.append("neon_colors is empty")
+	if core_low.x <= 0.0 or core_low.x > 1.0 or core_low.y < 0.0:
+		errs.append("core_low is not (a share of the height, metres)")
+	if core_lens <= 0.0 or core_lens >= 180.0:
+		errs.append("core_lens is no lens")
 	return errs

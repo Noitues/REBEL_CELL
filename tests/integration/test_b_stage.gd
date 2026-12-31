@@ -69,11 +69,11 @@ func test_a_whole_run_is_played_on_one_street() -> void:
 			assert_null(street.room_now(), "and so is the hall")
 			assert_null(stage.lock)
 			assert_eq(street.run_state()["options"], stage.run.options)
-			assert_true(_game.hud.visible)
+			assert_true(_game.card.visible)
 		else:
 			assert_not_null(_game.view, "a page for " + c.screen)
 			assert_eq(_game.view is FwFightScreen, c.screen == BCampaignState.SCREEN_FIGHT)
-			assert_eq(_game.hud.visible, c.screen != BCampaignState.SCREEN_FIGHT, "a fight has the whole picture")
+			assert_eq(_game.card.visible, c.screen != BCampaignState.SCREEN_FIGHT, "a fight shows its own")
 			var kind := String(street.data.rooms()[stage.run.current]["kind"])
 			assert_eq(street.room_now() != null, kind != "terminal" or c.screen == BCampaignState.SCREEN_FIGHT, "%s in its room" % kind)
 			if c.screen == BCampaignState.SCREEN_FIGHT:
@@ -247,3 +247,36 @@ func test_the_run_at_their_hq_goes_up_the_core() -> void:
 	assert_true(stage.view is HelixRouteView)
 	assert_eq(stage.view.data.rooms().size(), gs.c.street.nodes().size(), "a window for every room of the longer run")
 	assert_true(stage.view.overlay.visible, "the frames came with the street")
+
+
+## The guided first fight has a house of its own before the run's first rooms, and leads into the street like every other.
+func test_the_guided_fight_stands_in_the_first_house_of_the_street() -> void:
+	for won: bool in [false, true]:
+		_game.stage.leave()
+		_game.gs = BCampaignSession.new_campaign(2, null, null, Callable(), true)
+		_game.gs.guided_first = true
+		_driver.gs = _game.gs
+		_game.refresh()
+		await _play_to(BCampaignState.SCREEN_FIGHT)
+		assert_true(_game.gs.ss.guided)
+		var stage := _game.stage
+		await BoundedWait.until(get_tree(), func() -> bool: return _game.view is FwFightScreen, 20.0)
+		assert_true(_game.view is FwFightScreen, "its page")
+		assert_eq(stage.run.current, RunOnStreet.DOOR)
+		assert_not_null(stage.view.room_now(), "in a room")
+		assert_not_null(stage.lock, "the ring hangs on its door")
+		assert_same(stage.view.data.rooms()[RunOnStreet.DOOR]["bay"], "r0_1", "a house of its own")
+		if won:
+			_game.gs.ss.fw.state.outcome = "win"
+		var street := stage.view
+		_game.apply_intent(FwStreetAdapter.MOVE_CONTINUE if won else StreetSession.MOVE_SKIP)
+		assert_eq(_game.gs.c.screen, BCampaignState.SCREEN_NETRUN)
+		assert_same(stage.view, street, "the same street")
+		assert_null(_game.view, "the page is gone")
+		assert_null(street.room_now(), "and the hall")
+		assert_null(stage.lock)
+		assert_eq(street.run_state()["options"].size(), _game.gs.c.street.next_nodes().size())
+		assert_true(street.is_walked(RunOnStreet.DOOR))
+		await _step()
+		assert_ne(stage.run.current, RunOnStreet.DOOR, "on to the run's own rooms")
+		assert_not_null(stage.view.room_now())

@@ -6,16 +6,18 @@ extends WorldRouteRig
 ## Points of the line round an oval window.
 const OUTLINE := 40
 
+## Its page goes and the Core stays as it is: nobody of the run puts it back any more.
+signal left_standing
+
 ## Node id -> its hall (every room but the crown).
 var halls: Dictionary[String, WorldRoom] = {}
-## The run begins before the gate: the street that runs at it is in the picture and has to stand first.
-var on_street := false
 var _square: HelixSquare
+var _stalls: HelixStalls
 var _glow: HelixGlow = null
 var _pane: MeshInstance3D = null
 var _signs: Array[HelixSign] = []
 var _offered: Array = []
-var _seen: Array[String] = []
+var _windows: HelixWindows = null
 var _bloom_now := INF  # metres above the ground
 var _bloom_goal := 0.0
 var _bloom_rate := 0.0
@@ -26,13 +28,13 @@ func climb() -> HelixRouteData:
 
 
 func _process(delta: float) -> void:
-	if not _built and world.is_open() and (not on_street or world.has_street(CityViewModel.THEIRS)):
+	if not _built and world.is_open() and world.has_street(CityViewModel.THEIRS):
 		_built = true
 		_raise()
 		prepared.emit()
 	super(delta)
-	if _built:
-		_open_seen()
+	if _windows != null:
+		_windows.look(_hall_id)
 	if is_finite(_bloom_now) and _bloom_now != _bloom_goal:
 		_bloom_now = move_toward(_bloom_now, _bloom_goal, minf(delta, LONGEST_FRAME) * _bloom_rate)
 		_lay_bloom()
@@ -43,10 +45,19 @@ func _raise() -> void:
 	world.core.set_glass(1.0, float(lamp["houses"]), float(lamp["far"]))
 	world.set_glow(1.0, float(lamp["bloom"]), float(lamp["from"]))
 	var metre := world.look.metre
+	var helix := HelixRouteData.helix()
+	var lead: Array = helix["lead"]
+	world.air.haze = Vector2(helix["haze"][0], helix["haze"][1]) * metre
+	world.air.reach = float(helix["reach"]) * metre
+	world.air.spot = float(helix["spot"])
+	world.air.lead = Vector3(lead[0], float(lead[1]) * metre, float(lead[2]) * metre)
+	world.air.rise(self)
 	_glow = HelixGlow.new(world.core, metre)
 	world.add_place(_glow)
 	_square = HelixSquare.new(world.core, metre)
 	world.add_place(_square)
+	_stalls = HelixStalls.new(world.core, metre)
+	world.add_place(_stalls)
 	_hang_signs()
 	_close_crown()
 	for id: String in room_ids():
@@ -62,7 +73,11 @@ func _raise() -> void:
 		hall_of.transform = Transform3D(w.basis * bu * metre, w.origin * metre)
 		world.add_place(hall_of)
 		halls[id] = hall_of
-	_open_seen()
+	_windows = HelixWindows.new(world, data.rooms())
+	_windows.halls = halls.duplicate()
+	_windows.glow = _glow
+	_windows.signs = _signs.duplicate()
+	_windows.look(_hall_id)
 	for id: String in _light:
 		_show_room(id)
 
@@ -107,69 +122,62 @@ func _hang_signs() -> void:
 			_signs.append(sign)
 
 
-## The halls whose windows look at the eye stand open, the others are the Core's own.
-func _open_seen() -> void:
-	var eye := world.camera.transform().origin
-	_glow.look_from(eye)
-	for s in _signs:
-		s.set_lit(world.core.power_at(s.position.y / world.look.metre))
-	var now: Array[String] = []
-	for id: String in halls:
-		var h := halls[id]
-		h.visible = (eye - h.global_position).dot(h.global_basis.z) > 0.0 or id == _hall_id
-		if h.visible:
-			now.append(id)
-	if now == _seen:
-		return
-	_seen = now
-	var windows: Array[Transform3D] = []
-	var sizes := PackedVector3Array()
-	var ovals: Array[bool] = []
-	for id in _seen:
-		var r: Dictionary = data.rooms()[id]
-		windows.append(r["window"])
-		sizes.append(Vector3(r["half"].x, r["half"].y, float(HelixRouteData.helix()["deep"])))
-		ovals.append(r["oval"])
-	world.core.open_rooms(windows, sizes, ovals)
-
-
-func _exit_tree() -> void:
-	close_hall()
-	if not _left:
-		_put_out(world, halls.values(), _signs, [_glow, _square], _pane)
-	halls.clear()
-	_signs.clear()
-
-
-var _left := false
 ## The haze of the climb's lamps goes over so many seconds when the camera leaves for the city.
 const GLOW_GOES := 1.2
 
 
-## The Core keeps the lights of the climb while the camera leaves; the answer puts them out.
+## The Core stays as the run saw it when its page goes, for a camera that still looks at it.
 func leave_standing() -> Callable:
-	_left = true
+	hall = null
+	_hall_id = ""
+	left_standing.emit()
+	if _windows != null:
+		_windows.stay()
 	var lamp: Dictionary = HelixRouteData.helix()["lamp"]
 	if Motion.animating():
 		world.create_tween().tween_method(func(k: float) -> void: world.set_glow(k, float(lamp["bloom"]), float(lamp["from"])), 1.0, 0.0, GLOW_GOES)
 	else:
 		world.set_glow(0.0, 0.0, 1.0)
-	return _put_out.bind(world, halls.values(), _signs.duplicate(), [_glow, _square], _pane)
+	return _take_from()
 
 
-static func _put_out(at: World, rooms: Array, signs: Array, lights: Array, pane: MeshInstance3D) -> void:
-	for n: Variant in rooms + signs + lights:
+func _exit_tree() -> void:
+	close_hall()
+	_take_from().call()
+
+
+## What takes everything of the run away from the Core; from now on this has none of it.
+func _take_from() -> Callable:
+	if _windows == null:
+		return func() -> void: pass
+	var out := _clear_core.bind(world, _windows, _pane, [_square, _stalls])
+	if is_instance_valid(world) and world.air.of == self:
+		world.air.rise(_windows)  # the air of the climb is theirs as long as they stand
+	_windows = null
+	halls.clear()
+	_signs.clear()
+	return out
+
+
+static func _clear_core(on: World, windows: HelixWindows, pane: MeshInstance3D, ground: Array) -> void:
+	for n: Variant in ground:
 		if is_instance_valid(n):
 			(n as Node).queue_free()
-	if not is_instance_valid(at):
+	var others: bool = is_instance_valid(on) and is_instance_valid(on.air.of) and on.air.of != windows  # the next run has the Core by now
+	if is_instance_valid(windows):
+		if is_instance_valid(on):
+			on.air.fall(windows)
+		windows.clear()
+	if others or not is_instance_valid(on):
 		return
-	if is_instance_valid(at.core):
+	if is_instance_valid(on.core):
 		if is_instance_valid(pane):
-			at.core.drop_pane(pane)
-		at.core.open_rooms([], PackedVector3Array(), [])
-		at.core.set_bloom(0.0, 1.0, 0.0)
-		at.core.set_glass(0.0)
-	at.set_glow(0.0, 0.0, 1.0)
+			on.core.drop_pane(pane)
+		on.core.open_rooms([], PackedVector3Array(), [])
+		on.core.set_bloom(0.0, 1.0, 0.0)
+		on.core.set_glass(0.0)
+		on.core.set_stalls()
+	on.set_glow(0.0, 0.0, 1.0)
 
 
 func open_hall(id: String) -> WorldRoom:

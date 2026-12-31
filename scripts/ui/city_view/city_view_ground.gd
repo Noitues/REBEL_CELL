@@ -90,6 +90,8 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 		node.material_override = m
 		_view.add_child(node)
 	_all(&"their_life", look.their_life)
+	for key: StringName in [&"neon_life", &"traffic_life", &"bank_life", &"their_blocks", &"guide_life", &"water_life", &"our_gain"]:
+		_all(key, look.get(key))
 	_all(&"front_wide", look.front_edge * look.metre)
 	_all(&"front_cluster", look.front_cluster * look.metre)
 	_all(&"front_late", look.front_late)
@@ -109,12 +111,15 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 ## The places of `model`, and smoke over our ground (thick and dark where it burns).
 func set_places(model: CityViewModel) -> void:
 	_sites = model.sites
+	var small := 1.0 - clampf((model.ours.size() - 1.0) / (look.our_glow_until - 1.0), 0.0, 1.0)
+	var home := self.at(CityViewModel.HOME) * look.metre
+	_all(&"our_glow", Vector4(home.x, home.y, look.our_glow.x * look.metre, look.our_glow.y * small))
 	tower.position = Vector3(self.at(CityViewModel.THEIRS).x, 0, self.at(CityViewModel.THEIRS).y) * look.metre
 	var at: Array[Vector3] = []  # x, z in metres, how thick
 	for id in model.fires:
 		for i in 3:
 			at.append(Vector3(self.at(id).x + 70.0 * (i - 1), self.at(id).y + 50.0 * (i % 2), 1.0))
-	for i in look.smokes:
+	for i in mini(look.smokes, model.ours.size() * 2):  # a small ground is not hidden by its smoke
 		if not model.ours.is_empty():
 			var p := self.at(model.ours[i % model.ours.size()])
 			var turn := RaidBoardEffects.luck(i + 5) * TAU
@@ -218,6 +223,8 @@ func set_seed(id: int, metres: float = 0.0) -> void:
 ## Their HQ: which of its five lengths burn, from the foot up, and how far its gate is open (0 to 1).
 func set_tower(bars: Array[bool], gate: float) -> void:
 	tower.show_state(bars, gate)
+	var strong := lerpf(look.core_least, 1.0, tower.strength()) if tower.strength() > 0.0 else 0.0
+	_all(&"core_quarter", Vector4(GenomeCore.SITE.x, GenomeCore.SITE.y, look.core_quarter.x, 0.0) * look.metre + Vector4(0, 0, 0, look.core_quarter.y * strong))
 
 
 ## How far (metres) from `from` a front stands when `share` of district `id`'s built ground lies behind it (1: all of it).

@@ -435,7 +435,7 @@ func show_frame(i: int, jump: bool = false) -> void:
 		event.took(q, _frame)
 		marks.name_seconds = look.name_seconds[int(q["length"])]
 	if not jump:
-		if at_event() and _combo_open and not _frame["did"] in ["step", "trap_sprung"]:  # it waited for the second trap, and the player does something else
+		if at_event() and _combo_open and (not _frame["did"] in ["step", "trap_sprung"] or _frame["phase"] == "plan"):  # it waited for the second trap, and the player does something else, or a round begins
 			_leave(look.zoom_seconds)
 		var down := _event and _goal > 0.0
 		if down and _stay == INF:  # the list that would have sent the camera back is over
@@ -592,6 +592,8 @@ func _area_of(q: Dictionary) -> Rect2:
 func _stand_of(q: Dictionary) -> Vector2:
 	var stand: Vector2 = q.get("stand", Vector2.ZERO)
 	for p in _parts:
+		if q.has("behind") and p.behind() != INF:
+			return Vector2(p.behind(), stand.y)
 		if stand.x != 0.0 and p.turns() != 0:
 			return Vector2(stand.x * p.turns(), stand.y)
 	return stand
@@ -1001,7 +1003,7 @@ func is_down() -> bool:
 func _dim_go(delta: float) -> void:
 	if go == null or not go.visible:
 		return
-	var gone := is_down() and not _door  # at the door it is NEXT, and it comes when all is told
+	var gone := is_down() and not _door and not _combo_open  # at the door it is NEXT, and it comes when all is told; over a combo that is set up there is a choice
 	go.mouse_filter = Control.MOUSE_FILTER_IGNORE if gone else Control.MOUSE_FILTER_STOP
 	if gone:
 		_rests = 0.0
@@ -1017,7 +1019,7 @@ func _dim_go(delta: float) -> void:
 			go.slap()
 	_go_dim = dim
 	if dim:
-		go.modulate.a = move_toward(go.modulate.a, 0.0 if _event and _goal > 0.0 and not _door else look.go_rest, delta / look.go_fade)  # none down in the street
+		go.modulate.a = move_toward(go.modulate.a, 0.0 if _event and _goal > 0.0 and not _door and not _combo_open else look.go_rest, delta / look.go_fade)  # none down in the street
 
 
 ## The order and the candle rest dimmer than the board, and light up under the pointer.

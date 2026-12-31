@@ -102,7 +102,7 @@ func test_nobody_left_then_their_file() -> void:
 	assert_eq(EndCampaign.lost(_game.gs).size(), crew.size())
 	assert_eq(EndCampaign.lost(_game.gs).back()["name"], _game.gs.c.lost_ops[-1])
 	assert_not_null(_game.ending.stage, "the run is told first")
-	assert_true(_game.ending.stage.place is EndCrown, "where they fell: at the head of the Core")
+	assert_true(_game.ending.stage.place is EndCore, "where they fell: at the head of the Core")
 	assert_null(_game.last.showing())
 	_game.ending.stage.verb.pressed.emit()
 	assert_null(_game.ending.stage)

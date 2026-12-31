@@ -3,7 +3,7 @@
 One page that says which version of everything counts today, where it is, and what it replaced.
 **Read this before any other document, plate or screen.** When another document disagrees with this page, this page wins and the other one gets fixed.
 
-Last checked: 2026-12-30 (from the designer's words, the browser build J2.12, GitHub, and the log of the art session up to 2026-12-14).
+Last checked: 2026-12-31 with batch 28 (from the designer's words, the browser build J2.13, GitHub, and the log of the art session up to 2026-12-14).
 
 ## How it is kept true
 1. **The newest word of the designer wins**, whatever file it is in. Then this page, then the browser build (rules only), then the newest approved plate (look only), then everything else.
@@ -71,7 +71,9 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | Pause, HQ, crew | Always within reach, except on the title | 30 Dec | `storyboards/PROGRAM.md` | confirmed |
 | PAUSE, HQ and CREW buttons | `WorldPanels`: one row of tabs and one notebook over every place but the title; each place tells it what it is (`WorldPanels.here`). Keys Esc, H, C; the raid's HOLO / CITY switch is V. No screen draws its own | 31 Dec | `scripts/ui/panels/` | in the game: map, street, fight, raid, end |
 | First night of a campaign | START: the power goes out, our block lights up (US), theirs answers (THEIRS), up to the city; who goes first; then the ways out, START HERE, END THERE | 31 Dec | `scripts/ui/city_view/first_night.gd`, lab `tools/transition_lab/b_first_lab.tscn`, board A3 | in the joined game; words not yet confirmed by the designer |
+| The guided first fight | In the first house of the first street, before the run's own rooms: in by the window, the ring on the door, out into the same street | 31 Dec | `RunOnStreet.DOOR`, `scripts/ui/b/b_stage.gd` | in the joined game; not yet shown to the designer |
 | Practice | A line in MORE on the title: one flight home into our own room, the guided fight at the ring on our wall, and back; nothing is saved | 31 Dec | `scripts/ui/b/b_practice_page.gd`, board A6 | in the joined game; not yet shown to the designer |
+| The whole game in pictures, for blind critics | One command plays the joined game by itself and writes 26 stills at 1920x1080 and two contact sheets: `python3 tools/whole_game/whole_game.py --out <dir>` (`--only raid` takes one chapter again) | 31 Dec | `tools/whole_game/` | a tool |
 | CONTINUE and coming back | The camera goes straight to the street, or through the window into the very room and fight that was left | 30 Dec | `scripts/ui/netrun_scene.gd` | in the game |
 | Raid: in the campaign | The new raid is what Heat brings: DEFEND in the city, the camera goes down to the board, back up with the result. One raid is one input of the campaign (`raid_b:` and its moves), a save replays it | 31 Dec | `scripts/ui/b/`, `scripts/core/raid_b/`, `test_raid_from_city.gd` | in the game; our HQ falling in one leads to the end of the campaign |
 | Raid: the hand | Traps, roadblocks and posts are placed by hand on the map; the thing lifts, slams down and stays | 30 Dec | `raid_board_placing.gd`, `raid_board_posting.gd` | in the labs |
