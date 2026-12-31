@@ -80,8 +80,6 @@ const NEAR_PACE := 1.8
 const FLAT := 0.22
 ## How far past the end of a roadblock the sign of a feature in its street is (px at 1080p, to its middle).
 const PAST_BAR := 15.0
-## A roadblock that a site covers is tried every so many metres along its street, and lies so far from its ends at least.
-const BAR_STEP := 12.0
 ## A sticker comes down from this many times its size; a mark grows by this power of the camera's zoom.
 const SLAP_FROM := 1.9
 const GROW := 0.42
@@ -127,6 +125,7 @@ var hold_words := false
 var pointed: Dictionary = RaidBoardHands.NOTHING
 ## What is in hand.
 var hands := RaidBoardHands.new(self)
+var _bars := RaidBoardBars.new()
 ## Who would be lost by the choice the player points at ("" = nobody).
 var struck := ""
 ## Where the pointer carries the held sticker (none while INF).
@@ -1579,35 +1578,18 @@ func feature_at(i: int) -> Vector2:
 ## Where a roadblock lies in street `e` on the map (px), and the way its street runs there: in its middle, or as near to it as the sign of no site
 ## covers it; where the whole street is under one, as far from it as it goes.
 func bar_at(e: int) -> Array[Vector2]:
-	var m := model.middle(e)
-	var clear := (look.site_px + look.barrier_px * 0.5) * k()
-	var most := minf(off_sites(stage.pixel(m[0])), clear)
-	if most < clear:
-		var line := model.course(e)
-		var middle := m[0]
-		var best := 0.0
-		for i in range(1, line.size()):
-			var steps := maxi(1, ceili(line[i - 1].distance_to(line[i]) / BAR_STEP))
-			for j in steps + 1:
-				var p := line[i - 1].lerp(line[i], float(j) / steps)
-				if minf(p.distance_to(line[0]), p.distance_to(line[-1])) < BAR_STEP:
-					continue
-				var off := minf(off_sites(stage.pixel(p)), clear)
-				var d := p.distance_to(middle)
-				if off > most or (off == most and d < best):
-					most = off
-					best = d
-					m = [p, line[i - 1].direction_to(line[i])]
-	var at := stage.pixel(m[0])
-	return [at, (stage.pixel(m[0] + m[1] * 10.0) - at).normalized()]
+	return bars().at(e)
+
+
+## The roadblocks' places in the picture as it is now.
+func bars() -> RaidBoardBars:
+	_bars.on(model, stage, look, k())
+	return _bars
 
 
 ## How far pixel `p` is from the nearest site.
 func off_sites(p: Vector2) -> float:
-	var out := INF
-	for q: Dictionary in model.data["sites"]:
-		out = minf(out, stage.pixel(Vector2(q["x"], q["y"])).distance_to(p))
-	return out
+	return bars().off_sites(p)
 
 
 func _burns(corner: int) -> bool:

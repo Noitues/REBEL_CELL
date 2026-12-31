@@ -1142,6 +1142,22 @@ func test_step_is_there_while_a_combo_is_set_up() -> void:
 	assert_eq(view.go.mouse_filter, Control.MOUSE_FILTER_STOP, "and pressed")
 
 
+func test_with_none_of_a_kind_left_the_mast_still_gives_its_free_traps() -> void:
+	var view := _open("first")
+	var f: Dictionary = view.model.frames[0].duplicate(true)
+	f["phase"] = "plan"
+	f["stock"]["traps"]["FOAM"] = 0
+	f["extras"] = {"radio": {"left": 2}}
+	f["trap_corners"] = {"FOAM": [3.0], "JAM": []}
+	view.model.frames[0] = f
+	view.show_frame(0, true)
+	assert_false(view.cards["FOAM"].disabled, "one of it can still be laid")
+	assert_eq(view.cards["FOAM"]._count, 2, "as many as the mast gives")
+	view.marks.hands.hold("FOAM")
+	assert_eq(view.marks.hands.corners(f), [3] as Array[int], "only where the mast allows it")
+	assert_true(view.cards["JAM"].disabled, "nobody brings it")
+
+
 func test_a_roadblock_card_that_is_lit_never_says_0() -> void:
 	var view := _open("first")
 	var thrown := 0
