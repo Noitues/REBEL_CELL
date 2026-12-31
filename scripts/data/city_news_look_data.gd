@@ -32,7 +32,7 @@ const CONFIG_PATH := "res://content/config/city_news_look.tres"
 
 @export_group("Way back (E1)")
 ## One flight, no cut, from the street to the city; then a breath.
-@export var rise: float = 2.2
+@export var rise: float = 1.7
 @export var breath: float = 0.15
 ## How far (metres) the one lit block reaches as the camera leaves it, and at the end of the flight: it grows, or the picture leaves nothing of it.
 @export var light_reach: Vector2 = Vector2(130, 480)

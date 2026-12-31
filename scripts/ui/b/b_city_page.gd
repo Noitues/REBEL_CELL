@@ -19,6 +19,7 @@ const MOVE_IN := "MOVE IN"
 const STARTS_HERE := "RUNS START HERE."
 const OUT_OF_REACH := "RUNS START HERE. OUT OF REACH: %s"
 const BACK_TO := "BACK TO %s"
+const HINT := "PUT SOMEONE ON A PLACE"
 const REPAIR := "ws:repair"
 const OURS := "HQ"
 
@@ -31,6 +32,8 @@ var round: CityRound
 var facts: CityCampaign
 var _away := false
 var _telling := false
+## The city is about to be the player's again: what is open says so.
+var _calls := true
 ## The way to their HQ (storyboard H1) while it runs.
 var _approach: HqApproach
 ## What MOVE IN changes, while it is pointed at.
@@ -241,6 +244,7 @@ func _deal() -> void:
 		s.queue_free()
 	_signs.clear()
 	_says.hide()
+	round.view.hand.hint = HINT if gs.streets_started == 0 and facts.model.ours.size() == 1 else ""
 	_cover.visible = not _away and not _telling and not facts.asks().is_empty()
 	if _away or _telling:
 		return
@@ -255,6 +259,9 @@ func _deal() -> void:
 	if not asks.is_empty():
 		_ask(asks)
 		return
+	if _calls:
+		round.view.call_out()
+	_calls = false
 	var net := _sticker(&"network", NETWORK, RaidSticker.YELLOW, -2.0, network_requested.emit)
 	net.position = look.network_at - net.size
 	if gs.c.screen == BCampaignState.SCREEN_BRIEF:
