@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
-// the windows of a front, in rows (WorldStreetWindows): one quad each, lit or dark glass, in a frame, some with a blind or somebody at home.
+// the windows of a front, in rows (WorldStreetWindows): one quad each, lit or dark glass, in a frame, some with a blind.
 // COLOR.rgb = its light, COLOR.a = how lit it is; UV over the window, UV2 = (its luck, how much wider than high).
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "res://shaders/world/world_street.gdshaderinc"
@@ -24,12 +24,10 @@ void fragment() {
 	float leaves = UV2.y > 1.5 ? 3.0 : 2.0, leaf = fract(f.x * leaves);
 	float frame = max(step(min(f.x, 1.0 - f.x), 0.05), step(min(f.y, 1.0 - f.y), 0.07));
 	float bars = max(step(min(leaf, 1.0 - leaf), 0.035 * leaves * 0.5), step(abs(f.y - 0.7), 0.025)) * near;
-	// inside: brighter under its ceiling, a blind part of the way down, a thing or somebody standing before the light
+	// inside: brighter under its ceiling, a blind part of the way down, furniture at its foot
 	float tone = f.y > 0.62 ? 1.0 : (f.y > 0.3 ? 0.78 : 0.56);
 	float blind = step(0.55, fract(luck * 7.0)) * step(1.0 - 0.75 * fract(luck * 13.0), f.y);
 	tone *= 1.0 - blind * (0.3 + 0.25 * step(0.5, fract(f.y * 11.0)) * near);
-	float thing = fract(luck * 31.0), who = step(abs(f.x - 0.2 - 0.6 * thing), 0.075) * step(f.y, 0.55) + step(length((f - vec2(0.2 + 0.6 * thing, 0.61)) * vec2(UV2.y, 1.0)), 0.075);
-	tone *= 1.0 - 0.75 * clamp(who, 0.0, 1.0) * step(0.66, fract(luck * 17.0)) * (1.0 - blind);
 	tone *= 1.0 - 0.5 * step(f.y, 0.1 + 0.22 * step(0.5, fract(f.x * 2.3 + luck * 5.0)));
 	vec3 light = mix(COLOR.rgb, vec3(dot(COLOR.rgb, vec3(0.333))), stand_back.y) * tone * (1.0 - stand_back.x);
 	// without light: the sky in the glass

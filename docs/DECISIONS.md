@@ -21647,9 +21647,6 @@ Open questions for the designer (answered for now by the orchestrator, the desig
   one. What may stay is worked out again only when something stayed or a wreck shuts a street.
 - Meshes are made on threads only where there is a real renderer (`CityMeshes.on_threads`). The renderer of a headless run loses meshes that two threads make at once: a leaked DummyMesh, or a random "unimplemented base type". The game itself is as before.
 - What a pool task borrows (its fonts) is held by its owner until the task has been waited for (`WorldStreetBuilder._lent`): the pool lets go of it under its own lock, and the game could stand still for good.
-- The city map's two words beside the hand are doors: HQ opens the table of notebooks, MARKET its WAR CHEST; the credits stand beside them. The hand is always the people. The old MENU sticker is gone: PAUSE, HQ and CREW are the panels' tabs, and they come when the city has told what a run brought.
-- One word per act: JACK IN starts a netrun, MOVE IN and BACK TO x answer where the runner stays, SEND IT only ends a turn, NETRUN is the run, CONTINUE goes on with a saved campaign.
-- A wedge of ours is painted once, where it stands then, and takes that paint along when the wheel turns: blots, torn edge, splashes and dried drips turn with it, nothing jumps after a spin. Only the blurred icon under the sign stays upright (`FwWedgePaint.draw_mist`).
 
 ### The pages of a netrun as one picture (orchestrator's order after the blind critics' 6.2 / 6.8, 2026-12-31)
 
@@ -21666,3 +21663,12 @@ Open questions for the designer (answered for now by the orchestrator, the desig
 - What a pool task borrows (its fonts) is held by its owner until the task has been waited for (`WorldStreetBuilder._lent`): the pool lets go of it under its own lock, and the game could stand still for good.
 - HQ and MARKET on the city are white stickers. The HQ tab and its key (H) open the same table of notebooks there (`PanelPlace.hq`), and close it; the ARCHIVE is one of its notebooks. While the city asks where a runner stays they open the ARCHIVE as elsewhere.
 - MOVE IN, pointed at, says RUNS START HERE, and the lamps of the places that would be out of reach go out; no list of names.
+- No people in the run's street either (A-213): the figures before the shops (`world_people.gdshader`, `person_high`) and the "somebody" in lit windows are gone.
+- A street's windows are lit more often (`window_lit` 0.42 -> 0.55) and in real colours: most of a house in one of two ambers, now and then cyan, orange or pink; no grey-white rooms.
+- The city map's two words beside the hand are doors: HQ opens the table of notebooks, MARKET its WAR CHEST; the credits stand beside them. The hand is always the people. The old MENU sticker is gone: PAUSE, HQ and CREW are the panels' tabs, and they come when the city has told what a run brought.
+- One word per act: JACK IN starts a netrun, MOVE IN and BACK TO x answer where the runner stays, SEND IT only ends a turn, NETRUN is the run, CONTINUE goes on with a saved campaign.
+- A wedge of ours is painted once, where it stands then, and takes that paint along when the wheel turns: blots, torn edge, splashes and dried drips turn with it, nothing jumps after a spin. Only the blurred icon under the sign stays upright (`FwWedgePaint.draw_mist`).
+
+### A turning wheel carries what stands on it (city's find, orchestrator's order, 2026-12-31)
+
+- In a spin every icon, number, label, chip and tag goes with its wedge and stays upright (`FwWheelParts`: each has its own piece of the finished layers); chips along the rim turn with it, hub and needles stand. Before, numbers stood still and jumped at the end. A standing wheel is drawn as before. Check: `tools/fight_lab/spin_lab.tscn`.
