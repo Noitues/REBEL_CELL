@@ -197,6 +197,7 @@ numbers = Dictionary[StringName, float]({
 &"BOX_KERB": 0.75,
 &"BOX_WHITE": 0.18,
 &"PANIC_BOARD": 2.0,
+&"PANIC_KERB": 0.8,
 &"DARK_MAP": 0.5,
 &"DARK_STEPS": 7.0,
 &"DARK_ON": 0.25,
