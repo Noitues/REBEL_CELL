@@ -813,6 +813,22 @@ func test_a_press_finishes_what_plays() -> void:
 	assert_signal_emitted(view, "go_pressed")
 
 
+func test_step_is_there_again_as_soon_as_all_is_told() -> void:
+	var view := _open("turn")
+	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return not (f["combos"] as Array).is_empty())
+	view.show_frame(i - 1, true)
+	watch_signals(view)
+	view.show_frame(i)
+	_run_on(view, 6.0, view.told)
+	assert_true((view.marks.get_node("ComboName") as RaidSticker).visible, "its name is down")
+	assert_true(view.cues.running(), "and the rest still plays")
+	_run_on(view, view.look.go_back + 0.1)
+	assert_true(view.cues.running())
+	assert_false(view._go_dim)
+	view.go.pressed.emit()
+	assert_signal_emit_count(view, "go_pressed", 1, "one press goes on")
+
+
 func test_the_camera_goes_down_on_the_press_that_springs_the_trap() -> void:
 	var view := _open("turn")
 	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return f["did"] == "trap_sprung")

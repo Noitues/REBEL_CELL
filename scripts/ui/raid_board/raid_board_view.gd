@@ -598,6 +598,12 @@ func _middle_of(what: String) -> Vector2:
 	return _event_rect.get_center() if pts.is_empty() else PencilShapes.bounds(pts).get_center()
 
 
+## Whether the player has seen what the event is about, though it still plays: it has reached all it catches, and its name is down. Then STEP is
+## there again, and a press goes on.
+func told() -> bool:
+	return _scene and not _waits and cues.is_so("last") and cues.last_of("name").is_empty() and cues.last_of("spring").is_empty()
+
+
 ## Whether the camera is at an event, or on its way there.
 func at_event() -> bool:
 	return _event and _goal > 0.0
@@ -889,7 +895,7 @@ func _move_camera(delta: float) -> void:
 func _dim_go(delta: float) -> void:
 	if go == null or not go.visible:
 		return
-	var plays: bool = _frame["phase"] == "run" and (cues.running() or _waits)
+	var plays: bool = _frame["phase"] == "run" and (cues.running() or _waits) and not told()
 	_rests = 0.0 if plays else _rests + delta
 	var dim := plays or _go_dim and _rests < look.go_back
 	if _go_dim and not dim:
@@ -1148,7 +1154,7 @@ func _say_go(word: String) -> void:
 	go.pressed.connect(func() -> void:
 		if _part_pressed():
 			return
-		if _scene and (cues.running() or _waits):
+		if _scene and (cues.running() or _waits) and not told():
 			finish()  # first all of it, then the next step
 		else:
 			go_pressed.emit())
