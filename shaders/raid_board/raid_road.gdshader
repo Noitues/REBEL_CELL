@@ -10,6 +10,9 @@ uniform vec3 asphalt : source_color = vec3(0.3, 0.31, 0.34);
 uniform vec3 pavement : source_color = vec3(0.39, 0.385, 0.39);
 uniform float neon = 1.0; // how much of the shops' light lies on the street
 uniform float night = 1.05; // what the sky leaves of the street between its lamps
+uniform float soaked = 0.58; // of its own tone the rain leaves the asphalt so much
+uniform float puddles = 0.5; // how high the ground may lie (0 to 1) and be under water
+uniform float mirrors = 1.0; // how strong the shops stand on their heads in it
 uniform vec3 paint : source_color = vec3(0.62, 0.6, 0.55);
 uniform vec3 yellow : source_color = vec3(0.68, 0.5, 0.14);
 uniform vec3 lamp : source_color = vec3(1.0, 0.8, 0.5);
@@ -72,6 +75,7 @@ void fragment() {
 	float torch = rb_torch(at.xz);
 	vec2 m = at.xz / metre;
 	float worn = rb_cloud(m * 0.05), fine = rb_cloud(m * 0.21 + 3.0);
+	float wet = step(puddles, worn + 0.08 * (fine - 0.5)); // puddles
 	float ends = smoothstep(0.0, 12.0, min(UV.x, UV2.y - UV.x)); // no light stops short where one street ends and the next begins
 	float y = abs(UV.y), left = min(COLOR.r > 0.5 ? UV.x : 1000.0, COLOR.g > 0.5 ? UV2.y - UV.x : 1000.0);
 	vec3 col;
@@ -85,7 +89,7 @@ void fragment() {
 			col = mix(col, pavement * 2.0, band(y, road_half, road_half + 1.3)); // the kerb
 			col *= 1.0 - 0.85 * band(y, road_half + 1.3, road_half + 1.9);
 		} else {
-			col = asphalt * night * 0.82 * (0.92 + 0.05 * step(0.52, worn) + 0.12 * fine); // patches of old and new
+			col = asphalt * night * soaked * (0.92 + 0.05 * step(0.52, worn) + 0.12 * fine); // patches of old and new
 			vec2 plate = floor(vec2(UV.x / 21.0, UV.y / 9.0)); // dug up and closed again: a darker square with a tar line round it
 			if (kind == ROAD && rb_hash(plate + COLOR.b * 53.0) > 0.87) {
 				vec2 e = abs(fract(vec2(UV.x / 21.0, UV.y / 9.0)) - 0.5) * vec2(21.0, 9.0);
@@ -114,7 +118,7 @@ void fragment() {
 			col = mix(col, paint, drawn * kept * 0.8);
 			col = mix(col, yellow, gold * kept * 0.55);
 			// wet where it is worn: it holds the light
-			col = mix(col, col * 0.4 + vec3(0.004, 0.01, 0.018), step(0.6, worn));
+			col = mix(col, col * 0.34 + vec3(0.003, 0.007, 0.016), wet);
 		}
 		if (kind != CORNER) {
 			// a lamp every so often, one side then the other
@@ -146,20 +150,23 @@ void fragment() {
 			float side = k == 0 ? 1.0 : -1.0, before = road_half + 9.0 - UV.y * side; // metres before the shop fronts
 			vec2 shop = shop_at(UV.x, side, COLOR.b);
 			vec3 power = vec3(neon * (1.0 - dark) * ends * smoothstep(road_half - 4.0, road_half + 7.0, left));
-			float reach = exp(-max(before, 0.0) / 8.0) * smoothstep(17.0, 7.0, shop.y) + 0.04 * (fine - 0.5);
+			float reach = exp(-max(before, 0.0) / 13.0) * smoothstep(17.0, 7.0, shop.y) + 0.04 * (fine - 0.5);
 			float lies_on = shop.x < 0.0 ? 0.0 : (reach > 0.6 ? 1.0 : (reach > 0.33 ? 0.45 : (reach > 0.15 ? 0.16 : 0.0)));
-			col = col * (1.0 - 0.3 * lies_on) + mix(rb_neon(shop.x), vec3(0.35), 0.2) * power * (0.02 + 1.4 * col) * lies_on;
+			col = col * (1.0 - 0.3 * lies_on) + mix(rb_neon(shop.x), vec3(0.35), 0.2) * power * (0.045 + 2.0 * col) * lies_on;
 			float back = -before / (to.y * side); // how far behind this point, away from the camera, the front stands that it mirrors
 			if (kind == ROAD && back < 0.0) {
 				back = -back;
 				float x = UV.x - to.x * back + 0.9 * (rb_noise(vec2(back * 0.45, UV.x * 0.04)) - 0.5);
 				vec2 seen = shop_at(x, side, COLOR.b);
-				float bars = step(0.5, rb_noise(vec2(x * 0.55, back * 0.02 + 3.0))) * step(0.36, rb_noise(vec2(x * 0.12, back * 0.45)));
-				float far = back < 13.0 ? 1.0 : (back < 21.0 ? 0.4 : 0.0);
-				if (seen.x >= 0.0) col += mix(rb_neon(seen.x), vec3(1.0), 0.08) * power * bars * far * step(seen.y, 11.0) * mix(0.13, 0.42, step(0.54, worn));
+				vec2 q = vec2(dot(m, vec2(g.y, -g.x)), dot(m, g)); // to the right, and towards the camera
+				float ripple = step(0.33, rb_noise(vec2(q.x * 0.06, q.y * 0.9))); // the rain breaks it across
+				float bars = back < 13.0 ? ripple : step(0.5, rb_noise(vec2(q.x * 0.4, q.y * 0.02 + 3.0))) * ripple; // the whole front near it, then only its lamps, long
+				float far = back < 15.0 ? 1.0 : (back < 27.0 ? 0.55 : (back < 42.0 ? 0.25 : 0.0)); // long, brightest near the shop
+				if (seen.x >= 0.0) col += mix(rb_neon(seen.x), vec3(1.0), 0.08) * power * bars * far * step(seen.y, 13.0) * mix(0.3, 0.62, wet) * mirrors;
 			}
 		}
 	}
+	if (kind == ROAD || kind == CORNER) col += rb_streaks(m, normalize(eye.xz)) * neon * (1.0 - dark) * mix(0.1, 0.24, wet) * mirrors;
 	if (crossing.w > 0.5 && (kind == ROAD || kind == CORNER)) { // wet asphalt in the middle of the crossing, and the lights round it on their heads in it
 		vec2 e = normalize(eye.xz), q = (at.xz - crossing.xy) / metre;
 		vec2 seen = vec2(dot(q, vec2(e.y, -e.x)), dot(q, e)); // to the right, and towards the camera
