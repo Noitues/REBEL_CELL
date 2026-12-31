@@ -2,6 +2,40 @@
 
 This file lies on `claude/helper-1`, not on a films branch: this session may push to `claude/helper-1` only. Films go to the designer directly.
 
+## `8a564d7b8`: the city is kept on disk; which words promise health that does nothing; the spender for everybody
+**Please look at first**
+- **The MAINFRAME sells stickers that do nothing.** The four-wedge fight takes from the old deck only the uniques; the shop's three stickers (309 for sale in 15 campaigns played by the bot, no unique among them) and the POWER pick after a tier 3 vault are the old fight's. The money is gone and no fight changes. By reading, the same holds for upgrading an old sticker. This is a bigger empty promise than health. My proposal: both offer what a won fight offers (`FwLoot`). Whose is it: fight's or run's?
+- **An exported game does not compile.** `scripts/city3d/id_capture.gd` names `Png16`, which lives in `tools/`, and `tools/` is left out of the export; the city, street and room scripts that depend on it fail too. The hub `1df95d010` has it as well. Moving `png16.gd` into `scripts/city3d/` should do; I have not touched it (world's folder).
+
+**1. Words about health, with the switch off** (for the designer's answer "leave it, take away the promises")
+
+| Where | Says | Is | Proposal |
+|---|---|---|---|
+| Class, level: crew book, new hire | HP 15 for everybody | true, but tells nobody apart | **out**, except while they are on a run ("HP 11 / 15") |
+| ECHO CHAMBER (`U_ECHO`), archive and POWER pick | max health 4 lower on every street | nothing; the real price is another | "COST: Your wedges start every fight with 2 less health." |
+| FIRST STRIKE (`U_ENERGY`), same places | max health 3 lower | the same | "COST: Your wedges start every fight with 1 less health." |
+| The other uniques, same places | the old fight's rules, some with "costs you 1 health" | the new fight has its own text for each | show the fight's own line and cost (`FwPerkData.line`, `cost_line`): one change for all |
+| OVERVOLT, the hack | +8 operative health on the HQ street | nothing | **out**. No page shows the sentence, only the name on the end page |
+| MED PATCH in the shop | +6, "you 22/30" | about +3 of 15 | "+3 HEALTH, you 11 / 15" |
+| SERVER RACK | restore 6, "22 > 28 / 30" | about +3 of 15 | "RESTORE 3, 11 > 14 / 15" |
+| First aid in the stash, events | +5 | 2 or 3 of 15 | the number it gives, on the same scale |
+
+- **Not empty:** healing works, only its numbers are on another scale than the bar. Talents and implants about a wedge's health are all real.
+- The healing numbers need one function in the rules (what this heal gives now); with the switch on they are a flat 3. I can do table and function in one go when the designer has answered.
+- **My mistake, corrected in DECISIONS:** I had taken the max-health line for the price of ECHO CHAMBER and FIRST STRIKE. The fight has charged them all along. Turned on as it is, `health_counts` would charge them twice.
+- By reading: the hacks ARMOR, KILL and Black market only change the old fight too. Floor plans works.
+
+**2. CONTINUE without the city's model** (agreed with world: I the data, they the rest)
+- The campaign's map data is written to `user://city` after the first build, 210 KB, and read on the loader's worker. World's wishes are in: the name covers all scripts and content; what is read equals what was built for four seeds, types included.
+- **The real game, software drawing, one run each, from BREACH to the campaign: 17.5 s the first time, 6.1 s after that**; the saved campaign afterwards is the same to the byte. A file cut in half: built again, written over. Played on to the fight: no error, the model was never built.
+- Finding the name costs about 0.2 s on the worker, also in an exported game (tried).
+- A changed game builds each city once more. A new campaign still builds once; with one fixed city this file can be shipped.
+- NETWORK, and what `BGame._prefetch_after` starts, are world's.
+
+**3. The spender is a tool now:** `FwLabPlayer` (`tools/fw_lab/fw_lab_player.gd`), CAREFUL and SPENDER, one call for a move. There were no shared balance tools to put it into; my lab uses it, and 30 streets are the same as before.
+
+**Checks:** parse; 33 tests picked by the change, 0 failing; before that the store, map and manifest tests alone. Not the whole suite.
+
 ## `0b6fc839c`: health at 9, a dearer wedge, a second player; CONTINUE does not need the city's model
 Only the lab and two lines of DECISIONS are new; nothing in the game. **900 streets, the same dice in every way.**
 
