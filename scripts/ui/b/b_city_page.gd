@@ -16,11 +16,11 @@ signal telling(on: bool)
 const NETWORK := "NETWORK"
 const DEFEND := "DEFEND"
 const MOVE_IN := "MOVE IN"
-const STARTS_HERE := "RUNS START HERE."
-const OUT_OF_REACH := "RUNS START HERE. OUT OF REACH: %s"
+const STARTS_HERE := "RUNS START HERE"
 const BACK_TO := "BACK TO %s"
 const HINT := "PUT SOMEONE ON A PLACE"
 const OURS := "HQ"
+const MARKET := "MARKET"
 
 ## Tests and labs: the city is the map whatever the look data says.
 static var forced := false
@@ -94,12 +94,8 @@ func _init() -> void:
 	round.stand_of = _stand
 	round.in_street.connect(_arrived)
 	round.free.connect(_told)
-	round.view.hand.doors = true
-	round.view.door_pressed.connect(func(door: int) -> void:
-		if door == 0:
-			hq_requested.emit()
-		else:
-			workshop_requested.emit(BWorkshopScreen.TAB_WEAPONS))
+	round.view.hand.only_people = true
+	round.view.market_pressed.connect(_to_market)
 	round.view.waiting_pressed.connect(func(site: int) -> void:
 		if site == CityViewModel.HOME:
 			hq_requested.emit()
@@ -126,6 +122,10 @@ func _init() -> void:
 ## CREW at `person` of the model; `level`: with the level that waits laid open.
 func _open_person(person: int, level: bool) -> void:
 	LevelWay.open(round.view, person, facts.people[person], level)
+
+
+func _to_market() -> void:
+	workshop_requested.emit(BWorkshopScreen.TAB_WEAPONS)
 
 
 ## The city view says to the panels that it has the screen, with facts of J2.12: here the game itself says it, with those of this campaign.
@@ -266,12 +266,13 @@ func _arrived(_site: int, _person: int) -> void:
 
 # --- The stickers ---------------------------------------------------------------------------------
 
-## What can be pressed besides the city itself: NETWORK in the corner, over it the raid at hand; at the place just won the question where its runner stays.
+## What can be pressed besides the city itself: HQ and MARKET over the hand, NETWORK in the corner, over it the raid at hand; at the place just won the question where its runner stays.
 func _deal() -> void:
 	for s: RaidSticker in _signs.values():
 		s.queue_free()
 	_signs.clear()
 	_says.hide()
+	round.view.marks.loses = []
 	round.view.hand.hint = HINT if gs.streets_started == 0 and facts.model.ours.size() == 1 else ""
 	_cover.visible = not _away and not _telling and not facts.asks().is_empty()
 	if _away or _telling:
@@ -286,6 +287,10 @@ func _deal() -> void:
 	_calls = false
 	var net := _sticker(&"network", NETWORK, RaidSticker.YELLOW, -2.0, network_requested.emit)
 	net.position = look.network_at - net.size
+	var at := look.doors_at
+	for s: RaidSticker in [_sticker(&"hq", OURS, RaidSticker.WHITE, -2.0, hq_requested.emit), _sticker(&"market", MARKET, RaidSticker.WHITE, 1.5, _to_market)]:
+		s.position = at - Vector2(0, s.size.y * 0.5)
+		at.x += s.size.x + look.doors_gap
 	if gs.c.screen == BCampaignState.SCREEN_BRIEF:
 		var raid := _sticker(&"raid", DEFEND, RaidSticker.PINK, 2.0, raid_requested.emit)
 		raid.position = look.network_at - Vector2(raid.size.x, net.size.y + look.network_gap + raid.size.y)
@@ -296,13 +301,18 @@ func _ask(asks: Dictionary) -> void:
 	var home := OURS if from == CityViewModel.HOME else String(facts.model.sites[from]["name"])
 	if asks["can"]:
 		_sticker(&"move_in", MOVE_IN, RaidSticker.PINK, -2.0, _answer.bind(true))
-		var lost := facts.lost_by_moving().map(facts.name_of)
-		_says.text = STARTS_HERE if lost.is_empty() else OUT_OF_REACH % ", ".join(lost)
+		_says.text = STARTS_HERE
 		_says.reset_size()
-		sign_of(&"move_in").mouse_entered.connect(_says.show)
-		sign_of(&"move_in").mouse_exited.connect(_says.hide)
+		sign_of(&"move_in").mouse_entered.connect(_foretell.bind(true))
+		sign_of(&"move_in").mouse_exited.connect(_foretell.bind(false))
 	_sticker(&"back", BACK_TO % home, RaidSticker.YELLOW, 1.5, _answer.bind(false))
 	_put_answers()
+
+
+## What MOVE IN would do, while it is pointed at: the words, and the lamps that go out.
+func _foretell(on: bool) -> void:
+	_says.visible = on
+	round.view.marks.loses = facts.lost_by_moving() if on else ([] as Array[int])
 
 
 ## An answer while the city still tells ends the news first.

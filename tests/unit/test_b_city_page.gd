@@ -98,8 +98,11 @@ func test_a_won_run_is_told_and_then_it_is_asked_where_the_runner_stays() -> voi
 	assert_not_null(_page().sign_of(&"back"))
 	var out := _page().facts.lost_by_moving()
 	assert_gt(out.size(), 0, "who moves in starts from there")
-	for place in out:
-		assert_true(_page().facts.name_of(place) in _page()._says.text)
+	_page().sign_of(&"move_in").mouse_entered.emit()
+	assert_true(_page()._says.visible)
+	assert_eq(_page().round.view.marks.loses, out, "their lamps are out while MOVE IN is pointed at")
+	_page().sign_of(&"move_in").mouse_exited.emit()
+	assert_eq(_page().round.view.marks.loses, [] as Array[int])
 	_page().sign_of(&"move_in").pressed.emit()
 	assert_eq(_game.gs.c.adv, {})
 	assert_false(_page().asking())
@@ -119,17 +122,22 @@ func test_a_won_run_is_told_and_then_it_is_asked_where_the_runner_stays() -> voi
 	assert_not_null(_game.gs.c.street, "the next run")
 
 
-## HQ and MARKET stand beside the hand with the credits; HQ has the keys while it is open.
+## HQ and MARKET are stickers over the hand; the table of notebooks has the keys while it is open. The HQ tab and its key lead to the same table.
 func test_hq_and_market_are_doors_of_the_city() -> void:
 	var view := _page().round.view
-	assert_true(view.hand.doors)
-	for door in 2:
-		view._press(view.hand._tab(door).get_center())
+	assert_eq(view.hand.tab_at(view.hand._tab(1).get_center()), -1)
+	for door: StringName in [&"hq", &"market"]:
+		_page().sign_of(door).pressed.emit()
 		assert_not_null(_game.overlay, "HQ, the table of notebooks")
 		assert_false(view.choice.market, "the hand stays the people")
 		assert_false(view.is_processing_unhandled_key_input())
 		_game._close_overlay()
 		assert_true(view.is_processing_unhandled_key_input())
+	WorldPanels.layer().toggle(&"hq")
+	assert_false(WorldPanels.layer().standing(), "not the ARCHIVE")
+	assert_not_null(_game.overlay)
+	WorldPanels.layer().toggle(&"hq")
+	assert_null(_game.overlay, "the same key closes it")
 
 
 ## PAUSE, HQ and CREW wait until the city has told what the run brought.

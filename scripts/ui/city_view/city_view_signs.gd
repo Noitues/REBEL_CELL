@@ -32,6 +32,11 @@ var why := PackedVector2Array()
 var held := false
 ## Places that can be taken but are not shown yet (the first night lights them one after another).
 var veiled: Array[int] = []
+## Places whose lamp would go out by what is pointed at (MOVE IN): shown as they would be.
+var loses: Array[int] = []:
+	set(v):
+		loses = v
+		queue_redraw()
 ## HQ health as shown: a tenth that was bought is still in the air.
 var health := 10
 
@@ -94,6 +99,8 @@ func _draw() -> void:
 	if not model.open and picked == CityViewModel.NOWHERE:  # else a picked place's own name may stand there
 		words(self, tr(THEIR_HQ), px(CityViewModel.THEIRS) + Vector2(24, -2), look.text_name, Palette.TEXT_MID)
 	for id in model.places():
+		if id in loses:
+			continue
 		_beam(px(id), moves.at("lamp%d" % id) * _here(id))
 	for id: int in posts:  # which place a photo belongs to
 		draw_line(px(id), posts[id], Palette.VINYL_EXTRUDE, 9.0, true)
@@ -113,6 +120,9 @@ func _draw() -> void:
 	for id in model.places():
 		var c := px(id)
 		if _here(id) <= 0.0:
+			continue
+		if id in loses:
+			_coin(id, c, look.coin_ours, Palette.DISABLED)
 			continue
 		if id != picked and id == hot:
 			draw_arc(c, look.coin + 9.0, 0, TAU, 40, Palette.STICKER_SAFE, 3.0, true)
