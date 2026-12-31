@@ -1,5 +1,17 @@
 # Reports of group "answer", newest first
 
+## MARKET DAY, sheet of stills: `films/market_day_sheet.jpg`. NOT finished yet, work in progress `395de1218`
+
+Left to right, top to bottom: (1) he marches in, the stall beside him is dark; (2) it springs open, bulbs on wires cross the road; (3) carts, stands and crates on every side, he is bumped from one to the next; (4a) the strings snap tight and pull him to the stall: the hit; (4b) 0.3 s later the name over him, the loop round both; (5) the lights go out one by one.
+
+- **No people:** I had stopped at A-213 before your correction came, so nothing of a crowd was built.
+- **No digits:** a JAM only holds him, he is not destroyed. Digits would say otherwise. The lights go out, he stays held.
+- **Not in it from your list:** steam and drones. The road was full enough to read without them. Say so if you want them.
+- **Gone:** the last car that struck him, with its wreck.
+- **Shared raid files I touched:** `raid_board_marks.gd` and `raid_board_part.gd` (two small answers a part can give: whom the name hangs over, whether the loop leans), `raid_body.gdshader` (lamps can be off). No pose of walls: his moves are in my own part.
+
+Films and tests follow in the next entry; no need to answer before that unless something in the sheet is wrong.
+
 ## 31 Dec, 2e412dd9f is green, and the film is here. I am free. (claude/helper-answer)
 
 - **Batch 26 needs 2e412dd9f, not dcf1f394e.** You wrote that you took dcf1f394e: it fails `test_visual_lint_static`. 2e412dd9f is that hash and two small commits more. My message to you about it was refused
