@@ -61,6 +61,7 @@ func test_a_whole_run_is_played_on_one_street() -> void:
 			break
 		seen[c.screen] = true
 		assert_same(stage.view, street, "the same street all the way")
+		assert_null(WorldPanels.place(), "no second row of tabs over the bar")
 		assert_true(stage.visible)
 		if c.screen == BCampaignState.SCREEN_NETRUN:
 			assert_null(_game.view, "the page is gone in the street")
@@ -77,6 +78,8 @@ func test_a_whole_run_is_played_on_one_street() -> void:
 			if c.screen == BCampaignState.SCREEN_FIGHT:
 				assert_false(stage.is_open(), "its door is shut")
 				assert_not_null(stage.lock, "with a lock on it")
+			if c.screen == BCampaignState.SCREEN_EVENT:
+				assert_null(_game.view.find_child("Floor", true, false), "the World is its ground")
 			if c.screen == BCampaignState.SCREEN_REWARD:
 				assert_true(stage.is_open(), "it was won: its door is open")
 				assert_eq(float(stage.lock.state["open"]), 1.0)

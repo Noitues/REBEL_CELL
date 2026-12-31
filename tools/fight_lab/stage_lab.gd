@@ -2,13 +2,16 @@ extends Control
 ## Lab: a run of the real game on the World (`BStage`), pressed by itself: the street, a room, its fight, what it gives, the street again.
 ##   bash tools/cloud/render.sh <out.avi> 40 res://tools/fight_lab/stage_lab.tscn -- [--seed=2] [--rooms=2] [--turns=1] [--run=0]
 ## `--turns`: how many turns of a fight are played before it is won by the dev move. `--run`: how many runs are passed over first.
-## `--out=<dir>`: pictures of the moments instead, `--short`: none of the camera on its way; `--boss`: straight to the last room of a tier 3 street.
+## `--want=<kind>`: goes into such a room wherever there is one.
+## `--out=<dir>`: pictures of the moments instead, `--short`: only the last of each way in; `--boss`: straight to the last room of a tier 3 street.
 
 const GAME := preload("res://scenes/b/b_game.tscn")
 const LOOKS := 0.8
 ## Seconds of the ways that are kept as pictures.
 const WAY_IN: Array[float] = [0.15, 0.3, 0.45, 0.6, 0.75, 0.9]
 const OPENS: Array[float] = [0.05, 0.3, 0.6, 0.72, 0.85, 1.05]
+## The last picture of a way in, this long before its end (s).
+const JUST_BEFORE := 0.02
 const WAY_OUT: Array[float] = [0.05, 0.2, 0.35, 0.5, 0.65]
 
 var _args := {}
@@ -64,10 +67,13 @@ func _pass_over(n: int, there: bool) -> void:
 
 func _choose() -> void:
 	var id := _pilot.next_move(BJumpDriver.NETRUN_BOSS).trim_prefix("go:")
+	for other: String in _game.stage.run.options:
+		if String(_game.stage.view.data.rooms()[other]["kind"]) == String(_args.get("want", "")):
+			id = other
 	_game.stage.view.select(id)
 	await _look("chosen")
 	_game.stage.view.select(id)
-	await _way(WAY_IN if not _args.has("short") else [] as Array[float], "in")
+	await _way(WAY_IN, "in")
 
 
 ## Everything of a room, until the street or the end of the run.
@@ -90,7 +96,7 @@ func _room() -> void:
 			await _still("over")
 		_game.apply_intent(_pilot.next_move(BJumpDriver.NETRUN_BOSS))
 		await _opens()
-	await _way(WAY_OUT if not _args.has("short") else [] as Array[float], "out")
+	await _way(WAY_OUT, "out")
 
 
 ## The lock of a won fight breaks.
@@ -100,7 +106,7 @@ func _opens() -> void:
 		return
 	if _out != "":
 		o.set_process(false)
-		for t in OPENS if not _args.has("short") else [] as Array[float]:
+		for t in OPENS.slice(0, 0 if _args.has("short") else OPENS.size()):
 			o._process(t - o._t)
 			await _still("opens_%03d" % int(t * 100.0))
 		o.set_process(true)
@@ -109,12 +115,15 @@ func _opens() -> void:
 
 
 ## The camera's way, with its pictures.
-func _way(at: Array[float], what: String) -> void:
+func _way(moments: Array[float], what: String) -> void:
+	var at := moments.duplicate()
 	var p := _game.stage.passage
 	if p == null:
 		return
 	if _out != "":
 		p.set_process(false)
+		if _args.has("short"):
+			at.assign([p.total_seconds() - JUST_BEFORE] if what == "in" else [])
 		for t in at:
 			if is_instance_valid(p) and t < p.total_seconds():
 				p._process(t - p.elapsed())

@@ -21184,3 +21184,12 @@ Designer (via art-pass DECISIONS "drop the rarity corner word tags"): "Drop yhe 
 ## 2026-12-31 - The light over the city after the win has a warm edge (group "end", orchestrator)
 - `World.tint_front(light)` colours the first step of every light front, for as long as H3 runs (`HqEdgeLookData.front_light`); without a colour it is white-hot as before (city view, raids).
 - A save that failed is said (NOT SAVED), and QUIT asks again before it leaves unsaved; in the port both were silent. The rule is the hub's (P2, "nobody leaves without knowing it").
+
+## 2026-12-31 - The join, slice 1: a run is played in the World
+
+- `BStage` stands behind the port's pages in a run: the street, the way into a room, the room, the way out. The port's rules and pages are as they were; the stage reads the session and
+  sends the port's own moves (`go:<room>`). A run without a street in the World (the corporation's HQ) keeps the port's own street screen.
+- A site's street is the one at the place where the city shows it (`CityCampaign.place_of`, the city group's table).
+- A fight has the whole picture, without the bar, as on its approved plates: the ring hangs on the room's door. A won fight breaks the lock there and the store behind it is open.
+- The first press on a room picks it, the second goes in. Esc opens the menu wherever nothing on show has a use for the key; in a fight it first lets go of a card in the hand.
+- The rules count a room as walked when it is entered. On the street it is ours only when it is won.

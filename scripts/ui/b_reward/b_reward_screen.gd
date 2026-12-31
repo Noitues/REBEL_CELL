@@ -1438,9 +1438,11 @@ func _build_terminal() -> void:
 	scene.set_anchors_preset(Control.PRESET_FULL_RECT)
 	scene.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_page.add_child(scene)
-	var floor_c: Control = BStashLook.floor_tile(Vector2(REF_W, REF_H))
-	floor_c.set_anchors_preset(Control.PRESET_FULL_RECT)
-	scene.add_child(floor_c)
+	if not bool(get_meta(&"room_behind", false)):  # else it lies in the World's room, whose floor is there
+		var floor_c: Control = BStashLook.floor_tile(Vector2(REF_W, REF_H))
+		floor_c.name = "Floor"
+		floor_c.set_anchors_preset(Control.PRESET_FULL_RECT)
+		scene.add_child(floor_c)
 	if o.ev_new:  # EV1 (C8): a data event is one torn page of icon rows, not the box
 		_event_page = BEventPage.new().setup(gs.ss)
 		_event_page.position = EVENT_PAGE_AT
