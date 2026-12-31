@@ -1,5 +1,34 @@
 # Reports of the raid-clock helper, newest first
 
+## 2026-12-31, 16:50: your four decisions: finished
+
+**Finished hash: `5b37e62ac`** on `claude/helper-raid-clock`. Batch 28 (`446b3f84e`) and cityraid's `37d40fc22` are merged in, conflicts settled.
+
+1. **BACKFIRE_LATER** leaves 1.4 s after its name, and the truck breaks up a little earlier so that this is still seen. answer knows and leaves those lines alone.
+2. **The walk.** 0.55 s for the first two steps after START and whenever a trap that is ready, or the site, lies two streets or fewer ahead of anybody; 0.32 s for the rest. A trap they have already passed does not count.
+3. **The cutter** is a bolt cutter now: spread yellow grips, dark hinge, big pale jaws, held before the body.
+4. **`bitten`** draws no more empty slivers. A test caught the same error in the trap sticker as it begins to curl; mended too. Also mended: a script error in `raid_board_figures.gd` (`slams`), found by the meter.
+
+Also: the parked car behind the bike in SPILL is gone.
+
+**The table once more** (seconds of waiting):
+
+| Raid | Before all this | `63278eb5b` | Now |
+|---|---|---|---|
+| easy | 40.6 | 34.7 | 34.5 |
+| middle | 71.0 | 60.7 | 58.9 |
+| late | 57.1 | 47.3 | 46.3 |
+
+**The faster walk brings little: 0.2 to 1.8 s a raid.** Only about a third of the steps are plain by that rule, and each of those saves 0.12 s (0.52 to 0.40 with the button). One street instead of two would save less than another second. I kept your two.
+
+**Checks.** All raid tests on `2cfba861e`: every one passed but `test_raid_from_city` (the sticker polygon), which passes since the fix. After the fix I ran only that one, clock, hold, by_hand and b_fought: all pass. The whole raid set has **not** been run again on `5b37e62ac`. One of the two test processes also ended with an error for leaked resources, though all its 386 tests passed; clock, hold and b_fought alone do not leak, I have not found which script does. No full suite.
+
+**Hooks, own commits:** figures (`b9cda3dcd`), beads (`c83fe386f`), glyphs, manifest (a line for a deleted test, my own merge slip, is out again).
+
+**Films:** `films/round4/round_middle_walk.mp4` (the opening of the middle raid and its first steps with both paces), `busy_hands_first.mp4`, `spill_first.mp4`, `backfire_later.mp4`.
+
+**Next:** the critic's notes are read and I build so: first grey stills of all seven with a clear view of the contact, then the helper (one large plate, three at most; the symbol always on and lit), then WIPEOUT.
+
 ## 2026-12-31, 16:30: boards for the critics (plans, nothing built yet)
 
 One line per moment. "Left" is the still just before the name, "right" the one with the name. Rough stills are the present pictures in `films/round5/before/` (`63278eb5b`, untouched from now on); every "after" will be filmed at the same place, 1280x720, no caption.
