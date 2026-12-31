@@ -242,7 +242,7 @@ func door(_target: int) -> Dictionary:
 
 ## Unit `id` from its feet to its head and `wide` of its height to each side (city), where it is seen now: for a loop that is to hold all of it.
 func all_of(id: int, wide: float = 0.6) -> PackedVector2Array:
-	var at: Vector2 = (view.marks.spots()[id] as Vector2) + (view.marks._crept.get(id, Vector2.ZERO) as Vector2)
+	var at: Vector2 = (view.marks.spots()[id] as Vector2) + (view.marks._crept.get(id, Vector2.ZERO) as Vector2) + view.stage.figures.blows.given(id)
 	var eye := view.stage.figures.facing.z
 	var high := view.look.body_high * view.stage.bulk
 	var side := Vector2(view.stage.figures.facing.x.x, view.stage.figures.facing.x.z) * high * wide

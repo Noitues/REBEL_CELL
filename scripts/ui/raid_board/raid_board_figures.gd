@@ -86,6 +86,8 @@ const UNDERFOOT := 1.2
 const SOOT_WEAR := 0.85
 const WEAR := 0.5
 const SOOT_SECONDS := 0.7
+## How hard (0 to 1) a container strikes who is beside it.
+const PRESSED := 0.6
 const FUMES := 11
 ## Not before the fire round it has fallen (seconds): against high flames it is only dark spots.
 const FUMES_AFTER := 2.4
@@ -99,7 +101,8 @@ const FUME_FROM := Vector2(0.75, -0.6)
 var blows: RaidBoardBlows  # what blows leave on them
 var wrecks: Array[int] = []
 ## Who is caught half under a container that comes down and is seen there until it goes to pieces: id -> {at: where its feet are (city metres), high: over the
-## road (own heights), basis: how it lies, flat: what is left of its height}. Its lamps blink.
+## road (own heights), basis: how it lies, flat: what is left of its height; first: the same as it is when it is struck, falls: from when to when (seconds
+## after that) it comes from the one to the other, hit: the way (world) of the blow then, struck: where, from its feet (own heights)}. Its lamps blink.
 var pins: Dictionary = {}
 ## The digits of those under a container fly so many seconds after it is down.
 var pressed_for := 0.0
@@ -368,7 +371,7 @@ func _pin(id: int, kind: String, tint: Color) -> void:
 	var b: Node3D = _bodies[id]
 	var p: Dictionary = pins[id]
 	var high := look.body_high * bulk * look.metre
-	b.transform = Transform3D((p["basis"] as Basis) * Basis.from_scale(Vector3(1.0, p["flat"], 1.0) * high), Vector3(p["at"].x * look.metre, float(p["high"]) * high, p["at"].y * look.metre))
+	b.transform = _pinned_at(p.get("first", p), high)
 	(b.get_node("Model") as Node3D).transform = Transform3D.IDENTITY
 	(b.get_node("Pool") as Node3D).visible = false
 	for burning in ["Flames", "Fumes"]:
@@ -381,10 +384,38 @@ func _pin(id: int, kind: String, tint: Color) -> void:
 	mat.set_shader_parameter(&"blink", 1.0)
 	mat.set_shader_parameter(&"flash", 0.0)
 	mat.set_shader_parameter(&"sign_color", tint)
-	_pinned.append({"body": b, "id": id, "kind": kind, "tint": tint, "mat": mat, "t": pressed_for})
+	_pinned.append({"body": b, "id": id, "kind": kind, "tint": tint, "mat": mat, "t": pressed_for, "pin": p, "age": 0.0})
 	pins.erase(id)
 	_bodies.erase(id)
 	_states.erase(id)
+
+
+## Where pin `p` has its unit, `high` world units being its height.
+func _pinned_at(p: Dictionary, high: float) -> Transform3D:
+	return Transform3D((p["basis"] as Basis) * Basis.from_scale(Vector3(1.0, p["flat"], 1.0) * high), Vector3(p["at"].x * look.metre, float(p["high"]) * high, p["at"].y * look.metre))
+
+
+## What lies on pinned unit `q` falls over it.
+func _press(q: Dictionary, delta: float) -> void:
+	var p: Dictionary = q["pin"]
+	q["age"] += delta
+	if not p.has("first"):
+		return
+	var falls: Vector2 = p["falls"]
+	var share := clampf((float(q["age"]) - falls.x) / (falls.y - falls.x), 0.0, 1.0)
+	var high := look.body_high * bulk * look.metre
+	var from := _pinned_at(p["first"], high)
+	var to := _pinned_at(p, high)
+	var body: Node3D = q["body"]
+	body.transform = from.interpolate_with(to, share * share)
+	var mat: ShaderMaterial = q["mat"]
+	for m: ShaderMaterial in [mat, mat.next_pass]:
+		m.set_shader_parameter(&"from_world", Projection(body.global_transform.affine_inverse()))
+	if share >= 1.0 and p.has("hit"):
+		var way: Vector3 = p["hit"]
+		p.erase("hit")
+		blows.strike(q["id"], body.get_node("Model"), body.global_position + (p["struck"] as Vector3) * high, way, PRESSED, false)
+	blows.paint(q["id"], body.get_node("Model"), mat)
 
 
 func _unpin() -> void:
@@ -399,6 +430,7 @@ func _unpin() -> void:
 func _let_go(delta: float) -> void:
 	for q in _pinned:
 		q["t"] = float(q["t"]) - delta
+		_press(q, delta)
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"strike", strike)
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"strike_color", strike_color)
 		if float(q["t"]) <= 0.0:

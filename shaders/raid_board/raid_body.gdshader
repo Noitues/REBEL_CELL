@@ -46,7 +46,7 @@ varying vec3 hull; // where the point was before it was dented (world)
 
 void vertex() {
 	hull = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	vec3 pushed = rb_pushed(hull);
+	vec3 pushed = COLOR.a > 0.2 && COLOR.a < 0.8 ? vec3(0.0) : rb_pushed(hull); // its sign stays whole
 	at = hull + pushed;
 	fig = whole > 0.5 ? (from_world * vec4(at, 1.0)).xyz : VERTEX;
 	own = VERTEX / high;

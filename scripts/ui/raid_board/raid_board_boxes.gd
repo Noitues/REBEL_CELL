@@ -7,6 +7,7 @@ const BOX := preload("res://assets/raid/props/container.glb")
 const UNDER := preload("res://shaders/raid_board/raid_pool.gdshader")
 ## So many shadows of what still hangs over the street are there at once.
 const SHADES := 2
+const SPARKS_ON := 14
 ## A container's one bounce: seconds, metres.
 const HOP := 0.16
 const HOP_HIGH := 2.5
@@ -20,6 +21,12 @@ const BAR_ASKEW := 0.07
 const PROPPED := 0.2
 const DROPS_SHUT := Vector2(0.14, 0.36)
 const SHUT_DUST := 0.35
+## One that comes down on machines strikes them with its low end first and hangs there on them: so high is its middle (own heights), so far it is rolled
+## and pitched (radians). Between these seconds after the blow it falls over them, and lies so.
+const CAUGHT := Vector3(1.22, -0.62, 0.2)
+const LIES_ON := Vector3(0.56, -0.12, 0.34)
+const FALLS_OVER := Vector2(0.44, 0.56)
+const OVER_DUST := 0.4
 
 ## Where what still falls throws its shadow (as `drop_box` and `drop_way` of raid_board.gdshaderinc).
 signal drops(boxes: PackedVector4Array, ways: PackedVector4Array)
@@ -118,6 +125,23 @@ func ground() -> Array:
 	return out
 
 
+## How container `e` lies: its length to the right in the picture, up, and out to the camera, `eye` the way that looks (world).
+func lie(e: int, eye: Vector3) -> Basis:
+	var along := _box_way(e).x
+	along = Vector3(along.x, 0.0, along.z).normalized()
+	var out := along.cross(Vector3.UP)
+	if out.dot(eye) > 0.0:
+		along = -along
+		out = -out
+	return Basis(along, Vector3.UP, out)
+
+
+## Container `e` comes down on machines that stay in sight, `lies` as `lie` says.
+func comes_on(e: int, lies: Basis) -> void:
+	if down.has(e):
+		down[e]["on"] = lies
+
+
 ## Both ends of the container of street `e` (city metres).
 func ends(e: int) -> PackedVector2Array:
 	var way := _box_way(e).x
@@ -178,14 +202,12 @@ func _fall(e: int, delta: float) -> void:
 		if up > 0.0:
 			tilt = Basis(lies.z.normalized(), PROPPED * (1.0 - up))
 			props_up *= 1.0 - up
+	if q.has("on") and _props.low > 0.5:
+		_fall_on(e, q, t, up)
+		return
 	node.basis = (tilt * lies * Basis.from_scale(Vector3(_longer(q), 1.0, 1.0))).scaled(Vector3.ONE * look.box_size.y * _props.bulk * look.metre)
 	node.position = at(e) + Vector3.UP * look.metre * (_height(t) + HOP_HIGH * sin(PI * hop) + props_up - look.box_size.y * _props.bulk * look.box_sunk * float(up <= 0.0))
-	var hook: RaidBoardHook = q["hook"]
-	if node.visible and _props.low > 0.5 and not Settings.reduce_motion:
-		var half := Vector3(look.box_size.x * _longer(q), look.box_size.y, look.box_size.z) * 0.5 * _props.bulk * look.metre
-		hook.hold(node.position + Vector3.UP * half.y * 2.0, lies.x.normalized() * half.x, lies.z.normalized() * half.z, look.number(&"DROP_FALLS") - t if up < 1.0 else -1.0)
-	else:
-		hook.visible = false
+	_hang(q, t, up)
 	_shade(e, q)
 	if was > 0.0 and up <= 0.0:
 		var middle := _props.world(spot(e))
@@ -193,6 +215,47 @@ func _fall(e: int, delta: float) -> void:
 		_props.debris.flash(middle, 1.0)
 		_props.debris.throw(at(e), look.chunks, "BOX")
 		_props.debris.dust(at(e), _puff)
+
+
+## Container `q` comes down on machines: it strikes with one end, stands steep on them, and falls over them.
+func _fall_on(e: int, q: Dictionary, t: float, up: float) -> void:
+	var node: Node3D = q["node"]
+	var to: Basis = q["on"]
+	var high := look.body_high * _props.bulk * look.metre
+	var shut := clampf((-t - FALLS_OVER.x) / (FALLS_OVER.y - FALLS_OVER.x), 0.0, 1.0)
+	var pose := CAUGHT.lerp(LIES_ON, shut * shut)
+	if up > 0.0:
+		pose = Vector3(pose.x, pose.y * (1.0 - 0.75 * up), pose.z * (1.0 - up))
+	else:
+		pose.y -= 0.05 * minf(1.0, -t / FALLS_OVER.x) * (1.0 - shut)  # it gives a little, before it goes
+	var big := look.box_size.y * _props.bulk * look.metre
+	var own := _box_way(e)
+	var turned := to * Basis(Vector3.BACK, pose.y) * Basis(Vector3.RIGHT, pose.z) * (to.inverse() * own)
+	node.basis = turned.scaled(Vector3.ONE * big)
+	node.position = at(e) + Vector3.UP * (pose.x * high + _height(t) * look.metre) - turned.y.normalized() * big * 0.5
+	_hang(q, t, up)
+	_shade(e, q)
+	if not q.has("struck") and up <= 0.0:
+		q["struck"] = true
+		_props.debris.sparks(node.position + to.x * _size(q).x * 0.42, SPARKS_ON, to.z, 1.2)
+	if not q.has("fallen") and shut >= 1.0:
+		q["fallen"] = true
+		var middle := _props.world(spot(e))
+		_props.debris.crack(e, middle, false)
+		_props.debris.throw(at(e) - to.z * _size(q).y * 0.7, look.chunks / 2, "BOX", -to.z)
+		_props.debris.dust(at(e) - to.z * _size(q).y * 0.8, OVER_DUST)  # behind it: nothing hides where it lies on them
+
+
+## What container `q` hangs on, until it is let go.
+func _hang(q: Dictionary, t: float, up: float) -> void:
+	var node: Node3D = q["node"]
+	var lies := node.basis.orthonormalized()
+	var hook: RaidBoardHook = q["hook"]
+	if node.visible and _props.low > 0.5 and not Settings.reduce_motion:
+		var half := Vector3(look.box_size.x * _longer(q), look.box_size.y, look.box_size.z) * 0.5 * _props.bulk * look.metre
+		hook.hold(node.position + Vector3.UP * half.y * 2.0, lies.x.normalized() * half.x, lies.z.normalized() * half.z, look.number(&"DROP_FALLS") - t if up < 1.0 else -1.0)
+	else:
+		hook.visible = false
 
 
 ## The shadows of what still falls lie on the street and on all that stands in it: they open before a container is seen (rb_dropped in
@@ -203,7 +266,7 @@ func _shades() -> void:
 	for e: int in down:
 		var t: float = down[e]["t"]
 		var there := 1.0 - clampf((t - look.number(&"DROP_FALLS") - _hangs) / _opens, 0.0, 1.0)
-		if t <= 0.0 or there <= 0.0 or boxes.size() == SHADES:
+		if (t <= 0.0 and not (down[e].has("on") and not down[e].has("fallen"))) or there <= 0.0 or boxes.size() == SHADES:
 			continue
 		var half := _size(down[e]) * lerpf(look.number(&"DROP_SHADE_FROM"), 1.0, smoothstep(0.0, 1.0, there)) * 0.5
 		var way := _box_way(e).x
