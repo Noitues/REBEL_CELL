@@ -72,6 +72,7 @@ void fragment() {
 		col = col * (1.0 + 0.8 * evening * power) + cv_glow(at.xz, evening) * 0.05;
 	}
 	if (!sea && UV2.x < 2.5) {
+		col = col * cv_outside(at.xz, power) + cv_fresh(at.xz, power) * 0.12;
 		col = cv_scar(col, at.xz, cv_quarter(at.xz).w, 0.7);
 		col *= 1.0 - 0.8 * cv_ink(at.xz, power);
 	}

@@ -1,6 +1,6 @@
 class_name CityHues
 extends RefCounted
-## Which hue each district of the city keeps to. No two that lie side by side have the same one; where the hues are too few for that, the shortest border
+## Which hue each district of the city keeps to. The first is our HQ's alone. Of the others no two that lie side by side have the same one; where the hues are too few for that, the shortest border
 ## has it on both sides (there is ink between them).
 
 ## Pixels of the map from one look to the next.
@@ -24,13 +24,14 @@ static func pick(map: Image, many: int, hues: int) -> PackedInt32Array:
 	var beside := borders(map)
 	var ids: Array[int] = []
 	for id in many:
-		if beside.keys().any(func(pair: Vector2i) -> bool: return id in [pair.x, pair.y]):
+		if id != CityViewModel.HOME and beside.keys().any(func(pair: Vector2i) -> bool: return id in [pair.x, pair.y]):
 			ids.append(id)
 	var best: Array[int] = []
-	_fill([] as Array[int], 0, ids, beside, hues, best)
+	var rest := maxi(1, hues - 1)
+	_fill([] as Array[int], 0, ids, beside, rest, best)
 	var out := PackedInt32Array()
 	for id in many:  # one that lies alone may have any
-		out.append(best[1 + ids.find(id)] if id in ids else id % hues)
+		out.append(0 if id == CityViewModel.HOME or hues < 2 else 1 + (best[1 + ids.find(id)] if id in ids else id % rest))
 	return out
 
 
