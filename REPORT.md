@@ -1,44 +1,37 @@
-# The first night and practice are in the joined game
+# The first run's guided fight has a place; the first night and practice are in the joined game
 
-Branch `claude/helper-firstnight` at 768a3d86e. It holds doors b3d3fdf4c and the hub's batch 25 (561ea7fa9).
+Branch `claude/helper-firstnight` at d4a6c74e7. It holds doors 96e4d0f27 and the hub's batch 26 (814cab38e).
 
-- `films/start/first_start.mp4`: **from the title to the first run** (34 s), nobody has played before
-- `films/start/later_start.mp4`: the same when another campaign is saved: the short night
-- `films/start/practice.mp4`: Practice, won, and home again. `practice_left.mp4`: left in the middle
-- `films/start/four.jpg`: US and THEIRS, the morning, our room, the guided fight in it
+- `films/start/first_start.mp4` (77 s): **from the title through the guided fight, won, to the first fight of the run's own**
+- `films/start/first_fight_house.mp4`: only the way in, and from VICTORY on
+- `films/start/first_fight_skipped.mp4`: left by SKIP GUIDE
+- `films/start/house.jpg`: the way in, the fight, the ring it was won with, the street after it
+- `later_start.mp4`, `practice.mp4`, `practice_left.mp4`, `four.jpg`: from the round before, older than batch 26 and with the old small tag
 
-`first_start` and `practice_left` show the branch with batch 25. `later_start` and `practice` were filmed just before that merge.
+## The guided fight (was: black, with a hard cut)
+- It has a house of its own, the first of the street, before the run's own rooms. In by the window, the ring on the door, out into the same street; the pencil's ways to the first three rooms begin at that house. No cut.
+- Why the street and not our own room: every flight was there already, and the fight comes after JACK IN.
+- Won, the ring breaks and the store behind it stands open, as after every fight; nothing is given, because this fight pays nothing. Skipped or lost, the door stays shut. The house counts as walked in every case.
+- Rules, seeds and saves are untouched: the house exists in the picture only (`RunOnStreet.DOOR`).
 
-## What happens
-1. START: the power goes out, US, THEIRS, up to the city. Then the game's own page, who goes first. Then the morning on the map: the ways out, START HERE, END THERE. The page's own buttons come when it is over. A press ends it at once.
-2. Long for whoever has no other campaign saved, short for everybody else. After an ended campaign START keeps the way up it had.
-3. Practice is a line in MORE (key P), because SIMULATE is off the title. It is the guided fight of the rules, in our room; the fight's ring lies exactly on the ring on the wall. There is no campaign behind it, so nothing can be saved.
-4. Both are switched on (`first_night_look.tres`, `practice_look.tres`).
+## Found on the way, mended for every fight in the street
+The ring that broke after a win was the one from before the last turn, with its TAKE marks. In the guided fight the whole page also turned white for about 0.3 s. Both had one cause (`BStage._ring_now`). After it, one guided and one ordinary won fight were filmed: clean. A lost one was not filmed.
 
-## Seen in the films, not mended
-- The first run's guided fight stands on a black ground, with a hard cut from the street. That is the fight before the run's first room, not from here. Practice shows how it looks in a room.
-- END THERE's ring covers the S of SOLACE HQ.
-- The tag PRACTICE is small and close to the wheel.
-- When the game is left, our house goes dark with the city, but its wall stays a little paler than the houses round it.
+## The two small ones
+- END THERE's ring no longer covers the S of SOLACE HQ.
+- PRACTICE is larger (0.85 instead of 0.5) and beside the enemy's name, off the wheel. It is seen at the start of `practice_left` only in my own check film, not in the films here.
 
 ## Checks
 - Parse, schema smoke, content validation: pass.
-- Selected against the hub, at 46f3443b4: 165 scripts, 1169 tests, **2 failing**, and the run is reported FAILED. With the sort test, run on its own afterwards, three fail:
-  - `test_import_b` (fails alone too): doors 29f377e12 makes the importer write `levels_won` and `level_max`; the shipped file and the schema do not have them.
-  - `test_no_bare_id_sort`: `scripts/ui/hq_edge/end_campaign.gd:79`, from doors' branch. **You asked for this one to stay green; it is not, until doors mends it.**
-  - `test_ptt2_wheel2_view`: only after other scripts, passes alone. A deferred lambda whose owner is gone; which one is not found.
-  - Also reported: SETTINGS LEAK `test_hq_table`: by_mouse. Not looked into.
-- `test_visual_lint_static` passes.
-- New: `test_b_first_start` (4 tests). `test_first_night`: its case "switched off" is now "no campaign waits", because the switch is on.
-- After that run only the filming lab was changed.
-- Flash limit, share of the worst window, limit 25 %: light 7.9 % (first), 7.8 % (later), 15.6 % (practice); red at most 0.2 %.
+- Selected against the hub, -j 2: 180 scripts, 1312 tests, 0 failing, 3 pending: PASSED. `test_no_bare_id_sort` and `test_visual_lint_static` run on their own as well: pass.
+- New test: `test_b_stage`, the guided fight skipped and won.
+- Flash limit (25 %): first_start light 14.9 %, red 0.2 %.
+
+## Not mended
+- When the game is left, our house's wall stays a little paler than the houses round it.
+- After JACK IN the $0 beside MARKET stays a moment longer than the two stickers. Not from here.
 
 ## For joining
-- doors has the hook commit aa8326802 for review (`b_title_view.gd`, `run_bridge.gd`, `b_city_page.gd`, and `title_city.gd`, which was not in our agreement). No answer yet.
-- Batch 25 and doors conflict in `b_city_page.gd`, `b_title_view.gd`, `test_b_city_page.gd` and `test_raid_above.gd`; resolved in 46f3443b4.
-- docs/CURRENT.md: the rows "First night of a campaign" and "Practice" are changed.
-- `PracticeFlight.LESSONS` is no longer used in the game.
-
-## For the designer (in DECISIONS)
-- Whoever has practised meets the same guided fight again in the first run. Default: it stays, it has SKIP GUIDE.
-- The words US, THEIRS, START HERE, END THERE and PRACTICE are proposals.
+- `scripts/ui/b/b_stage.gd` and `scripts/ui/rooms/run_on_street.gd` are changed; doors knows.
+- docs/CURRENT.md: a new row, "The guided first fight".
+- Waiting, not started: BOOMERANG's red signs in the foam, BLIND PANIC's empty loop (you gave the next round to others).
