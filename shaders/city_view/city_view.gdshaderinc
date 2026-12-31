@@ -171,7 +171,7 @@ vec4 cv_quarter(vec2 p) {
 // How many of its small lights burn on our ground: clusters too, a third to a half fewer than an even grain, and never quite dark.
 float cv_our_blocks(vec2 p) {
 	float n = rb_noise(p * 0.03 + 131.0) * 0.7 + rb_noise(p * 0.08 + 7.0) * 0.3;
-	return mix(1.0, n > 0.55 ? 1.25 : (n > 0.46 ? 0.45 : 0.12), on_map);
+	return mix(1.0, n > 0.6 ? 1.3 : (n > 0.5 ? 0.3 : 0.05), on_map);
 }
 
 // 1 where two quarters of ours meet: ink, laid over streets, walls and roofs.

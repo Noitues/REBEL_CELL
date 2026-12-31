@@ -47,7 +47,7 @@ void fragment() {
 	vec3 stone = mix(vec3(0.05, 0.047, 0.078), vec3(0.075, 0.062, 0.082), step(0.5, one));
 	float quarter = floor(rb_noise(house.xy * 0.022 + 77.0) * 2.99); // two or three tones, one to a quarter
 	stone = mix(stone, quarter < 0.5 ? vec3(0.078, 0.05, 0.047) : (quarter < 1.5 ? vec3(0.05, 0.053, 0.082) : vec3(0.07, 0.056, 0.082)), 0.65);
-	stone = mix(stone, our_hue.rgb * (0.17 + 0.11 * step(1.0, our_block)), 0.85 * on_map);
+	stone = mix(stone, our_hue.rgb * (0.2 + 0.13 * step(1.0, our_block)), 0.85 * on_map);
 	stone *= 0.3 * (0.82 + 0.36 * floor(two * 3.0) / 2.0);
 	vec3 cold = vec3(0.0028, 0.004, 0.0092) * (0.55 + 0.9 * floor(two * 3.0) / 2.0);
 	float awake = (1.0 - power) * (1.0 - state.z) * (house.z > 120.0 ? 1.0 : min(1.0, their_block * 2.0)), great = step(120.0, house.z);
@@ -129,7 +129,7 @@ void fragment() {
 		if (house.z > 17.0 && max(abs(b.x), abs(b.y)) < 6.5) col = b.x > 0.0 ? base * 0.5 : base * 3.0; // a hut
 		vec2 c = (at.xz - house.xy) / metre - (vec2(two, one) - 0.5) * house.z * 0.5;
 		float kind = fract(three * 7.31), some = step(20.0, house.z) * power;
-		if (kind < 0.16) { // a row of lit skylights
+		if (kind < 0.16 * mix(1.0, min(our_block, 1.0), power)) { // a row of lit skylights
 			float glass = step(max(abs(c.x) - 13.0, abs(c.y) - 5.5), 0.0) * cv_in(fract(c.x / 9.0), 0.15, 0.85, fwidth(c.x) / 9.0);
 			col = mix(col, vec3(1.0, 0.66, 0.3) * 0.62, glass * some);
 		} else if (kind < 0.16 + 0.1 * heart) { // a sign that lies on the roof
