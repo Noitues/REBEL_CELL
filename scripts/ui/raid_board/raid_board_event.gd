@@ -123,6 +123,8 @@ func of(before: Dictionary, now: Dictionary) -> Dictionary:
 	if force >= 0 and q["what"] != BOX:
 		q["length"] = force
 	q["dives"] = q["length"] != Length.AGAIN and (q["what"] == NAME or _spent != int(now["round"]) or now["phase"] == "done")
+	if q["what"] == TRAP and not _has_somebody(q, now):
+		q["dives"] = false  # nobody to look at
 	if q["what"] == TRAP and q["name"] == &"DARK" and _far_from(before, now, trap) > look.number(&"BOX_NEAR"):
 		q["dives"] = false  # no picture has both the power box and one it takes the light from: that is told on the map
 	q["list"] = _list_of(q, before, now)
@@ -130,6 +132,13 @@ func of(before: Dictionary, now: Dictionary) -> Dictionary:
 		q["dives"] = false  # no picture from close shows both what falls and whom it hits: the map does
 		q["list"] = &"AGAIN"
 	return q
+
+
+## Whether somebody stands in the close picture of event `q`.
+func _has_somebody(q: Dictionary, now: Dictionary) -> bool:
+	var box := room(q, now)
+	return (now["units"] as Array).any(func(u: Dictionary) -> bool:
+		return not u["out"] and int(u["corner"]) >= 0 and box.has_point(_stands_at.call(_model.corners[int(u["corner"])], int(u["corner"]))))
 
 
 ## How far (metres) the nearest that the trap at corner `n` gets stands from it; 0 when it gets nobody.

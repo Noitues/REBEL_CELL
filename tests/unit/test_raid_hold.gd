@@ -141,7 +141,7 @@ func test_a_jam_turns_green_then_red_as_the_cars_touch() -> void:
 
 
 func test_a_press_ends_a_trap_as_it_is_without_the_film() -> void:
-	for q: Array in [["drop", 1], ["orders", 5], ["middle", 31]]:
+	for q: Array in [["drop", 1], ["jamheld", 3], ["middle", 31]]:
 		var view := _open(q[0], q[1])
 		view.event.off = false
 		view.show_frame(int(q[1]) + 1)
@@ -292,3 +292,15 @@ func test_the_name_of_a_flashover_comes_once_to_the_last_who_burn() -> void:
 	for id: int in [1, 3, 4]:
 		acts[view.stage.figures._states[id]["name"]] = true
 	assert_eq(acts.size(), 3, "no two of them do the same")
+
+
+func test_a_trap_is_looked_at_only_with_somebody_in_the_picture() -> void:
+	var view := _open("drop", 1)
+	view.event.off = false
+	var before: Dictionary = view.model.frames[1]
+	var now: Dictionary = view.model.frames[2]
+	assert_true(view.event.of(before, now)["dives"], "they stand in the FOAM")
+	var alone: Dictionary = now.duplicate(true)
+	for u: Dictionary in alone["units"]:
+		u["corner"] = -1
+	assert_false(view.event.of(before, alone)["dives"], "an empty street stays on the map")
