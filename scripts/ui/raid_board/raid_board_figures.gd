@@ -165,7 +165,7 @@ func any_in(area: Rect2) -> bool:
 	return _bodies.values().any(func(b: Node3D) -> bool: return area.has_point(Vector2(b.global_position.x, b.global_position.z) / look.metre))
 
 
-## Shows `units` (id -> {unit, at: city metres, tint, look: the way it goes, ram: 1 as it strikes a wall}) at `near` (0 = symbols on the map, 1 = models).
+## Shows `units` (id -> {unit, at: city metres, tint, look: the way it goes, ram: 1 as it strikes a wall, runs: 1 as it runs for its life, presses: it stands against what is before it}) at `near` (0 = symbols on the map, 1 = models).
 func place(units: Dictionary, near: float, delta: float) -> void:
 	if not Settings.reduce_effects:
 		_t += delta
@@ -341,18 +341,19 @@ func _live(id: int, q: Dictionary, delta: float) -> Dictionary:
 		st["yaw"] = _yaw(q, st["yaw"])
 		return st
 	var stops: bool = st["go"] > 0.5 and went <= 0.01 and low > 0.5 and delta > 0.0
-	st["gait"] = fmod(st["gait"] + went / (look.body_high * bulk * float(RaidBoardPoses.GAIT_LONG[kind])) * TAU, TAU * 1000.0)
+	st["gait"] = fmod(st["gait"] + went / (look.body_high * bulk * RaidBoardPoses.long(kind, st)) * TAU, TAU * 1000.0)
 	st["go"] = move_toward(st["go"], 1.0 if went > 0.01 and float(q.get("ram", 0.0)) <= 0.0 else 0.0, delta / START)
 	st["ram"] = q.get("ram", 0.0)
+	st["run"] = move_toward(st.get("run", 0.0), q.get("runs", 0.0), delta / START)
 	st["t"] = _t + id * 1.9
 	_act(id, q, st, held, went > 0.01, stops, delta)
 	var goal := _yaw(q, st["way"])
 	st["way"] = goal
-	if went <= 0.01 and q["unit"]["kind"] == "TROOPER":  # who stands looks about, more or less to us: from there it has two legs
+	if went <= 0.01 and q["unit"]["kind"] == "TROOPER" and not q.has("presses"):  # who stands looks about, more or less to us: from there it has two legs
 		goal = wrapf(goal, -PI, PI) * lerpf(1.0, STAND_TURN, low) + STAND_ASIDE * low * [1.0, -1.0, 0.35][floori(RaidBoardEffects.luck(id + 17) * 3.0) % 3]
 	if q["unit"]["kind"] == "TROOPER":  # no two look quite the same way
 		goal += (RaidBoardEffects.luck(id + 61) - 0.5) * LOOK_APART
-	if q["unit"]["kind"] == "TROOPER":  # who walks across the picture is half turned to us, or its far leg is lost behind it
+	if q["unit"]["kind"] == "TROOPER" and not q.has("presses"):  # who walks across the picture is half turned to us, or its far leg is lost behind it
 		var side := wrapf(goal, -PI, PI)
 		goal = side * lerpf(1.0, lerpf(WALK_TURN, 1.0, smoothstep(1.3, 2.9, absf(side))), low)
 	st["yaw"] = rotate_toward(st["yaw"], goal, delta * TURN)

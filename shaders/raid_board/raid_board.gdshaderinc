@@ -145,6 +145,14 @@ vec3 rb_linear(vec3 c) {
 	return pow(max(c, vec3(0.0)), vec3(2.2)); // at an edge a tone can come in below 0, and one bad pixel blooms white
 }
 
+// A 0 (`one` = 0) or a 1 that fills the square `p` (0 to 1): 1 on its strokes.
+float rb_digit(vec2 p, float one) {
+	vec2 d = abs(p - 0.5);
+	float ring = step(max(d.x * 1.35, d.y), 0.42) * (1.0 - step(max(d.x * 2.6, d.y * 1.5), 0.36));
+	float bar = max(step(d.x, 0.11) * step(d.y, 0.42), step(d.x, 0.26) * step(0.1, p.y) * step(p.y, 0.24));
+	return mix(ring, bar, one);
+}
+
 // When (0 to 1) the spot `p` of a figure 1 high comes off as it breaks up: along `way` (dot(xyz, p) + w runs from 0 to 1), in blocks.
 float rb_left(vec3 p, vec4 way) {
 	vec3 cell = floor(p * 15.0);
