@@ -10,33 +10,54 @@ lists = Dictionary[StringName, Array]({
 {"on": "there", "do": "spring"},
 {"on": "landed", "after": 0.5, "do": "name"},
 {"on": "landed", "after": 0.5, "do": "hush", "look": "place", "by": 0.32, "round": 46.0},
-{"on": "landed", "after": 2.4, "do": "hush", "by": 0.0},
-{"on": "landed", "after": 2.4, "do": "leave", "to": 0.55},
-{"on": "landed", "after": 2.4, "do": "out"}
+{"on": "landed", "after": 2.55, "do": "hush", "by": 0.0},
+{"on": "landed", "after": 2.55, "do": "leave", "to": 0.55},
+{"on": "landed", "after": 2.55, "do": "out"}
+],
+&"ROADBLOCK FOR GOOD": [
+{"on": "called", "do": "look", "look": "place", "wide": 130.0, "at": Vector2(0.6, 0.58), "to": 0.55},
+{"on": "called", "after": 0.36, "do": "spring"},
+{"on": "landed", "after": 0.6, "do": "name"},
+{"on": "landed", "after": 0.6, "do": "hush", "look": "place", "by": 0.32, "round": 50.0},
+{"on": "landed", "after": 1.9, "do": "hush", "by": 0.0},
+{"on": "landed", "after": 1.9, "do": "leave", "to": 0.55},
+{"on": "landed", "after": 3.15, "do": "out"}
+],
+&"ROADBLOCK FOR GOOD_LATER": [
+{"on": "called", "do": "look", "look": "place", "wide": 130.0, "at": Vector2(0.6, 0.58), "to": 0.4},
+{"on": "called", "after": 0.26, "do": "spring"},
+{"on": "landed", "after": 0.42, "do": "name"},
+{"on": "landed", "after": 0.42, "do": "hush", "look": "place", "by": 0.32, "round": 50.0},
+{"on": "landed", "after": 1.25, "do": "hush", "by": 0.0},
+{"on": "landed", "after": 1.25, "do": "leave", "to": 0.4},
+{"on": "landed", "after": 1.95, "do": "out"}
 ],
 &"CRUSH_FAR": [
-{"on": "called", "do": "look", "look": "place", "wide": 116.0, "at": Vector2(0.5, 0.64), "to": 0.55},
+{"on": "called", "do": "look", "look": "victim", "wide": 340.0, "at": Vector2(0.44, 0.56), "to": 0.55},
 {"on": "there", "do": "spring"},
-{"on": "landed", "after": 0.4, "do": "leave", "to": 0.55},
-{"on": "landed", "after": 1.5, "do": "name"},
-{"on": "landed", "after": 2.9, "do": "out"}
+{"on": "landed", "after": 0.6, "do": "name"},
+{"on": "landed", "after": 2.4, "do": "leave", "to": 0.55},
+{"on": "landed", "after": 2.4, "do": "out"}
 ],
 &"CRUSH_LATER": [
 {"on": "called", "do": "look", "look": "place", "wide": 116.0, "at": Vector2(0.5, 0.64), "to": 0.4},
 {"on": "there", "do": "spring"},
 {"on": "landed", "after": 0.4, "do": "name"},
 {"on": "landed", "after": 0.4, "do": "hush", "look": "place", "by": 0.32, "round": 46.0},
-{"on": "landed", "after": 1.6, "do": "hush", "by": 0.0},
-{"on": "landed", "after": 1.6, "do": "leave", "to": 0.5},
-{"on": "landed", "after": 1.6, "do": "out"}
+{"on": "landed", "after": 1.85, "do": "hush", "by": 0.0},
+{"on": "landed", "after": 1.85, "do": "leave", "to": 0.5},
+{"on": "landed", "after": 1.85, "do": "out"}
 ]
 })
 numbers = Dictionary[StringName, float]({
 &"DROP_IN": 14.0,
+&"DROP_FITS": 300.0,
+&"DROP_LOOP": 1.22,
 &"DROP_NEXT": 0.1,
 &"DROP_HUDDLE": 0.5,
-&"DROP_FALLS": 0.25,
+&"DROP_FALLS": 0.3,
 &"DROP_SHADE": 0.55,
 &"DROP_SHADE_FROM": 0.3,
-&"DROP_DARK": 0.6
+&"DROP_DARK": 0.62,
+&"DROP_SHADE_HIGH": 0.85
 })

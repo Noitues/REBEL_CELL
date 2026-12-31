@@ -24,6 +24,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	RunWorld.forced = false
+	TitleCity.forced = false
 	AudioDirector.muted = false
 	RunManager.delete_slot(SLOT)
 	RunManager.reset()
@@ -195,3 +196,64 @@ func test_quit_and_resume_twice_writes_the_same_run() -> void:
 		assert_eq(var_to_str(RunManager.netrun.run.to_dict()), before)
 		page.free()
 		RunManager.autosave()
+
+
+## The run's page with its street, in a room of `type`, as a run that was left there opens.
+func _in_room(type: int) -> Control:
+	var s := RunManager.netrun
+	var id: StringName = s.available_nodes()[0]
+	s.run.map.get_node(id)["type"] = type
+	s.enter_node(id)
+	RunManager.autosave()
+	var page: Control = load(NETRUN).instantiate()
+	_holder.add_child(page)
+	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	await BoundedWait.until(get_tree(), func() -> bool: return page.room_behind() and page.passage == null, 20.0)
+	return page
+
+
+func test_out_of_a_room_the_camera_leaves_by_the_window_and_the_run_stays_as_saved() -> void:
+	TitleCity.forced = true
+	for type: int in [RC.InfilNodeType.ROUTER, RC.InfilNodeType.MAINFRAME]:
+		var page := await _in_room(type)
+		assert_true(page.room_behind(), "the room stands behind its page")
+		var view: WorldRouteView = page.street_alive()
+		var inside := WorldPose.from(World.of_session().shown())
+		var before := var_to_str(RunManager.netrun.run.to_dict())
+		Motion.force_live = true
+		assert_true(RunBridge.home(page, view), "a room is no reason to cut")
+		var b := RunBridge.under_way()
+		assert_true(World.of_session().shown().same_as(inside), "it starts where the camera is")
+		assert_false(page.can_process(), "nothing goes on behind the picture")
+		b._show_leaving(0.4)
+		assert_false(World.of_session().shown().same_as(inside), "and it moves")
+		assert_between(view.passage_at(), 0.001, 0.999)
+		Motion.force_live = false
+		b.complete_motion()
+		assert_null(view.room_now(), "the page has let go of the hall")
+		assert_true(World.of_session().shown().same_as(view._street_stand), "the camera is in the street")
+		assert_eq(view.passage_power_now(), 0.0)
+		assert_eq(var_to_str(RunManager.netrun.run.to_dict()), before, "leaving changes nothing in the run")
+		await BoundedWait.until(get_tree(), func() -> bool: return RunBridge.under_way() == null, 10.0)
+		page.free()
+		await get_tree().process_frame
+		assert_eq(World.of_session().street.find_children("Hall_*", "", true, false).size(), 0, "the hall is gone when the bridge is")
+		World.of_session().drop_street()
+		RunManager.reset()
+		RunManager.new_campaign(7)
+		RunManager.start_run()
+
+
+func test_out_of_an_event_the_street_has_its_light_back_before_the_camera_goes_up() -> void:
+	TitleCity.forced = true
+	var page := await _in_room(RC.InfilNodeType.TERMINAL)
+	var view: WorldRouteView = page.street_alive()
+	assert_not_null(view)
+	assert_null(view.room_now(), "the event lies over the street")
+	assert_gt(view.passage_power_now(), 0.0, "which is dimmed")
+	var at := WorldPose.from(World.of_session().shown())
+	assert_true(RunBridge.home(page, view))
+	RunBridge.under_way().complete_motion()
+	assert_eq(view.passage_power_now(), 0.0)
+	assert_true(World.of_session().shown().same_as(at), "the camera has not moved for it")
+	await BoundedWait.until(get_tree(), func() -> bool: return RunBridge.under_way() == null, 10.0)

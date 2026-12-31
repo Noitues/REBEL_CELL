@@ -68,6 +68,7 @@ func test_every_block_has_one_build() -> void:
 	var massed := {}
 	for p: Vector2 in _middles(far.mass):
 		massed[far.blocks.block_at(p)] = true
+	assert_false(massed.has(-1), "a mass on nobody's ground would never give way to the houses")
 	for b in near.quarter:
 		empty += int(massed.has(b) and not filled.has(b))
 	assert_eq(empty, 0, "a block whose masses sink has houses that rise")

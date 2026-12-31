@@ -39,11 +39,9 @@ const CONFIG_PATH := "res://content/config/title_city_look.tres"
 @export var out_slow: float = 0.55
 
 @export_group("Quit")
-## Seconds from the press to the dark (`EdgeLook.quit_most` closes the window whatever happens), the share of them after which the Core is out,
-## and where SAVED is said (0 to 1 of the screen): beside our light.
+## Seconds from the press to the dark (`EdgeLook.quit_most` closes the window whatever happens), the share of them after which the Core is out.
 @export var quit_seconds: float = 0.45
 @export_range(0.0, 1.0) var quit_core: float = 0.3
-@export var quit_says_at: Vector2 = Vector2(0.54, 0.84)
 
 @export_group("Into a run")
 ## High over the run's street: metres across the picture, and degrees down. Seconds: the fall to there, the landing before the rooms; the way back up and home.

@@ -20,6 +20,7 @@ func before_each() -> void:
 func after_each() -> void:
 	Motion.force_live = false
 	AudioDirector.muted = false
+	TitleCity.forced = false
 	RunManager.delete_slot(SLOT)
 	RunManager.reset()
 	RunManager.save_slot = RunManager.DEFAULT_SLOT
@@ -147,7 +148,7 @@ func test_the_game_ends_once_in_the_dark_and_at_once_on_a_press() -> void:
 		var screen: Control = add_child_autofree(Control.new())
 		var ended := [0]
 		var shown := [0.0]
-		LightsOut.start(screen, 1.5, Vector2.ZERO, func(share: float) -> void: shown[0] = share, func() -> void: ended[0] += 1)
+		LightsOut.start(screen, 1.5, func(share: float) -> void: shown[0] = share, func() -> void: ended[0] += 1)
 		await wait_process_frames(1)
 		assert_eq(ended[0], 0, "it is dark first")
 		if press:
@@ -160,3 +161,44 @@ func test_the_game_ends_once_in_the_dark_and_at_once_on_a_press() -> void:
 		await wait_process_frames(3)
 		assert_eq(ended[0], 1)
 		assert_eq(shown[0], 1.0)
+
+
+func test_a_new_campaign_clears_the_last_light_of_the_one_before() -> void:
+	TitleCity.forced = true
+	var t := _title()
+	await get_tree().process_frame
+	var world: World = t.city.world
+	world.set_wide_front(HqFacts.everywhere(), Vector2.ZERO, 0.0)  # an ended campaign's: nothing burns
+	t.choose_campaign(SLOT)
+	await BoundedWait.until(get_tree(), func() -> bool: return t.panel_name == "new", 10.0)
+	world.set_wide_front(HqFacts.everywhere(), Vector2.ZERO, 0.0)
+	var page: CampaignPage = t._panel.find_child("CampaignPage", true, false)
+	t.start_campaign(page.plan())
+	# The flight that begins here sets fronts of its own in the districts with a site; the ended campaign's ran everywhere else as well.
+	var sites: Array = t.city._model.sites.keys()
+	var left := HqFacts.everywhere().filter(func(id: int) -> bool: return not id in sites and world._fronts[id] != Vector4.ZERO)
+	assert_eq(left, [], "no front is left in a district without a site")
+	assert_not_null(RunManager.campaign)
+	# It ends here, while no scene is changed: the city view would come into the next script's tree.
+	await BoundedWait.until(get_tree(), func() -> bool: return RunBridge.under_way() == null, 10.0)
+	assert_null(RunBridge.under_way())
+
+
+func test_no_flight_of_the_title_has_a_glowing_rim() -> void:
+	var c := TitleCity.new()
+	var screen: Control = add_child_autofree(Control.new())
+	screen.size = SCREEN
+	c.open(screen, _campaign.model())
+	assert_eq(c.world._mats[0].get_shader_parameter(&"front_hot"), 0.0)
+	c.world.glow_front(true)
+	assert_eq(c.world._mats[0].get_shader_parameter(&"front_hot"), c.world.look.front_hot, "power that comes glows")
+
+
+func test_saved_is_said_in_the_corner_and_then_gone() -> void:
+	var w := SavedWord.on(add_child_autofree(Control.new()), SCREEN)
+	assert_eq(w.position + w.size + SavedWord.EDGE, SCREEN)
+	w.say()
+	assert_true(w.motion_running())
+	w.complete_motion()
+	await get_tree().process_frame
+	assert_false(is_instance_valid(w))

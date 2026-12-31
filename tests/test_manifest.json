@@ -65,6 +65,10 @@
 			"seconds": 5.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_title_and_city.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_run_bridge.gd": {
 			"seconds": 12.0,
 			"tier": "fast"
@@ -1639,6 +1643,10 @@
 		},
 		"res://tests/unit/test_aaa_street_look.gd": {
 			"seconds": 8.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_gl_light.gd": {
+			"seconds": 3.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_city_shaders.gd": {

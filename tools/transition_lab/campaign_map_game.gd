@@ -118,3 +118,22 @@ func _pages() -> void:
 	_say("DEFEND")
 	hq._urgent_in_city()
 	await _stay(1.2)
+
+
+## Title, CONTINUE, the city, QUIT, title, CONTINUE again.
+func _back() -> void:
+	CityCampaignMap.forced = true
+	_save(false)
+	RunManager.reset()
+	var t: Node = await _title(1.0)
+	for i in 2:
+		_say("CONTINUE")
+		t.load_slot(SLOT)
+		var hq := await _hq_scene()
+		await _stay(1.6)
+		if i == 0:
+			hq.open_settings()
+			await _stay(0.6)
+			_say("QUIT TO MAIN MENU")
+			hq._settings_panel.quit_to_title.emit()
+			t = await _arrived(RunManager.TITLE_SCENE, 3.0)

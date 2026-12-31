@@ -142,7 +142,7 @@ func _init(p_look: RaidBoardLookData = LOOK) -> void:
 	for c: Control in [page, tip]:  # what is told over the board goes on while the board is held
 		c.process_mode = Node.PROCESS_MODE_ALWAYS
 	join(RaidBoardEndings.new())
-	for part: RaidBoardPart in [RaidBoardHold.new(), RaidBoardRams.new(), RaidBoardGates.new(), RaidBoardRough.new(), RaidBoardBridge.new(), RaidBoardOpening.new(), RaidBoardRound.new(), RaidBoardPlacing.new(), RaidBoardPosting.new(), RaidBoardRigs.new(), RaidBoardAsh.new(), RaidBoardPowers.new(), RaidBoardVoice.new(), RaidBoardDark.new(), RaidBoardBoomerang.new(), RaidBoardMutiny.new(), RaidBoardBlast.new()]:
+	for part: RaidBoardPart in [RaidBoardHold.new(), RaidBoardRams.new(), RaidBoardGates.new(), RaidBoardRough.new(), RaidBoardBridge.new(), RaidBoardOpening.new(), RaidBoardRound.new(), RaidBoardPlacing.new(), RaidBoardPosting.new(), RaidBoardRigs.new(), RaidBoardAsh.new(), RaidBoardPowers.new(), RaidBoardVoice.new(), RaidBoardDark.new(), RaidBoardBoomerang.new(), RaidBoardMutiny.new(), RaidBoardBlast.new(), RaidBoardBusy.new(), RaidBoardBackfire.new(), RaidBoardSpill.new(), RaidBoardForGood.new()]:
 		join(part)
 	marks.raid_over.connect(func(jump: bool) -> void:
 		_go_to_the_door(jump)
@@ -235,7 +235,8 @@ func at_end() -> bool:
 	return _index >= model.frames.size() - 1
 
 
-## The raid is over and nothing is left to choose: the board goes, the city stays. `left` says when.
+## The raid is over and nothing is left to choose: the board goes, the city stays, and the camera stays where the ending has left it: at the house, or over
+## the whole raid. `left` says when.
 func leave_board() -> void:
 	if _leaving >= 0.0:
 		return
@@ -249,9 +250,7 @@ func leave_board() -> void:
 	_ending_due = false
 	_leaving = 0.0
 	_homes.clear()
-	_door = false
-	if _in > 0.0:
-		_leave(RaidBoardEndings.LOOK.leave_door)
+	_stay = INF
 	for p in _parts:
 		p.leaves_board()
 	if Settings.reduce_motion:
@@ -272,9 +271,9 @@ func leaving() -> bool:
 func leave_now() -> void:
 	if not leaving():
 		return
-	_in = 0.0
+	_in = _goal
 	_pan = 1.0
-	stage.push(_close, 0.0)
+	stage.push(_close, _in)
 	_leaving = RaidBoardEndings.LOOK.leave_over
 	_go_from_board(0.0)
 
@@ -284,10 +283,11 @@ func _go_from_board(delta: float) -> void:
 	var times := RaidBoardEndings.LOOK
 	if report.paper != null:
 		report.position.y += size.y * delta / times.leave_report
+		report.lighten(clampf(report.position.y / size.y, 0.0, 1.0))
 		if report.position.y >= size.y or delta <= 0.0:
 			report.clear()
 			report.position.y = 0.0
-	if _in > 0.0:
+	if _in != _goal or _pan < 1.0:
 		return
 	_leaving += delta
 	var out := smoothstep(0.0, times.leave_panels, _leaving)
@@ -303,11 +303,11 @@ func _go_from_board(delta: float) -> void:
 		elif c in [_paper, fuse]:
 			to = Vector2(from.x, -c.size.y - EDGE * 2.0)
 		c.position = from.lerp(to, out)
-	var dark := smoothstep(times.leave_plan, times.leave_planned, _leaving)
+	var dark := smoothstep(times.leave_plan, times.leave_planned, _leaving) if _goal <= 0.0 else out  # at the house there is no blueprint to wait for
 	marks.modulate.a = 1.0 - dark
 	var all := PencilShapes.bounds(PackedVector2Array(model.corners))
 	stage.plan_within(model.target_at((model.data["targets"] as Array).size() - 1), lerpf(all.size.length() + times.leave_soft, 0.0, dark), times.leave_soft)
-	if _leaving < times.leave_over:
+	if _leaving < (times.leave_over if _goal <= 0.0 else times.leave_panels):
 		return
 	_leaving = INF
 	var middles := {}
@@ -319,6 +319,9 @@ func _go_from_board(delta: float) -> void:
 	for q in record.marks:
 		if q["kind"] != RaidOverRecord.Mark.NONE:
 			q["half"] = marks.mark_size(q["kind"] == RaidOverRecord.Mark.LOOP) * 720.0 / size.y
+			q["under"] = q["at"]
+	for p in _parts:
+		p.hands_over(record)
 	left.emit(record)
 
 
@@ -724,7 +727,8 @@ func _go_close(area: Rect2, event: bool = true) -> void:
 	_event = event
 	_peopled = false
 	stage.safe = look.event_safe if event else look.safe
-	marks.drop_combo()
+	if not (event and _scene and not _waits):  # an event that is on the board before the camera goes keeps the name that is still to come
+		marks.drop_combo()
 	_was = _seen() if _in > 0.0 else area
 	_pan = 0.0 if _in > 0.0 and not _close.is_equal_approx(area) else 1.0
 	_pan_takes = look.zoom_seconds

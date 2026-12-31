@@ -24,6 +24,7 @@ void fragment() {
 	col = mix(col, mix(vec3(0.09, 0.05, 0.03), vec3(1.25, 0.56, 0.18), max(power, 0.6 * max(awake, state.z * (1.0 - cv_cut(at.xz))))) * (y < 0.5 ? 1.0 : 0.35), deck);
 	col += vec3(0.72, 0.31, 0.1) * awake * (0.05 + 0.75 * big) * step(y, 0.55); // their main roads: the same rivers, low
 	col += vec3(0.16, 0.075, 0.03) * state.z * big * cv_beside(at.xz) * step(y, 0.5) * 2.0;
+	col += vec3(0.035, 0.13, 0.14) * (1.0 - power) * (1.0 - big) * (1.0 - deck) * (0.35 + 0.65 * lively) * cv_beside(at.xz) * (1.0 - cv_cut(at.xz)) * step(y, 0.6) * their_life;
 	// traffic: tail lights one way, head lights the other
 	float side = sign(UV.y), run = UV.x * side - rc_time(TIME) * (deck > 0.5 ? 60.0 : 24.0) + UV2.x * 731.0, slot = floor(run / 62.0), f = run - slot * 62.0;
 	float car = step(mix(0.95, big > 0.5 ? 0.35 : 0.75, max(max(power, deck * 0.8), awake * big * 0.9)), rb_hash(vec2(slot, UV2.x + side))) * step(f, 15.0) * step(y, 0.85);

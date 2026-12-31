@@ -30,6 +30,8 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var deck_height: float = 19.0
 
 @export_group("Light")
+## How much of a night's life the ground has that is not ours: cold windows and a few small signs. 0: nearly dark.
+@export_range(0.0, 1.0) var their_life: float = 1.0
 ## A lamp's reach on the ground (metres); how bright the lamps of places not picked stay; how much brighter one shines that is pointed at.
 @export var lamp_reach: float = 330.0
 @export_range(0.0, 1.0) var lamp_other: float = 0.4

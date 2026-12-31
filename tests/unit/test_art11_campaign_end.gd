@@ -14,6 +14,7 @@ const IDS: Array[StringName] = [&"ransom_glitch", &"ransom_wipe", &"ransom_padlo
 	&"dossier_open", &"dossier_stamp", &"dossier_note", &"dossier_note_stagger"]
 ## Frames a forced-live lock gets to cut and finish (bounded; its cut is half a second).
 const CUT_FRAMES := 240
+const STREET_SECONDS := 30.0
 
 var _reduce: bool
 var _scale: float
@@ -299,7 +300,7 @@ func test_the_run_ends_verdicts_are_stickers() -> void:
 		RunManager.netrun.run.outcome = outcome
 		RunManager.netrun.run.phase = RunState.Phase.ENDED
 		scene._show_end()
-		await _frames(2)
+		await wait_until(func() -> bool: return is_instance_valid(scene.run_end), STREET_SECONDS)  # its street is built first
 		var stage: RunEndStage = scene.run_end
 		assert_eq(stage.word.text, tr(scene.end_verdict(outcome)))
 		assert_eq(stage.word.focus_mode, Control.FOCUS_NONE)

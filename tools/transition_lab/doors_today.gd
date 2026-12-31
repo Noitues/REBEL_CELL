@@ -1,6 +1,6 @@
 extends Node
 ## Films what the game does today on the edges in and out (docs/storyboards/transitions), with the real scenes and scene
-## changes, in a private slot: `--edge=A1|A2|A4|A5|A5P2|P1|P2|P3|P3W|P3W2|P4|H7`. Prints the frame and the wall time of every step.
+## changes, in a private slot: `--edge=A1|A2|A4|A5|A5P2|P1|P2|P2R|P3|P3W|P3W2|P4|H7`. Prints the frame and the wall time of every step.
 ##   bash tools/cloud/render.sh out.avi 12 res://tools/transition_lab/doors_today.tscn -- --edge=A4
 
 const SLOT := "gut_doors"
@@ -160,6 +160,24 @@ func _a5p2() -> void:
 	_say("press BREACH again")
 	t.load_slot(SLOT)
 	await _arrived(RunManager.NETRUN_SCENE, 1.0)
+
+
+## P2 out of a room of the World's street: a fight, a shop, an event, each left by the pause menu.
+func _p2r() -> void:
+	for type: int in [RC.InfilNodeType.ROUTER, RC.InfilNodeType.MAINFRAME, RC.InfilNodeType.TERMINAL]:
+		_save(true)
+		var id: StringName = RunManager.netrun.available_nodes()[0]
+		RunManager.netrun.run.map.get_node(id)["type"] = type
+		RunManager.netrun.enter_node(id)
+		RunManager.autosave()
+		var t: Node = await _title(0.3)
+		t.load_slot(SLOT)
+		var net: Node = await _arrived(RunManager.NETRUN_SCENE, 5.0)
+		net.panels.open(&"pause")
+		await _stay(0.8)
+		_say("QUIT TO MAIN MENU")
+		net.panels.pause_menu.quit_to_title.emit()
+		await _arrived(RunManager.TITLE_SCENE, 4.5)
 
 
 func _p3() -> void:

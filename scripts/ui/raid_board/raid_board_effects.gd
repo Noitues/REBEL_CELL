@@ -74,8 +74,10 @@ const MASS_HIGH := Vector2(1.2, 0.55)
 const LOW_HIGH := Vector2(0.6, 1.1)
 ## The low flames of a mass stand before its foot: so near, and so far to its sides (shares of a hearth).
 const FOOT := Vector2(0.45, 1.5)
-## The flash of a flashover lights its street for so long (seconds): full until x, out at y; from so many places along it, so far apart (metres).
-const BOOM_SHINES := Vector2(0.1, 0.24)
+## The light of a flashover comes from its middle and so many places along its street, so far apart (metres).
+const BOOM_LAMPS := 4
+## The last flashover runs from its middle to its edge in so many seconds (raid_flame.gdshader too).
+const LAST_RUNS := 0.55
 const BOOM_APART := 75.0
 ## The street's columns rise behind its flames; so many of them are left out; seconds until they are gone when the look at it is over.
 const COLUMN_OVER := OVER + 1
@@ -100,7 +102,7 @@ const SMOKE_APART := 40.0
 const SKIN_DENSE := 0.35
 const FOAM_LESS := 0.85
 ## The flames of the car, in shares of its length: along it, towards the camera, and more than 0 = on top of it, so big; first the bonnet's.
-const CAR_SPOTS: Array[Vector3] = [Vector3(-0.3, 0.02, 4.2), Vector3(-0.3, -0.26, 0.0), Vector3(-0.02, -0.3, 0.0), Vector3(0.28, -0.26, 0.0), Vector3(0.12, -0.34, 0.0), Vector3(-0.16, -0.32, 0.0), Vector3(-0.36, 0.2, 0.0), Vector3(0.34, 0.22, 0.0), Vector3(0.08, 0.0, 1.5)]
+const CAR_SPOTS: Array[Vector3] = [Vector3(-0.3, 0.02, 4.2), Vector3(-0.3, -0.1, 0.0), Vector3(-0.02, -0.12, 0.0), Vector3(0.28, -0.1, 0.0), Vector3(0.12, -0.14, 0.0), Vector3(-0.16, -0.12, 0.0), Vector3(-0.36, 0.2, 0.0), Vector3(0.34, 0.22, 0.0), Vector3(0.08, 0.0, 1.5)]
 ## How a wreck wears its paint: burnt, its lamps dead.
 const WRECK := {"hot": 1.0, "wear": 1.2, "dim": 0.75, "blink": 1.0}
 
@@ -206,13 +208,43 @@ func _goes_up(q: Dictionary, foam: Dictionary) -> void:
 	var boom := Vector4(at.x * look.metre, at.y * look.metre, look.boom_wide * look.metre, q["boom"].z)
 	for m: ShaderMaterial in [q["mat"], foam["mat"], q["columns"], q["plumes"]]:
 		m.set_shader_parameter(&"boom", boom)
+	for m: ShaderMaterial in [q["mat"], foam["mat"]]:
+		m.set_shader_parameter(&"peak", _peak())
 	(q["mat"] as ShaderMaterial).set_shader_parameter(&"blast", look.boom_high)
+	q["foam"] = foam["mat"]
+
+
+## A flashover stands so long at its height, and is so long until it has fallen from it (seconds).
+func _peak() -> Vector2:
+	return Vector2(look.number(&"PEAK_STANDS"), look.number(&"PEAK_GONE"))
+
+
+## The flashover that goes up now ends at city point `at` in `wait` seconds: all round there at once, and higher than where it began.
+func ends_at(at: Vector2, wait: float) -> void:
+	for q: Dictionary in _fires.values():
+		if not q.has("boom") or q["dying"]:
+			continue
+		q["last"] = Vector3(at.x, at.y, float(q["age"]) + wait)
+		var last := Vector4(at.x * look.metre, at.y * look.metre, look.number(&"LAST_WIDE") * look.metre, q["last"].z)
+		for m: Variant in [q["mat"], q["foam"]]:
+			if is_instance_valid(m):
+				(m as ShaderMaterial).set_shader_parameter(&"last", last)
+		(q["mat"] as ShaderMaterial).set_shader_parameter(&"last_blast", look.number(&"LAST_HIGH"))
 
 
 ## Whether a flashover goes up now, less than `near` metres from city point `p`.
 func booms(p: Vector2, near: float) -> bool:
 	return _fires.values().any(func(q: Dictionary) -> bool:
-		return q.has("boom") and Vector2(q["boom"].x, q["boom"].y).distance_to(p) < near and absf(float(q["age"]) - q["boom"].z) < BOOM_SHINES.y)
+		return _bursts(q).any(func(b: Vector3) -> bool: return Vector2(b.x, b.y).distance_to(p) < near and absf(float(q["age"]) - b.z) < _peak().y))
+
+
+## Where fire `q` goes up at once: city point (x, y), and when (seconds since it began).
+func _bursts(q: Dictionary) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for key: String in ["boom", "last"]:
+		if q.has(key):
+			out.append(q[key])
+	return out
 
 
 ## On the map smoke keeps off the units of frame `f` and what is left of the routes near a fire.
@@ -290,6 +322,19 @@ func _points(area: Array, step: float) -> PackedVector2Array:
 				out.append(line[k - 1].lerp(line[k], left / maxf(d, 0.001)))
 				left += step
 			left -= d
+	for i in (model.data["streets"] as Array).size():  # it does not end at a corner: who stands there has it all round
+		var s: Dictionary = model.data["streets"][i]
+		if area.has(float(s["a"])) == area.has(float(s["b"])):
+			continue
+		var line := model.course(i)
+		if area.has(float(s["b"])):
+			line.reverse()
+		var gone := 0.0
+		for k in range(1, line.size()):
+			var d := line[k - 1].distance_to(line[k])
+			for n in range(ceili(maxf(gone, 0.01) / step), floori(minf(gone + d, look.number(&"PAST_CORNER")) / step) + 1):
+				out.append(line[k - 1].lerp(line[k], (n * step - gone) / maxf(d, 0.001)))
+			gone += d
 	for n: float in area:
 		if not joined.has(n):
 			for i in 9:
@@ -333,7 +378,12 @@ func _since(all: Dictionary, kind: String, p: Vector2) -> float:
 	var best := -INF
 	for q: Dictionary in all.values():
 		if Array(q["road"]).any(func(on: Vector2) -> bool: return on.distance_to(p) <= THERE):
-			best = maxf(best, float(q["age"]) - takes(kind, p.distance_to(q["from"])))
+			var when := takes(kind, p.distance_to(q["from"]))
+			if q.has("last"):
+				var off := p.distance_to(Vector2(q["last"].x, q["last"].y)) / look.number(&"LAST_WIDE")
+				if off < 1.0:
+					when = minf(when, float(q["last"].z) + LAST_RUNS * off)
+			best = maxf(best, float(q["age"]) - when)
 	return best
 
 
@@ -364,7 +414,7 @@ func _swarm(mesh: Mesh, shader: Shader, count: int, over: int = OVER) -> Diction
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
 	mm.mesh = mesh
-	mm.instance_count = count
+	GlLight.fill(mm, count)
 	var mat := ShaderMaterial.new()
 	mat.shader = shader
 	mat.render_priority = over
@@ -671,14 +721,14 @@ func running(most: int) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	for q: Dictionary in _fires.values():
 		var from: Vector2 = q["from"]
-		if q.has("boom"):  # its whole street at once
-			var gone: float = float(q["age"]) - q["boom"].z
-			var mid := Vector2(q["boom"].x, q["boom"].y)
-			var left := look.boom_light * (1.0 - smoothstep(BOOM_SHINES.x, BOOM_SHINES.y, gone)) if gone >= 0.0 else 0.0
+		for b in _bursts(q):  # its whole street at once
+			var gone := float(q["age"]) - b.z
+			var mid := Vector2(b.x, b.y)
+			var left := look.boom_light * (1.0 - smoothstep(_peak().x, _peak().y, gone)) if gone >= 0.0 else 0.0
 			if left > 0.0:
 				out.append(Vector3(mid.x, mid.y, left))
-				for i in 4:
-					var there := mid + Vector2.RIGHT.rotated(TAU * i / 4.0) * BOOM_APART
+				for i in BOOM_LAMPS:
+					var there := mid + Vector2.RIGHT.rotated(TAU * i / BOOM_LAMPS) * BOOM_APART
 					out.append(Vector3(there.x, there.y, left * 0.9))
 		for p: Vector2 in q["road"]:
 			var since := float(q["age"]) - takes("FIRE", p.distance_to(from))
