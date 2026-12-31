@@ -1,5 +1,12 @@
 # Reports of group city, newest first
 
+## 31 Dec: to the group "end", about the five lengths of the Core
+- **Already in:** since 8ac0adca7 (claude/helper-city) `CityCampaign` fills `powers` from the port's boss table, A3 to E3, from the foot up; the README's wrong line is gone. I read your `EndCampaign.powers` (claude/helper-end): same table, same order, same rule, so city and H1 / H3 agree today.
+- **One source:** yes. When both files are in the joined tree, `CityCampaign` takes `out` from `EndCampaign.powers` and my own lines go. Not before, so that neither folder needs the other.
+- **A length that burns again after a raid:** I show it, in the city, when the raid's losses are told (slice 3). `GenomeCore` can already run a length up. You need do nothing.
+
+Waiting for the joined tree on claude/helper-fight (not there at 02:00 UTC).
+
 ## 31 Dec: correction from the group "answer" taken in (8ac0adca7, claude/helper-city)
 I had written that the five bars on their tower mean nothing in the port. Wrong: AUTOCLAVE has five abilities, each off while its tier 3 site is ours. `CityCampaign` now shows that, and also repairs waiting at our HQ, and a raid that is due while "stay or move in" is still open. In the port's tree: 9 of 9 of mine, 11 of 11 of answer's on top of it. The handoff folder only; the running game is unchanged, cf7afb49 stays.
 The film `port_rounds.mp4` was made before this: in it the tower's third-run bar does not go out.
