@@ -90,6 +90,11 @@ const FUME_FROM := Vector2(0.75, -0.6)
 
 ## Units whose wreck stands there once a container is on them: nothing of the figure is seen under it.
 var wrecks: Array[int] = []
+## Who is caught half under a container that comes down and is seen there until it goes to pieces: id -> {at: where its feet are (city metres), high: over the
+## road (own heights), basis: how it lies, flat: what is left of its height}. Its lamps blink.
+var pins: Dictionary = {}
+## The digits of those under a container fly so many seconds after it is down.
+var pressed_for := 0.0
 var look: RaidBoardLookData
 ## The highways over the streets (city metres).
 var decks: Array[PackedVector2Array] = []
@@ -112,6 +117,7 @@ var strike := Vector4.ZERO  # the light of a hit (RaidBoardStage.strike)
 var strike_color := Palette.NO_TINT
 var torches: PackedVector4Array = []
 var knocks: Dictionary = {}
+var _pinned: Array[Dictionary] = []  # {body, id, kind, tint, mat, t: seconds until it goes to pieces}
 var _breaking: Array[Dictionary] = []  # {body, mat, rest, age}
 var _surfaces: Dictionary = {}  # [kind, how many] -> the spots its digits come from
 var _pool: ArrayMesh
@@ -131,6 +137,7 @@ func clear() -> void:
 	for q in _breaking:
 		(q["body"] as Node).queue_free()
 	_breaking.clear()
+	_unpin()
 	_bodies.clear()
 	_states.clear()
 	knocks.clear()
@@ -180,6 +187,7 @@ func any_in(area: Rect2) -> bool:
 func place(units: Dictionary, near: float, delta: float) -> void:
 	if not Settings.reduce_effects:
 		_t += delta
+	_let_go(delta)
 	_come_apart(delta)
 	visible = near > 0.01
 	if not visible:
@@ -256,6 +264,9 @@ func break_up(id: int, kind: String, tint: Color, flat: float = 1.0, falls: Dict
 		return false
 	var b: Node3D = _bodies[id]
 	var model: Node3D = b.get_node("Model")
+	if flat < 1.0 and pins.has(id):
+		_pin(id, kind, tint)
+		return true
 	b.scale_object_local(Vector3(1.0 if flat >= 1.0 else SPREAD, flat, 1.0 if flat >= 1.0 else SPREAD))
 	var count: int = falls.get("bits", look.model_bits)
 	var takes: float = falls.get("takes", look.break_seconds)
@@ -285,7 +296,7 @@ func break_up(id: int, kind: String, tint: Color, flat: float = 1.0, falls: Dict
 			at = b.global_position + out * look.box_size.x * lerpf(0.62, 0.8, RaidBoardEffects.luck(i + 29)) * bulk * look.metre
 			thrown = Vector2(out.dot(facing.x), out.dot(facing.y)) * lerpf(0.55, 1.6, RaidBoardEffects.luck(i + 37))
 			paint = Color(tint, 0.5) if i % (UNDER_BOX * 2) == 0 else paint
-		var after := SEEN_FOR + RaidBoardEffects.luck(i + 5) * 0.05 if flat < 1.0 else look.break_flash + look.break_seconds * (clampf(own.y / 1.35, 0.0, 1.0) * 0.7 + 0.3 * RaidBoardEffects.luck(i))
+		var after := SEEN_FOR + RaidBoardEffects.luck(i + 5) * 0.05 + pressed_for if flat < 1.0 else look.break_flash + look.break_seconds * (clampf(own.y / 1.35, 0.0, 1.0) * 0.7 + 0.3 * RaidBoardEffects.luck(i))
 		if not falls.is_empty():  # each stays on the road where it came off
 			var share := clampf((goes * own).x, 0.0, 1.0) * 0.7 + 0.3 * RaidBoardEffects.luck(i)
 			after = takes * share
@@ -305,6 +316,51 @@ func break_up(id: int, kind: String, tint: Color, flat: float = 1.0, falls: Dict
 	_bodies.erase(id)
 	_states.erase(id)
 	return true
+
+
+## Unit `id` lies there with its lamps blinking, half under the container.
+func _pin(id: int, kind: String, tint: Color) -> void:
+	var b: Node3D = _bodies[id]
+	var p: Dictionary = pins[id]
+	var high := look.body_high * bulk * look.metre
+	b.transform = Transform3D((p["basis"] as Basis) * Basis.from_scale(Vector3(1.0, p["flat"], 1.0) * high), Vector3(p["at"].x * look.metre, float(p["high"]) * high, p["at"].y * look.metre))
+	(b.get_node("Model") as Node3D).transform = Transform3D.IDENTITY
+	(b.get_node("Pool") as Node3D).visible = false
+	for burning in ["Flames", "Fumes"]:
+		if b.has_node(burning):
+			(b.get_node(burning) as Node3D).visible = false
+	var mat: ShaderMaterial = _states[id]["mat"]
+	for m: ShaderMaterial in [mat, mat.next_pass]:
+		m.set_shader_parameter(&"from_world", Projection(b.global_transform.affine_inverse()))
+		m.set_shader_parameter(&"sunk", -100.0)
+	mat.set_shader_parameter(&"blink", 1.0)
+	mat.set_shader_parameter(&"flash", 0.0)
+	mat.set_shader_parameter(&"sign_color", tint)
+	_pinned.append({"body": b, "id": id, "kind": kind, "tint": tint, "mat": mat, "t": pressed_for})
+	pins.erase(id)
+	_bodies.erase(id)
+	_states.erase(id)
+
+
+func _unpin() -> void:
+	for q in _pinned:
+		(q["body"] as Node).queue_free()
+	_pinned.clear()
+	pins.clear()
+	pressed_for = 0.0
+
+
+## Whoever lies under a container goes to pieces when his time is up, as everybody does.
+func _let_go(delta: float) -> void:
+	for q in _pinned:
+		q["t"] = float(q["t"]) - delta
+		(q["mat"] as ShaderMaterial).set_shader_parameter(&"strike", strike)
+		(q["mat"] as ShaderMaterial).set_shader_parameter(&"strike_color", strike_color)
+		if float(q["t"]) <= 0.0:
+			_bodies[q["id"]] = q["body"]
+			_states[q["id"]] = {"mat": q["mat"]}
+			break_up(q["id"], q["kind"], q["tint"])
+	_pinned = _pinned.filter(func(q: Dictionary) -> bool: return float(q["t"]) > 0.0)
 
 
 func _come_apart(delta: float) -> void:
@@ -333,6 +389,7 @@ static func _slid(share: float) -> float:
 
 ## Whoever slides and comes apart has done so.
 func fallen() -> void:
+	_unpin()
 	for q in _breaking:
 		if q["slides"] != Vector3.ZERO:
 			(q["body"] as Node).queue_free()
