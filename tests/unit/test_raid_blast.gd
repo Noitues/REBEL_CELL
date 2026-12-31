@@ -126,6 +126,32 @@ func test_wipeout_has_its_own_lists_and_ends() -> void:
 			assert_eq(blast.trails._ribbons.size(), 0)
 
 
+## Its loop is round what is left of the bike, not round the street it flew over or somebody who stands there.
+func test_the_loop_of_a_wipeout_is_round_what_is_left() -> void:
+	var view := _view("first", 32)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.show_frame(33)
+	var blast := _blast(view)
+	_run_until(view, func() -> bool: return view.marks._named != null and view.marks._named.visible)
+	var loop: Rect2 = view.marks._loops_of(view.marks._circled())[0]
+	assert_false(loop.has_point(view.stage.pixel(blast._met_at(blast._run, 7))), "not where the foam had it")
+	assert_lt(loop.size.x, view.size.x * 0.35)
+	for id: int in view.stage.figures._states:
+		assert_false(loop.has_point(view.stage.pixel(view.stage.figures._states[id]["at"])), "%d is not in it" % id)
+	assert_gt(view.stage.bits.flying(), 0, "and the digits are still there")
+
+
+## There is time to read the name before the camera leaves: a first time and a later one.
+func test_every_name_can_be_read() -> void:
+	var view := _view("first", 32)
+	for word: String in ["WIPEOUT", "SPILL", "BUSY HANDS", "BACKFIRE"]:
+		for later: bool in [false, true]:
+			var at := {}
+			for q: Dictionary in view.look.list(StringName(word + ("_LATER" if later else ""))):
+				at[q["do"]] = float(q.get("after", 0.0))
+			assert_gte(at["leave"] - at["name"], 0.99 if later else 1.4, word)
+
+
 func test_the_bike_is_whole_until_it_lies_and_goes_then() -> void:
 	var view := _view("first", 32)
 	view.show_frame(33)

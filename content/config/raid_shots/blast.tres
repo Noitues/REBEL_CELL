@@ -10,20 +10,20 @@ lists = Dictionary[StringName, Array]({
 {"on": "there", "do": "part", "what": "bolt", "aim": 0.25},
 {"on": "there", "after": 0.25, "do": "spring"},
 {"on": "contact", "do": "hush", "look": "victim", "by": 0.45, "round": 75.0},
-{"on": "settled", "after": 0.3, "do": "name"},
-{"on": "settled", "after": 1.25, "do": "hush", "by": 0.0},
-{"on": "settled", "after": 1.25, "do": "leave", "to": 0.55},
-{"on": "settled", "after": 1.25, "do": "out"}
+{"on": "settled", "after": 0.1, "do": "name"},
+{"on": "settled", "after": 1.55, "do": "hush", "by": 0.0},
+{"on": "settled", "after": 1.55, "do": "leave", "to": 0.55},
+{"on": "settled", "after": 1.55, "do": "out"}
 ],
 &"WIPEOUT_LATER": [
 {"on": "called", "do": "look", "look": "victim", "wide": 185.0, "at": Vector2(0.47, 0.62), "to": 0.55},
 {"on": "there", "do": "part", "what": "bolt", "aim": 0.15},
 {"on": "there", "after": 0.15, "do": "spring"},
 {"on": "contact", "do": "hush", "look": "victim", "by": 0.45, "round": 75.0},
-{"on": "settled", "after": 0.3, "do": "name"},
-{"on": "settled", "after": 1.0, "do": "hush", "by": 0.0},
-{"on": "settled", "after": 1.0, "do": "leave", "to": 0.55},
-{"on": "settled", "after": 1.0, "do": "out"}
+{"on": "settled", "after": 0.1, "do": "name"},
+{"on": "settled", "after": 1.15, "do": "hush", "by": 0.0},
+{"on": "settled", "after": 1.15, "do": "leave", "to": 0.55},
+{"on": "settled", "after": 1.15, "do": "out"}
 ],
 &"BUSY HANDS": [
 {"on": "called", "do": "part", "what": "work"},
@@ -74,7 +74,7 @@ lists = Dictionary[StringName, Array]({
 {"on": "called", "after": 0.77, "do": "look", "look": "maker", "wide": 150.0, "at": Vector2(0.5, 0.5), "to": 0.2, "ease": "in"},
 {"on": "called", "after": 0.97, "do": "look", "look": "victim", "wide": 116.0, "at": Vector2(0.5, 0.58), "to": 0.23, "ease": "out"},
 {"on": "contact", "do": "hush", "look": "victim", "by": 0.32, "round": 60.0},
-{"on": "settled", "after": 0.3, "do": "name"},
+{"on": "settled", "after": 0.15, "do": "name"},
 {"on": "settled", "after": 1.6, "do": "hush", "by": 0.0},
 {"on": "settled", "after": 1.6, "do": "leave", "to": 0.55},
 {"on": "settled", "after": 1.6, "do": "out"}
@@ -84,7 +84,7 @@ lists = Dictionary[StringName, Array]({
 {"on": "called", "do": "spring"},
 {"on": "called", "after": 0.2, "do": "look", "look": "victim", "wide": 116.0, "at": Vector2(0.5, 0.58), "to": 0.5},
 {"on": "contact", "do": "hush", "look": "victim", "by": 0.32, "round": 60.0},
-{"on": "settled", "after": 0.3, "do": "name"},
+{"on": "settled", "after": 0.15, "do": "name"},
 {"on": "settled", "after": 1.2, "do": "hush", "by": 0.0},
 {"on": "settled", "after": 1.2, "do": "leave", "to": 0.55},
 {"on": "settled", "after": 1.2, "do": "out"}
@@ -146,7 +146,9 @@ numbers = Dictionary[StringName, float]({
 &"WIPE_BOLT": 8.0,
 &"WIPE_BOLTS": 0.25,
 &"WIPE_BITS": 130.0,
-&"WIPE_LASTS": 1.9,
+&"WIPE_LASTS": 2.6,
+&"WIPE_LOOP": 0.36,
+&"WIPE_RISEN": 1.2,
 &"WIPE_KNOCK": 1.0,
 &"WIPE_LANDS": 0.8,
 &"WIPE_SPARKS": 26.0,

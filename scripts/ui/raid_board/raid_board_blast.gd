@@ -157,13 +157,17 @@ func facts() -> Dictionary:
 	return {"contact": meets - _t, "settled": meets + _tumble.lands() + _tumble.slides - _t}
 
 
+## Round what is left of them: it came off where they slid, and has risen over it.
 func loop_round(combo: Dictionary) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	if _run.is_empty() or combo["word"] != "WIPEOUT":
 		return out
+	var body := view.stage.px(_high())
 	for id: int in _run["us"]:
-		out.append(_met_at(_run, id))
-		out.append(_end_of(_run, id))
+		var slid: Vector2 = _end_of(_run, id) - _run["way"][id] * _tumble.slide * _high() * 0.5
+		var over := view.stage.pixel(slid) + Vector2.UP * body * _n(&"WIPE_RISEN")
+		for side: Vector2 in [Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT, Vector2.UP]:
+			out.append(view.stage.city_point(over + side * body * _n(&"WIPE_LOOP")))
 	return out
 
 
