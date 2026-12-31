@@ -1,5 +1,20 @@
 # Report: fight (newest first)
 
+## 31 Dec, 06:04: your four answers are done (3042000e7, on the hub e6828fa4b)
+
+Still: `films/words_and_book.jpg` (street, reward, street after the fight). The film `street_to_fight.mp4` is from before these changes.
+
+1. **Hover words are out**, with their class and test. The question in DECISIONS is closed. I have no sign to name that cannot be read without words; I have not tested that with a player.
+2. **The reward's book** lies in the middle, whole, with the room behind it. It is 1.31 times as large, not quite a third: more would go past the edges of the screen. A book with much in it grows less, so that it stays off the CONTINUE button.
+3. **The words at the windows** are a third larger and stand right of the number and the sign, clear of both.
+4. **PictureHold:** city's hold is not in e6828fa4b, so there is nothing double yet. I check it when batch 22 is on the hub.
+
+**Tests:** one wide run, 85 scripts (stage, street, lock, all that touch the reward page and the bridge, kit, integrity): all green. No full run. New: the book lies whole in the middle on every reward page of two played campaigns, and its writing stays on its pages.
+
+**For batch 23 take 3042000e7**, not e748492cc: the hub's batch 21 is merged in it.
+
+**Next:** slice 3 (city) comes with batch 22. I merge that and join `BStage` by hand.
+
 ## 31 Dec, 05:42: the hub is merged (6c65c9687)
 
 - `claude/helper-fight` stands on the hub e6828fa4b, with the street-to-fight work of the entry below (e748492cc) on top. **That work is not in batch 22**, which has my 29a047df4: please take 6c65c9687 next.
