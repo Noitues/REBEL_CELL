@@ -1,5 +1,9 @@
 # Reports of the raid-clock helper, newest first
 
+## 2026-12-31, 15:00: the film of all twelve and the 24 stills are pushed
+
+`films/round4/` on this branch, filmed on `63278eb5b`. Your four decisions (BACKFIRE_LATER, the walk, the cutter, `bitten`) are being done now; the next entry has their hash.
+
 ## 2026-12-31: cause before name in my five combos, and the raid's tempo: finished
 
 **Finished hash: `63278eb5b`** on `claude/helper-raid-clock`. The hub `64addcd7c` (batch 27) and answer's `cff2440a0` are merged in. It replaces the WIP `51fa02620`.
@@ -48,7 +52,9 @@ Import clean. All raid tests on the merged tree: 709, 0 failing, 1 pending. The 
 
 **Hooks, own commits:** boxes, hook and wreck (`f7d6485f5`); view, NEXT (`cfbdfa8a1`); event, clock, shared and `go_back` (`8957a5cea`).
 
-**Films:** `films/round4/twelve_first.mp4` and the 24 numbered stills follow in the next push. They are being filmed again on this hash, because three combos are answer's now.
+**Films, all on `63278eb5b`:** `films/round4/twelve_first.mp4` (all twelve in order, 1280), 24 numbered stills beside it (`NNa_cause_*` just before the name, `NNb_name_*` with name and loop), and `sheet_crush_wipeout_spill_busy.jpg`.
+
+**Seen in the stills, not mine:** in `06b_name_stampede` the pack has already run out of the loop; the loop holds mostly dust and light. For answer.
 
 ## 2026-12-31: WIPEOUT and BUSY HANDS polished: finished, for the next critics' round
 
