@@ -266,7 +266,8 @@ func _park(yards: Array[Array]) -> void:
 		for k in lots[lot].size():
 			var i := lots[lot][k]
 			mm.set_instance_transform(k, spots[i])
-			mm.set_instance_custom_data(k, Color(0, RaidBoardEffects.luck(i + 7), 0, 0))  # no way to come
+			var there := 0.0  # no way to come
+			mm.set_instance_custom_data(k, Color(there, RaidBoardEffects.luck(i + 7), 0, 0))
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = mm
 		node.material_override = mat
