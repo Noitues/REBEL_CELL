@@ -95,10 +95,15 @@ func _down() -> void:
 	posts.play(coming, board, near, _round.view.stage.at(_site))
 
 
+## The city gets its own back when the board has gone, not before: both look through one camera, and the board still has the picture.
 func _leave() -> void:
 	over.emit(live.after.aftermath)
 	_round.free.connect(queue_free, CONNECT_ONE_SHOT)
-	coming.let_go(_round.view.model)
+	var give_back := coming.let_go.bind(_round.view.model)
+	if CityRound.fallen(RaidOverRecord.of(board.model, {})):  # this board is not left
+		give_back.call()
+	else:
+		board.left.connect(func(_record: RaidOverRecord) -> void: give_back.call(), CONNECT_ONE_SHOT)  # before the round hears it
 	_round.raid_on(board, _id, _city_after)
 	live.let_go()
 	board.go_pressed.emit()

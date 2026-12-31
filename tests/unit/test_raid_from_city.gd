@@ -36,11 +36,18 @@ func test_from_the_map_to_the_posts_through_the_raid_and_home() -> void:
 	assert_eq(int(live.model.frames[-1]["result"]["hq"]["after"]), after.stand.hq, "the report says what the campaign becomes")
 	assert_eq(_stand.raids, 1, "the campaign it was given is as it was")
 	assert_signal_not_emitted(_trip, "over", "the player looks at the report")
+	var goes := [0, 0]  # pictures while the board goes, and those in which the city was let go already: it would take the one camera to its own stand
 	await BoundedWait.until(get_tree(), func() -> bool:
+		if is_instance_valid(_trip) and is_instance_valid(_trip.board) and _trip.board.leaving():
+			goes[0] += 1
+			goes[1] += 0 if _round.view.process_mode == Node.PROCESS_MODE_DISABLED else 1
 		if not _free and _trip.live.model.frames[-1]["phase"] in ["done", "keep"] and not _trip.live._asks_on:
 			_trip.live.play({"do": "step"})
 		return _free, PATIENCE)
 	assert_true(_free, "the city is the player's again")
+	assert_gt(goes[0], 0, "the board takes its time to go")
+	assert_eq(goes[1], 0, "and the city is held until it has gone")
+	assert_eq(_round.view.process_mode, Node.PROCESS_MODE_INHERIT)
 	assert_eq(_overs, 1, "the campaign was told once")
 	assert_true(_round.view.visible)
 	assert_eq(_round.view.model.ours.has(after.site), false, "the site they came for is lost")
