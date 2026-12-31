@@ -90,4 +90,4 @@ func _draw() -> void:
 	var box := _money_box()
 	CityViewSigns.words(self, "$%d" % _credits, Vector2(box.position.x, box.end.y), MONEY_PX, Palette.CELL_ACID)
 	if _loose > 0:
-		CityViewSigns.words(self, "+$%d" % _loose, box.end + Vector2(LOOSE_GAP, 0.0), LOOSE_PX, Palette.STICKER_SAFE)
+		CityViewSigns.words(self, "+$%d" % _loose, box.end + Vector2(LOOSE_GAP, 0.0), LOOSE_PX, Palette.CELL_ACID)

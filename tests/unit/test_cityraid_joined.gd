@@ -81,6 +81,8 @@ func test_a_run_brings_the_raid_to_hand_and_the_city_waits() -> void:
 
 func test_the_raid_over_gives_the_city_back_whole() -> void:
 	var before := _facts(52, [0, 6, 7], [], SITE)
+	before.crew.append({"sign": "OZZY", "cls": "GUNNER", "site": NONE, "from": SITE})
+	before.crew.append({"sign": "JUNO", "cls": "HACKER", "site": NONE, "from": WON})
 	var city := _city(before)
 	var board := RaidBoardView.new()
 	add_child_autofree(board)
@@ -89,6 +91,8 @@ func test_the_raid_over_gives_the_city_back_whole() -> void:
 	board.open(raid, 0)
 	CityMeshes.of_session().prepare_near("works", raid)
 	var after := _facts(52, [0, 7], [1, 6], NONE, true)
+	after.crew.append({"sign": "OZZY", "cls": "GUNNER", "site": NONE, "from": CityViewModel.HOME})
+	after.crew.append({"sign": "JUNO", "cls": "HACKER", "site": NONE, "from": WON})
 	after.health = 5
 	var things := board.stage._place.get_children()
 	var shader := (board.stage._mats["building"] as ShaderMaterial).shader
@@ -116,7 +120,14 @@ func test_the_raid_over_gives_the_city_back_whole() -> void:
 	over.show_at(RaidOver.LOOK.down + 0.01)
 	assert_lt(city.stage.pixel(city.stage.at(SITE)).distance_to(RaidOver.LOOK.near_px), 1.0)
 	assert_true(SITE in city.marks.model.ours, "ours for one last moment")
-	over.show_at(RaidOver.LOOK.dies.y)
+	var pins := city.hand.pins
+	assert_true(pins[2].visible)
+	for at: float in [RaidOver.LOOK.down + 0.01, RaidOver.LOOK.dies.y]:
+		over.show_at(at)
+		assert_lt(pins[3].area().get_center().distance_to(city.stage.pixel(city.stage.at(WON)) + city.look.pin_at), 1.0, "a small photo stays at its place")
+	assert_false(pins[2].visible, "there is none at a place that is lost")
+	assert_eq(city.hand.photos[2].post, "", "and no sign of it on who started there")
+	assert_ne(city.hand.photos[3].post, "")
 	assert_false(SITE in city.marks.model.ours)
 	assert_true(SITE in city.marks.model.gone)
 	over.show_at(over.seconds() - 0.001)

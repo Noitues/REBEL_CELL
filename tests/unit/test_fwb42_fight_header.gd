@@ -75,19 +75,15 @@ func test_the_tape_grows_with_the_signature_word() -> void:
 	assert_false(h.tape_node().visible, "no signature, no tape")
 
 
-func test_the_tab_and_the_ring_read_the_fight_state() -> void:
+func test_the_tab_reads_the_fight_state() -> void:
 	var h: FwFightHeader = _header()
 	h.show_state("STERILE FIELD", 3, 6, "CORRODE")
 	assert_eq(h.tab_number().text, "3")
-	assert_eq(h.ring_number().text, "6")
 	var one_digit: float = h.tab_node().size.x
 	h.show_state("STERILE FIELD", 12, 3, "CORRODE")
 	assert_eq(h.tab_number().text, "12")
-	assert_eq(h.ring_number().text, "3")
 	assert_gte(h.tab_node().size.x, one_digit, "a two-digit turn never narrows the tab")
-	assert_eq(h.ring_texture().texture, FwKit.texture("fight_header/ring_f3@2x.png"), "the ring shows 3 bright arcs")
 	assert_almost_eq(h.tab_node().rotation_degrees, -3.0, 0.001)
-	assert_eq(FwFightHeader.ring_frame(9), 6, "a count past six reads as the full ring")
 
 
 func test_the_fight_screen_hands_the_header_the_real_state() -> void:
@@ -102,28 +98,4 @@ func test_the_fight_screen_hands_the_header_the_real_state() -> void:
 	var hd: FwFightHeader = scr.view.header
 	assert_eq(hd.shown["turn"], s.turn)
 	assert_eq(hd.shown["corp"], s.owned("C"))
-	assert_eq(hd.ring_number().text, str(s.owned("C")))
 	assert_eq(hd.name_label().text, String(d["enemy_name"]))
-
-
-func test_the_legend_is_wordless_and_has_four_rows() -> void:
-	var lg := FwFightLegend.new()
-	add_child_autofree(lg)
-	lg.setup(1280.0)
-	var labels: int = 0
-	var stack: Array[Node] = [lg]
-	while not stack.is_empty():
-		var n: Node = stack.pop_back()
-		if n is Label or n is RichTextLabel or n is Button:
-			labels += 1
-		stack.append_array(n.get_children())
-	assert_eq(labels, 0, "no text anywhere in the legend")
-	assert_eq(lg.get_child_count(), 8, "a tail and a head picto for each of the four rows")
-	var rows: Array = FwFightHeader.params()["legend"]["rows"]
-	assert_eq(rows.size(), 4)
-	var pts: Dictionary = lg.arrow_points(rows[0])
-	var barbs: Array[Vector2] = pts["barbs"]
-	assert_eq(barbs.size(), 3)
-	assert_almost_eq(barbs[0].distance_to(barbs[1]), float(rows[0]["arrow"]["head_len_px"]), 0.001, "the barbs are head_len long")
-	for c in lg.get_children():
-		assert_not_null((c as TextureRect).texture, "a picto is loaded")

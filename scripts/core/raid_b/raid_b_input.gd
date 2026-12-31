@@ -3,7 +3,7 @@ extends RefCounted
 ## What the player does in a raid as plain data, and how the rules take it. A raid's order and the list of what was done in it give the same
 ## raid again (`replay`), so that is all a campaign needs to keep of one.
 ##   {"do": "post", "site": place in [our HQ] + held, "sign"}   {"do": "wall" | "gate", "street"}   {"do": "trap", "corner", "kind"}
-##   {"do": "take_back", "street" | "corner"}   {"do": "drive" | "reroute", "from", "to"}   {"do": "double" | "wire" | "again", "corner"}
+##   {"do": "take_back", "street" | "corner"}   {"do": "drive" | "reroute", "from", "to"}   {"do": "aim", "corner", "to"}   {"do": "double" | "wire" | "again", "corner"}
 ##   {"do": "burn", "card"}   {"do": "container", "street", "off"}   {"do": "spring", "trap" | "feature"}   {"do": "stay", "yes"}
 ##   {"do": "start"}   {"do": "step"}
 ## Streets and corners have the numbers of the raid. After the raid follow {"do": "keep", "work"} and {"do": "nothing"} (`RaidBKeep`).
@@ -93,6 +93,8 @@ static func act(raid: RaidB, move: Dictionary, events: Array[Dictionary] = []) -
 			return ["again", raid.rearm(int(move["corner"]))]
 		"reroute":
 			return ["rerouted", raid.rewire(int(move["from"]), int(move["to"]))]
+		"aim":
+			return ["aimed", raid.aim(int(move["corner"]), int(move["to"]))]
 		"burn":
 			return ["burned", raid.burn(move["card"])]
 		"container":

@@ -55,7 +55,7 @@
    "state": "FIGHT",
    "n": 1,
    "n2": 0,
-   "line": "The first corp wedge under a needle each fight gets 1 MARK (checked at the fight's start and each time the wheel turns; several: the first clockwise from the top needle).",
+   "line": "The first corp wedge under a needle each fight gets 1 MARK.",
    "hook": {
     "trigger": "ON_POINTER_LANDS",
     "filters": [
@@ -195,7 +195,7 @@
    "state": "FIGHT",
    "n": 1,
    "n2": 0,
-   "line": "The first wedge you take each turn acts at once (as the power card BREACH does for every wedge).",
+   "line": "The first wedge you take each turn acts at once.",
    "hook": {
     "trigger": "ON_TAKE",
     "filters": [
@@ -837,7 +837,7 @@
    "state": "INPUT",
    "n": 2,
    "n2": 0,
-   "line": "Skip a card reward: the next fight starts with +2 energy (fight input: enBonus).",
+   "line": "Skip a card reward: the next fight starts with +2 energy.",
    "hook": {
     "trigger": "ON_REWARD",
     "filters": [],

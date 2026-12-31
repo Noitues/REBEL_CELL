@@ -107,6 +107,11 @@ func _play(m: RaidBMap, at: Dictionary, piece: String) -> Dictionary:
 	return {"piece": piece, "kind": kind, "corner": corner, "street": street, "all": all}
 
 
+## Whether our HQ was what they came for, in the last raid or in any other, and stands with `hq` left. Then it is hurt or whole, never fallen.
+static func holds(order: RaidBOrder, hq: int) -> bool:
+	return hq > 0 and (order.streets.last or order.streets.target == order.world.home)
+
+
 func _facts(s: RaidBState) -> Dictionary:
 	var then := aftermath.stand
 	var w := s.order.world
@@ -122,4 +127,4 @@ func _facts(s: RaidBState) -> Dictionary:
 	for t in RaidBTally.of(s.rules, s.combos):
 		combos.append({"word": t.combo.title, "times": t.times})
 	return {"combos": combos, "hq": {"before": _stand.hq, "cost": s.result.cost, "back": s.result.back, "after": then.hq}, "lost_upgrade": aftermath.upgrade,
-		"places": places, "holds": not s.goals.is_empty() and then.hq > 0, "people": people}
+		"places": places, "holds": holds(s.order, then.hq), "people": people}

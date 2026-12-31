@@ -158,7 +158,51 @@ func test_live_fight_draws_every_role() -> void:
 	var gen: Dictionary = FwWheelSvg.layers(m)
 	for role: String in PARITY_ROLES:
 		assert_gt(FwSvgCanon.leaves(String(gen[role])).size(), 0, role)
-	assert_string_contains(String(gen["hub"]), "TURN 2")
+	assert_false(String(gen["hub"]).contains("TURN"), "the calendar says the turn")
+
+
+func test_a_live_wheel_writes_only_what_is_needed() -> void:
+	var c: FwContent = FwContent.shared()
+	var s: FwState = golden_01_turn2(c)
+	var waits := -1
+	var acts := -1
+	for i in s.wedges.size():
+		if s.wedges[i].o != "C" or s.wedges[i].fl:
+			continue
+		s.wedges[i].st["JAM"] = 0
+		s.wedges[i].b = ["AMP"]
+		if s.pointed(i, c.cfg):
+			acts = i
+		else:
+			waits = i
+	var m: Dictionary = FwWheelModel.from_fight(s, c)
+	var gen: Dictionary = FwWheelSvg.layers(m)
+	assert_true(String(gen["wedge_ink_%02d" % waits]).contains(FwWheelSvg.WAITS), "what waits is written at half strength")
+	assert_false(gen.has("wedge_st_%02d" % waits) and String(gen["wedge_st_%02d" % waits]).contains("AMP"), "its tag comes with the mouse")
+	assert_has(FwWheelModel.hidden_tags(m)[int(m["wedges"][waits]["slot"])], "AMP")
+	assert_false(String(gen["wedge_ink_%02d" % acts]).contains(FwWheelSvg.WAITS))
+	assert_true(String(gen["wedge_st_%02d" % acts]).contains("AMP"))
+	s.wedges[waits].st["JAM"] = 9
+	var ink := String(FwWheelSvg.layers(FwWheelModel.from_fight(s, c))["wedge_ink_%02d" % waits])
+	assert_true(ink.contains(String(FwWheelSvg.glyphs()["WV"]["bad"])), "a jammed picture is struck through")
+	assert_true(ink.contains(">9<"), "for so many turns")
+	assert_false(ink.contains("JAMMED"))
+
+
+func test_what_a_fight_leaves() -> void:
+	var c: FwContent = FwContent.shared()
+	var m: Dictionary = FwWheelModel.from_fight(golden_01_turn2(c), c)
+	var rest := FwWheelModel.after_fight(m)
+	var gen: Dictionary = FwWheelSvg.layers(rest)
+	assert_eq(FwSvgCanon.leaves(String(gen["wedge_ink"])).size(), 0, "no picture and no number")
+	assert_true(String(gen["hub"]).contains(">%d<" % int(m["ours_owned"])), "but the count")
+	assert_true(m.has("forecast"), "the fight's own model is as it was")
+	var lost := FwWheelModel.gone_out(rest)
+	for w: Dictionary in lost["wedges"]:
+		assert_eq(String(w["side"]), "corp")
+	assert_eq(lost["ours_owned"], m["ours_owned"])
+	var order := FwWheelModel.ours_from_top({"wedges": [{"side": "ours", "slot": 6}, {"side": "ours", "slot": 11}, {"side": "corp", "slot": 0}, {"side": "ours", "slot": 1}]})
+	assert_eq(order, [1, 11, 6] as Array[int], "from the top down both sides")
 
 
 func test_lab_view_draws_generated_layers() -> void:

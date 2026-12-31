@@ -62,6 +62,7 @@ func test_heat_and_raid_come_as_they_were_shown() -> void:
 			_win(now.runs[place])
 			assert_eq(_g.c.heat, clampi(start + int(now.model.free[place]["heat"]), 0, _g.K.lv("heatMax")), now.runs[place])
 			var line: Dictionary = now.model.free[place]["raid"]
+			assert_true(line.is_empty() or (line["way"] as PackedVector2Array).is_empty(), "nobody knows by which way yet")
 			_g.to_city(false)
 			assert_eq(_g.c.screen == BCampaignState.SCREEN_BRIEF, not line.is_empty(), "%s at %d" % [now.runs[place], start])
 			if not line.is_empty() and _g.c.screen == BCampaignState.SCREEN_BRIEF:
@@ -105,6 +106,16 @@ func test_ground_that_was_lost_comes_before_the_next_of_its_place() -> void:
 	assert_eq(_now().model.scars, [] as Array[int], "the next raid is over")
 	_g.c.raids.clear()
 	assert_false(place in now.model.ours)
+
+
+func test_the_place_won_last_is_known_until_one_is_lost() -> void:
+	assert_eq(_now().model.fresh, CityViewModel.NOWHERE)
+	for id: String in ["A1", "B1"]:
+		_win(id)
+		assert_eq(_now().model.fresh, CityCampaign.place_of(id).x)
+	_g.c.site("A1")["state"] = "taken"
+	_g.c.raids.append({"sitesLost": ["A1"]})
+	assert_eq(_now().model.fresh, CityViewModel.NOWHERE, "nothing to celebrate")
 
 
 func test_their_hq_opens_with_the_hacks() -> void:

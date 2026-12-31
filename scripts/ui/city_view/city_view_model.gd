@@ -24,6 +24,8 @@ var free: Dictionary = {}
 var far: Dictionary = {}
 var gone: Array[int] = []
 var scars: Array[int] = []
+## The place won last, while nothing has been lost since (NOWHERE: none).
+var fresh := NOWHERE
 var fires: Array[int] = []
 ## Ground that can be fought over this campaign: the rest lies darker still.
 var near: Array[int] = []
