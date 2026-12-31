@@ -144,6 +144,11 @@ static func _bake_drop(sv: Variant) -> void:
 			sv.queue_free()
 
 
+## True when card `id` has a face of its own; without one the hand shows a plain plate.
+static func has_art(id: String) -> bool:
+	return not FwKit.card(id).is_empty() and not FwKit.json("vector/%s/layers.json" % id).is_empty()
+
+
 ## The card baked once to a texture (designer 2026-12-06: cards are baked per card, not redrawn per frame). Renders the view in a
 ## transparent SubViewport under `host`, reads it back and caches the ImageTexture by id. Null when the card is unknown.
 static func baked_texture(host: Node, p_id: String) -> Texture2D:

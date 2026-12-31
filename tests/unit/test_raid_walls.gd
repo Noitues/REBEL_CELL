@@ -221,10 +221,12 @@ func test_the_panel_key_stops_the_blow_and_loses_nothing() -> void:
 # --- works ----------------------------------------------------------------------------------
 
 func test_a_gate_ends_open_or_shut_however_it_is_seen() -> void:
-	for q: Array in [["works", 1, [], 1.0], ["works", 11, [], 0.0], ["gatecrowd", 4, [54, 55], 0.0]]:
+	for q: Array in [["works", 1, [], 1.0], ["works", 11, [], 0.0], ["gateplan", 1, [146, 147], 1.0], ["gatecrowd", 4, [54, 55], 0.0]]:
 		var gates: Dictionary = _ends_the_same(q[0], q[1])["gates"]
 		assert_gt(gates.size(), 0)
 		for e: int in gates:
+			if q[0] == "gateplan" and not e in q[2]:
+				continue
 			assert_eq(gates[e]["open"], q[3], "%s %d street %d" % [q[0], q[1], e])
 			assert_false(gates[e]["torn"])
 

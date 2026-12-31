@@ -25,6 +25,8 @@ var jam: RaidBoardJam
 var arrows: RaidBoardArrows
 var _model: RaidBoardModel
 var _signs: Dictionary = {}  # "KIND corner" -> {node, t, dying}
+## What a part says of a sign ("KINDcorner", its node's name) down in the street: {big: of its size there, kerb: how far from the middle of the crossing it stands instead of KERB, flash: 0 to 1 white}.
+var told: Dictionary = {}
 var _darks: Dictionary = {}  # corner -> metres it has run
 ## The same as a part has it (RaidBoardDark), as long as it says so.
 var dark_told: Dictionary = {}
@@ -61,6 +63,7 @@ func open(p_model: RaidBoardModel, yard_cars: Array[Array] = []) -> void:
 	_signs.clear()
 	_darks.clear()
 	dark_told.clear()
+	told.clear()
 	arrows.open(p_model)
 	walls.open(p_model)
 	boxes.open(p_model)
@@ -161,12 +164,20 @@ func _grow(q: Dictionary) -> void:
 	var s := maxf(0.0, float(q["t"]) / POP)
 	if String((q["node"] as Node).name).begins_with("JAM"):
 		((q["node"] as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter(&"sign_color", jam.lamp(int(q["at"])))
-	_lean(q["node"], int(q["at"]), maxf(0.01, s * (1.0 + 0.35 * sin(s * PI))))
+	_lean(q["node"], int(q["at"]), maxf(0.01, s * (1.0 + 0.35 * sin(s * PI))), told.get(String((q["node"] as Node).name), {}))
 
 
 ## City point `p` in the world, `y` metres up.
 func world(p: Vector2, y: float = 0.0) -> Vector3:
 	return Vector3(p.x, y, p.y) * look.metre
+
+
+## Where sign `called` (its node's name) stands in the world; INF: there is none.
+func sign_at(called: String) -> Vector3:
+	for q: Dictionary in _signs.values():
+		if String((q["node"] as Node).name) == called:
+			return (q["node"] as Node3D).position
+	return Vector3.INF
 
 
 # --- signs ---------------------------------------------------------------------------------
@@ -183,14 +194,15 @@ func _put_sign(kind: String, n: int) -> MeshInstance3D:
 
 
 ## Sign `node` stands by corner `n`, turned to the camera, `tall` of its height.
-func _lean(node: Node3D, n: int, tall: float) -> void:
+func _lean(node: Node3D, n: int, tall: float, says: Dictionary = {}) -> void:
 	var upright := Basis(facing.x, Vector3.UP, facing.x.cross(Vector3.UP))
 	var turned := upright.get_rotation_quaternion().slerp(facing.get_rotation_quaternion(), SIGN_UP) * Quaternion(Vector3.UP, SIGN_TURN)
 	if low > 0.0:
 		turned = turned.slerp(upright.get_rotation_quaternion() * Quaternion(Vector3.UP, SIGN_TURN), low)  # in the street it stands
-	var share := lerpf(bulk * bulk, minf(bulk * bulk, look.low_sign), low)
+	var share := lerpf(bulk * bulk, minf(bulk * bulk, look.low_sign), low) * lerpf(1.0, says.get("big", 1.0), low)
+	((node as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter(&"flash", float(says.get("flash", 0.0)))
 	node.basis = Basis(turned).scaled(Vector3.ONE * tall * look.prop_high * share * look.metre)
-	node.position = world(_model.corners[n]) + facing.x * lerpf(look.prop_side * share, -look.road_half * KERB, low) * look.metre + ahead()
+	node.position = world(_model.corners[n]) + facing.x * lerpf(look.prop_side * share, -look.road_half * float(says.get("kerb", KERB)), low) * look.metre + ahead()
 
 
 # --- the way back --------------------------------------------------------------------------

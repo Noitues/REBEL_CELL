@@ -6,9 +6,9 @@ extends RefCounted
 const VERSION := 1
 
 var site := ""
-## The tier of its site, and its place among the sites of that tier (by their ids): together they say where in the city it lies.
 var tier := 1
-var order := 0
+## Where in the city its site lies (`CityCampaign.place_of`): (the city's place, which stretch of its street, from 0).
+var place := Vector2i(CityViewModel.NOWHERE, 0)
 var corp := ""
 ## The run at their HQ: it has no street of a site.
 var at_their_hq := false
@@ -33,15 +33,10 @@ static func of(s: BCampaignSession) -> RunOnStreet:
 	r.site = st.site_id
 	r.corp = s.c.corp.to_lower()
 	r.at_their_hq = st.boss
-	var same: Array = []
+	r.place = CityCampaign.place_of(st.site_id)
 	for q: Dictionary in s.c.sites:
 		if String(q["id"]) == st.site_id:
 			r.tier = int(q["tier"])
-	for q: Dictionary in s.c.sites:
-		if int(q["tier"]) == r.tier:
-			same.append(String(q["id"]))
-	IdSort.sort_ids(same)
-	r.order = maxi(0, same.find(st.site_id))
 	r.graph = graph_of(st)
 	r.current = str(st.pos) if st.pos >= 0 else ""
 	for id in st.path:

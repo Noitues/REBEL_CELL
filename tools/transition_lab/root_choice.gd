@@ -1,27 +1,15 @@
 class_name RootChoice
-extends CanvasLayer
+extends WaitingChoice
 ## Lab: a choice that waits at our HQ (G2). The house's coin on the map grows into the wheel /root on panels' HQ page, the chosen sticker is
 ## slapped onto its wedge, the wedge changes from there outwards, and the wheel shrinks back into the house. An upgrade goes the same way.
-## The page is panels' (`HqPage`); here is only what moves between it and the city. It reads and writes no game state: `apply` does.
-
-## Back in the city; `made`: all that waited has been chosen.
-signal done(made: bool)
-## It sets out for the city now.
-signal leaving(made: bool)
+## The page is panels' (`HqPage`); here is only what moves between it and the city.
 
 const CHANGE := preload("res://tools/transition_lab/root_change.gdshader")
 
-var look := RootChoiceLook.new()
-var panels: PanelLayer
-## (of, at, id): the game takes the choice; afterwards the panels' facts tell it.
-var apply := Callable()
 ## Where our HQ stands on the screen now, and how large its coin is.
 var coin_at := Callable()
 var coin_r := 24.0
 
-var phase: StringName = &""
-var _t := 0.0
-var _made := false
 var _coin := Control.new()
 var _wheel: RootWheel = null
 ## The slap plays on two wheels of our own: as it was, over as it is. The page is quiet meanwhile, but for its frame.
@@ -33,136 +21,51 @@ var _from := Vector2.ZERO
 var _goal := Vector2.ZERO
 var _wedge := -1
 var _wheel_at := Vector2.ZERO
-var _falling: Array[Control] = []
-var _fall_from: Array[float] = []
-var _flash := Control.new()
 var _slot := Rect2()
 
 
-## Sits on `p_panels`, so that a press reaches it before the page.
 static func mount(p_panels: PanelLayer) -> RootChoice:
 	var c := RootChoice.new()
-	c.panels = p_panels
-	c.layer = PanelLayer.LAYER + 1
-	p_panels.add_child(c)
-	p_panels.picked.connect(c._picked)
+	c._mount(p_panels)
 	return c
 
 
 func _init() -> void:
+	super()
 	name = "RootChoice"
-	for c: Control in [_flash, _coin]:
-		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		c.visible = false
-		add_child(c)
+	_coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_coin.visible = false
+	add_child(_coin)
 	_coin.draw.connect(_draw_coin)
-	_flash.draw.connect(_draw_flash)
 
 
-## Opens what waits: &"root" or &"upgrade".
-func open(of: StringName) -> void:
-	if phase != &"":
-		return
-	_made = false
-	panels.open(&"hq", of)
-	if panels.current != &"hq":
-		return
-	_carry()
-	_begin(&"grow")
+func _panel() -> StringName:
+	return &"hq"
 
 
 func _page() -> HqPage:
 	return panels.page() as HqPage
 
 
-func _begin(p: StringName) -> void:
-	phase = p
-	_t = 0.0
-	if not Motion.animating():
-		_finish()
-	else:
-		_show()
+func _slap_seconds() -> float:
+	return look.slam + look.stop + maxf(look.swing, look.change) + look.stand
 
 
-func _seconds() -> float:
-	match phase:
-		&"grow", &"deal":
-			return maxf(look.grow, look.deal_at + look.deal_apart * 2.0 + look.deal)
-		&"slam":
-			return look.slam + look.stop + maxf(look.swing, look.change) + look.stand
-		&"home":
-			return look.home
-	return 0.0
-
-
-func _process(dt: float) -> void:
-	if phase == &"choose":
-		var p := _page()
-		if p != null and panels.current == &"hq":
-			_hand = p.hand if p.hand != null else _hand
-		else:  # closed, or turned over to another panel: the choice goes on waiting
-			_leave(panels.current == &"")
-		return
-	if phase == &"":
-		return
-	_t += dt
-	if _t >= _seconds():
-		_finish()
-	else:
-		_show()
-
-
-## A press ends what moves. It counts for what is under it, but never chooses the next thing.
-func _input(event: InputEvent) -> void:
-	if phase in [&"", &"choose"] or not MotionSkip.pressed(event):
-		return
-	var slapped := phase == &"slam"
-	_finish()
-	if slapped and phase in [&"deal", &"choose"]:
-		_finish()
-		get_viewport().set_input_as_handled()
-	elif phase == &"home":
-		_finish()
-
-
-## What moves is at its end; what follows begins.
-func _finish() -> void:
-	match phase:
-		&"grow", &"deal":
-			_t = _seconds()
-			_show()
-			_drop_carried()
-			panels.finish()
-			phase = &"choose"
-		&"slam":
-			_t = _seconds()
-			_show()
-			_clear_slap()
-			panels.refresh()
-			if _page() != null and not _page().facts.choice.is_empty():  # the other one that waits
-				_page().turn_to(HqPage.RAID)
-				_begin(&"deal")
-			else:
-				_made = true
-				_leave(true)
-		&"home":
-			phase = &""
-			panels.close_now()
-			_drop_carried()
-			done.emit(_made)
+func _watch() -> void:
+	_hand = _page().hand if _page().hand != null else _hand
 
 
 func _leave(to_city: bool) -> void:
 	_hand = null
-	if not to_city:
-		phase = &""
-		done.emit(false)
-		return
-	leaving.emit(_made)
-	_carry()
-	if panels.current != &"":
-		panels.close()
-	_begin(&"home")
+	super(to_city)
+
+
+## The other one that waits.
+func _next() -> bool:
+	if _page() == null or _page().facts.choice.is_empty():
+		return false
+	_page().turn_to(HqPage.RAID)
+	return true
 
 
 # --- the coin and the wheel -------------------------------------------------------------------------
@@ -224,37 +127,11 @@ func _draw_coin() -> void:
 
 # --- the slap ---------------------------------------------------------------------------------------
 
-func _offers() -> Array[PanelOffer]:
-	var out: Array[PanelOffer] = []
-	if _page() != null:
-		for c in _page().rest.get_children():
-			if c is PanelOffer and not c.is_queued_for_deletion():
-				out.append(c)
-	return out
-
-
-func _picked(of: StringName, at: Variant, id: String) -> void:
-	if phase != &"choose":
-		return
-	if id == "":  # none of them
-		apply.call(of, at, id)
-		_made = true
-		_leave(true)
-		return
+func _take(of: StringName, at: Variant, id: String) -> void:
 	var p := _page()
-	_clear_slap()
 	for o in _offers():
 		if of == &"root" or o.visible == false:
-			var c := PanelOffer.new(o.thing, o.n)
-			c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			c.position = o.position
-			c.lifted = of == &"root" and String(o.thing["sign"]["id"]) == id
-			c.modulate.v = 1.0 if c.lifted else HqPage.OFFER_REST
-			add_child(c)
-			UiTheme.apply(c)
-			_falling.append(c)
-			_fall_from.append(c.position.y)
-			o.visible = false
+			_let_fall(o, of == &"root" and String(o.thing["sign"]["id"]) == id)
 	if of == &"root":
 		_wedge = int(at)
 		var thing: Dictionary = _hand.thing if is_instance_valid(_hand) else {"sign": {"of": "root", "id": id}}
@@ -288,20 +165,16 @@ func _picked(of: StringName, at: Variant, id: String) -> void:
 
 
 func _clear_slap() -> void:
-	for c: Control in _falling + ([_was, _now, _sticker] as Array[Control]):
+	super()
+	for c: Control in [_was, _now, _sticker] as Array[Control]:
 		if c != null:
 			c.queue_free()
-	_falling = []
-	_fall_from = []
 	_was = null
 	_now = null
 	_sticker = null
 	_wedge = -1
-	_flash.visible = false
-	if _page() != null:
-		_page().position = Vector2.ZERO
-		if _page().wheel != null:
-			_page().wheel.visible = true
+	if _page() != null and _page().wheel != null:
+		_page().wheel.visible = true
 
 
 func _draw_flash() -> void:
@@ -327,10 +200,7 @@ func _slap(t: float) -> void:
 	_flash.queue_redraw()
 	var p := _page()
 	p.position = Vector2(0, look.knock * (1.0 if hit >= 0.0 and after < 0.0 else 0.0))
-	for i in _falling.size():
-		var f := clampf(hit / look.fall, 0.0, 1.0)
-		_falling[i].position.y = _fall_from[i] + look.fall_far * f * f
-		_falling[i].visible = f < 1.0
+	_fall(hit)
 	if _was == null:
 		return
 	var out := _was.sticker_at(_wedge) - _was.size * 0.5
@@ -345,21 +215,3 @@ func _slap(t: float) -> void:
 	_sticker.radius = _was.sticker_r() * (lerpf(StickerHand.LIFT, look.flat, down * down) if hit < 0.0 else lerpf(look.flat, 1.0, clampf(after / look.change * 2.0, 0.0, 1.0)))
 	_sticker.at = _from.lerp(goal, down)
 	_sticker.modulate.a = 1.0 - smoothstep(0.5, 0.8, change)
-
-
-func _show() -> void:
-	if phase in [&"slam", &"deal", &"home"] and _page() != null:
-		_page().lens.drop()  # the pointer lies on the wheel only because it threw the sticker
-	match phase:
-		&"grow", &"deal":
-			if phase == &"grow":
-				_fly(1.0 - pow(1.0 - clampf(_t / look.grow, 0.0, 1.0), 3.0))
-			var all := _offers()
-			for i in all.size():
-				var v := clampf((_t - look.deal_at - i * look.deal_apart) / look.deal, 0.0, 1.0)
-				all[i].modulate.a = v
-				all[i].scale = Vector2.ONE * lerpf(1.25, 1.0, v * v)
-		&"slam":
-			_slap(_t)
-		&"home":
-			_fly(1.0 - smoothstep(0.0, 1.0, _t / look.home))
