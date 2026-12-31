@@ -242,7 +242,7 @@ func _world(p: Vector2) -> Vector3:
 	return Vector3(p.x, 0.0, p.y) * view.look.metre
 
 
-## The black track of its locked wheels on the road: up to where the foam has it, until the foam lies on it; then where it slides on its side.
+## The black track of its locked wheels on the road: up to where the foam has it, until the foam lies on it; then the furrow through the foam where it slides on its side.
 func _draw_track(id: int, t: float) -> void:
 	var way: Vector2 = _run["way"][id]
 	var from: Vector2 = _run["from"][id] - way * _high() * _n(&"WIPE_SKID")
@@ -258,5 +258,5 @@ func _draw_track(id: int, t: float) -> void:
 		for k in TRACK_POINTS if seen else 0:
 			var back := k / float(TRACK_POINTS - 1)
 			var weaves := sin(back * PI * 1.5 + i * 0.5) * _high() * 0.07 + (i - 0.5) * _high() * (0.4 if t >= lands else 0.0)
-			pts.append(_world(head.lerp(from, back) + way.orthogonal() * weaves) + Vector3.UP * TRACK_HIGH)
+			pts.append(_world(head.lerp(from, back) + way.orthogonal() * weaves) + Vector3.UP * (TRACK_HIGH if t < lands else _n(&"WIPE_FURROW") * _high() * view.look.metre))
 		trails.draw("%d %d" % [id, i], pts, _n(&"WIPE_SKID_WIDE") * _high() * view.look.metre, Palette.INK, Vector3.UP)
