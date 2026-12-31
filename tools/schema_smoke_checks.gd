@@ -10,6 +10,8 @@ func run() -> int:
 		+ _raid_board_look() \
 		+ _raid_end_look() \
 		+ _levels_config() \
+		+ _root_way_look() \
+		+ _level_way_look() \
 		+ _city_news_look() \
 		+ _run_end_look() \
 		+ _opening_look() \
@@ -2206,6 +2208,34 @@ func _raid_board_look() -> int:
 	bad.ground = PackedColorArray()
 	bad.metre = 0.0
 	print("Raid board look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
+func _level_way_look() -> int:
+	var fails := 0
+	var lk := LevelWayLookData.shipped()
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := LevelWayLookData.new()
+	bad.home = 0.0
+	bad.print_over = Vector2.ONE
+	print("Level way look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
+func _root_way_look() -> int:
+	var fails := 0
+	var lk := RootWayLookData.shipped()
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := RootWayLookData.new()
+	bad.slam = 0.0
+	bad.house = Vector2.ONE
+	print("Root way look, bad values (expect 2): ", bad.validate().size())
 	if bad.validate().size() != 2:
 		fails += 1
 	return fails

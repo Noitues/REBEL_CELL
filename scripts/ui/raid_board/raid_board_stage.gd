@@ -71,6 +71,10 @@ var _sunk := Vector3.ZERO
 ## The room of the screen the raid keeps to (px at 1080p): less than all of it while panels stand there.
 var safe := Vector4.ZERO
 var bulk := 1.0
+## Warm lights in the street that parts put there and take away: key -> world x, z, how far each reaches (world units), how strong (as a fire's).
+var lamps: Dictionary = {}
+## Shots, and the light they throw.
+var gunfire: RaidBoardGunfire
 ## How else than usual the camera stands down in the street (degrees): turned by x, lower by y.
 var stand := Vector2.ZERO
 var _air := ColorRect.new()
@@ -137,6 +141,8 @@ func _init(p_look: RaidBoardLookData) -> void:
 	figures.bits = bits
 	figures.pulled.connect(effects.tug)  # JOIN (acts): the foam stretches as one pulls at it
 	_view.add_child(figures)
+	gunfire = RaidBoardGunfire.new(look)
+	_view.add_child(gunfire)
 	_view.add_child(bits)
 	_all(&"far_light", look.far_light)
 	_all(&"focus_fall", look.far_fall * look.metre)
@@ -193,6 +199,8 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2, near: CityNear = null) 
 	figures.lamps = mesher.lamps
 	works.open(model)
 	figures.clear()
+	gunfire.clear()
+	lamps.clear()
 	bits.clear()
 	stickers.clear()
 	unhush()
@@ -601,6 +609,7 @@ func _shadow(boxes: PackedVector4Array, ways: PackedVector4Array) -> void:
 func _process(delta: float) -> void:
 	works.seen = smoothstep(0.0, GATE_SEEN, near())
 	works.advance(delta)
+	gunfire.advance(delta)
 	_fade_strike(delta)
 	if _hush_kept:
 		var share := 1.0 if Settings.reduce_motion else 1.0 - exp(-delta * HUSH_FOLLOW / look.hush_in)
@@ -688,7 +697,10 @@ func reach_of(z: Dictionary) -> float:
 
 ## A fire lights each corner it burns on, as the flames reach it.
 func _glow(list: Array) -> PackedVector4Array:
-	var out := PackedVector4Array()
+	var out := gunfire.lights()
+	for lamp: Vector4 in lamps.values():
+		if out.size() < SPOTS:
+			out.append(lamp)
 	for z: Dictionary in list:
 		var from := model.corners[int(z["at"])]
 		for n: float in z["area"]:

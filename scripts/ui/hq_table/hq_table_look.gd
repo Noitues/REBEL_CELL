@@ -141,6 +141,10 @@ extends Resource
 ## The label-maker strips with the numbers: where the row starts, the gap, the height, the letters, and how askew each lies.
 @export var strips_at := Vector2(18, 12)
 @export var strip_gap := 14.0
+## Beside an open book they stand one below the other: where, how far apart, and how large.
+@export var strips_beside := Vector2(5, 96)
+@export var strips_down := 46.0
+@export_range(0.0, 1.0) var strips_small := 0.72
 @export var strip_high := 38.0
 @export var strip_px := 24
 ## How askew a new one lies when a number changes.

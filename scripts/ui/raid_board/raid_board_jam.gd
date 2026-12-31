@@ -28,7 +28,7 @@ const UP := 2.0
 const OUT := 3.0
 
 var look: RaidBoardLookData
-## Corner -> {node, mat, front: metres it has run, age: seconds since the trap went off, contact: when its first cars touch, dying, left}.
+## Corner -> {node, mat, spots: its cars as in pile(), front: metres it has run, age: seconds since the trap went off, contact: when its first cars touch, dying, left}.
 var piles: Dictionary = {}
 var _props: RaidBoardProps
 var _model: RaidBoardModel
@@ -175,9 +175,8 @@ func pile(z: Dictionary, jump: bool) -> Dictionary:
 	mm.mesh = _car
 	GlLight.fill(mm, spots.size())
 	for i in spots.size():
-		var d: Vector2 = spots[i][1]
-		mm.set_instance_transform(i, Transform3D(Basis(Vector3(d.y, 0, -d.x), Vector3.UP, Vector3(d.x, 0, d.y)).scaled(Vector3.ONE * look.car_long * look.metre), _props.world(spots[i][0], 1.4)))
-		mm.set_instance_custom_data(i, Color(spots[i][2], RaidBoardEffects.luck(i + 7), spots[i][3], 0))
+		mm.set_instance_transform(i, stands(spots[i]))
+		mm.set_instance_custom_data(i, told(spots[i], i))
 	var mat := ShaderMaterial.new()
 	mat.shader = CAR
 	mat.render_priority = RaidBoardProps.ORDER
@@ -189,7 +188,18 @@ func pile(z: Dictionary, jump: bool) -> Dictionary:
 	node.material_override = mat
 	node.custom_aabb = AABB(Vector3.ONE * -2000.0, Vector3.ONE * 4000.0)
 	add_child(node)
-	return {"node": node, "mat": mat, "shine": shine, "front": RaidBoardProps.ALL if jump else -look.hit_hold * look.spread_speed, "age": RaidBoardProps.ALL if jump else 0.0, "contact": contact(), "dying": false, "left": RaidBoardProps.POP}
+	return {"node": node, "spots": spots, "mat": mat, "shine": shine, "front": RaidBoardProps.ALL if jump else -look.hit_hold * look.spread_speed, "age": RaidBoardProps.ALL if jump else 0.0, "contact": contact(), "dying": false, "left": RaidBoardProps.POP}
+
+
+## How the car at `spot` (as in pile()) stands in the world.
+func stands(spot: Array) -> Transform3D:
+	var d: Vector2 = spot[1]
+	return Transform3D(Basis(Vector3(d.y, 0, -d.x), Vector3.UP, Vector3(d.x, 0, d.y)).scaled(Vector3.ONE * look.car_long * look.metre), _props.world(spot[0], 1.4))
+
+
+## What the shader is told of car `i` at `spot`; `away`: it is not drawn.
+static func told(spot: Array, i: int, away: bool = false) -> Color:
+	return Color(spot[2], RaidBoardEffects.luck(i + 7), spot[3], 1.0 if away else 0.0)
 
 
 ## The jam at corner `n` as it is from close, added to `spots` as pile() has them: four that met in the middle, and full lanes behind them.

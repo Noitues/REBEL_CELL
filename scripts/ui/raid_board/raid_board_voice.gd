@@ -23,6 +23,7 @@ var _shove := INF  # seconds since the one in front shoved at what is in its way
 var _panics := false  # it is dark where they are: they do not know where it comes from
 var _glances := -1  # whose torch swings aside before the order, and since when
 var _glance := INF
+var _burst := false  # the crowd has broken loose
 var _touch: Dictionary = {}  # unit id -> true: this step it meets those who run, and has not yet
 
 
@@ -43,6 +44,9 @@ func _rest() -> void:
 	_file.clear()
 	_stride.clear()
 	_shove = INF
+	_burst = false
+	view.stage.figures.glow_at = Vector4.ZERO
+	view.stage.lamps.erase(&"loose")
 	_panics = false
 	_glances = -1
 	_glance = INF
@@ -303,6 +307,8 @@ func advance(delta: float) -> void:
 		return
 	_t += delta
 	var first: float = _hears.values().min()
+	if not _pack.is_empty() and view.at_event():
+		_break_loose()
 	view.stage.props.arrows.written = _n(&"ARROWS_LONG") * clampf((_t - first - _turn() + _n(&"TURN_ABOUT") * 0.5) / _n(&"ARROWS_WRITE"), 0.0, 1.0)
 	if _t > turned() + _n(&"ARROWS_WRITE") + (RaidBoardMarks.CREEP / _n(&"WALK_OFF") if _pack.is_empty() else _n(&"RUN_TAKES")):
 		finishes()
@@ -311,6 +317,26 @@ func advance(delta: float) -> void:
 func finishes() -> void:
 	_rest()
 	view.stage.props.arrows.written = INF
+
+
+## The lamps of what was in their way are behind them, and at the corner the street bursts as they break loose.
+func _break_loose() -> void:
+	var from := view.stage.props.world(_run_way[0], _n(&"LOOSE_HIGH"))
+	var strong := smoothstep(0.0, turned(), _t) * smoothstep(0.0, 0.5, view.stage.near())
+	view.stage.figures.glow_at = Vector4(from.x, from.y, from.z, _n(&"LOOSE_REACH") * view.look.metre)
+	view.stage.figures.glow_color = view.look.lamp.srgb_to_linear() * _n(&"LOOSE_LIGHT") * strong
+	var gone := maxf(0.0, _t - turned())  # they run out of it
+	var corner := view.stage.props.world(view.marks.spots().get(_pack[0], _run_way[0]))
+	view.stage.lamps[&"loose"] = Vector4(corner.x, corner.z, _n(&"LOOSE_STREET") * view.look.metre, _n(&"LOOSE_STRONG") * strong * lerpf(1.0, 0.6, smoothstep(0.2, 1.2, gone)))
+	if _burst or _t < turned() + _n(&"RUN_STARTS") * 0.5:
+		return
+	_burst = true
+	var debris := view.stage.props.debris
+	var at := view.stage.props.world(view.marks.spots().get(_pack[0], _run_way[0]))
+	var way := (_run_way[1] - _run_way[0]).normalized()
+	debris.flash(at, _n(&"LOOSE_FLASH"), view.look.lamp)
+	debris.dust(at, _n(&"LOOSE_DUST"))
+	debris.throw(at, int(_n(&"LOOSE_LITTER")), "RAM", Vector3(way.x, 0.0, way.y))
 
 
 ## They stand as they stood until they hear it; nobody spins on the spot; a truck cannot turn there, it backs away.
@@ -380,11 +406,18 @@ func _flees(id: int, q: Dictionary, spot: Vector2) -> void:
 		q["at"] = spot
 		return
 	var place: Vector2 = _file[id]
-	var at := _on_way(_run_way, Vector2(place.x + gone, place.y + _n(&"JOSTLE_FAR") * sin(t * _n(&"JOSTLE_FAST") + id * 2.4)))
+	var at := _on_way(_run_way, Vector2(place.x + gone, place.y + _n(&"JOSTLE_FAR") * (0.45 if q["unit"]["kind"] == "COMMANDER" else 1.0) * sin(t * _n(&"JOSTLE_FAST") + id * 2.4)))
 	q["at"] = at
 	q["look"] = _heads(_run_way, place.x + gone)
 	q["runs"] = 1.0
 	view.marks.crept_to(id, at - spot)
+	var i := _pack.find(id)
+	var beat := t * _n(&"JOSTLE_FAST") + i * PI
+	var shoves := pow(maxf(0.0, sin(beat)), 3.0)  # shoulder against shoulder, by turns
+	if q["unit"]["kind"] != "COMMANDER":
+		q["pose"] = {"turn": Vector3(_n(&"RUN_STOOP"), 0.35 * sin(beat * 0.5), (0.3 if i % 2 == 0 else -0.3) * shoves), "gun": Vector3(-0.35 * sin(beat), 0.2, 0.0), "shield": 0.45 * shoves, "head": Vector3(-0.3, 0.5 * sin(beat * 0.5 + i), 0.0)}
+	else:
+		q["pose"] = {"turn": Vector3(0.12, 0.0, 0.16 * sin(beat * 0.6))}
 	if _pack[0] == id:
 		var down := trip(t - (_pack.size() - 1) * _n(&"RUN_APART"))
 		if down > 0.0:
