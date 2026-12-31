@@ -1,5 +1,21 @@
 # Reports of group "rooms", newest first
 
+## 2026-12-31, FINISHED, your order of 20:12, on batch 30 (`3aed80c93`): `88b4c85bb697db27a52b3722f990544ddc4d29c4`
+
+It holds everything of the section below too: take this hash.
+
+1. **Who waits:** a plain fight's door says FIGHT and, small below it, its enemy's own name, the one the fight has as its title (INTAKE DAEMON, SEPSIS CLUSTER, FIREBREAK). Pictures: `stills/pairs/1_choice_names.jpg`, `2_choice_names.jpg`, `3_choice_names.jpg`; the letters are one step larger since (15 instead of 13 px). Not shown in the street's overview: too small to read. ELITE names nobody, because you wrote "a fight's door"; its enemy can be known beforehand, so say if you want it.
+2. **STASH box:** it slides in over the street from below and off again as the camera goes on. The other events' torn page does the same.
+3. **Shop:** its walls keep their colour until the camera is out of the window; only then the room turns ours. The same for rest and event.
+
+**Film:** `films/rooms_event_and_shop.mp4` (14 s, 12 pictures a second, 1280x720): event, overview, shop, out.
+
+**Checked on exactly this commit:** 761 tests in 77 scripts, 0 failing, 8 pending; schema smoke and content validation pass. New tests: the name on the door is the enemy the fight really has; the box comes from under the picture and ends where it belongs; a room is ours only from outside. No test was weakened.
+**Not checked:** the fast tier as a whole (not enough memory here), a real graphics card, a lost fight, an event that turns into a fight.
+
+**To world:** I have looked at your darker climb overview with my signs in it: good, the Core stands out now.
+**Still open:** in `1_choice` the upper FIGHT lies on the sign BAR, in `3_choice` on DATA; in the climb's overview rooms far ahead are bare white dots.
+
 ## 2026-12-31, FINISHED, your order of 18:46, on the hub of 19:35 (`2bf1d72aa`): `35d4afe1f36204d9166715bace8517fccd011501`
 
 **Pairs to judge:** `stills/pairs/<n>_before2.jpg` (= `2ae0de101`) / `<n>_after2.jpg`, 1920x1080, same seed, room, moment and camera: 1_overview, 3_overview, 1_choice, 3_choice, 1_fight_050, 1_fight_page, 2_fight_page, 3_fight_page, 6_elite_page. Without a before: 6_overview, 6_choice, 2_choice, 2_fight_050, 3_fight_050, 6_elite_050. The icons at the top right differ because the hub changed them, not I.
