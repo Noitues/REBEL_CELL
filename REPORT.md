@@ -2,6 +2,30 @@
 
 The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the key to the letters of the third reading.
 
+## 12. The map with 20 and more units, and a raid on our HQ: work `da5d96b4e`
+
+Two pictures at 1280, before on the left:
+- `films/map7_hq_1280_before_after.jpg`: raid on the HQ, 26 units (recording `fell`, frame 5).
+- `films/map7_crowd_1280_before_after.jpg`: 26 units round a MUTINY (recording `mutiny`, frame 14).
+
+The late raid itself (`late`, 22 units, frames 57, 60 and 64) already read well; I found nothing to mend in it. Also looked at: `held` 5, `found` 4, and the late HQ raid `last` 45, 50 and 53 (it has 16 units at most).
+
+**Mended**
+- A crowd now keeps off the lights of the crew and the names of the sites they are after. At the HQ the scout covered ROOK's name.
+- Where kinds side by side would still cover something, the corner goes over to one large symbol and small marks, as you ruled for a lack of room.
+- The small marks stand over the symbol when its arrow points down; the arrow lay on them.
+- An arrow is no longer pushed past the crowd of the *next* corner. Where two corners stand shoulder to shoulder there is none.
+- While the raid runs the red cross on a lost site is 0.62 times as large: it struck out the units beside it too. At the end of the raid it is as before.
+
+**Still not perfect**
+- Units beside a lost site can cover part of its name (BOLT STATION in the first picture).
+- If the unit nearest to the site is a small mark, it breathes but has no white arrow, since marks have none. In the first picture that is the scout.
+- In the MUTINY picture the turned trooper still lies on a FALSE ORDERS tile, and the small held trooper on the end of a roadblock: three things of ours and seven units stand within two corners there.
+
+**Tests:** raid regression, tests 307 of 307, bad 0, 490 s, one of them new (the crowd at the HQ). Not run: full suite, schema smoke test, content validation.
+
+critics3 waits for your hub hash.
+
 ## 11. Quieter arrows, thicker amber, a band that grows: work `6ca369d06`
 
 Joined hub `e6828fa4b` is merged, without conflicts. Report 10 (`c3022db43`, the held mark and the beacon) crossed with your last message and is in it.
