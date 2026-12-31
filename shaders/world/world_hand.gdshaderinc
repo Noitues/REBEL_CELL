@@ -13,6 +13,8 @@ uniform vec4 raid_site = vec4(0.0, 0.0, 0.0, 800.0); // as hand_site
 uniform sampler2D raid_quarter : filter_nearest, repeat_disable, hint_default_black;
 uniform float raid_plan = 1.0; // how much of its blueprint is left
 const float TORN = 700.0;
+const float RAID_RIM = 6.0; // so far (world units) beside its houses open ground is the raid's too
+uniform float raid_round = 0.85; // how bright the city round a raid is
 
 float cr_rand(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -40,6 +42,19 @@ float wr_house(vec2 p) {
 	if (raid_site.z <= 0.0) return 0.0;
 	float n = texture(block_map, (p - hand_map.xy) / hand_map.z).b;
 	return n > 0.5 && texelFetch(raid_quarter, ivec2(int(n + 0.5) - 1, 0), 0).r > 0.5 ? wr_turn(p) : 0.0;
+}
+
+// How far the raid's own ground lies at `p`: where it has houses, and on what is nobody's right beside them. Everywhere else the city goes on.
+float wr_ground(vec2 p) {
+	if (raid_site.z <= 0.0) return 0.0;
+	float here = 0.0, n = texture(block_map, (p - hand_map.xy) / hand_map.z).b;
+	for (int i = 0; i < 9; i++) {
+		if (i > 0 && n > 0.5) break;
+		vec2 q = p + vec2(float(i % 3) - 1.0, float(i / 3) - 1.0) * RAID_RIM * (n > 0.5 ? 0.0 : 1.0);
+		float b = texture(block_map, (q - hand_map.xy) / hand_map.z).b;
+		if (b > 0.5 && texelFetch(raid_quarter, ivec2(int(b + 0.5) - 1, 0), 0).r > 0.5) here = 1.0;
+	}
+	return here * wr_turn(p);
 }
 
 float cr_quarter(vec2 p) {

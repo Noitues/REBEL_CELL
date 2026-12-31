@@ -10,34 +10,17 @@ static var forced := false
 static var refused := false
 
 
-## True when runs are played on the World (`StreetRouteConfigData.world.on`), as they are when the campaign is.
+## True when runs are played on the World (`StreetRouteConfigData.world.on`).
 static func is_on() -> bool:
-	return not refused and (forced or BCityPage.is_on() or bool(StreetRouteConfigData.shipped().world["on"]))
+	return not refused and (forced or bool(StreetRouteConfigData.shipped().world["on"]))
 
 
 ## The route of `run` on the World's street, seen on a screen of `size`; `error` is set when it cannot stand there.
 static func route(run: RunOnStreet, size: Vector2) -> WorldRouteData:
 	var world := World.of_session()
 	_open(world, size)
-	var place := CityCampaign.place_of(run.site)
-	world.prepare_street(place.x, hash(run.site), WorldRouteData.kinds_of(run.graph), place.y)
-	return WorldRouteData.of_graph(world, place.x, run.graph, run.corp, place.y)
-
-
-## Where the `order`th campaign site of `tier` lies in the city: (the city's place, which stretch of its street, from 0): a place of its own tier, or
-## the outermost tier that has any; the sites of a tier go round its places, so two in one district take different stretches.
-static func place_of(tier: int, order: int) -> Vector2i:
-	var places := {}  # tier of the campaign -> the city's places
-	for s: Dictionary in _districts()["sites"]:
-		if not int(s["id"]) in [CityViewModel.HOME, CityViewModel.THEIRS]:
-			var t := maxi(1, int(s["tier"]))  # the city counts from 0, its first two are the first ring
-			if not places.has(t):
-				places[t] = []
-			(places[t] as Array).append(int(s["id"]))
-	var here: Array = places[clampi(tier, 1, int(places.keys().max()))]
-	IdSort.sort_ids(here)
-	@warning_ignore("integer_division")
-	return Vector2i(here[order % here.size()], order / here.size())
+	world.prepare_street(run.place.x, hash(run.site), WorldRouteData.kinds_of(run.graph), run.place.y)
+	return WorldRouteData.of_graph(world, run.place.x, run.graph, run.corp, run.place.y)
 
 
 static func _districts() -> Dictionary:

@@ -40,6 +40,8 @@ var overlay: FwFightOverlay = null
 var player: FwSenditPlayer = null
 ## The last show_hud's outcome: the end panel waits for the playback to land.
 var _outcome: String = ""
+## A card or a helper waits for its wedge.
+var _in_hand := false
 var _send_ok: bool = true  ## PTFIX1 B2: false on a forced card step of the guided fight (SEND IT is not a legal press then)
 var hand_box: HBoxContainer = null
 var send_button: FwSendSticker = null
@@ -437,6 +439,7 @@ func show_hud(d: Dictionary) -> void:
 	_show_assists(d.get("assists", []), String(d.get("assist_picked", "")))
 	_show_boss(d.get("boss", {}), String(d.get("enemy_name", "")))
 	reason_label.text = String(d.get("reason", ""))
+	_in_hand = int(d.get("picked", -1)) >= 0 or String(d.get("assist_picked", "")) != ""
 	var outcome: String = String(d.get("outcome", ""))
 	_outcome = outcome
 	_send_ok = bool(d.get("send_ok", true))
@@ -486,7 +489,7 @@ func _show_hand(hand: Array, picked: int) -> void:
 		if not is_inside_tree():
 			return  # the fight left the screen while a card baked: the rest bakes when a hand is shown again
 		_faces[id] = null
-		if FwKit.card(id).is_empty() or FwKit.json("vector/%s/layers.json" % id).is_empty():
+		if not FwCardView.has_art(id):
 			continue   # no kit art: the placeholder face stays
 		var tex: Texture2D = await FwCardView.baked_texture(self, id)
 		_faces[id] = tex
@@ -587,6 +590,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		send_it_pressed.emit()
 		get_viewport().set_input_as_handled()
 	elif k.keycode == KEY_ESCAPE:
+		if not _in_hand:
+			return  # nothing to let go of: the key is the menu's
 		card_picked.emit(-1)
 		get_viewport().set_input_as_handled()
 	elif k.keycode >= KEY_1 and k.keycode <= KEY_9:

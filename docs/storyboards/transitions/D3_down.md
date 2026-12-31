@@ -59,7 +59,7 @@ A panel (pause, HQ, crew) opened meanwhile: end state at once, then the panel. S
 `--edge=D3`: demo run, first fight, own HP 1, forecast lethal, SEND IT on frame 25 (`DemoSetup.one_hit_from_end`). `--edge=D3_map`: same run, no fight, `_die`.
 
 ## 10. In the World (2026-12-30, night; this version counts where it differs)
-One camera, one city, no cut (`../WORLD.md`). Row `down_room` in `content/config/run_end_look.tres`, place `EndWorld`; `--edge=R3`, `R3_map`; in the game `runend_game.tscn -- --on-world --demo-combat --demo-end=lose`.
+One camera, one city, no cut (`../WORLD.md`). Row `down_room` in `content/config/run_end_look.tres`, place `EndWorld`; `--edge=R3`, `R3_map`; in the game `runend_game.tscn -- --edge=LOST`. TO THE CITY: the city that is the campaign's map takes camera, photo and Heat line from there (`city_campaign.md`).
 | Time | What happens | Camera |
 |---|---|---|
 | 0.0-1.1 | Shots 1 and 2 as above, on the ring before the shut door of the fight's room | still, in the room |

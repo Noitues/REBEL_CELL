@@ -6,11 +6,16 @@ extends RaidBoardPart
 
 const BRANCHES := 3
 const JAGS := 6
+## Ends the key of a sticker that is drawn smaller.
+const SMALL := " small"
 ## The spark and the arc have another shape so many times a second.
 const FLICKERS := 24.0
 ## Heights over the street of what runs down it, and of the cutters (own heights).
 const LOW := 0.06
 const CUTTERS := 0.16
+## The middle of its body, where the bolt goes in, and from how far off (own heights) it leaps up to it.
+const BODY := 0.62
+const LEAPS := 1.1
 const ALONG := 12
 ## Bent over its work; and as the spark goes through it.
 const WORKS := {"hip": Vector3(0, -0.13, 0.12), "turn": Vector3(0.2, 0, 0), "feet": -0.06, "lead": Vector3(-0.3, 0.05, 0.16), "head": Vector3(0.45, 0, 0)}
@@ -21,9 +26,15 @@ var _run: Dictionary = {}  # what is on: {frame, us: ids, saved: id -> corner of
 var _t := -1.0  # seconds since the other trap went off, less than 0 before
 var _works := 0.0  # seconds they have been seen at it
 var _bitten: Dictionary = {}  # corner -> how the bitten sticker there is drawn, until it is whole again
+var _whole: Array[int] = []  # corners whose sticker is whole again, still smaller than usual
 var _done: Dictionary = {}
 var _over := false
 var _kept: Dictionary = {}  # unit id -> metres it keeps off the trap
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(trails) and trails.get_parent() == null:  # no city was built: it never got there
+		trails.free()
 
 
 func built(stage: RaidBoardStage) -> void:
@@ -44,11 +55,13 @@ func leave(phase: StringName) -> void:
 func finishes() -> void:
 	_over = true
 	_heal()
+	_grow()
 	trails.clear()
 
 
 func _clear() -> void:
 	_heal()
+	_grow()
 	_run = {}
 	_t = -1.0
 	_works = 0.0
@@ -89,7 +102,7 @@ func _plan(frame: Dictionary) -> Dictionary:
 		us.append(id)
 		saved[id] = n
 		from[id] = view.marks.spots()[id] if view.stage.near() > 0.5 and view.marks.spots().has(id) else view.marks.out_from_under(view.model.corners[n], n)
-		way[id] = _street(front, trap, n)
+		way[id] = street(view.model, front, trap, n)
 	us.sort_custom(func(a: int, b: int) -> bool:
 		var far_a := front.far_to(saved[a])
 		var far_b := front.far_to(saved[b])
@@ -98,9 +111,9 @@ func _plan(frame: Dictionary) -> Dictionary:
 
 
 ## The way down the streets from corner `from`, where `front` starts, to corner `to`.
-func _street(front: RaidBoardFront, from: int, to: int) -> PackedVector2Array:
+static func street(model: RaidBoardModel, front: RaidBoardFront, from: int, to: int) -> PackedVector2Array:
 	var way: Array[int] = [to]
-	var streets: Array = view.model.data["streets"]
+	var streets: Array = model.data["streets"]
 	while way[0] != from and way.size() <= streets.size():
 		var best := -1
 		for i in streets.size():
@@ -110,9 +123,9 @@ func _street(front: RaidBoardFront, from: int, to: int) -> PackedVector2Array:
 			if next >= 0 and front.far_to(next) < front.far_to(way[0]) and (best < 0 or front.far_to(next) < front.far_to(best) or (front.far_to(next) == front.far_to(best) and next < best)):
 				best = next
 		if best < 0:
-			return PackedVector2Array([view.model.corners[from], view.model.corners[to]])  # no street joins them
+			return PackedVector2Array([model.corners[from], model.corners[to]])  # no street joins them
 		way.push_front(best)
-	return view.model.path(way) if way.size() > 1 else PackedVector2Array([view.model.corners[from], view.model.corners[to]])
+	return model.path(way) if way.size() > 1 else PackedVector2Array([model.corners[from], model.corners[to]])
 
 
 ## "victim": the scout and the trap it cuts; "maker": that trap alone.
@@ -139,8 +152,10 @@ func cue(q: Dictionary) -> void:
 ## How the traps they cut look by now (package 4 draws the bites).
 func _note_bites() -> void:
 	for n: int in _run.get("saved", {}).values():
-		if view.stage.stickers.own.has(n):
-			_bitten[n] = view.stage.stickers.own[n]
+		var bite: Dictionary = view.stage.stickers.own.get(n, {})
+		if not bite.is_empty() and not String(bite["key"]).ends_with(SMALL):
+			_bitten[n] = {"key": bite["key"] + SMALL, "draw": func(on: Control, at: Vector2, r: float) -> void: (bite["draw"] as Callable).call(on, at, r * _n(&"BUSY_SMALL"))}
+			view.stage.stickers.own[n] = _bitten[n]
 
 
 ## The other trap goes off.
@@ -209,13 +224,14 @@ func stands(units: Dictionary, _delta: float) -> void:
 		if not units.has(id):
 			continue
 		var q: Dictionary = units[id]
-		var to: Vector2 = view.model.corners[_run["saved"][id]] - _run["from"][id]
+		var to: Vector2 = view.model.corners[_run["saved"][id]] - (q["at"] as Vector2)
 		if to.length() > 1.0:
 			q["look"] = to.normalized()
+			q["at"] = view.model.corners[_run["saved"][id]] - to.limit_length(_high() * _n(&"BUSY_NEAR"))  # right over it
 		var hit: float = _t - _run["hits"][id] if _t >= 0.0 else -1.0
 		if hit >= 0.0:
 			q["pose"] = STIFF
-			q["white"] = true
+			q["white"] = hit < _n(&"BUSY_WHITE")
 		else:
 			var pose := WORKS.duplicate()
 			var beat := _works * 7.0 + id
@@ -253,11 +269,29 @@ func advance(delta: float) -> void:
 			view.stage.stickers.glint(_run["saved"][id])
 
 
-## The trap they cut is whole again.
+## The trap they cut is whole again. It stays small while this is on: who was on it is what this is about.
 func _heal() -> void:
 	for n: int in _bitten:
-		view.stage.stickers.own.erase(n)
+		_whole.append(n)
+		view.stage.stickers.own[n] = {"key": SMALL, "draw": func(on: Control, at: Vector2, r: float) -> void:
+			var kind := _kind_at(n)
+			RaidBoardGlyphs.trap_sticker(on, kind, at, r * _n(&"BUSY_SMALL"), view.look.trap_color(kind))}
 	_bitten.clear()
+
+
+## It is as large as every other one again.
+func _grow() -> void:
+	for n in _whole:
+		if String((view.stage.stickers.own.get(n, {}) as Dictionary).get("key", "")) == SMALL:
+			view.stage.stickers.own.erase(n)
+	_whole.clear()
+
+
+func _kind_at(n: int) -> String:
+	for t: Dictionary in view.marks.frame()["traps"]:
+		if int(t["corner"]) == n:
+			return t["kind"]
+	return "JAM"
 
 
 func _blue() -> Color:
@@ -310,16 +344,16 @@ func _spark(id: int, beat: int) -> void:
 			var p := RaidBoardMarks.along(way, d)
 			var side := (RaidBoardMarks.along(way, minf(long, d + 1.0)) - RaidBoardMarks.along(way, maxf(0.0, d - 1.0))).normalized().orthogonal()
 			var off := (RaidBoardEffects.luck(beat * 17 + k * 5) - 0.5) * _high() * 0.3 * (0.0 if k == 0 else 1.0)
-			pts.append(_world(p + side * off, LOW))
+			pts.append(_world(p + side * off, lerpf(BODY, LOW, smoothstep(0.0, _high() * LEAPS, long - d))))
 	_light("spark %d" % id, pts, _n(&"BUSY_WIDE") * 3.0 * _high() * view.look.metre)
 
 
-## The arc through its cutters, in three branches.
+## The bolt in its body, that runs down into the road in three branches.
 func _arc(id: int, at: Vector2, beat: int, hit: float) -> void:
 	var on := hit >= 0.0 and hit < _n(&"BUSY_ARC")
 	for i in BRANCHES:
 		var pts := PackedVector3Array()
 		if on:
 			var way := Vector2.RIGHT.rotated(TAU * (i + 0.3 * RaidBoardEffects.luck(beat / 2 + i)) / BRANCHES + 0.5) * _high() * _n(&"BUSY_REACH")
-			pts = jagged(_world(at, CUTTERS), _world(at + way, 0.05 + 0.5 * float(i == 1)), _high() * 0.2 * view.look.metre, beat + i * 11)
+			pts = jagged(_world(at, BODY), _world(at + way, 0.02), _high() * 0.2 * view.look.metre, beat + i * 11)
 		_light("arc %d %d" % [id, i], pts, _n(&"BUSY_WIDE") * 1.6 * _high() * view.look.metre)

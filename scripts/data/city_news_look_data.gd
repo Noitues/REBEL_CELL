@@ -38,6 +38,9 @@ const CONFIG_PATH := "res://content/config/city_news_look.tres"
 @export var light_reach: Vector2 = Vector2(130, 480)
 ## The word under the photo goes in this time (seconds).
 @export var peel: float = 0.15
+## A new level's number stands at the photo so long, then goes in this time (seconds).
+@export var number_stays: float = 1.5
+@export var number_goes: float = 0.3
 ## The photo of who did not come back gets this small (a share of a card in the hand) in this share of the flight: it crosses our lit city
 ## and must not hide it.
 @export var photo_lost_size: float = 0.75

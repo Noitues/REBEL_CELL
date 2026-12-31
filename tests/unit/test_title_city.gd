@@ -19,6 +19,7 @@ func before_each() -> void:
 func after_each() -> void:
 	Motion.force_live = false
 	AudioDirector.muted = false
+	TitleCity.forced = false
 	RunManager.delete_slot(SLOT)
 	RunManager.reset()
 	RunManager.save_slot = RunManager.DEFAULT_SLOT
@@ -107,7 +108,7 @@ func test_the_game_ends_once_in_the_dark_and_at_once_on_a_press() -> void:
 		var screen: Control = add_child_autofree(Control.new())
 		var ended := [0]
 		var shown := [0.0]
-		LightsOut.start(screen, 1.5, Vector2.ZERO, func(share: float) -> void: shown[0] = share, func() -> void: ended[0] += 1)
+		LightsOut.start(screen, 1.5, func(share: float) -> void: shown[0] = share, func() -> void: ended[0] += 1)
 		await wait_process_frames(1)
 		assert_eq(ended[0], 0, "it is dark first")
 		if press:
@@ -120,3 +121,23 @@ func test_the_game_ends_once_in_the_dark_and_at_once_on_a_press() -> void:
 		await wait_process_frames(3)
 		assert_eq(ended[0], 1)
 		assert_eq(shown[0], 1.0)
+
+
+func test_no_flight_of_the_title_has_a_glowing_rim() -> void:
+	var c := TitleCity.new()
+	var screen: Control = add_child_autofree(Control.new())
+	screen.size = SCREEN
+	c.open(screen, _campaign.model())
+	assert_eq(c.world._mats[0].get_shader_parameter(&"front_hot"), 0.0)
+	c.world.glow_front(true)
+	assert_eq(c.world._mats[0].get_shader_parameter(&"front_hot"), c.world.look.front_hot, "power that comes glows")
+
+
+func test_saved_is_said_in_the_corner_and_then_gone() -> void:
+	var w := SavedWord.on(add_child_autofree(Control.new()), SCREEN)
+	assert_eq(w.position + w.size + SavedWord.EDGE, SCREEN)
+	w.say()
+	assert_true(w.motion_running())
+	w.complete_motion()
+	await get_tree().process_frame
+	assert_false(is_instance_valid(w))

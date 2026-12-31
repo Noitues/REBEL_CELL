@@ -1,6 +1,6 @@
 extends Control
-## Films the joined game's round on the city: the first runs of a new campaign, as a player would press them. The rooms are left out: each run is won by the
-## rules' own end of a street.
+## Films the joined game's round on the city: the first runs of a new campaign, as a player would press them. Of the rooms only the first is seen, its
+## fight won at once; then the run is won by the rules' own end of a street.
 ##   bash tools/cloud/render.sh <out.avi> 20 res://tools/transition_lab/b_city_lab.tscn -- [rounds]
 
 const SEED := 2
@@ -45,7 +45,8 @@ func _round(moves_in: bool) -> void:
 	await _wait(LOOK * 1.5)
 	view.go()
 	await _until(func() -> bool: return _page() == null)
-	await _wait(LOOK)
+	await _wait(LOOK * 1.5)
+	await _room()
 	_win()
 	await _wait(LOOK)
 	game.apply_intent("nr:skip")
@@ -67,6 +68,21 @@ func _round(moves_in: bool) -> void:
 	if _page() != null and _page().sign_of(&"raid") != null:
 		game.gs.move("dev:calm")
 		game.refresh()
+
+
+## The first room, its fight won at once: the camera ends where a run really ends, in a room.
+func _room() -> void:
+	BCampaignSession.dev_allowed = true
+	if game.stage.run == null:
+		return
+	game.apply_intent("go:" + String(game.stage.run.options[0]))
+	await _until(func() -> bool: return game.view is FwFightScreen and not game.stage.moving())
+	await _wait(LOOK)
+	game.apply_intent("dev:win")
+	await _wait(LOOK * 1.5)
+	game.apply_intent(FwStreetAdapter.MOVE_CONTINUE)
+	await _until(func() -> bool: return game.view != null and not game.view is FwFightScreen and not game.stage.moving())
+	await _wait(LOOK)
 
 
 ## The street is cleared, as `StreetSession` says it at its end; the page of its reward is passed.

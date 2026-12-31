@@ -69,6 +69,11 @@ static func remember(rules: BCampaignSession) -> void:
 		_run = CityAnswer.leaving(rules, _places(), _way)
 
 
+## The run just left is still to be told by the city of campaign `rules`: its street stays until then.
+static func awaits(rules: BCampaignSession) -> bool:
+	return is_on() and _run != null and _run.of_campaign(rules) and rules.c.screen != BCampaignState.SCREEN_END
+
+
 func _init() -> void:
 	name = "BCityPage"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -79,7 +84,11 @@ func _init() -> void:
 	round.in_street.connect(_arrived)
 	round.free.connect(_told)
 	round.view.bought.connect(func(_kind: String) -> void: intent.emit(REPAIR))
-	round.view.home_pressed.connect(hq_requested.emit)
+	round.view.waiting_pressed.connect(func(site: int) -> void:
+		if site == CityViewModel.HOME:
+			hq_requested.emit()
+		else:
+			workshop_requested.emit(BWorkshopScreen.TAB_TALENTS))
 	round.view.person_opened.connect(func(_i: int) -> void: workshop_requested.emit(BWorkshopScreen.TAB_TALENTS))
 	add_child(round)
 	_cover.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -153,6 +162,7 @@ func _open() -> void:
 		world.show_from(stands)
 	round.view.answer(turn)
 	round.view.take_over(null)
+	round.view.show_at(0.0)  # else the first picture still has the hand and the names of the city at rest
 	round.view.play()
 
 

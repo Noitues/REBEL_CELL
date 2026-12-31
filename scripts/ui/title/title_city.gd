@@ -13,10 +13,14 @@ var _model: CityViewModel
 var _lit := -1.0
 
 
+## Tests: taken without a screen too (the camera moves, nothing is drawn).
+static var forced := false
+
+
 ## True when the city can be drawn here and its files are in the build.
 static func takes() -> bool:
 	var l := load(TitleCityLook.CONFIG_PATH) as TitleCityLook
-	return CityView3D.can_render() and FileAccess.file_exists(l.city) and FileAccess.file_exists(l.places) and ResourceLoader.exists(l.districts)
+	return (forced or CityView3D.can_render()) and FileAccess.file_exists(l.city) and FileAccess.file_exists(l.places) and ResourceLoader.exists(l.districts)
 
 
 ## The places of the city as facts for the World: nobody's ground yet but our HQ's.
@@ -69,6 +73,8 @@ func take(model: CityViewModel) -> void:
 	world.keep_home(world.at(CityViewModel.HOME))
 	world.finish_home()
 	world.set_spots([])
+	world.end_of_lights(0.0)
+	world.glow_front(false)  # the light follows the camera; that is not power that comes
 	var stood := world.shown()
 	var r := world.rest(_model)  # it moves the camera to measure
 	rest = WorldPose.new(Vector3(r.x, 0, r.y) * world.look.metre, world.look.yaw_deg, world.look.pitch_deg, r.z * world.look.metre, 0.0)

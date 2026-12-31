@@ -42,7 +42,6 @@ static func start(end: HqCaseFile, city: TitleCity) -> FileLeaves:
 		f._stamp.visible = false
 		end.file.add_child(f._stamp)
 		city.world.end_of_lights()
-		city.world.glow_front(false)
 	MotionSkip.register(f)
 	f._playing = true
 	if not Motion.animating() or not Motion.camera_moves_allowed():
@@ -127,7 +126,6 @@ func _finish() -> void:
 		return
 	_playing = false
 	seek(length())
-	_city.world.glow_front(true)
 	if is_instance_valid(_end):
 		_end.queue_free()
 	landed.emit()
