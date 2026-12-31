@@ -72,7 +72,7 @@ The port has one owner, `BGame` (`scripts/ui/b/b_game.gd`): `apply_intent(move)`
 | rooms | screens `fight`, `reward`, `safe`, `event` | the page hangs in the room the camera stands in |
 | fight | `_show_fw` (it already takes the street picture away: `_drop_street_bg`) | `FwFightScreen` unchanged, clear background, in the hall; `RoomLock` round its ring; opens on a win |
 | run's end | screen `nreward`; a lost fight | `RunEndStage`; the last frame of a loss as agreed with that group |
-| WorldPanels | `_build_books`, `open_hq`, `open_workshop`, `open_menu` | tabs of ours; the pages inside are the port's notebook and HQ |
+| WorldPanels | `_build_books`, `open_hq`, `open_workshop`, `open_menu` | our tabs (Esc, H, C), the port's books inside: CREW opens its ROSTER, HQ its ARCHIVE at OUR CELL, PAUSE stays ours. `BHudBooks` is not created. The port's HQ and weapons screens change things, so they are places of the map, not panels. Page by page: `docs/storyboards/PORT_PANELS.md` on `claude/helper-panels` (proposal, three points to rule) |
 | CityView | screen `map`, `ops` | the port's sites as our places; `site_state` gives open, ours, lost. `BMapView` stays until this is accepted |
 | RaidBoard | screens `brief`, `raid`, `after` | only with J2.12's raid (question 1). Until then `BRaidView` |
 | title | `show_title`, `new_campaign`, `load_game` | `TitleCity`; resume through `RunBridge.down` |
@@ -86,7 +86,7 @@ A new class `BStage` holds this staging, so that `b_game.gd` gets only calls and
 |---|---|---|---|
 | 0 | The merge itself | fight | compiles; port's tests and golden runs green; our labs open; a fight plays. The game looks like the port |
 | 1 | World behind the game; street, rooms and fight in it; lock and door | rooms (street, rooms) and fight (hall, lock) | a run from the first choice to the last room without a cut |
-| 2 | WorldPanels round the port's notebook, HQ, workshop, menu | panels | each opens from street, fight and city, and nothing moves behind |
+| 2 | WorldPanels round the port's notebook, HQ, workshop, menu | panels | each opens from street, fight and city, and nothing moves behind; who is out reads as they are in the fight (`ss.fw.state`), FILES / ENEMIES fills from the four-wedge fight, BENCH and SELL are grey where they are refused |
 | 3 | CityView as the map; city to street and back | city (with batch 12) | choose a site, run, come home, claim |
 | 4 | Raid | raid | after question 1. If J2.12: rules first, then RaidBoard. If the port's: its raid screen stands in our city |
 | 5 | Title, resume, run's end, campaign's end, lights out | title, runend | a campaign from title to title in one World |
@@ -130,6 +130,8 @@ on the new fight, and whether the guided first fight and the uniques are to stay
 
 ## Risks
 
+- Both sides use key C: our CREW tab, and HOLO / CITY in the port's raid. One of them needs another key (slice 2).
+- The renames of our three notebook classes are done in the merge; no group should do them again on its branch.
 - The port draws its own city for map and street. With the World behind it both would stand at once, so slice 1 must not build theirs (`prefetch_city`, `_warm_screens`).
 - The full suite takes much memory (about 5 GB a process here): two shards at most on a machine with 16 GB.
 - `test_playtest_tools` fails here on Linux (it asks for Windows), on both sides.
