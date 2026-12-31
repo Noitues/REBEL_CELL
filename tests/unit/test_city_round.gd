@@ -111,6 +111,37 @@ func test_a_deeper_site_won_at_a_place_of_ours_never_turns_it_dark() -> void:
 	assert_eq(int(view.model.free[PLACE]["tier"]), 3, "and what lies deeper there is offered")
 
 
+func test_a_later_run_is_told_sooner_and_the_camera_never_jumps() -> void:
+	_open()
+	var view: AnswerView = _round.view
+	var before := view.model
+	_campaign.win(PLACE, RUNNER)
+	var after := _campaign.model()
+	after.heat += 9
+	var turn := CityTurn.of(PLACE, RUNNER, false, before, after)
+	var took: Array[float] = []
+	for later: bool in [false, true]:
+		view.again = later
+		view.world().show_from(view.world().on_slant(Vector3(0.0, 0.0, 400.0)))
+		view.answer(turn)
+		view.world().show_from(view.world().on_slant(Vector3(0.0, 0.0, 400.0)))
+		view.take_over(null)
+		took.append(view.seconds())
+		if later:
+			view.show_at(view.way_seconds() - view.tell.breath - 0.1)
+			assert_has(view.model.ours, PLACE, "the ground lights up while the camera still comes to rest")
+			assert_false(view.stands())
+		var was := 0.0
+		for i in ceili(view.seconds() * 60.0):
+			view.show_at(i / 60.0)
+			var wide := view.world().shown().wide
+			if was > 0.0:
+				assert_between(wide / was, 0.8, 1.25, "no jump at %.2f s" % (i / 60.0))
+			was = wide
+	assert_lt(took[1], took[0])
+	assert_lt(took[1] + RunEndLookData.shipped().aside_again_s, 3.5, "with the papers' way out")
+
+
 func test_credits_lost_with_a_run_are_counted_down_before_everybodys_eyes() -> void:
 	_open()
 	var view := _round.view

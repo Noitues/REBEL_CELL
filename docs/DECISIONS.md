@@ -22349,6 +22349,11 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 
 ## 2026-12-31: A raid left in the middle resumes where it was left (orchestrator)
 - TECH_SPEC says so, and else a raid could be tried again for ever. Today it starts over at DEFEND; the raid's moves go into the campaign's save. Comes after batch 29.
+
+## 2026-12-31: One whole evening walked: three faults on the way to and from a raid (storyboard group "runend")
+- After KEEP the picture jumped to the whole city for 0.8 s and back: the city took its camera back before the board had gone (`RaidFromCity._leave`). It gets it when the board has left.
+- On the way up from a raid the small photos of who starts from a place stood still on the screen. They stay at their places (`CityHand.pin`); a place that is lost has none, and its sign goes from the card of who started there at the same moment.
+- The news of a run drew a raid's way straight from SOLACE HQ, which was not the one its rules then found. The news say which place they want; the way is drawn when it is known, as on the city at rest.
 - Look numbers of the raid's map (`RaidBoardLookData`, no rule reads them): `use_turning`, `use_ours`, `use_site`, `use_seconds` (a street is in play or it is not: those they walk and those with a piece of ours shine, the rest keeps `heed_least`), `front_size`, `tail_size`, `tail_dark`, `count_size` (only the first of them is large and lit; equal ones are one sign with a number), `site_big`, `site_beside` (the site they come for is the large one, whoever holds it stands beside its sign), `floor_quiet`, `floor_ours`, `floor_alarm`, `floor_beat` and the three `floor_*_reach` (the city is dark along the streets in play, light round our places, red at the site in their last turn), `map_light`, `map_roads`, `map_round` (the city under and round the map); `heed_reach` is gone.
 
 ### 2026-12-31 - The title keeps its dark towers; the start picture is part of the gate (branch claude/helper-world)
@@ -22449,3 +22454,4 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **From here on for all named combos: the contact stays at its peak while the name stands**, the yellow ring is thin and fades. For batch 32.
 - **Second raid**: evidence 62 -> 26 (about 117 -> 81), for batch 32. A strong bot holds it in 36% then (17% before; the browser's own bot holds its second raid in 33%). One number undoes it.
 - The enemy's own name stands small under FIGHT on a street door (batch 32); this changes "the enemy's sign is not shown at the door", which stays true for signs.
+- What is seen after every run and every fight takes less time (orchestrator, 2026-12-31): last pick to the run's report, and report to the city with all told, 3.5 s at most each; pick to street about 1.4 s. More happens at once and nothing is left out: the wall opens while the page falls, the ground just won lights up while the camera still comes to rest, the picked sticker flies faster. The campaign's first run keeps its time, and so does what opens once (a tier's new places, their HQ). `*_again` in `run_end_look.tres` and `CityNewsLookData`, `NotebookLook.pick_pace`.

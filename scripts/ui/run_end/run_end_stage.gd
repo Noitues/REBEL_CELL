@@ -65,6 +65,8 @@ var _late := false
 var _sheet_at := 0.0
 ## A page of its own comes over this edge once it is at rest: there is no verb, and the edge is read a moment first.
 var page_next := false
+## The campaign has seen a run end before: the same beats, more of them at once.
+var again := false
 ## How far photo, word and Heat line have made room for a page (`step_aside`), and the dark over the street meanwhile.
 var _aside := 0.0
 var _under: ColorRect = null
@@ -348,12 +350,13 @@ func _input(event: InputEvent) -> void:
 
 ## The timetable: the edge's own, or the one its place needs (a run that ends in a room has a way out of it).
 func _row() -> StringName:
-	return place.row() if place != null else edge
+	var row := place.row() if place != null else edge
+	return _look.row_again(row) if again else row
 
 
 ## When the edge is at rest (s).
 func _end_at() -> float:
-	return _look.length(_row()) + (_look.page_after if page_next else 0.0)
+	return _look.length(_row()) + ((_look.page_after_again if again else _look.page_after) if page_next else 0.0)
 
 
 func _instant() -> bool:

@@ -486,6 +486,7 @@ func _start_flight(ctls: Array[Control]) -> void:
 	if _fly_tw == null:
 		_carry()
 		return
+	_fly_tw.set_speed_scale(NotebookLook.shared().pick_pace)
 	_fly_tw.finished.connect(_carry, CONNECT_ONE_SHOT)
 
 
@@ -496,6 +497,7 @@ func _carry() -> void:
 	if _fly_tw == null:
 		_land_flight()
 		return
+	_fly_tw.set_speed_scale(NotebookLook.shared().pick_pace)
 	_fly_tw.finished.connect(_land_flight, CONNECT_ONE_SHOT)
 
 
