@@ -48,7 +48,9 @@ static func guided() -> FwStreetAdapter:
 	a.guided = true
 	a.family = FwFightController.DEFAULT_FAMILY
 	a.enemy_id = a.content.guide.enemy
-	a.state = FwFight.new_fight(a.content, a.enemy_id, FwFightController.DEFAULT_SEED, a.family, PackedStringArray(), FwSeamConfigData.shipped().mode)
+	var seam := FwSeamConfigData.shipped()
+	a.scale = seam.integrity_scale
+	a.state = FwFight.new_fight(a.content, a.enemy_id, FwFightController.DEFAULT_SEED, a.family, PackedStringArray(), seam.mode, seam.integrity_scale)  # the health of a campaign's
 	return a
 
 

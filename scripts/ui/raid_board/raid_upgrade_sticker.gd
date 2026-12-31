@@ -50,6 +50,13 @@ func _init(look: RaidBoardLookData, book: RaidBoardBook, p_id: String, p_rank: i
 		s.connect(func(_on: bool = false) -> void: queue_redraw())
 
 
+
+## Says `words` in place of its rule.
+func say(words: String) -> void:
+	_words = words
+	queue_redraw()
+
+
 func _draw() -> void:
 	var up := button_pressed or not disabled and (is_hovered() or has_focus())
 	var box := Rect2(Vector2(0, -LIFT if up and big else 0.0), size)
