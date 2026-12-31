@@ -3,6 +3,7 @@ extends Control
 ##   bash tools/cloud/render.sh <out.avi> 40 res://tools/fight_lab/stage_lab.tscn -- [--seed=2] [--rooms=2] [--turns=1] [--run=0]
 ## `--turns`: how many turns of a fight are played before it is won by the dev move. `--run`: how many runs are passed over first.
 ## `--want=<kind>`: goes into such a room wherever there is one.
+## `--want=new`: goes where it has not been, and looks at the whole street before the first choice (the sheet of all states of a run).
 ## `--hq`: the run at their HQ, at its last fight.  `--hq=street`: at its first choice.
 ## `--lose`: the first fight is lost instead.
 ## `--out=<dir>`: pictures of the moments instead, `--short`: only the last of each way in; `--boss`: straight to the last room of a tier 3 street.
@@ -21,6 +22,7 @@ var _args := {}
 var _game: BGame
 var _pilot: BJumpDriver
 var _out := ""
+var _been: Dictionary = {}
 var _n := 0
 
 
@@ -82,8 +84,15 @@ func _pass_over(n: int, there: bool) -> void:
 func _choose() -> void:
 	var id := _pilot.next_move(BJumpDriver.NETRUN_BOSS).trim_prefix("go:")
 	for other: String in _game.stage.run.options:
-		if _game.stage.view.overlay.kind_name(other) == String(_args.get("want", "")):
+		var kind := _game.stage.view.overlay.kind_name(other)
+		if kind == String(_args.get("want", "")) or _args.get("want", "") == "new" and not _been.has(kind):
 			id = other
+	if _args.get("want", "") == "new" and _been.is_empty():
+		_game.stage.view.set_base_view(StreetRouteRules.View.OVERVIEW)
+		await _look("overview")
+		_game.stage.view.set_base_view(StreetRouteRules.View.DECISION)
+		await _wait(LOOKS)
+	_been[_game.stage.view.overlay.kind_name(id)] = true
 	_game.stage.view.select(id)
 	await _look("chosen")
 	_game.stage.view.select(id)
