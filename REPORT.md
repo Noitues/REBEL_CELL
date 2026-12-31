@@ -2,6 +2,18 @@
 
 The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the key to the letters of the third reading.
 
+## 23. ROADBLOCK lit with "0"
+
+Work branch `claude/helper-raid-walls`, HEAD `7b4272948`, on top of `d4ee28c97`: one small change.
+
+The light was right, the number was wrong. In that raid somebody holds the MARKET, and the MARKET throws one roadblock while they walk (`raid_b_placing.gd`, `s.market`). That one is not in the stock the card counts, so the card was usable and said 0. It now shows one point in that case, and stays grey with 0 when none can be placed. The frame does not say how many the MARKET has left: if a combo has given it a second one, the card still shows one point until the first is thrown.
+
+The critics' sheet `films/critics_map_sheet.jpg` still shows the old "0" (mid-raid and last turn). I have not replaced it, because two critics have it now.
+
+Tests: a new one walks through a whole recorded raid (lit means more than 0, grey means the stock's own number). Raid view, hand and clock tests: 94 of 94. The full raid regression was not run again for this change.
+
+Clock's 24 stills are not on its films branch yet (its head is `e506852dd`). I make the lettered sheets when they are there.
+
 ## 22. The map again: your three points, and the pictures from the real game
 
 Work branch `claude/helper-raid-walls`, HEAD `d4ee28c97`. It sits on `cb6478dff`; nothing new is merged.
