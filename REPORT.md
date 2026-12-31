@@ -1,12 +1,19 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31, finished: padlock, deletions, answer's hooks, `claude/helper-panels` at ae0fe9b29
+Three commits on 3ad8e2d9b; what they do is under "Built since" in the entry below. Checked against 3ad8e2d9b: parse and rule checks clean; 34 selected scripts, 237 tests, 236 passed or pending, one failed.
+
+The failure was `test_title_stickers` ("no SIMULATE art left"). It came from this container, not from a commit: Godot's ignored import files for `simulate*.png`, deleted from the repo on 19 November, were still lying in the checkout. I removed those nine files here and the script passes. A container with an old checkout can show the same.
+
+**Take ae0fe9b29, not the tip:** 70cc43810 on the branch is the table of notebooks, marked WIP.
+
 ## 2026-12-31, finished: slice 2 on slice 1, `claude/helper-panels` at 3ad8e2d9b
 Merge of `claude/helper-fight` 6cd214a44 (slice 1, hub batches 12 to 18) onto 9f4ab9c4f. Checked against 6cd214a44: parse, content and rule checks clean; 169 selected scripts, 1242 tests, 0 failing, 18 pending. No full run.
 
 - Esc opens PAUSE in the four-wedge fight too, and closes it without the null viewport error.
 - `BStage` and `BGame` no longer do anything for the panels of their own; the row of tabs finds its place by itself.
 
-**Built since, not finished yet** (ae0fe9b29, pushed; its wider check is running, the hash follows)
+**Built since** (ae0fe9b29)
 - The padlock hangs outside the corner of a locked BENCH or SELL; the word can be read.
 - `BHudBooks` and `BMenuScreen` are deleted with their tests, in a commit of their own (d888d9e48). Three capture tools that only existed for the old dock went with them.
 - Answer's hooks: `BHqScreen` says where `/root` and its wedges stand and what is picked just before the move; CREW opens at one person with their level's pick. Answer has the list.
