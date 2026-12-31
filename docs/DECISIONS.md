@@ -22257,3 +22257,7 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - Defaults of ours, not ruled: (1) the pick before the first raid lies ready from the start but is asked only after the first run, so that a new campaign opens on the city. (2) A pick can be declined (TAKE NONE). (3) The ARMORY sells pieces for the next raid before one is called too, not only while one waits. (4) Somebody with no room drops an upgrade they choose.
 - BENCH and FIELD stay: who is benched is not in the raid, helps in fights and pays through BENCH talents. The browser's raid has no bench.
 - Out by name, for only the old raid reads them: BARRICADE, MINE, TAR, SHOCK FENCE, DECOY, BEACON, SENTRY, INVENTORY, DEPOT, VAULT, weapon slots, orders, merges.
+
+## 2026-12-31: The table of notebooks is wood, with our symbols carved into it (designer)
+- "Table should be wood. Let's also have some etching/carving in the wood to match some of our symbols. Make them straight lines only like someone carved with a knife."
+- So wood is final; the steel and the black version go. Only our own symbols, no letters; straight cuts without a single curve; they are quiet and cannot be pressed. Comes with batch 31.
