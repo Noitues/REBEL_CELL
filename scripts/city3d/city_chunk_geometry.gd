@@ -98,7 +98,7 @@ static func start(cfg: CityConfig, model: CityModel) -> void:
 	CitySolaceParkKit.lot_set(model.city_seed)
 	CityParkKit.parks_in(model.city_seed, model.cfg.city_rect)
 	var keys: Array[Vector2i] = model.keys()
-	_jobs[job] = WorkerThreadPool.add_group_task(func(i: int) -> void: chunk_geometry(cfg, model, keys[i], true), keys.size(), -1, false,
+	_jobs[job] = WorkerThreadPool.add_group_task(func(i: int) -> void: FirstRun.run(&"city chunk", func(k: int) -> void: chunk_geometry(cfg, model, keys[k], true), i), keys.size(), -1, false,
 		"CityChunkGeometry")
 
 

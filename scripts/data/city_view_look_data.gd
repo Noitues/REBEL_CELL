@@ -32,6 +32,24 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export_group("Light")
 ## How much of a night's life the ground has that is not ours: cold windows and a few small signs. 0: nearly dark.
 @export_range(0.0, 1.0) var their_life: float = 1.0
+## The light round their tower while all its powers burn: reach (metres) and strength; it sinks to this share of it with the last power.
+@export var core_quarter: Vector2 = Vector2(2300, 1.35)
+@export_range(0.0, 1.0) var core_least: float = 0.3
+## The neon of a few of their quarters, the traffic on their main streets, their lights in the water: how strong.
+@export_range(0.0, 3.0) var neon_life: float = 1.5
+@export_range(0.0, 2.0) var traffic_life: float = 1.0
+@export_range(0.0, 2.0) var bank_life: float = 0.6
+## Their windows keep together, blocks lit and blocks dark (0: an even grain); the five main roads that lead the eye; how much light the water holds.
+@export_range(0.0, 1.0) var their_blocks: float = 1.0
+@export_range(0.0, 3.0) var guide_life: float = 1.1
+@export_range(0.0, 3.0) var water_life: float = 0.8
+## Our own ground against all that: the brightest.
+@export_range(1.0, 2.0) var our_gain: float = 1.25
+## The beam on their HQ once it can be taken is green, and so much weaker than the others: their tower stands in it.
+@export_range(0.0, 1.0) var their_beam: float = 0.6
+## The warmth round our HQ on the first evening: reach (metres) and strength; it is gone when so many places are ours.
+@export var our_glow: Vector2 = Vector2(1400, 2.0)
+@export var our_glow_until: int = 7
 ## A lamp's reach on the ground (metres); how bright the lamps of places not picked stay; how much brighter one shines that is pointed at.
 @export var lamp_reach: float = 330.0
 @export_range(0.0, 1.0) var lamp_other: float = 0.4

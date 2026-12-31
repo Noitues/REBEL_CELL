@@ -21,6 +21,7 @@ func setup(p_data: StreetRouteData, model: CityModel, current: String, visited: 
 	super(p_data, model, current, visited, options)
 	_words = RoomWords.new(overlay)
 	overlay.add_child(_words)
+	overlay.covers = ground().boards_px
 	node_confirmed.connect(_words.take)
 
 
@@ -63,6 +64,11 @@ func ground() -> WorldRouteRig:
 ## The hall the camera is in or on its way to or from; null in the street.
 func room_now() -> WorldRoom:
 	return ground().hall if is_instance_valid(ground().hall) else null
+
+
+## True while there is a room round the camera or before it: it does not have to go in again.
+func has_room() -> bool:
+	return room_now() != null
 
 
 func set_run_state(current: String, visited: Array, options: Array, animate: bool = true) -> void:
