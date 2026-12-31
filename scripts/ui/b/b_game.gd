@@ -591,8 +591,9 @@ func load_game() -> bool:
 			_wait_city("load", int(d["seed"]))  # PERF3: the loading veil; the load runs the frame the city lands
 			return true
 		join_city(int(d["seed"]))
-	var g: Variant = BCampaignSave.load_save(d, null, null, BCitySource.maker())
-	if not (g is BCampaignSession):
+	var g: Variant = BOldRaidSave.open(d, null, null, BCitySource.maker())
+	# one that opens elsewhere than it was saved keeps its file as it is, as a copy: the next move writes over it
+	if not (g is BCampaignSession) or (g as BCampaignSession).inputs.size() != (d["inputs"] as Array).size() and not BSaveFile.keep_copy(save_path):
 		_msg.text = tr("This save cannot be loaded.")
 		return false
 	_drop_street_bg()

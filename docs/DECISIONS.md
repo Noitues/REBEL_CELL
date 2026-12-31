@@ -21683,3 +21683,9 @@ Open questions for the designer (answered for now by the orchestrator, the desig
 - **The same switch takes the old raid's rest out** (orchestrator's order, prepared for a "yes" of the designer): on, no page shows traits or raid weapons, and the two talents that do nothing at all
   (`talents_out`: FAST LEARNER, TRAINER) are not offered. All dice are drawn as before. Off, nothing changes.
 - **The four classes in the ARCHIVE** say what they bring to the raid of today. The words were changed in the page (`campaign_auto.html`), exported and imported; the browser's goldens replay the same.
+
+## 2026-12-31: Saves made in an old raid open without its screens
+- **In the middle of one** (also between two of its stops): the campaign opens at the brief before that raid, with nothing of it done; the raid is played as one of today. **On the page after one:** the
+  rules finish it, an unanswered relic is not taken, a level that waits stays with its operative (CREW). Orchestrator's order; `BOldRaidSave`, used by CONTINUE.
+- **The player's file is kept** as `<save>.old_raid` beside it, never over another copy. If the copy cannot be written, the save is not opened and nothing is lost.
+- **The rules of the old raid stay** while saves with old raids in them are to open: a save is its moves, played again. Only its screens can go.

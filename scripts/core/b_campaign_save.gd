@@ -99,7 +99,8 @@ static func why_not(d: Variant) -> Dictionary:
 ## The session the save holds, or {ok: false, why, ...} when it is refused.
 ## RC1: a city-mode save needs `city_maker` (Callable(BCampaignState) -> BCityMap, BCitySource.map_for) to rebuild its
 ## city; the replay must land on the saved city seed.
-static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = null, city_maker: Callable = Callable()) -> Variant:
+## `seen` (Callable(BCampaignSession, int)) is called after each input that is made again, with its place among them.
+static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = null, city_maker: Callable = Callable(), seen: Callable = Callable()) -> Variant:
 	var why: Dictionary = why_not(d)
 	if not why.is_empty():
 		return why
@@ -154,13 +155,17 @@ static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = n
 			c8[lk] = want_v
 	if not c8.is_empty():
 		gs.apply_levers(c8)
-	for inp in d["inputs"]:
+	var inputs: Array = d["inputs"]
+	for at in inputs.size():
+		var inp: Variant = inputs[at]
 		if not gs.apply_input(BRaidState.normalize(inp) if inp is Dictionary else inp):
 			return {"ok": false, "why": WHY_BROKEN, "text": "The save holds an input this build does not know."}
+		if seen.is_valid():
+			seen.call(gs, at)
 	var want: Variant = d.get("digest")
 	if want is Dictionary and RaidDigest.canon(BRaidState.normalize(gs.digest())) != RaidDigest.canon(BRaidState.normalize((want as Dictionary).duplicate(true))):
 		return {"ok": false, "why": WHY_DRIFT, "text": "The save no longer replays to the same campaign (the game changed since it was saved)."}
-	if RaidDigest.canon(BRaidState.normalize(route_of(gs))) != RaidDigest.canon(BRaidState.normalize(d.get("route"))):
+	if (want is Dictionary or d.has("route")) and RaidDigest.canon(BRaidState.normalize(route_of(gs))) != RaidDigest.canon(BRaidState.normalize(d.get("route"))):
 		return {"ok": false, "why": WHY_DRIFT, "text": "The save no longer replays to the same campaign (the game changed since it was saved)."}
 	if d.get("log") is Array:
 		var L: Array[Dictionary] = []
@@ -171,6 +176,15 @@ static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = n
 		gs.ensure_signatures()
 	gs.archive.merge_dict(d.get("archive"))  # PHB1: an older save has none (the replay's own marks stand)
 	return gs
+
+
+## The save `d` with its first `count` inputs only, and without what it says of the point it was made at.
+static func shortened(d: Dictionary, count: int) -> Dictionary:
+	var out := d.duplicate()
+	out["inputs"] = (d["inputs"] as Array).slice(0, count)
+	for of_the_end: String in ["digest", "route", "log", "archive", "moves"]:
+		out.erase(of_the_end)
+	return out
 
 
 ## The save as JSON text, and back (a file round trip).
