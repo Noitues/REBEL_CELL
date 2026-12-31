@@ -501,5 +501,9 @@ static func falls(wide: float, pair: Vector2) -> float:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE and _session == self:
+	if what != NOTIFICATION_PREDELETE:
+		return
+	if _session == self:
 		_session = null
+	if is_instance_valid(_ink) and _ink.get_parent() == null:
+		_ink.free()  # let go before it was ever on the screen

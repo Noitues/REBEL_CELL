@@ -17,11 +17,11 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 ## The game
 | Part | Current version | Since | Where | Certainty |
 |---|---|---|---|---|
-| Rules of the whole game | Browser build **J2.12**, "Rebel Cell: joined campaign" | 28 Dec | [artifact](https://claude.ai/artifact/L9S74BbP2xTHd25q6wZCfD) (designer's account); source `tools/proto_web/` on the designer's computer | confirmed |
+| Rules of the whole game | Browser build **J2.12**, "Rebel Cell: joined campaign" | 28 Dec | [artifact](https://claude.ai/artifact/L9S74BbP2xTHd25q6wZCfD) (designer's account); source `tools/proto_web/joined2/` (here since 30 Dec, byte for byte from `claude/recursing-bhabha-971500` at ed8da4f0; read only, J2.13 is being built there) | confirmed |
 | First corporation | **Solace** (Solace Biosystems). Its HQ is the Genome Core, the double helix | 30 Dec | `storyboards/plates/solace_hq_*.jpg` | confirmed |
 | Crew classes | **GUNNER, SAPPER, HACKER, FIXER**. Three given at the start | 29 Dec | `tools/fight_lab/fixtures/crew_facts.json` | confirmed |
 | Netrun fight | **Four-wedge**, engine v28: one ring of 12 wedges, 4 ours and 8 theirs at the start in most fights, four kinds (ATTACK, DEFEND, HEAL, STATUS), three needles, 3 energy, 5 cards, SEND IT | 30 Dec (engine 10 Dec) | `tools/fight_lab/RULES.md`, recorded fights in `tools/fight_lab/fixtures/` | confirmed |
-| Raid | **Slow Burn 13**: a column walks real streets in 3 groups, we place roadblocks and spring 5 traps by hand and burn evidence; 5 unit kinds, 6 site kinds | 28 Dec | rules and gaps: `handoff/raid_reintegration/ROADMAP.md`; recordings `tools/raid_board_lab/fixtures/` | confirmed |
+| Raid | **Slow Burn 13**: a column walks real streets in 3 groups, we place roadblocks and spring 5 traps by hand and burn evidence; 5 unit kinds, 6 site kinds | 28 Dec | rules in words: `design/raid_breach/RAID_RULES.md`, in code: `tools/proto_web/joined2/raid_rules.js`; gaps: `handoff/raid_reintegration/ROADMAP.md`; recordings `tools/raid_board_lab/fixtures/` | confirmed |
 | Input | **Mouse and keyboard only. No gamepad support**, not later either | 30 Dec | | confirmed |
 | Language | **English only.** No translations, no choice of language | 30 Dec | | confirmed |
 | Who can be destroyed in a raid | Only by the container, WIPEOUT, BACKFIRE and BUSY HANDS. A truck that rams a wall drives on | 29 Dec | as above | confirmed |
@@ -34,15 +34,15 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | How we move between modes | **No cuts.** One camera in one real city, from the title to the raid | 30 Dec | `storyboards/PROGRAM.md` (four rulings), `briefs/world.md` | confirmed |
 | The one world | `World`: one node, one camera, title to street; every screen moves onto it | 30 Dec | `storyboards/WORLD.md` 5, `scripts/ui/world/` | confirmed |
 | Bar for polish | The netrun plates: street, HQ, city night | 30 Dec | `storyboards/plates/street_*`, `solace_hq_*`, `city_night`, `netrun_entry_sheet` | confirmed |
-| Fight screen | The spray-painted four-wedge ring | 30 Dec | plates `fight_*.jpg`; built in Godot on `port-campaign-b`, designer's computer | confirmed |
+| Fight screen | The spray-painted four-wedge ring | 30 Dec | plates `fight_*.jpg`; built in Godot on `port-campaign-b` (`scenes/fw/fw_fight.tscn`), on GitHub since 30 Dec, being joined | confirmed |
 | The one place behind every screen | `World` (`scripts/ui/world/`): the browser's city, one camera from the title to the street. No screen builds a city of its own | 30 Dec | `storyboards/WORLD.md` | in the labs, all of it in one go (`tools/transition_lab/whole_loop.tscn`); in the game the title stands in it, the other screens move over one at a time |
 | Their HQ as a building | `GenomeCore`, one double helix for title, city, street and end; five lengths = the boss's five powers | 30 Dec | `scripts/ui/city_view/genome_core.gd` | confirmed |
 | Where the fight stands | The ring is the lock on the room's back door: seen from the street, entered by the window, splits open when won | 30 Dec | boards `fight_rest`, `fight_start_won_lost` (branch `claude/helper-fight`) | orchestrator, shown to the designer |
-| CREW, HQ, archive panels | **Composition notebook** | 30 Dec | `briefs/notebook.md`, plates `notebook_*.jpg`; built on `port-campaign-b`, designer's computer; stand-in here with exchangeable pieces (`NotebookLook`) | confirmed |
+| CREW, HQ, archive panels | **Composition notebook** | 30 Dec | `briefs/notebook.md`, plates `notebook_*.jpg`; built on `port-campaign-b` (`scripts/ui/b_hq/`), on GitHub since 30 Dec, being joined; until then a stand-in here with exchangeable pieces (`NotebookLook`) | confirmed |
 | `/root` wheel | DV8: torn paper wedges, spray and stencil on the marbled cover | early Dec | plate `notebook_root_wheel.jpg` | log |
 | Talent wheel | NF18 **Look B**, then its spray refined to NF21 C (NF22 kit), one family colour per talent | 10 Dec | plate `notebook_talent_wheel.jpg` (Look B, before the refined spray) | log |
 | Implants | 63 green chip stickers (NF42) | 12 Dec | plate `notebook_implant_stickers.jpg` | log |
-| Every sticker, everywhere | Hover: a corner peels. Pick and move: it lifts. Drop: slams down and dissolves into bits. **No acid green or other outline** | 11 Dec | `docs/STANDING_RULES.md` on `art-pass`, designer's computer | log |
+| Every sticker, everywhere | Hover: a corner peels. Pick and move: it lifts. Drop: slams down and dissolves into bits. **No acid green or other outline** | 11 Dec | `docs/STANDING_RULES.md` on `art-pass` | log |
 | Rarity | Colour of a spray halo behind the sticker, one size: uncommon dark blue, rare ochre, epic maroon, unique ink black. No word tags | 12 Dec | log only | log |
 | NULL wedge | Muted grey violet spray, circle and slash (NF23 A) | 10 Dec | plate `fight_null_wedge.jpg` | log |
 | Boss panel in a fight | A stolen corporate memo, large; an ability switched off by our sites is a black bar (NF41) | 11 Dec | log only | log |
@@ -80,9 +80,12 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | `main` | The Godot game before the browser rules | 26 Oct. **Old rules** |
 | `claude/great-hopper-hlkzqz` | This work: raid look, transitions, storyboards | current, PR #1 |
 | `claude/helper-*` | Parts of this work, joined one by one | current |
-| `port-campaign-b` | Godot with the four-wedge fight, notebook panels, campaign rules | **designer's computer only**; newest known 14 Dec |
-| `art-pass` | The art kit, plates, standing rules, approved plates | GitHub has **17 Nov**; newer on the designer's computer |
-| `art/fw1`, `art/wv1`, `port-b/s8f`, `claude/recursing-bhabha-971500` | Art and port branches named in the log | designer's computer only |
+| `port-campaign-b` | Godot with the four-wedge fight, notebook panels, campaign rules | **on GitHub since 30 Dec** (f5b1b990b, nothing half done); takes the old game out and brings its own (`scenes/b/b_game.tscn`); being joined, led by `claude/helper-fight` |
+| `port-b/s8f` | Player text, the street staged as one run | on GitHub (b25b7027b); already inside `port-campaign-b` |
+| `art-pass` | Art session: art kit, plates, briefs, standing rules, mailbox | on GitHub (396bd811, 30 Dec); never fetch it whole (2.7 GB). Its `docs/APPROVED_PLATES.md` and `DESIGN_PILLARS.md` are drafts, not confirmed |
+| `vertical-slice-wip` | Session tools, onboarding, a review of 2 Nov; no game rules | on GitHub (cf3837f6), not joined |
+| `art/fw1`, `art/wv1` | Named in the log | not in the clone we asked (31 Dec) |
+| `claude/recursing-bhabha-971500` | The browser build: raid rules (Slow Burn 13 as changed by J2.12), joined campaign | on GitHub since 30 Dec (ed8da4f0); the designer has not judged version 13 or the joined campaign yet |
 
 ## Retired: do not use as a guide
 | Retired | Replaced by | Still shown in |
