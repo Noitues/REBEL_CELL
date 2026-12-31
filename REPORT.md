@@ -1,5 +1,22 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31, finished: slice 2 on slice 1, `claude/helper-panels` at 3ad8e2d9b
+Merge of `claude/helper-fight` 6cd214a44 (slice 1, hub batches 12 to 18) onto 9f4ab9c4f. Checked against 6cd214a44: parse, content and rule checks clean; 169 selected scripts, 1242 tests, 0 failing, 18 pending. No full run.
+
+- Esc opens PAUSE in the four-wedge fight too, and closes it without the null viewport error.
+- `BStage` and `BGame` no longer do anything for the panels of their own; the row of tabs finds its place by itself.
+
+**Built since, not finished yet** (ae0fe9b29, pushed; its wider check is running, the hash follows)
+- The padlock hangs outside the corner of a locked BENCH or SELL; the word can be read.
+- `BHudBooks` and `BMenuScreen` are deleted with their tests, in a commit of their own (d888d9e48). Three capture tools that only existed for the old dock went with them.
+- Answer's hooks: `BHqScreen` says where `/root` and its wedges stand and what is picked just before the move; CREW opens at one person with their level's pick. Answer has the list.
+- `BHqScreen` stays the game's overlay under the row of tabs; I did not rebuild it as a notebook page, because the table takes its place.
+
+**In work: HQ as a table of notebooks**, steps 1 and 2 (`films/hq_table_closed.jpg`, `films/hq_table_root.jpg`, `films/hq_table_root.mp4`). The four books open and close; `/root` takes a doctrine and repairs. Not mounted in the game until step 5.
+
+**Question**
+1. The rules' `/root` has 20 wedges, the painted wheel 8 places, and two doctrines only make a combo on touching wedges. My pick, built: each place stands for one wedge, the lowest free ones first; where two places do not touch in the rules, the chalk line between them is thick. No rule changes.
+
 ## 2026-12-31, finished: slice 2 and PAUSE's restart rows, `claude/helper-panels` at 9f4ab9c4f
 Built on `claude/helper-fight` c9ce90689. Checked against the merge: parse, content and rule checks clean; 166 selected scripts, one failing test (the test itself was wrong), mended and green since. One of three shards ran out of memory; its scripts pass alone. No full run.
 
