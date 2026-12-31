@@ -1,7 +1,7 @@
 extends Control
 ## The run at their HQ on THE GENOME CORE (storyboard H1b) in the real game (`BGame`, `BStage`). User args: --at=<steps,...>: a picture of the choice after so
 ## many rooms (0: the first); --hover=1: with its first room picked, too; --ov=1: then the overview; --stills=<s,...>: the way into the first room of the last
-## choice at these seconds; --want=<kind>: into such a room instead, if there is one; --film=1 (for Movie Maker): the choice, in, out again, the overview, then
+## choice at these seconds; --want=<kind> or elite: into such a room instead, if there is one; --map=1: prints its rooms and ways; --film=1 (for Movie Maker): the choice, in, out again, the overview, then
 ## the last choice and in; --powers=<i,...>: these of the boss's powers are out (as the campaign has it without). --out=<dir>. Dev tool.
 
 const GAME := preload("res://scenes/b/b_game.tscn")
@@ -108,12 +108,19 @@ func _stand(steps: int) -> void:
 	_view().rig.complete_move()
 	await _still_camera()
 	var g := _game.stage.run.graph
+	if _args.has("map"):
+		for id: String in _view().data.rooms():
+			var r: Dictionary = _view().data.rooms()[id]
+			_mark("%s %s%s" % [id, r["kind"], " elite" if r["elite"] else ""])
+		_mark(str(g["edges"]) if (g as Dictionary).has("edges") else str((g as Dictionary).keys()))
 	_mark("%s step %d of %d, %s, options %s" % [_view().get_script().get_global_name(), steps, g["layers"], _view().data.error, _game.stage.run.options])
 
 
 func _next() -> String:
 	for o: String in _game.stage.run.options:
-		if String(_view().data.rooms()[o]["kind"]) == String(_args.get("want", "")):
+		var r: Dictionary = _view().data.rooms()[o]
+		var want := String(_args.get("want", ""))
+		if String(r["kind"]) == want and not r["elite"] or want == "elite" and r["elite"]:
 			return o
 	return _game.stage.run.options[0]
 

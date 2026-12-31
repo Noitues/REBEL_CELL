@@ -9,10 +9,17 @@ const Phase := RaidBState.Phase
 
 var state: RaidBState
 
+var _ground: RaidBGround
+var _order: RaidBOrder
+## The streets once more for beside(): a map notes the ways it was asked for, and two threads must not write on one.
+var _streets_beside: RaidBMap = null
+
 
 ## A new raid, before anybody is posted.
 static func open(order: RaidBOrder, ground: RaidBGround, rules: RaidBData) -> RaidB:
 	var raid := RaidB.new()
+	raid._ground = ground
+	raid._order = order
 	raid.state = _made(order, ground, rules)
 	return raid
 
@@ -27,13 +34,122 @@ func post(d: int, sign: String = "") -> String:
 	return RaidBCrew.post(state, d, sign)
 
 
+## A roadblock on street `e`: while we plan, or once a round one held back while they walk. Again on a new one: takes it back.
+func block(e: int) -> String:
+	return RaidBPlacing.block(state, e)
+
+
+## Why no roadblock can go up on street `e` now, or "".
+func no_block(e: int) -> String:
+	return RaidBPlacing.no_block(state, e)
+
+
+## Moves a roadblock to another street while they walk.
+func drive(e: int, to: int) -> String:
+	return RaidBPlacing.drive(state, e, to)
+
+
+## Why the roadblock on street `e` cannot be moved now, or "".
+func no_move(e: int) -> String:
+	return RaidBPlacing.no_move(state, e)
+
+
+## Opens or shuts our STEEL GATE on street `e`.
+func gate(e: int) -> String:
+	return RaidBPlacing.gate(state, e)
+
+
+## A trap of this kind on corner `n`: while we plan, or once a round one held back while they walk. Again on a new one: takes it back.
+func trap(n: int, kind: String) -> String:
+	return RaidBLaying.trap(state, n, kind)
+
+
+## Why no trap of this kind can go on corner `n` now, whatever lies there, or "".
+func no_trap(n: int, kind: String) -> String:
+	return RaidBLaying.no_trap(state, n, kind)
+
+
+## How many traps of this kind can go on corner `n`.
+func kit_at(n: int, kind: String) -> int:
+	return RaidBLaying.kit_at(state, n, kind)
+
+
+## DOUBLE UP: doubles the trap placed on corner `n` this round, or takes that back while we plan.
+func twin(n: int) -> String:
+	return RaidBLaying.twin(state, n)
+
+
+## TRIPWIRES: wires the trap on corner `n`, or takes that back while we plan.
+func wire(n: int) -> String:
+	return RaidBLaying.wire(state, n)
+
+
+## A FIXER makes the sprung trap on corner `n` ready again.
+func rearm(n: int) -> String:
+	return RaidBLaying.rearm(state, n)
+
+
+## REROUTE, or FIELD REFIT to the next corner, moves the ready trap of corner `n` to corner `to`.
+func rewire(n: int, to: int) -> String:
+	return RaidBLaying.rewire(state, n, to)
+
+
+## A GHOST chooses the side street of the FALSE ORDERS on corner `n`.
+func aim(n: int, to: int) -> String:
+	return RaidBLaying.aim(state, n, to)
+
+
+## A HAGGLER turns the ready trap on corner `n` into another kind.
+func retool(n: int, kind: String) -> String:
+	return RaidBLaying.retool(state, n, kind)
+
+
+## Everything that can still be set off, whether or not it would do anything now.
+func ready() -> Array[RaidBUse]:
+	return RaidBTargets.ready(state)
+
+
+## Why setting `x` off now would do nothing, or "".
+func why(x: RaidBUse) -> String:
+	return RaidBTargets.why(state, x)
+
+
+## The units `x` would do something to now.
+func affected(x: RaidBUse) -> Array[RaidBUnit]:
+	return RaidBTargets.affected(state, x)
+
+
+## The roadblocks of which one has to go before a container may shut street `e`.
+func openers(e: int) -> PackedInt32Array:
+	return RaidBTargets.openers(state, e)
+
+
+## Sets `x` off.
+func fire(x: RaidBUse) -> String:
+	return RaidBSpring.fire(state, x)
+
+
+## Burns card `k`.
+func burn(k: String) -> String:
+	return RaidBCards.burn(state, k)
+
+
+## Takes back the last move of this planning.
+func undo() -> String:
+	return RaidBPlacing.undo(state)
+
+
 ## They walk again.
 func start() -> String:
 	if state.phase != Phase.PLAN:
 		return NOT_NOW
+	RaidBPlaying.plan(state)
+	# from now on the wired trap stays the wired one
+	if RaidBTraps.wired(state) != null:
+		state.traps = RaidBTraps.changed(state.traps, func(t: RaidBTrap) -> RaidBTrap: return t.as_live() if t.wired else t)
 	state.phase = Phase.RUN
-	state.touched = false
-	_settle()
+	state.undo = []
+	RaidBEnd.settle(state)
 	return ""
 
 
@@ -45,15 +161,19 @@ func step() -> Array[Dictionary]:
 		return events
 	var was := s.round
 	s.steps += 1
-	s.evidence = maxi(0, s.evidence - (2 if s.fast > 0 else 1) * s.burning())
+	s.evidence = maxi(0, s.evidence - s.burns_now())
 	s.fast = maxi(0, s.fast - 1)
+	var before := s.combos
 	RaidBWalk.advance(s, events)
+	for c in s.combos:
+		if not before.any(func(q: RaidBCombo) -> bool: return q.kind == c.kind and q.spring == c.spring):
+			events.append({"type": "combo", "combo": c})
 	var boat := mini(s.evidence, s.rules.boat * int(s.sites.get("HARBOR", 0)))
 	if s.round > was and boat > 0:
 		s.evidence -= boat
 		events.append({"type": "boat", "by": boat})
 	if s.evidence <= 0:
-		_over(false)
+		RaidBEnd.over(s, false)
 		events.append({"type": "clean"})
 		return events
 	var asks: Array[RaidBAsk] = []
@@ -78,7 +198,7 @@ func stay(yes: bool, events: Array[Dictionary] = []) -> String:
 	if s.asks.is_empty():
 		if yes:
 			s.evidence = maxi(0, s.evidence - RaidBFate.stay_burns(s))
-		_over(yes)
+		RaidBEnd.over(s, yes)
 		return ""
 	var a := s.asks[0]
 	s.asks = s.asks.slice(1)
@@ -87,12 +207,27 @@ func stay(yes: bool, events: Array[Dictionary] = []) -> String:
 		_leave_behind(q, a.place)
 		if not s.evidence:
 			s.asks = []
-			_over(false)
+			RaidBEnd.over(s, false)
 			return ""
 	if s.asks.is_empty():
 		s.phase = Phase.RUN
 		_onwards(events, s.asked_round)
 	return ""
+
+
+## Why RUN stops after this step, with what `step` or `stay` returned; empty: it walks on. This and the two below look ahead many times and note in `state.notes` what they told.
+func stops(events: Array[Dictionary]) -> Array[RaidBStop]:
+	return RaidBHalt.after_step(state, events)
+
+
+## What there is to see when they begin to walk.
+func stops_at_start() -> Array[RaidBStop]:
+	return RaidBHalt.after_start(state)
+
+
+## What cannot wait when RUN is to go on after something we did.
+func stops_before_run() -> Array[RaidBStop]:
+	return RaidBHalt.before_run(state)
 
 
 ## Steps until each unit reaches the site if nothing more is done, by its number; -1: never.
@@ -110,12 +245,58 @@ func fate(left: int) -> RaidBResult:
 	return RaidBFate.of(state, left)
 
 
+## The same raid as it is now, for another thread: nothing either of the two does touches the other. Made on the thread that plays the raid; only one of them may be at work at a time.
+func beside() -> RaidB:
+	if _streets_beside == null:
+		_streets_beside = _map(_order, _ground)
+		state.rules.prepare()
+	var c := RaidB.new()
+	c.state = state.apart(_streets_beside)
+	return c
+
+
+## Looks ahead; `events`: what the step returned (STEP). RUN's stops are told once: call it on beside() and give the answer to take().
+func outlook(when: RaidBOutlook.When, events: Array[Dictionary] = []) -> RaidBOutlook:
+	var v := RaidBOutlook.new()
+	if state.phase == Phase.DONE:
+		return v
+	match when:
+		RaidBOutlook.When.START:
+			v.stops = stops_at_start()
+		RaidBOutlook.When.STEP:
+			v.stops = stops(events)
+		RaidBOutlook.When.RUN:
+			v.stops = stops_before_run()
+	for w in v.stops:
+		w.later = null # belongs to the other thread
+	v.notes = state.notes
+	v.ahead = ahead()
+	v.reach = reach()
+	v.burns = RaidBAhead.burn_time(state)
+	return v
+
+
+## Whose ground is whose.
+func hold() -> RaidBHold:
+	return _ground.hold(_order.world, _order.held, _order.open)
+
+
+## Takes over what RUN told beside this raid, if nothing was done to it since.
+func take(v: RaidBOutlook) -> void:
+	if v.notes != null:
+		state.notes = v.notes
+
+
+static func _map(order: RaidBOrder, ground: RaidBGround) -> RaidBMap:
+	return RaidBMap.new(ground.city, ground.hold(order.world, order.held, order.open), order.streets, order.lasting)
+
+
 static func _made(order: RaidBOrder, ground: RaidBGround, rules: RaidBData) -> RaidBState:
 	var s := RaidBState.new()
 	var streets := order.streets
 	s.order = order
 	s.rules = rules
-	s.map = RaidBMap.new(ground.city, ground.hold(order.world, order.held, order.open), streets, order.lasting)
+	s.map = _map(order, ground)
 	s.crew = RaidBColumn.pack(rules, order.crew, order.seed_number, order.raid)
 	var wanted := streets.pair.duplicate()
 	wanted.append(streets.target if not streets.last else order.world.home)
@@ -124,6 +305,9 @@ static func _made(order: RaidBOrder, ground: RaidBGround, rules: RaidBData) -> R
 	for d in order.held:
 		if not wanted.has(d):
 			s.posts.append(RaidBPost.new(d, order.world.districts[d].kind, false))
+	if order.has_talents():
+		for p in s.posts:
+			s.areas[p.district] = ground.area_of(order.world, p.district, s.map)
 	for i in streets.pair.size():
 		s.goals.append(RaidBGoal.new(s.map.goals[i], streets.pair[i], order.world.districts[streets.pair[i]].kind))
 	s.due = PackedInt32Array([(rules.last_clock if streets.last else rules.clock)[0], RaidBMap.FAR])
@@ -140,6 +324,13 @@ static func _made(order: RaidBOrder, ground: RaidBGround, rules: RaidBData) -> R
 			s.blocks.append(e)
 	for es in s.map.leaves:
 		s.gates.append(RaidBGate.new(es, false, rules.gate_opens, rules.gate_shuts))
+	for e in order.standing_blocks:
+		RaidBPlacing.leave_standing(s, s.map.city_street.find(e))
+	for t in order.standing_traps:
+		var n := s.map.city_corner.find(t.corner)
+		if n >= 0 and not s.map.is_place(n) and RaidBPlacing.walk_from(s)[n] >= rules.ahead:
+			RaidBLaying.lay(s, t.as_new(n))
+			s.old_traps.append(n)
 	for q in s.crew:
 		var d: int = order.locks.get(q.sign, RaidBMap.NONE)
 		if s.posts.any(func(p: RaidBPost) -> bool: return p.district == d) and s.posted(d).is_empty():
@@ -199,43 +390,17 @@ func _onwards(events: Array[Dictionary], was: int) -> void:
 			s.phase = Phase.STAY
 			events.append({"type": "stay"})
 		else:
-			_over(false)
+			RaidBEnd.over(s, false)
 		events.append({"type": "site"})
 		return
-	if _settle():
+	if RaidBEnd.settle(state):
 		events.append({"type": "safe"})
 		return
 	if s.round > was:
 		events.append({"type": "line", "round": s.round})
-		_mark()
+		RaidBEnd.mark(s)
 		RaidBCrew.supply(s)
 		s.phase = Phase.PLAN
-
-
-## They are too late: nobody can be there in time any more, even if nothing more is done. All burns, and the raid is over at once.
-func _settle() -> bool:
-	var s := state
-	if s.phase != Phase.RUN or not RaidBAhead.prospect(s).safe:
-		return false
-	s.safe = true
-	s.steps += RaidBAhead.burn_time(s)
-	s.evidence = 0
-	_over(false)
-	return true
-
-
-func _over(stayed: bool) -> void:
-	var s := state
-	s.phase = Phase.DONE
-	_mark()
-	var holder := s.person(s.who)
-	if stayed and s.is_last() and holder != null:
-		s.stayed = s.stayed + ([RaidBLeft.new(holder, s.goals.size())] as Array[RaidBLeft])
-	var r := RaidBFate.of_staying(s, s.evidence) if stayed else RaidBFate.of(s, s.evidence)
-	r.clean = s.evidence <= 0
-	r.late = s.safe
-	r.stayed = stayed
-	s.result = r
 
 
 ## Somebody stays behind at place `i` of the last raid.
@@ -246,6 +411,7 @@ func _leave_behind(q: RaidBPerson, i: int) -> void:
 	bricks[i] = 0
 	s.bricks = bricks
 	s.crew = s.crew.filter(func(x: RaidBPerson) -> bool: return x != q)
+	RaidBTalents.settle(s)
 	if s.who == q.sign:
 		s.who = ""
 		for x in s.crew:
@@ -254,8 +420,3 @@ func _leave_behind(q: RaidBPerson, i: int) -> void:
 				break
 	s.evidence = maxi(0, s.evidence - RaidBFate.stay_burns(s))
 
-
-func _mark() -> void:
-	var marks := state.marks.duplicate()
-	marks.append(state.steps)
-	state.marks = marks

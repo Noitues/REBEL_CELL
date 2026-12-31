@@ -26,6 +26,8 @@ var _desk: TextureRect
 ## Where the open book is drawn before it is shown.
 var _press: SubViewport
 var _note := HqStrip.new()
+## The open book is on its way back.
+var _going_home := false
 
 
 func _init() -> void:
@@ -77,12 +79,10 @@ func _ready() -> void:
 ## Reads the campaign again: the strips, the wheel on /root, the open page.
 func refresh() -> void:
 	var c := gs.c
-	var x := LOOK.strips_at.x
 	var now: Array[String] = ["HEAT %d" % c.heat, "HQ %d/%d" % [c.hq_hp, c.hq_max], "CREDITS %d" % c.credits, "CREW %d/%d" % [c.crew.size(), gs.roster_cap()]]
 	for i in strips.size():
 		strips[i].say(now[i])
-		strips[i].position = Vector2(x, LOOK.strips_at.y)
-		x += strips[i].size.x + LOOK.strip_gap
+	_lay_strips(false)
 	(books[ROOT] as HqRootBook).wheel.show_state(c.doc, c.root_dmg, c.doc_combos, c.hq_max)
 	if page != null:
 		page.gs = gs
@@ -292,8 +292,26 @@ func _lie() -> void:
 	picked_place = -1
 
 
+## The strips lie in a row over the desk, and beside the book while one is open.
+func _lay_strips(move: bool) -> void:
+	var beside := picked_place >= 0 and not _going_home
+	var x := LOOK.strips_at.x
+	for i in strips.size():
+		var s := strips[i]
+		var small := LOOK.strips_small if beside else 1.0
+		var to := Vector2(x, LOOK.strips_at.y)
+		if beside:
+			to = LOOK.strips_beside + Vector2(0, LOOK.strips_down * i) - s.size * 0.5 * (1.0 - small)  # it shrinks round its middle
+		x += s.size.x + LOOK.strip_gap
+		for part: Array in [[^"position", to], [^"scale", Vector2.ONE * small]]:
+			if not move or Motion.run(&"hq_book_slide", s, part[0], part[1]) == null:
+				s.set_indexed(part[0], part[1])
+
+
 ## Darkens the desk and the other books while one is picked.
 func _light(dark: bool) -> void:
+	_going_home = not dark
+	_lay_strips(true)
 	var rest: Array[Control] = [_desk]
 	rest.append_array(books)
 	for c in rest:

@@ -4,6 +4,9 @@ extends WorldRouteView
 ## the street's own; here is only that the eye goes its own way round the helix and in at a window of it.
 
 
+## The word at the crown.
+const BOSS := "BOSS"
+
 ## What the boss still has; empty until somebody tells it (`tell`).
 var powers: HelixPowers = null
 ## Where the boss is fought; there while we go in and are in it.
@@ -14,6 +17,13 @@ var memo: HelixBossMemo = null
 
 func _make_rig() -> RouteRig:
 	return HelixRouteRig.new()
+
+
+func setup(p_data: StreetRouteData, model: CityModel, current: String, visited: Array, options: Array) -> void:
+	super(p_data, model, current, visited, options)
+	for id: String in climb().rooms():
+		if climb().is_crown(id):
+			_words.own[id] = BOSS
 
 
 func set_run_state(current: String, visited: Array, options: Array, animate: bool = true) -> void:
@@ -59,7 +69,7 @@ func _warn(on: bool) -> void:
 	memo = HelixBossMemo.new(powers.facts, powers.facts.corp_name, Palette.corp_color(StringName(data.corp_id)))
 	add_child(memo)
 	memo.come(size)
-	memo.breach_pressed.connect(confirm)
+	memo.go_pressed.connect(confirm)
 	memo.back_pressed.connect(_escape)
 
 
@@ -73,6 +83,9 @@ func _find_inside(stand: Dictionary) -> void:
 	var world := ground().world
 	var before := HqPose.last(HqEdge.LOOK.room_before)
 	last_room = HqLastRoom.new(before, null, world.look.metre, size.x / maxf(size.y, 1.0))
+	var lit: Dictionary = HelixRouteData.helix()["last"]
+	last_room.hall.set_tanks(RoomMaterial.rgb(lit["tanks"]))
+	last_room.lock.light_room(RoomMaterial.rgb(lit["room"]), float(lit["times"]))
 	world.add_place(last_room)
 	last_room.put(1.0, 0.0)
 	last_room.visible = false

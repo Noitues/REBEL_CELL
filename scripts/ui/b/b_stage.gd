@@ -203,7 +203,7 @@ func _to_room(gs: BCampaignSession) -> void:
 		pass  # its page lies over the open store; a lost fight's comes when all of the ring is theirs
 	elif _left_screen == BCampaignState.SCREEN_FIGHT and _screen == BCampaignState.SCREEN_REWARD and lock != null:
 		if gs.c.offer != null and gs.c.offer.kind == StreetOfferState.K_LOST:
-			_lose(gs)
+			lose(gs)
 		else:
 			_open_lock()
 	else:
@@ -222,11 +222,15 @@ func _bake_hand(gs: BCampaignSession) -> void:
 		var ring := RingPicture.of(FwWheelModel.from_fight(fw.state, fw.content), "door")
 		lock.add_child(ring)
 		lock.face = ring.get_texture()
+	var begun: Array[String] = []
 	for id: String in fw.state.hand:
+		if not FwCardView.has_art(id) or id in begun:
+			continue
+		begun.append(id)
+		FwCardView.baked_texture(self, id)  # not waited for: a card takes several frames, and all are there before the page is
+		await get_tree().process_frame
 		if not is_inside_tree():
 			return
-		if FwCardView.has_art(id):
-			await FwCardView.baked_texture(self, id)
 
 
 func _hang_lock(way: String) -> void:
@@ -243,7 +247,7 @@ func _open_lock() -> void:
 
 
 ## What was ours on the ring goes, the room turns dark, the door stays shut. Then the run's end has the picture, if there is one, else the page of the screen.
-func _lose(gs: BCampaignSession) -> void:
+func lose(gs: BCampaignSession) -> void:
 	losing = LockLosing.new()
 	losing.page_fades.connect(func(k: float) -> void: page_fades.emit(k))
 	add_child(losing)

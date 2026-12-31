@@ -41,10 +41,11 @@ static func named(key: String) -> AnswerCases:
 	return c
 
 
-func _run(p_site: int, p_runner: int, ours: Array[int], free: Array, heat: int, to: int, then: Array, p_lost: bool, opens: int = 0) -> void:
+func _run(p_site: int, p_runner: int, ours: Array[int], free: Array, heat: int, to: int, then: Array, p_lost: bool, opens: int = 0, p_caught: bool = false) -> void:
 	site = p_site
 	runner = p_runner
 	lost = p_lost
+	caught = p_caught
 	campaign.crew[2]["cls"] = "GUNNER"
 	campaign.crew[0]["cls"] = "SAPPER"
 	if 4 in ours:
@@ -69,7 +70,7 @@ func _run(p_site: int, p_runner: int, ours: Array[int], free: Array, heat: int, 
 	if 1 in then:
 		campaign.tier_open = maxi(campaign.tier_open, 2)
 	campaign.tier_open = maxi(campaign.tier_open, opens)
-	if site != CityViewModel.NOWHERE and not lost:
+	if won():
 		campaign.ours.append(site)
 		campaign.crew[runner]["site"] = site
 		campaign.crew[runner]["level"] = true

@@ -1637,7 +1637,8 @@ func _draw_over() -> void:
 	_draw_edges()
 	if not _taken(RaidBoardPart.AGAIN):
 		_set_again()
-	beads.under_models(_over)
+	if not _taken(RaidBoardPart.BEADS):
+		beads.under_models(_over)
 	for q in _peels:
 		var gone: float = q["t"] / look.peel_seconds
 		var off := Vector2(-70, -150) * s * gone * gone

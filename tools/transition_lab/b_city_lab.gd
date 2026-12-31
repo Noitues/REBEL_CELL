@@ -2,6 +2,7 @@ extends Control
 ## Films the joined game's round on the city: the first runs of a new campaign, as a player would press them. Of the rooms only the first is seen, its
 ## fight won at once; then the run is won by the rules' own end of a street.
 ##   bash tools/cloud/render.sh <out.avi> 20 res://tools/transition_lab/b_city_lab.tscn -- [rounds] [hq: the run at their HQ, with three of their powers out] [lost: a run that is lost, with credits]
+##   [choices: a level is given and a doctrine put on /root, by a hand]
 
 const SEED := 2
 const LOOK := 0.9
@@ -32,6 +33,9 @@ func _ready() -> void:
 	if "lost" in OS.get_cmdline_user_args():
 		await _lost()
 		rounds = 0
+	if "choices" in OS.get_cmdline_user_args():
+		await _choices()
+		rounds = 0
 	for i in rounds:
 		await _round(i % 2 == 0)
 	await _wait(LOOK * 2.0)
@@ -54,7 +58,8 @@ func _round(moves_in: bool) -> void:
 	await _wait(LOOK * 1.5)
 	await _room()
 	_win()
-	await _wait(LOOK)
+	await _until(func() -> bool: return game.view is BNetrunRewardView)  # the street is taken, then the loot lies over it
+	await _wait(LOOK * 2.0)
 	game.apply_intent("nr:skip")
 	await _until(func() -> bool: return _page() != null and (_page().sign_of(&"back") != null or _page().sign_of(&"network") != null))
 	await _wait(LOOK * 2.0)
@@ -74,6 +79,43 @@ func _round(moves_in: bool) -> void:
 	if _page() != null and _page().sign_of(&"raid") != null:
 		game.gs.move("dev:calm")
 		game.refresh()
+
+
+## What a won run brings to be chosen: a level on CREW's page, a doctrine on /root.
+func _choices() -> void:
+	var g := game.gs
+	g.levels.won()
+	g.c.doc_runs = 5
+	g.cell_step()
+	game.refresh()
+	var hand := LabHand.new(PanelLayer.LAYER + 5, Vector2(760, 560))
+	hand.word = "CHOICES"
+	add_child(hand)
+	var view := _page().round.view
+	await hand.wait(LOOK)
+	await hand.go(view.signs._corner(0))
+	hand.press("the level's sign on the photo")
+	var panels := WorldPanels.layer()
+	await _until(func() -> bool: return panels.page() is PanelRosterPage and panels.page().asks())
+	await hand.wait(LOOK)
+	var pick := (panels.page() as PanelRosterPage).book.get_node("TalentPickPanel") as TalentPickPanel
+	pick.wheel.place_in_order()
+	await hand.wait(LOOK * 0.5)
+	pick.intent.emit(pick.move_text())
+	await _until(func() -> bool: return not panels.standing())
+	await hand.wait(LOOK)
+	await hand.go(view.marks.get_global_transform() * view.marks.px(CityViewModel.HOME))
+	hand.press("our HQ")
+	await hand.wait(LOOK)
+	var hq := game.overlay as HqTable
+	await _until(func() -> bool: return hq.picked_place == HqTable.ROOT and not hq.moving())
+	await hand.wait(LOOK)
+	await hand.go(((hq.page as HqRootPage).pieces[1] as Control).get_global_rect().get_center())
+	hand.press("a doctrine")
+	await hand.wait(LOOK * 0.5)
+	await hand.go(hq.wedge_middle(4))
+	hand.press("its wedge")
+	await _until(func() -> bool: return game.overlay == null)
 
 
 ## Somebody does not come back, and 30 of the credits are gone with them.

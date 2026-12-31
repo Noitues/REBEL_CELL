@@ -70,7 +70,7 @@ func _told() -> void:
 
 func test_jack_in_is_the_rules_own_move_and_the_run_comes_when_the_camera_stands() -> void:
 	assert_not_null(_page(), "the campaign opens on the city")
-	assert_not_null(WorldPanels.place(), "the panels have the facts of this campaign")
+	assert_eq(WorldPanels.place().node, _game, "the panels ask the game, not the view with its facts of J2.12")
 	var site: String = _page().facts.runs[_page().round.view.model.places()[0]]
 	_send()
 	assert_not_null(_game.gs.c.street, "the run is open")
@@ -119,6 +119,36 @@ func test_a_won_run_is_told_and_then_it_is_asked_where_the_runner_stays() -> voi
 	assert_not_null(_game.gs.c.street, "the next run")
 
 
+## HQ and MARKET stand beside the hand with the credits; HQ has the keys while it is open.
+func test_hq_and_market_are_doors_of_the_city() -> void:
+	var view := _page().round.view
+	assert_true(view.hand.doors)
+	for door in 2:
+		view._press(view.hand._tab(door).get_center())
+		assert_not_null(_game.overlay, "HQ, the table of notebooks")
+		assert_false(view.choice.market, "the hand stays the people")
+		assert_false(view.is_processing_unhandled_key_input())
+		_game._close_overlay()
+		assert_true(view.is_processing_unhandled_key_input())
+
+
+## PAUSE, HQ and CREW wait until the city has told what the run brought.
+func test_the_tabs_wait_for_the_news() -> void:
+	_send()
+	await wait_until(func() -> bool: return not _game.view is BCityPage, 10.0)
+	assert_eq(WorldPanels.place().node, _game)
+	Motion.force_live = true
+	_win()
+	assert_true(_page()._telling)
+	assert_null(WorldPanels.place())
+	Motion.force_live = false
+	await _told()
+	_page().sign_of(&"back").pressed.emit()
+	await get_tree().process_frame
+	assert_false(_page()._telling)
+	assert_eq(WorldPanels.place().node, _game)
+
+
 func test_network_is_the_ports_own_map_and_back() -> void:
 	_page().sign_of(&"network").pressed.emit()
 	assert_true(_shows(BCampaignState.SCREEN_MAP))
@@ -142,7 +172,7 @@ func test_a_repair_is_bought_by_the_rules() -> void:
 	_game.gs.c.credits = 500
 	_game.refresh()
 	var hp := _game.gs.c.hq_hp
-	_page().round.view.bought.emit("repair")
+	assert_true(_game.apply_intent("ws:repair")["ok"])
 	assert_gt(_game.gs.c.hq_hp, hp)
 	assert_eq(_page().round.view.model.money, _game.gs.c.credits)
 

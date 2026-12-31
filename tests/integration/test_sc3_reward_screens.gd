@@ -72,8 +72,12 @@ func _book_lies(v: BRewardScreen, out: Dictionary) -> void:
 		return
 	var is_at := Rect2(book.position, book.size * book.scale)
 	var wide := maxf(v.size.x, 1280.0)
-	if absf(is_at.get_center().x - wide * 0.5) > 1.0 or is_at.position.x < 0.0 or is_at.end.x > wide:
+	var tall := is_at.size.y > BRewardScreen.BOOK_ROOM.y - BRewardScreen.BOOK_ROOM.x  # such a one makes room for the button
+	if not tall and absf(is_at.get_center().x - wide * 0.5) > 1.0 or is_at.position.x < 0.0 or is_at.end.x > wide:
 		out["fails"].append("the book lies at %s" % is_at)
+	var button := v.get_node_or_null(^"Page/Confirm") as Control
+	if button != null and wide > 1300.0 and is_at.intersects(Rect2(button.position, button.size)):
+		out["fails"].append("the book lies under the button")
 	var want := book.position + (Vector2(0.0, BNotebookLook.SHIFT) - book.look.book_rect.position) * book.scale
 	for page: String in ["LeftPage", "RightPage"]:
 		var on := v.get_node("Page/" + page) as Control

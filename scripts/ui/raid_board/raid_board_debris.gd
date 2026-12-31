@@ -218,6 +218,27 @@ func sparks(at: Vector3, count: int, along: Vector3) -> void:
 		_stones.append({"node": b, "v": v, "spin": Vector3.ZERO, "t": LIE - SPARKING * lerpf(0.4, 1.0, RaidBoardEffects.luck(i + 3)), "size": SPARK * bulk, "rest": 0.1, "floor": at.y})
 
 
+## `count` splinters of a car's windows fly from world point `at`, most of them `along`, turning as they go.
+func glass(at: Vector3, count: int, along: Vector3) -> void:
+	if Settings.reduce_effects:
+		return
+	for i in count:
+		var b := MeshInstance3D.new()
+		var chip := PrismMesh.new()
+		chip.size = Vector3(1.2, 1.0, 0.08) * lerpf(0.4, 1.2, RaidBoardEffects.luck(i + 43))
+		b.mesh = chip
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mat.albedo_color = Palette.NO_TINT.lerp(look.foam_body, lerpf(0.4, 1.0, RaidBoardEffects.luck(i + 17))) * lerpf(0.35, 1.3, RaidBoardEffects.luck(i + 29))
+		mat.render_priority = DUST_ORDER + 1
+		b.material_override = mat
+		var way := (along + Vector3(RaidBoardEffects.luck(i + 2) - 0.5, 0.0, RaidBoardEffects.luck(i + 37) - 0.5) * 2.6).normalized()
+		b.position = at
+		add_child(b)
+		_stones.append({"node": b, "v": (way * lerpf(20.0, 62.0, RaidBoardEffects.luck(i + 5)) + Vector3.UP * lerpf(26.0, 72.0, RaidBoardEffects.luck(i + 19))) * bulk, "spin": Vector3(way.z, 1.0, way.x) * lerpf(6.0, 16.0, RaidBoardEffects.luck(i + 23)), "t": LIE - SPARKING * lerpf(1.2, 2.2, RaidBoardEffects.luck(i + 3)), "size": SPARK * bulk, "rest": 0.1, "floor": at.y})
+
+
 ## The street is broken at world point `at`, for as long as `key` is not healed; `at_once` without its cracking.
 func crack(key: int, at: Vector3, at_once: bool) -> void:
 	var card := PlaneMesh.new()

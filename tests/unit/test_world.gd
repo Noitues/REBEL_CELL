@@ -39,17 +39,13 @@ func test_numbers_are_sound() -> void:
 	assert_eq((load(WorldCityLayerData.CONFIG_PATH) as WorldCityLayerData).validate(), [] as Array[String])
 
 
-func test_a_street_thrown_away_early_leaves_no_model_behind_at_the_quit() -> void:
-	var w := _open()
-	for i in 600:
-		w.prepare_street(SITE, 7)
-		if w.street != null:
-			break
-		await get_tree().process_frame
-	assert_not_null(w.street)
-	var asked := w.street.fronts._loads.duplicate()
-	assert_gt(asked.size(), 0)
-	w.free()
+func test_what_still_loads_for_a_street_thrown_away_is_taken_at_the_quit() -> void:
+	var asked := PackedStringArray(["res://content/city/districts.png", "res://content/config/world_look.tres"])
+	var fronts := WorldStreetBuilder.new()
+	for path in asked:
+		assert_eq(ResourceLoader.load_threaded_request(path), OK)
+		fronts._loads.append(path)
+	fronts.stop()
 	assert_true(WorldStreetBuilder._late.is_empty() or get_tree().root.tree_exiting.is_connected(WorldStreetBuilder.take_late), "somebody takes them")
 	WorldStreetBuilder.take_late()
 	for path in asked:
@@ -185,6 +181,8 @@ func test_the_camera_waits_high_up_and_goes_on_by_itself() -> void:
 	_world.numbers = _world.numbers.duplicate()
 	_world.numbers.down_first = 0.4
 	_world.prepare_street(SITE, 7)
+	await wait_process_frames(2)  # headless builds the houses in one long frame; so short a dive must not begin in it
+	assert_false(_world.has_street(SITE), "the dive begins before its street stands")
 	var goal := _world.street_pose(40.0)
 	var run := _world.descend(goal)
 	var lowest := INF
