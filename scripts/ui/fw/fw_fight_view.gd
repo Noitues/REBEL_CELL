@@ -483,6 +483,8 @@ func _show_hand(hand: Array, picked: int) -> void:
 		var id: String = String(row["id"])
 		if _faces.has(id):
 			continue
+		if not is_inside_tree():
+			return  # the fight left the screen while a card baked: the rest bakes when a hand is shown again
 		_faces[id] = null
 		if FwKit.card(id).is_empty() or FwKit.json("vector/%s/layers.json" % id).is_empty():
 			continue   # no kit art: the placeholder face stays
