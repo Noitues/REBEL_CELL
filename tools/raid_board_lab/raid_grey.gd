@@ -49,7 +49,7 @@ func _ready() -> void:
 			for i in 3:
 				await get_tree().process_frame
 			await RenderingServer.frame_post_draw
-			get_viewport().get_texture().get_image().save_png("%s/%02d%s_grey_%s.png" % [out, ORDER.find(word) + 1, "b" if right else "a", word.to_lower()])
+			get_viewport().get_texture().get_image().save_png("%s/%02d%s.png" % [out, ORDER.find(word) + 1, "b" if right else "a"])
 	print("MOCK DONE")
 	get_tree().quit()
 
@@ -166,56 +166,64 @@ func _grey() -> void:
 # --- the pictures --------------------------------------------------------------------------
 
 func _wipeout(right: bool) -> void:
-	_camera(4.5, Vector2(0.0, 0.05))
-	var way := Vector2(-0.84, 0.54).normalized()  # from the back right to the front left
+	_camera(4.4, Vector2(-0.05, 0.0))
+	var way := Vector2(-0.9, 0.44).normalized()  # from the back right to the front left
 	var over := way.orthogonal()
-	_street(Vector2.ZERO, way, 30.0, FOAM * 0.8)
-	var from := -way * 1.7
-	var at := way * (0.25 if not right else 0.75)
-	_street((from + at) * 0.5, way, 0.85, 0.12, from.distance_to(at) + 0.5, 0.0)
-	for i in 26:
-		var s := i / 25.0
-		for side: float in [-1.0, 1.0]:
-			if (i * 7 + int(side)) % 5 != 0:  # torn, not a wall
-				_lump(from.lerp(at, s) + over * side * (0.5 + 0.1 * RaidBoardEffects.luck(i)), 0.0, 0.12 + 0.13 * RaidBoardEffects.luck(i + 40), FOAM, i)
-	for i in 14:  # what it pushes before it
-		var a := (i / 13.0 - 0.5) * 2.4
-		_lump(at + way.rotated(a) * (0.95 if not right else 0.88), 0.05 + 0.1 * RaidBoardEffects.luck(i), (0.3 if not right else 0.2) * lerpf(0.7, 1.2, RaidBoardEffects.luck(i + 3)), FOAM, i)
-	var lies := Transform3D(Basis(Vector3.UP, 0.75 if not right else 1.25) * Basis(Vector3.BACK, 1.05 if not right else 1.3), Vector3(0.0, 0.3 if not right else 0.24, 0.0))
+	var deep := 0.3
+	var from := -way * 3.4
+	var at := way * (0.15 if not right else 0.7)
+	var half := 0.62
+	for side: float in [-1.0, 1.0]:  # the foam to both sides, as deep as a wheel, cut clean where the bike came through
+		var mid := over * side * (half + 3.0)
+		_box(mid, deep * 0.5, Vector3(30.0, deep, 6.0), FOAM, Vector3(0.0, -way.angle(), 0.0))
+		for i in 30:
+			var s := i / 29.0
+			_dome(from.lerp(at + way * 0.5, s) + over * side * (half + 0.07 + 0.08 * RaidBoardEffects.luck(i + 9)), deep - 0.05, 0.13 + 0.1 * RaidBoardEffects.luck(i + 40), FOAM)
+	_box(at + way * (0.75 + 6.0), deep * 0.5, Vector3(12.0, deep, half * 2.2), FOAM, Vector3(0.0, -way.angle(), 0.0))  # and before it
+	_street(Vector2.ZERO, way, half * 2.0, 0.1, 30.0, 0.0)
+	for i in 5:  # the lane marks of the road lie bare in it
+		_street(-way * (0.9 + 0.62 * i), way, 0.07, 0.6, 0.34, 0.01)
+	for i in 22:  # froth it pushes before it and throws to both sides
+		var a := (RaidBoardEffects.luck(i) - 0.5) * 2.6
+		var far := (0.72 + 0.3 * RaidBoardEffects.luck(i + 5))
+		_dome(at + way.rotated(a) * far, deep * (0.6 + (1.3 if not right else 0.35) * RaidBoardEffects.luck(i + 17)), 0.12 + 0.14 * RaidBoardEffects.luck(i + 3), FOAM)
+	var lies := Transform3D(Basis(Vector3.UP, 0.35 if not right else 0.6) * Basis(Vector3.BACK, 0.85 if not right else 1.25) * Basis(Vector3.RIGHT, 0.22 if not right else 0.1), Vector3(0.0, 0.34 if not right else 0.28, 0.0))
 	_unit(0, "BIKE", at, way, {"place": lies * Transform3D(Basis.IDENTITY, -RaidBoardTumble.MIDDLE)})
-	_wheels[0] = [["wheel0", Basis(Vector3.UP, 0.65) if right else Basis.IDENTITY, Vector3.ZERO]]
-	if right:
-		_plate(at - way * 0.75 + over * 0.15, 0.05, Vector3(0.1, 0.5, 0.1))
+	_wheels[0] = [["wheel0", Basis(Vector3.UP, 0.3 if not right else 0.8), Vector3.ZERO]]
 
 
 func _spill(right: bool) -> void:
-	_camera(4.6, Vector2(0.1, 0.05))
-	var way := Vector2(-0.78, 0.62).normalized()
+	_camera(4.5, Vector2(-0.42, -0.1))
+	var way := Vector2(-0.94, 0.34).normalized()
+	var over := way.orthogonal()  # away from us
 	_street(Vector2.ZERO, way, 3.0)
-	_street(-way * 1.3, way, 0.9, 0.3, 2.6, 0.0)  # the wet
-	_street(-way * 1.0, way, 0.12, 0.1, 2.4, 0.01)  # the skid
-	var stall := way * 0.95
-	var over := way.orthogonal()
+	_street(-way * 1.6, way, 0.8, 0.34, 2.6, 0.0)  # the wet
 	var turn := -over.angle()
-	var gives := 0.0 if not right else 0.16
-	_box(stall + way * gives, 0.28, Vector3(1.35, 0.5, 0.42), WOOD * 0.7, Vector3(0.0, turn, 0.0))
-	for x: float in [-0.6, 0.6]:  # the far posts stand
-		_bar(stall + over * x + way * 0.42, 0.0, stall + over * x + way * (0.42 + gives * 2.0), 1.15, 0.06, WOOD)
-	var hit := stall + over * 0.8 - way * 0.42  # the post it strikes: the one towards us
-	var free := stall - over * 0.68 - way * 0.42
-	_bar(free, 0.0, free + way * gives, 1.0, 0.06, WOOD)
-	_bar(hit, 0.0, hit + way * 0.05, 0.4, 0.1, PALE)
-	if right:
-		_bar(hit + way * 0.45 + over * 0.05, 0.1, hit + way * 1.1 + over * 0.3, 0.06, 0.1, PALE)
+	var hit := way * 0.42  # the near post stands here: the wheel is in it
+	var stall := hit + way * 0.45 + over * -0.62
+	var gives := 0.0 if not right else 0.3
+	var post := func(foot: Vector2, top: Vector2, high: float) -> void: _bar(foot, 0.0, top, high, 0.08, WOOD)
+	_box(stall + way * gives, 0.26, Vector3(1.2, 0.5, 0.5), WOOD * 0.75, Vector3(0.0, turn, 0.0 if not right else 0.0))
+	for i in 5:  # wares on the counter
+		_dome(stall + over * (0.44 - 0.22 * i) + way * gives, 0.56, 0.09, PALE)
+	var far_a := stall - over * 0.6 - way * 0.42
+	var far_b := stall - over * 0.6 + way * 0.42
+	var near_b := stall + over * 0.6 + way * 0.42
+	for p: Vector2 in [far_a, far_b, near_b]:
+		post.call(p, p + way * gives * 1.6, 1.25 - gives * 0.3)
+	if not right:  # it breaks over the wheel
+		_bar(hit, 0.0, hit + way * 0.1, 0.34, 0.11, PALE)
+		_bar(hit + way * 0.12, 0.36, hit + way * -0.02, 1.2, 0.11, PALE)
 	else:
-		_bar(hit + way * 0.1, 0.46, hit + way * 0.42 - over * 0.1, 1.05, 0.1, PALE)
-	_box(stall + way * (0.02 + gives), 1.12 if not right else 0.95, Vector3(1.3, 0.05, 0.95), 0.7, Vector3(0.0, turn, 0.0) + (Vector3(-0.12, 0.0, -0.1) if not right else Vector3(-0.34, 0.0, -0.36)))
-	var at := hit - way * 0.42 + over * 0.12
-	var lies := Transform3D(Basis(Vector3.UP, 1.25) * Basis(Vector3.BACK, 1.2 if not right else 1.36), Vector3(0.0, 0.26, 0.0))
-	_unit(0, "BIKE", at - way * (0.12 if not right else 0.0), way, {"place": lies * Transform3D(Basis.IDENTITY, -RaidBoardTumble.MIDDLE)})
-	for i in 3:
-		var c := stall + over * (0.5 - i * 0.3) + way * (0.62 + (0.35 + 0.25 * i if right else 0.0))
-		_box(c, 0.14, Vector3(0.28, 0.24, 0.24), WOOD, Vector3(0.0 if not right else 0.7 * i, turn + i, 0.0))
+		_bar(hit, 0.0, hit + way * 0.14, 0.26, 0.11, PALE)
+		_bar(hit + way * 0.75 + over * 0.45, 0.05, hit + way * 1.5 + over * 0.6, 0.06, 0.09, WOOD)
+	for i in 6:  # a striped awning; the corner without its post hangs
+		var s := (i + 0.5) / 6.0
+		var sags := 0.0 if not right else 0.5 * s * s
+		_box(stall + over * lerpf(-0.75, 0.75, s) + way * (gives * 1.6 - 0.02), 1.3 - gives * 0.3 - sags, Vector3(0.26, 0.05, 1.15), PALE if i % 2 == 0 else 0.45, Vector3(0.0, turn, 0.0 if not right else -0.7 * s))
+	var lies := Transform3D(Basis(Vector3.UP, 0.0 if not right else 0.5) * Basis(Vector3.BACK, 0.8 if not right else 1.32), Vector3(0.0, 0.32 if not right else 0.26, 0.0))
+	_unit(0, "BIKE", hit - way * (0.68 if not right else 0.02) + over * (0.02 if not right else -0.02), way, {"place": lies * Transform3D(Basis.IDENTITY, -RaidBoardTumble.MIDDLE)})
+	_wheels[0] = [["wheel0", Basis(Vector3.UP, 0.25 if not right else 0.7), Vector3.ZERO]]
 
 
 func _crush(right: bool) -> void:
@@ -272,48 +280,88 @@ func _mutiny(right: bool) -> void:
 
 
 func _market_day(right: bool) -> void:
-	_camera(4.8, Vector2(0.05, -0.25))
+	_camera(4.7, Vector2(0.15, -0.2))
 	_street(Vector2.ZERO, Vector2(1.0, 0.3), 3.4)
 	var sinks := 0.0 if not right else 1.0
-	_unit(0, "COMMANDER", Vector2(-0.05, 0.0), Vector2(-0.15, 1.0), {"pose": {"hip": Vector3(0.1 * sinks, -0.05 - 0.33 * sinks, 0.0), "turn": Vector3(0.05 + 0.1 * sinks, 0.0, 0.1 + 0.42 * sinks)}})
-	for q: Array in [[Vector2(1.12, 0.3), -0.12, 0.45 - 1.1 * sinks, true], [Vector2(-1.55 + 0.25 * sinks, -0.35), 0.35, 0.25, false], [Vector2(0.55, -1.15 + 0.15 * sinks), 1.3, 0.2, false]]:
-		var p: Vector2 = q[0]
-		var turn := Vector3(0.0, q[1], q[2])
-		var up := 0.42 + (0.12 if q[3] else 0.03)
-		_box(p, up, Vector3(0.7, 0.32, 0.46), WOOD, turn)
-		var put := Basis.from_euler(turn)
-		for x: float in [-0.24, 0.24]:
-			for z: float in [-0.26, 0.26]:
-				var w := put * Vector3(x, -0.24, z)
-				_box(p + Vector2(w.x, w.z), up + w.y, Vector3(0.24, 0.24, 0.05), 0.35, turn)
-		var top := put * Vector3(0.0, 0.42, 0.0)
-		_box(p + Vector2(top.x, top.z), up + top.y, Vector3(0.8, 0.05, 0.56), PALE, turn)
-	for q: Array in [[Vector2(-1.5, 1.0), Vector2(-0.42, 0.2)], [Vector2(1.5, 1.05), Vector2(0.36, 0.25)], [Vector2(2.0, -0.7), Vector2(0.4, -0.1)]]:  # from the ground, over its back
-		_bar(q[0], 0.0, q[1], 0.86 - 0.3 * sinks, 0.05, 0.12)
-		_box(q[0], 0.04, Vector3(0.18, 0.1, 0.18), 0.4)
-	_bar(Vector2(-0.42, 0.2), 0.88 - 0.32 * sinks, Vector2(0.36, 0.25), 0.9 - 0.3 * sinks, 0.05, 0.12)
+	_unit(0, "COMMANDER", Vector2(-0.35, 0.0), Vector2(-0.1, 1.0), {"pose": {"hip": Vector3(0.12 * sinks, -0.04 - 0.36 * sinks, 0.0), "turn": Vector3(0.05 + 0.1 * sinks, 0.0, 0.06 + 0.48 * sinks)}})
+	var foot := Vector2(-0.02 + 0.02 * sinks, 0.5)  # its leg on that side
+	_cart(Vector2(1.35 + 0.25 * sinks, 0.25), Vector3(0.0, 0.25, 0.0 if not right else -0.5), 0.0 if not right else 0.12)
+	_cart(Vector2(-1.75, -0.75), Vector3(0.0, 0.5, 0.0), 0.0)
+	var from := Vector2(1.02 + 0.32 * sinks, 0.42)
+	for i in 3:  # round the leg, turn upon turn
+		for k in 8:
+			var a := TAU * k / 8.0
+			var b := TAU * (k + 1) / 8.0
+			_bar(foot + Vector2(cos(a), sin(a) * 0.8) * 0.13, 0.2 + 0.07 * i, foot + Vector2(cos(b), sin(b) * 0.8) * 0.13, 0.2 + 0.07 * (i + k / 8.0), 0.05, 0.08)
+	_bar(foot + Vector2(0.13, 0.0), 0.3, from, 0.34, 0.05, 0.08)
+	for i in 4:  # its bulbs
+		var p := (foot + Vector2(0.13, 0.0)).lerp(from, (i + 0.6) / 4.4)
+		_dome(p, 0.26, 0.05, PALE)
+
+
+## A market cart: two big wheels, a counter with wares, a striped awning on four posts, a handle.
+func _cart(p: Vector2, turn: Vector3, up: float) -> void:
+	var put := Transform3D(_basis() * Basis.from_euler(turn), _world(p, up))
+	var add := func(at: Vector3, size: Vector3, tone: float, own: Vector3 = Vector3.ZERO) -> void:
+		var mesh := BoxMesh.new()
+		mesh.size = size * _high
+		_thing(mesh, put * Transform3D(Basis.from_euler(own), at * _high), tone)
+	add.call(Vector3(0.0, 0.32, 0.0), Vector3(0.78, 0.26, 0.44), WOOD)
+	for z: float in [-0.26, 0.26]:
+		var wheel := CylinderMesh.new()
+		wheel.top_radius = 0.2 * _high
+		wheel.bottom_radius = 0.2 * _high
+		wheel.height = 0.05 * _high
+		wheel.radial_segments = 10
+		_thing(wheel, put * Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0.12, 0.2, z) * _high), 0.35)
+		add.call(Vector3(0.58, 0.36, z * 0.8), Vector3(0.42, 0.04, 0.04), WOOD)
+		for x: float in [-0.36, 0.36]:
+			add.call(Vector3(x, 0.62, z * 0.8), Vector3(0.035, 0.46, 0.035), WOOD)
+	for i in 6:
+		add.call(Vector3(-0.375 + 0.15 * i, 0.87, 0.0), Vector3(0.15, 0.04, 0.6), PALE if i % 2 == 0 else 0.45)
+	for i in 8:
+		add.call(Vector3(-0.28 + 0.18 * (i % 4), 0.49, -0.1 + 0.2 * (i / 4)), Vector3(0.11, 0.1, 0.11), PALE, Vector3(0.0, i, 0.0))
 
 
 func _blind_panic(right: bool) -> void:
-	_camera(5.4, Vector2(0.1, -0.55), 15.0)
-	_street(Vector2.ZERO, Vector2(1.0, 0.1), 3.2, 0.12)
-	_unit(0, "TROOPER", Vector2(-1.5, 0.25), Vector2(1.0, 0.0), {"aims": 1.0})
-	_unit(1, "TROOPER", Vector2(0.75 + (0.2 if right else 0.0), 0.2), Vector2(1.0, 0.3), {"pose": {"hip": Vector3(0.0, -0.05 if not right else -0.24, 0.08 if not right else 0.24), "turn": Vector3(0.1 if not right else 0.72, 0.0, 0.0), "free": 1.0, "hand": Vector3(0.4, 1.0 if right else 0.7, 0.5)}})
-	_unit(2, "TROOPER", Vector2(0.1, -1.25), Vector2(-1.0, 0.1), {"aims": 1.0})
-	_bar(Vector2(-0.85, 0.4), 0.6, Vector2(0.55, 0.22) if not right else Vector2(0.15, 0.32), 0.78 if not right else 0.66, 0.035, 1.0)
-	_beam(Vector2(1.1, 0.3), Vector2(1.0, 0.35))
-	_beam(Vector2(-0.35, -1.3), Vector2(-1.0, -0.12))
-	_bar(Vector2(-0.45, -1.22), 0.78, Vector2(-2.6, -1.4), 0.9, 0.03, 1.0)
+	_camera(4.7, Vector2(0.0, -0.35), 15.0)
+	_street(Vector2.ZERO, Vector2(1.0, 0.1), 3.6, 0.12)
+	_unit(0, "TROOPER", Vector2(-1.3, 0.3), Vector2(1.0, 0.0), {"aims": true})
+	_unit(1, "TROOPER", Vector2(1.05 + (0.2 if right else 0.0), 0.3), Vector2(-1.0, 0.75), {"pose": {"hip": Vector3(0.0, -0.04 if not right else -0.22, 0.0 if not right else -0.2), "turn": Vector3(0.0 if not right else -0.45, 0.0, 0.0 if not right else 0.2)}})
+	_beam(Vector2(-0.75, 0.05), Vector2(1.0, -0.62), 0.7)
+	_beam(Vector2(0.75, 0.2), Vector2(-1.0, -0.55), 0.7)
+	_bar(Vector2(-0.63, 0.42), 0.6, Vector2(0.88 if not right else 1.02, 0.36), 0.8 if not right else 0.66, 0.035, 1.0)
+	for i in 5:  # where it strikes
+		var a := PI * 0.5 + PI * i / 4.0
+		var at := Vector2(0.86 if not right else 1.0, 0.36)
+		_bar(at, 0.8 if not right else 0.66, at + Vector2(cos(a) * 0.24, 0.0), (0.8 if not right else 0.66) + sin(a) * 0.24, 0.03, 1.0)
 	if right:
-		_plate(Vector2(0.35, 0.75), 0.25, Vector3(0.6, 0.4, 0.5))
-	_box(Vector2(0.95, -0.95), 0.35, Vector3(0.42, 0.42, 0.05), 0.7, Vector3(-0.2, 0.3, 0.0))  # our sign, behind the line
+		_plate(Vector2(1.75, 0.8), 0.05, Vector3(0.1, 0.4, 0.0))
+	# the street lamp over them is dead: its head hangs by its wire
+	_bar(Vector2(-0.35, -0.95), 0.0, Vector2(-0.35, -0.95), 1.35, 0.08, 0.5)
+	_bar(Vector2(-0.35, -0.95), 1.35, Vector2(0.2, -0.9), 1.4, 0.06, 0.5)
+	_bar(Vector2(0.2, -0.9), 1.4, Vector2(0.24, -0.9), 1.0, 0.025, 0.7)
+	_box(Vector2(0.26, -0.9), 0.92, Vector3(0.36, 0.1, 0.16), 0.42, Vector3(0.0, 0.0, 1.0))
 
 
-## A torch: a pale patch on the road, the wrong way.
-func _beam(from: Vector2, way: Vector2) -> void:
+## A torch: a pale strip of light on the road.
+func _beam(from: Vector2, way: Vector2, tone: float) -> void:
 	var mesh := ImmediateMesh.new()
 	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-	for p: Vector2 in [from, from + way.normalized().rotated(0.24) * 2.2, from + way.normalized().rotated(-0.24) * 2.2]:
-		mesh.surface_add_vertex(_world(p, -0.01))
+	var a := from + way.normalized().rotated(0.13) * 2.5
+	var b := from + way.normalized().rotated(-0.13) * 2.5
+	var side := way.normalized().orthogonal() * 0.08
+	for p: Vector2 in [from - side, a, b, from - side, b, from + side]:
+		mesh.surface_add_vertex(_world(p, 0.01))
 	mesh.surface_end()
-	_thing(mesh, Transform3D.IDENTITY, 0.45)
+	_thing(mesh, Transform3D.IDENTITY, tone)
+
+
+## A round head of foam, or a bulb.
+func _dome(p: Vector2, up: float, r: float, tone: float) -> void:
+	var mesh := SphereMesh.new()
+	mesh.radius = r * _high
+	mesh.height = r * 1.7 * _high
+	mesh.radial_segments = 10
+	mesh.rings = 5
+	_thing(mesh, Transform3D(_basis(), _world(p, up)), tone)
