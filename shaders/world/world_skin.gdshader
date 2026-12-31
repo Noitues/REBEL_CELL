@@ -61,7 +61,7 @@ vec3 ws_room(vec3 c, vec2 uv, vec4 what) {
 void fragment() {
 	vec2 s = ws_uv(at.xz);
 	float up = at.y * 10.0, lit = ws_lit(s.x);
-	if (up > lit || ws_hole(at)) discard;
+	if (up > lit || ws_hole(at, CAMERA_POSITION_WORLD)) discard;
 	vec3 c = COLOR.rgb;
 	if (use_tint > 0.5 && tint.a > 0.5) c = tint.rgb;
 	if (light_color.a > 0.5) c = light_color.rgb;

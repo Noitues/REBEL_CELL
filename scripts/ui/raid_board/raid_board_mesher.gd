@@ -799,6 +799,7 @@ func _post(foot: Vector2, d: Vector2, out: Vector2, reach: Vector2, low: float, 
 	_box(ring, low, high, Palette.VINYL_INK, 0.0, 0.0, 0.0)
 	for v in range(from, _verts.size()):
 		_uv2[v] = Vector2(kind, 0)
+		_uv[v] = foot  # all of a lamp goes when it would hide a unit
 
 
 ## The shadow a building `up` metres high casts on the ground: its foot swept along the light.

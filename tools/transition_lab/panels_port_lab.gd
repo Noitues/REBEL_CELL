@@ -43,13 +43,12 @@ func _ready() -> void:
 	var layer := WorldPanels.layer()
 	match edge:
 		"RESTART":
-			WorldPanels.place().restart_fight = func() -> void: print("PANELS again: the fight")
 			WorldPanels.place().restart_campaign = func() -> void: print("PANELS again: the campaign")
 			layer.open(&"pause")
 			await _wait(READ_S)
-			(layer.pause_menu.find_child("RestartFight", true, false) as BaseButton).pressed.emit()
+			(layer.pause_menu.find_child("RestartCampaign", true, false) as BaseButton).pressed.emit()
 			await _wait(READ_S)
-			(layer.pause_menu.find_child("RestartFight", true, false) as BaseButton).pressed.emit()
+			(layer.pause_menu.find_child("RestartCampaign", true, false) as BaseButton).pressed.emit()
 		"PB":
 			layer.open(id)
 			layer.finish()

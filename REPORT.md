@@ -2,6 +2,16 @@
 
 This file lies on `claude/helper-1`, not on a films branch: this session may push to `claude/helper-1` only. Films go to the designer directly.
 
+## 2026-12-31: One page on weapons and upgrades; your three corrections; hub batch 26
+
+**Green hash: `2d1675fe5`**, hub `814cab38e` merged; it contains `ab8aae731` (RADIO MAST) and `903eb5771`. **REPORT.md is not in it**: it comes back in the commit after it, which is the one not to merge. 158 tests, 0 failing (raid rules, live raid, board, save, campaign, run end, city page).
+
+- **The page:** `docs/storyboards/PORT_WEAPONS.md`. No code. What the upgrades do is ported; getting them is not (offers, picks, what sites and raids pay). Behind a switch no golden changes, and old saves replay without it.
+- **For the designer, beside your question:** in the browser upgrades are only won, never sold, and J2.13 is balanced on that. I would not sell them in the Armory; it can sell the pieces for one raid. "Lockers give one": no locker on the street gives a weapon today, so that would be a new source.
+- **Found on the way, wrong today:** HQ, ROSTER and ARCHIVE say what the talents did with weapons in the old raid. The right words are in `content/raid_b/talent_*.tres`; no page of the campaign reads them. The traits do nothing in the new raid. Say who shall put the talents' words right; I can.
+- **Tree 27 will be red without this hash:** `test_raid_live_replay` came with batch 26 and reads the plays' numbers right after a replay; since `903eb5771` a replay counts them only when asked. The campaign asks, the test did not. It does now, and compares every play that can be kept: what it cost them, who is out, how many. Left out: what an act gained us (`bought`), which only the live report reads.
+- **GDD 7.3** now says the pieces are bought on the city map while the raid waits. That is runend's `53adc9571`, which batch 26 does not have yet: merge the two together.
+
 ## 2026-12-31: The RADIO MAST in the board's frames (asked for by cityraid and raid-hold)
 
 **Green hash: `ab8aae731`** (it contains `903eb5771` below; take this one). The commit after it is only this report. 86 tests of the raid and its board, 0 failing.

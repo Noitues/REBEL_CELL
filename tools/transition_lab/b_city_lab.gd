@@ -2,7 +2,7 @@ extends Control
 ## Films the joined game's round on the city: the first runs of a new campaign, as a player would press them. Of the rooms only the first is seen, its
 ## fight won at once; then the run is won by the rules' own end of a street.
 ##   bash tools/cloud/render.sh <out.avi> 20 res://tools/transition_lab/b_city_lab.tscn -- [rounds] [hq: the run at their HQ, with three of their powers out] [lost: a run that is lost, with credits]
-##   [choices: a level is given and a doctrine put on /root, by a hand]
+##   [doors: HQ and MARKET] [choices: a level is given and a doctrine put on /root, by a hand]
 
 const SEED := 2
 const LOOK := 0.9
@@ -32,6 +32,9 @@ func _ready() -> void:
 		rounds = 0
 	if "lost" in OS.get_cmdline_user_args():
 		await _lost()
+		rounds = 0
+	if "doors" in OS.get_cmdline_user_args():
+		await _doors()
 		rounds = 0
 	if "choices" in OS.get_cmdline_user_args():
 		await _choices()
@@ -79,6 +82,19 @@ func _round(moves_in: bool) -> void:
 	if _page() != null and _page().sign_of(&"raid") != null:
 		game.gs.move("dev:calm")
 		game.refresh()
+
+
+## HQ and MARKET over the hand: pointed at, pressed, and shut again.
+func _doors() -> void:
+	game.gs.c.credits = 140
+	game.refresh()
+	for door: StringName in [&"hq", &"market"]:
+		await _wait(LOOK * 1.5)
+		_page().sign_of(door).mouse_entered.emit()
+		await _wait(LOOK)
+		_page().sign_of(door).pressed.emit()
+		await _wait(LOOK * 3.0)
+		WorldPanels.layer().toggle(&"hq")
 
 
 ## What a won run brings to be chosen: a level on CREW's page, a doctrine on /root.

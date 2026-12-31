@@ -53,6 +53,16 @@ func _asks(i: int) -> bool:
 		and int(p.person.get("site", CityViewModel.NOWHERE)) == CityViewModel.NOWHERE
 
 
+## What CHOOSE stands beside: the sign under the pointer, while something still waits there (a pointer that rests does not tell when it went). [px], or none.
+func word_at() -> PackedVector2Array:
+	if hot_face >= 0 and hot_face < hand.photos.size() and _asks(hot_face):
+		return [_corner(hot_face) + CHOOSE_BY_FACE]
+	for spot: Array in state.get("waits", []):
+		if int(spot[0]) == hot and hot != away:
+			return [stage.pixel(stage.at(hot)) + (CHOOSE_AT if hot == CityViewModel.HOME else CHOOSE_BY_PHOTO)]
+	return []
+
+
 ## The sign stays where it is while its photo rises: else it would run away from the pointer that goes for it.
 func _corner(i: int) -> Vector2:
 	return hand.photos[i].area().position + AT_FACE + Vector2(0, hand.raised(i))
@@ -69,14 +79,12 @@ func _draw() -> void:
 	for i in hand.photos.size():
 		if _asks(i) and here >= 0.05:
 			_waits(_corner(i), here * (HOT if i == hot_face else 1.0))
-	if hot_face != CityViewChoice.NOBODY:
-		CityViewSigns.words(self, "CHOOSE", _corner(hot_face) + CHOOSE_BY_FACE, 22, Palette.CELL_ACID)
+	for at in word_at():
+		CityViewSigns.words(self, "CHOOSE", at, 22, Palette.CELL_ACID)
 	for l: Array in state.get("lengths", []):  # [its number from the foot, how far up (metres), px beside it, still theirs, its name]
 		var by := stage.pixel(stage.at(CityViewModel.THEIRS), l[1]) + (l[2] as Vector2)
 		CityPowerSign.paint(self, int(l[0]), by, LENGTH_SIGN)
 		CityViewSigns.words(self, l[4], by + Vector2(24, 9), 26, Palette.TEXT_HI if l[3] else Palette.TEXT_MID)
-	if hot != CityViewModel.NOWHERE:
-		CityViewSigns.words(self, "CHOOSE", stage.pixel(stage.at(hot)) + (CHOOSE_AT if hot == CityViewModel.HOME else CHOOSE_BY_PHOTO), 22, Palette.CELL_ACID)
 	for l: Array in state.get("levels", []):  # [site, px beside it, the new level, whose]
 		var in_hand := int(l[0]) == CityViewModel.NOWHERE
 		if int(l[3]) == away_face or not in_hand and int(l[0]) == away:
