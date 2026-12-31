@@ -149,7 +149,7 @@ func _rebuild() -> void:
 	_roll_cells.clear()
 	var c: BCampaignState = gs.c
 	var op: BOperativeState = gs.ss.runner()
-	if c.screen == BCampaignState.SCREEN_SAFE:
+	if c.screen == BCampaignState.SCREEN_SAFE and not bool(get_meta(&"room_behind", false)):  # else the World's room looks out on it
 		_facade()
 	if c.screen == BCampaignState.SCREEN_SAFE:
 		_shop(c.offer, op)

@@ -76,6 +76,13 @@ static func end_of(model: RaidBoardModel, e: int) -> int:
 	return first if at_a == at_b else (a if at_a > at_b else b)
 
 
+## Whether somebody is left standing at the corner where the container of street `e` came down: on the map its sign lies clear of them.
+static func has_left(model: RaidBoardModel, e: int) -> bool:
+	var i := _fell(model, e)
+	var end := end_of(model, e)
+	return i >= 0 and end >= 0 and (model.frames[i]["units"] as Array).any(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) == end)
+
+
 ## The ids of those who stand at that end: they are under it. The others it puts out stand streets away.
 static func under(model: RaidBoardModel, e: int) -> Array[int]:
 	var end := end_of(model, e)

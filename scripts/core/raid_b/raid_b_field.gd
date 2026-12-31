@@ -6,6 +6,8 @@ extends RefCounted
 const FAR := RaidBWays.FAR
 const NOBODY := -1
 const _UNKNOWN := -2
+## So many RaidBDetours are kept: a step asks before and after it counts down, a look ahead goes on from both.
+const _KEPT := 4
 
 var goal: int = 0
 ## Steps to the goal from every corner; what every street costs, 0: closed to them.
@@ -23,6 +25,7 @@ var _by: PackedInt32Array = []
 var _to: PackedInt32Array = []
 var _one: PackedInt32Array = []
 var _ways_of_one: bool = false
+var _detours: Array[RaidBDetours] = []
 
 
 func _init(s: RaidBState, key: int) -> void:
@@ -72,6 +75,18 @@ func next(n: int) -> int:
 				best = i
 	_next[n] = best
 	return best
+
+
+## What is known of the ways round what is shut in raid `s` for a while.
+func detours(s: RaidBState, pace: int) -> RaidBDetours:
+	for q in _detours:
+		if q.age(s) >= 0:
+			return q
+	if _detours.size() >= _KEPT:
+		_detours.pop_front()
+	var made := RaidBDetours.new(s, pace, d.size())
+	_detours.append(made)
+	return made
 
 
 ## Whether entry `i` may be walked from corner `n`: a ONE WAY may forbid it.

@@ -1,7 +1,7 @@
 extends Control
 ## The run at their HQ on THE GENOME CORE (storyboard H1b) in the real game (`BGame`, `BStage`). User args: --at=<steps,...>: a picture of the choice after so
 ## many rooms (0: the first); --hover=1: with its first room picked, too; --ov=1: then the overview; --stills=<s,...>: the way into the first room of the last
-## choice at these seconds; --want=<kind> or elite: into such a room instead, if there is one; --map=1: prints its rooms and ways; --film=1 (for Movie Maker): the choice, in, out again, the overview, then
+## choice at these seconds; --want=<kind> or elite: into such a room instead, if there is one; --map=1: prints its rooms and ways; --from=<steps>: where the film begins; --film=1 (for Movie Maker): the choice, in, out again, the overview, then
 ## the last choice and in; --powers=<i,...>: these of the boss's powers are out (as the campaign has it without). --out=<dir>. Dev tool.
 
 const GAME := preload("res://scenes/b/b_game.tscn")
@@ -64,7 +64,7 @@ func _stills() -> void:
 
 
 func _film() -> void:
-	await _stand(FILM_AT)
+	await _stand(int(_args.get("from", str(FILM_AT))))
 	_mark("film")
 	await _wait(1.6)
 	await _go()

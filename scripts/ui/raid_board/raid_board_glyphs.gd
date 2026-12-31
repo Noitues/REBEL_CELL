@@ -7,6 +7,9 @@ extends RefCounted
 ## and most of them lie far outside, where so small a shape cannot be filled.
 const LEAST_PX := 4.0
 const FAR_PX := 2560.0
+## A sign smaller than this (px), or this far out of the picture, is not drawn: it has no shape there.
+const LEAST := 1.0
+const AWAY := 8000.0
 const RIM := 0.2
 ## The bike's 8: how far its wheels stand from its middle, their radius (shares of the symbol's), points round each.
 const WHEEL_AT := 0.72
@@ -153,6 +156,8 @@ static func trap_sticker(ci: CanvasItem, kind: String, at: Vector2, r: float, co
 ## The glyph of trap `kind` alone: JAM three stacked lights, FOAM bubbles, ORDERS a turn-back arrow, FIRE a flame,
 ## DARK a crescent.
 static func trap_glyph(ci: CanvasItem, kind: String, at: Vector2, r: float, ink: Color) -> void:
+	if r < LEAST or maxf(absf(at.x), absf(at.y)) > AWAY:
+		return
 	match kind:
 		"JAM":
 			for i in 3:
@@ -184,6 +189,8 @@ static func trap_glyph(ci: CanvasItem, kind: String, at: Vector2, r: float, ink:
 
 ## The glyph of a site: HQ house, FREIGHT crates, HARBOR anchor, MARKET awning, POWER bolt, GARAGE wrench-door, RADIO mast.
 static func site(ci: CanvasItem, kind: String, at: Vector2, r: float, ink: Color) -> void:
+	if r < LEAST or maxf(absf(at.x), absf(at.y)) > AWAY:
+		return
 	var w := r * 0.2
 	match kind:
 		"HQ":
