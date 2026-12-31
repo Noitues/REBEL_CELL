@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FwStateData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_state_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+id = &"fw_state_leech"
+means = "it restores health equal to the damage its block stops"
+order = 15
+proto_id = "LEECH"
+when = "w.dr (DRAIN on the DEFEND that guarded it)"

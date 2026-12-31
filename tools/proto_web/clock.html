@@ -1,0 +1,249 @@
+<title>Rebel Cell Clock Cycle</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: the server clock on the left (time slots around the core, the pointer steps through them), controls on the right. Single dark look by choice. */
+:root{--bg:#0d1117;--panel:#151b24;--line:#283241;--fg:#d9e2ec;--dim:#7d8b9c;--us:#36d6c3;--corp:#c792ea;--warn:#ffb547;--bad:#ff5d6c;--good:#7ee787;--gold:#ffe066;
+  --display:"Oxanium","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+h1{font-family:var(--display);font-size:20px;letter-spacing:.06em;margin:0;text-transform:uppercase}
+button,select,input{font-family:var(--mono);font-size:12px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--us)}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid var(--us);outline-offset:1px}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.wrap{display:grid;grid-template-columns:minmax(0,560px) minmax(260px,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+#wh{width:100%;max-width:560px;height:auto;display:block;background:#0a0e13;border:1px solid var(--line);border-radius:8px}
+.side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.stats b{font-family:var(--display);font-size:20px}
+.fc{font-size:12px;line-height:1.55;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px}.fc .n{color:var(--bad)}.fc .g{color:var(--good)}.fc .s{color:var(--gold)}.fc .d{color:var(--dim)}
+.hand{display:flex;flex-wrap:wrap;gap:6px}
+.card{width:128px;min-height:86px;text-align:left;display:flex;flex-direction:column;gap:3px;padding:6px;position:relative}
+.card .nm{font-family:var(--display);font-size:14px;padding-right:24px;overflow-wrap:anywhere}.card .cs{position:absolute;top:5px;right:6px;color:var(--gold)}.card .tx{font-size:10px;color:var(--dim);line-height:1.3}
+.card.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.card.kit{border-style:dashed}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.end{background:#14302c;border-color:var(--us);font-weight:600;padding:8px 14px}
+.hint{font-family:var(--display);font-size:15px;color:var(--gold);min-height:20px}
+.note{font-size:11px;color:var(--dim);line-height:1.45;max-width:70ch}.note b{color:var(--fg)}
+.banner{font-family:var(--display);font-size:17px;padding:8px 10px;border-radius:4px}.banner.won{background:#173a22;color:var(--good)}.banner.lost{background:#3a1720;color:var(--bad)}
+.log{font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:140px;overflow:auto}
+details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--panel)}details summary{cursor:pointer;font-family:var(--display)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px 10px;margin-top:8px}.grid2 label{display:flex;justify-content:space-between;gap:6px;font-size:11px;align-items:center}.grid2 input[type=number],.grid2 input[type=text]{width:64px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:11px;color:var(--dim)}.legend b{font-family:var(--display)}
+.kit label{display:flex;gap:8px;align-items:flex-start;font-size:11px;line-height:1.35;margin:4px 0;color:var(--dim)}.kit label b{color:var(--fg);font-family:var(--display)}
+.bot{font-size:11px;border-collapse:collapse;margin-top:6px}.bot td,.bot th{border:1px solid var(--line);padding:2px 6px;text-align:left}
+.changes{margin:6px 0 0;padding-left:18px}.changes li{margin:3px 0}
+</style>
+
+<div class="top"><h1>Clock Cycle</h1>
+  <label>Fight <select id="fight"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
+  <label>Seed <input id="seed" type="number" value="1" style="width:64px"></label><button id="newBtn">New fight</button><button id="restart">Restart (R)</button></div>
+<p class="note">You are inside the server's CPU scheduler. Its clock is a ring of time slots; each END TURN the pointer runs the next few slots in order. Your programs (teal) stay in their slots and run each time the pointer reaches them; after <span class="lifeTx"></span> runs (the dots above them) they crash and free the slot. Every program that runs adds a link to your <b>CHAIN</b> (the big number in the middle of the clock), and the chain <b>carries over from turn to turn</b>, so a ring of your programs keeps climbing. DECRYPT gives keys equal to its link (link 7 gives 7 keys); COPY cashes your keys in as data. Only a sysadmin routine (purple) breaks the chain back to 0; MASK stops one; empty slots are just idle. At each END TURN the sysadmin first writes new routines into empty slots, then the pointer runs; each routine runs once and clears. A full ring locks the sysadmin out, but every write it cannot place costs you trace +1. Steal the data before the trace finds you.</p>
+<div class="wrap">
+  <div><svg id="wh" viewBox="0 0 560 560" role="img" aria-label="Server clock"></svg>
+    <p class="note">On the clock: amber numbers are the order the pointer runs slots this END TURN. Under each slot that runs: <span style="color:var(--gold)">×N</span> is the chain link your program runs at, <span style="color:var(--bad)">BREAKS</span> means that routine resets your chain to 0, <span style="color:var(--good)">masked</span> means MASK stops it, <span style="color:var(--warn)">crash</span> means the program has used its last run. Teal dots above a program: runs left. Above a slot: <span style="color:var(--corp)">+SCAN</span> is a routine the sysadmin writes there at the start of END TURN (it may run at once), <span style="color:var(--bad)">deleted</span> is a program PURGE removes.</p></div>
+  <div class="side">
+    <div id="banner"></div>
+    <div class="stats"><span>Data <b id="data"></b>/<span id="tgt"></span></span><span>Trace <b id="trace" style="color:var(--bad)"></b>/<span id="tmax"></span></span><span>Keys <b id="keys"></b></span><span>Chain <b id="chain" style="color:var(--gold)"></b></span><span>Energy <b id="en"></b></span><span>Turn <b id="turn"></b></span></div>
+    <div class="fc" id="fc"></div>
+    <div class="hint" id="hint"></div>
+    <div class="hand" id="hand"></div>
+    <div class="row"><button class="end" id="endBtn">END TURN (Space)</button><button id="undo">Undo (Z)</button></div>
+    <details open class="kit"><summary>Campaign kit (unlocks over a run; toggling restarts)</summary><div id="kit"></div></details>
+    <details open><summary>Programs, cards and routines</summary><div class="legend" id="legend"></div></details>
+    <details><summary>Keys and rules</summary><p class="note">Pick a card (1-6), then click a slot: a program goes into an empty slot; OVERWRITE deletes a sysadmin routine; SHIFT swaps a slot with the next one clockwise. Space ends the turn, Z undoes, R restarts, Esc drops the picked card.<br>
+    END TURN, in order: (1) the sysadmin writes new routines into empty slots (<span id="wrTx"></span> a turn, one more every <span id="escTx"></span> turns; a write with no empty slot is blocked and gives trace +1 instead); (2) the pointer runs <span id="stepTx"></span> slots, one after another (numbered on the clock). Your programs stay and run again each time the pointer comes round; after <span class="lifeTx"></span> runs they crash and free their slot (PURGE deletes one sooner). The chain keeps counting across END TURNs; only an unmasked sysadmin routine resets it. A MASK left over at the end of a turn still waits for the next routine. Support cards cost 0; the ones that "draw a card" draw it as soon as you play them, so they replace themselves. The panel above the hand shows exactly what END TURN will do, including where the sysadmin writes.</p></details>
+    <details><summary>Levers (apply restarts)</summary><div class="grid2" id="levers"></div><div class="row" style="margin-top:8px"><button id="apply">Apply and restart</button></div></details>
+    <details><summary>Bot check (dev)</summary><p class="note">A greedy bot (it plans one turn and peeks one turn ahead) plays seeds 1-N of each fight, then Hard with the full kit, then optionally Hard with each card banned. It blocks the page for a while.</p>
+      <div class="row"><label>Seeds <input id="botN" type="number" value="10" style="width:50px"></label><label><input id="botBan" type="checkbox"> ban check (Hard)</label><button id="botBtn">Run</button></div><div id="botOut"></div></details>
+    <details><summary>What changed (refine 11-06)</summary><ul class="note changes">
+      <li><b>The chain carries over between turns.</b> It used to reset at every END TURN, so a good setup never built momentum. Now it keeps climbing (×5, ×10, ×20...) until a sysadmin routine breaks it, and every DECRYPT pays its link in keys: a good turn feeds the next one.</li>
+      <li>Empty slots no longer break the chain (they are idle); only an unmasked routine does. MASK now waits for the next routine even across END TURN (it was wasted if the turn ended first).</li>
+      <li>COPY cashes your keys in (they are spent). With the chain carrying over, keeping them made the data grow too fast to tune. ICE halves your keys instead of wiping them.</li>
+      <li>The sysadmin writes at the <b>start</b> of END TURN, before the pointer runs, so a routine that runs and clears leaves a hole you can fill on your turn. Before, it refilled the same hole at once, and only OVERWRITE could ever close it (banning OVERWRITE dropped Hard to 0 %).</li>
+      <li>The sysadmin no longer writes over your programs: a write with no empty slot is blocked and costs trace +1 instead. Filling the ring protects your chain but heats your trace.</li>
+      <li>Programs run twice, then crash and free their slot (dots on the clock). Without this a full ring played itself: no empty slot, every card dead, four turns of pressing END TURN.</li>
+      <li>Card balance (ban check): support cards are free. MASK, WIPE, OVERCLOCK, FORK and SHIFT cost 0 and draw a card; LOOP costs 0; energy now goes to DECRYPT, COPY and OVERWRITE. WIPE is a flat trace −2 (scaling with a ×20 chain it erased all trace). Before, every utility card was a dead draw.</li>
+      <li>The clock shows the chain in its center and, under each slot that runs, its link (×N), BREAKS, masked or crash, so you can read the combo where it happens.</li>
+      <li>New Medium fight; all three retuned for fights of about 7 turns. Easy: steal 80, one more sysadmin write every 3 turns. Medium: the writes ramp up every 2 turns. Hard: steal 90, five starting routines, the fast ramp, trace 11.</li>
+      <li>Campaign kit: a TUNED slot (runs twice), a FIREWALL slot (safe and permanent), AMPLIFY (doubles your keys), SIPHON (data straight from the chain) and an extra hand slot. A built-in bot check with a ban test.</li>
+    </ul></details>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+<script>
+"use strict";
+const PROG={
+  DECRYPT:{cost:1,g:"DEC",tx:"Runs: + keys equal to its chain link (link 3 gives 3 keys)."},
+  COPY:{cost:1,g:"CPY",tx:"Runs: steal data equal to your keys; the keys are spent."},
+  MASK:{cost:1,g:"MSK",tx:"Runs: the next sysadmin routine the pointer reaches does nothing and does not break your chain."},
+  WIPE:{cost:1,g:"WPE",tx:"Runs: trace −{wipe}."},
+  OVERCLOCK:{cost:1,g:"OVC",tx:"Runs: the pointer runs 1 more slot this turn (one more link)."},
+  FORK:{cost:1,g:"FRK",tx:"Runs: copies the program before it into the next empty slot ahead (a free extra program)."},
+  LOOP:{cost:1,g:"LP",tx:"Runs: a link of its own, then runs again the last program that ran before it this turn (one more link)."},
+  AMPLIFY:{cost:1,g:"AMP",kit:"amp",tx:"Runs: doubles your keys."},
+  SIPHON:{cost:1,g:"SPH",kit:"siphon",tx:"Runs: steal data equal to its chain link."}
+};
+const ACT={OVERWRITE:{cost:2,tx:"Delete one sysadmin routine."},SHIFT:{cost:0,tx:"Swap a slot with the next one clockwise."}};
+const CORP={
+  SCAN:{g:"SCN",tx:"Runs: trace +1."},
+  TRACE:{g:"TRC",tx:"Runs: trace +2."},
+  PURGE:{g:"PRG",tx:"Runs: deletes your program in the next slot."},
+  ICE:{g:"ICE",tx:"Runs: your keys are halved (round down), trace +1."},
+  LOCK:{g:"LCK",tx:"Runs: the next slot is skipped."}
+};
+const CARDS=Object.assign({},...Object.entries(PROG).map(([k,v])=>({[k]:{cost:v.cost,t:"empty",kit:v.kit,tx:"Write into an empty slot. "+v.tx}})),{OVERWRITE:{cost:ACT.OVERWRITE.cost,t:"corp",tx:ACT.OVERWRITE.tx},SHIFT:{cost:ACT.SHIFT.cost,t:"any",tx:ACT.SHIFT.tx}});
+const cardTx=k=>{const t=(CARDS[k]?CARDS[k].tx:PROG[k].tx).replace("{wipe}",cfg.wipe);if(!drawsOn(k))return t;return t.startsWith("Write into an empty slot.")?t.replace("Write into an empty slot.","Write into an empty slot and draw a card."):t+" Draw a card."};
+const costOf=k=>cfg.costs&&cfg.costs[k]!=null?cfg.costs[k]:CARDS[k].cost;
+/* Campaign kit: unlockable upgrades a run could earn (each backed by cfg.kit and a lever). */
+const KIT=[
+  ["tuned","TUNED SLOT","Slot 1 gets a tuned core (gold ring): a program there runs twice, as two links."],
+  ["firewall","FIREWALL SLOT","Slot 5 is firewalled (dashed teal ring): the sysadmin never writes there, and your program there never crashes."],
+  ["amp","AMPLIFY program","2 AMPLIFYs join the deck: doubles your keys, so DECRYPT, DECRYPT, AMPLIFY, COPY is a real combo."],
+  ["siphon","SIPHON program","2 SIPHONs join the deck: steals data equal to its link, so a long chain pays without keys."],
+  ["slot","EXTRA HAND SLOT","Draw 5 cards a turn instead of 4."]];
+const BASE={slots:8,steps:4,energy:3,hand:4,target:80,traceMax:10,corpOnce:1,start:"SCAN,PURGE,ICE",pool:"SCAN:4,PURGE:2,ICE:2,TRACE:1,LOCK:1",writes:1,escalate:3,
+  tunedSlot:1,firewallSlot:5,life:2,wipe:2,copySpends:1,writeFirst:1,overYours:0,costs:{MASK:0,WIPE:0,OVERCLOCK:0,FORK:0,LOOP:0},drawOn:"MASK,WIPE,OVERCLOCK,FORK,SHIFT",
+  deck:{DECRYPT:4,COPY:2,MASK:1,WIPE:1,OVERCLOCK:1,FORK:1,LOOP:1,OVERWRITE:2,SHIFT:1},kitDeck:{AMPLIFY:2,SIPHON:2},
+  kit:{tuned:false,firewall:false,amp:false,siphon:false,slot:false}};
+const FIGHTS={easy:{},medium:{escalate:2},hard:{target:90,escalate:2,traceMax:11,start:"SCAN,PURGE,TRACE,ICE,SCAN"}};
+const LEVERS=[["slots","Time slots","n"],["steps","Slots run per END TURN","n"],["energy","Energy per turn","n"],["hand","Hand size","n"],["target","Data to steal","n"],["traceMax","Trace that catches you","n"],["start","Sysadmin routines at start","t"],["pool","Sysadmin writes TYPE:weight","t"],["writes","Sysadmin writes per turn","n"],["corpOnce","Sysadmin routines clear after running (1/0)","n"],["escalate","+1 write every N turns (0 = never)","n"],["life","Runs before a program crashes (0 = never)","n"],["wipe","WIPE lowers trace by (0 = its link)","n"],["copySpends","COPY spends the keys (1/0)","n"],["writeFirst","Sysadmin writes before the run (1/0)","n"],["overYours","Full ring: write over a program (1) or trace +1 (0)","n"],["drawOn","Cards that draw a card","t"],["tunedSlot","Kit: tuned slot number","n"],["firewallSlot","Kit: firewall slot number","n"]];
+let cfg=null;
+function mk(f,kit){const c=JSON.parse(JSON.stringify(BASE));Object.assign(c,JSON.parse(JSON.stringify(FIGHTS[f]||{})));if(kit)Object.assign(c.kit,kit);return c}
+function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+function shuffle(s,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(s)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const clone=o=>structuredClone(o);
+const tunedAt=()=>cfg.kit.tuned?cfg.tunedSlot-1:-1;const fwAt=()=>cfg.kit.firewall?cfg.firewallSlot-1:-1;const handSize=()=>cfg.hand+(cfg.kit.slot?1:0);
+/* ---------- engine ---------- */
+function newFight(seed){const n=cfg.slots;
+  const s={rng:(seed*2654435761)|0,turn:1,ptr:0,slots:Array(n).fill(null),trace:0,data:0,keys:0,chain:0,mask:0,best:0,en:cfg.energy,hand:[],draw:[],discard:[],uid:1,outcome:""};
+  const st=cfg.start.split(",").map(x=>x.trim()).filter(x=>CORP[x]);const pos=shuffle(s,[...Array(n).keys()].filter(i=>i!==0&&i!==fwAt()));st.forEach((k,j)=>{if(j<pos.length)s.slots[pos[j]]={side:"corp",k}});
+  const deck={...cfg.deck};for(const [k,v] of Object.entries(cfg.kitDeck))if(cfg.kit[PROG[k].kit])deck[k]=v;
+  for(const [k,v] of Object.entries(deck))for(let i=0;i<v;i++)s.draw.push({id:s.uid++,k});shuffle(s,s.draw);draw(s);return s}
+function draw(s){while(s.hand.length<handSize()){if(!s.draw.length){if(!s.discard.length)return;s.discard.sort((a,b)=>a.id-b.id);s.draw=shuffle(s,s.discard);s.discard=[]}s.hand.push(s.draw.pop())}}
+function draw1(s){if(!s.draw.length){if(!s.discard.length)return;s.discard.sort((a,b)=>a.id-b.id);s.draw=shuffle(s,s.discard);s.discard=[]}s.hand.push(s.draw.pop())}
+const drawsOn=k=>cfg.drawOn.split(",").map(x=>x.trim()).includes(k);
+function canTarget(s,k,i){const sl=s.slots[i];const t=CARDS[k].t;if(t==="empty")return !sl;if(t==="corp")return !!sl&&sl.side==="corp";if(t==="any")return true;return false}
+function play(s,hi,tg){const c=s.hand[hi];if(!c||s.outcome)return false;const d=CARDS[c.k];if(costOf(c.k)>s.en)return false;if(tg.slot==null||!canTarget(s,c.k,tg.slot))return false;const i=tg.slot,n=cfg.slots;
+  if(PROG[c.k])s.slots[i]={side:"us",k:c.k,life:cfg.life};
+  else if(c.k==="OVERWRITE")s.slots[i]=null;
+  else if(c.k==="SHIFT"){const j=(i+1)%n;[s.slots[i],s.slots[j]]=[s.slots[j],s.slots[i]]}
+  s.en-=costOf(c.k);s.hand.splice(hi,1);s.discard.push(c);if(drawsOn(c.k))draw1(s);return true}
+function poolPick(s){const parts=cfg.pool.split(",").map(p=>p.split(":")).filter(([k])=>CORP[k.trim()]).map(([k,w])=>[k.trim(),+w||0]);const tot=parts.reduce((a,p)=>a+p[1],0);let r=rnd(s)*tot;for(const [k,w] of parts){if(r<w)return k;r-=w}return "SCAN"}
+function tag(ev,i,t,c){(ev.tags[i]=ev.tags[i]||[]).push([t,c])}
+/* one program run: the chain gains a link, then the effect uses that link */
+function runProg(s,i,ctx,ev,depth,kind){const n=cfg.slots;const K=kind||s.slots[i].k;const L=x=>ev.lines.push(x);
+  ctx.chain++;const c=ctx.chain;ctx.best=Math.max(ctx.best,c);const ch=` [link ×${c}]`;tag(ev,i,"×"+c,"#ffe066");
+  if(K==="DECRYPT"){s.keys+=c;L(["g",`slot ${i+1} DECRYPT +${c}: keys ${s.keys}${ch}`])}
+  else if(K==="COPY"){const k=s.keys;s.data+=k;if(cfg.copySpends)s.keys=0;L([k?"g":"d",`slot ${i+1} COPY: +${k} data (${s.data})${cfg.copySpends&&k?", keys spent":""}${ch}`])}
+  else if(K==="SIPHON"){s.data+=c;L(["g",`slot ${i+1} SIPHON: +${c} data (${s.data})${ch}`])}
+  else if(K==="MASK"){ctx.mask++;L(["g",`slot ${i+1} MASK: the next routine is masked${ch}`])}
+  else if(K==="AMPLIFY"){const b=s.keys;s.keys*=2;L([b?"g":"d",`slot ${i+1} AMPLIFY: keys ${b} → ${s.keys}${ch}`])}
+  else if(K==="WIPE"){const b=s.trace;const wv=cfg.wipe>0?cfg.wipe:c;s.trace=Math.max(0,s.trace-wv);L(["g",`slot ${i+1} WIPE −${wv}: trace ${b} → ${s.trace}${ch}`])}
+  else if(K==="OVERCLOCK"){if(ctx.extra<n-cfg.steps){ctx.extra++;L(["g",`slot ${i+1} OVERCLOCK: +1 slot this turn${ch}`])}else L(["d",`slot ${i+1} OVERCLOCK: the clock is already at full speed${ch}`])}
+  else if(K==="FORK"){const p=s.slots[(i-1+n)%n];let j=-1;for(let k=1;k<n;k++){const q=(i+k)%n;if(!s.slots[q]){j=q;break}}
+    if(p&&p.side==="us"&&p.k!=="FORK"&&j>=0){s.slots[j]={side:"us",k:p.k,life:cfg.life};ev.forked.push(j);L(["g",`slot ${i+1} FORK: copies ${p.k} into slot ${j+1}${ch}`])}else L(["d",`slot ${i+1} FORK: nothing to copy${ch}`])}
+  else if(K==="LOOP"){const q=ctx.last;if(depth<1&&q){L(["s",`slot ${i+1} LOOP: runs ${q} again${ch}`]);runProg(s,i,ctx,ev,depth+1,q)}else L(["d",`slot ${i+1} LOOP: nothing ran before it this turn${ch}`])}
+  if(K!=="LOOP")ctx.last=K}
+function runSlot(s,i,ctx,ev){const n=cfg.slots;const sl=s.slots[i];const L=x=>ev.lines.push(x);
+  if(!sl){L(["d",`slot ${i+1}: empty`]);return}
+  if(sl.side==="us"){runProg(s,i,ctx,ev,0);if(i===tunedAt()&&s.slots[i]===sl){L(["s",`slot ${i+1} is tuned: runs again`]);runProg(s,i,ctx,ev,0)}
+    if(cfg.life>0&&s.slots[i]===sl&&i!==fwAt()){sl.life--;if(sl.life<=0){s.slots[i]=null;ev.crashed.push(i);tag(ev,i,"crash","#ffb547");L(["d",`slot ${i+1} ${sl.k} has used its runs and crashes (slot empty)`])}}return}
+  if(cfg.corpOnce)s.slots[i]=null;
+  if(ctx.mask>0){ctx.mask--;tag(ev,i,"masked","#7ee787");L(["g",`slot ${i+1} ${sl.k}: masked`]);return}
+  if(ctx.chain){tag(ev,i,"BREAKS","#ff5d6c");L(["n",`slot ${i+1} ${sl.k} breaks your chain (×${ctx.chain} → 0)`]);ctx.chain=0}
+  if(sl.k==="SCAN"){s.trace+=1;L(["n",`slot ${i+1} SCAN: trace ${s.trace}`])}
+  else if(sl.k==="TRACE"){s.trace+=2;L(["n",`slot ${i+1} TRACE: trace ${s.trace}`])}
+  else if(sl.k==="ICE"){const b=s.keys;s.keys=Math.floor(s.keys/2);s.trace+=1;L(["n",`slot ${i+1} ICE: keys ${b} → ${s.keys}, trace ${s.trace}`])}
+  else if(sl.k==="PURGE"){const j=(i+1)%n;const t=s.slots[j];if(t&&t.side==="us"){s.slots[j]=null;ev.purged.push(j);L(["n",`slot ${i+1} PURGE: deletes your ${t.k} in slot ${j+1}`])}else L(["d",`slot ${i+1} PURGE: nothing to delete`])}
+  else if(sl.k==="LOCK"){ctx.skip=true;L(["n",`slot ${i+1} LOCK: next slot skipped`])}}
+/* the sysadmin writes new routines into empty slots; with none free it either writes over a program (overYours) or the write is blocked: trace +1 */
+function sysWrites(s,ev){const n=cfg.slots;const w=cfg.writes+(cfg.escalate>0?Math.floor((s.turn-1)/cfg.escalate):0);const fw=fwAt();
+  for(let k=0;k<w;k++){const kind=poolPick(s);let free=[...Array(n).keys()].filter(i=>!s.slots[i]&&i!==fw);let over=false;
+    if(!free.length&&!cfg.overYours){s.trace++;ev.blocked++;ev.lines.push(["n",`sysadmin finds no empty slot for ${kind}: trace +1 (${s.trace})`]);if(s.trace>=cfg.traceMax){s.outcome="lost";break}continue}
+    if(!free.length){free=[...Array(n).keys()].filter(i=>s.slots[i]&&s.slots[i].side==="us"&&i!==fw);over=true}if(!free.length)break;
+    const i=free[Math.floor(rnd(s)*free.length)];if(over)ev.lines.push(["n",`sysadmin writes ${kind} over your ${s.slots[i].k} in slot ${i+1}`]);else ev.lines.push(["s",`sysadmin writes ${kind} into slot ${i+1}`]);s.slots[i]={side:"corp",k:kind};ev.writes.push(i);ev.wk[i]=kind}}
+function resolve(s){const ev={ran:[],lines:[],purged:[],writes:[],forked:[],crashed:[],tags:{},wk:{},chainIn:s.chain,best:0,blocked:0};if(s.outcome)return ev;const n=cfg.slots;const ctx={mask:s.mask,skip:false,chain:s.chain,extra:0,best:0};
+  if(cfg.writeFirst){sysWrites(s,ev);if(s.outcome){s.turn++;return ev}}
+  if(s.chain)ev.lines.push(["s",`chain carried in: ×${s.chain}`]);if(s.mask)ev.lines.push(["g",`a MASK is still waiting`]);
+  for(let k=0;k<cfg.steps+ctx.extra;k++){const i=s.ptr;s.ptr=(s.ptr+1)%n;ev.ran.push(i);if(ctx.skip){ctx.skip=false;ev.lines.push(["d",`slot ${i+1}: skipped`]);continue}runSlot(s,i,ctx,ev);
+    if(s.data>=cfg.target||s.trace>=cfg.traceMax)break}
+  s.chain=ctx.chain;s.mask=ctx.mask;ev.best=ctx.best;s.best=Math.max(s.best,ctx.best);
+  if(s.data>=cfg.target)s.outcome="won";else if(s.trace>=cfg.traceMax)s.outcome="lost";
+  if(!s.outcome&&!cfg.writeFirst)sysWrites(s,ev);
+  s.turn++;return ev}
+function endTurn(s){const ev=resolve(s);for(const c of s.hand)s.discard.push(c);s.hand=[];s.en=cfg.energy;if(!s.outcome)draw(s);return ev}
+/* ---------- UI ---------- */
+const $=id=>document.getElementById(id);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+let S=null,undo=[],sel=-1,hover=null,log=[];
+const C=280,RO=236,RI=128;
+const ang=k=>-Math.PI/2+k*Math.PI*2/cfg.slots;
+const P=(r,a)=>`${(C+r*Math.cos(a)).toFixed(1)},${(C+r*Math.sin(a)).toFixed(1)}`;
+function act(fn){undo.push(clone(S));if(!fn()){undo.pop();return}render()}
+function start(){S=newFight(+$("seed").value||1);undo=[];sel=-1;hover=null;log=["Jacked in. The pointer starts at slot 1."];render()}
+function view(){let st=S;if(sel>=0&&hover){const t=clone(S);if(play(t,sel,hover))st=t}const f=clone(st);const ev=resolve(f);return{st,ev,f}}
+function render(){const {st,ev,f}=view();const svg=$("wh");let o="";const n=cfg.slots;const c=S.hand[sel];const half=Math.PI/n;
+  for(let i=0;i<n;i++){const sl=st.slots[i];const a=ang(i),a1=a-half+0.015,a2=a+half-0.015;const lit=c&&canTarget(st,c.k,i);
+    const order=ev.ran.indexOf(i);const us=sl&&sl.side==="us";
+    o+=`<path data-slot="${i}" d="M${P(RI,a1)} L${P(RO,a1)} A${RO},${RO} 0 0 1 ${P(RO,a2)} L${P(RI,a2)} A${RI},${RI} 0 0 0 ${P(RI,a1)} Z" fill="${!sl?"#10151d":us?"#123c39":"#24162f"}" stroke="${lit?"#ffe066":order>=0?"#ffb547":us?"#36d6c3":sl?"#6b4a86":"#283241"}" stroke-width="${lit?3:order>=0?2.2:1.2}" style="cursor:${lit?"pointer":"default"}"/>`;
+    if(i===tunedAt())o+=`<path d="M${P(RO+5,a1+0.03)} A${RO+5},${RO+5} 0 0 1 ${P(RO+5,a2-0.03)}" fill="none" stroke="#ffe066" stroke-width="4" pointer-events="none"/>`;
+    if(i===fwAt())o+=`<path d="M${P(RO+5,a1+0.03)} A${RO+5},${RO+5} 0 0 1 ${P(RO+5,a2-0.03)}" fill="none" stroke="#36d6c3" stroke-width="4" stroke-dasharray="6 4" pointer-events="none"/>`;
+    const tx=C+186*Math.cos(a),ty=C+186*Math.sin(a);
+    if(sl)o+=`<text x="${tx}" y="${ty+6}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="18" fill="${us?"#36d6c3":"#c792ea"}" pointer-events="none">${us?PROG[sl.k].g:CORP[sl.k].g}</text>`;
+    else o+=`<text x="${tx}" y="${ty+5}" text-anchor="middle" font-size="12" fill="#3b4656" pointer-events="none">empty</text>`;
+    o+=`<text x="${C+252*Math.cos(a)}" y="${C+252*Math.sin(a)+4}" text-anchor="middle" font-size="11" fill="#7d8b9c" pointer-events="none">${i+1}</text>`;
+    if(order>=0)o+=`<circle cx="${C+142*Math.cos(a)}" cy="${C+142*Math.sin(a)}" r="9" fill="#3a2a10" stroke="#ffb547"/><text x="${C+142*Math.cos(a)}" y="${C+142*Math.sin(a)+4}" text-anchor="middle" font-size="11" font-weight="600" fill="#ffb547" pointer-events="none">${order+1}</text>`;
+    const tg=ev.tags[i];if(tg)o+=`<text x="${tx}" y="${ty+25}" text-anchor="middle" font-size="12" font-weight="600" pointer-events="none">${tg.map(([t,col])=>`<tspan fill="${col}">${t} </tspan>`).join("")}</text>`;
+    let up=null;if(ev.purged.includes(i))up=["deleted","#ff5d6c"];else if(ev.writes.includes(i))up=["+"+ev.wk[i],"#c792ea"];else if(ev.forked.includes(i))up=["+"+(f.slots[i]?f.slots[i].k:""),"#36d6c3"];
+    if(up)o+=`<text x="${tx}" y="${ty-15}" text-anchor="middle" font-size="11" fill="${up[1]}" pointer-events="none">${up[0]}</text>`;
+    else if(us&&cfg.life>0&&i!==fwAt()){for(let p=0;p<cfg.life;p++)o+=`<circle cx="${tx+(p-(cfg.life-1)/2)*10}" cy="${ty-18}" r="3.2" fill="${p<sl.life?"#36d6c3":"none"}" stroke="#36d6c3" stroke-width="1" pointer-events="none"/>`}
+    o+=`<title>Slot ${i+1}: ${sl?(us?"your "+sl.k+". "+PROG[sl.k].tx+(cfg.life>0?` ${sl.life} run${sl.life===1?"":"s"} left.`:""):"sysadmin "+sl.k+". "+CORP[sl.k].tx):"empty"}${i===tunedAt()?" Tuned: your program here runs twice.":""}${i===fwAt()?" Firewalled: the sysadmin never writes here and your program here never crashes.":""}${order>=0?` Runs ${order+1}${["st","nd","rd"][order]||"th"} this END TURN.`:""}</title>`}
+  // pointer
+  const pa=ang(st.ptr);o+=`<polygon points="${P(RI-8,pa)} ${P(RI-30,pa-0.13)} ${P(RI-30,pa+0.13)}" fill="#ffe066"/>`;
+  const up=f.chain>st.chain;
+  o+=`<circle cx="${C}" cy="${C}" r="84" fill="#151b24" stroke="${st.chain?"#ffe066":"#283241"}" stroke-width="${st.chain?2:1}"/><text x="${C}" y="${C-34}" text-anchor="middle" font-size="11" fill="#7d8b9c">CHAIN</text><text x="${C}" y="${C+8}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="40" fill="#ffe066">×${st.chain}</text><text x="${C}" y="${C+30}" text-anchor="middle" font-size="11" fill="${f.outcome?"#7d8b9c":up?"#7ee787":f.chain<st.chain||(!f.chain&&ev.best)?"#ff5d6c":"#7d8b9c"}">${f.outcome?"":"after END TURN ×"+f.chain}</text><text x="${C}" y="${C+48}" text-anchor="middle" font-size="10" fill="#7d8b9c">runs ${cfg.steps} slots a turn</text>`;
+  svg.innerHTML=o;
+  $("data").textContent=S.data;$("tgt").textContent=cfg.target;$("trace").textContent=S.trace;$("tmax").textContent=cfg.traceMax;$("keys").textContent=S.keys;$("chain").textContent="×"+S.chain;$("en").textContent=st.en+"/"+cfg.energy;$("turn").textContent=S.turn;
+  $("fc").innerHTML=S.outcome?"":`<b>This END TURN${st!==S?" (with this play)":""}:</b> data ${st.data} → <span class="g">${f.data}</span> · trace ${st.trace} → <span class="n">${f.trace}</span> · chain ×${st.chain} → <span class="s">×${f.chain}</span>${f.outcome==="won"?' · <span class="g">DATA STOLEN</span>':f.outcome==="lost"?' · <span class="n">TRACED</span>':""}<br>`+ev.lines.map(([k,t])=>`<span class="${k}">${t}</span>`).join("<br>");
+  $("banner").innerHTML=S.outcome?`<div class="banner ${S.outcome}">${S.outcome==="won"?"Data stolen":"Traced"} on turn ${S.turn-1} (best chain ×${S.best}). R restarts.</div>`:"";
+  const h=$("hand");h.innerHTML="";S.hand.forEach((cd,i)=>{const d=CARDS[cd.k];const b=el("button","card"+(i===sel?" sel":"")+(d.kit?" kit":""));b.innerHTML=`<span class="nm">${i+1}. ${cd.k}</span><span class="cs">${costOf(cd.k)}⚡</span><span class="tx">${cardTx(cd.k)}</span>`;if(costOf(cd.k)>S.en)b.style.opacity=.5;b.onclick=()=>cardClick(i);h.append(b)});
+  $("hint").textContent=S.outcome?"":!c?"Pick a card. Space ends the turn.":`Click a highlighted slot for ${c.k}.`;
+  $("endBtn").disabled=!!S.outcome;$("undo").disabled=!undo.length;$("log").textContent=log.join("\n");$("stepTx").textContent=cfg.steps;$("escTx").textContent=cfg.escalate||"never";$("wrTx").textContent=cfg.writes;document.querySelectorAll(".lifeTx").forEach(e=>e.textContent=cfg.life||"unlimited")}
+function cardClick(i){const cd=S.hand[i];if(!cd||S.outcome)return;sel=sel===i?-1:i;hover=null;render()}
+function targetOf(e){const s=e.target.closest("[data-slot]");return s?{slot:+s.dataset.slot}:null}
+$("wh").addEventListener("click",e=>{if(sel<0)return;const tg=targetOf(e);const c=S.hand[sel];if(!tg||!canTarget(S,c.k,tg.slot))return;const hi=sel;sel=-1;hover=null;act(()=>{const ok=play(S,hi,tg);if(ok)log.unshift(`T${S.turn}: ${c.k} on slot ${tg.slot+1}`);return ok})});
+$("wh").addEventListener("mousemove",e=>{if(sel<0)return;const tg=targetOf(e);const c=S.hand[sel];const h=tg&&c&&canTarget(S,c.k,tg.slot)?tg:null;if(JSON.stringify(h)!==JSON.stringify(hover)){hover=h;render()}});
+$("endBtn").onclick=()=>{if(S.outcome)return;sel=-1;hover=null;const d0=S.data,t0=S.trace;const ev=endTurn(S);undo=[];log.unshift(`T${S.turn-1}: data ${d0} → ${S.data}, trace ${t0} → ${S.trace}, chain ×${ev.chainIn} → ×${S.chain}${ev.best>=6?` (peak ×${ev.best})`:""}.`);render()};
+$("undo").onclick=()=>{if(undo.length){S=undo.pop();sel=-1;hover=null;render()}};
+$("restart").onclick=start;$("newBtn").onclick=()=>{$("seed").value=(+$("seed").value||1)+1;start()};$("seed").onchange=start;$("fight").onchange=()=>{const kit=cfg.kit;cfg=mk($("fight").value,kit);buildLevers();legend();start()};
+function buildLevers(){const b=$("levers");b.innerHTML="";for(const [k,l,t] of LEVERS){const lb=el("label","");lb.append(document.createTextNode(l));const i=el("input");i.type=t==="t"?"text":"number";i.value=cfg[k];i.id="lv_"+k;if(t==="t")i.style.width="140px";lb.append(i);b.append(lb)}
+  for(const k of Object.keys(CARDS)){const lb=el("label","");lb.append(document.createTextNode("Deck "+k+(CARDS[k].kit?" (kit)":"")));const i=el("input");i.type="number";i.min=0;i.max=9;i.value=(CARDS[k].kit?cfg.kitDeck[k]:cfg.deck[k])||0;i.id="dk_"+k;lb.append(i);b.append(lb)}}
+$("apply").onclick=()=>{for(const [k,,t] of LEVERS)cfg[k]=t==="t"?$("lv_"+k).value:Math.max(0,+$("lv_"+k).value||0);cfg.slots=Math.max(4,Math.min(16,cfg.slots));cfg.steps=Math.max(1,cfg.steps);for(const k of Object.keys(CARDS))(CARDS[k].kit?cfg.kitDeck:cfg.deck)[k]=Math.max(0,+$("dk_"+k).value||0);legend();start()};
+function buildKit(){const b=$("kit");b.innerHTML="";for(const [k,nmk,tx] of KIT){const lb=el("label","");const i=el("input");i.type="checkbox";i.checked=!!cfg.kit[k];i.onchange=()=>{cfg.kit[k]=i.checked;legend();start()};lb.append(i);const sp=el("span");sp.innerHTML=`<b>${nmk}</b> ${tx}`;lb.append(sp);b.append(lb)}}
+function legend(){const b=$("legend");b.innerHTML="";for(const [k,t] of Object.entries(PROG)){if(t.kit&&!cfg.kit[t.kit])continue;const x=el("b","",`${t.g} ${k} ${costOf(k)}⚡`);x.style.color="var(--us)";b.append(x);b.append(el("span","",cardTx(k)))}
+  for(const [k,t] of Object.entries(ACT)){const x=el("b","",`${k} ${costOf(k)}⚡`);x.style.color="var(--gold)";b.append(x);b.append(el("span","","Card: "+cardTx(k)))}
+  for(const [k,t] of Object.entries(CORP)){const x=el("b","",t.g+" "+k);x.style.color="var(--corp)";b.append(x);b.append(el("span","","Sysadmin routine. "+t.tx))}}
+document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea"))return;const k=e.key.toLowerCase();
+  if(k===" "){e.preventDefault();$("endBtn").click()}else if(k==="z")$("undo").click();else if(k==="r")start();
+  else if(k==="escape"){sel=-1;hover=null;render()}else if(/^[1-7]$/.test(k)){const i=+k-1;if(i<S.hand.length)cardClick(i)}});
+cfg=mk("easy");legend();buildKit();buildLevers();start();
+window.CK={get S(){return S},costOf,newFight,play,endTurn,resolve,clone,canTarget,cfg:()=>cfg,setCfg:c=>{cfg=c},mk,CARDS};
+/* ---------- bot (balance check only; console: CK_BOT.run("hard",10,"MASK",{kit:{tuned:true}})) ---------- */
+window.CK_BOT=(function(){const T=window.CK;
+  function ours(f){let n=0,adj=0;const N=f.slots.length;for(let i=0;i<N;i++){const a=f.slots[i];if(a&&a.side==="us"){n++;const b=f.slots[(i+1)%N];if(b&&b.side==="us")adj++}}return n*4+adj*5}
+  function evalS(s){const f=T.clone(s);T.resolve(f);if(f.outcome==="won")return 1e6-f.turn*1e3;if(f.outcome==="lost")return-1e5+f.data;
+    const g=T.clone(f);T.resolve(g);let sc=f.data*20+(g.data-f.data)*8-f.trace*15-Math.max(0,g.trace-f.trace)*6+f.keys*3+f.chain*4+ours(f);if(g.outcome==="lost")sc-=3000;if(g.outcome==="won")sc+=2000;return sc}
+  function moves(s){const m=[];const seen=new Set();const N=s.slots.length;s.hand.forEach((cd,hi)=>{if(seen.has(cd.k))return;seen.add(cd.k);const d=T.CARDS[cd.k];if(T.costOf(cd.k)>s.en)return;for(let i=0;i<N;i++)if(T.canTarget(s,cd.k,i))m.push([hi,{slot:i}])});return m}
+  let cnt=0;function best(s,depth){let bs=evalS(s),bp=[];if(s.outcome||depth>=4||cnt>2500)return[bs,bp];for(const [hi,tg] of moves(s)){const t=T.clone(s);if(!T.play(t,hi,tg))continue;cnt++;const [sc,p]=best(t,depth+1);if(sc>bs){bs=sc;bp=[[hi,tg],...p]}}return[bs,bp]}
+  function one(seed,used){let s=T.newFight(seed);let n=0;while(!s.outcome&&s.turn<40){cnt=0;const [,p]=best(s,0);if(p.length&&n<12){const [hi,tg]=p[0];const k=s.hand[hi].k;if(T.play(s,hi,tg)){used[k]=(used[k]||0)+1;n++;continue}}n=0;const ev=T.endTurn(s);if(window.CK_LOG)window.CK_LOG.push(`T${s.turn-1} d${s.data} tr${s.trace} k${s.keys} ch${s.chain} best${ev.best} | ${s.slots.map(x=>x?(x.side==="us"?"u":"c")+x.k.slice(0,3):"--").join(" ")}`)}return{o:s.outcome,t:s.turn-1,best:s.best||0,data:s.data}}
+  function run(fight,seeds,ban,over){const old=T.cfg();const c=T.mk(fight,over&&over.kit);if(over)for(const k in over)if(k!=="kit")c[k]=over[k];if(ban){if(c.deck[ban]!=null)c.deck[ban]=0;if(c.kitDeck[ban]!=null)c.kitDeck[ban]=0}T.setCfg(c);const used={};const rs=[];
+    try{for(let sd=1;sd<=seeds;sd++)rs.push(one(sd,used))}finally{T.setCfg(old)}
+    const w=rs.filter(r=>r.o==="won");return{fight,ban:ban||"-",wins:w.length,seeds,avgT:w.length?+(w.reduce((a,r)=>a+r.t,0)/w.length).toFixed(1):null,avgAll:+(rs.reduce((a,r)=>a+r.t,0)/rs.length).toFixed(1),avgBest:+(rs.reduce((a,r)=>a+r.best,0)/rs.length).toFixed(1),used}}
+  return{run}})();
+/* ---------- end bot ---------- */
+$("botBtn").onclick=()=>{const n=Math.max(1,Math.min(30,+$("botN").value||10));const rows=[];for(const f of ["easy","medium","hard"])rows.push(CK_BOT.run(f,n));const fk=CK_BOT.run("hard",n,null,{kit:{tuned:true,firewall:true,amp:true,siphon:true,slot:true}});fk.fight="hard + full kit";rows.push(fk);
+  if($("botBan").checked)for(const k of Object.keys(CARDS))if(!CARDS[k].kit)rows.push(CK_BOT.run("hard",n,k));
+  $("botOut").innerHTML=`<table class="bot"><tr><th>fight</th><th>ban</th><th>wins</th><th>avg turns (wins)</th><th>avg best chain</th></tr>${rows.map(r=>`<tr><td>${r.fight}</td><td>${r.ban}</td><td>${r.wins}/${r.seeds}</td><td>${r.avgT??"-"}</td><td>×${r.avgBest}</td></tr>`).join("")}</table>`};
+</script>

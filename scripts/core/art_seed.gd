@@ -18,21 +18,84 @@ const LOW63: int = 0x7FFFFFFFFFFFFFFF
 const HEX := "0123456789abcdef"
 
 
+static var _derive_mutex: Mutex = Mutex.new()
+## PG4p: the FNV state after the fixed head of the JSON ("[seed","art/stream"): stream -> {seed -> state}; and the JSON piece
+## `,"key"` of every string key seen. Both are pure functions of their inputs (a cache, never a different result).
+static var _head_cache: Dictionary = {}
+static var _piece_cache: Dictionary = {}
+
+
+## PG4p: the FNV state of `derive(layout_seed, stream, keys)` BEFORE its closing bracket: extend it with `state_int` / `state_str` (more
+## keys) and finish with `state_close`; `state_close(state_int(head_state(s, st, [a]), b))` == `derive(s, st, [a, b])`.
+static func head_state(layout_seed: int, stream: String, keys: Array = []) -> int:
+	var h := _head_of(layout_seed, stream)
+	for k: Variant in keys:
+		if typeof(k) == TYPE_INT:
+			h = _fnv_str(h, "," + str(k))
+		else:
+			h = _fnv_str(h, "," + json_quote(String(k)))
+	return h
+
+
+static func state_int(state: int, k: int) -> int:
+	return _fnv_str(state, "," + str(k))
+
+
+static func state_str(state: int, k: String) -> int:
+	return _fnv_str(state, "," + json_quote(k))
+
+
+static func state_close(state: int) -> int:
+	return (state ^ 93) * FNV_PRIME  # "]"
+
+
+static func _fnv_str(h: int, s: String) -> int:
+	for b in s.to_utf8_buffer():
+		h = (h ^ b) * FNV_PRIME
+	return h
+
+
+static func _head_of(layout_seed: int, stream: String) -> int:
+	_derive_mutex.lock()
+	var per_stream: Dictionary = _head_cache.get(stream, {})
+	var h: int = per_stream.get(layout_seed, 0)
+	if not per_stream.has(layout_seed):
+		h = fnv1a64(("[" + json_quote(u64_str(layout_seed)) + "," + json_quote("art/" + stream)).to_utf8_buffer())
+		per_stream[layout_seed] = h
+		_head_cache[stream] = per_stream
+	_derive_mutex.unlock()
+	return h
+
+
 ## The art seed of (`layout_seed`, `stream`, `keys`) as a signed int holding the u64 bits.
 ## `layout_seed` is the signed seed (written as its two's-complement u64); `keys` are ints or
 ## Strings / StringNames only (a float or bool key is refused: push_error, returns 0).
 static func derive(layout_seed: int, stream: String, keys: Array = []) -> int:
-	var parts := PackedStringArray([json_quote(u64_str(layout_seed)), json_quote("art/" + stream)])
+	_derive_mutex.lock()
+	var per_stream: Dictionary = _head_cache.get(stream, {})
+	var h: int = per_stream.get(layout_seed, 0)
+	if not per_stream.has(layout_seed):
+		h = fnv1a64(("[" + json_quote(u64_str(layout_seed)) + "," + json_quote("art/" + stream)).to_utf8_buffer())
+		per_stream[layout_seed] = h
+		_head_cache[stream] = per_stream
+	var tail := ""
 	for k: Variant in keys:
 		match typeof(k):
 			TYPE_INT:
-				parts.append(str(k))
+				tail += "," + str(k)
 			TYPE_STRING, TYPE_STRING_NAME:
-				parts.append(json_quote(String(k)))
+				var ks := String(k)
+				if not _piece_cache.has(ks):
+					_piece_cache[ks] = "," + json_quote(ks)
+				tail += _piece_cache[ks]
 			_:
+				_derive_mutex.unlock()
 				push_error("ArtSeed: keys are ints or strings only (got %s)." % type_string(typeof(k)))
 				return 0
-	return fnv1a64(("[" + ",".join(parts) + "]").to_utf8_buffer())
+	_derive_mutex.unlock()
+	for b in (tail + "]").to_utf8_buffer():
+		h = (h ^ b) * FNV_PRIME
+	return h
 
 
 ## `derive` printed as the u64 decimal string the contract stores.

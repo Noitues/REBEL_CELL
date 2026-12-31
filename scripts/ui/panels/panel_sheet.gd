@@ -2,7 +2,7 @@ class_name PanelSheet
 extends PanelPage
 ## A spread of the cell's notebook (docs/storyboards/transitions/PN_notebook.md): `first` is its left page, `rest` its right one. Its leaves are
 ## index stickers at the book's top edge (Tab turns them), the lens enlarges what is under the pointer, and the eye says that one only
-## looks. HQ and CREW are such spreads; each builds its leaf from the facts. The look is NotebookLook's.
+## looks. HQ and CREW are such spreads; each builds its leaf from the facts. The look is PanelNotebookLook's.
 
 ## The index stickers stick out from under the book.
 const LEAF_AT := Vector2(100, 32)
@@ -52,7 +52,7 @@ var _built := false
 
 ## Under the book: the index stickers and the eye.
 var edge := Control.new()
-var shut := NotebookCover.new()
+var shut := PanelNotebookCover.new()
 ## The page that is being turned over: [left or null, right].
 var _turning: Array = []
 
@@ -345,41 +345,8 @@ func target(r: Rect2, thing: Dictionary, box: Control = null, own: Callable = Ca
 	return t
 
 
-## Cards `ids` in rows from `at`, as large as `room` lets them be; the same ones lie together with their number when `gather`.
-func cards(ids: Array, at: Vector2, room: Vector2, gather: bool, box: Control = null) -> void:
-	var piles: Array = []
-	if not ids.is_empty() and ids[0] is Dictionary:
-		_buffs(ids, at, room, gather, box if box != null else rest)
-		return
-	for id: StringName in ids:
-		if gather and piles.any(func(q: Array) -> bool: return q[0] == id):
-			for q: Array in piles:
-				if q[0] == id:
-					q[1] += 1
-		else:
-			piles.append([id, 1])
-	if piles.is_empty():
-		return
-	var s := _card_scale(piles.size(), room, ZineCard.STICKER_SIZE)
-	var step := ZineCard.STICKER_SIZE * s + Vector2.ONE * CARD_GAP
-	var across := maxi(1, floori((room.x + CARD_GAP) / step.x))
-	for i in piles.size():
-		var data := RunManager.lookup().get_content(piles[i][0]) as CardData
-		if data == null:
-			continue
-		var c := ZineCard.new(TextDb.t(data, "display_name"), data.ram_cost, FaceText.card_text(data), i).scaled(s).with_card(data)
-		c.fit_whole = true
-		c.hotkey = ""
-		c.focus_mode = FOCUS_NONE
-		@warning_ignore("integer_division")
-		c.position = at + Vector2(i % across, i / across) * step
-		(box if box != null else rest).add_child(c)
-		if piles[i][1] > 1:
-			_number(c, piles[i][1], Vector2(ZineCard.STICKER_SIZE.x * s - 6.0, 8.0))
-
-
-## The same for the cards of the four-wedge fight.
-func _buffs(all: Array, at: Vector2, room: Vector2, gather: bool, box: Control) -> void:
+## Cards `all` (dictionaries of `BuffCard`) in rows from `at`, as large as `room` lets them be; the same ones lie together with their number when `gather`.
+func cards(all: Array, at: Vector2, room: Vector2, gather: bool, box: Control = rest) -> void:
 	var piles: Array = []
 	for q: Dictionary in all:
 		var i := piles.find_custom(func(p: Array) -> bool: return p[0]["id"] == q["id"]) if gather else -1

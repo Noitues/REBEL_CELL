@@ -1,0 +1,27 @@
+FX3-E seams (ART-FX1). FxESeams (scripts/ui/kit/fx/fx_e_seams.gd, in the tree) is the one swappable call per family;
+the views below call it, never the family classes. Only the first is a diff (the real piece filmed); the rest are the
+call sites for build (PNC1 hosts the notebook):
+  panel_drop     FxESeams.drop(host, target, &"<event>", surface, seed): toast_note + hq_result_toast (ToastNote._place, below),
+                 menu_toggle (in-game menu paper), map_door_*, menu_open, work_order_unfold, rows_rise_in (stagger 50 ms per row
+                 by the view), map_beacon_pop (per beacon, one by one), sign_warmup. Glass panels (HudDialogPanel, the raid banner,
+                 hq_open): surface &"glass" returns null, keep glass_panel_enter.
+  notebook_open  FxESeams.book(host, &"roster"|&"slap_stack"|&"archive_door"|&"page_turn"|&"archive_tab"|&"sheet_back", cover,
+                 page_l, page_r, park, spread, close, seed): ROSTER (b_map_view _stack_tab), HQ ARCHIVE door, slap stack open/close,
+                 archive tab / page turns. On null (motion off) or on `finished`, show the real book as today.
+  moment_outcome FxESeams.moment(host, &"combat_loss"|&"raid_held"|&"raid_lost"|&"level_up"|&"campaign_end", word, shake, color):
+                 once per screen; a view rebuilt for a new screen calls FxMomentOutcome.clear_screen(host).
+Missing resolver hooks: none. heat_band_up is "keep" in triage (not an event here); heat_down band crossing is a Beat sticker
+(sticker_slap / stamp_thunk), not a Moment.
+
+diff --git a/scripts/ui/kit/toast_note.gd b/scripts/ui/kit/toast_note.gd
+index 463f751a7..9c937bfd3 100644
+--- a/scripts/ui/kit/toast_note.gd
++++ b/scripts/ui/kit/toast_note.gd
+@@ -94,6 +94,7 @@ func _place() -> void:
+ 		# its first line only, "...has no f"): take the size again then.
+ 		_resize.call_deferred()
+ 	_put(host)
++	FxESeams.drop(host, self, &"toast_note", &"paper", get_index())  # FX3-E seam: the slip drops on tape
+ 
+ 
+ func _resize() -> void:

@@ -1,0 +1,346 @@
+{
+ "id": "OVERDRIVE",
+ "family": "NOW",
+ "layers": [
+  {
+   "role": "shadow",
+   "leaves": 3,
+   "file": "refs/vector/cards/OVERDRIVE/shadow.svg"
+  },
+  {
+   "role": "die_cut",
+   "leaves": 3,
+   "file": "refs/vector/cards/OVERDRIVE/die_cut.svg"
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 3,
+   "file": "refs/vector/cards/OVERDRIVE/sticker_body.svg"
+  },
+  {
+   "role": "halftone",
+   "leaves": 4,
+   "file": "refs/vector/cards/OVERDRIVE/halftone.svg"
+  },
+  {
+   "role": "art_items",
+   "leaves": 17,
+   "file": "refs/vector/cards/OVERDRIVE/art_items.svg"
+  },
+  {
+   "role": "numbers",
+   "leaves": 5,
+   "file": "refs/vector/cards/OVERDRIVE/numbers.svg"
+  },
+  {
+   "role": "icons",
+   "leaves": 2,
+   "file": "refs/vector/cards/OVERDRIVE/icons.svg"
+  },
+  {
+   "role": "title",
+   "leaves": 7,
+   "file": "refs/vector/cards/OVERDRIVE/title.svg"
+  },
+  {
+   "role": "marks",
+   "leaves": 26,
+   "file": "refs/vector/cards/OVERDRIVE/marks.svg"
+  }
+ ],
+ "z_runs": [
+  {
+   "role": "shadow",
+   "leaves": 3
+  },
+  {
+   "role": "die_cut",
+   "leaves": 3
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 3
+  },
+  {
+   "role": "halftone",
+   "leaves": 1
+  },
+  {
+   "role": "art_items",
+   "leaves": 2
+  },
+  {
+   "role": "halftone",
+   "leaves": 1
+  },
+  {
+   "role": "art_items",
+   "leaves": 1
+  },
+  {
+   "role": "halftone",
+   "leaves": 1
+  },
+  {
+   "role": "art_items",
+   "leaves": 1
+  },
+  {
+   "role": "halftone",
+   "leaves": 1
+  },
+  {
+   "role": "art_items",
+   "leaves": 13
+  },
+  {
+   "role": "numbers",
+   "leaves": 1
+  },
+  {
+   "role": "icons",
+   "leaves": 2
+  },
+  {
+   "role": "title",
+   "leaves": 7
+  },
+  {
+   "role": "marks",
+   "leaves": 26
+  },
+  {
+   "role": "numbers",
+   "leaves": 4
+  }
+ ],
+ "items": [
+  {
+   "kind": "tokrow",
+   "args": {
+    "tokens": [
+     "2",
+     "@BOLT"
+    ],
+    "x": 0,
+    "y": -34,
+    "s": 40
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "number",
+   "args": {
+    "value": "2",
+    "x": -20.4,
+    "y": -34,
+    "w": 28.799999999999997,
+    "h": 41.6,
+    "style": "sten",
+    "col": "#d8ff3a"
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "numbers"
+  },
+  {
+   "kind": "picto",
+   "args": {
+    "key": "BOLT",
+    "x": 16.32,
+    "y": -34,
+    "s": 40
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "title",
+   "args": {
+    "text": "OVERDRIVE",
+    "fs": 36.51685393258427,
+    "col": "#e4ff1a",
+    "rot": -12,
+    "x": 0,
+    "y": 0
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    172.6688,
+    235.0656
+   ],
+   "role": "title"
+  },
+  {
+   "kind": "mark",
+   "args": {
+    "key": "EXHAUST",
+    "x": -156,
+    "y": 154,
+    "s": 0.9
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "marks"
+  },
+  {
+   "kind": "mark",
+   "args": {
+    "key": "NOW",
+    "x": 166,
+    "y": -166,
+    "s": 1
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "marks"
+  },
+  {
+   "kind": "cost",
+   "args": {
+    "value": "0",
+    "x": -158,
+    "y": -160,
+    "s": 0.82
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "numbers"
+  }
+ ],
+ "die_cut_paths": [
+  {
+   "d": "M0,18 L-55.1,88.2 A104,104 0 1 1 55.1,88.2 Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M0,18 L-45.6,72.9 A86,86 0 1 1 45.6,72.9 Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M-11,0 A11,11 0 1 0 11,0 A11,11 0 1 0 -11,0Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M-7,-56 H7 A5,5 0 0 1 12,-51 V-47 A5,5 0 0 1 7,-42 H-7 A5,5 0 0 1 -12,-47 V-51 A5,5 0 0 1 -7,-56Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.3451,
+    -0.0241,
+    0.0241,
+    0.3451,
+    47.28,
+    239.48
+   ]
+  },
+  {
+   "d": "M-30,-34 H30 L23,46 C22.4,50 19,52 15,52 H-15 C-19,52 -22.4,50 -23,46 Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.3451,
+    -0.0241,
+    0.0241,
+    0.3451,
+    47.28,
+    239.48
+   ]
+  },
+  {
+   "d": "M-32,-46 H32 A5,5 0 0 1 37,-41 V-37 A5,5 0 0 1 32,-32 H-32 A5,5 0 0 1 -37,-37 V-41 A5,5 0 0 1 -32,-46Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.3451,
+    -0.0241,
+    0.0241,
+    0.3451,
+    47.28,
+    239.48
+   ]
+  }
+ ],
+ "decomposed": true,
+ "full_svg": "refs/vector/cards/OVERDRIVE.svg",
+ "size_px": [
+  288,
+  288
+ ],
+ "z_order_note": "z_runs lists the roles in paint order (runs of consecutive leaves); a role can appear in several runs, so stacking whole role layers is exact only when no role is interleaved (see recompose in README)"
+}

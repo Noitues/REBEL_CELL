@@ -1,0 +1,329 @@
+<title>REBEL_CELL Workflow Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a single reading column (field report) with wide tables in their own scrollers; ink-on-newsprint, one signal accent. */
+:root{
+  --bg:#eef1f4; --panel:#ffffff; --ink:#18202c; --muted:#556072; --rule:#cfd6df;
+  --accent:#b8125a; --accent-soft:#f6dbe6; --cyan:#0a6f7e; --cyan-soft:#d6ecef;
+  --good:#1f7a3a; --warn:#9a5b00; --bad:#b3261e;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10141b; --panel:#171d26; --ink:#dfe5ee; --muted:#9aa6b6; --rule:#2a3442;
+  --accent:#ff5d9e; --accent-soft:#3a1a2a; --cyan:#4cc3d3; --cyan-soft:#12313a;
+  --good:#5fc27e; --warn:#e3a23b; --bad:#ff7b72; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10141b; --panel:#171d26; --ink:#dfe5ee; --muted:#9aa6b6; --rule:#2a3442;
+  --accent:#ff5d9e; --accent-soft:#3a1a2a; --cyan:#4cc3d3; --cyan-soft:#12313a;
+  --good:#5fc27e; --warn:#e3a23b; --bad:#ff7b72; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);margin:0}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 80px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(30px,5vw,46px);font-weight:800;letter-spacing:-.01em}
+h2{font-size:26px;font-weight:800;margin-top:56px;padding-top:18px;border-top:3px solid var(--ink)}
+h3{font-size:18px;font-weight:700;margin-top:28px}
+p,li{max-width:70ch}
+.eyebrow{font:600 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.lede{font-size:18px;color:var(--muted);margin-top:14px}
+.meta{font:13px/1.5 var(--mono);color:var(--muted);margin-top:18px}
+code,.mono{font-family:var(--mono);font-size:.88em}
+code{background:var(--cyan-soft);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+a{color:var(--cyan)}
+.verdict{background:var(--panel);border:1px solid var(--rule);border-left:6px solid var(--accent);padding:18px 20px;margin-top:26px}
+.verdict ol{margin:8px 0 0;padding-left:22px;display:grid;gap:8px}
+.verdict li{max-width:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:18px}
+.stat{background:var(--panel);border:1px solid var(--rule);padding:14px 16px;min-width:0}
+.stat b{display:block;font:800 28px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--muted)}
+.bars{margin-top:18px;display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:170px 1fr 70px;gap:10px;align-items:center;font-size:14px}
+.bar .track{height:16px;background:var(--rule);position:relative}
+.bar .fill{position:absolute;inset:0 auto 0 0;background:var(--accent)}
+.bar .fill.c{background:var(--cyan)}
+.bar .n{font:13px var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+@media (max-width:560px){.bar{grid-template-columns:1fr 64px}.bar .lab{grid-column:1/-1}}
+.scroll{overflow-x:auto;margin-top:14px;border:1px solid var(--rule);background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--rule)}
+th{font:600 12px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.finding{background:var(--panel);border:1px solid var(--rule);padding:18px 20px;margin-top:18px}
+.finding h3{margin-top:0}
+.ev{font-size:14px;color:var(--muted);border-left:3px solid var(--rule);padding-left:12px;margin-top:10px}
+.fix{margin-top:10px;font-size:15px}
+.fix b{color:var(--cyan)}
+.tag{display:inline-block;font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:2px;vertical-align:middle}
+.t-built{background:var(--cyan-soft);color:var(--cyan)}
+.t-you{background:var(--accent-soft);color:var(--accent)}
+.t-later{background:var(--rule);color:var(--muted)}
+pre{background:var(--panel);border:1px solid var(--rule);padding:14px 16px;overflow-x:auto;font:13px/1.55 var(--mono);margin-top:12px;white-space:pre}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media (max-width:720px){.two{grid-template-columns:1fr}}
+.two>div{background:var(--panel);border:1px solid var(--rule);padding:14px 16px;min-width:0}
+.two h4{margin:0 0 6px;font:700 13px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.bad h4{color:var(--bad)} .good h4{color:var(--good)}
+.steps{counter-reset:s;list-style:none;padding:0;display:grid;gap:12px;margin-top:14px}
+.steps li{counter-increment:s;background:var(--panel);border:1px solid var(--rule);padding:12px 16px 12px 52px;position:relative;max-width:none}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:11px;font:800 20px/1 var(--display);color:var(--accent)}
+.note{font-size:14px;color:var(--muted)}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+</style>
+
+<div class="wrap">
+  <div class="eyebrow">Field report · REBEL_CELL · 2026-11-18</div>
+  <h1>Where the time and tokens went, and what to change</h1>
+  <p class="lede">An analysis of about 10 GB of Claude Code session logs (Sept 24 – Nov 19), git history, the hooks and process docs, the art and look checkouts, Blender, and token_vortex as a comparison. Three sub-analyses read every prompt you wrote, every brief your orchestrators sent, and the history of the outside-Godot prototypes.</p>
+  <p class="meta">Branch <code>tools/dev-efficiency</code> · commit <code>fac02deb4</code> (plus this report) · not merged, not pushed · worktree <code>.claude/worktrees/dev-efficiency</code></p>
+
+  <div class="verdict">
+    <strong>The short version</strong>
+    <ol>
+      <li><strong>Your decisions don't survive sessions.</strong> About 110 of your ~980 prompts restate a rule, scope limit or earlier ruling, and they cluster right after resumes, handoffs and compactions. The rules exist, but sessions start without them. <em>Built:</em> a SessionStart hook that re-injects one standing-rules page every time.</li>
+      <li><strong>Critic loops pulled the design away from your vision.</strong> Combat went through about 7 paradigms in 11 days and raids through about 9, because labs were told to "break any rule you need" and were then scored by critics nobody had calibrated to your taste. <em>Built:</em> a draft pillars page, a pinned read-only judge agent that zeroes any pillar break, and a plateau stop rule.</li>
+      <li><strong>Visuals made outside Godot don't port; rules made outside Godot do.</strong> The web rules prototype replays in GDScript with 0 mismatches. The Cycles plates and PIL mock-ups drifted: separate geometry, a different camera, unreachable lighting. <em>Built:</em> a port contract and a per-region parity tool. <em>Advice:</em> do look work in Godot first.</li>
+      <li><strong>Sub-agents are 86 % of all turns. Most of their friction is mechanical.</strong>
+        <ul>
+          <li>About 3,000 shell commands were refused by worktree isolation.</li>
+          <li>About 360 agent-hours went to sleep-and-check loops.</li>
+          <li>About 340 attempts to read a whole log were denied.</li>
+          <li>67 % of sub-agent turns ran on Opus, although the pinned agent types are Sonnet.</li>
+        </ul>
+        <em>Built:</em> one-command tools for the agent loop, plus hooks that point agents at them.</li>
+      <li><strong>Too many sessions talking past each other.</strong> About 81 of your prompts were spent relaying messages between sessions or working out which one was live. <em>Built:</em> a session registry with a charter per role, and addressing by session id only.</li>
+      <li><strong>Keep Godot.</strong> The engine was not what failed. What failed was the hand-off from other tools, and how slowly Claude gets to <em>see</em> a Godot frame. Fix that loop first. Details are in "Should you switch engines?" below.</li>
+    </ol>
+  </div>
+
+  <h2>Where the effort went</h2>
+  <div class="grid">
+    <div class="stat"><b>979</b><span>unique prompts from you across 33 main sessions (rebel_cell, art-pass, look-toolbox, Blender add-on)</span></div>
+    <div class="stat"><b>354k</b><span>assistant turns: 48.6k in your sessions and 305.8k in sub-agents</span></div>
+    <div class="stat"><b>~250k</b><span>cached context tokens per sub-agent turn: they run near-full windows</span></div>
+    <div class="stat"><b>2,643</b><span>commits on main (575 merges), 521 local branches, 21 worktrees and 30 orphan worktree folders</span></div>
+  </div>
+  <div class="bars" role="img" aria-label="Shares: sub-agent turns 86 percent, sub-agent cached tokens 83 percent, sub-agent turns on Opus 67 percent, refused calls among sub-agent errors 34 percent">
+    <div class="bar"><span class="lab">Turns in sub-agents</span><span class="track"><span class="fill" style="width:86%"></span></span><span class="n">86 %</span></div>
+    <div class="bar"><span class="lab">Cached tokens in sub-agents</span><span class="track"><span class="fill" style="width:83%"></span></span><span class="n">83 %</span></div>
+    <div class="bar"><span class="lab">Sub-agent turns on Opus</span><span class="track"><span class="fill c" style="width:67%"></span></span><span class="n">67 %</span></div>
+    <div class="bar"><span class="lab">Isolation refusals / sub-agent errors</span><span class="track"><span class="fill c" style="width:34%"></span></span><span class="n">~34 %</span></div>
+  </div>
+  <p class="note">Brief length is not what costs you; how long sub-agents run is. All briefs together come to about 0.8 M tokens, against 76 B cached tokens read by sub-agents. The app's own cost estimates in the logs add up to about $9.3k API-equivalent for these sessions; what you actually pay depends on your plan. token_vortex shows the same shape: 88 % of turns in sub-agents, 78 % of them on Opus.</p>
+
+  <div class="scroll"><table>
+    <thead><tr><th>Friction (from the logs)</th><th>Count</th><th>What it looked like</th></tr></thead>
+    <tbody>
+      <tr><td>Shell commands refused by worktree isolation</td><td class="num">~3,050</td><td><code>QUICK=1 bash tools/precommit.sh &gt; "$TEMP/x/pc.log" 2&gt;&amp;1; tail …</code>, heredoc Python patch scripts, <code>$TEMP</code> paths. <code>common.md</code> itself prescribed one of these forms.</td></tr>
+      <tr><td>Polling with sleep / until / for / timeout</td><td class="num">~360 h</td><td><code>timeout 595 bash -c 'sleep 590'; grep -c "^seed " …</code>, repeated for hours</td></tr>
+      <tr><td>Sleeps blocked by the harness</td><td class="num">~620</td><td><code>sleep 240; tail -5 log</code></td></tr>
+      <tr><td>Log or DECISIONS dumps denied by the reading hook</td><td class="num">~340</td><td><code>cat pre.log</code>. About 40 of these were false positives: appends such as <code>cat &gt;&gt; DECISIONS.md &lt;&lt;EOF</code>.</td></tr>
+      <tr><td>Monitor called without its schema loaded</td><td class="num">130</td><td>ToolSearch arguments passed to Monitor</td></tr>
+      <tr><td>Edit/Write before Read; string not found</td><td class="num">~330</td><td>agents then fell back to <code>sed</code> and Python replace scripts</td></tr>
+      <tr><td>Godot process hunting</td><td class="num">~1,000</td><td><code>Get-CimInstance</code>, <code>tasklist</code>, <code>Stop-Process</code>; some denied as "Interfere With Workloads"</td></tr>
+      <tr><td>Hand-written merge-conflict resolvers</td><td class="num">dozens</td><td><code>union_conflict.py</code>, <code>resolve_keep_both.py</code>, <code>res6.py</code> for DECISIONS (610 commits), test_manifest (264) and strings.csv (205)</td></tr>
+      <tr><td>Git garbage and bloat</td><td class="num">7.2 GB</td><td>abandoned <code>tmp_pack_*</code> files, plus 4.9 GB of packs: 2.9 GB of PNG, 0.8 GB of GIF and 0.3 GB of MP4 under docs/</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>The six findings</h2>
+
+  <div class="finding">
+    <h3>1 · Rulings, rules and scope don't carry across sessions</h3>
+    <p>About 110 prompts restate something already decided. The top themes:</p>
+    <ul>
+      <li>use the Batch API and lower models (25 nudges in 8 sessions)</li>
+      <li>go back to the approved plates (14)</li>
+      <li>stickers vs grease pen (8)</li>
+      <li>one real 3D city; a netrun is one straight street (8)</li>
+      <li>stay in your lane (8)</li>
+      <li>skip full suites (8)</li>
+      <li>no walls of text (7)</li>
+      <li>use the D: drive, cap CPU (8)</li>
+      <li>Solace only (6)</li>
+      <li>accessibility deferred (5)</li>
+    </ul>
+    <p>About 8 more re-opened rulings you had already made. The art-pass resume session needed the most reminding, followed by the two "Resume per HANDOFF.md" orchestrators.</p>
+    <p class="ev">"If I explicitly approved something then it should be captured in a document" (11-04). "I want the original approved color city plates. Nothing you have made" (11-19).</p>
+    <p class="fix"><b>Built:</b> <code>docs/STANDING_RULES.md</code>, one page. A SessionStart hook (<code>tools/hooks/session_start.py</code>) injects it, plus the pillars, on every startup, resume, clear and compaction (about 1k tokens). Each rule you find yourself repeating becomes a line there or a hook, not a chat message.</p>
+  </div>
+
+  <div class="finding">
+    <h3>2 · Design churn came from uncalibrated critics, not from a lack of ideas</h3>
+    <p>Combat:</p>
+    <ul>
+      <li>critic loop E1–E12</li>
+      <li>"nearly unplayable" (11-03)</li>
+      <li>slices, then lanes, then browser prototypes, then takeover, then deface</li>
+    </ul>
+    <p>Raids:</p>
+    <ul>
+      <li>rings, FTL, grid beams</li>
+      <li>"None of the raid ideas are working" (11-06)</li>
+      <li>ambush, maze, autobattler, then noir, holoboard, v5</li>
+    </ul>
+    <p>The netrun look went through about 10 versions. Overnight "iterate until the score is good" runs ended four times in "stagnating", "only very minor tuning" or "nearly unplayable". Bounded overnights with something to open in the morning worked.</p>
+    <p class="ev">"I started this whole game idea around the spinner… dropping it is not really negotiable" (11-06). "We need to improve our critics" (11-19). "we need a good game before we spend millions of tokens on art" (11-05).</p>
+    <p class="fix"><b>Built:</b></p>
+    <ul>
+      <li><code>docs/DESIGN_PILLARS.md</code>, a <em>draft</em> written from your own words for you to confirm.</li>
+      <li>A pinned <code>judge</code> agent (Sonnet, read-only). It scores each element separately, zeroes any pillar break, and reports a <code>CEILING</code> when the rubric can't reach the target.</li>
+      <li>The <code>rc-overnight</code> skill, with a plateau stop rule (under 2 points in 2 rounds means stop and propose 3 directions) and a morning-report format.</li>
+    </ul>
+    <p class="fix"><b>For you:</b> confirm the pillars and add your veto list. Before any critic loop, have the judge score 5 images you have already ruled on. If its ranking doesn't match yours, fix the rubric before spending a night on it.</p>
+  </div>
+
+  <div class="finding">
+    <h3>3 · Prototypes outside Godot: rules port, looks don't</h3>
+    <div class="two">
+      <div class="good"><h4>Worked: web rules prototype → GDScript</h4>
+        <ul>
+          <li>game-v2 went from v34 to v50 in 8 days (148 commits).</li>
+          <li><code>export_proto.js</code> ships levers, content and golden runs with a digest after every move.</li>
+          <li>The port replays "83 files, 3,241 steps, 0 mismatches". The raid lab reached 14,131 parity checks.</li>
+        </ul>
+        <p>Machine-checked parity is why this route doesn't drift.</p></div>
+      <div class="bad"><h4>Failed: Cycles plates, PIL mock-ups, Python city twins → Godot</h4>
+        <ul>
+          <li>The geometry existed twice and drifted: frontage median 15 BU against 24.</li>
+          <li>The Godot camera was 624 BU and 90° off the plate camera: "every earlier side by side compared two different shots".</li>
+          <li>Godot's bloom carried 25 % of the plate's energy.</li>
+          <li>The netrun E kit planner "was written separately and drifted" (11-18): "wasted most of the day".</li>
+        </ul></div>
+    </div>
+    <p class="fix"><b>Built:</b></p>
+    <ul>
+      <li><code>docs/process/PORT_CONTRACT.md</code>. Godot owns the geometry and the camera. Both sides read one parameter file. Procedural output gets golden JSON. References get per-region bands. Features Godot can't reach are listed and ruled on. A look is proven in Godot before it is locked.</li>
+      <li><code>tools/dev/parity_sheet.py</code>: per-region difference numbers against a plate's <code>_id.png</code> mask, a verdict, and a ref | test | heat-map sheet. Tested on <code>golden_plates/city_a2_day</code>.</li>
+      <li>The <code>rc-port-check</code> skill.</li>
+    </ul>
+    <p class="fix"><b>Advice:</b></p>
+    <ul>
+      <li>Keep the web prototype for rules and balance.</li>
+      <li>Develop looks in Godot lab stages (rc_look, design_lab). The A-212 netrun restart and the Solace HQ S1–S3a lab already show that path working.</li>
+      <li>Use Blender for assets and for frames marked "mood only".</li>
+    </ul>
+  </div>
+
+  <div class="finding">
+    <h3>4 · Sub-agent mechanics: refusals, polling, routing, lifetime</h3>
+    <ul>
+      <li><strong>Refusals.</strong> The ~3,000 isolation refusals and ~620 blocked sleeps are one problem: agents write compound shell that the checker can't verify. Some of those shapes were prescribed by <code>common.md</code> itself.</li>
+      <li><strong>Unguarded checkout.</strong> The art-pass clone (<code>D:/rc_art/art-pass</code>) has no <code>.claude/settings.json</code> or agents. About 280 unguarded Opus general-purpose spawns came from there.</li>
+      <li><strong>Judges on the wrong agents.</strong> 313 judge, critic and score runs went to Opus general-purpose or to writable worktree agents.</li>
+      <li><strong>Acceptance criteria.</strong> They appear in 0 % of November briefs. The real briefs moved to untracked files in <code>D:/rc_tmp</code>.</li>
+      <li><strong>Agent lifetime.</strong> Some agents lived 70–96 h on SendMessage (one received 82 messages). Nested fan-out ("S10 test triage part 1–4") ran about 2 h per part.</li>
+    </ul>
+    <p class="fix"><b>Built:</b></p>
+    <ul>
+      <li>One-command tools: <code>check.py</code>, <code>wait_for.py</code>, <code>logsum.py</code>, <code>godot_procs.py</code>.</li>
+      <li><code>guard_shell.py</code>, which names the replacement command when it denies something.</li>
+      <li><code>guard_agents.py</code> now sends judge and critic work to <code>judge</code>, blocks nested agents, and requires a real <code>OPUS-BECAUSE</code> reason.</li>
+      <li>A shell-shape section in <code>common.md</code>.</li>
+      <li>The <code>rc-brief</code> skill: a lane table plus a brief template that requires "Done when" and "Stop when" lines.</li>
+    </ul>
+  </div>
+
+  <div class="finding">
+    <h3>5 · Session topology: one orchestrator, few long-lived roles</h3>
+    <p>About 81 prompts were relays or questions about which session to talk to. Examples:</p>
+    <ul>
+      <li>"Stop sending things to the old art-pass" (10-16)</li>
+      <li>"find the latest currently active session" (10-28)</li>
+      <li>"Not sure if that is meant for you or art pass" (11-18)</li>
+    </ul>
+    <p>Messages were addressed by title, and titles collide: two sessions were both called "Resume per HANDOFF.md". The same content traveled three ways: chat message, mailbox file and DECISIONS. Design labs drifted into GDD rewrites on shared branches.</p>
+    <p class="fix"><b>Built:</b> <code>docs/handoff/SESSIONS.md</code>. It defines one live session per role with a charter (owns, must not touch). Sessions are addressed by <code>local_</code> id only. Cross-session traffic goes through the orchestrator as a mailbox entry plus a one-line ping. Labs output a decision document, not code. A role moves to a new session only after the old one is marked retired.</p>
+  </div>
+
+  <div class="finding">
+    <h3>6 · Prompting: what works and what causes rework</h3>
+    <p>Numbered verdict lists and ID-keyed decision sheets ("1A 2A 3A") converge in 2–3 rounds. Rework comes from three places:</p>
+    <ul>
+      <li>prompts that span many areas (25 of them are over 4,000 characters)</li>
+      <li>look feedback with no target state ("lighten the city", followed by "you misunderstood… revert")</li>
+      <li>questions you couldn't parse: 44 replies of "I don't understand", e.g. "Need more information: 8, 11, 14, 21…"</li>
+    </ul>
+    <p class="fix"><b>Built:</b> the <code>rc-designer-questions</code> skill. Every question must say what the thing is in plain words, where the player meets it, include a picture, give options with a default, and come at most 7 to a sheet. On their side, sessions restate your look feedback as "target state + what NOT to do" before building.</p>
+  </div>
+
+  <h2>Should you switch engines?</h2>
+  <p><strong>No, not now.</strong> You're right that you aren't the one typing GDScript, so the question is which engine works best for Claude. That comes down to three things:</p>
+  <div class="scroll"><table>
+    <thead><tr><th>What matters when Claude writes all the code</th><th>Godot today</th><th>Web stack (TS + Three.js/Pixi, shipped with Tauri/Electron)</th><th>Unity / Unreal</th></tr></thead>
+    <tbody>
+      <tr><td>Text-based, diffable project that agents can merge</td><td>Yes: .gd, .tscn, .tres</td><td>Yes</td><td>Weak: binary assets and scene merges</td></tr>
+      <tr><td>Headless, deterministic tests</td><td>Yes, and already built: GUT, goldens, an 80-test quick tier in about 90 s</td><td>Yes (node)</td><td>Possible, but heavy</td></tr>
+      <tr><td><strong>How fast Claude sees a frame</strong></td><td><strong>Slow</strong>: a cold windowed launch per capture through run_windowed, then contact sheets</td><td><strong>Fast</strong>: the browser pane, screenshots and JS eval in seconds. This is why your prototypes ran there.</td><td>Slow</td></tr>
+      <tr><td>Real lighting for the 3D city look</td><td>Good (Forward+, your own shaders)</td><td>Fair; Three.js needs more work</td><td>Best (Unreal)</td></tr>
+      <tr><td>Cost to switch</td><td>—</td><td>Rewrite: 2,600 commits, the deterministic core, goldens, rc_look</td><td>Rewrite, plus a worse agent fit</td></tr>
+    </tbody>
+  </table></div>
+  <p>The one real weakness is row 3, and it can be fixed in Godot. Keep one quiet windowed "lab server" running, built on the existing <code>agent_bridge.gd</code> / PlaytestBridge. Agents ask it for "scene X, seed S, camera C" and get a PNG back in a couple of seconds, instead of a cold launch each time. That turns look work in Godot into the same tight loop the browser gave the prototypes, and it is the biggest single speed lever left.</p>
+  <p>If, after that, the netrun 3D diorama still can't reach an approved plate within about a week of lab-first work, run a time-boxed bake-off of that <em>one</em> screen in Three.js before deciding anything bigger. Unity and Unreal are a poor fit for AI-only development: binary assets and heavy editors. token_vortex, also Godot and smaller in scope, reached a release branch, which is more evidence that the engine wasn't the bottleneck.</p>
+  <p><strong>Blender:</strong> the MCP server was used about 10 times in two months and was disconnected tonight. <code>tools/dev/blender_run.py</code> runs Blender 5.2 headless as a plain command; it was tested by exporting a glb and rendering a frame. Use Blender for assets and mood frames. The MCP is optional.</p>
+
+  <h2>What I built and how it was tested</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Tool</th><th>Replaces / fixes</th><th>Tested</th></tr></thead>
+    <tbody>
+      <tr><td><code>tools/dev/check.py</code> <span class="mono">import | pre | commit</span></td><td>compound precommit / commit shell (most isolation refusals); finds Git Bash, since plain <code>bash</code> in PowerShell is WSL here</td><td>Real QUICK precommit on this branch: 80 tests, green, 104 s. Committed this branch with <code>check.py commit</code>.</td></tr>
+      <tr><td><code>tools/dev/wait_for.py</code></td><td>sleep / until / timeout polling; Monitor misuse</td><td>unit tests: met, timeout (exit 124), count, quiet-for</td></tr>
+      <tr><td><code>tools/dev/logsum.py</code></td><td>log dumps; prints steps, run_tests failures, grouped Godot errors and their <code>at:</code> lines</td><td>unit tests and real precommit and import logs</td></tr>
+      <tr><td><code>tools/dev/godot_procs.py</code></td><td>process hunting; kills only this worktree's headless runs</td><td>listed live GUT runs from other worktrees correctly (6.8 GB and 1.0 GB)</td></tr>
+      <tr><td><code>tools/dev/disk_doctor.py</code></td><td>storage crises, stale worktrees, git garbage, rc_tmp (dry run by default)</td><td>report run: 7.2 GB tmp packs, 30 orphan worktree folders, 15 idle .godot caches, 1,140 old rc_tmp entries. <strong>Nothing was deleted.</strong></td></tr>
+      <tr><td><code>tools/git/merge_drivers.py</code> and <code>.gitattributes</code></td><td>conflict hours on DECISIONS (union), test_manifest (JSON 3-way) and strings.csv (merge by key)</td><td>byte-identical no-op merge of the real files; a real <code>git merge</code> in a scratch repo merged all three cleanly</td></tr>
+      <tr><td><code>tools/dev/parity_sheet.py</code></td><td>"looks close" with no numbers</td><td>golden plate city_a2_day with its id mask: identical → PASS; 25 % darker → FAIL in all 4 regions</td></tr>
+      <tr><td><code>tools/dev/blender_run.py</code> and <code>blender_probe.py</code></td><td>dependency on the Blender MCP</td><td>Blender 5.2.2 headless: cube → glb (1.7 kB) and a rendered PNG, exit 0, 15 s</td></tr>
+      <tr><td><code>tools/dev/session_miner.py</code></td><td>the data behind this report; re-run monthly (<code>rc-retro</code>)</td><td>ran over 10 GB and 312 transcripts, and over token_vortex</td></tr>
+      <tr><td>Hooks: <code>guard_shell.py</code>, <code>session_start.py</code>, <code>guard_agents.py</code>, <code>guard_reads.py</code></td><td>shell shapes, lost rules, judge routing, nested agents, false log-dump denials</td><td>23 allow/deny cases taken from real logged commands, plus the injected-context test</td></tr>
+      <tr><td>Agent <code>judge</code>; skills <code>rc-brief</code>, <code>rc-designer-questions</code>, <code>rc-overnight</code>, <code>rc-retro</code>, <code>rc-port-check</code></td><td>routing, briefs, questions to you, unattended runs, retros, ports</td><td>content only (instructions); hook routing to <code>judge</code> is tested</td></tr>
+      <tr><td>Docs: STANDING_RULES, DESIGN_PILLARS (draft), APPROVED_PLATES (to fill), SESSIONS, PORT_CONTRACT; <code>common.md</code> shell section; CHANGELOG entry</td><td>re-reminders, churn, session confusion, ports</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">All tool tests: <code>python tools/dev/test_dev_tools.py</code> (8 groups, OK). None of these changes touch game code, <code>project.godot</code> or content.</p>
+
+  <h2>Turning it on</h2>
+  <ol class="steps">
+    <li><span class="tag t-you">you</span> Review the branch, then merge <code>tools/dev-efficiency</code> into main and into game-v2 and art-pass at their next clean points. The hooks and skills only take effect in checkouts that have them.</li>
+    <li><span class="tag t-you">you</span> Run <code>python tools/git/merge_drivers.py install</code> once in each clone: <code>D:/Godot/rebel_cell</code> and <code>D:/From_C_drive/rebel_cell</code> (art-pass).</li>
+    <li><span class="tag t-you">you</span> Confirm or edit <code>docs/DESIGN_PILLARS.md</code> and add your critic veto list. Fill <code>docs/APPROVED_PLATES.md</code>: one approved image per screen.</li>
+    <li><span class="tag t-you">you</span> Ask your orchestrator to fill <code>docs/handoff/SESSIONS.md</code> with the live <code>local_</code> ids, and to retire and archive the duplicate sessions.</li>
+    <li><span class="tag t-you">you</span> After reading its report, run <code>python tools/dev/disk_doctor.py --apply git-garbage</code> (7 GB, safe while no git process is running). Decide on the worktrees and rc_tmp yourself.</li>
+    <li><span class="tag t-later">next</span> Build the Godot lab capture server (finding 6 above), then a GDScript <code>GoldenReplay</code> utility for view-side procgen (kit placements, parcels, motion samples).</li>
+    <li><span class="tag t-later">monthly</span> Run <code>rc-retro</code>. Every reminder you repeat becomes a standing rule or a hook.</li>
+  </ol>
+
+  <h2>Prompt patterns to use</h2>
+  <h3>Visual feedback: give the target state, not an adjective</h3>
+  <div class="two">
+    <div class="bad"><h4>Caused a revert</h4><p>"city is a little dark, lighten it up"</p></div>
+    <div class="good"><h4>Converges</h4><p>"City night, campaign map: street level and shopfronts should be as bright as plate <code>city_night_02</code>. Keep the sky and fog as they are. Don't raise exposure globally. Send me one ref | current | new sheet."</p></div>
+  </div>
+  <h3>One area per prompt, numbered, with a default</h3>
+  <pre>RAID — feedback on v5 (raid only; city notes come separately)
+1. Keep the holo board.   2. Drop the glowy arrow route: grease-pen path instead.
+3. TAKEN label above the node, not bold.   4. ? Q: what does the pulse mean -> explain in one line + image
+Done when: one capture sheet of plan / resolve / aftermath matches 1-3.</pre>
+  <h3>Starting or resuming a session</h3>
+  <pre>Role: ART PASS (charter in docs/handoff/SESSIONS.md). Read STATE_ART.md, then continue.
+Today: netrun street matches APPROVED_PLATES row "Netrun street" on seeds 1-3.
+Out of scope: raid, other corps, new concepts.  Ask me with rc-designer-questions.</pre>
+  <h3>Before bed</h3>
+  <pre>Overnight (rc-overnight): goal = <one sentence>. 8am deliverable = <path>.
+In scope: … Out: new designs. Stop if score flat 2 rounds -> 3 directions. Defaults logged.</pre>
+
+  <h2>Not done, and things to know</h2>
+  <ul>
+    <li>Nothing is merged or pushed. No cleanup was applied. Hooks in your running sessions are unchanged until you merge.</li>
+    <li>DESIGN_PILLARS and APPROVED_PLATES are drafts from your own words. They need your confirmation before critics rely on them.</li>
+    <li><code>guard_agents.py</code> detects a nested spawn from the hook's <code>agent_id</code> field. If your Claude Code version doesn't send that field, the check simply allows the spawn.</li>
+    <li>Counts come from regex tallies over the logs that were checked by reading samples, so treat them as approximate. One art-direction session is logged twice; it was deduplicated where it mattered.</li>
+    <li>The art-pass clone still runs with no guards until it gets main's <code>.claude/</code> and <code>tools/hooks/</code>.</li>
+  </ul>
+</div>

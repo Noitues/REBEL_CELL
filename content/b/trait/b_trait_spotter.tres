@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="BTraitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_trait_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "SPOTTER"
+text = "Operators on the spots next to it get +1 reach."
+signature_for = PackedStringArray("HACKER")
+ops = {
+"base": [{
+"field": "reach_bonus",
+"mode": "add",
+"n": 1,
+"op": "r_aura",
+"radius": 1,
+"to": "ops_other"
+}]
+}
+tag_class = "HACKER"
+object_type = "TRAIT"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_trait_spotter"
+proto_id = "SPOTTER"

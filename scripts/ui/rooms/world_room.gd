@@ -111,7 +111,7 @@ func _build(bay: AABB, p_kind: String, elite: bool, corp_id: String) -> void:
 
 ## The hall without the things that stand in it (`bare`: the fight's lock brings its own), or with them.
 func set_bare(bare: bool) -> void:
-	hall.mesh = StreetRoomKit.build_mesh(_room, kind, _elite, RoomMaterial.color_of(kind, _elite), _kit_look(), bare)
+	hall.mesh = StreetRoomKit.build_mesh(_room, kind, _elite, RoomMaterial.color_of(kind, _elite), _kit_look(), true, bare)
 
 
 func _kit_look() -> Dictionary:

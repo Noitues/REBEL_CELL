@@ -9,7 +9,6 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	RunManager.scene_switching_enabled = false
 	SaveService.save_dir = "user://saves/lights_out_lab"
-	RunManager.new_campaign(7)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--behind="):
 			var t := TextureRect.new()
@@ -17,6 +16,7 @@ func _ready() -> void:
 			t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			t.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 			add_child(t)
+	await get_tree().process_frame  # the layer hangs beside this lab, which has to be in the tree by then
 	WorldPanels.here(self, &"city")
 	var panels := WorldPanels.layer()
 	process_mode = PROCESS_MODE_ALWAYS

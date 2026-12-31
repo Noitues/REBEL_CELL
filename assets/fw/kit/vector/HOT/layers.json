@@ -1,0 +1,233 @@
+{
+ "id": "HOT",
+ "family": "UNIQUE",
+ "layers": [
+  {
+   "role": "shadow",
+   "leaves": 2,
+   "file": "refs/vector/cards/HOT/shadow.svg"
+  },
+  {
+   "role": "die_cut",
+   "leaves": 2,
+   "file": "refs/vector/cards/HOT/die_cut.svg"
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 2,
+   "file": "refs/vector/cards/HOT/sticker_body.svg"
+  },
+  {
+   "role": "halftone",
+   "leaves": 2,
+   "file": "refs/vector/cards/HOT/halftone.svg"
+  },
+  {
+   "role": "numbers",
+   "leaves": 7,
+   "file": "refs/vector/cards/HOT/numbers.svg"
+  },
+  {
+   "role": "title",
+   "leaves": 7,
+   "file": "refs/vector/cards/HOT/title.svg"
+  },
+  {
+   "role": "marks",
+   "leaves": 4,
+   "file": "refs/vector/cards/HOT/marks.svg"
+  }
+ ],
+ "z_runs": [
+  {
+   "role": "shadow",
+   "leaves": 2
+  },
+  {
+   "role": "die_cut",
+   "leaves": 2
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 2
+  },
+  {
+   "role": "halftone",
+   "leaves": 2
+  },
+  {
+   "role": "numbers",
+   "leaves": 3
+  },
+  {
+   "role": "title",
+   "leaves": 7
+  },
+  {
+   "role": "marks",
+   "leaves": 4
+  },
+  {
+   "role": "numbers",
+   "leaves": 4
+  }
+ ],
+ "items": [
+  {
+   "kind": "number",
+   "args": {
+    "value": "2",
+    "x": -58,
+    "y": 52,
+    "w": 26,
+    "h": 42,
+    "style": "sten",
+    "col": "#d8ff3a"
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "numbers"
+  },
+  {
+   "kind": "number",
+   "args": {
+    "value": "3",
+    "x": -12,
+    "y": 28,
+    "w": 34,
+    "h": 58,
+    "style": "sten",
+    "col": "#d8ff3a"
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "numbers"
+  },
+  {
+   "kind": "number",
+   "args": {
+    "value": "4",
+    "x": 40,
+    "y": -12,
+    "w": 44,
+    "h": 80,
+    "style": "sten",
+    "col": "#d8ff3a"
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "numbers"
+  },
+  {
+   "kind": "title",
+   "args": {
+    "text": "HOT",
+    "fs": 52,
+    "col": "#ff5a1f",
+    "rot": -12,
+    "x": 0,
+    "y": 0
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    228.32
+   ],
+   "role": "title"
+  },
+  {
+   "kind": "mark",
+   "args": {
+    "key": "PLAYER",
+    "x": 166,
+    "y": -166,
+    "s": 1
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "marks"
+  },
+  {
+   "kind": "cost",
+   "args": {
+    "value": "1",
+    "x": -158,
+    "y": -160,
+    "s": 0.82
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "numbers"
+  }
+ ],
+ "die_cut_paths": [
+  {
+   "d": "M0,-115.5 C21,-81.9 73.5,-60.900000000000006 73.5,0 C73.5,60.900000000000006 37.800000000000004,100.80000000000001 0,100.80000000000001 C-44.1,100.80000000000001 -79.8,65.10000000000001 -79.8,8.4 C-79.8,-31.5 -54.6,-50.400000000000006 -46.2,-77.7 C-31.5,-52.5 -25.200000000000003,-42 -18.900000000000002,-39.9 C-18.900000000000002,-73.5 -6.300000000000001,-96.60000000000001 0,-115.5 Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M2.1,-42 C14.700000000000001,-18.900000000000002 46.2,4.2 44.1,42 C42,75.60000000000001 21,94.5 0,94.5 C-25.200000000000003,94.5 -46.2,73.5 -46.2,44.1 C-46.2,16.8 -25.200000000000003,4.2 -21,-16.8 C-10.5,0 -4.2,4.2 0,6.300000000000001 C0,-14.700000000000001 -4.2,-27.3 2.1,-42 Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  }
+ ],
+ "decomposed": true,
+ "full_svg": "refs/vector/cards/HOT.svg",
+ "size_px": [
+  288,
+  288
+ ],
+ "z_order_note": "z_runs lists the roles in paint order (runs of consecutive leaves); a role can appear in several runs, so stacking whole role layers is exact only when no role is interleaved (see recompose in README)"
+}

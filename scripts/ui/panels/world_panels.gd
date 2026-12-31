@@ -66,7 +66,7 @@ static func layer() -> PanelLayer:
 ## What the pages say in `mode` now.
 static func read(mode: StringName) -> PanelFacts:
 	var how := first_of(&"facts")
-	return how.call(mode) if how.is_valid() else PanelFacts.of_game(place().node)
+	return how.call(mode) if how.is_valid() else PanelFacts.new()
 
 
 ## `what` (a Callable of PanelPlace) of the place that has the screen, or of the next one below that has one.

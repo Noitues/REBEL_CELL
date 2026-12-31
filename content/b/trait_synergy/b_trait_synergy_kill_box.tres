@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="BTraitSynergyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_trait_synergy_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+weapon_group = "BUILD"
+trait_id = "DEMO"
+text = "Its barricades get ×2 hp and deal 2 to every unit smashing them, each tick."
+short_text = "barricades x2 hp, 2 damage to smashers"
+ops = {
+"base": [{
+"field": "wall",
+"if": {
+"c": "r_has",
+"field": "wall"
+},
+"mode": "mul",
+"n": 2,
+"op": "r_act"
+}, {
+"field": "spikes",
+"if": {
+"c": "r_has",
+"field": "wall"
+},
+"mode": "max",
+"n": 2,
+"op": "r_act"
+}]
+}
+object_type = "TRAIT_SYNERGY"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": ["IF_FIRE_PATTERN"],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_trait_synergy_kill_box"
+proto_id = "KILL BOX"

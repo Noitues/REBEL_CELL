@@ -1,0 +1,124 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "GUARD"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "ours"
+archetype = "control"
+archetype_name = "Control"
+rarity = "common"
+kind = "BLOCK"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("FIXER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("BLOCK")
+builds_v18 = PackedStringArray()
+price_credits = 8
+text_base = "The next 1 hit on one of your segments this END TURN (a protocol or the counterattack) does nothing. If it blocks a hit: +1 energy next turn."
+text_up1 = "The next 2 hits on one of your segments this END TURN (a protocol or the counterattack) do nothing. If it blocks a hit: +1 energy next turn."
+text_up2 = "The next 2 hits on one of your segments this END TURN (a protocol or the counterattack) do nothing. If it blocks a hit: +1 energy next turn. ++: +2 integrity to the target."
+has_ok_rule = true
+has_why = false
+nm = ""
+ops = {
+"base": [{
+"args": {
+"sel": "target"
+},
+"id": "syn_block_hp",
+"op": "named"
+}, {
+"imp_bonus": true,
+"mode": "add",
+"n": {
+"lv": "guardHits",
+"mul": 1
+},
+"op": "guard",
+"sel": "target"
+}],
+"up1": [{
+"args": {
+"sel": "target"
+},
+"id": "syn_block_hp",
+"op": "named"
+}, {
+"imp_bonus": true,
+"mode": "add",
+"n": {
+"lv": "guardHits",
+"mul": 2
+},
+"op": "guard",
+"sel": "target"
+}],
+"up2": [{
+"args": {
+"sel": "target"
+},
+"id": "syn_block_hp",
+"op": "named"
+}, {
+"imp_bonus": true,
+"mode": "add",
+"n": {
+"lv": "guardHits",
+"mul": 2
+},
+"op": "guard",
+"sel": "target"
+}, {
+"n": {
+"lv": "up2Plate"
+},
+"op": "heal",
+"sel": "target"
+}]
+}
+ops_ok = [[{
+"c": "seg_unguarded"
+}], [{
+"c": "seg_unguarded"
+}], [{
+"c": "seg_unguarded"
+}]]
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "plate"
+unique_def = {}
+rarity5 = "COMMON"
+tag_class = "FIXER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "OURS"
+lifetime = "DECK"
+origin = "STARTER"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("REFLECT")
+tag_hook = {
+"filters": ["IF_TARGET_STATE"],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "MODIFY_RULE"
+}
+id = &"b_card_guard"
+proto_id = "GUARD"

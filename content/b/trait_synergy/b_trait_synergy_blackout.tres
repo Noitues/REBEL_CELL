@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="BTraitSynergyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_trait_synergy_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+weapon_group = "TECH"
+trait_id = "WIRED"
+text = "Jammed units take ×2 damage from every hit, from any operator."
+short_text = "jammed units take x2"
+ops = {
+"base": [{
+"field": "blackout",
+"mode": "set",
+"n": 2,
+"op": "r_aura",
+"radius": 0,
+"to": "all_ops"
+}]
+}
+object_type = "TRAIT_SYNERGY"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_trait_synergy_blackout"
+proto_id = "BLACKOUT"

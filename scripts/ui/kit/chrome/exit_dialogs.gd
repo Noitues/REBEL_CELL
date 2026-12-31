@@ -21,7 +21,7 @@ static func abandon_run(p: Dictionary) -> AbandonDialog:
 	var kept := tr_word("Schematics already banked at a Server Rack stay banked.")
 	var d := AbandonDialog.new(tr_word("Abandon the run?"), TextDb.mark("BURN IT"), TextDb.mark("ABANDON RUN"),
 		tr_word("%s is lost for good, with everything unbanked:") % who, costs, heat, kept,
-		tr_word("abandon, lose %s [hold A]") % who, TextDb.mark("keep running [B]"))
+		tr_word("abandon, lose %s [hold ENTER]") % who, TextDb.mark("keep running [ESC]"))
 	d.name = "AbandonRun"
 	d.require_hold()
 	return d
@@ -37,7 +37,7 @@ static func abandon_campaign(p: Dictionary, corporation: String) -> AbandonDialo
 	var d := AbandonDialog.new(tr_word("Abandon the campaign?"), TextDb.mark("BURN IT"), TextDb.mark("ABANDON CAMPAIGN"),
 		tr_word("The campaign against %s ends here, with everything in it:") % corporation, costs,
 		tr_word("It counts as a lost campaign."), tr_word("Your stats and achievements stay."),
-		tr_word("abandon the campaign [hold A]"), TextDb.mark("keep fighting [B]"))
+		tr_word("abandon the campaign [hold ENTER]"), TextDb.mark("keep fighting [ESC]"))
 	d.name = "AbandonCampaign"
 	d.require_hold()
 	return d
@@ -52,9 +52,9 @@ static func quit(in_run: bool) -> ConfirmDialog:
 	var d := ConfirmDialog.new(tr_word("Quit REBEL_CELL?"), TextDb.mark("QUIT"), TextDb.mark("KEEP GOING"), TextDb.mark("QUIT"), body, false,
 		"", "")
 	d.name = "QuitConfirm"
-	d.use_terminal_yes(TextDb.mark("SAVE & QUIT"), "[A]")
+	d.use_terminal_yes(TextDb.mark("SAVE & QUIT"), ConfirmDialog.YES_HINT)
 	# The key hint rides as the sticker's key, so it stays at big text (where the line drops).
-	_hint(d.no_button, "[B]")
+	_hint(d.no_button, ConfirmDialog.NO_HINT)
 	return d
 
 

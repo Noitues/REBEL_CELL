@@ -29,7 +29,7 @@ const VINYL_YELLOW := Palette.STICKER_SAFE
 const VINYL_DIE_CUT := Palette.STICKER_DIE_CUT
 const VINYL_KEYLINE := Palette.INK
 const VINYL_DISABLED := Palette.DISABLED
-## The lime focus halo of a sticker (§2.10).
+## The lime focus colour (terminal brackets, chips; A-217: stickers have no halo).
 const FOCUS := Palette.FOCUS
 
 # --- Shape (px at text scale 1.0) ---------------------------------------------------------

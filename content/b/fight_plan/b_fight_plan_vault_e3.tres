@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BFightPlanData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_fight_plan_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+wheel = "vault"
+row = "e3"
+types = PackedStringArray("NODE", "RELAY", "TURRET", "TURRET", "NODE", "SPAWNER", "ICE", "TURRET", "FIREWALL", "NODE", "FIREWALL")
+hp = PackedInt32Array(6, 6, 7, 7, 6, 7, 8, 7, 6, 6, 6)
+hp_bonus0 = 2
+start = 6
+esc_order = PackedStringArray("FIREWALL", "TURRET", "RELAY", "ICE", "SPAWNER", "NODE")
+open_len = 3
+enrage_turn = 12
+authored_from_seed = 8
+start_bonus_over_base = 0
+phases = [{
+"loop": [[1, 0, "", 0], [2, 0, "", 0], [-1, 0, "", 0], [-1, 0, "", 0]],
+"opening": [[2, 0, "", 0], [2, 0, "", 0], [3, 0, "", 0]]
+}]
+enrage_arm = PackedInt32Array(1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2)
+enrage_hp = PackedInt32Array(1, 2, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4)
+enrage_dmg = PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2)
+enrage_tail = {
+"armed_types": {
+"arm_step": 1,
+"rule": "armed(n) = min(n * arm_step, len(setup.escalation_order)) for every enrage turn n >= from_enrage_turn: the cap of the rows is gone and (with arm_step 1 and 5 or 6 types) EVERY type is armed on the first lifted turn"
+},
+"damage_ramp_added_to_corp_hits": {
+"dmg_step": 1,
+"rule": "previous row + dmg_step each enrage turn"
+},
+"from_enrage_turn": 21,
+"integrity_added_to_every_corp_segment_so_far": {
+"hp_step": 1,
+"rule": "previous row + hp_step each enrage turn (an extra +hp_step on every corp segment each END TURN)"
+}
+}
+id = &"b_fight_plan_vault_e3"
+proto_id = "vault:e3"

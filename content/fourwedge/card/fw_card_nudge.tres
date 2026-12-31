@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FwCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_card_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+converts_to = ""
+cost = 1
+cost_x = false
+display_name = "NUDGE"
+exhaust = false
+face = {
+"attack": "",
+"defend": "",
+"duration": "",
+"heal": "",
+"line": "TURN 1 STEP",
+"multiplier": "",
+"rewrites": "",
+"status": "",
+"timing": "NOW"
+}
+family = "AIM"
+id = &"fw_card_nudge"
+is_status = false
+kind = "KIND_NOW"
+only_on = ""
+plays_as = "now"
+proto_id = "NUDGE"
+rarity = "C"
+readings = PackedStringArray()
+rule_text = "Pick a wedge one step from a needle: the wheel turns it under."
+tags = PackedStringArray("KNOCKBACK")
+target = "TG_NEAR_NEEDLE"

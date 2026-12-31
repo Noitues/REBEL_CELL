@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="BBuildData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_build_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+class_id = "SAPPER"
+plan = "Plant charges, wait, detonate together."
+weak = "Nothing happens for two turns; a DEFUSER removes charges."
+counter = "defuse"
+capstone = "DEADLINE"
+answers = PackedStringArray("VIRUS", "SCRAMBLE", "SHORTFUSE")
+cards = PackedStringArray("TIMEBOMB", "TIMELOCK", "SHORTFUSE", "CLUSTER", "DEADLINE", "SLOWBURN", "ACIDCHARGE", "TRIPWIRE", "RUSTBOMB")
+imps = PackedStringArray("DEMOLITIONS", "FUSEWIRE", "ETCHING")
+payoff = PackedStringArray("ACIDCHARGE", "DEADLINE")
+scaling = PackedStringArray("SHORTFUSE")
+setup = PackedStringArray("SLOWBURN", "TIMEBOMB", "TIMELOCK", "CLUSTER")
+tal = PackedStringArray()
+v18b_cards = PackedStringArray("SLOWBURN", "ACIDCHARGE", "TRIPWIRE")
+implant_up_text = "a TIME BOMB charge starts on the strongest corp segment"
+implant_up_ops = {
+"base": [{
+"on": "fight.start",
+"op": "trigger",
+"then": [{
+"delay": {
+"add": 1,
+"lv": "bombDelay"
+},
+"dmg": {
+"lv": "bombDmg"
+},
+"fixed": true,
+"kind": "bomb",
+"n_sel": 1,
+"op": "charge",
+"sel": "corp_strongest",
+"splash": {
+"lv": "bombSplash"
+}
+}]
+}]
+}
+id = &"b_build_delay"
+proto_id = "DELAY"

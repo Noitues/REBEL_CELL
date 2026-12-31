@@ -12,9 +12,6 @@ var _hot: bool = false
 var _gone: bool = false
 var _slam: Tween = null
 
-## The halo round a focused or hovered sticker's body (px at 1.0) and its corner radius share.
-const HALO := 4.0
-const HALO_RADIUS_SHARE := 0.42
 ## Pressed for good (`slam_away`): it slows down at the top and hits hard.
 const LIFT_EASE := Tween.EASE_OUT
 const SLAM_EASE := Tween.EASE_IN
@@ -24,7 +21,7 @@ func _init(p_text: String = "", p_fill: VinylSticker.Fill = VinylSticker.Fill.PI
 	text = p_text
 	flat = true
 	clip_text = true
-	focus_mode = Control.FOCUS_ALL
+	focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color", "font_disabled_color"]:
 		add_theme_color_override(key, Palette.AUTO)  # the sticker draws its own words
@@ -37,8 +34,6 @@ func _init(p_text: String = "", p_fill: VinylSticker.Fill = VinylSticker.Fill.PI
 	sticker.resized.connect(refit)
 	mouse_entered.connect(_set_hot.bind(true))
 	mouse_exited.connect(_set_hot.bind(false))
-	focus_entered.connect(_set_hot.bind(true))
-	focus_exited.connect(_set_hot.bind(false))
 	button_down.connect(_sync_state)
 	button_up.connect(_sync_state)
 	KitState.track(self)
@@ -91,6 +86,10 @@ func _set_hot(on: bool) -> void:
 	queue_redraw()
 
 
+## Critic end r1: a disabled button draws no padlock badge (the end screen gates its verbs while the folder arrives).
+var lockless := false
+
+
 func _sync_state() -> void:
 	if _gone or not sticker.is_inside_tree():
 		return
@@ -106,9 +105,7 @@ func _sync_state() -> void:
 
 
 func _draw() -> void:
-	if _hot and not disabled and sticker.outlined:
-		var box := StyleBoxFlat.new()
-		box.bg_color = Palette.FOCUS
-		box.set_corner_radius_all(roundi(size.y * HALO_RADIUS_SHARE))
-		draw_style_box(box, Rect2(Vector2.ZERO, size).grow(HALO * Settings.text_scale))
-	KitState.draw_frame(self, Rect2(Vector2.ZERO, size), KitState.of(self), false)
+	# A-217: no lime halo on hover / focus: the sticker's peel-back curl (State.HOVER) is the feedback.
+	if lockless and disabled:
+		return  # critic end r1: a gated verb shows dimmed (the sticker's DISABLED), no padlock badge
+	KitState.draw_frame(self, Rect2(Vector2.ZERO, size), KitState.of(self))

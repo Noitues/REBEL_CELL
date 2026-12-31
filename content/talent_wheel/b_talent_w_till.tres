@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="BTalentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_talent_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "TILL"
+text = "Enhancer (ECON): each kill pays +1 credit for each ECON talent it touches (up to 2)."
+class_id = ""
+ops = {
+"base": [{
+"field": "pay",
+"mode": "add",
+"n": 1,
+"op": "r_act"
+}]
+}
+tier = "MINOR"
+tag = "ECON"
+new_1129 = true
+object_type = "TALENT"
+scope = "RAID"
+family = PackedStringArray("ENERGY")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+tag_class = "NEUTRAL"
+grower_tier = "MINOR"
+text_old = ""
+retired_wheel2 = false
+id = &"b_talent_w_till"
+proto_id = "W_TILL"

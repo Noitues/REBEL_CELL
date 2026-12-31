@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "SPLICE"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "adj"
+archetype = "control"
+archetype_name = "Control"
+rarity = "common"
+kind = "ATTACK"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("GUNNER", "HACKER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("MARK")
+builds_v18 = PackedStringArray()
+price_credits = 8
+text_base = "[TAKE|Take] a corp segment [NEXT] with 3 or less integrity."
+text_up1 = "[TAKE|Take] a corp segment [NEXT] with 4 or less integrity."
+text_up2 = "[TAKE|Take] a corp segment [NEXT] with 4 or less integrity. ++: EXPOSED 1 on the target."
+has_ok_rule = false
+has_why = false
+nm = ""
+ops = {
+"base": [{
+"op": "take",
+"sel": "target"
+}],
+"up1": [{
+"op": "take",
+"sel": "target"
+}],
+"up2": [{
+"op": "take",
+"sel": "target"
+}, {
+"n": 1,
+"op": "status",
+"sel": "target",
+"st": "EXPOSED"
+}]
+}
+ops_ok = []
+ops_power = []
+ops_tags = PackedStringArray("splice", "backdoor_ok")
+tags = PackedStringArray("backdoor_ok", "splice")
+ops_tgt_hp_max = [3, 4, 4]
+why = ""
+up2_rider = "exp"
+unique_def = {}
+rarity5 = "COMMON"
+tag_class = "NEUTRAL"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "ADJ"
+lifetime = "DECK"
+origin = "STARTER"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("MARK")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "CAPTURE"
+}
+id = &"b_card_splice"
+proto_id = "SPLICE"

@@ -12,7 +12,7 @@ var who: StringName = &""
 var _look: LevelChoiceLook
 var _card: CityHandPhoto = null
 var _print: Polaroid = null
-var _was: Array[TalentWheel] = []  # the wheel as it was, with the large one, with one small one, with both
+var _was: Array[PanelTalentWheel] = []  # the wheel as it was, with the large one, with one small one, with both
 var _shapes: Array = []
 var _ticked := false
 var _sticker: StickerHand = null
@@ -124,12 +124,12 @@ func _take(of: StringName, at: Variant, id: String) -> void:
 	_was = []
 	for thing: Dictionary in [taken] + (taken.get("minors", []) as Array):
 		all.append(thing)
-		var w := TalentWheel.new(all.duplicate(), false, wheel.radius)
+		var w := PanelTalentWheel.new(all.duplicate(), false, wheel.radius)
 		w.position = wheel.position
 		w.visible = false
 		add_child(w)
 		_was.append(w)
-	var before := TalentWheel.new(wheel.talents, true, wheel.radius)  # until the blow
+	var before := PanelTalentWheel.new(wheel.talents, true, wheel.radius)  # until the blow
 	before.position = wheel.position
 	add_child(before)
 	_was.push_front(before)
@@ -173,7 +173,7 @@ func _slap(t: float) -> void:
 	var down := clampf(t / _look.throw, 0.0, 1.0)
 	_sticker.visible = hit < look.stop
 	_sticker.at = _from.lerp(p.position + _into, down * down)
-	_sticker.radius = lerpf(PanelOffer.STICKER_R, CrewPage.TALENTS_R * TalentWheel.PICTURE * 1.6, down * down) * lerpf(1.0, _look.lift, sin(down * PI))
+	_sticker.radius = lerpf(PanelOffer.STICKER_R, CrewPage.TALENTS_R * PanelTalentWheel.PICTURE * 1.6, down * down) * lerpf(1.0, _look.lift, sin(down * PI))
 	var on := 0
 	for i in _was.size():
 		on = i if t >= _hit(i) else on

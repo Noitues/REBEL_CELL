@@ -1,0 +1,77 @@
+{
+ "note": "Port BStartConfigData (content/config/b_start_config.tres). Master lever rosterRule (campaign lever, 1 = the PRS1 / PRS2 rules, 0 = v51). Bot knobs are the port placeholders, tuned in a later step.",
+ "lever": "rosterRule",
+ "rosterRule": 1,
+ "config": {
+  "start_offer_n": 3,
+  "start_pick_n": 1,
+  "reward_offer_n": 3,
+  "reward_pools": [
+   "op",
+   "imp",
+   "impup",
+   "wpn",
+   "upg"
+  ],
+  "reward_upgrades": [
+   "slot",
+   "inv",
+   "depot",
+   "vault",
+   "repair"
+  ],
+  "roster_cap": 6,
+  "active_max": 4,
+  "sell_pct": 50,
+  "sell_per_level": 3,
+  "bot_count": 2,
+  "bot_level": 1,
+  "bot_class": "GUNNER",
+  "bot_weapons": [
+   "PISTOL"
+  ],
+  "bot_weapon_star": 1,
+  "bot_prefix": "BOT"
+ },
+ "page_levers": {
+  "start_offer_n": "startOfferN",
+  "start_pick_n": "startPickN",
+  "reward_offer_n": "rewardOfferN",
+  "reward_pools": "rewardPools",
+  "reward_upgrades": "rewardUpgrades",
+  "roster_cap": "rosterCap",
+  "active_max": "activeMax",
+  "sell_pct": "sellPct",
+  "sell_per_level": "sellPerLevel",
+  "bot_count": "botCount",
+  "bot_level": "botLevel",
+  "bot_class": "botClass",
+  "bot_weapons": "botWeapons",
+  "bot_weapon_star": "botWeaponStar",
+  "bot_prefix": "botPrefix"
+ },
+ "moves": {
+  "start": [
+   "op:CLASS (pick an offered class; refused when not offered)",
+   "start (when startPickN picked)"
+  ],
+  "reward": [
+   "nr:take:N",
+   "nr:skip"
+  ],
+  "crew": [
+   "bench:ID",
+   "field:ID",
+   "sell:ID (arms)",
+   "sell:ID:confirm (pays sell_pct of recruit price + sell_per_level per level above 1)"
+  ]
+ },
+ "state": {
+  "C.rosterOn": "0/1 (set at campaign creation from the lever)",
+  "C.cand": "start offer (operative records)",
+  "C.candImp": "implant id per cand index",
+  "C.bench": "operative ids on the bench",
+  "C.nr": "reward entries {kind: op|imp|impup|wpn|upg, id, price, roll?}",
+  "C.sellArm": "operative id awaiting sell:ID:confirm"
+ }
+}

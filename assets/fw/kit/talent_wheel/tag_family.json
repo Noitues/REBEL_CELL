@@ -1,0 +1,4 @@
+{
+ "note": "M11HQ: the family of a wheel tag, for a talent the kit does not draw (the dossier talents page). Read by BDossierScreen.talent_family.",
+ "tags": {"DAMAGE": "ATTACK", "SNIPE": "ATTACK", "BOMBARD": "ATTACK", "SHRED": "ATTACK", "BLOCK": "DEFEND", "SLOW": "DEFEND", "MEND": "HEAL", "SUPPORT": "STATUS", "ECON": "STATUS", "KIT": "STATUS"}
+}

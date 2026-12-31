@@ -1,0 +1,29 @@
+{
+ "note": "Segment types (protocols) as operations (slice S1b part 2). proto = what a corp segment of the type does when its protocol runs (proto L1092-1105, after the SEALED / SCRAMBLE / STUN checks, which are the statuses' and cards' cancel rows; WEAKENED and RETAKE / cntProto are engine rows of the wheel); fire = what it does when it fires for you (fire L1117-1127); passive = a standing rule of the type. cfg.pro.* are the levers proTurret, proNode, nodeReach, proIce, proRelay, proSpawn, proSpawnDmg, proCache, proFw (fightCfg0 L795), so the ops read the levers. Selector 'self' = the segment.",
+ "types": {
+  "CACHE": {"text_levers": ["proCache"], "proto": [{"op": "rule_mod", "rule": "draw_pen_next", "n": {"cfg": "pro.cache"}}],
+   "fire": [{"op": "draw", "n": 2, "when": "now_or_next"}], "engine": ["proto L1101", "fire L1125"]},
+  "CORE": {"proto": [{"op": "heal", "sel": "corp_all", "n": 1}, {"op": "hit", "sel": "self_ours_nb", "n": 2, "src": "protocol"}],
+   "fire": [{"op": "hit", "sel": "corp_all", "n": 1, "src": "plain", "snap": true, "no_fire_out": true}], "engine": ["proto L1103", "fire L1126 (a flat 1: no AUTOLOADER fire_out, SY5b)"]},
+  "FIREWALL": {"proto": [{"op": "clear_virus", "sel": "self_and_corp_nb"}, {"op": "heal", "sel": "self_corp_nb", "n": {"cfg": "pro.fw"}}],
+   "fire": [{"op": "heal", "sel": "self_own_nb", "n": 1}],
+   "passive": [{"op": "damage_mod", "stage": "hit0_shield", "src": "any", "sel": "corp_fw_nb", "add": -1}],
+   "engine": ["proto L1102", "fire L1123", "hit0 L1077 + shielded() (not virus, tether or shield-ignoring area)"]},
+  "ICE": {"proto": [{"op": "virus", "sel": "self_ours_nb_open", "n": {"cfg": "pro.ice"}, "mode": "add"}],
+   "fire": [{"op": "heal", "sel": "self", "n": 1}], "engine": ["proto L1098", "fire L1120"], "text_levers": ["proVirus", "proIce"]},
+  "NODE": {"text_levers": ["proNode", "nodeReach"], "proto": [{"op": "hit", "sel": "self_ours_within", "reach": {"cfg": "pro.reach"}, "n": {"cfg": "pro.node"}, "src": "protocol"}],
+   "fire": [{"op": "hit", "sel": "self_foe_reach", "n": {"cfg": "nodeDmg"}, "src": "plain"}], "engine": ["proto L1097", "fire L1121 (+ AUTOLOADER damage_mod fire_out)"], "text_amts": {"fire_text": [{"lv": "gunNodeAdd", "add": 1}]}, "text_known_stale": {"fire_text": {"1": "page TYPES text says 1; your NODE fires for cfg.nodeDmg = 1 + gunNodeAdd = 2 (fightCfg0 L796). Q designer: page text stale"}}},
+  "RELAY": {"text_levers": ["proRelay"], "proto": [{"op": "heal", "sel": "self_corp_nb", "n": {"cfg": "pro.relay"}}],
+   "fire": [{"op": "heal", "sel": "self_own_nb", "n": 2}], "engine": ["proto L1099", "fire L1122"]},
+  "SPAWNER": {"text_levers": ["proSpawnDmg", "proSpawn"], "proto": [{"op": "hit", "sel": "self_ours_nb", "n": {"cfg": "pro.spawnDmg"}, "src": "protocol"}, {"op": "retake", "sel": "self_ours_nb_weakest", "hp_max": {"cfg": "pro.spawn"}}],
+   "fire": [{"op": "energy", "n": 1, "when": "now_or_next"}], "engine": ["proto L1100", "fire L1124"]},
+  "TURRET": {"text_levers": ["proTurret"], "proto": [{"op": "hit", "sel": "self_ours_nb", "n": {"cfg": "pro.turret"}, "src": "protocol"}],
+   "fire": [{"op": "hit", "sel": "self_foe_reach", "n": {"cfg": "turretDmg"}, "src": "plain"}], "engine": ["proto L1096", "fire L1121"],
+   "text_amts": {"fire_text": [{"lv": "gunTurretAdd", "add": 2}]}, "text_known_stale": {"fire_text": {"2": "page TYPES text says 2; your TURRET fires for cfg.turretDmg = 2 + gunTurretAdd = 3 (fightCfg0 L796). Q designer: page text stale"}}}
+ },
+ "wheel_rows": {
+  "note": "engine rows every protocol run goes through (not per type): WEAKENED (statuses), the wheel RETAKE and the counter cntProto are wheel data (S3).",
+  "retake": [{"op": "retake", "sel": "self_ours_nb_weakest", "hp_max": {"cfg": "retake.hp"}}],
+  "engine": ["proto L1104 (cfg.retake.type === type)"]
+ }
+}

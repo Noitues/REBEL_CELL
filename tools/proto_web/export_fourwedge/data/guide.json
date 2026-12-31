@@ -1,0 +1,78 @@
+{
+ "note": "The guided first fight (designer 2026-12-10). Start it with newFight(enemy, seed, family): the deck given is ignored (deck below, then the family's signature card, drawn in this order, no shuffle before the first reshuffle), perks, holster and enBonus are ignored. steps = the forced moves in order: while one is left, canPlay allows only that card on that wedge (do = play: card k on slot i) and endTurn returns null unless the step is a send. pre = lines shown before the step, read one by one. after = lines with no forced move (t = the turn they show on; no t = until the fight ends). at = what the arrow points at (card, send, forecast, needle, taken, corp, defend, wheel). The count of steps done (gi) is in the digest, before the board. The fight gives no reward and its integrity is not banked (page rule; the port decides).",
+ "enemy": "training",
+ "deck": [
+  "AMP",
+  "RANGE",
+  "SPIKE",
+  "RANGE",
+  "OVERCLOCK",
+  "AMP",
+  "SPIKE",
+  "RANGE",
+  "AMP"
+ ],
+ "steps": [
+  {
+   "t": 1,
+   "do": "play",
+   "k": "AMP",
+   "i": 3,
+   "at": "card",
+   "line": "Play AMP on your ATTACK wedge."
+  },
+  {
+   "t": 1,
+   "do": "send",
+   "at": "send",
+   "line": "SEND IT.",
+   "pre": [
+    {
+     "at": "forecast",
+     "line": "This is what will happen."
+    }
+   ]
+  },
+  {
+   "t": 2,
+   "do": "play",
+   "k": "AMP",
+   "i": 3,
+   "at": "card",
+   "line": "Play AMP on it.",
+   "pre": [
+    {
+     "at": "needle",
+     "line": "The wheel turned. Under a needle, a wedge acts twice."
+    }
+   ]
+  },
+  {
+   "t": 2,
+   "do": "send",
+   "at": "send",
+   "line": "SEND IT."
+  }
+ ],
+ "after": [
+  {
+   "t": 3,
+   "at": "taken",
+   "line": "At 0 it is yours."
+  },
+  {
+   "t": 3,
+   "at": "corp",
+   "line": "This is what the corp will do."
+  },
+  {
+   "t": 3,
+   "at": "defend",
+   "line": "Your DEFEND wedges block."
+  },
+  {
+   "at": "wheel",
+   "line": "Take every wedge."
+  }
+ ]
+}

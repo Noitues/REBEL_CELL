@@ -1,0 +1,130 @@
+{
+ "note": "Asset / slot kind ops (slice S1x).",
+ "emplacements": {
+  "TURRET": {
+   "engine": [
+    "ASSETS.TURRET; round setup L2478"
+   ],
+   "asset": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_turret",
+     "n": {
+      "lv": "turretReach"
+     }
+    }
+   ],
+   "slot": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_turret",
+     "n": {
+      "lv": "turretReach"
+     }
+    }
+   ]
+  },
+  "RELAY": {
+   "engine": [
+    "ASSETS.RELAY; round end L2592 freeRR"
+   ],
+   "asset": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_reroll",
+     "n": 1
+    }
+   ],
+   "slot": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_reroll",
+     "n": 1
+    }
+   ]
+  },
+  "NODE": {
+   "engine": [
+    "ASSETS.NODE"
+   ],
+   "asset": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_peek",
+     "n": 1
+    }
+   ],
+   "slot": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_peek",
+     "n": 1
+    }
+   ]
+  },
+  "SPAWNER": {
+   "engine": [
+    "ASSETS.SPAWNER"
+   ],
+   "asset": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_strike",
+     "n": 1
+    }
+   ],
+   "slot": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_strike",
+     "n": 1
+    }
+   ]
+  },
+  "CACHE": {
+   "engine": [
+    "ASSETS.CACHE"
+   ],
+   "asset": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_credits",
+     "n": 2
+    }
+   ],
+   "slot": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_credits",
+     "n": 2
+    }
+   ],
+   "text_fixed": {
+    "1": "round 1"
+   }
+  },
+  "FIREWALL": {
+   "engine": [
+    "ASSETS.FIREWALL; round setup L2472"
+   ],
+   "asset": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_barricade",
+     "n": {
+      "lv": "FWHP"
+     }
+    }
+   ],
+   "slot": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_barricade",
+     "n": {
+      "lv": "dsBarHp"
+     }
+    }
+   ]
+  }
+ }
+}

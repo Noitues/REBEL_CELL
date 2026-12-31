@@ -1,0 +1,39 @@
+{
+ "greedy": {
+  "n": {
+   "N": 120,
+   "N-": 120,
+   "E": 120,
+   "K": 120,
+   "R": 120
+  },
+  "met": {
+   "scrap": 0.112,
+   "card": 0.005,
+   "daemon": 0.027,
+   "clean": 0.245
+  },
+  "before": {
+   "survive": 86.4,
+   "clear": 79.2,
+   "jack": 7.2,
+   "patches": 0,
+   "met_per_fight": 0.323
+  },
+  "after": {
+   "survive": 87.6,
+   "clear": 80.9,
+   "jack": 6.7,
+   "patches": 1.27,
+   "met_per_fight": 0.321
+  },
+  "ci_before": [
+   83.0,
+   89.3
+  ],
+  "ci_after": [
+   83.7,
+   90.3
+  ]
+ }
+}

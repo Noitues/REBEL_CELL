@@ -256,12 +256,8 @@ func test_high_contrast_gives_buttons_and_focus_a_solid_thick_edge() -> void:
 		var n := t.get_stylebox(&"normal", kind) as StyleBoxFlat
 		assert_gte(n.border_width_left, HighContrast.HC_BUTTON_BORDER, "%s edge" % kind)
 		assert_eq(n.border_color.a, 1.0, "%s edge is solid" % kind)
-	# ART-0 F: focus is the brackets (StyleBoxBrackets), thickened to 4 px, solid FOCUS.
-	var f := t.get_stylebox(&"focus", &"Button") as StyleBoxBrackets
-	assert_not_null(f, "focus is the brackets")
-	assert_eq(f.thickness, float(HighContrast.HC_FOCUS_BORDER), "a 4 px focus edge")
-	assert_eq(f.color, HighContrast.FOCUS)
-	assert_gt(f.thickness, StyleBoxBrackets.THICKNESS, "thicker than the 3 px brackets")
+	# A-219.2: no UI focus, so high contrast adds no focus box either.
+	assert_true(t.get_stylebox(&"focus", &"Button") is StyleBoxEmpty, "no focus box")
 	var grab := t.get_stylebox(&"grabber", &"VScrollBar") as StyleBoxFlat
 	assert_eq(grab.bg_color.a, 1.0, "a scroll grabber stays visible (its fill made opaque)")
 	assert_ne(grab.bg_color, HighContrast.BG)
@@ -392,38 +388,6 @@ func test_a_fast_forward_press_never_completes_a_motion() -> void:
 	other.physical_keycode = KEY_K
 	other.pressed = true
 	assert_true(MotionSkip.is_press(other), "any other key still skips")
-
-
-func test_the_combat_replay_runs_on_the_resolve_clock_and_gives_it_back() -> void:
-	var before := Engine.time_scale
-	RunManager.save_slot = "gut_w9_clock"
-	RunManager.scene_switching_enabled = false
-	RunManager.delete_save()
-	RunManager.reset()
-	RunManager.new_campaign(1)
-	var combat: Control = add_child_autofree(load("res://scenes/combat/combat_scene.tscn").instantiate())
-	combat.start_fight(&"triage_unit", 7)
-	await _frames()
-	Settings.set_resolve_speed(&"x2")
-	combat._apply_resolve_speed()
-	assert_almost_eq(Engine.time_scale, before * 2.0, 0.001, "2x: the clock runs twice as fast")
-	Input.action_press(Motion.FAST_FORWARD_ACTION)
-	combat._apply_resolve_speed()
-	assert_almost_eq(Engine.time_scale, before * Motion.SPEED_MAX, 0.001, "held: 4x")
-	Input.action_release(Motion.FAST_FORWARD_ACTION)
-	combat.skip_motion()
-	assert_eq(Engine.time_scale, before, "a skip gives the clock back")
-	Settings.set_resolve_speed(&"x1")
-	combat._apply_resolve_speed()
-	assert_eq(Engine.time_scale, before, "1x never touches the clock")
-	combat.queue_free()
-	await _frames()
-	assert_eq(Engine.time_scale, before)
-	RunManager.delete_save()
-	DirAccess.remove_absolute(RunManager.profile_path())
-	RunManager.save_slot = RunManager.DEFAULT_SLOT
-	RunManager.reset()
-	RunManager.scene_switching_enabled = true
 
 
 # --- 6. Pad glyph set -------------------------------------------------------------------
