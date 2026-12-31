@@ -248,17 +248,19 @@ func carry_to(parent: Node) -> void:
 
 
 ## The city takes the photo and the Heat line over, now and where they are: returns the photo's middle (px), its size as a `CityHandPhoto` and its tilt.
-## The word falls off; the verb is gone with its press.
-func hand_over() -> Vector4:
+## The word falls off; the verb is gone with its press. `heat` false: nobody takes the Heat line, it falls off too.
+func hand_over(heat: bool = true) -> Vector4:
 	var c := photo.position + photo.size * 0.5
 	var out := Vector4(c.x, c.y, photo.size.y / photo.card_size().y, photo.rotation_degrees)
 	photo.visible = false
-	gauge.visible = false
+	gauge.visible = gauge.visible and not heat and not _instant()
 	var said := caught if caught != null else word
 	if _instant():
 		said.visible = false
 		return out
 	var away := create_tween().set_parallel()
+	if gauge.visible:
+		away.tween_property(gauge, "position:y", gauge.position.y + size.y * 1.5, _look.word_off_s * 1.5).set_trans(WORD_OFF).set_ease(WORD_OFF_EASE)
 	away.tween_property(said, "position:y", said.position.y + size.y, _look.word_off_s).set_trans(WORD_OFF).set_ease(WORD_OFF_EASE)
 	away.tween_property(said, "rotation_degrees", _look.word_tilt * 4.0, _look.word_off_s)
 	return out
