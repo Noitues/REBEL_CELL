@@ -598,7 +598,9 @@ func save_settings() -> Error:
 
 func load_settings() -> void:
 	if not FileAccess.file_exists(path):
-		return  # a first run: the plain defaults
+		# A first run (W9, §5.4). Test runs keep the plain defaults unless a probe is
+		# injected, so the suite never depends on the machine it runs on.
+		return
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if parsed is Dictionary:
 		from_dict(parsed)
