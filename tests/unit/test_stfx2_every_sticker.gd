@@ -28,6 +28,7 @@ const NOT_STICKER: Array[String] = [
 	"hand_page",  # the notebook page the payload stickers sit on (the stickers are FwHandCard / BRewardSticker)
 	"shop_c2_roll", "shop_c2_strip",  # the sticker roll's backing paper and the action strip: paper with tape
 	"talent_pick_panel",  # the level-up panel; its stickers are TalentOfferTile / TalentWheelView (fx)
+	"raid_board_crew",  # photographs, as on the city; the two small signs are printed on them
 	"deck_pocket",  # a kraft library pocket glued into the page
 	"fw_card_view",  # FW2 lab card face from the SVG layers (the live card is FwHandCard)
 	"fw_nf44_text",  # text painter (the NF44 stickers wear the fx through FwNf44.wear_sticker)
@@ -170,3 +171,18 @@ func test_the_scrubbed_slam_is_a_pure_function_of_the_clock() -> void:
 func test_the_sendit_player_builds_a_fx_per_block_sticker_and_clears_it() -> void:
 	var src: String = FileAccess.get_file_as_string("res://scripts/ui/fw/fw_sendit_player.gd")
 	assert_true(src.contains("StickerFx.new()") and src.contains("_clear_stickers()"), "the BLOCK / PATCH stickers wear a StickerFx and are cleared on land")
+
+
+## The sign of a street room says GO IN under the pointer that pressed it: the lifted overlay is gone, the sticker itself has to be seen.
+func test_a_sticker_whose_word_changes_while_it_is_lifted_stays_in_sight() -> void:
+	var s := VinylSticker.new()
+	s.text = "FIGHT"
+	add_child_autofree(s)
+	s.fx = StickerFx.attach(s)
+	var art := Image.create_empty(64, 32, false, Image.FORMAT_RGBA8)
+	art.fill(Palette.STICKER_DIE_CUT)
+	s.fx.set_texture(ImageTexture.create_from_image(art), Rect2(0, 0, 64, 32))  # (headless there is no picture of the sticker's own)
+	s.fx.set_lifted(true)
+	assert_eq(s.self_modulate.a, 0.0, "the overlay shows it now, else this proves nothing")
+	s.text = "GO IN"
+	assert_eq(s.self_modulate.a, 1.0)

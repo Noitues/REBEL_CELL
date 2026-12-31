@@ -116,6 +116,14 @@ func test_a_won_run_is_told_and_then_it_is_asked_where_the_runner_stays() -> voi
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_true(_page().round.view.hand.pins[0].visible, "pinned at their post")
+	var hand := _page().round.view.hand
+	assert_ne(hand.photos[0].post, "", "with its sign on their photo")
+	hand.model.crew[0]["lost"] = true
+	hand.arrange()
+	assert_false(hand.pins[0].visible, "who is down has no post")
+	assert_eq(hand.photos[0].post, "")
+	hand.model.crew[0]["lost"] = false
+	hand.arrange()
 	assert_gt(_page().round.view.model.places().size(), 0)
 	assert_eq(_page().round.view.model.at_hand().size(), 1, "who moved in can be sent from there")
 	assert_true(_page().round.view.hand.photos.size() > 0)
@@ -176,8 +184,13 @@ func test_a_raid_that_was_called_is_played_from_the_city_and_back() -> void:
 	var way: PackedVector2Array = _page().round.view.model.raid["way"]
 	assert_gt(way.size(), 2, "the map shows the way they really take")
 	var page := _page()
+	assert_true(WorldPanels.place().hq.is_valid(), "HQ is the table before it")
 	page.sign_of(&"raid").pressed.emit()
 	assert_true(page.holds(), "the raid has the city")
+	assert_false(WorldPanels.place().hq.is_valid(), "no table and no MARKET over a raid")
+	page.round.view.waiting_pressed.emit(CityViewModel.HOME)
+	page.round.view.market_pressed.emit()
+	assert_null(_game.overlay, "not from the map either")
 	assert_null(page.sign_of(&"raid"), "and nothing else can be pressed")
 	var raid := page.raid
 	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return raid.trip != null and raid.trip.coming != null, 60.0), "it is announced")
@@ -200,6 +213,7 @@ func test_a_raid_that_was_called_is_played_from_the_city_and_back() -> void:
 	assert_true(await BoundedWait.until(get_tree(), over, 120.0), "the city is the player's again")
 	assert_false(page.holds())
 	assert_eq(_game.gs.c.screen, BCampaignState.SCREEN_MAP, "and the raid is over for the rules")
+	assert_true(WorldPanels.place().hq.is_valid(), "the table is there again")
 	assert_not_null(_game.gs.c.raid_b, "what still stands in the streets is kept")
 	assert_eq(page.facts.model.raid, {}, "none waits")
 	assert_not_null(page.sign_of(&"network"))
@@ -299,6 +313,16 @@ func test_pieces_for_the_raid_are_bought_from_the_hand_and_given_back_from_the_p
 	_page().sign_of(&"pieces").pressed.emit()
 	assert_true(view.choice.market)
 	assert_eq(view.model.goods.size(), 1 + RaidBData.TRAPS.size())
+	view.hand.hot = 0
+	pile._explain()
+	assert_eq([pile.tip.title, pile.tip.visible], ["ROADBLOCK", true], "what it does is told before it is paid for")
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return not _page().raid.trap_words().is_empty(), 60.0), "their streets are found")
+	view.hand.hot = 1
+	pile._explain()
+	assert_eq(pile.tip._words, _page().raid.trap_words()["JAM"], "in the raid's own words")
+	view.hand.hot = -1
+	pile._explain()
+	assert_false(pile.tip.visible)
 	var cost := RaidBBag.price(g, RaidBShop.ROADBLOCK)
 	view._buy(0)
 	assert_eq(RaidBBag.count(g, RaidBShop.ROADBLOCK), 1)

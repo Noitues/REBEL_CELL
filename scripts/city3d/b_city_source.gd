@@ -9,6 +9,23 @@ extends RefCounted
 const OPEN_KINDS: Array[int] = [CityA2Builder.K_GROUND, CityA2Builder.K_PLAZA, CityA2Builder.K_PARK, CityA2Builder.K_BARE]
 
 static var _cache: Dictionary = {}
+## Where built cities are kept from one start of the game to the next. Null (every test and tool): nowhere.
+static var store: BCityStore = null
+
+
+## The city of `city_seed` with the switches it is built with, as one word.
+static func key_of(city_seed: int) -> String:
+	return "%d%s" % [city_seed, CityA2Builder.switches_key(CityPlan.plan_config())]
+
+
+## True when `city` has the city of `city_seed` at once, without its plan or model: made before, or read from the `store`. Reads files: on a worker.
+static func is_at_hand(city_seed: int) -> bool:
+	var ckey := key_of(city_seed)
+	if not _cache.has(ckey) and store != null:
+		var kept := store.read(ckey)
+		if not kept.is_empty():
+			_cache[ckey] = kept
+	return _cache.has(ckey)
 
 
 ## {"seed", "rect", "street" (1 = street lot), "cells" (building cells, Rect2i, by row then column), "tops"
@@ -21,7 +38,7 @@ static var _cache: Dictionary = {}
 ## CityModel and its world y0, BU; -1 / the cell's ground when the model has none, prism_bases)}.
 ## `tops` feeds the drawn-building predicate (BCityMap.drawn_building, RC1b / A-142).
 static func city(city_seed: int) -> Dictionary:
-	var ckey := "%d%s" % [city_seed, CityA2Builder.switches_key(CityPlan.plan_config())]
+	var ckey := key_of(city_seed)
 	if _cache.has(ckey):
 		return _cache[ckey]
 	var plan := CityPlan.for_seed(city_seed)
@@ -89,6 +106,8 @@ static func city(city_seed: int) -> Dictionary:
 		"lot_bu": CityView3D.CONFIG.lot_bu, "open_kind": open_kind, "ground": ground, "cell_ground": cell_ground,
 		"prism_key": prism_key, "base_y": base_y, "cell_basements": cell_basements, "cell_units": cell_units, "m_per_bu": CityView3D.CONFIG.fr_m_per_bu, "metro": ug["metro"], "tunnel": ug["tunnel"]}
 	_cache[ckey] = out
+	if store != null:
+		store.write(ckey, out)
 	return out
 
 

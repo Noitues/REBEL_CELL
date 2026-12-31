@@ -79,9 +79,26 @@ func test_each_book_opens_and_goes_back() -> void:
 	assert_signal_emitted(table, "closed")
 
 
+func test_the_mouse_alone_finds_the_way_back() -> void:
+	watch_signals(table)
+	var sticker := table.find_child("Back", true, false) as Control
+	var beside := Vector2(1270, 710)
+	for way: Vector2 in [sticker.get_global_rect().get_center(), beside]:
+		_click(table.books[HqTable.CHEST].get_global_transform() * Vector2(150, 70))
+		await _settled()
+		assert_eq(table.picked_place, HqTable.CHEST)
+		var closed: int = get_signal_emit_count(table, "closed")
+		_click(way)
+		await _settled()
+		assert_eq(table.picked_place, -1, "the open book goes back first")
+		assert_signal_emit_count(table, "closed", closed)
+		_click(way)
+		assert_signal_emit_count(table, "closed", closed + 1, "then HQ closes")
+
+
 func test_the_strips_and_the_wheel_say_what_the_campaign_says() -> void:
 	var said := table.strips.map(func(s: HqStrip) -> String: return s.words)
-	assert_eq(said, ["HEAT %d" % g.c.heat, "HQ %d/%d" % [g.c.hq_hp, g.c.hq_max], "CREDITS %d" % g.c.credits, "CREW %d/%d" % [g.c.crew.size(), g.roster_cap()]])
+	assert_eq(said, ["HEAT %d" % g.c.heat, "HQ %d/%d" % [g.c.hq_hp, g.c.hq_max], "$%d" % g.c.credits, "CREW %d/%d" % [g.c.crew.size(), g.roster_cap()]])
 	assert_eq(HqWheel.seats({}, 8, 20), [0, 1, 2, 3, 4, 5, 6, 7] as Array[int])
 	assert_eq(HqWheel.seats({11: "leak", 3: "ghost"}, 8, 20), [0, 1, 2, 3, 4, 5, 6, 11] as Array[int], "a doctrine is never left out")
 	var w := HqWheel.new()
@@ -140,6 +157,8 @@ func test_a_doctrine_is_put_on_and_a_wedge_mended() -> void:
 	assert_eq([said[0], said[1]], [1, 2])
 	assert_almost_eq((said[2] as Vector2).distance_to(from), 0.0, 1.0)
 	assert_eq(page.pieces.size(), 0, "no other waits: what the wheel does is written there")
+	var deeds := page.find_children("Next*", "Label", true, false).size() - 1
+	assert_eq(deeds, g.cell.cfg.milestones.size() - g.c.doc_ms.size(), "and under it what still brings another")
 	assert_eq(page.wheel.doc, g.c.doc)
 	var hp := g.c.hq_hp
 	page.repair.pressed.emit()
@@ -149,6 +168,26 @@ func test_a_doctrine_is_put_on_and_a_wedge_mended() -> void:
 	g.c.credits = 0
 	table.refresh()
 	assert_true(page.repair.disabled, "no money, no repair")
+
+
+func test_the_words_of_a_doctrine_pick_it_up_and_a_press_on_the_paper_keeps_the_book_open() -> void:
+	g.c.doc_runs = 5
+	g.cell_step()
+	table.refresh()
+	table.pick(HqTable.ROOT)
+	await _settled()
+	var page := table.page as HqRootPage
+	var words := page.find_child("WordsOffer1", true, false) as Control
+	_click(words.get_global_transform() * (words.size * 0.5))
+	assert_eq(page.held, 1, "the words pick up their piece")
+	var paper := page.paper()
+	_click(paper.position + Vector2(paper.size.x * 0.75, paper.size.y - 30.0))
+	await _settled()
+	assert_eq(table.page, page, "a press on empty paper does not put the book away")
+	assert_eq(table.stage.state, NotebookStage.State.OPEN)
+	_click(Vector2(6.0, HqTable.LOOK.area.y - 6.0))
+	await _settled()
+	assert_lt(table.picked_place, 0, "a press beside it does")
 
 
 func test_two_of_one_colour_lie_apart() -> void:
@@ -294,7 +333,7 @@ func test_a_new_number_is_slapped_on() -> void:
 	var before := table.get_child_count()
 	g.c.credits += 7
 	table.refresh()
-	assert_eq(strip.words, "CREDITS %d" % g.c.credits)
+	assert_eq(strip.words, "$%d" % g.c.credits)
 	assert_eq(table.get_child_count(), before + 1, "the old one is still there, going to bits")
 	await wait_until(func() -> bool: return table.get_child_count() == before, 5.0)
 	assert_eq(table.get_child_count(), before)

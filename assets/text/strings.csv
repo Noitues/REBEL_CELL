@@ -3405,40 +3405,40 @@ w2.CQB.name,CLOSE QUARTERS
 w2.CQB.netrun,Your stickers deal +2 to a corp wedge that touches one of your wedges.
 w2.CQB.raid,+2 damage on hits within 1 cell.
 w2.CT_CQB.name,CROSS-TRAINED: CLOSE QUARTERS
-w2.CT_CQB.netrun,Holds CLOSE QUARTERS at half strength: Your stickers deal +1 to a corp wedge that touches one of your wedges.
+w2.CT_CQB.netrun,Puts one BLAST in your deck.
 w2.CT_CQB.raid,Holds CLOSE QUARTERS at half strength: +1 damage on hits within 1 cell.
 w2.CT_HAGGLE.name,CROSS-TRAINED: HAGGLER
-w2.CT_HAGGLE.netrun,Holds HAGGLER at half strength: Everything this runner buys on the street costs 1 credit less.
+w2.CT_HAGGLE.netrun,Puts one DRAIN in your deck.
 w2.CT_HAGGLE.raid,"Holds HAGGLER at half strength: Every weapon, device and mod in the raid shops costs 1 less."
 w2.CT_OVERSEER.name,CROSS-TRAINED: OVERSEER
-w2.CT_OVERSEER.netrun,Holds OVERSEER at half strength: The first POWER sticker you play in each fight costs 1 less.
+w2.CT_OVERSEER.netrun,Puts one TURRET MODE in your deck.
 w2.CT_OVERSEER.raid,Holds OVERSEER at half strength: Devices right next to it work as if a TINKER stood beside them.
 w2.CT_RANGEFINDER.name,CROSS-TRAINED: RANGE FINDER
-w2.CT_RANGEFINDER.netrun,Holds RANGE FINDER at half strength: Your stickers can target a corp wedge within 2 of one of yours.
+w2.CT_RANGEFINDER.netrun,Puts one AIM in your deck.
 w2.CT_RANGEFINDER.raid,Holds RANGE FINDER at half strength: Half the long-range damage penalty.
 w2.CT_SHRAPNEL.name,CROSS-TRAINED: SHRAPNEL
-w2.CT_SHRAPNEL.netrun,"Holds SHRAPNEL at half strength: When one of your delayed charges goes off, both neighbors of the target take a quarter of it."
+w2.CT_SHRAPNEL.netrun,Puts one DELAY in your deck.
 w2.CT_SHRAPNEL.raid,Holds SHRAPNEL at half strength: Its splash and blast damage +1.
 w2.CT_STATIC.name,CROSS-TRAINED: STATIC BURST
-w2.CT_STATIC.netrun,Holds STATIC BURST at half strength: A corp wedge you disable also takes 1 that ignores its shield.
+w2.CT_STATIC.netrun,Puts one JAM in your deck.
 w2.CT_STATIC.raid,Holds STATIC BURST at half strength: Each unit its jam hits also takes 1 that ignores armor.
 w2.CT_SWARMTAC.name,CROSS-TRAINED: SWARM TACTICS
-w2.CT_SWARMTAC.netrun,Holds SWARM TACTICS at half strength: A sticker that hits a MARKED wedge also hits every other MARKED wedge for 1.
+w2.CT_SWARMTAC.netrun,Puts one MARK in your deck.
 w2.CT_SWARMTAC.raid,Holds SWARM TACTICS at half strength: Its AUTO weapons fire +1 shot per nearby operative with an AUTO weapon (up to +2).
 w2.CT_VETHANDS.name,CROSS-TRAINED: VETERAN HANDS
-w2.CT_VETHANDS.netrun,Holds VETERAN HANDS at half strength: An upgraded sticker deals +1 per upgrade it carries.
+w2.CT_VETHANDS.netrun,Puts one HOT in your deck.
 w2.CT_VETHANDS.raid,Holds VETERAN HANDS at half strength: +1 damage a hit per star above 1 of the weapon.
 w2.CT_W_DEADSHOT.name,CROSS-TRAINED: DEADSHOT
-w2.CT_W_DEADSHOT.netrun,Holds DEADSHOT at half strength: A sticker hit that leaves a corp wedge at 1 integrity or less takes it.
+w2.CT_W_DEADSHOT.netrun,Puts one FOLLOW-UP in your deck.
 w2.CT_W_DEADSHOT.raid,Holds DEADSHOT at half strength: +1 damage at 4 or more nodes; a hit that leaves a unit at 1 or less kills it.
 w2.CT_W_FOREMAN.name,CROSS-TRAINED: FOREMAN
-w2.CT_W_FOREMAN.netrun,Holds FOREMAN at half strength: GUARD you place on a wedge also covers its two neighbors at a quarter.
+w2.CT_W_FOREMAN.netrun,Puts one REFLECT in your deck.
 w2.CT_W_FOREMAN.raid,Holds FOREMAN at half strength: Barricades within 2 of its spot +1 integrity.
 w2.CT_W_GHOST.name,CROSS-TRAINED: GHOST
-w2.CT_W_GHOST.netrun,Holds GHOST at half strength: A disabled corp wedge cannot counterattack.
+w2.CT_W_GHOST.netrun,Puts one HAYWIRE in your deck.
 w2.CT_W_GHOST.raid,"Holds GHOST at half strength: Jams +1, and +1 damage to a jammed unit on every hit."
 w2.CT_W_WRECK.name,CROSS-TRAINED: WRECKER
-w2.CT_W_WRECK.netrun,Holds WRECKER at half strength: No netrun effect (the first sticker would be played once).
+w2.CT_W_WRECK.netrun,Puts one VIRUS in your deck.
 w2.CT_W_WRECK.raid,Holds WRECKER at half strength: +1 damage per hit and one more action on tick 1.
 w2.DEEP.name,DEEP CUT
 w2.DEEP.netrun,A heal is +1 on a wedge of yours at half health or less.

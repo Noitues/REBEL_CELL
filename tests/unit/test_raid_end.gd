@@ -380,6 +380,26 @@ func test_those_who_come_too_late_come_after_the_fire() -> void:
 		assert_eq(now[id]["at"], Vector2(5, 5), "where the rules have them")
 
 
+func test_no_house_stands_before_the_street_they_come_up() -> void:
+	var view := _board("spoils")
+	var ends := _endings(view)
+	view.show_frame(view._index + 1)
+	_until(view, RaidBoardPart.ENDING)
+	assert_ne(view._open_on, Vector2.INF)
+	assert_eq(view._open_wide, RaidBoardSpoils.LOOK.late_open)
+	var first: Dictionary = ends._runners[0]
+	var at: Vector2 = view.marks.spots()[first["id"]]
+	assert_lt(Geometry2D.get_closest_point_to_segment(view._open_on, at, at + first["from"]).distance_to(view._open_on), view._open_wide, "round where it runs")
+
+
+func test_no_leg_of_a_standing_scout_points_away_from_us() -> void:
+	for i in 24:
+		var yaw := i * TAU / 24.0 + 0.05
+		var stands := RaidBoardFigures.squared(yaw)
+		assert_lt(absf(sin(2.0 * stands)), sin(deg_to_rad(30.0)), "square to us from %f" % yaw)
+		assert_lt(absf(stands - yaw), PI * 0.25, "and still looks about that way")
+
+
 func test_a_place_that_falls_is_crossed_out_and_stamped_after_the_question() -> void:
 	var view := _board_at("fell", 3)
 	assert_eq(view.stamps.size(), 3, "the order says all they go for")

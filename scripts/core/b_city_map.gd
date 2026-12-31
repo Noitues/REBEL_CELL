@@ -277,14 +277,16 @@ func _building_near(aim: Vector2, reach: int, skip: Dictionary) -> Dictionary:
 				continue
 			var c: Vector2 = Vector2(r.position) + Vector2(r.size) * 0.5
 			var s: float = c.distance_squared_to(aim)
+			# whether it is the nearest comes first: the street beside it takes far longer to look at
+			if s > best_s or (s == best_s and not (r.position.y < (best["lot"] as Vector2i).y or (r.position.y == (best["lot"] as Vector2i).y and r.position.x < (best["lot"] as Vector2i).x))):
+				continue
 			var d: Vector2i = _door_of(r, c, 1)
 			if not _is_street(d):
 				continue
 			if cfg.site_on_straight_run and not fronts_run(r, cfg.site_run_layers):
 				continue
-			if s < best_s or (s == best_s and (r.position.y < (best["lot"] as Vector2i).y or (r.position.y == (best["lot"] as Vector2i).y and r.position.x < (best["lot"] as Vector2i).x))):
-				best_s = s
-				best = {"lot": r.position, "cell": r, "pos": c, "door": d, "bid": "%d:%d" % [r.position.x, r.position.y], "cell_idx": k}
+			best_s = s
+			best = {"lot": r.position, "cell": r, "pos": c, "door": d, "bid": "%d:%d" % [r.position.x, r.position.y], "cell_idx": k}
 	return best
 
 

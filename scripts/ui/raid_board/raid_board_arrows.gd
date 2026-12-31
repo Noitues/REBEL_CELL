@@ -17,6 +17,16 @@ var written := INF:
 		written = v
 		if _arrows != null:
 			(_arrows.material_override as ShaderMaterial).set_shader_parameter(&"written", minf(v, ALL))
+## Our POWER sends them a step further: every way has one more arrow, which comes last.
+var more := false
+## It has come in this frame: each symbol that was turned round has a second arrow, too.
+var added := false
+## How bright the light is with which that one comes (0 to 1).
+var flick := 0.0:
+	set(v):
+		flick = v
+		if _arrows != null:
+			(_arrows.material_override as ShaderMaterial).set_shader_parameter(&"flick", v)
 var _props: RaidBoardProps
 var _model: RaidBoardModel
 var _arrows: MeshInstance3D
@@ -33,6 +43,11 @@ func open(p_model: RaidBoardModel) -> void:
 	if _arrows != null:
 		_arrows.queue_free()
 		_arrows = null
+
+
+## So many metres of a way have the arrows that are there without POWER.
+func without_power() -> float:
+	return look.arrow_step * MOST
 
 
 ## Lit arrows down the streets the `turned` units go back by.
@@ -58,7 +73,7 @@ func lay(turned: Array) -> void:
 			if not done.has(key):
 				done[key] = true
 				var s := look.arrow_step * 0.25
-				while s < long - 2.0 and gone + s < look.arrow_step * MOST:
+				while s < long - 2.0 and gone + s < without_power() + (look.arrow_step if more else 0.0):
 					var part := PencilShapes.trim(line, s, s + 2.0)
 					if part.size() > 1:
 						arrow(st, part[0], (part[part.size() - 1] - part[0]).normalized(), gone + s)
@@ -74,6 +89,9 @@ func lay(turned: Array) -> void:
 	mat.set_shader_parameter(&"tone", look.orders)
 	mat.set_shader_parameter(&"over", _arrow_over())
 	mat.set_shader_parameter(&"written", minf(written, ALL))
+	mat.set_shader_parameter(&"last", without_power())
+	mat.set_shader_parameter(&"flick", flick)
+	mat.set_shader_parameter(&"spark", Palette.STICKER_DIE_CUT.lerp(look.trap_color("FOAM"), 0.5))
 	_arrows.material_override = mat
 	add_child(_arrows)
 

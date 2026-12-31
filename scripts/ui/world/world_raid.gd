@@ -9,6 +9,8 @@ extends Node3D
 const TURN := 800.0
 ## So far (metres) the front runs until the last block of the city is the raid's.
 const FULL := 9000.0
+## The city round a raid has so much of its light when one is down in the street; on the map it is `map_round` of the look.
+const ROUND := 0.85
 
 var stage: RaidBoardStage
 var _world: World
@@ -84,6 +86,7 @@ func _drop() -> void:
 
 func _follow() -> void:
 	_world.show_from(CityPose.of(stage.camera))
+	_give(&"raid_round", lerpf(stage.look.map_round, ROUND, stage.near()))
 
 
 func _mats() -> Array[ShaderMaterial]:

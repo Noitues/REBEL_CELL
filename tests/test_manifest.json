@@ -1,6 +1,14 @@
 {
 	"about": "Measured seconds per test script (median of runs) for tools/run_tests.py shard balancing, and each script's tier: fast = the iteration tier, full = only in the full suite, importer = the Campaign B importer (tools/import_b, runs in the full suite and with --tier importer), deferred = text scale > 1.0 / high contrast / gamepad / colour-blind scripts, skipped by every default run (run_tests.py --tier deferred runs only them). Every test script is listed exactly once (test_suite_integrity.gd). See docs/TEST_SUITE.md.",
 	"scripts": {
+		"res://tests/integration/test_b_run_end_at_hq.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b_city_page.gd": {
+			"seconds": 12.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_life4_traffic.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
@@ -238,15 +246,11 @@
 			"tier": "fast"
 		},
 		"res://tests/integration/test_sc4a_dev_strip.gd": {
-			"seconds": 20.0,
+			"seconds": 69.0,
 			"tier": "fast"
 		},
 		"res://tests/integration/test_b_shop_big_deck.gd": {
 			"seconds": 5.0,
-			"tier": "fast"
-		},
-		"res://tests/integration/test_b_raid_flow.gd": {
-			"seconds": 60.0,
 			"tier": "fast"
 		},
 		"res://tests/integration/test_b_campaign_mouse.gd": {
@@ -255,26 +259,6 @@
 		},
 		"res://tests/integration/test_sc1_hq_screens.gd": {
 			"seconds": 60.0,
-			"tier": "fast"
-		},
-		"res://tests/integration/test_sc2_raid_moments.gd": {
-			"seconds": 60.0,
-			"tier": "fast"
-		},
-		"res://tests/integration/test_m9_raid_end.gd": {
-			"seconds": 40.0,
-			"tier": "fast"
-		},
-		"res://tests/integration/test_raidux1_planner_feedback.gd": {
-			"seconds": 60.0,
-			"tier": "fast"
-		},
-		"res://tests/integration/test_raid_marks_flow.gd": {
-			"seconds": 60.0,
-			"tier": "fast"
-		},
-		"res://tests/integration/test_raid_compact_view.gd": {
-			"seconds": 20.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_marks.gd": {
@@ -542,6 +526,10 @@
 			"tier": "fast"
 		},
 		"res://tests/unit/test_kvg3_spray_split.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fw_wheel_parts.gd": {
 			"seconds": 1.0,
 			"tier": "fast"
 		},
@@ -881,6 +869,10 @@
 			"seconds": 60.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_b_levels.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_b_campaign_save.gd": {
 			"seconds": 300.0,
 			"tier": "full"
@@ -1021,6 +1013,10 @@
 			"seconds": 1.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_card_minute.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_card_icons.gd": {
 			"seconds": 1.0,
 			"tier": "fast"
@@ -1126,10 +1122,6 @@
 			"tier": "fast"
 		},
 		"res://tests/unit/test_critic_stop_chips.gd": {
-			"seconds": 3.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_critic_order_units.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
 		},
@@ -1291,6 +1283,10 @@
 		},
 		"res://tests/unit/test_b_city_map.gd": {
 			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b_city_store.gd": {
+			"seconds": 3.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_b_city_underground.gd": {
@@ -1741,6 +1737,22 @@
 			"seconds": 11.0,
 			"tier": "full"
 		},
+		"res://tests/unit/test_fw_wedge_store.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_quarters.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_first_uses.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_no_stutter.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_world.gd": {
 			"seconds": 5.0,
 			"tier": "fast"
@@ -1801,6 +1813,10 @@
 			"seconds": 3.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_raid_board_in_use.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_raid_parts.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
@@ -1831,6 +1847,18 @@
 		},
 		"res://tests/unit/test_raid_blast.gd": {
 			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_panels_port_rules.gd": {
+			"seconds": 12.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_hq_table.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_panels_port.gd": {
+			"seconds": 40.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_panels_pages.gd": {
@@ -1873,6 +1901,10 @@
 			"seconds": 4.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_city_answer.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_city_campaign.gd": {
 			"seconds": 2.0,
 			"tier": "fast"
@@ -1880,6 +1912,14 @@
 		"res://tests/unit/test_gl_light.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
+		},
+		"res://tests/unit/test_the_climb.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_play_by_mouse.gd": {
+			"seconds": 195.0,
+			"tier": "full"
 		},
 		"res://tests/integration/test_b_stage.gd": {
 			"seconds": 20.0,
@@ -1890,7 +1930,7 @@
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_b_raid.gd": {
-			"seconds": 4.0,
+			"seconds": 75.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_left.gd": {
@@ -1911,10 +1951,6 @@
 		},
 		"res://tests/unit/test_run_end_stage.gd": {
 			"seconds": 15.0,
-			"tier": "fast"
-		},
-		"res://tests/integration/test_b_run_end_at_hq.gd": {
-			"seconds": 40.0,
 			"tier": "fast"
 		},
 		"res://tests/integration/test_b_run_end.gd": {
@@ -1949,6 +1985,10 @@
 			"seconds": 30.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_health_counts.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_old_raid_out.gd": {
 			"seconds": 15.0,
 			"tier": "fast"
@@ -1957,63 +1997,7 @@
 			"seconds": 25.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_raid_from_city.gd": {
-			"seconds": 25.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_b_city_page.gd": {
-			"seconds": 12.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_b_levels.gd": {
-			"seconds": 4.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_city_answer.gd": {
-			"seconds": 4.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_picture_quality.gd": {
-			"seconds": 2.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_raid_b_fought.gd": {
-			"seconds": 40.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_raid_b_campaign.gd": {
-			"seconds": 25.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_panels_port_rules.gd": {
-			"seconds": 12.0,
-			"tier": "fast"
-		},
-		"res://tests/integration/test_panels_port.gd": {
-			"seconds": 40.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_run_end_stage.gd": {
-			"seconds": 15.0,
-			"tier": "fast"
-		},
-		"res://tests/integration/test_b_run_end.gd": {
-			"seconds": 40.0,
-			"tier": "fast"
-		},
-		"res://tests/integration/test_hq_table.gd": {
-			"seconds": 40.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_root_way.gd": {
-			"seconds": 21.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_level_way.gd": {
-			"seconds": 15.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_the_climb.gd": {
 			"seconds": 25.0,
 			"tier": "fast"
 		},
@@ -2035,22 +2019,6 @@
 		},
 		"res://tests/unit/test_raid_b_bag.gd": {
 			"seconds": 20.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_fw_wheel_parts.gd": {
-			"seconds": 1.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_fw_wedge_store.gd": {
-			"seconds": 1.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_first_uses.gd": {
-			"seconds": 1.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_no_stutter.gd": {
-			"seconds": 1.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_b_doors.gd": {
@@ -2079,6 +2047,10 @@
 		},
 		"res://tests/integration/test_b_campaign_end.gd": {
 			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_person_face.gd": {
+			"seconds": 4.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_by_hand.gd": {
