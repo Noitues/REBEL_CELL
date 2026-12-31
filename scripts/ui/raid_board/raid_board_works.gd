@@ -27,6 +27,7 @@ const LOW := 0.7
 const STONES := 6
 ## The lit outline of rubble lies so far behind its stones (metres): one edge round the heap.
 const RUBBLE_BACK := 6.0
+const RUBBLE_EDGE := 1.7
 const STONE_STEP := 17.0
 const ARROWS := 1.6
 
@@ -140,7 +141,7 @@ func show_frame(f: Dictionary, jump: bool) -> void:
 
 func advance(delta: float) -> void:
 	for mat in _slows:
-		RaidBoardParts.light_edge(mat, look.jam, props.low, RaidBoardParts.ROUND, RUBBLE_BACK * look.metre)
+		RaidBoardParts.light_edge(mat, look.jam, props.low, RaidBoardParts.ROUND * RUBBLE_EDGE, RUBBLE_BACK * look.metre)
 	for e: int in _gates:
 		var q: Dictionary = _gates[e]
 		q["t"] = float(q["t"]) + delta

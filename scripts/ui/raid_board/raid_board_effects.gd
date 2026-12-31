@@ -239,7 +239,7 @@ func _goes_up(q: Dictionary, foam: Dictionary) -> void:
 	var at: Vector2 = foam["from"]
 	q["boom"] = Vector3(at.x, at.y, takes("FIRE", at.distance_to(q["from"])))
 	var boom := Vector4(at.x * look.metre, at.y * look.metre, look.boom_wide * look.metre, q["boom"].z)
-	for m: ShaderMaterial in [q["mat"], foam["mat"], q["columns"], q["plumes"]]:
+	for m: ShaderMaterial in [q["mat"], foam["mat"], q["columns"], q["plumes"], (q["band"] as RaidBoardFireBand).material_override]:
 		m.set_shader_parameter(&"boom", boom)
 	for m: ShaderMaterial in [q["mat"], foam["mat"]]:
 		m.set_shader_parameter(&"peak", _peak())
@@ -259,7 +259,7 @@ func ends_at(at: Vector2, wait: float) -> void:
 			continue
 		q["last"] = Vector3(at.x, at.y, float(q["age"]) + wait)
 		var last := Vector4(at.x * look.metre, at.y * look.metre, look.number(&"LAST_WIDE") * look.metre, q["last"].z)
-		for m: Variant in [q["mat"], q["foam"]]:
+		for m: Variant in [q["mat"], q["foam"], (q["band"] as RaidBoardFireBand).material_override]:
 			if is_instance_valid(m):
 				(m as ShaderMaterial).set_shader_parameter(&"last", last)
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"last_blast", look.number(&"LAST_HIGH"))
