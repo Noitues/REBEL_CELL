@@ -178,10 +178,6 @@ func paint_ahead(models: Array) -> void:
 	FwWedgeStore.ahead(models, has)
 
 
-func _exit_tree() -> void:
-	FwWedgeStore.clear()
-
-
 ## Changes the type of one wedge (the only runtime change a wedge takes here): re-bakes that wedge alone and redraws. Returns false
 ## when the index is not an ours wedge. Other wedges keep their bake.
 func retype_wedge(idx: int, new_type: String) -> bool:

@@ -198,7 +198,7 @@ func _bake_faces(ids: Array) -> void:
 		if not is_inside_tree():
 			return
 		if FwCardView.has_art(id):
-			await FwCardView.baked_texture(self, id)
+			FwCardView.baked_texture(self, id)  # all at once: they share out the time of the frames themselves
 
 
 func _hang_lock(way: String) -> void:

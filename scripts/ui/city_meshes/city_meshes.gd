@@ -124,6 +124,13 @@ func close() -> void:
 	_path = ""
 
 
+## Waits until nothing is being built: the program ends, and a job must not outlive what it reads.
+func rest() -> void:
+	while not _jobs.is_empty():
+		_want.clear()  # nothing new after these
+		_wait(_jobs.keys()[0])
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		for kind: String in _jobs:

@@ -578,5 +578,6 @@ func _notification(what: int) -> void:
 		_first.stop()
 	if _session == self:
 		_session = null
+		CityMeshes.of_session().rest()
 	if is_instance_valid(_ink) and _ink.get_parent() == null:
 		_ink.free()  # let go before it was ever on the screen

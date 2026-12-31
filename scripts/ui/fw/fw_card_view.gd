@@ -18,10 +18,11 @@ const BAKE_SPRAY_WAIT := 30
 
 static var _baked: Dictionary = {}   ## card id -> ImageTexture (FW3: a card is drawn once, then shown as one texture)
 
-## So much of a frame goes into the layers of new faces (µs), the last one may run over.
+## So much of a frame goes into new faces (µs), the last piece may run over.
 const LAYERS_US := 5000
 static var _made_in := -1
 static var _made_us := 0
+static var _baking: Dictionary[String, bool] = {}
 
 var card_id: String = ""
 var layout: Dictionary = {}
@@ -171,8 +172,24 @@ static func has_art(id: String) -> bool:
 ## The card baked once to a texture (designer 2026-12-06: cards are baked per card, not redrawn per frame). Renders the view in a
 ## transparent SubViewport under `host`, reads it back and caches the ImageTexture by id. Null when the card is unknown.
 static func baked_texture(host: Node, p_id: String) -> Texture2D:
+	while _baking.has(p_id):  # somebody else is at it
+		await host.get_tree().process_frame
+		if not is_instance_valid(host) or not host.is_inside_tree():
+			return null
 	if _baked.has(p_id):
 		return _baked[p_id]
+	_baking[p_id] = true
+	var tex: Texture2D = await _bake(host, p_id)
+	_baking.erase(p_id)
+	return tex
+
+
+static func _bake(host: Node, p_id: String) -> Texture2D:
+	while not _has_time():
+		await host.get_tree().process_frame
+		if not is_instance_valid(host) or not host.is_inside_tree():
+			return null
+	var begun := Time.get_ticks_usec()
 	var view := FwCardView.new()
 	if not view.build(p_id):
 		view.free()
@@ -183,6 +200,7 @@ static func baked_texture(host: Node, p_id: String) -> Texture2D:
 	sv.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	host.add_child(sv)
 	sv.add_child(view)
+	_made_us += Time.get_ticks_usec() - begun
 	var tree: SceneTree = host.get_tree()
 	for i in BAKE_SPRAY_WAIT:   # KVG3: the stencil layer renders first (a nested viewport), then the card samples it
 		# CRASH1: the host (and with it the viewport and the view) can be freed during any await: look at them only while they are alive.

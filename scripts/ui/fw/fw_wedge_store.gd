@@ -8,6 +8,7 @@ extends RefCounted
 ## What was painted ahead stays for every wheel that shows it, until the next `ahead`.
 static var _made: Dictionary[String, Dictionary] = {}
 static var _late: Array[Dictionary] = []  # no longer wanted, but still in the pool
+static var _ends := false  # `clear` is called when the program ends
 
 
 ## The wedge `wedge` of a wheel round `centre`, by name: the same name is the same picture.
@@ -51,6 +52,9 @@ static func start(centre: Vector2, wedge: Dictionary) -> void:
 	var key := key_of(centre, wedge)
 	if _made.has(key):
 		return
+	if not _ends:
+		_ends = true
+		(Engine.get_main_loop() as SceneTree).root.tree_exiting.connect(clear, CONNECT_ONE_SHOT)
 	var index := int(wedge["index"])
 	var angle := float(wedge["angle_deg"])
 	var type := String(wedge["type"])
