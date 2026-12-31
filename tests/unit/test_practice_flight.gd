@@ -25,7 +25,6 @@ func after_all() -> void:
 func after_each() -> void:
 	Motion.force_live = false
 	PracticeFlight.forced = false
-	PracticeFlight.away = false
 	RunManager.scene_switching_enabled = true
 	AudioDirector.muted = false
 

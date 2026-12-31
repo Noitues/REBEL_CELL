@@ -35,5 +35,5 @@ void fragment() {
 	col += cv_hot(at.xz) * step(y, 0.8);
 	col = cv_home(at.xz, col, 1.2, 0.0);
 	col = cv_haze(col, 1.0 - SCREEN_UV.y, at.xz);
-	ALBEDO = col * (1.0 - cv_hush(at.xz, spot)) + rb_fire(at.xz, rc_time(TIME)) * 0.7;
+	ALBEDO = col * (1.0 - cv_hush(at.xz, spot)) + rb_fire(at.xz, rc_time(TIME)) * 0.7 + cv_alarm(at.xz, col, 1.0);
 }

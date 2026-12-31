@@ -33,7 +33,6 @@ func _run() -> void:
 	var roster := ClosedNotebook.new(tr("ROSTER"))
 	print("nb1w: ROSTER %.1f ms" % await _first_frame_ms(roster))
 	var arch := ClosedNotebook.new(tr("ARCHIVE"), NotebookCoverArt.STYLE_ARCHIVE)
-	arch.fit(BHqScreen.DOOR_COVER, BHqScreen.DOOR_COVER_WORD)
 	print("nb1w: ARCHIVE %.1f ms" % await _first_frame_ms(arch))
 	var slap := ClosedNotebook.new(tr("SLAP STACK"))
 	slap.fit(BOfferView.BOOK_SIZE, BOfferView.BOOK_WORD)

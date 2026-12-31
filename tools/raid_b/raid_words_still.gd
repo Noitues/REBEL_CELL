@@ -4,6 +4,7 @@ extends Control
 
 const DIR := "res://tools/raid_board_lab/fixtures/"
 const SETTLE := 24
+const NEAR := 700.0
 
 
 func _ready() -> void:
@@ -19,7 +20,8 @@ func _ready() -> void:
 	for i in SETTLE:
 		await get_tree().process_frame
 	var f: Dictionary = view.marks.frame()
-	var us: Array = f["units"].filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0).map(func(u: Dictionary) -> int: return int(u["id"]))
+	var trap: Vector2 = view.model.corners[int(f["traps"][0]["corner"])] if not (f["traps"] as Array).is_empty() else Vector2.ZERO
+	var us: Array = f["units"].filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0 and view.model.corners[int(u["corner"])].distance_to(trap) < NEAR).map(func(u: Dictionary) -> int: return int(u["id"]))
 	if not (f["traps"] as Array).is_empty():
 		view.marks.hint(RaidBoardHands.target("corner", int(f["traps"][0]["corner"]), true, "", us))
 	for q: Array in [[Vector2(0.55, 0.55), "TRUCK BROKE THROUGH", Palette.PENCIL_THREAT], [Vector2(0.4, 0.86), "Nobody of ours is near enough to that street", Palette.PENCIL_PLAN]]:

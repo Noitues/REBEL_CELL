@@ -99,6 +99,35 @@ func test_the_street_sends_the_chosen_room() -> void:
 	assert_eq(str(_game.gs.c.street.pos), id, "the second press goes")
 
 
+## Found by the mouse that plays: the empty page frame lay over the street, and only the keys could choose a room.
+func test_a_room_is_chosen_with_the_mouse() -> void:
+	await _play_to(BCampaignState.SCREEN_NETRUN)
+	var street := _game.stage.view
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return not street.entry_active, 10.0), "the street is entered")
+	var id := String(_game.stage.run.options[0])
+	var at := Vector2.INF
+	for y in range(40, 700, 12):
+		for x in range(10, 1270, 12):
+			if at == Vector2.INF and street.overlay.node_at(Vector2(x, y)) == id:
+				at = Vector2(x + 6, y + 6)
+	assert_ne(at, Vector2.INF, "the room is in the picture")
+	var own := gut.get_parent()  # the test's own window lies over the game
+	while own != null and not own is CanvasLayer:
+		own = own.get_parent()
+	if own != null:
+		(own as CanvasLayer).hide()
+	for down: bool in [true, false]:
+		var b := InputEventMouseButton.new()
+		b.button_index = MOUSE_BUTTON_LEFT
+		b.pressed = down
+		b.position = at
+		b.global_position = at
+		get_viewport().push_input(b, true)
+	if own != null:
+		(own as CanvasLayer).show()
+	assert_eq(String(street.selected_id), id, "the press reaches the house")
+
+
 func test_a_run_is_taken_up_again_in_its_room() -> void:
 	await _play_to(BCampaignState.SCREEN_FIGHT)
 	_game.stage.leave()

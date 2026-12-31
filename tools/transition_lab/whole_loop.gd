@@ -41,6 +41,7 @@ func _ready() -> void:
 			auto = true
 		elif a.begins_with("--from="):
 			from = a.trim_prefix("--from=")
+	FrameWatch.start(get_tree())
 	await get_tree().process_frame
 	world.lend(self)
 	CityMeshes.of_session().open(CityLabCampaign.CITY, RaidBoardView.LOOK)
@@ -287,6 +288,7 @@ func _go_on() -> void:
 
 
 func came_to(part: String) -> void:
+	FrameWatch.part(part)
 	reached.emit(part)
 
 

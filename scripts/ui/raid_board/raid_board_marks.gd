@@ -272,7 +272,7 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 	_now = f
 	_late = {}
 	_walk_each = 0.0
-	rings = _rings_of(f)
+	rings = to_come(f)
 	_walks.clear()
 	_cleared = false
 	_walked = 1.0
@@ -1066,7 +1066,7 @@ func ring_at(g: int) -> Vector2:
 
 
 ## The groups that are still to come and that the player knows of.
-func _rings_of(f: Dictionary) -> Array[int]:
+func to_come(f: Dictionary) -> Array[int]:
 	var out: Array[int] = []
 	var known: Array = f.get("groups_known", [])
 	for u: Dictionary in f["units"]:

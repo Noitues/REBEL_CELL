@@ -790,6 +790,17 @@ func _look_rect() -> Rect2:
 	return Rect2(_c - Vector2(side, side) * 0.5, Vector2(side, side))
 
 
+## The middle of the kit's place `slot_id` (the core or a large one), on this control.
+func middle_of(slot_id: String) -> Vector2:
+	var at: Array = TalentWheelLook.slot(slot_id)["picto"]["centre"]
+	return _c + Vector2(float(at[0]), float(at[1])) * game_px()
+
+
+## How many px one px of the kit's drawing takes here.
+func game_px() -> float:
+	return _k / TalentWheelLook.GAME_PER_REF
+
+
 func _draw_paint() -> void:
 	if _paint_tex != null and _k > 0.0:
 		_paint_node.draw_texture_rect(_paint_tex, _look_rect(), false)

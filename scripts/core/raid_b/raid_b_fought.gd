@@ -14,6 +14,7 @@ const WHY_NOT_OVER := "The raid is not over."
 const WHY_AFTER := "This is not said after a raid."
 
 static var _ground: RaidBGround = null
+static var _city: RaidBWorld = null
 
 
 ## The ground of the one city, made once and never changed after that.
@@ -22,6 +23,13 @@ static func ground() -> RaidBGround:
 		var rules := load(RaidBGroundData.CONFIG_PATH) as RaidBGroundData
 		_ground = RaidBGround.new(RaidBCity.new(RaidBoardCity.read(CITY), rules), rules)
 	return _ground
+
+
+## The districts of the one city, drawn once and never changed after that.
+static func city() -> RaidBWorld:
+	if _city == null:
+		_city = ground().the_city()
+	return _city
 
 
 ## Moves as the raid takes them, from their text: JSON knows only floats, a raid only whole numbers.
@@ -43,7 +51,7 @@ static func take(gs: BCampaignSession, moves: Array[Dictionary]) -> String:
 	var now := reads.waiting(gs, last)
 	if now == null:
 		return WHY_NONE
-	var w := ground().the_city()
+	var w := city()
 	var order := next.order(w, now.stand, now.kind, now.hard)
 	if order == null:
 		return WHY_NO_WAY
@@ -56,9 +64,14 @@ static func take(gs: BCampaignSession, moves: Array[Dictionary]) -> String:
 	if raid.state.phase != RaidBState.Phase.DONE:
 		return WHY_NOT_OVER
 	var numbers := load(RaidBAfterData.CONFIG_PATH) as RaidBAfterData
+	var kept: Array[String] = []
+	for move in moves:
+		if move["do"] == KEEP:
+			kept.append(move["work"]["kind"])
+	RaidBAfter.count(numbers, raid.state, kept)
 	var after := RaidBAfter.close(next, numbers, now.stand, raid.state, now.is_extra)
 	# with nothing kept and no wreck there is nothing that could stay: then nobody need ask what the raid after this one would be like
-	if not after.is_over() and (not after.wrecks.is_empty() or moves.any(func(q: Dictionary) -> bool: return q["do"] == KEEP)):
+	if not after.is_over() and not (kept.is_empty() and after.wrecks.is_empty()):
 		var then := reads.following(gs, last)
 		var following := next.order(w, after.stand, then.kind, then.hard)
 		if following != null:
