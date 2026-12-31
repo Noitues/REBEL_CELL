@@ -1,5 +1,17 @@
 # Report: fight (newest first)
 
+## 2026-12-31, later: `b89f1ecdb` = `74e3d841b` + one colour from the Palette (take this one)
+
+Lint test green. I have read your three messages of 09:18, 09:37 and 09:47. My `74e3d841b` touches `fw_fight_ui.gd`, `fw_fight_view.gd` and nothing else near world's eight: the labels' making moved from `FwFightView._plate_text` to `FwFightUi.plate_label`, so that the runner's card uses the same. If world's `fw_fight_ui.gd` conflicts, keep both. I keep off the eight until batch 27.
+
+**The port's own raid screens: what can go** (counted from who refers to whom, with `b_raid_view.gd` taken away; nothing deleted)
+
+- **31 scripts, 11 780 lines, all under `scripts/ui/raid/`.** `b_raid_`: view, board, corp_card, end, facts, moments, roster, shelf, stage, talent_panels, work_order. `look/`: raid_board_look, raid_crew_look, raid_crew_states, raid_facts_look, raid_legend, raid_look_skin, raid_noir_layer, raid_strip_look, raid_work_order_look. `noir/`: all eleven.
+- **Seven have to stay:** `b_raid_look`, `b_raid_place_model`, `look/raid_glyphs`, `raid_look`, `raid_look_marks`, `raid_stop_marks`, `raid_stop_marks_layer`. The port's map behind NETWORK, the class pick and the HQ screens use them.
+- **To change with it:** `b_game.gd` (three rows of VIEW_PATHS and `is BRaidView`), `b_map_view.gd:1315` (`STEP_BRIEF`), `kit/moves_b.gd`; about 23 test scripts and 21 lab scripts name these files. I have not looked at each test: those for rules should stay.
+- **A door may still be open:** SCREEN_RAID and SCREEN_AFTER still lead to `BRaidView` in `b_game.gd`. A save made in the middle of an old raid would open there. That needs an answer before anything is deleted.
+- Not counted: shaders in `shaders/raid_noir` and pictures that only these screens use.
+
 ## 2026-12-31, latest: the blue bar is out of the netrun; hub batch 26 merged: `74e3d841b` (take this one)
 
 It contains the spin (`881dac4d8`). About 100 related scripts green on the merged state, compile check clean, no full run. Pictures: `films/netrun_before_after.jpg` (left before, right now; the two shops are different offers), `films/incident_report.jpg`.
