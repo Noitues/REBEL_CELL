@@ -1,5 +1,20 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31, finished: the old HQ screen and the weapons screen are gone, `claude/helper-panels` at 0bd91fa41
+On top of 0cbef41d7 with answer's 3ecc72698. If batch 26 is closed, take it for 27; 0cbef41d7 stands by itself.
+
+**For batch 26: take answer's 3ecc72698, not dcf1f394e alone.** dcf1f394e fails the colour rule (`test_visual_lint_static`: colours written in `hq_table_look.gd`, `hq_root_page.gd`, `hq_wheel.gd`); 3ecc72698 mends it.
+
+- Gone: `BHqScreen`, `BWeaponsScreen`, the scene, the drawing scripts, shaders, look files and picture only they used, six test scripts, nine single tests, four capture tools; about 8,000 lines.
+- MARKET leads to the ARMORY on the table from everywhere, also from the workshop screens' door.
+- New test: the price on the WAR CHEST page is the price the move charges (BLACK BUDGET). Only the old screen's test held that.
+- `docs/CURRENT.md`: its row says "deleted".
+- Checked at ce4deefa8 against 66be1ee71: 492 selected tests, 1 failing, 1 pending. The one was a list in `test_stfx2_every_sticker` that still named a deleted file; 0bd91fa41 takes it off, and that script passes (9 tests). The wide check was not run again after that one line. The 12 trimmed capture tools load; none was run for pictures.
+
+**For you to decide:** `BTalentsScreen` has no door in the game any more; only a test and a capture tool open it. My pick: it goes too, once I have seen that its pick at the aftermath is covered elsewhere. I leave it until you say so.
+
+Open: the talents' stencils on the person's page; they are not in dcf1f394e or 3ecc72698, so I wait for answer's hash.
+
 ## 2026-12-31, finished, for batch 26: your two decisions, `claude/helper-panels` at 0cbef41d7
 The hub 561ea7fa9 (batch 25) is merged in, city's side taken in `b_city_page.gd`; 15 files differ from the hub.
 Checked against 561ea7fa9: parse, smoke and rules clean; 447 selected tests, 0 failing, 1 pending.
