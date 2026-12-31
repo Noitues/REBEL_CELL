@@ -21521,6 +21521,11 @@ Open questions for the designer:
 - The city has its houses to the edge of the picture, beside the panels too (`detail_far`, `far_light`).
 - The city shows their real way before DEFEND as soon as it is found, and none before that.
 - While the camera stays down for the second half of a combo STEP is there: the player may go on without it. When a round begins the camera comes up at once.
+- At DEFEND that line goes solid where it lies; no other is drawn. The lamps stay out and the Heat line keeps its mark.
+- In every close picture a house between the camera and a unit sinks as the unit comes behind it (`keep_in_sight`), so nobody runs out of sight.
+- While the camera stays down for the second half of a combo STEP is there: the player may go on without it. When a round begins the camera comes up at once.
+- `test_raid_by_hand` plays a won and a lost raid with real presses from DEFEND back to the city; a press that does nothing is a failure (full tier, 5 minutes).
+- Their report ends with one line for each named combo and how often it was made (`RaidBTally`).
 - The stops near the site, at its door, for a roadblock to move and for somebody who is freed ring whom they are about; no word goes with them.
 
 ## 2026-12-31 - The raid board on live rules: STEP, stops and words (group "cityraid")
