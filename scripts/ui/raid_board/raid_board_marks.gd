@@ -198,7 +198,7 @@ var _ways_in: RaidBoardModel
 var _stirs := 0.0  # seconds all of the map is still drawn in every picture (`stir`)
 var _drawn_for: Array = []  # what it was drawn for last
 var _afresh := true  # everything on the map lies elsewhere than in the picture before, or is another frame's
-var _moved := true
+var _happened := true
 var _happens := true  # something may still move on it
 var _shown_features := PackedVector2Array()  # where the features are (px)
 var _by_pointer: Array[int] = []
@@ -1371,8 +1371,8 @@ func _see_what_moves(delta: float) -> void:
 			stir(ANSWERS)  # a part may answer it
 		_drawn_for = here
 	var moves := _stirs > 0.0 or _walked < 1.0 or not _peels.is_empty() or not _beats.is_empty() or not _doomed.is_empty() or stage.props.arrows.flick > 0.0
-	_happens = moves or _moved  # one picture more, for where it comes to rest
-	_moved = moves
+	_happens = moves or _happened  # one picture more, for where it comes to rest
+	_happened = moves
 	_stirs -= delta
 
 
