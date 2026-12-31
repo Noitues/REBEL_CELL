@@ -1968,6 +1968,9 @@ and daemons in kept events, `MapGraph`, and the `RaidResolver` name collision); 
   for good (`node_selected("")`): it took one press instead of two to go in afterwards.
 - The boss's room at the crown has a light of its own (`helix.last`: white-mint, the brightest room, `RoomLock.light_room`) over the one every fight has. A rack on the way says RACK, only a
   run's last one TARGET; the crown says BOSS. The memo asks GO IN (BREACH is an enemy's wheel). The bridges of a length that is out carry its thin lime line.
+- What was done in a room stands along its side walls while it is fought in (`RoomStory`, laid by `RoomLock`): a fight's room two tanks, one burst and its worm gone; an elite's and the
+  boss's a cage bent open from inside and a stretcher with torn straps; a rack's a wall of samples, one drawer out. Nothing of a human shape. A hall with a lock in it stays bare of its kind's
+  own things, also when the camera's hall is opened anew: they stood before the ring in the climb.
 - The boss's warning is a stolen Solace memo with black bars (`HelixBossMemo`), beside the crown while the crown is picked. It needs `HqFacts`; without them there is none.
 - The run begins at `HqPose.gate()`, the picture H1 ends in; it waits for the street there. Frames, pencil and ROUTE of every World street wait until it is built.
 - THE BLOOM climbs the strands as high as its front stands in the run (`GenomeCore.set_bloom`). A Ward rest has the hall of a rest room (the map has it as an ordinary room with a mark).

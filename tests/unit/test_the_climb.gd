@@ -94,7 +94,10 @@ func test_fewer_rungs_have_their_places_too_and_too_many_say_so() -> void:
 func test_a_power_that_burns_is_red_where_we_climb_and_one_that_is_out_is_dark() -> void:
 	var view := await _stand_after(5)
 	assert_eq(view.powers.facts.powers.size(), HelixPowers.LENGTHS, "the campaign itself says what the boss has")
-	assert_eq(view.powers.facts.powers.map(func(p: Dictionary) -> bool: return not p["out"]), CityCampaign.of(_game.gs, {}).model.powers, "as the city shows them")
+	var places := {}
+	for i in range(CityViewModel.HOME, CityViewModel.THEIRS + 1):
+		places[i] = {"name": "P%d" % i, "at": Vector2(i, 0)}
+	assert_eq(view.powers.facts.powers.map(func(p: Dictionary) -> bool: return not p["out"]), CityCampaign.of(_game.gs, places).model.powers, "as the city shows them")
 	view.tell(_boss([0, 1, 4]))
 	var core := World.of_session().core
 	var here := view.powers.length_at(float(view.climb().rooms()[_options()[0]]["floor"]))
@@ -127,6 +130,26 @@ func test_in_at_a_window_the_hall_is_the_fights_place() -> void:
 	view.select(id)
 	assert_true(_game.view is FwFightScreen)
 	assert_eq(view.room_now(), (view.rig as HelixRouteRig).halls[id])
+
+
+func test_a_room_with_a_lock_stays_bare_of_its_own_things_and_the_lock_tells_a_story() -> void:
+	var hall := WorldRoom.alone(RoomMaterial.FIGHT_KIND, false, "solace")
+	add_child_autofree(hall)
+	var full := hall.hall.mesh.get_faces().size()
+	var lock := RoomLock.hang_in(hall, 16.0 / 9.0, false)
+	var bare := hall.hall.mesh.get_faces().size()
+	assert_lt(bare, full)
+	hall.set_bare(false)  # the camera's hall is opened anew while the lock hangs in it
+	assert_eq(hall.hall.mesh.get_faces().size(), bare)
+	lock.take_down()
+	assert_eq(hall.hall.mesh.get_faces().size(), full, "its things are back when the lock has gone")
+	var seen: Array[int] = []
+	for of: Array in [["router", false], ["router", true], ["server_rack", false]]:
+		var kit := LockKit.new()
+		RoomStory.lay(kit, of[0], of[1], Vector2(3.66, 3.56), 2.6, Color.WHITE)
+		var n := kit.commit().get_faces().size()
+		assert_does_not_have(seen, n, "every kind of room has its own")
+		seen.append(n)
 
 
 func test_before_the_crown_the_last_room_shuts_and_its_lock_is_the_fights() -> void:
