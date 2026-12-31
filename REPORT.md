@@ -1,5 +1,9 @@
 # Reports of the raid-clock helper, newest first
 
+## 04 SPILL is built (WIP, 7b4e90286)
+Left still: the front wheel is in the post of the stall, the post is bent and breaking, no gap between them. Right still: the bike lies on its side, the striped cloth lies on its nose, the next post sticks through the cloth. The camera now stands beside the road (it turns for this combo), so nothing is before the contact. The long plate and the lying post are out.
+The stall that breaks is `RaidBoardBrokenStall`; it stands in for the stall of the MARKET only while the camera is there. Before a plain roadblock the bike strikes and falls without a cloth (not filmed yet). `test_raid_blast` 27 of 27 alone. The whole raid set has not run yet. Stills: `films/round5/after/04a, 04b`. Next: 07 MARKET DAY.
+
 ## 02 ROADBLOCK FOR GOOD is built (WIP, 2228183ac)
 Left still: the truck is in the side of the container, its tail stands high, its bonnet is still flat. Right still: the tail has come down, the bonnet stands up before the windscreen, the container is bent in and pushed (scrape marks show it). Dust only behind the container, bits to both sides of the nose, no lamp post before it, the trooper stands clear.
 The container no longer lands on the cab: it lands, and the truck drives into it. `test_raid_above` 27 of 27 alone. The whole raid set has not run yet. Stills: `films/round5/after/02a, 02b` beside `before`; 01b CRUSH is new too (wider line). Next: 04 SPILL.
