@@ -144,11 +144,11 @@ func test_a_room_with_a_lock_stays_bare_of_its_own_things_and_the_lock_tells_a_s
 	lock.take_down()
 	assert_eq(hall.hall.mesh.get_faces().size(), full, "its things are back when the lock has gone")
 	var seen: Array[int] = []
-	for of: Array in [["router", false], ["router", true], ["server_rack", false]]:
+	for of: Array in [["router", false], ["router", true], ["server_rack", false], ["router", false, 1], ["router", false, 2]]:
 		var kit := LockKit.new()
-		RoomStory.lay(kit, of[0], of[1], Vector2(3.66, 3.56), 2.6, Color.WHITE)
+		RoomStory.lay(kit, of[0], of[1], Vector2(3.66, 3.56), 2.6, Color.WHITE, of[2] if of.size() > 2 else 0)
 		var n := kit.commit().get_faces().size()
-		assert_does_not_have(seen, n, "every kind of room has its own")
+		assert_does_not_have(seen, n, "every kind of room has its own, and three fights in turn")
 		seen.append(n)
 
 
@@ -217,7 +217,7 @@ func test_before_the_crown_the_last_room_shuts_and_its_lock_is_the_fights() -> v
 			break
 		_game.apply_intent(BJumpDriver.MOVE_CONTINUE)
 	assert_ne(_game.gs.c.screen, BCampaignState.SCREEN_FIGHT, "a lost last fight goes on to its page")
-	assert_true(_game.view != null or _game.ending.stage != null, "its page, or the end of the run in the picture")
+	assert_true(_game.ending.stage.place is EndCore, "seen where they fell, at the head of the Core: no page over it")
 
 
 func test_out_of_the_last_room_again_it_is_gone() -> void:

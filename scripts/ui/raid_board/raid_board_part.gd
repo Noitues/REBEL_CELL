@@ -140,9 +140,25 @@ func turns() -> int:
 	return 0
 
 
+## How far (degrees) the camera turns from where it stands in the street for a look with "behind": those it is about show it their backs. INF: this
+## part does not mind.
+func behind() -> float:
+	return INF
+
+
 ## What the loop of combo `combo` goes round down in the street (city points), when that is not the units that are still there.
 func loop_round(_combo: Dictionary) -> PackedVector2Array:
 	return PackedVector2Array()
+
+
+## Whether that loop leans as those points lie, and goes round what stands on them, whole.
+func loop_leans() -> bool:
+	return false
+
+
+## Over which city point the name of combo `combo` hangs; Vector2.INF: over the middle of its loop.
+func named_over(_combo: Dictionary) -> Vector2:
+	return Vector2.INF
 
 
 ## The city points a cue means by `look` `what`, for a word the view does not know.

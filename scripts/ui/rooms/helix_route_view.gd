@@ -100,6 +100,17 @@ func last_lock() -> RoomLock:
 	return last_room.lock
 
 
+func has_room() -> bool:
+	return is_instance_valid(last_room) or super()
+
+
+## The last room as it is; from now on whoever asks owns it (the end of the campaign plays in it).
+func give_last_room() -> HqLastRoom:
+	var out := last_room
+	last_room = null
+	return out
+
+
 func _drop_last() -> void:
 	if is_instance_valid(last_room):
 		last_room.queue_free()

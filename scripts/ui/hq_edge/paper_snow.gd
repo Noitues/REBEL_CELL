@@ -36,15 +36,10 @@ func setup(world: World, look: HqEdgeLookData) -> void:
 		var from := Vector3(GenomeCore.SITE.x, rng.randf_range(0.12, 0.95) * world.core.top(), GenomeCore.SITE.y) + side * rng.randf_range(-0.45, 0.45) * world.core.look.wide
 		var deep := NEAR * pow(FAR / NEAR, pow(rng.randf(), 0.62))
 		var to := eye + (ahead + side * rng.randf_range(-0.72, 0.72) - high * rng.randf_range(0.44, 0.7)) * deep
-		_sheets.append({"from": from * _metre, "to": to * _metre, "lift": rng.randf_range(-0.03, 0.17), "at": rng.randf() * look.snow_tail if i % 7 == 0 else pow(rng.randf(), 1.7) * look.snow_leaves,
+		_sheets.append({"from": from * _metre, "to": to * _metre, "lift": rng.randf_range(-0.03, 0.17), "late": i % 7 == 0, "at": rng.randf() * look.snow_tail if i % 7 == 0 else pow(rng.randf(), 1.7) * look.snow_leaves,
 			"long": look.snow_falls * rng.randf_range(1.0, 1.9), "turn": rng.randf() * TAU, "spin": rng.randf_range(-5.0, 5.0), "tumble": rng.randf_range(3.0, 8.0),
 			"sway": rng.randf_range(0.01, 0.06), "deep": deep})
 	_sheets.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["deep"] > b["deep"])
-
-
-## When the last sheet is out of the picture (seconds).
-func length() -> float:
-	return _look.snow_from + _look.snow_tail + _look.snow_falls * 1.9
 
 
 ## Shows the papers `t` seconds in.
@@ -58,7 +53,10 @@ func _draw() -> void:
 	var tall := _cam.viewport.x * share.x * 0.5 / tan(deg_to_rad(HqPose.far().lens) * 0.5)
 	var eye := _cam.eye()
 	for s in _sheets:
-		var k := (_t - float(s["at"])) / float(s["long"])
+		var since := _t - float(s["at"])
+		if s["late"] and since > 0.0:
+			since = fmod(since, _look.snow_tail)
+		var k := since / float(s["long"])
 		if k <= 0.0 or k >= 1.0:
 			continue
 		# out of the window at once; then its way and its size grow evenly on the screen, so it comes at us

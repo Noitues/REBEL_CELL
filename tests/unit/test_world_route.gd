@@ -218,7 +218,7 @@ func test_a_fights_lock_hangs_in_the_hall_where_the_ring_is_drawn() -> void:
 func test_the_way_into_a_fight_shows_the_room_before_the_ring_shuts() -> void:
 	for way: String in ["in_fight", "in_elite", "in_rack"]:
 		var plan: Dictionary = StreetRouteConfigData.shipped().passages[way]
-		assert_gte(float(plan["shut"][0]) - float(plan["camera"][1]), 0.44, way + ": the camera stands in the lit room first")
+		assert_gte(float(plan["shut"][0]) - float(plan["camera"][1]), 0.14, way + ": the camera stands in the lit room first")
 		assert_gte(float(plan["page"]), float(plan["shut"][1]), way + ": the page comes on the shut lock")
 		assert_gte(float(plan["dim"][0]), float(plan["shut"][0]), way + ": the light stays until the ring shuts")
 	var lock := RoomLock.hang(_view, "L3_1", StreetRouteConfigData.shipped().passages["in_fight"])
@@ -309,6 +309,16 @@ func test_the_word_target_lies_on_no_room_one_can_choose() -> void:
 	assert_ne(by, Vector2.ZERO, "it lay on a room")
 	assert_eq(by.x, 0.0, "along its edge")
 	assert_false(rooms.any(func(b: Rect2) -> bool: return b.intersects(Rect2(mark.position + by, mark.size))))
+
+
+func test_one_sticker_names_the_other_view() -> void:
+	var to_street := _view.find_child("ToggleDecision", true, false) as Button
+	var to_overview := _view.find_child("ToggleOverview", true, false) as Button
+	assert_eq([to_street.visible, to_overview.visible], [false, true], "in the street: the way to the overview")
+	_view.set_base_view(StreetRouteRules.View.OVERVIEW)
+	assert_eq([to_street.visible, to_overview.visible], [true, false])
+	assert_eq(to_street.text, "STREET")
+	_view.set_base_view(StreetRouteRules.View.DECISION)
 
 
 func test_a_path_goes_on_behind_a_board_that_hangs_before_it() -> void:

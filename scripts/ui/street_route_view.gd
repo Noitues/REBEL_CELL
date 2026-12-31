@@ -121,7 +121,6 @@ func _build_toggle() -> void:
 	_toggle_dec = _toggle_word("DECISION")
 	_toggle_dec.name = "ToggleDecision"
 	_toggle_dec.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # the text is translated once, here
-	_toggle_dec.text = tr("DECISION")
 	_toggle_dec.toggle_mode = true
 	_toggle_dec.pressed.connect(set_base_view.bind(StreetRouteRules.View.DECISION))
 	box.add_child(_toggle_dec)
@@ -129,7 +128,6 @@ func _build_toggle() -> void:
 	_toggle_ov.name = "ToggleOverview"
 	_toggle_ov.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_toggle_ov.tooltip_auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_toggle_ov.text = tr("OVERVIEW")
 	_toggle_ov.toggle_mode = true
 	_toggle_ov.tooltip_text = tr("Z flips between OVERVIEW and DECISION.")
 	_toggle_ov.pressed.connect(set_base_view.bind(StreetRouteRules.View.OVERVIEW))
@@ -138,7 +136,9 @@ func _build_toggle() -> void:
 
 
 func _toggle_word(_word: String) -> Button:
-	return Button.new()
+	var b := Button.new()
+	b.text = _word
+	return b
 
 
 func _sync_toggle() -> void:
@@ -551,6 +551,11 @@ func power_cut_now() -> float:
 ## How far the street round the passage's room is without power now.
 func passage_power_now() -> float:
 	return _hover_k if _pass_room != "" else 0.0
+
+
+## The passage's room in `k` times the light `passage_light` gave it, over what a room may have else. Only a hall of the World can.
+func passage_shine(_k: float) -> void:
+	pass
 
 
 ## The passage's room answers: `k` times its resting light.

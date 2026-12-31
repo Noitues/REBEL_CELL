@@ -48,7 +48,7 @@ func _run() -> void:
 	arch.fit(Vector2(280.0, 340.0), 1.0)
 	await _shot(arch, "archive_big")
 	var shop := ClosedNotebook.new(tr("SLAP STACK"))
-	shop.fit(BOfferView.BOOK_SIZE, BOfferView.BOOK_WORD)
+	shop.fit(Vector2(360, 222), 2.6)
 	await _shot(shop, "slap_shop")
 	var fight := ClosedNotebook.new(tr("SLAP STACK"))
 	fight.fit(BGame.fight_cover_size(), 1.0)

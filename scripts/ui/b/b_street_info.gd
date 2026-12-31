@@ -85,7 +85,7 @@ static func card(gs: BCampaignSession, n: StreetNodeState) -> Dictionary:
 		elif n.type != StreetNodeState.T_BOSS:
 			rows.append(_t(TranslationServer.translate("Win: pick 1 of %d payloads.")) % StreetSession.OFFER_CARDS)
 		if mid_rack:
-			rows.append(_t(TranslationServer.translate("+%d run health, not over the max.")) % K.lv("rackHeal"))
+			rows.append(_t(TranslationServer.translate("+%d run health, not over the max.")) % roundi(K.lv("rackHeal") * FwStreetAdapter.integrity_per_health(s)))
 		if n.is_elite():
 			rows.append(_t(TranslationServer.translate("IMPLANT  .  PICK 1 OF %d")) % StreetSession.IMP_CHOICES)
 		if n.type == StreetNodeState.T_ELITE or mid_rack:
@@ -93,7 +93,7 @@ static func card(gs: BCampaignSession, n: StreetNodeState) -> Dictionary:
 	elif n.type == StreetNodeState.T_SHOP:
 		rows.append(_t(TranslationServer.translate("Spend credits on payloads, implants and upgrades.")))
 	elif n.type == StreetNodeState.T_EVENT:
-		rows.append(_t(TranslationServer.translate("+%d run health, not over the max, or an implant, or an upgrade.")) % K.lv("termHeal"))
+		rows.append(_t(TranslationServer.translate("+%d run health, not over the max, or an implant, or an upgrade.")) % roundi(K.lv("termHeal") * FwStreetAdapter.integrity_per_health(s)))
 	var place: String = n.place.to_upper()
 	var fin: StreetNodeState = final_node(s)
 	var out: Dictionary = {"title": BWords.node_word(n.type), "sub": place, "rows": rows, "onward": onward_kinds(s, n)}

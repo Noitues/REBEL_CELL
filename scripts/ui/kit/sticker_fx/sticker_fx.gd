@@ -93,6 +93,8 @@ func _ready() -> void:
 	add_child(_dust)
 	MotionSkip.register_passive(self)
 	set_process(false)
+	if visible:
+		_wake()
 
 
 func _mesh_node(pass_mode: int) -> MeshInstance2D:
@@ -317,7 +319,7 @@ func _refresh() -> void:
 		sm.a = 0.0 if (active and hides_host) else 1.0
 		_host.self_modulate = sm
 	visible = active and has_art()
-	if not visible:
+	if not visible or _stage == null:  # set before it is in the tree: `_ready` shows it
 		return
 	var pose: Dictionary = state.pose()
 	var q: float = state.q()
