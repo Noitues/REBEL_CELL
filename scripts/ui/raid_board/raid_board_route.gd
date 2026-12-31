@@ -284,10 +284,14 @@ func by_hand(px: PackedVector2Array, seed: int) -> PackedVector2Array:
 	var step := HAND_STEP * _marks.k()
 	var long := PencilShapes.length_of(px)
 	var out := PackedVector2Array([px[0]])
-	for i in range(ceili(long / step) - 1, 0, -1):
-		var d := long - i * step
-		var way := (RaidBoardMarks.along(px, d + step) - RaidBoardMarks.along(px, d - step)).normalized()
-		var p := RaidBoardMarks.along(px, d)
+	var steps := ceili(long / step)
+	var far := PackedFloat64Array()
+	for i in range(steps, -1, -1):
+		far.append(long - i * step)
+	var on := RaidBoardMarks.alongs(px, far)
+	for i in range(1, steps):
+		var way := (on[i + 1] - on[i - 1]).normalized()
+		var p := on[i]
 		var at := _marks.stage.city_point(p)
 		out.append(p + way.orthogonal() * (sin((at.x + at.y * 0.7) * TAU / WAVES.x + seed) + 0.6 * sin((at.y - at.x * 0.6) * TAU / WAVES.y + seed * 2.0)) * HAND_DRIFT * _marks.k())
 	out.append(px[px.size() - 1])
@@ -315,8 +319,12 @@ func round_models(lines: Array[PackedVector2Array]) -> Array[PackedVector2Array]
 		var run := PackedVector2Array()
 		var long := PencilShapes.length_of(line)
 		var steps := maxi(1, ceili(long / (r * 0.12)))
+		var far := PackedFloat64Array()
 		for i in steps + 1:
-			var p := RaidBoardMarks.along(line, long * i / steps)
+			far.append(long * i / steps)
+		var on := RaidBoardMarks.alongs(line, far)
+		for i in steps + 1:
+			var p := on[i]
 			var free := true
 			for at in near:
 				if p.distance_to(at) <= r:

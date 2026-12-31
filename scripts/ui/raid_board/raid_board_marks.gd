@@ -2785,6 +2785,26 @@ static func along(way: PackedVector2Array, d: float) -> Vector2:
 	return way[0]
 
 
+## The same for many lengths, each no less than the one before: `way` is gone along once.
+static func alongs(way: PackedVector2Array, far: PackedFloat64Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	out.resize(far.size())
+	if way.size() < 2:
+		if way.size() == 1:
+			out.fill(way[0])
+		return out
+	var i := 1
+	var gone := 0.0
+	var l := way[0].distance_to(way[1])
+	for n in far.size():
+		while far[n] - gone > l and i < way.size() - 1:
+			gone += l
+			i += 1
+			l = way[i - 1].distance_to(way[i])
+		out[n] = way[i - 1].lerp(way[i], clampf((far[n] - gone) / maxf(l, 0.001), 0.0, 1.0))
+	return out
+
+
 ## Unit `u` as it is held now: until the frame's effect has reached it, as it was before.
 func held(u: Dictionary) -> Dictionary:
 	return _was[int(u["id"])] if since(u) < 0.0 else u
