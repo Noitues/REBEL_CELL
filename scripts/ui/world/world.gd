@@ -382,7 +382,6 @@ func _process(delta: float) -> void:
 			_early = not _first.step()
 			if not _early:
 				_first = null
-			_view.render_target_update_mode = SubViewport.UPDATE_ONCE if _early else SubViewport.UPDATE_WHEN_VISIBLE
 		return
 	if _home_house != null and _home != Vector2.INF and CityMeshes.of_session().is_home_ready(_home) and not _view.has_node("Home"):
 		_house_warming()

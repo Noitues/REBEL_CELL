@@ -1,7 +1,7 @@
 # How fast does the game run on your computer?
 
-One command, about five minutes, nothing to press. It plays the game by itself and watches four pictures for a minute each: the **city**, a **street**, a
-**fight** and the **raid board**.
+One command, about six minutes, nothing to press. It plays the game by itself and watches five things for a minute each: the **city**, a **street**, a
+**fight**, the **raid board** at rest and the raid board while **its turn** plays.
 
 Close the game and other heavy programs. Open a terminal in the project's folder and give this one line:
 
@@ -26,4 +26,9 @@ about you or the computer.
 
 If a row is slow, try the same with `-- --edges=2x` or `-- --edges=2x --picture=70` at the end of the line: the same choices as in Options, Display.
 
-The four pictures stand still, apart from what moves in them by itself. How the **flights** between them run is measured by the longer command in `WORLD_COST.md`.
+Under the table stands for every row with jerks **in which second** they came, and for the ten longest what the time went into: `game` (our scripts), `draw`
+(drawing; "programs waited for" says that the card's driver had to build something first), `rest` (showing the picture, the window system).
+
+The window is 1920 x 1080 whatever the game's settings say; another size: `-- --window=2560x1440`.
+
+The first four stand still, apart from what moves in them by itself. How the **flights** between them run is measured by the longer command in `WORLD_COST.md`.
