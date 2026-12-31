@@ -444,6 +444,11 @@ func held_at() -> PackedVector2Array:
 ## Seconds since the frame's effect reached unit `u`, negative while it is on its way there; INF when nothing new comes to it.
 func since(u: Dictionary) -> float:
 	var id := int(u["id"])
+	if _was.has(id) and is_same(_due, _now):
+		for p in parts:
+			var met := p.met(u)
+			if met != INF:
+				return met
 	if not caught.has(id) or not _was.has(id) or not is_same(_due, _now):
 		return INF
 	var at: Vector2 = _spots.get(id, model.corners[int(u["corner"])])
