@@ -21794,6 +21794,7 @@ Open questions for the designer:
   of 3 and 4 health -1 and -2. So a text can name one true number whatever else its holder has; rounded as one sum, a unique of 3 would cost 1 for one class and 2 for another.
 - **Heals (proposed): whole numbers.** With the switch on a heal of 6 or 5 gives 3 for everybody, never a share of the maximum.
 - **What it does to the odds:** `tools/fw_lab/health_counts_rates.gd` plays the same street with the same dice, off and on. In 900 streets not one ended otherwise: fights are lost with the last wedge.
+  With 9 for 15, or 2 health for a lost wedge, it wins 1 to 4 in a hundred less, nearly all at level 1; FIXER's health for HACKER's turns about 1 street in 100 (4 to 6 at level 1).
 - Before it goes on: the save has to say it (format 15), and the three health texts get their numbers.
 
 ## 2026-12-31: A late campaign loads in under two thirds of the time, to the same bit
