@@ -400,7 +400,7 @@ Object.assign(ENEMIES,{
 /* the old enemies in one line each, for the same places on the screen */
 {const L={intake:"No tricks: attackers, and VIRUS under its needles.",sepsis:"Its STATUS wedges double the VIRUS on you. Cleanse it, or take them first.",firebreak:"Three walls with double health. A wedge you take gives block to the next corp wedge on each side.",purge:"Its HEAL wedges also strip your statuses off its wedges.",strike:"Under a needle its attackers aim at your wedge with the most cards.",
   warden:"JAM under its needles, VIRUS from its STATUS wedge.",contra:"TOXIN: the next heal on a marked wedge of yours is damage.",scar:"Its DEFEND wedges give THORNS: whoever hits those wedges is hurt.",crash:"An attacker sits out a turn, then counts double.",sedate:"WEAKENED on all your wedges, every turn.",lifesup:"A wall with double health, two HEAL wedges, and it speeds up early.",
-  isolation:"Two walls with double health, and JAM under its needles.",surgical:"MARK on your wedges, and its needles aim at the one with the most cards.",dialysis:"TOXIN on you, and it turns one of your ATTACK wedges into a HEAL.",defib:"Its attackers charge up in turn: each sits out, then counts double.",sterile:"THORNS on its wedges, CORRODE on yours, and one of your ATTACK wedges is switched off each turn.",autoclave:"A wedge that crosses a barrier loses its statuses and block; most cards on it stay. Outlined wedges are sealed for a turn.",training:"A training wheel."};for(const k in L)ENEMIES[k].say=L[k]}
+  isolation:"Two walls with double health, and JAM under its needles.",surgical:"MARK on your wedges, and its needles aim at the one with the most cards.",dialysis:"TOXIN on you, and it turns one of your ATTACK wedges into a HEAL.",defib:"Its attackers charge up in turn: each sits out, then counts double.",sterile:"THORNS on its wedges, CORRODE on yours, and one of your ATTACK wedges is switched off each turn.",autoclave:"A wedge that crosses a barrier loses its statuses and block; most cards stay. Outlined wedges seal as the turn ends, for the turns they show.",training:"A training wheel."};for(const k in L)ENEMIES[k].say=L[k]}
 const beside=j=>[mod(j+1),mod(j-1)];
 /* corp wedge order for ties: clockwise from the top needle */
 const topFirst=s=>s.w.map((w,i)=>i).sort((a,b)=>pos(s,a)-pos(s,b));
@@ -584,14 +584,14 @@ RULE.bloom={pool:"MASS",
     phaseOf(s,x.hp+x.b.reduce((a,q)=>a+s.w[q[0]].hp,0),x.top)},
   look(s,E,fc){const x=s.x,k=stepAt(s,s.turn),marks=[],n=fc&&fc.x&&fc.x.hp!==x.hp?" ›"+(fc.outcome==="win"?0:fc.x.hp):"";
     for(const q of x.b){const u=q[1]?"BANG "+(E.bang+s.dmg)+(q[1]>1?" IN "+(q[1]-1):" NOW"):can(s,"SHIELD")&&q[2]===s.turn?"NEW BUD, SHIELDED":"BUD";marks.push([q[0],u,"virus",0])}
-    if(k==="D")for(const j of budPlaces(s,budCount(s),x.ph>2))marks.push([j,"BUDS","virus",1]);if(k!=="R")for(const j of x.re)marks.push([j,"NEEDS "+x.need+(k==="C"?" NOW":" NEXT TURN"),"bad",k==="C"?0:1]);
-    return LOOK(["MASS "+x.hp+" OF "+x.top+n,"NOW IT "+STEP[k]+(k==="R"?": DAMAGE ×"+E.rest:""),"THEN "+STEP[stepAt(s,s.turn+1)]+", "+STEP[stepAt(s,s.turn+2)]],marks,{shade:x.b.map(q=>[q[0],"virus"]).concat(k==="R"?mass(s).map(j=>[j,"jam"]):[])})}
+    if(k==="D")for(const j of budPlaces(s,budCount(s),x.ph>2))marks.push([j,"BUDS","virus",1]);if(k!=="R")for(const j of x.re)if(s.w[j].o==="P")marks.push([j,"NEEDS "+x.need+(k==="C"?" NOW":" NEXT TURN"),"bad",k==="C"?0:1]);
+    return LOOK(["MASS "+x.hp+" OF "+x.top+n+(mass(s).length>1?" ON "+mass(s).length+" WEDGES":""),"NOW IT "+STEP[k]+(k==="R"?": DAMAGE ×"+E.rest:""),"THEN "+STEP[stepAt(s,s.turn+1)]+", "+STEP[stepAt(s,s.turn+2)]],marks,{shade:x.b.map(q=>[q[0],"virus"]).concat(k==="R"?mass(s).map(j=>[j,"jam"]):[])})}
 };
 
 /* ---- TRIAGE: the wheel is yours but for a few patients; the corp HQ has its health beside it (x.hp of x.top) and 0 of that wins. x.q = the patients on their way [wedge, the turn whose end they land, 1 if readmitted], x.to = the last turn planned, x.cur = the wedge the last one was sent to.
    x.away = the wedges a TURN AWAY was played on this turn; x.old = wedges with a patient who was here before. A new phase begins behind what is already on its way, so nothing shown ever changes. */
 Object.assign(ENEMIES,{triage:{nm:"TRIAGE",tier:"BOSS",hp:8,sig:"TOXIN",rule:"triage",hq:97,cards:6,least:1,hit:5,step:5,ahead:2,trickle:1,rush:3,every:3,quiet:1,mass:2,seal:8,virus:1,
-  say:"Its patients land on your wedges. TURN AWAY those on their way: that hurts the corp HQ, twice as much if nobody lands. Heal the wheel of the rest.",
+  say:"Its patients land on your wedges. TURN AWAY those on their way: that hurts the corp HQ, twice as much if nobody lands. Block keeps them out, no more.",
   layout:"PA PD PH CA PS PA PA PD PH CS PA PA",spins:[1,2,-1,3,-2],opening:[[],[["N","AMP"]]],loop:[[["N","AMP"]],[["N","AMP"]],[["N","RANGE"]]],enrageFrom:10}});
 MORE.triage={abilities:["WAVE","CONTACT","SHORTAGE","SEALED","RETURN"],sites:{A3:"WAVE",B3:"CONTACT",C3:"SHORTAGE",D3:"SEALED",E3:"RETURN"},
   names:{WAVE:"FULL WARDS",CONTACT:"CONTAGION",SHORTAGE:"SHORTAGE",SEALED:"SEALED IN",RETURN:"READMITTED"},

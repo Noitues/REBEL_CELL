@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // What a piece bought for a raid is worth (J2.13): raids as they began in measured campaigns (bal.js campaigns --snaps dir/), played by the quick raid bot with nothing bought and with each of these. HQ health saved by it, beside what the same credits repair.
-//   node bal_buy.js --snaps dir/ [--jobs 2] [--raids 24] [--out file.json]      at most so many raids of each kind
+//   node bal_buy.js --snaps dir/ [--jobs 2] [--raids 24] [--kinds 1,2,3] [--out file.json]      at most so many raids of each kind
 //   node bal_buy.js table file.json
 'use strict';
 const fs = require('fs'), { fork } = require('child_process'), GR = require('./growth.js');
-const BUYS = { '': null, '1 roadblock': { blocks: 1, traps: [] }, '2 roadblocks': { blocks: 2, traps: [] }, '3 roadblocks': { blocks: 3, traps: [] }, 'JAM': { blocks: 0, traps: ['JAM'] }, 'FOAM': { blocks: 0, traps: ['FOAM'] }, 'CAR FIRE': { blocks: 0, traps: ['FIRE'] }, 'BLACKOUT': { blocks: 0, traps: ['DARK'] }, 'FALSE ORDERS': { blocks: 0, traps: ['ORDERS'] }, 'ORDERS + JAM': { blocks: 0, traps: ['ORDERS', 'JAM'] }, '3 roadblocks, 2 traps': { blocks: 3, traps: ['ORDERS', 'JAM'] } };
+const BUYS = { '': null, '1 roadblock': { blocks: 1, traps: [] }, '3 roadblocks': { blocks: 3, traps: [] }, 'JAM': { blocks: 0, traps: ['JAM'] }, 'FOAM': { blocks: 0, traps: ['FOAM'] }, 'CAR FIRE': { blocks: 0, traps: ['FIRE'] }, 'BLACKOUT': { blocks: 0, traps: ['DARK'] }, 'FALSE ORDERS': { blocks: 0, traps: ['ORDERS'] }, '3 roadblocks, 2 traps': { blocks: 3, traps: ['ORDERS', 'JAM'] } };
 function raidOf(q) { const S = require('./raid_rules.js'), B = require('./raid_bot.js'); return Object.keys(BUYS).map(k => { const o = Object.assign({}, q.snap.opts, { more: q.snap.opts.more + GR.WAVE.EVIDENCE[q.snap.raid], bought: BUYS[k] }), s = S.newRaid(q.snap.sd, o), t = B.play('careful', s, q.snap.seed * 10 + q.snap.raid, { quick: true, tries: 1 }); return { k, raid: q.snap.raid, seed: q.snap.seed, left: t.left, start: s.start, cost: t.cost }; }); }
 const avg = l => l.length ? l.reduce((a, b) => a + b, 0) / l.length : 0;
 function table(rows) {
@@ -15,7 +15,7 @@ function table(rows) {
 if (process.argv[2] === 'worker') process.on('message', q => { let r; try { r = raidOf(q); } catch (e) { r = [{ error: e.stack }]; } process.send(r); });
 else if (process.argv[2] === 'table') console.log(table(JSON.parse(fs.readFileSync(process.argv[3], 'utf8'))));
 else if (require.main === module) {
-  const a = { snaps: '', jobs: 2, raids: 24, out: '' }; for (let i = 2; i < process.argv.length; i += 2) a[process.argv[i].slice(2)] = process.argv[i + 1]; const n = [0, 0, 0, 0], todo = [], rows = [];
-  fs.readdirSync(a.snaps).sort((x, y) => parseInt(x) - parseInt(y)).forEach(f => JSON.parse(fs.readFileSync(a.snaps + '/' + f, 'utf8')).forEach(s => { if (s.kind === 'raid' && n[s.raid] < +a.raids) { n[s.raid]++; todo.push({ snap: s }); } })); let open = 0;
+  const a = { snaps: '', jobs: 2, raids: 24, kinds: '1,2,3', out: '' }; for (let i = 2; i < process.argv.length; i += 2) a[process.argv[i].slice(2)] = process.argv[i + 1]; const n = [0, 0, 0, 0], todo = [], rows = [];
+  fs.readdirSync(a.snaps).sort((x, y) => parseInt(x) - parseInt(y)).forEach(f => JSON.parse(fs.readFileSync(a.snaps + '/' + f, 'utf8')).forEach(s => { if (s.kind === 'raid' && a.kinds.split(',').includes(String(s.raid)) && n[s.raid] < +a.raids) { n[s.raid]++; todo.push({ snap: s }); } })); let open = 0;
   for (let i = 0; i < Math.min(4, +a.jobs); i++) { const p = fork(__filename, ['worker']); open++; const next = () => todo.length ? p.send(todo.shift()) : p.disconnect(); p.on('message', l => { l.forEach(r => r.error ? console.log('CRASHED ' + r.error) : rows.push(r)); if (a.out) fs.writeFileSync(a.out, JSON.stringify(rows)); next(); }); p.on('exit', () => { if (!--open) console.log(table(rows)); }); next(); }
 }

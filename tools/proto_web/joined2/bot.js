@@ -97,7 +97,7 @@
     function strong(C) {
       const o = N.runner(C), R = C.run, f = C.offer, P = N.prices(C), have = N.purse(C); if (C.screen === 'street') return ['go:' + route(C).id]; if (C.screen === 'fight') return C.S.outcome ? ['continue'] : plan(C.S, holds(C));
       if (C.screen === 'reward') { if (!f.impTaken) return ['imp:' + (worth(o, f.imp) >= T.chip ? f.imp : 'skip')]; const q = top(f.cards, k => worth(o, k)); if (q.v < T.min && have >= P.reroll + 12 && !f.rerolls) return ['reroll']; return ['card:' + (q.v >= T.min ? q.k : 'skip')]; }
-      if (C.screen === 'shop') { if (f.chip && have >= N.chipPrice(f.chip) && worth(o, f.chip) >= T.buyChip) return ['buyimp:' + f.chip]; if (R.max - R.hp >= 6 && have >= P.patch) return ['patch']; const l = f.buy.filter(k => have >= N.cardPrice(k)), q = l.length && top(l, k => worth(o, k)); if (q && q.v >= T.buy) return ['buy:' + q.k]; return ['leave']; }
+      if (C.screen === 'shop') { { const l = N.chipsOf(f).filter(k => have >= N.chipPrice(k)), q = l.length && top(l, k => worth(o, k)); if (q && q.v >= T.buyChip) return ['buyimp:' + q.k]; } if (R.max - R.hp >= 6 && have >= P.patch) return ['patch']; const l = f.buy.filter(k => have >= N.cardPrice(k)), q = l.length && top(l, k => worth(o, k)); if (q && q.v >= T.buy) return ['buy:' + q.k]; return ['leave']; }
       if (f.what === 'STASH') { if (f.chip && worth(o, f.chip) >= T.chip) return ['implant']; if (R.max - R.hp >= 5) return ['heal']; return ['card']; } if (f.what === 'CRATE' && have >= 3) return ['pry']; if (f.what === 'MARKET' && have >= 20) return ['buy']; return ['leave'];
     }
     /** The plain street around the simple bot: the first way on, the first card of its own family, every implant, a patch-up when hurt. */
