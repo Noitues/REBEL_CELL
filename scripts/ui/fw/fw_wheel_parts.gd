@@ -30,7 +30,7 @@ func draw(ci: CanvasItem, tex: Texture2D, role: String, turn: Transform2D) -> vo
 		for at in part:
 			uv.append(at / tex.get_size())
 		ci.draw_set_transform_matrix(_way(p, turn))
-		ci.draw_colored_polygon(part, Color.WHITE, uv, tex)
+		ci.draw_colored_polygon(part, Palette.NO_TINT, uv, tex)
 
 
 ## Where the thing of `role` at `at` is drawn, the wheel being turned by `turn`.
