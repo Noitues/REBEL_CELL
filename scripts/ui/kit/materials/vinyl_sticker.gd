@@ -371,6 +371,7 @@ func _rebuild() -> void:
 	if fx != null:  # the art changes: the overlay is made again at the next hover
 		fx.queue_free()
 		fx = null
+		self_modulate.a = 1.0  # a lifted overlay had hidden the sticker: with it gone nobody else would show it again
 	_font = art_font()
 	_px = UiTheme.font_px(font_step)
 	var key := keyline()
