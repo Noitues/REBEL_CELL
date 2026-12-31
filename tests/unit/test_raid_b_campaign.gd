@@ -87,3 +87,57 @@ func test_the_raid_that_comes_can_be_fought() -> void:
 	var o := RaidBNext.new(ground).order(ground.the_city(), _reads.stand(_g.c), 0, false)
 	assert_not_null(o)
 	assert_gt(RaidB.open(o, ground, load(RaidBData.CONFIG_PATH)).state.units.size(), 0)
+
+
+## A raid that ended like this, on `s`.
+func _after(s: RaidBStand, hq: int, lost: Array, people: Array) -> RaidBAftermath:
+	var out := RaidBAftermath.new()
+	out.stand = s.copy()
+	out.stand.hq = hq
+	out.stand.raids += 1
+	out.lost = PackedInt32Array(lost)
+	out.people = PackedStringArray(people)
+	return out
+
+
+func test_what_a_raid_took_is_gone_in_the_campaign() -> void:
+	var c := _g.c
+	c.crew.append(_g.roll_op("GUNNER", {c.crew[0].cs: true}, 900))
+	var lost := _claim("C2")
+	_claim("C3")
+	var ours := _claim("A1")
+	c.stn_at[c.crew[1].id] = "C2"
+	var who := c.crew[0].cs
+	var n := c.crew.size()
+	var heat := c.heat
+	var before := _reads.stand(c, c.raid_b)
+	var after := _after(before, before.hq - 25, [lost], [who])
+	after.credits = 4
+	var money := c.credits
+	_reads.take(_g, before, after)
+	assert_eq([c.site("C2")["state"], c.site("C3")["state"], c.site("A1")["state"]], ["taken", "taken", "claimed"], "both sites of the district")
+	assert_eq(c.crew.size(), n - 1)
+	assert_has(c.lost_ops, who)
+	assert_eq(c.station_of(c.crew[0].id), BCampaignState.HQ, "whoever stood there falls back to our HQ")
+	assert_eq(c.hq_hp, c.hq_max - roundi(c.hq_max * 0.25))
+	assert_eq([c.credits, c.heat], [money + 4, heat])
+	assert_ne(c.screen, BCampaignState.SCREEN_END)
+	var next := _reads.stand(c, c.raid_b)
+	assert_eq([next.held, next.raids], [PackedInt32Array([ours]), 1], "the next raid is told the same")
+
+
+func test_an_untouched_hq_keeps_its_health_to_the_point() -> void:
+	_g.c.hq_hp = 7
+	var s := _reads.stand(_g.c)
+	_reads.take(_g, s, _after(s, s.hq, [], []))
+	assert_eq(_g.c.hq_hp, 7)
+
+
+func test_hq_lost_or_nobody_left_ends_the_campaign() -> void:
+	var s := _reads.stand(_g.c)
+	_reads.take(_g, s, _after(s, 0, [], []))
+	assert_eq([_g.c.screen, _g.c.end_kind, _g.c.hq_hp], [BCampaignState.SCREEN_END, "hq", 0])
+	before_each()
+	s = _reads.stand(_g.c)
+	_reads.take(_g, s, _after(s, s.hq, [], _g.c.crew.map(func(o: BOperativeState) -> String: return o.cs)))
+	assert_eq([_g.c.screen, _g.c.end_kind], [BCampaignState.SCREEN_END, "cell"])

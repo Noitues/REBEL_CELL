@@ -21402,6 +21402,11 @@ new raid without a table of its own. Read, never written:
 - **PACK RAT, SCORCHED EARTH, EARLY WARNING:** as talent and doctrine of the campaign.
 - What stands in the streets, whom they came for and how many raids there were comes from the stand the last raid left.
 
-Open questions for the designer:
-- The upgrades of the raid (`RaidBOrder.upgrades`) have no source in this campaign yet: a raid gets none.
-- The campaign starts with no district of ours, the browser build with three. The first raid therefore goes straight for our HQ when no run was won before it.
+- **The way back** (`RaidBCampaign.take`): every site of a lost district is the corp's again, who was lost is gone as after a lost run (their weapons stay as far
+  as there is room), our HQ loses the same share of its health, whoever stood on lost ground falls back to our HQ. Heat stays: only runs move it. What only
+  the raids know is kept in `BCampaignState.raid_b`; it is not saved, because a save is replayed.
+
+Open questions for the designer (answered for now by the orchestrator, the designer can overturn both):
+- The upgrades of the raid (`RaidBOrder.upgrades`) have no source in this campaign yet. For now: none in the first joined version, the raid takes an empty list.
+- The campaign starts with no district of ours, the browser build with three. For now: a raid goes for our HQ then, that is the pressure wanted; but none may
+  come before the first run has been played.
