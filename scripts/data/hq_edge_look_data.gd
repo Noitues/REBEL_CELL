@@ -153,7 +153,10 @@ const PLACES: Array[String] = ["photo", "rider_at", "hero", "hero_at", "hero_wal
 @export var story_high: float = 250.0
 ## How dark the city goes under the sheets.
 @export var under_sheets: float = 0.2
-@export var case_closed_at := Vector2(880, 432)
+## The stamp on their report: how large its letters are, how it leans (degrees). It lies where the sheet is empty.
+@export var stamp_px: float = 34.0
+@export var stamp_lean: float = 10.0
+@export var case_closed_at := Vector2(1052, 112)
 @export var folder_at := Vector2(58, 34)
 @export var folder_wide: float = 1130.0
 @export var buttons_at := Vector2(1090, 698)

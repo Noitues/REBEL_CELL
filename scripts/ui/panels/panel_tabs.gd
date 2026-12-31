@@ -19,6 +19,11 @@ var waits: Array[StringName] = []:
 	set(v):
 		waits = v
 		queue_redraw()
+## The panels there are where the player is now; the others have no tab and no key.
+var shown: Array[StringName] = IDS:
+	set(v):
+		shown = v
+		queue_redraw()
 var _over := -1
 
 
@@ -34,6 +39,11 @@ func _init(p_look: PanelLook) -> void:
 	Settings.hints_changed.connect(queue_redraw)
 
 
+## The panels that still answer something in `mode` (PanelLayer.MODES): a campaign that is over has no HQ and no crew any more, their file has both.
+static func of_mode(mode: StringName) -> Array[StringName]:
+	return [&"pause"] as Array[StringName] if mode == &"over" else IDS
+
+
 ## The tab's rectangle on the sheet, hanging or lifted.
 func tab_rect(i: int) -> Rect2:
 	var y := 0.0 if IDS[i] == open else -look.tab_lift
@@ -43,7 +53,7 @@ func tab_rect(i: int) -> Rect2:
 ## The tab under a point of the screen, &"" for none.
 func tab_at(at: Vector2) -> StringName:
 	for i in IDS.size():
-		if tab_rect(i).has_point(at - global_position):
+		if shown.has(IDS[i]) and tab_rect(i).has_point(at - global_position):
 			return IDS[i]
 	return &""
 
@@ -72,6 +82,8 @@ func _hover(i: int) -> void:
 
 func _draw() -> void:
 	for i in IDS.size():
+		if not shown.has(IDS[i]):
+			continue
 		var lit := IDS[i] == open
 		var r := tab_rect(i)
 		var sb := StyleBoxFlat.new()
