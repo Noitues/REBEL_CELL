@@ -309,3 +309,14 @@ func test_the_word_target_lies_on_no_room_one_can_choose() -> void:
 	assert_ne(by, Vector2.ZERO, "it lay on a room")
 	assert_eq(by.x, 0.0, "along its edge")
 	assert_false(rooms.any(func(b: Rect2) -> bool: return b.intersects(Rect2(mark.position + by, mark.size))))
+
+
+func test_a_path_goes_on_behind_a_board_that_hangs_before_it() -> void:
+	var board: Array[PackedVector2Array] = [PackedVector2Array([Vector2(40, -10), Vector2(60, -10), Vector2(60, 10), Vector2(40, 10)])]
+	var parts := StreetRouteOverlay._uncovered(PackedVector2Array([Vector2(0, 0), Vector2(100, 0)]), board)
+	assert_eq(parts.size(), 2, "it is seen on both sides")
+	for part in parts:
+		for p in part:
+			assert_true(p.x <= 40.1 or p.x >= 59.9, "and not on the board")
+	assert_gt(_view.ground().boards_px().size(), 3, "the street has such boards")
+	assert_true(_view.overlay.covers.is_valid(), "and the paths know them")

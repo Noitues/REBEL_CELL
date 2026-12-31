@@ -81,6 +81,8 @@ var target_word := Vector2(TARGET_FONT, -0.12)
 var target_left := false
 ## Whether a point of the World (a link's path) is hidden behind something, so that the line is not drawn there; none: never.
 var behind := Callable()
+## Gives what hangs before the paths, as outlines in px: a line goes on behind them. None: nothing does.
+var covers := Callable()
 var _arrow_on := false
 var _arrow_k := 0.0
 var _share := 1.0
@@ -385,6 +387,7 @@ func _collect_links(kk: float, r: float) -> Array:
 		var st := StreetRouteRules.link_state(data.run_graph, String(e["a"]), String(e["b"]), cur, state["visited"], state["options"])
 		keyed.append([order[st], "%s>%s" % [e["a"], e["b"]], st, e])
 	keyed.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] if a[0] != b[0] else IdSort.less(a[1], b[1]))
+	var before: Array = covers.call() if covers.is_valid() else []
 	for row: Array in keyed:
 		var e: Dictionary = row[3]
 		var st: String = row[2]
@@ -424,7 +427,8 @@ func _collect_links(kk: float, r: float) -> Array:
 		for i in rs.size():
 			var j := _wobble(String(row[1]), i) * wob
 			wobbled.append(rs[i] + Vector2(j, -j * 0.6))
-		out.append({"key": row[1], "state": st, "style": style, "color": col, "runs": _runs_clear(wobbled, r + pad, blocks)})
+		for part in _uncovered(wobbled, before):
+			out.append({"key": row[1], "state": st, "style": style, "color": col, "runs": _runs_clear(part, r + pad, blocks)})
 	return out
 
 
@@ -450,6 +454,21 @@ static func _arched(pts: PackedVector2Array) -> PackedVector2Array:
 		var t := float(i) / float(n - 1)
 		out.append(from + chord * t + norm * lift * sin(PI * t))
 	return out
+
+
+## The parts of the line `pts` (px) that lie in none of the outlines `before`.
+static func _uncovered(pts: PackedVector2Array, before: Array) -> Array[PackedVector2Array]:
+	if before.is_empty():
+		return [pts]
+	var out: Array[PackedVector2Array] = []
+	var parts: Array[PackedVector2Array] = [pts]
+	for area: PackedVector2Array in before:
+		out = []
+		for part in parts:
+			if part.size() > 1:
+				out.append_array(Geometry2D.clip_polyline_with_polygon(part, area))
+		parts = out
+	return parts
 
 
 ## The parts of the line `pts` (px) that nothing of the World hides (`behind`), `path` being its points there.

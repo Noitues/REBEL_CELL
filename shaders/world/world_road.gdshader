@@ -12,6 +12,7 @@ uniform sampler2D wall_light : filter_linear, repeat_disable, hint_default_black
 uniform float shop_throw = 0.5;
 uniform float shop_reach = 19.0;
 uniform float car_long = 10.5;
+uniform vec3 lead = vec3(0.0); // see world_low: x = how strongly its traffic shines from afar
 varying vec3 at;
 
 void vertex() {
@@ -76,5 +77,6 @@ void fragment() {
 	vec3 ground = vec3(0.012, 0.012, 0.02) * (0.65 + 0.7 * ws_noise(m * 0.06)) * (0.85 + 0.3 * step(0.5, ws_hash(floor(m / 9.0)))) * (1.0 - 0.5 * smoothstep(4.2, 4.5, max(tile.x, tile.y)));
 	col = mix(ground, col, smoothstep(0.0, 90.0, ahead) * smoothstep(0.0, 60.0, s.y + street_near));
 	ALBEDO = ws_haze(col * ws_power(at.xz), VERTEX.z, 0.0);
+	if (lead.x > 0.0) ALBEDO += ws_stream(s, rc_time(TIME), w.x) * lead.x * 0.5;
 	ALPHA = 1.0;
 }

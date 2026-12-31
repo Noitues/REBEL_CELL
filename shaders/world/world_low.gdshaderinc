@@ -1,6 +1,25 @@
 // The far city seen from low down (the title, the way over the roofs): what is a tint from above is windows, shops, wet asphalt and cars here.
 // `low_eye`: 0 from above, 1 low. Comes after city_view.gdshaderinc and genome_core_glow.gdshaderinc.
 uniform float low_eye = 0.0;
+uniform vec3 lead = vec3(0.0); // while a run climbs the Core: how strong the traffic of the streets that run at it shines from afar, how far beside it one may pass, how far out they shine (world units)
+
+// How much a road at `p`, `along` its length there (any unit), is one that runs at the Core.
+float wl_leads(vec2 p, float along) {
+	if (lead.x <= 0.0) return 0.0;
+	vec2 px = dFdx(p), py = dFdy(p);
+	float ax = dFdx(along), ay = dFdy(along), det = px.x * py.y - px.y * py.x;
+	if (abs(det) < 1e-9) return 0.0;
+	vec2 dir = normalize(vec2(ax * py.y - ay * px.y, ay * px.x - ax * py.x) / det + vec2(1e-6)), to = core_at.xy - p;
+	return lead.x * step(abs(to.x * dir.y - to.y * dir.x), lead.y) * smoothstep(lead.z, lead.z * 0.6, length(to));
+}
+
+// The traffic of such a road, seen from afar: white lamps come, red ones go.
+vec3 wl_stream(vec2 p, vec2 uv) {
+	float leads = wl_leads(p, uv.x), side = sign(uv.y);
+	if (leads <= 0.0) return vec3(0.0);
+	float stream = 0.55 + 0.75 * step(0.45, rb_hash(vec2(floor((uv.x * side - rc_time(TIME) * 24.0) / 21.0), side)));
+	return (side > 0.0 ? vec3(1.0, 0.86, 0.6) : vec3(1.0, 0.14, 0.07)) * stream * leads * smoothstep(0.4, 1.6, fwidth(uv.x)) * step(abs(uv.y), 0.85);
+}
 
 // How much a place belongs to the Core's own quarter, 0 to 1. It goes dark with the Core, and is as any other when the Core is ours.
 float wl_core(vec2 p) {
