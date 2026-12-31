@@ -10977,5 +10977,5 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - `HqFacts.tries`: H1 is short from the second way up on, also when the safety net caught the first one and nobody fell.
 - The port keeps only the callsign of a lost operative. `BCrewBook` (hand-over, not in the game yet) notes who won which site and who fell where; it is swept after each move, outside rules and digest.
 
-### Open questions for the designer
-- Which picture when the safety net catches somebody at their HQ; whether NEW CAMPAIGN over a running one plays "we stop" (the port has no way to give up); our folder or the port's page as the last paper (going on with our folder).
+- Ruled by the orchestrator: our folder stays the last paper; the safety net at the boss is DOWN with the photo pulled back up; "we stop" plays, short, for NEW CAMPAIGN over a running campaign.
+- The file leaves out what a campaign does not keep (`DossierFacts.NOT_KEPT`: schematics, nodes down, ICE with ANNEX B).
