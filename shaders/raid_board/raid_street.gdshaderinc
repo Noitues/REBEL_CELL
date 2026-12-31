@@ -9,6 +9,7 @@ uniform float stuff = 0.0; // down in the street the blueprint gives way to the 
 uniform sampler2D in_use : filter_nearest, repeat_disable; // per street of the raid: 0 nobody uses it, 1 they walk it, more: the last one before the site
 uniform float use_share = 1.0;
 uniform float map_light = 0.5; // so much of the city view's light
+uniform float map_roads = 0.22; // and a main road or highway so much of that: it does not lead here
 uniform float heed_least = 0.42;
 uniform vec4 plan_out = vec4(0.0); // when the board is left: the blueprint is gone beyond so far (z, 0: nowhere) from here (xy), over a border so soft (w)
 varying vec3 at;
@@ -38,8 +39,8 @@ void fragment() {
 		vec3 sodium = mix(mix(vec3(0.95, 0.42, 0.1), rb_quarter_tube(at.xz, 0.5), 0.8 * step(0.75, lively)), vec3(1.0, 0.5, 0.17), avenue);
 		vec3 warm_street = sodium * mix(0.17 + 0.3 * lively, 0.8, avenue) * (1.0 + 0.35 * main_road);
 		vec3 cold_street = vec3(0.035, 0.13, 0.14) * (0.35 + 0.65 * lively) * rb_block_lit(at.xz) * (1.0 - avenue) + vec3(0.42, 0.22, 0.1) * avenue * 0.55 + vec3(0.5, 0.66, 0.66) * 0.45 * main_road + rb_quarter_neon(at.xz) * 0.3;
-		col = rb_linear(asphalt) * (1.0 - 0.5 * stuff) + mix(cold_street, warm_street, ours) * (y < 0.5 ? 1.0 : 0.42) * map_light * (1.0 - dark) * (1.0 - stuff);
-		col += cars(UV, fract(UV2.y), rc_time(TIME)) * (1.0 - dark) * mix(map_light, 0.75, stuff);
+		col = rb_linear(asphalt) * (1.0 - 0.5 * stuff) + mix(cold_street, warm_street, ours) * (y < 0.5 ? 1.0 : 0.42) * map_light * mix(1.0, map_roads, max(avenue, min(main_road, 1.0))) * (1.0 - dark) * (1.0 - stuff);
+		col += cars(UV, fract(UV2.y), rc_time(TIME)) * (1.0 - dark) * mix(map_light * mix(1.0, map_roads, max(avenue, min(main_road, 1.0))), 0.75, stuff);
 		// down there: the asphalt and lines of any street; the highway is pale concrete with kerbs of its own
 		float grit = 0.75 + 0.5 * rb_cloud(at.xz * 0.9);
 		vec3 real = (kind == DECK ? vec3(0.05, 0.051, 0.055) : vec3(0.062, 0.066, 0.076)) * grit;

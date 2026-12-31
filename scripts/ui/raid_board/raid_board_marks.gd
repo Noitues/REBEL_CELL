@@ -1999,6 +1999,13 @@ func _walker(u: Dictionary) -> void:
 
 ## The unit of frame `f` that has the shortest way to a site they are after and still stands (-1: nobody). Who walks the wrong way does not count.
 func _nearest(f: Dictionary) -> int:
+	if not (f["routes"] as Array).is_empty() and not (f["routes"][0] as Array).is_empty():  # the rules' word: who is there first, the one whose way is drawn
+		var lead := -1
+		for u: Dictionary in f["units"]:
+			if not u["out"] and int(u["back"]) <= 0 and int(u["corner"]) == int(f["routes"][0][0]) and (lead < 0 or int(u["id"]) < lead):
+				lead = int(u["id"])
+		if lead >= 0:
+			return lead
 	var shut := RaidBoardShutWays.of(f)
 	var out := -1
 	var least := INF

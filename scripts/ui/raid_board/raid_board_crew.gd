@@ -11,10 +11,13 @@ const COLUMNS := 2
 const GAP := 6
 const FRAME := 5.0
 const FOOT := 28.0
-## The stickers: how large, and where their middles are from the photo's corners.
+## The stickers, soft squares on a light ground: half their side, and where their middles are from the photo's corners.
 const STICKER := 12.0
 const STICKER_AT := Vector2(9, 9)
 const STICKER_RIM := 2.5
+const STICKER_ROUND := 5.0
+## Of its class a sticker has so much colour, the rest is paper.
+const STICKER_TONE := 0.6
 ## How askew a photo lies, one after another, and how far who has turned away leans and is down (degrees, px, share of the light).
 const TILTS: Array[float] = [-2.0, 1.4, 1.8, -1.2]
 const AWAY_TILT := 7.0
@@ -120,18 +123,27 @@ func _draw_photo(b: Button, q: Dictionary) -> void:
 		return
 	PencilSet.show_on(b, [], GreasePencilMark.Ink.THREAT)
 	var tone: Color = Palette.class_accent(look.beacon_hue.get(StringName(q["cls"]), &""))
-	_sticker(b, all.position + STICKER_AT, tone.darkened(1.0 - light))
+	_sticker(b, all.position + STICKER_AT, Palette.STICKER_DIE_CUT.lerp(tone.lightened(0.25), STICKER_TONE))
 	RaidBoardGlyphs.solid(b, String(q["cls"]), all.position + STICKER_AT, STICKER * 0.68, Palette.VINYL_INK)
 	if kind != "":
 		var at := Vector2(all.end.x - STICKER_AT.x, all.position.y + STICKER_AT.y)
-		_sticker(b, at, look.border if state == Is.HERE else Palette.TEXT_MID.darkened((1.0 - light) * 0.5))
+		_sticker(b, at, look.border if state == Is.HERE else Palette.PAPER)
 		RaidBoardGlyphs.site(b, kind, at, STICKER * 0.62, Palette.VINYL_INK)
 
 
 func _sticker(b: Button, at: Vector2, tone: Color) -> void:
-	b.draw_circle(at + Vector2(0, 1.5), STICKER, Color(Palette.VINYL_EXTRUDE, 0.6), true, -1.0, true)
-	b.draw_circle(at, STICKER, Palette.STICKER_DIE_CUT, true, -1.0, true)
-	b.draw_circle(at, STICKER - STICKER_RIM, tone, true, -1.0, true)
+	b.draw_colored_polygon(_soft(at + Vector2(0, 1.5), STICKER), Color(Palette.VINYL_EXTRUDE, 0.6))
+	b.draw_colored_polygon(_soft(at, STICKER), Palette.STICKER_DIE_CUT)
+	b.draw_colored_polygon(_soft(at, STICKER - STICKER_RIM), tone)
+
+
+## A square with round corners, `half` its side.
+static func _soft(at: Vector2, half: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in 4:
+		for k in 5:
+			out.append(at + Vector2.ONE.rotated(TAU * i / 4.0) * (half - STICKER_ROUND) + Vector2.RIGHT.rotated(TAU * i / 4.0 + PI * 0.5 * k / 4.0) * STICKER_ROUND)
+	return out
 
 
 ## The face of `sign`, a `cls`, into `pic`: the photo everybody has of them (PersonFace).
