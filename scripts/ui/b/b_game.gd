@@ -70,18 +70,20 @@ static func fight_cover_size() -> Vector2:
 	return Vector2(HandPage.BOARD_SIZE.x, maxf(0.0, minf(HandPage.BOARD_SIZE.y, view_h - page_pos.y) - HandPage.FLIP_HEADER_H))
 
 
-## NB1w: every notebook cover the game shows, painted and cached at its real size while the game loads (the first ROSTER / ARCHIVE /
-## SLAP STACK opening then has no 0.3 - 0.5 s hitch). Returns the motif count.
-static func warm_covers() -> int:
-	var look: NotebookLook = NotebookLook.shared()
-	var n: int = ClosedNotebook.prewarm(TranslationServer.translate("ROSTER"), NotebookCoverArt.STYLE_ROSTER, look.closed_size)
-	n += int((_res(HQ_PATH) as GDScript).call("warm"))
-	n += ClosedNotebook.prewarm(TranslationServer.translate("SLAP STACK"), NotebookCoverArt.STYLE_ROSTER, fight_cover_size())
-	return n
+## NB1w: every notebook cover the game shows, painted on a thread at its real size (the first ROSTER / ARCHIVE / SLAP STACK opening then has no
+## 0.3 - 0.5 s hitch). Not before the title is seen: painted while the game loads they held its first picture up for as long as they took.
+static func warm_covers() -> void:
+	var covers: Array[Array] = [ClosedNotebook.cover_of(TranslationServer.translate("ROSTER"), NotebookCoverArt.STYLE_ROSTER, NotebookLook.shared().closed_size)]
+	covers.append_array((_res(HQ_PATH) as GDScript).call("covers"))
+	covers.append(ClosedNotebook.cover_of(TranslationServer.translate("SLAP STACK"), NotebookCoverArt.STYLE_ROSTER, fight_cover_size()))
+	NbCoversAhead.start(covers)
 
 
 ## PERF4: every screen asked for on the loader thread, once the title shows (their first opening then finds them loaded).
 func _warm_screens() -> void:
+	if not _covered:
+		_covered = true
+		warm_covers()
 	var paths: Array[String] = [HQ_PATH, END_PATH]
 	for p: String in VIEW_PATHS.values():
 		if not paths.has(p):
@@ -104,8 +106,11 @@ var mounts: Dictionary = {}
 ## The three campaigns a player can have, and the file the one on show is saved in: a slot's, or one of its own (tests, jump starts).
 var slots := BSaveSlots.of_player()
 var save_path: String = slots.path_of(1)
+static var _covered := false
 ## Makes and plays back campaigns while the screen goes on.
 var loader := BCampaignLoader.new()
+## Has the old map's model made once nobody waits for anything.
+var map_ahead := MapAhead.new(self)
 ## The campaign that is waited for behind the veil ("": none).
 var _wants := ""
 var _wants_new := false
@@ -187,6 +192,7 @@ func _ready() -> void:
 	add_child(bg)
 	loader.made.connect(_on_made)
 	add_child(loader)
+	add_child(map_ahead)
 	stage = BStage.new()
 	add_child(stage)
 	stage.intent.connect(func(m: String) -> void: apply_intent(m))
@@ -234,8 +240,6 @@ func _ready() -> void:
 		n.visible = dev_strip
 	var jump: String = BJumpDriver.state_of_args(OS.get_cmdline_user_args())
 	takeover_flag = OS.get_cmdline_user_args().has(TAKEOVER_FLAG)
-	if CityView3D.can_render():
-		warm_covers()  # NB1w: the notebook covers are painted while the game loads, not on the first open
 	var boss1: String = boss1_of_args(OS.get_cmdline_user_args())
 	if boss1 != "":
 		start_boss1(boss1)  # BV1: `godot --path . -- --boss1=<scenario id>` opens straight into that AUTOCLAVE fight
@@ -412,6 +416,7 @@ func _build_log() -> void:
 
 func _exit_tree() -> void:
 	CardIcons.finish_prefetch()  # PERF4: the pictograms' warm-up
+	NbCoversAhead.finish()
 	CityPlan.b_campaign_seed = 0  # RC1: the campaign's city leaves with the game
 	if _kept_map != null and is_instance_valid(_kept_map):
 		BView.bury(_kept_map)
@@ -751,15 +756,11 @@ func join_city(p_seed: int) -> void:
 		_prefetch_after(cs)
 
 
-## PERF2 / PERF3: once city seed `cs`'s model is built, its facade specs, road features and model products start on workers.
-static func _prefetch_after(cs: int) -> void:
-	var m := CityModel.shared_if_built(CityView3D.CONFIG, cs)
-	if m == null:
+## What a campaign on city seed `cs` needs next: the pictograms, and the old map's model (at once where that map is the campaign's city).
+func _prefetch_after(cs: int) -> void:
+	if cs == 0:
 		return
-	CityView3D.prefetch_facade(CityView3D.CONFIG, m)
-	CityA2Features.prefetch(CityView3D.CONFIG, CityPlan.for_seed(cs))
-	CityView3D.prefetch_products(CityView3D.CONFIG, m)
-	CityChunkGeometry.start(CityView3D.CONFIG, m)  # PERF3: every chunk's ground, parks and lanes, before the map opens
+	map_ahead.ask(cs, not BCityPage.is_on())
 	CardIcons.prefetch(load(CardIconLook.PATH) as CardIconLook)  # PERF4: the crew pick's and rewards' pictograms
 
 
@@ -998,6 +999,8 @@ func _city_or(sc: Script) -> Script:
 
 func open_network(on: bool = true) -> void:
 	network_open = on
+	if on and map_ahead.is_waiting():
+		map_ahead.ask(city_seed_of(gs.c.seed), true)
 	refresh()
 
 

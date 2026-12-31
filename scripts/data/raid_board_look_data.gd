@@ -52,7 +52,7 @@ const ZONES := 3
 @export var yard_step: Vector2 = Vector2(15, 24)
 @export_range(0.0, 1.0) var yard_open: float = 0.08
 ## Bins there, and how wide the wall of the river is (metres).
-@export var bins: PackedColorArray = [Color("#2c4a3a"), Color("#33414f"), Color("#5a3a2a")]
+@export var bins: PackedColorArray = PackedColorArray([Color("#2c4a3a"), Color("#33414f"), Color("#5a3a2a")])
 @export var quay: float = 5.0
 ## Roofs lie this deep behind their parapet, which is this wide (metres).
 @export var parapet: Vector2 = Vector2(1.5, 2.4)
@@ -64,10 +64,10 @@ const ZONES := 3
 @export var water: Color = Color("#122736")
 @export var asphalt: Color = Color("#141c28")
 ## Ground, buildings and roof lines of: corp ground, the DMZ, your ground.
-@export var ground: PackedColorArray = [Color("#0d1224"), Color("#241f14"), Color("#0f2219")]
-@export var building: PackedColorArray = [Color("#1a1d38"), Color("#33291b"), Color("#1d3230")]
-@export var roof_line: PackedColorArray = [Color("#34386c"), Color("#6b5a34"), Color("#4f7a4a")]
-@export var window_light: PackedColorArray = [Color("#7a6be0"), Color("#d9a24a"), Color("#c8ee6a")]
+@export var ground: PackedColorArray = PackedColorArray([Color("#0d1224"), Color("#241f14"), Color("#0f2219")])
+@export var building: PackedColorArray = PackedColorArray([Color("#1a1d38"), Color("#33291b"), Color("#1d3230")])
+@export var roof_line: PackedColorArray = PackedColorArray([Color("#34386c"), Color("#6b5a34"), Color("#4f7a4a")])
+@export var window_light: PackedColorArray = PackedColorArray([Color("#7a6be0"), Color("#d9a24a"), Color("#c8ee6a")])
 ## A roof's ink line and the lit parapet inside it (metres); its plant (width, height); where that detail and the cast
 ## shadows stop, past the raid's streets; the shadow per metre of height, over the ground.
 @export var ink_m: float = 1.6
@@ -117,7 +117,7 @@ const ZONES := 3
 @export var foam_body: Color = Color("#d2f7ec")
 @export var spread_speed: float = 420.0
 ## When the foam is there: (seconds since it burst, metres from there), rising; between them it runs evenly, past the last as fast as before it.
-@export var foam_front: PackedVector2Array = [Vector2(-0.09, 0.0), Vector2(0.0, 26.0), Vector2(0.4, 110.0), Vector2(1.0, 304.0)]
+@export var foam_front: PackedVector2Array = PackedVector2Array([Vector2(-0.09, 0.0), Vector2(0.0, 26.0), Vector2(0.4, 110.0), Vector2(1.0, 304.0)])
 ## Up close: a lump's size there (share of `foam_bubble`, before the look's own bulk), how wide the hollow round a unit is (share of the room it
 ## asks for), and the height of the foam in it (share of that room).
 @export_range(0.1, 1.0) var foam_lump: float = 0.85
@@ -130,7 +130,7 @@ const ZONES := 3
 ## It is pulled once by what is caught in it: how far (share of the way to the unit), how far round (metres), how long (seconds).
 @export var foam_tug: Vector3 = Vector3(0.3, 34.0, 0.45)
 ## When a fire is there: the same as `foam_front`; how fast it starts out from the car (metres a second), and how far it is there at once.
-@export var fire_front: PackedVector2Array = [Vector2(0.4, 0.0), Vector2(1.2, 121.0), Vector2(1.35, 180.0), Vector2(3.5, 278.0), Vector2(4.4, 335.0)]
+@export var fire_front: PackedVector2Array = PackedVector2Array([Vector2(0.4, 0.0), Vector2(1.2, 121.0), Vector2(1.35, 180.0), Vector2(3.5, 278.0), Vector2(4.4, 335.0)])
 @export var fire_start_speed: float = 60.0
 @export var fire_ball: float = 16.0
 ## Metres of foam before the running fire that glow already.
@@ -318,7 +318,7 @@ const ZONES := 3
 ## A step of the player's looks is only taken when it is narrower than this share of the picture from above.
 @export_range(0.0, 1.0) var look_worth: float = 0.8
 ## How wide (metres) what the player looks at is, a step of the wheel each.
-@export var look_steps: PackedFloat32Array = [1100.0, 560.0, 200.0]
+@export var look_steps: PackedFloat32Array = PackedFloat32Array([1100.0, 560.0, 200.0])
 ## Down in the street: the camera sinks and turns when what it shows is narrower than y metres, and is all the way down at x.
 @export var low_wide: Vector2 = Vector2(620, 1900)
 ## Between these widths (metres) what things are made of gives way to the map's colours, as far as `stuff_least`.
@@ -414,7 +414,7 @@ const ZONES := 3
 @export var run_on_at: Vector2 = Vector2(0.4, -0.33)
 @export var run_on_pressed: float = 0.92
 @export var run_on_seconds: float = 0.08
-@export var name_seconds: PackedFloat32Array = [1.7, 1.2, 0.9]
+@export var name_seconds: PackedFloat32Array = PackedFloat32Array([1.7, 1.2, 0.9])
 ## When several combos land at once this one is named: the first of these that is there. MUTINY says more than BLIND PANIC, CRUSH than the
 ## roadblock under it.
 @export var name_order: Array[StringName] = [&"MUTINY", &"BLIND PANIC", &"CRUSH", &"ROADBLOCK FOR GOOD", &"BACKFIRE", &"FLASHOVER", &"SPILL", &"WIPEOUT", &"STAMPEDE", &"BOOMERANG", &"BUSY HANDS", &"MARKET DAY"]

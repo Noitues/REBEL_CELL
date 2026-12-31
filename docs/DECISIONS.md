@@ -22176,6 +22176,35 @@ Asked for by the orchestrator: a still of the strongest moment of JAM, BLACKOUT,
 - What stands on roofs and hangs on walls is a mesh of its own beside each tile of houses (`CityNear.fittings`), drawn from `stuff` 0.1 on, where its shader begins to show it.
 - Inside the World a billboard before what happens goes as a whole, by where its house stands, and is no longer cut along a circle.
 
+### 2026-12-31 - The start of the game: the city from the first second (branch claude/helper-world)
+
+Measured from outside with `tools/transition_lab/cold_start.tscn` (a cloud machine, software drawing, 1280 x 720).
+
+- **The engine's start picture is the title's own city** (`assets/title/boot_splash.png`, taken with `tools/transition_lab/splash_shot.tscn`, no longer
+  the old violet plate). It is there about half a second after the start; the real city takes its place where it stands. `World.show_before` keeps it
+  while the card draws its first picture (3 to 4 s here); before, that time was an empty dark screen. **Take it again whenever the city's look, the
+  title's stand or its light changes.**
+- **`CityShelf`**: the far city and the houses round our HQ are kept in `user://world` (4.7 MB), named by a hash of the scripts and content they are made
+  from and the engine. 5.0 s of building become 0.4 s of reading. No file, a broken one or another build's: it is built, as before. Only the game's own
+  city; tests keep nothing.
+- **The notebooks' covers** (2.7 s on the main thread before the title) are painted by a thread once the title is seen (`NbCoversAhead`); whoever opens a
+  notebook earlier waits for them.
+- **The old map's model** belongs to NETWORK alone: `MapAhead` has it made once the player has stood in the city for 3 s, or at once when NETWORK is
+  opened. CONTINUE itself stops waiting for it with `BCityStore` (branch claude/helper-1).
+- Open: 13 to 15 s of every start are the engine reading 338,000 lines of scripts on one thread, before the first line of the game runs. The heavy
+  autoloads, the World and the title hang together in one knot of 1,189 files.
+
+### 2026-12-31 - An exported game was broken in two ways (branch claude/helper-world)
+
+Found by raidend, checked with `godot --export-pack` and the pack played beside the editor.
+
+- `scripts/city3d/id_capture.gd` used `Png16` from `tools/`, which no export holds: that script, and with it RunManager and 28 more loads, did not
+  compile. `png16.gd` lies in `scripts/city3d` now.
+- `@export var x: PackedInt32Array = []` loses the values its .tres gives it when the project is exported: 65 lists in 33 files came empty, all the
+  raid's numbers per raid and all combo values. Written `= PackedInt32Array()` they arrive (43 declarations in 7 scripts, no value changed). All 46,204
+  stored values of content, scenes and assets are now the same in the pack as in the editor.
+- `test_export_whole.gd` watches both. After a change of a script's exported lists, `.godot/exported` must be deleted before an export: Godot keeps the
+  converted files and does not notice.
 ### The raid's map (orchestrator's order after the blind critics' 6.6 / 6.5, 2026-12-31)
 
 - Look numbers of the raid's map (`RaidBoardLookData`, no rule reads them): `use_turning`, `use_ours`, `use_site`, `use_seconds`, `unused_dark` (streets somebody uses shine, the rest steps back), `front_size`, `tail_size`, `tail_dark` (the first of them is largest), `map_light`, `map_roads`, `map_round` (the city under and round the map); `heed_reach` is gone.
@@ -22199,3 +22228,10 @@ Asked for by the orchestrator: a still of the strongest moment of JAM, BLACKOUT,
 ## 2026-12-31: A raid left in the middle resumes where it was left (orchestrator)
 - TECH_SPEC says so, and else a raid could be tried again for ever. Today it starts over at DEFEND; the raid's moves go into the campaign's save. Comes after batch 29.
 - Look numbers of the raid's map (`RaidBoardLookData`, no rule reads them): `use_turning`, `use_ours`, `use_site`, `use_seconds` (a street is in play or it is not: those they walk and those with a piece of ours shine, the rest keeps `heed_least`), `front_size`, `tail_size`, `tail_dark`, `count_size` (only the first of them is large and lit; equal ones are one sign with a number), `site_big`, `site_beside` (the site they come for is the large one, whoever holds it stands beside its sign), `floor_quiet`, `floor_ours`, `floor_alarm`, `floor_beat` and the three `floor_*_reach` (the city is dark along the streets in play, light round our places, red at the site in their last turn), `map_light`, `map_roads`, `map_round` (the city under and round the map); `heed_reach` is gone.
+
+### 2026-12-31 - The title keeps its dark towers; the start picture is part of the gate (branch claude/helper-world)
+
+- Fronts on far masses (`wl_front`) belong to the ring round the Core, and to every view from down in a street. On the title, on the flight and in the
+  climb's overview their far houses are dark again. The evening light round our HQ is on the map only.
+- `tools/transition_lab/splash_shot.tscn -- --check` compares `assets/title/boot_splash.png` with the living title: "SPLASH IS OLD" and exit code 1 when
+  the city's look has moved on. It compares pictures, not files: a change nobody can see is none.
