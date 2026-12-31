@@ -15,22 +15,22 @@ lists = Dictionary[StringName, Array]({
 {"on": "landed", "after": 2.55, "do": "out"}
 ],
 &"ROADBLOCK FOR GOOD": [
-{"on": "called", "do": "look", "look": "place", "wide": 130.0, "at": Vector2(0.6, 0.58), "to": 0.55},
+{"on": "called", "do": "look", "look": "place", "wide": 140.0, "at": Vector2(0.56, 0.68), "to": 0.55},
 {"on": "called", "after": 0.36, "do": "spring"},
 {"on": "landed", "after": 0.6, "do": "name"},
 {"on": "landed", "after": 0.6, "do": "hush", "look": "place", "by": 0.32, "round": 50.0},
-{"on": "landed", "after": 1.9, "do": "hush", "by": 0.0},
-{"on": "landed", "after": 1.9, "do": "leave", "to": 0.55},
-{"on": "landed", "after": 3.15, "do": "out"}
+{"on": "landed", "after": 2.3, "do": "hush", "by": 0.0},
+{"on": "landed", "after": 2.3, "do": "leave", "to": 0.55},
+{"on": "landed", "after": 2.3, "do": "out"}
 ],
 &"ROADBLOCK FOR GOOD_LATER": [
-{"on": "called", "do": "look", "look": "place", "wide": 130.0, "at": Vector2(0.6, 0.58), "to": 0.4},
+{"on": "called", "do": "look", "look": "place", "wide": 140.0, "at": Vector2(0.56, 0.68), "to": 0.4},
 {"on": "called", "after": 0.26, "do": "spring"},
 {"on": "landed", "after": 0.42, "do": "name"},
 {"on": "landed", "after": 0.42, "do": "hush", "look": "place", "by": 0.32, "round": 50.0},
-{"on": "landed", "after": 1.25, "do": "hush", "by": 0.0},
-{"on": "landed", "after": 1.25, "do": "leave", "to": 0.4},
-{"on": "landed", "after": 1.95, "do": "out"}
+{"on": "landed", "after": 1.8, "do": "hush", "by": 0.0},
+{"on": "landed", "after": 1.8, "do": "leave", "to": 0.4},
+{"on": "landed", "after": 1.8, "do": "out"}
 ],
 &"CRUSH_FAR": [
 {"on": "called", "do": "look", "look": "victim", "wide": 340.0, "at": Vector2(0.44, 0.56), "to": 0.55},
@@ -44,9 +44,9 @@ lists = Dictionary[StringName, Array]({
 {"on": "there", "do": "spring"},
 {"on": "landed", "after": 0.4, "do": "name"},
 {"on": "landed", "after": 0.4, "do": "hush", "look": "place", "by": 0.32, "round": 46.0},
-{"on": "landed", "after": 1.85, "do": "hush", "by": 0.0},
-{"on": "landed", "after": 1.85, "do": "leave", "to": 0.5},
-{"on": "landed", "after": 1.85, "do": "out"}
+{"on": "landed", "after": 2.3, "do": "hush", "by": 0.0},
+{"on": "landed", "after": 2.3, "do": "leave", "to": 0.5},
+{"on": "landed", "after": 2.3, "do": "out"}
 ],
 &"MARKET DAY": [
 {"on": "called", "do": "look", "look": "maker+trap", "wide": 200.0, "at": Vector2(0.5, 0.58), "to": 0.55},
@@ -77,6 +77,9 @@ numbers = Dictionary[StringName, float]({
 &"DROP_NEXT": 0.1,
 &"DROP_HUDDLE": 0.5,
 &"DROP_FALLS": 0.3,
+&"DROP_LIES": 1.75,
+&"DROP_LIGHT": 75.0,
+&"DROP_SPARKS": 26.0,
 &"DROP_PRESSES": 0.06,
 &"DROP_SHADE": 0.55,
 &"DROP_SHADE_FROM": 0.3,
