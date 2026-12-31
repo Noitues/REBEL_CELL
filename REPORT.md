@@ -1,5 +1,28 @@
 # Reports of group "end", newest first
 
+## 2026-12-31, finished: `052e1d421` on claude/helper-end (the other leak too, and a freeze the game could have had)
+There were two leaks. The first (plain RefCounted, 5 to 7 of them) is mended in 138250f49, see below. This is your single DummyMesh.
+
+- **What it is:** Godot's headless renderer loses meshes when two threads make them at once. Shown outside our code: 173 to 235 lost per run with two threads, 0 when they take turns, 0 with the real renderer. Ours were made on a thread by `CityMeshes` and by the street's furniture models. **Players never had it.**
+- **It also failed tests at random:** the run that leaked the mesh was also the one in which `test_anim4b_run_drag_drop` broke with "unimplemented base type".
+- **Mended:** headless, both are made on the main thread. The game keeps its threads.
+- **A freeze, found because the new timing hit it every time** (`e48d5ba15`, a commit of its own): a street thrown away while it is still being planned could stop the game for good, main thread and a worker each waiting for the other. The code is the same in the real game; I have not seen it freeze there. **Please take this one in any case, and fight needs it too.**
+- **A smaller gap closed:** `CityMeshes` could miss that a job was done and then never ask again.
+- **Proof:**
+
+| Run | Before | Now |
+|---|---|---|
+| 110 scripts around streets, rooms and World, four at a time | 1 of 4 with the DummyMesh | 0 leaks, 0 hangs in 4 of 4 |
+| The four scripts of the first leak | 3 of 10 leaked | 0 of 40 |
+| `test_art7_netrun` (the freeze) | hung every time with the mesh change alone | 3 of 3 pass |
+| Selection against the hub | | 407 tests, 0 failing, 2 pending, PASSED |
+
+- **One thing I could not explain:** in the round before the last, one of four runs did not finish; it stopped in `test_whole_loop`. After it I changed only how a finished job is named. Since then that script ran 110 times alone and 4 times in the big set without stopping. If a gate ever hangs there, tell me the hash.
+- **Runend's object near `test_room_lock`:** 15 runs of that script alone, with and without the first repair, never leaked, so I cannot say which of the two it was. The script is in the big set above, which is clean.
+- **Changed in a test:** `test_the_camera_waits_high_up...` starts its dive two frames later, because its dive of 0.4 s (6.4 s in the game) fell into the one long frame; it now also checks that the street is not there yet. The test I added in 138250f49 is written anew, as headless no longer loads models on the side.
+- **Runend builds the net's picture** (`RunEndStage.NET`) and has confirmed its rows of the camera table. After the boss, the retry raid follows on their `verb_pressed`: raidend's or mine, please say which.
+- No full suite. **Next:** slice 5 when slice 1 is on fight's branch.
+
 ## 2026-12-31, finished: `138250f49` on claude/helper-end (batch 19 merged; the leak is found)
 - **The leak:** your first suspicion was right. A street asks for 7 furniture models on the side. Thrown away while they load, it left them to "a later street" (`WorldStreetBuilder._late`); at the quit there is none. In ten runs with a count printed, the three that leaked (6, 7, 5 objects) had 6, 7, 5 models left there; the others had 0.
 - **Mended:** they are taken when the root leaves the tree, or at once when the quit itself throws the street away. Asked in turns, never taken before the status says loaded.
