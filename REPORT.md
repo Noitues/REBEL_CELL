@@ -1,5 +1,29 @@
 # Reports of group "rooms", newest first
 
+## 2026-12-31, FINISHED, on batch 29: `2ae0de101223ea7041aa0d6a1b5ccdfe086cd425`
+
+Your order of 16:32: door halves, windows with the rooms' light, overview, surface detail. Batch 29 (`1a3cbdab0`) is merged in, without conflicts.
+
+**Pairs to judge:** `stills/pairs/<n>_before.jpg` / `<n>_after.jpg`, 1920x1080, same seed, room, moment and camera: 1_choice, 3_choice, 1_overview, 3_overview, 1_fight_050, 1_fight_page, 2_fight_page, 3_fight_page, 6_elite_page, 5_shop_page. **Film:** `films/rooms_three_rooms_new_light.mp4`. The pictures were taken before the merge of batch 29; its new icons at the top are not in them.
+
+**What is new**
+- **Door halves:** they go wholly behind the side walls. No strip of the wheel stands beside the open store; the wheel comes with the door. `1_fight_050` is taken in the middle of the shutting, so one half is on its way there. After a win the right half used to slide IN FRONT of the tank; it now passes behind it.
+- **Windows:** one large thing each, right of the middle (tank, locker grid, three eggs, bent cage with a hole behind it, wall of samples). Offered, taken and ours are said by the frame only. Rooms of one step never look alike, nor does a room look like any of the step before; if the thing is the same, the layout and the damage differ.
+- **Rooms:** each keeps one key light during the fight: green, ice blue, amber, red for the elite, violet for the target. The store has depth, a lamp and three fillings (crates, drums, machines).
+- **Overview:** nearer and lower, road and roofs cut. Signs 1.5 times as large, left and right of the windows in turn, each touching its own. All rooms still in reach have their shutters up. Ordinary windows of our street a third darker, shopfronts dimmer and each different. Lines thin and whole, no dots.
+- **Detail:** liquid line, bubbles and shine on the tank, planes in the ice, wet shells lit from below.
+
+**Two choices of mine, please say if you want them otherwise**
+- In the overview the word (FIGHT, EVENT) shows only for the room that is pointed at. Beside signs of this size the words lay over the next step's signs.
+- No lamp or exit sign as an extra accent: the store's lamp and the key light already do that, and a third light pulled at the wheel.
+
+**Known and not solved**
+- The city BEHIND our street is as bright as before; its shader belongs to group world. Less of it is seen from the lower camera.
+- When the camera leaves the street the window's one large thing changes to the real room (tank and broken tank) from one frame to the next. The window is small then, but it can be seen in the film.
+
+**Checked:** 743 tests in 75 scripts on exactly this commit, 0 failing, 8 pending. Schema smoke and content validation pass (the validation prints 9 script errors about the autoload Fx; batch 29 without my work prints the same 9). A frame at 1280x720 on this machine's software renderer, old and new in turn, twice each: street 792 and 779 ms before, 808 and 704 after; overview 1009 and 730 before, 878 and 765 after. That is within the noise: no measurable cost.
+**Not checked:** a real graphics card, a lost fight, an event that turns into a fight, the HQ climb in pictures (its tests pass).
+
 ## 2026-12-31, PLAN: THE OVERVIEW, THE THREE WINDOWS, THE ROOMS. For the critics; nothing of it is built yet
 
 The game is still `6665bcc08`; `33d01c872` only adds the lab that takes the pictures.
