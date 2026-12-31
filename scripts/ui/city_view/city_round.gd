@@ -75,6 +75,21 @@ func run_over(turn: CityTurn, end: RunEndStage) -> void:
 ## Our HQ has fallen (`hq_fell`): from its black house up over the city (`HqLost`), and there `file` comes down (H6). The same `World` all the way.
 ## `file` has its facts (`with_file`) and says when it is over (`rested`) and what is pressed; it stays the round's child.
 func close_file(facts: HqFacts, file: HqCaseFile) -> void:
+	rise_from_hq(facts.ours, func() -> void:
+		add_child(file)
+		file.setup(view.world(), facts)
+		file.play()
+		WorldPanels.left(view))  # PAUSE, HQ and CREW are the file's now, and go with it
+
+
+## Whether our HQ has fallen and the campaign has not answered yet.
+func waits_at_hq() -> bool:
+	return _fell_on != null
+
+
+## From the black house of our fallen HQ up over the city (`HqLost`), whose last light goes out; `ours`: the districts that were still ours. `there`: called
+## once the camera is up, before the board goes.
+func rise_from_hq(ours: Array[int], there: Callable) -> void:
 	if _fell_on == null:
 		push_error("CityRound: no HQ has fallen")
 		return
@@ -85,14 +100,11 @@ func close_file(facts: HqFacts, file: HqCaseFile) -> void:
 	add_child(up)
 	up.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	up.ended.connect(func() -> void:
-		add_child(file)
-		file.setup(view.world(), facts)
-		file.play()
-		WorldPanels.left(view)  # PAUSE, HQ and CREW are the file's now, and go with it
+		there.call()
 		_fell_raid = ""
 		board.queue_free()
 		up.queue_free(), CONNECT_ONE_SHOT)
-	up.play(view.world(), board, _fell_raid, facts.ours)
+	up.play(view.world(), board, _fell_raid, ours)
 
 
 ## The raid on `board` belongs to this round: when it is left the way back plays. `raid`: the id its houses were prepared under

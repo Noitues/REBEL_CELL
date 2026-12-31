@@ -311,6 +311,16 @@ func test_the_word_target_lies_on_no_room_one_can_choose() -> void:
 	assert_false(rooms.any(func(b: Rect2) -> bool: return b.intersects(Rect2(mark.position + by, mark.size))))
 
 
+func test_one_sticker_names_the_other_view() -> void:
+	var to_street := _view.find_child("ToggleDecision", true, false) as Button
+	var to_overview := _view.find_child("ToggleOverview", true, false) as Button
+	assert_eq([to_street.visible, to_overview.visible], [false, true], "in the street: the way to the overview")
+	_view.set_base_view(StreetRouteRules.View.OVERVIEW)
+	assert_eq([to_street.visible, to_overview.visible], [true, false])
+	assert_eq(to_street.text, "STREET")
+	_view.set_base_view(StreetRouteRules.View.DECISION)
+
+
 func test_a_path_goes_on_behind_a_board_that_hangs_before_it() -> void:
 	var board: Array[PackedVector2Array] = [PackedVector2Array([Vector2(40, -10), Vector2(60, -10), Vector2(60, 10), Vector2(40, 10)])]
 	var parts := StreetRouteOverlay._uncovered(PackedVector2Array([Vector2(0, 0), Vector2(100, 0)]), board)

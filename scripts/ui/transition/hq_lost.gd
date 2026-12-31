@@ -49,6 +49,8 @@ func play(p_world: World, p_board: RaidBoardView, raid: String, ours: Array[int]
 	if not Motion.animating() or not Motion.camera_moves_allowed():
 		_finish()
 		return
+	if world.raid != null and world.raid.stage == board.stage:  # it has been in the World all along: nothing to wait for, and no picture in between
+		open(world, board, raid, ours)
 	MotionSkip.register(self)
 
 
@@ -86,6 +88,7 @@ func show_at(t: float) -> void:
 		world.show_from(_on_the_map.mix(_far, CameraPath.eased(&"land", _part(t, LOOK.lost_far))))
 	_raid.plan(1.0 if up < LOOK.lost_road else 0.0)
 	(board.stage._meshes["plan"] as MeshInstance3D).hide()  # there is nothing left to plan
+	board.stage.hush_left(1.0 - up)
 	board.fuse.modulate.a = 1.0 - _part(t, Vector2(0.0, LOOK.lost_up.x))
 	_raid.things(1.0 - _part(t, LOOK.lost_things))
 	_raid.front(_at, ALL * ease(1.0 - _part(t, LOOK.lost_light), FRONT))

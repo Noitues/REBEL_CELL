@@ -42,6 +42,7 @@ const ALLOWED: Array[String] = [
 	"raid_b_laying.gd:out", "raid_b_picture.gd:keys", "raid_b_picture.gd:out", "raid_b_placing.gd:from", "raid_b_placing.gd:out", "raid_b_shapes.gd:out", "raid_b_traps.gd:out", "raid_b_turning.gd:blocks", "raid_b_warnings.gd:blocks",  # the same: corners, streets, groups (ints)
 	"raid_b_spring.gd:out", "raid_b_watch.gd:lost",  # the same: steps (ints)
 	"raid_b_shapes.gd:l", "raid_b_spring.gd:l", "raid_b_watch.gd:hits",  # the same: rows of numbers (Vector2, Vector3i), decided by the street or corner at the latest
+	"end_campaign.gd:heat_marks",  # Heat numbers (an Array[int])
 	"raid_live_lab.gd:_raids",  # file names (PackedStringArray)
 	"world_cost.gd:took", "climb_lab.gd:took",  # frame times (numbers)
 	"halcyon_hq_graph.gd:picks",   # Halcyon v2: next-layer column indices (ints)

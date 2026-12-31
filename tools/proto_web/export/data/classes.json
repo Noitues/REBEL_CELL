@@ -19,7 +19,7 @@
     "OVERDRIVE"
    ],
    "netrun_passive": "Block payloads (GUARD, BULWARK) also give +1 integrity.",
-   "raid_role_text": "buys supplies before raids",
+   "raid_role_text": "in raids: a copy of another's trap",
    "class_starter_deck": [
     "GUARD",
     "BATTERY",
@@ -98,7 +98,7 @@
     "SALVO"
    ],
    "netrun_passive": "The first CHAIN payload (FOLLOW-UP, EXPLOIT, MOMENTUM) each turn counts its condition as met.",
-   "raid_role_text": "mans gun nests in raids",
+   "raid_role_text": "in raids: two JAMs",
    "class_starter_deck": [
     "FOLLOWUP",
     "OVERCLOCK",
@@ -177,7 +177,7 @@
     "JAM"
    ],
    "netrun_passive": "MARK payloads (TAG, EXECUTE, DETONATE) cost 1 less.",
-   "raid_role_text": "switches junctions in raids",
+   "raid_role_text": "in raids: FALSE ORDERS, BLACKOUT",
    "class_starter_deck": [
     "TAG",
     "DETONATE",
@@ -260,7 +260,7 @@
     "VIRUS"
    ],
    "netrun_passive": "DELAY payloads (TIME BOMB, TIME LOCK) fire 1 END TURN sooner.",
-   "raid_role_text": "lays traps in raids",
+   "raid_role_text": "in raids: FOAM, CAR FIRE",
    "class_starter_deck": [
     "TIMEBOMB",
     "TIMELOCK",

@@ -13,8 +13,9 @@ static var threaded: bool = true
 
 ## Calls `work(chunk index)` for every index in 0 .. n_chunks - 1 and returns the results as an Array indexed by chunk. With a single
 ## chunk, with `threaded` off or on a single core it runs on the calling thread; otherwise the calling thread and up to
-## `processor count - 1` helpers take the next unclaimed chunk until none is left.
-static func map(n_chunks: int, work: Callable) -> Array:
+## `processor count - 1` helpers take the next unclaimed chunk until none is left. `what` names the kind
+## of work: its first chunk in this process runs alone (FirstRun: Godot's operator caches are not safe on a line's first run).
+static func map(n_chunks: int, work: Callable, what: StringName) -> Array:
 	var out: Array = []
 	out.resize(n_chunks)
 	var helpers := mini(OS.get_processor_count() - 1, n_chunks - 1)
@@ -32,7 +33,7 @@ static func map(n_chunks: int, work: Callable) -> Array:
 			claim.unlock()
 			if i >= n_chunks:
 				return
-			out[i] = work.call(i)
+			out[i] = FirstRun.run(what, work, i)
 	var threads: Array[Thread] = []
 	for _h in helpers:
 		var th := Thread.new()

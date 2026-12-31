@@ -234,3 +234,15 @@ func test_no_outline_in_the_kit() -> void:
 		var txt: String = FileAccess.get_file_as_string(p)
 		for bad in ["draw_polyline", "draw_arc", "draw_style_box", "border_color", "StickerCorner", "HOVER_CURL", "CELL_ACID"]:
 			assert_false(txt.contains(bad), "%s has no %s" % [p, bad])
+
+
+## A picked card is made and lifted before its row takes it in.
+func test_lifted_before_it_is_in_the_tree_it_shows_once_it_is() -> void:
+	var host := Control.new()
+	host.size = Vector2(96, 96)
+	var fx := StickerFx.attach(host)
+	fx.set_texture(ImageTexture.create_from_image(_card(96, 96)), Rect2(Vector2.ZERO, host.size))
+	fx.set_lifted(true)
+	add_child_autofree(host)
+	assert_true(fx.visible)
+	assert_almost_eq(fx._stage.position, host.size * 0.5 + (fx.state.pose()["offset"] as Vector2), Vector2.ONE * 0.5, "it lies where the card is")
