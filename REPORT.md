@@ -2,6 +2,18 @@
 
 The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the key to the letters of the third reading.
 
+## 11. Quieter arrows, thicker amber, a band that grows: work `6ca369d06`
+
+Joined hub `e6828fa4b` is merged, without conflicts. Report 10 (`c3022db43`, the held mark and the beacon) crossed with your last message and is in it.
+
+- **Arrows** (`films/map6_queue_1280_before_after.jpg`, `_1920_`): a third smaller, red with the dark rim. White is only the arrow of the unit that breathes.
+- **Rubble:** the amber edge is 1.7 times as thick.
+- **The band grows** with the fire from where it starts, and where a FLASHOVER goes up it is there at once, like the flames: `films/map6_band_grows.jpg` (four moments), `films/map6_band_grows.mp4`.
+
+**Tests:** raid regression, tests 306 of 306, bad 0, 460 s. Nine old raid scripts went with the join (`raid_extras`, `raid_fix_b/c/d`, `raid_outcome`, `raid_resolver`, `raid_setup_paper_layout`, `raid_setup_station`, `raid_vis_f`), so the number is smaller than before; `raid_b_raid`, `raid_b_next`, `b_campaign_raid_rules`, `raid_plan` and `panels_raid` are new in it. Not run: full suite, schema smoke test, content validation.
+
+**critics3:** hold's fire (`47460c02`) is not on the hub yet. I merge batch 22 when you say it is there, and render the sheets then, so that they show the one fire.
+
 ## 10. Small marks, finished: work `c3022db4`
 
 One commit on top of report 9.
