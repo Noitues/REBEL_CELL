@@ -53,8 +53,9 @@ func _asks(i: int) -> bool:
 		and int(p.person.get("site", CityViewModel.NOWHERE)) == CityViewModel.NOWHERE
 
 
+## The sign stays where it is while its photo rises: else it would run away from the pointer that goes for it.
 func _corner(i: int) -> Vector2:
-	return hand.photos[i].area().position + AT_FACE
+	return hand.photos[i].area().position + AT_FACE + Vector2(0, hand.raised(i))
 
 
 func _draw() -> void:

@@ -26,10 +26,13 @@ const INK := "#0b0a10"
 const MIST_ANCHOR_DEG := -3.4     ## mist icon slot = P(RA.icon, a - 3.4)
 const PAPER_ALPHA_MIN := 127
 const BBOX_PAD := 4.0
+## How far round the sector the paper's torn edge can reach (px): nothing is painted beyond.
+const NEAR_PAD := 12.0
 
 
 ## Number of wedge bakes run so far (the bake-on-change rule: tests watch it, a redraw must never move it).
 static var bake_count: int = 0
+static var _mists: Dictionary[String, Texture2D] = {}
 
 
 ## Under-splat clusters (recipe 3.1) for one ours wedge, drawn under the paper: Array of {pos, r, col, a}.
@@ -79,8 +82,9 @@ static func _px(tex: Dictionary, x: int, y: int, ch: int) -> float:
 
 
 ## Bakes one wedge. Returns {"image": Image, "off": Vector2i, "w": int, "h": int, "rgba": PackedByteArray, "paper": PackedByteArray,
-## "paint": PackedByteArray (alpha 0..255 each), "centre": Vector2, "angle_deg": float, "type": String}. `k` = wedge index mod 4.
-static func bake(centre: Vector2, angle_deg: float, type_: String, p_seed: int, k: int = 0) -> Dictionary:
+## "paint": PackedByteArray (alpha 0..255 each), "centre": Vector2, "angle_deg": float, "type": String}. `k` = wedge index mod 4. Without `misted` the category icon is left out:
+## it stands upright wherever the wedge is turned to, so who turns the picture draws it by itself (`draw_mist`).
+static func bake(centre: Vector2, angle_deg: float, type_: String, p_seed: int, k: int = 0, misted: bool = true) -> Dictionary:
 	bake_count += 1
 	var pr: Array = FwKit.v(["wheel", "wedges", "paint_radii"])
 	var cr: Array = FwKit.v(["wheel", "wedges", "die_cut_radii"])
@@ -123,7 +127,9 @@ static func bake(centre: Vector2, angle_deg: float, type_: String, p_seed: int, 
 		rgb[i * 3] = base.r
 		rgb[i * 3 + 1] = base.g
 		rgb[i * 3 + 2] = base.b
+	var near: PackedInt32Array = _near(centre, a0, half_cut, r_in_cut, r_out_cut, off, w, h)
 	var lut: Dictionary = FwKit.pixels("textures/blob_lut.png")
+	var lut_w: int = int(lut["w"])
 	var lut_cfg: Dictionary = FwKit.json("textures/blob_lut.json")
 	var r_min: int = int(lut_cfg.get("r_min", 8))
 	var r_max: int = int(lut_cfg.get("r_max", 80))
@@ -146,10 +152,12 @@ static func bake(centre: Vector2, angle_deg: float, type_: String, p_seed: int, 
 			alpha = 0.55 + rng.randf() * 0.3
 		var ri3: int = clampi(roundi(rad), r_min, r_max)
 		var reach: int = int(ceilf(rad * 2.2))
+		var x_from: int = maxi(int(bc.x) - reach - off.x, 0)
+		var x_to: int = mini(int(bc.x) + reach - off.x, w)
 		for y in range(maxi(int(bc.y) - reach - off.y, 0), mini(int(bc.y) + reach - off.y, h)):
-			for x in range(maxi(int(bc.x) - reach - off.x, 0), mini(int(bc.x) + reach - off.x, w)):
+			for x in range(maxi(x_from, near[y * 2]), mini(x_to, near[y * 2 + 1])):
 				var dd: int = int((Vector2(float(off.x + x) + 0.5, float(off.y + y) + 0.5) - bc).length())
-				if dd >= int(lut["w"]):
+				if dd >= lut_w:
 					continue
 				var ba: float = _px(lut, dd, ri3 - r_min, 0) * alpha
 				if ba <= 0.0:
@@ -196,10 +204,13 @@ static func bake(centre: Vector2, angle_deg: float, type_: String, p_seed: int, 
 	paper_a.resize(w * h)
 	var paint_a := PackedByteArray()
 	paint_a.resize(w * h)
-	var i4: int = 0
-	var i1: int = 0
+	var bare: int = paper_col.r8 << 0 | paper_col.g8 << 8 | paper_col.b8 << 16
+	for i in w * h:
+		rgba.encode_u32(i * 4, bare)
 	for y in h:
-		for x in w:
+		var i1: int = y * w + near[y * 2]
+		var i4: int = i1 * 4
+		for x in range(near[y * 2], near[y * 2 + 1]):
 			var pw := Vector2(float(off.x + x) + 0.5, float(off.y + y) + 0.5)
 			var ux: int = off.x + x
 			var uy: int = off.y + y
@@ -229,7 +240,7 @@ static func bake(centre: Vector2, angle_deg: float, type_: String, p_seed: int, 
 				# mist: the blurred category icon, clipped to the paint sector, not displaced
 				var mx: int = int(floorf(pw.x - mist_c.x)) + int(mist.get("w", 0)) / 2
 				var my: int = int(floorf(pw.y - mist_c.y)) + int(mist.get("h", 0)) / 2
-				if not mist.is_empty() and mx >= 0 and my >= 0 and mx < int(mist["w"]) and my < int(mist["h"]):
+				if misted and not mist.is_empty() and mx >= 0 and my >= 0 and mx < int(mist["w"]) and my < int(mist["h"]):
 					c = c.lerp(ink, _px(mist, mx, my, 0) * mist_a)
 				# paint over paper (premultiplied), alpha = union of the two coverages
 				out_a = cov * (1.0 - ap) + ap
@@ -247,6 +258,60 @@ static func bake(centre: Vector2, angle_deg: float, type_: String, p_seed: int, 
 	var img := Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, rgba)
 	return {"image": img, "off": off, "w": w, "h": h, "rgba": rgba, "paper": paper_a, "paint": paint_a,
 			"centre": centre, "angle_deg": angle_deg, "type": type_}
+
+
+## The blurred category icon over the paint of the wedge at `angle_deg`, upright and cut to the paint.
+static func draw_mist(on: CanvasItem, centre: Vector2, angle_deg: float, type_: String) -> void:
+	var tex := _mist(type_)
+	if tex == null:
+		return
+	var radii: Array = FwKit.v(["wheel", "wedges", "paint_radii"])
+	var half: float = FwKit.f(["wheel", "wedges", "paint_half_angle_deg"], 14.2)
+	var slot: Vector2 = centre + Vector2.from_angle(deg_to_rad(angle_deg + MIST_ANCHOR_DEG)) * FwKit.f(["wheel", "wedges", "radial_anchors", "icon"], 306.0)
+	var points := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	for j in 18:
+		var out: bool = j < 9
+		var a: float = angle_deg + half * (float(j) / 4.0 - 1.0 if out else 1.0 - float(j - 9) / 4.0)
+		points.append(centre + Vector2.from_angle(deg_to_rad(a)) * float(radii[1 if out else 0]))
+		uvs.append((points[j] - slot) / tex.get_size() + Vector2(0.5, 0.5))
+	on.draw_colored_polygon(points, Color(INK), uvs, tex)
+
+
+## The icon of a type as white with its alpha.
+static func _mist(type_: String) -> Texture2D:
+	if not _mists.has(type_):
+		var px: Dictionary = FwKit.pixels("textures/mist_%s.png" % type_)
+		if px.is_empty():
+			return null
+		var k: float = float((FwKit.json("textures/mist.json").get("sprites", {}).get(type_, {}) as Dictionary).get("alpha_scale", 0.42))
+		var w: int = px["w"]
+		var h: int = px["h"]
+		var rgba := PackedByteArray()
+		rgba.resize(w * h * 4)
+		rgba.fill(255)
+		for i in w * h:
+			rgba[i * 4 + 3] = roundi(float((px["d"] as PackedByteArray)[i * 4]) * k)
+		_mists[type_] = ImageTexture.create_from_image(Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, rgba))
+	return _mists[type_]
+
+
+## For every row of the bake the first pixel that can carry paper or paint, and the one after the last: 2 a row.
+static func _near(centre: Vector2, a0: float, half: float, rin: float, rout: float, off: Vector2i, w: int, h: int) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	out.resize(h * 2)
+	for y in h:
+		var first: int = w
+		var last: int = -1
+		for x in w:
+			var d := Vector2(float(off.x + x) + 0.5, float(off.y + y) + 0.5) - centre
+			var r: float = d.length()
+			if r > rin - NEAR_PAD and r < rout + NEAR_PAD and (absf(wrapf(d.angle() - a0, -PI, PI)) - half) * r < NEAR_PAD:
+				first = mini(first, x)
+				last = x
+		out[y * 2] = mini(first, last + 1)
+		out[y * 2 + 1] = last + 1
+	return out
 
 
 ## One speck (disc, optional ring) composited 'over' into a premultiplied float rgba buffer in bake space.

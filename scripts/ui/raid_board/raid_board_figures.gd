@@ -90,6 +90,11 @@ const FUME_FROM := Vector2(0.75, -0.6)
 
 ## Units whose wreck stands there once a container is on them: nothing of the figure is seen under it.
 var wrecks: Array[int] = []
+## Who is caught half under a container that comes down and is seen there until it goes to pieces: id -> {at: where its feet are (city metres), high: over the
+## road (own heights), basis: how it lies, flat: what is left of its height}. Its lamps blink.
+var pins: Dictionary = {}
+## The digits of those under a container fly so many seconds after it is down.
+var pressed_for := 0.0
 var look: RaidBoardLookData
 ## The highways over the streets (city metres).
 var decks: Array[PackedVector2Array] = []
@@ -108,8 +113,15 @@ var bits: RaidBoardBits
 const SHONE_FAR := 0.7
 const SHONE_WIDE := 0.3
 ## Where torches shine now: world x, z and the way, each.
+var strike := Vector4.ZERO  # the light of a hit (RaidBoardStage.strike)
+var strike_color := Palette.NO_TINT
 var torches: PackedVector4Array = []
 var knocks: Dictionary = {}
+## A light in the street that falls on all of them: world x, y, z, how far it reaches (0: none), and its colour. Whoever sets it takes it away.
+var glow_at := Vector4.ZERO
+var glow_color := Palette.CLEAR
+var _glowed := false
+var _pinned: Array[Dictionary] = []  # {body, id, kind, tint, mat, t: seconds until it goes to pieces}
 var _breaking: Array[Dictionary] = []  # {body, mat, rest, age}
 var _surfaces: Dictionary = {}  # [kind, how many] -> the spots its digits come from
 var _pool: ArrayMesh
@@ -129,6 +141,7 @@ func clear() -> void:
 	for q in _breaking:
 		(q["body"] as Node).queue_free()
 	_breaking.clear()
+	_unpin()
 	_bodies.clear()
 	_states.clear()
 	knocks.clear()
@@ -169,15 +182,32 @@ func below(id: int) -> float:
 	return float(CLEAR.get(_states[id]["kind"], 0.4)) * look.body_high * bulk * facing.z.y if _states.has(id) else 0.0
 
 
+## The muzzle of a trooper's rifle, in heights from its shoulder joint (tools/art_pipeline/raid/build_raid_units.py, `gun`).
+const MUZZLE := Vector3(0.45, -0.17, 0.52)
+
+
+## Where (world) the muzzle of trooper `id` is as it stands now; Vector3.INF when it has none.
+func muzzle(id: int) -> Vector3:
+	if not _bodies.has(id) or _states[id]["kind"] != "TROOPER":
+		return Vector3.INF
+	return (_bodies[id].get_node("Model/arm") as Node3D).global_transform * MUZZLE
+
+
+## The middle (world) of unit `id` as it stands now; Vector3.INF when it has no model.
+func chest(id: int) -> Vector3:
+	return (_bodies[id].get_node("Model/body") as Node3D).global_position if _bodies.has(id) else Vector3.INF
+
+
 ## Whether a model stands in `area` (city metres).
 func any_in(area: Rect2) -> bool:
 	return _bodies.values().any(func(b: Node3D) -> bool: return area.has_point(Vector2(b.global_position.x, b.global_position.z) / look.metre))
 
 
-## Shows `units` (id -> {unit, at: city metres, tint, hollow: its symbol is lit only at its edge, look: the way it goes, ram: 1 as it strikes a wall, runs: 1 as it runs for its life, presses: it stands against what is before it}) at `near` (0 = symbols on the map, 1 = models).
+## Shows `units` (id -> {unit, at: city metres, tint, hollow: its symbol is lit only at its edge, look: the way it goes, ram: 1 as it strikes a wall, aims: it looks exactly that way, runs: 1 as it runs for its life, presses: it stands against what is before it}) at `near` (0 = symbols on the map, 1 = models).
 func place(units: Dictionary, near: float, delta: float) -> void:
 	if not Settings.reduce_effects:
 		_t += delta
+	_let_go(delta)
 	_come_apart(delta)
 	visible = near > 0.01
 	if not visible:
@@ -194,6 +224,8 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 	var stand := Basis(upright.get_rotation_quaternion().slerp(facing.get_rotation_quaternion(), LEAN * (1.0 - low)))
 	var shine := torches.duplicate()  # of a moment ago
 	torches.clear()
+	var glows := glow_at.w > 0.0 or _glowed
+	_glowed = glow_at.w > 0.0
 	for id: int in units:
 		var q: Dictionary = units[id]
 		var u: Dictionary = q["unit"]
@@ -214,7 +246,12 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		mat.set_shader_parameter(&"hollow", 1.0 if q.get("hollow", false) else 0.0)
 		mat.set_shader_parameter(&"fire_color", look.fire)
 		mat.set_shader_parameter(&"lamp_at", _lamp_by(q["at"]))
+		mat.set_shader_parameter(&"strike", strike)
+		mat.set_shader_parameter(&"strike_color", strike_color)
 		mat.set_shader_parameter(&"lamp_color", look.lamp)
+		if glows:
+			mat.set_shader_parameter(&"door_at", glow_at)
+			mat.set_shader_parameter(&"door_color", Vector3(glow_color.r, glow_color.g, glow_color.b))
 		var free: bool = knocks.has(id) and float(knocks[id]["after"]) > 0.0
 		mat.set_shader_parameter(&"flash", 1.0 if q.get("white", false) or knocks.has(id) and not free and float(knocks[id]["white"]) > 0.0 else 0.0)
 		mat.set_shader_parameter(&"hot", 1.0 if not free and u["by"] == "FIRE" and int(u["hold"]) > 0 else 0.0)
@@ -253,6 +290,9 @@ func break_up(id: int, kind: String, tint: Color, flat: float = 1.0, falls: Dict
 		return false
 	var b: Node3D = _bodies[id]
 	var model: Node3D = b.get_node("Model")
+	if flat < 1.0 and pins.has(id):
+		_pin(id, kind, tint)
+		return true
 	b.scale_object_local(Vector3(1.0 if flat >= 1.0 else SPREAD, flat, 1.0 if flat >= 1.0 else SPREAD))
 	var count: int = falls.get("bits", look.model_bits)
 	var takes: float = falls.get("takes", look.break_seconds)
@@ -282,7 +322,7 @@ func break_up(id: int, kind: String, tint: Color, flat: float = 1.0, falls: Dict
 			at = b.global_position + out * look.box_size.x * lerpf(0.62, 0.8, RaidBoardEffects.luck(i + 29)) * bulk * look.metre
 			thrown = Vector2(out.dot(facing.x), out.dot(facing.y)) * lerpf(0.55, 1.6, RaidBoardEffects.luck(i + 37))
 			paint = Color(tint, 0.5) if i % (UNDER_BOX * 2) == 0 else paint
-		var after := SEEN_FOR + RaidBoardEffects.luck(i + 5) * 0.05 if flat < 1.0 else look.break_flash + look.break_seconds * (clampf(own.y / 1.35, 0.0, 1.0) * 0.7 + 0.3 * RaidBoardEffects.luck(i))
+		var after := SEEN_FOR + RaidBoardEffects.luck(i + 5) * 0.05 + pressed_for if flat < 1.0 else look.break_flash + look.break_seconds * (clampf(own.y / 1.35, 0.0, 1.0) * 0.7 + 0.3 * RaidBoardEffects.luck(i))
 		if not falls.is_empty():  # each stays on the road where it came off
 			var share := clampf((goes * own).x, 0.0, 1.0) * 0.7 + 0.3 * RaidBoardEffects.luck(i)
 			after = takes * share
@@ -302,6 +342,51 @@ func break_up(id: int, kind: String, tint: Color, flat: float = 1.0, falls: Dict
 	_bodies.erase(id)
 	_states.erase(id)
 	return true
+
+
+## Unit `id` lies there with its lamps blinking, half under the container.
+func _pin(id: int, kind: String, tint: Color) -> void:
+	var b: Node3D = _bodies[id]
+	var p: Dictionary = pins[id]
+	var high := look.body_high * bulk * look.metre
+	b.transform = Transform3D((p["basis"] as Basis) * Basis.from_scale(Vector3(1.0, p["flat"], 1.0) * high), Vector3(p["at"].x * look.metre, float(p["high"]) * high, p["at"].y * look.metre))
+	(b.get_node("Model") as Node3D).transform = Transform3D.IDENTITY
+	(b.get_node("Pool") as Node3D).visible = false
+	for burning in ["Flames", "Fumes"]:
+		if b.has_node(burning):
+			(b.get_node(burning) as Node3D).visible = false
+	var mat: ShaderMaterial = _states[id]["mat"]
+	for m: ShaderMaterial in [mat, mat.next_pass]:
+		m.set_shader_parameter(&"from_world", Projection(b.global_transform.affine_inverse()))
+		m.set_shader_parameter(&"sunk", -100.0)
+	mat.set_shader_parameter(&"blink", 1.0)
+	mat.set_shader_parameter(&"flash", 0.0)
+	mat.set_shader_parameter(&"sign_color", tint)
+	_pinned.append({"body": b, "id": id, "kind": kind, "tint": tint, "mat": mat, "t": pressed_for})
+	pins.erase(id)
+	_bodies.erase(id)
+	_states.erase(id)
+
+
+func _unpin() -> void:
+	for q in _pinned:
+		(q["body"] as Node).queue_free()
+	_pinned.clear()
+	pins.clear()
+	pressed_for = 0.0
+
+
+## Whoever lies under a container goes to pieces when his time is up, as everybody does.
+func _let_go(delta: float) -> void:
+	for q in _pinned:
+		q["t"] = float(q["t"]) - delta
+		(q["mat"] as ShaderMaterial).set_shader_parameter(&"strike", strike)
+		(q["mat"] as ShaderMaterial).set_shader_parameter(&"strike_color", strike_color)
+		if float(q["t"]) <= 0.0:
+			_bodies[q["id"]] = q["body"]
+			_states[q["id"]] = {"mat": q["mat"]}
+			break_up(q["id"], q["kind"], q["tint"])
+	_pinned = _pinned.filter(func(q: Dictionary) -> bool: return float(q["t"]) > 0.0)
 
 
 func _come_apart(delta: float) -> void:
@@ -337,6 +422,7 @@ func shadow(boxes: PackedVector4Array, ways: PackedVector4Array) -> void:
 
 ## Whoever slides and comes apart has done so.
 func fallen() -> void:
+	_unpin()
 	for q in _breaking:
 		if q["slides"] != Vector3.ZERO:
 			(q["body"] as Node).queue_free()
@@ -366,6 +452,9 @@ func _live(id: int, q: Dictionary, delta: float) -> Dictionary:
 	_act(id, q, st, held, went > 0.01, stops, delta)
 	var goal := _yaw(q, st["way"])
 	st["way"] = goal
+	if q.has("aims"):  # its whole body is behind the gun
+		st["yaw"] = rotate_toward(st["yaw"], goal, delta * TURN)
+		return st
 	if went <= 0.01 and q["unit"]["kind"] == "TROOPER" and not q.has("presses"):  # who stands looks about, more or less to us: from there it has two legs
 		goal = wrapf(goal, -PI, PI) * lerpf(1.0, STAND_TURN, low) + STAND_ASIDE * low * [1.0, -1.0, 0.35][floori(RaidBoardEffects.luck(id + 17) * 3.0) % 3]
 	if q["unit"]["kind"] == "TROOPER":  # no two look quite the same way

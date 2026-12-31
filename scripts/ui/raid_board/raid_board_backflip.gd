@@ -1,7 +1,7 @@
 class_name RaidBoardBackflip
 extends RefCounted
 ## How a TRUCK is thrown off the roadblock it rams (BACKFIRE): docs/storyboards/raid/backfire.md. The blast under it lifts its nose over its tail, half
-## a turn, and it lands behind on its roof. Pure: the same second gives the same place. In the unit's own heights, as its model is built (it faces +z,
+## a turn, it lands behind on its roof and rolls on to its side, so that the roof with its square is seen. Pure: the same second gives the same place. In the unit's own heights, as its model is built (it faces +z,
 ## the street is at 0); seconds count from the blast.
 
 ## The middle of its weight, and how high that is when it lies on its roof.
@@ -10,6 +10,10 @@ const LIES_HIGH := 0.46
 const LONG := 1.9
 ## In the first so much of its flight it only turns up, on its tail.
 const RISES := 0.12
+## It rolls so far (radians) in so many seconds after it is down, and its middle is so high then.
+const ROLLS := 1.95
+const ROLLS_FOR := 0.28
+const ON_SIDE := 0.44
 
 var still := 0.0  # seconds it hangs there in the light of the blast
 var takes := 0.0  # seconds of the flight
@@ -34,11 +38,20 @@ func reach() -> float:
 	return far * LONG
 
 
-func place(t: float) -> Transform3D:
+## When it lies still.
+func rests() -> float:
+	return lands() + ROLLS_FOR
+
+
+## Where the whole of it is; `side` = to which side of it (1 or -1, its own x) the roof looks in the end.
+func place(t: float, side: float = 1.0) -> Transform3D:
 	var s := clampf((t - still) / takes, 0.0, 1.0)
 	if s <= 0.0:
 		return Transform3D.IDENTITY
 	var away := clampf((s - RISES) / (1.0 - RISES), 0.0, 1.0)
 	var at := MIDDLE.lerp(Vector3(0.0, LIES_HIGH, -reach()), away) + Vector3.UP * high * 4.0 * s * (1.0 - s)
 	var way := Basis(Vector3.RIGHT, -PI * (1.0 - pow(1.0 - s, 1.5)))
+	var rolled := clampf((t - lands()) / ROLLS_FOR, 0.0, 1.0)
+	at.y += (ON_SIDE - LIES_HIGH) * rolled + 0.16 * sin(PI * rolled)
+	way = Basis(Vector3.BACK, side * ROLLS * rolled * (2.0 - rolled)) * way
 	return Transform3D(way, at - way * MIDDLE)

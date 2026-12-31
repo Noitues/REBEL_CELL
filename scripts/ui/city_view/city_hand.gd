@@ -4,6 +4,7 @@ extends Control
 ## that is not in it: on its way, beside the place picked, at the place they hold.
 
 const CREW := "CREW"
+const HQ := "HQ"
 const MARKET := "MARKET" # TR
 ## How far below its place a card waits that is not in the hand (px).
 const UNDER := 170.0
@@ -26,6 +27,10 @@ var hot := -1
 var hot_posted := -1
 var refused := -1
 var money := 0
+## The two words are doors of the campaign, HQ and MARKET, and the hand is always the people. Else they turn the hand over, CREW and MARKET.
+var doors := false
+## The door pointed at (-1: none).
+var hot_door := -1
 ## What to do, said to somebody who has never done it ("": nothing).
 var hint := ""
 ## What the run that is told now has changed of it: it stands beside the number.
@@ -233,11 +238,19 @@ func _goal(i: int, slot: int, where: String) -> Vector4:
 		return Vector4(at.x, at.y, look.posted_scale, 3.0 if site % 2 == 0 else -3.0)
 	var home := _hand_at(slot)
 	home.y += UNDER * (1.0 - moves.at("p%d" % slot, 1.0))
-	if where == "up" or (slot == hot and not choice.market and not model.crew[i].get("lost", false)):
-		home.y -= look.lift
-	else:
-		home.y -= look.lift * 0.5 if hinting() else look.ask_lift * moves.at("ask")
+	home.y -= _raised(i, slot, where)
 	return home
+
+
+func _raised(i: int, slot: int, where: String) -> float:
+	if where == "up" or (slot == hot and not choice.market and not model.crew[i].get("lost", false)):
+		return look.lift
+	return look.lift * 0.5 if hinting() else look.ask_lift * moves.at("ask")
+
+
+## How far photo `i` is raised out of its row now (px), because it is pointed at or somebody is asked for.
+func raised(i: int) -> float:
+	return _raised(i, model.in_hand().find(i), _stand[i]) if _stand[i] in ["hand", "up"] else 0.0
 
 
 ## The card of the hand at px `p`: its slot, or -1.
@@ -257,7 +270,7 @@ func photo_at(p: Vector2) -> int:
 	return -1
 
 
-## The tab at px `p`: 0 CREW, 1 MARKET, -1 none.
+## The word at px `p`: 0 CREW or HQ, 1 MARKET, -1 none.
 func tab_at(p: Vector2) -> int:
 	for k in 2:
 		if _tab(k).grow(6.0).has_point(p):
@@ -265,9 +278,13 @@ func tab_at(p: Vector2) -> int:
 	return -1
 
 
+func _words() -> Array[String]:
+	return [HQ if doors else CREW, tr(MARKET)]
+
+
 func _tab(k: int) -> Rect2:
 	var font := Palette.display()
-	var first := font.get_string_size(CREW, HORIZONTAL_ALIGNMENT_LEFT, -1, look.tabs_px).x
+	var first := font.get_string_size(_words()[0], HORIZONTAL_ALIGNMENT_LEFT, -1, look.tabs_px).x
 	var wide := first if k == 0 else font.get_string_size(tr(MARKET), HORIZONTAL_ALIGNMENT_LEFT, -1, look.tabs_px).x
 	return Rect2(look.tabs_at + Vector2(0.0 if k == 0 else first + 24.0, 0), Vector2(wide, look.tabs_px + 9.0))
 
@@ -283,9 +300,13 @@ func _draw() -> void:
 	draw_rect(room, Color(Palette.VINYL_EXTRUDE, 0.85))
 	for k in 2:
 		var r := _tab(k)
-		CityViewSigns.words(self, [CREW, tr(MARKET)][k], r.position + Vector2(0, look.tabs_px + 1.0), look.tabs_px, Palette.TEXT_HI if (k == 1) == choice.market else Palette.TEXT_LO)
+		var lit := doors or (k == 1) == choice.market
+		CityViewSigns.words(self, _words()[k], r.position + Vector2(0, look.tabs_px + 1.0), look.tabs_px, Palette.TEXT_HI if lit else Palette.TEXT_LO)
 	var line := Rect2(_tab(0).position.lerp(_tab(1).position, on), Vector2(lerpf(_tab(0).size.x, _tab(1).size.x, on), 3))
-	draw_rect(Rect2(line.position + Vector2(0, look.tabs_px + 6.0), line.size), Palette.CELL_PINK)
+	if doors and hot_door >= 0:
+		line = _tab(hot_door)
+	if not doors or hot_door >= 0:
+		draw_rect(Rect2(line.position + Vector2(0, look.tabs_px + 6.0), Vector2(line.size.x, 3)), Palette.CELL_PINK)
 	var at := _tab(1).end + Vector2(18, -8)
 	CityViewSigns.words(self, sum, at, look.tabs_px, Palette.CELL_ACID)
 	if earned != 0:

@@ -230,6 +230,7 @@ func test_stay_and_go_stickers() -> void:
 	var go: Button = v.find_child("Move_advance_yes", true, false)
 	var stay: Button = v.find_child("Move_advance_no", true, false)
 	assert_not_null(stay, "STAY over the operative's station")
+	assert_true(stay.text.begins_with("BACK TO "), stay.text)
 	var gw: Dictionary = v.call("go_why")
 	assert_eq(go != null, gw.is_empty(), "GO only when the rules take it")
 	await get_tree().process_frame
@@ -251,6 +252,7 @@ func test_stay_and_go_stickers() -> void:
 		assert_false(panel.get_global_rect().intersects(stay.get_global_rect()), "the tags stand clear of the panel")
 	if go != null:
 		_inside(go, "GO")
+		assert_eq(go.text, "MOVE IN", "the city's word for it")
 		assert_ne(go.get_global_rect().get_center(), stay.get_global_rect().get_center(), "GO and STAY over two places")
 		var op: int = int(g.c.adv["op"])
 		var site: String = String(g.c.adv["site"])
