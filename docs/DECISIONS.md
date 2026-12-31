@@ -21526,6 +21526,10 @@ Open questions for the designer:
 - In every close picture a house between the camera and a unit sinks as the unit comes behind it (`keep_in_sight`), so nobody runs out of sight.
 - While the camera stays down for the second half of a combo STEP is there: the player may go on without it. When a round begins the camera comes up at once.
 - `test_raid_by_hand` plays a won and a lost raid with real presses from DEFEND back to the city; a press that does nothing is a failure (full tier, 5 minutes).
+- Five more raids played by hand (2026-12-31), the worst first. In the raid on HQ a roadblock took 1.6 to 1.8 s before the next press counted: every street was asked for a way round it. A roadblock can seal the map only on a way somebody uses now, so only those are asked (`RaidBPlacing._is_spare`); the answer is the same, 0.25 s.
+- Where a trap may go can differ from kind to kind: in the raid on HQ each place has its own, and the RADIO MAST gives any kind the crew brings for the DMZ. The board lit every free corner for every trap, which the rules then refused, and greyed a card out as soon as the crew's own were gone, so the mast's could not be laid. The live frame says the corners for each kind (`trap_corners`, `RaidBLaying.corners_by_kind`); a press on another corner tells why not.
+- The picture from above is at rest 0.9 s after a step (was 1.6): signs slid away under the pointer.
+- The page of combos has a BACK sticker where STEP lies; Esc and a press beside it go on working. The RADIO MAST's cards are in the hand only while a round is planned, and our HQ is part of the picture then. At KEEP the picture holds every place on offer.
 - Their report ends with one line for each named combo and how often it was made (`RaidBTally`).
 - The stops near the site, at its door, for a roadblock to move and for somebody who is freed ring whom they are about; no word goes with them.
 

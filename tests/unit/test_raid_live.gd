@@ -139,3 +139,13 @@ func test_why_they_stopped_and_why_not_is_told_until_the_next_move() -> void:
 	assert_false(_view.marks.hinted.is_empty(), "a piece is worth a look: it pulses")
 	assert_false((_view.marks.hinted["us"] as Array).is_empty(), "with those in its reach")
 	assert_false(_live.hud.words.visible, "and nothing is written about it")
+
+
+func test_the_card_stays_while_the_radio_mast_gives_what_the_hand_has_not() -> void:
+	var f: Dictionary = _live.model.frames[0].duplicate(true)
+	f["phase"] = "plan"
+	f["used_up"] = {"roadblock": false, "trap": true}
+	assert_false(RaidBoardHands.may_take(f, "FIRE"))
+	f["trap_corners"] = {"FIRE": [3.0], "JAM": []}
+	assert_true(RaidBoardHands.may_take(f, "FIRE"), "the mast gives one")
+	assert_false(RaidBoardHands.may_take(f, "JAM"), "but not where nothing takes it")

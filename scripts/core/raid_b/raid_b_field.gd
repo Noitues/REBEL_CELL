@@ -19,6 +19,7 @@ var strolls: Dictionary[int, RaidBStroll] = {}
 var rides: Dictionary[Array, RaidBStroll] = {}
 
 var _next: PackedInt32Array = []
+var _streets: Dictionary[int, PackedInt32Array] = {}
 # the map's own lists: holding the map itself, which remembers this, would keep both for ever
 var _first: PackedInt32Array = []
 var _by: PackedInt32Array = []
@@ -75,6 +76,20 @@ func next(n: int) -> int:
 				best = i
 	_next[n] = best
 	return best
+
+
+## The streets of the usual way from corner `n` to the goal (none when there is no way).
+func streets_from(n: int) -> PackedInt32Array:
+	if not _streets.has(n):
+		var out := PackedInt32Array()
+		var at := n
+		var i := next(at)
+		while i != NOBODY:
+			out.append(_by[i])
+			at = _to[i]
+			i = next(at)
+		_streets[n] = out
+	return _streets[n]
 
 
 ## What is known of the ways round what is shut in raid `s` for a while.

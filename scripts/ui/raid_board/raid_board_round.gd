@@ -325,11 +325,10 @@ func _let_come() -> void:
 
 ## What the round gives lands in the hand, and where it may go lights up.
 func _fill(jump: bool) -> void:
-	var used: Dictionary = view.marks.frame()["used_up"]
 	for kind: String in _counts:
 		var card: RaidBoardCard = view.cards[kind]
 		card.set_count(_counts[kind], jump)
-		card.disabled = card.disabled or used["roadblock" if kind == "WALL" else "trap"]
+		card.disabled = not RaidBoardHands.may_take(view.marks.frame(), kind)
 	_counts.clear()
 	view.marks.missing = []
 	view.marks.lay()
