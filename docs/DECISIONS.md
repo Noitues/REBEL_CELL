@@ -21795,3 +21795,10 @@ Open questions for the designer:
 - **Heals (proposed): whole numbers.** With the switch on a heal of 6 or 5 gives 3 for everybody, never a share of the maximum.
 - **What it does to the odds:** `tools/fw_lab/health_counts_rates.gd` plays the same street with the same dice, off and on. In 900 streets not one ended otherwise: fights are lost with the last wedge.
 - Before it goes on: the save has to say it (format 15), and the three health texts get their numbers.
+
+## 2026-12-31: A late campaign loads in under two thirds of the time, to the same bit
+- **Two campaigns of 1,150 and 1,100 moves: 0.80 s to 0.53 s, 0.76 s to 0.45 s** (the best of eight each), 2,252 states on the way the same. The city's own model is not in it.
+- **Where the time went:** SEND IT about half of it, placing the sites on the city a fifth, reading the whole campaign after every move a fifth.
+- `BCityMap._building_near` asks for the distance before it looks at the street beside a building. The same building wins, as the nearest one that passes is the same in either order.
+- `BCampaignSession.move`: a card or SEND IT changes the fight alone, so the cell, the archive and the crew's book are not read again after it.
+- `FwContent.acting_statuses` is looked up once, not for every wedge and action; `FwResolver.count` is the engine's own count.

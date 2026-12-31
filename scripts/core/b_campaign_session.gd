@@ -622,6 +622,10 @@ func move(m: String) -> Dictionary:
 	var fell: Dictionary = archive.whereabouts(self)
 	var lost0: int = c.lost_ops.size()
 	var r: Dictionary = move0(m)
+	if sc0 == BCampaignState.SCREEN_FIGHT and c.screen == sc0 and ss != null and ss.fw != null and FwStreetAdapter.is_move(m):
+		inputs.append(m)  # a card or SEND IT changes the fight alone: nothing the cell or the archive reads
+		_log_move(m, r, sc0, raids0)
+		return r
 	cell_step()
 	archive.sweep(self)
 	crew_book.sweep(self)
