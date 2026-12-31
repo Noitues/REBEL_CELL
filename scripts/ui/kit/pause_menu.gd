@@ -21,6 +21,9 @@ extends Control
 
 signal resumed
 signal quit_to_title
+## The second press on a restart row (`offer_restarts`).
+signal restart_fight_pressed
+signal restart_campaign_pressed
 
 ## `func() -> bool`: saves the campaign before the player leaves for the title or the desktop (PanelPlace.save).
 var save_first := Callable()
@@ -374,7 +377,8 @@ func _cell(col: VBoxContainer, p_name: String, word: String, fill: int, px: int,
 	var b := HoloSticker.verb_word(word.to_upper(), fill, minf(Settings.text_scale, STICKER_SCALE_MAX), px)  # (it divides by the text scale itself)
 	b.name = p_name
 	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	b.pressed.connect(on_pressed)
+	if on_pressed.is_valid():
+		b.pressed.connect(on_pressed)
 	var row: Container = cell
 	if beside:
 		row = HBoxContainer.new()
@@ -396,12 +400,14 @@ func _cell(col: VBoxContainer, p_name: String, word: String, fill: int, px: int,
 ## F5 (PB-V2-005 B8): every row has a key, printed on it and working (Resume's is Esc, its chip). The keys rest while a confirm
 ## or the Options / Codex page is open (their own keys, A / B in a confirm, Esc, take over).
 func _bind_keys() -> void:
-	var idle := func() -> bool:
-		return (exit_dialog == null or not is_instance_valid(exit_dialog)) and settings_panel == null and codex_note == null
 	for row in [["Options", KEY_O], ["Codex", KEY_X], ["AbandonRun", KEY_A], ["AbandonCampaign", KEY_A], ["QuitMain", KEY_M], ["Quit", KEY_Q]]:
 		var b := find_child(String(row[0]), true, false) as Control
 		if b != null:
-			KeyBind.attach(self, b, int(row[1]) as Key).active = idle
+			KeyBind.attach(self, b, int(row[1]) as Key).active = _idle
+
+
+func _idle() -> bool:
+	return (exit_dialog == null or not is_instance_valid(exit_dialog)) and settings_panel == null and codex_note == null
 
 
 ## C6 (PB-PT-003b): the destructive row stands apart from the quit rows: a blank gap under its cell.
@@ -436,6 +442,43 @@ func confirm_abandon_run() -> void:
 ## (RunManager.abandon_campaign) and HQ opens again on the campaign's end page.
 func confirm_abandon_campaign() -> void:
 	return  # G5B: the old campaign's abandon retired with the old shell
+
+
+## Puts the restart rows on top of the right column: RESTART THIS `word` (FIGHT or RAID; "" for none) and, with `campaign`, RESTART THE CAMPAIGN.
+## Each wants two presses: the first shows its red note and takes the other's back.
+func offer_restarts(word: String, campaign: bool) -> void:
+	var rows: Array[HoloSticker] = []
+	if word != "":
+		rows.append(_restart_row("RestartFight", "RESTART THIS %s" % word, KEY_G, restart_fight_pressed))
+	if campaign:
+		rows.append(_restart_row("RestartCampaign", "RESTART THE CAMPAIGN (SAME SEED)", KEY_S, restart_campaign_pressed))
+	for i in rows.size():
+		_right.move_child(rows[i].get_parent(), i)
+		_restart_notes[i].modulate.a = 0.0
+		rows[i].pressed.connect(_press_restart.bind(i))
+
+
+## The notes of the restart rows and the signal each sends; the row pressed once, or -1.
+var _restart_notes: Array[PencilWords] = []
+var _restart_signals: Array[Signal] = []
+var _restart_armed := -1
+
+
+func _restart_row(p_name: String, word: String, key: Key, sends: Signal) -> HoloSticker:
+	var b := _cell(_right, p_name, word, VinylSticker.Fill.WHITE, ROW_PX, Callable(), "Press again: what you did since is gone", Palette.PENCIL_THREAT, ABANDON_NOTE_TILT)
+	_restart_notes.append(_notes[-1])
+	_restart_signals.append(sends)
+	KeyBind.attach(self, b, key).active = _idle
+	return b
+
+
+func _press_restart(i: int) -> void:
+	if _restart_armed == i:
+		_restart_signals[i].emit()
+		return
+	_restart_armed = i
+	for k in _restart_notes.size():
+		_restart_notes[k].modulate.a = 1.0 if k == i else 0.0
 
 
 ## Quit to Main Menu: saves the campaign, then asks the screen for the title (its sticker's press, and GA1's `act`).

@@ -264,3 +264,27 @@ func test_the_archives_post_its_are_readable_and_stand_two_by_two() -> void:
 			var px: int = NbPostIt.fit_px(Palette.hand(), String(r["name"]).to_upper() + "\n" + String(r["kind"]), BDossierScreen.POST_WIDE.x - pad * 2.0,
 					BDossierScreen.POST_WIDE.y - pad * 1.6, NotebookLook.shared().note_px)
 			assert_gte(px, 15, "%s can be read" % r["name"])
+
+
+func test_pause_offers_to_start_again_only_where_the_place_can() -> void:
+	await _to(BCampaignState.SCREEN_MAP)
+	WorldPanels.layer().open(&"pause")
+	assert_null(WorldPanels.layer().pause_menu.find_child("RestartFight", true, false), "the place cannot: no row")
+	WorldPanels.layer().close_now()
+	var did: Array[String] = []
+	WorldPanels.place().restart_fight = func() -> void: did.append("raid")
+	WorldPanels.place().restart_word = "RAID"
+	WorldPanels.place().restart_campaign = func() -> void: did.append("campaign")
+	WorldPanels.layer().open(&"pause")
+	var menu := WorldPanels.layer().pause_menu
+	var fight := menu.find_child("RestartFight", true, false) as BaseButton
+	var campaign := menu.find_child("RestartCampaign", true, false) as BaseButton
+	fight.pressed.emit()
+	campaign.pressed.emit()
+	assert_eq(did, [] as Array[String], "one press each does nothing")
+	assert_eq((menu.find_child("RestartFightNote", true, false) as CanvasItem).modulate.a, 0.0, "the other row's press takes the first back")
+	assert_eq((menu.find_child("RestartCampaignNote", true, false) as CanvasItem).modulate.a, 1.0)
+	fight.pressed.emit()
+	fight.pressed.emit()
+	assert_eq(did, ["raid"] as Array[String])
+	assert_eq(WorldPanels.layer().current, &"", "the panel is gone")

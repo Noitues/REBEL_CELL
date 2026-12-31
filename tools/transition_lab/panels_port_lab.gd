@@ -1,6 +1,6 @@
 extends Control
 ## Lab for PAUSE, HQ and CREW over the port's game (docs/storyboards/PORT_PANELS.md): drives a campaign to a screen and plays one edge there.
-##   bash tools/cloud/render.sh out.avi 30 res://tools/transition_lab/panels_port_lab.tscn -- [--edge=PA|PB|PC|P1] [--at=map|netrun|fight|brief]
+##   bash tools/cloud/render.sh out.avi 30 res://tools/transition_lab/panels_port_lab.tscn -- [--edge=PA|PB|PC|P1|RESTART] [--at=map|netrun|fight|brief]
 ##       [--id=crew|hq]
 ## Nothing is saved over the player's game: the campaign's file is the lab's own.
 
@@ -26,6 +26,7 @@ func _ready() -> void:
 			at = a.trim_prefix("--at=")
 		elif a.begins_with("--id="):
 			id = StringName(a.trim_prefix("--id="))
+	await get_tree().process_frame
 	BJumpDriver.enable()
 	game = (load("res://scenes/b/b_game.tscn") as PackedScene).instantiate()
 	game.process_mode = PROCESS_MODE_PAUSABLE
@@ -41,6 +42,14 @@ func _ready() -> void:
 	await _wait(0.6)
 	var layer := WorldPanels.layer()
 	match edge:
+		"RESTART":
+			WorldPanels.place().restart_fight = func() -> void: print("PANELS again: the fight")
+			WorldPanels.place().restart_campaign = func() -> void: print("PANELS again: the campaign")
+			layer.open(&"pause")
+			await _wait(READ_S)
+			(layer.pause_menu.find_child("RestartFight", true, false) as BaseButton).pressed.emit()
+			await _wait(READ_S)
+			(layer.pause_menu.find_child("RestartFight", true, false) as BaseButton).pressed.emit()
 		"PB":
 			layer.open(id)
 			layer.finish()

@@ -27,6 +27,11 @@ var show_deck := Callable()
 var look_up := Callable()
 ## `func() -> bool`: saves the campaign before the player leaves; false: it could not be saved, and the pause menu asks again.
 var save := Callable()
+## `func() -> void`: starts this fight or raid again; `restart_word` is what its row in PAUSE calls it, FIGHT or RAID. Never taken from the place below.
+var restart_fight := Callable()
+var restart_word := "FIGHT"
+## `func() -> void`: starts the campaign again with the same seed. Nobody has one: no row in PAUSE.
+var restart_campaign := Callable()
 ## It hears an Esc nobody else wants itself, and asks for PAUSE.
 var own_esc := false
 
