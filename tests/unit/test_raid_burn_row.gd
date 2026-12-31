@@ -16,7 +16,7 @@ func test_a_card_that_has_burned_out_is_out_of_the_row() -> void:
 	c._pressed()
 	assert_signal_emitted_with_parameters(row, "burned", ["A"])
 	assert_true(row.cards.has("A"), "it burns in its place")
-	var which := weakref(c)
+	var which: WeakRef = weakref(c)
 	c = null
 	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return which.get_ref() == null, 5.0), "it burns out")
 	assert_eq(row.cards.keys(), ["B"])

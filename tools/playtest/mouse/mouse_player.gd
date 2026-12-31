@@ -459,9 +459,13 @@ func _look_at_pictures(seen: Array[Dictionary]) -> void:
 			_find("NOT SEEN", "%s: %d %% of its place is drawn by it, %s" % [f["key"], roundi(much * 100.0), _box(c) if is_instance_valid(c) else Rect2i()], _place, "NOT SEEN|%s" % f["key"])
 	for c: VerbSticker in get_tree().root.find_children("*", "VerbSticker", true, false):
 		var key := _eyes._key(c)
-		if _shown.has("dead " + key) or not c.is_visible_in_tree() or _eyes.found.any(func(f: Dictionary) -> bool: return is_instance_valid(f["on"]) and (f["on"] == c or (f["on"] as Node).is_ancestor_of(c))):
+		if c.disabled or _shown.has("dead " + key) or not c.is_visible_in_tree() or _eyes.found.any(func(f: Dictionary) -> bool: return is_instance_valid(f["on"]) and (f["on"] == c or (f["on"] as Node).is_ancestor_of(c))):
 			continue
 		_shown["dead " + key] = true
+		_point(_box(c).get_center())
+		var top := get_viewport().gui_get_hovered_control()
+		if top != null and _eyes.found.any(func(f: Dictionary) -> bool: return f["button"] and is_instance_valid(f["on"]) and f["on"] == top):
+			continue  # the place to press lies over it, by itself
 		_find("NO SIGN", "%s looks like one and takes no press, %s" % [key, _box(c)], _place, "NO SIGN|%s" % key)
 
 
