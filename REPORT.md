@@ -1,5 +1,17 @@
 # Reports of the helper for packages 4 and 6 (newest first)
 
+## FOAM, your two points of 03:01, on the hub e97eec75: 74b74693
+This is the hash to join: hybrid fire and foam together, hub batch 18 merged. Look at foam_close.jpg (CRUSH, the closest) and flashover_peak / _last / _troopers.jpg, taken anew with both. Films anew: crush_first, foam, foam_wipeout, foam_boomerang, flashover_whole, flashover_street.
+- (1) NO POINTS: the long tongues are gone; round flat lobes thin out, single bubbles lie beyond them.
+- (2) UP CLOSE: small bubbles sit on every great head, shadow edges are curved, wet foam has no facets there; dark holes between the clusters, only a few. The small bubbles are drawn by the shader, so they cost no triangles. Burning foam keeps its facets, as you ordered for the fire.
+- LUMPS AND TRIANGLES: as many as before, 21 to a point of street, 80 triangles each. CRUSH 2058 lumps, 164 640 triangles; WIPEOUT 2520, 201 600; `two` 2499, 199 920; BOOMERANG 945, 75 600. Heads farther than 70 m from the burst lend half of their small ones to those at the burst. I have not measured frame time; the shader does more work per pixel up close than before.
+- FLASH LIMIT, FLASHOVER anew: 14.8 % light, 8.1 % red (limit 25 %).
+- FOR ALL GROUPS, as walls asked: `python3 tools/raid_board_lab/flash_limit.py FILM` is on my branch, commit before 74b74693. It needs numpy.
+- MERGE: one conflict, raid_body.gdshader: my orange rim and the hub's `rb_dark` line are both kept. `looks()` in raid_board_hold.gd is the hub's one function, untouched.
+- TESTS on the merged tree: 208 in 13 scripts (the twelve of below and visual_lint), 0 failing; the hub's two lint failures are gone. No full suite.
+- carfire.mp4 and backfire.mp4 are of 47460c02, before the merge.
+- NEXT: I wait for your word on fire and foam before the sites, as you ordered.
+
 ## THE ONE FIRE, your hybrid of 01:58: 47460c02
 Stills first: flashover_peak.jpg (7.2 s), flashover_last.jpg (9.2 s), flashover_troopers.jpg (10.2 s). Films, already new: flashover_whole.mp4, flashover_street.mp4, carfire.mp4, backfire.mp4. I hold it against effects.jpg and 06599304 and find it better than both of my versions. Whether clock and walls may take it is yours to say.
 - FLAMES: narrow, bent, torn tongues; clumps of six to nine, one tall, two or three middling, the rest low, all leaning with the wind, some tips torn off. No line, no rim. Hot yellow only at the roots, saturated orange, red-orange tips. A ragged skirt instead of round bottoms.
@@ -12,7 +24,6 @@ Stills first: flashover_peak.jpg (7.2 s), flashover_last.jpg (9.2 s), flashover_
 - One fire: BACKFIRE has it already (backfire.mp4, on my branch, with my older copy of clock's files). A burnt house uses the same shader; I did not film it. I left the jam's tail lights to clock.
 - Touched outside my files: shared.tres (two hush numbers), raid_board.gdshaderinc (`rb_mirrored` new; `rb_on_wall` about a third weaker, so walls stay darker than the fire: this shows in EVERY fire), raid_road.gdshader, raid_body.gdshader (rim), raid_plume.gdshader, raid_board_stage.gd, raid_board_look_data.gd (`smoke_color`, `street_smoke`), raid_board_figures.gd (BURNS), DECISIONS.md.
 - Tests: board_view, hold, blast, above, parts, event, end, clock, walls, board_acts, suite_integrity, gl_light: all pass, but for the two in visual_lint from the hub's gl_light.gd:126. One pin of my own, on how many flames a mass has, I changed to the new order. No full suite.
-- NEXT: the sites, FREIGHT first.
 
 ## FOAM THAT READS AS FOAM, and who dies in CRUSH: a26ee850
 Films: foam.mp4, foam_wipeout.mp4, foam_boomerang.mp4, crush_first.mp4, flashover_whole.mp4 (all new). flashover_street.mp4 and the three flashover stills still show the old foam.
