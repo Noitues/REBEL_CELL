@@ -48,3 +48,4 @@ upgrade_needs = Dictionary[String, PackedStringArray]({
 "LIGHTS": PackedStringArray("DARK")
 })
 site_picks = PackedInt32Array(0, 1, 1)
+talents_out = PackedStringArray("LEARN", "TRAINER")

@@ -588,10 +588,10 @@ Object.assign(CARDS,{
 tagCards("aoe",["SHRAPNEL","BARRAGE","FIRESTORM","ORBITAL"]);
 
 const OPS={
-  SAPPER:{a:"virus",cards:["WORM","VIRUS"],get tx(){return LV.classOld>0?`Virus ticks deal 3 damage (were 2). Traps: the first segment you take each fight starts with +${LV.sapFirstHp} integrity.`:CLASSSYN.SAPPER.tx()},raid:"lays traps in raids"},
-  HACKER:{a:"control",cards:["SPLICE","JAM"],get tx(){return LV.classOld>0?`FORTIFY, NUDGE and JAM draw 1 more card. Spoofing: the first corp protocol hit on your segments each END TURN deals ${LV.hackSpoof} less.`:CLASSSYN.HACKER.tx()},raid:"switches junctions in raids"},
-  GUNNER:{a:"chain",cards:["OVERCLOCK","SALVO"],get tx(){return LV.classOld>0?`TURRETs and NODEs you own deal 1 more damage (3 and 2). Gun nests: the first damaging card you play each turn deals +${LV.gunFirst}.`:CLASSSYN.GUNNER.tx()},raid:"mans gun nests in raids"},
-  FIXER:{a:"engine",cards:["BATTERY","OVERDRIVE"],get tx(){return LV.classOld>0?`Hand size +1. Supplies: +${LV.fixStart} energy on turn 1 of every fight.`:CLASSSYN.FIXER.tx()},raid:"buys supplies before raids"}
+  SAPPER:{a:"virus",cards:["WORM","VIRUS"],get tx(){return LV.classOld>0?`Virus ticks deal 3 damage (were 2). Traps: the first segment you take each fight starts with +${LV.sapFirstHp} integrity.`:CLASSSYN.SAPPER.tx()},raid:"in raids: FOAM, CAR FIRE"},
+  HACKER:{a:"control",cards:["SPLICE","JAM"],get tx(){return LV.classOld>0?`FORTIFY, NUDGE and JAM draw 1 more card. Spoofing: the first corp protocol hit on your segments each END TURN deals ${LV.hackSpoof} less.`:CLASSSYN.HACKER.tx()},raid:"in raids: FALSE ORDERS, BLACKOUT"},
+  GUNNER:{a:"chain",cards:["OVERCLOCK","SALVO"],get tx(){return LV.classOld>0?`TURRETs and NODEs you own deal 1 more damage (3 and 2). Gun nests: the first damaging card you play each turn deals +${LV.gunFirst}.`:CLASSSYN.GUNNER.tx()},raid:"in raids: two JAMs"},
+  FIXER:{a:"engine",cards:["BATTERY","OVERDRIVE"],get tx(){return LV.classOld>0?`Hand size +1. Supplies: +${LV.fixStart} energy on turn 1 of every fight.`:CLASSSYN.FIXER.tx()},raid:"in raids: a copy of another's trap"}
 };
 const IMPS={
   HEATSINK:"Every corp protocol hit and counterattack deals 1 less to your segments.",

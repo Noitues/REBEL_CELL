@@ -2,6 +2,28 @@
 
 This file lies on `claude/helper-1`, not on a films branch: this session may push to `claude/helper-1` only. Films go to the designer directly.
 
+## `cec999d72`: the classes' lines, "out" prepared (off), old raids in saves
+**Take `cec999d72`** (the commit before this report). No golden and no save format changed.
+
+**1. ARCHIVE, the four classes** (page, export, import; `check_import` passes, 127 golden files replay the same in the browser): SAPPER "in raids: FOAM, CAR FIRE", GUNNER "in raids: two JAMs", HACKER "in raids: FALSE ORDERS, BLACKOUT", FIXER "in raids: a copy of another's trap". Short, because the page cuts at two lines.
+
+**2. "Out", behind `upgrades_won`, off.** On: start page, ROSTER and ARCHIVE show no traits and no raid weapons, OUR CELL has no ARMORY line. The dice still draw both, so no stream moves (tested over 12 campaigns).
+- **Left out of the offers: FAST LEARNER and TRAINER.** They do nothing at all today. The list is data (`talents_out`).
+- **BANKER and MENDER: I kept them, your call.** By the letter of your order they go too (nothing in the raid, nothing in a fight), but from the bench they pay 4 credits and mend 1 of /root after each netrun and raid.
+- Stay without a RAID line, they work in fights: CHAIN RUNNER, HEADHUNTER, SECOND HOLSTER, LONG SHOT, WARM BARREL and the twelve cross-trained ones. The words of those twelve are wrong ("holds X at half strength"): each puts a card in the deck. Not touched.
+- **Relics: nothing to do.** Only the end of an old raid offers any; the new raid offers none of any kind.
+- Before the switch goes on, the save has to say it (format 15).
+
+**3. Saves made in an old raid** (`BOldRaidSave`, used by CONTINUE). In the middle, also between two stops: opens at the brief before that raid, nothing of it done. On the page after: finished by the rules, no relic taken, a waiting level stays for CREW, then the city. The file is kept beside as `<save>.old_raid`, never over another copy; if the copy cannot be written the save is not opened. Three recorded saves, seen in the real game: the city, DEFEND, the arrow.
+- **For fight: only the screens can go, not the rules of the old raid.** A save is its moves played again, so every campaign that ever had an old raid needs them.
+- `b_game.gd` still names `BRaidView` for the brief; it shows when the city is off (headless tests). That line needs another view before the file goes.
+- `test_b_raid_flow` expected LOAD to open the raid screen; it now shows that screen directly. It goes with the screens.
+- runend's `b_save_ahead.gd` loads by itself: it has to call `BOldRaidSave.open` (told them).
+
+**4. The three health texts: not touched.** The fight group says no number would be true: every run starts at 15 of 15 whatever the maximum is. I read the same in the code. It waits for your rule.
+
+**Checks.** Part 1 and 2: parse, smoke, validate, rules pass; the full selection did not finish here (585 s, memory), so I ran the 43 scripts that touch it: 300 tests, 0 failing. Part 3: 33 scripts, 286 tests, 2 failing, both that LOAD expectation; after the change its script and two more: 20 tests, 0 failing, and the quick check passes. The whole fast tier was not run.
+
 ## 2026-12-31: The talents' words; the 18 traits; winning upgrades, switched off
 
 **Green hash: `c0911eb28`** (on `2d1675fe5`, hub batch 26). The commit after it is only this report. Pre-commit check in full: parse, smoke, validate, rules pass, 268 tests, 0 failing, 1 pending. Not run: the whole fast tier (too slow in this container).
