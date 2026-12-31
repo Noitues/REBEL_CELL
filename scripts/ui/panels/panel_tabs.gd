@@ -45,9 +45,9 @@ func _init(p_look: PanelLook) -> void:
 		add_child(t)
 
 
-## The panels that still answer something in `mode` (PanelLayer.MODES): a campaign that is over has no HQ and no crew any more, their file has both.
+## The panels that still answer something in `mode` (PanelLayer.MODES): a campaign that is over has no HQ and no crew any more (their file has both), one without its first operative none yet.
 static func of_mode(mode: StringName) -> Array[StringName]:
-	return [&"pause"] as Array[StringName] if mode == &"over" else IDS
+	return [&"pause"] as Array[StringName] if mode in [&"over", &"first"] else IDS
 
 
 ## The tab's rectangle on the sheet.

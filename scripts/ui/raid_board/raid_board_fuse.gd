@@ -7,6 +7,9 @@ extends Control
 const HEIGHT := 20.0
 const NUMBER_ROOM := 66.0
 const HEART := 7.0
+## The next one to save is so many times as large, and hangs so low (in the size of the others).
+const NEXT := 2.1
+const NEXT_AT := 2.5
 const EMBER := 6.0
 const BEAD := 4.0
 ## A burned page drops off the bar: how far (px), how large, for how long.
@@ -156,6 +159,10 @@ func _draw() -> void:
 		if step > 6.0:
 			for q in 3:
 				draw_line(Vector2(from + 1.5, 5 + q * 5), Vector2(l + step - 2.5, 5 + q * 5), Color(Palette.INK, 0.35), 1.0)
+	var next := RaidBoardMarks.HEARTS  # the heart that is saved next is the large one
+	for i in range(_marks.size() - 1, -1, -1):
+		if _left > int(_marks[i]) and (next == RaidBoardMarks.HEARTS or int(_marks[i]) > int(_marks[next])):
+			next = i
 	for i in _marks.size():
 		var mx := bar.end.x - bar.size.x * float(_marks[i]) / _all
 		if (mx - bar.position.x) / bar.size.x > _filled:
@@ -163,10 +170,11 @@ func _draw() -> void:
 		var saved := _left <= int(_marks[i])
 		draw_line(Vector2(mx, -4), Vector2(mx, HEIGHT + 4), Palette.VINYL_EXTRUDE, 4.0)
 		draw_line(Vector2(mx, -4), Vector2(mx, HEIGHT + 4), Palette.GAIN if saved else Palette.HARM, 2.0)
-		_heart(Vector2(mx, HEIGHT + HEART * 1.4), HEART, Palette.GAIN if saved else Palette.HARM, saved)
+		RaidBoardGlyphs.heart(self, Vector2(mx, HEIGHT + HEART * (NEXT_AT if i == next else 1.4)), HEART * (NEXT if i == next else 1.0), Palette.GAIN if saved else Palette.HARM, saved)
 	if _filled < 1.0:
 		return
-	_heart(Vector2(bar.end.x - HEART, HEIGHT + HEART * 1.4), HEART, Palette.GAIN if _left <= 0 else Palette.HARM, _left <= 0)
+	var last := next == RaidBoardMarks.HEARTS and _left > 0
+	RaidBoardGlyphs.heart(self, Vector2(bar.end.x - HEART, HEIGHT + HEART * (NEXT_AT if last else 1.4)), HEART * (NEXT if last else 1.0), Palette.GAIN if _left <= 0 else Palette.HARM, _left <= 0)
 	if _shown > 0.0 and (_shown < _all or _lit):
 		var up := maxf(0.0, 1.0 - _flare / FLARE_SECONDS)
 		if up > 0.0:
@@ -221,15 +229,3 @@ func _page(x: float, age: float) -> void:
 			var s: float = tone[0]
 			draw_colored_polygon(PackedVector2Array([Vector2(fx - 4.0 * s, top + left + 2.0), Vector2(fx, top + left + 2.0 - h * s), Vector2(fx + 4.0 * s, top + left + 2.0)]), Color(tone[1], 1.0 - age * age))
 	draw_set_transform(Vector2.ZERO)
-
-
-## A heart; whole when `whole`, else with a crack.
-func _heart(at: Vector2, r: float, color: Color, whole: bool) -> void:
-	var pts := PackedVector2Array()
-	for i in 24:
-		var a := TAU * i / 24.0
-		pts.append(at + Vector2(pow(sin(a), 3) * 0.95, -(0.8125 * cos(a) - 0.3125 * cos(2 * a) - 0.125 * cos(3 * a) - 0.0625 * cos(4 * a))) * r)
-	RaidBoardGlyphs.outline(self, pts, Palette.VINYL_EXTRUDE, 4.0)
-	draw_colored_polygon(pts, color)
-	if not whole:
-		draw_polyline(PackedVector2Array([at + Vector2(0.05, -0.6) * r, at + Vector2(-0.25, -0.15) * r, at + Vector2(0.2, 0.15) * r, at + Vector2(-0.05, 0.75) * r]), Palette.VINYL_EXTRUDE, 2.0, true)

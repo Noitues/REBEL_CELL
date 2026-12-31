@@ -72,6 +72,7 @@ var _ways_least := 0.0
 ## Which streets of the raid somebody uses.
 var in_use: RaidBoardInUse
 var _used: Dictionary = {}  # the frame `in_use` has seen
+var _floor: RaidBoardFloor  # the light on the city under the map
 var _shine := PackedFloat32Array()  # per street: the light it has now
 var _shine_image: Image
 var _shine_map: ImageTexture
@@ -162,6 +163,7 @@ func _init(p_look: RaidBoardLookData) -> void:
 	_view.add_child(bits)
 	_all(&"far_light", look.far_light)
 	_all(&"map_light", look.map_light)
+	_all(&"map_hues", look.map_hues)
 	_all(&"map_roads", look.map_roads)
 	_all(&"focus_fall", look.far_fall * look.metre)
 	_all(&"fire_color", look.fire)
@@ -236,6 +238,12 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2, near: CityNear = null) 
 	_shine_image = Image.create(maxi(1, _shine.size()), 1, false, Image.FORMAT_RF)
 	_shine_map = ImageTexture.create_from_image(_shine_image)
 	_all(&"in_use", _shine_map)
+	_floor = RaidBoardFloor.new(model, look)
+	_all(&"floor_map", _floor.texture)
+	_all(&"floor_box", Vector4(_floor.box.position.x, _floor.box.position.y, _floor.box.size.x, _floor.box.size.y) * look.metre)
+	_all(&"floor_strong", Vector4(look.floor_quiet, look.floor_ours, look.floor_alarm, 0.0 if Settings.reduce_motion else look.floor_beat))
+	_all(&"floor_ours", look.border)
+	_all(&"floor_alarm", look.enemy)
 	set_light({})
 
 
@@ -790,12 +798,14 @@ func plan_within(at: Vector2, reach: float, soft: float) -> void:
 ## The light frame `f` leaves on the city: blackouts and fires, one spot per corner they cover.
 func set_light(f: Dictionary) -> void:
 	_all(&"dark_spots", _spots(f.get("dark", [])))
-	_all(&"dark_runs", 0.0 if props.dark_told.is_empty() else 1.0)
+	_all(&"dark_block", look.number(&"DARK_BLOCK") * look.metre)
+	_all(&"dark_runs", float((f.get("dark", []) as Array).any(func(z: Dictionary) -> bool: return props.dark_told.has(int(z["at"])) and props.dark_front(int(z["at"])) < reach_of(z))))
 	_all(&"fire_spots", _glow(f.get("fires", [])))
 	if not is_same(f, _used) and not f.is_empty():
 		var opened := _used.is_empty()
 		_used = f
 		in_use.see(f, look.use_turning, look.use_ours, look.use_site)
+		_floor.see(in_use.light, model.last_stand(f))
 		if opened or Settings.reduce_motion:
 			_turn_light(1.0)
 	_all(&"use_share", 1.0 - _ways_share)  # with a piece in hand the turn is about where it may go
@@ -850,7 +860,9 @@ func _spots(list: Array) -> PackedVector4Array:
 	for z: Dictionary in list:
 		var at := model.corners[int(z["at"])]
 		var r := minf(reach_of(z), props.dark_front(int(z["at"])))
-		if out.size() < SPOTS:
+		if out.size() < SPOTS and near() < 0.3:  # on the map whole blocks go
+			out.append(Vector4(at.x * look.metre, at.y * look.metre, maxf(r * look.metre, 0.01), 2.0))
+		elif out.size() < SPOTS:
 			out.append(Vector4(at.x * look.metre, at.y * look.metre, maxf(r * look.metre, 0.01), 1.0 if r >= reach_of(z) or props.dark_told.has(int(z["at"])) or fmod(r, look.dark_blink) < look.dark_blink * 0.6 else 0.35))
 	while out.size() < SPOTS:
 		out.append(Vector4.ZERO)

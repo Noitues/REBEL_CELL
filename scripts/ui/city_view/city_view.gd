@@ -33,6 +33,12 @@ var lamp_share := 1.0:
 		if lamp_share != value:
 			lamp_share = value
 			_lamps()
+## The same for the chosen place alone while somebody goes there; below 0: as all.
+var goal_share := -1.0:
+	set(value):
+		if goal_share != value:
+			goal_share = value
+			_lamps()
 var look: CityViewLookData = load(CityViewLookData.CONFIG_PATH)
 var model: CityViewModel
 var choice := CityViewChoice.new()
@@ -449,7 +455,8 @@ func _lamps() -> void:
 	var out := []
 	for id in model.places():
 		var p := stage.at(id)
-		out.append(Vector4(p.x, p.y, look.lamp_reach * (look.finale_reach if id == CityViewModel.THEIRS else 1.0), (moves.at("lamp%d" % id) + look.call_light * moves.at("call%d" % id)) * moves.at("come%d" % id, 1.0) * lamp_share))
+		var share := goal_share if goal_share >= 0.0 and id == choice.site else lamp_share
+		out.append(Vector4(p.x, p.y, look.lamp_reach * (look.finale_reach if id == CityViewModel.THEIRS else 1.0), (moves.at("lamp%d" % id) + look.call_light * moves.at("call%d" % id)) * moves.at("come%d" % id, 1.0) * share))
 	stage.set_spots(out)
 
 

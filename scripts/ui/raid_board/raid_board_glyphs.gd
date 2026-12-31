@@ -73,9 +73,18 @@ static func unit_shape(kind: String, at: Vector2, r: float) -> PackedVector2Arra
 	return out
 
 
-## `hollow`: only its edge is lit, dark inside: it was turned round and walks the wrong way. `held`: what holds it, as its edge (a small one has no beads).
-static func unit(ci: CanvasItem, kind: String, at: Vector2, r: float, fill: Color, hollow: bool = false, held: Color = Palette.CLEAR) -> void:
+## The point `shape` (px) on the edge of a symbol `r` big.
+static func tip(ci: CanvasItem, shape: PackedVector2Array, r: float, fill: Color) -> void:
+	outline(ci, shape, Palette.VINYL_EXTRUDE, r * RIM * 3.0)
+	outline(ci, shape, Palette.STICKER_DIE_CUT, r * RIM)
+	ci.draw_colored_polygon(shape, fill)
+
+
+## `hollow`: only its edge is lit, dark inside: it was turned round and walks the wrong way. `held`: what holds it, as its edge (a small one has no beads). `point`: a piece of its edge (px) that says where it goes.
+static func unit(ci: CanvasItem, kind: String, at: Vector2, r: float, fill: Color, hollow: bool = false, held: Color = Palette.CLEAR, point: PackedVector2Array = PackedVector2Array()) -> void:
 	var ring := unit_shape(kind, at, r)
+	if not point.is_empty():
+		tip(ci, point, r, Palette.STICKER_DIE_CUT if hollow else fill)
 	var under := PackedVector2Array()
 	for p in ring:
 		under.append(p + Vector2(0, r * 0.22))
@@ -337,3 +346,15 @@ static func feature(ci: CanvasItem, kind: String, at: Vector2, r: float, color: 
 		ci.draw_polyline(PackedVector2Array([at + Vector2(-0.35, 0.42) * r, at + Vector2(0, 0.8) * r, at + Vector2(0.35, 0.42) * r]), ink, r * 0.18, true)
 	if used:
 		ci.draw_line(at + Vector2(-0.9, 0.9) * r, at + Vector2(0.9, -0.9) * r, Palette.TEXT_LO, r * 0.16, true)
+
+
+## A heart at `at`, `r` big; whole when `whole`, else with a crack.
+static func heart(ci: CanvasItem, at: Vector2, r: float, color: Color, whole: bool) -> void:
+	var pts := PackedVector2Array()
+	for i in 24:
+		var a := TAU * i / 24.0
+		pts.append(at + Vector2(pow(sin(a), 3) * 0.95, -(0.8125 * cos(a) - 0.3125 * cos(2 * a) - 0.125 * cos(3 * a) - 0.0625 * cos(4 * a))) * r)
+	outline(ci, pts, Palette.VINYL_EXTRUDE, 4.0)
+	ci.draw_colored_polygon(pts, color)
+	if not whole:
+		ci.draw_polyline(PackedVector2Array([at + Vector2(0.05, -0.6) * r, at + Vector2(-0.25, -0.15) * r, at + Vector2(0.2, 0.15) * r, at + Vector2(-0.05, 0.75) * r]), Palette.VINYL_EXTRUDE, 2.0, true)

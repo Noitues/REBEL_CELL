@@ -55,7 +55,7 @@ const CONFIG_PATH := "res://content/config/city_news_look.tres"
 @export var photo_shrinks: float = 0.3
 ## A lost block's last light: once the picture is `dying_from` metres wide (before that the block lies below its edge) it goes off, on, off ... at these seconds and stays off. Then its lamp comes on.
 @export var dying_from: float = 1200.0
-@export var dying: PackedFloat32Array = [0.12, 0.18, 0.24, 0.31, 0.35]
+@export var dying: PackedFloat32Array = PackedFloat32Array([0.12, 0.18, 0.24, 0.31, 0.35])
 
 @export_group("Look")
 ## A power their boss loses flares so bright before it runs out.
