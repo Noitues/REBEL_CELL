@@ -70,11 +70,11 @@ func test_a_whole_run_is_played_on_one_street() -> void:
 			assert_null(street.room_now(), "and so is the hall")
 			assert_null(stage.lock)
 			assert_eq(street.run_state()["options"], stage.run.options)
-			assert_true(_game.hud.visible)
+			assert_true(_game.card.visible)
 		else:
 			assert_not_null(_game.view, "a page for " + c.screen)
 			assert_eq(_game.view is FwFightScreen, c.screen == BCampaignState.SCREEN_FIGHT)
-			assert_eq(_game.hud.visible, c.screen != BCampaignState.SCREEN_FIGHT, "a fight has the whole picture")
+			assert_eq(_game.card.visible, c.screen != BCampaignState.SCREEN_FIGHT, "a fight shows its own")
 			var kind := String(street.data.rooms()[stage.run.current]["kind"])
 			assert_eq(street.room_now() != null, kind != "terminal" or c.screen == BCampaignState.SCREEN_FIGHT, "%s in its room" % kind)
 			if c.screen == BCampaignState.SCREEN_FIGHT:

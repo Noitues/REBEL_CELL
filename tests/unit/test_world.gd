@@ -360,6 +360,17 @@ func test_boards_hang_over_the_road_and_before_no_room() -> void:
 		last = s["u0"]
 
 
+func test_nobody_stands_in_the_street() -> void:
+	_open()
+	_world.prepare_street(SITE, 7)
+	_world.street.finish()
+	for n in _world.street.find_children("*", "", true, false):
+		var said := (String(n.name) + (((n as GeometryInstance3D).material_override as ShaderMaterial).shader.resource_path if n is GeometryInstance3D and (n as GeometryInstance3D).material_override is ShaderMaterial else "")).to_lower()
+		for word: String in ["people", "person", "figure", "crowd", "pedestrian"]:
+			assert_false(said.contains(word), "%s: no people anywhere in art" % n.name)
+	assert_false(FileAccess.file_exists("res://shaders/world/world_people.gdshader"))
+
+
 func test_the_cars_drive_where_the_road_has_their_light() -> void:
 	var code := FileAccess.get_file_as_string("res://shaders/world/world_street.gdshaderinc")
 	assert_string_contains(code, "const int WS_LANES = %d;" % WorldStreetBuilder.LANES)

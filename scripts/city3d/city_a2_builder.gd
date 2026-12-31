@@ -218,7 +218,7 @@ static func pg_warm(plan: CityPlan, hq_lots: int, cell_id: StringName) -> void:
 	var built: Array = CityParallel.map(2, func(i: int) -> Object:
 		if i == 0:
 			return CityDensityField.make(zones, dcfg, plan.terrain)
-		return CityStreets.make(zones, plan.terrain, scfg, plan.city_seed, cell_id, plan.a2_sites))
+		return CityStreets.make(zones, plan.terrain, scfg, plan.city_seed, cell_id, plan.a2_sites), &"city fields")
 	_mutex.lock()
 	_pg[key] = {"zones": zones, "density": built[0]}
 	_pg_streets[key] = built[1]

@@ -30,3 +30,22 @@ titles = Dictionary[String, String]({
 "WRECK": "WRECK"
 })
 on_corner = PackedStringArray("RUBBLE", "GRID")
+upgrades = PackedStringArray("STICKY", "BONFIRE", "LOOSE", "DOOR", "PASS", "NIGHT", "DOUBLE", "MINUTE", "WIRES", "LIFT", "TALK", "GLUE", "GAS", "LIGHTS", "ROADS")
+upgrade_class = Dictionary[String, String]({
+"STICKY": "SAPPER",
+"BONFIRE": "SAPPER",
+"LOOSE": "GUNNER",
+"DOOR": "GUNNER",
+"PASS": "HACKER",
+"NIGHT": "HACKER",
+"DOUBLE": "FIXER",
+"MINUTE": "FIXER"
+})
+upgrade_needs = Dictionary[String, PackedStringArray]({
+"TALK": PackedStringArray("ORDERS"),
+"GLUE": PackedStringArray("FOAM", "JAM"),
+"GAS": PackedStringArray("FIRE"),
+"LIGHTS": PackedStringArray("DARK")
+})
+site_picks = PackedInt32Array(0, 1, 1)
+talents_out = PackedStringArray("LEARN", "TRAINER")

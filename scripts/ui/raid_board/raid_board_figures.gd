@@ -75,6 +75,8 @@ const ACT_TAKES := 0.12
 ## So fast it comes into what a part asks of it, and out again (a second); what a trooper does that nobody asks anything of.
 const PLAYS_FAST := 20.0
 const SHOP_FAST := 3.0
+## So much of the light of a shop is the night's own on a machine in a BLACKOUT.
+const NIGHT := 0.7
 const CARRIES := "CARRIES"
 const WATCHES := "WATCHES"
 ## How far (radians) a unit turns to a danger at most, and how near (its own heights) one is that is under its own foot.
@@ -620,11 +622,13 @@ func _yaw(q: Dictionary, was: float) -> float:
 	return was if d == Vector2.ZERO else Vector3(d.x, 0, d.y).signed_angle_to(facing.x.cross(Vector3.UP), Vector3.DOWN)
 
 
-## The light of the shops beside unit `id` at corner `corner`: its colour, and from which side it comes; down in the street only, and none in a BLACKOUT. It changes slowly as they walk on.
+## The light of the shops beside unit `id` at corner `corner`: its colour, and from which side it comes; in a BLACKOUT the pale blue of the night, for the shops are out. Down in the street only. It changes slowly as they walk on.
 func _shop_by(id: int, st: Dictionary, corner: int, dark: bool, delta: float) -> Vector4:
 	var by := corner if corner >= 0 else id
 	var tone: Color = look.tubes[floori(RaidBoardEffects.luck(by * 7 + 3) * look.tubes.size()) % look.tubes.size()].srgb_to_linear()
-	var to := Vector4(tone.r, tone.g, tone.b, 0.0 if dark else 1.0 if RaidBoardEffects.luck(by * 11 + 5) > 0.5 else -1.0)
+	if dark:
+		tone = look.dark.srgb_to_linear() * NIGHT
+	var to := Vector4(tone.r, tone.g, tone.b, 1.0 if RaidBoardEffects.luck(by * 11 + 5) > 0.5 else -1.0)
 	st["shop"] = (st["shop"] as Vector4).lerp(to, 1.0 if st["new"] else 1.0 - exp(-delta * SHOP_FAST)) if st.has("shop") else to
 	var on: Vector4 = st["shop"]
 	return Vector4(on.x, on.y, on.z, on.w * low)

@@ -26,8 +26,6 @@ const REASON_Y := 832.0
 ## FWB37 (engine v26): the bench assist panel (left column under the enemy); FWB46: the boss panel is the stolen document FwBossDoc (right column under the legend).
 const ASSIST_HINT_MIN_PX: float = 10.0   ## NF44P: the hint shrinks (down to this, kit px) rather than run past its room on the sheet
 const PANEL_BORDER := 4
-const PLATE_TEXT_SS := 2     ## FWB47: plate texts are laid out at 2x and scaled back
-const PLATE_TEXT_BOX := 300.0   ## frame px of a centred plate text's box
 
 var frame: Control = null
 ## FWB42: the fight header (name, turn tab, corp ring, signature tape) and the wordless SEND IT legend.
@@ -134,30 +132,8 @@ func _label(key: String, parent: Node, fs: int, colour: Color, family: String = 
 ## FWB47: a label for one of the plate's texts (a kit row: family, weight, size, spacing, at = baseline point, anchor, fill, optional stroke).
 ## Drawn at 2x and scaled back so a fractional letter spacing and the baseline land where the svg has them.
 func _plate_text(key: String, parent: Node, row: Dictionary) -> Label:
-	var l := Label.new()
+	var l := FwFightUi.plate_label(row)
 	l.name = key
-	if row.is_empty():
-		parent.add_child(l)
-		_labels[key] = l
-		return l
-	var px: int = int(row["size"])
-	var fv: Font = FwFightUi.font(String(row["family"]), int(row["weight"]), roundi(float(row["spacing"]) * PLATE_TEXT_SS))
-	l.add_theme_font_override("font", fv)
-	l.add_theme_font_size_override("font_size", px * PLATE_TEXT_SS)
-	l.add_theme_color_override("font_color", FwKit.col(String(row["fill"])))
-	if row.has("stroke"):
-		l.add_theme_color_override("font_outline_color", FwKit.col(String(row["stroke"])))
-		l.add_theme_constant_override("outline_size", roundi(float(row["stroke_w"]) * PLATE_TEXT_SS))
-	l.scale = Vector2.ONE / float(PLATE_TEXT_SS)
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var at: Vector2 = FwFightUi.vec(row["at"])
-	var top: float = at.y - fv.get_ascent(px * PLATE_TEXT_SS) / float(PLATE_TEXT_SS)
-	if String(row["anchor"]) == "middle":
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.custom_minimum_size = Vector2(PLATE_TEXT_BOX * PLATE_TEXT_SS, 0.0)
-		l.position = Vector2(at.x - PLATE_TEXT_BOX * 0.5, top)
-	else:
-		l.position = Vector2(at.x, top)
 	parent.add_child(l)
 	_labels[key] = l
 	return l

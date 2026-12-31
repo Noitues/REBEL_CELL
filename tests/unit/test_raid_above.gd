@@ -275,36 +275,60 @@ func test_the_shadow_of_a_container_lies_on_what_is_under_it_until_it_is_down() 
 	assert_eq((road.get_shader_parameter(&"drop_way") as PackedVector4Array)[0].z, 0.0, "it stands")
 
 
-func test_the_last_car_of_market_day_strikes_as_the_name_comes_and_not_after_a_press() -> void:
-	for pressed: bool in [false, true]:
+## The market closes round whoever stands nearest to the stall: it is in the picture with it from the start, every stand has sprung open before the strings
+## snap tight, that is seen before the name comes, and nothing of it stays on the map. A press ends it at once.
+func test_the_market_closes_round_one_before_the_name_and_leaves_nothing() -> void:
+	for how: String in ["first", "later", "press"]:
 		var view := _open("marketday", 4)
-		view.event.force = RaidBoardEvent.Length.FIRST
+		view.event.force = RaidBoardEvent.Length.LATER if how == "later" else RaidBoardEvent.Length.FIRST
 		view.show_frame(5)
 		var market: RaidBoardMarket = view._parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardMarket)[0]
-		var struck := INF
+		var snapped := INF
 		var named := INF
-		var back := 0.0
+		var least := INF
 		var t := 0.0
+		var together := false
+		var early := 0
 		while view.at_event() and t < 9.0:
 			simulate(view, 1, 0.02)
 			t += 0.02
+			if view.stage.near() > 0.99 and market._t < 0.1:
+				var room := Rect2(Vector2.ZERO, view.size)
+				together = room.has_point(view.stage.pixel(market._stall)) and room.has_point(view.stage.pixel(market._spot()))
+			if market._bazaar != null:
+				assert_lt(market._bazaar.opens(market._bazaar.sides.size() - 1), market._bazaar.snaps())
+				for side in market._bazaar.sides:
+					least = minf(least, (market._spot() + side * view.look.number(&"BAZAAR_ROUND")).distance_to(market._stall))
+				if market._bazaar != null and market._t < market._starts and market._bazaar.visible:
+					early += 1
+				if market._bazaar != null and market._t < 0.2:
+					for q: Dictionary in view.stage.props.jam.piles.values():
+						var mm := (q["node"] as MultiMeshInstance3D).multimesh
+						for i in mm.instance_count:
+							if mm.get_instance_custom_data(i).a < 0.5:
+								var place: Vector2 = q["spots"][i][0]
+								for back: float in [0.0, 20.0, 40.0, 60.0, 80.0]:
+									if (place - (q["spots"][i][1] as Vector2) * back).distance_to(market._stall) < view.look.number(&"STALL_ROOM"):
+										fail_test("a car drives through the stall")
+				if market._t < market._slams and view.at_event() and view.stage.figures._states.has(market._stuck):
+					assert_eq(float(view.stage.figures._states[market._stuck]["hit"]), 0.0, "nothing strikes it before the market does")
+				if how == "press" and market._t > market._starts:
+					view.finish()
 			if market._slammed:
-				struck = minf(struck, t)
-				back = maxf(back, (view.stage.figures._states[market._stuck]["at"] as Vector2).distance_to(view.marks.spots()[market._stuck]))
+				snapped = minf(snapped, t)
 			if view.marks.named() and view.marks._word_wait <= 0.0:
 				named = minf(named, t)
-			if pressed and market._last != null and not market._slammed and market._last_came() > 0.0:
-				view.finish()
-		assert_gt(int(RaidBoardRams.unit_of(view.marks.frame(), market._stuck)["hold"]), 0, "it strikes one that is stuck")
-		if pressed:
-			assert_eq(struck, INF, "a press ends it at once")
+		assert_eq(early, 0, "%s: no stand is there before the stall springs open" % how)
+		assert_true(together, "%s: the stall and who it will have are in one picture" % how)
+		assert_gt(int(RaidBoardRams.unit_of(view.marks.frame(), market._stuck)["hold"]), 0, "it has one that is held")
+		assert_gte(least, view.look.number(&"BAZAAR_CLEAR"), "no stand in the stall")
+		if how == "press":
+			assert_eq(snapped, INF, "a press ends it at once")
 		else:
-			assert_almost_eq(named, struck, 0.15, "the name lands on it")
-			assert_gt(back, 3.0, "who stands there is knocked back")
-			assert_false(market._wreck.is_empty(), "a car of the jam takes the blow too")
-			var stands: Transform3D = market._wreck["stands"]
-			assert_gt(stands.basis.z.angle_to((market._wreck["from"] as Transform3D).basis.z), 0.5, "and stands crooked")
+			assert_gt(named, snapped + 0.15, "%s: it is caught, then it is named" % how)
 		simulate(view, 100, 0.05)
+		assert_null(market._bazaar, "%s: the stands are away" % how)
+		assert_eq(view.stage.figures.glow_at, Vector4.ZERO)
 		assert_eq(view.stage.lamps.size(), 0, "no light of it stays on the map")
 
 

@@ -14,6 +14,8 @@ const BOLT: Array[Vector2] = [Vector2(0.62, 1.0), Vector2(0.2, 0.45), Vector2(0.
 ## The most straight pieces a shape has (the shaders' room).
 const SEGS := 10
 
+## Our mark on the wall; null when no piece of it is free.
+var mark: MeshInstance3D = null
 var _look: RunEndLookData = null
 ## Where the house stands (its foot) and its roof line (BU).
 var _ground := 0.0
@@ -76,10 +78,10 @@ func build_front(record: Dictionary, rooms: Array[Rect2], signs: Array, out: flo
 
 
 func _dress(push: float, boards: Array, rooms: Array[Rect2]) -> void:
-	var mark := _paint_mark(push, boards, rooms)
+	var painted := _paint_mark(push, boards, rooms)
 	var kept: Array[Rect2] = rooms.duplicate()  # a sum of arrays does not stay typed
-	if mark.has_area():
-		kept.append(mark)
+	if painted.has_area():
+		kept.append(painted)
 	_hang_windows(push, boards, kept)
 	_hang_roof(push)
 	_hang_neon(push, boards)
@@ -253,6 +255,7 @@ func _paint_mark(push: float, boards: Array, rooms: Array[Rect2]) -> Rect2:
 			mi.material_override = m
 			mi.transform = _at(r.get_center().x, r.get_center().y, out)
 			_hang(mi, z, false)
+			mark = mi
 			return r
 		z -= _look.pane_step
 	return Rect2()

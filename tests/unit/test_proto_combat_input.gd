@@ -26,6 +26,10 @@ func before_each() -> void:
 	await get_tree().process_frame
 
 
+func after_each() -> void:
+	Settings.by_mouse = false
+
+
 ## A known board: hand `hand`, full energy, rotation 0, one INNER drone and two OUTER ones.
 func _set_board(hand: Array) -> void:
 	var s := ProtoRules.fight_from_seed(cfg, 21)

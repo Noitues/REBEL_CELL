@@ -94,17 +94,33 @@ extends Resource
 @export var found_takes: float = 0.6
 @export var found_cross: float = 0.9
 @export var found_report: float = 1.3
-## The HQ: the light climbs, for so long, the report; when none of it is left: the last light goes, it breaks up, for so long, and it goes on.
+## The HQ: the light climbs, for so long, the report. When none of it is left: its floors go out one by one from the street up and what was in them leaves as
+## digits (`hq_falls`, `hq_falling`), our sign burns alone over the black house and goes last (`hq_out`), and it stands so until `hq_over`.
 @export var hq_turn: float = 0.4
 @export var hq_takes: float = 1.0
 @export var hq_report: float = 1.7
-@export var hq_out: float = 1.4
-@export var hq_falls: float = 1.8
-@export var hq_falling: float = 1.0
-@export var hq_over: float = 3.4
+@export var hq_out: float = 3.5
+@export var hq_falls: float = 1.6
+@export var hq_falling: float = 1.2
+@export var hq_over: float = 4.7
+## The sign blinks once, so long before it goes and so long.
+@export var hq_blink := Vector2(0.45, 0.09)
+## Meanwhile the quarter round it steps back by this share, so many metres from its middle, and the camera comes closer: so much of its picture is left.
+@export_range(0.0, 1.0) var hq_hush: float = 0.8
+@export var hq_hush_far: float = 52.0
+@export_range(0.5, 1.0) var hq_closer: float = 0.78
+## Their machines that are still under way come and stand round it: where (metres along its front and before it), from how far off, when the first
+## comes, how long after it the next, and how long one is under way.
+@export var hq_round: Array[Vector2] = [Vector2(-20, 20), Vector2(20, 24), Vector2(-46, 12), Vector2(0, 33), Vector2(47, 14), Vector2(-40, 34)]
+## So many metres before its front nothing may stand in the way of the eye.
+@export var hq_free: float = 16.0
+@export var hq_from: float = 130.0
+@export var hq_comes: float = 0.3
+@export var hq_next: float = 0.22
+@export var hq_runs: float = 1.4
 ## As the HQ falls: how many bursts of digits, from the ground up, and how high one digit is (share of half its width).
 @export var hq_rings: int = 9
-@export var hq_digit: float = 0.42
+@export var hq_digit: float = 0.3
 ## Burned: the windows blow out, how long the fire takes hold, our loop, the report. `burned_lit`: how much of it burns before.
 @export var burned_blow: float = 0.3
 @export var burned_takes: float = 0.4
@@ -235,7 +251,7 @@ func validate() -> Array[String]:
 		out.append("report times are not in order")
 	if keep_turn + keep_flip > keep_dealt or keep_flip <= 0.0 or keep_slap <= 0.0:
 		out.append("keep times are not in order")
-	if found_turn + found_takes > found_cross or found_cross >= found_report or hq_turn + hq_takes > hq_report or burned_loop >= burned_report or held_loop >= held_report or late_loop >= late_report or fell_cross >= fell_stamp or fell_stamp + fell_lands > fell_over or lost_far.x < lost_up.y or maxf(maxf(lost_far.y, lost_light.y), lost_dark.y) > lost_over or leave_plan >= leave_planned or maxf(leave_panels, leave_planned) > leave_over:
+	if found_turn + found_takes > found_cross or found_cross >= found_report or hq_turn + hq_takes > minf(hq_report, hq_falls) or hq_falls + hq_falling > hq_out - hq_blink.x or hq_out >= hq_over or burned_loop >= burned_report or held_loop >= held_report or late_loop >= late_report or fell_cross >= fell_stamp or fell_stamp + fell_lands > fell_over or lost_far.x < lost_up.y or maxf(maxf(lost_far.y, lost_light.y), lost_dark.y) > lost_over or leave_plan >= leave_planned or maxf(leave_panels, leave_planned) > leave_over:
 		out.append("ending times are not in order")
 	if report_again < 1.0:
 		out.append("report_again")
