@@ -373,3 +373,17 @@ func test_the_carvings_are_straight_and_the_tally_counts_the_raids_held_off() ->
 	assert_ne(table._desk, wood, "one more raid held off is one more stroke")
 	assert_eq(table._desk.get_index(), 0, "under the books")
 	assert_eq((table._desk.get_node("Bake").get_child(0) as HqSurface).held, g.c.doc_held)
+
+
+func test_the_tables_back_leaves_somebodys_pages_first() -> void:
+	table.pick(HqTable.ROSTER)
+	await _settled()
+	var page := table.page as HqRosterPage
+	page.roster.op_id = g.c.crew[0].id
+	page.again()
+	assert_null(page.find_child("BackSticker", true, false), "one BACK on the screen, the table's")
+	table.back()
+	assert_eq([table.picked_place, page.roster.op_id], [HqTable.ROSTER, -1], "first to the crew")
+	table.back()
+	await _settled()
+	assert_eq(table.picked_place, -1, "then the book goes back")

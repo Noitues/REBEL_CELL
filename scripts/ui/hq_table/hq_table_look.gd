@@ -105,7 +105,8 @@ extends Resource
 @export var head_at := Vector2(34, 30)
 
 @export_group("Open WAR CHEST")
-## The three stickers that turn the leaves, at the head of the right page.
+## The stickers that turn the leaves, at the head of the right page beside its spine: the room they share, clear of the signs of PAUSE, HQ and CREW.
+@export var leaf_tabs_wide := 262.0
 @export var leaf_tab := Vector2(130, 40)
 @export var leaf_tab_y := 24.0
 @export var chest_head := Vector2(34, 66)
@@ -116,6 +117,16 @@ extends Resource
 @export var crew_row := 96.0
 ## Between two people, or two places, on the ROSTER's leaf POSTS.
 @export var post_row := 62.0
+## Our people on POSTS: how many beside each other, the photo's width, from one to the next, how askew.
+@export var posts_across := 3
+@export var post_photo := 92.0
+@export var post_step := Vector2(140, 178)
+## How high somebody is with name and place, in photo widths, and the room under that; a place's name on the right page is at most so wide.
+@export var post_high := 1.66
+@export var post_under := 24.0
+@export var post_name_wide := 168.0
+@export var post_heat_left := 0.9
+@export var post_turns := PackedFloat32Array([-2.0, 1.4, -0.8, 2.2])
 @export var chest_buy_x := 360.0
 @export var chest_icon := Vector2(44, 44)
 @export var buy := Vector2(124, 42)

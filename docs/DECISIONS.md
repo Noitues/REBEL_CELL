@@ -22303,7 +22303,7 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 ## 2026-12-31: One pen line where something is closed or unknown (orchestrator, after blind critics)
 - The critics chose the new panels in all seven pairs, with one remark: "the winners gained beauty and lost meaning". Where something is closed or unknown, 2 to 6 words in pen; nothing where it is plain.
 - Built in WAR CHEST, ARCHIVE, DOCTRINE and PAUSE. The short words of the raid upgrades (`patch_says`) are ours, from the raid's own rules; the whole rule stays under the mouse.
-- **Open question for the designer:** the closed cover of `/root` still has its black hub, as on the approved still, though no black circles is the rule. Open, the hub is paper.
+- The closed cover of `/root` has no black disc either: the marble goes through under DOCTRINE (orchestrator; no black circles is the designer's rule).
 ## 2026-12-31: The table of notebooks is wood, with our symbols carved into it (designer)
 - "Table should be wood. Let's also have some etching/carving in the wood to match some of our symbols. Make them straight lines only like someone carved with a knife."
 - So wood is final; the steel and the black version go. Only our own symbols, no letters; straight cuts without a single curve; they are quiet and cannot be pressed. Comes with batch 31.
@@ -22317,3 +22317,7 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **The old map's model is no longer made in the background**: since NETWORK is gone nothing leads to it.
 - Raid balance to aim for, measured with a bot that spends its credits on pieces: first raid held in about 6 of 10, second in about 4 of 10. Today's bot, which buys nothing, never holds the second. Being measured; one lever at most.
 - **Colour belongs to an owner on the city map** (for batch 31): pink only home, amber to gold ours, green Solace, red danger, the rest dim.
+
+## 2026-12-31: ROSTER on the table: one BACK, POSTS with photos (runend's walk through the game)
+- One BACK on the screen, the table's: it leaves somebody's pages first, then puts the book away. The stickers that turn the leaves stand beside the spine, clear of the signs of PAUSE, HQ and CREW.
+- POSTS shows our people as photos with where they are, and calls the sites by their names; two sites of one district are numbered. With no site taken yet it says so in one line.

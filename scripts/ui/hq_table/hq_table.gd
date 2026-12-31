@@ -221,7 +221,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func back() -> void:
 	if moving():
 		finish()
-	elif not put_back():
+	elif not (page != null and page.step_back()) and not put_back():
 		closed.emit()
 
 

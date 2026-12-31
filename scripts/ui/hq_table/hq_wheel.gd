@@ -238,11 +238,14 @@ func _hub(c: Vector2, r: float) -> void:
 		draw_arc(c, r, 0.0, TAU, 48, NotebookLook.shared().grey_pen, 1.6, true)
 		_hub_word(c, r, LOOK.wheel_ink)
 		return
-	draw_circle(c, r, LOOK.wheel_ink, true, -1.0, true)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 12
-	for i in 70:
-		draw_circle(c + Vector2.from_angle(rng.randf() * TAU) * r * (0.92 + rng.randf() * rng.randf() * 0.4), 0.7 + rng.randf() * 2.2, LOOK.wheel_ink)
+	var ring := PackedVector2Array()  # on the cover the marble goes through, no disc
+	var uv := PackedVector2Array()
+	for i in 48:
+		var p := Vector2.from_angle(TAU * i / 48.0)
+		ring.append(c + p * r)
+		uv.append(Vector2(0.5, 0.5) + p * 0.42 * LOOK.hub)
+	draw_colored_polygon(ring, LOOK.wheel_marble, uv, NotebookCover.marble_texture(MARBLE_SEED))
+	draw_arc(c, r, 0.0, TAU, 48, LOOK.wheel_line, LINE, true)
 	_hub_word(c, r, Palette.PAPER)
 
 
