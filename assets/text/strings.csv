@@ -1223,7 +1223,6 @@ Block and shield together. Block expires at the start of your next turn; shield 
 Blocked,Blocked
 Borderless,Borderless
 Bring at most %d credits.,Bring at most %d credits.
-C,C
 CACHE,CACHE
 CAMPAIGN LOST,CAMPAIGN LOST
 CAMPAIGN OVER,CAMPAIGN OVER
@@ -1255,7 +1254,6 @@ CHARGE %d,CHARGE %d
 CHEAP,CHEAP
 CITY,CITY
 CITY GRID,CITY GRID
-CITY VIEW  [C],CITY VIEW  [C]
 CIVIC ORDER  //  PUBLIC SAFETY  //  COMPLIANCE,CIVIC ORDER  //  PUBLIC SAFETY  //  COMPLIANCE
 CLAIMED,CLAIMED
 CLASS . %d HP,CLASS . %d HP
@@ -1793,7 +1791,6 @@ HFIX,HFIX
 HIRE,HIRE
 HIRE: %d SCHEMATICS,HIRE: %d SCHEMATICS
 HOLDS,HOLDS
-HOLO VIEW  [C],HOLO VIEW  [C]
 HOME,HOME
 HOME SERVER,HOME SERVER
 HOME SERVER  %02d/%d   //   NODES ENCRYPTED  %d/%d,HOME SERVER  %02d/%d   //   NODES ENCRYPTED  %d/%d
@@ -1900,13 +1897,13 @@ KEEP GOING,KEEP GOING
 KEEP NOTHING,KEEP NOTHING
 KEYS,KEYS
 KEY_1,KEY_1
-KEY_C,KEY_C
 KEY_ENTER,KEY_ENTER
 KEY_ESCAPE,KEY_ESCAPE
 KEY_G,KEY_G
 KEY_SPACE,KEY_SPACE
 KEY_T,KEY_T
 KEY_TAB,KEY_TAB
+KEY_V,KEY_V
 KEY_W,KEY_W
 KEY_Z,KEY_Z
 KILLED,KILLED
@@ -2386,8 +2383,6 @@ Next,Next
 No Daemons installed (D 0: the badge counts them). Opens the tray.,No Daemons installed (D 0: the badge counts them). Opens the tray.
 No armory there: station an operative there first.,No armory there: station an operative there first.
 No boss of theirs met yet.,No boss of theirs met yet.
-No campaign is running.,No campaign is running.
-No campaign is running: nothing to save.,No campaign is running: nothing to save.
 No campaign is saved yet: OVERTHROW starts one.,No campaign is saved yet: OVERTHROW starts one.
 No defense slot there.,No defense slot there.
 No documents taken yet.,No documents taken yet.
@@ -2397,7 +2392,6 @@ No operatives yet.,No operatives yet.
 No raid is on.,No raid is on.
 No relic to take now.,No relic to take now.
 No reroll in the Resupply: only the round 1 Field Supply rerolls.,No reroll in the Resupply: only the round 1 Field Supply rerolls.
-No save found.,No save found.
 No save yet.,No save yet.
 No segment it can target.,No segment it can target.
 No such payload.,No such sticker.
@@ -2448,7 +2442,6 @@ ON THE BENCH,ON THE BENCH
 ONWARD,ONWARD
 OPEN,OPEN
 OPEN KEY: SHOW ALL,OPEN KEY: SHOW ALL
-OPEN LOG FOLDER,OPEN LOG FOLDER
 OPEN ROSTER,OPEN ROSTER
 OPENED BY,OPENED BY
 OPENS,OPENS
@@ -2609,12 +2602,9 @@ RESOLVING...,RESOLVING...
 REST,REST
 RESTART FIGHT,RESTART FIGHT
 RESTART RAID,RESTART RAID
-RESTART THE CAMPAIGN (SAME SEED),RESTART THE CAMPAIGN (SAME SEED)
-RESTART THIS FIGHT / RAID,RESTART THIS FIGHT / RAID
 RESTATION %s,RESTATION %s
 RESTORE %d,RESTORE %d
 RESULT,RESULT
-RESUME,RESUME
 RESUPPLY,RESUPPLY
 RETAKEN,RETAKEN
 REWIRE,REWIRE
@@ -2753,9 +2743,7 @@ SUPPLY LINES: %s takes one payload before the netrun starts,SUPPLY LINES: %s tak
 SUSPECTED CONSPIRATORS,SUSPECTED CONSPIRATORS
 SWITCHES,SWITCHES
 SYSTEM,SYSTEM
-Save loaded.,Save loaded.
 Saved.,Saved.
-"Saved: seed %d, move %d.","Saved: seed %d, move %d."
 Schematics,Schematics
 Schematics already banked at a Server Rack stay banked.,Schematics already banked at a Server Rack stay banked.
 Scramble a corp wedge,Scramble a corp wedge
@@ -3067,8 +3055,6 @@ The round cannot start.,The round cannot start.
 The round's weapon and device offers.,The round's weapon and device offers.
 The runner on this netrun.,The runner on this netrun.
 The safety net is ready.,The safety net is ready.
-The save could not be read.,The save could not be read.
-The save could not be written (%s).,The save could not be written (%s).
 The save could not be written.,The save could not be written.
 The slot is that kind already.,The slot is that kind already.
 "The smallest division of a wheel: 30 per wheel, 5 per slice. The tick under the pointer decides which slice resolves and how precisely.","The smallest division of a wheel: 30 per wheel, 5 per slice. The tick under the pointer decides which slice resolves and how precisely."
@@ -3121,6 +3107,7 @@ Upgrade,Upgrade
 "Upgrades for this stop: mods for your weapons, a RARE offer, FORTIFY a claimed site, TRAIN an operative.","Upgrades for this stop: mods for your weapons, a RARE offer, FORTIFY a claimed site, TRAIN an operative."
 Use on wedge %d,Use on wedge %d
 Used up this fight.,Used up this fight.
+V,V
 V-sync,V-sync
 VAULT,VAULT
 VIEW LOADOUT,VIEW LOADOUT

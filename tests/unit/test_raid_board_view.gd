@@ -102,17 +102,21 @@ func test_a_loop_leans_with_those_in_it_and_crosses_none() -> void:
 	assert_lt(half.x * half.y, box.size.x * box.size.y * 0.25 * 0.8, "it lies closer than an upright one")
 
 
-func test_a_mass_of_fire_is_one_great_flame_two_beside_it_and_small_ones() -> void:
+func test_masses_of_fire_stand_apart_and_no_two_neighbours_are_as_high() -> void:
 	var view := _open("turn")
 	var fx := view.stage.effects
-	var great := range(1, 60).filter(func(n: int) -> bool: return fx._massive(n))
-	assert_between(great.size(), 20, 45, "every other hearth or so")
-	for n: int in range(1, 20):
+	var before := -1.0
+	for n: int in range(1, 60):
 		var kinds := range(view.look.hearth_flames).map(func(k: int) -> float: return fx._kind(n, k))
-		assert_eq(kinds.count(3.0), 1 if fx._massive(n) else 0)
-		assert_eq(kinds.count(2.0), 2 if fx._massive(n) else 1)
-		assert_eq(kinds.count(1.0), view.look.hearth_flames - fx.MASS_FLAMES if fx._massive(n) else 2, "small ones before their feet")
+		var great := kinds.filter(func(q: float) -> bool: return q >= 3.0)
+		assert_eq(great.size(), 1 if fx._massive(n) else 0)
+		assert_eq(kinds.count(2.0), 2 if fx._massive(n) else 0)
+		assert_gt(kinds.count(1.0), 0, "small ones everywhere")
 		assert_gt(kinds.count(fx.MAP_ONLY), 0, "the others are there on the map only")
+		if fx._massive(n):
+			assert_false(fx._massive(n + 1) or fx._massive(n + 2), "the street is seen between them")
+			assert_gt(absf(float(great[0]) - before), 0.2)
+			before = great[0]
 
 
 func test_a_file_that_is_no_raid_is_refused() -> void:
@@ -865,8 +869,8 @@ func test_a_press_finishes_what_plays() -> void:
 	assert_signal_emitted(view, "go_pressed")
 
 
-## STEP is not shown while the camera is down in the street (DECISIONS.md, 2026-12-31, "one fire for every fire"); a press goes on all the same.
-func test_a_press_goes_on_as_soon_as_all_is_told_and_step_waits_for_the_map() -> void:
+## STEP is gone while the camera is down; once the name stands a press anywhere goes on; with the map it is there again.
+func test_step_is_gone_at_an_event_and_a_press_anywhere_goes_on() -> void:
 	var view := _open("turn")
 	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return not (f["combos"] as Array).is_empty())
 	view.show_frame(i - 1, true)
@@ -877,10 +881,19 @@ func test_a_press_goes_on_as_soon_as_all_is_told_and_step_waits_for_the_map() ->
 	assert_true(view.cues.running(), "and the rest still plays")
 	_run_on(view, view.look.go_back + 0.1)
 	assert_true(view.cues.running())
-	assert_true(view._go_dim, "no STEP over the close picture")
-	assert_almost_eq(view.go.modulate.a, 0.0, 0.01)
-	view.go.pressed.emit()
+	assert_eq(view.go.modulate.a, 0.0, "no ghost of STEP in the picture")
+	assert_eq(view.go.mouse_filter, Control.MOUSE_FILTER_IGNORE, "nor anything to hit there")
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = view.go.get_global_rect().get_center()
+	view._gui_input(press)
 	assert_signal_emit_count(view, "go_pressed", 1, "one press goes on")
+	view.go.pressed.emit()
+	assert_signal_emit_count(view, "go_pressed", 2, "and so does the key")
+	_run_on(view, 12.0, func() -> bool: return not view.is_down() and view.go.modulate.a >= 1.0)
+	assert_eq(view.go.modulate.a, 1.0, "it is back with the map")
+	assert_eq(view.go.mouse_filter, Control.MOUSE_FILTER_STOP)
 
 
 func test_the_camera_goes_down_on_the_press_that_springs_the_trap() -> void:
@@ -939,6 +952,46 @@ func test_the_sticker_that_is_sprung_keeps_off_step() -> void:
 		var step := Rect2(view.go.position, view.go.size)
 		for p in view.marks.sticker_round(view._trap):
 			assert_false(step.has_point(view.stage.pixel(p)), "at %d" % wide)
+
+
+func test_a_trap_that_only_lies_there_keeps_off_step_too() -> void:
+	for wide: float in [1280.0, 1920.0]:
+		var view := _open("late")
+		view.size = Vector2(wide, wide * 9.0 / 16.0)
+		view.show_frame(61, true)
+		view.show_frame(62)
+		assert_eq(view.model.frames[62]["did"], "feature")
+		_run_on(view, 3.0, func() -> bool: return view._in >= 1.0)
+		assert_gte(view.stage.near(), 0.5)
+		var step := Rect2(view.go.position, view.go.size)
+		for t: Dictionary in view.marks.frame()["traps"]:
+			for p in view.marks.sticker_round(int(t["corner"])):
+				assert_false(step.has_point(view.stage.pixel(p)), "at %d" % wide)
+
+
+func test_the_ring_of_the_next_group_keeps_off_a_roadblock() -> void:
+	var view := _open("late")
+	view.show_frame(11, true)
+	assert_true(view.marks.rings.has(1))
+	var bar := view.stage.pixel(view.model.middle(140)[0])
+	assert_almost_eq(view.marks.ring_at(1).distance_to(bar), view.look.number(&"RING_CLEAR") * view.marks.k(), 0.5)
+	view.show_frame(4, true)
+	assert_eq(view.marks.ring_at(1), view.marks._at(int(view.model.data["joins"][0])), "nothing beside it: on its corner")
+
+
+func test_the_light_of_the_crew_leans_off_the_way_they_take() -> void:
+	var view := _open("late")
+	var posting := RaidBoardPosting.new()
+	view.join(posting)
+	view.open(view.model, 10, true)
+	view._part_pressed()
+	view._process(0.05)
+	assert_lt(view.stage.near(), 0.5)
+	assert_ne(posting.light_of("HEX"), Vector2.INF)
+	var clear := view.look.number(&"POST_LEAN_CLEAR") * view.marks.k()
+	assert_gte(view.marks.route.off(posting.light_of("HEX")), clear - 0.5, "it leans")
+	assert_gt(absf(posting._leans.values().reduce(func(a: float, b: float) -> float: return maxf(absf(a), absf(b)), 0.0)), 0.1)
+	assert_true(posting._leans.values().has(0.0), "the others stand straight")
 
 
 func test_step_puts_reroute_back_on_its_card() -> void:

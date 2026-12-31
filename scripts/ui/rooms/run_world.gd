@@ -15,10 +15,14 @@ static func is_on() -> bool:
 	return not refused and (forced or bool(StreetRouteConfigData.shipped().world["on"]))
 
 
-## The route of `run` on the World's street, seen on a screen of `size`; `error` is set when it cannot stand there.
+## The route of `run` on the World's street, or up THE GENOME CORE when it is the run at their HQ (`HelixRouteData`), seen on a screen of `size`; `error` is set
+## when it cannot stand there.
 static func route(run: RunOnStreet, size: Vector2) -> WorldRouteData:
 	var world := World.of_session()
 	_open(world, size)
+	if run.at_their_hq:
+		world.prepare_street(CityViewModel.THEIRS, HqEdge.ART)  # the way to their gate shows the same houses
+		return HelixRouteData.of_ladder(world, run.graph, run.corp)
 	world.prepare_street(run.place.x, hash(run.site), WorldRouteData.kinds_of(run.graph), run.place.y)
 	return WorldRouteData.of_graph(world, run.place.x, run.graph, run.corp, run.place.y)
 

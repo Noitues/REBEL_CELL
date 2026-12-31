@@ -98,7 +98,6 @@ numbers = Dictionary[StringName, float]({
 &"FLIP_TAKES": 0.55,
 &"FLIP_HIGH": 0.95,
 &"FLIP_FAR": 1.3,
-&"FLIP_SLIDE": 0.35,
 &"FLIP_FALLS": 0.3,
 &"FLIP_BITS": 170.0,
 &"FLIP_LASTS": 1.9,

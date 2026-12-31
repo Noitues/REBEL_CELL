@@ -267,22 +267,29 @@ func test_hq_opens_from_the_map_and_its_moves_answer_on_it() -> void:
 	var open: Button = game.view.find_child("OpenHq", true, false)
 	assert_not_null(open, "the map has the HQ button")
 	open.pressed.emit()
-	var hq: Control = game.overlay
-	assert_true(hq is BHqScreen, "the HQ workshop opens over the map")
+	var hq := game.overlay as HqTable
+	assert_not_null(hq, "HQ opens over the map")
+	assert_eq(hq.get_global_rect(), game.get_global_rect(), "it takes the whole screen")
 	var n0: int = game.gs.inputs.size()
-	var shop: Button = (hq as BHqScreen).buttons.get("shop:heat")
-	if shop == null:
-		shop = (hq as BHqScreen).buttons.get("ws:inv")
-	assert_not_null(shop)
+	hq.pick(HqTable.CHEST)
+	hq.finish()
+	var shop: VerbSticker = (hq.page as HqChestPage).leaves[0].buttons["shop:heat"]
 	if shop.disabled:
-		var r: Dictionary = game.apply_intent("shop:heat")
-		hq.call("show_result", "shop:heat", r)
+		hq.intent.emit("shop:heat")
+		assert_true(hq.refusal() != "", "the table says why not")
 	else:
 		shop.pressed.emit()
 	assert_eq(game.gs.inputs.size(), n0 + 1, "the HQ move went through the session")
-	assert_ne(String(hq.get("note")), "", "the HQ shows the answer")
-	(hq as BHqScreen).back()
-	assert_null(game.overlay, "BACK closes the HQ")
+	var esc := InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.physical_keycode = KEY_ESCAPE
+	esc.pressed = true
+	get_viewport().push_input(esc, true)
+	hq.finish()
+	assert_eq(hq.picked_place, -1, "Esc puts the book back")
+	assert_eq(game.overlay, hq, "and HQ stays open")
+	get_viewport().push_input(esc, true)
+	assert_null(game.overlay, "Esc on the table closes HQ")
 	assert_eq(game.gs.c.screen, BCampaignState.SCREEN_MAP)
 
 
@@ -290,18 +297,22 @@ func test_menu_opens_saves_and_loads() -> void:
 	_new()
 	_play_until(func() -> bool: return game.gs.c.screen == BCampaignState.SCREEN_NETRUN)
 	var inputs: Array = game.gs.inputs.duplicate()
-	(game.find_child("Menu_MENU", true, false) as Button).pressed.emit()
-	var menu: BMenuScreen = game.overlay as BMenuScreen
-	assert_not_null(menu, "MENU opens the menu over the game")
-	assert_eq(menu.save_path, SAVE, "the menu writes the game's save slot")
-	(menu.buttons["save"] as Button).pressed.emit()
-	assert_true(FileAccess.file_exists(SAVE))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+	game.open_menu()
+	var menu: PauseMenu = WorldPanels.layer().pause_menu
+	assert_not_null(menu, "PAUSE opens over the game")
+	assert_true(get_tree().paused, "and the game stands still")
+	menu.quit_to_main()
+	assert_true(FileAccess.file_exists(SAVE), "whoever leaves is saved first, in the game's slot")
+	assert_null(game.gs, "the title")
 	var kept: String = FileAccess.get_file_as_string(SAVE)
 	game.new_campaign(SEED + 1)  # SAVE2: autosaves into the slot
 	_put_back(kept)
-	(game.find_child("Menu_MENU", true, false) as Button).pressed.emit()
-	((game.overlay as BMenuScreen).buttons["load"] as Button).pressed.emit()
-	assert_null(game.overlay, "a load closes the menu")
+	game.open_menu()
+	WorldPanels.layer().pause_menu.quit_to_main()
+	_put_back(kept)
+	assert_true(game.load_game(), "the title's CONTINUE")
+	assert_false(get_tree().paused)
 	assert_eq(game.gs.inputs, inputs, "the loaded save replays to the same inputs")
 	assert_eq(game.gs.c.screen, BCampaignState.SCREEN_NETRUN)
 

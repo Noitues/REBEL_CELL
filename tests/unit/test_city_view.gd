@@ -287,3 +287,19 @@ func test_a_view_without_a_model_yet_waits_quietly() -> void:
 	await get_tree().process_frame
 	assert_null(view.model)
 	assert_false(view._told())
+
+
+func test_a_number_goes_there_and_back_and_a_finish_ends_both_ways() -> void:
+	var m := CityMoves.new()
+	m.go("call", 1.0, 0.2)
+	m.then("call", 0.0, 0.4)
+	m.step(0.2)
+	assert_eq(m.at("call"), 1.0)
+	m.step(0.4)
+	assert_eq(m.at("call"), 0.0)
+	assert_false(m.running())
+	m.go("call", 1.0, 0.2)
+	m.then("call", 0.0, 0.4)
+	m.finish()
+	assert_eq(m.at("call"), 0.0)
+	assert_false(m.running())

@@ -260,3 +260,16 @@ func test_market_day_ends_the_same_however_it_is_seen() -> void:
 		view.show_frame(6, true)
 		assert_not_null(market._lights, "they are held still")
 	Settings.reduce_motion = false
+
+
+func test_the_shadow_of_a_container_lies_on_what_is_under_it_until_it_is_down() -> void:
+	var view := _open("site_freight", 3)
+	view.event.off = true
+	var boxes := view.stage.props.boxes
+	var road: ShaderMaterial = view.stage._mats["road"]
+	view.show_frame(4)
+	assert_true(boxes.down.has(38))
+	boxes.advance(maxf(0.0, float(boxes.down[38]["t"]) - view.look.number(&"DROP_FALLS")))
+	assert_gt((road.get_shader_parameter(&"drop_way") as PackedVector4Array)[0].z, 0.0)
+	boxes.advance(1.0)
+	assert_eq((road.get_shader_parameter(&"drop_way") as PackedVector4Array)[0].z, 0.0, "it stands")

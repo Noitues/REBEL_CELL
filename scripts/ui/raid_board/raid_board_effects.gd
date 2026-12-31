@@ -48,23 +48,31 @@ const UNDER := 2
 const FOAM_ROWS := 21
 const FLAT_ROWS := 2
 const HEAD_ROWS := 7
-## So many of the small ones sit in clusters on the heads, so big (shares of theirs), so far out from its middle; the rest lies at the edges.
+## So many of the small ones sit in threes on the heads: each of a three so big (shares of the head), so far out from its middle; the rest lies at the edges.
 const CLUSTER := 9
-const CLUSTER_BIG := Vector2(0.2, 0.42)
-const CLUSTER_OUT := 0.62
+const CLUSTER_BIG: Array[float] = [0.36, 0.25, 0.17]
+const CLUSTER_OUT := 0.95
+## They sit so close to one another (1: they only touch).
+const TOUCH := 0.8
+## Of those that many lie at its foot, the others in the fold where it meets the next head; its open top stays bare.
+const AT_FOOT := 0.4
 const SMALL_ROWS := 19
+## Single bubbles lie out so far beyond its edge (shares of its width).
+const STRAYS := Vector2(0.95, 1.6)
 ## One head in so many is a great one; how big those are and the others (shares of the greatest bubble).
 const GREAT_HEADS := 0.42
 const GREAT := Vector2(1.0, 1.25)
 const LESSER := Vector2(0.42, 0.68)
-## A tongue thrown out at the edge: its shape (long, high, wide) and size, how many of the places for one have one, and how much it goes with the burst.
-const SPLASH := Vector3(1.9, 0.26, 1.1)
-const SPLASH_BIG := Vector2(0.65, 1.0)
+## A lobe at the edge, round and flat: its shape (long, high, wide) and size, how many of the places for one have one, and how much it goes with the burst.
+const SPLASH := Vector3(1.3, 0.2, 1.15)
+const SPLASH_BIG := Vector2(0.55, 0.85)
 const SPLASHES := 0.8
 const SPLASH_ALONG := 0.9
-## Fire along a street stands in masses: so many of the hearths are one, a few of them great; how high the others and those are, and how far they stand out
+## Fire along a street stands in masses: one hearth in so many is one, a few of them great; how high the others and those are, and how far they stand out
 ## of line (shares of a hearth's step). So many of its flames are its middle, this near to it, and between them it is low.
-const MASSES := 0.55
+const MASSES := 4
+## Up close they are so high, one after the other along a street (0: the lowest, below 1: the highest), and between them it is low: the street is seen.
+const MASS_STEPS: Array[float] = [0.95, 0.1, 0.55]
 const GREAT_MASSES := 0.3
 const MASS_SIZES := Vector2(0.6, 0.85)
 const MASS_GREAT := 1.35
@@ -166,10 +174,16 @@ func open(p_model: RaidBoardModel) -> void:
 
 
 ## Flames, smoke and the burning car are `share` of their size on the map; foam fills its street, so it shrinks less.
+func shadow(boxes: PackedVector4Array, ways: PackedVector4Array) -> void:
+	for q: Dictionary in _foams.values():
+		(q["mat"] as ShaderMaterial).set_shader_parameter(&"drop_box", boxes)
+		(q["mat"] as ShaderMaterial).set_shader_parameter(&"drop_way", ways)
+
+
 func set_bulk(share: float) -> void:
 	_bulk = share
 	for q: Dictionary in _fires.values():
-		for m: ShaderMaterial in [q["mat"], q["smoke"], q["scorch"], q["plumes"], q["columns"]]:
+		for m: ShaderMaterial in [q["mat"], q["smoke"], q["scorch"], q["plumes"], q["columns"], (q["band"] as RaidBoardFireBand).material_override]:
 			m.set_shader_parameter(&"bulk", share)
 		if q.has("car"):
 			(q["car"] as Node3D).scale = Vector3.ONE * look.car_long * look.metre * BURNING * share
@@ -225,7 +239,7 @@ func _goes_up(q: Dictionary, foam: Dictionary) -> void:
 	var at: Vector2 = foam["from"]
 	q["boom"] = Vector3(at.x, at.y, takes("FIRE", at.distance_to(q["from"])))
 	var boom := Vector4(at.x * look.metre, at.y * look.metre, look.boom_wide * look.metre, q["boom"].z)
-	for m: ShaderMaterial in [q["mat"], foam["mat"], q["columns"], q["plumes"]]:
+	for m: ShaderMaterial in [q["mat"], foam["mat"], q["columns"], q["plumes"], (q["band"] as RaidBoardFireBand).material_override]:
 		m.set_shader_parameter(&"boom", boom)
 	for m: ShaderMaterial in [q["mat"], foam["mat"]]:
 		m.set_shader_parameter(&"peak", _peak())
@@ -245,10 +259,11 @@ func ends_at(at: Vector2, wait: float) -> void:
 			continue
 		q["last"] = Vector3(at.x, at.y, float(q["age"]) + wait)
 		var last := Vector4(at.x * look.metre, at.y * look.metre, look.number(&"LAST_WIDE") * look.metre, q["last"].z)
-		for m: Variant in [q["mat"], q["foam"]]:
+		for m: Variant in [q["mat"], q["foam"], (q["band"] as RaidBoardFireBand).material_override]:
 			if is_instance_valid(m):
 				(m as ShaderMaterial).set_shader_parameter(&"last", last)
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"last_blast", look.number(&"LAST_HIGH"))
+		(q["mat"] as ShaderMaterial).set_shader_parameter(&"last_holds", look.number(&"LAST_HOLDS"))
 
 
 ## Whether a flashover goes up now, less than `near` metres from city point `p`.
@@ -346,7 +361,7 @@ func _points(area: Array, step: float) -> PackedVector2Array:
 		var s: Dictionary = model.data["streets"][i]
 		if area.has(float(s["a"])) == area.has(float(s["b"])):
 			continue
-		var line := model.course(i)
+		var line := model.course(i).duplicate()  # the course belongs to the city
 		if area.has(float(s["b"])):
 			line.reverse()
 		var gone := 0.0
@@ -446,6 +461,22 @@ func _swarm(mesh: Mesh, shader: Shader, count: int, over: int = OVER) -> Diction
 	return {"node": node, "mm": mm, "mat": mat, "age": 0.0, "dying": false, "left": GONE}
 
 
+## Where a small bubble sits on head `on` (aside x and y, up, size): at its `foot`, or in the fold between it and head `next`; `turn` and `along` 0 to 1.
+func _froth(on: Vector4, next: Vector4, turn: float, along: float, foot: bool) -> Vector3:
+	var middle := Vector3(on.x, on.y, on.z)
+	var size := on.w * CLUSTER_OUT
+	var way := Vector3(next.x, next.y, next.z) - middle
+	var far := way.length()
+	if foot or far < 0.01 or far > (on.w + next.w) * CLUSTER_OUT:  # they do not meet
+		var out := Vector2.RIGHT.rotated(TAU * turn) * cos(0.2 + along * 0.5)
+		return middle + Vector3(out.x, out.y, sin(0.2 + along * 0.5)) * size
+	way /= far
+	var in_there := clampf((far * far + size * size - pow(next.w * CLUSTER_OUT, 2.0)) / (2.0 * far), -size * 0.95, size * 0.95)
+	var over := (Vector3.BACK - way * way.z).normalized() if absf(way.z) < 0.99 else Vector3.RIGHT
+	var round_it := over.rotated(way, lerpf(-1.2, 1.2, turn))
+	return middle + way * in_there + round_it * sqrt(size * size - in_there * in_there)
+
+
 func _spill(z: Dictionary, jump: bool) -> Dictionary:
 	var ball := RaidBoardDebris.mesh_of(RaidBoardDebris.LUMPS[int(z["at"]) % 3])
 	var pts := _points(z["area"], look.foam_step)
@@ -469,7 +500,7 @@ func _spill(z: Dictionary, jump: bool) -> Dictionary:
 		else:  # and heads on heads of it, high in the middle of the street
 			side *= 0.85
 			var high := 1.0 - pow(side.length() / (look.foam_wide * 1.4), 2.0)
-			if kind >= SMALL_ROWS:  # splashes that run out to a point
+			if kind >= SMALL_ROWS:  # lobes that thin out
 				var next := pts[mini(i / rows + 1, pts.size() - 1)] - pts[maxi(i / rows - 1, 0)]
 				var out_way := next.normalized().orthogonal() * (1.0 if luck(i + 83) < 0.5 else -1.0)
 				out_way = out_way if out_way != Vector2.ZERO else Vector2.RIGHT
@@ -478,15 +509,19 @@ func _spill(z: Dictionary, jump: bool) -> Dictionary:
 				r = most * lerpf(SPLASH_BIG.x, SPLASH_BIG.y, luck(i + 37)) if luck(i + 61) < SPLASHES else 0.01
 				turned = Basis(Vector3.UP, atan2(-out_way.y, out_way.x)).scaled_local(SPLASH)
 			elif kind < HEAD_ROWS + CLUSTER and kind >= HEAD_ROWS:  # bubbles on bubbles
-				var on := heads[kind % heads.size()]
-				var turn := TAU * luck(i + 83)
-				var rise := lerpf(0.15, 1.3, luck(i + 53))
-				r = on.w * lerpf(CLUSTER_BIG.x, CLUSTER_BIG.y, pow(luck(i + 37), 1.5))
-				side = Vector2(on.x, on.y) + Vector2.RIGHT.rotated(turn) * on.w * CLUSTER_OUT * cos(rise)
-				up = on.z + on.w * CLUSTER_OUT * sin(rise)
+				var one := (kind - HEAD_ROWS) % CLUSTER_BIG.size()  # a bubble with two smaller ones against it
+				var g := i - one
+				var on := heads[g % rows % heads.size()]
+				var next := heads[(g % rows + 1 + int(luck(g + 91) * (heads.size() - 1))) % heads.size()]
+				r = on.w * CLUSTER_BIG[one] * lerpf(0.8, 1.2, luck(i + 37))
+				var place := _froth(on, next, luck(g + 83), luck(g + 53), luck(g + 59) < AT_FOOT)
+				if one > 0:
+					place += Vector3.RIGHT.rotated(Vector3.BACK, TAU * luck(i + 97)).rotated(Vector3.UP, luck(i + 101) - 0.5) * on.w * (CLUSTER_BIG[0] + CLUSTER_BIG[one]) * TOUCH
+				side = Vector2(place.x, place.y)
+				up = place.z
 			elif kind >= HEAD_ROWS:  # small ones out at its edges
 				r = lerpf(look.foam_bubble.x, most * 0.4, pow(luck(i + 37), 1.7))
-				side = Vector2.RIGHT.rotated(TAU * luck(i + 83)) * look.foam_wide * lerpf(0.95, 1.45, luck(i + 53))
+				side = Vector2.RIGHT.rotated(TAU * luck(i + 83)) * look.foam_wide * lerpf(STRAYS.x, STRAYS.y, luck(i + 53))
 			else:
 				var size := GREAT if luck(i + 47) < GREAT_HEADS else LESSER
 				r = most * lerpf(size.x, size.y, luck(i + 37))
@@ -608,6 +643,8 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 	q["road"] = hearths
 	_scorch(q, hearths if z.has("spot") else _points(z["area"], CHAR_STEP), from)
 	_smoke(q, z, from)
+	q["band"] = RaidBoardFireBand.new(look, [] as Array[PackedVector2Array] if z.has("spot") else RaidBoardFireBand.lines_of(model, z["area"], look.number(&"PAST_CORNER")), from, func(far: float) -> float: return takes("FIRE", far))
+	(q["node"] as Node).add_child(q["band"])
 	if jump:
 		q["age"] = ALL
 	return q
@@ -615,15 +652,15 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 
 ## Whether fire stands high at hearth `n` of a street.
 func _massive(n: int) -> bool:
-	return luck(n * 13 + 5) < MASSES
+	return n % MASSES == 1
 
 
 ## What flame `k` of hearth `n` is up close (raid_flame.gdshader): one great body of fire to a mass and two beside it, small ones before their feet; the
 ## others are there on the map only.
 func _kind(n: int, k: int) -> float:
 	if _massive(n):
-		return 3.0 if k == 0 else (2.0 if k < 3 else (1.0 if k >= MASS_FLAMES else MAP_ONLY))
-	return 2.0 if k == 0 else (1.0 if k < 3 else MAP_ONLY)
+		return 3.0 + MASS_STEPS[n / MASSES % MASS_STEPS.size()] if k == 0 else (2.0 if k < 3 else (1.0 if k >= MASS_FLAMES else MAP_ONLY))
+	return 1.0 if k < 3 else MAP_ONLY
 
 
 ## Where on or by the car its flame `i` stands, in shares of its length; `toward` = to the camera.
@@ -870,7 +907,7 @@ func _sweep(delta: float) -> void:
 			if all == _foams:
 				mat.set_shader_parameter(&"pull", pull)
 			if q.has("smoke"):
-				for m: ShaderMaterial in [q["smoke"], q["plumes"], q["columns"], q["under"]["mat"]] + ([] if q["dying"] else [q["scorch"]]):
+				for m: ShaderMaterial in [q["smoke"], q["plumes"], q["columns"], q["under"]["mat"], (q["band"] as RaidBoardFireBand).material_override] + ([] if q["dying"] else [q["scorch"]]):
 					m.set_shader_parameter(&"front", q["age"])
 					m.set_shader_parameter(&"out_share", 1.0 - clampf(float(q["left"]) / GONE, 0.0, 1.0))
 			if q.get("burnt", -1.0) >= 0.0:

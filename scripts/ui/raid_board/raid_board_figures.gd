@@ -183,7 +183,7 @@ func any_in(area: Rect2) -> bool:
 	return _bodies.values().any(func(b: Node3D) -> bool: return area.has_point(Vector2(b.global_position.x, b.global_position.z) / look.metre))
 
 
-## Shows `units` (id -> {unit, at: city metres, tint, look: the way it goes, ram: 1 as it strikes a wall, runs: 1 as it runs for its life, presses: it stands against what is before it}) at `near` (0 = symbols on the map, 1 = models).
+## Shows `units` (id -> {unit, at: city metres, tint, hollow: its symbol is lit only at its edge, look: the way it goes, ram: 1 as it strikes a wall, runs: 1 as it runs for its life, presses: it stands against what is before it}) at `near` (0 = symbols on the map, 1 = models).
 func place(units: Dictionary, near: float, delta: float) -> void:
 	if not Settings.reduce_effects:
 		_t += delta
@@ -221,6 +221,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 			part.transform = places[part.name]
 		var mat: ShaderMaterial = st["mat"]
 		mat.set_shader_parameter(&"sign_color", q["tint"])
+		mat.set_shader_parameter(&"hollow", 1.0 if q.get("hollow", false) else 0.0)
 		mat.set_shader_parameter(&"fire_color", look.fire)
 		mat.set_shader_parameter(&"lamp_at", _lamp_by(q["at"]))
 		mat.set_shader_parameter(&"strike", strike)
@@ -385,6 +386,13 @@ func _come_apart(delta: float) -> void:
 ## How far (0 to 1) what slides has come after `share` of its time: ever slower.
 static func _slid(share: float) -> float:
 	return 1.0 - pow(1.0 - share, 2.0)
+
+
+## The shadow of what falls on them (raid_board_boxes.gd).
+func shadow(boxes: PackedVector4Array, ways: PackedVector4Array) -> void:
+	for st: Dictionary in _states.values():
+		(st["mat"] as ShaderMaterial).set_shader_parameter(&"drop_box", boxes)
+		(st["mat"] as ShaderMaterial).set_shader_parameter(&"drop_way", ways)
 
 
 ## Whoever slides and comes apart has done so.

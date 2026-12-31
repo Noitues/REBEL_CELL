@@ -1,10 +1,10 @@
 class_name RaidBoardArrows
 extends Node3D
-## Lit arrows on the road: the way back of those that FALSE ORDERS have turned round. View only.
+## Lit arrows on the road: the way back of those that FALSE ORDERS have turned round, thrown by our sign and in its colour. View only.
 
 const ARROW := preload("res://shaders/raid_board/raid_arrow.gdshader")
 const ARROWS_OVER := 60.0
-## No more than so many on a way: they say where to, the violet symbols say who.
+## No more than so many on a way: they say where to, the hollow symbols say who.
 const MOST := 6
 const ALL := 1.0e6
 

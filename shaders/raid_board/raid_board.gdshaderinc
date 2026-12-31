@@ -169,6 +169,22 @@ vec2 rb_facet(vec2 p, float salt) {
 	return best;
 }
 
+// Up to two heavy things hang over the street: where (world x, z), half as long and half as wide as each; which way it lies (x, z), how dark (0: none), how soft.
+uniform vec4 drop_box[2];
+uniform vec4 drop_way[2];
+
+// How much light their shadow leaves at `p`. What lies there is lit by this, at any height, so the shadow bends over it.
+float rb_dropped(vec2 p) {
+	float left = 1.0;
+	for (int i = 0; i < 2; i++) {
+		if (drop_way[i].z <= 0.0) continue;
+		vec2 o = p - drop_box[i].xy, along = drop_way[i].xy;
+		vec2 q = vec2(abs(dot(o, along)), abs(dot(o, vec2(-along.y, along.x)))) - drop_box[i].zw + drop_way[i].w;
+		left *= 1.0 - drop_way[i].z * (1.0 - smoothstep(0.0, 2.0 * drop_way[i].w, length(max(q, vec2(0.0)))));
+	}
+	return left;
+}
+
 float rb_focus(vec2 p) {
 	vec2 o = max(max(focus_box.xy - p, p - focus_box.zw), vec2(0.0));
 	return mix(1.0, far_light, smoothstep(0.0, focus_fall, length(o)));

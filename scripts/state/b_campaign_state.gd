@@ -169,6 +169,8 @@ var doc_offer: PackedStringArray = PackedStringArray()
 var doc_q: int = 0
 ## Netruns completed (claimed), raids on a claimed site held, corp HQ integrity taken by SCORCHED EARTH.
 var doc_runs: int = 0
+## Levels won and not given yet (BLevels).
+var levels: int = 0
 var doc_held: int = 0
 var scorch: int = 0
 ## Derived (BCellDoctrine.refresh, never saved): the active effect totals {effect or "lever:NAME": n} and the active combos

@@ -557,7 +557,10 @@ func _area_of(q: Dictionary) -> Rect2:
 	if q.get("look", "") == "same":
 		return Rect2(_close.get_center() - _close.size * float(q["share"]) * 0.5, _close.size * float(q["share"]))
 	var pts := _points_of(q.get("look", "event"))
-	return _event_rect if pts.is_empty() else stage.area_round(pts, q["wide"], q["at"], marks.held_at() + marks.sticker_round(_trap), Rect2(go.position, go.size).grow(look.go_clear * size.y / 1080.0), _stand_of(q))
+	var off := marks.held_at() + marks.sticker_round(_trap)
+	for t: Dictionary in marks.frame().get("traps", []):  # the ones that only lie there too
+		off.append_array(marks.sticker_round(int(t["corner"])))
+	return _event_rect if pts.is_empty() else stage.area_round(pts, q["wide"], q["at"], off, Rect2(go.position, go.size).grow(look.go_clear * size.y / 1080.0), _stand_of(q))
 
 
 ## How the camera stands for look `q`: turned to the side its part asks for.
@@ -613,7 +616,7 @@ func _middle_of(what: String) -> Vector2:
 
 
 ## Whether the player has seen what the event is about, though it still plays: its name is there, or, when it has none, it has reached all it
-## catches. Then a press goes on; STEP itself is seen again when the camera leaves the street.
+## catches. Then a press anywhere goes on; STEP itself comes back with the map.
 func told() -> bool:
 	if not _scene or _waits:
 		return false
@@ -943,11 +946,22 @@ func _move_camera(delta: float) -> void:
 	stage.push(_seen(), smoothstep(0.0, 1.0, _in))
 
 
-## STEP rests while a frame plays, down in the street to its end, and is slapped on again when it is the player's turn.
+## Whether the camera is so near an event that the cards, the crew and STEP make way for it.
+func is_down() -> bool:
+	return _event and (_goal > 0.0 or _in > look.yield_until)
+
+
+## STEP rests while a frame plays on the map, is gone while the camera is down in the street, and is slapped on again when it is the player's turn.
 func _dim_go(delta: float) -> void:
 	if go == null or not go.visible:
 		return
-	var plays: bool = _frame["phase"] == "run" and (cues.running() or _waits) and (at_event() or not told())
+	go.mouse_filter = Control.MOUSE_FILTER_IGNORE if is_down() else Control.MOUSE_FILTER_STOP
+	if is_down():
+		_rests = 0.0
+		_go_dim = true
+		go.modulate.a = 0.0 if Settings.reduce_motion else move_toward(go.modulate.a, 0.0, delta / look.go_fade)
+		return
+	var plays: bool = _frame["phase"] == "run" and (cues.running() or _waits) and not told()
 	_rests = 0.0 if plays else _rests + delta
 	var dim := plays or _go_dim and _rests < look.go_back
 	if _go_dim and not dim:
@@ -973,7 +987,7 @@ func _light_panels(delta: float) -> void:
 func _make_way(delta: float) -> void:
 	if _leaving >= 0.0:
 		return
-	var to := 1.0 if _event and (_goal > 0.0 or _in > look.yield_until) or report.paper != null else 0.0  # nor do they lie under the report
+	var to := 1.0 if is_down() or report.paper != null else 0.0  # nor do they lie under the report
 	if _away == to and (to > 0.0 or not _homes.is_empty()):
 		return
 	_away = to if Settings.reduce_motion else move_toward(_away, to, delta / look.yield_seconds)
@@ -1199,9 +1213,11 @@ func _place_go() -> void:
 func _say_go(word: String) -> void:
 	if go != null and go.text == word:
 		return
+	var light := go.modulate.a if go != null and _go_dim else 1.0
 	if go != null:
 		go.queue_free()
 	go = RaidSticker.new(word, UiTheme.DISPLAY)
+	go.modulate.a = light
 	go.name = "Go"
 	go.pressed.connect(func() -> void:
 		if _part_pressed():
@@ -1255,7 +1271,7 @@ func _tell_map(p: Vector2) -> void:
 	var u := marks.unit_at(p) if marks.hands.held == "" else {}
 	if not u.is_empty():
 		var q := model.book.of("units", String(u["kind"]))
-		tip.tell(on, tr(String(q.get("name", ""))), tr(String(q.get("says", ""))), true)
+		tip.tell(on, tr(String(q.get("name", ""))), unit_words(u), true)
 		return
 	if marks.pointed["what"] == "site":
 		var site: Dictionary = model.data["sites"][int(marks.pointed["id"])]
@@ -1267,6 +1283,21 @@ func _tell_map(p: Vector2) -> void:
 		tip.tell(on, tr(String(q.get("name", ""))), tr(String(q.get("says", ""))), true)
 		return
 	tip.drop()
+
+
+## What pointing at unit `u` tells: on the map who stands on its corner, that it walks the wrong way, and what its kind does.
+func unit_words(u: Dictionary) -> String:
+	var lines := PackedStringArray()
+	var here := marks.heaps.who(int(u["corner"]))
+	if stage.near() < 0.5 and (here.size() > 1 or int(here.get(u["kind"], 0)) > 1):
+		var each := PackedStringArray()
+		for kind: String in here:
+			each.append("%dx %s" % [here[kind], tr(String(model.book.of("units", kind).get("name", "")))])
+		lines.append(", ".join(each))
+	if marks.turned_round(u):
+		lines.append("Walks the wrong way.")
+	lines.append(tr(String(model.book.of("units", String(u["kind"])).get("says", ""))))
+	return "\n".join(lines)
 
 
 ## Which combos are on the page at frame `i`: those of raids before, and those landed so far.
@@ -1350,9 +1381,11 @@ func press(p: Vector2) -> bool:
 
 ## What a click on screen pixel `p` is meant for while something still plays: a trap that can go off, or a place for what is in hand.
 func wanted(p: Vector2) -> Dictionary:
-	if _waits or marks.missing.has(RaidBoardMarks.PIECES):
+	if _waits:
 		return RaidBoardHands.NOTHING
 	var at := marks.hands.aim(p)
+	if marks.missing.has(RaidBoardMarks.PIECES) and at["what"] != "corner":  # the traps lie there from the start, the rest is not drawn yet
+		return RaidBoardHands.NOTHING
 	var springs: bool = marks.hands.move(at).get("do", "") in ["spring", "again"]
 	return at if springs or (marks.hands.held != "" and at["what"] != "") else RaidBoardHands.NOTHING
 
@@ -1390,6 +1423,8 @@ func _gui_input(e: InputEvent) -> void:
 			land()
 			marks.finish()
 			take(meant)
+		elif told() and marks.named() and meant["what"] == "" and _frame["phase"] == "run":
+			go_pressed.emit()  # it has been read: on with the raid
 		elif _scene and (cues.running() or _waits):
 			finish()
 			take(meant)
