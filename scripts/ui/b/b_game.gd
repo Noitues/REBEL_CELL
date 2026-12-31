@@ -94,6 +94,11 @@ func _warm_screens() -> void:
 	for p: String in paths:
 		if not ResourceLoader.has_cached(p) and ResourceLoader.load_threaded_get_status(p) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 			ResourceLoader.load_threaded_request(p)
+	RunWorld.prepare()
+	while RunWorld.is_on() and gs == null and not RunWorld.is_prepared():
+		await get_tree().process_frame
+	if RunWorld.is_on() and gs == null:
+		RunWorld.open_ahead(stage.size)
 
 
 ## S8b mount point: screen id -> PackedScene of a standalone screen built in parallel (HQ workshop / recruit, end and

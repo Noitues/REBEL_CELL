@@ -25,6 +25,10 @@ var _sites: Dictionary = {}
 var _map: Image
 var _map_from := 0.0
 var _map_wide := 1.0
+## Every fourth point of the district map (metres), by the district it is in.
+var _ground: Dictionary[int, Array] = {}
+## The same, only where houses are.
+var _built: Dictionary[int, Array] = {}
 var _fronts := PackedVector4Array()
 var _reach: Dictionary = {}
 ## Their HQ.
@@ -215,14 +219,11 @@ func set_tower(bars: Array[bool], gate: float) -> void:
 func reach(id: int, from: Vector2, share: float = 1.0) -> float:
 	var key := Vector3(id, from.x, from.y)
 	if not _reach.has(key):
-		var all: Array[float] = []
-		var step := _map_wide / _map.get_width()
-		for y in range(0, _map.get_height(), 4):
-			for x in range(0, _map.get_width(), 4):
-				var c := _map.get_pixel(x, y)
-				if c.g > 0.5 and roundi(c.r * 255.0) == id + 1:  # where houses are
-					all.append(from.distance_to(Vector2(_map_from + x * step, _map_from + y * step)))
-		IdSort.sort_ids(all)
+		_read_map()
+		var all := PackedFloat32Array()
+		for q: Vector2 in _built.get(id, []):
+			all.append(from.distance_to(q))
+		all.sort()  # numbers, no ids
 		var cuts := PackedFloat32Array()
 		for i in SHARES + 1:
 			cuts.append(0.0 if i == 0 or all.is_empty() else all[(all.size() - 1) * i / SHARES])
@@ -234,14 +235,28 @@ func reach(id: int, from: Vector2, share: float = 1.0) -> float:
 
 ## The spot of district `id` (metres) that is nearest to `p`.
 func edge_towards(id: int, p: Vector2) -> Vector2:
+	_read_map()
 	var best := at(id)
+	var least := p.distance_squared_to(best)
+	for q: Vector2 in _ground.get(id, []):
+		if p.distance_squared_to(q) < least:
+			least = p.distance_squared_to(q)
+			best = q
+	return best
+
+
+func _read_map() -> void:
+	if not _ground.is_empty():
+		return
 	var step := _map_wide / _map.get_width()
 	for y in range(0, _map.get_height(), 4):
 		for x in range(0, _map.get_width(), 4):
-			var q := Vector2(_map_from + x * step, _map_from + y * step)
-			if p.distance_squared_to(q) < p.distance_squared_to(best) and roundi(_map.get_pixel(x, y).r * 255.0) == id + 1:
-				best = q
-	return best
+			var c := _map.get_pixel(x, y)
+			var whose := roundi(c.r * 255.0) - 1
+			var here := Vector2(_map_from + x * step, _map_from + y * step)
+			(_ground.get_or_add(whose, []) as Array).append(here)
+			if c.g > 0.5:
+				(_built.get_or_add(whose, []) as Array).append(here)
 
 
 ## Light on places: `spots` = (x, z in metres, reach in metres, strength), at most LAMPS.

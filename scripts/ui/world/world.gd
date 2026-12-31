@@ -62,6 +62,10 @@ var _state := {}
 var _been := {}  # sites whose street was seen before: the way down is shorter
 var _run: CameraRun
 var _power := POWER_ALL  # metres round the street's site that have light
+## What is done while the camera stands, so that it does not have to be done in a flight. Null: all done, or there is no screen.
+var _first: FirstUses = FirstUses.new(_view) if DisplayServer.get_name() != "headless" else null
+var _stood: WorldPose
+var _early := false  # it may be done before the city is open, too
 var _turned := 0.0  # degrees the picture has turned while the street was waited for
 
 
@@ -104,6 +108,7 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 		return
 	super(path, map, from, to, screen)
 	_open = true
+	_view.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	_path = path
 	self_modulate.a = 0.0  # what is in the picture before it was drawn once is not ours
 	RenderingServer.frame_post_draw.connect(_drawn_once, CONNECT_ONE_SHOT)
@@ -323,12 +328,38 @@ func _down(p: WorldPose, goal: WorldPose) -> void:
 	show_from(p)
 
 
+## Does what it can before it is open, under a screen that stands: the first uses of its shaders. Nobody sees it.
+func warm_up() -> void:
+	_early = _first != null and not _open
+
+
+## Draws one picture nobody sees, of what is open now: what is drawn for the first time in it is not in the first one that is shown.
+func draw_unseen() -> void:
+	if visible:
+		return
+	_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+	await RenderingServer.frame_post_draw
+	_view.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+
+
+## Nothing is left of what is done once while the camera stands, or before.
+func is_warm() -> bool:
+	return _first == null
+
+
 func _process(delta: float) -> void:
 	if not _open:
+		if _early:
+			_early = not _first.step()
+			if not _early:
+				_first = null
+			_view.render_target_update_mode = SubViewport.UPDATE_ONCE if _early else SubViewport.UPDATE_WHEN_VISIBLE
 		return
 	if _home_house != null and _home != Vector2.INF and CityMeshes.of_session().is_home_ready(_home) and not _view.has_node("Home"):
 		_house_warming()
 	if street == null or street.is_done():
+		if _first != null and _stands() and _first.step():
+			_first = null
 		return
 	if street.work(numbers.build_ms):
 		_joined()
@@ -337,6 +368,13 @@ func _process(delta: float) -> void:
 	elif is_instance_valid(_run) and _run.running() and not _run.motion_running():  # it waits
 		_turned += numbers.wait_turn * delta
 		show_from(WorldPose.from(_pose.leaned(1.0, numbers.wait_turn * delta)))
+
+
+## The camera is where it was a frame ago, whoever moves it.
+func _stands() -> bool:
+	var stood := _stood
+	_stood = shown()
+	return stood != null and _stood != null and stood.same_as(_stood)
 
 
 ## Our own house as a building with a room in it, by the spot of our HQ; made once, the title, the first night and practice share it.
@@ -536,7 +574,10 @@ static func falls(wide: float, pair: Vector2) -> float:
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_PREDELETE:
 		return
+	if _first != null:
+		_first.stop()
 	if _session == self:
 		_session = null
+		CityMeshes.of_session().rest()
 	if is_instance_valid(_ink) and _ink.get_parent() == null:
 		_ink.free()  # let go before it was ever on the screen

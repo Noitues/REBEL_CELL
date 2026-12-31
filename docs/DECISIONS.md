@@ -21570,6 +21570,14 @@ J2.13 changed the browser's netrun fight. The port keeps its own rules; each of 
 ## 2026-12-31 - The new campaign's city: one offer, not one per look (storyboard group "doors")
 
 - Every city that is built stays in memory (about 170 MB). NEW CAMPAIGN therefore offers the same seed until a campaign has begun, and a seed that is only leafed past is not built in advance.
+## No stutter in the flights (group world, 2026-12-31)
+
+- What a run needs for the first time is done while the title stands, unseen: the far city, the first drawing of every shader, the opening of the World. It costs memory from the title on that a run would take anyway.
+- The wheel's wedges are painted in the pool, ahead where the next ring is known. Same pixels as before (compared by hash: 48 wedges, 740 layers of card faces); only the time changed.
+- Card faces may come some pictures later than the page when somebody is very fast; until then the plain plate stands, as it did before.
+- A wheel hands its paint on with its model (`FwWheelView.painted_model`): the breaking lock shows the splashes of the fight and paints nothing anew.
+- The kept wedges of batch 23 and the painting in the pool are one store now (`FwWedgeStore`); the ring on a room's door comes when its paint is ready, some pictures after the camera has left.
+- `stage_lab` lets the title stand until all that is done when it counts frames (`--frames`, `--title`).
 ## 2026-12-31 - What stays after a raid, and the pieces bought for one (group "runend")
 
 - `RaidBAfter.close` takes a finished raid into the campaign: ground, HQ, people, the newest upgrade, pieces nobody used, works on lost ground. `RaidBKeep` offers the best plays and leaves them as lasting works (`RaidBBuild` says what one takes and whether it can stand). `RaidBShop` has the prices and the bag. All of them change a `RaidBStand` only; no page shows them yet.
