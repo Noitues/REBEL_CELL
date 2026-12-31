@@ -2,7 +2,9 @@ extends SceneTree
 ## What the street's shop is worth: how often the bot takes a site when shops sell for the four-wedge deck (`BCampaignSession.fw_goods_from` 0) and when
 ## they sell for the old one (NEVER), by class and level. Somebody of level N has N - 1 netruns behind them (their fights won by the dev move); in each the
 ## bot goes through every shop it can, takes the first sticker and implant after a fight and buys stickers as `--buys` says: "dear" (all it can pay,
-## the dearest first), "cheap" (the cheapest first), "one" (the cheapest one in each shop) or "none". The street
+## the dearest first), "cheap" (the cheapest first), "one" (the cheapest one in each shop),
+## "fit" (only stickers of a family the deck has already, the dearest first), "fits" (the same, and such a sticker is taken after a fight too, if there is
+## one) or "none". The street
 ## that counts is played by the scripted player of `test_fwb9_street_run.gd`, with the same campaign seed in both.
 ##   godot --headless --path . -s tools/fw_lab/shop_goods_rates.gd -- --from=1 --to=40 --buys=dear --out=<file>
 ## One line of JSON for each street: {seed, cls, lv, new, won, left, tier, bought, spent}.
@@ -119,7 +121,7 @@ func _own(gs: BCampaignSession) -> String:
 	match gs.c.screen:
 		BCampaignState.SCREEN_REWARD:
 			if not o.card_taken and not o.cards.is_empty():
-				return "card:" + o.cards[0]
+				return "card:" + _pick(gs, o.cards)
 			if not o.imp_taken and not o.imps.is_empty():
 				return "imp:" + o.imps[0]
 		BCampaignState.SCREEN_NETRUN:
@@ -128,8 +130,10 @@ func _own(gs: BCampaignSession) -> String:
 					return "go:%d" % n.id
 		BCampaignState.SCREEN_SAFE:
 			var best := ""
-			var way := 1 if _buys == "dear" else -1
+			var way := -1 if _buys in ["cheap", "one"] else 1
 			for k in o.buy:
+				if _buys.begins_with("fit") and not _fits(gs, k):
+					continue
 				if gs.ss.shop_why("buy", k).is_empty() and (best == "" or way * (gs.ss.sticker_price(k) - gs.ss.sticker_price(best)) > 0):
 					best = k
 			if _buys == "none" or (_buys == "one" and o == _here):
@@ -141,3 +145,25 @@ func _own(gs: BCampaignSession) -> String:
 			_spent += gs.ss.sticker_price(best)
 			return "buy:" + best
 	return ""
+
+
+## The first of `cards`; with "fits" the first that fits, if one does.
+func _pick(gs: BCampaignSession, cards: Array) -> String:
+	if _buys == "fits":
+		for k: String in cards:
+			if _fits(gs, k):
+				return k
+	return String(cards[0])
+
+
+## Has the deck of who is on the street a sticker of `k`'s family? The basic ones are of none.
+func _fits(gs: BCampaignSession, k: String) -> bool:
+	var all := gs.ss.four_wedge().cards
+	var family: String = (all[k] as FwCardData).family if all.has(k) else ""
+	if family == "" or family == "BASIC":
+		return false
+	for card: Dictionary in FwStreetAdapter.shown_deck(gs.c, gs.ss.runner()):
+		var id := String(card["k"])
+		if all.has(id) and (all[id] as FwCardData).family == family:
+			return true
+	return false

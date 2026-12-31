@@ -96,6 +96,11 @@ func cost_of(h: int) -> int:
 	return FwPlay.cost_of(state, content, state.hand[h]) if h >= 0 and h < state.hand.size() else 0
 
 
+## Is there too little energy for hand card `h`?
+func short_of(h: int) -> bool:
+	return not is_over() and cost_of(h) > state.energy
+
+
 ## Can hand card `h` be played at all this turn (somewhere)?
 func playable(h: int) -> bool:
 	if h < 0 or h >= state.hand.size() or is_over():

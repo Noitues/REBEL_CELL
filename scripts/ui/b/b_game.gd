@@ -911,7 +911,7 @@ func refresh() -> void:
 		hud.stats.complete_motion()
 		hud.heat_gauge.complete_motion()
 	_hud_changes({&"credits": c.credits, &"crew": c.crew.size(), &"heat": c.heat}, gs.get_instance_id())
-	var pays := c.screen in [BCampaignState.SCREEN_SAFE, BCampaignState.SCREEN_EVENT]  # where a price is paid, what the run has not banked yet counts too
+	var pays := c.screen in [BCampaignState.SCREEN_SAFE, BCampaignState.SCREEN_EVENT, BCampaignState.SCREEN_REWARD]  # where a price is paid, what the run has not banked yet counts too
 	var loose := c.street.unb_credits if c.street != null and not pays else 0
 	card.show_run(_runner_name(), int(gs.run_health().get("hp", 0)), gs.free_losses(), c.purse() - loose, loose)
 	hud.visible = c.screen != BCampaignState.SCREEN_END and not _barless()  # the end screen carries its own bar (the same fill)
@@ -1008,6 +1008,8 @@ func _lay_page() -> void:
 	if sc != _view_script:
 		_set_view(sc)
 		view.set_meta(&"room_behind", true)
+		if c.screen == BCampaignState.SCREEN_REWARD and gs.ss != null and not c.last.is_empty():
+			view.set_meta(&"ring", stage.ring_print())
 	(view as BView).refresh(gs)
 	_show_card()
 

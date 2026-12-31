@@ -154,13 +154,16 @@ func hud_data() -> Dictionary:
 	var sig: String = e.signature_status if e != null else ""
 	return {"enemy_name": ContentText.t(e, "display_name") if e != null else s.enemy_id,
 		"turn": s.turn, "corp_wedges": s.owned("C"), "enemy_sig": sig,
-		"integrity": maxi(s.integrity, 0), "shields": s.integrity_shields, "energy": s.energy, "energy_max": c.cfg.energy, "hand": hand,
+		"integrity": maxi(s.integrity, 0), "shields": s.integrity_shields, "hold": _hold_wheel, "energy": s.energy, "energy_max": c.cfg.energy, "hand": hand,
 		"picked": controller.picked, "legal_pos": legal, "idle_pos": controller.idle_slots(controller.picked).map(func(slot: int) -> int: return s.pos(slot, c.cfg)), "reason": controller.reason, "outcome": controller.outcome(), "send_ok": FwGuide.allows_send(s, c),
 		"assists": FwBossModel.assist_rows(s, c), "assist_picked": picked_assist, "boss": FwBossModel.boss_panel(s, c), "marks": FwBossModel.marks(s, c)}
 
 
 func _on_card_picked(h: int) -> void:
 	if view.is_playing():
+		return
+	if h >= 0 and controller.short_of(h):
+		view.shake_energy()
 		return
 	if h >= 0:
 		AudioEvents.play(&"card_pick")  # M1AUDIO
@@ -248,6 +251,9 @@ func _on_end_pressed() -> void:
 ## A number key plays that hand card at the wedge under the mouse (a card that needs no wedge plays at once).
 func _on_number_key(h: int, pos: int) -> void:
 	if view.is_playing() or h >= controller.state.hand.size():
+		return
+	if controller.short_of(h):
+		view.shake_energy()
 		return
 	picked_assist = ""
 	if not controller.needs_wedge(h):
