@@ -79,7 +79,9 @@ func _process(_delta: float) -> void:
 		s.visible = at.is_finite()
 		if s.visible:
 			var r := _overlay.sticker_radius() / k
-			s.place_center((at + Vector2(r * (AIR_TARGET if _overlay.kind_name(id) == "rack" else AIR) + s.body_rect.size.x * 0.5, 0.0)).round())
+			var off := r * (AIR_TARGET if _overlay.kind_name(id) == "rack" else AIR) + s.body_rect.size.x * 0.5
+			s.place_center((at + Vector2(off, 0.0)).round())
+			s.modulate.a = 1.0 if _overlay.lit_all or id == _overlay.focus else 1.0 - _overlay.spread  # over the whole run the signs and numbers speak; what is pointed at says its word
 	if _hot != _overlay.focus:
 		if _words.has(_hot):
 			(_words[_hot] as VinylSticker).set_state(VinylSticker.State.REST)

@@ -22,6 +22,7 @@ uniform vec4 front_lamp = vec4(0.0, 1.0, 0.0, 46.0); // one lamp that shines dow
 uniform vec3 front_lamp_light : source_color = vec3(0.0);
 uniform float front_at = 15.0; // metres from the middle of the street to the fronts
 uniform float is_room = 0.0;
+uniform float shops_back = 0.0; // while the whole run is in the picture: what the shops at the street lose of their light, each its own share
 uniform float panes = 0.0; // 1: a lit storey, behind frames, some of it dark
 uniform sampler2D wall_light : filter_linear, repeat_disable, hint_default_black; // WorldStreetLight: along the street, up; its root
 varying vec3 at;
@@ -45,7 +46,7 @@ vec3 ws_room(vec3 c, vec2 uv, vec4 what) {
 	float px = max(fwidth(uv.x), fwidth(uv.y)), fine = 1.0 - smoothstep(0.02, 0.07, px), seed = floor(size.x * 37.0) + floor(size.y * 91.0);
 	if (surf == 4) { // a thing in it: dark, its upper edge lit
 		float edge = 1.0 - smoothstep(0.02, 0.02 + px, size.y - uv.y);
-		return c * (0.7 + 0.6 * step(0.5, ws_noise(uv * 2.0 + seed))) + vec3(0.09, 0.09, 0.14) * edge + vec3(0.016, 0.015, 0.03);
+		return c * (0.7 + 0.6 * step(0.5, ws_noise(uv * 2.0 + seed))) + (vec3(0.05, 0.05, 0.08) + c * 3.0) * edge + vec3(0.016, 0.015, 0.03);
 	}
 	if (surf == 5) return c * (0.85 + 0.35 * step(0.45, fract(uv.y * 9.0)) * fine);
 	float d = length((f - vec2(0.5, surf == 1 ? 0.8 : 1.02)) * vec2(1.55, 0.95)) + (ws_noise(uv * 3.0 + seed) - 0.5) * 0.22;
@@ -70,7 +71,7 @@ void fragment() {
 	if (emit > 0.0) {
 		if (is_room > 0.5) c = ws_room(c, UV, face);
 		col = c * min(emit, 5.0) * (use_tint > 0.5 ? 1.1 : 0.95) * mix(1.0, mix(0.3, 1.0, chosen), is_room);
-		col = mix(col, vec3(0.58, 0.87, 0.045) * dot(col, vec3(0.4, 0.4, 0.2)) * 1.6, walked * is_room);
+		col = mix(col, vec3(0.58, 0.87, 0.045) * dot(col, vec3(0.4, 0.4, 0.2)) * 1.6, walked * is_room * step(5.5, face.x)); // ours is said by its frame, never by what is in it
 	} else {
 		float to_eye = dot(way, normalize(vec3(street_at.z * -0.35 - n.x * 0.8, 0.45, street_at.w * -0.35 - n.y * 0.8)));
 		float tone = to_eye > 0.6 ? 1.0 : (to_eye > 0.2 ? 0.55 : 0.24);
@@ -103,6 +104,11 @@ void fragment() {
 		float frame = max(step(f.x, 0.09), max(step(f.y, 0.08), step(abs(f.x - 0.54), 0.03)));
 		col *= mix(0.55, h < 0.42 ? 0.12 : (h < 0.7 ? 0.45 : 1.0), near) * (1.0 - 0.85 * frame * near);
 		col *= 1.0 - 0.45 * near * step(0.62, ws_hash(floor(cell) + 11.0)) * step(0.5, f.y) * step(0.4, fract(f.y * 9.0)); // blinds
+	}
+	if (emit > 0.0 && is_room < 0.5 && loose < 0.5 && up < 7.0) {
+		float shop = ws_hash(vec2(floor(s.x / 17.0), 5.0));
+		vec3 even = mix(col, vec3(dot(col, vec3(0.333))) * (shop < 0.5 ? vec3(1.2, 0.95, 0.7) : vec3(0.7, 1.05, 1.2)), 0.55); // fewer colours in one window
+		col = mix(col, even * (1.0 - shops_back) * (0.55 + 0.75 * shop), step(0.001, shops_back) * min(1.0, shops_back * 3.0));
 	}
 	if (emit > 0.0 && loose > 0.5) col *= ws_fallen(s.x);
 	bool mine = up < ours;

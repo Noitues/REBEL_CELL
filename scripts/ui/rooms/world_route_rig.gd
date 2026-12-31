@@ -58,6 +58,8 @@ func _process(delta: float) -> void:
 		bloom.creep(minf(delta, LONGEST_FRAME), _instant())
 		var fronts := world.street.fronts if world.street != null else null
 		var back := float(asks)
+		if fronts != null and fronts.over() != over:
+			fronts.stand_over(over)
 		if fronts != null and fronts.back() != back:
 			fronts.windows_back(back if _instant() else move_toward(fronts.back(), back, minf(delta, LONGEST_FRAME) / world.numbers.window_back_seconds))
 	if moving():
@@ -146,7 +148,7 @@ func open_hall(id: String) -> WorldRoom:
 		return hall
 	close_hall()
 	var r: Dictionary = data.rooms()[id]
-	hall = WorldRoom.behind(world.street, r["bay"], r["kind"], r["elite"], data.corp_id)
+	hall = WorldRoom.behind(world.street, r["bay"], r["kind"], r["elite"], data.corp_id, RoomWhat.of_room(r))
 	if hall != null:
 		_hall_id = id
 		hall.open_in(world)
@@ -219,19 +221,33 @@ func set_room_drain(id: String, k: float) -> void:
 
 ## A choice is open: the street's ordinary windows stand back behind the rooms.
 var asks := false
+## How far the whole run is in the picture (0 to 1): what is no room of it steps further back.
+var over := 0.0
+## The rooms whose shutters stand open although nobody can go there yet, because the whole run is looked at.
+var shown_too: Array[String] = []:
+	set(value):
+		if value == shown_too:
+			return
+		var changed := shown_too + value
+		shown_too = value
+		for id in changed:
+			_show_room(id)
 var _doors: Dictionary = {}
 var _drain := 0.0
+## How far the camera is inside its hall: a won room stands in our lime for who is in it; from the street only its frame says that it is ours.
+var inside := 1.0
 
 
 func _show_room(id: String) -> void:
 	var lit := float(_light.get(id, 0.0)) / float(StreetRouteConfigData.shipped().rooms["energy_lit"])
 	if id == _hall_id and is_instance_valid(hall):
 		hall.set_light(lit, _drain)
-		hall.set_walked(room_walked_of(id))
+		hall.set_walked(room_walked_of(id) * inside)
 		hall.set_door(room_door_of(id))
 	if _built:
-		world.street.fronts.choose(data.rooms()[id]["bay"], clampf(lit, 0.0, 1.0))
-		shutters.open(data.rooms()[id]["bay"], lit >= 1.0 or room_walked_of(id) > 0.0 or id == _hall_id)
+		var too := id in shown_too
+		world.street.fronts.choose(data.rooms()[id]["bay"], float(StreetRouteConfigData.shipped().world["overview_rooms"]) if too else clampf(lit, 0.0, 1.0))
+		shutters.open(data.rooms()[id]["bay"], too or lit >= 1.0 or room_walked_of(id) > 0.0 or id == _hall_id)
 		world.street.fronts.make_ours(data.rooms()[id]["bay"], room_walked_of(id))
 
 

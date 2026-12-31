@@ -22228,6 +22228,14 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **Implants are described by their four-wedge row** wherever their paper is shown (`ImplantChipDress.description`; the ARCHIVE too). Their own texts tell of the old fight ("Snap nudge: ... (corpAllAct: doubles) ...") and stay in the generated files for it.
 - **The page:** the three stickers fill the board; the price tag is the button (`BTakeTag`: TAKE and the price in one). What is too dear has a grey price with a red stroke, and no sentence. The hatch has its own frame where no room is behind it. This replaces ISSUE, UPGRADE and the sheet of backing paper in the entry above.
 
+## 2026-12-31 - Every fight room is one thing in one light, and the whole run from nearer (storyboard group "rooms", orchestrator's order of 16:32)
+
+- `RoomWhat`: from a room's step and lane follow the one large thing in it (tanks, lockers, eggs; an elite's cage; the target's samples), which of two layouts it has (mirrored, something else broken), what the store behind its door keeps (crates, drums, machines) and its key colour (`rooms.lock.story.rooms`: green, ice blue, amber, red, violet). Rooms of one step never look alike, nor does a room look like any of the step before. It says nothing about WHO waits there: the enemy's sign stays unshown.
+- Its window in the street shows that thing as one silhouette, right of the middle (`RoomWindow`). Whether a room is offered, taken or ours is said by its frame alone; the inside keeps its own light.
+- The same key light stands beside the thing on the way in and during the fight; it stays on when the room steps back (`beside_wheel` 0.25 -> 0.85, lit by the key light).
+- The halves of the lock's door go wholly behind the side walls (`take.open` 0.31 -> 0.5): no strip of the wheel stands beside the open store. The wheel comes with the door.
+- Overview: nearer (the run fills the width) and lower (5 instead of 14 degrees), the road and the roofs are cut. The signs are 1.5 times as large and stand left and right of the windows in turn, each touching its own (`StreetRouteOverlay.spread`). Every room that can still be reached has its shutter up; ordinary windows lose a third of their light, shopfronts more, each its own share. Words only for what is pointed at.
+- Links to later rooms are thin whole lines, no dots, in every view of the street.
 ## 2026-12-31: The table of notebooks is not black (designer)
 - "For the table of notebooks, can we change the table to be not black but maybe a wood grain or silver stainless steel? Black looks just like the notebooks."
 - Both are made in our own style, worn wood and brushed steel (`desk` in `hq_table_look.tres`); wood until the designer picks. It comes with batch 30.

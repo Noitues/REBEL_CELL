@@ -53,7 +53,25 @@ func _sync_toggle() -> void:
 
 
 func _make_rig() -> RouteRig:
-	return WorldRouteRig.new()
+	var out := WorldRouteRig.new()
+	out.pose_changed.connect(_spread_signs)
+	return out
+
+
+## How far the camera is from the choice to the whole run (0 to 1): the signs and the light of the street go with it.
+func _spread_signs() -> void:
+	if overlay == null or _dec_state.is_empty() or passage_active:
+		return
+	var near: float = (_dec_state["stand"] as WorldPose).wide
+	var far: float = (data.overview_state()["stand"] as WorldPose).wide
+	overlay.spread = smoothstep(0.0, 1.0, inverse_lerp(near, maxf(far, near * 1.05), ground().world.shown().wide))
+	ground().over = overlay.spread
+	var too: Array[String] = []
+	if base_view == StreetRouteRules.View.OVERVIEW:
+		for id: String in data.rooms():
+			if StreetRouteRules.node_state(data.run_graph, id, _state["current"], _state["visited"], _state["options"]) != StreetRouteRules.STATE_CUT:
+				too.append(id)
+	ground().shown_too = too
 
 
 ## The rig as what it is.
@@ -158,6 +176,7 @@ func passage_camera(u: float) -> void:
 	if _street_stand == null or _room_stand == null:
 		return
 	_at = u
+	ground().inside = smoothstep(0.35, 0.9, u)
 	# Without a hall the whole way is from one stand in the street to another.
 	ground().stand_at(RoomPath.through(_street_stand, _window_stand, _room_stand, u, float(_cfg().world["window_at"]) if room_now() != null else 1.0))
 

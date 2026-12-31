@@ -37,6 +37,8 @@ const GLOW_ALPHA := 0.18
 ## A dot, as a share of a sticker's radius.
 const DOT_R := 0.3
 const DIM_IDLE := 0.7
+## How far out of its window a sign stands beside it, in radii: it still touches it.
+const BESIDE := 0.55
 
 ## The rig that gives the projections, the run data and the state (`current`, `visited`, `options`).
 var rig: RouteRig = null
@@ -50,6 +52,8 @@ var tags: Dictionary = {}
 var lit_all := false
 ## Only the rooms on offer, those walked and the last one have their stickers, the others are dots until something is pointed at (a whole climb in one picture).
 var dots := false
+## How far the whole run is in the picture (0 to 1): then the signs are larger, and those of one step stand left and right of its windows in turn.
+var spread := 0.0
 ## The usable area (px in this control): the frame minus the HUD, legend and ROUTE window; the pencil clips to it and the arrow
 ## stands on its border. `avoid` are the UI rects the wax must keep clear of.
 var usable: Rect2 = Rect2()
@@ -186,12 +190,23 @@ func sticker_pos(id: String) -> Vector2:
 	var left := [c[idx[0]], c[idx[1]]]
 	left.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.y < b.y)
 	var anchor: Array = _cfg().stickers["anchor"]
-	return (left[0] as Vector2).lerp(left[1], float(anchor[1]))
+	var at := (left[0] as Vector2).lerp(left[1], float(anchor[1]))
+	if spread > 0.0:
+		var far := c[idx[2]].lerp(c[idx[3]], 0.5)
+		var near := (left[0] as Vector2).lerp(left[1], 0.5)
+		var out := Vector2(sticker_radius() * BESIDE, 0.0)
+		at = at.lerp(far + out if side_of(id) > 0.0 else near - out, spread)
+	return at
+
+
+## The side of its window room `id`'s sign stands on while the whole run is seen: -1 left, 1 right, in turn up a step.
+func side_of(id: String) -> float:
+	return 1.0 if posmod(int(data.rooms()[id].get("lane", 0)), 2) == 1 else -1.0
 
 
 ## The sticker's outer reach in px.
 func sticker_radius() -> float:
-	return float(_cfg().stickers["radius_px"]) * k()
+	return float(_cfg().stickers["radius_px"]) * k() * lerpf(1.0, float(_cfg().world["overview_signs"]), spread)
 
 
 ## The node under pixel `p` (a sticker first, then a room's front), "" when none. Ties go to the lowest id.
@@ -314,7 +329,8 @@ func _layout_stickers() -> void:
 		if _stick_px.has(oid):
 			var c: Vector2 = _stick_px[oid]
 			var cs := float(_cfg().stickers["chip_px"]) * kk
-			_chip_rects[oid] = Rect2(Vector2(c.x - r - cs * 1.05, c.y - cs * 0.5), Vector2(cs, cs))
+			var beside := c.x + r + cs * 0.05 if spread > 0.5 and side_of(oid) > 0.0 else c.x - r - cs * 1.05
+			_chip_rects[oid] = Rect2(Vector2(beside, c.y - cs * 0.5), Vector2(cs, cs))
 
 
 ## True while room `id` is only a dot (`dots`).
@@ -757,7 +773,13 @@ func token_center() -> Vector2:
 	var cur := String(state["current"])
 	if cur == "" or not _stick_px.has(cur):
 		return Vector2(INF, INF)
-	return (_stick_px[cur] as Vector2) + TOKEN_OFFSET_R * sticker_radius()
+	return (_stick_px[cur] as Vector2) + _token_offset() * sticker_radius()
+
+
+## Beside a sign that stands right of its window it leans over that window, not over the next step's signs.
+func _token_offset() -> Vector2:
+	var id := String(state["current"])
+	return Vector2(lerpf(TOKEN_OFFSET_R.x, -TOKEN_OFFSET_R.x, spread), TOKEN_OFFSET_R.y) if data.rooms().has(id) and side_of(id) > 0.0 else TOKEN_OFFSET_R
 
 
 func _draw_token(r: float, kk: float) -> void:
