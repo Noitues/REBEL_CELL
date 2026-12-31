@@ -241,7 +241,7 @@ const ZONES := 3
 ## The lights blink while it runs: once every so many metres of its way.
 @export var dark_blink: float = 260.0
 ## FALSE ORDERS' arrows on the street: metres between them, their size.
-@export var arrow_step: float = 30.0
+@export var arrow_step: float = 22.0
 @export var arrow_big: float = 16.0
 ## A roadblock as a barricade (metres high), the seconds between two hits of a ram, how many pieces it bursts into.
 @export var wall_high: float = 34.0
@@ -302,8 +302,8 @@ const ZONES := 3
 ## So far apart when a crowd turns round.
 @export var turn_most: Vector2 = Vector2(150, 110)
 ## On the map the streets this near (metres) to a unit, a trap or the site they go for shine; the others keep this share of their line.
-@export var heed_reach: float = 210.0
-@export_range(0.0, 1.0) var heed_least: float = 0.45
+@export var heed_reach: float = 170.0
+@export_range(0.0, 1.0) var heed_least: float = 0.26
 ## From above the picture keeps this air (px at 1080: left, top, right, bottom) round what the raid is about beside the panels, for the signs over and
 ## the names under a corner; it is at least `frame_least` metres wide there; it goes nearer only when that shows `frame_slack` less of the city; and
 ## it takes its time (seconds).
