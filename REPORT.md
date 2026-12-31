@@ -1,5 +1,19 @@
 # Report of group runend (newest first)
 
+## 2026-12-31, 9: 7c887ed7e is NOT the green hash. d4efbc68f is the next one, its check is running
+
+- **What the precommit of 7c887ed7e found:** (1) `test_the_climb` red, my fault: my run's end took over a fight lost on the climb. Mended with the line city gave me; all 13 pass. (2) `test_tools1_bot` red in the long run, but it passes alone, on the hub and on my branch: it depends on what ran before it. Not explained yet; I look at it again if it comes back.
+- **The precommit cannot finish on this machine as it is:** its two test processes grew to 7.6 and 6 GB by themselves. One was killed, the other ran into the one hour limit. So I now run the same steps and the same 200 scripts in eight batches (`run_tests.py --shard K/8`), one after another; checked that every script is in exactly one of them.
+- **On the hub too, not mine:** `test_the_climb` leaves `RoomLock`s behind at the end (5 objects leaked), so the runner says FAILED with 0 failing tests. I saw the same on 6e97064a9 without my changes.
+- **(2) of your order, done:** a raid of the new kind stands in the campaign's list of raids and counts for held raids. Held means: everything was burned. (The site they come for is lost in every raid, so that could not be the measure.) test_raid_b_fought 4, test_raid_b_campaign 11, 0 failing.
+- **(3), measured:** ten late raids with eight sites cost **3.0 s** when a save is loaded with nothing kept, **5.9 s** when a play stays after every one (`tools/raid_b/time_replay.gd`). One saving is in already: what may stay is worked out again only when something did stay (it was 3.9 s before).
+
+**A question, as you asked before anything cleverer.** The cache of streets is not enough. Finding the streets is about a sixth of the first number and a third of the second, and they depend on all our ground, the lasting works and the raid's number, not only on the site; a cache in memory is also empty when the game starts. The moves themselves are more than half of the first number. Three ways:
+  - A (my pick): replay the save away from the main thread, while the title's way into the city plays. Nothing in the rules changes, nothing new in the save. The usual campaign has four Heat raids and few after them, so about 1 to 2.5 s.
+  - B: the save also carries how the campaign stood after the last raid, and only what came later is replayed. Fast, but the save is then no longer just seed and inputs.
+  - C: leave it as it is.
+  I go on with buying before a raid (4) meanwhile; nothing there depends on the answer.
+
 ## 2026-12-31, 8: on the hub's batch 23. `claude/helper-runend` 7c887ed7e (NOT green yet: its one precommit against 6e97064a9 is running, alone)
 
 - **Hub 6e97064a9 merged.** Import clean, parse check of the whole tree clean; `run_tests:` test_b_run_end 4, test_suite_integrity 8, test_run_on_street 3, test_raid_b_fought 3, test_b_stage 9, all 0 failing. Two conflicts: one line of `run_on_street.gd` (both sides kept) and the test manifest (the hub's `test_hq_table` put in again).
