@@ -14,7 +14,7 @@ signal ended(lost: bool)
 
 const GROUND: RaidBGroundData = preload("res://content/config/raid_b_ground.tres")
 const RULES: RaidBData = preload("res://content/config/raid_b.tres")
-const BOOK := "res://content/config/raid_board_book.json"
+const BOOK := RaidBoardBook.PATH
 
 var gs: BCampaignSession
 var trip: RaidFromCity
@@ -23,7 +23,7 @@ var _page: BCityPage
 var _reads := RaidBCampaign.in_the_city()
 var _scout: RaidBScout
 var _goes := false
-var _bag: Array = []  # what of the MARKET is in the raid as it is made now
+var _bag: Array = []  # what of the MARKET, and which upgrades, are in the raid as it is made now
 
 
 ## The raid that waits in the campaign of `page`; its streets are looked for at once.
@@ -51,7 +51,7 @@ static func _map() -> RaidBoardCity:
 ## The player takes it up: it is announced as soon as its streets are found.
 func play() -> void:
 	_goes = true
-	waits = _reads.waiting(gs, GROUND.last_kind)  # the player may have been to the MARKET since; the streets stay as they are
+	waits = _reads.waiting(gs, GROUND.last_kind)  # the player may have been to the MARKET or chosen an upgrade since; the streets stay as they are
 	if trip != null and _bag != _bag_of(waits.stand):
 		trip.queue_free()
 		trip = null
@@ -77,7 +77,7 @@ static func to_of(session: BCampaignSession) -> int:
 
 
 static func _bag_of(stand: RaidBStand) -> Array:
-	return [stand.bag_blocks, Array(stand.bag_traps)]
+	return [stand.bag_blocks, Array(stand.bag_traps), Array(stand.upgrades)]
 
 
 func _process(_delta: float) -> void:

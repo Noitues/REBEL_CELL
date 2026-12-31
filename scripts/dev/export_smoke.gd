@@ -11,6 +11,8 @@ func _ready() -> void:
 		bad.append("png textures/blot.png")
 	if FwKit.texture("textures/blot.png") == null:
 		bad.append("texture textures/blot.png")
+	if FwKit.texture("boss_doc/paper.png") == null:
+		bad.append("imported boss_doc/paper.png")
 	if FwKit.card_layer("AIM", "icons") == null:
 		bad.append("svg vector/AIM/icons.svg")
 	if FwCardTex._tile("blot").is_empty():

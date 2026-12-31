@@ -37,9 +37,9 @@ func _init() -> void:
 	mouse_filter = MOUSE_FILTER_STOP
 
 
-## Paints what the four covers need while the game loads. Returns how many pictures.
-static func warm() -> int:
-	return HqClosedBook.prewarm_all()
+## The four covers as `NbCoversAhead` paints them.
+static func covers() -> Array[Array]:
+	return HqClosedBook.covers()
 
 
 ## Call Down: the campaign this table shows (read only).
@@ -57,7 +57,7 @@ func show_result(_move: String, r: Dictionary) -> void:
 
 func _ready() -> void:
 	_desk = HqDesk.baked(LOOK.area)
-	_desk.modulate = _grey(LOOK.desk_level)
+	_desk.modulate = _grey(LOOK.level(false))
 	_desk.gui_input.connect(_beside)
 	add_child(_desk)
 	for i in 4:
@@ -115,7 +115,7 @@ func pick(place: int, at_leaf: int = 0) -> bool:
 
 ## Call Down: the way in from the city map's MARKET door, WAR CHEST at its ARMORY.
 func to_market() -> void:
-	pick(CHEST, HqChestPage.ARMORY)
+	pick(CHEST, HqChestPage.leaves_of(gs).size() - 1)
 
 
 ## Opens book `place` at once, whatever is open now (a tester's move, GameMoves).
@@ -328,8 +328,8 @@ func _light(dark: bool) -> void:
 	var rest: Array[Control] = [_desk]
 	rest.append_array(books)
 	for c in rest:
-		var full := LOOK.desk_level if c == _desk else 1.0
-		var to := _grey(full * (LOOK.desk_open / LOOK.desk_level if dark and (picked_place < 0 or c != books[picked_place]) else 1.0))
+		var full := LOOK.level(false) if c == _desk else 1.0
+		var to := _grey(full * (LOOK.level(true) / LOOK.level(false) if dark and (picked_place < 0 or c != books[picked_place]) else 1.0))
 		if Motion.run(&"hq_book_slide", c, ^"modulate", to) == null:
 			c.modulate = to
 

@@ -7,7 +7,7 @@ signal over
 
 ## Never pressed: it ends the program, the campaign or the settings the run stands on.
 const NEVER: Array[String] = ["quit", "delete", "restart", "log folder", "options", "settings", "reset"]
-const SELDOM: Array[String] = ["menu", "title", "slots", "practice", "abandon", "pause", "esc", "network", "skip", "archive", "crew", "hq", "undo", "back", "market", "deflect"]
+const SELDOM: Array[String] = ["menu", "title", "slots", "practice", "abandon", "pause", "esc", "skip", "archive", "crew", "hq", "undo", "back", "market", "deflect"]
 const ONWARD: Array[String] = ["send it", "end turn", "continue", "start", "next", "confirm", "leave", "launch", "begin", "take", "pick", "fight", "enter", "done", "breach", "keep", "stay", "go", "jack in", "defend", "to the posts", "step"]
 const STUCK_AFTER := 40
 ## Seconds of the game: how long it waits for something to press, how long for the picture to rest, how often it looks.
@@ -20,6 +20,8 @@ const WHOLE := 0.7  # of the screen: what covers that much is a page, not a sign
 const KEPT := 10
 ## Presses before it goes home to the title once, and comes back with BREACH.
 const LEAVES := 70
+## Presses in a store before it thinks of leaving: LEAVE hangs there all the time.
+const LINGERS := 30
 ## A fight that is helped is won for the player after this many turns (chance does not win many).
 const HELP_AFTER := 3
 
@@ -41,6 +43,14 @@ var clock := 0.0
 var been: Dictionary = {}
 var moves := 0
 var ends: Array[String] = []
+## So many campaigns, one after the other: after the first a new one is begun at the title.
+var campaigns := 1
+## Signs that were pressed and nothing was different afterwards: key -> [pressed, without an answer].
+var answers: Dictionary = {}
+var _over := false  # this campaign is
+var _asked := ""
+var _stood := 0
+var _shown: Dictionary = {}  # signs whose picture was looked at
 var _eyes := MouseEyes.new()
 var _last: Array[String] = []
 var _since := 0  # presses since the campaign went on
@@ -53,6 +63,7 @@ var _in_page := 0  # presses in the open notebook: it gets enough of reading
 ## How often it came back to the campaign from the title.
 var back := 0
 var _home := 0
+var _came := 0  # the press that brought it to this screen
 var _left := ""  # the campaign as it was left for the title
 var _fought := false  # it was left in the middle of a raid
 var _raid := 0
@@ -137,10 +148,15 @@ func play() -> void:
 			break
 		var at := place()
 		if at != _place:
-			if at.begins_with("end") and ends.is_empty() and game.gs != null:
+			if at.begins_with("end") and not _over and game.gs != null:
 				ends.append(String(game.gs.c.result))
+				_over = true
+			elif _over and not at.begins_with("end") and not at.begins_with("title"):
+				_over = false
+				_home = step
 			if at.get_slice("+", 0) != _place.get_slice("+", 0):
 				_went_on()
+				_came = step
 				_turns = 0
 				_helps = rng.randf() < helped
 			_place = at
@@ -155,6 +171,7 @@ func play() -> void:
 		if _eyes.raid != _raid:
 			_raid = _eyes.raid
 			_went_on()
+		_answer(seen)
 		await _check(seen)
 		if at == "fight" and _helps and _turns >= HELP_AFTER:
 			_turns = 0
@@ -166,7 +183,7 @@ func play() -> void:
 		if _since >= STUCK_AFTER or _in_page >= STUCK_AFTER * 2:
 			_find("STUCK", "%d presses and nothing goes on" % maxi(_since, _in_page), at)
 			break
-		if ends.size() > 0 and _place.begins_with("title"):
+		if ends.size() >= campaigns and _place.begins_with("title"):
 			break  # a whole campaign, and home again
 	_hear()
 	over.emit()
@@ -222,7 +239,7 @@ func _worth(f: Dictionary) -> float:
 		var says := String(f["words"]).to_lower()
 		if _front() != null or game.overlay != null:  # out of the page again, sooner or later
 			return likes * (12.0 if says.contains("back") or says.contains("resume") or says.contains("main menu") else 1.0)
-		if f["on"] is PanelTabs and says.contains("pause") and step - _home > LEAVES and ends.is_empty() and _board() == null:
+		if f["on"] is PanelTabs and says.contains("pause") and step - _home > LEAVES and not _over and _board() == null:
 			return 40.0  # it is time to go home
 		if f["on"] is PanelTabs or f["on"] is RaidBoardPageTab:
 			return likes * 0.2
@@ -234,12 +251,12 @@ func _worth(f: Dictionary) -> float:
 func _likes(f: Dictionary) -> float:
 	var says := String(f["words"]).to_lower()
 	if says.contains("main menu"):
-		return 6.0 if step - _home > LEAVES and ends.is_empty() and not (brisk and _board() != null) else 0.0
+		return 6.0 if step - _home > LEAVES and not _over and not ((brisk or _told.has("raid")) and _board() != null) else 0.0
 	if NEVER.any(func(w: String) -> bool: return says.contains(w)):
 		return 0.0
 	var w := 1.0
 	if f["on"] == first or (_left != "" and String(f["key"]).contains("/Breach]")):
-		return 100.0
+		return 1.0e6
 	if f["on"] is PanelTabs:
 		w = 0.3 if _front() == null else 0.6 * _in_page
 	elif f["board"]:
@@ -259,6 +276,8 @@ func _likes(f: Dictionary) -> float:
 		w = 0.12 * (1.0 + _since)
 	elif not f["button"]:
 		w = 0.2 if _front() == null else 0.6
+	elif not brisk and String(f["key"]).contains("Move_leave") and _place.begins_with("safe") and step - _came < LINGERS:
+		w = 0.1
 	elif ONWARD.any(func(o: String) -> bool: return says.contains(o)):
 		w = 4.0 if _since < STUCK_AFTER / 2 else 8.0
 	elif SELDOM.any(func(o: String) -> bool: return says.contains(o)):
@@ -294,13 +313,17 @@ func _in_the_way(c: Control, at: Vector2) -> Control:
 	return null if top == c or (top != null and c.is_ancestor_of(top)) else top if top != null else c
 
 
+func _box(c: Control) -> Rect2i:
+	return Rect2i(c.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, c.size))
+
+
 ## `top` belongs to a page that lies over all of the picture, and over `c` with it.
 func _on_a_page(top: Control, c: Control) -> bool:
 	var most := get_viewport().get_visible_rect().get_area() * WHOLE
 	var n: Node = top
 	while n != null and not n.is_ancestor_of(c):
 		var page := n as Control
-		if page != null and String(page.name).ends_with("Picker"):
+		if page != null and (String(page.name).ends_with("Picker") or page.name == &"SlapStack"):
 			return true  # a sheet that is meant to lie over what opened it
 		if page != null and (page == top or page.mouse_filter == Control.MOUSE_FILTER_STOP) and (page.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, page.size)).get_area() >= most:
 			return true
@@ -336,6 +359,7 @@ func _do(f: Dictionary, at: Vector2) -> void:
 		_since += 1  # reading is no standstill
 	_tried[f["key"]] = int(_tried.get(f["key"], 0)) + 1
 	_pressed = f["key"]
+	_asked = f["key"]
 	if String(f["words"]).to_lower().contains("main menu"):
 		_home = step
 		_fought = _board() != null
@@ -406,13 +430,54 @@ func _check(seen: Array[Dictionary]) -> void:
 				if top != null and top != f["on"] and not _on_a_page(top, f["on"]):
 					under.append(top)
 			if under.size() >= 3:
-				now["COVERED|%s" % f["key"]] = "%d of 5 points lie under %s" % [under.size(), _eyes._key(under[0])]
+				now["COVERED|%s" % f["key"]] = "%d of 5 points lie under %s (%s under %s)" % [under.size(), _eyes._key(under[0]), _box(f["on"]), _box(under[0])]
 				_swept.erase(state)
 	for k: String in now:
 		if _odd.has(k):
 			_find(k.get_slice("|", 0), "%s: %s" % [k.get_slice("|", 1), now[k]], _place, k)
 	_odd = now
+	if DisplayServer.get_name() != "headless":
+		await _look_at_pictures(seen)
 	await get_tree().process_frame
+
+
+## Did the last press change anything: the place, the campaign, what can be pressed and where, any word?
+func _answer(seen: Array[Dictionary]) -> void:
+	var stands := hash([_place, moves, _eyes.raid, seen.map(func(f: Dictionary) -> Array: return [f["key"], Vector2i(f["at"]) if not f["button"] else _box(f["on"])] if is_instance_valid(f["on"]) else []),
+			_eyes.words.map(func(c: Control) -> Variant: return c.get("text") if is_instance_valid(c) else null)])
+	if _asked != "":
+		var told: Array = answers.get_or_add(_asked, [0, 0])
+		told[0] += 1
+		told[1] += 1 if stands == _stood else 0
+	_asked = ""
+	_stood = stands
+
+
+## Every sign once: is it in the picture at all? And what looks like a sign and is none?
+func _look_at_pictures(seen: Array[Dictionary]) -> void:
+	for f in seen:
+		var c: Control = f["on"] if is_instance_valid(f["on"]) else null
+		if c == null or not f["button"] or f["board"] or _shown.has(f["key"]) or not c.is_visible_in_tree():
+			continue
+		_shown[f["key"]] = true
+		var much := await MousePicture.share(c)
+		if much >= 0.0 and much < MousePicture.LEAST:
+			_find("NOT SEEN", "%s: %d %% of its place is drawn by it, %s" % [f["key"], roundi(much * 100.0), _box(c) if is_instance_valid(c) else Rect2i()], _place, "NOT SEEN|%s" % f["key"])
+	for c: VerbSticker in get_tree().root.find_children("*", "VerbSticker", true, false):
+		var key := _eyes._key(c)
+		if c.disabled or _shown.has("dead " + key) or not c.is_visible_in_tree() or _eyes.found.any(func(f: Dictionary) -> bool: return is_instance_valid(f["on"]) and (f["on"] == c or (f["on"] as Node).is_ancestor_of(c))):
+			continue
+		if not _shown.has("maybe " + key):
+			_shown["maybe " + key] = step
+			continue  # it may be on its way out: the next look tells
+		if int(_shown["maybe " + key]) == step:
+			continue
+		_shown["dead " + key] = true
+		_point(_box(c).get_center())
+		var top := get_viewport().gui_get_hovered_control()
+		if top != null and _eyes.found.any(func(f: Dictionary) -> bool: return f["button"] and is_instance_valid(f["on"]) and f["on"] == top):
+			continue  # the place to press lies over it, by itself
+		_find("NO SIGN", "%s looks like one and takes no press, %s" % [key, _box(c)], _place, "NO SIGN|%s" % key)
 
 
 func _find(kind: String, what: String, at: String, once: String = "") -> void:

@@ -12,6 +12,8 @@ signal home_ready(at: Vector2)
 
 ## Metres round a place whose blocks a dive sees from close.
 const REACH := 350.0
+## The game's own city: only that one is kept on the disk for the next start.
+const CITY := "res://content/city/city.json"
 
 static var _session: CityMeshes
 
@@ -23,6 +25,7 @@ var _jobs := {}  # kind -> [task, box the thread puts its result in]
 var _have := {}  # kind -> CityFar or CityNear
 var _key := {}  # kind -> what was asked for last: the raid's id, the place
 var _want := {}  # kind -> how it is built: a Callable that takes the CityFar
+var _writes: Array[int] = []  # files that are being written for the next start
 
 
 ## The session's own.
@@ -43,7 +46,7 @@ func open(path: String, p_look: RaidBoardLookData) -> void:
 		var city := RaidBoardCity.read(path)
 		if city != null:
 			layer.lay_on(city)
-		return CityFar.build(city, p_look) if city != null else null)
+		return CityFar.build(city, p_look) if city != null else null, "far")
 
 
 ## `open` was called, and `close` not since.
@@ -90,7 +93,7 @@ func prepare_spot(at: Vector2, reach: float = REACH) -> void:
 ## The same for the houses round our own HQ: they stay when a dive's come and go.
 func prepare_home(at: Vector2, reach: float = REACH) -> void:
 	var p_look := look
-	_prepare("home", at, func(far: CityFar) -> RefCounted: return CityNear.of_spot(at, reach, p_look, far))
+	_prepare("home", at, func(far: CityFar) -> RefCounted: return CityNear.of_spot(at, reach, p_look, far), "home_%d_%d_%d" % [roundi(at.x), roundi(at.y), roundi(reach)])
 
 
 func is_home_ready(at: Vector2) -> bool:
@@ -115,6 +118,7 @@ func drop_spot(at: Vector2) -> void:
 
 ## Waits for what is being built and lets everything go.
 func close() -> void:
+	_written()
 	for kind: String in _jobs.keys():
 		_end(_jobs[kind][0])
 	_jobs.clear()
@@ -129,15 +133,24 @@ func rest() -> void:
 	while not _jobs.is_empty():
 		_want.clear()  # nothing new after these
 		_wait(_jobs.keys()[0])
+	_written()
+
+
+func _written() -> void:
+	for task in _writes:
+		WorkerThreadPool.wait_for_task_completion(task)
+	_writes.clear()
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
+		for task in _writes:  # not `_written`: whoever goes cannot call himself any more
+			WorkerThreadPool.wait_for_task_completion(task)
 		for kind: String in _jobs:
 			_end(_jobs[kind][0])
 
 
-func _prepare(kind: String, key: Variant, build: Callable) -> void:
+func _prepare(kind: String, key: Variant, build: Callable, shelf: String = "") -> void:
 	if _path == "":
 		push_error("CityMeshes: open() comes first")
 		return
@@ -146,6 +159,7 @@ func _prepare(kind: String, key: Variant, build: Callable) -> void:
 	_have.erase(kind)
 	_key[kind] = key
 	_want[kind] = build
+	_shelf[kind] = shelf
 	_go_on(kind)
 
 
@@ -156,7 +170,7 @@ func _go_on(kind: String) -> void:
 	var build: Callable = _want[kind]
 	var far: CityFar = _have["far"]
 	_want.erase(kind)
-	_start(kind, build.bind(far))
+	_start(kind, build.bind(far), _shelf[kind])
 
 
 func _borrow(kind: String, key: Variant) -> CityNear:
@@ -182,9 +196,24 @@ static func on_threads() -> bool:
 
 
 var _asked := 0  # jobs so far
+var _shelf := {}  # kind -> the name it is kept as on the disk; "": it is not
 
 
-func _start(kind: String, build: Callable) -> void:
+## `shelf`: it is read from there when it lies there, and put there once it is built (CityShelf).
+func _start(kind: String, build: Callable, shelf: String = "") -> void:
+	if shelf != "" and _path != CITY:  # other cities are for labs and tests
+		shelf = ""
+	var packed: Array = []
+	if shelf != "":
+		var from_new := build
+		build = func() -> RefCounted:
+			var there := CityShelf.fetch(shelf)
+			if there != null:
+				return there
+			var two := CityShelf.made(from_new)
+			if two[1] != null:
+				packed.append(two[1])
+			return two[0]
 	var box: Array[RefCounted] = []
 	var id := get_instance_id()
 	var key: Variant = _key.get(kind)
@@ -199,7 +228,7 @@ func _start(kind: String, build: Callable) -> void:
 	else:
 		box.append(build.call())
 		_tell.call_deferred(id, kind, nr)
-	_jobs[kind] = [task, box, key, nr]
+	_jobs[kind] = [task, box, key, nr, shelf, packed]
 
 
 ## Back on the main thread: job `nr` of holder `id` is done. Its thread may still be at its last step, which `_wait` waits for: asked
@@ -224,6 +253,8 @@ func _wait(kind: String) -> void:
 	_jobs.erase(kind)
 	built[kind] += 1
 	var made: RefCounted = (job[1] as Array)[0]
+	if not (job[5] as Array).is_empty():
+		_writes.append(WorkerThreadPool.add_task(CityShelf.write.bind(job[4], (job[5] as Array).pop_back()), false, "CityShelf"))
 	if kind == "far":
 		if made == null:
 			push_error("CityMeshes: no city in %s" % _path)

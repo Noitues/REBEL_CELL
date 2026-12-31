@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="JobLook" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/kit/job_look.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+night = Color(0.24, 0.27, 0.38, 1)
+theirs = Color(0.2, 0.29, 0.3, 1)
+theirs_rim = Color(0.36, 0.72, 0.62, 1)
+road = Color(0.42, 0.46, 0.57, 1)
+truck = Color(0.86, 0.9, 0.88, 1)
+truck_glass = Color(0.2, 0.42, 0.4, 1)
+fight = Dictionary[String, PackedStringArray]({
+"block": PackedStringArray("shield@1", "2>1", "1>3", "burst@3"),
+"chain": PackedStringArray("1>2", "crack@2", "2>3", "burst@3"),
+"delay": PackedStringArray("clock@1", "1>3", "1>3", "burst@3"),
+"disable": PackedStringArray("1>3", "off@3"),
+"drain": PackedStringArray("plus@1", "3>1", "minus@3"),
+"fire": PackedStringArray("shots@3"),
+"haywire": PackedStringArray("bolt@3", "3>4", "burst@4"),
+"mark": PackedStringArray("0>3", "1>3", "cross@3"),
+"pointer": PackedStringArray("needle@3", "1>3", "burst@3"),
+"rewire": PackedStringArray("swap@1", "1>3", "burst@3"),
+"splash": PackedStringArray("1>3", "burst@2", "burst@3", "burst@4"),
+"virus": PackedStringArray("dots@2", "2>3", "dots@3", "3>4", "dots@4")
+})
