@@ -139,6 +139,13 @@ func test_a_save_that_fails_is_said_and_nobody_leaves_without_knowing_it() -> vo
 	assert_signal_emitted(SignalBus, "save_failed")
 	assert_ne(menu.exit_dialog, asked)
 	assert_eq(menu.exit_dialog.name, "NotSaved", "to the desktop: it says so and asks again")
+	asked = menu.exit_dialog
+	asked.decline()  # STAY
+	for i in 120:
+		if not is_instance_valid(asked):
+			break
+		await wait_process_frames(1)
+	assert_false(is_instance_valid(asked), "STAY closes it")
 	menu.quit_to_main()
 	assert_eq(menu.exit_dialog.name, "NotSaved", "to the title: the same")
 	assert_not_null(game.gs, "and it stays")
