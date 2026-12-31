@@ -123,6 +123,8 @@ func _draw() -> void:
 	while px > UiTheme.CAPTION and font.get_string_size(tr(_word), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
 		px -= 1
 	draw_string(font, box.position + Vector2(BORDER * 2, NAME_Y), tr(_word), HORIZONTAL_ALIGNMENT_CENTER, room, px, Palette.TEXT_HI if not off else Palette.TEXT_LO)
+	if _count < 1:  # none left: that is why it is grey
+		draw_string(font, box.position + Vector2(BORDER * 2, size.y - BORDER * 2), "0", HORIZONTAL_ALIGNMENT_CENTER, room, UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_LO)
 	for i in _count:
 		var share := landed(i)
 		if share < 0.0:

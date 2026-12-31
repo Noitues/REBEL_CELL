@@ -10976,6 +10976,14 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 
 - The same for a page that was asked for early (`RunManager.warm`): `change_scene` asks for its state until it is there. Counted from a cold start before the mending of the street: 4 of 11 CONTINUEs stopped for good; after it 0 of 8.
 
+## 2026-12-31 - The raid board as played by hand (storyboard group "cityraid", orchestrator's rulings on `storyboards/raid/PLAYED_BY_HAND.md`)
+- The board never reads a frame the player has not caused: the camera goes down on the press that springs a trap, not before it.
+- The hand and the crew come with the order; a click during the opening shows all and takes the piece it is on.
+- A piece stays in hand while there is stock; a right click or its card puts it back. A card with none left says 0.
+- STEP is there again as soon as an event has told its name. The event that decides a raid is always seen from close, then the camera goes to the door.
+- Keyboard focus rings (stickers) show only after a key press, everywhere in the game.
+- From the second raid on the report is three times as fast (`report_again`). What may stay: two large signs that say KEEP and what it is, or KEEP NOTHING; order, hand and crew are away.
+
 ## 2026-12-30 - A street never waits on the main thread for a model that still loads (orchestrator)
 
 - CONTINUE into an open run could stop the game for good: `WorldStreetBuilder` asked for its lamps and furniture before they had been loaded, and that load may need the thread that waits. `waits()` now asks for the rules and the models, `raise()` waits by asking, and a street that is thrown away early leaves what still loads to a later one.
