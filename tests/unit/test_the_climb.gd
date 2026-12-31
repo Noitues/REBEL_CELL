@@ -189,9 +189,26 @@ func test_the_core_is_glass_only_while_a_run_climbs_it_and_its_low_rooms_wait_fo
 	var view := await _stand_on(1)
 	var core := World.of_session().core
 	assert_eq(core.materials()[0].get_shader_parameter(&"glass"), 1.0)
+	var rig := view.rig as HelixRouteRig
+	var signs := rig._signs.duplicate()
+	assert_gt(signs.size(), 0, "Solace's name stands on its towers")
 	var climb := view.climb()
 	assert_true(climb.is_low(""))
 	assert_true(climb.is_low(String(_s.run.map.nodes_in_layer(1)[0]["id"])))
 	assert_false(climb.is_low(String(_s.run.map.nodes_in_layer(climb.rungs)[0]["id"])), "from high up the street is not near")
 	view.rig.free()
 	assert_eq(core.materials()[0].get_shader_parameter(&"glass"), 0.0, "the city has its own look again")
+	await get_tree().process_frame
+	assert_false(signs.any(is_instance_valid), "and no sign of the climb is left in it")
+
+
+func test_a_line_stops_where_a_bridge_hides_it() -> void:
+	var view := await _stand_on(1)
+	var rig := view.rig as HelixRouteRig
+	var core := rig.climb().core
+	var metre := World.of_session().look.metre
+	var floor := rig.climb().floor_of(2)
+	var mid := (core.strand(floor, 0) + core.strand(floor, 1)) * 0.5 * metre + Vector3.UP * metre
+	var eye := World.of_session().camera.transform().origin
+	assert_true(rig.behind_bridge(eye.lerp(mid, 1.3)), "behind it")
+	assert_false(rig.behind_bridge(eye.lerp(mid, 0.8)), "before it")

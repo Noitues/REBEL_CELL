@@ -13,6 +13,8 @@ const WORD_TARGET := "TARGET"
 const TARGET_SHARE := 1.75
 const TARGET_SQUASH := 0.86
 const TARGET_FONT := 20
+## How finely (px) a line is asked where something hides it.
+const HIDE_STEP_PX := 4.0
 ## Share of the TARGET word's width kept free round it by the safe-frame test (its -0.12 rad tilt, the pencil wobble).
 const TARGET_WORD_PAD := 0.15
 ## Places tried along the edge of the frame for an arrow that would lie on a room.
@@ -67,6 +69,12 @@ var _arrow_mark: GreasePencilMark = null
 var _arrow_word: GreasePencilWord = null
 ## The arrow to a TARGET over the picture stands this near its edge (px), its word level beside it (0: as ever, the word behind its tail).
 var arrow_beside := 0.0
+## The pencil lines between the rooms are this share as thick as in a street.
+var line_share := 1.0
+## The TARGET's word by its circle: its size, its tilt (rad).
+var target_word := Vector2(TARGET_FONT, -0.12)
+## Whether a point of the World (a link's path) is hidden behind something, so that the line is not drawn there; none: never.
+var behind := Callable()
 var _arrow_on := false
 var _arrow_k := 0.0
 var _share := 1.0
@@ -337,7 +345,7 @@ func _draw_links(kk: float, r: float) -> void:
 	for row: Dictionary in _collect_links(kk, r):
 		var style: Dictionary = row["style"]
 		var col: Color = row["color"]
-		var width: float = float(style["width"]) * kk
+		var width: float = float(style["width"]) * kk * line_share
 		for run: PackedVector2Array in row["runs"]:
 			if float(style["glow"]) > 0.0:
 				draw_polyline(run, Color(col, GLOW_ALPHA * col.a), width * 3.0, true)
@@ -395,6 +403,10 @@ func _collect_links(kk: float, r: float) -> Array:
 			if next_k <= 0.0:
 				continue
 			rs = rs.slice(0, maxi(2, ceili(float(rs.size()) * next_k)))
+		if behind.is_valid():
+			for part in _seen_parts(e["path"], rs):
+				out.append({"key": row[1], "state": st, "style": style, "color": col, "runs": _runs_clear(part, r + pad, blocks)})
+			continue
 		var wobbled := PackedVector2Array()
 		for i in rs.size():
 			var j := _wobble(String(row[1]), i) * wob
@@ -425,6 +437,31 @@ static func _arched(pts: PackedVector2Array) -> PackedVector2Array:
 		var t := float(i) / float(n - 1)
 		out.append(from + chord * t + norm * lift * sin(PI * t))
 	return out
+
+
+## The parts of the line `pts` (px) that nothing of the World hides (`behind`), `path` being its points there.
+func _seen_parts(path: Array, pts: PackedVector2Array) -> Array[PackedVector2Array]:
+	var dark := PackedVector2Array()
+	for i in path.size() - 1:
+		var a := Vector3(path[i][0], path[i][1], path[i][2])
+		var b := Vector3(path[i + 1][0], path[i + 1][1], path[i + 1][2])
+		var n := maxi(1, ceili(rig.to_screen(path[i]).distance_to(rig.to_screen(path[i + 1])) / HIDE_STEP_PX))
+		for j in n + 1:
+			var p := a.lerp(b, float(j) / n)
+			if behind.call(p):
+				dark.append(rig.to_screen([p.x, p.y, p.z]))
+	var out: Array[PackedVector2Array] = [PackedVector2Array()]
+	for p in pts:
+		var off := false
+		for q in dark:
+			if q.distance_squared_to(p) < HIDE_STEP_PX * HIDE_STEP_PX:
+				off = true
+				break
+		if not off:
+			out[-1].append(p)
+		elif not out[-1].is_empty():
+			out.append(PackedVector2Array())
+	return out.filter(func(run: PackedVector2Array) -> bool: return run.size() > 1)
 
 
 ## The link pencil as it is drawn now: each link's runs of points (px in this control). The wax-clear test reads them.
@@ -707,11 +744,12 @@ func _lay_target() -> void:
 		var rr := sticker_radius() * TARGET_SHARE
 		_pencil.circle("target_loop", c, Vector2(rr, rr * TARGET_SQUASH), GreasePencilMark.Ink.THREAT, LOOP_SEED, PencilSet.AUTO, true)
 		var wk := maxf(kk, 0.5)
-		var wsz := PencilSet.word_size(tword, TARGET_FONT) * wk
+		var tf := int(target_word.x)
+		var wsz := PencilSet.word_size(tword, tf) * wk
 		var place := StreetRouteRules.target_word_place(c, rr, wsz, wsz.x * TARGET_WORD_PAD, Rect2(Vector2.ZERO, usable.size))
 		var base: Vector2 = place["baseline"]
-		var wc := PencilSet.centre_of(base, tword, TARGET_FONT, wk, -0.12)
-		_pencil.word("target_word", tword, wc, TARGET_FONT, GreasePencilMark.Ink.THREAT, wk, PencilSet.AUTO, 0.0, -0.12)
+		var wc := PencilSet.centre_of(base, tword, tf, wk, target_word.y)
+		_pencil.word("target_word", tword, wc, tf, GreasePencilMark.Ink.THREAT, wk, PencilSet.AUTO, 0.0, target_word.y)
 	_pencil.end()
 	_lay_arrow(tid, kk)
 
