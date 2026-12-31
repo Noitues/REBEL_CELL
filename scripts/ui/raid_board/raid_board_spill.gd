@@ -325,7 +325,8 @@ func advance(delta: float) -> void:
 		debris.sparks(wheel, int(_n(&"SPILL_SPARKS")), -along, 0.6)
 	if t >= _lay.gives() and _once("gives"):  # it breaks
 		debris.throw(wheel, CRATES, "RAM", along)
-		debris.flash(wheel, HITS * 0.8, view.look.impact)
+		var to: Vector3 = view.stage.figures.facing.z  # before the cloth, that comes down over it
+		debris.flash(wheel + to * _high() * view.look.metre, HITS * 0.65, view.look.impact, to)
 		debris.sparks(wheel, int(_n(&"SPILL_SPARKS")), -along, 0.9)
 		view.stage.figures.hit(_run["id"], wheel, -along, 0.7, false, along)
 	if t >= _lay.brakes and t < _lay.strikes() - SPARKS_EVERY and t - _sparked >= SPARKS_EVERY:
