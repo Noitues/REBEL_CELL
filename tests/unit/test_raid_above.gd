@@ -393,3 +393,9 @@ func test_the_traps_of_a_mast_come_to_hand_as_a_planning_starts() -> void:
 	assert_lt(took, 0.8)
 	radio.shown(was, view.model.frames[0], true)
 	assert_false(radio.cards.coming(), "a jump: they lie there")
+
+
+func test_whom_a_stall_brings_down_in_a_combo_is_left_to_its_scene() -> void:
+	var model := _model("spill")
+	assert_eq(RaidBoardStall.fresh(model.frames[7], model.frames[8]), [36] as Array[int])
+	assert_false(RaidBoardStall.stopped(model, model.frames[7], model.frames[8], [36]).has(25), "the bike of SPILL")

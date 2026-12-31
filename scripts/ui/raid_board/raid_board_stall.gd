@@ -46,12 +46,15 @@ static func fresh(before: Dictionary, now: Dictionary) -> Array[int]:
 	return out
 
 
-## Whom the stalls in streets `at` stop in frame `now`, the nearest first: those that are held longer than in `before`, and by no trap.
+## Whom the stalls in streets `at` stop in frame `now`, the nearest first: those that are held longer than in `before`, and by no trap. Those of a combo
+## (a bike that goes down before it, SPILL) have a scene of their own.
 static func stopped(model: RaidBoardModel, before: Dictionary, now: Dictionary, at: Array[int]) -> Array[int]:
 	var far := {}
 	if at.is_empty():
 		return []
 	for u: Dictionary in now["units"]:
+		if (now["combos"] as Array).any(func(c: Dictionary) -> bool: return (c["us"] as Array).has(u["id"])):
+			continue
 		var was := RaidBoardRams.unit_of(before, int(u["id"]))
 		if not was.is_empty() and not u["out"] and int(u["corner"]) >= 0 and String(u["by"]) == "" and int(u["hold"]) > int(was["hold"]):
 			far[int(u["id"])] = model.middle(at[0])[0].distance_to(model.corners[int(u["corner"])])
