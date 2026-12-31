@@ -1,0 +1,88 @@
+extends GutTest
+## The raid that comes next in a campaign (`RaidBNext`) against the browser's answers, and the worker that finds it (`RaidBScout`).
+
+const ANSWERS := "res://tests/fixtures/raid_b/next.json"
+
+var check: RaidBNextCheck
+
+
+func before_all() -> void:
+	check = RaidBNextCheck.new()
+
+
+func after_all() -> void:
+	check = null
+
+
+## A new campaign in the one city, with somebody to defend it.
+func _stand(w: RaidBWorld) -> RaidBStand:
+	var s := RaidBStand.new()
+	s.campaign_seed = 77
+	s.held = w.start.duplicate()
+	s.crew.append(RaidBPerson.new("NULL", "SAPPER"))
+	return s
+
+
+func _ground() -> RaidBGround:
+	return RaidBGround.new(check.next.ground.city, RaidBNextCheck.RULES)
+
+
+func test_the_same_raid_comes_as_in_the_browser() -> void:
+	check.compare(ANSWERS)
+	assert_gt(check.asked, 20)
+	assert_eq(check.wrong, PackedStringArray())
+
+
+func test_they_want_a_site_until_it_is_lost_and_then_a_fresh_one() -> void:
+	var next := RaidBNext.new(_ground())
+	var w := next.ground.the_city()
+	var s := _stand(w)
+	var first := next.aim(w, s)
+	assert_has(s.held, first)
+	s.wanted = first
+	s.raids = 5
+	assert_eq(next.aim(w, s), first, "they do not change their mind")
+	s.hit = PackedInt32Array([first])
+	s.wanted = RaidBDistrict.CORP_ID
+	assert_ne(next.aim(w, s), first, "one they have not come for yet")
+	s.held = PackedInt32Array()
+	assert_eq(next.aim(w, s), w.home, "nothing is left but our HQ")
+
+
+func test_asking_changes_nothing() -> void:
+	var next := RaidBNext.new(_ground())
+	var w := next.ground.the_city()
+	var s := _stand(w)
+	var near := PackedInt32Array(w.districts.filter(func(d: RaidBDistrict) -> bool: return not s.held.has(d.id) and d.id != w.home and Array(d.next).any(func(i: int) -> bool: return s.held.has(i))).map(func(d: RaidBDistrict) -> int: return d.id))
+	var then := next.after_run(w, s, near[0])
+	assert_has(then.held, near[0])
+	assert_eq(s.held, w.start, "looking ahead is not winning")
+
+
+func test_a_worker_finds_it_once_and_keeps_it() -> void:
+	var ground := _ground()
+	var w := ground.the_city()
+	var s := _stand(w)
+	var scout := RaidBScout.new(ground, w)
+	assert_false(scout.ready())
+	assert_null(scout.order(), "nothing was asked")
+	scout.ask(s, 0, false)
+	var found := scout.order()
+	assert_true(scout.ready())
+	assert_not_null(found)
+	var same := RaidBNext.new(ground).order(w, s, 0, false)
+	assert_eq([found.seed_number, found.streets.corners, found.streets.lines], [same.seed_number, same.streets.corners, same.streets.lines])
+	scout.ask(s.copy(), 0, false)
+	assert_same(scout.order(), found, "the same question starts nothing")
+	s.extra = 1
+	scout.ask(s, 0, false)
+	assert_ne(scout.order().seed_number, found.seed_number, "another raid is another answer")
+
+
+func test_the_raid_it_draws_up_can_be_fought() -> void:
+	var ground := _ground()
+	var w := ground.the_city()
+	var s := _stand(w)
+	var raid := RaidB.open(RaidBNext.new(ground).order(w, s, 0, false), ground, load(RaidBData.CONFIG_PATH))
+	assert_gt(raid.state.units.size(), 0)
+	assert_gt(raid.state.evidence, 0)

@@ -10997,3 +10997,10 @@ Ruled by the orchestrator, 2026-12-31:
 - Held against the browser move by move (`tools/raid_b/raid_record.js`, `tools/raid_b/compare_raid.gd`), with when each unit will be there after every move.
 - STAY BEHIND burns a tenth in every raid. `raid_rules.js` alone has 0.08 and 0.04; `joined.js` sets the designer's 0.1 of 2026-12-25, and so does the game.
 - The generator is `ProtoRng`, taken unchanged from `port-campaign-b` with `ProtoNum`; `RaidBDice` lies over it.
+
+## The raid that comes next: aim, streets and orders (port R4, only what a raid needs, 2026-12-31)
+
+- `RaidBStand` is what a raid must know of the campaign, `RaidBNext` makes the `RaidBOrder` of it (`aim`, `orders`, `ahead` of `joined.js`), `RaidBScout` finds it in a worker when a raid is announced and keeps it. Which kind of raid comes and whether it is HARD stays with the campaign's own round.
+- The found streets are not saved: the same campaign gives the same raid, so after loading the campaign asks again.
+- Held against the browser (`tools/raid_b/next_fixture.js`, `tools/raid_b/compare_next.gd`): 40 campaigns, 3,863 questions, 0 differ.
+- Not in it yet, because `RaidBOrder` has no place for them: pieces that still stand from earlier raids (`standing`), talents, and the upgrade that shows a later group early.
