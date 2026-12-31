@@ -1,5 +1,19 @@
 # Reports of the helper for packages 4 and 6 (newest first)
 
+## THE ONE FIRE, your hybrid of 01:58: 47460c02
+Stills first: flashover_peak.jpg (7.2 s), flashover_last.jpg (9.2 s), flashover_troopers.jpg (10.2 s). Films, already new: flashover_whole.mp4, flashover_street.mp4, carfire.mp4, backfire.mp4. I hold it against effects.jpg and 06599304 and find it better than both of my versions. Whether clock and walls may take it is yours to say.
+- FLAMES: narrow, bent, torn tongues; clumps of six to nine, one tall, two or three middling, the rest low, all leaning with the wind, some tips torn off. No line, no rim. Hot yellow only at the roots, saturated orange, red-orange tips. A ragged skirt instead of round bottoms.
+- BURNING FOAM: three facet values, ink, soot, glow out of its cracks; it catches along a torn edge that crosses the lumps.
+- TROOPERS: your acts stay; fire climbs one leg to ONE shoulder, partly before the body, every other one on the other side; orange rim.
+- NEW: black smoke with an orange underside off the whole street; the fire in the wet road as broken streaks; the city beside it goes darker (hush 0.6 -> 0.76, 0.5 -> 0.68).
+- CAR FIRE: out of bonnet, windows and boot; the car stays to be seen, the street before it burns low. Its smoke was missing up close whenever no unit was in the picture: a fault, mended.
+- NOT AS WELL AS I WOULD LIKE: at 9.2 s the wall behind the troopers is one long mass with small gaps, and its yellow foot is still seen as a line there. At 7.2 s the smoke has only begun; it stands from 7.4 s on.
+- FLASH LIMIT, same script: worst window with more than three flashes 15.4 % light, 8.0 % red (limit 25 %).
+- One fire: BACKFIRE has it already (backfire.mp4, on my branch, with my older copy of clock's files). A burnt house uses the same shader; I did not film it. I left the jam's tail lights to clock.
+- Touched outside my files: shared.tres (two hush numbers), raid_board.gdshaderinc (`rb_mirrored` new; `rb_on_wall` about a third weaker, so walls stay darker than the fire: this shows in EVERY fire), raid_road.gdshader, raid_body.gdshader (rim), raid_plume.gdshader, raid_board_stage.gd, raid_board_look_data.gd (`smoke_color`, `street_smoke`), raid_board_figures.gd (BURNS), DECISIONS.md.
+- Tests: board_view, hold, blast, above, parts, event, end, clock, walls, board_acts, suite_integrity, gl_light: all pass, but for the two in visual_lint from the hub's gl_light.gd:126. One pin of my own, on how many flames a mass has, I changed to the new order. No full suite.
+- NEXT: the sites, FREIGHT first.
+
 ## FOAM THAT READS AS FOAM, and who dies in CRUSH: a26ee850
 Films: foam.mp4, foam_wipeout.mp4, foam_boomerang.mp4, crush_first.mp4, flashover_whole.mp4 (all new). flashover_street.mp4 and the three flashover stills still show the old foam.
 - FOAM: round bubbles in clusters on greater heads, pale mint tops, flat tongues at the edges, a little neon. One mesh, one shader, so all five have it. It closes over the hips of troopers and the commander; round scouts, bikes, trucks and cars it stays low and open (at one depth for all it buried the scouts).
