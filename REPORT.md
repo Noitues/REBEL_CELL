@@ -1,5 +1,35 @@
 # Report: fight (newest first)
 
+## ddac71932: the 31 old raid screens are out (one commit, alone on a40d41531)
+
+**Take with it, before it: raidend's save fix (64cace546 + cec999d72 on `claude/helper-1`).** Without it a save made inside an old raid opens on a stand-in page. Merging helper-1 meets my branch in four places. Two are mine and simple: `b_raid_talent_panels.gd` and `test_b_raid_flow.gd` stay deleted. The other two (`b_game.gd` in `load_game`, `b_roster_book.gd`) are not from the deletion: a40d41531 has the title's new loader, helper-1 has the old one. `BOldRaidSave.open` has to go into the new loader. I have not resolved it or tested the two together.
+
+- 152 files, 20,334 lines out. Seven scripts in `scripts/ui/raid` stay, because the map, the class pick and HQ use them.
+- `SCREEN_BRIEF` without a city (tests only, there is no renderer): a stand-in page. I read "go straight on" so that the game does not decide a raid by itself. Say so if you meant that it should.
+- The black-box testers' move list says "the raid waits in the city" on an old raid.
+- Tests: about 270 scripts, everything with a raid in it plus my usual list. Three failed at first, all because they pressed the old screens' buttons (the two listing bots, the city campaign). They now let the rules play the raid, and all are green. Content check passes; the schema smoke test prints the same as before the commit, with its old compile errors.
+- One check is weaker than before: in the pilot bot's test the cell now loses its raid, so the test asks only that the raid ended (map or end). Its HQ check runs before the raid.
+
+**Rules of `test_b_raid_flow` held elsewhere:** undo within a round, refusals, slots (`test_raid_plan`, `test_raid_brief_api`, `test_raid_dock`), records and HQ damage (`test_rb1_raid_books`).
+**Not held elsewhere, all of the old screens:** RESTART RAID back to the raid's start, the lit cells equal to the rules' placement check, the list of undocked weapons, a word for how each unit fell, the forecast chips for developers only.
+
+**Left lying, used by nothing on screen now:** `shaders/raid_noir`, `RaidHoloLook` with its `.tres`, parts of `RaidLook` and `BRaidPlaceModel`, their pictures. A second commit if you want them out.
+
+## The shop: first picture, `films/shop_hatch.jpg` (built, NOT on the work branch)
+
+Above: in a real run, too little money. Below: six implants carried, one of them chosen.
+
+1. **The hatch.** The terminal is gone. The implant for sale hangs in it as the stash's chip with its price tag; those you carry lie on the sill under YOURS. One yellow paper tells of the chosen one, with ISSUE or UPGRADE under it. Nothing scrolls.
+2. **UPGRADE** is a sticker on its own sheet on the board, **MED PATCH** is the kit on the counter with a price tag.
+3. **Nothing is cut off.** I tested every implant's text; the longest ones are written smaller.
+4. **"THE MAINFRAME" under LEAVE** is gone.
+
+Two things differ from your words. Carried chips have no tag each: they all cost the same, so one tag hangs beside UPGRADE. And an implant's upgrade takes one press more: choose the chip, then press.
+Goods, prices and moves are the same. The shop's own tests, the lints, both campaigns played by mouse and both bots are green.
+It is `films/shop_hatch.patch`, for `git am` on ddac71932. **On your word I push it.**
+
+Seen on the way: the text of SNAP NUDGE has "(corpAllAct: doubles)" in it, which is no player's word. It comes from the content, so I left it.
+
 ## 2026-12-31, latest: `a40d41531` (take this one): batch 27 merged; the rooms behind shop and event, the name in the fight
 
 About 100 related scripts green, content check PASS, compile check clean (no full run). The broad run had one failure of my own (a place written like a time span in `street_route.tres`); fixed, and the affected scripts run again. Picture: `films/round3.jpg`.
