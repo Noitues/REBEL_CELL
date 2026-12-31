@@ -176,3 +176,11 @@ func test_an_ended_campaign_opens_from_the_title_in_the_light_it_left() -> void:
 	SignalBus.scene_change_requested.disconnect(note)
 	assert_eq(asked, [RunManager.HQ_SCENE] as Array[String])
 	assert_true(World.of_session().shown().same_as(t.city.title), "the camera has not moved")
+
+
+func test_the_way_up_from_the_title_goes_over_the_roofs() -> void:
+	var city := TitleCity.new()
+	city.open(_holder)
+	var path := city.to_far()
+	assert_true((path.at(city.look.to_over) as WorldPose).same_as(city.over))
+	assert_true((path.last() as WorldPose).same_as(city.far()))

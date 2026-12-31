@@ -173,10 +173,12 @@ func end_light(p_ending: Ending, k: float) -> void:
 		world.set_wide_front(theirs, GenomeCore.SITE, HqEdge.LOOK.city_far * k)
 
 
-## Up to the stand over the whole city; out of a street by way of the air over it.
+## Up to the stand over the whole city; from the title and out of a street by way of the air over it.
 func to_far() -> CameraPath:
 	var path := CameraPath.new(world.shown())
 	var now := world.shown()
+	if now.same_as(title):  # houses stand before it: over our roofs first
+		return path.to(over, look.to_over, &"fall").to(far(), look.to_far, &"land")
 	var high := look.run_wide * world.look.metre
 	if now.wide < high:
 		path.to(WorldPose.new(now.target, now.yaw, look.run_pitch, high, look.lens), look.run_up, &"fall")
