@@ -69,10 +69,15 @@ static func points(model: RaidBoardModel, f: Dictionary, to_come: Array) -> Pack
 			out.append(model.corners[int(u["corner"])])
 	for g: int in to_come:
 		out.append(model.corners[int(model.data["joins"][g - 1])])
+	for q: Dictionary in f.get("keep", []):  # where what may stay lies
+		out.append(model.corners[int(q["corner"])] if int(q["corner"]) >= 0 else model.middle(int(q["street"]))[0])
 	if f["phase"] != "run":
 		for t: Dictionary in f["traps"]:
 			out.append(model.corners[int(t["corner"])])
 		var streets := PencilShapes.bounds(model.corners)
+		for site: Dictionary in model.data["sites"]:  # our HQ keeps out from under the panels
+			if site["kind"] == RaidBoardHouse.HQ and streets.has_point(Vector2(site["x"], site["y"])):
+				out.append(Vector2(site["x"], site["y"]))
 		for post: Array in f["posts"]:
 			var site: Dictionary = model.data["sites"][int(post[1])]
 			var at := Vector2(site["x"], site["y"])

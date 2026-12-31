@@ -310,11 +310,11 @@ const ZONES := 3
 @export_range(0.0, 1.0) var heed_least: float = 0.15
 ## From above the picture keeps this air (px at 1080: left, top, right, bottom) round what the raid is about beside the panels, for the signs over and
 ## the names under a corner; it is at least `frame_least` metres wide there; it goes nearer only when that shows `frame_slack` less of the city; and
-## it takes its time (seconds).
+## it takes its time (seconds): at rest before the player's pointer has reached the next thing.
 @export var frame_air: Vector4 = Vector4(70, 120, 70, 70)
 @export var frame_least: float = 1300.0
 @export_range(0.0, 1.0) var frame_slack: float = 0.12
-@export var frame_seconds: float = 1.6
+@export var frame_seconds: float = 0.9
 ## A step of the player's looks is only taken when it is narrower than this share of the picture from above.
 @export_range(0.0, 1.0) var look_worth: float = 0.8
 ## How wide (metres) what the player looks at is, a step of the wheel each.

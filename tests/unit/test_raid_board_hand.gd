@@ -198,6 +198,11 @@ func test_the_page_of_combos_starts_blank_and_fills_with_those_landed() -> void:
 	assert_false(view.page.visible, "the raid goes on without it")
 	view.open_page()
 	assert_gt(view.page.stickers.size(), 0)
+	assert_true(Rect2(Vector2.ZERO, view.size).encloses(view.page.back.get_global_rect()), "the way out is in the picture")
+	assert_false(view.page.back.get_global_rect().intersects(view.page._liner.get_global_rect()), "and beside the page")
+	view.page.back.pressed.emit()
+	assert_false(view.page.visible, "BACK closes it")
+	view.open_page()
 	var esc := InputEventAction.new()
 	esc.action = &"ui_cancel"
 	esc.pressed = true

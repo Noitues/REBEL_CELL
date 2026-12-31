@@ -1110,7 +1110,7 @@ func _next_in_hand() -> String:
 	var stock: Dictionary = _frame["stock"]
 	if it == RaidBoardHands.WALL:
 		return it if int(stock["roadblocks"]) > 0 and not _frame["used_up"]["roadblock"] and not (_frame["open_streets"] as Array).is_empty() else ""
-	return it if int((stock["traps"] as Dictionary).get(it, 0)) > 0 and not _frame["used_up"]["trap"] and not (_frame["slots"] as Array).is_empty() else ""
+	return it if RaidBoardHands.has_trap(_frame, it) and not marks.hands.corners(_frame).is_empty() else ""
 
 
 ## The frame that was held back is on the board now, if one was.
@@ -1120,23 +1120,17 @@ func land() -> void:
 		_lay_down(false)
 
 
-## Roadblocks there are to place. While they walk the MARKET throws one that is not in the stock: a card that is lit never says 0.
-func _roadblocks() -> int:
-	var n := int(_frame["stock"]["roadblocks"])
-	return maxi(n, 1) if _frame["phase"] == "run" and not _frame["used_up"]["roadblock"] else n
-
-
 func _lay_down(jump: bool) -> void:
 	marks.show_frame(model, _frame, jump)
 	fuse.show_evidence(int(_frame["evidence"]), int(model.data["evidence"]), model.data["bands"], look.rush_seconds if not jump and not Settings.reduce_motion and (_frame["result"] as Dictionary).get("late", false) else 0.0)
 	_column.show_units(_frame["units"], int(_frame["round"]), 0.0 if jump or Settings.reduce_motion else marks.hits.due())
-	var plan: bool = _frame["phase"] == "plan"
-	var used: Dictionary = _frame["used_up"]
 	for kind: String in cards:
 		var stock: Dictionary = _frame["stock"]
 		var card: RaidBoardCard = cards[kind]
-		card.set_count(_roadblocks() if kind == "WALL" else int((stock["traps"] as Dictionary).get(kind, 0)), jump)
-		card.disabled = card.disabled or used["roadblock" if kind == "WALL" else "trap"] or not (plan or _frame["phase"] == "run")
+		var may := RaidBoardHands.may_take(_frame, kind)
+		var left := int(stock["roadblocks"]) if kind == "WALL" else int((stock["traps"] as Dictionary).get(kind, 0))
+		card.set_count(maxi(left, 1) if may else left, jump)  # what a place gives is not in the stock: a card that is lit never says 0
+		card.disabled = not may
 	_show_extras(jump)
 	for c: Control in [_paper, fuse, _hand, crew, page_tab, _carried, _extra]:
 		c.visible = not _frame.has("offer") and (c != page_tab or _known.size() > 0) and (c == fuse or not _frame["phase"] in ["keep", "kept"])  # there: only what may stay
