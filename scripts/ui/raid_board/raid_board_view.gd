@@ -1327,9 +1327,11 @@ func press(p: Vector2) -> bool:
 
 ## What a click on screen pixel `p` is meant for while something still plays: a trap that can go off, or a place for what is in hand.
 func wanted(p: Vector2) -> Dictionary:
-	if _waits or marks.missing.has(RaidBoardMarks.PIECES):
+	if _waits:
 		return RaidBoardHands.NOTHING
 	var at := marks.hands.aim(p)
+	if marks.missing.has(RaidBoardMarks.PIECES) and at["what"] != "corner":  # the traps lie there from the start, the rest is not drawn yet
+		return RaidBoardHands.NOTHING
 	var springs: bool = marks.hands.move(at).get("do", "") in ["spring", "again"]
 	return at if springs or (marks.hands.held != "" and at["what"] != "") else RaidBoardHands.NOTHING
 

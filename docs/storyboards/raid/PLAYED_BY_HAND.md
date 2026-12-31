@@ -29,9 +29,30 @@ Found and mended in this round: after the last event the camera went over the ma
 dim; tags of the held hung over empty ground at the door.
 
 Still there:
-- A click on a trap while the opening or the way back to the map runs only ends that; the trap needs a second one (two 1.9 and 5.9).
-- The big sticker of a trap that is just sprung can touch STEP (first 44.0, FOAM); nobody caught stands under it.
 - The five raids are recordings: what a wrong press does can only be tried with the live rules.
+
+---
+
+# A late, hard raid, 31 December
+
+`raid_late.json`: the third raid of a campaign, recorded from `tools/proto_web/joined2` by `export_fixtures.js … late` (campaign seed 10).
+Four in the crew, all five traps and the roadblock, three groups, a commander, 71 frames. Up to 22 of them in the streets at once. Film: `bh3_late.mp4`, 105 s.
+It plays through; the crew lets the wanted site fall. No wait over 2.7 s.
+
+What cannot be read at a glance, worst first:
+
+| # | Film, second | What | Whose |
+|---|---|---|---|
+| L1 | 78.8, 94.1, 95.3 | Three and four kinds stand on one corner, and the next corner is 40 px on: TRUCK, TROOPER and BIKE lie over one another in one red band. A BIKE under a TROOPER shows one eye. The commander is in the same row and no larger than the rest. | Symbols (Walls) |
+| L2 | 40.0, 94.1 | The small white number belongs to one kind on the corner, but stands between two symbols: it is not clear which one it counts. | Symbols (Walls) |
+| L3 | 36-60, 94-97 | Violet = walks back the wrong way. Nothing on the board says so, and the violet of FALSE ORDERS is the same while BLACKOUT causes it too. | Symbols (Walls), orchestrator |
+| L4 | 94.1, 96.4 | The yellow ring of who a trap reaches lies on the symbols it means and covers their edge. In a crowd one ring holds one and a half symbols. | Board (cityraid) with L1 |
+| L5 | 8.0-34 | The red route runs through the crew's beacon (HEX) and its corner, which are drawn over it: the way looks broken there. | Board (cityraid) |
+| L6 | 22, 38 | The red ring with the number of the next group lies on a roadblock. | Board (cityraid) |
+| L7 | 89.6 | In the close shot of a dropped container the road sticker of a trap that is only LAID lies under STEP. The rule for the sprung one does not cover it. | Board (cityraid) |
+
+Good: the lost corner of the plan, the fire, the blackout, the one-way street, whose turn it is, and the close shots are clear even at 22 units.
+The dead click at 28.0 is the tool's: it clicked where the trap had been on the map while the camera was still low.
 
 ---
 
