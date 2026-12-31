@@ -109,6 +109,11 @@ func _crown() -> Dictionary:
 		"half": Vector2(c[0], c[1]), "floor": GenomeCore.FLOORS}
 
 
+## Whether `id` is the first room, behind the gate in the plinth.
+func is_gate(id: String) -> bool:
+	return int(rooms().get(id, {}).get("layer", 0)) == 1
+
+
 ## Whether `id` is the boss's room.
 func is_crown(id: String) -> bool:
 	return int(rooms().get(id, {}).get("layer", 0)) == rungs + 2
@@ -166,8 +171,10 @@ func overview_state() -> Dictionary:
 	return _states["ov"]
 
 
-## The stand before the rooms `ids`: the eye is before the front of the highest one's floor, so that both strands stand left and right.
+## The stand before the rooms `ids`: before the gate where H1 (`HqApproach`) comes to rest, so that the run begins in its last picture; else the eye is before the front of the highest one's floor, so that both strands stand left and right.
 func _stand(ids: Array, _least: float) -> WorldPose:
+	if ids.all(is_gate):
+		return EyePose.seeing(HqPose.gate().world_pose(_world.look.metre))
 	var on := _floors(ids)
 	var low := on.x
 	var high := on.y

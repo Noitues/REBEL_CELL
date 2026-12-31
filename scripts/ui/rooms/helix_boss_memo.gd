@@ -96,8 +96,8 @@ func come(page: Vector2) -> void:
 
 ## Somebody pulls it away again; it frees itself.
 func go(page: Vector2) -> void:
-	breach.disabled = true
-	back.disabled = true
+	breach.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if not Motion.animating():
 		queue_free()
 		return

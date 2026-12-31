@@ -16,6 +16,11 @@ func _make_rig() -> RouteRig:
 	return HelixRouteRig.new()
 
 
+func set_run_state(current: String, visited: Array, options: Array, animate: bool = true) -> void:
+	(rig as HelixRouteRig).on_street = current == ""
+	super(current, visited, options, animate)
+
+
 ## The campaign's facts of the boss: which of the five powers burn, and what they are called.
 func tell(facts: HqFacts) -> void:
 	powers.facts = facts

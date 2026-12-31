@@ -8,6 +8,8 @@ const OUTLINE := 40
 
 ## Node id -> its hall (every room but the crown).
 var halls: Dictionary[String, WorldRoom] = {}
+## The run begins before the gate: the street that runs at it is in the picture and has to stand first.
+var on_street := false
 var _seen: Array[String] = []
 var _bloom_now := INF  # metres above the ground
 var _bloom_goal := 0.0
@@ -19,7 +21,7 @@ func climb() -> HelixRouteData:
 
 
 func _process(delta: float) -> void:
-	if not _built and world.is_open():
+	if not _built and world.is_open() and (not on_street or world.has_street(CityViewModel.THEIRS)):
 		_built = true
 		_raise()
 		prepared.emit()

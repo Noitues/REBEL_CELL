@@ -167,3 +167,18 @@ func test_the_bosss_memo_lies_beside_the_crown_while_it_is_picked() -> void:
 	watch_signals(view)
 	view.memo.breach.pressed.emit()
 	assert_signal_emitted_with_parameters(view, "node_confirmed", [crown])
+
+
+func test_the_run_begins_where_the_way_to_their_hq_comes_to_rest() -> void:
+	var view := await _stand_on(1)
+	var climb := view.climb()
+	var gate := String(_s.run.map.first_layer_ids()[0])
+	assert_true(climb.is_gate(gate))
+	var stand := EyePose.seeing(climb.decision_state("", [gate])["stand"])
+	assert_almost_eq(stand.eye, HqPose.gate().eye * World.of_session().look.metre, Vector3.ONE * 0.01)
+	assert_almost_eq(stand.way, HqPose.gate().way, Vector3.ONE * 0.001)
+	var rig := view.rig as HelixRouteRig
+	assert_false(rig.on_street)
+	view.set_run_state("", [], [gate], false)
+	assert_true(rig.on_street, "down there the street at the gate has to stand first")
+	assert_ne(EyePose.seeing(climb.decision_state(gate, _s.available_nodes().map(func(id: StringName) -> String: return String(id)))["stand"]).eye, stand.eye, "then up to the first choice")

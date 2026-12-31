@@ -1,6 +1,6 @@
 extends "res://tools/transition_lab/rooms_lab.gd"
 ## The run at their HQ on THE GENOME CORE (storyboard H1b) in the real netrun scene. User args: --at=<layer,...>: a picture of the choice at each of these
-## layers of the climb (1 = the gate); --ov=1: then the overview from the last of them; --hover=1: with the first choice pointed at, too; --stills=<s,...>:
+## layers of the climb (0 = before the gate, 1 = the gate); --ov=1: then the overview from the last of them; --hover=1: with the first choice pointed at, too; --stills=<s,...>:
 ## the way into the first choice of the last layer at these seconds, --back=<s,...>: and out of it. --out=<dir>.
 ## --gap=<layers>: THE BLOOM so far behind us; --out=1 too: the boss has powers (`_boss`). Dev tool.
 
@@ -60,6 +60,13 @@ func _play() -> void:
 func _film() -> void:
 	var s := RunManager.netrun
 	s.run.corp_theme.solace.front_milli = -90000
+	var gate := await _ready_on(0)
+	_mark("gate")
+	await _wait(1.2)
+	await _go(gate, s.available_nodes()[0])
+	await _wait(0.6)
+	_mark("cut")
+	_net.street_view.wake_on_street()
 	var shop := 4
 	while not s.run.map.nodes_in_layer(shop).any(func(n: Dictionary) -> bool: return n["type"] == RC.InfilNodeType.MAINFRAME):
 		shop += 1
@@ -140,9 +147,11 @@ func _stand_on(layer: int) -> void:
 	for l in range(1, layer):
 		var row := run.map.nodes_in_layer(l)
 		run.visited.append(row[mini(row.size() - 1, 1 if l > 3 else 0)]["id"])
-	var here := run.map.nodes_in_layer(layer)
+	var here := run.map.nodes_in_layer(maxi(layer, 1))
 	run.current_node_id = here[mini(here.size() - 1, 1 if layer > 3 else 0)]["id"]
 	run.phase = RunState.Phase.MAP
+	if layer == 0:
+		run.current_node_id = &""
 	if _args.has("gap"):
 		run.corp_theme.solace.layer_milli = layer * 1000
 		run.corp_theme.solace.front_milli = int((layer - float(_args["gap"])) * 1000.0)
