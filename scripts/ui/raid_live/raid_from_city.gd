@@ -117,4 +117,5 @@ func _paper(model: RaidBoardModel) -> RaidPaper:
 	var column := RaidBoardColumn.new(RaidBoardView.LOOK)
 	paper.body.add_child(column)
 	column.show_units(model.frames[0]["units"], 0)
+	column.show_known(model.frames[0].get("groups_known", []))  # black here is black on the board
 	return paper

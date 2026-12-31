@@ -415,6 +415,7 @@ func show_hud(d: Dictionary) -> void:
 	overlay.energy_max = int(d.get("energy_max", 0))
 	overlay.shields = int(d.get("shields", 0))
 	overlay.legal_pos.assign(d.get("legal_pos", []))
+	overlay.idle_pos.assign(d.get("idle_pos", []))
 	var mk: Dictionary = d.get("marks", {})
 	overlay.bars.assign(mk.get("bars", []))
 	overlay.outlined.assign(mk.get("outlined", []))

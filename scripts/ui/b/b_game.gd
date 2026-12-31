@@ -335,11 +335,14 @@ func _look_up(at: Vector2) -> PackedStringArray:
 	var h: Variant = view.get("held") if view != null else null
 	if (h is int and int(h) >= 0) or (h is String and String(h) != ""):
 		return PackedStringArray()  # something is in the hand: this press puts it back
+	var fw: bool = view != null and view.get_meta("mounted", "") == FW_MOUNT
+	if fw and (view.get("controller") as FwFightController).picked >= 0:
+		return PackedStringArray()  # the same there
 	var hov: Control = get_viewport().gui_get_hovered_control()
 	var out: PackedStringArray = ArchiveLookup.find(hov) if hov != null else PackedStringArray()
 	if out.size() != 2 and view != null and view.has_method("lookup_at"):
 		out = view.call("lookup_at", at)
-	elif out.size() != 2 and view != null and view.get_meta("mounted", "") == FW_MOUNT:
+	elif out.size() != 2 and fw:
 		out = _fw_look_up()
 	return out
 
@@ -349,8 +352,7 @@ func _fw_look_up() -> PackedStringArray:
 	var fight: FwFightView = view.get("view")
 	var s: FwState = gs.ss.fw.state
 	var pos: int = fight.overlay.pos_at(fight.frame_mouse(), true)
-	if (view.get("controller") as FwFightController).picked >= 0 or pos == -1 \
-			or s.wedges[FwBossModel.slot_at(s, gs.ss.fw.content, pos)].o != FwFight.OWNER_CORP:
+	if pos == -1 or s.wedges[FwBossModel.slot_at(s, gs.ss.fw.content, pos)].o != FwFight.OWNER_CORP:
 		return PackedStringArray()
 	return PackedStringArray([ArchiveLookup.ENEMIES, gs.ss.fw.enemy_id])
 
@@ -906,7 +908,9 @@ func refresh() -> void:
 		hud.stats.complete_motion()
 		hud.heat_gauge.complete_motion()
 	_hud_changes({&"credits": c.credits, &"crew": c.crew.size(), &"heat": c.heat}, gs.get_instance_id())
-	card.show_run(_runner_name(), int(gs.run_health().get("hp", 0)), gs.free_losses(), c.credits, c.street.unb_credits if c.street != null else 0)
+	var pays := c.screen in [BCampaignState.SCREEN_SAFE, BCampaignState.SCREEN_EVENT]  # where a price is paid, what the run has not banked yet counts too
+	var loose := c.street.unb_credits if c.street != null and not pays else 0
+	card.show_run(_runner_name(), int(gs.run_health().get("hp", 0)), gs.free_losses(), c.purse() - loose, loose)
 	hud.visible = c.screen != BCampaignState.SCREEN_END and not _barless()  # the end screen carries its own bar (the same fill)
 	_top.visible = c.screen != BCampaignState.SCREEN_END  # ... and the dev strip would sit over it
 	var on_city: bool = _city_or(view_of(c.screen)) == BCityPage

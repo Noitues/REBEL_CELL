@@ -274,3 +274,86 @@ func test_the_guided_fight_screen_shows_the_sticker_pulses_on_a_refusal_and_a_pl
 	scr.start(FwFightController.start("intake", 1, "virus", "block"))
 	assert_false(scr.guide.sticker.visible, "a normal fight has no coach")
 	assert_false(scr.guide.skip_button.visible)
+
+
+func _guided_screen() -> FwFightScreen:
+	var scr: FwFightScreen = (load("res://scenes/fw/fw_fight.tscn") as PackedScene).instantiate()
+	add_child_autofree(scr)
+	await get_tree().process_frame
+	scr.start(FwFightController.start("training", 1, "virus", "block"))
+	return scr
+
+
+func test_next_hangs_on_the_note_while_another_line_follows_and_ours_and_theirs_are_said_once() -> void:
+	var scr: FwFightScreen = await _guided_screen()
+	var g := scr.guide
+	assert_false(g.next.visible, "one line only")
+	assert_eq(g.sides.get_children().map(func(l: Label) -> String: return l.text), ["OURS", "THEIRS"])
+	assert_ne((g.sides.get_child(0) as Label).get_theme_color("font_color"), (g.sides.get_child(1) as Label).get_theme_color("font_color"))
+	assert_true(scr.controller.play(_h(scr.controller.state, "AMP"), 3))
+	assert_null(g.sides, "once")
+	assert_true(g.next.visible)
+	assert_false(">>" in g.sticker.text)
+	g.next.pressed.emit()
+	assert_eq(g.line, "SEND IT.")
+	assert_false(g.next.visible, "the last line has none")
+
+
+func test_a_mouse_teaches_the_right_press_at_the_first_new_card_until_it_was_done() -> void:
+	var scr: FwFightScreen = await _guided_screen()
+	var c := scr.controller
+	var g := scr.guide
+	for i in 2:
+		assert_false(g.mouse.visible, "not while a step is forced")
+		c.play(_h(c.state, "AMP"), 3)
+		c.send_it()
+	while FwGuideModel.new_card(c.state, c.content) < 0 and c.outcome() == "" and c.state.turn < 9:
+		assert_false(g.mouse.visible)
+		c.send_it()
+	var h := FwGuideModel.new_card(c.state, c.content)
+	assert_gte(h, 0, "one comes")
+	assert_true(g.mouse.visible)
+	assert_true(g.mouse.is_at(FwGuideModel.card_point(h)))
+	var card := scr.view.hand_box.get_child(h) as FwHandCard
+	assert_eq(ArchiveLookup.find(card), PackedStringArray([ArchiveLookup.STICKERS, c.state.hand[h]]), "and it is looked up there")
+	var b := InputEventMouseButton.new()
+	b.button_index = MOUSE_BUTTON_RIGHT
+	b.pressed = true
+	b.position = g.get_global_transform_with_canvas() * FwGuideModel.card_point(h)
+	g._input(b)
+	assert_false(g.mouse.visible)
+	scr.refresh()
+	assert_false(g.mouse.visible, "it is known now")
+
+
+## Dark = the turn, sent for real, ends as it would have ended without the card.
+func test_a_wedge_is_dark_for_a_range_that_changes_nothing() -> void:
+	var seen := {true: 0, false: 0}
+	for enemy: String in ["intake", "purge"]:
+		for few: int in [1, 2, 3, 12]:  # of theirs are left
+			var c := FwFightController.start(enemy, few, "virus", "block", PackedStringArray(["RANGE", "RANGE", "RANGE", "RANGE", "RANGE", "RANGE"]))
+			var left := 0
+			for w: FwWedge in c.state.wedges:
+				left += int(w.o == FwFight.OWNER_CORP)
+				if w.o == FwFight.OWNER_CORP and left > few:
+					w.o = FwFight.OWNER_PLAYER
+			var before := FwFight.digest(c.state)
+			var idle := c.idle_slots(0)
+			assert_eq(FwFight.digest(c.state), before, "asking changes nothing")
+			for i in c.legal_slots(0):
+				var ends: Array = []
+				for with_it: bool in [false, true]:
+					var run := FwFightController.new()
+					run.content = c.content
+					run.state = c.state.copy()
+					if with_it:
+						assert_true(run.play(0, i))
+					run.send_it()
+					ends.append([FwFight.board_of(run.state), run.state.integrity, run.outcome()])
+				assert_eq(idle.has(i), ends[0] == ends[1], "%s, %d left, wedge %d" % [enemy, few, i])
+				seen[idle.has(i)] += 1
+	assert_gt(seen[true], 0, "some are dark")
+	assert_gt(seen[false], 0, "and some are not")
+	gut.p("dark %d, lit %d" % [seen[true], seen[false]])
+	var plain := FwFightController.start("intake", 1, "virus", "block")
+	assert_eq(plain.idle_slots(plain.state.hand.find("AMP")), [] as Array[int], "only a RANGE is asked")

@@ -146,7 +146,7 @@ func _draw_folder() -> void:
 		return
 	PaperLie.draw_contact_shadow(_folder, body, _folder.get_viewport_rect().size.y)
 	var tab := PackedVector2Array([Vector2(0.0, TAB.y), Vector2.ZERO, Vector2(TAB.x - TAB_CUT, 0.0), TAB])
-	var stock := _manila()
+	var stock := manila()
 	var uv := PackedVector2Array()
 	for p in tab:
 		uv.append(p / stock.get_size())
@@ -168,7 +168,8 @@ func _dashed(r: Rect2) -> void:
 		_folder.draw_dashed_line(corners[i], corners[i + 1], Palette.TEXT_MID, 1.0, DASH)
 
 
-static func _manila() -> Texture2D:
+## The stock every file of the cell is made of.
+static func manila() -> Texture2D:
 	if _paper == null:
 		_paper = load(AuditDossier.MANILA_ART) as Texture2D
 	return _paper
