@@ -1,5 +1,23 @@
 # Reports of group "answer", newest first
 
+## 31 Dec: what is not a combo, held against STAMPEDE
+
+Sheet: `films/singles_before.jpg` (as they are today, before any change). hold's `f014b351e` is merged on my side, so FOAM and CAR FIRE are the newest.
+
+| | Against STAMPEDE | What is missing |
+|---|---|---|
+| JAM alone | below | They stand large enough, but the cars park politely round them: nobody is hit, nobody is boxed in, no light in their faces |
+| BLACKOUT alone | well below | The one it is about turns its back, its torch shines away from us, and after the dark nothing happens to anybody |
+| ROADBLOCK set down, and who turns | below, on the map | The red line jumps to its new way at once; no mark of theirs shows that it was *turned away* |
+| KILL SWITCH | well below, on the map | It destroys one of theirs for good, and that is a puff the size of a thumbnail |
+| ACCELERANT | right for what it is | It is about the fire in the bar, nobody to show. I would leave it |
+| FALSE ALARM | below, on the map | They turn hollow and look back, in one wave; readable, small, no jolt |
+
+Of these only JAM and BLACKOUT may have the close camera (first trap of a turn). The other four stay on the map by CURRENT.md row 51, and are made larger there, not closer.
+**I now redo: BLACKOUT, KILL SWITCH, JAM**, in that order.
+
+Also seen: of the recorded raids only one has a BLACKOUT alone that comes close (`raid_panic.json` 3). In the others whoever it gets stands too far from its power box, or it gets nobody. So its map version is what is mostly seen.
+
 ## 31 Dec, BACKFIRE is finished: take `cff2440a0` (claude/helper-answer)
 
 - **Film:** `films/backfire.mp4`, 24 frames a second, the first time and then the later, shorter version. **Sheet:** `films/backfire_sheet.jpg`.
