@@ -178,14 +178,23 @@ func report_lines() -> PackedStringArray:
 	out.append("  " + field(tr("netruns"), tr("%d   (%d operatives lost)") % [f.runs_started, f.deaths]))
 	out.append("  " + field(tr("raids"), tr("%d   (%d clean, %d damaged)") % [f.raids_won + f.raids_lost, f.raids_won, f.raids_lost]))
 	out.append("  " + field(tr("exploits"), tr("%d / %d extracted") % [f.exploits_held, f.exploits_total]))
-	out.append("  " + field(tr("schematics"), tr("%d held") % f.schematics))
+	if f.schematics != DossierFacts.NOT_KEPT:
+		out.append("  " + field(tr("schematics"), tr("%d held") % f.schematics))
 	out.append("")
 	out.append(tr("NETWORK AT CLOSURE"))
-	out.append("  " + tr("held %d   down %d   taken %d") % [f.held, f.down, f.taken])
+	if f.down == DossierFacts.NOT_KEPT:
+		out.append("  held %d   taken %d" % [f.held, f.taken])
+	else:
+		out.append("  " + tr("held %d   down %d   taken %d") % [f.held, f.down, f.taken])
 	out.append("  " + tr("home server  %d / %d") % [f.home_now, f.home_max])
 	out.append("")
 	out.append(tr("HEAT (subject's exposure), at closure %d:") % f.heat)
 	return out
+
+
+## Whether the annex has anything to say: a story, or the profile's records.
+func has_annex() -> bool:
+	return not facts.beats.is_empty() or facts.next_ice != DossierFacts.NOT_KEPT
 
 
 ## The auditor's notes (translated), in the order they land.
@@ -202,7 +211,7 @@ func note_words() -> PackedStringArray:
 		out.append(tr("they walked away at heat %d. nobody walks away.") % f.heat)
 	else:
 		out.append(tr("heat reached %d. why weren't we told?") % f.heat)
-	out.append(tr("they'll be back. flag ICE %d.") % f.next_ice)
+	out.append("they'll be back." if f.next_ice == DossierFacts.NOT_KEPT else tr("they'll be back. flag ICE %d.") % f.next_ice)
 	return out
 
 
@@ -421,6 +430,7 @@ func _build_annex() -> void:
 	# The post-its' room on its right too (the second note reaches down over it).
 	annex.add_theme_constant_override(&"margin_right", roundi(PostIt.SIDE.x * NOTE_ROOM * s))
 	left_page.add_child(TiltBox.new(annex.tilt, annex))
+	(annex.get_parent() as Control).visible = has_annex()
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override(&"separation", roundi(UiTheme.SP_XS * s))
 	annex.add_child(col)
@@ -429,6 +439,7 @@ func _build_annex() -> void:
 	risk.name = "ProfileFacts"
 	risk.add_theme_constant_override(&"separation", roundi(UiTheme.SP_XS * s))
 	risk.add_child(_typed(tr("ANNEX B  //  RESIDUAL RISK"), UiTheme.BODY, true))
+	risk.visible = facts.next_ice != DossierFacts.NOT_KEPT
 	var best := tr("none") if facts.best_ice < 0 else "%d" % facts.best_ice
 	var lines := [tr("subject's record: %d campaigns won, %d lost, best ICE %s.") % [facts.campaigns_won, facts.campaigns_lost, best],
 		tr("the next %s campaign may start up to ICE %d.") % [facts.corporation_name, facts.next_ice]]
