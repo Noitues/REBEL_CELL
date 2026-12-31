@@ -99,7 +99,7 @@ func begin(p_street: WorldStreetPlan, art_seed: int, look: WorldLookData, kinds:
 		var q: Array = r["front"]
 		if not keep.has(r["bld_uid"]):
 			keep[r["bld_uid"]] = []
-		(keep[r["bld_uid"]] as Array).append(Rect2(q[0][0], q[0][2], float(q[1][0]) - float(q[0][0]), float(q[2][2]) - float(q[0][2])).grow(0.25))
+		(keep[r["bld_uid"]] as Array).append(Rect2(q[0][0], q[0][2], float(q[1][0]) - float(q[0][0]), float(q[2][2]) - float(q[0][2])).abs().grow(0.25))
 	_task = WorkerThreadPool.add_task(func() -> void:
 		plan = StreetR2Rules.plan_pass(_seed, derive, _recs, {}, {"spikes": []})
 		WorldStreetSigns.add_missing(plan, _recs, uids, _seed, keep)

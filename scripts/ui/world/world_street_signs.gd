@@ -23,7 +23,7 @@ static func add_missing(plan: Dictionary, recs: Array, uids: Array, art_seed: in
 	var signs: Array = plan["signs"]
 	var has := {}
 	for s: Dictionary in signs:
-		if s["kind"] != "shopfront" and _free(Rect2(s["u0"], s["z0"], float(s["u1"]) - float(s["u0"]), float(s["z1"]) - float(s["z0"])), keep.get(s["key"], [])):
+		if s["kind"] != "shopfront" and _free(Rect2(s["u0"], s["z0"], float(s["u1"]) - float(s["u0"]), float(s["z1"]) - float(s["z0"])).abs(), keep.get(s["key"], [])):
 			has[s["key"]] = true
 	for r: Dictionary in recs:
 		if r["uid"] in uids and not has.has(r["uid"]):
