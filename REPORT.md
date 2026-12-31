@@ -1,5 +1,29 @@
 # Report: fight (newest first)
 
+## The critic's small points are built: `698f7e752` on `claude/helper-fight` (for 32 if it still fits, else 33)
+
+It lies on `b18919c40`, still on the hub as of batch 30. One commit.
+
+| Point | Now |
+|---|---|
+| Turns jammed | One small red stroke for each turn under the struck picture, no figure and no chip (`states/jammed`: 1, 2 and 3 turns) |
+| Struck pictures | The stroke is about half as thick |
+| x2 at the top needle | Whole |
+| Orange scribbles | Lines at 60%. The "+1" of helping wedges near the hub are gone: the new number already counts them in |
+| Two figures in a wedge | The new number stands where the old one stood; the old one is small and struck beside it. A status on its way is its picture alone, how many is on the right button |
+| Dark smudges | **They were a bug:** the shadow of the virus picture, whose picture was never drawn, with a bare number beside it. Now the picture is there and the shadow is gone |
+| Tags under needles | About a fifth larger |
+| VICTORY | The strip lies under the wheel and past its edge at the left, the whole wheel can be seen; 12:0 is 1.7 times as large; CONTINUE about a quarter larger |
+| Page | A spray beside a neighbour is narrower, not cut. One line at the left: "won in 2 turns, 2 health lost" (`states/page_hurt`); the heart beside the wheel is gone |
+| REROLL | "You have $N" is gone. **It needs your b_game.gd from 32**: without it nothing on the page says what the cell has |
+| Shop | Too dear: the price is grey, not struck. The sprays on the dark board are much lighter (gold instead of brown) |
+
+**Pairs:** the old side of every pair is now `b18919c40`, same seed, same moment. New are `fight_y`, `fight_turn_2_x`, `victory_x`, `page_y`, `shop_x`. Older films made room for them.
+
+**Tests:** wide run, 43 groups on `698f7e752`: green but for `test_playtest_tools` (Windows only).
+
+**Still running:** the table for stronger goods and level 1. It comes as the next entry.
+
 ## For batch 31: `b18919c40` on `claude/helper-fight`: the fight, VICTORY and the page after it, with your seven points of 18:43
 
 It lies on the hub as of `3aed80c93` (batch 30, merged plainly; the clean-up script was not run). It replaces `45b89fb3b` of the entry below; what that entry says still holds but for the points here.
