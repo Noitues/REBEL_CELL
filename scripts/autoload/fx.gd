@@ -125,7 +125,6 @@ func _ready() -> void:
 	connect_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	connect_label.add_theme_constant_override("outline_size", 6)
 	connect_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	connect_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	connect_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	connect_label.visible = false
 	add_child(connect_label)
@@ -135,7 +134,6 @@ func _ready() -> void:
 	connect_dest.add_theme_color_override("font_color", Palette.PAPER)
 	connect_dest.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	connect_dest.add_theme_constant_override("outline_size", 8)
-	connect_dest.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	connect_dest.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	connect_dest.visible = false
 	add_child(connect_dest)
@@ -156,7 +154,6 @@ func _ready() -> void:
 	ruled.set_content_margin_all(NOTE_PAD)
 	note_label.add_theme_stylebox_override("normal", ruled)
 	note_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	note_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	note_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	note_label.visible = false
 	add_child(note_label)
@@ -194,8 +191,7 @@ func _ready() -> void:
 	saved_label.add_theme_stylebox_override("normal", glass)
 	saved_label.add_theme_color_override("font_color", HudSkin.TERMINAL_TEXT)
 	# H24 S4: translated when shown (show_saved), shown as given.
-	saved_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	saved_label.text = tr("SAVED")
+	saved_label.text = "SAVED"
 	saved_label.position = Vector2(1200, 690)
 	saved_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	saved_label.modulate.a = 0.0
@@ -264,8 +260,7 @@ func _process(_delta: float) -> void:
 		input_gate.stay_last()
 	if fps_label.visible:
 		fps_label.text = "%d fps" % Engine.get_frames_per_second()
-	# H24 S7: while the stamp shows, it follows the layout (a page built after the save,
-	# a pad prompt row appearing) and never sits on a control.
+	# H24 S7: while the stamp shows, it follows the layout (a page built after the save) and never sits on a control.
 	if _saved_live and saved_label.modulate.a > 0.0:
 		place_saved(saved_screen)
 	elif _saved_live and (_saved_tween == null or not _saved_tween.is_valid()):
@@ -287,7 +282,7 @@ func show_saved(failed: bool = false) -> void:
 	if saved_held:
 		saved_queued = true  # NA-25b r5: the jack-in transition owns the screen; the stamp waits for the hub to burn open
 		return
-	saved_label.text = SAVED_PROMPT + ("NOT SAVED" if failed else tr("SAVED"))
+	saved_label.text = SAVED_PROMPT + ("NOT SAVED" if failed else "SAVED")
 	saved_label.visible_characters = -1
 	saved_label.modulate.a = 0.0
 	_saved_look()
@@ -527,7 +522,7 @@ static func stickers_outside_safe(root: Node, screen: Rect2) -> Array:
 	return out
 ## ANIM-R3 B13: the step of the whole-screen grid tried after the edges (px).
 const SAVED_INNER_STEP := 40.0
-## M14 12Q-MENUS: meta on a control the SAVED stamp never covers though it is no button (a pad prompt pair).
+## M14 12Q-MENUS: meta on a control the SAVED stamp never covers though it is no button.
 const META_SAVED_AVOID := &"saved_avoid"
 
 
@@ -579,9 +574,9 @@ func _collect_avoid(node: Node, out: Array[Rect2]) -> void:
 			# buttons: SAVED landed on SKIP).
 			# S-COMBAT-HUD (parity CMB-08): and the fight's RAM panel and name sticker (SAVED sat inside
 			# the RAM plate).
-			# M14 12Q-MENUS (QA matrix P3: SAVED sat on the title's ON AIR ticker and on a page's "back" prompt): and
-			# the ticker and every pad prompt pair (PadPrompts.make_pair marks them META_SAVED_AVOID).
-			if usable or c is MapLegend or c is RouteLegend or c is PadPrompts or c is RaidSpeedStrip or c is RamBar or c is HudNameSticker \
+			# M14 12Q-MENUS (QA matrix P3: SAVED sat on the title's ON AIR ticker): and the ticker, and whatever is marked
+			# META_SAVED_AVOID.
+			if usable or c is MapLegend or c is RouteLegend or c is RaidSpeedStrip or c is RamBar or c is HudNameSticker \
 					or c is OnAirTicker or c.has_meta(META_SAVED_AVOID):
 				var r := _shown_rect(c)
 				if c is MapLegend and c.top_level:
@@ -791,7 +786,7 @@ func freeze_frames(frames: int = -1) -> void:
 ## duration; amplitude = the push zoom). No frame shows both scenes: the old one is only
 ## ever under a partial cover before the switch, the new one only after it. Reduce
 ## effects: one short fade (`jack_fade_reduced`); headless (tests): the switch at once.
-## ANIM-R2 R5: `destination` (translated) is named on the cover while the arriving screen
+## ANIM-R2 R5: `destination` is named on the cover while the arriving screen
 ## builds ("CONNECTING TO <place>").
 ## ANIM-R6 B13: `tier` (1-4) shows the Site's tier icon beside its name (0: none).
 func jack_in(on_switch: Callable, seconds: float = -1.0, destination: String = "", note: String = "", tier: int = 0) -> void:
@@ -947,7 +942,7 @@ func _show_connect() -> void:
 	var vp := get_viewport().get_visible_rect().size
 	var fs := UiTheme.font_px(CONNECT_FONT)
 	connect_label.add_theme_font_size_override("font_size", fs)
-	connect_label.text = tr("CONNECTING TO") if _destination != "" else tr("CONNECTING")
+	connect_label.text = "CONNECTING TO" if _destination != "" else "CONNECTING"
 	_show_note(vp)
 	connect_label.size = Vector2(vp.x, 0.0)
 	connect_label.size = Vector2(vp.x, connect_label.get_combined_minimum_size().y)
@@ -1176,7 +1171,7 @@ func lights_out(on_dark: Callable) -> void:
 		if house.put_out(on_dark):
 			return
 	var plan := EdgePlan.new(&"quit")
-	plan.says = tr("SAVED")
+	plan.says = "SAVED"
 	plan.says_on_the_way = true
 	_leaving = true
 	cross(plan, on_dark)

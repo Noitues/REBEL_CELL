@@ -65,7 +65,7 @@ func _ready() -> void:
 	sticker.mouse_exited.connect(func() -> void: _hover(_lift, false))
 	add_child(sticker)
 	skip_button = _clear_button("Skip")
-	skip_button.text = TextDb.mark("SKIP GUIDE")
+	skip_button.text = "SKIP GUIDE"
 	skip_button.position = SKIP_RECT.position
 	skip_button.size = SKIP_RECT.size
 	skip_button.pressed.connect(func() -> void: skip_pressed.emit())
@@ -183,7 +183,7 @@ func hush() -> void:
 func _apply() -> void:
 	var row: Dictionary = _seq[_idx]
 	var at: String = String(row["at"])
-	line = TextDb.ui(String(row["line"]), String(row["line"]))
+	line = String(row["line"])
 	more = _idx < _seq.size() - 1
 	tip = _tip_for.call(at)
 	over = _over_for.call(at)
@@ -371,17 +371,17 @@ func _refresh_arrow() -> void:
 	_head.rotation = (end - pts[pts.size() - 2]).angle()
 
 
-## Every line of tools/proto_web/export_fourwedge/data/guide.json as a code literal, so the text export puts it in strings.csv (the key is the English);
-## the sticker shows it through TextDb.ui. test_fwb36_guide checks this list equals the guide data's lines (a line changed in the export fails there).
+## Every line of tools/proto_web/export_fourwedge/data/guide.json as a code literal.
+## test_fwb36_guide checks this list equals the guide data's lines (a line changed in the export fails there).
 static func words() -> PackedStringArray:
 	return PackedStringArray([
-		TextDb.mark("Play AMP on your ATTACK wedge."),
-		TextDb.mark("This is what will happen."),
-		TextDb.mark("SEND IT."),
-		TextDb.mark("The wheel turned. Under a needle, a wedge acts twice."),
-		TextDb.mark("Play AMP on it."),
-		TextDb.mark("At 0 it is yours."),
-		TextDb.mark("This is what the corp will do."),
-		TextDb.mark("Your DEFEND wedges block."),
-		TextDb.mark("Take every wedge."),
+		"Play AMP on your ATTACK wedge.",
+		"This is what will happen.",
+		"SEND IT.",
+		"The wheel turned. Under a needle, a wedge acts twice.",
+		"Play AMP on it.",
+		"At 0 it is yours.",
+		"This is what the corp will do.",
+		"Your DEFEND wedges block.",
+		"Take every wedge.",
 	])

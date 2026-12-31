@@ -4,7 +4,7 @@ extends Control
 ## Genome Core taped in and a ring of red grease pencil round one of its windows, whose end runs off the paper to that part of the tower behind. It only
 ## draws.
 
-const PHOTO: Texture2D = preload("res://assets/ui/menus/file/core_photo.png")
+var _photo := load("res://assets/ui/menus/file/core_photo.png") as Texture2D  # no preload: this file hangs on an autoload, and a fresh checkout reads scripts before pictures
 const EMBLEM: Texture2D = preload("res://assets/campaign_end/emblem_solace.png")
 const WHOSE := "SOLACE"
 ## The folder and the tab on it (px at 1280 x 720, from the folder's corner), and how the tab is cut.
@@ -190,7 +190,7 @@ func _draw_inside() -> void:
 	PaperLie.draw_contact_shadow(_inside, Rect2(Vector2.ZERO, CARD.size), tall)
 	_inside.draw_rect(Rect2(Vector2.ZERO, CARD.size), Palette.STICKER_DIE_CUT)
 	var wide := CARD.size.x - 2.0 * RIM
-	_inside.draw_texture_rect(PHOTO, Rect2(RIM, RIM, wide, wide * PHOTO.get_height() / PHOTO.get_width()), false)
+	_inside.draw_texture_rect(_photo, Rect2(RIM, RIM, wide, wide * _photo.get_height() / _photo.get_width()), false)
 	for at: float in [TAPE_IN, 1.0 - TAPE_IN]:
 		_inside.draw_set_transform_matrix(Transform2D(deg_to_rad(CARD_TILT), CARD.position) * Transform2D(deg_to_rad(TAPE_TILT * signf(0.5 - at)), Vector2(CARD.size.x * at, 0.0)))
 		_inside.draw_rect(Rect2(-TAPE * 0.5, TAPE), NotebookLook.shared().photo_tape)

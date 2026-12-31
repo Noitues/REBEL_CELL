@@ -283,9 +283,9 @@ func _gui_input(event: InputEvent) -> void:
 		blocked_pressed.emit()
 
 
-## The lettering as drawn (translated unless given).
+## The lettering as drawn.
 func shown_text() -> String:
-	return text if pre_translated else tr(text)
+	return text if pre_translated else String(text)
 
 
 ## Lettering size now (px): the base size grown with the text scale up to SCALE_MAX.

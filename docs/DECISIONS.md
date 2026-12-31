@@ -21532,6 +21532,10 @@ Open questions for the designer:
 - The page of combos has a BACK sticker where STEP lies; Esc and a press beside it go on working. The RADIO MAST's cards are in the hand only while a round is planned, and our HQ is part of the picture then. At KEEP the picture holds every place on offer.
 - STEP says that it can be held: a small double arrow at its corner whenever nobody of theirs is near one of our pieces or the site and nothing is asked. Held, it stays pressed in and they walk on; it lets go by itself as soon as something can be decided (`RaidBoardRunOn`).
 - Their report is written while it is still shown how the raid ended, so both are over together (`report_soonest`): NEXT is there 1.3 to 2.2 s after the last step instead of 2.2 to 3.1, and 4.7 instead of 6.5 when somebody is caught. Nothing of the scene is cut; one press ends both.
+- A raid left in the middle goes on where it was left. After every accepted move the campaign keeps `raid_left` = {"moves": what was done so far, as JSON, "asked": the plays that may stay are shown}; CONTINUE does the moves again in the prepared raid (`RaidLive.take_up`) and stands at the same picture, without DEFEND, MARKET or a scene. It is an added key of the save: no new format number, and a save without it begins the waiting raid as before. Moves that cannot be done again begin the raid anew (`RaidBInput.is_whole` looks at them first).
+- Over a raid of the campaign HQ and CREW say what the raid says (`RaidPanels`, with the campaign's part from `RaidPanelFacts`): a place with facts of its own shows the pages of those, not the campaign's notebooks. Whoever is on the bench reads HURT, AT HQ. People have no health of their own in a raid, so none is shown.
+- With none of a kind left, that trap's card stays lit and says how many free traps the RADIO MAST still gives, and only the DMZ's corners take it (as the rules always allowed).
+- Where roadblocks lie on the picture is kept in a table (`RaidBoardBars`), made anew only when the camera, the size or the raid changes: the pointer asks for every street at every move.
 - Their report ends with one line for each named combo and how often it was made (`RaidBTally`).
 - The stops near the site, at its door, for a roadblock to move and for somebody who is freed ring whom they are about; no word goes with them.
 
@@ -22022,6 +22026,45 @@ Open questions for the designer:
 - `BCampaignSession.move`: a card or SEND IT changes the fight alone, so the cell, the archive and the crew's book are not read again after it.
 - `FwContent.acting_statuses` is looked up once, not for every wedge and action; `FwResolver.count` is the engine's own count.
 
+## Raid board: STAMPEDE shows what they run from (2026-12-31)
+- Before its name stands one picture: the crowd in a knot right before the last cars of the jam, all headlights of the jam full in its faces, everyone looking into them. Then they run; the name is on the last one, which fell, and the loop holds the lamps and it. No digits: a STAMPEDE destroys nobody.
+- The first cars of the jam are turned with their noses to the crowd for as long as the camera is down (`RaidBoardGlare`); the jam's own cars there are hidden and come back.
+- The camera looks across the shut street, from the side from which they run towards it. `RaidBoardVoice.across` is gone.
+
+## 2026-12-31 - The city under the climb, and paths behind signs (storyboard group "rooms", orchestrator's order of 10:43)
+- While a run climbs THE GENOME CORE the real houses round it stand at every height, in the overview too (`ClimbAir`, `helix.low`): floors of windows
+  of true size, roof things, boards, Solace's cross on walls and roofs. Beyond that ring the far city stays the cheap one.
+- The climb has clear air (`helix.haze`, metres: from where, how far it lets see); the street's own haze made its city grey. It comes and goes in
+  `WorldLookData.air_seconds` (the climb begins in the last picture of the way there: no cut), and a rig that leaves late takes nothing from the next one.
+- `HelixRouteData.is_low` is gone: the street is in every picture of the climb, so the climb always waits for it.
+- A few wide roads carry a stream of white and red traffic light toward the foot (`helix.lead`: strength, how far beside the foot a road may pass, how far out), the avenue past the square too (`ws_stream`); the overview looks down a
+  little more steeply (`helix.overview.up` 0.12 -> 0.31), or the houses hid every road.
+- The street's dark paving ends some way from its street (`ws_paved`): from high up it had covered the river as well.
+- A path of the run goes on BEHIND a board that hangs over the road (`StreetRouteOverlay.covers`), as it does behind the Core's bridges: no line over "24 H".
+- Steam in the street is broader at its foot and thinner, so that no column looks like somebody standing there. No people anywhere: there is a test.
+
+## 2026-12-31 - Uniques, healing and the exported game (group "raidend", orchestrator's order of 15:30)
+- A unique in the campaign's deck is shown as the four-wedge fight plays it, everywhere: that fight's card, rule and price (`UniqueCard`, `BCardText.of`). No rule changed.
+- `StreetSession.heal_gives(n)` says what a heal gives now, in the integrity the bar shows; the shop, SERVER RACK, first aid and events show it. At full health it is 0.
+  A room that is still ahead (`BStreetInfo`) keeps the usual number, for nobody knows the health on arrival.
+- An exported game showed none of 1,327 of the kit's pictures (the boss's paper, fight header, guide, weapon cards, talent wheel): it holds them only as the
+  engine imported them, and `FwKit.load_png` read the file itself. It now takes the imported picture when there is no file; they are imported without loss.
+- All three export presets ship the same files, the fonts' licences among them, as those licences ask.
+- `test_export_no_tools_reads` also catches CLASSES of folders that are left out of the export, not only paths; `Png16` was one.
+- The playtest bridge's "new campaign" presses START when the page is there; the camera flies to it first since the title was made new.
+- START pressed in the 0.9 s before the camera lands on the city of a new campaign counts: the landing opened the page again and asked for another city, and the campaign that had been started never came.
+### The shop's upper half, a first picture (2026-12-31; replaced in part by the next entry)
+- The clerk's terminal is gone. `BShopHatch` is the hatch: the implant for sale hangs there with its price tag, those carried lie on the sill under YOURS. One paper tells of the chosen thing, and one sticker under it (ISSUE or UPGRADE) does it. Nothing scrolls. A long text is written smaller.
+- All carried implants cost the same to upgrade, so one price tag hangs beside UPGRADE instead of one per chip.
+- UPGRADE is a sticker on a sheet of backing paper on the board; MED PATCH is the first-aid kit on the counter with its tag. LEAVE has no second line.
+- Goods, prices and move ids are the same.
+### The shop sells for the deck the fights are played with (2026-12-31; orchestrator's order of 14:39)
+- `FwSeamConfigData.shop_goods` (on): the MAINFRAME offers three stickers of the four-wedge deck (`FwLoot.roll_shop`, seeded campaign stream, content id ties), and a bought one goes into the runner's `fw_cards`. Until now everything it sold went into the old Takeover deck, which no netrun fight uses.
+- **Odds** are those after an elite (30 / 45 / 25), because the old shop used the richer row too. **Prices** are today's: $8 / $12 / $18 by rarity (`PriceRules.fw_card_price`).
+- UPGRADE, CALIBRATE and REMOVE of old cards and the implants' UPGRADE are refused and not shown: the four-wedge engine knows no upgrades. Whether REMOVE comes back for won stickers is the orchestrator's decision.
+- **Saves:** an added key `shopGoods` (from which input on the shop is the new one), no new format number. An older save replays under the old rules and has the new shop from loading on; a shop that is open at that moment keeps its implant and MED PATCH and has no stickers.
+- **Implants are described by their four-wedge row** wherever their paper is shown (`ImplantChipDress.description`; the ARCHIVE too). Their own texts tell of the old fight ("Snap nudge: ... (corpAllAct: doubles) ...") and stay in the generated files for it.
+- **The page:** the three stickers fill the board; the price tag is the button (`BTakeTag`: TAKE and the price in one). What is too dear has a grey price with a red stroke, and no sentence. The hatch has its own frame where no room is behind it. This replaces ISSUE, UPGRADE and the sheet of backing paper in the entry above.
 ### The port's old raid screens are gone (2026-12-31)
 - Deleted: 31 scripts of `scripts/ui/raid/` (`BRaidView` and what only it used), `raid_noir_stage.tres`, the 17 labs that filmed only them (four more lost their raid part) and the tests of their look. A raid is briefed and fought in the city.
 - Seven scripts there stay, because the map behind NETWORK, the class pick and the HQ use them: `b_raid_look`, `b_raid_place_model`, `look/raid_glyphs`, `raid_look`, `raid_look_marks`, `raid_stop_marks`, `raid_stop_marks_layer`.
@@ -22228,6 +22271,46 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 ### The raid's map (orchestrator's order after the blind critics' 6.6 / 6.5, 2026-12-31)
 
 - Look numbers of the raid's map (`RaidBoardLookData`, no rule reads them): `use_turning`, `use_ours`, `use_site`, `use_seconds`, `unused_dark` (streets somebody uses shine, the rest steps back), `front_size`, `tail_size`, `tail_dark` (the first of them is largest), `map_light`, `map_roads`, `map_round` (the city under and round the map); `heed_reach` is gone.
+
+### 2026-12-31: the city seen from above, first of the critics' five points (city)
+
+- On the map their windows burn only in the hearts of quarters (`cv_heart`), as bands of lit floors and not as dots; between two hearts are clean planes two steps above black. Each heart has the light of its shops (`cv_shops`): cold ones, one in four low sodium.
+- The 141 blocks of the city without a house, and the bare pieces of others, are yards now (`CityYards`): rows of containers, sheds, half-built houses, cranes, pits, floodlights. The same in the map, the title and the street. Masses and their hand-over to near houses are as they were.
+- High houses keep together in four clusters (`CityViewMesher.SKYLINES`), elsewhere a mass is at most 50 m high. One cluster stands beside the way from our HQ to Solace, so the title keeps its skyline.
+
+### 2026-12-31: our colours and the lost land, second and third of the critics' points (city)
+
+- Our ground keeps to three hues (`CityViewLookData.our_hues`): amber, hot pink, gold. No red and no khaki on it: red is danger and loss. A violet-pink tube is the one accent, small and seldom (`RB_ACCENT`). Walls are a warm shadow a third darker than before; streets, shop fronts and lamps carry the light.
+- Three hues cannot keep all neighbours apart in this city; `CityHues.pick` finds the way with the shortest border that has one hue on both sides (HQ and RAVEN MAST or PISTON GARAGE and SILK MARKET, whichever it meets first). There is ink between them.
+- One hue for a district everywhere: map (`our_quarters`), street and title (`cv_warm`, `cv_tube`), raid board (`hue_map`, made by `CityHues.picture`).
+- Lost land is charcoal, hatched where the fire ran, a few embers, one column of smoke. The hatching lies in the ground (soil, streets, masses), so it stays on the way down.
+- The evening light round our HQ (`our_glow`) belongs to the map alone (found by world: it had browned the title's towers).
+
+### 2026-12-31: lit quarters, Solace's size, our HQ on fire (city)
+
+- Every lit quarter of theirs (`CityQuarters`) has a small group of higher houses in its heart, each quarter its own height, with bands of lit floors in the quarter's one colour (teal, blue, violet, one in eight sodium) and its shops at their foot. Yards are fewer and larger pieces in one cool tone.
+- Our HQ's quarter is the pink one, on map, street and title. The pale gold is carried by its light: its walls are neutral (`cv_gold`).
+- THE GENOME CORE is 1.5 times as large, everywhere (`GenomeCoreLookData.wide` 300). 1.7 was asked for; from a plinth of 330 m on it would lie on streets that others use, so 1.5 is the largest that fits. Stands before it are said in the measures of the old one and grow with it (`GenomeCore.grown`). `make_city_layer.gd` clears the ground (73 houses, the streets of all runs stay the same).
+- Finale: no yellow shafts; the marker hangs beside the tower's foot.
+- From three tenths of health on our HQ burns on the map: fire, a leaning column of smoke, the blocks round it black (`home_hurt`), its disc on a leash beside it, the word HQ scorched (`VinylSticker.scorch`) in the same beat. No upgrade badge while it burns.
+- The line PUT SOMEONE ON A PLACE is laid by `CityHintLine`: neither writing nor arrow crosses a coin; it waits until the camera stands. No dark discs behind signs: lime with ink on it.
+- One city from two (orchestrator, 2026-12-31): the light of the far city keeps together by ONE map, `CityQuarters` (group world: lit hearts, dark ground between, a warm and a neon colour, quiet round each place); `cv_blocks` reads it too, the city's two noise patterns are gone. On the map (`on_map`) ground that is not ours has the city group's light (green quarter, neon quarters, main roads as guides) and each district of ours its leading hue (`CityHues`, was `CityQuarters` in e3b407d0f); from low down all is world's. The shaders of the far city belong to the group city.
+- rooms' rule that a street's near side goes down only when the camera looks across it holds for a level eye. From 10 to 20 degrees down it goes down anyway (`WorldLookData.bow_steep`): on the way up it hid the street just taken.
+- On the way down the street's light climbs 12 m for each it runs along (`World.STEEP`, before 0.3): houses light up whole, one after another, instead of a strip of all of them. Near houses carry their quarter's two colours like the far ones, and the quiet ground round a place (made for its pin) wakes as the eye comes near (`wh_wakes`).
+- How fast the game runs on a player's computer: one command, four views, a minute each, one text file (`CardMinute`, docs/handoff/raid_reintegration/CARD_MINUTE.md).
+- The same map of quarters is read by the raid's board (walls cb6478dff, orchestrator: one source for both views): `quarter_map`, `rb_lively`, `rb_block_lit` and the quarters' colours stand in `raid_board.gdshaderinc`, the city view takes them from there (`cv_...`). On the map a district of ours keeps to its one hue; world's second, neon colour shows from low down only.
+
+## 2026-12-31: Critics compare, they no longer score (designer)
+- "For the critics do a comparison, not an overall score. We have our direction from the art director, so have critics critique that plan, but for the results, show before and after and have them choose which is better. We are beyond needing to hit the score, just want to get specific improvements."
+- **Plan:** critics read the storyboard or list of changes before it is built and say what is wrong or missing in it.
+- **Result:** the same moment before and after, same camera and state, as X and Y in random order and without saying which is new. Each critic picks one for each point the change was meant for, says why, and names what the other does better. The new one stays when it wins; a point it loses goes back to its group.
+- The goal of an average of 8 is dropped.
+
+## 2026-12-31 - Elites beat in red light, and a street walked room by room (storyboard group "rooms", orchestrator's order of 14:39)
+
+- An elite's heartbeat no longer puts the picture in the dark: as the door shuts all of the room's light turns red and goes back in four steps (`passages.in_elite.beat`, `rooms.lock.beat`); the light falls behind the wheel only after it. This closes the open question of the last section: the orchestrator said yes, by the designer's rule that nothing goes dark. The designer has not answered it in person; their word wins.
+- `tools/transition_lab/street_walk.tscn` plays a whole street of the real game, every room in and out, and prints how long each way takes and how long the camera stands in it.
+- The worst three of that walk, mended: (1) every ordinary fight stood in the same room. Now three take turns by the step of the street: the tanks, cold lockers with one door torn off, shelves of eggs with a row hatched (`RoomStory`). (2) The camera stood half a second in the open room before the door shut; it is 0.2 s now (fight 1.55 s, elite 1.97 s, rack 1.65 s, each 0.3 s less). The order of this morning, to see the lit room first, still holds; its test asks for 0.14 s instead of 0.44 s. (3) The shop's window was a dark hole on the way in: the room shines there (`passages.in_shop.shine`) and has its own light when its page comes.
 ### The shop's upper half, a first picture (2026-12-31; replaced in part by the next entry)
 - The clerk's terminal is gone. `BShopHatch` is the hatch: the implant for sale hangs there with its price tag, those carried lie on the sill under YOURS. One paper tells of the chosen thing, and one sticker under it (ISSUE or UPGRADE) does it. Nothing scrolls. A long text is written smaller.
 - All carried implants cost the same to upgrade, so one price tag hangs beside UPGRADE instead of one per chip.
@@ -22241,9 +22324,20 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **Implants are described by their four-wedge row** wherever their paper is shown (`ImplantChipDress.description`; the ARCHIVE too). Their own texts tell of the old fight ("Snap nudge: ... (corpAllAct: doubles) ...") and stay in the generated files for it.
 - **The page:** the three stickers fill the board; the price tag is the button (`BTakeTag`: TAKE and the price in one). What is too dear has a grey price with a red stroke, and no sentence. The hatch has its own frame where no room is behind it. This replaces ISSUE, UPGRADE and the sheet of backing paper in the entry above.
 
+## 2026-12-31 - Every fight room is one thing in one light, and the whole run from nearer (storyboard group "rooms", orchestrator's order of 16:32)
+
+- `RoomWhat`: from a room's step and lane follow the one large thing in it (tanks, lockers, eggs; an elite's cage; the target's samples), which of two layouts it has (mirrored, something else broken), what the store behind its door keeps (crates, drums, machines) and its key colour (`rooms.lock.story.rooms`: green, ice blue, amber, red, violet). Rooms of one step never look alike, nor does a room look like any of the step before. It says nothing about WHO waits there: the enemy's sign stays unshown.
+- Its window in the street shows that thing as one silhouette, right of the middle (`RoomWindow`). Whether a room is offered, taken or ours is said by its frame alone; the inside keeps its own light.
+- The same key light stands beside the thing on the way in and during the fight; it stays on when the room steps back (`beside_wheel` 0.25 -> 0.85, lit by the key light).
+- The halves of the lock's door go wholly behind the side walls (`take.open` 0.31 -> 0.5): no strip of the wheel stands beside the open store. The wheel comes with the door.
+- Overview: nearer (the run fills the width) and lower (5 instead of 14 degrees), the road and the roofs are cut. The signs are 1.5 times as large and stand left and right of the windows in turn, each touching its own (`StreetRouteOverlay.spread`). Every room that can still be reached has its shutter up; ordinary windows lose a third of their light, shopfronts more, each its own share. Words only for what is pointed at.
+- Links to later rooms are thin whole lines, no dots, in every view of the street.
 ## 2026-12-31: The table of notebooks is not black (designer)
 - "For the table of notebooks, can we change the table to be not black but maybe a wood grain or silver stainless steel? Black looks just like the notebooks."
 - Both are made in our own style, worn wood and brushed steel (`desk` in `hq_table_look.tres`); wood until the designer picks. It comes with batch 30.
+- **Picked, same day:** "table should be wood. Let's also have some etching/carving in the wood to match some of our symbols. Make them straight lines only like someone carved with a knife."
+- Built: steel and the black boards are gone, code and values. Seven of our signs are cut in (home, prompt, mast, heart, roadblock, bolt, anchor), each from straight cuts listed in `hq_table_look.tres`. The bomb was left out: in straight strokes it looked like a molecule.
+- Ours, not ruled: a tally with a stroke for each raid held off (`doc_held`), the newest one pale.
 
 ## 2026-12-31: A raid left in the middle resumes where it was left (orchestrator)
 - TECH_SPEC says so, and else a raid could be tried again for ever. Today it starts over at DEFEND; the raid's moves go into the campaign's save. Comes after batch 29.
@@ -22255,6 +22349,13 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
   climb's overview their far houses are dark again. The evening light round our HQ is on the map only.
 - `tools/transition_lab/splash_shot.tscn -- --check` compares `assets/title/boot_splash.png` with the living title: "SPLASH IS OLD" and exit code 1 when
   the city's look has moved on. It compares pictures, not files: a change nobody can see is none.
+
+### 2026-12-31: Nothing is drawn to warm it up, and the engine knows how smooth the edges are (group "world")
+- On a real card the city stood still for up to 5.1 s and jerked 30 times in its first minute. It was `FirstUses`: it drew each shader once with each
+  layout of mesh, and the picture waited for the card's driver each time. It hangs them up hidden now; Godot has the driver build those in the background.
+- Godot (4.7) builds them ahead for the edges in `rendering/anti_aliasing/quality/msaa_3d`, whatever a view is set to. `PictureQuality.put` therefore sets that row
+  for the session. Without it every program of the 3D picture was built twice, the right one while the picture waited (83 of them up to the raid; now 0).
+- `card_minute` keeps its window size whatever the settings say, watches the raid while its turn plays too, and lists the jerks (`JerkList`).
 ### Everything a campaign gives is for the deck the fights are played with (2026-12-31; orchestrator's order of 15:30, ten points)
 - All of it hangs on the one switch `FwSeamConfigData.shop_goods` and the one save value `shopGoods` of the entry before this. A campaign that was begun earlier replays as it was played (its first implants too: `BCampaignSession.new_campaign(..., p_goods)`) and has the new goods from loading on. No new format number.
 - **Implant UPGRADE** is gone from the page after a netrun. **The stash** has no UPGRADE; an event that would upgrade a sticker (CRATE) gives its own fallback, and its page says so beforehand.
@@ -22271,6 +22372,20 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - BENCH and FIELD stay: who is benched is not in the raid, helps in fights and pays through BENCH talents. The browser's raid has no bench.
 - Out by name, for only the old raid reads them: BARRICADE, MINE, TAR, SHOCK FENCE, DECOY, BEACON, SENTRY, INVENTORY, DEPOT, VAULT, weapon slots, orders, merges.
 
+## 2026-12-31: One pen line where something is closed or unknown (orchestrator, after blind critics)
+- The critics chose the new panels in all seven pairs, with one remark: "the winners gained beauty and lost meaning". Where something is closed or unknown, 2 to 6 words in pen; nothing where it is plain.
+- Built in WAR CHEST, ARCHIVE, DOCTRINE and PAUSE. The short words of the raid upgrades (`patch_says`) are ours, from the raid's own rules; the whole rule stays under the mouse.
+- The closed cover of `/root` has a paper hub too, DOCTRINE in ink (orchestrator: the designer's standing rule "no black circles anywhere" outranks the approved still).
+## 2026-12-31 - Signs without discs, a living sky over the run, one lit thing in every room (storyboard group "rooms", orchestrator's order of 18:46)
+
+- By the designer's rule "no black circles": the signs of FIGHT, ELITE, EVENT and SHOP are die-cut stickers now (sword, burst, screen, bag; `tools/art_pipeline/route_nodes`), as REST, WORKSHOP and CACHE already were. The street's overlay draws no disc and no ring round a sign any more: the lit window is the marker, and its frame says offered, taken or ours. The sign stands left of its window, never over it, its number left of it, everywhere. Rooms further on have smaller signs. The pencil's ring goes round the last room's window.
+- A room's word lies beside the frame, on the side where more of the words have room (`RoomWords`). In the overview the choices of now keep their word when it lies on no other window or sign.
+- Overview: 9 instead of 5 degrees and a little higher, so that the deep city is in the picture again. Over it `RunSky`: six lanes of sky cars and five holo signs, real things in the World behind the street (`world.sky`).
+- Every fight room has ONE brightly lit thing (`RoomStory.HERO`): tank, open cold locker, three golden pods, bent cage with the hole behind it, rack of samples. The same geometry stands in the street's window and in the hall, on the same side; in the hall it is clear of the wheel, the icons and SEND IT. What stands on the other side is quiet.
+- The dark behind a fight is taken by the hall's own material (`still`), no longer by the whole picture (`StreetRouteView.stand_in_light`): so the lit thing keeps its light.
+- One other large surface for each, on its side walls (`other_wall`): tiles, ice, brick, cables, slats.
+- The door's halves have broad striped edges in the same amber in every room, and part less wide (`take.open` 0.5 -> 0.33), so that both show their part of the wheel on the way in. This takes back a point of the section of 16:32.
+- A room we have been in is green as a whole again and a band darker than one that can be chosen.
 ## 2026-12-31: The table of notebooks is wood, with our symbols carved into it (designer)
 - "Table should be wood. Let's also have some etching/carving in the wood to match some of our symbols. Make them straight lines only like someone carved with a knife."
 - So wood is final; the steel and the black version go. Only our own symbols, no letters; straight cuts without a single curve; they are quiet and cannot be pressed. Comes with batch 31.
@@ -22292,3 +22407,20 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - Wedges where a RANGE changes nothing have no outline and are less dark than those it cannot go on.
 - After a second hour with Ursa: the note stands right of the wheel for the needle, a wedge that was taken and DEFEND, left of it for what is theirs; its line goes to the matching wedge nearest to it. The needle's line points at the needle over the wedge the next line speaks of, no longer always at the top one.
 - FOR THIS RAID: how many roadblocks and traps are bought, and NOT ENOUGH CREDITS, stand right of the cards; before, they lay under the signs HQ, MARKET and CREW.
+## 2026-12-31: English, mouse and keyboard only: translation and gamepad are out of the code (designer 2026-12-30)
+- "no gamepad support and no other language but english support". Taken out in one go by `tools/cleanup/english_keyboard.py`: the word list (`strings.csv`), `TextDb`, `tr()` and its marks, the Language tab, pad input, glyphs and prompts, their tests. Every word stands where it is said, as the player read it before; the content's words come from the content (`ContentText`), so the importer writes sticker and Integrity itself.
+- Keyboard keys, their hints and their rebinding stay. An old settings file may still hold a language or a glyph set: it is read without a complaint and not written again.
+- The Steam Deck's own first-start settings go with it: it is a pad machine.
+- The merge driver for `strings.csv` is gone: run `python tools/git/merge_drivers.py install` once more, or remove `merge.rc-csvkeys` from `.git/config`; leaving it does no harm.
+- `tools/cleanup` stays until every open branch has run it, then it goes.
+## 2026-12-31: ROSTER on the table: one BACK, POSTS with photos (runend's walk through the game)
+- One BACK on the screen, the table's: it leaves somebody's pages first, then puts the book away. The stickers that turn the leaves stand beside the spine, clear of the signs of PAUSE, HQ and CREW.
+- POSTS shows our people as photos with where they are, and calls the sites by their names; two sites of one district are numbered. With no site taken yet it says so in one line.
+
+## 2026-12-31: Batch 31 (orchestrator)
+- **English, keyboard and mouse only, in the code too**: the script of `tools/cleanup/` ran on batch 30, hold's hand edits (545dca6da) on top. A branch from before comes over with `tools/cleanup/join.sh <hub>`.
+- **The designer's 5 s freeze in the city was our own warming up**: every shader and mesh was drawn once and waited for the driver. Now they hang there hidden and are built beside; waited for: 28 programs in the city, 47 street, 81 fight, 83 raid before, 0 after. The street's jerks are not explained yet; `card_minute` now says what each one was.
+- **Blind pairs decide, no scores** (designer): city map, street and rooms, new campaign, guided fight, raid map, fight, six raid moments: the new won everywhere but in the late city map, which was built again.
+- **From here on for all named combos: the contact stays at its peak while the name stands**, the yellow ring is thin and fades. For batch 32.
+- **Second raid**: evidence 62 -> 26 (about 117 -> 81), for batch 32. A strong bot holds it in 36% then (17% before; the browser's own bot holds its second raid in 33%). One number undoes it.
+- The enemy's own name stands small under FIGHT on a street door (batch 32); this changes "the enemy's sign is not shown at the door", which stays true for signs.

@@ -185,10 +185,10 @@ func _make_card() -> Control:
 	var on := HBoxContainer.new()
 	on.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	on.add_theme_constant_override("separation", UiTheme.SP_S)
-	on.add_child(BHqLook.text(tr("ONWARD"), mono, UiTheme.font_px(UiTheme.CAPTION), DIM))
+	on.add_child(BHqLook.text("ONWARD", mono, UiTheme.font_px(UiTheme.CAPTION), DIM))
 	var kinds: Array = info["onward"]
 	if kinds.is_empty():
-		on.add_child(BHqLook.text(tr("Ends the street."), body, UiTheme.font_px(UiTheme.CAPTION), INK))
+		on.add_child(BHqLook.text("Ends the street.", body, UiTheme.font_px(UiTheme.CAPTION), INK))
 	for k in kinds:
 		var sw := ColorRect.new()
 		sw.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -216,10 +216,10 @@ func _add_target_line(v: VBoxContainer) -> void:
 	h.name = "TargetLine"
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_theme_constant_override("separation", UiTheme.SP_S)
-	h.add_child(BHqLook.text(tr("TARGET"), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), DIM))
+	h.add_child(BHqLook.text("TARGET", Palette.body(), UiTheme.font_px(UiTheme.CAPTION), DIM))
 	h.add_child(BHqLook.text(BWords.node_word(fin.type), Palette.display(), UiTheme.font_px(UiTheme.CAPTION), BStreetLook.FINAL))
 	if int(note.get("heat", -1)) >= 0:
-		h.add_child(BHqLook.text(tr("HEAT +%d") % int(note["heat"]), Palette.display(), UiTheme.font_px(UiTheme.CAPTION), BStreetLook.HEAT))
+		h.add_child(BHqLook.text("HEAT +%d" % int(note["heat"]), Palette.display(), UiTheme.font_px(UiTheme.CAPTION), BStreetLook.HEAT))
 	v.add_child(h)
 
 
@@ -286,7 +286,7 @@ func _fill_go() -> void:
 	for ch in v.get_children():
 		BView.bury(ch)
 	var n: StreetNodeState = gs.c.street.node(go_id) if go_id >= 0 else null
-	var head: String = tr("GO  %s") % BStreetInfo.go_word(n) if n != null else tr("GO")
+	var head: String = "GO  %s" % BStreetInfo.go_word(n) if n != null else "GO"
 	var disp: Font = Palette.display()
 	# the primary action: the biggest type on the screen's controls, in the hovered accent
 	var accent: Color = BStreetLook.ROUTE_HOVERED  # E5: never the room kind colour (red is reserved for threat)
@@ -299,7 +299,7 @@ func _fill_go() -> void:
 	hl.clip_text = true
 	v.add_child(hl)
 	# A-210: the key cap only, no instruction
-	var sub: Label = BHqLook.text(tr("[ENTER]"), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), DIM)
+	var sub: Label = BHqLook.text("[ENTER]", Palette.body(), UiTheme.font_px(UiTheme.CAPTION), DIM)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.clip_text = true
 	v.add_child(sub)
@@ -325,7 +325,7 @@ func _build_mini(vs: Vector2) -> void:
 	fold.add_theme_font_override("font", Palette.body())
 	fold.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
 	fold.add_theme_color_override("font_color", BHqLook.cyan())
-	fold.text = tr("STREET  -") if mini_open else tr("STREET  +")
+	fold.text = "STREET  -" if mini_open else "STREET  +"
 	fold.pressed.connect(func() -> void:
 		mini_open = not mini_open
 		mini_toggled.emit(mini_open)

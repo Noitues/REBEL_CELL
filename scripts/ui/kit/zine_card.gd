@@ -95,7 +95,7 @@ const STICKER_SIZE := Vector2(112, 148)
 var fit_whole: bool = false
 ## ANIM-R1 M11: a Mainframe item bought on this visit: its place stays, dimmed and stamped SOLD.
 var sold_stub: bool = false
-const SOLD_WORD := "SOLD" # TR
+const SOLD_WORD := "SOLD"
 const SOLD_FONT := 22
 const SOLD_TILT := -0.25
 const FIT_MIN_TEXT := 8
@@ -177,7 +177,7 @@ var short_ram: bool = false:
 	set(v):
 		short_ram = v
 		queue_redraw()
-const NEED_WORD := "NEED %d" # TR
+const NEED_WORD := "NEED %d"
 const NEED_FONT := 12
 const NEED_PAD := 3.0
 
@@ -530,7 +530,7 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.6))
 		var fs := roundi(SOLD_FONT * text_scale)
 		draw_set_transform(size * 0.5, SOLD_TILT, Vector2.ONE)
-		var word := tr(SOLD_WORD)
+		var word := String(SOLD_WORD)
 		var w := Palette.display().get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var box := Rect2(Vector2(-w * 0.5 - 6.0, -fs * 0.7), Vector2(w + 12.0, fs * 1.3))
 		draw_rect(box, Palette.CELL_PINK, false, 3.0)
@@ -967,8 +967,7 @@ const CHIP_ICON_SHRINK := 0.6
 
 
 ## Gives the shop item a buy button reading `verb` and its price (H23 S8: the price tags
-## and the decoration did not read as buttons). The card stays the focus stop (the pad
-## presses it with A); the button presses it too and shows the pad button when focused.
+## and the decoration did not read as buttons). The card can be pressed as well as the button.
 func with_buy(verb: String = "BUY") -> ZineCard:
 	if buy_button == null:
 		buy_button = BuyButton.new(self, verb)

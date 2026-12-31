@@ -229,10 +229,6 @@
 			"seconds": 1.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_pts1_sticker_word.gd": {
-			"seconds": 0.2,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_us_english.gd": {
 			"seconds": 0.2,
 			"tier": "fast"
@@ -1949,6 +1945,10 @@
 			"seconds": 195.0,
 			"tier": "full"
 		},
+		"res://tests/unit/test_raid_backfire_leaves.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_raid_burn_row.gd": {
 			"seconds": 2.0,
 			"tier": "fast"
@@ -1968,6 +1968,14 @@
 		"res://tests/unit/test_raid_left.gd": {
 			"seconds": 55.0,
 			"tier": "full"
+		},
+		"res://tests/unit/test_raid_board_bars.gd": {
+			"seconds": 15.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_left_off.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
 		},
 		"res://tests/unit/test_picture_quality.gd": {
 			"seconds": 2.0,

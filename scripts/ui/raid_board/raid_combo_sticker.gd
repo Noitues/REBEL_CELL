@@ -88,7 +88,7 @@ func _draw() -> void:
 	draw_rect(Rect2(band.position, Vector2(band.size.x, 3)), Palette.VINYL_INK)
 	var font := Palette.display()
 	var px := UiTheme.font_px(UiTheme.TITLE)
-	var word := tr(String(_entry["name"]))
+	var word := String(_entry["name"])
 	while px > UiTheme.CAPTION and font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > band.size.x - 12.0:
 		px -= 1
 	draw_string(font, Vector2(band.position.x + 6.0, band.get_center().y + 1.5 + px * 0.38), word, HORIZONTAL_ALIGNMENT_CENTER, band.size.x - 12.0, px, Palette.VINYL_INK)

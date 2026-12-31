@@ -47,7 +47,7 @@ var hold_for: Control = null
 ## How much of the pencil was there when it began (none behind a page).
 var _left_marks := 1.0
 ## The light the room was left in (a way out starts from it).
-var _left_light := Palette.NO_TINT
+var _left_light := 1.0
 ## How much of the street's power was gone when we left.
 var _left_cut := 0.0
 var _plan: Dictionary = {}
@@ -93,7 +93,7 @@ func start(p_view: StreetRouteView, p_room: String, p_id: String) -> void:
 	var cfg := StreetRouteConfigData.shipped()
 	_plan = cfg.passages[id]
 	_common = cfg.passages["common"]
-	_left_light = view.modulate
+	_left_light = view.light_now()
 	_left_cut = view.power_cut_now()
 	_left_marks = view.overlay.modulate.a
 	view.passage_begin(room, way == Way.IN, _plan)
@@ -229,9 +229,9 @@ func _apply_in() -> void:
 	var d := _span("dim")
 	var still := float(_plan.get("still_level", _common["still_level"]))
 	# From a page over the street the light comes back as the camera sets off.
-	var whole := lerpf(_left_light.r, 1.0, minf(1.0, u * 3.0))
+	var whole := lerpf(_left_light, 1.0, minf(1.0, u * 3.0))
 	var level := whole if d <= 0.0 else (lerpf(whole, still, 0.6) if d < 0.5 else still)
-	view.modulate = Color(level, level, level)
+	view.stand_in_light(level)
 	view.passage_pool(d if _plan.has("ring") else 0.0)
 	if _plan.has("beat"):
 		_apply_elite()
@@ -261,7 +261,7 @@ func _apply_out() -> void:
 	_lay_left(near)
 	view.passage_pool(minf(view.passage_pool_now(), 1.0 - _span("pool")))
 	# The room stood dimmed behind its page: its light comes back as the camera sets off.
-	view.modulate = _left_light.lerp(Palette.NO_TINT, _span("pool"))
+	view.stand_in_light(lerpf(_left_light, 1.0, _span("pool")))
 	# The street's power comes back in two hard steps.
 	var p := _span("power")
 	view.passage_power(_left_cut * (1.0 if p <= 0.0 else (0.5 if p < 1.0 else 0.0)))
@@ -326,7 +326,7 @@ func _finish(skipped: bool) -> void:
 	if view != null and is_instance_valid(view):
 		if way == Way.IN:
 			var still := float(_plan.get("still_level", _common["still_level"]))
-			view.modulate = Color(still, still, still)
+			view.stand_in_light(still)
 			view.passage_pool(1.0 if _plan.has("ring") else 0.0)
 			# A press may end the way in anywhere: the room stands in the light it would have had.
 			view.passage_power(float(_plan.get("cut", _common["push_power"])))

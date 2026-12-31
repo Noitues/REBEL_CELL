@@ -43,9 +43,10 @@ var _lit := false  # the jet lights the truck
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
-		for ribbons: RaidBoardTrails in [trails, jet]:
-			if is_instance_valid(ribbons) and ribbons.get_parent() == null:  # no city was built: it never got there
-				ribbons.free()
+		if is_instance_valid(trails) and trails.get_parent() == null:  # no city was built: it never got there
+			trails.free()
+		if is_instance_valid(jet) and jet.get_parent() == null:
+			jet.free()
 
 
 func built(stage: RaidBoardStage) -> void:

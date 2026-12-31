@@ -48,8 +48,6 @@ def main() -> int:
             groups["settings / config"].append(f)
         elif f.startswith("content/"):
             groups["content"].append(f)
-        elif f.endswith("strings.csv"):
-            groups["text"].append(f)
     decisions = re.findall(r"^\+### (.+)$", git("diff", f"{args.since}..HEAD", "--", "docs/DECISIONS.md"), re.M)
 
     scope = []

@@ -4,7 +4,7 @@ extends Control
 ## that is not in it: on its way, beside the place picked, at the place they hold.
 
 const CREW := "CREW"
-const MARKET := "MARKET" # TR
+const MARKET := "MARKET"
 ## How far below its place a card waits that is not in the hand (px).
 const UNDER := 170.0
 
@@ -28,8 +28,6 @@ var refused := -1
 var money := 0
 ## The hand is always the people: what is bought is bought elsewhere, and only the credits stand here. Else two words turn it over, CREW and MARKET.
 var only_people := false
-## Where the hint's arrow ends beside the place that is chosen (px).
-const HINT_AT_PLACE := Vector2(-30, 26)
 ## With `only_people`: the page's doors stand over the photos, the credits behind them; without doors the credits begin the row.
 var doors := false:
 	set(on):
@@ -311,7 +309,7 @@ func tab_at(p: Vector2) -> int:
 func _tab(k: int) -> Rect2:
 	var font := Palette.display()
 	var first := font.get_string_size(CREW, HORIZONTAL_ALIGNMENT_LEFT, -1, look.tabs_px).x
-	var wide := first if k == 0 else font.get_string_size(tr(MARKET), HORIZONTAL_ALIGNMENT_LEFT, -1, look.tabs_px).x
+	var wide := first if k == 0 else font.get_string_size(String(MARKET), HORIZONTAL_ALIGNMENT_LEFT, -1, look.tabs_px).x
 	return Rect2(look.tabs_at + Vector2(0.0 if k == 0 else first + 24.0, 0), Vector2(wide, look.tabs_px + 9.0))
 
 
@@ -348,7 +346,7 @@ func _words() -> void:
 	draw_rect(room, Color(Palette.VINYL_EXTRUDE, 0.85))
 	for k in 2:
 		var r := _tab(k)
-		CityViewSigns.words(self, [CREW, tr(MARKET)][k], r.position + Vector2(0, look.tabs_px + 1.0), look.tabs_px, Palette.TEXT_HI if (k == 1) == choice.market else Palette.TEXT_LO)
+		CityViewSigns.words(self, [CREW, String(MARKET)][k], r.position + Vector2(0, look.tabs_px + 1.0), look.tabs_px, Palette.TEXT_HI if (k == 1) == choice.market else Palette.TEXT_LO)
 	var line := Rect2(_tab(0).position.lerp(_tab(1).position, on), Vector2(lerpf(_tab(0).size.x, _tab(1).size.x, on), 3))
 	draw_rect(Rect2(line.position + Vector2(0, look.tabs_px + 6.0), line.size), Palette.CELL_PINK)
 	_credits(_tab(1).end + Vector2(18, -8))
@@ -375,27 +373,27 @@ func hinting() -> bool:
 			and model.raid.is_empty() and not model.places().is_empty()
 
 
-## Where the arrow of the hint, which begins at `from`, ends: at the edge of the disc of the nearest place that can be taken and lies ahead of it.
-func hint_tip(from: Vector2) -> Vector2:
-	var best := Vector2.INF
+## The line of the hint, whose writing belongs at `at`, as `CityHintLine` lays it between the coins where they are now.
+func hint_line(at: Vector2) -> PackedVector2Array:
+	var wide := Palette.hand().get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, look.hint_px).x
+	var goals: Array[Vector2] = []
 	for id in model.places():
-		var c := marks.spot(id)
-		if c.x > from.x + look.coin * 2.0 and (best == Vector2.INF or c.distance_to(from) < best.distance_to(from)):
-			best = c
-	if best == Vector2.INF:
-		return from + Vector2(50, -48)
-	return best.move_toward(from + Vector2(20, 14), look.coin + 12.0)
+		if choice.site in [CityViewModel.NOWHERE, id]:  # to the one that is chosen, once there is one
+			goals.append(marks.spot(id))
+	return CityHintLine.lay(at, wide, goals, marks.coins(), look.coin, marks.names(), marks.never_crossed())
 
 
-## The line in marker beside the photos, underlined, with an arrow to a place: to the one chosen, once there is one.
+## The line in marker beside the photos, underlined, with an arrow to a place. While the camera moves there is none: the coins are still on their way.
 func _hint(at: Vector2) -> void:
-	var font := Palette.hand()
-	var wide := font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, look.hint_px).x
-	draw_string_outline(font, at, hint, HORIZONTAL_ALIGNMENT_LEFT, -1, look.hint_px, 8, Palette.VINYL_EXTRUDE)
-	draw_string(font, at, hint, HORIZONTAL_ALIGNMENT_LEFT, -1, look.hint_px, Palette.STICKER_SAFE)
-	var from := at + Vector2(wide + 8.0, 6)
-	var tip := hint_tip(from) if choice.site == CityViewModel.NOWHERE else marks.px(choice.site) + HINT_AT_PLACE
-	var bend := PencilShapes.chaikin(PackedVector2Array([at + Vector2(0, 9), from, from + Vector2((tip.x - from.x) * 0.55, 4.0), tip]))
+	if moves.at("cam", 1.0) < 1.0:
+		return
+	var line := hint_line(at)
+	if line.is_empty():
+		return
+	draw_string_outline(Palette.hand(), line[0], hint, HORIZONTAL_ALIGNMENT_LEFT, -1, look.hint_px, 8, Palette.VINYL_EXTRUDE)
+	draw_string(Palette.hand(), line[0], hint, HORIZONTAL_ALIGNMENT_LEFT, -1, look.hint_px, Palette.STICKER_SAFE)
+	var bend := line.slice(1)
+	var tip := bend[-1]
 	var back := (bend[-2] - tip).normalized() * 19.0
 	for w: Array in [[9.0, Palette.VINYL_EXTRUDE], [4.0, Palette.STICKER_SAFE]]:
 		draw_polyline(bend, w[1], w[0], true)

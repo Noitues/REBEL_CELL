@@ -24,7 +24,7 @@ hacks = [{
 }, {
 "id": "POWER",
 "name": "Black market",
-"text": "the HQ operative starts with 1 free POWER payload"
+"text": "the HQ operative starts with 1 free POWER sticker"
 }, {
 "id": "PLANS",
 "name": "Floor plans",

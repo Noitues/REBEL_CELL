@@ -10,11 +10,11 @@ const CORPS: Array[StringName] = [&"meridian", &"solace", &"halcyon", &"orbital"
 ## Each corporation's letterhead line under its name on the documents (ART_BIBLE §1.2 corp
 ## paper: letterhead per corp; round 21 report_doc).
 const DIVISIONS := {
-	&"meridian": "FREIGHT SECURITY  //  YARD OPERATIONS  //  CUSTOMS", # TR
-	&"solace": "PATIENT RECOVERY  //  COLLECTIONS  //  COMPLIANCE", # TR
-	&"halcyon": "CIVIC ORDER  //  PUBLIC SAFETY  //  COMPLIANCE", # TR
-	&"orbital": "GROUND SEGMENT  //  DEBRIS CONTROL  //  LICENSING", # TR
-	&"rebel_cell": "DISPATCH  //  INTERNAL AFFAIRS  //  CLEAN-UP", # TR
+	&"meridian": "FREIGHT SECURITY  //  YARD OPERATIONS  //  CUSTOMS",
+	&"solace": "PATIENT RECOVERY  //  COLLECTIONS  //  COMPLIANCE",
+	&"halcyon": "CIVIC ORDER  //  PUBLIC SAFETY  //  COMPLIANCE",
+	&"orbital": "GROUND SEGMENT  //  DEBRIS CONTROL  //  LICENSING",
+	&"rebel_cell": "DISPATCH  //  INTERNAL AFFAIRS  //  CLEAN-UP",
 }
 ## Work-order number prefix per corp (round 21: "WO 50-HC-114").
 const CODES := {&"meridian": "MF", &"solace": "SB", &"halcyon": "HC", &"orbital": "OC", &"rebel_cell": "RC"}
@@ -54,13 +54,13 @@ static func of(corporation_id: StringName) -> RaidSkin:
 
 ## The letterhead's division line, translated.
 func division() -> String:
-	return TranslationServer.translate(String(DIVISIONS.get(corporation_id, DIVISIONS[&"halcyon"])))
+	return String(DIVISIONS.get(corporation_id, DIVISIONS[&"halcyon"]))
 
 
 ## The corporation's display name in capitals ("HALCYON CIVIC"), from content.
 func corp_name() -> String:
 	var corp: Resource = RunManager.lookup().get_content(corporation_id) if RunManager != null else null
-	return (TextDb.t(corp, "display_name") if corp != null else String(corporation_id)).to_upper()
+	return (ContentText.t(corp, "display_name") if corp != null else String(corporation_id)).to_upper()
 
 
 ## M14 FOLLOW-UP: the corporation's letterhead name in capitals ("MERIDIAN FREIGHT"), from

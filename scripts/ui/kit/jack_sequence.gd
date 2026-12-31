@@ -11,10 +11,10 @@ extends Control
 ## The node group a skip hint is in (the jack's frozen frame hides it before its grab).
 const HINT_GROUP := &"entry_skip_hint"
 ## The terminal's lines (keys; %s = the two ends' names).
-const LINE_JACK := "> jack --from %s --to %s" # TR
-const LINE_ROUTE := "routing via border link ... ok" # TR
-const LINE_HANDSHAKE := "handshake ... ok" # TR
-const LINE_CONNECTED := "> CONNECTED" # TR
+const LINE_JACK := "> jack --from %s --to %s"
+const LINE_ROUTE := "routing via border link ... ok"
+const LINE_HANDSHAKE := "handshake ... ok"
+const LINE_CONNECTED := "> CONNECTED"
 ## The terminal's width at text scale 1.0 (px), its gap above the link's midpoint (px), and its
 ## lettering (px at text scale 1.0).
 const TERMINAL_W := 380.0
@@ -26,7 +26,7 @@ const RAIN_HOT := 0.2
 ## The share of the typing (from its end) the rain overlaps.
 const RAIN_LEAD := 0.35
 ## The hold's line (`%s` = the building the run builds): a CRT terminal line when the switch is slow (1.2).
-const LINE_HOLD := "routing ... building street_%s" # TR
+const LINE_HOLD := "routing ... building street_%s"
 ## The CRT hold's look (A-031 item 2, A-037, A-045): the hex dump a column of text that reads at 1:1 (glyphs >= 11 px at 1080p), its alpha
 ## the newest rows' HOLD_HEX_ALPHA fading to HOLD_HEX_OLDEST_ALPHA at the top, in the rim (accent) cyan at HOLD_HEX_VALUE of its value;
 ## 3 px scanlines, a clear rim. The glass is the terminal panel's own (NA-25b r6: no hub field to key it to).
@@ -65,14 +65,13 @@ func _init() -> void:
 	name = "JackSequence"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	visible = false
 
 
-## The terminal's lines for a jack from `from_word` to `to_word` (translated).
+## The terminal's lines for a jack from `from_word` to `to_word`.
 static func lines_for(from_word: String, to_word: String) -> PackedStringArray:
-	return PackedStringArray([TranslationServer.translate(LINE_JACK) % [from_word, to_word], TranslationServer.translate(LINE_ROUTE),
-		TranslationServer.translate(LINE_HANDSHAKE), TranslationServer.translate(LINE_CONNECTED)])
+	return PackedStringArray([String(LINE_JACK) % [from_word, to_word], String(LINE_ROUTE),
+		String(LINE_HANDSHAKE), String(LINE_CONNECTED)])
 
 
 ## Plays the sequence for `link` ({from, to: words; points: PackedVector2Array screen px; build: the Site id}); Fx's `switch`
@@ -101,7 +100,7 @@ func _begin(link: Dictionary) -> void:
 	_cover_t = 0.0
 	visible = true
 	_make_terminal(lines_for(String(link.get("from", "")), String(link.get("to", ""))))
-	_hold_line = TranslationServer.translate(LINE_HOLD) % String(link.get("build", link.get("to", "")))
+	_hold_line = String(LINE_HOLD) % String(link.get("build", link.get("to", "")))
 	_build_hold(vp)
 
 
@@ -371,7 +370,6 @@ func _make_terminal(lines: PackedStringArray) -> void:
 	_text.set_meta(&"lines", lines)
 	_text.add_theme_color_override("font_color", Palette.CELL_ACID)
 	_text.visible_characters = 0
-	_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	# The panel sets its face in _ready; measure with it now (the window is sized before then).
 	_text.add_theme_font_override(&"font", Palette.mono())
 	_text.add_theme_font_size_override(&"font_size", UiTheme.font_px(terminal.text_step))

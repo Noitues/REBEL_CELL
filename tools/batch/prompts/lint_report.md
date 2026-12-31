@@ -14,7 +14,7 @@ RC_NOTES. Produce NO patch (RC_PATCH empty, status: ok). Check, in this order:
 - R7 nondeterministic tie-breaks: iteration over a Dictionary's keys to pick a winner, `hash()`
   ordering, `sort()` without a comparator on compound items.
 - S1 missing static types; S2 non-snake_case; S3 missing `##` on public funcs; S4 rules-written
-  English that reaches the player (string literals shown in UI that are not TextDb keys).
+  English that reaches the player (string literals shown in UI).
 
 Line format: `- <path>:<line> <rule-id> <what> -> <suggested fix in under 15 words>`.
 List **violations only**: never a line for something that passes, is fine, is allowed, or that

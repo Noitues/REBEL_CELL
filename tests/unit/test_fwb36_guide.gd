@@ -6,7 +6,6 @@ extends GutTest
 
 const SEED := 2
 const MAX_MOVES := 400
-const CSV := "res://assets/text/strings.csv"
 
 var _c: FwContent = null
 var _dev: bool = false
@@ -42,18 +41,10 @@ func test_the_guide_lines_are_the_data_and_are_in_strings_csv() -> void:
 	for a in _c.guide.after:
 		want.append(String(a["line"]))
 	var have: PackedStringArray = FwGuideOverlay.words()
-	var keys: Dictionary = {}
-	var f := FileAccess.open(CSV, FileAccess.READ)
-	f.get_csv_line()
-	while not f.eof_reached():
-		var row: PackedStringArray = f.get_csv_line()
-		if row.size() > 1:
-			keys[row[0]] = row[1]
 	var distinct: Dictionary = {}
 	for line in want:
 		distinct[line] = true
 		assert_true(have.has(line), "the code lists the line '%s'" % line)
-		assert_true(keys.has(line), "strings.csv has the line '%s'" % line)
 	assert_eq(have.size(), distinct.size(), "no other line is listed")
 
 

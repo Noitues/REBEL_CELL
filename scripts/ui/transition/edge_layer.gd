@@ -48,7 +48,6 @@ func _init() -> void:
 	m.shader = SHADER
 	material = m
 	says.name = "EdgeSays"
-	says.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	says.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	says.visible = false
 	add_child(says)

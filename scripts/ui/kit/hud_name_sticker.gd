@@ -20,12 +20,11 @@ var fx: StickerFx = null
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
-	tooltip_auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	material = HudSkin.vinyl_material()
 	fx = StickerFx.wear(self, _paint)
 
 
-## Shows "<name> // <class>" (both already translated); one word when they are the same.
+## Shows "<name> // <class>"; one word when they are the same.
 ## S-COMBAT-HUD (parity CMB-08): an operative still on the class's own numbered name
 ## ("Breaker 1") reads as its cell designation, "CELL-1 // BREAKER" (the concept's
 ## "CELL-9 // BREAKER"; it read "BREAKER 1 // BREAKER", the class word twice); `cell_word`

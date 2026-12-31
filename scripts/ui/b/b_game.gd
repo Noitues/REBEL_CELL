@@ -73,9 +73,9 @@ static func fight_cover_size() -> Vector2:
 ## NB1w: every notebook cover the game shows, painted on a thread at its real size (the first ROSTER / ARCHIVE / SLAP STACK opening then has no
 ## 0.3 - 0.5 s hitch). Not before the title is seen: painted while the game loads they held its first picture up for as long as they took.
 static func warm_covers() -> void:
-	var covers: Array[Array] = [ClosedNotebook.cover_of(TranslationServer.translate("ROSTER"), NotebookCoverArt.STYLE_ROSTER, NotebookLook.shared().closed_size)]
+	var covers: Array[Array] = [ClosedNotebook.cover_of("ROSTER", NotebookCoverArt.STYLE_ROSTER, NotebookLook.shared().closed_size)]
 	covers.append_array((_res(HQ_PATH) as GDScript).call("covers"))
-	covers.append(ClosedNotebook.cover_of(TranslationServer.translate("SLAP STACK"), NotebookCoverArt.STYLE_ROSTER, fight_cover_size()))
+	covers.append(ClosedNotebook.cover_of("SLAP STACK", NotebookCoverArt.STYLE_ROSTER, fight_cover_size()))
 	NbCoversAhead.start(covers)
 
 
@@ -275,8 +275,8 @@ func _build_top() -> void:
 	_status.name = "Status"
 	_status.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.BASE_SIZE))
 	_top.add_child(_status)
-	for pair in [[tr("SAVE"), save_game], [tr("LOAD"), load_game], [tr("RESTART FIGHT"), restart],
-			[tr("LOG [F4]"), toggle_log]]:
+	for pair in [["SAVE", save_game], ["LOAD", load_game], ["RESTART FIGHT", restart],
+			["LOG [F4]", toggle_log]]:
 		var b := Button.new()
 		b.text = pair[0]
 		GlassPanel.style_chip(b)
@@ -397,11 +397,11 @@ func _build_log() -> void:
 	var v := VBoxContainer.new()
 	_log_panel.add_child(v)
 	var head := Label.new()
-	head.text = tr("SESSION LOG (dev)")
+	head.text = "SESSION LOG (dev)"
 	v.add_child(head)
 	_dev_line = LineEdit.new()
 	_dev_line.name = "DevMove"
-	_dev_line.placeholder_text = tr("raw move id, Enter applies (dev)")
+	_dev_line.placeholder_text = "raw move id, Enter applies (dev)"
 	_dev_line.text_submitted.connect(func(t: String) -> void:
 		_dev_line.clear()
 		apply_intent(t.strip_edges()))
@@ -594,10 +594,10 @@ func save_game(quiet: bool = false) -> bool:
 	if not BSaveFile.write_atomic(save_path, BCampaignSave.to_text(BCampaignSave.save(gs))):
 		SignalBus.save_failed.emit(save_path, FileAccess.get_open_error())  # NOT SAVED, whoever asked for it
 		if not quiet:
-			_msg.text = tr("The save could not be written.")
+			_msg.text = "The save could not be written."
 		return false
 	if not quiet:
-		_msg.text = tr("Saved.")
+		_msg.text = "Saved."
 	return true
 
 
@@ -626,7 +626,7 @@ func log_folder() -> String:
 func load_game() -> bool:
 	var key := loader.ask_saved(save_path)
 	if key == "":
-		_msg.text = tr("No save yet.")
+		_msg.text = "No save yet."
 		return false
 	return _bring(key, false)
 
@@ -776,7 +776,7 @@ func restart() -> void:
 		if autosave:
 			save_game(true)
 	else:
-		_msg.text = tr("Restart works inside a fight or a raid.")
+		_msg.text = "Restart works inside a fight or a raid."
 
 
 func toggle_log() -> void:
@@ -789,7 +789,7 @@ func toggle_log() -> void:
 static func status_unbanked(c: BCampaignState) -> String:
 	if c.street == null or c.street.unb_credits <= 0:
 		return ""
-	return "   " + (TranslationServer.translate("+%d UNBANKED") % c.street.unb_credits)
+	return "   " + ("+%d UNBANKED" % c.street.unb_credits)
 
 
 ## HUD1: gives `c` the room under the HUD bar at one height constant: the frame the screens were laid out for (this root's
@@ -827,19 +827,19 @@ static func fill_hud(bar: HudBar, g: BCampaignSession, in_run: bool = true, heat
 	var run: Dictionary = run_health(g) if in_run else {}
 	if not run.is_empty():
 		var op: BOperativeState = g.ss.runner()
-		items.append([TextDb.mark("OPERATIVE"), str(int(run["hp"])), "/%d" % int(run["max"]),
-			(TranslationServer.translate("%s: operative integrity %d / %d") % [op.cs if op != null else "?", int(run["hp"]), int(run["max"])]), "hp"])
-		caps.append([0, (op.cs if op != null else "NETRUN").to_upper(), TranslationServer.translate("The runner on this netrun.")])
+		items.append(["OPERATIVE", str(int(run["hp"])), "/%d" % int(run["max"]),
+			("%s: operative integrity %d / %d" % [op.cs if op != null else "?", int(run["hp"]), int(run["max"])]), "hp"])
+		caps.append([0, (op.cs if op != null else "NETRUN").to_upper(), "The runner on this netrun."])
 	if run.is_empty():  # M4FIX: one health number per mode: a netrun shows only the operative's integrity, HQ integrity belongs to the map and raids
-		items.append([TextDb.mark("HQ"), str(c.hq_hp), "/%d" % c.hq_max, TranslationServer.translate("HQ integrity: at 0 the campaign is lost."), "home"])
+		items.append(["HQ", str(c.hq_hp), "/%d" % c.hq_max, "HQ integrity: at 0 the campaign is lost.", "home"])
 	var unb: int = c.street.unb_credits if c.street != null and in_run else 0
 	# RS1b pass 10 (judge raid_ig13: "CREDITS 0 beside RAID BUDGET 35 reads as a contradiction"): in a raid the bar's
 	# chip is the campaign's BANKED credits; the shelf's RAID BUDGET is the raid's own purse
 	var cr_word: String = "CREDITS"  # designer 11-17: the HUD shows the same things on every screen; the raid budget has its own name (RH2)
-	items.append([TextDb.mark(cr_word), str(c.credits), ("+%d" % unb) if unb > 0 else "",
-		(TranslationServer.translate("Credits banked: %d.") % c.credits) + ((" %d more are unbanked until the netrun ends." % unb) if unb > 0 else ""), "banked"])
-	items.append([TextDb.mark("CREW"), str(c.crew.size()), "/%d" % g.roster_cap(),
-		TranslationServer.translate("Crew: operatives alive (captured ones count) of the crew places."), "crew"])
+	items.append([cr_word, str(c.credits), ("+%d" % unb) if unb > 0 else "",
+		("Credits banked: %d." % c.credits) + ((" %d more are unbanked until the netrun ends." % unb) if unb > 0 else ""), "banked"])
+	items.append(["CREW", str(c.crew.size()), "/%d" % g.roster_cap(),
+		"Crew: operatives alive (captured ones count) of the crew places.", "crew"])
 	var dim: Array[StringName] = []
 	if c.screen == BCampaignState.SCREEN_OPS:
 		dim.append(StatIcon.CREW)  # OP1: the crew joins at START
@@ -901,7 +901,7 @@ func refresh() -> void:
 	if c.street != null and not view is BCityPage:
 		BCityPage.remember(gs)
 	AudioEvents.music_for_screen(String(c.screen))  # M1AUDIO: one bed per screen context
-	_status.text = (tr("SEED %d") % c.seed) if dev_strip else ""
+	_status.text = ("SEED %d" % c.seed) if dev_strip else ""
 	_tell_panels()
 	fill_hud(hud, gs, true, ending.heat_told(c.heat))
 	if gs.get_instance_id() != _hud_prev_gs:  # another campaign: its numbers stand at once
@@ -1284,6 +1284,10 @@ func _set_view(sc: Script) -> void:
 			(view as BCityPage).raid_requested.connect(func() -> void:
 				_panel_place.hq = Callable()  # no table and no MARKET over a raid: its HQ tab is the page of the notebook
 				(view as BCityPage).play_raid())
+			(view as BCityPage).raid_noted.connect(func(left: Dictionary) -> void:
+				gs.raid_left = left
+				if autosave:
+					save_game(true))
 			(view as BCityPage).raid_done.connect(refresh)
 			(view as BCityPage).in_street.connect(refresh)
 			(view as BCityPage).round.sent.connect(_runner_goes)

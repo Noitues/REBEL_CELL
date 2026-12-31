@@ -26,7 +26,7 @@ func test_the_shrink_rule_holds_for_every_enemy_name() -> void:
 	var seen: int = 0
 	for id: String in _c.enemies.keys():
 		var e: FwEnemyData = _c.enemies[id]
-		var text: String = TextDb.t(e, "display_name")
+		var text: String = ContentText.t(e, "display_name")
 		var fit: Dictionary = FwFightHeader.name_fit(text)
 		var w44: float = FwFightHeader.advance(text, FwKit.font_for("Anton"), float(nm["size_px"]), float(nm["track_px"]))
 		if known.has(text):

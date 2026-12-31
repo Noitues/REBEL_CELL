@@ -27,7 +27,6 @@ func _init(head: String, p_options: Array[Dictionary], at: int = 0) -> void:
 		add_child(l)
 	for b: Button in [_less, value, _more]:
 		TitlePaper.as_line(b)
-		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		add_child(b)
 	_less.name = "Less"
 	_less.text = "<"
