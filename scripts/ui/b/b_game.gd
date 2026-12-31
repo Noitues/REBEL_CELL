@@ -889,7 +889,8 @@ func refresh() -> void:
 	_tell_panels()
 	fill_hud(hud, gs, true, ending.heat_told(c.heat))
 	_hud_changes({&"credits": c.credits, &"crew": c.crew.size(), &"heat": c.heat}, gs.get_instance_id())
-	card.show_run(int(gs.run_health().get("hp", 0)), gs.free_losses(), c.credits, c.street.unb_credits if c.street != null else 0)
+	var runner := c.op(c.street.op) if c.street != null else null
+	card.show_run(runner.cs if runner != null else "", int(gs.run_health().get("hp", 0)), gs.free_losses(), c.credits, c.street.unb_credits if c.street != null else 0)
 	hud.visible = c.screen != BCampaignState.SCREEN_END and not _barless()  # the end screen carries its own bar (the same fill)
 	_top.visible = c.screen != BCampaignState.SCREEN_END  # ... and the dev strip would sit over it
 	var on_city: bool = _city_or(view_of(c.screen)) == BCityPage

@@ -53,6 +53,7 @@ func _ready() -> void:
 	await _look("street" if to == "" else "again")
 	if _args.get("want", "") == "new":
 		_game.stage.view.set_base_view(StreetRouteRules.View.OVERVIEW)
+		await _wait(LOOKS * 3.0)  # the TARGET is written by then
 		await _look("overview")
 		_game.stage.view.set_base_view(StreetRouteRules.View.DECISION)
 		await _wait(LOOKS)

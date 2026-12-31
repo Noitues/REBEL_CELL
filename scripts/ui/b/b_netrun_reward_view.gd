@@ -375,6 +375,7 @@ func _row(pg: Control, i: int, e: Dictionary, y: float, h: float) -> float:
 	var take: VerbSticker = BVerb.sticker(tr("TAKE"), VerbSticker.Fill.YELLOW, TAKE_PX)
 	take.name = "Move_nr_take_%d" % i
 	take.set_meta("move", "nr:take:%d" % i)
+	take.lock_outside = true
 	take.disabled = gs.c.credits < price or (kind == "op" and gs.c.crew.size() >= gs.roster_cap())
 	if take.disabled:
 		UiTip.note(take, tr("Roster full: sell an operative.") if kind == "op" and gs.c.crew.size() >= gs.roster_cap() else tr("Not enough credits."))

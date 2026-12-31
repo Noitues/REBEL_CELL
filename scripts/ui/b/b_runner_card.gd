@@ -14,6 +14,7 @@ const LOOSE_GAP := 10.0
 var _plate: Control = null
 var _marks: Control = null
 var _value: Label = null
+var _who: Label = null
 var _shields: int = 0
 var _credits: int = 0
 var _loose: int = 0
@@ -31,6 +32,9 @@ func _ready() -> void:
 		var l := FwFightUi.plate_label(op.get(row[0], {}))
 		l.text = row[1]
 		_plate.add_child(l)
+		if row[0] == "title":
+			_who = l
+			_who.name = "Who"
 	_value = FwFightUi.plate_label(op.get("value", {}))
 	_value.name = "Integrity"
 	_plate.add_child(_value)
@@ -42,8 +46,9 @@ func _ready() -> void:
 	_fit()
 
 
-## The runner's integrity and free losses, the credits banked and those that are not yet.
-func show_run(integrity: int, shields: int, credits: int, loose: int) -> void:
+## Runner `who` (as the crew calls them; empty: OPERATIVE), their integrity and free losses, the credits banked and those that are not yet.
+func show_run(who: String, integrity: int, shields: int, credits: int, loose: int) -> void:
+	_who.text = who.to_upper() if who != "" else "OPERATIVE"
 	_value.text = str(integrity)
 	_shields = shields
 	_credits = credits
