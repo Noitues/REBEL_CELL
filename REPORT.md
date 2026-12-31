@@ -1,3 +1,26 @@
+# ed672354e: FINISHED (31 December) - on hub 1df95d010 (batches 29 and 30 were not on the hub branch yet)
+
+**Holding STEP.** A small white tab with a double arrow sits at STEP's corner (`films/bh10_step.png`) while nobody of theirs is near one of our pieces or the site and nothing is asked. Held, STEP stays pressed in and they walk on; it lets go by itself. By hand: 8 steps in 3.5 s. With all four hurt: 32 s to the end, was 38.
+
+**After the last step.** Their report is now written while the scene at the door plays; nothing of the scene is cut.
+
+| | until NEXT | NEXT to the first offer | together |
+|---|---|---|---|
+| usual raid | 1.3 to 2.2 s (was 2.2 in the one measured) | 1.2 s | 2.5 to 3.4 s |
+| first raid, somebody caught | 4.7 s (was 6.5) | 1.2 s | **5.9 s, over your 4** |
+
+The last one is the scene itself (3.4 s for whoever is caught). A press ends it at once. To get below 4 the scene would have to be shorter: **your decision.** The 5 to 10 s I reported before had about 2.3 s of my tool's own waiting in it.
+
+**The mast's cards and HQ:** four raids with a mast by hand (seeds 8, 9, 12, 15). The tool now watches it in every picture: they never lay over HQ.
+
+**One press or two on the street:** I leave two. The first shows the end of what plays, which has its own test, and after it the camera goes up by itself.
+
+**The raid by hand** has `--hold` now. I touched `raid_live_by_hand.gd`, `city_raid_by_hand.gd` and `game_raid_by_hand.gd`; your ENDED WHAT PLAYED is in another file of the tool, so it should merge.
+
+**Tests:** 14 scripts, 204 tests, 0 failing, among them the won and the lost raid by hand. One check moved in `test_raid_end`: the red cross falls as the report is written, no longer before it. The full suite was not run. No new film.
+
+---
+
 # 6d7158b19: FINISHED (31 December) - on hub 446b3f84e; five more raids by hand
 
 **Two faults a player hits, please take them soon:**
