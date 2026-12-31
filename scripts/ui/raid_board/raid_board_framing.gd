@@ -4,7 +4,7 @@ extends RefCounted
 ## walk, them, the ways they still have and the site. It draws nearer slowly as they come, and stays where it is as long as that is good enough. The
 ## player can have the whole raid instead (`whole`).
 
-## The player wants to see all of it.
+## The player wants to see all of it, until they turn the wheel back.
 var whole := false
 var _look: RaidBoardLookData
 var _stage: RaidBoardStage

@@ -384,6 +384,7 @@ func test_a_heap_makes_way_for_what_is_yours() -> void:
 	for q: Array in [["panic", 2, 6, 0.35], ["marketday", 4, 5, 0.6]]:  # at a MARKET DAY two corners side by side are jammed
 		var view := _view(q[0], q[1])
 		view.event.off = true
+		view.framing.whole = true  # where the streets are closest
 		for i in range(q[1] + 1, q[2] + 1):
 			view.show_frame(i)
 			for t in 24:
@@ -402,7 +403,7 @@ func test_a_heap_makes_way_for_what_is_yours() -> void:
 			for o in view.model.corners.size():
 				if o != c and view.model.street_between(c, o) >= 0:
 					assert_lte(gone.length(), (view.model.corners[c] + gone).distance_to(view.model.corners[o]) + 0.01, "%s: heap %d is still at its own corner" % [q[0], c])
-		assert_gt(before, 10.0, "%s: something was covered" % q[0])  # less than in the picture of the whole raid: the streets are further apart in this one
+		assert_gt(before, 20.0, "%s: something was covered" % q[0])
 		assert_lt(after, before * float(q[3]), "%s: and is not" % q[0])
 		assert_eq(marks.heaps.ours(), mine, "it never moves")
 		var were := marks.heaps.goes.duplicate()

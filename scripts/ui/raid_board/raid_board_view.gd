@@ -378,8 +378,6 @@ func show_frame(i: int, jump: bool = false) -> void:
 	_index = clampi(i, 0, model.frames.size() - 1)
 	_frame = model.frames[_index]
 	_know(i, jump)
-	if before.is_empty() or _frame["did"] in ["step", "start"]:
-		framing.whole = false
 	_frame_map(jump)
 	pick.clear()
 	_over_waits = false
