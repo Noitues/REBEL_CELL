@@ -1,5 +1,32 @@
 # Report: fight (newest first)
 
+## For batch 31: `b18919c40` on `claude/helper-fight`: the fight, VICTORY and the page after it, with your seven points of 18:43
+
+It lies on the hub as of `3aed80c93` (batch 30, merged plainly; the clean-up script was not run). It replaces `45b89fb3b` of the entry below; what that entry says still holds but for the points here.
+
+| Your point | Now |
+|---|---|
+| 1 one rule for all wedges | A number = it acts, "1" too. Quiet at rest, full under a needle. A red stroke = jammed, and no number beside it any more. **On the page's small wheel there are no numbers at all:** the critic's plan takes them off the won wheel, so nothing there can be misread |
+| 2 jam | The stroke; the small JAM chip only when it outlasts this turn, with the turns left after it |
+| 3 VICTORY | On its strip above the hub, clear of the score |
+| 4 the page | Health lost: a small heart and the number beside the wheel (`states/page_hurt`). One figure for credits, what was stolen; the runner's card shows none then. So that nobody pays blind, pointing at REROLL says "You have $N." |
+| 5 black disc | The hub is dark blue, on the page and at VICTORY. In the running fight it is black as approved |
+| 6 shop | TAKE out of reach is darker |
+| 7 too dear | The cost is red, the rest of the sticker fades |
+| SKIP | Goes on at once |
+| POWER hack | At no site of a new campaign |
+
+**What the POWER hack changes:** the site that would have had it gives no hack. Four of the five chains have one now and the HQ still wants three, so the choice of chains is a little narrower. The save says `powerHack` (an added key, no new format); a campaign begun before keeps its hack.
+**Uniques:** the sentence about max health is not shown any more (raidend's text is in).
+**The first arrow's line in the guide:** I left it to firstnight; their anchor from batch 30 is unchanged.
+**Level 1 again:** 39% for the bot that buys and takes what fits its deck, 35% for the one that only buys so, 33% for the dearest first, 36% for the one that buys nothing. 108 streets each, so these are the same within chance. The table over all levels is in the entry below.
+
+**Pairs:** `victory`, `page` and `shop` have the newest picture on the new side; the sides and the key are as in the entry below. `fight_turn_2_x/_y` is the running second turn with red needles that you asked for. Both `fight` pairs were taken before points 1 and 2; only the jammed wedges look different since (`states/jammed`). At the top right the old side has the old buttons.
+
+**Tests:** wide run of all groups on `194feb741`: green but for `test_playtest_tools` (Windows only). After it one commit (the heart's size); the tests of the page, the card and the wheel were run again: green.
+
+**Open, nothing waits for it:** stronger goods for the shop: a proposal as a table with bot numbers before anything is changed? Shall another site get a hack in the POWER one's place?
+
 ## The critic's points are built, batch 30 is joined, pairs X / Y are there: `45b89fb3b` on `claude/helper-fight`
 
 **The ten rows:** `7db1eef1c` holds all ten, and it is in batch 30 already. `45b89fb3b` lies on top of the hub as of `3aed80c93`.
