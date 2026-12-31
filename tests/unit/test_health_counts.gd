@@ -76,3 +76,20 @@ func test_a_heal_is_whole_integrity() -> void:
 				s.hp = FwStreetAdapter.hp_of(left, s.max_hp, full)
 				gs.ss.heal_run(told[0])
 				assert_eq(gs.run_health()["hp"], mini(full, left + told[1]), "%s %d of %d, heal %d" % [cls, left, full, told[0]])
+
+
+func test_a_heal_is_told_as_the_bar_shows_it() -> void:
+	for on: bool in [false, true]:
+		for cls: String in ["FIXER", "HACKER", "GUNNER"]:
+			var gs := _out(cls, 2, on)
+			var s := gs.c.street
+			for hp in range(1, s.max_hp + 1):
+				for n: int in [5, 6]:
+					s.hp = hp
+					var told := gs.ss.heal_gives(n)
+					var had: int = gs.run_health()["hp"]
+					assert_eq(s.hp, hp, "asking heals nobody")
+					gs.ss.heal_run(n)
+					assert_eq(gs.run_health()["hp"], had + told, "%s %d of %d, heal %d" % [cls, hp, s.max_hp, n])
+			assert_eq(gs.ss.heal_gives(6), 0, "nothing at full health")
+			assert_eq(BEventPage.effect_text({"verb": "HEAL", "n": 6}, gs.ss), "heal 0")

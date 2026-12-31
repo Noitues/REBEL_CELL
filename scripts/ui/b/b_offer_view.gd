@@ -455,7 +455,7 @@ func _patch_roll(board: Control, o: StreetOfferState) -> void:
 ## "Need 20 Credits" (the real price, designer ruling) for a credits refusal, else "".
 ## What a patch heals, in the integrity the runner's card and the fight count.
 func _patch_gives() -> int:
-	return roundi(gs.K.lv("patchHeal") * FwStreetAdapter.integrity_per_health(gs.c.street))
+	return gs.ss.heal_gives(gs.K.lv("patchHeal"))
 
 
 func _need(why: Dictionary) -> String:
@@ -481,7 +481,7 @@ func _read_of(w: String, x: String) -> Dictionary:
 			var d: BCardData = K.card(x)
 			if d == null:
 				return {}
-			var text: String = BCardText.plain(TextDb.t(d, "text_base"), BCardText.glossary())
+			var text: String = BCardText.of(d)
 			return {"name": card_name(x), "sub": d.kind, "text": text, "price": PriceRules.hag(gs.c, PriceRules.card_price(x, K)), "free": _free,
 				"need": _need(gs.ss.shop_why("buy", x))}
 		"buyimp":
