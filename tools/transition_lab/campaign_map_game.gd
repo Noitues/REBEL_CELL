@@ -4,6 +4,8 @@ extends "res://tools/transition_lab/doors_today.gd"
 ##   --edge=PAGES: the city, NETWORK, TO THE CITY, the market, a raid at hand
 ##   --edge=LEFT: a run is left in its street and taken up again, then it is lost
 ##   --edge=START: title, OVERTHROW, the page of choices, START, the city
+##   --edge=LOST: the campaign is lost on the city, its file, MAIN MENU, the dark title, OVERTHROW, START     --edge=WON: won, MAIN MENU
+##   --edge=AGAIN: won, NEW CAMPAIGN on the file     --edge=FILE: a lost campaign is opened from the slots of the dark title, and closed
 ##   bash tools/cloud/render.sh out.avi 20 res://tools/transition_lab/campaign_map_game.tscn -- --edge=MAP
 
 const THINKS := 0.9
@@ -151,3 +153,74 @@ func _start() -> void:
 	_say("START")
 	(t.find_child("CampaignPage", true, false) as CampaignPage).start.pressed.emit()
 	await _arrived(RunManager.HQ_SCENE, 5.0)
+
+
+func _over(outcome: CampaignState.Outcome) -> Node:
+	CityCampaignMap.forced = true
+	_save(false)
+	var hq: Node = await _open(RunManager.HQ_SCENE)
+	await _stay(0.8)
+	DemoSetup.end_campaign(RunManager.campaign, outcome)
+	RunManager.autosave()
+	_say("it is over")
+	hq.show_end()
+	await _lies(hq)
+	return hq
+
+
+func _lies(hq: Node) -> void:
+	while hq.city_end == null or hq.city_end.file == null or hq.city_end.file.motion_running():
+		await get_tree().process_frame
+	_say("the file lies")
+	await _stay(1.0)
+
+
+func _start_from(t: Node) -> void:
+	while t.panel_name != "new":
+		await get_tree().process_frame
+	await _stay(1.6)
+	_say("START")
+	(t.find_child("CampaignPage", true, false) as CampaignPage).start.pressed.emit()
+	await _arrived(RunManager.HQ_SCENE, 3.5)
+
+
+func _lost() -> void:
+	var hq := await _over(CampaignState.Outcome.LOST)
+	_say("MAIN MENU")
+	hq.city_end.file.main_menu_pressed.emit()
+	var t := await _arrived(RunManager.TITLE_SCENE, 4.5)
+	_say("OVERTHROW")
+	t.choose_campaign(SLOT)
+	await _start_from(t)
+
+
+func _won() -> void:
+	var hq := await _over(CampaignState.Outcome.WON)
+	_say("MAIN MENU")
+	hq.city_end.file.main_menu_pressed.emit()
+	await _arrived(RunManager.TITLE_SCENE, 4.0)
+
+
+func _again() -> void:
+	var hq := await _over(CampaignState.Outcome.WON)
+	_say("NEW CAMPAIGN")
+	hq.city_end.file.new_campaign_pressed.emit()
+	await _start_from(await _arrived(RunManager.TITLE_SCENE, 0.5))
+
+
+func _file() -> void:
+	CityCampaignMap.forced = true
+	_save(false)
+	DemoSetup.end_campaign(RunManager.campaign, CampaignState.Outcome.LOST)
+	RunManager.autosave()
+	RunManager.reset()
+	var t: Node = await _title(1.5)
+	t.show_slots()
+	await _stay(1.0)
+	_say("LOAD")
+	t.load_slot(SLOT)
+	var hq := await _arrived(RunManager.HQ_SCENE, 0.0)
+	await _lies(hq)
+	_say("MAIN MENU")
+	hq.city_end.file.main_menu_pressed.emit()
+	await _arrived(RunManager.TITLE_SCENE, 3.0)

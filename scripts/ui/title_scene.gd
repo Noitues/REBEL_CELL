@@ -128,6 +128,8 @@ func _ready() -> void:
 	if TitleCity.takes() and not CyberdeckBackground.city_2d_demo(OS.get_cmdline_user_args()):
 		city = TitleCity.new()
 		_bridge = RunBridge.under_way()
+		city.ending = _bridge.ending if _bridge != null else ending_now()
+		city.home_light = _bridge.last_light if _bridge != null else 0.0
 		city.open(self, _bridge.model if _bridge != null else null, _bridge != null)
 		if _bridge != null:
 			_bridge.give(city)
@@ -246,13 +248,31 @@ func _ready() -> void:
 		_after_city()
 
 
+## How the campaign played last ended: the city has the light it left, until another one is saved.
+static func ending_now() -> TitleCity.Ending:
+	var slot := RunManager.latest_slot()
+	match RunManager.slot_summary(slot).get("state", "") if slot != "" else "":
+		"won":
+			return TitleCity.Ending.WON
+		"lost", "abandoned":
+			return TitleCity.Ending.LOST
+	return TitleCity.Ending.NONE
+
+
 ## The city stands before the title is shown on it.
 func _after_city() -> void:
 	scrim.hide()
 	for c: CanvasItem in [margin, ticker]:
 		c.modulate.a = 0.0
 	if _bridge != null:  # we are still on the way home from a run
+		var again := _bridge.again
 		await _bridge.landed
+		if again != "":  # NEW CAMPAIGN was pressed on the file: no menu between them
+			_panel.hide()
+			for c: CanvasItem in [margin, ticker]:
+				c.modulate.a = 1.0
+			choose_campaign(again)
+			return
 	else:
 		for i in 2:
 			await RenderingServer.frame_post_draw
@@ -420,12 +440,12 @@ func show_main() -> void:
 	plan.add_child(rows)
 	left.add_child(plan)
 	verbs.clear()
-	var latest := continue_slot if continue_slot != "" else RunManager.latest_slot()
+	var latest := continue_slot if continue_slot != "" else RunManager.latest_slot(true)
 	var summary := RunManager.slot_summary(latest) if latest != "" else {}
-	var cont_line := slot_text(latest, summary) if not summary.is_empty() else tr("no saved campaign yet")
+	var cont_line := slot_text(latest, summary) if not summary.is_empty() else tr("no saved campaign yet") if RunManager.latest_slot() == "" else "no campaign is running"
 	var breach := _verb(rows, "BREACH", VerbSticker.Fill.PINK, -1, "Continue", cont_line,
 		(func() -> void: load_slot(latest)) if not summary.is_empty() else Callable(),
-		"%s\n%s" % [tr("Pick up the campaign saved most recently."), slot_words(latest, summary)] if not summary.is_empty() else tr("No campaign is saved yet: OVERTHROW starts one."))
+		"%s\n%s" % [tr("Pick up the campaign saved most recently."), slot_words(latest, summary)] if not summary.is_empty() else tr("No campaign is saved yet: OVERTHROW starts one.") if RunManager.latest_slot() == "" else "The last campaign is over: OVERTHROW starts another.")
 	breach.name = "Breach"
 	_verb(rows, "SIMULATE", VerbSticker.Fill.GLITCH, -1, "Tutorial", tr("a practice run in a simulated net"), start_tutorial,
 		tr("A guided first fight in a simulated net.")).name = "Simulate"
@@ -1109,9 +1129,21 @@ func new_in_slot(slot: String) -> void:
 	_to_hq(null)
 
 
+## To the city view; a campaign that is over opens where the camera stands, and its file takes the camera on.
+func _fly_to_hq() -> bool:
+	if not RunManager.campaign.is_over():
+		city.begins = true
+		return RunBridge.to_city(self, city, CityCampaignMap.now().model)
+	if not RunBridge.across(self, RunManager.HQ_SCENE):
+		return false
+	RunBridge.under_way().ending = city.ending
+	RunBridge.under_way().last_light = city.home_light
+	return true
+
+
 ## The HQ scene, without a word of loading: the page goes, `verb` (null: none) is used up, and what is left stands still until the HQ has drawn itself.
 func _to_hq(verb: VerbSticker) -> void:
-	if city != null and CityCampaignMap.is_on() and RunBridge.to_city(self, city, CityCampaignMap.now().model):
+	if city != null and CityCampaignMap.is_on() and _fly_to_hq():
 		panel_name = "flight"
 		if verb != null:
 			StickerUsed.play(self, verb)
@@ -1162,7 +1194,7 @@ func choose_campaign(slot: String) -> void:
 		return
 	RunManager.save_slot = slot
 	RunManager.reset()
-	if panel_name == "main" and is_instance_valid(verbs[2]):
+	if panel_name == "main" and is_instance_valid(verbs[2]) and verbs[2].is_visible_in_tree():
 		StickerUsed.play(self, verbs[2])
 	if city == null:
 		_page_for = slot
@@ -1214,7 +1246,7 @@ func start_campaign(plan: Dictionary) -> void:
 		return
 	FirstNight.expect(RunManager.profile.campaigns_started == 0)
 	Fx.hold_saved(true)  # not into the picture that is held
-	if city != null:
+	if city != null and city.ending == TitleCity.Ending.NONE:  # otherwise it goes with the camera
 		city.world.drop_fronts(HqFacts.everywhere())  # the last light that ran through the city was the ended campaign's
 	RunManager.new_campaign(plan["seed"], plan["corporation"], plan["ice"], plan["home"], plan["runner"])
 	_to_hq((_panel.find_child("CampaignPage", true, false) as CampaignPage).start)
@@ -1242,6 +1274,7 @@ func _down_to_run() -> bool:
 		return false
 	var verb: VerbSticker = verbs[0] if panel_name == "main" else null
 	var from := verb.get_global_rect().get_center() if verb != null else size * 0.5
+	city.begins = true
 	if not RunBridge.down(self, city, from):
 		return false
 	panel_name = "flight"
