@@ -262,6 +262,8 @@ func validate() -> PackedStringArray:
 		errors.append("raid: range_part, swarm_part and fuse are at least 1")
 	if haggle < 0:
 		errors.append("raid: haggle is paid out, never taken")
+	if out_worth < 1 or wall_worth < 1:
+		errors.append("raid: a unit out and a wall are worth something")
 	var by_raid := {
 		"evidence": evidence, "hard_evidence": hard_evidence, "full": full, "troopers": troopers, "extra": extra,
 		"hard_extra": hard_extra, "wave_troopers": wave_troopers, "wave_specials": wave_specials, "more_traps": more_traps,

@@ -21,7 +21,9 @@ Why a piece may not go somewhere, and who a trap leaves out, were there already 
 
 **Schema:** one number more in `raid_b.tres`, `wall_worth` 10 (the order of the combos on the last sheet).
 
-**With this every chapter of RAID_RULES that is a rule is in the core.** What I would do next unless you say otherwise: help cityraid put these on the board, or make the search for RUN's stops faster still (up to 6 s at the worst stop of a late raid; it runs beside the game).
+**Two sentences of the page are still only there:** how many roadblocks in hand belong to which site or ground, and "this one waits for the next planning". They change no rule; the numbers are in the state. Otherwise every chapter of RAID_RULES that is a rule is in the core.
+
+What I would do next unless you say otherwise: help cityraid put these on the board, or make the search for RUN's stops faster still (up to 6 s at the worst stop of a late raid; it runs beside the game).
 
 ## 2026-12-31: J2.13 is in the port
 
