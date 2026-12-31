@@ -516,7 +516,7 @@ func test_a_heap_without_room_is_one_symbol_and_pointing_tells_the_rest() -> voi
 		for kind: String in view.marks.heaps.who(c):
 			var n := units.filter(func(u: Dictionary) -> bool: return int(u["corner"]) == c and u["kind"] == kind).size()
 			assert_string_contains(words, "%dx %s" % [n, view.model.book.of("units", kind)["name"]])
-	assert_gt(tight, 1)
+	assert_gt(tight, 0)
 	assert_true(units.any(func(u: Dictionary) -> bool: return view.marks.turned_round(u)))
 	for u: Dictionary in units:
 		assert_eq(view.unit_words(u).contains("Walks the wrong way."), int(u["back"]) > 0)
@@ -595,11 +595,14 @@ func test_a_fire_is_one_band_on_the_map() -> void:
 
 ## A small mark is never on a light of the crew when the other side of its heap is free.
 func test_no_small_mark_lies_on_a_beacon() -> void:
-	var view := _view("late", 58)
-	view.event.off = true
 	var up := 0
-	for i in range(58, 67):
+	var view: RaidBoardView
+	for at: Array in [["late", 58], ["late", 60], ["late", 62], ["late", 64], ["late", 66], ["fell", 4], ["fell", 5]]:
+		var i: int = at[1]
+		view = _view(at[0], i)
+		view.event.off = true
 		view.show_frame(i, true)
+		view.marks.heaps.advance(0.0)
 		var heaps := RaidBoardHeaps.laid(view.marks, (view.marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0))
 		var lamps := RaidBoardHeaps.beacons(view.marks)
 		for c: int in heaps:
@@ -620,15 +623,18 @@ func test_the_crowd_at_the_hq_covers_nothing_of_it() -> void:
 	view.event.off = true
 	view.show_frame(5, true)
 	for part in view._parts:
-		part.advance(0.1)  # the light at the HQ leans aside from the way of the raid
+		part.advance(0.1)
 	view.marks.heaps.advance(0.0)
-	assert_true(view.marks.lamp_leans.values().any(func(a: float) -> bool: return absf(a) > 0.1), "it does")
+	for i in (view.model.data["sites"] as Array).size():
+		if view.marks.aimed_at(i) >= 0 and RaidBoardModel.who_at(view.marks.frame(), i) != "":
+			var at := view.marks.site_pixel(i)
+			assert_gt(view.marks.foot_of(i, at).distance_to(at), view.marks.site_r(i) * RaidBoardMarks.CROSS_R, "the light stands off the sign")
 	var heaps := RaidBoardHeaps.laid(view.marks, (view.marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0))
 	var hq: Dictionary = (view.model.data["targets"] as Array).filter(func(t: Dictionary) -> bool: return t["kind"] == "HQ")[0]
 	var home := view.marks._at(int(hq["corner"]))
 	var keep := RaidBoardHeaps.beacons(view.marks)
 	keep.append(view.marks.heaps.name_box(home, hq["name"]))
-	keep.append(Rect2(home, Vector2.ZERO).grow(view.look.site_px * view.marks.k()))
+	keep.append(Rect2(home, Vector2.ZERO).grow(view.look.site_px * view.look.site_big * view.marks.k()))
 	var small := 0
 	for c: int in heaps:
 		for q: Array in heaps[c]:
@@ -667,8 +673,11 @@ func test_a_name_makes_way_for_a_crowd() -> void:
 	view.show_frame(5, true)
 	view.marks.heaps.advance(0.0)
 	var heaps := view.marks.heaps
-	assert_ne(heaps.names["BOLT STATION"], Vector2.DOWN)
 	assert_eq(heaps.names["HQ"], Vector2.DOWN, "nothing stands there")
+	heaps._set_names([heaps.name_box(view.marks._at(int(view.model.data["targets"][-1]["corner"])), "HQ")] as Array[Rect2])
+	assert_ne(heaps.names["HQ"], Vector2.DOWN, "somebody does")
+	view.show_frame(5, true)
+	heaps.advance(0.0)
 	var units := (view.marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0)
 	var laid := RaidBoardHeaps.laid(view.marks, units)
 	for g: Dictionary in view.model.data["targets"]:

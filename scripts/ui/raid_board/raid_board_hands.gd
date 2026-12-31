@@ -211,7 +211,7 @@ func _site(f: Dictionary, p: Vector2) -> Dictionary:
 	var data := _marks.model.data
 	for q: Dictionary in data["places"]:
 		var i := int(q["site"])
-		if _marks.site_pixel(i).distance_to(p) < _marks.look.site_px * CATCH * _marks.k():
+		if _marks.site_pixel(i).distance_to(p) < _marks.site_r(i) * CATCH:
 			return target("site", i, f["phase"] == "crew" or f["phase"] == "plan")
 	return NOTHING
 

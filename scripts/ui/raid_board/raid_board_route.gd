@@ -12,7 +12,7 @@ const WAVES := Vector2(390.0, 1050.0)
 const ROUTE_GRAIN := 0.6
 ## How far round a model (share of its height) the pencil keeps off.
 const MODEL_R := 0.62
-const HEAD := 20.0
+const HEAD := 28.0
 ## Half the stroke across it where a turn ends (px).
 const TURN_R := 17.0
 
@@ -145,9 +145,9 @@ func _write(pencil: PencilSet, i: int, q: Dictionary) -> void:
 	else:
 		walked = lerpf(_length(way, gone), _length(way, ahead), _marks.walk_share())
 	var px := _pixels(way)
-	var stop := look.site_px * 2.4 * _marks.k()
+	var stop := look.site_px * (look.site_big * RaidBoardMarks.CROSS_R * 1.3 + 0.6) * _marks.k()
 	var total := PencilShapes.length_of(px)
-	if total - walked <= stop * 2.0:
+	if total - walked <= stop + HEAD * 1.5 * _marks.k():
 		return
 	var shaft := by_hand(PencilShapes.trim(px, minf(from, (total - stop) * 0.5), total - stop), i)
 	var long := PencilShapes.length_of(shaft)
@@ -217,6 +217,19 @@ func off(p: Vector2) -> float:
 		var px := _pixels((q["way"] as Array).slice(int(q["gone"]) + int(q["passes"])))
 		for i in range(1, px.size()):
 			out = minf(out, p.distance_to(Geometry2D.get_closest_point_to_segment(p, px[i - 1], px[i])))
+	return out
+
+
+## The last of each way they still have before them, on the map, as places (px) nothing should be written on: `far` px back from its end, each `half` wide.
+func ends(far: float, half: float) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for q in _lines:
+		var px := _pixels((q["way"] as Array).slice(int(q["gone"]) + int(q["passes"])))
+		var long := PencilShapes.length_of(px)
+		var d := 0.0
+		while px.size() > 1 and d < minf(far, long):
+			out.append(Rect2(RaidBoardMarks.along(px, long - d), Vector2.ZERO).grow(half))
+			d += half * 2.0
 	return out
 
 
