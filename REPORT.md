@@ -5,7 +5,7 @@ On top of 0cbef41d7 with answer's 3ecc72698. If batch 26 is closed, take it for 
 
 **For batch 26: take answer's 3ecc72698, not dcf1f394e alone.** dcf1f394e fails the colour rule (`test_visual_lint_static`: colours written in `hq_table_look.gd`, `hq_root_page.gd`, `hq_wheel.gd`); 3ecc72698 mends it.
 
-- Gone: `BHqScreen`, `BWeaponsScreen`, the scene, the drawing scripts, shaders, look files and picture only they used, six test scripts, nine single tests, four capture tools; about 8,000 lines.
+- Gone: `BHqScreen`, `BWeaponsScreen`, the scene, the drawing scripts, shaders, look files and picture only they used, six test scripts, eleven single tests, four capture tools; about 8,000 lines.
 - MARKET leads to the ARMORY on the table from everywhere, also from the workshop screens' door.
 - New test: the price on the WAR CHEST page is the price the move charges (BLACK BUDGET). Only the old screen's test held that.
 - `docs/CURRENT.md`: its row says "deleted".
