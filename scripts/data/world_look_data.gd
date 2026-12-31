@@ -11,6 +11,10 @@ const CONFIG_PATH := "res://content/config/world_look.tres"
 @export var bow: Vector2 = Vector2(2300, 750)
 ## How much the camera has to look across the street (0 along it, 1 straight at its far side) before the houses of the near side go down, and for all of them.
 @export var bow_across: Vector2 = Vector2(0.25, 0.6)
+## How strongly the lamps and skylights on the roofs of near houses burn (0: none).
+@export var roofs_lit: float = 1.0
+## Seconds in which the air of a climb comes and goes.
+@export var air_seconds: float = 1.6
 @export var fronts: Vector2 = Vector2(1000, 260)
 @export var low: Vector2 = Vector2(1300, 380)
 ## The wet ground of the street: it comes when `low` has made the city's roads there as dark as it is.

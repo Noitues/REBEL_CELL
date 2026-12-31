@@ -87,3 +87,14 @@ vec3 ws_car(float cell, int i) {
 	float seed = ws_hash(vec2(cell, float(i)));
 	return vec3(10.0 + 30.0 * fract(seed * 17.0), 12.0 + 22.0 * seed, step(0.45, seed));
 }
+
+// The street's traffic seen from afar, where its cars and their lamps are smaller than a pixel: a red stream on the far lanes, a white one on the near. `s` = metres
+// along it and across, `px` = metres in a pixel.
+vec3 ws_stream(vec2 s, float time, float px) {
+	float far = smoothstep(0.35, 1.2, px) * smoothstep(1500.0, 900.0, abs(s.x));
+	float mid = (ws_lane(1).x + ws_lane(2).x) * 0.5, wide = ws_lane(0).x + 2.2 - mid, off = s.y - mid;
+	if (far <= 0.0 || abs(off) > wide * 1.5) return vec3(0.0);
+	float side = sign(off);
+	float gap = 0.5 + 0.8 * step(0.45, ws_hash(vec2(floor((s.x * side - time * 24.0) / 26.0), side)));
+	return (side > 0.0 ? vec3(1.0, 0.13, 0.07) : vec3(1.0, 0.86, 0.6)) * gap * far * step(1.2, abs(off));
+}

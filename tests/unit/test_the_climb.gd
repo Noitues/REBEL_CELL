@@ -262,22 +262,19 @@ func test_the_first_choice_is_seen_from_the_street_and_the_next_from_higher_up()
 	var view := await _stand_after(0)
 	var climb := view.climb()
 	var first := EyePose.seeing(climb.decision_state("", _options())["stand"])
-	assert_true((view.rig as HelixRouteRig).on_street, "its houses are in the picture")
+	assert_true(view.rig.world.has_street(CityViewModel.THEIRS), "its houses are in the picture")
 	view = await _stand_after(1)
 	assert_gt(EyePose.seeing(climb.decision_state(_game.stage.run.current, _options())["stand"]).eye.y, first.eye.y)
 
 
-func test_the_core_is_glass_only_while_a_run_climbs_it_and_its_low_rooms_wait_for_the_street() -> void:
+func test_the_core_is_glass_only_while_a_run_climbs_it_and_waits_for_the_street() -> void:
 	var view := await _stand_after(1)
 	var core := World.of_session().core
 	assert_eq(core.materials()[0].get_shader_parameter(&"glass"), 1.0)
 	var rig := view.rig as HelixRouteRig
 	var signs := rig._signs.duplicate()
 	assert_gt(signs.size(), 0, "Solace's name stands on its towers")
-	var climb := view.climb()
-	assert_true(climb.is_low(""))
-	assert_true(climb.is_low(_game.stage.run.current))
-	assert_false(climb.is_low(str((_game.gs.c.street.layers[climb.rungs - 1][0] as StreetNodeState).id)), "from high up the street is not near")
+	assert_true(view.rig.world.has_street(CityViewModel.THEIRS), "and never without its street: it is in every picture of the climb")
 	view.rig.free()
 	assert_eq(core.materials()[0].get_shader_parameter(&"glass"), 0.0, "the city has its own look again")
 	await get_tree().process_frame
@@ -348,3 +345,42 @@ func test_the_city_stands_behind_the_square() -> void:
 	view.rig.stand_at(view.climb().decision_state("", _options())["stand"])
 	world._levels()
 	assert_eq((world._shared[0].get_shader_parameter(&"sight") as Vector4).z, 0.0, "the eye looks along the street: no house goes down for it")
+
+
+func test_the_houses_round_the_core_are_real_ones_from_high_up_too_and_the_city_forgets_it_after() -> void:
+	var view := await _stand_after(0)
+	var world: World = view.rig.world
+	world.finish_street()
+	await _stand_after(4)
+	view = _game.stage.view as HelixRouteView
+	await get_tree().process_frame  # the first view is gone by now, and took nothing of this one's along
+	assert_eq(world.air.of, view.rig as Node)
+	for pose: CityPose in [view.climb().decision_state(_game.stage.run.current, _options())["stand"], view.climb().overview_state()["stand"]]:
+		view.rig.stand_at(pose)
+		assert_true(world.street.houses.visible, "they stand")
+		assert_gt((world._shared[0].get_shader_parameter(&"street_eye") as Vector2).y, ClimbAir.STREET.y, "and the air is clear as far as the run looks")
+	assert_gt((world._shared[0].get_shader_parameter(&"lead") as Vector3).x, 0.0, "streets with traffic lead to the foot")
+	view.rig.free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_eq(world.air.haze_now(), ClimbAir.STREET)
+	assert_eq((world._shared[0].get_shader_parameter(&"lead") as Vector3).x, 0.0)
+
+
+func test_the_air_of_the_climb_comes_and_goes_little_by_little() -> void:
+	var air := ClimbAir.new()
+	var one: Node = autofree(Node.new())
+	var next: Node = autofree(Node.new())
+	air.haze = Vector2(100, 1000)
+	air.rise(one)
+	assert_eq(air.haze_now(), ClimbAir.STREET, "the first picture is the last one of the way there")
+	assert_true(air.go(0.5))
+	assert_between(air.haze_now().y, ClimbAir.STREET.y + 1.0, 999.0)
+	air.go(1.0)
+	assert_almost_eq(air.haze_now().y, 1000.0, 0.01)
+	air.rise(next)
+	air.fall(one)
+	assert_false(air.go(1.0), "who leaves late takes nothing from the next")
+	air.fall(next)
+	air.go(1.0)
+	assert_eq(air.haze_now(), ClimbAir.STREET)

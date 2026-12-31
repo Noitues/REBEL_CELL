@@ -11,8 +11,6 @@ signal left_standing
 
 ## Node id -> its hall (every room but the crown).
 var halls: Dictionary[String, WorldRoom] = {}
-## The run begins before the gate: the street that runs at it is in the picture and has to stand first.
-var on_street := false
 var _square: HelixSquare
 var _stalls: HelixStalls
 var _glow: HelixGlow = null
@@ -30,7 +28,7 @@ func climb() -> HelixRouteData:
 
 
 func _process(delta: float) -> void:
-	if not _built and world.is_open() and (not on_street or world.has_street(CityViewModel.THEIRS)):
+	if not _built and world.is_open() and world.has_street(CityViewModel.THEIRS):
 		_built = true
 		_raise()
 		prepared.emit()
@@ -47,6 +45,13 @@ func _raise() -> void:
 	world.core.set_glass(1.0, float(lamp["houses"]), float(lamp["far"]))
 	world.set_glow(1.0, float(lamp["bloom"]), float(lamp["from"]))
 	var metre := world.look.metre
+	var helix := HelixRouteData.helix()
+	var lead: Array = helix["lead"]
+	world.air.haze = Vector2(helix["haze"][0], helix["haze"][1]) * metre
+	world.air.reach = float(helix["reach"]) * metre
+	world.air.spot = float(helix["spot"])
+	world.air.lead = Vector3(lead[0], float(lead[1]) * metre, float(lead[2]) * metre)
+	world.air.rise(self)
 	_glow = HelixGlow.new(world.core, metre)
 	world.add_place(_glow)
 	_square = HelixSquare.new(world.core, metre)
@@ -146,6 +151,8 @@ func _take_from() -> Callable:
 	if _windows == null:
 		return func() -> void: pass
 	var out := _clear_core.bind(world, _windows, _pane, [_square, _stalls])
+	if is_instance_valid(world) and world.air.of == self:
+		world.air.rise(_windows)  # the air of the climb is theirs as long as they stand
 	_windows = null
 	halls.clear()
 	_signs.clear()
@@ -156,9 +163,12 @@ static func _clear_core(on: World, windows: HelixWindows, pane: MeshInstance3D, 
 	for n: Variant in ground:
 		if is_instance_valid(n):
 			(n as Node).queue_free()
+	var others: bool = is_instance_valid(on) and is_instance_valid(on.air.of) and on.air.of != windows  # the next run has the Core by now
 	if is_instance_valid(windows):
+		if is_instance_valid(on):
+			on.air.fall(windows)
 		windows.clear()
-	if not is_instance_valid(on):
+	if others or not is_instance_valid(on):
 		return
 	if is_instance_valid(on.core):
 		if is_instance_valid(pane):
