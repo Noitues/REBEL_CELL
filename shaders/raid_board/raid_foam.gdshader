@@ -37,6 +37,7 @@ varying float blaze; // 1: in the flash of a flashover
 varying float heat; // 0 whole, 1 eaten
 varying float close; // 1: seen from the street
 varying float shuts;
+varying float bite; // seconds since the fire took it, less than 0: not yet
 varying float ahead; // metres the fire has still to go to it, less than 0 once there
 varying float young;
 varying vec3 at;
@@ -66,7 +67,8 @@ void vertex() {
 	blaze = far < boom.z && burnt > blow ? 1.0 - smoothstep(peak.x * 0.7, peak.x, burnt - blow) : 0.0;
 	if (far_last < last.z && burnt > blow_last) blaze = max(blaze, 1.0 - smoothstep(peak.x * 0.7, peak.x, burnt - blow_last)); // it runs along the foam
 	heart = blaze > 0.0 && burnt - blow < 0.22 && far < boom.z * white ? 1.0 : 0.0;
-	heat = eaten <= 0.0 ? 0.0 : clamp(eaten / 0.75, 0.0, 1.0);
+	heat = eaten <= 0.0 ? 0.0 : clamp(eaten / mix(0.75, 1.3, close), 0.0, 1.0);
+	bite = burnt < 0.0 ? -1.0 : eaten;
 	ahead = eaten >= 0.0 || burnt < 0.0 ? 1000.0 : -eaten * 150.0; // metres, as fast as it mostly runs
 	float least = mix(1.0, lump, close * (1.0 - flat_one));
 	VERTEX *= pow(bulk, 0.5) * least * max(0.0, grown * (1.0 - melt) * (1.0 - mix(1.0, 0.75, bulk * bulk) * smoothstep(0.3, 1.0, heat)));
@@ -128,18 +130,24 @@ void fragment() {
 	col = mix(col, tone * (lit > 0.7 ? 1.05 : (lit > 0.3 ? 0.6 : 0.26)), young * 0.8); // fresh foam is wet and bright
 	// where it burns: facet by facet from white-hot at the front to orange, deep red and char, on the same heap
 	float own_heat = heat + (each - 0.5) * 0.12 + (rb_noise(at.xz * 2.2) - 0.5) * 0.08, shade = lit > 0.62 ? 1.25 : (lit > 0.2 ? 0.8 : 0.42);
-	vec3 char_col = own_heat < 0.24 ? vec3(1.12, 0.94, 0.5) : (own_heat < 0.4 ? vec3(1.1, 0.42, 0.05) : (own_heat < 0.54 ? vec3(0.42, 0.07, 0.015) : vec3(0.055, 0.038, 0.036)));
-	shade = own_heat < 0.4 ? (lit > 0.62 ? 1.1 : (lit > 0.2 ? 0.72 : 0.4)) : shade; // the same three bands while it burns
-	col = mix(col, char_col * shade, step(0.06, own_heat) * step(0.01, heat));
-	if (blaze > 0.3) col = heart > 0.5 ? (lit > 0.45 ? vec3(1.6, 1.5, 1.15) : (lit > 0.0 ? vec3(1.05, 0.84, 0.36) : vec3(0.9, 0.42, 0.06))) : (lit > 0.6 ? vec3(0.72, 0.5, 0.22) : (lit > 0.15 ? vec3(0.55, 0.23, 0.035) : vec3(0.26, 0.06, 0.012))); // three hard bands: its lumps stay
-	if ((ahead < glow_far || heat > 0.0) && own_heat < 0.06 && blaze <= 0.3) { // its light on what is next: cream, ochre, burnt orange, never white
-		vec3 warm = lit > 0.6 ? vec3(0.72, 0.5, 0.24) : (lit > 0.2 ? vec3(0.42, 0.19, 0.045) : vec3(0.15, 0.05, 0.02));
-		col = mix(col * vec3(1.0, 0.7, 0.45), warm, ahead < glow_far * 0.45 || heat > 0.0 ? 0.85 : 0.35);
+	// white-hot for a blink at the front, then orange, then a crust of black and dark red that spreads facet by facet: never pale
+	vec3 orange = lit > 0.6 ? vec3(1.15, 0.32, 0.018) : (lit > 0.15 ? vec3(0.72, 0.12, 0.01) : vec3(0.2, 0.026, 0.008));
+	vec3 crust = lit > 0.6 ? vec3(0.34, 0.05, 0.012) : (lit > 0.15 ? vec3(0.1, 0.028, 0.02) : vec3(0.035, 0.018, 0.016));
+	vec3 white_hot = lit > 0.6 ? vec3(1.5, 1.2, 0.62) : (lit > 0.15 ? vec3(1.15, 0.5, 0.06) : vec3(0.5, 0.12, 0.015));
+	float burns = step(0.0, bite), crusted = step(mix(0.12, 0.62, each * 0.6 + 0.4 * rb_noise(at.xz * 1.3)), heat);
+	col = mix(col, mix(orange, own_heat < 0.62 ? crust : vec3(0.055, 0.038, 0.036) * shade, crusted), burns);
+	if (burns > 0.0 && bite < (blaze > 0.0 ? 0.05 : 0.13)) col = white_hot; // a thin edge, where all of it goes up at once too
+	if (heart > 0.5) col = lit > 0.45 ? vec3(1.6, 1.5, 1.15) : (lit > 0.0 ? vec3(1.05, 0.84, 0.36) : vec3(0.9, 0.42, 0.06));
+	float shone = 0.0;
+	if (ahead < glow_far) { // its light on what is next: orange on what faces up, and the shade stays the foam's own
+		float share = 1.0 - ahead / glow_far; // facet by facet, never a mix: teal and orange make beige
+		if (lit > 0.45 && each < share * 1.6) { col = vec3(1.0, 0.24, 0.02); shone = 1.0; }
+		else if (lit > 0.1 && each < share * 0.9) { col = vec3(0.45, 0.07, 0.01); shone = 1.0; }
 	}
 	vec3 fold = mix(ink, col * 0.3, 0.25 * close); // lump against lump is a fold, no outline
 	col = mix(fold, col, smoothstep(0.13, 0.2, 0.5 * flat_one + dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));
-	float glows = blaze > 0.0 || heat > 0.01 && own_heat < 0.4 ? 1.0 : 0.0; // what glows is as bright far off, and beside a quiet city
-	col += rb_fire(at.xz, rc_time(TIME)) * 0.3 * step(-0.15, lit) * (blaze > 0.0 ? 0.0 : 1.0);
+	float glows = blaze > 0.0 || heat > 0.01 && own_heat < 0.62 ? 1.0 : 0.8 * shone; // what glows is as bright far off, and beside a quiet city
+	col += rb_fire(at.xz, rc_time(TIME)) * mix(0.3, 0.05, close) * step(-0.15, lit) * (1.0 - glows);
 	float near = 9.0, out_there = smoothstep(18.0, 62.0, away);
 	col *= mix(vec3(1.0), vec3(0.36, 0.47, 0.54), floor(out_there * 3.0 + 0.4 * seed) / 3.0 * (1.0 - 0.6 * young) * (1.0 - glows)); // brightest where it burst
 	for (int i = 0; i < 12; i++) {

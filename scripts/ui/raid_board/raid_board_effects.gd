@@ -69,6 +69,9 @@ const BED_HIGH := Vector2(0.55, 1.35)
 ## The street is burnt, and glows, every so many metres along it.
 const CHAR_STEP := 13.0
 const MASS_FLAMES := 5
+## A flame that is not there up close; between the masses one lick in so many is.
+const MAP_ONLY := -1.0
+const LICKS := 8
 const MASS_NEAR := 0.42
 const MASS_HIGH := Vector2(1.2, 0.55)
 const LOW_HIGH := Vector2(0.6, 1.1)
@@ -110,6 +113,10 @@ var look: RaidBoardLookData
 var model: RaidBoardModel
 ## The key of the fire that is no trap's.
 const PYRE := -1
+## Smaller than this (share of their size on the map) things are seen from the street.
+const ON_STREET := 0.65
+## Foam leaves a car so much room (shares of its length).
+const CAR_ROOM := 0.5
 const PYRE_BIG := 1.25
 ## What stands before it darkens it so much (1 = as a street fire).
 const PYRE_DUSK := 0.3
@@ -126,6 +133,7 @@ var _stains: Array[Dictionary] = []  # what stays on the street: {node, mat, age
 var _when := 0  # of the frame shown
 var _looked := false  # units are looked at from the street
 var _smokes := 1.0  # how much of the columns is there
+var _parked: Dictionary = {}  # corner -> the car that waits there
 var _tug := INF  # seconds since a unit pulled at the foam
 
 
@@ -148,6 +156,7 @@ func open(p_model: RaidBoardModel) -> void:
 	_foams.clear()
 	_fires.clear()
 	_stains.clear()
+	_parked.clear()
 
 
 ## Flames, smoke and the burning car are `share` of their size on the map; foam fills its street, so it shrinks less.
@@ -160,6 +169,9 @@ func set_bulk(share: float) -> void:
 			(q["car"] as Node3D).scale = Vector3.ONE * look.car_long * look.metre * BURNING * share
 		if q.has("hideout"):
 			(q["hideout"] as Node3D).scale = Vector3.ONE * share
+	for car: Node3D in _parked.values():
+		car.visible = share < ON_STREET
+		car.scale = Vector3.ONE * look.car_long * look.metre * BURNING * share
 	for q in _stains:
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"bulk", share)
 	for q: Dictionary in _foams.values():
@@ -195,6 +207,7 @@ func show_frame(f: Dictionary, jump: bool) -> void:
 			_fires[n]["dying"] = true
 			(_fires[n]["burnt_street"] as Node).reparent(self, false)  # the street stays black
 			_stain(_fires[n]["burnt_street"], _fires[n]["scorch"], n, "fires", ALL)
+	_park(f["traps"])
 	_keep_clear(f)
 	set_bulk(_bulk)
 	if jump:
@@ -299,7 +312,8 @@ func _skin(n: int) -> void:
 		var when := takes("FIRE", p.distance_to(q["eater"])) + GONE if q.has("eater") else 0.0
 		(s["mm"] as MultiMesh).set_instance_transform(i, Transform3D(Basis(Vector3.UP, luck(i) * TAU).scaled(Vector3(wide * 1.3, 1.0, wide)), Vector3(p.x * look.metre, 0.22, p.y * look.metre)))
 		(s["mm"] as MultiMesh).set_instance_custom_data(i, Color(when, luck(i + 5), 0.0))
-	(s["mat"] as ShaderMaterial).set_shader_parameter(&"tone", look.foam_skin)
+	if not q.has("eater"):  # what burnt leaves black
+		(s["mat"] as ShaderMaterial).set_shader_parameter(&"tone", look.foam_skin)
 	(s["mat"] as ShaderMaterial).set_shader_parameter(&"dense", SKIN_DENSE)
 	_stain(s["node"], s["mat"], n, "foams", 0.0)
 
@@ -544,14 +558,14 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 		if n == 0:
 			when = 0.0 if i == 0 or z.has("spot") else look.car_catch
 			order = BEHIND_CAR if not z.has("spot") and CAR_SPOTS[i % CAR_SPOTS.size()].y < 0.0 else BEFORE_CAR
-		list.append([p.dot(toward), p, foot, h, Color(when, luck(i + 5) * 0.5, order, far)])
+		list.append([p.dot(toward), p, foot, h, Color(when, luck(i + 5) * 0.5, order, 2.0 if n == 0 or z.has("spot") else _kind(n, i % each))])
 	for i in small.size():  # and licks of it between them
 		var p := small[i] + Vector2(luck(i + 611) - 0.5, luck(i + 311) - 0.5) * 2.2 * look.foam_wide
 		var h := look.flame_high.x * lerpf(0.5, 1.15, pow(luck(i + 71), 2.0)) * look.metre
 		if i % 3 > 0:
 			p = small[i] + Vector2(luck(i + 611) - 0.5, luck(i + 311) - 0.5) * BED_ASIDE * look.foam_wide
 			h = look.flame_high.x * lerpf(BED_HIGH.x, BED_HIGH.y, luck(i / 7 + 71) * 0.7 + luck(i + 71) * 0.3) * look.metre
-		list.append([p.dot(toward), p, 0.3, h, Color(maxf(takes("FIRE", p.distance_to(from)), look.car_catch), luck(i + 5) * 0.34, 0.0, p.distance_to(from))])
+		list.append([p.dot(toward), p, 0.3, h, Color(maxf(takes("FIRE", p.distance_to(from)), look.car_catch), luck(i + 5) * 0.34, 0.0, 1.0 if i % LICKS == 0 else MAP_ONLY)])
 	list.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))  # the nearer over the farther: one bed
 	var q := _swarm(card, FLAME, list.size(), OVER + 2)
 	var mm: MultiMesh = q["mm"]
@@ -562,6 +576,8 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 		mm.set_instance_custom_data(i, list[i][4])
 	var mat: ShaderMaterial = q["mat"]
 	mat.set_shader_parameter(&"near_size", look.flame_close)
+	if not z.has("spot"):
+		mat.set_shader_parameter(&"near_high", Vector3(look.number(&"FLAME_SMALL"), look.number(&"FLAME_MIDDLE"), look.number(&"FLAME_GREAT")) * look.metre)
 	mat.set_shader_parameter(&"flare", look.flare_seconds)
 	mat.set_shader_parameter(&"flare_low", look.flare_low)
 	mat.set_shader_parameter(&"flare_rest", look.flare_rest)
@@ -583,6 +599,14 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 ## Whether fire stands high at hearth `n` of a street.
 func _massive(n: int) -> bool:
 	return luck(n * 13 + 5) < MASSES
+
+
+## What flame `k` of hearth `n` is up close (raid_flame.gdshader): one great body of fire to a mass and two beside it, a small one or two before them; the
+## many others are there on the map only.
+func _kind(n: int, k: int) -> float:
+	if _massive(n):
+		return 3.0 if k == 0 else (2.0 if k < 3 else (1.0 if k >= MASS_FLAMES and k < MASS_FLAMES + 2 else MAP_ONLY))
+	return 2.0 if k == 0 else (1.0 if k < 3 else MAP_ONLY)
 
 
 ## Where on or by the car its flame `i` stands, in shares of its length; `toward` = to the camera.
@@ -662,18 +686,41 @@ func _smoke(q: Dictionary, z: Dictionary, from: Vector2) -> void:
 	q["smoke"] = mat
 	if z.has("spot"):
 		return  # no car burns there
+	var car := _car(from, true)
+	(q["node"] as Node).add_child(car)
+	q["car"] = car
+
+
+## The car of a CAR FIRE, at city point `from`: it stands there before it burns, too.
+func _car(from: Vector2, burns: bool) -> MeshInstance3D:
 	var car := MeshInstance3D.new()
 	car.mesh = RaidBoardDebris.mesh_of(CAR)
 	var long := look.car_long * look.metre * BURNING
 	var skin := RaidBoardParts.skin(long, OVER - 1, true)
-	for key: String in WRECK:
-		skin.set_shader_parameter(key, WRECK[key])
-	skin.set_shader_parameter(&"fire_color", look.fire)
-	skin.set_shader_parameter(&"paint_all", look.burnt)
+	if burns:
+		for key: String in WRECK:
+			skin.set_shader_parameter(key, WRECK[key])
+		skin.set_shader_parameter(&"fire_color", look.fire)
+		skin.set_shader_parameter(&"paint_all", look.burnt)
 	car.material_override = skin
 	car.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(look.yaw_deg + look.low_turn) + CAR_TURN).scaled(Vector3.ONE * long), Vector3(from.x, 0, from.y) * look.metre)
-	(q["node"] as Node).add_child(car)
-	q["car"] = car
+	return car
+
+
+## Up close the car of every CAR FIRE that lies in wait stands on its corner: what will burn is seen before it does.
+func _park(traps: Array) -> void:
+	var there := {}
+	for t: Dictionary in traps:
+		if t["kind"] == "FIRE":
+			there[int(t["corner"])] = true
+	for n: int in _parked.keys():
+		if not there.has(n):
+			(_parked[n] as Node).queue_free()
+			_parked.erase(n)
+	for n: int in there:
+		if not _parked.has(n):
+			_parked[n] = _car(model.corners[n], false)
+			add_child(_parked[n])
 
 
 ## Columns of smoke over the street that fire `q` runs along, behind its flames.
@@ -764,9 +811,26 @@ func stand_in(out: PackedVector4Array, low: bool) -> void:
 				mm.set_instance_custom_data(here, Color(takes("FIRE", p.distance_to(q["from"])), luck(here + 5), 0.0))
 				here += 1
 		mm.visible_instance_count = here
+	var with_cars := _with_cars(out) if low else out
 	for q: Dictionary in _foams.values():
-		(q["mat"] as ShaderMaterial).set_shader_parameter(&"stands", out)
+		(q["mat"] as ShaderMaterial).set_shader_parameter(&"stands", with_cars)
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"over", 1.0 if low else 8.0)
+
+
+## `out` and the cars of CAR FIREs, waiting or burning, as far as there is room: foam does not bury them either.
+func _with_cars(out: PackedVector4Array) -> PackedVector4Array:
+	var all := out.duplicate()
+	var cars: Array = _parked.values()
+	for q: Dictionary in _fires.values():
+		if q.has("car"):
+			cars.append(q["car"])
+	var free := 0
+	for car: Node3D in cars:
+		while free < all.size() and all[free].z > 0.0:
+			free += 1
+		if free < all.size():
+			all[free] = Vector4(car.position.x, car.position.z, look.car_long * look.metre * BURNING * _bulk * CAR_ROOM, 0.0)
+	return all
 
 
 ## Moves every effect on by `delta` seconds and frees what is gone.

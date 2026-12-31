@@ -1,15 +1,17 @@
 shader_type spatial;
 render_mode unshaded, blend_premul_alpha, cull_disabled, shadows_disabled, depth_draw_never;
-// Flames: heaps of torn, pointed tongues on a card that faces the camera, yellow inside, orange, rust at the edge, with embers; pale for a blink where the fire comes.
+// Flames: a card that faces the camera holds one body of fire: a few curved tongues of very different height that flow into each other, a small yellow heart low in
+// it, deep orange round that, red at its tips and at its foot, with embers; pale for a blink where the fire comes.
 // INSTANCE_CUSTOM: seconds the fire takes to it, a seed, how far it is drawn before what stands there (world units; more than 0: a flame of what burns at the
-// corner, less than 1: behind it), metres from where it began. `front` = seconds since it began; `out_share` 1 when it has died down.
+// corner, less than 1: behind it), its kind: 3 a great mass, 2 a middling one, 1 a small one, less than 0: it is there on the map only. `front` = seconds since it began; `out_share` 1 when it has died down.
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "raid_board.gdshaderinc"
-uniform vec3 edge : source_color = vec3(0.7, 0.17, 0.03);
-uniform vec3 outer : source_color = vec3(0.95, 0.36, 0.05);
-uniform vec3 middle : source_color = vec3(1.0, 0.58, 0.1);
+uniform vec3 edge : source_color = vec3(0.62, 0.09, 0.03);
+uniform vec3 outer : source_color = vec3(0.93, 0.27, 0.03);
+uniform vec3 middle : source_color = vec3(1.0, 0.47, 0.05);
 uniform vec3 core : source_color = vec3(1.0, 0.84, 0.4);
 uniform vec3 near_size = vec3(0.42, 1.75, 0.1); // up close: of their own height, the few great ones so many times that, and how many of them
+uniform vec3 near_high = vec3(0.0); // up close a small, a middling and a great one are so high (world units); 0: as `near_size` has it
 uniform vec3 flare = vec3(1.8, 2.7, 4.2); // seconds since the fire came: until then full, `flare_low` of it, `flare_rest` of it
 uniform float flare_low = 0.6;
 uniform float flare_rest = 0.42;
@@ -36,6 +38,7 @@ varying float strong; // 1 as it takes hold, 0 at rest
 varying float heart; // 1: right where that went up, for a blink: white
 varying float many; // 1: a great flame, of many licks
 varying float hot; // 1: in the flash of a flashover
+varying float shape; // how wide it is (share of its height)
 varying float dusk; // 1: behind a unit, its loop and its name
 
 void vertex() {
@@ -65,6 +68,12 @@ void vertex() {
 	float down = past < flare.y ? mix(1.0, flare_low, smoothstep(flare.x, flare.y, past)) : mix(flare_low, flare_rest, smoothstep(flare.y, flare.z, past));
 	vec2 there = own * near_size.x * mix(0.85, 1.2, vary) * step(0.2, mass);
 	if (mass > 1.0 - near_size.z) there *= vec2(1.0, near_size.y) * mix(1.0, 1.25, vary); // a few tall tongues out of the low bed
+	float kind = INSTANCE_CUSTOM.w;
+	if (near_high.z > 0.0 && !of_car) {
+		float tall = kind > 2.5 ? near_high.z * mix(0.7, 1.35, vary) : (kind > 1.5 ? near_high.y * mix(0.6, 1.4, vary) : near_high.x * mix(0.5, 1.5, vary));
+		there = kind < 0.0 ? vec2(0.0) : vec2(kind > 2.5 ? 1.15 : 0.95, 1.0) * tall;
+	}
+	if (kind > 1.5) down = mix(down, 1.0, 0.6); // the great ones last
 	vec2 size = mix(there * down, from_above, map) * up;
 	if (of_car) {
 		size = own * pow(bulk, 0.9) * up * (INSTANCE_CUSTOM.x <= 0.0 ? 1.0 + (car_flare.x - 1.0) * (1.0 - smoothstep(0.16, 0.4, past)) : 1.0) * (INSTANCE_CUSTOM.z < 1.0 || car.z < 0.5 ? mix(1.45, 1.8, car.z) * mix(1.0, mix(car_flare.x, 1.0, smoothstep(0.2, 0.2 + car_flare.y, past)), 1.0 - map) : 1.15);
@@ -87,9 +96,10 @@ void vertex() {
 			size *= min(1.0, most * reach / max(size.y, 0.001));
 		}
 	}
-	if (!of_car && map < 0.5) size *= min(1.0, grown * mix(1.1, 1.7, hot) / max(size.y, 0.001)); // none a smooth giant among the others
+	if (!of_car && map < 0.5) size *= min(1.0, grown * mix(1.1, 1.7, hot) * (kind > 2.5 ? 1.7 : 1.0) / max(size.y, 0.001)); // none a smooth giant among the others
 	many = smoothstep(0.35, 1.0, size.y / grown) * (1.0 - map);
-	size.x *= 1.0 + 0.35 * many;
+	size.x = max(size.x, size.y * 0.5 * (1.0 - map)); // one that is held low stays a flame, one that shoots up no needle
+	shape = size.x / max(size.y, 0.001);
 	vec3 p = foot + right * VERTEX.x * size.x + normalize(rise + vec3(0.1, 0.0, 0.0)) * VERTEX.y * size.y;
 	vec4 seen = VIEW_MATRIX * vec4(p, 1.0);
 	dusk = 0.0;
@@ -111,30 +121,40 @@ float shard(vec2 p) {
 
 void fragment() {
 	vec2 p = vec2(UV.x - 0.5, 1.0 - UV.y);
-	float t = rc_time(TIME) * (1.5 + seed * 0.5) + seed * 40.0;
-	float tear = shard(vec2(p.x * 9.0 + seed * 9.0, p.y * 4.0 - t * 1.9)) * 0.6 + shard(vec2(p.x * 17.0, p.y * 9.0 - t * 3.1)) * 0.4;
-	// a heap of straight, pointed tongues, each of its own height and lean, that tear
-	float body = 1.0 - p.y / 0.3 - abs(p.x) / 0.44, wind = mix(-0.12, 0.42, rb_hash(vec2(seed * 71.0, 5.0)));
-	int licks = many > 0.4 ? 8 : 5;
+	float wide = clamp(shape, 0.4, 1.6), x = p.x * wide;
+	float t = rc_time(TIME) * (1.2 + seed * 0.4) + seed * 40.0;
+	// a few curved tongues, one or two far higher than the others, that flow into each other
+	float body = -1.0, wind = mix(-0.05, 0.3, rb_hash(vec2(seed * 71.0, 5.0)));
+	int licks = many > 0.3 ? 6 : 4;
+	int first = int(rb_hash(vec2(seed * 17.0, 2.0)) * float(licks - 2)) + 1;
 	for (int i = 0; i < licks; i++) {
-		float k = float(i) * 4.0 / float(licks - 1), own = rb_hash(vec2(seed * 31.0, float(i)));
-		float high = mix(0.3, 0.97, own * own) * mix(0.75, 1.0, shard(vec2(k * 3.7 + seed * 11.0, t * 0.9))) * (1.0 - 0.2 * abs(k - 2.0) * step(0.3, own));
-		float lean = wind * p.y * p.y + (k - 2.0) * 0.135 + (own - 0.5) * (0.1 + 0.3 * p.y) + (shard(vec2(k * 5.1, p.y * 2.4 - t * 1.3)) - 0.5) * 0.3 * p.y;
-		body = max(body, 1.0 - p.y / high - abs(p.x - lean) / mix(0.1 + 0.07 * own, 0.055 + 0.055 * own, many));
+		float own = rb_hash(vec2(seed * 31.0, float(i) + 1.0)), k = (float(i) + 0.5) / float(licks) - 0.5;
+		float beat = 0.5 + 0.5 * sin(t * (1.8 + 2.2 * own) + own * 20.0);
+		float high = (i == first ? 0.93 : mix(0.22, 0.68, own * own)) * mix(0.8, 1.0, beat) * (1.0 - 0.35 * abs(k));
+		float root = (i == first ? 0.21 : mix(0.1, 0.17, own)) * wide;
+		float curl = (rb_noise(vec2(p.y * 2.3 - t * 1.1, float(i) * 7.0 + seed * 9.0)) - 0.5) * 0.5 * p.y;
+		float mid = k * 0.72 * wide * (1.0 - 0.3 * p.y) + wind * p.y * p.y + curl;
+		float up = p.y / high, girth = root * pow(max(0.0, 1.0 - up), 0.8) * (0.75 + 0.5 * smoothstep(0.0, 0.25, up)); // full at the hip, drawn out to a point
+		float one = (girth - abs(x - mid)) / root - max(0.0, up - 1.0) * 3.0;
+		float h = max(0.32 - abs(body - one), 0.0) / 0.32; // they melt together
+		body = max(body, one) + h * h * 0.08;
 	}
-	body += (tear - 0.5) * (0.4 + 0.75 * p.y) - 1.2 * smoothstep(0.36, 0.5, abs(p.x)) - smoothstep(0.88, 1.0, p.y); // never cut by its card
-	float foot_line = 0.01 + 0.28 * p.x * p.x + 0.12 * shard(vec2(p.x * 8.0 + seed * 7.0, seed)); // it stands on a round, broken foot
-	body -= smoothstep(foot_line + 0.05, foot_line - 0.02, p.y) * 1.4;
-	body += (shard(vec2(p.x * 13.0 + p.y * 5.0, p.y * 7.0 - t * 1.1) + seed) - 0.5) * 0.12; // broken into facets, never cut along a row
+	// it tears: straight cuts that climb, deeper the higher
+	float tear = shard(vec2(x * 7.0 + seed * 9.0, p.y * 4.0 - t * 1.7)) * 0.65 + shard(vec2(x * 15.0, p.y * 8.0 - t * 2.9)) * 0.35;
+	body += (tear - 0.5) * (0.3 + 0.95 * p.y) - 2.0 * smoothstep(0.42, 0.5, abs(p.x)) - smoothstep(0.92, 1.0, p.y); // never cut by its card
+	float foot_line = 0.02 + 0.3 * p.x * p.x + 0.1 * shard(vec2(p.x * 8.0 + seed * 7.0, seed)); // it stands on a round, broken foot
+	body -= smoothstep(foot_line + 0.07, foot_line - 0.02, p.y) * 1.6;
+	// how hot it is there: least at its tips and where it comes out of what burns; the greater it is, the smaller its heart
+	float heat = body - 0.62 * p.y - 0.42 * smoothstep(foot_line + 0.2, foot_line + 0.02, p.y) - 0.1 * many - 0.08 * dusk + 0.1 * hot;
 	vec3 col = vec3(0.0);
-	float px = clamp(fwidth(body) * 1.5, 0.01, 0.035); // a big flame has no thicker an edge than a small one
-	float a = 0.0, cool = 0.05 * dusk - 0.12 * hot;
-	if (body > px * 0.6) { col = mix(outer, edge, (0.65 + 0.35 * dusk) * smoothstep(0.12, 0.45, p.y)); a = 1.0; } // lined at its tips only: their feet are one fire
-	if (body > px * 0.8 + 0.1) col = outer * mix(1.15, 0.72, dusk);
-	if (body > 0.24 + cool) col = middle * mix(1.18, 0.7, dusk);
-	if (body > 0.38 + 0.1 * seed + cool) col = core * mix(1.25, 0.95, dusk); // yellow inside for as long as it burns
-	if (hot > 0.35 && a > 0.0) col = body > (heart > 0.5 ? 0.24 : 0.52) ? mix(vec3(1.0, 0.82, 0.4), vec3(1.6, 1.5, 1.15), heart) : (body > 0.3 ? core : (body > 0.12 ? middle : outer)); // white only at its heart; round it pale yellow, yellow, orange
-	else if (young > 0.5 && a > 0.0) col = body > 0.3 ? vec3(1.15, 1.02, 0.62) : (body > 0.12 ? core : middle); // the front itself: a blink of pale yellow
+	float px = clamp(fwidth(body) * 1.5, 0.01, 0.05), a = 0.0;
+	if (body > px * 0.6) { col = edge * mix(1.0, 0.7, dusk); a = 1.0; }
+	if (body > px * 0.8 + 0.07 && heat > -0.22) col = outer * mix(1.0, 0.7, dusk);
+	if (heat > 0.16) col = middle * mix(1.12, 0.72, dusk);
+	if (heat > 0.42) col = core * mix(1.2, 0.95, dusk); // the heart alone is yellow, for as long as it burns
+	if (heat > 0.6) col = core * mix(1.75, 1.2, dusk); // and so bright that it glows
+	if (heart > 0.5 && heat > 0.2) col = vec3(1.6, 1.5, 1.15); // white only where it went up
+	else if (hot <= 0.35 && young > 0.5 && heat > 0.2) col = vec3(1.15, 1.02, 0.62); // the front itself: a blink of pale yellow
 	vec2 e = vec2(p.x * 9.0, p.y * 9.0 - t * 2.6) * mix(1.0, 2.4, many) * vec2(0.62, 1.0);
 	vec2 ec = floor(e);
 	float ember = step(0.93, rb_hash(ec + seed)) * step(length((fract(e) - 0.5) * vec2(1.6, 1.0)), 0.15) * step(0.3, p.y) * step(p.y, 0.95);
