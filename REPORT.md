@@ -8,7 +8,7 @@ All on this branch:
 
 Changed for 27: the pilot goes through the new title, the page of a new campaign (new picture 03) and the first night. Two chapters that started at the same moment could take the same virtual screen, and then one of them never began: mended.
 The pictures were taken in three calls because of that, not in one; from the next round on it is one call.
-The selected tests against 8a4df26e3 are running while you read this; the result comes in the next commit here. Nothing in the game changed but the picked card in `sticker_fx.gd` (below).
+Checked against 8a4df26e3: parse and rules clean, 86 selected tests, 0 failing, 1 pending. In the game itself only `sticker_fx.gd` differs from the hub: the picked card, see the entry below. The red `test_tools2_move_coverage` you had mended yourself; I took your version.
 
 **What is ugly to my own eye, worst first** (of 27; the title and the campaign's file, the two worst this morning, are now among the best)
 1. **The cyan top bar of the port** (04, 07, 08, 12 to 16): neon boxes over a night city and paper. City, fight, raid and end have other bars or none. In 15 it cuts through the Heat line of the city behind it. It is in eight pictures of 27: the most cohesion for the least work.
