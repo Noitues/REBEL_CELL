@@ -75,6 +75,7 @@ func _ready() -> void:
 ## NEXT, the first of the plays that may stay, NEXT, until the city is the player's.
 func _home_again() -> void:
 	var from := _t
+	var pressed := _t
 	while not _home and _t - from < 90.0:
 		var at := _live.model.frames.size()
 		if trip == null or not is_instance_valid(trip) or not is_instance_valid(_view):
@@ -82,11 +83,14 @@ func _home_again() -> void:
 		var phase: String = _live.model.frames[-1]["phase"]
 		var done := func() -> bool: return _home or not is_instance_valid(_view) or _live.model.frames.size() != at or _view._leaving >= 0.0
 		if phase == "keep" and _spoils_lie():
+			_say("the offers lie there %.1f after the press" % (_t - pressed))
 			await _wait(0.8)
 			_say("%d plays may stay" % (_live.model.frames[-1]["keep"] as Array).size())
 			await _hit("the first play", func() -> Vector2: return _view.marks.play_pixel(0), done)
 		elif phase == "done" and _view.go.is_visible_in_tree():
+			_say("NEXT is there")
 			await _wait(1.0)
+			pressed = _t
 			await _hit("NEXT", _middle.bind(func() -> Control: return _view.go), done)
 		await get_tree().process_frame
 	_say("the city is the player's" if _home else "NOT HOME AGAIN")

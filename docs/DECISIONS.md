@@ -21530,6 +21530,8 @@ Open questions for the designer:
 - Where a trap may go can differ from kind to kind: in the raid on HQ each place has its own, and the RADIO MAST gives any kind the crew brings for the DMZ. The board lit every free corner for every trap, which the rules then refused, and greyed a card out as soon as the crew's own were gone, so the mast's could not be laid. The live frame says the corners for each kind (`trap_corners`, `RaidBLaying.corners_by_kind`); a press on another corner tells why not.
 - The picture from above is at rest 0.9 s after a step (was 1.6): signs slid away under the pointer.
 - The page of combos has a BACK sticker where STEP lies; Esc and a press beside it go on working. The RADIO MAST's cards are in the hand only while a round is planned, and our HQ is part of the picture then. At KEEP the picture holds every place on offer.
+- STEP says that it can be held: a small double arrow at its corner whenever nobody of theirs is near one of our pieces or the site and nothing is asked. Held, it stays pressed in and they walk on; it lets go by itself as soon as something can be decided (`RaidBoardRunOn`).
+- Their report is written while it is still shown how the raid ended, so both are over together (`report_soonest`): NEXT is there 1.3 to 2.2 s after the last step instead of 2.2 to 3.1, and 4.7 instead of 6.5 when somebody is caught. Nothing of the scene is cut; one press ends both.
 - Their report ends with one line for each named combo and how often it was made (`RaidBTally`).
 - The stops near the site, at its door, for a roadblock to move and for somebody who is freed ring whom they are about; no word goes with them.
 

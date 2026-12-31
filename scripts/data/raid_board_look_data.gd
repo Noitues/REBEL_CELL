@@ -408,6 +408,12 @@ const ZONES := 3
 @export var barrier_px: float = 40.0
 ## Seconds a unit takes to walk one step, and a combo's name stays: the first time in a campaign, later, again in the same raid.
 @export var step_seconds: float = 0.45
+## The double arrow at STEP, which can be held down (px, degrees, from the sticker's middle in shares of its size); how small STEP is while it runs, and how long it takes to go in (seconds).
+@export var run_on_px: float = 14.0
+@export var run_on_tilt: float = 6.0
+@export var run_on_at: Vector2 = Vector2(0.4, -0.33)
+@export var run_on_pressed: float = 0.92
+@export var run_on_seconds: float = 0.08
 @export var name_seconds: PackedFloat32Array = [1.7, 1.2, 0.9]
 ## When several combos land at once this one is named: the first of these that is there. MUTINY says more than BLIND PANIC, CRUSH than the
 ## roadblock under it.
