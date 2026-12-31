@@ -1,5 +1,15 @@
 # Report: fight (newest first)
 
+## 2026-12-31, latest: the spin; hub batch 25 merged: `881dac4d8` (take this one)
+
+`films/spin.mp4` (1280, one SEND IT with its turn). About 90 related scripts green, no full run.
+
+- Everything on a wedge now goes with it and stays upright; chips on the rim turn along it; hub and needles stand still. Nothing jumps at the end.
+- A standing wheel goes through the same drawing code as before, so its picture is unchanged. I also compared rest with "turned by nothing": no pixel is more than 1.6 % off.
+- One small thing left in: where the sword's tip touches the number beside it, a speck of the tip rides with the number during the turn. It is gone at rest.
+
+I read your five messages only now, at 09:17. Next: the old blue bar out of every netrun state with its two small lines, then the shop's counter, TAKE IT beside the box, the red TARGET in the overview. The street's light I leave to rooms from here; they should know that `df6490e08` already changed its windows and took the people out.
+
 ## 2026-12-31, latest: the street: `df6490e08` (take this one, it holds all below)
 
 `films/street_and_overview.jpg`. 84 related scripts green, no full run.
