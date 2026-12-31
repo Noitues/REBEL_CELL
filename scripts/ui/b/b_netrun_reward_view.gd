@@ -44,7 +44,11 @@ const BAR_H := 13.0
 const REPORT_PAPER := Palette.PAPER
 const CORP_INK := Palette.HQ_SLATE
 const REDACT := Palette.INK
-const STAMP_INK := Palette.NET_CYAN
+## The seal's radius and the rule under the letterhead; the letters and the dark rim of what we have.
+const SEAL_R := 22.0
+const RULE_PX := 2.0
+const PURSE_PX := 24
+const PURSE_RIM := 7
 ## PTT2: the MENDER pick panel's inset and lift (px).
 const MENDER_INSET := 16.0
 const MENDER_LIFT := 24.0
@@ -183,23 +187,28 @@ func _site_name() -> String:
 func _report(pg: Control) -> void:
 	var c: BCampaignState = gs.c
 	var w: float = pg.size.x - PAD.x * 2.0
-	# the letterhead: the corporation's band with a mark and its division, the report's number line
+	# the letterhead of the one enemy: seal, name and division in its own green, as on the raid's order and in the file at the end
+	var corp := load("res://content/corporations/%s.tres" % c.corp.to_lower()) as CorporationData
+	var style := CorpHouseStyle.of(corp.id)
+	var green := style.color().darkened(AuditDossier.LETTERHEAD_DARKEN)
 	var band := Control.new()
 	band.name = "Letterhead"
 	band.size = Vector2(pg.size.x, BAND_H)
 	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	band.draw.connect(func() -> void:
-		band.draw_rect(Rect2(Vector2.ZERO, band.size), CORP_INK)
-		var m := Vector2(PAD.x + 14.0, band.size.y * 0.5)
-		band.draw_colored_polygon(PackedVector2Array([m + Vector2(0, -14), m + Vector2(14, 0), m + Vector2(0, 14), m + Vector2(-14, 0)]), STAMP_INK)
-		band.draw_circle(m, 5.0, REPORT_PAPER))
+		CorpSeal.draw_seal(band, Vector2(PAD.x + SEAL_R, BAND_H * 0.5 + 4.0), SEAL_R, corp.id, green, style.name_shown(corp.display_name))
+		band.draw_rect(Rect2(PAD.x, BAND_H + 4.0, w, RULE_PX), green))
 	pg.add_child(band)
-	var corp: Label = BRewardLook.text(tr("CORPORATE SECURITY DIVISION"), Palette.display(), UiTheme.font_px(UiTheme.LABEL), REPORT_PAPER)
-	corp.name = "CorpName"
-	corp.position = Vector2(PAD.x + 40.0, BAND_H * 0.5 - corp.size.y * 0.5)
-	band.add_child(corp)
+	var from: Label = BRewardLook.text(corp.letterhead_name, Palette.body_medium(), UiTheme.font_px(UiTheme.TITLE), green)
+	from.name = "CorpName"
+	from.position = Vector2(PAD.x + SEAL_R * 2.0 + 14.0, 6.0)
+	band.add_child(from)
+	var office: Label = BRewardLook.text(style.division, Palette.body(), UiTheme.font_px(UiTheme.BODY), Palette.END_TYPE_SOFT)
+	office.name = "Division"
+	office.position = Vector2(from.position.x, from.position.y + from.get_combined_minimum_size().y - 4.0)
+	band.add_child(office)
 	var y: float = BAND_H + 16.0
-	var head: Label = _typed(tr("INCIDENT REPORT // CONFIDENTIAL"), MONO_PX + 2, w, STAMP_INK)
+	var head: Label = _typed(tr("INCIDENT REPORT // CONFIDENTIAL"), MONO_PX + 2, w)
 	head.name = "ReportHeader"
 	head.position = Vector2(PAD.x, y)
 	pg.add_child(head)
@@ -227,8 +236,10 @@ func _report(pg: Control) -> void:
 	ledger.name = "Ledger"
 	ledger.position = Vector2(PAD.x, y)
 	pg.add_child(ledger)
-	# what the cell has, in its own hand and its own lime
-	var purse: Label = BRewardLook.text(BCostPen.credit_text(c.credits), Palette.pencil(), PRICE_PX, NotebookLook.shared().turf_paper_ink)
+	# what the cell has: the same lime on the same dark body as on the city
+	var purse: Label = BRewardLook.text(BCostPen.credit_text(c.credits), Palette.display(), PURSE_PX, Palette.CELL_ACID)
+	purse.add_theme_color_override(&"font_outline_color", Palette.VINYL_EXTRUDE)
+	purse.add_theme_constant_override(&"outline_size", PURSE_RIM)
 	purse.name = "Purse"
 	purse.position = Vector2(pg.size.x - PAD.x - purse.get_combined_minimum_size().x, y + (ledger.size.y - purse.get_combined_minimum_size().y) * 0.5)
 	pg.add_child(purse)
