@@ -2,6 +2,45 @@
 
 The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the key to the letters of the third reading.
 
+## 21. The map: who comes, by which streets, and the same city under it
+
+Work branch `claude/helper-raid-walls`, HEAD `cb6478dff` (city's `87eb7a85f` is merged in). Regression on the commit before it, `ed72658c2`: 409 of 409, bad 0 (654 s). The last commit only changes where the crew's faces come from; the raid view, walls, clock and parts tests ran on it: 143 of 143, bad 0.
+
+Picture: `films/round21_map_before_after.jpg`. Rows: planning, mid-raid, last turn. Left before, right after. The camera is untouched.
+
+**First, a bug of mine in the last delivery (`c8264b10a`, report 20):** the wet reflections compiled in the lab but not in the World, so in the real game the streets had no reflections at all. Report 20 said the World versions compile. That was wrong. It is fixed here, and a new test compiles every raid shader as the World makes it (it fails with the bug put back). If 28 has `c8264b10a`, it needs this commit.
+
+**1. Streets.** Each raid street now has its own light:
+
+| Street | Light |
+|---|---|
+| They walk it (first unit's way as the rules give it; the shortest open way for every other unit and for groups already known to come) | 1 |
+| Last street before the site, on their way | 1.7, whiter |
+| One with a roadblock or container, or meeting a corner with a trap | 0.62 |
+| A turning off their way | 0.42 |
+| Everything else | a thin line at half width, dim |
+
+It follows closed streets, one-way streets and rubble, and changes over 0.35 s. Trap spots of the city in unused streets are dimmer too. The red line covers the last street where the first unit walks, so its extra light shows mainly on the other approaches.
+
+**2. Crew.** Photos at the same place, still the same buttons with the same names. Class sticker top left, post sticker top right.
+- Posted at the raided site: full light, lime post sticker.
+- Posted elsewhere: tilted, smaller and dim. **This is how I read "busy hands"; say so if you meant something else.** While posts are being given out, everybody not at the raided site is shown as free.
+- Taken: red pencil cross. In normal play the report covers the crew at that moment, so I have not seen this one in a picture; only the state behind it is tested.
+- Faces come from panels' `PersonFace.photo`, so everybody has the face they have elsewhere. I took that one file unchanged from `8ba244400`; the rest of panels is not merged. A trial merge with `8ba244400` gives one conflict, in `raid_board_look_data.gd`.
+
+**3. At a glance.** The first unit is largest (1.22) and brightest, with the glow; whoever is a full turn's walk or more behind is 0.8 and darker red; between them it goes evenly. A short red stroke across the line marks where a turn ends.
+- **A turn has no fixed length in the rules.** It ends when a unit crosses that turn's line, or after 10 streets (7 in the last raid). The strokes use the 10 or 7, so a turn can end earlier than its stroke. They are a measure of the way, not a forecast. If that is too close to a forecast, remove the `_write_turns` call in `raid_board_route.gd`.
+
+**4. City.** Houses and streets take stone, lit blocks, neon quarters, tube colours and main roads from the city view's formulas at the same places, at half its light (`map_light`).
+
+Things to know:
+- **I touched two of city's files:** `city_view.gdshaderinc` and `city_view_mass.gdshader`. Five formulas moved from there into `raid_board.gdshaderinc`, which the city already includes, so both views share one source. The formulas are unchanged; I did not compare city pictures before and after. Please tell city.
+- **I fixed one line in `raid_board_drops.gd`** (not mine): a container lying exactly on a bend had no sign on the map.
+- Opening a raid takes about 50 ms longer once (measured here, headless). Cost on a real graphics card is not measured.
+- New look numbers, not in DECISIONS.md: `use_turning`, `use_ours`, `use_site`, `use_seconds`, `unused_dark`, `front_size`, `tail_size`, `tail_dark`, `map_light`; `heed_reach` is gone.
+- Not looked at: the map inside the full game. All pictures are from the lab. Not run: full suite, schema smoke test, content validation.
+- The critics' sheets with new letters still wait for your word on clock, hold and answer.
+
 ## 20. The road again: only real lights stand in the wet
 
 Work branch `claude/helper-raid-walls`, HEAD `c8264b10a`. Regression on this tree: 367 of 367, bad 0 (679 s), one run; it now includes `test_world` and `test_city_meshes`.
