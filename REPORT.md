@@ -1,5 +1,29 @@
 # Reports of the helper for packages 4 and 6 (newest first)
 
+## FOAM, SPARKS, DUST, LIGHT, and your two small notes: 447c6a4dd (stands on batch 29 and the clean-up 545dca6da; batch 30 is NOT merged in yet)
+**Pairs for the judges:** `pairs/<name>_before.png` and `_after.png`, 1280x720, no captions, same moment: foam_1, foam_2, foam_boomerang_1, foam_boomerang_name, burning_1, burning_name, sparks_dust_wall_1, sparks_dust_wall_2, sparks_carfire, dust_crush, light_carfire, light_carfire_later.
+Two things about the pairs: the camera of burning_* stands a little farther off in the after picture (your note about the loop), and the before pictures of foam_*, burning_* were made before batch 29 was merged.
+
+- FOAM: one body, wet torn edge with bubbles, a crest that leans as it runs. Burning: torn dark tongues with glowing edges, no round holes. Clock saw `carve` in CRUSH: works.
+- SPARKS: start at the contact, taper, bend, bounce twice; they light what stands there.
+- DUST: thin, dark at the foot, takes the neon's colour, the contact stays visible.
+- LIGHT: broken by the wet, drawn toward us. **Found on the way: the machines had never been lit by any fire**, the fires went only to the city. Now they are. The weakest of the four still: light_carfire_later is hardly different from before.
+- FLASHOVER: the loop crosses nobody and has a piece of the burnt lane in it. BOOMERANG: no foam on a face, the large sticker comes back only when the camera leaves, a bent violet arrow lies on the foam.
+
+**Tests:** 16 scripts (raid pictures, first uses, suite integrity), 310 tests, 1 failing: my own new test of the fires' light, written wrongly. Mended; it passes, and fails when the light is taken out. I ran only that test again, not the 16 scripts.
+
+**FLASH LIMIT: A QUESTION FOR YOU.** All my earlier "ok" were measured on films of 12 pictures a second. At 24 the same measure gives, limit 25 %:
+| | before | now |
+|---|---|---|
+| FLASHOVER | 77 % OVER | 67 % OVER |
+| FOAM | 27 % OVER | 26 % OVER |
+| WALL, CAR FIRE | not measured | 5.5 %, 7.8 %: ok |
+At 12 a second FLASHOVER is 11 % (13 % before). So it is not worse than before, but by the rule's letter it is over, and the game runs faster than 24. In most of these frames about as many points get brighter as darker, so I take it for detail that passes under a moving camera, not for a flash; I have not proved that. My proposal: leave the picture, and have the tool count a point only where its surroundings turn the same way. I do not change the measure without your yes.
+NOT MEASURED: frame time.
+
+**Joiner's files touched:** raid_board_look_data.gd, raid_board_figures.gd (`fires`), shared.tres (camera of FLASHOVER). Also raid_board_stage.gd, raid_board_arrows.gd, raid_board_boomerang.gd, raid_board_debris.gd, voice.tres.
+**Next:** batch 30 merged in, then the kit's shared button.
+
 ## THE CLEAN-UP'S FAST TIER, ALL FOUR QUARTERS: 545dca6da, nothing broken by it
 2 tests fail, and both fail here without the change too: test_city_pg2 (the city's fingerprints) and test_playtest_tools (its Python tools do not import here).
 - Quarter 1: half of it, 59 scripts, was killed by my own pictures taking the memory beside it. The runner then ran those 59 one by one: all pass. The other half: 579 tests, 0 failing.
