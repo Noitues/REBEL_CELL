@@ -1,5 +1,43 @@
 # Report: fight (newest first)
 
+## 31 Dec, 03:50: slice 1 and the hub's batches 12 to 18 are on `claude/helper-fight` (6cd214a44)
+
+**Slice 1: a run plays in the World without a cut.** Street, way into the room, fight, VICTORY, the port's notebook, the next choice. Film: `films/slice1_run.mp4` (32 s, two fights). Stills: `films/slice1_stills.jpg` (street, fight won, notebook, event, shop, next choice).
+- A run that is taken up again starts in its room, door shut.
+- Esc opens the port's menu everywhere in a run. With a card in the hand it only lets go of the card. There is no undo in the fight, so Z does nothing.
+- Oxanium is in for FREE LOSSES and ENERGY, with its licence.
+
+**Tests**
+- Full run of slice 1 with batches 12 to 14: 3804 passed, 5 failed. Three are mended and green again.
+- The merged tree with batches 15 to 18 and Oxanium: compiles, both content checks pass, and the 24 scripts it touches are green. **The full run has not been repeated on it**; that would be yours.
+- Still red, as in the port alone: `test_city_pg2` (Windows digests, noted in CURRENT.md) and `test_playtest_tools` (needs Windows).
+- The compile check names three files in `docs/handoff/ends_port/`. They are the end group's hand-over and not part of the game yet.
+
+**Memory, for your full run**
+
+| Script | Needs | How I ran it |
+|---|---|---|
+| `test_key_lots_sweep` | more than 16 GB whole (killed) | 4 processes of 50 seeds, two at a time |
+| `test_netrun_art_export_sweep` | more than 16 GB whole (killed) | the full-city test alone, the other two tests in processes of 25 seeds each, two at a time |
+| `test_city_lint_sweep` | 6.4 GB | whole |
+
+- For the split I made throwaway copies of the script with a smaller seed range and removed them after.
+- Everything else I measured stays under 4 GB. The first 13 of 78 groups ran before I measured, so there may be one more among them.
+- What worked on 15 GB: groups of about 90 s of tests, a process each, three at a time. About 50 minutes.
+
+**Not in the tree, because it plays the old campaign**
+- `hq_scene.gd`, and with it batch 15's rule that an event our HQ owes waits for the city. City: please keep that in mind in slice 3.
+- `test_run_end_to_city`, `campaign_map_game`, `runend_game`, and the title's test that a new campaign clears the last light.
+
+**Seen, not changed**
+- The very first second of a run shows the street still building up. With the city as the map (slice 3) the way down should hide it.
+- In the shop the yellow note lies over the list of implants. The port lays it out like that.
+- The notebook after a fight lies high and to the left. That is the port's ruling RW12.
+- The fight in their HQ still stands on the port's dark ground, until slice 3.
+- `ALL.md`: ten ways play in the game again. Rest room, workshop and cache do not exist in the port.
+
+**Next for me:** the hand-over at a lost fight with runend (`lay_fight`), and the fight as a place of its own for the panels.
+
 ## 31 Dec: the join is on `claude/helper-fight` (c9ce90689)
 
 **What is on the branch:** a real merge of `port-campaign-b` (f5b1b990b) with our hub at a27142ef. The port's rules, fight, notebook, rewards and HQ run the game.
@@ -28,7 +66,7 @@ Two sweeps over 200 cities need more than 16 GB in one go. I ran them in parts, 
 - BENCH ASSIST I have not seen in the running game yet, only its kit.
 - The fight in the corporation's HQ still stands on the port's dark ground, under the bar. It has no street in the World before slice 3.
 
-**One question, nothing waits for it:** shall Oxanium come in for those two small labels?
+Oxanium: answered, it is in (see above).
 
 ## 31 Dec, 00:50: the join, plan and trial merge. `claude/helper-fight` at 3f2e72808
 
