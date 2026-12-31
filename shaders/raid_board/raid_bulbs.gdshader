@@ -19,7 +19,7 @@ void vertex() {
 	fresh = 1.0 - clamp((front - UV2.x) / 40.0, 0.0, 1.0);
 	vec4 seen = VIEW_MATRIX * MODEL_MATRIX * vec4(VERTEX, 1.0);
 	bulb = seen.xy;
-	seen.xy += UV * size * (1.0 + 0.7 * fresh) * (1.0 - gone) * (1.0 - wire);
+	seen.xy += (UV - vec2(0.0, 0.9 * (1.0 - wire))) * size * (1.0 + 0.7 * fresh) * (1.0 - gone) * (1.0 - wire);
 	seen.z += over;
 	POSITION = there ? PROJECTION_MATRIX * seen : vec4(2.0, 2.0, 2.0, 1.0);
 }
@@ -30,6 +30,7 @@ void fragment() {
 		if (abs(by.x) < 0.46 && by.y > -0.12 && by.y < 1.02) discard;
 	}
 	float r = length(UV);
-	ALBEDO = wire > 0.5 ? vec3(0.01, 0.01, 0.02) : (r < 0.42 ? mix(tone, vec3(1.0), 0.45) * 2.6 : tone * vec3(1.5, 1.05, 0.6) * mix(1.5, 2.2, fresh));
-	ALPHA = wire > 0.5 ? 0.8 * (1.0 - gone) : (r < 0.62 ? 1.0 : (r < 1.0 ? 0.22 : 0.0));
+	if (wire < 0.5 && r > 1.0) discard;
+	ALBEDO = wire > 0.5 ? tone * vec3(0.34, 0.22, 0.16) : (r < 0.74 ? mix(tone * vec3(1.15, 0.95, 0.7), vec3(1.0), 0.6 * fresh) : vec3(0.02, 0.012, 0.02)); // a bulb with its ink, no glow round it
+	ALPHA = wire > 0.5 ? 1.0 - gone : 1.0;
 }
