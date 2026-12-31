@@ -79,7 +79,6 @@ static func warm_covers() -> int:
 	var look: NotebookLook = NotebookLook.shared()
 	var n: int = ClosedNotebook.prewarm(TranslationServer.translate("ROSTER"), NotebookCoverArt.STYLE_ROSTER, look.closed_size)
 	n += int((_res(HQ_PATH) as GDScript).call("warm"))
-	n += ClosedNotebook.prewarm(TranslationServer.translate("SLAP STACK"), NotebookCoverArt.STYLE_ROSTER, BOfferView.BOOK_SIZE)
 	n += ClosedNotebook.prewarm(TranslationServer.translate("SLAP STACK"), NotebookCoverArt.STYLE_ROSTER, fight_cover_size())
 	return n
 
@@ -130,6 +129,8 @@ var _top: HBoxContainer = null
 var _status: Label = null
 ## HUD1: the one HUD bar of every Campaign B screen (RUN | Heat | HQ | credits | CREW | MENU), built here from the session.
 var hud: HudBar = null
+## What a netrun shows in its place, on every page but the fight, which has its own.
+var card: BRunnerCard = null
 ## SC4a: the dev strip (SEED text, SAVE / LOAD / RESTART FIGHT / LOG) is drawn; F2 (or F3) toggles, F4 opens the session log while it is shown. Starts from
 ## `CampaignConfigData.b_dev_strip` (the Resource is never written).
 var dev_strip: bool = false
@@ -207,6 +208,9 @@ func _ready() -> void:
 	_body.name = "Body"
 	add_child(_body)
 	fit_under_bar(_body, true)
+	card = BRunnerCard.new()
+	card.visible = false
+	add_child(card)
 	# art lane B: the bits between the netrun room and its screens (T3 / T4) over the body, and the jack's map side (T1 / T5)
 	fx = BRoomFx.new()
 	add_child(fx)
@@ -770,9 +774,9 @@ func fit_under_bar(c: Control, under: bool) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED and _body != null:
-		fit_under_bar(_body, _view_script != TITLE_VIEW and _view_script != BCityPage and (gs == null or gs.c.screen != BCampaignState.SCREEN_END))
+		fit_under_bar(_body, hud.visible)
 		if overlay != null and is_instance_valid(overlay):
-			fit_under_bar(overlay, not overlay.has_meta("whole_screen"))
+			fit_under_bar(overlay, not overlay.has_meta("whole_screen") and not _barless())
 
 
 ## HUD1: fills the one HUD bar from the session: Heat gauge (value, band word), then RUN HP (in a run), HQ n/m, credits
@@ -843,7 +847,7 @@ func _hud_pop(item: StringName, d: int, value: int) -> void:
 	var word: String = ("+%d" if d > 0 else "%d") % d
 	var seed: int = hash(["hud", String(item), d, value])
 	var ink: Color = Palette.CELL_ACID if d > 0 else Palette.CELL_PINK
-	var c: Dictionary = FxFamNumberPop.hud_ctx(self, item, word, seed, ink)
+	var c: Dictionary = FxFamNumberPop.sticker_ctx(card.money_rect(), word, seed, ink) if card.visible and item == &"credits" else FxFamNumberPop.hud_ctx(self, item, word, seed, ink)
 	if c.is_empty():
 		return
 	if item == &"heat":
@@ -868,11 +872,14 @@ func refresh() -> void:
 	_tell_panels()
 	fill_hud(hud, gs, true, ending.heat_told(c.heat))
 	_hud_changes({&"credits": c.credits, &"crew": c.crew.size(), &"heat": c.heat}, gs.get_instance_id())
-	hud.visible = c.screen != BCampaignState.SCREEN_END  # the end screen carries its own bar (the same fill)
+	var runner := c.op(c.street.op) if c.street != null else null
+	card.show_run(runner.cs if runner != null else "", int(gs.run_health().get("hp", 0)), gs.free_losses(), c.credits, c.street.unb_credits if c.street != null else 0)
+	hud.visible = c.screen != BCampaignState.SCREEN_END and not _barless()  # the end screen carries its own bar (the same fill)
 	_top.visible = c.screen != BCampaignState.SCREEN_END  # ... and the dev strip would sit over it
 	var on_city: bool = _city_or(view_of(c.screen)) == BCityPage
 	_ground.visible = not on_city and not (c.screen == BCampaignState.SCREEN_OPS and TitleCity.stands())
-	fit_under_bar(_body, c.screen != BCampaignState.SCREEN_END and not on_city)
+	fit_under_bar(_body, hud.visible and not on_city)
+	_show_card()
 	if ending.takes(gs, stage, view):
 		if is_instance_valid(view) and ending.is_ancestor_of(view):  # it drops away there
 			view = null
@@ -968,6 +975,7 @@ func _lay_page() -> void:
 	if c.screen == BCampaignState.SCREEN_FIGHT and gs.ss != null and gs.ss.fw != null:
 		_frame_page(false)  # the ring hangs on the room's door: the fight has the whole picture, as on its plates
 		_show_fw()
+		_show_card()
 		stage.stage_fight(view as FwFightScreen)
 		return
 	_frame_page(true)
@@ -976,6 +984,7 @@ func _lay_page() -> void:
 		_set_view(sc)
 		view.set_meta(&"room_behind", true)
 	(view as BView).refresh(gs)
+	_show_card()
 
 
 ## The page on show goes; `carried`: it stays lying in the room while the camera leaves.
@@ -994,12 +1003,23 @@ func _page_leaves(carried: bool) -> void:
 		BView.bury(view)
 	view = null
 	_view_script = null
+	_show_card()
 
 
-## A page under the bar, or (not `under`) one that has the whole picture.
+## A page under the bar, or (not `under`) one that has the whole picture, as every page of a netrun and of its end has.
 func _frame_page(under: bool) -> void:
-	hud.visible = under
-	fit_under_bar(_body, under)
+	hud.visible = under and not _barless()
+	fit_under_bar(_body, hud.visible)
+	_show_card()
+
+
+## In a netrun the runner's card stands for the bar; over its end lies the city's own.
+func _barless() -> bool:
+	return gs.c.street != null or ending.stage != null
+
+
+func _show_card() -> void:
+	card.visible = gs.c.street != null and gs.c.screen != BCampaignState.SCREEN_END and ending.stage == null and not view is FwFightScreen and not view is BCityPage
 
 
 ## The bar comes and goes with the street's page.
@@ -1166,7 +1186,7 @@ func _open_overlay(c: Control, under_bar: bool = true) -> void:
 		(view as BCityPage).hears(false)
 	c.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(c)
-	fit_under_bar(c, under_bar)  # HUD1: the HQ screens lay out under the HUD bar
+	fit_under_bar(c, under_bar and not _barless())  # HUD1: the HQ screens lay out under the HUD bar
 	move_child(c, _log_panel.get_index())
 
 
@@ -1496,7 +1516,7 @@ func _room_px() -> Vector2:
 
 ## Where the rewards land (v6 W6): the purse in the top bar, the deck at the bottom of the screen (overlay px).
 func _reward_targets() -> Array[Vector2]:
-	var at: Vector2 = hud.stats.icon_point(&"banked")
+	var at: Vector2 = card.money_rect().get_center() if card.visible else hud.stats.icon_point(&"banked")
 	var purse: Vector2 = (at if at != Vector2.INF else hud.global_position) - fx.global_position
 	var deck: Vector2 = Vector2(fx.size.x * 0.5, fx.size.y)
 	return [purse, deck]
