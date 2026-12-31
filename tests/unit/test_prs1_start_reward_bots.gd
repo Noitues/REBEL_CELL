@@ -63,7 +63,8 @@ func test_the_start_offers_three_distinct_pairs_and_the_golden_start_is_unchange
 ## pools or the streams moves it; re-record it (and say why in DECISIONS) when that is meant.
 ## RF1 re-pin (was 1ca632dd...): SY16 (6819e6e5c) added the PILOTLIGHT implant to the pool the start offers draw from, a meant sync change (DECISIONS RF1).
 ## FWB34 re-pin (was bbe9e456...): the shipped start is four-wedge, so the start implants draw from the pool with the nine fw_only implants (a meant change).
-const GOLDEN_START_MD5 := "6875b9b79079ee58aa547e2c4e5c870f"
+## Batch 30 re-pin (was 6875b9b7...): an implant without a rule in the four-wedge fight (REGULATOR) is not offered any more (DECISIONS 2026-12-31).
+const GOLDEN_START_MD5 := "77ae7051d73d607cce5e0b73fa371433"
 
 
 func _start_line(seed: int) -> String:
