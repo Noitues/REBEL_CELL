@@ -1,0 +1,82 @@
+class_name RoomWords
+extends Control
+## What a room is, in a word at its window (FIGHT, SHOP, EVENT): kit stickers beside the room's own sign, for every room that can be chosen and for the one
+## pointed at. The window under a word is what is pressed: its corner peels when the room is hovered, it slams when the room is taken.
+
+const WORDS := {"rack": "TARGET", "event": "EVENT", "fight": "FIGHT", "elite": "ELITE", "shop": "SHOP"}
+const FILLS := {"fight": VinylSticker.Fill.PINK, "elite": VinylSticker.Fill.RED, "rack": VinylSticker.Fill.RED, "shop": VinylSticker.Fill.YELLOW}
+## Lettering at 1280x720 (px), its lean, and the air to the sign beside it in radii of that sign.
+const LETTERS := 21
+const LEAN := -3.0
+const AIR := 1.0
+const PAGE_H := 720.0
+
+var _overlay: StreetRouteOverlay = null
+var _words: Dictionary = {}
+var _hot := ""
+
+
+func _init(overlay: StreetRouteOverlay) -> void:
+	name = "RoomWords"
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_overlay = overlay
+
+
+## The word for a room of `kind` (the overlay's kinds).
+static func word_of(kind: String) -> String:
+	return String(WORDS.get(kind, kind.replace("_", " ").to_upper()))
+
+
+## The rooms that have their word on show now.
+func on_show() -> Array[String]:
+	var out: Array[String] = []
+	for id: String in _overlay.data.rooms():
+		if (_overlay.state["options"] as Array).has(id) and _overlay.next_pop >= 1.0 or _overlay.lit_all or id == _overlay.focus:
+			out.append(id)
+	IdSort.sort_ids(out)
+	return out
+
+
+## The room's word was taken: it slams.
+func take(id: String) -> void:
+	if _words.has(id):
+		(_words[id] as VinylSticker).slam()
+
+
+func _process(_delta: float) -> void:
+	if _overlay == null or _overlay.data == null or _overlay.intro or not is_visible_in_tree():
+		visible = _overlay != null and not _overlay.intro
+		return
+	var now := on_show()
+	for id: String in _words.keys():
+		(_words[id] as Control).visible = id in now
+	for id in now:
+		var at := _overlay.sticker_pos(id)
+		var s := _word(id)
+		s.visible = at.is_finite()
+		if s.visible:
+			var r := _overlay.sticker_radius()
+			s.place_center((at + Vector2(r * AIR + s.body_rect.size.x * 0.5, 0.0)).round())
+	if _hot != _overlay.focus:
+		if _words.has(_hot):
+			(_words[_hot] as VinylSticker).set_state(VinylSticker.State.REST)
+		_hot = _overlay.focus
+		if _words.has(_hot):
+			(_words[_hot] as VinylSticker).set_state(VinylSticker.State.HOVER)
+
+
+func _word(id: String) -> VinylSticker:
+	var word := word_of(_overlay.kind_name(id))
+	if not _words.has(id):
+		var made := VinylSticker.new()
+		made.name = "Word"
+		made.fill = FILLS.get(_overlay.kind_name(id), VinylSticker.Fill.WHITE)
+		made.tilt_deg = LEAN
+		made.font_step = maxi(1, roundi(LETTERS * _overlay.size.y / PAGE_H))
+		made.text = word
+		add_child(made)
+		_words[id] = made
+	var out: VinylSticker = _words[id]
+	if out.text != word:
+		out.text = word
+	return out

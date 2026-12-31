@@ -3,10 +3,40 @@ extends StreetRouteView
 ## The run's street page over the `World` (docs/storyboards/WORLD.md): one camera from room to street to room, no swap. The player's rules (choice, number
 ## keys, Z, Esc, pencil, arrow, power cut) are `StreetRouteView`'s own; here is only where the camera stands and what a room is.
 
+const TOGGLE_PX := 13.0
+const TOGGLE_OFF := 0.5
+
 var _street_stand: WorldPose = null
 var _room_stand: WorldPose = null
 var _window_stand: WorldPose = null
 var _at := 1.0
+
+
+var _words: RoomWords = null
+
+
+func setup(p_data: StreetRouteData, model: CityModel, current: String, visited: Array, options: Array) -> void:
+	super(p_data, model, current, visited, options)
+	_words = RoomWords.new(overlay)
+	overlay.add_child(_words)
+	node_confirmed.connect(_words.take)
+
+
+## The rooms say what they are on stickers (`RoomWords`), not on tags.
+func _refresh_tags() -> void:
+	overlay.tags = {}
+
+
+## Two small words of the kit in the corner: the one on show is whole.
+func _toggle_word(word: String) -> Button:
+	return VerbSticker.new(word, VerbSticker.Fill.WHITE, TOGGLE_PX, 0.0)
+
+
+func _sync_toggle() -> void:
+	super()
+	if _toggle_dec != null and _toggle_ov != null:
+		_toggle_dec.modulate.a = 1.0 if _toggle_dec.button_pressed else TOGGLE_OFF
+		_toggle_ov.modulate.a = 1.0 if _toggle_ov.button_pressed else TOGGLE_OFF
 
 
 func _make_rig() -> RouteRig:

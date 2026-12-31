@@ -562,6 +562,17 @@ func frame_mouse() -> Vector2:
 	return frame.get_local_mouse_position()
 
 
+## The one line on what is at frame point `p`; "" = nothing to say. What the corp changed comes first.
+func words_at(p: Vector2) -> String:
+	var changed := String(_tips.get(overlay.pos_at(p), ""))
+	if changed != "":
+		return changed
+	var on := FwFightWords.on_wheel(wheel.state, p)
+	if on == "":
+		on = FwFightWords.on_header(header, header.get_transform().affine_inverse() * p)
+	return on if on != "" else FwFightWords.on_legend(legend.rows(), legend.get_transform().affine_inverse() * p)
+
+
 func _on_frame_input(event: InputEvent) -> void:
 	if is_playing():
 		return
@@ -571,7 +582,9 @@ func _on_frame_input(event: InputEvent) -> void:
 		if hp != overlay.hover_pos:
 			overlay.hover_pos = hp
 			overlay.queue_redraw()
-			frame.tooltip_text = String(_tips.get(hp, ""))
+		var words := words_at(mm.position)
+		if words != frame.tooltip_text:
+			frame.tooltip_text = words
 		return
 	var mb := event as InputEventMouseButton
 	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:

@@ -156,3 +156,18 @@ func test_implant_in_a_box_in_the_clerk_window() -> void:
 	view.call("_set_arming", true)
 	assert_not_null(view.find_child("SlapStack", true, false), "armed: the SLAP STACK opens as the picker")
 	assert_true(view.get("_arming"), "and the UPGRADE stays armed")
+
+
+func test_the_implants_note_lies_on_nothing_it_explains() -> void:
+	var view: BOfferView = _shop_view()
+	var clerk := view.find_child("SeamClerk", true, false) as Control
+	var ids: Array = view.gs.K.implants.keys()
+	IdSort.sort_ids(ids)
+	assert_not_null(view.find_child(ImplantChipDress.POST_NAME, true, false), "the note hangs in the shop")
+	for id in ids:
+		for at: Vector2 in [BOfferView.NOTE_AT, BOfferView.NOTE_COUNTER]:
+			var note: Control = autofree(ImplantChipDress.loose_note(view.gs.K.implants[id], at, BOfferView.NOTE_W))
+			var r := Rect2(at, note.size)
+			assert_false(r.intersects(Rect2(clerk.position, clerk.size)), "%s: clear of the clerk's list" % id)
+			assert_lt(r.end.x, BOfferView.BOARD.position.x + BOfferView.UPG_AT.x if at == BOfferView.NOTE_AT else BOfferView.LEAVE_AT.x, String(id))
+			assert_lt(r.end.y, BOfferView.COUNTER.position.y if at == BOfferView.NOTE_AT else BOfferView.COUNTER.end.y, "%s: whole" % id)

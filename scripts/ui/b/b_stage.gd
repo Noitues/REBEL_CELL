@@ -41,6 +41,7 @@ var _in_room := false
 var _wheel: Dictionary = {}
 var _pick := ""
 var _left_screen := ""
+var _held: PictureHold = null
 
 
 func _init() -> void:
@@ -79,6 +80,7 @@ func show_run(gs: BCampaignSession) -> bool:
 
 ## The run is over or put away: the street goes.
 func leave() -> void:
+	_let_go()
 	_drop_passage()
 	_shut()
 	if view != null:
@@ -123,17 +125,25 @@ func _open(now: RunOnStreet, key: String) -> bool:
 	view.ready_to_show.connect(_stands)
 	if not view.rig.is_prepared():
 		view.fade_signs(0.0)  # no frames and no pencil on bare walls
+		_held = PictureHold.over(self)
 	return true
 
 
 ## The street stands now: a run that was taken up again in a room goes in there.
 func _stands() -> void:
+	_let_go()
 	if Motion.animating() and run != null and not run.in_room:
 		view.create_tween().tween_method(view.fade_signs, 0.0, 1.0, SIGNS_S)
 	else:
 		view.fade_signs(1.0)
 	if run != null and run.in_room and not _in_room:
 		stands.emit()
+
+
+func _let_go() -> void:
+	if is_instance_valid(_held):
+		_held.let_go()
+	_held = null
 
 
 func _on_selected(id: String) -> void:
@@ -194,11 +204,15 @@ func _to_room(gs: BCampaignSession) -> void:
 		page_due.emit()
 
 
-## The faces of the first hand are drawn while the camera is on its way: the fight begins with its stickers, not with plain plates.
+## The ring hangs on the door before there is a page. The faces of the first hand are drawn while the camera is on its way: the fight begins with its stickers, not with plain plates.
 func _bake_hand(gs: BCampaignSession) -> void:
 	var fw: FwStreetAdapter = gs.ss.fw if gs.ss != null else null
 	if fw == null:
 		return
+	if lock != null and Motion.animating():
+		var ring := RingPicture.of(FwWheelModel.from_fight(fw.state, fw.content), "door")
+		lock.add_child(ring)
+		lock.face = ring.get_texture()
 	for id: String in fw.state.hand:
 		if not is_inside_tree():
 			return
@@ -260,12 +274,18 @@ func _begin(way: String) -> void:
 	passage.options_source = func() -> Array: return run.options if run != null else []
 	passage.page_due.connect(_on_page_due)
 	passage.ui_changed.connect(func(k: float) -> void: ui_changed.emit(k))
+	passage.door_shuts.connect(func(k: float) -> void:
+		if lock != null:
+			lock.shut(k))
+	passage.page_shows.connect(func(k: float) -> void: page_fades.emit(k))
 	passage.ended.connect(func(_skipped: bool) -> void:
 		if passage.way == RoomPassage.Way.OUT:
 			_shut()
 		passage = null
 		ui_changed.emit(1.0))
 	add_child(passage)
+	if way == RoomPassage.OUT and is_instance_valid(lock):
+		lock.on_glass = false  # from the street the ring is seen through the window only
 	passage.start(view, run.current, way)
 	if passage != null:  # else it was over at once
 		WorldPanels.left(passage)  # PAUSE, HQ and CREW have nothing of this game to say before slice 2; the bar has its own
