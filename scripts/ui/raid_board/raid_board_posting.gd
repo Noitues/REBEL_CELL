@@ -296,7 +296,7 @@ func _posts() -> Array[Dictionary]:
 			continue
 		var crewing: bool = frame["phase"] == "crew" and places.has(i) and not marks.missing.has(RaidBoardMarks.POSTS)
 		var who := RaidBoardModel.who_at(frame, i)
-		var at := marks.site_pixel(i) if crewing else _city(i) + marks._lift()
+		var at := marks.site_pixel(i) if crewing else marks.site_pixel(i) + marks._lift()
 		if who == "" and not crewing or not room.has_point(at):
 			continue
 		if which >= 0 and (marks._over_now or marks._lost.has(which)):

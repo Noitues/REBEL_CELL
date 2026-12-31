@@ -39,6 +39,8 @@ const ROAD := "\tALBEDO = ws_haze(ws_night(mix(ALBEDO, ALBEDO * 0.13 + ws_paving
 const RAID_HOUSE := "\tfloat cr = wr_house(CUSTOM1.xy);\n\tif (cr <= 0.0) VERTEX = vec3(0.0); else VERTEX.y *= cr;\n"
 const RAID_GROUND := "\tif (wr_ground(cr_at) < 0.5) discard;\n"
 const RAID_FLAT := "\tif (wr_turn(cr_at) < 0.5) discard;\n"
+## Our own near houses beside a raid's quarters go down as the masses do.
+const ROUND_HOUSE := "\tALBEDO *= mix(1.0, raid_round, wr_turn(at.xz));\n"
 const RAID_PLAN := "\tALPHA *= raid_plan;\n"
 const SMOKE := "\tVERTEX *= 1.0 - wr_turn(MODEL_MATRIX[3].xz);\n"
 
@@ -58,7 +60,7 @@ static func of(part: String) -> Shader:
 			"road":
 				_made[part] = _with(CityViewGround.SHADERS["road"], PASSED, OPEN, LOW_ROAD + ROAD)
 			"house":
-				_made[part] = _with(RaidBoardStage.SHADERS["building"], HOUSE, HOLE, LIGHT + OURS + POWER + CORE_HOUSE + HAZE)
+				_made[part] = _with(RaidBoardStage.SHADERS["building"], HOUSE, HOLE, LIGHT + OURS + POWER + CORE_HOUSE + HAZE + ROUND_HOUSE)
 			"smoke":
 				_made[part] = _with(CityViewGround.SMOKE, SMOKE, "", "")
 			"raid_building":

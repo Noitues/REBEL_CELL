@@ -18,7 +18,9 @@ const PEELS := 0.4
 const PEELS_TO := Vector2(34, -46)
 const PEELS_TURN := 0.5
 const GLUE := 0.2
-const REST := 11.0
+const REST := 8.0
+## They are so much fainter than the picture that was there.
+const REST_GLUE := 0.3
 const RESTS: Array[Vector2] = [Vector2(0.24, 0.13), Vector2(0.8, 0.86), Vector2(0.2, 0.82)]
 ## New pieces land one after another, so many seconds apart, each with a hop so high (px) and so long (seconds).
 const PIP_APART := 0.06
@@ -142,7 +144,7 @@ func _glue() -> void:
 		var torn := PackedVector2Array()
 		for j in 9:
 			torn.append(at + Vector2.RIGHT.rotated(TAU * j / 9.0) * Vector2(REST * 1.5, REST * 0.7) * (0.55 + 0.6 * RaidBoardEffects.luck(i * 9 + j + kind.length())))
-		draw_colored_polygon(torn, tone)
+		draw_colored_polygon(torn, Color(tone, GLUE * REST_GLUE))
 	var mid := size * Vector2(0.5, 0.46)
 	if kind == "WALL":
 		var bar := Rect2(mid - Vector2(GLYPH * 1.3, GLYPH * 0.5), Vector2(GLYPH * 2.6, GLYPH))

@@ -34,7 +34,8 @@ const LIFE := 24.0
 ## A name under a panel cannot be read at all: that counts so many times.
 const PANELS := 10.0
 ## The sides of a site its name may stand on, the first one first.
-const NAME_WAYS: Array[Vector2] = [Vector2.DOWN, Vector2.RIGHT, Vector2.LEFT, Vector2.UP]
+const NAME_WAYS: Array[Vector2] = [Vector2.DOWN, Vector2.RIGHT, Vector2.LEFT, Vector2.UP,
+	Vector2(-0.85, 0.85), Vector2(0.85, 0.85), Vector2(-0.85, -0.85), Vector2(0.85, -0.85)]
 ## A light of the crew takes so much (in the size of its picture) over its site.
 const LAMP := Vector2(0.8, 1.75)
 ## The COMMANDER is so many times as large as the others.
@@ -323,8 +324,8 @@ func ours() -> Array[Rect2]:
 ## What of yours lies on the map, and the names of the sites they are after (px).
 func _ours_named() -> Array[Rect2]:
 	var out := ours()
-	for g: Dictionary in _marks.model.data["targets"]:
-		out.append(name_box(_marks._at(int(g["corner"])), g["name"]))
+	for t in (_marks.model.data["targets"] as Array).size():
+		out.append(name_box(_marks.target_pixel(t), _marks.model.data["targets"][t]["name"]))
 	return out
 
 
@@ -350,7 +351,7 @@ func _settle() -> void:
 	fixed.append_array(_marks.keep_clear)
 	for i in (_marks.model.data["sites"] as Array).size():
 		var q: Dictionary = _marks.model.data["sites"][i]
-		fixed.append(_square(_marks.stage.pixel(Vector2(q["x"], q["y"])), _marks.site_r(i)))
+		fixed.append(_square(_marks.site_pixel(i), _marks.ring_r(i)))
 	fixed.append_array(_marks.route.ends(_marks.look.site_px * WAY_CLEAR * _marks.k(), _marks.look.site_px * 0.4 * _marks.k()))
 	names.clear()
 	_set_names(fixed)
@@ -407,7 +408,7 @@ func _others(c: int, order: Array, sizes: Dictionary) -> Array[Rect2]:
 			out.append(Rect2(b.position + mid, b.size))
 	for i in (_marks.model.data["sites"] as Array).size():
 		var q: Dictionary = _marks.model.data["sites"][i]
-		out.append(_square(_marks.stage.pixel(Vector2(q["x"], q["y"])), _marks.site_r(i)))
+		out.append(_square(_marks.site_pixel(i), _marks.ring_r(i)))
 	return out
 
 
@@ -434,8 +435,9 @@ func _name_on(at: Vector2, text: String, way: Vector2) -> Rect2:
 ## Every name goes to the side of its site where it lies on least of `things` (px): under it, unless another side is freer.
 func _set_names(things: Array[Rect2]) -> void:
 	var room := Rect2(Vector2.ZERO, _marks.size)
-	for g: Dictionary in _marks.model.data["targets"]:
-		var at := _marks._at(int(g["corner"]))
+	for t in (_marks.model.data["targets"] as Array).size():
+		var g: Dictionary = _marks.model.data["targets"][t]
+		var at := _marks.target_pixel(t)
 		var least := INF
 		for way: Vector2 in NAME_WAYS:
 			var box := _name_on(at, g["name"], way)

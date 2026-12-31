@@ -28,6 +28,15 @@ const FIRST_BEAT := 1.8
 const FIRST_GROWS := 0.1
 ## The crosshair on the site (its radii); in the last turn it beats so fast (radians a second), and rings come in on it from so far.
 const CROSS_R := 1.34
+## A sign off its corner: at most so far (in its ring), tried in so many steps and ways; a bar keeps so much of its length from it.
+const MOST_OFF := 1.6
+const OFF_STEPS := 8
+const OFF_WAYS := 16
+const BAR_ROOM := 0.35
+## Its stem, so wide at the sign (in its size).
+const STEM := 0.34
+## So far (in its ring) from the site no sign of the city's stands on the red way.
+const RUNS_IN := 2.2
 const LAST_PULSE := 5.0
 const LAST_RING := 2.6
 ## So many hearts a raid can cost.
@@ -164,6 +173,9 @@ var _met_since := PackedFloat32Array()  # for each point of `_met_by`: seconds s
 var _loop_since := PackedFloat32Array()  # for each loop of `_loops_of`: since the last in it was
 ## Site -> how far the light of its crew leans aside from the way of the raid (radians), once it has come to rest.
 var lamp_leans: Dictionary = {}
+var _moved: Dictionary = {}  # site -> how far its sign stands off its corner (px), in frame `_moved_by`, with the map so large
+var _moved_by: Dictionary = {}
+var _moved_k := 0.0
 var _sides: Dictionary = {}  # site -> how far from its sign its light stands (px at 1080p)
 var _sided: Dictionary = {}  # the frame that is for
 ## Where the pointer is (px).
@@ -1001,6 +1013,71 @@ func aimed_at(i: int) -> int:
 	return -1
 
 
+## How far (px, half) the sign of site `i` reaches with the ring of those who come for it.
+func ring_r(i: int) -> float:
+	var r := site_r(i)
+	return r * CROSS_R if r > look.site_px * k() * 1.01 else r
+
+
+## So far (px) from its corner the sign of the site they come for stands on the map: off a roadblock whose street is too short to lie clear of it. A stem
+## leads back to the corner.
+func off_corner(i: int) -> Vector2:
+	if stage.near() >= 0.5 or _now["phase"] in ["crew", "done"] or _over_now or site_r(i) <= look.site_px * k() * 1.01:
+		return Vector2.ZERO
+	if not is_same(_moved_by, _now) or _moved_k != stage.px(100.0):
+		_moved_by = _now
+		_moved_k = stage.px(100.0)
+		_moved.clear()
+	if not _moved.has(i):
+		_moved[i] = _make_way(i)
+	return (_moved[i] as Vector2) * (1.0 - stage.near() * 2.0)
+
+
+func _make_way(i: int) -> Vector2:
+	var q: Dictionary = model.data["sites"][i]
+	var at := stage.pixel(Vector2(q["x"], q["y"]))
+	var ring := ring_r(i)
+	var clear := ring + look.barrier_px * BAR_ROOM * k()
+	var bars: Array[Vector2] = []
+	for e: float in _now["roadblocks"]:
+		var bar := bar_at(int(e))[0]
+		if bar.distance_to(at) < clear * 2.0 + ring * MOST_OFF:
+			bars.append(bar)
+	if bars.all(func(b: Vector2) -> bool: return b.distance_to(at) >= clear):
+		return Vector2.ZERO
+	var others: Array[Vector2] = []
+	for u: Dictionary in _now["units"]:
+		if not u["out"] and int(u["corner"]) >= 0:
+			others.append(_at(int(u["corner"])))
+	for t: Dictionary in _now["traps"]:
+		others.append(_at(int(t["corner"])))
+	var room := Rect2(Vector2.ZERO, size).grow(-ring)
+	var out := Vector2.ZERO
+	var least := INF
+	for far in range(1, OFF_STEPS + 1):
+		for turn in OFF_WAYS:
+			var by := Vector2.RIGHT.rotated(TAU * turn / OFF_WAYS) * ring * MOST_OFF * far / OFF_STEPS
+			var costs := by.length()
+			for b in bars:
+				costs += maxf(0.0, clear - b.distance_to(at + by)) * 6.0
+			for o in others:
+				costs += maxf(0.0, ring - o.distance_to(at + by)) * 2.0
+			if not room.has_point(at + by) or keep_clear.any(func(p: Rect2) -> bool: return p.grow(ring).has_point(at + by)):
+				costs += ring * 3.0
+			if costs < least - 0.5:
+				least = costs
+				out = by
+	return out
+
+
+## Where the sign of target `t` (in the raid's `targets`) is on the screen.
+func target_pixel(t: int) -> Vector2:
+	for i in (model.data["sites"] as Array).size():
+		if aimed_at(i) == t:
+			return site_pixel(i)
+	return _at(int(model.data["targets"][t]["corner"]))
+
+
 ## Where the light of whoever holds site `i` stands, its sign at `at` (px): on it; by the one they come for beside it or over it, where they and
 ## their way leave it most room.
 func foot_of(i: int, at: Vector2) -> Vector2:
@@ -1373,7 +1450,7 @@ func site_pixel(i: int) -> Vector2:
 	var sites: Array = model.data["sites"]
 	var at := stage.pixel(Vector2(sites[i]["x"], sites[i]["y"]))
 	if _now["phase"] != "crew":
-		return at
+		return at + off_corner(i)
 	var s := k()
 	var room := Rect2(Vector2(look.safe.x, look.safe.y) * s, size - Vector2(look.safe.x + look.safe.z, look.safe.y + look.safe.w) * s).grow(EDGE_OUT * s)
 	if room.has_point(at):
@@ -1623,6 +1700,14 @@ func _crowded(at: Vector2) -> bool:
 	return false
 
 
+## Whether `at` (px) is where the red way runs in on the site they come for: its point stands alone there.
+func _at_the_ring(at: Vector2) -> bool:
+	for i in (model.data["sites"] as Array).size():
+		if aimed_at(i) >= 0 and site_pixel(i).distance_to(at) < ring_r(i) * RUNS_IN:
+			return true
+	return false
+
+
 ## Where the sign of feature `i` is (px): in the middle of its street, or beside the roadblock that lies there.
 func feature_at(i: int) -> Vector2:
 	var street := int(model.data["features"][i]["street"])
@@ -1663,7 +1748,7 @@ func off_sites(p: Vector2) -> float:
 	var out := INF
 	for i in (model.data["sites"] as Array).size():
 		var q: Dictionary = model.data["sites"][i]
-		out = minf(out, stage.pixel(Vector2(q["x"], q["y"])).distance_to(p) - site_r(i) + look.site_px * k())
+		out = minf(out, stage.pixel(Vector2(q["x"], q["y"])).distance_to(p) - ring_r(i) + look.site_px * k())
 	return out
 
 
@@ -1728,7 +1813,7 @@ func _draw_over() -> void:
 		if f["type"] == "BRIDGE" and _taken(RaidBoardPart.BRIDGES):
 			continue
 		var at := feature_at(i)
-		if at.distance_to(pointer) > FEATURE_NEAR * s and (not on_way.has(int(f["street"])) or _crowded(at) and not live.has(i)):
+		if at.distance_to(pointer) > FEATURE_NEAR * s and (not on_way.has(int(f["street"])) or (_crowded(at) or _at_the_ring(at)) and not live.has(i)):
 			continue  # it says something only where they walk, and to whoever looks for it
 		if live.has(i):
 			_armed(at, 14.0 * s)
@@ -1888,7 +1973,7 @@ func _sites() -> void:
 		if missing.has(PIECES) and not targets.has(city_at):
 			continue
 		var crewing: bool = _now["phase"] == "crew" and post and not missing.has(POSTS)
-		var at := site_pixel(i) if crewing else stage.pixel(city_at if not _over_now or stage.effects.pyre == Vector2.INF or not targets.has(city_at) else stage.effects.pyre) + _lift()
+		var at := site_pixel(i) if crewing else stage.pixel(city_at if not _over_now or stage.effects.pyre == Vector2.INF or not targets.has(city_at) else stage.effects.pyre) + _lift() + off_corner(i)
 		var aimed := targets.has(city_at)
 		if with_house.has(city_at) and stage.near() > 0.5:
 			var roof := stage.camera.project(with_house[city_at]["roof"])
@@ -1911,6 +1996,8 @@ func _sites() -> void:
 				_beacon(foot_of(i, at), who, beat)
 		elif crewing and own_posts:
 			_empty_post(at, r)
+		if not crewing and off_corner(i) != Vector2.ZERO:
+			_stem(at, at - off_corner(i), r)
 		_over.draw_circle(at + Vector2(0, 4) * k(), r, Palette.VINYL_EXTRUDE, true, -1.0, true)
 		_over.draw_circle(at, r, Palette.STICKER_DIE_CUT, true, -1.0, true)
 		_over.draw_circle(at, r * 0.86, Palette.DISABLED if lost or (_over_now and aimed and stage.near() > 0.5) else (Palette.CELL_PINK if q["kind"] == "HQ" else look.border), true, -1.0, true)
@@ -1964,6 +2051,16 @@ func _life(box: Rect2) -> void:
 
 
 ## The TARGET mark (A-161): a red crosshair.
+## The stem of a sign of size `r` at `at` that stands off its corner `to` (px).
+func _stem(at: Vector2, to: Vector2, r: float) -> void:
+	var side := (to - at).normalized().orthogonal() * r * STEM
+	for p: Array in [[Palette.VINYL_EXTRUDE, 5.0], [Palette.STICKER_DIE_CUT, 2.5]]:
+		var wide := 1.0 + float(p[1]) * k() / side.length()
+		_over.draw_colored_polygon(PackedVector2Array([at + side * wide, at - side * wide, to]), p[0])
+		_over.draw_circle(to, (4.0 + float(p[1])) * k(), p[0], true, -1.0, true)
+	_over.draw_circle(to, 4.0 * k(), look.enemy, true, -1.0, true)
+
+
 func _crosshair(at: Vector2, r: float, last: bool = false) -> void:
 	var w := (6.0 if last else 4.0) * k()
 	var beat := 0.0 if Settings.reduce_motion else sin(_t * PULSE) * 2.0 * k()

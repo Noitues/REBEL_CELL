@@ -685,3 +685,46 @@ func test_a_name_makes_way_for_a_crowd() -> void:
 		for c: int in laid:
 			for b: Rect2 in heaps._boxes(laid[c]):
 				assert_false(Rect2(b.position + heaps.at(c), b.size).grow(-RaidBoardHeaps.FREE * view.marks.k()).intersects(box), "%s, corner %d" % [g["name"], c])
+
+
+## The large sign of the site they come for stands off its corner where a roadblock would else lie under it: every bar on the map is free of it.
+func test_no_roadblock_lies_under_the_large_sign() -> void:
+	var moved := 0
+	for q: Array in [["middle", 43], ["last", 37], ["first", 26], ["gatebreak", 1], ["late", 65], ["crush", 5]]:
+		var view := _view(q[0], q[1])
+		var marks := view.marks
+		for i in (view.model.data["sites"] as Array).size():
+			var by := marks.off_corner(i)
+			if by != Vector2.ZERO:
+				moved += 1
+				assert_eq(marks.hands._site(marks.frame(), marks.site_pixel(i))["what"], "site", "it is taken where it is seen")
+				gut.p("%s %d: sign %d stands %.0f px off" % [q[0], q[1], i, by.length()])
+			if marks.aimed_at(i) < 0:
+				continue
+			for e: float in marks.frame()["roadblocks"]:
+				assert_gt(marks.bar_at(int(e))[0].distance_to(marks.site_pixel(i)), marks.ring_r(i), "%s: bar %d is free of the sign" % [q[0], e])
+	assert_gt(moved, 0, "one has to")
+
+
+## The red way ends on the ring of the site and points at its middle, however short its last street is.
+func test_the_red_way_points_at_the_site() -> void:
+	var seen := 0
+	for q: Array in [["late", 56, 67], ["middle", 20, 45], ["fell", 1, 6], ["crush", 1, 6]]:
+		var view := _view(q[0], q[1])
+		var marks := view.marks
+		for f in range(q[1], q[2]):
+			view.show_frame(f, true)
+			for way: Array in marks.frame()["routes"]:
+				if way.size() < 2:
+					continue
+				for t in (view.model.data["targets"] as Array).size():
+					if int(view.model.data["targets"][t]["corner"]) != int(way[-1]):
+						continue
+					var px := marks.route.at_sign(marks.route._pixels(way), int(way[-1]))
+					if PencilShapes.length_of(px) < RaidBoardRoute.HEAD * marks.k():
+						continue
+					seen += 1
+					var mid := marks.target_pixel(t)
+					assert_gt((px[-1] - px[-2]).normalized().dot((mid - px[-1]).normalized()), 0.999, "%s %d: it points at it" % [q[0], f])
+					assert_almost_eq(px[-1].distance_to(mid), view.look.site_px * view.look.site_big * RaidBoardMarks.CROSS_R * RaidBoardRoute.OFF_RING * marks.k(), 0.5, "%s %d: on its ring" % [q[0], f])
+	assert_gt(seen, 20)
