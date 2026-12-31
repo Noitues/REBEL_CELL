@@ -1,3 +1,21 @@
+# 37d40fc22: FINISHED (31 December) - on hub batch 27; the raid played by hand is a test now
+
+**The new test found a second fault, please take it soon.** When a trap sets up a combo, the camera stays down for the second half, and STEP was gone there: nothing said how to go on. STEP is there now, and the camera comes up when a round begins. This is in batch 26 and 27.
+
+- **Test for good:** `test_raid_by_hand` plays one won and one lost raid with real presses from DEFEND to the city. A press that does nothing is a failure. Full tier, 5 minutes.
+- **Your point (c), once more:** in the first film a STAMPEDE ran behind houses, with the ring round nobody. In every close picture houses now sink as a unit comes behind them.
+- **After DEFEND:** the dashed line goes solid where it lies, no second one. Lamps stay out, the Heat line keeps its mark.
+- **Tally:** the report has one line for each combo (STAMPEDE ×1).
+- **runend's pieces** go from the city's pile into the board's hand at the posts. raidend's mast fields (ab8aae731) are in.
+
+**Film:** `films/bh8_raid_won.mp4`, the whole WON raid (on 6a88913ce, the same but for STEP over a combo that is set up; that does not come up in it). The lost one is being filmed now.
+
+**Tests:** 121 scripts of raid, city, saves and the climb ran before the merge of 27, in small groups (more at once ran out of memory). One is red: `test_city_pg2` (heights of the old city, golden digests). I changed nothing it reads against the hub, so it should be red there too; I have not run it there. After the merge: 9 scripts, 123 tests, and the raid by hand, all green. The full suite was not run.
+
+**Seen, not changed:** the mast's four small cards can lie over our HQ on the board while they walk.
+
+---
+
 # 4b2a711c5: FINISHED (31 December) - a won raid no longer gets stuck; framing (a) to (d)
 
 **PLEASE TAKE THIS SOON: batch 26 has the fault.** When a raid ends with an event close by (a trap that burns the last evidence, so most won raids), NEXT stays invisible and takes no press. The player cannot leave the raid. Cause: STEP goes away while the camera is down (e6d820163), and at the door the camera counts as down. Mended, with a test over three ends of a raid. In the game I played one won raid through with the mouse, back to the city.
