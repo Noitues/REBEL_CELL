@@ -49,7 +49,7 @@ What cannot be read at a glance, worst first:
 | L4 | 94.1, 96.4 | The yellow ring of who a trap reaches lies on the symbols it means and covers their edge. In a crowd one ring holds one and a half symbols. | Board (cityraid) with L1 |
 | L5 | 8.0-34 | The red route runs through the crew's beacon (HEX) and its corner, which are drawn over it: the way looks broken there. | Board (cityraid) |
 | L6 | 22, 38 | The red ring with the number of the next group lies on a roadblock. | Board (cityraid) |
-| L7 | 89.6 | In the close shot of a dropped container the road sticker of a trap that is only LAID lies under STEP. The rule for the sprung one does not cover it. | Board (cityraid) |
+| L7 | 89.6 | In the close shot of a dropped container the road sticker of a trap that is only LAID lies under STEP. The rule for the sprung one does not cover it. **Mended the same day.** | Board (cityraid) |
 
 Good: the lost corner of the plan, the fire, the blackout, the one-way street, whose turn it is, and the close shots are clear even at 22 units.
 The dead click at 28.0 is the tool's: it clicked where the trap had been on the map while the camera was still low.

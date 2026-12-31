@@ -553,7 +553,10 @@ func _area_of(q: Dictionary) -> Rect2:
 	if q.get("look", "") == "same":
 		return Rect2(_close.get_center() - _close.size * float(q["share"]) * 0.5, _close.size * float(q["share"]))
 	var pts := _points_of(q.get("look", "event"))
-	return _event_rect if pts.is_empty() else stage.area_round(pts, q["wide"], q["at"], marks.held_at() + marks.sticker_round(_trap), Rect2(go.position, go.size).grow(look.go_clear * size.y / 1080.0))
+	var off := marks.held_at() + marks.sticker_round(_trap)
+	for t: Dictionary in marks.frame().get("traps", []):  # the ones that only lie there too
+		off.append_array(marks.sticker_round(int(t["corner"])))
+	return _event_rect if pts.is_empty() else stage.area_round(pts, q["wide"], q["at"], off, Rect2(go.position, go.size).grow(look.go_clear * size.y / 1080.0))
 
 
 ## The city points of look `what`; several, joined with "+".
