@@ -29,10 +29,6 @@ const B_KEYS := [
 	["Put a card back / PAUSE", "Esc", "KEY_ESCAPE", "scripts/ui/fw/fw_fight_view.gd"],
 	["Go (street)", "Enter", "KEY_ENTER", "scripts/ui/street_route_view.gd"],
 	["The whole street", "Z", "KEY_Z", "scripts/ui/street_route_view.gd"],
-	["Undo (raid)", "Z", "KEY_Z", "scripts/ui/raid/b_raid_view.gd"],
-	["Move over the city (raid)", "W A S D", "KEY_W", "scripts/ui/raid/b_raid_view.gd"],
-	["Look through (raid, hold)", "Tab", "KEY_TAB", "scripts/ui/raid/b_raid_view.gd"],
-	["City or hologram (raid)", "V", "KEY_V", "scripts/ui/raid/b_raid_view.gd"],
 	["HQ and CREW", "H, C", "KEY_H", "scripts/autoload/settings.gd"],
 ]
 const ACTION_LABELS := {&"nudge_left": "Nudge counterclockwise", &"nudge_right": "Nudge clockwise", &"cycle_target": "Cycle target", # TR

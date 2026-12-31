@@ -21825,6 +21825,14 @@ Open questions for the designer:
 - The runner's name stands on their card on every page, the fight's plate included (`FwFightView.show_name`); without a runner it says OPERATIVE.
 - The lock of TAKE and TAKE IT hangs outside the sticker's corner: the word stays whole.
 
+### The port's old raid screens are gone (2026-12-31)
+- Deleted: 31 scripts of `scripts/ui/raid/` (`BRaidView` and what only it used), `raid_noir_stage.tres`, the 17 labs that filmed only them (four more lost their raid part) and the tests of their look. A raid is briefed and fought in the city.
+- Seven scripts there stay, because the map behind NETWORK, the class pick and the HQ use them: `b_raid_look`, `b_raid_place_model`, `look/raid_glyphs`, `raid_look`, `raid_look_marks`, `raid_stop_marks`, `raid_stop_marks_layer`.
+- The rules of the old raid stay with their tests: a save is its moves played again. The two campaigns played by mouse let the rules play the raids (`b_flow_driver.gd`, the golden's own moves).
+- Where no city stands (only without a renderer, so in tests) the brief is a stand-in page. The game does not decide a raid by itself there.
+- The two bots that play a campaign through the listed moves let the rules play an old raid; the listing says "the raid waits in the city".
+- The options no longer list the old screens' keys (Z, W A S D, Tab, V in a raid).
+
 ## 2026-12-31 - The climb's square in the street's light (storyboard group "rooms", orchestrator's order: "both runs look like one city")
 - The houses of a street's near side go down only when the camera looks ACROSS it (`WorldLookData.bow_across`). At THE GENOME CORE it looks along its street,
   and half the city behind the square was missing.
@@ -21929,3 +21937,15 @@ Open questions for the designer:
 - `test_export_no_tools_reads` also catches CLASSES of folders that are left out of the export, not only paths; `Png16` was one.
 - The playtest bridge's "new campaign" presses START when the page is there; the camera flies to it first since the title was made new.
 - START pressed in the 0.9 s before the camera lands on the city of a new campaign counts: the landing opened the page again and asked for another city, and the campaign that had been started never came.
+### The shop's upper half, a first picture (2026-12-31; replaced in part by the next entry)
+- The clerk's terminal is gone. `BShopHatch` is the hatch: the implant for sale hangs there with its price tag, those carried lie on the sill under YOURS. One paper tells of the chosen thing, and one sticker under it (ISSUE or UPGRADE) does it. Nothing scrolls. A long text is written smaller.
+- All carried implants cost the same to upgrade, so one price tag hangs beside UPGRADE instead of one per chip.
+- UPGRADE is a sticker on a sheet of backing paper on the board; MED PATCH is the first-aid kit on the counter with its tag. LEAVE has no second line.
+- Goods, prices and move ids are the same.
+### The shop sells for the deck the fights are played with (2026-12-31; orchestrator's order of 14:39)
+- `FwSeamConfigData.shop_goods` (on): the MAINFRAME offers three stickers of the four-wedge deck (`FwLoot.roll_shop`, seeded campaign stream, content id ties), and a bought one goes into the runner's `fw_cards`. Until now everything it sold went into the old Takeover deck, which no netrun fight uses.
+- **Odds** are those after an elite (30 / 45 / 25), because the old shop used the richer row too. **Prices** are today's: $8 / $12 / $18 by rarity (`PriceRules.fw_card_price`).
+- UPGRADE, CALIBRATE and REMOVE of old cards and the implants' UPGRADE are refused and not shown: the four-wedge engine knows no upgrades. Whether REMOVE comes back for won stickers is the orchestrator's decision.
+- **Saves:** an added key `shopGoods` (from which input on the shop is the new one), no new format number. An older save replays under the old rules and has the new shop from loading on; a shop that is open at that moment keeps its implant and MED PATCH and has no stickers.
+- **Implants are described by their four-wedge row** wherever their paper is shown (`ImplantChipDress.description`; the ARCHIVE too). Their own texts tell of the old fight ("Snap nudge: ... (corpAllAct: doubles) ...") and stay in the generated files for it.
+- **The page:** the three stickers fill the board; the price tag is the button (`BTakeTag`: TAKE and the price in one). What is too dear has a grey price with a red stroke, and no sentence. The hatch has its own frame where no room is behind it. This replaces ISSUE, UPGRADE and the sheet of backing paper in the entry above.

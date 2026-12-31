@@ -1,7 +1,7 @@
 extends Node
 ## S8d G3 capture pack (beside b_capture's screens and b_raid_capture's raid steps): the golden seed 2 campaign played
 ## on the session (the page bot's pseudo-moves injected as the golden replay does), shown in BGame at: the first
-## MAINFRAME shop, the HQ workshop overlay and the menu overlay on the map, a raid playback tick with our walls or the corp's snipes, the
+## MAINFRAME shop, the HQ workshop overlay and the menu overlay on the map, the
 ## end screen won, and the same end screen lost. Windowed only, through
 ## `python tools/run_windowed.py --log <log> -- res://tools/b_capture/b_g3_capture.tscn -- --out=<dir>`.
 
@@ -71,22 +71,6 @@ func _wait_city() -> void:
 	print("b_g3_capture: city wait hit the cap")
 
 
-## The tick of round record `ev` with the most walls + snipes on it (-1 = none).
-func _busy_tick(ev: Dictionary) -> int:
-	var best: int = -1
-	var best_n: int = 0
-	var fr: Array = ev.get("frames", [])
-	for t in fr.size():
-		var n: int = (fr[t].get("walls", []) as Array).size()
-		for sn in ev.get("snipes", []):
-			if int(sn.get("t", -1)) == int(fr[t].get("t", -2)):
-				n += 3
-		if n > best_n:
-			best_n = n
-			best = t
-	return best
-
-
 func _run() -> void:
 	var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GOLDEN.path_join(FILE)))
 	var raids: Array = Golden.raids_of(FILE)
@@ -95,7 +79,6 @@ func _run() -> void:
 	var ri: int = -1
 	var bi: int = 0
 	var shot_hq: bool = false
-	var shot_walls: bool = false
 	var shot_shop: bool = false
 	for i in moves.size():
 		var m: String = String(moves[i])
@@ -113,15 +96,6 @@ func _run() -> void:
 		if sc0 != BCampaignState.SCREEN_BRIEF and gs.c.screen == BCampaignState.SCREEN_BRIEF:
 			ri += 1
 			bi = 0
-		if m == "round" and not shot_walls and gs.c.rev is Dictionary:
-			var t: int = _busy_tick(gs.c.rev)
-			if t >= 0:
-				shot_walls = true
-				game.gs = gs
-				game.refresh()
-				await _wait_city()
-				(game.view as BRaidView).set_tick(t)
-				await _shot("01_raid_playback_walls_snipes")
 		if not shot_shop and gs.c.screen == BCampaignState.SCREEN_SAFE:
 			shot_shop = true
 			game.gs = gs
@@ -145,5 +119,4 @@ func _run() -> void:
 	game.refresh()
 	(game.view as Object).call("setup", gs)
 	await _shot("05_end_lost")
-	print("b_g3_capture: done ri=%d walls=%s hq=%s" % [ri, shot_walls, shot_hq])
 	get_tree().quit(0)

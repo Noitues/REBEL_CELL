@@ -249,36 +249,12 @@
 			"seconds": 5.0,
 			"tier": "fast"
 		},
-		"res://tests/integration/test_b_raid_flow.gd": {
-			"seconds": 60.0,
-			"tier": "fast"
-		},
 		"res://tests/integration/test_b_campaign_mouse.gd": {
 			"seconds": 300.0,
 			"tier": "full"
 		},
 		"res://tests/integration/test_sc1_hq_screens.gd": {
 			"seconds": 60.0,
-			"tier": "fast"
-		},
-		"res://tests/integration/test_sc2_raid_moments.gd": {
-			"seconds": 60.0,
-			"tier": "fast"
-		},
-		"res://tests/integration/test_m9_raid_end.gd": {
-			"seconds": 40.0,
-			"tier": "fast"
-		},
-		"res://tests/integration/test_raidux1_planner_feedback.gd": {
-			"seconds": 60.0,
-			"tier": "fast"
-		},
-		"res://tests/integration/test_raid_marks_flow.gd": {
-			"seconds": 60.0,
-			"tier": "fast"
-		},
-		"res://tests/integration/test_raid_compact_view.gd": {
-			"seconds": 20.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_marks.gd": {
@@ -635,6 +611,10 @@
 		},
 		"res://tests/unit/test_fwb11_perks.gd": {
 			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_shop_goods.gd": {
+			"seconds": 12.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_fwb16_loot.gd": {
@@ -1138,10 +1118,6 @@
 			"tier": "fast"
 		},
 		"res://tests/unit/test_critic_stop_chips.gd": {
-			"seconds": 3.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_critic_order_units.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
 		},

@@ -29,6 +29,11 @@ static func roll_offer(rng: ProtoRng, loot: FwLootConfigData, content: FwContent
 	return PackedStringArray(out)
 
 
+## What a shop has: rolled as an elite's stickers are (a shop's goods were always the richer row), from no enemy's table, so every sticker weighs the same.
+static func roll_shop(rng: ProtoRng, content: FwContent) -> PackedStringArray:
+	return roll_offer(rng, FwLootConfigData.shipped(), content, "", true)
+
+
 ## One card into `out`: the rarity draw, then the weighted draw over the first rarity that still has a card (lower first, then upward).
 static func _slot(rng: ProtoRng, loot: FwLootConfigData, content: FwContent, pool: Array, enemy_id: String, elite: bool, out: Array) -> bool:
 	var rk: int = FwLootConfigData.RARITIES.find(rarity_of(loot.breakdown(elite), rng.next_float()))

@@ -273,7 +273,7 @@ func rows(k: String) -> Array:
 		KIND_IMPLANTS:
 			for id in _sorted(gs.K.implants):
 				var m: BImplantData = gs.K.implants[id]
-				out.append({"id": id, "name": TextDb.t(m, "display_name"), "kind": tr("IMPLANT"), "text": TextDb.t(m, "text"),
+				out.append({"id": id, "name": TextDb.t(m, "display_name"), "kind": tr("IMPLANT"), "text": ImplantChipDress.description(m),
 					"rarity": m.rarity})
 		KIND_ENEMIES when gs.fw_perks():  # the netrun's fights are four-wedge: the page fills with the machines met there
 			var foes: Dictionary = FwContent.shared().enemies

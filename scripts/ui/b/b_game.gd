@@ -5,7 +5,7 @@ extends Control
 ## every refusal through BWords. Top bar: save / load (BCampaignSave), seeded restart of a fight, the session log (dev
 ## panel with a raw move line), MENU. S8b's standalone screens are mounted (S8a2): the end screen on the session's end
 ## screen (`mounts`), HQ as an overlay opened from the map (`open_hq`), the menu as an overlay
-## (`open_menu`). S8c: the raid screens (briefing, raid, aftermath) are BRaidView, four steps.
+## (`open_menu`). A raid is briefed and fought in the city (`BCityPage`).
 
 ## Emitted after every applied intent (tests and the capture tool wait on it): the move and the session's answer.
 signal applied(move: String, result: Dictionary)
@@ -23,9 +23,6 @@ const VIEW_PATHS: Dictionary = {
 	BCampaignState.SCREEN_SAFE: "res://scripts/ui/b/b_offer_view.gd",
 	BCampaignState.SCREEN_EVENT: "res://scripts/ui/b_reward/b_reward_screen.gd",
 	BCampaignState.SCREEN_NRWARD: "res://scripts/ui/b/b_netrun_reward_view.gd",
-	BCampaignState.SCREEN_BRIEF: "res://scripts/ui/raid/b_raid_view.gd",
-	BCampaignState.SCREEN_RAID: "res://scripts/ui/raid/b_raid_view.gd",
-	BCampaignState.SCREEN_AFTER: "res://scripts/ui/raid/b_raid_view.gd",
 }
 const PENDING_VIEW := preload("res://scripts/ui/b/b_pending_view.gd")
 ## FWB9 (B4): the four-wedge fight a street run opens when the switch is on (FwFightScreen, bound to the session's fight).
@@ -952,9 +949,7 @@ func refresh() -> void:
 			(view as BCityPage).round.view.answered.connect(ending.let_go, CONNECT_ONE_SHOT)
 		if view is BNetrunRewardView and ending.lies_under():
 			ending.lay_loot(view as BNetrunRewardView)
-	if view is BRaidView:
-		(view as BRaidView).dev = dev_strip
-	elif _is_view(sc, BCampaignState.SCREEN_FIGHT):
+	if _is_view(sc, BCampaignState.SCREEN_FIGHT):
 		view.set("dev", dev_strip)  # BOSSUI1: the boss panel's site toggles are dev only
 	(view as BView).refresh(gs)
 	if sc == BCityPage:

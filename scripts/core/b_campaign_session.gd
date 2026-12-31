@@ -78,6 +78,7 @@ var netrun_fight: String = FwSeamConfigData.FIGHT_TAKEOVER:
 		netrun_fight = v
 		if c != null:
 			c.fw_perks = fw_perks()
+			_goods_start()
 
 
 ## FWB34: true while the street fight is four-wedge: the `fw_only` perks (wheel2 stickers, implants) are offered only then.
@@ -146,6 +147,7 @@ static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidCon
 	var C := BCampaignState.new()
 	g.c = C
 	C.fw_perks = g.fw_perks()
+	g._goods_start()
 	g.raid = BCampaignRaid.make(g)
 	g.armory = BCampaignArmory.make(g)
 	g.merge = BCampaignMerge.make(g)
@@ -261,6 +263,10 @@ var draft_signature: bool = true
 ## says its own, a test leaves it off). `guided_done` = the one street that had it has started (a replay rebuilds both).
 var guided_first: bool = false
 var guided_done: bool = false
+## From which input on the street's shop sells for the four-wedge deck (`FwSeamConfigData.shop_goods`): 0 in a new campaign, later in one begun before
+## there was such a shop (what was played before replays by the old rules), NEVER: not at all.
+var fw_goods_from: int = 0
+const NEVER := -1
 ## FWB38 (engine v27): the streets this campaign has started (a replay rebuilds it); the next street's number is this count.
 var streets_started: int = 0
 
@@ -647,6 +653,7 @@ func move(m: String) -> Dictionary:
 			if not c.crew.has(o):
 				archive.add_lost(o, fell)
 	inputs.append(m)
+	goods_step()
 	_log_move(m, r, sc0, raids0)
 	if bool(r["ok"]) and sc0 != c.screen and (c.screen == BCampaignState.SCREEN_FIGHT or c.screen == BCampaignState.SCREEN_RAID):
 		restart_at = inputs.size()
@@ -689,6 +696,28 @@ func inject_raid(rec: Dictionary) -> void:
 	log.append({"n": inputs.size(), "move": "bot:raid_setup", "ok": true, "screen": c.screen})
 
 
+func _goods_start() -> void:
+	c.fw_goods = false
+	fw_goods_from = inputs.size() if fw_perks() and FwSeamConfigData.shipped().shop_goods else NEVER
+	goods_step()
+
+
+## Turns the shop to the four-wedge deck once `fw_goods_from` inputs are played. A shop that stands open then keeps its implant and its patch; its
+## stickers of the old deck are gone.
+func goods_step() -> void:
+	if c.fw_goods or fw_goods_from == NEVER or inputs.size() < fw_goods_from:
+		return
+	c.fw_goods = true
+	if c.offer != null and c.offer.kind == StreetOfferState.K_SHOP:
+		c.offer.buy = PackedStringArray()
+
+
+## A campaign begun before there was such a shop gets it from now on.
+func sell_four_wedge() -> void:
+	if fw_goods_from == NEVER:
+		_goods_start()
+
+
 ## Applies one recorded input (a move or an injection); false when a move is refused.
 func apply_input(inp: Variant) -> bool:
 	if inp is Dictionary:
@@ -711,6 +740,9 @@ func restart() -> Variant:
 		return _no("no_restart_point", {"screen": c.screen})
 	var g2: BCampaignSession = BCampaignSession.new_campaign(c.seed, K, RK, city_maker, draft_signature, netrun_fight)  # FWB9: the restart replays on the same fight (RED1: from creation, the perk pools depend on it)
 	g2.guided_first = guided_first  # FWB36: the replay opens the first street the same way
+	g2.fw_goods_from = mini(fw_goods_from, restart_at)
+	g2.c.fw_goods = false
+	g2.goods_step()
 	for i in restart_at:
 		g2.apply_input(inputs[i])
 	g2.log = log.duplicate(true)

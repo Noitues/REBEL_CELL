@@ -18,11 +18,10 @@ const SEEDS: Array = [2, 7, 11]
 ## `test_tools2_move_coverage` scans the screens' scripts for the heads they emit and fails on one that is not named here.
 const HEADS: Dictionary = {
 	"advance": "map: advance:yes / advance:no", "assist": "takeover fight: assist:OID@WEDGE", "continue": "fight, reward, raid, aftermath",
-	"dev": "dev", "doc": "HQ: doc_pick / doc_move", "ev": "event: ev:...", "go": "street: go:ROOM", "impup": "shop: impup:IMPLANT", "leave": "shop, event, terminal",
+	"dev": "dev", "doc": "HQ: doc_pick / doc_move", "ev": "event: ev:...", "go": "street: go:ROOM", "leave": "shop, event, terminal",
 	"nr": "netrun complete: nr:take:I / nr:skip", "play": "fight: play:H@SLOT", "reroll": "reward, raid shelf", "round": "raid: send_it",
 	"sell": "map, brief, netrun complete, HQ: sell:OP", "site": "map: site:ID@OP", "skip_rest": "view",
 	"op": "start pick: op:CLASS", "start": "start pick", "station": "map, HQ: station:OP@DEST:PAY", "talent": "raid, aftermath, a level of the pool on map / brief / HQ: talent:OP@I", "undo": "fight, raid",
-	"upgrade": "shop, event, HQ: upgrade:CARD",
 }
 
 
@@ -330,6 +329,8 @@ static func _reward(game: BGame) -> Dictionary:
 
 
 static func _card_name(gs: BCampaignSession, k: String) -> String:
+	if gs.c.fw_goods and FwContent.shared().cards.has(k):
+		return (FwContent.shared().cards[k] as FwCardData).display_name
 	var d: BCardData = gs.K.card(k)
 	return TextDb.t(d, "display_name") if d != null else k
 
@@ -342,7 +343,7 @@ static func _shop(game: BGame) -> Dictionary:
 		var m: String = "buy:%s" % k
 		if (gs.ss.shop_why("buy", String(k)) as Dictionary).is_empty():
 			moves.append(_intent(m, "BUY payload %s" % _card_name(gs, String(k)), game, m,
-				"%d credits" % PriceRules.hag(gs.c, PriceRules.card_price(String(k), gs.K))))
+				"%d credits" % gs.ss.sticker_price(k)))
 	if o.imp_sale != "" and (gs.ss.shop_why("buyimp", o.imp_sale) as Dictionary).is_empty():
 		moves.append(_intent("buyimp:%s" % o.imp_sale, "BUY implant %s" % o.imp_sale, game, "buyimp:%s" % o.imp_sale))
 	var op: BOperativeState = gs.ss.runner()
@@ -591,138 +592,9 @@ static func _state(game: BGame) -> Dictionary:
 
 # --- the raid (briefing, plan, playback, aftermath) ---------------------------------------------------------------------
 
-static func _raid(game: BGame) -> Dictionary:
-	var gs: BCampaignSession = game.gs
-	var v: Control = game.view
-	if not v is BRaidView:
-		return {"screen": "raid", "waiting": "the raid screen is loading"}
-	var rv: BRaidView = v
-	var moves: Array = []
-	match rv.step():
-		BRaidView.STEP_BRIEF:
-			return {"screen": "raid_brief", "moves": _brief(game, rv)}
-		BRaidView.STEP_PLAYBACK:
-			moves.append(GameMoves.mv("done", "DONE (close the playback)", func(_a: Dictionary) -> String:
-				rv.close_playback()
-				return ""))
-			return {"screen": "raid_playback", "moves": moves}
-		BRaidView.STEP_AFTER:
-			return {"screen": "raid_after", "moves": _after(game, rv)}
-	return {"screen": "raid_plan", "moves": _plan(game, rv)}
-
-
-static func _brief(game: BGame, rv: BRaidView) -> Array:
-	var gs: BCampaignSession = game.gs
-	var c: BCampaignState = gs.c
-	var moves: Array = []
-	for sl in c.rctx.get("slots", []):
-		for kind in gs.cr.slot_kinds:
-			var m: String = "slot:%s@%s" % [sl["id"], kind]
-			if (gs.raid.slot_why(String(sl["id"]), String(kind)) as Dictionary).is_empty():
-				moves.append(_intent(m, "SLOT %s becomes %s" % [sl["id"], kind], game, m))
-	for o in c.crew:
-		if (gs.raid.evac_why(o.id) as Dictionary).is_empty():
-			moves.append(_intent("evac:%d" % o.id, "EVACUATE %s from the site" % o.cs, game, "evac:%d" % o.id))
-	var room: int = maxi(0, c.credits - gs.raid.slot_cost_total())
-	var deploy: Dictionary = GameMoves.mv("deploy", "TO FIELD SUPPLY (deploy, bring credits)", func(a: Dictionary) -> String:
-		return _go(game, "deploy:%d" % int(a.get("bring", room))),
-		[GameMoves.arg("bring", [[room, "bring %d credits" % room], [0, "bring nothing"]], room)], "bring %d credits" % room)
-	moves.append(deploy)
-	moves.append_array(_mgmt(game, func(m: String) -> String: return _go(game, m)))
-	moves.append(GameMoves.mv("open_hq", "HQ WORKSHOP", func(_a: Dictionary) -> String:
-		rv.emit_signal("hq_requested")
-		return ""))
-	return moves
-
-
-static func _plan(game: BGame, rv: BRaidView) -> Array:
-	var gs: BCampaignSession = game.gs
-	var st: BRaidState = gs.c.rs
-	var moves: Array = []
-	if st == null:
-		return moves
-	if st.d.get("result") != null:
-		moves.append(_intent("continue", "CONTINUE (the raid is over)", game, "continue"))
-		return moves
-	var pending: bool = false
-	for o in st.d["ops"]:
-		var offers: Array = o.get("offers", [])
-		if offers.is_empty():
-			continue
-		pending = true
-		for i in (offers[0] as Array).size():
-			var tk: String = String(((offers[0] as Array)[i] as Dictionary).get("k", ""))
-			moves.append(_intent("talent:%d@%d" % [int(o["id"]), i], "TALENT %s for %s" % [tk, o["cs"]], game, "talent:%d@%d" % [int(o["id"]), i]))
-	if pending:
-		return moves
-	var model: BRaidPlaceModel = rv.model
-	if rv.held != "" and model != null:
-		var p: Dictionary = model.piece(rv.held)
-		moves.append(GameMoves.mv("drop", "PUT DOWN %s" % rv.held, func(_a: Dictionary) -> String:
-			rv.hold("")
-			return ""))
-		for cell in model.slots(rv.held):
-			if model.why(rv.held, cell).is_empty():
-				var at: int = cell
-				moves.append(GameMoves.mv("place:%d" % at, "PLACE %s on cell %d" % [rv.held, at], func(_a: Dictionary) -> String:
-					rv.click_cell(at)
-					return rv.refusal_text))
-		if int(p.get("at", -1)) >= 0:
-			var from: int = int(p["at"])
-			moves.append(GameMoves.mv("lift", "TAKE %s off the board" % rv.held, func(_a: Dictionary) -> String:
-				rv.click_cell(from)
-				return ""))
-	elif model != null:
-		for p in model.pieces():
-			var pid: String = String(p["id"])
-			moves.append(GameMoves.mv("hold:" + pid, "PICK UP %s%s" % [pid, " (on cell %d)" % int(p["at"]) if int(p["at"]) >= 0 else ""], func(_a: Dictionary) -> String:
-				rv.hold(pid)
-				return ""))
-	for i in (st.d.get("shop", []) as Array).size():
-		if st.d["shop"][i] != null and (RaidPlan.why_buy(st, gs.RK, i) as Dictionary).is_empty():
-			moves.append(_intent("buy:%d" % i, "BUY weapon %s" % str(st.d["shop"][i]), game, "buy:%d" % i,
-				"%d credits" % RaidRolls.weapon_cost(st, gs.RK, String(st.d["shop"][i]))))
-	if (RaidPlan.why_reroll(st) as Dictionary).is_empty():
-		moves.append(_intent("reroll", "REROLL the weapon shelf", game, "reroll", "%d credits" % RaidPlan.reroll_cost(st)))
-	for w in st.d.get("wpns", []):
-		for o in st.d["ops"]:
-			if (RaidPlan.why_equip(st, int(w["id"]), int(o["id"])) as Dictionary).is_empty():
-				var m: String = "equip:%d:%d" % [int(w["id"]), int(o["id"])]
-				moves.append(_intent(m, "GIVE weapon %s to %s" % [w["k"], o["cs"]], game, m))
-	if not gs.c.rundo.is_empty():
-		moves.append(_intent("undo", "UNDO the last planning move", game, "undo"))
-	if BCampaignRaid.can_start(st):
-		var n: int = rv.undocked_count()
-		var send_it := func(_a: Dictionary) -> String:
-			if rv.send_dialog != null and is_instance_valid(rv.send_dialog):
-				return "The SEND IT question is still on screen: answer it (or wait for it to close)."
-			rv.send_it()
-			return ""
-		moves.append(GameMoves.mv("send_it", "SEND IT (play the round)", send_it, [], "" if n == 0 else "%d weapon(s) will not fire: it asks first" % n))
-	return moves
-
-
-static func _after(game: BGame, rv: BRaidView) -> Array:
-	var gs: BCampaignSession = game.gs
-	var c: BCampaignState = gs.c
-	var a: Dictionary = c.after
-	var moves: Array = []
-	if not bool(a.get("relicTaken", true)) and not (a.get("relics", []) as Array).is_empty():
-		for id in a["relics"]:
-			moves.append(_intent("relic:%s" % id, "TAKE relic %s" % id, game, "relic:%s" % id))
-		moves.append(_intent("relic:skip", "SKIP the relic", game, "relic:skip"))
-	for o in c.crew:
-		if o.offers.is_empty():
-			continue
-		for i in (o.offers[0] as Array).size():
-			var tk: String = String(((o.offers[0] as Array)[i] as Dictionary).get("k", ""))
-			moves.append(_intent("talent:%d@%d" % [o.id, i], "TALENT %s for %s" % [tk, o.cs], game, "talent:%d@%d" % [o.id, i]))
-	moves.append(_intent("continue", "CONTINUE", game, "continue"))
-	moves.append_array(_mgmt(game, func(m: String) -> String: return _go(game, m), false))
-	moves.append(GameMoves.mv("open_hq", "HQ WORKSHOP", func(_a: Dictionary) -> String:
-		rv.emit_signal("hq_requested")
-		return ""))
-	return moves
+## A raid is briefed and fought in the city, by hand on its board.
+static func _raid(_game: BGame) -> Dictionary:
+	return {"screen": "raid", "waiting": "the raid waits in the city"}
 
 
 # --- the end screen ---------------------------------------------------------------------------------------------------------
