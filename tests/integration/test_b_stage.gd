@@ -16,6 +16,7 @@ func before_each() -> void:
 	_game = GAME.instantiate()
 	_game.autosave = false
 	add_child_autofree(_game)
+	_game.ending.on = false  # the street, its rooms and the lost fight alone; how a run ends over them: `test_b_run_end.gd`
 	_game.gs = BCampaignSession.new_campaign(2, null, null, Callable(), true)
 	_driver = BJumpDriver.new()
 	_driver.gs = _game.gs
