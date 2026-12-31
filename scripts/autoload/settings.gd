@@ -766,6 +766,7 @@ static func _pick(value: Variant, allowed: Array[StringName]) -> StringName:
 func snapshot() -> Dictionary:
 	var d := to_dict()
 	d["pad_active"] = pad_active
+	d["by_mouse"] = by_mouse
 	d["device_probe_override"] = device_probe_override.duplicate()
 	return d
 
@@ -779,6 +780,7 @@ func restore(snap: Dictionary) -> void:
 		keybinds[String(action)] = int(snap["keybinds"][action])
 	apply_keybinds()
 	pad_active = bool(snap.get("pad_active", false))
+	by_mouse = bool(snap.get("by_mouse", false))
 	device_probe_override = (snap.get("device_probe_override", {}) as Dictionary).duplicate()
 	_apply()
 

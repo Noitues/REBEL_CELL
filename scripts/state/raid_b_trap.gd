@@ -15,6 +15,14 @@ var twin: bool = false
 var wired: bool = false
 var live: bool = false
 var sprung: bool = false
+## The RADIO MAST gave it; it has sprung once more by itself (BOOMERANG); the spring that used it up.
+var free: bool = false
+var returned: bool = false
+var spring: int = 0
+## The side street a GHOST has chosen for FALSE ORDERS, by its corner (-1: none); laid right at somebody, so it counts for nothing in the DMZ (OVERRIDE); the corners it covers while it springs together with others (RESONANCE).
+var side: int = -1
+var over: bool = false
+var wide: PackedInt32Array = []
 
 
 ## A copy to be changed before anybody sees it.
@@ -30,13 +38,89 @@ func copy() -> RaidBTrap:
 	t.wired = wired
 	t.live = live
 	t.sprung = sprung
+	t.free = free
+	t.returned = returned
+	t.spring = spring
+	t.side = side
+	t.over = over
+	t.wide = wide
 	return t
 
 
-## The same, found by the scout.
-func as_found() -> RaidBTrap:
+## The same, found by the scout, or forgotten again.
+func as_found(is_found: bool = true) -> RaidBTrap:
 	var t := copy()
-	t.found = true
+	t.found = is_found
+	return t
+
+
+## The same after it has sprung by itself: ready again in so many steps.
+func set_again(steps: int) -> RaidBTrap:
+	var t := cooling(steps)
+	t.found = false
+	t.sprung = true
+	return t
+
+
+## The same, wired for good.
+func as_live() -> RaidBTrap:
+	var t := copy()
+	t.live = true
+	return t
+
+
+## The same after a BOOMERANG.
+func as_returned() -> RaidBTrap:
+	var t := copy()
+	t.returned = true
+	return t
+
+
+## The same on another corner.
+func moved(n: int) -> RaidBTrap:
+	var t := as_found(false)
+	t.corner = n
+	t.side = -1
+	return t
+
+
+## The same with another side street for a GHOST's FALSE ORDERS.
+func aimed(n: int) -> RaidBTrap:
+	var t := copy()
+	t.side = n
+	return t
+
+
+## The same as a trap of another kind.
+func turned_into(other: String) -> RaidBTrap:
+	var t := copy()
+	t.kind = other
+	t.side = -1
+	return t
+
+
+## The same while it covers these corners together with others.
+func covering(corners: PackedInt32Array) -> RaidBTrap:
+	var t := copy()
+	t.wide = corners
+	return t
+
+
+## A new one like it on corner `n`.
+func as_new(n: int) -> RaidBTrap:
+	var t := RaidBTrap.new()
+	t.corner = n
+	t.kind = kind
+	t.who = who
+	t.place = place
+	t.twin = twin
+	return t
+
+
+## What is left of it once it has sprung, by the number of that spring.
+func as_fired(id: int) -> RaidBTrap:
+	var t := as_new(corner)
+	t.spring = id
 	return t
 
 
