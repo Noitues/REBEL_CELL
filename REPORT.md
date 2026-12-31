@@ -1,5 +1,18 @@
 # Reports of the raid-clock helper, newest first
 
+## Batch 32: MARKET DAY, BLIND PANIC and WIPEOUT, finished at `64b87dbeb`
+
+**Take `64b87dbeb`.** Whole raid set on it: 715 tests, 0 failing, 1 pending.
+
+- **MARKET DAY**: two carts roll out of the stall, one throws its cable round a leg and pulls the leg away under the name.
+- **BLIND PANIC**: one of them shoots the other in the back, one short shot, and the name lands on it.
+- **WIPEOUT**: the bike ploughs a bare way into the foam, the front wheel is stuck in it, the tail comes up and it falls on its side. The foam stands still. No flight, no turn over the bars.
+- Hooks: `d4883d7f3` (figures `ankle()`, rig pose key "stands", cues look "caught"), `22ca108a5` (rig doc, voice list), `4e854c909` (marks, stage, voice: a part's `keeps_clear` moves only lamp posts now, foam no longer sinks there).
+
+**WIP, not for 32:** the critic's rule for all combos (the contact stays at its peak under the name, thin ring that fades to 40%, no black ground under the dots) and the changes 1 to 6. All are built and seen in stills; their tests are running. The stills in `films/round5/after` for 01, 02, 04, 08, 09 and 11 already show this unfinished state, and so does 03. WIPEOUT still lacks a held light at the wheel in 03b.
+
+Not done from the list: MUTINY has no neon front yet (that street has none near the camera).
+
 ## FINISHED for batch 31: `404d7bb76` (CRUSH, ROADBLOCK FOR GOOD, MUTINY, SPILL)
 The whole raid set ran on exactly this hash: **715 tests, none failing, 1 pending**. It holds your hub `3aed80c93` (batch 30, merged plainly, one conflict in `raid_board_look_data.gd`: your numbers for the streets in use, my typed list for the foam) and hold's `1ccac8503`, taken over as a single commit.
 
