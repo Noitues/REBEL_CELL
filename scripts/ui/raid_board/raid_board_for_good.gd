@@ -6,18 +6,25 @@ extends RaidBoardPart
 
 ## Whoever comes behind it stops so far behind its middle (own heights).
 const FOLLOWS := 1.7
-## So far (own heights) in from the edge of the container are the feet of the one whose chest is out, and so far out those of the other; and so high they lie.
+## So far (own heights) further in than it stood are the feet of the one whose chest is out, and so high it lies.
 const FEET_IN := 0.42
-const FEET_OUT := 0.5
 const LIES_HIGH := 0.16
-## So far (shares of its length) from its middle they lie along it.
-const PLACES: Array[float] = [0.24, -0.02, -0.42]
-## They lie with their chest up and a little raised (radians). Who does not stand on two legs is pressed down at the edge, to so much of its height, tipped so
-## far (radians) to the camera, its middle so far out.
-const RAISED := 0.3
-const LOW := 0.62
-const TIPPED := 0.4
-const BIG_OUT := 0.12
+## The one under it lies with its chest up and a little raised (radians); before, it stoops under the weight (radians).
+const RAISED := 0.35
+const STOOPS := 0.4
+## The big one beside it is pressed to so much of its height, tipped (radians) to the end that lies on it and to the camera, and looks so far (radians) past the camera.
+const LOW := 0.66
+const BIG_TIPS := -0.12
+const BIG_BOWS := 0.3
+const BIG_FACES := -0.3
+## The end of the container strikes it there (own heights, as the container lies), clear of its sign.
+const BIG_STRUCK := Vector3(0.5, 0.36, -0.05)
+## Where they stand: to the right of its middle, and out to the camera (own heights).
+const BIG_AT := Vector2(-0.97, 0.12)
+const BIG_ENDS := Vector2(-1.13, 0.46)
+const CHEST_AT := Vector2(0.3, 0.3)
+const FAR_AT := Vector2(0.08, -0.4)
+const LOOP_PAST := 0.45
 ## Sparks fly from the truck at these seconds after the blow.
 const SPARKS: Array[float] = [0.0, 0.3, 0.62, 1.0, 1.5]
 
@@ -28,6 +35,7 @@ var _sparked := 0
 
 ## The truck stands with its cab where the container comes down, and nobody close by it.
 func places(spots: Dictionary, _now: Dictionary) -> void:
+	_crowds(spots)
 	var e := _barred(view.marks.frame(), view.marks.coming())
 	if e < 0 or view.stage.near() < 0.5:
 		return
@@ -45,9 +53,25 @@ func places(spots: Dictionary, _now: Dictionary) -> void:
 			spots[id] = at + way.orthogonal() * off.dot(way.orthogonal()) - way * FOLLOWS * high
 
 
+## Whom a container is about to come down on stand where it strikes them.
+func _crowds(spots: Dictionary) -> void:
+	var now := view.marks.coming()
+	var e := RaidBoardMarks.fresh_box(view.marks.frame(), now) if not now.is_empty() else -1
+	if e < 0 or RaidBoardDrops.bars(view.model, e) or view.stage.near() < 0.5:
+		return
+	var who := _under(view.marks.frame(), e)
+	var lies := _lie(e)
+	for q: Array in [[who["big"], BIG_AT], [who["chest"], CHEST_AT], [(who["far"] as Array)[0] if not (who["far"] as Array).is_empty() else -1, FAR_AT]]:
+		if spots.has(q[0]):
+			spots[q[0]] = _by(e, lies, (q[1] as Vector2).x, (q[1] as Vector2).y)
+
+
 func loop_round(combo: Dictionary) -> PackedVector2Array:
 	var boxes := view.stage.props.boxes
 	var e := int(combo["street"])
+	if e >= 0 and boxes.down.has(e) and boxes.down[e].has("on") and view.at_event():  # the big one beside it too
+		var lies: Basis = boxes.down[e]["on"]
+		return boxes.ends(e) + PackedVector2Array([_by(e, lies, BIG_ENDS.x - LOOP_PAST, BIG_ENDS.y), _by(e, lies, CHEST_AT.x, CHEST_AT.y + LOOP_PAST)])
 	if e < 0 or not boxes.down.has(e) or not boxes.down[e]["bars"]:
 		return PackedVector2Array()
 	var out := boxes.ends(e)
@@ -78,39 +102,52 @@ func shown(before: Dictionary, frame: Dictionary, jump: bool) -> void:
 			view.marks.route.hold_back(view.look.drop_seconds + float(q["after"]) + float(q["to"]))
 
 
-## Those under the container of street `e` stay in sight at that edge of it that looks to the camera, no more than three.
+## How the container of street `e` lies in the picture (RaidBoardBoxes.lie).
+func _lie(e: int) -> Basis:
+	var eye := deg_to_rad(view.look.yaw_deg + view.look.low_turn + view.stage.stand.x)
+	return view.stage.props.boxes.lie(e, Vector3(cos(eye), 0.0, -sin(eye)))
+
+
+## Of those that stand in frame `before` under the container of street `e`: {big: who does not stand on two legs, chest: the one whose sign is seen under it,
+## far: the others}, ids or -1.
+func _under(before: Dictionary, e: int) -> Dictionary:
+	var out := {"big": -1, "chest": -1, "far": [] as Array[int]}
+	for id in RaidBoardDrops.under(view.model, e):
+		var key := "chest" if RaidBoardRams.unit_of(before, id).get("kind", "") == "TROOPER" else "big"
+		if int(out[key]) < 0:
+			out[key] = id
+		else:
+			(out["far"] as Array).append(id)
+	return out
+
+
+## City point `aside` own heights to the right of the middle of the container of street `e`, and `out` to the camera.
+func _by(e: int, lies: Basis, aside: float, out: float) -> Vector2:
+	var high := view.look.body_high * view.look.low_bulk
+	return RaidBoardDrops.spot(view.model, e, view.look.number(&"DROP_IN")) + (Vector2(lies.x.x, lies.x.z) * aside + Vector2(lies.z.x, lies.z.z) * out) * high
+
+
+## Those under the container of street `e` stay in sight: the big one beside it with its shoulder under its end, another under it with chest and sign out, the
+## rest behind it. They are struck standing, and go down with it.
 func _pin(before: Dictionary, e: int) -> void:
 	var boxes := view.stage.props.boxes
 	if not boxes.down.has(e):
 		return
-	var ends := boxes.ends(e)
-	var along := (ends[1] - ends[0]).normalized()
-	var eye := deg_to_rad(view.look.yaw_deg + view.look.low_turn)
-	if along.dot(Vector2(sin(eye), cos(eye))) < 0.0:
-		along = -along  # to the right in the picture
-	var out := along.orthogonal()
-	if out.dot(Vector2(-cos(eye), sin(eye))) < 0.0:
-		out = -out
-	var under := RaidBoardDrops.under(view.model, e)
-	var ids: Array[int] = []
-	for walks: bool in [true, false]:  # first those with a chest to be known by
-		for id in under:
-			if (RaidBoardRams.unit_of(before, id).get("kind", "") == "TROOPER") == walks:
-				ids.append(id)
-	var high := view.look.body_high * view.look.low_bulk
-	var long := ends[0].distance_to(ends[1])
-	var edge := boxes.spot(e) + out * view.look.box_size.z * view.look.low_bulk * 0.5
-	var walked := 0
-	for i in mini(PLACES.size(), ids.size()):
-		if RaidBoardRams.unit_of(before, ids[i])["kind"] == "TROOPER":
-			var chest := walked == 0
-			walked += 1
-			var up := Vector3(out.x, 0.0, out.y) * (1.0 if chest else -1.0)
-			var lies := Basis(up.cross(Vector3.UP), up, Vector3.UP).rotated(up.cross(Vector3.UP), RAISED if chest else 0.0)
-			view.stage.figures.pins[ids[i]] = {"at": edge + along * long * PLACES[i] + out * high * (-FEET_IN if chest else FEET_OUT), "high": LIES_HIGH, "basis": lies, "flat": 1.0}
-		else:  # as wide as the street: its near half is out, tipped up, its back with the sign to the camera
-			var over := Basis(Vector3.UP, atan2(out.x, out.y)).rotated(Vector3(along.x, 0.0, along.y), TIPPED * signf(Vector3(along.x, 0.0, along.y).cross(Vector3.UP).dot(Vector3(out.x, 0.0, out.y))))
-			view.stage.figures.pins[ids[i]] = {"at": edge + along * long * PLACES[i] + out * high * BIG_OUT, "high": 0.0, "basis": over, "flat": LOW}
+	var lies := _lie(e)
+	boxes.comes_on(e, lies)
+	var who := _under(before, e)
+	var pins := view.stage.figures.pins
+	var falls := RaidBoardBoxes.FALLS_OVER
+	if int(who["big"]) >= 0:
+		var faces := lies * Basis(Vector3.UP, BIG_FACES)
+		pins[who["big"]] = {"at": _by(e, lies, BIG_ENDS.x, BIG_ENDS.y), "high": 0.0, "basis": lies * Basis(Vector3.BACK, BIG_TIPS) * Basis(Vector3.RIGHT, BIG_BOWS) * lies.inverse() * faces, "flat": LOW, "falls": falls, "hit": -lies.x * 0.6 + Vector3.DOWN, "struck": lies * BIG_STRUCK,
+			"first": {"at": _by(e, lies, BIG_AT.x, BIG_AT.y), "high": 0.0, "basis": faces, "flat": 0.94}}
+	if int(who["chest"]) >= 0:
+		pins[who["chest"]] = {"at": _by(e, lies, CHEST_AT.x, CHEST_AT.y - FEET_IN), "high": LIES_HIGH, "basis": Basis(lies.x, PI * 0.5 - RAISED) * lies, "flat": 1.0, "falls": falls,
+			"first": {"at": _by(e, lies, CHEST_AT.x, CHEST_AT.y), "high": 0.0, "basis": Basis(lies.x, STOOPS) * lies, "flat": 0.8}}
+	for i in mini(1, (who["far"] as Array).size()):
+		var at := _by(e, lies, FAR_AT.x, FAR_AT.y)
+		pins[who["far"][i]] = {"at": at, "high": -LIES_HIGH, "basis": Basis(lies.x, -PI * 0.5) * lies, "flat": 1.0, "falls": falls, "first": {"at": at, "high": 0.0, "basis": lies, "flat": 0.6}}
 
 
 ## The blow is a light, and the truck throws sparks for a while.

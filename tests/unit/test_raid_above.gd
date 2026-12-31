@@ -120,6 +120,38 @@ func test_who_is_crushed_is_seen_until_the_name_was_read() -> void:
 		assert_true(view.at_event() or length == RaidBoardEvent.Length.LATER)
 
 
+## It strikes with one end, stands steep on them so that both blows are seen, and only then falls over them.
+func test_a_container_stands_steep_on_whom_it_strikes_and_then_falls_over_them() -> void:
+	var view := RaidBoardView.new()
+	add_child_autofree(view)
+	view.size = Vector2(1280, 720)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.open(_model("crush"), 7)
+	view.show_frame(8)
+	var box: Dictionary = {}
+	var steep := 0
+	var stood := {}
+	for i in 300:
+		simulate(view, 1, 0.02)
+		box = view.stage.props.boxes.down.get(11, {})
+		if box.is_empty() or float(box["t"]) > 0.0 or view.stage.near() < 0.99:
+			continue
+		var up := (box["node"] as Node3D).basis.orthonormalized().y.dot(Vector3.UP)
+		var late := -float(box["t"])
+		if late < RaidBoardBoxes.FALLS_OVER.x:
+			assert_lt(up, 0.86, "it stands steep on them")
+			steep += 1
+			for q in view.stage.figures._pinned:
+				stood[q["id"]] = (q["body"] as Node3D).global_basis.y.length()
+		elif late > RaidBoardBoxes.FALLS_OVER.y + 0.05:
+			assert_gt(up, 0.9, "it lies on them")
+			break
+	assert_gt(steep, 10)
+	assert_eq(stood.size(), 3)
+	assert_eq(view.stage.figures.blows._dents.keys(), [8], "the big one beside it bears the mark of its end")
+	assert_lt((view.stage.figures._pinned.filter(func(q: Dictionary) -> bool: return q["id"] == 8)[0]["body"] as Node3D).global_basis.y.length(), stood[8], "and is pressed down")
+
+
 func test_a_press_leaves_nobody_under_the_container() -> void:
 	var view := RaidBoardView.new()
 	add_child_autofree(view)
@@ -352,7 +384,8 @@ func test_a_container_hangs_before_it_falls() -> void:
 				highest = maxf(highest, (q["node"] as Node3D).position.y / view.look.metre)
 				assert_true((q["hook"] as RaidBoardHook).visible)
 	assert_gt(hung, 15, "long enough to be seen")
-	assert_almost_eq(highest, view.look.number(&"DROP_OVER"), 6.0)
+	var on := RaidBoardBoxes.CAUGHT.x * view.look.body_high * view.look.low_bulk - view.look.box_size.y * view.look.low_bulk * 0.5  # so high it strikes them
+	assert_almost_eq(highest, view.look.number(&"DROP_OVER") + on, 6.0)
 	for i in 100:
 		_play(view, 0.05)
 	for q: Dictionary in view.stage.props.boxes.down.values():
