@@ -1,5 +1,24 @@
 # World: reports (newest first)
 
+## 31 Dec 2026, second: finished hash `d838c190`
+
+951ed1cb + batch 12 + batch 13 (ae4df28e) + the points below. Half height and the signs with THE BLOOM are in it; see the report under this one.
+
+**1. The brown columns: gone** (`films/world_smoke.jpg`; a way up from our own ground, site 8: first strip before, second after, below it the new one large)
+- The smoke already faded near the camera, but by distance. The camera has a long lens, so a column fills the picture while it is still far away.
+- It now thins by its size in the picture: from 40 % of the height on, gone at 85 %. At rest over the city it is as before.
+- Looked at on sites 1 and 8, not on your Iron Yard stretch itself. File: `city_view_smoke.gdshader` (city's, for them to know).
+
+**2. A red test on the hub, mended**
+- `test_visual_lint_static` failed on batch 12, and the same line is still in batch 13: `gl_light.gd` used `Color.WHITE`. It now takes `Palette.NO_TINT`, the same white.
+
+**Checks**
+- Parse and rules pass; the test selection against batch 13 took only 4 tests, all pass.
+- Besides those I ran 26 World, city, title and whole-loop scripts: 238 tests, 0 failing, 8 pending, nothing left at the exit. Full suite not run.
+- `test_art11_campaign_end` is among them and passes; your fix 3000be20 is in.
+
+**CURRENT.md:** no row changed. **Questions:** none. No open order.
+
 ## 31 Dec 2026: finished hash `951ed1cb`
 
 `claude/helper-world` 951ed1cb = 3c58cb7b + `claude/helper-city` cf7afb49 + the two points below. Its message still says WIP because I pushed it while the checks ran; it is finished.
