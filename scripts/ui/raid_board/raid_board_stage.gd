@@ -283,7 +283,7 @@ func stand_in(spots: Array, tall: Array = []) -> void:
 	while out.size() < SPOTS:
 		out.append(Vector4.ZERO)
 	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"stands", out)
-	effects.stand_in(out, not spots.is_empty())
+	effects.stand_in(out, near() > 0.5)
 	props.keep_off(out)
 
 

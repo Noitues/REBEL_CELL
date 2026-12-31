@@ -46,9 +46,9 @@ const CLEAR := {"SCOUT": 0.82, "TROOPER": 0.3, "BIKE": 0.6, "TRUCK": 0.9, "COMMA
 const SUNK_LOW := 0.06
 const ORDER := 6
 ## Where flames cling to a unit (shares of its height).
-const BURNS: Array[Vector3] = [Vector3(-0.27, 0.98, 0.0), Vector3(0.29, 0.92, 0.0), Vector3(0.2, 0.12, 0.2), Vector3(-0.22, 0.08, 0.2), Vector3(0.04, 0.62, -0.1)]
-## So much larger than `BURN_SIZE` is each: great on its shoulders, small at its feet, and one behind its back.
-const BURNS_BIG: Array[float] = [1.55, 1.4, 0.85, 0.75, 2.4]
+const BURNS: Array[Vector3] = [Vector3(0.2, 0.04, 0.2), Vector3(-0.22, 0.02, 0.2), Vector3(-0.2, 0.3, 0.2), Vector3(-0.26, 0.56, 0.15), Vector3(-0.29, 0.88, 0.0), Vector3(-0.02, 0.5, -0.1)]
+## So much larger than `BURN_SIZE` is each: it climbs one leg to one shoulder, and one stands behind its back. Every other unit burns on its other side.
+const BURNS_BIG: Array[float] = [0.7, 0.95, 1.0, 1.15, 1.5, 2.3]
 const BEHIND_IT := 0.01
 ## They are drawn so far before it (world units), and are so wide and high (its heights).
 const BURNS_BEFORE := 1.2
@@ -514,7 +514,7 @@ func _alight(b: Node3D, id: int, on: bool, tall: float) -> void:
 	GlLight.fill(mm, BURNS.size())
 	var from := 0.0  # it burns at once
 	for i in BURNS.size():
-		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(BURN_SIZE.x * BURNS_BIG[i], BURN_SIZE.y * BURNS_BIG[i], 1.0)), BURNS[i] * Vector3(1.0, tall, 1.0)))
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(BURN_SIZE.x * BURNS_BIG[i], BURN_SIZE.y * BURNS_BIG[i], 1.0)), BURNS[i] * Vector3(1.0 if id % 2 == 0 else -1.0, tall, 1.0)))
 		mm.set_instance_custom_data(i, Color(from, RaidBoardEffects.luck(i + id * 7) * 0.5, BURNS_BEFORE if i < BURNS.size() - 1 else BEHIND_IT))
 	fire = MultiMeshInstance3D.new()
 	fire.name = "Flames"

@@ -80,6 +80,18 @@ vec3 rb_burning(vec3 c, vec2 p, float time) {
 	return f > 0.13 ? c * 0.3 + grey * lit : c;
 }
 
+// Its flames in the wet of the road at `p`: broken streaks that run to the camera (`eye`: its way, flat, 1 long), hot only near them.
+vec3 rb_mirrored(vec2 p, vec2 eye, float time) {
+	float f = 0.0;
+	for (int i = 0; i < SPOTS; i++) {
+		if (fire_spots[i].w > 0.0) f = max(f, fire_spots[i].w * exp(-3.6 * pow(distance(p, fire_spots[i].xy) / fire_spots[i].z, 2.0)));
+	}
+	if (f < 0.12) return vec3(0.0);
+	float across = dot(p, vec2(-eye.y, eye.x)), along = dot(p, eye);
+	float streak = rb_noise(vec2(across * 3.4 + 0.1 * sin(along * 2.6 + time * 3.0), along * 0.22)) * step(0.36, rb_noise(vec2(across * 1.6, along * 1.9 - time * 0.4))); // the rain breaks them
+	return streak > 0.72 && f > 0.4 ? vec3(0.62, 0.17, 0.014) : (streak > 0.6 ? vec3(0.22, 0.045, 0.008) * min(1.0, f * 1.6) : vec3(0.0));
+}
+
 // The fire's light on a face at `at` that looks along `way`: hard, and only on the side to the flames.
 vec3 rb_fire_on(vec3 at, vec3 way, float time) {
 	float f = 0.0;
@@ -96,7 +108,7 @@ vec3 rb_fire_on(vec3 at, vec3 way, float time) {
 // That light as a house takes it: orange in three bands, never so bright that a wall outshines who burns before it (`f`: rb_fire_on).
 vec3 rb_on_wall(vec3 f) {
 	float much = f.r / max(fire_color.r, 0.001);
-	return fire_color * (much > 0.9 ? 0.9 : (much > 0.5 ? 0.6 : (much > 0.2 ? 0.3 : 0.0)));
+	return fire_color * (much > 0.9 ? 0.62 : (much > 0.5 ? 0.42 : (much > 0.2 ? 0.22 : 0.0)));
 }
 
 // Colour `c` of a wall in that light: its lamps and windows go down in it, orange and no paler.

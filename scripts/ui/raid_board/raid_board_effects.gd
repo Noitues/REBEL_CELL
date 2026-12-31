@@ -32,6 +32,8 @@ const BURNING := 2.1
 ## A flame is this wide (shares of its height), and stands this high on a burning car (shares of its length).
 const WIDE := 0.85
 const CAR_HIGH := 0.2
+## So near to the car (shares of its length) the street before it burns low: it is the car that is seen to burn.
+const CAR_SEEN := 0.85
 ## So far are the flames on a car drawn before it (world units).
 const BEFORE_CAR := 8.0
 ## The smoke up close: so many clouds, that rise so high (shares of `smoke_high`).
@@ -88,11 +90,11 @@ const LAST_RUNS := 0.55
 const BOOM_APART := 75.0
 ## The street's columns rise behind its flames; so many of them are left out; seconds until they are gone when the look at it is over.
 const COLUMN_OVER := OVER + 1
-const COLUMNS_LESS := 0.3
+const COLUMNS_LESS := 0.1
 ## They are so thin at the foot and so wide at the top (shares of their height), so far (world units) behind the flames, and so late (seconds).
-const COLUMN_WIDE := Vector2(0.055, 0.2)
+const COLUMN_WIDE := Vector2(0.09, 0.27)
 const COLUMN_BACK := 2.2
-const COLUMN_LATE := 0.4
+const COLUMN_LATE := 0.1
 const BLOWS_AWAY := 0.3
 const CLEARS := 24
 const ROUTE_STEP := 34.0
@@ -109,7 +111,7 @@ const SMOKE_APART := 40.0
 const SKIN_DENSE := 0.35
 const FOAM_LESS := 0.85
 ## The flames of the car, in shares of its length: along it, towards the camera, and more than 0 = on top of it, so big; first the bonnet's.
-const CAR_SPOTS: Array[Vector3] = [Vector3(-0.3, 0.02, 4.2), Vector3(-0.3, -0.1, 0.0), Vector3(-0.02, -0.12, 0.0), Vector3(0.28, -0.1, 0.0), Vector3(0.12, -0.14, 0.0), Vector3(-0.16, -0.12, 0.0), Vector3(-0.36, 0.2, 0.0), Vector3(0.34, 0.22, 0.0), Vector3(0.08, 0.0, 1.5)]
+const CAR_SPOTS: Array[Vector3] = [Vector3(-0.32, 0.04, 1.05), Vector3(-0.08, 0.12, 0.42), Vector3(0.1, 0.12, 0.38), Vector3(0.36, 0.02, 0.6), Vector3(-0.2, 0.0, 0.7), Vector3(0.06, -0.06, 0.62), Vector3(-0.36, 0.2, 0.0), Vector3(0.34, 0.22, 0.0)]
 ## How a wreck wears its paint: burnt, its lamps dead.
 const WRECK := {"hot": 1.0, "wear": 1.2, "dim": 0.75, "blink": 1.0}
 
@@ -564,7 +566,7 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 			p = from + _on_car(i, toward) * long
 			h = maxf(h, look.flame_high.y * CAR_LEAST * look.metre)
 			foot = 0.3 if CAR_SPOTS[i % CAR_SPOTS.size()].z <= 0.0 else long * CAR_HIGH * look.metre
-			h *= CAR_SPOTS[i % CAR_SPOTS.size()].z if CAR_SPOTS[i % CAR_SPOTS.size()].z > 0.0 else (1.0 if i % CAR_SPOTS.size() < 6 else 0.5)
+			h *= CAR_SPOTS[i % CAR_SPOTS.size()].z if CAR_SPOTS[i % CAR_SPOTS.size()].z > 0.0 else 0.4
 		elif n == 0 and i % 3 > 0:  # out of the roof of what burns
 			foot = SHED_HIGH * ON_ROOF * _bulk * look.metre
 		var far := p.distance_to(from)
@@ -573,14 +575,14 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 		if n == 0:
 			when = 0.0 if i == 0 or z.has("spot") else look.car_catch
 			order = BEHIND_CAR if not z.has("spot") and CAR_SPOTS[i % CAR_SPOTS.size()].y < 0.0 else BEFORE_CAR
-		list.append([p.dot(toward), p, foot, h, Color(when, luck(i + 5) * 0.5, order, 2.0 if n == 0 or z.has("spot") else _kind(n, i % each))])
+		list.append([p.dot(toward), p, foot, h, Color(when, luck(i + 5) * 0.5, order, 2.0 if n == 0 or z.has("spot") else (_kind(n, i % each) if far > long * CAR_SEEN or (p - from).dot(toward) < 0.0 else (1.0 if i % 5 == 0 else MAP_ONLY)))])
 	for i in small.size():  # and licks of it between them
 		var p := small[i] + Vector2(luck(i + 611) - 0.5, luck(i + 311) - 0.5) * 2.2 * look.foam_wide
 		var h := look.flame_high.x * lerpf(0.5, 1.15, pow(luck(i + 71), 2.0)) * look.metre
 		if i % 3 > 0:
 			p = small[i] + Vector2(luck(i + 611) - 0.5, luck(i + 311) - 0.5) * BED_ASIDE * look.foam_wide
 			h = look.flame_high.x * lerpf(BED_HIGH.x, BED_HIGH.y, luck(i / 7 + 71) * 0.7 + luck(i + 71) * 0.3) * look.metre
-		list.append([p.dot(toward), p, 0.3, h, Color(maxf(takes("FIRE", p.distance_to(from)), look.car_catch), luck(i + 5) * 0.34, 0.0, 1.0 if i % LICKS == 0 else MAP_ONLY)])
+		list.append([p.dot(toward), p, 0.3, h, Color(maxf(takes("FIRE", p.distance_to(from)), look.car_catch), luck(i + 5) * 0.34, 0.0, 1.0 if i % LICKS == 0 and (z.has("spot") or p.distance_to(from) > long * CAR_SEEN) else MAP_ONLY)])
 	list.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))  # the nearer over the farther: one bed
 	var q := _swarm(card, FLAME, list.size(), OVER + 2)
 	var mm: MultiMesh = q["mm"]
@@ -616,11 +618,11 @@ func _massive(n: int) -> bool:
 	return luck(n * 13 + 5) < MASSES
 
 
-## What flame `k` of hearth `n` is up close (raid_flame.gdshader): one great body of fire to a mass and two beside it, a small one or two before them; the
-## many others are there on the map only.
+## What flame `k` of hearth `n` is up close (raid_flame.gdshader): one great body of fire to a mass and two beside it, small ones before their feet; the
+## others are there on the map only.
 func _kind(n: int, k: int) -> float:
 	if _massive(n):
-		return 3.0 if k == 0 else (2.0 if k < 3 else (1.0 if k >= MASS_FLAMES and k < MASS_FLAMES + 2 else MAP_ONLY))
+		return 3.0 if k == 0 else (2.0 if k < 3 else (1.0 if k >= MASS_FLAMES else MAP_ONLY))
 	return 2.0 if k == 0 else (1.0 if k < 3 else MAP_ONLY)
 
 

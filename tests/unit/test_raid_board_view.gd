@@ -102,7 +102,7 @@ func test_a_loop_leans_with_those_in_it_and_crosses_none() -> void:
 	assert_lt(half.x * half.y, box.size.x * box.size.y * 0.25 * 0.8, "it lies closer than an upright one")
 
 
-func test_a_mass_of_fire_is_one_great_flame_and_a_few_beside_it() -> void:
+func test_a_mass_of_fire_is_one_great_flame_two_beside_it_and_small_ones() -> void:
 	var view := _open("turn")
 	var fx := view.stage.effects
 	var great := range(1, 60).filter(func(n: int) -> bool: return fx._massive(n))
@@ -110,7 +110,9 @@ func test_a_mass_of_fire_is_one_great_flame_and_a_few_beside_it() -> void:
 	for n: int in range(1, 20):
 		var kinds := range(view.look.hearth_flames).map(func(k: int) -> float: return fx._kind(n, k))
 		assert_eq(kinds.count(3.0), 1 if fx._massive(n) else 0)
-		assert_lt(kinds.filter(func(q: float) -> bool: return q > 0.0).size(), 6, "the others are there on the map only")
+		assert_eq(kinds.count(2.0), 2 if fx._massive(n) else 1)
+		assert_eq(kinds.count(1.0), view.look.hearth_flames - fx.MASS_FLAMES if fx._massive(n) else 2, "small ones before their feet")
+		assert_gt(kinds.count(fx.MAP_ONLY), 0, "the others are there on the map only")
 
 
 func test_a_file_that_is_no_raid_is_refused() -> void:

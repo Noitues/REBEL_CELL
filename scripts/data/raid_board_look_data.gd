@@ -160,13 +160,13 @@ const ZONES := 3
 @export var smoke_step: float = 9.0
 @export var smoke_high: float = 210.0
 @export var smoke_big: float = 21.0
-@export var smoke_color: Color = Color("#4a3d38")
+@export var smoke_color: Color = Color("#2c2527")
 ## A unit that has burnt (RaidBoardFigures): what is left of its paint, the stains on it, and what those are before.
 @export var soot: Color = Color("#f2e4d4")
 @export var soot_stain: Color = Color("#332b28")
 @export var soot_first: Color = Color("#996b45")
 ## Up close a column of it stands over the street at every so many-th hearth, this high (share of the car's), from how many clouds.
-@export var street_smoke: Vector3 = Vector3(2, 0.85, 16)
+@export var street_smoke: Vector3 = Vector3(2, 1.0, 18)
 ## Where it begins, over the street: in the tips of the flames (metres); how far (metres) smoke on the map keeps from a unit and from a route.
 @export var smoke_tip: float = 12.0
 @export var smoke_clear: Vector2 = Vector2(75, 38)
