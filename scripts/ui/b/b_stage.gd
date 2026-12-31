@@ -239,7 +239,7 @@ func _to_room(gs: BCampaignSession) -> void:
 		_begin(way)
 		if fight and lock == null and view is HelixRouteView:
 			lock = (view as HelixRouteView).last_lock()
-	elif fight and view.room_now() == null:
+	elif fight and view.room_now() == null and not is_instance_valid(lock):  # their HQ's last room is no hall of the street: its ring says that we are in it
 		_hang_lock("in_fight")
 		_bake_hand(gs)
 		_begin("in_fight")  # a terminal's page turned into a fight: now the camera goes in
@@ -327,12 +327,12 @@ func lose(gs: BCampaignSession) -> void:
 		losing.drained.connect(func() -> void: page_due.emit())
 	else:
 		end.photo_due.connect(func() -> void: end.lay_fight(losing, losing.picture(), losing.hub_box()))
-		end.fell.connect(_shut)
+		end.fell.connect(_shut.bind(true))
 	losing.start(lock, _ring_now())
 
 
-## The lock and what is left of the ring go.
-func _shut() -> void:
+## The lock and what is left of the ring go. `ended`: the run is lost; the door of their HQ's last room keeps its lock then, for it opens on the way out (`EndCore`).
+func _shut(ended: bool = false) -> void:
 	if opening != null:
 		opening.queue_free()
 		opening = null
@@ -343,7 +343,10 @@ func _shut() -> void:
 		staying.queue_free()
 		staying = null
 	if is_instance_valid(lock):
-		lock.take_down()
+		if ended and view is HelixRouteView and (view as HelixRouteView).last_lock() == lock:
+			lock.face = null
+		else:
+			lock.take_down()
 	lock = null
 
 

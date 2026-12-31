@@ -21811,3 +21811,7 @@ Open questions for the designer:
 - Won, its ring breaks like any other and the store behind it stands open. Nothing is given: the guided fight pays nothing. Left by SKIP GUIDE or lost, the page goes off the ring and the door stays shut (`LockStays`).
 - The house counts as walked afterwards, also when the guide was skipped: it is where the run comes from.
 - Every won or lost fight in the street: the ring that breaks or drains is the one after the last turn (`BStage._ring_now`). It was the one before it, and it took the page's own ring away while that faded.
+- A run lost at their HQ ends in the one picture too (`EndCore`): the room goes dark, the camera goes back out of the Core's window, tips over and falls beside the Core to over the
+  lit city. The last room has a door and the night behind it: that opens and the camera falls out there. Caught by the safety net it stays before the window. Taking their HQ stays the campaign's end.
+- What a run hung in the Core belongs to `HelixWindows`: it opens the halls that look at the eye, for the run's rig, and by itself after the page has gone until the city has the picture.
+- In the last room of their HQ the fight's own ring says that we are in it (`BStage`): it is no hall of the street, and every refresh had gone into it anew and lost the ring.
