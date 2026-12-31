@@ -141,3 +141,21 @@ func test_hq_lost_or_nobody_left_ends_the_campaign() -> void:
 	s = _reads.stand(_g.c)
 	_reads.take(_g, s, _after(s, s.hq, [], _g.c.crew.map(func(o: BOperativeState) -> String: return o.cs)))
 	assert_eq([_g.c.screen, _g.c.end_kind], [BCampaignState.SCREEN_END, "cell"])
+
+
+func test_which_raid_is_due() -> void:
+	var last := RaidBNextCheck.RULES.last_kind
+	assert_eq(_reads.kind_due(_g, last), -1, "none in a new campaign")
+	_g.heat_add(60)
+	assert_eq(_reads.kind_due(_g, last), 0, "two marks crossed: the first one first")
+	_g.c.boss_retry = {"n": 1, "pend": true}
+	assert_eq(_reads.kind_due(_g, last), 0, "a raid of the Heat bar goes before the one after a lost boss")
+	_g.c.raid_q.remove_at(0)
+	assert_eq(_reads.kind_due(_g, last), 1)
+	_g.c.raid_q.clear()
+	assert_eq(_reads.kind_due(_g, last), last, "then the boss's: the last kind, for our HQ")
+	_g.c.boss_retry["pend"] = false
+	assert_eq(_reads.kind_due(_g, last), -1)
+	_g.c.boss_retry["pend"] = true
+	_g.c.screen = BCampaignState.SCREEN_END
+	assert_eq(_reads.kind_due(_g, last), -1, "nothing comes after the end")

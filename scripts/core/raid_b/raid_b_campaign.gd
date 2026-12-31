@@ -44,6 +44,17 @@ func stand(c: BCampaignState, kept: RaidBStand = null) -> RaidBStand:
 	return s
 
 
+## The kind of raid that is due in the campaign of `gs` now, or -1: the one of the oldest Heat mark crossed; with none, after a fight lost against the boss,
+## `last_kind`, which comes for our HQ. The same order as `BCampaignSession.maybe_raid`. Whether it can begin right now, the campaign says there.
+func kind_due(gs: BCampaignSession, last_kind: int) -> int:
+	var c := gs.c
+	if c.screen == BCampaignState.SCREEN_END:
+		return -1
+	if not c.raid_q.is_empty():
+		return gs.raid.thr_list().find(c.raid_q[0])
+	return last_kind if bool(c.boss_retry.get("pend", false)) else -1
+
+
 ## The districts that are ours: one of its sites at least is claimed and none was lost again. In the order they came; those of `before` stay first.
 func held(c: BCampaignState, before: PackedInt32Array = []) -> PackedInt32Array:
 	var since: Dictionary[int, int] = {}
