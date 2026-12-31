@@ -172,41 +172,41 @@ func is_won() -> bool:
 
 ## The verdict word: the corporation's own (LOSE), which the Cell strikes (WIN).
 func verdict_word() -> String:
-	return tr("THREAT: LOW / CONTAINED") if is_won() else tr("CAMPAIGN LOST")
+	return "THREAT: LOW / CONTAINED" if is_won() else "CAMPAIGN LOST"
 
 
 ## The cause line: won, or lost and how (end_kind: boss = the HQ assault failed, cell = no runner left, hq = HQ fell).
 func headline() -> String:
 	var c: BCampaignState = gs.c
 	if c.result == "won":
-		return tr("THE CORP HQ FELL TO THE CELL")
+		return "THE CORP HQ FELL TO THE CELL"
 	match c.end_kind:
 		"boss":
-			return tr("THE ASSAULT ON THE CORP HQ FAILED")
+			return "THE ASSAULT ON THE CORP HQ FAILED"
 		"cell":
-			return tr("EVERY OPERATIVE OF THE CELL IS GONE")
+			return "EVERY OPERATIVE OF THE CELL IS GONE"
 		"hq":
-			return tr("THE CELL'S HQ WAS OVERRUN")
-	return tr("THE CAMPAIGN IS NOT OVER")
+			return "THE CELL'S HQ WAS OVERRUN"
+	return "THE CAMPAIGN IS NOT OVER"
 
 
 ## The corp-voice line under the cause.
 func subline() -> String:
 	var c: BCampaignState = gs.c
 	if c.result == "won":
-		return tr("%d of %d hacks extracted. The corp HQ street was breached at Heat %d.") % [c.hacks.size(), gs.cr.hacks.size(), c.heat]
+		return "%d of %d hacks extracted. The corp HQ street was breached at Heat %d." % [c.hacks.size(), gs.cr.hacks.size(), c.heat]
 	match c.end_kind:
 		"hq":
 			if c.raids.is_empty():
-				return tr("The cell HQ was overrun. No appeal is offered.")
+				return "The cell HQ was overrun. No appeal is offered."
 			var purge: bool = not c.raids.is_empty() and int(c.raids[c.raids.size() - 1].get("heat", 0)) >= gs.K.lv("heatMax")
 			if purge:
-				return tr("Raid %d, the PURGE, reached the cell HQ. No appeal is offered.") % c.raids.size()
-			return tr("Raid %d reached the cell HQ. No appeal is offered.") % c.raids.size()
+				return "Raid %d, the PURGE, reached the cell HQ. No appeal is offered." % c.raids.size()
+			return "Raid %d reached the cell HQ. No appeal is offered." % c.raids.size()
 		"boss":
-			return tr("The assault on the corp HQ street failed at Heat %d. No appeal is offered.") % c.heat
+			return "The assault on the corp HQ street failed at Heat %d. No appeal is offered." % c.heat
 		"cell":
-			return tr("No operative of the cell is left. No appeal is offered.")
+			return "No operative of the cell is left. No appeal is offered."
 	return ""
 
 
@@ -214,13 +214,13 @@ func subline() -> String:
 func stamp_word() -> String:
 	var c: BCampaignState = gs.c
 	if c.result == "won":
-		return tr("UNDER CONTROL")
+		return "UNDER CONTROL"
 	match c.end_kind:
 		"boss":
-			return tr("ASSAULT REPELLED")
+			return "ASSAULT REPELLED"
 		"cell":
-			return tr("CELL TERMINATED")
-	return tr("INCURSION REPELLED")
+			return "CELL TERMINATED"
+	return "INCURSION REPELLED"
 
 
 ## The HQ integrity the screen shows: after the last raid, so 0 when the campaign was lost at our HQ.
@@ -238,7 +238,7 @@ func form_no() -> String:
 
 ## "copy 1 of 3": the form's copy number (the carbons are copies 2 and 3).
 func copy_text() -> String:
-	return tr("copy %d of %d") % [1, COPY_OF]
+	return "copy %d of %d" % [1, COPY_OF]
 
 
 ## The operatives of the attachment, crew first then the lost (a callsign in both lists is one operative):
@@ -263,13 +263,13 @@ func personnel() -> Array:
 func fate_of(p: Dictionary) -> Dictionary:
 	var c: BCampaignState = gs.c
 	if not bool(p["alive"]):
-		return {"word": tr(FATE_DECEASED), "detail": ""}
+		return {"word": String(FATE_DECEASED), "detail": ""}
 	if c.result == "won":
-		return {"word": tr(FATE_FREE), "detail": ""}
+		return {"word": String(FATE_FREE), "detail": ""}
 	var at: String = c.station_of(int(p["id"]))
 	if at == BCampaignState.HQ:
 		return {"word": FxWords.captured(), "detail": ""}
-	return {"word": tr(FATE_FREE), "detail": tr("last seen %s") % at}
+	return {"word": String(FATE_FREE), "detail": "last seen %s" % at}
 
 
 ## The raid resolution word of one raid record, given the HQ integrity after it.
@@ -277,13 +277,13 @@ func raid_word(r: Dictionary, hq_after: int) -> String:
 	var w: String
 	match String(r["grade"]):
 		BCampaignRaid.GRADE_HELD:
-			w = tr("HELD")
+			w = "HELD"
 		BCampaignRaid.GRADE_REACHED:
-			w = tr("HQ BREACHED, HELD")
+			w = "HQ BREACHED, HELD"
 		_:
-			w = tr("OVERRUN, HQ LOST") if hq_after <= 0 else tr("OVERRUN, CELL SURVIVED")
+			w = "OVERRUN, HQ LOST" if hq_after <= 0 else "OVERRUN, CELL SURVIVED"
 	if int(r.get("heat", 0)) >= gs.K.lv("heatMax"):
-		w = tr(PURGE_PREFIX) + w
+		w = String(PURGE_PREFIX) + w
 	return w
 
 
@@ -317,7 +317,7 @@ func territory() -> Dictionary:
 		if String(s["id"]) == BCampaignState.HQ:
 			continue
 		var st: String = String(s["state"])
-		out[String(s["id"])] = tr("CELL") if st == "claimed" else (tr("RETAKEN") if st == "taken" else NO_HQ)
+		out[String(s["id"])] = "CELL" if st == "claimed" else ("RETAKEN" if st == "taken" else NO_HQ)
 	return out
 
 
@@ -511,17 +511,17 @@ func _build_banner() -> void:
 	band.add_child(seal)
 	var house := CorpHouseStyle.of(StringName(gs.c.corp.to_lower()))
 	_lbl(band, house.name_shown(gs.c.corp).to_upper(), Vector2(94, 14), 38, Palette.body_medium(), Palette.END_REPORT)
-	_lbl(band, tr("SECURITY OPERATIONS"), Vector2(368, 30), 19, Palette.body(), Palette.END_REPORT)
-	_lbl(band, tr("THREAT ASSESSMENT"), Vector2(SHEET.size.x - 730, 8), 28, Palette.body_medium(), Palette.END_REPORT, 700, HORIZONTAL_ALIGNMENT_RIGHT)
-	_lbl(band, tr("form TA-3"), Vector2(SHEET.size.x - 450, 50), 16, Palette.mono(), Palette.END_REPORT)
-	_lbl(band, tr("No. %s") % form_no(), Vector2(SHEET.size.x - 330, 50), 16, Palette.mono(), Palette.END_REPORT)
+	_lbl(band, "SECURITY OPERATIONS", Vector2(368, 30), 19, Palette.body(), Palette.END_REPORT)
+	_lbl(band, "THREAT ASSESSMENT", Vector2(SHEET.size.x - 730, 8), 28, Palette.body_medium(), Palette.END_REPORT, 700, HORIZONTAL_ALIGNMENT_RIGHT)
+	_lbl(band, "form TA-3", Vector2(SHEET.size.x - 450, 50), 16, Palette.mono(), Palette.END_REPORT)
+	_lbl(band, "No. %s" % form_no(), Vector2(SHEET.size.x - 330, 50), 16, Palette.mono(), Palette.END_REPORT)
 	copy_label_form = _lbl(band, copy_text(), Vector2(SHEET.size.x - 190, 50), 16, Palette.mono(), Palette.END_REPORT)
 	copy_label_form.name = "CopyForm"
 
 
 func _build_fields_head(won: bool) -> void:
-	var rows: Array = [[tr("SUBJECT"), "REBEL_CELL"], [tr("CITY GRID"), gs.c.corp.to_upper()], [tr("SEED"), str(gs.c.seed)],
-		[tr("ATTACHMENTS"), tr("A personnel     B photo") if won else tr("A personnel   B note   C photo")]]
+	var rows: Array = [["SUBJECT", "REBEL_CELL"], ["CITY GRID", gs.c.corp.to_upper()], ["SEED", str(gs.c.seed)],
+		["ATTACHMENTS", "A personnel     B photo" if won else "A personnel   B note   C photo"]]
 	for i in 4:
 		var r := Rect2(F_STRIP[i].x, F_STRIP_Y, F_STRIP[i].y, F_STRIP_H)
 		var box := _frame(_content(sheet), r, Palette.END_TYPE_SOFT, Color(Palette.END_TYPE_SOFT, 0.06), 2, "Strip%d" % (i + 1))
@@ -539,7 +539,7 @@ func _build_headline(won: bool) -> void:
 	verdict_label = _lbl(c, verdict_word(), VERDICT_POS, px, f, Palette.END_STAMP_SOLACE if won else Palette.END_TYPE_INK)  # PTFIX1 B3: a loss is not inked the win green (the end screens use no red)
 	verdict_label.name = "Verdict"
 	anchors["verdict"] = verdict_label
-	_lbl(c, tr("CAUSE"), Vector2(38, CAUSE_Y + 14), 18, Palette.body(), Palette.END_TYPE_SOFT)
+	_lbl(c, "CAUSE", Vector2(38, CAUSE_Y + 14), 18, Palette.body(), Palette.END_TYPE_SOFT)
 	cause_label = _lbl(c, headline(), Vector2(105, CAUSE_Y), 36, Palette.body_medium(), Palette.END_TYPE_INK)
 	cause_label.name = "Cause"
 	subline_label = _lbl(c, subline(), Vector2(105, SUB_Y), 19, Palette.body(), Palette.END_TYPE_SOFT)
@@ -563,14 +563,14 @@ func _build_headline(won: bool) -> void:
 ## LOSE: the crew's last note, clipped to the exhibit slot.
 func _build_exhibit_note() -> void:
 	var ex: Control = anchors["exhibit_slot"]
-	_lbl(ex, tr("EXHIBIT B"), Vector2(14, 0), 20, Palette.body_medium(), Palette.END_TYPE_INK)
-	_lbl(ex, tr("the crew's last note"), Vector2(150, 4), 16, Palette.body(), Palette.END_TYPE_SOFT)
+	_lbl(ex, "EXHIBIT B", Vector2(14, 0), 20, Palette.body_medium(), Palette.END_TYPE_INK)
+	_lbl(ex, "the crew's last note", Vector2(150, 4), 16, Palette.body(), Palette.END_TYPE_SOFT)
 	var note := _frame(ex, Rect2(6, 36, 322, 150), Palette.END_TYPE_SOFT, Palette.END_ANNEX, 1, "ExhibitNote")
-	var words := _lbl(note, tr("hold the door if they get through"), Vector2(14, 20), 30, Palette.hand(), Palette.END_TYPE_INK, 296)
+	var words := _lbl(note, "hold the door if they get through", Vector2(14, 20), 30, Palette.hand(), Palette.END_TYPE_INK, 296)
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD
 	words.custom_minimum_size.x = 296.0
 	words.size = Vector2(296, 110)
-	_lbl(ex, tr("recovered after raid %d") % gs.c.raids.size(), Vector2(10, 196), 15, Palette.body(), Palette.END_TYPE_SOFT)
+	_lbl(ex, "recovered after raid %d" % gs.c.raids.size(), Vector2(10, 196), 15, Palette.body(), Palette.END_TYPE_SOFT)
 
 
 ## LOSE: the CASE CLOSED block (the game keeps no date: the last raid is the timestamp).
@@ -583,10 +583,10 @@ func _build_case_closed() -> void:
 	blk.size = Vector2(430, 80)
 	blk.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	c.add_child(blk)
-	_lbl(blk, tr("CASE CLOSED"), Vector2(0, 0), 28, Palette.body_medium(), Palette.END_STAMP_SOLACE)
-	_lbl(blk, tr("No. %s, closed after raid %d") % [form_no(), gs.c.raids.size()], Vector2(0, 34), 17, Palette.body(), Palette.END_TYPE_SOFT)
-	_lbl(blk, tr("case officer: %s, security ops") % house.auditor, Vector2(0, 56), 17, Palette.body(), Palette.END_TYPE_SOFT)
-	filed_stamp = RubberStamp.new(tr("FILED"), Palette.END_STAMP_SOLACE if gs.c.result == "won" else Palette.END_TYPE_INK, 44, -4.0)
+	_lbl(blk, "CASE CLOSED", Vector2(0, 0), 28, Palette.body_medium(), Palette.END_STAMP_SOLACE)
+	_lbl(blk, "No. %s, closed after raid %d" % [form_no(), gs.c.raids.size()], Vector2(0, 34), 17, Palette.body(), Palette.END_TYPE_SOFT)
+	_lbl(blk, "case officer: %s, security ops" % house.auditor, Vector2(0, 56), 17, Palette.body(), Palette.END_TYPE_SOFT)
+	filed_stamp = RubberStamp.new("FILED", Palette.END_STAMP_SOLACE if gs.c.result == "won" else Palette.END_TYPE_INK, 44, -4.0)
 	filed_stamp.name = "FiledStamp"
 	filed_stamp.position = FILED_AT - filed_stamp.size * 0.5
 	c.add_child(filed_stamp)
@@ -594,29 +594,29 @@ func _build_case_closed() -> void:
 
 func _build_territory() -> void:
 	var c: BCampaignState = gs.c
-	var box := _field(5, F_TERR, tr("TERRITORY"))
+	var box := _field(5, F_TERR, "TERRITORY")
 	var terr := territory()
 	var held: int = 0
 	var retaken: int = 0
 	for k in terr:
-		if terr[k] == tr("CELL"):
+		if terr[k] == "CELL":
 			held += 1
-		elif terr[k] == tr("RETAKEN"):
+		elif terr[k] == "RETAKEN":
 			retaken += 1
 	var total: int = terr.size()
-	territory_head = _lbl(box, tr("%d of %d held") % [held, total], Vector2(F_TERR.size.x - 260, 0), 26, Palette.paper_bold(), Palette.END_TYPE_INK, 250, HORIZONTAL_ALIGNMENT_RIGHT)
+	territory_head = _lbl(box, "%d of %d held" % [held, total], Vector2(F_TERR.size.x - 260, 0), 26, Palette.paper_bold(), Palette.END_TYPE_INK, 250, HORIZONTAL_ALIGNMENT_RIGHT)
 	var chains: int = 0
 	for s in c.sites:
 		if String(s["id"]) != BCampaignState.HQ:
 			chains = maxi(chains, int(s["chain"]) + 1)
 	var col_x: Array[float] = [12.0, 118.0, 266.0, 414.0]
 	for t in BCampaignSession.TIERS:
-		_lbl(box, tr("TIER %d") % (t + 1), Vector2(col_x[t + 1] + 36, 34), 18, Palette.body(), Palette.END_TYPE_SOFT)
+		_lbl(box, "TIER %d" % (t + 1), Vector2(col_x[t + 1] + 36, 34), 18, Palette.body(), Palette.END_TYPE_SOFT)
 	var row_h: float = 26.0
 	for r in chains:
 		var y: float = 56.0 + r * row_h
 		var letter: String = gs.cr.city_chains[r] if r < gs.cr.city_chains.length() else str(r + 1)
-		_lbl(box, tr("CHAIN %s") % letter, Vector2(col_x[0], y), 20, Palette.body(), Palette.END_TYPE_INK)
+		_lbl(box, "CHAIN %s" % letter, Vector2(col_x[0], y), 20, Palette.body(), Palette.END_TYPE_INK)
 		for s in c.sites:
 			if String(s["id"]) == BCampaignState.HQ or int(s["chain"]) != r:
 				continue
@@ -629,7 +629,7 @@ func _build_territory() -> void:
 			cell.size = Vector2(140, 23)
 			cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			box.add_child(cell)
-			if word == tr("RETAKEN") or word == tr("CELL"):
+			if word == "RETAKEN" or word == "CELL":
 				var cps := PencilSet.under(cell)
 				cps.begin()
 				# CO2 batch 2: one short pen underline under the word (rows are one line apart: no loop)
@@ -640,15 +640,15 @@ func _build_territory() -> void:
 					Vector2((cell.size.x + ww) * 0.5 + UNDERLINE_PAD, uy), sd, GreasePencilMark.stroke_width() * TABLE_PEN_SHARE)]
 				cps.stroke("underline", line, GreasePencilMark.Ink.PEN, PencilSet.AUTO, 0.0, false, sd, false, TABLE_PEN_SHARE)
 				cps.end()
-			var l := _lbl(cell, word, Vector2(0, -5), 20, Palette.paper_bold(), Palette.END_STAMP_SOLACE if word == tr("RETAKEN") else Palette.END_TYPE_INK, 140, HORIZONTAL_ALIGNMENT_CENTER)
+			var l := _lbl(cell, word, Vector2(0, -5), 20, Palette.paper_bold(), Palette.END_STAMP_SOLACE if word == "RETAKEN" else Palette.END_TYPE_INK, 140, HORIZONTAL_ALIGNMENT_CENTER)
 			cells[String(s["id"])] = l
 			anchors["cell_" + String(s["id"])] = cell
-	territory_legend = _lbl(box, tr("CELL %d    RETAKEN %d    - %d    (%d sites)") % [held, retaken, total - held - retaken, total],
+	territory_legend = _lbl(box, "CELL %d    RETAKEN %d    - %d    (%d sites)" % [held, retaken, total - held - retaken, total],
 		Vector2(12, F_TERR.size.y - 34), 20, Palette.body(), Palette.END_TYPE_SOFT)
 
 
 func _build_heat() -> void:
-	var box := _field(6, F_HEAT, tr("HEAT AT CLOSURE"))
+	var box := _field(6, F_HEAT, "HEAT AT CLOSURE")
 	dial = BEndDial.new()
 	dial.name = "Dial"
 	dial.heat = gs.c.heat
@@ -656,7 +656,7 @@ func _build_heat() -> void:
 	for k in ["heatRaid1", "heatRaid2", "heatRaid3"]:
 		dial.marks.append(gs.K.lv(k))
 	dial.marks.append(dial.heat_max)
-	dial.band_names = PackedStringArray([tr("COOL"), tr("NOTICED"), tr("FLAGGED"), tr("HUNTED")])
+	dial.band_names = PackedStringArray(["COOL", "NOTICED", "FLAGGED", "HUNTED"])
 	dial.position = Vector2((F_HEAT.size.x - 420.0) * 0.5, 30)
 	dial.size = Vector2(420, F_HEAT.size.y - 36)
 	dial.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -665,7 +665,7 @@ func _build_heat() -> void:
 
 func _build_hacks() -> void:
 	var c: BCampaignState = gs.c
-	var box := _field(7, F_HACKS, tr("HACKS EXTRACTED"))
+	var box := _field(7, F_HACKS, "HACKS EXTRACTED")
 	var list: Array = gs.cr.hacks
 	for i in list.size():
 		var id: String = String((list[i] as Dictionary)["id"])
@@ -686,7 +686,7 @@ func _build_hacks() -> void:
 		_lbl(row, String((list[i] as Dictionary)["name"]).to_upper(), Vector2(28, 0), 20, Palette.paper_bold() if got else Palette.paper(), Palette.END_TYPE_INK if got else Palette.END_TYPE_SOFT)
 		anchors["hack_%d" % i] = row
 	hacks_head = _lbl(box, "%d/%d" % [c.hacks.size(), list.size()], Vector2(F_HACKS.size.x - 140, 52), 48, Palette.paper_bold(), Palette.END_TYPE_INK, 130, HORIZONTAL_ALIGNMENT_RIGHT)
-	hacks_unlock = _lbl(box, tr("the corp HQ unlocks at %d hacks") % gs.K.lv("hacksNeeded"), Vector2(F_HACKS.size.x - 160, 112), 15, Palette.body(), Palette.END_TYPE_SOFT, 150, HORIZONTAL_ALIGNMENT_RIGHT)
+	hacks_unlock = _lbl(box, "the corp HQ unlocks at %d hacks" % gs.K.lv("hacksNeeded"), Vector2(F_HACKS.size.x - 160, 112), 15, Palette.body(), Palette.END_TYPE_SOFT, 150, HORIZONTAL_ALIGNMENT_RIGHT)
 	hacks_unlock.autowrap_mode = TextServer.AUTOWRAP_WORD
 	hacks_unlock.custom_minimum_size.x = 150.0
 	hacks_unlock.size = Vector2(150, 50)
@@ -694,10 +694,10 @@ func _build_hacks() -> void:
 
 func _build_raids_hq(won: bool) -> void:
 	var c: BCampaignState = gs.c
-	var box := _field(8, F_RAIDS, tr("RAIDS  /  CELL HQ"))
+	var box := _field(8, F_RAIDS, "RAIDS  /  CELL HQ")
 	var xs: Array[float] = [14.0, 70.0, 150.0, 410.0]
 	for i in 4:
-		_lbl(box, [tr("#"), tr("HEAT"), tr("RESOLUTION"), tr("HQ")][i], Vector2(xs[i], 34), 16, Palette.body(), Palette.END_TYPE_SOFT, 80.0 if i == 3 else 0.0,
+		_lbl(box, ["#", "HEAT", "RESOLUTION", "HQ"][i], Vector2(xs[i], 34), 16, Palette.body(), Palette.END_TYPE_SOFT, 80.0 if i == 3 else 0.0,
 			HORIZONTAL_ALIGNMENT_RIGHT if i == 3 else HORIZONTAL_ALIGNMENT_LEFT)
 	var all: Array = raid_rows()
 	var rows: Array = all.slice(maxi(0, all.size() - MAX_RAID_ROWS))
@@ -724,15 +724,15 @@ func _build_raids_hq(won: bool) -> void:
 		y += step
 		if won and bool(r["survived"]) and int(r["dmg"]) > 0 and notes > 0:
 			notes -= 1
-			raid_notes.append(_lbl(box, (tr("HQ took %d damage, repaired to %d/%d, the cell held on") % [int(r["dmg"]), int(r["hq_after"]), c.hq_max]) if int(r["repaired"]) > 0 else (tr("HQ took %d damage, the cell held on") % int(r["dmg"])), Vector2(xs[2], y - 3), 15, Palette.body(), Palette.END_TYPE_SOFT))
+			raid_notes.append(_lbl(box, ("HQ took %d damage, repaired to %d/%d, the cell held on" % [int(r["dmg"]), int(r["hq_after"]), c.hq_max]) if int(r["repaired"]) > 0 else ("HQ took %d damage, the cell held on" % int(r["dmg"])), Vector2(xs[2], y - 3), 15, Palette.body(), Palette.END_TYPE_SOFT))
 			y += RAID_FOOT_H
-	_lbl(box, tr("held %d") % int(counts.get(BCampaignRaid.GRADE_HELD, 0)), Vector2(xs[0], F_RAIDS.size.y - 28), 20, Palette.paper_bold(), Palette.END_TYPE_INK)
-	_lbl(box, tr("breached %d") % int(counts.get(BCampaignRaid.GRADE_REACHED, 0)), Vector2(xs[2] - 20, F_RAIDS.size.y - 28), 20, Palette.paper_bold(), Palette.END_TYPE_INK)
-	_lbl(box, tr("overrun %d") % int(counts.get(BCampaignRaid.GRADE_OVERRUN, 0)), Vector2(xs[2] + 170, F_RAIDS.size.y - 28), 20, Palette.paper_bold(), Palette.END_TYPE_INK)
+	_lbl(box, "held %d" % int(counts.get(BCampaignRaid.GRADE_HELD, 0)), Vector2(xs[0], F_RAIDS.size.y - 28), 20, Palette.paper_bold(), Palette.END_TYPE_INK)
+	_lbl(box, "breached %d" % int(counts.get(BCampaignRaid.GRADE_REACHED, 0)), Vector2(xs[2] - 20, F_RAIDS.size.y - 28), 20, Palette.paper_bold(), Palette.END_TYPE_INK)
+	_lbl(box, "overrun %d" % int(counts.get(BCampaignRaid.GRADE_OVERRUN, 0)), Vector2(xs[2] + 170, F_RAIDS.size.y - 28), 20, Palette.paper_bold(), Palette.END_TYPE_INK)
 	_lbl(box, "-%d" % hq_sum if hq_sum > 0 else "0", Vector2(xs[3], F_RAIDS.size.y - 28), 20, Palette.paper_bold(), Palette.END_TYPE_INK, 80.0, HORIZONTAL_ALIGNMENT_RIGHT)
 	# the HQ block (right of the table)
 	var hx: float = 520.0
-	_lbl(box, tr("CELL HQ INTEGRITY"), Vector2(hx, 34), 17, Palette.body(), Palette.END_TYPE_SOFT)
+	_lbl(box, "CELL HQ INTEGRITY", Vector2(hx, 34), 17, Palette.body(), Palette.END_TYPE_SOFT)
 	hq_figure = _lbl(box, "%d/%d" % [hq_integrity(), c.hq_max], Vector2(hx, 54), 52, Palette.paper_bold(), Palette.END_TYPE_INK)
 	hq_bar = Control.new()
 	hq_bar.name = "HqBar"
@@ -757,9 +757,9 @@ func _build_footer(won: bool) -> void:
 	var house := CorpHouseStyle.of(StringName(gs.c.corp.to_lower()))
 	var tab := _fill(c, Rect2(36, FOOTER_Y, 28, 28), Palette.END_TYPE_SOFT)
 	_lbl(tab, "9", Vector2(8, 3), 16, Palette.mono(), Palette.END_REPORT)
-	_lbl(c, tr("DISPOSITION"), Vector2(76, FOOTER_Y + 4), 18, Palette.body(), Palette.END_TYPE_INK)
-	_lbl(c, tr("routed: %s, legal, archive") % tr(house.division).to_lower(), Vector2(200, FOOTER_Y + 4), 18, Palette.paper(), Palette.END_TYPE_SOFT)
-	_lbl(c, tr("filed by: security ops"), Vector2(200, FOOTER_Y + 36), 18, Palette.paper(), Palette.END_TYPE_SOFT)
+	_lbl(c, "DISPOSITION", Vector2(76, FOOTER_Y + 4), 18, Palette.body(), Palette.END_TYPE_INK)
+	_lbl(c, "routed: %s, legal, archive" % String(house.division).to_lower(), Vector2(200, FOOTER_Y + 4), 18, Palette.paper(), Palette.END_TYPE_SOFT)
+	_lbl(c, "filed by: security ops", Vector2(200, FOOTER_Y + 36), 18, Palette.paper(), Palette.END_TYPE_SOFT)
 	sign_label = _lbl(c, house.auditor.capitalize(), SIGN_RECT.position, 32, Palette.hand(), Palette.END_BALLPOINT, SIGN_RECT.size.x)
 	sign_label.name = "Signature"
 	stamp = RubberStamp.new(stamp_word(), Palette.END_STAMP_SOLACE, STAMP_PX, -3.0)
@@ -773,10 +773,10 @@ func _build_footer(won: bool) -> void:
 func _build_attachment() -> void:
 	attachment = _paper(Palette.END_ANNEX, ATT, ATT_TILT, "AttachmentA")
 	var c := _content(attachment)
-	_lbl(c, tr("ATTACHMENT A"), Vector2(18, 38), 16, Palette.mono(), Palette.END_TYPE_SOFT)
-	_lbl(c, tr("to TA-3 No. %s") % form_no(), Vector2(150, 44), 15, Palette.mono(), Palette.END_TYPE_SOFT)
-	_lbl(c, tr("IDENTIFIED OPERATIVES"), Vector2(18, 60), 28, Palette.body_medium(), Palette.END_TYPE_INK)
-	crew_alive_label = _lbl(c, tr("%d CREW ALIVE") % crew_alive(), Vector2(300, 100), 18, Palette.paper_bold(), Palette.END_STAMP_SOLACE, 180, HORIZONTAL_ALIGNMENT_RIGHT)
+	_lbl(c, "ATTACHMENT A", Vector2(18, 38), 16, Palette.mono(), Palette.END_TYPE_SOFT)
+	_lbl(c, "to TA-3 No. %s" % form_no(), Vector2(150, 44), 15, Palette.mono(), Palette.END_TYPE_SOFT)
+	_lbl(c, "IDENTIFIED OPERATIVES", Vector2(18, 60), 28, Palette.body_medium(), Palette.END_TYPE_INK)
+	crew_alive_label = _lbl(c, "%d CREW ALIVE" % crew_alive(), Vector2(300, 100), 18, Palette.paper_bold(), Palette.END_STAMP_SOLACE, 180, HORIZONTAL_ALIGNMENT_RIGHT)
 	var people: Array = personnel()
 	var rows: int = ceili(people.size() / 2.0)
 	var k: float = clampf(ATT_FOOT_ROOM / (maxf(1.0, rows) * MUG_CELL.y), 0.5, 1.0)
@@ -793,7 +793,7 @@ func _build_attachment() -> void:
 		_build_mug(mug, p, n + 1, k)
 		anchors["mug_" + cs] = mug
 		n += 1
-	_lbl(c, tr("page 2 of 2"), Vector2(18, 820), 15, Palette.mono(), Palette.END_TYPE_SOFT)
+	_lbl(c, "page 2 of 2", Vector2(18, 820), 15, Palette.mono(), Palette.END_TYPE_SOFT)
 
 
 func _build_mug(mug: Control, p: Dictionary, idx: int, k: float) -> void:
@@ -832,11 +832,11 @@ func _build_mug(mug: Control, p: Dictionary, idx: int, k: float) -> void:
 	var plate := _fill(mug, Rect2(0, ph.y - 4.0 * k, ph.x, 64.0 * k), Palette.END_TYPE_INK, "Placard")
 	_lbl(plate, cs, Vector2(8, 2), 24, Palette.paper_bold(), Palette.END_REPORT, ph.x - 16.0, HORIZONTAL_ALIGNMENT_CENTER)
 	if alive:
-		_lbl(plate, tr("%s    lv %d") % [String(p["cls"]).to_upper(), int(p["lv"])], Vector2(8, 34), 16, Palette.paper(), Palette.END_REPORT, ph.x - 16.0, HORIZONTAL_ALIGNMENT_CENTER)
+		_lbl(plate, "%s    lv %d" % [String(p["cls"]).to_upper(), int(p["lv"])], Vector2(8, 34), 16, Palette.paper(), Palette.END_REPORT, ph.x - 16.0, HORIZONTAL_ALIGNMENT_CENTER)
 	else:
-		_lbl(plate, tr("#%s-%d closed") % [form_no(), idx], Vector2(4, 32), 16, Palette.paper(), Palette.END_REPORT, ph.x - 8.0, HORIZONTAL_ALIGNMENT_CENTER)
+		_lbl(plate, "#%s-%d closed" % [form_no(), idx], Vector2(4, 32), 16, Palette.paper(), Palette.END_REPORT, ph.x - 8.0, HORIZONTAL_ALIGNMENT_CENTER)
 		var bar := _fill(mug, Rect2(-4, ph.y * 0.35, ph.x * 0.72, 26), Palette.END_TYPE_INK, "RedactedBar")
-		_lbl(bar, tr("REDACTED"), Vector2(0, 2), 16, Palette.mono(), Palette.END_REPORT, bar.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+		_lbl(bar, "REDACTED", Vector2(0, 2), 16, Palette.mono(), Palette.END_REPORT, bar.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 		anchors["redacted_" + cs] = bar
 	var fate: Dictionary = fate_of(p)
 	var fy: float = ph.y + 70.0 * k
@@ -862,11 +862,11 @@ func _build_sticky(won: bool) -> void:
 	p.rotation_degrees = 1.0
 	p.pivot_offset = STICKY.size * 0.5
 	sticky = p
-	_lbl(p, tr("ROUTING  //"), Vector2(14, 20), 20, Palette.body_medium(), Palette.END_TYPE_INK)
+	_lbl(p, "ROUTING  //", Vector2(14, 20), 20, Palette.body_medium(), Palette.END_TYPE_INK)
 	copy_label_sticky = _lbl(p, copy_text(), Vector2(130, 20), 19, Palette.hand(), Palette.END_TYPE_INK)
 	copy_label_sticky.name = "CopySticky"
-	_lbl(p, tr("TA-3  No. %s") % form_no(), Vector2(14, 52), 14, Palette.mono(), Palette.END_TYPE_SOFT)
-	var depts: Array[String] = [tr(house.division).to_lower(), tr("security ops"), tr("legal"), tr("archive")]
+	_lbl(p, "TA-3  No. %s" % form_no(), Vector2(14, 52), 14, Palette.mono(), Palette.END_TYPE_SOFT)
+	var depts: Array[String] = [String(house.division).to_lower(), "security ops", "legal", "archive"]
 	for i in 4:
 		var y: float = 86.0 + i * 42.0
 		_frame(p, Rect2(14, y + 4, 18, 18), Palette.END_TYPE_INK, Color(Palette.END_TYPE_INK, 0.0), 2)
@@ -874,8 +874,8 @@ func _build_sticky(won: bool) -> void:
 		_lbl(p, depts[i], Vector2(40, y + 1), 16, Palette.paper(), Palette.END_TYPE_INK)
 		var ini: String = look.slip_initials[i] if i < look.slip_initials.size() else ""
 		_lbl(p, ini, Vector2(STICKY.size.x - 46, y), 20, Palette.hand(), Palette.END_BALLPOINT, 50)
-	_lbl(p, tr("action:"), Vector2(14, 268), 18, Palette.paper(), Palette.END_TYPE_INK)
-	_lbl(p, tr("NOTE + PURSUE") if won else tr("NOTE + CLOSE"), Vector2(100, 268), 18, Palette.paper_bold(), Palette.END_TYPE_INK)
+	_lbl(p, "action:", Vector2(14, 268), 18, Palette.paper(), Palette.END_TYPE_INK)
+	_lbl(p, "NOTE + PURSUE" if won else "NOTE + CLOSE", Vector2(100, 268), 18, Palette.paper_bold(), Palette.END_TYPE_INK)
 	var foot := Control.new()
 	foot.name = "StickyFoot"
 	foot.position = Vector2(14, 296)
@@ -908,12 +908,12 @@ func _build_photo(won: bool) -> void:
 	if photo is BEndCityPhoto:
 		(photo as BEndCityPhoto).shoot(gs)
 	anchors["photo_hq"] = photo
-	_lbl(pol, tr("EXHIBIT B") if won else tr("EXHIBIT C"), Vector2(10, 254), 18, Palette.body_medium(), Palette.END_TYPE_INK)
-	_lbl(pol, tr("corp HQ street, at closure") if won else tr("site survey, cell HQ, after raid %d") % c.raids.size(), Vector2(10, 278), 14, Palette.body(), Palette.END_TYPE_SOFT, PHOTO.size.x - 20.0)
+	_lbl(pol, "EXHIBIT B" if won else "EXHIBIT C", Vector2(10, 254), 18, Palette.body_medium(), Palette.END_TYPE_INK)
+	_lbl(pol, "corp HQ street, at closure" if won else "site survey, cell HQ, after raid %d" % c.raids.size(), Vector2(10, 278), 14, Palette.body(), Palette.END_TYPE_SOFT, PHOTO.size.x - 20.0)
 
 
 func _build_verbs() -> void:
-	var nb := VinylButton.new(TextDb.mark("NEW CAMPAIGN"), VinylSticker.Fill.PINK, NEW_STEP)
+	var nb := VinylButton.new("NEW CAMPAIGN", VinylSticker.Fill.PINK, NEW_STEP)
 	nb.name = "NewCampaign"
 	nb.lockless = true
 	nb.position = NEW_BTN.position
@@ -922,9 +922,9 @@ func _build_verbs() -> void:
 	nb.pressed.connect(func() -> void: new_campaign.emit(gs.c.seed + 1))
 	buttons["new"] = nb
 	column.add_child(nb)
-	seed_text = _lbl(column, tr("next seed %d") % (gs.c.seed + 1), NEW_BTN.position + Vector2(40, NEW_BTN.size.y - 6), 18, Palette.mono(), Palette.TEXT_HI, 190, HORIZONTAL_ALIGNMENT_CENTER)
+	seed_text = _lbl(column, "next seed %d" % (gs.c.seed + 1), NEW_BTN.position + Vector2(40, NEW_BTN.size.y - 6), 18, Palette.mono(), Palette.TEXT_HI, 190, HORIZONTAL_ALIGNMENT_CENTER)
 	seed_text.name = "NextSeed"
-	var mb: VerbSticker = BVerb.sticker(tr("MAIN MENU"), VerbSticker.Fill.YELLOW, MENU_PX)  # CO2-b6: a kit sticker, the safe choice beside the pink verb
+	var mb: VerbSticker = BVerb.sticker("MAIN MENU", VerbSticker.Fill.YELLOW, MENU_PX)  # CO2-b6: a kit sticker, the safe choice beside the pink verb
 	mb.name = "MainMenu"
 	BVerb.seat(mb, MENU_BTN.position, MENU_BTN.size)
 	mb.pressed.connect(func() -> void: closed.emit())
@@ -960,7 +960,7 @@ func _build_deface(won: bool) -> void:
 	var vw: float = Palette.body_medium().get_string_size(v.text, HORIZONTAL_ALIGNMENT_LEFT, -1, v.get_theme_font_size("font_size")).x
 	var strike := _fill(deface, Rect2(_at(v, Vector2(0, v.size.y * 0.55)), Vector2(vw, 8)), pink, "Strike")
 	strike.rotation_degrees = -1.0
-	_mark(tr("THE CITY IS OURS."), _at(anchors["marker_line"] as Control), 104, pink, Palette.hand(), -2.0, "CityIsOurs")
+	_mark("THE CITY IS OURS.", _at(anchors["marker_line"] as Control), 104, pink, Palette.hand(), -2.0, "CityIsOurs")
 	# CO2-b4 (A-210): the verdict, THE CITY IS OURS and WE GOT OUT say the win once; the per-operative FREE x4, STILL STANDING, NOT
 	# and TOO LATE scrawls repeated what the AT LARGE fate lines, the HQ bar and the exhibit already state, so they are gone.
 	# Kept: the verdict strike, THE CITY IS OURS, WE GOT OUT, the exhibit's OURS ring, and the dead operatives' heart + "for <cs>".
@@ -970,14 +970,14 @@ func _build_deface(won: bool) -> void:
 			var bar: Control = anchors["redacted_" + String(p["cs"])]
 			var heart := _fill(deface, Rect2(_at(mug, Vector2(MUG_PHOTO.x - 36.0, -22.0)), Vector2(44, 40)), Palette.STICKER_PINK, "Heart_" + String(p["cs"]))
 			heart.rotation_degrees = _tilt_of(mug)
-			_mark(tr("for %s") % String(p["cs"]), _at(bar, Vector2(0, 30)), 26, pink, Palette.hand(), _tilt_of(mug), "For_" + String(p["cs"]))
+			_mark("for %s" % String(p["cs"]), _at(bar, Vector2(0, 30)), 26, pink, Palette.hand(), _tilt_of(mug), "For_" + String(p["cs"]))
 	var wgo := _fill(deface, CREW_MARK, Palette.CORP_SOLACE, "CrewMark")
 	wgo.rotation_degrees = -3.0
-	_lbl(wgo, tr("WE GOT OUT."), Vector2(10, 6), 48, Palette.display(), Palette.END_TYPE_INK, CREW_MARK.size.x - 20.0)
+	_lbl(wgo, "WE GOT OUT.", Vector2(10, 6), 48, Palette.display(), Palette.END_TYPE_INK, CREW_MARK.size.x - 20.0)
 	var ph: Control = anchors["photo_hq"]
 	var rg := _frame(deface, Rect2(_at(ph, Vector2(60, 50)), Vector2(120, 110)), pink, Color(pink, 0.0), int(HAND_RING_W), "PhotoRing")
 	rg.rotation_degrees = _tilt_of(ph)
-	_mark(tr("OURS"), _at(ph, Vector2(10, 10)), 48, pink, Palette.hand(), -4.0, "Ours")
+	_mark("OURS", _at(ph, Vector2(10, 10)), 48, pink, Palette.hand(), -4.0, "Ours")
 
 
 # ------------------------------------------------------------------ HUD, desk, fit, motion
@@ -987,7 +987,7 @@ func _build_hud() -> void:
 	var c: BCampaignState = gs.c
 	hud = HudBar.new()
 	hud.name = "HudBar"
-	hud.set_screen("", tr("CAMPAIGN OVER"))
+	hud.set_screen("", "CAMPAIGN OVER")
 	BGame.fill_hud(hud, gs, false)  # the campaign is over: no run block
 	hud.loadout_button.visible = false
 	hud.daemon_button.visible = false
@@ -996,7 +996,7 @@ func _build_hud() -> void:
 	hud.make_way(PanelLayer.LOOK.tabs_at, null)
 	crumb = Label.new()
 	crumb.name = "Crumb"
-	crumb.text = tr("%s CITY GRID   //   SEED %d   //   CAMPAIGN OVER") % [c.corp.to_upper(), c.seed]
+	crumb.text = "%s CITY GRID   //   SEED %d   //   CAMPAIGN OVER" % [c.corp.to_upper(), c.seed]
 	crumb.add_theme_font_override("font", Palette.mono())
 	crumb.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
 	crumb.add_theme_color_override("font_color", Palette.TEXT_MID)

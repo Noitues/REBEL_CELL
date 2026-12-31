@@ -3,7 +3,8 @@ extends RefCounted
 ## What stands on the open ground between the last houses and the water, and in wide yards: sheds, stacked containers, cranes at the quay. The places come
 ## with the city's layer (`WorldCityLayerData.harbour`); here each becomes a few boxes of one MultiMesh. Pure: the same places give the same boxes.
 
-enum Kind { SHED, STACK, CRANE }
+## The last three only in yards (CityYards): a house that is being built, a pit and a mast's light, both flat on the ground.
+enum Kind { SHED, STACK, CRANE, FRAME, PIT, POOL }
 const SHADER := preload("res://shaders/world/world_harbour.gdshader")
 ## Metres from one place to the next: what stands there is smaller, so that lanes stay between.
 const CELL := 36.0
@@ -44,20 +45,20 @@ static func boxes(places: PackedVector3Array) -> Array[Array]:
 	return out
 
 
-## All of them as one node; `metre`: world units of a metre.
-static func build(places: PackedVector3Array, metre: float, mat: ShaderMaterial) -> MultiMeshInstance3D:
+## The harbour and `more` boxes (`CityYards`: they may be turned) as one node; `metre`: world units of a metre.
+static func build(places: PackedVector3Array, metre: float, mat: ShaderMaterial, more: Array[Array] = []) -> MultiMeshInstance3D:
 	var cube := BoxMesh.new()
 	cube.size = Vector3.ONE
 	var many := MultiMesh.new()
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.use_custom_data = true
 	many.mesh = cube
-	var list := boxes(places)
+	var list := boxes(places) + more
 	GlLight.fill(many, list.size())
 	for i in list.size():
 		var size: Vector3 = list[i][1]
-		many.set_instance_transform(i, Transform3D(Basis.from_scale(size * metre), (list[i][0] as Vector3 + Vector3(0, size.y * 0.5, 0)) * metre))
-		many.set_instance_custom_data(i, Color(float(list[i][2]), float(list[i][3]), 0, 0))
+		many.set_instance_transform(i, Transform3D(Basis(Vector3.UP, -float(list[i][4]) if list[i].size() > 4 else 0.0) * Basis.from_scale(size * metre), (list[i][0] as Vector3 + Vector3(0, size.y * 0.5, 0)) * metre))
+		many.set_instance_custom_data(i, Color(float(list[i][2]), float(list[i][3]), 1.0 if list[i].size() > 4 else 0.0, 0))
 	var node := MultiMeshInstance3D.new()
 	node.name = "Harbour"
 	node.multimesh = many

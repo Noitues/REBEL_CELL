@@ -27,7 +27,6 @@ func _init(head: String, p_options: Array[Dictionary], at: int = 0) -> void:
 		add_child(l)
 	for b: Button in [_less, value, _more]:
 		TitlePaper.as_line(b)
-		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		add_child(b)
 	_less.name = "Less"
 	_less.text = "<"
@@ -46,6 +45,16 @@ func _init(head: String, p_options: Array[Dictionary], at: int = 0) -> void:
 	value.pressed.connect(step.bind(1))
 	value.gui_input.connect(_on_key)
 	fill(p_options, at)
+
+
+## Smaller than on a page of its own: the words' size, and how wide the thing chosen and an arrow are (px).
+func fit(px: int, wide: float, arrow: float) -> void:
+	add_theme_constant_override(&"separation", 0)
+	value.add_theme_font_size_override(&"font_size", px)
+	value.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	value.custom_minimum_size.x = wide
+	for b: Button in [_less, _more]:
+		b.custom_minimum_size.x = arrow
 
 
 ## Other options for the same choice; what was chosen stays if it is still there.

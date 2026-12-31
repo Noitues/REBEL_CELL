@@ -86,7 +86,7 @@ FIRST = {
         (r"const CSV := [^\n]*\n", "", 1), (r"\tvar keys: Dictionary = \{\}\n\tvar f := FileAccess(?:.*\n)*?(?=\tvar distinct)", "", 1), (r"\t\tassert_true\(keys\.has\(line\)[^\n]*\n", "", 1),
     ],
     "tests/unit/test_fwb37_boss.gd": [(r"\tvar csv := [^\n]*\n\tfor w in FwBossModel\.data_words\(\):\n[^\n]*\n", "", 1)],
-    "tests/unit/test_b_options.gd": [(r" p\.glyph_option,", "", 1), (r",\n\t\tp\.language_option\]", "]", 1), (r"keeps_its_five", "keeps_its_own", 1), (r"old\.sections\(\)\.size\(\), 5", "old.sections().size(), 4", 1), (r"'tr\(\"%s\"\)' % word", "'\"%s\"' % word", 1)],
+    "tests/unit/test_b_options.gd": [(r'\["Campaign slots", "Codex", "Stats"\]', '["Codex", "Stats"]', 1), (r" p\.glyph_option,", "", 1), (r",\n\t\tp\.language_option\]", "]", 1), (r"keeps_its_five", "keeps_its_own", 1), (r"old\.sections\(\)\.size\(\), 5", "old.sections().size(), 4", 1), (r"'tr\(\"%s\"\)' % word", "'\"%s\"' % word", 1)],
     "tools/art_pipeline/notebook_lab/notebook_lab.gd": [
         (r'\tvar out: Array\[String\] = \[\]\n\tvar f := FileAccess\.open\("res://assets/text/strings\.csv"(?:.*\n)*?\treturn out\n', '\treturn ["ACID TIP", "ANTIBODY", "AUTO-DOC", "AUTOLOADER", "BACKDOOR", "BLAST DOORS"]\n', 1)],
     "scripts/ui/kit/chrome/crt_switch.gd": [(r"tr\(text\) if can_auto_translate\(\) else text", "text", 1)],

@@ -633,6 +633,7 @@ func test_in_a_mutiny_the_star_turns_last_and_is_alone_in_the_loop() -> void:
 	var part := _mutiny(view)
 	var raised := 0.0
 	var shot := false
+	var back := false
 	var shone := -1.0
 	var blinks := 0
 	var near_to := INF
@@ -661,13 +662,18 @@ func test_in_a_mutiny_the_star_turns_last_and_is_alone_in_the_loop() -> void:
 		if view.marks.named() and view.marks._word_wait <= 0.0 and view.stage.near() >= 0.999:
 			near_to = minf(near_to, (view.stage.figures._states[5]["at"] as Vector2).distance_to(view.stage.figures._states[6]["at"]))
 			assert_gt((view.stage.figures._states[5]["at"] as Vector2).distance_to(view.marks.spots()[5]), 20.0, "it has run at the commander")
-			assert_gt(part._rearing(), 0.99, "which has shied back")
+			assert_true(part._broke and not part._shield.up(), "its shield has burst before the name is there")
+			assert_true(view.stage.figures.blows.struck(6), "and the shot strikes home")
+			if part._t > part._fires() + part._n(&"SHIELD_HOLDS") + part._n(&"REAR_TAKES"):
+				assert_gt(part._rearing(), 0.99, "it has shied back")
+				back = true
 			assert_eq(star, 1.0, "its star is hollow")
 			shot = shot or view.stage.gunfire.on()
 			var c := RaidBoardMutiny.of(view.marks.frame())
 			assert_eq(view.marks._met_by(c).size(), 1, "the loop is round the star and nobody else")
 	assert_lt(t, 6.1)
 	assert_true(shot, "the name comes while the shots light them")
+	assert_true(back, "it goes back under its name")
 	assert_eq(blinks, 4, "full, hollow, full, hollow")
 	assert_between(near_to, part._n(&"AIM_FROM") - 5.0, part._n(&"AIM_FROM") + 25.0, "it stops before it")
 	assert_gt(raised, 0.2, "it points on before they have their orders")
@@ -676,6 +682,30 @@ func test_in_a_mutiny_the_star_turns_last_and_is_alone_in_the_loop() -> void:
 	for u: Dictionary in view.marks.frame()["units"]:
 		if int(u["back"]) > 0:
 			assert_true(view.marks.turned_round(u), "in the end all of them")
+
+
+func test_the_shield_of_a_mutiny_stands_between_them_until_it_bursts() -> void:
+	var view := _view("mutiny", 7)
+	view.model.frames.resize(9)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.show_frame(8)
+	var part := _mutiny(view)
+	var held := 0
+	var t := 0.0
+	while t < 6.0:
+		simulate(view, 1, 0.02)
+		t += 0.02
+		if part._t < INF and part._shield.up() and view.stage.gunfire.on():
+			held += 1
+			var star := view.stage.figures.chest(6)
+			var gun := view.stage.figures.muzzle(5)
+			var at := part._shield.struck_at()
+			assert_between((at - gun).dot((star - gun).normalized()) / gun.distance_to(star), 0.1, 0.9, "it stands between them")
+			assert_false(part._broke)
+	assert_gt(held, 10)
+	assert_eq(view.stage.near(), 0.0)
+	assert_false(part._shield.up() or part._shield.burst(), "nothing of it is left on the map")
+	assert_eq(view.stage.figures.blows.given(6), Vector2.ZERO)
 
 
 func test_a_press_ends_a_mutiny_and_all_have_turned() -> void:

@@ -16,10 +16,10 @@ func _init(core: GenomeCore, metre: float) -> void:
 	for turn in 4:
 		var b := Basis(Vector3.UP, turn * PI * 0.5)
 		for x: float in look["planters"]:
-			_planter(b, Vector3(x, 0.0, float(look["out"])), look)
+			_planter(b, Vector3(x, 0.0, float(look["out"])) * GenomeCore.grown(), look)
 		for z: float in look["lights"]:
 			for side: float in [-1.0, 1.0]:
-				_light(b, Vector3(side * float(look["way"]), 0.0, z), look)
+				_light(b, Vector3(side * float(look["way"]), 0.0, z * GenomeCore.grown()), look)
 	mesh = _out.commit()
 	material_override = (core.get_node("Deck") as MeshInstance3D).material_override
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

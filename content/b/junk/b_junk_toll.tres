@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "TOLL"
 cost = 0
-text = "Junk. Cannot be played. While it is in your hand each of your other payloads costs +1 (all TOLLs together add at most 1; the answers SWEEP, DEFRAG and RECYCLE are not taxed). SWEEP, DEFRAG and RECYCLE exhaust it."
+text = "Junk. Cannot be played. While it is in your hand each of your other stickers costs +1 (all TOLLs together add at most 1; the answers SWEEP, DEFRAG and RECYCLE are not taxed). SWEEP, DEFRAG and RECYCLE exhaust it."
 why = "TOLL: junk, cannot be played. While it is in your hand every other payload you play costs 1 more."
 lever_burn_hp = ""
 levers = "tollMax, junkToll"

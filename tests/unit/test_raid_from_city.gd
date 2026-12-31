@@ -20,6 +20,13 @@ func test_from_the_map_to_the_posts_through_the_raid_and_home() -> void:
 	await _announce()
 	assert_signal_emitted(_trip, "ready_to_go", "the order lies over the city")
 	assert_null(_trip.board, "no board before the player goes")
+	var known: Array = _trip.live.model.frames[0]["groups_known"]
+	var paper := _trip._paper(_trip.live.model)
+	var column := paper.body.get_child(-1) as RaidBoardColumn
+	assert_true(column.is_barred(2), "nobody knows of the third group yet")
+	for u: Dictionary in _trip.live.model.frames[0]["units"]:
+		assert_eq(column.is_barred(int(u["group"])), not known.has(u["group"]), "the order is black where the board's is")
+	paper.free()
 	_trip.coming.to_the_posts.emit()
 	assert_signal_emitted(_trip, "at_the_posts")
 	assert_true(_trip.board.cues.running(), "the board is laid out")

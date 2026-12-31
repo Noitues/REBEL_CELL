@@ -2,7 +2,7 @@ class_name NbCircuitNode
 extends Control
 ## NB1.4: a chip-shaped talent node (ref 6): a rounded chip body in a flat colour with an inked outline,
 ## pins on its sides that traces plug into, and the node's label in the middle. The label text comes from
-## the caller (through TextDb). Tone: CYAN (core nodes), PINK (branch nodes), GREY (locked / unknown).
+## the caller. Tone: CYAN (core nodes), PINK (branch nodes), GREY (locked / unknown).
 ## Slot API: `NbCircuitNode.new(text, tone, size)`; `pin_points(edge, n)` gives the local points a
 ## `NbTrace` route should start or end at; `text_rect()` is the label area. View only.
 

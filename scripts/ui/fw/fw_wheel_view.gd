@@ -328,7 +328,8 @@ func _draw() -> void:
 					draw_set_transform_matrix(spin_xf * _camera_xf() * (bk["turn"] as Transform2D))
 					draw_texture(bk["tex"] as Texture2D, Vector2(bk["off"]))
 					draw_set_transform_matrix(spin_xf * _camera_xf())
-					FwWedgePaint.draw_mist(self, _centre, float(w["angle_deg"]), String(w["type"]))
+					if not bool(state.get("bare", false)):  # it lies round the wedge's picture
+						FwWedgePaint.draw_mist(self, _centre, float(w["angle_deg"]), String(w["type"]))
 		for d in _drips:
 			draw_set_transform_matrix(spin_xf * _camera_xf() * (d["turn"] as Transform2D))
 			FwDripPass.draw_drip(self, d, drip_k)

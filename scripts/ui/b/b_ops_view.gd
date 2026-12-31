@@ -63,7 +63,7 @@ func _rebuild() -> void:
 	add_child(v)
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 14)
-	head.add_child(BHqLook.text(tr("PICK TWO OPERATIVES"), Palette.display(), UiTheme.font_px(UiTheme.TITLE) + 8, Palette.TEXT_HI))
+	head.add_child(BHqLook.text("PICK TWO OPERATIVES", Palette.display(), UiTheme.font_px(UiTheme.TITLE) + 8, Palette.TEXT_HI))
 	head.add_child(BHqLook.text("%d / %d" % [c.pick.size(), BCampaignSession.PICK_N], Palette.display(), UiTheme.font_px(UiTheme.TITLE) + 8, Palette.TEXT_HI))
 	v.add_child(head)
 	var row := HBoxContainer.new()
@@ -142,7 +142,7 @@ func _card(o: BOperativeState, slot: int) -> Control:
 	# payloads: the signature stickers, a count from the data
 	var sig: PackedStringArray = (gs.K.classes[o.cls] as BClassData).class_starter_deck
 	var py: float = inset + look.bust_height + 46.0 + 30.0 * maxi(1, o.starters.size()) + 8.0
-	var sec := BHqLook.text("%s · %d" % [tr("PAYLOADS"), gs.starter_cards(o.cls).size()], Palette.display(), SECTION_PX + 4, Palette.TEXT_HI)
+	var sec := BHqLook.text("%s · %d" % ["STICKERS", gs.starter_cards(o.cls).size()], Palette.display(), SECTION_PX + 4, Palette.TEXT_HI)
 	sec.name = "PayloadsLabel"
 	sec.position = Vector2(inset + 4.0, py)
 	card.add_child(sec)
@@ -165,7 +165,7 @@ func _card(o: BOperativeState, slot: int) -> Control:
 		nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		card.add_child(nl)
 	# CO2-b7: PICK / DROP is the kit sticker alone on the card's foot (no dark plate behind it)
-	var b := _pick_button(tr("DROP") if on else tr("PICK"), "op:" + o.cls, on)
+	var b := _pick_button("DROP" if on else "PICK", "op:" + o.cls, on)
 	BVerb.seat(b, Vector2((w - look.button_size.x) * 0.5, look.card_size.y - inset - FOOTER_H + (FOOTER_H - look.button_size.y) * 0.5), look.button_size)
 	card.add_child(b)
 	# the class badge, and the CREW n tab on the picked card
@@ -239,7 +239,7 @@ func _pick_button(text: String, move: String, drop: bool) -> Button:
 
 ## CO2-b6: CREW n, a kit sticker on the picked card's top edge (a plain cut-corner plate before).
 func _crew_tab(n: int, card_w: float) -> Control:
-	var t: VerbSticker = BVerb.sticker(tr("CREW %d") % n, VerbSticker.Fill.PINK, CREW_PX)
+	var t: VerbSticker = BVerb.sticker("CREW %d" % n, VerbSticker.Fill.PINK, CREW_PX)
 	t.name = "CrewTab"
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	t.focus_mode = Control.FOCUS_NONE
@@ -261,7 +261,7 @@ func _tray(c: BCampaignState) -> Control:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
 	p.add_child(h)
-	h.add_child(BHqLook.text(tr("EVERY OPERATIVE BRINGS"), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_MID))
+	h.add_child(BHqLook.text("EVERY OPERATIVE BRINGS", Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_MID))
 	for e in _core_counts(c):
 		var key: String = String(e[0])
 		var s := _sticker(key, look.tray_sticker_px, _kind_col(key))
@@ -329,7 +329,7 @@ func _slot(c: BCampaignState, i: int) -> Control:
 
 ## START: the primary verb, a die-cut vinyl sticker (disabled, greyed, until two are picked).
 func _start_button(armed: bool) -> Button:
-	var b: VinylButton = VinylButton.new(tr("START"), VinylSticker.Fill.YELLOW, UiTheme.TITLE)
+	var b: VinylButton = VinylButton.new("START", VinylSticker.Fill.YELLOW, UiTheme.TITLE)
 	b.name = "Move_start"
 	b.set_meta("move", "start")
 	b.disabled = not armed
@@ -368,19 +368,19 @@ func _hex_badge(cls: String, px: float) -> Control:
 
 func _class_word(k: String) -> String:
 	var d: Resource = gs.K.classes.get(k)
-	return TextDb.t(d, "display_name") if d != null else k
+	return ContentText.t(d, "display_name") if d != null else k
 
 
 func _weapon_word(k: String) -> String:
 	var d: Resource = gs.RK.weapons.get(k)
-	return TextDb.t(d, "display_name") if d != null else k
+	return ContentText.t(d, "display_name") if d != null else k
 
 
 func _trait_word(k: String) -> String:
 	var d: Resource = gs.RK.talents.get(k)
 	if d == null:
 		d = gs.RK.traits.get(k)
-	return TextDb.t(d, "display_name") if d != null else k
+	return ContentText.t(d, "display_name") if d != null else k
 
 
 ## The name tag's paper, with room round the lettering.

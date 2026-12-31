@@ -406,3 +406,32 @@ func test_step_stays_pink_in_the_last_turn() -> void:
 		view.show_frame(i, true)
 		assert_eq(view.go.fill, RaidSticker.PINK, "frame %d" % i)
 	assert_eq(seen.size(), 2)
+
+
+func test_with_none_of_a_kind_left_the_mast_still_gives_its_free_traps() -> void:
+	var view := _open("first")
+	var f: Dictionary = view.model.frames[0].duplicate(true)
+	f["phase"] = "plan"
+	f["stock"]["traps"]["FOAM"] = 0
+	f["extras"] = {"radio": {"left": 2}}
+	f["trap_corners"] = {"FOAM": [3.0], "JAM": []}
+	view.model.frames[0] = f
+	view.show_frame(0, true)
+	assert_false(view.cards["FOAM"].disabled, "one of it can still be laid")
+	assert_eq(view.cards["FOAM"]._count, 2, "as many as the mast gives")
+	view.marks.hands.hold("FOAM")
+	assert_eq(view.marks.hands.corners(f), [3] as Array[int], "only where the mast allows it")
+	assert_true(view.cards["JAM"].disabled, "nobody brings it")
+
+
+func test_a_roadblock_seen_from_its_edge_is_drawn_without_an_error() -> void:
+	var on := Control.new()
+	add_child_autofree(on)
+	var drawn := [0]
+	on.draw.connect(func() -> void:
+		for wide: float in [0.0, 0.00002, 0.0001, 0.0003, 0.001, 0.01, 1.0]:
+			for left: int in [1, 3]:
+				RaidBoardWallMarks.bar(on, Vector2(400, 300), Vector2(0.6, 0.8) * wide, 60.0, left, 3, Color.WHITE, 1.0)
+				drawn[0] += 1)
+	on.queue_redraw()
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return drawn[0] >= 14, 5.0))

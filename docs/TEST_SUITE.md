@@ -37,6 +37,8 @@ nearly the same, not always (what is loaded beside the game takes its own time),
 
 - `--runs 1,2,3:raid_incoming,4:hq_ready` seeds, each with where it begins (`map`, `netrun`, `fight`, `raid_incoming`, `netrun_boss`, `campaign_boss`, `hq_ready`);
   `--steps`, `--jobs` (two on a small machine), `--brisk` looks into few pages, `--campaigns 2` begins a new one after an end, `--save <file>` goes on from a save.
+- `--everywhere` goes home to the title once from every kind of page and continues. LEFT FROM, at the end of a log, counts them (0 = that page was seen and
+  not left); CAME BACK says which signs are gone or new after it (to be read by hand: a page may still be building).
 - `--window` (about five presses a minute without a graphics card): a picture of each find; NOT SEEN is a sign that takes presses and is not in the picture (it is taken
   away for a frame and nothing changes), NO SIGN is one that looks like a sign and takes none (headings come up here too: look at the picture).
 - NO ANSWER, at the end of a log: pressed more than once, and never was anything different.
@@ -736,3 +738,8 @@ matters. "After" is the final branch, one process, the command in CLAUDE.md.
 | 0.0 | 3 | unit/test_respin_action.gd |
 | 0.0 | 4 | unit/test_boss_telegraph.gd |
 
+## The state is set up, never played for (designer, 2026-12-31)
+- A test that needs a won raid, a late campaign, a hurt HQ or a rich shop **makes** that state and starts there. It never waits for a bot to play well enough, and never searches seeds until one fits.
+- Ways to do it: a fixture or saved state, the campaign's own moves (`BCampaignSession`), numbers in a copy of the rules given back in `after_each` (`test_raid_by_hand`: 8 evidence is won, 150 is lost), the lab keys.
+- Clicking through a screen is tested with as few moves as reach every part of it.
+- A bot that plays whole campaigns measures how well it gets through them (balance). It proves no screen and blocks no merge.

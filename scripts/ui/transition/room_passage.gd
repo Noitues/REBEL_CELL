@@ -23,6 +23,8 @@ signal opened
 signal door_shuts(k: float)
 ## The page of the room comes over it: `k` of it is there (`show` of a passage).
 signal page_shows(k: float)
+## The page that lies over the street slides in from below it: `k` of its way (`slide` of a passage).
+signal page_slides(k: float)
 ## An elite's room beats once: `k` 1 all of its light is red, 0 it is its own again.
 signal beats(k: float)
 ## The light comes back on an elite: its wheel `foe` times its size, everything else at `level` of its light (1, 1 = the fight).
@@ -47,7 +49,11 @@ var hold_for: Control = null
 ## How much of the pencil was there when it began (none behind a page).
 var _left_marks := 1.0
 ## The light the room was left in (a way out starts from it).
-var _left_light := Palette.NO_TINT
+var _left_light := 1.0
+## How far the room was ours when we left it: a won fight's already, any other turns ours when the camera is out of its window.
+var _left_walked := 0.0
+## The page that slides off the street as we go on.
+var _slides: Control = null
 ## How much of the street's power was gone when we left.
 var _left_cut := 0.0
 var _plan: Dictionary = {}
@@ -93,7 +99,8 @@ func start(p_view: StreetRouteView, p_room: String, p_id: String) -> void:
 	var cfg := StreetRouteConfigData.shipped()
 	_plan = cfg.passages[id]
 	_common = cfg.passages["common"]
-	_left_light = view.modulate
+	_left_light = view.light_now()
+	_left_walked = clampf(view.rig.room_walked_of(room) / float(cfg.rooms["walked_k"]), 0.0, 1.0)
 	_left_cut = view.power_cut_now()
 	_left_marks = view.overlay.modulate.a
 	view.passage_begin(room, way == Way.IN, _plan)
@@ -219,6 +226,8 @@ func _apply_in() -> void:
 	view.passage_light(lerpf(float(_common["answer_energy"]), float(_common["arrive_energy"]), NetrunCameraRig.ease(u)))
 	if _plan.has("shine"):
 		view.passage_shine(lerpf(float(_plan["shine"]), 1.0, smoothstep(0.6, 1.0, u)))
+	if _page_sent and _plan.has("slide"):
+		page_slides.emit(_span("slide"))
 	if _plan.has("floors"):
 		# The building goes on floor by floor from the street up, in hard steps.
 		view.passage_floors(_span("floors"))
@@ -229,9 +238,9 @@ func _apply_in() -> void:
 	var d := _span("dim")
 	var still := float(_plan.get("still_level", _common["still_level"]))
 	# From a page over the street the light comes back as the camera sets off.
-	var whole := lerpf(_left_light.r, 1.0, minf(1.0, u * 3.0))
+	var whole := lerpf(_left_light, 1.0, minf(1.0, u * 3.0))
 	var level := whole if d <= 0.0 else (lerpf(whole, still, 0.6) if d < 0.5 else still)
-	view.modulate = Color(level, level, level)
+	view.stand_in_light(level)
 	view.passage_pool(d if _plan.has("ring") else 0.0)
 	if _plan.has("beat"):
 		_apply_elite()
@@ -259,9 +268,12 @@ func _apply_out() -> void:
 	view.passage_camera(near)
 	view.passage_light(lerpf(1.0, float(_common["leave_energy"]), near))
 	_lay_left(near)
+	view.passage_ours(lerpf(_left_walked, 1.0, _span("ours")))
+	if is_instance_valid(_slides):
+		_slides.call(&"lay_in", 1.0 - _span("slide"))
 	view.passage_pool(minf(view.passage_pool_now(), 1.0 - _span("pool")))
 	# The room stood dimmed behind its page: its light comes back as the camera sets off.
-	view.modulate = _left_light.lerp(Palette.NO_TINT, _span("pool"))
+	view.stand_in_light(lerpf(_left_light, 1.0, _span("pool")))
 	# The street's power comes back in two hard steps.
 	var p := _span("power")
 	view.passage_power(_left_cut * (1.0 if p <= 0.0 else (0.5 if p < 1.0 else 0.0)))
@@ -278,6 +290,15 @@ func carry(page: Control) -> void:
 	page.pivot_offset = Vector2.ZERO
 	_left_at = page.position
 	_left_wall = view.passage_wall()
+
+
+## Takes a page that lies over the street (it has `lay_in`) over from the scene: it slides off as the camera sets off, and goes with this passage.
+func slide_off(page: Control) -> void:
+	_slides = page
+	page.reparent(self)
+	page.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
+	page.set_process_unhandled_key_input(false)
+	page.set_process_input(false)
 
 
 ## Keeps what we left where it lay on the room's wall; from `left_out` of the way on it is too small to be seen and goes.
@@ -323,15 +344,19 @@ func _finish(skipped: bool) -> void:
 	_send_page()
 	if way == Way.IN and _plan.has("show"):
 		page_shows.emit(1.0)
+	if way == Way.IN and _plan.has("slide"):
+		page_slides.emit(1.0)
 	if view != null and is_instance_valid(view):
 		if way == Way.IN:
 			var still := float(_plan.get("still_level", _common["still_level"]))
-			view.modulate = Color(still, still, still)
+			view.stand_in_light(still)
 			view.passage_pool(1.0 if _plan.has("ring") else 0.0)
 			# A press may end the way in anywhere: the room stands in the light it would have had.
 			view.passage_power(float(_plan.get("cut", _common["push_power"])))
 			view.passage_light(float(_common["arrive_energy"]))
 			beats.emit(0.0)
+		else:
+			view.passage_ours(1.0)
 		view.passage_end()
 	ui_changed.emit(1.0)
 	ended.emit(skipped)

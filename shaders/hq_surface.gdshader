@@ -1,16 +1,12 @@
 shader_type canvas_item;
-// The table top of HQ in our own style: flat bands of a few tones, wobbly ink, wear. `steel` 0: old planks; 1: brushed steel. Places are pixels of
-// a 1280 x 720 screen. Drawn once (HqDesk bakes it). Colours: HqTableLook, group Desk.
+// The table top of HQ in our own style: flat bands of a few tones, wobbly ink, wear. Old planks. Places are pixels of a 1280 x 720
+// screen. Drawn once (HqDesk bakes it). Colours: HqTableLook, group Desk.
 
 uniform vec2 area = vec2(1280.0, 720.0);
-uniform bool steel = false;
 uniform vec4 tones[4] : source_color;  // from the darkest to the lightest
 uniform vec4 ink : source_color;
-uniform vec4 mark_a : source_color;  // wood: char; steel: dark rust
-uniform vec4 mark_b : source_color;  // wood: scorched rim; steel: light rust
-uniform vec4 neon_a : source_color;
-uniform vec4 neon_b : source_color;
-uniform float neon = 0.2;
+uniform vec4 mark_a : source_color;  // char
+uniform vec4 mark_b : source_color;  // scorched rim
 uniform float plank = 126.0;
 uniform float corners = 0.35;
 
@@ -96,50 +92,9 @@ vec3 wood(vec2 p) {
 	return c;
 }
 
-vec3 metal(vec2 p) {
-	// brushed from left to right: what it mirrors is drawn out up and down, in soft-edged flat bands
-	float sway = p.x + (noise(vec2(p.y * 0.006, 2.0)) - 0.5) * 60.0;
-	float mirror = 0.5 + 0.26 * sin(sway * 0.0072 + 0.6) + 0.17 * sin(sway * 0.0171 + 2.0) + 0.05 * sin(sway * 0.047);
-	float streak = noise(vec2(p.x * 0.006 + floor(p.y) * 0.31, p.y * 1.7)) * 0.6 + noise(vec2(p.x * 0.028, p.y * 0.7 + 30.0)) * 0.4;
-	vec3 c = tone(mirror * 0.8 + 0.12 + (streak - 0.5) * 0.3);
-	c = mix(c, tones[3].rgb, smoothstep(0.76, 0.82, streak) * 0.45);
-	c = mix(c, tones[0].rgb, (1.0 - smoothstep(0.2, 0.25, streak)) * 0.35);
-	// two signs of the street outside, dim in the metal
-	float a = exp(-pow((sway - 250.0) / 120.0, 2.0)) * (0.55 + 0.45 * smoothstep(0.35, 0.6, streak));
-	float b = exp(-pow((sway - 1040.0) / 150.0, 2.0)) * (0.55 + 0.45 * smoothstep(0.35, 0.6, streak));
-	c = mix(c, neon_a.rgb, a * neon);
-	c = mix(c, neon_b.rgb, b * neon);
-	// dents: a lit and a shaded side
-	for (int i = 0; i < 6; i++) {
-		vec2 at = vec2(60.0 + 1160.0 * hash(vec2(float(i) + 0.5, 3.3)), 60.0 + 610.0 * hash(vec2(float(i), 9.9)));
-		float r = 13.0 + 20.0 * hash(vec2(float(i), 1.1));
-		vec2 q = (p - at) * vec2(0.75, 1.15);
-		float d = length(q) + (noise(p * 0.07) - 0.5) * 9.0;
-		float side = dot(normalize(q + 0.001), vec2(-0.55, -0.83));
-		float in_it = 1.0 - smoothstep(r, r + 1.5, d);
-		c = mix(c, tones[0].rgb, in_it * smoothstep(0.1, 0.3, side) * smoothstep(r * 0.45, r * 0.55, d) * 0.65);
-		c = mix(c, tones[3].rgb, in_it * smoothstep(0.1, 0.3, -side) * smoothstep(r * 0.55, r * 0.65, d) * 0.85);
-	}
-	// greasy wiping
-	c = mix(c, tones[1].rgb, smoothstep(0.61, 0.63, fbm(vec2(p.x * 0.004, p.y * 0.009) + 77.0)) * 0.35);
-	// the sheets it is made of
-	for (int i = 0; i < 2; i++) {
-		float d = p.x - (i == 0 ? 402.0 : 905.0) + (noise(vec2(p.y * 0.02, float(i))) - 0.5) * 2.0;
-		c = mix(c, tones[3].rgb, line(d - 3.0, 0.8) * 0.8);
-		c = mix(c, ink.rgb, line(d, 1.1) * 0.85);
-	}
-	// rust comes from the edges
-	float edge = min(min(p.x, area.x - p.x), min(p.y, area.y - p.y));
-	float rust = fbm(p * 0.022 + 5.0) * 92.0 + fbm(p * 0.09) * 26.0 - edge * 1.9;
-	c = mix(c, mark_b.rgb, smoothstep(24.0, 26.0, rust) * 0.8);
-	c = mix(c, mark_a.rgb, smoothstep(38.0, 40.0, rust) * 0.85);
-	c = mix(c, mark_b.rgb, smoothstep(0.79, 0.8, noise(p * 0.21)) * smoothstep(4.0, 24.0, rust) * 0.8);
-	return c;
-}
-
 void fragment() {
 	vec2 p = UV * area;
-	vec3 c = steel ? metal(p) : wood(p);
+	vec3 c = wood(p);
 	c *= 1.0 - corners * smoothstep(0.55, 1.15, length((UV - 0.5) * vec2(1.5, 1.5)));
 	COLOR = vec4(c, 1.0);
 }

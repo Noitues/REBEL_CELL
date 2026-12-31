@@ -344,8 +344,14 @@ vec3 rb_pair_tube(float pair, float own) {
 	return own > 0.55 && own < 0.9 ? rb_quarter_warm(mine) : rb_quarter_glow(mine);
 }
 
+uniform sampler2D hue_map : filter_nearest, repeat_disable; // the hue each district keeps to when it is ours (CityHues.picture); alpha 0: no district
+uniform vec2 hue_at = vec2(0.0); // from where it lies, how wide; 0 wide: not known here
+const vec3 RB_ACCENT = vec3(0.62, 0.06, 0.78); // the one other tube on our ground, small and seldom: violet-pink
+
+// On our ground the district's own hue, the same as on the map.
 vec3 rb_quarter_tube(vec2 p, float own) {
-	return rb_pair_tube(rb_quarter_number(p), own);
+	vec4 hue = hue_at.y > 0.0 ? texture(hue_map, (p - hue_at.x) / hue_at.y) : vec4(0.0);
+	return hue.a > 0.5 ? (own > 0.93 ? RB_ACCENT : rb_linear(hue.rgb)) : rb_pair_tube(rb_quarter_number(p), own);
 }
 
 // The neon that lies over a quarter: nothing in most, violet, blue or teal in a few.

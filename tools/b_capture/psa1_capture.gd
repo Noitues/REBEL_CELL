@@ -147,7 +147,7 @@ func _demo() -> void:
 				b["tgt"] = TakeoverState.wrap(corp + 1)
 			"status":
 				b["id"] = DefaceMarks.ST_VIRUS
-				b["word"] = TranslationServer.translate("VIRUS")
+				b["word"] = "VIRUS"
 				b["src"] = ours
 				b["tgt"] = corp
 			"health":
@@ -159,7 +159,7 @@ func _demo() -> void:
 			"block", "block_tear":
 				b["kind"] = BFightPlay.K_BLOCK
 				b["id"] = DefaceMarks.ST_BLOCK
-				b["word"] = TranslationServer.translate("BLOCK")
+				b["word"] = "BLOCK"
 				b["amt"] = 2 if d == "block" else 1
 				b["apply"] = {"guard": int(b["amt"]) - 1}
 				b["spot"] = (v.call("sticker_spot", ours, 0, String(b["word"])) as Dictionary)["at"]

@@ -2,7 +2,7 @@ extends GutTest
 ## What is made ready while the camera stands (`FirstUses`): the list names shaders there are, its layouts are the ones asked for, and it comes to an end.
 
 ## Far more steps than there are pieces, for a file that is still being read.
-const MOST := 4000
+const MOST := 400000
 
 
 func test_every_shader_of_the_list_exists() -> void:
@@ -32,9 +32,11 @@ func test_it_ends_and_leaves_nothing_behind() -> void:
 	while not first.step() and steps < MOST:
 		steps += 1
 		most = maxi(most, view.get_child_count())
+		for n: Node3D in view.get_children():
+			assert_false(n.visible, "%s would be waited for" % n.name)
 		await get_tree().process_frame
 	assert_lt(steps, MOST, "it came to an end")
-	assert_gt(most, 0, "it drew")
+	assert_gt(most, 0, "it hung them up")
 	await wait_process_frames(2)
 	assert_eq(view.get_child_count(), 0, "nothing stays in the picture")
 

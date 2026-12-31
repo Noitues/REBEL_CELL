@@ -26,11 +26,12 @@ void fragment() {
 	vec2 m = at.xz / metre;
 	float spot = cv_spot(at.xz), power = state.x, time = rc_time(TIME);
 	vec3 col = mix(vec3(0.004, 0.005, 0.011), vec3(0.02, 0.017, 0.028), power);
+	col = mix(col, vec3(0.0062, 0.0074, 0.0142) * (0.85 + 0.3 * rb_hash(floor(m / 27.0))), on_map * (1.0 - power)); // slabs: from above it is ground, no hole
 	bool yard = at.y < -0.05 && !sea; // the open ground at the water: slabs, lanes between what stands there (WorldHarbour.CELL), lamps where they cross
 	vec2 lane = abs(fract(m / 36.0) - 0.5) * 36.0, cell = floor(m / 36.0 + 0.5);
 	if (yard) {
 		vec2 slab = floor(m / 9.0);
-		col = mix(vec3(0.004, 0.005, 0.011), vec3(0.026, 0.024, 0.036) * (0.8 + 0.4 * rb_hash(slab)), power);
+		col = mix(mix(vec3(0.004, 0.005, 0.011), vec3(0.0085, 0.0100, 0.0180) * (0.85 + 0.3 * rb_hash(slab)), on_map), vec3(0.026, 0.024, 0.036) * (0.8 + 0.4 * rb_hash(slab)), power);
 		float road = step(14.6, max(lane.x, lane.y));
 		col = mix(col, vec3(0.05, 0.036, 0.034) * power + col * 0.4, road);
 		float cross_lamp = length(18.0 - lane), burns = step(0.6, rb_hash(cell));
@@ -65,12 +66,14 @@ void fragment() {
 		}
 	}
 	if (UV2.x < 2.5 && !sea) {
-		col *= mix(1.0, 0.5, state.z * (1.0 - spot));
+		col *= mix(1.0, mix(0.5, 0.85, on_map), state.z * (1.0 - spot));
+		col += cv_shops(at.xz) * cv_heart(at.xz) * cv_beside(at.xz) * on_map * (1.0 - power) * their_life * (1.0 - cv_cut(at.xz)) * 0.07;
 		col += (CV_CORE * cv_core(at.xz) * 0.05 + cv_night_neon(at.xz) * 0.06 * cv_beside(at.xz)) * (1.0 - power);
 		col = col * (1.0 + 0.8 * evening * power) + cv_glow(at.xz, evening) * 0.05;
 	}
 	if (!sea && UV2.x < 2.5) {
-		col = cv_scar(col, at.xz, cv_quarter(at.xz).w * on_map, 0.7);
+		col = col * cv_outside(at.xz, power) + cv_fresh(at.xz, power) * 0.12;
+		col = cv_scar(col, at.xz, cv_quarter(at.xz).w, 0.7);
 		col *= 1.0 - 0.8 * cv_ink(at.xz, power);
 	}
 	if (!sea) col = cv_home(at.xz, col + cv_hot(at.xz) * 0.12 * step(home_light.w, 0.0), 0.8, 0.0);

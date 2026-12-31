@@ -12,7 +12,8 @@ const WAITS := "A campaign saved before the slots waits: it takes the next free 
 var files: Array[SlotFile] = []
 
 
-func _init(slots: BSaveSlots, old_waits: bool) -> void:
+## `refused`: the slots whose campaign could not be taken up -> why.
+func _init(slots: BSaveSlots, old_waits: bool, refused: Dictionary[int, String] = {}) -> void:
 	name = "SlotsPage"
 	add_theme_constant_override(&"separation", UiTheme.SP_M)
 	size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -22,7 +23,7 @@ func _init(slots: BSaveSlots, old_waits: bool) -> void:
 	row.add_theme_constant_override(&"separation", UiTheme.GUTTER)
 	add_child(row)
 	for slot: int in all:
-		var f := SlotFile.new(slot, slots.summary(slot))
+		var f := SlotFile.new(slot, {"unreadable": refused[slot]} if refused.has(slot) else slots.summary(slot))
 		f.load_pressed.connect(load_pressed.emit)
 		f.delete_pressed.connect(delete_pressed.emit)
 		f.new_pressed.connect(new_pressed.emit)

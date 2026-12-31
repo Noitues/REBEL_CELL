@@ -131,6 +131,14 @@ func box(at: Vector3, size: Vector3, color: Color, turn: Vector3 = Vector3.ZERO)
 	plate(poly, size.z, put, color)
 
 
+## A thin sheet with corners `q` in order; `inked[i]`: its side from corner i to the next is an edge. `over` = the way up out of it.
+func sheet(q: PackedVector3Array, inked: Array[bool], over: Vector3, color: Color) -> void:
+	var corners: Array = []
+	for p in q:
+		corners.append([p, Vector3.ZERO])
+	_quad(corners, inked, over, Transform3D.IDENTITY, color)
+
+
 ## The two shaders a model wears: its worn paint and its ink. `height` = how many world units a length of 1 on it is; `scaled` when its
 ## node is that big and its mesh is 1. `order` = when it is drawn.
 ## A thing of `skin` has a lit outline in `color` on the map (`near` 0), behind all of its own lines; it is gone as the camera comes down (1). `size`: how

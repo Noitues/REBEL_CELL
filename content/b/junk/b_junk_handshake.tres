@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "HANDSHAKE"
 cost = 1
-text = "Junk. Costs 1 and does nothing, but while it is in your hand you must play it before any other payload this turn (the answers SWEEP, DEFRAG and RECYCLE may go first). Exhausted when played."
+text = "Junk. Costs 1 and does nothing, but while it is in your hand you must play it before any other sticker this turn (the answers SWEEP, DEFRAG and RECYCLE may go first). Exhausted when played."
 why = "HANDSHAKE: play it (1 energy, no effect) before any other payload this turn."
 lever_burn_hp = ""
 levers = "junkHand"

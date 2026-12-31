@@ -114,6 +114,9 @@ var crew_book: BCrewBook = BCrewBook.new()
 ## Every input since the new campaign, in order (the save; BCampaignSave): a move id, or {inject: kind, data} for a
 ## bot's choice the port does not make itself (golden pseudo-moves).
 var inputs: Array = []
+## The waiting raid as far as the player has come in it, when they left it in the middle (`RaidLive.left_off`): {"moves": the moves as JSON, "asked"}; empty:
+## not begun. No input of the campaign: that is the whole raid, once it is over.
+var raid_left: Dictionary = {}
 ## The session log (PORT_SPEC 13): one plain record per input {n, move, ok, why, screen, heat, credits, hq, raids},
 ## plus fact records {k: raid | aftermath | end | restart, ...}.
 var log: Array[Dictionary] = []
@@ -774,6 +777,9 @@ func dev_move(b: String) -> Dictionary:
 				return _no(WHY_SCREEN, {"screen": c.screen})
 			ss.fw.state.outcome = "win" if b == "win" else "lose"
 			ss.fw.state.down = b == "lose"
+			if b == "win":  # as every won fight ends
+				for w: FwWedge in ss.fw.state.wedges:
+					w.o = FwFight.OWNER_PLAYER
 			c.fturns = ss.fw.state.turn
 			return _ok()
 		if c.fight == null or c.fight.outcome != "":

@@ -36,7 +36,7 @@ func test_send_it_is_a_sticker_button_with_its_signal_states_and_hit_area() -> v
 	var b: FwSendSticker = v.send_button
 	assert_not_null(b)
 	assert_true(b is Button)
-	assert_eq(b.text, TextDb.mark("SEND IT"))
+	assert_eq(b.text, "SEND IT")
 	assert_false(b.disabled)
 	var quad: PackedVector2Array = FwFightUi.points(FwFightUi.data()["send"]["quad"])
 	var rot: float = deg_to_rad(float(FwFightUi.data()["send"]["rot_deg"]))
@@ -85,7 +85,7 @@ func test_the_operative_panel_and_pips_read_the_fight_state() -> void:
 	var v: FwFightView = await _open()
 	v.show_hud({"integrity": 5, "shields": 2, "energy": 2, "energy_max": 3, "hand": []})
 	assert_eq((v._labels["Integrity"] as Label).text, "5")
-	assert_eq((v._labels["Energy"] as Label).text, TextDb.mark("ENERGY %d / %d") % [2, 3])
+	assert_eq((v._labels["Energy"] as Label).text, "ENERGY %d / %d" % [2, 3])
 	assert_eq(v.overlay.shields, 2)
 	assert_eq(v.overlay.energy, 2)
 	assert_eq(v.overlay.energy_max, 3)

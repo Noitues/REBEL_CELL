@@ -32,6 +32,7 @@ func lay() -> void:
 	wheel.size = Vector2(r, r) * 2.0
 	wheel.position = Vector2(page.x * 0.5, page.y * LOOK.open_wheel_down) - Vector2(r, r)
 	wheel.pickable = true
+	wheel.on_paper = true
 	wheel.wedge_pressed.connect(_on_wedge)
 	wheel.pointed.connect(_tell)
 	book.left_page.add_child(wheel)
@@ -134,7 +135,7 @@ func _offers() -> void:
 
 
 func _ours() -> void:
-	_head("DOCTRINE")
+	_head("%d OF %d PICKED" % [gs.c.doc.size(), gs.cell.slots()])  # the word DOCTRINE stands in the wheel
 	if gs.c.doc.is_empty():
 		var none := NotebookPieces.pen("None yet", LOOK.name_px)
 		none.position = LOOK.rows_at

@@ -109,8 +109,8 @@ static func any_typing(tree: SceneTree) -> bool:
 ## ANIM-R3 A3: a press shows every typing word whole; a press that works the screen
 ## (MotionSkip.works_ui: a focus move, the Settings key, accept on the focused button, a
 ## click on a button: the first click on City Grid or JACK IN while the pirate radio types)
-## passes on to what it works. Only a press aimed at the words (a click on them, a key or
-## pad button that works nothing) is consumed. While a PauseMenu is open presses are its.
+## passes on to what it works. Only a press aimed at the words (a click on them, a key
+## that works nothing) is consumed. While a PauseMenu is open presses are its.
 ## ANIM-R5: by the one rule (MotionSkip.handle), which completes every running motion
 ## (every typing label and the subtitle among them: this skip node is registered).
 func _input(event: InputEvent) -> void:

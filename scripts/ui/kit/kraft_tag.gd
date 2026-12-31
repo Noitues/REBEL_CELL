@@ -127,7 +127,7 @@ func word_room() -> float:
 
 ## The SOLD stamp's width with its box (px).
 func sold_width() -> float:
-	var w := look.font().get_string_size(tr(look.sold_word), HORIZONTAL_ALIGNMENT_LEFT, -1, price_px()).x
+	var w := look.font().get_string_size(String(look.sold_word), HORIZONTAL_ALIGNMENT_LEFT, -1, price_px()).x
 	return w + look.sold_box_px * 4.0
 
 
@@ -259,7 +259,7 @@ func sold_center() -> Vector2:
 func _draw_sold() -> void:
 	var f := look.font()
 	var px := price_px()
-	var word := tr(look.sold_word)
+	var word := String(look.sold_word)
 	var w := f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	var h := f.get_height(px)
 	draw_set_transform_matrix(tag_transform() * Transform2D(deg_to_rad(look.sold_turn_deg), sold_center()))
