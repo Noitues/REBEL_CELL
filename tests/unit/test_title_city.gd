@@ -174,8 +174,14 @@ func test_a_new_campaign_clears_the_last_light_of_the_one_before() -> void:
 	world.set_wide_front(HqFacts.everywhere(), Vector2.ZERO, 0.0)
 	var page: CampaignPage = t._panel.find_child("CampaignPage", true, false)
 	t.start_campaign(page.plan())
-	assert_true(Array(world._fronts).all(func(f: Vector4) -> bool: return f == Vector4.ZERO), "no front is left in any district")
+	# The flight that begins here sets fronts of its own in the districts with a site; the ended campaign's ran everywhere else as well.
+	var sites: Array = t.city._model.sites.keys()
+	var left := HqFacts.everywhere().filter(func(id: int) -> bool: return not id in sites and world._fronts[id] != Vector4.ZERO)
+	assert_eq(left, [], "no front is left in a district without a site")
 	assert_not_null(RunManager.campaign)
+	# It ends here, while no scene is changed: the city view would come into the next script's tree.
+	await BoundedWait.until(get_tree(), func() -> bool: return RunBridge.under_way() == null, 10.0)
+	assert_null(RunBridge.under_way())
 
 
 func test_no_flight_of_the_title_has_a_glowing_rim() -> void:

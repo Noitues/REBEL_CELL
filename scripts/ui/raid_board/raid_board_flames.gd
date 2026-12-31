@@ -66,7 +66,7 @@ func _light(list: Array[Array], lives: float, before: float) -> void:
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
 	mm.mesh = card
-	mm.instance_count = list.size()
+	GlLight.fill(mm, list.size())
 	for i in list.size():
 		var p: Vector2 = list[i][0]
 		var h: float = float(list[i][1]) / LOW
