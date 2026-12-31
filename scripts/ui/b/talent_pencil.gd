@@ -50,17 +50,27 @@ func _draw() -> void:
 	for slot: String in talents:
 		var ids: Array = talents[slot]
 		var at := wheel.middle_of(slot)
-		var room := wheel.game_px() * (look.pencil_middle if slot == "core" else look.pencil_large)
-		var one := room if ids.size() == 1 else room * look.pencil_share
+		var middle := slot == "core"
+		var room := wheel.game_px() * (look.pencil_middle if middle else look.pencil_large)
+		var one := room if ids.size() == 1 else room * (look.pencil_share_middle if middle else look.pencil_share_large)
 		for i in ids.size():
-			_stencil(String(ids[i]), at + (Vector2.ZERO if ids.size() == 1 else Vector2.UP.rotated(TAU * i / ids.size()) * (room - one) * 0.5), one)
+			var off := Vector2.ZERO
+			if ids.size() > 1:  # in the middle about its centre, in a large place side by side along the arc
+				off = Vector2.UP.rotated(TAU * i / ids.size()) * (room - one) * 0.5 if middle else _out(slot).orthogonal() * (i - (ids.size() - 1) * 0.5) * one * 1.1
+			_stencil(String(ids[i]), at + off, one)
 	var f := Palette.hand()
 	for slot: String in levels:
 		var words := "LEVEL %d" % levels[slot]
 		var wide := f.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, look.pencil_px)
 		draw_string(f, wheel.middle_of(slot) + Vector2(-wide.x * 0.5, wide.y * 0.3), words, HORIZONTAL_ALIGNMENT_LEFT, -1, look.pencil_px, Color(look.pen, look.pencil_word))
 	if marked != "":
-		ChoiceMark.draw(self, wheel.middle_of(marked) + look.pencil_mark_at * wheel.game_px())
+		ChoiceMark.draw(self, wheel.middle_of(marked) + _out(marked) * look.pencil_mark_out * wheel.game_px())
+
+
+## The way from the wheel's middle out through a place; up for the middle itself.
+func _out(slot: String) -> Vector2:
+	var v := wheel.middle_of(slot) - wheel.middle_of("core")
+	return Vector2.UP if v.is_zero_approx() else v.normalized()
 
 
 ## The kit's stencil of talent `id`, its longer side `side` px, about `at`.
