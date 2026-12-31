@@ -1,5 +1,32 @@
 # Reports of group "answer", newest first
 
+## 31 Dec, the three weakest are done again: take `53d495824` (claude/helper-answer)
+
+Films, 24 frames a second, and sheets in `films/`: `blackout`, `jam` (each the first time, then the later, shorter version), `kill_switch`. The verdict on all six is the entry below.
+
+- **JAM:** one of them in the middle. It sees the headlights come; the taxi behind it takes its legs, the second car stops at its knees, and between the two bumpers it beats on the hood.
+- **BLACKOUT:** the power box blows in its face, the city goes black behind it, then its torch is the first to come on and swings into our eyes.
+- **KILL SWITCH:** camera and map stay. Whoever it ends rises large out of its own sign, sees the ash come, is struck, stands without light, and breaks from the head down into 0s and 1s.
+
+**Longer than their boards:** JAM 3.4 / 2.7 s instead of 3.0 / 2.2, so that one sees it beat. BLACKOUT is 3.7 / 2.9 s. FOAM and CAR FIRE keep hold's times.
+
+**hold's `f014b351e` is merged in this hash.** Two things came to light with it and are repaired: the last arrow of FALSE ORDERS was never written before POWER added its own (`ARROWS_LONG` 270 to 290), and the merge had brought back a test of the last car of MARKET DAY, which is gone since STAMPEDE's batch.
+
+**Others' files:** `hold.tres` (only JAM, JAM_LATER, numbers PINCH_), `test_raid_hold.gd` (JAM's two times, one new test), `voice.tres`, `hand.tres` (KILL_), `raid_board_ash.gd`, `raid_board_dark.gd`, `raid_board_glare.gd`, `raid_board_figures.gd` (who has its torch out counts as none), `raid_board_cues.gd` (three look words). New: `raid_board_pinch.gd`, `raid_board_torches.gd`, `raid_board_looming.gd`.
+
+**Checks:** all raid tests once: 518, 515 passing, 2 failing, 1 pending. The two failures were the old MARKET DAY test and a real fault (a BLACKOUT skipped over asked the next event for its corner). Both repaired and those files run again alone, with BLACKOUT's own: 24, 58 and 32, all passing. All raid tests together were not run a second time. Pre-check against the hub: 378 tests, 0 failing; it began before those two repairs. Not run: the wide selection and the full suite.
+
+**CURRENT.md:** the BLACKOUT row has one more half sentence. DECISIONS.md and the three storyboards are up to date.
+
+**What to look at yourself**
+- BLACKOUT from close is rare: only one of the recorded raids has it. Mostly its map version is seen, and that is as before.
+- When JAM holds only scouts or trucks, the cars come the same way, but nobody beats: only a trooper has arms. Not filmed.
+- JAM's film: a scout stands half in the picture at the upper left.
+
+**For you to decide, I go on with the default if I hear nothing:** a unit stands large *over* the map for two seconds in KILL SWITCH, where until now the map had signs only. Default: only where a card destroys somebody. If you like it, the same picture would lift FALSE ALARM and the ROADBLOCK set down, which are still below STAMPEDE.
+
+I am free.
+
 ## 31 Dec: what is not a combo, held against STAMPEDE
 
 Sheet: `films/singles_before.jpg` (as they are today, before any change). hold's `f014b351e` is merged on my side, so FOAM and CAR FIRE are the newest.
