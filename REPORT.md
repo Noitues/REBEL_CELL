@@ -1,5 +1,38 @@
 # Reports of group "end", newest first
 
+## 2026-12-31, WIP, waits only for the wide test run: `7a39c9ca1` on claude/helper-end (the end of a campaign in the played game)
+**Every end of a campaign runs in the joined game but one:** our HQ falling in a raid waits for the raid board (cityraid's slice 4) and goes straight to its file until then.
+
+Picture: `films/joined.jpg` (row 1 won, row 2 nobody left, row 3 we stop). All films are the joined game, played by the pilot.
+
+| End | Film | What you see |
+|---|---|---|
+| Boss beaten (H3, H6, title) | `films/joined_won.mp4` | The last fight's papers fall, its ring parts with the door, the Core goes dark and comes back ours, file, title |
+| Nobody left (H5, H6) | `films/joined_nobody.mp4` | DOWN at the head of the Core, the others come to the photo, our ground goes dark from the edge inward, HQ last, file |
+| We stop, out of a run | `films/joined_street.mp4` | Up from the climb, our people leave, our lights go out, the new campaign's ground comes on under the same camera |
+| We stop, from the city | `films/joined_stopped.mp4` | The same without the way up |
+
+**Merged in:** your batch 23 (6e97064a9), doors 9b704e748, city 6eb7bfa85 (with runend and fight), rooms 9de2d7a22.
+
+**Bugs found on the way, all mended here:**
+- **Boss fight (rooms / fight):** every move hung a new lock and sent the camera into the last room again. Now `WorldRouteView.has_room()`.
+- **The file told every defeat as "home server BREACHED".** doors had joined an older copy of my adapter. Why it closed, how each raid went and who was caught are back.
+- **A lost boss fight cut to a house in the street.** It now ends at the Core (`EndCrown`).
+- **Our ground did not go dark in the played city:** the World's fronts overrule the plain ground state, which the lab never showed.
+- **A small leak on the hub:** a lock for a room without a place was never freed (`RoomLock.hang`).
+
+**Files outside my group:** `b_game`, `b_stage`, `b_city_page`, `b_end_page`, `b_run_end`, `world_route_view`, `helix_route_view`, `helix_route_rig`, `room_lock`, `run_bridge`, `campaign_end_view`, `city_view_ground` (one question, `has_front`). In `test_b_run_end` I took runend's own two new lines.
+
+**Tests:** the 14 scripts that name what I changed: all pass, one process each. The selection against the hub is 201 scripts because of the merges. Run in 4 shards it ran out of memory here (about 4 GB a process), so it is running one script at a time. The result comes here.
+
+**Two questions, neither holds me up:**
+1. **We stop** plays on RESTART CAMPAIGN in the pause, the only way to a new campaign over a running one since there are three slots. It shows no file, because another campaign follows at once. Right so?
+2. Deleting a slot in the title's list plays nothing. I left it plain.
+
+**Seen, not mine:** after RESTART the bar at the top counts down from the old campaign's Heat and money to the new one's.
+
+`docs/CURRENT.md` (two rows), DECISIONS, PORT_ENDS and the leak lines in TEST_SUITE are up to date; `docs/handoff/ends_port` is gone, its files are in the game.
+
 ## 2026-12-31, finished: `052e1d421` on claude/helper-end (the other leak too, and a freeze the game could have had)
 There were two leaks. The first (plain RefCounted, 5 to 7 of them) is mended in 138250f49, see below. This is your single DummyMesh.
 
