@@ -21,3 +21,4 @@
 | crush_first | 1920x1080: crush 8, first |
 | crush_later | 1920x1080: crush 8, later |
 | crush_drop | 1920x1080: drop 4, first (all it hits stand streets away: CRUSH_FAR in one picture), code fc173d3d |
+| good_first, good_later | 1920x1080: good 3, first and later, code fc173d3d, with --parts=RaidBoardForGood |

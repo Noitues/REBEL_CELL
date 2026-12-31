@@ -1,5 +1,12 @@
 # Reports of the helper for packages 4 and 6 (newest first)
 
+## ROADBLOCK FOR GOOD, finished but not joined: fc173d3d
+- PLEASE JOIN: add `RaidBoardForGood.new()` to the list of parts in raid_board_view.gd. Until then there is no wreck held back, no loop of its own and the red line changes at once.
+- Films good_first.mp4 (board 4.6 s: 4.6) and good_later.mp4 (board 3.1 s: 3.25). The truck stops, the shadow grows, the container lies across the street from kerb to kerb on its cab, the far end drops shut; the wreck stays; name, loop; back on the map the red line is rewritten.
+- New: raid_board_for_good.gd, raid_board_wreck.gd. Touched: raid_board_drops.gd, raid_board_boxes.gd, raid_board_figures.gd (`wrecks`), raid_board_route.gd (`hold_back`), above.tres.
+- Deviations: contact at about 1.2 s (board 0.95). The name lies above the loop, not on the container. The extra streets of the upgrade are shut with ordinary containers, as before. A trooper stands close behind the truck. When the same container also crushes a held crowd, CRUSH plays and the second name ROADBLOCK FOR GOOD is NOT shown on the map.
+- Tests: in test_raid_above (in the 118 below). An earlier wide run of the raid scripts had 0 failing tests but exited 1 on leaked `Trails` nodes of raid_board_trails.gd (package 7); they leaked before this work too.
+
 ## CRUSH_FAR, finished: fc173d3d
 - Film crush_drop.mp4, 6 s. When nobody stands under the container, one picture (340 m) holds it and those it hits. It lands, the foam jolts, they break there within 0.4 s, name 0.6 s after landing, one loop round all of it. 3.5 s in all.
 - When they do not fit (more than 300 m apart, `DROP_FITS`) there is no dive: it plays on the map, as the same name again in one raid does.
@@ -21,4 +28,4 @@ Films branch: flashover_whole.mp4 (12.9 s), flashover_street.mp4 (8.9 s); stills
 - Tests: 132, 0 failing. Not run: the full suite, and the other raid scripts since the hub merge.
 
 ## Before you join either
-Both commits lie on top of ROADBLOCK FOR GOOD (a08bade8), and parts of that act without its Part being joined. If you want one of them earlier, say so: I put it on its own commit without it.
+FLASHOVER and CRUSH_FAR lie on top of ROADBLOCK FOR GOOD (a08bade8). It is finished now too, so fc173d3d can be joined as a whole, with the one line above.
