@@ -2479,8 +2479,11 @@ func _raid_b_after() -> int:
 	bad.plays = 0
 	bad.trap = Vector3i(0, 10, 2)
 	bad.on_corner = PackedStringArray(["TOWER"])
-	print("After the raid, bad values (expect 3): ", bad.validate().size())
-	if bad.validate().size() != 3:
+	bad.carried = 0
+	bad.site_picks = PackedInt32Array()
+	bad.upgrade_class = {"NOTHING": "FIXER"}
+	print("After the raid, bad values (expect 6): ", bad.validate().size())
+	if bad.validate().size() != 6:
 		fails += 1
 	return fails
 

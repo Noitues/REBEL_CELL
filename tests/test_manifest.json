@@ -1985,6 +1985,10 @@
 			"seconds": 12.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_raid_b_upgrades.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_raid_b_after.gd": {
 			"seconds": 25.0,
 			"tier": "fast"
