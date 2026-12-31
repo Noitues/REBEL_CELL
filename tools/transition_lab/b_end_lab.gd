@@ -1,5 +1,5 @@
 extends Control
-## Films the end of a campaign in the joined game (`BGame`), from its last fight to the title: `won`, `nobody` (lost at their HQ, nobody is left), `stopped` or `street`
+## Films the end of a campaign in the joined game (`BGame`), from its last fight to the title: `won`, `nobody` (lost at their HQ, nobody is left), `fell` (our HQ, in a raid), `stopped` or `street`
 ## (another campaign over it).
 ##   bash tools/cloud/render.sh <out.avi> 20 res://tools/transition_lab/b_end_lab.tscn -- won
 ## Its campaign is played by the pilot; the last fight is won or lost by the test key. Dev tool.
@@ -72,6 +72,28 @@ func _nobody() -> void:
 	await _until(func() -> bool: return game.ending.stage != null and game.ending.stage.verb.visible)
 	await _wait(LOOK)
 	game.ending.stage.verb.pressed.emit()
+	await _file()
+
+
+## Our HQ falls in a raid nobody stands against.
+func _fell() -> void:
+	game.gs = FallenStand.campaign()
+	game.view.hide()
+	game.refresh()
+	await _until(func() -> bool: return game.view is BCityPage and (game.view as BCityPage).sign_of(&"raid") != null)
+	var page := game.view as BCityPage
+	page.play_raid()
+	await _until(func() -> bool: return page.raid.trip != null and page.raid.trip.coming != null and page.raid.trip.coming.hand.verb.is_visible_in_tree())
+	page.raid.trip.coming.hand.verb.pressed.emit()
+	await _until(func() -> bool: return page.raid.trip.board != null)
+	await _wait(LOOK * 2.0)
+	while game.gs.c.screen != BCampaignState.SCREEN_END:
+		if page.raid.trip.live.raid.state.phase == RaidBState.Phase.DONE:
+			await _wait(LOOK * 4.0)
+		else:
+			page.raid.trip.board.finish()  # the raid itself is not what this film is about
+		FallenStand.watch(page)
+		await get_tree().process_frame
 	await _file()
 
 

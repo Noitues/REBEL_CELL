@@ -148,6 +148,8 @@ const TRAPS: Array[String] = ["JAM", "FOAM", "ORDERS", "FIRE", "DARK"]
 @export var swarm_part: int = 2
 @export var necrosis: int = 3
 @export var bad_wiring: int = 3
+## HAGGLER: credits for every trap that springs in their streets.
+@export var haggle: int = 4
 
 @export_group("Upgrades")
 ## An array has one number a rank. LOOSE BARRICADES: moves more a round, how far, how long they hold whoever stands beside them. LAST MINUTE: roadblocks while we plan.
@@ -256,6 +258,8 @@ func validate() -> PackedStringArray:
 			errors.append("raid: minor talent %s does something without a number or words" % k)
 	if range_part < 1 or swarm_part < 1 or fuse < 1:
 		errors.append("raid: range_part, swarm_part and fuse are at least 1")
+	if haggle < 0:
+		errors.append("raid: haggle is paid out, never taken")
 	var by_raid := {
 		"evidence": evidence, "hard_evidence": hard_evidence, "full": full, "troopers": troopers, "extra": extra,
 		"hard_extra": hard_extra, "wave_troopers": wave_troopers, "wave_specials": wave_specials, "more_traps": more_traps,

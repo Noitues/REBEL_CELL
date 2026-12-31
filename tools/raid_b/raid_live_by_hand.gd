@@ -1,0 +1,103 @@
+extends "res://tools/raid_board_lab/raid_by_hand.gd"
+## A live raid played with the mouse from the first click to the report: the pointer goes to what a plain player (RaidLivePlayer)
+## would do and clicks there, the rules answer. It says what they refuse and how long the player waits.
+##   godot --path . res://tools/raid_b/raid_live_by_hand.tscn -- --raid=late
+##   --raid=late: the order of the recorded late raid (order_late.json), else a raid of tests/fixtures/raid_b/raids.
+
+const RAIDS := "res://tests/fixtures/raid_b/raids/"
+const RULES := preload("res://content/config/raid_b.tres")
+
+var _live := RaidLive.new()
+var _judge := RaidBJudge.new()
+## How often the rules said no.
+var _nos := 0
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	var raid := "late"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--raid="):
+			raid = a.trim_prefix("--raid=")
+	_view = RaidBoardView.new()
+	_view.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	add_child(_view)
+	_pointer = Control.new()
+	_pointer.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_pointer)
+	_pointer.z_index = 100
+	_pointer.draw.connect(_draw_pointer)
+	add_child(_live)
+	await get_tree().process_frame
+	var path := DIR + "order_late.json" if raid == "late" else RAIDS + raid + ".json"
+	_live.refused.connect(_on_refused)
+	_live.stopped.connect(func(l: Array[RaidBStop]) -> void: _say("STOP: " + l[0].text))
+	_live.reported.connect(func(r: RaidBReport) -> void: _say("REPORT: " + r.line))
+	_live.open(RaidB.open(_judge.order_of(JSON.parse_string(FileAccess.get_file_as_string(path))), _judge.ground, RULES), _view, RaidBoardCity.read(DIR + "city.json"), RaidBoardBook.read(DIR + "book.json"))
+	_say("open %s" % raid)
+	await _play()
+	await _wait(12.0)
+	print("BY HAND DONE %.1f" % _t)
+	get_tree().quit()
+
+
+func _on_refused(why: String) -> void:
+	_nos += 1
+	_say("REFUSED: " + why)
+
+
+## The raid on the board, from the first post until nothing more can happen.
+func _play() -> void:
+	var refused: Array[Dictionary] = []
+	var stuck := 0
+	while _live.raid.state.phase != RaidBState.Phase.DONE and stuck < 3:
+		while _live.is_busy() or _live.is_running():
+			await get_tree().process_frame
+		_frame = _live.model.frames.size() - 1
+		var move := RaidLivePlayer.next(_live, refused)
+		if move.is_empty():
+			break
+		var was := _frame
+		var nos: int = _nos
+		await _wait(THINKS)
+		_say("%s" % move)
+		await _do(move, func() -> bool: return _nos != nos or _live.is_running() or _live.is_busy() or _live.model.frames.size() - 1 != was)
+		await get_tree().process_frame
+		while _live.is_busy():
+			await get_tree().process_frame
+		if _nos != nos:
+			refused.append(move)
+			await _wait(1.5)  # it reads why not
+			_view._hold("")
+			continue
+		stuck = stuck + 1 if _live.model.frames.size() - 1 == was and not _live.is_running() else 0
+	_say("STUCK" if stuck > 0 else "OVER: %d of %d left" % [_live.raid.state.evidence, _live.raid.state.start])
+
+
+func _do(move: Dictionary, moved: Callable) -> void:
+	match move["do"]:
+		"post":
+			var row := func() -> Control: return _view.crew.rows.get(move["sign"])
+			if await _until_ready("crew row", row) and await _hit("row of %s" % move["sign"], _middle.bind(row), func() -> bool: return _view.marks.hands.person == move["sign"]):
+				await _hit("site %d" % move["site"], func() -> Vector2: return _view.marks.site_pixel(move["site"]), moved)
+		"wall":
+			await _place(RaidBoardHands.WALL, func() -> Control: return _view.cards.get("WALL"), _street.bind(move["street"]), moved)
+		"trap":
+			await _place(move["kind"], func() -> Control: return _view.cards.get(move["kind"]), _corner.bind(move["corner"]), moved)
+		"spring":
+			var what := "corner" if move.has("trap") else "feature"
+			var spot := func() -> Vector2: return _view.marks.spot_of(RaidBoardHands.target(what, move.get("trap", move.get("feature"))))
+			await _wait(0.3)
+			if _view.at_event() and not Rect2(Vector2.ZERO, size).has_point(spot.call()):
+				_say("it is not in this picture: back to the map")
+				await _hit("the street", func() -> Vector2: return size * Vector2(0.5, 0.35), func() -> bool: return not _view.at_event())
+			await _hit("%s" % move, spot, moved)
+		"stay":
+			var sticker := func() -> Control: return _view.choice.stay if move["yes"] else _view.choice.leave
+			if await _until_ready("the choice", sticker):
+				await _wait(1.0)
+				await _hit("the choice", _middle.bind(sticker), moved)
+		"go":
+			var word: String = _view.go.text if _view.go != null else "START"
+			if await _until_ready(word, func() -> Control: return _view.go):
+				await _hit(word, _middle.bind(func() -> Control: return _view.go), moved)

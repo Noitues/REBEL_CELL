@@ -39,6 +39,8 @@ const TITLE_VIEW := preload("res://scripts/ui/b/b_title_view.gd")
 ## New campaigns are offered with a seed from 1 to this.
 const SEEDS := CampaignPage.SEEDS
 const HQ_PATH := "res://scripts/ui/hq_table/hq_table.gd"
+## The way between the city map and HQ (`RootWay`); loaded late like HQ itself.
+const ROOT_WAY_PATH := "res://scripts/ui/city_view/root_way.gd"
 const END_PATH := "res://scenes/b/b_end.tscn"
 ## PERF4: seconds after the title shows before the screens are asked for on the loader thread (its first frames draw first).
 const WARM_DELAY_S := 0.5
@@ -781,13 +783,13 @@ func _notification(what: int) -> void:
 ## HUD1: fills the one HUD bar from the session: Heat gauge (value, band word), then RUN HP (in a run), HQ n/m, credits
 ## (banked, "+n" unbanked in a run) and CREW n/m. The same on every Campaign B screen (the end screen's own bar is filled
 ## by this too); the MENU button is the bar's.
-static func fill_hud(bar: HudBar, g: BCampaignSession, in_run: bool = true) -> void:
+static func fill_hud(bar: HudBar, g: BCampaignSession, in_run: bool = true, heat: int = -1) -> void:
 	var c: BCampaignState = g.c
 	bar.visible = true
 	var marks: Array[int] = []
 	for m in g.cr.heat_marks:
 		marks.append(int(m))
-	bar.set_heat(c.heat, g.K.lv("heatMax"), marks, false)
+	bar.set_heat(c.heat if heat < 0 else heat, g.K.lv("heatMax"), marks, false)
 	var items: Array = []
 	var caps: Array = []
 	var run: Dictionary = run_health(g) if in_run else {}
@@ -869,7 +871,7 @@ func refresh() -> void:
 	AudioEvents.music_for_screen(String(c.screen))  # M1AUDIO: one bed per screen context
 	_status.text = (tr("SEED %d") % c.seed) if dev_strip else ""
 	_tell_panels()
-	fill_hud(hud, gs)
+	fill_hud(hud, gs, true, ending.heat_told(c.heat))
 	_hud_changes({&"credits": c.credits, &"crew": c.crew.size(), &"heat": c.heat}, gs.get_instance_id())
 	hud.visible = c.screen != BCampaignState.SCREEN_END  # the end screen carries its own bar (the same fill)
 	_top.visible = c.screen != BCampaignState.SCREEN_END  # ... and the dev strip would sit over it
@@ -884,14 +886,17 @@ func refresh() -> void:
 		_refresh_log()
 		return
 	if last.takes(gs, stage, ending, view):
+		_ground.hide()
+		_frame_page(false)
 		if view is FwFightScreen and last.is_ancestor_of(view):
 			view = null  # its papers fall off the door there
+		elif view is BCityPage and last.showing() == null:
+			_refresh_log()  # the raid's board stands on it until the camera is up
+			return
 		elif view != null:
 			BView.bury(view)
 			view = null
 		_view_script = null
-		_ground.hide()
-		_frame_page(false)
 		_refresh_log()
 		return
 	if ending.stage != null:  # the run is told: what comes now lies over it or takes it over
@@ -944,29 +949,21 @@ func refresh() -> void:
 var _ground: ColorRect = null
 ## The city is the campaign's map (`BCityPage`): the port's own map stands behind its NETWORK, and a raid that was called waits there until it is taken up.
 var network_open: bool = false
-var _raid_open: bool = false
 var _to_city: RaidSticker = null
 const TO_CITY := "TO THE CITY"
 
 
 ## The view of the screen that is on, `sc`: the city's page where the city stands for it.
 func _city_or(sc: Script) -> Script:
-	if not RAID_SCREENS.has(gs.c.screen):
-		_raid_open = false
 	if gs.c.screen != BCampaignState.SCREEN_MAP:
 		network_open = false
-	if not BCityPage.is_on() or network_open or _raid_open:
+	if not BCityPage.is_on() or network_open:
 		return sc
 	return BCityPage if gs.c.screen in [BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_BRIEF] else sc
 
 
 func open_network(on: bool = true) -> void:
 	network_open = on
-	refresh()
-
-
-func _take_raid() -> void:
-	_raid_open = true
 	refresh()
 
 
@@ -1114,6 +1111,8 @@ func open_hq() -> void:
 	hq.call("setup", gs)
 	hq.set_meta("whole_screen", true)
 	_open_overlay(hq, false)
+	if view is BCityPage:
+		(_res(ROOT_WAY_PATH) as GDScript).call("over", hq, (view as BCityPage).round.view)
 	hq.connect("intent", func(m: String) -> void:
 		var sc: String = gs.c.screen
 		var r: Dictionary = apply_intent(m)
@@ -1172,6 +1171,8 @@ func open_menu() -> void:
 
 func _open_overlay(c: Control, under_bar: bool = true) -> void:
 	overlay = c
+	if view is BCityPage:
+		(view as BCityPage).hears(false)
 	c.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(c)
 	fit_under_bar(c, under_bar)  # HUD1: the HQ screens lay out under the HUD bar
@@ -1182,6 +1183,8 @@ func _close_overlay() -> void:
 	if overlay != null:
 		BView.bury(overlay)
 		overlay = null
+		if view is BCityPage:
+			(view as BCityPage).hears(true)
 		refresh()
 
 
@@ -1218,9 +1221,14 @@ func _set_view(sc: Script) -> void:
 			view.connect("workshop_requested", open_market.unbind(1))
 		if view is BCityPage:
 			(view as BCityPage).network_requested.connect(open_network)
-			(view as BCityPage).raid_requested.connect(_take_raid)
+			(view as BCityPage).raid_requested.connect((view as BCityPage).play_raid)
+			(view as BCityPage).raid_done.connect(refresh)
 			(view as BCityPage).in_street.connect(refresh)
-			(view as BCityPage).menu_requested.connect(toggle_menu)
+			(view as BCityPage).telling.connect(func(on: bool) -> void:
+				if on:
+					WorldPanels.left(self)  # PAUSE, HQ and CREW come when the news are told
+				else:
+					_tell_panels())
 		if view.has_signal("restart_requested"):
 			view.connect("restart_requested", restart)
 

@@ -20,7 +20,7 @@
     // ---- raid lines: their numbers ----
     LINE: {
       // the twelve signatures (J2.12): DEADSHOT holds the first so many times as long; RANGE FINDER: corners more in a row, for this share of the time each; CLOSE QUARTERS: corners more down the street; WRECKER: blocks of the street; SHRAPNEL: steps of fuse, times as long; SWARM TACTICS: blocks round, one of so many goes back
-      W_DEADSHOT: 3, RANGEFINDER: 1, RANGE_PART: 0.5, CQB: 3, W_WRECK: 3, WRECK_X: 1, FUSE: 3, FUSE_X: 2, SWARMTAC: 2, SWARM_PART: 2,
+      W_DEADSHOT: 3, RANGEFINDER: 1, RANGE_PART: 0.5, CQB: 3, W_WRECK: 3, WRECK_X: 1, HAGGLE: 4, FUSE: 3, FUSE_X: 2, SWARMTAC: 2, SWARM_PART: 2,
       // majors: NECROSIS slows for so many times as long as FOAM would hold; BAD WIRING: corners more in the row than a circle has from end to end
       NECRO: 3, BADW: 3,
       // talents that are no longer offered
@@ -42,6 +42,9 @@
     PULL_OUT: [16, 24, 32],
     /** What somebody who does not run does for the runner, by class and level 1 to 5: GUNNER damage, SAPPER a charge, HACKER JAM, FIXER block. TIMES: how often in a fight, by level; REST: for how many of the runner's fights they rest after a fight they helped in, by level (2: used in fight 1, back in fight 4; J2.9); WIDE: from the level with a 1 on it also does it to the next wedge of the same side to the left and to the right. */
     HELP: { GUNNER: [6, 15, 24, 33, 42], SAPPER: [9, 20, 32, 42, 52], HACKER: [3, 5, 6, 8, 9], FIXER: [6, 16, 28, 40, 52], TIMES: [1, 1, 1, 1, 1], REST: [2, 2, 2, 2, 2], WIDE: { HACKER: [0, 0, 1, 1, 1], FIXER: [0, 0, 1, 1, 1] } },
+    // ---- the corp acts from the first turn (J2.13) ----
+    /** Turns at the start of a fight in which the corp does nothing: 0, or 1 = the rule until J2.12, every corp wedge jammed in turn 1. */
+    CORP_WAITS: 0,
     // ---- ground lost hurts (J2.9) ----
     /** Health every wedge costs that the corp takes from the runner, in whatever way: broken, claimed, revived, billed. 0 = the old rule: 1 for a wedge that is broken, nothing for one an enemy's rule turns over. */
     WEDGE_COST: 2,
@@ -54,7 +57,7 @@
     RAID_COST: [100, 75, 50, 25, 10, 0],
     // ---- the HQ between raids ----
     /** [price, more each time]; health one repair gives; health of the HQ behind each wedge of /root. */
-    REPAIR: [15, 6], RECRUITING: [40, 25], HEAL: 5, WEDGES: 5, STICKERS: 3,
+    REPAIR: [15, 6], RECRUITING: [40, 25], /** What a MAINFRAME offers more to a HAGGLER: cards, implants (J2.13). */ HAGGLE_SHOP: [2, 1], /** Pieces for the raid at hand (J2.13): price, more for every one of its sort bought in the campaign, how many for one raid. Gone when that raid is over. */ BUY: { wall: [8, 4, 3], trap: [20, 10, 2] }, HEAL: 5, WEDGES: 5, STICKERS: 3,
     /** The sticker numbers. */
     STICK: { OPEN: 1, BUDGET: 2, HARDLINE: 0.5, SAFEHOUSE: 5, ENTRENCH: 1 },
     // ---- balance levers, tuned in J2.4, J2.7 and J2.9 (README, Balance); NEUTRAL below puts them all to rest ----
@@ -62,13 +65,13 @@
      * By tier of a netrun, 4 is the corp HQ. health: more health for every corp wedge; damage: more damage for every attack of the enemy; energy: more energy for you in the first turn of each fight; faster: turns the enemy speeds up earlier;
      * start: share of their health somebody starts the street with; heal: more health from everything that heals on the way; elite: the chance of an elite, in percent, null = as the street has it.
      */
-    STREET: { 1: { health: 1, damage: -1, energy: 1, faster: 0, start: 1, heal: 0, elite: null }, 2: { health: 8, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 3: { health: 16, damage: 1, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 4: { health: 19, damage: 1, energy: 0, faster: 0, start: 1, heal: 0, elite: null } },
+    STREET: { 1: { health: 1, damage: -1, energy: 1, faster: 0, start: 1, heal: 0, elite: null }, 2: { health: 5, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 3: { health: 8, damage: 4, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 4: { health: 11, damage: 4, energy: 0, faster: 0, start: 1, heal: 0, elite: null } },
     /** The boss of the corp HQ, all five alike: percent more health for everything of it, damage: more for each of its hits and for what its rule does. The numbers of tier 4 above are for the street before it only. */
     BOSS: { health: 0, damage: 1 },
     /** Single enemies, on top of the two above: {enemy: {health, damage, faster}}; for a boss health is percent, as above. */
-    FOE: { autoclave: { health: 210, damage: 3 }, bloom: { health: 600, damage: 0 }, triage: { health: 18, damage: 1, hit: 11, rush: 4, mass: 4 }, informed: { health: 420, damage: 0 }, helix: { health: 330, damage: 0 }, nerve: { health: -2 }, transfusion: { health: -2, damage: -1 }, graft: { health: -2, damage: -1 }, pill: { health: -2 } },
+    FOE: { autoclave: { health: 240, damage: 3 }, bloom: { health: 700, damage: 0 }, triage: { health: 22, damage: 1, hit: 11, rush: 4, mass: 4 }, informed: { health: 540, damage: 0 }, helix: { health: 330, damage: 0 }, nerve: { health: -2 }, transfusion: { health: -2, damage: -1 }, graft: { health: -2, damage: -1 }, pill: { health: -2 } },
     /** By kind of raid, first to last: troopers more in every group, trucks and bikes more, evidence more. PRICE: on everything credits buy, on the street and at the HQ. */
-    WAVE: { TROOPERS: [0, 2, 3, 2], SPECIALS: [0, 2, 2, 2], EVIDENCE: [16, 62, 68, 56] }, PRICE: 1
+    WAVE: { TROOPERS: [0, 2, 3, 2], SPECIALS: [0, 2, 2, 2], EVIDENCE: [16, 62, 64, 50] }, PRICE: 1
   };
   /** Changes numbers for a measurement or a test: {'STREET.1.health': 2, 'WAVE.EVIDENCE': [0, 4, 0, 0]}. Before a campaign begins, never in the game. */
   G.set = o => { Object.keys(o || {}).forEach(k => { const l = k.split('.'), z = l.pop(); let at = G; l.forEach(x => { at = at[x] = at[x] || {}; }); at[z] = o[k] && typeof o[k] === 'object' ? JSON.parse(JSON.stringify(o[k])) : o[k]; }); return G; };
@@ -78,7 +81,7 @@
   /** Every balance lever at rest: the raids are then those of Slow Burn 13 and the fights those of the four-wedge page. For G.set in the tests. */
   G.TRIAGE = { hit: 5, trickle: 1, rush: 3, mass: 2 }; // TRIAGE with the levers at rest: what one TURN AWAY takes, patients a turn in phase 1, in a wave of phase 2, a turn in phase 3 (FOE.triage has the ones in play)
   const FLAT = v => [v, v, v, v, v];
-  G.NEUTRAL = { HELP: { GUNNER: FLAT(4), SAPPER: FLAT(6), HACKER: FLAT(2), FIXER: FLAT(4), TIMES: FLAT(1), REST: FLAT(0), WIDE: {} }, WEDGE_COST: 0, SHIELDS: 2, LAST_LINE: 0, RAID_COST: null, STREET: { 1: PLAIN, 2: PLAIN, 3: PLAIN, 4: PLAIN }, BOSS: { health: 0, damage: 0 }, FOE: {}, WAVE: { TROOPERS: [0, 0, 0, 0], SPECIALS: [0, 0, 0, 0], EVIDENCE: [0, 0, 0, 0] }, PRICE: 1 };
+  G.NEUTRAL = { CORP_WAITS: 1, HELP: { GUNNER: FLAT(4), SAPPER: FLAT(6), HACKER: FLAT(2), FIXER: FLAT(4), TIMES: FLAT(1), REST: FLAT(0), WIDE: {} }, WEDGE_COST: 0, SHIELDS: 2, LAST_LINE: 0, RAID_COST: null, STREET: { 1: PLAIN, 2: PLAIN, 3: PLAIN, 4: PLAIN }, BOSS: { health: 0, damage: 0 }, FOE: {}, WAVE: { TROOPERS: [0, 0, 0, 0], SPECIALS: [0, 0, 0, 0], EVIDENCE: [0, 0, 0, 0] }, PRICE: 1 };
   const L = G.LINE, steps = n => n + (n === 1 ? ' step' : ' steps'), blocks = n => n + (n === 1 ? ' block' : ' blocks');
   /**
    * What signatures and majors do in a raid (J2.12): they change how traps behave, and bring none. at: 'area' (traps in the streets where its owner is posted, and in the DMZ beside them; TALENT_REACH), 'post' (what the FIXER at the site may do once a raid) or 'cell' (everywhere, as long as its owner is in the crew).
@@ -96,7 +99,7 @@
     W_GHOST: { name: 'GHOST', cls: 'HACKER', sig: true, at: 'area', kind: 'ORDERS', say: 'FALSE ORDERS send them down a side street you choose, not back.' },
     W_FOREMAN: { name: 'FOREMAN', cls: 'FIXER', sig: true, at: 'post', say: 'The trap the FIXER makes ready comes back to your hand, to lay anywhere.' },
     OVERSEER: { name: 'OVERSEER', cls: 'FIXER', sig: true, at: 'area', kind: 'COPY', say: 'A FIXER\'s copied trap turns into whatever trap sprang last.' },
-    HAGGLE: { name: 'HAGGLER', cls: 'FIXER', sig: true, at: 'post', say: 'The FIXER does not make a trap ready: once a raid they turn a ready one into another kind.' },
+    HAGGLE: { name: 'HAGGLER', cls: 'FIXER', sig: true, at: 'area', kind: 'ANY', say: 'Every trap that springs pays ' + L.HAGGLE + ' credits. The FIXER makes none ready.' },
     AP: { name: 'AP ROUNDS', cls: 'GUNNER', at: 'area', kind: 'JAM', say: 'JAM leaves its corner open, and no commander frees whoever it holds.' },
     EXEC: { name: 'EXECUTIONER', cls: 'GUNNER', at: 'area', kind: 'JAM', say: 'JAM may be laid right at them.' },
     PIERCE: { name: 'OVERPENETRATION', cls: 'GUNNER', at: 'area', kind: 'JAM', say: 'While JAM holds, whoever comes to its corner is held too.' },
@@ -143,7 +146,7 @@
     W_GHOST: { card: 'JAM', say: 'Its JAM makes no wedge skip: what that wedge does next lands on its own side, harm too.', on: null },
     W_FOREMAN: { card: 'REFLECT', say: 'What block stops is stored: the next action of that wedge is stronger by 3 times as much.', on: ['own block', 'who it guards', 'spare heal', 'statuses too'] },
     OVERSEER: { card: 'REFLECT', say: 'Defense that hits back 2 harder: statuses are returned as well as damage.', on: ['+ its statuses', 'both return', '+ statuses', 'both return'] },
-    HAGGLE: { card: 'REFLECT', say: 'Nothing goes back: a wedge heals for 5 times what its block stops.', on: ['own block', 'who it guards', 'healed, too', 'statuses too'] }
+    HAGGLE: { card: 'REFLECT', say: 'Nothing goes back: 1 credit for each damage that block stops, up to 8 a fight.', also: 'A MAINFRAME offers them ' + G.HAGGLE_SHOP[0] + ' cards and ' + (G.HAGGLE_SHOP[1] === 1 ? 'an implant' : G.HAGGLE_SHOP[1] + ' implants') + ' more.', on: ['own block pays', 'their block pays', 'spare heal pays', 'statuses pay too'] }
   };
   /** Majors that are never offered, and why. */
   G.NOT_OFFERED = { LEARN: 'levels are given, not earned by running' };
@@ -151,7 +154,7 @@
   G.MINOR = ['SHOT', 'REACH', 'W_ACID', 'W_TRACER', 'W_SPIKE', 'STAR', 'DMG', 'W_EDGE', 'W_FUSE', 'W_PATCH', 'SIGNAL', 'W_SANDBAG', 'W_RIG', 'TANK', 'SKEET', 'W_RELAY', 'W_TRIGGER', 'W_TILL', 'FRESH', 'FAR', 'REDLINE', 'STEADY', 'DEEP', 'RETOOL', 'SHORTF'];
   /** The engine's own words for these speak to whoever builds with it; the page says this instead. */
   const O = G.ON_STREET;
-  G.STREET_SAY = { AFTER: 'What your DELAY wedges do again after the corp ignores block.', W_FUSE: 'What your DELAY wedges do again after the corp is +1.', I_FUSEWIRE: 'Your DELAY wedges act again before the corp\'s ATTACK wedges, not after them.', I_DEMOLITIONS: 'JAM does not stop what your DELAY wedges do again after the corp (the JAM stays on the wedge).', I_QUICKCHANGE: 'The first TURRET MODE, WALL MODE, SIGNAL MODE or FIELD MEDIC you play each turn draws 1.', TRAINER: 'Whoever helps you helps as if ' + O.TRAINER + (O.TRAINER === 1 ? ' level' : ' levels') + ' higher.', MENDER: 'After each fight won: health +' + Math.round(O.MENDER / 2) + '.', BANK: 'Each fight won pays ' + O.BANK + ' credits more.', HOLSTER: 'Your signature card always starts in your opening hand.', CROSS: 'One copy of another signature card joins your deck.', HEAD: 'The first wedge you take in each fight pays 3 credits.', W_TILL: '+1 credit for each fight won.', SHOT: 'The number on your signature card is +1.', REACH: 'Your signature card reaches 1 wedge further.', I_ROOTACCESS: 'JAM, BROWNOUT and SCRAMBLE draw 1.', I_DEEPWELL: 'Skip a card reward: your next fight starts with +2 energy.', get I_HAIRTRIGGER() { return '+1 energy on turn 1 of every fight; the first wedge you lose costs ' + 2 * (G.WEDGE_COST || 1) + ' health.'; }, I_RECLAIM: 'Retaking a wedge the corp took from you gives one shield (▮), once a fight.', I_BALLAST: 'One more shield (▮) in every fight.', I_LASTLINE: 'One more shield (▮) in every fight. When your last shield is lost, every wedge of yours gains 2 block, kept through the corp\'s next turn.' };
+  G.STREET_SAY = { EXEC: 'A hit of yours that leaves a corp wedge at 2 health or less takes it; in the fights of a GUNNER, 3 or less.', AFTER: 'What your DELAY wedges do again after the corp ignores block.', W_FUSE: 'What your DELAY wedges do again after the corp is +1.', I_FUSEWIRE: 'Your DELAY wedges act again before the corp\'s ATTACK wedges, not after them.', I_DEMOLITIONS: 'JAM does not stop what your DELAY wedges do again after the corp (the JAM stays on the wedge).', I_QUICKCHANGE: 'The first TURRET MODE, WALL MODE, SIGNAL MODE or FIELD MEDIC you play each turn draws 1.', TRAINER: 'Whoever helps you helps as if ' + O.TRAINER + (O.TRAINER === 1 ? ' level' : ' levels') + ' higher.', MENDER: 'After each fight won: health +' + Math.round(O.MENDER / 2) + '.', BANK: 'Each fight won pays ' + O.BANK + ' credits more.', HOLSTER: 'Your signature card always starts in your opening hand.', CROSS: 'One copy of another signature card joins your deck.', HEAD: 'The first wedge you take in each fight pays 3 credits.', W_TILL: '+1 credit for each fight won.', SHOT: 'The number on your signature card is +1.', REACH: 'Your signature card reaches 1 wedge further.', I_ROOTACCESS: 'JAM, BROWNOUT and SCRAMBLE draw 1.', I_DEEPWELL: 'Skip a card reward: your next fight starts with +2 energy.', get I_HAIRTRIGGER() { return '+1 energy on turn 1 of every fight; the first wedge you lose costs ' + 2 * (G.WEDGE_COST || 1) + ' health.'; }, I_RECLAIM: 'Retaking a wedge the corp took from you gives one shield (▮), once a fight.', I_BALLAST: 'One more shield (▮) in every fight.', I_LASTLINE: 'One more shield (▮) in every fight. When your last shield is lost, every wedge of yours gains 2 block, kept through the corp\'s next turn.' };
   /** Two things of one name: what each is called wherever it is shown. */
   G.NAMES = { perks: { I_BLOODBANK: 'RED RESERVE', I_CAPACITOR: 'STORAGE COIL', I_OVERSEER: 'CARETAKER', I_HOLLOWPOINT: 'FINISHER', W_SPIKE: 'BARBS', W_FUSE: 'SLOW MATCH', W_RELAY: 'HEAD START' }, enemies: { blood: 'BLOOD BANK', triage: 'TRIAGE' }, cards: { TRIAGE: 'FIRST AID', BLACKOUT: 'BROWNOUT' } };
   const T = G.STICK;

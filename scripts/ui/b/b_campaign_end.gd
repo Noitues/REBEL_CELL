@@ -1,7 +1,7 @@
 class_name BCampaignEnd
 extends Control
-## What the end of a campaign shows before its file (`BEndPage`): their boss beaten in the last room (storyboard H3, `HqWon`), or nobody left (H5,
-## `LastLightsStage`). It begins in the picture the last fight left and ends over the city, where the file goes on from it. `BGame` asks it before it shows
+## What the end of a campaign shows before its file (`BEndPage`): their boss beaten in the last room (storyboard H3, `HqWon`), nobody left (H5,
+## `LastLightsStage`), or our HQ fallen in a raid (`HqLost`, on the city's page). It begins in the picture the last fight left and ends over the city, where the file goes on from it. `BGame` asks it before it shows
 ## any page (`takes`). It reads the rules and changes nothing. A campaign that was over when it was loaded shows its file at once.
 
 ## The state on show has to be shown once more: the file may come.
@@ -10,6 +10,8 @@ signal over
 ## What is on show now; null: nothing.
 var won: HqWon = null
 var lights: LastLightsStage = null
+## Our HQ fell: the camera is up over the city and its light is told. Nothing lies there.
+var fallen: Control = null
 var _holds := false
 
 
@@ -23,7 +25,14 @@ func _init() -> void:
 func takes(gs: BCampaignSession, room: BStage, run_end: BRunEnd, page: Control) -> bool:
 	if _holds:
 		return true
-	if showing() != null or gs.c.screen != BCampaignState.SCREEN_END or not BEndPage.is_on() or room.view == null:
+	if showing() != null or gs.c.screen != BCampaignState.SCREEN_END or not BEndPage.is_on():
+		return false
+	var city := page as BCityPage
+	if city != null and city.round.waits_at_hq():
+		_holds = true
+		_fall(gs, city)
+		return true
+	if room.view == null and city == null:  # it was over when it was loaded
 		return false
 	match EndCampaign.at(gs):
 		EndCampaign.At.WON:
@@ -41,7 +50,7 @@ func takes(gs: BCampaignSession, room: BStage, run_end: BRunEnd, page: Control) 
 
 ## What lies over the city now, or null.
 func showing() -> Control:
-	return won if won != null else lights
+	return won if won != null else lights if lights != null else fallen
 
 
 ## The file takes over what still lies over the city; null: nothing does.
@@ -49,6 +58,7 @@ func hand_over() -> Control:
 	var out := showing()
 	won = null
 	lights = null
+	fallen = null
 	return out
 
 
@@ -119,6 +129,18 @@ func _last_lights(gs: BCampaignSession, room: BStage, run_end: BRunEnd) -> void:
 		run_end.let_go()
 		_go_on.call_deferred())
 	lights.play()
+
+
+## The camera stands at the black door of our HQ, on the raid's board: up from there, and the city's page goes with the board.
+func _fall(gs: BCampaignSession, city: BCityPage) -> void:
+	city.round.rise_from_hq(EndCampaign.hq(gs, BCityPage.places()).ours, func() -> void:
+		if not _holds:
+			return
+		fallen = Control.new()
+		fallen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(fallen)
+		World.of_session().lend(fallen)  # before the page lets go of it
+		_go_on.call_deferred())
 
 
 func _go_on() -> void:

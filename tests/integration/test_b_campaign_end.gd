@@ -4,6 +4,7 @@ extends GutTest
 
 const GAME := preload("res://scenes/b/b_game.tscn")
 const LONG := 20.0
+const LONGER := 90.0
 
 var _game: BGame
 
@@ -110,6 +111,43 @@ func test_nobody_left_then_their_file() -> void:
 	assert_eq(end.file.end, HqCaseFile.End.LOST)
 	assert_eq(end.city.home_light, 0.0, "our last window went out before")
 	assert_eq(end.city.ending, TitleCity.Ending.LOST)
+
+
+## The raid that waits comes, and nobody lays anything in its way.
+func _let_them_come() -> BCityPage:
+	_game.gs = FallenStand.campaign()
+	_game.refresh()
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return _game.view is BCityPage and (_game.view as BCityPage).sign_of(&"raid") != null, LONG), "it waits")
+	var page := _game.view as BCityPage
+	page.play_raid()
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return page.raid.trip != null and page.raid.trip.coming != null, LONGER), "it is announced")
+	page.raid.trip.coming.to_the_posts.emit()
+	return page
+
+
+func test_our_hq_falls_in_a_raid_then_their_file() -> void:
+	var page := await _let_them_come()
+	var stood: Array[Node] = []
+	page.round.hq_fell.connect(func(_r: RaidOverRecord) -> void: (func() -> void: assert_false(_game._ground.visible, "nothing lies over the World")).call_deferred())
+	var over := func() -> bool:
+		if is_instance_valid(page) and _game.gs.c.screen != BCampaignState.SCREEN_END:
+			FallenStand.watch(page)
+		if is_instance_valid(page) and page.raid.trip.board != null:
+			page.raid.trip.board.finish()
+			if stood.is_empty():
+				stood.append(page.raid.trip.board)
+		return _game.view is BEndPage
+	assert_true(await BoundedWait.until(get_tree(), over, LONGER), "the campaign is over")
+	assert_eq(_game.gs.c.end_kind, "hq")
+	var end := await _file()
+	assert_eq(end.file.end, HqCaseFile.End.LOST)
+	assert_eq(end.told.closed_by, EndCampaign.CLOSED_BY[EndCampaign.At.HQ_FELL])
+	assert_eq(end.told.home_now, 0)
+	assert_eq(end.city.ending, TitleCity.Ending.LOST)
+	assert_true(end._was_over, "its light went out on the way up")
+	assert_null(World.of_session().raid)
+	await wait_process_frames(2)
+	assert_false(is_instance_valid(stood[0]), "the board is gone")
 
 
 func test_an_ended_campaign_that_is_loaded_shows_its_file_at_once() -> void:

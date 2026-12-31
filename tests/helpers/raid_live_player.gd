@@ -10,14 +10,14 @@ const PIECES := 3
 const ENOUGH := 2
 
 
-## The next move, or {} when the raid is over.
-static func next(live: RaidLive) -> Dictionary:
+## The next move, or {} when the raid is over; none of those that were `refused`.
+static func next(live: RaidLive, refused: Array[Dictionary] = []) -> Dictionary:
 	var f: Dictionary = live.model.frames[-1]
 	match f["phase"]:
 		"crew":
 			return _post(live, f)
 		"plan":
-			return _place(live, f)
+			return _place(live, f, refused)
 		"run":
 			for r: Dictionary in f["reaches"]:
 				if (r["us"] as Array).size() >= ENOUGH and (r.has("trap") or r.has("feature")):
@@ -42,14 +42,15 @@ static func _post(live: RaidLive, f: Dictionary) -> Dictionary:
 	return {}
 
 
-static func _place(live: RaidLive, f: Dictionary) -> Dictionary:
+static func _place(live: RaidLive, f: Dictionary, refused: Array[Dictionary]) -> Dictionary:
 	var placed: Dictionary = f["placed"]
 	var way: Array = f["routes"][0] if not (f["routes"] as Array).is_empty() else []
 	if (placed["traps"] as Array).size() < PIECES:
 		for n: float in way:
 			for kind: String in f["stock"]["traps"]:
-				if int(f["stock"]["traps"][kind]) > 0 and (f["slots"] as Array).has(n):
-					return {"do": "trap", "corner": int(n), "kind": kind}
+				var move := {"do": "trap", "corner": int(n), "kind": kind}
+				if int(f["stock"]["traps"][kind]) > 0 and (f["slots"] as Array).has(n) and not refused.has(move):
+					return move
 	if int(f["stock"]["roadblocks"]) > 0 and (placed["roadblocks"] as Array).size() < PIECES:
 		var e := _on_their_way(live, f, way)
 		if e >= 0:

@@ -1996,6 +1996,26 @@
 		"res://tests/integration/test_hq_table.gd": {
 			"seconds": 40.0,
 			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_live_replay.gd": {
+			"seconds": 12.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_from_city.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_b_fought.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_root_way.gd": {
+			"seconds": 21.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_level_way.gd": {
+			"seconds": 15.0,
+			"tier": "fast"
 		}
 	}
 }

@@ -37,8 +37,6 @@ const CONFIG_PATH := "res://content/config/raid_b_after.tres"
 @export_group("Our HQ")
 ## Health it has at most.
 @export var whole: int = 100
-## Credits a HAGGLER is paid for each trap that springs.
-@export var haggle: int = 4
 
 @export_group("Pieces bought for one raid")
 ## The price of the first, how much every one bought in this campaign adds, how many for one raid.

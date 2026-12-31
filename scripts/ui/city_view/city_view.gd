@@ -16,6 +16,8 @@ signal site_picked(site: int)
 signal pulled_out(person: int)
 ## A photo that is already chosen was clicked again: the crew panel's file.
 signal person_opened(person: int)
+## HQ (0) or MARKET (1) beside the hand was pressed (`CityHand.doors`).
+signal door_pressed(door: int)
 
 const GO := "JACK IN" # TR
 const PULL_OUT := "PULL OUT  +%d HEAT" # TR
@@ -610,6 +612,7 @@ func _point(e: InputEventMouseMotion) -> void:
 		var posted := hand.photo_at(e.position)
 		hand.hot_posted = posted if posted >= 0 and posted != choice.person else -1
 		hand.hot = hand.slot_at(e.position)
+		hand.hot_door = hand.tab_at(e.position)
 		_tip = ""
 		if hand.hot_posted >= 0 and pulling == NOBODY:
 			var r := hand.photos[hand.hot_posted].area()
@@ -628,7 +631,10 @@ func _press(at: Vector2) -> void:
 	hand.pointer = at
 	var tab := hand.tab_at(at)
 	if tab >= 0:
-		show_market(tab == 1)
+		if hand.doors:
+			door_pressed.emit(tab)
+		else:
+			show_market(tab == 1)
 		return
 	var slot := hand.slot_at(at)
 	if slot >= 0:
@@ -731,7 +737,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_BACKSPACE:
 			undo()
 		KEY_TAB:
-			show_market(not choice.market)
+			if hand.doors:
+				door_pressed.emit(1)
+			else:
+				show_market(not choice.market)
 		KEY_LEFT, KEY_RIGHT:
 			pick_site(choice.next_site(model, -1 if k.keycode == KEY_LEFT else 1))
 		_:
