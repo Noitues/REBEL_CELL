@@ -187,6 +187,8 @@ var name_seconds := 0.0
 var parts: Array[RaidBoardPart] = []
 ## A part of the board shows the fire at the end, or what may be kept: then the marks do not.
 var own_pyre := true
+## The camera is where the raid ends.
+var at_door := false
 var own_plays := true
 ## The house of target `i`: {middle: city point, roof: where whoever holds it stands (world units), still: who has not gone yet though the raid is over, wait: it is lost, but that has not been told yet}. Up close it says what the site's sign says on the map.
 var houses: Dictionary = {}

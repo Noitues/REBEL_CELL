@@ -857,6 +857,16 @@ func test_the_camera_goes_down_on_the_press_that_springs_the_trap() -> void:
 	assert_false((view.stage._meshes["plan"] as Node3D).visible, "no blueprint in the picture")
 
 
+func test_step_puts_reroute_back_on_its_card() -> void:
+	var view := _open("extras")
+	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return f["did"] == "rerouted")
+	view.show_frame(i, true)
+	view._hold(RaidBoardHands.REROUTE)
+	view.show_frame(i + 1)
+	assert_eq(view.model.frames[i + 1]["did"], "step")
+	assert_eq(view.marks.hands.held, "")
+
+
 func test_nobody_stands_in_a_container() -> void:
 	var view := _open("first")
 	view.show_frame(11, true)

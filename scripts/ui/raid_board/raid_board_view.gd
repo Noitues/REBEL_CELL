@@ -166,6 +166,7 @@ func open(p_model: RaidBoardModel, at: int = 0, arrive: bool = false, seen: Arra
 	_waits = false
 	_zoom = -1
 	_door = false
+	marks.at_door = false
 	_event = false
 	_away = 0.0
 	_in_takes = look.zoom_seconds
@@ -385,6 +386,7 @@ func show_frame(i: int, jump: bool = false) -> void:
 		return
 	if _door and not ends and not (String(_frame["phase"]).begins_with("gain") and _taken(RaidBoardPart.GAIN)):
 		_door = false
+		marks.at_door = false
 		_goal = 0.0
 		if jump:
 			_in = 0.0
@@ -729,6 +731,7 @@ func look_closer(p: Vector2, closer: bool) -> void:
 		return
 	_zoom = maxi(-1, to)
 	_door = false
+	marks.at_door = false
 	if _zoom < 0:
 		_goal = 0.0
 		return
@@ -760,6 +763,7 @@ func _go_to_the_door(jump: bool) -> void:
 	if _door:
 		return
 	_door = true
+	marks.at_door = true
 	_zoom = -1
 	var target: int = (_frame["ask"] as Dictionary).get("target", (model.data["targets"] as Array).size() - 1)
 	var site := model.target_at(target)  # it and the lot beside it, where our things burn
@@ -978,7 +982,7 @@ func _hand_x() -> float:
 func _put(jump: bool, may_wait: bool = false) -> void:
 	fuse.set_alight(0)
 	marks.strike("")
-	if jump or _frame["did"] != "step" or _frame["phase"] == "done":
+	if jump or _frame["did"] != "step" or _frame["phase"] == "done" or marks.hands.held == RaidBoardHands.REROUTE:  # whoever goes on is through with it
 		var on := marks.carried
 		_hold("" if jump else _next_in_hand())
 		_carries = on if marks.hands.held != "" else Vector2.INF
