@@ -1,5 +1,14 @@
 # Reports of group "answer", newest first
 
+## 31 Dec, on fight's merge (7d12f9335, claude/helper-answer) - this is the hash to take now
+
+- **The level rule is ready for the joined tree.** On fight's merge c9ce90689 `levels.patch` goes on clean; its tests pass there. Fight agrees with its place and lets me put it in.
+- **It is not in fight's branch yet.** The city's answer needs the hub's batch 12 there, which fight brings in after slice 1. Merging that merge into my branch now means solving the same 8 conflicts twice,
+  so I wait for it. With my newer files laid over it, 27 of 27 pass there too.
+- **New in the view, works in today's game as well:** the boss's names come from the facts; no padlock on who is still asked; a level that can go to anybody shows on every photo in the hand, and only its
+  sign is pressed; a loaded game shows what waits. Film: `films/E1_E2_port.mp4` (lab, the port's names and crew).
+- **Checks:** precommit: parse and rules 0, no failing test, but red for one leaked object at exit, as before (the one you mended in the hub). Level lab and root lab run without error.
+
 ## 31 Dec, later: a won netrun gives a level (78c72241b, claude/helper-answer)
 
 Your rulings 1 and 2 are built, for the joined tree: `BLevels` in `docs/handoff/answer_port/`, with `levels.patch` for the port's own files (17 lines). In a tree of f5b1b990b 27 of 27 tests pass
