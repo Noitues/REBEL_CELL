@@ -64,7 +64,7 @@ func takes(gs: BCampaignSession, room: BStage, page: Control) -> bool:
 			_loot_goes()
 		return _holds
 	if not on or room.view == null or room.run == null or not room.view.rig.is_prepared():
-		return false  # their HQ has no street, or the game was loaded here: the page says it
+		return false  # the game was loaded here: the page says it
 	_edge = edge_of(gs, room)
 	if _edge == &"":
 		return false
@@ -150,6 +150,8 @@ func _begin(gs: BCampaignSession, room: BStage) -> void:
 	var from := before.heat if before != null else c.heat
 	stage = RunEndStage.new()
 	add_child(stage)
+	if _edge == RunEndStage.TAKEN and room.lock != null:
+		room.lock.on_glass = false  # the camera leaves by the window: the ring is on the door
 	if _sheet != null:
 		for part in _sheet.get_children():
 			if part is GlassScrim:

@@ -59,6 +59,8 @@ const ROW_WORD_DY := -20.0
 ## PTR1 IM1: the implant chip's box (the chip inside is RING_PX * 3 smaller each side) and the row's height with its post-its.
 const IMP_CHIP := 116.0
 const IMP_ROW_H := 196.0
+## One implant alone has its note beside it, so wide: the page stays low.
+const IMP_NOTE_W := 190.0
 ## PTD1 RW14: the grease-pen OR between the implant options (its height as a share of the chip, its pen step).
 const IMP_OR_DY := 0.35
 const IMP_OR_STEP := 22
@@ -74,7 +76,7 @@ const BOOK_ROOM := Vector2(56.0, 606.0)
 const BOOK_SIDE := 14.0
 ## PTR1 RW5: the hacker's log: the entries' top and their step.
 const HLOG_Y := 166.0
-const HLOG_STEP := 30.0
+const HLOG_STEP := 38.0
 ## SC5g: the location strip behind the crumb.
 const CRUMB_PAD := 10.0
 ## The left page: the loot log's y, the deck pocket (and its tabs), the checklist top and its row step.
@@ -98,7 +100,7 @@ const CONFIRM_STICKER_PLUS := 6.0
 ## PTD1 ST2: the stash scene. The box's corner (frame px), the deck anchor's size; in the box's
 ## local px: the offered chip's corner (from the mouth's) and its button, the torn page (corner, size, its sticker's height
 ## share), the kit (corner, size), the why's width; the deck picker's sheet (corner, size) and its target sticker.
-const STASH_AT := Vector2(150.0, 70.0)
+const STASH_AT := Vector2(262.0, 78.0)
 ## PHB2 (designer 2026-11-29, B): the box drawn this many times larger about its centre, 1.15 (its chip, page, kit and tag ride with it).
 const STASH_SCALE := 1.15
 ## PHB2: and nudged this much (frame px) so the box clears the HUD strip and the screen edge.
@@ -108,11 +110,13 @@ const STASH_CHIP_AT := Vector2(150.0, 14.0)
 const STASH_CHIP_BOX := 120.0
 const STASH_PAGE_AT := Vector2(312.0, -50.0)
 const STASH_PAGE := Vector2(150.0, 220.0)
-const STASH_TAG_Y := 0.1
+const STASH_TAG_Y := 0.3
+const STASH_TAG_PX := 32.0
+const STASH_TAG_TILT := -6.0
 const STASH_KIT_AT := Vector2(4.0, 136.0)
 const STASH_KIT := Vector2(112.0, 92.0)
 const STASH_WHY_W := 220.0
-const STASH_PICKER_AT := Vector2(640.0, 70.0)
+const STASH_PICKER_AT := Vector2(752.0, 78.0)
 ## EV1: where a data event's page stands (frame px), and the page itself.
 const EVENT_PAGE_AT := Vector2(330.0, 110.0)
 var _event_page: BEventPage = null
@@ -670,12 +674,20 @@ func _lay_book() -> void:
 	var high := BOOK_ROOM.y - BOOK_ROOM.x
 	var k := clampf(minf((wide - BOOK_SIDE * 2.0) / _book.size.x, high / _book.size.y), 1.0, BOOK_GROW)
 	var from := NotebookLook.shared().book_rect.position
-	var at := Vector2((wide - _book.size.x * k) * 0.5, maxf(from.y, BOOK_ROOM.x + (high - _book.size.y * k) * 0.5)).round()
+	var middle := (wide - _book.size.x * k) * 0.5
+	if _book.size.y * k > high:  # it reaches down to the button: beside it
+		middle = maxf(0.0, minf(middle, _confirm_at().x - BOOK_SIDE - _book.size.x * k))
+	var at := Vector2(middle, maxf(from.y, BOOK_ROOM.x + (high - _book.size.y * k) * 0.5)).round()
 	_book.position = at
 	_book.scale = Vector2.ONE * k
 	for pg: Control in [_left, _right]:
 		pg.position = at + (Vector2(0.0, BNotebookLook.SHIFT) - from) * k
 		pg.scale = Vector2.ONE * k
+
+
+## Where the button lies: at the right edge of the picture.
+func _confirm_at() -> Vector2:
+	return Vector2(maxf(size.x, REF_W) - BOOK_SIDE - CONFIRM_SIZE.x, CONFIRM_AT.y + BNotebookLook.SHIFT)
 
 
 ## The lowest edge (in `base` + the node's own page-px frame) of what `n` shows; full-page containers hold nothing themselves.
@@ -785,6 +797,8 @@ func _build_confirm(k: StringName) -> void:
 	b.refit()
 	b.name = "Confirm"
 	var home: Vector2 = CONFIRM_AT + Vector2(0, BNotebookLook.SHIFT)
+	if _book != null:
+		home = _confirm_at()
 	if k == K_LOST and _printout != null:
 		home = Vector2(_printout.position.x + (_printout.size.x - CONFIRM_SIZE.x) * 0.5, _printout.position.y +
 			_printout.size.y + UiTheme.SP_M)
@@ -856,8 +870,8 @@ func _build_hacker_log(y0: float) -> float:
 		row.size = Vector2(BNotebookLook.LEFT_W, HLOG_STEP)
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_left.add_child(row)
-		row.add_child(BNotebookLook.small(String(r[1]), UiTheme.font_px(UiTheme.BODY), Palette.INK))
-		var v: Label = BNotebookLook.word(String(r[2]), UiTheme.font_px(UiTheme.LABEL), r[3] as Color)
+		row.add_child(BNotebookLook.small(String(r[1]), UiTheme.font_px(UiTheme.LABEL), Palette.INK))
+		var v: Label = BNotebookLook.word(String(r[2]), UiTheme.font_px(UiTheme.TITLE), r[3] as Color)
 		v.position = Vector2(BNotebookLook.LEFT_W - v.get_minimum_size().x, -2.0)
 		row.add_child(v)
 		y += HLOG_STEP
@@ -1373,19 +1387,19 @@ func _build_reroll(pg: Control, o: StreetOfferState) -> void:
 	BCostPen.attach(rr, BCostPen.credit_text(pr), Vector2(rr.size.x - REROLL_LOOP * 0.5, REROLL_LOOP * 0.4), REROLL_LOOP, GreasePencilMark.Ink.CREDIT)
 
 
-## SV1 (SY29 carriers): "active when <operative> runs the street" for an implant the cell owns; empty otherwise.
+## SV1 (SY29 carriers): "works for <operative>" for an implant the cell owns; empty otherwise.
 func carrier_line(id: String) -> String:
 	if gs == null or gs.c == null or not gs.c.imps.has(id):
 		return ""
 	var o: BOperativeState = gs.c.op(gs.c.carrier_of(id))
 	if o == null:
 		return ""
-	return tr("active when %s runs the street") % o.cs
+	return "works for %s" % o.cs
 
 
 ## An implant chip button (the chip tile on paper; a single halo when picked) of `px` square, with its rarity color, its
-## post-it and its tape tags (ImplantChipDress). No tooltip: the post-it is the description.
-func _implant_chip(id: String, px: float, on: bool) -> Button:
+## post-it (under it, or `beside` it: so wide) and its tape tags (ImplantChipDress). No tooltip: the post-it is the description.
+func _implant_chip(id: String, px: float, on: bool, beside: float = 0.0) -> Button:
 	var d: BImplantData = gs.K.implants.get(id) as BImplantData
 	var b := Button.new()
 	b.name = "Implant_" + id
@@ -1404,7 +1418,7 @@ func _implant_chip(id: String, px: float, on: bool) -> Button:
 		NotebookChip.paint(face, r, letter, d.rarity if d != null else "common", on or hot[0], d.id if d != null else ""))  # the halo is the page's AcidHalo
 	b.add_child(face)
 	b.tooltip_text = carrier_line(id)
-	ImplantChipDress.dress(face, Rect2(Vector2(inset, inset), b.size - Vector2(inset, inset) * 2.0), d, true, 0.0, false, 0.0, true, 0.0,
+	ImplantChipDress.dress(face, Rect2(Vector2(inset, inset), b.size - Vector2(inset, inset) * 2.0), d, true, beside, beside > 0.0, 0.0, true, 0.0,
 		true)  # PTD1 RW14: a brief note, sized to its text
 	b.mouse_entered.connect(func() -> void:
 		hot[0] = true
@@ -1422,15 +1436,15 @@ func _build_imps_row(pg: Control, o: StreetOfferState, y: float) -> float:
 	var w: float = BNotebookLook.RIGHT_W / float(maxi(1, n))
 	for i in n:
 		var id: String = o.imps[i]
-		var chip: Button = _implant_chip(id, IMP_CHIP, sel_imp == id)
-		chip.position = Vector2(BNotebookLook.RIGHT_X + float(i) * w + (w - IMP_CHIP) * 0.5, y)
+		var chip: Button = _implant_chip(id, IMP_CHIP, sel_imp == id, IMP_NOTE_W if n == 1 else 0.0)
+		chip.position = Vector2(BNotebookLook.RIGHT_X + float(i) * w + (w - IMP_CHIP - (IMP_NOTE_W if n == 1 else 0.0)) * 0.5, y)
 		chip.pressed.connect(func() -> void: toggle_move("imp:" + id))
 		pg.add_child(chip)
 		items["imp:" + id] = chip
 		if i > 0:
 			BPenNote.attach(pg, "ImpOr%d" % i, PackedStringArray([tr("or").to_upper()]),
 				Vector2(BNotebookLook.RIGHT_X + float(i) * w, y + IMP_CHIP * IMP_OR_DY), IMP_OR_STEP)
-	return y + IMP_ROW_H
+	return y + (IMP_CHIP if n == 1 else IMP_ROW_H)
 
 
 ## A tier 3 site's UNIQUE pick (RewardRules.unique_roll): the options as stickers; returns the y under the row.
@@ -1582,7 +1596,7 @@ func _stash_page(box: Control) -> void:
 	var page: Control = BStashLook.torn_page(STASH_PAGE, 1)
 	page.rotation = 0.0
 	b.add_child(page)
-	var tag: VerbSticker = BVerb.sticker(tr("UPGRADE"), VerbSticker.Fill.BLUE)
+	var tag: VerbSticker = BVerb.sticker(tr("UPGRADE"), VerbSticker.Fill.BLUE, STASH_TAG_PX, STASH_TAG_TILT)
 	tag.name = "UpgradeSticker"
 	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tag.position = Vector2((STASH_PAGE.x - tag.size.x) * 0.5, STASH_PAGE.y * STASH_TAG_Y)

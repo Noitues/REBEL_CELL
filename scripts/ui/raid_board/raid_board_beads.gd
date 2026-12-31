@@ -41,6 +41,8 @@ const TICK_CLEAR := 1.5
 const TICK_REACH := 3.0
 ## And its tip stays so far from the middle of the next one (radii).
 const TICK_OFF := 1.35
+## With less room than this (radii, to its tip) there is no arrow.
+const TICK_LEAST := 1.7
 const BAR_THICK := 0.24
 const BAR_WIDE := 0.8
 ## The bolt beside the bead that POWER adds, and the light of it (bead sizes).
@@ -250,7 +252,7 @@ func below(on: CanvasItem, u: Dictionary, at: Vector2, r: float) -> void:
 
 
 ## Where unit `u` at `at` (px), `r` big, goes next, unless it is held.
-func next(on: CanvasItem, u: Dictionary, at: Vector2, r: float, mates: PackedVector2Array) -> void:
+func next(on: CanvasItem, u: Dictionary, at: Vector2, r: float, mates: PackedVector2Array, others: PackedVector2Array) -> void:
 	_turn()
 	var id := int(u["id"])
 	var held := _marks.held(u)
@@ -258,11 +260,11 @@ func next(on: CanvasItem, u: Dictionary, at: Vector2, r: float, mates: PackedVec
 		held = _was.get(id, held)
 	var free := _free_since(u)
 	if int(held["hold"]) <= 0 and int(u["next"]) >= 0 and _now["phase"] == "run" and not _marks.walking():
-		_tick(on, u, at, r, mates, clampf(free / look.number(&"HOLD_TICK_TURNS"), 0.05, 1.0) if free != INF else 1.0)
+		_tick(on, u, at, r, mates, others, clampf(free / look.number(&"HOLD_TICK_TURNS"), 0.05, 1.0) if free != INF else 1.0)
 
 
 ## Where unit `u` goes next: an arrow, or a bar when nobody gets in there. `open` = how far it has unfolded.
-func _tick(on: CanvasItem, u: Dictionary, at: Vector2, r: float, mates: PackedVector2Array, open: float) -> void:
+func _tick(on: CanvasItem, u: Dictionary, at: Vector2, r: float, mates: PackedVector2Array, others: PackedVector2Array, open: float) -> void:
 	var way := _marks.model.path([int(u["corner"]), int(u["next"])])
 	var d := (_marks.stage.pixel(way[1]) - _marks.stage.pixel(_marks.model.corners[int(u["corner"])])).normalized() * (-1.0 if int(u["back"]) > 0 else 1.0)
 	d = _marks._told(u).get("tick", d)
@@ -278,9 +280,11 @@ func _tick(on: CanvasItem, u: Dictionary, at: Vector2, r: float, mates: PackedVe
 		if past == was:
 			break
 	var goes := r * TICK_AT + past
-	for m in mates:  # nor does it touch the next one
-		if absf((m - at).cross(d)) < r * TICK_CLEAR and (m - at).dot(d) > past + r:
+	for m in others:  # nor does it touch the next one
+		if absf((m - at).cross(d)) < r * TICK_CLEAR and (m - at).dot(d) > past:
 			goes = minf(goes, (m - at).dot(d) - r * TICK_OFF)
+	if goes < past + r * TICK_LEAST:
+		return  # they stand shoulder to shoulder: the one before it says where to
 	var tip := at + d * goes
 	if Array(ticked).any(func(p: Vector2) -> bool: return p.distance_to(tip) < r):
 		return  # one arrow says it for all who go there

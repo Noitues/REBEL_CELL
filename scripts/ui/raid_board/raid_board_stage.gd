@@ -59,6 +59,8 @@ var _hush_left := 0.0
 ## How far, how wide and round what a cue has the city step back, for as long as it wants to.
 var _hush_goal := Vector4.ZERO
 var _hush_kept := false
+var _strike := Vector4.ZERO  # what was hit just now: x, z and reach of its light (world), what is left of it
+var _strike_fades := 1.0  # in so many seconds
 var _barred: RaidBoardShutWays  # and those nobody gets through
 var _ways: RaidBoardLitWays  # the streets that may take what is in hand
 var _ways_share := 0.0
@@ -69,6 +71,10 @@ var _sunk := Vector3.ZERO
 ## The room of the screen the raid keeps to (px at 1080p): less than all of it while panels stand there.
 var safe := Vector4.ZERO
 var bulk := 1.0
+## Warm lights in the street that parts put there and take away: key -> world x, z, how far each reaches (world units), how strong (as a fire's).
+var lamps: Dictionary = {}
+## Shots, and the light they throw.
+var gunfire: RaidBoardGunfire
 ## How else than usual the camera stands down in the street (degrees): turned by x, lower by y.
 var stand := Vector2.ZERO
 var _air := ColorRect.new()
@@ -135,6 +141,8 @@ func _init(p_look: RaidBoardLookData) -> void:
 	figures.bits = bits
 	figures.pulled.connect(effects.tug)  # JOIN (acts): the foam stretches as one pulls at it
 	_view.add_child(figures)
+	gunfire = RaidBoardGunfire.new(look)
+	_view.add_child(gunfire)
 	_view.add_child(bits)
 	_all(&"far_light", look.far_light)
 	_all(&"focus_fall", look.far_fall * look.metre)
@@ -146,6 +154,7 @@ func _init(p_look: RaidBoardLookData) -> void:
 	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"far_tone", look.asphalt)
 	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"road_half", look.road_lane)
 	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"lamp_step", look.lamp_step)
+	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"lamp_high", look.lamp_high)
 	for key: String in ["street", "plan"]:
 		(_mats[key] as ShaderMaterial).set_shader_parameter(&"asphalt", look.asphalt)
 		(_mats[key] as ShaderMaterial).set_shader_parameter(&"plan_fill", look.plan_fill)
@@ -191,6 +200,8 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2, near: CityNear = null) 
 	figures.lamps = mesher.lamps
 	works.open(model)
 	figures.clear()
+	gunfire.clear()
+	lamps.clear()
 	bits.clear()
 	stickers.clear()
 	unhush()
@@ -558,6 +569,28 @@ func hush_round(at: Vector2, reach: float, share: float) -> void:
 	_hush_kept = true
 
 
+## Something is hit at city point `at`: its light, of colour `tone`, falls on the street, the walls and whoever stands within `reach` metres and is gone
+## after `seconds`.
+func strike(at: Vector2, reach: float, tone: Color, seconds: float) -> void:
+	if Settings.reduce_effects or Settings.reduce_motion:
+		return
+	_strike = Vector4(at.x * look.metre, at.y * look.metre, reach * look.metre, 1.0)
+	_strike_fades = maxf(0.01, seconds)
+	figures.strike_color = tone
+	_all(&"strike_color", tone)
+	_all(&"strike", _strike)
+	figures.strike = _strike
+
+
+## The light of the last hit goes down.
+func _fade_strike(delta: float) -> void:
+	if _strike.w <= 0.0:
+		return
+	_strike.w = maxf(0.0, _strike.w - delta / _strike_fades)
+	_all(&"strike", _strike)
+	figures.strike = _strike
+
+
 ## The city comes back.
 func unhush() -> void:
 	if _hush_kept:
@@ -577,6 +610,8 @@ func _shadow(boxes: PackedVector4Array, ways: PackedVector4Array) -> void:
 func _process(delta: float) -> void:
 	works.seen = smoothstep(0.0, GATE_SEEN, near())
 	works.advance(delta)
+	gunfire.advance(delta)
+	_fade_strike(delta)
 	if _hush_kept:
 		var share := 1.0 if Settings.reduce_motion else 1.0 - exp(-delta * HUSH_FOLLOW / look.hush_in)
 		_hush = _hush.lerp(_hush_goal, share)
@@ -663,7 +698,10 @@ func reach_of(z: Dictionary) -> float:
 
 ## A fire lights each corner it burns on, as the flames reach it.
 func _glow(list: Array) -> PackedVector4Array:
-	var out := PackedVector4Array()
+	var out := gunfire.lights()
+	for lamp: Vector4 in lamps.values():
+		if out.size() < SPOTS:
+			out.append(lamp)
 	for z: Dictionary in list:
 		var from := model.corners[int(z["at"])]
 		for n: float in z["area"]:

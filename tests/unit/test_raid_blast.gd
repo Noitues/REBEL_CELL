@@ -138,7 +138,12 @@ func test_the_loop_of_a_wipeout_is_round_what_is_left() -> void:
 	assert_lt(loop.size.x, view.size.x * 0.35)
 	for id: int in view.stage.figures._states:
 		assert_false(loop.has_point(view.stage.pixel(view.stage.figures._states[id]["at"])), "%d is not in it" % id)
-	assert_gt(view.stage.bits.flying(), 0, "and the digits are still there")
+	assert_true(view.stage.figures._bodies.has(7), "the name lands on the bike, not on digits")
+	assert_true(loop.has_point(view.stage.camera.project((view.stage.figures._bodies[7].get_node("Model") as Node3D).global_transform * RaidBoardTumble.MIDDLE)), "and it lies in the loop")
+	assert_eq(view.stage.bits.flying(), 0)
+	_run_until(view, func() -> bool: return not view.stage.figures._bodies.has(7))
+	assert_gt(view.stage.bits.flying(), 0, "it goes to pieces after that")
+	assert_true(view.marks._named.visible, "under its name")
 
 
 ## However few pictures a second there are, it comes apart on the road and not in the air.
@@ -156,7 +161,7 @@ func test_the_bike_comes_apart_on_the_road_at_any_speed() -> void:
 			elif low < INF:
 				break
 			simulate(view, 1, tick)
-		assert_lt(low, 0.4, "%.3f s a picture" % tick)
+		assert_almost_eq(low, view.look.number(&"WIPE_LIES_HIGH"), 0.1, "%.3f s a picture" % tick)
 
 
 ## There is time to read the name before the camera leaves: a first time and a later one.
@@ -181,13 +186,15 @@ func test_the_bike_is_whole_until_it_lies_and_goes_then() -> void:
 	assert_true(bodies.has(7))
 	assert_lt((bodies[7].get_node("Model") as Node3D).global_transform.basis.y.y, 0.0, "upside down")
 	assert_true(blast.trails.has("7 1"))
-	_run_until(view, func() -> bool: return blast._t > blast._run["meets"][7] + blast._tumble.lands() + TICK * 2.0)
-	assert_false(bodies.has(7), "down: it comes apart")
+	_run_until(view, func() -> bool: return blast._t > blast._run["meets"][7] + blast._rests() + TICK * 2.0)
+	assert_true(bodies.has(7), "it lies there, broken but whole")
+	assert_eq(view.stage.bits.flying(), 0)
+	var at := (bodies[7].get_node("Model") as Node3D).global_position
+	simulate(view, 6, TICK)
+	assert_almost_eq((bodies[7].get_node("Model") as Node3D).global_position.distance_to(at), 0.0, 0.01, "and still")
+	_run_until(view, func() -> bool: return blast._t > blast._run["meets"][7] + blast._rests() + view.look.number(&"WIPE_LIES") + TICK * 2.0)
+	assert_false(bodies.has(7), "then it comes apart")
 	assert_gt(view.stage.bits.flying(), 0)
-	var body: Node3D = view.stage.figures._breaking[-1]["body"]
-	var was := body.position
-	simulate(view, 3, TICK)
-	assert_gt(body.position.distance_to(was), 0.1, "as it slides on")
 
 
 func test_two_bikes_go_one_after_the_other() -> void:
@@ -250,6 +257,55 @@ func _busy(view: RaidBoardView) -> RaidBoardBusy:
 	return null
 
 
+## A hit throws light on the street and on whoever stands there, for a moment; with less motion or fewer effects it does not.
+## The one who did it is whole in the picture, his gun down on the trap, until the scout goes to pieces; then he goes where he is by the rules.
+func test_who_set_off_the_trap_stays_at_it_while_the_name_is_read() -> void:
+	var view := _view("busy", 4)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	var part: RaidBoardBusy = _part(view, RaidBoardBusy)
+	view.show_frame(5)
+	assert_ne(_run_until(view, func() -> bool: return view.marks._named != null and view.marks._named.visible), -1.0)
+	var by: int = part._run["by"]
+	assert_ne(by, -1)
+	var body: Node3D = view.stage.figures._bodies[by]
+	var at := Vector2(body.position.x, body.position.z) / view.look.metre
+	var trap: Vector2 = (part._run["way"][part._run["us"][0]] as PackedVector2Array)[0]
+	assert_lt(at.distance_to(trap), part._high() * RaidBoardBusy.BY_IT, "within reach of the trap")
+	var feet := view.stage.pixel(at)
+	var body_px := view.stage.px(part._high())
+	assert_true(Rect2(Vector2.ZERO, view.size).encloses(Rect2(feet - Vector2(body_px * 0.4, body_px), Vector2(body_px * 0.8, body_px))), "head to feet")
+	_run_until(view, func() -> bool: return part._t > float(part._run["hits"][part._run["us"][0]]) + view.look.number(&"BUSY_STIFF") + RaidBoardBusy.GOES_ON + 0.1)
+	assert_true(view.stage.figures._bodies.has(by), "nothing happened to him")
+
+
+## Nobody stands before the bike as it lies.
+func test_the_foam_makes_room_for_a_wipeout() -> void:
+	var view := _view("wipeout", 7)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	var part: RaidBoardBlast = _part(view, RaidBoardBlast)
+	view.show_frame(8)
+	assert_ne(_run_until(view, func() -> bool: return view.marks._named != null and view.marks._named.visible), -1.0)
+	var end := part._end_of(part._run, part._run["us"][0])
+	for id: int in view.stage.figures._bodies:
+		if not (part._run["us"] as Array).has(id):
+			var body: Node3D = view.stage.figures._bodies[id]
+			assert_gt((Vector2(body.position.x, body.position.z) / view.look.metre).distance_to(end), view.look.number(&"WIPE_ROOM") * part._high() - 1.0)
+
+
+func test_a_hit_is_a_light() -> void:
+	var view := _view("first", 32)
+	view.stage.strike(Vector2(10, 20), 50.0, Palette.NO_TINT, 0.4)
+	assert_eq((view.stage._mats["road"] as ShaderMaterial).get_shader_parameter(&"strike"), view.stage.figures.strike)
+	assert_eq(view.stage.figures.strike.w, 1.0)
+	view.stage._process(0.2)
+	assert_almost_eq(view.stage.figures.strike.w, 0.5, 0.01)
+	view.stage._process(0.3)
+	assert_eq(view.stage.figures.strike.w, 0.0)
+	Settings.reduce_motion = true
+	view.stage.strike(Vector2(10, 20), 50.0, Palette.NO_TINT, 0.4)
+	assert_eq(view.stage.figures.strike.w, 0.0)
+
+
 func test_busy_hands_goes_from_the_other_trap_to_this_one() -> void:
 	for length: RaidBoardEvent.Length in [RaidBoardEvent.Length.FIRST, RaidBoardEvent.Length.LATER]:
 		var view := _view("busy", 4)
@@ -267,16 +323,21 @@ func test_busy_hands_goes_from_the_other_trap_to_this_one() -> void:
 		assert_true(view.stage.figures._bodies.has(0), "it works on while the spark comes")
 		_run_until(view, func() -> bool: return busy.trails.has("arc 0 0"))
 		assert_true(view.stage.figures._bodies.has(0), "and is there as it is hit")
-		_run_until(view, func() -> bool: return busy._bitten.is_empty())
-		assert_false(view.stage.figures._bodies.has(0), "then it is gone")
-		assert_eq(view.stage.stickers.own[138]["key"], RaidBoardBusy.SMALL, "and the trap is whole")
 		_run_until(view, func() -> bool: return view.marks._named != null and view.marks._named.visible)
+		assert_true(view.stage.figures._bodies.has(0), "the name lands on it as it stands in the arc")
+		assert_true(busy.trails.has("arc 0 0"))
+		assert_eq(view.stage.stickers.own[138]["key"], "hidden" + RaidBoardBusy.SMALL, "no sticker in the loop")
 		_assert_named_by_its_loop(view)
 		var loop: Rect2 = view.marks._loops_of(view.marks._circled())[0]
 		assert_true(loop.has_point(view.stage.pixel(view.model.corners[138])), "the loop holds the one we keep")
 		assert_false(loop.has_point(view.stage.pixel(view.model.corners[139])))
+		_run_until(view, func() -> bool: return not view.stage.figures._bodies.has(0))
+		assert_gt(view.stage.bits.flying(), 0, "then it goes to pieces")
+		assert_true(view.marks._named.visible, "under its name")
 		assert_ne(_run_until(view, func() -> bool: return not view.cues.running()), -1.0)
 		assert_signal_emit_count(view, "played_out", 1)
+		_run_until(view, func() -> bool: return busy._run.is_empty())
+		assert_false(String((view.stage.stickers.own.get(138, {}) as Dictionary).get("key", "")).begins_with("hidden"), "and the trap is seen again")
 
 
 func test_nobody_steps_on_the_trap_we_keep() -> void:
@@ -350,18 +411,35 @@ func test_backfire_throws_them_off_a_roadblock_that_stands() -> void:
 		_run_until(view, func() -> bool: return part._t > part._blast() + part._flip.takes * 0.6)
 		assert_true(view.stage.figures._bodies.has(2), "it flies")
 		assert_true(part.flames.burns())
-		_run_until(view, func() -> bool: return part._t > part._lands() + 0.1)
-		assert_false(view.stage.figures._bodies.has(2) or view.stage.figures._bodies.has(3), "both are gone as it lands")
+		_run_until(view, func() -> bool: return part._t > part._rests() + 0.1)
+		assert_true(view.stage.figures._bodies.has(2) and view.stage.figures._bodies.has(3), "it lies there and burns")
+		var roof: Vector3 = (view.stage.figures._bodies[2].get_node("Model") as Node3D).global_transform.basis.y
+		assert_gt(Vector2(roof.x, roof.z).dot(part._eye()), 0.0, "its roof with the square looks to the camera")
 		assert_gt((part._run["ends"] as Vector2).distance_to(wall), stood.distance_to(wall) + 20.0, "away from the roadblock")
 		assert_true(view.stage.props.walls.standing.has(90), "which stands")
 		_run_until(view, func() -> bool: return view.marks._named != null and view.marks._named.visible)
 		_assert_named_by_its_loop(view)
-		assert_true((view.marks._loops_of(view.marks._circled())[0] as Rect2).has_point(view.stage.pixel(part._run["ends"])), "the loop holds what is left of them")
+		assert_true((view.marks._loops_of(view.marks._circled())[0] as Rect2).has_point(view.stage.pixel(part._run["ends"])), "the loop holds it")
+		assert_true(view.stage.figures._bodies.has(2), "the name lands on it")
+		_run_until(view, func() -> bool: return part._t > part._rests() + view.look.number(&"FLIP_LIES") + 0.1)
+		assert_false(view.stage.figures._bodies.has(2) or view.stage.figures._bodies.has(3), "then both go to pieces")
+		assert_true(view.marks._named.visible, "under the name")
 		assert_ne(_run_until(view, func() -> bool: return not view.cues.running()), -1.0)
 		assert_signal_emit_count(view, "played_out", 1)
 
 
 # --- SPILL ----------------------------------------------------------------------------------
+
+## Wheels to the camera and saddle away it would look as if it stood: it always falls the other way.
+func test_a_fallen_bike_has_its_saddle_to_the_camera() -> void:
+	var lay := RaidBoardLaydown.new(RaidBoardView.LOOK)
+	var eye := Vector2(0.6, 0.8)
+	for k in 8:
+		var way := Vector2.RIGHT.rotated(k * PI * 0.25 + 0.1)
+		var how := RaidBoardLaydown.fallen(way, eye)
+		var saddle := lay.place(lay.stops(), 0.0, how).basis * Vector3.UP
+		assert_gt((Vector2(way.y, -way.x) * saddle.x + way * saddle.z).dot(eye), 0.3, "%d" % k)
+
 
 func test_a_bike_goes_down_on_its_side_and_never_leaves_the_road() -> void:
 	var lay := RaidBoardLaydown.new(RaidBoardView.LOOK)

@@ -249,8 +249,22 @@ func test_every_room_to_choose_says_what_it_is() -> void:
 	for id: String in options:
 		assert_has(words.on_show(), id)
 	assert_eq(_view.overlay.tags, {}, "no tag says it a second time")
+	assert_false(_view.overlay.target_said, "the last room cannot be chosen yet: the pencil says it")
 	assert_eq(RoomWords.word_of("fight"), "FIGHT")
 	assert_eq(RoomWords.word_of("rest"), "REST")
+
+
+func test_words_shrink_where_the_rooms_stand_close() -> void:
+	var words := _view.overlay.get_node(^"RoomWords") as RoomWords
+	assert_eq(words._room_for([] as Array[String]), 1.0)
+	var ids: Array[String] = []
+	for id: String in _view.run_state()["options"]:
+		if _view.overlay.sticker_pos(id).is_finite():
+			ids.append(id)
+	var k := words._room_for(ids)
+	assert_between(k, RoomWords.LEAST, 1.0)
+	if not ids.is_empty():
+		assert_eq(words._room_for([ids[0], ids[0]] as Array[String]), RoomWords.LEAST, "two rooms in one place: as small as words get")
 
 
 func test_every_campaign_site_has_a_stretch_of_street_of_its_own() -> void:

@@ -132,6 +132,68 @@ func test_in_at_a_window_the_hall_is_the_fights_place() -> void:
 	assert_eq(view.room_now(), (view.rig as HelixRouteRig).halls[id])
 
 
+func test_a_room_with_a_lock_stays_bare_of_its_own_things_and_the_lock_tells_a_story() -> void:
+	var hall := WorldRoom.alone(RoomMaterial.FIGHT_KIND, false, "solace")
+	add_child_autofree(hall)
+	var full := hall.hall.mesh.get_faces().size()
+	var lock := RoomLock.hang_in(hall, 16.0 / 9.0, false)
+	var bare := hall.hall.mesh.get_faces().size()
+	assert_lt(bare, full)
+	hall.set_bare(false)  # the camera's hall is opened anew while the lock hangs in it
+	assert_eq(hall.hall.mesh.get_faces().size(), bare)
+	lock.take_down()
+	assert_eq(hall.hall.mesh.get_faces().size(), full, "its things are back when the lock has gone")
+	var seen: Array[int] = []
+	for of: Array in [["router", false], ["router", true], ["server_rack", false]]:
+		var kit := LockKit.new()
+		RoomStory.lay(kit, of[0], of[1], Vector2(3.66, 3.56), 2.6, Color.WHITE)
+		var n := kit.commit().get_faces().size()
+		assert_does_not_have(seen, n, "every kind of room has its own")
+		seen.append(n)
+
+
+func test_what_stands_beside_the_wheel_has_its_light_only_without_one() -> void:
+	var hall := WorldRoom.alone(RoomMaterial.FIGHT_KIND, false, "solace")
+	add_child_autofree(hall)
+	var lock := RoomLock.hang_in(hall, 16.0 / 9.0, false)
+	var given := func() -> float: return float(lock.get("_beside").get_instance_shader_parameter(&"given"))
+	lock.shut(0.0)
+	assert_eq(given.call(), 1.0, "on the way in")
+	lock.shut(1.0)
+	assert_lt(given.call(), 0.41, "the wheel hangs there")
+	var fought: float = given.call()
+	lock.put(LockTake.rest(StreetRouteConfigData.shipped().rooms["lock"]["take"]))
+	assert_almost_eq(float(given.call()), fought, 0.001)
+	lock.take_down()
+
+
+func test_from_afar_the_powers_stand_in_one_column_and_none_over_another() -> void:
+	var view := await _stand_after(2)
+	view.powers.look_at(0.0, true)
+	view.powers._since = INF
+	view.powers.lay()
+	var last := Rect2()
+	for i in range(HelixPowers.LENGTHS - 1, -1, -1):
+		var w := view.powers._pencil.word_of("power%d" % i)
+		assert_not_null(w)
+		var now := Rect2(w.position, PencilSet.word_size(w.text, w.text_step) * w.scale)
+		assert_false(now.intersects(last), w.text)
+		if last.has_area():
+			assert_almost_eq(now.position.x, last.position.x, 1.0)
+		last = now
+
+
+func test_the_shops_page_lies_over_the_rooms_own_alley() -> void:
+	var view := await _stand_after(2)
+	var id := String(_options().filter(func(o: String) -> bool: return view.climb().rooms()[o]["kind"] == "mainframe")[0])
+	view.select(id)
+	view.select(id)
+	assert_eq(_game.gs.c.screen, BCampaignState.SCREEN_SAFE)
+	assert_not_null((view.rig as HelixRouteRig).halls[id].alley)
+	assert_null(_game.view.find_child("SeamSign", true, false), "it brings none of its own")
+	assert_eq(_game.view.modulate.a, 1.0)
+
+
 func test_before_the_crown_the_last_room_shuts_and_its_lock_is_the_fights() -> void:
 	var view := await _stand_after(_last())
 	var crown := String(_options()[0])

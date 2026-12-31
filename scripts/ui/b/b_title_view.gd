@@ -595,7 +595,7 @@ func press_default_verb() -> void:
 
 # --- MORE actions ------------------------------------------------------------------------------
 
-## Options over the title (the kit's settings panel); closing it brings the title back.
+## Options over the title: the same spread of the notebook as in PAUSE (OptionsSpread); closing it brings the title back.
 func show_options() -> void:
 	if _busy():
 		return
@@ -606,12 +606,7 @@ func show_options() -> void:
 	var centre := CenterContainer.new()
 	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(centre)
-	var panel := SettingsPanel.new(true)
-	panel.context = tr("TITLE")
-	box.add_theme_constant_override("margin_top", ceili(panel.sticker_rise()))
-	panel.max_height = size.y - panel.sticker_rise() - PAGE_MARGIN.y * 2.0
-	panel.max_width = size.x - PAGE_MARGIN.x * 2.0
-	panel.show_section(panel.section)
+	var panel := OptionsSpread.new()
 	panel.closed.connect(close_options)
 	centre.add_child(panel)
 	_margin.visible = false

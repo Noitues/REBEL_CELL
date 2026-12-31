@@ -43,6 +43,8 @@ var _r := 0.0
 var _down := 0.0  # the hall's camera looks a little under the wall's middle: a ring that stands off the wall hangs so much lower (BU)
 var _px := 0.0  # BU of a px at `ref_h` when the camera stands
 var _energy := 1.0
+## What stands along its side walls (`_dress`).
+var _beside: MeshInstance3D
 var _door_was := 0
 
 
@@ -164,7 +166,14 @@ func put(s: Dictionary) -> void:
 		_rig.set_room_walked(room, walked)
 	_mat.set_shader_parameter(&"door_open", _way() / _wall.x)  # after the rig, which has its own door in there
 	_mat.set_shader_parameter(&"energy", energy)  # and a hall's most: an open store shines past it
+	quiet(1.0 - ours)
 	put_light(s)
+
+
+## While there is a wheel (`k` 1) the things beside it stand back: nothing may pull the eye off it. With no wheel they have all their light.
+func quiet(k: float) -> void:
+	if _beside != null:
+		_beside.set_instance_shader_parameter(&"given", lerpf(1.0, float((_cfg["story"] as Dictionary)["beside_wheel"]), k))
 
 
 ## The way in: the door stands open (0) and shuts with the ring on it (1). Heavy: it tears loose and runs into its stop.
@@ -173,6 +182,7 @@ func shut(k: float) -> void:
 	for i in _leaves.size():
 		_leaves[i].position.x = (-1.0 if i == 0 else 1.0) * _way()
 		_seat(_leaves[i])
+	quiet(k)
 	_mat.set_shader_parameter(&"door_open", _way() / _wall.x)
 
 
@@ -399,19 +409,16 @@ func _half_face(side: float) -> ArrayMesh:
 	return mesh
 
 
-## The room's own things stand along its side walls, out of the way of the door: cabinets with their small lights, a duct, cables.
+## The things along its side walls, out of the way of the door: what was done here (`RoomStory`), and a duct under the ceiling.
 func _dress(depth: float) -> void:
 	var kit := LockKit.new()
 	var prop := _rgb(StreetRouteConfigData.shipped().rooms["prop"])
 	var solid := StreetRoomKit.Surface.PROP
+	var is_node: Dictionary = _view.data.rooms().get(room, {}) if _view != null else {}
+	RoomStory.lay(kit, _hall.kind if _hall != null else String(is_node.get("kind", "")), _hall.is_elite() if _hall != null else bool(is_node.get("elite", false)), _wall, depth, prop)
 	for side: float in [-1.0, 1.0]:
-		for i in 3:
-			var tall := _wall.y * (0.46 + 0.09 * posmod(i * 2 + (1 if side > 0.0 else 0), 3))
-			var z := depth * (0.16 + 0.24 * i)
-			kit.box(Vector3(side * _wall.x * 0.465, tall * 0.5, z), Vector3(_wall.x * 0.07, tall, depth * 0.17), prop, solid)
 		kit.box(Vector3(side * _wall.x * 0.44, _wall.y * 0.90, depth * 0.5), Vector3(_wall.x * 0.07, _wall.y * 0.07, depth), prop, solid)
-		kit.box(Vector3(side * _wall.x * 0.485, _wall.y * 0.45, 0.05), Vector3(0.05, _wall.y * 0.9, 0.05), prop, solid)
-	_mesh(kit, self)
+	_beside = _mesh(kit, self)
 
 
 ## The lamp over the door: a hood with a hot tube under it, hung on two rods just over the ring, so that the fight has it in the picture.

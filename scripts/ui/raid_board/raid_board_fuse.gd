@@ -103,6 +103,19 @@ func drop(n: int) -> void:
 		_pages.append(Vector2(1.0 - _shown / _all, -0.12 * i))
 
 
+## The last `n` sheets that are gone lie on the stack still: somebody comes for them, they do not burn.
+func keep(n: int) -> void:
+	_left += n
+	_pages.resize(maxi(0, _pages.size() - n))
+	queue_redraw()
+
+
+## Those are taken away now.
+func give(n: int) -> void:
+	_left -= n
+	queue_redraw()
+
+
 ## Sets the next `n` sheets alight: what the choice the player points at would burn.
 func set_alight(n: int) -> void:
 	_alight = n

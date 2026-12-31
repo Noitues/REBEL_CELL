@@ -11,7 +11,9 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	Settings.by_mouse = false
 	Motion.force_live = _live
+	Settings.by_mouse = false  # the clicks set it
 	RunManager.reset()
 	RunManager.scene_switching_enabled = true
 
@@ -30,7 +32,7 @@ func test_no_sticker_or_halo_is_cut_off() -> void:
 	var menu := PauseMenu.new()
 	add_child_autofree(menu)
 	await wait_process_frames(3)
-	menu.offer_restarts("FIGHT", true)
+	menu.offer_restart()
 	await wait_process_frames(2)
 	for b: Control in menu._stickers:
 		assert_true((b.get_parent() as Control).get_global_rect().encloses(b.get_global_rect().grow(PauseMenu.PEEL_ROOM)), "%s with its peel" % b.name)

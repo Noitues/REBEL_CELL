@@ -164,6 +164,7 @@ sticky_fly = 2
 twins = PackedInt32Array(1, 2, 3)
 wire_cool = PackedInt32Array(10, 8, 6)
 out_worth = 15
+wall_worth = 10
 talents = [ExtResource("200"), ExtResource("201"), ExtResource("202"), ExtResource("203"), ExtResource("204"), ExtResource("205"), ExtResource("206"), ExtResource("207"), ExtResource("208"), ExtResource("209"), ExtResource("210"), ExtResource("211"), ExtResource("212"), ExtResource("213"), ExtResource("214"), ExtResource("215"), ExtResource("216"), ExtResource("217"), ExtResource("218"), ExtResource("219"), ExtResource("220"), ExtResource("221"), ExtResource("222"), ExtResource("223"), ExtResource("224"), ExtResource("225"), ExtResource("226"), ExtResource("227")]
 minors = Dictionary[String, String]({"SHOT": "JAM", "W_TRACER": "JAM", "SIGNAL": "JAM", "W_SPIKE": "FOAM", "W_EDGE": "FOAM", "STEADY": "FOAM", "DEEP": "FOAM", "W_ACID": "FIRE", "W_FUSE": "FIRE", "REDLINE": "FIRE", "SHORTF": "FIRE", "STAR": "DARK", "SKEET": "DARK", "DMG": "DARK", "W_PATCH": "TRUCK", "W_SANDBAG": "TRUCK", "TANK": "TRUCK", "REACH": "DMZ", "W_RIG": "TRUCK", "FRESH": "DARK", "FAR": "JAM", "RETOOL": "FIRE", "W_RELAY": "DMZ", "W_TRIGGER": "DMZ", "W_TILL": "DMZ"})
 minor_more = Dictionary[String, int]({"JAM": 5, "FOAM": 5, "FIRE": 6, "DARK": 5, "TRUCK": 3, "DMZ": 3})

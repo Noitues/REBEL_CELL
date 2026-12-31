@@ -263,14 +263,11 @@ func test_the_photos_are_of_the_picture() -> void:
 	assert_true(end.photos(null, [])[0].has("caption"), "without a picture there are the words")
 
 
-func test_a_fight_and_the_campaign_can_be_started_again_from_the_pause() -> void:
+func test_the_campaign_can_be_started_again_out_of_a_fight() -> void:
 	_put(1, _at(BCampaignState.SCREEN_FIGHT))
 	_start()
 	_title().press_continue()
 	await _landed()
-	var here := WorldPanels.place()
-	assert_eq(here.restart_word, "FIGHT")
-	assert_true(here.restart_fight.is_valid())
 	WorldPanels.first_of(&"restart_campaign").call()
 	await _landed()
 	assert_eq(game.gs.c.seed, SEED)

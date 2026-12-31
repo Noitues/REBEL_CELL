@@ -1,13 +1,12 @@
 class_name PauseMenu
 extends Control
 ## PAUSE: a spread of the cell's notebook, the same book as CREW and HQ (designer 31 Dec 2026; docs/storyboards/PORT_PANELS.md). Left page: RESUME,
-## OPTIONS, CODEX. Right page: the restart rows of the place that opened it, QUIT TO MAIN MENU, QUIT TO DESKTOP. Every sticker has its key in marker
+## OPTIONS, CODEX. Right page: RESTART THE CAMPAIGN where there is one, QUIT TO MAIN MENU, QUIT TO DESKTOP. Every sticker has its key in marker
 ## beside it. It never changes the game itself: it asks the campaign to be saved, and sends signals. Look: PauseLook.
 
 signal resumed
 signal quit_to_title
-## The second press on a restart row (`offer_restarts`).
-signal restart_fight_pressed
+## The second press on RESTART THE CAMPAIGN (`offer_restart`).
 signal restart_campaign_pressed
 
 ## `func() -> bool`: saves the campaign before the player leaves for the title or the desktop (PanelPlace.save).
@@ -36,6 +35,9 @@ const PEEL_ROOM := 5.0
 static func book_size() -> Vector2:
 	return NotebookLook.shared().book_rect.size
 
+## The two ways out, under START AGAIN when there is that.
+var _leave: Control
+
 
 func _init() -> void:
 	custom_minimum_size = book_size()
@@ -63,9 +65,15 @@ func _init() -> void:
 	PauseSpread.pen(left, "Down with the Oligarchy!", look.motto_at, look.pen_px)
 	_row(left, "Options", "OPTIONS", VerbSticker.Fill.WHITE, look.place_px, look.options_at, KEY_O, show_options)
 	_row(left, "Codex", "CODEX", VerbSticker.Fill.WHITE, look.place_px, look.codex_at, KEY_X, show_codex)
-	PauseSpread.head(right, "LEAVE", look.leave_at, look.head_px)
-	_row(right, "QuitMain", "QUIT TO MAIN MENU", VerbSticker.Fill.WHITE, look.row_px, look.leave_rows, KEY_M, quit_to_main)
-	var quit := _row(right, "Quit", "QUIT TO DESKTOP", VerbSticker.Fill.WHITE, look.row_px, look.leave_rows + Vector2(0, look.row_step), KEY_Q, confirm_quit)
+	_leave = Control.new()
+	_leave.name = "Leave"
+	_leave.size = right.size
+	_leave.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_leave.position = look.again_at - look.leave_at  # on top of the page until something can be started again
+	right.add_child(_leave)
+	PauseSpread.head(_leave, "LEAVE", look.leave_at, look.head_px)
+	_row(_leave, "QuitMain", "QUIT TO MAIN MENU", VerbSticker.Fill.WHITE, look.row_px, look.leave_rows, KEY_M, quit_to_main)
+	var quit := _row(_leave, "Quit", "QUIT TO DESKTOP", VerbSticker.Fill.WHITE, look.row_px, look.leave_rows + Vector2(0, look.row_step), KEY_Q, confirm_quit)
 	_aside(quit, "Come back soon")
 
 
@@ -119,44 +127,27 @@ func _relabel() -> void:
 
 # --- starting again ----------------------------------------------------------------------------
 
-## The red warnings of the restart rows and the signal each sends; the row pressed once, or -1.
-var _restart_notes: Array[Label] = []
-var _restart_signals: Array[Signal] = []
-var _restart_armed := -1
+## The red warning under the row; it shows after the first press.
+var _restart_note: Label
 
 
-## Puts the restart rows on top of the right page: RESTART THIS `word` (FIGHT or RAID; "" for none) and, with `campaign`, RESTART THE CAMPAIGN.
-## Each wants two presses: the first shows its red note and takes the other's back.
-func offer_restarts(word: String, campaign: bool) -> void:
-	if word == "" and not campaign:
-		return
+## Puts RESTART THE CAMPAIGN on top of the right page. It wants two presses: the first shows its red note.
+func offer_restart() -> void:
+	_leave.position = Vector2.ZERO
 	PauseSpread.head(_panel.right_page, "START AGAIN", look.again_at, look.head_px)
-	if word != "":
-		_restart_row("RestartFight", "RESTART THIS %s" % word, KEY_G, restart_fight_pressed)
-	if campaign:
-		_aside(_restart_row("RestartCampaign", "RESTART THE CAMPAIGN", KEY_S, restart_campaign_pressed), "same seed")
+	var b := _row(_panel.right_page, "RestartCampaign", "RESTART THE CAMPAIGN", VerbSticker.Fill.WHITE, look.row_px, look.again_rows, KEY_S, _press_restart)
+	_aside(b, "same seed")
+	_restart_note = NotebookPieces.pen("Press again: this campaign is gone then", look.warn_px, 0.0, NotebookLook.shared().red_pen)
+	_restart_note.name = "RestartCampaignNote"
+	_restart_note.position = b.position + look.warn_at
+	_restart_note.visible = false
+	_panel.right_page.add_child(_restart_note)
 
 
-func _restart_row(p_name: String, word: String, key: Key, sends: Signal) -> VerbSticker:
-	var i := _restart_notes.size()
-	var b := _row(_panel.right_page, p_name, word, VerbSticker.Fill.WHITE, look.row_px, look.again_rows + Vector2(0, look.row_step * i), key, _press_restart.bind(i))
-	var warn := NotebookPieces.pen("Press again: what you did since is gone", look.warn_px, 0.0, NotebookLook.shared().red_pen)
-	warn.name = p_name + "Note"
-	warn.position = b.position + look.warn_at
-	warn.modulate.a = 0.0
-	_panel.right_page.add_child(warn)
-	_restart_notes.append(warn)
-	_restart_signals.append(sends)
-	return b
-
-
-func _press_restart(i: int) -> void:
-	if _restart_armed == i:
-		_restart_signals[i].emit()
-		return
-	_restart_armed = i
-	for k in _restart_notes.size():
-		_restart_notes[k].modulate.a = 1.0 if k == i else 0.0
+func _press_restart() -> void:
+	if _restart_note.visible:
+		restart_campaign_pressed.emit()
+	_restart_note.visible = true
 
 
 # --- leaving -----------------------------------------------------------------------------------

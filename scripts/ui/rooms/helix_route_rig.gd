@@ -10,6 +10,7 @@ const OUTLINE := 40
 var halls: Dictionary[String, WorldRoom] = {}
 ## The run begins before the gate: the street that runs at it is in the picture and has to stand first.
 var on_street := false
+var _square: HelixSquare
 var _glow: HelixGlow = null
 var _pane: MeshInstance3D = null
 var _signs: Array[HelixSign] = []
@@ -44,6 +45,8 @@ func _raise() -> void:
 	var metre := world.look.metre
 	_glow = HelixGlow.new(world.core, metre)
 	world.add_place(_glow)
+	_square = HelixSquare.new(world.core, metre)
+	world.add_place(_square)
 	_hang_signs()
 	_close_crown()
 	for id: String in room_ids():
@@ -133,7 +136,7 @@ func _open_seen() -> void:
 func _exit_tree() -> void:
 	close_hall()
 	if not _left:
-		_put_out(world, halls.values(), _signs, _glow, _pane)
+		_put_out(world, halls.values(), _signs, [_glow, _square], _pane)
 	halls.clear()
 	_signs.clear()
 
@@ -151,11 +154,11 @@ func leave_standing() -> Callable:
 		world.create_tween().tween_method(func(k: float) -> void: world.set_glow(k, float(lamp["bloom"]), float(lamp["from"])), 1.0, 0.0, GLOW_GOES)
 	else:
 		world.set_glow(0.0, 0.0, 1.0)
-	return _put_out.bind(world, halls.values(), _signs.duplicate(), _glow, _pane)
+	return _put_out.bind(world, halls.values(), _signs.duplicate(), [_glow, _square], _pane)
 
 
-static func _put_out(at: World, rooms: Array, signs: Array, glow: Node3D, pane: MeshInstance3D) -> void:
-	for n: Variant in rooms + signs + [glow]:
+static func _put_out(at: World, rooms: Array, signs: Array, lights: Array, pane: MeshInstance3D) -> void:
+	for n: Variant in rooms + signs + lights:
 		if is_instance_valid(n):
 			(n as Node).queue_free()
 	if not is_instance_valid(at):

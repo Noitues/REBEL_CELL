@@ -42,6 +42,9 @@ extends Resource
 ## The paint of each doctrine: six colours, two doctrines each, the stencil tells them apart.
 @export var paint_of := {"discipline": "blue", "ghost": "violet", "hardline": "amber", "leak": "teal", "open_source": "lime", "scorched": "orange",
 	"entrench": "blue", "early_warning": "violet", "supply_lines": "amber", "black_budget": "teal", "deep_bench": "lime", "safehouse": "orange"}
+## What a free place glows in under the pointer while a piece is held: the colour of its paint, and how strongly.
+@export var paint_glow: Dictionary[String, Color] = {}
+@export_range(0.0, 1.0) var glow := 0.62
 ## How many places the painted wheel has.
 @export var wheel_places := 8
 ## The painted wedges (tools/hq_table/bake_wedges.gd): where the wheel's middle lies in each picture, and the wheel's radius there.
@@ -141,6 +144,10 @@ extends Resource
 ## The label-maker strips with the numbers: where the row starts, the gap, the height, the letters, and how askew each lies.
 @export var strips_at := Vector2(18, 12)
 @export var strip_gap := 14.0
+## Beside an open book they stand one below the other: where, how far apart, and how large.
+@export var strips_beside := Vector2(5, 96)
+@export var strips_down := 46.0
+@export_range(0.0, 1.0) var strips_small := 0.72
 @export var strip_high := 38.0
 @export var strip_px := 24
 ## How askew a new one lies when a number changes.

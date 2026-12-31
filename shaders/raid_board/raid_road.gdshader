@@ -22,6 +22,7 @@ uniform vec4 crossing; // a JAM's: world x, z, how far its road is wet, and whet
 uniform vec2 signal; // where its traffic light begins in the wet (metres from the middle, to the right and towards the camera)
 uniform vec3 signal_tone : source_color = vec3(0.0); // what it shows
 uniform float signal_lit = 0.0; // 0: it is out
+uniform float lamp_high = 24.0; // metres
 uniform vec4 stands[12]; // units (world x, z, reach): no lamp post hides one
 varying vec3 at;
 
@@ -62,6 +63,9 @@ void fragment() {
 		for (int i = 0; i < 12; i++) {
 			if (stands[i].z <= 0.0) continue;
 			vec3 q = at - eye * ((at.y - stands[i].z * 0.55) / eye.y); // where this point is seen against a unit
+			vec2 foot = UV * metre - eye.xz * (-stands[i].z * 0.55 / eye.y), head = foot - eye.xz * (lamp_high * metre / eye.y); // and where all of its post is
+			vec2 up = head - foot;
+			if (distance(foot + up * clamp(dot(stands[i].xy - foot, up) / dot(up, up), 0.0, 1.0), stands[i].xy) < stands[i].z * 0.85) discard; // no stump of it is left in the foam
 			if (at.y > stands[i].z * 0.55 && distance(q.xz, stands[i].xy) < stands[i].z * 0.85) discard;
 		}
 	}
@@ -181,4 +185,5 @@ void fragment() {
 	vec3 seen = col * (kind == LAMP ? 1.0 : rb_focus(at.xz) * rb_hush(at.xz) * rb_dropped(at.xz)) * mix(1.0, 0.35, dark * (1.0 - min(torch, 1.0))) * mix(vec3(1.0), torch > 1.1 ? vec3(14.0, 14.5, 14.0) : torch > 0.9 ? vec3(5.8, 6.1, 6.6) : (torch > 0.4 ? vec3(2.9, 3.1, 3.6) : vec3(1.4, 1.5, 1.7)), step(0.1, torch) * stuff);
 	if (kind != LAMP && stuff > 0.5) seen = rb_cap(seen, torch > 1.1 ? 0.75 : 0.33);
 	ALBEDO = mix(seen + rb_fire(at.xz, rc_time(TIME)) * 0.5, rb_burning(seen, at.xz, rc_time(TIME)) + (at.y > 0.4 ? vec3(0.0) : rb_mirrored(at.xz, normalize(INV_VIEW_MATRIX[2].xz), rc_time(TIME))), stuff);
+	ALBEDO += (min(seen, vec3(0.2)) * 3.0 + 0.05) * rb_struck(at, vec3(0.0, 1.0, 0.0)) * stuff;
 }

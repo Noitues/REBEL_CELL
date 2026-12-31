@@ -119,6 +119,8 @@ func test_a_doctrine_is_put_on_root_and_the_city_is_back() -> void:
 	_game.gs.cell_step()
 	_game.refresh()
 	Motion.force_live = true
+	_view().signs.hot = CityViewModel.HOME
+	assert_eq(_view().signs.word_at().size(), 1, "CHOOSE stands beside the sign under the pointer")
 	_view().waiting_pressed.emit(CityViewModel.HOME)
 	var hq := _game.overlay as HqTable
 	assert_not_null(hq)
@@ -132,4 +134,6 @@ func test_a_doctrine_is_put_on_root_and_the_city_is_back() -> void:
 	assert_true(_game.gs.c.doc.has(FREE))
 	await _until(func() -> bool: return _game.overlay == null)
 	assert_eq(_view().model.choices, 0)
+	_view().signs.hot = CityViewModel.HOME  # the pointer rests where it was
+	assert_eq(_view().signs.word_at().size(), 0, "nothing is to be chosen there any more")
 	await _until(func() -> bool: return not _view().marks.hq_away)

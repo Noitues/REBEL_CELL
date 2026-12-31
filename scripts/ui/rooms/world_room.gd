@@ -114,9 +114,9 @@ func _build(bay: AABB, p_kind: String, elite: bool, corp_id: String) -> void:
 	add_child(reveal)
 
 
-## The hall without the things that stand in it (`bare`: the fight's lock brings its own), or with them.
+## The hall without the things that stand in it (`bare`: the fight's lock brings its own), or with them; while a lock hangs in it it stays bare.
 func set_bare(bare: bool) -> void:
-	hall.mesh = StreetRoomKit.build_mesh(_room, kind, _elite, RoomMaterial.color_of(kind, _elite), _kit_look(), true, bare)
+	hall.mesh = StreetRoomKit.build_mesh(_room, kind, _elite, RoomMaterial.color_of(kind, _elite), _kit_look(), true, bare or has_lock)
 
 
 func _kit_look() -> Dictionary:
@@ -206,7 +206,7 @@ func _open_wall(o: Dictionary) -> void:
 func show_alley(key: String, page: Vector2, pixels: Vector2i) -> void:
 	if alley != null or not (rest.get("opening", {}) as Dictionary).has("alley"):
 		return
-	alley = RoomPicture.of_alley(key, page, pixels)
+	alley = RoomPicture.of_alley(key, page, pixels, Vector2(rest["opening"]["sign"][0], rest["opening"]["sign"][1]))
 	add_child(alley)
 	_mat.set_shader_parameter(&"view_tex", alley.get_texture())
 

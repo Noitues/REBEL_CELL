@@ -98,8 +98,11 @@ func test_a_won_run_is_told_and_then_it_is_asked_where_the_runner_stays() -> voi
 	assert_not_null(_page().sign_of(&"back"))
 	var out := _page().facts.lost_by_moving()
 	assert_gt(out.size(), 0, "who moves in starts from there")
-	for place in out:
-		assert_true(_page().facts.name_of(place) in _page()._says.text)
+	_page().sign_of(&"move_in").mouse_entered.emit()
+	assert_true(_page()._says.visible)
+	assert_eq(_page().round.view.marks.loses, out, "their lamps are out while MOVE IN is pointed at")
+	_page().sign_of(&"move_in").mouse_exited.emit()
+	assert_eq(_page().round.view.marks.loses, [] as Array[int])
 	_page().sign_of(&"move_in").pressed.emit()
 	assert_eq(_game.gs.c.adv, {})
 	assert_false(_page().asking())
@@ -119,17 +122,22 @@ func test_a_won_run_is_told_and_then_it_is_asked_where_the_runner_stays() -> voi
 	assert_not_null(_game.gs.c.street, "the next run")
 
 
-## HQ and MARKET stand beside the hand with the credits; HQ has the keys while it is open.
+## HQ and MARKET are stickers over the hand; the table of notebooks has the keys while it is open. The HQ tab and its key lead to the same table.
 func test_hq_and_market_are_doors_of_the_city() -> void:
 	var view := _page().round.view
-	assert_true(view.hand.doors)
-	for door in 2:
-		view._press(view.hand._tab(door).get_center())
+	assert_eq(view.hand.tab_at(view.hand._tab(1).get_center()), -1)
+	for door: StringName in [&"hq", &"market"]:
+		_page().sign_of(door).pressed.emit()
 		assert_not_null(_game.overlay, "HQ, the table of notebooks")
 		assert_false(view.choice.market, "the hand stays the people")
 		assert_false(view.is_processing_unhandled_key_input())
 		_game._close_overlay()
 		assert_true(view.is_processing_unhandled_key_input())
+	WorldPanels.layer().toggle(&"hq")
+	assert_false(WorldPanels.layer().standing(), "not the ARCHIVE")
+	assert_not_null(_game.overlay)
+	WorldPanels.layer().toggle(&"hq")
+	assert_null(_game.overlay, "the same key closes it")
 
 
 ## PAUSE, HQ and CREW wait until the city has told what the run brought.
@@ -163,12 +171,16 @@ func test_a_raid_that_was_called_is_played_from_the_city_and_back() -> void:
 	assert_not_null(_page(), "the city, not the raid's page")
 	assert_eq(_page().round.view.model.places(), [] as Array[int])
 	assert_false(_page().round.view.model.raid.is_empty())
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return _page().raid.trip != null, 60.0), "its streets are found")
+	var way: PackedVector2Array = _page().round.view.model.raid["way"]
+	assert_gt(way.size(), 2, "the map shows the way they really take")
 	var page := _page()
 	page.sign_of(&"raid").pressed.emit()
 	assert_true(page.holds(), "the raid has the city")
 	assert_null(page.sign_of(&"raid"), "and nothing else can be pressed")
 	var raid := page.raid
 	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return raid.trip != null and raid.trip.coming != null, 60.0), "it is announced")
+	assert_eq(page.round.view.model.raid["way"], way, "the same one as before DEFEND")
 	raid.trip.coming.to_the_posts.emit()
 	var home := [false]
 	page.raid_done.connect(func() -> void: home[0] = true)
