@@ -286,6 +286,8 @@ func test_what_the_cell_took_lies_in_the_roster_as_tickets() -> void:
 	book.setup(gs)
 	assert_eq(book.find_children("Ticket_*", "", true, false).size(), 3)
 	assert_eq(book.find_children("Untaken_*", "", true, false).size(), BRosterBook.DEEDS_FREE - 3)
+	gs.c.stn_at[who.id] = "A1"
+	assert_eq(book.where_words(who), "AT " + String(taken[2]["name"]), "and so is a post")
 	assert_eq((book.find_child("Tally_NETRUNS", true, false) as TallyRow).count, 7)
 	for k: String in ["GUNNER", "HACKER"]:
 		gs.add_op(k, gs.roll_set(PackedStringArray([k]))[0])

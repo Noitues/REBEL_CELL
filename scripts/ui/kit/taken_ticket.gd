@@ -7,7 +7,8 @@ var fact: Dictionary
 var look := NotebookLook.shared()
 
 
-## What the cell took, the newest first: {id, name, kind, cs, who (the operative's id), ours}. Names and signs are the city's.
+## What the cell took, the newest first: {id, name, kind, cs, who (the operative's id), ours}. Names and signs are the city's; two sites that share a
+## district there, taken by the same person, are one ticket "x2".
 static func taken(gs: BCampaignSession) -> Array[Dictionary]:
 	var places := BCityPage.places()
 	var out: Array[Dictionary] = []
@@ -17,10 +18,26 @@ static func taken(gs: BCampaignSession) -> Array[Dictionary]:
 			continue
 		var place: Dictionary = places.get(CityCampaign.place_of(id).x, {})
 		var by := gs.crew_book.won_by[id]
-		out.append({"id": id, "name": String(place.get("name", s["name"])).to_upper(), "kind": String(place.get("kind", "")), "who": by,
+		out.append({"id": id, "name": called(gs, id), "kind": String(place.get("kind", "")), "who": by,
 			"cs": String(gs.crew_book.person(by).get("cs", "")).to_upper(), "ours": String(s["state"]) == "claimed", "at": int(s["claimedAt"])})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["at"] > b["at"] if a["at"] != b["at"] else String(a["id"]) < String(b["id"]))
-	return out
+	var told: Array[Dictionary] = []
+	for f in out:
+		var same := told.filter(func(t: Dictionary) -> bool: return t["name"] == f["name"] and t["who"] == f["who"] and t["ours"] == f["ours"])
+		if same.is_empty():
+			told.append(f)
+		else:
+			same[0]["times"] = int(same[0].get("times", 1)) + 1
+	for f in told:
+		if f.has("times"):
+			f["name"] = "%s x%d" % [f["name"], f["times"]]
+	return told
+
+
+## Campaign site `id` as the city calls it, in capitals.
+static func called(gs: BCampaignSession, id: String) -> String:
+	var place: Dictionary = BCityPage.places().get(CityCampaign.place_of(id).x, {})
+	return String(place.get("name", gs.c.site(id).get("name", ""))).to_upper()
 
 
 ## Lays as many of `facts` on `page` inside `room` as there is space for, in rows, each a little askew. How many lie there. Up to `places` in all are

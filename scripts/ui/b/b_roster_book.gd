@@ -377,7 +377,8 @@ func is_out(o: BOperativeState) -> bool:
 func where_words(o: BOperativeState) -> String:
 	if is_out(o):
 		return "OUT: %s" % gs.c.street.name.to_upper()
-	return BHqWhy.tr_fmt(TextDb.mark("AT %s"), [String(gs.c.station_of(o.id)).to_upper()])
+	var post := gs.c.station_of(o.id)
+	return "AT " + (post if post == BCampaignState.HQ else TakenTicket.called(gs, post))
 
 
 ## The health of `o`: as it is now while they are out; else what they set out with. With the four-wedge fight both are on that fight's scale.
