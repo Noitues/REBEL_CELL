@@ -1,5 +1,9 @@
 # Reports of the raid-clock helper, newest first
 
+## 02 ROADBLOCK FOR GOOD is built (WIP, 2228183ac)
+Left still: the truck is in the side of the container, its tail stands high, its bonnet is still flat. Right still: the tail has come down, the bonnet stands up before the windscreen, the container is bent in and pushed (scrape marks show it). Dust only behind the container, bits to both sides of the nose, no lamp post before it, the trooper stands clear.
+The container no longer lands on the cab: it lands, and the truck drives into it. `test_raid_above` 27 of 27 alone. The whole raid set has not run yet. Stills: `films/round5/after/02a, 02b` beside `before`; 01b CRUSH is new too (wider line). Next: 04 SPILL.
+
 ## 2026-12-31, 19:35: MUTINY and CRUSH built (WIP)
 
 Stills at the same places as `before/`: `films/round5/after/09a 09b` (MUTINY), `01a 01b` (CRUSH).
