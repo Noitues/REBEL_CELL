@@ -811,7 +811,7 @@ func _doom(before: Dictionary, f: Dictionary) -> void:
 		var from := model.corners[int(stood[id]["corner"])]
 		if stage.near() > 0.5:
 			from = _spots.get(id, from)
-		_doomed.append({"unit": stood[id], "from": from, "to": from, "t": 0.0, "hit": look.drop_seconds if box >= 0 else 0.0, "boxed": box >= 0, "far": false})
+		_doomed.append({"unit": stood[id], "from": from, "to": from, "t": 0.0, "hit": stage.props.boxes.takes if box >= 0 else 0.0, "boxed": box >= 0, "far": false})
 		if box < 0 and stage.near() > 0.5:
 			for p in parts:
 				var falls := p.falls(stood[id], f)
@@ -877,7 +877,11 @@ func _break(q: Dictionary) -> void:
 	if stage.near() > 0.5 and stage.figures.break_up(int(u["id"]), u["kind"], _tint(u), look.crushed if q["boxed"] else 1.0, q.get("falls", {})):
 		return
 	var r := look.unit_px * k() / stage.px(1.0) * look.metre
-	stage.bits.burst(stage.bits.of_symbol(u["kind"], _world(q["to"]), r, stage.figures.facing, _tint(u), int(u["id"])), r * look.symbol_bit_high, r * look.symbol_bit_far)
+	var spots := stage.bits.of_symbol(u["kind"], _world(q["to"]), r, stage.figures.facing, _tint(u), int(u["id"]))
+	if q["boxed"]:  # out from under it, all at the blow
+		for spot in spots:
+			spot["after"] = 0.0
+	stage.bits.burst(spots, r * look.symbol_bit_high, r * look.symbol_bit_far * (look.number(&"MAP_BITS_FAR") if q["boxed"] else 1.0))
 
 
 func _world(p: Vector2) -> Vector3:

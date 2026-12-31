@@ -34,6 +34,10 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-12-31 — Raid board: what our sites do, on the map
+- A container without a named combo comes down on the map in 1.3 s (board site_powers): the yard's marker beats, its crane light turns to the street, the shadow opens, it lands at 0.7. One from an OVERPASS has the overpass as its marker and no beam (`RaidBoardSites`, `raid_shots/above.tres`).
+- On the map every container is a sign of its own: green as all that is ours, ribbed where a roadblock is striped, larger, across its street. The box itself is seen only from close by. Where somebody is left at the corner it came down at, the sign lies further into the street.
+
 ### 2026-12-31 — Raid board: foam that reads as foam
 - Foam is round bubbles in clusters on greater heads, pale mint on top; at its edges round flat lobes thin out and single bubbles lie beyond them, nothing pointed. Up close the great heads have facets, and small round bubbles sit in threes in the folds between them and at their feet; their open tops stay bare. One mesh and one shader for FOAM, WIPEOUT, CRUSH, BOOMERANG and FLASHOVER.
 - It comes up to the hips of what is tall (trooper, commander) and stays low and wide open round everything else, or it would bury them (`foam_knee`, `foam_hollow`; low ones: `raid_foam.gdshader`). A container presses it down as it lands (`DROP_PRESSES` in `raid_shots/above.tres`), not before. Its shadow lies on the street, the foam and the machines themselves (`rb_dropped` in `raid_board.gdshaderinc`), no sheet in the air.

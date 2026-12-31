@@ -232,3 +232,58 @@ func test_the_shadow_of_a_container_lies_on_what_is_under_it_until_it_is_down() 
 	assert_gt((road.get_shader_parameter(&"drop_way") as PackedVector4Array)[0].z, 0.0)
 	boxes.advance(1.0)
 	assert_eq((road.get_shader_parameter(&"drop_way") as PackedVector4Array)[0].z, 0.0, "it stands")
+
+
+func test_the_yard_answers_first_then_its_container_comes_down_on_the_map() -> void:
+	for how: String in ["plays", "press", "reduce"]:
+		Settings.reduce_motion = how == "reduce"
+		var view := _open("site_freight", 3)
+		var sites: RaidBoardSites = view._parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardSites)[0]
+		var boxes := view.stage.props.boxes
+		view.show_frame(4)
+		assert_false(view.at_event(), "it stays on the map")
+		assert_eq(RaidBoardSites.site_of(view.model, view.model.frames[4], "container", Vector2.ZERO), 3, "CRANE YARD")
+		if how == "plays":
+			assert_gt(view.marks.beat_of(3) + float(view.marks._beats.has(3)), 0.0)
+			var took := 0.0
+			var down := INF
+			var broke := INF
+			while view.cues.running() and took < 3.0:
+				simulate(view, 1, 0.02)
+				took += 0.02
+				if float(boxes.down[38]["t"]) <= 0.0:
+					down = minf(down, took)
+				if view.marks._doomed.is_empty():
+					broke = minf(broke, took)
+				assert_eq(view.stage.near(), 0.0)
+			assert_almost_eq(down, 0.7, 0.05)
+			assert_almost_eq(broke, 0.7, 0.05, "who is under it breaks at the blow")
+			assert_almost_eq(took, 1.3, 0.06)
+		elif how == "press":
+			simulate(view, 5, 0.02)
+			assert_true(view._part_pressed(), "the press was for it")
+			simulate(view, 1, 0.02)
+			assert_false(view.cues.running())
+			assert_lte(float(boxes.down[38]["t"]), 0.0, "it lies there")
+			assert_true(view.marks._doomed.is_empty())
+			assert_false(view._part_pressed(), "the next one is not")
+		else:
+			assert_lte(float(boxes.down[38]["t"]), 0.0, "it lies there")
+			assert_true(sites._lit.has(3), "its marker is lit")
+			simulate(view, 25, 0.02)
+			assert_true(sites._lit.is_empty())
+	Settings.reduce_motion = false
+
+
+func test_a_container_from_an_overpass_has_the_overpass_as_its_marker() -> void:
+	var view := _open("grid", 4)
+	var model := view.model
+	assert_eq(RaidBoardSites.overpass_of(model, model.frames[4], model.frames[5]), 7)
+	assert_true(RaidBoardDrops.has_left(model, 47), "somebody is left at that corner")
+	view.event.off = true
+	view.show_frame(5)
+	assert_eq(view.marks._beats.size(), 0, "no yard answers")
+	var sites: RaidBoardSites = view._parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardSites)[0]
+	assert_eq(sites._feature, 7)
+	assert_gt(sites._place(47)[0].distance_to(view.stage.pixel(model.corners[RaidBoardDrops.end_of(model, 47)])), view.look.unit_px * view.marks.k(), "clear of them")
+	assert_eq(RaidBoardSites.overpass_of(_model("site_freight"), _model("site_freight").frames[3], _model("site_freight").frames[4]), -1)
