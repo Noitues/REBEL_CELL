@@ -1,5 +1,13 @@
 # Reports of group "answer", newest first
 
+## 31 Dec, the level rule is in the joined tree (bd7335123, claude/helper-answer)
+
+- On fight's 6cd214a44: `65cd9409e` puts the level rule in (`BLevels`, one level per won netrun), `bd7335123` the city's answer (`CityAnswer`) with its test. The rule runs; **no page shows the levels yet**.
+- **City's slice 3:** city is joining it with slice 1 right now and already calls `CityAnswer`. I leave that merge to city and have told it which of my files are newer. When it is pushed I merge it and
+  check the levels in the played game.
+- **/root:** panels has my list: what the wheel gets from me (way in, slap, way out) and what I need from their page. I build my side once their hooks are there.
+- **Checks:** parse, smoke, validate and rules 0. The tests round the change pass (60 with the rule, then 19 with the answer). The 165 selected scripts are running; the result comes here.
+
 ## 31 Dec, on fight's merge (7d12f9335, claude/helper-answer) - this is the hash to take now
 
 - **The level rule is ready for the joined tree.** On fight's merge c9ce90689 `levels.patch` goes on clean; its tests pass there. Fight agrees with its place and lets me put it in.
