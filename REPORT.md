@@ -8,6 +8,8 @@ Your messages of 03:16 and 04:17 reached me only at 04:36.
 
 **Can the branch be merged now?** Yes. Hub batch 20 is merged in and the only conflict (DECISIONS.md) is settled. Nothing in the game opens the live raid yet; only the lab does.
 
+**Checks of this merge:** 443 of 444 selected tests pass. The failing one came with the hub: `test_anim_r6_rules` misses `Settings.by_mouse` (since 505762bc7) in `Settings.snapshot()`, and the hub's own head still has it. Before the merge (`b11d8e36f`): 402 of 403; `test_raid_live` failed once and passed alone, because the folded corner of a roadblock sometimes has no area (`raid_board_hand_marks.gd:35`), which Godot reports as an error. Both lie in cityraid's files; I have written to them.
+
 **R1, a raid from the first post to its end, runs whole in Godot.** By chapter of RAID_RULES.md:
 
 | Chapter | State |
