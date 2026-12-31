@@ -25,6 +25,14 @@ static func book_size() -> Vector2:
 const CREW_PHOTO_W := 100.0
 const CREW_CELL := Vector2(128.0, 300.0)
 const CREW_TOP := 24.0
+## A person's cell on the crew page at most (px; four to a page are narrower), the photo's share of it, BENCH and SELL (px of their words, the place
+## of each), the words below them (px) and the room left free at the foot of the page for BACK.
+const MATE_W := 166.0
+const MATE_PHOTO := 0.88
+const MATE_VERB_PX := 17.0
+const MATE_VERB_H := 46.0
+const MATE_PX := 15
+const MATE_FOOT := 62.0
 const PAGE_PAD := Vector2(24.0, 18.0)
 const HEAD_H := 44.0
 ## The operative's spread: the big photo's width, the notes' left edge, the weapons' post-it, the weapons' top, the implants' top,
@@ -195,15 +203,19 @@ func _crew_pages() -> void:
 	for page in [_book.left_page, _book.right_page]:
 		var pg: Control = page
 		var cols: int = maxi(1, mini(per_page, floori(pg.size.x / CREW_CELL.x)))
-		var x0: float = (pg.size.x - cols * CREW_CELL.x) * 0.5
+		var wide: float = minf(MATE_W, floorf(pg.size.x / cols))
+		var x0: float = (pg.size.x - cols * wide) * 0.5
+		var top: float = PAGE_PAD.y + HEAD_H + CREW_TOP
+		var room := Vector2(wide, (pg.size.y - top - MATE_FOOT) / maxf(1.0, ceilf(per_page / float(cols))))
 		for n in per_page:
 			if i >= slots:
 				break
-			var origin := Vector2(x0 + (n % cols) * CREW_CELL.x, PAGE_PAD.y + HEAD_H + CREW_TOP + (n / cols) * CREW_CELL.y)
+			@warning_ignore("integer_division")
+			var origin := Vector2(x0 + (n % cols) * room.x, top + (n / cols) * room.y)
 			if i < crew.size():
-				pg.add_child(_crew_cell(crew[i], origin, i))
+				pg.add_child(_crew_cell(crew[i], origin, room))
 			else:
-				pg.add_child(_empty_cell(origin, i))
+				pg.add_child(_empty_cell(origin, i, room.x))
 			i += 1
 	_back_sticker(false)
 	if not gs.archive.lost.is_empty():
@@ -310,18 +322,19 @@ func health_words(o: BOperativeState) -> String:
 	return BHqWhy.tr_fmt(TextDb.mark("HP %d"), [full])
 
 
-func _crew_cell(o: BOperativeState, origin: Vector2, idx: int) -> Control:
+func _crew_cell(o: BOperativeState, origin: Vector2, room: Vector2) -> Control:
 	var cell := Control.new()
 	cell.name = "Crew_%d" % o.id
 	cell.position = origin
-	cell.size = CREW_CELL
+	cell.size = room
 	cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var ph: Control = NotebookPieces.photo(o.cls, o.cs, o.cs.to_upper(), CREW_PHOTO_W, o.id, _tilt(o.id))
-	ph.position = Vector2((CREW_CELL.x - CREW_PHOTO_W) * 0.5, 8.0)
+	var photo_w: float = room.x * MATE_PHOTO
+	var ph: Control = NotebookPieces.photo(o.cls, o.cs, o.cs.to_upper(), photo_w, o.id, _tilt(o.id))
+	ph.position = Vector2((room.x - photo_w) * 0.5, 8.0)
 	cell.add_child(ph)
 	var y: float = ph.position.y + ph.size.y + 8.0
 	for ln in [_class_name(o.cls).to_upper() + "  " + BHqWhy.tr_fmt(TextDb.mark("LV%d"), [o.lv]), "OUT" if is_out(o) else where_words(o)]:
-		var l: Label = NotebookPieces.pen(String(ln), 14, CREW_CELL.x - 12.0)
+		var l: Label = NotebookPieces.pen(String(ln), MATE_PX, room.x - 12.0)
 		l.position = Vector2(8.0, y)
 		cell.add_child(l)
 		y += l.size.y + 2.0
@@ -340,21 +353,21 @@ func _crew_cell(o: BOperativeState, origin: Vector2, idx: int) -> Control:
 	cell.add_child(hit)
 	# PRS2: ACTIVE (fights in a raid) or BENCH (does not), a sticker to switch it, and SELL with its price
 	var benched: bool = gs.is_benched(o.id)
-	var tag: Label = NotebookPieces.pen(health_words(o) if is_out(o) else tr("BENCH") if benched else tr("ACTIVE"), 15, CREW_CELL.x - 12.0)
+	var tag: Label = NotebookPieces.pen(health_words(o) if is_out(o) else tr("BENCH") if benched else tr("ACTIVE"), MATE_PX, room.x - 12.0)
 	tag.name = "Tag_%d" % o.id
 	tag.position = Vector2(8.0, y)
 	cell.add_child(tag)
 	y += tag.size.y + 4.0
-	var sw: VerbSticker = BVerb.sticker(tr("FIELD") if benched else tr("BENCH"), VerbSticker.Fill.YELLOW, 12.0)
+	var sw: VerbSticker = BVerb.sticker(tr("FIELD") if benched else tr("BENCH"), VerbSticker.Fill.YELLOW, MATE_VERB_PX)
 	sw.name = "Move_%s_%d" % ["field" if benched else "bench", o.id]
 	var swm: String = "%s:%d" % ["field" if benched else "bench", o.id]
 	sw.set_meta("move", swm)
 	sw.lock_outside = true
 	sw.disabled = not gs.crew_why(swm.get_slice(":", 0), str(o.id)).is_empty()
 	sw.pressed.connect(func() -> void: intent.emit(swm))
-	BVerb.seat(sw, Vector2(0.0, y), Vector2(58.0, 34.0))
+	BVerb.seat(sw, Vector2(0.0, y), Vector2(room.x * 0.46, MATE_VERB_H))
 	cell.add_child(sw)
-	var sl: VerbSticker = BVerb.sticker("%s +%d" % [tr("SELL"), gs.sell_price(o)], VerbSticker.Fill.WHITE, 12.0)
+	var sl: VerbSticker = BVerb.sticker("%s +%d" % [tr("SELL"), gs.sell_price(o)], VerbSticker.Fill.WHITE, MATE_VERB_PX)
 	sl.name = "Move_sell_%d" % o.id
 	var slm: String = "sell:%d" % o.id
 	sl.set_meta("move", slm)
@@ -363,17 +376,53 @@ func _crew_cell(o: BOperativeState, origin: Vector2, idx: int) -> Control:
 	var who: String = o.cs.to_upper()
 	var price: int = gs.sell_price(o)
 	sl.pressed.connect(func() -> void: _ask_sell(who, price, slm))
-	BVerb.seat(sl, Vector2(58.0, y), Vector2(68.0, 34.0))
+	BVerb.seat(sl, Vector2(room.x * 0.46, y), Vector2(room.x * 0.54, MATE_VERB_H))
 	cell.add_child(sl)
+	_known(cell, o, y + MATE_VERB_H + 8.0)
 	return cell
 
 
+## What is known of `o`, in pen from `y` down as far as the cell has room: weapons with their stars, talents, traits.
+func _known(cell: Control, o: BOperativeState, y: float) -> void:
+	var parts: Array = [["WEAPONS", _arms(o)], ["TALENTS", Array(o.tal).map(_talent_name)], ["TRAITS", Array(o.traits).map(_talent_name)]]
+	for part: Array in parts:
+		var words: Array = part[1]
+		if words.is_empty():
+			continue
+		var head: Label = NotebookPieces.pen(part[0], MATE_PX, 0.0, NotebookLook.shared().grey_pen)
+		var l: Label = NotebookPieces.pen(", ".join(PackedStringArray(words)), MATE_PX, cell.size.x - 12.0)
+		l.name = "Known_%s" % part[0]
+		if y + head.size.y + l.size.y > cell.size.y:
+			head.free()
+			l.free()
+			return
+		head.position = Vector2(8.0, y)
+		l.position = Vector2(8.0, y + head.size.y - 2.0)
+		cell.add_child(head)
+		cell.add_child(l)
+		y = l.position.y + l.size.y + 6.0
+
+
+## The weapons `o` carries, with their stars where they have more than one.
+func _arms(o: BOperativeState) -> Array:
+	var out: Array = []
+	var stars: Array = o.sst if o.sst is Array else []
+	for j in o.starters.size():
+		var st: int = int(stars[j]) if j < stars.size() and stars[j] != null else 1
+		out.append(_weapon_name(o.starters[j]) + (" " + BHqLook.stars(st) if st > 1 else ""))
+	for kp: Dictionary in o.keep:
+		var st2: int = int(kp.get("st", 1))
+		out.append(_weapon_name(String(kp["k"])) + (" " + BHqLook.stars(st2) if st2 > 1 else ""))
+	return out
+
+
 ## A crew place with nobody in it: a dotted outline the size of a photo, nothing written.
-func _empty_cell(origin: Vector2, idx: int) -> Control:
+func _empty_cell(origin: Vector2, idx: int, wide: float) -> Control:
+	var photo_w: float = wide * MATE_PHOTO
 	var c := Control.new()
 	c.name = "Empty_%d" % idx
-	c.position = origin + Vector2((CREW_CELL.x - CREW_PHOTO_W) * 0.5, 8.0)
-	c.size = Vector2(CREW_PHOTO_W, CREW_PHOTO_W * 1.3)
+	c.position = origin + Vector2((wide - photo_w) * 0.5, 8.0)
+	c.size = Vector2(photo_w, photo_w * 1.3)
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var look: NotebookLook = NotebookLook.shared()
 	c.draw.connect(func() -> void:
