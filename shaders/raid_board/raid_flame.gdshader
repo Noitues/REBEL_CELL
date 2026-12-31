@@ -53,7 +53,7 @@ void vertex() {
 	float hot_last = in_last && since_last > 0.0 ? 1.0 - smoothstep(peak.x, peak.y, since_last) : 0.0;
 	float high = max(blast * hot, last_blast * hot_last * (1.0 - 0.9 * smoothstep(0.35, 0.9, far_last / max(last.z, 0.001))));
 	hot = max(hot, hot_last);
-	heart = (in_boom && since > 0.0 && since < 0.17 && far < boom.z * white) ? 1.0 : 0.0;
+	heart = (in_boom && since > 0.0 && since < 0.22 && far < boom.z * white) ? 1.0 : 0.0;
 	float map = smoothstep(0.55, 0.8, bulk);
 	young = 1.0 - (of_car && INSTANCE_CUSTOM.x <= 0.0 ? smoothstep(0.1, 0.18, past) : smoothstep(0.04, 0.1, past));
 	strong = 1.0 - smoothstep(0.2, flare.x, past);

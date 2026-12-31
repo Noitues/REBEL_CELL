@@ -65,7 +65,7 @@ void vertex() {
 	float eaten = burnt < 0.0 ? -1.0 : burnt - comes;
 	blaze = far < boom.z && burnt > blow ? 1.0 - smoothstep(peak.x * 0.7, peak.x, burnt - blow) : 0.0;
 	if (far_last < last.z && burnt > blow_last) blaze = max(blaze, 1.0 - smoothstep(peak.x * 0.7, peak.x, burnt - blow_last)); // it runs along the foam
-	heart = blaze > 0.0 && burnt - blow < 0.1 && far < boom.z * white ? 1.0 : 0.0;
+	heart = blaze > 0.0 && burnt - blow < 0.22 && far < boom.z * white ? 1.0 : 0.0;
 	heat = eaten <= 0.0 ? 0.0 : clamp(eaten / 0.75, 0.0, 1.0);
 	ahead = eaten >= 0.0 || burnt < 0.0 ? 1000.0 : -eaten * 150.0; // metres, as fast as it mostly runs
 	float least = mix(1.0, lump, close * (1.0 - flat_one));
