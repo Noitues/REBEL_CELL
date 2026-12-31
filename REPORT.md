@@ -1,4 +1,6 @@
-# e5e9d4491: FINISHED (31 December)
+# ed832be0d: FINISHED (31 December)
+
+(It replaces e5e9d4491, which was finished too: one small mend more.)
 
 Hub batch 18 (e97eec75) is merged. It is ready to join.
 
@@ -6,7 +8,7 @@ Hub batch 18 (e97eec75) is merged. It is ready to join.
 - **STEP stays clear** of the sprung sticker, tested at 1280 and 1920. Film `bh3_step_clear.mp4`.
 - **KEEP NOTHING** as in the browser. Three rows of CURRENT.md changed.
 - **The late, hard raid:** `raid_late.json`, 71 frames, four crew, five traps and the roadblock, three groups, a commander, up to 22 enemies out. Film `bh3_late.mp4`. It plays through to its end.
-- **Tests:** 16 scripts (252 tests) on the final code, 0 failing; schema smoke passes. The full suite was not run.
+- **Tests:** 16 scripts of the raid on e5e9d4491 (252 tests), and the 8 that the last mend touches run again on this hash (160 tests): 0 failing; schema smoke passes. The full suite was not run.
 - **My mistake:** `bh3_late.mp4` first went up with 20 MB, over the limit of 15. It is replaced; the large one stays in the history of this branch.
 
 **What cannot be read at a glance** (table L1-L7 in `docs/storyboards/raid/PLAYED_BY_HAND.md`, picture `films/late_crowd.png`). For Walls:
@@ -14,9 +16,9 @@ Hub batch 18 (e97eec75) is merged. It is ready to join.
 2. The small number: which symbol does it count?
 3. Violet = walking back the wrong way, and nothing says so.
 
-Mine, small, not mended yet: the yellow ring covers symbols (L4), the route breaks at the crew's beacon (L5), the group's ring lies on a roadblock (L6), a laid trap's sticker under STEP after a container (L7).
+Mine: L7 (a laid trap's sticker under STEP) is mended, film `bh3_l7.mp4`. L4 (the yellow ring covers symbols), L5 (the route breaks at the crew's beacon) and L6 (the group's ring lies on a roadblock) are not. They are in `raid_board_marks.gd`, where Walls works on the symbols, and L4 depends on their size.
 
-**Question:** shall I mend L4-L7 now, or wait for the new symbols of Walls? I would do L5-L7 now and L4 with the symbols, and begin so unless you say otherwise.
+**Question:** I would do L4-L6 once the new symbols of Walls are on the hub. Until then I have nothing open. Is that right for you, or shall I do L5 and L6 before?
 
 ---
 
