@@ -4,13 +4,17 @@ extends Control
 ## pointed at. The window under a word is what is pressed: its corner peels when the room is hovered, it slams when the room is taken.
 
 const WORDS := {"rack": "TARGET", "event": "EVENT", "fight": "FIGHT", "elite": "ELITE", "shop": "SHOP"}
+const RACK := "RACK"
 const FILLS := {"fight": VinylSticker.Fill.PINK, "elite": VinylSticker.Fill.RED, "rack": VinylSticker.Fill.RED, "shop": VinylSticker.Fill.YELLOW}
 ## Lettering at 1280x720 (px), its lean, and the air to the sign beside it in radii of that sign.
 const LETTERS := 28
 const LEAN := -3.0
 const AIR := 1.3
+const AIR_TARGET := StreetRouteOverlay.TARGET_SHARE + 0.25  # past the pencil's ring
 const PAGE_H := 720.0
 
+## Rooms that say something of their own: id -> word.
+var own: Dictionary[String, String] = {}
 var _overlay: StreetRouteOverlay = null
 var _words: Dictionary = {}
 var _hot := ""
@@ -25,6 +29,15 @@ func _init(overlay: StreetRouteOverlay) -> void:
 ## The word for a room of `kind` (the overlay's kinds).
 static func word_of(kind: String) -> String:
 	return String(WORDS.get(kind, kind.replace("_", " ").to_upper()))
+
+
+## What room `id` says. Only the last rack of a run is its target.
+func says(id: String) -> String:
+	if own.has(id):
+		return own[id]
+	var kind := _overlay.kind_name(id)
+	var graph := _overlay.data.run_graph
+	return RACK if kind == "rack" and StreetRouteRules.layer_of(graph, id) < int(graph["layers"]) else word_of(kind)
 
 
 ## The rooms that have their word on show now.
@@ -48,6 +61,7 @@ func _process(_delta: float) -> void:
 		visible = _overlay != null and not _overlay.intro
 		return
 	var now := on_show()
+	_overlay.target_said = now.any(func(id: String) -> bool: return _overlay.kind_name(id) == "rack")
 	for id: String in _words.keys():
 		(_words[id] as Control).visible = id in now
 	for id in now:
@@ -56,7 +70,7 @@ func _process(_delta: float) -> void:
 		s.visible = at.is_finite()
 		if s.visible:
 			var r := _overlay.sticker_radius()
-			s.place_center((at + Vector2(r * AIR + s.body_rect.size.x * 0.5, 0.0)).round())
+			s.place_center((at + Vector2(r * (AIR_TARGET if _overlay.kind_name(id) == "rack" else AIR) + s.body_rect.size.x * 0.5, 0.0)).round())
 	if _hot != _overlay.focus:
 		if _words.has(_hot):
 			(_words[_hot] as VinylSticker).set_state(VinylSticker.State.REST)
@@ -66,7 +80,7 @@ func _process(_delta: float) -> void:
 
 
 func _word(id: String) -> VinylSticker:
-	var word := word_of(_overlay.kind_name(id))
+	var word := says(id)
 	if not _words.has(id):
 		var made := VinylSticker.new()
 		made.name = "Word"

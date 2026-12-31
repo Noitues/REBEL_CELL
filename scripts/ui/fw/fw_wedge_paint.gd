@@ -26,6 +26,8 @@ const INK := "#0b0a10"
 const MIST_ANCHOR_DEG := -3.4     ## mist icon slot = P(RA.icon, a - 3.4)
 const PAPER_ALPHA_MIN := 127
 const BBOX_PAD := 4.0
+## How far round the sector the paper's torn edge can reach (px): nothing is painted beyond.
+const NEAR_PAD := 12.0
 
 
 ## Number of wedge bakes run so far (the bake-on-change rule: tests watch it, a redraw must never move it).
@@ -123,7 +125,9 @@ static func bake(centre: Vector2, angle_deg: float, type_: String, p_seed: int, 
 		rgb[i * 3] = base.r
 		rgb[i * 3 + 1] = base.g
 		rgb[i * 3 + 2] = base.b
+	var near: PackedInt32Array = _near(centre, a0, half_cut, r_in_cut, r_out_cut, off, w, h)
 	var lut: Dictionary = FwKit.pixels("textures/blob_lut.png")
+	var lut_w: int = int(lut["w"])
 	var lut_cfg: Dictionary = FwKit.json("textures/blob_lut.json")
 	var r_min: int = int(lut_cfg.get("r_min", 8))
 	var r_max: int = int(lut_cfg.get("r_max", 80))
@@ -146,10 +150,12 @@ static func bake(centre: Vector2, angle_deg: float, type_: String, p_seed: int, 
 			alpha = 0.55 + rng.randf() * 0.3
 		var ri3: int = clampi(roundi(rad), r_min, r_max)
 		var reach: int = int(ceilf(rad * 2.2))
+		var x_from: int = maxi(int(bc.x) - reach - off.x, 0)
+		var x_to: int = mini(int(bc.x) + reach - off.x, w)
 		for y in range(maxi(int(bc.y) - reach - off.y, 0), mini(int(bc.y) + reach - off.y, h)):
-			for x in range(maxi(int(bc.x) - reach - off.x, 0), mini(int(bc.x) + reach - off.x, w)):
+			for x in range(maxi(x_from, near[y * 2]), mini(x_to, near[y * 2 + 1])):
 				var dd: int = int((Vector2(float(off.x + x) + 0.5, float(off.y + y) + 0.5) - bc).length())
-				if dd >= int(lut["w"]):
+				if dd >= lut_w:
 					continue
 				var ba: float = _px(lut, dd, ri3 - r_min, 0) * alpha
 				if ba <= 0.0:
@@ -196,10 +202,13 @@ static func bake(centre: Vector2, angle_deg: float, type_: String, p_seed: int, 
 	paper_a.resize(w * h)
 	var paint_a := PackedByteArray()
 	paint_a.resize(w * h)
-	var i4: int = 0
-	var i1: int = 0
+	var bare: int = paper_col.r8 << 0 | paper_col.g8 << 8 | paper_col.b8 << 16
+	for i in w * h:
+		rgba.encode_u32(i * 4, bare)
 	for y in h:
-		for x in w:
+		var i1: int = y * w + near[y * 2]
+		var i4: int = i1 * 4
+		for x in range(near[y * 2], near[y * 2 + 1]):
 			var pw := Vector2(float(off.x + x) + 0.5, float(off.y + y) + 0.5)
 			var ux: int = off.x + x
 			var uy: int = off.y + y
@@ -247,6 +256,24 @@ static func bake(centre: Vector2, angle_deg: float, type_: String, p_seed: int, 
 	var img := Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, rgba)
 	return {"image": img, "off": off, "w": w, "h": h, "rgba": rgba, "paper": paper_a, "paint": paint_a,
 			"centre": centre, "angle_deg": angle_deg, "type": type_}
+
+
+## For every row of the bake the first pixel that can carry paper or paint, and the one after the last: 2 a row.
+static func _near(centre: Vector2, a0: float, half: float, rin: float, rout: float, off: Vector2i, w: int, h: int) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	out.resize(h * 2)
+	for y in h:
+		var first: int = w
+		var last: int = -1
+		for x in w:
+			var d := Vector2(float(off.x + x) + 0.5, float(off.y + y) + 0.5) - centre
+			var r: float = d.length()
+			if r > rin - NEAR_PAD and r < rout + NEAR_PAD and (absf(wrapf(d.angle() - a0, -PI, PI)) - half) * r < NEAR_PAD:
+				first = mini(first, x)
+				last = x
+		out[y * 2] = mini(first, last + 1)
+		out[y * 2 + 1] = last + 1
+	return out
 
 
 ## One speck (disc, optional ring) composited 'over' into a premultiplied float rgba buffer in bake space.

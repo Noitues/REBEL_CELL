@@ -155,6 +155,8 @@ const ROOM_SCREENS: Array[String] = [BCampaignState.SCREEN_FIGHT, BCampaignState
 
 ## The World behind a run (slice 1 of the join).
 var stage: BStage = null
+## How a run ends in the picture, up to the city.
+var ending: BRunEnd = null
 
 
 func _ready() -> void:
@@ -172,6 +174,15 @@ func _ready() -> void:
 	stage.page_due.connect(_lay_page)
 	stage.page_leaves.connect(_page_leaves)
 	stage.stands.connect(refresh)
+	ending = BRunEnd.new()
+	ending.intent.connect(func(m: String) -> void: apply_intent(m))
+	ending.over.connect(refresh)
+	ending.bar.connect(_on_stage_ui)
+	ending.fell.connect(func() -> void:
+		if view != null:
+			BView.bury(view)
+		view = null
+		_view_script = null)
 	stage.page_fades.connect(func(k: float) -> void:
 		if view != null:
 			view.modulate.a = k)
@@ -191,6 +202,7 @@ func _ready() -> void:
 	dev_strip = cc != null and cc.b_dev_strip
 	_build_top()
 	_build_log()
+	add_child(ending)
 	for n in _dev_nodes:  # DV1: the flag decides the strip from the first frame
 		n.visible = dev_strip
 	var jump: String = BJumpDriver.state_of_args(OS.get_cmdline_user_args())
@@ -793,7 +805,7 @@ static func fill_hud(bar: HudBar, g: BCampaignSession, in_run: bool = true) -> v
 		var op: BOperativeState = g.ss.runner()
 		items.append([TextDb.mark("OPERATIVE"), str(int(run["hp"])), "/%d" % int(run["max"]),
 			(TranslationServer.translate("%s: operative integrity %d / %d") % [op.cs if op != null else "?", int(run["hp"]), int(run["max"])]), "hp"])
-		caps.append([0, (op.cs if op != null else TranslationServer.translate("RUN")).to_upper(), TranslationServer.translate("The runner on this netrun.")])
+		caps.append([0, (op.cs if op != null else "NETRUN").to_upper(), TranslationServer.translate("The runner on this netrun.")])
 	if run.is_empty():  # M4FIX: one health number per mode: a netrun shows only the operative's integrity, HQ integrity belongs to the map and raids
 		items.append([TextDb.mark("HQ"), str(c.hq_hp), "/%d" % c.hq_max, TranslationServer.translate("HQ integrity: at 0 the campaign is lost."), "home"])
 	var unb: int = c.street.unb_credits if c.street != null and in_run else 0
@@ -801,7 +813,7 @@ static func fill_hud(bar: HudBar, g: BCampaignSession, in_run: bool = true) -> v
 	# chip is the campaign's BANKED credits; the shelf's RAID BUDGET is the raid's own purse
 	var cr_word: String = "CREDITS"  # designer 11-17: the HUD shows the same things on every screen; the raid budget has its own name (RH2)
 	items.append([TextDb.mark(cr_word), str(c.credits), ("+%d" % unb) if unb > 0 else "",
-		(TranslationServer.translate("Credits banked: %d.") % c.credits) + ((TranslationServer.translate(" %d more are unbanked until the run ends.") % unb) if unb > 0 else ""), "banked"])
+		(TranslationServer.translate("Credits banked: %d.") % c.credits) + ((" %d more are unbanked until the netrun ends." % unb) if unb > 0 else ""), "banked"])
 	items.append([TextDb.mark("CREW"), str(c.crew.size()), "/%d" % g.roster_cap(),
 		TranslationServer.translate("Crew: operatives alive (captured ones count) of the crew places."), "crew"])
 	var dim: Array[StringName] = []
@@ -874,7 +886,20 @@ func refresh() -> void:
 	var on_city: bool = _city_or(view_of(c.screen)) == BCityPage
 	_ground.visible = not on_city
 	fit_under_bar(_body, c.screen != BCampaignState.SCREEN_END and not on_city)
-	if stage.show_run(gs):
+	if ending.takes(gs, stage, view):
+		if is_instance_valid(view) and ending.is_ancestor_of(view):  # it drops away there
+			view = null
+			_view_script = null
+		_frame_page(ending.pays_out())
+		_refresh_log()
+		return
+	if ending.stage != null:  # the run is told: what comes now lies over it or takes it over
+		if ending.lies_under() and c.screen == BCampaignState.SCREEN_NRWARD:
+			move_child(ending, _body.get_index())
+			_frame_page(true)
+		elif not on_city:
+			ending.drop()
+	if ending.stage == null and stage.show_run(gs):
 		_drop_street_bg()
 		_frame_page(not view is FwFightScreen)  # a won fight keeps the whole picture until its page has faded off the lock
 		_refresh_log()
@@ -895,6 +920,11 @@ func refresh() -> void:
 		return
 	if sc != _view_script:
 		_set_view(sc)
+		if view is BCityPage:
+			(view as BCityPage).brings = ending.hand_over(stage)
+			(view as BCityPage).round.view.answered.connect(ending.let_go, CONNECT_ONE_SHOT)
+		if view is BNetrunRewardView and ending.lies_under():
+			ending.lay_loot(view as BNetrunRewardView)
 	if view is BRaidView:
 		(view as BRaidView).dev = dev_strip
 	elif _is_view(sc, BCampaignState.SCREEN_FIGHT):
