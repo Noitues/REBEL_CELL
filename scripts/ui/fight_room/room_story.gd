@@ -19,6 +19,10 @@ const LINKS := 34
 const CURL := Vector2(0.58, 0.16)
 ## How high the glass of the burst tank still stands, corner by corner, in shares of its height.
 const SHARDS: Array[float] = [0.10, 0.30, 0.16, 0.44, 0.24, 0.62, 0.30, 0.52, 0.18, 0.36, 0.08, 0.20]
+## Where the edge of a side of it bends, and how deep: at a share of its width, times its height; twice.
+const SPLINTER: Array[float] = [0.36, 0.62, 0.64, 1.22]
+## How broad the light on a broken edge is, BU.
+const RIM := 0.055
 ## Where it went: wet marks on the floor from the tank to the door, [x, z, size] (x and z in shares of half the wall and of the depth).
 const TRACKS: Array = [[-0.50, 0.50, 0.15], [-0.40, 0.36, 0.12], [-0.30, 0.42, 0.11], [-0.21, 0.27, 0.10], [-0.12, 0.32, 0.09], [-0.05, 0.16, 0.08]]
 
@@ -60,8 +64,7 @@ func _tanks() -> void:
 	var tall := _wall.y * 0.70
 	var gone := _spot(-1.0, r * 1.15, _depth * 0.30)
 	_tank_ends(gone, r, tall)
-	for i in ROUND:
-		_side(gone, r * 0.92, i, r * 0.5, r * 0.5 + tall * SHARDS[i], r * 0.5 + tall * SHARDS[(i + 1) % ROUND], _glow * 0.55)
+	_burst(gone, r * 0.92, r * 0.5, tall)
 	_pool(gone + Vector3(r * 0.5, 0.012, r * 0.9), r * 2.0, _glow)
 	for t: Array in TRACKS:
 		_pool(Vector3(float(t[0]) * _wall.x * 0.5, 0.012, float(t[1]) * _depth), float(t[2]), _glow * 0.9)
@@ -74,7 +77,8 @@ func _tanks() -> void:
 
 ## The specimen round `mid`, flat before the glass's light: thick at its head outside, thin at its tail inside, which hangs loose.
 func _worm(mid: Vector3, r: float) -> void:
-	var dark := _prop * 0.35
+	var dark := _glow * 0.16  # never black: a hard dark shape on light is the loudest thing in a room
+	var rim := _glow.lerp(Color.WHITE, 0.4) * 1.1  # the light that comes round it
 	var was := PackedVector3Array()
 	for i in LINKS + 1:
 		var k := float(i) / LINKS
@@ -84,7 +88,10 @@ func _worm(mid: Vector3, r: float) -> void:
 		var thick := r * CURL.y * (1.0 - 0.75 * k) * (0.7 + 0.3 * minf(1.0, k * 9.0))
 		var edge := PackedVector3Array([on - out * thick, on + out * thick])
 		if i > 0:
+			var near := Vector3(0.0, 0.0, 0.006)
 			_flat([was[0], was[1], edge[1], edge[0]], dark)
+			_flat([was[0] + near, was[0].lerp(was[1], 0.42) + near, edge[0].lerp(edge[1], 0.42) + near, edge[0] + near], _glow * (0.20 if i % 3 != 0 else 0.13))  # its belly, in rings
+			_flat([was[0].lerp(was[1], 0.86) + near, was[1] + near, edge[1] + near, edge[0].lerp(edge[1], 0.86) + near], rim)
 			if i % 2 == 0 and k < 0.62:
 				_flat([was[1], was[1].lerp(edge[1], 0.5) + out * thick * 0.9, edge[1], edge[1]], dark)  # a spine
 				_flat([was[0], edge[0], edge[0] - out * thick * 0.7, edge[0] - out * thick * 0.7], dark)  # a leg
@@ -99,6 +106,35 @@ func _worm(mid: Vector3, r: float) -> void:
 
 func _flat(q: Array, tone: Color) -> void:
 	_kit.quad(PackedVector3Array(q), [tone, tone, tone, tone], LIT, 0.0, Vector2.ONE, NO_RIM)
+
+
+## The broken glass of a tank at `at`: every side ends in splinters with light on their edge, the rest lies round it.
+func _burst(at: Vector3, r: float, low: float, tall: float) -> void:
+	var rim := _glow.lerp(Color.WHITE, 0.55) * 1.2
+	for i in ROUND:
+		var from := Vector3(sin(TAU * i / ROUND), 0.0, cos(TAU * i / ROUND)) * r
+		var to := Vector3(sin(TAU * (i + 1) / ROUND), 0.0, cos(TAU * (i + 1) / ROUND)) * r
+		var a := SHARDS[i]
+		var b := SHARDS[(i + 1) % ROUND]
+		var tops: Array[float] = [a, lerpf(a, b, SPLINTER[0]) * SPLINTER[1], lerpf(a, b, SPLINTER[2]) * SPLINTER[3], b]
+		var tone := _glow * (0.50 if i % 2 == 0 else 0.36)
+		for n in 3:
+			var p := at + from.lerp(to, [0.0, SPLINTER[0], SPLINTER[2]][n])
+			var q := at + from.lerp(to, [SPLINTER[0], SPLINTER[2], 1.0][n])
+			var up := Vector3.UP * (low + tall * tops[n])
+			var on := Vector3.UP * (low + tall * tops[n + 1])
+			_flat([p + Vector3.UP * low, q + Vector3.UP * low, q + on, p + up], tone)
+			var edge := Vector3.UP * RIM
+			var out := (p - at) * 0.01
+			_flat([p + up - edge + out, q + on - edge + out, q + on + out, p + up + out], rim)
+	for i in ROUND:
+		var a := TAU * (i * 5 % ROUND) / ROUND + 0.4
+		var on := at + Vector3(sin(a), 0.0, absf(cos(a))) * r * (1.25 + SHARDS[i] * 1.8) + Vector3.UP * 0.02
+		var long := r * (0.16 + SHARDS[(i + 3) % ROUND] * 0.34)
+		var lies := Vector3(cos(a * 3.0), 0.35, sin(a * 3.0)) * long
+		var side := Vector3(-lies.z, 0.05, lies.x) * 0.35
+		_flat([on, on + side, on + lies, on + lies], _glow * 0.7)
+		_flat([on, on + side * 0.25, on + lies, on + lies], rim)
 
 
 ## Foot and cap of a tank at `at`, and the pipe that feeds it.

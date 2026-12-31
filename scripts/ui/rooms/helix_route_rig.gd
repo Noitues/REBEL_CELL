@@ -10,6 +10,7 @@ const OUTLINE := 40
 var halls: Dictionary[String, WorldRoom] = {}
 ## The run begins before the gate: the street that runs at it is in the picture and has to stand first.
 var on_street := false
+var _square: HelixSquare
 var _glow: HelixGlow = null
 var _pane: MeshInstance3D = null
 var _signs: Array[HelixSign] = []
@@ -44,6 +45,8 @@ func _raise() -> void:
 	var metre := world.look.metre
 	_glow = HelixGlow.new(world.core, metre)
 	world.add_place(_glow)
+	_square = HelixSquare.new(world.core, metre)
+	world.add_place(_square)
 	_hang_signs()
 	_close_crown()
 	for id: String in room_ids():
@@ -141,6 +144,8 @@ func _exit_tree() -> void:
 			s.queue_free()
 	if is_instance_valid(_glow):
 		_glow.queue_free()
+	if is_instance_valid(_square):
+		_square.queue_free()
 	_signs.clear()
 	if is_instance_valid(world) and is_instance_valid(world.core):
 		if is_instance_valid(_pane):
