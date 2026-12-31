@@ -576,6 +576,8 @@ func _levels() -> void:
 		if street.is_done():
 			street.fronts.root.visible = run > 0.0
 			street.road.visible = run > 0.0
+			var high := _eye.position.y / look.metre
+			street.fronts.show_seen(falls(wide, numbers.wet) * here > 0.0 and high < numbers.mirrors_to, high < numbers.cars_to)
 			lists.append(street.mats)
 			var foot := street.plan.point(0.0, 20.0) * look.metre
 			var rises := falls(wide, numbers.houses) * here
@@ -600,12 +602,13 @@ func _levels() -> void:
 		super.set_ground(ground)
 
 
-## How much the camera looks across the street (1) and not along it (0): only then the houses of its near side stand in the way.
+## How much the houses of the street's near side stand in the way: when the camera looks across the street (1) and not along it (0), or down on it.
 func _across() -> float:
 	if street == null or not street.is_done():
 		return 1.0
 	var yaw := deg_to_rad(_pose.yaw)
-	return smoothstep(numbers.bow_across.x, numbers.bow_across.y, Vector2(cos(yaw), -sin(yaw)).dot(street.plan.far))
+	return maxf(smoothstep(numbers.bow_across.x, numbers.bow_across.y, Vector2(cos(yaw), -sin(yaw)).dot(street.plan.far)),
+			smoothstep(numbers.bow_steep.x, numbers.bow_steep.y, _pose.pitch))
 
 
 ## 0 while the picture is wider than `pair.x` metres, 1 when it is narrower than `pair.y`; even in how often it halves.

@@ -210,6 +210,7 @@ func test_before_the_crown_the_last_room_shuts_and_its_lock_is_the_fights() -> v
 	var stand := HqPose.last(HqEdge.LOOK.room_before)
 	assert_almost_eq(EyePose.seeing(World.of_session().shown()).eye, stand.eye * World.of_session().look.metre, Vector3.ONE * 0.05, "group \"end\" goes on from here")
 	assert_same(_game.stage.lock, view.last_room.lock)
+	assert_eq(_game.stage._way_in(true, true), "in_fight", "its light stays on: no heartbeat in the dark")
 	_game.apply_intent(BJumpDriver.DEV_LOSE)
 	for i in 400:
 		if _game.gs.c.screen != BCampaignState.SCREEN_FIGHT:
@@ -360,6 +361,11 @@ func test_the_houses_round_the_core_are_real_ones_from_high_up_too_and_the_city_
 		assert_true(world.street.houses.visible, "they stand")
 		assert_gt((world._shared[0].get_shader_parameter(&"street_eye") as Vector2).y, World.SEES.y, "and the air is clear as far as the run looks")
 	assert_gt((world._shared[0].get_shader_parameter(&"lead") as Vector3).x, 0.0, "streets with traffic lead to the foot")
+	assert_false((world.street.fronts.root.get_node(^"Cars") as Node3D).visible, "from up here the light of the traffic stands for the cars")
+	assert_false((world.street.fronts.root.get_node(^"Wet_Cars") as Node3D).visible, "and a dry street mirrors nothing")
+	view.rig.stand_at(view.climb().decision_state("", _options())["stand"])
+	assert_true((world.street.fronts.root.get_node(^"Cars") as Node3D).visible)
+	assert_true((world.street.fronts.root.get_node(^"Wet_Cars") as Node3D).visible)
 	view.rig.free()
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -402,3 +408,13 @@ func test_no_house_stands_on_the_square() -> void:
 				round_it += int(p.distance_to(GenomeCore.SITE) < 250.0)
 	assert_eq(on, 0)
 	assert_gt(round_it, 100, "but round it they do")
+
+
+func test_from_a_steep_eye_the_near_side_goes_down_along_the_street_too() -> void:
+	var view := await _stand_after(0)
+	var world: World = view.rig.world
+	world.finish_street()
+	view.rig.stand_at(view.climb().decision_state("", _options())["stand"])
+	assert_eq(world._across(), 0.0)
+	world._pose.pitch = world.numbers.bow_steep.y
+	assert_eq(world._across(), 1.0, "over the roofs it would hide the street")

@@ -21802,3 +21802,13 @@ Open questions for the designer:
   colours; it only ends where `ws_paved` ends.
 - The raid's house builder now fills open ground with low houses wherever near houses stand (batch 26 / 27), so they stood on the Core's square too. Near houses
   leave `GenomeCore.ground()` free (`CityNear.of_spot`); the raid's own quarter is untouched.
+- rooms' rule that a street's near side goes down only when the camera looks across it holds for a level eye. From 10 to 20 degrees down it goes down anyway (`WorldLookData.bow_steep`): on the way up it hid the street just taken.
+
+### The last fight stays lit; no blank blocks; a lighter overview (group rooms, 2026-12-31)
+- The way into the last fight is every fight's (`in_fight`), not an elite's: no heartbeat in the dark (the user's rule: no black anywhere). Its ring hangs on the
+  two halves of the door before the camera is there; it never did, because it was painted before the last room had its lock. ELITES still have their dark heartbeat
+  (storyboard c1, `in_elite.dark`): open question for the designer.
+- A mass of the city that is seen from so near that a pixel is under 2.6 m of its wall gets a front (`wl_front`): plaster between piers, ledges, framed windows, ink
+  at its edges, and people at home though the quarter is unlit.
+- What the wet street mirrors is drawn only while it is wet and the eye below `mirrors_to` (450 m), its cars below `cars_to` (700 m); above, the light of the
+  traffic stands for them. 150 000 triangles fewer in the climb's overview.

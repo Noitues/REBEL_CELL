@@ -204,10 +204,11 @@ func _to_room(gs: BCampaignSession) -> void:
 		var way := _way_in(fight, fresh)
 		if fight:
 			_hang_lock(way)
-			_bake_hand(gs)
 		_begin(way)
 		if fight and lock == null and view is HelixRouteView:
 			lock = (view as HelixRouteView).last_lock()
+		if fight:
+			_bake_hand(gs)  # the lock is there by now, the last room's too: its ring hangs on it
 	elif fight and view.room_now() == null:
 		_hang_lock("in_fight")
 		_bake_hand(gs)
@@ -314,6 +315,8 @@ func _shut() -> void:
 
 
 func _way_in(fight: bool, fresh: bool) -> String:
+	if fight and view is HelixRouteView and (view as HelixRouteView).climb().is_crown(run.current):
+		return "in_fight"  # the last room keeps its light: no elite's heartbeat in the dark
 	var room: Dictionary = view.data.rooms()[run.current]
 	var way := RoomPassage.way_in_of(String(room["kind"]), bool(room["elite"]) and fresh, true)
 	if fight:

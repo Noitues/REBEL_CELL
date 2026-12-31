@@ -15,10 +15,16 @@ const CONFIG_PATH := "res://content/config/world_look.tres"
 @export var roofs_lit: float = 1.0
 ## Seconds in which the air of a climb comes and goes.
 @export var air_seconds: float = 1.6
+## From so many degrees down (and wholly from the second) they go down however it looks: from over the roofs they would hide the street.
+@export var bow_steep: Vector2 = Vector2(10.0, 20.0)
 @export var fronts: Vector2 = Vector2(1000, 260)
 @export var low: Vector2 = Vector2(1300, 380)
 ## The wet ground of the street: it comes when `low` has made the city's roads there as dark as it is.
 @export var wet: Vector2 = Vector2(560, 300)
+## Up to such a height of the eye (metres) the wet ground of the street mirrors what stands there, and its cars are drawn; higher up nobody sees the one, and
+## the light of the traffic stands for the other.
+@export var mirrors_to: float = 450.0
+@export var cars_to: float = 700.0
 ## Metres the eye is above the ground when the houses round our HQ begin and end to go back to masses, and how many metres of blocks change at once.
 @export var home_eye: Vector2 = Vector2(900, 260)
 @export var home_turn: float = 160.0
