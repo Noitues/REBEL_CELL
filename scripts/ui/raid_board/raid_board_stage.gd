@@ -284,14 +284,15 @@ func freeze(on: bool) -> void:
 
 ## The torches of the units in a blackout: world x, z and the way they shine, each.
 ## Units stand at `spots` (city metres), seen from the street, or none are to be made room for: foam, flames and lamp posts mind them.
-func stand_in(spots: Array) -> void:
+## Foam stands deep round those of them that are in `tall`.
+func stand_in(spots: Array, tall: Array = []) -> void:
 	var out := PackedVector4Array()
 	for p: Vector2 in spots.slice(0, SPOTS):
-		out.append(Vector4(p.x * look.metre, p.y * look.metre, look.body_high * bulk * look.metre * 0.75, 0.0))
+		out.append(Vector4(p.x * look.metre, p.y * look.metre, look.body_high * bulk * look.metre * 0.75, 1.0 if tall.has(p) else 0.0))
 	while out.size() < SPOTS:
 		out.append(Vector4.ZERO)
 	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"stands", out)
-	effects.stand_in(out, not spots.is_empty())
+	effects.stand_in(out, near() > 0.5)
 	props.keep_off(out)
 
 

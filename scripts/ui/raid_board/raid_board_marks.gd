@@ -141,6 +141,7 @@ var _looped := 0  # how many units have a loop round them, or are due one
 var _went := false  # somebody walks, or walked, in this frame
 var _met_since := PackedFloat32Array()  # for each point of `_met_by`: seconds since that unit was reached
 var _loop_since := PackedFloat32Array()  # for each loop of `_loops_of`: since the last in it was
+var _leans: Dictionary = {}  # the last loop round machines: its box, half its axes (px) and how it leans
 var _edges: Dictionary = {}  # key of a combo's loop -> its line (px): the dark under it
 var _now: Dictionary = {}
 var _before: Dictionary = {}
@@ -597,7 +598,9 @@ func _name_combo(jump: bool) -> void:
 const LOOP_CLEARS: Array[Vector2] = [Vector2(-0.28, -0.62), Vector2(0.28, -0.62), Vector2(-0.4, 0.5), Vector2(0.4, 0.5), Vector2(-0.25, 0.98), Vector2(0.25, 0.98)]
 const LOOP_ROOM := 1.05
 ## It is so much flatter than they stand: there is more room beside them than below.
-const LOOP_FLAT := 1.3
+const LOOP_FLAT := 1.12
+## And leans at most so far (radians).
+const LOOP_LEANS := 0.5
 ## Up close its word stands this far (of its own height) above the loop's edge: no head is under it.
 const CLEAR_OF_THEM := 1.35
 ## Or this far (of its own width) beside it.
@@ -744,7 +747,7 @@ func _loop_of(c: Dictionary) -> Rect2:
 	return Rect2(box.get_center() - half, half * 2.0).intersection(stage.room())
 
 
-## A rectangle (px) round the machines whose chests are at `pts`: the round line in it goes clear of all of them.
+## A rectangle (px) round the machines whose chests are at `pts`: the round line in it goes clear of all of them, and leans as they stand (`_leans`).
 func _clear_of(pts: PackedVector2Array) -> Rect2:
 	var body := stage.px(look.body_high * stage.bulk)
 	var edge := PackedVector2Array()
@@ -753,12 +756,32 @@ func _clear_of(pts: PackedVector2Array) -> Rect2:
 			edge.append(p + q * body)
 	var box := PencilShapes.bounds(edge)
 	var mid := box.get_center()
-	var half := box.size * Vector2(LOOP_FLAT, 1.0) * 0.5
+	var row := PencilShapes.bounds(pts)
+	var lean := 0.0
+	if pts.size() > 1 and row.size.x > body:
+		var left := pts[0]
+		var right := pts[0]
+		for p in pts:
+			left = p if p.x < left.x else left
+			right = p if p.x > right.x else right
+		lean = clampf((right - left).angle(), -LOOP_LEANS, LOOP_LEANS)
+	for i in edge.size():
+		edge[i] = (edge[i] - mid).rotated(-lean)
+	var half := PencilShapes.bounds(edge).size * Vector2(LOOP_FLAT, 1.0) * 0.5
 	var out := 0.0
 	for p in edge:
-		out = maxf(out, ((p - mid) / half).length())
+		out = maxf(out, (p / half).length())
 	half *= out * LOOP_ROOM
-	return Rect2(mid - half, half * 2.0)
+	var wide := Vector2((half * Vector2(cos(lean), sin(lean))).length(), (half * Vector2(sin(lean), cos(lean))).length())
+	_leans = {"box": Rect2(mid - wide, wide * 2.0), "half": half, "angle": lean}
+	return _leans["box"]
+
+
+## The round line in loop `box` (px): the one that leans with those in it, as long as nothing cut its rectangle.
+func _loop_line(box: Rect2, seed: int) -> PackedVector2Array:
+	if not _leans.is_empty() and box.is_equal_approx(_leans["box"]):
+		return PencilShapes.hand_circle(box.get_center(), _leans["half"], seed, -1.0, _leans["angle"])
+	return PencilShapes.hand_circle(box.get_center(), box.size * 0.5, seed)
 
 
 ## The combo that is circled: the one that is named (a loop without a name says nothing).
@@ -1126,8 +1149,8 @@ func _lay_pencil() -> void:
 		for i in loops.size():
 			var n := _loop_ids[i]
 			if loops[i].has_area() and not _taken(RaidBoardPart.LOOP) and (still or _taken(RaidBoardPart.CROWD) or begun.has("combo%d" % n)) and _word_wait <= -look.loop_after and _loop_since[i] >= look.loop_next:  # after the name, and when all in it are reached
-				_edges["combo%d" % n] = PencilShapes.hand_circle(loops[i].get_center(), loops[i].size * 0.5, 3 + n)
-				_call.circle("combo%d" % n, loops[i].get_center(), loops[i].size * 0.5, GreasePencilMark.Ink.PLAN, 3 + n, PencilSet.AUTO, stage.near() > 0.5)  # on the map a finer line: the ring is small there
+				_edges["combo%d" % n] = _loop_line(loops[i], 3 + n)
+				_call.stroke("combo%d" % n, [_edges["combo%d" % n]], GreasePencilMark.Ink.PLAN, PencilSet.AUTO, 0.0, false, 3 + n, stage.near() > 0.5)  # on the map a finer line: the ring is small there
 	for p in parts:
 		p.pencils(_call)
 	_lay_end()
@@ -2113,6 +2136,15 @@ func _in_the_way() -> Array:
 	return all.filter(func(p: Vector2) -> bool: return seen.has_point(stage.pixel(p)))
 
 
+## Where the tall ones stand (city metres): foam comes up to their hips, but no higher than the feet of the others.
+func _tall() -> Array:
+	var out: Array = _doomed.filter(func(q: Dictionary) -> bool: return RaidBoardFigures.TALL.has(q["unit"]["kind"])).map(func(q: Dictionary) -> Vector2: return q["from"])
+	for u: Dictionary in _now["units"]:
+		if RaidBoardFigures.TALL.has(u["kind"]) and _spots.has(int(u["id"])):
+			out.append(_spots[int(u["id"])])
+	return out
+
+
 ## Puts the models where their units are now: on the walk, at rest, or on the run at a wall.
 func _stand(delta: float) -> void:
 	var out := {}
@@ -2189,7 +2221,7 @@ func _stand(delta: float) -> void:
 	var shine := stage.figures.torches.duplicate()
 	shine.append_array(stage.props.headlights())
 	stage.set_torches(shine)
-	stage.stand_in(_in_the_way() if stage.near() > 0.5 else [])
+	stage.stand_in(_in_the_way() if stage.near() > 0.5 else [], _tall())
 
 
 ## The way `way` for one who stands at `from` and will stand at `to`: beside its corners, and never back to a corner it has passed.

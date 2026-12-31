@@ -933,7 +933,7 @@ func _dim_go(delta: float) -> void:
 			go.slap()
 	_go_dim = dim
 	if dim:
-		go.modulate.a = move_toward(go.modulate.a, look.go_rest, delta / look.go_fade)
+		go.modulate.a = move_toward(go.modulate.a, 0.0 if _event and _goal > 0.0 else look.go_rest, delta / look.go_fade)  # none down in the street
 
 
 ## The order and the candle rest dimmer than the board, and light up under the pointer.

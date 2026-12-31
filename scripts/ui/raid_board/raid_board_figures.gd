@@ -33,7 +33,7 @@ const MODELS := {
 ## Who stands keeps so much of the way it looked: from so high up a leg that is further off goes behind the body.
 ## Under a container a unit is pressed so much wider, and is seen for so many seconds as it lands.
 const SPREAD := 1.25
-const UNDER_FOR := 0.16
+const UNDER_FOR := 0.36
 const STAND_TURN := 0.12
 ## And stands half turned, one this way, one that.
 const STAND_ASIDE := 0.42
@@ -46,11 +46,16 @@ const CLEAR := {"SCOUT": 0.82, "TROOPER": 0.3, "BIKE": 0.6, "TRUCK": 0.9, "COMMA
 const SUNK_LOW := 0.06
 const ORDER := 6
 ## Where flames cling to a unit (shares of its height).
-const BURNS: Array[Vector3] = [Vector3(-0.27, 1.05, 0.0), Vector3(0.29, 0.98, 0.0), Vector3(0.2, 0.12, 0.2), Vector3(-0.22, 0.08, 0.2)]
+const BURNS: Array[Vector3] = [Vector3(0.2, 0.04, 0.2), Vector3(-0.22, 0.02, 0.2), Vector3(-0.2, 0.3, 0.2), Vector3(-0.26, 0.56, 0.15), Vector3(-0.29, 0.88, 0.0), Vector3(-0.02, 0.5, -0.1)]
+## So much larger than `BURN_SIZE` is each: it climbs one leg to one shoulder, and one stands behind its back. Every other unit burns on its other side.
+const BURNS_BIG: Array[float] = [0.7, 0.95, 1.0, 1.15, 1.5, 2.3]
+const BEHIND_IT := 0.01
 ## They are drawn so far before it (world units), and are so wide and high (its heights).
 const BURNS_BEFORE := 1.2
 const BURN_SIZE := Vector2(0.24, 0.36)
 ## A low machine has them lower.
+## Foam comes up to the hips of these; round the others it stays low, or it would bury them.
+const TALL: Array[String] = ["TROOPER", "COMMANDER"]
 const BURNS_AT := {"SCOUT": 0.3, "BIKE": 0.6, "TROOPER": 0.7}
 ## How far a model leans back to the camera (0 upright, 1 flat to it); its light leans the rest.
 const LEAN := 0.5
@@ -62,6 +67,8 @@ const TURN := 9.0
 ## Those of a kind this near to each other (metres) stand together.
 const TOGETHER := 150.0
 const UNDER_BOX := 4
+## Who lies there pressed flat is seen so long before the digits fly (seconds).
+const SEEN_FOR := 0.2
 const AT_REST := 0.6
 ## Seconds an act takes to have a unit, or to leave it to itself.
 const ACT_TAKES := 0.12
@@ -274,7 +281,7 @@ func break_up(id: int, kind: String, tint: Color, flat: float = 1.0, falls: Dict
 			at = b.global_position + out * look.box_size.x * lerpf(0.62, 0.8, RaidBoardEffects.luck(i + 29)) * bulk * look.metre
 			thrown = Vector2(out.dot(facing.x), out.dot(facing.y)) * lerpf(0.55, 1.6, RaidBoardEffects.luck(i + 37))
 			paint = Color(tint, 0.5) if i % (UNDER_BOX * 2) == 0 else paint
-		var after := RaidBoardEffects.luck(i + 5) * 0.05 if flat < 1.0 else look.break_flash + look.break_seconds * (clampf(own.y / 1.35, 0.0, 1.0) * 0.7 + 0.3 * RaidBoardEffects.luck(i))
+		var after := SEEN_FOR + RaidBoardEffects.luck(i + 5) * 0.05 if flat < 1.0 else look.break_flash + look.break_seconds * (clampf(own.y / 1.35, 0.0, 1.0) * 0.7 + 0.3 * RaidBoardEffects.luck(i))
 		if not falls.is_empty():  # each stays on the road where it came off
 			var share := clampf((goes * own).x, 0.0, 1.0) * 0.7 + 0.3 * RaidBoardEffects.luck(i)
 			after = takes * share
@@ -508,8 +515,8 @@ func _alight(b: Node3D, id: int, on: bool, tall: float) -> void:
 	GlLight.fill(mm, BURNS.size())
 	var from := 0.0  # it burns at once
 	for i in BURNS.size():
-		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(BURN_SIZE.x, BURN_SIZE.y * (1.0 - 0.12 * i), 1.0)), BURNS[i] * Vector3(1.0, tall, 1.0)))
-		mm.set_instance_custom_data(i, Color(from, RaidBoardEffects.luck(i + id * 7) * 0.5, BURNS_BEFORE))
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(BURN_SIZE.x * BURNS_BIG[i], BURN_SIZE.y * BURNS_BIG[i], 1.0)), BURNS[i] * Vector3(1.0 if id % 2 == 0 else -1.0, tall, 1.0)))
+		mm.set_instance_custom_data(i, Color(from, RaidBoardEffects.luck(i + id * 7) * 0.5, BURNS_BEFORE if i < BURNS.size() - 1 else BEHIND_IT))
 	fire = MultiMeshInstance3D.new()
 	fire.name = "Flames"
 	fire.multimesh = mm

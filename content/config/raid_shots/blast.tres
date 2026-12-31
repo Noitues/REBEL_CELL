@@ -110,7 +110,7 @@ numbers = Dictionary[StringName, float]({
 &"FLIP_WIDE": 0.8,
 &"FLIP_TALL": 2.2,
 &"FLIP_LIVES": 0.5,
-&"FLIP_FLAMES": 26.0,
+&"FLIP_FLAMES": 15.0,
 &"FLIP_FLASH": 1.6,
 &"FLIP_SPARKS": 36.0,
 &"FLIP_TRAIL": 0.22,
