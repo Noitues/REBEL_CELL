@@ -46,7 +46,7 @@ The desk is baked once into a picture when HQ opens: drawn live it is several hu
 ## Look file (there)
 `content/config/hq_table_look.tres` (`HqTableLook`): places, turns and sizes of the books, title box, wheel, REPAIR, desk, strips. The still is drawn from it. The desk's light is down to a half (`desk_level`), so the four titles are read first. `lift`, `lift_grow`, `open_at` and `desk_open` are first guesses until step 1 moves.
 
-## Stencils (for review, not wired)
+## Stencils (approved 31 Dec, not wired yet)
 ![all twelve](port_panels/doctrine_stencils.jpg)
 
 Six are the kit's, LEAK is the drop alone (DV8), five are new: beacon, parachute crate, closed case, long bench, house with a keyhole. Source: `port_panels/doctrine_stencils.gd.txt`.
@@ -54,5 +54,4 @@ Six are the kit's, LEAK is the drop alone (DV8), five are new: beacon, parachute
 ## Ruled on 31 Dec
 The wheel shows the doctrine places; health is the strip HQ 20/20 plus cracks in the paint. The port's numbers stay as they are.
 
-## Open
-The still and the sheet use six paint colours, so each comes twice among twelve doctrines. My pick: keep six and let the stencil tell them apart. No colour is written in the doctrines' content.
+Six paint colours, each for two doctrines; the stencil tells them apart. Two of one colour never lie side by side, on offer or on the wheel, where it can be avoided. This is looks only: the player's choice of wedge is never refused or moved for it.
