@@ -33,7 +33,8 @@ const B_KEYS := [
 	["Pan the raid city", "W A S D", "KEY_W", "scripts/ui/raid/b_raid_view.gd"], # TR
 	["Raid look-through (hold)", "Tab", "KEY_TAB", "scripts/ui/raid/b_raid_view.gd"], # TR
 	["Raid execution view", "V", "KEY_V", "scripts/ui/raid/b_raid_view.gd"], # TR
-	["Dossier (HQ)", "T", "KEY_T", "scripts/ui/b_hq/b_hq_screen.gd"], # TR
+	["HQ", "H", "KEY_H", "scripts/autoload/settings.gd"],
+	["CREW", "C", "KEY_C", "scripts/autoload/settings.gd"],
 ]
 const ACTION_LABELS := {&"nudge_left": "Nudge counterclockwise", &"nudge_right": "Nudge clockwise", &"cycle_target": "Cycle target", # TR
 	&"end_turn": "End turn", &"rewind": "Rewind", &"toggle_ring": "Nudge ring (outer / inner)", # TR
