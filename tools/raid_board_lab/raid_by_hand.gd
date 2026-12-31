@@ -120,10 +120,12 @@ func _click() -> void:
 func _hit(what: String, where: Callable, done: Callable) -> bool:
 	var idle := 0
 	for i in 8:
+		var from := _t
+		while where.call() == Vector2.INF and _t - from < PATIENCE:
+			await get_tree().process_frame
 		var to: Vector2 = where.call()
 		if to == Vector2.INF:
 			_say("NOTHING TO CLICK for %s" % what)
-			await _wait(0.5)
 			continue
 		await _go(to)
 		await _wait(LOOKS)

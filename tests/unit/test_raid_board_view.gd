@@ -880,6 +880,7 @@ func test_the_last_event_of_a_raid_is_seen_from_close_and_then_its_end() -> void
 	assert_false(view._door, "first this")
 	_run_on(view, 6.0, func() -> bool: return view._door)
 	assert_true(view._door, "then the door")
+	assert_eq(view._in, 1.0, "straight from there, not over the map")
 	_run_on(view, 12.0, func() -> bool: return view.phase == RaidBoardPart.REPORT)
 	assert_eq(view.phase, RaidBoardPart.REPORT)
 

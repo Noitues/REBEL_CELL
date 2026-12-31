@@ -611,6 +611,10 @@ func _seen() -> Rect2:
 
 
 func _leave(seconds: float) -> void:
+	if _frame["phase"] == "done" and not _door:  # not over the map: from the last event straight to the door, once the raid is over
+		if _over_waits:
+			_to_the_end(false)
+		return
 	_combo_open = false
 	_goal = 0.0
 	_in_takes = seconds
@@ -784,8 +788,12 @@ func _part_pressed() -> bool:
 ## The raid is over: the camera goes to the door, when the last event has been told (`_over_waits`).
 func _over(jump: bool) -> void:
 	_over_waits = not jump and _scene and cues.running()
-	if _over_waits:
-		return
+	if not _over_waits:
+		_to_the_end(jump)
+
+
+func _to_the_end(jump: bool) -> void:
+	_over_waits = false
 	_go_to_the_door(jump)
 	var at_once := jump or Settings.reduce_motion
 	var takes := look.report_seconds
@@ -879,7 +887,7 @@ func _play(delta: float) -> void:
 			cues.know("walked")
 	_run_cues()
 	if _over_waits and not (_scene and cues.running()):
-		_over(false)
+		_to_the_end(false)
 
 
 func _move_camera(delta: float) -> void:
