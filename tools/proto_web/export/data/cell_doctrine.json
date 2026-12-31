@@ -86,7 +86,7 @@
    "id": "b_cell_doctrine_early_warning",
    "proto_id": "EARLY_WARNING",
    "display_name": "EARLY WARNING",
-   "text": "The raid's wave preview shows one round further ahead.",
+   "text": "A raid shows all its groups from the start.",
    "tags": [
     "INFO"
    ],

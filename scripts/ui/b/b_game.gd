@@ -154,6 +154,8 @@ const ROOM_SCREENS: Array[String] = [BCampaignState.SCREEN_FIGHT, BCampaignState
 
 ## The World behind a run (slice 1 of the join).
 var stage: BStage = null
+## How a run ends in the picture, up to the city.
+var ending: BRunEnd = null
 
 
 func _ready() -> void:
@@ -171,6 +173,15 @@ func _ready() -> void:
 	stage.page_due.connect(_lay_page)
 	stage.page_leaves.connect(_page_leaves)
 	stage.stands.connect(refresh)
+	ending = BRunEnd.new()
+	ending.intent.connect(func(m: String) -> void: apply_intent(m))
+	ending.over.connect(refresh)
+	ending.bar.connect(_on_stage_ui)
+	ending.fell.connect(func() -> void:
+		if view != null:
+			BView.bury(view)
+		view = null
+		_view_script = null)
 	stage.page_fades.connect(func(k: float) -> void:
 		if view != null:
 			view.modulate.a = k)
@@ -190,6 +201,7 @@ func _ready() -> void:
 	dev_strip = cc != null and cc.b_dev_strip
 	_build_top()
 	_build_log()
+	add_child(ending)
 	for n in _dev_nodes:  # DV1: the flag decides the strip from the first frame
 		n.visible = dev_strip
 	var jump: String = BJumpDriver.state_of_args(OS.get_cmdline_user_args())
@@ -778,13 +790,13 @@ func _notification(what: int) -> void:
 ## HUD1: fills the one HUD bar from the session: Heat gauge (value, band word), then RUN HP (in a run), HQ n/m, credits
 ## (banked, "+n" unbanked in a run) and CREW n/m. The same on every Campaign B screen (the end screen's own bar is filled
 ## by this too); the MENU button is the bar's.
-static func fill_hud(bar: HudBar, g: BCampaignSession, in_run: bool = true) -> void:
+static func fill_hud(bar: HudBar, g: BCampaignSession, in_run: bool = true, heat: int = -1) -> void:
 	var c: BCampaignState = g.c
 	bar.visible = true
 	var marks: Array[int] = []
 	for m in g.cr.heat_marks:
 		marks.append(int(m))
-	bar.set_heat(c.heat, g.K.lv("heatMax"), marks, false)
+	bar.set_heat(c.heat if heat < 0 else heat, g.K.lv("heatMax"), marks, false)
 	var items: Array = []
 	var caps: Array = []
 	var run: Dictionary = run_health(g) if in_run else {}
@@ -866,14 +878,27 @@ func refresh() -> void:
 	AudioEvents.music_for_screen(String(c.screen))  # M1AUDIO: one bed per screen context
 	_status.text = (tr("SEED %d") % c.seed) if dev_strip else ""
 	_tell_panels()
-	fill_hud(hud, gs)
+	fill_hud(hud, gs, true, ending.heat_told(c.heat))
 	_hud_changes({&"credits": c.credits, &"crew": c.crew.size(), &"heat": c.heat}, gs.get_instance_id())
 	hud.visible = c.screen != BCampaignState.SCREEN_END  # the end screen carries its own bar (the same fill)
 	_top.visible = c.screen != BCampaignState.SCREEN_END  # ... and the dev strip would sit over it
 	var on_city: bool = _city_or(view_of(c.screen)) == BCityPage
 	_ground.visible = not on_city
 	fit_under_bar(_body, c.screen != BCampaignState.SCREEN_END and not on_city)
-	if stage.show_run(gs):
+	if ending.takes(gs, stage, view):
+		if is_instance_valid(view) and ending.is_ancestor_of(view):  # it drops away there
+			view = null
+			_view_script = null
+		_frame_page(ending.pays_out())
+		_refresh_log()
+		return
+	if ending.stage != null:  # the run is told: what comes now lies over it or takes it over
+		if ending.lies_under() and c.screen == BCampaignState.SCREEN_NRWARD:
+			move_child(ending, _body.get_index())
+			_frame_page(true)
+		elif not on_city:
+			ending.drop()
+	if ending.stage == null and stage.show_run(gs):
 		_drop_street_bg()
 		_frame_page(not view is FwFightScreen)  # a won fight keeps the whole picture until its page has faded off the lock
 		_refresh_log()
@@ -894,6 +919,11 @@ func refresh() -> void:
 		return
 	if sc != _view_script:
 		_set_view(sc)
+		if view is BCityPage:
+			(view as BCityPage).brings = ending.hand_over(stage)
+			(view as BCityPage).round.view.answered.connect(ending.let_go, CONNECT_ONE_SHOT)
+		if view is BNetrunRewardView and ending.lies_under():
+			ending.lay_loot(view as BNetrunRewardView)
 	if view is BRaidView:
 		(view as BRaidView).dev = dev_strip
 	elif _is_view(sc, BCampaignState.SCREEN_FIGHT):

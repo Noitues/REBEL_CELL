@@ -19,7 +19,15 @@ const DOWN := &"down"
 ## Lost outside a fight (caught, an event, giving up): the street goes dark at once.
 const DOWN_STREET := &"down_street"
 
-const WORDS := {TAKEN: "TAKEN", DOWN: "DOWN", DOWN_STREET: "DOWN"} # TR
+## Lost in a fight, but the safety net catches the runner: as DOWN up to CONTINUE, then photo and word fall with the fight, the word goes on
+## falling and the photo is pulled back up. Nobody is lost, their lights stay on. The port says it with an offer `K_LOST` that is `saved`.
+const NET := &"net"
+## The edges that begin over a lost fight.
+const FROM_FIGHT: Array[StringName] = [DOWN, NET]
+
+const WORDS := {TAKEN: "TAKEN", DOWN: "DOWN", DOWN_STREET: "DOWN", NET: "DOWN"} # TR
+## What is there instead of the word once somebody was caught.
+const CAUGHT := "SAFETY NET USED"
 const VERB := "TO THE CITY" # TR
 const WORD_OFF := Tween.TRANS_QUAD
 const WORD_OFF_EASE := Tween.EASE_IN
@@ -30,6 +38,8 @@ var edge: StringName = TAKEN
 var place: EndPlace = null
 var photo: RunnerPhoto = null
 var word: VinylSticker = null
+## Only of the edge NET: the word at rest.
+var caught: VinylSticker = null
 var gauge: CityHeatLine = null
 var verb: VinylButton = null
 ## The page that leaves first (the loot sheet of the last fight); the stage moves it, its owner frees it.
@@ -53,6 +63,9 @@ var _called := false
 var _fell := false
 var _late := false
 var _sheet_at := 0.0
+## How far photo, word and Heat line have made room for a page (`step_aside`), and the dark over the street meanwhile.
+var _aside := 0.0
+var _under: ColorRect = null
 
 
 ## Builds the edge `p_edge` over `p_place`, which stands at the run's last room (null: no street). `who`: `class_id`, `id`, `name` of the
@@ -68,7 +81,7 @@ func setup(p_edge: StringName, p_place: EndPlace, who: Dictionary, heat: Diction
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	MotionSkip.register(self)
-	if place == null and edge != TAKEN:
+	if place == null and edge != TAKEN and edge != NET:
 		# No street under this run (an HQ run, or it could not be drawn): the picture behind still goes dark.
 		_shade = ColorRect.new()
 		_shade.color = Palette.DESK_DARK
@@ -103,6 +116,11 @@ func lay_fight(page: CanvasItem, picture: Texture2D, p_hub: Rect2) -> void:
 	fight.visible = false
 
 
+## The player has read the lost fight already, and went on from it: the photo comes and the fight falls in one move.
+func has_read() -> void:
+	_asked = true
+
+
 ## Plays the edge; at once at its end under reduce effects or headless.
 func play() -> void:
 	if _instant():
@@ -122,6 +140,7 @@ func complete_motion() -> void:
 	if _wait_at() > _t and not _asked:
 		_hold()
 		return
+	_call_photo(_wait_at())
 	_rest()
 
 
@@ -156,7 +175,7 @@ func _wait_at() -> float:
 
 ## Asks the owner for the picture of the lost fight, once, just before the photo shows.
 func _call_photo(next: float) -> void:
-	if edge == DOWN and not _called and next >= float(_look.times[String(_row())]["photo"][0]):
+	if edge in FROM_FIGHT and not _called and next >= float(_look.times[String(_row())]["photo"][0]):
 		_called = true
 		photo_due.emit()
 
@@ -181,8 +200,25 @@ func _rest() -> void:
 	_playing = false
 	_asked = true
 	seek(_look.length(_row()))
-	HeatPoster.remember(_heat_before())  # the city counts from the old Heat
+	HeatPoster.remember(heat_before())  # the city counts from the old Heat
 	rested.emit()
+
+
+## Makes room for a page over the street, 0 .. 1: photo and word go out at their side, the Heat line fades, the street goes darker.
+func step_aside(k: float) -> void:
+	_aside = k
+	if _under == null:
+		_under = ColorRect.new()
+		_under.name = "Under"
+		_under.color = Palette.DESK_DARK
+		_under.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_under.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_under)
+		move_child(_under, 0)
+	_under.color.a = _look.aside_dark * k
+	_under.visible = k > 0.0
+	_lay()
+	gauge.modulate.a = _k(&"heat") * (1.0 - k)
 
 
 ## The stage goes with the way back to the city, 0 .. 1: its photo and words fade, the street gets its own light back.
@@ -218,12 +254,13 @@ func hand_over() -> Vector4:
 	var out := Vector4(c.x, c.y, photo.size.y / photo.card_size().y, photo.rotation_degrees)
 	photo.visible = false
 	gauge.visible = false
+	var said := caught if caught != null else word
 	if _instant():
-		word.visible = false
+		said.visible = false
 		return out
 	var away := create_tween().set_parallel()
-	away.tween_property(word, "position:y", word.position.y + size.y, _look.word_off_s).set_trans(WORD_OFF).set_ease(WORD_OFF_EASE)
-	away.tween_property(word, "rotation_degrees", _look.word_tilt * 4.0, _look.word_off_s)
+	away.tween_property(said, "position:y", said.position.y + size.y, _look.word_off_s).set_trans(WORD_OFF).set_ease(WORD_OFF_EASE)
+	away.tween_property(said, "rotation_degrees", _look.word_tilt * 4.0, _look.word_off_s)
 	return out
 
 
@@ -308,6 +345,14 @@ func _build_person(who: Dictionary) -> void:
 	word.font_step = roundi(_look.word_px)
 	word.tilt_deg = _look.word_tilt
 	add_child(word)
+	if edge == NET:
+		caught = VinylSticker.new()
+		caught.name = "Caught"
+		caught.text = CAUGHT
+		caught.fill = VinylSticker.Fill.WHITE
+		caught.font_step = roundi(_look.caught_px)
+		caught.tilt_deg = _look.word_tilt
+		add_child(caught)
 
 
 ## A landing: big and clear, then flat on the wall. `k` 0 .. 1.
@@ -320,7 +365,7 @@ func _slap(node: Control, k: float, tilt: float, from: float) -> void:
 
 
 func _seek_person() -> void:
-	if edge == DOWN and hub.has_area():
+	if edge in FROM_FIGHT and hub.has_area():
 		_rise(_k(&"photo"))
 	else:
 		_slap(photo, _k(&"photo"), _look.photo_tilt, _look.drop_from)
@@ -336,10 +381,32 @@ func _seek_person() -> void:
 			_fell = true
 			fell.emit()
 	_slap(word, _k(&"word"), _look.word_tilt, _look.drop_from)
+	if caught != null:
+		_slap(caught, _k(&"caught"), _look.word_tilt, _look.drop_from)
+		_fall_and_back()
 	var shift := _knock(&"photo") + _knock(&"word")
 	position = shift
 	if place != null:
 		place.shift(shift)
+
+
+## The photo slips off its place with the word on it, and is pulled back up past its place and into it; the word goes on down.
+func _fall_and_back() -> void:
+	var slip := _k(&"slip")
+	var pull := _k(&"pull")
+	var deep := size.y * _look.slip_deep
+	if slip <= 0.0:
+		_lay_word()
+		if not hub.has_area():
+			photo.position = _photo_at(photo.size, _px())
+		return
+	var back := 1.0 - pow(1.0 - pull, 3.0) + sin(pull * PI) * _look.pull_over
+	photo.position = _photo_at(photo.size, _px()) + Vector2.DOWN * deep * slip * slip * (1.0 - back)
+	photo.rotation_degrees = _look.photo_tilt + _look.slip_tilt * slip * (1.0 - back)
+	_lay_word()
+	word.position.y += deep * slip * slip + size.y * pull
+	word.rotation_degrees += _look.slip_tilt * (slip + 2.0 * pull)
+	word.visible = word.visible and pull < 1.0
 
 
 ## The photo out of the hub of the runner's own wheel to its place.
@@ -372,8 +439,8 @@ func _build_words() -> void:
 	gauge = CityHeatLine.new(load(CityViewLookData.CONFIG_PATH) as CityViewLookData)
 	gauge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	gauge.lines.assign(_heat.get("marks", []))
-	gauge.heat = _heat_before()
-	gauge.add = int(_heat.get("to", 0)) - _heat_before()
+	gauge.heat = heat_before()
+	gauge.add = int(_heat.get("to", 0)) - heat_before()
 	gauge.drawn = 1.0  # it does not count here: this run's part hangs on it hatched, and the city fills it
 	gauge.next = int(_heat.get("max", 100))
 	for line in gauge.lines:
@@ -421,7 +488,7 @@ func _seek_words() -> void:
 
 
 ## The Heat the city last showed (a run that cooled us shows the new one: there is nothing to pay).
-func _heat_before() -> int:
+func heat_before() -> int:
 	return mini(int(_heat.get("from", 0)), int(_heat.get("to", 0)))
 
 
@@ -432,9 +499,21 @@ func _lay() -> void:
 	photo.size = _look.photo_px * px
 	photo.pivot_offset = photo.size * 0.5
 	photo.position = _photo_at(photo.size, px)
-	word.place_center(photo.position + Vector2(photo.size.x * 0.5, photo.size.y + _look.word_under_px * px))
+	_lay_word()
+	if _aside > 0.0:
+		var right := photo.position.x + photo.size.x * 0.5 > size.x * 0.5
+		var way := (size.x - photo.position.x + photo.size.x * 0.5) if right else -photo.position.x - photo.size.x * 1.5
+		photo.position.x += way * _aside * _aside
+		word.position.x += way * _aside * _aside
 	_go.position = Vector2(photo.position.x + (photo.size.x - _go.size.x) * 0.5, size.y - _look.verb_margin_px.y * px - _go.size.y)
 	verb.position = size - _look.verb_margin_px * px - verb.size
+
+
+func _lay_word() -> void:
+	var under := _photo_at(photo.size, _px()) + Vector2(photo.size.x * 0.5, photo.size.y + _look.word_under_px * _px())
+	word.place_center(under)
+	if caught != null:
+		caught.place_center(under)
 
 
 ## Beside our door, on the side with more room.

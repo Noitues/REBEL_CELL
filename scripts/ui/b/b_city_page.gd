@@ -28,6 +28,8 @@ static var forced := false
 ## The run that is open, as the city stood when somebody went: it outlives this page.
 static var _run: CityAnswer
 
+## The last picture of the run that is over: the city takes its photo and Heat line over.
+var brings: RunEndStage = null
 var round: CityRound
 var facts: CityCampaign
 var _away := false
@@ -74,6 +76,19 @@ static func remember(rules: BCampaignSession) -> void:
 		_run = CityAnswer.leaving(rules, _places(), _way)
 
 
+## What waits at `site` is chosen on its page: at our HQ, or a talent at somebody's photo.
+func _waits(site: int) -> void:
+	if site == CityViewModel.HOME:
+		hq_requested.emit()
+	else:
+		workshop_requested.emit(BWorkshopScreen.TAB_TALENTS)
+
+
+## The city as it stood when the open run began; null when that is not known.
+static func stood() -> CityViewModel:
+	return _run.before.model if _run != null else null
+
+
 ## The run just left is still to be told by the city of campaign `rules`: its street stays until then.
 static func awaits(rules: BCampaignSession) -> bool:
 	return is_on() and _run != null and _run.of_campaign(rules) and rules.c.screen != BCampaignState.SCREEN_END
@@ -89,11 +104,7 @@ func _init() -> void:
 	round.in_street.connect(_arrived)
 	round.free.connect(_told)
 	round.view.bought.connect(func(_kind: String) -> void: intent.emit(REPAIR))
-	round.view.waiting_pressed.connect(func(site: int) -> void:
-		if site == CityViewModel.HOME:
-			hq_requested.emit()
-		else:
-			workshop_requested.emit(BWorkshopScreen.TAB_TALENTS))
+	round.view.waiting_pressed.connect(_waits)
 	round.view.level_pressed.connect(func(_i: int) -> void: workshop_requested.emit(BWorkshopScreen.TAB_TALENTS))
 	round.view.person_opened.connect(func(_i: int) -> void: workshop_requested.emit(BWorkshopScreen.TAB_TALENTS))
 	add_child(round)
@@ -161,6 +172,10 @@ func _open() -> void:
 	round.view.open(look.city, load(look.districts) as Texture2D, d["from"], d["to"], facts.model if turn == null else turn.before)
 	world.core.set_alarm([])  # a run at their HQ left it red
 	if turn == null:
+		if brings != null:
+			brings.leave(1.0)
+			brings.queue_free()
+			brings = null
 		_deal()
 		return
 	_telling = true
@@ -168,7 +183,8 @@ func _open() -> void:
 	if stands != null:
 		world.show_from(stands)
 	round.view.answer(turn)
-	round.view.take_over(null)
+	round.view.take_over(brings)
+	brings = null
 	round.view.show_at(0.0)  # else the first picture still has the hand and the names of the city at rest
 	round.view.play()
 
