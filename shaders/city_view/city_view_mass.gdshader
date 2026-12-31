@@ -146,5 +146,5 @@ void fragment() {
 	if (!roof) col += cv_hot(at.xz) * 0.22 * step(up, 14.0);
 	col = cv_home(at.xz, col, (roof ? 1.0 : (left > 0.5 ? 0.8 : 0.45)), up);
 	col = cv_haze(col, 1.0 - SCREEN_UV.y, at.xz);
-	ALBEDO = col * (1.0 - cv_hush(house.xy, spot)) + rb_fire(house.xy, rc_time(TIME)) * (roof ? 0.5 : 0.9);
+	ALBEDO = col * (1.0 - cv_hush(house.xy, spot)) + rb_fire(house.xy, rc_time(TIME)) * (roof ? 0.5 : 0.9) + cv_alarm(house.xy, col, roof ? 1.0 : 0.6);
 }

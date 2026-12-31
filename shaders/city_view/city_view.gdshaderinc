@@ -163,6 +163,17 @@ float cv_spot(vec2 p) {
 	return most;
 }
 
+uniform vec4 alarm = vec4(0.0); // the red light on the place they want: x, z, reach, strength (0: none)
+uniform vec3 alarm_tint : source_color = vec3(1.0, 0.2, 0.2);
+
+// That light, in the same three hard rings as a lamp's. `col`: what it falls on; `face`: how much the surface takes.
+vec3 cv_alarm(vec2 p, vec3 col, float face) {
+	if (alarm.w <= 0.0) return vec3(0.0);
+	float r = distance(p, alarm.xy) * (0.9 + 0.2 * rb_noise(p * 0.35)) / alarm.z;
+	float k = r < 0.45 ? 1.0 : (r < 0.72 ? 0.6 : (r < 1.0 ? 0.28 : 0.0));
+	return alarm_tint * (0.22 + min(dot(col, vec3(1.0)), 0.6)) * face * k * alarm.w;
+}
+
 // What lies far off is paler and bluer, in four steps with a torn edge: the night's haze. `up` = 0 to 1 up the screen.
 vec3 cv_haze(vec3 col, float up, vec2 p) {
 	float far = floor(clamp((up - 0.5) * 2.0 + (rb_noise(p * 0.02) - 0.5) * 0.3, 0.0, 1.0) * 4.0) / 4.0;

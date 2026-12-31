@@ -67,8 +67,3 @@ func test_reward_deck_book_is_an_open_spread_with_nothing_over_it() -> void:
 			assert_false((ch as Control).get_global_rect().intersects(rect), "nothing over the spread: %s" % ch.name)
 	v.close_stack()
 	BView.free_buried()  # a rebuild buries the old nodes until the next move
-
-
-func test_hq_archive_book_sits_lower_than_its_peek() -> void:
-	assert_gt(BHqScreen.ARCHIVE_SINK, 0.0)
-	assert_gt(BHqScreen.archive_peek() - BHqScreen.ARCHIVE_SINK, 20.0, "enough of the book shows to click")

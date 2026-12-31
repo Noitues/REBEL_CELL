@@ -1,17 +1,24 @@
 class_name RaidBoardPanic
 extends RaidBoardPart
 ## Package 5 of the raid board, BLIND PANIC: an order goes out in the dark, and nobody knows from where. Their torches whirl all over the street, the two
-## who stand nearest to each other run into one another and stagger back, and others shoot into the air. It goes on as long as they are looked at.
+## who stand nearest to each other run into one another and stagger back, and one of the others shoots at the noise: one clear line of shots from its muzzle to a
+## comrade, who is thrown back (nobody is hurt: that is for the rules). The rest hold an arm before the eyes, look about or stumble.
 ## RaidBoardVoice has the order itself, who turns and the truck. Times are in content/config/raid_shots/voice.tres. View only.
 
 const HUDDLE := 0.62
-## Who shoots into the air: up, and so far to the side of up.
-const ASLANT := 0.7
+## What the rest of them do, by turns.
+const LOST: Array[String] = ["DAZZLED", "LOOKS", "STUMBLES"]
+## A shot strikes so high and so far before the middle of its body (heights).
+const STRUCK_AT := 0.2
+const SPARKS := 8
 
 var _t := INF  # seconds since the order; INF: none is on
 var _who: Array[int] = []  # those on foot, by id
 var _pair: Array[int] = []  # the two that collide
 var _met := false
+var _shooter := -1  # one of them who is not in the collision; -1: nobody shoots
+var _victim := -1  # whom it strikes
+var _struck := 0  # showers of sparks so far
 
 
 func _n(key: StringName) -> float:
@@ -29,6 +36,9 @@ func _rest() -> void:
 	_who.clear()
 	_pair.clear()
 	_met = false
+	_shooter = -1
+	_victim = -1
+	_struck = 0
 	view.stage.lamps.erase(&"bump")
 
 
@@ -54,6 +64,20 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 			if far < least - 0.01:
 				least = far
 				_pair = [_who[i], _who[j]]
+	_casts()
+
+
+## Who shoots at whom: the one nearest to the two that collide, at the nearer of them; without a collision the first at the second.
+func _casts() -> void:
+	var spots := view.marks.spots()
+	var least := INF
+	for id in _who:
+		for other in _pair if not _pair.is_empty() else _who:
+			var far := (spots[id] as Vector2).distance_to(spots[other])
+			if other != id and not _pair.has(id) and far < least - 0.01 and view.stage.figures.muzzle(id) != Vector3.INF:
+				least = far
+				_shooter = id
+				_victim = other
 
 
 ## The name comes as they collide; without two of them, when their torches are all over the place.
@@ -78,15 +102,15 @@ func finishes() -> void:
 	_rest()
 
 
-## All of them are in one loop.
+## All of them are in one loop; a truck that only stands by is not.
 func loop_round(_combo: Dictionary) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	if _t == INF:
 		return out
 	for u: Dictionary in view.marks.frame()["units"]:
 		var id := int(u["id"])
-		if view.marks.spots().has(id) and int(u["back"]) > 0 and not u["out"] and view.stage.room().has_point(view.stage.pixel(view.marks.spots()[id])):
-			out.append(view.marks.spots()[id])
+		if view.marks.spots().has(id) and int(u["back"]) > 0 and not u["out"] and u["kind"] != RaidBoardVoice.TRUCK and view.stage.room().has_point(view.stage.pixel(view.marks.spots()[id])):
+			out.append_array(all_of(id))
 	return out
 
 
@@ -110,12 +134,15 @@ func stands(units: Dictionary, _delta: float) -> void:
 		q["aims"] = true
 		q["packed"] = true
 		q["lit"] = 1.0 if _t > _n(&"SHOOT_FROM") else 0.0
-		if _pair.has(id):
-			_bumps(id, q, spot, middle, after)
-		elif i % 2 == 0 or _pair.is_empty() or _who.size() == 3:
+		if id == _shooter:
 			_shoots(id, q, _t - _n(&"SHOOT_FROM"))
+		elif id == _victim and _t >= _n(&"SHOOT_FROM") + _n(&"SHOT_THROWS"):
+			_is_struck(id, q, spot, middle, _t - _n(&"SHOOT_FROM") - _n(&"SHOT_THROWS"))
+		elif _pair.has(id):
+			_bumps(id, q, spot, middle, after)
 		else:
-			q["pose"] = {"turn": Vector3(0.3, 0.0, 0.2 * sin(_t * 5.0)), "hip": Vector3(0.0, -0.16, 0.0), "shield": 0.7, "head": Vector3(0.2, sin(_t * 6.0 + id), 0.0)}
+			q["does"] = LOST[i % LOST.size()]
+			q["since"] = _t - RaidBoardEffects.luck(id + 5) * 0.3
 		if way == Vector2.ZERO:
 			q["look"] = way
 		view.marks.crept_to(id, (q["at"] as Vector2) - spot)
@@ -163,18 +190,42 @@ func _bumps(id: int, q: Dictionary, spot: Vector2, middle: Vector2, after: float
 		"head": Vector3(-0.3, 0.3 * side, 0.0) * thrown}
 
 
-## It throws its rifle up and shoots at nothing.
+## The shot has struck unit `id`: it is thrown back from where it stood by then.
+func _is_struck(id: int, q: Dictionary, spot: Vector2, middle: Vector2, since: float) -> void:
+	if _pair.has(id):
+		_bumps(id, q, spot, middle, _t - _n(&"BUMP_AT"))
+		q.erase("pose")
+	var from: Vector2 = view.marks.spots()[_shooter]
+	q["look"] = (from - (q["at"] as Vector2)).normalized()
+	q["does"] = "THROWN"
+	q["since"] = since
+	q["from"] = from
+	q["white"] = since < view.look.hit_hold
+
+
+## It turns to the noise, plants its feet and shoots: one line of light from its muzzle to whom it takes for the enemy.
 func _shoots(id: int, q: Dictionary, since: float) -> void:
-	var up := smoothstep(-0.25, 0.0, since)
-	var kick := 0.0 if since < 0.0 or Settings.reduce_effects else 0.5 + 0.5 * cos(TAU * since / _n(&"KICK_EVERY"))
-	q["pose"] = {"gun": Vector3(-1.25 - 0.12 * kick, -0.9, 0.0) * up, "turn": Vector3(-0.35 - 0.06 * kick, 0.25 * sin(_t * 2.3 + id), 0.0) * up, "hip": Vector3(0.0, -0.1, -0.05) * up,
-		"lead": Vector3(0.1, 0.0, 0.16) * up, "rear": Vector3(0.12, 0.0, -0.14) * up, "head": Vector3(-0.4, 0.0, 0.0) * up}
+	var up := smoothstep(-0.4, -0.1, since)
+	var target := view.stage.figures.chest(_victim)
+	if up <= 0.0 or target == Vector3.INF:
+		q["does"] = "LOOKS"
+		q["since"] = _t
+		return
+	var to := (Vector2(target.x, target.z) / view.look.metre - (q["at"] as Vector2)).normalized()
+	q["look"] = Vector2.from_angle(lerp_angle((q["look"] as Vector2).angle(), to.angle(), up))
+	q["torch"] = (q["torch"] as Vector2).slerp(to, up)
+	var kick := 0.0 if since < 0.0 or since > _n(&"SHOOT_LASTS") or Settings.reduce_effects else 0.5 + 0.5 * cos(TAU * since / _n(&"KICK_EVERY"))
+	q["pose"] = {"gun": Vector3(-_n(&"AIM_UP") - 0.1 * kick, -_n(&"AIM_ROUND"), 0.0) * up, "hip": Vector3(0.0, -0.12, 0.02 - 0.05 * kick) * up,
+		"turn": Vector3(_n(&"AIM_BENT") - 0.1 * kick, 0.0, 0.0) * up, "lead": Vector3(0.06, 0.0, 0.2) * up, "rear": Vector3(0.08, 0.0, -0.22) * up}
 	var left := _n(&"SHOOT_LASTS") - since
 	if since < 0.0 or left <= 0.0 or view.stage.near() < 0.9:
 		return
 	var from := view.stage.figures.muzzle(id)
 	if from == Vector3.INF:
 		return
-	var facing := view.stage.figures.facing
-	var to := from + (facing.y + facing.x * ASLANT * (1.0 if view.stage.pixel(view.marks.spots()[id]).x < view.stage.size.x * 0.5 else -1.0)).normalized() * _n(&"SHOOT_HIGH") * view.look.metre
-	view.stage.gunfire.shoot(id, from, to, left, view.look.body_high * view.stage.bulk * view.look.metre * _n(&"FIRE_BIG") * 0.8, facing, true)
+	var high := view.look.body_high * view.stage.bulk * view.look.metre
+	var on := target + (from - target).normalized() * high * STRUCK_AT
+	view.stage.gunfire.shoot(id, from, on, left, high * _n(&"FIRE_BIG"), view.stage.figures.facing)
+	if since >= _struck * _n(&"SPARK_EVERY"):
+		_struck += 1
+		view.stage.props.debris.sparks(on, SPARKS, (from - on).normalized())

@@ -25,3 +25,8 @@ var next: int = -1
 ## An earlier piece its combo stood on, and whose.
 var helper: String = ""
 var helper_who: String = ""
+
+## A play that is not counted yet: the raid before and after it, and who was there; null when it is.
+var was: RaidBState = null
+var then: RaidBState = null
+var there: PackedInt32Array = []

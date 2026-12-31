@@ -326,6 +326,14 @@ func test_a_level_of_the_pool_is_given_on_the_crew_page() -> void:
 	var page := WorldPanels.layer().page() as PanelRosterPage
 	var up := page.book.find_child("LevelSticker", true, false) as VerbSticker
 	assert_false(up.disabled)
+	var pencil := page.book.find_child("TalentPencil", true, false) as TalentPencil
+	var seen: Array = []
+	for ids: Array in pencil.talents.values():
+		seen.append_array(ids)
+	assert_eq(seen, g.levels.offer(o.id).map(func(e: Dictionary) -> String: return e["k"]), "each talent of the offer once, in pencil")
+	for id: String in seen:
+		assert_not_null(TalentWheelLook.stencil(id), "%s has its stencil" % id)
+	assert_true(pencil.talents.has(pencil.marked), "the mark stands where the level goes")
 	up.pressed.emit()
 	var pick := page.book.get_node_or_null("TalentPickPanel") as TalentPickPanel
 	assert_not_null(pick, "the pick lies over the page")
@@ -338,6 +346,7 @@ func test_a_level_of_the_pool_is_given_on_the_crew_page() -> void:
 	await wait_process_frames(2)
 	up = page.book.find_child("LevelSticker", true, false) as VerbSticker
 	assert_true(up.disabled, "none left")
+	assert_eq((page.book.find_child("TalentPencil", true, false) as TalentPencil).marked, "", "no level, no mark")
 	assert_eq(BHqWhy.text(g.levels.why(o.id)), "No level to give: a won run brings one.")
 	WorldPanels.layer().close_now()
 	g.c.levels = 1

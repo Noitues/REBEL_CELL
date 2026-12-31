@@ -44,6 +44,10 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var call_step: float = 0.07
 @export var call_grows: float = 0.45
 @export var call_light: float = 0.6
+## A raid is announced: once their way has reached the place they want, red light flares on it once. Reach (metres), seconds, strength; its sign grows by `call_grows`.
+@export var alarm_reach: float = 520.0
+@export var alarm_seconds: float = 1.1
+@export var alarm_light: float = 1.7
 ## The places that can be taken come up one after the other (`CityView.raise_lamps`): seconds each, seconds apart.
 @export var lamp_comes: Vector2 = Vector2(0.35, 0.12)
 ## How much darker the city is while a raid would be drawn, and while the market is open.
@@ -78,6 +82,10 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var gives_gap: float = 74.0
 @export var gives_aside: Vector2 = Vector2(-44, 0)
 @export var sent_at: Vector2 = Vector2(100, 10)
+## The name of the place they want, from its sign (px): its middle, under the ring.
+@export var wanted_at: Vector2 = Vector2(0, 53)
+## How far from the sign of the place they want their way ends (px): outside the ring round it.
+@export var way_short: float = 58.0
 ## A raid drawn on the map: dash and gap.
 @export var dash: Vector2 = Vector2(15, 18)
 
@@ -125,7 +133,12 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var verb_at: Vector2 = Vector2(1236, 648)
 ## The game's own stickers, NETWORK and over it what cannot wait: lower right corner, the gap between them.
 @export var network_at: Vector2 = Vector2(1256, 540)
+## The same corner while a raid is at hand: nobody is sent then, and the place of JACK IN is free.
+@export var raid_at: Vector2 = Vector2(1256, 700)
 @export var network_gap: float = 14.0
+## The sign FOR THIS RAID right of the row over the hand, and how high over the pieces it is said how many there may be.
+@export var pieces_gap: float = 16.0
+@export var pieces_over: float = 9.0
 ## Where a runner stays who has just won: the right edge and middle of the first answer from the middle of the place, and the gap to the next below it.
 @export var stay_at: Vector2 = Vector2(-44, -20)
 @export var stay_gap: float = 8.0
@@ -165,7 +178,7 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 ## What is wrong with these numbers, by name (empty when all is well).
 func validate() -> Array[String]:
 	var out: Array[String] = []
-	for key in ["metre", "distance", "least_wide", "lamp_reach", "front_edge", "front_cluster", "coin", "coin_ours", "coin_home", "hand_step", "lean_seconds", "shift_seconds",
+	for key in ["metre", "distance", "least_wide", "lamp_reach", "alarm_reach", "alarm_seconds", "front_edge", "front_cluster", "coin", "coin_ours", "coin_home", "hand_step", "lean_seconds", "shift_seconds",
 			"take_seconds", "fly_seconds", "land_seconds", "home_seconds", "swap_out", "buy_seconds", "gain_seconds", "shake_seconds", "dark_seconds"]:
 		if float(get(key)) <= 0.0:
 			out.append("%s: must be more than 0" % key)
@@ -173,7 +186,7 @@ func validate() -> Array[String]:
 		var v: Vector2 = get(key)
 		if v.y <= v.x:
 			out.append("%s: must end after it starts" % key)
-	for key in ["network_at", "to_city_at", "doors_at", "credits_at"]:
+	for key in ["network_at", "raid_at", "to_city_at", "doors_at", "credits_at"]:
 		if not Rect2(0, 0, 1280, 720).has_point(get(key)):
 			out.append("%s: must lie on the screen" % key)
 	if heat_bar.end.x > 915.0:

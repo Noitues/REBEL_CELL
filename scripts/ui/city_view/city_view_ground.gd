@@ -277,6 +277,13 @@ func set_spots(spots: Array) -> void:
 	_all(&"spots", list)
 
 
+## The red light on place `id`, which they want, `strength` of it (NOWHERE: none).
+func set_alarm(id: int, strength: float) -> void:
+	var p := at(id) if id != CityViewModel.NOWHERE else Vector2.ZERO
+	_all(&"alarm_tint", Palette.SIGN_RED)
+	_all(&"alarm", Vector4(p.x * look.metre, p.y * look.metre, look.alarm_reach * look.metre, strength if id != CityViewModel.NOWHERE else 0.0))
+
+
 ## Fires that still burn: `list` = (x, z in metres, reach in metres, strength), at most FIRES.
 func set_fires(list: Array) -> void:
 	var out := PackedVector4Array()

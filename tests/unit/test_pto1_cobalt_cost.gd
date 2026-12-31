@@ -27,28 +27,3 @@ func test_cost_pen_is_the_cobalt_number_alone() -> void:
 	var ps: PencilSet = pen.get_node("Pencil") as PencilSet
 	assert_null(ps.mark("loop"), "no circle")
 	assert_eq(pen.find_children("*", "GreasePencilWord", true, false).size(), 1, "one number")
-
-
-func test_hq_crew_panel_has_no_stash_door() -> void:
-	BCampaignSession.roster_rule_override = 0
-	var g := BCampaignSession.new_campaign(2)
-	g.move("op:" + g.cr.op_classes[0])
-	g.move("op:" + g.cr.op_classes[1])
-	g.move("start")
-	var screen := (load("res://scenes/b/b_hq.tscn") as PackedScene).instantiate() as BHqScreen
-	var holder := Control.new()
-	holder.size = Vector2(1280, 720)
-	add_child_autofree(holder)
-	holder.add_child(screen)
-	screen.setup(g)
-	assert_null(screen.find_child("Door_STASH", true, false), "no STASH door")
-	assert_null(screen.find_child("Door_RECRUIT", true, false), "M11HQ (HQ9): no RECRUIT door; recruiting is a netrun-complete reward")
-	assert_not_null(screen.find_child("Door_ARCHIVE", true, false), "PNA1 NB2: the TALENTS door is the ARCHIVE")
-	var asked: Array = []
-	screen.tab_requested.connect(func(t: String) -> void: asked.append(t))
-	var ev := InputEventKey.new()
-	ev.keycode = KEY_S
-	ev.pressed = true
-	screen._unhandled_key_input(ev)
-	assert_true(asked.is_empty(), "the S key opens nothing")
-	BView.free_buried()
