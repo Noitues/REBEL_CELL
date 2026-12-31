@@ -1,5 +1,51 @@
 # Reports of the raid-clock helper, newest first
 
+## 2026-12-31, fourth: all twelve named combos in one run
+
+**Finished hash: `3675084d`** on `claude/helper-raid-clock` (your hub of this evening, after batch 18, merged). It replaces `3eb1cceb`. **Do not take `639a2860`**: its WIPEOUT loop is in the wrong place.
+
+Film of the run: `films/round2/twelve_combos_first.mp4`; one still each, 0.8 s after the name: `films/round2/twelve_combos_names.jpg`. New lab scene: `tools/raid_board_lab/raid_combos_film.tscn` (`--mode=first|later`, `--only=CRUSH,SPILL`); it plays them and prints the table.
+
+Seconds from the press. *read* = from the name until the camera leaves; *wide* = metres of city across the picture at the name.
+
+| Combo | hit | name | leaves | read, first | read, later | wide |
+|---|---|---|---|---|---|---|
+| CRUSH | 0.57 | 2.03 | 4.10 | 2.07 | 1.46 | 76 |
+| ROADBLOCK FOR GOOD | 0.37 | 1.93 | 3.23 | 1.30 | **0.80** | 85 |
+| WIPEOUT | 0.83 | 2.67 | 4.10 | 1.43 (was 0.93) | 1.03 (was 0.70) | 121 |
+| SPILL | 0.03 | 2.00 | 3.47 | 1.47 (was 1.30) | 1.07 (was 0.90) | 76 |
+| BACKFIRE | 0.83 | 2.33 | 4.03 | 1.70 | 1.16 | 133 |
+| STAMPEDE | 1.07 | 2.33 | 4.30 | 1.97 | 1.46 | 176 |
+| BOOMERANG | 0.57 | 2.63 | 4.80 | 2.17 | 1.37 | 140 |
+| BLIND PANIC | 0.90 | 2.47 | 4.63 | 2.16 | 1.36 | 150 |
+| MUTINY | 1.00 | 2.87 | 6.07 | **3.20** | **2.40** | 127 |
+| BUSY HANDS | 0.67 | 2.13 | 3.73 | 1.60 | 1.00 | 82 |
+| MARKET DAY | 0.60 | 2.93 | 4.73 | 1.80 | see below | 215 |
+| FLASHOVER | 0.60 | **3.90** | 5.97 | 2.07 | 1.56 | 163 |
+
+**The same in all:** the loop starts 0.23 s after the name; the name lies above its loop; camera in 0.3 to 0.55, out 0.2 to 0.3; the picture is still while the name is read, but for a slow pull back in STAMPEDE and MARKET DAY.
+
+**Mended, in my files**
+- WIPEOUT: name sooner, and time to read it. The loop went round the empty street and through a trooper who survives; now it is round what is left of the bike. The digits stay as long as the name. The bike slides less far (0.8 of its height, was 1.3), so it stops short of that trooper.
+- WIPEOUT: with few pictures a second (seen at 12) the bike came apart in the air, one or two pictures before it was down. Now it comes apart on the road; looked at in films at 12, 30 and 60, with a test.
+- SPILL: name 0.15 s sooner.
+
+**For the owners of the rest** (nothing touched)
+1. ROADBLOCK FOR GOOD (package 6): shortest to read, 0.8 s later on. It says "out" about a second after the camera has left; all others say it when it leaves or before. The loop cuts through the truck.
+2. MUTINY (package 5): longest, 6 s, and 2.4 s to read even later on. The loop is round the commander alone; those who turn on it are outside.
+3. BOOMERANG (package 5): the large foam sticker lies over the lower part of the loop.
+4. BLIND PANIC (package 5): the only one with two loops; the name stands over the right one only.
+5. FLASHOVER: the name comes 3.3 s after the hit, the others take 1.2 to 2.3. It is the grand one, so perhaps meant.
+6. MARKET DAY (package 6), later: the camera never comes all the way down (283 m wide at the name). First time it does. Meant?
+
+**Different on purpose, mine:** SPILL's board changes at the press (0.03), because the skid starts on the map; its first film has a fast swing from the wall to the bike. BUSY HANDS moves in on the scout just before the bolt.
+
+**Checks on the merged tree:** parse check and import clean; the tests chosen by the difference to the hub: 66, 0 failing, PASSED; test_raid_voice.gd on its own 24/24. test_raid_blast.gd 20/20 before the last merge (three new) and again in the 66. No full suite run.
+
+**Still open:** BACKFIRE waits for hold's fire; `RaidBoardFlames` in the hub is still mine. HIJACK: understood, no.
+
+**Questions:** none that stop me.
+
 ## 2026-12-31, third: the critics' round (BACKFIRE, BUSY HANDS, STAMPEDE)
 
 **Finished hash: `3eb1cceb`** on `claude/helper-raid-clock` (hub 10a6d450, batch 14, merged). Films: `films/package7` and `films/round2`; stills for a new blind reading: `films/round2/still_*.jpg`.
