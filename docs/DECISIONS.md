@@ -10614,6 +10614,10 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The street has joined: E1 is one path of `World` from the street to the lean on the site (after a loss to REST), 2.2 s and a breath. Front, first block and "a raid is at hand" are the city view's; `AnswerLight` and its shader are gone. `CityNewsLookData` lost `fall`, `first_wide`, the `front_*` numbers, `road_beside` and `raid_dark` and got `peel` (the word under the photo), `photo_shrinks`, `dying_from`, `flare`; `photo_size` is gone too, the photo is as large as run end left it. The lab's runs use the rules' own places (`world_1.json`).
 - `CityNewsLookData` has two more look numbers for a loss: `photo_lost_size` and `dying` (the lost block's light goes out in a flicker). No rule reads them.
 - G2, the choice that waits at our HQ, plays in `tools/transition_lab/root_lab.tscn` on panels' real page. Lab only; it changes no state itself.
+- G1, a level is given, plays in `tools/transition_lab/level_lab.tscn` on panels' real CREW page: photo to page, the talent and its two small ones slapped in, the level ticks, photo home. Lab only. `CityNewsLookData` got `number_stays` and `number_goes`; no rule reads them.
+- G3, a new tier and their HQ opening, plays in `answer_lab.tscn` (`--run=tier2`, `--run=hq`). For their HQ the camera leaves the slant and leans in over the roofs of the street H1 uses; the five powers are named from the foot up, then the gate opens.
+  The news hand over to the city view by themselves when all is told. New schema `OpeningLookData` (`content/config/opening_look.tres`), checked in `tools/schema_smoke_checks.gd`; no rule reads it. `CityViewModel.tier` says the highest open
+  tier; 0, as the game's campaign leaves it, means not said: then ground of a new tier is told as new places. What waited to be chosen before a run waits still after it.
 
 ## 2026-12-30 - Pause, HQ and crew open in every mode, over a game that stands still
 - Three tabs hang at the top in the city, on the street and in a fight (the raid follows): PAUSE, HQ (H) and CREW (C). An open one stops the scene tree under a photo of its last frame; it goes on from the same frame and
@@ -10900,12 +10904,6 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 
 - F6 at NEXT: the report goes down and every panel over its nearest edge in 0.25 s while the camera already moves (`RaidOverLook.papers`); reduced motion: at once.
 
-
-## 2026-12-30 - Runs are played in the World (storyboard group "rooms")
-- `StreetRouteConfigData.world.on` is true. A run whose street cannot hold it (`WorldRouteData.error`) keeps the old street (`NetrunScene._route_of`), so `StreetRouteView` stays until no run needs it.
-- The suites about the old street ask for it (`RunWorld.refused`); the player's rules (a press only ends the way in, a number key on the way out picks at once, pause holds the camera) are tested on the World too (`test_world_run_flow.gd`).
-- **Not on the World yet:** the Bloom's look of a Solace run (`WorldRouteView.set_bloom`); the state and its words are there.
-- **Mended (World):** the street's rules measure their sign texts on a thread with fonts of its own; with the shared ones the game could crash while a page was drawn (`world_street_builder.gd`).
 
 ## 2026-12-30 - THE BLOOM grows on the World's street (storyboard group "rooms")
 - Asked by the orchestrator: vines and glow on the windows of the rooms its front has passed, in the World's own materials, nothing laid over the picture.
