@@ -1,14 +1,23 @@
 # Reports of group "answer", newest first
 
+## 31 Dec, later: a won netrun gives a level (78c72241b, claude/helper-answer)
+
+Your rulings 1 and 2 are built, for the joined tree: `BLevels` in `docs/handoff/answer_port/`, with `levels.patch` for the port's own files (17 lines). In a tree of f5b1b990b 27 of 27 tests pass
+(18 mine, 9 city's); five faults put in on purpose are each caught. In DECISIONS as yours, open for the designer. **74b4aa8c7 stays the hash to join**, today's game is unchanged.
+
+- One pool, the player says whom, on the map or at the briefing. `levels_won` 1 and `level_max` 5 are in `b_cell_config.tres`.
+- **For the designer:** the port's wheel is full at level 4, so level 5 replaces stickers. And the bench talent that gives XP has no use any more.
+- **Still running:** the port's own fast tests with the rule in. The result comes here.
+
+**Agreed:** city took the boss's five bars, repairs and the raid that is due into `CityCampaign` (8ac0adca7). Panels mounts the talent wheel and the HQ screen and gives me the hooks. raidend knows that its raid gives no level.
+**Asked of fight, no answer yet:** where `BLevels` sits, and who applies the patch. Default: I do, as my first commit on the joined tree.
+
 ## 31 Dec: the city's answer on the port's campaign (0fa1dc182, claude/helper-answer)
 
 The page: `docs/handoff/raid_reintegration/PORT_ANSWER.md`. The adapter `CityAnswer` and its test: `docs/handoff/answer_port/`. In a tree of f5b1b990b 18 of 18 tests pass (11 mine, 7 city's);
 five faults put in on purpose were each caught. Only facts are tested, nothing was seen on a screen. Nothing in the running game changed: **74b4aa8c7 stays the hash to join**.
 
-**Questions to the orchestrator** (I go on without them)
-1. **Who gives a level?** In the port levels come only from its own raid. If J2.12's raid replaces it, nobody levels up any more. My proposal: J2.12's rule, one level per won run, with the port's own offer.
-2. **May a talent be picked on the map?** The port takes it only in the raid and on its aftermath page; `/root` it takes on the map. My proposal: on the map and the briefing too.
-3. **Who mounts the port's HQ screen,** where `/root` is picked? It is a place of the city map, so in no slice of the plan. Panels would take it if you give it to them; I need from it where `/root` stands, and picked / closed.
+**Questions to the orchestrator:** all three answered (levels by J2.12's rule; picked on the map and at the briefing; panels mounts the HQ screen).
 
 **Found**
 - The boss's five bars do have a meaning in the port: five abilities, each off while its tier 3 site is ours. City's README says otherwise; told them.
