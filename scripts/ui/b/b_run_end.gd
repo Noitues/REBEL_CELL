@@ -89,6 +89,11 @@ func lay_loot(page: BNetrunRewardView) -> void:
 	add_child(_loot)
 
 
+## The Heat to show while the campaign's is `heat`: a run's end keeps the one the city last showed, for the city counts from there.
+func heat_told(heat: int) -> int:
+	return stage.heat_before() if stage != null else heat
+
+
 ## The papers are on their way out.
 func pays_out() -> bool:
 	return _loot != null and _holds

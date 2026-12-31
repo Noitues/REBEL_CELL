@@ -755,13 +755,13 @@ func _notification(what: int) -> void:
 ## HUD1: fills the one HUD bar from the session: Heat gauge (value, band word), then RUN HP (in a run), HQ n/m, credits
 ## (banked, "+n" unbanked in a run) and CREW n/m. The same on every Campaign B screen (the end screen's own bar is filled
 ## by this too); the MENU button is the bar's.
-static func fill_hud(bar: HudBar, g: BCampaignSession, in_run: bool = true) -> void:
+static func fill_hud(bar: HudBar, g: BCampaignSession, in_run: bool = true, heat: int = -1) -> void:
 	var c: BCampaignState = g.c
 	bar.visible = true
 	var marks: Array[int] = []
 	for m in g.cr.heat_marks:
 		marks.append(int(m))
-	bar.set_heat(c.heat, g.K.lv("heatMax"), marks, false)
+	bar.set_heat(c.heat if heat < 0 else heat, g.K.lv("heatMax"), marks, false)
 	var items: Array = []
 	var caps: Array = []
 	var run: Dictionary = run_health(g) if in_run else {}
@@ -848,7 +848,7 @@ func refresh() -> void:
 	AudioEvents.music_for_screen(String(c.screen))  # M1AUDIO: one bed per screen context
 	_status.text = (tr("SEED %d") % c.seed) if dev_strip else ""
 	books.set_session(gs if c.screen != BCampaignState.SCREEN_END else null)
-	fill_hud(hud, gs)
+	fill_hud(hud, gs, true, ending.heat_told(c.heat))
 	_hud_changes({&"credits": c.credits, &"crew": c.crew.size(), &"heat": c.heat}, gs.get_instance_id())
 	hud.visible = c.screen != BCampaignState.SCREEN_END  # the end screen carries its own bar (the same fill)
 	_top.visible = c.screen != BCampaignState.SCREEN_END  # ... and the dev strip would sit over it
