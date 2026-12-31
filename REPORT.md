@@ -1,5 +1,13 @@
 # Report: fight (newest first)
 
+## e76f28c64: batch 28 is in, and `test_fw_wheel_parts` passes in any order
+
+- **Batch 28 (446b3f84e) merged.** It holds raidend's save fix already, so the worry below about `load_game` is gone. Only two deleted files met: `b_raid_talent_panels.gd` and `test_b_raid_flow.gd`. They stay deleted: do the same in 29.
+- **The wheel test:** `test_fw_wedge_store` (mine) turned the wedges of the kit's cached picture by 30 degrees, so the next test found each wedge on top of its neighbour. `FwWheelView.build` now takes its own copy, and a test holds that. The game was never touched by this: only labs and tests build a wheel that way.
+- **Tests:** 227 scripts green on the merged tree. One fails here and always will: `test_playtest_tools` needs Windows (`ctypes.windll`), and it fails the same without my commits.
+- **The shop** still waits for your word. `films/shop_hatch.patch` is new: it applies on e76f28c64 now, tested again there. The picture is unchanged.
+- raidend's aba9d70a2 (health switch off) is not in my branch; I change nothing in those two files.
+
 ## ddac71932: the 31 old raid screens are out (one commit, alone on a40d41531)
 
 **Take with it, before it: raidend's save fix (64cace546 + cec999d72 on `claude/helper-1`).** Without it a save made inside an old raid opens on a stand-in page. Merging helper-1 meets my branch in four places. Two are mine and simple: `b_raid_talent_panels.gd` and `test_b_raid_flow.gd` stay deleted. The other two (`b_game.gd` in `load_game`, `b_roster_book.gd`) are not from the deletion: a40d41531 has the title's new loader, helper-1 has the old one. `BOldRaidSave.open` has to go into the new loader. I have not resolved it or tested the two together.
