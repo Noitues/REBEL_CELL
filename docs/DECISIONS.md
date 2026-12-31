@@ -21185,11 +21185,28 @@ Designer (via art-pass DECISIONS "drop the rarity corner word tags"): "Drop yhe 
 ## 2026-12-31 - The light over the city after the win has a warm edge (group "end", orchestrator)
 - `World.tint_front(light)` colours the first step of every light front, for as long as H3 runs (`HqEdgeLookData.front_light`); without a colour it is white-hot as before (city view, raids).
 - A save that failed is said (NOT SAVED), and QUIT asks again before it leaves unsaved; in the port both were silent. The rule is the hub's (P2, "nobody leaves without knowing it").
+## 2026-12-31 - The port's campaign on the drawn city (storyboard group "city", with the orchestrator)
+
+- Every site of the port has a fixed place and stretch in the one drawn city (`content/city/port_places.json`): chains go outward from the five districts beside our HQ. A run's street comes from the same table.
+- The city is the map of the joined game (`BCityPage`, screens `map` and `brief`; switched with `CityViewLookData.on`). A place, a person and JACK IN are the rules' `site:` move; the
+  run is told when the map comes back, after its reward page.
+- After a won run the city asks MOVE IN or BACK TO the runner's post, at the place just won (`advance:yes|no`). Until then nothing else can be pressed, as in the rules.
+- A raid that was called stands in the city as DEFEND; the press opens the port's own raid page.
+- Reach is told by the rules' own answer: an open place nobody can go to has a grey coin and says from where it is too far; MOVE IN says that runs start there and what falls out of
+  reach. Somebody who cannot reach the picked place is not sent. A small photo hangs at a post, and the photo in the hand carries that place's sign.
+- What the city has no sign for yet (moving somebody to another post, the HQ's rooms) is behind NETWORK: the port's own map, with TO THE CITY back.
+- MENU is a sticker here until the panels know this campaign (slice 2).
+- The run at Solace's own HQ plays storyboard H1: up THE GENOME CORE, our struck lengths and their burning ones, to the gate, then on to its first rooms. Until the climb (H1b) is in
+  the game these rooms lie in the street that runs at the Core. Who won a site and who fell there is not shown before the crew book is in.
+- The city's credits always stand beside MARKET. What a run changed of them is counted there once the camera is up, with the difference beside it (`money_seconds`, `money_stays`).
+- Until the first run has started the hand says PUT SOMEONE ON A PLACE (a blind critic did not find JACK IN). The tab SEND is called CREW: "send" is the fight's SEND IT. When the city is the player's again, every open place flares once.
+- A picked place says what the run gives by the rules: the place, a level (`BLevels`), and in tier 3 which power the boss loses.
+- **Open for the designer:** may somebody who is posted at a site be sent from there? We follow the port (yes, from their post). The browser's J2.12 locks them until the raid is over.
 
 ## 2026-12-31 - The join, slice 1: a run is played in the World
 
 - `BStage` stands behind the port's pages in a run: the street, the way into a room, the room, the way out. The port's rules and pages are as they were; the stage reads the session and
-  sends the port's own moves (`go:<room>`). A run without a street in the World (the corporation's HQ) keeps the port's own street screen.
+  sends the port's own moves (`go:<room>`). (The run at the corporation's HQ too, since slice 3.)
 - A site's street is the one at the place where the city shows it (`CityCampaign.place_of`, the city group's table).
 - A fight has the whole picture, without the bar, as on its approved plates: the ring hangs on the room's door. A won fight breaks the lock there and the store behind it is open.
 - The first press on a room picks it, the second goes in. Esc opens the menu wherever nothing on show has a use for the key; in a fight it first lets go of a card in the hand.
@@ -21237,6 +21254,11 @@ Open questions for the designer:
 - `districts.json`, the city the game draws, is the campaign of seed 1. With another seed our HQ and every site lie elsewhere. Either every campaign is played on that one ground, or the views have to take the districts from the rules.
 - The tower of SOLACE stands at (-3141, -950) in the picture; for seed 1 the rules put the corp's HQ at (-4119, -1163). A raid that starts at their HQ (only when we hold nearly everything) would not start at the tower.
 
+## A lost fight in the joined game (2026-12-31)
+
+- As approved (storyboard fight_start_won_lost, L1): the fight's page fades off the ring; what was ours on it becomes theirs from the top down both sides, the hub empties, the room falls to a third of its light, the door stays shut. `LockLosing`; `LockMove` is what it shares with the opening of a won fight.
+- After it comes the port's loss page, over the dark room. When the run's end is joined (slice 5) it sets `BStage.end_of_run`: then no page comes, and the runner's photo comes out of the ring's hub. Room and door stay until the fight has fallen (`RunEndStage.fell`).
+- The stamp DEFEAT and its CONTINUE panel are the port's and stay; they fade with the page.
 ### 2026-12-31 — H1b: the run at Solace's HQ climbs THE GENOME CORE
 - A run of kind "hq" against Solace stands on the Core in the World (`HelixRouteData` / `Rig` / `View`), not on a street. Rules, map and links are untouched; the places come from the map's own number of rungs (first floor 1, then evenly from the lowest bridge to the highest). More than 24 rooms: the page falls back as before.
 - Links to the other tower keep their mark (`across_keys`) but are not drawn as raised arcs there (`StreetRouteOverlay.arched`): they run over the real bridge. The page's own line says so.
@@ -21274,6 +21296,7 @@ Open questions for the designer:
 
 - **Why:** in the port a level comes only from its own raid (XP for each round, or training in the raid's plan). That raid is replaced by J2.12's, which gives none, so nobody would level up.
 - **Rule:** J2.12's. Each won netrun puts one level into a pool (`levels_won` 1), nobody goes above level 5 (`level_max`), both in `b_cell_config.tres`. The player gives it on the map or at the raid briefing, never while a raid runs. The offer of talents is the port's own.
+- **Code:** `scripts/core/b_levels.gd`, pool in `BCampaignState.levels`, test `test_b_levels.gd`. City mode only, so the prototype's goldens never see it. No page shows the pool yet: that comes with the city as the map and the talent page in CREW.
 - **Code:** `BLevels` and its patch wait in `docs/handoff/answer_port/` for the joined tree. Nothing in today's game changes.
 - **Open questions for the designer:** (1) Is this where the port's levels should come from? (2) The wheel is full at level 4, so level 5 replaces stickers: right, or should 4 be the highest? (3) The bench talent that gives XP has no use any more: a new one, or out?
 
@@ -21332,3 +21355,11 @@ J2.13 changed the browser's netrun fight. The port keeps its own rules; each of 
 - **`HAGGLE_SHOP`:** a MAINFRAME offers a HAGGLER two cards and one implant more. In the port: a bigger shop for one talent of the FIXER, which is only worth it if REFLECT earns (next line).
 - **REFLECT of a HAGGLER:** pays 1 credit for each damage its block stops, 8 a fight at most, and no longer heals. In the port: the talent would earn instead of keeping them alive.
 - **EXECUTIONER:** takes a wedge at 2 health or less for everybody, 3 or less for a GUNNER, and says so. In the port: only the words and who gets the 3 would change.
+
+## The hub's batches 19 and 20 in the joined tree (2026-12-31)
+
+- "Smooth edges" and "3D picture" stand on the Video page of the port's options, and RESET puts them back.
+- Nothing lies on a street that is not built yet: its frames come in over 0.2 s once it stands (`BStage`).
+- The climb of the run at their HQ (`HelixRouteData`, `HelixRouteView`) is in the tree, but nothing calls it: it was made for the old ladder's map of two strands and one first room, while the port's HQ run is a street of 10 steps with up to four rooms each. Its test and its lab played the old run and are left out.
+- `RunBridge.home_from_end` takes the change to the title as a Callable, like the other ways; slice 5 gives it one. `test_end_to_title.gd` played the old scenes and is left out.
+- The run at their HQ is played on the World like the others, on the street at their gate, with the houses the way there shows (`HqEdge.ART`). Until now it still came up on the port's own street screen.

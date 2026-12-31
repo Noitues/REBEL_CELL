@@ -74,7 +74,7 @@ static func under_way() -> RunBridge:
 
 ## True when the open run waits in a street of the World: before a choice, or in a room of it.
 static func takes(run: RunOnStreet) -> bool:
-	return run != null and RunWorld.is_on() and not run.at_their_hq and (not run.in_room or run.current != "")
+	return run != null and RunWorld.is_on() and (not run.in_room or run.current != "")
 
 
 ## Where the run's page will have its camera (`WorldRouteView`): there the flight ends; before the room, if the run is in one. Null when the run does not fit the World's street.

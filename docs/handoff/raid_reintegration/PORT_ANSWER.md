@@ -1,7 +1,7 @@
 # What the city answers after a run, on the port's campaign
 
-Read from `port-campaign-b` f5b1b990b beside `claude/helper-city` 8ac0adca7 (31 Dec). The rule `BLevels`, the adapter `CityAnswer` and their tests are in `docs/handoff/answer_port/`;
-in a tree of the port 27 of 27 pass (18 ours, 9 city's). Not in the game yet, and nothing here has been seen on a screen: only the facts are tested.
+In the joined tree since 31 Dec: the rule `scripts/core/b_levels.gd`, the adapter `scripts/ui/city_view/city_answer.gd`, both with tests. **Nothing calls the adapter yet**: the city as the
+map (slice 3) does. The rule already runs: every won netrun puts a level into the pool, and no page shows it yet.
 
 ## Levels (ruled by the orchestrator, 31 Dec; open for the designer)
 
@@ -52,8 +52,6 @@ in a tree of the port 27 of 27 pass (18 ours, 9 city's). Not in the game yet, an
 
 ## Left for the joined tree (ours)
 
-- `CityAnswer` needs the hub's batch 12 there (`CityViewModel.tier`, G3). `BLevels` does not: on fight's merge c9ce90689 `levels.patch` goes on clean and its tests pass. Fight agrees with its place;
-  we put it in, as our first commit on the joined tree.
 - A place that holds two sites of a chain is shown as theirs again when the second one is told, although its first stretch is ours. Agreed with city for now; half and half would be truer,
   once the ground is not lit by district.
 - The way to the port's two pages and back, and the films in the game itself.

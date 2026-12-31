@@ -17,6 +17,8 @@ var picked := CityViewModel.NOWHERE
 ## The place under the pointer (or nearest to a photo in the air), and the one a raid would come for.
 var hot := CityViewModel.NOWHERE
 var hit := CityViewModel.NOWHERE
+## The place without a lamp under the pointer (`CityViewModel.far`).
+var hot_far := CityViewModel.NOWHERE
 ## Where the signs of what the picked place gives stand from its coin.
 var gives_at := Vector2.ZERO
 ## Our HQ's coin and health are left out: another group shows the house itself on its way (G2).
@@ -61,6 +63,20 @@ func other_at(p: Vector2, reach: float) -> int:
 	return _nearest(rest, p, reach)
 
 
+## The places that are open but too far for everybody, by id: none while a raid is at hand.
+func far() -> Array[int]:
+	var out: Array[int] = []
+	if model.raid.is_empty():
+		out.assign(model.far.keys().filter(func(id: int) -> bool: return not model.free.has(id)))
+	IdSort.sort_ids(out)
+	return out
+
+
+## The one of them at `p`.
+func far_at(p: Vector2, reach: float) -> int:
+	return _nearest(far(), p, reach)
+
+
 func _nearest(ids: Array[int], p: Vector2, reach: float) -> int:
 	var best := CityViewModel.NOWHERE
 	var far := reach
@@ -87,6 +103,13 @@ func _draw() -> void:
 			_coin(id, px(id), look.coin_ours, Palette.CELL_ACID)
 	if not hq_away:
 		_home(px(CityViewModel.HOME))
+	for id in far():  # its lamp is out, and it says why
+		if id == CityViewModel.THEIRS or id in model.ours or id in model.gone or id == picked:
+			continue
+		_coin(id, px(id), look.coin_ours, Palette.DISABLED)
+		if id == hot_far:
+			words(self, tr(model.sites[id]["name"]), px(id) + Vector2(look.coin_ours + 12.0, 0), look.text_name, Palette.TEXT_MID)
+			words(self, model.far[id], px(id) + Vector2(look.coin_ours + 12.0, 18.0), look.text_small, Palette.STICKER_SAFE)
 	for id in model.places():
 		var c := px(id)
 		if _here(id) <= 0.0:
@@ -95,7 +118,7 @@ func _draw() -> void:
 			draw_arc(c, look.coin + 9.0, 0, TAU, 40, Palette.STICKER_SAFE, 3.0, true)
 		if id != CityViewModel.THEIRS:
 			var back := picked != CityViewModel.NOWHERE and id != picked
-			_coin(id, c, look.coin * (0.8 if back else 1.0) * _here(id), Palette.STICKER_SAFE.darkened(0.35 if back and id != hot else 0.0))
+			_coin(id, c, look.coin * (0.8 if back else 1.0) * _here(id) * (1.0 + look.call_grows * moves.at("call%d" % id)), Palette.STICKER_SAFE.darkened(0.35 if back and id != hot else 0.0))
 		if held and id == hot and id != picked:  # the photo hides what is beside the coin
 			words(self, tr(model.sites[id]["name"]), c + Vector2(0, -look.coin - 22.0), look.text_big, Palette.STICKER_SAFE, true)
 		elif (picked == CityViewModel.NOWHERE and id != leaving) or (id == hot and id != picked):
