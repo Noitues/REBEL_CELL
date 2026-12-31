@@ -22289,3 +22289,9 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **The old map's model is no longer made in the background**: since NETWORK is gone nothing leads to it.
 - Raid balance to aim for, measured with a bot that spends its credits on pieces: first raid held in about 6 of 10, second in about 4 of 10. Today's bot, which buys nothing, never holds the second. Being measured; one lever at most.
 - **Colour belongs to an owner on the city map** (for batch 31): pink only home, amber to gold ours, green Solace, red danger, the rest dim.
+
+## 2026-12-31 - Who waits, a box that comes and goes, a shop that keeps its colour (storyboard group "rooms", orchestrator's order of 20:12)
+
+- A plain fight's door in the street says FIGHT and, small below it, its enemy's own name, the one the fight has as its title (`RunOnStreet.enemies`, `RoomWords.names`). This takes back "the enemy's sign stays unshown" for plain fights. An elite's door still names nobody: the order speaks of fights only. In the overview the names would be too small to read and are not shown.
+- An event's page slides in over the street from below and off again as the camera goes on (`slide` of `passages.in_page` and `passages.out`). The camera still goes into no room there.
+- A room that was not fought for (shop, rest, event) turns our green only when the camera is out of its window (`passages.out.ours`); before, the shop changed colour round the player as LEAVE was pressed.
