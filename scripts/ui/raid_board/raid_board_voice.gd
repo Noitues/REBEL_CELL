@@ -25,6 +25,8 @@ var _panics := false  # it is dark where they are: they do not know where it com
 var _glances := -1  # whose torch swings aside before the order, and since when
 var _glance := INF
 var _burst := false  # the crowd has broken loose
+var _sign := -1  # the corner of the sign that gives the order, as long as it is lit up
+var _signalled := false
 var _touch: Dictionary = {}  # unit id -> true: this step it meets those who run, and has not yet
 
 
@@ -54,6 +56,10 @@ func _rest() -> void:
 	_glances = -1
 	_glance = INF
 	_touch.clear()
+	if _sign >= 0:
+		view.stage.props.told.erase("ORDERS%d" % _sign)
+	_sign = -1
+	_signalled = false
 
 
 ## Who hears an order that went out from corner `corner` in frame `now` (`us`, unit ids), in turn: the nearest first, of two as near the lower id.
@@ -109,6 +115,13 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 					_backing[line[i]] = _ahead[line[i]]
 		view.stage.props.arrows.written = 0.0
 		view.stage.props.arrows.added = false
+		if _drills():
+			_sign = int(q["corner"])
+
+
+## Whether the squad does it as one: the sign flashes, all halt and listen, all turn about together and march off in step.
+func _drills() -> bool:
+	return _t < INF and view.at_event() and not _panics and _pack.is_empty()
 
 
 ## Seconds after the order at which the last of them has turned about.
@@ -312,6 +325,8 @@ func advance(delta: float) -> void:
 		return
 	_t += delta
 	var first: float = _hears.values().min()
+	if _sign >= 0:
+		_signals(first)
 	if not _pack.is_empty() and view.at_event():
 		_break_loose()
 	var since := _t - first - _turn() + _n(&"TURN_ABOUT") * 0.5
@@ -342,6 +357,47 @@ func finishes() -> void:
 	view.stage.props.arrows.added = view.stage.props.arrows.more
 
 
+## The sign gives its order in light: once it stands it flashes, and glows on until they turn.
+func _signals(until: float) -> void:
+	var since := _t - _n(&"SIGN_AFTER")
+	if since >= 0.0 and not _signalled:
+		_signalled = true
+		var at := view.stage.props.sign_at("ORDERS%d" % _sign)
+		if at != Vector3.INF:
+			view.stage.props.debris.flash(at, _n(&"SIGN_FLASH"), view.look.orders)
+	var lit := 0.0 if since < 0.0 else exp(-since * _n(&"SIGN_FALLS")) + 0.35 * (1.0 - smoothstep(until, until + 1.0, _t))
+	view.stage.props.told["ORDERS%d" % _sign] = {"big": _n(&"SIGN_BIG"), "flash": clampf(lit * 0.8, 0.0, 1.0)}
+
+
+## Unit `id` in the drill: it stands the way it went and listens, turns about with the others, and is off.
+func _drill(id: int, q: Dictionary) -> void:
+	var heard := _t - float(_hears[id])
+	var turn := _n(&"TURN_ABOUT")
+	q["aims"] = true
+	if heard < 0.0:
+		q["does"] = "LISTENS"
+		q["since"] = _t - _n(&"LISTENS_LATE") * RaidBoardEffects.luck(id + 13)
+		return
+	if heard < turn * 1.4:
+		q["does"] = "ABOUT"
+		q["since"] = heard * _n(&"ABOUT_FAST")
+		q["in_step"] = true
+	if _ahead.has(id) and (q["look"] as Vector2) != Vector2.ZERO:
+		var was: float = (_ahead[id] as Vector2).angle()
+		var goes := wrapf((q["look"] as Vector2).angle() - was, -PI, PI)
+		if absf(goes) > PI * 0.8:  # all of them over the same shoulder
+			goes = fposmod(goes, TAU)
+		q["look"] = Vector2.from_angle(was + goes * smoothstep(0.0, 1.0, heard / turn))
+
+
+## Those whom the order that is about to go out will reach stand the way they went, not turned to us: their turn has to be seen.
+func _awaits(units: Dictionary) -> void:
+	for u: Dictionary in view.marks.coming().get("units", []):
+		var id := int(u["id"])
+		if int(u["back"]) > 0 and units.has(id) and int(units[id]["unit"]["back"]) == 0 and not u["dark"]:
+			units[id]["aims"] = true
+
+
 ## The lamps of what was in their way are behind them, and at the corner the street bursts as they break loose.
 func _break_loose() -> void:
 	var from := view.stage.props.world(_run_way[0], _n(&"LOOSE_HIGH"))
@@ -365,6 +421,8 @@ func _break_loose() -> void:
 ## They stand as they stood until they hear it; nobody spins on the spot; a truck cannot turn there, it backs away.
 func stands(units: Dictionary, _delta: float) -> void:
 	_meet(units)
+	if _t == INF and view.at_event() and view.stage.near() > 0.5 and not Settings.reduce_motion:
+		_awaits(units)
 	for id: int in _backing:
 		if units.has(id):
 			units[id]["look"] = _backing[id]
@@ -393,6 +451,8 @@ func stands(units: Dictionary, _delta: float) -> void:
 			q["at"] = spot + ((q["at"] as Vector2) - spot).limit_length(maxf(0.0, since) * _n(&"WALK_OFF"))
 		if _ahead.has(id) and _t < float(_hears[id]) and not q.has("presses"):
 			q["look"] = _ahead[id]
+		if _drills():
+			_drill(id, q)
 		var heard := _t - float(_hears[id])
 		if _panics and heard < _n(&"PANIC_TAKES") and _ahead.has(id):  # the light first, the body after it
 			q["torch"] = (_ahead[id] as Vector2).rotated(swing(id, heard)) * lerpf(1.0, _n(&"PANIC_SHORT"), sin(PI * clampf(heard / _n(&"PANIC_TAKES"), 0.0, 1.0)))  # drawn in, so that not all of them cross on one spot

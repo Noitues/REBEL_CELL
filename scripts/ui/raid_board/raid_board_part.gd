@@ -222,3 +222,12 @@ func ending_seconds(_frame: Dictionary) -> float:
 ## Where the camera goes for site `target`: {at: city point, wide: metres, to: where across the picture it stands, 0 to 1}; empty: as it is.
 func door(_target: int) -> Dictionary:
 	return {}
+
+
+## Unit `id` from its feet to its head and `wide` of its height to each side (city), where it is seen now: for a loop that is to hold all of it.
+func all_of(id: int, wide: float = 0.6) -> PackedVector2Array:
+	var at: Vector2 = (view.marks.spots()[id] as Vector2) + (view.marks._crept.get(id, Vector2.ZERO) as Vector2)
+	var eye := view.stage.figures.facing.z
+	var high := view.look.body_high * view.stage.bulk
+	var side := Vector2(view.stage.figures.facing.x.x, view.stage.figures.facing.x.z) * high * wide
+	return PackedVector2Array([at, at - Vector2(eye.x, eye.z).normalized() * high, at - side, at + side])
