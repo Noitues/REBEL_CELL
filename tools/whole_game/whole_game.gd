@@ -82,9 +82,8 @@ func _start() -> void:
 	game.view.call("close_options")
 	await _wait(0.5)
 	game.view.call("press_new")
-	await _wait(0.5)
-	(game.view.get("seed_edit") as LineEdit).text = str(SEED)
-	game.view.call("confirm_new")
+	await _wait(REST * 2.0)  # down to our own block, where the page opens
+	game.view.call("start_campaign", SEED)
 	await _until("the first operative", func() -> bool: return game.gs != null and game.gs.c.screen == BCampaignState.SCREEN_OPS and not game.loading())
 	game.gs.guided_first = false  # the fight as it is from the second on: the first one is led by an arrow
 	await _wait(0.5)
@@ -392,7 +391,10 @@ func _process(delta: float) -> void:
 func _shot(called: String) -> void:
 	if DisplayServer.get_name() != "headless":  # headless: only the way there is tried
 		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_jpg(_out.path_join(called + ".jpg"), QUALITY)
+		var picture := get_viewport().get_texture().get_image()
+		picture.save_jpg(_out.path_join(called + ".jpg"), QUALITY)
+		if "--scan" in OS.get_cmdline_user_args():
+			FileAccess.open(_out.path_join(called + ".json"), FileAccess.WRITE).store_string(JSON.stringify(PageScan.rows(get_tree().root, picture), "\t"))
 	print("SHOT %s at %.2f, %d s" % [called, _clock, Time.get_ticks_msec() / 1000])
 
 
