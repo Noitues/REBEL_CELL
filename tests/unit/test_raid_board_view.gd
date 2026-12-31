@@ -913,6 +913,31 @@ func test_a_trap_that_only_lies_there_keeps_off_step_too() -> void:
 				assert_false(step.has_point(view.stage.pixel(p)), "at %d" % wide)
 
 
+func test_the_ring_of_the_next_group_keeps_off_a_roadblock() -> void:
+	var view := _open("late")
+	view.show_frame(11, true)
+	assert_true(view.marks.rings.has(1))
+	var bar := view.stage.pixel(view.model.middle(140)[0])
+	assert_almost_eq(view.marks.ring_at(1).distance_to(bar), view.look.number(&"RING_CLEAR") * view.marks.k(), 0.5)
+	view.show_frame(4, true)
+	assert_eq(view.marks.ring_at(1), view.marks._at(int(view.model.data["joins"][0])), "nothing beside it: on its corner")
+
+
+func test_the_light_of_the_crew_leans_off_the_way_they_take() -> void:
+	var view := _open("late")
+	var posting := RaidBoardPosting.new()
+	view.join(posting)
+	view.open(view.model, 10, true)
+	view._part_pressed()
+	view._process(0.05)
+	assert_lt(view.stage.near(), 0.5)
+	assert_ne(posting.light_of("HEX"), Vector2.INF)
+	var clear := view.look.number(&"POST_LEAN_CLEAR") * view.marks.k()
+	assert_gte(view.marks.route.off(posting.light_of("HEX")), clear - 0.5, "it leans")
+	assert_gt(absf(posting._leans.values().reduce(func(a: float, b: float) -> float: return maxf(absf(a), absf(b)), 0.0)), 0.1)
+	assert_true(posting._leans.values().has(0.0), "the others stand straight")
+
+
 func test_step_puts_reroute_back_on_its_card() -> void:
 	var view := _open("extras")
 	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return f["did"] == "rerouted")

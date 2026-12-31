@@ -985,6 +985,20 @@ func share_of(id: int) -> float:
 	return smoothstep(0.0, 1.0, (_walked * _walk_seconds - float(_late.get(id, 0.0))) / _walk_each)
 
 
+## Where the ring of group `g` is drawn (px): on the corner it comes in at, moved off a roadblock right beside it so that its number can be read.
+func ring_at(g: int) -> Vector2:
+	var n := int(model.data["joins"][g - 1])
+	var at := _at(n)
+	for e: float in _now["roadblocks"]:
+		var street: Dictionary = model.data["streets"][int(e)]
+		if int(street["a"]) == n or int(street["b"]) == n:
+			var bar := stage.pixel(model.middle(int(e))[0])
+			var short := look.number(&"RING_CLEAR") * k() - at.distance_to(bar)
+			if short > 0.0:
+				at += (at - bar).normalized() * short
+	return at
+
+
 ## The groups that are still to come and that the player knows of.
 func _rings_of(f: Dictionary) -> Array[int]:
 	var out: Array[int] = []
@@ -1103,7 +1117,7 @@ func _lay_pencil() -> void:
 	if _now["phase"] != "done" and not missing.has(ROUTES):
 		route.write(_pencil)
 	for g in rings if not missing.has(RINGS) else [] as Array[int]:
-		var at := _at(int(model.data["joins"][g - 1]))
+		var at := ring_at(g)
 		_pencil.circle("join%d" % g, at, Vector2.ONE * 30.0 * k(), GreasePencilMark.Ink.THREAT, g)
 		_pencil.word("joinword%d" % g, str(g + 1), at, GROUP_STEP, GreasePencilMark.Ink.THREAT)
 	if _word_left > 0.0 and _word_wait <= 0.0:
