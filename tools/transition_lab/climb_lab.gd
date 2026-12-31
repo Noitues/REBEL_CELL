@@ -81,6 +81,8 @@ func _film() -> void:
 	_net.leave_shop()
 	await _over()
 	await _wait(1.2)
+	for layer in range(shop - 1, shop + 2):
+		_mark("near %d %s" % [layer, view.climb().is_low(String(s.run.map.nodes_in_layer(layer)[0]["id"]))])
 	view.set_base_view(StreetRouteRules.View.OVERVIEW)
 	await _wait(2.6)
 	_mark("cut")
