@@ -141,6 +141,24 @@ func test_the_loop_of_a_wipeout_is_round_what_is_left() -> void:
 	assert_gt(view.stage.bits.flying(), 0, "and the digits are still there")
 
 
+## However few pictures a second there are, it comes apart on the road and not in the air.
+func test_the_bike_comes_apart_on_the_road_at_any_speed() -> void:
+	for tick: float in [1.0 / 60.0, 1.0 / 30.0, 1.0 / 12.0]:
+		var view := _view("first", 32)
+		view.event.force = RaidBoardEvent.Length.FIRST
+		view.show_frame(33)
+		var blast := _blast(view)
+		var low := INF
+		for k in int(5.0 / tick):
+			if view.stage.figures._bodies.has(7) and not blast._run.is_empty():
+				var model: Node3D = view.stage.figures._bodies[7].get_node("Model")
+				low = (model.global_transform * RaidBoardTumble.MIDDLE).y / (view.look.metre * blast._high())
+			elif low < INF:
+				break
+			simulate(view, 1, tick)
+		assert_lt(low, 0.4, "%.3f s a picture" % tick)
+
+
 ## There is time to read the name before the camera leaves: a first time and a later one.
 func test_every_name_can_be_read() -> void:
 	var view := _view("first", 32)
