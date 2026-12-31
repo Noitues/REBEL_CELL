@@ -301,7 +301,7 @@ void fragment() {
 		vec2 e = min(uv, size - uv);
 		float rim = 1.0 - smoothstep(0.008, 0.008 + px, min(e.x, e.y));
 		c *= 1.25 + 0.5 * step(0.3, f.y) * step(f.y, 0.75);
-		c *= mix(1.0, 0.75 + 0.25 * step(0.4, fract(uv.y * 22.0)), fine);
+		c *= mix(1.0, 0.75 + 0.25 * step(0.4, fract(uv.y * 22.0)), fine * step(size.x, 8.5)); // glass and what is wet has none (`RoomStory.NO_RIM`)
 		c = mix(c, ink, rim * fine);
 	} else if (surf == 4) {
 		// A prop: dark metal with facets, a lit top edge, panel cuts, small lights, grime.
