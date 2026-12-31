@@ -104,7 +104,7 @@ func _warm_screens() -> void:
 ## `new_campaign(seed)`. A mounted screen wins over the S8a view of the same screen id.
 var mounts: Dictionary = {}
 ## The three campaigns a player can have, and the file the one on show is saved in: a slot's, or one of its own (tests, jump starts).
-var slots := BSaveSlots.new()
+var slots := BSaveSlots.of_player()
 var save_path: String = slots.path_of(1)
 ## Makes and plays back campaigns while the screen goes on.
 var loader := BCampaignLoader.new()
