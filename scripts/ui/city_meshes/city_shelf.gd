@@ -101,13 +101,15 @@ static func made_from() -> String:
 
 
 static func _sum(at: String, into: PackedStringArray) -> void:
-	var files := DirAccess.get_files_at(at)
-	files.sort()
+	var files: Array[String] = []
+	files.assign(DirAccess.get_files_at(at))
+	IdSort.sort_ids(files)
 	for file in files:
 		if not file.get_extension() in ["uid", "import"]:
 			into.append(at.path_join(file) + " " + FileAccess.get_md5(at.path_join(file)))
-	var folders := DirAccess.get_directories_at(at)
-	folders.sort()
+	var folders: Array[String] = []
+	folders.assign(DirAccess.get_directories_at(at))
+	IdSort.sort_ids(folders)
 	for next in folders:
 		_sum(at.path_join(next), into)
 
