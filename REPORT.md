@@ -1,0 +1,24 @@
+# Reports of the helper for packages 4 and 6 (newest first)
+
+## CRUSH_FAR, finished: fc173d3d
+- Film crush_drop.mp4, 6 s. When nobody stands under the container, one picture (340 m) holds it and those it hits. It lands, the foam jolts, they break there within 0.4 s, name 0.6 s after landing, one loop round all of it. 3.5 s in all.
+- When they do not fit (more than 300 m apart, `DROP_FITS`) there is no dive: it plays on the map, as the same name again in one raid does.
+- Both DECISIONS lines are in docs/DECISIONS.md.
+- Touched: raid_board_event.gd (the choice of `_FAR`, and no dive when it does not fit), raid_board_marks.gd (`_doom_far`: they break in the picture when nobody is under it), raid_board_drops.gd, raid_board_hold.gd (`looks`, `loop_round`), above.tres.
+- To know: three units that are NOT hit stand at the same crossing, one of them inside the loop. The rules leave them alive.
+- Tests: 118, 0 failing (event, board_view, hold, above, parts, blast, visual lint, suite integrity).
+
+## FLASHOVER, next round, for the three critics: 06599304
+Films branch: flashover_whole.mp4 (12.9 s), flashover_street.mp4 (8.9 s); stills flashover_peak.jpg (scout, 7.2 s), flashover_last.jpg (last burst, 9.2 s), flashover_troopers.jpg (name and loop, 10.2 s). Hub 45d1446d is merged in.
+- MUST 1 PEAK: the fire's light on house walls is capped at 0.9 (was 1.6, about 44 % lower), orange, three bands; lamps and windows go down in it. Lit foam: cream, ochre, burnt orange, ink kept. White only within about 20 m of the scout, for 0.22 s, so it is still there when the flames are tall. Flames before a unit stay below it at the peak; the small flames ON a burning body are still there.
+- MUST 2 NAME: on the ignition of the last trooper (9.25 s, was 10.0), the loop 0.25 s later. The hold after it is 0.2 s shorter. Flames keep yellow cores while they die.
+- MUST 3 TROOPERS: thrown away from the fire (torso 26-33 degrees, a foot slides, gun arm out), held two to three frames, left to right. Then one kneels on the rifle, one steps back and beats at the flames, one shields its face. Feet planted; a test checks that no legs cross.
+- MUST 4 HANDOVER: the pan starts 0.4 s after the scout's burst and rides the front for 1.55 s; they look up 0.7 s before it arrives. Foam round all three.
+- SHOULD: the loop is fitted to heads, feet and pips and clear of them (margin about 5 %, not 10: the safe room ends there). Flame sizes nearer each other. The scout tugs hard and often, then lies flat with one leg kicking.
+- FLASH LIMIT, measured on the 1080p film at 12 fps (WCAG 2.3.1, luminance steps of 0.1 or more, camera movement counted in): both bursts are UNDER it. More than three flashes in any second: 2.6 % of the picture, 10.1 % of the worst 10-degree window (limit 25 %). Saturated red: 2.6 % of the worst window. Pixels brighter than 0.5: 6.2 % at the scout's peak, 2.8 % at the last burst. Mean luminance 0.12 -> 0.22 and 0.11 -> 0.14. A film at 12 fps shows nothing faster than 6 Hz; the script is my own, not a certified tool.
+- NOT AS ORDERED: "all three carry their pips before it burns". Only one does. In the rules' own frames the other two walk into the foam after it burst and are not held (hold 0), so pips there would be false. QUESTION: do you want a fixture in which FOAM catches all three?
+- Touched outside my files: shared.tres (FLASHOVER, _LATER); raid_board_marks.gd (loop: `_clear_of`, `_loop_of`, `_loops_of`); raid_board_look_data.gd (`fire_front`, `boom_light` 2.1 -> 1.25). Also the shaders raid_board.gdshaderinc, raid_house and raid_building: the wall light, for EVERY fire on the board. FOAM and FIRE run 56 m past the last corner of their streets, on the map too. The new loop fits every combo of two or more seen up close.
+- Tests: 132, 0 failing. Not run: the full suite, and the other raid scripts since the hub merge.
+
+## Before you join either
+Both commits lie on top of ROADBLOCK FOR GOOD (a08bade8), and parts of that act without its Part being joined. If you want one of them earlier, say so: I put it on its own commit without it.
