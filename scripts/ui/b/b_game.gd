@@ -206,6 +206,8 @@ func _ready() -> void:
 	stage.ui_changed.connect(_on_stage_ui)
 	_body = Control.new()
 	_body.name = "Body"
+	_body.mouse_filter = Control.MOUSE_FILTER_IGNORE  # an empty frame lies over the street: the press is meant for the houses
+	_body.child_order_changed.connect(_frame_takes_mouse)
 	add_child(_body)
 	fit_under_bar(_body, true)
 	card = BRunnerCard.new()
@@ -1004,6 +1006,11 @@ func _page_leaves(carried: bool) -> void:
 	view = null
 	_view_script = null
 	_show_card()
+
+
+## The frame keeps the mouse off the street only while a page is in it.
+func _frame_takes_mouse() -> void:
+	_body.mouse_filter = Control.MOUSE_FILTER_STOP if _body.get_child_count() > 0 else Control.MOUSE_FILTER_IGNORE
 
 
 ## A page under the bar, or (not `under`) one that has the whole picture, as every page of a netrun and of its end has.
