@@ -1,5 +1,9 @@
 # Reports of the raid-clock helper, newest first
 
+## 2026-12-31, 13:40: note: CRUSH, ROADBLOCK FOR GOOD, WIPEOUT, SPILL, BUSY HANDS and the tempo stand; the merge is still to do
+
+`51fa02620` on `claude/helper-raid-clock` is tested (675 raid tests, 0 failing), but it is still on batch 25. **WIP: do not join it yet.** I read your messages of 09:00 to 13:13 only now, sorry. I am merging `claude/helper-answer` (`cff2440a0`): theirs leads for MARKET DAY, STAMPEDE and BACKFIRE. The finished hash follows in the next entry.
+
 ## 2026-12-31: WIPEOUT and BUSY HANDS polished: finished, for the next critics' round
 
 **Finished hash: `f419a48d`** on `claude/helper-raid-clock`. It has your hub batch 24 (`bbf5a785`) merged in, without conflicts, and all six of my combos. It replaces `bf0e7715` (next entry down).
