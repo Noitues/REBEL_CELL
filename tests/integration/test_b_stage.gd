@@ -125,3 +125,15 @@ func test_esc_opens_the_menu_from_the_street_and_from_a_fight_without_a_bar() ->
 		_esc()
 		assert_null(_game.overlay, "and closes it: " + screen)
 		assert_eq(_game.view is FwFightScreen, screen == BCampaignState.SCREEN_FIGHT, "the page is there as before")
+
+
+func test_esc_lets_go_of_a_card_before_it_opens_the_menu() -> void:
+	await _play_to(BCampaignState.SCREEN_FIGHT)
+	var fight := _game.view as FwFightScreen
+	fight.controller.pick(0)
+	assert_eq(fight.controller.picked, 0)
+	_esc()
+	assert_eq(fight.controller.picked, FwFightController.NO_SLOT, "the card is let go")
+	assert_null(_game.overlay, "and nothing else happens")
+	_esc()
+	assert_not_null(_game.overlay, "with an empty hand it is the menu")

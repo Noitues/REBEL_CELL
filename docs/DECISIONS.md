@@ -21219,3 +21219,9 @@ Ruled by the orchestrator, 2026-12-31:
 
 - With the city as the map, every third won run (`hq_event_every_runs`) stayed on its last picture for good: the HQ page went on to the event at once, while the bridge from the run waited for the HQ page. The same after CONTINUE at the title. Now the city comes first and tells what the run changed, then the event opens (`HqScene._open_owed_event`).
 - A run after which the campaign is over: its last picture goes as the campaign's end page comes, not in one frame.
+
+## Oxanium for two small labels of the fight; the hub's batches 15 to 17 in the joined tree (2026-12-31)
+
+- FREE LOSSES and ENERGY n / m are set in Oxanium 700, as the designer's kit has them (orchestrator, 31 December). This replaces the note above that kept Oxanium out. The font comes from github.com/google/fonts, SIL OFL 1.1 (`assets/fonts/OFL_Oxanium.txt`). Nothing else uses it.
+- Left out of the hub's batches because they play the old campaign: `hq_scene.gd` and with it the owed event of our HQ, `runend_game`, `test_run_end_to_city.gd`, `DossierFacts.build`. The ends' `end_campaign.gd` (docs/handoff/ends_port) fills the file instead.
+- Esc in a fight lets go of the card in the hand; with an empty hand it opens the menu. There is no undo in the fight, so Z does nothing.

@@ -10,7 +10,7 @@ const PAD := 14
 const AA_PX := 1.0
 const NF45 := "fight_ui/nf45/"   ## FWB48: the art-pass kit refs/fight_ui (NF45): png layers (@2x) + its json
 const NF45_JSON := "fight_ui/nf45/fight_ui_nf45.json"
-const MONO_FAMILY := "ShareTechMono"   ## the Oxanium replacement (art-pass overnight default)
+const SMALL_FAMILY := "Oxanium"   ## FREE LOSSES and ENERGY n / m, as the designer's kit has them; a variable font
 const BEZIER_STEPS := 14
 
 static var _cache: Dictionary = {}
@@ -31,7 +31,7 @@ static func points(a: Array) -> PackedVector2Array:
 
 ## A kit font with `spacing` px between glyphs. FwKit.font_for wraps a FontVariation in another one (which drops the weight axis), so this copies it.
 static func font(family: String, weight: int, spacing: int) -> Font:
-	var f: Font = FwKit.font("ShareTechMono-Regular") if family == MONO_FAMILY else FwKit.font_for(family, weight)
+	var f: Font = _small(weight) if family == SMALL_FAMILY else FwKit.font_for(family, weight)
 	if spacing == 0 or f == null:
 		return f
 	var key: String = "font:%s:%d:%d" % [family, weight, spacing]
@@ -43,6 +43,13 @@ static func font(family: String, weight: int, spacing: int) -> Font:
 		fv.spacing_glyph = spacing
 		_cache[key] = fv
 	return _cache[key]
+
+
+static func _small(weight: int) -> Font:
+	var fv := FontVariation.new()
+	fv.base_font = FwKit.font("Oxanium-wght")
+	fv.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("weight"): weight}
+	return fv
 
 
 ## A kit [x, y] as a Vector2.

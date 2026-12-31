@@ -32,3 +32,4 @@ fresh checkout. `tests/unit/test_art_w1_tokens.gd` fails if a face's import and
 | Bungee Regular | Four-wedge card titles (sticker tag) | SIL OFL 1.1 (`OFL_Bungee.txt`) |
 | Big Shoulders Stencil Display (variable, wght axis; used at 900 through FontVariation) | Stencil numbers on cards and our wedges | SIL OFL 1.1 (`OFL_BigShouldersStencil.txt`) |
 | IBM Plex Mono Regular / Medium / SemiBold / Bold | Corp wedge plates, status tags | SIL OFL 1.1 (`OFL_IBMPlexMono.txt`) |
+| Oxanium (variable, wght axis; used at 700) | FREE LOSSES and ENERGY n / m in the fight, nowhere else | SIL OFL 1.1 (`OFL_Oxanium.txt`), github.com/google/fonts `ofl/oxanium` |
