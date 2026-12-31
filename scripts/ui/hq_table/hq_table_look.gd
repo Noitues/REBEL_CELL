@@ -151,7 +151,7 @@ extends Resource
 @export var pen_px := 4.0
 
 @export_group("Strips")
-## The label-maker strips with the numbers: where the row starts, the gap, the height, the letters, and how askew each lies.
+## The pieces of paper tape with the numbers: where the row starts, the gap, the height, the letters, and how askew each lies.
 @export var strips_at := Vector2(18, 12)
 @export var strip_gap := 14.0
 ## Beside an open book they stand one below the other: where, how far apart, and how large.

@@ -98,7 +98,7 @@ func test_the_mouse_alone_finds_the_way_back() -> void:
 
 func test_the_strips_and_the_wheel_say_what_the_campaign_says() -> void:
 	var said := table.strips.map(func(s: HqStrip) -> String: return s.words)
-	assert_eq(said, ["HEAT %d" % g.c.heat, "HQ %d/%d" % [g.c.hq_hp, g.c.hq_max], "CREDITS %d" % g.c.credits, "CREW %d/%d" % [g.c.crew.size(), g.roster_cap()]])
+	assert_eq(said, ["HEAT %d" % g.c.heat, "HQ %d/%d" % [g.c.hq_hp, g.c.hq_max], "$%d" % g.c.credits, "CREW %d/%d" % [g.c.crew.size(), g.roster_cap()]])
 	assert_eq(HqWheel.seats({}, 8, 20), [0, 1, 2, 3, 4, 5, 6, 7] as Array[int])
 	assert_eq(HqWheel.seats({11: "leak", 3: "ghost"}, 8, 20), [0, 1, 2, 3, 4, 5, 6, 11] as Array[int], "a doctrine is never left out")
 	var w := HqWheel.new()
@@ -313,7 +313,7 @@ func test_a_new_number_is_slapped_on() -> void:
 	var before := table.get_child_count()
 	g.c.credits += 7
 	table.refresh()
-	assert_eq(strip.words, "CREDITS %d" % g.c.credits)
+	assert_eq(strip.words, "$%d" % g.c.credits)
 	assert_eq(table.get_child_count(), before + 1, "the old one is still there, going to bits")
 	await wait_until(func() -> bool: return table.get_child_count() == before, 5.0)
 	assert_eq(table.get_child_count(), before)
