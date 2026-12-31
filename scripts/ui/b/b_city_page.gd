@@ -202,7 +202,11 @@ func _open() -> void:
 			brings.leave(1.0)
 			brings.queue_free()
 			brings = null
-		_deal()
+		var night := FirstNight.under_way(round)
+		if night != null and night.motion_running():
+			night.ended.connect(func(_skipped: bool) -> void: _deal(), CONNECT_ONE_SHOT)
+		else:
+			_deal()
 		return
 	_telling = true
 	telling.emit(true)

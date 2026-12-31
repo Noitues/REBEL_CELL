@@ -66,6 +66,13 @@ func set_face(face: Texture2D) -> void:
 	_ring_mat.set_shader_parameter(&"has_face", face != null)
 
 
+## The ring hangs on its wall; not while the fight draws it before the camera.
+func show_ring(on: bool) -> void:
+	_face.visible = on
+	for n in _needles:
+		n.visible = on
+
+
 ## The ring folds out from its hub: 0 put away, 1 it stands, its needles in their places.
 func set_ring(share: float) -> void:
 	if _faceless:  # no fight has given it a face: it stays the empty ring

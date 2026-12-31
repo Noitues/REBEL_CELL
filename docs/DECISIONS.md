@@ -21434,6 +21434,18 @@ Open questions for the designer:
 - The title keeps the light the campaign saved last has left (`TitleCity.ending`): dark after a loss, all ours after a win. It changes when another campaign is saved. An abandoned campaign counts as lost.
 - BREACH offers only a campaign that is still running (`RunManager.latest_slot(true)`, H7 question 1); one that is over is opened from the slots.
 
+## Oxanium for two small labels of the fight; the hub's batches 15 to 17 in the joined tree (2026-12-31)
+
+- FREE LOSSES and ENERGY n / m are set in Oxanium 700, as the designer's kit has them (orchestrator, 31 December). This replaces the note above that kept Oxanium out. The font comes from github.com/google/fonts, SIL OFL 1.1 (`assets/fonts/OFL_Oxanium.txt`). Nothing else uses it.
+- Left out of the hub's batches because they play the old campaign: `hq_scene.gd` and with it the owed event of our HQ, `runend_game`, `test_run_end_to_city.gd`, `DossierFacts.build`. The ends' `end_campaign.gd` (docs/handoff/ends_port) fills the file instead.
+- Esc in a fight lets go of the card in the hand; with an empty hand it opens the menu. There is no undo in the fight, so Z does nothing.
+## 2026-12-31 - START and CONTINUE end on the city view (storyboard group "doors")
+- With the city as the campaign's map, both fly from where the title's camera is to the city view (`RunBridge.to_city`), whose page comes under the standing camera. `HeldPicture` stays only for a build or a screen without the city.
+
+## 2026-12-31 - DISPATCH on an abandoned campaign, and the light of a title that was dark (storyboard group "doors", orchestrator)
+- An abandoned campaign has lines of its own, the same for every corporation (`content/voice/dispatch_any.tres`): "We stop here. Lie low.", and with "Nobody was lost." only when everybody in the roster is alive (`hq_scene.end_line`). No later version for DISPATCH's drift yet.
+- A run taken up from the title of an ended campaign brings the city's light on the whole way down, so that nothing changes when that run is left for the title.
+- What a run's page left in the street (its room, shutters, the Bloom) and the light of the house it ended in stay until the camera has left them (`EndWorld.stands_with`, `RunBridge.keeper`), also when the campaign ends straight out of a run.
 ## 2026-12-31 - The joined game: a won netrun gives a level, the player says whom (orchestrator; open for the designer)
 
 - **Why:** in the port a level comes only from its own raid (XP for each round, or training in the raid's plan). That raid is replaced by J2.12's, which gives none, so nobody would level up.
@@ -21445,6 +21457,28 @@ Open questions for the designer:
 - **Why:** in the port a level comes only from its own raid (XP for each round, or training in the raid's plan). That raid is replaced by J2.12's, which gives none, so nobody would level up.
 - **Rule:** J2.12's. Each won netrun puts one level into a pool (`levels_won` 1), nobody goes above level 5 (`level_max`), both in `content/config/b_levels_config.tres` (new schema `BLevelsConfigData`, rule 8, smoke check `_levels_config`; hand-written, because the importer rewrites `b_cell_config.tres`). The player gives it on the map or at the raid briefing, never while a raid runs. The offer of talents is the port's own.
 - **Code:** `scripts/core/b_levels.gd`, pool in `BCampaignState.levels`, test `test_b_levels.gd`. City mode only, so the prototype's goldens never see it. No page shows the pool yet: that comes with the city as the map and the talent page in CREW.
+- **Open questions for the designer:** (1) Is this where the port's levels should come from? (2) The wheel is full at level 4, so level 5 replaces stickers: right, or should 4 be the highest? (3) The bench talent that gives XP has no use any more: a new one, or out?
+
+## 2026-12-31 - The city's answer is ready for the port's facts (group "answer")
+
+- `CityViewModel`: `power_names` (default: J2.12's five) and `asked` in `crew` (they stand at the place just won and are asked whether they stay: no padlock). `CityHandPhoto` reads `asked`.
+- A level that can go to anybody shows its chevrons on every photo in the hand. Only the sign is pressed (`AnswerView.level_pressed`); a press on the photo still takes it up to be sent.
+- What waits to be chosen is read from the facts each time the view gets new ones, so a loaded game shows it too.
+
+## 2026-12-31 - The title is the port's menu, with three slots (storyboard group "doors", slice 5; orchestrator)
+
+- **Slots:** `campaign_b_1.save` to `_3.save`, each in the port's own format (`BSaveSlots`). The single `campaign_b.save` of before goes into the first free slot once and is never deleted; with all slots taken it waits, and the slots page says so.
+- **Words and paper:** the sticker is the button. BREACH says CONTINUE beside it, OVERTHROW says NEW CAMPAIGN, both in marker. MORE, the campaign saved last and the choice of the city are pages of the cell's notebook (`TitlePaper`, cobalt pen, highlighter under the pointer). No terminal frame is left on the title.
+- **No cut:** START, CONTINUE, MAIN MENU and RESTART CAMPAIGN are flights (`RunBridge`). The page that asks for the first operative lies over the city, not over the painted safehouse, because title, page and map are one picture then.
+- **No wait over the roofs:** the street of a run that is open is built while the player looks at the title.
+- **The end of a campaign** (screen `end`) is `CampaignEndView` with the adapter `EndCampaign`; the port's own end page stays for a computer that cannot draw the city. NEW CAMPAIGN on the file takes the next free slot, or its own when there is none.
+- **RESTART THE CAMPAIGN** keeps the slot and the seed. A fight or a raid is not started again: that would undo the dice (orchestrator).
+- The first pick lies over the live city (orchestrator, 31 Dec: yes).
+
+## 2026-12-31 - The joined game: a won netrun gives a level, the player says whom (orchestrator; open for the designer)
+
+- **Why:** in the port a level comes only from its own raid (XP for each round, or training in the raid's plan). That raid is replaced by J2.12's, which gives none, so nobody would level up.
+- **Rule:** J2.12's. Each won netrun puts one level into a pool (`levels_won` 1), nobody goes above level 5 (`level_max`), both in `b_cell_config.tres`. The player gives it on the map or at the raid briefing, never while a raid runs. The offer of talents is the port's own.
 - **Code:** `BLevels` and its patch wait in `docs/handoff/answer_port/` for the joined tree. Nothing in today's game changes.
 - **Open questions for the designer:** (1) Is this where the port's levels should come from? (2) The wheel is full at level 4, so level 5 replaces stickers: right, or should 4 be the highest? (3) The bench talent that gives XP has no use any more: a new one, or out?
 
@@ -21532,6 +21566,10 @@ J2.13 changed the browser's netrun fight. The port keeps its own rules; each of 
 - Not in it yet, because `RaidBOrder` has no place for them: pieces that still stand from earlier raids (`standing`), talents, and the upgrade that shows a later group early.
 
 - The exit leak that failed test runs at random: a street thrown away while its models still loaded left them to a later street, and at the quit there is none. `WorldStreetBuilder.take_late` takes them when the root leaves the tree; `RunManager` does the same with a scene that was warmed and never opened.
+
+## 2026-12-31 - The new campaign's city: one offer, not one per look (storyboard group "doors")
+
+- Every city that is built stays in memory (about 170 MB). NEW CAMPAIGN therefore offers the same seed until a campaign has begun, and a seed that is only leafed past is not built in advance.
 ## 2026-12-31 - What stays after a raid, and the pieces bought for one (group "runend")
 
 - `RaidBAfter.close` takes a finished raid into the campaign: ground, HQ, people, the newest upgrade, pieces nobody used, works on lost ground. `RaidBKeep` offers the best plays and leaves them as lasting works (`RaidBBuild` says what one takes and whether it can stand). `RaidBShop` has the prices and the bag. All of them change a `RaidBStand` only; no page shows them yet.
@@ -21639,6 +21677,28 @@ Open questions for the designer (answered for now by the orchestrator, the desig
   one. What may stay is worked out again only when something stayed or a wreck shuts a street.
 - Meshes are made on threads only where there is a real renderer (`CityMeshes.on_threads`). The renderer of a headless run loses meshes that two threads make at once: a leaked DummyMesh, or a random "unimplemented base type". The game itself is as before.
 - What a pool task borrows (its fonts) is held by its owner until the task has been waited for (`WorldStreetBuilder._lent`): the pool lets go of it under its own lock, and the game could stand still for good.
+
+## The first night and practice are in the game (slice 5, 2026-12-31)
+
+- **START of a new campaign plays the first night** (A3): the power goes out on the way home from their tower, US, THEIRS, up to the city. Then the game's own first question, who goes first (`BOpsView`), in the place of the
+  board's first upgrade: this campaign has none. When the map opens, the morning is played on it: the ways out, START HERE, END THERE, the hand. So one take is played by two `FirstNight`s: `RunBridge.first_night` (`rise`) and `FirstNight.over` (`dawn`).
+- **First or later:** the long one (about 8 s) is for whoever has no other campaign in a slot, everybody else gets the short one (about 1.5 s). It is not remembered: with all slots deleted it is a first night again.
+- After an ended campaign START keeps the way it had (the light comes back on the way up); the morning is played there too. RESTART CAMPAIGN has neither.
+- MENU, NETWORK and the hint at the photo come when the morning is over (`BCityPage._open`).
+- **Practice** (A6) is a line in MORE, "Practice", key P. SIMULATE stays off the title (A-217). It plays the rules' guided fight (`FwGuideData`), the same seed every time, in our own room (`BPracticePage`), over the title: there is no session, so nothing
+  can be saved, earned or lost. SKIP GUIDE, ESC and CONTINUE lead home, won or lost. The tag says PRACTICE.
+- The camera in our room stands so that the fight screen's ring lies exactly on the one on the wall (`practice_look.tres` `eye_back`, `eye_up`).
+- Our house stands in the title's city from the start (`TitleCity.open`) and goes dark with the rest when the game is left.
+- `PracticeFlight.LESSONS` are not used in the game: the guided fight brings its own words.
+- Both switches (`first_night_look.tres`, `practice_look.tres`: `on`) are on.
+
+Open questions for the designer:
+- The first run of a campaign opens with the same guided fight. Whoever has practised plays it twice. Default: it stays; it has SKIP GUIDE.
+- That guided fight stands before the run's first room, so it is on a black ground, with a cut from the street. Practice shows how it could look in a room. Default: nothing changed here, it belongs to the fight in the street.
+- The words US, THEIRS, START HERE, END THERE and PRACTICE are proposals.
+- The city map's two words beside the hand are doors: HQ opens the table of notebooks, MARKET its WAR CHEST; the credits stand beside them. The hand is always the people. The old MENU sticker is gone: PAUSE, HQ and CREW are the panels' tabs, and they come when the city has told what a run brought.
+- One word per act: JACK IN starts a netrun, MOVE IN and BACK TO x answer where the runner stays, SEND IT only ends a turn, NETRUN is the run, CONTINUE goes on with a saved campaign.
+- A wedge of ours is painted once, where it stands then, and takes that paint along when the wheel turns: blots, torn edge, splashes and dried drips turn with it, nothing jumps after a spin. Only the blurred icon under the sign stays upright (`FwWedgePaint.draw_mist`).
 
 ### The pages of a netrun as one picture (orchestrator's order after the blind critics' 6.2 / 6.8, 2026-12-31)
 
