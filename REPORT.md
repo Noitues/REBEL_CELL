@@ -1,5 +1,16 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31, finished: THE RUN'S REPORT, THE EMPTY WHEELS, `claude/helper-panels` at 72dcf0e2a
+**It contains fight's a40d41531**, which is not on the hub yet: they had already done most of the report (red $, the site's photo, larger TAKE and SKIP, notes that cover nothing). I built on theirs, so take them first or together. The merge had no conflict.
+
+- **The run's report** (`films/page_run_report.jpg`): it names the site (the street was already gone from the campaign when the page asked for its name). What we have stands in our lime ($46), prices stay red. An implant is named once, on its note, so its price no longer touches the next row. In the played game the photo shows the house that was taken; the picture here is of the page alone.
+- **The roster's wheels** (`films/page_roster.jpg`): the lines are dark enough to read in small, the free large places are tinted and hold the talents their next level offers, and the place the next level fills lies on the marker. The lime chevrons stand there only when a level can be given. All from what the big wheel already says; no new rule.
+- **walls** has the call for the crew photos (`PersonFace.photo(cls, name)`).
+
+**Checked:** 21 scripts that touch it, each run by itself: 0 failing; smoke passes. No wide run since the merge with fight, and nothing seen in the joined game yet.
+
+**Waiting for** your hash of 29 (or 28), then one run of the tool with sheets without captions.
+
 ## 2026-12-31, finished: ONE FACE PER PERSON, THE EMPTY PAGES, THE FIRST OPERATIVE, `claude/helper-panels` at 8ba244400
 Built on 8a4df26e3 (batch 27). Not joined with 28 and not with helper-1.
 
