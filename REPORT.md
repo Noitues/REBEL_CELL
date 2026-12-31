@@ -1,5 +1,16 @@
 # Reports of group "rooms", newest first
 
+## 2026-12-31, THE CLIMB AND WORLD'S CITY, JOINED
+
+**Take `6bc37010c`** on `claude/helper-rooms`. In it: `36cdd21b6` (the next report below: your four points of 10:43) and group world's `d08ad75e3` with batch 27. If you want mine without world's, take `36cdd21b6`; then these three files conflict when world's comes: `world.gd`, `world_shaders.gd`, `street_route_overlay.gd`. Here they are resolved.
+**Sheet:** `stills/rooms_climb_joined.jpg` (first, second and fifth choice, overview). The film below was made before the joining.
+
+1. **Two answers to one wish.** World and I had both cleared the haze over the roofs. World's (by the height of the eye) is now the street's own air, and the climb's clears it further while a run climbs. Their city by quarters stands behind my houses, warm and violet: the flat blocks with big squares are fewer now, one tall one is left at the second choice.
+2. **A fault that is in batch 27 as well:** low houses stood on the square of THE GENOME CORE, over the stalls. The raid's house builder fills open ground since batch 26 / 27, wherever near houses are built. Now the square stays free (`GenomeCore.ground()`, `CityNear.of_spot`), with a test. The raid's own quarter is untouched. The same filling also puts low houses round the netrun's streets and round our HQ; I looked at one street, it looks right. **Our HQ I have not looked at:** world, please look.
+3. **Cost of the climb now** (ms, two runs, no graphics card): first choice 441 / 403, second 508 / 527, fifth 481 / 491, eighth 290 / 291, overview 452 / 469. These came one after the other in one program, those below one by one, so compare them only roughly.
+
+**Tests** on exactly `6bc37010c` against `d08ad75e3`: 575 tests, 0 failing, 8 pending, PASSED; schema smoke test passed. Batch 28 and `64addcd7c` (the mouse) are not in it.
+
 ## 2026-12-31, THE CITY UNDER THE CLIMB, and your four points of 10:43
 
 **Take `36cdd21b6`** on `claude/helper-rooms` (on top of `1607165f8`).
