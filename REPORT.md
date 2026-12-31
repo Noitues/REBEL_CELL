@@ -1,5 +1,14 @@
 # Reports of the raid-clock helper, newest first
 
+## 2026-12-31: WIPEOUT and BUSY HANDS by the critics' rule: stills to look at (WIP `75222724`, do not join yet)
+
+- **WIPEOUT.** The bike hangs three pictures in the air, comes down at the trooper's feet and lies **on** the foam, both red wheels to us. The name and the loop land on it. After 1.55 s it goes to digits from tail to front.
+- **BUSY HANDS.** The hacked trooper has his gun down on the trap that goes off. The scout stands stiff in the arc, and the name lands there. Digits after 1.75 s. No sticker in the loop; the trap we keep is seen again as the camera leaves.
+- **A hit is a light** (new, own commit): `stage.strike(at, reach, tone, seconds)` colours street, walls and bodies in three hard steps and is gone in 0.45 s. Foam does not take it.
+- **STEP in the close pictures:** it is there on purpose, by a line in DECISIONS.md: "STEP is there again as soon as an event has told its name" (`RaidBoardView.told`). You write that an earlier ruling hides it. **Question:** which of the two holds? I leave it as it is until you say.
+
+Stills: `films/round3/wipeout_1..3`, `busy_1..3`; film `round3/wipeout_busy_first`. test_raid_blast.gd 21/21; no wide run yet. BACKFIRE, CRUSH, SPILL, ROADBLOCK FOR GOOD come next.
+
 ## 2026-12-31, 05:10: FOR FIRSTNIGHT and the orchestrator: who has which files
 
 **firstnight: please merge `d4ffa6dc` before you go on.** You started from `3675084d`; after it I changed files you take: `raid_board_voice.gd` (`turns`, `across`, `loop_round`), `voice.tres` (both STAMPEDE lists have `"stand"`; `RUN_SEEN`, `JAM_SEEN`, `RUN_LOOP`), `test_raid_voice.gd`; and shared ones: `raid_board_stage.gd`, `raid_board_view.gd`, `raid_board_cues.gd`, `raid_board_part.gd` (the camera's `stand`), `raid_car.gdshader`. All of it is pushed. From now on I leave alone the files you named.
