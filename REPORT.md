@@ -1,5 +1,9 @@
 # Reports of group "answer", newest first
 
+## 18:17 UTC: your answer to the six pairs is in hand
+- `052b3e90e` (the version the pairs show): full raid run about a quarter through, no failure so far. I hand it over when it and the pre-check are done.
+- `a19f16a2d` (head of my branch, **work in progress, no film seen**): your small mends. BACKFIRE: high fire behind its flight, truck leaning to us, keeps the fire's colours until it lies, black clouds and pale rings out. BUSY HANDS: smaller, darker cutters at the claw, one white-cyan flash in the wires, a band of light over the crossing. STAMPEDE: no lamp post in the crowd, a foot comes down on the fallen one with a knock, the rest a band darker and gone sooner, name under the victim.
+- Then, one after the other: these three filmed, the pairs BLACKOUT, JAM, KILL SWITCH at 1920x1080, FALSE ALARM, ROADBLOCK.
 ## 18:14 UTC: BUSY HANDS, BACKFIRE, STAMPEDE wait for their tests; FALSE ALARM and ROADBLOCK are built, not filmed
 - **Finished and tested, for batch 30: `b99ec8f75`** (BLACKOUT on the map). Nothing newer is finished yet.
 - `052b3e90e` (the three scenes after the critic, the BLACKOUT torch): the full raid run is on its way, about 110 of 530 tests so far. Please do not take it before I report.
