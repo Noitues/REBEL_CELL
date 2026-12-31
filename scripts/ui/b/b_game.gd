@@ -38,6 +38,8 @@ const FW_FLAG := "--fw"
 const TAKEOVER_FLAG := "--takeover"
 const TITLE_VIEW := preload("res://scripts/ui/b/b_title_view.gd")
 const HQ_PATH := "res://scripts/ui/hq_table/hq_table.gd"
+## The way between the city map and HQ (`RootWay`); loaded late like HQ itself.
+const ROOT_WAY_PATH := "res://scripts/ui/city_view/root_way.gd"
 const END_PATH := "res://scenes/b/b_end.tscn"
 ## PERF4: seconds after the title shows before the screens are asked for on the loader thread (its first frames draw first).
 const WARM_DELAY_S := 0.5
@@ -1091,6 +1093,8 @@ func open_hq() -> void:
 	hq.call("setup", gs)
 	hq.set_meta("whole_screen", true)
 	_open_overlay(hq, false)
+	if view is BCityPage:
+		(_res(ROOT_WAY_PATH) as GDScript).call("over", hq, (view as BCityPage).round.view)
 	hq.connect("intent", func(m: String) -> void:
 		var sc: String = gs.c.screen
 		var r: Dictionary = apply_intent(m)
@@ -1149,6 +1153,8 @@ func open_menu() -> void:
 
 func _open_overlay(c: Control, under_bar: bool = true) -> void:
 	overlay = c
+	if view is BCityPage:
+		(view as BCityPage).hears(false)
 	c.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(c)
 	fit_under_bar(c, under_bar)  # HUD1: the HQ screens lay out under the HUD bar
@@ -1159,6 +1165,8 @@ func _close_overlay() -> void:
 	if overlay != null:
 		BView.bury(overlay)
 		overlay = null
+		if view is BCityPage:
+			(view as BCityPage).hears(true)
 		refresh()
 
 
@@ -1197,7 +1205,11 @@ func _set_view(sc: Script) -> void:
 			(view as BCityPage).network_requested.connect(open_network)
 			(view as BCityPage).raid_requested.connect(_take_raid)
 			(view as BCityPage).in_street.connect(refresh)
-			(view as BCityPage).menu_requested.connect(toggle_menu)
+			(view as BCityPage).telling.connect(func(on: bool) -> void:
+				if on:
+					WorldPanels.left(self)  # PAUSE, HQ and CREW come when the news are told
+				else:
+					_tell_panels())
 		if view.has_signal("restart_requested"):
 			view.connect("restart_requested", restart)
 

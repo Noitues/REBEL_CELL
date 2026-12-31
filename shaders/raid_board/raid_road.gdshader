@@ -185,4 +185,5 @@ void fragment() {
 	vec3 seen = col * (kind == LAMP ? 1.0 : rb_focus(at.xz) * rb_hush(at.xz) * rb_dropped(at.xz)) * mix(1.0, 0.35, dark * (1.0 - min(torch, 1.0))) * mix(vec3(1.0), torch > 1.1 ? vec3(14.0, 14.5, 14.0) : torch > 0.9 ? vec3(5.8, 6.1, 6.6) : (torch > 0.4 ? vec3(2.9, 3.1, 3.6) : vec3(1.4, 1.5, 1.7)), step(0.1, torch) * stuff);
 	if (kind != LAMP && stuff > 0.5) seen = rb_cap(seen, torch > 1.1 ? 0.75 : 0.33);
 	ALBEDO = mix(seen + rb_fire(at.xz, rc_time(TIME)) * 0.5, rb_burning(seen, at.xz, rc_time(TIME)) + (at.y > 0.4 ? vec3(0.0) : rb_mirrored(at.xz, normalize(INV_VIEW_MATRIX[2].xz), rc_time(TIME))), stuff);
+	ALBEDO += (min(seen, vec3(0.2)) * 3.0 + 0.05) * rb_struck(at, vec3(0.0, 1.0, 0.0)) * stuff;
 }

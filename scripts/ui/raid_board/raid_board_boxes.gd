@@ -158,6 +158,7 @@ func _fall(e: int, delta: float) -> void:
 			_props.debris.throw(_props.world(far) + _props.ahead(), look.chunks / 4, "BOX")
 		var wreck: RaidBoardWreck = q["wreck"]
 		wreck.stand(_props.world(truck_at(e)) + _props.ahead(), q["way"], _props.bulk, up <= 0.0)
+		wreck.dying(-t)
 	node.basis = (tilt * lies * Basis.from_scale(Vector3(_longer(q), 1.0, 1.0))).scaled(Vector3.ONE * look.box_size.y * _props.bulk * look.metre)
 	node.position = at(e) + Vector3.UP * look.metre * (look.drop_high * (1.0 - (1.0 - up) * (1.0 - up)) + HOP_HIGH * sin(PI * hop) + props_up - look.box_size.y * _props.bulk * look.box_sunk * float(up <= 0.0))
 	_shade(e, q)
