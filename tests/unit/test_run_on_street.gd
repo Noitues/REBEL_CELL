@@ -56,3 +56,22 @@ func test_every_street_of_a_campaign_stands_on_the_worlds_street() -> void:
 				assert_not_null(RunBridge.stand_of(data, run, SIZE)))
 	assert_gt(streets, 3)
 	World.of_session().drop_street()
+
+
+## Which site a campaign opens first is its own affair: any of its streets has to fit any site's place.
+func test_every_place_holds_a_street_of_the_campaign() -> void:
+	var one: Array[RunOnStreet] = []
+	_streets(2, func(run: RunOnStreet, _gs: BCampaignSession, first: bool) -> void:
+		if first:
+			one.append(run))
+	assert_gt(one.size(), 1)
+	for chain: String in ["A", "B", "C", "D", "E"]:
+		for tier in range(1, 4):
+			var run := one[mini(tier, one.size()) - 1]
+			run.site = chain + str(tier)
+			run.place = CityCampaign.place_of(run.site)
+			var data := RunWorld.route(run, SIZE)
+			assert_eq(data.error, "", run.site)
+			if data.error == "":
+				assert_not_null(RunBridge.stand_of(data, run, SIZE), run.site)
+	World.of_session().drop_street()

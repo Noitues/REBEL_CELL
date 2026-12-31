@@ -1904,6 +1904,10 @@
 		"res://tests/integration/test_b_stage.gd": {
 			"seconds": 20.0,
 			"tier": "fast"
+		},
+		"res://tests/unit/test_city_campaign.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
 		}
 	}
 }
