@@ -21320,6 +21320,9 @@ Ruled by the orchestrator, 2026-12-31:
 - What the city has no sign for yet (moving somebody to another post, the HQ's rooms) is behind NETWORK: the port's own map, with TO THE CITY back.
 - MENU is a sticker here until the panels know this campaign (slice 2). The run at Solace's own HQ has no street in the World yet: the port's page comes at once.
 - **Open for the designer:** may somebody who is posted at a site be sent from there? We follow the port (yes, from their post). The browser's J2.12 locks them until the raid is over.
+- **Why:** in the port a level comes only from its own raid (XP for each round, or training in the raid's plan). That raid is replaced by J2.12's, which gives none, so nobody would level up.
+- **Rule:** J2.12's. Each won netrun puts one level into a pool (`levels_won` 1), nobody goes above level 5 (`level_max`), both in `content/config/b_levels_config.tres` (new schema `BLevelsConfigData`, rule 8, smoke check `_levels_config`; hand-written, because the importer rewrites `b_cell_config.tres`). The player gives it on the map or at the raid briefing, never while a raid runs. The offer of talents is the port's own.
+- **Code:** `scripts/core/b_levels.gd`, pool in `BCampaignState.levels`, test `test_b_levels.gd`. City mode only, so the prototype's goldens never see it. It is given on CREW's page (`LevelWay`), from the chevrons on a photo.
 ## A lost fight in the joined game (2026-12-31)
 
 - As approved (storyboard fight_start_won_lost, L1): the fight's page fades off the ring; what was ours on it becomes theirs from the top down both sides, the hub empties, the room falls to a third of its light, the door stays shut. `LockLosing`; `LockMove` is what it shares with the opening of a won fight.
@@ -21367,6 +21370,7 @@ Ruled by the orchestrator, 2026-12-31:
 
 - **Why:** in the port a level comes only from its own raid (XP for each round, or training in the raid's plan). That raid is replaced by J2.12's, which gives none, so nobody would level up.
 - **Rule:** J2.12's. Each won netrun puts one level into a pool (`levels_won` 1), nobody goes above level 5 (`level_max`), both in `b_cell_config.tres`. The player gives it on the map or at the raid briefing, never while a raid runs. The offer of talents is the port's own.
+- **Code:** `scripts/core/b_levels.gd`, pool in `BCampaignState.levels`, test `test_b_levels.gd`. City mode only, so the prototype's goldens never see it. No page shows the pool yet: that comes with the city as the map and the talent page in CREW.
 - **Code:** `BLevels` and its patch wait in `docs/handoff/answer_port/` for the joined tree. Nothing in today's game changes.
 ## 2026-12-31 - The joined game: a won netrun gives a level, the player says whom (orchestrator; open for the designer)
 
@@ -21407,6 +21411,17 @@ J2.13 changed the browser's netrun fight. The port keeps its own rules; each of 
 - **REFLECT of a HAGGLER:** pays 1 credit for each damage its block stops, 8 a fight at most, and no longer heals. In the port: the talent would earn instead of keeping them alive.
 - **EXECUTIONER:** takes a wedge at 2 health or less for everybody, 3 or less for a GUNNER, and says so. In the port: only the words and who gets the 3 would change.
 
+## 2026-12-31 - The way to /root and back in the port's pages (storyboard G2, group "answer")
+
+- `RootWay` lies over HQ's table of notebooks (`HqTable`): the house's coin grows into the wheel on the cover of `/root`, the book opens by itself when a doctrine waits, the torn piece slams onto its wedge, the wheel goes home into the house. Look: `content/config/root_way_look.tres` (`RootWayLookData`, rule 8, smoke check `_root_way_look`).
+- The torn edge of the first build is left out: in the port a doctrine sticker is the whole wedge, so what lands is already the new wedge.
+- **Open for the designer:** opened while a doctrine waits, the table closes by itself once none waits any more (board G2, shots 9 and 10). Opened for anything else it stays. Is that right for a page where one can also buy and repair?
+
+## 2026-12-31 - A level is given on CREW's page, reached from the photo (storyboard G1, group "answer")
+
+- `LevelWay`: the photo on the city map grows into its place on the page, the port's `TalentPickPanel` is laid open, and when the level is given or the page is closed the photo goes home. Look: `content/config/level_way_look.tres` (`LevelWayLookData`, rule 8, smoke check `_level_way_look`).
+- `PanelRosterPage.open_pick` shows a level of the pool (`gs.levels.offer`) when no offer of a raid waits. The city no longer opens the old TALENTS screen, and the tabs PAUSE, HQ and CREW are there on the city, with the facts of the port's campaign.
+- The chevrons on a photo stay where they are while the photo rises under the pointer; before, they ran away from it.
 - Taken over from the port's end page into the file: what closed the campaign, the raids one by one, who was caught at our HQ, "last seen", and after a win a heart and "for NAME" at our dead. The last also shows in today's game; the others need facts only the port has.
 
 ## The slow-burn raid in the game's own rules (port R1, slice 1, 2026-12-31)
@@ -21463,3 +21478,9 @@ Open questions for the designer:
 - Each room to choose has its word on a kit sticker at its window (FIGHT, ELITE, EVENT, SHOP, TARGET, REST ...; `RoomWords`). The port's names Router, Terminal, Mainframe stay on the pages. DECISION and OVERVIEW are two small kit stickers.
 - The fight says one plain line on hover for a wedge's two numbers, x2, the count in the hub, the header and the four arrows (`FwFightWords`). The screen itself is unchanged. This departs from "no hover tooltips" (PRT1, 2026-11-24): **open for the designer**, it is one function to take out (`FwFightView.words_at`).
 - In the shop the implant's yellow note hangs on the free column of the pegboard, or lies on the counter when more than four stickers are for sale. It lay over the clerk's list.
+## PAUSE is a page of the notebook (confirmed by the designer, 2026-12-31)
+
+- "ok to start it now"; keeping the old menu was only to save work. The same book as CREW and HQ, no blue box: stickers with their key in marker beside them, the red two-press warnings in red pen, the questions (quit, not saved) on a taped note (`NoteConfirm`). Functions, keys and signals are the old ones.
+- OPTIONS is one spread (`OptionsSpread`) with the settings the campaign reads, the same list as the title's OPTIONS. The rows PAUSE still showed from the retired game (text scale, colour-blind, pad glyphs, subtitles, assist, resolve speed, skin, map legend, system log, language, the old key binds) are not on it: nothing in the campaign reads them.
+- CODEX (`CodexSpread`) tells the rules of this campaign: `BTakeoverRulesData.keyword_glossary` and the statuses of the wheel. The old `Codex` told those of the retired game (30 ticks, Firmware, Cycles).
+- Gone from `PauseMenu`: the rows to abandon a run or a campaign and the share code, which had led nowhere since the port.

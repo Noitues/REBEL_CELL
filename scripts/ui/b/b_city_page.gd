@@ -76,14 +76,6 @@ static func remember(rules: BCampaignSession) -> void:
 		_run = CityAnswer.leaving(rules, _places(), _way)
 
 
-## What waits at `site` is chosen on its page: at our HQ, or a talent at somebody's photo.
-func _waits(site: int) -> void:
-	if site == CityViewModel.HOME:
-		hq_requested.emit()
-	else:
-		workshop_requested.emit(BWorkshopScreen.TAB_TALENTS)
-
-
 ## The city as it stood when the open run began; null when that is not known.
 static func stood() -> CityViewModel:
 	return _run.before.model if _run != null else null
@@ -104,9 +96,13 @@ func _init() -> void:
 	round.in_street.connect(_arrived)
 	round.free.connect(_told)
 	round.view.bought.connect(func(_kind: String) -> void: intent.emit(REPAIR))
-	round.view.waiting_pressed.connect(_waits)
-	round.view.level_pressed.connect(func(_i: int) -> void: workshop_requested.emit(BWorkshopScreen.TAB_TALENTS))
-	round.view.person_opened.connect(func(_i: int) -> void: workshop_requested.emit(BWorkshopScreen.TAB_TALENTS))
+	round.view.waiting_pressed.connect(func(site: int) -> void:
+		if site == CityViewModel.HOME:
+			hq_requested.emit()
+		else:
+			_open_person(round.view.model.crew.find_custom(func(p: Dictionary) -> bool: return int(p.get("site", CityViewModel.NOWHERE)) == site), true))
+	round.view.level_pressed.connect(_open_person.bind(true))
+	round.view.person_opened.connect(_open_person.bind(false))
 	add_child(round)
 	_cover.mouse_filter = Control.MOUSE_FILTER_STOP
 	_cover.hide()
@@ -123,7 +119,12 @@ func _init() -> void:
 	round.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
-## The city says to the panels that it has the screen. Until they have the facts of this campaign the bar and the books over it are the only ones.
+## CREW at `person` of the model; `level`: with the level that waits laid open.
+func _open_person(person: int, level: bool) -> void:
+	LevelWay.open(round.view, person, facts.people[person], level)
+
+
+## The city view says to the panels that it has the screen, with facts of J2.12: here the game itself says it, with those of this campaign.
 func _no_tabs() -> void:
 	var p := WorldPanels.place()
 	while p != null and is_ancestor_of(p.node):

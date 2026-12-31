@@ -40,6 +40,27 @@ static func needed(g: BCampaignSession, with_holster: bool = true, with_mender: 
 	return (with_holster and not holster_ops(g.c).is_empty()) or (with_mender and g.c.mend_q > 0 and not g.c.root_dmg.is_empty())
 
 
+## The payload in `op`'s second holster: the picked one, else the fight's default, the first by id.
+static func holster_of(g: BCampaignSession, op: BOperativeState) -> String:
+	var keys := g.holster_keys(op)
+	return op.holster if op.holster != "" or keys.is_empty() else String(keys[0])
+
+
+## The four-wedge card in `op`'s second holster: the picked one, else the family's signature.
+static func fw_holster_of(g: BCampaignSession, op: BOperativeState) -> String:
+	if op.fw_holster != "":
+		return op.fw_holster
+	var lo: Dictionary = FwStreetAdapter.loadout(op, PackedStringArray(), 0, FwSeamConfigData.shipped(), FwContent.shared(), FwCampaignMapData.shipped(), g.c.seed)
+	var fd: FwFamilyData = FwSeamConfigData.shipped().family(String(lo["family"]))
+	return fd.signature if fd != null else ""
+
+
+## What a card of the four-wedge fight is called.
+static func fw_card_name(key: String) -> String:
+	var cd := FwContent.shared().cards.get(key) as FwCardData
+	return cd.display_name if cd != null and cd.display_name != "" else key
+
+
 func _init() -> void:
 	name = "Wheel2Pickers"
 	var sb := StyleBoxFlat.new()
@@ -113,9 +134,7 @@ func _holster_row(v: VBoxContainer, op: BOperativeState) -> void:
 	row.add_theme_constant_override("h_separation", 4)
 	row.add_theme_constant_override("v_separation", 4)
 	v.add_child(row)
-	var cur: String = op.holster
-	if cur == "" and not gs.holster_keys(op).is_empty():
-		cur = String(gs.holster_keys(op)[0])  # the fight's default: the first payload by id
+	var cur: String = holster_of(gs, op)
 	for key in gs.holster_keys(op):
 		var mv: String = "%s:%d:%s" % [BCampaignSession.HOLSTER_MOVE, op.id, String(key)]
 		var d: BCardData = gs.K.card(String(key))
@@ -131,15 +150,10 @@ func _fw_holster_row(v: VBoxContainer, op: BOperativeState) -> void:
 	row.add_theme_constant_override("h_separation", 4)
 	row.add_theme_constant_override("v_separation", 4)
 	v.add_child(row)
-	var cur: String = op.fw_holster
-	if cur == "":
-		var lo: Dictionary = FwStreetAdapter.loadout(op, PackedStringArray(), 0, FwSeamConfigData.shipped(), FwContent.shared(), FwCampaignMapData.shipped(), gs.c.seed)
-		var fd: FwFamilyData = FwSeamConfigData.shipped().family(String(lo["family"]))
-		cur = fd.signature if fd != null else ""
+	var cur: String = fw_holster_of(gs, op)
 	for key in gs.fw_holster_keys(op):
 		var mv: String = "%s:%d:%s" % [BCampaignSession.FW_HOLSTER_MOVE, op.id, String(key)]
-		var cd: FwCardData = FwContent.shared().cards.get(String(key)) as FwCardData
-		row.add_child(_btn(cd.display_name if cd != null and cd.display_name != "" else String(key), mv, gs.fw_holster_why("%d:%s" % [op.id, String(key)]), String(key) == cur))
+		row.add_child(_btn(fw_card_name(String(key)), mv, gs.fw_holster_why("%d:%s" % [op.id, String(key)]), String(key) == cur))
 
 
 func _mender_row(v: VBoxContainer) -> void:

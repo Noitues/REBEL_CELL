@@ -233,11 +233,19 @@ func _goal(i: int, slot: int, where: String) -> Vector4:
 		return Vector4(at.x, at.y, look.posted_scale, 3.0 if site % 2 == 0 else -3.0)
 	var home := _hand_at(slot)
 	home.y += UNDER * (1.0 - moves.at("p%d" % slot, 1.0))
-	if where == "up" or (slot == hot and not choice.market and not model.crew[i].get("lost", false)):
-		home.y -= look.lift
-	else:
-		home.y -= look.lift * 0.5 if hinting() else look.ask_lift * moves.at("ask")
+	home.y -= _raised(i, slot, where)
 	return home
+
+
+func _raised(i: int, slot: int, where: String) -> float:
+	if where == "up" or (slot == hot and not choice.market and not model.crew[i].get("lost", false)):
+		return look.lift
+	return look.lift * 0.5 if hinting() else look.ask_lift * moves.at("ask")
+
+
+## How far photo `i` is raised out of its row now (px), because it is pointed at or somebody is asked for.
+func raised(i: int) -> float:
+	return _raised(i, model.in_hand().find(i), _stand[i]) if _stand[i] in ["hand", "up"] else 0.0
 
 
 ## The card of the hand at px `p`: its slot, or -1.

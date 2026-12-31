@@ -4,7 +4,7 @@ extends Control
 ## the session's screen, applies the views' intents to the session (rule 4: views never change state) and words
 ## every refusal through BWords. Top bar: save / load (BCampaignSave), seeded restart of a fight, the session log (dev
 ## panel with a raw move line), MENU. S8b's standalone screens are mounted (S8a2): the end screen on the session's end
-## screen (`mounts`), the HQ workshop / recruit as an overlay opened from the map (`open_hq`), the menu as an overlay
+## screen (`mounts`), HQ as an overlay opened from the map (`open_hq`), the menu as an overlay
 ## (`open_menu`). S8c: the raid screens (briefing, raid, aftermath) are BRaidView, four steps.
 
 ## Emitted after every applied intent (tests and the capture tool wait on it): the move and the session's answer.
@@ -37,7 +37,9 @@ const FW_FLAG := "--fw"
 ## FWB32: the dev flag that starts new campaigns on the Takeover netrun fight, for comparison (`godot --path . -- --takeover`).
 const TAKEOVER_FLAG := "--takeover"
 const TITLE_VIEW := preload("res://scripts/ui/b/b_title_view.gd")
-const HQ_PATH := "res://scenes/b/b_hq.tscn"
+const HQ_PATH := "res://scripts/ui/hq_table/hq_table.gd"
+## The way between the city map and HQ (`RootWay`); loaded late like HQ itself.
+const ROOT_WAY_PATH := "res://scripts/ui/city_view/root_way.gd"
 const END_PATH := "res://scenes/b/b_end.tscn"
 ## PERF4: seconds after the title shows before the screens are asked for on the loader thread (its first frames draw first).
 const WARM_DELAY_S := 0.5
@@ -80,6 +82,7 @@ static func warm_covers() -> int:
 	var look: NotebookLook = NotebookLook.shared()
 	var n: int = ClosedNotebook.prewarm(TranslationServer.translate("ROSTER"), NotebookCoverArt.STYLE_ROSTER, look.closed_size)
 	n += ClosedNotebook.prewarm(TranslationServer.translate("ARCHIVE"), NotebookCoverArt.STYLE_ARCHIVE, BHqScreen.DOOR_COVER)
+	n += int((_res(HQ_PATH) as GDScript).call("warm"))
 	n += ClosedNotebook.prewarm(TranslationServer.translate("SLAP STACK"), NotebookCoverArt.STYLE_ROSTER, BOfferView.BOOK_SIZE)
 	n += ClosedNotebook.prewarm(TranslationServer.translate("SLAP STACK"), NotebookCoverArt.STYLE_ROSTER, fight_cover_size())
 	return n
@@ -784,7 +787,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED and _body != null:
 		fit_under_bar(_body, _view_script != TITLE_VIEW and _view_script != BCityPage and (gs == null or gs.c.screen != BCampaignState.SCREEN_END))
 		if overlay != null and is_instance_valid(overlay):
-			fit_under_bar(overlay, true)
+			fit_under_bar(overlay, not overlay.has_meta("whole_screen"))
 
 
 ## HUD1: fills the one HUD bar from the session: Heat gauge (value, band word), then RUN HP (in a run), HQ n/m, credits
@@ -1079,16 +1082,19 @@ func _show_mounted(screen: String) -> void:
 		view.call("setup", gs)
 
 
-## Opens the HQ workshop / recruit (S8b `BHqScreen`) over the shown screen; its moves go through the session and
-## come back to it as `show_result`; it closes on BACK or when a move leaves the map (a raid opened, say).
+## Opens HQ, the table of notebooks (HqTable), over the whole of the shown screen; its moves go through the session and
+## come back to it as `show_result`; it closes on Esc or when a move leaves the map (a raid opened, say).
 func open_hq() -> void:
 	if gs == null:
 		return
 	_close_overlay()
-	var hq: Control = (_res(HQ_PATH) as PackedScene).instantiate()
+	var hq := (_res(HQ_PATH) as GDScript).new() as Control
 	hq.name = "HqOverlay"
-	_open_overlay(hq)
 	hq.call("setup", gs)
+	hq.set_meta("whole_screen", true)
+	_open_overlay(hq, false)
+	if view is BCityPage:
+		(_res(ROOT_WAY_PATH) as GDScript).call("over", hq, (view as BCityPage).round.view)
 	hq.connect("intent", func(m: String) -> void:
 		var sc: String = gs.c.screen
 		var r: Dictionary = apply_intent(m)
@@ -1099,7 +1105,6 @@ func open_hq() -> void:
 		else:
 			hq.call("show_result", m, r))
 	hq.connect("closed", _close_overlay)
-	hq.connect("tab_requested", open_workshop)
 
 
 ## SC1: opens one of the three HQ workshop screens (BWorkshopScreen.TAB_WEAPONS / TAB_TALENTS / TAB_DOSSIER) over the

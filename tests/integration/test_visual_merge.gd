@@ -59,16 +59,14 @@ func test_the_default_dock_pages_to_the_lines_that_fit() -> void:
 	assert_true(Dialogue.pages_of(LONG_LINE).size() >= 2, "a long line is shown in pages")
 
 
-func test_the_pause_menu_keeps_its_backdrop_on_the_terminal_panel() -> void:
+func test_the_pause_menu_keeps_its_backdrop_behind_the_notebook() -> void:
 	var menu: PauseMenu = add_child_autofree(PauseMenu.new())
 	await _frames(2)
 	var backdrop := menu.get_node("Backdrop") as ColorRect
 	assert_not_null(backdrop, "H17 backdrop")
 	assert_eq(backdrop.mouse_filter, Control.MOUSE_FILTER_STOP)
-	var terminal := false
-	for c in menu.get_children():
-		terminal = terminal or c is CrtWindow  # ART-10 4C: the v2 terminal (1B's glass)
-	assert_true(terminal, "the menu is terminal glass (visual pass)")
+	assert_true(menu.get_children().any(func(c: Node) -> bool: return c is NotebookBook), "the menu is a page of the book (designer 31 Dec)")
+	assert_false(menu.get_children().any(func(c: Node) -> bool: return c is CrtWindow), "no blue box")
 
 
 func test_map_legend_and_system_log_round_trip() -> void:

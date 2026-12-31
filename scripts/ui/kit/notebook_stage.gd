@@ -140,8 +140,16 @@ var _fx: FxNotebookOpen = null
 var _cover_still: Texture2D = null
 
 
-## The effect's event id: the ARCHIVE's door or the ROSTER.
+## The screen with the open book on it, drawn beforehand by a host that can: without it the open book shows for one frame before it opens.
+var pages_image: Image = null
+## The effect a host asks for, empty for the cover's own.
+var fx_event: StringName = &""
+
+
+## The effect's event id: what the host asked for, the ARCHIVE's door or the ROSTER.
 func _fx_event() -> StringName:
+	if fx_event != &"":
+		return fx_event
 	return &"archive_door" if cover.style == NotebookCoverArt.STYLE_ARCHIVE else &"roster"
 
 
@@ -177,13 +185,15 @@ func _open_fx() -> void:
 	var cover_rect := Rect2(cover.position, cover.size)
 	_cover_still = _crop(img, cover_rect)
 	cover.visible = false
-	content.visible = true
-	content.modulate.a = 1.0
-	content.scale = Vector2.ONE
-	await RenderingServer.frame_post_draw
-	if state != State.SLIDING or not is_inside_tree():
-		return
-	var pages: Image = get_viewport().get_texture().get_image()
+	var pages: Image = pages_image
+	if pages == null:
+		content.visible = true
+		content.modulate.a = 1.0
+		content.scale = Vector2.ONE
+		await RenderingServer.frame_post_draw
+		if state != State.SLIDING or not is_inside_tree():
+			return
+		pages = get_viewport().get_texture().get_image()
 	var sp: Rect2 = _spread()
 	var half := Vector2(sp.size.x * 0.5, sp.size.y)
 	var left: Texture2D = _crop(pages, Rect2(sp.position, half))

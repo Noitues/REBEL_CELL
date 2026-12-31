@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="FxFamilyEvents" load_steps=26 format=3]
+[gd_resource type="Resource" script_class="FxFamilyEvents" load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_effect_data.gd" id="1_fx"]
 [ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_event_data.gd" id="2_ev"]
@@ -218,8 +218,24 @@ reach_px = 0
 knock = 0
 effects = Array[ExtResource("1_fx")]([SubResource("e23")])
 
+[sub_resource type="Resource" id="v25"]
+script = ExtResource("2_ev")
+id = &"notebook_open_table"
+budget_motion = &"page_flip"
+tier = &"fx_beat"
+anticipation_ms = 30
+impact_ms = 300
+settle_ms = 60
+anticipation_trans = 4
+anticipation_ease = 1
+impact_trans = 5
+impact_ease = 1
+reach_px = 0
+knock = 3
+effects = Array[ExtResource("1_fx")]([SubResource("e5"), SubResource("e6"), SubResource("e7")])
+
 [resource]
 script = ExtResource("3_set")
 family = &"notebook_open"
 variant = &"A"
-events = Array[ExtResource("2_ev")]([SubResource("v4"), SubResource("v8"), SubResource("v12"), SubResource("v16"), SubResource("v19"), SubResource("v22"), SubResource("v24")])
+events = Array[ExtResource("2_ev")]([SubResource("v4"), SubResource("v8"), SubResource("v12"), SubResource("v16"), SubResource("v19"), SubResource("v22"), SubResource("v24"), SubResource("v25")])
