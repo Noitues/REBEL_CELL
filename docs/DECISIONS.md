@@ -11001,3 +11001,28 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - All that is city lies on the render layer `World.CITY`; while the camera stands inside a closed hall (`WorldRoom.holds`) that layer is left out. A thing of the street that must be seen from inside a hall must not go through `World.outdoors`.
 - `CityNear.of_spot` keeps its houses in `tiles` (320 m), a raid's stay one mesh in `houses`; `whole()` gives either as one mesh, `stand()` as nodes.
 - Counts per stand and what is left to worry about: `docs/handoff/raid_reintegration/WORLD_COST.md`; counted by `tools/transition_lab/world_cost.tscn`.
+
+## 2026-12-31 - The end pictures on the port's campaign (group "end", orchestrator's order; docs/handoff/raid_reintegration/PORT_ENDS.md)
+- The Core's five lengths are the port's five tier-3 sites A3 to E3 from the lowest up; one is out while its site is ours, and burns again when they retake it (J2.12: off for good).
+- `HqFacts.tries`: H1 is short from the second way up on, also when the safety net caught the first one and nobody fell.
+- The port keeps only the callsign of a lost operative. `BCrewBook` (hand-over, not in the game yet) notes who won which site and who fell where; it is swept after each move, outside rules and digest.
+
+- Ruled by the orchestrator: our folder stays the last paper; the safety net at the boss is DOWN with the photo pulled back up; "we stop" plays, short, for NEW CAMPAIGN over a running campaign.
+- The file leaves out what a campaign does not keep (`DossierFacts.NOT_KEPT`: schematics, nodes down, ICE with ANNEX B).
+
+## The ground of the slow-burn raid in the game's own rules (port R2, 2026-12-31)
+
+- `scripts/core/raid_b/`: districts, sites and their kinds, whose each block is, tiers, the streets a raid is fought on, the last raid's too. The numbers are `content/config/raid_b_ground.tres`.
+- The map is not stored twice: `content/city/city.json` holds the same corners, streets, houses and river as the browser's `maps.js`, and the blocks ground.js works out. Corners, streets and blocks have one numbering for the board, the rules and the browser.
+- The same seed gives the same ground as in the browser: `tools/raid_b/ground_fixture.js` writes down what the browser says, `tests/unit/test_raid_b_ground.gd` compares four campaigns, `tools/raid_b/compare_ground.gd` any number.
+- `streets` of `joined.js` (which site they come for when the wanted one lies too deep, works lifted, a start at their HQ) came along as `RaidBSearch`, `tiersOf` as `RaidBTiers`. Not taken over: the offer of three runs of version 13 (`offer`, `offerLast`), which the joined campaign does not use.
+
+Ruled by the orchestrator, 2026-12-31:
+- One fixed city for every campaign, the drawn one: seed 1 (`city_seed`, `RaidBGround.the_city`). The seed of a campaign changes everything else.
+- The corp's HQ stands where its tower is drawn (`corp_at`, -3141, -950), its ways begin at the nearest corner. The browser has it elsewhere; the comparison with the browser keeps the browser's place (`corp_by_seed`).
+- The streets of a raid are found by a worker when it is announced, and kept: a search takes 0.1 s, in rare cases several seconds.
+
+## An event our HQ owes waits until the city has told the run (2026-12-31)
+
+- With the city as the map, every third won run (`hq_event_every_runs`) stayed on its last picture for good: the HQ page went on to the event at once, while the bridge from the run waited for the HQ page. The same after CONTINUE at the title. Now the city comes first and tells what the run changed, then the event opens (`HqScene._open_owed_event`).
+- A run after which the campaign is over: its last picture goes as the campaign's end page comes, not in one frame.
