@@ -1,5 +1,24 @@
 # Reports of group "answer", newest first
 
+## 31 Dec, 18:59: BUSY HANDS, BACKFIRE, STAMPEDE built to the critic's answers; the torch of BLACKOUT is round
+
+**Not to be taken yet, and not pushed to my work branch:** all raid tests and the pre-check are running on it now. The hash comes with their result. It stands on clock's `2cfba861e` and on my `b99ec8f75`.
+
+Pairs, 1280x720, no captions, in `pairs/` (`_before` = clock's stills of round 5, `_after` = now):
+
+| Scene | Moment 1 | Moment 2 | Film |
+|---|---|---|---|
+| BUSY HANDS | `busy_hands_1_contact` | `busy_hands_2_name` | `films/busy_hands_new.mp4` |
+| BACKFIRE | `backfire_1_flight` | `backfire_2_name` | `films/backfire_new.mp4` |
+| STAMPEDE | `stampede_1_breaks_loose` | `stampede_2_name` | `films/stampede_new.mp4` |
+
+- **BUSY HANDS:** the arm stays in the box, the body is thrown back three times against it. The picture is framed a little further to the left than before, so that the thrown body fits in: the camera of this pair is not exactly the same.
+- **BACKFIRE:** the wedges at the upper right were light ribbons behind the truck; they are gone. The jet under the truck is still a flat shape, only thinner and less white.
+- **STAMPEDE:** I read "falls from the front of the pack" as the one right before the bumpers. As they break loose they are still one close group for about half a second; they are apart by the time the name comes, 0.4 s later than before. Moment 1 shows that group.
+- **BLACKOUT:** `films/blackout_torch.mp4`. The glare swells twice as the torch swings past. The film shows it a little longer than it is now: I shortened the peak afterwards.
+
+**Next:** test result and hash; pairs for BLACKOUT, JAM, KILL SWITCH against hub `1df95d010` (they need films, so after the tests); then FALSE ALARM and ROADBLOCK.
+
 ## 31 Dec, 17:35: BLACKOUT on the map is tested, take `b99ec8f75` for batch 30
 
 - All raid tests: 530, 529 pass, 0 fail, 1 pending (SENTRY golden, not ours). Pre-check: 141 tests, 0 failing. Not run: the full suite.
