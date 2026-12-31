@@ -159,3 +159,15 @@ func test_two_posts_reach_different_places_and_each_says_why() -> void:
 				assert_false(choice.send(now.model, i), "not sent where the rules refuse")
 	assert_gt(far, 0)
 	assert_eq(now.model.post_of(0), CityCampaign.place_of("A1").x)
+
+
+func test_a_third_tier_place_says_which_power_the_boss_loses() -> void:
+	for id: String in ["A1", "A2"]:
+		_win(id)
+	_g.c.stn_at[_g.c.crew[0].id] = "A2"
+	var free: Dictionary = _now().model.free
+	var at := CityCampaign.place_of("A3").x
+	assert_eq(free[at]["gives"], ["place", "level", "boss"] as Array[String])
+	assert_eq(CityAnswer.abilities()[free[at]["power"]]["site"], "A3")
+	for id: int in free:
+		assert_eq("boss" in free[id]["gives"], int(free[id]["tier"]) == 3)

@@ -91,6 +91,7 @@ func _init() -> void:
 			hq_requested.emit()
 		else:
 			workshop_requested.emit(BWorkshopScreen.TAB_TALENTS))
+	round.view.level_pressed.connect(func(_i: int) -> void: workshop_requested.emit(BWorkshopScreen.TAB_TALENTS))
 	round.view.person_opened.connect(func(_i: int) -> void: workshop_requested.emit(BWorkshopScreen.TAB_TALENTS))
 	add_child(round)
 	_cover.mouse_filter = Control.MOUSE_FILTER_STOP

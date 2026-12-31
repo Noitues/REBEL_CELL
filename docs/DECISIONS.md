@@ -21195,13 +21195,16 @@ Designer (via art-pass DECISIONS "drop the rarity corner word tags"): "Drop yhe 
 - Reach is told by the rules' own answer: an open place nobody can go to has a grey coin and says from where it is too far; MOVE IN says that runs start there and what falls out of
   reach. Somebody who cannot reach the picked place is not sent. A small photo hangs at a post, and the photo in the hand carries that place's sign.
 - What the city has no sign for yet (moving somebody to another post, the HQ's rooms) is behind NETWORK: the port's own map, with TO THE CITY back.
-- MENU is a sticker here until the panels know this campaign (slice 2). The run at Solace's own HQ has no street in the World yet: the port's page comes at once.
+- MENU is a sticker here until the panels know this campaign (slice 2).
+- The run at Solace's own HQ plays storyboard H1: up THE GENOME CORE, our struck lengths and their burning ones, to the gate, then on to its first rooms. Until the climb (H1b) is in
+  the game these rooms lie in the street that runs at the Core. Who won a site and who fell there is not shown before the crew book is in.
+- A picked place says what the run gives by the rules: the place, a level (`BLevels`), and in tier 3 which power the boss loses.
 - **Open for the designer:** may somebody who is posted at a site be sent from there? We follow the port (yes, from their post). The browser's J2.12 locks them until the raid is over.
 
 ## 2026-12-31 - The join, slice 1: a run is played in the World
 
 - `BStage` stands behind the port's pages in a run: the street, the way into a room, the room, the way out. The port's rules and pages are as they were; the stage reads the session and
-  sends the port's own moves (`go:<room>`). A run without a street in the World (the corporation's HQ) keeps the port's own street screen.
+  sends the port's own moves (`go:<room>`). (The run at the corporation's HQ too, since slice 3.)
 - A site's street is the one at the place where the city shows it (`CityCampaign.place_of`, the city group's table).
 - A fight has the whole picture, without the bar, as on its approved plates: the ring hangs on the room's door. A won fight breaks the lock there and the store behind it is open.
 - The first press on a room picks it, the second goes in. Esc opens the menu wherever nothing on show has a use for the key; in a fight it first lets go of a card in the hand.
@@ -21239,3 +21242,16 @@ Ruled by the orchestrator, 2026-12-31:
 - Esc in a fight lets go of the card in the hand; with an empty hand it opens the menu. There is no undo in the fight, so Z does nothing.
 ## 2026-12-31 - START and CONTINUE end on the city view (storyboard group "doors")
 - With the city as the campaign's map, both fly from where the title's camera is to the city view (`RunBridge.to_city`), whose page comes under the standing camera. `HeldPicture` stays only for a build or a screen without the city.
+
+## 2026-12-31 - The joined game: a won netrun gives a level, the player says whom (orchestrator; open for the designer)
+
+- **Why:** in the port a level comes only from its own raid (XP for each round, or training in the raid's plan). That raid is replaced by J2.12's, which gives none, so nobody would level up.
+- **Rule:** J2.12's. Each won netrun puts one level into a pool (`levels_won` 1), nobody goes above level 5 (`level_max`), both in `b_cell_config.tres`. The player gives it on the map or at the raid briefing, never while a raid runs. The offer of talents is the port's own.
+- **Code:** `scripts/core/b_levels.gd`, pool in `BCampaignState.levels`, test `test_b_levels.gd`. City mode only, so the prototype's goldens never see it. No page shows the pool yet: that comes with the city as the map and the talent page in CREW.
+- **Open questions for the designer:** (1) Is this where the port's levels should come from? (2) The wheel is full at level 4, so level 5 replaces stickers: right, or should 4 be the highest? (3) The bench talent that gives XP has no use any more: a new one, or out?
+
+## 2026-12-31 - The city's answer is ready for the port's facts (group "answer")
+
+- `CityViewModel`: `power_names` (default: J2.12's five) and `asked` in `crew` (they stand at the place just won and are asked whether they stay: no padlock). `CityHandPhoto` reads `asked`.
+- A level that can go to anybody shows its chevrons on every photo in the hand. Only the sign is pressed (`AnswerView.level_pressed`); a press on the photo still takes it up to be sent.
+- What waits to be chosen is read from the facts each time the view gets new ones, so a loaded game shows it too.

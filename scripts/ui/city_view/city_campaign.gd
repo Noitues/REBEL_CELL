@@ -239,10 +239,14 @@ func _free(way: Callable) -> void:
 		var s := c.site(id)
 		var gives: Array[String] = []
 		if id != HQ:
-			gives.append("place")
+			gives.assign(["place", "level"])
 			model.sites[place]["gives"] = LESS_HEAT if bool(s["heatObj"]) and String(s["state"]) == "open" else HACK if s["hack"] != null else String(s["kind"])
 		var hit := raid_to(place, who)
 		model.free[place] = {"tier": int(s["tier"]), "heat": heat_of(place, who), "gives": gives, "raid": {} if hit == CityViewModel.NOWHERE else _line(hit, way)}
+		var power := CityAnswer.abilities().find_custom(func(a: Dictionary) -> bool: return a["site"] == id)
+		if power >= 0:
+			gives.append("boss")
+			model.free[place]["power"] = power
 
 
 ## The rules' refusals `whys` in few words: from where it is too far.

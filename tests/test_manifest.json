@@ -5,10 +5,6 @@
 			"seconds": 12.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_city_answer.gd": {
-			"seconds": 3.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_life4_traffic.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
@@ -887,6 +883,10 @@
 		},
 		"res://tests/unit/test_js1_jump_starts.gd": {
 			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b_levels.gd": {
+			"seconds": 4.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_b_campaign_save.gd": {
@@ -1910,6 +1910,10 @@
 			"tier": "fast"
 		},
 		"res://tests/unit/test_run_on_street.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_answer.gd": {
 			"seconds": 4.0,
 			"tier": "fast"
 		},
