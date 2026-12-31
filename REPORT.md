@@ -1,5 +1,10 @@
 # Reports of group city, newest first
 
+## 31 Dec: correction from the group "answer" taken in (8ac0adca7, claude/helper-city)
+I had written that the five bars on their tower mean nothing in the port. Wrong: AUTOCLAVE has five abilities, each off while its tier 3 site is ours. `CityCampaign` now shows that, and also repairs waiting at our HQ, and a raid that is due while "stay or move in" is still open. In the port's tree: 9 of 9 of mine, 11 of 11 of answer's on top of it. The handoff folder only; the running game is unchanged, cf7afb49 stays.
+The film `port_rounds.mp4` was made before this: in it the tower's third-run bar does not go out.
+Slice 3 also gets the boss run's street or way in at their compound (agreed with fight).
+
 ## 31 Dec: film of the port's campaign on the city (c4bbe3ee9, claude/helper-city)
 **`films/port_rounds.mp4`**, 50 s: the first three runs of seed 2 (Raven Mast, Iron Yard, Iron Yard again deeper), crew growing after each, and the raid that the third run was said to bring stands at the place shown. The facts are the port's own: its bot played by the rules and what the city was told was recorded; the fights are left out. It is a lab scene (`port_rounds_lab.tscn`), not the joined game.
 - **Correction:** this report was up for about a quarter of an hour before the film was, and spoke of brown columns on the third way up. They are the smoke over our own ground; the camera rises close past it, and for a moment it looks like flat shapes. Small; world may want to fade it near the camera.
