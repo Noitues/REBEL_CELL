@@ -67,3 +67,10 @@ func test_wheel_is_centred_on_the_screen() -> void:
 	var rp: Rect2 = BHqScreen.STAGE_RECTS["REPAIR"]
 	assert_gte(r.position.x, cr.end.x, "the wheel clears the crew panel")
 	assert_lte(r.end.x, rp.position.x, "and the right stack")
+
+
+## For the city's answer: where /root stands.
+func test_the_screen_says_where_root_stands() -> void:
+	var r := screen.root_rect()
+	assert_true(Rect2(0, 0, 1280, 720).encloses(r), "on the screen: %s" % r)
+	assert_true(r.has_point(screen._disk.get_global_rect().get_center()), "round the wheel's middle")

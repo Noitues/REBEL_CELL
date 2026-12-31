@@ -28,6 +28,8 @@ extends Control
 
 ## A move for the session (BCampaignSession.move), e.g. "ws:repair", "recruit:CLASS", "talent:1@0".
 signal intent(move: String)
+## A doctrine was put on a wedge of /root and the rules took it: the move.
+signal picked(move: String)
 ## The player leaves the HQ (the flow goes back to the map / the screen it came from).
 signal closed()
 ## A door to a sibling screen was pressed (BWorkshopScreen.TAB_DOSSIER): BGame opens it.
@@ -362,6 +364,13 @@ func show_result(move: String, r: Dictionary) -> void:
 	note_refused = not bool(r.get("ok", false))
 	note = BHqWhy.text(r) if note_refused else BHqWhy.tr_fmt(TextDb.mark("Done: %s."), [_move_words(move)])
 	refresh()
+	if not note_refused and move.begins_with("doc:pick:"):
+		picked.emit(move)
+
+
+## Where /root stands on the screen (its turned disc, without the panels round it); empty before the first `refresh`.
+func root_rect() -> Rect2:
+	return platter_slot.get_global_rect() if is_instance_valid(platter_slot) and platter_slot.is_inside_tree() else Rect2()
 
 
 func _ready() -> void:
