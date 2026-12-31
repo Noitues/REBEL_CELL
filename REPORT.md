@@ -1,5 +1,32 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31, finished: slice 2 and PAUSE's restart rows, `claude/helper-panels` at 9f4ab9c4f
+Built on `claude/helper-fight` c9ce90689. Checked against the merge: parse, content and rule checks clean; 166 selected scripts, one failing test (the test itself was wrong), mended and green since. One of three shards ran out of memory; its scripts pass alone. No full run.
+
+**In the game now**
+- One row of tabs (Esc, H, C) and one notebook over the map, street, fight, raid and end screen; nothing moves behind it. The title has none.
+- **CREW** is the port's ROSTER. Who is out reads OUT with the fight's own HP; BENCH and SELL are grey where the campaign refuses them. LOST is a leaf of its own, with the REDACTED bar.
+- **HQ** is the port's ARCHIVE at OUR CELL. ENEMIES lists the machines of the four-wedge fight and fills as they are met; a right-click on one of their wedges opens its page. The boss's paper is the last entry of INCIDENT REPORTS.
+- **PAUSE** looks as before. When the save fails on leaving, it says so and asks again.
+- **The two restart rows** in PAUSE are built (keys G and S, two presses each, red note after the first; `films/slice2_pause_restart.jpg`). A place turns them on through `PanelPlace.restart_fight`, `restart_word` and `restart_campaign`. **For doors:** `BGame` sets none of them yet, so no row shows in the game.
+- Weapon stickers are out of the ARCHIVE, tape is cream, post-it words are 15 px (Micro-Missile Pod in the ROSTER: 14).
+- The raid's HOLO / CITY switch is V, shown on its button.
+- Stills: `films/slice2_*.jpg`; film: `films/slice2_panels_fight.mp4`.
+
+**You should know**
+- The game no longer makes `BHudBooks` or `BMenuScreen`. Files and their tests are still there; deleting them is yours to decide.
+- With `BMenuScreen` gone, SAVE, LOAD and NEW CAMPAIGN are not reachable during a campaign; it saves by itself and the title has CONTINUE.
+- In the four-wedge fight Esc does not open PAUSE yet, only the tab does: `fw_fight_view.gd` eats the key. fight's slice 1 changes that; it comes with my next hash.
+- Lost people are kept in the save, outside the digest, so goldens stay as they are.
+- Everybody's HP is on the fight's scale (15), not the old one.
+- Locked BENCH and SELL stickers have the padlock over their last letters. That is the kit's look on small stickers; not changed.
+- The safety net in the ROSTER (designer, 1 Dec) is not done.
+
+**Question**
+1. HQ prices: you ruled paper ink. The designer's own standing rule (25 Nov, `docs/STANDING_RULES.md`) says credit costs are red grease pen with a $. I left them red. My pick: keep the designer's rule.
+
+**Next:** fight's slice 1 (6cd214a44) is not in this hash. I merge it now and take its line out of `b_stage.gd`, then `BHqScreen` and the talent wheel page mounted like the books, for answer.
+
 ## 2026-12-31, finished: `claude/helper-panels` at b261c9100
 Precommit against 77b3c6603: parse and content checks clean, 46 selected tests, 0 failing. No full run.
 
