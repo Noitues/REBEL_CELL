@@ -253,6 +253,7 @@ func advance(delta: float) -> void:
 		view.marks.hits.knock(_run["way"], _n(&"SPILL_KNOCK") * 1.4)
 		debris.flash(_world(_run["wall"] - _run["way"] * _high() * 0.3), HITS, view.look.impact)
 		debris.throw(_world(_run["wall"]), CRATES, "RAM", along)
+		view.stage.figures.hit(_run["id"], _world(at) + (along * 0.15 + Vector3.UP * 0.6) * _high() * view.look.metre, -along, 1.0, false, along)
 	if t >= _lay.down() and t < _lay.stops() - SPARKS_EVERY and t - _sparked >= SPARKS_EVERY:
 		_sparked = t
 		debris.sparks(_world(at), int(_n(&"SPILL_SPARKS")), along)
