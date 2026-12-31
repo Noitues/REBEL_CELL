@@ -32,7 +32,7 @@ Drawn: `H5_nobody_left.jpg`, top NOBODY LEFT, below WE STOP. 6.0 s and 5.0 s, on
 | # | Time | What happens | Camera | Eye | Light | Effects | Marks | Quiet |
 |---|---|---|---|---|---|---|---|---|
 | 7 | 0.0-0.4 | Menu snaps shut, city as it was | city pose, still | HQ | our ground lit | none | verb and marks go | city |
-| 8 | 0.1-0.9 | The living come up from below, whole, in colour, one after another, and stay | still | along the row | | none | names | ground |
+| 8 | 0.1-0.9 | The living rise out of the city's hand from where they lie (from a street: from below), whole, in colour, one after another, and stay | still | along the row | | none | names | ground |
 | 9 | 1.1-3.0 | Our ground goes dark as in 5, slower | still | inwards to the HQ | lit to black | none | | rest |
 | 10 | 3.0-5.1 | Only the HQ window burns. By its light the photos are turned face down one after another; then it goes out; then they are taken off | still | row, then HQ | darkest | none | | all |
 

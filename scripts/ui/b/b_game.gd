@@ -674,7 +674,7 @@ func _bring(key: String, fresh: bool) -> bool:
 		_veil = null
 	var stopped := {}
 	if fresh and gs != null and gs.c.screen != BCampaignState.SCREEN_END and TitleCity.stands():
-		stopped = {"model": BCityPage.facts_of(gs).model, "people": EndCampaign.living(gs)}
+		stopped = {"model": BCityPage.facts_of(gs).model, "people": EndCampaign.living(gs), "hand": _in_hand()}
 	var why := take_campaign(loader.take(key), save_path, fresh)
 	if why != "":
 		_msg.text = why
@@ -682,6 +682,14 @@ func _bring(key: String, fresh: bool) -> bool:
 	if not RunBridge.up(self, stage.view, BCityPage.facts_of(gs).model, refresh, stopped):
 		refresh()
 	return true
+
+
+## Where the photos of our people lie on the city now (`PeopleRow.seats`); {}: another screen is on show.
+func _in_hand() -> Dictionary[String, Vector4]:
+	var city := view as BCityPage
+	if city == null or overlay != null or stage.view != null or city.round.view == null:
+		return {}
+	return city.round.view.hand.seats()
 
 
 func _on_made(key: String) -> void:
