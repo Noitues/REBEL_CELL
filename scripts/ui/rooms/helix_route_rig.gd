@@ -37,7 +37,7 @@ func _process(delta: float) -> void:
 
 func _raise() -> void:
 	var lamp: Dictionary = HelixRouteData.helix()["lamp"]
-	world.core.set_glass(1.0, float(lamp["houses"]), float(lamp["far"]), not _instant())
+	world.core.set_glass(1.0, float(lamp["houses"]), float(lamp["far"]))
 	world.set_glow(1.0, float(lamp["bloom"]), float(lamp["from"]))
 	var metre := world.look.metre
 	_glow = HelixGlow.new(world.core, metre)

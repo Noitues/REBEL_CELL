@@ -115,8 +115,8 @@ func set_alarm(shares: Array[float]) -> void:
 
 
 ## Seen from near, by a run that climbs it: black glass with its light inside and lit rooms behind its windows; `shine` times as much of its light then falls
-## on the houses, `far` times as far. Off by default: the city's own tones. `turns`: its alarm's lamps go round.
-func set_glass(share: float, shine := 1.0, far := 1.0, turns := true) -> void:
+## on the houses, `far` times as far. Off by default: the city's own tones.
+func set_glass(share: float, shine := 1.0, far := 1.0) -> void:
 	_near = Vector2(lerpf(1.0, shine, share), lerpf(1.0, far, share))
 	_shine()
 	for m in _mats:
@@ -124,7 +124,6 @@ func set_glass(share: float, shine := 1.0, far := 1.0, turns := true) -> void:
 		m.set_shader_parameter(&"storey", Vector3(_slab, FLOOR * _unit, WINDOW.y * _unit) * _metre)
 		m.set_shader_parameter(&"window_up", WINDOW_UP * _unit * _metre)
 		m.set_shader_parameter(&"helix", Vector3(deg_to_rad(START), deg_to_rad(TWIST), STRAND * _unit * _metre))
-		m.set_shader_parameter(&"lamp_turns", 1.0 if turns else 0.0)
 
 
 ## Metres of one plate unit of the model.

@@ -92,7 +92,6 @@ const vec3 SOLACE = vec3(0.16, 1.0, 0.62);
 const vec3 ICE = vec3(0.80, 1.0, 0.94);
 const vec3 LIME = vec3(0.62, 1.0, 0.05); // what we have put out glows in ours
 uniform vec3 helix = vec3(1.5708, 0.2327, 9.5); // the angle of floor 0, how much further each floor is turned, how far a strand stands from the axis (world units)
-uniform float lamp_turns = 1.0; // 0: the alarm's lamps stand still
 
 // A double helix drawn at `u`, `v` (one is as wide as 1): its two lines and its rungs.
 float twist_at(float u, float v, float px) {
@@ -212,7 +211,7 @@ vec3 near_look(vec3 p, vec3 n, vec3 d, vec3 light, float on, float more, bool br
 	if (red > 0.0) { // the alarm: one thin line at the foot of the length, one at its head, and a light that runs round on them
 		float ends = max(line_at(in_it - storey.y * 0.45, 0.10), line_at(fifth - in_it - storey.y * 0.45, 0.10));
 		float a = atan(p.z - middle.y, p.x - middle.x) / 6.2832;
-		float lamp = step(abs(fract(a * 3.0 - TIME * 0.45 * lamp_turns) - 0.5), 0.09);
+		float lamp = step(abs(fract(a * 3.0 - rc_time(TIME) * 0.45) - 0.5), 0.09);
 		c = mix(c, vec3(1.0, 0.09, 0.05) * (0.8 + 1.6 * lamp), ends * red * on);
 	}
 	float vein = abs(ws_noise(vec2(p.x + p.z, p.y) * 0.55) - 0.5) + abs(ws_noise(vec2(p.x - p.z, p.y) * 1.7) - 0.5) * 0.25;
