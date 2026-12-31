@@ -31,6 +31,9 @@ var hq: int = 0
 var more: int = 0
 var burned: PackedStringArray = []
 var dealt: int = 0
+## Bought for this raid: roadblocks and kinds of traps. Used after everything else, and gone when the raid is over.
+var bought_blocks: int = 0
+var bought_traps: PackedStringArray = []
 ## Upgrade EARLY: every group that is to come is shown from the start.
 var early: bool = false
 

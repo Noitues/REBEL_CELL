@@ -35,6 +35,7 @@ func test_a_run_says_where_it_stands_and_what_it_may_choose() -> void:
 		assert_eq(run.in_room, gs.c.screen != BCampaignState.SCREEN_NETRUN)
 		assert_eq(run.options.size(), 0 if run.in_room else st.next_nodes().size())
 		assert_ne(String(run.who["name"]), "")
+		assert_true(PortraitBust.has_class(run.who["class_id"]), "their own face: %s" % run.who["class_id"])
 		if run.in_room:
 			rooms[0] += 1
 			assert_eq(run.current, str(st.cur)))

@@ -176,7 +176,7 @@ func test_a_car_fire_in_an_empty_street_stays_on_the_map() -> void:
 
 
 func test_a_press_ends_a_trap_as_it_is_without_the_film() -> void:
-	for q: Array in [["drop", 1], ["orders", 5], ["carfire", 0]]:
+	for q: Array in [["drop", 1], ["jamheld", 3], ["middle", 46], ["carfire", 0]]:
 		var view := _open(q[0], q[1])
 		view.event.off = false
 		view.show_frame(int(q[1]) + 1)
@@ -354,3 +354,15 @@ func test_the_arrow_that_power_adds_comes_last_and_its_station_answers() -> void
 	var none := _open("stampede", 7)
 	none.show_frame(8)
 	assert_false(none.stage.props.arrows.more, "nobody on POWER: no more than without it")
+
+
+func test_a_trap_is_looked_at_only_with_somebody_in_the_picture() -> void:
+	var view := _open("drop", 1)
+	view.event.off = false
+	var before: Dictionary = view.model.frames[1]
+	var now: Dictionary = view.model.frames[2]
+	assert_true(view.event.of(before, now)["dives"], "they stand in the FOAM")
+	var alone: Dictionary = now.duplicate(true)
+	for u: Dictionary in alone["units"]:
+		u["corner"] = -1
+	assert_false(view.event.of(before, alone)["dives"], "an empty street stays on the map")

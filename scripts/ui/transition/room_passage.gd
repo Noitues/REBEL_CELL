@@ -205,7 +205,8 @@ func _apply() -> void:
 
 func _apply_in() -> void:
 	var ui := _span("ui")
-	ui_changed.emit(1.0 if _page_sent else 1.0 - ui)  # the same host holds the street's windows and then the room's page
+	# The same host holds the street's windows and then the room's page; the bar comes with it.
+	ui_changed.emit((_span("show") if _plan.has("show") else 1.0) if _page_sent else 1.0 - ui)
 	view.passage_marks(minf(_left_marks, 1.0 - ui), 1.0, 1.0)
 	var u := RoomPath.go_in(_span("camera"))
 	view.passage_camera(u)

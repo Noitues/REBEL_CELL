@@ -89,6 +89,11 @@ func lay_loot(page: BNetrunRewardView) -> void:
 	add_child(_loot)
 
 
+## The Heat to show while the campaign's is `heat`: a run's end keeps the one the city last showed, for the city counts from there.
+func heat_told(heat: int) -> int:
+	return stage.heat_before() if stage != null else heat
+
+
 ## The papers are on their way out.
 func pays_out() -> bool:
 	return _loot != null and _holds
@@ -145,6 +150,8 @@ func _begin(gs: BCampaignSession, room: BStage) -> void:
 	var from := before.heat if before != null else c.heat
 	stage = RunEndStage.new()
 	add_child(stage)
+	if _edge == RunEndStage.TAKEN and room.lock != null:
+		room.lock.on_glass = false  # the camera leaves by the window: the ring is on the door
 	if _sheet != null:
 		for part in _sheet.get_children():
 			if part is GlassScrim:
@@ -152,7 +159,7 @@ func _begin(gs: BCampaignSession, room: BStage) -> void:
 		_sheet.reparent(stage)
 	stage.setup(_edge, _place(room), {"class_id": room.run.who.get("class_id", &""), "id": StringName(String(room.run.who.get("name", ""))), "name": room.run.who.get("name", "")},
 		{"from": mini(from, c.heat), "to": c.heat, "max": gs.K.lv("heatMax"), "marks": before.lines if before != null else ([] as Array[int])}, c.corp, _sheet)
-	WorldPanels.left(stage)  # PAUSE, HQ and CREW have nothing of this game to say before slice 2
+	WorldPanels.left(stage)  # PAUSE, HQ and CREW stay the game's own: it knows this campaign and where it stands
 	stage.verb_pressed.connect(_go_on)
 	stage.rested.connect(_rested)
 	stage.fell.connect(fell.emit)

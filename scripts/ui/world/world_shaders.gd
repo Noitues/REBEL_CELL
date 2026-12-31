@@ -29,7 +29,7 @@ const OURS := "\tALBEDO = cv_home(at.xz, ALBEDO, 0.8, up);\n"
 ## happens before the World's own houses: a card draws a wall faster when no pixel of it can be missing.
 const OUT_BY_FACE := "\tif ((sunk > 0.6 && UV2.y > 3.5) || (stuff < 0.1 && UV2.y > 3.5 && UV2.y < 8.5)) discard; // nothing stands on a foot\n"
 const OUT_BEFORE := "\tif (stuff > 0.5 && UV2.y > 8.5 && UV2.y < 9.5 && hush.w > 0.02 && distance(at.xz, hush.xy) < hush.z * 0.6) discard; // no billboard before what happens\n"
-const HOLE := "\tif (ws_hole(at)) discard;\n"
+const HOLE := "\tif (ws_hole(at, CAMERA_POSITION_WORLD)) discard;\n"
 const OPEN := "\tif (ws_open(cr_at) || wr_ground(cr_at) >= 0.5) discard;\n"
 const HAZE := "\tALBEDO = ws_haze(ws_night(ALBEDO, 0.0), VERTEX.z, at.y * 10.0);\n"
 const SOIL := "\tALBEDO = ws_haze(ws_night(mix(ALBEDO, ws_paving(at.xz), street_front.w), 0.0), VERTEX.z, 0.0) * mix(1.0, 0.5 + raid_round, wr_turn(at.xz));\n"
