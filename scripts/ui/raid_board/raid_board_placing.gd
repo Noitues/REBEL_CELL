@@ -83,6 +83,10 @@ func shown(before: Dictionary, frame: Dictionary, jump: bool) -> void:
 	for key: String in placed(frame):
 		if not placed(before).has(key):
 			_fresh[key] = true
+	if not _fresh.is_empty() and view.marks.hands.held == _held and not _held in ["", RaidBoardHands.POST]:  # the next one of it comes along
+		_pick = 0.0
+		_pull = 0.0
+		_picked_at = _home(_held, -1)
 	if frame["did"] == "rerouted":  # it was carried there, not thrown away
 		view.marks._peels.clear()
 	if frame["did"] == "taken_back":
@@ -203,7 +207,7 @@ func _follow(delta: float) -> void:
 		return
 	var marks := view.marks
 	_pick = minf(1.0, _pick + delta / _n(&"PICK"))
-	var near: bool = marks.pointed["ok"] and marks.carried != Vector2.INF
+	var near: bool = marks.pointed["ok"] and marks.carried != Vector2.INF and not marks.pointed.has("move")
 	if near:
 		_spot = marks.spot_of(marks.pointed)
 	_pull = float(near) if Settings.reduce_motion else move_toward(_pull, float(near), delta / _n(&"MAGNET_SECONDS"))
@@ -214,6 +218,8 @@ func _follow(delta: float) -> void:
 		_at = _picked_at
 	else:
 		var to := marks.carried
+		if marks.pointed.has("move"):  # what lies there stays in sight
+			to += Vector2.ONE * _n(&"HAND_ASIDE") * marks.k()
 		if _pull > 0.0:
 			to = to.lerp(_spot, _n(&"MAGNET") * smoothstep(0.0, 1.0, _pull))
 		_at = _picked_at.lerp(to, 1.0 - pow(1.0 - _pick, 2.0))

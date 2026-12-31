@@ -1,0 +1,675 @@
+{
+"lost": {
+"file": {
+"abandoned": false,
+"beats": Array[Dictionary]([]),
+"best_ice": -1,
+"boss_name": "AUTOCLAVE",
+"campaigns_lost": 0,
+"campaigns_won": 0,
+"cell_number": 2,
+"closed_by": "home server BREACHED",
+"corporation_id": &"solace",
+"corporation_letterhead": "SOLACE BIO",
+"corporation_name": "Solace Biosystems",
+"crew": Array[Dictionary]([{
+"alive": false,
+"class_id": &"wrecker",
+"class_name": "Sapper",
+"id": &"Ozzy",
+"lost": true,
+"name": "Ozzy",
+"post": "",
+"rank": 1,
+"runs": 7
+}, {
+"alive": true,
+"class_id": &"ghost",
+"class_name": "Hacker",
+"id": &"Dice",
+"lost": false,
+"name": "Dice",
+"post": "DYNAMO STATION",
+"rank": 1,
+"runs": 3,
+"seen": "DYNAMO STATION"
+}, {
+"alive": true,
+"class_id": &"rigger",
+"class_name": "Fixer",
+"id": &"Jinx",
+"lost": false,
+"name": "Jinx",
+"post": "PEPPER MARKET",
+"rank": 1,
+"runs": 1,
+"seen": "PEPPER MARKET"
+}, {
+"alive": true,
+"caught": true,
+"class_id": &"breaker",
+"class_name": "Gunner",
+"id": &"Nell",
+"lost": false,
+"name": "Nell",
+"post": "",
+"rank": 1,
+"runs": 0
+}]),
+"deaths": 1,
+"down": -1,
+"exploits_held": 3,
+"exploits_total": 5,
+"heat": 100,
+"heat_levels": Array[int]([25, 50, 75, 100]),
+"heat_marks": Array[int]([25, 50]),
+"heat_max": 100,
+"held": 9,
+"home_max": 20,
+"home_now": 0,
+"most_troublesome": {
+"alive": false,
+"class_id": &"wrecker",
+"class_name": "Sapper",
+"id": &"Ozzy",
+"lost": true,
+"name": "Ozzy",
+"post": "",
+"rank": 1,
+"runs": 7
+},
+"next_ice": -1,
+"raid_log": Array[Dictionary]([{
+"heat": 100,
+"words": "PURGE: OVERRUN, CELL SURVIVED"
+}, {
+"heat": 100,
+"words": "PURGE: OVERRUN, HQ LOST"
+}]),
+"raids_lost": 2,
+"raids_won": 0,
+"runs_completed": 0,
+"runs_started": 11,
+"schematics": -1,
+"taken": 0,
+"won": false
+},
+"hq": {
+"boss": "AUTOCLAVE",
+"corp_name": "Solace",
+"crew": Array[Dictionary]([{
+"class_id": &"wrecker",
+"id": &"Ozzy",
+"lost": true,
+"name": "Ozzy"
+}, {
+"class_id": &"ghost",
+"id": &"Dice",
+"lost": false,
+"name": "Dice"
+}, {
+"class_id": &"rigger",
+"id": &"Jinx",
+"lost": false,
+"name": "Jinx"
+}, {
+"class_id": &"breaker",
+"id": &"Nell",
+"lost": false,
+"name": "Nell"
+}]),
+"fallen": Array[Dictionary]([{
+"class_id": &"wrecker",
+"id": &"Ozzy",
+"lost": true,
+"name": "Ozzy"
+}]),
+"ours": Array[int]([0, 1, 2, 5, 7, 8, 10, 11]),
+"powers": Array[Dictionary]([{
+"by": "Ozzy",
+"class_id": &"wrecker",
+"id": &"Ozzy",
+"name": "SECOND BARRIER",
+"out": true,
+"place": "IRON YARD",
+"seen": true
+}, {
+"by": "Ozzy",
+"class_id": &"wrecker",
+"id": &"Ozzy",
+"name": "LONG SEALS",
+"out": true,
+"place": "COIL STATION",
+"seen": true
+}, {
+"by": "Ozzy",
+"class_id": &"wrecker",
+"id": &"Ozzy",
+"name": "REGROWTH",
+"out": true,
+"place": "DYNAMO STATION",
+"seen": true
+}, {
+"by": "",
+"class_id": &"",
+"id": &"",
+"name": "FAST MENDING",
+"out": false,
+"place": "SILK MARKET",
+"seen": false
+}, {
+"by": "",
+"class_id": &"",
+"id": &"",
+"name": "DEFUSING BARRIER",
+"out": false,
+"place": "BOLT STATION",
+"seen": false
+}]),
+"tries": 1,
+"who": {
+"class_id": &"wrecker",
+"id": &"Ozzy",
+"lost": true,
+"name": "Ozzy"
+}
+}
+},
+"up": {
+"file": {
+"abandoned": false,
+"beats": Array[Dictionary]([]),
+"best_ice": -1,
+"boss_name": "AUTOCLAVE",
+"campaigns_lost": 0,
+"campaigns_won": 0,
+"cell_number": 2,
+"closed_by": "",
+"corporation_id": &"solace",
+"corporation_letterhead": "SOLACE BIO",
+"corporation_name": "Solace Biosystems",
+"crew": Array[Dictionary]([{
+"alive": true,
+"class_id": &"wrecker",
+"class_name": "Sapper",
+"id": &"Ozzy",
+"lost": false,
+"name": "Ozzy",
+"post": "DYNAMO STATION",
+"rank": 1,
+"runs": 6,
+"seen": "DYNAMO STATION"
+}, {
+"alive": true,
+"class_id": &"ghost",
+"class_name": "Hacker",
+"id": &"Dice",
+"lost": false,
+"name": "Dice",
+"post": "DYNAMO STATION",
+"rank": 1,
+"runs": 3,
+"seen": "DYNAMO STATION"
+}, {
+"alive": true,
+"class_id": &"rigger",
+"class_name": "Fixer",
+"id": &"Jinx",
+"lost": false,
+"name": "Jinx",
+"post": "PEPPER MARKET",
+"rank": 1,
+"runs": 1,
+"seen": "PEPPER MARKET"
+}, {
+"alive": true,
+"class_id": &"breaker",
+"class_name": "Gunner",
+"id": &"Nell",
+"lost": false,
+"name": "Nell",
+"post": "",
+"rank": 1,
+"runs": 0
+}]),
+"deaths": 0,
+"down": -1,
+"exploits_held": 3,
+"exploits_total": 5,
+"heat": 70,
+"heat_levels": Array[int]([25, 50, 75, 100]),
+"heat_marks": Array[int]([25, 50]),
+"heat_max": 100,
+"held": 9,
+"home_max": 20,
+"home_now": 20,
+"most_troublesome": {
+"alive": true,
+"class_id": &"wrecker",
+"class_name": "Sapper",
+"id": &"Ozzy",
+"lost": false,
+"name": "Ozzy",
+"post": "DYNAMO STATION",
+"rank": 1,
+"runs": 6,
+"seen": "DYNAMO STATION"
+},
+"next_ice": -1,
+"raid_log": Array[Dictionary]([]),
+"raids_lost": 0,
+"raids_won": 0,
+"runs_completed": 0,
+"runs_started": 10,
+"schematics": -1,
+"taken": 0,
+"won": false
+},
+"hq": {
+"boss": "AUTOCLAVE",
+"corp_name": "Solace",
+"crew": Array[Dictionary]([{
+"class_id": &"wrecker",
+"id": &"Ozzy",
+"lost": false,
+"name": "Ozzy"
+}, {
+"class_id": &"ghost",
+"id": &"Dice",
+"lost": false,
+"name": "Dice"
+}, {
+"class_id": &"rigger",
+"id": &"Jinx",
+"lost": false,
+"name": "Jinx"
+}, {
+"class_id": &"breaker",
+"id": &"Nell",
+"lost": false,
+"name": "Nell"
+}]),
+"fallen": Array[Dictionary]([]),
+"ours": Array[int]([0, 1, 2, 5, 7, 8, 10, 11]),
+"powers": Array[Dictionary]([{
+"by": "Ozzy",
+"class_id": &"wrecker",
+"id": &"Ozzy",
+"name": "SECOND BARRIER",
+"out": true,
+"place": "IRON YARD",
+"seen": false
+}, {
+"by": "Ozzy",
+"class_id": &"wrecker",
+"id": &"Ozzy",
+"name": "LONG SEALS",
+"out": true,
+"place": "COIL STATION",
+"seen": false
+}, {
+"by": "Ozzy",
+"class_id": &"wrecker",
+"id": &"Ozzy",
+"name": "REGROWTH",
+"out": true,
+"place": "DYNAMO STATION",
+"seen": false
+}, {
+"by": "",
+"class_id": &"",
+"id": &"",
+"name": "FAST MENDING",
+"out": false,
+"place": "SILK MARKET",
+"seen": false
+}, {
+"by": "",
+"class_id": &"",
+"id": &"",
+"name": "DEFUSING BARRIER",
+"out": false,
+"place": "BOLT STATION",
+"seen": false
+}]),
+"tries": 0,
+"who": {
+"class_id": &"wrecker",
+"id": &"Ozzy",
+"lost": false,
+"name": "Ozzy"
+}
+}
+},
+"up_again": {
+"file": {
+"abandoned": false,
+"beats": Array[Dictionary]([]),
+"best_ice": -1,
+"boss_name": "AUTOCLAVE",
+"campaigns_lost": 0,
+"campaigns_won": 0,
+"cell_number": 2,
+"closed_by": "",
+"corporation_id": &"solace",
+"corporation_letterhead": "SOLACE BIO",
+"corporation_name": "Solace Biosystems",
+"crew": Array[Dictionary]([{
+"alive": true,
+"class_id": &"wrecker",
+"class_name": "Sapper",
+"id": &"Ozzy",
+"lost": false,
+"name": "Ozzy",
+"post": "DYNAMO STATION",
+"rank": 1,
+"runs": 7,
+"seen": "DYNAMO STATION"
+}, {
+"alive": true,
+"class_id": &"ghost",
+"class_name": "Hacker",
+"id": &"Dice",
+"lost": false,
+"name": "Dice",
+"post": "DYNAMO STATION",
+"rank": 1,
+"runs": 3,
+"seen": "DYNAMO STATION"
+}, {
+"alive": true,
+"class_id": &"rigger",
+"class_name": "Fixer",
+"id": &"Jinx",
+"lost": false,
+"name": "Jinx",
+"post": "PEPPER MARKET",
+"rank": 1,
+"runs": 1,
+"seen": "PEPPER MARKET"
+}, {
+"alive": true,
+"class_id": &"breaker",
+"class_name": "Gunner",
+"id": &"Nell",
+"lost": false,
+"name": "Nell",
+"post": "",
+"rank": 1,
+"runs": 0
+}]),
+"deaths": 0,
+"down": -1,
+"exploits_held": 3,
+"exploits_total": 5,
+"heat": 70,
+"heat_levels": Array[int]([25, 50, 75, 100]),
+"heat_marks": Array[int]([25, 50]),
+"heat_max": 100,
+"held": 9,
+"home_max": 20,
+"home_now": 5,
+"most_troublesome": {
+"alive": true,
+"class_id": &"wrecker",
+"class_name": "Sapper",
+"id": &"Ozzy",
+"lost": false,
+"name": "Ozzy",
+"post": "DYNAMO STATION",
+"rank": 1,
+"runs": 7,
+"seen": "DYNAMO STATION"
+},
+"next_ice": -1,
+"raid_log": Array[Dictionary]([{
+"heat": 100,
+"words": "PURGE: OVERRUN, CELL SURVIVED"
+}]),
+"raids_lost": 1,
+"raids_won": 0,
+"runs_completed": 0,
+"runs_started": 11,
+"schematics": -1,
+"taken": 0,
+"won": false
+},
+"hq": {
+"boss": "AUTOCLAVE",
+"corp_name": "Solace",
+"crew": Array[Dictionary]([{
+"class_id": &"wrecker",
+"id": &"Ozzy",
+"lost": false,
+"name": "Ozzy"
+}, {
+"class_id": &"ghost",
+"id": &"Dice",
+"lost": false,
+"name": "Dice"
+}, {
+"class_id": &"rigger",
+"id": &"Jinx",
+"lost": false,
+"name": "Jinx"
+}, {
+"class_id": &"breaker",
+"id": &"Nell",
+"lost": false,
+"name": "Nell"
+}]),
+"fallen": Array[Dictionary]([]),
+"ours": Array[int]([0, 1, 2, 5, 7, 8, 10, 11]),
+"powers": Array[Dictionary]([{
+"by": "Ozzy",
+"class_id": &"wrecker",
+"id": &"Ozzy",
+"name": "SECOND BARRIER",
+"out": true,
+"place": "IRON YARD",
+"seen": true
+}, {
+"by": "Ozzy",
+"class_id": &"wrecker",
+"id": &"Ozzy",
+"name": "LONG SEALS",
+"out": true,
+"place": "COIL STATION",
+"seen": true
+}, {
+"by": "Ozzy",
+"class_id": &"wrecker",
+"id": &"Ozzy",
+"name": "REGROWTH",
+"out": true,
+"place": "DYNAMO STATION",
+"seen": true
+}, {
+"by": "",
+"class_id": &"",
+"id": &"",
+"name": "FAST MENDING",
+"out": false,
+"place": "SILK MARKET",
+"seen": false
+}, {
+"by": "",
+"class_id": &"",
+"id": &"",
+"name": "DEFUSING BARRIER",
+"out": false,
+"place": "BOLT STATION",
+"seen": false
+}]),
+"tries": 1,
+"who": {
+"class_id": &"wrecker",
+"id": &"Ozzy",
+"lost": false,
+"name": "Ozzy"
+}
+}
+},
+"won": {
+"file": {
+"abandoned": false,
+"beats": Array[Dictionary]([]),
+"best_ice": -1,
+"boss_name": "AUTOCLAVE",
+"campaigns_lost": 0,
+"campaigns_won": 0,
+"cell_number": 2,
+"closed_by": "",
+"corporation_id": &"solace",
+"corporation_letterhead": "SOLACE BIO",
+"corporation_name": "Solace Biosystems",
+"crew": Array[Dictionary]([{
+"alive": true,
+"class_id": &"wrecker",
+"class_name": "Sapper",
+"id": &"Ozzy",
+"lost": false,
+"name": "Ozzy",
+"post": "DYNAMO STATION",
+"rank": 1,
+"runs": 6
+}, {
+"alive": true,
+"class_id": &"ghost",
+"class_name": "Hacker",
+"id": &"Dice",
+"lost": false,
+"name": "Dice",
+"post": "DYNAMO STATION",
+"rank": 1,
+"runs": 3
+}, {
+"alive": true,
+"class_id": &"rigger",
+"class_name": "Fixer",
+"id": &"Jinx",
+"lost": false,
+"name": "Jinx",
+"post": "PEPPER MARKET",
+"rank": 1,
+"runs": 1
+}, {
+"alive": true,
+"class_id": &"breaker",
+"class_name": "Gunner",
+"id": &"Nell",
+"lost": false,
+"name": "Nell",
+"post": "",
+"rank": 1,
+"runs": 0
+}]),
+"deaths": 0,
+"down": -1,
+"exploits_held": 3,
+"exploits_total": 5,
+"heat": 70,
+"heat_levels": Array[int]([25, 50, 75, 100]),
+"heat_marks": Array[int]([25, 50]),
+"heat_max": 100,
+"held": 9,
+"home_max": 20,
+"home_now": 20,
+"most_troublesome": {
+"alive": true,
+"class_id": &"wrecker",
+"class_name": "Sapper",
+"id": &"Ozzy",
+"lost": false,
+"name": "Ozzy",
+"post": "DYNAMO STATION",
+"rank": 1,
+"runs": 6
+},
+"next_ice": -1,
+"raid_log": Array[Dictionary]([]),
+"raids_lost": 0,
+"raids_won": 0,
+"runs_completed": 0,
+"runs_started": 10,
+"schematics": -1,
+"taken": 0,
+"won": true
+},
+"hq": {
+"boss": "AUTOCLAVE",
+"corp_name": "Solace",
+"crew": Array[Dictionary]([{
+"class_id": &"wrecker",
+"id": &"Ozzy",
+"lost": false,
+"name": "Ozzy"
+}, {
+"class_id": &"ghost",
+"id": &"Dice",
+"lost": false,
+"name": "Dice"
+}, {
+"class_id": &"rigger",
+"id": &"Jinx",
+"lost": false,
+"name": "Jinx"
+}, {
+"class_id": &"breaker",
+"id": &"Nell",
+"lost": false,
+"name": "Nell"
+}]),
+"fallen": Array[Dictionary]([]),
+"ours": Array[int]([0, 1, 2, 5, 7, 8, 10, 11]),
+"powers": Array[Dictionary]([{
+"by": "Ozzy",
+"class_id": &"wrecker",
+"id": &"Ozzy",
+"name": "SECOND BARRIER",
+"out": true,
+"place": "IRON YARD",
+"seen": false
+}, {
+"by": "Ozzy",
+"class_id": &"wrecker",
+"id": &"Ozzy",
+"name": "LONG SEALS",
+"out": true,
+"place": "COIL STATION",
+"seen": false
+}, {
+"by": "Ozzy",
+"class_id": &"wrecker",
+"id": &"Ozzy",
+"name": "REGROWTH",
+"out": true,
+"place": "DYNAMO STATION",
+"seen": false
+}, {
+"by": "",
+"class_id": &"",
+"id": &"",
+"name": "FAST MENDING",
+"out": false,
+"place": "SILK MARKET",
+"seen": false
+}, {
+"by": "",
+"class_id": &"",
+"id": &"",
+"name": "DEFUSING BARRIER",
+"out": false,
+"place": "BOLT STATION",
+"seen": false
+}]),
+"tries": 0,
+"who": {
+"class_id": &"wrecker",
+"id": &"Ozzy",
+"lost": false,
+"name": "Ozzy"
+}
+}
+}
+}

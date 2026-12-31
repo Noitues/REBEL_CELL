@@ -16,12 +16,16 @@ const ZONES := 3
 @export var metre: float = 0.1
 @export var distance: float = 2600.0
 ## Screen room kept clear of the raid's streets: left, top, right, bottom (px).
-@export var safe: Vector4 = Vector4(350, 140, 320, 50)
+@export var safe: Vector4 = Vector4(350, 140, 345, 50)
 ## The same while an event has the screen and the panels are out of the way, how much of the order stays in sight then (px), and how long
 ## the panels take to go or come (seconds).
 @export var event_safe: Vector4 = Vector4(130, 215, 190, 80)
+## Nobody who is caught stands nearer than this to the big sticker while the camera is there.
+@export var go_clear: float = 95.0
 @export var order_peek: float = -24.0
 @export var yield_seconds: float = 0.25
+## On its way back to the map the camera is so near (0 the map, 1 the event) when they come in again: before that somebody would lie under them.
+@export_range(0.0, 1.0) var yield_until: float = 0.3
 
 @export_group("City")
 ## Building heights are cut to this share, so no street of the raid hides behind a tower.
@@ -125,7 +129,7 @@ const ZONES := 3
 ## It is pulled once by what is caught in it: how far (share of the way to the unit), how far round (metres), how long (seconds).
 @export var foam_tug: Vector3 = Vector3(0.3, 34.0, 0.45)
 ## When a fire is there: the same as `foam_front`; how fast it starts out from the car (metres a second), and how far it is there at once.
-@export var fire_front: PackedVector2Array = [Vector2(0.4, 0.0), Vector2(1.2, 121.0), Vector2(1.35, 180.0), Vector2(3.7, 265.0), Vector2(4.4, 335.0)]
+@export var fire_front: PackedVector2Array = [Vector2(0.4, 0.0), Vector2(1.2, 121.0), Vector2(1.35, 180.0), Vector2(3.5, 278.0), Vector2(4.4, 335.0)]
 @export var fire_start_speed: float = 60.0
 @export var fire_ball: float = 16.0
 ## Metres of foam before the running fire that glow already.
@@ -140,7 +144,7 @@ const ZONES := 3
 ## twice), how strong its light is (times a fire's), and how far its push of air runs (metres).
 @export var boom_wide: float = 130.0
 @export var boom_high: float = 1.15
-@export var boom_light: float = 2.1
+@export var boom_light: float = 1.25
 @export var boom_ring: float = 95.0
 ## The car burns at its bonnet for so long (seconds) before all of it does; its flames then: so many times their own height, and for how long.
 @export var car_catch: float = 0.3
@@ -281,8 +285,6 @@ const ZONES := 3
 ## (metres) it keeps round the event.
 @export var zoom_seconds: float = 0.55
 @export var close_seconds: float = 2.6
-## It waits this long down there for another event that comes right after.
-@export var linger: float = 1.0
 @export var close_grow: Vector2 = Vector2(20, 15)
 @export var close_least: Vector2 = Vector2(116, 72)
 ## The same under a container: nearer, its landing fills the picture.

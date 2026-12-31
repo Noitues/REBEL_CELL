@@ -50,12 +50,12 @@ func _draw() -> void:
 		draw_rect(all.grow(4.0 if lit else 6.0), Palette.STICKER_SAFE)
 	draw_rect(all, Palette.PAPER)
 	var pic := Rect2(Vector2(6, 6), Vector2(size.x - 12.0, size.y - 32.0))
-	var at := PortraitBust.print_texture(FACES[person["cls"]], 0) as AtlasTexture
+	var at := PortraitBust.print_texture(FACES.get(person["cls"], StringName(person["cls"])), 0) as AtlasTexture
 	var region := PortraitBust.square_region(at.region)
 	region.size.y = minf(region.size.y, region.size.x * pic.size.y / pic.size.x)
 	draw_texture_rect_region(at.atlas, pic, region, look.photo_light.lerp(look.photo_lost, clampf(written * 3.0, 0.0, 1.0)) if lost else look.photo_light)
 	draw_string(Palette.hand(), Vector2(0, size.y - 8.0), person["sign"], HORIZONTAL_ALIGNMENT_CENTER, size.x, look.text_name, Palette.INK)
-	if posted:  # a padlock: here until the raid is over
+	if posted and not person.get("asked", false):  # a padlock: here until the raid is over
 		var c := Vector2(size.x - 6.0, 6.0)
 		draw_circle(c, 21.0, Palette.VINYL_EXTRUDE, true, -1.0, true)
 		draw_arc(c + Vector2(0, -4), 7.5, PI, TAU, 12, Palette.STICKER_SAFE, 4.5, true)

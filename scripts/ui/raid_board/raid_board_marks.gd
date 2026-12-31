@@ -67,6 +67,10 @@ const PASSING := 0.9
 const NEAR_PACE := 1.8
 ## So flat is what a container has come down on (shares of its height).
 const FLAT := 0.22
+## How far past the end of a roadblock the sign of a feature in its street is (px at 1080p, to its middle).
+const PAST_BAR := 15.0
+## A roadblock that a site covers is tried every so many metres along its street, and lies so far from its ends at least.
+const BAR_STEP := 12.0
 ## A sticker comes down from this many times its size; a mark grows by this power of the camera's zoom.
 const SLAP_FROM := 1.9
 const GROW := 0.42
@@ -87,6 +91,8 @@ const ASIDE_TURNS := 8
 const TOP_BAR := 80.0
 ## Metres a machine keeps from the edge of the highway over its street.
 const UNDER_DECK := 32.0
+## How far the corner of a sticker on the road is from its middle, in its width.
+const STICKER_END := 0.65
 const RAM_RUN := 0.3
 ## How fast the blow of a ram passes, in runs.
 const RAM_KICK := 6.0
@@ -114,8 +120,6 @@ var hands := RaidBoardHands.new(self)
 var struck := ""
 ## Where the pointer carries the held sticker (none while INF).
 var carried := Vector2.INF
-## The camera is on its way down to them: they walk as long as they do down there.
-var closing := false
 ## The camera rests: only then is a loop begun.
 var still := true
 ## Whom the event at hand catches, or is about to (unit ids), the first one first.
@@ -153,6 +157,7 @@ var _cleared := false  # parked cars are out of the way of this frame's walks
 var _crept: Dictionary = {}  # id -> how far (metres) one that was turned round has already run
 var _huddle: Array[int] = []  # who will be under the container the camera goes down to: they stand close together, at `_huddle_at` (city metres)
 var _huddle_at := Vector2.INF
+var _box_due := -1  # the street a container comes down on in the frame that is waited for
 var _doomed: Array[Dictionary] = []  # units that are out: {unit, from, to (metres), t, hit: seconds until they break, boxed, falls: what a part says of it}
 var _ending := false  # the end is due once the last of them has walked
 var _over_now := false  # and has come
@@ -178,6 +183,8 @@ var _call: PencilSet
 ## The pencil line of their way in; the beads that count how long they are held.
 var route: RaidBoardRoute
 var beads: RaidBoardBeads
+## Where those who stand together are drawn on the map, so that they hide nothing of yours.
+var heaps := RaidBoardHeaps.new(self)
 ## In the next frame that is shown the red line changes so many seconds later (a part's `waits`).
 var line_waits := 0.0
 ## The moment something strikes.
@@ -188,6 +195,8 @@ var name_seconds := 0.0
 var parts: Array[RaidBoardPart] = []
 ## A part of the board shows the fire at the end, or what may be kept: then the marks do not.
 var own_pyre := true
+## The camera is where the raid ends.
+var at_door := false
 var own_plays := true
 ## The house of target `i`: {middle: city point, roof: where whoever holds it stands (world units), still: who has not gone yet though the raid is over, wait: it is lost, but that has not been told yet}. Up close it says what the site's sign says on the map.
 var houses: Dictionary = {}
@@ -259,7 +268,7 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 				if u.has("way_in"):
 					_walk_seconds = look.rush_seconds
 	_went = _walked < 1.0
-	if stage.near() > 0.5 or closing:
+	if stage.near() > 0.5:
 		_walk_seconds *= NEAR_PACE
 	if not (f["combos"] as Array).is_empty():
 		_word_left = name_seconds
@@ -284,6 +293,7 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 			stage.props.arrows.stands[int(u["id"])] = out_from_under(model.corners[int(u["corner"])], int(u["corner"]))
 	stage.props.show_frame(f, _before, jump or Settings.reduce_motion)
 	stage.works.show_frame(f, jump or Settings.reduce_motion)
+	heaps.turn(jump)
 	stage.set_light(f)
 	_charges.clear()
 	if hits.striking():
@@ -413,6 +423,7 @@ func caught_in(before: Dictionary, now: Dictionary) -> Array[int]:
 func expect(before: Dictionary, now: Dictionary) -> void:
 	var box := fresh_box(before, now)
 	_huddle.clear()
+	_box_due = box
 	if box >= 0:
 		_huddle = RaidBoardDrops.under(model, box)
 		_huddle_at = RaidBoardDrops.spot(model, box, look.number(&"DROP_IN"))
@@ -441,9 +452,24 @@ func held_at() -> PackedVector2Array:
 	return out
 
 
+## The ends of the sticker that lies on corner `n` (city points), none without a corner: whatever stands in front of the picture keeps off them.
+func sticker_round(n: int) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if n >= 0:
+		var yaw := deg_to_rad(look.yaw_deg + look.low_turn)
+		for i in 4:
+			out.append(model.corners[n] + Vector2(sin(yaw), cos(yaw)).rotated(PI * (0.5 * i + 0.25) - look.flat_turn) * look.flat_sticker * STICKER_END)
+	return out
+
+
 ## Seconds since the frame's effect reached unit `u`, negative while it is on its way there; INF when nothing new comes to it.
 func since(u: Dictionary) -> float:
 	var id := int(u["id"])
+	if _was.has(id) and is_same(_due, _now):
+		for p in parts:
+			var met := p.met(u)
+			if met != INF:
+				return met
 	if not caught.has(id) or not _was.has(id) or not is_same(_due, _now):
 		return INF
 	var at: Vector2 = _spots.get(id, model.corners[int(u["corner"])])
@@ -567,6 +593,11 @@ func _name_combo(jump: bool) -> void:
 		_named.slap()
 
 
+## What of a machine its loop goes round up close, from its chest (its own heights): head and shoulders, feet, the beads under it. And so much wider.
+const LOOP_CLEARS: Array[Vector2] = [Vector2(-0.28, -0.62), Vector2(0.28, -0.62), Vector2(-0.4, 0.5), Vector2(0.4, 0.5), Vector2(-0.25, 0.98), Vector2(0.25, 0.98)]
+const LOOP_ROOM := 1.05
+## It is so much flatter than they stand: there is more room beside them than below.
+const LOOP_FLAT := 1.3
 ## Up close its word stands this far (of its own height) above the loop's edge: no head is under it.
 const CLEAR_OF_THEM := 1.35
 ## Or this far (of its own width) beside it.
@@ -634,7 +665,7 @@ func _met_by(c: Dictionary) -> PackedVector2Array:
 			_met_since.append(since(u))
 			var chest := Vector2(0, stage.px(look.body_high * stage.bulk * 0.4))
 			if stage.near() < 0.5 or not _spots.has(int(u["id"])):
-				pts.append(_at(int(u["corner"])) - chest)
+				pts.append((heaps.at(int(u["corner"])) if stage.near() < 0.5 else _at(int(u["corner"]))) - chest)
 				continue
 			var at: Vector2 = _spots[int(u["id"])]
 			if alone or _taken(RaidBoardPart.CROWD):
@@ -666,10 +697,12 @@ func _loops_of(c: Dictionary) -> Array[Rect2]:
 	var due := PackedFloat32Array()
 	var ids := PackedInt32Array()
 	var pts := _met_by(c)
+	var seen := PackedVector2Array()
 	for n in pts.size():
 		var ring := Rect2(pts[n] - Vector2(r, r * 0.8), Vector2(r, r * 0.8) * 2.0)
 		if not stage.room().grow(r).has_point(pts[n]):
 			continue  # the camera is not on that one
+		seen.append(pts[n])
 		var joined := false
 		for i in out.size():
 			if out[i].intersects(ring):
@@ -683,6 +716,10 @@ func _loops_of(c: Dictionary) -> Array[Rect2]:
 			ids.append(n)
 	if out.is_empty():
 		out.append(whole)
+	elif out.size() == 1 and seen.size() > 1:  # all who are in the picture stand together
+		out = [_clear_of(seen).intersection(stage.room())]
+		_loop_since = due
+		_loop_ids = ids
 	else:
 		_loop_since = due
 		_loop_ids = ids
@@ -697,11 +734,31 @@ func _loop_of(c: Dictionary) -> Rect2:
 		pts.append(place)
 	var box := PencilShapes.bounds(pts)
 	var half := box.size * 0.58 + Vector2.ONE * COMBO_R * k()
-	if stage.near() >= 0.5:  # whole machines, not their middles
-		half = half.max(box.size * 0.5 + Vector2.ONE * stage.px(look.body_high * stage.bulk))
+	if stage.near() >= 0.5:  # whole machines, not their middles, and what hangs under them: its line crosses no head and no foot
+		if pts.size() > 1:  # those on a street the container shut: round the whole of it too
+			return _clear_of(pts).intersection(stage.room()) if int(c["street"]) < 0 else _clear_of(pts).merge(Rect2(box.get_center() - half, half * 2.0)).intersection(stage.room())
+		else:
+			half = half.max(Vector2.ONE * stage.px(look.body_high * stage.bulk))
 	if int(c["street"]) >= 0:  # round the whole container
 		half = half.max(Vector2(1.0, 0.8) * stage.px(look.box_size.x * stage.bulk * 0.95))
 	return Rect2(box.get_center() - half, half * 2.0).intersection(stage.room())
+
+
+## A rectangle (px) round the machines whose chests are at `pts`: the round line in it goes clear of all of them.
+func _clear_of(pts: PackedVector2Array) -> Rect2:
+	var body := stage.px(look.body_high * stage.bulk)
+	var edge := PackedVector2Array()
+	for p in pts:
+		for q: Vector2 in LOOP_CLEARS:
+			edge.append(p + q * body)
+	var box := PencilShapes.bounds(edge)
+	var mid := box.get_center()
+	var half := box.size * Vector2(LOOP_FLAT, 1.0) * 0.5
+	var out := 0.0
+	for p in edge:
+		out = maxf(out, ((p - mid) / half).length())
+	half *= out * LOOP_ROOM
+	return Rect2(mid - half, half * 2.0)
 
 
 ## The combo that is circled: the one that is named (a loop without a name says nothing).
@@ -742,7 +799,8 @@ func _doom(before: Dictionary, f: Dictionary) -> void:
 		_doom_far(box)
 
 
-## Whom the container of street `e` puts out streets away breaks after those under it, the nearest first, and only as the map is seen.
+## Whom the container of street `e` puts out streets away breaks after those under it, the nearest first, and only as the map is seen; when nobody
+## is under it the picture shows them.
 func _doom_far(e: int) -> void:
 	var under := RaidBoardDrops.under(model, e)
 	var at := RaidBoardDrops.spot(model, e, look.number(&"DROP_IN"))
@@ -752,7 +810,7 @@ func _doom_far(e: int) -> void:
 		var to_b := (b["from"] as Vector2).distance_to(at)
 		return int(a["unit"]["id"]) < int(b["unit"]["id"]) if is_equal_approx(to_a, to_b) else to_a < to_b)
 	for i in far.size():
-		far[i]["far"] = true
+		far[i]["far"] = not under.is_empty()
 		far[i]["boxed"] = false
 		far[i]["hit"] = float(far[i]["hit"]) + look.number(&"DROP_NEXT") * (i + 1)
 
@@ -1011,6 +1069,7 @@ func _process(delta: float) -> void:
 	stage.props.advance(delta, stage.near())
 	stage.stickers.lay(_now["traps"], model.corners, _spots.values() if _walked >= 1.0 else [], stage.near())
 	_stand(delta)
+	heaps.advance(delta)
 	_icons.modulate.a = (1.0 - stage.near()) * (AFTERWARDS if _over_now else 1.0)
 	_icons.visible = _icons.modulate.a > 0.01
 	stage.set_light(_now)
@@ -1111,7 +1170,10 @@ func _ring_units(us: Array) -> void:
 	var done := {}
 	for u: Dictionary in _now["units"]:
 		var n := int(u["corner"])
-		if us.has(u["id"]) and n >= 0 and not done.has(n):
+		if us.has(u["id"]) and stage.near() > 0.5:  # up close each stands by itself, beside its corner
+			if _spots.has(int(u["id"])):
+				_call.circle("us_%d" % int(u["id"]), stage.pixel(_spots[int(u["id"])]) - Vector2(0, stage.px(look.body_high * stage.bulk * 0.4)), Vector2.ONE * stage.px(look.body_high * stage.bulk * 0.7), GreasePencilMark.Ink.PLAN, n)
+		elif us.has(u["id"]) and n >= 0 and not done.has(n):
 			done[n] = true
 			_call.circle("us%d" % n, _at(n), Vector2.ONE * look.unit_px * 2.0 * k(), GreasePencilMark.Ink.PLAN, n)
 
@@ -1127,8 +1189,8 @@ func spot_of(t: Dictionary) -> Vector2:
 		"site":
 			return site_pixel(id)
 		"feature":
-			return stage.pixel(model.middle(int(model.data["features"][id]["street"]))[0])
-	return stage.pixel(model.middle(id)[0])
+			return feature_at(id)
+	return bar_at(id)[0]
 
 
 ## Where site `i` is on the screen. While the crew goes to its posts the sites off the map wait at its edge, on the side they lie.
@@ -1195,7 +1257,7 @@ func unit_at(p: Vector2) -> Dictionary:
 	for u: Dictionary in _now.get("units", []):
 		if u["out"] or int(u["corner"]) < 0:
 			continue
-		var at := _at(int(u["corner"]))
+		var at := heaps.at(int(u["corner"]))
 		if stage.near() >= 0.5 and _spots.has(int(u["id"])):
 			at = stage.pixel(_spots[int(u["id"])]) - Vector2(0, stage.px(look.body_high * stage.bulk * 0.4))
 		if at.distance_to(p) < most:
@@ -1380,9 +1442,52 @@ func _free_places() -> void:
 ## Whether a unit's symbol stands so near screen pixel `at` that a small mark there only clutters it.
 func _crowded(at: Vector2) -> bool:
 	for u: Dictionary in _now["units"]:
-		if not u["out"] and int(u["corner"]) >= 0 and _at(int(u["corner"])).distance_to(at) < look.unit_px * CROWD * k():
+		if not u["out"] and int(u["corner"]) >= 0 and heaps.at(int(u["corner"])).distance_to(at) < look.unit_px * CROWD * k():
 			return true
 	return false
+
+
+## Where the sign of feature `i` is (px): in the middle of its street, or beside the roadblock that lies there.
+func feature_at(i: int) -> Vector2:
+	var street := int(model.data["features"][i]["street"])
+	if not (_now["roadblocks"] as Array).has(float(street)):
+		return stage.pixel(model.middle(street)[0])
+	var bar := bar_at(street)
+	return bar[0] + bar[1].orthogonal() * (look.barrier_px * 0.5 + PAST_BAR) * k()
+
+
+## Where a roadblock lies in street `e` on the map (px), and the way its street runs there: in its middle, or as near to it as the sign of no site
+## covers it; where the whole street is under one, as far from it as it goes.
+func bar_at(e: int) -> Array[Vector2]:
+	var m := model.middle(e)
+	var clear := (look.site_px + look.barrier_px * 0.5) * k()
+	var most := minf(off_sites(stage.pixel(m[0])), clear)
+	if most < clear:
+		var line := model.course(e)
+		var middle := m[0]
+		var best := 0.0
+		for i in range(1, line.size()):
+			var steps := maxi(1, ceili(line[i - 1].distance_to(line[i]) / BAR_STEP))
+			for j in steps + 1:
+				var p := line[i - 1].lerp(line[i], float(j) / steps)
+				if minf(p.distance_to(line[0]), p.distance_to(line[-1])) < BAR_STEP:
+					continue
+				var off := minf(off_sites(stage.pixel(p)), clear)
+				var d := p.distance_to(middle)
+				if off > most or (off == most and d < best):
+					most = off
+					best = d
+					m = [p, line[i - 1].direction_to(line[i])]
+	var at := stage.pixel(m[0])
+	return [at, (stage.pixel(m[0] + m[1] * 10.0) - at).normalized()]
+
+
+## How far pixel `p` is from the nearest site.
+func off_sites(p: Vector2) -> float:
+	var out := INF
+	for q: Dictionary in model.data["sites"]:
+		out = minf(out, stage.pixel(Vector2(q["x"], q["y"])).distance_to(p))
+	return out
 
 
 func _burns(corner: int) -> bool:
@@ -1441,12 +1546,12 @@ func _draw_over() -> void:
 			continue  # its container lies there
 		if f["type"] == "BRIDGE" and _taken(RaidBoardPart.BRIDGES):
 			continue
-		var m := model.middle(int(f["street"]))
-		if _crowded(stage.pixel(m[0])) and not live.has(i):
+		var at := feature_at(i)
+		if _crowded(at) and not live.has(i):
 			continue
 		if live.has(i):
-			_armed(stage.pixel(m[0]), 14.0 * s)
-		RaidBoardGlyphs.feature(_over, f["type"], stage.pixel(m[0]), 11.0 * s, look.plan_line, used.has(float(i)) or _crowded(stage.pixel(m[0])))
+			_armed(at, 14.0 * s)
+		RaidBoardGlyphs.feature(_over, f["type"], at, 11.0 * s, look.plan_line, used.has(float(i)) or _crowded(at))
 	if stage.near() < 0.95 and not _taken(RaidBoardPart.WALLS):
 		for e: float in _now["roadblocks"]:
 			if stage.works.is_gate(int(e)) or (hands.held == RaidBoardHands.DRIVE and hands.from == int(e)):
@@ -1707,35 +1812,23 @@ func _beacon(at: Vector2, sign: String, beat: float = 1.0) -> void:
 func _units() -> void:
 	if _now.is_empty():
 		return
-	var stacks := {}  # corner -> {look key: [units]}
+	var stand: Array = []
 	for u: Dictionary in _now["units"]:
 		if u["out"] or int(u["corner"]) < 0:
 			continue
 		if _walks.has(int(u["id"])) and share_of(int(u["id"])) < 1.0:
 			_walker(u)
 			continue
-		var c := int(u["corner"])
-		if not stacks.has(c):
-			stacks[c] = {}
-		var key := "%s/%d/%s/%s%s" % [u["kind"], int(u["hold"]), int(u["back"]) > 0, u["dark"], _told(u).get("at", "")]
-		if not (stacks[c] as Dictionary).has(key):
-			stacks[c][key] = []
-		(stacks[c][key] as Array).append(u)
+		stand.append(u)
 	for q in _doomed:
 		_unit(q["unit"], stage.pixel(_fated(q)), 1)
 	var shown: Array[Array] = []  # [unit, how many, its corner]
 	var at := PackedVector2Array()
-	for c: int in stacks:
-		var l: Array = (stacks[c] as Dictionary).values()
-		l.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]["kind"] == "COMMANDER") < int(b[0]["kind"] == "COMMANDER"))  # it is drawn last
-		var wide := l.any(func(q: Array) -> bool: return int(q[0]["hold"]) > 0)
-		var step := look.unit_px * STACK_STEP * k() * (HELD_STEP if wide else 1.0)
-		var rows := ceili(l.size() / float(ROW_OF))
-		for i in l.size():
-			var row := i / ROW_OF
-			var here := mini(ROW_OF, l.size() - row * ROW_OF)
-			shown.append([l[i][0], (l[i] as Array).size(), c])
-			at.append(_at(c) + Vector2((i % ROW_OF - (here - 1) * 0.5) * step, (row - (rows - 1) * 0.5) * step))
+	var laid := RaidBoardHeaps.laid(self, stand)
+	for c: int in laid:
+		for q: Array in laid[c]:
+			shown.append([q[0], q[1], c])
+			at.append(heaps.at(c) + q[2])
 	for i in shown.size():
 		var told := _told(shown[i][0])
 		if told.has("at"):
@@ -1767,7 +1860,8 @@ func _walker(u: Dictionary) -> void:
 	var share := share_of(int(u["id"]))
 	var big := 1.0 if not _is_new(int(u["id"])) else smoothstep(0.0, COMES_IN, share)
 	if big > 0.0:
-		_unit(u, stage.pixel(_told(u).get("at", along(way, PencilShapes.length_of(way) * share))), 1, big)
+		var on := along(way, PencilShapes.length_of(way) * share) + heaps.walker(int((_was.get(int(u["id"]), {}) as Dictionary).get("corner", -1)), int(u["corner"]), share)
+		_unit(u, stage.pixel(_told(u).get("at", on)), 1, big)
 
 
 ## The colour of a unit's symbol: the enemy's red; what is sent back wears your orders, what is in the dark stays red, only dimmer.
@@ -1838,13 +1932,38 @@ func _spread() -> Dictionary:
 					at[a] += m[1] * ((room if gone >= 0.0 else -room) - gone)
 	if stage.near() >= 0.5:
 		for a in at.size():
-			at[a] = out_from_under(at[a], home[a])
+			at[a] = out_from_under(_clear_of_box(at[a], home[a], girths[a], _huddle.has(ids[a])), home[a])
 	var out := {}
 	for i in ids.size():
 		out[ids[i]] = at[i]
 	for q in parts:
 		q.places(out, _now)
 	return out
+
+
+## `p`, or the nearest place up another street of corner `n` where a machine of `girth` does not stand in a container that lies there or is about
+## to; `hit`: it is meant for this one.
+func _clear_of_box(p: Vector2, n: int, girth: float, hit: bool) -> Vector2:
+	var boxes: Array = (_now["containers"] as Array) + ([float(_box_due)] if _box_due >= 0 else [])
+	for e: float in boxes:
+		var box := RaidBoardDrops.spot(model, int(e), look.number(&"DROP_IN"))
+		var room := (look.box_size.x + look.body_gap * girth) * 0.5 * stage.bulk
+		if hit or p.distance_to(box) >= room:
+			continue
+		var best := p
+		for i in (model.data["streets"] as Array).size():
+			var s: Dictionary = model.data["streets"][i]
+			if i == int(e) or int(s["a"]) != n and int(s["b"]) != n:
+				continue
+			var line := model.course(i).duplicate()
+			if int(s["b"]) == n:
+				line.reverse()
+			var up := minf(maxf(0.0, room - model.corners[n].distance_to(box)) + look.road_half, PencilShapes.length_of(line) * 0.5)
+			var on := PencilShapes.trim(line, up, up + 1.0)[0]
+			if on.distance_to(box) > best.distance_to(box):
+				best = on
+		p = _on_street(best, n)
+	return p
 
 
 ## The way unit `u` of the frame at hand took to its corner, empty when it did not walk or the frame was shown at once.

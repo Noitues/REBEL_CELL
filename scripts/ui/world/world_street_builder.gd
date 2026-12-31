@@ -44,6 +44,7 @@ var _room_look: Dictionary = {}
 var _room_lit: ShaderMaterial
 var _window_lit: ShaderMaterial
 var _back := 0.0
+var _small := {}  # boards that throw a small light: the run's rooms shine more
 ## The run's rooms: id (r<step>_<lane>) -> its node.
 var _shops := PackedVector2Array()  # places before the shops (metres)
 var rooms: Dictionary = {}
@@ -92,8 +93,16 @@ func begin(p_street: WorldStreetPlan, art_seed: int, look: WorldLookData, kinds:
 	for f: String in _fonts:
 		own[f] = ResourceLoader.load((_fonts[f] as Font).resource_path, "", ResourceLoader.CACHE_MODE_IGNORE)  # a duplicate would share their glyphs' picture
 	var measure := StreetR2SignCanvas.make_measure(own)
+	var uids := _holders.keys()
+	var keep := {}  # what of each front the rooms take
+	for r: Dictionary in _bays.values():
+		var q: Array = r["front"]
+		if not keep.has(r["bld_uid"]):
+			keep[r["bld_uid"]] = []
+		(keep[r["bld_uid"]] as Array).append(Rect2(q[0][0], q[0][2], float(q[1][0]) - float(q[0][0]), float(q[2][2]) - float(q[0][2])).abs().grow(0.25))
 	_task = WorkerThreadPool.add_task(func() -> void:
 		plan = StreetR2Rules.plan_pass(_seed, derive, _recs, {}, {"spikes": []})
+		WorldStreetSigns.add_missing(plan, _recs, uids, _seed, keep)
 		specs = StreetR2Signs.make(plan, measure))
 	for file in _kit_files():
 		var path := StreetR2Props.KIT_DIR + file + ".glb"
@@ -151,7 +160,7 @@ func stop() -> void:
 
 
 ## Takes over the models that were loaded on the side; one that nobody collects is never let go. Never waits for one: what still loads (this was thrown
-## away early) is collected by a later street.
+## away early) is collected by a later street, or when the game quits.
 func _collect() -> void:
 	_loads.append_array(_late)
 	_late.clear()
@@ -161,6 +170,22 @@ func _collect() -> void:
 		else:
 			_models.append(ResourceLoader.load_threaded_get(path))
 	_loads.clear()
+	if _late.is_empty():
+		return
+	var root_window := (Engine.get_main_loop() as SceneTree).root
+	if root_window == null or not root_window.is_inside_tree():  # thrown away by the quit itself
+		take_late()
+	elif not root_window.tree_exiting.is_connected(take_late):
+		root_window.tree_exiting.connect(take_late, CONNECT_ONE_SHOT)
+
+
+## The game quits: takes what no later street has taken, or it leaks. Asked in turns, never taken before it is there.
+static func take_late() -> void:
+	for path in _late:
+		while _loading(path):
+			OS.delay_msec(1)
+		ResourceLoader.load_threaded_get(path)
+	_late.clear()
 
 
 ## Models that still loaded when their street was thrown away.
@@ -258,6 +283,7 @@ func _chosen() -> Array[Dictionary]:
 			loud.append(s)
 	var worth := func(s: Dictionary) -> float: return _size(s) + (1000.0 if _in_run(s) else 0.0)  # the loud ones hang where the run goes
 	loud.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return worth.call(a) > worth.call(b) if worth.call(a) != worth.call(b) else String(a["id"]) < String(b["id"]))
+	var has := {}
 	var at := PackedVector2Array()  # where one hangs, and how much room it takes
 	for s in loud:
 		var big := at.size() < LOUD
@@ -269,6 +295,13 @@ func _chosen() -> Array[Dictionary]:
 		if free:
 			at.append(p)
 			out.append(s)
+			has[s["key"]] = true
+	for s in loud:  # a house nobody has given one gets the greatest that fits
+		if not has.has(s["key"]):
+			has[s["key"]] = true
+			_small[s["id"]] = true
+			out.append(s)
+	summary["bare"] = _holders.keys().filter(func(uid: String) -> bool: return not has.has(uid)).size()
 	summary["signs"] = out.size()
 	return out
 
@@ -317,7 +350,8 @@ func _sign(s: Dictionary) -> void:
 	var told := _toned(tint, s, signs[-1]["words"])
 	((signs[-1]["node"] as MeshInstance3D).mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter(&"tone", Color(told, 0.0 if told == tint else 1.0))
 	tint = told
-	light.pool(at, half + (Vector2(9, 8) if shop else Vector2(24, 26)), tint, 0.4 if shop else 1.0)
+	var small := _small.has(s["id"])
+	light.pool(at, half + (Vector2(9, 8) if shop or small else Vector2(24, 26)), tint, 0.4 if shop else (0.6 if small else 1.0))
 
 
 ## The colour a sign throws: the strongest of those it is drawn in.
@@ -418,7 +452,7 @@ func _many(node_name: String, mesh: Mesh, shader: Shader, list: Array[Array]) ->
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.use_custom_data = true
 	many.mesh = mesh
-	many.instance_count = list.size()
+	GlLight.fill(many, list.size())
 	for i in list.size():
 		var p: Vector2 = list[i][0]
 		many.set_instance_transform(i, Transform3D(list[i][1], Vector3(p.x, 0.0, p.y) * METRE))
@@ -474,7 +508,7 @@ func _steam() -> void:
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.use_custom_data = true
 	many.mesh = quad
-	many.instance_count = _look.steam_columns
+	GlLight.fill(many, _look.steam_columns)
 	var e := Vector3(street.along.x, 0, street.along.y)
 	var side := Vector3(-e.z, 0, e.x)
 	for i in many.instance_count:

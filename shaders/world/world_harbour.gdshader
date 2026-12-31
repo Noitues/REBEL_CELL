@@ -22,7 +22,7 @@ void vertex() {
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float high = MODEL_MATRIX[3].y / metre + size.y * 0.5, bowed = 0.0;
 	vec3 to = ws_bow(at, mid, max(size.x, size.z) * 0.5, high, bowed);
-	if (max(ws_strip(mid) * step(0.01, street_front.w), wr_turn(mid)) > 0.5) to = vec3(0.0);
+	if (max(ws_strip(mid) * step(0.01, street_front.w), wr_ground(mid)) > 0.5) to = vec3(0.0);
 	at = to;
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(to, 1.0)).xyz;
 }

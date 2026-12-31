@@ -84,7 +84,7 @@ func dust(at: Vector3, share: float = 1.0) -> void:
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
 	mm.mesh = card
-	mm.instance_count = roundi(look.dust_clouds * share)
+	GlLight.fill(mm, roundi(look.dust_clouds * share))
 	for i in mm.instance_count:
 		var way := Vector2.RIGHT.rotated(TAU * i / mm.instance_count + RaidBoardEffects.luck(i)) * lerpf(0.35, 1.0, sqrt(RaidBoardEffects.luck(i + 50)))
 		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, at + Vector3(way.x, 0, way.y) * look.dust_wide * bulk * share * look.metre * 0.3))

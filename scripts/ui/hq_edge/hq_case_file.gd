@@ -51,7 +51,9 @@ func _loosen() -> void:
 	add_child(snow)
 	snow.setup(world, LOOK)
 	(file.report.find_child("Signature", true, false) as Label).text = ""
-	_beside = [LooseSheet.new(file.annex, LOOK.crew_at, LOOK.crew_wide, 1.5, false), LooseSheet.new(file.personnel, LOOK.crew_at, LOOK.crew_wide, -2.0, false)]
+	if file.has_annex():
+		_beside.append(LooseSheet.new(file.annex, LOOK.crew_at, LOOK.crew_wide, 1.5, false))
+	_beside.append(LooseSheet.new(file.personnel, LOOK.crew_at, LOOK.crew_wide, -2.0, false))
 	for s in _beside:
 		add_child(s)
 		s.resized.connect(_stack)
@@ -75,10 +77,11 @@ func _loosen() -> void:
 
 ## The crew's sheet from its place down, the story's under it.
 func _stack() -> void:
-	var crew := _beside[1]
+	var crew: LooseSheet = _beside.back()
 	var story := _beside[0]
 	crew.middle = LOOK.crew_at + Vector2(0, crew.size.y * 0.5)
-	story.middle = Vector2(LOOK.crew_at.x + 8.0, LOOK.crew_at.y + crew.size.y + story.size.y * 0.5 + LOOK.story_under)
+	if story != crew:
+		story.middle = Vector2(LOOK.crew_at.x + 8.0, LOOK.crew_at.y + crew.size.y + story.size.y * 0.5 + LOOK.story_under)
 	_show(_t)
 
 

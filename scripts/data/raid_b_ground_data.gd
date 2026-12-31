@@ -33,7 +33,13 @@ const CONFIG_PATH := "res://content/config/raid_b_ground.tres"
 ## Blocks with a corner at most so many streets from our ground are DMZ.
 @export var dmz: int = 0
 
-@export_group("The corp's HQ")
+@export_group("The one city")
+## Every campaign is played on the city of this seed, the one the game draws (orchestrator, 2026-12-31).
+@export var city_seed: int = 1
+## Where the tower of the corp's HQ is drawn: the rules have it there too, at the nearest corner a site could stand at.
+@export var corp_at: Vector2 = Vector2(-3141, -950)
+
+@export_group("The corp's HQ as the browser places it")
 ## Blocks outside of the last ground anybody can take; it stands in the farthest of so many parts of those places.
 @export var corp_out: Vector2i = Vector2i(3, 5)
 @export var corp_part: int = 3
@@ -121,6 +127,17 @@ const CONFIG_PATH := "res://content/config/raid_b_ground.tres"
 @export var draws: Vector2i = Vector2i(2, 12)
 @export var next_seed: int = 1000003
 
+@export_group("The raid that comes next")
+## The kind of the last raid, for our HQ; the seed of a raid is the campaign's times `raids_seed` plus its number.
+@export var last_kind: int = 3
+@export var raids_seed: int = 10
+## Raids more than the Heat bar draws, and last raids that did not end it, go on by `turn_seed`; each of the latter brings so much evidence more.
+@export var turn_seed: int = 100003
+@export var late_evidence: int = 12
+## Evidence on top of the raid's own since the campaign was joined, by kind. Cards more with a PACK RAT.
+@export var wave_evidence: PackedInt32Array = PackedInt32Array([16, 62, 68, 56])
+@export var pack_cards: int = 1
+
 @export_group("Lasting works")
 ## Extra steps in RUBBLE, and those a truck spends on a STEEL GATE.
 @export var rubble: int = 3
@@ -141,6 +158,8 @@ func validate() -> Array[String]:
 		out.append("ring_least: at least as many as starts")
 	if last_in.size() != 2:
 		out.append("last_in: one for the second group, one for the third")
+	if wave_evidence.size() != last_kind + 1:
+		out.append("wave_evidence: one for each kind of raid")
 	if view_last.is_empty():
 		out.append("view_last: at least one view")
 	return out

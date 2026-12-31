@@ -39,6 +39,23 @@ func test_numbers_are_sound() -> void:
 	assert_eq((load(WorldCityLayerData.CONFIG_PATH) as WorldCityLayerData).validate(), [] as Array[String])
 
 
+func test_a_street_thrown_away_early_leaves_no_model_behind_at_the_quit() -> void:
+	var w := _open()
+	for i in 600:
+		w.prepare_street(SITE, 7)
+		if w.street != null:
+			break
+		await get_tree().process_frame
+	assert_not_null(w.street)
+	var asked := w.street.fronts._loads.duplicate()
+	assert_gt(asked.size(), 0)
+	w.free()
+	assert_true(WorldStreetBuilder._late.is_empty() or get_tree().root.tree_exiting.is_connected(WorldStreetBuilder.take_late), "somebody takes them")
+	WorldStreetBuilder.take_late()
+	for path in asked:
+		assert_eq(ResourceLoader.load_threaded_get_status(path), ResourceLoader.THREAD_LOAD_INVALID_RESOURCE, "%s was taken" % path)
+
+
 func test_layer_touches_only_houses() -> void:
 	var plain := RaidBoardCity.read(CityLabCampaign.CITY)
 	var laid := RaidBoardCity.read(CityLabCampaign.CITY)
@@ -315,6 +332,17 @@ func test_a_street_thrown_away_while_it_loads_never_stops_the_next() -> void:
 	assert_false(_world.street.fronts.waits())
 	_world.street.finish()
 	assert_true(_world.street.is_done())
+
+
+func test_every_front_of_a_run_has_a_sign_and_no_room_is_behind_one() -> void:
+	_open()
+	_world.prepare_street(SITE, 7)
+	_world.street.finish()
+	var fronts := _world.street.fronts
+	assert_eq(fronts.summary["bare"], 0, "every front has a board besides its shop's")
+	for s: Dictionary in fronts.plan["signs"]:
+		if s["kind"] == WorldStreetSigns.KIND:
+			assert_false(fronts._on_room(s), "%s hangs before a room" % s["id"])
 
 
 func test_light_is_a_pool() -> void:

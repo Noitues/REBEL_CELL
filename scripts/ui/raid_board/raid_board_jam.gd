@@ -32,7 +32,9 @@ var look: RaidBoardLookData
 var piles: Dictionary = {}
 var _props: RaidBoardProps
 var _model: RaidBoardModel
-var _parked: MultiMeshInstance3D
+## The parked cars, in tiles: what is out of the picture is not drawn. They share one material.
+var _parked: Node3D
+var _paint: ShaderMaterial
 var _car: Mesh
 
 
@@ -65,7 +67,7 @@ func show_frame(f: Dictionary, jump: bool) -> void:
 func set_bulk(share: float) -> void:
 	if _parked != null:
 		_parked.visible = share < 0.99
-		(_parked.material_override as ShaderMaterial).set_shader_parameter(&"bulk", share)
+		_paint.set_shader_parameter(&"bulk", share)
 
 
 ## Parked cars are not where a jam stands, nor where a unit does (`units`: world x, z, reach; at most KEPT of both).
@@ -83,14 +85,18 @@ func keep_off(units: PackedVector4Array) -> void:
 		if u.z > 0.0:
 			out.append(u)
 	out.resize(KEPT)
-	(_parked.material_override as ShaderMaterial).set_shader_parameter(&"kept_off", out)
+	_paint.set_shader_parameter(&"kept_off", out)
 
 
 ## No car is parked where a machine comes along one of `ways` (city metres), nearer to it than `reach`. `anew` = those that were cleared before are back.
 func clear_ways(ways: Array[PackedVector2Array], reach: float, anew: bool) -> void:
 	if _parked == null:
 		return
-	var mm := _parked.multimesh
+	for lot: MultiMeshInstance3D in _parked.get_children():
+		_clear(lot.multimesh, ways, reach, anew)
+
+
+func _clear(mm: MultiMesh, ways: Array[PackedVector2Array], reach: float, anew: bool) -> void:
 	for i in mm.instance_count:
 		var was := mm.get_instance_custom_data(i)
 		var gone := was.a > 0.5 and not anew
@@ -167,7 +173,7 @@ func pile(z: Dictionary, jump: bool) -> Dictionary:
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
 	mm.mesh = _car
-	mm.instance_count = spots.size()
+	GlLight.fill(mm, spots.size())
 	for i in spots.size():
 		var d: Vector2 = spots[i][1]
 		mm.set_instance_transform(i, Transform3D(Basis(Vector3(d.y, 0, -d.x), Vector3.UP, Vector3(d.x, 0, d.y)).scaled(Vector3.ONE * look.car_long * look.metre), _props.world(spots[i][0], 1.4)))
@@ -232,15 +238,6 @@ func _park(yards: Array[Array]) -> void:
 				spots.append(Transform3D(Basis(Vector3(d.y, 0, -d.x), Vector3.UP, Vector3(d.x, 0, d.y)).scaled(Vector3.ONE * look.car_long * look.metre), _props.world(part[0] - d.orthogonal() * look.road_lane * KERBSIDE, 1.4)))
 				at += look.car_step * 0.3
 			at += look.car_step * (0.4 + RaidBoardEffects.luck(n + 2))
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_custom_data = true
-	mm.mesh = RaidBoardDebris.mesh_of(SEDAN)
-	mm.instance_count = spots.size()
-	for i in spots.size():
-		mm.set_instance_transform(i, spots[i])
-		var there := 0.0  # no way to come
-		mm.set_instance_custom_data(i, Color(there, RaidBoardEffects.luck(i + 7), 0, 0))
 	var mat := ShaderMaterial.new()
 	mat.shader = CAR
 	mat.render_priority = RaidBoardProps.ORDER - 2
@@ -248,11 +245,33 @@ func _park(yards: Array[Array]) -> void:
 	mat.set_shader_parameter(&"age", RaidBoardProps.ALL)
 	mat.set_shader_parameter(&"lit", 0.0)
 	mat.set_shader_parameter(&"over", 0.0)
-	_parked = MultiMeshInstance3D.new()
-	_parked.multimesh = mm
-	_parked.material_override = mat
-	_parked.custom_aabb = AABB(Vector3.ONE * -2000.0, Vector3.ONE * 4000.0)
+	_paint = mat
+	_parked = Node3D.new()
+	_parked.name = "Parked"
 	_parked.visible = false
+	var lots: Dictionary[Vector2i, PackedInt32Array] = {}
+	for i in spots.size():
+		var tile := (spots[i].origin / (CityNear.TILE * look.metre)).floor()
+		var lot := Vector2i(int(tile.x), int(tile.z))
+		if not lots.has(lot):
+			lots[lot] = PackedInt32Array()
+		lots[lot].append(i)
+	var car := RaidBoardDebris.mesh_of(SEDAN)
+	for lot in lots:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_custom_data = true
+		mm.mesh = car
+		GlLight.fill(mm, lots[lot].size())
+		for k in lots[lot].size():
+			var i := lots[lot][k]
+			mm.set_instance_transform(k, spots[i])
+			var there := 0.0  # no way to come
+			mm.set_instance_custom_data(k, Color(there, RaidBoardEffects.luck(i + 7), 0, 0))
+		var node := MultiMeshInstance3D.new()
+		node.multimesh = mm
+		node.material_override = mat
+		_parked.add_child(node)
 	add_child(_parked)
 
 

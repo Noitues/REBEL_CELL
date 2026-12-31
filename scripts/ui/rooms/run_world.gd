@@ -10,9 +10,9 @@ static var forced := false
 static var refused := false
 
 
-## True when runs are played on the World (`StreetRouteConfigData.world.on`).
+## True when runs are played on the World (`StreetRouteConfigData.world.on`), as they are when the campaign is.
 static func is_on() -> bool:
-	return not refused and (forced or bool(StreetRouteConfigData.shipped().world["on"]))
+	return not refused and (forced or CityCampaignMap.is_on() or bool(StreetRouteConfigData.shipped().world["on"]))
 
 
 ## The route of `session`'s run on the World's street, seen on a screen of `size`; `error` is set when it cannot stand there.
@@ -23,6 +23,15 @@ static func route(session: NetrunSession, corp: CorporationData, size: Vector2) 
 	var graph := NetrunArtExport.run_graph_json(session.run.map, NetrunArtExport.run_id(session.run))
 	world.prepare_street(place.x, hash(String(session.run.site_id)), WorldRouteData.kinds_of(graph), place.y)
 	return WorldRouteData.of_graph(world, place.x, graph, String(corp.id), place.y)
+
+
+## The climb of `session`'s run at their HQ, on THE GENOME CORE; the street that runs at its gate is asked for with it. `error` as in `route`.
+static func climb(session: NetrunSession, corp: CorporationData, size: Vector2) -> HelixRouteData:
+	var world := World.of_session()
+	_open(world, size)
+	world.prepare_street(CityViewModel.THEIRS, HqEdge.ART)
+	return HelixRouteData.of_ladder(world, NetrunArtExport.run_graph_json(session.run.map, NetrunArtExport.run_id(session.run)), String(corp.id),
+		HqLadderWords.kind_overrides(session.run.map))
 
 
 ## Where campaign site `id` of `corp` lies in the city: (the city's place, which stretch of its street, from 0). By its district: a place of its own tier, or the

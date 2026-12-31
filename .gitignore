@@ -36,3 +36,5 @@ batches/
 # Local junk
 *.stackdump
 __pycache__/
+world_cost_card.txt
+world_cost.log

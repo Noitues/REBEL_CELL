@@ -19,6 +19,7 @@ var clock: Callable = func() -> int: return 0
 
 func _init() -> void:
 	ground = RaidBGround.new(RaidBCity.new(RaidBoardCity.read(CITY), RULES), RULES)
+	ground.corp_by_seed = true
 	search = RaidBSearch.new(ground)
 
 

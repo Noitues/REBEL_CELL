@@ -1,10 +1,11 @@
 extends Control
-## Lab: the way back from a run (E1) and what the city tells then (E2), as one piece. Runs: `won`, `lost`, `raid`, `all`, `none`
-## `lamps` (`AnswerCases`). It begins with the end of group
+## Lab: the way back from a run (E1) and what the city tells then (E2), as one piece. Runs: `won`, `lost`, `raid`, `all`, `none`,
+## `lamps`, and G3: `tier2`, `hq` (`AnswerCases`). It begins with the end of group
 ## runend's own last picture (`RunEndStage` on `EndWorld`); its verb is pressed, and the camera goes on from there.
 ##   bash tools/cloud/render.sh <out.avi> 12 res://tools/transition_lab/answer_lab.tscn -- --run=won
 ## `--stills=<seconds,...> --out=<dir>`: those seconds after the camera left the street as PNGs instead of the film. `--press=<seconds>`:
 ## then a place is pressed; as by hand, that ends all and acts.
+## `--point=<person>`: at the end the pointer is on the level's sign of somebody in the hand (their number).
 ## `--room=r<step>_<lane>`: the room the run ended in.
 
 ## Still at the end, for the eye of who watches the film.
@@ -37,6 +38,8 @@ func _ready() -> void:
 		await _run_end(case, String(args.get("room", "r2_1")), args.get("out", ""), args.has("stills"))
 	for n in view.told.news:
 		print("NEWS %s %.2f-%.2f" % [CityNewsItem.Kind.keys()[n.kind], n.at, n.end()])
+	if args.has("point"):
+		view.answered.connect(func() -> void: view.signs.hot_face = int(args["point"]))
 	if args.has("stills"):
 		await _stills(args["stills"], args.get("out", "user://answer"))
 	else:
@@ -78,7 +81,8 @@ func _film(press: float) -> void:
 		var b := InputEventMouseButton.new()
 		b.button_index = MOUSE_BUTTON_LEFT
 		b.pressed = true
-		b.position = view.marks.px(view.case.before.places()[1])
+		var free := view.case.before.places()
+		b.position = view.marks.px(free[1]) if free.size() > 1 else view.size * 0.5
 		view._gui_input(b)
 	await _wait(all - press)
 	_say("end")

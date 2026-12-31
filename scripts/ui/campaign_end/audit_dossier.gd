@@ -172,20 +172,29 @@ func report_lines() -> PackedStringArray:
 	elif f.abandoned:
 		out.append(field(tr("STATUS"), tr("STOOD DOWN  (operations abandoned)")))
 	else:
-		out.append(field(tr("STATUS"), tr("%s  (home server BREACHED)") % tr(style.verb)))
+		out.append(field(tr("STATUS"), "%s  (%s)" % [tr(style.verb), facts.closed_by if facts.closed_by != "" else "home server BREACHED"]))
 	out.append("")
 	out.append(tr("ACTIVITY"))
 	out.append("  " + field(tr("netruns"), tr("%d   (%d operatives lost)") % [f.runs_started, f.deaths]))
 	out.append("  " + field(tr("raids"), tr("%d   (%d clean, %d damaged)") % [f.raids_won + f.raids_lost, f.raids_won, f.raids_lost]))
 	out.append("  " + field(tr("exploits"), tr("%d / %d extracted") % [f.exploits_held, f.exploits_total]))
-	out.append("  " + field(tr("schematics"), tr("%d held") % f.schematics))
+	if f.schematics != DossierFacts.NOT_KEPT:
+		out.append("  " + field(tr("schematics"), tr("%d held") % f.schematics))
 	out.append("")
 	out.append(tr("NETWORK AT CLOSURE"))
-	out.append("  " + tr("held %d   down %d   taken %d") % [f.held, f.down, f.taken])
+	if f.down == DossierFacts.NOT_KEPT:
+		out.append("  held %d   taken %d" % [f.held, f.taken])
+	else:
+		out.append("  " + tr("held %d   down %d   taken %d") % [f.held, f.down, f.taken])
 	out.append("  " + tr("home server  %d / %d") % [f.home_now, f.home_max])
 	out.append("")
 	out.append(tr("HEAT (subject's exposure), at closure %d:") % f.heat)
 	return out
+
+
+## Whether the annex has anything to say: the raids one by one, a story, or the profile's records.
+func has_annex() -> bool:
+	return not facts.raid_log.is_empty() or not facts.beats.is_empty() or facts.next_ice != DossierFacts.NOT_KEPT
 
 
 ## The auditor's notes (translated), in the order they land.
@@ -202,7 +211,7 @@ func note_words() -> PackedStringArray:
 		out.append(tr("they walked away at heat %d. nobody walks away.") % f.heat)
 	else:
 		out.append(tr("heat reached %d. why weren't we told?") % f.heat)
-	out.append(tr("they'll be back. flag ICE %d.") % f.next_ice)
+	out.append("they'll be back." if f.next_ice == DossierFacts.NOT_KEPT else tr("they'll be back. flag ICE %d.") % f.next_ice)
 	return out
 
 
@@ -368,6 +377,10 @@ func _build_personnel() -> void:
 		var fate := ""
 		if not alive:
 			fate = tr("DECEASED")
+		elif r.get("caught", false):
+			fate = "CAPTURED"
+		elif r.get("seen", "") != "":
+			fate = "AT LARGE (last seen: %s)" % r["seen"]
 		elif String(r["post"]) != "":
 			fate = tr("AT LARGE (stationed: %s)") % String(r["post"])
 		else:
@@ -376,7 +389,15 @@ func _build_personnel() -> void:
 		fate_label.name = "Fate"
 		fate_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		UiWrap.whole_words(fate_label)  # whole words, never mid-word (ART-0 F)
-		row.add_child(fate_label)
+		if facts.won and not alive:
+			var told := VBoxContainer.new()
+			told.add_theme_constant_override(&"separation", 0)
+			told.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			told.add_child(fate_label)
+			told.add_child(ForTheLost.new(String(r["name"])))
+			row.add_child(told)
+		else:
+			row.add_child(fate_label)
 
 
 ## A personnel print: the portrait on its white border; KIA greyed and crossed out (4B's
@@ -421,14 +442,23 @@ func _build_annex() -> void:
 	# The post-its' room on its right too (the second note reaches down over it).
 	annex.add_theme_constant_override(&"margin_right", roundi(PostIt.SIDE.x * NOTE_ROOM * s))
 	left_page.add_child(TiltBox.new(annex.tilt, annex))
+	(annex.get_parent() as Control).visible = has_annex()
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override(&"separation", roundi(UiTheme.SP_XS * s))
 	annex.add_child(col)
+	if not facts.raid_log.is_empty():
+		col.add_child(_typed("ANNEX  //  RAIDS ON THE SUBJECT", UiTheme.BODY, true))
+		for i in facts.raid_log.size():
+			var l := _typed("%d   heat %3d   %s" % [i + 1, facts.raid_log[i]["heat"], facts.raid_log[i]["words"]], FIELD_PX)
+			l.name = "Raid%d" % (i + 1)
+			UiWrap.whole_words(l)
+			col.add_child(l)
 	# Annex B: the profile's records and the next campaign's ICE cap.
 	var risk := VBoxContainer.new()
 	risk.name = "ProfileFacts"
 	risk.add_theme_constant_override(&"separation", roundi(UiTheme.SP_XS * s))
 	risk.add_child(_typed(tr("ANNEX B  //  RESIDUAL RISK"), UiTheme.BODY, true))
+	risk.visible = facts.next_ice != DossierFacts.NOT_KEPT
 	var best := tr("none") if facts.best_ice < 0 else "%d" % facts.best_ice
 	var lines := [tr("subject's record: %d campaigns won, %d lost, best ICE %s.") % [facts.campaigns_won, facts.campaigns_lost, best],
 		tr("the next %s campaign may start up to ICE %d.") % [facts.corporation_name, facts.next_ice]]

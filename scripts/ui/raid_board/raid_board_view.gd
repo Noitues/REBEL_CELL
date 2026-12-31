@@ -105,12 +105,15 @@ var held := false
 var _parts: Array[RaidBoardPart] = []
 var _shown: RaidBoardModel  # the raid the marks have shown a frame of
 var _rested := false  # the camera has come to rest in this phase
+var _over_waits := false  # the raid is over, and its last event is still seen
 var _ending_due := false  # the raid is over; how it ended is shown once the camera is there
 var _event := false  # the camera is at an event of its own accord: the panels make way
 var _away := 0.0  # how far they are gone
 var _homes: Dictionary = {}  # panel -> where it stands
 ## The order, the evidence and the big sticker rest at so much of their light: a part turns them down while they have no say.
 var hushed := 1.0
+## Where the pointer was when a piece went down of which there is another one.
+var _carries := Vector2.INF
 var _lands_in := 0.0  # seconds until the frame at hand is on the board (a part's `waits`); 0: it is
 
 
@@ -142,21 +145,9 @@ func _init(p_look: RaidBoardLookData = LOOK) -> void:
 	for c: Control in [page, tip]:  # what is told over the board goes on while the board is held
 		c.process_mode = Node.PROCESS_MODE_ALWAYS
 	join(RaidBoardEndings.new())
-	for part: RaidBoardPart in [RaidBoardHold.new(), RaidBoardRams.new(), RaidBoardGates.new(), RaidBoardRough.new(), RaidBoardBridge.new(), RaidBoardOpening.new(), RaidBoardRound.new(), RaidBoardPlacing.new(), RaidBoardPosting.new(), RaidBoardRigs.new(), RaidBoardAsh.new(), RaidBoardPowers.new(), RaidBoardVoice.new(), RaidBoardDark.new(), RaidBoardBoomerang.new(), RaidBoardMutiny.new(), RaidBoardBlast.new()]:
+	for part: RaidBoardPart in [RaidBoardHold.new(), RaidBoardRams.new(), RaidBoardGates.new(), RaidBoardRough.new(), RaidBoardBridge.new(), RaidBoardOpening.new(), RaidBoardRound.new(), RaidBoardPlacing.new(), RaidBoardPosting.new(), RaidBoardRigs.new(), RaidBoardAsh.new(), RaidBoardPowers.new(), RaidBoardVoice.new(), RaidBoardDark.new(), RaidBoardBoomerang.new(), RaidBoardMutiny.new(), RaidBoardBlast.new(), RaidBoardBusy.new(), RaidBoardBackfire.new(), RaidBoardSpill.new(), RaidBoardForGood.new(), RaidBoardMarket.new()]:
 		join(part)
-	marks.raid_over.connect(func(jump: bool) -> void:
-		_go_to_the_door(jump)
-		var at_once := jump or Settings.reduce_motion
-		var takes := look.report_seconds
-		for p in _parts:
-			if p.ending_seconds(_frame) >= 0.0:
-				takes = p.ending_seconds(_frame)
-		_report_in = 0.0 if at_once else takes
-		_ending_due = true
-		if at_once:
-			_end(true)
-		if _report_in <= 0.0:
-			_report(at_once))
+	marks.raid_over.connect(_over)
 
 
 ## Opens the raid `p_model` at frame `at`; `arrive` comes from the city map, whose camera looks from the side.
@@ -175,6 +166,7 @@ func open(p_model: RaidBoardModel, at: int = 0, arrive: bool = false, seen: Arra
 	_waits = false
 	_zoom = -1
 	_door = false
+	marks.at_door = false
 	_event = false
 	_away = 0.0
 	_in_takes = look.zoom_seconds
@@ -248,6 +240,7 @@ func leave_board() -> void:
 	go.hide()
 	_report_in = INF
 	_ending_due = false
+	_over_waits = false
 	_leaving = 0.0
 	_homes.clear()
 	_stay = INF
@@ -382,6 +375,7 @@ func show_frame(i: int, jump: bool = false) -> void:
 	_frame = model.frames[_index]
 	_know(i, jump)
 	pick.clear()
+	_over_waits = false
 	_stop()
 	var ends: bool = _frame["phase"] in ["stay", "done"]
 	_ending_due = false
@@ -392,6 +386,7 @@ func show_frame(i: int, jump: bool = false) -> void:
 		return
 	if _door and not ends and not (String(_frame["phase"]).begins_with("gain") and _taken(RaidBoardPart.GAIN)):
 		_door = false
+		marks.at_door = false
 		_goal = 0.0
 		if jump:
 			_in = 0.0
@@ -430,9 +425,7 @@ func show_frame(i: int, jump: bool = false) -> void:
 		cues.begin(look.list(&"HELD" if down else (q["list"] if q.get("length", 0) == RaidBoardEvent.Length.AGAIN else &"STEP")))
 		cues.know("sprung")
 		_idle = 0.0
-		_look_ahead()
 	_put(jump, not jump and not ends and not Settings.reduce_motion)
-	marks.closing = false
 
 
 ## The corner of the trap that was sprung between frames `before` and `now`, or -1 (RaidBoardEvent).
@@ -452,6 +445,7 @@ func _begin(q: Dictionary, area: Rect2) -> void:
 	_trap = int(q["trap"])
 	_event_rect = area
 	_waits = true
+	marks.point_at(RaidBoardHands.NOTHING)  # the press is made: whom it would catch is seen now
 	marks.expect(marks.frame(), _frame)
 	marks.drop_combo()
 	marks.name_seconds = look.name_seconds[int(q["length"])]
@@ -492,7 +486,7 @@ func _run_cues() -> void:
 					stage.unhush()
 			"leave":
 				_stay = 0.0
-				if _event and not _more_to_see() and not _waits_for_more():
+				if _event and not _waits_for_more():
 					_leave(q.get("to", look.zoom_seconds))
 			"out":
 				_rests = 0.0
@@ -559,7 +553,7 @@ func _area_of(q: Dictionary) -> Rect2:
 	if q.get("look", "") == "same":
 		return Rect2(_close.get_center() - _close.size * float(q["share"]) * 0.5, _close.size * float(q["share"]))
 	var pts := _points_of(q.get("look", "event"))
-	return _event_rect if pts.is_empty() else stage.area_round(pts, q["wide"], q["at"])
+	return _event_rect if pts.is_empty() else stage.area_round(pts, q["wide"], q["at"], marks.held_at() + marks.sticker_round(_trap), Rect2(go.position, go.size).grow(look.go_clear * size.y / 1080.0))
 
 
 ## The city points of look `what`; several, joined with "+".
@@ -598,23 +592,13 @@ func _middle_of(what: String) -> Vector2:
 	return _event_rect.get_center() if pts.is_empty() else PencilShapes.bounds(pts).get_center()
 
 
-## With the last step before an event the camera is on its way there already, so it is down when they arrive.
-func _look_ahead() -> void:
-	if _goal > 0.0 or _in > 0.0 or _zoom >= 0 or Settings.reduce_motion or _index + 1 >= model.frames.size():
-		return
-	var next: Dictionary = model.frames[_index + 1]
-	var q := event.of(_frame, next)
-	if q.is_empty() or not q["dives"] or q["list"] == &"TRAP":
-		return
-	_what = q
-	_trap = int(q["trap"])
-	marks.expect(_frame, next)
-	marks.closing = true
-	for c: Dictionary in look.list(q["list"]):
-		if c["do"] == "look":
-			_go_look(c)
-			break
-	_stay = look.close_seconds
+## Whether the player has seen what the event is about, though it still plays: its name is there, or, when it has none, it has reached all it
+## catches. Then STEP is there again, and a press goes on.
+func told() -> bool:
+	if not _scene or _waits:
+		return false
+	var named := look.list(_what["list"]).any(func(q: Dictionary) -> bool: return q["do"] == "name")
+	return cues.last_of("name").is_empty() if named else cues.is_so("last")
 
 
 ## Whether the camera is at an event, or on its way there.
@@ -629,6 +613,10 @@ func _seen() -> Rect2:
 
 
 func _leave(seconds: float) -> void:
+	if _frame["phase"] == "done" and not _door:  # not over the map: from the last event straight to the door, once the raid is over
+		if _over_waits:
+			_to_the_end(false)
+		return
 	_combo_open = false
 	_goal = 0.0
 	_in_takes = seconds
@@ -682,11 +670,6 @@ func settle() -> void:
 		_spring()
 
 
-## Whether the very next thing that happens is seen from close too: then the camera stays down for it, and does not go out and in again.
-func _more_to_see() -> bool:
-	return _index + 1 < model.frames.size() and event.of(_frame, model.frames[_index + 1]).get("dives", false)
-
-
 ## The traps that are laid, and ready, within reach of the one that went off here (city points): a combo is set up.
 func _set_up() -> PackedVector2Array:
 	var out := PackedVector2Array()
@@ -727,7 +710,8 @@ func _go_close(area: Rect2, event: bool = true) -> void:
 	_event = event
 	_peopled = false
 	stage.safe = look.event_safe if event else look.safe
-	marks.drop_combo()
+	if not (event and _scene and not _waits):  # an event that is on the board before the camera goes keeps the name that is still to come
+		marks.drop_combo()
 	_was = _seen() if _in > 0.0 else area
 	_pan = 0.0 if _in > 0.0 and not _close.is_equal_approx(area) else 1.0
 	_pan_takes = look.zoom_seconds
@@ -748,6 +732,7 @@ func look_closer(p: Vector2, closer: bool) -> void:
 		return
 	_zoom = maxi(-1, to)
 	_door = false
+	marks.at_door = false
 	if _zoom < 0:
 		_goal = 0.0
 		return
@@ -779,6 +764,7 @@ func _go_to_the_door(jump: bool) -> void:
 	if _door:
 		return
 	_door = true
+	marks.at_door = true
 	_zoom = -1
 	var target: int = (_frame["ask"] as Dictionary).get("target", (model.data["targets"] as Array).size() - 1)
 	var site := model.target_at(target)  # it and the lot beside it, where our things burn
@@ -802,6 +788,29 @@ func _part_pressed() -> bool:
 		if p.pressed():
 			return true
 	return false
+
+
+## The raid is over: the camera goes to the door, when the last event has been told (`_over_waits`).
+func _over(jump: bool) -> void:
+	_over_waits = not jump and _scene and cues.running()
+	if not _over_waits:
+		_to_the_end(jump)
+
+
+func _to_the_end(jump: bool) -> void:
+	_over_waits = false
+	_go_to_the_door(jump)
+	var at_once := jump or Settings.reduce_motion
+	var takes := look.report_seconds
+	for p in _parts:
+		if p.ending_seconds(_frame) >= 0.0:
+			takes = p.ending_seconds(_frame)
+	_report_in = 0.0 if at_once else takes
+	_ending_due = true
+	if at_once:
+		_end(true)
+	if _report_in <= 0.0:
+		_report(at_once)
 
 
 ## How it ended is shown, once the camera is at the door.
@@ -882,6 +891,8 @@ func _play(delta: float) -> void:
 		if marks.walked() or _idle >= look.tick_seconds:
 			cues.know("walked")
 	_run_cues()
+	if _over_waits and not (_scene and cues.running()):
+		_to_the_end(false)
 
 
 func _move_camera(delta: float) -> void:
@@ -890,7 +901,7 @@ func _move_camera(delta: float) -> void:
 		var here := _event and stage.figures.any_in(_close)
 		var left := _peopled and not here and _stay < look.close_seconds - LOOKED  # they have gone: so does the camera
 		_peopled = _event and (_peopled or here) and (_frame["units"] as Array).any(func(u: Dictionary) -> bool: return int(u["back"]) > 0)
-		if (left or _stay <= 0.0 and (not _event or _stay < -look.linger or not _more_to_see())) and not _waits_for_more():
+		if (left or _stay <= 0.0) and not _waits_for_more():
 			if marks.named():  # the pencil is wiped before the city moves under it
 				marks.end_combo()
 				_wipes = look.wipe_seconds
@@ -913,7 +924,7 @@ func _move_camera(delta: float) -> void:
 func _dim_go(delta: float) -> void:
 	if go == null or not go.visible:
 		return
-	var plays: bool = _frame["phase"] == "run" and (cues.running() or _waits)
+	var plays: bool = _frame["phase"] == "run" and (cues.running() or _waits) and not told()
 	_rests = 0.0 if plays else _rests + delta
 	var dim := plays or _go_dim and _rests < look.go_back
 	if _go_dim and not dim:
@@ -932,14 +943,14 @@ func _light_panels(delta: float) -> void:
 		c.modulate.v = move_toward(c.modulate.v, to, delta * 4.0)
 	_paper.paper.dim(_paper.modulate.v)
 	if not _go_dim:
-		go.modulate.a = move_toward(go.modulate.a, 1.0 if go.is_hovered() else maxf(hushed, look.go_rest), delta * 4.0)
+		go.modulate.a = move_toward(go.modulate.a, 1.0 if go.is_hovered() or marks.hands.held != "" else maxf(hushed, look.go_rest), delta * 4.0)
 
 
 ## While the camera is at an event the cards and the crew slide off and the order up, all but its head; they are back with the map.
 func _make_way(delta: float) -> void:
 	if _leaving >= 0.0:
 		return
-	var to := 1.0 if (_event and _goal > 0.0) or report.paper != null else 0.0  # nor do they lie under the report
+	var to := 1.0 if _event and (_goal > 0.0 or _in > look.yield_until) or report.paper != null else 0.0  # nor do they lie under the report
 	if _away == to and (to > 0.0 or not _homes.is_empty()):
 		return
 	_away = to if Settings.reduce_motion else move_toward(_away, to, delta / look.yield_seconds)
@@ -952,6 +963,8 @@ func _make_way(delta: float) -> void:
 		var by := Vector2(size.x - _hand_x() + EDGE, 0)
 		if c == crew:
 			by = Vector2(-RaidBoardCrew.ROW.x - EDGE * 2.0, 0)
+		elif c == _extra:
+			by.x = size.x - (_homes[c] as Vector2).x + EDGE
 		elif c == _paper:
 			by = Vector2(0, look.order_peek - EDGE - _paper.size.y)
 		c.position = (_homes[c] as Vector2) + by * share
@@ -970,9 +983,11 @@ func _hand_x() -> float:
 func _put(jump: bool, may_wait: bool = false) -> void:
 	fuse.set_alight(0)
 	marks.strike("")
-	if jump or _frame["did"] != "step" or _frame["phase"] == "done":
-		_hold("")
-	var words := {"plan": "START", "run": "STEP", "done": "NEXT", "gain": "SKIP", "gained": "NEXT", "keep": "KEEP NONE", "kept": "NEXT"} # TR
+	if jump or _frame["did"] != "step" or _frame["phase"] == "done" or marks.hands.held == RaidBoardHands.REROUTE:  # whoever goes on is through with it
+		var on := marks.carried
+		_hold("" if jump else _next_in_hand())
+		_carries = on if marks.hands.held != "" else Vector2.INF
+	var words := {"plan": "START", "run": "STEP", "done": "NEXT", "gain": "SKIP", "gained": "NEXT", "keep": "KEEP NOTHING", "kept": "NEXT"} # TR
 	_say_go(words.get(_frame["phase"], "START"))
 	go.visible = words.has(_frame["phase"]) and not _frame["phase"] == "done" and _lets_next(phase)  # before the marks: at the end of a raid they call the report, which shows it
 	var before := marks.frame() if not marks.frame().is_empty() and _shown == model else {}
@@ -988,6 +1003,17 @@ func _put(jump: bool, may_wait: bool = false) -> void:
 		_lands_in = maxf(_lands_in, wait.get("all", 0.0))
 	if _lands_in <= 0.0:
 		_lay_down(jump)
+
+
+## What is in hand after this frame: the same piece again while a round is planned and there is another one of it.
+func _next_in_hand() -> String:
+	var it := marks.hands.held
+	if _frame["phase"] != "plan" or not _frame["did"] in ["roadblock", "trap", "taken_back"]:
+		return ""
+	var stock: Dictionary = _frame["stock"]
+	if it == RaidBoardHands.WALL:
+		return it if int(stock["roadblocks"]) > 0 and not _frame["used_up"]["roadblock"] and not (_frame["open_streets"] as Array).is_empty() else ""
+	return it if int((stock["traps"] as Dictionary).get(it, 0)) > 0 and not _frame["used_up"]["trap"] and not (_frame["slots"] as Array).is_empty() else ""
 
 
 ## The frame that was held back is on the board now, if one was.
@@ -1010,7 +1036,7 @@ func _lay_down(jump: bool) -> void:
 		card.disabled = card.disabled or used["roadblock" if kind == "WALL" else "trap"] or not (plan or _frame["phase"] == "run")
 	_show_extras(jump)
 	for c: Control in [_paper, fuse, _hand, crew, page_tab, _carried, _extra]:
-		c.visible = not _frame.has("offer") and (c != page_tab or model.book.combos.size() > 0)
+		c.visible = not _frame.has("offer") and (c != page_tab or model.book.combos.size() > 0) and (c == fuse or not _frame["phase"] in ["keep", "kept"])  # there: only what may stay
 	if _frame.has("built"):
 		var b: Dictionary = _frame["built"]
 		for q: Array in b["all"]:
@@ -1018,6 +1044,9 @@ func _lay_down(jump: bool) -> void:
 	crew.show_frame(model, _frame)
 	for p in _parts:
 		p.shown(marks.frame_before(), _frame, jump)
+	if _carries != Vector2.INF:
+		carry(_carries)
+		_carries = Vector2.INF
 	if jump:
 		_ask()
 
@@ -1035,7 +1064,12 @@ func _show_extras(jump: bool) -> void:
 		seen += int(card.visible)
 	_extra.columns = maxi(2, seen)  # they grow over the map, not down to the big sticker
 	_extra.size = Vector2.ZERO
-	_extra.position.x = size.x - EDGE - (RaidBoardCard.SIZE.x + HAND_GAP) * _extra.columns + HAND_GAP
+	var x := size.x - EDGE - (RaidBoardCard.SIZE.x + HAND_GAP) * _extra.columns + HAND_GAP
+	if _homes.has(_extra):  # they are out of the way, or on it: their place has moved, they have not come back
+		_extra.position.x += x - (_homes[_extra] as Vector2).x
+		_homes[_extra] = Vector2(x, (_homes[_extra] as Vector2).y)
+	else:
+		_extra.position.x = x
 	if (extra_cards[RaidBoardHands.REROUTE] as RaidBoardCard).visible and not jump and _frame["did"] in ["burned", "rerouted"]:
 		_hold(RaidBoardHands.REROUTE)
 	var fast: Variant = RaidBoardHands.extra(_frame, "fast")
@@ -1149,7 +1183,7 @@ func _say_go(word: String) -> void:
 	go.pressed.connect(func() -> void:
 		if _part_pressed():
 			return
-		if _scene and (cues.running() or _waits):
+		if _scene and (cues.running() or _waits) and not told():
 			finish()  # first all of it, then the next step
 		else:
 			go_pressed.emit())
@@ -1188,6 +1222,7 @@ func _tell(on: Control, title: String, words: String) -> void:
 	if on == null:
 		tip.drop()
 	else:
+		tip.clear = Rect2(fuse.position, fuse.size)
 		tip.tell(Rect2(on.global_position - global_position, on.size), tr(title), tr(words))
 
 
@@ -1290,6 +1325,25 @@ func press(p: Vector2) -> bool:
 	return true
 
 
+## What a click on screen pixel `p` is meant for while something still plays: a trap that can go off, or a place for what is in hand.
+func wanted(p: Vector2) -> Dictionary:
+	if _waits or marks.missing.has(RaidBoardMarks.PIECES):
+		return RaidBoardHands.NOTHING
+	var at := marks.hands.aim(p)
+	var springs: bool = marks.hands.move(at).get("do", "") in ["spring", "again"]
+	return at if springs or (marks.hands.held != "" and at["what"] != "") else RaidBoardHands.NOTHING
+
+
+## All that played is there now: the same click takes what it was meant for (`wanted`), wherever that is on the screen by now.
+func take(meant: Dictionary) -> void:
+	if meant["what"] == "":
+		return
+	var p := marks.spot_of(meant)
+	var at := marks.hands.aim(p)
+	if at["what"] == meant["what"] and int(at["id"]) == int(meant["id"]):
+		press(p)
+
+
 func _gui_input(e: InputEvent) -> void:
 	if model == null or held:
 		return
@@ -1304,15 +1358,18 @@ func _gui_input(e: InputEvent) -> void:
 	if b == null:
 		return
 	if b.button_index == MOUSE_BUTTON_LEFT:
+		var meant := wanted(b.position) if b.pressed else RaidBoardHands.NOTHING
 		if not b.pressed:
 			_drag = Vector2.INF
 		elif _part_pressed():
-			pass
+			take(meant)
 		elif _lands_in > 0.0:
 			land()
 			marks.finish()
+			take(meant)
 		elif _scene and (cues.running() or _waits):
 			finish()
+			take(meant)
 		elif not press(b.position) and marks.hands.held == "":
 			if _combo_open and at_event():
 				_leave(look.zoom_seconds)

@@ -6,10 +6,11 @@ extends "res://tools/transition_lab/rooms_today.gd"
 ## --world=1: the run stands on the World, not on the old city.
 ## --gap=<layers>: THE BLOOM's front so far behind us at the start; --creep=<layers>: it comes so much nearer once the edge is over; --show=<seconds>: so long in the street before the edge begins.
 ## C4 (an event): --event=<id> gives it that story; --choice=<n from 0>: after --read=<seconds> on its page that answer is given (--fight=<enemy id>: it is a fight), and what follows is played.
+## grid: GRID VIEW up to the city and back, a room chosen before; --read=<seconds> over the city.
 ## --measure=1: what the kept street costs: memory with and without it, frame time on a room's page with it asleep. Dev tool.
 
 const EDGES := {"C1": ["router", "in"], "C1e": ["elite", "in"], "C1r": ["server_rack", "in"], "C3": ["mainframe", "in"],
-	"C5": ["rest", "in"], "C5w": ["workshop", "in"], "C8": ["cache", "in"], "C4": ["terminal", "in"], "C6": ["rest", "out"], "D2": ["router", "out"], "won": ["router", "won"]}
+	"C5": ["rest", "in"], "C5w": ["workshop", "in"], "C8": ["cache", "in"], "C4": ["terminal", "in"], "C6": ["rest", "out"], "D2": ["router", "out"], "won": ["router", "won"], "grid": ["router", "grid"]}
 const MEASURE_FRAMES := 20
 
 
@@ -44,6 +45,11 @@ func _play() -> void:
 	await _frames(3)
 	view.rig.complete_move()
 	await _wait(0.4)
+	if String(edge[1]) == "grid":
+		await _city_and_back(String(_args.get("stills", "")))
+		RunManager.delete_save()
+		get_tree().quit()
+		return
 	if String(edge[1]) != "in" or _args.has("measure"):
 		await _go_in_at_once()
 	if _args.has("measure"):
@@ -74,6 +80,38 @@ func _play() -> void:
 func _frames(n: int) -> void:
 	for i in n:
 		await get_tree().process_frame
+
+
+## GRID VIEW and back; pictures at the seconds `stills` after the press, and the same after the press back ("down_").
+func _city_and_back(stills: String) -> void:
+	_mark("press")
+	_net.look_at_city()
+	await _pictures("up", stills)
+	if _net.city_look._going:
+		await _net.city_look.arrived
+	_mark("over the city")
+	await _wait(float(_args.get("read", "1.5")))
+	await _pictures("city", "0" if stills != "" else "")
+	_mark("back")
+	_net.city_look.go_back()
+	await _pictures("down", stills)
+	while _net.city_look != null:
+		await get_tree().process_frame
+	_mark("edge over")
+	await _wait(0.8)
+	await _pictures("street", "0" if stills != "" else "")
+	_mark("end")
+
+
+func _pictures(as_name: String, times: String) -> void:
+	var gone := 0.0
+	for at in times.split(",", false):
+		await _wait(float(at) - gone)
+		gone = float(at)
+		await RenderingServer.frame_post_draw
+		var dir := String(_args.get("out", "user://rooms_lab"))
+		DirAccess.make_dir_recursive_absolute(dir)
+		get_viewport().get_texture().get_image().save_png("%s/grid_%s_%03d.png" % [dir, as_name, int(gone * 100.0)])
 
 
 ## Into the room without its way in.

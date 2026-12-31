@@ -24,7 +24,7 @@ var _gate_px := 1.0
 
 ## Where the city view's camera stands is where it starts.
 func _build() -> void:
-	again = not facts.fallen.is_empty()
+	again = facts.tries > 0 or not facts.fallen.is_empty()
 	world.core.set_ours(0.0)
 	world.drop_fronts(HqFacts.everywhere())
 	world.core.set_gate(1.0)

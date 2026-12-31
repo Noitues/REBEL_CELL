@@ -297,9 +297,17 @@ func _watch_owner_focus() -> void:
 	var owner_ctl := get_parent() as Control
 	if owner_ctl == null or owner_ctl.focus_mode == Control.FOCUS_NONE:
 		return
-	owner_ctl.focus_entered.connect(set_focus_halo.bind(true))
-	owner_ctl.focus_exited.connect(set_focus_halo.bind(false))
-	set_focus_halo(owner_ctl.has_focus())
+	owner_ctl.focus_entered.connect(_follow_focus.bind(owner_ctl))
+	owner_ctl.focus_exited.connect(_follow_focus.bind(owner_ctl))
+	owner_ctl.draw.connect(_follow_focus.bind(owner_ctl))  # a key brings out the focus that a click left hidden: it is only drawn anew
+	_follow_focus(owner_ctl)
+
+
+## The halo is for whoever goes by keys: after a click the focus is there, but nobody needs to see it.
+func _follow_focus(owner_ctl: Control) -> void:
+	var on := owner_ctl.has_focus(true)
+	if on != focus_halo:
+		set_focus_halo(on)
 
 
 ## Shows or hides the lime focus halo (no motion: it is the end state at once).
