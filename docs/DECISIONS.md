@@ -21826,6 +21826,26 @@ Open questions for the designer:
 - Shop: who carries no implant that could be upgraded sees the implant for sale over the whole clerk's window.
 - Street: one white sticker names the other view, OVERVIEW or STREET, with its key [Z]; the word DECISION is gone from the screen.
 - TARGET's word and arrow in the street have a dark rim four times as wide (`GreasePencilMark.rim`), for they lie over lit walls.
+- While a raid is at hand DEFEND and NETWORK hang in the lowest corner of the city (`CityViewLookData.raid_at`), where JACK IN is else: their way may begin at the edge of the picture. The signs of waiting levels are away while a raid runs.
+- A raid is announced on the city: the pencil draws their way, stops short of the ring round the place they want, and red light flares there once (`CityViewLookData.alarm_*`, `CityView._alarm`), once for each raid. Its name stands under the ring, as in the raid's own picture after DEFEND. Reduce motion: no flare, the end picture.
+- Pieces for the raid that waits are bought and given back as inputs of the campaign (`raid_buy:`, `raid_back:`, `RaidBBag`), only while it waits. They reach the raid with
+  `RaidBShop.hand_over` and are gone when it is over; what they cost goes on rising through the campaign, as in the browser.
+- Where they are bought: on the city while the raid waits. FOR THIS RAID beside MARKET turns the hand from the people to a roadblock and the five traps, each with its price; over them
+  stands how many of how many, and NOT ENOUGH CREDITS when that greys one. What is bought lies at the upper right, on the very places of the raid's own hand; a press there gives it back.
+
+### The netrun as one hand, third round (2026-12-31)
+- An event keeps its paper over the street (C4) and the camera goes into no room. New: it moves along the street until the event's own window, the only one with its light on, stands free beside the page (`passages.in_page.room_at`), and the street behind is no longer blurred (`BRewardLook.EVENT_DIM`, `EVENT_BLUR`): it goes on living there.
+- The shop stands in the rooms group's back room. A page of a netrun has the whole picture since the bar went, so `ShopRoom.share` counts in the whole picture.
+- The runner's name stands on their card on every page, the fight's plate included (`FwFightView.show_name`); without a runner it says OPERATIVE.
+- The lock of TAKE and TAKE IT hangs outside the sticker's corner: the word stays whole.
+
+### The port's old raid screens are gone (2026-12-31)
+- Deleted: 31 scripts of `scripts/ui/raid/` (`BRaidView` and what only it used), `raid_noir_stage.tres`, the 17 labs that filmed only them (four more lost their raid part) and the tests of their look. A raid is briefed and fought in the city.
+- Seven scripts there stay, because the map behind NETWORK, the class pick and the HQ use them: `b_raid_look`, `b_raid_place_model`, `look/raid_glyphs`, `raid_look`, `raid_look_marks`, `raid_stop_marks`, `raid_stop_marks_layer`.
+- The rules of the old raid stay with their tests: a save is its moves played again. The two campaigns played by mouse let the rules play the raids (`b_flow_driver.gd`, the golden's own moves).
+- Where no city stands (only without a renderer, so in tests) the brief is a stand-in page. The game does not decide a raid by itself there.
+- The two bots that play a campaign through the listed moves let the rules play an old raid; the listing says "the raid waits in the city".
+- The options no longer list the old screens' keys (Z, W A S D, Tab, V in a raid).
 
 ## 2026-12-31 - The climb's square in the street's light (storyboard group "rooms", orchestrator's order: "both runs look like one city")
 - The houses of a street's near side go down only when the camera looks ACROSS it (`WorldLookData.bow_across`). At THE GENOME CORE it looks along its street,
