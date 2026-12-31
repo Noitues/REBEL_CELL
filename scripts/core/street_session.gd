@@ -782,13 +782,29 @@ func bank_run() -> void:
 
 ## Page `healRun(C, n)`: heals up to max run health; returns the health gained.
 func heal_run(n: int) -> int:
+	var h := _heal(n)
+	c.street.hp += h
+	return h
+
+
+## What a heal of `n` gives now, in the integrity the fight and the runner's card count: with it the bar goes up by exactly this.
+func heal_gives(n: int) -> int:
+	return integrity_at(c.street.hp + _heal(n)) - integrity_at(c.street.hp)
+
+
+## The integrity that the street's health `hp` is.
+func integrity_at(hp: int) -> int:
+	var s := c.street
+	return FwStreetAdapter.integrity_in(hp, s.max_hp, s.integrity_full if s.integrity_full > 0 else seam().integrity_scale)
+
+
+## The health a heal of `n` adds now.
+func _heal(n: int) -> int:
 	var s: StreetState = c.street
 	if s.integrity_full > 0:  # whole integrity: every full or begun `health_step` of a heal is 1
 		var had := FwStreetAdapter.integrity_in(s.hp, s.max_hp, s.integrity_full)
 		n = FwStreetAdapter.hp_of(mini(s.integrity_full, had + ceili(float(n) / seam().health_step)), s.max_hp, s.integrity_full) - s.hp
-	var h: int = maxi(0, mini(n, s.max_hp - s.hp))
-	s.hp += h
-	return h
+	return maxi(0, mini(n, s.max_hp - s.hp))
 
 
 ## Page `nextFloor(C)`: after a node: bank at a rack (the mid rack heals), end the street when it is done or lost,

@@ -21939,23 +21939,6 @@ Open questions for the designer:
   rules finish it, an unanswered relic is not taken, a level that waits stays with its operative (CREW). Orchestrator's order; `BOldRaidSave`, used by CONTINUE.
 - **The player's file is kept** as `<save>.old_raid` beside it, never over another copy. If the copy cannot be written, the save is not opened and nothing is lost.
 - **The rules of the old raid stay** while saves with old raids in them are to open: a save is its moves, played again. Only its screens can go.
-
-## Raid board: STAMPEDE shows what they run from (2026-12-31)
-- Before its name stands one picture: the crowd in a knot right before the last cars of the jam, all headlights of the jam full in its faces, everyone looking into them. Then they run; the name is on the last one, which fell, and the loop holds the lamps and it. No digits: a STAMPEDE destroys nobody.
-- The first cars of the jam are turned with their noses to the crowd for as long as the camera is down (`RaidBoardGlare`); the jam's own cars there are hidden and come back.
-- The camera looks across the shut street, from the side from which they run towards it. `RaidBoardVoice.across` is gone.
-
-## 2026-12-31 - The city under the climb, and paths behind signs (storyboard group "rooms", orchestrator's order of 10:43)
-- While a run climbs THE GENOME CORE the real houses round it stand at every height, in the overview too (`ClimbAir`, `helix.low`): floors of windows
-  of true size, roof things, boards, Solace's cross on walls and roofs. Beyond that ring the far city stays the cheap one.
-- The climb has clear air (`helix.haze`, metres: from where, how far it lets see); the street's own haze made its city grey. It comes and goes in
-  `WorldLookData.air_seconds` (the climb begins in the last picture of the way there: no cut), and a rig that leaves late takes nothing from the next one.
-- `HelixRouteData.is_low` is gone: the street is in every picture of the climb, so the climb always waits for it.
-- A few wide roads carry a stream of white and red traffic light toward the foot (`helix.lead`: strength, how far beside the foot a road may pass, how far out), the avenue past the square too (`ws_stream`); the overview looks down a
-  little more steeply (`helix.overview.up` 0.12 -> 0.31), or the houses hid every road.
-- The street's dark paving ends some way from its street (`ws_paved`): from high up it had covered the river as well.
-- A path of the run goes on BEHIND a board that hangs over the road (`StreetRouteOverlay.covers`), as it does behind the Core's bridges: no line over "24 H".
-- Steam in the street is broader at its foot and thinner, so that no column looks like somebody standing there. No people anywhere: there is a test.
 - While a raid is at hand DEFEND and NETWORK hang in the lowest corner of the city (`CityViewLookData.raid_at`), where JACK IN is else: their way may begin at the edge of the picture. The signs of waiting levels are away while a raid runs.
 - A raid is announced on the city: the pencil draws their way, stops short of the ring round the place they want, and red light flares there once (`CityViewLookData.alarm_*`, `CityView._alarm`), once for each raid. Its name stands under the ring, as in the raid's own picture after DEFEND. Reduce motion: no flare, the end picture.
 - Pieces for the raid that waits are bought and given back as inputs of the campaign (`raid_buy:`, `raid_back:`, `RaidBBag`), only while it waits. They reach the raid with
@@ -22101,3 +22084,30 @@ Asked for by the orchestrator: a still of the strongest moment of JAM, BLACKOUT,
 - An elite's heartbeat no longer puts the picture in the dark: as the door shuts all of the room's light turns red and goes back in four steps (`passages.in_elite.beat`, `rooms.lock.beat`); the light falls behind the wheel only after it. This closes the open question of the last section: the orchestrator said yes, by the designer's rule that nothing goes dark. The designer has not answered it in person; their word wins.
 - `tools/transition_lab/street_walk.tscn` plays a whole street of the real game, every room in and out, and prints how long each way takes and how long the camera stands in it.
 - The worst three of that walk, mended: (1) every ordinary fight stood in the same room. Now three take turns by the step of the street: the tanks, cold lockers with one door torn off, shelves of eggs with a row hatched (`RoomStory`). (2) The camera stood half a second in the open room before the door shut; it is 0.2 s now (fight 1.55 s, elite 1.97 s, rack 1.65 s, each 0.3 s less). The order of this morning, to see the lit room first, still holds; its test asks for 0.14 s instead of 0.44 s. (3) The shop's window was a dark hole on the way in: the room shines there (`passages.in_shop.shine`) and has its own light when its page comes.
+## Raid board: STAMPEDE shows what they run from (2026-12-31)
+- Before its name stands one picture: the crowd in a knot right before the last cars of the jam, all headlights of the jam full in its faces, everyone looking into them. Then they run; the name is on the last one, which fell, and the loop holds the lamps and it. No digits: a STAMPEDE destroys nobody.
+- The first cars of the jam are turned with their noses to the crowd for as long as the camera is down (`RaidBoardGlare`); the jam's own cars there are hidden and come back.
+- The camera looks across the shut street, from the side from which they run towards it. `RaidBoardVoice.across` is gone.
+
+## 2026-12-31 - The city under the climb, and paths behind signs (storyboard group "rooms", orchestrator's order of 10:43)
+- While a run climbs THE GENOME CORE the real houses round it stand at every height, in the overview too (`ClimbAir`, `helix.low`): floors of windows
+  of true size, roof things, boards, Solace's cross on walls and roofs. Beyond that ring the far city stays the cheap one.
+- The climb has clear air (`helix.haze`, metres: from where, how far it lets see); the street's own haze made its city grey. It comes and goes in
+  `WorldLookData.air_seconds` (the climb begins in the last picture of the way there: no cut), and a rig that leaves late takes nothing from the next one.
+- `HelixRouteData.is_low` is gone: the street is in every picture of the climb, so the climb always waits for it.
+- A few wide roads carry a stream of white and red traffic light toward the foot (`helix.lead`: strength, how far beside the foot a road may pass, how far out), the avenue past the square too (`ws_stream`); the overview looks down a
+  little more steeply (`helix.overview.up` 0.12 -> 0.31), or the houses hid every road.
+- The street's dark paving ends some way from its street (`ws_paved`): from high up it had covered the river as well.
+- A path of the run goes on BEHIND a board that hangs over the road (`StreetRouteOverlay.covers`), as it does behind the Core's bridges: no line over "24 H".
+- Steam in the street is broader at its foot and thinner, so that no column looks like somebody standing there. No people anywhere: there is a test.
+
+## 2026-12-31 - Uniques, healing and the exported game (group "raidend", orchestrator's order of 15:30)
+- A unique in the campaign's deck is shown as the four-wedge fight plays it, everywhere: that fight's card, rule and price (`UniqueCard`, `BCardText.of`). No rule changed.
+- `StreetSession.heal_gives(n)` says what a heal gives now, in the integrity the bar shows; the shop, SERVER RACK, first aid and events show it. At full health it is 0.
+  A room that is still ahead (`BStreetInfo`) keeps the usual number, for nobody knows the health on arrival.
+- An exported game showed none of 1,327 of the kit's pictures (the boss's paper, fight header, guide, weapon cards, talent wheel): it holds them only as the
+  engine imported them, and `FwKit.load_png` read the file itself. It now takes the imported picture when there is no file; they are imported without loss.
+- All three export presets ship the same files, the fonts' licences among them, as those licences ask.
+- `test_export_no_tools_reads` also catches CLASSES of folders that are left out of the export, not only paths; `Png16` was one.
+- The playtest bridge's "new campaign" presses START when the page is there; the camera flies to it first since the title was made new.
+- START pressed in the 0.9 s before the camera lands on the city of a new campaign counts: the landing opened the page again and asked for another city, and the campaign that had been started never came.
