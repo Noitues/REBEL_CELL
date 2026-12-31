@@ -2,6 +2,12 @@
 
 This file lies on `claude/helper-1`, not on a films branch: this session may push to `claude/helper-1` only. Films go to the designer directly.
 
+## 2026-12-31: The RADIO MAST in the board's frames (asked for by cityraid and raid-hold)
+
+**Green hash: `ab8aae731`** (it contains `903eb5771` below; take this one). The commit after it is only this report. 86 tests of the raid and its board, 0 failing.
+
+`extras.radio.left` and `free` on a trap laid with one of the mast's. The two lines in `export_fixtures.js` are those of `claude/helper-raid-hold` (`858c18f93`), word for word, so the merge will not clash. Recorded anew: `campaign_1_0`, `campaign_2_0`, `early_3_0` and `raid_late.json` (seven frames with such a trap); apart from the new fields and the build's name nothing in them changed. The other recordings of the raid board lab are as they were.
+
 ## 2026-12-31: Loading a save with ten late raids; the GDD's raid chapter
 
 **Green hash: `903eb5771`**, with hub `561ea7fa9` (batch 25) and helper-runend `d4efbc68f` merged. The commit after it is only this report.
