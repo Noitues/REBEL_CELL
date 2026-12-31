@@ -44,9 +44,9 @@ lists = Dictionary[StringName, Array]({
 {"on": "there", "do": "spring"},
 {"on": "landed", "after": 0.4, "do": "name"},
 {"on": "landed", "after": 0.4, "do": "hush", "look": "place", "by": 0.32, "round": 46.0},
-{"on": "landed", "after": 2.3, "do": "hush", "by": 0.0},
-{"on": "landed", "after": 2.3, "do": "leave", "to": 0.5},
-{"on": "landed", "after": 2.3, "do": "out"}
+{"on": "landed", "after": 1.8, "do": "hush", "by": 0.0},
+{"on": "landed", "after": 1.8, "do": "leave", "to": 0.5},
+{"on": "landed", "after": 1.8, "do": "out"}
 ],
 &"MARKET DAY": [
 {"on": "called", "do": "look", "look": "maker+trap", "wide": 200.0, "at": Vector2(0.5, 0.58), "to": 0.55},

@@ -896,6 +896,36 @@ func test_step_is_gone_at_an_event_and_a_press_anywhere_goes_on() -> void:
 	assert_eq(view.go.mouse_filter, Control.MOUSE_FILTER_STOP)
 
 
+## The camera is down at the door then, but no event plays: NEXT is there to be pressed.
+func test_next_can_be_pressed_on_the_report() -> void:
+	var view := _open("burned")
+	var last := _frame_with(view.model, func(f: Dictionary) -> bool: return f["phase"] == "done")
+	view.show_frame(last - 1, true)
+	view.show_frame(last)
+	_run_on(view, 20.0, func() -> bool: return view.report.paper != null)
+	view.report.complete_motion()
+	_run_on(view, view.look.go_back + 0.5)
+	assert_true(view.go.visible, "NEXT is there")
+	assert_eq(view.go.modulate.a, 1.0, "and seen")
+	assert_eq(view.go.mouse_filter, Control.MOUSE_FILTER_STOP, "and can be hit")
+
+
+## A trap that catches nobody is worth the camera once in a campaign; after that the map says it, and the turn keeps its close look.
+func test_a_known_trap_that_catches_nobody_stays_on_the_map() -> void:
+	var view := _open("late")
+	var frames := view.model.frames
+	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return f["did"] == "trap_sprung")
+	assert_true(RaidBoardEvent.caught_in(view.model, frames[i - 1], frames[i]).is_empty(), "nobody is in it")
+	view.event.seen.clear()
+	var first := view.event.of(frames[i - 1], frames[i])
+	assert_true(first["dives"], "the first one is shown")
+	view.event.seen.append(String(first["name"]))
+	var later := view.event.of(frames[i - 1], frames[i])
+	assert_false(later["dives"], "the next one is not")
+	view.event.took(later, frames[i])
+	assert_true(view.event._spent != int(frames[i]["round"]), "the close look of this turn is still to come")
+
+
 func test_the_camera_goes_down_on_the_press_that_springs_the_trap() -> void:
 	var view := _open("turn")
 	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return f["did"] == "trap_sprung")
