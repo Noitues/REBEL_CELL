@@ -2,6 +2,45 @@
 
 This file lies on `claude/helper-1`, not on a films branch: this session may push to `claude/helper-1` only. Films go to the designer directly.
 
+## `0b6fc839c`: health at 9, a dearer wedge, a second player; CONTINUE does not need the city's model
+Only the lab and two lines of DECISIONS are new; nothing in the game. **900 streets, the same dice in every way.**
+
+**1. Health.** Won in %, *today* (15) / *nine* (about 9 with the classes' differences, +1 a level) / *dear* (15 with them, a lost wedge costs 2):
+
+| Level | FIXER | GUNNER | HACKER | SAPPER | All | All, the spender |
+|---|---|---|---|---|---|---|
+| 1 | 36 / 31 / 29 | 23 / 18 / 14 | 50 / 41 / 37 | 53 / 51 / 47 | 41 / 36 / 32 | 48 / 42 / 38 |
+| 2 | 78 / 78 / 76 | 75 / 75 / 68 | 72 / 70 / 70 | 73 / 73 / 73 | 74 / 74 / 72 | 78 / 75 / 73 |
+| 3 | 91 / 91 / 89 | 82 / 82 / 82 | 89 / 89 / 89 | 87 / 87 / 84 | 87 / 87 / 86 | 88 / 88 / 88 |
+| 4 | 93 / 93 / 93 | 98 / 98 / 95 | 96 / 96 / 93 | 98 / 98 / 98 | 96 / 96 / 95 | 97 / 96 / 95 |
+| 5 | 100 / 100 / 100 | 95 / 95 / 95 | 98 / 98 / 98 | 98 / 98 / 98 | 98 / 98 / 98 | 98 / 98 / 97 |
+
+The *spender* is a second player: while more than 3 wedges can still be lost it hurts the corp first and lets its own wedges take the hits. It plays better than the careful one (82% against 79%).
+
+| | Careful, nine | Careful, dear | Spender, nine | Spender, dear |
+|---|---|---|---|---|
+| Streets lost that are won today, of 900 (won that are lost today) | 10 (0) | 25 (0) | 19 (0) | 35 (1) |
+| Losses because health ran out (today 28%, spender 36%) | 58% | 74% | 64% | 77% |
+| FIXER's health for HACKER's turns a street, level 1 (180) | 8 | 7 | 9 | 11 |
+| The same, levels 2 to 5 (720) | 2 | 2 | 3 | 5 |
+
+- **Both ways make health the thing people die of, but mostly those who were losing anyway.** They make level 1 harder, where it is hardest already, and hardly touch levels 3 to 5.
+- **The difference between two classes stays small:** 4 to 6 streets in 100 at level 1, under 1 in 100 later, even for somebody who spends health on purpose.
+- **For the designer:** if health shall tell classes apart, differences of 1 or 2 are too small at any of these scales. Larger ones (say 4 between FIXER and HACKER) or something to buy with health in a fight would do more. Neither is measured. Of the two, *dear* bites harder.
+- Limits as before: bots that look one move ahead; levels 2 to 5 came from netruns won by the developer's move.
+
+**2. The city's model at CONTINUE** (world leads; they have all this from me).
+- Built from nothing: plan 2 to 2.6 s, streets, parcels and buildings 4.5 to 4.7, layout rules 3.4, the rest under 1.
+- **The campaign does not need it, only the map data drawn from it: about 220 KB on disk, read in 18 ms.** The World draws every page but NETWORK.
+- Tried in a throwaway copy, in the real game with software drawing, one run each: from BREACH to the campaign **22 s to 6.4 s**, to playable 63 to 36 s. The model was never built on the way, and two campaigns are the same after each of 2,252 steps. Expect the order of size, not these numbers, on a real computer.
+- Open: NETWORK opened before the model is there. A new campaign still builds once.
+- I asked world who builds what, and start nothing before they answer.
+
+**3. Save format:** 15 stays with the raid upgrades, 16 is fight's if they ask. If both join in the same batch, one step is better: tell us.
+**4.** fight knows about `test_fw_wheel_parts` and the two files.
+
+**Checks:** the lab's remembered choices against none remembered: 14 streets the same; its "today" gives last time's table again. `test_suite_integrity` and `test_health_counts` pass. No other code changed since `aba9d70a2`.
+
 ## `aba9d70a2`: the twelve talents' words, health counts (off), a faster CONTINUE
 **Take `aba9d70a2`** (the commit before this report). Hub batch 27 is merged in. No golden and no save format changed.
 
