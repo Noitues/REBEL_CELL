@@ -1,5 +1,13 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31, finished: the mend on POSTS: `claude/helper-panels` at 781dda64f
+**Take 781dda64f for batch 33, not dac4ca4ab.** Only your two points changed:
+- A place of ours with nobody in it: name, sign and words black, only the photo dashed. Its stub has no lime: that shows that nobody is there. Grey is left for what is not ours yet and for "full".
+- RADIO MAST: "More traps on their way". The whole rule under the mouse still says DMZ: those are the raid's own words, not mine.
+
+The three `films/pairs/posts_*_after.jpg` are new. Precommit check against dac4ca4ab: 36 tests, 0 failing. The real game was not run again.
+I am free.
+
 ## 2026-12-31, finished: POSTS says what a place is for: `claude/helper-panels` at dac4ca4ab
 From 9cb1183fc (batch 32), for batch 33.
 **Pairs**, `films/pairs/<name>_before.jpg` / `_after.jpg`, 1920x1080, same campaign, same state, a test scene, before at 9cb1183fc: `posts_first_evening` (one person, no site), `posts_two_sites`, `posts_nine_sites`. They take the place of `roster_posts_after`.
