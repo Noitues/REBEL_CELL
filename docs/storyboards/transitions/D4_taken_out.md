@@ -71,7 +71,7 @@ A panel opened meanwhile: end state at once, then the panel; closed, the end sta
 `--edge=D4_taken`: demo run on its final Rack, last offer open.
 
 ## In the World (2026-12-30, night; this version counts where it differs)
-OUT is not built (the orchestrator, 2026-12-30). TAKEN starts in the last room: row `taken_room`, `--edge=R4`; in the game `runend_game.tscn -- --on-world --demo-end=completed`.
+OUT is not built (the orchestrator, 2026-12-30). TAKEN starts in the last room: row `taken_room`, `--edge=R4`; in the game `runend_game.tscn -- --edge=WON`. TO THE CITY: the city that is the campaign's map takes camera, photo and Heat line from there (`city_campaign.md`); an event our HQ owes opens after its news (`--edge=OWED`).
 | Time | What happens | Camera |
 |---|---|---|
 | 0.0-0.6 | The loot sheet drops; the room behind it turns to our lime, their door stands open | still, in the room |

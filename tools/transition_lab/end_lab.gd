@@ -11,6 +11,7 @@ const CREW := [["Hex", &"breaker", "HACKER"], ["Drift", &"ghost", "GUNNER"], ["F
 const WORLD := "res://tools/raid_board_lab/fixtures/world_1.json"
 const BOSSES := {"autoclave": "AUTOCLAVE", "bloom": "THE BLOOM", "triage": "TRIAGE", "consent": "INFORMED CONSENT", "helix": "HELIX"}
 ## The fight lab's screen stands in for the fight's: its last picture of this recorded fight, all twelve wedges ours.
+const PORT := "res://tools/transition_lab/port_ends.txt"
 const FIGHT := "solace_boss"
 
 var world := World.of_session()
@@ -46,6 +47,42 @@ func _ready() -> void:
 
 func _h1_first() -> void:
 	await _to(_facts([2, 3]))
+
+
+## The same edges with what the port's own campaign tells them (docs/handoff/ends_port): the first way up, the second after one of us fell there, won, and lost.
+func _port_up() -> void:
+	await _to(_port("up"))
+
+
+func _port_up_again() -> void:
+	await _to(_port("up_again"))
+
+
+func _port_won() -> void:
+	await _won(_port("won"))
+
+
+func _port_file_won() -> void:
+	await _file(HqCaseFile.End.WON, _port("won"), null, _port_file("won"))
+
+
+func _port_file_lost() -> void:
+	await _file(HqCaseFile.End.LOST, _port("lost"), null, _port_file("lost"))
+
+
+func _port(at: String) -> HqFacts:
+	return _filled(HqFacts.new(), at, "hq")
+
+
+func _port_file(at: String) -> DossierFacts:
+	return _filled(DossierFacts.new(), at, "file")
+
+
+func _filled(facts: RefCounted, at: String, part: String) -> RefCounted:
+	var told: Dictionary = str_to_var(FileAccess.get_file_as_string(PORT))[at][part]
+	for key: String in told:
+		facts.set(key, told[key])
+	return facts
 
 
 func _h1_none() -> void:
@@ -137,7 +174,25 @@ func _h6_stop() -> void:
 	await _file(HqCaseFile.End.STOPPED, _facts([3], [0, 2, 3]))
 
 
-func _file(end: HqCaseFile.End, f: HqFacts, before: Control = null) -> void:
+func _file(end: HqCaseFile.End, f: HqFacts, before: Control = null, told: DossierFacts = null) -> void:
+	var d := told if told != null else _made_up(end, f)
+	var e := HqCaseFile.new()
+	e.leaving = before
+	var prints: Array[Dictionary] = []
+	if not d.won:
+		await _wait(0.3)
+		var shot := get_viewport().get_texture().get_image()
+		var side := shot.get_height() / 2
+		for at: Vector2i in [Vector2i(shot.get_width() / 3, side / 2), Vector2i(shot.get_width() / 2, side)]:
+			prints.append({"caption": "HOME SERVER" if prints.is_empty() else "NODES AT THE END", "texture": ImageTexture.create_from_image(shot.get_region(Rect2i(at, Vector2i(side, side))))})
+		prints.append({"caption": "Drift - AT LARGE", "subject": PortraitArt.operative_subject(&"ghost", &"op_1", "Drift")})
+	e.with_file(end, d, prints)
+	await _play(e, f)
+	await _wait(1.0)
+
+
+## A file with numbers in every line.
+func _made_up(end: HqCaseFile.End, f: HqFacts) -> DossierFacts:
 	var d := DossierFacts.new()
 	d.won = end == HqCaseFile.End.WON
 	d.abandoned = end == HqCaseFile.End.STOPPED
@@ -172,19 +227,7 @@ func _file(end: HqCaseFile.End, f: HqFacts, before: Control = null) -> void:
 			"runs": 6 - i % 4, "post": "Pier Nine" if i == 1 else ""})
 		d.deaths += 1 if c["lost"] else 0
 	d.most_troublesome = d.crew[1]
-	var e := HqCaseFile.new()
-	e.leaving = before
-	var prints: Array[Dictionary] = []
-	if not d.won:
-		await _wait(0.3)
-		var shot := get_viewport().get_texture().get_image()
-		var side := shot.get_height() / 2
-		for at: Vector2i in [Vector2i(shot.get_width() / 3, side / 2), Vector2i(shot.get_width() / 2, side)]:
-			prints.append({"caption": "HOME SERVER" if prints.is_empty() else "NODES AT THE END", "texture": ImageTexture.create_from_image(shot.get_region(Rect2i(at, Vector2i(side, side))))})
-		prints.append({"caption": "Drift - AT LARGE", "subject": PortraitArt.operative_subject(&"ghost", &"op_1", "Drift")})
-	e.with_file(end, d, prints)
-	await _play(e, f)
-	await _wait(1.0)
+	return d
 
 
 ## The facts of a campaign against Solace with the boards `out` put out and the crew `lost`; Rook goes in.

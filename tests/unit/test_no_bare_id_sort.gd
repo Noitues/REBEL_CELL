@@ -33,6 +33,8 @@ const ALLOWED: Array[String] = [
 	"na25_e2e_lab.gd:sorted",   # frame times (floats)
 	"wheel_state.gd:status_ints", "result_chip_model.gd:seen_statuses",
 	"raid_board_marks.gd:ids", "raid_board_view.gd:met",  # raid board: unit ids (ints); [int, metres, int id, place] rows, decided by the id at the latest
+	"raid_b_ground.gd:next", "raid_b_ground.gd:ring", "raid_b_ground.gd:l", "raid_b_city.gd:l", "raid_b_city.gd:next", "raid_b_tiers.gd:l",  # slow-burn raid: city numbers (ints), or rows of numbers that end with one
+	"raid_b_draw.gd:out", "raid_b_draw.gd:gates", "raid_b_draw.gd:works",  # the same: streets and corners
 	"halcyon_hq_graph.gd:picks",   # Halcyon v2: next-layer column indices (ints)
 	"raid_search.gd:out", "raid_search.gd:vs",   # RB1 raid bot: sealed A indexes (ints) / option values (floats)
 	"b_reward_screen.gd:letters", "nb_painter.gd:xs",   # RF1: a PackedStringArray of single letters (text order is its natural order) / PackedFloat32Array x positions (IdSort takes an Array, a packed one would not sort in place)

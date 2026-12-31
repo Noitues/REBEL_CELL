@@ -11,6 +11,7 @@ uniform float front_wide = 15.0; // one step of its edge
 uniform float front_cluster = 14.0;
 uniform float front_late = 2.0; // the last houses follow this many steps behind the street
 uniform float front_hot = 2.4;
+uniform vec3 front_first = vec3(1.0, 0.97, 0.9); // the edge itself, linear
 uniform vec4 seed_spot = vec4(0.0, 0.0, 0.0, -1.0); // x, z, reach, district: lit whatever its front does
 uniform int keep_id = -1; // this district stays lit when all goes dark
 uniform float all_dark = 0.0;
@@ -81,7 +82,7 @@ vec3 cv_hot(vec2 p) {
 	vec4 f = id < 0 ? front_rest : fronts[id];
 	if (f.w < 0.5 || f.w > 1.5) return vec3(0.0);
 	float past = cv_past(p, f);
-	return past < 0.0 || past > 2.0 ? vec3(0.0) : (past < 1.0 ? vec3(1.0, 0.97, 0.9) : vec3(0.45, 0.315, 0.16)) * front_hot;
+	return past < 0.0 || past > 2.0 ? vec3(0.0) : (past < 1.0 ? front_first : vec3(0.45, 0.315, 0.16)) * front_hot;
 }
 
 // How dark the hush makes `p`: not where the light of a place is, nor in the district that is kept.
@@ -96,6 +97,19 @@ float cv_beside(vec2 p) {
 
 // Their own light: leaf green, never our lime.
 const vec3 CV_THEIRS = vec3(0.16, 0.72, 0.1);
+// How much of a night's life the ground has that is not ours (0: hardly a window burns).
+uniform float their_life = 1.0;
+
+// The light of their windows: cold teal-white, one in ten a low amber, so that all that is warm is ours.
+vec3 cv_cool(vec2 cell, float seed) {
+	float h = rb_hash(cell * 1.7 + seed);
+	return h > 0.9 ? vec3(0.62, 0.36, 0.15) : (h > 0.45 ? vec3(0.34, 0.74, 0.72) : vec3(0.56, 0.8, 0.86));
+}
+
+// The tubes that burn on their ground: teal, seldom violet or a dull red.
+vec3 cv_cool_tube(float own) {
+	return own < 0.7 ? vec3(0.05, 0.78, 0.62) : (own < 0.88 ? vec3(0.5, 0.2, 0.85) : vec3(0.9, 0.16, 0.2));
+}
 
 // The light on a place that can be taken: three hard rings with a torn edge, 0 to 1.
 float cv_spot(vec2 p) {

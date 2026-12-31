@@ -1,5 +1,5 @@
 # H1b: THE CLIMB, the run at their HQ (group "rooms", with "end")
-Sheet: `H1b_the_climb.jpg` (the World's own picture, drawn over). Bar: `plates/solace_hq_decision.jpg`, `solace_hq_overview.jpg`. **A proposal, nothing is built.**
+Sheet: `H1b_the_climb.jpg` (the World's own picture, drawn over). Bar: `plates/solace_hq_decision.jpg`, `solace_hq_overview.jpg`. **Approved 2026-12-30, agreed with "end"; being built.**
 
 ## 1. Idea
 Every other run goes along a street. This one goes UP. The city sinks under us, and the building says how far it is: five lengths, five powers of the boss. We climb through what we have put out, dark and struck in yellow, and through what still burns red.
@@ -26,13 +26,13 @@ The rules have the Clinic Gate, 9 rungs with two rooms each, and the crown. From
 |---|---|---|---|---|
 | 1 | 0.8 s | In at the gate: the first fight is in the hall behind it | straight on from H1's last picture | white gate, wet ground |
 | 2 | 1.2 s, once | Out and up to the first choice; the roofs go under | rises before the front, both strands left and right | the city's light from below |
-| 3 | choice | Two rooms lit, orange: UP on our strand, ACROSS over the bridge. Keys, hover, Z as in the street | still | hover: only the way to that room keeps its light |
+| 3 | choice | Two rooms to be known as rooms: kind sign and light in the oval window, orange round it. UP on our strand, ACROSS over the bridge. Keys, hover, Z as in the street | still | hover: only the way to that room keeps its light |
 | 4 | 0.8 s | In at the oval window, as at every other room | through the window | the room's own colour |
-| 5 | 0.8 s | Out, and on to the next choice: 24 m a floor higher | up, and round with the helix (40 degrees a rung), so the next two rooms face us | what we walked is lime |
+| 5 | 0.8 s | Out, and on to the next choice: 24 m a floor higher | up, and round with the helix (40 degrees a rung), so the next two rooms face us and every length shows another side of the city | what we walked is lime |
 | 6 | +0.5 s, five times | The first choice in a new length: its name stands beside it once. Burning: it stutters and goes to alarm red. Out: our strike, who did it | the same way, a short halt | red is only alarm |
 | 7 | Z | OVERVIEW: the whole helix, five names, strikes, our way in lime | back and level with its middle | |
-| 8 | 0.6 s | Rung 9 is won: the crown is the only choice. Picked, the **boss warning** lies over it: five rows, each beside its length, red or struck. BREACH or back | the crown over us, still | all light goes to the crown |
-| 9 | 1.0 s | BREACH: up into the boss's room. H3 goes on from there | through the crown's window | |
+| 8 | 0.6 s | Rung 9 is won: the crown is the only choice. Picked, the **boss warning** lies over it: a stolen Solace memo with black bars, five rows, each beside its length, red or struck. BREACH or back | the crown over us, still | all light goes to the crown |
+| 9 | 1.0 s | BREACH: the boss's room hangs before the crown (end's `HqLastRoom`); its lock shuts between us and the Core. H3 opens the same lock | from the crown straight back into the room | the Core's light goes with the door |
 
 - **Gate:** the panel that says how many powers must be out belongs to H1's gate, before the first room.
 - **THE BLOOM** climbs both strands from the foot. CAUGHT: the pink stands at our own rung.
@@ -49,11 +49,11 @@ A campaign sees it once, twice at most. A room costs what it costs in the street
 - MUST 5. The boss warning with five rows, beside the lengths. (rooms)
 - NICE: people on the bridges; other corporations' buildings (today's page until then).
 
-## 8. Open questions
-1. Does a power that is out change the rooms in its length? *Default: no, only what we see; the rules touch the boss alone.*
-2. Is the run at their HQ always the climb, or does the breach with one room stay? *Default: Solace always climbs.*
-3. The repository has 9 rungs. Does the browser's campaign have the same? *Default: 9 until somebody reads it there.*
-4. `CURRENT.md` and H1 say the run goes along the street to the Core. *Proposed: up the Core; that street is only the way in.*
+## 8. Decided
+1. A power that is out changes only what we see.
+2. Solace always climbs; the breach with one room goes.
+3. Places come from the map's own number of rungs, not from a 9.
+4. The run goes up the Core; the street is only the way in.
 
 ## 9. Checks for a stranger
 1. At the first choice: where does it go? Up.

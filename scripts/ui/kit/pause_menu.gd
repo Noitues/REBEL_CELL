@@ -688,8 +688,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if settings_panel == null and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("open_settings")):
+		get_viewport().set_input_as_handled()  # first: who hears it may take the menu out of the tree
 		resumed.emit()
-		get_viewport().set_input_as_handled()
 		return
 	# While the menu is open no hotkey reaches the game behind it (Space ending a turn,
 	# 1-9 entering a map node): it is the last child, so it sees unhandled input first.

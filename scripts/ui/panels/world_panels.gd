@@ -119,8 +119,9 @@ static func _seat(p: PanelPlace) -> void:
 		top = top.get_parent()
 	if not p.arriving and top.is_node_ready() and _layer.get_parent() == null:
 		_hang(view)
-	else:
-		_seat_later.call_deferred()
+		if _layer.get_parent() == view:
+			return  # else a scene round the place is still in its _ready
+	_seat_later.call_deferred()
 
 
 static func _seat_later() -> void:

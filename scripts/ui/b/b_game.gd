@@ -152,6 +152,10 @@ const ROOM_SCREENS: Array[String] = [BCampaignState.SCREEN_FIGHT, BCampaignState
 	BCampaignState.SCREEN_EVENT]
 
 
+## The World behind a run (slice 1 of the join).
+var stage: BStage = null
+
+
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	get_tree().node_added.connect(_on_node_added_sound)  # M1AUDIO: a press on any button of the game clicks
@@ -160,6 +164,16 @@ func _ready() -> void:
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
+	stage = BStage.new()
+	add_child(stage)
+	stage.intent.connect(func(m: String) -> void: apply_intent(m))
+	stage.page_due.connect(_lay_page)
+	stage.page_leaves.connect(_page_leaves)
+	stage.stands.connect(refresh)
+	stage.page_fades.connect(func(k: float) -> void:
+		if view != null:
+			view.modulate.a = k)
+	stage.ui_changed.connect(_on_stage_ui)
 	_body = Control.new()
 	_body.name = "Body"
 	add_child(_body)
@@ -356,6 +370,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 
 ## The title screen (new campaign with a seed, continue from the save).
 func show_title() -> void:
+	stage.leave()
 	_drop_street_bg()
 	_set_view(TITLE_VIEW)
 	AudioEvents.music_for_screen(AudioEvents.TITLE_SCREEN)  # M1AUDIO
@@ -850,6 +865,11 @@ func refresh() -> void:
 	hud.visible = c.screen != BCampaignState.SCREEN_END  # the end screen carries its own bar (the same fill)
 	_top.visible = c.screen != BCampaignState.SCREEN_END  # ... and the dev strip would sit over it
 	fit_under_bar(_body, c.screen != BCampaignState.SCREEN_END)
+	if stage.show_run(gs):
+		_drop_street_bg()
+		_frame_page(not view is FwFightScreen)  # a won fight keeps the whole picture until its page has faded off the lock
+		_refresh_log()
+		return
 	if mounts.has(c.screen):
 		_drop_street_bg()
 		_show_mounted(c.screen)
@@ -872,6 +892,51 @@ func refresh() -> void:
 		view.set("dev", dev_strip)  # BOSSUI1: the boss panel's site toggles are dev only
 	(view as BView).refresh(gs)
 	_refresh_log()
+
+
+## The page of the screen on show, over the room of the World it belongs to (`BStage.page_due`).
+func _lay_page() -> void:
+	var c: BCampaignState = gs.c
+	if c.screen == BCampaignState.SCREEN_FIGHT and gs.ss != null and gs.ss.fw != null:
+		_frame_page(false)  # the ring hangs on the room's door: the fight has the whole picture, as on its plates
+		_show_fw()
+		stage.stage_fight(view as FwFightScreen)
+		return
+	_frame_page(true)
+	var sc: Script = view_of(c.screen)
+	if sc != _view_script:
+		_set_view(sc)
+		view.set_meta(&"room_behind", true)
+	(view as BView).refresh(gs)
+
+
+## The page on show goes; `carried`: it stays lying in the room while the camera leaves.
+func _page_leaves(carried: bool) -> void:
+	_frame_page(true)
+	if view == null:
+		return
+	if _is_view(_view_script, BCampaignState.SCREEN_MAP):
+		_keep_map(view)
+	elif carried:
+		for c in view.get_children():
+			if c is GlassScrim:
+				(c as GlassScrim).visible = false  # it darkened the room for reading: the things stay there, the dark does not
+		stage.passage.carry(view)
+	else:
+		BView.bury(view)
+	view = null
+	_view_script = null
+
+
+## A page under the bar, or (not `under`) one that has the whole picture.
+func _frame_page(under: bool) -> void:
+	hud.visible = under
+	fit_under_bar(_body, under)
+
+
+## The bar comes and goes with the street's page.
+func _on_stage_ui(k: float) -> void:
+	hud.modulate.a = k
 
 
 ## FWB32: the --takeover flag on a new campaign (before its first street); `--fw` and no flag keep the shipped four-wedge.

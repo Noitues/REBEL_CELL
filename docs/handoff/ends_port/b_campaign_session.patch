@@ -1,0 +1,21 @@
+diff --git a/scripts/core/b_campaign_session.gd b/scripts/core/b_campaign_session.gd
+index a103587f7..e10d7b3e3 100644
+--- a/scripts/core/b_campaign_session.gd
++++ b/scripts/core/b_campaign_session.gd
+@@ -94,6 +94,8 @@ var cell: BCellDoctrine = null
+ ## PHB1: what the cell has met (the ARCHIVE's seen / owned marks and its incident reports). Derived from the campaign by `sweep`
+ ## after every move, so a replay rebuilds it; never part of the digest.
+ var archive: BArchiveLog = BArchiveLog.new()
++## Who was ever in the cell, who won what, who fell where. Derived and swept as `archive` is.
++var crew_book: BCrewBook = BCrewBook.new()
+ ## Every input since the new campaign, in order (the save; BCampaignSave): a move id, or {inject: kind, data} for a
+ ## bot's choice the port does not make itself (golden pseudo-moves).
+ var inputs: Array = []
+@@ -562,6 +564,7 @@ func move(m: String) -> Dictionary:
+ 	var r: Dictionary = move0(m)
+ 	cell_step()
+ 	archive.sweep(self)
++	crew_book.sweep(self)
+ 	inputs.append(m)
+ 	_log_move(m, r, sc0, raids0)
+ 	if bool(r["ok"]) and sc0 != c.screen and (c.screen == BCampaignState.SCREEN_FIGHT or c.screen == BCampaignState.SCREEN_RAID):
