@@ -151,7 +151,7 @@ func test_implant_in_a_box_in_the_clerk_window() -> void:
 	assert_true(view.get_node(^"SeamClerk").is_ancestor_of(box))
 	var imp: String = view.gs.c.offer.imp_sale
 	if imp != "":
-		assert_not_null(box.find_child("Move_buyimp_%s" % imp, true, false), "its ISSUE")
+		assert_not_null(box.find_child("Move_buyimp_%s" % imp, true, false), "its TAKE")
 		assert_not_null(view.get_node(^"SeamCounter").find_child("ImplantChip", true, false), "the chip on top of the box on the counter")
 	view.call("_set_arming", true)
 	assert_not_null(view.find_child("SlapStack", true, false), "armed: the SLAP STACK opens as the picker")

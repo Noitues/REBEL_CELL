@@ -39,6 +39,8 @@ const LEAVE_SECONDS := 0.15
 ## A city that has been on the page for so long is built in advance.
 const SEED_RESTS := 0.6
 
+## The campaigns that could not be taken up, slot -> why: their paper says it.
+var refused: Dictionary[int, String] = {}
 var game: BGame = null
 ## What BREACH goes on with (`BSaveSlots.summary`; {}: nothing).
 var summary: Dictionary = {}
@@ -199,7 +201,7 @@ func show_slots() -> void:
 	if _busy():
 		return
 	var old := game.slots.take_over()
-	var all := SlotsPage.new(game.slots, old == BSaveSlots.Old.WAITS)
+	var all := SlotsPage.new(game.slots, old == BSaveSlots.Old.WAITS, refused)
 	all.load_pressed.connect(load_slot)
 	all.delete_pressed.connect(confirm_delete)
 	all.new_pressed.connect(choose_campaign)
@@ -230,6 +232,7 @@ func confirm_delete(which: int) -> void:
 	var d := NoteConfirm.new("Delete the campaign in slot %d?" % which, "DELETE", "KEEP IT", "It cannot be brought back.", true)
 	_ask(d, func() -> void:
 		game.slots.delete(which)
+		refused.erase(which)
 		if which == slot or slot == 0:
 			slot = game.running_slot()
 			summary = game.slots.summary(slot) if slot > 0 else {}
@@ -361,6 +364,10 @@ func _begin(verb: VerbSticker, which: int, key: String, fresh: bool) -> void:
 	while not game.loader.has(key):
 		await game.loader.made
 	var why := game.take_campaign(game.loader.take(key), _path(which), fresh)
+	if why != "" and which > 0:
+		refused[which] = why
+		show_slots()
+		return
 	if why != "":
 		show_main()
 		game.show_refusal(why)

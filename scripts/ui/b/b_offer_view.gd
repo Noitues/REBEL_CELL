@@ -17,6 +17,7 @@ extends BView
 ## The frame at 1280 x 686 (under BGame's top bar).
 const TAPE := Rect2(12, 8, 560, 50)
 const FRAME := Vector2(1280, 686)
+const TAKE := "TAKE"
 const BOARD := Rect2(120, 66, 742, 358)
 const CLERK := Rect2(874, 66, 394, 358)
 const COUNTER := Rect2(0, 432, 1280, 254)
@@ -290,10 +291,10 @@ func _plain_key(ck: String) -> bool:
 	return ck.get_slice("|", 1) == "0"
 
 
-## The ISSUE button of a ware (`w` buy / buyimp / patch): the verb alone. The price hangs beside it on a kraft tag
+## The TAKE sticker of a ware (`w` buy / buyimp / patch): the verb alone. The price hangs beside it on a kraft tag
 ## (`_price_tag`): a value that changes is never on a sticker (FOCUS1, the kit's KraftTag).
 func _issue_button(w: String, x: String, width: float, why: Dictionary, verb: String = "") -> Button:
-	var word: String = verb if verb != "" else tr("ISSUE")
+	var word: String = verb if verb != "" else TAKE
 	var b: VerbSticker = BVerb.sticker(word, VerbSticker.Fill.YELLOW)
 	b.name = "Move_%s_%s" % [w, x] if x != "" else "Move_" + w
 	b.set_meta("move", "%s:%s" % [w, x] if x != "" else w)

@@ -899,7 +899,9 @@ func refresh() -> void:
 		hud.stats.complete_motion()
 		hud.heat_gauge.complete_motion()
 	_hud_changes({&"credits": c.credits, &"crew": c.crew.size(), &"heat": c.heat}, gs.get_instance_id())
-	card.show_run(_runner_name(), int(gs.run_health().get("hp", 0)), gs.free_losses(), c.credits, c.street.unb_credits if c.street != null else 0)
+	var pays := c.screen in [BCampaignState.SCREEN_SAFE, BCampaignState.SCREEN_EVENT]  # where a price is paid, what the run has not banked yet counts too
+	var loose := c.street.unb_credits if c.street != null and not pays else 0
+	card.show_run(_runner_name(), int(gs.run_health().get("hp", 0)), gs.free_losses(), c.purse() - loose, loose)
 	hud.visible = c.screen != BCampaignState.SCREEN_END and not _barless()  # the end screen carries its own bar (the same fill)
 	_top.visible = c.screen != BCampaignState.SCREEN_END  # ... and the dev strip would sit over it
 	var on_city: bool = _city_or(view_of(c.screen)) == BCityPage

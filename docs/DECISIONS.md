@@ -21926,6 +21926,9 @@ were won, and the Heat raised to 25, by dev moves). Mended:
   hub, in its two colours. At the first card the guide never spoke of a drawn mouse with its right button lit stands over it until the player has pressed there; the cards in hand can be looked up now.
   A wedge where a RANGE would change nothing is dark: the turn is played once with it and once without, and the boards are compared.
 
+- The wares of the MAINFRAME say TAKE. Where a price is paid (shop, event) the counter shows one sum, all that can be spent. A campaign that cannot be taken up says why on its own paper among the
+  slots, not over the radio's line.
+
 New words, proposals until the designer has seen them: GO IN (the sign of a chosen room), TAKE ONE (the stickers of a won fight, the STOLEN GOODS after a run).
 
 Open questions for the designer:
