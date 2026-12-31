@@ -331,6 +331,19 @@ func run_health() -> Dictionary:
 	return {"hp": FwStreetAdapter.integrity_in(c.street.hp, c.street.max_hp, scale), "max": scale}
 
 
+## The losses that cost the runner nothing: what is left of them in a fight, else what the next fight begins with (FwFight.new_fight).
+func free_losses() -> int:
+	if ss == null or c.street == null:
+		return 0
+	if ss.fw != null and ss.fw.state != null:
+		return ss.fw.state.integrity_shields
+	var content: FwContent = ss.fw_content if ss.fw_content != null else FwContent.shared()
+	var op: BOperativeState = ss.runner()
+	var seam: FwSeamConfigData = ss.fw_seam if ss.fw_seam != null else FwSeamConfigData.shipped()
+	var perks: Array = FwStreetAdapter.loadout(op, c.run_imps(op.id, K.lv("scope2") != 0), 0, seam, content, FwCampaignMapData.shipped(), c.seed)["perks"] if op != null else []
+	return content.cfg.int_block + (FwPerks.n1(content, "I_BALLAST") if perks.has("I_BALLAST") else 0)
+
+
 ## The deck's family of the fight `boss_state` lays out; the paper shows nothing of it.
 const BOSS_PAPER_FAMILY := "virus"
 

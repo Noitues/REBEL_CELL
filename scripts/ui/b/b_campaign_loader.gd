@@ -33,7 +33,7 @@ func ask_saved(path: String) -> String:
 	var text := FileAccess.get_file_as_string(path)
 	var d: Variant = BCampaignSave.from_text(text)
 	var of := int((d as Dictionary).get("seed", 0)) if d is Dictionary and BCampaignSave.why_not(d).is_empty() else 0
-	return _ask({"key": "%s %s %s" % [LOAD, path, text.md5_text()], "kind": LOAD, "seed": of, "save": d})
+	return _ask({"key": "%s %s %s" % [LOAD, path, text.md5_text()], "kind": LOAD, "seed": of, "save": d, "path": path})
 
 
 ## True when `key` can be taken.
@@ -140,4 +140,10 @@ func _work(job: Dictionary) -> void:
 		BGame.warm_routes(gs)
 	else:
 		gs = BOldRaidSave.open(job["save"], null, null, BCitySource.maker())
+<<<<<<< HEAD
+=======
+		# one that opens elsewhere than it was saved keeps its file as it is, as a copy: the next move writes over it
+		if gs is BCampaignSession and (gs as BCampaignSession).inputs.size() != (job["save"]["inputs"] as Array).size() and not BSaveFile.keep_copy(job["path"]):
+			gs = {"why": "copy", "text": "This save cannot be loaded."}
+>>>>>>> origin/claude/great-hopper-hlkzqz
 	job["out"]["gs"] = gs

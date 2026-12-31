@@ -26,11 +26,6 @@ func setup(p_data: StreetRouteData, model: CityModel, current: String, visited: 
 			_words.own[id] = BOSS
 
 
-func set_run_state(current: String, visited: Array, options: Array, animate: bool = true) -> void:
-	(rig as HelixRouteRig).on_street = climb().is_low(current)
-	super(current, visited, options, animate)
-
-
 ## The campaign's facts of the boss: which of the five powers burn, and what they are called.
 func tell(facts: HqFacts) -> void:
 	powers.facts = facts
@@ -103,6 +98,17 @@ func last_lock() -> RoomLock:
 		return null
 	last_room.lock.join(self, _pass_room)
 	return last_room.lock
+
+
+func has_room() -> bool:
+	return is_instance_valid(last_room) or super()
+
+
+## The last room as it is; from now on whoever asks owns it (the end of the campaign plays in it).
+func give_last_room() -> HqLastRoom:
+	var out := last_room
+	last_room = null
+	return out
 
 
 func _drop_last() -> void:

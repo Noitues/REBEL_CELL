@@ -1,7 +1,7 @@
 class_name HqTable
 extends Control
 ## HQ as a table of notebooks (docs/storyboards/HQ_TABLE.md): four closed books in a fan on a tagged desk. A picked one slides to the middle, turns
-## upright and opens (or the keys 1 to 4, as the books lie from left to right); Esc or a press beside it puts it back; Esc on the table closes HQ. It shows the campaign and sends its moves up (`intent`);
+## upright and opens (or the keys 1 to 4, as the books lie from left to right); Esc, BACK or a press beside it puts it back; with none open the same three close HQ. It shows the campaign and sends its moves up (`intent`);
 ## what came of them comes back through `show_result`.
 
 const LOOK: HqTableLook = preload("res://content/config/hq_table_look.tres")
@@ -26,6 +26,7 @@ var _desk: TextureRect
 ## Where the open book is drawn before it is shown.
 var _press: SubViewport
 var _note := HqStrip.new()
+var _way_back: VerbSticker
 ## The open book is on its way back.
 var _going_home := false
 
@@ -72,6 +73,11 @@ func _ready() -> void:
 		add_child(books[i])
 	_note.visible = false
 	add_child(_note)
+	_way_back = BVerb.sticker("BACK", VerbSticker.Fill.WHITE, LOOK.back_px)
+	_way_back.name = "Back"
+	_way_back.pressed.connect(back)
+	BVerb.seat(_way_back, LOOK.back_at.position, LOOK.back_at.size)
+	add_child(_way_back)
 	if gs != null:
 		refresh()
 
@@ -190,6 +196,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.is_action_pressed(&"ui_cancel"):
 		return
 	get_viewport().set_input_as_handled()
+	back()
+
+
+## One step back, by key or mouse: what moves ends, an open book goes back to its place, with none open HQ closes.
+func back() -> void:
 	if moving():
 		finish()
 	elif not put_back():
@@ -199,10 +210,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _beside(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
-		if moving():
-			finish()
-		else:
-			put_back()
+		back()
 
 
 var _sliding: Tween
@@ -257,6 +265,7 @@ func _open() -> void:
 	move_child(_note, -1)
 	for s in strips:
 		move_child(s, -1)
+	move_child(_way_back, -1)
 	stage.open()
 
 
@@ -289,6 +298,7 @@ func _lie() -> void:
 	for i in LOOK.stack:
 		move_child(books[i], -1)
 	move_child(_note, -1)
+	move_child(_way_back, -1)
 	picked_place = -1
 
 

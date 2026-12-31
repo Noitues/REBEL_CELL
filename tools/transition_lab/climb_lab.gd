@@ -2,7 +2,7 @@ extends Control
 ## The run at their HQ on THE GENOME CORE (storyboard H1b) in the real game (`BGame`, `BStage`). User args: --at=<steps,...>: a picture of the choice after so
 ## many rooms (0: the first); --hover=1: with its first room picked, too; --ov=1: then the overview; --stills=<s,...>: the way into the first room of the last
 ## choice at these seconds; --want=<kind> or elite: into such a room instead, if there is one; --map=1: prints its rooms and ways; --from=<steps>: where the film begins; --film=1 (for Movie Maker): the choice, in, out again, the overview, then
-## the last choice and in; --powers=<i,...>: these of the boss's powers are out (as the campaign has it without). --out=<dir>. Dev tool.
+## the last choice and in; --time=<frames>: what each picture costs (ms, the middle of so many); --powers=<i,...>: these of the boss's powers are out (as the campaign has it without). --out=<dir>. Dev tool.
 
 const GAME := preload("res://scenes/b/b_game.tscn")
 const FILM_AT := 3
@@ -39,6 +39,7 @@ func _stills() -> void:
 		await _stand(int(step))
 		await _wait(0.6)
 		await _picture("at_" + step)
+		await _time("at_" + step)
 		if _args.has("hover"):
 			_view().select(_next())
 			await _wait(1.0)
@@ -49,6 +50,7 @@ func _stills() -> void:
 		_view().set_base_view(StreetRouteRules.View.OVERVIEW)
 		await _wait(2.4)
 		await _picture("ov")
+		await _time("ov")
 		_view().set_base_view(StreetRouteRules.View.DECISION)
 		await _wait(2.4)
 	if _args.has("stills"):
@@ -61,6 +63,22 @@ func _stills() -> void:
 			await _wait(float(t) - gone)
 			gone = float(t)
 			await _picture("in_%03d" % roundi(gone * 100.0))
+
+
+## The middle time of a frame here, everything finished before the clock stops.
+func _time(what: String) -> void:
+	var took: Array[float] = []
+	for i in int(_args.get("time", "0")):
+		RenderingServer.force_sync()
+		var from := Time.get_ticks_usec()
+		RenderingServer.force_draw(false)
+		get_viewport().get_texture().get_image()
+		took.append((Time.get_ticks_usec() - from) / 1000.0)
+		await get_tree().process_frame
+	if not took.is_empty():
+		took.sort()
+		print("ROOMS cost %s %.0f ms, %d draws, %d triangles" % [what, took[took.size() / 2], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 
 
 func _film() -> void:

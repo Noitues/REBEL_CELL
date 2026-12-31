@@ -70,6 +70,8 @@ func seek(t: float) -> void:
 			_take_away(HqEdge.part(t, look.file_shuts), HqEdge.part(t, look.file_goes))
 	var u := CameraPath.eased(&"travel", HqEdge.part(t, look.end_flies))
 	var world := _city.world
+	if is_instance_valid(_end):
+		_end.cars.seek(1.0 - u)
 	world.show_from(_from.mix(_to, u).world_pose(world.look.metre) if u < 1.0 else _city.title)
 	if not _end_won:
 		_city.home_light = minf(_last, 1.0 - HqEdge.part(t, look.last_light))

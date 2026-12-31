@@ -2295,8 +2295,10 @@ func _run_end_look() -> int:
 		fails += 1
 	var bad := RunEndLookData.new()
 	bad.times = {"taken": {"photo": [1.0, 0.5]}}
-	print("Run end look, bad values (expect 3): ", bad.validate().size())
-	if bad.validate().size() != 3:
+	bad.core_low = Vector2(1.5, 60.0)
+	bad.core_lens = 0.0
+	print("Run end look, bad values (expect 5): ", bad.validate().size())
+	if bad.validate().size() != 5:
 		fails += 1
 	return fails
 

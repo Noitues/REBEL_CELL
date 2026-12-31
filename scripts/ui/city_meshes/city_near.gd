@@ -16,6 +16,8 @@ var ground: ArrayMesh
 var streets: ArrayMesh
 var plan: ArrayMesh
 var roads: ArrayMesh
+## The lights that stand on their heads in the wet of those roads.
+var mirrors: ArrayMesh
 ## What RaidBoardMesher found on the way: where street lamps shine, and cars in yards.
 var lamps: PackedVector2Array = []
 var yard_cars: Array[Array] = []
@@ -35,6 +37,7 @@ static func of_raid(model: RaidBoardModel, look: RaidBoardLookData, far: CityFar
 	out.streets = mesher.streets(model, CityFar.ALL)
 	out.plan = mesher.plan(model, box)
 	out.roads = mesher.roads(model)
+	out.mirrors = mesher.mirrors.mesh()
 	out.lamps = mesher.lamps
 	out.yard_cars = mesher.yard_cars
 	return out

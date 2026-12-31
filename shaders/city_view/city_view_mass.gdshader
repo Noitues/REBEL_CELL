@@ -11,12 +11,23 @@ varying vec4 wall; // its length, its height, metres under its foot
 varying vec3 house; // middle (world), half width
 varying float top;
 
+varying flat float warm;
+varying flat float their_core; // these three are the same on all of a house
+varying flat vec3 their_neon;
+varying flat float their_block;
+varying flat vec3 our_shine;
+
 void vertex() {
+	warm = cv_warm();
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	way = NORMAL;
 	wall = CUSTOM0;
 	house = CUSTOM1.xyz;
 	top = CUSTOM1.w;
+	their_core = cv_core(house.xy);
+	their_neon = cv_neon(house.xy);
+	their_block = cv_blocks(house.xy);
+	our_shine = cv_glow(house.xy, warm);
 }
 
 void fragment() {
@@ -34,13 +45,20 @@ void fragment() {
 	stone = mix(stone, quarter < 0.5 ? vec3(0.078, 0.05, 0.047) : (quarter < 1.5 ? vec3(0.05, 0.053, 0.082) : vec3(0.07, 0.056, 0.082)), 0.65);
 	stone *= 0.3 * (0.82 + 0.36 * floor(two * 3.0) / 2.0);
 	vec3 cold = vec3(0.0028, 0.004, 0.0092) * (0.55 + 0.9 * floor(two * 3.0) / 2.0);
-	float awake = (1.0 - power) * (1.0 - state.z), great = step(120.0, house.z);
+	float awake = (1.0 - power) * (1.0 - state.z) * (house.z > 120.0 ? 1.0 : min(1.0, their_block * 2.0)), great = step(120.0, house.z);
 	vec3 base = mix(cold, stone, power);
 	base = mix(base, vec3(0.3, 0.23, 0.12) * (0.7 + 0.5 * two), spot * 0.85);
 	float tone = roof ? 1.55 + 0.5 * mid + 0.5 * high : (left > 0.5 ? 0.95 : 0.42);
 	vec3 col = base * tone;
 	float lit = max(power, 0.6 * spot), heart = step(0.75, lively); // tubes and signs keep to the heart of a quarter
 	vec3 asleep = vec3(0.0); // what still burns on shut ground
+	float core = their_core * (1.0 - power);
+	vec3 neon = their_neon * (1.0 - power), night = CV_CORE * core * (0.5 + 0.5 * two); // what lies on their houses
+	if (!roof) night *= (left > 0.5 ? 1.1 : 0.4) * (wall.z < 1.0 && up < 40.0 ? 1.5 : 1.0);
+	night += vec3(0.10, 0.17, 0.22) * max(0.0, their_block - 1.0) * (1.0 - power) * life * (left > 0.5 || roof ? 1.0 : 0.4); // a lit block glows
+	float guide = smoothstep(0.1, 0.9, fract(UV2.y) * 4.0) * guide_life; // the light of a main road: white-green on theirs, warm on ours
+	night += vec3(1.1, 1.5, 1.45) * guide * (1.0 - power) * life * (roof ? 0.5 : (left > 0.5 ? 1.0 : 0.4)) * (roof ? 1.0 : (up < 40.0 ? 1.0 : 0.5));
+	night = night * 0.12 + neon * (roof ? 0.055 : (left > 0.5 ? 0.075 : 0.03)) * (wall.z < 1.0 && up < 30.0 && !roof ? 4.0 : 1.0);
 	if (!roof) {
 		float corner = min(UV.x, wall.x - UV.x), head = wall.y - UV.y;
 		float px = max(fwidth(UV.x), 0.01), py = max(fwidth(UV.y), 0.01);
@@ -48,7 +66,7 @@ void fragment() {
 		vec2 pitch = vec2(15.0, 13.0), w = vec2(px, py) / pitch;
 		vec3 lamp = cv_lamp(floor(UV / pitch), seed) * (left > 0.5 ? 1.0 : 0.7);
 		col += lamp * cv_grain(UV / pitch, 0.2 + 0.2 * high + 0.14 * lively, seed, w) * lit * 1.25; // the main roads carry the light, not the windows
-		float few = cv_grain(UV / pitch, 0.1 + 0.12 * max(mid, great) + 0.05 * lively + (0.07 + 0.07 * lively) * life, seed, w);
+		float few = cv_grain(UV / pitch, (0.1 + 0.12 * max(mid, great) + 0.05 * lively + (0.07 + 0.07 * lively) * life) * their_block, seed, w);
 		lamp = mix(lamp, cv_cool(floor(UV / pitch), seed) * (left > 0.5 ? 1.0 : 0.7), life);
 		col += lamp * few * awake * (1.15 + 0.4 * life);
 		asleep = lamp * few * (0.55 + 0.65 * life);
@@ -66,7 +84,7 @@ void fragment() {
 		if (wall.z < 1.0 && up < 16.0) { // their street lamps are cold
 			vec3 foot = vec3(0.03, 0.12, 0.13) * (0.35 + 0.65 * lively) * (left > 0.5 ? 1.0 : 0.6) * life;
 			col += foot * awake;
-			asleep += foot * 0.8;
+			asleep += foot * 0.8 * their_block;
 		}
 		// the street's light climbs its walls in two steps
 		if (wall.z < 1.0) {
@@ -97,7 +115,7 @@ void fragment() {
 		vec2 grid = q / 13.0, gw = fwidth(grid);
 		vec3 lamp = cv_lamp(floor(grid), seed);
 		col += lamp * cv_grain(grid, 0.05 + 0.05 * lively, 3.0, gw) * lit * 1.05;
-		float few = cv_grain(grid, 0.06 + 0.03 * lively + (0.03 + 0.03 * lively) * life, 3.0, gw);
+		float few = cv_grain(grid, (0.06 + 0.03 * lively + (0.03 + 0.03 * lively) * life) * their_block, 3.0, gw);
 		lamp = mix(lamp, cv_cool(floor(grid), seed), life);
 		col += lamp * few * awake * (1.15 + 0.4 * life);
 		asleep = lamp * few * (0.55 + 0.55 * life);
@@ -117,6 +135,7 @@ void fragment() {
 		}
 		col *= 1.0 - 0.3 * step(0.6, rb_noise(q * 0.045 + seed)) * power; // grime
 		col = mix(col, edge, line);
+		night += (neon * step(0.6, three) * 0.75 + CV_CORE * core * step(0.7, two) * 0.35) * line; // tubes round their roofs
 		// a roof of theirs that works at night: a cold skylight, seldom a green board
 		vec2 r = abs(at.xz - house.xy) / metre;
 		if (great < 0.5 && kind > 0.66 && house.z > 14.0 && r.x < 5.0 && r.y < 9.0) col = mix(col, kind > 0.985 ? CV_THEIRS * 0.9 : vec3(0.26, 0.34, 0.48), awake);
@@ -127,7 +146,8 @@ void fragment() {
 		if (high > 0.5 && (one > 0.6 || power > 0.5 || great > 0.5) && up > top - 3.0 && length(b) < max(6.0, px * 1.4)) col = mix(vec3(1.0, 0.06, 0.04) * (1.0 + 0.7 * awake), tube, power * 0.6) * (0.55 + 0.45 * step(0.4, fract(rc_time(TIME) * 0.5 + one))) * 1.3;
 	}
 	col *= mix(1.0, 0.45, state.z * (1.0 - spot));
-	col += asleep * state.z * (1.0 - cv_cut(house.xy));
+	col += asleep * state.z * (1.0 - cv_cut(house.xy)) * (1.0 + 0.9 * core) + night;
+	col = col * (1.0 + 0.75 * warm * power) * mix(1.0, our_gain, power) + vec3(0.2, 0.1, 0.035) * guide * power * (left > 0.5 || roof ? 1.0 : 0.4) + our_shine * (roof ? 0.045 : (left > 0.5 ? 0.09 : 0.035)) * (0.6 + 0.4 * one);
 	col *= 1.0 + 0.8 * state.w;
 	if (!roof) col += cv_hot(at.xz) * 0.22 * step(up, 14.0);
 	col = cv_home(at.xz, col, (roof ? 1.0 : (left > 0.5 ? 0.8 : 0.45)), up);

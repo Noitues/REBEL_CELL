@@ -79,7 +79,6 @@ static func warm_covers() -> int:
 	var look: NotebookLook = NotebookLook.shared()
 	var n: int = ClosedNotebook.prewarm(TranslationServer.translate("ROSTER"), NotebookCoverArt.STYLE_ROSTER, look.closed_size)
 	n += int((_res(HQ_PATH) as GDScript).call("warm"))
-	n += ClosedNotebook.prewarm(TranslationServer.translate("SLAP STACK"), NotebookCoverArt.STYLE_ROSTER, BOfferView.BOOK_SIZE)
 	n += ClosedNotebook.prewarm(TranslationServer.translate("SLAP STACK"), NotebookCoverArt.STYLE_ROSTER, fight_cover_size())
 	return n
 
@@ -130,6 +129,8 @@ var _top: HBoxContainer = null
 var _status: Label = null
 ## HUD1: the one HUD bar of every Campaign B screen (RUN | Heat | HQ | credits | CREW | MENU), built here from the session.
 var hud: HudBar = null
+## What a netrun shows in its place, on every page but the fight, which has its own.
+var card: BRunnerCard = null
 ## SC4a: the dev strip (SEED text, SAVE / LOAD / RESTART FIGHT / LOG) is drawn; F2 (or F3) toggles, F4 opens the session log while it is shown. Starts from
 ## `CampaignConfigData.b_dev_strip` (the Resource is never written).
 var dev_strip: bool = false
@@ -171,6 +172,8 @@ const ROOM_SCREENS: Array[String] = [BCampaignState.SCREEN_FIGHT, BCampaignState
 var stage: BStage = null
 ## How a run ends in the picture, up to the city.
 var ending: BRunEnd = null
+## How the campaign ends in the picture, up to its file.
+var last: BCampaignEnd = null
 
 
 func _ready() -> void:
@@ -205,8 +208,13 @@ func _ready() -> void:
 	stage.ui_changed.connect(_on_stage_ui)
 	_body = Control.new()
 	_body.name = "Body"
+	_body.mouse_filter = Control.MOUSE_FILTER_IGNORE  # an empty frame lies over the street: the press is meant for the houses
+	_body.child_order_changed.connect(_frame_takes_mouse)
 	add_child(_body)
 	fit_under_bar(_body, true)
+	card = BRunnerCard.new()
+	card.visible = false
+	add_child(card)
 	# art lane B: the bits between the netrun room and its screens (T3 / T4) over the body, and the jack's map side (T1 / T5)
 	fx = BRoomFx.new()
 	add_child(fx)
@@ -219,6 +227,9 @@ func _ready() -> void:
 	_build_top()
 	_build_log()
 	add_child(ending)
+	last = BCampaignEnd.new()
+	last.over.connect(refresh)
+	add_child(last)
 	for n in _dev_nodes:  # DV1: the flag decides the strip from the first frame
 		n.visible = dev_strip
 	var jump: String = BJumpDriver.state_of_args(OS.get_cmdline_user_args())
@@ -420,6 +431,7 @@ func show_title() -> void:
 	_msg.text = ""
 	_ground.visible = not TitleCity.takes()  # the title stands in the World, which lies deeper still
 	stage.leave()
+	last.drop()
 	_drop_street_bg()
 	_set_view(TITLE_VIEW)
 	AudioEvents.music_for_screen(AudioEvents.TITLE_SCREEN)  # M1AUDIO
@@ -663,11 +675,14 @@ func _bring(key: String, fresh: bool) -> bool:
 	if _veil != null:
 		_veil.queue_free()
 		_veil = null
+	var stopped := {}
+	if fresh and gs != null and gs.c.screen != BCampaignState.SCREEN_END and TitleCity.stands():
+		stopped = {"model": BCityPage.facts_of(gs).model, "people": EndCampaign.living(gs)}
 	var why := take_campaign(loader.take(key), save_path, fresh)
 	if why != "":
 		_msg.text = why
 		return false
-	if not RunBridge.up(self, stage.view, BCityPage.facts_of(gs).model, refresh):
+	if not RunBridge.up(self, stage.view, BCityPage.facts_of(gs).model, refresh, stopped):
 		refresh()
 	return true
 
@@ -773,9 +788,9 @@ func fit_under_bar(c: Control, under: bool) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED and _body != null:
-		fit_under_bar(_body, _view_script != TITLE_VIEW and _view_script != BCityPage and (gs == null or gs.c.screen != BCampaignState.SCREEN_END))
+		fit_under_bar(_body, hud.visible)
 		if overlay != null and is_instance_valid(overlay):
-			fit_under_bar(overlay, not overlay.has_meta("whole_screen"))
+			fit_under_bar(overlay, not overlay.has_meta("whole_screen") and not _barless())
 
 
 ## HUD1: fills the one HUD bar from the session: Heat gauge (value, band word), then RUN HP (in a run), HQ n/m, credits
@@ -846,7 +861,7 @@ func _hud_pop(item: StringName, d: int, value: int) -> void:
 	var word: String = ("+%d" if d > 0 else "%d") % d
 	var seed: int = hash(["hud", String(item), d, value])
 	var ink: Color = Palette.CELL_ACID if d > 0 else Palette.CELL_PINK
-	var c: Dictionary = FxFamNumberPop.hud_ctx(self, item, word, seed, ink)
+	var c: Dictionary = FxFamNumberPop.sticker_ctx(card.money_rect(), word, seed, ink) if card.visible and item == &"credits" else FxFamNumberPop.hud_ctx(self, item, word, seed, ink)
 	if c.is_empty():
 		return
 	if item == &"heat":
@@ -870,17 +885,37 @@ func refresh() -> void:
 	_status.text = (tr("SEED %d") % c.seed) if dev_strip else ""
 	_tell_panels()
 	fill_hud(hud, gs, true, ending.heat_told(c.heat))
+	if gs.get_instance_id() != _hud_prev_gs:  # another campaign: its numbers stand at once
+		hud.stats.complete_motion()
+		hud.heat_gauge.complete_motion()
 	_hud_changes({&"credits": c.credits, &"crew": c.crew.size(), &"heat": c.heat}, gs.get_instance_id())
-	hud.visible = c.screen != BCampaignState.SCREEN_END  # the end screen carries its own bar (the same fill)
+	var runner := c.op(c.street.op) if c.street != null else null
+	card.show_run(runner.cs if runner != null else "", int(gs.run_health().get("hp", 0)), gs.free_losses(), c.credits, c.street.unb_credits if c.street != null else 0)
+	hud.visible = c.screen != BCampaignState.SCREEN_END and not _barless()  # the end screen carries its own bar (the same fill)
 	_top.visible = c.screen != BCampaignState.SCREEN_END  # ... and the dev strip would sit over it
 	var on_city: bool = _city_or(view_of(c.screen)) == BCityPage
 	_ground.visible = not on_city and not (c.screen == BCampaignState.SCREEN_OPS and TitleCity.stands())
-	fit_under_bar(_body, c.screen != BCampaignState.SCREEN_END and not on_city)
+	fit_under_bar(_body, hud.visible and not on_city)
+	_show_card()
 	if ending.takes(gs, stage, view):
 		if is_instance_valid(view) and ending.is_ancestor_of(view):  # it drops away there
 			view = null
 			_view_script = null
 		_frame_page(ending.pays_out())
+		_refresh_log()
+		return
+	if last.takes(gs, stage, ending, view):
+		_ground.hide()
+		_frame_page(false)
+		if view is FwFightScreen and last.is_ancestor_of(view):
+			view = null  # its papers fall off the door there
+		elif view is BCityPage and last.showing() == null:
+			_refresh_log()  # the raid's board stands on it until the camera is up
+			return
+		elif view != null:
+			BView.bury(view)
+			view = null
+		_view_script = null
 		_refresh_log()
 		return
 	if ending.stage != null:  # the run is told: what comes now lies over it or takes it over
@@ -971,6 +1006,7 @@ func _lay_page() -> void:
 	if c.screen == BCampaignState.SCREEN_FIGHT and gs.ss != null and gs.ss.fw != null:
 		_frame_page(false)  # the ring hangs on the room's door: the fight has the whole picture, as on its plates
 		_show_fw()
+		_show_card()
 		stage.stage_fight(view as FwFightScreen)
 		return
 	_frame_page(true)
@@ -979,6 +1015,7 @@ func _lay_page() -> void:
 		_set_view(sc)
 		view.set_meta(&"room_behind", true)
 	(view as BView).refresh(gs)
+	_show_card()
 
 
 ## The page on show goes; `carried`: it stays lying in the room while the camera leaves.
@@ -997,12 +1034,28 @@ func _page_leaves(carried: bool) -> void:
 		BView.bury(view)
 	view = null
 	_view_script = null
+	_show_card()
 
 
-## A page under the bar, or (not `under`) one that has the whole picture.
+## The frame keeps the mouse off the street only while a page is in it.
+func _frame_takes_mouse() -> void:
+	_body.mouse_filter = Control.MOUSE_FILTER_STOP if _body.get_child_count() > 0 else Control.MOUSE_FILTER_IGNORE
+
+
+## A page under the bar, or (not `under`) one that has the whole picture, as every page of a netrun and of its end has.
 func _frame_page(under: bool) -> void:
-	hud.visible = under
-	fit_under_bar(_body, under)
+	hud.visible = under and not _barless()
+	fit_under_bar(_body, hud.visible)
+	_show_card()
+
+
+## In a netrun the runner's card stands for the bar; over its end lies the city's own.
+func _barless() -> bool:
+	return gs.c.street != null or ending.stage != null
+
+
+func _show_card() -> void:
+	card.visible = gs.c.street != null and gs.c.screen != BCampaignState.SCREEN_END and ending.stage == null and not view is FwFightScreen and not view is BCityPage
 
 
 ## The bar comes and goes with the street's page.
@@ -1052,7 +1105,7 @@ func _show_end() -> void:
 	end.title_pressed.connect(_to_title)
 	end.new_pressed.connect(_next_campaign)
 	end.is_up.connect(stage.leave)
-	end.setup(gs)
+	end.setup(gs, last.hand_over())
 
 
 ## Mounts S8b's standalone screen `scene` for session screen `screen` (see `mounts`).
@@ -1169,7 +1222,7 @@ func _open_overlay(c: Control, under_bar: bool = true) -> void:
 		(view as BCityPage).hears(false)
 	c.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(c)
-	fit_under_bar(c, under_bar)  # HUD1: the HQ screens lay out under the HUD bar
+	fit_under_bar(c, under_bar and not _barless())  # HUD1: the HQ screens lay out under the HUD bar
 	move_child(c, _log_panel.get_index())
 
 
@@ -1499,7 +1552,7 @@ func _room_px() -> Vector2:
 
 ## Where the rewards land (v6 W6): the purse in the top bar, the deck at the bottom of the screen (overlay px).
 func _reward_targets() -> Array[Vector2]:
-	var at: Vector2 = hud.stats.icon_point(&"banked")
+	var at: Vector2 = card.money_rect().get_center() if card.visible else hud.stats.icon_point(&"banked")
 	var purse: Vector2 = (at if at != Vector2.INF else hud.global_position) - fx.global_position
 	var deck: Vector2 = Vector2(fx.size.x * 0.5, fx.size.y)
 	return [purse, deck]

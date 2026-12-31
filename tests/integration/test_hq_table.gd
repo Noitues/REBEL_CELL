@@ -79,6 +79,23 @@ func test_each_book_opens_and_goes_back() -> void:
 	assert_signal_emitted(table, "closed")
 
 
+func test_the_mouse_alone_finds_the_way_back() -> void:
+	watch_signals(table)
+	var sticker := table.find_child("Back", true, false) as Control
+	var beside := Vector2(1270, 710)
+	for way: Vector2 in [sticker.get_global_rect().get_center(), beside]:
+		_click(table.books[HqTable.CHEST].get_global_transform() * Vector2(150, 70))
+		await _settled()
+		assert_eq(table.picked_place, HqTable.CHEST)
+		var closed: int = get_signal_emit_count(table, "closed")
+		_click(way)
+		await _settled()
+		assert_eq(table.picked_place, -1, "the open book goes back first")
+		assert_signal_emit_count(table, "closed", closed)
+		_click(way)
+		assert_signal_emit_count(table, "closed", closed + 1, "then HQ closes")
+
+
 func test_the_strips_and_the_wheel_say_what_the_campaign_says() -> void:
 	var said := table.strips.map(func(s: HqStrip) -> String: return s.words)
 	assert_eq(said, ["HEAT %d" % g.c.heat, "HQ %d/%d" % [g.c.hq_hp, g.c.hq_max], "CREDITS %d" % g.c.credits, "CREW %d/%d" % [g.c.crew.size(), g.roster_cap()]])
@@ -96,6 +113,8 @@ func test_the_strips_and_the_wheel_say_what_the_campaign_says() -> void:
 
 
 func test_every_doctrine_has_its_paint_and_stencil() -> void:
+	for paint: String in HqTable.LOOK.paint_of.values():
+		assert_true(HqTable.LOOK.paint_glow.has(paint), "%s glows" % paint)
 	for paint: String in HqTable.LOOK.paint_of.values():
 		assert_true(HqTable.LOOK.paint_glow.has(paint), "%s glows" % paint)
 	for id: String in BCellDoctrine.ids():
@@ -127,9 +146,11 @@ func test_a_doctrine_is_put_on_and_a_wedge_mended() -> void:
 	_click(from)
 	assert_eq(page.held, 1)
 	assert_eq(page.wheel.brush, HqTable.LOOK.paint_glow[HqRootPage._paint(id)], "a free place glows in the colour of the piece")
+	assert_eq(page.wheel.brush, HqTable.LOOK.paint_glow[HqRootPage._paint(id)], "a free place glows in the colour of the piece")
 	assert_true(Geometry2D.is_point_in_polygon(table.wedge_middle(2), table.wedge_outline(2)))
 	_click(table.wedge_middle(2))
 	assert_eq(g.c.doc.get(2), id, "it lies where it was put")
+	assert_eq((table.page as HqRootPage).wheel.brush.a, 0.0, "nothing is held any more")
 	assert_eq((table.page as HqRootPage).wheel.brush.a, 0.0, "nothing is held any more")
 	assert_signal_emitted(table, "picked")
 	var said: Array = get_signal_parameters(table, "picked")

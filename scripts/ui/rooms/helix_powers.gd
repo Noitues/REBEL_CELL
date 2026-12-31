@@ -31,6 +31,7 @@ func _ready() -> void:
 	_core = rig.world.core
 	_pencil = PencilSet.under(self)
 	rig.pose_changed.connect(lay)
+	rig.left_standing.connect(func() -> void: _core = null)  # the city lights it now
 
 
 ## The next choice is on `floor` of the Core (-1: none); `all`: the whole Core is in the picture.
