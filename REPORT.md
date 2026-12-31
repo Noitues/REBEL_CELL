@@ -1,6 +1,6 @@
 # Report: fight (newest first)
 
-## 31 Dec, 05:40: the lost fight, and the hub's batches 19 and 20 (d0dab7c60)
+## 31 Dec, 05:40: the lost fight, and the hub's batches 19 and 20 (29a047df4)
 
 **A lost fight in the joined game**
 - As approved (L1): the page fades off the ring, what was ours becomes theirs from the top down both sides, the hub empties, the room goes dark, the door stays shut. Then the port's loss page comes. Film: `films/lost_fight.mp4` (16 s).
@@ -21,9 +21,14 @@
 - The scripts that the lost fight and the two batches touch are green. One was red first (`test_no_bare_id_sort`, a list of times in `world_cost.gd`) and is mended.
 - **The full run has not been repeated.** The last one was on slice 1.
 
-**Question for you (nothing waits for it):** the climb at their HQ (THE GENOME CORE, batch 20) was made for the old ladder with its bridges. The port's HQ run is a street of 8 like the others. Shall it be played as a climb on the Core all the same? Until you say so it stays in the tree without a caller, and the HQ run goes down a street.
+**The run at their HQ is in the World now (29a047df4)**
+- Slice 1 had a gap I had not reported: this run (10 steps, AUTOCLAVE last) still came up on the port's own street screen. Now it goes down the street at their gate, rooms and last fight included. Stills: `films/hq_run_stills.jpg`.
+- With 10 steps the rooms of two steps stand side by side, so the lines between them are short and TARGET lies over a frame. It can be read; I left it.
+- To see it: `stage_lab.tscn -- --hq=street` (first choice), `--hq` (last fight).
 
-**Next:** the port's own raid behind a switch, then slices 2 and 3 as they come from panels and city.
+**Question for you (nothing waits for it):** batch 20 brought a climb on THE GENOME CORE for this run. It has two strands and one first room; the port's run has up to four rooms in a step and several first rooms. So it cannot be used as it is. My proposal: the street stays, and the climb is kept for later. It is in the tree without a caller.
+
+**Next:** slices 2 and 3 as they come from panels and city. The port's own raid goes behind a switch with slice 4, when J2.12's is there to take its place.
 
 ## 31 Dec, 03:50: slice 1 and the hub's batches 12 to 18 are on `claude/helper-fight` (6cd214a44)
 
