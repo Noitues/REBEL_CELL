@@ -39,6 +39,8 @@ const TICK_RIM := 0.17
 const TICK_CLEAR := 1.5
 ## Whoever stands no further than this before it (radii) is passed too.
 const TICK_REACH := 3.0
+## And its tip stays so far from the middle of the next one (radii).
+const TICK_OFF := 1.35
 const BAR_THICK := 0.24
 const BAR_WIDE := 0.8
 ## The bolt beside the bead that POWER adds, and the light of it (bead sizes).
@@ -275,7 +277,11 @@ func _tick(on: CanvasItem, u: Dictionary, at: Vector2, r: float, mates: PackedVe
 				past = on_way
 		if past == was:
 			break
-	var tip := at + d * (r * TICK_AT + past)
+	var goes := r * TICK_AT + past
+	for m in mates:  # nor does it touch the next one
+		if absf((m - at).cross(d)) < r * TICK_CLEAR and (m - at).dot(d) > past + r:
+			goes = minf(goes, (m - at).dot(d) - r * TICK_OFF)
+	var tip := at + d * goes
 	if Array(ticked).any(func(p: Vector2) -> bool: return p.distance_to(tip) < r):
 		return  # one arrow says it for all who go there
 	ticked.append(tip)
