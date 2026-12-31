@@ -22133,3 +22133,6 @@ Asked for by the orchestrator: a still of the strongest moment of JAM, BLACKOUT,
 - One other large surface for each, on its side walls (`other_wall`): tiles, ice, brick, cables, slats.
 - The door's halves have broad striped edges in the same amber in every room, and part less wide (`take.open` 0.5 -> 0.33), so that both show their part of the wheel on the way in. This takes back a point of the section of 16:32.
 - A room we have been in is green as a whole again and a band darker than one that can be chosen.
+## 2026-12-31: The table of notebooks is wood, with our symbols carved into it (designer)
+- "Table should be wood. Let's also have some etching/carving in the wood to match some of our symbols. Make them straight lines only like someone carved with a knife."
+- So wood is final; the steel and the black version go. Only our own symbols, no letters; straight cuts without a single curve; they are quiet and cannot be pressed. Comes with batch 31.
