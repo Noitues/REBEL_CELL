@@ -21783,6 +21783,12 @@ Open questions for the designer:
 - Where they are bought: on the city while the raid waits. FOR THIS RAID beside MARKET turns the hand from the people to a roadblock and the five traps, each with its price; over them
   stands how many of how many, and NOT ENOUGH CREDITS when that greys one. What is bought lies at the upper right, on the very places of the raid's own hand; a press there gives it back.
 
+## 2026-12-31: The city's map data is kept on disk, and CONTINUE does not build the city's model
+- **`BCityStore` keeps `BCitySource.city` in `user://city`**, about 210 KB a city, the newest 12. The loader asks for it on its worker; only when it is not there is the plan and model built, as before.
+- **The file's name is what it was made of:** seed and switches, every script and content file of the game, the engine, and what the two city configs hold in memory. Any change is another file, so an old
+  city can never reach new rules. Broken, cut off or foreign: built again and written over.
+- **Off for tests and tools** (`BCitySource.store` is null): only the game's loader opens it. The model is still built for a city nobody has played yet, and for the old map behind NETWORK.
+
 ## 2026-12-31: The twelve cross-trained talents say what they do
 - **"Puts one BLAST in your deck."** and so on, one card each (`FwPerkData.adds_card`), in place of "holds ... at half strength", which was the fight before this one. Page, export, import and
   `strings.csv`; the line of the old raid stays, only its own screens show it. A test compares every sentence with the card the rules add.
@@ -21796,6 +21802,8 @@ Open questions for the designer:
 - **What it does to the odds:** `tools/fw_lab/health_counts_rates.gd` plays the same street with the same dice, off and on. In 900 streets not one ended otherwise: fights are lost with the last wedge.
   With 9 for 15, or 2 health for a lost wedge, it wins 1 to 4 in a hundred less, nearly all at level 1; FIXER's health for HACKER's turns about 1 street in 100 (4 to 6 at level 1).
 - Before it goes on: the save has to say it (format 15), and the three health texts get their numbers.
+- **ECHO CHAMBER and FIRST STRIKE would then be paid for twice:** the four-wedge fight has its own price for them (your wedges start with 2 or 1 less health), beside the max health of the old
+  fight. The max-health part has to go before the switch is turned on.
 
 ## 2026-12-31: A late campaign loads in under two thirds of the time, to the same bit
 - **Two campaigns of 1,150 and 1,100 moves: 0.80 s to 0.53 s, 0.76 s to 0.45 s** (the best of eight each), 2,252 states on the way the same. The city's own model is not in it.
