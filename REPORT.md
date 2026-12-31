@@ -1,5 +1,14 @@
 # Reports of group "doors" (newest first)
 
+# doors: the mouse that plays, first find — 50f624820 (31 Dec)
+
+**In the street no room can be chosen with the mouse** (in 27 and 28 too): the empty page frame of `BGame` lies over the street and takes every press.
+Only the keys 1 to 3 worked. Mended in 50f624820, with a test that presses (red without the change, green with it). It stands on hub 8a4df26e3 + firstnight
+d4a6c74e7. `check.py pre` run, no wide run yet. Worth taking early, everybody with a mouse meets it.
+
+The tool plays headless, about one press a second: title, first night, city, a whole run with fights and home again. More seeds, raids, HQ and the end
+are running next; the list of findings follows here.
+
 # doors: for batch 27 — finished hash 96e4d0f27 (31 Dec, 11:29 UTC)
 
 One branch with everything you named: hub 814cab38e, panels 3067e4b2b, firstnight 768a3d86e.
