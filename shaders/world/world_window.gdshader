@@ -55,9 +55,11 @@ void fragment() {
 		bool on_it = fract(q.y) < 0.3 + 0.55 * box && fract(q.x) > 0.12 && box > 0.22;
 		own = on_it ? mix(own * 0.5, box > 0.8 ? vec3(0.9, 0.2, 0.4) : (box > 0.6 ? vec3(0.15, 0.6, 0.7) : vec3(0.3, 0.2, 0.15)), near) : own;
 		tone = on_it ? 0.6 : (fract(q.y) < 0.09 ? 0.2 : tone);
-	} else if (inside < 5.5) { // somebody at home
-		float who = step(abs(f.x - 0.2 - 0.6 * thing) * UV2.y, 0.13) * step(f.y, 0.5) + step(length(vec2((f.x - 0.2 - 0.6 * thing) * UV2.y, f.y - 0.6)), 0.085);
-		tone *= who > 0.5 ? 0.14 : 1.0;
+	} else if (inside < 5.5) { // small lights on a string across the room, each in its own colour
+		float n = f.x * UV2.y * 6.0, hang = 0.74 - 0.13 * sin(fract(f.x * 1.5 + thing) * 3.1416), which = ws_hash(vec2(floor(n), floor(luck * 71.0)));
+		float bulb = length(vec2(fract(n) - 0.5, (f.y - hang) * 6.0));
+		own = bulb < 0.62 ? (which < 0.4 ? vec3(1.0, 0.3, 0.5) : (which < 0.7 ? vec3(0.3, 0.9, 0.95) : vec3(1.0, 0.8, 0.3))) : own;
+		tone = bulb < 0.3 ? 1.6 : (bulb < 0.62 ? 0.7 : (abs(f.y - hang) < 0.012 ? 0.12 : tone * 0.6));
 	} else if (inside < 6.5) { // a blind, so far down
 		tone *= f.y > 0.75 * thing ? 0.5 + 0.3 * step(0.5, fract(f.y * 11.0)) * near : 1.0;
 	} else { // a neon tube on the back wall

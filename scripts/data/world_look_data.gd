@@ -61,14 +61,14 @@ const CONFIG_PATH := "res://content/config/world_look.tres"
 @export var corp_word: String = "SOLACE"
 ## The share of the pink and violet signs that stay so.
 @export var pink_share: float = 0.2
-## A front's windows: metres from one to the next (least, most), the share that is lit, the share of floors lit all along, and their lights.
+## A front's windows: metres from one to the next (least, most), the share that is lit, the share of floors lit all along, and their lights (most of a house has one of the first two).
 @export var window_gap: Vector2 = Vector2(6.5, 9.5)
 @export var window_lit: float = 0.52
 @export var window_floor: float = 0.08
 ## The least and the most of its light a lit window has, and the share of them in the house's own colour.
 @export var window_strong: Vector2 = Vector2(0.6, 1.05)
-@export var window_own: float = 0.35
-## What is behind the lit ones, in shares: bare, curtain, plants, screen, shelf, somebody, blind, a neon tube. And the share of the dark ones that is shut.
+@export var window_own: float = 0.45
+## What is behind the lit ones, in shares: bare, curtain, plants, screen, shelf, small lights on a string, blind, a neon tube. And the share of the dark ones that is shut.
 @export var window_inside: PackedFloat32Array = PackedFloat32Array([0.1, 0.2, 0.14, 0.13, 0.13, 0.12, 0.1, 0.08])
 @export var window_shut: float = 0.25
 @export var window_lights: PackedColorArray = PackedColorArray([Color(1.0, 0.6, 0.2), Color(1.0, 0.78, 0.42), Color(1.0, 0.42, 0.14), Color(0.3, 0.76, 0.95), Color(0.85, 0.92, 0.9), Color(1.0, 0.26, 0.56), Color(1.0, 0.66, 0.28), Color(0.42, 0.42, 1.0)])
@@ -94,7 +94,6 @@ const CONFIG_PATH := "res://content/config/world_look.tres"
 @export var lane_cars: int = 8
 @export var shop_throw: float = 0.55
 @export var shop_reach: float = 19.0
-@export var person_high: float = 4.0
 ## So far beyond the walls of a house whose lights are out (WorldStreet.set_front_light) the lamps are out too (metres).
 @export var fall_reach: float = 25.0
 ## How far the lamp of WorldStreet.set_front_lamp shines (metres).

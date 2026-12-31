@@ -14,7 +14,7 @@ enum Floor { EVEN, PAIRS, WIDE, TALL }
 const FLOORS := {Floor.EVEN: [2, 1.0, 1.0, 0.0], Floor.PAIRS: [2, 0.92, 1.06, 0.12], Floor.WIDE: [1, 2.5, 0.86, 0.0], Floor.TALL: [2, 0.74, 1.36, 0.0]}
 const RAIL := 0.46
 ## What is seen behind the glass (`world_window.gdshader`); a dark one may be SHUT.
-enum Inside { BARE, CURTAIN, PLANTS, SCREEN, SHELF, SOMEBODY, BLIND, TUBE, SHUT }
+enum Inside { BARE, CURTAIN, PLANTS, SCREEN, SHELF, LIGHTS, BLIND, TUBE, SHUT }
 
 ## {rect (u, up), light (Color, a = how lit), luck, inside (Inside), rail (whether one stands before it)}.
 var list: Array[Dictionary] = []
@@ -43,7 +43,7 @@ func _plan(r: Dictionary, luck: StreetR2Rng, floor_bu: float, keep: Array[Rect2]
 		return
 	cell = wide / n
 	var size := Vector2(cell * lerpf(0.5, 0.78, luck.random()), floor_bu * lerpf(0.46, 0.62, luck.random()))
-	var own := _look.window_lights[int(luck.random() * _look.window_lights.size()) % _look.window_lights.size()]
+	var own := _look.window_lights[int(luck.random() * 2.0)]  # one of the first two, the warm ones
 	var floors := int((float(r["h"]) - 0.4) / floor_bu)
 	stairs = _stairs(from, cell, n, floors, floor_bu, luck, keep)
 	var was := -1
