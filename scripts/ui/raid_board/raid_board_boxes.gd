@@ -26,10 +26,12 @@ const SCRAPES: Array[float] = [-0.6, 0.05, 0.55]
 const SCRAPE_DARK := 0.62
 ## One that comes down on machines strikes them with its low end first and hangs there on them: so high is its middle (own heights), so far it is rolled
 ## and pitched (radians). Between these seconds after the blow it falls over them, and lies so.
-const CAUGHT := Vector3(1.22, -0.62, 0.2)
-const LIES_ON := Vector3(0.56, -0.12, 0.34)
+const CAUGHT := Vector3(1.04, -0.56, 0.2)
+const LIES_ON := Vector3(0.62, -0.3, 0.3)
+## It slides so far on to the big one as it falls (own heights).
+const SLIDES_ON := 0.3
 const FALLS_OVER := Vector2(0.44, 0.56)
-const OVER_DUST := 0.4
+const OVER_DUST := 0.85
 
 ## Where what still falls throws its shadow (as `drop_box` and `drop_way` of raid_board.gdshaderinc).
 signal drops(boxes: PackedVector4Array, ways: PackedVector4Array)
@@ -202,7 +204,7 @@ func _fall(e: int, delta: float) -> void:
 		var wreck: RaidBoardWreck = q["wreck"]
 		wreck.stand(_props.world(truck_at(e)) + _props.ahead(), q["way"], _props.bulk, up <= 0.0)
 		wreck.rams(late)
-		wreck.dying(late - RaidBoardWreck.CRASHES)
+		wreck.dying(0.0 if late < RaidBoardWreck.CRASHES else INF)  # it is dead at the blow
 		if _props.low > 0.5:  # on the map it lies as it was meant to
 			var way: Vector2 = q["way"]
 			var far := RaidBoardWreck.pushes(late)
@@ -245,7 +247,7 @@ func _struck(e: int, q: Dictionary, force: float) -> void:
 		_props.debris.sparks(nose, int(SPARKS_ON * force), aside * side - way * 0.35, 0.5)
 		_props.debris.throw(nose + aside * side * high * 0.3, int(look.chunks * 0.25 * force), "RAM", aside * side)
 	if force >= 1.0:
-		_props.debris.flash(nose, 0.8)
+		_props.debris.flash(nose, 1.2)
 	q["bulge"] = force
 
 
@@ -298,7 +300,7 @@ func _fall_on(e: int, q: Dictionary, t: float, up: float) -> void:
 	var own := _box_way(e)
 	var turned := to * Basis(Vector3.BACK, pose.y) * Basis(Vector3.RIGHT, pose.z) * (to.inverse() * own)
 	node.basis = turned.scaled(Vector3.ONE * big)
-	node.position = at(e) + Vector3.UP * (pose.x * high + _height(t) * look.metre) - turned.y.normalized() * big * 0.5
+	node.position = at(e) + Vector3.UP * (pose.x * high + _height(t) * look.metre) - turned.y.normalized() * big * 0.5 - to.x * SLIDES_ON * high * shut * shut
 	_hang(q, t, up)
 	_shade(e, q)
 	if not q.has("struck") and up <= 0.0:

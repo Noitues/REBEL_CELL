@@ -76,7 +76,7 @@ lists = Dictionary[StringName, Array]({
 {"on": "read", "after": 0.1, "do": "out"}
 ],
 &"MUTINY": [
-{"on": "called", "do": "look", "behind": true, "stand": Vector2(0, 8), "look": "victim", "wide": 128.0, "at": Vector2(0.5, 0.6), "to": 0.55},
+{"on": "called", "do": "look", "behind": true, "stand": Vector2(0, 8), "look": "victim", "wide": 142.0, "at": Vector2(0.5, 0.6), "to": 0.55},
 {"on": "there", "do": "part", "what": "POINT"},
 {"on": "there", "after": 0.3, "do": "spring"},
 {"on": "turned", "after": 0.0, "do": "name"},
@@ -85,7 +85,7 @@ lists = Dictionary[StringName, Array]({
 {"on": "read", "after": 0.3, "do": "out"}
 ],
 &"MUTINY_LATER": [
-{"on": "called", "do": "look", "behind": true, "stand": Vector2(0, 8), "look": "victim", "wide": 128.0, "at": Vector2(0.5, 0.6), "to": 0.4},
+{"on": "called", "do": "look", "behind": true, "stand": Vector2(0, 8), "look": "victim", "wide": 142.0, "at": Vector2(0.5, 0.6), "to": 0.4},
 {"on": "there", "do": "part", "what": "POINT"},
 {"on": "there", "after": 0.2, "do": "spring"},
 {"on": "turned", "after": 0.0, "do": "name"},
@@ -197,7 +197,9 @@ numbers = Dictionary[StringName, float]({
 &"AIM_BENT": 0.22,
 &"FIRE_AFTER": 0.06,
 &"FIRE_LASTS": 2.1,
-&"FIRE_BIG": 0.55,
+&"FIRE_BIG": 0.3,
+&"FIRE_ENDS": 0.8,
+&"LOOP_BEHIND": 0.45,
 &"KICK_EVERY": 0.16,
 &"SPARK_EVERY": 0.22,
 &"SHIELD_COMES": 0.15,

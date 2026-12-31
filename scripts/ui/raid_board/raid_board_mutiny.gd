@@ -22,7 +22,6 @@ var _near: Array[int] = []  # those round the star, the nearest first
 var _rest_of: Array[int] = []  # the others, the nearest first
 var _spared := 0.0  # so many of the windows round it are lit in the dark
 var _spared_at := Vector2.ZERO
-var _steps: Dictionary = {}  # unit id -> its dust so far
 var _ahead: Dictionary = {}  # unit id -> the way (city) it was going
 var _sparked := 0  # how many showers of sparks have flown off it
 var _shield: RaidBoardShield
@@ -53,7 +52,7 @@ func _end() -> void:
 	_near.clear()
 	_rest_of.clear()
 	_ahead.clear()
-	_steps.clear()
+	view.stage.props.unseen = -1
 	_sparked = 0
 	_broke = false
 	if _shield != null and view.stage.near() <= 0.01:  # its shards lie there as long as the camera is down
@@ -207,6 +206,7 @@ func advance(delta: float) -> void:
 	_t += delta
 	_shields()
 	_shoot()
+	view.stage.props.unseen = int(view.what().get("corner", -1)) if view.at_event() else -1  # no sign before it
 	if view.stage.near() <= 0.01 and _t > float(_hears.values().max()) + 1.0:
 		_end()
 
@@ -231,8 +231,8 @@ func _shoot() -> void:
 			_broke = true
 			var way := (to - from).normalized()
 			view.stage.props.debris.flash(to, _n(&"SHIELD_FLASH"), view.look.lamp)
-			figures.hit(_star, to, way, 1.0, true, way - figures.facing.z * _n(&"PLATE_BEHIND"))
-	view.stage.gunfire.shoot(_near[0], from, to, left, high * _n(&"FIRE_BIG"), figures.facing)
+			figures.hit(_star, middle - way * high * STRUCK_AT, way, 1.0, true, way - figures.facing.z * _n(&"PLATE_BEHIND"))
+	view.stage.gunfire.shoot(_near[0], from, to, left, high * _n(&"FIRE_BIG"), figures.facing, false, high * _n(&"FIRE_ENDS"))
 	if since >= _sparked * _n(&"SPARK_EVERY"):
 		_sparked += 1
 		view.stage.props.debris.sparks(to, SPARKS, (from - to).normalized(), _n(&"SPARK_FAN"))
@@ -246,13 +246,30 @@ func takes(what: StringName) -> bool:
 	return what == RUNS and _t < INF
 
 
-## The loop holds the star alone: the shot comes into it from outside.
+## No lamp post before the commander: it stands on wide legs, and is thrown back.
+func keeps_clear() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	if _star < 0 or not view.at_event() or not view.marks.spots().has(_star):
+		return out
+	var at: Vector2 = view.marks.spots()[_star]
+	var side := _seen_along(_ahead.get(_star, Vector2.RIGHT)).orthogonal() * view.look.body_high * view.look.low_bulk
+	for share: float in [-1.4, -0.7, 0.7]:
+		out.append(at + side * share)
+		out.append(at - side * share)
+	return out
+
+
+## The loop holds the star and who shoots at it.
 func loop_round(combo: Dictionary) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	if combo["word"] != WORD or _star < 0 or _near.is_empty() or not view.at_event():
 		return out
 	if view.marks.spots().has(_star):
 		out.append_array(all_of(_star))
+		out.append_array(all_of(_near[0]))
+		if view.marks.spots().has(_near[0]):  # and what it has on its back
+			var first: Vector2 = (view.marks.spots()[_near[0]] as Vector2) + (view.marks._crept.get(_near[0], Vector2.ZERO) as Vector2)
+			out.append(first + (first - (view.marks.spots()[_star] as Vector2)).normalized() * view.look.body_high * view.look.low_bulk * _n(&"LOOP_BEHIND"))
 	return out
 
 
@@ -293,11 +310,6 @@ func _turns_on(id: int, q: Dictionary, since: float) -> void:
 		var on := (way[way.size() - 1] - way[way.size() - 2]).normalized()
 		var aside := on.orthogonal() * _n(&"AIM_ASIDE") * (1.0 if i % 2 == 0 else -1.0)
 		at = RaidBoardMarks.along(way, far * share) + (spot - way[0]).lerp(aside, share)
-		if far > 0.0:
-			var steps := floori(far * share / _n(&"WAKE_EVERY"))
-			if steps > int(_steps.get(id, 0)):
-				_steps[id] = steps
-				view.stage.props.debris.dust(Vector3(at.x, 0.0, at.y) * view.look.metre, _n(&"WAKE"))
 	q["at"] = at
 	q["look"] = (star + (view.marks._crept.get(_star, Vector2.ZERO) as Vector2) - at).normalized()
 	q["torch"] = q["look"]

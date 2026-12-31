@@ -20,11 +20,18 @@ const BIG_FACES := -0.3
 ## The end of the container strikes it there (own heights, as the container lies), clear of its sign.
 const BIG_STRUCK := Vector3(0.5, 0.36, -0.05)
 ## Where they stand: to the right of its middle, and out to the camera (own heights).
-const BIG_AT := Vector2(-0.97, 0.12)
+const BIG_AT := Vector2(-1.05, 0.14)
 const BIG_ENDS := Vector2(-1.13, 0.46)
 const CHEST_AT := Vector2(0.3, 0.3)
 const FAR_AT := Vector2(0.08, -0.4)
 const LOOP_PAST := 0.45
+## The loop goes over the top of a container that is so high (own heights).
+const LOOP_OVER := 1.0
+## Foam is blown off the road so far round one that comes down on machines (own heights), under this name.
+const BARE := 3.6
+const BLOWN := &"crush"
+## Who stands behind the truck is so dark: the truck is what is looked at.
+const BEHIND_IT := 0.62
 ## Sparks fly from the truck at these seconds after the blow.
 const SPARKS: Array[float] = [1.1, 1.5]
 
@@ -71,7 +78,8 @@ func loop_round(combo: Dictionary) -> PackedVector2Array:
 	var e := int(combo["street"])
 	if e >= 0 and boxes.down.has(e) and boxes.down[e].has("on") and view.at_event():  # the big one beside it too
 		var lies: Basis = boxes.down[e]["on"]
-		return boxes.ends(e) + PackedVector2Array([_by(e, lies, BIG_ENDS.x - LOOP_PAST, BIG_ENDS.y), _by(e, lies, CHEST_AT.x, CHEST_AT.y + LOOP_PAST)])
+		var over := Vector2(lies.z.x, lies.z.z) * view.look.body_high * view.look.low_bulk * -LOOP_OVER
+		return boxes.ends(e) + PackedVector2Array([boxes.ends(e)[0] + over, boxes.ends(e)[1] + over, _by(e, lies, BIG_ENDS.x - LOOP_PAST, BIG_ENDS.y), _by(e, lies, BIG_ENDS.x, BIG_ENDS.y + LOOP_PAST), _by(e, lies, CHEST_AT.x, CHEST_AT.y + LOOP_PAST)])
 	if e < 0 or not boxes.down.has(e) or not boxes.down[e]["bars"]:
 		return PackedVector2Array()
 	var out := boxes.ends(e)
@@ -150,6 +158,14 @@ func _pin(before: Dictionary, e: int) -> void:
 		pins[who["far"][i]] = {"at": at, "high": -LIES_HIGH, "basis": Basis(lies.x, -PI * 0.5) * lies, "flat": 1.0, "falls": falls, "first": {"at": at, "high": 0.0, "basis": lies, "flat": 0.6}}
 
 
+func stands(units: Dictionary, _delta: float) -> void:
+	if _box < 0 or not view.at_event() or not view.stage.props.boxes.down.has(_box) or not view.stage.props.boxes.down[_box]["bars"]:
+		return
+	for id: int in units:
+		if not view.stage.figures.wrecks.has(id):
+			units[id]["dim"] = BEHIND_IT
+
+
 ## The blow is a light, and the truck throws sparks for a while.
 func advance(delta: float) -> void:
 	if _box < 0:
@@ -157,11 +173,16 @@ func advance(delta: float) -> void:
 	var boxes := view.stage.props.boxes
 	if view.stage.near() < 0.5 or not boxes.down.has(_box):
 		_box = -1
+		view.stage.effects.carve_none(BLOWN)
 		return
 	var was := _t
 	_t += delta
 	if was < 0.0 and _t >= 0.0:
 		view.stage.strike(boxes.spot(_box), view.look.number(&"DROP_LIGHT"), view.look.impact, view.look.number(&"STRIKE_FADES"))
+	if was < 0.0 and _t >= 0.0 and boxes.down[_box].has("on"):
+		var along: Vector3 = (boxes.down[_box]["on"] as Basis).x
+		var half := Vector2(along.x, along.z).normalized() * view.look.body_high * view.look.low_bulk
+		view.stage.effects.carve(BLOWN, boxes.spot(_box) - half * 1.6, boxes.spot(_box) + half * 0.8, BARE * view.look.body_high * view.look.low_bulk)
 	if boxes.down[_box]["bars"] and _sparked < SPARKS.size() and _t >= SPARKS[_sparked]:
 		var way: Vector2 = boxes.down[_box]["way"]
 		var at := boxes.spot(_box) - way * view.look.box_size.z * view.look.low_bulk * 0.55
