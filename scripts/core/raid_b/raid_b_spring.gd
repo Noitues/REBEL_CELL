@@ -89,6 +89,7 @@ static func _use_up(s: RaidBState, t: RaidBTrap, keep: bool) -> int:
 	deed.twin = t.twin
 	deed.who = t.who
 	deed.place = t.place
+	deed.bought = t.bought
 	var id := RaidBCombos.began(s, deed)
 	if t.wired:
 		s.traps = RaidBTraps.changed(s.traps, func(q: RaidBTrap) -> RaidBTrap: return q.set_again(s.rules.at_rank(s.rules.wire_cool, s.rank("WIRES"))) if q == t else q)

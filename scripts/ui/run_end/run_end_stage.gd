@@ -200,7 +200,7 @@ func _rest() -> void:
 	_playing = false
 	_asked = true
 	seek(_look.length(_row()))
-	HeatPoster.remember(_heat_before())  # the city counts from the old Heat
+	HeatPoster.remember(heat_before())  # the city counts from the old Heat
 	rested.emit()
 
 
@@ -439,8 +439,8 @@ func _build_words() -> void:
 	gauge = CityHeatLine.new(load(CityViewLookData.CONFIG_PATH) as CityViewLookData)
 	gauge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	gauge.lines.assign(_heat.get("marks", []))
-	gauge.heat = _heat_before()
-	gauge.add = int(_heat.get("to", 0)) - _heat_before()
+	gauge.heat = heat_before()
+	gauge.add = int(_heat.get("to", 0)) - heat_before()
 	gauge.drawn = 1.0  # it does not count here: this run's part hangs on it hatched, and the city fills it
 	gauge.next = int(_heat.get("max", 100))
 	for line in gauge.lines:
@@ -488,7 +488,7 @@ func _seek_words() -> void:
 
 
 ## The Heat the city last showed (a run that cooled us shows the new one: there is nothing to pay).
-func _heat_before() -> int:
+func heat_before() -> int:
 	return mini(int(_heat.get("from", 0)), int(_heat.get("to", 0)))
 
 

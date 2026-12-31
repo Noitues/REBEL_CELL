@@ -11,6 +11,8 @@ var street: int = -1
 var who: String = ""
 var place: int = -1
 var twin: bool = false
+## A trap that was bought for this raid.
+var bought: bool = false
 var wall: String = ""
 
 

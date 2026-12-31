@@ -80,6 +80,7 @@ const FACE_Y := 26.0
 const UP_RULE_Y := 170.0
 const UP_TOP := 192.0
 const UP_ROW_H := 32.0
+const UP_TEXT_Y := 21.0  ## the bonus under the name
 const UP_BTN_W := 150.0
 ## CO2-b5: the lettering of the implant UPGRADE stickers (px at 1280 x 720), small enough for their column.
 const UP_PX := 10.0
@@ -148,7 +149,7 @@ func _rebuild() -> void:
 	_roll_cells.clear()
 	var c: BCampaignState = gs.c
 	var op: BOperativeState = gs.ss.runner()
-	if c.screen == BCampaignState.SCREEN_SAFE:
+	if c.screen == BCampaignState.SCREEN_SAFE and not bool(get_meta(&"room_behind", false)):  # else the World's room looks out on it
 		_facade()
 	if c.screen == BCampaignState.SCREEN_SAFE:
 		_shop(c.offer, op)
@@ -579,19 +580,19 @@ func _up_row(k: String, w: float) -> Control:
 	row.add_child(die)
 	ImplantChipDress.dress(die, Rect2(Vector2.ZERO, die.size), d, false)  # PRT1 item 3: the masking-tape tags under the letter
 	var tx: float = die.size.x + UiTheme.SP_S
-	var nm := BRewardLook.text(implant_name(k), Palette.display(), UiTheme.font_px(UiTheme.CAPTION) + 1, Palette.TEXT_HI)
+	var nm := BRewardLook.text(implant_name(k), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI)
 	nm.position = Vector2(tx, 0)
 	row.add_child(nm)
 	var carrier: String = BCarrierLine.owned(gs, k)  # AV1 (SV1): the carrier under the bonus
-	var bonus := BRewardLook.text((TextDb.t(d, "plus") if d != null else "") + ("\n" + carrier if carrier != "" else ""), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION) - 2, Palette.TEXT_MID)
+	var bonus := BRewardLook.text((TextDb.t(d, "plus") if d != null else "") + ("\n" + carrier if carrier != "" else ""), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI)
 	# CO2-b2: the bonus wraps whole in the room left of the button (it ran under the price tag); the row grows to fit
 	var bw: float = w - tx - UP_BTN_W - UiTheme.SP_S
-	var bpx: int = UiTheme.font_px(UiTheme.CAPTION) - 2
-	var bh: float = Palette.mono().get_multiline_string_size(bonus.text, HORIZONTAL_ALIGNMENT_LEFT, bw, bpx).y
+	var bpx: int = UiTheme.font_px(UiTheme.CAPTION)
+	var bh: float = Palette.body().get_multiline_string_size(bonus.text, HORIZONTAL_ALIGNMENT_LEFT, bw, bpx).y
 	bonus.autowrap_mode = TextServer.AUTOWRAP_WORD
-	bonus.position = Vector2(tx, UP_ROW_H * 0.5)
+	bonus.position = Vector2(tx, UP_TEXT_Y)
 	bonus.size = Vector2(bw, bh)
-	row.custom_minimum_size.y = maxf(UP_ROW_H, UP_ROW_H * 0.5 + bh + UiTheme.SP_XS)
+	row.custom_minimum_size.y = maxf(UP_ROW_H, UP_TEXT_Y + bh + UiTheme.SP_XS)
 	row.add_child(bonus)
 	# CO2-b7: the verb is the sticker, its price a kraft tag beside it (a value that changes never sits on a sticker)
 	var tag := KraftTag.new((tr("$%d") % PriceRules.hag(gs.c, PriceRules.implant_up_price(gs.c, gs.K))).to_upper(), absi(k.hash()),

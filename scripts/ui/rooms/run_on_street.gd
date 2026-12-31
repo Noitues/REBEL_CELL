@@ -10,7 +10,7 @@ var tier := 1
 ## Where in the city its site lies (`CityCampaign.place_of`): (the city's place, which stretch of its street, from 0).
 var place := Vector2i(CityViewModel.NOWHERE, 0)
 var corp := ""
-## The run at their HQ: its street is the one at their gate.
+## The run at their HQ: its street is the one that runs at THE GENOME CORE.
 var at_their_hq := false
 ## {nodes: [{id, layer, index, type, elite}], edges: [{a, b}]}; ids are strings.
 var graph: Dictionary = {}
@@ -50,7 +50,7 @@ static func of(s: BCampaignSession) -> RunOnStreet:
 			r.options.append(str(n.id))
 	for o in s.c.crew:
 		if o.id == st.op:
-			r.who = {"class_id": StringName(o.cls.to_lower()), "name": o.cs}
+			r.who = {"class_id": BHqLook.CLASS_BUST.get(o.cls, &""), "name": o.cs}
 	if st.boss:
 		r._read_boss(s)
 	return r

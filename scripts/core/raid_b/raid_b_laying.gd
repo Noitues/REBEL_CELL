@@ -53,7 +53,7 @@ static func trap(s: RaidBState, n: int, kind: String) -> String:
 	var out := n >= 0 and n < s.map.zone.size() and s.map.zone[n] != RaidBHold.YOURS
 	var free: bool = s.radio > 0 and out and s.map.zone[n] == RaidBHold.DMZ and (s.kit.get(kind, 0) > 0 or RaidBCrew.kinds(s).has(kind))
 	if s.hand_traps < 1 and not free:
-		return "You held no trap back." if run else "No trap left to set. Click a new one to take it back."
+		return "You held no trap back when you planned: only those you did not lay then can go up now." if run else "No trap left to set. Click a new one to take it back."
 	var no := no_trap(s, n, kind)
 	if no != "":
 		return no
@@ -146,7 +146,7 @@ static func rearm(s: RaidBState, n: int) -> String:
 	if s.skill != "FIXER" and (not s.is_last() or RaidBCrew.on_duty(s, "FIXER").is_empty()):
 		return "This trap is sprung."
 	if can_mend(s) and RaidBTalents.owns(s, _mender(s, n), "HAGGLE"):
-		return "HAGGLER: this FIXER turns a ready trap into another kind instead."
+		return "HAGGLER: this FIXER makes no trap ready."
 	if not can_mend(s):
 		return _FIXED if s.phase == Phase.RUN else "Not now."
 	if not sprung(s).has(n):
@@ -170,6 +170,8 @@ static func rearm(s: RaidBState, n: int) -> String:
 		s.kit[t.kind] += 1
 		s.hand_traps += 1
 		s.bag = s.bag + ([RaidBPiece.new(t.kind, t.who, NONE)] as Array[RaidBPiece])
+		if t.bought:
+			_add_spare(s, t.kind, 1)
 		s.live_hand += 1
 		RaidBTalents.note(s, "W_FOREMAN", "back in hand", n)
 	s.forget(n)
@@ -277,26 +279,6 @@ static func aim(s: RaidBState, n: int, to: int) -> String:
 	return ""
 
 
-## HAGGLER: turns the ready trap on corner `n` into another kind, once a raid, instead of making one ready.
-static func retool(s: RaidBState, n: int, kind: String) -> String:
-	if s.phase != Phase.RUN:
-		return "Only while they walk."
-	if not can_mend(s):
-		return _FIXED
-	var t := RaidBTraps.at(s, n)
-	if t == null or t.cool or t.wired or not RaidBTalents.owns(s, _mender(s, n), "HAGGLE"):
-		return "No ready trap here for a HAGGLER."
-	if not s.kit.has(kind):
-		return "No such trap."
-	if kind == t.kind:
-		return "It is one already."
-	_swap(s, t, t.turned_into(kind))
-	RaidBTalents.note(s, "HAGGLE", "now " + s.rules.trap_titles[kind], n)
-	s.forget(n)
-	_has_mended(s, n)
-	return ""
-
-
 ## A trap comes back to the hand, to whoever brought it.
 static func to_hand(s: RaidBState, kind: String, who: String, place: int) -> void:
 	s.kit[kind] += 1
@@ -323,6 +305,8 @@ static func _take_back(s: RaidBState, old: RaidBTrap) -> String:
 		s.radio += 1
 	else:
 		to_hand(s, old.kind, old.who, old.place)
+		if old.bought:
+			_add_spare(s, old.kind, 1)
 		if s.map.zone[old.corner] != RaidBHold.YOURS and not s.sites.has("RADIO") and not old.over and not s.old_traps.has(old.corner):
 			s.outside = maxi(0, s.outside - 1)
 	s.traps = s.traps.filter(func(t: RaidBTrap) -> bool: return t != old)
@@ -344,8 +328,10 @@ static func _from_hand(s: RaidBState, t: RaidBTrap) -> void:
 		for i in s.own.size():
 			if t.place < 0 and s.own[i][t.kind] > 0 and RaidBCrew.place_now(s, i) == here:
 				t.place = i
+	var brought := t.place >= 0
 	for i in s.bag.size():
 		if s.bag[i].kind == t.kind and s.bag[i].place == t.place:
+			brought = true
 			t.who = s.bag[i].who
 			var bag := s.bag.duplicate()
 			bag.remove_at(i)
@@ -353,8 +339,21 @@ static func _from_hand(s: RaidBState, t: RaidBTrap) -> void:
 			break
 	if t.place >= 0:
 		_add_own(s, t.place, t.kind, -1)
+	var loose := s.kit[t.kind]
+	if s.is_last():
+		for q in s.own:
+			loose -= int(q[t.kind])
+	if not brought and int(s.spare_traps.get(t.kind, 0)) >= loose:
+		t.bought = true
+		_add_spare(s, t.kind, -1)
 	s.kit[t.kind] -= 1
 	s.hand_traps -= 1
+
+
+static func _add_spare(s: RaidBState, kind: String, n: int) -> void:
+	var left := s.spare_traps.duplicate()
+	left[kind] = int(left.get(kind, 0)) + n
+	s.spare_traps = left
 
 
 static func _add_own(s: RaidBState, i: int, kind: String, n: int) -> void:
