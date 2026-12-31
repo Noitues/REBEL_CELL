@@ -22290,3 +22290,5 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - Guided fight: a play's line goes over its card to the one wedge that is meant; the last line points at a wedge of theirs, not at the count; the mouse stands at the new card, touches it, and comes only when the lines are read.
 - While a card is held in free play the guide says nothing (SKIP GUIDE stays). In a forced step note and line stay, they say where the held card goes.
 - Wedges where a RANGE changes nothing have no outline and are less dark than those it cannot go on.
+- After a second hour with Ursa: the note stands right of the wheel for the needle, a wedge that was taken and DEFEND, left of it for what is theirs; its line goes to the matching wedge nearest to it. The needle's line points at the needle over the wedge the next line speaks of, no longer always at the top one.
+- FOR THIS RAID: how many roadblocks and traps are bought, and NOT ENOUGH CREDITS, stand right of the cards; before, they lay under the signs HQ, MARKET and CREW.

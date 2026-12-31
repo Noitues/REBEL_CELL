@@ -23,7 +23,7 @@ func test_the_guide_note_fits_every_line_of_the_guide_and_sits_in_its_rect() -> 
 	assert_true(g.skip_button.visible)
 	assert_eq(g.sticker.get_rect(), g.from_rect, "the hit area is the note's rect")
 	for at: String in ["wheel", "card", "send", "forecast", "taken", "corp", "defend"]:
-		var rect: Rect2 = FwGuideOverlay._rect_for(at)
+		var rect: Rect2 = FwGuideOverlay.rect_for(at)
 		for w: String in FwGuideOverlay.words():
 			g.from_rect = rect
 			g.line = TextDb.ui(w, w)

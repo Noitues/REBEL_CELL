@@ -318,6 +318,10 @@ func test_a_mouse_teaches_the_right_press_at_the_first_new_card_until_it_was_don
 	var g := scr.guide
 	for i in 2:
 		assert_false(g.mouse.visible, "not while a step is forced")
+		if i == 1:
+			var on := c.state.pos(int(FwGuide.step(c.state, c.content)["i"]), c.content.cfg)
+			assert_true(on in c.content.cfg.needles)
+			assert_eq(g.tip, FwGuideModel.wedge_point(on, scr.view.overlay.centre, scr.view.overlay.r1 + FwGuideModel.NEEDLE_R_PAD), "the needle over the wedge the next line speaks of")
 		c.play(_h(c.state, "AMP"), 3)
 		c.send_it()
 	while FwGuideModel.new_card(c.state, c.content) < 0 and c.outcome() == "" and c.state.turn < 9:

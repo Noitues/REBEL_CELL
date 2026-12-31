@@ -1,12 +1,16 @@
 class_name RaidPieces
 extends Control
-## Buying for the raid that waits, on the city: the hand holds roadblock and traps instead of the people (`goods`), over them stands how many there may be,
+## Buying for the raid that waits, on the city: the hand holds roadblock and traps instead of the people (`goods`), beside them stands how many there may be,
 ## and what is bought lies where the hand of the raid will lie. It shows and asks; the rules are `RaidBBag`.
 
 ## A move of the campaign: a piece on the pile is given back.
 signal intent(id: String)
 
-const OF := "%d OF %d"
+const COUNTS: Array[String] = ["ROADBLOCKS %d OF %d", "TRAPS %d OF %d"]
+## The lines beside the hand: how far to the right of its last card, the last one's foot from the lower edge, and from line to line (px).
+const BESIDE := 10.0
+const FOOT := 14.0
+const LINE := 24.0
 ## How far over the hand the note of a card ends (px): the row of HQ, MARKET and CREW is between them.
 const TIP_OVER := 76.0
 
@@ -96,17 +100,25 @@ func _explain() -> void:
 	tip.position = Vector2(maxf(card.position.x, RaidBoardTip.GAP), _view.look.hand_at.y - TIP_OVER - tip.size.y)
 
 
-## Over the roadblock and over the traps: how many are bought of how many, and why no more when it is for want of credits.
+## How many are bought of how many, and why no more when it is for want of credits.
+func lines() -> PackedStringArray:
+	var kinds := RaidBBag.kinds()
+	var out := PackedStringArray()
+	for k in COUNTS.size():
+		out.append(COUNTS[k] % [RaidBBag.count_of_sort(gs, kinds[k]), RaidBBag.most(kinds[k])])
+	if kinds.any(func(q: String) -> bool: return RaidBBag.why(gs, q) == RaidBShop.WHY_POOR):
+		out.append(RaidBShop.WHY_POOR.trim_suffix(".").to_upper())
+	return out
+
+
+## Where the first of `many` lines begins: right of the last card, clear of the signs over the hand.
+func lines_at(many: int) -> Vector2:
+	return Vector2(_view.look.hand_at.x + RaidBoardView.CARDS.size() * _view.look.hand_step + BESIDE, size.y - FOOT - (many - 1) * LINE)
+
+
 func _draw() -> void:
 	if gs == null or not _view.choice.market:
 		return
-	var look := _view.look
-	var kinds := RaidBBag.kinds()
-	for k in 2:
-		var kind := kinds[k]
-		var at := look.hand_at + Vector2(k * look.hand_step, -look.pieces_over)
-		var words := OF % [RaidBBag.count_of_sort(gs, kind), RaidBBag.most(kind)]
-		CityViewSigns.words(self, words, at, look.text_name, Palette.TEXT_HI)
-		if k == 1 and kinds.any(func(q: String) -> bool: return RaidBBag.why(gs, q) == RaidBShop.WHY_POOR):
-			at.x += Palette.display().get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, look.text_name).x + look.text_name
-			CityViewSigns.words(self, RaidBShop.WHY_POOR.trim_suffix(".").to_upper(), at, look.text_name, Palette.STICKER_SAFE)
+	var says := lines()
+	for i in says.size():
+		CityViewSigns.words(self, says[i], lines_at(says.size()) + Vector2(0.0, i * LINE), _view.look.text_name, Palette.TEXT_HI if i < COUNTS.size() else Palette.STICKER_SAFE)
