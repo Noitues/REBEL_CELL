@@ -136,16 +136,35 @@ extends Resource
 @export var offer_price := Vector2(0.72, 0.8)
 @export var offer_step := Vector2(152, 122)
 @export_range(0.0, 1.0) var sold_ink := 0.45
-## The pieces for one raid: how much larger than in the raid's hand, how far apart the cards lie, where the price stands from a card's corner, and how far over the page's foot the numbers start.
+## The pieces for one raid: how much larger than in the raid's hand, how far apart the cards lie, where the price stands from a card's corner.
 @export var piece_grow := 1.45
 @export var piece_step := Vector2(148, 194)
 @export var piece_price := Vector2(46, 150)
-@export var pieces_foot := 118.0
-## The raid upgrades we carry: from one to the next, and where their words start.
-@export var upgrade_row := 124.0
-@export var upgrade_words := 72.0
-## How far words keep from the page's outer edge.
-@export var page_edge := 52.0
+## What is bought lies in its place on the right page: where the places start, from the roadblocks to the traps, and the word over a row from its places.
+@export var places_at := Vector2(56, 140)
+@export var places_row := 224.0
+@export var places_word := -32.0
+## The raid upgrades we carry as patches of cloth: where they start, how far apart, how large, how askew.
+@export var patches_at := Vector2(40, 116)
+@export var patches_across := 2
+@export var patch_step := Vector2(214, 246)
+@export var patch := Vector2(184, 176)
+@export var patch_turns := PackedFloat32Array([-2.0, 1.6, 1.2, -1.8])
+@export var patch_seam := 9.0
+@export_range(0.0, 1.0) var patch_weave := 0.3
+@export var patch_sign := 44.0
+@export_range(0.0, 1.0) var patch_sign_down := 0.41
+## A stitch for a rank: how long and thick, the gap between two, how far over the lower edge.
+@export var patch_stitch := Vector2(38, 11)
+@export var patch_stitch_gap := 12.0
+@export var patch_stitch_up := 32.0
+## What the city does for HQ, each on a card: where the first starts, to the next, the card, the free paper in it, its tape, one stroke of Heat.
+@export var services_at := Vector2(62, 146)
+@export var service_row := 262.0
+@export var service := Vector2(376, 104)
+@export var service_pad := Vector2(20, 18)
+@export var service_tape := 84.0
+@export var service_step := 15.0
 
 @export_group("Desk")
 ## What the notebooks lie on: the dark tagged boards, old wood or brushed steel.

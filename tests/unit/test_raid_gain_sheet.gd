@@ -72,6 +72,17 @@ func test_war_chest_sells_for_one_raid_and_shows_what_we_carry() -> void:
 			assert_false(gone in words, "%s: %s" % [leaf.title(), gone])
 		if leaf is HqChestPieces:
 			assert_eq(leaf.buttons.size(), RaidBBag.kinds().size())
+			assert_eq(right.find_children("Free_*", "", true, false).size(), 5, "a place for each of 3 roadblocks and 2 traps")
+			assert_true(g.move("raid_buy:WALL")["ok"])
+			for n in right.get_children():
+				n.free()
+			leaf.lay(left, right)
+			assert_eq(right.find_children("Free_*", "", true, false).size(), 4, "what is bought lies in its place")
+			assert_true(leaf.buttons.has("raid_back:WALL"), "and goes back with a press")
+		else:
+			var patch := left.find_child("Patch_" + String(g.c.raid_b.upgrades[0]), true, false) as UpgradePatch
+			assert_eq([patch.rank, patch.ranks], [1, 3], "one stitch sewn, two to come")
+			assert_true(leaf.buttons.has("shop:hq") and leaf.buttons.has("shop:heat"))
 	g.old_raid_out = false
 	assert_eq(HqChestPage.leaves_of(g).size(), 3, "a campaign of the old raid keeps its leaves")
 

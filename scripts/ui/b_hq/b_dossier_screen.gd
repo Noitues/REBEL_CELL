@@ -32,9 +32,13 @@ const SEC_GAP := 8.0
 const SEC_RAISE := 8.0
 ## The silhouette of a not-yet-met entry: its ink (the page's pen, dim), the word on it, and the tint of a SEEN-only entry.
 const UNKNOWN_WORD := "???"
-const UNKNOWN_A := 0.78
+## The empty frame of an entry not met: its rim, how much darker its pane, the pencil's lines and how far apart, its shadow.
+const UNKNOWN_RIM := 7.0
+const UNKNOWN_DARK := 0.12
+const UNKNOWN_LINES := 0.45
+const UNKNOWN_STEP := 9.0
+const UNKNOWN_SHADOW := 0.35
 const SEEN_DARKEN := 0.2
-const UNKNOWN_WORD_A := 0.85
 ## The OUR CELL / INCIDENT REPORTS lines (px).
 const LINE_PX := 20
 ## PCW1: the OUR CELL doctrine wheel's side (px, at most).
@@ -53,13 +57,25 @@ const PAGE_PAD := Vector2(22.0, 14.0)
 const HEAD_H := 44.0
 const FOOT_H := 40.0
 ## One entry's cell by kind (px): a photo / sticker needs height for its name, a post-it and a chip are low.
-const CELL_PHOTO := Vector2(180.0, 290.0)
+## A class: across the page, two on each. With the old raid out its jobs stand beside the photo: a print for each trap it brings, then one for each family of
+## cards it may fight with; their places from the cell's corner.
+const CELL_PHOTO := Vector2(388.0, 218.0)
+const CLASS_JOBS_X := 138.0
+const CLASS_RAID := Vector2(112.0, 72.0)
+const CLASS_FIGHT := Vector2(76.0, 56.0)
+const CLASS_ROW := 102.0
+const CLASS_GAP := 8.0
+const CLASS_WORD_PX := 15
+## The crew in OUR CELL: a photo's width, and from one to the next.
+const MATE_W := 108.0
+const MATE_STEP := Vector2(134.0, 196.0)
+const MATES_ACROSS := 3
 const CELL_STICKER := Vector2(150.0, 140.0)
 const CELL_POST := Vector2(150.0, 104.0)
 ## KVG6: a weapon's cell: the NF34-38 sticker scaled down and taped on the page, the post-it kept for the handwritten note.
 const CELL_CHIP := Vector2(196.0, 212.0)
 ## The photo's width, the sticker's box, the post-it's size inside its cell, the chip's die (px), the rule post-it's width.
-const PHOTO_W := 140.0
+const PHOTO_W := 122.0
 const STICKER_BOX := Vector2(132.0, 96.0)  # PNC1 (2.5): the fight hand's sticker box (BFightView.CARD) at 1.12, so the die-cut is not stretched
 const POST_SIZE := Vector2(142.0, 94.0)
 ## A weapon or a machine: its name and its numbers, readable without the pointer.
@@ -556,14 +572,14 @@ func _entry(r: Dictionary, idx: int, origin: Vector2, c: Vector2) -> Control:
 	match kind:
 		KIND_OPERATIVES:
 			var ph: Control = NotebookPieces.photo(String(r["id"]).to_upper(), String(r["name"]), String(r["name"]).to_upper(), PHOTO_W, idx, tilt)
-			ph.position = Vector2((c.x - ph.size.x) * 0.5, 4.0)
+			ph.position = Vector2(2.0, 10.0)
 			cell.add_child(ph)
-			var y: float = ph.position.y + ph.size.y + 2.0
-			for ln in [String(r["kind"]), brief_to(String(r["text"]), NOTE_CHARS)].filter(func(words: String) -> bool: return words != ""):
-				var note: Label = NotebookPieces.pen(ln, 14, c.x - 16.0)
-				note.position = Vector2(8.0, y)
+			if gs.old_raid_out and gs.fw_perks():
+				_class_jobs(cell, String(r["id"]))
+			else:
+				var note: Label = NotebookPieces.pen(brief_to(String(r["text"]), NOTE_CHARS), CLASS_WORD_PX, c.x - CLASS_JOBS_X)
+				note.position = Vector2(CLASS_JOBS_X, 24.0)
 				cell.add_child(note)
-				y += note.size.y + 2.0
 		KIND_STICKERS:
 			var d: BCardData = gs.K.cards.get(String(r["id"])) as BCardData
 			if idx % 4 == 1:
@@ -613,6 +629,32 @@ func _entry(r: Dictionary, idx: int, origin: Vector2, c: Vector2) -> Control:
 	if kind == KIND_IMPLANTS:
 		cell.move_child(hit, 0)  # PNC1 (2.6): behind the post-its, so a "1/2" flip arrow takes its own press
 	return cell
+
+
+## What class `cls` does in a raid, and under it what it may do in a fight. One sign a row: the row is the job.
+func _class_jobs(cell: Control, cls: String) -> void:
+	var traps := (load(RaidBData.CONFIG_PATH) as RaidBData).class_of(cls).brings
+	var raids := PackedStringArray()
+	for k in traps:
+		if not raids.has(k):
+			raids.append(k)
+	if raids.is_empty():
+		raids.append(JobPrint.AGAIN)
+	var y := 8.0
+	for row: Array in [[JobPrint.RAID, raids, CLASS_RAID], [JobPrint.FIGHT, JobPrint.fights_of(cls), CLASS_FIGHT]]:
+		var x := CLASS_JOBS_X
+		var one: Vector2 = row[2]
+		for i in (row[1] as PackedStringArray).size():
+			var job := JobPrint.new(row[0], row[1][i], one, [-1.2, 1.0, -0.6][i % 3])
+			job.position = Vector2(x, y)
+			job.get_node("Sign").visible = i == 0
+			cell.add_child(job)
+			var n := traps.count(row[1][i]) if row[0] == JobPrint.RAID else 1
+			var word := NotebookPieces.pen(job.word() + (" x%d" % n if n > 1 else ""), CLASS_WORD_PX)
+			word.position = Vector2(x + (one.x - word.size.x) * 0.5, y + one.y + 1.0)
+			cell.add_child(word)
+			x += one.x + CLASS_GAP
+		y += CLASS_ROW
 
 
 ## M11HQ (HQ8): a talent in the wheel kit's look: the family's spray with its drip, the stencil picto (a talent with no kit art keeps its perk
@@ -746,21 +788,35 @@ func _show_rule() -> void:
 	page.add_child(_rule)
 
 
-## PHB1: the "???" silhouette of a cell of `c` px (an entry the cell has not met).
+## PHB1: the place of an entry the cell has not met, in a cell of `c` px: a frame taped to the page with nothing in it yet.
 func _silhouette(c: Vector2) -> Control:
-	var box := Vector2(minf(c.x - 24.0, 120.0), minf(c.y - 24.0, 84.0))
+	var person := kind == KIND_OPERATIVES
+	var box := Vector2(PHOTO_W, PHOTO_W * 1.12) if person else Vector2(minf(c.x - 24.0, 120.0), minf(c.y - 24.0, 84.0))
 	var s := Control.new()
 	s.name = "Unknown"
 	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	s.size = c
+	var at := Vector2(2.0 if person else (c.x - box.x) * 0.5, 10.0)
 	s.draw.connect(func() -> void:
-		var r := Rect2(Vector2((c.x - box.x) * 0.5, 6.0), box)
-		s.draw_rect(r, Color(Palette.INK, UNKNOWN_A))
-		s.draw_rect(r, Color(NotebookPieces.PEN, 0.5), false, 1.4))
+		var r := Rect2(at, box)
+		s.draw_rect(Rect2(at + Vector2(1, 3), box), Color(Palette.SHADOW, UNKNOWN_SHADOW))
+		s.draw_rect(r, NotebookLook.shared().photo_frame)
+		var pane := r.grow(-UNKNOWN_RIM)
+		s.draw_rect(pane, NotebookLook.shared().photo_frame.darkened(UNKNOWN_DARK))
+		var ink := Color(NotebookLook.shared().grey_pen, UNKNOWN_LINES)
+		var x := pane.position.x - pane.size.y
+		while x < pane.end.x:  # hatched in pencil
+			var from := maxf(x, pane.position.x)
+			var to := minf(x + pane.size.y, pane.end.x)
+			if to > from:
+				s.draw_line(Vector2(from, pane.end.y - (from - x)), Vector2(to, pane.end.y - (to - x)), ink, 1.0, true)
+			x += UNKNOWN_STEP)
+	var tape := NotebookPieces.tape(box.x * 0.34, 4.0)
+	tape.position = at + Vector2((box.x - tape.size.x) * 0.5, -tape.size.y * 0.55)
+	s.add_child(tape)
 	var l: Label = NotebookPieces.pen(UNKNOWN_WORD, 22)
 	l.name = "UnknownWord"
-	l.position = Vector2((c.x - l.size.x) * 0.5, 6.0 + (box.y - l.size.y) * 0.5)
-	l.modulate = Color(Palette.NO_TINT, UNKNOWN_WORD_A)
+	l.position = at + (box - l.size) * 0.5
 	s.add_child(l)
 	return s
 
@@ -802,19 +858,20 @@ func _cell_pages() -> void:
 	var lp: Control = _book.left_page
 	var rp: Control = _book.right_page
 	_head_on(lp, tr("OUR CELL"))
-	var y: float = PAGE_PAD.y + HEAD_H
-	var act: Array[BOperativeState] = gs.active_crew()
-	y = _line(lp, "%s (%d)" % [tr("CREW ACTIVE"), act.size()], y)
-	for o in act:
-		y = _line(lp, "%s . %s . %s %d" % [o.cs.to_upper(), o.cls.to_upper(), tr("LV"), o.lv], y, LINE_PX - 4)
-	var bench: int = 0
-	for o in c.crew:
-		if not act.has(o):
-			bench += 1
-	y = _line(lp, "%s (%d)" % [tr("BENCH"), bench], y + 6.0)
-	for o in c.crew:
-		if not act.has(o):
-			y = _line(lp, "%s . %s" % [o.cs.to_upper(), o.cls.to_upper()], y, LINE_PX - 4)
+	for i in c.crew.size():
+		var o := c.crew[i]
+		@warning_ignore("integer_division")
+		var at := Vector2(PAGE_PAD.x, PAGE_PAD.y + HEAD_H + 6.0) + Vector2(i % MATES_ACROSS, i / MATES_ACROSS) * MATE_STEP
+		var ph: Control = NotebookPieces.photo(o.cls, o.cs, o.cs.to_upper(), MATE_W, o.id, _tilt(o.cs))
+		ph.name = "Mate_%d" % o.id
+		ph.position = at
+		lp.add_child(ph)
+		var under := NotebookPieces.pen("LV%d%s" % [o.lv, "  BENCH" if gs.is_benched(o.id) else ""], CLASS_WORD_PX)
+		under.position = at + Vector2((MATE_W - under.size.x) * 0.5, ph.size.y + 2.0)
+		lp.add_child(under)
+	if c.crew.size() <= MATES_ACROSS:  # under one row of faces there is room for what they took
+		var top := PAGE_PAD.y + HEAD_H + 6.0 + MATE_STEP.y
+		TakenTicket.lay(lp, TakenTicket.taken(gs).slice(0, 4), Rect2(PAGE_PAD.x, top + 14.0, lp.size.x - PAGE_PAD.x * 2.0, lp.size.y - top - 100.0), 4)
 	var open: VerbSticker = BVerb.sticker(tr("OPEN ROSTER"), VerbSticker.Fill.WHITE, TAB_PX, 0.0)
 	open.name = "OpenRoster"
 	BVerb.seat(open, Vector2(PAGE_PAD.x + 8.0, lp.size.y - 70.0), TAB_SLOT + Vector2(40.0, 0.0))

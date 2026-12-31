@@ -128,3 +128,24 @@ func test_somebody_new_shows_both_jobs_and_which_one_nobody_does() -> void:
 			if cls == "SAPPER":
 				assert_eq(page.find_child("Lack", true, false) != null, out, "the note is there where it is so")
 	BView.free_buried()
+
+
+func test_the_archive_shows_what_a_class_does_and_an_empty_frame_for_one_not_met() -> void:
+	var gs := _crewed(true)
+	var ours := gs.c.crew[0].cls
+	gs.archive.mark(BArchiveLog.K_OPERATIVES, ours, BArchiveLog.OWNED)
+	var page: BDossierScreen = add_child_autofree(BDossierScreen.new())
+	page.embedded = true
+	page.setup(gs)
+	page.show_section(BDossierScreen.SEC_FILES)
+	page.show_kind(BDossierScreen.KIND_OPERATIVES)
+	var classes := page.rows(BDossierScreen.KIND_OPERATIVES)
+	for i in classes.size():
+		var id := String(classes[i]["id"])
+		var cell := page.find_child("Entry_%d" % i, true, false)
+		assert_not_null(cell, id + " is on the open pages")
+		var met := page.status_of(BDossierScreen.KIND_OPERATIVES, id) != BArchiveLog.UNKNOWN
+		var fights := cell.find_children("*", "JobPrint", true, false).filter(func(j: JobPrint) -> bool: return j.job == JobPrint.FIGHT)
+		assert_eq(fights.size(), JobPrint.fights_of(id).size() if met else 0, id)
+		assert_eq(cell.find_child("Unknown", true, false) == null, met, id)
+	assert_true(JobPrint.fights_of(ours).has(JobPrint.fight_of(gs, gs.c.crew[0])), "ours is one of them")

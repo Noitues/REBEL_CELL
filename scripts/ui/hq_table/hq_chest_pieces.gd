@@ -3,41 +3,49 @@ extends HqLeaf
 ## WAR CHEST, the leaf ARMORY where raid upgrades are won (`BCampaignSession.old_raid_out`): roadblocks and traps for the next raid. A press on a piece
 ## buys it, a press on a bought one gives it back; the rules are `RaidBBag`.
 
-const EMPTY := "Nothing yet. What you buy is in the next raid, and gone after it."
-const OF := "%d OF %d %s"
-
-
 func title() -> String:
 	return "ARMORY"
 
 
 func lay(left: Control, right: Control) -> void:
 	_head(left, "FOR ONE RAID", LOOK.chest_head)
-	_head(right, "BOUGHT", LOOK.chest_head)
-	var bought := 0
+	_head(right, "BOUGHT", Vector2(LOOK.places_at.x, LOOK.chest_head.y))
 	for n in RaidBoardView.CARDS.size():
 		var kind: String = RaidBoardView.CARDS[n][0]
+		@warning_ignore("integer_division")
 		var at := LOOK.offers_at + Vector2(n % LOOK.offers_across, n / LOOK.offers_across) * LOOK.piece_step
 		var why := RaidBBag.why(gs, kind)
 		var says := RaidBoardCard.says(gs, kind)
-		var move := "%s:%s" % [RaidBBag.BUY, kind]
-		_card(left, n, 1, at, move, why, "%s\n%s" % [says, why] if why != "" else says)
+		_card(left, n, at, "%s:%s" % [RaidBBag.BUY, kind], why, "%s\n%s" % [says, why] if why != "" else says)
 		_price(left, RaidBBag.price(gs, kind), at + LOOK.piece_price)
-		var have := RaidBBag.count(gs, kind)
-		if have > 0:
-			at = LOOK.offers_at + Vector2(bought % LOOK.offers_across, bought / LOOK.offers_across) * LOOK.piece_step
-			_card(right, n, have, at, "%s:%s" % [RaidBBag.BACK, kind], "", "Give it back")
-			bought += 1
-	if bought == 0:
-		_pen(right, EMPTY, LOOK.offers_at, LOOK.rule_px, right.size.x - LOOK.offers_at.x * 2.0)
-	var y := right.size.y - LOOK.pieces_foot
+	var top := LOOK.places_at
 	for q: Array in [[RaidBShop.ROADBLOCK, "ROADBLOCKS"], [RaidBData.TRAPS[0], "TRAPS"]]:
-		_pen(right, OF % [RaidBBag.count_of_sort(gs, q[0]), RaidBBag.most(q[0]), q[1]], Vector2(LOOK.chest_head.x, y), LOOK.rule_px)
-		y += LOOK.rule_px * 1.6
+		_places(right, top, q[0], q[1])
+		top.y += LOOK.places_row
 
 
-## Piece `n` of the board's hand as a card with `count` dots, that sends `move`.
-func _card(host: Control, n: int, count: int, at: Vector2, move: String, why: String, tip: String) -> void:
+## A place for every piece of a sort one raid may have; what is bought lies in it.
+func _places(right: Control, top: Vector2, sort: String, word: String) -> void:
+	_pen(right, word, top + Vector2(0, LOOK.places_word), LOOK.rule_px)
+	var lies: Array[int] = []
+	for n in RaidBoardView.CARDS.size():
+		var kind: String = RaidBoardView.CARDS[n][0]
+		if (kind == RaidBShop.ROADBLOCK) == (sort == RaidBShop.ROADBLOCK):
+			for i in RaidBBag.count(gs, kind):
+				lies.append(n)
+	for i in RaidBBag.most(sort):
+		var at := top + Vector2(i * LOOK.piece_step.x, 0)
+		if i < lies.size():
+			_card(right, lies[i], at, "%s:%s" % [RaidBBag.BACK, RaidBoardView.CARDS[lies[i]][0]], "", "Give it back")
+			continue
+		var free := DashedFrame.new(RaidBoardCard.SIZE * LOOK.piece_grow)
+		free.name = "Free_%s_%d" % [word, i]
+		free.position = at
+		right.add_child(free)
+
+
+## Piece `n` of the board's hand as a card that sends `move`.
+func _card(host: Control, n: int, at: Vector2, move: String, why: String, tip: String) -> void:
 	var kind: String = RaidBoardView.CARDS[n][0]
 	var card := RaidBoardCard.new(kind, RaidBoardView.CARDS[n][1], RaidBoardView.LOOK.border if kind == RaidBShop.ROADBLOCK else RaidBoardView.LOOK.trap_color(kind))
 	card.toggle_mode = false
@@ -45,7 +53,7 @@ func _card(host: Control, n: int, count: int, at: Vector2, move: String, why: St
 	card.size = RaidBoardCard.SIZE
 	card.position = at
 	card.scale = Vector2.ONE * LOOK.piece_grow
-	card.set_count(count)
+	card.set_count(1)
 	card.disabled = why != ""
 	UiTip.note(card, tip)
 	card.pressed.connect(func() -> void: intent.emit(move))

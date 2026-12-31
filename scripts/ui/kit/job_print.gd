@@ -50,6 +50,17 @@ static func fight_of(gs: BCampaignSession, o: BOperativeState) -> String:
 	return FwStreetAdapter.loadout(o, PackedStringArray(), 0, FwSeamConfigData.shipped(), FwContent.shared(), FwCampaignMapData.shipped(), gs.c.seed)["family"]
 
 
+## The families of cards somebody of class `cls` may fight with: one of them is theirs, by the signature they come with.
+static func fights_of(cls: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	var rows := FwCampaignMapData.shipped().talents
+	for id: String in FwSignatureDraft.pool(cls):
+		var row := FwContent.shared().perks.get(String(rows.get(id, ""))) as FwPerkData
+		if row != null and row.family != "" and not out.has(row.family):
+			out.append(row.family)
+	return out
+
+
 ## What class `cls` brings to a raid first, AGAIN for one that only makes things ready again.
 static func raid_of(cls: String) -> String:
 	var brings := (load(RaidBData.CONFIG_PATH) as RaidBData).class_of(cls).brings
