@@ -9,12 +9,14 @@ This file lies on `claude/helper-1`, not on a films branch: this session may pus
 - **Against the browser J2.13, after every move:** 292 raids, 26,246 moves, 0 differ in the end. 71 of them are raids of whole campaigns. The board's picture was compared in 7 raids, 622 pictures, 0 differ. All raids in the tests are recorded anew: 54 now, with one for HAGGLER.
 - **One raid differed at first:** VETERAN HANDS adds a unit that PINNED holds already, and the browser then writes that unit down twice in the combo. It changes nothing in play. The port now does the same.
 - **Not in yet:** the new texts for the cards, the combo families and "how long does this trap work". They belong to the words before a click (12.2), which are not ported.
-- **Checks:** pre-commit is red for one test, `test_anim_r6_rules` (`Settings.by_mouse`), which the hub brought along and still has. cityraid knows.
+- **Checks:** see below.
 - **With the others:** runend fills in what was bought, leaves it out of what stays and pays HAGGLER's credits. cityraid replayed a recorded raid of 69 pictures through the live board and found the rules right.
 
-**Questions for you**
-1. The unit listed twice (above): mend it in both, or leave it?
-2. The slowest search for RUN's stops took 26 s in one step, with six programs running beside it (245 ms on average in campaigns). The picture does not stop, but RUN would wait. I look into that next, before the words of 12.2, unless you say otherwise.
+**Question for you:** The unit listed twice (above): mend it in both, or leave it?
+
+**Much faster in full raids (the commit after J2.13):** in late raids with 27 of them, one search for RUN's stops took up to 17 s (26 with other programs beside it), and RUN would have waited for it. The ways round shut corners were worked out afresh at every step, though the corners only count down. Now they are kept (`RaidBDetours`), and a step with a shut corner takes 0.3 ms instead of 15. 279 raids, 25,058 moves compared again, 0 differ. The worst step I still know takes about 4 s (19 roadblocks, so very many moves to try), another about 2 s (a real endless loop of FALSE ORDERS). On average it is well under 0.2 s, on a worker.
+
+**The selected tests of J2.13:** 194 of 196 pass. The two others are `Settings.by_mouse` and `test_raid_live` (a folded corner without area, `raid_board_hand_marks.gd`), both in cityraid's hands. Pre-commit stops at the first of them, so I ran the selected tests by themselves.
 
 ## 2026-12-31: state of the port of the raid's rules (you asked for it)
 
