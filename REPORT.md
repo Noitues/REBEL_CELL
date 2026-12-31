@@ -6,7 +6,8 @@ Hub batch 18 (e97eec75) is merged. It is ready to join.
 - **STEP stays clear** of the sprung sticker, tested at 1280 and 1920. Film `bh3_step_clear.mp4`.
 - **KEEP NOTHING** as in the browser. Three rows of CURRENT.md changed.
 - **The late, hard raid:** `raid_late.json`, 71 frames, four crew, five traps and the roadblock, three groups, a commander, up to 22 enemies out. Film `bh3_late.mp4`. It plays through to its end.
-- **Tests:** 22 scripts of the raid, 0 failing; schema smoke passes. The full suite was not run.
+- **Tests:** 16 scripts (252 tests) on the final code, 0 failing; schema smoke passes. The full suite was not run.
+- **My mistake:** `bh3_late.mp4` first went up with 20 MB, over the limit of 15. It is replaced; the large one stays in the history of this branch.
 
 **What cannot be read at a glance** (table L1-L7 in `docs/storyboards/raid/PLAYED_BY_HAND.md`, picture `films/late_crowd.png`). For Walls:
 1. Three or four kinds on one corner lie over one another; the commander does not stand out.
