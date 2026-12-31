@@ -75,7 +75,7 @@ static func _extras(s: RaidBState, on: bool) -> Dictionary:
 		"yard": {"left": s.yard, "streets": streets, "instead": instead},
 		"reroute": {"left": s.rewire, "from": _reroutes(s) if run and s.rewire > 0 else []},
 		"again": Array(again).map(func(n: int) -> Array: return [n, _kind_at(s, n)]),
-		"cards": Array(s.cards) if run and not s.card_played else [], "fast": s.fast,
+		"cards": Array(s.cards) if run and not s.card_played else [], "fast": s.fast, "radio": {"left": s.radio if on else 0},
 	}
 
 
