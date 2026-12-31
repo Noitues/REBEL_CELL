@@ -1,5 +1,19 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31, finished: `claude/helper-panels` at 77efd2130
+Documents and one picture since ef782022c; no game code changed, no tests run.
+
+- **`docs/storyboards/HQ_TABLE.md`**: the plan for the designer's table of notebooks, with a still from the engine (`port_panels/hq_table_still.jpg`), drawn with the port's own kit. Five steps, no new rule, no new move.
+- **`docs/CURRENT.md`**: row "HQ screen": chosen, to be built right after the join.
+- C stays CREW; the raid's switch gets a free key in slice 2.
+
+**Waiting for:** fight's merge, and doors' note on the two rows in the pause panel. Hub dc1cd70e not merged yet: nothing of mine needs it before the join.
+
+**Questions**
+1. Weapon order, weapon slots and the weapons screen had no place on the designer's table. My pick: a spread of WAR CHEST, on post-its.
+2. The port's `/root` shows health in 20 wedges, the painted wheel has 8. My pick: the wheel shows the doctrines, health is the strip HQ 20/20 plus cracks in the paint.
+3. Twelve doctrines, seven stencils in the kit: may five be drawn in the same manner?
+
 ## 2026-12-31, finished: `claude/helper-panels` at ef782022c
 Documents and pictures only since d8352cb03; no game code changed. Finished to join.
 
