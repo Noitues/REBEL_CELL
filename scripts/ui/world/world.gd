@@ -24,6 +24,9 @@ const EVERYTHING := (1 << 20) - 1
 const HOME_RIM := 400.0
 ## Metres the line of light runs along the street until it has climbed the highest front of the run.
 const RUN_LIGHT := 1800.0
+## How far the street's haze lets see (world units): from the street, and from over the roofs, between these heights of the eye (metres).
+const SEES := Vector2(24.0, 130.0)
+const CLEARS := Vector2(38.0, 110.0)
 ## Between these shares of the way (`fronts`) the light climbs the street's fronts: late and quickly, or they stand there half made.
 const CLIMBS := Vector2(0.14, 0.62)
 ## `set_street_power`: as ever.
@@ -547,6 +550,7 @@ func _levels() -> void:
 	_eye.environment.fog_density = numbers.air * deep * (1.0 - low) / (air_from if air_from > 0.0 else camera.eye_distance())
 	_sky.set_shader_parameter(&"deep", deep)
 	_give(_shared, &"low_eye", deep)
+	_give(_shared, &"from_low", deep)
 	_sky.set_shader_parameter(&"low", low)
 	_ink.visible = low > 0.0
 	_ink_mat.set_shader_parameter(&"low", low)
@@ -570,10 +574,11 @@ func _levels() -> void:
 			var rises := falls(wide, numbers.houses) * here
 			street.houses.visible = rises > 0.0  # all of them lie flat in the ground
 			_give(_shared, &"hand_site", Vector4(foot.x, foot.y, FULL * rises, REACH))
+	var sees := lerpf(SEES.x, SEES.y, smoothstep(CLEARS.x, CLEARS.y, _eye.position.y / look.metre))
 	for list: Array[ShaderMaterial] in lists:
 		_give(list, &"street_front", Vector4(RUN_LIGHT * pow(smoothstep(CLIMBS.x, CLIMBS.y, run), 2.0) if run < 1.0 else RUN_LIGHT, 0.3, 0.0, low))
 		_give(list, &"street_power", _power)
-		_give(list, &"street_eye", Vector2(camera.eye_distance() if _pose.lens > 0.0 else look.distance, 24.0))
+		_give(list, &"street_eye", Vector2(camera.eye_distance() if _pose.lens > 0.0 else look.distance, sees))
 		_give(list, &"street_near", lerpf(17.0, 400.0, falls(wide, numbers.wet)))
 		_give(list, &"street_wet", RUN_LIGHT * pow(falls(wide, numbers.wet) * here, 2.0))
 		_give(list, &"sight", Vector4(tan(deg_to_rad(_pose.pitch)) * lerpf(1.0, 0.3, low), 6.0, falls(wide, numbers.bow) * here * smoothstep(0.0, 4.0, _pose.pitch), 15.0))

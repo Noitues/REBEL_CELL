@@ -108,6 +108,8 @@ float cv_lively(vec2 p) {
 	return own * here.a * (inside > 78.0 ? 1.0 : (inside > 38.0 ? 0.55 : 0.0));
 }
 
+uniform float from_low = 0.0; // 1 where the eye is low: then the walls carry the light, and the dark between two quarters is not seen
+
 // 1 where a place wants a quiet ground for its pin.
 float cv_calm(vec2 p) {
 	return 1.0 - texture(quarter_map, (p - quarter_at.x) / quarter_at.y).a;

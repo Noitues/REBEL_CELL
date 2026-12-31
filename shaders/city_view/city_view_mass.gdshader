@@ -6,11 +6,13 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "city_view.gdshaderinc"
 varying vec3 at;
-varying vec3 way;
-varying vec4 wall; // its length, its height, metres under its foot
-varying vec3 house; // middle (world), half width
-varying float top;
-varying vec3 lights; // how much light its quarter has, the number of its colours, how calm it is for a pin
+// What is one for a whole face stays exactly one in every pixel of it (flat): in perspective a hash of it would be noise.
+varying flat vec3 way;
+varying flat vec4 wall; // its length, its height, metres under its foot
+varying flat vec3 house; // middle (world), half width
+varying flat float top;
+varying flat vec2 number; // its number, 1 = a roof
+varying flat vec3 lights; // how much light its quarter has, the number of its colours, how calm it is for a pin
 
 void vertex() {
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -18,15 +20,16 @@ void vertex() {
 	wall = CUSTOM0;
 	house = CUSTOM1.xyz;
 	top = CUSTOM1.w;
+	number = UV2;
 	lights = vec3(cv_lively(house.xy), cv_pair(house.xy), cv_calm(house.xy));
 }
 
 void fragment() {
 	vec4 state = cv_house(house.xy);
-	float seed = UV2.x, one = rb_hash(vec2(seed, 3.0)), two = rb_hash(vec2(seed, 29.0)), three = rb_hash(vec2(seed, 51.0));
+	float seed = number.x, one = rb_hash(vec2(seed, 3.0)), two = rb_hash(vec2(seed, 29.0)), three = rb_hash(vec2(seed, 51.0));
 	float power = state.x, spot = cv_spot(house.xy), up = at.y / metre, m = fwidth(at.x + at.z) / metre;
 	float lively = lights.x, loud = 1.0 - 0.85 * lights.z, high = top > 95.0 ? 1.0 : 0.0, mid = top > 48.0 ? 1.0 : 0.0;
-	bool roof = UV2.y > 0.5;
+	bool roof = number.y > 0.5;
 	float life = their_life * (1.0 - cv_cut(house.xy));
 	float left = way.x < -0.4 ? 1.0 : 0.0; // the side the moon is on
 	vec3 warm = cv_warm(lights.y), neon = cv_neon(lights.y), tube = one > 0.9 ? cv_neon(fract(one * 57.0)) : (one > 0.55 ? warm : neon), street = neon;
@@ -51,8 +54,8 @@ void fragment() {
 		vec2 pitch = vec2(15.0, 13.0), w = vec2(px, py) / pitch;
 		float mine = rb_hash(floor(UV / pitch) * 1.7 + seed), side = left > 0.5 ? 1.0 : 0.7;
 		vec3 lamp = (mine > 0.86 ? neon * 1.1 : (mine > 0.4 ? warm + vec3(0.0, 0.16, 0.12) : vec3(1.0, 0.76, 0.42))) * side;
-		col += lamp * cv_grain(UV / pitch, (0.04 + 0.08 * high + 0.55 * lively) * loud, seed, w) * lit * 1.25; // the main roads carry the light, not the windows
-		float few = cv_grain(UV / pitch, (0.018 + 0.05 * max(high, great) + (0.12 + 0.36 * life) * lively) * loud, seed, w);
+		col += lamp * cv_grain(UV / pitch, (0.04 + 0.08 * high + 0.12 * from_low + 0.55 * lively) * loud, seed, w) * lit * 1.25; // the main roads carry the light, not the windows
+		float few = cv_grain(UV / pitch, (0.018 + 0.05 * max(high, great) + 0.16 * from_low + (0.12 + 0.36 * life) * lively) * loud, seed, w);
 		lamp = mix(lamp, (mine > 0.93 ? vec3(0.62, 0.36, 0.15) : (mine > 0.6 ? cold_two : cold_one + vec3(0.12, 0.14, 0.14))) * side, life);
 		col += lamp * few * awake * (1.15 + 0.4 * life);
 		asleep = lamp * few * (0.55 + 0.65 * life);

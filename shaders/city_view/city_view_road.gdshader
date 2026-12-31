@@ -6,16 +6,18 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "city_view.gdshaderinc"
 varying vec3 at;
+varying flat float number;
 
 void vertex() {
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	number = UV2.x;
 }
 
 void fragment() {
 	vec4 state = cv_state(at.xz);
 	float kind = UV2.y, big = (kind > 0.5 && kind < 1.5) || kind > 2.5 ? 1.0 : 0.0, deck = step(8.5, kind);
 	float spot = cv_spot(at.xz), y = abs(UV.y), lively = cv_lively(at.xz), pair = cv_pair(at.xz), pixel = length(fwidth(at.xz)) / metre, power = state.x * cv_beside(at.xz), awake = (1.0 - state.x) * (1.0 - state.z) * cv_beside(at.xz);
-	float high = smoothstep(0.7, 2.4, pixel); // 1: seen from high up
+	float high = smoothstep(1.3, 3.4, pixel); // 1: seen from high up
 	vec3 cold = cv_cold(pair, 0.0), hue = mix(cv_warm(pair), cv_neon(pair), big > 0.5 ? 0.0 : 0.6 * step(0.5, lively));
 	hue = mix(hue, vec3(1.0, 0.5, 0.17), 0.6 * big);
 	float strong = big > 0.5 ? mix(2.2, 3.1, smoothstep(1.0, 4.0, pixel)) : 0.04 + 1.5 * lively; // the main roads are the rivers, all others creeks
@@ -42,8 +44,8 @@ void fragment() {
 		col = mix(low, col, high);
 	}
 	// traffic: tail lights one way, head lights the other
-	float side = sign(UV.y), run = UV.x * side - rc_time(TIME) * (deck > 0.5 ? 60.0 : 24.0) + UV2.x * 731.0, slot = floor(run / 62.0), f = run - slot * 62.0;
-	float car = step(mix(0.95, big > 0.5 ? 0.35 : 0.75, max(max(power, deck * 0.8), awake * big * 0.9)), rb_hash(vec2(slot, UV2.x + side))) * step(f, 15.0) * step(y, 0.85);
+	float side = sign(UV.y), run = UV.x * side - rc_time(TIME) * (deck > 0.5 ? 60.0 : 24.0) + number * 731.0, slot = floor(run / 62.0), f = run - slot * 62.0;
+	float car = step(mix(0.95, big > 0.5 ? 0.35 : 0.75, max(max(power, deck * 0.8), awake * big * 0.9)), rb_hash(vec2(slot, number + side))) * step(f, 15.0) * step(y, 0.85);
 	col = mix(col, (side > 0.0 ? vec3(1.0, 0.9, 0.68) : vec3(1.0, 0.12, 0.06)) * mix(step(f, 3.0) + 0.16, 1.0, high) * mix(0.35, 1.1, max(max(power, deck * 0.7), awake * 0.6)), car);
 	col = mix(col, vec3(0.42, 0.27, 0.12), spot * 0.7);
 	col *= mix(1.0, 0.6, state.z);
