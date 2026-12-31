@@ -2,6 +2,27 @@
 
 This file lies on `claude/helper-1`, not on a films branch: this session may push to `claude/helper-1` only. Films go to the designer directly.
 
+## 2026-12-31: What the board says before a click (RAID_RULES 12.2)
+
+All in the core, nothing on the board yet; **cityraid** can call these on `raid.state`, they change nothing:
+
+| Before | Call | Answer |
+|---|---|---|
+| placing or moving a roadblock | `RaidBWarnings.of_block(s, street, from)` | "TROOPER 9: 11 shorter. Nobody would pass any more: FOAM." or ""; `shorter` and `missed` give the same as numbers, for marks |
+| a container, a bridge | `RaidBWarnings.of_shut(s, street)`, `missed_shut` | the same for traps nobody would pass |
+| springing a trap that would turn nobody back | `RaidBWarnings.silenced(s, corner)` | the commander they hear, or null |
+| hovering a trap | `RaidBTrapWords.on_corner(s, corner)` | how long it lasts there and what makes it so, and whom it does nothing to |
+| a piece in hand | `RaidBPartners.of(s, piece, corner, most)` | the nearest corners and streets it would make a combo with, and which |
+| the last sheet | `RaidBTally.of(s.rules, s.combos)` | one line a named combo, the best first (words: `RaidBTales.combo`) |
+
+Why a piece may not go somewhere, and who a trap leaves out, were there already (`no_block`, `no_trap`, `why`, `spared`).
+
+**Against the browser:** 106 raids, 9,483 moves, every question asked after every move with dice of its own: 0 differ. Two of the raids stay as fixtures. `raid_record.js` asks them with `--warn`.
+
+**Schema:** one number more in `raid_b.tres`, `wall_worth` 10 (the order of the combos on the last sheet).
+
+**With this every chapter of RAID_RULES that is a rule is in the core.** What I would do next unless you say otherwise: help cityraid put these on the board, or make the search for RUN's stops faster still (up to 6 s at the worst stop of a late raid; it runs beside the game).
+
 ## 2026-12-31: J2.13 is in the port
 
 **Green hash: `3598bb8bc`** (hub batch 23 merged). The commit after it is only this report.

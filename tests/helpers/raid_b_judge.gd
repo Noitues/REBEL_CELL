@@ -248,6 +248,30 @@ func _answer(raid: RaidB, q: Array) -> String:
 			if not q[1].has("yard") and ids != want:
 				return "reaches %s, not %s" % [ids, want]
 			return raid.why(_use(q[1]))
+	return _warning(raid.state, q)
+
+
+## What the board asks before a click.
+func _warning(s: RaidBState, q: Array) -> String:
+	match q[0]:
+		"shorter":
+			return str(RaidBWarnings.shorter(s, int(q[1]), int(q[2])).map(func(v: Vector2i) -> Array: return [v.x, v.y]))
+		"missed":
+			return str(Array(RaidBWarnings.missed(s, int(q[1]), int(q[2]))))
+		"missedShut":
+			return str(Array(RaidBWarnings.missed_shut(s, int(q[1]))))
+		"partners":
+			var p := RaidBPartners.of(s, q[1], int(q[2]), 3)
+			var names := Array(p.combos)
+			names.sort()
+			return str([Array(p.corners), Array(p.streets), names])
+		"silenced":
+			var u := RaidBWarnings.silenced(s, int(q[1]))
+			return str(u.id if u != null else -1)
+		"lasts":
+			return RaidBTrapWords.on_corner(s, int(q[1]))
+		"tally":
+			return str(RaidBTally.of(s.rules, s.combos).map(func(l: RaidBTally) -> Array: return [l.combo.id, l.times, s.combos.find(l.best)]))
 	return "no such question: %s" % q[0]
 
 

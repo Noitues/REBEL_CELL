@@ -129,6 +129,8 @@ const TRAPS: Array[String] = ["JAM", "FOAM", "ORDERS", "FIRE", "DARK"]
 
 ## Reports: steps one of them taken out counts for.
 @export var out_worth: int = 15
+## The same for each street that a combo makes a wall, for the order of the combos on the last sheet.
+@export var wall_worth: int = 10
 
 @export_group("Talents")
 ## Minor talents, by id: the kind of trap they make last longer round their owner's post, TRUCK (a truck needs longer for a roadblock) or DMZ (more pieces there); how much one of them adds, and its words.
