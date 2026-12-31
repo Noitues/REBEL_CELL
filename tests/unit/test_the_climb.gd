@@ -358,7 +358,8 @@ func test_the_houses_round_the_core_are_real_ones_from_high_up_too_and_the_city_
 	assert_eq(world.air.of, view.rig as Node)
 	for pose: CityPose in [view.climb().decision_state(_game.stage.run.current, _options())["stand"], view.climb().overview_state()["stand"]]:
 		view.rig.stand_at(pose)
-		assert_true(world.street.houses.visible, "they stand")
+		var specks := world._eye.position.y / world.look.metre >= world.numbers.houses_to.y
+		assert_eq(world.street.houses.visible, not specks, "they stand, but from so high up the far city's own houses do")
 		assert_gt((world._shared[0].get_shader_parameter(&"street_eye") as Vector2).y, World.SEES.y, "and the air is clear as far as the run looks")
 	assert_gt((world._shared[0].get_shader_parameter(&"lead") as Vector3).x, 0.0, "streets with traffic lead to the foot")
 	assert_false((world.street.fronts.root.get_node(^"Cars") as Node3D).visible, "from up here the light of the traffic stands for the cars")

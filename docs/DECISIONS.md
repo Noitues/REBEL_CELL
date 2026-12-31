@@ -21812,3 +21812,7 @@ Open questions for the designer:
   at its edges, and people at home though the quarter is unlit.
 - What the wet street mirrors is drawn only while it is wet and the eye below `mirrors_to` (450 m), its cars below `cars_to` (700 m); above, the light of the
   traffic stands for them. 150 000 triangles fewer in the climb's overview.
+- The far city's masses are cut into tiles of 1000 m (`CityFar.masses`, `CityViewMesher.mass_tiles`): what is behind the camera is not worked on. `CityFar.mass`
+  puts them together for whoever has to look at each.
+- From 650 to 780 m up (`WorldLookData.houses_to`) the houses round the street go back to masses: in the climb's overview they were specks and cost most. The test
+  that asked for them there was changed on purpose. Overview: 178 000 triangles instead of 559 000.

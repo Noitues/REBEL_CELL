@@ -73,7 +73,7 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 	camera.viewport = screen
 	CityMeshes.of_session().open(path, RaidBoardView.LOOK)
 	var far := CityMeshes.of_session().borrow_far()
-	var meshes := {"soil": far.soil, "road": far.road, "mass": far.mass}
+	var meshes := {"soil": far.soil, "road": far.road}
 	_map = map.get_image()
 	_map_from = from
 	_map_wide = to - from
@@ -89,9 +89,15 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 		_mats.append(m)
 		var node := MeshInstance3D.new()
 		node.name = key.capitalize()
-		node.mesh = meshes[key]
+		node.mesh = meshes.get(key)
 		node.material_override = m
 		_view.add_child(node)
+		if key == "mass":
+			for tile in far.masses:
+				var part := MeshInstance3D.new()
+				part.mesh = tile
+				part.material_override = m
+				node.add_child(part)
 	_all(&"their_life", look.their_life)
 	_all(&"front_wide", look.front_edge * look.metre)
 	_all(&"front_cluster", look.front_cluster * look.metre)
