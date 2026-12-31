@@ -22242,6 +22242,13 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
   climb's overview their far houses are dark again. The evening light round our HQ is on the map only.
 - `tools/transition_lab/splash_shot.tscn -- --check` compares `assets/title/boot_splash.png` with the living title: "SPLASH IS OLD" and exit code 1 when
   the city's look has moved on. It compares pictures, not files: a change nobody can see is none.
+
+### 2026-12-31: Nothing is drawn to warm it up, and the engine knows how smooth the edges are (group "world")
+- On a real card the city stood still for up to 5.1 s and jerked 30 times in its first minute. It was `FirstUses`: it drew each shader once with each
+  layout of mesh, and the picture waited for the card's driver each time. It hangs them up hidden now; Godot has the driver build those in the background.
+- Godot (4.7) builds them ahead for the edges in `rendering/anti_aliasing/quality/msaa_3d`, whatever a view is set to. `PictureQuality.put` therefore sets that row
+  for the session. Without it every program of the 3D picture was built twice, the right one while the picture waited (83 of them up to the raid; now 0).
+- `card_minute` keeps its window size whatever the settings say, watches the raid while its turn plays too, and lists the jerks (`JerkList`).
 ### Everything a campaign gives is for the deck the fights are played with (2026-12-31; orchestrator's order of 15:30, ten points)
 - All of it hangs on the one switch `FwSeamConfigData.shop_goods` and the one save value `shopGoods` of the entry before this. A campaign that was begun earlier replays as it was played (its first implants too: `BCampaignSession.new_campaign(..., p_goods)`) and has the new goods from loading on. No new format number.
 - **Implant UPGRADE** is gone from the page after a netrun. **The stash** has no UPGRADE; an event that would upgrade a sticker (CRATE) gives its own fallback, and its page says so beforehand.
