@@ -259,6 +259,11 @@ func closest() -> Rect2:
 	return _close
 
 
+## What stands between the camera and `at` (city metres) sinks to its foot while the camera is close; INF: nothing does.
+func open_on(at: Vector2) -> void:
+	_open_on = at
+
+
 ## The camera, close already, comes closer: `share` of the picture `area` (metres) is left.
 func come_closer(area: Rect2, share: float) -> void:
 	_close = Rect2(area.get_center() - area.size * share * 0.5, area.size * share)

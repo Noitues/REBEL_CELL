@@ -136,6 +136,7 @@ func enter(phase: StringName, frame: Dictionary, jump: bool) -> void:
 		_fresh = false
 	if not _round.is_empty() and not phase in [ENDING, REPORT]:  # a step back
 		_round.clear()
+		view.open_on(Vector2.INF)
 		view.stage.unhush()
 	if _over != null and not phase in [ENDING, REPORT, GAIN]:
 		_over.hide()
@@ -296,6 +297,8 @@ func _end(frame: Dictionary, jump: bool) -> void:
 	if _how == How.HQ_FELL and hq_gone(_result):
 		_pick_round(frame["units"])
 		_close = view.closest()
+		var lot: RaidBoardLot = _lots[_target]
+		view.open_on(lot.front + lot.out * LOOK.hq_free)  # nothing hides who stands round it
 		if _age != INF:
 			view.stage.hush_round((_lots[_target] as RaidBoardLot).middle(), LOOK.hq_hush_far, LOOK.hq_hush)
 	_show()
