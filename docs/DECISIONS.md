@@ -21782,3 +21782,7 @@ Open questions for the designer:
   `RaidBShop.hand_over` and are gone when it is over; what they cost goes on rising through the campaign, as in the browser.
 - Where they are bought: on the city while the raid waits. FOR THIS RAID beside MARKET turns the hand from the people to a roadblock and the five traps, each with its price; over them
   stands how many of how many, and NOT ENOUGH CREDITS when that greys one. What is bought lies at the upper right, on the very places of the raid's own hand; a press there gives it back.
+
+## 2026-12-31: The twelve cross-trained talents say what they do
+- **"Puts one BLAST in your deck."** and so on, one card each (`FwPerkData.adds_card`), in place of "holds ... at half strength", which was the fight before this one. Page, export, import and
+  `strings.csv`; the line of the old raid stays, only its own screens show it. A test compares every sentence with the card the rules add.

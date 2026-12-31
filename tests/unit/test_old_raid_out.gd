@@ -6,6 +6,10 @@ const DATA := preload("res://content/config/raid_b_after.tres")
 const SEEDS := 12
 
 
+func after_each() -> void:
+	BView.free_buried()
+
+
 func _campaign(out: bool, seed_number: int = 2) -> BCampaignSession:
 	var gs := BCampaignSession.new_campaign(seed_number)
 	gs.netrun_fight = FwSeamConfigData.FIGHT_FOUR_WEDGE
