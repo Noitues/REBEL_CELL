@@ -1,5 +1,26 @@
 # Reports of group "doors" (newest first)
 
+## 2026-12-31: the three small ones after H7
+
+**Finished: `claude/helper-doors` 16a0d41b0.** Hub e97eec75 is merged in. Please take my branch up to this hash: what comes after it carries fight's joined tree (see Next).
+
+1. DISPATCH after an abandoned campaign: "We stop here. Lie low." With everybody in the roster alive: "We stop here. Nobody was lost. Lie low." For every corporation (`content/voice/dispatch_any.tres`). I wrote "lost" and not "taken", because the roster only knows who is dead. The lines are plain text in the .tres; no text export was made. DISPATCH's later voices (drift) have no version of their own.
+2. The light that could jump: it did. From the dark title into a run of another campaign the light came back only in part; now it is all there when the camera is down. Film `films/title_dark_other_run_and_back.mp4`.
+3. A campaign that ends straight out of a run: `films/H7_in_the_game_lost_out_of_a_run.mp4`, `films/H7_in_the_game_won_out_of_the_boss_run.mp4`. In the first the lab sets the loss itself, because in the rules as they are a lost run does not end a campaign. In the second the real rules end it. The boss's fight itself is skipped. Found and mended on the way:
+   - The streets glowed white while our light went out.
+   - A tooltip of the run's end showed over the street.
+   - The light of the house went out in one step as the camera set off.
+   - **After every run**, not only the last: the lit room and the shutters changed in one step when TO THE CITY was pressed. Now all of it stays until the camera has left. Film of an ordinary return: `films/run_won_to_city_to_title.mp4`.
+
+Files outside my group: `end_world.gd` (`stands_with`), `netrun_scene.gd` (`finish_run`), `hq_scene.gd` (`end_line`), a comment in `voice_line_data.gd`.
+
+Tests: wide run of 16a0d41b0: 1872 tests, **1 failing**, 88 pending. The one is `test_anim_r4_combat`, `test_loot_not_taken_falls_before_the_page_leaves`; alone it passes (3 of 3), and it passed in the wide run an hour before. Cause, as I read it: `loot_sheet.gd` draws the peeling corner as soon as `peel_t` is over 0, and right at the start that triangle has no area, which Godot reports as an error. Not from my change (the file is as it was in October) and not mended by me; it wants a smallest size before it draws. Schema and content checks pass.
+
+Not done: one line on the slots page about the old `campaign_b.save`. It comes with the port's saves, there is nothing to say yet.
+
+**Next:** fight says that slice 1 and batches 12 to 18 are on `claude/helper-fight` 6cd214a44 and that slice 5 (launch, new campaign, CONTINUE, into a run, end to title) is mine. I merge that tree into `claude/helper-doors` and do it there. If you want it on another branch, say so.
+
+
 ## 2026-12-31: H7 in the game, from the end of a campaign to the title
 
 **Finished: `claude/helper-doors` 39e1be024.** Hub dc1cd70e is merged in. Nothing is WIP.
