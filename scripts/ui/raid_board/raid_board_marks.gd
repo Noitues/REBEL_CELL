@@ -198,6 +198,7 @@ var _ways_in: RaidBoardModel
 var _stirs := 0.0  # seconds all of the map is still drawn in every picture (`stir`)
 var _drawn_for: Array = []  # what it was drawn for last
 var _afresh := true  # everything on the map lies elsewhere than in the picture before, or is another frame's
+var _moved := true
 var _happens := true  # something may still move on it
 var _shown_features := PackedVector2Array()  # where the features are (px)
 var _by_pointer: Array[int] = []
@@ -1369,7 +1370,9 @@ func _see_what_moves(delta: float) -> void:
 		if _drawn_for.is_empty() or here.slice(IN_HAND, IN_HAND + 6) != _drawn_for.slice(IN_HAND, IN_HAND + 6):
 			stir(ANSWERS)  # a part may answer it
 		_drawn_for = here
-	_happens = _stirs > 0.0 or _walked < 1.0 or not _peels.is_empty() or not _beats.is_empty() or not _doomed.is_empty() or stage.props.arrows.flick > 0.0
+	var moves := _stirs > 0.0 or _walked < 1.0 or not _peels.is_empty() or not _beats.is_empty() or not _doomed.is_empty() or stage.props.arrows.flick > 0.0
+	_happens = moves or _moved  # one picture more, for where it comes to rest
+	_moved = moves
 	_stirs -= delta
 
 
@@ -2120,7 +2123,7 @@ func _sites() -> void:
 	var own_posts := not _taken(RaidBoardPart.POSTS)
 	for i in sites.size():
 		var city_at := Vector2(sites[i]["x"], sites[i]["y"])
-		_over.sheet(_site.bind(i, targets, which, with_house), RaidBoardLayer.BEATS if targets.has(city_at) or with_house.has(city_at) or own_posts else RaidBoardLayer.SETTLES if _beats.has(i) else RaidBoardLayer.STILL)
+		_over.sheet(_site.bind(i, targets, which, with_house), RaidBoardLayer.BEATS if targets.has(city_at) or with_house.has(city_at) or own_posts else RaidBoardLayer.SETTLES if _beats.has(i) else RaidBoardLayer.STILL, i)
 
 
 ## The sign of site `i`. By city point: `targets` those the raid is after (true: lost), `which` of them it is, and `with_house` its house.
@@ -2300,7 +2303,7 @@ func _units() -> void:
 	var beat := shown.find_custom(func(q: Array) -> bool: return int(q[0]["id"]) == first)  # it breathes
 	for part: Array in [[0, shown.size(), sways]] if beat < 0 else [[0, beat, sways], [beat, beat + 1, RaidBoardLayer.BEATS], [beat + 1, shown.size(), sways]]:
 		if part[0] < part[1]:
-			_icons.sheet(_standing.bind(shown, at, part[0], part[1]), part[2])
+			_icons.sheet(_standing.bind(shown, at, part[0], part[1]), part[2], [part[0], part[1]])
 	_icons.sheet(_counts.bind(shown, at))
 	_sheets_of_parts(&"symbols", _icons)
 	_icons.end()

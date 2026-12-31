@@ -43,9 +43,26 @@ func test_a_sheet_that_shows_something_else_is_drawn_at_once() -> void:
 	assert_eq((await _drawn_in_a_picture()).get("still", 0), 1)
 
 
+func test_a_sheet_that_lies_where_another_lay_is_drawn() -> void:
+	var layer: RaidBoardLayer = await _layer()
+	layer.begin(false)
+	layer.sheet(_draws.bind("beats"), RaidBoardLayer.STILL, "it was the third")
+	layer.end()
+	assert_eq(await _drawn_in_a_picture(), {"beats": 1})
+	layer.begin(false)
+	layer.sheet(_lies_there, RaidBoardLayer.STILL, "it was the third")
+	layer.end()
+	assert_eq(await _drawn_in_a_picture(), {"another": 1})
+
+
+func _lies_there() -> void:
+	_draws("another")
+
+
 func test_while_something_happens_only_the_still_ones_rest() -> void:
 	var layer: RaidBoardLayer = await _layer()
-	assert_true(layer.beat(true), "and they are laid again")
+	assert_true(layer.beat(true), "they are laid again")
+	_lay(layer, false)
 	assert_eq(await _drawn_in_a_picture(), {"beats": 1, "settles": 1})
 
 

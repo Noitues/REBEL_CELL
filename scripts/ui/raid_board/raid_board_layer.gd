@@ -15,6 +15,7 @@ var _keys: Array = []
 var _count := 0  # of those that lie there
 var _turn := 0  # whose turn it is to be looked over
 var _all := true
+var _happens := false
 var _was := 0
 
 
@@ -25,8 +26,9 @@ func begin(all: bool = true) -> void:
 	_count = 0
 
 
-## The next sheet: `what` draws it, `when` (STILL, SETTLES, BEATS); `key`: what it shows, where that is not the same for the whole of a frame.
+## The next sheet: `what` draws it, `when` (STILL, SETTLES, BEATS); `key`: which of those that `what` can draw it is, and what may change of it within a frame.
 func sheet(what: Callable, when: int = SETTLES, key: Variant = null) -> void:
+	var it := [what.get_method(), key]  # another number of sheets before it, and it lies where another one lay
 	var i := _count
 	_count += 1
 	if i == get_child_count():
@@ -37,26 +39,28 @@ func sheet(what: Callable, when: int = SETTLES, key: Variant = null) -> void:
 		_what.append(what)
 		_when.append(-1)
 		_keys.append(null)
-	if _all or i >= _was or _when[i] != when or _keys[i] != key:
+	if _all or i >= _was or _happens and when != STILL or _when[i] != when or _keys[i] != it:
 		(get_child(i) as Control).queue_redraw()
 	_what[i] = what
 	_when[i] = when
-	_keys[i] = key
+	_keys[i] = it
 
 
 func end() -> void:
+	_happens = false
 	for i in maxi(_count, _was):
 		(get_child(i) as Control).visible = i < _count
 
 
-## Another picture, with every sheet where it was. `happens`: something still does on the map. Else those that beat are drawn, and one of the others in turn,
-## so that nothing stays wrong for long. True: all have had their turn, and are to be laid again.
+## Another picture. True: the sheets are to be laid again, for something still `happens` on the map, or all have had their turn. Else they lie as they did:
+## those that beat are drawn, and one of the others in turn, so that nothing stays wrong for long.
 func beat(happens: bool) -> bool:
-	for i in _count:
-		if _when[i] == BEATS or happens and _when[i] == SETTLES:
-			(get_child(i) as Control).queue_redraw()
 	if happens or _count == 0:
+		_happens = true  # each is drawn once it is laid, not as it lay in the picture before
 		return true
+	for i in _count:
+		if _when[i] == BEATS:
+			(get_child(i) as Control).queue_redraw()
 	_turn = (_turn + 1) % _count
 	(get_child(_turn) as Control).queue_redraw()
 	return _turn == 0
