@@ -16,6 +16,7 @@ uniform vec3 lamp : source_color = vec3(1.0, 0.8, 0.5);
 uniform vec3 far_tone : source_color = vec3(0.03, 0.04, 0.09);
 uniform float stuff = 0.0; // 0 the map, 1 down in the street
 uniform float metre = 0.1;
+uniform float map_light = 0.5; // from above: so much of the city view's light
 uniform float road_half = 18.0;
 uniform float lamp_step = 64.0;
 uniform vec4 crossing; // a JAM's: world x, z, how far its road is wet, and whether there is one
@@ -142,7 +143,11 @@ void fragment() {
 
 
 	if (kind != LAMP) col = rb_cap(col, 0.42);
-	col = mix(rb_linear(far_tone) * (kind == WALK ? 1.5 : 1.0), col, stuff);
+	// from above it is a street of the city view, low: the blueprint over it is what counts
+	float lively = rb_lively(at.xz);
+	vec3 from_up = rb_linear(far_tone) + mix(vec3(0.95, 0.42, 0.1), rb_quarter_tube(at.xz, 0.5), 0.8 * step(0.75, lively)) * (0.09 + 0.09 * lively) * map_light * (1.0 - dark);
+	from_up = rb_floor(mix(from_up, dot(from_up, vec3(0.3, 0.5, 0.2)) * vec3(0.35, 0.55, 0.85), step(0.0001, floor_box.z)), at.xz, rc_time(TIME)); // under the map only the plan has a colour
+	col = mix(from_up * (kind == WALK ? 0.7 : 1.0), col, stuff);
 	vec2 edge = rb_dark_edge(at.xz) * stuff;
 	col = kind == LAMP ? col : rb_night(col, dark * stuff) * (1.0 + 1.5 * edge.x) + vec3(0.10, 0.22, 0.34) * edge.y;
 	vec3 seen = col * (kind == LAMP ? 1.0 : rb_focus(at.xz) * rb_hush(at.xz) * rb_dropped(at.xz)) * mix(1.0, 0.35, dark * (1.0 - min(torch, 1.0))) * mix(vec3(1.0), torch > 1.1 ? vec3(14.0, 14.5, 14.0) : torch > 0.9 ? vec3(5.8, 6.1, 6.6) : (torch > 0.4 ? vec3(2.9, 3.1, 3.6) : vec3(1.4, 1.5, 1.7)), step(0.1, torch) * stuff);

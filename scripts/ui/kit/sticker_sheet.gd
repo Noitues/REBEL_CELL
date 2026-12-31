@@ -246,7 +246,7 @@ static func group(cards: Array, lookup: Callable) -> Array[Dictionary]:
 static func card_text(d: Resource, up: int) -> String:
 	if d is FwCardData:
 		return FwCardWords.of(d as FwCardData)
-	return BCardText.plain(TextDb.t(d, ["text_base", "text_up1", "text_up2"][clampi(up, 0, 2)]), BCardText.glossary())
+	return BCardText.of(d as BCardData, up)
 
 
 func _draw_arrow() -> void:

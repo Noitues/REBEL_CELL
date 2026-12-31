@@ -7,10 +7,13 @@ extends "res://tools/raid_board_lab/raid_by_hand.gd"
 const RAIDS := "res://tests/fixtures/raid_b/raids/"
 const RULES := preload("res://content/config/raid_b.tres")
 
+const HURRY := 12.0
 var _live := RaidLive.new()
 var _judge := RaidBJudge.new()
 ## The moves it is to play (RaidWinner); empty: those of the plain player.
 var _script: Array[Dictionary] = []
+## The first so many moves go by quickly (`--hurry=57`), for a film of what comes then.
+var _hurry := 0
 ## How often the rules said no.
 var _nos := 0
 
@@ -77,10 +80,39 @@ func _play() -> void:
 
 
 func _wish(refused: Array[Dictionary]) -> Dictionary:
+	Engine.time_scale = HURRY if _live.moves.size() < _hurry else 1.0
 	if _live.moves.size() >= _script.size() or not refused.is_empty():
 		return RaidLivePlayer.next(_live, refused)
 	var move := _script[_live.moves.size()]
 	return {"do": "go"} if move["do"] in ["start", "step"] else move
+
+
+## STEP says that it can be held.
+func _may_hold() -> bool:
+	var arrow: Control = _view.go.get_node_or_null(^"RunOn") if _view.go != null else null
+	return arrow != null and arrow.is_visible_in_tree()
+
+
+## Holds STEP down until there is something to decide, as a player would.
+func _hold_step() -> void:
+	var from := _t
+	var first := _live.model.frames.size()
+	await _go(_view.go.get_global_rect().get_center())
+	_press(true)
+	while _live.raid.state.phase == RaidBState.Phase.RUN and _t - from < 60.0 and (_live.is_busy() or _view.at_event() or _may_hold() or _view.marks.walking() or _view.cues.running()):
+		await get_tree().process_frame
+	_press(false)
+	await get_tree().process_frame
+	_say("HELD STEP: %d steps in %.1f s" % [_live.model.frames.size() - first, _t - from])
+
+
+func _press(down: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = down
+	e.position = _at
+	e.global_position = _at
+	get_viewport().push_input(e, true)
 
 
 func _do(move: Dictionary, moved: Callable) -> void:
@@ -108,5 +140,8 @@ func _do(move: Dictionary, moved: Callable) -> void:
 				await _hit("the choice", _middle.bind(sticker), moved)
 		"go":
 			var word: String = _view.go.text if _view.go != null else "START"
+			if _may_hold() and OS.get_cmdline_user_args().has("--hold"):
+				await _hold_step()
+				return
 			if await _until_ready(word, func() -> Control: return _view.go):
 				await _hit(word, _middle.bind(func() -> Control: return _view.go), moved)

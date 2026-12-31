@@ -6,10 +6,12 @@ extends RefCounted
 const ALL := Rect2(CityBlockMap.FROM, CityBlockMap.FROM, CityBlockMap.WIDE, CityBlockMap.WIDE)
 
 var city: RaidBoardCity
-var mass: ArrayMesh
+## The masses, in tiles.
+var masses: Array[ArrayMesh] = []
 var soil: ArrayMesh
 var road: ArrayMesh
 var blocks: CityBlockMap
+var quarters: CityQuarters
 
 
 ## Builds it from `p_city`. Runs on any thread.
@@ -18,11 +20,12 @@ static func build(p_city: RaidBoardCity, look: RaidBoardLookData) -> CityFar:
 	out.city = p_city
 	out.blocks = CityBlockMap.build(p_city, look.metre)
 	var guides := CityGuides.of(p_city)
+	out.quarters = CityQuarters.build()
 	var bare := RaidBoardModel.new()
 	bare.city = p_city
 	bare.data = {"blocks": nobodys(p_city), "streets": [], "targets": [], "box": [0, 0, 0, 0]}
 	out.soil = RaidBoardMesher.new(look).ground(bare, ALL)
-	out.mass = CityViewMesher.new(look.metre).masses(p_city, out.blocks, guides)
+	out.masses = CityViewMesher.new(look.metre).mass_tiles(p_city, out.blocks, guides)
 	out.road = CityViewMesher.new(look.metre).streets(p_city, look.deck_height, guides)
 	return out
 
@@ -32,4 +35,12 @@ static func nobodys(city: RaidBoardCity) -> Array:
 	var out := []
 	out.resize(city.blocks.size())
 	out.fill(0)
+	return out
+
+
+## All masses as one mesh, for who has to look at each: put together anew for whoever asks. No variable: `CityShelf` keeps those.
+func whole_mass() -> ArrayMesh:
+	var out := ArrayMesh.new()
+	for t in masses:
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, t.surface_get_arrays(0), [], {}, t.surface_get_format(0))
 	return out

@@ -30,19 +30,18 @@ const SHRINKS := 0.09
 ## The halves of a cut sticker: how far each falls (radii), and how far it turns (radians).
 const FALLS := 0.55
 const TURNS := 0.35
-## The way next: an arrow this far from the symbol (radii), so long and half so wide; as a bar, before a corner that is shut, so thick and half so wide.
-const TICK_AT := 2.3
-const TICK_LONG := 0.76
-const TICK_WIDE := 0.54
-## Its dark rim (radii); who stands this near to the line it points along is passed first.
-const TICK_RIM := 0.17
-const TICK_CLEAR := 1.5
-## Whoever stands no further than this before it (radii) is passed too.
-const TICK_REACH := 3.0
-## And its tip stays so far from the middle of the next one (radii).
-const TICK_OFF := 1.35
-## With less room than this (radii, to its tip) there is no arrow.
-const TICK_LEAST := 1.7
+## The way next is a point on the symbol's own edge: so long and half so wide (radii), begun so deep inside (share of the way to the edge); before a corner
+## that is shut a blunt bar, so thick and half so wide.
+const TICK_LONG := 0.8
+const TICK_WIDE := 0.6
+const TICK_IN := 0.4
+## Who stands this near to the line it points along (radii) is in its way, and its tip stays so far from the middle of the next one.
+const TICK_CLEAR := 1.2
+const TICK_OFF := 1.3
+## With less room than this (radii) there is no point.
+const TICK_LEAST := 0.2
+## The second point, which POWER adds, comes out so far (radii) behind the first one.
+const TICK_AGAIN := 0.62
 const BAR_THICK := 0.24
 const BAR_WIDE := 0.8
 ## The bolt beside the bead that POWER adds, and the light of it (bead sizes).
@@ -54,7 +53,6 @@ var look: RaidBoardLookData
 ## Somebody moves the clock (RaidBoardHold).
 var ticks := false
 var _marks: RaidBoardMarks
-var ticked := PackedVector2Array()  # where arrows are drawn in this picture (px)
 var _now: Dictionary = {}
 var _was: Dictionary = {}  # unit id -> the unit in the frame before; empty when this one was shown at once
 var _age := INF  # seconds since this frame came
@@ -251,51 +249,61 @@ func below(on: CanvasItem, u: Dictionary, at: Vector2, r: float) -> void:
 		_burst(on, _was[id], row, APART * _marks.k(), ROUND * _marks.k(), free)
 
 
-## Where unit `u` at `at` (px), `r` big, goes next, unless it is held.
-func next(on: CanvasItem, u: Dictionary, at: Vector2, r: float, mates: PackedVector2Array, others: PackedVector2Array) -> void:
+## The point on the edge of unit `u`'s symbol at `at` (px), `r` big, where it goes next: a quadrangle (px) that begins inside of the symbol, blunt before a
+## corner that is shut. Empty while it is held or walks, and where one of `mates` (px, on its corner) stands before it: that one says it. It stays off the
+## `others` on the next corners.
+func point(u: Dictionary, at: Vector2, r: float, mates: PackedVector2Array, others: PackedVector2Array) -> PackedVector2Array:
 	_turn()
 	var id := int(u["id"])
 	var held := _marks.held(u)
 	if _freed.has(id) and _ring_in(id) > 0.0:
 		held = _was.get(id, held)
+	if int(held["hold"]) > 0 or int(u["next"]) < 0 or _now["phase"] != "run" or _marks.walking():
+		return PackedVector2Array()
 	var free := _free_since(u)
-	if int(held["hold"]) <= 0 and int(u["next"]) >= 0 and _now["phase"] == "run" and not _marks.walking():
-		_tick(on, u, at, r, mates, others, clampf(free / look.number(&"HOLD_TICK_TURNS"), 0.05, 1.0) if free != INF else 1.0)
-
-
-## Where unit `u` goes next: an arrow, or a bar when nobody gets in there. `open` = how far it has unfolded.
-func _tick(on: CanvasItem, u: Dictionary, at: Vector2, r: float, mates: PackedVector2Array, others: PackedVector2Array, open: float) -> void:
+	var open := clampf(free / look.number(&"HOLD_TICK_TURNS"), 0.05, 1.0) if free != INF else 1.0
 	var way := _marks.model.path([int(u["corner"]), int(u["next"])])
 	var d := (_marks.stage.pixel(way[1]) - _marks.stage.pixel(_marks.model.corners[int(u["corner"])])).normalized() * (-1.0 if int(u["back"]) > 0 else 1.0)
 	d = _marks._told(u).get("tick", d)
-	var bar: float = _bars.get(int(u["id"]), _bar_goal(u))
-	var side := d.orthogonal() * r * open
-	var past := 0.0
-	for turn in mates.size():  # past the first, then past whom it would lie on now
-		var was := past
-		for m in mates:
-			var on_way := (m - at).dot(d)
-			if absf((m - at).cross(d)) < r * TICK_CLEAR and on_way > past and on_way < past + r * TICK_REACH:
-				past = on_way
-		if past == was:
-			break
-	var goes := r * TICK_AT + past
-	for m in others:  # nor does it touch the next one
-		if absf((m - at).cross(d)) < r * TICK_CLEAR and (m - at).dot(d) > past:
-			goes = minf(goes, (m - at).dot(d) - r * TICK_OFF)
-	if goes < past + r * TICK_LEAST:
-		return  # they stand shoulder to shoulder: the one before it says where to
-	var tip := at + d * goes
-	if Array(ticked).any(func(p: Vector2) -> bool: return p.distance_to(tip) < r):
-		return  # one arrow says it for all who go there
-	ticked.append(tip)
-	var foot := tip - d * r * lerpf(TICK_LONG, BAR_THICK, bar) * open
-	var wide := lerpf(TICK_WIDE, BAR_WIDE, bar)
-	var head := lerpf(0.02, BAR_WIDE, bar)
-	var rim := r * TICK_RIM * open
-	var over := d.orthogonal() * rim
-	on.draw_colored_polygon(PackedVector2Array([tip + side * head + d * rim * 1.6 + over * 0.4, tip - side * head + d * rim * 1.6 - over * 0.4, foot - side * wide - d * rim - over * 1.5, foot + side * wide - d * rim + over * 1.5]), Palette.VINYL_INK)
-	on.draw_colored_polygon(PackedVector2Array([tip + side * head, tip - side * head, foot - side * wide, foot + side * wide]), Palette.STICKER_DIE_CUT if int(u["id"]) == _marks.first else _marks._tint(u))  # white: only the nearest to the site
+	var edge := 0.0
+	for p in RaidBoardGlyphs.unit_shape(u["kind"], Vector2.ZERO, r):
+		edge = maxf(edge, p.dot(d))
+	var bar: float = _bars.get(id, _bar_goal(u))
+	var long := r * lerpf(TICK_LONG, BAR_THICK, bar) * open
+	for m in mates:
+		if absf((m - at).cross(d)) < r * TICK_CLEAR and (m - at).dot(d) > 0.0 and (m - at).dot(d) < edge + long + r * TICK_OFF:
+			return PackedVector2Array()
+	for m in others:
+		if absf((m - at).cross(d)) < r * TICK_CLEAR and (m - at).dot(d) > 0.0:
+			long = minf(long, (m - at).dot(d) - r * TICK_OFF - edge)
+	if long < r * TICK_LEAST * open:
+		return PackedVector2Array()
+	var side := d.orthogonal() * r
+	var head := side * lerpf(0.04, BAR_WIDE, bar)
+	var foot := side * lerpf(TICK_WIDE, BAR_WIDE, bar)
+	var tip := at + d * (edge + long)
+	var from := at + d * minf(edge * TICK_IN, r * 0.4)
+	return PackedVector2Array([tip + head, tip - head, from - foot, from + foot])
+
+
+## Behind the point `first` (px, as `point` gives it) of unit `u`, whose symbol is `r` big, the second one: our POWER sends it a step further back. None where
+## one of `others` stands.
+func again(on: CanvasItem, u: Dictionary, first: PackedVector2Array, r: float, others: PackedVector2Array, fill: Color) -> void:
+	var id := int(u["id"])
+	var arrows := _marks.stage.props.arrows
+	if first.is_empty() or not arrows.added or int(u["back"]) <= 0 or int((_was.get(id, {}) as Dictionary).get("back", 0)) > 0 or float(_bars.get(id, _bar_goal(u))) >= 0.5:
+		return
+	var tip := (first[0] + first[1]) * 0.5
+	var d := (tip - (first[2] + first[3]) * 0.5).normalized()
+	var by := d * r * TICK_AGAIN * (1.0 + 0.25 * arrows.flick)
+	if Array(others).any(func(m: Vector2) -> bool: return m.distance_to(tip + by) < r):
+		return
+	var second := PackedVector2Array()
+	for q in first:
+		second.append(q + by)
+	RaidBoardGlyphs.tip(on, second, r, fill.lerp(Palette.STICKER_DIE_CUT, arrows.flick))
+	if arrows.flick > 0.0:
+		_bolt(on, tip + by, r * 0.3, (1.0 - arrows.flick) * look.number(&"HOLD_POWER_LIGHT"))
 
 
 ## A row of beads in the middle of `at` for unit `u`, held as `held` says: `gap` apart, `big` with a dark `rim` round each (px); `pops`: they come one by one.
@@ -374,14 +382,14 @@ func _pop(on: CanvasItem, at: Vector2, big: float, c: Color, since: float) -> vo
 
 # --- what POWER adds -----------------------------------------------------------------------
 
-## The sites (index) whose POWER makes trap `kind` last a step longer in the frame at hand.
-func power_for(kind: String) -> Array[int]:
+## The sites (index) whose POWER makes trap `kind` last a step longer in `frame` (none: the one at hand).
+func power_for(kind: String, frame: Dictionary = {}) -> Array[int]:
 	var out: Array[int] = []
 	var called := String(_marks.model.book.of("sites", "POWER").get("name", ""))
 	if called == "" or not String((_marks.model.data.get("trap_words", {}) as Dictionary).get(kind, "")).contains(called):
 		return out
 	for i in (_marks.model.data["sites"] as Array).size():
-		if _marks.model.data["sites"][i]["kind"] == "POWER" and RaidBoardModel.who_at(_now, i) != "":
+		if _marks.model.data["sites"][i]["kind"] == "POWER" and RaidBoardModel.who_at(frame if not frame.is_empty() else _now, i) != "":
 			out.append(i)
 	return out
 
@@ -485,7 +493,9 @@ func trap(on: CanvasItem, t: Dictionary, at: Vector2, r: float, color: Color, li
 static func bitten(on: CanvasItem, kind: String, at: Vector2, r: float, color: Color, bites: int, way: Vector2) -> void:
 	for q: Array in [[EDGE, 0.0, Vector2(0.1, 0.16), Color(Palette.VINYL_EXTRUDE, 0.6)], [EDGE, 0.0, Vector2.ZERO, Palette.STICKER_DIE_CUT], [PRINT, EDGE - PRINT, Vector2.ZERO, color]]:
 		for part in _gnawed(sheet(r * float(q[0])), r, bites, way, float(q[1])):
-			on.draw_colored_polygon(Transform2D(0.0, at + (q[2] as Vector2) * r) * part, q[3])
+			var there := Transform2D(0.0, at + (q[2] as Vector2) * r) * part
+			if not Geometry2D.triangulate_polygon(there).is_empty():  # a torn-off sliver has no inside
+				on.draw_colored_polygon(there, q[3])
 	RaidBoardGlyphs.piece(on, kind, at - way * GIVES_WAY * bites * r, r * (0.62 - SHRINKS * bites), Palette.VINYL_INK)
 
 

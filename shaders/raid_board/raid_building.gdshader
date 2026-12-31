@@ -22,6 +22,8 @@ uniform float neon_share = 0.34; // roofs with a neon edge, in the close look
 uniform vec3 ink : source_color = vec3(0.012, 0.012, 0.03);
 uniform float facet = 21.0;
 varying vec3 at;
+uniform vec4 shows[12]; // units where they are drawn (world x, z, reach): no house between them and the camera stays up
+const float GIVES = 9.0; // metres on which a house sinks as one of them comes behind it
 varying vec3 out_dir;
 varying vec3 light;
 varying float up;
@@ -45,8 +47,18 @@ void vertex() {
 		vec2 back = -eye.xz / eye.y * max(0.0, CUSTOM1.w - cut * metre), o = open_at.xy - CUSTOM1.xy;
 		float along = clamp(dot(o, back) / max(dot(back, back), 0.0001), 0.0, 1.0);
 		sunk = step(distance(o, back * along), open_at.z + CUSTOM1.z * 0.62) * step(0.12, along) * open_at.w;
-		VERTEX.y = mix(VERTEX.y, min(VERTEX.y, 0.09), sunk);
 	}
+	if (low > 0.0 && CUSTOM1.z > 0.0) { // the same for every unit, softly: they walk
+		vec3 eye = INV_VIEW_MATRIX[2].xyz;
+		vec2 back = -eye.xz / eye.y * max(0.0, CUSTOM1.w - cut * metre);
+		for (int i = 0; i < 12; i++) {
+			vec2 o = shows[i].xy - CUSTOM1.xy;
+			float along = clamp(dot(o, back) / max(dot(back, back), 0.0001), 0.0, 1.0);
+			float reach = shows[i].z + CUSTOM1.z * 0.62;
+			sunk = max(sunk, (1.0 - smoothstep(reach, reach + GIVES * metre, distance(o, back * along))) * step(0.12, along) * step(0.0001, shows[i].z) * low);
+		}
+	}
+	VERTEX.y = mix(VERTEX.y, min(VERTEX.y, 0.09), sunk);
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	out_dir = NORMAL;
 	from_mid = vec3((at.xz - CUSTOM1.xy) / metre, CUSTOM1.z / metre);
@@ -60,6 +72,7 @@ float facets(vec2 p, float seed) {
 	return rb_hash(c + step(f.x, f.y) * 0.37);
 }
 
+uniform float map_light = 0.5; // from above: so much of the city view's light
 uniform float roofs_lit = 0.0; // how far the lamps and skylights on flat roofs are on, seen from the street
 uniform vec4 spared; // x, z, how far from there windows stay lit in a blackout, how many of them
 
@@ -218,47 +231,64 @@ void fragment() {
 		col = mix(ink, col, smoothstep(px * 0.7, px * 1.5, corner) * smoothstep(0.0, max(fwidth(up) * 1.5, 0.0001), up));
 	}
 	if (stuff < 1.0) { // from above a quarter is a mass in the colour of its ground, in few tones; its light gathers where it is busy
-		vec3 ground = rb_linear(COLOR.rgb);
-		vec3 quarter = mix(ground / max(max(ground.r, ground.g), max(ground.b, 0.001)), vec3(0.45, 0.68, 0.95), 0.5);
-		float busy = rb_busy(at.xz), one = rb_hash(vec2(UV2.x, 3.0));
+		float one = rb_hash(vec2(UV2.x, 3.0)), two = rb_hash(vec2(UV2.x, 29.0)), three = rb_hash(vec2(UV2.x, 51.0));
+		float ours = step(light.r, light.g); // the light of our windows is lime, theirs violet, that of nobody's ground amber
 		vec2 house = at.xz - from_mid.xy * metre;
-		float block = floor(rb_noise(house * 0.11 + 70.0) * 4.0) / 3.0; // whole blocks share a tone, one a step from the next
-		vec3 felt = mix(vec3(0.008, 0.0155, 0.03), vec3(0.021, 0.0365, 0.066), block) * (0.95 + 0.1 * step(0.5, one)) * (tall > 60.0 ? 1.9 : (tall > 30.0 ? 1.3 : 1.0)); // the whole city is one blue-black mass, never violet: that is the colour of the light on it; the higher a house, the more of the sky lies on its roof
-		felt = mix(felt, dot(felt, vec3(0.3, 0.5, 0.2)) * quarter * 1.5, 0.22); // a breath of whose ground it is
-		vec3 roof = (felt + rb_pool(house) * 0.55 * (1.0 - unlit)) * mix(1.0, 1.15, mark); // every roof has one tone, and its edge ends it
-		float hue = rb_noise(at.xz * 0.05 + 21.0);
-		vec3 glow_up = hue > 0.56 ? vec3(0.9, 0.12, 0.42) : (hue > 0.44 ? vec3(0.95, 0.45, 0.15) : vec3(0.8, 0.3, 0.16));
+		// the quarters of the city view (city_view_mass.gdshader), darker by `map_light`: ours of warm stone and lit, theirs cold, whole blocks awake or asleep
+		float lively = rb_lively(house), heart = step(0.75, lively), awake = rb_block_lit(house) * (1.0 - ours), high = step(95.0, tall), burns = 1.0 - unlit;
+		vec3 stone = mix(vec3(0.0055, 0.008, 0.0165) * (0.7 + 0.6 * floor(two * 3.0) / 2.0) + vec3(0.004, 0.007, 0.009) * max(0.0, awake - 1.0) * 4.0, rb_quarter_stone(house, one) * 0.34 * (0.82 + 0.36 * floor(two * 3.0) / 2.0), ours);
+		vec3 neon_over = rb_quarter_neon(house) * (1.0 - ours) * burns, tube = rb_quarter_tube(house, one), street = mix(rb_quarter_tube(at.xz, 0.5), vec3(1.0, 0.5, 0.18), 1.0 - 0.75 * heart);
+		if (floor_box.z > 0.0) { // under the raid's map only the plan and our places have a colour
+			street = dot(street, vec3(0.3, 0.5, 0.2)) * vec3(0.16, 0.24, 0.36);
+			tube = mix(dot(tube, vec3(0.3, 0.5, 0.2)) * vec3(0.4, 0.5, 0.65), tube, 0.3) * 0.5;
+			neon_over *= 0.35;
+		}
+		vec3 roof = stone * (1.55 + (tall > 48.0 ? 0.5 : 0.0) + 0.5 * high) + neon_over * 0.055;
 		vec3 from_up = roof;
-		if (UV2.y > 2.5 && UV2.y < 3.5) { // the edge: a paler line, a tube on the big houses alone
-			vec3 crest = rb_hash(vec2(UV2.x, 13.0)) < 0.38 ? vec3(0.85, 0.12, 0.5) : (rb_hash(vec2(UV2.x, 13.0)) < 0.68 ? vec3(0.95, 0.45, 0.1) : vec3(0.75, 0.2, 0.16));
-			float lively = smoothstep(0.5, 0.75, rb_noise(house * 0.06 + 40.0)); // tubes keep together: a few lively quarters in a quiet city
-			float tube = max(step(0.8 - 0.35 * lively, one) * mark, step(1.0 - 0.1 * step(0.5, lively), rb_hash(vec2(UV2.x, 29.0))));
-			from_up = mix(roof * (tall > 30.0 ? 1.7 : 1.22), crest * mix(0.6, 1.0, mark) * (1.0 - unlit), tube); // a lit edge, plain on the high ones
-		} else if (UV2.y > 1.5 && UV2.y < 3.5) from_up = roof * mix(1.0, 0.5, mark);
+		if (UV2.y > 2.5 && UV2.y < 3.5) { // the edge: a paler line, a tube where a quarter is lively
+			from_up = mix(stone * 1.75 + vec3(0.006, 0.0085, 0.017) * (1.0 - ours), tube * 1.35 * burns, step(1.0 - 0.004 - 0.13 * heart - 0.03 * high, three) * ours);
+			from_up += neon_over * step(0.6, three) * 0.75;
+		} else if (UV2.y > 1.5 && UV2.y < 3.5) from_up = roof * 0.7;
 		else if (UV2.y < 0.75) {
-			from_up = felt * (out_dir.x < -0.5 ? 0.62 : (out_dir.z > 0.0 ? 0.42 : 0.3)); // walls stand in their own shade: three tones to a house
-			vec2 lot = vec2(UV.x, up) / vec2(26.0, 22.0), in_lot = fract(lot);
-			float lit_up = step(1.0 - 0.17 * step(0.9, busy) - 0.12 * mark, rb_hash(floor(lot) + UV2.x)) * step(0.18, in_lot.x) * step(in_lot.x, 0.82) * step(0.25, in_lot.y) * step(in_lot.y, 0.8);
-			from_up += mix(vec3(1.0, 0.62, 0.24), vec3(1.0, 0.45, 0.5), step(0.82, one)) * lit_up * mix(0.8, 1.1, mark) * (1.0 - unlit);
-			float shops = step(up, 13.0) * step(0.5, busy); // the light of its shops lies along the street
-			from_up += glow_up * shops * mix(0.6, 1.7, mark) * (0.5 + 0.5 * busy) * (1.0 - unlit);
-		} else if (UV2.y > 8.5) from_up = roof * 1.05;
-		else if (UV2.y > 3.5) from_up = roof * 1.04;
+			float side = out_dir.x < -0.5 ? 1.0 : (out_dir.z > 0.0 ? 0.6 : 0.42);
+			from_up = stone * 0.95 * side + neon_over * 0.06 * side * (up < 30.0 ? 4.0 : 1.0);
+			vec2 lot = vec2(UV.x, up) / vec2(19.0, 16.0), in_lot = fract(lot);
+			float pane = step(0.2, in_lot.x) * step(in_lot.x, 0.75) * step(0.22, in_lot.y) * step(in_lot.y, 0.75), h = rb_hash(floor(lot) + UV2.x), cold = rb_hash(floor(lot) * 1.7 + UV2.x);
+			from_up += mix(cold > 0.9 ? vec3(0.62, 0.36, 0.15) : (cold > 0.45 ? vec3(0.34, 0.74, 0.72) : vec3(0.56, 0.8, 0.86)), cold > 0.88 ? vec3(0.55, 0.85, 1.0) : vec3(1.0, 0.68, 0.33), ours)
+				* pane * step(1.0 - mix((0.16 + 0.1 * high) * awake, 0.12 + 0.2 * high + 0.1 * lively, ours) * rb_gathered(house / metre), h) * side * 1.2 * burns;
+			from_up += street * (up < 16.0 ? 0.95 : (up < 38.0 ? 0.3 : 0.0)) * (0.45 + 0.55 * heart) * side * 0.85 * ours * burns; // the street's light climbs its walls
+		} else if (UV2.y > 0.75 && UV2.y < 1.5) { // lamps and skylights: from above a city is a grain of small lights
+			vec2 q = at.xz / metre / 13.0, cell = floor(q), f = fract(q);
+			float there = step(0.2, f.x) * step(f.x, 0.75) * step(0.2, f.y) * step(f.y, 0.75) * step(1.0 - mix(0.12 * awake, 0.04 + 0.04 * lively, ours) * rb_gathered(house / metre), rb_hash(cell + 3.0));
+			from_up += mix(rb_hash(cell * 1.7 + UV2.x) > 0.5 ? vec3(0.34, 0.74, 0.72) : vec3(0.56, 0.8, 0.86), vec3(1.0, 0.68, 0.33), ours) * there * 0.9 * burns;
+		}
+		from_up *= map_light;
+		roof *= map_light;
 		float step_no = floor(max(0.0, at.y / metre - tall) / 16.0); // a great block climbs in steps: every other one is paler, and has a tube round it
 		if (from_mid.z > 100.0) {
-			if (UV2.y > 2.5 && UV2.y < 3.5) from_up = mix(roof * 1.7, (mod(floor(from_mid.z), 2.0) < 0.5 ? vec3(1.0, 0.1, 0.42) : vec3(1.0, 0.42, 0.08)) * (1.0 - unlit), step(0.5, mod(step_no, 2.0)));
+			if (UV2.y > 2.5 && UV2.y < 3.5) from_up = mix(roof * 1.7, tube * burns * map_light * mix(0.35, 1.2, ours), step(0.5, mod(step_no, 2.0)));
 			else from_up *= UV2.y > 0.75 && UV2.y < 1.5 ? 0.5 + 0.17 * step_no : 1.0;
 		}
 		if (UV2.y > 0.75 && UV2.y < 1.5 && from_mid.z > 55.0) { // the roof of a hall: a rim, bays, skylights and a landing circle
 			vec2 q = abs(from_mid.xy), bay = abs(fract(from_mid.xy / 34.0) - 0.5) * 34.0;
 			float w = max(fwidth(from_mid.x), 0.5), r = length(from_mid.xy);
-			if (r < 30.0 && from_mid.z > 85.0) from_up = mix(roof * 0.7, vec3(0.9, 0.35, 0.08) * (1.0 - unlit), abs(r - 24.0) < 1.8 || (abs(q.x - 7.0) < 1.6 && q.y < 11.0) || (q.y < 1.6 && q.x < 7.0) ? 0.6 : 0.0);
+			if (r < 30.0 && from_mid.z > 85.0) from_up = mix(roof * 0.7, (floor_box.z > 0.0 ? vec3(0.1, 0.14, 0.2) : vec3(0.9, 0.35, 0.08)) * burns * map_light, abs(r - 24.0) < 1.8 || (abs(q.x - 7.0) < 1.6 && q.y < 11.0) || (q.y < 1.6 && q.x < 7.0) ? 0.6 : 0.0);
 		}
+		float hues = rb_hues(at.xz) * (1.0 - ours);
+		if (hues > 0.0) { // away from the streets in play the roofs have their blues, the pools of light on them, and a tube here and there
+			float block = floor(rb_noise(house * 0.11 + 70.0) * 4.0) / 3.0, crest = rb_hash(vec2(UV2.x, 13.0));
+			vec3 felt = mix(vec3(0.008, 0.0155, 0.03), vec3(0.021, 0.0365, 0.066), block) * (0.85 + 0.3 * step(0.5, one));
+			if (UV2.y < 0.75) from_up += felt * hues * (out_dir.x < -0.5 ? 0.62 : (out_dir.z > 0.0 ? 0.42 : 0.3));
+			else from_up += (felt + rb_pool(house) * 0.55 * burns) * hues;
+			if (UV2.y > 2.5 && UV2.y < 3.5) from_up += (crest < 0.45 ? vec3(0.85, 0.12, 0.5) : (crest < 0.7 ? vec3(0.95, 0.45, 0.1) : vec3(0.2, 0.3, 0.9))) * step(1.0 - 0.1 * step(0.5, smoothstep(0.5, 0.75, rb_noise(house * 0.06 + 40.0))) - 0.03, two) * 0.6 * hues * burns;
+		}
+		from_up = rb_floor(from_up, at.xz, rc_time(TIME));
 		col = mix(from_up, col, stuff);
 	}
 	col *= 1.0 + 1.6 * stuff * rb_dying(at.xz) * step(0.25, max(col.r, max(col.g, col.b)));
 	col = rb_night(col, dark * stuff);
-	col *= mix(1.0, mix(0.07, 0.22, stuff), dark) * rb_focus(at.xz) * rb_hush(at.xz);
+	col *= 1.0 + 3.0 * (1.0 - stuff) * rb_dark_edge(at.xz).x; // on the map a block flares up before it is out
+	col *= mix(1.0, mix(0.28, 0.22, stuff), dark) * rb_focus(at.xz) * rb_hush(at.xz);
 	col += kept;
 	// from close a fire lights the sides that look at it, and what is painted on them stays; on the map its glow lies over all
 	vec3 near_fire = (rb_on_wall(rb_fire_on(at, normalize(out_dir), rc_time(TIME))) * 2.4 + rb_fire(at.xz, rc_time(TIME)) * 0.25) * (min(col, vec3(0.12)) * 8.0 + 0.03);

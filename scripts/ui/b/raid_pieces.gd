@@ -7,8 +7,13 @@ extends Control
 signal intent(id: String)
 
 const OF := "%d OF %d"
+## How far over the hand the note of a card ends (px): the row of HQ, MARKET and CREW is between them.
+const TIP_OVER := 76.0
 
 var gs: BCampaignSession
+## What the raid that waits says of its traps, by kind (`RaidOfCampaign.trap_words`).
+var words := Callable()
+var tip := RaidBoardTip.new()
 var _view: CityView
 var _pile: Dictionary[String, RaidBoardCard] = {}
 
@@ -28,6 +33,7 @@ func _init(view: CityView) -> void:
 		card.pressed.connect(func() -> void: intent.emit(RaidBBag.BACK + ":" + kind))
 		_pile[kind] = card
 		add_child(card)
+	add_child(tip)
 	resized.connect(_lay)
 
 
@@ -72,6 +78,22 @@ func _lay() -> void:
 
 func _process(_delta: float) -> void:
 	queue_redraw()
+	_explain()
+
+
+## A card in the hand that is pointed at says what it does, in the raid's own words, before it is paid for.
+func _explain() -> void:
+	var hand := _view.hand
+	var k := hand.hot if _view.choice.market and is_visible_in_tree() else -1
+	if k < 0 or k >= hand.goods.size() or not hand.goods[k].good.has("piece"):
+		tip.drop()
+		return
+	var kind := String(hand.goods[k].good["piece"])
+	var says: String = RaidBoardView.WALL_SAYS if kind == RaidBShop.ROADBLOCK else String((words.call() as Dictionary).get(kind, "") if words.is_valid() else "")
+	var card := get_global_transform().affine_inverse() * hand.goods[k].get_global_rect()
+	tip.tell(card, String(hand.goods[k].good["word"]), says)
+	# over the signs above the hand: its neighbours, their prices and how many there may be stay in sight
+	tip.position = Vector2(maxf(card.position.x, RaidBoardTip.GAP), _view.look.hand_at.y - TIP_OVER - tip.size.y)
 
 
 ## Over the roadblock and over the traps: how many are bought of how many, and why no more when it is for want of credits.

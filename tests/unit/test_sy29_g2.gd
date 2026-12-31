@@ -213,6 +213,7 @@ func test_black_budget_and_hardline_price_the_hq_actions_and_the_listed_price_is
 	if g == null:
 		fail_test("no map")
 		return
+	g.old_raid_out = false  # a campaign of the old raid: only it sells `inv`
 	_place(g, [])
 	var base: Dictionary = {"inv": g.K.lv("buyInv"), "dev": g.K.lv("buyDevStar"), "depot": g.K.lv("buyDepot"), "vault": g.K.lv("buyVault"), "repair": g.K.lv("repairCost")}
 	for w in base:

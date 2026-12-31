@@ -76,7 +76,7 @@ func _lifted() -> bool:
 func _effect() -> String:
 	if d == null:
 		return k
-	return BCardText.plain(TextDb.t(d, ["text_base", "text_up1", "text_up2"][clampi(up, 0, 2)]), BCardText.glossary())
+	return BCardText.of(d, up)
 
 
 ## The rules text drawn on the face: the full text, but on a small (shop) card without its "Partners: ..." sentence (SC4f;

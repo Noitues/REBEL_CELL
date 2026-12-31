@@ -67,7 +67,7 @@ func _rest() -> void:
 	view.go.modulate.a = 1.0
 
 
-## The light of `who` answers: once from its foot to its top, their row in the list with it.
+## The light of `who` answers: once from its foot to its top, their photo with it.
 func flash(who: String) -> void:
 	_flashes[who] = 0.0
 
@@ -78,7 +78,7 @@ func light_of(who: String) -> Vector2:
 		if q["who"] == who:
 			var k := view.marks.k()
 			var scale := view.look.beacon_px * k / 100.0
-			return _sign_at(q["at"] - Vector2(0, view.look.site_px * k * 0.6), scale, _leans.get(q["i"], 0.0))
+			return _sign_at(view.marks.foot_of(q["i"], q["at"]), scale, _leans.get(q["i"], 0.0))
 	return Vector2.INF
 
 
@@ -87,10 +87,9 @@ func _sign_at(foot: Vector2, scale: float, lean: float) -> Vector2:
 	return foot + Vector2(0, -(RaidBeaconLayer.PAD_PX.y - (RaidBoardBeacon.SIGN_TOP + RaidBoardBeacon.CONE_TOP) * 0.5) * scale).rotated(lean)
 
 
-## How far the light over `at` has to lean so that its sign is not on the way they take: not at all, to the right, to the left.
-func _wants_lean(at: Vector2) -> float:
+## How far the light over `foot` has to lean so that its sign is not on the way they take: not at all, to the right, to the left.
+func _wants_lean(foot: Vector2) -> float:
 	var k := view.marks.k()
-	var foot := at - Vector2(0, view.look.site_px * k * 0.6)
 	var lean := deg_to_rad(_n(&"POST_LEAN"))
 	for a: float in [0.0, lean, -lean]:
 		if view.marks.route.off(_sign_at(foot, view.look.beacon_px * k / 100.0, a)) >= _n(&"POST_LEAN_CLEAR") * k:
@@ -103,7 +102,7 @@ func _lean_all(delta: float) -> void:
 		return  # the way is not seen down there
 	for q in _posts():
 		if q["who"] != "":
-			var wants := _wants_lean(q["at"])
+			var wants := _wants_lean(view.marks.foot_of(q["i"], q["at"]))
 			view.marks.lamp_leans[q["i"]] = wants  # the crowds keep off it
 			_leans[q["i"]] = wants if Settings.reduce_motion or not _leans.has(q["i"]) else move_toward(_leans[q["i"]], wants, deg_to_rad(_n(&"POST_LEAN")) * delta / _n(&"POST_LEAN_SECONDS"))
 
@@ -246,10 +245,10 @@ func _see_hand(delta: float) -> void:
 				_sunk.erase(q["i"])
 
 
-## Where the row of `sign` has their face.
+## Where the photo of `sign` has their face.
 func _row(sign: String) -> Vector2:
 	var row: Button = view.crew.rows.get(sign) if view.crew != null else null
-	return row.get_global_rect().position - view.global_position + Vector2(RaidBoardCrew.FACE + 4.0, RaidBoardCrew.ROW.y * 0.5) if row != null else Vector2.INF
+	return row.get_global_rect().position - view.global_position + RaidBoardCrew.PHOTO * Vector2(0.5, 0.4) if row != null else Vector2.INF
 
 
 func _class_of(sign: String) -> String:
@@ -297,7 +296,7 @@ func _posts() -> Array[Dictionary]:
 			continue
 		var crewing: bool = frame["phase"] == "crew" and places.has(i) and not marks.missing.has(RaidBoardMarks.POSTS)
 		var who := RaidBoardModel.who_at(frame, i)
-		var at := marks.site_pixel(i) if crewing else _city(i) + marks._lift()
+		var at := marks.site_pixel(i) if crewing else marks.site_pixel(i) + marks._lift()
 		if who == "" and not crewing or not room.has_point(at):
 			continue
 		if which >= 0 and (marks._over_now or marks._lost.has(which)):
@@ -316,7 +315,7 @@ func draws(layer: StringName, on: Control) -> void:
 	for q in _posts():
 		var k := view.marks.k()
 		var beat := 1.0 + view.marks.beat_of(q["i"])
-		var r := view.look.site_px * k * beat
+		var r := view.marks.site_r(q["i"]) * beat
 		var left: float = q.get("ghost", 1.0)
 		if q["who"] != "":
 			_person(on, q, r, beat, left)
@@ -332,7 +331,7 @@ func _person(on: Control, q: Dictionary, r: float, beat: float, alpha: float) ->
 	var tex := RaidBeaconLayer.strip(view.look.beacon_of.get(StringName(cls), &""))
 	if tex == null:
 		return
-	var at: Vector2 = q["at"] - Vector2(0, r * 0.6)
+	var at := view.marks.foot_of(q["i"], q["at"])
 	var scale := view.look.beacon_px * view.marks.k() / 100.0 * beat
 	var rise := 1.0 - float(_sunk.get(q["i"], 0.0))
 	var tag := rise
@@ -362,7 +361,7 @@ func _person(on: Control, q: Dictionary, r: float, beat: float, alpha: float) ->
 	on.draw_set_transform(Vector2.ZERO)
 	if tag > 0.0:
 		var beside := maxf(0.0, _sign_at(at, scale, lean).x - at.x)
-		view.marks._name(at + Vector2(beside, 0) + Vector2(view.look.site_px * 1.35 * view.marks.k() + 22 * view.marks.k(), -RaidBeaconLayer.FRAME_PX.y * scale * 0.45), q["who"], Color(view.look.border, tag * alpha))
+		view.marks._name(view.marks.tag_of(q["i"], at, beside), q["who"], Color(view.look.border, tag * alpha))
 
 
 ## How much of the answer of `who` is still seen.
@@ -406,7 +405,7 @@ func _draw_top() -> void:
 		var share := clampf(float(go["t"]) / float(go["takes"]), 0.0, 1.0)
 		if float(go["t"]) >= 0.0 and share < 1.0:
 			var from: Vector2 = go["from"]
-			RaidBoardBeacon.plate(_top, _class_of(q["who"]), from.lerp(q["at"] - Vector2(0, view.look.site_px * k * 0.6), share * share), r * lerpf(1.3, 0.9, share), k)
+			RaidBoardBeacon.plate(_top, _class_of(q["who"]), from.lerp(view.marks.foot_of(q["i"], q["at"]), share * share), r * lerpf(1.3, 0.9, share), k)
 	for who: String in _flashes:
 		var row: Button = view.crew.rows.get(who) if view.crew != null else null
 		if row != null and row.is_visible_in_tree():

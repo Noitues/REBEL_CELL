@@ -1,7 +1,7 @@
 class_name HqTable
 extends Control
 ## HQ as a table of notebooks (docs/storyboards/HQ_TABLE.md): four closed books in a fan on a tagged desk. A picked one slides to the middle, turns
-## upright and opens (or the keys 1 to 4, as the books lie from left to right); Esc or a press beside it puts it back; Esc on the table closes HQ. It shows the campaign and sends its moves up (`intent`);
+## upright and opens (or the keys 1 to 4, as the books lie from left to right); Esc, BACK or a press beside it puts it back; with none open the same three close HQ. It shows the campaign and sends its moves up (`intent`);
 ## what came of them comes back through `show_result`.
 
 const LOOK: HqTableLook = preload("res://content/config/hq_table_look.tres")
@@ -26,6 +26,7 @@ var _desk: TextureRect
 ## Where the open book is drawn before it is shown.
 var _press: SubViewport
 var _note := HqStrip.new()
+var _way_back: VerbSticker
 ## The open book is on its way back.
 var _going_home := false
 
@@ -36,9 +37,9 @@ func _init() -> void:
 	mouse_filter = MOUSE_FILTER_STOP
 
 
-## Paints what the four covers need while the game loads. Returns how many pictures.
-static func warm() -> int:
-	return HqClosedBook.prewarm_all()
+## The four covers as `NbCoversAhead` paints them.
+static func covers() -> Array[Array]:
+	return HqClosedBook.covers()
 
 
 ## Call Down: the campaign this table shows (read only).
@@ -56,12 +57,14 @@ func show_result(_move: String, r: Dictionary) -> void:
 
 func _ready() -> void:
 	_desk = HqDesk.baked(LOOK.area)
-	_desk.modulate = _grey(LOOK.desk_level)
+	_desk.modulate = _grey(LOOK.level(false))
 	_desk.gui_input.connect(_beside)
 	add_child(_desk)
 	for i in 4:
 		var s := HqStrip.new()
 		s.rotation_degrees = LOOK.strip_turns[i]
+		s.ink = [Palette.HEAT_B, Palette.STICKER_FILL_PINK[1], Palette.CELL_ACID, Palette.CLEAR][i]
+		s.rimmed = i == 2  # our lime needs the dark round it
 		strips.append(s)
 		add_child(s)
 	for i in 4:
@@ -72,6 +75,11 @@ func _ready() -> void:
 		add_child(books[i])
 	_note.visible = false
 	add_child(_note)
+	_way_back = BVerb.sticker("BACK", VerbSticker.Fill.WHITE, LOOK.back_px)
+	_way_back.name = "Back"
+	_way_back.pressed.connect(back)
+	BVerb.seat(_way_back, LOOK.back_at.position, LOOK.back_at.size)
+	add_child(_way_back)
 	if gs != null:
 		refresh()
 
@@ -79,7 +87,7 @@ func _ready() -> void:
 ## Reads the campaign again: the strips, the wheel on /root, the open page.
 func refresh() -> void:
 	var c := gs.c
-	var now: Array[String] = ["HEAT %d" % c.heat, "HQ %d/%d" % [c.hq_hp, c.hq_max], "CREDITS %d" % c.credits, "CREW %d/%d" % [c.crew.size(), gs.roster_cap()]]
+	var now: Array[String] = ["HEAT %d" % c.heat, "HQ %d/%d" % [c.hq_hp, c.hq_max], "$%d" % c.credits, "CREW %d/%d" % [c.crew.size(), gs.roster_cap()]]
 	for i in strips.size():
 		strips[i].say(now[i])
 	_lay_strips(false)
@@ -107,7 +115,7 @@ func pick(place: int, at_leaf: int = 0) -> bool:
 
 ## Call Down: the way in from the city map's MARKET door, WAR CHEST at its ARMORY.
 func to_market() -> void:
-	pick(CHEST, HqChestPage.ARMORY)
+	pick(CHEST, HqChestPage.leaves_of(gs).size() - 1)
 
 
 ## Opens book `place` at once, whatever is open now (a tester's move, GameMoves).
@@ -190,6 +198,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.is_action_pressed(&"ui_cancel"):
 		return
 	get_viewport().set_input_as_handled()
+	back()
+
+
+## One step back, by key or mouse: what moves ends, an open book goes back to its place, with none open HQ closes.
+func back() -> void:
 	if moving():
 		finish()
 	elif not put_back():
@@ -199,10 +212,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _beside(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
-		if moving():
-			finish()
-		else:
-			put_back()
+		if moving() or page == null or not page.paper().has_point(click.position):  # a press on the open book's own paper is no press beside it
+			back()
 
 
 var _sliding: Tween
@@ -257,6 +268,7 @@ func _open() -> void:
 	move_child(_note, -1)
 	for s in strips:
 		move_child(s, -1)
+	move_child(_way_back, -1)
 	stage.open()
 
 
@@ -289,6 +301,7 @@ func _lie() -> void:
 	for i in LOOK.stack:
 		move_child(books[i], -1)
 	move_child(_note, -1)
+	move_child(_way_back, -1)
 	picked_place = -1
 
 
@@ -315,8 +328,8 @@ func _light(dark: bool) -> void:
 	var rest: Array[Control] = [_desk]
 	rest.append_array(books)
 	for c in rest:
-		var full := LOOK.desk_level if c == _desk else 1.0
-		var to := _grey(full * (LOOK.desk_open / LOOK.desk_level if dark and (picked_place < 0 or c != books[picked_place]) else 1.0))
+		var full := LOOK.level(false) if c == _desk else 1.0
+		var to := _grey(full * (LOOK.level(true) / LOOK.level(false) if dark and (picked_place < 0 or c != books[picked_place]) else 1.0))
 		if Motion.run(&"hq_book_slide", c, ^"modulate", to) == null:
 			c.modulate = to
 

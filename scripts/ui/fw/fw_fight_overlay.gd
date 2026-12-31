@@ -7,6 +7,8 @@ extends Control
 const DASH_PX := 14.0
 const OUTLINE_PX := 4.0
 const HOVER_ALPHA := 0.16
+## While a card is held, the wedges it cannot go on stand in the dark: what is lit is where it goes.
+const BARRED_ALPHA := 0.55
 const ARC_STEPS := 10
 const HALF_DEG := 15.0
 ## FWB37 (engine v26): the boss marks. A barrier is a rule (and its tag) on the boundary between two wedge positions; an outlined wedge
@@ -253,6 +255,9 @@ func _draw() -> void:
 	for p in out:
 		draw_colored_polygon(sector(p), Color(String(wv["ink"]), OUT_ALPHA))
 	_draw_boss_marks(wv)
+	for p in 12 if not legal_pos.is_empty() else 0:
+		if p not in legal_pos:
+			draw_colored_polygon(sector(p), Color(Color(String(wv["ink"])), BARRED_ALPHA))
 	for p: int in legal_pos:
 		var pts: PackedVector2Array = sector(p)
 		for i in pts.size() - 1:

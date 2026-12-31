@@ -112,6 +112,9 @@ func test_the_bar_is_the_same_on_every_screen() -> void:
 		assert_true(ld is BCampaignSession, "%s loads" % k)
 		game.gs = ld
 		game.refresh()
+		if String(k).begins_with(BCampaignState.SCREEN_OPS):
+			assert_false(game.hud.visible, "nothing to count before the campaign has begun: no bar over the first operative")
+			continue
 		_check(String(k))
 		if String(k) == BCampaignState.SCREEN_MAP:
 			game.open_hq()

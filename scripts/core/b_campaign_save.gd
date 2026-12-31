@@ -33,7 +33,9 @@ const KIND := "rebel_cell.campaign_b"
 ## data row and plays ev: moves; MIGRATION: a format 7 to 12 save replays at rarity5Rule 0 / eventData 0 / eventNew 0, the v71-2 rules it was played on).
 ## 14 = SY34 (BOSS1b: the save says `boss1Camp` and no longer `bossHq`; a lost boss fight is a lost runner and a Heat 100 retry raid;
 ## MIGRATION: a format 12 or 13 save maps its `bossHq` (1 -> boss1Camp 1, else 0); a format 7 to 11 save replays at boss1Camp 0, the stub HQ fight).
-const VERSION: int = 14
+## 15 = raid upgrades (the save says `raidUpgrades`: they are won, and what only served the old raid is out, `BCampaignSession.old_raid_out`; MIGRATION: a
+## format 7 to 14 save replays without them, with its weapons, its Armory and its offers as they were).
+const VERSION: int = 15
 ## SY28: the oldest format this build still reads (format 7 migrates to wheel2 0).
 const MIGRATE_FROM: int = 7
 const WHY_PLAN := "plan_rule_differs"
@@ -69,7 +71,7 @@ static func _save0(gs: BCampaignSession) -> Dictionary:
 		"wheel2": gs.c.w2, "scope2": gs.cc.scope2, "implPrice2": gs.cc.impl_price2, "assist2": gs.cc.assist2,
 		"assistRaid": gs.cc.assist_raid, "implFree2": gs.cc.impl_free2, "boss1Camp": gs.K.lv("boss1Camp"),
 		"rarity5Rule": gs.K.lv("rarity5Rule"), "eventData": gs.K.lv("eventData"), "eventNew": gs.K.lv("eventNew"), "archive": gs.archive.to_dict(),
-		"netrunFight": gs.netrun_fight, "signatureDraft": 1 if gs.draft_signature else 0, "guidedFirst": 1 if gs.guided_first else 0,
+		"netrunFight": gs.netrun_fight, "raidUpgrades": 1 if gs.old_raid_out else 0, "signatureDraft": 1 if gs.draft_signature else 0, "guidedFirst": 1 if gs.guided_first else 0,
 		"shopGoods": gs.fw_goods_from}
 
 
@@ -124,6 +126,7 @@ static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = n
 	var gs: BCampaignSession = BCampaignSession.new_campaign(int(d["seed"]), K, RK, city_maker if city else Callable(),
 			int(d.get("signatureDraft", 0)) == 1, nf, goods_from == 0)  # FWB14: a save without the key was played before drafting
 	gs.guided_first = int(d.get("guidedFirst", 0)) == 1  # FWB36: a save without the key had no guided fight
+	gs.old_raid_out = int(d["version"]) >= 15 and int(d.get("raidUpgrades", 0)) == 1
 	gs.fw_goods_from = goods_from
 	gs.c.fw_goods = false
 	gs.goods_step()

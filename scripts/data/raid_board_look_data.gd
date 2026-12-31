@@ -52,7 +52,7 @@ const ZONES := 3
 @export var yard_step: Vector2 = Vector2(15, 24)
 @export_range(0.0, 1.0) var yard_open: float = 0.08
 ## Bins there, and how wide the wall of the river is (metres).
-@export var bins: PackedColorArray = [Color("#2c4a3a"), Color("#33414f"), Color("#5a3a2a")]
+@export var bins: PackedColorArray = PackedColorArray([Color("#2c4a3a"), Color("#33414f"), Color("#5a3a2a")])
 @export var quay: float = 5.0
 ## Roofs lie this deep behind their parapet, which is this wide (metres).
 @export var parapet: Vector2 = Vector2(1.5, 2.4)
@@ -64,10 +64,10 @@ const ZONES := 3
 @export var water: Color = Color("#122736")
 @export var asphalt: Color = Color("#141c28")
 ## Ground, buildings and roof lines of: corp ground, the DMZ, your ground.
-@export var ground: PackedColorArray = [Color("#0d1224"), Color("#241f14"), Color("#0f2219")]
-@export var building: PackedColorArray = [Color("#1a1d38"), Color("#33291b"), Color("#1d3230")]
-@export var roof_line: PackedColorArray = [Color("#34386c"), Color("#6b5a34"), Color("#4f7a4a")]
-@export var window_light: PackedColorArray = [Color("#7a6be0"), Color("#d9a24a"), Color("#c8ee6a")]
+@export var ground: PackedColorArray = PackedColorArray([Color("#0d1224"), Color("#241f14"), Color("#0f2219")])
+@export var building: PackedColorArray = PackedColorArray([Color("#1a1d38"), Color("#33291b"), Color("#1d3230")])
+@export var roof_line: PackedColorArray = PackedColorArray([Color("#34386c"), Color("#6b5a34"), Color("#4f7a4a")])
+@export var window_light: PackedColorArray = PackedColorArray([Color("#7a6be0"), Color("#d9a24a"), Color("#c8ee6a")])
 ## A roof's ink line and the lit parapet inside it (metres); its plant (width, height); where that detail and the cast
 ## shadows stop, past the raid's streets; the shadow per metre of height, over the ground.
 @export var ink_m: float = 1.6
@@ -117,7 +117,7 @@ const ZONES := 3
 @export var foam_body: Color = Color("#d2f7ec")
 @export var spread_speed: float = 420.0
 ## When the foam is there: (seconds since it burst, metres from there), rising; between them it runs evenly, past the last as fast as before it.
-@export var foam_front: PackedVector2Array = [Vector2(-0.09, 0.0), Vector2(0.0, 26.0), Vector2(0.4, 110.0), Vector2(1.0, 304.0)]
+@export var foam_front: PackedVector2Array = PackedVector2Array([Vector2(-0.09, 0.0), Vector2(0.0, 26.0), Vector2(0.4, 110.0), Vector2(1.0, 304.0)])
 ## Up close: a lump's size there (share of `foam_bubble`, before the look's own bulk), how wide the hollow round a unit is (share of the room it
 ## asks for), and the height of the foam in it (share of that room).
 @export_range(0.1, 1.0) var foam_lump: float = 0.85
@@ -130,7 +130,7 @@ const ZONES := 3
 ## It is pulled once by what is caught in it: how far (share of the way to the unit), how far round (metres), how long (seconds).
 @export var foam_tug: Vector3 = Vector3(0.3, 34.0, 0.45)
 ## When a fire is there: the same as `foam_front`; how fast it starts out from the car (metres a second), and how far it is there at once.
-@export var fire_front: PackedVector2Array = [Vector2(0.4, 0.0), Vector2(1.2, 121.0), Vector2(1.35, 180.0), Vector2(3.5, 278.0), Vector2(4.4, 335.0)]
+@export var fire_front: PackedVector2Array = PackedVector2Array([Vector2(0.4, 0.0), Vector2(1.2, 121.0), Vector2(1.35, 180.0), Vector2(3.5, 278.0), Vector2(4.4, 335.0)])
 @export var fire_start_speed: float = 60.0
 @export var fire_ball: float = 16.0
 ## Metres of foam before the running fire that glow already.
@@ -301,20 +301,24 @@ const ZONES := 3
 @export var event_most: Vector2 = Vector2(105, 80)
 ## So far apart when a crowd turns round.
 @export var turn_most: Vector2 = Vector2(150, 110)
-## On the map the streets this near (metres) to a unit, a trap or the site they go for shine; the others keep this share of their line.
-@export var heed_reach: float = 170.0
-@export_range(0.0, 1.0) var heed_least: float = 0.26
+## On the map a street is in play or it is not: those they walk and those with a piece of ours shine (use_turning, a turning off their way, and use_site, the
+## last one before the site, can have a light of their own), and change over so many seconds; the others keep heed_least of their line.
+@export_range(0.0, 1.0) var use_turning: float = 0.0
+@export_range(0.0, 1.0) var use_ours: float = 1.0
+@export_range(1.0, 2.0) var use_site: float = 1.0
+@export var use_seconds: float = 0.35
+@export_range(0.0, 1.0) var heed_least: float = 0.15
 ## From above the picture keeps this air (px at 1080: left, top, right, bottom) round what the raid is about beside the panels, for the signs over and
 ## the names under a corner; it is at least `frame_least` metres wide there; it goes nearer only when that shows `frame_slack` less of the city; and
-## it takes its time (seconds).
+## it takes its time (seconds): at rest before the player's pointer has reached the next thing.
 @export var frame_air: Vector4 = Vector4(70, 120, 70, 70)
 @export var frame_least: float = 1300.0
 @export_range(0.0, 1.0) var frame_slack: float = 0.12
-@export var frame_seconds: float = 1.6
+@export var frame_seconds: float = 0.9
 ## A step of the player's looks is only taken when it is narrower than this share of the picture from above.
 @export_range(0.0, 1.0) var look_worth: float = 0.8
 ## How wide (metres) what the player looks at is, a step of the wheel each.
-@export var look_steps: PackedFloat32Array = [1100.0, 560.0, 200.0]
+@export var look_steps: PackedFloat32Array = PackedFloat32Array([1100.0, 560.0, 200.0])
 ## Down in the street: the camera sinks and turns when what it shows is narrower than y metres, and is all the way down at x.
 @export var low_wide: Vector2 = Vector2(620, 1900)
 ## Between these widths (metres) what things are made of gives way to the map's colours, as far as `stuff_least`.
@@ -374,14 +378,45 @@ const ZONES := 3
 @export var dark: Color = Color("#7d94ff")
 @export var enemy: Color = Color("#ff4433")
 @export var unit_px: float = 15.0
+## On the map the first of them is so many times as large, and whoever is a turn's walk or more behind it so many times, with so much less light.
+@export var front_size: float = 1.5
+@export var tail_size: float = 0.95
+@export_range(0.0, 1.0) var tail_dark: float = 0.1
+@export var count_size: float = 1.3  ## The number of a stack, in the size of a label.
+## Of the city view's light the city under the map has so much.
+@export_range(0.0, 1.0) var map_light: float = 0.5
+## Its main roads and highways have so much of that once more: only the blueprint and their way lead.
+@export_range(0.0, 1.0) var map_roads: float = 0.22
+## In the World: the city round the raid's own quarters. Our own are the brightest of all.
+@export_range(0.0, 1.0) var map_round: float = 0.7
+## So much of the roofs' own colours is seen under the map, away from the streets in play.
+@export_range(0.0, 1.0) var map_hues: float = 1.0
+## Under the map the city is so much darker along the streets in play, so much lighter round our places and so much redder round the site in their last turn;
+## how far each reaches (metres), and how much of the red comes and goes.
+@export_range(0.0, 1.0) var floor_quiet: float = 0.7
+@export var floor_ours: float = 2.2
+@export var floor_alarm: float = 3.0
+@export var floor_quiet_reach: float = 90.0
+@export var floor_ours_reach: float = 210.0
+@export var floor_alarm_reach: float = 460.0
+@export_range(0.0, 1.0) var floor_beat: float = 0.45
 @export var trap_px: float = 19.0
 @export var slot_px: float = 9.0
 @export var site_px: float = 24.0
+## The site they come for is so many times as large, and whoever holds it stands so far beside it (in its radius).
+@export var site_big: float = 1.8
+@export var site_beside: float = 2.15
 @export var beacon_px: float = 74.0
 @export var barrier_px: float = 40.0
 ## Seconds a unit takes to walk one step, and a combo's name stays: the first time in a campaign, later, again in the same raid.
 @export var step_seconds: float = 0.45
-@export var name_seconds: PackedFloat32Array = [1.7, 1.2, 0.9]
+## The double arrow at STEP, which can be held down (px, degrees, from the sticker's middle in shares of its size); how small STEP is while it runs, and how long it takes to go in (seconds).
+@export var run_on_px: float = 14.0
+@export var run_on_tilt: float = 6.0
+@export var run_on_at: Vector2 = Vector2(0.4, -0.33)
+@export var run_on_pressed: float = 0.92
+@export var run_on_seconds: float = 0.08
+@export var name_seconds: PackedFloat32Array = PackedFloat32Array([1.7, 1.2, 0.9])
 ## When several combos land at once this one is named: the first of these that is there. MUTINY says more than BLIND PANIC, CRUSH than the
 ## roadblock under it.
 @export var name_order: Array[StringName] = [&"MUTINY", &"BLIND PANIC", &"CRUSH", &"ROADBLOCK FOR GOOD", &"BACKFIRE", &"FLASHOVER", &"SPILL", &"WIPEOUT", &"STAMPEDE", &"BOOMERANG", &"BUSY HANDS", &"MARKET DAY"]
@@ -522,4 +557,4 @@ func number(key: StringName) -> float:
 ## STEP while a frame plays (share of its strength), how fast it goes there (seconds), and how long nothing plays before it is slapped on again.
 @export_range(0.0, 1.0) var go_rest: float = 0.35
 @export var go_fade: float = 0.15
-@export var go_back: float = 0.2
+@export var go_back: float = 0.05

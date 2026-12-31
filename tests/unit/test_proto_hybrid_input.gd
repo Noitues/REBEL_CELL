@@ -28,6 +28,10 @@ func before_each() -> void:
 	await get_tree().process_frame
 
 
+func after_each() -> void:
+	Settings.by_mouse = false
+
+
 ## A known board: hand `hand`, energy 9, one enemy in every lane, a SHIELD in lane 1.
 func _set_board(hand: Array) -> void:
 	var s := ProtoHybridRules.fight_from_seed(cfg, 21)

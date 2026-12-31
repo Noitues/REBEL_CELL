@@ -190,6 +190,11 @@ func test_a_move_made_on_the_crew_page_is_made_and_the_page_reads_again() -> voi
 	var id: int = g.c.crew[0].id
 	assert_eq(g.crew_why("bench", str(id)), {}, "the campaign takes it")
 	layer.open(&"crew")
+	assert_eq(_roster().find_children("SmallWheel", "", true, false).size(), g.c.crew.size(), "everybody's wheel in small")
+	for pencil: TalentPencil in _roster().find_children("TalentPencil", "", true, false):
+		assert_ne(pencil.next_place, "", "the place the next level fills is marked")
+		assert_eq(pencil.marked, "", "no level waits")
+	assert_eq(_roster().find_children("Empty_*", "", true, false).size(), mini(1, g.roster_cap() - g.c.crew.size()), "and one dashed place while somebody may still come")
 	(_roster().find_child("Move_bench_%d" % id, true, false) as VerbSticker).pressed.emit()
 	assert_true(g.is_benched(id))
 	await _frames(2)
@@ -211,6 +216,8 @@ func test_who_did_not_come_back_has_a_leaf_and_the_boss_a_paper() -> void:
 	var g := await _to(BCampaignState.SCREEN_FIGHT)
 	var o: BOperativeState = g.ss.runner()
 	g.c.safety_net = false
+	g.add_op(o.cls, o.copy()).cs = "MOTH"  # somebody is left: without anybody the campaign is over, and CREW with it
+	g.crew_book.sweep(g)
 	layer.open(&"crew")
 	assert_null(_roster().find_child("LostSticker", true, false), "nobody is lost yet")
 	layer.close_now()
@@ -274,6 +281,7 @@ func test_pause_starts_the_campaign_again_with_its_seed() -> void:
 	var again := WorldPanels.layer().pause_menu.find_child("RestartCampaign", true, false) as BaseButton
 	var note := WorldPanels.layer().pause_menu.find_child("RestartCampaignNote", true, false) as CanvasItem
 	assert_false(note.visible)
+	assert_eq(WorldPanels.layer().pause_menu.find_children("Crew?", "", true, false).size(), g.c.crew.size(), "the cell's photos hang on the page")
 	again.pressed.emit()
 	assert_true(note.visible, "the first press only warns")
 	assert_same(game.gs, g)

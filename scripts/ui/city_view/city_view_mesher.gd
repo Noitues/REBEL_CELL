@@ -25,6 +25,7 @@ const SCRAP := 420.0
 const GREAT := 200000.0
 const STEP := 24000.0
 const CELL := 120.0
+const TILE := 1000.0
 ## From this height on (metres) a mass is a tower on a foot.
 const TOWER := 95.0
 const TALLEST := 210.0
@@ -53,6 +54,17 @@ func _init(p_metre: float) -> void:
 
 ## The masses of all blocks of `city`. With `map` each says it stands on its own block's ground, so that it changes with that block.
 func masses(city: RaidBoardCity, map: CityBlockMap = null, guides: CityGuides = null) -> ArrayMesh:
+	_build(city, map, guides)
+	return _mesh()
+
+
+## The same cut between houses into tiles `TILE` metres wide: what is not in the picture is not drawn.
+func mass_tiles(city: RaidBoardCity, map: CityBlockMap = null, guides: CityGuides = null) -> Array[ArrayMesh]:
+	_build(city, map, guides)
+	return _tiles()
+
+
+func _build(city: RaidBoardCity, map: CityBlockMap, guides: CityGuides) -> void:
 	_map = map
 	_guides = guides
 	var houses := {}  # cell -> [[middle, height, area]]
@@ -100,7 +112,6 @@ func masses(city: RaidBoardCity, map: CityBlockMap = null, guides: CityGuides = 
 			for piece in _cut(poly, b * 37 + n, 0):
 				n += 1
 				_mass(piece, houses, b * 53 + n)
-	return _mesh()
 
 
 ## Polygon `poly` in pieces, cut across its long side again and again.
@@ -291,6 +302,33 @@ func _vertex(p: Vector2, up: float, normal: Vector3, uv: Vector2, part: float, m
 	_c1.append_array(PackedFloat32Array([_mid.x, _mid.y, _half, _top]))
 
 
+func _tiles() -> Array[ArrayMesh]:
+	var wide := TILE * metre
+	var parts: Dictionary[Vector2i, CityViewMesher] = {}
+	var order: Array[Vector2i] = []
+	var from := 0
+	while from < _v.size():
+		var end := from + 1  # to where the house reaches that begins here
+		while end < _v.size() and _c1[end * 4] == _c1[from * 4] and _c1[end * 4 + 1] == _c1[from * 4 + 1]:
+			end += 1
+		var key := Vector2i(floori(_c1[from * 4] / wide), floori(_c1[from * 4 + 1] / wide))
+		if not parts.has(key):
+			parts[key] = CityViewMesher.new(metre)
+			order.append(key)
+		var part := parts[key]
+		part._v.append_array(_v.slice(from, end))
+		part._n.append_array(_n.slice(from, end))
+		part._uv.append_array(_uv.slice(from, end))
+		part._uv2.append_array(_uv2.slice(from, end))
+		part._c0.append_array(_c0.slice(from * 4, end * 4))
+		part._c1.append_array(_c1.slice(from * 4, end * 4))
+		from = end
+	var out: Array[ArrayMesh] = []
+	for key in order:
+		out.append(parts[key]._mesh())
+	return out
+
+
 func _mesh() -> ArrayMesh:
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
@@ -302,7 +340,9 @@ func _mesh() -> ArrayMesh:
 	a[Mesh.ARRAY_CUSTOM1] = _c1
 	var kind := Mesh.ARRAY_CUSTOM_RGBA_FLOAT
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, (kind << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (kind << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT))
+	var flags := (kind << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (kind << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, flags)
+	CityShelf.remember(mesh, a, flags)
 	return mesh
 
 

@@ -35,6 +35,11 @@ const FIGHTS: Array[String] = [FIGHT_TAKEOVER, FIGHT_FOUR_WEDGE]
 ## FWB14 (G3, designer 2026-12-08: "start with 15 and keep tuning"): the integrity a fight starts with at full run health. The run health
 ## maps onto it (in = ceil(hp x scale / max), out = floor(left x max / scale)); the engine takes the integrity from the input.
 @export var integrity_scale: int = 15
+## The switch: on, the most health somebody can have counts in the fight. `health_even` of it is `integrity_scale`; every full `health_step` more or
+## less, of each thing that changes it by itself, is 1 integrity (`integrity_of`). Off, every netrun starts on `integrity_scale`.
+@export var health_counts: bool = false
+@export var health_even: int = 30
+@export var health_step: int = 2
 ## FWB36 (engine v25, designer default 2026-12-10): 1 = the first street of every new four-wedge campaign opens with the guided fight
 ## (an extra fight before its first room, with a SKIP button, no reward, the run untouched); 0 = none. Takeover mode has none either way.
 @export var guided_first: int = 1
@@ -60,6 +65,16 @@ func family(fam: String) -> FwFamilyData:
 	return load(p) as FwFamilyData if ResourceLoader.exists(p) else null
 
 
+## The full integrity of somebody whose health differs from `health_even` by `parts` (their class, their levels, a unique, a hack). Each part is
+## rounded towards nothing by itself, so each always gives what its text says, whatever else they have.
+func integrity_of(parts: Array[int]) -> int:
+	var out := integrity_scale
+	for part in parts:
+		@warning_ignore("integer_division")
+		out += part / health_step
+	return maxi(1, out)
+
+
 ## Errors of the resource alone (the content registry's check; empty = valid).
 func validate() -> PackedStringArray:
 	var out := PackedStringArray()
@@ -67,6 +82,8 @@ func validate() -> PackedStringArray:
 		out.append("netrun_fight '%s' is not one of %s" % [netrun_fight, FIGHTS])
 	if mode != FwState.MODE_BLOCK and mode != FwState.MODE_CORE and mode != "":
 		out.append("mode '%s' is not block / core / empty" % mode)
+	if health_step < 1:
+		out.append("health_step %d is below 1" % health_step)
 	if integrity_scale < 1:
 		out.append("integrity_scale %d is below 1" % integrity_scale)
 	if elite_integrity_malus < 0 or elite_integrity_malus >= integrity_scale:

@@ -20,6 +20,8 @@ signal to_the_posts
 var pixel := Callable()
 ## The raid's mark on the Heat line (px), or nowhere.
 var mark_at := Vector2.INF
+## The city has shown this raid and its way before: the line that is there goes solid, no other is drawn.
+var said := false
 ## How far the line has gone down into the streets (F2).
 var laid := 0.0
 var order: RaidPaper
@@ -52,7 +54,7 @@ func set_raid(start: Vector2, targets: Array[Dictionary], p_order: RaidPaper) ->
 	_targets = targets
 	_lines.clear()
 	for q in targets:
-		_lines.append(RaidLine.new(start, q["at"], q.get("way", PackedVector2Array())))
+		_lines.append(RaidLine.new(start, q["at"], q.get("way", PackedVector2Array()), said))
 	order = p_order
 	order.visible = false
 	_pencil = PencilSet.under(self)

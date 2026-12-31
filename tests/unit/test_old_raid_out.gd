@@ -6,6 +6,10 @@ const DATA := preload("res://content/config/raid_b_after.tres")
 const SEEDS := 12
 
 
+func after_each() -> void:
+	BView.free_buried()
+
+
 func _campaign(out: bool, seed_number: int = 2) -> BCampaignSession:
 	var gs := BCampaignSession.new_campaign(seed_number)
 	gs.netrun_fight = FwSeamConfigData.FIGHT_FOUR_WEDGE
@@ -80,6 +84,10 @@ func test_the_pages_say_nothing_of_traits_and_weapons() -> void:
 		var book: BRosterBook = add_child_autofree(BRosterBook.new())
 		book.setup(gs)
 		assert_eq(_words(book).contains("TRAITS"), not out, "ROSTER, the crew")
+		assert_eq(book.find_children("Job_*", "", true, false).size() == gs.c.crew.size() * 2, out, "ROSTER, both jobs of everybody in their place")
+		var verbs := book.find_children("Verbs_*", "Control", true, false)
+		book.call("_point_at", gs.c.crew[-1].id)
+		assert_eq(verbs.filter(func(v: Control) -> bool: return v.visible).size(), 1, "BENCH and SELL only on the one under the pointer")
 		book.open_op(gs.c.crew[0].id)
 		assert_eq(book.find_children("Tag", "", true, false).size() > 0, not out, "ROSTER, their traits")
 		assert_eq(_words(book).contains("WEAPONS"), not out, "ROSTER, their weapons")
@@ -95,6 +103,7 @@ func test_the_pages_say_nothing_of_traits_and_weapons() -> void:
 		assert_eq(silent.size(), 0 if out else 2, "ARCHIVE, talents")
 		archive.show_section(BDossierScreen.SEC_CELL)
 		assert_eq(_words(archive).contains("ARMORY"), not out)
+		BView.free_buried()  # the pages turned away: in the game BGame does it
 
 
 func test_the_classes_say_what_they_bring_to_the_raid_of_today() -> void:
@@ -102,3 +111,19 @@ func test_the_classes_say_what_they_bring_to_the_raid_of_today() -> void:
 	for cls: BClassData in TakeoverContent.shared().classes.values():
 		for trap in rules.class_of(cls.proto_id).brings:
 			assert_string_contains(cls.raid_role_text, String(rules.trap_titles[trap]).trim_suffix("S"))
+
+
+func test_somebody_new_shows_both_jobs_and_which_one_nobody_does() -> void:
+	for out: bool in [false, true]:
+		var gs := _crewed(out)
+		for cls: String in [gs.c.crew[0].cls, "SAPPER"]:  # one like ours, one of a kind we do not have
+			gs.c.nr = [{"kind": "op", "id": cls, "price": 12, "roll": gs.roll_set(PackedStringArray([cls]))[0]}]
+			var page: BNetrunRewardView = add_child_autofree(BNetrunRewardView.new())
+			page.refresh(gs)
+			assert_eq(page.find_children("Job_*", "", true, false).size(), 2 if out else 0)
+			var raid := page.find_child("Job_RAID", true, false) as JobPrint
+			if out:
+				assert_eq(raid.nobody_of(gs), cls == "SAPPER", "%s in a raid" % cls)
+			if cls == "SAPPER":
+				assert_eq(page.find_child("Lack", true, false) != null, out, "the note is there where it is so")
+	BView.free_buried()

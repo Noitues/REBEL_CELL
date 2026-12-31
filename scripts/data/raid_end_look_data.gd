@@ -150,6 +150,8 @@ extends Resource
 @export var late_runs: float = 0.5
 @export var late_from: float = 60.0
 @export var late_next: float = 0.2
+## Houses before the street they run up sink so far round the middle of it (metres).
+@export var late_open: float = 40.0
 @export var late_seen: int = 3
 @export var late_loop: float = 1.5
 @export var late_report: float = 1.9
@@ -191,6 +193,8 @@ extends Resource
 @export var report_verdict: float = 1.3
 @export var report_lost: float = 1.5
 @export var report_told: float = 1.8
+## The paper comes while it is still shown how the raid ended, so that both are over together; never sooner than so long after the camera is there (seconds).
+@export var report_soonest: float = 0.2
 ## How much faster it goes once the player has seen it in a raid before.
 @export var report_again: float = 3.0
 ## How long a row takes to land and from what size it comes; how long the stamp does and from what size; how far the paper jumps under it (px).

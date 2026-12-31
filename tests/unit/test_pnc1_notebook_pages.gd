@@ -142,6 +142,7 @@ func test_the_netrun_complete_page_is_the_stolen_documents() -> void:
 	v.refresh(g)
 	assert_not_null(v.find_child("ReportSheet", true, false), "the corporation's incident report")
 	assert_not_null(v.find_child("Letterhead", true, false), "on its letterhead")
+	assert_eq((v.find_child("CorpName", true, false) as Label).text, "SOLACE BIO", "from the one enemy")
 	assert_gt(v.find_children("Redaction", "ColorRect", true, false).size(), 0, "with redaction bars")
 	assert_not_null(v.find_child("GoodsHeader", true, false), "the stolen goods list")
 	assert_not_null(v.find_child("ConspiratorsHeader", true, false), "and the suspected conspirators")
@@ -209,7 +210,6 @@ func test_the_site_photo_is_cut_round_the_mark_and_stays_in_the_picture() -> voi
 func test_healing_is_told_in_the_integrity_the_fight_counts() -> void:
 	var s := StreetState.new()
 	s.max_hp = 30
-	var one := FwStreetAdapter.integrity_per_health(s)
-	assert_almost_eq(one, FwSeamConfigData.shipped().integrity_scale / 30.0, 0.0001)
-	assert_eq(BEventPage.effect_text({"verb": "HEAL", "n": 6}, one), "heal %d" % roundi(6 * one))
-	assert_eq(BEventPage.effect_text({"verb": "CREDITS", "n": 6}, one), "+$6")
+	assert_almost_eq(FwStreetAdapter.integrity_per_health(s), FwSeamConfigData.shipped().integrity_scale / 30.0, 0.0001)
+	assert_eq(BEventPage.effect_text({"verb": "HEAL", "n": 6}), "heal 6", "on the street: test_health_counts")
+	assert_eq(BEventPage.effect_text({"verb": "CREDITS", "n": 6}), "+$6")

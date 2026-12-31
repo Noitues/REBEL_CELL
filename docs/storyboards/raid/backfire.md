@@ -1,6 +1,24 @@
 # BACKFIRE: storyboard
 Drawn: `backfire.jpg`. t = 0 is the player's press.
 
+## 0. As built since 2026-12-31 (replaces the shots of section 4)
+One picture before the name: whose shot, at whom, in one line, seen from the side and large: our roadblock, the truck with its nose in it, the car right behind its tail.
+
+| Seconds from the moment the car goes up | What is seen |
+|---|---|
+| before | The camera is down and has gone round, so that the three stand in one line across the picture. The truck shoves. |
+| 0 | The car goes up. |
+| 0.22 to 1.02 | It shoots a hard jet of fire (white, yellow, orange) under the truck, that breaks at the plough. The truck still shoves; its tail is lifted higher and higher: **the picture before the name.** |
+| 1.02 | Blast. Over its tail, off the roadblock, wheels up. |
+| 1.66 to 1.94 | It comes down on the burning car, on its roof, and rolls on to its side. |
+| 1.94 | BACKFIRE over it, loop round truck and car. |
+| 3.54 | It falls to 0s and 1s, under its name. The roadblock stands. |
+
+- The second truck waits farther back at the edge of the picture and is no longer behind the first one.
+- Where the car burns a street away, the jet comes from right behind the truck (no scene of that kind was filmed).
+- Reduce motion and the map: as before.
+- Numbers: `content/config/raid_shots/blast.tres`, FLIP_, JET_, SEEN_.
+
 ## 1. Idea
 The truck's moment: it is winning, it is halfway through our roadblock, and then it is blown off it backwards. The player feels turned tables. Understood: **while it rams, burn it; the roadblock stands.**
 

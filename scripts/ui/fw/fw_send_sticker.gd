@@ -46,7 +46,14 @@ func _init() -> void:
 
 
 func _draw() -> void:
+	if fx != null and fx.state.disabled != disabled:  # a locked sticker lies flat and dim, also under the pointer
+		_lock.call_deferred()
 	_paint(self, Vector2.ZERO)
+
+
+func _lock() -> void:
+	fx.set_disabled(disabled)
+	fx.invalidate()
 
 
 ## STFX1: paints the sticker at rest onto `ci` (itself, or the StickerFx's snapshot), this control's (0, 0) at `origin`. Hover is the

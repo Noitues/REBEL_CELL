@@ -21,7 +21,7 @@ const HEADS: Dictionary = {
 	"dev": "dev", "doc": "HQ: doc_pick / doc_move", "ev": "event: ev:...", "go": "street: go:ROOM", "leave": "shop, event, terminal",
 	"nr": "netrun complete: nr:take:I / nr:skip", "play": "fight: play:H@SLOT", "reroll": "reward, raid shelf", "round": "raid: send_it",
 	"sell": "map, brief, netrun complete, HQ: sell:OP", "site": "map: site:ID@OP", "skip_rest": "view",
-	"start": "start pick", "station": "map, HQ: station:OP@DEST:PAY", "talent": "raid, aftermath, a level of the pool on map / brief / HQ: talent:OP@I", "undo": "fight, raid",
+	"op": "start pick: op:CLASS", "start": "start pick", "station": "map, HQ: station:OP@DEST:PAY", "talent": "raid, aftermath, a level of the pool on map / brief / HQ: talent:OP@I", "undo": "fight, raid",
 }
 
 
@@ -46,7 +46,9 @@ static func _list(game: BGame) -> Dictionary:
 	if ov != null:
 		return _overlay(game, ov)
 	var c: BCampaignState = game.gs.c
-	var out: Dictionary
+	var out: Dictionary = _run_end(game)
+	if not out.is_empty():
+		return out
 	match c.screen:
 		BCampaignState.SCREEN_OPS:
 			out = _ops(game)
@@ -77,6 +79,23 @@ static func _list(game: BGame) -> Dictionary:
 	return out
 
 
+## A run's end is in the picture (`BRunEnd`) while the rules are further already: nothing can be done but go on from it. Empty: none is, or the run's report lies
+## over it, which has moves of its own.
+static func _run_end(game: BGame) -> Dictionary:
+	var end: RunEndStage = game.ending.stage if game.ending != null else null
+	if end == null or game.ending.lies_under() and game.view is BNetrunRewardView:
+		return {}
+	if end.waiting():
+		return {"screen": "run_end", "moves": [GameMoves.mv("continue", "CONTINUE (the fight is lost)", func(_a: Dictionary) -> String:
+			end.go_on()
+			return "")]}
+	if end.motion_running() or not end.verb.visible or end.verb.disabled:
+		return {"screen": "run_end", "waiting": "the run's end is playing"}
+	return {"screen": "run_end", "moves": [GameMoves.mv("to_the_city", RunEndStage.VERB, func(_a: Dictionary) -> String:
+		end.verb.pressed.emit()
+		return "")]}
+
+
 ## `m` as the session's move (what a view's `intent` signal ends in); "" = done, else the refusal in the game's words.
 static func _go(game: BGame, m: String) -> String:
 	var r: Dictionary = game.apply_intent(m)
@@ -94,8 +113,9 @@ static func _title(game: BGame) -> Dictionary:
 		return {"screen": "title", "waiting": "loading"}
 	var moves: Array = []
 	var start := func(a: Dictionary) -> String:
-		v.call("press_new")
-		v.call("start_campaign", int(a.get("seed", SEEDS[0])))
+		if String(v.get("page_name")) != BTitleView.NEW:
+			v.call("press_new")
+		_start_there(v, int(a.get("seed", SEEDS[0])))
 		return ""
 	moves.append(GameMoves.mv("new_campaign", "NEW CAMPAIGN (pick a seed)", start, [GameMoves.arg("seed", _pairs(SEEDS, "seed "), SEEDS[0])]))
 	var summary: Dictionary = v.get("summary") if v.get("summary") is Dictionary else {}
@@ -103,6 +123,14 @@ static func _title(game: BGame) -> Dictionary:
 		moves.append(GameMoves.mv("continue", "CONTINUE the saved campaign", func(_a: Dictionary) -> String:
 			return "" if bool(v.call("press_continue")) else "There is no saved campaign to continue."))
 	return {"screen": "title", "moves": moves}
+
+
+## Presses START once the page of the new campaign is there: the camera may still be on its way to it.
+static func _start_there(v: Control, p_seed: int) -> void:
+	while is_instance_valid(v) and v.is_inside_tree() and String(v.get("page_name")) != BTitleView.NEW:
+		await v.get_tree().process_frame
+	if is_instance_valid(v) and v.is_inside_tree():
+		v.call("start_campaign", p_seed)
 
 
 static func _pairs(values: Array, prefix: String) -> Array:
@@ -455,6 +483,14 @@ static func _mgmt(game: BGame, send: Callable, with_crew: bool = true) -> Array:
 					var nm: String = "%s %s" % [a.to_upper(), o.cs]
 					moves.append(GameMoves.mv(m, nm, func(_x: Dictionary) -> String: return send.call(m), [],
 						("%d credits" % gs.sell_price(o)) if a == "sell" else ""))
+	if RaidBGains.SCREENS.has(c.screen):
+		var raid_offer := RaidBGains.offer(gs)
+		for q in raid_offer:
+			for drop: Dictionary in RaidBGains.carried(gs) if q["full"] else [{"id": ""}]:
+				var um := RaidBGains.move_of(q["id"], drop["id"])
+				moves.append(GameMoves.mv(um, "RAID UPGRADE: take %s, rank %d%s" % [q["id"], q["rank"], "" if drop["id"] == "" else " for " + drop["id"]], func(_x: Dictionary) -> String: return send.call(um)))
+		if not raid_offer.is_empty():
+			moves.append(GameMoves.mv(RaidBGains.move_of(""), "RAID UPGRADE: take none", func(_x: Dictionary) -> String: return send.call(RaidBGains.move_of(""))))
 	for o in c.crew:
 		if not gs.wheel_on() or not gs.levels.why(o.id).is_empty():
 			continue
@@ -503,11 +539,18 @@ static func _mgmt(game: BGame, send: Callable, with_crew: bool = true) -> Array:
 	return moves
 
 
-## The weapons tab: locker merges, armory buys, workshop weapon slots and orders (the moves the WEAPONS screen sends).
+## The ARMORY: pieces for the next raid; in a campaign of the old raid locker merges, armory buys, workshop weapon slots and orders (the moves the WEAPONS screen sends).
 static func _weapons(game: BGame, send: Callable) -> Array:
 	var gs: BCampaignSession = game.gs
 	var c: BCampaignState = gs.c
 	var moves: Array = []
+	if gs.old_raid_out:
+		for kind in RaidBBag.kinds():
+			for q: Array in [[RaidBBag.BUY, "ARMORY: buy a %s for the next raid", RaidBBag.why(gs, kind) == ""], [RaidBBag.BACK, "ARMORY: give a %s back", RaidBBag.count(gs, kind) > 0]]:
+				var pm := "%s:%s" % [q[0], kind]
+				if q[2]:
+					moves.append(GameMoves.mv(pm, q[1] % kind, func(_x: Dictionary) -> String: return send.call(pm), [], "%d credits" % RaidBBag.price(gs, kind) if q[0] == RaidBBag.BUY else ""))
+		return moves
 	for o in c.crew:
 		if (gs.ws_why("slot", str(o.id)) as Dictionary).is_empty():
 			var sm: String = "ws:slot:%d" % o.id

@@ -31,13 +31,49 @@ const CREW_TOP := 24.0
 ## of each), the words below them (px) and the room left free at the foot of the page for BACK.
 const MATE_W := 166.0
 const MATE_PHOTO := 0.88
-const MATE_VERB_PX := 17.0
-const MATE_VERB_H := 46.0
+const MATE_VERB_PX := 16.0
+const MATE_VERB_H := 30.0
+const MATE_VERBS_W := 92.0
+## The two jobs as prints: at most so wide and at least, their height by that, the gap; the line about the next level; how wide the notes of one alone are.
+const JOB_W := 216.0
+const JOB_H := 0.72
+const JOB_LEAST := 80.0
+const JOB_GAP := 14.0
+const NEXT_PX := 19
+const ALONE_NOTES := 112.0
 const MATE_PX := 15
 const MATE_FOOT := 62.0
 ## LEVEL UP on a person's right page (px).
 const LEVEL := Vector2(130.0, 44.0)
+## People to a page before they get less room. With fewer than three to a page the notes stand beside the photo; how much of the cell the photo has
+## then, and where the notes start under its top.
+const MATES_ROOMY := 2
+const MATE_PHOTO_BESIDE := 0.5
+const MATE_NOTES := 14.0
+## And of one who has the page to themselves.
+const MATE_PHOTO_ALONE := 0.36
+## What a person carries: their wheel in small, at most so wide (px), and the implants beside it.
+const CARRY_WHEEL := 210.0
+const CARRY_CHIP := 46.0
+const CARRY_GAP := 8.0
+## The places still free, in small at the foot of the right page (px): a frame, the gap between two.
+const FREE := Vector2(40.0, 52.0)
+const FREE_GAP := 10.0
+## The tickets of what was taken: right of the page's red line, at the foot, and how many places the empty page keeps for them.
+const DEEDS_X := 18.0
+## The room of the leaves' stickers over it on the table of HQ.
+const LEAVES_H := 46.0
+const DEEDS_FOOT_X := 48.0
+const DEEDS_FREE := 4
+const DEEDS_LATEST := 3
+const TALLY_TOP := 24.0
+const TALLY_H := 38.0
+const TALLY_GAP := 14.0
+const TALLY_FROM := 250.0
+const TALLY_PX := 20
 const PAGE_PAD := Vector2(24.0, 18.0)
+## A trap somebody brings: so much larger than in the raid's hand.
+const BRINGS_GROW := 1.3
 const HEAD_H := 44.0
 ## The operative's spread: the big photo's width, the notes' left edge, the weapons' post-it, the weapons' top, the implants' top,
 ## the circuit's box in the right page, the chip's die.
@@ -73,11 +109,15 @@ const REDACTED_AT := 0.5
 var own_scrim: bool = true
 ## The Slap Stack can be laid out from here.
 var decks: bool = true
+## The book lies on the table of HQ: its leaves' stickers stand at the head of the right page, and the table has its own BACK.
+var on_table: bool = false
 ## The leaf of those who did not come back is open instead of the crew's.
 var lost_leaf: bool = false
 var gs: BCampaignSession = null
 ## The operative whose spread is open (-1 = the crew page).
 var op_id: int = -1
+## Whom the pointer was on last: BENCH and SELL show there.
+var _at: int = -1
 var _stage: Control = null
 var _book: NotebookBook = null
 var _rule: Control = null
@@ -211,32 +251,70 @@ func _crew_pages() -> void:
 	var crew: Array = gs.c.crew
 	var slots: int = maxi(gs.roster_cap(), crew.size())
 	_heading(_book.left_page, tr("ROSTER"))
+	if gs.c.op(_at) == null and not crew.is_empty():
+		_at = crew[0].id
 	var i: int = 0
-	var per_page: int = ceili(float(slots) / 2.0)
+	var per_page: int = 1 if crew.size() == 1 else maxi(MATES_ROOMY, ceili(crew.size() / 2.0))
 	for page in [_book.left_page, _book.right_page]:
 		var pg: Control = page
 		var cols: int = maxi(1, mini(per_page, floori(pg.size.x / CREW_CELL.x)))
-		var wide: float = minf(MATE_W, floorf(pg.size.x / cols))
+		var wide: float = floorf(pg.size.x / cols)
 		var x0: float = (pg.size.x - cols * wide) * 0.5
 		var top: float = PAGE_PAD.y + HEAD_H + CREW_TOP
 		var room := Vector2(wide, (pg.size.y - top - MATE_FOOT) / maxf(1.0, ceilf(per_page / float(cols))))
 		for n in per_page:
-			if i >= slots:
+			if i >= crew.size():
 				break
 			@warning_ignore("integer_division")
 			var origin := Vector2(x0 + (n % cols) * room.x, top + (n / cols) * room.y)
-			if i < crew.size():
-				pg.add_child(_crew_cell(crew[i], origin, room))
-			else:
-				pg.add_child(_empty_cell(origin, i, room.x))
+			pg.add_child(_crew_cell(crew[i], origin, room))
 			i += 1
-	_back_sticker(false)
+	for n in mini(1, slots - crew.size()):  # one dashed place says that somebody may still come
+		var frame := DashedFrame.new(FREE)
+		frame.name = "Empty_%d" % n
+		var foot := _book.right_page.size - PAGE_PAD - FREE
+		frame.position = foot
+		_book.right_page.add_child(frame)
+	_deeds(crew.size(), per_page)
+	if not on_table:
+		_back_sticker(false)
 	if not gs.archive.lost.is_empty():
 		var b: VerbSticker = BVerb.sticker("LOST", VerbSticker.Fill.WHITE, 15.0, 0.0)
 		b.name = "LostSticker"
 		BVerb.seat(b, Vector2(160.0, book_size().y - 52.0), Vector2(100.0, 32.0))
 		b.pressed.connect(open_lost)
 		_stage.add_child(b)
+
+
+## What the cell has done so far. While nobody stands on the right page it is all of that page: ticket stubs of the places taken, and under them its
+## netruns, raids and hacks kept with strokes. Else the newest stubs lie along the foot under the people.
+func _deeds(people: int, per_page: int) -> void:
+	var page: Control = _book.right_page
+	var taken := TakenTicket.taken(gs)
+	var one := NotebookLook.shared().ticket
+	if people > per_page:
+		var y := page.size.y - PAGE_PAD.y - one.y
+		var n := TakenTicket.lay(_book.left_page, taken, Rect2(page.size.x - DEEDS_X - one.x, y, one.x, one.y))
+		TakenTicket.lay(page, taken.slice(n), Rect2(DEEDS_FOOT_X, y, page.size.x - DEEDS_FOOT_X - (FREE.x + FREE_GAP) * clampi(gs.roster_cap() - people, 0, 1) - PAGE_PAD.x, one.y))
+		return
+	var down := LEAVES_H if on_table else 0.0
+	_heading(page, "TAKEN SO FAR", down)
+	var top := PAGE_PAD.y + HEAD_H + CREW_TOP + down
+	var x := PAGE_PAD.x + DEEDS_X
+	var foot := page.size.y - PAGE_PAD.y - FREE.y - FREE_GAP
+	TakenTicket.lay(page, taken.slice(0, DEEDS_LATEST), Rect2(x, top, page.size.x - PAGE_PAD.x - x, foot - top), DEEDS_FREE)
+	var rows := ceili(DEEDS_FREE / 2.0)
+	var y := top + rows * (one.y + NotebookLook.shared().ticket_gap.y) + TALLY_TOP
+	for part: Array in [["NETRUNS WON", gs.c.doc_runs], ["RAIDS HELD OFF", gs.c.doc_held], ["HACKS BROUGHT HOME", gs.c.hacks.size()]]:
+		if y + TALLY_H > foot:
+			return
+		if int(part[1]) == 0:  # it comes with its first stroke
+			continue
+		var t := TallyRow.new(part[0], part[1], Vector2(page.size.x - PAGE_PAD.x - x, TALLY_H), TALLY_FROM, TALLY_PX)
+		t.name = "Tally_" + String(part[0]).get_slice(" ", 0)
+		t.position = Vector2(x, y)
+		page.add_child(t)
+		y += TALLY_H + TALLY_GAP
 
 
 ## Turns to those who did not come back.
@@ -303,10 +381,10 @@ func _lost_cell(e: Dictionary, origin: Vector2) -> Control:
 
 
 ## The word at the top of page `pg`, on a swipe of the highlighter.
-func _heading(pg: Control, words: String) -> void:
+func _heading(pg: Control, words: String, down := 0.0) -> void:
 	var head: Label = NotebookPieces.pen(words, 26)
 	head.name = "Header"
-	head.position = PAGE_PAD
+	head.position = PAGE_PAD + Vector2(0, down)
 	var sw: ColorRect = NotebookPieces.highlight(Vector2(head.size.x + 24.0, head.size.y * 0.8), 0, -1.2)
 	sw.position = head.position + Vector2(-8.0, head.size.y * 0.15)
 	pg.add_child(sw)
@@ -322,7 +400,8 @@ func is_out(o: BOperativeState) -> bool:
 func where_words(o: BOperativeState) -> String:
 	if is_out(o):
 		return "OUT: %s" % gs.c.street.name.to_upper()
-	return BHqWhy.tr_fmt(TextDb.mark("AT %s"), [String(gs.c.station_of(o.id)).to_upper()])
+	var post := gs.c.station_of(o.id)
+	return "AT " + (post if post == BCampaignState.HQ else TakenTicket.called(gs, post))
 
 
 ## The health of `o`: as it is now while they are out; else what they set out with. With the four-wedge fight both are on that fight's scale.
@@ -330,9 +409,7 @@ func health_words(o: BOperativeState) -> String:
 	if is_out(o):
 		var now: Dictionary = gs.run_health()
 		return "HP %d / %d" % [now["hp"], now["max"]]
-	var full: int = FwSeamConfigData.shipped().integrity_scale if gs.fw_perks() \
-		else gs.K.lv("runHp%s" % o.cls) + gs.K.lv("runHpPerLv") * maxi(0, o.lv - 1)
-	return BHqWhy.tr_fmt(TextDb.mark("HP %d"), [full])
+	return ""
 
 
 func _crew_cell(o: BOperativeState, origin: Vector2, room: Vector2) -> Control:
@@ -341,14 +418,23 @@ func _crew_cell(o: BOperativeState, origin: Vector2, room: Vector2) -> Control:
 	cell.position = origin
 	cell.size = room
 	cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var photo_w: float = room.x * MATE_PHOTO
+	var beside: bool = room.x > MATE_W * 1.2
+	var alone: bool = room.x > MATE_W * 2.0
+	var photo_w: float = room.x * (MATE_PHOTO_ALONE if alone else MATE_PHOTO_BESIDE if beside else MATE_PHOTO)
 	var ph: Control = NotebookPieces.photo(o.cls, o.cs, o.cs.to_upper(), photo_w, o.id, _tilt(o.id))
-	ph.position = Vector2((room.x - photo_w) * 0.5, 8.0)
+	ph.position = Vector2(8.0 if beside else (room.x - photo_w) * 0.5, 8.0)
 	cell.add_child(ph)
-	var y: float = ph.position.y + ph.size.y + 8.0
-	for ln in [_class_name(o.cls).to_upper() + "  " + BHqWhy.tr_fmt(TextDb.mark("LV%d"), [o.lv]), "OUT" if is_out(o) else where_words(o)]:
-		var l: Label = NotebookPieces.pen(String(ln), MATE_PX, room.x - 12.0)
-		l.position = Vector2(8.0, y)
+	var x: float = ph.position.x + photo_w + 12.0 if beside else 8.0
+	var y: float = ph.position.y + (MATE_NOTES if beside else ph.size.y + 8.0)
+	var notes: float = ALONE_NOTES - 6.0 if alone else room.x - x - 4.0
+	var said: Array[String] = [_class_name(o.cls).to_upper() + "  " + BHqWhy.tr_fmt(TextDb.mark("LV%d"), [o.lv])]
+	if is_out(o):
+		said.append("OUT")
+	elif gs.c.station_of(o.id) != BCampaignState.HQ:  # at home is as it should be: nothing to say
+		said.append(where_words(o))
+	for ln in said:
+		var l: Label = NotebookPieces.pen(String(ln), MATE_PX, notes)
+		l.position = Vector2(x, y)
 		cell.add_child(l)
 		y += l.size.y + 2.0
 	var hit := Control.new()
@@ -366,34 +452,133 @@ func _crew_cell(o: BOperativeState, origin: Vector2, room: Vector2) -> Control:
 	cell.add_child(hit)
 	# PRS2: ACTIVE (fights in a raid) or BENCH (does not), a sticker to switch it, and SELL with its price
 	var benched: bool = gs.is_benched(o.id)
-	var tag: Label = NotebookPieces.pen(health_words(o) if is_out(o) else tr("BENCH") if benched else tr("ACTIVE"), MATE_PX, room.x - 12.0)
+	var tag: Label = NotebookPieces.pen(health_words(o) if is_out(o) else "ON THE BENCH" if benched else "", MATE_PX, notes)
 	tag.name = "Tag_%d" % o.id
-	tag.position = Vector2(8.0, y)
+	tag.position = Vector2(x, y)
 	cell.add_child(tag)
-	y += tag.size.y + 4.0
-	var sw: VerbSticker = BVerb.sticker(tr("FIELD") if benched else tr("BENCH"), VerbSticker.Fill.YELLOW, MATE_VERB_PX)
-	sw.name = "Move_%s_%d" % ["field" if benched else "bench", o.id]
-	var swm: String = "%s:%d" % ["field" if benched else "bench", o.id]
-	sw.set_meta("move", swm)
-	sw.lock_outside = true
-	sw.disabled = not gs.crew_why(swm.get_slice(":", 0), str(o.id)).is_empty()
-	sw.pressed.connect(func() -> void: intent.emit(swm))
-	BVerb.seat(sw, Vector2(0.0, y), Vector2(room.x * 0.46, MATE_VERB_H))
-	cell.add_child(sw)
-	var sl: VerbSticker = BVerb.sticker("%s +%d" % [tr("SELL"), gs.sell_price(o)], VerbSticker.Fill.WHITE, MATE_VERB_PX)
-	sl.name = "Move_sell_%d" % o.id
-	var slm: String = "sell:%d" % o.id
-	sl.set_meta("move", slm)
-	sl.lock_outside = true
-	sl.disabled = not gs.crew_why("sell", str(o.id)).is_empty()
-	var who: String = o.cs.to_upper()
-	var price: int = gs.sell_price(o)
-	sl.pressed.connect(func() -> void: _ask_sell(who, price, slm))
-	BVerb.seat(sl, Vector2(room.x * 0.46, y), Vector2(room.x * 0.54, MATE_VERB_H))
-	cell.add_child(sl)
-	_known(cell, o, y + MATE_VERB_H + 8.0)
+	var under: float = y + tag.size.y + CARRY_GAP
+	var foot: float = ph.position.y + ph.size.y
+	var line := Rect2(6.0, y + tag.size.y, room.x - 12.0, MATE_VERB_H)
+	if beside:  # next to the name, one under the other
+		line = Rect2(x, foot - MATE_VERB_H * 2.0, minf(notes, MATE_VERBS_W), MATE_VERB_H * 2.0)
+	var verbs := _verbs(o, line, benched)
+	cell.add_child(verbs)
+	verbs.visible = o.id == _at
+	hit.mouse_entered.connect(_point_at.bind(o.id))
+	y = maxf(under, line.end.y) + CARRY_GAP if beside else line.end.y
+	if alone:  # the page has the room beside the photo
+		y = maxf(y, _carried(cell, o, 8.0, x + ALONE_NOTES) + CARRY_GAP)
+		_known(cell, o, _next_level(cell, o, _jobs(cell, o, y, 0.0)))
+	else:
+		_known(cell, o, _carried(cell, o, _jobs(cell, o, y)))
 	return cell
 
+
+## BENCH (or FIELD) and SELL of `o` in `line`, small: side by side, or one under the other where that is narrow. They show only on whoever the
+## pointer was on last (`_point_at`), so that the page does not repeat them for everybody.
+func _verbs(o: BOperativeState, line: Rect2, benched: bool) -> Control:
+	var box := Control.new()
+	box.name = "Verbs_%d" % o.id
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.position = line.position
+	box.size = line.size
+	var under := line.size.y > MATE_VERB_H
+	var one := Vector2(line.size.x if under else line.size.x * 0.5, MATE_VERB_H)
+	var move := "%s:%d" % ["field" if benched else "bench", o.id]
+	var turn: VerbSticker = BVerb.sticker("FIELD" if benched else "BENCH", VerbSticker.Fill.YELLOW, MATE_VERB_PX)
+	turn.pressed.connect(func() -> void: intent.emit(move))
+	var price: int = gs.sell_price(o)
+	var gone := "sell:%d" % o.id
+	var sell: VerbSticker = BVerb.sticker("SELL +%d" % price, VerbSticker.Fill.WHITE, MATE_VERB_PX)
+	sell.pressed.connect(func() -> void: _ask_sell(o.cs.to_upper(), price, gone))
+	for part: Array in [[turn, move, Vector2.ZERO], [sell, gone, Vector2(0.0, MATE_VERB_H) if under else Vector2(one.x, 0.0)]]:
+		var b: VerbSticker = part[0]
+		b.name = "Move_" + String(part[1]).replace(":", "_")
+		b.set_meta("move", part[1])
+		b.lock_outside = true
+		b.disabled = not gs.crew_why(String(part[1]).get_slice(":", 0), str(o.id)).is_empty()
+		BVerb.seat(b, part[2], one)
+		box.add_child(b)
+	return box
+
+
+## The pointer is on `id`: BENCH and SELL are there now.
+func _point_at(id: int) -> void:
+	_at = id
+	for box: Control in _book.find_children("Verbs_*", "Control", true, false):
+		box.visible = box.name == "Verbs_%d" % id
+
+
+## The two jobs of `o` as prints side by side from `y` down, where the cell has the room and `leave` px remain under them. As long as traits and
+## weapons are in the game they have that room. Where they end.
+func _jobs(cell: Control, o: BOperativeState, y: float, leave := CARRY_CHIP * 2.0) -> float:
+	var one := Vector2.ONE * minf(JOB_W, (cell.size.x - 16.0 - JOB_GAP) * 0.5)
+	one.y = floorf(one.x * JOB_H)
+	if not gs.old_raid_out or not gs.fw_perks() or one.x < JOB_LEAST or cell.size.y - y - one.y < leave:
+		return y
+	var fight := JobPrint.new(JobPrint.FIGHT, JobPrint.fight_of(gs, o), one, _tilt(o.id + 1) * 0.6)
+	fight.position = Vector2(8.0, y + JOB_GAP * 0.5)
+	cell.add_child(fight)
+	var raid := JobPrint.new(JobPrint.RAID, JobPrint.raid_of(o.cls), one, _tilt(o.id + 2) * 0.6)
+	raid.position = fight.position + Vector2(one.x + JOB_GAP, 0.0)
+	cell.add_child(raid)
+	return y + one.y + JOB_GAP * 2.0
+
+
+## What the next level of `o` offers, by name, and what gives it. Where it ends.
+func _next_level(cell: Control, o: BOperativeState, y: float) -> float:
+	var names := PackedStringArray(gs.levels.offer(o.id).map(func(e: Dictionary) -> String: return _talent_name(String(e["k"])).to_upper()))
+	if not gs.old_raid_out or names.is_empty() or o.lv >= gs.levels.cfg.level_max:
+		return y
+	var ready := level_why(o).is_empty()
+	var head := NotebookPieces.pen("NEXT LEVEL" + (", TO GIVE NOW" if ready else ": WIN A RUN"), NEXT_PX)
+	head.name = "NextLevel"
+	head.position = Vector2(8.0, y)
+	if ready:
+		var mark := NotebookPieces.highlight(Vector2(head.size.x + 16.0, head.size.y * 0.8), 0, -1.0)
+		mark.position = head.position + Vector2(-6.0, head.size.y * 0.15)
+		cell.add_child(mark)
+	cell.add_child(head)
+	var l := NotebookPieces.pen(" / ".join(names), NEXT_PX, cell.size.x - 16.0)
+	l.name = "NextNames"
+	l.position = Vector2(8.0, y + head.size.y)
+	cell.add_child(l)
+	return l.position.y + l.size.y
+
+
+## What `o` carries, as large as the cell allows, from `y` down: their wheel of talents, and the implants that work for them. Where it ends.
+func _carried(cell: Control, o: BOperativeState, y: float, x := 0.0) -> float:
+	var chips: Array[BImplantData] = []
+	for k in gs.c.imps:
+		if BCarrierLine.on(gs) and gs.c.carrier_of(String(k)) == o.id and gs.K.implants.has(String(k)):
+			chips.append(gs.K.implants[String(k)])
+	var below := x > 0.0 or cell.size.x < MATE_W * 1.2  # where it is narrow the chips lie under the wheel, else on its right
+	var side: float = CARRY_CHIP + CARRY_GAP if not chips.is_empty() and not below else 0.0
+	var wide: float = minf(minf(CARRY_WHEEL, cell.size.x - side - x), cell.size.y - y)
+	if gs.wheel_on() and wide > CARRY_CHIP:
+		var wheel := TalentWheelView.new()
+		wheel.name = "SmallWheel"
+		wheel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		wheel.position = Vector2(x, y)
+		wheel.size = Vector2.ONE * wide
+		cell.add_child(wheel.setup(gs.RK, gs.raid.op_seen(o), TalentWheelView.Mode.VIEW))
+		if wheel.is_w2():
+			var pencil := TalentPencil.new(wheel, gs.levels.offer(o.id), o.lv, gs.levels.cfg.level_max, level_why(o).is_empty())
+			wheel.add_child(pencil)
+			pencil.small = true
+	for i in chips.size():
+		var chip := Control.new()
+		chip.name = "Chip_" + chips[i].id
+		chip.position = Vector2(x + i * (CARRY_CHIP + CARRY_GAP), y + wide + CARRY_GAP) if below else Vector2(x + wide + CARRY_GAP, y + i * (CARRY_CHIP + CARRY_GAP))
+		chip.size = Vector2.ONE * CARRY_CHIP
+		if not cell.get_rect().grow(1.0).encloses(Rect2(cell.position + chip.position, chip.size)):
+			chip.free()
+			break
+		var d := chips[i]
+		chip.draw.connect(func() -> void: NotebookChip.paint(chip, Rect2(Vector2.ZERO, chip.size), d.build.substr(0, 1) if d.build != "" else "I", d.rarity, false, d.id))
+		UiTip.note(chip, "%s\n%s" % [TextDb.t(d, "display_name"), ImplantChipDress.description(d)])
+		cell.add_child(chip)
+	return y + wide + CARRY_GAP + (CARRY_CHIP + CARRY_GAP if below and not chips.is_empty() else 0.0)
 
 ## What is known of `o`, in pen from `y` down as far as the cell has room: weapons with their stars, talents, traits.
 func _known(cell: Control, o: BOperativeState, y: float) -> void:
@@ -402,7 +587,7 @@ func _known(cell: Control, o: BOperativeState, y: float) -> void:
 		parts = [parts[1]]
 	for part: Array in parts:
 		var words: Array = part[1]
-		if words.is_empty():
+		if words.is_empty() or part[0] == "TALENTS" and gs.wheel_on():  # the wheel says them
 			continue
 		var head: Label = NotebookPieces.pen(part[0], MATE_PX, 0.0, NotebookLook.shared().grey_pen)
 		var l: Label = NotebookPieces.pen(", ".join(PackedStringArray(words)), MATE_PX, cell.size.x - 12.0)
@@ -436,28 +621,6 @@ func _arms(o: BOperativeState) -> Array:
 	return out
 
 
-## A crew place with nobody in it: a dotted outline the size of a photo, nothing written.
-func _empty_cell(origin: Vector2, idx: int, wide: float) -> Control:
-	var photo_w: float = wide * MATE_PHOTO
-	var c := Control.new()
-	c.name = "Empty_%d" % idx
-	c.position = origin + Vector2((wide - photo_w) * 0.5, 8.0)
-	c.size = Vector2(photo_w, photo_w * 1.3)
-	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var look: NotebookLook = NotebookLook.shared()
-	c.draw.connect(func() -> void:
-		var r := Rect2(Vector2.ZERO, c.size)
-		var pts: Array[Vector2] = [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y), r.position]
-		for k in 4:
-			var a: Vector2 = pts[k]
-			var b: Vector2 = pts[k + 1]
-			var n: int = maxi(2, int(a.distance_to(b) / 10.0))
-			for s in n:
-				var t0: float = float(s) / float(n)
-				c.draw_line(a.lerp(b, t0), a.lerp(b, t0 + 0.5 / float(n)), Color(look.grey_pen, 0.7), 1.6, true))
-	return c
-
-
 # ------------------------------------------------------------------ one operative's spread
 
 func _spread(o: BOperativeState) -> void:
@@ -474,7 +637,7 @@ func _spread(o: BOperativeState) -> void:
 	var lines: Array = [_class_name(o.cls).to_upper() + "  " + BHqWhy.tr_fmt(TextDb.mark("LV%d"), [o.lv]),
 		health_words(o), where_words(o)]
 	var ai: int = 0
-	for ln in lines:
+	for ln in lines.filter(func(words: String) -> bool: return words != ""):
 		var l: Label = NotebookPieces.pen(String(ln), 16, nw)
 		l.name = "Note"
 		l.position = Vector2(NOTES_X, y)
@@ -496,7 +659,9 @@ func _spread(o: BOperativeState) -> void:
 		L.add_child(ArchiveLookup.tag(_tip_area(Rect2(strip.position, strip.size), _talent_text(String(k))), ArchiveLookup.TRAITS, String(k)))
 		y += TAG_H + 6.0
 		seed += 1
-	if not gs.old_raid_out:
+	if gs.old_raid_out:
+		_brings(o, L)
+	else:
 		_weapons(o, L)
 	# AV1 (SV1): the implants this operative carries (they work when it runs the street), one pen line under the weapons
 	var carry: String = BCarrierLine.carries(gs, o.id, func(k: String) -> String:
@@ -519,6 +684,30 @@ func _spread(o: BOperativeState) -> void:
 		R.add_child(circuit.setup(circuit_groups(o)))
 		circuit.leaf_hovered.connect(func(leaf: Dictionary, r: Rect2) -> void:
 			_show_rule(String(leaf["text"]), String(leaf["tip"]), CIRCUIT_AT + r.position + Vector2(r.size.x * 0.2, r.size.y), R))
+
+
+## The traps `o` brings to a raid, as the cards they are in its hand, on the left page `L`.
+func _brings(o: BOperativeState, L: Control) -> void:
+	var head: Label = NotebookPieces.pen("BRINGS TO A RAID", 18)
+	head.position = Vector2(PAGE_PAD.x, WEAPONS_Y - 28.0)
+	var line: ColorRect = NotebookPieces.highlight(Vector2(head.size.x + 16.0, head.size.y * 0.7), 1, -1.0)
+	line.position = head.position + Vector2(-6.0, head.size.y * 0.2)
+	L.add_child(line)
+	L.add_child(head)
+	var at := Vector2(PAGE_PAD.x, WEAPONS_Y + 6.0)
+	for kind: String in (load(RaidBData.CONFIG_PATH) as RaidBData).class_of(o.cls).brings:
+		var titled: Array = RaidBoardView.CARDS.filter(func(q: Array) -> bool: return q[0] == kind)[0]
+		var card := RaidBoardCard.new(kind, titled[1], RaidBoardView.LOOK.trap_color(kind))
+		card.name = "Brings_" + kind
+		card.focus_mode = Control.FOCUS_NONE
+		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.size = RaidBoardCard.SIZE
+		card.scale = Vector2.ONE * BRINGS_GROW
+		card.position = at
+		card.set_count(1)
+		L.add_child(card)
+		L.add_child(_tip_area(Rect2(at, card.size * BRINGS_GROW), RaidBoardCard.says(gs, kind)))
+		at.x += card.size.x * BRINGS_GROW + 14.0
 
 
 ## The raid weapons of `o` on post-its, on the left page `L`.

@@ -8,20 +8,30 @@ const PATH := "res://content/config/pause_look.tres"
 @export var resume_at := Vector2(40, 92)
 @export var resume_px := 92.0
 @export var resume_tilt := -2.0
-@export var motto_at := Vector2(62, 236)
-@export var options_at := Vector2(44, 340)
-@export var codex_at := Vector2(44, 462)
-@export var place_px := 56.0
+@export var motto_at := Vector2(62, 344)
+@export var options_at := Vector2(44, 240)
+@export var codex_at := Vector2(296, 240)
+@export var place_px := 50.0
+## The last places taken: the head, where their tickets lie, how many places are kept.
+@export var taken_at := Vector2(56, 424)
+@export var taken := Rect2(44, 478, 446, 116)
+@export var taken_places := 4
 
 @export_group("Right page")
 ## The two heads, the rows under each and how far apart the rows are.
 @export var again_at := Vector2(56, 18)
 @export var again_rows := Vector2(44, 74)
-@export var leave_at := Vector2(56, 226)
-@export var leave_rows := Vector2(44, 282)
-@export var row_step := 112.0
+@export var leave_at := Vector2(56, 186)
+@export var leave_rows := Vector2(44, 242)
+@export var row_step := 84.0
 @export var row_px := 31.0
 @export var row_tilt := -1.0
+## The cell's people along the foot of the page: the head, where the photos start, one's width at most and the gap, how askew they hang.
+@export var crew_at := Vector2(56, 424)
+@export var crew_photos := Vector2(48, 474)
+@export var crew_photo := 92.0
+@export var crew_gap := 14.0
+@export var crew_tilts: Array[float] = [-2.0, 1.4, -0.8, 2.2]
 
 @export_group("Pen")
 @export var head_px := 26

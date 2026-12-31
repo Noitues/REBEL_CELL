@@ -64,7 +64,7 @@ func photos(shot: Image, points: Array) -> Array[Dictionary]:
 	elif shot != null and home != Vector2.INF:
 		ours["texture"] = _cut(shot, home, shot.get_height() * HOME_SHARE)
 	out.append(ours)
-	var held := {"caption": "NODES AT THE END"}
+	var held := {"caption": "SITES AT THE END"}
 	if shot != null and not points.is_empty():
 		all = all.grow(MARGIN)
 		held["texture"] = _cut(shot, all.get_center(), maxf(all.size.x, all.size.y))

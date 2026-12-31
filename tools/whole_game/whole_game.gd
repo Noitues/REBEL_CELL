@@ -14,7 +14,7 @@ const PLAYED := 2
 const TURNS := 40
 ## How long a page rests before its picture (s), and how long something may take (s of the clock on the wall: cities are built beside the picture).
 const REST := 1.6
-const LONGEST := 200.0
+const LONGEST := 500.0
 const QUALITY := 0.93
 const WATCHED := 640
 ## Places won before the panels and the raid, and people in the crew then.
@@ -81,11 +81,14 @@ func _start() -> void:
 	await _shot("options")
 	game.view.call("close_options")
 	await _wait(0.5)
-	game.view.call("press_new")
-	await _wait(0.5)
-	(game.view.get("seed_edit") as LineEdit).text = str(SEED)
-	game.view.call("confirm_new")
-	await _until("the first operative", func() -> bool: return game.gs != null and game.gs.c.screen == BCampaignState.SCREEN_OPS and not game.loading())
+	var title := game.view as BTitleView
+	title.press_new()
+	await _until("the page of a new campaign", func() -> bool: return title.page_name == BTitleView.NEW)
+	await _wait(REST * 2.0)
+	await _shot("new_campaign")
+	title.start_campaign(SEED)
+	await _until("the first operative", func() -> bool:
+		return game.gs != null and game.gs.c.screen == BCampaignState.SCREEN_OPS and not game.loading() and RunBridge.under_way() == null)
 	game.gs.guided_first = false  # the fight as it is from the second on: the first one is led by an arrow
 	await _wait(0.5)
 	game.apply_intent("op:" + game.gs.c.cand[0].cls)
@@ -93,6 +96,9 @@ func _start() -> void:
 	await _shot("first_operative")
 	game.apply_intent("start")
 	await _city()
+	await _until("the end of the night", func() -> bool:
+		var night := FirstNight.under_way(_page().round)
+		return night == null or not night.motion_running())
 	await _wait(REST * 2.0)
 	await _shot("city_first_evening")
 	var view := _page().round.view
@@ -271,24 +277,33 @@ func _doctrine_waits(g: BCampaignSession) -> void:
 	g.cell_step()
 
 
-## A campaign with some places won by its own rules, and a crew.
-func _held() -> BCampaignSession:
-	var g := BCampaignSession.new_campaign(SEED, null, null, BCitySource.maker())
-	g.guided_first = false
-	for i in g.pick_n():
-		g.move("op:" + g.c.cand[i].cls)
-	g.move("start")
-	for i in SITES:
-		var facts := BCityPage.facts_of(g)
-		g.move(facts.run_move(facts.model.places()[0], facts.model.at_hand()[0]))
-		g.claim_site(g.c.site(String(g.c.district["site"])), g.c.street)
-		g.to_city(true)
-	while g.c.crew.size() < CREW:
-		var rest := Array(g.cr.op_classes).filter(func(k: String) -> bool: return not g.c.ops.has(k))
-		if rest.is_empty():
+## The campaign of the whole sheet, played by the bot from its first move: until `stop` says so, for the panels, the raid and the end alike. So the
+## people of the roster are those of the case file.
+func _played(stop: Callable) -> BCampaignSession:
+	BCampaignBot.enable()
+	var bot := BCampaignBot.new()
+	bot.gs = BCampaignSession.new_campaign(SEED, null, null, BCitySource.maker(), true, bot.fight)
+	for i in BCampaignBot.MAX_MOVES:
+		if stop.call(bot.gs):
 			break
-		g.add_op(rest[0], g.roll_set(PackedStringArray([rest[0]]))[0])
-	return g
+		var move := bot.next_move("")
+		if move == "" or not bool(bot.gs.move(move)["ok"]):
+			print("NEVER the campaign goes on: '%s' on %s" % [move, bot.gs.c.screen])
+			break
+	bot.gs.guided_first = false
+	print("CAMPAIGN on %s, %d places, crew %s" % [bot.gs.c.screen, _ours(bot.gs), bot.gs.c.crew.map(func(o: BOperativeState) -> String: return "%s %s" % [o.cls, o.cs])])
+	return bot.gs
+
+
+static func _ours(g: BCampaignSession) -> int:
+	return g.c.sites.filter(func(s: Dictionary) -> bool: return s["state"] == "claimed").size()
+
+
+## In the middle of it: on the map, with some places and a crew.
+func _held() -> BCampaignSession:
+	return _played(func(g: BCampaignSession) -> bool:
+		return g.c.screen == BCampaignState.SCREEN_MAP and _ours(g) >= SITES and g.c.crew.size() >= CREW \
+				and g.c.adv.is_empty() and g.c.doc_offer.is_empty() and g.c.raid_q.is_empty())
 
 
 # --- A raid -----------------------------------------------------------------------------------
@@ -296,7 +311,9 @@ func _held() -> BCampaignSession:
 func _raid() -> void:
 	var g := _held()
 	g.c.raid_q.clear()
-	g.heat_add(g.K.lv(g.cr.heat_mark_levers[0]) - g.c.heat)
+	for lever in g.cr.heat_mark_levers:  # up to the next mark
+		if g.c.raid_q.is_empty() and g.K.lv(lever) > g.c.heat:
+			g.heat_add(g.K.lv(lever) - g.c.heat)
 	g.maybe_raid()
 	await _show_campaign(g)
 	await _city()
@@ -351,10 +368,9 @@ func _raid() -> void:
 # --- The end ----------------------------------------------------------------------------------
 
 func _end() -> void:
-	var bot := BCampaignBot.new()
-	print("BOT ", bot.play(SEED, {}, BCitySource.maker()))
-	await _show_campaign(bot.gs)
-	await _wait(REST * 4.0)
+	await _show_campaign(_played(func(g: BCampaignSession) -> bool: return g.c.screen == BCampaignState.SCREEN_END))
+	await _until("the file", func() -> bool: return not game.view is BEndPage or (game.view as BEndPage).view.file != null)
+	await _wait(REST * 3.0)
 	await _shot("campaign_file")
 
 

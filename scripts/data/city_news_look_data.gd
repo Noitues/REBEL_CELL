@@ -25,6 +25,8 @@ const CONFIG_PATH := "res://content/config/city_news_look.tres"
 ## The camera's way to a new REST, before the lamps.
 @export var rest: float = 0.6
 @export var tier: float = 2.8
+## The same where no new place can be reached yet.
+@export var tier_alone: float = 1.05
 @export var hq_open: float = 5.6
 @export var raid: float = 0.6
 ## The news begin close, at the place won: the camera goes back to REST in this time once the ground is told, under what follows.
@@ -53,7 +55,7 @@ const CONFIG_PATH := "res://content/config/city_news_look.tres"
 @export var photo_shrinks: float = 0.3
 ## A lost block's last light: once the picture is `dying_from` metres wide (before that the block lies below its edge) it goes off, on, off ... at these seconds and stays off. Then its lamp comes on.
 @export var dying_from: float = 1200.0
-@export var dying: PackedFloat32Array = [0.12, 0.18, 0.24, 0.31, 0.35]
+@export var dying: PackedFloat32Array = PackedFloat32Array([0.12, 0.18, 0.24, 0.31, 0.35])
 
 @export_group("Look")
 ## A power their boss loses flares so bright before it runs out.
@@ -65,7 +67,7 @@ const CONFIG_PATH := "res://content/config/city_news_look.tres"
 ## What is wrong with the numbers, one line each; empty = fine.
 func validate() -> PackedStringArray:
 	var out := PackedStringArray()
-	for key: StringName in [&"ground", &"photo", &"padlock", &"chevrons", &"power", &"choice", &"recruit", &"heat", &"lamps", &"rest", &"tier", &"hq_open", &"raid", &"draw_back", &"rise"]:
+	for key: StringName in [&"ground", &"photo", &"padlock", &"chevrons", &"power", &"choice", &"recruit", &"heat", &"lamps", &"rest", &"tier", &"tier_alone", &"hq_open", &"raid", &"draw_back", &"rise"]:
 		if float(get(key)) <= 0.0:
 			out.append("%s must be longer than 0 seconds" % key)
 	if gap < 0.0:

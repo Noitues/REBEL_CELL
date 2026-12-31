@@ -8,7 +8,7 @@ const CONTENT_KEY: String = "BTalentData.b_talent_%s.display_name"
 
 
 ## The sticker's name ("" for an id that is no wheel2 sticker). FWB43 (art NF30): a CROSS-TRAINED copy shows its signature's name (the
-## copy is told by the half-disc mark of its picto and name tag, and by its rule line "Holds ... at half strength").
+## copy is told by the half-disc mark of its picto and name tag, and by its rule line "Puts one ... in your deck").
 static func name_of(id: String) -> String:
 	var r: Dictionary = TalentWheel2.row(id)
 	var sig: String = TalentWheel2.cross_of(id)

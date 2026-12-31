@@ -21,12 +21,12 @@ var lift := 0.0:
 		queue_redraw()
 
 
-## Paints what the four covers need while the game loads. Returns the motif count.
-static func prewarm_all() -> int:
-	var n := 0
+## The four covers as `NbCoversAhead` paints them.
+static func covers() -> Array[Array]:
+	var out: Array[Array] = []
 	for i in LOOK.titles.size():
-		n += ClosedNotebook.prewarm(LOOK.titles[i], NotebookCoverArt.STYLE_ARCHIVE if i == 2 else NotebookCoverArt.STYLE_ROSTER, LOOK.sizes[i])
-	return n
+		out.append(ClosedNotebook.cover_of(LOOK.titles[i], NotebookCoverArt.STYLE_ARCHIVE if i == 2 else NotebookCoverArt.STYLE_ROSTER, LOOK.sizes[i]))
+	return out
 
 
 func _init(p_place: int) -> void:
@@ -70,9 +70,10 @@ func _draw() -> void:
 	draw_set_transform(up)
 	var shade := StyleBoxFlat.new()
 	shade.bg_color = Color(Palette.SHADOW, 0.01)
-	shade.shadow_color = Color(Palette.SHADOW, SHADE_A)
-	shade.shadow_size = roundi(SHADE_PX * (1.0 + lift * 0.4))
-	shade.shadow_offset = SHADE_AT.rotated(-rotation) - up * 0.6
+	var dark := LOOK.desk == HqTableLook.Desk.TAGGED  # on a lighter table a book lies in a wider, softer shadow
+	shade.shadow_color = Color(Palette.SHADOW, SHADE_A if dark else LOOK.top_shade)
+	shade.shadow_size = roundi((SHADE_PX if dark else LOOK.top_shade_px) * (1.0 + lift * 0.4))
+	shade.shadow_offset = (SHADE_AT if dark else LOOK.top_shade_at).rotated(-rotation) - up * 0.6
 	draw_style_box(shade, Rect2(Vector2.ZERO, size))
 	var on := front()
 	on.position += up
