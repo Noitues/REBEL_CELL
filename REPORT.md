@@ -1,5 +1,22 @@
 # Reports of group "rooms", newest first
 
+## 2026-12-31, THE LAST FIGHT IN THE LIGHT, NO BLANK BLOCKS, A LIGHTER OVERVIEW
+
+**Take `ea0e7ecc7`** on `claude/helper-rooms` (contains `6bc37010c` and group world's `24e018ed4`). Your three points of 12:33 are done.
+**Film:** `films/rooms_climb_boss.mp4`. **Sheet:** `stills/rooms_boss_lit.jpg` (overview, second choice, the door before and while it shuts). The dark first moment and the dissolve before the boss are the film's own start and its jump up the tower, not the game's.
+
+1. **The dark before the boss: gone.** It was the heartbeat of an elite's fight. The last fight now goes in like every other (`in_fight`), and its wheel hangs on both halves of the door when the camera arrives. It never did before: it was hung before the last room had its lock. I needed nothing from group fight; `b_stage.gd` changed by the order of two calls and one line for the crown.
+2. **Blank blocks: they have fronts.** Not only the slab with the cross: every far block seen from near now has piers, ledges, framed windows, inked edges and people at home (`wl_front` in `world_low.gdshaderinc`). The city behind the netrun's streets has it too.
+3. **Overview: under 450.** Old (`36cdd21b6`) and new in turn, no graphics card: 572 and 398, 488 and 405, 612 and 417 ms. Triangles 559 000 to 178 000. The far city is cut into tiles, so that what is behind the camera is not worked on (this helps every picture of the city); above 650 to 780 m of height the near houses give way to the far city's; the street's reflections are drawn only below 450 m and its cars below 700 m.
+
+**For the city group, before 29:** I changed nothing in `shaders/city_view/*`. World's merge brings their change of `city_view_mass.gdshader` with it. I did change `city_view_ground.gd` (the node `Mass` now has a child for each tile), `city_view_mesher.gd` (`mass_tiles`) and `city_far.gd` (`masses`; `mass` can still be read).
+
+**Changed on purpose:** the test that wanted near houses in the overview now wants the far city's there.
+**Your note on the merge** (`_take_from`, `_clear_core`): I take your version when 28 is out. 28 is not in here.
+**Question:** elites still have their red-black heartbeat (0.23 s, storyboard c1). It breaks "no black anywhere" just as the boss's did. Shall it go too? Until you answer I leave it.
+
+**Tests** on exactly `ea0e7ecc7` against `24e018ed4`: 577 tests, 0 failing, 8 pending, PASSED; schema smoke test passed.
+
 ## 2026-12-31, THE CLIMB AND WORLD'S CITY, JOINED
 
 **Take `6bc37010c`** on `claude/helper-rooms`. In it: `36cdd21b6` (the next report below: your four points of 10:43) and group world's `d08ad75e3` with batch 27. If you want mine without world's, take `36cdd21b6`; then these three files conflict when world's comes: `world.gd`, `world_shaders.gd`, `street_route_overlay.gd`. Here they are resolved.
