@@ -120,13 +120,16 @@ extends Resource
 @export var offer_price := Vector2(0.72, 0.8)
 @export var offer_step := Vector2(152, 122)
 @export_range(0.0, 1.0) var sold_ink := 0.45
-## The pieces for one raid: how far apart the cards lie, where the price stands from a card's corner, and how far over the page's foot the numbers start.
-@export var piece_step := Vector2(124, 136)
-@export var piece_price := Vector2(34, 106)
+## The pieces for one raid: how much larger than in the raid's hand, how far apart the cards lie, where the price stands from a card's corner, and how far over the page's foot the numbers start.
+@export var piece_grow := 1.45
+@export var piece_step := Vector2(148, 194)
+@export var piece_price := Vector2(46, 150)
 @export var pieces_foot := 118.0
 ## The raid upgrades we carry: from one to the next, and where their words start.
 @export var upgrade_row := 104.0
 @export var upgrade_words := 72.0
+## How far words keep from the page's outer edge.
+@export var page_edge := 52.0
 
 @export_group("Desk")
 ## Ruled 1 December, calmer since 31 December: what is left of the tags' colour and light, how much near-white lies over them, how much darker the corners are.

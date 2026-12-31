@@ -50,6 +50,7 @@ func _card(host: Control, n: int, count: int, at: Vector2, move: String, why: St
 	card.focus_mode = Control.FOCUS_NONE
 	card.size = RaidBoardCard.SIZE
 	card.position = at
+	card.scale = Vector2.ONE * LOOK.piece_grow
 	card.set_count(count)
 	card.disabled = why != ""
 	UiTip.note(card, tip)

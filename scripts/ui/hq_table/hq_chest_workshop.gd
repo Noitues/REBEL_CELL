@@ -32,10 +32,21 @@ func _upgrades(left: Control) -> void:
 		left.add_child(s)
 		var x := LOOK.chest_head.x + LOOK.upgrade_words
 		_pen(left, s.accessibility_name.to_upper(), Vector2(x, y - LOOK.name_px * 0.3), LOOK.name_px)
-		_pen(left, book.upgrade_words(q["id"], q["rank"]), Vector2(x, y + LOOK.name_px), LOOK.rule_px, left.size.x - x - LOOK.words_gap)
+		_pen(left, book.upgrade_words(q["id"], q["rank"]), Vector2(x, y + LOOK.name_px), LOOK.rule_px, left.size.x - x - LOOK.page_edge)
 		y += LOOK.upgrade_row
 	if y == LOOK.chest_top:
-		_pen(left, NONE, Vector2(LOOK.chest_head.x, y), LOOK.rule_px, left.size.x - LOOK.chest_head.x * 2.0)
+		_pen(left, NONE, Vector2(LOOK.chest_head.x + LOOK.upgrade_words, y), LOOK.rule_px, left.size.x - LOOK.chest_head.x * 2.0 - LOOK.upgrade_words)
+	for n in range(RaidBGains.carried(gs).size(), book.most):  # places still free
+		var free := Control.new()
+		free.name = "Free_%d" % n
+		free.position = Vector2(LOOK.chest_head.x, LOOK.chest_top + n * LOOK.upgrade_row)
+		free.size = RaidUpgradeSticker.SMALL
+		free.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		free.draw.connect(func() -> void:
+			var c: Array[Vector2] = [Vector2.ZERO, Vector2(free.size.x, 0), free.size, Vector2(0, free.size.y)]
+			for i in 4:
+				free.draw_dashed_line(c[i], c[(i + 1) % 4], NotebookLook.shared().grey_pen, 1.5, 5.0))
+		left.add_child(free)
 
 
 func _devices(left: Control) -> void:

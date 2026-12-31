@@ -42,7 +42,7 @@ static func due(session: BCampaignSession) -> bool:
 
 func _ready() -> void:
 	pick.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_ask()
+	_ask.call_deferred()  # it has its size only then
 
 
 func _ask() -> void:
