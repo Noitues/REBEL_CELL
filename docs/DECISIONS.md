@@ -21644,7 +21644,7 @@ Open questions for the designer (answered for now by the orchestrator, the desig
 
 ### The pages of a netrun as one picture (orchestrator's order after the blind critics' 6.2 / 6.8, 2026-12-31)
 
-- The street keeps its light and warmth while a choice is open: `window_back` (0.1, 0), a picked room takes almost nothing from the rest (`hover.cut_level` 0.82, `cut_desat` 0.06), the rooms' own light 1.0. The overview looks from higher (`overview_up` 90): less empty road.
+- The street keeps its light and warmth while a choice is open: `window_back` (0.1, 0), a picked room takes almost nothing from the rest (`hover.cut_level` 0.82, `cut_desat` 0.06), the rooms' own light 1.0. The overview looks down on the street from higher (`overview_pitch` 4 -> 14, `overview_up` 95): city up to the bar and roofs in front instead of empty sky and road.
 - Words of rooms shrink together where rooms stand close (`RoomWords.LEAST`), so that none covers another in the overview.
 - The end of a fight is the stamp and one CONTINUE sticker: the black box under VICTORY and its line of numbers are gone.
 - From outside, a house is open only where one looks through the room's window (`ws_hole` takes the eye): the wall beside the window stays, and with it no part of a ring hangs over the wall.
