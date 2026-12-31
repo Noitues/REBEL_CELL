@@ -24,6 +24,7 @@ var _shove := INF  # seconds since the one in front shoved at what is in its way
 var _panics := false  # it is dark where they are: they do not know where it comes from
 var _glances := -1  # whose torch swings aside before the order, and since when
 var _glance := INF
+var _trod := false  # the next one has its foot on the one that fell
 var _burst := false  # the crowd has broken loose
 var _sign := -1  # the corner of the sign that gives the order, as long as it is lit up
 var _aside := 0.0  # where it stands (_sign_at)
@@ -53,6 +54,7 @@ func _rest() -> void:
 	_stride.clear()
 	_shove = INF
 	_burst = false
+	_trod = false
 	view.stage.figures.glow_at = Vector4.ZERO
 	view.stage.lamps.erase(&"loose")
 	_panics = false
@@ -171,6 +173,8 @@ func ran(id: int, t: float) -> float:
 	var since := t - (_pack.size() - 1 - i) * _n(&"RUN_APART")  # whoever is the farthest from the block has the road before it
 	if t <= 0.0 or since <= 0.0 and i != 0 and i != _next():
 		return 0.0
+	if i != 0 and i != _next():  # they are out of the picture when it is named
+		since *= 1.0 + _n(&"RUN_OUT") * smoothstep(0.2, 0.8, since)
 	if i == 0 or i == _next():
 		var down := falls_at() - turned() + (0.0 if i == 0 else _n(&"TRIP_AFTER"))
 		since = minf(t, down) + maxf(0.0, t - down - _n(&"FALL_LIES" if i == 0 else &"TRIP_LIES"))
@@ -375,6 +379,12 @@ func _lies() -> Vector2:
 func cue(q: Dictionary) -> void:
 	if q.get("what", "") == "SHOVE" and not Settings.reduce_motion:
 		_shove = 0.0
+		for pack in packs(view.model, view.marks.coming()).slice(0, 1):  # no lamp post stands in the crowd
+			var first := RaidBoardRams.unit_of(view.marks.coming(), pack[0])
+			var ahead := _seen_along(first)
+			for far: float in [0.0, 14.0, 28.0]:
+				for near: float in [12.0, 28.0]:
+					view.stage.bared.append(view.model.corners[int(first["corner"])] - _block_way(first) * far - ahead * near)
 	if q.get("what", "") == "GLANCE" and not Settings.reduce_motion:
 		_glance = 0.0
 		for u: Dictionary in view.marks.frame()["units"]:  # the first of those who walk into it
@@ -599,6 +609,7 @@ func _light_up() -> void:
 func _end_glare() -> void:
 	if _glare == null:
 		return
+	view.stage.bared = PackedVector2Array()
 	_glare.give_back()
 	_glare.queue_free()
 	_glare = null
@@ -691,6 +702,8 @@ func _flees(id: int, q: Dictionary, spot: Vector2) -> void:
 	var gone := ran(id, t)
 	var u: Dictionary = q["unit"]
 	var block := _block_way(RaidBoardRams.unit_of(view.marks.frame(), _pack[0]))
+	if id != _pack[0] and _pack.find(id) != _next() and view.at_event():  # the light is on the two this is about
+		q["dims"] = lerpf(1.0, _n(&"PACK_DIMS"), smoothstep(-0.25, 0.0, t))
 	if gone <= 0.0:
 		view.marks.crept_to(id, Vector2.ZERO)
 		q["at"] = spot
@@ -719,6 +732,10 @@ func _flees(id: int, q: Dictionary, spot: Vector2) -> void:
 		q["at"] = at.lerp(_trips(), held)
 		view.marks.crept_to(id, (q["at"] as Vector2) - spot)
 		if held > 0.0 and since >= 0.0:
+			if not _trod:  # its foot comes down on the one that lies there
+				_trod = true
+				view.marks.hits.knock(Vector2(0.3, 1.0), _n(&"TRIP_KNOCK"))
+				view.stage.props.debris.dust(view.stage.props.world(_lies()), _n(&"TRIP_DUST"))
 			_stumbles(q, since, block)
 			return
 	q["runs"] = 1.0

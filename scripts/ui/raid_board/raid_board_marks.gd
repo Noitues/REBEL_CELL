@@ -659,6 +659,9 @@ func _put_name() -> void:
 	if stage.near() > 0.5 and over > 0.0:  # no room above its loop: it goes beside it as the picture moves, not onto who is in it
 		var beside := loop.end.x + _named.size.x * BESIDE if loop.get_center().x < room.get_center().x else loop.position.x - _named.size.x * (1.0 + BESIDE)
 		goes.x = lerpf(goes.x, beside, smoothstep(0.1, 0.6, over / _named.size.y))
+		for p in parts:
+			if p.loop_leans() and p.named_over(c) != Vector2.INF:  # under the one it is about, on the lower edge
+				goes = Vector2(stage.pixel(p.named_over(c)).x - _named.size.x * 0.5, loop.end.y - _named.size.y * 0.6)
 	var stays := goes.clamp(Vector2(room.position.x, bar), (room.end - _named.size).max(room.position))
 	if _named.visible and -_word_wait >= name_seconds and absf(goes.x - stays.x) > _named.size.x * 0.5:
 		_drop_name()  # it has been read, and what it names leaves the picture: it does not slide along the edge

@@ -24,7 +24,7 @@ var _beams: Array[MeshInstance3D] = []
 func _init(look: RaidBoardLookData) -> void:
 	_look = look
 	name = "Torches"
-	_core = _glare()
+	_core = glare()
 	_wedge = _beam()
 	_hot = RaidBoardGlare.light(2)
 	_hot.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
@@ -80,7 +80,7 @@ func _beam() -> ArrayMesh:
 
 
 ## The core and the glare, 1 from the middle to the rim.
-func _glare() -> ArrayMesh:
+static func glare() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for k in GLARE.size() - 1:

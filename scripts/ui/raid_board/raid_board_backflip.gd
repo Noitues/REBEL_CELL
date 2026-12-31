@@ -13,6 +13,8 @@ const RISES := 0.12
 ## It rolls so far (radians) in so many seconds after it is down, and its middle is so high then.
 const ROLLS := 1.95
 const ROLLS_FOR := 0.42
+## So much of that (radians) it has already as it flies: its roof with the sign looks at us.
+const LEANS := 0.42
 const ON_SIDE := 0.44
 ## It strikes the road, is up again so high, and scrapes on so far (heights) while it rolls.
 const BOUNCE := 0.42
@@ -57,5 +59,5 @@ func place(t: float, side: float = 1.0) -> Transform3D:
 	var rolled := clampf((t - lands()) / ROLLS_FOR, 0.0, 1.0)
 	at.y += (ON_SIDE - LIES_HIGH) * rolled + BOUNCE * sin(PI * rolled) * (1.0 - 0.4 * rolled)
 	at.z -= SCRAPES * (1.0 - pow(1.0 - rolled, 2.0))
-	way = Basis(Vector3.BACK, side * ROLLS * rolled * (2.0 - rolled)) * way
+	way = Basis(Vector3.BACK, side * lerpf(LEANS * smoothstep(0.0, 0.5, s), ROLLS, rolled * (2.0 - rolled))) * way
 	return Transform3D(way, at - way * MIDDLE)

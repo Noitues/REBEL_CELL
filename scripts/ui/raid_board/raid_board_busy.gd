@@ -12,8 +12,6 @@ const FLICKERS := 24.0
 ## Heights over the street of what runs down it, and of what is cut in the box (own heights).
 const LOW := 0.06
 const BOX_MIDDLE := 0.4
-## The middle of its body, where the bolt goes in.
-const BODY := 0.62
 ## Points of the cable; how the box is turned from the camera (radians); where a trooper's hand is, from its shoulder (heights).
 const CABLE := 40
 const BOX_TURN := 0.35
@@ -118,6 +116,9 @@ func _clear() -> void:
 ## No current any more.
 func _dark() -> void:
 	arcs.clear()
+	if is_instance_valid(work):
+		work.flash.visible = false
+		work.band.visible = false
 	if _lit:
 		_lit = false
 		view.stage.figures.glow_at = Vector4.ZERO
@@ -573,7 +574,9 @@ func _arc(id: int, _at: Vector2, _beat: int, hit: float) -> void:
 		out += 1
 		arcs.thread("limb %d %d" % [id, out], chest.lerp(hip, 0.6), foot, wide, 0.12, shape + leg * 9, _blue(), eye, seen, 1)
 		arcs.thread("road %d %d" % [id, out], foot, Vector3(foot.x, ground, foot.z) + (foot - from).slide(Vector3.UP).normalized() * high * 0.16, wide * 0.8, 0.2, shape + leg * 5, _blue(), eye, seen, 1)
-	var back := (chest - from).slide(Vector3.UP).normalized() * high * 0.34
+	var away := (chest - from).slide(Vector3.UP).normalized()
+	work.light(from, clampf(1.0 - since / _n(&"BUSY_FLASHES"), 0.0, 1.0) * (1.0 if i == 0 else 0.4), high * _n(&"BUSY_FLASH"), figures.facing, away, high * _n(&"BUSY_BAND"), ground + 0.02 * high, _blue())
+	var back := away * high * 0.34
 	arcs.shadow("body %d" % id, from + Vector3.UP * high * 0.7, PackedVector3Array([chest - back, chest, chest + back * 1.4]), high * 0.6, ground, strong)
 	_lit = true
 	figures.glow_at = Vector4(from.x, from.y + high * 0.2, from.z, _n(&"BUSY_GLOWS") * view.look.metre)
