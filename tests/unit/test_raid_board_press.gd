@@ -5,6 +5,10 @@ const DIR := "res://tools/raid_board_lab/fixtures/"
 const SCREEN := Vector2(1280, 720)
 
 
+func after_each() -> void:
+	Settings.by_mouse = false  # the clicks set it
+
+
 func _open(learns: bool) -> RaidBoardView:
 	var view := RaidBoardView.new()
 	add_child_autofree(view)
