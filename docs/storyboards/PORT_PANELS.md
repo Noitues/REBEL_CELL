@@ -66,3 +66,6 @@ This is slice 2 of the join plan (`JOIN_PLAN.md` on `claude/helper-fight`) and s
 - **`/root` is newer than our plate:** on that table the title box reads `/root` and the hub of the wheel reads DOCTRINE; the REPAIR sticker lies clear of the wheel. The DV8 paint stays. Its art is not on `art-pass` either: no file there carries it, only the briefs DV7 and DV8.
 - **The boss's paper is ready:** `FwBossDoc` (kit `assets/fw/kit/boss_doc/`, icons for the bosses' powers) is in the port and draws the paper with its redaction bars. The ARCHIVE page should use it, so `panel_memo` can go.
 - **The safety net** belongs in the ROSTER (designer, 1 Dec).
+
+## After slice 2: the port's HQ screen (orchestrator, 2026-12-31)
+Panels owns `BHqScreen` too: a place opened from the city map, mounted like the books. For the answer group, both it and the talent wheel page get a call that says where `/root` or the person's photo stands, and signals for picked and closed. The port takes `talent:` only in the raid and its aftermath; a ruling for the map is asked for, until then the page only shows the offer there.
