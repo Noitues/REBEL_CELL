@@ -24,7 +24,7 @@
 **To fight:** I changed your `room_lock.gd` (`_dress` calls `RoomStory`; `light_room`, `join`) and `room_words.gd` (`own`, `says`, `RACK`, the crash).
 **Not checked:** the stories in a street run, an elite's room that is not the boss's, cost on a real graphics card, the title and back in mid-climb.
 
-**Question:** a shop or an event in the climb is not entered: its page lies over the Core, dimmed and blurred for the event (`in_page` and `in_shop` in `BStage`). Shall the camera go into those rooms as it does for a fight, with the page over the room? I would say yes, and an event's room gets a desk left in a hurry. I have not started it.
+**As planned, unchanged:** a shop is entered like a fight's room; an event stays a paper over the picture (C4). It has no room to be seen, so it has no story of its own. An earlier version of this entry asked about this; the question is withdrawn.
 **Next, without waiting:** on the way out a dark piece of the strand fills the picture for a moment; then batch 23 when its hash comes.
 
 ## 2026-12-31, THE CLIMB IS IN THE JOINED GAME (on fight's 29a047df4)
