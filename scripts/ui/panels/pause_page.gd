@@ -8,7 +8,7 @@ var at := Callable()
 
 
 func fill(_mode: StringName, _facts: PanelFacts) -> void:
-	menu.position = at.call() if at.is_valid() else ((get_viewport_rect().size - PauseMenu.MENU_SIZE) / 2.0).floor()
+	menu.position = at.call() if at.is_valid() else ((get_viewport_rect().size - PauseMenu.book_size()) / 2.0).floor()
 	menu.lies_on_panels()
 	first.add_child(menu)
 	if not at.is_valid():

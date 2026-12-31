@@ -23,6 +23,11 @@ static func why(r: Dictionary) -> String:
 		"rule", "junk":
 			var t: String = clean_text(String(r.get("text", "")))
 			return t if t != "" else _t(TranslationServer.translate("The payload's own rule refuses it."))
+		"level_refused":
+			match String(r.get("rule", "")):
+				"highest": return "Level %d is the highest." % int(r.get("max", 0))
+				"none_to_give": return "No level to give: a won run brings one."
+				"nothing_to_offer": return "Nothing is left to learn."
 		"workshop_refused":
 			match String(r.get("rule", "")):
 				"heat_zero": return _t(TranslationServer.translate("Heat is already 0."))

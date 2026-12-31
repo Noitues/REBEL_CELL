@@ -44,6 +44,11 @@ func setup(frame_w: float) -> void:
 	queue_redraw()
 
 
+## The rows as the kit has them, in its own 1280x720 frame.
+func rows() -> Array[Dictionary]:
+	return _rows
+
+
 ## One arrow's drawn points: the shaft polyline and the barbs [barb, tip, barb] in reference px.
 func arrow_points(row: Dictionary) -> Dictionary:
 	var a: Dictionary = row["arrow"]

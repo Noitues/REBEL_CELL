@@ -37,13 +37,6 @@ func _use(g: BCampaignSession) -> void:
 	game.refresh()
 
 
-func _door(n: String) -> BWorkshopScreen:
-	var b: Button = game.view.find_child(n, true, false)
-	assert_not_null(b, "the map's %s door" % n)
-	b.pressed.emit()
-	return game.overlay as BWorkshopScreen
-
-
 ## The sticker that sends `m` now (null when the screen shows none).
 func _sticker(s: BWorkshopScreen, m: String) -> Button:
 	var b: Variant = s.buttons.get(m)
@@ -71,7 +64,7 @@ func test_no_recruit_tab_or_empty_offer_from_the_hq() -> void:
 	var crew: Button = game.view.find_child("DoorCrew", true, false)
 	assert_not_null(crew, "the map's CREW door")
 	crew.pressed.emit()
-	assert_true(game.overlay is BHqScreen, "CREW opens the HQ crew panel (sell / bench live there)")
+	assert_true(game.overlay is HqTable, "CREW opens HQ (its ROSTER sells and benches)")
 	assert_null(game.overlay.find_child("Door_RECRUIT", true, false), "no RECRUIT door on the HQ")
 	assert_eq(BWorkshopScreen.TABS, [BWorkshopScreen.TAB_WEAPONS, BWorkshopScreen.TAB_DOSSIER] as Array[String], "the workshop tabs: WEAPONS and the DOSSIER")
 	game.open_workshop(BWorkshopScreen.TAB_WEAPONS)
@@ -80,7 +73,7 @@ func test_no_recruit_tab_or_empty_offer_from_the_hq() -> void:
 	assert_null(ws.find_child("Tab_TALENTS", true, false), "the TALENTS tab is the DOSSIER now")
 	var door: Button = ws.find_child("Door_CREW", true, false)
 	door.pressed.emit()
-	assert_true(game.overlay is BHqScreen, "the workshop's CREW door leads to the HQ too")
+	assert_true(game.overlay is HqTable, "the workshop's CREW door leads to the HQ too")
 	game.open_workshop("recruit")
 	assert_false(game.overlay.find_child("EmptyBoard", true, false) != null, "no empty-offer board from a stale tab id")
 	assert_null(game.overlay.find_child("EmptyStamp", true, false), "no NO OFFER stamp anywhere")
@@ -93,8 +86,9 @@ func test_no_recruit_tab_or_empty_offer_from_the_hq() -> void:
 func test_weapons_buy_sold_slot_and_merge_words() -> void:
 	_map_game(4)
 	var g: BCampaignSession = game.gs
-	var s := _door("DoorMarket") as BWeaponsScreen
-	assert_not_null(s, "MARKET opens the Weapons screen")
+	game.open_workshop(BWorkshopScreen.TAB_WEAPONS)  # no door leads here any more: MARKET opens WAR CHEST (test_hq_table)
+	var s := game.overlay as BWeaponsScreen
+	assert_not_null(s, "the Weapons screen")
 	var S: Dictionary = s.shown_station()
 	assert_false(S.is_empty(), "the HQ station has an armory")
 	assert_eq(String(S["id"]), BCampaignArmory.HQ)
@@ -148,7 +142,7 @@ func test_weapons_buy_sold_slot_and_merge_words() -> void:
 		break
 	# the DEFENSE door opens the HQ upgrades
 	(s.find_child("Door_DEFENSE", true, false) as Button).pressed.emit()
-	assert_true(game.overlay is BHqScreen, "DEFENSE opens the HQ upgrades")
+	assert_true(game.overlay is HqTable, "DEFENSE opens the HQ upgrades")
 
 
 func test_talents_dossier_and_a_pick_at_the_aftermath() -> void:

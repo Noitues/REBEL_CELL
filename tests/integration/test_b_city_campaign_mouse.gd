@@ -131,36 +131,18 @@ func _press(m: String) -> bool:
 	return true
 
 
-## SC1b: the HQ workshop screens select a pick on press (BWorkshopScreen.select_move), as test_b_campaign_mouse.
+## The control of `m` on the open overlay.
 func _find_in_overlay(m: String) -> Button:
-	if game.overlay is BWorkshopScreen:
-		(game.overlay as BWorkshopScreen).select_move(m)
 	return _find(game.overlay, m)
 
 
-## SC1: recruit, weapons (STASH / armories, +SLOT, merges) and talents live on the HQ screens behind the map's CREW
-## door (tabs RECRUIT / WEAPONS / TALENTS); the HQ upgrades behind `OpenHq`. Same doors as test_b_campaign_mouse.
+## Behind the map's door `OpenHq` lies the table of HQ, as in test_b_campaign_mouse.
 func _through_doors(v: Control, m: String) -> Button:
-	# M11HQ: the workshop is WEAPONS + DOSSIER; the map's MARKET door opens the WEAPONS tab (armory buys, city merges)
-	var door: Button = v.find_child("DoorMarket", true, false)
-	if door != null:
-		door.pressed.emit()
-		if game.overlay is BWorkshopScreen:
-			var b: Button = _find_in_overlay(m)
-			if b != null:
-				return b
-		_close_overlay()
-		v = game.view
 	var open: Button = v.find_child("OpenHq", true, false)
 	if open != null:
 		open.pressed.emit()
-		if game.overlay != null:
-			if m.begins_with("station:"):
-				# HQ2: the restation buttons moved from the map to the picked crew file of the HQ screen
-				var cf: Button = game.overlay.find_child("Crew_%d" % int(m.substr(8).get_slice("@", 0)), true, false) as Button
-				if cf != null:
-					cf.pressed.emit()
-			return _find(game.overlay, m)
+		if game.overlay is HqTable:
+			return HqTableHand.reach(game.overlay, m, _find)
 	return null
 
 

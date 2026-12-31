@@ -10,7 +10,7 @@ extends Control
 const GAME := preload("res://scenes/b/b_game.tscn")
 const LOOKS := 0.8
 ## Seconds of the ways that are kept as pictures.
-const WAY_IN: Array[float] = [0.15, 0.3, 0.45, 0.6, 0.75, 0.9]
+const WAY_IN: Array[float] = [0.3, 0.55, 0.75, 0.95, 1.35, 1.5, 1.6, 1.68, 1.78]
 const OPENS: Array[float] = [0.05, 0.3, 0.6, 0.72, 0.85, 1.05]
 const DRAINS: Array[float] = [0.05, 0.15, 0.3, 0.45]
 ## The last picture of a way in, this long before its end (s).
@@ -34,6 +34,7 @@ func _ready() -> void:
 		DirAccess.make_dir_recursive_absolute(_out)
 	AudioDirector.muted = true
 	BJumpDriver.enable()
+	await get_tree().process_frame
 	_game = GAME.instantiate()
 	_game.autosave = false
 	add_child(_game)

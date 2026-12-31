@@ -12,17 +12,16 @@ signal raid_requested
 signal raid_done
 signal workshop_requested(tab: String)
 signal hq_requested
-signal menu_requested
+## The city tells what a run has brought (`on`), and is done with it.
+signal telling(on: bool)
 
 const NETWORK := "NETWORK"
-const MENU := "MENU"
 const DEFEND := "DEFEND"
 const MOVE_IN := "MOVE IN"
 const STARTS_HERE := "RUNS START HERE."
 const OUT_OF_REACH := "RUNS START HERE. OUT OF REACH: %s"
 const BACK_TO := "BACK TO %s"
 const HINT := "PUT SOMEONE ON A PLACE"
-const REPAIR := "ws:repair"
 const OURS := "HQ"
 
 ## Tests and labs: the city is the map whatever the look data says.
@@ -80,14 +79,6 @@ static func remember(rules: BCampaignSession) -> void:
 		_run = CityAnswer.leaving(rules, _places(), _way)
 
 
-## What waits at `site` is chosen on its page: at our HQ, or a talent at somebody's photo.
-func _waits(site: int) -> void:
-	if site == CityViewModel.HOME:
-		hq_requested.emit()
-	else:
-		workshop_requested.emit(BWorkshopScreen.TAB_TALENTS)
-
-
 ## The city as it stood when the open run began; null when that is not known.
 static func stood() -> CityViewModel:
 	return _run.before.model if _run != null else null
@@ -107,10 +98,19 @@ func _init() -> void:
 	round.stand_of = _stand
 	round.in_street.connect(_arrived)
 	round.free.connect(_told)
-	round.view.bought.connect(func(_kind: String) -> void: intent.emit(REPAIR))
-	round.view.waiting_pressed.connect(_waits)
-	round.view.level_pressed.connect(func(_i: int) -> void: workshop_requested.emit(BWorkshopScreen.TAB_TALENTS))
-	round.view.person_opened.connect(func(_i: int) -> void: workshop_requested.emit(BWorkshopScreen.TAB_TALENTS))
+	round.view.hand.doors = true
+	round.view.door_pressed.connect(func(door: int) -> void:
+		if door == 0:
+			hq_requested.emit()
+		else:
+			workshop_requested.emit(BWorkshopScreen.TAB_WEAPONS))
+	round.view.waiting_pressed.connect(func(site: int) -> void:
+		if site == CityViewModel.HOME:
+			hq_requested.emit()
+		else:
+			_open_person(round.view.model.crew.find_custom(func(p: Dictionary) -> bool: return int(p.get("site", CityViewModel.NOWHERE)) == site), true))
+	round.view.level_pressed.connect(_open_person.bind(true))
+	round.view.person_opened.connect(_open_person.bind(false))
 	add_child(round)
 	_cover.mouse_filter = Control.MOUSE_FILTER_STOP
 	_cover.hide()
@@ -127,7 +127,12 @@ func _init() -> void:
 	round.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
-## The city says to the panels that it has the screen. Until they have the facts of this campaign the bar and the books over it are the only ones.
+## CREW at `person` of the model; `level`: with the level that waits laid open.
+func _open_person(person: int, level: bool) -> void:
+	LevelWay.open(round.view, person, facts.people[person], level)
+
+
+## The city view says to the panels that it has the screen, with facts of J2.12: here the game itself says it, with those of this campaign.
 func _no_tabs() -> void:
 	var p := WorldPanels.place()
 	while p != null and is_ancestor_of(p.node):
@@ -145,6 +150,11 @@ func _process(_delta: float) -> void:
 		_ask(facts.asks())  # with the photo at its place, not when all else is told
 	if sign_of(&"back") != null:
 		_put_answers()
+
+
+## Something else lies over the city (HQ) and has the keys, or is gone.
+func hears(on: bool) -> void:
+	round.view.set_process_unhandled_key_input(on)
 
 
 ## The page keeps the screen although the rules are further already: somebody is on the way down.
@@ -183,6 +193,7 @@ func _open() -> void:
 		_deal()
 		return
 	_telling = true
+	telling.emit(true)
 	round.view.sleep()
 	if stands != null:
 		world.show_from(stands)
@@ -220,6 +231,7 @@ func _told() -> void:
 	if raid != null and _away:
 		return
 	_telling = false
+	telling.emit(false)
 	facts = facts_of(gs)
 	round.view.show_model(facts.model)
 	_deal()
@@ -283,7 +295,7 @@ func _arrived(_site: int, _person: int) -> void:
 
 # --- The stickers ---------------------------------------------------------------------------------
 
-## What can be pressed besides the city itself: MENU, NETWORK in the corner, over it the raid at hand; at the place just won the question where its runner stays.
+## What can be pressed besides the city itself: NETWORK in the corner, over it the raid at hand; at the place just won the question where its runner stays.
 func _deal() -> void:
 	for s: RaidSticker in _signs.values():
 		s.queue_free()
@@ -294,12 +306,6 @@ func _deal() -> void:
 	if _away or _telling:
 		return
 	var look := round.view.look
-	var menu := _sticker(&"menu", MENU, RaidSticker.YELLOW, -2.0, menu_requested.emit)
-	menu.position = look.menu_at
-	menu.shortcut = Shortcut.new()
-	var key := InputEventKey.new()
-	key.keycode = KEY_ESCAPE
-	menu.shortcut.events = [key]
 	var asks := facts.asks()
 	if not asks.is_empty():
 		_ask(asks)

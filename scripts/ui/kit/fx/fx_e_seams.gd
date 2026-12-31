@@ -39,7 +39,7 @@ static func page_rects(host: Control, book: NotebookBook) -> Array[Rect2]:
 
 ## A still of `host`'s screen as last drawn, for `turn`; null when no turn would play (motion off, headless).
 static func still(host: Control) -> Texture2D:
-	if host == null or not host.is_inside_tree() or not Motion.live(&"page_flip"):
+	if host == null or not host.is_inside_tree() or DisplayServer.get_name() == "headless" or not Motion.live(&"page_flip"):
 		return null
 	return ImageTexture.create_from_image(host.get_viewport().get_texture().get_image())
 
