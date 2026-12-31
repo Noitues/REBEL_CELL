@@ -2,7 +2,8 @@ extends BCampaignBot
 ## The bot of `campaigns.gd`: `BCampaignBot`, but a raid that waits is played, not called off.
 
 var raids: Array[Dictionary] = []
-var _player: RefCounted = load("res://tools/raid_b/raid_player.gd").new()
+## So often it plays a raid before it hands over the best: about what somebody reaches who knows the game.
+var tries := 40
 
 
 ## The campaign `number` to its end, with or without raid upgrades: how it ended, and each raid.
@@ -41,7 +42,13 @@ func _raid() -> String:
 		failure = "no way leads to us"
 		return ""
 	RaidBShop.hand_over(now.stand, order)
-	var raid := RaidB.open(order, RaidBFought.ground(), load(RaidBData.CONFIG_PATH) as RaidBData)
-	var moves: Array[Dictionary] = _player.play(raid)
+	var rules := load(RaidBData.CONFIG_PATH) as RaidBData
+	var best := RaidWinner.new()
+	best.search(order, RaidBFought.ground(), rules, tries)
+	var raid := RaidB.open(order, RaidBFought.ground(), rules)
+	failure = RaidBInput.replay(raid, best.moves)
+	if raid.state.result == null:
+		failure = "a raid that does not end"
+		return ""
 	raids.append({"kind": now.kind, "hard": now.hard, "band": raid.state.result.band, "clean": raid.state.result.clean, "cost": raid.state.result.cost, "left": raid.state.result.left, "caught": raid.state.result.gone, "held": raid.state.order.held.size(), "upgrades": Array(order.upgrades)})
-	return "%s:%s" % [RaidBFought.MOVE, JSON.stringify(moves)]
+	return "%s:%s" % [RaidBFought.MOVE, JSON.stringify(best.moves)]

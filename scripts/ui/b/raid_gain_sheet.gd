@@ -22,7 +22,7 @@ var _closes := false
 func _init(session: BCampaignSession) -> void:
 	name = "RaidGainSheet"
 	gs = session
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mouse_filter = Control.MOUSE_FILTER_STOP  # nothing else of the city is pressed while it is there
 	pick.leaves = true
 	pick.picked.connect(_take)
 	pick.over.connect(_next)
