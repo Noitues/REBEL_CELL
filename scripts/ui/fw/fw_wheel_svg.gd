@@ -47,6 +47,16 @@ const HP_PX := 40.0
 const HP_BOX_KIT := Vector2(42, 36)
 const HP_PX_KIT := 28.0
 const STRIKE := 0.36
+const STRIKE_INK := 9.0
+const STRIKE_PX := 5.0
+## A number about to change: so large, and so far beside the one the pencil writes in its place.
+const OLD_PX := 24.0
+const OLD_DEG := 8.4
+## The turns a wedge is jammed, counted in strokes under its picture.
+const TALLY := Vector2(9.0, 18.0)
+const TALLY_GAP := 13.0
+const TAG_K := 1.22  ## a tag under a needle in the fight, against the kit's
+const SCORE_K := 1.7  ## the count in the hub of a fight that is over
 
 
 ## The generator's data tables (glyph fragments, palette, fonts, filter defs).
@@ -79,7 +89,10 @@ static func layers(m: Dictionary) -> Dictionary:
 		out[role] = _doc(m, cam, body, role)
 		full += body if role != "backdrop" else ""
 	if m.has("reach"):   # FWB7: the forecast pen (FwWheelPen), over the needles
-		var pen: String = String(FwWheelPen.build(m, bool(m.get("pen_marks", true)))["svg"])
+		var built: Dictionary = FwWheelPen.build(m, bool(m.get("pen_marks", true)))
+		var pen: String = String(built["svg"])
+		if String(built["glyphs"]) != "":  # FwPenLayer draws the strokes and the words; the pictures among them are a layer
+			out["forecast_glyphs"] = _doc(m, cam, String(built["glyphs"]), "forecast_glyphs")
 		out["forecast_pen"] = _doc(m, cam, pen, "forecast_pen")
 		full += pen
 	out["full"] = _doc(m, cam, full, "full")
@@ -176,6 +189,8 @@ static func _wedge(m: Dictionary, w: Dictionary) -> Dictionary:
 	var nul: bool = t == FwResolver.NULL_TYPE   # NF24: no value and no zz on a NULL wedge, its icon in the NULL ink
 	var quiet: bool = bool(m.get("quiet", false))
 	var struck := quiet and jam and not flipped and not nul and int((w.get("statuses", {}) as Dictionary).get("JAM", 0)) > 0
+	var old := quiet and FwWheelPen.changes(m, i)  # the pencil writes the new number in its place
+	var old_p := _p(cx, cy, float(ra["hp"]), a + OLD_DEG)
 	var val: String = ""
 	if not jam:
 		val = ("" if _idle(m, w) else "×2") if t == "STATUS" else str(int(w.get("value", 0)))
@@ -196,7 +211,10 @@ static func _wedge(m: Dictionary, w: Dictionary) -> Dictionary:
 			ink_s += spray14("v2%d" % i, tx(vp.x, vp.y + 22, val, {"f": fonts["FSTEN"], "w": 900, "fs": 64, "c": "#fff", "st": ink, "sw": 10}))
 		if jam and not flipped and not nul and not struck:
 			ink_s += tx(vp.x, vp.y + 12, "zz", {"f": fonts["FPEN"], "fs": 32, "c": "#fff", "st": ink, "sw": 6})
-		ink_s += tx(hp_p.x, hp_p.y + 14, str(int(w["hp"])), {"f": fonts["FSTEN"], "w": 900, "fs": 42, "c": "#fff", "st": ink, "sw": 8})
+		if old:
+			ink_s += tx(old_p.x, old_p.y + OLD_PX * 0.34, str(int(w["hp"])), {"f": fonts["FSTEN"], "w": 900, "fs": OLD_PX, "c": "#fff", "st": ink, "sw": 5})
+		else:
+			ink_s += tx(hp_p.x, hp_p.y + 14, str(int(w["hp"])), {"f": fonts["FSTEN"], "w": 900, "fs": 42, "c": "#fff", "st": ink, "sw": 8})
 		pen = pen_d(_loop(hp_p.x, hp_p.y + 1, 20, 24, FwRng8.keyed("wv1lp%d" % i)), ink, 3.6)
 	else:
 		var hair: String = String(wv["hair"])
@@ -219,25 +237,31 @@ static func _wedge(m: Dictionary, w: Dictionary) -> Dictionary:
 		var hb := HP_BOX if quiet else HP_BOX_KIT
 		var hs := HP_PX if quiet else HP_PX_KIT
 		ink_s += "<rect x=\"%s\" y=\"%s\" width=\"%s\" height=\"%s\" rx=\"2\" fill=\"#071016\" stroke=\"%s\" stroke-width=\"1.2\"/>" % [f1(hp_p.x - hb.x * 0.5), f1(hp_p.y - hb.y * 0.5), js(hb.x), js(hb.y), hair]
-		ink_s += tx(hp_p.x, hp_p.y + roundf(hs * 0.36), str(int(w["hp"])), {"f": fonts["FMONO"], "w": 700, "fs": hs, "c": "#eef6fb"})
-	if struck:  # it cannot act: its picture is struck through, a chip only when it outlasts this turn
+		if old:
+			ink_s += tx(old_p.x, old_p.y + OLD_PX * 0.36, str(int(w["hp"])), {"f": fonts["FMONO"], "w": 700, "fs": OLD_PX, "c": "#eef6fb"})
+		else:
+			ink_s += tx(hp_p.x, hp_p.y + roundf(hs * 0.36), str(int(w["hp"])), {"f": fonts["FMONO"], "w": 700, "fs": hs, "c": "#eef6fb"})
+	if struck:  # it cannot act: its picture is struck through, and under it one stroke for each turn of it
 		var d := Vector2(isz, isz) * STRIKE  # across the sword
-		for ink_w: Array in [[ink, 15.0], [String(wv["bad"]), 9.0]]:
+		for ink_w: Array in [[ink, STRIKE_INK], [String(wv["bad"]), STRIKE_PX]]:
 			ink_s += "<path d=\"M%s,%s L%s,%s\" stroke=\"%s\" stroke-width=\"%s\" stroke-linecap=\"round\" fill=\"none\"/>" % [f1(ip.x - d.x), f1(ip.y - d.y), f1(ip.x + d.x), f1(ip.y + d.y), ink_w[0], js(ink_w[1])]
+		var turns := int((w["statuses"] as Dictionary)["JAM"])
+		for q in turns:
+			var foot := ip + Vector2((q - (turns - 1) * 0.5) * TALLY_GAP, isz * 0.5 + TALLY.y * 0.6)
+			for ink_w: Array in [[ink, STRIKE_INK], [String(wv["bad"]), STRIKE_PX]]:
+				ink_s += "<path d=\"M%s,%s L%s,%s\" stroke=\"%s\" stroke-width=\"%s\" stroke-linecap=\"round\" fill=\"none\"/>" % [f1(foot.x - TALLY.x * 0.25), f1(foot.y), f1(foot.x + TALLY.x * 0.25), f1(foot.y - TALLY.y), ink_w[0], js(ink_w[1])]
 	# stickers: status chips at RA.st, buff tags on the rim
 	var st := ""
 	var places: Array[Dictionary] = [{"role": "ink", "at": ip, "r": isz * 0.5, "turns": false}, {"role": "ink", "at": hp_p, "r": 26.0, "turns": false}]
+	if old:
+		places.append({"role": "ink", "at": old_p, "r": 16.0, "turns": false})
 	if ours or val != "":
 		places.append({"role": "ink", "at": vp, "r": 30.0, "turns": false})
 	if not ours and not quiet:
 		places.append({"role": "ink", "at": _p(cx, cy, float(ra["icon"]) + 38, a + 9.6), "r": 16.0, "turns": false})
 	var cs: Array = chips(w)
 	if struck:
-		var left := int(w.get("jam_left", 0))
-		cs = cs.filter(func(c: Array) -> bool: return left > 0 or String(c[0]) != "JAM" or bool(c[2]))
-		for c: Array in cs:
-			if String(c[0]) == "JAM" and not bool(c[2]):
-				c[1] = left
+		cs = cs.filter(func(c: Array) -> bool: return String(c[0]) != "JAM" or bool(c[2]))
 	for mi in cs.size():
 		var c: Array = cs[mi]
 		var lay: Dictionary = chip_slot(cs.size(), mi, float(ra["st"]), r1, a, chip_layout)
@@ -259,7 +283,7 @@ static func _wedge(m: Dictionary, w: Dictionary) -> Dictionary:
 		var b: String = String(bs[mi])
 		var sig: bool = b.ends_with("*")
 		places.append({"role": "st", "at": bp, "r": 22.0, "turns": false})
-		st += buff_tag(bp.x, bp.y, b.left(-1) if sig else b, not ours, "A2%db%d" % [i, mi], sig)
+		st += buff_tag(bp.x, bp.y, b.left(-1) if sig else b, not ours, "A2%db%d" % [i, mi], sig, TAG_K if quiet else 1.0)
 	if bool(m.get("bare", false)):
 		return {"places": [], "wedge_paper": "<g>%s</g>" % paper}
 	var out: Dictionary = {"places": places}
@@ -361,9 +385,10 @@ static func _hub(m: Dictionary, cx: float, cy: float, r: float) -> String:
 	s += _splat(cx, cy, r * 0.9, ["#ff3fc0", "#1fe0ff", "#c6ff2e", "#ffd21f"], rr, 22)
 	if not bool(m.get("quiet", false)):  # the calendar says it
 		s += tx(cx, cy - 38, "TURN %d" % int(m.get("turn", 1)), {"f": fonts["FMONO"], "w": 600, "fs": 12, "c": wv["dim"], "ls": 2})
-	s += tx(cx - 24, cy + 12, str(int(m.get("ours_owned", 0))), {"f": fonts["FSTEN"], "w": 900, "fs": 50, "c": wv["you"], "st": wv["ink"], "sw": 6})
-	s += tx(cx, cy + 8, ":", {"f": fonts["FUI"], "w": 800, "fs": 30, "c": wv["dim"]})
-	s += tx(cx + 24, cy + 12, str(int(m.get("corp_owned", 0))), {"f": fonts["FMONO"], "w": 700, "fs": 40, "c": wv["corp"]})
+	var k := SCORE_K if bool(m.get("bare", false)) else 1.0
+	s += tx(cx - 24 * k, cy + 12 * k, str(int(m.get("ours_owned", 0))), {"f": fonts["FSTEN"], "w": 900, "fs": 50 * k, "c": wv["you"], "st": wv["ink"], "sw": 6})
+	s += tx(cx, cy + 8 * k, ":", {"f": fonts["FUI"], "w": 800, "fs": 30 * k, "c": wv["dim"]})
+	s += tx(cx + 24 * k, cy + 12 * k, str(int(m.get("corp_owned", 0))), {"f": fonts["FMONO"], "w": 700, "fs": 40 * k, "c": wv["corp"]})
 	return s
 
 
@@ -388,7 +413,9 @@ static func _needles(m: Dictionary, cx: float, cy: float, r1: float, wv: Diction
 		var side: float = 1.0 if cos(a * PI / 180.0) >= 0 else -1.0
 		var top: bool = q == 0
 		var lx: float = p.x + 80 if top else p.x + side * 58
-		var ly: float = p.y - 40 if top else p.y + 36
+		var ly: float = p.y + 36
+		if top:  # beside the needle's tip in the fight: higher, the screen's edge cuts it
+			ly = p.y + 6 if bool(m.get("quiet", false)) else p.y - 40
 		if bool(m.get("bare", false)):
 			continue
 		if not corp:
@@ -463,22 +490,22 @@ static func _harm_icon(fallback: String, k: String, imm: bool) -> String:
 
 
 ## One buff tag on the rim (a slap sticker for ours, a printed label for the corp; sig = the corp signature).
-static func buff_tag(x: float, y: float, k: String, corp: bool, seed: String, sig: bool) -> String:
+static func buff_tag(x: float, y: float, k: String, corp: bool, seed: String, sig: bool, k_size: float = 1.0) -> String:
 	var g: Dictionary = glyphs()
 	var wv: Dictionary = g["WV"]
 	var rr: FwRng8 = FwRng8.keyed("wv1bf" + seed)
 	var t: String = String((g["BUFFT"] as Dictionary).get(k, k))
-	var w: float = t.length() * 11 + 18
-	var h: float = 24
+	var w: float = (t.length() * 11 + 18) * k_size
+	var h: float = 24 * k_size
 	if corp:
 		return "<g transform=\"translate(%s,%s)\"><rect x=\"%s\" y=\"%s\" width=\"%s\" height=\"%s\" rx=\"2\" fill=\"%s\" stroke=\"%s\" stroke-width=\"1.4\"/>%s</g>" % [
 			f1(x), f1(y), js(-w / 2), js(-h / 2), js(w), js(h), "#2a0b12" if sig else "#0a2430", wv["bad"] if sig else wv["corp"],
-			tx(0, 6, t, {"f": g["FONTS"]["FMONO"], "w": 700, "fs": 14, "c": "#ff8091" if sig else wv["corp"]})]
+			tx(0, 6 * k_size, t, {"f": g["FONTS"]["FMONO"], "w": 700, "fs": 14 * k_size, "c": "#ff8091" if sig else wv["corp"]})]
 	var c: String = String((g["BUFFC"] as Dictionary).get(k, wv["you"]))
 	var r: float = (rr.next() - 0.5) * 14
 	return "<g transform=\"translate(%s,%s) rotate(%s)\"><g filter=\"url(#wvShadow)\"><rect x=\"%s\" y=\"%s\" width=\"%s\" height=\"%s\" rx=\"8\" fill=\"%s\"/></g><rect x=\"%s\" y=\"%s\" width=\"%s\" height=\"%s\" rx=\"5\" fill=\"%s\"/>%s</g>" % [
 		f1(x), f1(y), fx(r, 1), js(-w / 2 - 3), js(-h / 2 - 3), js(w + 6), js(h + 6), wv["paper"], js(-w / 2), js(-h / 2), js(w), js(h), c,
-		tx(0, 7, t, {"f": "\"Anton\",sans-serif", "w": 400, "fs": 19, "c": wv["ink"], "ls": 0.5})]
+		tx(0, 7 * k_size, t, {"f": "\"Anton\",sans-serif", "w": 400, "fs": 19 * k_size, "c": wv["ink"], "ls": 0.5})]
 
 
 # ---------- glyphs ----------

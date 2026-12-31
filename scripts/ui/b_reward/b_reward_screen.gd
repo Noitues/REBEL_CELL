@@ -87,8 +87,6 @@ const HLOG_STEP := 38.0
 ## The ring as the fight left it: the middle of its print on the left page, how large, how it lies.
 const PRINT_AT := Vector2(216.0, 262.0)
 const PRINT_PX := 196.0
-const LOST_GAP := 26.0
-const LOST_HEART := 0.6
 const PRINT_TILT := -6.0
 const PRINT_CORNERS := 72
 ## The left page: the loot log's y, the deck pocket (and its tabs), the checklist top and its row step.
@@ -853,23 +851,13 @@ static func stolen(c: BCampaignState) -> int:
 	return int(c.last.get("credWin", 0)) + int(c.last.get("credFast", 0)) + int(c.last.get("credOver", 0))
 
 
-## What the fight cost, beside the print of the wheel: a heart and how much of it is gone.
-func _build_harm(lost: int) -> void:
-	var at := PRINT_AT + Vector2(PRINT_PX * 0.5 + LOST_GAP, 0.0)
-	var heart := Control.new()
-	heart.name = "Lost"
-	heart.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	heart.position = at
-	heart.draw.connect(func() -> void: 
-		heart.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * LOST_HEART)
-		FwFightUi.draw_heart(heart, Vector2.ZERO))
-	_left.add_child(heart)
-	var many: Label = BNotebookLook.word("-%d" % lost, UiTheme.font_px(UiTheme.TITLE), Palette.HARM_INK)
-	many.position = Vector2(LOST_GAP * 0.75, -many.get_minimum_size().y * 0.5)
-	heart.add_child(many)
+## What the fight took, one small line in the pencil's hand: its turns, and the health it cost.
+static func told_fight(turns: int, lost: int) -> String:
+	var say := "won in %d %s" % [turns, "turn" if turns == 1 else "turns"]
+	return say if lost <= 0 else say + ", %d health lost" % lost
 
 
-## The log of the fight just won, only what there is to tell: credits stolen, Heat raised; health lost beside the wheel. Returns the y under it.
+## The log of the fight just won, only what there is to tell: what it took, credits stolen, Heat raised. Returns the y under it.
 func _build_hacker_log(y0: float) -> float:
 	var c: BCampaignState = gs.c
 	var s: StreetState = c.street
@@ -879,11 +867,15 @@ func _build_hacker_log(y0: float) -> float:
 	var rows: Array[Array] = []  # [row id, what, the value, the value's ink]
 	if stolen(c) > 0:
 		rows.append(["stolen", "credits stolen", "+$%d" % stolen(c), Palette.CELL_ACID])
-	if lost > 0:
-		_build_harm(lost)
 	if int(rec.get("heat", 0)) > 0:
 		rows.append(["heat", tr("heat raised"), TextDb.signed(int(rec["heat"])), Palette.HARM_INK])
 	var y: float = y0
+	if c.fturns > 0:
+		var took: Label = BNotebookLook.small(told_fight(c.fturns, lost), UiTheme.font_px(UiTheme.LABEL), Palette.INK)
+		took.name = "Took"
+		took.position = Vector2(BNotebookLook.LEFT_X, y)
+		_left.add_child(took)
+		y += HLOG_STEP
 	for r in rows:
 		var row := Control.new()
 		row.name = "Log_" + String(r[0])
@@ -1431,9 +1423,6 @@ func _build_reroll(pg: Control, o: StreetOfferState, y: float) -> void:
 	rr.hang_at(Vector2(BNotebookLook.RIGHT_X + REROLL_X, y))
 	rr.disabled = rr.disabled or _card_inked(o) or sel_card != ""
 	rr.pressed.connect(func() -> void: intent.emit("reroll"))
-	if _told != null:  # the cell's credits are asked for only here
-		rr.mouse_entered.connect(func() -> void: _told.text = "You have $%d." % gs.c.purse())
-		rr.mouse_exited.connect(func() -> void: _told.text = "")
 	pg.add_child(rr)
 	buttons["reroll"] = rr
 

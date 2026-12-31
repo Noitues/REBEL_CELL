@@ -182,15 +182,31 @@ func test_a_live_wheel_writes_only_what_is_needed() -> void:
 	assert_has(FwWheelModel.hidden_tags(m)[int(m["wedges"][waits]["slot"])], "AMP")
 	assert_false(String(gen["wedge_ink_%02d" % acts]).contains(FwWheelSvg.WAITS))
 	assert_true(String(gen["wedge_st_%02d" % acts]).contains("AMP"))
-	s.wedges[waits].st["JAM"] = 9
-	var ink := String(FwWheelSvg.layers(FwWheelModel.from_fight(s, c))["wedge_ink_%02d" % waits])
-	assert_true(ink.contains(String(FwWheelSvg.glyphs()["WV"]["bad"])), "a jammed picture is struck through")
-	assert_false(ink.contains(">9<"), "a number on a picture says that it acts")
-	var chip := func() -> String: return String(FwWheelSvg.layers(FwWheelModel.from_fight(s, c)).get("wedge_st_%02d" % waits, ""))
-	assert_true(chip.call().contains("8<"), "the chip: so many turns more")
-	s.wedges[waits].st["JAM"] = 1
-	assert_false(chip.call().contains("1<"), "jammed for this turn only: the stroke says it")
-	assert_false(ink.contains("JAMMED"))
+	var red := 'stroke="%s"' % FwWheelSvg.glyphs()["WV"]["bad"]
+	for turns: int in [1, 3]:
+		s.wedges[waits].st["JAM"] = turns
+		gen = FwWheelSvg.layers(FwWheelModel.from_fight(s, c))
+		var ink := String(gen["wedge_ink_%02d" % waits])
+		assert_eq(ink.count(red), 1 + turns, "a jammed picture is struck through, a stroke under it for each turn")
+		assert_false(ink.contains("JAMMED"))
+		assert_false(String(gen.get("wedge_st_%02d" % waits, "")).contains(">%d<" % turns), "no chip and no figure")
+
+
+func test_a_number_about_to_change_steps_aside_for_the_new_one() -> void:
+	var c: FwContent = FwContent.shared()
+	var m: Dictionary = FwWheelModel.from_fight(golden_01_turn2(c), c)
+	var pen: Dictionary = FwWheelPen.build(m)
+	var gen: Dictionary = FwWheelSvg.layers(m)
+	var small := 'font-size="%s"' % FwWheelSvg.js(FwWheelSvg.OLD_PX)
+	var changed := 0
+	var words: Array = (pen["strokes"] as Array).filter(func(k: Dictionary) -> bool: return String(k["kind"]) == "caption")
+	for i in 12:
+		var on := FwWheelPen.changes(m, i)
+		changed += int(on)
+		assert_eq(String(gen["wedge_ink_%02d" % i]).contains(small), on, "wedge %d: the old number is small only beside a new one" % i)
+		assert_lte(words.filter(func(k: Dictionary) -> bool: return int(k["wedge"]) == i and String(k["text"]).is_valid_int()).size(), 1, "one new figure")
+	assert_gt(changed, 0)
+	assert_eq(gen.has("forecast_glyphs"), String(pen["glyphs"]) != "", "what is on its way is drawn as its picture")
 
 
 func test_what_a_fight_leaves() -> void:

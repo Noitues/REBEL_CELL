@@ -27,7 +27,7 @@ var tag_seed: int = 0:
 		_refit()
 
 ## A tag that says what a press does (`BTakeTag`): this word stands before the price, stamped `word_px` large, and the pen writes the price a step larger.
-## Too dear, such a tag does not fade: its price is written in grey and struck out in red.
+## Too dear, such a tag does not fade: its price is written in grey.
 var word: String = "":
 	set(v):
 		word = v
@@ -35,8 +35,6 @@ var word: String = "":
 var word_px: int = 0
 var pen_step: int = -1
 const WORD_GAP := 12.0
-const STRIKE_OUT := 7.0
-const STRIKE_THIN := 0.42
 
 ## Where the knot sits in this control (local px), the body (tag frame: knot at the origin, unturned) and the turn.
 var _tie: Vector2 = Vector2.ZERO
@@ -182,12 +180,6 @@ func _lay_pen() -> void:
 	var pen: BCostPen = BCostPen.attach(self, price_words(), tag_transform() * pr.get_center(), r, GreasePencilMark.Ink.GRAY if out else GreasePencilMark.Ink.CREDIT, pen_step)
 	pen.rotation = _turn
 	if out:
-		var by := Vector2(pr.size.x * 0.5 + STRIKE_OUT, pr.size.y * 0.22)
-		var across: Array[PackedVector2Array] = [PackedVector2Array([Vector2(-by.x, by.y), Vector2(0.0, -1.0), Vector2(by.x, -by.y)])]
-		var strike := PencilSet.under(pen)
-		strike.begin()
-		strike.stroke("out", across, GreasePencilMark.Ink.THREAT, PencilSet.AUTO, 0.0, false, 1, false, STRIKE_THIN)
-		strike.end()
 		return
 	pen.modulate.a = look.short_alpha if state == State.SHORT else 1.0
 

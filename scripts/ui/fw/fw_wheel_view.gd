@@ -334,7 +334,8 @@ func _draw() -> void:
 			draw_set_transform_matrix(spin_xf * _camera_xf() * (d["turn"] as Transform2D))
 			FwDripPass.draw_drip(self, d, drip_k)
 		draw_set_transform_matrix(spin_xf)
-	FwKnockHalo.draw(self, still_name, _pen_svg)   # FW7: the pen glyphs' wide soft dark halo goes under the ink layers
+	if not bool(state.get("quiet", false)):  # on the paint of a wedge it reads as a smudge; the marks have their own dark rim
+		FwKnockHalo.draw(self, still_name, _pen_svg)   # FW7: the pen glyphs' wide soft dark halo goes under the ink layers
 	if spin_deg != 0.0 and layer_source == "gen":
 		_draw_turning()
 		return
@@ -348,6 +349,8 @@ func _draw() -> void:
 			continue
 		_draw_layer(role)
 		FwSvgText.draw_role(self, still_name, role)
+	if FwKit.generated.has("vector/wheel/%s/forecast_glyphs.svg" % still_name):
+		_draw_layer("forecast_glyphs")
 
 
 ## What is drawn on the wedges while the wheel turns: every icon, number and tag goes with its wedge and stays upright. Hub and needles stand.
